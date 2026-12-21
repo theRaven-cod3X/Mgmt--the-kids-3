@@ -30,5 +30,8 @@ export const LISTENING = Object.freeze({
   'berlin-manson': { channel: 'https://www.youtube.com/@berlinmanson6450', songs: [{ title: 'Kde budeme bývať? (video)', url: 'https://www.youtube.com/watch?v=ZD0q04aL088' }] },
   'poshlaya-molly': { channel: 'https://www.youtube.com/@poshlayamolly', songs: [{ title: 'ЛОЛ', url: 'https://www.youtube.com/watch?v=UDiOCgjYZhw' }] },
   everlast: { channel: 'https://www.youtube.com/@EverlastVEVO', songs: [{ title: 'What It’s Like (official music video)', url: 'https://www.youtube.com/watch?v=nsAUZXiPYCM' }] },
+  'groovy-nobody': { channel: 'https://www.youtube.com/@thegroovynobody', songs: [{ title: 'Sunsick (official music video)', url: 'https://www.youtube.com/watch?v=xJGjCh-16b0' }] },
+  'fvck-kvlt': { channel: 'https://www.youtube.com/@fvckkvlt', songs: [{ title: 'Tik Tok (official video)', url: 'https://www.youtube.com/watch?v=XdnAzI6Gen8' }] },
+  'dusan-vlk': { channel: 'https://www.youtube.com/@dusan_vlk', songs: [{ title: 'PHONKWATRGÜN (prod. Under Cxnstructixn)', url: 'https://www.youtube.com/watch?v=-9ClltMahuQ' }] },
   'wolfies-just-fine': { channel: 'https://www.youtube.com/@jonlajoie', songs: [{ title: 'Everyone Is Dead Except Us (official music video)', url: 'https://www.youtube.com/watch?v=_lOrs5crSlo' }] },
 });

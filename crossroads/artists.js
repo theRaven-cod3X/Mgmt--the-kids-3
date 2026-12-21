@@ -28,14 +28,16 @@ export const SHELVES = Object.freeze([
   { key: 'pop', genre: 'Pop and disco', artists: [
     { key: 'limperatrice', name: 'L’Impératrice' }, { key: 'jadu-heart', name: 'Jadu Heart' }, { key: 'luvver', name: 'LUVVER' },
     { key: 'adonxs', name: 'ADONXS' }] },
-  { key: 'soul', genre: 'Soul and dream pop', artists: [
-    { key: 'skinshape', name: 'Skinshape' }, { key: 'yellow-days', name: 'Yellow Days' }, { key: 'babeheaven', name: 'Babeheaven' }] },
+  { key: 'soul', genre: 'Soul, psych and dream pop', artists: [
+    { key: 'skinshape', name: 'Skinshape' }, { key: 'yellow-days', name: 'Yellow Days' }, { key: 'babeheaven', name: 'Babeheaven' },
+    { key: 'groovy-nobody', name: 'The Groovy Nobody' }] },
   { key: 'rock', genre: 'Rock, punk and ska', artists: [
     { key: 'horkyze-slize', name: 'Horkýže Slíže' }, { key: 'billy-barman', name: 'Billy Barman' }, { key: 'korben-dallas', name: 'Korben Dallas' },
     { key: 'para', name: 'PARA' }, { key: 'polemic', name: 'Polemic' }, { key: 'helenine-oci', name: 'Heľenine oči' },
     { key: 'berlin-manson', name: 'Berlin Manson' }, { key: 'poshlaya-molly', name: 'Пошлая Молли' }] },
   { key: 'songs', genre: 'Hip hop and songwriters', artists: [
-    { key: 'everlast', name: 'Everlast' }, { key: 'wolfies-just-fine', name: 'Wolfie’s Just Fine (Jon Lajoie)' }] },
+    { key: 'everlast', name: 'Everlast' }, { key: 'fvck-kvlt', name: 'fvck kvlt' }, { key: 'dusan-vlk', name: 'Dusan Vlk' },
+    { key: 'wolfies-just-fine', name: 'Wolfie’s Just Fine (Jon Lajoie)' }] },
 ].map((shelf) => Object.freeze({ ...shelf, artists: Object.freeze(shelf.artists.map((a) => Object.freeze(a))) })));
 
 /** Every artist on the shelves, in shelf order. */
