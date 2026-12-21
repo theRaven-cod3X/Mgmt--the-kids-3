@@ -575,3 +575,14 @@ h1 { font-size: clamp(28px, 7vw, 40px); }
 .book-shelf { color: #6B4A1E; font-weight: 800; }
 .book-edition { color: var(--soft); }
 .book-list .book-entry .book-ways a { display: inline; padding: 0; border: 0; background: none; color: var(--sea); font-weight: 800; }
+/* Small phones (320 wide): the three little boards, four quick seeds and three guesses fit on one line each. */
+.welcome > * { min-width: 0; }
+@media (max-width: 24rem) {
+  .welcome { padding: 12px; }
+  .welcome-demo { gap: 4px; }
+  .mini-board { width: calc(var(--n) * 10px); }
+  .workshop-welcome .mini-board { width: 100px; }
+  .quick-seeds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .quick-seeds .quick-seed { width: auto; min-height: 56px; }
+  .blinker-choices .btn { padding-inline: 4px; font-size: .95rem; }
+}

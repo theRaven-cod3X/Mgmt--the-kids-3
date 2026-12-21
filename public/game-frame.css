@@ -218,3 +218,34 @@
 :root[data-theme="day"] .games-sky .scene-heading span { color: #5D5480; }
 :root[data-theme="day"] .games-sky .games-films :is(button,a) { color: #6A3FB5; }
 :root[data-theme="day"] .games-sky :is(button,a):focus-visible { outline-color: #6A3FB5; }
+
+/* Short landscape phones (740 × 360, 568 × 320): games 1 to 12 open with their board in view.
+   The title, trail and buttons make a narrow column on the left and the board takes the right,
+   so nothing of the game starts below the fold. Games 13 and 14 have their own layout
+   (scene-arcade.css). Larger text still scrolls inside the dialog. */
+@media (orientation: landscape) and (min-width: 520px) and (max-height: 500px) {
+  .scene-game[open]:not(:has(.extra-stage)) {
+    width: min(96vw, 880px); padding: 10px 14px 12px; display: grid; column-gap: 16px; align-items: start;
+    grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); grid-template-rows: auto auto auto 1fr;
+  }
+  .scene-game[open]:not(:has(.extra-stage)) > .scene-toolbar { grid-area: 1 / 1; }
+  .scene-game[open]:not(:has(.extra-stage)) > .scene-banner { grid-area: 2 / 1; margin-block: 6px; }
+  .scene-game[open]:not(:has(.extra-stage)) .scene-badge { width: 2.4em; }
+  .scene-game[open]:not(:has(.extra-stage)) .scene-title { font-size: 1.35rem; }
+  .scene-game[open]:not(:has(.extra-stage)) > .scene-trail { grid-area: 3 / 1; margin-bottom: 0; }
+  .scene-game[open]:not(:has(.extra-stage)) > .scene-buttons { grid-area: 4 / 1; align-self: end; flex-wrap: wrap; margin-top: 10px; }
+  .scene-game[open]:not(:has(.extra-stage)) > .scene-buttons > button { flex: 1 1 100%; }
+  .scene-game[open]:not(:has(.extra-stage)) > .scene-board { grid-area: 1 / 2 / span 4 / 3; min-width: 0; }
+}
+@media (orientation: landscape) and (min-width: 520px) and (max-width: 640px) and (max-height: 500px) {
+  .scene-game[open]:not(:has(.extra-stage)) { column-gap: 12px; }
+  .scene-game[open] .arcade-stage { font-size: .82rem; overflow-wrap: normal; }
+}
+/* Falling Garden carries its own three-column landscape layout: give it the wider share. */
+@media (orientation: landscape) and (min-width: 520px) and (max-height: 500px) {
+  .scene-game[open]:has(.fg-game) { grid-template-columns: minmax(0, .5fr) minmax(0, 1.5fr); }
+  .scene-game[open]:has(.fg-game) .scene-title { font-size: 1.15rem; }
+}
+@media (orientation: landscape) and (min-width: 520px) and (max-width: 640px) and (max-height: 500px) {
+  .scene-game[open] .fg-flip > svg { display: none; }
+}

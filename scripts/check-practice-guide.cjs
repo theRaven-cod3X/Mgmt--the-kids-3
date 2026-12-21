@@ -52,11 +52,13 @@ async function phone(page) {
   await games.press('Enter');
   const sheet = page.locator('.games-sheet[open]'), rows = sheet.locator('.gs-row');
   await sheet.waitFor();
-  assert.equal(await rows.count(), 11);
+  // The Game of Life, practice, all fourteen games, the flight to Earth and the twelve stations.
+  const total = 2 + 14 + 2;
+  assert.equal(await rows.count(), total);
   await page.keyboard.press('Tab');
   assert.ok(await hasFocus(sheet.locator('.gs-close')));
   for (const step of [1, -1]) {
-    for (let i = step === 1 ? 0 : 9; i >= 0 && i < 11; i += step) {
+    for (let i = step === 1 ? 0 : total - 2; i >= 0 && i < total; i += step) {
       await page.keyboard.press(step === 1 ? 'Tab' : 'Shift+Tab');
       await settle(page);
       assert.ok(await hasFocus(rows.nth(i)));

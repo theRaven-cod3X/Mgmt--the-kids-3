@@ -63,9 +63,24 @@ async function openToy(browser, width, height, kids = false) {
     kids ? 'https://malign.me' : 'https://malign.tech', kids ? 'kids.html' : 'teens.html');
   await page.locator('.toy-stops').waitFor();
   if (width <= height) {
+    // Pip's welcome comes first: its first thing to try sits above the bottom bar, with nothing cut off.
     const bottom = await page.locator('.vn-hud').boundingBox();
-    const play = await page.locator('#play').boundingBox();
-    assert.ok(play.y + play.height < bottom.y, `Wake it up on ${width}×${height} at ${page.url()} (${play.y + play.height} vs ${bottom.y})`);
+    const first = page.locator(kids ? '#quick-seeds button' : '#blinker-choices button');
+    for (const box of await first.evaluateAll(list => list.map(b => b.getBoundingClientRect().toJSON()))) {
+      assert.ok(box.bottom < bottom.y, `Pip's first step on ${width}×${height} at ${page.url()} (${box.bottom} vs ${bottom.y})`);
+      assert.ok(box.right <= width, `Pip's first step fits ${width} wide`);
+    }
+    assert.equal(await first.evaluateAll(list => list.every(b => b.scrollWidth <= b.clientWidth + 1 && b.scrollHeight <= b.clientHeight + 1)), true, 'no cut-off words');
+    assert.equal(await page.locator('.welcome').evaluate(w => [...w.querySelectorAll('*')].every(e => e.getBoundingClientRect().right <= w.getBoundingClientRect().right + 1)), true, 'the welcome fits its card');
+    if (kids) {
+      // A quick seed brings the board and Wake it up into view together.
+      await first.first().click();
+      await page.waitForTimeout(400);
+      const play = await page.locator('#play').boundingBox();
+      assert.ok(play.y >= 0 && play.y + play.height < bottom.y, `Wake it up on ${width}×${height} at ${page.url()} (${play.y + play.height} vs ${bottom.y})`);
+      await page.locator('#clear').click();
+      await page.evaluate(() => scrollTo(0, 0));
+    }
   }
   assert.equal(await page.locator('a[href*="support.html"],a[href*="#donate"],a[href*="/api/"]').count(), 0);
   const guide = kids ? '#garden-guide' : '#workshop-guide';

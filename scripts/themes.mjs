@@ -237,13 +237,15 @@ body.vn-cream .stamp.is-blocked { color: #7A1F3D; }
 body.vn-cream :is(.pip-help-note, .pip-help-group-title, .gift-note) { color: #46506A; }
 body.vn-cream .h-start { color: #1E2A44; }
 body.vn-cream :focus-visible { outline-color: #1F5FA8; }
-body.vn-cream :is([href="#everyone"], #everyone) { --c: #A86F00; }
+body.vn-cream :is([href="#everyone"], #everyone) { --c: #8F5E00; }
 body.vn-cream :is([href="#kids"], #kids) { --c: #B5530F; }
 body.vn-cream :is([href="#teens"], #teens) { --c: #12795A; }
 body.vn-cream :is([href="#adults"], #adults) { --c: #1F5FA8; }
 body.vn-cream :is([href="#seniors"], #seniors) { --c: #6A4FB0; }
 body.vn-cream .m-pick [aria-current="true"] .m-label { color: #FFFFFF; }
 body.vn-cream .m-label { color: #1E2A44; }
+body.vn-cream :is(.path-place, .path .arrow) { color: color-mix(in srgb, var(--c) 40%, #1E2A44); }
+body.vn-cream .path:is(:hover, :focus-visible, .waiting, .chosen) :is(.path-name, .path-who, .path-place, .arrow) { color: #1E2A44; }
 `;
 const NIGHT_HAND = `
 /* By hand: the brief's Night tokens on Mars' sky. */
