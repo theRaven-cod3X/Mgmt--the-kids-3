@@ -53,13 +53,28 @@ function guide() {
   const browse = node('browse');
   const expanded = () => browse.getAttribute('aria-expanded') === 'true';
   const collapse = () => browse.setAttribute('aria-expanded', 'false');
+  const focusHeading = () => { head?.focus({ preventScroll: true }); window.scrollTo(0, 0); };
   browse.hidden = false;
   browse.onclick = () => browse.setAttribute('aria-expanded', String(!expanded()));
+  // Keep the keyboard in the navigation when zoom or rotation hides the focused control.
+  matchMedia('(max-width: 64rem)').addEventListener('change', event => {
+    collapse();
+    if (event.matches && menu.contains(document.activeElement)) browse.focus();
+    if (!event.matches && document.activeElement === browse) Array.from(nav).find(a => a.hasAttribute('aria-current'))?.focus();
+  });
   browse.closest('header')?.addEventListener('keydown', event => {
     if (event.key === 'Escape' && expanded()) { collapse(); browse.focus(); }
   });
-  menu.addEventListener('click', event => {
-    if (event.target instanceof Element && event.target.closest('a')) collapse();
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const link = event.target instanceof Element && event.target.closest('a');
+    if (!link || !link.closest('header, .pip-sites, footer')) return;
+    collapse();
+    // Reselecting the current fragment skips hashchange and would jump below the heading.
+    if (link.getAttribute('href') === location.hash) {
+      event.preventDefault();
+      focusHeading();
+    }
   });
   const skip = document.querySelector('a.skip');
   skip?.addEventListener('click', event => {
@@ -160,7 +175,7 @@ function guide() {
         desks[selected].scrollIntoView({ block: 'nearest' });
       }
     }
-    else { head?.focus({ preventScroll: true }); window.scrollTo(0, 0); }
+    else focusHeading();
   }
   window.addEventListener('hashchange', show);
   show();

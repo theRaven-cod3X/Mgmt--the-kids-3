@@ -19,6 +19,17 @@ const p = text => el('p',{text});
 const card = (title,tag) => el('article',{class:'panel lab'},[el('div',{class:'eyebrow',text:tag}),el('h2',{text:title})]);
 /** @param {string} text @param {HTMLElement} input */
 const field = (text,input) => el('label',{class:'entry'},[text,input]);
+// Native pickers clip long values on narrow screens. Let the visible value wrap
+// while the select handles opening, selection, focus and the accessible name.
+/** @param {string} text @param {HTMLSelectElement} select */
+function choice(text,select) {
+  const value=el('span',{'aria-hidden':'true'});
+  const reflect=()=>{ value.textContent=select.selectedOptions[0].textContent; };
+  select.addEventListener('input',reflect);
+  select.addEventListener('change',reflect);
+  reflect();
+  return field(text,el('span',{class:'choice'},[select,value]));
+}
 /** @param {string} value */
 const money = value => /** @type {HTMLInputElement} */ (el('input',{type:'text',inputmode:'decimal',maxlength:15,value,autocomplete:'off'}));
 /** @param {number} at */
@@ -87,7 +98,7 @@ function simulate() {
       'Requires two Charter votes at least 30 days apart and a 14-day wait.'}),
       facts([['Balance if adopted',dkt(proposed)],...(grant?[['At execution',dkt(parts.first)],['After delivery',dkt(parts.second)]]:[])]));
   }
-  panel.append(field('Purpose',kind),field('Start of vote',at),
+  panel.append(choice('Purpose',kind),field('Start of vote',at),
     field('Requested DKT',amount),field('Already committed this year in DKT',used),out,
     el('small',{text:'Based on the proposed opening treasury and a fresh field budget. Every milestone needs a separate vote, public delivery and independent review.'}));
   panel.addEventListener('input',refresh);
@@ -122,7 +133,7 @@ function grants() {
     return {version:1,exampleOnly:true,unit:'udukat',events,committed,paid,reserved,free,remaining};
   }
   panel.append(p('After handover, the author proposes a 1,200 DKT lesson. A separate reviewer checks the public lesson before the final half can be released.'),
-    field('Follow the decision',progress),out,
+    choice('Follow the decision',progress),out,
     el('small',{text:'This example reserves the full award. A refused instalment stays in the treasury and counts against this year’s limit.'}),
     press('Download sample report',()=>save('pip-grant-example',report())));
   progress.onchange=report;

@@ -1,5 +1,16 @@
 # Navigation and privacy reviews
 
+## 21 December 2026 · DAO guide after the five local UI patches on 3154af8
+
+Locations refer to the reviewed local copy before this follow-up.
+
+| Severity | Location at review | Reproduction and finding | Local correction |
+| --- | --- | --- | --- |
+| Medium | public/dao.js 53–63 and 166–167 | At 390 px, choose Treasury while already on Treasury. The page jumps down 281 px in Chromium. Tab goes to the supply question. On Membership it goes to the wallet. | When a navigation link repeats the current fragment, close the menu and focus the heading at the top. Leave modified clicks and seat controls alone. |
+| Medium | public/dao.js 53–60, public/dao.css 270–287 | Focus a link in the sidebar and resize from 1025 to 1024 px, or expand the screen with focus on Sections. Focus drops to the document. | Move focus between the visible menu button and current section only when the focused control disappears. |
+| Medium | public/pilot.js 63–67 and 99–103, public/pilot.css 51–53 | In larger text at 320 px, the selected grant type and delivery stage lose their last words. | Keep the native picker and its label. Wrap the visible selection once and hide that extra text from assistive technology. |
+| Low | public/dao.css 153–154 and 222 | At standard size the desktop navigation links are 40 px high and six standalone guide links are about 25 px. | Give those links at least 44 px of height while leaving links within prose inline. |
+
 ## 20 December 2026 · Senate and DAO · ee62fd1
 
 Local browser review after PR 83. Source locations refer to the unmodified revision.

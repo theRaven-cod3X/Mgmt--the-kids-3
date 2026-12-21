@@ -74,6 +74,37 @@ async function check(browser, width, base, report) {
   await page.clock.setFixedTime(new Date(Date.parse(proposal.closesAt)-1));
   await page.goto(origin+'/dao.html'+(width === 320 ? '?slow=1' : '')+'#treasury');
   await visit('treasury');
+  // The current fragment does not fire hashchange. It must still return to the title.
+  const browse = el('#browse'), current = el('#sections a[aria-current]');
+  if (width === 1440) {
+    await current.focus();
+    await page.setViewportSize({width:1024,height:720});
+    await page.waitForFunction(() => document.activeElement.id === 'browse');
+    await page.setViewportSize({width,height:960});
+    await page.waitForFunction(() => document.activeElement.matches('#sections a[aria-current]'));
+  } else await browse.press('Enter');
+  assert.equal(await current.getAttribute('href'), '#treasury');
+  assert(await el('header a, #treasury .panel > a').evaluateAll(nodes =>
+    nodes.every(a => a.offsetHeight >= 44 && a.offsetWidth >= 44)));
+  const history = await page.evaluate(() => window.history.length);
+  await current.press('Enter');
+  assert.equal(await browse.getAttribute('aria-expanded'), 'false');
+  assert(await el('main h1').evaluate(h => document.activeElement === h && scrollY === 0));
+  assert.equal(await page.evaluate(() => window.history.length), history);
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'size');
+  for (const name of ['Purpose','Follow the decision']) {
+    const picker = page.getByRole('combobox',{name,exact:true});
+    assert.equal(await picker.locator('option').count(), 4);
+    for (const index of [1,2,3,0]) {
+      await picker.selectOption({index});
+      assert(await picker.evaluate(select => {
+        const value = select.nextElementSibling;
+        return value.getAttribute('aria-hidden') === 'true' && value.textContent === select.selectedOptions[0].textContent &&
+          value.offsetHeight === select.offsetHeight && value.scrollWidth <= value.clientWidth + 1;
+      }));
+    }
+  }
   const models = el('#allocations .allocation-model');
   assert.equal(await models.count(), 2);
   assert.deepEqual(await models.locator('b').allTextContents(),
