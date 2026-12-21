@@ -739,7 +739,7 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
         assert.doesNotMatch(block, /gameoflife\.digital|#(?:view-)?(?:adults|seniors)|\{(?:uri|query)\}/);
       }
       if (page === 'catalogue') {
-        assert.match(block, /@catalogue path \/catalogue\.html \/catalogue\.js\s+handle @catalogue \{\s+root \* \/opt\/game\/current\/shop-adults\s+file_server\s+\}/);
+        assert.match(block, /@catalogue path \/catalogue\.html \/catalogue\.js \/dao-cover\.jpg\s+handle @catalogue \{\s+root \* \/opt\/game\/current\/shop-adults\s+file_server\s+\}/);
       } else assert.doesNotMatch(block, /catalogue|shop-adults/);
       if (page === 'kids') {
         assert.match(block, /handle @library \{\s+root \* \/var\/lib\/game-library\/published\s+file_server/);

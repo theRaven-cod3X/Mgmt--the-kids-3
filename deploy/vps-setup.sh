@@ -593,7 +593,7 @@ EOF
       done
       permitted="/shop.js $shared"
       cat << 'EOF'
-	@catalogue path /catalogue.html /catalogue.js
+	@catalogue path /catalogue.html /catalogue.js /dao-cover.jpg
 	handle @catalogue {
 		root * /opt/game/current/shop-adults
 		file_server

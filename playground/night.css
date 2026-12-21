@@ -71,6 +71,7 @@ body.vn-night .activity-who { background: #22305C; color: #EBCCA3; }
 body.vn-night .book-list .book-entry { border: 2px solid #C88C50; background: #22305C; }
 body.vn-night .book-cover { --cover: #2F3E73; background: linear-gradient(90deg, #8DB9E6 0 6px, transparent 6px), var(--cover); box-shadow: 3px 3px 0 #4D3B19; }
 body.vn-night .book-shelf { color: #E4C091; }
+body.vn-night .book-list .book-entry .book-ways a.book-read { background: #FFCC73; color: #C1CDF2; }
 body.vn-night .five-stops > :nth-child(5) { background: #22305C; color: #E58AA8; }
 @media (hover: hover) {
   body.vn-night .yg-card:hover { background: #22305C; }
