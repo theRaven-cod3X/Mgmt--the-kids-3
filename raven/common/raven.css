@@ -80,6 +80,9 @@ nav.pip-sites > a:focus-visible { outline: 3px solid #fff; outline-offset: 1px; 
   nav.pip-sites > a[aria-current] { border: 2px solid Highlight; text-decoration: underline; }
   nav.pip-sites > a:focus-visible { outline-color: Highlight; }
 }
+
+/* Page text in another language (shell.js sets the page language): long words break at syllables where the browser can. */
+:root:not([lang="en"]) body { -webkit-hyphens: auto; hyphens: auto; }
 /* End Tailwind layout */
 
 /* Raven’s three public pages. Every destination is an ordinary link. */
