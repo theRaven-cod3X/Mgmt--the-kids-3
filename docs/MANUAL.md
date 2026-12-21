@@ -760,6 +760,9 @@ Every view is one of two kinds (`SCENES` in `public/app.js`). A **scene** is one
 | `GET /api/account/nft-profile` | Owner-only off-chain board draft. Unlinked accounts receive an empty world list. |
 | `GET`, `PUT`, `DELETE /api/account/device-summary` | Read, replace or erase the owner’s private snapshot. PUT accepts exactly `{ games, wins, generations, badges }`. The response is `{ summary }` with null for no backup. |
 | `DELETE /api/account/game-details` | Remove optional details from the signed-in account’s earlier shares. Returns `{ changed }`. Safe to retry after an interruption. |
+| `POST /api/invites` | A signed-in adult invites one player number to one board: `{ adult: true, recipient, game, seed }`. Returns `{ code, expiresAt }`, valid once for 24 hours. A new invite replaces the sender's previous one. Same-origin only. |
+| `POST /api/invites/accept` | The invited player opens it: `{ adult: true, code }`. Returns `{ game, seed }` and removes the invite. 404 when it expired, was cancelled or is for another player. |
+| `POST /api/invites/revoke` | The sender cancels their invite: `{ adult: true }` or `{ adult: true, code }`. Returns `{ deleted: true }`. |
 | `DELETE /api/session` | Sign out this device |
 | `POST /api/app/handoff` | For the page `app-sign-in.html`, signed in (`Authorization: Bearer <session>`): `{ challenge }`, the Android app's PKCE challenge (S256, 43 characters). Returns `{ code, expiresAt }`: 32 random bytes that work once, for two minutes, for that challenge only |
 | `POST /api/app/redeem` | For the Android app: `{ code, verifier }`. Returns a session of the app's own, `{ session, expiresAt, tag, userId, human, created, method }` like every sign-in. The first try uses the code up, right or wrong |

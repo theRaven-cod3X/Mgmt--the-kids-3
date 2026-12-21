@@ -48,6 +48,7 @@ test('only canonical adult HTTPS and exact local development authorities have an
 test('a foreign origin or misrouted youth host cannot reach an account verifier', async t => {
   const { status, checks, port } = await fixture(t);
   for (const other of ['malign.me', 'malign.tech', 'shop.malign.me', 'shop.malign.tech', 'malign.io', 'shop.' + host]) {
+    assert.equal(await status('POST', 'invites/accept', { host: other, origin: 'https://' + other }), 403);
     assert.equal(await status('POST', 'account/google', { host: other, origin: 'https://' + other }), 403);
     assert.equal(await status('POST', 'account/google', { host: other, origin }), 403);
     assert.equal(await status('POST', 'account/google', { origin: 'https://' + other }), 403);
@@ -75,7 +76,7 @@ test('protect private reads, handoffs, wallet challenges and writes without bloc
   }
   for (const path of ['account/password', 'account/password/recover', 'account/wallet/challenge', 'account/wallet',
     'account/firebase', 'app/handoff', 'app/redeem', 'human/check', 'pip/chat', 'player-ids', 'nickname/check',
-    'books/challenge', 'dao/book/challenge', 'mosaics', 'oidc/preview', 'oidc/authorize']) {
+    'books/challenge', 'dao/book/challenge', 'mosaics', 'oidc/preview', 'oidc/authorize', 'invites', 'invites/accept', 'invites/revoke']) {
     assert.equal(await status('POST', path, foreign), 403, path);
   }
   for (const path of ['oidc/preview', 'oidc/authorize']) {
@@ -91,6 +92,7 @@ test('protect private reads, handoffs, wallet challenges and writes without bloc
     assert.equal(await status('OPTIONS', 'app/redeem', headers), 204);
     assert.equal(await status('GET', 'account', headers), 401);
     assert.equal(await status('POST', 'account/firebase', headers), 403);
+    assert.equal(await status('OPTIONS', 'invites', headers), 403);
     assert.equal(await status('POST', 'app/redeem', { ...headers, host: 'malign.me' }), 403);
   }
   assert.equal(await status('OPTIONS', 'app/redeem', { origin: 'https://tauri.localhost:8000' }), 403);

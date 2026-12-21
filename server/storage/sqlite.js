@@ -168,6 +168,13 @@ export function createSqliteStore({ dbPath }) {
       tag TEXT NOT NULL REFERENCES accounts(tag) ON DELETE CASCADE,
       game TEXT NOT NULL, score INTEGER NOT NULL CHECK(score >= 0), PRIMARY KEY(tag, game));
     CREATE INDEX IF NOT EXISTS arcade_leaders ON arcade_scores (game, score DESC, tag DESC);
+    CREATE INDEX IF NOT EXISTS accounts_number ON accounts (user_id);
+    CREATE TABLE IF NOT EXISTS invites (
+      sender TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+      recipient TEXT REFERENCES accounts(id) ON DELETE CASCADE, digest TEXT NOT NULL UNIQUE,
+      game TEXT NOT NULL, seed INTEGER NOT NULL, expires_at TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS invites_recipient ON invites (recipient);
+    CREATE INDEX IF NOT EXISTS invites_expiry ON invites (expires_at);
     -- Sign-in sessions: only a hash of each session token, with its expiry.
     CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, account_id TEXT NOT NULL, expires_at TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS sessions_account ON sessions (account_id);
@@ -280,6 +287,34 @@ export function createSqliteStore({ dbPath }) {
       });
     },
 
+    async issueInvite(owner, playerNumber, invite) {
+      // Unknown or ambiguous numbers produce an unredeemable board. The sender
+      // cannot use the response or their export as a directory of accounts.
+      tx(() => {
+        const targets = db.prepare('SELECT id FROM accounts WHERE user_id = ? LIMIT 2').all(playerNumber);
+        const recipient = targets.length === 1 && targets[0].id !== owner.id ? targets[0].id : null;
+        db.prepare(`INSERT INTO invites(sender, recipient, digest, game, seed, expires_at) VALUES (?, ?, ?, ?, ?, ?)
+          ON CONFLICT(sender) DO UPDATE SET recipient = excluded.recipient, digest = excluded.digest,
+          game = excluded.game, seed = excluded.seed, expires_at = excluded.expires_at`)
+          .run(owner.id, recipient, invite.digest, invite.game, invite.seed, invite.expiresAt);
+      });
+    },
+    async revokeInvite(owner, digest) {
+      if (digest === undefined) db.prepare('DELETE FROM invites WHERE sender = ?').run(owner.id);
+      else db.prepare('DELETE FROM invites WHERE sender = ? AND digest = ?').run(owner.id, digest);
+    },
+    async acceptInvite(owner, digest, now) {
+      const row = db.prepare(`DELETE FROM invites WHERE recipient = ? AND digest = ? AND expires_at > ?
+        RETURNING game, seed, expires_at AS expiresAt`).get(owner.id, digest, now().toISOString());
+      return /** @type {import('../types.js').Invite | undefined} */ (row) ?? null;
+    },
+    async outgoingInvite(owner) {
+      const row = db.prepare('SELECT game, seed, expires_at AS expiresAt FROM invites WHERE sender = ?').get(owner.id);
+      return /** @type {import('../types.js').Invite | undefined} */ (row) ?? null;
+    },
+    async pruneInvites(before) {
+      db.prepare('DELETE FROM invites WHERE expires_at <= ?').run(before);
+    },
     async saveDeviceSummary(accountId, tag, summary) {
       const clean = readDeviceSummary(summary);
       if (summary !== null && !clean) throw new Error('Invalid device summary.');
@@ -454,7 +489,7 @@ export function createSqliteStore({ dbPath }) {
     async accountBySub(subHash) { return toAccount(/** @type {AccountRow | undefined} */ (db.prepare('SELECT * FROM accounts WHERE sub_hash = ?').get(subHash))); },
     async getAccount(id) { return toAccount(/** @type {AccountRow | undefined} */ (db.prepare('SELECT * FROM accounts WHERE id = ?').get(id))); },
     async deleteAccount(id) {
-      return tx(() => { db.prepare('DELETE FROM sessions WHERE account_id = ?').run(id); return Number(db.prepare('DELETE FROM accounts WHERE id = ?').run(id).changes) > 0; });
+      return tx(() => { db.prepare('DELETE FROM sessions WHERE account_id = ?').run(id); db.prepare('DELETE FROM invites WHERE sender = ? OR recipient = ?').run(id, id); return Number(db.prepare('DELETE FROM accounts WHERE id = ?').run(id).changes) > 0; });
     },
     async saveSession(s) { db.prepare('INSERT INTO sessions (hash, account_id, expires_at) VALUES (?, ?, ?)').run(s.hash, s.accountId, s.expiresAt); },
     async getSession(hash) { const r = /** @type {{ hash: string, account_id: string, expires_at: string } | undefined} */ (db.prepare('SELECT * FROM sessions WHERE hash = ?').get(hash)); return r ? { hash: r.hash, accountId: r.account_id, expiresAt: r.expires_at } : null; },

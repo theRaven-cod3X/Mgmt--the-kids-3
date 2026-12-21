@@ -9,6 +9,13 @@ test('Firestore keeps private account summaries out of indexes', () => {
   for (const path of ['device_summary', 'gaming_profile']) {
     assert.deepEqual(fieldOverrides.find(f => f.collectionGroup === 'accounts' && f.fieldPath === path)?.indexes, []);
   }
+  for (const path of ['game', 'seed']) {
+    assert.deepEqual(fieldOverrides.find(f => f.collectionGroup === 'invites' && f.fieldPath === path)?.indexes, []);
+  }
+  for (const [collection, path] of [['accounts','user_id'], ['invites','recipient'], ['invites','digest'], ['invites','expiresAt']]) {
+    assert.ok(!fieldOverrides.some(f => f.collectionGroup === collection && [path, '*'].includes(f.fieldPath)),
+      'Keep the default single-field indexes for invitations');
+  }
 });
 
 test('Firestore can find every account and game by wallet when a DAO member leaves', () => {

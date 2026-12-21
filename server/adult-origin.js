@@ -20,7 +20,7 @@ export function separatePipSite(host) {
   return !!host && /(?:^|\.)malign\.(?:me|tech|io|shop)\.?(?::\d+)?$/i.test(host);
 }
 
-const privateRoutes = new Set(['account', 'app', 'human', 'session', 'players', 'player-ids', 'nickname', 'pip', 'chamber', 'scores']);
+const privateRoutes = new Set(['account', 'app', 'human', 'session', 'players', 'player-ids', 'nickname', 'pip', 'chamber', 'scores', 'invites']);
 const protectedWrites = new Set(['mosaics', 'dao', 'books']);
 
 // Keep foreign pages and misrouted youth hosts out before parsing data or
@@ -38,6 +38,7 @@ export function adultSurface(req, parts) {
   const site = adultOrigin(req.headers.host);
   if (!site || (req.headersDistinct.host?.length ?? 0) !== 1) return false;
   const origin = req.headers.origin;
+  if (route === 'invites' && origin !== site) return false;
   if (origin && APP_ORIGINS.has(origin)) return !(route === 'account' && parts[2] === 'firebase');
   const source = req.headers['sec-fetch-site'];
   if (source !== undefined && source !== 'same-origin') return false;

@@ -59,10 +59,11 @@ const MEASURES = { flowers: 'Flowers', chains: 'Chains', accuracy: 'Accuracy', s
  * @param {number} variant
  * @param {(result: {score: number, actions?: number[]}) => void} done
  * @param {AbortSignal} signal
+ * @param {number} [seed] an invited board: the same starting number on every device, never a daily challenge
  */
-export function mountArcade(stage, id, variant, done, signal) {
+export function mountArcade(stage, id, variant, done, signal, seed) {
   const game = GAMES[id];
-  const day = challengeDay(), round = dailyRound(day, variant);
+  const day = challengeDay(), round = seed ?? dailyRound(day, variant);
   /** @type {number[]} */
   const actions = [];
   let state = game.simulate(round, actions, false);
@@ -138,7 +139,7 @@ export function mountArcade(stage, id, variant, done, signal) {
     }
     summary.hidden = !summary.childElementCount;
     // The moves count for the daily challenge only on the day they were played.
-    const daily = variant === 0 && challengeDay() === day;
+    const daily = seed === undefined && variant === 0 && challengeDay() === day;
     done({ score: state.score, ...(daily ? { actions: actions.slice() } : {}) });
   }
 

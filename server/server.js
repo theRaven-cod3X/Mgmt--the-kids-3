@@ -9,6 +9,7 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypt
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { N, replayCap, createWorld, mosaic, newGameId, place, placeContinued, sizes, MAX_LEVEL, TEAMS, colorOf, endState, fromDigits, shrinkLevels } from '../public/life.js';
+import { createInviteApi, exportInvite } from './invite-api.js';
 import { gamingProfile } from './gaming-profile.js';
 import { membershipProgress } from './dao-membership.js';
 import { createBallots } from './ballot-api.js';
@@ -334,6 +335,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       store.pruneReports(new Date(now().getTime() - REPORT_KEEP_DAYS * 86_400_000).toISOString()).catch(() => { pruned = ''; });
       // Sign-in sessions last 30 days (the privacy notice says so): one that ran out goes, even if its device never comes back.
       store.pruneSessions(now().toISOString()).catch(() => { pruned = ''; });
+      store.pruneInvites(now().toISOString()).catch(() => { pruned = ''; });
     }
     officeApi.sweep().catch(() => {});
     signIns.sweep();
@@ -409,6 +411,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   };
   // A registered player may share only so many games a day, so one account cannot flood the gallery or the leaderboard.
   const gamesAllowed = daily(gamesDailyCap);
+  const invites = createInviteApi({ store, accounts, now, changing, tooMany, issue: daily(20), accept: daily(60), adultBody, send });
   // One visitor may ask the chat AI only so often a day, so one visitor cannot use up everybody's allowance.
   const chatVisitorAllowed = daily(chatVisitorCap);
   // A bot-check verdict is used for one registration only. Remembered (as a hash) until it would have run out anyway.
@@ -627,6 +630,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         return result ? send(res, 200, result) : send(res, 409, { error: 'Check the current round and eligibility.' });
       } finally { if (a) changing.delete(a.subHash); }
     }
+    if (parts[1] === 'invites') return invites(req, res, url);
     if (oidcApi && await oidcApi.handle(req, res, url)) return;
     if (otherVoice && await otherVoice.handle(req, res, parts)) return;
     if (parts[1] === 'books') return bookNfts(req, res, parts);
@@ -993,7 +997,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       }
       const scores = await store.arcadeScoresOf(a.id);
       const arcadeScores = Object.fromEntries(Object.entries(scores).filter(([game, score]) => validScore(game, score)));
-      return downloadAccount(res, store, a.tag, wallet, { format: 'violent-night-account/v1', exportedAt: now().toISOString(), pipAllowance: pip.balance(a.id, a.mfa), gamingProfile: summary, arcadeScores, deviceSummary: readDeviceSummary(a.deviceSummary),
+      return downloadAccount(res, store, a.tag, wallet, { format: 'violent-night-account/v1', exportedAt: now().toISOString(), pipAllowance: pip.balance(a.id, a.mfa), gamingProfile: summary, arcadeScores, deviceSummary: readDeviceSummary(a.deviceSummary), ...await exportInvite(store, a, now()),
         account: { userId: a.userId, human: a.human, humanAt: a.humanAt, signsInWith: a.mfa, team: a.team ?? null, wallet: a.wallet ?? null, createdAt: a.createdAt, lastAt: a.lastAt },
         dao: profile && profile.address === a.wallet ? { address: profile.address, handle: profile.handle, name: profile.name, publicKey: safePublicKey(profile.publicKey, profile.address), joinedAt: profile.joinedAt } : null,
         privacy: PRIVACY_CONTACT });

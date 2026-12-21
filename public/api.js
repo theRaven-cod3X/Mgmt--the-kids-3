@@ -7,6 +7,7 @@ import { RULES } from './governance.js';
 import { ballotShapes } from './ballot.js';
 import { REPORT_REF, REPORT_STATUSES } from './reports.js';
 import { validScore, isScoreGame, scoreFromEntry } from './game-scores.js';
+import { validInviteId, isInviteBoard } from './invite-code.js';
 
 // What the server sends back, as server/server.js writes it. The checking goes both ways: the server checks
 // everything the browser sends, and the browser checks every answer here before the game uses it. An answer that
@@ -267,6 +268,41 @@ const scoreRequest = (game, session, entry) => {
 
 // Send only the fields of the current operation to the game. No cookies or redirected requests.
 // Closing the chat cancels the request as well as the timeout.
+/** Only the private mode can reach this adapter. Each action needs its own user gesture.
+ * @param {() => string | null} current @param {AbortSignal} signal */
+export function privateInvitations(current,signal) {
+  /** @param {string} suffix @param {Record<string,unknown>} fields */
+  async function send(suffix,fields) {
+    const session=current();
+    if (!session || signal.aborted) throw Error('Locked');
+    const data=await privateCall('/invites'+suffix,session,15000,signal,{adult:true,...fields});
+    if (signal.aborted || session!==current() || !isObject(data)) throw Error('Invite unavailable');
+    return data;
+  }
+  return {
+    /** @param {import('./invite-code.js').InviteBoard} board @param {string} recipient */
+    async create({game,seed},recipient) {
+      if (!isInviteBoard(game,seed) || !PLAYER_NUMBER.test(recipient)) throw Error('Invalid invitation');
+      const {code,expiresAt}=await send('',{game,seed,recipient});
+      if (!validInviteId(code) || typeof expiresAt!=='string' || !Number.isFinite(Date.parse(expiresAt)))
+        throw Error('Invalid response');
+      return {code,expiresAt};
+    },
+    /** @param {string} code */
+    async accept(code) {
+      if (!validInviteId(code)) throw Error('Invalid invitation');
+      const {game,seed}=await send('/accept',{code});
+      if (typeof game!=='string' || typeof seed!=='number' || !isInviteBoard(game,seed)) throw Error('Invalid board');
+      return {game,seed};
+    },
+    /** @param {string} [code] */
+    async revoke(code) {
+      if (code!==undefined && !validInviteId(code)) throw Error('Invalid invitation');
+      if ((await send('/revoke',code ? {code} : {})).deleted!==true) throw Error('Invalid response');
+    },
+  };
+}
+
 /** @template T @param {string} action @param {string} shape @param {Record<string, unknown>} data @param {string} [session] @param {AbortSignal} [view] @returns {Promise<T>} */
 async function pipRequest(action, shape, data, session, view) {
   // No AbortSignal.any: older installed browsers keep both the timeout and cancellation.
@@ -303,6 +339,23 @@ async function privateRead(path, shape, session, signal, body, ms = 15000) {
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener('abort', cancel);
+  }
+}
+
+/** A signed POST with its own timeout and cancellation. The answer is checked by the caller.
+ * @param {string} path @param {string} session @param {number} ms @param {AbortSignal} signal @param {Record<string, unknown>} data
+ * @returns {Promise<unknown>} */
+async function privateCall(path, session, ms, signal, data) {
+  const request = new AbortController();
+  const cancel = () => request.abort();
+  if (signal.aborted) cancel();
+  signal.addEventListener('abort', cancel, { once: true });
+  const timer = setTimeout(cancel, ms);
+  try {
+    return await call(path, { ...membership, method: 'POST', headers: bearer(session), signal: request.signal, body: JSON.stringify(data) });
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener('abort', cancel);
   }
 }
 

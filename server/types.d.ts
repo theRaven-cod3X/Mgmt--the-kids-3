@@ -107,6 +107,9 @@ export interface World {
 export interface Count { value: string | null; games: number }
 export interface Stats { games: number; ageGroup: Count[]; value: Count[] }
 
+export type Invite = { game: string; seed: number; expiresAt: string };
+export type InviteDoc = Invite & { digest: string; recipient: string | null };
+
 // ---------- a store: SQLite or Firestore, with the same methods and answers ----------
 export interface Store {
   kind: 'sqlite' | 'firestore';
@@ -122,6 +125,11 @@ export interface Store {
   withdrawGameDetails(accountId: string, tag: string): Promise<number>;
   /** Replace the private device snapshot for this account, or clear it with null. */
   saveDeviceSummary(accountId: string, tag: string, summary: DeviceSummary | null): Promise<void>;
+  issueInvite(owner: Account, playerNumber: string, invite: Invite & { digest: string }): Promise<void>;
+  revokeInvite(owner: Account, digest?: string): Promise<void>;
+  acceptInvite(owner: Account, digest: string, now: () => Date): Promise<Invite | null>;
+  outgoingInvite(owner: Account): Promise<Invite | null>;
+  pruneInvites(before: string): Promise<void>;
   reserveUserId(at: string): Promise<string>;
   bindUserId(id: string, tag: string): Promise<boolean>;
   leaderboard(limit?: number): Promise<LeaderRow[]>;
@@ -234,6 +242,7 @@ export type ModerationDoc = { kind: string; target: string; state: string; since
 
 export interface Collections {
   arcade_scores: Record<string, number>;
+  invites: InviteDoc;
   mosaics: GameDoc; players: PlayerDoc; player_ids: PlayerIdDoc; ledger: LedgerDoc; ledger_anchors: AnchorDoc; world: CounterDoc;
   dao_profiles: ProfileDoc; dao_leavers: LeaverDoc; accounts: AccountDoc; account_subs: AccountSubDoc; sessions: SessionDoc;
   reports: ReportDoc; moderation: ModerationDoc;

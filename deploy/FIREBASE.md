@@ -160,3 +160,31 @@ On a disposable adult account compare the two endpoints, delete a result, leave 
 DAO and erase all games. Verify the count returns to zero and the public ledger proof remains
 unchanged. A linked game is a Share with a verified DAO wallet. This is separate from preview
 eligibility, a testnet grant and on-chain ownership. No signing key is needed.
+## Invitations on the adult game site
+
+Use the existing game store for private invitations. Keep Firestore client access denied.
+The server uses the automatic single-field indexes on `accounts.user_id`, `invites.digest`,
+`invites.recipient` and `invites.expiresAt`. The checked-in exemptions omit the activity
+and starting number from indexing. No new environment variable or separate credential is needed.
+Public links and local board codes need no invitation record. The optional prepared guide
+belongs only in the separate FAQ database. 
+
+Each sender may have one private invite. A new one replaces it. The document name is
+the sender's internal ID. The fields hold the intended recipient's internal ID, code digest,
+activity, starting number and UTC expiry. A missing player number gets the same creation
+response but no redeemable recipient. This avoids exposing the player directory. Never log
+the request, code or full link. Only the intended adult may accept. Expiry is enforced on
+acceptance, 24 hours after issue. Daily maintenance removes expired data. Acceptance,
+cancellation and account deletion remove the relevant invitations. Export includes only the
+sender's pending board and expiry. No score, messages or moves travel with an invite.
+
+Run locally in a clean review copy with the official loopback emulator and disposable accounts.
+
+```sh
+npx -y firebase-tools@latest emulators:exec --config firebase/firebase.json --only firestore --project demo-invites 'node --test test/invite-api.test.js'
+```
+
+Check denial of client access to `invites` before rollout. Confirm the web host proxies the
+three private POST endpoints under `/api/invites` only to the adult game server. The installed
+web app uses the same origin. The native wrapper directs private invitations to the browser.
+The emulator cannot verify live IAM, index readiness or the public proxy.

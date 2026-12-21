@@ -18,7 +18,7 @@ import { snakeRing } from './snakes.js';
 import { ageDestination, ageGroupFor, ageRoute, isAdult, reusableSession, setupRoute } from './gate.js';
 import { setupFlights, roadmapUrl, youthDestination } from './views.js';
 import { store } from './store.js';
-import { gameShelf } from './scene-games.js';
+import { gameShelf, allGames, openSceneGame } from './scene-games.js';
 import { zodiacLauncher } from './scene-extra.js';
 import { createScoreBook } from './score-book.js';
 import { scoreBoard } from './score-board.js';
@@ -47,6 +47,7 @@ import { isCosmosAddress } from './bech32.js';
 import { pipLine } from './pip-lines.js';
 import { christmasScene, pipFace, planetScene, sketch, paintBlob } from './scenes.js';
 import { invitation, invitationFor } from './invite.js';
+import { invitationFromHash } from './invite-code.js';
 import { worldFacts, BADGES, isFacts } from './traits.js';
 import { deviceTotals } from './device-totals.js';
 import { inbox, pipName } from './inbox.js';
@@ -2874,11 +2875,18 @@ const pages = {
     const me = store.current();
     const game = me?.games[0];
     const { shared, url } = invitationFor(game);
-    return invitation({
+    // A board link (#join-…) opens the invite page with that board ready to play.
+    const incoming = joining;
+    joining = null;
+    const owner = unlockedPlayer();
+    const { root, dispose } = invitation({
       url,
       score: me && game ? score(me) : null,
       mosaic: shared && game ? mosaicCanvas(game.levels, game.right, t('Your latest mosaic'), 'large') : null,
+      boards: { incoming, player: owner?.userId ?? null, session: () => unlockedPlayer()?.session ?? null, play: playBoard },
     });
+    disposePage = dispose;
+    return root;
   },
 
   // Behind the avatar: friends, the community board and (one day) messages. Leaving is in the bar at the bottom.
@@ -4235,6 +4243,17 @@ function newGame() {
 function resetGame() { clearInterval(game.timer); freshWorld(); game.hint = { draw8: null, draw16: null }; game.preview = null; game.run = null; game.last = null; game.guess = null; game.versus = null; game.rival = 'beep'; game.screen = 'opponent'; }
 function endGame() { settleRun(); game.screen = 'opponent'; game.versus = null; game.run = null; game.last = null; head('jump'); go('home'); }
 
+// ---------- invited boards ----------
+/** A board someone sent (#join-…), waiting for the invite page. @type {import('./invite-code.js').Invitation | 'invalid' | null} */
+let joining = null;
+/** Play a board from an invitation. Nothing is saved: the score is not added to this device's book.
+ * @param {import('./invite-code.js').InviteBoard} board */
+function playBoard(board) {
+  const target = allGames().find(g => g.id === board.game);
+  if (target) { openSceneGame(target, { seed: board.seed }); return; }
+  if (board.game === 'life') newGame(); else go(board.game === 'pip' ? 'pip' : 'games');
+}
+
 // ---------- routing ----------
 /** @type {Record<string, string>} */
 const OLD_ROUTES = { privacy: 'about', licence: 'about', roadmap: 'manual', handbook: 'manual', howto: 'manual' }; // addresses that used to exist, or open the little book at a page
@@ -4242,6 +4261,7 @@ const OLD_ROUTES = { privacy: 'about', licence: 'about', roadmap: 'manual', hand
 const BOOK_AT = { roadmap: 'road', handbook: 'guide-top', howto: 'play' };
 const currentRoute = () => {
   const r = location.hash.slice(1);
+  if (r.startsWith('join-')) { joining = invitationFromHash(location.hash) ?? 'invalid'; return 'invite'; }
   if (Object.hasOwn(BOOK_AT, r)) bookPage = BOOK.findIndex((p) => p.id === BOOK_AT[r]);
   return Object.hasOwn(pages, r) ? r : Object.hasOwn(OLD_ROUTES, r) ? OLD_ROUTES[r] : 'home';
 };

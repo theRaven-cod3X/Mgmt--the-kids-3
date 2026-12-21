@@ -98,9 +98,9 @@ export function gameBadge(id) {
  * Games have no account, saved answers, URL changes or requests. A film owns its
  * continuation. A shelf launch, by contrast, can play all seven in order.
  * @param {SceneGame} first
- * @param {{variant?: number, scene?: {label: string, advance: () => void}, solved?: (game: SceneGame) => void, onScore?: OnScore, onFlight?: (flaps: number[]) => void}} [options]
+ * @param {{variant?: number, seed?: number, scene?: {label: string, advance: () => void}, solved?: (game: SceneGame) => void, onScore?: OnScore, onFlight?: (flaps: number[]) => void}} [options]
  */
-export function openSceneGame(first, { variant = 0, scene, solved, onScore, onFlight } = {}) {
+export function openSceneGame(first, { variant = 0, seed, scene, solved, onScore, onFlight } = {}) {
   const dialog = document.createElement('dialog');
   dialog.className = 'scene-game';
   dialog.setAttribute('aria-labelledby', 'scene-title');
@@ -178,7 +178,7 @@ export function openSceneGame(first, { variant = 0, scene, solved, onScore, onFl
     };
     if (id === 'ai' || id === 'family') mountQuiz(stage, id, variant, done, signal);
     else if (id === 'rocket' || id === 'flight') mountFlightGame(stage, id, variant, done, signal);
-    else if (isArcade(id)) mountArcade(stage, id, variant, done, signal);
+    else if (isArcade(id)) mountArcade(stage, id, variant, done, signal, id === first.id ? seed : undefined);
     else if (isExtra(id)) mountExtra(stage, id, done, signal);
     else mountLights(stage, id, variant, done, signal);
     if (!dialog.open) dialog.showModal();
