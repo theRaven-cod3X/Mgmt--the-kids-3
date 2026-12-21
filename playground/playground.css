@@ -520,3 +520,46 @@ h1 { font-size: clamp(28px, 7vw, 40px); }
 @media (forced-colors: active) {
   .book-list a, .talk-room, .pip-questions { box-shadow: none; }
 }
+
+/* The opening of each of Pip's places: Pip's welcome and something to try at once (welcome.js). */
+.welcome { display: grid; gap: 12px 24px; align-items: center; margin: 10px 0 18px; padding: 14px 16px; border: 2px solid var(--line); border-radius: 20px; background: var(--card); box-shadow: 0 4px 0 #E3D8BF; }
+.welcome h2 { margin: 0; font-size: clamp(1.25rem, 4.2vw, 1.6rem); line-height: 1.15; }
+.welcome p { margin: 4px 0 0; }
+@media (min-width: 40rem) { .welcome { grid-template-columns: auto minmax(0, 1fr); } }
+.welcome-demo { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.welcome-demo figure { margin: 0; display: grid; justify-items: center; gap: 4px; }
+.welcome-demo figcaption { font-size: .85rem; font-weight: 800; color: var(--soft); }
+.welcome-arrow { color: var(--go); font-weight: 900; }
+.mini-board { --n: 5; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 2px; width: calc(var(--n) * 13px); padding: 3px; border-radius: 8px; background: var(--sand); }
+.mini-board span { aspect-ratio: 1; border-radius: 2px; background: #FFFFFF; }
+.mini-board span.on { background: var(--go); }
+.garden-welcome .demo-wake span.on { background: var(--gold); }
+.quick-seeds { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.quick-seeds .quick-seed { width: 68px; min-height: 68px; }
+.kids .welcome { background: #FFFBEA; border-color: #2F7A3E; box-shadow: 0 4px 0 #B9DDB0; }
+@media (prefers-reduced-motion: no-preference) {
+  .garden-welcome .demo-wake { animation: welcome-pulse 2.4s ease-in-out infinite; }
+}
+@keyframes welcome-pulse { 50% { transform: scale(1.06); } }
+.teens .welcome { background: #EEF7F6; border-color: #1C6E6A; box-shadow: 0 4px 0 #B6D9D6; background-image: linear-gradient(#1C6E6A14 1px, transparent 1px), linear-gradient(90deg, #1C6E6A14 1px, transparent 1px); background-size: 18px 18px; }
+.workshop-welcome .mini-board { width: 120px; gap: 3px; background: #CFE6E3; }
+.workshop-welcome .mini-board span.on { background: #1C6E6A; }
+.workshop-welcome .welcome-demo figcaption { font-variant-numeric: tabular-nums; }
+.blinker-choices { margin-top: 10px; }
+.blinker-choices .btn[aria-pressed=true] { background: #FFF3C4; border-color: var(--gold); color: var(--ink); }
+.blinker-more { margin-top: 8px; }
+.blinker-more [hidden] { display: none; }
+.four-stops > :nth-child(4) { background: #f3ecff; color: #4b2a7a; }
+
+/* Pip's Shop: warm paper, and one illustrated card for each thing to make or explore. */
+.shop .shop-lead { margin: 6px 0 2px; font-size: 1.15rem; font-weight: 750; color: #6B4A1E; }
+.shop .activity-cards, .shop .place-cards.activity-cards { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 34rem) { .shop .place-cards.activity-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.shop .activity-card, .shop .place-cards .activity-card { grid-template-columns: minmax(0, 1fr); gap: 4px; align-content: start; align-items: start; background: #FFF8EA; border-color: #8A5A2B; box-shadow: 0 4px 0 #E6D3B0; }
+.shop .activity-card b { font-size: 1.2rem; }
+.activity-art { position: relative; display: grid; place-items: center; height: 84px; margin-bottom: 6px; border-radius: 14px; font-size: 44px; background: repeating-linear-gradient(0deg, #F6E9CF 0 22px, #EFDDBB 22px 23px); }
+.activity-art span + span { position: absolute; right: 14px; bottom: 6px; font-size: 26px; }
+.activity-art.art-card { background: #FDE7E2; }
+.activity-art.art-books { background: #E7EEF9; }
+.activity-art.art-tea { background: #F1EAF9; }
+.activity-who { justify-self: start; margin-top: 4px; padding: 2px 10px; border-radius: 999px; background: #F2E3C6; color: #5A3D16; font-size: .85rem; font-weight: 800; }

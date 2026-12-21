@@ -75,11 +75,13 @@ function stage(/** @type {number} */ n) {
   markStage(n);
 }
 function chooseCrew() {
-  if (!location.hash) location.hash='crew';
+  if (!location.hash || location.hash==='#build') location.hash='crew';
   else { reset(); ask.focus(); }
 }
 $('skip-build').addEventListener('click',chooseCrew);
+// Building the rocket is the optional adventure. Choosing a destination comes first.
 $('rebuild').addEventListener('click',()=>{
+  if (location.hash!=='#build' && !marsTopic(location.hash) && !viewFor('',location.pathname,location.hash)) { location.hash='build'; return; }
   stage(1);
   pad.reset(calm(),true);
   $('plan').focus();
@@ -199,7 +201,7 @@ PATHS.forEach((p,i)=>{
 function waitOn() {
   const key=viewFor('',location.pathname,location.hash);
   const topic=marsTopic(location.hash);
-  const build=!key && !topic && location.hash!=='#crew';
+  const build=!key && !topic && location.hash==='#build';
   reset(build);
   const stops=topic ? {...MATCH[topic],...AIMS[topic]} : null;
   waiting=PATHS.findIndex(p=>p.key===key);

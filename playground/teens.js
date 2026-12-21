@@ -5,6 +5,7 @@ import { createBoard, living, settle, SHAPES, PIP, shapeButton, toyStops, visitT
 import { STATIONS } from './stations.js';
 import { seasonLine, STATION } from './season.js';
 import { mountHelp } from './pip-help.js';
+import { BLINKER, blinkerAnswer, nextGeneration, miniBoard, paint } from './welcome.js';
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const SIZE = 16, CAP = 400, PACE = [800, 500, 300, 160, 80];
@@ -148,6 +149,37 @@ function choose(s, focus = true) {
 }
 choose(STATIONS[0], false);
 toyStops();
+
+// The opening: the Blinker. Guess first, then step it yourself; it never moves on its own.
+{
+  const { start, answer } = blinkerAnswer();
+  let cells = start, generation = 0, guessed = false;
+  const grid = miniBoard(start, 5, 'blinker-board');
+  $('blinker').replaceWith(grid);
+  const said = $('blinker-said'), stepButton = $('blinker-step'), gen = $('blinker-gen');
+  const build = /** @type {HTMLElement} */ (document.querySelector('.blinker-more [data-jump]'));
+  build.hidden = true; // toyStops() shows every jump; this one waits for a guess
+  const WORDS = { stays: 'stays as it is', turns: 'turns', fades: 'fades away' };
+  const stepOnce = () => {
+    cells = nextGeneration(cells, 5); generation++;
+    paint(grid, cells);
+    gen.textContent = `Generation ${generation}`;
+  };
+  for (const button of document.querySelectorAll('#blinker-choices [data-guess]')) {
+    if (!(button instanceof HTMLButtonElement)) continue;
+    button.addEventListener('click', () => {
+      const guess = /** @type {keyof typeof WORDS} */ (button.dataset.guess);
+      for (const other of document.querySelectorAll('#blinker-choices button')) other.setAttribute('aria-pressed', String(other === button));
+      if (!guessed) { guessed = true; stepOnce(); }
+      said.textContent = guess === answer
+        ? 'Yes! The row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born. Step again and it turns back.'
+        : `You said it ${WORDS[guess]}. Look: the row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born.`;
+      stepButton.hidden = false;
+      build.hidden = false;
+    });
+  }
+  stepButton.addEventListener('click', stepOnce);
+}
 
 $('check').addEventListener('click', () => {
   if (!chosen) return;

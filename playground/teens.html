@@ -17,19 +17,39 @@
   <div class="play-intro tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:items-center tw:lg:gap-8">
     <header class="top">
       <div class="pip" id="pip"></div>
-      <h1>Pip's workshop</h1>
+      <h1>Pip's Workshop</h1>
     </header>
     <div class="tw:min-w-0">
       <p class="vn-note">Pip the Bot is coming.</p>
     </div>
   </div>
+  <section class="welcome workshop-welcome" aria-labelledby="welcome-title">
+    <div class="welcome-demo">
+      <figure><span id="blinker"></span><figcaption id="blinker-gen" aria-live="polite">Generation 0</figcaption></figure>
+    </div>
+    <div class="welcome-words">
+      <h2 id="welcome-title">Can you predict what happens next?</h2>
+      <p>Build a pattern and discover the rules of life. Here is the Blinker: three squares in a row. What will they do?</p>
+      <div class="blinker-choices tw:grid tw:grid-cols-3 tw:gap-2" id="blinker-choices" role="group" aria-labelledby="welcome-title">
+        <button class="btn" type="button" data-guess="stays" data-tip="Guess that the row stays as it is">It stays</button>
+        <button class="btn" type="button" data-guess="turns" data-tip="Guess that the row turns">It turns</button>
+        <button class="btn" type="button" data-guess="fades" data-tip="Guess that the row fades away">It fades</button>
+      </div>
+      <p class="verdict" id="blinker-said" role="status"></p>
+      <div class="blinker-more tw:grid tw:grid-cols-2 tw:gap-2">
+        <button class="btn" type="button" id="blinker-step" data-tip="Show the next generation of the Blinker" hidden>Next generation</button>
+        <button class="btn go" type="button" data-jump="board" data-tip="Go to the big board and build your own pattern" hidden>Build your own</button>
+      </div>
+    </div>
+  </section>
   <noscript><p class="verdict">The workshop needs JavaScript to run the rules.</p></noscript>
   <div class="play-pair tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:items-start tw:gap-6 tw:lg:gap-8">
     <section class="toy-desk" aria-label="The board">
-      <div class="toy-stops tw:grid tw:grid-cols-3 tw:gap-2" role="group" aria-label="Around the workshop" hidden>
-        <button type="button" class="toy-stop" data-jump="patterns-title"><span aria-hidden="true">▦</span> Patterns</button>
-        <button type="button" class="toy-stop" data-jump="stations-title"><span aria-hidden="true">🧩</span> Stations</button>
-        <button type="button" class="toy-stop" data-jump="workshop-guide"><span aria-hidden="true">📖</span> Help</button>
+      <div class="toy-stops four-stops tw:grid tw:grid-cols-2 tw:sm:grid-cols-4 tw:gap-2" role="group" aria-label="Around the workshop" hidden>
+        <button type="button" class="toy-stop" data-jump="patterns-title" data-tip="Try patterns on the board"><span aria-hidden="true">▦</span> Experiment</button>
+        <button type="button" class="toy-stop" data-jump="predict-title" data-tip="Say how a pattern ends"><span aria-hidden="true">🔮</span> Predict</button>
+        <button type="button" class="toy-stop" data-jump="stations-title" data-tip="Twelve puzzles on Pip’s way"><span aria-hidden="true">🧩</span> Twelve challenges</button>
+        <button type="button" class="toy-stop" data-jump="workshop-guide" data-tip="The rules, and how patterns make music"><span aria-hidden="true">📖</span> Learn how it works</button>
       </div>
       <button type="button" id="station-now" class="toy-stop" data-jump="goal-title" hidden>
         <b id="station-active"></b> <span id="station-task"></span>
@@ -59,7 +79,7 @@
       <label class="speed">Speed <input id="speed" type="range" min="1" max="5" value="3" step="1"></label>
     </section>
     <section>
-      <h2><span aria-hidden="true">🔮</span> Make a prophecy</h2>
+      <h2 id="predict-title"><span aria-hidden="true">🔮</span> Predict: make a prophecy</h2>
       <p>Draw a start, or pick a pattern. Then say how it ends. This is the game Pip plays with adults.</p>
       <div class="controls tw:grid tw:grid-cols-2 tw:gap-3">
         <button class="btn" id="lives" type="button">Life goes on</button>
@@ -67,14 +87,14 @@
       </div>
       <p class="verdict" id="verdict" role="status">No prophecy yet.</p>
       <div class="toy-row">
-        <h2 id="patterns-title">Patterns to try</h2>
+        <h2 id="patterns-title">Experiment: patterns to try</h2>
         <button type="button" class="toy-stop" data-jump="board" hidden>↑ Board</button>
       </div>
       <div class="shapes tw:grid tw:grid-cols-2 tw:gap-3" id="shapes"></div>
     </section>
     <section aria-labelledby="stations-title">
       <!-- The puzzles come right under the board: pick a station, read its riddle, make the shape, check it. -->
-      <h2 id="stations-title"><span aria-hidden="true">🧩</span> Twelve stations</h2>
+      <h2 id="stations-title"><span aria-hidden="true">🧩</span> Twelve challenges</h2>
       <p class="season" id="season"></p>
       <p>Twelve stations on Pip’s way from Mars to Earth, one for each animal of the zodiac, and a puzzle waits at each. Pick a station, make its shape on the board, and check it. The rules decide, and every puzzle you solve helps him land.</p>
       <ol class="stations tw:grid tw:grid-cols-2 tw:sm:grid-cols-3 tw:gap-2" id="stations" aria-labelledby="stations-title"></ol>
@@ -93,7 +113,7 @@
     </section>
     <section>
       <details class="toy-guide" id="workshop-guide">
-        <summary>How it works</summary>
+        <summary>Learn how it works</summary>
         <p class="lead">The Game of Life has three rules and no players. You choose how it starts. The rules do the rest.</p>
         <h2>The three rules</h2>
         <ol class="rules">
@@ -109,6 +129,8 @@
           <p>The Game of Life against Beep, the game Pip plays with adults, opens to you on your 18th birthday: draw two patterns, make your prophecy, and let the rules decide. What you practise here is the real thing.</p>
           <p>Until then, this workshop is yours. There is no account, and nothing you do here is kept or carried over.</p>
         </section>
+        <h2>Patterns and music</h2>
+        <p>A pattern can be played as a song. On Pip’s <a href="https://malign.io/music.html">Heart and Soul</a> page, the board is 8 squares tall and 16 wide: each column is a beat, and each living square in it is a note. When the 16 beats are over, the rules make the next pattern, and the tune changes. The Blinker rocks between two chords forever; a crowded pattern goes quiet as its squares die out.</p>
         <h2>Look inside</h2>
         <p>The workshop is open source. <a href="life-toy.js">Read the code</a> that makes the squares come alive.</p>
         <button type="button" class="toy-stop" data-jump="board" hidden>↑ Back to the board</button>
