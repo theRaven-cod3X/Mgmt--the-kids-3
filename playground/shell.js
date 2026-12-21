@@ -68,28 +68,73 @@ const ages = el('nav', { class: 'vn-ages', 'aria-label': 'Who’s flying? Choose
     el('span', { class: 'vn-age-name' }, [a.name])]))]);
 const compact = el('button', { type: 'button', class: 'vn-choose', 'data-tip': 'Change the age view', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'vn-view' });
 
-// ---------- night and cream ----------
+// ---------- night, cream and Christmas ----------
 // Night is every site's default; the moon and sun button turns the pages cream (crossroads/cream.css,
 // playground/night.css hold each site's other theme). The choice is the one thing the shell keeps, on this device.
+// Christmas (christmas.css, pine green with a little snow) comes on by itself from 24 December to 1 January,
+// and the tree button turns it on or off at any time. A choice made in the holidays lasts until they end.
 const THEME = 'pip.theme';
-const saved = () => { try { return globalThis.localStorage?.getItem(THEME); } catch { return null; } };
-const keep = (/** @type {string} */ v) => { try { globalThis.localStorage?.setItem(THEME, v); } catch { /* private mode keeps it for the page */ } };
+const XMAS = 'pip.christmas';
+const saved = (/** @type {string} */ k = THEME) => { try { return globalThis.localStorage?.getItem(k); } catch { return null; } };
+const keep = (/** @type {string} */ v, /** @type {string} */ k = THEME) => { try { if (v) globalThis.localStorage?.setItem(k, v); else globalThis.localStorage?.removeItem(k); } catch { /* private mode keeps it for the page */ } };
+/** The holidays, in the visitor's own calendar: 24 to 31 December and 1 January. @param {Date} d */
+const christmasTime = (d) => (d.getMonth() === 11 && d.getDate() >= 24) || (d.getMonth() === 0 && d.getDate() === 1);
+/** Which holidays a date belongs to: 1 January to the December before, any other day to the coming one. @param {Date} d */
+const holidays = (d) => String(d.getMonth() === 0 && d.getDate() === 1 ? d.getFullYear() - 1 : d.getFullYear());
+const now = new Date();
+const xmasChoice = (saved(XMAS) ?? '').split(':');
+let xmas = xmasChoice[0] === holidays(now) ? xmasChoice[1] === 'on' : christmasTime(now);
 const themeButton = el('button', { type: 'button', class: 'vn-theme', 'aria-pressed': 'false', 'aria-label': 'Cream pages', 'data-tip': 'Cream pages' }, [el('span', { 'aria-hidden': 'true' }, ['☀️'])]);
+const xmasButton = el('button', { type: 'button', class: 'vn-theme vn-xmas-toggle', 'aria-pressed': 'false', 'aria-label': 'Christmas pages', 'data-tip': 'Christmas pages' }, [el('span', { 'aria-hidden': 'true' }, ['🎄'])]);
+/** @type {HTMLElement | null} */
+let snow = null;
+function snowfall() {
+  if (!document.querySelector('link[data-christmas]')) {
+    document.head.append(el('link', { rel: 'stylesheet', href: new URL('christmas.css', import.meta.url).href, 'data-christmas': '' }));
+  }
+  if (snow) return;
+  // A little snow here and there: a few flakes, slow, and still when motion is turned down.
+  const count = innerWidth < 700 ? 14 : 24;
+  snow = el('div', { class: 'vn-snow', 'aria-hidden': 'true' }, Array.from({ length: count }, (_, n) => {
+    const big = n % 4 === 0;
+    const flake = el('span', { class: 'vn-flake' }, [big ? '❄' : '•']);
+    const r = Math.random;
+    flake.style.cssText = `--x:${(r() * 100).toFixed(1)}%;--y:${(8 + r() * 86).toFixed(1)}%;--s:${big ? 12 + r() * 8 : 7 + r() * 6}px;--o:${(0.45 + r() * 0.4).toFixed(2)};`
+      + `--d:${(11 + r() * 13).toFixed(1)}s;--w:-${(r() * 24).toFixed(1)}s;--drift:${(r() * 80 - 40).toFixed(0)}px`;
+    return flake;
+  }));
+  document.body.append(snow);
+}
 /** @param {boolean} cream */
 function paint(cream) {
-  cls.toggle('vn-night', !cream); cls.toggle('vn-cream', cream);
+  if (xmas) cream = false; // Christmas is a night look
+  cls.toggle('vn-night', !cream); cls.toggle('vn-cream', cream); cls.toggle('vn-xmas', xmas);
   themeButton.setAttribute('aria-pressed', String(cream));
   const name = cream ? 'Night pages' : 'Cream pages';
   themeButton.setAttribute('aria-label', name); themeButton.dataset.tip = name;
   /** @type {HTMLElement} */ (themeButton.firstChild).textContent = cream ? '🌙' : '☀️';
+  xmasButton.setAttribute('aria-pressed', String(xmas));
+  xmasButton.dataset.tip = xmas ? 'Christmas off' : 'Christmas pages';
+  if (xmas) snowfall(); else { snow?.remove(); snow = null; }
+}
+/** @param {boolean} on */
+function keepXmas(on) {
+  xmas = on;
+  // Outside the holidays, turning it off just forgets the choice, so 24 December still brings it back.
+  keep(on || christmasTime(new Date()) ? `${holidays(new Date())}:${on ? 'on' : 'off'}` : '', XMAS);
 }
 paint(saved() === 'cream');
-themeButton.addEventListener('click', () => { const cream = !cls.contains('vn-cream'); paint(cream); keep(cream ? 'cream' : 'night'); });
+themeButton.addEventListener('click', () => {
+  const cream = !cls.contains('vn-cream');
+  if (cream && xmas) keepXmas(false);
+  paint(cream); keep(cream ? 'cream' : 'night');
+});
+xmasButton.addEventListener('click', () => { keepXmas(!xmas); paint(saved() === 'cream'); });
 cls.add('has-shell');
 const names = el('span', { class: 'vn-names' }, [el('span', { class: 'vn-name' }, ['PIP the Bot LLM']), ' ', el('span', { class: 'vn-status' }, [where[0]])]);
 const top = el('header', { class: 'vn-top' }, [el('div', { class: 'vn-bar tw:flex tw:items-center tw:justify-between tw:gap-3 tw:mx-auto' }, [
   el('a', { class: 'vn-brand', href: 'https://malign.io', title: 'To the crossroads' }, [el('img', { src: 'ring.svg', alt: '', width: '48', height: '48' }), names]),
-  ages, compact, themeButton]),
+  ages, compact, xmasButton, themeButton]),
   el('div', { class: 'vn-wave', 'aria-hidden': 'true' })]);
 
 const ownMap = document.querySelector('nav.map');

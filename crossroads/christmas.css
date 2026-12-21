@@ -1,0 +1,286 @@
+/* Christmas for crossroads/, written by scripts/themes.mjs from the site's own stylesheets: edit those, then run it again. */
+/* from crossroads.css */
+body.vn-xmas { --ink: #FFF9E6; --soft: #DAEFE2; --gold: #FFCE63; --deep: #183423; }
+body.vn-xmas .sky :focus-visible, body.vn-xmas #arcade :focus-visible { outline: 3px solid #FFF6D6; }
+body.vn-xmas .sky { background: radial-gradient(ellipse 52% 42% at 45% 48%, #53816580, transparent),
+    radial-gradient(ellipse 53% 54% at 77% 30%, #3A8056A3, transparent),
+    linear-gradient(#183423, #244E35 56%, #193825 85%, #183423); }
+body.vn-xmas .sky::before { background: radial-gradient(1.3px 1.3px at 31px 13px, #DDF4E6AD 75%, transparent),
+    radial-gradient(1px 1px at 77px 71px, #fff8ccbc 75%, transparent),
+    radial-gradient(1px 1px at 17px 58px, #DEF4E78C 70%, transparent); }
+body.vn-xmas .sky::after { background: radial-gradient(ellipse 55% 18% at 73% 37%, #92D9AE23, transparent),
+              radial-gradient(ellipse 50% 30% at 45% 40%, #68B78829, transparent); }
+body.vn-xmas .words h1 { text-shadow: 0 4px 0 #112F1D, 0 0 35px #EBDBFF30; }
+body.vn-xmas .journey li+li::before { border-top: 2px dashed #8CAD99; }
+body.vn-xmas .journey b { border: 1.5px solid #95BAA4; background: #183423; }
+body.vn-xmas .journey .completed { color: #8BF1C7; }
+body.vn-xmas .journey [aria-current] b { color: #20422E; border-color: #FFEAB0; box-shadow: 0 0 16px #FFC54966; }
+body.vn-xmas .journey .completed b { background: #10514D; }
+body.vn-xmas .space { mask-image: linear-gradient(#000000 86%,transparent); }
+body.vn-xmas #stars { fill: #FFFDEC; }
+body.vn-xmas #board rect { fill: #4D755D; }
+body.vn-xmas #board rect.on { fill: #FCD459; }
+body.vn-xmas .assembly i { background: #426F54; border: 1px solid #90AF9C; }
+body.vn-xmas .assembly i.ready { border-color: #fff1b7; box-shadow: 0 0 7px #ffc75677; }
+body.vn-xmas .assembly i.fitted { background: #85f5c2; border-color: #cbffdd; }
+body.vn-xmas #build button { border: 2px solid #A9D9BC; box-shadow: 0 4px #548D6B, inset 0 3px #FFFFFF1F; background: linear-gradient(125deg,#407856,#2D573E); }
+body.vn-xmas #build button.hint, body.vn-xmas #build button:enabled:hover { background: #FFE18A; border-color: #FFF1BB; box-shadow: 0 4px #C58D39; }
+body.vn-xmas #build svg { filter: drop-shadow(0 3px 1px #10241866); }
+body.vn-xmas #build button:disabled { background: #224B32; border-color: #7BE6C0; color: #A0FFDF; box-shadow: 0 4px #267276; }
+body.vn-xmas #build button:disabled::after { background: #82EFBA; color: #1D402B; }
+body.vn-xmas #landing #message { color: var(--route-tint,#ffdea1); }
+body.vn-xmas .play[aria-pressed=false] { color: #ffe795; border-color: #ffe795; }
+body.vn-xmas .text-action { color: #E9F8EF; }
+body.vn-xmas .play, body.vn-xmas #landing :is(a, button) { background: #1B3D29ED; color: #EAF8F0; border: 1.5px solid #89B299; }
+body.vn-xmas .play .switch { background: #6B907A; }
+body.vn-xmas .play .switch::before { background: #FFFFFF; }
+body.vn-xmas .play[aria-pressed=true] { border-color: #79DFC1; color: #92F3CE; }
+body.vn-xmas .play[aria-pressed=true] .switch { background: #86EFC7; }
+body.vn-xmas .play[aria-pressed=true] .switch::before { background: #183423; }
+body.vn-xmas .play:hover, body.vn-xmas #landing :is(a,button):hover { background: #437256; color: #FFFFFF; }
+body.vn-xmas #landing a { border-color: #FFE49D; }
+body.vn-xmas .path { background: color-mix(in srgb, var(--c) 11%, #1E402C); box-shadow: 0 5px 0 color-mix(in srgb, var(--c) 52%, #122C1C), inset 0 3px #FFFFFF0F; }
+body.vn-xmas .path-place { border-top: 1px dashed #E9F8EF4D; }
+body.vn-xmas .path:is(:hover, :focus-visible, .waiting, .chosen) .path-place { border-color: #12331F66; }
+body.vn-xmas .foot { color: #C7DFD1; }
+body.vn-xmas .foot a { color: #E8F6EE; }
+body.vn-xmas .foot .family-link { color: #FFE299; }
+body.vn-xmas .words .hello { color: #FFE9B0; }
+body.vn-xmas .universe section { border: 1.5px solid #3C6A4E; background: #1E402C; }
+body.vn-xmas .universe a { color: #E8F6EE; }
+body.vn-xmas .universe .family-link { color: #FFB3C1; }
+
+/* from journey.css */
+body.vn-xmas { --sky: #183423; --sky-mid: #1D3F2B; --sky-low: #21432F; --ink: #F4F1E6; --soft: #D1E2D8; --line: #CCDDD347; --gold: #F5D547; --orange: #F2A33A; --blocked: #FF8FA3; --mars: #C8553D; --earth: #4BAC72; --leaf: #3E9B5F; --lantern: #D7263D; --go: #1F7A45; --go-edge: #14532F; }
+body.vn-xmas .j-bubble { border: 2px solid #253D2F; background: #FFFFFF; color: #183423; }
+body.vn-xmas .j-help { color: #FFFFFF; }
+body.vn-xmas .star { fill: #FFFFFF; }
+body.vn-xmas .mars circle:first-child { stroke: #163221; }
+body.vn-xmas .mars .crater { fill: #A8442F; }
+body.vn-xmas .earth circle { stroke: #163221; }
+body.vn-xmas .station.is-verified .ring { fill: #2D543D; }
+body.vn-xmas .station.is-in-progress .ring { fill: #376148; }
+body.vn-xmas .station:hover .ring, body.vn-xmas .station.is-read .ring { fill: #4A7E5F; }
+body.vn-xmas .station-card { background: #1834238C; }
+body.vn-xmas .guardian { background: #1834238C; }
+body.vn-xmas .parade-emoji { background: #1834238C; }
+body.vn-xmas .parade-animal.is-found .parade-emoji { background: #376148; }
+body.vn-xmas .next-game { background: #1834238C; }
+body.vn-xmas .next-choice:hover:not(:disabled), body.vn-xmas .j-btn:hover { background: #F4F1E61F; }
+body.vn-xmas .j-contents a { background: #18342399; }
+body.vn-xmas .j-more { background: #18342373; }
+body.vn-xmas .j-shortcuts a, body.vn-xmas .st-return { border: 2px solid #84AB94; background: #254B34; }
+body.vn-xmas .j-shortcuts a:first-child { color: #183423; border-color: #f9cc65; box-shadow: 0 3px 0 #af6b0d; }
+body.vn-xmas .j-stations li:target .station-card, body.vn-xmas .station-card:focus-within { border-color: #AAE3C1; }
+body.vn-xmas .station:target .ring, body.vn-xmas .station:focus-visible .ring { stroke: #fff; fill: #483275; }
+body.vn-xmas .station:target .name, body.vn-xmas .station:focus-visible .name { fill: #fff; }
+body.vn-xmas .j-talk a { background: #274A35; border: 2px solid #82cba6; color: #fff; box-shadow: 0 3px 0 #0D2015; }
+body.vn-xmas .j-talk a + a { background: #2D513B; border-color: #A8D9BB; }
+body.vn-xmas .j-talk small { color: #DCEFE4; }
+body.vn-xmas .j-talk a:hover, body.vn-xmas .j-shortcuts a:hover, body.vn-xmas .st-return:hover { border-color: #fff; }
+body.vn-xmas .j-talk a:focus-visible, body.vn-xmas .j-shortcuts a:focus-visible, body.vn-xmas .st-return:focus-visible, body.vn-xmas .station-card summary:focus-visible { outline: 3px solid #fff; }
+
+/* from music.css */
+body.vn-xmas.music main :is(button, a, select, summary):focus-visible, body.vn-xmas .music main :is(button, a, select, summary):focus-visible { outline: 3px solid #A3D0B5; }
+body.vn-xmas .m-dedication { background: radial-gradient(circle at 85% 15%, #445A4D, transparent 52%), var(--sky); }
+body.vn-xmas .m-console { border: 3px solid #DBF3E5; background: linear-gradient(150deg, #385D47, #2D513B 58%); box-shadow: 0 5px 0 #0C1C12; }
+body.vn-xmas .m-grid { background: #11291B; }
+body.vn-xmas .m-grid span { background: #2E503C; }
+body.vn-xmas .m-grid span.on { background: #CEEFDB; }
+body.vn-xmas .m-grid span.beat { background: #6A583B; }
+body.vn-xmas .m-bar button { box-shadow: 0 4px 0 #0C1C12; }
+body.vn-xmas .m-bar .m-prev { background: #E39B1C; border-color: #A35400; color: #253D2F; }
+body.vn-xmas .m-bar .m-next { background: #1F7A45; border-color: #14532F; color: #FFFFFF; }
+body.vn-xmas .m-bar .m-play.busy { background: #7A1F3D; border-color: #4A0E22; color: #FFFFFF; }
+body.vn-xmas .m-list button { border: 2px solid #84A391; background: #21432F; }
+body.vn-xmas .m-list button[aria-current="true"] { background: #355140; }
+body.vn-xmas .m-signal { border: 2px solid #9EC3AD; background: linear-gradient(120deg, #324D3D, #21432F 75%); }
+body.vn-xmas .m-pair b { color: #DBF3E5; }
+body.vn-xmas #after .on.beat { background: #FFFFFF; }
+body.vn-xmas .m-grid.unknown::after { background: #11291B6B; }
+body.vn-xmas .m-choices label, body.vn-xmas .m-actions button, body.vn-xmas .m-track select { border: 2px solid #97B3A2; }
+body.vn-xmas .m-choices label:has(:checked) { background: #445A4D; }
+body.vn-xmas .m-choices label:has(:focus-visible) { outline: 3px solid #A3D0B5; }
+body.vn-xmas .m-actions button { border-color: #459E6C; color: #FFFFFF; }
+body.vn-xmas .m-signal fieldset:disabled + .m-actions #reveal { border-color: #97B3A2; }
+body.vn-xmas .m-actions button.busy { background: #7A1F3D; border-color: #DB8BA4; }
+body.vn-xmas .m-also a { border: 2px solid #84A391; }
+body.vn-xmas .m-pixel-heart { filter: drop-shadow(0 4px 0 #0C1C12); }
+body.vn-xmas .m-hello { color: #FFE3EA; }
+body.vn-xmas .m-step span { color: #20422E; }
+body.vn-xmas .m-tune-art { background: #11291B; }
+body.vn-xmas .m-tune-art i { background: #2E503C; }
+body.vn-xmas .m-tune-art i.on { background: #FF8FA2; }
+body.vn-xmas .m-invite { border: 3px solid #E0546B; background: linear-gradient(120deg, #4A2346, #2D513B); box-shadow: 0 5px 0 #0C1C12; }
+body.vn-xmas .m-invite b { color: #FFE3EA; }
+body.vn-xmas .m-invite-heart { color: #FF6F86; }
+body.vn-xmas .m-round span { background: #445A4D; }
+body.vn-xmas .m-tap-heart { border: 3px solid #84A391; background: #21432F; color: #5C3550; }
+body.vn-xmas .m-tap-heart.glow { color: #FF6F86; background: #3A2346; box-shadow: 0 0 24px #FF6F86AA; }
+body.vn-xmas .m-tap-beats li { border: 2px dashed #84A391; }
+body.vn-xmas .m-tap-beats li.hit { border-color: #8BF1C7; background: #10514D; color: #E5FFF3; }
+body.vn-xmas .m-tap-beats li.hit::before { color: #FF8FA2; }
+body.vn-xmas .m-tap-said { color: #FFE3EA; }
+body.vn-xmas .m-tap .m-actions button[aria-pressed="true"] { background: #E39B1C; border-color: #FFD27A; color: #253D2F; }
+body.vn-xmas #tap-start.busy { background: #7A1F3D; border-color: #DB8BA4; }
+body.vn-xmas .m-recent-card { border: 2px solid #84A391; }
+body.vn-xmas .m-tap .m-actions button:not(#tap-start) { border-color: #E39B1C; }
+body.vn-xmas .m-tap .m-actions button:not(#tap-start)[aria-pressed="true"] { background: #E39B1C; border-color: #FFD27A; color: #253D2F; }
+
+/* from heroes.css */
+body.vn-xmas.heroes main a:focus-visible, body.vn-xmas .heroes main a:focus-visible { outline: 3px solid #A3D0B5; }
+body.vn-xmas .h-stage { background: radial-gradient(circle at 20% 25%, #fff 1px, transparent 1.6px) 0 0 / 54px 54px, radial-gradient(circle at 70% 70%, var(--gold) 1px, transparent 1.6px) 0 0 / 84px 84px, #11291BCC; }
+body.vn-xmas .h-dedication { background: #183423B3; }
+body.vn-xmas .h-prev { background: #E39B1C; border: 2px solid #A35400; color: #253D2F !important; }
+body.vn-xmas .h-next { background: #1F7A45; border: 2px solid #14532F; color: #FFFFFF !important; }
+body.vn-xmas .h-card { border: 2px solid #84A391; background: #274A35; box-shadow: 0 4px 0 #0C1C12; }
+body.vn-xmas .h-card.memory { border-color: #F5D54799; }
+body.vn-xmas .h-letter { background: radial-gradient(circle at 85% 15%, #F5D5472E, transparent 50%), #183423CC; }
+body.vn-xmas .h-card.mythic { border-color: #F5D54799; }
+body.vn-xmas .h-stage figcaption { background: #11291BEB; }
+body.vn-xmas .h-also a { border: 2px solid #84A391; }
+body.vn-xmas.h-gallery, body.vn-xmas .h-reader { background: radial-gradient(ellipse at 45% 28%, #41695166, transparent 62%),
+    linear-gradient(var(--sky), var(--sky-low)) fixed; }
+body.vn-xmas .h-stars { color: #C9EDD7; }
+body.vn-xmas .h-stars .lit { filter: drop-shadow(0 0 3px #f5d547); }
+body.vn-xmas .h-start { box-shadow: 0 4px 0 #a35400; }
+body.vn-xmas .h-start:hover { background: #ffe989; }
+body.vn-xmas.h-gallery .h-card { border-color: #799B87; background: radial-gradient(ellipse at 50% 12%, #4D795F, transparent 66%), #244431; }
+body.vn-xmas.h-gallery .h-card:is(:hover, :focus-visible) { background-color: #335842; }
+body.vn-xmas .h-number, body.vn-xmas .h-arrow { color: #D9F2E3; }
+body.vn-xmas .h-reader .h-index { border: 2px solid #AAD1BA; background: #2F563F; }
+@media (max-width: 639px) {
+  body.vn-xmas .h-reader .h-stage { border: 1px solid #9ABFA9; }
+}
+
+/* from family.css */
+body.vn-xmas.family { background: #183423; color: #FFF9E6; --ink: #253D2F; --gold: #FFCE63; --faint: #DAEFE2; }
+body.vn-xmas .family-game { background: radial-gradient(ellipse 42% 60% at 33% 44%, #538065B0, transparent),
+    radial-gradient(ellipse 80% 75% at 70% 40%, #32654699, transparent), linear-gradient(#183423, #244E35 56%, #183423); }
+body.vn-xmas .family-game::before { background: radial-gradient(1.45px 1.45px at 31px 13px, #DDF4E6A8 75%, transparent),
+    radial-gradient(1px 1px at 77px 71px, #FFF8CCAD 75%, transparent),
+    radial-gradient(1px 1px at 121px 29px, #EEF9F290, transparent); }
+body.vn-xmas .family-game :focus-visible { outline: 3px solid #FFF2A5; }
+body.vn-xmas .family-title h1 span { color: #253D2F; border: 2px solid #183022; box-shadow: 0 3px #A86B1F; }
+body.vn-xmas .family-game #switch-group { border-color: #7A9D88; }
+body.vn-xmas .member.sun { --tone: #FFDA67; }
+body.vn-xmas .member.moon { --tone: #D4F1E0; }
+body.vn-xmas .member.little { --tone: #8CEFDA; }
+body.vn-xmas .member svg { filter: drop-shadow(0 5px 0 #1B3B2899); }
+body.vn-xmas .member b { color: #FFFBEE; }
+body.vn-xmas .gift { filter: drop-shadow(0 3px 0 #1C2F2491); }
+body.vn-xmas .balanced .gift { filter: drop-shadow(0 0 10px #FF9186AF); }
+body.vn-xmas .share-heart { border: 3px solid #193625; background: #FBF6EA; box-shadow: 0 6px 0 #152D1F; }
+body.vn-xmas .share-heart :focus-visible { outline-color: #398E5B; }
+body.vn-xmas .family-game .choice button { color: #3A5846; border-color: #B1B9B4; background: #FFFEFA; }
+body.vn-xmas .family-game .choice [aria-pressed=true] { border-color: #253D2F; color: #213A2B; box-shadow: 0 2px #253D2F; }
+body.vn-xmas .choice [data-seat="0"] { --tone: #FFDA67; }
+body.vn-xmas .choice [data-seat="1"] { --tone: #D4F1E0; }
+body.vn-xmas .choice [data-seat="2"] { --tone: #8CEFDA; }
+body.vn-xmas #give-heart { background: #23734D; color: #FFFFFF; border: 2px solid #125036; box-shadow: 0 3px #0F4934; }
+body.vn-xmas .gift-note { color: #50695A; }
+body.vn-xmas .family-log { border: 2px solid #649176; background: #21432F; }
+body.vn-xmas #heart-count { color: #193625; }
+body.vn-xmas .family-game #clear-round { color: #FFD5DC; }
+body.vn-xmas #new-circle { background: #fff8eb; box-shadow: 0 5px 0 #0D2316; }
+body.vn-xmas #new-circle::backdrop { background: #0C2416C9; }
+body.vn-xmas #new-circle button { background: #FFFFFF; }
+body.vn-xmas #new-circle #keep-round { background: #196b46; color: #FFFFFF; }
+body.vn-xmas #new-circle #fresh-round { color: #7a1f3d; }
+body.vn-xmas #new-circle button:focus-visible { outline-color: #398E5B; }
+
+/* from map.css */
+body.vn-xmas :is([href="#everyone"], #everyone) { --c: #FFD46A; }
+body.vn-xmas :is([href="#kids"], #kids) { --c: #FFB970; }
+body.vn-xmas :is([href="#teens"], #teens) { --c: #7DE5BE; }
+body.vn-xmas :is([href="#adults"], #adults) { --c: #AFE4C4; }
+body.vn-xmas :is([href="#seniors"], #seniors) { --c: #D6F1E1; }
+body.vn-xmas .m-pick { background: radial-gradient(ellipse, #618E7350, transparent 70%); }
+body.vn-xmas .m-pick:has([href="#kids"][aria-current="true"]) .m-kids, body.vn-xmas .m-pick:has([href="#teens"][aria-current="true"]) .m-teens, body.vn-xmas .m-pick:has([href="#adults"][aria-current="true"]) .m-adults, body.vn-xmas .m-pick:has([href="#seniors"][aria-current="true"]) .m-seniors { stroke: #FFE299; }
+body.vn-xmas .m-label { background: #244732; }
+body.vn-xmas .m-stops a { background: #32584185; }
+body.vn-xmas .m-stops li:first-child a { background: linear-gradient(115deg, #3F6A50, #30503D); }
+body.vn-xmas .m-stops a:is(:hover, :focus-visible) { background: #457759; }
+
+/* from arcade.css */
+body.vn-xmas #arcade { background: #1A3926; border: 2px solid #8CB79D; box-shadow: 0 18px 80px #0F2719CC; }
+body.vn-xmas #arcade::backdrop { background: #0D2617DD; }
+body.vn-xmas #lives i { background: #FF7979; }
+body.vn-xmas #lives i.lost { background: #5F856E; }
+body.vn-xmas #passed { color: #FFE6A5; }
+body.vn-xmas #screen { background: radial-gradient(ellipse at 82% 50%, #45855F, transparent 70%), linear-gradient(#1A3926,#3B634B); }
+body.vn-xmas #callout { color: #1F4A30; background: #FFD46A; border: 3px solid #142E1E; box-shadow: inset 0 3px #FFF7C8, 0 4px #173322; }
+body.vn-xmas #radio { color: #F3FBF6; }
+body.vn-xmas .flight-actions :is(a,button) { background: #2E563E; border: 1px solid #A2C9B2; color: #FFFBEF; }
+body.vn-xmas .flight-actions :is(a,button):hover { background: #467559; }
+body.vn-xmas .landed #open-stop, body.vn-xmas #lanes button { color: #183423; background: #FFCE63; border: 2px solid #FFE19A; }
+body.vn-xmas .landed #open-stop:hover, body.vn-xmas #lanes button:hover { background: #FFE5A8; }
+body.vn-xmas .quiz-orbit { background: radial-gradient(ellipse at center, #497E5E, transparent 70%); }
+body.vn-xmas .quiz-heading { color: #FFE299; }
+body.vn-xmas .quiz-steps i { background: #477359; }
+body.vn-xmas .quiz-steps i.filled { background: #79E8BE; }
+body.vn-xmas #options button, body.vn-xmas #next-check { background: #356147; border: 2px solid #ABDDBF; box-shadow: 0 4px #588A6C; }
+body.vn-xmas #options button:nth-child(2) { border-color: #9AE6C6; box-shadow: 0 4px #308678; }
+body.vn-xmas #options button:nth-child(3) { border-color: #D7B5FF; box-shadow: 0 4px #8765B8; }
+body.vn-xmas #options button:hover { background: #4D7D60; }
+body.vn-xmas #reply { background: #305740; color: #E9F8EF; }
+body.vn-xmas #next-check { border-color: #FFE6AC; box-shadow: 0 4px #B9884E; }
+body.vn-xmas .checking #radio { color: #A8ECCA; }
+body.vn-xmas .checking .flight-actions { border-top: 1px solid #4F775F; }
+body.vn-xmas #mission { color: #FFD879; }
+body.vn-xmas .landed #mission { color: #8BEBBD; }
+body.vn-xmas .landed #open-stop { box-shadow: 0 3px #B98645; }
+
+/* from artists.css */
+body.vn-xmas .a-intro { color: #FFE3EA; }
+body.vn-xmas .a-entry { background: linear-gradient(90deg, #E8D8B8 0 10px, #F8EFDC 10px); color: #2E2416; box-shadow: 0 6px 0 #0C1C12, inset 0 0 0 1px #D8C49C; background-image: linear-gradient(90deg, #E8D8B8 0 10px, transparent 10px), repeating-linear-gradient(180deg, #F8EFDC 0 31px, #E7D7B5 31px 32px); }
+body.vn-xmas .a-emblem { background: #254632; }
+body.vn-xmas .a-entry h2 { color: #2E2416; }
+body.vn-xmas .a-songs { color: #7A4B1E; }
+body.vn-xmas .a-date { color: #6B5A3E; }
+body.vn-xmas .a-entry a { color: #398E5B; }
+body.vn-xmas .a-sign { color: #8A5A00; }
+
+/* from pip-help.css */
+body.vn-xmas .pip-help-ship:focus-visible { outline: 3px solid #4BAC72; }
+body.vn-xmas .pip-help-earth { fill: #4BAC72; stroke: #163221; }
+body.vn-xmas .pip-help-land { fill: #3E9B5F; }
+body.vn-xmas .pip-help-trail { stroke: #C9A227; }
+body.vn-xmas .pip-help-bubble { border: 2px solid #253D2F; background: #FFFFFF; color: #183423; box-shadow: 0 2px 0 #253D2F; }
+body.vn-xmas .pip-help-ship:hover .pip-help-bubble, body.vn-xmas .pip-help-ship:focus-visible .pip-help-bubble { background: #FFF3C4; }
+body.vn-xmas .pip-help-dialog { border: 3px solid #253D2F; background: #FFFDF7; color: #183423; box-shadow: 0 6px 0 #253D2F; }
+body.vn-xmas .pip-help-dialog::backdrop { background: #18342399; }
+body.vn-xmas .pip-help-says { border: 2px solid #253D2F; background: #FFFFFF; }
+body.vn-xmas .pip-help-game { border: 2px solid #253D2F; background: #FFFFFF; color: #183423; }
+body.vn-xmas .pip-help-game:hover { background: #FFF3C4; }
+body.vn-xmas .pip-help-game:focus-visible { outline: 3px solid #4BAC72; }
+body.vn-xmas .pip-help-game.is-here { background: #F4F1E6; }
+body.vn-xmas .pip-help-cells { background: #1E3D2A; }
+body.vn-xmas .pip-help-cells rect { fill: #F5D547; }
+body.vn-xmas .pip-help-words small { color: #4E705C; }
+body.vn-xmas .pip-help-words span { color: #334E3E; }
+body.vn-xmas .pip-help-group-title { color: #4E705C; }
+body.vn-xmas .pip-help-way { border: 2px solid #253D2F; background: #FFFFFF; color: #183423; }
+body.vn-xmas a.pip-help-way:hover, body.vn-xmas button.pip-help-way:hover { background: #FFF3C4; }
+body.vn-xmas .pip-help-way:focus-visible { outline: 3px solid #4BAC72; }
+body.vn-xmas .pip-help-way.is-here { background: #F4F1E6; }
+body.vn-xmas .pip-help-way.is-later { border-color: #859B8E; }
+body.vn-xmas .pip-help-way-cells { background: #1E3D2A; }
+body.vn-xmas .pip-help-way-cells rect { fill: #F5D547; }
+body.vn-xmas .pip-help-note { color: #4E705C; }
+body.vn-xmas .pip-help-close { box-shadow: 0 0 0 4px #FFFDF7; border: 3px solid #4A0E22; background: #7A1F3D; color: #FFFFFF; }
+body.vn-xmas .pip-help-close:focus-visible { outline: 3px solid #4BAC72; }
+
+/* By hand: the page's pine sky. */
+body.vn-xmas { --deep: #0E2A1D; color-scheme: dark; background-color: #0E2A1D; }
+
+/* By hand: the top bar in pine, and a little snow here and there (the shell scatters the flakes). */
+body.vn-xmas { --vn-marble: #0E2A1D; --vn-sand: #1C4430; --vn-paper: #143524; --vn-ink: #F4F1E6; --vn-soft: #CFE3D6; --vn-sea: #9AD9B4; --vn-gold: #F3B552; --vn-busy: #F3B552; }
+body.vn-xmas .vn-wave { filter: hue-rotate(-75deg) saturate(0.8); }
+body.vn-xmas .vn-xmas-toggle { background: #B3261E; border-color: #F4F1E6; box-shadow: 0 3px 0 #F4F1E6; }
+.vn-snow { position: fixed; z-index: 30; inset: 0; overflow: hidden; pointer-events: none; user-select: none; }
+.vn-flake { position: absolute; top: -24px; left: var(--x); color: #FFFFFF; opacity: var(--o); font-size: var(--s); line-height: 1; text-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
+  animation: vn-snowfall var(--d) linear var(--w) infinite; will-change: transform; }
+@keyframes vn-snowfall { to { transform: translate3d(var(--drift), calc(100vh + 48px), 0) rotate(240deg); } }
+@media (prefers-reduced-motion: reduce) { .vn-flake { top: var(--y); animation: none; } }
+body.vn-larger .vn-flake { top: var(--y); animation: none; }

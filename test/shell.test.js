@@ -27,7 +27,8 @@ test('the shell uses the game’s colours and name, and leads only to Pip’s ow
   assert.doesNotMatch(js, /Violet Night|Violent Night/, 'the old names stay retired');
   assert.doesNotMatch(js, /gameoflife\.digital/, 'no link to the adults’ game from the shell');
   assert.doesNotMatch(js, /fetch\(|sessionStorage|cookie/, 'the shell sends nothing');
-  assert.deepEqual(js.match(/localStorage\??\.\w+\([^)]*/g), ['localStorage?.getItem(THEME', 'localStorage?.setItem(THEME, v'], 'the shell keeps only the night or cream choice');
+  assert.deepEqual(js.match(/localStorage\??\.\w+\([^)]*/g), ['localStorage?.getItem(k', 'localStorage?.setItem(k, v', 'localStorage?.removeItem(k'], 'the shell keeps only the look');
+  assert.deepEqual([...new Set(js.match(/'pip\.\w+'/g))], ["'pip.theme'", "'pip.christmas'"], 'night or cream, and Christmas on or off');
   assert.match(read('playground/playground.css'), /--paper: #FBF6EA; --ink: #1E2A44/);
 });
 

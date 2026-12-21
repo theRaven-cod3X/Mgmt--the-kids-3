@@ -1,8 +1,10 @@
-// Night and cream for every one of Pip's sites, written out as plain stylesheets.
+// Night, cream and Christmas for every one of Pip's sites, written out as plain stylesheets.
 // crossroads/ (malign.io) is written dark-first, playground/ (malign.me, .tech, .shop) cream-first. This script reads
 // each site's own stylesheets and writes the other theme next to them, in the UI brief's Day and Night colours:
 //   crossroads/cream.css  rules under body.vn-cream  (the shell's theme button adds that class)
 //   playground/night.css  rules under body.vn-night  (night is the default: the pages carry that class)
+//   */christmas.css       rules under body.vn-xmas   (night with its navy turned pine green; the shell loads it
+//                         from 24 December to 1 January, or when the tree button is pressed)
 // Only declarations that name a colour are copied, so layout stays in the site's own files.
 // Run `node scripts/themes.mjs` after a colour change; `--check` fails when a written file is out of date.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -113,6 +115,15 @@ function toNight(c, k) {
     return hex(hsl([at(0), at(1), at(2), 1]), a);
   }
   return hex([h, s, 1 - l], a);
+}
+
+/** Night to pine, for Christmas: the navy sky and its blue lines turn dark green; gold, mint, red and violet stay.
+ * @param {string} c @param {Kind} _k */
+function toPine(c, _k) {
+  const [r, g, b, a] = hexRgb(c);
+  const [h, s, l] = hsl([r, g, b, a]);
+  if (h < 0.53 || h > 0.72 || s < 0.08) return c;
+  return hex([0.4, s * (l < 0.5 ? 0.62 : 0.5), l], a);
 }
 
 const HEX = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b/g;
@@ -257,11 +268,42 @@ body.vn-night .book b { color: #1E2A44; }
 body.vn-night .welcome-arrow { color: #6FD49A; }
 `;
 
+// Christmas: the shell's top bar and the snow, the same on every site.
+const PINE_SHELL = `
+/* By hand: the top bar in pine, and a little snow here and there (the shell scatters the flakes). */
+body.vn-xmas { --vn-marble: #0E2A1D; --vn-sand: #1C4430; --vn-paper: #143524; --vn-ink: #F4F1E6; --vn-soft: #CFE3D6; --vn-sea: #9AD9B4; --vn-gold: #F3B552; --vn-busy: #F3B552; }
+body.vn-xmas .vn-wave { filter: hue-rotate(-75deg) saturate(0.8); }
+body.vn-xmas .vn-xmas-toggle { background: #B3261E; border-color: #F4F1E6; box-shadow: 0 3px 0 #F4F1E6; }
+.vn-snow { position: fixed; z-index: 30; inset: 0; overflow: hidden; pointer-events: none; user-select: none; }
+.vn-flake { position: absolute; top: -24px; left: var(--x); color: #FFFFFF; opacity: var(--o); font-size: var(--s); line-height: 1; text-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
+  animation: vn-snowfall var(--d) linear var(--w) infinite; will-change: transform; }
+@keyframes vn-snowfall { to { transform: translate3d(var(--drift), calc(100vh + 48px), 0) rotate(240deg); } }
+@media (prefers-reduced-motion: reduce) { .vn-flake { top: var(--y); animation: none; } }
+body.vn-larger .vn-flake { top: var(--y); animation: none; }
+`;
+const PINE_HAND_IO = `
+/* By hand: the page's pine sky. */
+body.vn-xmas { --deep: #0E2A1D; color-scheme: dark; background-color: #0E2A1D; }
+${PINE_SHELL}`;
+const PINE_HAND_ME = `
+/* By hand: the brief's Night tokens, in pine. */
+body.vn-xmas { --paper: #0E2A1D; --card: #143524; --ink: #F4F1E6; --soft: #CFE3D6; --line: #9AD9B4; --sand: #1C4430; --sea: #9AD9B4; --gold: #F3B552; --go: #1F7A45; --wine: #9E2A2B; color-scheme: dark; background: radial-gradient(900px 520px at 50% 0%, #1F5A3D 0%, #143524 45%, #0E2A1D 100%) fixed; color: #F4F1E6; }
+body.vn-xmas .board { background: #2E6146; }
+body.vn-xmas :is(.btn[aria-pressed="true"], .map a[aria-current="page"], .station[aria-pressed="true"]) { background: #9AD9B4; color: #0E2A1D; }
+body.vn-xmas .station[aria-pressed="true"] .station-pip { color: #0E2A1D; }
+${PINE_SHELL}`;
+/** Christmas on playground/ starts from its night theme. @param {string} c @param {Kind} k */
+const toPineNight = (c, k) => toPine(toNight(c, k), k);
+
+const CROSSROADS = ['crossroads.css', 'journey.css', 'music.css', 'heroes.css', 'family.css', 'map.css', 'arcade.css', 'artists.css', 'pip-help.css'];
+const PLAYGROUND = ['playground.css', 'pip-riddle.css', 'pip-help.css'];
 const SITES = [
   { out: 'crossroads/cream.css', theme: 'vn-cream', turn: toCream, hand: CREAM_HAND, name: 'Cream',
-    files: ['crossroads.css', 'journey.css', 'music.css', 'heroes.css', 'family.css', 'map.css', 'arcade.css', 'artists.css', 'pip-help.css'] },
+    files: CROSSROADS },
   { out: 'playground/night.css', theme: 'vn-night', turn: toNight, hand: NIGHT_HAND, name: 'Night',
-    files: ['playground.css', 'pip-riddle.css', 'pip-help.css'] },
+    files: PLAYGROUND },
+  { out: 'crossroads/christmas.css', theme: 'vn-xmas', turn: toPine, hand: PINE_HAND_IO, name: 'Christmas', files: CROSSROADS },
+  { out: 'playground/christmas.css', theme: 'vn-xmas', turn: toPineNight, hand: PINE_HAND_ME, name: 'Christmas', files: PLAYGROUND },
 ];
 
 /** @param {typeof SITES[number]} site */

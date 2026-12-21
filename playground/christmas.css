@@ -1,0 +1,130 @@
+/* Christmas for playground/, written by scripts/themes.mjs from the site's own stylesheets: edit those, then run it again. */
+/* from playground.css */
+body.vn-xmas { --paper: #2D513B; --ink: #F4F1E6; --soft: #D1E2D8; --line: #F4F1E6; --go: #85E0AB; --go-edge: #ACEBC7; --wine: #E085A3; --wine-edge: #F1B5C9; --sea: #398E5B; --card: #21432F; --gold: #E39B1C; --sand: #2D513B; }
+body.vn-xmas .play-pair + .play-pair { border-top: 2px solid #786A4A; }
+body.vn-xmas .btn.go { color: #fff; }
+body.vn-xmas .btn.cancel { color: #fff; }
+body.vn-xmas .btn[aria-pressed="true"] { color: #fff; }
+body.vn-xmas .idea-kind:has(input:checked) { background: #183423; }
+body.vn-xmas .map a[aria-current="page"] { color: #fff; }
+body.vn-xmas .seed:hover { background: #2D513B; }
+body.vn-xmas .seed.is-year { background: #2D513B; }
+body.vn-xmas .seed.is-year::before { color: #FFCF75; }
+body.vn-xmas .stickers { background: #21432F; }
+body.vn-xmas .sticker-slot { border: 3px dashed #5B665F; }
+body.vn-xmas .sticker-cells { fill: #AFC0B6; }
+body.vn-xmas .station:hover { background: #2D513B; }
+body.vn-xmas .station[aria-pressed="true"] { color: #FFFFFF; }
+body.vn-xmas .station[aria-pressed="true"] .station-pip { color: #FFFFFF; }
+body.vn-xmas .station[aria-pressed="true"] .station-stamp { color: #FFFFFF; }
+body.vn-xmas .verdict.is-solved { background: #183423; }
+body.vn-xmas .sticker-choice:has(input:checked) { background: #183423; }
+body.vn-xmas .says { background: #21432F; box-shadow: 0 3px 0 #1834231F; }
+body.vn-xmas .says::after { border-bottom-color: #9B8C27; }
+body.vn-xmas .place-card:hover { background: #2D513B; }
+body.vn-xmas .square.on { background: #2E9D5B; }
+body.vn-xmas .square.on::after { background: #2D513B; }
+body.vn-xmas.teens #board-map { background: linear-gradient(to right, #21432F 1px, transparent 1px), linear-gradient(#21432F 1px, transparent 1px), var(--sand); }
+body.vn-xmas .foot { border-top-color: #786A4A; }
+body.vn-xmas .kept-world.is-here { background: #183423; }
+body.vn-xmas .book b { background: #FAEB36; color: #F4F1E6; }
+body.vn-xmas .book.pets { border-color: #8C365C; }
+body.vn-xmas .toy-stops > :nth-child(1) { background: #2D513B; }
+body.vn-xmas .toy-stops > :nth-child(2) { background: #25613D; }
+body.vn-xmas .toy-stops > :nth-child(3) { color: #EFB88A; background: #2D513B; }
+body.vn-xmas .toy-guide[open] > summary { border-bottom: 2px dashed #73674E; }
+body.vn-xmas #station-now { background: #2D513B; }
+body.vn-xmas #station-now .station-back { color: #A1D4B5; }
+body.vn-xmas .play-page .shape svg { background: #29474A; }
+body.vn-xmas .play-page .shape:nth-child(even) svg { background: #25613D; }
+@media (min-width: 64rem) {
+  body.vn-xmas .play-page .btn.shape:hover { background-color: #2D513B; }
+}
+body.vn-xmas .seed.is-planted::after { color: #fff; border: 2px solid #616161; }
+body.vn-xmas :is(.place-cards,.talk-rooms) > li { --tile: #2D513B; }
+body.vn-xmas :is(.place-cards,.talk-rooms) > li:nth-child(4n+2) { --tile: #26603D; }
+body.vn-xmas :is(.place-cards,.talk-rooms) > li:nth-child(4n+3) { --tile: #2D513B; }
+body.vn-xmas :is(.place-cards,.talk-rooms) > li:nth-child(4n+4) { --tile: #2D513B; }
+body.vn-xmas .pip-questions { background: #26603D; }
+body.vn-xmas .pip-questions details { border-color: #566C5F; }
+body.vn-xmas .postcard-place { background: #26603D; }
+body.vn-xmas .book-list a::before { --cover: #25613D; }
+body.vn-xmas .book-list li:nth-child(4n+2) a::before { --cover: #ffd57a; }
+body.vn-xmas .book-list li:nth-child(4n+3) a::before { --cover: #9ddfa9; }
+body.vn-xmas .book-list li:nth-child(4n+4) a::before { --cover: #2D513B; }
+body.vn-xmas .book-list a:is(:hover,:focus-visible) { background: #2D513B; }
+body.vn-xmas .welcome { box-shadow: 0 4px 0 #473B1F; }
+body.vn-xmas .mini-board span { background: #21432F; }
+body.vn-xmas.kids .welcome { background: #2D513B; border-color: #59BF6E; box-shadow: 0 4px 0 #27471F; }
+body.vn-xmas.teens .welcome { background: #2D513B; border-color: #3E8380; box-shadow: 0 4px 0 #234340; background-image: linear-gradient(#91E3DF14 1px, transparent 1px), linear-gradient(90deg, #91E3DF14 1px, transparent 1px); }
+body.vn-xmas .workshop-welcome .mini-board { background: #2D563D; }
+body.vn-xmas .workshop-welcome .mini-board span.on { background: #91E3DF; }
+body.vn-xmas .blinker-choices .btn[aria-pressed=true] { background: #2D513B; }
+body.vn-xmas .four-stops > :nth-child(4) { background: #2E6343; color: #B191DE; }
+body.vn-xmas.shop .shop-lead, body.vn-xmas .shop .shop-lead { color: #E4C091; }
+body.vn-xmas.shop .activity-card, body.vn-xmas .shop .activity-card, body.vn-xmas.shop .place-cards .activity-card, body.vn-xmas .shop .place-cards .activity-card { background: #2D513B; border-color: #C88C50; box-shadow: 0 4px 0 #4D3B19; }
+body.vn-xmas .activity-art { background: repeating-linear-gradient(0deg, #2D513B 0 22px, #2D513B 22px 23px); }
+body.vn-xmas .activity-art.art-card { background: #2D513B; }
+body.vn-xmas .activity-art.art-books { background: #2B5B3E; }
+body.vn-xmas .activity-art.art-tea { background: #2D513B; }
+body.vn-xmas .activity-who { background: #2D513B; color: #EBCCA3; }
+body.vn-xmas .book-list .book-entry { border: 2px solid #C88C50; background: #2D513B; }
+body.vn-xmas .book-cover { --cover: #3C664D; background: linear-gradient(90deg, #A3D0B5 0 6px, transparent 6px), var(--cover); box-shadow: 3px 3px 0 #4D3B19; }
+body.vn-xmas .book-shelf { color: #E4C091; }
+
+/* from pip-riddle.css */
+body.vn-xmas .riddle-choices [aria-pressed="true"] { background: #2D513B; }
+body.vn-xmas #pip-riddle.solved [aria-pressed="true"] { color: #FFFFFF; }
+body.vn-xmas .book.pets { background: #21432F; border-color: #774B63; }
+body.vn-xmas .book.pets svg { color: #D798BA; }
+body.vn-xmas .books .book:hover, body.vn-xmas .books .book:focus-visible { background: #2D513B; }
+@media (forced-colors: active) {
+  body.vn-xmas #pip-riddle svg { color: #F4F1E6; }
+}
+
+/* from pip-help.css */
+body.vn-xmas .pip-help-ship:focus-visible { outline: 3px solid #68B085; }
+body.vn-xmas .pip-help-earth { fill: #A0CFB3; stroke: #D0E7D9; }
+body.vn-xmas .pip-help-land { fill: #95DAAE; }
+body.vn-xmas .pip-help-trail { stroke: #EAD285; }
+body.vn-xmas .pip-help-bubble { border: 2px solid #A3D0B5; background: #21432F; color: #CDE6D7; box-shadow: 0 2px 0 #10281A; }
+body.vn-xmas .pip-help-ship:hover .pip-help-bubble, body.vn-xmas .pip-help-ship:focus-visible .pip-help-bubble { background: #2D513B; }
+body.vn-xmas .pip-help-dialog { border: 3px solid #A3D0B5; background: #21432F; color: #CDE6D7; box-shadow: 0 6px 0 #10281A; }
+body.vn-xmas .pip-help-dialog::backdrop { background: #CEE4D799; }
+body.vn-xmas .pip-help-says { border: 2px solid #A3D0B5; background: #21432F; }
+body.vn-xmas .pip-help-game { border: 2px solid #A3D0B5; background: #21432F; color: #CDE6D7; }
+body.vn-xmas .pip-help-game:hover { background: #2D513B; }
+body.vn-xmas .pip-help-game:focus-visible { outline: 3px solid #68B085; }
+body.vn-xmas .pip-help-game.is-here { background: #2D513B; }
+body.vn-xmas .pip-help-cells { background: #C6DED0; }
+body.vn-xmas .pip-help-cells rect { fill: #F8E177; }
+body.vn-xmas .pip-help-words small { color: #ABC4B5; }
+body.vn-xmas .pip-help-words span { color: #F4F1E6; }
+body.vn-xmas .pip-help-group-title { color: #ABC4B5; }
+body.vn-xmas .pip-help-way { border: 2px solid #A3D0B5; background: #21432F; color: #CDE6D7; }
+body.vn-xmas a.pip-help-way:hover, body.vn-xmas button.pip-help-way:hover { background: #2D513B; }
+body.vn-xmas .pip-help-way:focus-visible { outline: 3px solid #68B085; }
+body.vn-xmas .pip-help-way.is-here { background: #2D513B; }
+body.vn-xmas .pip-help-way.is-later { border-color: #59685F; }
+body.vn-xmas .pip-help-way-cells { background: #C6DED0; }
+body.vn-xmas .pip-help-way-cells rect { fill: #F8E177; }
+body.vn-xmas .pip-help-note { color: #ABC4B5; }
+body.vn-xmas .pip-help-close { box-shadow: 0 0 0 4px #664D00; border: 3px solid #893954; background: #E085A3; color: #FFFFFF; }
+body.vn-xmas .pip-help-close:focus-visible { outline: 3px solid #68B085; }
+
+/* By hand: the brief's Night tokens, in pine. */
+body.vn-xmas { --paper: #0E2A1D; --card: #143524; --ink: #F4F1E6; --soft: #CFE3D6; --line: #9AD9B4; --sand: #1C4430; --sea: #9AD9B4; --gold: #F3B552; --go: #1F7A45; --wine: #9E2A2B; color-scheme: dark; background: radial-gradient(900px 520px at 50% 0%, #1F5A3D 0%, #143524 45%, #0E2A1D 100%) fixed; color: #F4F1E6; }
+body.vn-xmas .board { background: #2E6146; }
+body.vn-xmas :is(.btn[aria-pressed="true"], .map a[aria-current="page"], .station[aria-pressed="true"]) { background: #9AD9B4; color: #0E2A1D; }
+body.vn-xmas .station[aria-pressed="true"] .station-pip { color: #0E2A1D; }
+
+/* By hand: the top bar in pine, and a little snow here and there (the shell scatters the flakes). */
+body.vn-xmas { --vn-marble: #0E2A1D; --vn-sand: #1C4430; --vn-paper: #143524; --vn-ink: #F4F1E6; --vn-soft: #CFE3D6; --vn-sea: #9AD9B4; --vn-gold: #F3B552; --vn-busy: #F3B552; }
+body.vn-xmas .vn-wave { filter: hue-rotate(-75deg) saturate(0.8); }
+body.vn-xmas .vn-xmas-toggle { background: #B3261E; border-color: #F4F1E6; box-shadow: 0 3px 0 #F4F1E6; }
+.vn-snow { position: fixed; z-index: 30; inset: 0; overflow: hidden; pointer-events: none; user-select: none; }
+.vn-flake { position: absolute; top: -24px; left: var(--x); color: #FFFFFF; opacity: var(--o); font-size: var(--s); line-height: 1; text-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
+  animation: vn-snowfall var(--d) linear var(--w) infinite; will-change: transform; }
+@keyframes vn-snowfall { to { transform: translate3d(var(--drift), calc(100vh + 48px), 0) rotate(240deg); } }
+@media (prefers-reduced-motion: reduce) { .vn-flake { top: var(--y); animation: none; } }
+body.vn-larger .vn-flake { top: var(--y); animation: none; }
