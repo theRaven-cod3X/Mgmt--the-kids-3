@@ -74,7 +74,7 @@
 .h-also a:hover { border-color: var(--orange); }
 
 /* The seven stars connect the gallery to each dedication. Only the current star stays gold. */
-.h-gallery, .h-reader {
+body.h-gallery, body.h-reader {
   background: radial-gradient(ellipse at 45% 28%, #44357566, transparent 62%),
     linear-gradient(var(--sky), var(--sky-low)) fixed;
   overflow-wrap: anywhere;

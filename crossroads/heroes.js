@@ -171,16 +171,18 @@ yyyyyyyyyyyyyyyy
 .rr..rr..rr..rr.` });
 
 // The same sentences as the game's heroes page (public/app.js, friends()).
-export const NOTE = 'A dedication from the maker of the game. Nobody named here takes part in it or stands behind it.';
-export const LEAD = 'This game is made to reach them. Pip keeps a heart for each one.';
+export const NOTE = 'The maker of this game chose these heroes. They don’t know about this page, and they are not part of the game.';
+export const LEAD = 'These are the people the maker of this game looks up to. Pip is carrying a heart to each of them.';
 /** @param {Hero} h */
 export const stateOf = (h) => (h.memory ? 'memory' : h.reached ? 'reached' : 'way');
 /** @type {Record<string, string>} */
 export const STATE = { memory: '⭐ In memory', way: '🧡 A heart on its way', reached: '💛 Reached' };
-/** The dedication on a hero's own page: name and office, nothing more. @param {Hero} h */
+/** Who the page is for, as a sentence would say it: an office keeps its country. @param {Hero} h */
+const named = (h) => (h.office ? `${h.who.replace(/^The /, 'the ')} of the ${h.title}` : `${h.who}, ${h.title.charAt(0).toLowerCase() + h.title.slice(1)}`);
+/** The dedication on a hero's own page, spoken to the child reading it. @param {Hero} h */
 export const dedication = (h) => (h.memory
-  ? `For ${h.who}, ${h.title.toLowerCase()}, in memory. Pip keeps a star here, and lights it every time a world wakes up.`
-  : `For ${h.who}, ${h.title}. Pip flew all the way from Mars with a heart, and keeps it here until it arrives.`);
+  ? `This page is for ${named(h)}. He isn’t with us any more, so Pip keeps a star for him here. It lights up every time you wake up a world.`
+  : `This page is for ${named(h)}. Pip flew all the way from Mars to bring a heart, and keeps it safe here until it arrives. Every world you grow helps it on its way.`);
 
 /**
  * A hero's symbol as an SVG of square cells. Each cell carries its own delay, from the middle outwards with a little

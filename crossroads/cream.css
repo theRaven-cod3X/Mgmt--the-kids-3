@@ -166,7 +166,7 @@ body.vn-cream .h-from { color: #9A5A00; }
 body.vn-cream .h-card.mythic { border-color: #F2C80D99; }
 body.vn-cream .h-stage figcaption { background: #FBF6EAEB; }
 body.vn-cream .h-also a { border: 2px solid #1E2A44; }
-body.vn-cream.h-gallery, body.vn-cream .h-reader { background: radial-gradient(ellipse at 45% 28%, #FBF8F4BF, transparent 62%),
+body.vn-cream.h-gallery, body.vn-cream.h-reader { background: radial-gradient(ellipse at 45% 28%, #FBF8F4BF, transparent 62%),
     linear-gradient(var(--sky), var(--sky-low)) fixed; }
 body.vn-cream .h-stars { color: #1E2A44; }
 body.vn-cream .h-stars .lit { fill: #9A5A00; filter: drop-shadow(0 0 3px #f5d547); }
@@ -175,9 +175,9 @@ body.vn-cream .h-start:hover { background: #ffe989; }
 body.vn-cream.h-gallery .h-card { border-color: #1E2A44; background: radial-gradient(ellipse at 50% 12%, #E6F0DB, transparent 66%), #FFFFFF; }
 body.vn-cream.h-gallery .h-card:is(:hover, :focus-visible) { background-color: #E7F1DA; }
 body.vn-cream .h-number, body.vn-cream .h-arrow { color: #1E2A44; }
-body.vn-cream .h-reader .h-index { border: 2px solid #3561CA; background: #E7F1DA; }
+body.vn-cream.h-reader .h-index { border: 2px solid #3561CA; background: #E7F1DA; }
 @media (max-width: 639px) {
-  body.vn-cream .h-reader .h-stage { border: 1px solid #4668B9; }
+  body.vn-cream.h-reader .h-stage { border: 1px solid #4668B9; }
 }
 
 /* from family.css */

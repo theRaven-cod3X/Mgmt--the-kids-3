@@ -139,7 +139,7 @@ body.vn-xmas .h-letter { background: radial-gradient(circle at 85% 15%, #F5D5472
 body.vn-xmas .h-card.mythic { border-color: #F5D54799; }
 body.vn-xmas .h-stage figcaption { background: #11291BEB; }
 body.vn-xmas .h-also a { border: 2px solid #84A391; }
-body.vn-xmas.h-gallery, body.vn-xmas .h-reader { background: radial-gradient(ellipse at 45% 28%, #41695166, transparent 62%),
+body.vn-xmas.h-gallery, body.vn-xmas.h-reader { background: radial-gradient(ellipse at 45% 28%, #41695166, transparent 62%),
     linear-gradient(var(--sky), var(--sky-low)) fixed; }
 body.vn-xmas .h-stars { color: #C9EDD7; }
 body.vn-xmas .h-stars .lit { filter: drop-shadow(0 0 3px #f5d547); }
@@ -148,9 +148,9 @@ body.vn-xmas .h-start:hover { background: #ffe989; }
 body.vn-xmas.h-gallery .h-card { border-color: #799B87; background: radial-gradient(ellipse at 50% 12%, #4D795F, transparent 66%), #244431; }
 body.vn-xmas.h-gallery .h-card:is(:hover, :focus-visible) { background-color: #335842; }
 body.vn-xmas .h-number, body.vn-xmas .h-arrow { color: #D9F2E3; }
-body.vn-xmas .h-reader .h-index { border: 2px solid #AAD1BA; background: #2F563F; }
+body.vn-xmas.h-reader .h-index { border: 2px solid #AAD1BA; background: #2F563F; }
 @media (max-width: 639px) {
-  body.vn-xmas .h-reader .h-stage { border: 1px solid #9ABFA9; }
+  body.vn-xmas.h-reader .h-stage { border: 1px solid #9ABFA9; }
 }
 
 /* from family.css */
