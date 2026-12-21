@@ -2,7 +2,7 @@
 // reports, API calls and unfamiliar URLs never use this worker's Cache Storage.
 /// <reference path="./types.d.ts" />
 const scope = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
-const CACHE = 'violet-night-v55';
+const CACHE = 'violet-night-v56';
 const SHELL = [
   './', 'index.html', 'boot.css', 'boot.js', 'arrival.js', 'ask-pip.js', 'ask-pip.css',
   'support.html', 'support-page.js', 'support.js', 'support-words.js', 'support-costs.js', 'support-data.js', 'support-gifts.js', 'support.css', 'coffee.svg',
@@ -16,7 +16,7 @@ const SHELL = [
   'dao-dukat.png', 'pilot.js', 'pilot-data.js', 'pilot.css', 'world-block.js', 'world-export.js', 'world-lab.js', 'council.js', 'council.css',
   'dao-words.js', 'membership.js', 'membership-view.js',
   'scene-games.js', 'scene-games.css', 'scene-lights.js', 'scene-lights.css', 'scene-flight.js', 'scene-flight.css',
-  'scene-quiz.js', 'scene-quiz.css', 'family-round.js', 'scene-arcade.js', 'scene-arcade.css', 'arcade-types.js', 'arcade-words.js',
+  'scene-quiz.js', 'scene-quiz.css', 'family-round.js', 'scene-arcade.js', 'scene-arcade.css', 'game-frame.css', 'fredoka.woff2', 'arcade-types.js', 'arcade-words.js',
   'arcade-falling.js', 'arcade-falling.css', 'arcade-beat.js', 'arcade-beat.css', 'arcade-mail.js', 'arcade-mail.css',
   'arcade-comet.js', 'arcade-comet.css', 'arcade-seed.js', 'arcade-seed.css',
   'film.js', 'hero-art.js', 'film-art.js', 'film-art.css', 'film.css', 'film-score.js', 'views.js', 'views.css', 'demo.css', 'demo-topics.css', 'flight.svg',
