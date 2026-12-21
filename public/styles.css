@@ -1417,7 +1417,9 @@ body:has(> #fab:not([hidden])) main#view { scroll-padding-bottom: 104px; }
 .keep > summary, .keep > .keep-head { list-style: none; display: flex; align-items: center; gap: 14px; padding: 10px 12px; cursor: pointer; border-radius: 16px; }
 .keep > .keep-head { cursor: default; }
 .keep > summary::-webkit-details-marker { display: none; }
-.keep > summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.keep > summary:focus-visible, .wallet-layout [data-wallet-focus]:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
+.wallet-layout :is(.keep, [data-wallet-focus], #wallet-progress, #wallet-custom, #wallet-custom-error) { scroll-margin-block: .75rem; }
+.wallet-layout #wallet-custom[aria-invalid="true"] { border-color: var(--clay); }
 .keep .pick-art { width: 60px; height: 60px; }
 .keep .keep-mark { margin-inline-start: auto; flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: var(--ink); border: 2px solid var(--line); }
 .keep.chosen .keep-mark { border: 0; background: var(--go); color: #fff; }
@@ -1427,10 +1429,21 @@ body:has(> #fab:not([hidden])) main#view { scroll-padding-bottom: 104px; }
 .wallet-question { font-weight: 800; font-size: 1.18em; line-height: 1.3; overflow-wrap: anywhere; }
 .wallet-help:not(:empty) { padding: .8rem; border-inline-start: .25rem solid var(--gold); background: var(--marble); }
 .wallet-help:empty { margin-block-start: -12px; }
-.keep-body .wallet-choices { display: grid; grid-template-columns: 1fr 1.8fr 1fr; gap: .48rem; }
-.keep-body .wallet-choices .btn { min-width: 0; padding: .5rem .3rem; line-height: 1.2; overflow-wrap: anywhere; }
-@media (max-width: 370px) { .keep-body .wallet-choices { grid-template-columns: 1fr; } }
-.slow .keep-body .wallet-choices { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+/* Keep all three choices in view together. Give longer translations room to wrap. */
+.keep-body .wallet-choices {
+  display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, 1.8fr) minmax(max-content, 1fr); gap: .48rem;
+}
+.keep-body .wallet-choices .btn { min-width: 48px; padding: .5rem .3rem; line-height: 1.2; overflow-wrap: anywhere; }
+@container (15rem <= width < 18.5rem) {
+  .keep-body .wallet-choices { margin-inline: -8px; gap: .35rem; grid-template-columns: minmax(max-content, 1fr) minmax(0, 2.4fr) minmax(max-content, 1fr); }
+  .keep-body .wallet-choices .btn { padding-inline: 2px; }
+}
+@container (width < 15rem) {
+  .keep-body .wallet-choices { grid-template-columns: minmax(0, 1fr); }
+}
+@media (height < 26rem) {
+  .wallet-help:not(:empty) { padding-block: .25rem; line-height: 1.35; }
+}
 .keep-body input[type="text"], .keep-body input[type="password"] { min-height: 52px; padding: 0 16px; font: inherit; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper); color: var(--ink); width: 100%; }
 .keep-body label:not(.check) { font-weight: 800; }
 .account-password, .account-password > details { display: flex; flex-direction: column; gap: 10px; }
@@ -2016,7 +2029,8 @@ html.slow :is(.game-links a,.game-links button,.gallery-tools button,.gallery-so
 .wallet-layout .account-password summary { padding-block:.7rem; min-height:44px; }
 .wallet-layout .keep-body input { min-width:0; }
 @container (width < 18.5rem) {
-  .wallet-layout .key-ring, .wallet-layout .wallet-choices { grid-template-columns:minmax(0,1fr); }
+  .wallet-layout .key-ring { grid-template-columns:minmax(0,1fr); }
+  .wallet-layout .wallet-help:not(:empty) { padding: .5rem .55rem; }
   .wallet-layout .key { flex-direction:row; min-height:50px; gap:.75rem; }
   .wallet-layout .key[aria-pressed=true] { transform:none; box-shadow:inset 4px 0 var(--ink); }
 }
@@ -2031,7 +2045,7 @@ html.slow :is(.game-links a,.game-links button,.gallery-tools button,.gallery-so
 }
 @media (width >= 64rem) {
   .player-hub, .view-profiles .column.step { max-width:69rem; }
-  .view-wallet .column.step { max-width:62rem; }
+  #view.view-wallet > .column.step { max-width:62rem; }
   .profile-options .option.with-art { flex-direction:column; }
   .profile-options .option.with-art .pick-art { width:76px; height:76px; }
   .wallet-layout { grid-template-columns:minmax(0,1fr) minmax(0,2fr); }

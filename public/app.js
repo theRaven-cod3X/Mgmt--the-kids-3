@@ -457,11 +457,9 @@ function chatBox(who, page = false) {
   const client = createPipClient(me, () => list.isConnected && canChat() && store.current() === me && me.id === who);
   const balance = el('div', { class: 'chat-balance', role: 'status', 'aria-atomic': 'true' });
   /** @param {boolean} quiz */
-  const walletLink = (quiz, label = quiz ? t('Take the quiz') : t('Sign in')) => el('a', { class: 'chat-all', href: '#wallet', text: label, onclick: () => {
-    keepOpen = quiz ? 'wallet' : 'google';
-    closeChat();
-    if (currentRoute() === 'wallet') render();
-  } });
+  const walletLink = (quiz, label = quiz ? t('Take the quiz') : t('Sign in')) => el('a', {
+    class: 'chat-all', href: '#wallet', text: label, onclick: (event) => showWalletPanel(event, quiz),
+  });
   /** @param {string} [walletId] */
   const refresh = async (walletId) => {
     if (!client.open()) return;
@@ -1080,6 +1078,31 @@ let draft = null;
 let answer = null; // "what matters to you most" while it is being answered: the picks, and whether they are shared
 /** @type {string | null} */
 let keepOpen = null; // which way of keeping a player is unfolded on the last question
+let walletOnArrival = false; // only the explicit shortcut should skip the start of the page
+/** @param {Event} event @param {boolean} [quiz] */
+function showWalletPanel(event, quiz = true) {
+  if (event.defaultPrevented || (event instanceof MouseEvent && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button))) return;
+  keepOpen = quiz ? 'wallet' : 'google';
+  closeChat();
+  if (currentRoute() === 'wallet') { render(); if (quiz) focusWalletStep(); }
+  else walletOnArrival = quiz;
+}
+// Keep a short question with its choices. On a small screen put its progress
+// and prompt first, above the fixed play controls.
+function focusWalletStep(opening = false) {
+  const step = view.querySelector('details.keep[open] [data-wallet-focus]');
+  if (!(step instanceof HTMLElement)) return false;
+  const card = step.closest('details');
+  if (card && card.offsetHeight <= view.clientHeight - 32) {
+    card.scrollIntoView({ block: 'nearest' });
+    if (opening && document.activeElement === card.firstElementChild) return true;
+  } else {
+    (card?.querySelector('#wallet-progress') || step).scrollIntoView({ block: 'start' });
+    step.scrollIntoView({ block: 'nearest' });
+  }
+  step.focus({ preventScroll: true });
+  return true;
+}
 /** @type {'kids' | 'teens' | 'both' | null} */
 let youngDoor = null; // Pip's place for a player just found too young: the garden under 13, the workshop from 13 to 17. Memory only
 const stopTimers = () => { clearInterval(galleryTimer); tileStop?.(); clearInterval(tileTimer); tileStop = null; };
@@ -1772,7 +1795,7 @@ const pages = {
           ? card('crypto', '', t('Pip’s world jury'), t(handbookText('world.jury')), el('div', { class: 'actions' }, juryEntry(me, 'games')))
           : card('crypto', '', t('The crypto quiz'), t('Four careful questions before a wallet, one a screen. For adults, in Keep your player.'),
             el('div', { class: 'actions' }, el('a', { class: 'btn', href: '#wallet', text: t('Take the quiz'),
-              'data-tip': plain(handbookText('wallet.quiz')), onclick: () => { keepOpen = 'wallet'; } })))) : null,
+              'data-tip': plain(handbookText('wallet.quiz')), onclick: showWalletPanel })))) : null,
       ]),
       el('p', { class: 'season' }, seasonWords()),
     ], 'games-hub');
@@ -2307,27 +2330,45 @@ const pages = {
       }
       catch { message.textContent = t('The wallet did not connect. You can try again or skip.'); message.hidden = false; }
     };
-    const customInput = /** @type {HTMLInputElement} */ (el('input', { id: 'wallet-custom', type: 'text', autocomplete: 'off', spellcheck: 'false', placeholder: 'cosmos1…', 'aria-describedby': 'wallet-custom-help' }));
-    const customError = el('p', { class: 'error', role: 'alert', hidden: true, text: t('That does not look like a Cosmos address. It starts with cosmos1.') });
+    const customInput = /** @type {HTMLInputElement} */ (el('input', { id: 'wallet-custom', type: 'text', dir: 'ltr', autocomplete: 'off', spellcheck: 'false', placeholder: 'cosmos1…', 'aria-describedby': 'wallet-custom-help' }));
+    const customError = el('p', { id: 'wallet-custom-error', class: 'error', role: 'alert', hidden: true, text: t('That does not look like a Cosmos address. It starts with cosmos1.') });
+    customInput.oninput = () => {
+      customError.hidden = true;
+      customInput.removeAttribute('aria-invalid');
+      customInput.setAttribute('aria-describedby', 'wallet-custom-help');
+    };
     const useCustom = () => {
       if (!customInput.isConnected || unlockedPlayer() !== me || youngDoor || !walletReady(me) || me.wallet) return;
       const address = customInput.value.trim();
-      if (!isCosmosAddress(address)) { customError.hidden = false; return; }
+      if (!isCosmosAddress(address)) {
+        customError.hidden = false;
+        customInput.setAttribute('aria-invalid', 'true');
+        customInput.setAttribute('aria-describedby', 'wallet-custom-error wallet-custom-help');
+        customInput.focus({ preventScroll: true });
+        customInput.scrollIntoView({ block: 'nearest' });
+        customError.scrollIntoView({ block: 'nearest' });
+        return;
+      }
       me.wallet = address; me.walletCustom = true; me.walletApp = null; store.save(); render();
     };
     // The local check is optional. Asking for an explanation never advances it.
     const cryptoQuiz = () => {
       const quiz = walletQuestion(me.cryptoQuiz);
-      const note = el('p', { class: 'wallet-help', role: 'status' });
+      const note = el('p', { id: 'wallet-help', class: 'wallet-help', role: 'status' });
       /** @param {'yes' | 'unsure' | 'no' | 'restart'} answer */
       const reply = (answer) => {
         if (!note.isConnected || unlockedPlayer() !== me || youngDoor) return;
-        if (answer === 'unsure') { note.textContent = quiz.help; return; }
+        if (answer === 'unsure') {
+          note.textContent = quiz.help;
+          unsure.setAttribute('aria-describedby', 'wallet-help');
+          note.scrollIntoView({ block: 'nearest' });
+          unsure.scrollIntoView({ block: 'nearest' });
+          return;
+        }
         if (!answerWalletQuestion(me, quiz.step, answer)) return;
         keepOpen = 'wallet';
         store.save(); render();
-        const focus = view.querySelector('[data-wallet-focus]');
-        if (focus instanceof HTMLElement) { focus.scrollIntoView({ block: 'nearest' }); focus.focus({ preventScroll: true }); }
+        focusWalletStep();
       };
       /** @param {'yes' | 'unsure' | 'no' | 'restart'} answer */
       const option = (answer) => el('button', { type: 'button', text: plain(WALLET_WORDS[answer]), class: 'btn' + (answer === 'no' ? ' clay' : ''),
@@ -2335,11 +2376,12 @@ const pages = {
       if (quiz.stopped) return [el('p', { class: 'soft', 'data-wallet-focus': true, tabindex: '-1',
         text: plain(WALLET_WORDS.paused) }),
         el('div', { class: 'actions' }, option('restart')), note];
-      return [el('p', { class: 'progress', text: plain(WALLET_WORDS.progress, { n: quiz.step + 1, m: quiz.total }) }),
-        el('p', { class: 'wallet-question', id: 'wallet-question', 'data-wallet-focus': true, tabindex: '-1', text: quiz.text }),
+      const unsure = option('unsure');
+      return [el('p', { class: 'progress', id: 'wallet-progress', text: plain(WALLET_WORDS.progress, { n: quiz.step + 1, m: quiz.total }) }),
+        el('p', { class: 'wallet-question', id: 'wallet-question', 'aria-describedby': 'wallet-progress', 'data-wallet-focus': true, tabindex: '-1', text: quiz.text }),
         el('p', { class: 'soft', text: plain(handbookText('wallet.quiz')) }),
         el('div', { class: 'people wallet-choices', role: 'group', 'aria-labelledby': 'wallet-question' },
-          [option('yes'), option('unsure'), option('no')]), note];
+          [option('yes'), unsure, option('no')]), note];
     };
     // We never hold keys: we read the public address, and new wallets are made in a wallet app.
     const adult = isAdult(me);
@@ -2357,9 +2399,9 @@ const pages = {
         createBody,
         found.length ? el('div', { class: 'actions' }, found.map((w) => button(t('Connect {name}', { name: w.name }), () => connect(w.id), 'primary')))
           : el('p', { class: 'soft' }, [t('No Cosmos wallet was found in this browser. You can create one with') + ' ', ...WALLETS.flatMap((w, k) => [k ? ' ' + t('or') + ' ' : '', el('a', { href: w.site, target: '_blank', rel: 'noopener', text: w.name })]), '.']),
-        el('label', { for: 'wallet-custom', text: t('Or type your own wallet address') }), customInput,
+        el('label', { for: 'wallet-custom', text: t('Or type your own wallet address') }), customInput, customError,
         el('small', { id: 'wallet-custom-help', text: t('Use an address you already have. We only read the public address.') }),
-        el('div', { class: 'actions' }, button(t('Use this address'), useCustom)), customError,
+        el('div', { class: 'actions' }, button(t('Use this address'), useCustom)),
         message];
     if (ready) walletBody.unshift(juryEntry(me, 'wallet'));
     walletBody.unshift(el('p', { class: 'hint', 'data-wallet-focus': ready, tabindex: '-1', text: plain(WALLET_WORDS.motto) }));
@@ -2375,7 +2417,13 @@ const pages = {
       // Heading navigation reaches the expanded section before its account or DAO subheadings.
       const content = el('div', { class: 'keep-body' }, [el('h2', { class: 'sr-only', text: title }), ...body]);
       const box = /** @type {HTMLDetailsElement} */ (el('details', { class: 'keep' + (chosen ? ' chosen' : ''), name: 'keep', open: keepOpen === key }, [el('summary', {}, head), content]));
-      box.addEventListener('toggle', () => { if (box.open) keepOpen = key; else if (keepOpen === key) keepOpen = null; });
+      box.addEventListener('toggle', () => {
+        if (!box.isConnected) return;
+        if (box.open) {
+          if (key === 'wallet' && !ready && keepOpen !== key) focusWalletStep(true);
+          keepOpen = key;
+        } else if (keepOpen === key) keepOpen = null;
+      });
       return box;
     };
     stepBar({ back: making ? () => go('matters') : () => go('players'), next: () => { me.walletSkipped = true; store.save(); draft = null; keepOpen = null; go('play'); }, nextLabel: t('Start playing'), nextIcon: 'play' });
@@ -4004,9 +4052,12 @@ function focusJuryControl(control) {
 /** @param {number} [at] */
 function turnPage(at = 0) {
   turn(() => {
+    const jump = walletOnArrival;
+    walletOnArrival = false;
     render();
-    /** @type {HTMLElement} */ (view.querySelector('[data-first]') || view).focus({ preventScroll: true });
     view.scrollTop = 0;
+    if (jump && !at && focusWalletStep()) return;
+    /** @type {HTMLElement} */ (view.querySelector('[data-first]') || view).focus({ preventScroll: true });
     if (at) settleAt(at);
   });
 }

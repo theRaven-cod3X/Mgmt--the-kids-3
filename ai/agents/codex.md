@@ -1,5 +1,18 @@
 # Codex review notes
 
+## 21 December 2026 · Optional wallet quiz
+
+Run `node scripts/check-wallet-steps.cjs` with local Chromium and Playwright.
+Try the disclosure and the explicit Games shortcut. The shortcut should reach
+the current question. Tab reaches Yes without activating it. A regular visit
+still starts at the top. On narrow screens keep Not sure and its explanation
+in view together. Start playing stays available after declining or completing
+the quiz. Do not select a provider or enter a real address in a review.
+
+The quiz reflects a local choice. It cannot change anyone’s age, membership,
+eligibility or authority. Keep provider actions separate from validation.
+Coordinate any further edits to app.js and styles.css with the other UI work.
+
 ## 21 December 2026 · DAO section navigation
 
 A repeated fragment does not fire hashchange. Check the first Tab after choosing
