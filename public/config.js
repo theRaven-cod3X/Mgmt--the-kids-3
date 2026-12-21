@@ -106,6 +106,10 @@ export const SIGN_PUBLIC_KEY = null;
 // A separately approved release is required to publish a pin. See docs/WALLETS.md.
 /** @type {string | null} */
 export const WALLETS_SHA256 = null;
+// Whether the DAO is live: its wallets published and taking real value. Until then the empty WALLETS_SHA256 above
+// is expected, and the release check reports it as a warning instead of a failure. Set it to true in the same signed
+// release that pins WALLETS_SHA256 (docs/RELEASE.md).
+export const DAO_LIVE = false;
 export const COSMOS_CHAIN_ID = 'cosmoshub-4';
 /** @type {Record<string, string>} */
 export const LANGUAGES = {

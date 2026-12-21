@@ -22,7 +22,7 @@ It must end with `Nothing failed.` Each line:
 | History (`--history`) | something secret was committed once; deleting it later does not remove it | rotate it; rewriting `main` is the owner's decision |
 | publication-check (`--history`) | a commit, branch tip or message carries an identity, a non-UTC date, an attribution or a referral (`scripts/publication-check.mjs`, counts only) | merge locally as an agent or with your signed key, in UTC; never with GitHub's button |
 | Signed commits (`--signers`) | the server will refuse HEAD once `/etc/game/allowed_signers` exists | merge with a signed merge commit on your own computer |
-| `WALLETS_SHA256` | the DAO's wallets are not published | the ceremony (tools/offline/README.md), then pin the line `check-wallets.mjs` prints |
+| `WALLETS_SHA256` | the DAO is live (`DAO_LIVE` in `public/config.js`) but its wallets are not published. Before then an empty pin is only a warning | the ceremony (tools/offline/README.md), then pin the line `check-wallets.mjs` prints and set `DAO_LIVE` to true in the same signed release |
 | `--full` | tests, type check or translations fail | fix before release |
 
 ## What only the owner can do

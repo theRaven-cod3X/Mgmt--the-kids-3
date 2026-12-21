@@ -18,7 +18,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { BINARY, WORDLIST, findSecrets, loadWords, secretFileKind } from './secret-patterns.mjs';
-import { BOOKS, WALLETS_SHA256 } from '../public/config.js';
+import { BOOKS, DAO_LIVE, WALLETS_SHA256 } from '../public/config.js';
 
 const REPO = path.resolve(new URL('..', import.meta.url).pathname);
 
@@ -145,7 +145,10 @@ async function main() {
   }
 
   // 6. The wallets: the manifest's fingerprint is pinned in public/config.js
-  if (!WALLETS_SHA256) add('FAIL', 'WALLETS_SHA256 in public/config.js is empty: the DAO\'s wallets are not published until it is pinned');
+  // Until the DAO goes live (DAO_LIVE in public/config.js) an empty pin is expected, so it warns instead of failing.
+  if (!WALLETS_SHA256) add(DAO_LIVE ? 'FAIL' : 'WARN', DAO_LIVE
+    ? 'WALLETS_SHA256 in public/config.js is empty: the DAO\'s wallets are not published until it is pinned'
+    : 'WALLETS_SHA256 is empty, as expected until the DAO goes live (DAO_LIVE is false): no wallets are published');
   else if (!/^[0-9a-f]{64}$/.test(WALLETS_SHA256)) add('FAIL', 'WALLETS_SHA256 in public/config.js is not 64 hex characters');
   else add('PASS', `WALLETS_SHA256 is pinned: ${WALLETS_SHA256}`);
   if (o.wallets) {
