@@ -249,3 +249,6 @@
 @media (orientation: landscape) and (min-width: 520px) and (max-width: 640px) and (max-height: 500px) {
   .scene-game[open] .fg-flip > svg { display: none; }
 }
+:root[data-theme="day"] .games-sky .scene-rule { color: #4A3F6B; }
+:root[data-theme="day"] .games-sky .scene-shot { border-color: #E6D6B8; }
+:root[data-theme="day"] .games-sky .scene-wide .scene-shot { border-color: #E6D6B8; }
