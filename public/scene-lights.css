@@ -87,3 +87,25 @@
 }
 @keyframes lm-trace { from { stroke-dashoffset: 1; } }
 @keyframes lm-spark { from { transform: scale(.55) rotate(-8deg); } 55% { transform: scale(1.11); } }
+
+/* Window melody: the three phases, the notes already right, the written tune for calm play, bigger windows. */
+.lm-phases { display: flex; justify-content: center; gap: .35em; margin: 0; padding: 0; list-style: none; font-weight: 750; }
+.lm-phases li { padding: .25em .8em; border-radius: 999px; border: 1px solid #8783ba; color: #cfcaf3; }
+.lm-phases li[aria-current] { background: #ffdc97; border-color: #ffe9be; color: #172044; }
+.lm-phases li.done { border-color: #a3e6ca; color: #a3e6ca; }
+.lm-phases li.done::before { content: '✓ ' / ''; }
+.lm-progress { display: flex; justify-content: center; gap: .5em; min-height: 1.9em; }
+.lm-progress span { display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; border: 2px dashed #8783ba; font-weight: 800; }
+.lm-progress span.kept { border: 2px solid #a3e6ca; background: #154137; color: #e5fff3; }
+.lm-sequence { display: flex; justify-content: center; gap: .45em; }
+.lm-sequence[hidden] { display: none; }
+.lm-sequence b { display: grid; place-items: center; width: 2em; height: 2em; border-radius: 10px 10px 4px 4px; background: #ffdb75; color: #40203d; }
+.lm-keys { color: #cfcaf3; font-size: .9em; }
+.light-mini .lm-music { min-height: 200px; padding-top: 86px; }
+.light-mini .lm-window { height: clamp(72px, 13dvh, 104px); font-size: 1.6rem; border-radius: 30px 30px 6px 6px;
+  background: linear-gradient(140deg,#484c86,#27274d), repeating-linear-gradient(90deg, transparent 0 48%, #9a94cc55 48% 52%, transparent 52%);
+  background-blend-mode: screen; }
+.light-mini .lm-window.lit { transform: translateY(-4px) scale(1.04); }
+.slow .light-mini .lm-window { height: clamp(88px, 15dvh, 120px); }
+@media (prefers-reduced-motion: reduce) { .light-mini .lm-window.lit { transform: none; } }
+:root.calm .light-mini .lm-window.lit { transform: none; }
