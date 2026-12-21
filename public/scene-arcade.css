@@ -1,0 +1,39 @@
+/* Games 8 to 12 inside the shared game dialog. The five games were drawn for the
+   arcade cabinet, so give them its palette here, on the same dark violet night. */
+[data-game="falling"] { --game-wash: #1d6b62; }
+[data-game="beat"] { --game-wash: #86385e; }
+[data-game="mail"] { --game-wash: #3d528a; }
+[data-game="comet"] { --game-wash: #6c418a; }
+[data-game="seed"] { --game-wash: #315c44; }
+.scene-small[data-game="falling"] { --horizon: #75dfb1; }
+.scene-small[data-game="beat"] { --horizon: #ff9abd; }
+.scene-small[data-game="mail"] { --horizon: #87d9ff; }
+.scene-small[data-game="comet"] { --horizon: #d6a5ff; }
+.scene-small[data-game="seed"] { --horizon: #c2ea88; }
+
+.scene-game:is([data-game="falling"],[data-game="beat"],[data-game="mail"],[data-game="comet"],[data-game="seed"]) {
+  --pa-ink: #131d40; --pa-paper: #fff8e9; --pa-mint: #8eead3; --pa-gold: #ffda7c;
+  width: min(96vw, 640px);
+}
+.arcade-stage { display: grid; gap: 10px; min-width: 0; }
+.arcade-rule { margin: 0; color: #e2e8fc; text-wrap: balance; }
+.arcade-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.arcade-score {
+  color: var(--pa-ink); background: var(--pa-gold); border-radius: 2em; padding: .2em .9em;
+  font-weight: 850; font-variant-numeric: tabular-nums; box-shadow: 0 3px 0 #945133;
+}
+.scene-game .arcade-sound {
+  min-height: 44px; padding: 6px 12px; color: var(--pa-mint); background: none;
+  border: 1px solid #577595; border-radius: 14px; font: inherit; font-size: .94em; font-weight: 750; cursor: pointer;
+}
+.scene-game .arcade-sound[aria-pressed="true"] { color: var(--pa-ink); background: var(--pa-mint); border-color: #c9fff0; }
+.arcade-board { min-width: 0; display: grid; grid-template-columns: minmax(0,1fr); place-items: center; }
+.arcade-board > * { width: 100%; }
+.arcade-summary {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5em, 1fr)); gap: 8px; margin: 0;
+}
+.arcade-summary[hidden] { display: none; }
+.arcade-summary > div { padding: 8px 12px 10px; border-radius: 14px; background: #24264c; border: 1px solid #565689; }
+.arcade-summary dt { font-size: .86em; color: #dadcf5; }
+.arcade-summary dd { margin: 0; font: 600 1.5rem/1.1 'Fredoka', 'Nunito', system-ui, sans-serif; color: #fff3d4; }
+@media (forced-colors: active) { .scene-badge svg { forced-color-adjust: none; } }

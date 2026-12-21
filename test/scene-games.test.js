@@ -43,3 +43,25 @@ test('the offline games share the original family rules and include every scene 
     assert.ok(worker.includes("'" + file + "'"), file);
   }
 });
+
+test('games 8 to 12 follow the seven on the shelf, translated and cached offline', async () => {
+  const { allGames } = await import('../public/scene-games.js');
+  const { arcadeRules } = await import('../public/scene-arcade.js');
+  const games = allGames();
+  assert.deepEqual(games.map(game => game.n), Array.from({ length: 12 }, (_, i) => i + 1));
+  assert.deepEqual(games.slice(7).map(game => game.id), ['falling', 'beat', 'mail', 'comet', 'seed']);
+  const rules = arcadeRules();
+  for (const label of [...games.slice(7).map(g => g.title), ...Object.values(rules), 'Game sound', 'Score']) {
+    const words = inEveryLanguage(label);
+    for (const lang of Object.keys(LANGUAGES)) {
+      if (['cat', 'dog', 'snake', 'mouse'].includes(lang)) continue;
+      assert.ok(words[lang], lang + ' ' + label);
+    }
+  }
+  const worker = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
+  const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  for (const id of ['falling', 'beat', 'mail', 'comet', 'seed']) {
+    for (const file of ['arcade-' + id + '.js', 'arcade-' + id + '.css']) assert.ok(worker.includes("'" + file + "'"), file);
+    assert.ok(page.includes('href="arcade-' + id + '.css"'), id);
+  }
+});
