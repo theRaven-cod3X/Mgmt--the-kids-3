@@ -551,10 +551,14 @@ function chatBox(who, page = false) {
   // Pip says who speaks for him before anyone writes to him (the AI Act's transparency, Art. 50).
   return { el: [free.shelf, page && el('p', { class: 'chat-note chat-ai', text: t('Pip speaks through ChatGPT for now; one day he hopes to have his own voice, trained on the DAO’s nodes.') }), list,
     suggestion, balance,
-    el('p', { class: 'chat-note', text: t('ChatGPT answers through OpenAI. Your recent messages may be sent there. Pip remembers only prepared questions and answers in Firebase. Never share personal details.') }), form], focus: () => free.title.focus() };
+    el('p', { class: 'chat-note', text: t('ChatGPT answers through OpenAI. Your recent messages may be sent there. Pip remembers only prepared questions and answers in Firebase. Never share personal details.') }), form], focus: () => free.title.focus(),
+    // Leaving the chat cancels Pip's pending answer, so a late reply is never shown or charged.
+    dispose: () => { stop(); client.dispose(); } };
 }
 /** @type {HTMLElement | null} */
 let chat = null;
+/** @type {(() => void) | null} */
+let chatDispose = null;
 function openChat() {
   closeChat();
   const me = store.current();
@@ -578,12 +582,14 @@ function openChat() {
   trapTab(sheet);
   document.body.append(sheet);
   chat = sheet;
+  chatDispose = box.dispose;
   $('pipbot')?.setAttribute('aria-expanded', 'true');
   box.focus();
 }
 function closeChat(returnFocus = false) {
   if (!chat) return;
   chat.remove(); chat = null;
+  chatDispose?.(); chatDispose = null;
   const bot = $('pipbot');
   bot?.setAttribute('aria-expanded', 'false');
   if (returnFocus) bot?.focus();
@@ -2153,6 +2159,7 @@ const pages = {
   // The inbox shows a local copy of this player's conversation.
   inbox() {
     const who = /** @type {Player} */ (store.current()).id, box = chatBox(who, true);
+    disposePage = box.dispose;
     return column([
       kicker(t('Inbox')), el('h1', { text: t('Messages with {name}', { name: pipName() }) }),
       el('div', { class: 'card chat-page' }, box.el),

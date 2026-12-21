@@ -18,7 +18,8 @@ const status = error => /** @type {import('./api.js').ApiError | null} */ (error
  */
 export function createPipClient(player, current) {
   const { session, pin } = player;
-  const open = () => current() && isAdult(player) && !!pin && player.pin === pin && player.session === session;
+  const view = new AbortController();
+  const open = () => !view.signal.aborted && current() && isAdult(player) && !!pin && player.pin === pin && player.session === session;
   const signed = () => open() && reusableSession(player)
     && (!player.sessionUntil || Date.parse(player.sessionUntil) > Date.now());
   const ready = () => signed() && !expired;
@@ -109,7 +110,7 @@ export function createPipClient(player, current) {
     const turn = { from: 'you', text };
     talking = true;
     try {
-      const r = await api.pipChat([...context, turn], language(), session);
+      const r = await api.pipChat([...context, turn], language(), session, view.signal);
       if (!ready() || !stillHere()) return null;
       if (credits && r.remaining !== undefined) credits.remaining = r.remaining;
       else await refresh();
@@ -135,5 +136,7 @@ export function createPipClient(player, current) {
     } finally { talking = false; }
   }
 
-  return { ask, refresh, open, state, get canGrant() { return ready() && grantOffered(); }, get remaining() { return credits?.remaining ?? 0; }, get notice() { return notice; } };
+  // Leaving the chat aborts the pending request, so a late answer is never shown.
+  function dispose() { view.abort(); context = []; credits = null; }
+  return { ask, refresh, open, state, dispose, get canGrant() { return ready() && grantOffered(); }, get remaining() { return credits?.remaining ?? 0; }, get notice() { return notice; } };
 }
