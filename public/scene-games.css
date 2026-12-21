@@ -133,13 +133,13 @@ main#view.view-games::after { content: none; }
   .scene-feature .scene-card-title { font-size: clamp(1.6rem,6.8vw,2.2rem); }
   .scene-small .scene-badge { height: 3.6em; }
   .scene-small .scene-badge svg { width: 2.65em; }
-  /* The odd last tile becomes a landscape illustration. Larger text gets that room on every tile. */
-  :is(.scene-small:last-child,.slow .scene-small) {
+  /* An odd last tile becomes a landscape illustration. Larger text gets that room on every tile. */
+  :is(.scene-small:last-child:nth-child(odd),.slow .scene-small) {
     grid-column: 1 / -1; grid-template: auto auto / min(30%, 6em) minmax(0,1fr); padding-bottom: 0;
   }
-  :is(.scene-small:last-child,.slow .scene-small) .scene-badge { grid-row: 1 / -1; height: 100%; min-height: 4.6em; }
-  :is(.scene-small:last-child,.slow .scene-small) .scene-card-number { margin-top: .8em; align-self: end; }
-  :is(.scene-small:last-child,.slow .scene-small) .scene-card-title { margin-bottom: .7em; }
+  :is(.scene-small:last-child:nth-child(odd),.slow .scene-small) .scene-badge { grid-row: 1 / -1; height: 100%; min-height: 4.6em; }
+  :is(.scene-small:last-child:nth-child(odd),.slow .scene-small) .scene-card-number { margin-top: .8em; align-self: end; }
+  :is(.scene-small:last-child:nth-child(odd),.slow .scene-small) .scene-card-title { margin-bottom: .7em; }
 }
 @media (max-width: 370px) {
   .games-sky { padding-inline: 10px; }
@@ -187,7 +187,6 @@ main#view.view-games::after { content: none; }
 @media (width >= 80rem) {
   .slow .scene-shelf { grid-template-columns: repeat(12,minmax(0,1fr)); }
   .slow .scene-small { grid-column: span 3; }
-  .slow .scene-small:nth-last-child(-n+3) { grid-column: span 4; }
 }
 @media (max-width:360px) {
   .scene-buttons button { padding-inline: 6px; }
