@@ -110,7 +110,7 @@ test('links inside a larger demo keep their topic, room and reading mode without
     assert.equal(large.length, regular.length);
     for (const [index, href] of regular.entries()) {
       let expected = href;
-      if (href === './' || /^(?:books|community|dao|project-guides|patrons|patron-[a-z]+)\.html$/.test(href)) expected += '?slow=1';
+      if (href === './' || /^(?:books|community|dao|project-guides|patrons|patron-[a-z]+|senate|senator-[a-z]+)\.html$/.test(href)) expected += '?slow=1';
       if (/^(forum|wiki)\.html$/.test(href)) expected += '?slow=1#seniors';
       if (/^(?:forum\.html#room-|wiki\.html#field-|dao\.html#senate-)/.test(href) || ['forum.html#rooms', 'wiki.html#seats', 'community.html#proposal', 'dao.html#wallet', 'index.html#games', 'index.html#gallery'].includes(href)) expected = href.replace('#', '?slow=1#');
       if (href === 'https://malign.io/map.html') expected += '#seniors';

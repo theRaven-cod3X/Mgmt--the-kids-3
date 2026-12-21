@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { officeView, officeCounts } from '../public/office-view.js';
 
 test('the adult desk only loads the panels appropriate to the current role', () => {
-  for (const [title, summary, spending, directory] of [
-    ['Member', false, false, false], ['Viewer', true, false, false],
-    ['Funder', false, true, false], ['Owner', true, true, true],
+  for (const [title, summary, spending, directory, contracts] of [
+    ['Member', false, false, false, false], ['Viewer', true, false, false, true],
+    ['Funder', false, true, false, false], ['Owner', true, true, true, true],
   ]) {
-    assert.deepEqual(officeView(title.toLowerCase()), { title, summary, spending, directory });
+    assert.deepEqual(officeView(title.toLowerCase()), { title, summary, spending, directory, contracts });
   }
   for (const role of [undefined, 'unknown', 'Owner', 'operator', 'toString', '__proto__', ['owner']]) {
     assert.equal(officeView(role), null);

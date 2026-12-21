@@ -25,6 +25,7 @@ server keeps no dependencies and no build step, and never holds a key for any of
 | [`book-nft`](book-nft/) | The book NFTs (cw721, on cw721-base 0.18): one per wallet, branches up to 33 generations, MetaMask holders claim theirs with one signature | Mints: the Founder's key (the minter), later the timelock. Code: the chain's wasm admin (the Founder's key, later the timelock) |
 | [`dukat-token`](dukat-token/) | The dukát (DKT) on Neutron's token factory: the genesis split once (51% treasury, 49% locked), inflation 0% to 5% | Inflation and its recipient: the timelock, by vote. Code: the timelock, only to approved checksums |
 | [`dukat-vesting`](dukat-vesting/) | The Founder's 49% (grab, take, give), released day by day to 25 April 2030, never staked | Nobody: each pool's beneficiary only claims what has vested, or moves the pool to a new key of theirs |
+| [`dukat-rewards`](dukat-rewards/) | Validators earn 5% a year from a reserve the treasury fills (at most `yearly_budget` paid a year); training tasks paid only when two or more trainers agree | The timelock: licences, rate (never above 5%), budget, jail, slash (at most 5%, a lie bans for good), tasks. Operators and members bond, unbond (21 days) and claim themselves |
 | [`dao-members`](dao-members/) | The member list (cw4 queries): weight 1 each, a registrar that can only add, the right to leave, 30 days before a vote counts | The timelock, by vote |
 | [`dao-assembly`](dao-assembly/) | Proposals, initiatives, deliberation, ballots, the Charter's two votes | Its rules: the timelock, inside the bounds no vote moves |
 | [`dao-timelock`](dao-timelock/) | The treasury and every admin key; carries out adopted proposals after the wait, inside the bounds | Itself, by vote |
@@ -67,7 +68,7 @@ checksum before a migration); Neutron has both.
 ```sh
 cd contracts
 cargo +1.81 test --locked                       # the contract's own tests
-for p in book-nft dao-timelock dao-members dao-assembly dukat-vesting dukat-token; do   # one at a time: each its own features
+for p in book-nft dao-timelock dao-members dao-assembly dukat-vesting dukat-token dukat-rewards; do   # one at a time: each its own features
   RUSTFLAGS='-C link-arg=-s' cargo +1.81 build --release --locked --lib -p $p --target wasm32-unknown-unknown
 done
 cosmwasm-check target/wasm32-unknown-unknown/release/*.wasm   # cargo +1.81 install cosmwasm-check --version 1.5.11 --locked

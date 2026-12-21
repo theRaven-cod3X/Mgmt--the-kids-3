@@ -12,6 +12,7 @@ export function officeView(role) {
     summary: role === 'owner' || role === 'viewer',
     spending: role === 'owner' || role === 'funder',
     directory: role === 'owner',
+    contracts: role === 'owner' || role === 'viewer',
   };
 }
 
@@ -24,4 +25,13 @@ export function officeCounts(data) {
     throw Error('Could not confirm the two counts.');
   }
   return { games: games.toLocaleString('en'), members: members === null ? 'Small group' : members.toLocaleString('en') };
+}
+
+/** Dukáty from micro-dukáty (udukat), exact: no floating point.
+ * @param {string | null} micro udukat as a whole-number string @returns {string} */
+export function dkt(micro) {
+  if (micro === null || !/^\d+$/.test(micro)) return '—';
+  const whole = micro.length > 6 ? micro.slice(0, -6) : '0';
+  const frac = micro.padStart(7, '0').slice(-6).replace(/0+$/, '');
+  return BigInt(whole).toLocaleString('en') + (frac ? '.' + frac : '') + ' DKT';
 }
