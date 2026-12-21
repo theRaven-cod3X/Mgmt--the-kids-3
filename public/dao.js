@@ -57,10 +57,23 @@ function guide() {
   browse.hidden = false;
   browse.onclick = () => browse.setAttribute('aria-expanded', String(!expanded()));
   // Keep the keyboard in the navigation when zoom or rotation hides the focused control.
+  // Chromium can drop focus to the body before the media query reports the change,
+  // so remember the last focused control as well.
+  /** @type {EventTarget | null} */
+  let lastFocus = null;
+  document.addEventListener('focusin', event => { lastFocus = event.target; });
+  // A click on plain text leaves focus on the body on purpose: forget the old control then.
+  document.addEventListener('pointerdown', () => { lastFocus = null; }, true);
+  /** @param {(target: Node) => boolean} test */
+  const focusWas = test => {
+    const now = document.activeElement;
+    if (now && now !== document.body) return test(now);
+    return lastFocus instanceof Node && test(lastFocus);
+  };
   matchMedia('(max-width: 64rem)').addEventListener('change', event => {
     collapse();
-    if (event.matches && menu.contains(document.activeElement)) browse.focus();
-    if (!event.matches && document.activeElement === browse) Array.from(nav).find(a => a.hasAttribute('aria-current'))?.focus();
+    if (event.matches && focusWas(target => menu.contains(target))) browse.focus();
+    if (!event.matches && focusWas(target => target === browse)) Array.from(nav).find(a => a.hasAttribute('aria-current'))?.focus();
   });
   browse.closest('header')?.addEventListener('keydown', event => {
     if (event.key === 'Escape' && expanded()) { collapse(); browse.focus(); }
