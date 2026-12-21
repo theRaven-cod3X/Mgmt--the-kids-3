@@ -9,10 +9,10 @@ const [root,child,tip]=worlds;
 test('the game, validation model and SDK share a fixed three-world transcript',async()=>{
   const {history,work}=await replayBatch(worlds);
   assert.equal(history.size,3);
-  assert.equal(work,2_466_816);
+  assert.equal(work,1_794_048);
   assert.equal(root.parent,'');
   assert.equal(endState(createRun(fromDigits(root.small),fromDigits(root.big),root.color).finish()),root.end);
-  assert.equal(tip.id,'cae13449a37b71a2478639fe3fe9a312616dbbcef748cfca3b9c453b1da85290');
+  assert.equal(tip.id,'9f4204dd1f92c805f7166cdf3ca7aafaf6cbb52be06822f0959cd6cdaabb4f1d');
   for(const [i,w] of worlds.entries()){
     if(i>0) assert.equal(w.parent,worlds[i-1].id);
     assert.equal(w.end.length, (32<<i)**2);

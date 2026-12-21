@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createRun, createWorld, mosaic, newGameId, place, placeContinued, sizes, MAX_LEVEL, TEAMS, colorOf, endState, fromDigits, shrinkLevels } from '../public/life.js';
+import { N, replayCap, createWorld, mosaic, newGameId, place, placeContinued, sizes, MAX_LEVEL, TEAMS, colorOf, endState, fromDigits, shrinkLevels } from '../public/life.js';
 import { gamingProfile } from './gaming-profile.js';
 import { membershipProgress } from './dao-membership.js';
 import { createBallots } from './ballot-api.js';
@@ -214,7 +214,7 @@ const capFrom = (text) => { const n = Number(text); return text !== undefined &&
 
 // The board a game ended on: stored for every game since worlds could grow; worked out again for older ones.
 /** @type {(g: Game) => string | null} */
-export const endOf = (g) => g.end || (g.level ? null : endState(createRun(fromDigits(g.small), fromDigits(g.big), colorOf(g.team)).finish()));
+export const endOf = (g) => g.end || (g.level ? null : endState(createWorld(place(fromDigits(g.small), fromDigits(g.big), colorOf(g.team)), N, replayCap(0, g.generations)).finish()));
 
 /** @param {ServerOptions} [options] */
 export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'), now = () => new Date(),

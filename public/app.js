@@ -4,7 +4,7 @@ import { pageTurns } from './page-turn.js';
 import { journey } from './journey.js';
 import { languagePicker, languageMark } from './language-picker.js';
 import { checkGame } from './fair-play.js';
-import { N, step, place, population, createWorld, createPreview, mosaic, newGameId, placeContinued, sizes, MAX_LEVEL, colorOf, fromDigits, endState, shrinkLevels } from './life.js';
+import { N, step, place, population, createWorld, createPreview, mosaic, newGameId, placeContinued, sizes, generationLimit, replayCap, MAX_LEVEL, colorOf, fromDigits, endState, shrinkLevels } from './life.js';
 import { nextSquare, zoomBoard } from './zoomboard.js';
 import { MOODS, moodOf, faceEl } from './faces.js';
 import { startTour, endTour, installTips, say, unsay, setAside, touring } from './popups.js';
@@ -1027,7 +1027,7 @@ const boardName = (me) => publicIdentity(me).handle;
  * @typedef {{ view: BoardView, gen?: HTMLElement, status?: HTMLElement }} LiveBoard what the timers repaint while a board runs
  * @typedef {{ alive: Preview['alive'], population: number, gen: number }} Hint what a drawing did on its own
  * @typedef {{ id: string, isPublic: boolean, end: string, level: number, size: number, team: string | null | undefined, name: string | null }} ParentWorld
- * @typedef {{ guess?: Guess | null, from: string }} Versus
+ * @typedef {{ guess?: Guess | null, from: string, cap: number }} Versus
  */
 /**
  * The game in progress: one at a time on this device.
@@ -2663,7 +2663,7 @@ const pages = {
       if (startGrid) startView.show(startGrid);
       const endView = worldView(size, t('Mosaic'));
       endView.mosaic(/** @type {string} */ (full.levels), full.right); // only games with a mosaic are in the gallery
-      galleryPlayer(startView, startGrid, size, level);
+      galleryPlayer(startView, startGrid, size, level, full.generations);
       const verdict = el('p', { class: 'soft', role: 'status' });
       // Any finished world can grow, shared or kept on this device, as long as it is not at its biggest yet.
       const grow = !full.versus && full.small && level < MAX_LEVEL ? button(t('Continue this world'), async () => {
@@ -3291,13 +3291,13 @@ function daoBook() {
 }
 
 // The play button in a gallery game: runs the game from its start on the detail board, and pauses it.
-/** @param {BoardView} view @param {Uint8Array | null} grid @param {number} size @param {number} level */
-function galleryPlayer(view, grid, size, level) {
+/** @param {BoardView} view @param {Uint8Array | null} grid @param {number} size @param {number} level @param {number} [generations] */
+function galleryPlayer(view, grid, size, level, generations) {
   clearInterval(galleryTimer);
   if (!grid) return setPlayer(null);
   /** @type {World | null} */
   let run = null, playing = false;
-  const { cap } = sizes(level);
+  const cap = replayCap(level, generations);
   setPlayer({
     playing: () => playing,
     play: () => {
@@ -3378,7 +3378,7 @@ async function endOf(g, depth = 0) {
   if (depth > MAX_LEVEL) return null;
   const start = await startOf(g, depth);
   if (!start) return null;
-  const { board: size, cap } = sizes(levelOf(g));
+  const level = levelOf(g), size = sizes(level).board, cap = replayCap(level, g.generations);
   return endState(createWorld(start, size, cap).finish());
 }
 // Start growing a world: how it ended is looked up (or played again here), then a game begins on a board twice as wide.
@@ -3412,7 +3412,7 @@ async function fillBook(me, repaint) {
     let start = null;
     try { start = await startOf(g); } catch { start = null; }
     if (!start) continue;
-    const { board: size, cap } = sizes(levelOf(g));
+    const level = levelOf(g), size = sizes(level).board, cap = replayCap(level, g.generations);
     let facts = null;
     try { facts = worldFacts(createWorld(start, size, cap).finish(), start); } catch { facts = null; }
     me.stickers = me.stickers || {};
@@ -3542,7 +3542,7 @@ function paintWorld(canvas, board, size) {
 }
 /** @param {Mosaic} m @param {(m: Mosaic) => unknown} open */
 function galleryTile(m, open) {
-  const canvas = mosaicCanvas(m.levels, m.right, ''), level = levelOf(m), { board: size, cap } = sizes(level);
+  const canvas = mosaicCanvas(m.levels, m.right, ''), level = levelOf(m), size = sizes(level).board, cap = replayCap(level, m.generations);
   /** @type {World | null} */
   let run = null, playing = false;
   const toggle = /** @type {HTMLButtonElement} */ (el('button', { class: 'tile-play', type: 'button', 'data-tip': t(handbookText('tile.play')) }));
@@ -3640,14 +3640,14 @@ function alignment(wins, games) {
 }
 // Boards to take on, in one mixed list: the family's own world, friends on this device, the player's own games,
 // the world's gallery, and the boards Beep drew. Only the starting drawings are shown, never how the game ended.
-/** @typedef {{ id: string, small?: string, big?: string, guess?: Guess | null, versus?: boolean, level?: number }} BoardGame a game whose drawings can be played again */
+/** @typedef {{ id: string, small?: string, big?: string, guess?: Guess | null, versus?: boolean, level?: number, generations?: number }} BoardGame a game whose drawings can be played again */
 function pickBoard() {
   const me = /** @type {Player} */ (store.current()); // a round is played only by a player
   /** @param {BoardGame} g */
   const usable = (g) => g.small && g.big && !g.versus && !g.level;
   /** @param {BoardGame} g @param {string} from @param {string} face */
   const tile = (g, from, face) => el('button', { class: 'tile', type: 'button', 'aria-label': `${from} ${g.id}`,
-    onclick: () => { game.versus = { guess: g.guess, from }; game.small.set(Uint8Array.from(/** @type {string} */ (g.small), Number)); game.big.set(Uint8Array.from(/** @type {string} */ (g.big), Number)); screen('predict'); } },
+    onclick: () => { game.versus = { guess: g.guess, from, cap: replayCap(0, g.generations) }; game.small.set(Uint8Array.from(/** @type {string} */ (g.small), Number)); game.big.set(Uint8Array.from(/** @type {string} */ (g.big), Number)); screen('predict'); } },
     [startCanvas(/** @type {string} */ (g.small), /** @type {string} */ (g.big), ''), whose(from, face), el('span', { class: 'tile-id', text: g.id })]);
   /** @param {BoardGame[]} games @param {string} from @param {string} [face] */
   const tiles = (games, from, face = 'human') => games.filter(usable).slice(0, 12).map((g) => tile(g, from, face));
@@ -3680,7 +3680,8 @@ function pickBoard() {
 // ---------- game helpers ----------
 // Choosing an outcome is reversible. Only the separate Play action starts a scored run.
 function forecastChoices() {
-  const prompt = t('Choose a prediction, then press Play.');
+  const limit = game.versus?.cap ?? sizes(game.level).cap;
+  const prompt = t('Up to {n} generations', { n: limit }) + ' · ' + t('Choose a prediction, then press Play.');
   const back = game.versus
     ? arrow('prev', t('Previous level'), () => screen('pick'), { where: t('Choose another board') })
     : arrow('prev', t('Previous level'), () => screen('draw16'), { where: t('Now the bigger square') });
@@ -3728,7 +3729,7 @@ function drawScreen({ cells, size, step: stepLabel, title, text, next, density, 
   const drawing = running ? null : drawingBoard(cells, size, () => { if (game.hint[key]) { game.hint[key] = null; render(); } });
   const status = running ? el('p', { class: 'preview-count', text: previewCount(/** @type {Preview} */ (game.preview)) })
     : hint ? el('p', { class: 'hint ' + (hint.alive ? 'alive' : 'dead'), role: 'status', text: hint.alive ? t('Alone, this drawing stayed alive. Cells left: {c}.', { c: hint.population }) : t('Alone, this drawing died out. Generations: {n}.', { n: hint.gen }) })
-    : el('p', { class: 'soft', text: t('Wake your drawing up and watch it to the end before you go on.') });
+    : el('p', { class: 'soft', text: t('Up to {n} generations', { n: generationLimit(size) }) + ' · ' + t('Wake your drawing up and watch it to the end before you go on.') });
   if (running) game.live = { view: /** @type {BoardView} */ (view), status };
   const previous = back || (key === 'draw8' ? (game.parent ? 'worlds' : 'opponent') : null);
   // The bar is the same in every round. One thing is green at a time: the play button until the drawing has been
@@ -3777,8 +3778,7 @@ const previewPace = (size) => (size === sizes(game.level).small ? 260 : 110) * s
 const previewCount = (run) => t('Generation {g}: {n} cells alive.', { g: run.gen, n: run.population });
 /** @param {Uint8Array} cells @param {number} size */
 function startPreview(cells, size) {
-  const [small, big] = sizes(game.level).hints;
-  game.preview = createPreview(cells, size, size === sizes(game.level).small ? small : big);
+  game.preview = createPreview(cells, size);
   game.paused = false;
   render();
   announce(t('Your drawing is awake.') + ' ' + t('Generation {g}: {n} cells alive.', { g: 0, n: population(cells) }));
@@ -3944,7 +3944,7 @@ function replay() {
   if (!game.last) return; // nothing finished to watch again
   clearInterval(game.timer);
   const { board: size, cap } = sizes(game.level);
-  game.run = createWorld(startBoard(), size, cap); game.replaying = true; game.paused = false; game.screen = 'result';
+  game.run = createWorld(startBoard(), size, game.versus?.cap ?? cap); game.replaying = true; game.paused = false; game.screen = 'result';
   render();
   runWorld();
 }
@@ -3970,7 +3970,7 @@ function runWorld() {
 function prophesy(guess) {
   game.played++;
   const { board: size, cap } = sizes(game.level);
-  game.guess = guess; game.run = createWorld(startBoard(), size, cap); game.last = null; game.lead = null; game.paused = false; game.screen = 'result';
+  game.guess = guess; game.run = createWorld(startBoard(), size, game.versus?.cap ?? cap); game.last = null; game.lead = null; game.paused = false; game.screen = 'result';
   render();
   announce(`${t('The board is running')}. ${t('You said')}: ${guess === 'lives' ? t('Continues') : t('Dies out')}.`);
   runWorld();

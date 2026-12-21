@@ -1,6 +1,6 @@
 // The account supplies one root-first path. All drawings come from the
 // unlocked player's device. This checks a replay, never ownership or a mint.
-import { MAX_LEVEL, TEAMS, colorOf, createWorld, fromDigits, mosaic, place, placeContinued, population, shrinkLevels, sizes } from './life.js';
+import { MAX_LEVEL, TEAMS, colorOf, createWorld, fromDigits, mosaic, place, placeContinued, population, shrinkLevels, sizes, replayCap } from './life.js';
 import { isFacts, worldFacts } from './traits.js';
 import { matchesGameProof } from './fair-play.js';
 
@@ -43,7 +43,7 @@ export function replayCollection(path, games) {
   for (const [level, row] of path.entries()) {
     if (!row || typeof row.id !== 'string' || !/^L-[A-Z2-9]{6}$/.test(row.id) || ids.has(row.id) ||
         row.root !== path[0].id || !isFacts(row.facts) || !('schema' in row.facts) || row.facts.schema !== 1 ||
-        row.facts.generations > sizes(level).cap || (level > 0 && row.facts.generations <= path[level - 1].facts.generations)) {
+        row.facts.generations > replayCap(level, row.facts.generations) || (level > 0 && row.facts.generations <= path[level - 1].facts.generations)) {
       return { status: 'mismatch' };
     }
     ids.add(row.id);
@@ -62,7 +62,7 @@ export function replayCollection(path, games) {
   let end;
   for (const [level, row] of path.entries()) {
     const game = selected.get(row.id);
-    const { board, small, big, cap } = sizes(level);
+    const { board, small, big } = sizes(level), cap = replayCap(level, row.facts.generations);
     if (!game || game.shared !== true || game.versus || game.level !== level || game.size !== board ||
         game.parent !== (level ? path[level - 1].id : null) || (level > 0 && game.parentPublic === false) ||
         (game.team !== null && !TEAMS.includes(game.team)) || (game.guess !== 'lives' && game.guess !== 'dies') ||

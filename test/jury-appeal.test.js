@@ -59,8 +59,8 @@ test('one abstention meets turnout, a tie fails, and only an adopted appeal chan
     assert.equal(result.outcome, prediction);
     assert.equal(result.resultDay, prediction === 'passes' ? 38 : 35);
     assert.equal(result.score, round + 1);
-    assert.equal(result.before, 147);
-    assert.equal(result.after, round === 0 ? 152 : 147);
+    assert.equal(result.before, 111);
+    assert.equal(result.after, round === 0 ? 116 : 111);
     for (const day of [0, 21, 34, 35, 37]) assert.equal(game.boardAt(day), original);
     const board = game.boardAt(38);
     if (round === 0) {

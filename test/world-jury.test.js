@@ -8,7 +8,7 @@ const frames = exampleFrames();
 const juries = practiceJuries(() => 0);
 
 test('the example is one growing Conway world, from a block through an oscillator to a travelling pattern', () => {
-  assert.deepEqual(frames.map(f => f.generations), [1, 2, 132]);
+  assert.deepEqual(frames.map(f => f.generations), [1, 2, 96]);
   for (const { levels } of frames) assert.match(levels, /^[0-4]{1024}$/);
   assert.equal(new Set(frames.map(f => f.levels)).size, 3);
   assert.deepEqual(exampleFrames(), frames);
@@ -41,7 +41,7 @@ test('rank follows revisions and decided stories only, independently of predicti
     assert.equal(preview(frames, juries, step, true, null).rank, after.rank);
   }
   const last = preview(frames, juries, 2, true, links);
-  assert.equal(last.rank, 147);
+  assert.equal(last.rank, 111);
   assert.deepEqual(last.metadata.attributes.slice(3).map(a => a.value), ['House', 'Heart', 'Rocket']);
   assert.throws(() => preview(frames, juries, 3, true, links));
   assert.throws(() => preview(frames, juries, 0, true, links.slice(1)));
@@ -105,7 +105,7 @@ test('choosing, revealing and reading the rules cannot add points twice or skip 
     assert.equal(match.move(page + 1, 1), true);
   }
   assert.equal(match.read().score, 3);
-  assert.equal(match.read().world.rank, 147);
+  assert.equal(match.read().world.rank, 111);
   assert.equal(match.read().complete, true);
   assert.equal(match.move(6, 1), false);
   assert.equal(await checkLinks(frames, await match.history()), true);

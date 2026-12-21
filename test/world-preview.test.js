@@ -85,3 +85,11 @@ test('a full store export has deterministic root order independent of the order 
   const ids = games.map(g => g.id);
   assert.deepEqual(worldPreview(games.reverse(), wallet).worlds.map(w => w.id), ids);
 });
+
+test('private previews retain long historic games without accepting unbounded lengths', () => {
+  const old = share(root.id, null, { generations: 33 });
+  const grown = share(second.id, old, { generations: 66 });
+  const current = share(third.id, grown, { generations: 96 });
+  assert.deepEqual(worldPreview([old, grown, current], wallet).worlds[0].metadata.history, [old.proof, grown.proof, current.proof]);
+  assert.deepEqual(worldPreview([share(root.id, null, { generations: 34 })], wallet).worlds, []);
+});

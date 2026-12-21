@@ -1,5 +1,5 @@
 // One unsaved drawing. Only the preview engine knows when it has ended.
-import { CAP, createPreview, population } from './life.js';
+import { createPreview, population } from './life.js';
 import { t } from './i18n.js';
 import { handbookText } from './handbook.js';
 
@@ -84,7 +84,7 @@ export class PracticeRound {
     }
   }
   play() {
-    if (this.guess !== null && !this.run) this.run = createPreview(this.drawing, SIZE, CAP);
+    if (this.guess !== null && !this.run) this.run = createPreview(this.drawing, SIZE);
     return this.run;
   }
   finish() {

@@ -22,7 +22,7 @@ test('every score can take home the last mosaic, with the same rank for the same
     const match = juryGame(), end = complete(match, score);
     const picture = pictureFacts(end);
     assert.deepEqual(picture, { levels: end.frames.at(-1).levels, total: 3, score,
-      generations: 132, stories: 15, rank: 147 });
+      generations: 96, stories: 15, rank: 111 });
     assert.ok(Object.isFrozen(picture));
     assert.ok(match.move(match.page, -1));
     assert.equal(pictureFacts(match.read()), null);

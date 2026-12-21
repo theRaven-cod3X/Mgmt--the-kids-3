@@ -2,7 +2,7 @@
 // database, public gallery, ledger or chain. See WORLD-MEASUREMENTS.md.
 import { createHash } from 'node:crypto';
 import { isAdult } from '../public/gate.js';
-import { MAX_LEVEL, sizes } from '../public/life.js';
+import { MAX_LEVEL, sizes, replayCap } from '../public/life.js';
 import { isFacts } from '../public/traits.js';
 import { validGameProof } from './dao.js';
 
@@ -29,7 +29,8 @@ export function measureWorld(g) {
   const f = g.worldFacts;
   if (!storedFacts(f) || (g.ageGroup !== null && !isAdult({ gate: 'ok', ageGroup: g.ageGroup })) ||
       !Number.isInteger(g.level) || g.level < 0 || g.level > MAX_LEVEL) return null;
-  const { board, cap, small, big } = sizes(g.level);
+  const { board, small, big } = sizes(g.level);
+  const cap = replayCap(g.level, g.generations);
   const area = board * board;
   if (g.size !== board || typeof g.levels !== 'string' || g.levels.length !== area ||
       typeof g.small !== 'string' || g.small.length !== small * small || /[^01]/.test(g.small) ||

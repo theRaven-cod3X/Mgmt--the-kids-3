@@ -39,7 +39,8 @@ test('translated control labels retrieve the published handbook without changing
 });
 
 test('the game limits and selected guide pages stay grounded in the rules and handbook', () => {
-  assert.match(handbookBasics, /32 × 32: 33 generations, 64 × 64: 66 generations, 128 × 128: 132 generations/);
+  assert.match(handbookBasics, /8 × 8: 6 generations, 16 × 16: 12 generations/);
+  assert.match(handbookBasics, /32 × 32: 24 generations, 64 × 64: 48 generations, 128 × 128: 96 generations/);
   const privacy = BOOK.find(page => page.id === 'privacy');
   const facts = handbookFor('Does the game use tracking cookies?', 'en');
   assert.ok(privacy.lines.every(line => facts.includes(line)));

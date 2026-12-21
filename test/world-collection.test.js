@@ -70,7 +70,7 @@ test('closing a private panel interrupts a pending read even without AbortSignal
 
 test('the private timeline uses the server root and orders only strictly growing revisions', () => {
   const game = (id, generations, root = 'L-AAAAAA') => ({ id, root, facts: { generations } });
-  const a = game('L-AAAAAA', 1), b = game('L-BBBBBB', 2), c = game('L-CCCCCC', 132);
+  const a = game('L-AAAAAA', 1), b = game('L-BBBBBB', 2), c = game('L-CCCCCC', 96);
   const own = game('L-DDDDDD', 3, 'L-DDDDDD');
   const unrelated = game('L-EEEEEE', 2, null);
   const games = Object.freeze([c, own, b, unrelated, a]);

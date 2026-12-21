@@ -13,10 +13,10 @@ const facts = [
     badges: ['still-life', 'mirror'] },
   { ending: 'loop', period: 2, startCells: 7, territory: 9, patterns: { block: 1, blinker: 1 }, symmetry: null,
     badges: ['heartbeat'] },
-  { ending: 'restless', period: 0, startCells: 12, territory: 148, patterns: { glider: 1, block: 1, blinker: 1 }, symmetry: null,
+  { ending: 'restless', period: 0, startCells: 12, territory: 112, patterns: { glider: 1, block: 1, blinker: 1 }, symmetry: null,
     badges: ['still-going', 'methuselah', 'glider', 'zoo'] },
 ];
-const path = ids.map((id, i) => ({ id, root: ids[0], facts: { schema: 1, ...facts[i], generations: [1, 2, 132][i],
+const path = ids.map((id, i) => ({ id, root: ids[0], facts: { schema: 1, ...facts[i], generations: [1, 2, 96][i],
   endCells: facts[i].startCells, peakCells: facts[i].startCells, peakAt: 0, territoryShare: i === 2 ? 1 : 0 } }));
 const small = [[0, 1, 8, 9], [0, 1, 2], [1, 34, 64, 65, 66]].map((indices, level) => {
   const cells = Array((8 << level) ** 2).fill('0');

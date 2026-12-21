@@ -1,6 +1,6 @@
 // A private exercise in Charter VIII. No identity, wallet, network, persistent
 // state or prize. The story is fiction. Its boards obey the same Life rules.
-import { createWorld, place, placeContinued, mosaic, shrinkLevels, sizes, MAX_LEVEL, N } from './life.js';
+import { createWorld, place, placeContinued, mosaic, shrinkLevels, sizes, replayCap, MAX_LEVEL, N } from './life.js';
 import { RULES, juryThreshold, STARTING_TRAITS, newBoard, growBoard, addTrait, verdictOf, rankOf, boardMetadata } from './governance.js';
 
 /** @typedef {import('./governance.js').Verdict} Verdict */
@@ -36,7 +36,7 @@ export function exampleFrames() {
 export function practiceFrames(games, record) {
   if (!games.includes(record) || record.versus || !Number.isInteger(record.level) ||
       record.level < 0 || record.level > MAX_LEVEL || record.size !== sizes(record.level).board ||
-      !Number.isInteger(record.generations) || record.generations < 0 || record.generations > sizes(record.level).cap ||
+      !Number.isInteger(record.generations) || record.generations < 0 || record.generations > replayCap(record.level, record.generations) ||
       typeof record.levels !== 'string' || record.levels.length !== N * N || /[^0-4]/.test(record.levels)) return null;
   return Object.freeze([Object.freeze({ generations: record.generations, levels: record.levels })]);
 }

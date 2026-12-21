@@ -1,5 +1,5 @@
 // A legacy receipt still proves ledger inclusion. Its private time prevents a full browser check.
-import { place, createWorld, placeContinued, sizes, MAX_LEVEL, colorOf, fromDigits, endState } from './life.js';
+import { place, createWorld, placeContinued, sizes, replayCap, MAX_LEVEL, colorOf, fromDigits, endState } from './life.js';
 import { api } from './api.js';
 /** @typedef {import('./app.js').Mosaic} Mosaic */
 /** @param {Uint8Array} bytes */
@@ -31,7 +31,7 @@ async function replayChecked(m, depth = 0) {
     limited ||= checked.limited;
     start = placeContinued(checked.run.board, fromDigits(/** @type {string} */ (m.small)), fromDigits(/** @type {string} */ (m.big)), m.level, colorOf(m.team));
   } else start = place(fromDigits(/** @type {string} */ (m.small)), fromDigits(/** @type {string} */ (m.big)), colorOf(m.team));
-  const { board: size, cap } = sizes(m.level || 0);
+  const level = m.level || 0, size = sizes(level).board, cap = replayCap(level, m.generations);
   const run = createWorld(start, size, cap).finish();
   return run.alive === m.alive && run.gen === m.generations && ((m.guess === 'lives') === run.alive) === m.right ? { run, limited } : null;
 }

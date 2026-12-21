@@ -10,7 +10,7 @@ const root = '0'.repeat(64);
 test('one committed generation at a time, independent of clock, object key order or local state', () => {
   const first = nextWorld(null, root);
   assert.equal(first.cells, '1111000101000101011011101111001111001110000110001111110000001000');
-  assert.equal(first.digest, 'ab12b3fda09f985c7b0f788bb3e32dadf815094aca240abbc3af12ad18f207f7');
+  assert.equal(first.digest, 'dbe1a0531b059d24e2102da2abdbd681748c76495754d6a93dfc4de4fa5ea679');
   assert.notEqual(nextWorld(null, '1'.repeat(64)).digest, first.digest);
   const copy = JSON.parse(JSON.stringify(first));
   const next = nextWorld(first, first.digest);

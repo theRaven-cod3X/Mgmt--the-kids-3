@@ -2,7 +2,7 @@
 // covers the world, not ownership, so check the stored wallet and adult Share marker separately.
 import { isCosmosAddress } from '../public/bech32.js';
 import { boardMetadata, growBoard, newBoard } from '../public/governance.js';
-import { MAX_LEVEL, sizes } from '../public/life.js';
+import { MAX_LEVEL, sizes, replayCap } from '../public/life.js';
 import { validGameProof } from './dao.js';
 
 /** @typedef {import('./types.js').Game} Game */
@@ -14,7 +14,8 @@ function eligible(g, wallet) {
       (g.ageGroup !== null && !['18-24', '25-44', '45-64', '65+'].includes(g.ageGroup))) return false;
   if (typeof g.id !== 'string' || !gameId.test(g.id) || !Number.isInteger(g.level) || g.level < 0 || g.level > MAX_LEVEL ||
       (g.level === 0 ? g.parentId !== null : typeof g.parentId !== 'string' || !gameId.test(g.parentId))) return false;
-  const { board, small, big, cap } = sizes(g.level);
+  const { board, small, big } = sizes(g.level);
+  const cap = replayCap(g.level, g.generations);
   const at = Date.parse(g.createdAt);
   return g.size === board && Number.isFinite(at) && new Date(at).toISOString() === g.createdAt &&
     Number.isInteger(g.generations) && g.generations >= 0 && g.generations <= cap &&

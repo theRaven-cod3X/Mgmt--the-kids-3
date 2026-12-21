@@ -2,7 +2,7 @@
 // Everything on screen is the real game: the same rules (life.js), the same board sizes, the same
 // placement of the two drawings and the same mosaic. Words are captions (translated, and spoken in
 // the animal languages too); music is the film's own lullaby, only after a press. Nothing is kept or sent.
-import { CAP, N, createPreview, createWorld, mosaic, place, population, step } from './life.js';
+import { N, createPreview, createWorld, mosaic, place, population, step } from './life.js';
 import { t } from './i18n.js';
 import { createFilmScore } from './film-score.js';
 
@@ -37,8 +37,8 @@ export function explainerScenes() {
 export function explainerFrames() {
   /** Every board a run shows until it ends. @param {{ board: Uint8Array, done: boolean, tick: () => unknown }} run */
   const frames = (run) => { const out = [run.board]; while (!run.done) { run.tick(); if (!run.done) out.push(run.board); } return out; };
-  const small = frames(createPreview(FILM_SMALL, 8, CAP));
-  const big = frames(createPreview(FILM_BIG, 16, CAP));
+  const small = frames(createPreview(FILM_SMALL, 8));
+  const big = frames(createPreview(FILM_BIG, 16));
   const start = place(FILM_SMALL, FILM_BIG, 3);
   const world = createWorld(start);
   const worldFrames = frames(world);

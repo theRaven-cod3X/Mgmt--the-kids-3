@@ -1,6 +1,6 @@
 // An explicit local export of a completed game. Never use a gallery lookup to fill gaps.
 // Replay verifies consistency, not authorship or public ledger inclusion.
-import { MAX_LEVEL, TEAMS, colorOf, createWorld, fromDigits, mosaic, place, placeContinued, shrinkLevels, sizes } from './life.js';
+import { MAX_LEVEL, TEAMS, colorOf, createWorld, fromDigits, mosaic, place, placeContinued, shrinkLevels, sizes, replayCap } from './life.js';
 import { replayBatch, solveWorld } from './world-block.js';
 import { walletReady } from './wallet-quiz.js';
 
@@ -46,7 +46,7 @@ function lineage(player, record) {
  * Never grow the next level from that smaller picture, which has lost the cell colours.
  * @param {Game} game @param {Block|null} parent @param {Block} block */
 function matches(game, parent, block) {
-  const {board, cap} = sizes(game.level);
+  const {board} = sizes(game.level), cap = replayCap(game.level, game.generations);
   const a = fromDigits(block.small), b = fromDigits(block.big);
   const start = parent ? placeContinued(fromDigits(parent.end), a, b, block.level, block.color) : place(a, b, block.color);
   const run = createWorld(start, board, cap).finish();

@@ -4,6 +4,7 @@ import { reusableSession } from './gate.js';
 import { handleFor } from './handle.js';
 import { VALUES } from './config.js';
 import { t } from './i18n.js';
+import { sizes } from './life.js';
 
 /** @typedef {import('./store.js').Player} Player */
 /** @typedef {import('./store.js').GameRecord} GameRecord */
@@ -39,6 +40,7 @@ export function review(player, game, language) {
 /** @param {Player} player @param {GameRecord} game */
 export function eligible(player, game) {
   return player.share === true && reusableSession(player) && !game.shared && !game.versus &&
+    game.generations <= sizes(game.level).cap &&
     (!game.parent || game.parentPublic === true) && player.games.includes(game) && (game.small + game.big).split('1').length > 3;
 }
 

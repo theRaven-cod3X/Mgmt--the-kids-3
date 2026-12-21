@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PracticeRound } from '../public/practice.js';
-import { CAP, population, step } from '../public/life.js';
+import { population, step } from '../public/life.js';
 
 test('practice starts with an editable drawing and waits for both a prediction and Play', () => {
   const round = new PracticeRound();
@@ -42,8 +42,8 @@ test('practice uses the game rules on the small wrapping board, including early 
     const run = round.play();
     assert.equal(run.alive, null, 'no early answer');
     let expected = original;
-    for (let i = 0; i < CAP; i++) expected = step(expected, 8);
-    for (let i = 0; i <= CAP && !run.done; i++) run.tick();
+    for (let i = 0; i < 6; i++) expected = step(expected, 8);
+    for (let i = 0; i <= 6 && !run.done; i++) run.tick();
     assert.equal(run.alive, alive);
     assert.equal(run.alive, population(expected) > 0);
     assert.equal(run.population, population(run.board));
