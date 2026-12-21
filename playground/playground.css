@@ -566,6 +566,16 @@ h1 { font-size: clamp(28px, 7vw, 40px); }
 .activity-art.art-books { background: #E7EEF9; }
 .activity-art.art-tea { background: #F1EAF9; }
 .activity-who { justify-self: start; margin-top: 4px; padding: 2px 10px; border-radius: 999px; background: #F2E3C6; color: #5A3D16; font-size: .85rem; font-weight: 800; }
+.shop .shop-pick { margin: 14px 0 8px; font-size: 1.2rem; }
+/* Phones: the picture sits beside the words, so all four activities fit in about two screens. */
+@media (max-width: 33.99rem) {
+  .shop .place-cards .activity-card { grid-template-columns: 72px minmax(0, 1fr); column-gap: 12px; }
+  .shop .activity-card > :not(.activity-art) { grid-column: 2; }
+  .shop .activity-card .activity-art { grid-column: 1; grid-row: 1 / span 4; height: 72px; margin: 0; font-size: 34px; }
+  .shop .activity-card .activity-art span + span { right: 4px; bottom: 2px; font-size: 18px; }
+}
+/* The workshop's answer line shows only once it has something to say. */
+#blinker-said:empty { min-height: 0; margin: 0; padding: 0; border-color: transparent; background: none; }
 
 /* The adults' bookshop: each title as an illustrated catalogue entry (shop-adults/catalogue.js). */
 .book-list .book-entry { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; align-items: start; padding: 14px; border: 2px solid #8A5A2B; border-radius: 18px; background: #FFF8EA; }

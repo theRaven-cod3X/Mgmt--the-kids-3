@@ -52,6 +52,7 @@ body.vn-xmas .universe .family-link { color: #FFB3C1; }
 
 /* from journey.css */
 body.vn-xmas { --sky: #183423; --sky-mid: #1D3F2B; --sky-low: #21432F; --ink: #F4F1E6; --soft: #D1E2D8; --line: #CCDDD347; --gold: #F5D547; --orange: #F2A33A; --blocked: #FF8FA3; --mars: #C8553D; --earth: #4BAC72; --leaf: #3E9B5F; --lantern: #D7263D; --go: #1F7A45; --go-edge: #14532F; }
+body.vn-xmas .j-maptitle { color: var(--ink, #fff); }
 body.vn-xmas .j-bubble { border: 2px solid #253D2F; background: #FFFFFF; color: #183423; }
 body.vn-xmas .j-help { color: #FFFFFF; }
 body.vn-xmas .star { fill: #FFFFFF; }

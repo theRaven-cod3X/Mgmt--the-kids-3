@@ -32,6 +32,10 @@ p { margin: 10px 0 0; }
 /* the page: on a phone the map comes first; on a wide screen it stays beside the reading */
 .j-page { max-width: 1180px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) clamp(14px, 4vw, 32px) 24px; }
 .j-mapside { display: grid; justify-items: center; align-content: start; min-width: 0; gap: .4rem; }
+/* On a phone the map comes before the page's heading, so the first screen names the page. Beside the map there is room for the heading itself. */
+.j-maptitle { margin: 0; font-family: var(--display, inherit); font-size: 1.35rem; font-weight: 800; line-height: 1.2; text-align: center; color: var(--ink, #fff); }
+.j-maptitle span { display: block; font-size: .95rem; font-weight: 700; opacity: .85; }
+@media (min-width: 960px) { .j-maptitle { display: none; } }
 .j-back { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; }
 .j-map { display: block; width: 100%; max-width: 420px; height: auto; }
 .j-ask { display: grid; justify-items: center; gap: 10px; margin-top: 4px; }

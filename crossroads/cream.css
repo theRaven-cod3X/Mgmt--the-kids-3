@@ -57,6 +57,7 @@ body.vn-cream .universe .family-link { color: #1E2A44; }
 
 /* from journey.css */
 body.vn-cream { --sky: #FBF6EA; --sky-mid: #FFFFFF; --sky-low: #FFFFFF; --ink: #1E2A44; --soft: #1E2A44; --line: #6B5ABA47; --gold: #F5D547; --orange: #F2A33A; --blocked: #FF8FA3; --mars: #C8553D; --earth: #2E73C9; --leaf: #AADDBC; --lantern: #D7263D; --go: #F0F2D9; --go-edge: #FFFFFF; }
+body.vn-cream .j-maptitle { color: var(--ink, #1E2A44); }
 body.vn-cream .j-bubble { border: 2px solid #1E2A44; background: #FFFFFF; color: #0F1B3D; }
 body.vn-cream .j-help { color: #1E2A44; }
 body.vn-cream .star { fill: #1E2A44; }
