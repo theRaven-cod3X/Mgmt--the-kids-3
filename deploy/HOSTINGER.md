@@ -943,7 +943,8 @@ OWNER_RELEASES=1
 The commit itself must also still contain `export const DAO_LIVE = false;` in `public/config.js`. The commit must
 still be signed by a key in `/etc/game/allowed_signers`, and the tests still run. The first commit that sets
 `DAO_LIVE = true` needs a DAO approval and the Charter's wait again, with no change on the server. To end owner
-releases sooner, delete the line. `game-deploy --status` says which rule applies.
+releases sooner, set it to 0. `game-deploy --status` says which rule applies. Running `deploy/vps-setup.sh` again
+keeps the value you wrote.
 
 ### The Hostinger account
 

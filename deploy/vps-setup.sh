@@ -1084,9 +1084,12 @@ install_tools() {
   note "Installed: game.service, game-deploy (service and timer), game-backup (service and timer)"
 
   # What to deploy. Numbers you changed by hand in this file are kept.
-  local keep tests
+  local keep tests owner
   keep="$(read_setting "$CONF" KEEP_RELEASES)"
   tests="$(read_setting "$CONF" RUN_TESTS)"
+  # Owner releases before the DAO is live: kept as the administrator wrote it, never taken from the environment.
+  owner="$(read_setting "$CONF" OWNER_RELEASES)"
+  [[ "$owner" == 1 ]] || owner=0
   [[ "$keep" =~ ^[0-9]+$ ]] || keep=5
   [[ "$tests" =~ ^[01]$ ]] || tests=1
   cat > "$CONF.new" << EOF
@@ -1098,6 +1101,8 @@ BRANCH=$BRANCH
 KEEP_RELEASES=$keep
 # 1: a commit goes live only if its tests pass on this server. 0: no tests (not recommended).
 RUN_TESTS=$tests
+# 1: before the DAO is live, a signed commit that says DAO_LIVE = false goes live without a vote (deploy/HOSTINGER.md).
+OWNER_RELEASES=$owner
 # The site's names. Only vps-setup.sh reads this line, to remember them when it is run again.
 DOMAINS=$DOMAINS
 # The crossroads site's names (malign.io). Empty: no crossroads site on this server.
