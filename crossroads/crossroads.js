@@ -51,7 +51,8 @@ function flightMode(/** @type {boolean} */ withGame) {
 }
 /** @type {(() => void) | undefined} */
 let stopRound;
-const question = ask.textContent;
+// Not read from the page: the shell may have translated the heading before this script runs.
+const question = 'How old are you?';
 function prompt() {
   $('rebuild').textContent=built ? 'Build it again' : 'Build the rocket';
   const i=waiting, age=PATHS[i];

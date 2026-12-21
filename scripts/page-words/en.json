@@ -1334,7 +1334,7 @@
   "crossroads/shell.js",
   "playground/shell.js"
  ],
- "Hello, Earth! I’m Pip. Choose a place to visit, build a rocket or play a tune.": [
+ "Hello, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": [
   "crossroads/index.html"
  ],
  "Build": [
@@ -1345,10 +1345,6 @@
   "crossroads/index.html",
   "crossroads/roadmap.js",
   "playground/teens.html"
- ],
- "Crew": [
-  "crossroads/crossroads.js",
-  "crossroads/index.html"
  ],
  "Fly": [
   "crossroads/index.html"
@@ -1378,8 +1374,12 @@
  "Skip build and choose an age →": [
   "crossroads/index.html"
  ],
- "Where shall we land?": [
+ "How old are you?": [
+  "crossroads/crossroads.js",
   "crossroads/index.html"
+ ],
+ "Rocket ready! How old are you?": [
+  "crossroads/crossroads.js"
  ],
  "Play Flappy Rocket Bird": [
   "crossroads/crossroads.js",
@@ -1389,11 +1389,14 @@
   "crossroads/crossroads.js",
   "crossroads/index.html"
  ],
- "Help Pip build his rocket": [
+ "Build the rocket": [
+  "crossroads/crossroads.js",
   "crossroads/index.html"
  ],
- "Change crew": [
-  "crossroads/crossroads.js",
+ "Build it again": [
+  "crossroads/crossroads.js"
+ ],
+ "Change age": [
   "crossroads/index.html"
  ],
  "Skip flight": [
@@ -1518,7 +1521,7 @@
  "Play Flappy Rocket Bird or fly straight there": [
   "crossroads/index.html"
  ],
- "Build Pip’s rocket on Mars first. The flight stays optional.": [
+ "Go back and put Pip’s rocket together. The flight stays optional.": [
   "crossroads/index.html"
  ],
  "Flight paths to Earth": [
