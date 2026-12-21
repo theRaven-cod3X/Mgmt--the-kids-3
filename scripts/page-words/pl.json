@@ -1506,7 +1506,7 @@
  "Generation {0}": "Pokolenie {0}",
  "Yes! The row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born. Step again and it turns back.": "Tak! Rząd zmienia się w kolumnę. Środkowy kwadrat ma dwóch sąsiadów, końce giną, a rodzą się dwa nowe kwadraty. Zrób jeszcze krok, a wróci.",
  "You said it {0}. Look: the row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born.": "Powiedziałeś: {0}. Popatrz: rząd zmienia się w kolumnę. Środkowy kwadrat ma dwóch sąsiadów, końce giną, a rodzą się dwa nowe kwadraty.",
- "Solved! {0}{1}": "Rozwiązane! {0}{1}",
+ "Solved!": "Rozwiązane!",
  "Not yet. {0}": "Jeszcze nie. {0}",
  "Flowers": "Kwiaty",
  "Chains": "Łańcuchy",
@@ -1619,5 +1619,15 @@
  "a pet": "zwierzak",
  "{0} of 3 · {1}": "{0} z 3 · {1}",
  "fifty-six": "pięćdziesiąt sześć",
- "sixty-four": "sześćdziesiąt cztery"
+ "sixty-four": "sześćdziesiąt cztery",
+ "Back to my start": "Wróć do mojego początku",
+ "Go back to the board as you made it": "Przywróć planszę w takiej postaci, w jakiej powstała",
+ "Everything died out.": "Wszystko wymarło.",
+ "A still life: it will not change again.": "Martwa natura: już się nie zmieni.",
+ "A loop: it repeats. Generations in one round: {0}.": "Pętla: powtarza się. Liczba pokoleń w jednej rundzie: {0}.",
+ "Next puzzle": "Następna zagadka",
+ "Go to the next puzzle you have not solved": "Przejdź do następnej nierozwiązanej zagadki",
+ "Try Pip’s puzzle": "Spróbuj zagadki Pipa",
+ "Open the puzzle at Pip’s station": "Otwórz zagadkę na stacji Pipa",
+ "That is all twelve: the whole journey, from the Rat to the Pig.": "To już wszystkie dwanaście: cała podróż, od Szczura do Świni."
 }

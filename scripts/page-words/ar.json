@@ -1506,7 +1506,7 @@
  "Generation {0}": "الجيل {0}",
  "Yes! The row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born. Step again and it turns back.": "نعم! الصف يتحول إلى عمود. المربع الأوسط يحتفظ بجارين، والطرفان يموتان، ويولد مربعان جديدان. خطوة أخرى ويعود كما كان.",
  "You said it {0}. Look: the row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born.": "قلت إنه {0}. انظر: الصف يتحول إلى عمود. المربع الأوسط يحتفظ بجارين، والطرفان يموتان، ويولد مربعان جديدان.",
- "Solved! {0}{1}": "تم الحل! {0}{1}",
+ "Solved!": "تم الحل!",
  "Not yet. {0}": "ليس بعد. {0}",
  "Flowers": "أزهار",
  "Chains": "سلاسل",
@@ -1619,5 +1619,15 @@
  "a pet": "حيوان أليف",
  "{0} of 3 · {1}": "{0} من 3 · {1}",
  "fifty-six": "ستة وخمسون",
- "sixty-four": "أربعة وستون"
+ "sixty-four": "أربعة وستون",
+ "Back to my start": "العودة إلى بدايتي",
+ "Go back to the board as you made it": "العودة إلى اللوحة كما صنعتها",
+ "Everything died out.": "انقرض كل شيء.",
+ "A still life: it will not change again.": "شكل ساكن: لن يتغير بعد الآن.",
+ "A loop: it repeats. Generations in one round: {0}.": "حلقة: إنها تتكرر. عدد الأجيال في كل دورة: {0}.",
+ "Next puzzle": "اللغز التالي",
+ "Go to the next puzzle you have not solved": "الانتقال إلى اللغز التالي الذي لم تحلّه",
+ "Try Pip’s puzzle": "جرّب لغز Pip",
+ "Open the puzzle at Pip’s station": "افتح اللغز في محطة Pip",
+ "That is all twelve: the whole journey, from the Rat to the Pig.": "هذه هي الاثنتا عشرة كلها: الرحلة كاملة، من الفأر إلى الخنزير."
 }

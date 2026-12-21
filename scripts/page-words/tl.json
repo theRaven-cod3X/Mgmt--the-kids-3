@@ -1506,7 +1506,7 @@
  "Generation {0}": "Henerasyon {0}",
  "Yes! The row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born. Step again and it turns back.": "Oo! Nagiging hanay ang hilera. Nananatili ang dalawang kapitbahay ng nasa gitnang parisukat, namamatay ang mga dulo, at may dalawang bagong parisukat na isinisilang. Humakbang ulit at babalik ito.",
  "You said it {0}. Look: the row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born.": "Sabi mo: {0}. Tingnan: nagiging hanay ang hilera. Nananatili ang dalawang kapitbahay ng nasa gitnang parisukat, namamatay ang mga dulo, at may dalawang bagong parisukat na isinisilang.",
- "Solved! {0}{1}": "Nalutas! {0}{1}",
+ "Solved!": "Nalutas!",
  "Not yet. {0}": "Hindi pa. {0}",
  "Flowers": "Mga bulaklak",
  "Chains": "Mga kadena",
@@ -1619,5 +1619,15 @@
  "a pet": "isang alaga",
  "{0} of 3 · {1}": "{0} sa 3 · {1}",
  "fifty-six": "limampu't anim",
- "sixty-four": "animnapu't apat"
+ "sixty-four": "animnapu't apat",
+ "Back to my start": "Bumalik sa simula ko",
+ "Go back to the board as you made it": "Bumalik sa board na ginawa mo",
+ "Everything died out.": "Namatay ang lahat.",
+ "A still life: it will not change again.": "Isang still life: hindi na ito magbabago.",
+ "A loop: it repeats. Generations in one round: {0}.": "Isang ikot: umuulit ito. Bilang ng henerasyon sa bawat ikot: {0}.",
+ "Next puzzle": "Susunod na palaisipan",
+ "Go to the next puzzle you have not solved": "Pumunta sa susunod na palaisipang hindi mo pa nalulutas",
+ "Try Pip’s puzzle": "Subukan ang palaisipan ni Pip",
+ "Open the puzzle at Pip’s station": "Buksan ang palaisipan sa istasyon ni Pip",
+ "That is all twelve: the whole journey, from the Rat to the Pig.": "Iyan na ang lahat ng labindalawa: ang buong paglalakbay, mula Daga hanggang Baboy."
 }

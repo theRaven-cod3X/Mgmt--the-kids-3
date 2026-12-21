@@ -1506,7 +1506,7 @@
  "Generation {0}": "Generasjon {0}",
  "Yes! The row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born. Step again and it turns back.": "Ja! Raden blir til en kolonne. Den midterste ruten beholder to naboer, endene dør, og to nye ruter blir født. Ta et steg til, så snur den tilbake.",
  "You said it {0}. Look: the row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born.": "Du sa at den {0}. Se: raden blir til en kolonne. Den midterste ruten beholder to naboer, endene dør, og to nye ruter blir født.",
- "Solved! {0}{1}": "Løst! {0}{1}",
+ "Solved!": "Løst!",
  "Not yet. {0}": "Ikke ennå. {0}",
  "Flowers": "Blomster",
  "Chains": "Kjeder",
@@ -1619,5 +1619,15 @@
  "a pet": "et kjæledyr",
  "{0} of 3 · {1}": "{0} av 3 · {1}",
  "fifty-six": "femtiseks",
- "sixty-four": "sekstifire"
+ "sixty-four": "sekstifire",
+ "Back to my start": "Tilbake til starten min",
+ "Go back to the board as you made it": "Gå tilbake til brettet slik du laget det",
+ "Everything died out.": "Alt døde ut.",
+ "A still life: it will not change again.": "Et stilleben: det forandrer seg ikke mer.",
+ "A loop: it repeats. Generations in one round: {0}.": "En løkke: den gjentar seg. Generasjoner per runde: {0}.",
+ "Next puzzle": "Neste gåte",
+ "Go to the next puzzle you have not solved": "Gå til den neste gåten du ikke har løst",
+ "Try Pip’s puzzle": "Prøv Pips gåte",
+ "Open the puzzle at Pip’s station": "Åpne gåten ved Pips stasjon",
+ "That is all twelve: the whole journey, from the Rat to the Pig.": "Det er alle tolv: hele reisen, fra Rotten til Grisen."
 }

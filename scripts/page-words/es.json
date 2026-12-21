@@ -1506,7 +1506,7 @@
  "Generation {0}": "Generación {0}",
  "Yes! The row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born. Step again and it turns back.": "¡Sí! La fila se convierte en columna. La casilla del medio mantiene dos vecinas, las de los extremos mueren y nacen dos casillas nuevas. Da otro paso y vuelve a girar.",
  "You said it {0}. Look: the row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born.": "Dijiste: {0}. Mira: la fila se convierte en columna. La casilla del medio mantiene dos vecinas, las de los extremos mueren y nacen dos casillas nuevas.",
- "Solved! {0}{1}": "¡Resuelto! {0}{1}",
+ "Solved!": "¡Resuelto!",
  "Not yet. {0}": "Todavía no. {0}",
  "Flowers": "Flores",
  "Chains": "Cadenas",
@@ -1619,5 +1619,15 @@
  "a pet": "una mascota",
  "{0} of 3 · {1}": "{0} de 3 · {1}",
  "fifty-six": "cincuenta y seis",
- "sixty-four": "sesenta y cuatro"
+ "sixty-four": "sesenta y cuatro",
+ "Back to my start": "Volver a mi inicio",
+ "Go back to the board as you made it": "Vuelve al tablero tal como lo hiciste",
+ "Everything died out.": "Todo se extinguió.",
+ "A still life: it will not change again.": "Una vida estática: ya no cambiará.",
+ "A loop: it repeats. Generations in one round: {0}.": "Un bucle: se repite. Generaciones por vuelta: {0}.",
+ "Next puzzle": "Siguiente acertijo",
+ "Go to the next puzzle you have not solved": "Ve al siguiente acertijo que no has resuelto",
+ "Try Pip’s puzzle": "Prueba el acertijo de Pip",
+ "Open the puzzle at Pip’s station": "Abre el acertijo de la estación de Pip",
+ "That is all twelve: the whole journey, from the Rat to the Pig.": "Ya están las doce: el viaje entero, de la Rata al Cerdo."
 }

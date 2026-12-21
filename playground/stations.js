@@ -65,6 +65,16 @@ export function flight(cells, n, max = 8) {
   return null;
 }
 
+/** What a board does from here on, in one sentence; '' while it is still changing. @param {number[]} cells @param {number} n */
+export function worldFact(cells, n) {
+  if (!living(cells)) return 'Everything died out.';
+  const p = period(cells, n, 12);
+  if (p === 1) return 'A still life: it will not change again.';
+  if (p) return `A loop: it repeats. Generations in one round: ${p}.`;
+  const f = flight(cells, n);
+  return f ? `It flies: the same shape again after ${f.p} generations, somewhere else.` : '';
+}
+
 /** How many separate groups of living cells (touching at a side or a corner counts as one group). @param {number[]} cells @param {number} n */
 export function groups(cells, n) {
   const seen = new Uint8Array(cells.length);

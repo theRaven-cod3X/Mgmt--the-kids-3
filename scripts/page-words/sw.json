@@ -1506,7 +1506,7 @@
  "Generation {0}": "Kizazi {0}",
  "Yes! The row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born. Step again and it turns back.": "Ndiyo! Safu inageuka kuwa safu wima. Kisanduku cha katikati kinabaki na majirani wawili, ncha zinakufa, na visanduku viwili vipya vinazaliwa. Piga hatua tena na inarudi.",
  "You said it {0}. Look: the row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born.": "Ulisema {0}. Angalia: safu inageuka kuwa safu wima. Kisanduku cha katikati kinabaki na majirani wawili, ncha zinakufa, na visanduku viwili vipya vinazaliwa.",
- "Solved! {0}{1}": "Limetatuliwa! {0}{1}",
+ "Solved!": "Limetatuliwa!",
  "Not yet. {0}": "Bado. {0}",
  "Flowers": "Maua",
  "Chains": "Minyororo",
@@ -1619,5 +1619,15 @@
  "a pet": "mnyama kipenzi",
  "{0} of 3 · {1}": "{0} kati ya 3 · {1}",
  "fifty-six": "hamsini na sita",
- "sixty-four": "sitini na nne"
+ "sixty-four": "sitini na nne",
+ "Back to my start": "Rudi mwanzo wangu",
+ "Go back to the board as you made it": "Rudi kwenye ubao kama ulivyoutengeneza",
+ "Everything died out.": "Kila kitu kilikufa.",
+ "A still life: it will not change again.": "Maisha tuli: haitabadilika tena.",
+ "A loop: it repeats. Generations in one round: {0}.": "Mzunguko: inajirudia. Idadi ya vizazi kwa kila mzunguko: {0}.",
+ "Next puzzle": "Fumbo linalofuata",
+ "Go to the next puzzle you have not solved": "Nenda kwenye fumbo linalofuata ambalo hujalitatua",
+ "Try Pip’s puzzle": "Jaribu fumbo la Pip",
+ "Open the puzzle at Pip’s station": "Fungua fumbo la kituo cha Pip",
+ "That is all twelve: the whole journey, from the Rat to the Pig.": "Hayo ndiyo yote kumi na mawili: safari nzima, kutoka Panya hadi Nguruwe."
 }

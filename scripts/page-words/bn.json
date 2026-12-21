@@ -1506,7 +1506,7 @@
  "Generation {0}": "প্রজন্ম {0}",
  "Yes! The row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born. Step again and it turns back.": "হ্যাঁ! সারিটা একটা কলাম হয়ে যায়। মাঝের ঘরের দুটি প্রতিবেশী থাকে, দুই প্রান্ত মরে যায়, আর দুটি নতুন ঘর জন্মায়। আবার এক ধাপ দাও, এটা ফিরে ঘুরে যায়।",
  "You said it {0}. Look: the row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born.": "তুমি বলেছিলে এটা {0}। দেখো: সারিটা একটা কলাম হয়ে যায়। মাঝের ঘরের দুটি প্রতিবেশী থাকে, দুই প্রান্ত মরে যায়, আর দুটি নতুন ঘর জন্মায়।",
- "Solved! {0}{1}": "সমাধান হয়েছে! {0}{1}",
+ "Solved!": "সমাধান হয়েছে!",
  "Not yet. {0}": "এখনো না। {0}",
  "Flowers": "ফুল",
  "Chains": "শিকল",
@@ -1619,5 +1619,15 @@
  "a pet": "একটি পোষা প্রাণী",
  "{0} of 3 · {1}": "{0} / ৩ · {1}",
  "fifty-six": "ছাপ্পান্ন",
- "sixty-four": "চৌষট্টি"
+ "sixty-four": "চৌষট্টি",
+ "Back to my start": "আমার শুরুতে ফিরে যাও",
+ "Go back to the board as you made it": "তুমি যেমন বানিয়েছিলে, বোর্ডের সেই অবস্থায় ফিরে যাও",
+ "Everything died out.": "সব মরে গেছে।",
+ "A still life: it will not change again.": "একটা স্থির জীবন: এটা আর বদলাবে না।",
+ "A loop: it repeats. Generations in one round: {0}.": "একটা চক্র: এটা বারবার ঘুরে আসে। এক পাকে প্রজন্মের সংখ্যা: {0}।",
+ "Next puzzle": "পরের ধাঁধা",
+ "Go to the next puzzle you have not solved": "যে ধাঁধা এখনো সমাধান করোনি, তার পরেরটিতে যাও",
+ "Try Pip’s puzzle": "Pip-এর ধাঁধা চেষ্টা করো",
+ "Open the puzzle at Pip’s station": "Pip-এর স্টেশনের ধাঁধা খোলো",
+ "That is all twelve: the whole journey, from the Rat to the Pig.": "এই হলো বারোটার সব: ইঁদুর থেকে শূকর পর্যন্ত পুরো যাত্রা।"
 }

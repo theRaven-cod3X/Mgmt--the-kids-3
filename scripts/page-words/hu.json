@@ -1506,7 +1506,7 @@
  "Generation {0}": "{0}. generáció",
  "Yes! The row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born. Step again and it turns back.": "Igen! A sorból oszlop lesz. A középső négyzetnek két szomszédja marad, a végek elhalnak, és két új négyzet születik. Lépj újra, és visszafordul.",
  "You said it {0}. Look: the row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born.": "Ezt mondtad: {0}. Nézd: a sorból oszlop lesz. A középső négyzetnek két szomszédja marad, a végek elhalnak, és két új négyzet születik.",
- "Solved! {0}{1}": "Megoldva! {0}{1}",
+ "Solved!": "Megoldva!",
  "Not yet. {0}": "Még nem. {0}",
  "Flowers": "Virágok",
  "Chains": "Láncok",
@@ -1619,5 +1619,15 @@
  "a pet": "egy háziállat",
  "{0} of 3 · {1}": "{0} / 3 · {1}",
  "fifty-six": "ötvenhat",
- "sixty-four": "hatvannégy"
+ "sixty-four": "hatvannégy",
+ "Back to my start": "Vissza a kezdésemhez",
+ "Go back to the board as you made it": "Vissza a táblához, ahogy te megalkottad",
+ "Everything died out.": "Minden kihalt.",
+ "A still life: it will not change again.": "Csendélet: többé nem változik.",
+ "A loop: it repeats. Generations in one round: {0}.": "Kör: ismétlődik. Generációk száma egy körben: {0}.",
+ "Next puzzle": "Következő rejtvény",
+ "Go to the next puzzle you have not solved": "Ugrás a következő rejtvényhez, amelyet még nem oldottál meg",
+ "Try Pip’s puzzle": "Próbáld ki Pip rejtvényét",
+ "Open the puzzle at Pip’s station": "Pip állomásának rejtvénye",
+ "That is all twelve: the whole journey, from the Rat to the Pig.": "Ez mind a tizenkettő: az egész utazás, a Patkánytól a Disznóig."
 }

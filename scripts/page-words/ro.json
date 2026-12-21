@@ -1506,7 +1506,7 @@
  "Generation {0}": "Generația {0}",
  "Yes! The row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born. Step again and it turns back.": "Da! Rândul se transformă într-o coloană. Pătratul din mijloc își păstrează doi vecini, capetele mor și se nasc două pătrate noi. Mai fă un pas și se întoarce înapoi.",
  "You said it {0}. Look: the row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born.": "Ai spus: {0}. Uite: rândul se transformă într-o coloană. Pătratul din mijloc își păstrează doi vecini, capetele mor și se nasc două pătrate noi.",
- "Solved! {0}{1}": "Rezolvat! {0}{1}",
+ "Solved!": "Rezolvat!",
  "Not yet. {0}": "Încă nu. {0}",
  "Flowers": "Flori",
  "Chains": "Lanțuri",
@@ -1619,5 +1619,15 @@
  "a pet": "un animal de companie",
  "{0} of 3 · {1}": "{0} din 3 · {1}",
  "fifty-six": "cincizeci și șase",
- "sixty-four": "șaizeci și patru"
+ "sixty-four": "șaizeci și patru",
+ "Back to my start": "Înapoi la startul meu",
+ "Go back to the board as you made it": "Revino la tabla așa cum ai făcut-o",
+ "Everything died out.": "Totul s-a stins.",
+ "A still life: it will not change again.": "O natură moartă: nu se va mai schimba.",
+ "A loop: it repeats. Generations in one round: {0}.": "O buclă: se repetă. Generații pe tură: {0}.",
+ "Next puzzle": "Următoarea ghicitoare",
+ "Go to the next puzzle you have not solved": "Mergi la următoarea ghicitoare pe care nu ai rezolvat-o",
+ "Try Pip’s puzzle": "Încearcă ghicitoarea lui Pip",
+ "Open the puzzle at Pip’s station": "Deschide ghicitoarea de la stația lui Pip",
+ "That is all twelve: the whole journey, from the Rat to the Pig.": "Acestea sunt toate cele douăsprezece: întreaga călătorie, de la Șobolan la Porc."
 }

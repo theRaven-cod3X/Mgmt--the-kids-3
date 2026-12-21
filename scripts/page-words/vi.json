@@ -1506,7 +1506,7 @@
  "Generation {0}": "Thế hệ {0}",
  "Yes! The row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born. Step again and it turns back.": "Đúng rồi! Hàng biến thành cột. Ô ở giữa vẫn có hai hàng xóm, hai ô ở đầu chết đi, và hai ô mới ra đời. Bước tiếp và nó sẽ xoay trở lại.",
  "You said it {0}. Look: the row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born.": "Bạn đã nói nó {0}. Nhìn này: hàng biến thành cột. Ô ở giữa vẫn có hai hàng xóm, hai ô ở đầu chết đi, và hai ô mới ra đời.",
- "Solved! {0}{1}": "Đã giải! {0}{1}",
+ "Solved!": "Đã giải!",
  "Not yet. {0}": "Chưa đúng. {0}",
  "Flowers": "Hoa",
  "Chains": "Chuỗi",
@@ -1619,5 +1619,15 @@
  "a pet": "một thú cưng",
  "{0} of 3 · {1}": "{0} /3 · {1}",
  "fifty-six": "năm mươi sáu",
- "sixty-four": "sáu mươi tư"
+ "sixty-four": "sáu mươi tư",
+ "Back to my start": "Về lại điểm bắt đầu của mình",
+ "Go back to the board as you made it": "Quay lại bảng như lúc bạn vẽ",
+ "Everything died out.": "Mọi thứ đã chết hết.",
+ "A still life: it will not change again.": "Một mẫu tĩnh: nó sẽ không thay đổi nữa.",
+ "A loop: it repeats. Generations in one round: {0}.": "Một vòng lặp: nó cứ lặp lại. Số thế hệ mỗi vòng: {0}.",
+ "Next puzzle": "Câu đố tiếp theo",
+ "Go to the next puzzle you have not solved": "Đến câu đố tiếp theo mà bạn chưa giải",
+ "Try Pip’s puzzle": "Thử câu đố của Pip",
+ "Open the puzzle at Pip’s station": "Mở câu đố ở trạm của Pip",
+ "That is all twelve: the whole journey, from the Rat to the Pig.": "Đó là cả mười hai: trọn hành trình, từ Chuột đến Lợn."
 }
