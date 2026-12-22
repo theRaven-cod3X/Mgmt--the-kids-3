@@ -66,8 +66,8 @@ function control(cls, label, click) {
 
 // Use the same small illustrations on the launch button, shelf and game header.
 // No SVG IDs, so a badge can appear in the film and a dialog at the same time.
-/** @param {SceneGame['id']|'life'} id */
-export function gameBadge(id) {
+/** The drawing alone, as markup: the static menus use it too. @param {SceneGame['id']|'life'} id */
+export function gamePicture(id) {
   // One heart of seeds for One Seed of Life, drawn from the same rows as its cover.
   const seeds = ['01010', '11111', '01110', '00100'].flatMap((row, y) => [...row].map((on, x) =>
     `<rect x="${7 + x * 7}" y="${4 + y * 7}" width="6" height="6" rx="2" fill="${on === '1' ? '#8de8b0' : '#c9ffe431'}" stroke="none"/>`)).join('');
@@ -90,9 +90,13 @@ export function gameBadge(id) {
       '</g><path d="m24 14 2.6 6.5L33 22l-6.4 2.6L24 31l-2.6-6.4L15 22l6.4-1.5Z" fill="#ff91b3" stroke="#52235a" stroke-width="1.5"/>',
     life: '<path d="M17 5h10v10H17zM30 18h10v10H30zM4 31h10v10H4zM17 31h10v10H17zM30 31h10v10H30z" fill="#adffdf"/>',
   };
+  return '<svg viewBox="0 0 48 48" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">' + drawings[id] + '</svg>';
+}
+/** @param {SceneGame['id']|'life'} id */
+export function gameBadge(id) {
   const badge = element('span', 'scene-badge');
   badge.setAttribute('aria-hidden', 'true');
-  badge.innerHTML = '<svg viewBox="0 0 48 48" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">' + drawings[id] + '</svg>';
+  badge.innerHTML = gamePicture(id);
   return badge;
 }
 

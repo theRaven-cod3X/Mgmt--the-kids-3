@@ -17,7 +17,7 @@ const editions = new Map([
 
 function fixture(url) {
   if (url.protocol !== 'https:' || url.port || url.username || url.password ||
-      !/^\/(?:[\w-]+\.(?:html|css|js|woff2|svg|jpg|webp))?$/.test(url.pathname)) return;
+      !/^\/(?:[\w-]+\.(?:html|css|js|woff2|svg|jpg|webp|png))?$/.test(url.pathname)) return;
   const host = url.hostname;
   const file = url.pathname.slice(1) || roots.get(host) || 'index.html';
   if (editions.has(host)) return join(__dirname, '../raven', file.endsWith('.html') ? editions.get(host) : 'common', file);

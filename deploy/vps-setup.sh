@@ -326,7 +326,7 @@ $host {
 	header X-Content-Type-Options nosniff
 	header Referrer-Policy no-referrer
 	header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
-	header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+	header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 EOF_RAVEN
     if [ "$edition" = adults ]; then
       cat << 'EOF_SENIORS'
@@ -370,7 +370,7 @@ EOF_RAVEN
 	}
 	@large-art {
 		method GET HEAD
-		path /large/raven.css /large/index.css /large/author.css /large/roadmap.css /large/raven.js /large/raven.svg /large/pip.svg /large/orbit.svg /large/winter.svg
+		path /large/raven.css /large/index.css /large/author.css /large/roadmap.css /large/raven.js /large/raven.svg /large/pip.svg /large/orbit.svg /large/winter.svg /large/berkshire.woff2 /large/nunito.woff2 /large/land-temple.png
 	}
 	handle @large-art {
 		uri strip_prefix /large
@@ -405,7 +405,7 @@ EOF_SENIORS
 	}
 	@art {
 		method GET HEAD
-		path /raven.css /index.css /author.css /roadmap.css /raven.js /raven.svg /pip.svg /orbit.svg /winter.svg
+		path /raven.css /index.css /author.css /roadmap.css /raven.js /raven.svg /pip.svg /orbit.svg /winter.svg /berkshire.woff2 /nunito.woff2 /land-mars.png /land-garden.png /land-workshop.png /land-ideas.png /land-temple.png
 	}
 	handle @art {
 		root * /opt/game/current/raven/common

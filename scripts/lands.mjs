@@ -1,8 +1,9 @@
 // Pip's lands: writes the pictures and colours of each place, with the look every page shares (scripts/lands.css), into
 // crossroads/shell.css and playground/shell.css (malign.io, .me, .tech, .shop) and public/lands.css (gameoflife.digital).
+// and raven/common/raven.css (the Raven sites, night only; their policy allows no data pictures, so these are files).
 // The pictures are 288 x 64 squares, one pixel each, drawn by tools/lands.py and kept inside the stylesheets as data.
 // Run `node scripts/lands.mjs` after a change; `--check` fails when a written file is out of date.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url);
@@ -82,6 +83,15 @@ const LANGS = 'ar bn el fa he hi ja ko ro ru th uk ur vi zh'.split(' ').map((l) 
 /** @param {string} body @param {string} calm */
 const core = (body, calm) => read('scripts/lands.css').trimEnd().replace(/\bLANGS\b/g, LANGS).replace(/\bBODY\b/g, body).replace(/\bCALM\b/g, calm);
 
+/** The land behind each Raven edition. The adults' and the large-print edition share the temple. @type {Record<string, string>} */
+export const RAVEN_PLACES = { crossroads: 'mars', garden: 'garden', workshop: 'workshop', ideas: 'ideas', adults: 'temple', seniors: 'temple' };
+const ravenLands = [...new Set(Object.values(RAVEN_PLACES))];
+/** Files the Raven sites serve themselves, copied as they are. @type {[string, string][]} */
+export const RAVEN_FILES = [
+  ...ravenLands.map((n) => /** @type {[string, string]} */ ([`brand/lands/${n}-night.png`, `raven/common/land-${n}.png`])),
+  ['public/berkshire.woff2', 'raven/common/berkshire.woff2'], ['public/nunito.woff2', 'raven/common/nunito.woff2'],
+];
+
 const start = "/* Pip's lands · written by scripts/lands.mjs */", end = "/* End of Pip's lands */";
 /** @returns {Record<string, string>} */
 export function files() {
@@ -94,6 +104,10 @@ export function files() {
     out[path] = css.slice(0, a) + block + css.slice(b + end.length);
   }
   out['public/lands.css'] = [start, core('body[data-place][data-place]', ':root:not(.slow, .calm) body[data-place][data-place]'), places([':root[data-theme="day"] {}'], true), end, ''].join('\n');
+  const raven = read('raven/common/raven.css'), a = raven.indexOf(start), b = raven.indexOf(end);
+  if (a < 0 || b < a) throw Error('Missing the markers of Pip\'s lands in raven/common/raven.css');
+  out['raven/common/raven.css'] = raven.slice(0, a) + [start, core('body[data-place][data-place]', 'html:not(.large) body[data-place][data-place]'),
+    ...ravenLands.map((n) => `[data-place="${n}"] { --pl-rows: ${PLACES[n].rows}; --pl-land: url("land-${n}.png"); ${colours(PLACES[n].night, false)} }`), end].join('\n') + raven.slice(b + end.length);
   return out;
 }
 
@@ -104,6 +118,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (read(path) === text) continue;
     if (check) { stale++; console.error(`${path} is out of date: run node scripts/lands.mjs`); }
     else { writeFileSync(new URL(path, root), text); console.log(`wrote ${path} (${text.length} bytes)`); }
+  }
+  for (const [from, to] of RAVEN_FILES) {
+    const source = readFileSync(new URL(from, root)), target = new URL(to, root);
+    if (existsSync(target) && source.equals(readFileSync(target))) continue;
+    if (check) { stale++; console.error(`${to} is out of date: run node scripts/lands.mjs`); }
+    else { writeFileSync(target, source); console.log(`wrote ${to}`); }
   }
   process.exit(stale ? 1 : 0);
 }

@@ -61,8 +61,8 @@ async function check(browser, width, height, large) {
   await inspect('senator-politics', 'ar');
   await page.keyboard.press('ArrowRight');
   await inspect('senator-law', 'ar');
-  await el('.demo-more summary').press('Enter');
-  await el('.demo-tabs [href*="senate.html"]').press('Enter');
+  await el('.pip-menu-open').press('Enter');
+  await el('.pip-menu [href*="senate.html"]').press('Enter');
   await inspect('senate', 'ar');
   await el('.s-seats [href*="senator-law.html"]').press('Enter');
   await inspect('senator-law', 'ar');

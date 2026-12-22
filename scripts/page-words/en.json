@@ -1424,7 +1424,9 @@
  "Pip’s signal from Mars": [
   "crossroads/beat.js",
   "crossroads/index.html",
-  "crossroads/music.html"
+  "crossroads/music.html",
+  "crossroads/navigation.js",
+  "playground/navigation.js"
  ],
  "Artist dedications": [
   "crossroads/index.html"
@@ -1467,7 +1469,9 @@
  "Flappy Rocket Bird": [
   "crossroads/arcade.js",
   "crossroads/crossroads.js",
-  "crossroads/index.html"
+  "crossroads/index.html",
+  "crossroads/navigation.js",
+  "playground/navigation.js"
  ],
  "Tap to fly": [
   "crossroads/arcade.js",
@@ -3276,8 +3280,10 @@
   "playground/pip-help.js"
  ],
  "Puzzles": [
+  "crossroads/navigation.js",
   "crossroads/pip-help.js",
   "crossroads/roadmap.html",
+  "playground/navigation.js",
   "playground/pip-help.js"
  ],
  "Solve the puzzles at my twelve stations, in the workshop.": [

@@ -1435,14 +1435,11 @@ function chrome(route) {
   }
 
   const items = [['play', t('Play')], ['games', t('Pip’s games')], ['inbox', t('Inbox')], ['gallery', t('Gallery')], ['leaderboard', t('Leaderboard')], ['invite', t('Invite')], ['donate', plain(SUPPORT_WORDS.coffee)], ['about', t('About')]];
-  // A little picture before every page's name, so the menu reads at a glance.
-  /** @type {Record<string, string>} */
-  const NAV_ICON = { play: '🎲', games: '🎮', inbox: '💬', gallery: '🖼️', leaderboard: '🏆', invite: '💌', donate: '☕', about: '🔒' };
   const playRoute = me ? 'play' : 'who'; // no practice round: Play asks who is playing
-  $('nav').replaceChildren(...items.filter(([r]) => isAdult(me) || !['inbox', 'donate'].includes(r)).map(([r, label]) => el('a', { href: '#' + (r === 'play' ? playRoute : r), 'aria-current': r === route ? 'page' : null, 'data-tip': t(handbookText('nav.' + r)) }, [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: NAV_ICON[r] }), label,
+  $('nav').replaceChildren(...items.filter(([r]) => isAdult(me) || !['inbox', 'donate'].includes(r)).map(([r, label]) => el('a', { href: '#' + (r === 'play' ? playRoute : r), 'aria-current': r === route ? 'page' : null, 'data-tip': t(handbookText('nav.' + r)) }, [label,
     r === 'inbox' ? el('span', { class: 'inbox-badge', hidden: true, 'aria-label': t('new messages') }) : null])),
     // The community: the forum and the guide, on their own page for adults (community.html), with their demos until they run.
-    el('a', { href: 'community.html', 'data-tip': t(handbookText('nav.community')) }, [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: '🏛️' }), t('Community')]));
+    el('a', { href: 'community.html', 'data-tip': t(handbookText('nav.community')) }, [t('Community')]));
   drawPipBot();
   const night = document.documentElement.dataset.theme === 'night';
   const themeButton = el('button', { class: 'theme', type: 'button', 'aria-label': night ? t('Switch to day') : t('Switch to night'), title: night ? t('Switch to day') : t('Switch to night'),
@@ -1483,10 +1480,10 @@ function chrome(route) {
   const community = nav.querySelector('a[href="community.html"]');
   if (slowNow) community?.setAttribute('href', 'community.html?slow=1');
   const music = el('a', { rel: 'noreferrer', href: SITES.crossroads + '/music.html#view-' + (slowNow ? 'seniors' : 'adults') },
-    [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: '🎵' }), t('Music')]);
+    [t('Music')]);
   nav.insertBefore(music, community);
   if (unlockedPlayer()) nav.insertBefore(el('a', { href: 'dao.html' + (slowNow ? '?slow=1' : ''), 'data-tip': t(handbookText('nav.dao')) },
-    [el('span', { class: 'nav-icon', 'aria-hidden': 'true', text: '✦' }), 'DAO']), community);
+    ['DAO']), community);
   /** @param {string} icon @param {string} label */
   const ageFace = (icon, label) => [el('span', { class: 'nav-age-icon', 'aria-hidden': 'true', text: icon }), el('span', { text: label })];
   /** @param {boolean} wantSlow */
@@ -4514,9 +4511,14 @@ function playBoard(board) {
 const OLD_ROUTES = { privacy: 'about', licence: 'about', roadmap: 'manual', handbook: 'manual', howto: 'manual' }; // addresses that used to exist, or open the little book at a page
 /** @type {Record<string, string>} */
 const BOOK_AT = { roadmap: 'road', handbook: 'guide-top', howto: 'play' };
+/** The menu's address of one game (#game-stars): the games page, with that game open on it. */
+const gameInHash = () => location.hash.startsWith('#game-') ? allGames().find(g => location.hash === '#game-' + g.id) : undefined;
+/** Close the game that such an address opened, so the next address is not covered by it. */
+let closeAddressed = () => {};
 const currentRoute = () => {
   const r = location.hash.slice(1);
   if (r.startsWith('join-')) { joining = invitationFromHash(location.hash) ?? 'invalid'; return 'invite'; }
+  if (gameInHash()) return 'games';
   if (Object.hasOwn(BOOK_AT, r)) bookPage = BOOK.findIndex((p) => p.id === BOOK_AT[r]);
   return Object.hasOwn(pages, r) ? r : Object.hasOwn(OLD_ROUTES, r) ? OLD_ROUTES[r] : 'home';
 };
@@ -4626,6 +4628,12 @@ function render() {
   if (returning) requestAnimationFrame(() => {
     if (me === unlockedPlayer()) focusJuryControl(page.querySelector('.jury-open'));
   });
+  const chosen = route === 'games' ? gameInHash() : undefined;
+  if (chosen) {
+    // Closing the game leaves the shelf, and the same link in the menu works again.
+    try { history.replaceState(history.state, '', '#games'); } catch { /* embedded */ }
+    queueMicrotask(() => { if (page.isConnected && !youngDoor) closeAddressed = openSceneGame(chosen, dockSeat()); });
+  }
   if (guideOnArrival) {
     guideOnArrival = false;
     queueMicrotask(() => {
@@ -4671,7 +4679,7 @@ addEventListener('pageshow', (e) => {
   if (e.persisted && ['credits', 'finale', 'friends', 'games'].includes(shown)) render();
 });
 addEventListener('hashchange', () => {
-  endTour(); dismissScene();
+  endTour(); dismissScene(); closeAddressed();
   // Leaving in the middle of a run: the game is settled quietly so it still counts. A replay is only dropped.
   if (game.replaying) { game.replaying = false; clearInterval(game.timer); }
   else if (game.run && !game.run.done && store.current()) { game.run.finish(); finish(); }

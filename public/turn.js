@@ -34,7 +34,10 @@ document.addEventListener('click', event => {
 });
 
 if (bar) {
-  const reading = () => !document.querySelector('dialog[open], details[open]');
+  const list = document.querySelector('.pip-menu');
+  let listed = false; // the whole list of places lies over the page: the arrows and swipes are its own
+  list?.addEventListener('toggle', event => { listed = /** @type {ToggleEvent} */ (event).newState === 'open'; });
+  const reading = () => !listed && !document.querySelector('dialog[open], details[open]');
   /** @param {boolean} forward */
   const go = forward => {
     // Changing the Senate language replaces the bar. Follow the links the reader sees now.

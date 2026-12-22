@@ -7,58 +7,125 @@ nav.pip-sites {
   background: #1C2558; color: #f7f7ff;
   padding: .375rem; border: 1px solid #434F94; border-radius: 1.15rem;
 }
-nav.pip-sites > a {
+nav.pip-sites > :is(a, button) {
   display: flex; align-items: center; justify-content: center; gap: .45em;
   min-height: 44px; min-width: 0; padding: .42rem .25rem;
   color: #f7f7ff; text-decoration: none; background: transparent;
   border: 1px solid transparent; border-radius: .8rem;
   font: 750 .96rem/1.2 Nunito, system-ui, sans-serif;
-  text-align: center; overflow-wrap: anywhere;
+  text-align: center; overflow-wrap: anywhere; cursor: pointer;
 }
-nav.pip-sites > a svg {
+nav.pip-sites > :is(a, button) svg {
   display: block; flex: none; width: 1.22em; height: 1.22em;
   stroke: #79E8BE; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; fill: none;
 }
-nav.pip-sites > a:hover { background: #28326E; border-color: #9ab0d4; }
+nav.pip-sites > :is(a, button):hover { background: #28326E; border-color: #9ab0d4; }
 nav.pip-sites > a[aria-current] { color: #14173A; background: #FFCC73; border-color: #FFCC73; }
 nav.pip-sites > a[aria-current] svg { stroke: currentColor; }
-nav.pip-sites > a:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+nav.pip-sites > :is(a, button):focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
 @container (width < 24rem) or (30rem <= width < 38rem) {
-  nav.pip-sites > a { flex-direction: column; gap: .2em; }
+  nav.pip-sites > :is(a, button) { flex-direction: column; gap: .2em; }
 }
-/* On a phone the six stops are the bar at the bottom of the screen, on every grown-ups' page, as in the game and on Mars.
-   The Raven pages (data-edition) keep them at the top. A page adds --places-bar to whatever it pins to the bottom itself. */
+/* On a phone the six stops are the bar at the bottom of the screen, on every page that has them, as in the game and on Mars.
+   A page adds --places-bar to whatever it pins to the bottom itself. */
 @media screen and (max-width: 720px) and (min-height: 481px) {
-  body:not([data-edition]):has(nav.pip-sites) {
+  body:has(nav.pip-sites) {
     --places-bar: calc(62px + env(safe-area-inset-bottom)); scroll-padding-bottom: var(--places-bar);
     padding-bottom: calc(var(--places-bar) + 20px);
   }
-  body:not([data-edition]) nav.pip-sites {
+  body nav.pip-sites {
     position: fixed; z-index: 45; inset: auto 0 0; margin: 0; border-width: 1px 0 0; border-radius: 0;
     grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px;
     padding: 4px max(4px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
   }
-  body:not([data-edition]) nav.pip-sites > a { flex-direction: column; gap: 2px; min-height: 53px; padding: 4px 1px; font-size: .8rem; line-height: 1.1; }
+  body nav.pip-sites > :is(a, button) { flex-direction: column; gap: 2px; min-height: 53px; padding: 4px 1px; font-size: .8rem; line-height: 1.1; }
+  /* Raven's own stops have longer names, so each takes the room its name needs. */
+  body[data-edition] nav.pip-sites { grid-template-columns: repeat(6, auto); }
+  body[data-edition] nav.pip-sites > :is(a, button) { overflow-wrap: normal; white-space: nowrap; }
   /* Larger text grows here only as far as the longest name still fits on one line. */
-  :is(html.slow, body:target) nav.pip-sites > a { font-size: clamp(13px, 3.9vw, 16px) !important; line-height: 1.1 !important; overflow-wrap: normal; }
-  body:not([data-edition]) nav.pip-sites > a svg { width: 1.6em; height: 1.6em; }
+  :is(html:is(.slow, .large), body:target) nav.pip-sites > :is(a, button) { font-size: clamp(13px, 3.9vw, 16px) !important; line-height: 1.1 !important; overflow-wrap: normal; }
+  body nav.pip-sites > :is(a, button) svg { width: 1.6em; height: 1.6em; }
 }
 /* From one of these pages, or DAO sections, to the next on a phone: the bar stays where it is and the screen above it
    comes in, one part after the other. All of it takes less than a quarter of a second. */
 @media screen and (max-width: 720px) and (min-height: 481px) and (prefers-reduced-motion: no-preference) {
-  html:not(.slow, .large, .calm) body:not([data-edition], .p-forward, .p-back):has(nav.pip-sites) main > :not(nav.pip-sites, :has(nav.pip-sites)) { animation: pip-page-in .16s cubic-bezier(.22, .8, .26, 1) var(--turn, 75ms) backwards; }
+  html:not(.slow, .large, .calm) body:not(.p-forward, .p-back):has(nav.pip-sites) main > :not(nav.pip-sites, :has(nav.pip-sites)) { animation: pip-page-in .16s cubic-bezier(.22, .8, .26, 1) var(--turn, 75ms) backwards; }
   main > :nth-child(-n+3) { --turn: 0ms; }
   main > :nth-child(4) { --turn: 25ms; }
   main > :nth-child(5) { --turn: 50ms; }
 }
 @keyframes pip-page-in { from { opacity: 0; translate: 0 40px; } }
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.slow,.large,.calm) nav.pip-sites > a { transition: background-color .16s, border-color .16s; }
+  html:not(.slow,.large,.calm) nav.pip-sites > :is(a, button) { transition: background-color .16s, border-color .16s; }
 }
 @media (forced-colors: active) {
   nav.pip-sites > a[aria-current] { border: 2px solid Highlight; text-decoration: underline; }
-  nav.pip-sites > a:focus-visible { outline-color: Highlight; }
+  nav.pip-sites > :is(a, button):focus-visible { outline-color: Highlight; }
 }
+
+/* The sixth stop opens the whole list: a full screen that scrolls on a phone, a wide sheet of shelves on a computer.
+   The browser's own popover does it (Escape, a press outside, the keyboard's way back), so it needs no script. */
+.pip-menu:not(:popover-open) { display: none; }
+.pip-menu:popover-open {
+  position: fixed; inset: 0; margin: auto; box-sizing: border-box;
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-content: start; gap: 22px 26px;
+  width: min(1180px, 100vw - 48px); height: fit-content; max-height: min(860px, 100dvh - 40px); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  padding: 0 28px 28px; border: 0; color: var(--pl-word, #f7f7ff); background: var(--pl-ground, #14173A); clip-path: var(--pl-steps, none);
+  font: 700 1rem/1.25 Nunito, system-ui, sans-serif; text-align: start;
+}
+.pip-menu::backdrop { background: #0A0614B8; }
+html:has(.pip-menu:popover-open) { overflow: hidden; }
+.pip-menu-top { position: sticky; z-index: 1; top: 0; grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; padding: 18px 0 10px; background: inherit; }
+.pip-menu-top strong { font: 400 2rem/1.1 "Berkshire Swash", Nunito, ui-rounded, serif; color: inherit; }
+.pip-menu-top button { display: grid; place-items: center; width: 50px; height: 50px; padding: 0; border: 0; color: inherit; background: var(--pl-raise, #28326E); clip-path: var(--pl-steps, none); cursor: pointer; }
+.pip-menu-top svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.pip-shelf { grid-column: span 4; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 8px; min-width: 0; }
+.pip-games { grid-column: span 8; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pip-shelf > b { grid-column: 1 / -1; min-height: 0; padding: 0 2px 6px; background: var(--pl-dots, none) 0 100% / 100% 4px no-repeat; color: var(--pl-hue, #79E8BE); font: 400 1.25rem/1.2 "Berkshire Swash", Nunito, ui-rounded, serif; }
+.pip-shelf > a { box-sizing: border-box; min-height: 52px; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 7px 10px 7px 8px; color: inherit; background: var(--pl-raise, #28326E); clip-path: var(--pl-steps, none); text-decoration: none; overflow-wrap: anywhere; hyphens: auto; }
+/* Every link has its little picture in a stepped square: dark behind a game's own drawing, pale behind a place's. */
+.pip-shelf i { flex: none; display: grid; place-items: center; width: 38px; height: 38px; background: #1D2449; clip-path: var(--pl-steps, none); --pl-step: 2px; font-style: normal; font-weight: 400; font-size: 21px; line-height: 1; }
+.pip-shelf i:not(:has(svg)) { background: #B9C0F0; }
+.pip-shelf i svg { width: 30px; height: 30px; }
+.pip-menu :is(a, button):hover { background: color-mix(in srgb, var(--pl-raise, #28326E) 78%, var(--pl-hue, #79E8BE)); }
+.pip-menu :is(a, button):focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+.pip-menu > :last-child { grid-column: span 8; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* Without the DAO there is one shelf fewer, so the last one takes the whole row. */
+.pip-menu > :nth-child(7):last-child { grid-column: 1 / -1; }
+/* The same list on every page, whatever that page says about its own links and buttons. */
+.pip-menu :is(a, button, p, span) { font-family: Nunito, system-ui, sans-serif !important; }
+.pip-menu .pip-shelf > a { min-width: 0 !important; color: inherit !important; font-size: 1rem !important; }
+.pip-menu .pip-menu-top button { padding: 0 !important; }
+nav.pip-sites > .pip-menu-open.pip-menu-open { min-width: 0 !important; padding: 4px 1px !important; white-space: nowrap; }
+@media (max-width: 1000px) { .pip-menu > .pip-shelf.pip-shelf { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 720px) {
+  .pip-menu:popover-open { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; clip-path: none; gap: 20px; padding: 0 max(16px, env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  .pip-menu-top { padding-top: calc(10px + env(safe-area-inset-top)); }
+  /* Two in a row, or one when the text is larger. */
+  .pip-menu > .pip-shelf.pip-shelf { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.4rem), 1fr)); }
+}
+/* The smallest phones: smaller pictures and letters, so that no name breaks inside a word. */
+@media (max-width: 368px) {
+  .pip-menu > .pip-shelf.pip-shelf { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.4em), 1fr)); gap: 6px; }
+  .pip-menu .pip-shelf > a { gap: 7px; padding-inline: 6px 4px; font-size: .9rem !important; }
+  .pip-shelf i { width: 32px; height: 32px; font-size: 18px; } .pip-shelf i svg { width: 26px; height: 26px; }
+}
+@media (max-width: 300px) { .pip-menu > .pip-shelf.pip-shelf { grid-template-columns: minmax(0, 1fr); } }
+/* A phone on its side: the whole screen again, four in a row. */
+@media (max-width: 960px) and (max-height: 480px) {
+  .pip-menu:popover-open { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; clip-path: none; gap: 14px; }
+  .pip-menu-top { padding: 6px 0; }
+  .pip-menu > .pip-shelf.pip-shelf { grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.slow, .large, .calm) .pip-menu:popover-open { animation: pip-menu-in .2s cubic-bezier(.22, .8, .26, 1); }
+}
+@keyframes pip-menu-in { from { opacity: 0; translate: 0 32px; } }
+@media (forced-colors: active) { .pip-menu, .pip-menu :is(a, button) { clip-path: none; border: 1px solid CanvasText; } }
+@media print { .pip-menu, .pip-menu-open { display: none !important; } }
+/* The short lists some headers had are inside the whole list now. An older browser without popovers keeps them. */
+@supports selector(:popover-open) { .demo-top > .demo-more, :root:lang(en) .shelf-menu { display: none; } }
+@supports not selector(:popover-open) { .pip-menu, nav.pip-sites > .pip-menu-open { display: none; } }
 
 /* Page text in another language (shell.js sets the page language): long words break at syllables where the browser can. */
 :root:not([lang="en"]) body { -webkit-hyphens: auto; hyphens: auto; }

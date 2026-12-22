@@ -139,3 +139,26 @@ export function t(text, values = {}) {
 export function plain(text, values = {}) {
   return fill((known[current]?.[text]) || text, values);
 }
+
+/** English text of each menu label, read once from the static page so that every change starts from English. */
+const english = new WeakMap();
+/** Draw the shared header, the places and their whole list and the reading-size menu in the chosen language. Emoji and the brand stay as they are;
+ * a label without a translation keeps its English. Links, focus and the open state of each menu
+ * are untouched. @param {string} roots Which menus, as a selector */
+export function translateMenus(roots) {
+  for (const root of document.querySelectorAll(roots)) {
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let node = /** @type {Text | null} */ (walk.nextNode()); node; node = /** @type {Text | null} */ (walk.nextNode())) {
+      if (!english.has(node)) english.set(node, node.data);
+      const source = english.get(node);
+      // Keep a leading emoji or mark and the spacing as they are; translate only the words.
+      const [, lead, words, tail] = /^([^\p{L}\p{N}]*)([\s\S]*?)(\s*)$/u.exec(source || '') || [];
+      if (!words) continue;
+      node.data = lead + plain(words) + tail;
+    }
+    for (const labelled of root.querySelectorAll('[aria-label]')) {
+      if (!english.has(labelled)) english.set(labelled, labelled.getAttribute('aria-label'));
+      labelled.setAttribute('aria-label', plain(english.get(labelled)));
+    }
+  }
+}

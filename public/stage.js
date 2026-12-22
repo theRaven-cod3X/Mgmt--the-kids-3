@@ -5,6 +5,7 @@ import { roadmapUrl } from './views.js';
 import { sound } from './sound.js';
 import { store } from './store.js';
 import { handbookText } from './handbook.js';
+import { allGames, gameBadge } from './scene-games.js';
 
 const paths = {
   play: 'M7 4 20 12 7 20Z',
@@ -57,6 +58,21 @@ export function roadmapLink(className = '', onFollow) {
   return link;
 }
 
+/** One little picture for every place in the menu, by route or file: the same as in the menus of Pip’s other pages. */
+export const MENU_PICTURES = {
+  home: '🏠', play: '🎲', who: '🎲', games: '🎮', gallery: '🖼️', leaderboard: '🏆', howto: '🎓', players: '🧑‍🚀', new: '🧑‍🚀',
+  mars: '🪐', map: '🗺️', books: '📚', shop: '🛍️', stations: '🚉', friends: '⭐', community: '💬', forum: '🗣️', wiki: '📖',
+  inbox: '📬', invite: '💌', donate: '☕', dao: '🏛️', chamber: '🗳️', senate: '⚖️', patrons: '🖋️', wallet: '👛',
+  music: '🎵', artists: '🎧', credits: '🎬', about: '🔒', raven: '🌌', roadmap: '🛤️', author: '✉️',
+};
+/** @param {HTMLAnchorElement} a */
+function pictureOf(a) {
+  const to = new URL(a.href), file = to.pathname.replace(/^.*\/|\.html$/g, '');
+  const key = to.origin === location.origin && (!file || file === 'index') ? to.hash.slice(1)
+    : to.hash === '#wallet' ? 'wallet' : file || (to.host.startsWith('shop.') ? 'shop' : /^(raven|crypto)\./.test(to.host) ? 'raven' : 'mars');
+  return Object.hasOwn(MENU_PICTURES, key) ? MENU_PICTURES[/** @type {keyof typeof MENU_PICTURES} */ (key)] : '';
+}
+
 /** @param {HTMLElement} nav @param {string} route @param {() => void} close */
 export function groupNavigation(nav, route, close) {
   const tools = nav.querySelector('.nav-tools'), ages = nav.querySelector('.nav-ages');
@@ -93,6 +109,16 @@ export function groupNavigation(nav, route, close) {
   if (profile.hash === '#' + route) profile.setAttribute('aria-current', 'page');
   play.append(profile);
   if (route === 'practice') play.querySelector('[href="#practice"]')?.setAttribute('aria-current','page');
+  // The whole list of games, each a real address (#game-stars), so it can be opened in a new tab or passed on.
+  const games = section(t('All of Pip’s games'), []);
+  games.classList.add('drawer-games');
+  for (const game of allGames()) {
+    const a = document.createElement('a');
+    a.href = '#game-' + game.id;
+    a.dataset.tip = t('Play game {n}', { n: game.n });
+    a.append(gameBadge(game.id), label(game.title));
+    games.append(a);
+  }
   const discover = section(t('Discover'), ['howto','friends','stations']);
   // Use real destinations for keyboard navigation, copied links and new tabs.
   // Never reuse the current player's URL, fragment or invitation.
@@ -115,19 +141,9 @@ export function groupNavigation(nav, route, close) {
   discover.append(map, books);
   discover.append(stop(SITES.crossroads + '/#' + (large ? 'seniors' : 'adults'), t('Mars')));
   const raven = section('Raven', []);
-  raven.classList.add('drawer-raven');
   const road = roadmapLink();
-  const badge = document.createElement('span');
-  badge.innerHTML = icon('compass');
-  project.prepend(badge);
-  const way = document.createElement('span');
-  way.innerHTML = icon('route');
-  road.prepend(way);
   raven.append(project, road);
   const author = stop((large ? SITES.ravenLarge : SITES.raven) + '/author.html', t('Author'));
-  const pen = document.createElement('span');
-  pen.innerHTML = icon('letter');
-  author.prepend(pen);
   raven.append(author);
   const music = section(t('Music'), ['music','credits']);
   const artists = stop(SITES.crossroads + '/artists.html#view-' + (large ? 'seniors' : 'adults'), t('Artists'));
@@ -135,14 +151,26 @@ export function groupNavigation(nav, route, close) {
   music.querySelector('a[href*="/music.html"]')?.after(artists);
   const community = section(t('Community'), ['community','inbox','invite','donate']);
   community.classList.add('drawer-community');
-  if (dao) community.append(dao, stop('forum.html' + reading + '#room-games', t('Forum')),
+  if (dao) community.append(stop('forum.html' + reading + '#room-games', t('Forum')),
     stop('wiki.html' + reading + '#charter', t('Wiki: the Charter')),
     stop('https://shop.gameoflife.digital/' + reading, t('Bookshop')));
+  // The DAO's own rooms, for the same unlocked adults who see its link.
+  const council = section('DAO', []);
+  council.classList.add('drawer-dao');
+  if (dao) council.append(dao, stop('dao.html' + reading + '#wallet', t('Wallet')), stop('chamber.html' + reading, t('DAO chamber')),
+    stop('senate.html' + reading, t('The Senate')), stop('patrons.html' + reading, t('The patrons')));
   const settings = section(t('Settings'), ['about']);
   if (tools) settings.append(tools);
   nav.replaceChildren(heading);
   if (ages) nav.append(ages);
-  nav.append(play, discover, raven, community, music, settings);
+  // The order of every menu (scripts/site-menu.mjs), with this game's own settings at the end.
+  const shelves = [play, games, discover, community, ...(dao ? [council] : []), music, raven, settings];
+  nav.append(...shelves);
+  for (const a of /** @type {NodeListOf<HTMLAnchorElement>} */ (nav.querySelectorAll('.drawer-section > a:not(:has(.scene-badge))'))) {
+    const picture = label(pictureOf(a));
+    picture.className = 'nav-icon'; picture.setAttribute('aria-hidden', 'true');
+    a.prepend(picture);
+  }
   // A page jump closes the drawer. An already-current link must also restore focus.
   nav.onclick = (event) => {
     const a = event.target instanceof Element && event.target.closest('a');

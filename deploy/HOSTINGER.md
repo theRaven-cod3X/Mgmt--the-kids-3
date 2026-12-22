@@ -396,7 +396,7 @@ On the game shortcut, `seniors.gameoflife.digital/` still leads to `gameoflife.d
 
 **Large print under `raven.gameoflife.digital/large/` (candidate, 21 Dec 2026).** The adult Raven block
 also serves the large-print edition's three pages (`/large/`, `/large/author.html`, `/large/roadmap.html`)
-and the nine common files under `/large/`. Short forms such as `/large/about`, `/large/roadmap` and
+and the common files it uses, with its two fonts and its land, under `/large/`. Short forms such as `/large/about`, `/large/roadmap` and
 `/large/map` redirect to the matching page. It needs no new DNS name. Nothing links there yet, and
 `crypto.gameoflife.digital` keeps serving the same files. Switch the links only after the candidate has been
 checked on the live host and the release has its own approval. Then `crypto.gameoflife.digital` becomes
@@ -414,7 +414,7 @@ activates it. A Caddy reload is sufficient for a routing-only change. The map ne
 account settings or restart of the game.
 
 **After activation.** Run `node scripts/check-raven.mjs --live` from the same exact checkout. Expect
-**72 of 72** matching HTTPS responses, including the correct page bytes for every audience and the
+**114 of 114** matching HTTPS responses, including the correct page bytes for every audience and the
 privacy headers. It sends fixed public GETs with no credentials, follows no redirects and prints no
 response bodies. Also open the letter, follow a star, try Back and check the large-print return path.
 The book, age and community checks still apply separately. For rollback, restore only the reviewed

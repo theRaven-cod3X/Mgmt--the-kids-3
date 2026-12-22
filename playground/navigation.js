@@ -146,6 +146,41 @@ export function destination(to) {
   }
 }
 
+// ---------- the little games in the menu ----------
+// The same small pictures as on the game's shelf (public/scene-games.js gameBadge). The garden's and the workshop's
+// own shelf (youth-arcade.js) draws its five cards with them too.
+const seeds = ['01010', '11111', '01110', '00100'].flatMap((row, y) => [...row].map((on, x) =>
+  `<rect x="${7 + x * 7}" y="${4 + y * 7}" width="6" height="6" rx="2" fill="${on === '1' ? '#8de8b0' : '#c9ffe431'}" stroke="none"/>`)).join('');
+/** @type {Record<string, string>} */
+export const GAME_PICTURES = {
+  flappy: '<circle cx="36" cy="12" r="7" fill="#fa9a63" stroke="#ffe0a2"/><circle cx="34" cy="10" r="2.5" fill="#803651"/><circle cx="12" cy="38" r="5" fill="#ca5f53"/><g transform="rotate(50 22 26)"><path d="M17 33q-3-19 6-27 9 8 6 27Z" fill="#fff5da"/><path d="m17 25-5 5v6l6-3m11-8 5 5v6l-6-3" fill="#ff8466"/><circle cx="23" cy="19" r="3.4" fill="#5ed5ed" stroke="#342e57"/><path d="M20 35 23 42 26 35" fill="#ffdb72"/></g><path d="M3 30q5-4 9-1m-6 7q3-3 6-1" stroke="#9bf1f1"/>',
+  family: '<path d="M24 30C-5 14 15-2 24 12c9-14 29 2 0 18Z" fill="#ff8fa2"/><path d="M12 43C-6 33 6 22 12 31c6-9 18 2 0 12Z" fill="#ffde88"/><path d="M36 43c-18-10-6-21 0-12 6-9 18 2 0 12Z" fill="#8df3d5"/>',
+  signal: '<g fill="#ffe49e"><path d="M16 33V14l21-5v21" stroke="#ffe49e" stroke-width="3"/><path d="M15 14v5l23-6V8Z"/><ellipse cx="11" cy="35" rx="7" ry="5"/><ellipse cx="32" cy="30" rx="7" ry="5"/></g><path d="M6 9v8m-4-4h8m16 24v6m-3-3h6" stroke="#9bf1f1"/>',
+  zodiac: '<circle cx="24" cy="24" r="19" fill="#2c2b63" stroke="#ffdf91" stroke-width="2.5"/><g fill="#ffdf91">' +
+      Array.from({ length: 12 }, (_, i) => `<circle cx="${(24 + 14 * Math.sin(i * Math.PI / 6)).toFixed(1)}" cy="${(24 - 14 * Math.cos(i * Math.PI / 6)).toFixed(1)}" r="${i ? 1.8 : 3}"/>`).join('') +
+      '</g><path d="m24 14 2.6 6.5L33 22l-6.4 2.6L24 31l-2.6-6.4L15 22l6.4-1.5Z" fill="#ff91b3" stroke="#52235a" stroke-width="1.5"/>',
+  puzzles: '<rect x="5" y="5" width="38" height="38" rx="5" fill="#173f45" stroke="#7fe9d8"/><path d="M18 6v36M30 6v36M6 18h36M6 30h36" stroke="#3a86a6" stroke-width="1.5"/><path d="M19 7h10v10H19zM31 19h10v10H31zM7 31h10v10H7zM19 31h10v10H19z" fill="#ffdf91"/><path d="M33 33h6v6h-6z" stroke="#ffdf91" stroke-dasharray="2 2.4"/>',
+  falling: '<path d="M24 30v15" stroke="#aaf18e" stroke-width="3"/><path d="M24 41q-9 0-11-8 9-1 11 8" fill="#aaf18e" stroke="#154e39"/><g fill="#ff91b3" stroke="#52235a"><circle cx="24" cy="10" r="6.5"/><circle cx="34" cy="17" r="6.5"/><circle cx="30" cy="29" r="6.5"/><circle cx="18" cy="29" r="6.5"/><circle cx="14" cy="17" r="6.5"/></g><circle cx="24" cy="20" r="6.5" fill="#ffda75" stroke="#52235a"/>',
+  beat: '<path d="M43 3v12" stroke="#ffda7c" stroke-width="3"/><ellipse cx="40" cy="15" rx="4" ry="3" fill="#ffda7c"/><g fill="#ffcc92" stroke="#432448"><path d="M10 35q0-11 11-11t11 11q0 8-11 8T10 35Z"/><ellipse cx="7" cy="24" rx="4" ry="5"/><ellipse cx="15" cy="15" rx="4" ry="5"/><ellipse cx="27" cy="15" rx="4" ry="5"/><ellipse cx="35" cy="24" rx="4" ry="5"/></g><path d="M17 35q4 3 8 0" stroke="#ff7892" stroke-width="2.5"/>',
+  mail: '<circle cx="9" cy="39" r="7.5" fill="#f8856c"/><circle cx="40" cy="8" r="5.5" fill="#7adeff"/><path d="M11 30Q13 12 33 10" stroke="#ffda7c" stroke-dasharray="2 3"/><g transform="rotate(-12 26 27)"><rect x="13" y="18" width="27" height="19" rx="3" fill="#fff2cb" stroke="#273455"/><path d="m14 20 12.5 9 12.5-9" stroke="#273455"/><path d="M26.5 27c-3-4-7 1 0 5 7-4 3-9 0-5Z" fill="#ff6279"/></g>',
+  comet: '<ellipse cx="33" cy="38" rx="13" ry="6" fill="#673b79" stroke="#ffacbe" stroke-width="2.5"/><ellipse cx="33" cy="38" rx="6" ry="2.6" fill="#fc6594" stroke="#fff"/><path d="M2 5q18 2 23 15l-6 6Q13 13 3 9Z" fill="#ff905d"/><path d="M9 9q10 3 13 10" stroke="#ffdc68" stroke-width="2.5"/><circle cx="23" cy="24" r="8" fill="#fff0b0" stroke="#f48940" stroke-width="2.5"/>',
+  seed: seeds + '<path d="M24 34v11" stroke="#aaf18e" stroke-width="3"/><path d="M24 40q-9 0-10-7 9-1 10 7m0-2q8 0 10-7-9-1-10 7" fill="#aaf18e" stroke="#154e39"/>',
+};
+// Every little game a visitor of any age can open on Pip's own sites, for the menu. Each address opens that game and
+// nothing else. The five of the arcade have a gentler round in the garden; `teens` is their address in the workshop.
+/** @type {{name: string, picture: string, href: string, teens?: string}[]} */
+export const LITTLE_GAMES = [
+  { name: 'Flappy Rocket Bird', picture: 'flappy', href: 'https://malign.io/#build' },
+  { name: 'Which animal comes next?', picture: 'zodiac', href: 'https://malign.io/roadmap.html#next-title' },
+  { name: 'Pip’s signal from Mars', picture: 'signal', href: 'https://malign.io/music.html#signal' },
+  { name: 'Falling Garden', picture: 'falling', href: 'https://malign.me/#game-falling', teens: 'https://malign.tech/#game-falling' },
+  { name: 'Bonnie’s Beat', picture: 'beat', href: 'https://malign.me/#game-beat', teens: 'https://malign.tech/#game-beat' },
+  { name: 'Mars Mail', picture: 'mail', href: 'https://malign.me/#game-mail', teens: 'https://malign.tech/#game-mail' },
+  { name: 'Comet Curling', picture: 'comet', href: 'https://malign.me/#game-comet', teens: 'https://malign.tech/#game-comet' },
+  { name: 'One Seed of Life', picture: 'seed', href: 'https://malign.me/#game-seed', teens: 'https://malign.tech/#game-seed' },
+  { name: 'Puzzles', picture: 'puzzles', href: 'https://malign.tech/#stations-title' },
+];
+
 // The painted stops on the flight path are a fixed legend. Keep the same symbol at both ends.
 /** @type {ReadonlyMap<string, string>} */
 const pictures = new Map([

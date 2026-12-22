@@ -60,30 +60,35 @@
   content: ''; position: fixed; inset: 0; z-index: 6; background: #0c0b255c;
 }
 .page #nav {
-  position: fixed; inset: auto 0 0; margin: auto; display: grid; grid-template-columns: repeat(2, minmax(0,1fr));
-  width: min(100%, 800px); max-height: min(90vh, 880px); max-height: min(90dvh, 880px);
-  align-content: start; gap: 14px 20px; overflow: auto; overscroll-behavior: contain;
+  position: fixed; inset: auto 0 0; margin: auto; display: grid; grid-template-columns: repeat(12, minmax(0,1fr));
+  width: min(100%, 1180px); max-height: min(90vh, 880px); max-height: min(90dvh, 880px);
+  align-content: start; gap: 22px 26px; overflow: auto; overscroll-behavior: contain;
   /* Keep reverse keyboard navigation clear of the sticky title and its close button. */
   scroll-padding-block: max(72px, 4.5em) 8px;
-  color: var(--ink); background: var(--marble); border: 1px solid var(--line);
-  box-shadow: 0 -12px 52px #0f10384d; border-radius: 26px 26px 0 0;
+  color: var(--ink); background: var(--marble); border: 0;
+  box-shadow: none; border-radius: 0; clip-path: var(--pl-steps);
   padding: 0 max(var(--gap), env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left));
   transform: translateY(20px); transition: opacity .16s ease, transform .2s ease-out, visibility 0s linear .2s;
 }
 .page #nav.open { transform: none; transition-delay: 0s; }
 #nav .drawer-head { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between;
-  background: var(--marble); font-weight: 850; font-size: 1.26em; padding-block: 10px; border-bottom: 1px solid var(--line); }
-#nav .drawer-close { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line);
+  background: inherit; font: 400 2rem/1.1 var(--title); padding-block: 16px 8px; }
+#nav .drawer-close { display: grid; place-items: center; width: 50px; height: 50px; border: 0; clip-path: var(--pl-steps);
   background: var(--paper); color: var(--ink); cursor: pointer; }
-#nav .drawer-section { align-items: stretch; }
-#nav .drawer-community { grid-column: 1 / -1; }
-#nav .drawer-section:has(.nav-tools) { grid-template-columns: minmax(0,1fr); }
-#nav .drawer-section:has(.nav-tools) > a { justify-content: center; }
-#nav .drawer-section h2 { font-size: .9em; line-height: 1.3; color: var(--soft); padding: 0 8px 4px; }
+#nav .drawer-close:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+/* The same shelves, order and little pictures as the whole list on Pip's other pages (scripts/site-menu.css). */
+#nav .drawer-section { grid-column: span 4; align-items: stretch; }
+#nav .drawer-games { grid-column: span 8; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#nav .drawer-section :is(.nav-icon, .scene-badge) { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border: 0; border-radius: 0; background: #1d2449; clip-path: var(--pl-steps); --pl-step: 2px; font-size: 21px; line-height: 1; }
+#nav .drawer-section .nav-icon { background: #B9C0F0; }
+#nav .scene-badge svg { width: 30px; height: 30px; }
+#nav .drawer-section a { min-height: 52px; -webkit-hyphens: auto; hyphens: auto; }
+#nav .drawer-section > .nav-tools { grid-column: 1 / -1; }
+#nav .drawer-section h2 { margin: 0; padding: 0 2px 6px; font: 400 1.25rem/1.2 var(--title); color: var(--pl-hue); background: var(--pl-dots) 0 100% / 100% 4px no-repeat; }
 #nav .drawer-section h2, #nav .drawer-head, #nav .nav-ages { grid-column: 1/-1; }
 #nav .drawer-section a {
-  display: flex; align-items: center; gap: 8px; justify-content: start;
-  border: 1px solid transparent; font-size: .94em; line-height: 1.23; padding: 7px 10px; text-align: start;
+  display: flex; align-items: center; gap: 10px; justify-content: start;
+  border: 1px solid transparent; font-size: 1em; font-weight: 700; line-height: 1.25; padding: 7px 10px 7px 8px; text-align: start;
   color: var(--ink); background: var(--paper); overflow-wrap: anywhere; white-space: normal; margin: 0;
 }
 #nav .drawer-section a:hover { border-color: var(--sea); }
@@ -94,16 +99,17 @@
 #nav .nav-ages { margin: 0; border-top: 0; padding: 0; align-items: stretch; gap: .5rem; }
 #nav .nav-ages-ask { padding-inline: 8px; font-size: .9em; }
 #nav .nav-age { line-height: 1.2; justify-content: center; }
-@media (min-width: 36rem) {
-  #nav .nav-ages, #nav .drawer-community { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  #nav .drawer-community:not(:has(a[href^="dao.html"])) { grid-template-columns: repeat(2,minmax(0,1fr)); }
-}
+@media (min-width: 36rem) { #nav .nav-ages { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 1000px) { #nav .drawer-section.drawer-section { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 720px) { #nav .drawer-section.drawer-section { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.4rem), 1fr)); } }
 @media (max-width: 23rem) {
   #nav { --gap: 12px; }
   #nav .nav-age { padding-inline: 5px; gap: 5px; }
-  #nav .drawer-section a { padding-inline: 7px; }
+  #nav .drawer-section.drawer-section { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  #nav .drawer-section a { gap: 7px; padding-inline: 6px 4px; font-size: .84em; }
+  #nav .drawer-section :is(.nav-icon, .scene-badge) { width: 32px; height: 32px; font-size: 18px; }
+  #nav .scene-badge svg { width: 26px; height: 26px; }
 }
-#nav .nav-icon { display: none; }
 #nav .nav-age { color: var(--ink); }
 #nav .nav-age[aria-pressed=true] { color: var(--marble); }
 .top .save-warning {
@@ -126,7 +132,7 @@
   .page .top .brand .name { font-size: 1.05em; }
   .page .top .brand .mini { width: 31px; height: 31px; }
   .page > .top .brand { gap: 0 7px; }
-  .page #nav { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .page #nav { gap: 20px; }
   #nav .nav-tools { grid-column: 1/-1; }
   #nav .nav-tools .lang-list { inset-inline: 0 auto; }
 }
@@ -145,35 +151,17 @@
 /* Reduced-motion visibility transitions postpone keyboard focus even for a fraction of a frame. */
 :root.calm .page :is(#nav,#usermenu), :root.calm .page :is(#nav,#usermenu) * { transition-duration: 0s !important; }
 
-/* The two Raven destinations sit together, apart from the map of places. */
-#nav .drawer-raven {
-  grid-column: 1/-1; grid-template-columns: auto repeat(3, minmax(0,1fr));
-  padding: .5em; gap: .45em; border-radius: 18px; color: #ffdda0;
-  background: radial-gradient(ellipse at 10% 110%,#473877,transparent 58%), #141939;
+/* On a phone the four ages share one row, so the list of games starts on the first screen. */
+@media (max-width: 36rem) {
+  #nav .nav-ages { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  #nav .nav-age { flex-direction: column; justify-content: center; gap: 2px; min-height: 58px; padding: 6px 2px; font-size: .84em; }
 }
-#nav .drawer-raven h2 { grid-column: auto; color: inherit; align-self: center; padding: 0 .45em; font-size: 1.05em; }
-#nav .drawer-raven a { background: #ffffff10; border-color: #bdb8f65e; color: #fffaf0; }
-#nav .drawer-raven a:hover { background: #443875; border-color: #ffdda0; }
-#nav .drawer-raven a:focus-visible { outline: 3px solid #ffdda0; outline-offset: 1px; }
-#nav .drawer-raven a span { color: #ffdda0; display: flex; flex: none; }
+#nav .drawer-section a { border: 0; border-radius: 0; clip-path: var(--pl-steps); }
+#nav .drawer-section a:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+#nav .nav-ages .nav-age:focus-visible { outline-offset: -5px; }
+
 #nav .nav-tools .lang-list { grid-template-columns: minmax(0,1fr); gap: .18em; }
 #nav .nav-tools .lang-list a { color: var(--sea); border-block-start: 1px solid var(--line); }
-@media (max-width: 660px) {
-  #nav .drawer-raven { grid-template-columns: repeat(3,minmax(0,1fr)); gap: .32em; }
-  #nav .drawer-raven a { flex-direction: column; justify-content: center; text-align:center; font-size: .88em; }
-  #nav .drawer-raven h2 { grid-column: 1/-1; padding-inline: .25em; font-size: .92em; }
-  #nav .drawer-raven a { padding-inline: .38em; gap: .4em; }
-}
-@media (max-width: 365px) {
-  #nav .drawer-raven { grid-template-columns: repeat(2, minmax(0,1fr)); }
-  #nav .drawer-raven h2 { grid-column: auto; }
-  #nav .drawer-raven a { flex-direction: row; font-size: .85em; }
-  #nav .drawer-raven a span { display: none; }
-}
-@media (forced-colors: active) {
-  #nav .drawer-raven a { border-color: LinkText; }
-}
-
 /* Navigation shares its outer margin with the content it belongs to. */
 .page:has(.view-home) { --content-width: 1200px; }
 .page > #view { scroll-padding-block: 12px 20px; }

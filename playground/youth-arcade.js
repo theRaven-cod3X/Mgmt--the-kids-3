@@ -9,6 +9,7 @@ import * as beat from './arcade-beat.js';
 import * as mail from './arcade-mail.js';
 import * as comet from './arcade-comet.js';
 import * as seed from './arcade-seed.js';
+import { GAME_PICTURES } from './navigation.js';
 
 // The contract of public/arcade-types.js, repeated here: these pages name no module beyond their own files.
 /** @typedef {{seed:number,relaxed:boolean,duet?:boolean,actions:number[],act:(value:number)=>boolean,note:(hz:number,seconds?:number)=>void,t:(key:string)=>string}} ArcadeContext */
@@ -30,18 +31,6 @@ const MEASURES = { flowers: 'Flowers', chains: 'Chains', accuracy: 'Accuracy', s
   precision: 'Precision', longest: 'Longest throw', deliveries: 'Deliveries', rescued: 'Rescued',
   generations: 'Generations', population: 'Population', moves: 'Moves', turns: 'Turns' };
 
-// The same small pictures as the game's shelf (public/scene-games.js gameBadge).
-const seeds = ['01010', '11111', '01110', '00100'].flatMap((row, y) => [...row].map((on, x) =>
-  `<rect x="${7 + x * 7}" y="${4 + y * 7}" width="6" height="6" rx="2" fill="${on === '1' ? '#8de8b0' : '#c9ffe431'}" stroke="none"/>`)).join('');
-/** @type {Record<GameId, string>} */
-const DRAWINGS = {
-  falling: '<path d="M24 30v15" stroke="#aaf18e" stroke-width="3"/><path d="M24 41q-9 0-11-8 9-1 11 8" fill="#aaf18e" stroke="#154e39"/><g fill="#ff91b3" stroke="#52235a"><circle cx="24" cy="10" r="6.5"/><circle cx="34" cy="17" r="6.5"/><circle cx="30" cy="29" r="6.5"/><circle cx="18" cy="29" r="6.5"/><circle cx="14" cy="17" r="6.5"/></g><circle cx="24" cy="20" r="6.5" fill="#ffda75" stroke="#52235a"/>',
-  beat: '<path d="M43 3v12" stroke="#ffda7c" stroke-width="3"/><ellipse cx="40" cy="15" rx="4" ry="3" fill="#ffda7c"/><g fill="#ffcc92" stroke="#432448"><path d="M10 35q0-11 11-11t11 11q0 8-11 8T10 35Z"/><ellipse cx="7" cy="24" rx="4" ry="5"/><ellipse cx="15" cy="15" rx="4" ry="5"/><ellipse cx="27" cy="15" rx="4" ry="5"/><ellipse cx="35" cy="24" rx="4" ry="5"/></g><path d="M17 35q4 3 8 0" stroke="#ff7892" stroke-width="2.5"/>',
-  mail: '<circle cx="9" cy="39" r="7.5" fill="#f8856c"/><circle cx="40" cy="8" r="5.5" fill="#7adeff"/><path d="M11 30Q13 12 33 10" stroke="#ffda7c" stroke-dasharray="2 3"/><g transform="rotate(-12 26 27)"><rect x="13" y="18" width="27" height="19" rx="3" fill="#fff2cb" stroke="#273455"/><path d="m14 20 12.5 9 12.5-9" stroke="#273455"/><path d="M26.5 27c-3-4-7 1 0 5 7-4 3-9 0-5Z" fill="#ff6279"/></g>',
-  comet: '<ellipse cx="33" cy="38" rx="13" ry="6" fill="#673b79" stroke="#ffacbe" stroke-width="2.5"/><ellipse cx="33" cy="38" rx="6" ry="2.6" fill="#fc6594" stroke="#fff"/><path d="M2 5q18 2 23 15l-6 6Q13 13 3 9Z" fill="#ff905d"/><path d="M9 9q10 3 13 10" stroke="#ffdc68" stroke-width="2.5"/><circle cx="23" cy="24" r="8" fill="#fff0b0" stroke="#f48940" stroke-width="2.5"/>',
-  seed: seeds + '<path d="M24 34v11" stroke="#aaf18e" stroke-width="3"/><path d="M24 40q-9 0-10-7 9-1 10 7m0-2q8 0 10-7-9-1-10 7" fill="#aaf18e" stroke="#154e39"/>',
-};
-
 /** @template {keyof HTMLElementTagNameMap} T @param {T} tag @param {string} [cls] @param {string} [text] */
 function node(tag, cls = '', text = '') {
   const part = document.createElement(tag);
@@ -53,7 +42,7 @@ function node(tag, cls = '', text = '') {
 function badge(id) {
   const art = node('span', 'yg-badge');
   art.setAttribute('aria-hidden', 'true');
-  art.innerHTML = '<svg viewBox="0 0 48 48" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">' + DRAWINGS[id] + '</svg>';
+  art.innerHTML = '<svg viewBox="0 0 48 48" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">' + GAME_PICTURES[id] + '</svg>';
   return art;
 }
 
@@ -199,6 +188,8 @@ export function mountYouthArcade(host, { relaxed }) {
   addEventListener('pagehide', () => { if (dialog.open) dialog.close(); });
 
   const list = node('ul', 'yg-list');
+  /** @type {Map<string, () => void>} */
+  const doors = new Map();
   for (const info of GAMES) {
     const item = node('li');
     const open = node('button', 'yg-card');
@@ -210,17 +201,29 @@ export function mountYouthArcade(host, { relaxed }) {
     const play = node('span', 'yg-play');
     play.setAttribute('aria-hidden', 'true');
     open.append(badge(info.id), words, play);
-    open.addEventListener('click', () => {
+    const enter = () => {
+      if (dialog.open) shut();
       opener = open;
       current = info.id;
       dialog.showModal();
       close.focus();
       start();
-    });
+    };
+    doors.set('#game-' + info.id, enter);
+    open.addEventListener('click', enter);
     item.append(open);
     list.append(item);
   }
   host.append(list);
+  // The menu on every site links to one game (#game-mail). The address is cleared, so the same link works again.
+  const arrive = () => {
+    const enter = doors.get(location.hash);
+    if (!enter) return;
+    history.replaceState(history.state, '', location.pathname + location.search);
+    enter();
+  };
+  addEventListener('hashchange', arrive);
+  arrive();
 }
 
 const host = document.getElementById('pip-games');
