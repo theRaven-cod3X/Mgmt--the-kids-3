@@ -23,6 +23,8 @@
 <link rel="stylesheet" href="shell.css">
 <link rel="stylesheet" href="pip-help.css">
 <link rel="stylesheet" href="youth-arcade.css">
+<link rel="stylesheet" href="board-tools.css">
+<link rel="stylesheet" href="shared-world.css">
 <link rel="stylesheet" href="night.css">
 <link rel="icon" href="wolf.svg" type="image/svg+xml">
 </head>
@@ -39,6 +41,12 @@
   </div>
   <div class="pl-land" aria-hidden="true"></div>
   <noscript><p class="verdict">The workshop needs JavaScript to run the rules.</p></noscript>
+  <!-- The one world every age plays (shared-world.js). The page's own board waits under it. -->
+  <div id="shared-world"></div>
+  <header class="own-board">
+    <h2 id="own-title">Practice board</h2>
+    <p class="soft">Try patterns and puzzles here before you play in the shared world.</p>
+  </header>
   <div class="play-pair tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:items-start tw:gap-6 tw:lg:gap-8">
     <section class="toy-desk" aria-label="The board">
       <div class="toy-stops four-stops five-stops tw:grid tw:grid-cols-2 tw:sm:grid-cols-5 tw:lg:grid-cols-2 tw:gap-2" role="group" aria-label="Around the workshop" hidden>
@@ -185,6 +193,7 @@
 </main>
 <script type="module" src="shell.js"></script>
 <script type="module" src="teens.js"></script>
+<script type="module" src="our-world.js"></script>
 <script type="module" src="youth-arcade.js"></script>
 </body>
 </html>

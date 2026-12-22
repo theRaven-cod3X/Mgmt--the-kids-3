@@ -2,6 +2,7 @@
 // the adults' game is built on, and twelve stations with a puzzle each (stations.js), one for every stage of Pip's
 // journey. The score and the stamps live in this page only. Nothing is kept and nothing is sent.
 import { createBoard, living, settle, SHAPES, PIP, shapeButton, toyStops, visitToy } from './life-toy.js';
+import { carryPiece, paintButtons, pieceArt, pieceSquares, rowsOf, stepsBack, toolRow } from './board-tools.js';
 import { STATIONS, worldFact } from './stations.js';
 import { seasonLine, STATION } from './season.js';
 import { mountHelp } from './pip-help.js';
@@ -27,6 +28,21 @@ const board = createBoard({ mount: $('board'), size: SIZE, label: 'The board: si
   const now = generation && !playing ? worldFact(cells, SIZE) : '';
   if (fact.textContent !== now) fact.textContent = now;
 } });
+
+// Hold and drag to draw or erase, take a step back, and drag a pattern onto the board (board-tools.js).
+/** @type {import('./board-tools.js').Tool} */
+let tool = 'pencil';
+const past = stepsBack(() => board.cells, (cells) => board.set([...cells]));
+const tools = toolRow({ t: (text) => text, undo: () => { past.undo(); }, take: (next) => { tool = next; $('board').classList.toggle('is-moved', next === 'move'); } });
+// On a phone the patterns are further down, so the small ones also wait right under the board.
+const tray = Object.assign(document.createElement('div'), { className: 'piece-tray is-phone' });
+tray.setAttribute('role', 'group');
+tray.setAttribute('aria-label', 'Hold and drag to draw. Drag a piece onto the board, or tap it.');
+$('board-window').after(tools.el, tray);
+paintButtons($('board'), { tool: () => tool, size: SIZE, alive: (i) => !!board.cells[i], put: (i, on) => board.put(i, on), remember: () => past.remember() });
+const squares = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('#board .square')]);
+/** Marks where a pattern would land. @param {readonly number[]} spots */
+const markSpots = (spots) => squares.forEach((b, i) => b.classList.toggle('is-spot', spots.includes(i)));
 
 // Keep the same board, timer and keyboard focus. Only the window onto the squares changes.
 const zoom = $('board-zoom'), frame = $('board-window'), map = $('board-map');
@@ -65,6 +81,7 @@ zoom.addEventListener('click', () => {
     centreY = (frame.scrollTop + frame.clientHeight / 2) / frame.scrollHeight;
   }
   frame.classList.toggle('zoomed', enlarge);
+  tools.movable(enlarge); // a swipe moves the larger board, a tap still draws; the pencil draws lines there, too
   map.hidden = !enlarge;
   $('zoom-label').textContent = enlarge ? 'Fit board' : 'Zoom in';
   $('zoom-plus').style.display = enlarge ? 'none' : '';
@@ -75,12 +92,21 @@ zoom.addEventListener('click', () => {
 play.addEventListener('click', () => (board.playing ? board.pause() : board.play()));
 $('step').addEventListener('click', () => board.stepOnce());
 rewind.addEventListener('click', () => { board.set(start); play.focus({ preventScroll: true }); });
-$('surprise').addEventListener('click', () => board.surprise(0.3));
-$('clear').addEventListener('click', () => board.clear());
+$('surprise').addEventListener('click', () => { past.remember(); board.surprise(0.3); });
+$('clear').addEventListener('click', () => { past.remember(); board.clear(); });
 speed.addEventListener('input', () => board.setPace(PACE[Number(speed.value) - 1] || PACE[2]));
 for (const [key, shape] of Object.entries(SHAPES)) {
-  const b = shapeButton(shape);
+  const b = shapeButton(shape), near = document.createElement('button');
+  near.type = 'button'; near.className = 'btn';
+  const rows = rowsOf(shape.cells);
+  near.append(pieceArt(rows), Object.assign(document.createElement('span'), { textContent: shape.name }));
+  near.addEventListener('click', () => b.click());
+  if (key !== 'pulsar') tray.append(near);
+  for (const piece of [b, near]) carryPiece(piece, { rows: () => rows, square: () => squares[1].getBoundingClientRect().left - squares[0].getBoundingClientRect().left, show: (at) => markSpots(at < 0 ? [] : pieceSquares(rows, at, SIZE)),
+    over: ({ clientX, clientY }) => { const at = document.elementsFromPoint(clientX, clientY).find((n) => squares.includes(/** @type {HTMLElement} */ (n))); return at ? squares.indexOf(/** @type {HTMLElement} */ (at)) : -1; },
+    ink: () => (document.body.matches('.vn-night, .vn-xmas') ? '#7FE9D8' : '#1C6E6A'), drop: (at) => { past.remember(); board.stamp(key, at); } });
   b.addEventListener('click', () => {
+    past.remember();
     board.stamp(key);
     visitToy('board');
     // A keyboard return can focus a corner. Zoom should still find the new pattern.

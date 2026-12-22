@@ -11,6 +11,7 @@ import { STAGES, LAST, MAX_PLAYERS, newWorld, tick, grow, mosaic, plant, scatter
 import { keptWorlds, keepWorld, forgetWorld, MAX_KEPT } from './garden-saves.js';
 import { GARDEN_DEMO, cellsFrom, nextGeneration, miniBoard } from './welcome.js';
 /** @typedef {ReturnType<typeof newWorld>} World a world, as world.js makes it */
+import { carryPiece, pieceArt, rowsOf, toolRow } from './board-tools.js';
 import { createGardenBoard, COLOURS, NIGHT_COLOURS, COLOUR_NAMES } from './garden-board.js';
 // The picture's words in the page's language, when the shell has them (shell.js pipSay); English otherwise.
 const say = (/** @type {string} */ text) => /** @type {{ pipSay?: (t: string) => string }} */ (globalThis).pipSay?.(text) ?? text;
@@ -34,13 +35,19 @@ let plantedNow = new Set();
 let keptId = null;
 let timer = 0;
 
-const board = createGardenBoard({ canvas: /** @type {HTMLCanvasElement} */ ($('board')), status: $('square-says'), onTap: (i) => {
-  if (timer) pause();
-  if (world.done) { says.textContent = world.stage < LAST ? 'This step is over. Grow the world to plant more!' : 'Your world is finished. Start a new one to plant again!'; return; }
-  world.cells[i] = world.cells[i] ? 0 : planter + 1;
-  world.gen = 0; // planting starts the step's generations again
-  show();
-} });
+const board = createGardenBoard({ canvas: /** @type {HTMLCanvasElement} */ ($('board')), status: $('square-says'), open: () => !world.done,
+  onPut: (i, on) => { if (timer) pause(); world.cells[i] = on ? planter + 1 : 0; world.gen = 0; show(); }, // planting starts the step's generations again
+  onUndo: (cells) => { if (timer) pause(); world.cells.set(cells); world.gen = 0; show(); },
+  onRefused: () => { says.textContent = world.stage < LAST ? 'This step is over. Grow the world to plant more!' : 'Your world is finished. Start a new one to plant again!'; } });
+const tools = toolRow({ t: (text) => text, take: (tool) => board.hand.take(tool), undo: () => board.undo(), zoom: (times) => board.hand.zoomBy(times), fit: () => board.hand.fit() });
+// Six seeds wait right under the board, near enough to drag (the whole sheet is further down).
+const tray = Object.assign(document.createElement('div'), { className: 'piece-tray' });
+tray.setAttribute('role', 'group');
+tray.setAttribute('aria-label', 'Hold and drag to draw. Drag a piece onto the board, or tap it.');
+$('board').after(tools.el, tray);
+/** Lets a seed or a shape be dragged onto the garden. @param {HTMLElement} button @param {readonly string[]} rows @param {(at: number) => void} drop */
+const carry = (button, rows, drop) => carryPiece(button, { rows: () => rows, square: () => board.square(), over: (e) => (world.done ? -1 : board.hand.squareAt(e)), show: (at) => board.mark(rows, at), drop,
+  ink: () => (document.body.matches('.vn-night, .vn-xmas') ? NIGHT_COLOURS : COLOURS)[planter] });
 
 const sizeWords = (/** @type {number} */ n) => `${n} by ${n} squares`;
 const seedHint = $('seed-hint').textContent, keepHint = $('kept-note').textContent;
@@ -50,6 +57,7 @@ function show() {
   const { generations } = STAGES[world.stage];
   board.show(world.size, world.cells, mosaic(world), `The garden: ${sizeWords(world.size)}, step ${world.stage + 1} of ${STAGES.length}`);
   progress.textContent = `Step ${world.stage + 1}/${STAGES.length} · ${world.size}×${world.size} · Generation ${world.gen}/${generations}`;
+  tools.large(world.size > 8);
   play.textContent = timer ? 'Pause' : 'Wake it up';
   play.classList.toggle('is-playing', !!timer);
   const finishHere = world.done && (document.activeElement === play || document.activeElement === $('step'));
@@ -114,6 +122,7 @@ growButton.addEventListener('click', () => {
 });
 $('surprise').addEventListener('click', () => {
   if (timer) pause();
+  board.remember();
   scatter(world, planter + 1, world.stage === 0 ? 0.3 : 0.08);
   world.gen = 0;
   says.textContent = 'Surprise! Wake it up to see what grows.';
@@ -146,10 +155,11 @@ $('bring-back').addEventListener('click', () => {
   visitToy('board');
 });
 
-/** Plants a drawing for the friend whose turn it is. @param {[number, number][]} shape */
-function plantShape(shape) {
+/** Plants a drawing for the friend whose turn it is. @param {[number, number][]} shape @param {number} [at] where its middle goes */
+function plantShape(shape, at) {
   if (timer) pause();
-  if (!plant(world, shape, planter + 1)) {
+  if (!world.done) board.remember();
+  if (!plant(world, shape, planter + 1, at)) {
     says.textContent = world.stage < LAST ? 'Grow the world to plant more!' : 'Start a new world to plant again!';
     visitToy('board');
     return false;
@@ -159,7 +169,9 @@ function plantShape(shape) {
 }
 for (const key of ['block', 'blinker', 'glider', 'toad']) {
   const b = shapeButton(SHAPES[key]);
-  b.addEventListener('click', () => { if (plantShape(SHAPES[key].cells)) { says.textContent = `A ${SHAPES[key].name.toLowerCase()} is planted. Wake it up!`; show(); visitToy('board'); } });
+  const planted = () => { says.textContent = `A ${SHAPES[key].name.toLowerCase()} is planted. Wake it up!`; show(); };
+  b.addEventListener('click', () => { if (plantShape(SHAPES[key].cells)) { planted(); visitToy('board'); } });
+  carry(b, rowsOf(SHAPES[key].cells), (at) => { if (plantShape(SHAPES[key].cells, at)) planted(); });
   $('shapes').append(b);
 }
 
@@ -210,15 +222,26 @@ seeds.forEach((animal, i) => {
   b.setAttribute('aria-label', i === 0 && year ? `Plant the ${animal.name}, this year’s animal` : `Plant the ${animal.name}`);
   b.innerHTML = animalSvg(animal.rows, 'seed-cells');
   b.append(Object.assign(document.createElement('span'), { className: 'seed-emoji', textContent: animal.emoji }));
-  b.addEventListener('click', () => {
-    if (!plantShape(cellsOf(animal.rows))) return;
+  /** @param {number} [at] */
+  const sow = (at) => {
+    if (!plantShape(cellsOf(animal.rows), at)) return;
     plantedNow.add(animal.key);
     b.classList.add('is-planted');
     $('seed-hint').textContent = `${animal.name} planted! Go back to the garden to wake it up.`;
     says.textContent = i === 0 && year ? `The ${animal.name} is this year’s animal! Wake it up to see it grow.` : `A ${animal.name} seed! Wake it up to see it grow.`;
     show();
-  });
+  };
+  b.addEventListener('click', () => sow());
+  carry(b, animal.rows, sow);
   $('seeds').append(b);
+  if (i < 6) {
+    const near = document.createElement('button');
+    near.type = 'button'; near.className = 'btn';
+    near.append(pieceArt(animal.rows), Object.assign(document.createElement('span'), { textContent: animal.name }));
+    near.addEventListener('click', () => sow());
+    carry(near, animal.rows, sow);
+    tray.append(near);
+  }
   // The opening offers the first four seeds (this year's animal first). Each is the same seed as on the sheet.
   if (i < 4) {
     const quick = document.createElement('button');
@@ -232,6 +255,7 @@ seeds.forEach((animal, i) => {
       // Bring the board and Wake it up into view together, above the bottom bar.
       $('play').scrollIntoView({ block: 'end', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     });
+    carry(quick, animal.rows, sow);
     $('quick-seeds').append(quick);
   }
 });

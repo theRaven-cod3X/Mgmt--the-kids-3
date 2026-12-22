@@ -122,3 +122,9 @@
 }
 .language-overlay::backdrop { background: #070B27c9; }
 .language-overlay > .btn { display: flex; margin-inline-start: auto; min-height: 44px; margin-bottom: .6rem; }
+
+/* The flag of a language (flags.js): in the top bar, the short list and the language pages. The name stands beside it. */
+.lingo-flag { display: inline-grid; place-items: center; }
+.lingo-flag svg { display: block; width: 100%; height: auto; border-radius: 2px; box-shadow: 0 0 0 1px #0006; }
+.lang-menu summary { gap: .45em; }
+.lang-menu summary .lingo-icon { flex: none; width: 1.65em; height: auto; }

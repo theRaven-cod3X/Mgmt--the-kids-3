@@ -23,6 +23,8 @@
 <link rel="stylesheet" href="shell.css">
 <link rel="stylesheet" href="pip-help.css">
 <link rel="stylesheet" href="youth-arcade.css">
+<link rel="stylesheet" href="board-tools.css">
+<link rel="stylesheet" href="shared-world.css">
 <link rel="stylesheet" href="night.css">
 <link rel="icon" href="wolf.svg" type="image/svg+xml">
 </head>
@@ -38,6 +40,12 @@
     </div>
   </div>
   <div class="pl-land" aria-hidden="true"></div>
+  <!-- The one world every age plays (shared-world.js). The page's own board waits under it. -->
+  <div id="shared-world"></div>
+  <header class="own-board">
+    <h2 id="own-title">Your own garden</h2>
+    <p class="soft">Plant freely here, with friends too. This garden is yours alone.</p>
+  </header>
   <section class="welcome welcome-back" id="welcome-back" aria-labelledby="back-title" hidden>
     <canvas class="kept-picture" id="back-picture" width="96" height="96" aria-hidden="true"></canvas>
     <div class="welcome-words">
@@ -169,6 +177,7 @@
 </main>
 <script type="module" src="shell.js"></script>
 <script type="module" src="kids.js"></script>
+<script type="module" src="our-world.js"></script>
 <script type="module" src="youth-arcade.js"></script>
 </body>
 </html>

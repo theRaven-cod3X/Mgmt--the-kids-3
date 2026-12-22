@@ -25,6 +25,7 @@ body.vn-xmas .place-card:hover { background: #356147; }
 body.vn-xmas .square.on { background: #2E9D5B; }
 body.vn-xmas .square.on::after { background: #356147; }
 body.vn-xmas.teens #board-map { background: linear-gradient(to right, #274D36 1px, transparent 1px), linear-gradient(#274D36 1px, transparent 1px), var(--sand); }
+body.vn-xmas.teens #board .square.is-spot { outline: 3px solid #616161; }
 body.vn-xmas .foot { border-top-color: #786A4A; }
 body.vn-xmas .kept-world.is-here { background: #1D3C29; }
 body.vn-xmas .book b { background: #FAEB36; color: #F4FCF7; }

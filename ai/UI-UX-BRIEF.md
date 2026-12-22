@@ -57,8 +57,8 @@ pages, journeys and readiness.
 | Address | Who it is for | Role | Served from |
 | --- | --- | --- | --- |
 | **malign.io**, www. | Everyone | **Mars, the crossroads.** Four dotted flight paths to Earth: Kids, Teens, Adults, Seniors. Also Pip's map (`map.html`, one island per age), Pip's journey (`roadmap.html`), Pip's heroes (`heroes.html`, `hero-*.html`), the muses (`muses.html`, `muse-*.html`), the music page (`music.html`, Saul's shrine), community | `crossroads/` |
-| **malign.me**, www. | Kids under 13 | **Pip's garden**: plant seeds and animals, watch them grow in steps (up to 6, 12, 24, 48 and 96 generations as the board doubles), keep a world on the device, play with friends by turns. Kids' talk corner: `kids-talk.html` | `playground/kids.html` |
-| **malign.tech**, www. | Teenagers 13 to 17 | **Pip's workshop**: a 16 by 16 board, prophecy on the device, twelve station puzzles, *Look inside* the code. Teens' talk corner: `teens-talk.html` | `playground/teens.html` |
+| **malign.me**, www. | Kids under 13 | **One shared world**, the same game as every other age (`shared-world.js`), and under it **Pip's garden**: plant seeds and animals, watch them grow in steps (up to 6, 12, 24, 48 and 96 generations as the board doubles), keep a world on the device, play with friends by turns. Kids' talk corner: `kids-talk.html` | `playground/kids.html` |
+| **malign.tech**, www. | Teenagers 13 to 17 | **One shared world**, and under it **Pip's workshop**: a 16 by 16 board, prophecy on the device, twelve station puzzles, *Look inside* the code. Teens' talk corner: `teens-talk.html` | `playground/teens.html` |
 | **malign.shop**, www. | The shop's door | *I'm a kid* / *I'm a grown-up* | `playground/shop.html` |
 | shop.malign.me, shop.malign.tech | Kids, teens | The shop with the **idea box only**: a postcard on the device, no price, no money word, no link to adults | `playground/shop.html` |
 | **gameoflife.digital**, www. | Adults 18+ | **The game** against Beep, the gallery, players, wallet and DAO, the little book, books, codes, community, forum and guide demos (`forum.html`, `wiki.html`), the 17 patrons (`patrons.html`, `patron-*.html`) | Node server, `public/` |
@@ -213,6 +213,10 @@ wide green *Next* on the right, and a locked arrow says what it waits for.
 
 ### Languages
 
+- **Flags:** every top bar shows the flag of the language in use (`public/flags.js`, copied by `scripts/shared-world.mjs`).
+- **Drawing (`public/board-tools.js`).** Every board draws the same way: hold and drag with the pencil, erase, undo, drag a piece onto the board, pinch to zoom. A piece can always be tapped instead, and every tool is a button, so nothing needs dragging. Use these functions for a new board; do not write another set of pointer rules.
+  In a list the language's own name always stands beside its flag. On Pip's other sites the choice is kept only in that
+  browser (`pip.language`) and only after a tap.
 - The game (gameoflife.digital) speaks **English and 34 other languages** (35 human languages, plus four animal ones:
   Meow, Woof, Hiss, Squeak), with right-to-left layout. Every new English sentence in the game goes into all 34 in
   `public/i18n.js`; `node scripts/untranslated.mjs` must say **0 waiting**. Check that words fit at 320 and 360 px.

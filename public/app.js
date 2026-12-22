@@ -4,6 +4,8 @@ import { preferredLanguages } from './boot.js';
 import { pageTurns } from './page-turn.js';
 import { journey } from './journey.js';
 import { languagePicker, languageMark } from './language-picker.js';
+import { PIECES, sharedWorld } from './shared-world.js';
+import { carryPiece, pieceArt, pieceSquares, stepsBack, toolRow } from './board-tools.js';
 import { checkGame } from './fair-play.js';
 import { N, step, place, population, createWorld, createPreview, mosaic, newGameId, placeContinued, sizes, generationLimit, replayCap, MAX_LEVEL, colorOf, fromDigits, endState, shrinkLevels } from './life.js';
 import { nextSquare, zoomBoard } from './zoomboard.js';
@@ -1051,7 +1053,7 @@ function drawFab() {
 const HUD_TIPS = () => ({
   [t('New game')]: t('Start a new game from the beginning.'), [t('End game')]: t('Leave this game and go back home.'), [t('Log out')]: t('Leave this player, so someone else can play.'),
   [t('Wake it up')]: t('Run your drawing on its own, to see what it does.'), [t('Next square')]: t('Go on to the bigger square.'), [t('Done drawing')]: t('Put both drawings on the big board.'),
-  [t('Back')]: t('Go back one step.'), [t('Random')]: t('Fill the square with random cells.'), [t('Erase')]: t('Clear every cell in this square.'), [t('Cancel')]: t('Stop this game and go home.'),
+  [t('Back')]: t('Go back one step.'), [t('Random')]: t('Fill the square with random cells.'), [t('Clear')]: t('Clear every cell in this square.'), [t('Cancel')]: t('Stop this game and go home.'),
   [t('Stop')]: t('Stop the run and go back to drawing.'), [t('Life continues')]: t('Your prophecy: life on the board goes on.'), [t('Life dies out')]: t('Your prophecy: every cell will be gone.'),
   [t('Skip to the end')]: t('Jump straight to how the world ends.'), [t('Watch it again')]: t('Play the whole game again from the start.'), [t('Gallery')]: t('See everyone’s mosaics.'),
 });
@@ -1068,7 +1070,7 @@ function runTour(route, { brief = false } = {}) {
   const guide = (element, title, key) => step(element, title, t(handbookText(key)));
   const drawing = [
     step('.boardwrap', t('The board'), t('Tap squares to bring them to life. On big boards, drag to draw and pinch with two fingers to zoom.')),
-    step('.board-tools', t('Round tools'), t('Random fills the square for you. Erase clears it.')),
+    step('.board-tools', t('Round tools'), t('Random fills the square for you. Clear empties it.')),
     step('.playpad', t('Wake it up'), t('Run your drawing on its own, to see what it does before you go on.')),
     guide('.btn.arrow.next', t('Next level'), 'bar.next'),
     guide('.btn.arrow.prev', t('Previous level'), 'bar.prev'),
@@ -1193,7 +1195,7 @@ const boardName = (me) => publicIdentity(me).handle;
 /**
  * The game in progress: one at a time on this device.
  * @typedef {object} GameState
- * @property {string} screen 'opponent', 'pick', 'worlds', 'draw8', 'draw16', 'predict' or 'result'
+ * @property {string} screen 'opponent', 'shared', 'pick', 'worlds', 'draw8', 'draw16', 'predict' or 'result'
  * @property {Versus | null} versus the other player's board and prophecy, when playing against a human
  * @property {import('./duel.js').Foe | null} foe Pip's side, when he is the opponent on the board
  * @property {boolean | null} lead who was ahead at the last look, while the world runs
@@ -1216,7 +1218,7 @@ const boardName = (me) => publicIdentity(me).handle;
 /** @type {GameState} */
 const game = { screen: 'opponent', versus: null, foe: null, lead: null, small: new Uint8Array(64), big: new Uint8Array(256), guess: null, run: null, timer: undefined, live: null, last: null,
   hint: { draw8: null, draw16: null }, preview: null, played: 0, replaying: false, paused: false,
-  level: 0, parent: null, rival: 'pip' }; // level: 0 for a new world, 1 and up for a continued one; parent: the world it grows from; rival: the opponent last chosen
+  level: 0, parent: null, rival: 'shared' }; // level: 0 for a new world, 1 and up for a continued one; parent: the world it grows from; rival: the opponent last chosen
 // versus: the other player's finished game when playing against a human, otherwise null // foe: Pip's squares and prophecy, otherwise null (playing Beep) // hint: what each drawing did on its own; preview: the one running now
 let nextMark = Math.floor(Math.random() * MARKS); // the player's block style: the next one in every new match
 let boardTab = 'arcade'; // which leaderboard is showing: Pip's games first, then the four Life boards
@@ -1229,6 +1231,9 @@ let askingAge = false; // the practice page is showing its one age question befo
 let practiceAt = ''; // a section of the practice page to open at (after the age question)
 /** @type {PracticeRound | null} Retain the drawing during presentation changes on the same page. */
 let practiceRound = null;
+// The team colours on the shared world's dark board, each at least 3 to 1 against it.
+/** @type {Record<string, string>} */
+const SHARED_COLORS = { red: '#FF8F8F', green: '#7CEBBF', blue: '#93C8FF' };
 let disposePage = () => {};
 const returning = store.creditsSeen(); // completing the film does not make this a return visit
 let bookPage = 0; // the page open in the little book
@@ -1459,7 +1464,7 @@ function chrome(route) {
   // Keep the drawer short. Every group, sample and native name is searchable one level down.
   const quickLanguages = [...new Set([language(), 'en', ...preferredLanguages(navigator.languages, navigator.language)])].slice(0, 4);
   const languageMenu = /** @type {HTMLDetailsElement} */ (el('details', { class: 'lang-menu' }, [
-    el('summary', { 'aria-label': t('Language') + ': ' + LANGUAGES[language()], title: t('Language') }, [el('span', { class: 'full', text: LANGUAGES[language()] }), el('span', { class: 'short', 'aria-hidden': 'true', text: (isAnimal(language()) ? LANGUAGES[language()] : language()).slice(0, 3).toUpperCase() })]),
+    el('summary', { 'aria-label': t('Language') + ': ' + LANGUAGES[language()], title: t('Language') }, [languageMark(language()), el('span', { class: 'full', text: LANGUAGES[language()] }), el('span', { class: 'short', 'aria-hidden': 'true', text: (isAnimal(language()) ? LANGUAGES[language()] : language()).slice(0, 3).toUpperCase() })]),
     el('div', { class: 'lang-list' }, [
       ...quickLanguages.map(code => el('button', { type: 'button', lang: isAnimal(code) ? 'en' : code,
         'aria-pressed': String(code === language()), onclick: () => chooseLanguage(code) },
@@ -2719,13 +2724,14 @@ const pages = {
       // Who to play against: three cards with a drawing each. The last choice is remembered, so the green arrow is
       // ready at once; the cards only choose, the arrow goes on, like everywhere else in a game.
       /** @type {Record<string, () => void>} */
-      const ways = { pip: () => { faceOnBoard(true); screen('draw8'); }, beep: () => { faceOnBoard(false); screen('draw8'); }, human: () => { faceOnBoard(false); screen('pick'); }, world: () => screen('worlds') };
-      if (!ways[game.rival]) game.rival = 'pip';
+      const ways = { shared: () => screen('shared'), pip: () => { faceOnBoard(true); screen('draw8'); }, beep: () => { faceOnBoard(false); screen('draw8'); }, human: () => { faceOnBoard(false); screen('pick'); }, world: () => screen('worlds') };
+      if (!ways[game.rival]) game.rival = 'shared';
       const bar = () => setHud([arrow('prev', t('Back'), () => {}, { disabled: true }),
-        arrow('next', t('Next'), () => ways[game.rival](), { ready: true, where: game.rival === 'beep' || game.rival === 'pip' ? t('Draw on the small square') : t('Choose a board') })]);
+        arrow('next', t('Next'), () => ways[game.rival](), { ready: true, where: ['shared', 'beep', 'pip'].includes(game.rival) ? t('Draw on the small square') : t('Choose a board') })]);
       const me = /** @type {Player} */ (store.current()), tally = score(me), played = pipMatches(me);
       const rivals = pickGroup({ label: t('Who do you play against?'), value: game.rival, options: [
-        { value: 'pip', picture: pipFace('', PIP_COLOR), tag: t('The main game'), title: PIP_NAME, text: t('Pip draws on your board too, with no more squares than you, and makes his own prophecy.'),
+        { value: 'shared', art: 'earth', tag: t('The main game'), title: t('One shared world'), text: t('A new world every Monday, the same start for every age. Beat Pip, then grow it to a planet.') },
+        { value: 'pip', picture: pipFace('', PIP_COLOR), title: PIP_NAME, text: t('Pip draws on your board too, with no more squares than you, and makes his own prophecy.'),
           note: played.games ? t('Wins against {ai}: {w} of {n} games.', { ai: PIP_NAME, w: played.wins, n: played.games }) : '' },
         { value: 'beep', art: 'beep', title: t('{ai}, the AI', { ai: AI_NAME }), text: t('{ai} always takes the other side.', { ai: AI_NAME }),
           note: tally.games ? t('Wins against {ai}: {w} of {n} games.', { ai: AI_NAME, w: tally.wins, n: tally.games }) : '' },
@@ -2742,6 +2748,7 @@ const pages = {
         ]),
       ], 'step');
     }
+    if (s === 'shared') return playShared();
     if (s === 'pick') return pickBoard();
     if (s === 'worlds') return pickWorld();
     const { small: sSize, big: bSize, board: worldSize } = sizes(game.level), growing = !!game.parent;
@@ -3958,6 +3965,53 @@ function pickBoard() {
   return column([roundHead(stepper(0, t('A human'))), el('h1', { text: t('Choose a board') }), note, grid]);
 }
 
+// ---------- the one shared world ----------
+// The same game as in Pip's garden and workshop (shared-world.js), with this player's colour. Where they are in it is
+// held for this visit only; the finished match is kept with their games like any match against Pip.
+/** @type {{ player: string, state: import('./shared-world.js').SharedState } | null} */
+let sharedPlace = null;
+function playShared() {
+  const me = /** @type {Player} */ (store.current()), slow = store.slow();
+  let placed = false; // the first bar goes up with the page itself
+  const shared = sharedWorld({
+    view: slow ? 'seniors' : 'adults', t, calm, announce, you: SHARED_COLORS[teamOf(me) || 'blue'], color: colorOf(teamOf(me)),
+    state: sharedPlace?.player === me.id ? sharedPlace.state : null,
+    onState: (state) => { sharedPlace = { player: me.id, state }; },
+    onMatch: ({ small, big, foe, guess, run }) => {
+      if (store.current() !== me) return;
+      // Kept through the same steps as a match on the drawing board, which then starts empty again.
+      Object.assign(game, { small: small.slice(), big: big.slice(), foe, guess, run, level: 0, parent: null, versus: null });
+      keepGame();
+      Object.assign(game, { run: null, last: null, guess: null });
+      freshWorld();
+    },
+    bar: ({ back, next }) => {
+      setHud([arrow('prev', t('Back'), back || (() => screen('opponent')), { where: back ? '' : t('Who do you play against?') }),
+        next ? arrow('next', next.label, next.press, { disabled: !next.ready, ready: next.ready }) : null]);
+      if (!placed) return; // later changes go straight into the bar, so the board stays as it is
+      const [prev, on] = hudActions;
+      $('hud').replaceChildren(prev, el('div', { class: 'hud-centre' }), on || el('span', { class: 'arrow-slot', 'aria-hidden': 'true' }));
+      tipHud();
+    },
+    // Only an adult who has connected a wallet can let the computer look for the big steps, as the miners do.
+    ...(isAdult(me) && me.wallet && typeof Worker !== 'undefined' ? { search: searchNumber } : {}),
+  });
+  const previous = disposePage;
+  disposePage = () => { shared.stop(); previous(); };
+  placed = true;
+  return el('div', { class: 'column shared-page' }, [shared.el,
+    isAdult(me) && me.wallet ? el('p', { class: 'soft small', text: t('The practice chain grows its worlds by these same rules, with test coins only. Here nothing is sent and nothing is paid.') }) : null]);
+}
+/** @type {NonNullable<import('./shared-world.js').SharedOptions['search']>} */
+function searchNumber(puzzle, tried, found, failed) {
+  let count = 0;
+  const worker = new Worker(new URL('./world-search.js', import.meta.url), { type: 'module' });
+  worker.onmessage = ({ data }) => { tried(++count); if (data.ok) found(data.number); };
+  worker.onerror = () => failed();
+  worker.postMessage(puzzle);
+  return () => worker.terminate();
+}
+
 // ---------- game helpers ----------
 // Choosing an outcome is reversible. Only the separate Play action starts a scored run.
 function forecastChoices() {
@@ -4027,13 +4081,13 @@ function drawScreen({ cells, size, step: stepLabel, title, text, next, density, 
   if (key === 'draw8' && !running && !hint) firstTour();
   const tools = running ? null : el('div', { class: 'board-tools' }, [
     drawing?.zoom || null,
-    toolButton('🎲', t('Random'), () => { game.hint[key] = null; randomize(cells, density); }, 'tool-random'),
-    toolButton('🧽', t('Erase'), () => { cells.fill(0); game.hint[key] = null; render(); }, 'tool-erase'),
+    toolButton('🎲', t('Random'), () => { stepsOf(cells).remember(); game.hint[key] = null; randomize(cells, density); }, 'tool-random'),
+    toolButton('🧽', t('Clear'), () => { stepsOf(cells).remember(); cells.fill(0); game.hint[key] = null; render(); }, 'tool-erase'),
   ]);
   const note = running && game.foe ? t('Pip draws on your board too, with no more squares than you, and makes his own prophecy.') : running ? t('Your drawing runs alone. Press Stop to go back and add or change cells before the next round.')
     : hint ? t('It will meet your other drawing on the big board, so this is only a hint.') : text;
   return twoColumns([roundHead(stepper(key === 'draw8' ? 1 : 2, stepLabel)), el('h1', { text: title }), status, el('p', { class: 'small', text: note })],
-    el('div', { class: 'board-col' }, [view?.el || drawing?.el || null, tools]));
+    el('div', { class: 'board-col' }, [view?.el || drawing?.el || null, drawing?.tools || null, tools]));
 }
 // The bar under a finished game: the gallery on the left, watching it again in the middle, a new game on the right.
 const resultBar = () => [arrow('prev', t('Gallery'), () => go('gallery'), { icon: 'grid', where: t('See everyone’s mosaics.') }),
@@ -4118,6 +4172,36 @@ const cellName = (row, column, on) => `${t('Row {r}, column {c}', { r: row, c: c
 const boardCursor = new WeakMap();
 /** @type {WeakSet<Uint8Array>} */
 const magnified = new WeakSet();
+/** @type {WeakMap<Uint8Array, ReturnType<typeof stepsBack>>} */
+const boardSteps = new WeakMap();
+/** @type {import('./board-tools.js').Tool} what a finger does on the drawing boards */
+let handTool = 'pencil';
+/** The steps back on one drawing. A step back lets go of its hint, like any other change. @param {Uint8Array} cells */
+function stepsOf(cells) {
+  let steps = boardSteps.get(cells);
+  if (!steps) boardSteps.set(cells, steps = stepsBack(() => cells, (then) => { cells.set(then); game.hint[game.screen] = null; render(); }));
+  return steps;
+}
+/** Pencil, eraser and undo, and the ready-made pieces: tap one, or drag it onto the board.
+ * @param {Uint8Array} cells @param {number} size @param {{ over: (e: { clientX: number, clientY: number }) => number, square: () => number, mark: (squares: readonly number[]) => void }} board */
+function drawingTools(cells, size, board) {
+  const steps = stepsOf(cells);
+  const row = toolRow({ t, take: (tool) => { handTool = tool; }, undo: () => { steps.undo(); } });
+  row.movable(size > 16); row.pick('pencil');
+  /** @param {readonly string[]} rows @param {number} at */
+  const drop = (rows, at) => { steps.remember(); for (const i of pieceSquares(rows, at, size)) cells[i] = 1; game.hint[game.screen] = null; render(); };
+  const tray = el('div', { class: 'piece-tray', role: 'group', 'aria-label': t('Hold and drag to draw. Drag a piece onto the board, or tap it.') }, PIECES.map(({ name, rows }) => {
+    const b = el('button', { class: 'btn', type: 'button', 'data-focus': 'piece-' + name, onclick: () => {
+      // A tap finds free squares near the middle.
+      const middle = (size >> 1) * size + (size >> 1);
+      const spots = [...cells.keys()].sort((a, c) => Math.hypot((a % size) - size / 2, Math.floor(a / size) - size / 2) - Math.hypot((c % size) - size / 2, Math.floor(c / size) - size / 2));
+      drop(rows, spots.find((at) => pieceSquares(rows, at, size).every((i) => [-size - 1, -size, -size + 1, -1, 0, 1, size - 1, size, size + 1].every((d) => !cells[(i + d + size * size) % (size * size)]))) ?? middle);
+    } }, [pieceArt(rows), el('span', { text: t(name) })]);
+    carryPiece(b, { rows: () => rows, square: board.square, over: board.over, show: (at) => board.mark(at < 0 ? [] : pieceSquares(rows, at, size)), drop: (at) => drop(rows, at), ink: () => TEAM_COLORS[teamOf(store.current()) || 'blue'] });
+    return b;
+  }));
+  return el('div', { class: 'draw-tools' }, [row.el, tray, el('p', { class: 'soft small', text: t('Hold and drag to draw. Drag a piece onto the board, or tap it.') })]);
+}
 // A drawing board. Touch and mouse: tap a square to switch it, or drag across squares to paint them all the same way.
 // Two fingers pinch to zoom and move the zoomed board. Keyboard: the board is one stop for Tab; the arrows move
 // from square to square (Home and End: the start and end of the row), Space or Enter switches the square. Every
@@ -4128,8 +4212,8 @@ function drawingBoard(cells, size, onChange = () => {}, his = null) {
   if (size > 16) { // big drawings: fixed-size squares on a canvas you can pinch, move and drag across
     const canvas = zoomBoard({ size, cells, editable: true, colors: { 1: color }, label: t('{n} by {n} drawing board', { n: size }), scale: store.slow() ? 1.4 : 1,
       keys: t('Arrow keys move, Space switches a square, plus and minus zoom.'), say: (x, y, on) => announce(cellName(y + 1, x + 1, on)),
-      onChange: () => { buzz(4); onChange(); } });
-    return { el: canvas.el, zoom: null };
+      tool: () => handTool, remember: () => stepsOf(cells).remember(), onChange: () => { buzz(4); onChange(); } });
+    return { el: canvas.el, zoom: null, tools: drawingTools(cells, size, { over: canvas.squareAt, square: canvas.square, mark: canvas.mark }) };
   }
   let at = boardCursor.get(cells) ?? 0;
   const board = el('div', { class: `board s${size}` + markClass(), role: 'group', 'aria-label': t('{n} by {n} drawing board', { n: size }) + '. ' + t('Arrow keys move, Space switches a square, plus and minus zoom.'), style: `--on:${color};--enlarged:${size * 52}px` });
@@ -4175,7 +4259,7 @@ function drawingBoard(cells, size, onChange = () => {}, his = null) {
     const pips = !on && !!his?.[i];
     const cell = el('button', { class: 'cell' + (pips ? ' on c' + PIP_CELL : (on ? ' on' : '') + (game.foe ? ' c' + colorOf(teamOf(store.current())) : '')), type: 'button', tabindex: i === at ? 0 : -1, 'data-focus': `cell-${size}-${i}`, 'aria-pressed': String(!!on), 'aria-label': cellName(row, column, !!on || pips) + (pips ? ', ' + PIP_NAME : ''),
       onfocus: () => { if (at !== i) moveTo(i, false); },
-      onclick: () => { if (dragged) { dragged = false; return; } setSquare(i, cells[i] ^ 1); } });
+      onclick: (/** @type {Event} */ e) => { if (dragged && /** @type {MouseEvent} */ (e).detail) { dragged = false; return; } stepsOf(cells).remember(); setSquare(i, handTool === 'eraser' ? 0 : cells[i] ^ 1); } });
     squares.push(cell);
     board.append(cell);
   });
@@ -4216,7 +4300,7 @@ function drawingBoard(cells, size, onChange = () => {}, his = null) {
     }
     if (pointers.size > 2) return;
     const i = squareAt(e.clientX, e.clientY);
-    paint = i < 0 ? null : { value: cells[i] ^ 1, start: i, last: i, moved: false };
+    paint = i < 0 ? null : { value: handTool === 'eraser' ? 0 : 1, start: i, last: i, moved: false };
   });
   board.addEventListener('pointermove', (e) => {
     if (!pointers.has(e.pointerId)) return;
@@ -4231,7 +4315,7 @@ function drawingBoard(cells, size, onChange = () => {}, his = null) {
     if (!paint) return;
     const i = squareAt(e.clientX, e.clientY);
     if (i < 0 || i === paint.last) return;
-    if (!paint.moved) { paint.moved = true; setSquare(paint.start, paint.value); }
+    if (!paint.moved) { paint.moved = true; stepsOf(cells).remember(); setSquare(paint.start, paint.value); }
     setSquare(i, paint.value);
     paint.last = i;
   });
@@ -4239,6 +4323,10 @@ function drawingBoard(cells, size, onChange = () => {}, his = null) {
   const lift = (e) => {
     pointers.delete(e.pointerId);
     if (paint?.moved) dragged = true;
+    else if (paint && e.type === 'pointerup' && e.pointerType !== 'mouse') { // a finger's tap: not every browser sends a click after an earlier drag
+      dragged = true;
+      stepsOf(cells).remember(); setSquare(paint.start, handTool === 'eraser' ? 0 : cells[paint.start] ^ 1);
+    }
     paint = null;
     if (pointers.size < 2) pinch = null;
     if (pinch === null && pointers.size === 1) dragged = true; // the finger left after a pinch: no tap
@@ -4253,7 +4341,9 @@ function drawingBoard(cells, size, onChange = () => {}, his = null) {
     }
   });
   magnify(magnified.has(cells));
-  return { el: frame, zoom };
+  const tools = drawingTools(cells, size, { over: (e) => squareAt(e.clientX, e.clientY), square: () => board.getBoundingClientRect().width / size,
+    mark: (spots) => squares.forEach((square, i) => square.classList.toggle('is-spot', spots.includes(i))) });
+  return { el: frame, zoom, tools };
 }
 // ---------- read aloud: what a screen reader hears while a board runs ----------
 // One quiet line, hidden from the eye, that screen readers read when it changes: the generation and how many cells
@@ -4411,6 +4501,15 @@ function prophesy(guess) {
 
 function finish() {
   clearInterval(game.timer);
+  const { record, match, shown, run } = keepGame();
+  const good = match ? match.won !== false : game.versus ? duel(shown).won !== false : record.right;
+  sound.verdict(good);
+  buzz(good ? [30, 60, 30] : [120]);
+  render();
+  announce(`${match ? (match.won ? t('You won') : outcomeLabel(record)) : game.versus ? duel(shown).text : record.right ? t('Yes, you’re right.') : t('{ai} won', { ai: AI_NAME })} ${t('The world ended after {g} generations with {n} cells alive.', { g: run.gen, n: population(run.board) })}`);
+}
+/** Puts the finished game with the player's games on this device: its record, its facts and its stickers. */
+function keepGame() {
   const me = /** @type {Player} */ (store.current()), run = /** @type {World} */ (game.run); // a world finishes only for a player
   const small = game.small.join(''), big = game.big.join('');
   const levels = mosaic(run);
@@ -4437,11 +4536,7 @@ function finish() {
   const before = score(me);
   me.games.unshift(record); me.games = me.games.slice(0, 50); store.save();
   if (!record.versus) pipNotes(me, before, record);
-  const good = match ? match.won !== false : game.versus ? duel(shown).won !== false : record.right;
-  sound.verdict(good);
-  buzz(good ? [30, 60, 30] : [120]);
-  render();
-  announce(`${match ? (match.won ? t('You won') : outcomeLabel(record)) : game.versus ? duel(shown).text : record.right ? t('Yes, you’re right.') : t('{ai} won', { ai: AI_NAME })} ${t('The world ended after {g} generations with {n} cells alive.', { g: run.gen, n: population(run.board) })}`);
+  return { record, match, shown, run };
 }
 
 // Playback and leaving a round never imply permission to publish it.
@@ -4511,7 +4606,7 @@ function newGame() {
   freshWorld(); game.hint = { draw8: null, draw16: null }; game.run = null; game.last = null; game.versus = null; game.screen = 'opponent';
   go('play');
 }
-function resetGame() { clearInterval(game.timer); freshWorld(); game.hint = { draw8: null, draw16: null }; game.preview = null; game.run = null; game.last = null; game.guess = null; game.versus = null; game.rival = 'pip'; game.screen = 'opponent'; }
+function resetGame() { clearInterval(game.timer); freshWorld(); game.hint = { draw8: null, draw16: null }; game.preview = null; game.run = null; game.last = null; game.guess = null; game.versus = null; game.rival = 'shared'; game.screen = 'opponent'; sharedPlace = null; }
 function endGame() { settleRun(); game.screen = 'opponent'; game.versus = null; game.foe = null; game.run = null; game.last = null; head('jump'); go('home'); }
 
 // ---------- invited boards ----------

@@ -101,7 +101,9 @@ test('these pages keep nothing and send nothing', () => {
     // (garden-saves.js), and the shell keeps the word night or cream after a tap on its moon and sun button
     const words = name === 'playground/garden-saves.js' || /^(crossroads|playground)\/shell\.js$/.test(name) ? [] : ['localStorage'];
     for (const word of [...words, 'sessionStorage', 'indexedDB', 'document.cookie', 'fetch(', 'XMLHttpRequest', 'sendBeacon', 'WebSocket', 'EventSource', 'serviceWorker', 'navigator.geolocation', 'getUserMedia', 'import(']) {
-      assert.equal(text.includes(word), false, `${name} uses ${word}`);
+      // a type in a /** comment */ names another file with import('…') and loads nothing
+      const code = word === 'import(' ? text.replace(/\/\*\*[\s\S]*?\*\//g, '') : text;
+      assert.equal(code.includes(word), false, `${name} uses ${word}`);
     }
     // nothing is loaded from anywhere else: no outside script, stylesheet, picture or font
     for (const m of text.matchAll(/(?:src|href)="([^"]+)"/g)) {

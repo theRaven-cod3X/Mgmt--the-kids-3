@@ -747,10 +747,10 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
     for (const entrance of ['malign.io', 'malign.shop, www.malign.shop']) {
       assert.match(blocks.get(entrance), /redir @go_books "https:\/\/malign\.io\/#books" 302/);
     }
-    const shared = ['playground.css', 'night.css', 'christmas.css', 'shell.js', 'shell.css', 'navigation.js', 'pip-help.js', 'pip-help.css', 'screens.js', 'ring.svg', 'wolf.svg', 'flight.svg', 'season.js', 'life-toy.js', 'site-words.js', 'fredoka.woff2', 'nunito.woff2', 'berkshire.woff2', 'book-covers.webp', 'words-*.js'];
+    const shared = ['playground.css', 'night.css', 'christmas.css', 'shell.js', 'shell.css', 'navigation.js', 'flags.js', 'pip-help.js', 'pip-help.css', 'screens.js', 'ring.svg', 'wolf.svg', 'flight.svg', 'season.js', 'life-toy.js', 'site-words.js', 'fredoka.woff2', 'nunito.woff2', 'berkshire.woff2', 'book-covers.webp', 'words-*.js'];
     const hosts = {
-      'malign.me, www.malign.me': ['kids', 'og-kids.jpg', 'kids-talk.html', 'pip-books.html', 'pip-riddle.js', 'pip-riddle.css', 'animals.js', 'world.js', 'garden-board.js', 'garden-saves.js', 'welcome.js', 'youth-arcade.js', 'youth-arcade.css'],
-      'malign.tech, www.malign.tech': ['teens', 'og-teens.jpg', 'teens-talk.html', 'stations.js', 'welcome.js', 'youth-arcade.js', 'youth-arcade.css'],
+      'malign.me, www.malign.me': ['kids', 'og-kids.jpg', 'our-world.js', 'board-tools.js', 'board-tools.css', 'shared-world.js', 'shared-world.css', 'world-rules.js', 'life.js', 'duel.js', 'kids-talk.html', 'pip-books.html', 'pip-riddle.js', 'pip-riddle.css', 'animals.js', 'world.js', 'garden-board.js', 'garden-saves.js', 'welcome.js', 'youth-arcade.js', 'youth-arcade.css'],
+      'malign.tech, www.malign.tech': ['teens', 'og-teens.jpg', 'our-world.js', 'board-tools.js', 'board-tools.css', 'shared-world.js', 'shared-world.css', 'world-rules.js', 'life.js', 'duel.js', 'teens-talk.html', 'stations.js', 'welcome.js', 'youth-arcade.js', 'youth-arcade.css'],
       'malign.shop, www.malign.shop': ['shop', 'og-shop.jpg'],
       'shop.malign.me': ['ideas', 'animals.js'],
       'shop.malign.tech': ['ideas', 'animals.js'],

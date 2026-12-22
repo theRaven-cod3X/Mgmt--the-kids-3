@@ -406,10 +406,12 @@
   "crossroads/music.js",
   "crossroads/navigation.js",
   "crossroads/shell.js",
+  "playground/kids.html",
   "playground/kids.js",
   "playground/life-toy.js",
   "playground/navigation.js",
   "playground/shell.js",
+  "playground/teens.html",
   "playground/teens.js"
  ],
  "Stop the round at once": [
@@ -725,7 +727,9 @@
   "crossroads/family.js"
  ],
  "Undo": [
-  "crossroads/family.html"
+  "crossroads/family.html",
+  "playground/kids.html",
+  "playground/teens.html"
  ],
  "Every heart is a gift. Nobody owes one back.": [
   "crossroads/family.html"
@@ -1011,6 +1015,7 @@
   "crossroads/muse-tayo.html",
   "crossroads/music.html",
   "crossroads/zodiac-game.js",
+  "playground/kids.html",
   "playground/teens.html",
   "shop-adults/catalogue.js"
  ],
@@ -1372,9 +1377,6 @@
  "Nose": [
   "crossroads/index.html"
  ],
- "Skip build and choose an age →": [
-  "crossroads/index.html"
- ],
  "How old are you?": [
   "crossroads/crossroads.js",
   "crossroads/index.html"
@@ -1497,8 +1499,10 @@
   "crossroads/arcade.js",
   "crossroads/index.html",
   "crossroads/shell.js",
+  "playground/kids.html",
   "playground/kids.js",
   "playground/shell.js",
+  "playground/teens.html",
   "playground/teens.js"
  ],
  "Step by step": [
@@ -4566,7 +4570,9 @@
  ],
  "Try again": [
   "crossroads/zodiac-game.js",
-  "playground/pip-riddle.js"
+  "playground/kids.html",
+  "playground/pip-riddle.js",
+  "playground/teens.html"
  ],
  "Done": [
   "crossroads/journey.js",
@@ -4574,7 +4580,9 @@
   "crossroads/zodiac-game.js"
  ],
  "You won": [
-  "crossroads/zodiac-game.js"
+  "crossroads/zodiac-game.js",
+  "playground/kids.html",
+  "playground/teens.html"
  ],
  "Score": [
   "crossroads/zodiac-game.js",
@@ -4992,7 +5000,8 @@
  ],
  "Grow the world": [
   "playground/kids.html",
-  "playground/kids.js"
+  "playground/kids.js",
+  "playground/teens.html"
  ],
  "One step": [
   "crossroads/music.js",
@@ -5927,6 +5936,7 @@
   "playground/teens.html"
  ],
  "Zoom in": [
+  "playground/kids.html",
   "playground/teens.html",
   "playground/teens.js"
  ],
@@ -5954,6 +5964,7 @@
   "crossroads/family.js",
   "crossroads/music.js",
   "playground/ideas.html",
+  "playground/kids.html",
   "playground/teens.html"
  ],
  "Speed": [
@@ -6108,6 +6119,7 @@
   "playground/teens.js"
  ],
  "Spaceship": [
+  "playground/kids.html",
   "playground/life-toy.js",
   "playground/teens.html"
  ],
@@ -6117,6 +6129,7 @@
  ],
  "R-pentomino": [
   "crossroads/music.js",
+  "playground/kids.html",
   "playground/life-toy.js",
   "playground/teens.html"
  ],
@@ -6156,6 +6169,8 @@
   "playground/teens.js"
  ],
  "Fit board": [
+  "playground/kids.html",
+  "playground/teens.html",
   "playground/teens.js"
  ],
  "Swipe to pan.": [
@@ -6770,9 +6785,13 @@
   "playground/youth-arcade.js"
  ],
  "alive": [
+  "playground/kids.html",
+  "playground/teens.html",
   "playground/youth-arcade.js"
  ],
  "empty": [
+  "playground/kids.html",
+  "playground/teens.html",
   "playground/youth-arcade.js"
  ],
  "Generation {g}: {n} cells alive.": [
@@ -6804,5 +6823,252 @@
  ],
  "Flappy Rocket": [
   "shop-adults/catalogue.html"
+ ],
+ "One shared world": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Day {0} of {1}": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Generation {0} of {1}": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "That did not work. Try again.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "It stays awake": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Life continues": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "It falls asleep": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Life dies out": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Now the bigger square": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Draw on the small square": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Your first drawing waits beside it. Pip adds orange squares of his own, never more than you.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "This week everyone gets the same start, at every age. Tap squares to change it.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Random": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "What will happen?": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Pip’s orange squares joined yours. Will anything still be awake after {0} days?": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Pip’s orange squares joined yours. Will anything be alive after {0} generations?": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Pip has already made his guess.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Watching it play out": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "A square lives on with two or three neighbours. An empty one with exactly three comes alive.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "It must still be changing after {0} generations.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Skip to the end": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "You guessed it!": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "What a surprise!": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "It’s a draw": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Your world is awake after {0} days.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Your world fell asleep. Draw more squares and try again.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "The whole planet is too big to grow by hand. Only one bag in thousands lasts that long.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "New game": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Pick a bag of seeds": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Which bag keeps your world awake for {0} days? That is nine times as long.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Your world lived for {0} generations. On the bigger board it must still be changing after nine times as many: {1}.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Bag {0}": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Your world is still changing after {0} generations.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "It went quiet": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Now it only repeats itself. Another bag may last longer.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Try another bag": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "An earlier world": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "A later world": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Each step is twice as wide. The number says how many days a world can live there.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Each step is twice as wide. The number says how many generations a world can live there.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "{0} by {1} drawing board": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Seed": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Patch": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Meadow": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Island": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Continent": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Planet": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "World {0} · {1}": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Row {0}, column {1}, {2}": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Pip won": [
+  "playground/teens.html"
+ ],
+ "You": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Your own garden": [
+  "playground/kids.html"
+ ],
+ "Plant freely here, with friends too. This garden is yours alone.": [
+  "playground/kids.html"
+ ],
+ "Practice board": [
+  "playground/teens.html"
+ ],
+ "Try patterns and puzzles here before you play in the shared world.": [
+  "playground/teens.html"
+ ],
+ "Turn the pieces": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Hold and drag to draw. Drag a piece onto the board, or tap it.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Pencil": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Eraser": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Move the board": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Drawing tools": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Zoom out": [
+  "playground/kids.html",
+  "playground/teens.html"
  ]
 }

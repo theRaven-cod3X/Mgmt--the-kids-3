@@ -37,6 +37,9 @@ export function nextSquare(at, size, key, whole = false) {
  * @property {(board: Uint8Array) => void} show a board (live or still)
  * @property {(text: string, palette: string[]) => void} showLevels a mosaic: one digit per cell, coloured from palette
  * @property {() => void} fit
+ * @property {(e: { clientX: number, clientY: number }) => number} squareAt the square under a point of the screen, or -1
+ * @property {() => number} square how wide a square is on the screen
+ * @property {(squares: readonly number[]) => void} mark shows where a piece would land
  * @property {() => void} destroy
  */
 /**
@@ -52,15 +55,19 @@ export function nextSquare(at, size, key, whole = false) {
  * @param {number} [options.scale] how big the squares are at first, on a board you draw on (1 is CELL pixels)
  * @param {string} [options.keys] how the keys work, read out with the label (in the player's language)
  * @param {(x: number, y: number, alive: boolean) => void} [options.say] told where the keyboard's square is, and whether it is alive, after every key
+ * @param {() => 'pencil' | 'eraser' | 'move'} [options.tool] what a finger does on a board you can draw on
+ * @param {() => void} [options.remember] told before every stroke
  * @returns {ZoomBoard}
  */
 export function zoomBoard({ size, cells = null, editable = false, colors, label, onChange = () => {}, start = editable ? 'actual' : 'fit', focus = null,
-  scale = 1, keys = 'Arrow keys move, Space switches a square, plus and minus zoom.', say = () => {} }) {
+  scale = 1, keys = 'Arrow keys move, Space switches a square, plus and minus zoom.', say = () => {}, tool: hold = () => 'pencil', remember = () => {} }) {
   let grid = cells || new Uint8Array(size * size); // the board shown: 0 empty, 1..3 team colours
   /** @type {string | null} */
   let levels = null;                               // a mosaic instead of a board, when set
   /** @type {string[]} */
   let levelColors = [];
+  /** @type {readonly number[]} */
+  let spots = [];
   const view = { zoom: 1, x: 0, y: 0 };            // x, y: the board point (in 100% pixels) at the top-left corner
   const cursor = { x: Math.floor(size / 2), y: Math.floor(size / 2), shown: false };
   const canvas = document.createElement('canvas');
@@ -124,6 +131,8 @@ export function zoomBoard({ size, cells = null, editable = false, colors, label,
       for (let y = y0; y <= y1 + 1; y++) { const py = Math.round((y * CELL - view.y) * view.zoom) + 0.5; ctx.moveTo(0, py); ctx.lineTo(width, py); }
       ctx.stroke();
     }
+    ctx.strokeStyle = style.getPropertyValue('--cursor').trim() || '#E39B1C'; ctx.lineWidth = 3;
+    for (const i of spots) ctx.strokeRect(((i % size) * CELL - view.x) * view.zoom + 1.5, (Math.floor(i / size) * CELL - view.y) * view.zoom + 1.5, s - 3, s - 3);
     if (cursor.shown && editable) {
       ctx.strokeStyle = style.getPropertyValue('--cursor').trim() || '#E39B1C'; ctx.lineWidth = 3;
       ctx.strokeRect((cursor.x * CELL - view.x) * view.zoom + 1.5, (cursor.y * CELL - view.y) * view.zoom + 1.5, s - 3, s - 3);
@@ -175,7 +184,7 @@ export function zoomBoard({ size, cells = null, editable = false, colors, label,
     if (pointers.size > 2) return;
     const p = local(e);
     // Drawing boards: the main button or a finger draws (a tap switches one square). Otherwise, or with another mouse button, it moves.
-    gesture = editable && e.button === 0 ? { kind: 'pending', start: p, cell: cellAt(p.x, p.y) } : { kind: 'pan', last: p };
+    gesture = editable && e.button === 0 && hold() !== 'move' ? { kind: 'pending', start: p, cell: cellAt(p.x, p.y) } : { kind: 'pan', last: p };
   });
   canvas.addEventListener('pointermove', (e) => {
     if (!pointers.has(e.pointerId)) return;
@@ -192,7 +201,8 @@ export function zoomBoard({ size, cells = null, editable = false, colors, label,
     }
     if (gesture.kind === 'pan') { view.x -= (p.x - gesture.last.x) / view.zoom; view.y -= (p.y - gesture.last.y) / view.zoom; gesture.last = p; clampView(); draw(); return; }
     if (gesture.kind === 'pending' && gesture.cell && Math.hypot(p.x - gesture.start.x, p.y - gesture.start.y) > 6) {
-      const value = grid[gesture.cell.y * size + gesture.cell.x] ? 0 : 1; // the first square decides: draw or erase
+      const value = hold() === 'eraser' ? 0 : 1;
+      remember();
       gesture = { kind: 'paint', value, last: gesture.cell };
       setCell(gesture.last, value);
     }
@@ -205,7 +215,8 @@ export function zoomBoard({ size, cells = null, editable = false, colors, label,
     if (gesture && gesture.kind === 'pending' && e.type === 'pointerup' && gesture.cell) { // a tap
       const i = gesture.cell.y * size + gesture.cell.x;
       cursor.x = gesture.cell.x; cursor.y = gesture.cell.y;
-      setCell(gesture.cell, grid[i] ? 0 : 1);
+      remember();
+      setCell(gesture.cell, grid[i] || hold() === 'eraser' ? 0 : 1);
     }
     if (pointers.size === 0) gesture = null;
     else if (gesture && gesture.kind === 'pinch') { const [p] = [...pointers.values()]; gesture = { kind: 'pan', last: p }; }
@@ -236,6 +247,7 @@ export function zoomBoard({ size, cells = null, editable = false, colors, label,
     } else if ((e.key === ' ' || e.key === 'Enter') && editable) {
       e.preventDefault(); cursor.shown = true;
       revealCursor();
+      remember();
       setCell(cursor, grid[cursor.y * size + cursor.x] ? 0 : 1);
       say(cursor.x, cursor.y, !!grid[cursor.y * size + cursor.x]);
     } else if (!e.ctrlKey && !e.metaKey && ['+', '=', '-', '0'].includes(e.key)) {
@@ -253,6 +265,9 @@ export function zoomBoard({ size, cells = null, editable = false, colors, label,
     /** @param {string} text @param {string[]} palette */
     showLevels(text, palette) { levels = text; levelColors = palette; draw(); }, // a mosaic
     fit,
+    squareAt(e) { const p = local(/** @type {MouseEvent} */ (e)), c = p.x < 0 || p.y < 0 || p.x > width || p.y > height ? null : cellAt(p.x, p.y); return c ? c.y * size + c.x : -1; },
+    square: () => CELL * view.zoom,
+    mark(squares) { spots = squares; draw(); },
     destroy() { observer.disconnect(); },
   };
 }
