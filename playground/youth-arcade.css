@@ -49,3 +49,14 @@
 .yg-card[data-game="comet"] .yg-badge { background: #2f2152; }
 .yg-card[data-game="seed"] .yg-badge { background: #18382c; }
 .yg-play::before { content: ''; margin-inline-start: 4px; border-block: 8px solid transparent; border-inline-start: 13px solid #FFFFFF; }
+
+/* A phone on its side: the title and score stand beside the board, which gets the whole height. */
+@media (orientation: landscape) and (max-height: 500px) {
+  body .youth-game.youth-game[open] { display: grid; grid-template-columns: minmax(180px, 30%) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 18px; align-items: start; }
+  body .youth-game.youth-game > * { grid-column: 1; }
+  body .youth-game.youth-game > .yg-board { grid-column: 2; grid-row: 1 / span 7; align-self: center; }
+  .youth-game .yg-head { flex-wrap: wrap; justify-content: space-between; }
+  .youth-game .yg-titles { order: 1; flex: 1 0 100%; }
+  .youth-game .fg-game .fg-flip { flex-wrap: wrap; }
+  .youth-game .fg-game .fg-flip > span:last-child { flex: 1 0 100%; font-size: .85em; }
+}

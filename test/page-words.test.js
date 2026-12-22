@@ -52,3 +52,14 @@ test('the words files only set the words: no requests, no storage, nothing from 
   const shell = read('crossroads/shell.js');
   assert.match(shell, /script\.src = `words-\$\{code\}\.js`;/);
 });
+
+test('the five games on the garden and the workshop ask only for words these sites can say', () => {
+  const menu = read('playground/site-words.js');
+  for (const game of ['falling', 'beat', 'mail', 'comet', 'seed']) {
+    for (const [, key] of read(`public/arcade-${game}.js`).matchAll(/\bt\('([^'<.][^'<]*)'\)/g)) {
+      if (/^[a-z]/.test(key) && !['alive', 'empty'].includes(key)) continue; // createElement('div')
+      const here = ENGLISH[key]?.some((page) => page.startsWith('playground/'));
+      assert.ok(here || menu.includes(`"${key}":`), `${game}: ${key}`);
+    }
+  }
+});

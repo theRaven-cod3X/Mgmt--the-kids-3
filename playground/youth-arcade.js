@@ -31,6 +31,9 @@ const MEASURES = { flowers: 'Flowers', chains: 'Chains', accuracy: 'Accuracy', s
   precision: 'Precision', longest: 'Longest throw', deliveries: 'Deliveries', rescued: 'Rescued',
   generations: 'Generations', population: 'Population', moves: 'Moves', turns: 'Turns' };
 
+// The game puts its words together itself, so it asks for each one in the page's language (shell.js pipSay).
+const say = (/** @type {string} */ text) => /** @type {{ pipSay?: (t: string) => string }} */ (globalThis).pipSay?.(text) ?? text;
+
 /** @template {keyof HTMLElementTagNameMap} T @param {T} tag @param {string} [cls] @param {string} [text] */
 function node(tag, cls = '', text = '') {
   const part = document.createElement(tag);
@@ -135,7 +138,7 @@ export function mountYouthArcade(host, { relaxed }) {
     const info = /** @type {(typeof GAMES)[number]} */ (GAMES.find(g => g.id === current));
     dialog.dataset.game = current;
     art.replaceChildren(badge(current));
-    number.textContent = 'Game ' + info.n + ' of 12';
+    number.textContent = 'Game ' + info.n;
     title.textContent = info.title;
     summary.replaceChildren(); summary.hidden = true;
     again.hidden = true;
@@ -174,7 +177,7 @@ export function mountYouthArcade(host, { relaxed }) {
       again.hidden = false;
       again.focus();
     };
-    unmount = game.mount(board, { seed: deal, relaxed, actions, act, note, t: key => key });
+    unmount = game.mount(board, { seed: deal, relaxed, actions, act, note, t: say });
   }
   again.addEventListener('click', start);
   const shut = () => { round++; stop(); if (dialog.open) dialog.close(); };
