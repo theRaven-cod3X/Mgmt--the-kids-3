@@ -48,11 +48,6 @@ body.vn-xmas :is(.place-cards,.talk-rooms) > li:nth-child(4n+4) { --tile: #2D513
 body.vn-xmas .pip-questions { background: #26603D; }
 body.vn-xmas .pip-questions details { border-color: #566C5F; }
 body.vn-xmas .postcard-place { background: #26603D; }
-body.vn-xmas .book-list a::before { --cover: #25613D; }
-body.vn-xmas .book-list li:nth-child(4n+2) a::before { --cover: #ffd57a; }
-body.vn-xmas .book-list li:nth-child(4n+3) a::before { --cover: #9ddfa9; }
-body.vn-xmas .book-list li:nth-child(4n+4) a::before { --cover: #2D513B; }
-body.vn-xmas .book-list a:is(:hover,:focus-visible) { background: #2D513B; }
 body.vn-xmas .welcome { box-shadow: 0 4px 0 #473B1F; }
 body.vn-xmas .mini-board span { background: #21432F; }
 body.vn-xmas.kids .welcome { background: #2D513B; border-color: #59BF6E; box-shadow: 0 4px 0 #27471F; }
@@ -61,37 +56,13 @@ body.vn-xmas .workshop-welcome .mini-board { background: #2D563D; }
 body.vn-xmas .workshop-welcome .mini-board span.on { background: #91E3DF; }
 body.vn-xmas .blinker-choices .btn[aria-pressed=true] { background: #2D513B; }
 body.vn-xmas .four-stops > :nth-child(4) { background: #2E6343; color: #B191DE; }
-body.vn-xmas.shop .shop-lead, body.vn-xmas .shop .shop-lead { color: #E4C091; }
-body.vn-xmas.shop .activity-card, body.vn-xmas .shop .activity-card, body.vn-xmas.shop .place-cards .activity-card, body.vn-xmas .shop .place-cards .activity-card { background: #2D513B; border-color: #C88C50; box-shadow: 0 4px 0 #4D3B19; }
-body.vn-xmas .activity-art { background: repeating-linear-gradient(0deg, #2D513B 0 22px, #2D513B 22px 23px); }
-body.vn-xmas .activity-art.art-card { background: #2D513B; }
-body.vn-xmas .activity-art.art-books { background: #2B5B3E; }
-body.vn-xmas .activity-art.art-tea { background: #2D513B; }
-body.vn-xmas .activity-who { background: #2D513B; color: #EBCCA3; }
-body.vn-xmas .book-list .book-entry { border: 2px solid #C88C50; background: #2D513B; }
-body.vn-xmas .book-cover { --cover: #3C664D; background: linear-gradient(90deg, #A3D0B5 0 6px, transparent 6px), var(--cover); box-shadow: 3px 3px 0 #4D3B19; }
-body.vn-xmas .book-shelf { color: #E4C091; }
-body.vn-xmas .book-list .book-entry .book-ways a.book-read { background: #FFCC73; color: #CDE6D7; }
 body.vn-xmas .five-stops > :nth-child(5) { background: #2D513B; color: #E58AA8; }
 @media (hover: hover) {
   body.vn-xmas .yg-card:hover { background: #2D513B; }
 }
 body.vn-xmas .cover { background: #A4CDB4 url("book-covers.webp") no-repeat calc(var(--c) * 20%) calc(var(--r) * 20%) / 600% 600%; }
-body.vn-xmas .window-read .book-open { background: #FFCC73; color: #CDE6D7; }
 body.vn-xmas .window-read a:is(:hover, :focus-visible) { background: #2D513B; }
 body.vn-xmas .window-card .activity-art { background: #2D513B; }
-@media (min-width: 56rem) {
-  body.vn-xmas .free-list .book-cover:has(img) { background: #CEE4D7; }
-}
-body.vn-xmas .book-cover.typeset { color: #FFF8EA; }
-body.vn-xmas .book-cover.typeset span { border-bottom: 2px solid #9B742788; }
-body.vn-xmas .book-kind { background: #2D513B; color: #EBCCA3; }
-body.vn-xmas .book-kind.kind-free { background: #2A4A37; color: #A6E8BF; }
-body.vn-xmas .book-kind.kind-inside { background: #2B5B3E; color: #A3CCB3; }
-body.vn-xmas .feature-words .book-open { background: #FFCC73; color: #CDE6D7; }
-body.vn-xmas .shop-feature:is(:hover, :focus-visible) { background: #2D513B; }
-body.vn-xmas .book-tongue { background: #2A4A37; color: #A6E8BF; }
-body.vn-xmas .shelf-jumps a:is(:hover, :focus-visible) { background: #2D513B; }
 
 /* from pip-riddle.css */
 body.vn-xmas .riddle-choices [aria-pressed="true"] { background: #2D513B; }
@@ -138,13 +109,6 @@ body.vn-xmas { --paper: #0E2A1D; --card: #143524; --ink: #F4F1E6; --soft: #CFE3D
 body.vn-xmas .board { background: #2E6146; }
 body.vn-xmas :is(.btn[aria-pressed="true"], .map a[aria-current="page"], .station[aria-pressed="true"]) { background: #9AD9B4; color: #0E2A1D; }
 body.vn-xmas .station[aria-pressed="true"] .station-pip { color: #0E2A1D; }
-body.vn-xmas .book-list .book-entry .book-ways a.book-read { color: #0F1B3D; }
-body.vn-xmas :is(.window-read, .feature-words) .book-open { color: #0F1B3D; }
-/* A book's cover is the same picture in every look. */
-body.vn-xmas .book-cover { background: linear-gradient(90deg, #0003 0 6px, transparent 6px), var(--cover); }
-body.vn-xmas .book-cover.wide { background: none; }
-body.vn-xmas .free-list .book-cover:has(img) { background: #0F1B3D; }
-body.vn-xmas .book-cover.typeset span { border-bottom-color: #FFF8EA88; }
 body.vn-xmas .book b { color: #1E2A44; }
 body.vn-xmas :is(.seed .seed-cells, .sticker-slot.is-grown .sticker-cells) { fill: #6FD49A; }
 body.vn-xmas .kept-action summary { color: #F1B5C9; }

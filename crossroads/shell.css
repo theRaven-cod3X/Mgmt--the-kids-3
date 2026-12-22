@@ -532,3 +532,111 @@ main:focus { outline: none; }
 
 /* Page text in another language (shell.js sets the page language): long words break at syllables where the browser can. */
 :root:not([lang="en"]) body { -webkit-hyphens: auto; hyphens: auto; }
+
+/* ---------- The Raven look: pages with the class rv on <body> ----------
+   The Raven pages' violet night for a whole site page: one bar with the same places in the same order, calm cards and
+   big rounded headings. The colours are tokens, so night, cream and Christmas need no rules of their own: a page
+   component (playground.css) uses only these names. The shop, the idea boxes and the book pages wear it first. */
+body.rv {
+  --rv-night: #131A45; --rv-sky: #1B1748; --rv-panel: #1C2558; --rv-raise: #28326E; --rv-well: #13183F; --rv-line: #434F94;
+  --rv-paper: #F4F1FF; --rv-muted: #C6CDF0; --rv-violet: #C3B1FF; --rv-mint: #79E8BE; --rv-gold: #FFCC73; --rv-coral: #FFB3B8; --rv-blue: #90E2F5;
+  --rv-glow: #6D55D26B; --rv-top: #28306D; --rv-low: #1A2152; --rv-shade: #0D1136; --rv-far: #080B2A80; --rv-rim: #FFFFFF1F;
+  /* The same in every look: gold for where you are, mint for the way on. */
+  --rv-ink: #14173A; --rv-here: #FFCC73; --rv-go: #79E8BE; --rv-go-lit: #93F3CF; --rv-go-edge: #2F9C79; --rv-dim: #0A0D2FBD;
+  --rv-card: linear-gradient(150deg, var(--rv-top), var(--rv-low) 72%);
+  --rv-font: Nunito, ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+  /* Titles are set in the storybook letters of Berkshire Swash; a site that does not carry the file shows Nunito. */
+  --rv-title: 'Berkshire Swash', var(--rv-font); --rv-title-space: -.005em; --rv-title-thick: none;
+}
+/* Berkshire Swash draws none of these scripts, and lacks some letters of Romanian and Vietnamese: one face per title. */
+body.rv:is(:lang(ar), :lang(bn), :lang(el), :lang(fa), :lang(he), :lang(hi), :lang(ja), :lang(ko), :lang(ro), :lang(ru), :lang(th), :lang(uk), :lang(ur), :lang(vi), :lang(zh)), body.rv :is(:lang(ar), :lang(bn), :lang(el), :lang(fa), :lang(he), :lang(hi), :lang(ja), :lang(ko), :lang(ro), :lang(ru), :lang(th), :lang(uk), :lang(ur), :lang(vi), :lang(zh)) { --rv-title: var(--rv-font); --rv-title-space: 0; --rv-title-thick: weight; }
+/* Cream is the same place at daybreak: an apricot sky over warm paper, aubergine ink and sea-green words. */
+body.rv.vn-cream {
+  --rv-night: #FFF6E6; --rv-sky: #FFE0BD; --rv-panel: #FFFCF4; --rv-raise: #FFE9CC; --rv-well: #FBEBD2; --rv-line: #DDB78D;
+  --rv-paper: #35173F; --rv-muted: #634A62; --rv-violet: #8A2F5C; --rv-mint: #0F6656; --rv-gold: #854400; --rv-coral: #A32A3C; --rv-blue: #17597A;
+  --rv-glow: #FFB98A8C; --rv-top: #FFFDF7; --rv-low: #FFF1DC; --rv-shade: #D9AE84; --rv-far: #8A4B2A33; --rv-rim: #FFFFFF;
+}
+body.rv.vn-xmas {
+  --rv-night: #0E2A1D; --rv-sky: #0C2419; --rv-panel: #143524; --rv-raise: #22503A; --rv-well: #0B2217; --rv-line: #3E7A5C;
+  --rv-paper: #F4F1E6; --rv-muted: #CFE3D6; --rv-violet: #BFE8CF; --rv-mint: #79E8BE; --rv-gold: #FFCC73; --rv-coral: #FFB3B8; --rv-blue: #A9E6D8;
+  --rv-glow: #2E8A5E6B; --rv-top: #1D4631; --rv-low: #133524; --rv-shade: #071A11; --rv-far: #04120B99; --rv-rim: #FFFFFF1F;
+}
+/* The names each site already reads, so its own parts follow. */
+body.rv:is(.vn-night, .vn-cream, .vn-xmas) {
+  --paper: var(--rv-panel); --card: var(--rv-panel); --sand: var(--rv-raise); --ink: var(--rv-paper); --soft: var(--rv-muted); --line: var(--rv-line); --sea: var(--rv-violet); --gold: var(--rv-gold);
+  --vn-marble: var(--rv-sky); --vn-sand: var(--rv-raise); --vn-paper: var(--rv-panel); --vn-ink: var(--rv-paper); --vn-soft: var(--rv-muted); --vn-sea: var(--rv-violet); --vn-gold: var(--rv-here); --vn-busy: var(--rv-line);
+  min-height: 100vh; color: var(--rv-paper);
+  background: radial-gradient(ellipse 70rem 40rem at 78% 4rem, var(--rv-glow), transparent 72%), linear-gradient(var(--rv-sky), var(--rv-night) 60rem) no-repeat var(--rv-night);
+}
+body.rv.rv :is(h1, h2, h3) { font-family: var(--rv-title); font-weight: 850; font-synthesis: var(--rv-title-thick); letter-spacing: var(--rv-title-space); line-height: 1.1; text-wrap: balance; }
+body.rv.rv main h1 { font-size: clamp(2.5rem, 5.6vw, 4.7rem); line-height: 1.02; }
+body.rv.rv main h2 { font-size: clamp(1.55rem, 2.5vw, 2.2rem); }
+body.rv.rv main h1:is(:lang(ar), :lang(bn), :lang(el), :lang(fa), :lang(he), :lang(hi), :lang(ja), :lang(ko), :lang(ro), :lang(ru), :lang(th), :lang(uk), :lang(ur), :lang(vi), :lang(zh)) { font-size: clamp(2.05rem, 4vw, 3.4rem); line-height: 1.15; }
+body.rv.rv :focus-visible { outline: 3px solid var(--rv-paper); outline-offset: 3px; }
+body.rv.rv .page { max-width: 1240px; padding-inline: max(clamp(14px, 4.5vw, 56px), env(safe-area-inset-left)); }
+
+/* The bar: who, the places, whose view, and the looks. */
+body.rv.rv .vn-top { background: color-mix(in srgb, var(--rv-sky) 92%, transparent); border-bottom: 1px solid var(--rv-line); }
+body.rv:not(.vn-xmas) .vn-wave, body.rv.rv .vn-ages { display: none; }
+body.rv.rv .vn-bar { max-width: 1352px; padding-block: 10px; }
+body.rv.rv .vn-brand { flex: 0 1 auto; font: 850 1.42rem/1.1 var(--rv-title); font-synthesis: none; letter-spacing: 0; }
+body.rv.rv .vn-brand img { width: 44px; height: 44px; }
+body.rv.rv .vn-status { font-size: .86rem; font-weight: 650; letter-spacing: 0; }
+.vn-stopbar { display: flex; gap: 4px; padding: 4px; margin-inline: auto; background: var(--rv-well); border: 1px solid var(--rv-line); border-radius: 18px; }
+.vn-stopbar :is(a, button) { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 44px; padding: 8px clamp(8px, 1vw, 15px); box-sizing: border-box; border: 0; border-radius: 14px; background: none; color: var(--rv-muted); font: 750 .96rem/1.2 var(--rv-font); text-align: center; text-decoration: none; cursor: pointer; }
+.vn-stopbar :is(a, button):hover { color: var(--rv-paper); background: var(--rv-raise); }
+.vn-stopbar a[aria-current] { color: var(--rv-ink); background: var(--rv-here); font-weight: 850; }
+body.rv.rv .vn-top :is(.vn-choose, .vn-theme) { display: grid; place-items: center; flex: none; min-height: 46px; padding: 8px 14px; border: 1px solid var(--rv-line); border-radius: 16px; background: var(--rv-panel); color: var(--rv-paper); box-shadow: none; font: 750 .94rem/1.2 var(--rv-font); }
+body.rv.rv .vn-top .vn-theme { width: 46px; padding: 0; font-size: 1.1rem; }
+body.rv.rv .vn-top .vn-xmas-toggle[aria-pressed="true"] { background: #B3261E; }
+body.rv.rv .vn-hud { background: var(--rv-sky); border-top: 1px solid var(--rv-line); padding-block: 5px calc(5px + env(safe-area-inset-bottom)); }
+.vn-hud .vn-stopbar { flex-direction: row; gap: 2px; min-height: 0; max-width: 620px; padding: 0; margin: 0 auto; border: 0; background: none; }
+.vn-hud .vn-stopbar > * { flex: 1 1 0; flex-direction: column; gap: 3px; min-height: 54px; padding: 5px 2px; font-size: clamp(.75rem, 3.6vw, .9rem); overflow-wrap: anywhere; }
+@media (min-width: 1180px) { body.rv:not(.vn-larger) .vn-hud { display: none; } body.rv:not(.vn-larger) { padding-bottom: 0; } }
+@media (max-width: 1179px) { .vn-bar .vn-stopbar { display: none; } body.rv.rv .vn-brand { flex: 1 1 auto; } }
+/* Bigger and slower keeps the places at the foot, with room for larger words. */
+.vn-larger .vn-bar .vn-stopbar { display: none; }
+body.rv.vn-larger .vn-brand { flex: 1 1 auto; }
+.vn-larger .vn-hud .vn-stopbar { flex-direction: row; max-width: 760px; }
+.vn-larger .vn-hud .vn-stopbar > * { font-size: clamp(.85rem, 3.9vw, 1.125rem); }
+@media (max-width: 480px) {
+  body.rv.rv .vn-brand { font-size: 1.12rem; line-height: 1; white-space: normal; } body.rv.rv .vn-brand img { width: 38px; height: 38px; }
+  body.rv.rv .vn-bar { gap: 7px; padding-block: 8px; }
+  body.rv.rv .vn-top .vn-theme { width: 44px; } body.rv.rv .vn-top .vn-choose { padding-inline: 10px; }
+}
+@media (max-width: 400px) { body.rv.rv .vn-status { display: none; } }
+@media (max-height: 480px) { .vn-hud .vn-stopbar > * { flex-direction: row; gap: 7px; min-height: 44px; } }
+body.rv.rv .vn-crumbs { font-size: .9rem; color: var(--rv-muted); }
+
+/* Cards, buttons and the drawer */
+body.rv.rv .btn { border: 1px solid var(--rv-line); border-radius: 16px; background: var(--rv-panel); color: var(--rv-paper); box-shadow: none; font-family: var(--rv-font); font-weight: 800; }
+body.rv.rv .btn:hover { background: var(--rv-raise); }
+body.rv.rv .btn.go { min-height: 54px; justify-content: center; gap: 10px; padding: 10px 24px; border: 0; border-radius: 18px; background: var(--rv-go); color: var(--rv-ink); box-shadow: 0 4px 0 var(--rv-go-edge); font-size: 1.06rem; font-weight: 850; text-align: center; }
+body.rv.rv .btn.go:hover { background: var(--rv-go-lit); }
+body.rv.rv .btn.cancel { background: #7A1F3D; border-color: #B85475; color: #FFF; }
+body.rv.rv .btn.cancel:hover { background: #90294B; }
+body.rv.rv .btn[aria-pressed="true"] { background: var(--rv-here); color: var(--rv-ink); border-color: var(--rv-here); }
+.rv-i { flex: none; width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+[dir="rtl"] .rv-turn { scale: -1 1; }
+body.rv.rv .says { min-height: 0; margin: 10px 0 4px; padding: 0; max-width: 60ch; border: 0; background: none; box-shadow: none; font-size: 1.12rem; font-weight: 600; color: var(--rv-muted); }
+body.rv.rv .says::before, body.rv.rv .says::after { content: none; }
+body.rv.rv .vn-note { color: var(--rv-violet); }
+body.rv.rv .vn-note .pip-help-ship { border: 1px solid var(--rv-line); border-radius: 16px; background: var(--rv-panel); }
+body.rv.rv .season { color: var(--rv-muted); }
+body.rv.rv .foot { align-items: center; margin-top: 40px; border-top: 1px solid var(--rv-line); color: var(--rv-muted); }
+body.rv.rv .foot .sign { color: var(--rv-paper); }
+body.rv.rv .foot .vn-credits-open { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--rv-line); border-radius: 14px; background: none; color: inherit; font: 750 .95rem/1.2 var(--rv-font); cursor: pointer; }
+body.rv.rv .foot .vn-credits-open:hover { background: var(--rv-raise); color: var(--rv-paper); }
+body.rv.rv .vn-view { background: var(--rv-sky); border: 1px solid var(--rv-line); border-radius: 28px; box-shadow: 0 24px 60px var(--rv-far); }
+@media (max-width: 640px) { body.rv.rv .vn-view { border-radius: 28px 28px 0 0; } }
+body.rv.rv .vn-view :is(.vn-places a, .vn-view-age, .vn-view-close) { border: 1px solid var(--rv-line); border-radius: 16px; background: var(--rv-card); box-shadow: none; color: var(--rv-paper); }
+body.rv.rv .vn-view :is(.vn-places a, .vn-view-age, .vn-view-close):hover { background: var(--rv-raise); }
+body.rv.rv .vn-view :is(.vn-places a, .vn-view-age)[aria-current] { background: var(--rv-here); color: var(--rv-ink); border-color: var(--rv-here); }
+body.rv.rv .vn-view .vn-view-age[aria-current] :is(b, small, .vn-view-to) { color: var(--rv-ink); }
+body.rv.rv .vn-stops h3 { color: var(--rv-gold); font-size: 1.08rem; } body.rv.rv .vn-stops h3::after { display: none; }
+@media (forced-colors: active) {
+  body.rv.rv.rv { background: Canvas; }
+  .vn-stopbar a[aria-current] { outline: 3px solid Highlight; outline-offset: -3px; }
+  body.rv.rv .btn.go { border: 2px solid ButtonText; }
+}
+@media print { .vn-stopbar { display: none; } }

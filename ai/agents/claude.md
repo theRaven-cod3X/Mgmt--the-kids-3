@@ -328,3 +328,7 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - The owner asked for Pip as an antagonist who draws on the board. `public/duel.js` holds his moves, prophecy and points (pure, tested); `game.foe` in app.js is his side while playing; `duel-words.js` has the sentences. Colour 4 is Pip.
 - A record carries `versus: true` (so share, jury, export, stations and scores leave it alone, as for games against a human) and `foe` (his squares, prophecy, the block style, who won). Making these matches shareable needs the server, ledger and replay checks to know his squares first.
 - Beep is still there as the second card, for games that can be shared.
+## The Raven look on the shop and the book pages (22 Dec 2026)
+- `body.rv` turns it on: tokens, bar, drawer and buttons are at the end of both `shell.css` copies, page parts at the end of `playground/playground.css`. Use only `var(--rv-*)` there, so night, cream and Christmas need no rules of their own. The owner asked for the shop and books first; the other sites follow after they have seen these.
+- Titles use Berkshire Swash (OFL). It lacks several scripts and some Romanian and Vietnamese letters, so those languages use Nunito for the whole title. A page on a new host needs the file on that host's list in `deploy/vps-setup.sh`; without it titles fall back to Nunito.
+- One opening per page, in CSS only; it waits for the arrival rocket (`vn-arriving`) and is off for reduced motion and the larger layout.

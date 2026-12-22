@@ -1011,7 +1011,8 @@
   "crossroads/muse-tayo.html",
   "crossroads/music.html",
   "crossroads/zodiac-game.js",
-  "playground/teens.html"
+  "playground/teens.html",
+  "shop-adults/catalogue.js"
  ],
  "Nikola Tesla": [
   "crossroads/hero-cz.html",
@@ -4726,6 +4727,15 @@
  "My drawing says it all.": [
   "playground/ideas.js"
  ],
+ "How to read": [
+  "shop-adults/catalogue.html"
+ ],
+ "The book collection": [
+  "shop-adults/catalogue.html"
+ ],
+ "With an access code": [
+  "shop-adults/catalogue.js"
+ ],
  "Free for everyone: Pip’s little books": [
   "playground/shop.html"
  ],
@@ -4764,13 +4774,7 @@
  "Every title, with a cover, a few words and one clear way to read it. A reading room for adults, 18 and over.": [
   "shop-adults/catalogue.html"
  ],
- "Free to read now": [
-  "shop-adults/catalogue.html"
- ],
  "All the books": [
-  "shop-adults/catalogue.html"
- ],
- "No account and no wallet. Open one and start reading.": [
   "shop-adults/catalogue.html"
  ],
  "The game’s own manual: how to play Conway’s Game of Life the way this game does, and the idea behind it.": [
@@ -4799,9 +4803,6 @@
  ],
  "Free for everyone, 2 to 3 MB a language. No account, no wallet.": [
   "shop-adults/catalogue.js"
- ],
- "Shelf by shelf. Each title also has its own page in": [
-  "shop-adults/catalogue.html"
  ],
  "the book collection": [
   "shop-adults/catalogue.html"
