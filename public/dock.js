@@ -1,5 +1,6 @@
 // The bottom menu on phones: Home, Play, Games, Gallery and Menu, under the thumb. Games opens a sheet with
 // every one of Pip's games. Inside a question or a round the bar's own arrows take its place (styles: dock.css).
+import { leave } from './screens.js';
 import { t } from './i18n.js';
 import { SITES } from './config.js';
 import { allGames, gameBadge, openSceneGame } from './scene-games.js';
@@ -144,7 +145,7 @@ export function openGamesSheet({ tip, playRoute, adults, seat, opener }) {
   const inner = part('div', 'gs-inner');
   inner.append(head, list);
   sheet.append(inner);
-  sheet.addEventListener('close', () => { sheet.remove(); opener?.focus({ preventScroll: true }); }, { once: true });
+  sheet.addEventListener('close', () => { leave(sheet); opener?.focus({ preventScroll: true }); }, { once: true });
   // Where the browser lacks a tap-outside close, a tap on the backdrop closes the sheet anyway.
   sheet.addEventListener('click', (event) => { if (event.target === sheet) sheet.close(); });
   document.body.append(sheet);

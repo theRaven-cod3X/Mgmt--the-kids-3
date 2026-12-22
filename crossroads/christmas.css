@@ -236,6 +236,11 @@ body.vn-xmas .checking .flight-actions { border-top: 1px solid #4F775F; }
 body.vn-xmas #mission { color: #FFD879; }
 body.vn-xmas .landed #mission { color: #8BEBBD; }
 body.vn-xmas .landed #open-stop { box-shadow: 0 3px #B98645; }
+@media (max-width: 720px) and (min-height: 481px) {
+  body.vn-xmas #arcade { background-color: #1A3926; background-image: radial-gradient(circle, #FFE8AE 1px, transparent 1.7px), radial-gradient(circle, #D2F0DE .8px, transparent 1.4px),
+      radial-gradient(circle, #A2C9B2 .7px, transparent 1.3px), radial-gradient(circle, #D2F0DE .6px, transparent 1.2px),
+      radial-gradient(120% 46% at 50% 104%, #3B634B, transparent 78%); }
+}
 
 /* from artists.css */
 body.vn-xmas .a-intro { color: #FFE3EA; }
@@ -260,7 +265,7 @@ body.vn-xmas .pip-help-land { fill: #3E9B5F; }
 body.vn-xmas .pip-help-trail { stroke: #C9A227; }
 body.vn-xmas .pip-help-bubble { border: 2px solid #253D2F; background: #FFFFFF; color: #183423; box-shadow: 0 2px 0 #253D2F; }
 body.vn-xmas .pip-help-ship:hover .pip-help-bubble, body.vn-xmas .pip-help-ship:focus-visible .pip-help-bubble { background: #FFF3C4; }
-body.vn-xmas .pip-help-dialog { border: 3px solid #253D2F; background: #FFFDF7; color: #183423; box-shadow: 0 6px 0 #253D2F; }
+body.vn-xmas .pip-help-dialog { border: 3px solid #253D2F; --help-card: #FFFDF7; background: #FFFDF7; color: #183423; box-shadow: 0 6px 0 #253D2F; }
 body.vn-xmas .pip-help-dialog::backdrop { background: #18342399; }
 body.vn-xmas .pip-help-says { border: 2px solid #253D2F; background: #FFFFFF; }
 body.vn-xmas .pip-help-game { border: 2px solid #253D2F; background: #FFFFFF; color: #183423; }
@@ -280,7 +285,7 @@ body.vn-xmas .pip-help-way.is-later { border-color: #859B8E; }
 body.vn-xmas .pip-help-way-cells { background: #1E3D2A; }
 body.vn-xmas .pip-help-way-cells rect { fill: #F5D547; }
 body.vn-xmas .pip-help-note { color: #4E705C; }
-body.vn-xmas .pip-help-close { box-shadow: 0 0 0 4px #FFFDF7; border: 3px solid #4A0E22; background: #7A1F3D; color: #FFFFFF; }
+body.vn-xmas .pip-help-close { border: 3px solid #4A0E22; background: #7A1F3D; color: #FFFFFF; }
 body.vn-xmas .pip-help-close:focus-visible { outline: 3px solid #4BAC72; }
 
 /* By hand: the page's pine sky. */

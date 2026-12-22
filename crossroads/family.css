@@ -3,7 +3,7 @@
 html { scroll-padding-block: calc(var(--vn-top) + 10px) calc(var(--vn-hud) + 10px); }
 body.family {
   margin: 0; background: #0F1B3D; color: #FFF9E6; font: 700 1.06rem/1.35 Nunito, ui-rounded, system-ui, sans-serif;
-  --display: Fredoka, ui-rounded, system-ui, sans-serif; --ink: #1E2A44; --gold: #FFCE63; --faint: #CFDAFA;
+  --display: Fredoka, Nunito, ui-rounded, system-ui, sans-serif; --ink: #1E2A44; --gold: #FFCE63; --faint: #CFDAFA;
 }
 .family-game, .family-game * { box-sizing: border-box; }
 .family-game {

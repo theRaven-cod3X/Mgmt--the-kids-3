@@ -57,6 +57,7 @@ const kind = (prop) => {
   if (/border|outline|column-rule/.test(prop)) return 'line';
   if (/shadow/.test(prop)) return 'shadow';
   if (/^--.*(ink|text|soft|faint|muted)/.test(prop)) return 'text'; // a variable named for words is a word colour
+  if (/^--.*-card$/.test(prop)) return 'bg'; // the paper of a card, kept in a variable
   if (/^--/.test(prop)) return 'var';
   return 'bg';
 };

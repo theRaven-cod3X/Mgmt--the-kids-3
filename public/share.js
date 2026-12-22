@@ -1,5 +1,6 @@
 // A result is private until this player reviews it and presses Share. Keep both the
 // consent and the in-flight request out of the stored game and out of the next round.
+import { leave } from './screens.js';
 import { reusableSession } from './gate.js';
 import { handleFor } from './handle.js';
 import { VALUES } from './config.js';
@@ -127,7 +128,7 @@ export function reviewDialog({ handle, body }, answer, send) {
   cancel.onclick = () => dialog.close();
   const confirm = button(t('Share'), 'btn primary');
   confirm.onclick = () => { confirm.disabled = true; dialog.close(); send(); };
-  dialog.addEventListener('close', () => dialog.remove(), { once: true });
+  dialog.addEventListener('close', () => leave(dialog), { once: true });
   dialog.append(actions);
   return dialog;
 }

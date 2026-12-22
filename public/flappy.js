@@ -1,4 +1,5 @@
 // The same course and collision coordinates on every screen. Only the flap ticks leave a finished round.
+import { leave } from './screens.js';
 import { t } from './i18n.js';
 import { createRun } from './meteor-run.js';
 import { flightResult } from './flight-result.js';
@@ -223,7 +224,7 @@ export function openFlappy(onFinish, onBoard) {
     controller.abort();
     cancelAnimationFrame(frame);
     dialog.close();
-    dialog.remove();
+    leave(dialog);
   }
   exit.addEventListener('click', close, { signal });
   dialog.addEventListener('cancel', event => { event.preventDefault(); close(); }, { signal });

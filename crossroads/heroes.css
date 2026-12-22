@@ -63,7 +63,7 @@
 .h-count { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .h-track { display: inline-flex; gap: 4px; } .h-track span { width: 18px; height: 8px; border-radius: 4px; background: var(--line); } .h-track span.done { background: var(--leaf); }
 .h-letter { border-color: var(--gold); background: radial-gradient(circle at 85% 15%, rgba(245, 213, 71, 0.18), transparent 50%), rgba(15, 27, 61, 0.8); }
-.h-letter p { font-family: 'Fredoka', ui-rounded, sans-serif; font-style: italic; }
+.h-letter p { font-family: 'Fredoka', 'Nunito', ui-rounded, sans-serif; font-style: italic; }
 .h-from { text-align: end; color: var(--gold); }
 .h-card.mythic { border-color: rgba(245, 213, 71, 0.6); }
 /* the caption sits on its own night, so the stars behind it never land on a letter */
@@ -170,6 +170,15 @@ body.h-gallery, body.h-reader {
   [dir=rtl] .heroes.vn-read-prev { --edge: 16px; }
   .heroes:is(.vn-read-next,.vn-read-prev):not(.vn-larger) main > :is(.h-top,.h-profile,.h-dedication) {
     animation: h-turn .19s cubic-bezier(.15,.55,.31,1);
+  }
+  /* On a phone the next dedication is the next screen: it comes in from the whole width of the page. */
+  @media (max-width: 720px) {
+    .heroes.vn-read-next { --edge: 100vw; }
+    .heroes.vn-read-prev { --edge: -100vw; }
+    [dir=rtl] .heroes.vn-read-next { --edge: -100vw; }
+    [dir=rtl] .heroes.vn-read-prev { --edge: 100vw; }
+    .heroes:is(.vn-read-next,.vn-read-prev):not(.vn-larger) main { overflow-x: clip; }
+    .heroes:is(.vn-read-next,.vn-read-prev):not(.vn-larger) main > :is(.h-top,.h-profile,.h-dedication) { animation-duration: .24s; }
   }
   @keyframes h-turn { from { opacity: .67; transform: translateX(var(--edge)); } }
 }

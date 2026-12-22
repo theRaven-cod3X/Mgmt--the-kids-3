@@ -23,12 +23,12 @@
 /* the dialog */
 .pip-help-dialog {
   width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 18px 18px 16px; border: 3px solid #1E2A44; border-radius: 22px;
-  background: #FFFDF7; color: #0F1B3D; font: 17px/1.4 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif; box-shadow: 0 6px 0 #1E2A44;
+  --help-card: #FFFDF7; background: #FFFDF7; color: #0F1B3D; font: 17px/1.4 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif; box-shadow: 0 6px 0 #1E2A44;
 }
 .pip-help-dialog::backdrop { background: rgba(15, 27, 61, 0.6); }
 .pip-help-head { display: flex; align-items: center; gap: 12px; }
 .pip-help-face { flex: none; width: 76px; height: auto; overflow: visible; }
-.pip-help-head h2 { margin: 0; font: 600 25px/1.1 'Fredoka', ui-rounded, 'Segoe UI', system-ui, sans-serif; }
+.pip-help-head h2 { margin: 0; font: 600 25px/1.1 'Fredoka', 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif; }
 .pip-help-says { margin: 12px 0 0; padding: 10px 14px; border: 2px solid #1E2A44; border-radius: 16px 16px 16px 4px; background: #FFFFFF; font-weight: 700; }
 .pip-help-games { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
 .pip-help-game {
@@ -45,7 +45,7 @@
 .pip-help-words small { font-size: 13px; font-weight: 800; color: #44507A; }
 .pip-help-words span { font-size: 15px; color: #2A3557; }
 /* the parts of the card: play with me, and the other ways to help (by age on Mars and on the journey) */
-.pip-help-part { margin: 16px 0 0; font: 600 19px/1.2 'Fredoka', ui-rounded, 'Segoe UI', system-ui, sans-serif; }
+.pip-help-part { margin: 16px 0 0; font: 600 19px/1.2 'Fredoka', 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif; }
 .pip-help-group { margin-top: 10px; }
 .pip-help-group-title { margin: 12px 0 0; font-size: 15px; font-weight: 800; color: #44507A; letter-spacing: 0.02em; }
 .pip-help-way-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
@@ -65,7 +65,7 @@ a.pip-help-way:hover, button.pip-help-way:hover { background: #FFF3C4; }
 .pip-help-note { margin: 6px 0 0; font-size: 14px; font-weight: 700; color: #44507A; }
 /* "Not now" stays in sight while the card scrolls: saying no is never harder than saying yes */
 .pip-help-close {
-  position: sticky; bottom: 0; box-shadow: 0 0 0 4px #FFFDF7;
+  position: sticky; bottom: 0; box-shadow: 0 0 0 4px var(--help-card);
   display: block; margin: 14px 0 0 auto; min-height: 48px; padding: 8px 20px; border: 3px solid #4A0E22; border-radius: 14px;
   background: #7A1F3D; color: #FFFFFF; font: inherit; font-weight: 800; cursor: pointer;
 }
@@ -105,4 +105,26 @@ a.pip-help-way:hover, button.pip-help-way:hover { background: #FFF3C4; }
 @media (max-width: 600px) and (prefers-reduced-motion: reduce) {
   .pip-help-bubble { animation: none; }
   .pip-help-ship:not(:focus-visible):not(:hover) .pip-help-bubble { visibility: hidden; }
+}
+
+/* On a phone the card is a whole screen that slides in from the side and slides away again, like the next page
+   (screens.js takes it off the page once it has left). */
+@media (max-width: 720px), (max-height: 480px) {
+  .pip-help-dialog {
+    box-sizing: border-box; margin: 0; inset: 0; width: 100%; max-width: none; height: 100%; height: 100dvh; max-height: none;
+    padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left));
+    border: 0; border-radius: 0; box-shadow: none; overscroll-behavior: contain;
+  }
+  html body .pip-help-dialog.pip-help-dialog { border: 0; box-shadow: none; }
+  .pip-help-dialog > :last-child:not(.pip-help-close) { margin-bottom: 18px; }
+  .pip-help-close { width: 100%; margin: 14px 0 0; bottom: max(12px, env(safe-area-inset-bottom)); box-shadow: 0 16px 0 14px var(--help-card); }
+}
+@media (max-width: 720px) and (prefers-reduced-motion: no-preference), (max-height: 480px) and (prefers-reduced-motion: no-preference) {
+  :root:not(.calm, .slow) body:not(.vn-larger) .pip-help-dialog {
+    --from: 100%; translate: var(--from) 0;
+    transition: translate .24s cubic-bezier(.22, .8, .26, 1), overlay .24s allow-discrete, display .24s allow-discrete;
+  }
+  :root[dir="rtl"]:not(.calm, .slow) body:not(.vn-larger) .pip-help-dialog { --from: -100%; }
+  :root:not(.calm, .slow) body:not(.vn-larger) .pip-help-dialog[open] { translate: 0 0; }
+  @starting-style { :root:not(.calm, .slow) body:not(.vn-larger) .pip-help-dialog[open] { translate: var(--from) 0; } }
 }

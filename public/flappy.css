@@ -15,7 +15,7 @@ dialog.flappy::backdrop { background: #070a21c9; }
 .flappy button:focus-visible { outline: 3px solid #ffda7c; outline-offset: 3px; }
 .flappy button:enabled:active { filter: brightness(1.18); }
 .flappy-header { display: flex; align-items: center; gap: .6em; }
-.flappy-title { margin: 0; flex: 1; font: 700 clamp(20px, 4vw, 30px)/1.08 'Fredoka', ui-rounded, system-ui, sans-serif; overflow-wrap: anywhere; }
+.flappy-title { margin: 0; flex: 1; font: 700 clamp(20px, 4vw, 30px)/1.08 'Fredoka', 'Nunito', ui-rounded, system-ui, sans-serif; overflow-wrap: anywhere; }
 .flappy-hearts { color: #ff91a2; font-size: 1.34em; line-height: 1; letter-spacing: .04em; }
 .flappy .flappy-close { padding: 0; font-size: 29px; line-height: 1; background: transparent; border-radius: 50%; }
 .flappy-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 10px 0; text-align: center; }
@@ -69,4 +69,13 @@ dialog.flappy::backdrop { background: #070a21c9; }
   .flappy-buttons { margin-top: 0; flex-direction: column; gap: 6px; }
   .flappy .flappy-buttons > button { flex: 1 0 auto; max-width: none; padding: 6px; min-height: 44px; }
   .flappy-overlay { font-size: 18px; }
+}
+
+/* A whole phone screen: the stars of the course go on above and below it. */
+@media (max-width: 720px) and (min-height: 481px) {
+  dialog.flappy {
+    background: radial-gradient(circle, #fffbed 1px, transparent 1.7px) 21px 34px / 263px 307px, radial-gradient(circle, #c3deff .8px, transparent 1.4px) 67px 12px / 149px 211px,
+      radial-gradient(circle, #aeb8eb .7px, transparent 1.3px) 9px 71px / 101px 173px, radial-gradient(circle, #c3deff .6px, transparent 1.2px) 40px 95px / 83px 127px,
+      linear-gradient(155deg, #302a62, #15163a 72%);
+  }
 }

@@ -4,6 +4,7 @@
 // Explore reuses each site's map and adds shared music and wayfinding. Pages without a map get Pip's own places.
 // On top of that, the same for every site: the age switch (who's flying?), a short flight
 // between places, a flight map with Pip's ship where you are, and the credits.
+import { leave } from './screens.js';
 import { saucer } from './pip-help.js';
 import { WORDS } from './site-words.js';
 import { AGES, MATCH, marsTopic, siteView, topicFor, viewFor, viewLink, returnStop, ravenMap, ravenFlight, destination, stopPicture, sameBook } from './navigation.js';
@@ -714,7 +715,7 @@ function openScene() {
     removeEventListener('pagehide', close);
     removeEventListener('hashchange', close);
     reduced.removeEventListener('change', close);
-    card.remove();
+    leave(card);
   });
 }
 
@@ -831,7 +832,7 @@ creditsButton.addEventListener('click', () => {
     reduced.removeEventListener('change', syncMotion);
     removeEventListener('hashchange', syncMotion);
     document.removeEventListener('visibilitychange', pause);
-    dialog.remove();
+    leave(dialog);
     const start = dialog.returnValue === 'gallery' && document.querySelector('.h-start');
     if (start instanceof HTMLElement) start.focus();
     else creditsButton.focus({ preventScroll: true });

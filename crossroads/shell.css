@@ -108,6 +108,9 @@
 }
 /* End Tailwind layout */
 
+/* Pip's two typefaces, on every page: Fredoka for titles, Nunito for words. Both are served from this folder. */
+@font-face { font-family: Fredoka; src: url(fredoka.woff2) format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: Nunito; src: url(nunito.woff2) format('woff2'); font-weight: 200 1000; font-display: swap; }
 /* The shell: the top bar, the wave and the bottom bar of PIP the Bot LLM, the same on every one of Pip's sites, so the
    garden, the workshop, the shop, the crossroads and the journey look and work like the game they belong to.
    One file, copied as it is into crossroads/ and playground/ (shell.js builds the bars). Colours are the game's
@@ -119,7 +122,7 @@
 .vn-age, .vn-view-age, .vn-places a { box-sizing: border-box; }
 .vn-top { position: fixed; z-index: 31; top: 0; inset-inline: 0; background: var(--vn-marble); color: var(--vn-ink); padding-top: env(safe-area-inset-top); }
 .vn-bar { padding: 8px max(14px, 4vw, env(safe-area-inset-right)) 4px max(14px, 4vw, env(safe-area-inset-left)); box-sizing:border-box; max-width:calc(1100px + 8vw); }
-.vn-brand { flex: 1 1 auto; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 44px; color: inherit; text-decoration: none; font-family: 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', 'Segoe UI', system-ui, sans-serif; font-weight: 600; font-size: 24px; line-height: 1.05; white-space: nowrap; }
+.vn-brand { flex: 1 1 auto; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 44px; color: inherit; text-decoration: none; font-family: 'Fredoka', 'Nunito', ui-rounded, 'Arial Rounded MT Bold', 'Segoe UI', system-ui, sans-serif; font-weight: 600; font-size: 24px; line-height: 1.05; white-space: nowrap; }
 .vn-brand img { flex: none; width: 48px; height: 48px; display: block; }
 .vn-names { display: grid; min-width: 0; }
 .vn-name { overflow: hidden; text-overflow: ellipsis; }
@@ -202,11 +205,9 @@
 .vn-mars-home .vn-ages { display: none; }
 .vn-mars-home .vn-choose { display: block; flex: none; min-height: 44px; padding: 6px 12px; border: 2px solid currentColor; border-radius: 14px; color: var(--vn-ink); background: var(--vn-sand); font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
 .vn-mars-home .vn-choose:focus-visible { outline: 3px solid var(--vn-sea); outline-offset: 2px; }
-/* A labelled button opens the same drawer as the footer. The title still fits at 320px. */
+/* On a phone the bar at the bottom holds the ages, so the name of the site has the top to itself and fits at 320px. */
 @media (max-width: 720px) {
-  .vn-ages { display: none; }
-  .vn-choose { display: block; flex: none; min-height: 44px; padding: 6px 12px; border: 2px solid currentColor; border-radius: 14px; color: var(--vn-ink); background: var(--vn-sand); font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
-  .vn-choose:focus-visible { outline: 3px solid var(--vn-sea); outline-offset: 2px; }
+  .vn-ages, .vn-choose, .vn-mars-home .vn-choose { display: none; }
   .vn-status { white-space: normal; }
 }
 html { scroll-padding-block: calc(var(--vn-top) + 8px) calc(var(--vn-hud) + 8px); }
@@ -263,7 +264,7 @@ html { scroll-padding-block: calc(var(--vn-top) + 8px) calc(var(--vn-hud) + 8px)
 .vn-credits { width: 480px; border: 2px solid #F4F1E6; border-radius: 22px; background: #151E43; box-shadow: 0 6px 0 #070D25; }
 .vn-credits[open] { display: grid; grid-template-rows: auto minmax(80px, 1fr) auto; }
 .vn-credits-head, .vn-credits-buttons { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 12px; }
-.vn-credits-head h2 { margin: 0; padding-inline-start: 6px; color: #FFDC88; font: 600 26px 'Fredoka', ui-rounded, system-ui, sans-serif; }
+.vn-credits-head h2 { margin: 0; padding-inline-start: 6px; color: #FFDC88; font: 600 26px 'Fredoka', 'Nunito', ui-rounded, system-ui, sans-serif; }
 .vn-credits-buttons { flex-wrap: wrap; justify-content: center; }
 .vn-credits button, .vn-intro-skip {
   min-height: 46px; padding: 6px clamp(8px, 2vw, 18px); border: 2px solid #CDD2FF; border-radius: 14px; cursor: pointer;
@@ -284,7 +285,7 @@ html { scroll-padding-block: calc(var(--vn-top) + 8px) calc(var(--vn-hud) + 8px)
 .vn-roll-block + .vn-roll-block { margin-top: 30px; }
 .vn-roll-block p { margin: 0; }
 .vn-roll-role { margin: 0 0 6px; font-size: .83em; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #FFCC73; }
-.vn-roll-big { font: 600 1.55em/1.2 'Fredoka', ui-rounded, system-ui, sans-serif; }
+.vn-roll-big { font: 600 1.55em/1.2 'Fredoka', 'Nunito', ui-rounded, system-ui, sans-serif; }
 .vn-roll-ship { width: 96px; height: 72px; display: block; margin: 0 auto 10px; overflow: visible; }
 .vn-roll-thanks { position: relative; display: block; width: 96px; margin: 0 auto; }
 .vn-roll-thanks::before { content: ''; position: absolute; inset: -18px -26px; border-radius: 50%; background: radial-gradient(#FFCC7340, transparent 68%); }
@@ -340,13 +341,13 @@ html { scroll-padding-block: calc(var(--vn-top) + 8px) calc(var(--vn-hud) + 8px)
 .vn-intro { width: min(638px, 110dvh); padding: 10px; cursor: pointer; }
 .vn-intro p, .vn-intro h2 { margin: 0; }
 .vn-intro-kicker { color: #FFCC73; text-transform: uppercase; letter-spacing: .14em; font-size: 14px; }
-.vn-intro-title { font: 600 clamp(34px, 9vw, 68px)/1.16 'Fredoka', ui-rounded, system-ui, sans-serif; letter-spacing: -.025em; color: #FFF8E9; }
+.vn-intro-title { font: 600 clamp(34px, 9vw, 68px)/1.16 'Fredoka', 'Nunito', ui-rounded, system-ui, sans-serif; letter-spacing: -.025em; color: #FFF8E9; }
 .vn-skyline {
   display: block; width: 100%; margin: clamp(12px, 3dvh, 26px) auto; border-radius: clamp(20px, 6vw, 40px);
   border: 2px solid #ADA1E8; box-shadow: 0 8px 0 #090E2D55, 0 0 64px #8970EB30;
 }
 .vn-pilot { transform: translate(327px, 102px) rotate(7deg); }
-.vn-intro-line { color: #FFDC88; font: 600 clamp(21px, 5vw, 32px)/1.25 'Fredoka', ui-rounded, system-ui, sans-serif; }
+.vn-intro-line { color: #FFDC88; font: 600 clamp(21px, 5vw, 32px)/1.25 'Fredoka', 'Nunito', ui-rounded, system-ui, sans-serif; }
 .vn-intro-place { color: #E8E2FF; font-size: clamp(16px, 3vw, 20px); }
 .vn-intro-skip { margin-top: clamp(14px, 3dvh, 28px); min-width: 104px; }
 @media (max-height: 500px) {
@@ -417,7 +418,7 @@ html { scroll-padding-block: calc(var(--vn-top) + 8px) calc(var(--vn-hud) + 8px)
 .vn-port-end { right: 6%; top: -1%; rotate: 5deg; }
 .vn-flight-label { position: relative; text-align: center; padding: 8px; max-width: 90%; }
 .vn-flight-from { color: #FFDC88; font: 800 clamp(15px, 3.6vw, 19px)/1.3 'Nunito', system-ui, sans-serif; }
-.vn-flight-name { display: block; margin-top: 2px; color: #FBF6EA; font: 600 clamp(25px, 6vw, 40px)/1.1 'Fredoka', ui-rounded, system-ui, sans-serif; }
+.vn-flight-name { display: block; margin-top: 2px; color: #FBF6EA; font: 600 clamp(25px, 6vw, 40px)/1.1 'Fredoka', 'Nunito', ui-rounded, system-ui, sans-serif; }
 @media (prefers-reduced-motion: no-preference) {
   .vn-warping .vn-warp { visibility: visible; animation: vn-depart .25s ease-out both; }
   .vn-warping .vn-warp-ship { animation: vn-liftoff .25s cubic-bezier(.22,.6,.48,1) both; }
@@ -463,7 +464,7 @@ html { scroll-padding-block: calc(var(--vn-top) + 8px) calc(var(--vn-hud) + 8px)
 }
 .vn-view-head > div { min-width: 0; overflow-wrap: anywhere; }
 .vn-view-head { position: sticky; top: 0; z-index: 1; padding-block: 12px 10px; background: var(--vn-marble); display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 5px; }
-.vn-view-title { margin: 0; font: 600 clamp(22px, 5vw, 28px)/1.15 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', sans-serif; }
+.vn-view-title { margin: 0; font: 600 clamp(22px, 5vw, 28px)/1.15 'Fredoka', 'Nunito', ui-rounded, 'Arial Rounded MT Bold', sans-serif; }
 @media (max-height: 490px) {
   .vn-view-head { padding-block: 6px; }
   .vn-you-are { margin-top: 0; font-size: .875rem; }
@@ -478,14 +479,14 @@ html { scroll-padding-block: calc(var(--vn-top) + 8px) calc(var(--vn-hud) + 8px)
 .vn-view-age[aria-current] { background: var(--vn-gold); color: #1E2A44; }
 .vn-view-age.locked { border-style: dashed; box-shadow: none; }
 .vn-view-age-icon { font-size: 24px; line-height: 1.1; }
-.vn-view-age b { font: 600 19px 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', sans-serif; }
+.vn-view-age b { font: 600 19px 'Fredoka', 'Nunito', ui-rounded, 'Arial Rounded MT Bold', sans-serif; }
 .vn-view-age small { font-size: 14px; color: var(--vn-soft); }
 .vn-view-age[aria-current] small { color: #1E2A44; }
 .vn-view-to { margin-top: 4px; font-size: 15px; font-weight: 800; }
 .vn-view-lock { position: absolute; top: 10px; inset-inline-end: 10px; font-size: 18px; }
 .vn-view-why { margin: 12px 0 0; font-weight: 700; }
 .vn-view-close { flex: none; min-height: 48px; min-width: 48px; padding: 0 22px; border: 3px solid #4A0E22; border-radius: 16px; background: #7A1F3D; color: #fff;
-  font: 600 18px 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', sans-serif; cursor: pointer; box-shadow: 0 4px 0 var(--vn-ink); }
+  font: 600 18px 'Fredoka', 'Nunito', ui-rounded, 'Arial Rounded MT Bold', sans-serif; cursor: pointer; box-shadow: 0 4px 0 var(--vn-ink); }
 .vn-night .vn-view-close { border-color: #F4F1E6; }
 .vn-view-close:active { transform: translateY(4px); box-shadow: none; }
 @media (max-width: 339px) { .vn-view-list { gap: 8px; } .vn-view-age { padding: 10px; } .vn-view-age b { font-size: 17px; } }
@@ -532,6 +533,61 @@ main:focus { outline: none; }
 
 /* Page text in another language (shell.js sets the page language): long words break at syllables where the browser can. */
 :root:not([lang="en"]) body { -webkit-hyphens: auto; hyphens: auto; }
+
+/* Whole screens on a phone. Explore, the ages, the credits, the opening, a game and a question each open as the next
+   screen of the phone, edge to edge, not as a window over the page: up from the bar that opened it, or in from the
+   side, and away again the same way (screens.js). Larger screens keep their windows. */
+@media (max-width: 720px), (max-height: 480px) {
+  body.has-shell :is(.vn-credits, .vn-intro, .youth-game, #arcade, .z-game, #new-circle) {
+    box-sizing: border-box; position: fixed; inset: 0; margin: 0; border: 0; border-radius: 0; box-shadow: none;
+    width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none;
+    padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  }
+  .has-shell .vn-credits { padding-inline: 0; }
+  .has-shell .vn-credits .vn-roll-window { height: auto; }
+  .has-shell :is(.vn-intro, #new-circle)[open] { display: grid; align-content: safe center; justify-items: center; }
+  .has-shell #new-circle[open] { justify-items: stretch; text-align: center; }
+  .has-shell .vn-view {
+    height: 100vh; height: 100dvh; max-height: none; max-width: none; border: 0; border-radius: 0;
+    padding-top: env(safe-area-inset-top); padding-inline: max(14px, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+}
+@media (max-width: 720px) and (min-height: 481px) {
+  .has-shell :is(.youth-game, .z-game, #arcade)[open] { display: flex; flex-direction: column; }
+  .has-shell :is(.youth-game, .z-game) > * { flex: none; }
+  .has-shell #arcade > * { flex: none; }
+  .has-shell .youth-game > .yg-board { flex: 1 0 auto; align-content: safe center; }
+  .has-shell .youth-game > .yg-again { margin-top: auto; }
+  .has-shell .z-game > .z-sky { margin-block-start: auto; }
+  .has-shell .z-game > .z-panel { margin-block-end: auto; }
+  .has-shell #arcade > #screen { width: 100%; }
+  .has-shell #arcade:not(.checking) > #radio, .has-shell #arcade > #alignment { margin-block: auto; }
+  body.has-shell #arcade#arcade { padding-inline: 0; }
+  .has-shell #arcade > .flight-actions { padding-block-end: 0; }
+  /* Four large cards share the screen between them. */
+  .has-shell .vn-view:has(> .vn-age-panel:not([hidden])) { display: flex; flex-direction: column; }
+  .has-shell .vn-age-panel:not([hidden]) { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+  .has-shell .vn-view-list { flex: 1; grid-auto-rows: 1fr; }
+  .has-shell .vn-view-age { align-content: center; justify-items: center; text-align: center; }
+  .has-shell .vn-view-age-icon { font-size: clamp(40px, 9dvh, 72px); line-height: 1.2; }
+}
+@media (max-width: 720px) and (prefers-reduced-motion: no-preference), (max-height: 480px) and (prefers-reduced-motion: no-preference) {
+  body.has-shell:not(.vn-larger) :is(.vn-credits, .vn-intro, .youth-game, #arcade, .z-game, #new-circle) {
+    --from: 100% 0; animation: none; translate: var(--from);
+    transition: translate .24s cubic-bezier(.22, .8, .26, 1), overlay .24s allow-discrete, display .24s allow-discrete;
+  }
+  :root[dir="rtl"] body.has-shell:not(.vn-larger) :is(.vn-credits, .vn-intro, .youth-game, #arcade, .z-game, #new-circle) { --from: -100% 0; }
+  body.has-shell:not(.vn-larger) .vn-credits { --from: 0 100%; }
+  body.has-shell:not(.vn-larger) :is(.vn-credits, .vn-intro, .youth-game, #arcade, .z-game, #new-circle)[open] { translate: 0 0; }
+  body.has-shell:not(.vn-larger) .vn-view-scrim { transition: display .24s allow-discrete; }
+  body.has-shell:not(.vn-larger) .vn-view { animation: none; translate: 0 0; transition: translate .24s cubic-bezier(.22, .8, .26, 1); }
+  body.has-shell:not(.vn-larger) .vn-view-scrim[hidden] { background: transparent; pointer-events: none; }
+  body.has-shell:not(.vn-larger) .vn-view-scrim[hidden] .vn-view { translate: 0 100%; }
+  @starting-style {
+    body.has-shell:not(.vn-larger) :is(.vn-credits, .vn-intro, .youth-game, #arcade, .z-game, #new-circle)[open] { translate: var(--from); }
+    body.has-shell:not(.vn-larger) .vn-view { translate: 0 100%; }
+  }
+}
 
 /* ---------- The Raven look: pages with the class rv on <body> ----------
    The Raven pages' violet night for a whole site page: one bar with the same places in the same order, calm cards and

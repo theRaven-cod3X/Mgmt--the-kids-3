@@ -50,7 +50,7 @@
 .m-mars img { position: absolute; right: 3%; top: -12%; width: 42%; height: auto; transform: rotate(30deg); }
 .m-label {
   min-width: min(100%, 5em); padding: 5px 12px; border: 2px solid var(--c); border-radius: 24px;
-  font: 600 1.0625rem/1.1 'Fredoka', ui-rounded, system-ui, sans-serif; color: var(--c); background: #192752;
+  font: 600 1.0625rem/1.1 'Fredoka', 'Nunito', ui-rounded, system-ui, sans-serif; color: var(--c); background: #192752;
 }
 .m-pick a:hover .m-label { text-decoration: underline; text-underline-offset: 3px; }
 .m-pick [aria-current="true"] .m-label { background: var(--c); color: var(--sky); box-shadow: 0 0 24px -8px var(--c); }
