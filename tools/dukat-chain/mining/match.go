@@ -141,10 +141,8 @@ func digits(cells []bool) string {
 
 func share(part, all, points int) int { return (2*points*part + all) / (2 * all) } // rounded, a half goes up
 
-// settle plays a match to its end. It returns the last board and its generation.
-func (m *Match) settle(seed uint32) ([]byte, uint64) {
-	m.Seed = seed
-	m.PipSmall, m.PipBig = digits(pipDraws(m.Small, 8, seed)), digits(pipDraws(m.Big, 16, seed))
+// opening is the board with everybody's drawings.
+func (m *Match) opening() []byte {
 	board := make([]byte, firstSide*firstSide)
 	put := func(drawing string, n, left, top int, color byte) {
 		for i, c := range drawing {
@@ -157,24 +155,37 @@ func (m *Match) settle(seed uint32) ([]byte, uint64) {
 	put(m.Big, 16, 13, 8, byte(m.Color))
 	put(m.PipSmall, 8, 3, 12, pipCell)
 	put(m.PipBig, 16, 13, 8, pipCell)
+	return board
+}
 
-	m.PipGuess = "dies"
-	if ahead := play(append([]byte{}, board...), firstSide, pipLook); len(ahead)-held(ahead, 0) > 8 {
-		m.PipGuess = "lives"
-	}
-
-	next := make([]byte, len(board))
-	seen := map[string]bool{}
-	generations := 0
-	for ; ; generations++ {
+// Boards replays a settled match and gives every generation of it, the last one included. A cell is empty (0), the
+// player's colour (1 to 3) or Pip's (4).
+func (m *Match) Boards() [][]byte {
+	all := [][]byte{m.opening()}
+	for seen := map[string]bool{}; ; {
+		board := all[len(all)-1]
 		shape := string(pack(board))
-		if held(board, 0) == len(board) || seen[shape] || generations == gameLimit {
-			break
+		if held(board, 0) == len(board) || seen[shape] || len(all) > gameLimit {
+			return all
 		}
 		seen[shape] = true
+		next := make([]byte, len(board))
 		worldchain.Step(board, next, firstSide)
-		board, next = next, board
+		all = append(all, next)
 	}
+}
+
+// settle plays a match to its end. It returns the last board and its generation.
+func (m *Match) settle(seed uint32) ([]byte, uint64) {
+	m.Seed = seed
+	m.PipSmall, m.PipBig = digits(pipDraws(m.Small, 8, seed)), digits(pipDraws(m.Big, 16, seed))
+	all := m.Boards()
+
+	m.PipGuess = "dies"
+	if ahead := play(append([]byte{}, all[0]...), firstSide, pipLook); len(ahead)-held(ahead, 0) > 8 {
+		m.PipGuess = "lives"
+	}
+	board, generations := all[len(all)-1], len(all)-1
 
 	yours, his := held(board, byte(m.Color)), held(board, pipCell)
 	m.Lived = yours+his > 0

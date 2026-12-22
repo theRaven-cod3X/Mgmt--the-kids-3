@@ -115,7 +115,7 @@ func (s server) OpenWorld(ctx context.Context, msg *MsgOpenWorld) (*MsgOpenWorld
 	if err != nil {
 		return nil, err
 	}
-	round, err := nextRound(w, rules)
+	round, err := NextRound(w, rules)
 	if err != nil {
 		return nil, err
 	}
