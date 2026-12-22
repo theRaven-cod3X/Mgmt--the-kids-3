@@ -144,6 +144,9 @@ async function check(browser, width, height) {
   const { page, phone, errors } = await openToy(browser, width, height);
   await page.locator('[data-jump="stations-title"]').press('Enter');
   assert.equal(await page.locator('#stations-title:focus').count(), 1);
+  // Voice control finds a button by the words on it, so each station's spoken name is its visible one.
+  assert.equal(await page.getByRole('button', { name: '01 Rat', exact: true }).count(), 1);
+  assert.equal(await page.getByRole('button', { name: '06 Snake Pip is here', exact: true }).count(), 1);
   await page.locator('#stations .station').nth(1).press('Enter');
   assert.equal(await page.locator('#goal-title:focus').count(), 1);
   assert.equal(await page.locator('#station-task').textContent(), await page.locator('#goal-task').textContent());
@@ -231,6 +234,10 @@ async function check(browser, width, height) {
   assert.equal(await fact.textContent(), '');
   await page.locator('#pip-puzzle').press('Enter');
   assert.match(await page.locator('#goal-title:focus').innerText(), /^Station 06/);
+  if (width >= 1024) {
+    const [goal, list] = [await page.locator('#goal').boundingBox(), await page.locator('#stations').boundingBox()];
+    assert.ok(goal.x >= list.x + list.width && goal.y < list.y + list.height, 'the puzzle stands beside its stations on a wide screen');
+  }
   assert.ok(await page.locator('#next-puzzle').isHidden());
   await page.locator('#clear').press('Enter');
   for (const i of [0, 1, 16]) await squares.nth(i).press('Space');

@@ -43,8 +43,8 @@ function translations() {
   ]);
 }
 
-/** @param {{firstRun: boolean, calm: boolean, choose: (code:string) => void}} options */
-export function languagePicker({ firstRun, calm, choose }) {
+/** @param {{firstRun: boolean, suggested?: boolean, calm: boolean, choose: (code:string) => void}} options */
+export function languagePicker({ firstRun, suggested = false, calm, choose }) {
   const current = language();
   const root = el('div', { class: 'column lingo' + (firstRun ? ' first-language' : '') });
   const panel = el('section', { class: 'lingo-panel', 'aria-labelledby': 'language-title' });
@@ -201,7 +201,7 @@ export function languagePicker({ firstRun, calm, choose }) {
   }
 
   root.addEventListener('browse-languages', browse);
-  if (firstRun) suggest();
+  if (firstRun || suggested) suggest();
   else browse();
   return root;
 }

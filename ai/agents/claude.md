@@ -372,3 +372,11 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - The settings of `dukatd` can come from variables that start with the file's own name, so a copy called anything else ignores `DUKATD_...`.
 - Every command builds the app, and a running node locks its `wasm` folder. So the commands work in a temporary folder (`rootCommand`).
 - The treasury's stake skips the cap on purpose: equal parts one after the other would pass it on the way.
+
+## Pip's garden, polish (22 Dec 2026)
+- Living squares have their own colours at night (`NIGHT_COLOURS`); a test keeps every living colour at 3 to 1 on every soil, because big boards have no dot in the squares.
+- *Bring my last world back* holds the world on the board aside in memory only, until the next world wakes. An empty board is not kept.
+## Polish on gameoflife.digital (22 Dec 2026)
+- Pip is the main opponent: his record (`pipMatches()`) stands beside Beep's on the opponent card and the player page, and the main-game pictures show him, not Beep. A match against Pip is stored with `versus` and `foe`; only `versus` without `foe` is a game against a human.
+- A card that has the colour of a button must set `--pl-btn` and `--pl-btn-edge`, or its buttons disappear into it.
+- `theme-color` follows `--pl-sky` of the village. `og.jpg` is the real home page at 1200 by 630 at night, without the greeting and the button that would be cut off; redo it when the front door changes, with its alt text on every page.

@@ -285,8 +285,9 @@ h1 { font-size: clamp(28px, 7vw, 40px); }
 .btn[hidden] { display: none; }
 .btn:disabled { opacity: 0.45; cursor: default; }
 .players { margin-top: 16px; }
-.player { --colour: var(--go); appearance: none; position: relative; width: 76px; height: 76px; display: grid; place-items: center; border: 4px solid var(--colour); border-radius: 50%; background: var(--card); cursor: pointer; padding: 10px; }
+.player { --colour: var(--day, var(--go)); appearance: none; position: relative; width: 76px; height: 76px; display: grid; place-items: center; border: 4px solid var(--colour); border-radius: 50%; background: var(--card); cursor: pointer; padding: 10px; }
 .player .seed-cells { fill: var(--colour); width: 40px; }
+body:is(.vn-night, .vn-xmas) .player { --colour: var(--night); }
 .player[aria-pressed="true"] { box-shadow: 0 0 0 4px var(--paper), 0 0 0 7px var(--ink); }
 .player:focus-visible { outline: 3px solid var(--sea); outline-offset: 6px; }
 .player-add { min-height: 52px; }
@@ -967,6 +968,13 @@ body.rv.rv[data-page="me"] .place-card:focus-visible { outline: 3px solid curren
 body.rv.rv[data-page="me"] .foot a { color: var(--pl-word); }
 body.rv.rv:is([data-page="garden"], [data-page="workshop"]) :is(.welcome, .stickers) { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); }
 body.rv.rv[data-page="garden"] .stickers { background: var(--pl-well); }
+/* The lesson's little boards and this year's animal wear the garden's own greens. */
+body.rv.rv[data-page="garden"] .mini-board { background: var(--pl-well); border-radius: 0; }
+body.rv.rv[data-page="garden"] .mini-board span { border-radius: 0; background: color-mix(in srgb, var(--pl-hue) 22%, var(--pl-well)); }
+body.rv.rv[data-page="garden"] .mini-board span.on { background: var(--pl-hue); }
+body.rv.rv[data-page="garden"] .seed.is-year { background: color-mix(in srgb, var(--pl-hue) 24%, var(--pl-raise)); }
+/* The village has its own Pip. */
+body.rv.rv[data-page="community"] .top #pip { display: none; }
 body.rv.rv[data-place] .place-card::after { border-color: var(--pl-hue); }
 /* A small phone: the first button of the idea box stays above the dock. */
 @media (max-width: 480px) and (max-height: 640px) {
@@ -978,3 +986,13 @@ body.rv.rv[data-place] .place-card::after { border-color: var(--pl-hue); }
   body.rv.rv[data-page="ideas"] .window-make .first-step .btn { width: 100%; min-height: 48px; }
 }
 #play { scroll-margin-bottom: 8px; }
+
+/* The workshop on a wide screen: the twelve stations keep the whole row, with the chosen puzzle beside them, so
+   picking a station and reading it need no scroll. */
+@media (min-width: 64rem) {
+  .teens .play-pair > [aria-labelledby="stations-title"] { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; align-items: start; }
+  .teens .play-pair > [aria-labelledby="stations-title"] > * { grid-column: 1; }
+  .teens .play-pair > [aria-labelledby="stations-title"] > .goal { grid-column: 2; grid-row: 1 / span 6; position: sticky; top: calc(var(--vn-top, 0px) + 14px); margin-top: 0; }
+  .teens .play-pair > section:has(> #workshop-guide) { grid-column: 1 / -1; }
+  .teens #workshop-guide > :not(summary) { max-width: 70ch; }
+}

@@ -770,6 +770,9 @@ body.night .lang-menu summary { background: transparent; border-color: #F4F1FF; 
 
 /* Round progress: three dots before the step label. */
 .stepper { display: flex; align-items: center; gap: 10px; }
+/* lands.css centres a line above a heading; in the game it follows its heading, and the steps keep their gap. */
+body[data-place][data-place] #view .kicker { text-align: inherit; }
+body[data-place][data-place] #view .stepper { display: flex; }
 .stepper .dots { display: inline-flex; gap: 6px; }
 .stepper .dots span { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--muted); }
 .stepper .dots .done { background: var(--go); border-color: var(--go); }
@@ -1996,6 +1999,8 @@ html.slow :is(.game-links a,.game-links button,.gallery-tools button,.gallery-so
   min-width: 0; background:var(--paper); border:2px solid var(--line); border-radius:20px;
   padding:clamp(.85rem,2vw,1.35rem);
 }
+/* The card has the colour of a button, so its buttons take the pressed surface and a lower edge, as on the other cards in lands.css. */
+.player-card { --pl-btn: var(--pl-press); --pl-btn-edge: inset 0 -4px 0 var(--pl-rule); }
 .player-card > *, .profile-options > *, .wallet-layout .keep { min-width:0; }
 .player-card .saved {
   display:grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,5.5rem),1fr));
@@ -2086,6 +2091,7 @@ body[data-place] :is(.panel, .codes .card, .office .card, .agenda > a, .tiles > 
   border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); box-shadow: none;
 }
 body[data-place] :is(.f-ages a, .f-jump a, .agenda > a, .tiles > a, .p-card):focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+body[data-place] :is(.codes-foot, .demo-foot) { padding-block-start: 1rem; }
 body[data-place] .station-here { color: var(--pl-hue); border-color: currentColor; }
 /* Pip's delivery for young visitors is a night scene in every look. */
 :root[data-theme="day"] body[data-place]:has(.view-pip) { --pl-ground: #14123A; --pl-word: #FBF6FF; --pl-quiet: #CFC8F2; --pl-hue: #FFCC73; --pl-raise: #2B2468; --pl-well: #0B0924; --pl-rule: #6656B4; background: #14123A; }

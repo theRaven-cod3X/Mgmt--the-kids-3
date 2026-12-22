@@ -1798,5 +1798,12 @@ export const words = {
  "Your life that survived": "Livet ditt som overlevde",
  "I hold more squares, but too much of your life survived. You win.": "Jeg har flere ruter, men for mye av livet ditt overlevde. Du vinner.",
  "Your prophecy was right and mine was wrong. You win.": "Profetien din stemte, men ikke min. Du vinner.",
- "My prophecy was right and yours was wrong. I win.": "Profetien min stemte, men ikke din. Jeg vinner."
+ "My prophecy was right and yours was wrong. I win.": "Profetien min stemte, men ikke din. Jeg vinner.",
+ "Ask Pip together": "Spør Pip sammen",
+ "Treasury": "Skattkammer",
+ "Tokenomics": "Tokenøkonomi",
+ "Pip’s office": "Pips kontor",
+ "Book codes": "Bokkoder",
+ "Project guides": "Prosjektguider",
+ "Support": "Støtt oss"
 };

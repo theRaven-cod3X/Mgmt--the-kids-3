@@ -28,7 +28,7 @@ for (const [file, page] of /** @type {const} */ ([
   const html = await readFile(path, 'utf8');
   const marker = '<!-- pip-sites -->';
   if (!html.includes(marker)) throw Error('Missing site menu marker in ' + path.pathname);
-  await refresh(path, html, html.replace(/<!-- pip-sites -->(?:<nav class="pip-sites [^\n]*?<\/nav>)?/, () => marker + siteMenu(page)));
+  await refresh(path, html, html.replace(/<!-- pip-sites -->(?:<nav class="pip-sites [^\n]*?<\/nav>)?/, () => marker + siteMenu(page, false, file + '.html')));
 }
 
 const bookshop = new URL('shop-adults/catalogue.html', root), shelf = await readFile(bookshop, 'utf8');

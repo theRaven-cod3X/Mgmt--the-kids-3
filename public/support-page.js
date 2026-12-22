@@ -3,7 +3,7 @@ import { preferredLanguages } from './boot.js';
 import { LANGUAGES, RTL_LANGUAGES } from './config.js';
 import { el } from './elements.js';
 import { adultVisit } from './gate.js';
-import { baseLanguage, isAnimal, loadLanguage, setLanguage, switchLanguage, plain } from './speak.js';
+import { baseLanguage, isAnimal, loadLanguage, setLanguage, switchLanguage, translateMenus, plain } from './speak.js';
 import { supportRoom } from './support.js';
 import { SUPPORT_WORDS as words } from './support-words.js';
 import { applyReadingView, setupViews } from './views.js';
@@ -59,6 +59,7 @@ function language() {
   node('title').textContent = plain(words.pool);
   node('age').textContent = plain('Only for players of 18 and over.');
   enter.textContent = plain('I am 18 or older');
+  translateMenus('.pip-sites');
   for (const link of document.querySelectorAll('a[data-slow]')) {
     if (link instanceof HTMLAnchorElement) link.href = '?slow=' + link.dataset.slow + '&lang=' + baseLanguage();
   }

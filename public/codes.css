@@ -122,7 +122,7 @@ html:has(.codes-body #community) { scroll-padding-block-end: calc(84px + env(saf
 #community .community-demo .actions { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .5rem; }
 #community .community-demo .actions .btn { min-width: 0; padding-inline: .25em; font-size: 1rem; }
 #community .lesson-returns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .25rem 1rem; }
-#community .codes-foot { padding-block-start: .5rem; border-top: 1px solid var(--line); }
+#community .codes-foot { padding-block-start: 1rem; border-top: 1px solid var(--line); }
 #community .codes-links a { font-size: 1rem; }
 #community nav.pip-sites a:focus-visible { outline-color: white; outline-offset: 1px; }
 @media (width < 23rem) {

@@ -35,6 +35,9 @@ printf '#!/bin/sh\nexec "%s" cc -target x86_64-linux-musl "$@"\n' "$tools/zig/zi
 chmod +x "$tools/cc"
 
 export CC="$tools/cc" CGO_ENABLED=1 CGO_CFLAGS=-O2 CGO_LDFLAGS="-L$tools" GOOS=linux GOARCH=amd64 GOAMD64=v1 GOTOOLCHAIN=go1.26.12
+# Gigabytes of parts: not in /tmp, which can be small or in memory.
+export TMPDIR="$tools/tmp" GOTMPDIR="$tools/tmp"
+mkdir -p "$TMPDIR"
 export ZIG_GLOBAL_CACHE_DIR="$tools/zig-cache" ZIG_LOCAL_CACHE_DIR="$tools/zig-cache"
 go build -mod=readonly -trimpath -buildvcs=false -tags muslc \
   -ldflags '-s -w -buildid= -linkmode external -extldflags "-static -lunwind"' -o "$out" ./cmd/dukatd
