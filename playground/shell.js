@@ -912,7 +912,7 @@ flagButton.addEventListener('click', () => {
     el('div', { class: 'vn-view-head' }, [el('h2', { class: 'vn-view-title', id: 'vn-language-title' }, ['Choose your language']), close]), list]));
   close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
-  dialog.addEventListener('close', () => { dialog.remove(); flagButton.focus(); }, { once: true });
+  dialog.addEventListener('close', () => { leave(dialog); flagButton.focus(); }, { once: true });
   document.body.append(dialog);
   dialog.showModal();
   /** @type {HTMLElement} */ (list.querySelector('[aria-pressed="true"]')).focus();
