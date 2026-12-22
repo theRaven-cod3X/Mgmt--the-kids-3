@@ -1015,13 +1015,30 @@ const translatePage = (code, menu) => {
   const script = document.createElement('script');
   script.src = `words-${code}.js`;
   script.addEventListener('load', () => {
-    page = /** @type {any} */ (globalThis).PIP_PAGE_WORDS || {};
+    page = { ...page, .../** @type {any} */ (globalThis).PIP_PAGE_WORDS };
     patterns = patternsOf(page);
     known.clear();
     missing.clear();
     all();
   });
   document.head.append(script);
+  // Pip's 300 questions and answers are only on the talk corner, so only that page loads their words.
+  const shelf = document.querySelector('.pip-shelf');
+  if (shelf) {
+    const talk = document.createElement('script');
+    talk.src = `words-talk-${code}.js`;
+    talk.addEventListener('load', () => {
+      const words = /** @type {any} */ (globalThis).PIP_TALK_WORDS || {};
+      if (!Object.keys(words).length) return; // Not translated yet: the answers stay in English.
+      page = { ...words, ...page };
+      patterns = patternsOf(page);
+      known.clear();
+      missing.clear();
+      all();
+      document.querySelector('.pip-machine')?.removeAttribute('hidden');
+    });
+    document.head.append(talk);
+  }
   // Canvas pictures (postcards, the garden's picture) ask for their words here.
   Object.assign(globalThis, { pipSay: (/** @type {string} */ text) => say(text) || text });
 };
