@@ -55,6 +55,7 @@
 
 /* The menu is a screen of its own too. It was a tall sheet with a strip of the page left above it. */
 @media (max-width: 720px) {
+  body[data-place] .page #nav#nav, .page #nav { clip-path: none; }
   .page #nav { block-size: 100vh; block-size: 100dvh; max-height: none; border: 0; border-radius: 0; box-shadow: none; padding-block-start: env(safe-area-inset-top); }
 }
 @media (max-width: 720px) and (prefers-reduced-motion: no-preference) {
