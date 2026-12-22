@@ -1796,5 +1796,12 @@ export const words = {
  "Even. Neither of us gives up that easily.": "تعادلنا. لا أحد منا يستسلم بهذه السهولة.",
  "Squares at the end": "المربعات في النهاية",
  "Your life that survived": "ما نجا من حياتك",
- "I hold more squares, but too much of your life survived. You win.": "لدي مربعات أكثر، لكن نجا الكثير من حياتك. الفوز لك."
+ "I hold more squares, but too much of your life survived. You win.": "لدي مربعات أكثر، لكن نجا الكثير من حياتك. الفوز لك.",
+ "Ask Pip together": "اسألوا Pip معًا",
+ "Treasury": "الخزينة",
+ "Tokenomics": "اقتصاد العملة",
+ "Pip’s office": "مكتب Pip",
+ "Book codes": "رموز الكتب",
+ "Project guides": "أدلة المشروع",
+ "Support": "الدعم"
 };

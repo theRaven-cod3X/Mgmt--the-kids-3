@@ -1796,5 +1796,12 @@ export const words = {
  "Even. Neither of us gives up that easily.": "Ισοπαλία. Κανείς μας δεν τα παρατάει τόσο εύκολα.",
  "Squares at the end": "Τετράγωνα στο τέλος",
  "Your life that survived": "Η ζωή σου που επέζησε",
- "I hold more squares, but too much of your life survived. You win.": "Έχω περισσότερα τετράγωνα, αλλά επέζησε πολλή από τη ζωή σου. Κερδίζεις."
+ "I hold more squares, but too much of your life survived. You win.": "Έχω περισσότερα τετράγωνα, αλλά επέζησε πολλή από τη ζωή σου. Κερδίζεις.",
+ "Ask Pip together": "Ρωτήστε τον Πιπ μαζί",
+ "Treasury": "Ταμείο",
+ "Tokenomics": "Οικονομία του νομίσματος",
+ "Pip’s office": "Το γραφείο του Πιπ",
+ "Book codes": "Κωδικοί βιβλίων",
+ "Project guides": "Οδηγοί του έργου",
+ "Support": "Στήριξη"
 };

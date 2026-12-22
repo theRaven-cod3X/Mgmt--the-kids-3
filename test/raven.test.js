@@ -72,8 +72,10 @@ test('all Raven pages offer the same five stops and the same whole menu within t
       assert.equal(links.length, 5);
       assert.match(menu, /<button type="button" class="pip-menu-open" popovertarget="(pip-menu(?:-large)?)">.*<div popover class="pip-menu" id="\1"/);
       for (const own of ['./', 'roadmap.html', 'author.html']) assert.ok(whole.includes(own), own);
-      first ??= menu;
-      assert.equal(menu, first);
+      assert.ok(menu.includes('<a href="' + (page === 'index.html' ? './' : page) + '" aria-current="true"'), 'the whole menu marks this page');
+      const same = menu.replace(' aria-current="true"', '');
+      first ??= same;
+      assert.equal(same, first);
       assert.equal((menu.match(/rel="noreferrer"/g) || []).length, hrefs(menu).filter(url => url.startsWith('https://')).length);
       if (isGrown(site)) {
         const slow = site.key === 'seniors' ? '?slow=1' : '';

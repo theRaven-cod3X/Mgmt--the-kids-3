@@ -161,7 +161,7 @@ const patronPage = (p) => `<!doctype html>
       <a class="views-large" href="https://crypto.gameoflife.digital/roadmap.html" rel="noreferrer">Roadmap</a>
       </nav>
     </details>
-    ${siteMenu('community')}
+    ${siteMenu('community', false, 'patrons.html')}
   </header>
   <nav class="p-crumbs" aria-label="You are here"><ol><li><a href="community.html">💬 Community</a></li>${p.crumbs ? `<li><a href="patrons.html">🏛️ The patrons</a></li><li><span aria-current="page">${esc(p.crumbs)}</span></li>` : '<li><span aria-current="page">🏛️ The patrons</span></li>'}</ol></nav>
 ${p.body}
@@ -292,7 +292,7 @@ const senatePage = (p) => `<!doctype html>
       <a class="views-large" href="https://crypto.gameoflife.digital/roadmap.html" rel="noreferrer">Roadmap</a>
       </nav>
     </details>
-    ${siteMenu('community')}
+    ${siteMenu('community', false, 'senate.html')}
   </header>
   <div id="senate-main">
 ${p.body}

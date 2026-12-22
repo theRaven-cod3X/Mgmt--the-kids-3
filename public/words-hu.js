@@ -1796,5 +1796,12 @@ export const words = {
  "Even. Neither of us gives up that easily.": "Döntetlen. Egyikünk sem adja fel ilyen könnyen.",
  "Squares at the end": "Négyzetek a végén",
  "Your life that survived": "Az életed, ami túlélte",
- "I hold more squares, but too much of your life survived. You win.": "Nekem több négyzetem van, de túl sok élt túl a te életedből. Te nyersz."
+ "I hold more squares, but too much of your life survived. You win.": "Nekem több négyzetem van, de túl sok élt túl a te életedből. Te nyersz.",
+ "Ask Pip together": "Kérdezzétek Pipet együtt",
+ "Treasury": "Kincstár",
+ "Tokenomics": "Tokenomika",
+ "Pip’s office": "Pip irodája",
+ "Book codes": "Könyvkódok",
+ "Project guides": "Projektútmutatók",
+ "Support": "Támogatás"
 };

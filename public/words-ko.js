@@ -1796,5 +1796,12 @@ export const words = {
  "Even. Neither of us gives up that easily.": "비겼네. 우리 둘 다 쉽게 포기하지 않지.",
  "Squares at the end": "마지막 칸",
  "Your life that survived": "살아남은 내 생명",
- "I hold more squares, but too much of your life survived. You win.": "칸은 내가 더 많지만 네 생명이 너무 많이 살아남았어. 네가 이겼어."
+ "I hold more squares, but too much of your life survived. You win.": "칸은 내가 더 많지만 네 생명이 너무 많이 살아남았어. 네가 이겼어.",
+ "Ask Pip together": "함께 Pip에게 묻기",
+ "Treasury": "금고",
+ "Tokenomics": "토큰 경제",
+ "Pip’s office": "Pip의 사무실",
+ "Book codes": "책 코드",
+ "Project guides": "프로젝트 안내서",
+ "Support": "후원"
 };

@@ -1796,5 +1796,12 @@ export const words = {
  "Even. Neither of us gives up that easily.": "Seri. Kita berdua tidak mudah menyerah.",
  "Squares at the end": "Kotak di akhir",
  "Your life that survived": "Kehidupanmu yang bertahan",
- "I hold more squares, but too much of your life survived. You win.": "Kotakku lebih banyak, tapi terlalu banyak kehidupanmu yang bertahan. Kamu menang."
+ "I hold more squares, but too much of your life survived. You win.": "Kotakku lebih banyak, tapi terlalu banyak kehidupanmu yang bertahan. Kamu menang.",
+ "Ask Pip together": "Bertanya kepada Pip bersama",
+ "Treasury": "Perbendaharaan",
+ "Tokenomics": "Tokenomik",
+ "Pip’s office": "Kantor Pip",
+ "Book codes": "Kode buku",
+ "Project guides": "Panduan proyek",
+ "Support": "Dukungan"
 };

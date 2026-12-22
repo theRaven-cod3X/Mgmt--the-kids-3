@@ -1796,5 +1796,12 @@ export const words = {
  "Even. Neither of us gives up that easily.": "Po równo. Żaden z nas tak łatwo się nie poddaje.",
  "Squares at the end": "Kwadraty na końcu",
  "Your life that survived": "Twoje życie, które przetrwało",
- "I hold more squares, but too much of your life survived. You win.": "Mam więcej kwadratów, ale przetrwało zbyt wiele twojego życia. Wygrywasz."
+ "I hold more squares, but too much of your life survived. You win.": "Mam więcej kwadratów, ale przetrwało zbyt wiele twojego życia. Wygrywasz.",
+ "Ask Pip together": "Zapytajcie Pipa razem",
+ "Treasury": "Skarbiec",
+ "Tokenomics": "Tokenomika",
+ "Pip’s office": "Biuro Pipa",
+ "Book codes": "Kody książek",
+ "Project guides": "Przewodniki po projekcie",
+ "Support": "Wsparcie"
 };

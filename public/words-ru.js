@@ -1796,5 +1796,12 @@ export const words = {
  "Even. Neither of us gives up that easily.": "Поровну. Никто из нас так легко не сдаётся.",
  "Squares at the end": "Квадраты в конце",
  "Your life that survived": "Твоя уцелевшая жизнь",
- "I hold more squares, but too much of your life survived. You win.": "У меня больше квадратов, но уцелело слишком много твоей жизни. Победа твоя."
+ "I hold more squares, but too much of your life survived. You win.": "У меня больше квадратов, но уцелело слишком много твоей жизни. Победа твоя.",
+ "Ask Pip together": "Спросите Пипа вместе",
+ "Treasury": "Казна",
+ "Tokenomics": "Токеномика",
+ "Pip’s office": "Офис Пипа",
+ "Book codes": "Коды книг",
+ "Project guides": "Путеводители по проекту",
+ "Support": "Поддержка"
 };

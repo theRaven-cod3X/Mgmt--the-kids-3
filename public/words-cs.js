@@ -1796,5 +1796,12 @@ export const words = {
  "Even. Neither of us gives up that easily.": "Nerozhodně. Ani jeden z nás se tak snadno nevzdá.",
  "Squares at the end": "Čtverečky na konci",
  "Your life that survived": "Tvůj život, který přežil",
- "I hold more squares, but too much of your life survived. You win.": "Držím víc čtverečků, ale přežilo příliš mnoho z tvého života. Vyhráváš."
+ "I hold more squares, but too much of your life survived. You win.": "Držím víc čtverečků, ale přežilo příliš mnoho z tvého života. Vyhráváš.",
+ "Ask Pip together": "Zeptejte se Pipa společně",
+ "Treasury": "Pokladna",
+ "Tokenomics": "Tokenomika",
+ "Pip’s office": "Pipova kancelář",
+ "Book codes": "Kódy knih",
+ "Project guides": "Průvodci projektem",
+ "Support": "Podpora"
 };

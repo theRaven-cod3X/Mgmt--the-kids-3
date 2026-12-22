@@ -1796,5 +1796,12 @@ export const words = {
  "Even. Neither of us gives up that easily.": "সমান সমান। আমরা কেউই এত সহজে হার মানি না।",
  "Squares at the end": "শেষের ঘর",
  "Your life that survived": "তোমার টিকে থাকা জীবন",
- "I hold more squares, but too much of your life survived. You win.": "আমার ঘর বেশি, কিন্তু তোমার জীবনের অনেকটাই টিকে গেছে। তুমি জিতেছ।"
+ "I hold more squares, but too much of your life survived. You win.": "আমার ঘর বেশি, কিন্তু তোমার জীবনের অনেকটাই টিকে গেছে। তুমি জিতেছ।",
+ "Ask Pip together": "একসঙ্গে Pip-কে জিজ্ঞাসা করুন",
+ "Treasury": "কোষাগার",
+ "Tokenomics": "টোকেন অর্থনীতি",
+ "Pip’s office": "Pip-এর অফিস",
+ "Book codes": "বইয়ের কোড",
+ "Project guides": "প্রকল্প নির্দেশিকা",
+ "Support": "সহায়তা"
 };

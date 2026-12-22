@@ -1796,5 +1796,12 @@ export const words = {
  "Even. Neither of us gives up that easily.": "Sare. Hakuna kati yetu anayekata tamaa kirahisi.",
  "Squares at the end": "Miraba ya mwishoni",
  "Your life that survived": "Uhai wako uliosalia",
- "I hold more squares, but too much of your life survived. You win.": "Nina miraba mingi zaidi, lakini uhai wako mwingi mno umesalia. Umeshinda."
+ "I hold more squares, but too much of your life survived. You win.": "Nina miraba mingi zaidi, lakini uhai wako mwingi mno umesalia. Umeshinda.",
+ "Ask Pip together": "Muulizeni Pip pamoja",
+ "Treasury": "Hazina",
+ "Tokenomics": "Uchumi wa tokeni",
+ "Pip’s office": "Ofisi ya Pip",
+ "Book codes": "Misimbo ya vitabu",
+ "Project guides": "Miongozo ya mradi",
+ "Support": "Msaada"
 };

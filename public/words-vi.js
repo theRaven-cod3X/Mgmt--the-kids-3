@@ -1796,5 +1796,12 @@ export const words = {
  "Even. Neither of us gives up that easily.": "Hòa nhau. Không ai trong chúng ta dễ dàng bỏ cuộc.",
  "Squares at the end": "Số ô lúc kết thúc",
  "Your life that survived": "Sự sống của bạn còn sót lại",
- "I hold more squares, but too much of your life survived. You win.": "Tớ có nhiều ô hơn, nhưng quá nhiều sự sống của cậu còn sót lại. Cậu thắng."
+ "I hold more squares, but too much of your life survived. You win.": "Tớ có nhiều ô hơn, nhưng quá nhiều sự sống của cậu còn sót lại. Cậu thắng.",
+ "Ask Pip together": "Cùng hỏi Pip",
+ "Treasury": "Kho bạc",
+ "Tokenomics": "Kinh tế token",
+ "Pip’s office": "Văn phòng của Pip",
+ "Book codes": "Mã sách",
+ "Project guides": "Hướng dẫn dự án",
+ "Support": "Ủng hộ"
 };

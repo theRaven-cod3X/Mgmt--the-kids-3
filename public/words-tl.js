@@ -1796,5 +1796,12 @@ export const words = {
  "Even. Neither of us gives up that easily.": "Patas. Walang madaling sumuko sa ating dalawa.",
  "Squares at the end": "Mga parisukat sa dulo",
  "Your life that survived": "Buhay mong natira",
- "I hold more squares, but too much of your life survived. You win.": "Mas marami akong parisukat, pero sobrang dami ng buhay mo ang natira. Panalo ka."
+ "I hold more squares, but too much of your life survived. You win.": "Mas marami akong parisukat, pero sobrang dami ng buhay mo ang natira. Panalo ka.",
+ "Ask Pip together": "Sama-samang magtanong kay Pip",
+ "Treasury": "Kaban ng yaman",
+ "Tokenomics": "Tokenomics",
+ "Pip’s office": "Opisina ni Pip",
+ "Book codes": "Mga code ng aklat",
+ "Project guides": "Mga gabay sa proyekto",
+ "Support": "Suporta"
 };

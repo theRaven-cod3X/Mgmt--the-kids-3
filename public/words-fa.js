@@ -1796,5 +1796,12 @@ export const words = {
  "Even. Neither of us gives up that easily.": "مساوی شدیم. هیچ‌کدام از ما به این راحتی تسلیم نمی‌شود.",
  "Squares at the end": "خانه‌های پایانی",
  "Your life that survived": "زندگی زنده‌ماندهٔ تو",
- "I hold more squares, but too much of your life survived. You win.": "خانه‌های من بیشترند، اما زیادی از زندگی تو زنده ماند. تو بردی."
+ "I hold more squares, but too much of your life survived. You win.": "خانه‌های من بیشترند، اما زیادی از زندگی تو زنده ماند. تو بردی.",
+ "Ask Pip together": "با هم از Pip بپرسید",
+ "Treasury": "خزانه",
+ "Tokenomics": "اقتصاد توکن",
+ "Pip’s office": "دفتر Pip",
+ "Book codes": "کدهای کتاب",
+ "Project guides": "راهنماهای پروژه",
+ "Support": "حمایت"
 };

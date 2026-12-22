@@ -1796,5 +1796,12 @@ export const words = {
  "Even. Neither of us gives up that easily.": "बराबरी। हम दोनों में से कोई इतनी आसानी से हार नहीं मानता।",
  "Squares at the end": "अंत में खाने",
  "Your life that survived": "आपका बचा हुआ जीवन",
- "I hold more squares, but too much of your life survived. You win.": "मेरे पास ज़्यादा खाने हैं, पर तुम्हारा बहुत सारा जीवन बच गया। तुम जीते।"
+ "I hold more squares, but too much of your life survived. You win.": "मेरे पास ज़्यादा खाने हैं, पर तुम्हारा बहुत सारा जीवन बच गया। तुम जीते।",
+ "Ask Pip together": "साथ मिलकर Pip से पूछें",
+ "Treasury": "खज़ाना",
+ "Tokenomics": "टोकन अर्थव्यवस्था",
+ "Pip’s office": "Pip का दफ़्तर",
+ "Book codes": "किताबों के कोड",
+ "Project guides": "प्रोजेक्ट गाइड",
+ "Support": "सहयोग"
 };

@@ -1796,5 +1796,12 @@ export const words = {
  "Even. Neither of us gives up that easily.": "打平了。我们谁也不会轻易认输。",
  "Squares at the end": "最后的方格",
  "Your life that survived": "你存活下来的生命",
- "I hold more squares, but too much of your life survived. You win.": "我的方格更多，但你的生命存活得太多了。你赢了。"
+ "I hold more squares, but too much of your life survived. You win.": "我的方格更多，但你的生命存活得太多了。你赢了。",
+ "Ask Pip together": "一起问 Pip",
+ "Treasury": "金库",
+ "Tokenomics": "代币经济",
+ "Pip’s office": "Pip 的办公室",
+ "Book codes": "图书代码",
+ "Project guides": "项目指南",
+ "Support": "支持"
 };

@@ -193,14 +193,14 @@ const groups = [
   ['Play', ['Game', 'Pip’s games', 'Leaderboard', 'Garden', 'Workshop', 'Family']],
   ['All of Pip’s games', []],
   ['Discover', ['Mars', 'Map', 'Journey', 'Shop', 'Books']],
-  ['Community', ['Community', 'Talk corner', 'Forum', 'Wiki', 'Heroes', 'Muses']],
-  ['DAO', ['DAO', 'DAO chamber', 'Senate', 'Wallet']],
+  ['Community', ['Community', 'Talk corner', 'Ask Pip together', 'Forum', 'Wiki', 'Heroes', 'Muses']],
+  ['DAO', ['DAO', 'DAO chamber', 'Senate', 'The patrons', 'Treasury', 'Tokenomics', 'Wallet', 'Pip’s office']],
   ['Music', ['Music', 'Artists']],
   ['Raven', ['Raven map', 'Roadmap', 'Author']],
 ];
 /** @type {Record<string, string>} */
 const pictures = { ...Object.fromEntries(PLACES.map(([, icon, name]) => [name, icon])),
-  Books: '📚', 'Talk corner': '💬', Game: '🎲', 'Pip’s games': '🎮', Leaderboard: '🏆', Forum: '🗣️', Wiki: '📖', DAO: '🏛️', 'DAO chamber': '🗳️', Senate: '⚖️', Wallet: '👛', 'Raven map': '🌌', Roadmap: '🛤️', Author: '✉️' };
+  Books: '📚', 'Talk corner': '💬', Game: '🎲', 'Pip’s games': '🎮', Leaderboard: '🏆', Forum: '🗣️', Wiki: '📖', DAO: '🏛️', 'DAO chamber': '🗳️', Senate: '⚖️', 'The patrons': '🖋️', Treasury: '💰', Tokenomics: '🪙', 'Pip’s office': '💼', 'Ask Pip together': '👻', Wallet: '👛', 'Raven map': '🌌', Roadmap: '🛤️', Author: '✉️' };
 // The four maps answer different questions. Keep names short for speech and
 // give readers a visible description of each destination before they leave.
 /** @type {Record<string, string>} */

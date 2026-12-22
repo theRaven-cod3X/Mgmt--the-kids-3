@@ -1796,5 +1796,12 @@ export const words = {
  "Even. Neither of us gives up that easily.": "互角だね。どっちもそう簡単にはあきらめない。",
  "Squares at the end": "最後のマス",
  "Your life that survived": "生き残ったあなたの命",
- "I hold more squares, but too much of your life survived. You win.": "マスはぼくのほうが多いけど、きみの命が生き残りすぎた。きみの勝ち。"
+ "I hold more squares, but too much of your life survived. You win.": "マスはぼくのほうが多いけど、きみの命が生き残りすぎた。きみの勝ち。",
+ "Ask Pip together": "いっしょに Pip に聞く",
+ "Treasury": "金庫",
+ "Tokenomics": "トークノミクス",
+ "Pip’s office": "Pip のオフィス",
+ "Book codes": "本のコード",
+ "Project guides": "プロジェクトガイド",
+ "Support": "応援"
 };

@@ -6,6 +6,8 @@
 //   node scripts/page-words.mjs
 // To find sentences a page still shows in English: node scripts/check-page-words.cjs de (Playwright).
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { wordsOf } from '../public/i18n.js';
+import { GAMES } from './site-menu.mjs';
 
 const here = (/** @type {string} */ file) => new URL(`./page-words/${file}`, import.meta.url);
 /** @type {Record<string, string[]>} */
@@ -15,6 +17,9 @@ export const CODES = ['de', 'nl', 'da', 'sv', 'cs', 'sk', 'pl', 'uk', 'ru', 'es'
 // Which sentences each folder needs. The adults' catalogue (shop-adults/) has its own words files, served on its host
 // in place of the playground's, so no adult shelf text ever sits in playground/.
 export const SITES = { crossroads: ['crossroads/'], playground: ['playground/'], 'shop-adults': ['shop-adults/'] };
+
+// What only the adults' bookshop has in its menu. The game has these words already, and the young sites never carry them.
+const BOOKSHOP_MENU = [...GAMES.map(([, name]) => name), 'Ask Pip together', 'The patrons', 'Treasury', 'Tokenomics', 'Pip’s office'];
 
 /** @param {string} code @returns {Record<string, string>} */
 export function translation(code) {
@@ -30,6 +35,7 @@ export function pageWords(code, site) {
   const said = translation(code);
   /** @type {Record<string, string>} */
   const out = {};
+  if (site === 'shop-adults') for (const name of BOOKSHOP_MENU) if (wordsOf(code)?.[name]) out[name] = wordsOf(code)[name];
   for (const [english, where] of Object.entries(ENGLISH)) {
     if (!where.some((page) => SITES[site].some((dir) => page.startsWith(dir)))) continue;
     const text = said[english];

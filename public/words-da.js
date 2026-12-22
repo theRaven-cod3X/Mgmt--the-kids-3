@@ -1796,5 +1796,12 @@ export const words = {
  "Even. Neither of us gives up that easily.": "Lige. Ingen af os giver så let op.",
  "Squares at the end": "Felter til sidst",
  "Your life that survived": "Dit liv, der overlevede",
- "I hold more squares, but too much of your life survived. You win.": "Jeg har flere felter, men for meget af dit liv overlevede. Du vinder."
+ "I hold more squares, but too much of your life survived. You win.": "Jeg har flere felter, men for meget af dit liv overlevede. Du vinder.",
+ "Ask Pip together": "Spørg Pip sammen",
+ "Treasury": "Skatkammer",
+ "Tokenomics": "Tokenomi",
+ "Pip’s office": "Pips kontor",
+ "Book codes": "Bogkoder",
+ "Project guides": "Projektguider",
+ "Support": "Støt os"
 };

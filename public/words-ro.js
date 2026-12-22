@@ -1796,5 +1796,12 @@ export const words = {
  "Even. Neither of us gives up that easily.": "Egalitate. Niciunul dintre noi nu se dă bătut așa ușor.",
  "Squares at the end": "Pătrate la final",
  "Your life that survived": "Viața ta care a supraviețuit",
- "I hold more squares, but too much of your life survived. You win.": "Am mai multe pătrate, dar a supraviețuit prea mult din viața ta. Câștigi."
+ "I hold more squares, but too much of your life survived. You win.": "Am mai multe pătrate, dar a supraviețuit prea mult din viața ta. Câștigi.",
+ "Ask Pip together": "Întrebați-l pe Pip împreună",
+ "Treasury": "Trezorerie",
+ "Tokenomics": "Tokenomică",
+ "Pip’s office": "Biroul lui Pip",
+ "Book codes": "Coduri de carte",
+ "Project guides": "Ghidurile proiectului",
+ "Support": "Susținere"
 };
