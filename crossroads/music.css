@@ -178,7 +178,6 @@
 /* Neutral choices in the tap round are orange outlines; only Start is green, Stop is wine. */
 .m-tap .m-actions button:not(#tap-start) { background: var(--sky); border-color: #E39B1C; color: var(--ink); }
 .m-tap .m-actions button:not(#tap-start)[aria-pressed="true"] { background: #E39B1C; border-color: #FFD27A; color: #1E2344; }
-.music .j-foot p.soft { grid-column: 1 / -1; }
 
 /* ---------- Heart and Soul (Pip's lands, shell.css) ---------- */
 body.rv.rv[data-page="music"] .m-heart { display: block; }
@@ -198,3 +197,9 @@ body.rv.rv[data-page="music"] .m-list b { font-size: 1.15rem; }
 body.rv.rv[data-page="music"] .m-list [aria-current] b { color: var(--pl-hue); }
 body.rv.rv[data-page="music"] .m-bar button { border-radius: 0; clip-path: var(--pl-steps); border: 0; box-shadow: none; }
 body.rv.rv[data-page="music"] .m-invite { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); }
+body.rv.rv[data-page="music"] :is(.m-signal, .m-dedication, .m-tune-art, .m-tune-art i) { border-radius: 0; }
+body.rv.rv[data-page="music"] :is(.m-signal, .m-dedication) { border: 0; clip-path: var(--pl-steps); background: var(--pl-raise); }
+body.rv.rv[data-page="music"] .m-signal summary:focus-visible { outline-offset: -6px; }
+body.rv.rv[data-page="music"] .m-tune-art { background: var(--pl-well); }
+body.rv.rv[data-page="music"] .m-tune-art i:not(.on) { background: var(--pl-raise); }
+body.rv.rv[data-page="music"] .m-dedication .m-shrine { padding: 8px; }
