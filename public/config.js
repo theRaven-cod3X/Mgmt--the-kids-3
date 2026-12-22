@@ -62,9 +62,9 @@ const ALL_BOOKS = [
   { key: 'maya-2', title: 'Maya - Technical Companion', shelf: 'muses' },
   { key: 'tayo', title: 'Tayo - Book III Handbook', shelf: 'muses' },
   // Keep the historical identifiers and the in-game 'little' manual distinct. Private editions have no public digest.
-  { key: 'pip-little', title: 'The Little Book of Pip', shelf: 'children', edition: '2', pages: 66, sha256: '290d6708ad5654e808763f94c5aef71b024c352cc8f71fbcd4d9d31b4d28c44e',
+  { key: 'pip-little', title: 'The Little Book of Pip', shelf: 'children', edition: '2', pages: 66, sha256: 'd222356ed933fdf9d0ba08c76d5da8e7fc7e37128620a08d6a07a41f1a265be4',
     earlier: [{ edition: '1', pages: 65, sha256: '457e6df95e518c81ee3c652ade69bc841a913039729229cf5bc3dd6e3a6bf1dc' }] },
-  { key: 'pip-christmas', title: 'Pip and the Not-So-Scary AI', shelf: 'children', edition: '2', pages: 19, sha256: '44e0a68739889e5186dcdf6e05b64ee8000909ee07e67507f69dc234c4f995f5',
+  { key: 'pip-christmas', title: 'Pip and the Not-So-Scary AI', shelf: 'children', edition: '2', pages: 19, sha256: 'df7771c60a0cb443472bb119dedfa2a1bf3a9c53f9ed1a53acaede0dbbc42789',
     earlier: [{ edition: '1', pages: 19, sha256: '690effe7bc7fd14ef415e679dd2d09e72c819c94031e00fce83af29a5ff89d13' }] },
   { key: 'pip-omega', title: 'Pip Omega', shelf: 'children', pages: 31, sha256: 'c92855ec0ea8b934b947b7c8d3191973734b6ca8e320cefcebd7c4488279c511' },
   // No approved file yet, so no fingerprint: the books page says that the copy is not ready.
