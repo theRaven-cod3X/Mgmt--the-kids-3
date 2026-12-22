@@ -20,7 +20,7 @@ import (
 // Every node gets a network of its own, with its own address and ports, joined by a cable that the test can
 // cut. That is as near to separate machines as one computer comes. It needs root and Linux's ip command:
 //
-//	sudo -E env "PATH=$PATH" DUKAT_MACHINES=1 go test -run Machines ./rehearse
+//	sudo env "PATH=$PATH" "HOME=$HOME" DUKAT_MACHINES=1 go test -run Machines ./rehearse
 //
 // Nothing here touches the computer's own network.
 
@@ -118,7 +118,7 @@ func TestFourMachines(t *testing.T) {
 	for _, m := range four {
 		m.reach(4)
 		require.Len(t, m.knows(), 3)
-		require.ElementsMatch(t, []string{"127.0.0.1:26657", "0.0.0.0:26656"}, m.listening(), "one door to the others, one for this machine only")
+		require.ElementsMatch(t, []string{"127.0.0.1:26657", "*:26656"}, m.listening(), "one door to the others, one for this machine only")
 	}
 
 	// A stranger has the genesis and knows where everybody is. Nobody lets it in.

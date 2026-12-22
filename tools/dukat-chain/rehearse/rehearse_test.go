@@ -265,8 +265,8 @@ func (v *node) listening() []string {
 			switch host {
 			case "0100007F":
 				host = "127.0.0.1"
-			case "00000000":
-				host = "0.0.0.0"
+			case "00000000", strings.Repeat("0", 32): // where there is IPv6, Go opens one door for both
+				host = "*"
 			}
 			open = append(open, fmt.Sprintf("%s:%d", host, n))
 		}

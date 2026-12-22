@@ -34,7 +34,7 @@ jobs:
         run: go test -mod=readonly -v ./rehearse
         working-directory: tools/dukat-chain
       - name: Rehearse four machines and cut lines between them
-        run: sudo -E env "PATH=$PATH" "HOME=$HOME" DUKAT_MACHINES=1 go test -mod=readonly -v -run Machines ./rehearse
+        run: sudo env "PATH=$PATH" "HOME=$HOME" "GOTOOLCHAIN=$GOTOOLCHAIN" DUKAT_MACHINES=1 go test -mod=readonly -v -run Machines ./rehearse
         working-directory: tools/dukat-chain
       - name: Build it and compare the checksum
         run: |

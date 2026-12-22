@@ -45,7 +45,7 @@ Go 1.26.12 or newer and Node.js 22.13 or newer. The first run downloads the pinn
 go test ./app        # every rule, block by block
 go test ./rehearse   # real processes; two to three minutes
 # four nodes with a network each, a stranger and cut lines; needs root and Linux's ip command
-sudo -E env "PATH=$PATH" DUKAT_MACHINES=1 go test -run Machines ./rehearse
+sudo env "PATH=$PATH" "HOME=$HOME" DUKAT_MACHINES=1 go test -run Machines ./rehearse
 ```
 
 ## Build it
