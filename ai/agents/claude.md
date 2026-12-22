@@ -384,3 +384,4 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 ## The practice chain in the back office (22 Dec 2026)
 - `server/practice-chain.js` reads a `dukatd` node over its local RPC (`DUKAT_RPC_URL`), because the node keeps REST and gRPC off. It accepts loopback addresses and `dukat-workshop-` chains only, and reads the block before the newest, since the newest may not be in the state yet.
 - `docs/CHAIN.md` and `docs/TOKENOMICS.md` still say nothing runs on a chain. Correcting them makes a new DAO book edition, so do it once, after the juries and the tokenomics changes.
+- `workshop genesis --member ADDRESS` puts members without a validator, with 100 test dukáty each, into the first block. When it meets the change that moves members to a new chain, a member added beside `--carry` who is new there should wait like everyone else.

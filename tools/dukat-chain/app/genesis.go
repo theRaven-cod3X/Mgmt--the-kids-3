@@ -47,8 +47,10 @@ const (
 	supply = 11_666_667 * udukat
 	// reserve is a round workshop amount: enough to pay four validators for 50 years. The Assembly sets the real one.
 	reserve = 10_000 * udukat
-	// pocket is what each operator holds for fees, outside its bond.
+	// pocket is what each operator, and each member without a validator, holds to spend.
 	pocket = 100 * udukat
+	// maxMembers is how many members without a validator a workshop may begin with.
+	maxMembers = 50
 	// licenceYears is the founding term, after which the Assembly confirms each licence again.
 	licenceYears = 3
 
@@ -61,6 +63,8 @@ const (
 type Start struct {
 	// Assembly is nil for a chain without the three contracts, where nobody decides anything. Only tests do that.
 	Assembly *Founding
+	// Members are the public addresses of first members who run no validator. Each begins with a pocket of test coins.
+	Members []string
 	// Carried is what an earlier chain hands over.
 	Carried *Carried
 }
@@ -169,13 +173,28 @@ func (a *App) WorkshopGenesis(chainID string, at time.Time, validators []Identit
 			return nil, fmt.Errorf("the licence of %q was taken back or has run out on %s", v.Name, with.Carried.ChainID)
 		}
 	}
+	if len(with.Members) > maxMembers {
+		return nil, fmt.Errorf("a workshop begins with at most %d members who run no validator", maxMembers)
+	}
+	for _, m := range with.Members {
+		who, err := Operator(m)
+		if err != nil {
+			return nil, errors.New("a member is a public address that starts with cosmos1 or dukat1")
+		}
+		if seen[who.String()] {
+			return nil, fmt.Errorf("%s is named twice. An operator is a member already", who)
+		}
+		seen[who.String()] = true
+		accounts = append(accounts, authtypes.NewBaseAccountWithAddress(who))
+		balances = append(balances, banktypes.Balance{Address: who.String(), Coins: coins(pocket)})
+	}
 	n := int64(len(validators))
 	module := func(name string, amount int64) {
 		balances = append(balances, banktypes.Balance{Address: authtypes.NewModuleAddress(name).String(), Coins: coins(amount)})
 	}
 	module(stakingtypes.BondedPoolName, n*bond.Int64())
 	module(dukat.ReserveName, reserve)
-	module(dukat.TreasuryName, supply-reserve-n*(bond.Int64()+pocket))
+	module(dukat.TreasuryName, supply-reserve-n*(bond.Int64()+pocket)-int64(len(with.Members))*pocket)
 
 	stakingParams := stakingtypes.DefaultParams()
 	stakingParams.BondDenom = dukat.Denom
