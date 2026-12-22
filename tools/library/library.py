@@ -60,15 +60,15 @@ def prepare(out, archives, existing=None):
     blobs = {}
     for archive in archives:
         outside(archive)
-        require(re.fullmatch(r"books-\d+-[A-Z]{2}\.zip", archive.name), "Unexpected archive name.")
+        require(re.fullmatch(r"books-\d+-[A-Z]{2,3}\.zip", archive.name), "Unexpected archive name.")
         with ZipFile(archive) as source:
             for entry in source.infolist():
                 if entry.is_dir() or entry.filename == "0-READ-ME.txt":
                     continue
-                require(re.fullmatch(r"\d+-[A-Z]{2}/(?:Pip|PRIVATE-[^/\\]+)/[^/\\]+\.pdf", entry.filename)
+                require(re.fullmatch(r"\d+-[A-Z]{2,3}/(?:Pip|PRIVATE-[^/\\]+)/[^/\\]+\.pdf", entry.filename)
                         and entry.filename.split("/")[0] == archive.stem[6:]
                         and entry.filename not in inventory, "Unexpected or duplicate archive entry.")
-                require(entry.file_size <= LIMIT and len(inventory) < 100 and
+                require(entry.file_size <= LIMIT and len(inventory) < 128 and
                         sum(map(len, blobs.values())) + entry.file_size <= 256 * 1024 * 1024,
                         "Archive exceeds the import limit.")
                 data = source.read(entry)

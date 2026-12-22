@@ -49,24 +49,28 @@ export const HOSTING_REFERRAL = null;
 // Every book here is also an NFT (server/book-nfts.js): one generation per wallet, only with an access code and a
 // MetaMask signature. Each book has its own access code, given out by the owner; the server keeps only its hash.
 // A public fingerprint can identify an identical private file. Review new editions offline before adding one
-// (contracts/book-nft/README.md). Never replace an existing edition's fingerprint or page count.
+// (contracts/book-nft/README.md). Never replace an existing edition's fingerprint or page count:
+// a revised file is a new `edition`, and the one before moves to `earlier`, so an NFT made of it keeps its own fingerprint.
 // The eight books carry the owner's own titles, in his order: three for adults about the project and its cryptography,
 // then Pip's five, for kids and grown-ups. `retired` titles are no longer shown, printed, opened or minted. Their
 // keys and fingerprints stay, so an old code or record still says what it is and a private file is still recognised.
 /** @typedef {'muses' | 'children' | 'project' | 'p'} Shelf */
-/** @typedef {{ key: string, title: string, shelf: Shelf, read?: string, sha256?: string, pages?: number, retired?: true }} Book */
+/** @typedef {{ key: string, title: string, shelf: Shelf, read?: string, sha256?: string, pages?: number, edition?: string, earlier?: readonly { edition: string, sha256: string, pages: number }[], retired?: true }} Book */
 /** @type {readonly Book[]} */
 const ALL_BOOKS = [
   { key: 'maya', title: 'Maya - Crypto and Covenant', shelf: 'muses' },
   { key: 'maya-2', title: 'Maya - Technical Companion', shelf: 'muses' },
   { key: 'tayo', title: 'Tayo - Book III Handbook', shelf: 'muses' },
   // Keep the historical identifiers and the in-game 'little' manual distinct. Private editions have no public digest.
-  { key: 'pip-little', title: 'The Little Book of Pip', shelf: 'children', pages: 65, sha256: '457e6df95e518c81ee3c652ade69bc841a913039729229cf5bc3dd6e3a6bf1dc' },
-  { key: 'pip-christmas', title: 'Pip and the Not-So-Scary AI', shelf: 'children', pages: 19, sha256: '690effe7bc7fd14ef415e679dd2d09e72c819c94031e00fce83af29a5ff89d13' },
+  { key: 'pip-little', title: 'The Little Book of Pip', shelf: 'children', edition: '2', pages: 66, sha256: '290d6708ad5654e808763f94c5aef71b024c352cc8f71fbcd4d9d31b4d28c44e',
+    earlier: [{ edition: '1', pages: 65, sha256: '457e6df95e518c81ee3c652ade69bc841a913039729229cf5bc3dd6e3a6bf1dc' }] },
+  { key: 'pip-christmas', title: 'Pip and the Not-So-Scary AI', shelf: 'children', edition: '2', pages: 19, sha256: '44e0a68739889e5186dcdf6e05b64ee8000909ee07e67507f69dc234c4f995f5',
+    earlier: [{ edition: '1', pages: 19, sha256: '690effe7bc7fd14ef415e679dd2d09e72c819c94031e00fce83af29a5ff89d13' }] },
   { key: 'pip-omega', title: 'Pip Omega', shelf: 'children', pages: 31, sha256: 'c92855ec0ea8b934b947b7c8d3191973734b6ca8e320cefcebd7c4488279c511' },
   // No approved file yet, so no fingerprint: the books page says that the copy is not ready.
   { key: 'pip-sketches', title: 'Pip Cover Sketches', shelf: 'children' },
-  { key: 'pip-pets', title: 'Pip for Cats and Dogs', shelf: 'children', pages: 65, sha256: '1709299bf38423446211c6ff48c8aaf5f0cfa07b0d224fe72aa8f508b028003e' },
+  { key: 'pip-pets', title: 'Pip for Cats and Dogs', shelf: 'children', edition: '2', pages: 65, sha256: '651c42f9ade30d4b7691ccd585768a6e5a4fdd5783b4a78568d529134c7980e5',
+    earlier: [{ edition: '1', pages: 65, sha256: '1709299bf38423446211c6ff48c8aaf5f0cfa07b0d224fe72aa8f508b028003e' }] },
   // The little book of Conway's Game of Life as this game plays it, inside the game (#manual).
   { key: 'little', title: 'PIP the Bot LLM: the little book', shelf: 'project', read: './#manual' },
   // The DAO's own book (scripts/dao-book.mjs): a free PDF for everyone, and an NFT (books.html#dao). Its editions carry their own fingerprints.
@@ -83,6 +87,16 @@ const ALL_BOOKS = [
 export const BOOKS = Object.freeze(ALL_BOOKS.map((book) => Object.freeze(book)));
 /** The titles people see and can choose. */
 export const CURRENT_BOOKS = Object.freeze(BOOKS.filter((book) => !book.retired));
+
+/** The fingerprint and page count of one edition of a book. A book without a named edition has only edition 1.
+ * @param {Book | undefined} book @param {string} edition @returns {{ sha256: string, pages: number | null } | null} */
+export function editionContent(book, edition) {
+  if (!book) return null;
+  const file = (book.edition || '1') === edition ? book : book.earlier?.find((e) => e.edition === edition);
+  return file?.sha256 ? { sha256: file.sha256, pages: file.pages ?? null } : null;
+}
+/** Every public fingerprint of a book, the current one first. @param {Book} book @returns {string[]} */
+export const bookFingerprints = (book) => [book.sha256, ...(book.earlier || []).map((e) => e.sha256)].filter((sum) => sum !== undefined);
 
 // Keep each reader's filename identical on the server and in the saved download.
 /** @param {string} key */

@@ -19,7 +19,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { addressBytes, convertBits, decode, withPrefix } from '../public/bech32.js';
-import { BOOKS } from '../public/config.js';
+import { BOOKS, editionContent } from '../public/config.js';
 
 const TOKEN = /^[0-9a-f]{32}$/;
 const ETH = /^0x[0-9a-f]{40}$/;
@@ -76,7 +76,7 @@ export function mintMsg(m, { site, prefix }) {
   const to = m.kind === 'eth' ? { owner: null, eth_owner: m.address } : { owner: withPrefix(m.address, prefix), eth_owner: null };
   if (m.kind !== 'eth' && !to.owner) throw new Error(`${m.token}: its wallet is not a Cosmos address`);
   return { mint: { token_id: m.token, ...to, token_uri: `${site}/api/books/nft/${m.token}/metadata`, book: m.book, edition: m.edition,
-    parent: m.parent || null, content_sha256: book && /** @type {{ sha256?: string }} */ (book).sha256 || null } };
+    parent: m.parent || null, content_sha256: editionContent(book, m.edition)?.sha256 || null } };
 }
 
 /**
