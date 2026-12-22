@@ -9,6 +9,7 @@
     box-sizing: border-box; position: fixed; inset: 0; margin: 0; border: 0; border-radius: 0; box-shadow: none;
     inline-size: 100%; max-inline-size: none; block-size: 100vh; block-size: 100dvh; max-block-size: none;
     padding: var(--edge-top) var(--edge-right) var(--edge-bottom) var(--edge-left);
+    clip-path: none; /* the lands cut a window's corners; a whole screen has none to cut */
   }
   :root dialog.games-sheet { padding: 0; }
   .games-sheet .gs-inner { max-block-size: none; block-size: 100%; box-sizing: border-box; padding: var(--edge-top) var(--edge-right) 0 var(--edge-left); }
@@ -25,7 +26,6 @@
   dialog:is(.scene-game, .flappy, .z-game, .hero-reader)[open] { display: flex; flex-direction: column; }
   dialog:is(.scene-game, .flappy, .z-game, .hero-reader) > * { flex: none; }
   .scene-game > .scene-board { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); align-content: safe center; }
-  .scene-game > .scene-buttons { position: sticky; inset-block-end: 0; z-index: 2; }
   .scene-game .lm-stars { height: clamp(240px, 46dvh, 460px); }
   .scene-game .extra-sky { min-height: clamp(9em, 34dvh, 20em); }
   .z-game > .z-sky { margin-block-start: auto; }
@@ -34,6 +34,9 @@
   .flappy > .flappy-sky { margin-block: auto; }
   .hero-reader > .hero-page { flex: 1 0 auto; display: grid; justify-items: center; align-content: safe center; }
 }
+
+/* The buttons stay in view while a tall game scrolls. On the smallest phones they would cover the game's own button instead. */
+@media (max-width: 720px) and (min-height: 640px) { .scene-game > .scene-buttons { position: sticky; inset-block-end: 0; z-index: 2; } }
 
 /* The slide. The game's own calm mode, Bigger and slower and the system's reduced motion all open at once. */
 @media (max-width: 720px) and (prefers-reduced-motion: no-preference), (max-height: 480px) and (prefers-reduced-motion: no-preference) {

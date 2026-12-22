@@ -67,3 +67,16 @@ test('the round letters come with every page that asks for them', () => {
     for (const face of ['Fredoka', 'Nunito']) assert.match(css, new RegExp(`@font-face\\s*\\{[^}]*font-family: ?['"]?${face}`), file + ' ' + face);
   }
 });
+
+test('a whole screen has no cut corners, and a question and Pip’s help take the colours of their place', () => {
+  assert.match(read('public/screens.css'), /clip-path: none;/);
+  for (const sheet of ['crossroads/shell.css', 'playground/shell.css', 'public/lands.css']) {
+    assert.match(read(sheet), /\.pip-help-dialog\.pip-help-dialog, [^{]+dialog#new-circle \{[^}]*background: var\(--pl-ground\); color: var\(--pl-word\)/, sheet);
+  }
+});
+
+test('on a phone the languages and the four ages are screens, each with a way to close it', () => {
+  assert.match(read('public/app.js'), /reopenLanguages\(event, false\)/);
+  assert.match(read('public/views.css'), /\.views-panel:is\(\.views-panel, #ages\) \{\s*position: fixed; z-index: 60; inset: 0;/);
+  for (const page of ['forum', 'wiki']) assert.match(read(`public/${page}.html`), /class="views-close" popovertarget="reading-views" popovertargetaction="hide" aria-label="Close"/, page);
+});

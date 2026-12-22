@@ -212,3 +212,29 @@ body[data-place] .views-panel { border-color: var(--pl-rule); border-radius: 0; 
 body[data-place] .views-age:not([aria-current="page"]) { background: var(--pl-press); }
 body[data-place] .views-age { border: 0; border-radius: 0; clip-path: var(--pl-steps); box-shadow: none; }
 body[data-place] .views-age:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+.views-close { display: none; }
+
+/* On a phone the four ages are the next screen, as on Mars, not a small window that could open under the bar. The button that
+   opened them stays in the corner to close them; the forum's popover lies over its button, so it brings a cross of its own. */
+@media screen and (max-width: 720px) and (min-height: 481px) {
+  body[data-place]:has(.views[open], .views-panel:popover-open) { overflow: hidden; }
+  body[data-place]:has(.views[open]) nav.pip-sites { visibility: hidden; }
+  body[data-place][data-place]:has(.views[open])::before { content: none; }
+  body[data-place] .views:is([open], :has(:popover-open)) > .views-panel:is(.views-panel, #ages) {
+    position: fixed; z-index: 60; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; margin: 0; border: 0; box-shadow: none;
+    width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none; background: var(--pl-ground);
+    padding: max(16px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  }
+  body[data-place] .views-panel h2 { min-height: 48px; padding-inline-end: 9.5rem; }
+  body[data-place] .views-panel ul { flex: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; }
+  body[data-place] .views-panel .views-age { box-sizing: border-box; align-content: center; justify-items: center; text-align: center; background: var(--pl-raise); }
+  body[data-place] .views-panel :is(.views-age[aria-current="page"], .views-age[data-slow="0"]) { background: var(--v-gold); }
+  .views-panel .views-age > span:first-child { font-size: clamp(40px, 9dvh, 72px); }
+  body[data-place] .views[open] > summary:is(summary, #ages) { position: fixed; z-index: 61; top: max(14px, env(safe-area-inset-top)); inset-inline-end: max(14px, env(safe-area-inset-right)); bottom: auto; }
+  .views-close { position: absolute; top: max(14px, env(safe-area-inset-top)); inset-inline-end: 14px; display: grid; place-items: center; width: 52px; height: 48px; border: 0; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); font: 800 1.1rem/1 Nunito, system-ui, sans-serif; cursor: pointer; }
+  .views-close:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+}
+@media screen and (max-width: 720px) and (min-height: 481px) and (prefers-reduced-motion: no-preference) {
+  html:not(.slow) .views > .views-panel { transition: translate .24s cubic-bezier(.22, .8, .26, 1); }
+  @starting-style { html:not(.slow) .views:is([open], :has(:popover-open)) > .views-panel { translate: 0 100%; } }
+}

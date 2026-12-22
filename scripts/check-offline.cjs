@@ -122,7 +122,7 @@ async function run() {
       await page.locator('.practice-choices button').first().click();
       const selected = await firstCell.getAttribute('aria-pressed');
       await page.locator('.top .user .lang-menu summary').click();
-      await page.locator('.top .user .lang-list a[href="#language"]').click();
+      await page.locator('.top .user .lang-menu[open] a[href="#language"], .language-overlay .lingo-browse').click();
       await page.locator('.language-overlay [data-group="Slavic"]').click();
       await page.locator('.language-overlay [data-language="sk"]').click();
       assert.equal(new URL(page.url()).hash, '#practice');
@@ -131,13 +131,13 @@ async function run() {
       assert.equal(await page.locator('html').getAttribute('lang'), 'sk');
       // One that was never fetched cannot be spoken now, so the page keeps its own and says so.
       await page.locator('.top .user .lang-menu summary').click();
-      await page.locator('.top .user .lang-list a[href="#language"]').click();
+      await page.locator('.top .user .lang-menu[open] a[href="#language"], .language-overlay .lingo-browse').click();
       await page.locator('.language-overlay [data-group="Slavic"]').click();
       await page.locator('.language-overlay [data-language="pl"]').click();
       await page.getByText('To nevyšlo. Skús to znova.', { exact: true }).waitFor();
       assert.equal(await page.locator('html').getAttribute('lang'), 'sk');
       await page.locator('.top .user .lang-menu summary').click();
-      await page.locator('.top .user .lang-list button[lang="en"]').click();
+      await page.locator('.top .user .lang-menu[open] button[lang="en"], .language-overlay [data-language="en"]').click();
       assert.equal(await page.locator('.practice-play').isEnabled(), true);
       await page.evaluate(() => localStorage.removeItem('gol.lang'));
       const refused = await page.evaluate(async () => {

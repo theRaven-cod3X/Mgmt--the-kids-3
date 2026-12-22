@@ -28,7 +28,7 @@ async function visit(browser, base, locale, width, height, slow = false) {
     // The language menu sits in the top bar and leads to every language.
     await locate('.top .user .lang-menu summary').click();
     assert.ok(await locate('.top .user .lang-list button').count() <= 4);
-    await locate('.top .user .lang-list a[href="#language"]').click();
+    await locate('.top .user .lang-menu[open] a[href="#language"], .language-overlay .lingo-browse').click();
     await locate('.language-overlay [data-step="browse"]').waitFor();
     assert.equal(await locate('.language-overlay [data-group] .lingo-icon svg').count(), 13);
     await fit();
@@ -82,7 +82,7 @@ async function visit(browser, base, locale, width, height, slow = false) {
     await locate('.gear:focus').waitFor();
     async function allLanguages() {
       await locate('.top .user .lang-menu summary').click();
-      await locate('.top .user a[href="#language"]').click();
+      await locate('.top .user .lang-menu[open] a[href="#language"], .language-overlay .lingo-browse').click();
       await locate('.language-overlay [data-step="browse"]').waitFor();
     }
     await allLanguages();

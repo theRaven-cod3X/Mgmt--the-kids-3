@@ -210,9 +210,9 @@ html:has(.demo-views) { scroll-padding-bottom: calc(84px + env(safe-area-inset-b
 html.slow .view-choice[data-mode="1"],
 #seniors:target .view-choice[data-mode="1"],
 html:not(.slow) #seniors:not(:target) .view-choice[data-mode="0"] { background: var(--v-gold); }
-html.slow .view-choice[data-mode="1"] small,
-#seniors:target .view-choice[data-mode="1"] small,
-html:not(.slow) #seniors:not(:target) .view-choice[data-mode="0"] small { color: var(--v-on-gold); }
+html.slow .view-choice[data-mode="1"] :is(b, small),
+#seniors:target .view-choice[data-mode="1"] :is(b, small),
+html:not(.slow) #seniors:not(:target) .view-choice[data-mode="0"] :is(b, small) { color: var(--v-on-gold); }
 @supports selector(:popover-open) {
   .demo-views { position: fixed; }
   .views .view-trigger { display: inline-flex; }
@@ -311,5 +311,6 @@ body[data-page="wiki"][data-place] .w-tabs a { background: var(--pl-raise); bord
 /* ---------- The patrons and the Senate (Pip's lands, lands.css): the title in the temple's sky ---------- */
 body[data-place] .p-kicker { color: var(--pl-hue); text-align: center; }
 body[data-place] :is(.patrons, main) .p-hero { flex-direction: column; align-items: center; gap: 8px; width: 100%; margin-top: 0; padding: 0; background: none; text-align: center; }
+body[data-place] .patrons .p-kicker + .p-hero { margin-top: 14px; }
 body[data-place] .p-hero > div { width: 100%; }
 body[data-place] .p-crumbs { display: none; }
