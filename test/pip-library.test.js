@@ -177,7 +177,7 @@ test('the offline plan and invalid seed arguments never request credentials or e
   });
   const plan = run();
   assert.equal(plan.status, 0);
-  assert.match(plan.stdout, /Offline plan.*317 reviewed documents/);
+  assert.match(plan.stdout, new RegExp('Offline plan.*' + PIP_SEED_IDS.length + ' reviewed documents'));
   assert.doesNotMatch(plan.stdout, /private-fixture/);
   for (const args of [['--apply'], ['--check'], ['--apply', '--check'], ['--apply', 'private-fixture']]) {
     const attempt = run(...args);
@@ -190,10 +190,10 @@ test('the reviewed seed keeps four local questions separate from the reviewed ad
   const client = seedClient(), commit = t.mock.method(client, 'commit');
   const library = await createPipLibrary(client, seedTarget);
   await assert.rejects((await createPipLibrary(fake())).seed({ apply: true }), /dedicated/);
-  assert.deepEqual(await library.seed(), { missing: 317, created: 0 });
+  assert.deepEqual(await library.seed(), { missing: PIP_SEED_IDS.length, created: 0 });
   assert.equal(commit.mock.callCount(), 0);
-  assert.deepEqual(await library.seed({ apply: true }), { missing: 0, created: 317 });
-  assert.equal(client.docs.size, 317);
+  assert.deepEqual(await library.seed({ apply: true }), { missing: 0, created: PIP_SEED_IDS.length });
+  assert.equal(client.docs.size, PIP_SEED_IDS.length);
   for (const entry of PIP_FAQ) assert.deepEqual(client.docs.get('faq/' + entry.id), { schema: 1, ...entry });
   for (const [age, ids] of [['kids', ['kids-name', 'kids-music']], ['teens', ['teens-name', 'teens-life']]]) {
     const html = await readFile(new URL('../playground/' + age + '-talk.html', import.meta.url), 'utf8');
