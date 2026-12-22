@@ -10,7 +10,7 @@ export const PATRONS = Object.freeze({
     why: 'Urania is the muse who counts the stars and knows their paths across the sky. Physics and astronomy ask the question she always asked: what rules move everything, from a falling apple to a galaxy? The Game of Life is a universe with three rules, and Pip flies through the real one on his way from Mars.',
     letter: 'Urania, the Raven greets you. I have watched a small ghost cross your sky from Mars, one station at a time. Keep his path in your charts, and let the ones who study the stars find each other in your room.' },
   earth: { icon: '🌍', title: 'Mother Earth', see: 'https://malign.io/muse-gaia.html',
-    why: 'Gaia is the Earth herself, and the place where Pip’s whole journey ends. She is also one of the maker’s muses, and the first of the game’s books carries her name. Earth, climate and environment could have no other patron.',
+    why: 'Gaia is the Earth herself, and the place where Pip’s whole journey ends. She is also one of the maker’s muses. Earth, climate and environment could have no other patron.',
     letter: 'Mother Gaia, the Raven greets you again. Your seat in the Senate is kept for the ones who care for your fields, your seas and your air. Hear them kindly, even when they argue.' },
   medicine: { icon: '🩺', title: 'The healer',
     why: 'Asclepius is the healer of the old stories, and his staff with one snake is still the sign of medicine. His room is where people who care for health can talk, and where the game always says plainly that it gives no medical advice.',
