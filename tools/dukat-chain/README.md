@@ -1,14 +1,16 @@
 # dukatd · the node program of the dukát chain
 
-This is the program a validator runs. It uses the Cosmos SDK 0.55.2 and CometBFT 0.40.1 as ordinary dependencies, unchanged. Everything of ours is in `dukat/`. It is ready for a private workshop with test coins. [The guide for the first validator](../../docs/FIRST-VALIDATOR.md) says what is still missing for a public chain.
+This is the program a validator runs. It uses the Cosmos SDK 0.55.2 and CometBFT 0.40.1 as ordinary dependencies, unchanged. Everything of ours is in `dukat/` and `mining/`. It is ready for a private workshop with test coins. [The guide for the first validator](../../docs/FIRST-VALIDATOR.md) says what is still missing for a public chain.
 
 | Folder | What is in it |
 | --- | --- |
 | `dukat/` | Our rules: licences, the stake cap, the validators' pay, training work, the replay of worlds |
+| `mining/` | Games against Pip as transactions, worlds as NFTs, and the work of growing them ([the guide](../../docs/LIFE-MINING.md)) |
 | `app/` | How the modules fit together, the workshop's genesis and the Assembly's compiled contracts |
 | `cmd/dukatd/` | The commands |
-| `rehearse/` | One validator, then four, then a signing device and a lost server, as real processes on 127.0.0.1 |
-| `proto/` | The messages. `generate.sh` turns them into `dukat/dukat.pb.go` |
+| `cmd/dukat-wallet/` | A second program, for a person's own computer: wallets in the terminal and a page for Keplr. [Its guide](../../docs/PRACTICE-WALLET.md) |
+| `rehearse/` | One validator, then four, one that lies and one that stays away, a replaced signing key, then a signing device, a lost server and a wallet, as real processes on 127.0.0.1 |
+| `proto/` | The messages. `generate.sh` turns them into `dukat/dukat.pb.go` and `mining/mining.pb.go` |
 
 ## Where each rule lives
 
@@ -43,7 +45,7 @@ The contributor pool starts empty. New dukáty fill it only after the founding t
 Go 1.26.12 or newer, a C compiler and Node.js 22.13 or newer. The first run downloads the pinned modules.
 
 ```sh
-go test ./app        # every rule, block by block
+go test ./app ./mining   # every rule, block by block
 go test ./rehearse   # real processes; two to three minutes
 # four nodes with a network each, a stranger and cut lines; needs root and Linux's ip command
 sudo env "PATH=$PATH" "HOME=$HOME" DUKAT_MACHINES=1 go test -run Machines ./rehearse
@@ -86,23 +88,49 @@ This is a key in a file on another computer. It keeps the key from whoever break
 
 ## A lost server
 
-With a signing device, a server can burn down and nothing needed is gone. A new one gets the same `config.toml`, genesis and `node_key.json`, and takes a recent snapshot from the others instead of replaying every block. Its operator asks two other validators for a recent height and block hash and sets them under `[statesync]` in `config.toml`. The others must make snapshots (`snapshot-interval` in `app.toml`, off by default). `rehearse/device_test.go` does all of this.
+With a signing device, a server can burn down and nothing needed is gone. A new one gets the same `config.toml`, genesis and `node_key.json`, and takes a recent snapshot from the others instead of replaying every block. Its operator asks two other validators for a recent height and block hash and sets them under `[statesync]` in `config.toml`. The others must make snapshots (`snapshot-interval` in `app.toml`, off by default). Let them also keep more than two of them (`snapshot-keep-recent`): if one of the two is a block behind the other at that moment, the new server rejects the newest snapshot after 30 seconds and needs an older one that is still there. That can take a few minutes. `rehearse/device_test.go` does all of this.
 
 ## The Assembly
 
-The program runs CosmWasm contracts (`wasmd` 0.80.0). Three from [contracts/](../../contracts/README.md) stand in the first block: the member list, the Assembly and its timelock. The timelock is the chain's authority and holds the treasury, so a decision needs a proposal, a vote and the wait, and no person's key can skip them. In a workshop the validators' operators are the first members, and the first card is the Founder's.
+The program runs CosmWasm contracts (`wasmd` 0.80.0). Four from [contracts/](../../contracts/README.md) stand in the first block: the member list, the Assembly, its timelock and the juries. The timelock is the chain's authority and holds the treasury, so a decision needs a proposal, a vote and the wait, and no person's key can skip them. In a workshop the validators' operators are the first members, and the first card is the Founder's.
 
 - Code reaches the chain only through `MsgStoreContract`, and only if the Assembly approved its SHA-256. `x/wasm` itself lets nobody upload. Only the timelock may start or change a contract, again only from approved code.
-- Contracts can send coins and call each other. Only the timelock speaks to the chain itself. Messages to other chains, and staking from a contract, are refused.
+- Contracts can send coins, call each other and ask whether this chain has a world. Only the timelock speaks to the chain itself. Messages to other chains, and staking from a contract, are refused.
 - The compiled contracts are in `app/wasm`. `./contracts.sh` makes them again from the source, and the **Chain** workflow compares every byte.
 - `workshop genesis --quick-days` makes one of the Charter's days last a minute, so a whole vote takes about 40 minutes. The contracts refuse that on any chain that is not a workshop. The licences' dates and the validators' pay keep real time.
+- `workshop genesis --member ADDRESS` adds one more first member, who runs no validator, begins with 100 test dukáty and can vote at once. Repeat it for up to 50. So one person can try a vote with several wallets, and a member's initiative once ten of them endorse it. The coins come out of the treasury's part.
 
 ```sh
-dukatd query wasm list-contract-by-code 2                                   # 1 members, 2 Assembly, 3 timelock
+dukatd query wasm list-contract-by-code 2                                   # 1 members, 2 Assembly, 3 timelock, 4 juries
 dukatd query wasm contract-state smart ADDRESS '{"proposals":{}}'
 ```
 
-`dukatd` cannot sign a proposal or a vote, because it holds no wallet key. There is no page for that yet either: it has to be signed with a wallet's own tools and sent with `broadcast`.
+`dukatd` cannot sign a proposal or a vote, because it holds no wallet key. `dukat-wallet` does both, in the terminal or with Keplr, and [its guide](../../docs/PRACTICE-WALLET.md) shows how.
+
+## Juries
+
+A member brings a case to the contract `dao-jury`, 25 members drawn by lot answer true, false or in between, and 15 of the 25 must agree. Anything else is contested. The jury has seven days from the draw.
+
+| A case | True | Contested |
+|---|---|---|
+| A fact about a world this chain has replayed | Written down, for good | Written down as contested |
+| A proposal would break a promise of the Charter, claimed before its vote or while it waits afterwards. Everything about it stops until the verdict | It ends there | An ordinary proposal becomes a change to the Charter, with two votes. A vote that is over is set aside |
+| One person holds several memberships | The extra ones end | Nothing happens |
+
+- **The lot.** When a case opens, the contract names a round of the [League of Entropy's beacon](https://docs.drand.love/) at least ten minutes ahead. Nobody knows that number yet. Once it is out, anyone brings it to the chain, and the contract checks its signature. So neither a validator nor the person who opened the case can choose the jury.
+- The member who opened the case, a proposal's author and the people a case is about never sit on its jury. Leaving the DAO after the number is out does not change who else is drawn.
+- While fewer than 25 can sit, all of them do, but never fewer than nine. A workshop with quick days makes do with one.
+- An appeal is a proposal with the action `set_verdict`. It goes on top, and the jury's verdict stays in the record.
+- The Assembly sets the seats (9 to 501), the days (3 to 21), the share (55% to 90%) and the kinds of facts. The largest jury takes about a tenth of a block's gas.
+
+```sh
+dukatd query wasm contract-state smart JURY '{"cases":{}}'     # each case names its round
+curl https://api.drand.sh/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/ROUND
+```
+
+The `signature` in the answer, turned from hex into base64, goes into `{"draw":{"case":1,"signature":"..."}}`. [`dukat-wallet jury draw`](../../docs/PRACTICE-WALLET.md#ask-a-jury) and its page do both steps.
+
+**For the Assembly to confirm**, because the Charter does not say it: silence counts for neither side, so a jury that stays away makes any reviewed proposal a change to the Charter; each proposal can be reviewed once before its vote and once after; the ten minutes; and the smallest jury of nine.
 
 ## The treasury's stake
 
@@ -117,17 +145,20 @@ The Assembly may secure the chain with a part of the treasury (`MsgStakeTreasury
 
 ## Moving to a new chain
 
-`dukatd workshop carry` reads a **stopped** node and prints its worlds, with their whole history, and its licences, with their dates and what each operator did. `workshop genesis --carry FILE` starts a new chain with them. Every world is replayed again before the first block, so a changed one stops the new chain. An operator whose licence was taken back or has run out cannot be one of its validators.
+`dukatd workshop carry` reads a **stopped** node and prints its worlds, with their whole history, its licences, with their dates and what each operator did, and its Assembly: the members with the moment each joined, the Founder, the rules they voted, the kinds of facts and every verdict of a jury. `workshop genesis --carry FILE` starts a new chain with them. Every world is replayed again before the first block, so a changed one stops the new chain. An operator whose licence was taken back or has run out, or who is not a member, cannot be one of its validators.
 
-Coins, stake, members, votes and open training tasks stay behind. The new chain needs a new ID.
+Coins, stake, open votes, open cases, approved code and open training tasks stay behind. The new chain needs a new ID.
 
 ## Known limits
 
-- There is no page to propose and vote with a wallet on this chain yet.
 - A workshop's first licences come from the genesis, not from a vote.
 - An operator who bonded exactly 1,000 dukáty and was jailed for staying away first has to add the 0.01% it lost. Bonding a little more avoids this.
 - In a network of exactly four, a recalled validator stays until a fifth licensed one works.
-- Members do not move to a new chain. Its first members are its validators' operators, and the Assembly adds the others.
+- Jurors get no pay yet. The Charter allows it and names no amount.
+- What a juror says is public at once, like every ballot here.
+- If the beacon stops for good, no jury can be drawn until a vote moves `dao-jury` to new code. A case nobody draws within seven days lapses, and what it held goes on.
+- If the whole chain stood still for more than ten minutes, a case in its very first block could name a round that is already out.
+- Not on the chain: the Senate, the citizens' panel of 99, and juries over honours, grants and mosaics.
 - Stake is not counted as part of the treasury when the timelock works out its yearly limits, so while some is delegated those limits are lower.
 - A transaction with a false world takes a place in a block as a refused transaction. The world itself is never recorded.
 - Tips go to all validators by stake, not to the one that made the block.
@@ -139,4 +170,4 @@ Coins, stake, members, votes and open training tasks stay behind. The new chain 
 
 The scan below reads Go code only. The library that runs contracts is compiled Rust from the CosmWasm project, and new versions of it have to be followed by hand.
 
-`./known-flaws.sh` looks up everything the program can reach in Go's list of known flaws, and any flaw fails. It accepts one: `GO-2026-5932`, an unmaintained package with no fixed version, which the Cosmos SDK uses to write exported wallet keys as text. `dukatd` has no command that holds or exports a wallet key. The exception covers that text format only, and goes when the SDK stops using it.
+`./known-flaws.sh` looks up everything the program can reach in Go's list of known flaws, and any flaw fails. It accepts one: `GO-2026-5932`, an unmaintained package with no fixed version, which the Cosmos SDK uses to write exported wallet keys as text. `dukatd` holds no wallet key, and `dukat-wallet` has no command that exports one. The exception covers that text format only, and goes when the SDK stops using it.

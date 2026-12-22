@@ -17,7 +17,7 @@ if (picker && language && download instanceof HTMLAnchorElement) {
   /** @type {Map<string, HTMLAnchorElement>} */
   const editions = new Map();
   const options = [];
-  for (const link of document.querySelectorAll('.books .book:not(.pets)')) {
+  for (const link of document.querySelectorAll('.books .book:not(.pets, .edition)')) {
     const label = link.querySelector('span[lang]');
     if (!(link instanceof HTMLAnchorElement) || !(label instanceof HTMLElement)) continue;
     const option = new Option(label.textContent || label.lang, label.lang);

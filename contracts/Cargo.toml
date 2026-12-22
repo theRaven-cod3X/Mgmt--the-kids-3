@@ -1,7 +1,7 @@
 # The game's CosmWasm contracts. Not part of the Node server (which keeps no dependencies and no build step): these are
 # built once, reproducibly, with the CosmWasm optimizer, and stored on a chain by the Founder's own key (see README.md).
 [workspace]
-members = ["book-nft", "dao-common", "dao-members", "dao-assembly", "dao-timelock", "dukat-token", "dukat-vesting", "dukat-rewards", "dao-tests"]
+members = ["book-nft", "dao-common", "dao-members", "dao-assembly", "dao-timelock", "dao-jury", "dukat-token", "dukat-vesting", "dukat-rewards", "dao-tests"]
 resolver = "2"
 
 [workspace.dependencies]
@@ -11,6 +11,7 @@ cw-storage-plus = "1.2"
 cw2 = "1.1"
 serde = { version = "1", default-features = false, features = ["derive"] }
 thiserror = "1"
+sha2 = { version = "0.10", default-features = false }
 dao-common = { path = "dao-common" }
 
 [profile.release]
@@ -23,3 +24,10 @@ codegen-units = 1
 panic = "abort"
 incremental = false
 overflow-checks = true
+
+# The jury checks a signature of the public beacon. Built for speed, these two take ten minutes, and the contract is
+# larger than a chain accepts and has functions its virtual machine refuses.
+[profile.release.package.bls12_381]
+opt-level = "z"
+[profile.release.package.drand-verify]
+opt-level = "z"

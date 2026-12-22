@@ -13,7 +13,8 @@
 #   bash neutron-sign.sh address founder               its neutron1… address (public)
 #   bash neutron-sign.sh show tx.json                  what a transaction does, without signing it
 #   bash neutron-sign.sh sign founder account.json /media/public tx-1.json [tx-2.json …]
-#                                                      shows each, asks, signs it; the sequence counts up per file
+#                                                      shows each, asks, signs it; the sequence counts up per file.
+#                                                      A kind of message it cannot explain in full is refused
 #   bash neutron-sign.sh forget                        deletes the RAM keyring (powering off does it too)
 #
 # The keyring lives in RAM (/dev/shm or $XDG_RUNTIME_DIR, mode 0700) and nowhere else; the script refuses a keyring
@@ -65,35 +66,107 @@ in_ram() {
 KR=(--keyring-backend file --keyring-dir "$KEYRING")
 name_ok() { [[ "${1:-}" =~ ^[a-z][a-z0-9_-]{0,31}$ ]] || die "a key name is lower-case letters, digits, - and _ (for example founder)."; }
 
-# A plain summary of a transaction file, from its JSON only: no key, no chain.
+# Everything a transaction does, from its JSON only: no key, no chain. With an address, that address has to be the
+# sender. It knows three kinds of message, field by field, and refuses the rest: what cannot be shown is not signed.
 show() {
-  python3 -I - "$1" <<'PY'
+  python3 -I - "$1" "${2:-}" <<'PY'
 import json, sys
-tx = json.load(open(sys.argv[1], encoding="utf-8"))
-body = tx.get("body", {})
-msgs = body.get("messages", [])
-print(f"  file:    {sys.argv[1]}")
-print(f"  memo:    {body.get('memo', '')!r}")
-fee = tx.get("auth_info", {}).get("fee", {})
-print(f"  fee:     {', '.join(c['amount'] + c['denom'] for c in fee.get('amount', [])) or 'none'}, gas {fee.get('gas_limit', '?')}")
+
+path, signer = sys.argv[1:3]
+
+
+def stop(why):
+    sys.exit(f"STOP: {path}: {why} Nothing in it is signed.")
+
+
+def once(pairs):
+    # Two values under one name: this script would show one and neutrond could sign the other.
+    if len({k for k, _ in pairs}) != len(pairs):
+        stop("a name appears twice in one place.")
+    return dict(pairs)
+
+
+def text(v):
+    # JSON in plain ASCII, so nothing in the file can move the cursor, hide a line or look like another letter.
+    return json.dumps(v, ensure_ascii=True)
+
+
+def fields(row, allowed, where):
+    if not isinstance(row, dict):
+        stop(f"{where} is not what it should be.")
+    extra = sorted(set(row) - set(allowed))
+    if extra:
+        stop(f"{where} has something this script does not know: {text(extra[0])}.")
+    return row
+
+
+def coins(rows, where):
+    if rows is None:
+        return []
+    if not isinstance(rows, list):
+        stop(f"{where} is not a list of coins.")
+    for c in rows:
+        fields(c, ("denom", "amount"), where)
+        if not isinstance(c.get("denom"), str) or not isinstance(c.get("amount"), str) or not c["amount"].isascii() or not c["amount"].isdigit():
+            stop(f"{where} has a coin without a plain amount.")
+    return [f"{c['amount']} {text(c['denom'])[1:-1]}" for c in rows]
+
+
+SEND, EXECUTE, MAKE = "/cosmos.bank.v1beta1.MsgSend", "/cosmwasm.wasm.v1.MsgExecuteContract", "/cosmwasm.wasm.v1.MsgInstantiateContract2"
+KNOWN = {
+    SEND: ("from_address", "to_address", "amount"),
+    EXECUTE: ("sender", "contract", "msg", "funds"),
+    MAKE: ("sender", "admin", "code_id", "label", "msg", "funds", "salt", "fix_msg"),
+}
+
+try:
+    with open(path, encoding="utf-8") as f:
+        tx = json.load(f, object_pairs_hook=once)
+except (OSError, ValueError, RecursionError):
+    stop("this is not a readable transaction.")
+fields(tx, ("body", "auth_info", "signatures"), "the transaction")
+if tx.get("signatures"):
+    stop("it already has a signature.")
+body = fields(tx.get("body"), ("messages", "memo", "timeout_height", "extension_options", "non_critical_extension_options"), "the body")
+auth = fields(tx.get("auth_info"), ("signer_infos", "fee"), "the fee part")
+fee = fields(auth.get("fee"), ("amount", "gas_limit", "payer", "granter"), "the fee")
+if body.get("extension_options") or body.get("non_critical_extension_options"):
+    stop("it has extension options, which this script does not know.")
+if auth.get("signer_infos"):
+    stop("it already names its signers.")
+msgs = body.get("messages")
+if not isinstance(msgs, list) or not msgs:
+    stop("it has no messages.")
+
+print(f"  file:    {text(path)[1:-1]}")
+print(f"  memo:    {text(body.get('memo', ''))}")
+print(f"  fee:     {', '.join(c.replace(' ', '', 1) for c in coins(fee.get('amount'), 'the fee')) or 'none'}, gas {text(fee.get('gas_limit', '?'))}")
+for name in ("payer", "granter"):
+    if fee.get(name):
+        print(f"  fee {name}: {text(fee[name])}")
+if body.get("timeout_height") not in (None, "0", 0):
+    print(f"  only up to block {text(body['timeout_height'])}")
 print(f"  {len(msgs)} message(s):")
 for i, m in enumerate(msgs, 1):
-    kind = m.get("@type", "?").rsplit(".", 1)[-1]
-    who = m.get("sender") or m.get("from_address") or m.get("creator") or "?"
-    print(f"   {i}. {kind} from {who}")
-    for k in ("contract", "to_address", "code_id", "label", "admin"):
-        if m.get(k) not in (None, ""):
-            print(f"      {k}: {m[k]}")
-    coins = list(m.get("funds") or [])
-    if isinstance(m.get("amount"), list):
-        coins += m["amount"]
-    for c in coins:
-        print(f"      sends: {c.get('amount')} {c.get('denom')}")
-    inner = m.get("msg")
-    if isinstance(inner, dict):
-        print(f"      does:  {', '.join(inner.keys())}")
-        text = json.dumps(inner, ensure_ascii=False)
-        print(f"      msg:   {text[:300]}{' …' if len(text) > 300 else ''}")
+    kind = m.get("@type") if isinstance(m, dict) else None
+    if not isinstance(kind, str) or kind not in KNOWN:
+        stop(f"message {i} is of a kind this script cannot explain: {text(kind)}.")
+    fields(m, ("@type",) + KNOWN[kind], f"message {i}")
+    who = m.get("from_address" if kind == SEND else "sender")
+    if signer and who != signer:
+        stop(f"message {i} acts for {text(who)}, not for the key that signs.")
+    print(f"   {i}. {kind.rsplit('.', 1)[-1]} from {text(who)[1:-1]}")
+    for k in KNOWN[kind]:
+        if k in ("from_address", "sender", "amount", "funds", "msg") or m.get(k) in (None, ""):
+            continue
+        print(f"      {k}: {m[k] if k == 'code_id' and str(m[k]).isdigit() else text(m[k]).strip(chr(34))}")
+    for c in coins(m.get("amount" if kind == SEND else "funds"), f"message {i}"):
+        print(f"      sends: {c}")
+    if kind != SEND:
+        if not isinstance(m.get("msg"), dict):
+            stop(f"message {i} hides what it tells the contract.")
+        print(f"      does:  {', '.join(text(k)[1:-1] for k in m['msg'])}")
+        print(f"      msg:   {text(m['msg'])}")
 PY
 }
 
@@ -153,10 +226,15 @@ print(a["chain_id"], a["account_number"], a["sequence"], a["address"])' "$accoun
     mine="$("$NEUTROND" keys show "$name" -a "${KR[@]}")"
     [ "$mine" = "$address" ] || die "key '$name' is $mine, but account.json is for $address. Wrong key or wrong account file."
     [ "$chain" != neutron-1 ] || say "NOTE: chain neutron-1 is Neutron's MAINNET. Coins there have value."
+    # All of them first, so a batch never stops half signed over one that cannot be shown.
+    for tx in "$@"; do
+      [ -f "$tx" ] || die "no file $tx"
+      show "$tx" "$address" >/dev/null || die "not signed. Nothing in this batch was signed."
+    done
     say "Signing as $address on $chain, account $number, starting at sequence $sequence."
     for tx in "$@"; do
       [ -f "$tx" ] || die "no file $tx"
-      say ""; show "$tx"
+      say ""; show "$tx" "$address" || die "not signed. Nothing after it was signed either."
       read -r -p "Sign this one with sequence $sequence? Type yes: " answer
       [ "$answer" = yes ] || die "not signed. Nothing after it was signed either."
       base="$(basename -- "$tx" .json)"
@@ -181,7 +259,7 @@ print(a["chain_id"], a["account_number"], a["sequence"], a["address"])' "$accoun
     ;;
 
   *)
-    sed -n '2,25p' "$0"
+    sed -n '2,24p' "$0"
     [ -z "$step" ] || exit 2
     ;;
 esac

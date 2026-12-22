@@ -15,8 +15,11 @@ import (
 	cmtproto "github.com/cometbft/cometbft/proto/tendermint/types"
 	cmttypes "github.com/cometbft/cometbft/types"
 
+	"github.com/cosmos/cosmos-sdk/baseapp"
 	codectypes "github.com/cosmos/cosmos-sdk/codec/types"
 	"github.com/cosmos/cosmos-sdk/crypto/keys/ed25519"
+	"github.com/cosmos/cosmos-sdk/store/v2/rootmulti"
+	storetypes "github.com/cosmos/cosmos-sdk/store/v2/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/cosmos/cosmos-sdk/types/bech32"
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
@@ -27,6 +30,7 @@ import (
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
 )
 
 // Identity is what a validator tells the others about itself. Everything in it is public.
@@ -47,8 +51,10 @@ const (
 	supply = 11_666_667 * udukat
 	// reserve is a round workshop amount: enough to pay four validators for 50 years. The Assembly sets the real one.
 	reserve = 10_000 * udukat
-	// pocket is what each operator holds for fees, outside its bond.
+	// pocket is what each operator, and each member without a validator, holds to spend.
 	pocket = 100 * udukat
+	// maxMembers is how many members without a validator a workshop may begin with.
+	maxMembers = 50
 	// licenceYears is the founding term, after which the Assembly confirms each licence again.
 	licenceYears = 3
 
@@ -59,8 +65,10 @@ const (
 
 // Start is what a workshop may begin with, beside its validators.
 type Start struct {
-	// Assembly is nil for a chain without the three contracts, where nobody decides anything. Only tests do that.
+	// Assembly is nil for a chain without the four contracts, where nobody decides anything. Only tests do that.
 	Assembly *Founding
+	// Members are the public addresses of first members who run no validator. Each begins with a pocket of test coins.
+	Members []string
 	// Carried is what an earlier chain hands over.
 	Carried *Carried
 }
@@ -73,7 +81,34 @@ type Carried struct {
 	AppHash  string          `json:"app_hash"`
 	Licences []dukat.Licence `json:"licences"`
 	Worlds   []string        `json:"worlds"`
+	// Assembly is nil if the chain had none.
+	Assembly *CarriedAssembly `json:"assembly,omitempty"`
 }
+
+// OlderStores opens a chain that began before the program had all the parts it has now. Only "workshop carry" reads
+// one: a node still refuses it, because its blocks would no longer match.
+func OlderStores(b *baseapp.BaseApp) {
+	b.SetStoreLoader(func(ms storetypes.CommitMultiStore) error {
+		all, ok := ms.(*rootmulti.Store)
+		if !ok || ms.LastCommitID().Version == 0 {
+			return ms.LoadLatestVersion()
+		}
+		last, err := all.GetCommitInfo(ms.LastCommitID().Version)
+		if err != nil {
+			return err
+		}
+		var missing storetypes.StoreUpgrades
+		for _, name := range newerStores {
+			if !slices.ContainsFunc(last.StoreInfos, func(i storetypes.StoreInfo) bool { return i.Name == name }) {
+				missing.Added = append(missing.Added, name)
+			}
+		}
+		return ms.LoadLatestVersionAndUpgrade(&missing)
+	})
+}
+
+// newerStores came after the first workshops. Add the name of every new part's store here.
+var newerStores = []string{mining.StoreKey}
 
 // Carry reads the last finished block of a stopped node.
 func (a *App) Carry(chainID string) (*Carried, error) {
@@ -81,11 +116,17 @@ func (a *App) Carry(chainID string) (*Carried, error) {
 	if height < 1 {
 		return nil, errors.New("this chain has no blocks yet")
 	}
-	g, err := a.Dukat.Carry(a.NewUncachedContext(false, cmtproto.Header{ChainID: chainID, Height: height}))
+	// Contracts need some time to run at. Nothing asked here depends on it.
+	ctx := a.NewUncachedContext(false, cmtproto.Header{ChainID: chainID, Height: height, Time: time.Unix(1, 0).UTC()})
+	g, err := a.Dukat.Carry(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return &Carried{ChainID: chainID, Height: height, AppHash: hex.EncodeToString(a.LastCommitID().Hash), Licences: g.Licences, Worlds: g.Worlds}, nil
+	assembly, err := a.carryAssembly(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("the Assembly's contracts: %w", err)
+	}
+	return &Carried{ChainID: chainID, Height: height, AppHash: hex.EncodeToString(a.LastCommitID().Hash), Licences: g.Licences, Worlds: g.Worlds, Assembly: assembly}, nil
 }
 
 // Operator reads an account address with the cosmos or the dukat prefix. Both name the same key.
@@ -123,6 +164,13 @@ func (a *App) WorkshopGenesis(chainID string, at time.Time, validators []Identit
 	if with.Carried != nil {
 		if with.Carried.ChainID == chainID {
 			return nil, errors.New("a new chain needs a new chain ID")
+		}
+		if moved := with.Carried.Assembly; moved != nil {
+			for _, m := range moved.Members {
+				if m.JoinedAt > at.Unix() {
+					return nil, fmt.Errorf("the new chain starts before %s joined on %s", m.Addr, with.Carried.ChainID)
+				}
+			}
 		}
 		rules.Licences, rules.Worlds = slices.Clone(with.Carried.Licences), with.Carried.Worlds
 		for _, l := range rules.Licences {
@@ -169,13 +217,28 @@ func (a *App) WorkshopGenesis(chainID string, at time.Time, validators []Identit
 			return nil, fmt.Errorf("the licence of %q was taken back or has run out on %s", v.Name, with.Carried.ChainID)
 		}
 	}
+	if len(with.Members) > maxMembers {
+		return nil, fmt.Errorf("a workshop begins with at most %d members who run no validator", maxMembers)
+	}
+	for _, m := range with.Members {
+		who, err := Operator(m)
+		if err != nil {
+			return nil, errors.New("a member is a public address that starts with cosmos1 or dukat1")
+		}
+		if seen[who.String()] {
+			return nil, fmt.Errorf("%s is named twice. An operator is a member already", who)
+		}
+		seen[who.String()] = true
+		accounts = append(accounts, authtypes.NewBaseAccountWithAddress(who))
+		balances = append(balances, banktypes.Balance{Address: who.String(), Coins: coins(pocket)})
+	}
 	n := int64(len(validators))
 	module := func(name string, amount int64) {
 		balances = append(balances, banktypes.Balance{Address: authtypes.NewModuleAddress(name).String(), Coins: coins(amount)})
 	}
 	module(stakingtypes.BondedPoolName, n*bond.Int64())
 	module(dukat.ReserveName, reserve)
-	module(dukat.TreasuryName, supply-reserve-n*(bond.Int64()+pocket))
+	module(dukat.TreasuryName, supply-reserve-n*(bond.Int64()+pocket)-int64(len(with.Members))*pocket)
 
 	stakingParams := stakingtypes.DefaultParams()
 	stakingParams.BondDenom = dukat.Denom

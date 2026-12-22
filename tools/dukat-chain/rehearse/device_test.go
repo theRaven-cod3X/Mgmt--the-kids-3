@@ -93,14 +93,20 @@ func (v *node) sync() (latest, earliest int64, hash string) {
 func TestSigningDeviceAndLostServer(t *testing.T) {
 	nodes := network(t, 4, 3)
 	for _, v := range nodes {
-		v.extra = []string{"DUKATD_STATE_SYNC_SNAPSHOT_INTERVAL=5"}
+		// With blocks this fast the usual two snapshots are gone within seconds, so a slow computer would ask for one
+		// that is no longer there. 0 keeps them all.
+		v.extra = []string{"DUKATD_STATE_SYNC_SNAPSHOT_INTERVAL=5", "DUKATD_STATE_SYNC_SNAPSHOT_KEEP_RECENT=0"}
 	}
 	last, d := nodes[3], nodes[3].device
 	t.Cleanup(func() {
 		if t.Failed() {
-			for _, home := range []string{d.home, last.home} {
+			homes := []string{d.home}
+			for _, v := range nodes {
+				homes = append(homes, v.home)
+			}
+			for _, home := range homes {
 				logs, _ := os.ReadFile(filepath.Join(home, "log"))
-				t.Logf("%s\n%s", home, logs[max(0, len(logs)-3000):])
+				t.Logf("%s\n%s", home, logs[max(0, len(logs)-6000):])
 			}
 		}
 	})
@@ -162,7 +168,8 @@ func TestSigningDeviceAndLostServer(t *testing.T) {
 		"DUKATD_STATESYNC_TRUST_HEIGHT="+strconv.FormatInt(height, 10), "DUKATD_STATESYNC_TRUST_HASH="+hash, "DUKATD_STATESYNC_DISCOVERY_TIME=5s")
 	nodes[0].reach(height + 8)
 	last.start()
-	last.reach(height + 10)
+	// If node 1 is a block behind node 0 just then, CometBFT waits 30 seconds, gives this snapshot up and takes an older one.
+	last.reachWithin(4*time.Minute, height+10)
 	_, earliest, _ := last.sync()
 	require.Greater(t, earliest, int64(1), "it started from a snapshot, not from the first block")
 

@@ -372,6 +372,9 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - The settings of `dukatd` can come from variables that start with the file's own name, so a copy called anything else ignores `DUKATD_...`.
 - Every command builds the app, and a running node locks its `wasm` folder. So the commands work in a temporary folder (`rootCommand`).
 - The treasury's stake skips the cap on purpose: equal parts one after the other would pass it on the way.
+- Juries (`contracts/dao-jury`, the fourth contract at genesis): the lot runs over the member list's join log, places and not people, so nobody can turn it by leaving. The seed is a drand round named when the case opens. Tests sign rounds with a beacon of their own.
+- The virtual machine refuses a contract with more than 100 locals in one function or more than 800 KB. `bls12_381` and `drand-verify` are built with `opt-level = "z"` for that reason.
+- `workshop carry` asks the contracts themselves. It also reads a chain from before the juries, whose member list knows fewer questions (`carryFirstMembers`). Run it with the new program on a copy. After a contract change, try it against the program on main: `OLD_PROGRAM=... go test ./rehearse -run OlderProgram`.
 
 ## Pip's garden, polish (22 Dec 2026)
 - Living squares have their own colours at night (`NIGHT_COLOURS`); a test keeps every living colour at 3 to 1 on every soil, because big boards have no dot in the squares.
@@ -380,6 +383,12 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - Pip is the main opponent: his record (`pipMatches()`) stands beside Beep's on the opponent card and the player page, and the main-game pictures show him, not Beep. A match against Pip is stored with `versus` and `foe`; only `versus` without `foe` is a game against a human.
 - A card that has the colour of a button must set `--pl-btn` and `--pl-btn-edge`, or its buttons disappear into it.
 - `theme-color` follows `--pl-sky` of the village. `og.jpg` is the real home page at 1200 by 630 at night, without the greeting and the button that would be cut off; redo it when the front door changes, with its alt text on every page.
+
+## The practice chain in the back office (22 Dec 2026)
+- `server/practice-chain.js` reads a `dukatd` node over its local RPC (`DUKAT_RPC_URL`), because the node keeps REST and gRPC off. It accepts loopback addresses and `dukat-workshop-` chains only, and reads the block before the newest, since the newest may not be in the state yet.
+- `docs/CHAIN.md` and `docs/TOKENOMICS.md` still say nothing runs on a chain. Correcting them makes a new DAO book edition, so do it once, after the juries and the tokenomics changes.
+- `workshop genesis --member ADDRESS` puts members without a validator, with 100 test dukáty each, into the first block. When it meets the change that moves members to a new chain, a member added beside `--carry` who is new there should wait like everyone else.
+
 ## The rocket's opening and landing (22 Dec 2026)
 - The order on Mars: rocket, age, six questions, five beats, Flappy Rocket Bird, three scenes, landing screen, landing tour. Where each age can go is `DOORS` in `crossroads/crossroads.js`; the young ages must never get a door to the adults' game.
 - `film-art.js` and `film-art.css` belong to `public/`. `scripts/shared-world.mjs` copies them to `crossroads/`, so run it after a change.

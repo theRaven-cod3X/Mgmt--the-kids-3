@@ -1,0 +1,128 @@
+# A wallet for the practice chain
+
+**Test coins only.** This guide makes a wallet, sends test dukáty, stakes them and votes in the Assembly, on a practice chain that runs on your own computer or behind a tunnel to it. The coins are worth nothing. Nobody may sell or buy them, and they end with the chain.
+
+There are two ways, and they can be used side by side:
+
+| | Keplr | The terminal |
+| --- | --- | --- |
+| Where the key is | In Keplr | In `~/.dukat-wallet`, behind a passphrase |
+| How you use it | A page on this computer | Commands |
+| Good for | Every day. Start here | A computer without a browser |
+
+`dukat-wallet` does both. It speaks only to a node on this computer, and only to chains whose name begins with `dukat-workshop-`.
+
+## Get the program
+
+You need the [Go compiler](https://go.dev/dl/), 1.21 or newer, and a running practice chain (`dukatd`) on this computer. From the folder of this project:
+
+```sh
+cd tools/dukat-chain
+GOTOOLCHAIN=go1.26.12 CGO_ENABLED=0 go build -trimpath -o ~/.local/bin/dukat-wallet ./cmd/dukat-wallet
+dukat-wallet validators
+```
+
+*What you should see:* the name of the practice chain's validator and its stake. If the terminal says `command not found`, close it and open a new one.
+
+**Is the chain on your server?** Open a tunnel first and leave it open. Put your server's name in place of `SERVER`:
+
+```sh
+ssh -N -L 26657:127.0.0.1:26657 root@SERVER
+```
+
+## With Keplr
+
+1. Install Keplr from [keplr.app](https://www.keplr.app/get) and make a **new wallet with its own new secret words** there. A second account inside a wallet you already have shares that wallet's words, so it is not enough.
+2. Start the page and leave the terminal open:
+
+   ```sh
+   dukat-wallet page
+   ```
+
+3. In the same browser, open <http://127.0.0.1:8119> and press **Connect Keplr**. Keplr asks whether to add the practice chain, then whether the page may see your address. Say yes to both.
+4. Press **Copy address**. That is what you give to someone who sends you test coins.
+
+Send, Stake, Propose and the vote buttons all work the same way: the page writes the transaction, Keplr shows it, and nothing leaves before you approve it there. The page never asks for secret words. If a page ever does, close it.
+
+If you start another practice chain, press **Connect Keplr** again. Each chain has its own name, and Keplr lists it as a chain of its own.
+
+The page's second room, **Game**, plays matches against Pip on the chain, where your worlds can then grow. It needs a chain made with a `dukatd` that has the game. [How it works](LIFE-MINING.md). In the terminal, `dukat-wallet world` does the same.
+
+## In the terminal
+
+```sh
+dukat-wallet create my-first
+```
+
+You see 24 secret words, once. Write them on paper. The program then asks for three of them, and for a passphrase that locks the wallet on this computer. At the end it prints your public address in both forms, `dukat1...` and `cosmos1...`. They are the same wallet.
+
+```sh
+dukat-wallet balance my-first
+dukat-wallet send my-first dukat1... 12.5
+dukat-wallet stake my-first 5              # "unstake" takes it back; it is free after 21 days
+dukat-wallet collect my-first              # the rewards of the stake
+dukat-wallet validators                    # who secures the chain, and who is in jail
+```
+
+Before anything is sent you see what it does and what it costs, and type `yes`. `dukat-wallet --help` lists every command. Two of them are only for who runs a validator: [`return`](FIRST-VALIDATOR.md#when-a-validator-was-away) and [`new-key`](FIRST-VALIDATOR.md#replace-the-signing-key).
+
+## Your first test coins
+
+The first card of a practice chain belongs to its Founder, who begins with 100 test dukáty to spend and 1,000 staked. So the address you put on that card has coins from the first block. Every other wallet starts empty: the Founder sends it some, or the Assembly votes to pay it.
+
+A wallet with nothing cannot pay a fee, and so cannot do anything yet. A payment costs about 0.0001 dukát.
+
+## Decide something
+
+Only members vote, one vote each. On a practice chain the validators' operators are the first members. On a chain made with `--quick-days`, one of the Charter's days lasts a minute.
+
+| Step | In the terminal | On a quick chain |
+| --- | --- | --- |
+| Propose | `dukat-wallet propose founder --title "Pay the testers" --pay second --amount 50` | now |
+| Talk | nothing to do | 21 minutes |
+| Vote | `dukat-wallet vote founder 1 yes` | 14 minutes |
+| Hand it to the timelock | `dukat-wallet queue founder 1` | after the vote |
+| Wait | nothing to do | 7 minutes for a payment, 3 for a new member |
+| Carry it out | `dukat-wallet carry-out founder 1` | then |
+
+`dukat-wallet proposals` shows where each one stands and what comes next. The page shows the same steps with buttons. Others can be proposed too: `--add-member`, `--remove-member` and `--stake-treasury`, or a text that carries out nothing. A member who is not the Founder first needs other members to `endorse` the proposal. A new member's vote counts after 30 of the Charter's days.
+
+A ballot is final, and everyone can see it.
+
+## Ask a jury
+
+Up to 25 members, drawn by lot, answer one question. [The program's guide](../tools/dukat-chain/README.md#juries) has the rules. On the page, the section **The juries** and the button on each proposal do all of this. In the terminal:
+
+| Step | In the terminal | On a quick chain |
+| --- | --- | --- |
+| Is a fact about a world true? | `dukat-wallet jury fact founder WORLD Myth Icarus` | now |
+| Would a proposal break the Charter? | `dukat-wallet jury review founder 1 "Coins never vote."` | before its vote, or in the wait after it |
+| Does one person hold several memberships? | `dukat-wallet jury double founder KEEP EXTRA` | now |
+| Draw the jury | `dukat-wallet jury draw founder 1` | after half a minute |
+| Answer, if the lot drew you | `dukat-wallet jury answer second 1 true` | within 7 minutes |
+| Close the case | `dukat-wallet jury close founder 1` | once the outcome is certain |
+
+`dukat-wallet jury list` shows every case and what comes next. If you think a jury was wrong about a fact, `dukat-wallet propose founder --title "..." --appeal 1 --verdict false` asks the Assembly.
+
+- **You need company.** Whoever brings a case does not sit on its jury, so a practice chain needs at least two members whose votes count. A new member's vote counts after 30 of the Charter's days. For a review of somebody else's proposal it takes three.
+- **To draw a jury, your computer needs the internet for a moment.** `dukat-wallet` asks the League of Entropy's public servers for one number. They see its round and your computer's address, nothing about your wallet. The chain checks the number itself, so it does not matter who brings it.
+- An answer is final, and everyone can see it. Never write about a person's private life in a case.
+- A chain that began before there were juries has none. It needs a new chain.
+
+## Keep it, move it, lose it
+
+- **The words are the wallet.** Whoever has them has it, and without them and this computer it is gone. Paper only: no photo, no file, no chat. Nobody from this project ever asks for them.
+- `dukat-wallet restore NAME` brings a wallet back from its words. Keplr can import the same 24 words and shows the same address, so one wallet can be used both ways.
+- `dukat-wallet forget NAME` takes a wallet off this computer.
+- **Never bring the words of a wallet with real money here.**
+
+## What this is not
+
+- It is not for coins of value. The key is a file behind a passphrase, not a hardware wallet. The [vaults](WALLETS.md) are made on an offline machine with another tool.
+- It never runs on the project's server, where it refuses to make or open a wallet.
+- The page and Keplr's door (`127.0.0.1:1317`) answer this computer only, and refuse requests that come through another website.
+- The page was tested with Keplr's own published code for connecting and signing, not yet with the finished browser extension. If a step looks different in Keplr, trust Keplr and stop.
+- Drawing a jury worked with the League of Entropy's real servers on 22 December 2026, on the page. In the terminal it was tested with a stand-in for them. The automatic tests use the stand-in too.
+- Nobody outside the project has reviewed this code.
+
+[Back to the first validator](FIRST-VALIDATOR.md) · [The chain's design](CHAIN.md) · [The program](../tools/dukat-chain/README.md) · [All guides](README.md)

@@ -110,13 +110,17 @@ func identityCommand() *cobra.Command {
 
 func genesisCommand(a *app.App) *cobra.Command {
 	var chainID, at, carryPath string
+	var extra []string
 	var quickDays bool
 	cmd := &cobra.Command{
 		Use:   "genesis CARD.json...",
 		Short: "Write this home's genesis from the validators' public cards",
 		Long: "Everyone runs this with the same cards in the same order and compares the checksum it prints.\n" +
 			"The coins in it are test coins. They are worth nothing.\n" +
-			"The operators are the first members of the Assembly, and the first card is the Founder's.\n" +
+			"The operators are the first members of the Assembly, and the first card is the Founder's. With --carry the\n" +
+			"members and the Founder come from the chain before, and every operator must be one of them.\n" +
+			"Each --member adds one more, who runs no validator, begins with 100 test dukáty and can vote at once.\n" +
+			"With --carry a --member has to be one of the members that move, and only gets the test dukáty.\n" +
 			"If the cards have addresses, this node will also speak to those validators, and to nobody else.",
 		Args: cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -136,7 +140,7 @@ func genesisCommand(a *app.App) *cobra.Command {
 				}
 				cards = append(cards, card)
 			}
-			var with app.Start
+			with := app.Start{Members: extra}
 			if carryPath != "" {
 				data, err := os.ReadFile(carryPath)
 				if err != nil {
@@ -146,15 +150,22 @@ func genesisCommand(a *app.App) *cobra.Command {
 					return fmt.Errorf("%s was not written by \"workshop carry\"", carryPath)
 				}
 			}
-			var members []string
+			var named, members []string
 			for _, c := range cards {
-				who, err := app.Operator(c.Operator)
+				named = append(named, c.Operator)
+			}
+			for _, m := range append(named, extra...) {
+				who, err := app.Operator(m)
 				if err != nil {
 					return err
 				}
 				members = append(members, who.String())
 			}
-			if with.Assembly, err = app.NewFounding(members, quickDays); err != nil {
+			var moved *app.CarriedAssembly
+			if with.Carried != nil {
+				moved = with.Carried.Assembly
+			}
+			if with.Assembly, err = app.NewFounding(members, quickDays, moved); err != nil {
 				return err
 			}
 			genesis, err := a.WorkshopGenesis(chainID, when, cards, with)
@@ -178,9 +189,12 @@ func genesisCommand(a *app.App) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			cmd.Printf("%s\nvalidators %d\n", chainID, len(cards))
+			cmd.Printf("%s\nvalidators %d\nmembers %d\n", chainID, len(cards), len(members))
 			if with.Carried != nil {
 				cmd.Printf("carried from %s: %d worlds, %d licences\n", with.Carried.ChainID, len(with.Carried.Worlds), len(with.Carried.Licences))
+				if moved != nil {
+					cmd.Printf("and its Assembly: %d members, %d verdicts of juries\n", len(moved.Members), len(moved.Facts))
+				}
 			}
 			cmd.Printf("sha256 %x\n", sha256.Sum256(data))
 			return nil
@@ -188,7 +202,8 @@ func genesisCommand(a *app.App) *cobra.Command {
 	}
 	cmd.Flags().StringVar(&chainID, "chain-id", "dukat-workshop-1", "the chain's name; every new genesis needs a new one")
 	cmd.Flags().BoolVar(&quickDays, "quick-days", false, "one of the Assembly's days lasts a minute, to practise votes")
-	cmd.Flags().StringVar(&carryPath, "carry", "", "the worlds and licences that \"workshop carry\" wrote on the chain before")
+	cmd.Flags().StringVar(&carryPath, "carry", "", "what \"workshop carry\" wrote on the chain before")
+	cmd.Flags().StringSliceVar(&extra, "member", nil, "the public address of one more first member with 100 test dukáty; repeat it for more")
 	cmd.Flags().StringVar(&at, "time", "", "when the chain starts, in UTC")
 	_ = cmd.MarkFlagRequired("time")
 	return cmd
@@ -197,8 +212,8 @@ func genesisCommand(a *app.App) *cobra.Command {
 func carryCommand() *cobra.Command {
 	return &cobra.Command{
 		Use:   "carry",
-		Short: "Print the worlds and licences of this stopped node, for a new chain",
-		Long: "Stop the node first. Coins, stake, members and votes stay behind. Every node of a chain that stopped\n" +
+		Short: "Print what moves from this stopped node to a new chain: worlds, licences, members, rules and verdicts",
+		Long: "Stop the node first. Coins, stake, open votes and open cases stay behind. Every node of a chain that stopped\n" +
 			"at the same block prints the same bytes, so the operators can compare a checksum.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
@@ -216,7 +231,7 @@ func carryCommand() *cobra.Command {
 				return fmt.Errorf("stop the node first: %w", err)
 			}
 			defer db.Close()
-			a := app.New(log.NewNopLogger(), db, true, ctx.Viper)
+			a := app.New(log.NewNopLogger(), db, true, ctx.Viper, app.OlderStores)
 			defer a.Close()
 			carried, err := a.Carry(genesis.ChainID)
 			if err != nil {

@@ -1,0 +1,332 @@
+package main
+
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"net/url"
+	"strings"
+	"time"
+
+	wasmtypes "github.com/CosmWasm/wasmd/x/wasm/types"
+
+	sdk "github.com/cosmos/cosmos-sdk/types"
+)
+
+// Juries (contracts/dao-jury): a member brings a case, a public number draws the jury, the jurors answer, and anyone
+// closes the case.
+
+const (
+	juryCode  = 4
+	juryLabel = "jury"
+	// casesShown is the most the contract gives at once. Older cases stay on the chain.
+	casesShown = 30
+	// quicknet is the name of the beacon the contract trusts, the League of Entropy's.
+	quicknet = "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971"
+)
+
+// beacons are places that publish the beacon's rounds. It does not matter which one answers: the contract checks the
+// signature itself. They see the number of a round and this computer's address, and nothing about the wallet.
+var beacons = []string{"https://api.drand.sh", "https://api2.drand.sh", "https://api3.drand.sh", "https://drand.cloudflare.com"}
+
+// matter is what a jury decides, the way the contract reads and writes it. Exactly one is there.
+type matter struct {
+	Fact   *factMatter   `json:"fact,omitempty"`
+	Review *reviewMatter `json:"review,omitempty"`
+	Double *doubleMatter `json:"double,omitempty"`
+}
+
+type factMatter struct {
+	World string `json:"world"`
+	Kind  string `json:"kind"`
+	Value string `json:"value"`
+}
+
+type reviewMatter struct {
+	Proposal uint64 `json:"proposal"`
+	Reason   string `json:"reason"`
+}
+
+type doubleMatter struct {
+	Keep  string   `json:"keep"`
+	Extra []string `json:"extra"`
+}
+
+// checked gives the matter with every address in the chain's own form.
+func (m *matter) checked() (*matter, error) {
+	switch {
+	case m == nil:
+	case m.Fact != nil && m.Review == nil && m.Double == nil:
+		return &matter{Fact: &factMatter{World: strings.TrimSpace(m.Fact.World), Kind: m.Fact.Kind, Value: strings.TrimSpace(m.Fact.Value)}}, nil
+	case m.Review != nil && m.Fact == nil && m.Double == nil:
+		return m, nil
+	case m.Double != nil && m.Fact == nil && m.Review == nil:
+		keep, err := account(m.Double.Keep)
+		if err != nil {
+			return nil, err
+		}
+		out := &doubleMatter{Keep: keep.String()}
+		for _, text := range m.Double.Extra {
+			who, err := account(text)
+			if err != nil {
+				return nil, err
+			}
+			out.Extra = append(out.Extra, who.String())
+		}
+		return &matter{Double: out}, nil
+	}
+	return nil, errors.New("a case is about a fact, a proposal or a double membership")
+}
+
+// question puts the matter so that "true" answers it.
+func (m matter) question() string {
+	switch {
+	case m.Fact != nil:
+		return fmt.Sprintf("Is it true of this world? %s: %s", m.Fact.Kind, m.Fact.Value)
+	case m.Review != nil:
+		return fmt.Sprintf("Would proposal %d break a promise of the Charter?", m.Review.Proposal)
+	case m.Double != nil:
+		return "Does one person hold all these memberships?"
+	}
+	return "A case this program does not know"
+}
+
+// about is what a juror has to look at.
+func (m matter) about() []string {
+	switch {
+	case m.Fact != nil:
+		return []string{"World " + m.Fact.World}
+	case m.Review != nil:
+		return []string{m.Review.Reason}
+	case m.Double != nil:
+		return []string{"This one stays: " + m.Double.Keep, "These would end: " + strings.Join(m.Double.Extra, ", ")}
+	}
+	return nil
+}
+
+// ---------- what a wallet can do ----------
+
+var verdicts = map[string]string{"true": "true", "false": "false", "between": "contested", "contested": "contested"}
+
+// juryMessage writes the chain's message for an intent about a jury.
+func (c *chain) juryMessage(ctx context.Context, from sdk.AccAddress, in intent) (sdk.Msg, error) {
+	var msg object
+	switch in.Do {
+	case "open_case":
+		m, err := in.Matter.checked()
+		if err != nil {
+			return nil, err
+		}
+		msg = object{"open": object{"matter": m}}
+	case "draw":
+		signature, err := c.lot(ctx, in.ID)
+		if err != nil {
+			return nil, err
+		}
+		msg = object{"draw": object{"case": in.ID, "signature": signature}}
+	case "answer":
+		verdict, ok := verdicts[in.Choice]
+		if !ok {
+			return nil, errors.New("an answer is true, false or between")
+		}
+		msg = object{"answer": object{"case": in.ID, "answer": verdict}}
+	case "close_case":
+		msg = object{"close": object{"case": in.ID}}
+	default:
+		return nil, fmt.Errorf("%q is not something this program does", in.Do)
+	}
+	return c.call(ctx, from, juryCode, msg)
+}
+
+// lot fetches the public number that draws the jury of this case.
+func (c *chain) lot(ctx context.Context, id uint64) ([]byte, error) {
+	var x caseView
+	if err := c.ask(ctx, juryCode, object{"case": object{"id": id}}, &x); err != nil {
+		return nil, fmt.Errorf("there is no case number %d", id)
+	}
+	if x.stage(); x.Stage != "lot" {
+		return nil, errors.New("this jury is already drawn, or the case is over")
+	}
+	if wait := time.Until(time.Unix(int64(x.RoundAt), 0)); wait > 0 {
+		return nil, fmt.Errorf("the number for this lot comes in %d seconds. Nobody knows it before", int(wait.Seconds())+1)
+	}
+	return fetchRound(ctx, x.Round)
+}
+
+func fetchRound(ctx context.Context, round uint64) ([]byte, error) {
+	for _, at := range beacons {
+		if signature, err := fetchRoundFrom(ctx, at, round); err == nil {
+			return signature, nil
+		}
+	}
+	return nil, fmt.Errorf("no public beacon answers with round %d. Check the internet connection and try again", round)
+}
+
+func fetchRoundFrom(ctx context.Context, at string, round uint64) ([]byte, error) {
+	where, err := url.Parse(at)
+	if err != nil {
+		return nil, err
+	}
+	if ip := net.ParseIP(where.Hostname()); where.Scheme != "https" && (ip == nil || !ip.IsLoopback()) {
+		return nil, errors.New("a beacon elsewhere is asked over https")
+	}
+	ctx, stop := context.WithTimeout(ctx, 5*time.Second)
+	defer stop()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, where.JoinPath(quicknet, "public", fmt.Sprint(round)).String(), nil)
+	if err != nil {
+		return nil, err
+	}
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		return nil, errors.New(res.Status)
+	}
+	var out struct {
+		Round     uint64 `json:"round"`
+		Signature string `json:"signature"`
+	}
+	if err := json.NewDecoder(io.LimitReader(res.Body, 16<<10)).Decode(&out); err != nil {
+		return nil, err
+	}
+	signature, err := hex.DecodeString(out.Signature)
+	if err != nil || len(signature) == 0 || out.Round != round {
+		return nil, errors.New("this is not the round")
+	}
+	return signature, nil
+}
+
+// ---------- what the chain answers ----------
+
+type caseView struct {
+	ID       uint64          `json:"id"`
+	Matter   matter          `json:"matter"`
+	By       string          `json:"by"`
+	Round    uint64          `json:"round"`
+	RoundAt  uint64          `json:"round_at"`
+	Closes   *uint64         `json:"closes"`
+	Seats    uint32          `json:"seats"`
+	Needed   uint32          `json:"needed"`
+	Yes      uint32          `json:"true"`
+	No       uint32          `json:"false"`
+	Between  uint32          `json:"between"`
+	RawStage json.RawMessage `json:"stage,omitempty"`
+	Jurors   []struct {
+		Addr   string  `json:"addr"`
+		Answer *string `json:"answer"`
+	} `json:"jurors,omitempty"`
+
+	Stage    string   `json:"state"`             // the contract's word for where it stands
+	Verdict  string   `json:"verdict,omitempty"` // of a jury that decided
+	Question string   `json:"question"`
+	About    []string `json:"about"`
+	Juror    bool     `json:"juror"`          // this wallet sits on the jury
+	Mine     string   `json:"mine,omitempty"` // and gave this answer
+}
+
+// stage reads "lot" or {"decided":{"verdict":"true"}}.
+func (x *caseView) stage() {
+	if json.Unmarshal(x.RawStage, &x.Stage) == nil {
+		return
+	}
+	var more map[string]struct{ Verdict string }
+	x.Stage = "unknown"
+	if json.Unmarshal(x.RawStage, &more) == nil {
+		for word, with := range more {
+			x.Stage, x.Verdict = word, with.Verdict
+		}
+	}
+}
+
+type juriesView struct {
+	Seats uint32     `json:"seats"`
+	Days  uint64     `json:"days"`
+	Kinds []string   `json:"kinds"`
+	Cases []caseView `json:"cases"` // the newest first
+}
+
+// lookAtJuries leaves the view without juries on a chain begun before there were any.
+func (c *chain) lookAtJuries(ctx context.Context, v *view) error {
+	at, err := c.contract(ctx, juryCode)
+	if errors.Is(err, errNoContract) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	// There a vote may have started another contract as the fourth.
+	about, err := wasmtypes.NewQueryClient(c).ContractInfo(ctx, &wasmtypes.QueryContractInfoRequest{Address: at})
+	if err != nil {
+		return plain(err)
+	}
+	if about.Label != juryLabel {
+		return nil
+	}
+	var config struct {
+		Rules struct {
+			Seats uint32 `json:"seats"`
+			Days  uint64 `json:"days"`
+		} `json:"rules"`
+		Kinds []string `json:"kinds"`
+	}
+	if err := c.ask(ctx, juryCode, object{"config": object{}}, &config); err != nil {
+		return err
+	}
+	j := &juriesView{Seats: config.Rules.Seats, Days: config.Rules.Days, Kinds: config.Kinds, Cases: []caseView{}}
+	if err := c.ask(ctx, juryCode, object{"cases": object{"limit": casesShown}}, &j.Cases); err != nil {
+		return err
+	}
+	for i := range j.Cases {
+		x := &j.Cases[i]
+		x.stage()
+		x.Question, x.About = x.Matter.question(), x.Matter.about()
+		for _, juror := range x.Jurors {
+			if v.Address != "" && juror.Addr == v.Address {
+				x.Juror = true
+				if juror.Answer != nil {
+					x.Mine = *juror.Answer
+				}
+			}
+		}
+		x.RawStage, x.Jurors = nil, nil
+	}
+	v.Juries = j
+	return nil
+}
+
+// sitting says in words where a case is and what happens next.
+func (x *caseView) sitting(now time.Time) string {
+	at := func(s uint64) string { return time.Unix(int64(s), 0).Format("2 January, 15:04:05") }
+	switch x.Stage {
+	case "lot":
+		if now.Unix() < int64(x.RoundAt) {
+			return "The number that draws the jury comes on " + at(x.RoundAt)
+		}
+		return "The number is out. The next step is \"jury draw\""
+	case "open":
+		if x.Closes != nil {
+			return fmt.Sprintf("The jury answers until %s. %d of %d must agree", at(*x.Closes), x.Needed, x.Seats)
+		}
+	case "ready":
+		return "The next step is \"jury close\""
+	case "lapsed":
+		return "Over without a verdict, because no jury was drawn"
+	case "decided":
+		switch x.Verdict {
+		case "true":
+			return "The jury says yes"
+		case "false":
+			return "The jury says no"
+		case "contested":
+			return "The jury did not agree"
+		}
+	}
+	return "Its state is \"" + x.Stage + "\""
+}

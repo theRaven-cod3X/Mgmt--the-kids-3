@@ -14,7 +14,9 @@ test('the six and seven star pages are optional and the whole shelf works withou
   assert.match(shelf, /id="book-shelf"/);
   assert.match(intro, /id="book-picker" hidden/);
   assert.match(intro, /class="book pets" href="books\/Pip-for-Cats-and-Dogs-EN.pdf"/);
-  assert.equal((shelf.match(/href="books\/[^"]+\.pdf"/g) || []).length, 32);
+  assert.equal((shelf.match(/class="book" href="books\/[^"]+\.pdf"/g) || []).length, 32);
+  assert.equal((shelf.match(/class="book edition" href="books\/[^"]+\.pdf"/g) || []).length, 2 + 34 + 33, 'the other books open from plain lists');
+  assert.equal((shelf.match(/<details class="more-books">/g) || []).length, 2);
   assert.match(shelf, /<span lang="en">English<\/span>/);
 });
 

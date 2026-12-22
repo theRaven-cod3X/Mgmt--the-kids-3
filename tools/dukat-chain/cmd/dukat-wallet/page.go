@@ -1,0 +1,314 @@
+package main
+
+import (
+	"context"
+	"embed"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"net"
+	"net/http"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/cosmos/gogogateway"
+	"github.com/grpc-ecosystem/grpc-gateway/runtime"
+
+	wasmtypes "github.com/CosmWasm/wasmd/x/wasm/types"
+
+	abci "github.com/cometbft/cometbft/abci/types"
+
+	"github.com/cosmos/cosmos-sdk/client/grpc/cmtservice"
+	sdk "github.com/cosmos/cosmos-sdk/types"
+	txtypes "github.com/cosmos/cosmos-sdk/types/tx"
+	authtx "github.com/cosmos/cosmos-sdk/x/auth/tx"
+	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
+	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
+	distrtypes "github.com/cosmos/cosmos-sdk/x/distribution/types"
+	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
+)
+
+// The page never sees a key or a secret word. It asks this program to write a transaction, Keplr shows it and
+// signs it, and this program hands it to the node. Everything listens on 127.0.0.1 only.
+
+const (
+	pageAt = "127.0.0.1:8119"
+	// restAt is where Keplr reads balances. The node keeps its own REST door shut, so this program answers.
+	restAt = "127.0.0.1:1317"
+	// maxAsk is far more than any transaction this chain takes from a wallet.
+	maxAsk = 256 << 10
+)
+
+//go:embed page
+var pageFiles embed.FS
+
+func servePage(ctx context.Context, node string) error {
+	page, err := net.Listen("tcp", pageAt)
+	if err != nil {
+		return fmt.Errorf("%s is taken. Perhaps the page is already open: http://%s", pageAt, pageAt)
+	}
+	files, err := fs.Sub(pageFiles, "page")
+	if err != nil {
+		return err
+	}
+	servers := []*http.Server{serveOn(page, pageHandler(node, files))}
+	fmt.Printf("The page is open. In the browser that has Keplr, go to\n\n  http://%s\n\n", pageAt)
+	if rest, err := net.Listen("tcp", restAt); err != nil {
+		fmt.Printf("Something else answers on %s. Keplr shows balances only if that is this chain's node.\n", restAt)
+	} else {
+		servers = append(servers, serveOn(rest, (&restDoor{node: node}).handler()))
+	}
+	if _, err := dial(ctx, node); err != nil {
+		fmt.Printf("Not ready yet: %v.\n", err)
+	}
+	fmt.Println("Keep this running while you use it. Ctrl+C closes the page.")
+	<-ctx.Done()
+	last, stop := context.WithTimeout(context.Background(), 3*time.Second)
+	defer stop()
+	for _, s := range servers {
+		_ = s.Shutdown(last)
+	}
+	return nil
+}
+
+func serveOn(l net.Listener, h http.Handler) *http.Server {
+	s := &http.Server{Handler: h, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 30 * time.Second}
+	go func() { _ = s.Serve(l) }()
+	return s
+}
+
+// onlyHere refuses a request that reached this computer under another name. A website could otherwise point its own
+// name at 127.0.0.1 and read the answers.
+func onlyHere(at string, next http.Handler) http.Handler {
+	_, port, _ := net.SplitHostPort(at)
+	names := []string{at, "localhost:" + port}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !slices.Contains(names, r.Host) {
+			http.Error(w, "This answers on 127.0.0.1 only.", http.StatusMisdirectedRequest)
+			return
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, maxAsk)
+		next.ServeHTTP(w, r)
+	})
+}
+
+func pageHandler(node string, files fs.FS) http.Handler {
+	mux := http.NewServeMux()
+	looking := &miner{}
+	static := http.FileServerFS(files)
+	mux.Handle("GET /", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+		h.Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("Referrer-Policy", "no-referrer")
+		h.Set("Cache-Control", "no-cache")
+		static.ServeHTTP(w, r)
+	}))
+	answer := func(path string, do func(*http.Request, *chain) (any, error)) {
+		mux.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			w.Header().Set("Cache-Control", "no-store")
+			// A page elsewhere may not use this one's doors.
+			if from := r.Header.Get("Origin"); from != "" && from != "http://"+r.Host {
+				w.WriteHeader(http.StatusForbidden)
+				return
+			}
+			c, err := dial(r.Context(), node)
+			var out any
+			if err == nil {
+				out, err = do(r, c)
+			}
+			if err != nil {
+				w.WriteHeader(http.StatusBadRequest)
+				out = object{"error": err.Error()}
+			}
+			_ = json.NewEncoder(w).Encode(out)
+		})
+	}
+	// whose is the wallet a question is about. There may be none.
+	whose := func(r *http.Request) (sdk.AccAddress, error) {
+		if text := r.URL.Query().Get("address"); text != "" {
+			return account(text)
+		}
+		return nil, nil
+	}
+	answer("GET /api/look", func(r *http.Request, c *chain) (any, error) {
+		who, err := whose(r)
+		if err != nil {
+			return nil, err
+		}
+		return c.look(r.Context(), who)
+	})
+	answer("GET /api/game", func(r *http.Request, c *chain) (any, error) {
+		who, err := whose(r)
+		if err != nil {
+			return nil, err
+		}
+		v, err := c.game(r.Context(), who)
+		if err != nil {
+			return nil, err
+		}
+		v.Search = looking.look(v.ChainID, v.Worlds)
+		return v, nil
+	})
+	answer("GET /api/world", func(r *http.Request, c *chain) (any, error) { return c.oneWorld(r.Context(), r.URL.Query().Get("id")) })
+	answer("POST /api/search", func(r *http.Request, c *chain) (any, error) {
+		var ask struct {
+			Address string `json:"address"`
+			World   string `json:"world"` // none ends the search
+		}
+		if err := json.NewDecoder(r.Body).Decode(&ask); err != nil {
+			return nil, errors.New("this request cannot be read")
+		}
+		if ask.World == "" {
+			looking.end()
+			return object{}, nil
+		}
+		who, err := account(ask.Address)
+		if err != nil {
+			return nil, err
+		}
+		p, err := c.puzzle(r.Context(), who, ask.World)
+		if err != nil {
+			return nil, err
+		}
+		looking.start(p)
+		return object{}, nil
+	})
+	answer("GET /api/chain", func(_ *http.Request, c *chain) (any, error) { return keplrChain(c.ChainID, node), nil })
+	answer("POST /api/prepare", func(r *http.Request, c *chain) (any, error) {
+		var ask struct {
+			Address   string `json:"address"`
+			PublicKey []byte `json:"publicKey"`
+			Intent    intent `json:"intent"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&ask); err != nil {
+			return nil, errors.New("this request cannot be read")
+		}
+		who, err := account(ask.Address)
+		if err != nil {
+			return nil, err
+		}
+		msgs, err := c.messages(r.Context(), who, ask.Intent)
+		if err != nil {
+			return nil, err
+		}
+		return c.prepare(r.Context(), ask.PublicKey, msgs...)
+	})
+	answer("POST /api/send", func(r *http.Request, c *chain) (any, error) {
+		var ask struct {
+			Body      []byte `json:"body"`
+			AuthInfo  []byte `json:"authInfo"`
+			Signature []byte `json:"signature"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&ask); err != nil {
+			return nil, errors.New("this request cannot be read")
+		}
+		hash, err := c.send(ask.Body, ask.AuthInfo, ask.Signature)
+		return object{"hash": hash}, err
+	})
+	answer("GET /api/result", func(r *http.Request, c *chain) (any, error) {
+		res, err := c.result(r.Context(), r.URL.Query().Get("hash"))
+		if err != nil || res == nil {
+			return object{}, err
+		}
+		out := object{"height": res.Height}
+		return out, c.answered(res, out)
+	})
+	return onlyHere(pageAt, mux)
+}
+
+// keplrChain is what Keplr needs to know to show this chain.
+func keplrChain(id, node string) object {
+	coin := func(more object) object {
+		out := object{"coinDenom": "DUKT", "coinMinimalDenom": "udukat", "coinDecimals": 6}
+		for k, v := range more {
+			out[k] = v
+		}
+		return out
+	}
+	// A price for one gas, in millionths. The chain never asks less than 0.001.
+	fee := coin(object{"gasPriceStep": object{"low": 0.0015, "average": 0.002, "high": 0.005}})
+	return object{
+		"chainId": id, "chainName": "Dukát practice (" + strings.TrimPrefix(id, practice) + ")",
+		"rpc": strings.TrimSuffix(node, "/"), "rest": "http://" + restAt,
+		"bip44": object{"coinType": 118},
+		"bech32Config": object{
+			"bech32PrefixAccAddr": prefix, "bech32PrefixAccPub": prefix + "pub",
+			"bech32PrefixValAddr": prefix + "valoper", "bech32PrefixValPub": prefix + "valoperpub",
+			"bech32PrefixConsAddr": prefix + "valcons", "bech32PrefixConsPub": prefix + "valconspub",
+		},
+		"currencies": []object{coin(nil)}, "feeCurrencies": []object{fee}, "stakeCurrency": coin(nil),
+		"features": []string{"cosmwasm"},
+	}
+}
+
+// restDoor answers Keplr's questions over the node's RPC, in the form the SDK's own REST server uses.
+type restDoor struct {
+	node  string
+	mutex sync.Mutex
+	id    string // the chain that mux is for
+	mux   *runtime.ServeMux
+}
+
+func (d *restDoor) handler() http.Handler {
+	return onlyHere(restAt, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// A browser lets an extension read this if its origin is named. A website gets no such permission.
+		if from := r.Header.Get("Origin"); strings.HasPrefix(from, "chrome-extension://") || strings.HasPrefix(from, "moz-extension://") {
+			w.Header().Set("Access-Control-Allow-Origin", from)
+			w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+			w.Header().Add("Vary", "Origin")
+			if r.Method == http.MethodOptions {
+				w.WriteHeader(http.StatusNoContent)
+				return
+			}
+		}
+		mux, err := d.ready(r.Context())
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusServiceUnavailable)
+			return
+		}
+		mux.ServeHTTP(w, r)
+	}))
+}
+
+func (d *restDoor) ready(ctx context.Context) (*runtime.ServeMux, error) {
+	c, err := dial(ctx, d.node)
+	if err != nil {
+		return nil, err
+	}
+	d.mutex.Lock()
+	defer d.mutex.Unlock()
+	if d.mux != nil && d.id == c.ChainID {
+		return d.mux, nil
+	}
+	mux := runtime.NewServeMux(
+		runtime.WithMarshalerOption(runtime.MIMEWildcard, &gateway.JSONPb{EmitDefaults: true, OrigName: true, AnyResolver: c.InterfaceRegistry}),
+		runtime.WithProtoErrorHandler(runtime.DefaultHTTPProtoErrorHandler))
+	simulate := func(tx []byte) (sdk.GasInfo, *sdk.Result, error) {
+		return c.simulate(context.Background(), tx)
+	}
+	query := func(ctx context.Context, q *abci.RequestQuery) (*abci.ResponseQuery, error) {
+		res, err := c.QueryABCI(*q)
+		return &res, err
+	}
+	all := context.Background()
+	for _, err := range []error{
+		txtypes.RegisterServiceHandlerServer(all, mux, authtx.NewTxServer(c.Context, simulate, c.InterfaceRegistry)),
+		cmtservice.RegisterServiceHandlerServer(all, mux, cmtservice.NewQueryServer(c.Context, c.InterfaceRegistry, query)),
+		authtypes.RegisterQueryHandlerClient(all, mux, authtypes.NewQueryClient(c)),
+		banktypes.RegisterQueryHandlerClient(all, mux, banktypes.NewQueryClient(c)),
+		stakingtypes.RegisterQueryHandlerClient(all, mux, stakingtypes.NewQueryClient(c)),
+		distrtypes.RegisterQueryHandlerClient(all, mux, distrtypes.NewQueryClient(c)),
+		wasmtypes.RegisterQueryHandlerClient(all, mux, wasmtypes.NewQueryClient(c)),
+	} {
+		if err != nil {
+			return nil, err
+		}
+	}
+	d.id, d.mux = c.ChainID, mux
+	return mux, nil
+}

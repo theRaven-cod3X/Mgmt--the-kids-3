@@ -79,7 +79,7 @@ export function homePanel(actions) {
       link('dao.html' + slow + '#wallet', 'letter', t('Wallet')),
     ]),
     group('home-learn', t('Learn'), [
-      link('#howto', 'book', t('How to play')),
+      link('#learn', 'film', t('How to play')),
       el('a', { class: 'how', href: SITES.crossroads + '/music.html#view-' + (large ? 'seniors' : 'adults'), rel: 'noreferrer' }, [mark(icon('note')), t('Music')]),
       link('#credits', 'film', t('Credits')),
       link('#friends', 'heart', t('Unsung Heroes')),
@@ -90,7 +90,7 @@ export function homePanel(actions) {
     ['prophecy', t('Make your prophecy')], ['watch', t('Watching it play out')]];
   const howto = el('section', { class: 'howto', 'aria-labelledby': 'howto-title' }, [
     guides,
-    el('h2', { id: 'howto-title' }, el('a', { href: '#howto', text: t('How to play') })),
+    el('h2', { id: 'howto-title' }, el('a', { href: '#learn', text: t('How to play') })),
     el('ol', { class: 'howto-steps' }, steps.map(([art, words], i) => el('li', {}, [
       el('span', { class: 'howto-no', 'aria-hidden': 'true', text: String(i + 1) }),
       el('span', { class: 'howto-art', html: sketch(art), 'aria-hidden': 'true' }), el('span', { class: 'howto-words', text: words }),

@@ -45,6 +45,8 @@
 /* A finger draws on the board (drag to paint) and two fingers pinch to zoom: the page doesn't scroll under them. */
 .view-play .edit-window .board, .view-play .edit-window .cell { touch-action: none; }
 .view-play .edit-window .cell { border-radius: 22%; position: relative; scroll-margin: 4px; }
+/* An empty square shows against the board in every theme: some places paint paper and sand the same. */
+.view-play .edit-window .cell:not(.on) { background: color-mix(in srgb, var(--ink) 8%, var(--paper)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 48%, var(--paper)); }
 .view-play .edit-window .cell.on { border-radius: 48%; }
 .view-play .edit-window .cell.on::after {
   content: "";
@@ -55,7 +57,7 @@
 }
 .view-play .edit-window .cell:focus-visible { outline: 3px solid var(--ink); outline-offset: 0; }
 @media (hover: hover) {
-  .view-play .edit-window .cell:hover { box-shadow: inset 0 0 0 2px var(--ink); }
+  .view-play .edit-window .cell:hover:hover { box-shadow: inset 0 0 0 2px var(--ink); }
 }
 .view-play .board-tools {
   display: flex;
@@ -230,3 +232,18 @@
 .match-points small { display: inline-block; margin-inline-start: 6px; color: var(--soft); font-weight: 400; unicode-bidi: isolate; white-space: nowrap; }
 .match-points tbody td { font-family: 'Fredoka', sans-serif; font-size: 22px; min-width: 3ch; }
 #view.view-play .match-points .side-key { display: inline-block; vertical-align: middle; margin-inline-end: 8px; width: 22px; height: 22px; }
+
+/* A phone held sideways: a low bar with its words beside the signs, and the whole board next to the words, clear of the bar. */
+@media (max-height: 480px) and (min-width: 520px) {
+  .page:has(.view-play) > #hud.round.arrows { justify-content: space-between; padding-block: 5px; gap: .4rem; }
+  .page:has(.view-play) > #hud .btn.arrow { min-height: 48px; padding-block: 4px; flex-direction: row; gap: 6px; }
+  .page:has(.view-play) > #hud .arrow-icon svg { width: 24px; height: 24px; }
+  .page:has(.view-play) > #hud .hud-main .btn.playpad { flex-direction: row; gap: 8px; width: auto; min-height: 48px; }
+  .page:has(.view-play) > #hud .playpad .pad-icon { width: 44px; height: 44px; box-shadow: none; }
+  .page:has(.view-play) > #hud .playpad .pad-icon svg { width: 22px; height: 22px; }
+  #view.view-play { padding-top: 10px; }
+  #view.view-play .stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 12px 20px; }
+  #view.view-play .stage .words { display: flex; gap: 10px; }
+  #view.view-play .stage .boardwrap { position: sticky; top: 0; margin: 0; }
+  #view.view-play :is(.edit-window, .board.s32, .board-col > .board) { max-width: max(200px, calc(100dvh - 146px)); }
+}

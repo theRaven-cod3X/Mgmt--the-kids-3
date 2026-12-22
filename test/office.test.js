@@ -535,3 +535,27 @@ test('the back office: the DAO contracts panel is read-only, for the owner and v
     assert.deepEqual((await bare.call('GET', '/office/contracts', undefined, b)).body, { configured: false });
   } finally { await t.close(); await bare.close(); }
 });
+
+test('the back office: the practice chain is read-only, for the owner and viewers, and a stopped node is said plainly', async () => {
+  const owner = ethWallet(), viewer = ethWallet(), funder = ethWallet();
+  let stopped = false;
+  const practiceChain = { snapshot: async () => { if (stopped) throw new Error('secret upstream detail'); return { chainId: 'dukat-workshop-1', started: true }; } };
+  const office = createOffice({ dbPath: ':memory:' });
+  const t = await officeServer({ owners: [owner.address], viewers: [viewer.address], practiceChain, office });
+  const bare = await officeServer({ owners: [owner.address] });
+  try {
+    const o = (await t.signIn(owner)).body.token, v = (await t.signIn(viewer)).body.token;
+    const live = { configured: true, answers: true, chainId: 'dukat-workshop-1', started: true };
+    assert.deepEqual((await t.call('GET', '/office/practice', undefined, o)).body, live);
+    assert.deepEqual((await t.call('GET', '/office/practice', undefined, v)).body, live);
+    assert.equal((await t.call('GET', '/office/practice')).status, 401);
+    assert.equal((await t.call('POST', '/office/practice', {}, o)).status, 404, 'nothing to send: the server holds no key');
+    office.wallets.grant(funder.address.toLowerCase(), 'funder', 'owner');
+    const f = await t.signIn(funder);
+    assert.equal((await t.call('GET', '/office/practice', undefined, f.body.token)).status, 403);
+    stopped = true;
+    assert.deepEqual((await t.call('GET', '/office/practice', undefined, o)).body, { configured: true, answers: false });
+    const b = (await bare.signIn(owner)).body.token;
+    assert.deepEqual((await bare.call('GET', '/office/practice', undefined, b)).body, { configured: false });
+  } finally { await t.close(); await bare.close(); }
+});

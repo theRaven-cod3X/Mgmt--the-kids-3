@@ -1,0 +1,290 @@
+package mining
+
+import (
+	"context"
+	"encoding/json"
+
+	"cosmossdk.io/math"
+
+	storetypes "github.com/cosmos/cosmos-sdk/store/v2/types"
+	sdk "github.com/cosmos/cosmos-sdk/types"
+	sdkerrors "github.com/cosmos/cosmos-sdk/types/errors"
+
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/worldchain"
+)
+
+const pageOfWorlds = 100
+
+type server struct{ Keeper }
+
+var (
+	_ MsgServer   = server{}
+	_ QueryServer = server{}
+)
+
+func address(name, text string) (sdk.AccAddress, error) {
+	who, err := sdk.AccAddressFromBech32(text)
+	if err != nil {
+		return nil, sdkerrors.ErrInvalidAddress.Wrap(name)
+	}
+	return who, nil
+}
+
+// payMintFee burns the Charter's fee for a world's NFT.
+func (s server) payMintFee(ctx context.Context, owner sdk.AccAddress) error {
+	rules, err := s.rules(ctx)
+	if err != nil {
+		return err
+	}
+	fee, ok := math.NewIntFromString(rules.MintFee)
+	if !ok || !fee.IsPositive() {
+		return nil
+	}
+	if err := s.bank.SendCoinsFromAccountToModule(ctx, owner, ModuleName, coins(fee)); err != nil {
+		return err
+	}
+	return s.bank.BurnCoins(ctx, ModuleName, coins(fee))
+}
+
+// MintWorld turns a 32 by 32 game into an NFT. A game is minted once: the record refuses a second.
+func (s server) MintWorld(ctx context.Context, msg *MsgMintWorld) (*MsgMintWorldResponse, error) {
+	owner, err := address("owner", msg.Owner)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.games.Record(ctx, msg.Owner, msg.World); err != nil {
+		return nil, err
+	}
+	var game worldchain.Block // Record has checked every field
+	if err := json.Unmarshal([]byte(msg.World), &game); err != nil {
+		return nil, sdkerrors.ErrInvalidRequest.Wrap("this is not a version 1 world")
+	}
+	if game.Level != 0 {
+		return nil, sdkerrors.ErrInvalidRequest.Wrap("an NFT begins with a 32 by 32 game and grows from there")
+	}
+	if game.Generations < 1 {
+		return nil, sdkerrors.ErrInvalidRequest.Wrap("this world never lived")
+	}
+	if err := s.payMintFee(ctx, owner); err != nil {
+		return nil, err
+	}
+	cells := []byte(game.End)
+	for i := range cells {
+		cells[i] -= '0'
+	}
+	if err := s.store.OpenKVStore(ctx).Set(key(boardPrefix, game.ID), pack(cells)); err != nil {
+		return nil, err
+	}
+	w := World{Id: game.ID, Owner: owner.String(), Generations: uint64(game.Generations), Head: game.ID}
+	return &MsgMintWorldResponse{Id: w.Id}, s.save(ctx, key(worldPrefix, w.Id), &w)
+}
+
+func (s server) TransferWorld(ctx context.Context, msg *MsgTransferWorld) (*MsgTransferWorldResponse, error) {
+	w, err := s.owned(ctx, msg.Id, msg.Owner)
+	if err != nil {
+		return nil, err
+	}
+	to, err := address("to", msg.To)
+	if err != nil {
+		return nil, err
+	}
+	if s.bank.BlockedAddr(to) {
+		return nil, sdkerrors.ErrUnauthorized.Wrap("nobody could ever move the world from there")
+	}
+	// The fee of an open round still belongs to whoever set it aside.
+	if w.Round != nil {
+		return nil, sdkerrors.ErrInvalidRequest.Wrap("close the round first")
+	}
+	w.Owner = to.String()
+	return &MsgTransferWorldResponse{}, s.save(ctx, key(worldPrefix, w.Id), &w)
+}
+
+func (s server) OpenWorld(ctx context.Context, msg *MsgOpenWorld) (*MsgOpenWorldResponse, error) {
+	w, err := s.owned(ctx, msg.Id, msg.Owner)
+	if err != nil {
+		return nil, err
+	}
+	if w.Round != nil {
+		return nil, sdkerrors.ErrInvalidRequest.Wrap("this world is open already")
+	}
+	if w.Generations == 0 {
+		return nil, sdkerrors.ErrInvalidRequest.Wrap("the next block settles this match first")
+	}
+	rules, err := s.rules(ctx)
+	if err != nil {
+		return nil, err
+	}
+	round, err := NextRound(w, rules)
+	if err != nil {
+		return nil, err
+	}
+	fee, _ := math.NewIntFromString(round.Fee)
+	if most, ok := math.NewIntFromString(msg.MaxFee); !ok || fee.GT(most) {
+		return nil, sdkerrors.ErrInsufficientFee.Wrapf("growing this world costs %s micro-dukáty now", round.Fee)
+	}
+	if fee.IsPositive() {
+		if err := s.bank.SendCoinsFromAccountToModule(ctx, sdk.MustAccAddressFromBech32(w.Owner), ModuleName, coins(fee)); err != nil {
+			return nil, err
+		}
+	}
+	w.Round = &round
+	return &MsgOpenWorldResponse{Round: round}, s.save(ctx, key(worldPrefix, w.Id), &w)
+}
+
+func (s server) CloseWorld(ctx context.Context, msg *MsgCloseWorld) (*MsgCloseWorldResponse, error) {
+	w, err := s.owned(ctx, msg.Id, msg.Owner)
+	if err != nil {
+		return nil, err
+	}
+	if w.Round == nil {
+		return nil, sdkerrors.ErrInvalidRequest.Wrap("this world is not open")
+	}
+	if fee, ok := math.NewIntFromString(w.Round.Fee); ok && fee.IsPositive() {
+		if err := s.bank.SendCoinsFromModuleToAccount(ctx, ModuleName, sdk.MustAccAddressFromBech32(w.Round.Payer), coins(fee)); err != nil {
+			return nil, err
+		}
+	}
+	w.Round = nil
+	return &MsgCloseWorldResponse{}, s.save(ctx, key(worldPrefix, w.Id), &w)
+}
+
+func (s server) JoinWorld(ctx context.Context, msg *MsgJoinWorld) (*MsgJoinWorldResponse, error) {
+	player, err := address("player", msg.Player)
+	if err != nil {
+		return nil, err
+	}
+	w, err := s.world(ctx, msg.Id)
+	if err != nil {
+		return nil, err
+	}
+	rules, err := s.rules(ctx)
+	if err != nil {
+		return nil, err
+	}
+	before, err := s.stake(ctx, w.Id, player)
+	if err != nil {
+		return nil, err
+	}
+	more, ok := math.NewIntFromString(msg.Stake)
+	least, _ := math.NewIntFromString(rules.MinStake)
+	if !ok || !more.IsPositive() || before.Add(more).LT(least) {
+		return nil, sdkerrors.ErrInvalidRequest.Wrapf("a player puts at least %s%s behind a world", rules.MinStake, dukat.Denom)
+	}
+	if err := s.bank.SendCoinsFromAccountToModule(ctx, player, ModuleName, coins(more)); err != nil {
+		return nil, err
+	}
+	if before.IsZero() {
+		w.Players++
+		if err := s.save(ctx, key(worldPrefix, w.Id), &w); err != nil {
+			return nil, err
+		}
+	}
+	after := before.Add(more)
+	return &MsgJoinWorldResponse{}, s.save(ctx, key(stakePrefix, w.Id, player...), &after)
+}
+
+// LeaveWorld gives back the whole stake, at once.
+func (s server) LeaveWorld(ctx context.Context, msg *MsgLeaveWorld) (*MsgLeaveWorldResponse, error) {
+	player, err := address("player", msg.Player)
+	if err != nil {
+		return nil, err
+	}
+	w, err := s.world(ctx, msg.Id)
+	if err != nil {
+		return nil, err
+	}
+	at := key(stakePrefix, w.Id, player...)
+	if joined, err := s.store.OpenKVStore(ctx).Has(at); err != nil {
+		return nil, err
+	} else if !joined {
+		return nil, sdkerrors.ErrNotFound.Wrap("this player has not joined")
+	}
+	stake, err := s.stake(ctx, w.Id, player)
+	if err != nil {
+		return nil, err
+	}
+	if stake.IsPositive() {
+		if err := s.bank.SendCoinsFromModuleToAccount(ctx, ModuleName, player, coins(stake)); err != nil {
+			return nil, err
+		}
+	}
+	if err := s.store.OpenKVStore(ctx).Delete(at); err != nil {
+		return nil, err
+	}
+	w.Players--
+	return &MsgLeaveWorldResponse{}, s.save(ctx, key(worldPrefix, w.Id), &w)
+}
+
+func (s server) SolveWorld(ctx context.Context, msg *MsgSolveWorld) (*MsgSolveWorldResponse, error) {
+	solver, err := address("solver", msg.Solver)
+	if err != nil {
+		return nil, err
+	}
+	return s.solve(ctx, msg, solver)
+}
+
+func (s server) SetRules(ctx context.Context, msg *MsgSetRules) (*MsgSetRulesResponse, error) {
+	if msg.Authority != s.authority {
+		return nil, sdkerrors.ErrUnauthorized.Wrap("only the Assembly decides this, by vote")
+	}
+	if err := msg.Rules.Validate(); err != nil {
+		return nil, err
+	}
+	return &MsgSetRulesResponse{}, s.save(ctx, rulesKey, &msg.Rules)
+}
+
+func (s server) World(ctx context.Context, req *QueryWorldRequest) (*QueryWorldResponse, error) {
+	w, err := s.world(ctx, req.Id)
+	if err != nil {
+		return nil, err
+	}
+	res := &QueryWorldResponse{World: w}
+	if res.Revisions, err = s.revisions(ctx, w.Id); err != nil {
+		return nil, err
+	}
+	res.Board, err = s.store.OpenKVStore(ctx).Get(key(boardPrefix, w.Id))
+	return res, err
+}
+
+func (s server) Worlds(ctx context.Context, req *QueryWorldsRequest) (*QueryWorldsResponse, error) {
+	from := worldPrefix
+	if req.After != "" {
+		from = key(worldPrefix, req.After, 0)
+	}
+	it, err := s.store.OpenKVStore(ctx).Iterator(from, storetypes.PrefixEndBytes(worldPrefix))
+	if err != nil {
+		return nil, err
+	}
+	defer it.Close()
+	res := &QueryWorldsResponse{}
+	for ; it.Valid() && len(res.Worlds) < pageOfWorlds; it.Next() {
+		var w World
+		if err := w.Unmarshal(it.Value()); err != nil {
+			return nil, err
+		}
+		res.Worlds = append(res.Worlds, w)
+	}
+	return res, nil
+}
+
+func (s server) Stake(ctx context.Context, req *QueryStakeRequest) (*QueryStakeResponse, error) {
+	player, err := address("player", req.Player)
+	if err != nil {
+		return nil, err
+	}
+	w, err := s.world(ctx, req.Id)
+	if err != nil {
+		return nil, err
+	}
+	n, err := s.stake(ctx, w.Id, player)
+	if err != nil {
+		return nil, err
+	}
+	return &QueryStakeResponse{Stake: n.String()}, nil
+}
+
+func (s server) Rules(ctx context.Context, _ *QueryRulesRequest) (*QueryRulesResponse, error) {
+	r, err := s.rules(ctx)
+	return &QueryRulesResponse{Rules: r}, err
+}

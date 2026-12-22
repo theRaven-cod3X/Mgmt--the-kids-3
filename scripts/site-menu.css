@@ -25,7 +25,8 @@ nav.pip-sites > :is(a, button):focus-visible { outline: 3px solid #fff; outline-
 @container (width < 24rem) or (30rem <= width < 38rem) {
   nav.pip-sites > :is(a, button) { flex-direction: column; gap: .2em; }
 }
-/* On a phone the six stops are the bar at the bottom of the screen, on every page that has them, as in the game and on Mars.
+/* On a phone five of the stops are the bar at the bottom of the screen, on every page that has them, as in the game and on Mars.
+   The one marked pip-wide stays on larger screens; on a phone it is in the menu, and on the page above it (Wallet, under DAO).
    A page adds --places-bar to whatever it pins to the bottom itself. */
 @media screen and (max-width: 720px) and (min-height: 481px) {
   body:has(nav.pip-sites) {
@@ -34,16 +35,18 @@ nav.pip-sites > :is(a, button):focus-visible { outline: 3px solid #fff; outline-
   }
   body nav.pip-sites {
     position: fixed; z-index: 45; inset: auto 0 0; margin: 0; border-width: 1px 0 0; border-radius: 0;
-    grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px;
+    grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px;
     padding: 4px max(4px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
   }
-  body nav.pip-sites > :is(a, button) { flex-direction: column; gap: 2px; min-height: 53px; padding: 4px 1px; font-size: min(.8rem, 4vw); line-height: 1.1; }
+  body nav.pip-sites > :is(a, button) { flex-direction: column; gap: 3px; min-height: 54px; padding: 5px 1px; font-size: clamp(min(.75rem, 3.9vw), 3.6vw, .9rem); line-height: 1.1; }
   /* Raven's own stops have longer names, so each takes the room its name needs. */
-  body[data-edition] nav.pip-sites { grid-template-columns: repeat(6, auto); }
+  body[data-edition] nav.pip-sites { grid-template-columns: repeat(5, auto); }
   body[data-edition] nav.pip-sites > :is(a, button) { overflow-wrap: normal; white-space: nowrap; }
   /* Larger text grows here only as far as the longest name still fits on one line. */
   :is(html:is(.slow, .large), body:target) nav.pip-sites > :is(a, button) { font-size: clamp(13px, 3.9vw, 16px) !important; line-height: 1.1 !important; overflow-wrap: normal; }
   body nav.pip-sites > :is(a, button) svg { width: 1.6em; height: 1.6em; }
+  /* Without the menu (an older browser) the stop keeps its place. */
+  @supports selector(:popover-open) { body nav.pip-sites > a.pip-wide { display: none; } }
 }
 /* From one of these pages, or DAO sections, to the next on a phone: the bar stays where it is and the screen above it
    comes in, one part after the other. All of it takes less than a quarter of a second. */

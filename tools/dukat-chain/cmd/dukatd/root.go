@@ -72,6 +72,7 @@ func rootCommand() (*cobra.Command, func()) {
 	query.AddCommand(server.QueryBlockCmd(), authcmd.QueryTxCmd())
 	root.AddCommand(
 		workshopCommand(a),
+		worldCommand(),
 		signerCommand(),
 		server.StartCmd(newApp, home),
 		server.StatusCommand(),

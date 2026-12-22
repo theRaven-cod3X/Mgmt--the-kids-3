@@ -9,6 +9,7 @@
 //!   a spend over 5% of the treasury needs the Charter's majority, twice.
 //! - Code: a contract is started from, or migrated to, only code whose checksum the Assembly approved by vote. There is no action that
 //!   gives an admin key to a person, and none that sets a member's weight.
+//! - A jury may review a decision while it waits. It is held until the verdict, and then goes on or is dropped.
 //! - Recalls and censures remove a person; they change no contract. One recall reaches the timelock: taking back a
 //!   validator's licence, by two thirds and without a wait. An ordinary vote cannot do it.
 //! - Licences, the validators' reserve, training tasks and the treasury's stake are messages to our own chain, refused
@@ -21,9 +22,9 @@ use cosmwasm_std::{
 };
 use cw_storage_plus::{Bound, Item, Map};
 use dao_common::msg::timelock::*;
-use dao_common::msg::{assembly, members, token};
+use dao_common::msg::{assembly, jury, members, token};
 use dao_common::proto::home;
-use dao_common::{checksum_ok, day_secs, inflation_ok, is_home, maturity_ok, reserve_share, Action, Kind, Pool, TimelockRules, SUBDENOM};
+use dao_common::{checksum_ok, day_secs, inflation_ok, is_home, kinds_problem, maturity_ok, reserve_share, Action, Kind, Pool, TimelockRules, SUBDENOM};
 use serde::{Deserialize, Serialize};
 
 const CONTRACT: &str = "crates.io:dao-timelock";
@@ -34,6 +35,7 @@ struct Config {
     members: Addr,
     token: Option<Addr>,
     vesting: Option<Addr>,
+    jury: Option<Addr>,
     rules: TimelockRules,
     day_secs: u64,
     started: u64,
@@ -47,6 +49,8 @@ struct Queued {
     queued_at: u64,
     ready_at: u64,
     done: bool,
+    held: bool,
+    dropped: bool,
 }
 
 #[derive(Serialize, Deserialize, Clone, Default)]
@@ -58,6 +62,8 @@ struct Year {
 
 const CONFIG: Item<Config> = Item::new("config");
 const QUEUE: Map<u64, Queued> = Map::new("queue");
+/// The newest entry of each proposal.
+const OF_PROPOSAL: Map<u64, u64> = Map::new("of_proposal");
 const NEXT: Item<u64> = Item::new("next");
 const APPROVED: Map<&str, ()> = Map::new("approved_code");
 const YEARS: Map<&str, Year> = Map::new("years");
@@ -80,6 +86,7 @@ pub fn instantiate(deps: DepsMut, env: Env, _info: MessageInfo, msg: Instantiate
         members: deps.api.addr_validate(&msg.members)?,
         token: msg.token.map(|a| deps.api.addr_validate(&a)).transpose()?,
         vesting: msg.vesting.map(|a| deps.api.addr_validate(&a)).transpose()?,
+        jury: msg.jury.map(|a| deps.api.addr_validate(&a)).transpose()?,
         rules,
         day_secs: day_secs(msg.rehearsal, &env.block.chain_id).map_err(refused)?,
         started: env.block.time.seconds(),
@@ -135,12 +142,15 @@ fn problem(deps: Deps, env: &Env, cfg: &Config, kind: Kind, actions: &[Action]) 
     if actions.is_empty() {
         return Ok(Some("A proposal with nothing to do needs no timelock.".into()));
     }
-    let core: Vec<&Addr> = [&cfg.assembly, &cfg.members, &env.contract.address].into_iter().chain(&cfg.token).chain(&cfg.vesting).collect();
+    let core: Vec<&Addr> = [&cfg.assembly, &cfg.members, &env.contract.address].into_iter().chain(&cfg.token).chain(&cfg.vesting).chain(&cfg.jury).collect();
     let mut totals: Vec<Coin> = vec![];
     let mut to_reserve = Uint128::zero();
     for a in actions {
         if a.is_home_only() && !is_home(&env.block.chain_id) {
             return Ok(Some("Licences, the validators' reserve, training tasks and stake live on our own chain.".into()));
+        }
+        if a.needs_juries() && cfg.jury.is_none() {
+            return Ok(Some("There are no juries here.".into()));
         }
         let why = match a {
             Action::Spend { to, amount } => {
@@ -219,6 +229,10 @@ fn problem(deps: Deps, env: &Env, cfg: &Config, kind: Kind, actions: &[Action]) 
                 }
             }
             Action::CancelTask { .. } => None,
+            Action::SetJuryRules { rules } => rules.problem(),
+            Action::SetFactKinds { kinds } => kinds_problem(kinds),
+            // The contract of the juries checks that a jury decided this fact.
+            Action::SetVerdict { .. } => None,
             // The chain shares it out and checks that the treasury holds it. Taking stake back is never a big spend.
             Action::StakeTreasury { amount } => {
                 let balance = deps.querier.query_balance(&env.contract.address, SUBDENOM)?.amount;
@@ -281,15 +295,49 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             let ready_at = counted_at.max(now) + wait * cfg.day_secs;
             let id = NEXT.load(deps.storage)?;
             NEXT.save(deps.storage, &(id + 1))?;
-            QUEUE.save(deps.storage, id, &Queued { proposal_id, kind, actions, queued_at: now, ready_at, done: false })?;
+            QUEUE.save(deps.storage, id, &Queued { proposal_id, kind, actions, queued_at: now, ready_at, done: false, held: false, dropped: false })?;
+            OF_PROPOSAL.save(deps.storage, proposal_id, &id)?;
             Ok(Response::new()
                 .add_attribute("action", "queue")
                 .add_attribute("id", id.to_string())
                 .add_attribute("ready_at", ready_at.to_string())
                 .set_data(to_json_binary(&id)?))
         }
+        ExecuteMsg::Hold { proposal_id } => {
+            if info.sender != cfg.assembly {
+                return Err(refused("Only the Assembly's contract holds a decision."));
+            }
+            let id = OF_PROPOSAL.load(deps.storage, proposal_id)?;
+            let mut q = QUEUE.load(deps.storage, id)?;
+            if q.done || q.held || q.dropped || now >= q.ready_at {
+                return Err(refused("Its wait is over."));
+            }
+            q.held = true;
+            QUEUE.save(deps.storage, id, &q)?;
+            Ok(Response::new().add_attribute("action", "hold").add_attribute("id", id.to_string()))
+        }
+        ExecuteMsg::Settle { proposal_id, go_on } => {
+            if info.sender != cfg.assembly {
+                return Err(refused("Only the Assembly's contract settles a review."));
+            }
+            let id = OF_PROPOSAL.load(deps.storage, proposal_id)?;
+            let mut q = QUEUE.load(deps.storage, id)?;
+            if !q.held {
+                return Err(refused("No jury reviews this."));
+            }
+            q.held = false;
+            q.dropped = !go_on;
+            QUEUE.save(deps.storage, id, &q)?;
+            Ok(Response::new().add_attribute("action", "settle").add_attribute("id", id.to_string()))
+        }
         ExecuteMsg::Execute { id } => {
             let mut q = QUEUE.load(deps.storage, id)?;
+            if q.held {
+                return Err(refused("A jury is looking at this decision."));
+            }
+            if q.dropped {
+                return Err(refused("This decision was dropped after a review."));
+            }
             if q.done {
                 return Err(refused("Already carried out."));
             }
@@ -308,6 +356,10 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
                     YEARS.save(deps.storage, &c.denom, &y)?;
                 }
                 let me = env.contract.address.as_str();
+                let juries = |msg: jury::ExecuteMsg| -> StdResult<CosmosMsg> {
+                    let to = cfg.jury.as_ref().ok_or_else(|| refused("There are no juries here."))?;
+                    Ok(WasmMsg::Execute { contract_addr: to.to_string(), msg: to_json_binary(&msg)?, funds: vec![] }.into())
+                };
                 let token = || cfg.token.clone().ok_or_else(|| refused("The coin of this chain has no contract."));
                 let exec = |contract: &Addr, msg: Binary| -> CosmosMsg {
                     WasmMsg::Execute { contract_addr: contract.to_string(), msg, funds: vec![] }.into()
@@ -363,6 +415,11 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
                         msgs.push(home::post_task(me, &id, reward.u128(), &spec_hash, &auditor, trainers_needed))
                     }
                     Action::CancelTask { id } => msgs.push(home::cancel_task(me, &id)),
+                    Action::SetJuryRules { rules } => msgs.push(juries(jury::ExecuteMsg::SetRules { rules })?),
+                    Action::SetFactKinds { kinds } => msgs.push(juries(jury::ExecuteMsg::SetKinds { kinds })?),
+                    Action::SetVerdict { world, kind, value, verdict } => {
+                        msgs.push(juries(jury::ExecuteMsg::SetVerdict { world, kind, value, verdict })?)
+                    }
                     Action::StakeTreasury { amount } => msgs.push(home::stake_treasury(me, amount.u128())),
                 }
             }
@@ -379,7 +436,7 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
 }
 
 fn view(id: u64, q: Queued) -> QueuedResponse {
-    QueuedResponse { id, proposal_id: q.proposal_id, kind: q.kind, actions: q.actions, queued_at: q.queued_at, ready_at: q.ready_at, done: q.done }
+    QueuedResponse { id, proposal_id: q.proposal_id, kind: q.kind, actions: q.actions, queued_at: q.queued_at, ready_at: q.ready_at, done: q.done, held: q.held, dropped: q.dropped }
 }
 
 #[cfg_attr(not(feature = "library"), cosmwasm_std::entry_point)]
@@ -391,6 +448,7 @@ pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
             members: cfg.members.to_string(),
             token: cfg.token.as_ref().map(Addr::to_string),
             vesting: cfg.vesting.as_ref().map(Addr::to_string),
+            jury: cfg.jury.as_ref().map(Addr::to_string),
             rules: cfg.rules.clone(),
             approved_code: APPROVED.keys(deps.storage, None, None, Order::Ascending).collect::<StdResult<_>>()?,
             day_secs: cfg.day_secs,

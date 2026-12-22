@@ -174,7 +174,12 @@ func (v *node) height() int64 {
 
 func (v *node) reach(height int64) {
 	v.t.Helper()
-	ok := assertWithin(40*time.Second, func() bool { return v.height() >= height })
+	v.reachWithin(40*time.Second, height)
+}
+
+func (v *node) reachWithin(limit time.Duration, height int64) {
+	v.t.Helper()
+	ok := assertWithin(limit, func() bool { return v.height() >= height })
 	if !ok {
 		logs, _ := os.ReadFile(filepath.Join(v.home, "log"))
 		v.t.Fatalf("%s stayed at height %d, wanted %d\n%.3000s", v.card.Name, v.height(), height, logs)
@@ -332,17 +337,22 @@ func TestFourValidators(t *testing.T) {
 	moveOn(t, nodes, id)
 }
 
-// moveOn stops the four and begins a new chain with one of the operators, their worlds and their licences.
+// moveOn stops the four and begins a new chain with one of the operators, their worlds, licences and members.
 func moveOn(t *testing.T, nodes []*node, world string) {
-	_, err := nodes[0].command("workshop", "carry").Output()
-	require.Error(t, err, "a running node carries nothing")
+	if nodes[0].process != nil {
+		_, err := nodes[0].command("workshop", "carry").Output()
+		require.Error(t, err, "a running node carries nothing")
+	}
 	for _, v := range nodes {
 		v.stop(syscall.SIGTERM)
 	}
 	dir := t.TempDir()
 	carried, card := filepath.Join(dir, "carried.json"), filepath.Join(dir, "card.json")
-	out, err := nodes[0].command("workshop", "carry").Output()
-	require.NoError(t, err)
+	var why strings.Builder
+	carry := nodes[0].command("workshop", "carry")
+	carry.Stderr = &why
+	out, err := carry.Output()
+	require.NoError(t, err, why.String())
 	require.Contains(t, string(out), world)
 	require.NoError(t, os.WriteFile(carried, out, 0o600))
 
@@ -350,19 +360,49 @@ func moveOn(t *testing.T, nodes []*node, world string) {
 	out, err = next.command("workshop", "identity", "next", next.card.Operator).Output()
 	require.NoError(t, err)
 	require.NoError(t, os.WriteFile(card, out, 0o600))
-	require.Contains(t, next.run("workshop", "genesis", card, "--chain-id", "dukat-workshop-next", "--quick-days",
-		"--time", time.Now().UTC().Format("2006-01-02T15:00:00Z"), "--carry", carried), "1 worlds, 4 licences")
+	made := next.run("workshop", "genesis", card, "--chain-id", "dukat-workshop-next", "--quick-days",
+		"--time", time.Now().UTC().Format("2006-01-02T15:00:00Z"), "--carry", carried)
+	require.Contains(t, made, "1 worlds, 4 licences")
+	require.Contains(t, made, "4 members, 0 verdicts")
 	next.start()
 	next.reach(3)
 	require.Contains(t, next.run("query", "dukat", "world", world), world)
 	require.Equal(t, 4, strings.Count(next.run("query", "dukat", "licences"), "operator:"))
 
-	// The Assembly is there: its first member is the first validator's operator.
-	require.Contains(t, next.run("query", "wasm", "list-code"), "code_id: \"3\"")
+	// The Assembly is there, with every member of the chain before.
+	require.Contains(t, next.run("query", "wasm", "list-code"), "code_id: \"4\"")
 	list := next.run("query", "wasm", "list-contract-by-code", "1", "--output", "json")
-	var made struct{ Contracts []string }
-	require.NoError(t, json.Unmarshal([]byte(list), &made), list)
-	require.Contains(t, next.run("query", "wasm", "contract-state", "smart", made.Contracts[0], `{"list_members":{}}`), next.card.Operator)
+	var lists struct{ Contracts []string }
+	require.NoError(t, json.Unmarshal([]byte(list), &lists), list)
+	members := next.run("query", "wasm", "contract-state", "smart", lists.Contracts[0], `{"list_members":{}}`)
+	for _, v := range nodes {
+		require.Contains(t, members, v.card.Operator)
+	}
+}
+
+// TestAChainOfAnOlderProgramMovesOn needs OLD_PROGRAM, a dukatd built from an earlier commit. A chain it made
+// hands its members, licences and worlds to a chain of this one.
+func TestAChainOfAnOlderProgramMovesOn(t *testing.T) {
+	old := os.Getenv("OLD_PROGRAM")
+	if old == "" {
+		t.Skip("OLD_PROGRAM names no earlier dukatd")
+	}
+	current := program
+	program = old
+	defer func() { program = current }()
+	nodes := network(t, 4)
+	for _, v := range nodes {
+		v.start()
+	}
+	nodes[0].reach(3)
+	id := sendWorld(t, nodes[0])
+	at := nodes[0].height()
+	nodes[0].reach(at + 3)
+	for _, v := range nodes {
+		v.stop(syscall.SIGTERM)
+	}
+	program = current
+	moveOn(t, nodes, id)
 }
 
 // sendWorld signs one synthetic world with the test's own throwaway key and hands it to a node.

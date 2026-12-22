@@ -1,54 +1,108 @@
-/* Pip's games 8 to 12 on the garden and the workshop (youth-arcade.js). The game window is a night sky
-   in every theme, like the games' own artwork, so this file is not turned by scripts/themes.mjs. */
-.yg-badge { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; background: #1d2449; }
+/* Pip's games 8 to 12 on the garden and the workshop (youth-arcade.js). The window takes the colours of the place it
+   opens in (Pip's lands in shell.css), night, cream or Christmas. The board inside stays dark in every look, in the
+   place's own soil: green in the garden, blue in the workshop. */
+.yg-badge { flex: none; display: grid; place-items: center; width: 54px; height: 54px; clip-path: var(--pl-steps); background: var(--yg-well, #071527); }
 .yg-badge svg { width: 42px; height: 42px; }
+:is(.youth-game, .yg-card) { --yg-well: #071527; --yg-soil: #1B3A5C; --yg-line: #3A86A6; }
+.kids :is(.youth-game, .yg-card) { --yg-well: #08231F; --yg-soil: #164A3F; --yg-line: #3E8F6B; }
 .youth-game {
-  --pa-ink: #131d40; --pa-paper: #fff8e9; --pa-mint: #8eead3; --pa-gold: #ffda7c;
-  width: min(96vw, 560px); max-height: calc(100dvh - 16px); overflow: auto; padding: 14px clamp(12px, 3vw, 20px) 16px;
-  border: 2px solid #8db9e6; border-radius: 24px; color: #fff8e9;
-  background: radial-gradient(circle at 80% 0, #3b3f86, transparent 55%), #17254d;
+  --pa-ink: #14173A; --pa-paper: #FBF6FF; --pa-mint: #7CEBBF; --pa-gold: #FFCC73;
+  width: min(96vw, 560px); max-height: calc(100dvh - 16px); overflow: auto; padding: 18px clamp(14px, 3vw, 22px);
+  border: 0; border-radius: 0; clip-path: var(--pl-steps); color: var(--pl-word); background: var(--pl-ground);
 }
-.youth-game::backdrop { background: rgba(10, 14, 36, .72); }
-.youth-game[data-game="falling"] { background-color: #173f45; }
-.youth-game[data-game="beat"] { background-color: #3c2246; }
-.youth-game[data-game="mail"] { background-color: #1b2a55; }
-.youth-game[data-game="comet"] { background-color: #2f2152; }
-.youth-game[data-game="seed"] { background-color: #18382c; }
+.youth-game::backdrop { background: #04100FB8; }
 .yg-head { display: flex; align-items: center; gap: 10px; }
-.yg-art .yg-badge { width: 48px; height: 48px; background: rgba(255, 255, 255, .08); }
 .yg-titles { flex: 1; min-width: 0; }
-.yg-number { margin: 0; color: #ffda7c; font-size: .9rem; font-weight: 800; }
-.yg-title { margin: 0; color: #fff8e9; font-family: Fredoka, Nunito, system-ui, sans-serif; font-size: clamp(1.3rem, 5vw, 1.7rem); line-height: 1.1; }
+.yg-number { margin: 0; color: var(--pl-hue); font-size: .9rem; font-weight: 800; }
+.yg-title { margin: 0; color: var(--pl-word); font: 400 clamp(1.4rem, 5.6vw, 1.9rem)/1.1 "Berkshire Swash", Nunito, ui-rounded, serif; }
 .youth-game button { font-family: inherit; font-size: inherit; line-height: inherit; cursor: pointer; }
-.yg-close, .yg-sound {
-  min-height: 44px; padding: 6px 14px; border-radius: 14px; border: 2px solid #8db9e6; background: transparent; color: #fff8e9; font-weight: 800;
-}
-.yg-sound[aria-pressed="true"] { background: #8eead3; border-color: #c9fff0; color: #131d40; }
+.yg-close, .yg-sound { min-height: 46px; padding: 6px 16px; border: 0; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); font-weight: 800; }
+.yg-sound[aria-pressed="true"] { background: var(--pl-go); color: var(--pl-deep); }
 .yg-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-block: 10px; }
-.yg-score { padding: .2em .9em; border-radius: 2em; background: #ffda7c; color: #131d40; font-weight: 850; font-variant-numeric: tabular-nums; box-shadow: 0 3px 0 #945133; }
-.yg-board { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-width: 0; }
+.yg-score { padding: .45em 1em; clip-path: var(--pl-steps); background: var(--pl-here); color: var(--pl-deep); font-weight: 850; font-variant-numeric: tabular-nums; }
+/* The board stays dark in the cream look too: its seeds, stars and letters are drawn for the night. */
+.yg-board { box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-width: 0; padding: 14px 12px; clip-path: var(--pl-steps); background: var(--yg-well); color: #FBF6FF; }
+.yg-board:empty { padding: 0; }
 .yg-board > * { width: 100%; }
-.yg-status { margin: 10px 0 0; color: #e2e8fc; text-align: center; font-weight: 700; }
+.yg-status { margin: 10px 0 0; color: var(--pl-word); text-align: center; font-weight: 700; }
 .yg-status:empty { display: none; }
 .yg-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5em, 1fr)); gap: 8px; margin: 10px 0 0; }
 .yg-summary[hidden], .yg-again[hidden] { display: none; }
-.yg-summary > div { padding: 8px 12px 10px; border-radius: 14px; background: rgba(255, 255, 255, .07); border: 1px solid #565689; }
-.yg-summary dt { font-size: .86em; color: #dadcf5; }
-.yg-summary dd { margin: 0; font: 600 1.5rem/1.1 Fredoka, Nunito, system-ui, sans-serif; color: #fff3d4; }
-.yg-again { display: block; width: 100%; min-height: 50px; margin-top: 12px; border: 0; border-radius: 2em; background: #ffcc73; color: #131d40; font-weight: 850; box-shadow: 0 3px 0 #945133; }
-.yg-note { margin: 10px 0 0; font-size: .86rem; color: #c9d3f2; text-align: center; }
-.youth-game :focus-visible { outline: 3px solid #ffcc73; outline-offset: 2px; }
+.yg-summary > div { padding: 8px 12px 10px; clip-path: var(--pl-steps); background: var(--pl-raise); }
+.yg-summary dt { font-size: .86em; color: var(--pl-quiet); }
+.yg-summary dd { margin: 0; font: 800 1.5rem/1.1 Nunito, system-ui, sans-serif; color: var(--pl-word); }
+.yg-again { display: block; width: 100%; min-height: 56px; margin-top: 12px; padding: 8px 20px 12px; border: 0; clip-path: var(--pl-steps); background: var(--pl-go); color: var(--pl-deep); font-weight: 850; box-shadow: inset 0 -5px #0003; }
+.yg-note { margin: 10px 0 0; font-size: .86rem; color: var(--pl-quiet); text-align: center; }
+.youth-game :is(.yg-close, .yg-sound, .yg-again):focus-visible { outline: 3px solid currentColor; outline-offset: -7px; }
 
-/* The five cards on the page (playground.css). Kept here so that no theme turns the night colours. */
-/* Each picture sits on its game’s own night colour, the same as the window it opens. */
-.yg-card .yg-badge { width: 62px; height: 62px; border-radius: 18px; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .14); }
+/* A phone shows the game as a whole screen (shell.css), so its edge is straight. A short one keeps it to one screen. */
+@media (max-width: 720px), (max-height: 480px) { .youth-game { clip-path: none; } }
+@media (max-height: 620px) {
+  body.has-shell .youth-game.youth-game { padding-block: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-bottom)); }
+  .yg-board { padding: 7px 10px; }
+  .yg-bar { margin-block: 5px 7px; }
+  .yg-art .yg-badge { width: 44px; height: 44px; }
+  .yg-title { font-size: 1.3rem; }
+  .yg-status, .yg-note { margin-top: 6px; }
+  .yg-note { line-height: 1.25; }
+}
+
+/* The boards themselves (arcade-*.css, shared with the game) in the place's own soil, with square-cut corners. */
+.youth-game .fg-game .fg-flip { border-radius: 0; clip-path: var(--pl-steps); box-shadow: inset 0 -4px #D39A3C; }
+.youth-game .fg-game .fg-flip[aria-pressed=true] { box-shadow: inset 0 -4px #3FAE86; }
+.youth-game .fg-game .fg-field { border: 0; border-radius: 0; padding: 0; box-shadow: none; background: none; }
+.youth-game .fg-game .fg-lane { border-radius: 0; background: var(--yg-soil); }
+.youth-game .fg-game .fg-track { border-radius: 0; }
+.youth-game .fg-game .fg-cell:is(:empty, .fg-ghost)::before { border-radius: 0; background: var(--yg-line); }
+.youth-game .fg-game .fg-lane[aria-disabled=true] { background: color-mix(in srgb, var(--yg-soil) 55%, var(--yg-well)); }
+.youth-game .fg-game .fg-lane[aria-disabled=false]:is(:hover, :focus-visible, :active) { background: color-mix(in srgb, var(--yg-soil) 78%, var(--yg-line)); }
+
+.youth-game .pa-beat .beat-cast { border-radius: 0; clip-path: var(--pl-steps); background: linear-gradient(var(--yg-well), var(--yg-soil)); }
+.youth-game .pa-beat .beat-steps i { border-radius: 0; }
+.youth-game .pa-beat .beat-steps i:not(.miss, .hit, .perfect) { background: var(--yg-soil); }
+/* Stepped corners from four shadows, because the runway above a pad may not be clipped. */
+.youth-game .pa-beat .beat-pads { gap: 12px; padding-inline: 4px; padding-bottom: 4px; }
+.youth-game .pa-beat .beat-pads button { border: 0; border-radius: 0; background: var(--yg-soil); box-shadow: 0 -4px var(--yg-soil), 0 4px var(--yg-soil), -4px 0 var(--yg-soil), 4px 0 var(--yg-soil); }
+.youth-game .pa-beat .beat-pads .beat-on { background: var(--pad); box-shadow: 0 -4px var(--pad), 0 4px var(--pad), -4px 0 var(--pad), 4px 0 var(--pad); }
+.youth-game .pa-beat .beat-pads button::before { background: linear-gradient(transparent, var(--yg-line)); }
+.youth-game .pa-beat .beat-pads button i { border-radius: 0; box-shadow: none; }
+
+.youth-game .pa-mail li { border-radius: 0; border-color: var(--yg-line); background: var(--yg-soil); }
+.youth-game .pa-mail li[aria-current] { border-color: var(--pa-gold); }
+.youth-game .pa-mail li.pam-delivered { border-color: var(--pa-mint); }
+.youth-game .pa-mail li::after { border-radius: 0; }
+.youth-game .pa-mail .pam-board { border: 0; border-radius: 0; padding: 0; box-shadow: none; background: none; }
+.youth-game .pa-mail [role="gridcell"] { border-radius: 0; background: var(--yg-soil); box-shadow: inset 0 0 0 1.5px var(--yg-well); }
+.youth-game .pa-mail .pam-lit { background: color-mix(in srgb, var(--yg-soil) 60%, #3E9C86); }
+.youth-game .pa-mail :is(.pam-planet, .pam-rock) { background: color-mix(in srgb, var(--yg-soil) 45%, var(--yg-well)); }
+.youth-game .pa-mail .pam-lit:not(.pam-planet)::after { border-radius: 0; }
+.youth-game .pa-mail .pam-next { border-radius: 0; clip-path: var(--pl-steps); box-shadow: inset 0 -4px #3FAE86; }
+
+.youth-game .pa-comet .comet-count span { border-radius: 0; background: var(--yg-soil); }
+.youth-game .pa-comet .comet-count span[aria-current] { background: var(--pa-mint); }
+.youth-game .pa-comet .comet-rink { border-radius: 0; clip-path: var(--pl-steps); background: var(--yg-soil); }
+.youth-game .pa-comet button { min-height: 50px; border: 0; border-radius: 0; clip-path: var(--pl-steps); box-shadow: inset 0 -4px #D39A3C; }
+.youth-game .pa-comet button:focus-visible { outline-color: currentColor; outline-offset: -7px; }
+
+.youth-game .pa-seed li { border-radius: 0; background: var(--yg-soil); }
+.youth-game .pa-seed .pas-board { border: 0; border-radius: 0; padding: 0; box-shadow: none; background: none; }
+.youth-game .pa-seed [role="gridcell"] { border-radius: 0; background: var(--yg-soil); box-shadow: none; }
+.youth-game .pa-seed [role="gridcell"]:empty::before { border-radius: 0; background: var(--yg-line); }
+.youth-game .pa-seed .pas-live { background: var(--pa-mint); }
+.youth-game .pa-seed .pas-picked { background: var(--pa-gold); }
+.youth-game .pa-seed .pas-play { border-radius: 0; clip-path: var(--pl-steps); box-shadow: inset 0 -4px #D39A3C; }
+.youth-game .pa-seed .pas-play:disabled { background: var(--yg-soil); color: #FBF6FF; box-shadow: none; }
+
+/* The five cards on the page (playground.css): each picture sits on the same dark soil as the board it opens. */
+body[data-place] .yg-card { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); box-shadow: inset 0 -5px var(--pl-rule); padding-bottom: 15px; }
+body[data-place] .yg-card:hover { background: color-mix(in srgb, var(--pl-raise) 82%, var(--pl-hue)); }
+body[data-place] .yg-card:focus-visible { outline: 3px solid currentColor; outline-offset: -7px; }
+body[data-place] .yg-words span { color: var(--pl-quiet); }
+body[data-place] .yg-play { border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-go); box-shadow: none; }
+.yg-card .yg-badge { width: 62px; height: 62px; }
 .yg-card .yg-badge svg { width: 46px; height: 46px; }
-.yg-card[data-game="falling"] .yg-badge { background: #173f45; }
-.yg-card[data-game="beat"] .yg-badge { background: #3c2246; }
-.yg-card[data-game="mail"] .yg-badge { background: #1b2a55; }
-.yg-card[data-game="comet"] .yg-badge { background: #2f2152; }
-.yg-card[data-game="seed"] .yg-badge { background: #18382c; }
-.yg-play::before { content: ''; margin-inline-start: 4px; border-block: 8px solid transparent; border-inline-start: 13px solid #FFFFFF; }
+.yg-play::before { content: ''; margin-inline-start: 4px; border-block: 8px solid transparent; border-inline-start: 13px solid var(--pl-deep); }
+@media (forced-colors: active) { .youth-game { border: 2px solid CanvasText; } .youth-game button, body[data-place] .yg-card { border: 1px solid ButtonText; clip-path: none; } }
 
 /* A phone on its side: the title and score stand beside the board, which gets the whole height. */
 @media (orientation: landscape) and (max-height: 500px) {

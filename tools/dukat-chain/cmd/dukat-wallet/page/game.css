@@ -1,0 +1,40 @@
+/* The game page, on top of page.css. The colours of the cells are the game's own (public/styles.css, public/duel.js). */
+:root{--c1:#E5484D;--c2:#3E9B5F;--c3:#5A6BF0;--c4:#F2A33A;--mine:var(--c3)}
+@media(prefers-color-scheme:light){:root{--c3:#1F31A8}}
+#table{margin-top:20px;display:grid;gap:14px}
+#play{display:grid;gap:20px;margin-top:10px}
+#play:has([name=color][value="1"]:checked){--mine:var(--c1)}
+#play:has([name=color][value="2"]:checked){--mine:var(--c2)}
+.boards{display:grid;gap:20px}
+.boards h3{margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:1px;padding:1px;background:var(--rule);width:100%;aspect-ratio:1;touch-action:none;user-select:none}
+#small{--n:8;max-width:260px}#big{--n:16;max-width:460px}
+.grid button{min-height:0;padding:0;clip-path:none;background:var(--well)}
+.grid button:hover{background:color-mix(in srgb,var(--well) 70%,var(--mine))}
+.grid [aria-pressed=true]{background:var(--mine)}
+.grid button:focus-visible{outline:3px solid var(--word);outline-offset:-3px}
+.tools{align-items:center}
+.pick.three{grid-template-columns:repeat(3,1fr)}
+.pick.three span{gap:8px;background:var(--well)}
+.pick.three span::before{content:"";flex:none;width:16px;height:16px}
+.c1 span::before{background:var(--c1)}.c2 span::before{background:var(--c2)}.c3 span::before{background:var(--c3)}
+#play .pick span{background:var(--well)}#play .pick input:checked+span{background:var(--here)}
+#play .acts .go{flex:1;min-height:62px;font-size:1.2rem}
+.world{display:grid;gap:16px;align-content:start}
+.world canvas{width:100%;max-width:220px;aspect-ratio:1;image-rendering:pixelated;background:var(--well)}
+.world p{overflow-wrap:anywhere}.world p+p{margin-top:4px}
+.world .acts{margin-top:14px}.world h3{margin-bottom:4px}
+.search{margin-top:14px;background:var(--well);padding:14px 16px 16px;font-variant-numeric:tabular-nums}
+#bring-board{width:min(100%,220px);aspect-ratio:1;image-rendering:pixelated;background:var(--well)}
+.bring{margin:4px 0 14px}
+#film{width:min(100%,46dvh);aspect-ratio:1;margin-inline:auto;image-rendering:pixelated;background:var(--well)}
+#generation{text-align:center;font-variant-numeric:tabular-nums}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}
+.score div{background:var(--raise);clip-path:var(--steps);padding:12px 10px 14px}
+.score b{display:block;font:400 2.4rem/1.1 "Berkshire Swash",serif}
+@media(min-width:720px){
+  .boards{grid-template-columns:260px 1fr;gap:32px}
+  #play{padding:30px 32px 32px}
+  .world{grid-template-columns:180px 1fr;padding:24px 28px 26px}
+  #film{width:min(100%,38dvh)}
+}

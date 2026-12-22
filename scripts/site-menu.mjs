@@ -84,6 +84,6 @@ export function siteMenu(page, large = false, here = page + '.html') {
     { name: 'Raven', links: [['Project map', away ? './' : raven + '#' + section], ['Roadmap', (away ? '' : raven) + 'roadmap.html'], ['Author', (away ? '' : raven) + 'author.html']] },
   ];
   const entries = links.map(([key, text, href]) =>
-    `<a href="${href}"${page === key ? ' aria-current="page"' : page === 'tokenomics' && key === 'dao' ? ' aria-current="true"' : ''}${rel(href)}>${drawing(paths[key])}<span>${text}</span></a>`);
+    `<a href="${href}"${key === 'wallet' ? ' class="pip-wide"' : ''}${page === key ? ' aria-current="page"' : page === 'tokenomics' && key === 'dao' ? ' aria-current="true"' : ''}${rel(href)}>${drawing(paths[key])}<span>${text}</span></a>`);
   return `<nav class="pip-sites tw:grid tw:grid-cols-6 tw:gap-1" aria-label="Pip’s places">${entries.join('')}${menuStop('pip-menu' + (large ? '-large' : ''), shelves, here)}</nav>`;
 }

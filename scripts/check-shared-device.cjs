@@ -24,7 +24,7 @@ async function seed(page) {
   await page.evaluate(async players => {
     const { store } = await import('./store.js'), { makePin } = await import('./security.js');
     const { createRun, fromDigits, colorOf, mosaic } = await import('./life.js');
-    store.setLanguage('en'); store.markCreditsSeen(); localStorage.setItem('gol.toured', '1');
+    store.setLanguage('en'); store.markCreditsSeen(); localStorage.setItem('gol.toured', '1'); localStorage.setItem('gol.introduced', '["games","gallery","leaderboard","friends","stations"]');
     for (const { name, id, team, pin, session, value } of players) {
       const owner = store.create(name, 'ok', 'human', '25-44');
       Object.assign(owner, {

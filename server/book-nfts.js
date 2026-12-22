@@ -39,7 +39,7 @@ import { readFileSync } from 'node:fs';
 import { createBookShelf, needsEdition, PIP_BOOKS, PIP_PUZZLE, readerAnswer } from './book-shelf.js';
 import { checksumAddress, siweMessage, verifyEthSignature } from './eth.js';
 import { BRANCH_DEPTH } from './office.js';
-import { BOOKS, CURRENT_BOOKS, bookFilename } from '../public/config.js';
+import { BOOKS, CURRENT_BOOKS, bookFilename, editionContent } from '../public/config.js';
 import { qrSvg } from '../public/qr.js';
 
 /** @typedef {import('node:http').IncomingMessage} ServerRequest */
@@ -147,7 +147,7 @@ export function recordOf(m, { lineage, below, contract, site }) {
     book: m.book,
     title: m.book === 'tayo' && m.edition === '1' ? 'Tayo’s book' : book ? book.title : m.book,
     edition: m.edition,
-    content: book && book.sha256 ? { sha256: book.sha256, pages: book.pages ?? null } : null, // public fingerprint, matchable against any identical copy
+    content: editionContent(book, m.edition), // public fingerprint, matchable against any identical copy
     parent: m.parent,
     lineage, // the parent first, then its parent, up to the original
     original: lineage.length ? lineage[lineage.length - 1] : m.token,
@@ -197,10 +197,10 @@ export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, 
   /** @type {Map<string, { address: string, book: string, edition: string, parent: string | null, message: string, expires: number, invitation: string | null }>} */
   const challenges = new Map();
   const today = { day: '', count: 0 };
-  /** The edition a book's NFT is made of: the DAO book has editions; the others are edition 1 until they have more. @param {string} book @param {unknown} asked */
+  /** The edition a book's NFT is made of: the DAO book has its own list; the others name theirs in the catalogue, edition 1 until then. @param {string} book @param {unknown} asked */
   const editionFor = (book, asked) => {
     if (book === 'tayo') return '2'; // Keep historical bookplates distinct from the newly numbered reader edition.
-    if (book !== 'dao') return '1';
+    if (book !== 'dao') return BOOKS.find((b) => b.key === book)?.edition || '1';
     const list = daoEditions ? daoEditions.editions : [];
     const e = list.find((x) => x.edition === String(asked || (daoEditions ? daoEditions.latest : '')));
     return e ? e.edition : null;

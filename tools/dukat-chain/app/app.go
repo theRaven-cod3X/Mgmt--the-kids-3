@@ -78,6 +78,7 @@ import (
 	"github.com/cosmos/cosmos-sdk/x/tx/signing"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
 )
 
 // Name is the application's name and the start of every address on this chain.
@@ -92,6 +93,7 @@ var modulePermissions = map[string][]string{
 	dukat.ReserveName:                   nil,
 	dukat.ContributorsName:              nil,
 	dukat.TreasuryName:                  nil,
+	mining.ModuleName:                   {authtypes.Burner}, // for the mint fee and false answers
 }
 
 // DefaultHome is where a node keeps its files when --home is not given.
@@ -124,6 +126,7 @@ type App struct {
 	Slashing slashingkeeper.Keeper
 	Distr    distrkeeper.Keeper
 	Dukat    dukat.Keeper
+	Mining   mining.Keeper
 
 	assembly dukat.Assembly
 	contracts
@@ -162,7 +165,7 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 	keys := storetypes.NewKVStoreKeys(append(contractStores(),
 		authtypes.StoreKey, banktypes.StoreKey, stakingtypes.StoreKey, distrtypes.StoreKey, slashingtypes.StoreKey,
 		consensustypes.StoreKey, feegrant.StoreKey, evidencetypes.StoreKey, authzkeeper.StoreKey,
-		dukat.StoreKey, dukat.WorldsKey,
+		dukat.StoreKey, dukat.WorldsKey, mining.StoreKey,
 	)...)
 	transient := storetypes.NewTransientStoreKeys(dukat.TransientKey)
 	must(b.RegisterStreamingServices(options, keys))
@@ -187,6 +190,7 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 	a.Slashing = slashingkeeper.NewKeeper(cdc, amino, service(keys[slashingtypes.StoreKey]), a.Staking, authority)
 	a.Dukat = dukat.NewKeeper(service(keys[dukat.StoreKey]), service(keys[dukat.WorldsKey]),
 		runtime.NewTransientStoreService(transient[dukat.TransientKey]), a.Staking, a.Slashing, a.Distr, a.Bank, a.Accounts, &a.assembly)
+	a.Mining = mining.NewKeeper(service(keys[mining.StoreKey]), a.Bank, a.Dukat, authority)
 	a.Staking.SetHooks(stakingtypes.NewMultiStakingHooks(a.Dukat.Hooks(), a.Distr.Hooks(), a.Slashing.Hooks()))
 
 	fees := feegrantkeeper.NewKeeper(cdc, service(keys[feegrant.StoreKey]), a.Accounts)
@@ -207,6 +211,7 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 		authzmodule.NewAppModule(cdc, grants, a.Accounts, a.Bank, interfaces),
 		consensus.NewAppModule(cdc, consensusParams),
 		dukat.NewAppModule(a.Dukat),
+		mining.NewAppModule(a.Mining),
 	)
 	a.modules = module.NewManager(modules...)
 	a.basics = module.NewBasicManagerFromManager(a.modules, map[string]module.AppModuleBasic{
@@ -218,10 +223,10 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 	a.modules.SetOrderPreBlockers(authtypes.ModuleName)
 	// The validators' pay reaches the fee collector first, then x/distribution shares it out.
 	a.modules.SetOrderBeginBlockers(dukat.ModuleName, distrtypes.ModuleName, slashingtypes.ModuleName,
-		evidencetypes.ModuleName, stakingtypes.ModuleName, genutiltypes.ModuleName, authz.ModuleName)
+		evidencetypes.ModuleName, stakingtypes.ModuleName, genutiltypes.ModuleName, authz.ModuleName, mining.ModuleName)
 	a.modules.SetOrderEndBlockers(dukat.ModuleName, banktypes.ModuleName, stakingtypes.ModuleName, genutiltypes.ModuleName, feegrant.ModuleName)
 	// Licences come before staking: a validator in the genesis needs one too.
-	order := []string{authtypes.ModuleName, banktypes.ModuleName, dukat.ModuleName, distrtypes.ModuleName,
+	order := []string{authtypes.ModuleName, banktypes.ModuleName, dukat.ModuleName, mining.ModuleName, distrtypes.ModuleName,
 		stakingtypes.ModuleName, slashingtypes.ModuleName, genutiltypes.ModuleName, evidencetypes.ModuleName,
 		authz.ModuleName, feegrant.ModuleName, vestingtypes.ModuleName, consensustypes.ModuleName}
 	order = append(order, contractStores()...)

@@ -101,7 +101,7 @@ async function check(browser, base, width) {
     await page.goto(base + '/seed');
     await page.evaluate(async profiles => {
       const { store } = await import('./store.js'), { makePin } = await import('./security.js');
-      store.setLanguage('en'); store.markCreditsSeen(); localStorage.setItem('gol.toured', '1');
+      store.setLanguage('en'); store.markCreditsSeen(); localStorage.setItem('gol.toured', '1'); localStorage.setItem('gol.introduced', '["games","gallery","leaderboard","friends","stations"]');
       for (const { name, pin, board } of profiles) {
         const owner = store.create(name, 'ok', 'human', '25-44');
         Object.assign(owner, {

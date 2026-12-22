@@ -36,9 +36,9 @@ function places(site, key) {
   const here = pages.find(([name]) => name === key)?.[2];
   if (isGrown(site)) return siteMenu('raven', site.key === 'seniors', here);
   // Home and the journey already have dedicated links in the header.
-  const links = site.stops.filter(key => key !== site.key && key !== 'journey').slice(0, 5).map(key => {
+  const links = site.stops.filter(key => key !== site.key && key !== 'journey').slice(0, 5).map((key, i) => {
     const stop = stopFor(site, key);
-    return `<a href="${stop.href}" rel="noreferrer">${icon(stop.icon || key)}<span>${esc(stop.name)}</span></a>`;
+    return `<a href="${stop.href}"${i === 4 ? ' class="pip-wide"' : ''} rel="noreferrer">${icon(stop.icon || key)}<span>${esc(stop.name)}</span></a>`;
   });
   /** @type {import('./site-menu.mjs').Entry[]} */
   const games = LITTLE_GAMES.map(game => [game.name, site.view === 'teens' && game.teens || game.href, game.picture]);

@@ -74,3 +74,44 @@
   #view .column.step > .picks.tiles .pick-art { inline-size: clamp(64px, 11dvh, 104px); block-size: auto; aspect-ratio: 1; }
   #view .column.step > .picks.tiles .pick-art > :is(svg, img) { inline-size: 100%; block-size: 100%; }
 }
+
+/* A section's introduction: its title over the land, the part it explains as a picture, and the
+   buttons at the bottom. */
+@media (max-width: 720px), (max-height: 480px) {
+  .tour-card.tour-screen { inset: 0; inline-size: 100%; block-size: 100vh; block-size: 100dvh; filter: none; animation: none; }
+  .tour-screen .tour-panel {
+    --edge-left: max(18px, env(safe-area-inset-left)); --edge-right: max(18px, env(safe-area-inset-right));
+    position: relative; isolation: isolate; display: flex; flex-direction: column; box-sizing: border-box; block-size: 100%; max-block-size: none;
+    padding: max(12px, env(safe-area-inset-top)) var(--edge-right) 0 var(--edge-left); background: var(--pl-ground); clip-path: none; text-align: center;
+    --pl-btn: var(--pl-raise); --pl-btn-edge: none;
+  }
+  .tour-screen .tour-panel > * { flex: none; }
+  .tour-screen .tour-head { display: grid; justify-items: center; gap: 4px; animation: none; }
+  .tour-screen .tour-head small { order: -1; justify-self: end; color: var(--pl-word); }
+  .tour-screen .tour-head h2 { font-size: clamp(2rem, 10vw, 3.4rem); line-height: 1.05; text-wrap: balance; }
+  .tour-screen .tour-pip { display: none; } /* he stands in the land */
+  .tour-screen .tour-land { display: block; position: relative; block-size: calc(var(--pl-rows) * var(--pl-sq)); margin: 0 calc(-1 * var(--edge-right)) 0 calc(-1 * var(--edge-left)); }
+  .tour-land::before, .tour-land::after { content: ''; position: absolute; z-index: -1; inset: auto 0 0; }
+  .tour-land::before { block-size: calc(64 * var(--pl-sq)); background: var(--pl-squares); image-rendering: pixelated; }
+  .tour-land::after { inset-block-end: calc(64 * var(--pl-sq) - 1px); block-size: 1400px; background: var(--pl-sky); }
+  .tour-screen .tour-part { display: grid; justify-items: center; inline-size: 100%; max-inline-size: 420px; max-block-size: 34dvh; margin-inline: auto; overflow: hidden; }
+  .tour-screen .tour-panel > p { max-inline-size: 40ch; margin-inline: auto; font-size: 1.15rem; text-wrap: pretty; }
+  .tour-screen .tour-link { align-self: center; padding-block: 10px; }
+  .tour-screen .tour-land + * { margin-block-start: auto; }
+  .tour-screen .tour-track { margin-block-start: auto; }
+  .tour-screen .tour-row { position: sticky; inset-block-end: 0; z-index: 2; padding-block: 4px max(14px, env(safe-area-inset-bottom)); background: var(--pl-ground); }
+}
+@media (max-width: 720px) and (max-height: 700px) { .tour-screen .tour-part { max-block-size: 22dvh; } }
+/* Sideways, the land with its title stands on one half and the words on the other. */
+@media (max-height: 480px) and (min-width: 481px) {
+  .tour-screen .tour-panel { padding-inline-start: calc(42% + 18px); }
+  .tour-screen .tour-head { position: absolute; z-index: 1; inset-block-start: max(12px, env(safe-area-inset-top)); inset-inline-start: max(12px, env(safe-area-inset-left)); inline-size: calc(42% - 24px); }
+  .tour-screen .tour-head h2 { font-size: clamp(1.5rem, 5vw, 2.2rem); }
+  .tour-screen .tour-land { position: absolute; margin: 0; inset-block: 0; inset-inline: 0 58%; block-size: auto; overflow: hidden; }
+}
+@media (max-width: 720px) and (prefers-reduced-motion: no-preference), (max-height: 480px) and (prefers-reduced-motion: no-preference) {
+  :root:not(.calm, .slow) .tour-screen { --from: 100% 0; translate: 0 0; transition: translate .24s cubic-bezier(.22, .8, .26, 1); }
+  :root[dir="rtl"]:not(.calm, .slow) .tour-screen { --from: -100% 0; }
+  :root:not(.calm, .slow) .tour-screen.leaving { translate: var(--from); }
+  @starting-style { :root:not(.calm, .slow) .tour-screen { translate: var(--from); } }
+}

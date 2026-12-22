@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Practice dukáty</title>
+<link rel="icon" type="image/png" href="coin.png">
+<link rel="stylesheet" href="page.css">
+<script type="module" src="page.js"></script>
+</head>
+<body>
+<header class="top"><span class="brand"><img src="wolf.svg" alt="" width="36" height="36">Pip’s DAO</span>
+  <span class="beat" id="beat"><i></i><span id="block">Looking for the chain</span></span></header>
+<nav class="rooms" aria-label="Pages"><a href="/" aria-current="page">Wallet</a><a href="game.html">Game</a></nav>
+<main>
+  <p class="kick">On this computer only</p>
+  <h1>Practice dukáty</h1>
+  <div class="land" aria-hidden="true"></div>
+  <p class="stamp">These are test coins. They are worth nothing, and nobody can buy or sell them.</p>
+  <p class="wrong stamp" id="trouble" role="alert" hidden></p>
+
+  <div id="closed">
+    <p class="lead">Connect Keplr to send test coins, secure the chain with them and vote in the Assembly. Keplr keeps your keys. This page never asks for your secret words.</p>
+    <div class="start">
+      <button class="go" id="connect">Connect Keplr</button>
+      <p class="quiet" id="missing" hidden>This browser has no Keplr yet. <a href="https://www.keplr.app/get" target="_blank" rel="noopener noreferrer">Get it from keplr.app</a>, make a wallet there, then reload this page.</p>
+    </div>
+  </div>
+
+  <div class="purse" id="purse" hidden>
+    <div class="block">
+      <p class="quiet" id="who"></p>
+      <p class="sum"><span id="balance"></span> <small>DUKT</small></p>
+      <p class="facts"><span>Staked <b id="staked"></b></span><span id="vote-right"></span></p>
+      <div class="address"><code id="address"></code><button id="copy">Copy address</button></div>
+      <p class="quiet small" id="empty" hidden>This wallet is empty. Someone with test coins can send some to this address.</p>
+    </div>
+    <div class="doors"><button class="go" data-open="send">Send</button><button class="raised" data-open="stake">Stake</button><button class="raised" data-open="propose">Propose</button></div>
+  </div>
+
+  <section>
+    <h2>The Assembly</h2>
+    <p class="quiet" id="assembly"></p>
+    <ul class="list" id="open"></ul>
+    <details id="past-box" hidden><summary>Earlier decisions</summary><ul class="list" id="past"></ul></details>
+  </section>
+  <section id="juries" hidden>
+    <h2>The juries</h2>
+    <p class="quiet" id="juries-words"></p>
+    <ul class="list" id="cases"></ul>
+    <div class="bring" id="bring" hidden><button class="raised">Bring a case</button><p class="quiet small" id="bring-not">Only a member whose vote counts can bring one.</p></div>
+    <details id="past-cases-box" hidden><summary>Closed cases</summary><ul class="list" id="past-cases"></ul></details>
+  </section>
+  <section>
+    <h2>Who secures the chain</h2>
+    <ul class="list" id="validators"></ul>
+    <ul class="list quiet" id="leaving"></ul>
+  </section>
+</main>
+<footer><p>Your crypto wallet, your funds, your fun.</p><p>For adults. The practice chain can be started again at any time, and its coins are then gone.</p></footer>
+
+<dialog id="send" aria-labelledby="send-title"><form method="dialog">
+  <h2 id="send-title">Send test coins</h2>
+  <label>To<small>An address that starts with dukat1 or cosmos1</small><input name="to" required autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+  <label>How many DUKT<input name="amount" required inputmode="decimal" autocomplete="off" placeholder="12.5"></label>
+  <p class="wrong" role="alert" hidden></p>
+  <div class="acts"><button type="button" class="cancel" data-close>Cancel</button><button class="go">Open Keplr</button></div>
+</form></dialog>
+
+<dialog id="stake" aria-labelledby="stake-title"><form method="dialog">
+  <h2 id="stake-title">Stake</h2>
+  <p class="quiet" id="stake-words"></p>
+  <label>Validator<select name="validator" required></select></label>
+  <label>How many DUKT<input name="amount" required inputmode="decimal" autocomplete="off" placeholder="12.5"></label>
+  <p class="wrong" role="alert" hidden></p>
+  <div class="acts"><button type="button" class="cancel" data-close>Cancel</button><button class="go">Open Keplr</button></div>
+</form></dialog>
+
+<dialog id="propose" aria-labelledby="propose-title"><form method="dialog">
+  <h2 id="propose-title">A proposal</h2>
+  <p class="quiet" id="propose-words"></p>
+  <label>Title<input name="title" required maxlength="140" autocomplete="off"></label>
+  <label>What and why<textarea name="summary" maxlength="2000"></textarea></label>
+  <fieldset class="pick"><legend>What happens if it passes?</legend>
+    <label><input type="radio" name="action" value="" checked><span>Nothing by itself</span></label>
+    <label><input type="radio" name="action" value="pay"><span>The treasury pays</span></label>
+    <label><input type="radio" name="action" value="add_member"><span>Someone joins</span></label>
+    <label><input type="radio" name="action" value="stake_treasury"><span>The treasury stakes</span></label>
+  </fieldset>
+  <label data-for="pay add_member" hidden>Whose address?<input name="who" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="dukat1…"></label>
+  <label data-for="pay stake_treasury" hidden>How many DUKT<input name="amount" inputmode="decimal" autocomplete="off"></label>
+  <label>Which vote?<select name="kind"><option value="ordinary">Ordinary: more than half</option><option value="charter">Change to the Charter: two thirds, twice</option></select></label>
+  <p class="wrong" role="alert" hidden></p>
+  <div class="acts"><button type="button" class="cancel" data-close>Cancel</button><button class="go">Open Keplr</button></div>
+</form></dialog>
+
+<dialog id="bring-case" aria-labelledby="bring-title"><form method="dialog">
+  <h2 id="bring-title">Bring a case</h2>
+  <p class="quiet">You can have one open case at a time, and you do not sit on its jury. To stop a proposal, use the button on it.</p>
+  <fieldset class="pick"><legend>What is it about?</legend>
+    <label><input type="radio" name="about" value="fact" checked><span>A fact about a world</span></label>
+    <label><input type="radio" name="about" value="double"><span>One person, several memberships</span></label>
+  </fieldset>
+  <label data-for="fact">Which world?<small>Its ID on this chain, 64 letters and digits</small><input name="world" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+  <label data-for="fact">Kind of fact<select name="kind"></select></label>
+  <label data-for="fact">What is true of it?<input name="value" maxlength="80" autocomplete="off" placeholder="Icarus"></label>
+  <label data-for="double" hidden>Which membership stays?<input name="keep" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="dukat1…"></label>
+  <label data-for="double" hidden>Which ones would end?<small>Up to ten addresses, with spaces between them. Write no reason: it would be about a person</small><textarea name="extra" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="dukat1…"></textarea></label>
+  <p class="wrong" role="alert" hidden></p>
+  <div class="acts"><button type="button" class="cancel" data-close>Cancel</button><button class="go">Open Keplr</button></div>
+</form></dialog>
+
+<dialog id="review" aria-labelledby="review-title"><form method="dialog">
+  <h2 id="review-title"></h2>
+  <p class="quiet">A jury decides whether it would break a promise of the Charter. Everything about the proposal waits for the verdict.</p>
+  <input type="hidden" name="proposal">
+  <label>Which promise, and how?<small>Everyone can read this on the chain</small><textarea name="reason" required maxlength="500"></textarea></label>
+  <p class="wrong" role="alert" hidden></p>
+  <div class="acts"><button type="button" class="cancel" data-close>Cancel</button><button class="go">Open Keplr</button></div>
+</form></dialog>
+
+<dialog id="appeal" aria-labelledby="appeal-title"><form method="dialog">
+  <h2 id="appeal-title">Appeal</h2>
+  <p class="quiet" id="appeal-words"></p>
+  <input type="hidden" name="case">
+  <label>Title<input name="title" required maxlength="140" autocomplete="off"></label>
+  <label>Why the jury was wrong<textarea name="summary" maxlength="2000"></textarea></label>
+  <label>What should stand?<select name="verdict"><option value="true">It is true</option><option value="false">It is false</option><option value="between">In between</option></select></label>
+  <p class="wrong" role="alert" hidden></p>
+  <div class="acts"><button type="button" class="cancel" data-close>Cancel</button><button class="go">Open Keplr</button></div>
+</form></dialog>
+
+<dialog id="told" aria-labelledby="told-title"><div class="sheet">
+  <div class="told" id="told-box"><img src="coin.png" alt=""><h2 id="told-title" tabindex="-1"></h2><p class="quiet" id="told-words"></p></div>
+  <div class="acts one"><button id="told-close" class="go">Done</button></div>
+</div></dialog>
+</body>
+</html>

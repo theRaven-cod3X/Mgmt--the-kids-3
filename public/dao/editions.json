@@ -1,6 +1,19 @@
 {
-  "latest": "ea9ab71b0c4a",
+  "latest": "21d3e563dadb",
   "editions": [
+    {
+      "edition": "21d3e563dadb",
+      "date": "2026-12-22",
+      "file": "the-dao-book-21d3e563dadb.pdf",
+      "sha256": "919fc6b5f314e0aad288563e4a3fcee6335997c55618123862454cceeb957772",
+      "pages": 27,
+      "sources": [
+        "docs/CHARTER.md",
+        "docs/TOKENOMICS.md",
+        "docs/CHAIN.md"
+      ],
+      "changes": "Worlds that grow: a world's owner may pay a solver, out of their own fee, for the checked computing that takes the world to a bigger board. No new dukáty are made for it, and playing still pays nobody."
+    },
     {
       "edition": "ea9ab71b0c4a",
       "date": "2026-12-22",

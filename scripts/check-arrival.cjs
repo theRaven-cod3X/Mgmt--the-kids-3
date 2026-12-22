@@ -59,9 +59,14 @@ async function arrival(page, base) {
   await page.goBack();
   await page.locator('.view-home').waitFor();
 
-  await page.locator('.guides a[href="#howto"]').click();
+  // How to play is the short film in eight scenes; the little book keeps its own address.
+  await page.locator('.guides a[href="#learn"]').click();
+  await page.locator('.view-learn .explainer-dot').nth(7).waitFor();
+  assert.equal(await page.locator('.practice-host, .pp-gate').count(), 0, 'no practice board');
+  await page.goto(base + '#howto');
   await page.locator('[data-chapter=play]').waitFor();
   await chapters(page);
+  await page.evaluate(() => localStorage.setItem('gol.introduced', '["games","gallery","leaderboard","friends","stations"]')); // their first-visit cards have a check of their own
   await page.goto(base + '#stations');
   const stamps = page.locator('.station-jump');
   await stamps.first().waitFor();

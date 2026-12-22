@@ -150,7 +150,7 @@ function guide() {
       else a.removeAttribute('aria-current');
     }
     if (section === 'wallet') {
-      daoLink?.removeAttribute('aria-current');
+      daoLink?.setAttribute('aria-current', 'true'); // the bar on a phone has no Wallet of its own
       walletLink?.setAttribute('aria-current', 'location');
     } else {
       walletLink?.removeAttribute('aria-current');

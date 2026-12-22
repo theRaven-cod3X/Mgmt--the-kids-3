@@ -73,7 +73,9 @@ bash /media/kit/neutron-sign.sh sign founder /media/public/account.json /media/p
 bash /media/kit/neutron-sign.sh forget
 ```
 
-Each transaction is shown in plain words (messages, contracts, coins sent) and signed only after you type `yes`.
+Each transaction is shown in full (messages, contracts, coins sent) and signed only after you type `yes`. The script
+knows three kinds of message: sending coins, calling a contract and making a contract. It refuses every other kind, such
+as a permission for someone else to spend your coins, any field it does not know, and any message for another sender.
 Several files (mint batches) are signed in order with the sequence counting up. Back online, broadcast them in that
 order: `neutrond tx broadcast /media/public/signed-genesis-tx.json --node $RPC`, each in a block before the next.
 

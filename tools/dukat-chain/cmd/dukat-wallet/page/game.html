@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Play Pip on the practice chain</title>
+<link rel="icon" type="image/png" href="coin.png">
+<link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="game.css">
+<script type="module" src="game.js"></script>
+</head>
+<body>
+<header class="top"><span class="brand"><img src="wolf.svg" alt="" width="36" height="36">Pip’s DAO</span>
+  <span class="beat" id="beat"><i></i><span id="block">Looking for the chain</span></span></header>
+<nav class="rooms" aria-label="Pages"><a href="/">Wallet</a><a href="game.html" aria-current="page">Game</a></nav>
+<main>
+  <h1>Play Pip</h1>
+  <div class="land" aria-hidden="true"></div>
+  <p class="stamp">These are test coins. They are worth nothing, and nobody can buy or sell them.</p>
+  <p class="wrong stamp" id="trouble" role="alert" hidden></p>
+
+  <div id="closed">
+    <p class="lead">Your drawing and your prophecy go on the practice chain, and Pip answers in the next block. The world is then yours: other computers can make it grow, for a fee you set aside.</p>
+    <div class="start">
+      <button class="go" id="connect">Connect Keplr</button>
+      <p class="quiet" id="missing" hidden>This browser has no Keplr yet. <a href="https://www.keplr.app/get" target="_blank" rel="noopener noreferrer">Get it from keplr.app</a>, make a wallet there, then reload this page.</p>
+    </div>
+  </div>
+
+  <div id="table" hidden>
+    <p class="lead" id="purse"></p>
+    <form id="play" class="block">
+      <h2>Draw your squares</h2>
+      <p class="quiet">Pip gets no more squares than you, and he sees yours only after you have sent them.</p>
+      <div class="boards">
+        <div><h3 id="small-name">Small board</h3><div class="grid" id="small" role="group" aria-labelledby="small-name"></div></div>
+        <div><h3 id="big-name">Big board</h3><div class="grid" id="big" role="group" aria-labelledby="big-name"></div></div>
+      </div>
+      <div class="acts tools"><button type="button" id="random">Draw for me</button><button type="button" id="clear">Clear</button><span class="quiet" id="drawn" role="status"></span></div>
+      <fieldset class="pick three"><legend>Your colour</legend>
+        <label class="c1"><input type="radio" name="color" value="1"><span>Red</span></label>
+        <label class="c2"><input type="radio" name="color" value="2"><span>Green</span></label>
+        <label class="c3"><input type="radio" name="color" value="3" checked><span>Blue</span></label>
+      </fieldset>
+      <fieldset class="pick"><legend>Your prophecy: is anything alive after 24 generations?</legend>
+        <label><input type="radio" name="guess" value="lives" required><span>Life goes on</span></label>
+        <label><input type="radio" name="guess" value="dies" required><span>It dies out</span></label>
+      </fieldset>
+      <p class="wrong" role="alert" hidden></p>
+      <div class="acts"><button class="go">Play Pip</button></div>
+      <p class="quiet small" id="cost"></p>
+    </form>
+    <section>
+      <h2>Your worlds</h2>
+      <div class="acts bring"><button type="button" id="bring-open">Bring a finished world</button></div>
+      <ul class="list worlds" id="mine"></ul>
+    </section>
+  </div>
+  <section>
+    <h2>Worlds that want to grow</h2>
+    <p class="quiet" id="rule"></p>
+    <ul class="list worlds" id="asked"></ul>
+  </section>
+</main>
+<footer><p>Your crypto wallet, your funds, your fun.</p><p>For adults. The practice chain can be started again at any time, and its coins and worlds are then gone.</p></footer>
+
+<dialog id="match" aria-labelledby="match-title"><div class="sheet">
+  <h2 id="match-title" tabindex="-1"></h2>
+  <canvas id="film" width="384" height="384" role="img"></canvas>
+  <p class="quiet" id="generation"></p>
+  <div class="score" id="score"></div>
+  <p class="quiet" id="match-words"></p>
+  <div class="acts"><button type="button" id="again">Watch again</button><button class="go" type="button" data-close>Done</button></div>
+</div></dialog>
+
+<dialog id="bring" aria-labelledby="bring-title"><form method="dialog">
+  <h2 id="bring-title">Bring a finished world</h2>
+  <p class="quiet">In the game, open a finished world and choose “Export world replay”. Then pick the saved file here.</p>
+  <label>The saved world<input type="file" name="saved" accept=".json,application/json"></label>
+  <canvas id="bring-board" width="256" height="256" role="img" hidden></canvas>
+  <p id="bring-words" role="status"></p>
+  <p class="quiet"><b>Its drawings and your address stay on the chain for good, and everyone can see them.</b> <span id="bring-cost"></span></p>
+  <p class="wrong" role="alert" hidden></p>
+  <div class="acts"><button type="button" class="cancel" data-close>Cancel</button><button class="go">Open Keplr</button></div>
+</form></dialog>
+
+<dialog id="grow" aria-labelledby="grow-title"><form method="dialog">
+  <h2 id="grow-title">Ask for a bigger board</h2>
+  <p id="grow-words"></p>
+  <p class="quiet">The fee waits on the chain and goes to whoever finds the board. You can close the request and take the fee back until then.</p>
+  <p class="wrong" role="alert" hidden></p>
+  <div class="acts"><button type="button" class="cancel" data-close>Cancel</button><button class="go">Open Keplr</button></div>
+</form></dialog>
+
+<dialog id="join" aria-labelledby="join-title"><form method="dialog">
+  <h2 id="join-title">Stake behind this world</h2>
+  <p class="quiet" id="join-words"></p>
+  <label>How many DUKT<input name="amount" required inputmode="decimal" autocomplete="off"></label>
+  <p class="wrong" role="alert" hidden></p>
+  <div class="acts"><button type="button" class="cancel" data-close>Cancel</button><button class="go">Open Keplr</button></div>
+</form></dialog>
+
+<dialog id="give" aria-labelledby="give-title"><form method="dialog">
+  <h2 id="give-title">Give this world away</h2>
+  <p class="quiet">It then belongs to them, and only they can give it back.</p>
+  <label>To<small>An address that starts with dukat1 or cosmos1</small><input name="to" required autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+  <p class="wrong" role="alert" hidden></p>
+  <div class="acts"><button type="button" class="cancel" data-close>Cancel</button><button class="go">Open Keplr</button></div>
+</form></dialog>
+
+<dialog id="told" aria-labelledby="told-title"><div class="sheet">
+  <div class="told" id="told-box"><img src="coin.png" alt=""><h2 id="told-title" tabindex="-1"></h2><p class="quiet" id="told-words"></p></div>
+  <div class="acts one"><button id="told-close" class="go">Done</button></div>
+</div></dialog>
+</body>
+</html>
