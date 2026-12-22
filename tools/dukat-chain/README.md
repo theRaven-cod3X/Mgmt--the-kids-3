@@ -44,6 +44,8 @@ Go 1.26.12 or newer and Node.js 22.13 or newer. The first run downloads the pinn
 ```sh
 go test ./app        # every rule, block by block
 go test ./rehearse   # real processes; two to three minutes
+# four nodes with a network each, a stranger and cut lines; needs root and Linux's ip command
+sudo env "PATH=$PATH" "HOME=$HOME" DUKAT_MACHINES=1 go test -run Machines ./rehearse
 ```
 
 ## Build it
@@ -111,7 +113,8 @@ go test -modfile=contracts.mod -tags contracts ./app    # needs a C compiler
 - Moving worlds and licences into a new genesis is not built, so `export` is not offered.
 - A transaction with a false world takes a place in a block as a refused transaction. The world itself is never recorded.
 - Tips go to all validators by stake, not to the one that made the block.
-- The rehearsals run on one computer. Four separate machines still have to show the same.
+- The rehearsals run on one computer, one of them with a separate network for each node. Four real machines still have to show the same.
+- The validators on the cards are the whole network. Letting in a fifth node, or one that only watches, means changing `config.toml` on the others.
 - With contracts, the treasury cannot delegate to the validators yet.
 - Nobody outside the project has reviewed this code.
 
