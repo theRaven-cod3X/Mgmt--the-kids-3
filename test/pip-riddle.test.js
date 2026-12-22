@@ -3,75 +3,51 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const page = readFileSync(new URL('../playground/pip-books.html', import.meta.url), 'utf8');
+const script = readFileSync(new URL('../playground/pip-riddle.js', import.meta.url), 'utf8');
+const { CHAPTERS, PAGES } = await import('../playground/pip-riddle.js');
 
-test('the six and seven star pages are optional and the whole shelf works without scripts', () => {
-  const [intro, shelf] = page.split('</section>');
-  assert.match(intro, /<section id="pip-riddle"[^>]+hidden/);
-  assert.match(intro, /href="#book-shelf"/);
-  assert.equal((intro.match(/<use href="#little-star"/g) || []).length, 6);
-  assert.equal((intro.match(/<use href="#six-stars"/g) || []).length, 2);
-  assert.match(intro, /id="extra-star" href="#little-star"/);
-  assert.match(shelf, /id="book-shelf"/);
-  assert.match(intro, /id="book-picker" hidden/);
-  assert.match(intro, /class="book pets" href="books\/Pip-for-Cats-and-Dogs-EN.pdf"/);
-  assert.equal((shelf.match(/class="book" href="books\/[^"]+\.pdf"/g) || []).length, 32);
-  assert.equal((shelf.match(/class="book edition" href="books\/[^"]+\.pdf"/g) || []).length, 2 + 34 + 33, 'the other books open from plain lists');
-  assert.equal((shelf.match(/<details class="more-books">/g) || []).length, 2);
-  assert.match(shelf, /<span lang="en">English<\/span>/);
+test('the whole shelf works without scripts, and what needs one stays hidden until it runs', () => {
+  assert.match(page, /id="book-picker" hidden/);
+  assert.match(page, /<section id="pip-play"[^>]+hidden/);
+  const list = (id) => {
+    const from = page.indexOf(`id="${id}"`);
+    assert.ok(from > 0, id);
+    return page.slice(from, page.indexOf('</ul>', from)).match(/class="book[^"]*" href="books\/[^"]+\.pdf"/g);
+  };
+  for (const id of ['little-books', 'ai-books', 'pet-books']) assert.equal(list(id).length, 34, id);
+  for (const [book, id] of [['little', 'book-shelf'], ['ai', 'ai-books'], ['pets', 'pet-books']]) {
+    assert.ok(page.includes(`href="#${id}" data-book="${book}"`), 'a cover leads to its list without a script');
+  }
 });
 
-test('all editions are available before playing and the puzzle follows the language picker', async t => {
-  class Element extends EventTarget {
-    dataset = {};
-    setAttribute(key, value) { this[key] = value; }
+test('two short pages from each chapter for young children, none about death', () => {
+  assert.equal(PAGES.length, 12);
+  assert.deepEqual(PAGES.map((p) => p.chapter), [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5]);
+  assert.equal(CHAPTERS.length, 6);
+  for (const { ask, answers } of PAGES) {
+    assert.ok(answers.length >= 2 && answers.length <= 4, ask);
+    assert.ok(answers.some((a) => a.right), ask + ' can be answered');
+    for (const text of [ask, ...answers.flatMap((a) => [a.label, a.say])]) {
+      assert.ok(text.split(/\s+/).length <= 35, text);
+      for (const sentence of text.split(/[.!?…]+\s/)) assert.ok(sentence.split(/\s+/).length <= 15, sentence);
+      assert.doesNotMatch(text, /\b(wrong!|lost|score|points|died?|death|coins?|wallets?|money|buy)\b/i, text);
+    }
   }
-  class Option { constructor(text, value) { this.text = text; this.value = value; } }
-  const links = [...page.matchAll(/<a class="book" href="([^"]+)"[^>]*>.*?<span lang="([^"]+)"(?: dir="(\w+)")?>([^<]+)/g)]
-    .map(([, href, lang, dir, textContent]) => Object.assign(new Element(), {
-      href, querySelector: () => Object.assign(new Element(), { lang, dir, textContent }),
-    }));
-  const buttons = [...page.matchAll(/<button[^>]+aria-pressed="false">(&gt;|&lt;|=)<\/button>/g)]
-    .map(([, sign]) => Object.assign(new Element(), { textContent: sign.replace('&gt;', '>').replace('&lt;', '<') }));
-  const puzzle = { hidden: true, querySelectorAll: () => buttons, classList: { toggle() {} } };
-  const hint = {}, sign = {}, download = new Element(), language = new Element(), options = new Map();
-  language.add = option => options.set(option.value, option);
-  Object.defineProperty(language, 'selectedOptions', { get: () => [options.get(language.value)] });
-  const picker = { hidden: true, querySelector: selector => selector === 'select' ? language : download };
-  const result = new Element();
-  const book = { hidden: true, querySelector: () => result };
-  const ids = { 'book-picker': picker, 'pip-riddle': puzzle, 'riddle-sign': sign, 'riddle-hint': hint, 'riddle-book': book };
-  const document = { documentElement: { lang: 'en' }, getElementById: id => ids[id], querySelectorAll: () => links };
-  const mocks = { document, HTMLElement: Element, HTMLAnchorElement: Element, Option };
-  Object.assign(globalThis, mocks);
-  t.after(() => { for (const key of Object.keys(mocks)) delete globalThis[key]; });
-  await import('../playground/pip-riddle.js');
+});
 
-  assert.equal(picker.hidden, false);
-  assert.equal(download.href, 'books/The-Little-Book-of-Pip-EN.pdf');
-  assert.equal(options.size, 32);
-  assert.equal(puzzle.hidden, false);
-  language.value = 'sk';
-  language.dispatchEvent(new Event('change'));
-  assert.equal(download.href, 'books/Mala-knizka-o-Pipovi-SK.pdf');
-  for (const button of [buttons[0], buttons[2]]) {
-    button.dispatchEvent(new Event('click'));
-    assert.equal(book.hidden, true);
-    assert.equal(download.href, 'books/Mala-knizka-o-Pipovi-SK.pdf');
-    assert.ok(hint.textContent);
-  }
-  buttons[1].dispatchEvent(new Event('click'));
-  assert.equal(sign.textContent, '<');
-  assert.deepEqual(buttons.map(b => b['aria-pressed']), ['false', 'true', 'false']);
-  assert.equal(book.hidden, false);
-  assert.equal(result.href, download.href);
-  for (const link of links) {
-    const label = link.querySelector();
-    language.value = label.lang;
-    language.dispatchEvent(new Event('change'));
-    assert.equal(download.href, link.href);
-    assert.equal(result.href, link.href);
-    assert.ok(result.textContent.includes(label.textContent));
-    assert.equal(language.lang, label.lang);
-    assert.equal(language.dir, label.dir || 'ltr');
-  }
+test('the counted pictures show what the answers say', () => {
+  const many = (scene, id) => scene.split(`#${id}"`).length - 1;
+  const count = PAGES.find((p) => p.ask.startsWith('Count the Pips'));
+  assert.deepEqual([many(count.scene, 'book-pip'), many(count.scene, 'book-star')], [4, 6]);
+  const signs = PAGES.find((p) => p.ask.includes('Which sign fits'));
+  assert.equal(many(signs.scene, 'book-star'), 6 + 7);
+  assert.deepEqual(signs.answers.filter((a) => a.right).map((a) => a.pic), ['<']);
+  const cells = PAGES.find((p) => p.ask.startsWith('An empty square'));
+  assert.equal(cells.scene.split('#7CCB1E').length - 1, 3);
+});
+
+test('the pages keep nothing, send nothing and read only with a voice on the device', () => {
+  assert.doesNotMatch(script, /localStorage|sessionStorage|cookie|fetch\(|sendBeacon|XMLHttpRequest/);
+  assert.match(script, /v\.localService/);
+  assert.doesNotMatch(page, /<[^>]+ style="/, 'the site allows no inline styles');
 });

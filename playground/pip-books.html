@@ -27,73 +27,58 @@
 </head>
 <body class="kids rv vn-night" data-place="books" data-page="little-books">
 <main class="page">
+  <svg class="book-art" aria-hidden="true" focusable="false">
+    <defs>
+      <clipPath id="pip-shape"><path d="M60 28C88 28 100 52 100 82S86 130 60 130 20 112 20 82 32 28 60 28Z"/></clipPath>
+      <symbol id="book-pip" viewBox="0 0 120 150">
+        <path d="M46 126v16m28-16v16M22 88Q6 92 8 106M98 84Q114 76 110 60" fill="none" stroke="#171433" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="8" cy="107" r="7" fill="#FFB02E" stroke="#171433" stroke-width="3"/><circle cx="110" cy="58" r="7" fill="#FFB02E" stroke="#171433" stroke-width="3"/>
+        <path d="M60 28V14" stroke="#171433" stroke-width="5"/><circle cx="60" cy="10" r="7" fill="#E5202B" stroke="#171433" stroke-width="3"/>
+        <g clip-path="url(#pip-shape)"><path fill="#E5202B" d="M0 20h120v26H0z"/><path fill="#FF9B21" d="M0 46h120v16H0z"/><path fill="#FFE234" d="M0 62h120v16H0z"/><path fill="#6CC31D" d="M0 78h120v16H0z"/><path fill="#3F7DE8" d="M0 94h120v16H0z"/><path fill="#6A35B5" d="M0 110h120v24H0z"/><ellipse cx="60" cy="112" rx="24" ry="14" fill="#DCC9FF" opacity=".75"/></g>
+        <path d="M60 28C88 28 100 52 100 82S86 130 60 130 20 112 20 82 32 28 60 28Z" fill="none" stroke="#171433" stroke-width="4"/>
+        <circle cx="45" cy="68" r="7" fill="#171433"/><circle cx="75" cy="68" r="7" fill="#171433"/><circle cx="47" cy="65" r="2.4" fill="#FFF"/><circle cx="77" cy="65" r="2.4" fill="#FFF"/>
+        <ellipse cx="34" cy="80" rx="6" ry="4" fill="#FF8FB1"/><ellipse cx="86" cy="80" rx="6" ry="4" fill="#FF8FB1"/><path d="M48 80h24q-2 15-12 15T48 80Z" fill="#171433"/><path d="M54 90q6-5 12 0-2 5-6 5t-6-5Z" fill="#FF7A8A"/>
+      </symbol>
+      <symbol id="book-star" viewBox="-11 -11 22 22"><path d="M0 -9 2.8 -3 9 -2 4.5 2.4 5.5 9 0 5.5 -5.5 9 -4.5 2.4 -9 -2 -2.8 -3Z" fill="#FFD62E" stroke="#171433" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    </defs>
+  </svg>
   <div class="little-front">
   <header>
     <h1>Pip’s little books</h1>
     <div class="pl-land" aria-hidden="true"></div>
-    <p class="says">66 pages to read, play, sing and colour!</p>
-    <p class="soft" id="book-size">Ask a grown-up before downloading a PDF (2–3 MB).</p>
+    <p class="says">Three books to read, play, sing and laugh with!</p>
   </header>
-  <div id="book-picker" hidden>
-    <div class="book-hero">
-      <span class="cover cover-EN" id="book-cover" aria-hidden="true"></span>
-    </div>
-    <div class="riddle-top">
-      <label for="book-language">Pick a language</label>
-      <a href="#book-shelf" aria-label="All 32 languages" data-tip="Browse all 32 languages">All 32 <span aria-hidden="true">↓</span></a>
-    </div>
-    <div class="book-actions">
-      <select id="book-language" autocomplete="off" data-tip="Choose a language for The Little Book of Pip"></select>
-      <a class="btn go" aria-describedby="book-size" download>Get PDF</a>
-    </div>
-  </div>
-  </div>
-  <div class="special-pages">
-  <ul class="books special-edition">
-    <li><a class="book pets" href="books/Pip-for-Cats-and-Dogs-EN.pdf" data-tip="Download the joke book for cats and dogs (PDF, 65 pages)"><span class="cover cover-PETS" aria-hidden="true"></span><b>EN</b> <span>Pip for Cats and Dogs<small>Joke book · English PDF</small></span></a></li>
+  <ul class="book-trio">
+    <li><a href="#book-shelf" data-book="little"><span class="cover cover-EN" id="book-cover" aria-hidden="true"></span><b>The Little Book of Pip</b></a></li>
+    <li><a href="#ai-books" data-book="ai"><span class="cover cover-AI" aria-hidden="true"><svg viewBox="0 0 120 150" focusable="false"><use href="#book-pip"/><path d="M36 44Q40 10 74 14q16 4 22 24-10-8-18-6l6 14Z" fill="#E5202B" stroke="#171433" stroke-width="3" stroke-linejoin="round"/><path d="M32 46q28-14 56 0" stroke="#171433" stroke-width="14" stroke-linecap="round" fill="none"/><path d="M32 46q28-14 56 0" stroke="#FFF" stroke-width="9" stroke-linecap="round" fill="none"/><circle cx="97" cy="40" r="7" fill="#FFF" stroke="#171433" stroke-width="3"/></svg></span><b>Pip and the Not-So-Scary AI</b></a></li>
+    <li><a href="#pet-books" data-book="pets"><span class="cover cover-PETS" aria-hidden="true"></span><b>Pip for Cats and Dogs</b></a></li>
   </ul>
-  <section id="pip-riddle" aria-labelledby="riddle-title" hidden>
-    <div class="riddle-top">
-      <h2 id="riddle-title">Which sign fits?</h2>
-      <a href="#book-shelf" data-tip="Browse the full language list">All books <span aria-hidden="true">↓</span></a>
+  <div id="book-picker" hidden>
+    <p class="book-about" id="book-about" role="status">Stories, games, songs and colouring, for ages 3 and up. 66 pages.</p>
+    <div class="book-actions">
+      <label for="book-language">Pick a language</label>
+      <select id="book-language" autocomplete="off" data-tip="Pick a language"></select>
+      <a class="btn go" aria-describedby="book-size">Get PDF</a>
+      <a class="btn" href="#pip-play">Play a page with Pip</a>
     </div>
-    <svg viewBox="0 0 320 100" dir="ltr" aria-hidden="true" focusable="false">
-      <defs>
-        <path id="little-star" d="M0 -9 2.8 -3 9 -2 4.5 2.4 5.5 9 0 5.5 -5.5 9 -4.5 2.4 -9 -2 -2.8 -3Z" fill="#FFCE43" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-        <g id="six-stars">
-          <use href="#little-star" x="30" y="23"/><use href="#little-star" x="70" y="23"/>
-          <use href="#little-star" x="30" y="46"/><use href="#little-star" x="70" y="46"/>
-          <use href="#little-star" x="30" y="69"/><use href="#little-star" x="70" y="69"/>
-        </g>
-      </defs>
-      <g stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
-        <path fill="#79D3BA" d="M3 16Q80 2 160 19Q240 2 317 16V94Q240 80 160 98Q80 80 3 94Z"/>
-        <path fill="#FFF9DF" d="M11 9Q85 -5 160 15Q235 -5 309 9V85Q235 71 160 91Q85 71 11 85Z"/>
-        <path d="M160 15V91"/>
-        <circle cx="160" cy="50" r="23" fill="white"/>
-      </g>
-      <use href="#six-stars"/>
-      <use href="#six-stars" x="220"/>
-      <use id="extra-star" href="#little-star" x="270" y="46"/>
-      <g fill="currentColor" text-anchor="middle" font-weight="800" font-size="36">
-        <text x="109" y="62">6</text><text x="160" y="62" id="riddle-sign">?</text><text x="211" y="62">7</text>
-      </g>
-    </svg>
-    <div class="riddle-choices" dir="ltr" role="group" aria-label="Which sign goes between six and seven?">
-      <button class="btn" type="button" aria-label="Greater than" data-tip="Greater than" aria-pressed="false">&gt;</button>
-      <button class="btn" type="button" aria-label="Less than" data-tip="Less than" aria-pressed="false">&lt;</button>
-      <button class="btn" type="button" aria-label="Equal to" data-tip="Equal to" aria-pressed="false">=</button>
+  </div>
+  <p class="soft" id="book-size">Ask a grown-up before downloading a PDF (2–3 MB). If a book doesn’t open, it is still on its way.</p>
+  </div>
+  <section id="pip-play" aria-labelledby="play-title" hidden>
+    <h2 id="play-title">Play a page with Pip</h2>
+    <div class="play-book" id="play-book">
+      <div class="play-strip" id="play-strip" aria-hidden="true"></div>
+      <div class="play-leaf" id="play-leaf"></div>
     </div>
-    <p id="riddle-hint" role="status" aria-atomic="true">Count the stars on each page.</p>
-    <div class="book-actions" id="riddle-book" hidden>
-      <a class="btn go" aria-describedby="book-size" download>Get PDF</a>
-      <a href="#book-language" data-tip="Return to the language picker">Change language</a>
+    <div class="play-turn">
+      <button class="btn" type="button" id="play-back" aria-label="Back"><span aria-hidden="true">←</span></button>
+      <nav class="play-chapters" id="play-chapters" aria-label="Chapters"></nav>
+      <button class="btn go" type="button" id="play-next" aria-label="Next"><span aria-hidden="true">→</span></button>
     </div>
   </section>
-  </div>
   <h2 id="book-shelf" tabindex="-1">All 32 languages</h2>
   <p class="soft">Choose a language to open the PDF.</p>
-  <ul class="books">
+  <ul class="books" id="little-books">
     <li><a class="book" href="books/The-Little-Book-of-Pip-EN.pdf" data-tip="Download the EN book (PDF, 66 pages)"><span class="cover cover-EN" aria-hidden="true"></span><b>EN</b> <span lang="en">English</span></a></li>
     <li><a class="book" href="books/Mala-knizka-o-Pipovi-SK.pdf" data-tip="Download the SK book (PDF, 66 pages)"><span class="cover cover-SK" aria-hidden="true"></span><b>SK</b> <span lang="sk">Slovenčina</span></a></li>
     <li><a class="book" href="books/Mala-knizka-o-Pipovi-CS.pdf" data-tip="Download the CS book (PDF, 66 pages)"><span class="cover cover-CS" aria-hidden="true"></span><b>CS</b> <span lang="cs">Čeština</span></a></li>
@@ -129,7 +114,7 @@
     <li><a class="book edition" href="books/The-Little-Book-of-Pip-CAT.pdf" data-tip="Download the CAT book (PDF, 66 pages)"><span class="cover cover-CAT" aria-hidden="true"></span><b>CAT</b> <span translate="no">🐱<small>Meow Meow Meow meow Meow</small></span></a></li>
     <li><a class="book edition" href="books/The-Little-Book-of-Pip-DOG.pdf" data-tip="Download the DOG book (PDF, 66 pages)"><span class="cover cover-DOG" aria-hidden="true"></span><b>DOG</b> <span translate="no">🐶<small>Woof Woof Woof woof Woof</small></span></a></li>
   </ul>
-  <details class="more-books">
+  <details class="more-books" id="ai-books">
     <summary>Pip and the Not-So-Scary AI</summary>
   <ul class="books">
     <li><a class="book edition" href="books/Pip-and-the-Not-So-Scary-AI-EN.pdf" data-tip="Download the EN book (PDF, 19 pages)"><b>EN</b> <span lang="en">English<small>Pip and the Not-So-Scary AI</small></span></a></li>
@@ -168,9 +153,10 @@
     <li><a class="book edition" href="books/Pip-and-the-Not-So-Scary-AI-DOG.pdf" data-tip="Download the DOG book (PDF, 19 pages)"><b>DOG</b> <span translate="no">🐶<small>Woof woof woof Woof-Woof-Woof WOOF</small></span></a></li>
   </ul>
   </details>
-  <details class="more-books">
+  <details class="more-books" id="pet-books">
     <summary>Pip for Cats and Dogs</summary>
   <ul class="books">
+    <li><a class="book edition" href="books/Pip-for-Cats-and-Dogs-EN.pdf" data-tip="Download the EN book (PDF, 65 pages)"><b>EN</b> <span lang="en">English<small>Pip for Cats and Dogs</small></span></a></li>
     <li><a class="book edition" href="books/Mala-knizka-o-Pipovi-pre-macky-a-psy-SK.pdf" data-tip="Download the SK book (PDF, 65 pages)"><b>SK</b> <span lang="sk">Slovenčina<small>Malá knižka o Pipovi pre mačky a psy</small></span></a></li>
     <li><a class="book edition" href="books/Mala-knizka-o-Pipovi-pro-kocky-a-psy-CS.pdf" data-tip="Download the CS book (PDF, 65 pages)"><b>CS</b> <span lang="cs">Čeština<small>Malá knížka o Pipovi pro kočky a psy</small></span></a></li>
     <li><a class="book edition" href="books/Malenkaya-knizhka-pro-Pipa-dlya-koshek-i-sobak-RU.pdf" data-tip="Download the RU book (PDF, 65 pages)"><b>RU</b> <span lang="ru">Русский<small>Маленькая книжка про Пипа для кошек и собак</small></span></a></li>
