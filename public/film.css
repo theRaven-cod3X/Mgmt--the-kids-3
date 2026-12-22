@@ -1,17 +1,17 @@
 /* A dark surround keeps the colours of the sky the same in both reading themes. */
 .cinema {
   --moon: #ffe2a1;
-  --mist: #c6cbed;
-  --glass: #29294f;
-  --rim: #656599;
+  --mist: #cfc8f2;
+  --glass: #2b2468;
+  --rim: #6656b4;
+  --cut: var(--pl-steps, none);
   color: #fffbf2;
   background:
-    radial-gradient(circle at 9% 12%, #ffebacaa 1.4px, transparent 2px),
-    radial-gradient(circle at 21% 6%, #e8e4ff88 1px, transparent 1.5px),
-    radial-gradient(circle at 88% 9%, #ffd1ef88 1.1px, transparent 2px),
-    radial-gradient(circle at 93% 73%, #e1dbff66 1.3px, transparent 2px),
-    radial-gradient(circle at 19% 91%, #ffe6ad99 1.1px, transparent 2px),
-    radial-gradient(ellipse at 50% 30%, #342663 0, #181738 52%, #0c1027 95%);
+    /* A few still squares of starlight, on the night of Pip's lands. */
+    linear-gradient(#ffe9b0, #ffe9b0) 9% 12% / 4px 4px, linear-gradient(#cfc8f2, #cfc8f2) 21% 6% / 3px 3px,
+    linear-gradient(#ffe9b0, #ffe9b0) 88% 9% / 4px 4px, linear-gradient(#cfc8f2, #cfc8f2) 95% 73% / 4px 4px,
+    linear-gradient(#ffe9b0, #ffe9b0) 4% 91% / 3px 3px, linear-gradient(#0a1130, #14123a 45%, #241c5c);
+  background-repeat: no-repeat;
   color-scheme: dark;
   text-align: center;
   overflow-wrap: anywhere;
@@ -29,16 +29,16 @@ main#view:is(.view-credits, .view-finale) { background: #0c1027; padding: 0; scr
 .film-top, .film-actions { display: flex; align-items: center; gap: clamp(6px, 1.4vw, 16px); }
 .film-top {
   position: sticky; top: 0; z-index: 2; justify-content: flex-end;
-  padding: 6px; background: #191838f2; border-radius: 16px;
+  padding: 6px; background: #0b0924; clip-path: var(--cut);
 }
 .film-name { padding-inline-start: .7em; text-align: start; font-size: 1.06em; }
 .film-count { margin-inline-end: auto; flex: none; color: var(--mist); font-variant-numeric: tabular-nums; font-size: .94em; }
 .film button {
   font: inherit; font-weight: 750; line-height: 1.2; min-height: 46px; min-width: 46px;
-  padding: 8px clamp(10px, 2vw, 24px); border-radius: 15px; border: 1px solid var(--rim);
+  padding: 8px clamp(10px, 2vw, 24px); border: 0; border-radius: 0; clip-path: var(--cut);
   color: inherit; background: var(--glass); cursor: pointer; overflow-wrap: anywhere;
 }
-.film .film-exit { background: #49304c; border-color: #966c87; }
+.film .film-exit { background: #7a1f3d; }
 .film .film-sound::before { content: '♫' / ''; margin-inline-end: .38em; color: var(--moon); }
 .film .film-sound[aria-pressed=true] { background: var(--moon); color: #261b44; }
 .film .film-sound[aria-pressed=true]::before { content: '✓' / ''; color: inherit; }
@@ -47,21 +47,20 @@ main#view:is(.view-credits, .view-finale) { background: #0c1027; padding: 0; scr
 .film-picture {
   position: relative; isolation: isolate;
   width: min(100%, 90vh); width: min(100%, 90dvh);
-  margin: auto; border-radius: clamp(14px, 2vw, 24px); overflow: hidden;
-  box-shadow: 0 0 0 1px #9993cf5c, 0 10px 24px #08042540;
+  margin: auto; overflow: hidden; clip-path: var(--cut);
 }
 #view .film-picture { width: min(100%, 63vh); width: min(100%, 63dvh); }
 /* A soft vignette frames every shot. The outgoing shot lies over the incoming one while it fades. */
 .film-picture::after {
-  content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit;
-  box-shadow: inset 0 0 70px 6px #0a0b2266, inset 0 0 0 1px #ffffff12;
+  content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  box-shadow: inset 0 0 70px 6px #0a0b2244;
 }
 .film-picture > svg.film-leaving { position: absolute; inset: 0; z-index: 1; height: 100%; pointer-events: none; }
 .film-leak { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; }
 .film-thanks { font-size: 1.08em; font-weight: 700; }
 .film-thanks span + span::before { content: '♥' / ''; margin-inline-end: 1.1em; color: #ff8ea0; font-size: .8em; }
 .film-copy { padding: 0 .4em; margin-top: 1.2em; min-height: 6.4em; }
-.film-title { color: #fff3d3; font-family: var(--title, var(--title, var(--title, var(--title, var(--title, var(--title, var(--title, var(--title, 'Fredoka', Nunito, sans-serif)))))))); text-wrap: balance; font-size: clamp(1.55em, 3vw, 2.15em); line-height: 1.1; }
+.film-title { color: #fff3d3; font-family: var(--title, 'Fredoka', Nunito, sans-serif); text-wrap: balance; font-size: clamp(1.55em, 3vw, 2.15em); line-height: 1.1; }
 .film-lines { margin-top: .55em; color: #dedff9; text-wrap: pretty; }
 #intro .film-lines p { display: inline; }
 #intro .film-lines p + p::before { content: ' · ' / ''; color: var(--moon); }
@@ -76,8 +75,8 @@ main#view:is(.view-credits, .view-finale) { background: #0c1027; padding: 0; scr
 }
 .film-voices span { flex: none; padding-inline: 1.1em; }
 .film-steps { display: flex; gap: 5px; }
-.film-step { flex: 1; background: #585782; height: 6px; border-radius: 4px; overflow: hidden; }
-.film-step::before { content: ''; display: block; height: 100%; background: linear-gradient(90deg, #ffc987, #fff4bf); transform-origin: left; transform: scaleX(var(--played)); }
+.film-step { flex: 1; background: #4a3f8c; height: 6px; overflow: hidden; }
+.film-step::before { content: ''; display: block; height: 100%; background: #ffcc73; transform-origin: left; transform: scaleX(var(--played)); }
 [dir=rtl] .film-step::before { transform-origin: right; }
 /* A short game belongs to this scene. The next scene is always available. */
 .film-route {
@@ -86,15 +85,15 @@ main#view:is(.view-credits, .view-finale) { background: #0c1027; padding: 0; scr
 }
 .film .film-game {
   display: flex; align-items: center; justify-content: center; gap: .75em; padding: 9px;
-  background: #214f43; border-color: #9ce8ca; box-shadow: inset 0 1px 5px #fff2;
 }
-.film .film-game:hover { background: #28614e; }
+.film .film-game:hover { background: #3a3186; }
 .film-game-label { display: grid; min-width: 0; gap: .16em; text-align: start; }
 .film-game-label strong { color: #fffcf4; font-weight: 850; }
-.film-game-label span { font-size: .9em; font-weight: 550; color: #c3f5e3; }
+.film-game-label span { font-size: .9em; font-weight: 550; color: #cfc8f2; }
 .film-game .scene-badge { width: 2.75em; }
-.film .film-next { background: #343360; border-color: #a7a5de; color: #fff9e6; }
-.film .film-next:is(:focus-visible,:hover) { background: #494879; }
+/* Mint is the way on, as in every land. */
+.film .film-next { background: #79e8be; color: #14173a; box-shadow: inset 0 -5px 0 #2f9c79; font-weight: 850; }
+.film .film-next:is(:focus-visible,:hover) { background: #93f3cf; }
 .film .film-next::after, .film .film-heroes::after { content: ' →' / ''; }
 [dir=rtl] .film :is(.film-next,.film-heroes)::after { content: ' ←' / ''; }
 .film .film-back::before { content: '← ' / ''; }
@@ -102,23 +101,24 @@ main#view:is(.view-credits, .view-finale) { background: #0c1027; padding: 0; scr
 .film-later { color: #d3d5ee; font-size: .9em; line-height: 1.38; text-wrap: balance; }
 .film-actions { margin: 10px auto 0; justify-content: center; align-items: stretch; flex-wrap: wrap; }
 .film-actions button {
-  min-width: 0; min-height: 44px; font-size: .94em; border-color: #8683b4;
-  background: transparent; padding: .38em; flex: 0 1 10em;
+  min-width: 0; min-height: 44px; font-size: .94em;
+  background: #2b2468; padding: .38em; flex: 0 1 10em;
 }
 .film .film-heroes { border: 0; background: none; color: var(--moon); }
 .film .film-heroes::before { content: '✦' / ''; margin-inline-end: .5em; }
-.film button:hover:enabled { border-color: white; box-shadow: inset 0 0 0 1px white; }
+.film .film-actions button:hover:enabled { background: #3a3186; }
+/* The stepped edge would cut an outer ring, so the ring sits inside. */
+.film button:focus-visible { outline: 3px solid currentColor; outline-offset: -7px; }
 .film button:disabled { opacity: .48; cursor: default; }
 .film-script { text-align: start; margin: auto; max-width: 46rem; padding: 0 .6em; color: var(--mist); }
 .film-script summary { cursor: pointer; padding: .8em 0; min-height: 44px; font-size: .94em; text-align: center; }
 .film-script summary:hover { color: white; }
 .film-script h3 { margin: 1em 0 .2em; color: var(--moon); }
-.film-script[open] { padding: .5em 1em 1.1em; border-radius: 20px; background: #131531; }
+.film-script[open] { padding: .5em 1em 1.1em; clip-path: var(--cut); background: #0b0924; }
 .film :is(button,summary,h2) { scroll-margin-block: 5em 1em; }
 .film .film-jump { padding: 6px 12px; text-align: start; font-size: .94em; }
-.film .film-jump[aria-current] { border-color: currentColor; }
+.film .film-jump[aria-current] { background: var(--moon); color: #14173a; }
 .film-script[open] h3 + p { margin-top: .5em; }
-.film .film-sound[aria-pressed=true]:focus-visible { outline-color: #9ce8ca; }
 
 .player-welcome { width: min(100%, 35em); margin: auto; }
 .welcome-planet { width: min(88%, 44dvh); margin: auto; }
@@ -138,7 +138,7 @@ main#view:is(.view-credits, .view-finale) { background: #0c1027; padding: 0; scr
   top: 50%; inset-inline-start: -1.3em; text-shadow: 0 0 12px #fff5c171;
 }
 .welcome-face::after { inset-inline: auto -1.45em; top: 30%; font-size: 1.2em; }
-.player-welcome h2 { font-family: var(--title, var(--title, var(--title, var(--title, var(--title, var(--title, var(--title, var(--title, 'Fredoka', Nunito, sans-serif)))))))); text-wrap: balance; line-height: 1.16; }
+.player-welcome h2 { font-family: var(--title, 'Fredoka', Nunito, sans-serif); text-wrap: balance; line-height: 1.16; }
 .player-welcome .btn.primary::after { content: '→' / ''; }
 [dir=rtl] .player-welcome .btn.primary::after { content: '←' / ''; }
 
@@ -166,7 +166,7 @@ main#view:is(.view-credits, .view-finale) { background: #0c1027; padding: 0; scr
   .film-route { gap: 7px; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); }
   .film .film-game { gap: .5em; justify-content: flex-start; }
   .film-game .scene-badge { width: 2.32em; }
-  .film .film-route .film-next::after { display: block; color: var(--moon); line-height: 1; font-size: 1.14em; }
+  .film .film-route .film-next::after { display: block; line-height: 1; font-size: 1.14em; }
   .film-actions button { flex: 1 1 24%; }
   .film-actions .film-replay { flex: 0 0 50px; color: transparent; font-size: 0; }
   .film .film-replay::before { content: '↻' / ''; color: #fff; font: 24px/1 sans-serif; }
