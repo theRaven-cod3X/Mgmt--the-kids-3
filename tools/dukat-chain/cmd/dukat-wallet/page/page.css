@@ -27,6 +27,9 @@ main,.top,footer{width:100%;max-width:1060px;margin-inline:auto;padding-inline:1
 .brand{display:flex;align-items:center;gap:8px;font:400 min(5vw,1.2rem) "Berkshire Swash",serif}
 .beat{display:flex;align-items:center;gap:8px;color:var(--quiet);font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
 .beat i{width:12px;height:12px;background:var(--rule)}.beat.on i{background:var(--go)}
+.rooms{display:flex;justify-content:center;gap:8px;padding:4px 18px 10px}
+.rooms a{display:flex;align-items:center;min-height:44px;padding:6px 18px 9px;color:var(--quiet);font-weight:800;text-decoration:none}
+.rooms [aria-current]{color:var(--word);box-shadow:inset 0 -4px 0 var(--hue)}
 .kick{text-align:center;color:var(--hue);font-weight:800}
 .land{position:relative;width:100vw;height:calc(57*var(--sq));margin-inline:calc(50% - 50vw);pointer-events:none}
 .land::before{content:"";position:absolute;z-index:-1;inset:auto 0 0;height:calc(64*var(--sq));image-rendering:pixelated;

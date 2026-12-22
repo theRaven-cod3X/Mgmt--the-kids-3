@@ -47,7 +47,9 @@ The fee is 0.0001 dukát for every million cells the validators replay. The owne
 
 ## Try it
 
-`dukatd` holds no wallet key. Every command prints a transaction to sign with your own wallet, and `dukatd broadcast` sends it. ADDRESS is a public address.
+**On a page, with Keplr.** Set up [the practice wallet](PRACTICE-WALLET.md), run `dukat-wallet page` and open <http://127.0.0.1:8119/game.html>. You draw, make your prophecy and watch the match. Below are your worlds and those that want to grow. Your computer looks for an answer with all processors but one, checks it, and hands it in only when you approve it in Keplr.
+
+**In the terminal.** `dukatd` holds no wallet key. Every command prints a transaction to sign with your own wallet, and `dukatd broadcast` sends it. ADDRESS is a public address.
 
 ```sh
 dukatd world play ADDRESS SMALL BIG 3 lives     # 64 and 256 characters, 0 or 1; blue
@@ -64,8 +66,8 @@ dukatd query mining world ID                    # its owner, its history and its
 
 - **A new chain.** A chain that already runs does not have this part. It has to start again from a new genesis.
 - **Moving.** `workshop carry` does not take these NFTs or stakes to a new chain yet. Take stakes back first.
-- **Signing.** Nobody has signed these transactions in Keplr or another wallet yet. The tests sign with throwaway keys.
-- **No page yet.** The website's game does not send these transactions.
+- **Signing.** Nobody has signed these transactions in the finished Keplr extension yet. The tests sign the same bytes with throwaway keys. Keplr does not know these messages, so it may show them as raw data.
+- **A page on your own computer only.** The website's game does not send these transactions. A finished game from the website becomes an NFT only through the terminal (`dukatd world mint`).
 - **The Assembly's vote.** The timelock contract has no action for these settings yet, so today they come from the genesis.
 - **The last word on a block.** The validator who makes the next block could try several blocks to give Pip worse squares. With only points to win that is harmless. It would not be if coins ever depended on a match.
 - **An owner who changes their mind.** The owner may close a world while somebody is still searching. That solver's work is then unpaid.

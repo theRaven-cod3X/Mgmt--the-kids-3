@@ -97,6 +97,7 @@ func onlyHere(at string, next http.Handler) http.Handler {
 
 func pageHandler(node string, files fs.FS) http.Handler {
 	mux := http.NewServeMux()
+	looking := &miner{}
 	static := http.FileServerFS(files)
 	mux.Handle("GET /", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
@@ -127,15 +128,55 @@ func pageHandler(node string, files fs.FS) http.Handler {
 			_ = json.NewEncoder(w).Encode(out)
 		})
 	}
-	answer("GET /api/look", func(r *http.Request, c *chain) (any, error) {
-		var who sdk.AccAddress
+	// whose is the wallet a question is about. There may be none.
+	whose := func(r *http.Request) (sdk.AccAddress, error) {
 		if text := r.URL.Query().Get("address"); text != "" {
-			var err error
-			if who, err = account(text); err != nil {
-				return nil, err
-			}
+			return account(text)
+		}
+		return nil, nil
+	}
+	answer("GET /api/look", func(r *http.Request, c *chain) (any, error) {
+		who, err := whose(r)
+		if err != nil {
+			return nil, err
 		}
 		return c.look(r.Context(), who)
+	})
+	answer("GET /api/game", func(r *http.Request, c *chain) (any, error) {
+		who, err := whose(r)
+		if err != nil {
+			return nil, err
+		}
+		v, err := c.game(r.Context(), who)
+		if err != nil {
+			return nil, err
+		}
+		v.Search = looking.look(v.ChainID, v.Worlds)
+		return v, nil
+	})
+	answer("GET /api/world", func(r *http.Request, c *chain) (any, error) { return c.oneWorld(r.Context(), r.URL.Query().Get("id")) })
+	answer("POST /api/search", func(r *http.Request, c *chain) (any, error) {
+		var ask struct {
+			Address string `json:"address"`
+			World   string `json:"world"` // none ends the search
+		}
+		if err := json.NewDecoder(r.Body).Decode(&ask); err != nil {
+			return nil, errors.New("this request cannot be read")
+		}
+		if ask.World == "" {
+			looking.end()
+			return object{}, nil
+		}
+		who, err := account(ask.Address)
+		if err != nil {
+			return nil, err
+		}
+		p, err := c.puzzle(r.Context(), who, ask.World)
+		if err != nil {
+			return nil, err
+		}
+		looking.start(p)
+		return object{}, nil
 	})
 	answer("GET /api/chain", func(_ *http.Request, c *chain) (any, error) { return keplrChain(c.ChainID, node), nil })
 	answer("POST /api/prepare", func(r *http.Request, c *chain) (any, error) {
@@ -174,7 +215,8 @@ func pageHandler(node string, files fs.FS) http.Handler {
 		if err != nil || res == nil {
 			return object{}, err
 		}
-		return object{"height": res.Height}, nil
+		out := object{"height": res.Height}
+		return out, c.answered(res, out)
 	})
 	return onlyHere(pageAt, mux)
 }

@@ -26,6 +26,15 @@ type intent struct {
 	ID        uint64    `json:"id,omitempty"`        // of a proposal; for carry_out, its place in the timelock's list
 	Choice    string    `json:"choice,omitempty"`    // vote
 	Proposal  *proposal `json:"proposal,omitempty"`
+
+	// In the game (game.go).
+	World  string `json:"world,omitempty"`  // the ID of a world
+	Small  string `json:"small,omitempty"`  // play: the 8 by 8 drawing, 0 or 1 for each square
+	Big    string `json:"big,omitempty"`    // play: the 16 by 16 drawing
+	Color  uint32 `json:"color,omitempty"`  // play: 1 red, 2 green, 3 blue
+	Guess  string `json:"guess,omitempty"`  // play: lives or dies
+	MaxFee string `json:"maxFee,omitempty"` // open_world: the fee the player saw, in millionths
+	Nonce  uint64 `json:"nonce,omitempty"`  // solve_world: the answer
 }
 
 type proposal struct {
@@ -136,7 +145,7 @@ func (c *chain) message(ctx context.Context, from sdk.AccAddress, in intent) (sd
 	case "carry_out":
 		return c.call(ctx, from, timelockCode, object{"execute": object{"id": in.ID}})
 	}
-	return nil, fmt.Errorf("%q is not something this program does", in.Do)
+	return c.gameMessage(ctx, from, in)
 }
 
 func (c *chain) call(ctx context.Context, from sdk.AccAddress, code uint64, msg object) (sdk.Msg, error) {

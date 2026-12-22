@@ -52,10 +52,16 @@ func visit(t *testing.T, path string, ask any) (answers, string) {
 // signAndSend stands in for Keplr: it signs exactly the bytes the page hands to Keplr's signDirect.
 func signAndSend(t *testing.T, key *secp256k1.PrivKey, intent answers) string {
 	t.Helper()
+	_, problem := carry(t, key, intent)
+	return problem
+}
+
+func carry(t *testing.T, key *secp256k1.PrivKey, intent answers) (found answers, problem string) {
+	t.Helper()
 	draft, problem := visit(t, "/api/prepare", answers{
 		"address": sdk.AccAddress(key.PubKey().Address()).String(), "publicKey": key.PubKey().Bytes(), "intent": intent})
 	if problem != "" {
-		return problem
+		return nil, problem
 	}
 	read := func(name string) []byte {
 		data, err := base64.StdEncoding.DecodeString(draft[name].(string))
@@ -71,18 +77,15 @@ func signAndSend(t *testing.T, key *secp256k1.PrivKey, intent answers) string {
 	sent, problem := visit(t, "/api/send", answers{"body": draft["body"], "authInfo": draft["authInfo"], "signature": signature})
 	require.Empty(t, problem)
 	require.True(t, assertWithin(20*time.Second, func() bool {
-		var found answers
 		found, problem = visit(t, "/api/result?hash="+sent["hash"].(string), nil)
 		return problem != "" || found["height"] != nil
 	}), "no block has the transaction")
-	return problem
+	return found, problem
 }
 
-// TestWallet drives dukat-wallet's page and Keplr's REST door against a real node.
-func TestWallet(t *testing.T) {
-	v := network(t, 1)[0]
-	v.start()
-	v.reach(2)
+// openPage runs dukat-wallet's page beside a node until the test ends.
+func openPage(t *testing.T, v *node) {
+	t.Helper()
 	wallet := filepath.Join(t.TempDir(), "dukat-wallet")
 	build := exec.Command("go", "build", "-o", wallet, "../cmd/dukat-wallet")
 	build.Env = append(build.Environ(), "CGO_ENABLED=0")
@@ -98,6 +101,14 @@ func TestWallet(t *testing.T) {
 		}
 		return err == nil && res.StatusCode == http.StatusOK
 	}), "the page does not open")
+}
+
+// TestWallet drives dukat-wallet's page and Keplr's REST door against a real node.
+func TestWallet(t *testing.T) {
+	v := network(t, 1)[0]
+	v.start()
+	v.reach(2)
+	openPage(t, v)
 
 	about, _ := visit(t, "/api/chain", nil)
 	require.Equal(t, chainID, about["chainId"])
@@ -147,4 +158,79 @@ func TestWallet(t *testing.T) {
 		require.Equal(t, http.StatusOK, res.StatusCode, path)
 		require.True(t, strings.Contains(string(data), want), "%s: %s", path, data)
 	}
+}
+
+// TestGamePage plays Pip on the page, asks for a bigger board, and lets another wallet's computer find it.
+func TestGamePage(t *testing.T) {
+	v := network(t, 1)[0]
+	v.start()
+	v.reach(2)
+	openPage(t, v)
+	owner, solver := v.operator, secp256k1.GenPrivKey()
+	address := func(key *secp256k1.PrivKey) string { return sdk.AccAddress(key.PubKey().Address()).String() }
+	do := func(key *secp256k1.PrivKey, what string, more answers) answers {
+		t.Helper()
+		ask := answers{"do": what}
+		for k, x := range more {
+			ask[k] = x
+		}
+		found, problem := carry(t, key, ask)
+		require.Empty(t, problem, what)
+		return found
+	}
+	game := func(key *secp256k1.PrivKey) (all answers, world answers) {
+		t.Helper()
+		all, problem := visit(t, "/api/game?address="+address(key), nil)
+		require.Empty(t, problem)
+		return all, all["worlds"].([]any)[0].(answers)
+	}
+	do(owner, "send", answers{"to": address(solver), "amount": "5"})
+
+	drawing := answers{"small": "00000000000110000011000000010000" + strings.Repeat("0", 32), "big": strings.Repeat("0", 100) + "11" + strings.Repeat("0", 13) + "11" + strings.Repeat("0", 15) + "1" + strings.Repeat("0", 123), "color": 2}
+	_, problem := carry(t, owner, answers{"do": "play", "small": drawing["small"], "big": drawing["big"], "color": 2, "guess": "perhaps"})
+	require.Contains(t, problem, "prophecy")
+	drawing["guess"] = "lives"
+	id := do(owner, "play", drawing)["world"].(string)
+	var world answers
+	require.True(t, assertWithin(20*time.Second, func() bool {
+		world, _ = visit(t, "/api/world?id="+id, nil)
+		return world["settled"] == true
+	}), "Pip does not answer")
+	boards := world["boards"].([]any)
+	require.Len(t, boards, int(world["generations"].(float64))+1)
+	require.Contains(t, boards[0], "4", "Pip has squares")
+
+	ask := world["next"].(answers)
+	require.EqualValues(t, 64, ask["side"])
+	_, problem = carry(t, owner, answers{"do": "open_world", "world": id, "maxFee": "1"})
+	require.Contains(t, problem, "costs", "never more than the player saw")
+	do(owner, "open_world", answers{"world": id, "maxFee": ask["maxFee"]})
+	_, problem = carry(t, owner, answers{"do": "give_world", "world": id, "to": address(solver)})
+	require.NotEmpty(t, problem, "not while somebody may be solving it")
+
+	do(solver, "join_world", answers{"world": id, "amount": "1"})
+	_, world = game(solver)
+	require.Equal(t, "1 DUKT", world["stake"])
+	_, problem = visit(t, "/api/search", answers{"address": address(solver), "world": id})
+	require.Empty(t, problem)
+	var search answers
+	require.True(t, assertWithin(60*time.Second, func() bool {
+		all, _ := game(solver)
+		search, _ = all["search"].(answers)
+		return search["found"] == true
+	}), "no answer")
+	result := do(solver, "solve_world", answers{"world": id, "nonce": search["nonce"]})
+	require.Equal(t, true, result["accepted"])
+	require.Equal(t, ask["fee"], result["paid"])
+
+	all, world := game(owner)
+	require.EqualValues(t, 64, world["side"])
+	require.Nil(t, all["search"], "the search ends with the question")
+	do(solver, "leave_world", answers{"world": id})
+	do(owner, "open_world", answers{"world": id, "maxFee": world["next"].(answers)["maxFee"]})
+	do(owner, "close_world", answers{"world": id})
+	do(owner, "give_world", answers{"world": id, "to": address(solver)})
+	_, world = game(solver)
+	require.Equal(t, address(solver), world["owner"])
+	require.Nil(t, world["stake"])
 }
