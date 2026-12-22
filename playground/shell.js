@@ -7,7 +7,7 @@
 import { leave } from './screens.js';
 import { saucer } from './pip-help.js';
 import { WORDS } from './site-words.js';
-import { AGES, MATCH, marsTopic, siteView, topicFor, viewFor, viewLink, returnStop, ravenMap, ravenFlight, destination, stopPicture, sameBook } from './navigation.js';
+import { AGES, MATCH, marsTopic, siteView, topicFor, viewFor, viewLink, returnStop, ravenMap, ravenFlight, destination, stopPicture, sameBook, GAME_PICTURES, LITTLE_GAMES } from './navigation.js';
 
 const FAMILY = 'https://malign.io/family.html';
 const MUSIC = 'https://malign.io/music.html';
@@ -177,6 +177,9 @@ if (extraBooks) route.append(extraBooks);
 const extraTalk = !bookshop && !route.querySelector('a[href$="-talk.html"]')
   ? el('a', { rel: 'noreferrer' }, ['Talk corner']) : null;
 if (extraTalk) route.append(extraTalk);
+// The whole list of little games. The adults' catalogue has the game's own list instead.
+/** @type {Map<HTMLAnchorElement, (typeof LITTLE_GAMES)[number]>} */
+const games = new Map(bookshop ? [] : LITTLE_GAMES.map((game) => [/** @type {HTMLAnchorElement} */ (el('a', { href: game.href, rel: 'noreferrer' }, [game.name])), game]));
 // Keep the page's actual anchors, including their host-specific destinations and later updates.
 // Only this presentation changes. The drawer never generates a destination from a label or fragment.
 const links = [...route.querySelectorAll('a')];
@@ -187,15 +190,15 @@ const heroStop = !native && links.find(a => a.href === GALLERY);
 /** @type {[string, string[]][]} */
 // The same five headings as Pip’s Universe on malign.io, so the drawer reads like the home page on every site.
 const groups = [
-  ['Discover', ['Mars', 'Map', 'Garden', 'Workshop', 'Shop']],
-  ['Play', ['Game', 'Family', 'Books', 'DAO']],
+  ['Discover', ['Mars', 'Map', 'Garden', 'Workshop', 'Shop', 'Books']],
+  ['Play', ['Game', 'Pip’s games', 'Leaderboard', 'Family']],
   ['Heart and Soul', ['Music', 'Artists']],
-  ['Meet Pip', ['Heroes', 'Muses', 'Community', 'Talk corner', 'Author']],
-  ['Our journey', ['Journey', 'Raven map', 'Roadmap']],
+  ['Meet Pip', ['Heroes', 'Muses', 'Community', 'Talk corner', 'Forum', 'Wiki', 'Author']],
+  ['Our journey', ['DAO', 'DAO chamber', 'Senate', 'Wallet', 'Journey', 'Raven map', 'Roadmap']],
 ];
 /** @type {Record<string, string>} */
 const pictures = { ...Object.fromEntries(PLACES.map(([, icon, name]) => [name, icon])),
-  Books: '📚', 'Talk corner': '💬', Game: '🎮', DAO: '🏛️', 'Raven map': '🌌', Roadmap: '🛤️', Author: '✉️' };
+  Books: '📚', 'Talk corner': '💬', Game: '🎲', 'Pip’s games': '🎮', Leaderboard: '🏆', Forum: '🗣️', Wiki: '📖', DAO: '🏛️', 'DAO chamber': '🗳️', Senate: '⚖️', Wallet: '👛', 'Raven map': '🌌', Roadmap: '🛤️', Author: '✉️' };
 // The four maps answer different questions. Keep names short for speech and
 // give readers a visible description of each destination before they leave.
 /** @type {Record<string, string>} */
@@ -203,13 +206,15 @@ const guides = {
   Mars: 'Choose a destination', Map: 'Find a place', Journey: 'Full project timeline',
   'Raven map': 'The illustrated guide', Roadmap: 'The 12-stage story', Author: 'The author’s letter',
 };
+/** @param {string} name */
+const gamePicture = (name) => el('span', { class: 'vn-game', 'aria-hidden': 'true' }, [drawing('0 0 48 48', `<g fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${GAME_PICTURES[name]}</g>`, '')]);
 for (const [heading, labels] of groups) {
   const section = el('div', { class: 'vn-stops tw:grid tw:grid-cols-2 tw:sm:grid-cols-3 tw:gap-2 tw:sm:gap-3' }, [el('h3', {}, [heading])]);
   for (const name of labels) {
     const a = links.find((link) => link.textContent?.trim() === name);
     if (!a) continue;
     const here = a.hasAttribute('aria-current');
-    const icon = here ? ship('vn-here') : el('span', { 'aria-hidden': 'true' }, [pictures[name]]);
+    const icon = here ? ship('vn-here') : name === 'Family' ? gamePicture('family') : el('span', { 'aria-hidden': 'true' }, [pictures[name]]);
     const label = el('span', {}, [name]);
     if (name === 'Shop') label.className = 'vn-shop-label';
     if (guides[name]) {
@@ -220,6 +225,13 @@ for (const [heading, labels] of groups) {
     }
     a.replaceChildren(icon, label);
     section.append(a);
+  }
+  if (heading === 'Play') {
+    section.classList.add('vn-play');
+    for (const [a, game] of games) {
+      a.replaceChildren(gamePicture(game.picture), el('span', {}, [game.name]));
+      section.append(a);
+    }
   }
   if (section.childElementCount > 1) route.append(section);
 }
@@ -248,7 +260,7 @@ const creditsButton = el('button', { class: 'vn-credits-open', type: 'button', '
 // ---------- the Raven look's bar ----------
 // Pages with the class rv show the same places in the same order on every site: in the top bar on a wide screen, at
 // the foot on a phone or tablet. Only where Play, Shop and Books lead depends on whose page it is, and those links come
-// from the site's own map, so a youth page never gains an adults' place. More opens the drawer with every place.
+// from the site's own map, so a youth page never gains an adults' place. Menu opens the drawer with every place.
 const places = cls.contains('rv');
 /** @type {HTMLElement[]} the buttons that open the drawer on its places */
 const browsers = [explore];
@@ -268,7 +280,7 @@ function placeBar(foot) {
       ['DAO', 'm2 8 10-5 10 5v1H2zM5 12v6m4.5-6v6m5-6v6m4.5-6v6M3 21h18', own.get('DAO')?.getAttribute('href')]])),
   ];
   const more = el('button', { type: 'button', class: 'vn-more', 'data-tip': 'Explore with Pip', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'vn-view' }, [
-    symbol('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 13v8m-4-4h8'), el('span', {}, ['More'])]);
+    symbol('M4 6h16M4 12h16M4 18h16'), el('span', {}, ['Menu'])]);
   browsers.push(more);
   return el('nav', { class: 'vn-stopbar', 'aria-label': 'Pip’s places' }, [
     ...stops.flatMap(([name, path, href]) => href ? [el('a', { href: name === here ? location.href : href, rel: 'noreferrer', ...(name === here ? { 'aria-current': 'page' } : {}) }, [symbol(path), el('span', {}, [name])])] : []),
@@ -589,6 +601,8 @@ function showView() {
       extraTalk.remove();
     }
   }
+  // Teenagers play the arcade in their own workshop; the garden keeps the gentler rounds.
+  for (const [a, game] of games) a.href = age === 'teens' && game.teens || game.href;
   const mapURL = ravenMap(location.hostname, age);
   raven?.setAttribute('href', mapURL);
   // A shop map can point at #ideas. Resolve the roadmap from the same fixed edition without that fragment.

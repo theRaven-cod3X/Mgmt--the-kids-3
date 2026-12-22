@@ -83,6 +83,9 @@ function guide() {
     const link = event.target instanceof Element && event.target.closest('a');
     if (!link || !link.closest('header, .pip-sites, footer')) return;
     collapse();
+    // A section picked from the whole list is on this page, under the list.
+    const list = link.closest('[popover]');
+    if (list instanceof HTMLElement && link.getAttribute('href')?.startsWith('#')) list.hidePopover();
     // Reselecting the current fragment skips hashchange and would jump below the heading.
     if (link.getAttribute('href') === location.hash) {
       event.preventDefault();

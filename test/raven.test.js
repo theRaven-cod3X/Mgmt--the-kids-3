@@ -9,11 +9,15 @@ import { STAGES, progress } from '../crossroads/roadmap.js';
 import { sites, stopFor } from '../scripts/raven/places.mjs';
 import { verifyRaven, publicAssets } from '../scripts/check-raven.mjs';
 import { publicPages } from '../scripts/raven.mjs';
+import { RAVEN_FILES, RAVEN_PLACES } from '../scripts/lands.mjs';
+import { LITTLE_GAMES } from '../crossroads/navigation.js';
+import { allGames } from '../public/scene-games.js';
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const files = dir => readdirSync(new URL('../raven/' + dir, import.meta.url)).sort();
 const pages = ['author.html','index.html','roadmap.html'];
 const assets = ['raven.css','index.css','roadmap.css','author.css','raven.js','orbit.svg','pip.svg','winter.svg','raven.svg'];
+const pictures = RAVEN_FILES.map(([, to]) => to.replace('raven/common/', ''));
 const output = publicPages();
 const get = (site, file) => output.get(site.key + '/' + file);
 const isGrown = site => ['seniors','adults'].includes(site.key);
@@ -23,7 +27,8 @@ test('Raven ships six fixed public editions, each with exactly three pages and l
   assert.deepEqual(sites.map(s => s.host), ['raven.malign.io','raven.malign.me','raven.malign.tech','raven.malign.shop',
     'raven.gameoflife.digital','crypto.gameoflife.digital']);
   assert.deepEqual(files(''), [...sites.map(s => s.key), 'common'].sort());
-  assert.deepEqual(files('common'), [...assets].sort());
+  assert.deepEqual(files('common'), [...assets, ...pictures].sort());
+  for (const [from, to] of RAVEN_FILES) assert.ok(readFileSync(new URL('../' + from, import.meta.url)).equals(readFileSync(new URL('../' + to, import.meta.url))), 'Run node scripts/lands.mjs for ' + to);
   assert.deepEqual([...publicAssets].sort(),files('common'));
   for (const site of sites) assert.deepEqual(files(site.key), pages);
   for (const [file, text] of output) assert.equal(read('raven/' + file), text, 'Run node scripts/raven.mjs for ' + file);
@@ -36,7 +41,7 @@ test('Raven ships six fixed public editions, each with exactly three pages and l
   for (const site of sites) for (const page of pages) {
     const html = get(site, page);
     assert.equal(html.includes('<html lang="en" class="large">'),site.key === 'seniors');
-    assert.ok(html.includes('data-edition="' + site.key + '"'));
+    assert.ok(html.includes('data-edition="' + site.key + '" data-place="' + RAVEN_PLACES[site.key] + '"'));
     assert.equal((html.match(/<h1\b/g) || []).length,1);
     assert.equal((html.match(/aria-current="page"/g) || []).length,1);
     assert.ok(html.includes('<meta name="referrer" content="no-referrer">'));
@@ -53,34 +58,37 @@ test('Raven ships six fixed public editions, each with exactly three pages and l
   }
 });
 
-test('all Raven pages offer the same six direct destinations within their edition', () => {
+test('all Raven pages offer the same five stops and the same whole menu within their edition', () => {
   for (const site of sites) {
     let first;
     for (const page of pages) {
       const html = get(site, page);
       const places = html.match(/<nav class="pip-sites [^"]+" aria-label="Pip’s places">.*?<\/nav>/g) || [];
-      // A young edition's map already lists every place on its shelves, so it needs no second menu.
-      if (page === 'index.html' && !isGrown(site)) { assert.equal(places.length, 0); continue; }
       assert.equal(places.length, 1, site.key + '/' + page);
       const [menu] = places;
-      const links = hrefs(menu);
-      assert.equal(new Set(links).size, 6);
-      assert.equal(links.length, 6);
+      const links = hrefs(menu.slice(0, menu.indexOf('<button')));
+      const whole = hrefs(menu.slice(menu.indexOf('<button')));
+      assert.equal(new Set(links).size, 5);
+      assert.equal(links.length, 5);
+      assert.match(menu, /<button type="button" class="pip-menu-open" popovertarget="(pip-menu(?:-large)?)">.*<div popover class="pip-menu" id="\1"/);
+      for (const own of ['./', 'roadmap.html', 'author.html']) assert.ok(whole.includes(own), own);
       first ??= menu;
       assert.equal(menu, first);
-      assert.equal((menu.match(/rel="noreferrer"/g) || []).length, links.filter(url => url.startsWith('https://')).length);
+      assert.equal((menu.match(/rel="noreferrer"/g) || []).length, hrefs(menu).filter(url => url.startsWith('https://')).length);
       if (isGrown(site)) {
         const slow = site.key === 'seniors' ? '?slow=1' : '';
         const reading = slow && slow + '#seniors';
         assert.deepEqual(links, [
           'index.html' + slow + '#games', 'dao.html' + slow, 'dao.html' + slow + '#wallet',
           'forum.html' + reading, 'wiki.html' + reading
-        ].map(path => 'https://gameoflife.digital/' + path).concat('./'));
-        assert.match(menu, /href="\.\/" aria-current="location"/);
+        ].map(path => 'https://gameoflife.digital/' + path));
+        for (const game of allGames()) assert.ok(whole.includes('https://gameoflife.digital/index.html' + slow + '#game-' + game.id), game.id);
       } else {
         const allowed = site.stops.map(key => stopFor(site, key).href);
         for (const link of links) assert.ok(allowed.includes(link) && link !== site.home, link);
         assert.ok(links.includes(stopFor(site, 'music').href));
+        for (const game of LITTLE_GAMES) assert.ok(whole.includes(site.view === 'teens' && game.teens || game.href), game.name);
+        for (const href of allowed) assert.ok(whole.includes(href), href);
       }
     }
   }
@@ -105,7 +113,7 @@ test('every destination resolves to its own release file or an intentional prese
   const roots = {
     'malign.io': 'crossroads/index.html', 'malign.me':'playground/kids.html', 'malign.tech':'playground/teens.html',
     'shop.malign.me':'playground/ideas.html', 'shop.malign.tech':'playground/ideas.html', 'malign.shop':'playground/shop.html',
-    'gameoflife.digital':'public/index.html'
+    'shop.gameoflife.digital':'shop-adults/catalogue.html', 'gameoflife.digital':'public/index.html'
   };
   for (const site of sites) for (const page of pages) {
     const html = get(site,page);
@@ -123,19 +131,25 @@ test('every destination resolves to its own release file or an intentional prese
         continue;
       }
       assert.ok(Object.hasOwn(roots,url.host),link);
-      assert.equal(url.search,site.key === 'seniors' && url.host === 'gameoflife.digital' ? '?slow=1' : '');
+      assert.equal(url.search,site.key === 'seniors' && url.host.endsWith('gameoflife.digital') ? '?slow=1' : '');
       const root = roots[url.host];
       const file = url.pathname === '/' ? root : root.split('/')[0] + url.pathname;
       const dest = read(file);
       if (url.hash.startsWith('#view-')) {
         assert.equal(url.host, 'malign.io');
         assert.equal(url.hash,'#view-' + site.view);
-      } else if (file === 'public/index.html' && url.hash === '#games') {
+      } else if (file === 'public/index.html' && ['#home', '#games', '#gallery', '#leaderboard', '#howto'].includes(url.hash)) {
         // The game handles this fragment in its route table, outside the static page.
         assert.ok(isGrown(site));
-        assert.match(read('public/app.js'), /^\s+games\(\) \{/m);
+        assert.match(read('public/app.js'), new RegExp('\\b' + url.hash.slice(1) + '(?:\\(\\) \\{|: )'));
+      } else if (url.hash.startsWith('#game-')) {
+        const id = url.hash.slice(6);
+        assert.ok(isGrown(site) ? allGames().some(game => game.id === id) : LITTLE_GAMES.some(game => [game.href, game.teens].includes(link)), link);
+      } else if (['https://malign.io/#adults', 'https://malign.io/#seniors', 'https://malign.io/#build'].includes(url.href)) {
+        // crossroads.js handles these: a landing for one age, and the little rocket.
+        assert.ok(read('crossroads/crossroads.js').includes(url.hash === '#build' ? "'#build'" : "key: '" + url.hash.slice(1)));
       } else if (url.hash) assert.ok(dest.includes('id="' + url.hash.slice(1) + '"'),link);
-      if (url.host.startsWith('shop.')) assert.equal(file,'playground/ideas.html');
+      if (url.host.startsWith('shop.malign.')) assert.equal(file,'playground/ideas.html');
     }
   }
 });
@@ -199,7 +213,7 @@ test('the operator check reports incomplete, redirected and mismatched releases 
   assert.deepEqual(results.slice(0,7).map(r=>r.result),['ok','release content differs','check privacy headers',
     'unexpected HTTP response','wrong file type','request failed','incomplete file']);
   assert.doesNotMatch(JSON.stringify(results),/untrusted|unused|elsewhere/);
-  assert.equal(new Set(results.map(r=>r.url)).size,72);
+  assert.equal(new Set(results.map(r=>r.url)).size,sites.length * (pages.length + publicAssets.length));
 });
 
 test('adult project stops open the right DAO section in the selected reading view', () => {

@@ -46,11 +46,11 @@ test('every slide stays under a quarter of a second and out of calm, slow and re
 });
 
 test('every grown-ups’ page carries the same places, pinned to the bottom of a phone', () => {
-  for (const page of ['dao', 'office', 'community', 'codes', 'project-guides', 'forum', 'wiki', 'patrons', 'patron-music', 'senate', 'senator-law']) {
+  for (const page of ['dao', 'office', 'books', 'support', 'community', 'codes', 'project-guides', 'forum', 'wiki', 'patrons', 'patron-music', 'senate', 'senator-law']) {
     assert.match(read(`public/${page}.html`), /<nav class="pip-sites /, page);
   }
-  for (const sheet of ['public/views.css', 'public/dao.css']) {
-    assert.match(read(sheet), /body:not\(\[data-edition\]\) nav\.pip-sites \{\s*position: fixed;/, sheet);
+  for (const sheet of ['public/views.css', 'public/dao.css', 'raven/common/raven.css']) {
+    assert.match(read(sheet), /body nav\.pip-sites \{\s*position: fixed;/, sheet);
   }
 });
 

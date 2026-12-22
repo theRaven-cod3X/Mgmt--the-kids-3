@@ -1,6 +1,7 @@
-.author {
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif", serif;
-  background: linear-gradient(#0b1026, #0e1230 46rem, #191a4c 62rem, var(--night));
+/* The letter opens in the painted winter night, then settles on the ground of its own edition. */
+body.author.author[data-place] {
+  --letter: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif", serif;
+  background: linear-gradient(#0b1026, #0e1230 46rem, var(--night) 70rem);
   color: #fff9ec;
 }
 .author .mast { background: #0b1026; }
@@ -17,15 +18,14 @@
 .opening { padding: clamp(50px,6vw,110px) 0 clamp(70px,8vw,130px); }
 .overline { display: flex; align-items: center; gap: .92em; color: var(--gold); font-size: .79rem; text-transform: uppercase; letter-spacing: .18em; line-height: 1.42; font-weight: 685; }
 .overline::before { content:""; display:block; height: 1px; width: 36px; background: currentColor; }
-.author h1, .author h2 { font-family: var(--serif); font-weight: 480; letter-spacing: -.052em; }
-.author em { color: var(--gold); font-weight: 420; font-family: var(--serif); }
+.author em { color: var(--gold); font-style: normal; }
 .night h1 { font-size: clamp(3.2rem,5.25vw,6.3rem); margin: clamp(21px,2.1vw,38px) 0 24px; line-height: 1.09; }
 .lead { color: #e3e3f2; font-size: clamp(1.05rem,1.34vw,1.34rem); max-width: min(43%, 30em); text-wrap: pretty; line-height: 1.68; }
 .start { gap: 18px 30px; margin-top: 35px; }
 .start a, .sound, .wake, .story-link { display: inline-flex; align-items: center; justify-content: center; gap: .68em; min-height: 48px; font-size: .97rem; font-weight: 630; line-height: 1.3; }
 .start a:hover, .story-link:hover { text-decoration: underline; text-underline-offset: .3em; }
 .start a span { color: var(--gold); font-size: 1.35em; }
-.sound, .wake, .start .begin { padding: .8em 1.5em; background: var(--gold); box-shadow: 0 4px 0 #c98a22; color: var(--ink); border-radius: 18px; min-height: 52px; font-weight: 760; }
+.sound, .wake, .start .begin { padding: .8em 1.5em; background: var(--gold); box-shadow: inset 0 -5px 0 #c98a22; color: var(--ink); min-height: 56px; padding-bottom: 1.05em; font-weight: 850; }
 .sound:hover, .wake:hover, .start .begin:hover { filter: brightness(1.07); }
 .sound .icon { fill: currentColor; width: 1.1em; }
 .sound[aria-pressed=false] svg:nth-child(2), .sound[aria-pressed=true] svg:first-child { display: none; }
@@ -44,15 +44,12 @@
 .prose p:not(.overline), .constellation > p:not(.overline,.credit), .closing p:not(.signed) {
   font-size: clamp(1.05rem,1.3vw,1.23rem);
   line-height: 1.83;
-  color: #d9dcf5;
+  color: var(--muted);
   margin-top: 1.05em;
   max-width: 55ch;
 }
 .instrument, .score {
-  background: radial-gradient(ellipse at 50% 32%,#4d419a 0%,#2a2c6a 48%,#1c2356 100%);
-  border: 1px solid var(--line);
-  border-radius: 30px;
-  box-shadow: inset 0 1px #ffffff1f, 0 22px 50px #080b2a66;
+  background: radial-gradient(ellipse at 50% 32%, var(--pl-glow), var(--panel) 62%);
 }
 .instrument {
   padding: clamp(28px,3.4vw,46px) 24px 28px;
@@ -61,20 +58,20 @@
 .blinker { display: grid; grid-template-columns: repeat(5,1fr); gap: 5%; aspect-ratio: 1; width: 60%; max-width: 240px; margin: auto; }
 .blinker i { aspect-ratio: 1; border-radius: 22%; background: #52628445; border: 1px solid #889ac549; }
 .blinker i.lit { background: #88f6d0; box-shadow: 0 0 26px #6cfbd36e; border-color: #bffcf5; }
-.instrument figcaption { margin-top: 36px; font: italic 1.25rem/1.5 var(--serif); }
-.wake { margin: 21px auto 18px; background: var(--mint); box-shadow: 0 4px 0 var(--mint-edge); }
-.result, .credit { font-size: .9rem; color: #b5c3e1; }
+.instrument figcaption { margin-top: 36px; font: italic 1.25rem/1.5 var(--letter); }
+.wake { margin: 21px auto 18px; background: var(--mint); box-shadow: inset 0 -5px 0 var(--mint-edge); }
+.result, .credit { font-size: .9rem; color: var(--muted); }
 .harmony { grid-template-columns: minmax(0,1fr) minmax(0,1.12fr); }
 .harmony .score { order: -1; }
 .score { padding: clamp(24px,3vw,40px); }
 .stave { display: grid; grid-template-columns: repeat(16, 1fr); gap: clamp(3px,.5vw,6px); margin: 0 0 26px; }
-.stave i { aspect-ratio: 1; border-radius: 26%; border: 1px solid #a79ee04d; background: #181d4c; }
+.stave i { aspect-ratio: 1; border-radius: 26%; border: 1px solid #ffffff24; background: var(--well); }
 .stave i.lit { background: #ffdd90; box-shadow: 0 0 22px #ffb3649e; }
 .stave i.beat { border-color: #92ffd5; }
 .stave i.lit.beat { background: #c9ffea; }
 .score p { color: #ffde9e; text-align: center; font-size: .93rem; }
 .score .sound { display: flex; margin: 20px auto 0; }
-.score p span { padding-left: 1em; color: #c4c6ee; }
+.score p span { padding-left: 1em; color: var(--muted); }
 .story-link { color: var(--gold); margin-top: 23px; }
 .constellation, .closing { text-align: center; padding: clamp(44px,5.6vw,84px) 0; }
 .constellation .overline, .closing .start { justify-content: center; }
@@ -82,22 +79,21 @@
 .constellation p, .closing p { margin-inline: auto; }
 .stars { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin: 34px 0 28px; list-style: none; }
 .stars li { flex: 0 1 calc(25% - 11px); min-width: 15rem; }
-.stars a { position: relative; display: flex; flex-direction: column; align-items: center; height: 100%; padding: 24px 16px 20px; border: 1px solid var(--line); border-radius: 24px; background: linear-gradient(160deg,#2c2f70,#1c2356); }
-.stars .star { width: 58px; height: 58px; display: grid; place-items: center; color: var(--gold); background: #171b49; border-radius: 50%; box-shadow: 0 0 0 1px #ffcc7380, 0 0 34px #ffcc7340; }
+.stars a { position: relative; display: flex; flex-direction: column; align-items: center; height: 100%; padding: 24px 16px 20px; background: var(--panel); }
+.stars .star { width: 58px; height: 58px; display: grid; place-items: center; color: var(--gold); background: var(--well); }
 .star .icon { width: 28px; height: 28px; fill: currentColor; }
 .number { position: absolute; top: 16px; left: 18px; font-size: .84rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--gold); }
 .dedication { display: block; line-height: 1.4; margin-top: 16px; }
 .dedication b { font-size: 1.06rem; font-weight: 720; }
 .dedication small { display: block; font-size: .92rem; color: var(--muted); margin-top: 4px; }
 .stars a > .icon { position: absolute; top: 18px; right: 18px; width: 1.1em; height: 1.1em; color: var(--muted); }
-.stars a:hover { border-color: var(--gold); }
+.stars a:hover { background: var(--raise); }
 .stars a:hover .star, .stars a:focus-visible .star { background: var(--gold); color: var(--ink); }
 .stars a:hover b, .stars a:focus-visible b { text-decoration: underline; text-underline-offset: 3px; }
 .credit { max-width: 61ch; }
-.author .onward h2 { font: 780 1.35rem/1.12 var(--round); letter-spacing: -.03em; margin: 0 0 14px; }
-.closing { padding-inline: 20px; margin-top: 10px; border: 1px solid var(--line); border-radius: 34px; background: radial-gradient(ellipse at 50% 0,#6d55d280,transparent 64%), linear-gradient(#2c2768,#1a2152); }
+.closing { padding-inline: 20px; margin-top: 10px; background: radial-gradient(ellipse at 50% 0, var(--pl-glow), transparent 64%), var(--panel); }
 .closing img { border-radius: 50%; border: 1px solid #f9d8a256; }
-.signed { margin-top: 20px; font:italic 1.36rem/1.6 var(--serif); color: var(--gold); }
+.signed { margin-top: 20px; font:italic 1.36rem/1.6 var(--letter); color: var(--gold); }
 .large .night h1 { font-size: clamp(3rem,4.9vw,5.6rem); }
 .large .overline, .large .credit { font-size: 1rem; }
 @media (max-width: 1200px) {
@@ -126,7 +122,7 @@
   .instrument { padding: 33px 16px 27px; }
   /* One dedication a line, with its star beside the name. */
   .stars li { flex: 1 1 100%; min-width: 0; }
-  .stars a { flex-direction: row; gap: 14px; padding: 12px 14px; text-align: left; border-radius: 20px; }
+  .stars a { flex-direction: row; gap: 14px; padding: 12px 14px; text-align: left; }
   .stars .star { width: 46px; height: 46px; flex: none; }
   .stars .star .icon { width: 22px; height: 22px; }
   .stars .number { display: none; }
@@ -139,7 +135,7 @@
   .little-pip { width: 22%; left: 65.9%; top: 32%; }
   .opening, .letter { padding-inline: 8px; }
   .overline { font-size: .7rem; }
-  .night h1, .large .night h1 { font-size: clamp(2.18rem,10vw,3rem); letter-spacing: -.05em; }
+  .night h1, .large .night h1 { font-size: clamp(2.5rem,11vw,3.2rem); }
   .night h1 br { display: inline; }
   .lead { font-size: 1.01rem; }
   .start { margin-top: 22px; gap: 12px 20px; }
@@ -177,13 +173,12 @@
 /* Four bookmarks are ordinary fragments. A reader can return to any chapter
    without scripting, a login, or a remembered position on the device. */
 .author .bookmark {
-  gap: 6px; padding: 6px; border: 1px solid var(--line); background: #14184299;
-  border-radius: 20px; margin: 20px auto 0;
+  gap: 6px; padding: 6px; background: var(--well); margin: 20px auto 0;
 }
 .bookmark a, .to-chapters {
   display: inline-flex; align-items: center; justify-content: center;
   font-size: .96rem; min-height: 48px; font-weight: 630;
-  border-radius: 14px; padding: .6em .8em; gap: .75em; line-height: 1.3;
+  padding: .6em .8em; gap: .75em; line-height: 1.3;
 }
 .bookmark span { font-size: .92em; color: var(--gold); font-variant-numeric: tabular-nums; }
 .bookmark a:is(:hover,:focus-visible), .to-chapters:is(:hover,:focus-visible) { background: var(--raise); }

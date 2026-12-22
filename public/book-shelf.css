@@ -96,6 +96,13 @@
   body:has(#books) .pip-help-ship { padding: 0; bottom: calc(5px + env(safe-area-inset-bottom)); }
   body:has(#books) .pip-help-bubble { display: none; }
 }
+/* On a phone the places are the bar at the bottom, so the shelf scrolls as a page again and the view switch follows it. */
+@media screen and (max-width: 720px) and (min-height: 481px) {
+  body.codes-body:has(#books) { height: auto; overflow: visible; padding-bottom: calc(var(--places-bar) + 20px); }
+  body:has(#books)::after { content: none; }
+  #books { height: auto; overflow: visible; }
+  body:has(#books) .pip-help-ship { bottom: calc(var(--places-bar) + 8px); }
+}
 @media (max-width: 740px) {
   #books .codes-links { display: flex; gap: 0 16px; }
   #books .reader-covers { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px 12px; }

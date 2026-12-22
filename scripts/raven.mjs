@@ -6,7 +6,9 @@ import { HEROES, NOTE } from '../crossroads/heroes.js';
 import { STAGES, labelsFor, progress } from '../crossroads/roadmap.js';
 import { TRACKS, signalFor } from '../crossroads/music.js';
 import { mars, otherMaps, shelvesFor, sites, stopFor } from './raven/places.mjs';
-import { siteMenu } from './site-menu.mjs';
+import { LITTLE_GAMES } from '../crossroads/navigation.js';
+import { PLACES, RAVEN_PLACES } from './lands.mjs';
+import { menuStop, siteMenu } from './site-menu.mjs';
 
 /** @typedef {import('./raven/places.mjs').Site} Site */
 const icons = new Map([...readFileSync(new URL('./raven/icons.svg', import.meta.url), 'utf8')
@@ -28,17 +30,27 @@ const pages = [
 const isGrown = site => site.key === 'adults' || site.key === 'seniors';
 
 /** Navigation is fixed at publication time, independently of any URL fragment.
- * The grown-ups' menu is the one from the game, so it stays at the top of every page.
+ * The grown-ups' menu is the one from the game. A young edition has five of its own stops and its own whole list.
  * @param {Site} site */
 function places(site) {
   if (isGrown(site)) return siteMenu('raven', site.key === 'seniors');
   // Home and the journey already have dedicated links in the header.
-  const links = site.stops.filter(key => key !== site.key && key !== 'journey').slice(0, 6).map(key => {
+  const links = site.stops.filter(key => key !== site.key && key !== 'journey').slice(0, 5).map(key => {
     const stop = stopFor(site, key);
     return `<a href="${stop.href}" rel="noreferrer">${icon(stop.icon || key)}<span>${esc(stop.name)}</span></a>`;
   });
-  return `<nav class="pip-sites tw:grid tw:grid-cols-3 tw:sm:grid-cols-6 tw:gap-1" aria-label="Pip’s places">${links.join('')}</nav>`;
+  /** @type {import('./site-menu.mjs').Entry[]} */
+  const games = LITTLE_GAMES.map(game => [game.name, site.view === 'teens' && game.teens || game.href]);
+  const shelves = [
+    { name: 'All of Pip’s games', numbered: true, links: games },
+    ...shelvesFor(site).map(shelf => ({ name: shelf.name, links: shelf.stops.map(key => /** @type {import('./site-menu.mjs').Entry} */ ([stopFor(site, key).name, stopFor(site, key).href])) })),
+    { name: 'Raven', links: /** @type {import('./site-menu.mjs').Entry[]} */ ([...pages.map(([, label, href]) => [label, href]), [site.name, site.home],
+      ...otherMaps(site).map(other => [other.name + ' map', `https://${other.host}/`])]) },
+  ];
+  return `<nav class="pip-sites tw:grid tw:grid-cols-6 tw:gap-1" aria-label="Pip’s places">${links.join('')}${menuStop('pip-menu', shelves)}</nav>`;
 }
+/** The edition's own land in squares, under a page's title. The page around it carries the place. */
+const land = '<div class="pl-land" aria-hidden="true"></div>';
 
 /** @param {Site} site @param {string} key @param {string} title @param {string} description @param {string} content */
 function page(site, key, title, description, content) {
@@ -52,7 +64,7 @@ function page(site, key, title, description, content) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1b1748">
+<meta name="theme-color" content="${PLACES[RAVEN_PLACES[site.key]].night.sky}">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="${esc(description)}">
 <title>${esc(title)} · ${site.name} · Raven · PIP the Bot LLM</title>
@@ -62,7 +74,7 @@ function page(site, key, title, description, content) {
 <script defer src="raven.js"></script>
 </head>
 <!-- Written by node scripts/raven.mjs. Only the local, public pages for this host are served. -->
-<body class="${key}" data-edition="${site.key}">
+<body class="${key}" data-edition="${site.key}" data-place="${RAVEN_PLACES[site.key]}">
 <a class="skip" href="#content">Skip to content</a>
 <header class="mast">
   <div class="frame bar tw:flex tw:flex-wrap tw:items-center tw:justify-between">
@@ -71,12 +83,11 @@ function page(site, key, title, description, content) {
     <a class="home tw:flex tw:items-center" href="${site.home}" rel="noreferrer">${icon('home')}${site.name}</a>
   </div>
 </header>
-${isGrown(site) ? `<div class="frame">${places(site)}</div>
-` : ''}<main id="content" tabindex="-1">
+<div class="frame">${places(site)}</div>
+<main id="content" tabindex="-1">
 ${content}
 </main>
-${isGrown(site) || key === 'index' ? '' : `<div class="frame onward"><h2>Where next?</h2>${places(site)}</div>
-`}<footer class="frame tw:flex tw:flex-wrap tw:items-center tw:justify-between">
+<footer class="frame tw:flex tw:flex-wrap tw:items-center tw:justify-between">
   <p>${signature} <span>Everything is a gift.</span></p>
   <div class="neighbours tw:flex tw:flex-wrap tw:items-center" role="navigation" aria-label="Other Raven editions">${links.join('')}</div>
 </footer>
@@ -99,12 +110,12 @@ ${shelf.stops.map(key => {
   }).join('\n')}
         </ul>
       </section>`);
-  return page(site, 'index', 'Project map', 'Eight stops around Pip. Pick any point, follow the circle or find a way home.', `  <div class="frame disk">
-    <header class="welcome">
-      <p class="eyebrow">Raven’s project map</p>
-      <h1>${esc(title)}</h1>
-      <p class="intro">${esc(text)}</p>
-    </header>
+  return page(site, 'index', 'Project map', 'Eight stops around Pip. Pick any point, follow the circle or find a way home.', `  <header class="frame welcome">
+    <h1>${esc(title)}</h1>
+    ${land}
+    <p class="intro">${esc(text)}</p>
+  </header>
+  <div class="frame disk">
     <nav class="orbit" aria-label="Eight stops around Pip">
       <img class="space" src="orbit.svg" alt="" width="640" height="640">
       <svg class="pointer" viewBox="0 0 640 640" aria-hidden="true"><path d="M229 84a241 241 0 0 1 182 0m-8-9 9 9-12 1"/></svg>
@@ -304,10 +315,13 @@ ${STAGES.slice(part.from, part.to).map((s, i) => tile(s, part.from + i)).join('\
         <p class="story-note">${esc(simple ? story[i][1] : s.symbol)}</p>
         <div class="exercise">${icon('focus')}<p>${esc(prompts[i])}</p></div>
       </article>`);
-  return page(site, 'roadmap', 'Pip’s roadmap', 'Follow the twelve animals on Pip’s way from Mars to Earth.', `  <div class="frame trail">
+  return page(site, 'roadmap', 'Pip’s roadmap', 'Follow the twelve animals on Pip’s way from Mars to Earth.', `  <header class="frame welcome">
+    <h1>Pip’s roadmap</h1>
+    ${land}
+    <p class="intro">${simple ? 'Pip the Bot is coming. Pick an animal to follow the story.' : 'Every station has an animal, a job and a question for you.'}</p>
+  </header>
+  <div class="frame trail">
     <header class="trail-start">
-      <div class="trail-title"><p class="eyebrow">Mars → Earth</p><h1>Pip’s roadmap</h1>
-      <p class="intro">${simple ? 'Pip the Bot is coming. Pick an animal to follow the story.' : 'Every station has an animal, a job and a question for you.'}</p></div>
       <div class="progress">
         ${flightPath(STAGES.map(s => s.status), here)}
         <progress max="${total}" value="${done}" aria-label="Verified stages"></progress>

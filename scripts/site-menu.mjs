@@ -1,35 +1,79 @@
 // Render public destinations at authoring time. No account, query or invitation
-// is needed to show the same six stops in a new tab or with scripting disabled.
+// is needed to show the same stops in a new tab or with scripting disabled.
+// Five stops are one press away. The sixth opens the whole list, a plain popover that needs no script.
 const paths = {
   games: 'M6 6h12l2 3 2 9-3 1-4-4H9l-4 4-3-1 2-9z M6 11h4m-2-2v4m7-3h.1m2 2h.1',
   dao: 'M3 9l9-6 9 6H3zm3 3v6m6-6v6m6-6v6M3 21h18',
   wallet: 'M4 7l13-4v4M5 7h15v13H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2m15 5h-5a2.5 2.5 0 0 0 0 5h5',
   forum: 'M4 4h16v13H9l-5 4zm4 5h8m-8 4h5',
   wiki: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
-  raven: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 8l-2.5 5.5L8 16l2.5-5.5z',
+  menu: 'M4 6h16M4 12h16M4 18h16',
 };
 
-/** @param {'forum'|'wiki'|'raven'|'dao'|'guides'|'office'|'community'} page @param {boolean} [large] */
+/** @typedef {[string, string]} Entry A name and its address. */
+/** @typedef {{name: string, links: Entry[], numbered?: boolean}} Shelf */
+
+/** The games of public/scene-games.js in their own order. A test compares the two. @type {Entry[]} */
+export const GAMES = [
+  ['stars', 'Star trail'], ['rocket', 'Rocket workshop'], ['flight', 'Meteor flight'], ['ai', 'AI alignment quiz'],
+  ['music', 'Window melody'], ['family', '2+1 family alignment quiz'], ['pairs', 'Matching pairs'], ['falling', 'Falling Garden'],
+  ['beat', 'Bonnie’s Beat'], ['mail', 'Mars Mail'], ['comet', 'Comet Curling'], ['seed', 'One Seed of Life'],
+  ['flappy', 'Flappy Rocket'], ['zodiac', 'Chinese zodiac'],
+];
+
+/** @param {string} s */
+const esc = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+/** @param {string} href */
+const rel = href => href.startsWith('https://') ? ' rel="noreferrer"' : '';
+/** @param {string} path */
+const drawing = path => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+
+/** The sixth stop and the list behind it. All on one line, without a nested nav, so a page can be refreshed in place.
+ * @param {string} id @param {Shelf[]} shelves @param {string} [picture] */
+export function menuStop(id, shelves, picture = drawing(paths.menu)) {
+  const lists = shelves.map(({ name, links, numbered }) => {
+    const entries = links.map(([text, href], i) => `<a href="${href}"${rel(href)}>${numbered ? `<i aria-hidden="true">${i + 1}</i>` : ''}<span>${esc(text)}</span></a>`);
+    return `<div class="pip-shelf${numbered ? ' pip-games' : ''}" role="group" aria-label="${esc(name)}"><b aria-hidden="true">${esc(name)}</b>${entries.join('')}</div>`;
+  });
+  return `<button type="button" class="pip-menu-open" popovertarget="${id}">${picture}<span>Menu</span></button>`
+    + `<div popover class="pip-menu" id="${id}" role="dialog" aria-label="Menu"><div class="pip-menu-top"><strong aria-hidden="true">Menu</strong>`
+    + `<button type="button" popovertarget="${id}" popovertargetaction="hide" aria-label="Close menu">${drawing('M6 6l12 12M18 6L6 18')}</button></div>${lists.join('')}</div>`;
+}
+
+/** @param {'forum'|'wiki'|'raven'|'dao'|'guides'|'office'|'community'|'books'|'chamber'} page @param {boolean} [large] */
 export function siteMenu(page, large = false) {
   const away = page === 'raven';
   const base = away ? 'https://gameoflife.digital/' : '';
   const query = large ? '?slow=1' : '';
   const reading = large ? '?slow=1#seniors' : '';
-  const section = { forum: 'community', wiki: 'guide', guides: 'guide', office: 'wallets', dao: 'dao', community: 'community', raven: '' }[page];
+  const section = { forum: 'community', wiki: 'guide', guides: 'guide', office: 'wallets', dao: 'dao', community: 'community', books: 'guide', chamber: 'dao', raven: '' }[page];
   const raven = large ? 'https://crypto.gameoflife.digital/' : 'https://raven.gameoflife.digital/';
+  /** @param {string} name @param {string} [hash] */
+  const at = (name, hash = '') => base + name + '.html' + query + hash;
+  /** @param {string} id A section of the DAO page */
+  const dao = id => page === 'dao' ? '#' + id : at('dao', '#' + id);
   /** @type {Array<[keyof typeof paths, string, string]>} */
   const links = [
-    ['games', 'Games', base + 'index.html' + query + '#games'],
-    ['dao', 'DAO', page === 'dao' ? '#overview' : base + 'dao.html' + query],
-    ['wallet', 'Wallet', page === 'dao' ? '#wallet' : base + 'dao.html' + query + '#wallet'],
+    ['games', 'Games', at('index', '#games')],
+    ['dao', 'DAO', page === 'dao' ? '#overview' : at('dao')],
+    ['wallet', 'Wallet', dao('wallet')],
     ['forum', 'Forum', base + 'forum.html' + reading],
     ['wiki', 'Wiki', base + 'wiki.html' + reading],
-    ['raven', 'Raven', away ? './' : raven + '#' + section],
   ];
-  const entries = links.map(([key, text, href]) => {
-    const current = page === key ? ' aria-current="' + (away ? 'location' : 'page') + '"' : '';
-    const rel = href.startsWith('https://') ? ' rel="noreferrer"' : '';
-    return `<a href="${href}"${current}${rel}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[key]}"/></svg><span>${text}</span></a>`;
-  });
-  return `<nav class="pip-sites tw:grid tw:grid-cols-3 tw:sm:grid-cols-6 tw:gap-1" aria-label="Pip’s places">${entries.join('')}</nav>`;
+  /** @type {Shelf[]} */
+  const shelves = [
+    { name: 'Play', links: [['Home', at('index', '#home')], ['Pip’s games', at('index', '#games')], ['Gallery', at('index', '#gallery')], ['Leaderboard', at('index', '#leaderboard')], ['How to play', at('index', '#howto')]] },
+    { name: 'All of Pip’s games', numbered: true, links: GAMES.map(([id, name]) => [name, at('index', '#game-' + id)]) },
+    { name: 'The DAO', links: [['Overview', dao('overview')], ['DAO chamber', at('chamber')], ['The Senate', at('senate')], ['The patrons', at('patrons')],
+      ['Treasury', dao('treasury')], ['Wallet', dao('wallet')], ['Pip’s office', at('office')]] },
+    { name: 'Community and reading', links: [['Community', at('community')], ['Forum', base + 'forum.html' + reading], ['Wiki', base + 'wiki.html' + reading], ['Books', at('books')],
+      ['Bookshop', 'https://shop.gameoflife.digital/' + query], ['Book codes', at('codes')], ['Project guides', at('project-guides')], ['Support', at('support')]] },
+    { name: 'Pip’s other places', links: [['Mars', 'https://malign.io/#' + (large ? 'seniors' : 'adults')], ['Pip’s map', 'https://malign.io/map.html#' + (large ? 'seniors' : 'adults')],
+      ...[['Heart and Soul', 'music'], ['Unsung Heroes', 'heroes'], ['The muses', 'muses'], ['Balanced Family', 'family']]
+        .map(([name, file]) => /** @type {Entry} */ ([name, 'https://malign.io/' + file + '.html#view-' + (large ? 'seniors' : 'adults')]))] },
+    { name: 'Raven', links: [['Project map', away ? './' : raven + '#' + section], ['Roadmap', (away ? '' : raven) + 'roadmap.html'], ['About the author', (away ? '' : raven) + 'author.html']] },
+  ];
+  const entries = links.map(([key, text, href]) =>
+    `<a href="${href}"${page === key ? ' aria-current="page"' : ''}${rel(href)}>${drawing(paths[key])}<span>${text}</span></a>`);
+  return `<nav class="pip-sites tw:grid tw:grid-cols-6 tw:gap-1" aria-label="Pip’s places">${entries.join('')}${menuStop('pip-menu' + (large ? '-large' : ''), shelves)}</nav>`;
 }

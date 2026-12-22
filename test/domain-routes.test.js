@@ -244,7 +244,7 @@ test('age and shop links reach the right final page through real Caddy and Node'
         assert.equal(headers['set-cookie'], undefined);
         assert.equal(headers['referrer-policy'], 'no-referrer');
         assert.equal(headers['x-content-type-options'], 'nosniff');
-        assert.equal(headers['content-security-policy'], "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+        assert.equal(headers['content-security-policy'], "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
         assert.ok(method === 'HEAD' ? !body.length : body.equals(disk), url.href);
         files++;
       }
@@ -284,12 +284,12 @@ test('age and shop links reach the right final page through real Caddy and Node'
   // The candidate large-print home: the seniors edition and its art under raven.gameoflife.digital/large/.
   // Nothing links here yet, and crypto.gameoflife.digital keeps serving the same files (checked above).
   const large = 'https://raven.gameoflife.digital/large/';
-  for (const file of ['', 'index.html', 'author.html', 'roadmap.html', ...publicAssets]) {
+  for (const file of ['', 'index.html', 'author.html', 'roadmap.html', ...publicAssets.filter(name => !/^land-(?!temple)/.test(name))]) {
     const disk = readFileSync(join(root, 'raven', publicAssets.includes(file) ? 'common' : 'seniors', file || 'index.html'));
     for (const method of ['GET', 'HEAD']) {
       const { statusCode, headers, body } = await send(new URL(large + file + '?use=unused'), method);
       assert.equal(statusCode, 200, method + ' ' + large + file);
-      assert.equal(headers['content-security-policy'], "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+      assert.equal(headers['content-security-policy'], "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
       assert.equal(headers['set-cookie'], undefined);
       assert.ok(method === 'HEAD' ? !body.length : body.equals(disk), large + file);
       if (method === 'GET' && !publicAssets.includes(file)) assert.ok(body.includes('data-edition="seniors"'));

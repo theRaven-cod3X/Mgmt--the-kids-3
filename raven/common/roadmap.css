@@ -1,36 +1,34 @@
-/* The roadmap: how far, where Pip is, then the chosen station. Stations read left to right, in stage order. */
+/* The roadmap: how far Pip has come, then the chosen station. Stations read left to right, in stage order. */
 .roadmap { --accent: var(--gold); }
 .trail { container-type: inline-size; display: grid; grid-template-columns: minmax(0,1.22fr) minmax(0,1fr); gap: 26px clamp(20px,3.4vw,52px); align-items: start; padding: clamp(14px,2.6vh,30px) 0 0; }
 .trail-start, .more { grid-column: 1/-1; }
-.trail-start { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); align-items: center; gap: 14px 40px;
-  padding: clamp(18px,2.6vw,34px); border: 1px solid var(--line); border-radius: 30px; box-shadow: inset 0 1px #ffffff1f;
-  background: radial-gradient(ellipse at 74% 40%,#6d55d299,transparent 62%), linear-gradient(120deg,#2c2768,#1a2152); }
-.trail-start h1 { font-size: clamp(2.1rem,4vw,3.5rem); margin: 6px 0 10px; }
-.flight { display: block; width: 100%; height: auto; overflow: visible; }
-.flight path { fill: none; stroke: #98a4e6; stroke-width: 2.5; stroke-dasharray: 2 8; stroke-linecap: round; }
+.trail-start {
+  padding: clamp(16px,2vw,26px); background: var(--well); }
+.flight { display: block; width: min(100%, 640px); margin-inline: auto; height: auto; overflow: visible; }
+.flight path { fill: none; stroke: var(--line); stroke-width: 2.5; stroke-dasharray: 2 8; stroke-linecap: round; }
 .flight .mars { fill: #ef8a62; stroke: #ffc3a4; stroke-width: 3; }
 .flight .earth { fill: #4d9be8; stroke: #bfe0ff; stroke-width: 3; }
 .flight .land { fill: #79e8be; stroke: none; }
 .flight .lit { fill: var(--mint); }
 .flight .now { fill: var(--gold); stroke: #fff; stroke-width: 3; }
-.flight .dim { fill: #28306d; stroke: #98a4e6; stroke-width: 2.5; }
+.flight .dim { fill: var(--panel); stroke: var(--line); stroke-width: 2.5; }
 .progress p { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 18px; }
 .progress a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--gold); font-weight: 700; }
 .progress a:hover { text-decoration: underline; text-underline-offset: 4px; }
-progress { appearance: none; display: block; width: 100%; height: 12px; margin: 8px 0 2px; border: 0; border-radius: 9px; overflow: hidden; background: #12163e; }
-progress::-webkit-progress-bar { background: #12163e; }
-progress::-webkit-progress-value { background: var(--mint); border-radius: 9px; }
-progress::-moz-progress-bar { background: var(--mint); border-radius: 9px; }
+progress { appearance: none; display: block; width: 100%; height: 12px; margin: 8px 0 2px; border: 0; border-radius: 0; overflow: hidden; background: var(--night); }
+progress::-webkit-progress-bar { background: var(--night); }
+progress::-webkit-progress-value { background: var(--mint); }
+progress::-moz-progress-bar { background: var(--mint); }
 
 .stations { display: grid; gap: 22px; }
 .leg { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
-.leg h2 { grid-column: 1/-1; font-size: 1.15rem; letter-spacing: -.015em; }
+.leg h2 { grid-column: 1/-1; font-size: 1.45rem; }
 .behind h2 { color: var(--mint); }
 .now h2 { color: var(--gold); }
 .ahead h2 { color: var(--violet); }
 .stations a {
-  display: grid; grid-template-columns: auto minmax(0,1fr); align-content: center; gap: 0 11px; padding: 11px 13px; min-height: 84px; line-height: 1.35; border: 2px solid var(--line); border-radius: 20px;
-  background: linear-gradient(160deg,#2a3370,#1c2354); font-size: .95rem;
+  display: grid; grid-template-columns: auto minmax(0,1fr); align-content: center; gap: 0 11px; padding: 11px 13px; min-height: 84px; line-height: 1.35; background: var(--panel);
+  font-size: .95rem;
 }
 .stations a span { grid-row: 1/3; align-self: center; font-size: 2rem; line-height: 1.2; }
 .stations a b { align-self: end; }
@@ -38,16 +36,16 @@ progress::-moz-progress-bar { background: var(--mint); border-radius: 9px; }
 .stations [data-state="verified"] small { color: var(--mint); }
 .stations [data-state="blocked"] small { color: var(--coral); }
 .now { grid-template-columns: minmax(0,1fr); }
-.now a { column-gap: 16px; min-height: 92px; padding: 12px 20px;
-  border-color: var(--gold); background: linear-gradient(100deg,#5a4386,#33316f); }
+.now a { column-gap: 16px; min-height: 92px; padding: 12px 20px; background: var(--pl-glow); }
 .now a span { font-size: 2.9rem; }
 .now a b { font-size: 1.2rem; }
 .now a small { color: #ffe3b0; font-size: .95rem; }
-.stations a:hover { border-color: #fff; }
-.stations [aria-current] { border-color: #fff; box-shadow: 0 0 0 4px #ffffff30; }
+.stations a:hover { background: var(--raise); }
+.stations [aria-current], .stations [aria-current] small, .stations [data-state] small:is([aria-current] *) { color: var(--ink); }
+.stations [aria-current], .stations [aria-current]:hover { background: var(--gold); }
 
 .trail .story { position: sticky; top: 14px; }
-.story .badge { background: #13183f; }
+.story .badge { background: var(--well); }
 .story .eyebrow { color: var(--muted); }
 .story .state { color: var(--gold); }
 .story [data-state="verified"] .state { color: var(--mint); }
@@ -56,7 +54,7 @@ progress::-moz-progress-bar { background: var(--mint); border-radius: 9px; }
 .trail .intro { color: var(--paper); font-weight: 620; }
 .steps .next { flex: 1 1 9em; }
 .more { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
-.more a { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 18px; border: 1px solid var(--line); border-radius: 16px; font-weight: 680; }
+.more a { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 18px; background: var(--panel); font-weight: 700; }
 .more a:hover { background: var(--raise); }
 .more .icon { color: var(--gold); }
 @media (max-width: 1050px) {
@@ -65,10 +63,9 @@ progress::-moz-progress-bar { background: var(--mint); border-radius: 9px; }
   .jump { display: block; min-height: 44px; margin: -12px auto; padding-inline: 16px; color: var(--muted); }
 }
 @media (max-width: 660px) {
-  .trail-start { grid-template-columns: minmax(0,1fr); border-radius: 24px; }
   .leg { gap: 10px; grid-template-columns: repeat(3,minmax(0,1fr)); }
   .now { grid-template-columns: minmax(0,1fr); }
-  .leg:not(.now) a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; font-size: .88rem; min-height: 106px; padding: 9px 3px; border-radius: 17px; }
+  .leg:not(.now) a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; font-size: .88rem; min-height: 106px; padding: 9px 3px; }
   .leg:not(.now) a b { align-self: auto; }
   .stations a small { font-size: .82rem; }
   .now a { min-height: 84px; padding: 10px 16px; }

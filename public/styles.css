@@ -39,6 +39,9 @@
 .tw\:grid-cols-3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+.tw\:grid-cols-6 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
 .tw\:flex-col {
   flex-direction: column;
 }
@@ -105,9 +108,6 @@
   }
   .tw\:sm\:grid-cols-4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .tw\:sm\:grid-cols-6 {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
   .tw\:sm\:gap-3 {
     gap: calc(var(--tw-spacing) * 3);

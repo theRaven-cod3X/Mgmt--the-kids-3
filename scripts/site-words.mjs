@@ -10,7 +10,8 @@ import { KEYS, LINES } from './site-words-new.mjs';
 // "Switch view, currently Kids") are put together from these in shell.js.
 export const SHARED = ['Kids', 'Teens', 'Adults', 'Seniors', 'Music', 'Artists', 'Credits', 'Close', 'under 13', '13 to 17',
   '18 and over', 'bigger and slower', 'Discover', 'Mars', 'Map', 'Play', 'Game', 'Family', 'Books', 'Community',
-  'Author', 'Roadmap', 'You are here', 'Back'];
+  'Author', 'Roadmap', 'You are here', 'Back', 'Menu', 'Pip’s games', 'Leaderboard', 'Forum', 'DAO chamber', 'Senate', 'Wallet',
+  'Falling Garden', 'Bonnie’s Beat', 'Mars Mail', 'Comet Curling', 'One Seed of Life', 'Which animal comes next?'];
 export const CODES = Object.keys(LANGUAGES).filter((code) => code !== 'en' && code in LINES);
 
 /** @returns {Record<string, Record<string, string>>} */

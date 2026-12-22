@@ -4514,9 +4514,14 @@ function playBoard(board) {
 const OLD_ROUTES = { privacy: 'about', licence: 'about', roadmap: 'manual', handbook: 'manual', howto: 'manual' }; // addresses that used to exist, or open the little book at a page
 /** @type {Record<string, string>} */
 const BOOK_AT = { roadmap: 'road', handbook: 'guide-top', howto: 'play' };
+/** The menu's address of one game (#game-stars): the games page, with that game open on it. */
+const gameInHash = () => location.hash.startsWith('#game-') ? allGames().find(g => location.hash === '#game-' + g.id) : undefined;
+/** Close the game that such an address opened, so the next address is not covered by it. */
+let closeAddressed = () => {};
 const currentRoute = () => {
   const r = location.hash.slice(1);
   if (r.startsWith('join-')) { joining = invitationFromHash(location.hash) ?? 'invalid'; return 'invite'; }
+  if (gameInHash()) return 'games';
   if (Object.hasOwn(BOOK_AT, r)) bookPage = BOOK.findIndex((p) => p.id === BOOK_AT[r]);
   return Object.hasOwn(pages, r) ? r : Object.hasOwn(OLD_ROUTES, r) ? OLD_ROUTES[r] : 'home';
 };
@@ -4626,6 +4631,12 @@ function render() {
   if (returning) requestAnimationFrame(() => {
     if (me === unlockedPlayer()) focusJuryControl(page.querySelector('.jury-open'));
   });
+  const chosen = route === 'games' ? gameInHash() : undefined;
+  if (chosen) {
+    // Closing the game leaves the shelf, and the same link in the menu works again.
+    try { history.replaceState(history.state, '', '#games'); } catch { /* embedded */ }
+    queueMicrotask(() => { if (page.isConnected && !youngDoor) closeAddressed = openSceneGame(chosen, dockSeat()); });
+  }
   if (guideOnArrival) {
     guideOnArrival = false;
     queueMicrotask(() => {
@@ -4671,7 +4682,7 @@ addEventListener('pageshow', (e) => {
   if (e.persisted && ['credits', 'finale', 'friends', 'games'].includes(shown)) render();
 });
 addEventListener('hashchange', () => {
-  endTour(); dismissScene();
+  endTour(); dismissScene(); closeAddressed();
   // Leaving in the middle of a run: the game is settled quietly so it still counts. A replay is only dropped.
   if (game.replaying) { game.replaying = false; clearInterval(game.timer); }
   else if (game.run && !game.run.done && store.current()) { game.run.finish(); finish(); }

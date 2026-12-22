@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1b1748">
+<meta name="theme-color" content="#1A1540">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Eight stops around Pip. Pick any point, follow the circle or find a way home.">
 <title>Project map · Idea box · Raven · PIP the Bot LLM</title>
@@ -13,7 +13,7 @@
 <script defer src="raven.js"></script>
 </head>
 <!-- Written by node scripts/raven.mjs. Only the local, public pages for this host are served. -->
-<body class="index" data-edition="ideas">
+<body class="index" data-edition="ideas" data-place="ideas">
 <a class="skip" href="#content">Skip to content</a>
 <header class="mast">
   <div class="frame bar tw:flex tw:flex-wrap tw:items-center tw:justify-between">
@@ -22,13 +22,14 @@
     <a class="home tw:flex tw:items-center" href="https://malign.shop/" rel="noreferrer"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M6 9v11h12V9M10 20v-6h4v6"/></svg>Idea box</a>
   </div>
 </header>
+<div class="frame"><nav class="pip-sites tw:grid tw:grid-cols-6 tw:gap-1" aria-label="Pip’s places"><a href="https://malign.me/" rel="noreferrer"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21V12M4 20h16M12 15Q3 15 3 5q9 0 9 10ZM12 12Q12 2 21 3q0 9-9 9Z"/></svg><span>Garden</span></a><a href="https://malign.tech/" rel="noreferrer"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 13v8m-4-4h8"/></svg><span>Workshop</span></a><a href="https://malign.me/pip-books.html" rel="noreferrer"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 4v15q5-1 10 2 5-3 10-2V4q-5-1-10 2v15"/></svg><span>Books</span></a><a href="https://malign.io/music.html" rel="noreferrer"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17V6L20 3V14M9 10L20 7M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M20 14a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0"/></svg><span>Music</span></a><a href="https://malign.io/heroes.html" rel="noreferrer"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2l3 6 7 1-5 5 1.2 7-6.2-3.3L5.8 21 7 14 2 9l7-1Z"/></svg><span>Heroes</span></a><button type="button" class="pip-menu-open" popovertarget="pip-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button><div popover class="pip-menu" id="pip-menu" role="dialog" aria-label="Menu"><div class="pip-menu-top"><strong aria-hidden="true">Menu</strong><button type="button" popovertarget="pip-menu" popovertargetaction="hide" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="pip-shelf pip-games" role="group" aria-label="All of Pip’s games"><b aria-hidden="true">All of Pip’s games</b><a href="https://malign.io/#build" rel="noreferrer"><i aria-hidden="true">1</i><span>Flappy Rocket Bird</span></a><a href="https://malign.io/roadmap.html#next-title" rel="noreferrer"><i aria-hidden="true">2</i><span>Which animal comes next?</span></a><a href="https://malign.io/music.html#signal" rel="noreferrer"><i aria-hidden="true">3</i><span>Pip’s signal from Mars</span></a><a href="https://malign.me/#game-falling" rel="noreferrer"><i aria-hidden="true">4</i><span>Falling Garden</span></a><a href="https://malign.me/#game-beat" rel="noreferrer"><i aria-hidden="true">5</i><span>Bonnie’s Beat</span></a><a href="https://malign.me/#game-mail" rel="noreferrer"><i aria-hidden="true">6</i><span>Mars Mail</span></a><a href="https://malign.me/#game-comet" rel="noreferrer"><i aria-hidden="true">7</i><span>Comet Curling</span></a><a href="https://malign.me/#game-seed" rel="noreferrer"><i aria-hidden="true">8</i><span>One Seed of Life</span></a><a href="https://malign.tech/#stations-title" rel="noreferrer"><i aria-hidden="true">9</i><span>Puzzles</span></a></div><div class="pip-shelf" role="group" aria-label="Play"><b aria-hidden="true">Play</b><a href="https://malign.me/" rel="noreferrer"><span>Garden</span></a><a href="https://malign.tech/" rel="noreferrer"><span>Workshop</span></a></div><div class="pip-shelf" role="group" aria-label="Listen, read and make"><b aria-hidden="true">Listen, read and make</b><a href="https://malign.io/music.html" rel="noreferrer"><span>Music</span></a><a href="https://malign.me/pip-books.html" rel="noreferrer"><span>Books</span></a><a href="https://malign.shop/" rel="noreferrer"><span>Ideas</span></a></div><div class="pip-shelf" role="group" aria-label="Together"><b aria-hidden="true">Together</b><a href="https://malign.io/family.html" rel="noreferrer"><span>Family</span></a><a href="https://malign.io/heroes.html" rel="noreferrer"><span>Heroes</span></a><a href="roadmap.html"><span>Journey</span></a></div><div class="pip-shelf" role="group" aria-label="Raven"><b aria-hidden="true">Raven</b><a href="./"><span>Project map</span></a><a href="roadmap.html"><span>Roadmap</span></a><a href="author.html"><span>About the author</span></a><a href="https://malign.shop/" rel="noreferrer"><span>Idea box</span></a><a href="https://raven.malign.io/" rel="noreferrer"><span>Mars map</span></a><a href="https://raven.malign.me/" rel="noreferrer"><span>Garden map</span></a><a href="https://raven.malign.tech/" rel="noreferrer"><span>Workshop map</span></a></div></div></nav></div>
 <main id="content" tabindex="-1">
+  <header class="frame welcome">
+    <h1>What shall we make first?</h1>
+    <div class="pl-land" aria-hidden="true"></div>
+    <p class="intro">Find an idea for something to draw, read or share together.</p>
+  </header>
   <div class="frame disk">
-    <header class="welcome">
-      <p class="eyebrow">Raven’s project map</p>
-      <h1>What shall we make first?</h1>
-      <p class="intro">Find an idea for something to draw, read or share together.</p>
-    </header>
     <nav class="orbit" aria-label="Eight stops around Pip">
       <img class="space" src="orbit.svg" alt="" width="640" height="640">
       <svg class="pointer" viewBox="0 0 640 640" aria-hidden="true"><path d="M229 84a241 241 0 0 1 182 0m-8-9 9 9-12 1"/></svg>

@@ -65,13 +65,13 @@ async function read(page, start, slow) {
   await fits(page, '.p-card, .p-grid');
   await el('.p-card').first().click();
   await page.waitForURL(url => url.pathname === cards[0]);
-  const menu = el('.demo-more summary');
+  const menu = el('.pip-menu-open');
   await menu.press('Enter');
-  await fits(page, '.demo-more, .demo-tabs a');
+  await fits(page, '.pip-menu, .pip-shelf a');
   await page.keyboard.press('ArrowRight');
-  assert.equal(await el('details.demo-more[open]').count(), 1);
+  assert.equal(await el('.pip-menu:popover-open').count(), 1);
   await page.keyboard.press('Escape');
-  assert.equal(await el('.demo-more:not([open]) summary:focus').count(), 1);
+  assert.equal(await el('.pip-menu-open:focus').count(), 1);
   for (let i = 0; i < cards.length; i++) {
     const current = new URL(page.url());
     assert.equal(current.pathname, cards[i]);

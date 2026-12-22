@@ -19,10 +19,10 @@ function toDom(part) {
 
 /** English text of each menu label, read once from the static page so that every change starts from English. */
 const english = new WeakMap();
-/** Draw the shared header and the reading-size menu in the chosen language. Emoji and the brand stay as they are;
+/** Draw the shared header, the places and their whole list and the reading-size menu in the chosen language. Emoji and the brand stay as they are;
  * a label without a translation keeps its English. Links, focus and the open state of each menu are untouched. */
 function translateMenus() {
-  for (const root of document.querySelectorAll('.demo-top .demo-more, .views')) {
+  for (const root of document.querySelectorAll('.demo-top .demo-more, .pip-sites, .views')) {
     const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let node = /** @type {Text | null} */ (walk.nextNode()); node; node = /** @type {Text | null} */ (walk.nextNode())) {
       if (!english.has(node)) english.set(node, node.data);

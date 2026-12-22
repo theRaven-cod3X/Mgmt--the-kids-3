@@ -6,7 +6,8 @@ import { sites } from './raven/places.mjs';
 
 export const publicAssets = [
   'index.css', 'author.css', 'roadmap.css', 'raven.css', 'raven.js',
-  'raven.svg', 'pip.svg', 'orbit.svg', 'winter.svg',
+  'raven.svg', 'pip.svg', 'orbit.svg', 'winter.svg', 'berkshire.woff2', 'nunito.woff2',
+  'land-mars.png', 'land-garden.png', 'land-workshop.png', 'land-ideas.png', 'land-temple.png',
 ];
 const pages = ['', 'roadmap.html', 'author.html'];
 
@@ -15,6 +16,8 @@ function expectedType(path) {
   if (path.endsWith('.js')) return /^(text|application)\/javascript\b/i;
   if (path.endsWith('.css')) return /^text\/css\b/i;
   if (path.endsWith('.svg')) return /^image\/svg\+xml\b/i;
+  if (path.endsWith('.png')) return /^image\/png\b/i;
+  if (path.endsWith('.woff2')) return /^font\/woff2\b/i;
   return /^text\/html\b/i;
 }
 

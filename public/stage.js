@@ -5,6 +5,7 @@ import { roadmapUrl } from './views.js';
 import { sound } from './sound.js';
 import { store } from './store.js';
 import { handbookText } from './handbook.js';
+import { allGames, gameBadge } from './scene-games.js';
 
 const paths = {
   play: 'M7 4 20 12 7 20Z',
@@ -93,6 +94,16 @@ export function groupNavigation(nav, route, close) {
   if (profile.hash === '#' + route) profile.setAttribute('aria-current', 'page');
   play.append(profile);
   if (route === 'practice') play.querySelector('[href="#practice"]')?.setAttribute('aria-current','page');
+  // The whole list of games, each a real address (#game-stars), so it can be opened in a new tab or passed on.
+  const games = section(t('All of Pip’s games'), []);
+  games.classList.add('drawer-games');
+  for (const game of allGames()) {
+    const a = document.createElement('a');
+    a.href = '#game-' + game.id;
+    a.dataset.tip = t('Play game {n}', { n: game.n });
+    a.append(gameBadge(game.id), label(game.title));
+    games.append(a);
+  }
   const discover = section(t('Discover'), ['howto','friends','stations']);
   // Use real destinations for keyboard navigation, copied links and new tabs.
   // Never reuse the current player's URL, fragment or invitation.
@@ -135,14 +146,19 @@ export function groupNavigation(nav, route, close) {
   music.querySelector('a[href*="/music.html"]')?.after(artists);
   const community = section(t('Community'), ['community','inbox','invite','donate']);
   community.classList.add('drawer-community');
-  if (dao) community.append(dao, stop('forum.html' + reading + '#room-games', t('Forum')),
+  if (dao) community.append(stop('forum.html' + reading + '#room-games', t('Forum')),
     stop('wiki.html' + reading + '#charter', t('Wiki: the Charter')),
     stop('https://shop.gameoflife.digital/' + reading, t('Bookshop')));
+  // The DAO's own rooms, for the same unlocked adults who see its link.
+  const council = section('DAO', []);
+  council.classList.add('drawer-dao');
+  if (dao) council.append(dao, stop('dao.html' + reading + '#wallet', t('Wallet')), stop('chamber.html' + reading, t('DAO chamber')),
+    stop('senate.html' + reading, t('The Senate')), stop('patrons.html' + reading, t('The patrons')));
   const settings = section(t('Settings'), ['about']);
   if (tools) settings.append(tools);
   nav.replaceChildren(heading);
   if (ages) nav.append(ages);
-  nav.append(play, discover, raven, community, music, settings);
+  nav.append(play, discover, games, community, ...(dao ? [council] : []), music, settings, raven);
   // A page jump closes the drawer. An already-current link must also restore focus.
   nav.onclick = (event) => {
     const a = event.target instanceof Element && event.target.closest('a');

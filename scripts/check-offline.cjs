@@ -172,15 +172,15 @@ async function run() {
       await drawer.getByRole('link', { name: 'Books', exact: true }).press('Enter');
       await page.locator('html.slow .codes-links').waitFor();
       assert.equal(page.url(), base + '/books.html?slow=1');
-      await page.locator('a[href$="/codes.html?slow=1"]').first().click();
+      await page.locator('main a:not(.pip-menu a)[href$="/codes.html?slow=1"]').first().click();
       await page.locator('html.slow .codes-links').waitFor();
       assert.equal(page.url(), base + '/codes.html?slow=1');
       assert.equal(await page.locator('.codes-links').getByRole('link', { name: 'Roadmap', exact: true }).getAttribute('href'),
         'https://crypto.gameoflife.digital/roadmap.html');
       await page.goBack();
       await page.locator('html.slow .codes-links').waitFor();
-      await page.locator('#shelf-menu-label').click();
-      await page.locator('.codes-links').getByRole('link', { name: 'Community', exact: true }).click();
+      await page.locator('.pip-menu-open').click();
+      await page.locator('.pip-menu').getByRole('link', { name: 'Community', exact: true }).click();
       await page.locator('html.slow .codes-links').waitFor();
       assert.equal(page.url(), base + '/community.html?slow=1');
       await page.getByRole('link', { name: 'PIP the Bot LLM home' }).click();
