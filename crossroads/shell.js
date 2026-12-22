@@ -177,7 +177,7 @@ if (extraBooks) route.append(extraBooks);
 const extraTalk = !bookshop && !route.querySelector('a[href$="-talk.html"]')
   ? el('a', { rel: 'noreferrer' }, ['Talk corner']) : null;
 if (extraTalk) route.append(extraTalk);
-// The whole list of little games. The adults' catalogue has the game's own list instead.
+// The whole list of little games. The adults' catalogue brings the game's own list in its page instead.
 /** @type {Map<HTMLAnchorElement, (typeof LITTLE_GAMES)[number]>} */
 const games = new Map(bookshop ? [] : LITTLE_GAMES.map((game) => [/** @type {HTMLAnchorElement} */ (el('a', { href: game.href, rel: 'noreferrer' }, [game.name])), game]));
 // Keep the page's actual anchors, including their host-specific destinations and later updates.
@@ -188,13 +188,15 @@ const own = new Map(links.map((a) => [a.textContent?.trim() || '', a]));
 // The credits may offer a destination already on this site's map. Youth hosts never get the invitation.
 const heroStop = !native && links.find(a => a.href === GALLERY);
 /** @type {[string, string[]][]} */
-// The same five headings as Pip’s Universe on malign.io, so the drawer reads like the home page on every site.
+// The same headings in the same order as the menus of the game and of Raven (scripts/site-menu.mjs).
 const groups = [
-  ['Discover', ['Mars', 'Map', 'Garden', 'Workshop', 'Shop', 'Books']],
-  ['Play', ['Game', 'Pip’s games', 'Leaderboard', 'Family']],
-  ['Heart and Soul', ['Music', 'Artists']],
-  ['Meet Pip', ['Heroes', 'Muses', 'Community', 'Talk corner', 'Forum', 'Wiki', 'Author']],
-  ['Our journey', ['DAO', 'DAO chamber', 'Senate', 'Wallet', 'Journey', 'Raven map', 'Roadmap']],
+  ['Play', ['Game', 'Pip’s games', 'Leaderboard', 'Garden', 'Workshop', 'Family']],
+  ['All of Pip’s games', []],
+  ['Discover', ['Mars', 'Map', 'Journey', 'Shop', 'Books']],
+  ['Community', ['Community', 'Talk corner', 'Forum', 'Wiki', 'Heroes', 'Muses']],
+  ['DAO', ['DAO', 'DAO chamber', 'Senate', 'Wallet']],
+  ['Music', ['Music', 'Artists']],
+  ['Raven', ['Raven map', 'Roadmap', 'Author']],
 ];
 /** @type {Record<string, string>} */
 const pictures = { ...Object.fromEntries(PLACES.map(([, icon, name]) => [name, icon])),
@@ -209,12 +211,12 @@ const guides = {
 /** @param {string} name */
 const gamePicture = (name) => el('span', { class: 'vn-game', 'aria-hidden': 'true' }, [drawing('0 0 48 48', `<g fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${GAME_PICTURES[name]}</g>`, '')]);
 for (const [heading, labels] of groups) {
-  const section = el('div', { class: 'vn-stops tw:grid tw:grid-cols-2 tw:sm:grid-cols-3 tw:gap-2 tw:sm:gap-3' }, [el('h3', {}, [heading])]);
+  const list = heading === 'All of Pip’s games';
+  const section = el('div', { class: 'vn-stops' + (list ? ' vn-play' : '') }, [el('h3', {}, [heading])]);
   for (const name of labels) {
     const a = links.find((link) => link.textContent?.trim() === name);
     if (!a) continue;
-    const here = a.hasAttribute('aria-current');
-    const icon = here ? ship('vn-here') : name === 'Family' ? gamePicture('family') : el('span', { 'aria-hidden': 'true' }, [pictures[name]]);
+    const icon = el('span', { class: 'vn-game', 'aria-hidden': 'true' }, [pictures[name]]);
     const label = el('span', {}, [name]);
     if (name === 'Shop') label.className = 'vn-shop-label';
     if (guides[name]) {
@@ -226,8 +228,13 @@ for (const [heading, labels] of groups) {
     a.replaceChildren(icon, label);
     section.append(a);
   }
-  if (heading === 'Play') {
-    section.classList.add('vn-play');
+  if (list) {
+    const own = document.getElementById('game-list');
+    if (bookshop && own instanceof HTMLTemplateElement) for (const a of own.content.querySelectorAll('a')) {
+      const drawn = a.querySelector('svg');
+      if (drawn) a.firstElementChild?.replaceWith(el('span', { class: 'vn-game', 'aria-hidden': 'true' }, [drawn]));
+      section.append(a);
+    }
     for (const [a, game] of games) {
       a.replaceChildren(gamePicture(game.picture), el('span', {}, [game.name]));
       section.append(a);
@@ -308,7 +315,7 @@ const hereNow = el('p', { class: 'vn-you-are', id: 'vn-you-are' }, [
   el('span', { 'aria-hidden': 'true' }, [where[2]]), el('span', {}, [where[0]]),
 ]);
 const drawer = el('section', { class: 'vn-view', id: 'vn-view', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'vn-view-title', 'aria-describedby': 'vn-you-are' }, [
-  el('div', { class: 'vn-view-head' }, [el('div', {}, [heading, hereNow]), el('button', { class: 'vn-view-close', type: 'button' }, ['Close'])]),
+  el('div', { class: 'vn-view-head' }, [el('div', {}, [heading, hereNow]), el('button', { class: 'vn-view-close', type: 'button', 'aria-label': 'Close' }, [symbol('M6 6l12 12M18 6L6 18')])]),
   agePanel, route]);
 const scrim = el('div', { class: 'vn-view-scrim', hidden: '' }, [drawer]);
 /** @type {HTMLElement[]} Only restore elements this drawer made inert. */
@@ -319,7 +326,7 @@ const openView = (/** @type {boolean} */ open) => {
   const panel = browsing ? route : agePanel;
   route.hidden = !browsing;
   agePanel.hidden = browsing;
-  heading.textContent = browsing ? 'Explore with Pip' : 'Who’s flying?';
+  heading.textContent = browsing ? 'Menu' : 'Who’s flying?';
   scrim.hidden = !open;
   cls.toggle('vn-view-on', open);
   for (const button of [compact, viewButton, ...browsers]) button.setAttribute('aria-expanded', String(open && button === opener));

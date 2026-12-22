@@ -58,6 +58,21 @@ export function roadmapLink(className = '', onFollow) {
   return link;
 }
 
+/** One little picture for every place in the menu, by route or file: the same as in the menus of Pip’s other pages. */
+export const MENU_PICTURES = {
+  home: '🏠', play: '🎲', who: '🎲', games: '🎮', gallery: '🖼️', leaderboard: '🏆', howto: '🎓', players: '🧑‍🚀', new: '🧑‍🚀',
+  mars: '🪐', map: '🗺️', books: '📚', shop: '🛍️', stations: '🚉', friends: '⭐', community: '💬', forum: '🗣️', wiki: '📖',
+  inbox: '📬', invite: '💌', donate: '☕', dao: '🏛️', chamber: '🗳️', senate: '⚖️', patrons: '🖋️', wallet: '👛',
+  music: '🎵', artists: '🎧', credits: '🎬', about: '🔒', raven: '🌌', roadmap: '🛤️', author: '✉️',
+};
+/** @param {HTMLAnchorElement} a */
+function pictureOf(a) {
+  const to = new URL(a.href), file = to.pathname.replace(/^.*\/|\.html$/g, '');
+  const key = to.origin === location.origin && (!file || file === 'index') ? to.hash.slice(1)
+    : to.hash === '#wallet' ? 'wallet' : file || (to.host.startsWith('shop.') ? 'shop' : /^(raven|crypto)\./.test(to.host) ? 'raven' : 'mars');
+  return Object.hasOwn(MENU_PICTURES, key) ? MENU_PICTURES[/** @type {keyof typeof MENU_PICTURES} */ (key)] : '';
+}
+
 /** @param {HTMLElement} nav @param {string} route @param {() => void} close */
 export function groupNavigation(nav, route, close) {
   const tools = nav.querySelector('.nav-tools'), ages = nav.querySelector('.nav-ages');
@@ -126,19 +141,9 @@ export function groupNavigation(nav, route, close) {
   discover.append(map, books);
   discover.append(stop(SITES.crossroads + '/#' + (large ? 'seniors' : 'adults'), t('Mars')));
   const raven = section('Raven', []);
-  raven.classList.add('drawer-raven');
   const road = roadmapLink();
-  const badge = document.createElement('span');
-  badge.innerHTML = icon('compass');
-  project.prepend(badge);
-  const way = document.createElement('span');
-  way.innerHTML = icon('route');
-  road.prepend(way);
   raven.append(project, road);
   const author = stop((large ? SITES.ravenLarge : SITES.raven) + '/author.html', t('Author'));
-  const pen = document.createElement('span');
-  pen.innerHTML = icon('letter');
-  author.prepend(pen);
   raven.append(author);
   const music = section(t('Music'), ['music','credits']);
   const artists = stop(SITES.crossroads + '/artists.html#view-' + (large ? 'seniors' : 'adults'), t('Artists'));
@@ -158,7 +163,14 @@ export function groupNavigation(nav, route, close) {
   if (tools) settings.append(tools);
   nav.replaceChildren(heading);
   if (ages) nav.append(ages);
-  nav.append(play, discover, games, community, ...(dao ? [council] : []), music, settings, raven);
+  // The order of every menu (scripts/site-menu.mjs), with this game's own settings at the end.
+  const shelves = [play, games, discover, community, ...(dao ? [council] : []), music, raven, settings];
+  nav.append(...shelves);
+  for (const a of /** @type {NodeListOf<HTMLAnchorElement>} */ (nav.querySelectorAll('.drawer-section > a:not(:has(.scene-badge))'))) {
+    const picture = label(pictureOf(a));
+    picture.className = 'nav-icon'; picture.setAttribute('aria-hidden', 'true');
+    a.prepend(picture);
+  }
   // A page jump closes the drawer. An already-current link must also restore focus.
   nav.onclick = (event) => {
     const a = event.target instanceof Element && event.target.closest('a');

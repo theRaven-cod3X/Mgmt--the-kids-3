@@ -4,7 +4,7 @@
 import { preferredLanguages } from './boot.js';
 import { LANGUAGES, RTL_LANGUAGES } from './config.js';
 import { el } from './elements.js';
-import { baseLanguage, isAnimal, loadLanguage, plain, setLanguage, switchLanguage } from './speak.js';
+import { baseLanguage, isAnimal, loadLanguage, plain, setLanguage, switchLanguage, translateMenus } from './speak.js';
 import { SENATE_WORDS, senateParts, senatorParts } from './senate.js';
 import { applyReadingView } from './views.js';
 
@@ -15,28 +15,6 @@ function toDom(part) {
   for (const [k, v] of Object.entries(part.attrs)) node.setAttribute(k, v);
   node.append(...part.kids.map(toDom));
   return node;
-}
-
-/** English text of each menu label, read once from the static page so that every change starts from English. */
-const english = new WeakMap();
-/** Draw the shared header, the places and their whole list and the reading-size menu in the chosen language. Emoji and the brand stay as they are;
- * a label without a translation keeps its English. Links, focus and the open state of each menu are untouched. */
-function translateMenus() {
-  for (const root of document.querySelectorAll('.demo-top .demo-more, .pip-sites, .views')) {
-    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    for (let node = /** @type {Text | null} */ (walk.nextNode()); node; node = /** @type {Text | null} */ (walk.nextNode())) {
-      if (!english.has(node)) english.set(node, node.data);
-      const source = english.get(node);
-      // Keep a leading emoji or mark and the spacing as they are; translate only the words.
-      const [, lead, words, tail] = /^([^\p{L}\p{N}]*)([\s\S]*?)(\s*)$/u.exec(source || '') || [];
-      if (!words) continue;
-      node.data = lead + plain(words) + tail;
-    }
-    for (const labelled of root.querySelectorAll('[aria-label]')) {
-      if (!english.has(labelled)) english.set(labelled, labelled.getAttribute('aria-label'));
-      labelled.setAttribute('aria-label', plain(english.get(labelled)));
-    }
-  }
 }
 
 const main = document.getElementById('senate-main');
@@ -74,7 +52,7 @@ if (main && picker instanceof HTMLSelectElement) {
       to.searchParams.set('lang', lang);
       link.href = to.href;
     }
-    translateMenus();
+    translateMenus('.demo-top .demo-more, .pip-sites, .views');
     applyReadingView();
   };
   // The page is already readable in English, so a language that cannot be fetched leaves it as it is.

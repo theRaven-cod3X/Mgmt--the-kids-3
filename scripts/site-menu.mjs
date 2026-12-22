@@ -1,3 +1,4 @@
+import { menuIcon } from './menu-icons.mjs';
 // Render public destinations at authoring time. No account, query or invitation
 // is needed to show the same stops in a new tab or with scripting disabled.
 // Five stops are one press away. The sixth opens the whole list, a plain popover that needs no script.
@@ -10,10 +11,10 @@ const paths = {
   menu: 'M4 6h16M4 12h16M4 18h16',
 };
 
-/** @typedef {[string, string]} Entry A name and its address. */
-/** @typedef {{name: string, links: Entry[], numbered?: boolean}} Shelf */
+/** @typedef {[string, string, string?]} Entry A name, its address and, for a game, the name of its drawing. */
+/** @typedef {{name: string, links: Entry[]}} Shelf */
 
-/** The games of public/scene-games.js in their own order. A test compares the two. @type {Entry[]} */
+/** The games of public/scene-games.js in their own order. A test compares the two. @type {[string, string][]} */
 export const GAMES = [
   ['stars', 'Star trail'], ['rocket', 'Rocket workshop'], ['flight', 'Meteor flight'], ['ai', 'AI alignment quiz'],
   ['music', 'Window melody'], ['family', '2+1 family alignment quiz'], ['pairs', 'Matching pairs'], ['falling', 'Falling Garden'],
@@ -29,16 +30,22 @@ const rel = href => href.startsWith('https://') ? ' rel="noreferrer"' : '';
 const drawing = path => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
 
 /** The sixth stop and the list behind it. All on one line, without a nested nav, so a page can be refreshed in place.
- * @param {string} id @param {Shelf[]} shelves @param {string} [picture] */
-export function menuStop(id, shelves, picture = drawing(paths.menu)) {
-  const lists = shelves.map(({ name, links, numbered }) => {
-    const entries = links.map(([text, href], i) => `<a href="${href}"${rel(href)}>${numbered ? `<i aria-hidden="true">${i + 1}</i>` : ''}<span>${esc(text)}</span></a>`);
-    return `<div class="pip-shelf${numbered ? ' pip-games' : ''}" role="group" aria-label="${esc(name)}"><b aria-hidden="true">${esc(name)}</b>${entries.join('')}</div>`;
+ * Every menu, here, in the game (public/stage.js) and on Mars (crossroads/shell.js), has the same shelves in the same order:
+ * Play, All of Pip’s games, Discover, Community, DAO, Music, Raven. A site leaves out what its visitors may not see.
+ * @param {string} id @param {Shelf[]} shelves */
+export function menuStop(id, shelves) {
+  const lists = shelves.map(({ name, links }) => {
+    const entries = links.map(([text, href, game]) => `<a href="${href}"${rel(href)}>${menuIcon(text, game)}<span>${esc(text)}</span></a>`);
+    return `<div class="pip-shelf${links[0][2] ? ' pip-games' : ''}" role="group" aria-label="${esc(name)}"><b aria-hidden="true">${esc(name)}</b>${entries.join('')}</div>`;
   });
-  return `<button type="button" class="pip-menu-open" popovertarget="${id}">${picture}<span>Menu</span></button>`
+  return `<button type="button" class="pip-menu-open" popovertarget="${id}">${drawing(paths.menu)}<span>Menu</span></button>`
     + `<div popover class="pip-menu" id="${id}" role="dialog" aria-label="Menu"><div class="pip-menu-top"><strong aria-hidden="true">Menu</strong>`
     + `<button type="button" popovertarget="${id}" popovertargetaction="hide" aria-label="Close menu">${drawing('M6 6l12 12M18 6L6 18')}</button></div>${lists.join('')}</div>`;
 }
+
+/** The game's own list for the adults' bookshop, whose menu is drawn by crossroads/shell.js. */
+export const gameList = () => '<template id="game-list">' + GAMES.map(([id, name]) =>
+  `<a href="https://gameoflife.digital/#game-${id}" rel="noreferrer">${menuIcon(name, id)}<span>${esc(name)}</span></a>`).join('') + '</template>';
 
 /** @param {'forum'|'wiki'|'raven'|'dao'|'guides'|'office'|'community'|'books'|'chamber'} page @param {boolean} [large] */
 export function siteMenu(page, large = false) {
@@ -52,6 +59,9 @@ export function siteMenu(page, large = false) {
   const at = (name, hash = '') => base + name + '.html' + query + hash;
   /** @param {string} id A section of the DAO page */
   const dao = id => page === 'dao' ? '#' + id : at('dao', '#' + id);
+  const view = large ? 'seniors' : 'adults';
+  /** @param {string} file A page on Mars, in this reading view */
+  const mars = file => 'https://malign.io/' + file + '.html#view-' + view;
   /** @type {Array<[keyof typeof paths, string, string]>} */
   const links = [
     ['games', 'Games', at('index', '#games')],
@@ -63,14 +73,14 @@ export function siteMenu(page, large = false) {
   /** @type {Shelf[]} */
   const shelves = [
     { name: 'Play', links: [['Home', at('index', '#home')], ['Pip’s games', at('index', '#games')], ['Gallery', at('index', '#gallery')], ['Leaderboard', at('index', '#leaderboard')], ['How to play', at('index', '#howto')]] },
-    { name: 'All of Pip’s games', numbered: true, links: GAMES.map(([id, name]) => [name, at('index', '#game-' + id)]) },
-    { name: 'The DAO', links: [['Overview', dao('overview')], ['DAO chamber', at('chamber')], ['The Senate', at('senate')], ['The patrons', at('patrons')],
+    { name: 'All of Pip’s games', links: GAMES.map(([id, name]) => [name, at('index', '#game-' + id), id]) },
+    { name: 'Discover', links: [['Mars', 'https://malign.io/#' + view], ['Map', 'https://malign.io/map.html#' + view], ['Balanced Family', mars('family')],
+      ['Books', at('books')], ['Bookshop', 'https://shop.gameoflife.digital/' + query], ['Book codes', at('codes')], ['Project guides', at('project-guides')]] },
+    { name: 'Community', links: [['Community', at('community')], ['Forum', base + 'forum.html' + reading], ['Wiki', base + 'wiki.html' + reading],
+      ['Unsung Heroes', mars('heroes')], ['The muses', mars('muses')], ['Support', at('support')]] },
+    { name: 'DAO', links: [['Overview', dao('overview')], ['DAO chamber', at('chamber')], ['The Senate', at('senate')], ['The patrons', at('patrons')],
       ['Treasury', dao('treasury')], ['Wallet', dao('wallet')], ['Pip’s office', at('office')]] },
-    { name: 'Community and reading', links: [['Community', at('community')], ['Forum', base + 'forum.html' + reading], ['Wiki', base + 'wiki.html' + reading], ['Books', at('books')],
-      ['Bookshop', 'https://shop.gameoflife.digital/' + query], ['Book codes', at('codes')], ['Project guides', at('project-guides')], ['Support', at('support')]] },
-    { name: 'Pip’s other places', links: [['Mars', 'https://malign.io/#' + (large ? 'seniors' : 'adults')], ['Pip’s map', 'https://malign.io/map.html#' + (large ? 'seniors' : 'adults')],
-      ...[['Heart and Soul', 'music'], ['Unsung Heroes', 'heroes'], ['The muses', 'muses'], ['Balanced Family', 'family']]
-        .map(([name, file]) => /** @type {Entry} */ ([name, 'https://malign.io/' + file + '.html#view-' + (large ? 'seniors' : 'adults')]))] },
+    { name: 'Music', links: [['Heart and Soul', mars('music')], ['Artists', mars('artists')]] },
     { name: 'Raven', links: [['Project map', away ? './' : raven + '#' + section], ['Roadmap', (away ? '' : raven) + 'roadmap.html'], ['About the author', (away ? '' : raven) + 'author.html']] },
   ];
   const entries = links.map(([key, text, href]) =>

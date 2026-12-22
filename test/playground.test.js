@@ -109,6 +109,9 @@ test('these pages keep nothing and send nothing', () => {
       if (mapLinks[name]?.includes(address)) {
         assert.equal(text.slice(m.index - 3, m.index), '<a ', name);
         assert.ok(text.slice(m.index).split('>')[0].includes('rel="noreferrer"'));
+      } else if (name === 'shop-adults/catalogue.html' && /^https:\/\/gameoflife\.digital\/#game-[a-z]+$/.test(address)) {
+        // the adults' bookshop lists the game's own games; no other page here may
+        assert.match(text.slice(m.index - 3).split('>')[0], /^<a .*rel="noreferrer"/);
       } else if (/^https?:/.test(address)) assert.ok(ALLOWED.includes(address), `${name} points at ${address}`);
       else assert.doesNotMatch(address, /^\/\/|^data:text|^javascript:/i, `${name}: ${address}`);
     }

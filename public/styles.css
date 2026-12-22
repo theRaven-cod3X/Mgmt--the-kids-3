@@ -1693,8 +1693,6 @@ main#view.view-friends {
 .privacy-contact { font-weight: 700; }
 .report-receipts li { font-variant-numeric: tabular-nums; }
 
-/* The menu: a little picture before every page's name. */
-.nav-icon { flex: none; width: 30px; margin-inline-end: 10px; font-size: 20px; line-height: 1; text-align: center; font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; font-weight: 400; }
 /* One green thing at a time. A long page has New game in its bar, so a button inside the page is drawn plain. */
 #view.long .btn.primary { background: var(--paper); border: 2px solid var(--ink); color: var(--ink); box-shadow: none; }
 #view.long .btn.primary:hover { color: var(--ink); background: var(--sand); }

@@ -71,7 +71,7 @@ async function visit(browser, base, locale, width, height, slow = false) {
         const box = node.getBoundingClientRect();
         const middle = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
         return { close: node.matches('#nav .drawer-close'), inMenu: !!node.closest('#nav'),
-          raven: !!node.closest('.drawer-raven'), visible: node.contains(middle) };
+          raven: !!node.closest('[aria-label="Raven"]'), visible: node.contains(middle) };
       });
       if (current.close) break;
       assert.ok(current.inMenu && current.visible, 'focused menu item must clear the sticky header');

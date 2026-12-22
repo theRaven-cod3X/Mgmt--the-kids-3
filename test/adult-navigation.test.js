@@ -91,7 +91,7 @@ test('the two no-script headers keep the map island, Raven topic and roadmap in 
     for (const [, mode, html] of headers) {
       const slow = mode === 'large', topic = page === 'forum' ? '#community' : '#guide';
       assert.ok(html.includes('href="' + island(slow) + '" rel="noreferrer">🗺️ Pip’s map</a>'));
-      const raven = html.match(/<a href="([^"]+)" rel="noreferrer"><span>Project map<\/span><\/a>/);
+      const raven = html.match(/<a href="([^"]+)" rel="noreferrer"><i aria-hidden="true">[^<]+<\/i><span>Project map<\/span><\/a>/);
       assert.equal(raven?.[1], project(slow) + topic);
       assert.ok(html.includes('href="' + roadmapUrl(slow) + '" rel="noreferrer">Roadmap</a>'));
       assert.equal(html.match(/aria-current="page"/g).length, 1);

@@ -153,8 +153,8 @@
 .vn-hud .vn-explore { background: var(--vn-gold); border-color: var(--vn-busy); color: #1E2A44; }
 .vn-hud :is(a, button):hover { border-color: currentColor; }
 @media (prefers-reduced-motion:no-preference) and (hover:hover) {
-  body:not(.vn-larger) :is(.vn-hud .vn-symbol, .vn-stops a > span[aria-hidden]) { transition: translate .15s, rotate .15s; }
-  body:not(.vn-larger) :is(.vn-hud > :hover .vn-symbol, .vn-stops a:hover > span[aria-hidden]) { translate: 0 -2px; rotate: -5deg; }
+  body:not(.vn-larger) :is(.vn-hud .vn-symbol, .vn-stops a > .vn-game) { transition: translate .15s, rotate .15s; }
+  body:not(.vn-larger) :is(.vn-hud > :hover .vn-symbol, .vn-stops a:hover > .vn-game) { translate: 0 -2px; rotate: -5deg; }
   body:not(.vn-larger) .vn-hud .vn-back:hover .vn-symbol { translate: -3px 0; rotate: 0deg; }
 }
 .vn-back:dir(rtl) .vn-symbol { transform: scaleX(-1); }
@@ -213,46 +213,32 @@
 }
 html { scroll-padding-block: calc(var(--vn-top) + 8px) calc(var(--vn-hud) + 8px); }
 
-/* Explore reuses the site's map links. Only the current stop carries Pip's ship. */
-.vn-view .vn-places { display: grid; gap: 16px; margin: 0; }
+/* The menu reuses the site's map links. Its shelves, order and little pictures are those of the game and of Raven (scripts/site-menu.css). */
+.vn-view .vn-places { display: grid; gap: 20px; margin: 0; }
 .vn-view [hidden] { display: none; }
-.vn-stops { min-width: 0; }
+.vn-stops { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.4rem), 1fr)); align-content: start; gap: 8px; min-width: 0; }
 .vn-guide { display: block; font-size: max(.875rem,.875em); font-weight: 600; margin-top: .18em; color: var(--vn-soft); }
 [aria-current] .vn-guide { color: inherit; }
-@media (min-width: 40rem) {
-  /* Five cards use the whole row. Other groups keep the common three columns. */
-  body:not(.vn-larger) .vn-stops:has(> a:nth-child(6):last-child) { grid-template-columns: repeat(6,minmax(0,1fr)); }
-  body:not(.vn-larger) .vn-stops:has(> a:nth-child(6):last-child) > a { grid-column: span 2; }
-  body:not(.vn-larger) .vn-stops:has(> a:nth-child(6):last-child) > a:nth-last-child(-n+2) { grid-column: span 3; }
-}
 .vn-stops > a { min-width: 0; }
 .vn-view .vn-places a { box-sizing: border-box; }
-@media (width < 40rem) {
-  .vn-stops > a:nth-child(even):last-child { grid-column:1/-1; }
-}
+@media (min-width: 721px) { .vn-stops { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .vn-stops h3 {
-  display: flex; align-items: center; gap: 10px; grid-column: 1 / -1; margin: 0;
-  color: var(--vn-soft); font: inherit; font-size: .9375rem; font-weight: 800;
+  grid-column: 1 / -1; margin: 0; padding: 0 2px 6px; background: var(--pl-dots) 0 100% / 100% 4px no-repeat;
+  color: var(--pl-hue); font: 400 1.25rem/1.2 var(--rv-title); text-align: start;
 }
-.vn-stops h3::after { content: ''; flex: 1; border-top: 2px dotted var(--vn-gold); }
 .vn-view .vn-places a {
-  display: flex; align-items: center; gap: 8px; padding: 8px 10px; min-height: 50px;
+  display: flex; align-items: center; gap: 10px; padding: 7px 10px 7px 8px; min-height: 52px;
   color: var(--vn-ink); background: var(--vn-paper); border: 2px solid var(--vn-ink); border-radius: 14px;
-  font-weight: 800; font-size: .96875rem; line-height: 1.2; text-decoration: none; overflow-wrap: anywhere;
+  font-weight: 700; font-size: 1rem; line-height: 1.25; text-decoration: none; overflow-wrap: anywhere; hyphens: auto;
 }
 .vn-view .vn-places a::before { display: none; }
-.vn-stops [aria-hidden] { flex: none; width: 24px; text-align: center; font-size: 1.125rem; }
-.vn-places .vn-here { width: 28px; height: 24px; overflow: visible; }
 .vn-view .vn-places a:hover { background: var(--vn-sand); }
 .vn-view .vn-places a[aria-current] { background: var(--vn-ink); color: var(--vn-marble); }
 .vn-larger .vn-stops { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.vn-larger .vn-view .vn-stops > a:nth-child(even):last-child { grid-column: 1 / -1; }
 .vn-larger .vn-places a { font-size: 1.125rem; min-height: 56px; }
 @media (max-width: 360px) {
-  .vn-stops { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .vn-view .vn-places a { gap: 4px; padding-inline: 6px; font-size: .875rem; }
+  .vn-view .vn-places a { gap: 7px; padding-inline: 6px 4px; font-size: .9rem; }
 }
-@media (prefers-reduced-motion: no-preference) { .vn-here { animation: vn-hover 2.2s ease-in-out infinite; } }
 @keyframes vn-hover { 50% { transform: translateY(-3px) rotate(-4deg); } }
 
 /* The credits roll */
@@ -514,7 +500,7 @@ main:focus { outline: none; }
 .vn-larger :is(.vn-places a, .vn-age, .vn-choose, .vn-view-age small, .vn-view-to, .vn-crumbs) { font-size: 1.0625rem; }
 .vn-larger :is(.vn-places a, .vn-age, .vn-choose, .vn-view-open) { min-height: 48px; }
 .vn-larger .vn-theme { width: 48px; height: 48px; }
-.vn-larger :is(.vn-wave, .vn-warp, .vn-here, .vn-view) { animation: none; }
+.vn-larger :is(.vn-wave, .vn-warp, .vn-view) { animation: none; }
 .vn-larger :is(.j-main, .page) { font-size: 1.3rem; line-height: 1.6; }
 .vn-larger :is(.book-list a, .m-stops a, .m-also a) { min-height: 48px; }
 .vn-larger :is(.book-list a, .m-stops small, .h-also a, .m-also a) { font-size: 1.125rem; }
@@ -816,18 +802,23 @@ body.rv.rv .vn-view :is(.vn-places a, .vn-view-age, .vn-view-close):focus-visibl
 body.rv.rv .vn-view :is(.vn-places a, .vn-view-age, .vn-view-close):hover { background: var(--rv-raise); }
 body.rv.rv .vn-view :is(.vn-places a, .vn-view-age)[aria-current] { background: var(--rv-here); color: var(--rv-ink); border-color: var(--rv-here); }
 body.rv.rv .vn-view .vn-view-age[aria-current] :is(b, small, .vn-view-to) { color: var(--rv-ink); }
-body.rv.rv .vn-stops h3 { color: var(--rv-gold); font-size: 1.08rem; } body.rv.rv .vn-stops h3::after { display: none; }
-/* The whole list of little games: a picture and a name for each, two to a row. */
-.vn-stops .vn-game { display: grid; place-items: center; width: 40px; height: 40px; background: #1d2449; clip-path: var(--pl-steps); --pl-step: 2px; }
-.vn-game svg { width: 32px; height: 32px; }
-body.rv.rv .vn-play > a { min-height: 56px; }
+/* Every link has its little picture in a stepped square: dark behind a game's own drawing, pale behind a place's. */
+.vn-stops .vn-game { flex: none; display: grid; place-items: center; width: 38px; height: 38px; font-size: 21px; line-height: 1; background: #1d2449; clip-path: var(--pl-steps); --pl-step: 2px; }
+.vn-stops .vn-game:not(:has(svg)) { background: #B9C0F0; }
+.vn-game svg { width: 30px; height: 30px; }
+@media (max-width: 360px) { .vn-stops .vn-game { width: 32px; height: 32px; font-size: 18px; } .vn-game svg { width: 26px; height: 26px; } }
+body.rv.rv .vn-view .vn-view-close { display: grid; place-items: center; width: 50px; height: 50px; min-height: 0; padding: 0; }
+body.rv.rv .vn-view:has(> .vn-places:not([hidden])) .vn-view-title { font-size: 2rem; line-height: 1.1; }
+body.rv.rv .vn-view .vn-view-close svg { width: 24px; height: 24px; }
 body.rv.rv .vn-view .vn-places { gap: 22px; padding-bottom: 14px; }
-/* On a computer the places and the games stand side by side, so nearly everything is seen at once. */
-@media (min-width: 64rem) {
-  body.rv:not(.vn-larger) .vn-view:has(> .vn-places:not([hidden])) { max-width: 1180px; }
-  body.rv:not(.vn-larger) .vn-view .vn-places { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; align-items: start; grid-auto-rows: max-content; }
-  body.rv:not(.vn-larger) .vn-places > .vn-play { grid-area: 1 / 2 / span 4; }
-  body.rv:not(.vn-larger) .vn-places > .vn-play { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* On a computer three shelves stand side by side and the games take the room of two. */
+@media (min-width: 721px) { body.rv .vn-view:has(> .vn-places:not([hidden])) { max-width: 1180px; } }
+@media (min-width: 1001px) {
+  body.rv:not(.vn-larger) .vn-view .vn-places { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 26px; }
+  body.rv:not(.vn-larger) .vn-places > .vn-stops { grid-column: span 4; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.rv:not(.vn-larger) .vn-places > :is(.vn-play, .vn-stops:last-child) { grid-column: span 8; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  /* Without the DAO there is one shelf fewer, so the last one takes the whole row. */
+  body.rv:not(.vn-larger) .vn-places:not(:has(> .vn-stops ~ .vn-stops ~ .vn-stops ~ .vn-stops ~ .vn-stops ~ .vn-stops ~ .vn-stops)) > .vn-stops:last-child { grid-column: 1 / -1; }
 }
 @media (forced-colors: active) {
   .vn-stopbar a[aria-current] { outline: 3px solid Highlight; outline-offset: -3px; }

@@ -1,9 +1,9 @@
 // A fresh visit on the adult origin. No saved players, browser storage or wallet
 // connection on arrival. The server verifies both membership and the current round.
 import { LANGUAGES, RTL_LANGUAGES } from './config.js';
-import { t, loadLanguage, setLanguage, switchLanguage, language, isAnimal } from './speak.js';
+import { t, loadLanguage, setLanguage, switchLanguage, language, isAnimal, translateMenus } from './speak.js';
 import { adultVisit } from './gate.js';
-import { roadmapUrl } from './views.js';
+import { roadmapUrl, seniorLink } from './views.js';
 import { SEATS, RULES } from './governance.js';
 import { api } from './api.js';
 import { createDeskAuth, hasMetaMask } from './chamber-auth.js';
@@ -18,6 +18,8 @@ const mast = find('mast'), nav = find('rooms'), main = find('chamber'), foot = f
 const notice = find('notice'), review = /** @type {HTMLDialogElement} */ (find('review'));
 const slow = new URLSearchParams(location.search).get('slow') === '1';
 const suffix = slow ? '?slow=1' : '';
+// The shared menu arrives as plain links; the larger view keeps to its own pages.
+if (slow) for (const a of /** @type {NodeListOf<HTMLAnchorElement>} */ (document.querySelectorAll('.pip-sites a'))) a.href = seniorLink(new URL(a.href), location.origin);
 const charter = 'dao/the-dao-book.pdf';
 /** @type {Record<string,string>} */
 const rooms = { desk:'Overview', assembly:'Assembly', senate:'Senate', motions:'Motions', imperator:'Imperátor', account:'My desk' };
@@ -147,6 +149,7 @@ function chrome() {
     if (data) controls.append(data.me ? button(t('Sign out'),()=>lock(false)) : link('#account','btn',t('Sign in')));
   }
   mast.replaceChildren(el('div','frame between',link('./'+suffix,'brand',icon('senate'),'PIP THE BOT LLM',el('span','','DAO')),controls));
+  translateMenus('.pip-sites');
   nav.hidden = !visit();
   if (!nav.hidden) {
     nav.setAttribute('aria-label',t('DAO chamber'));

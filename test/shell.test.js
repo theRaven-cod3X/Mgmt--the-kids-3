@@ -159,7 +159,8 @@ test('the view drawer: the four ages at the bottom of every page, each leading t
 test('Explore groups every existing map link once and keeps the age chooser out of the tab order', () => {
   const shell = read('crossroads/shell.js');
   const groups = shell.slice(shell.indexOf('const groups = ['), shell.indexOf('];', shell.indexOf('const groups = [')));
-  const stops = [...groups.matchAll(/'([^']+)'/g)].map(([, name]) => name);
+  // Only the links in each list count, not its heading: Community is both.
+  const stops = [...groups.matchAll(/, \[([^\]]*)\]\]/g)].flatMap(([, list]) => [...list.matchAll(/'([^']+)'/g)].map(([, name]) => name));
   const maps = ['kids', 'teens', 'kids-talk', 'teens-talk', 'pip-books', 'community', 'shop', 'ideas'].map((file) => 'playground/' + file + '.html');
   for (const file of [...maps, 'shop-adults/catalogue.html']) {
     const map = read(file).split('<nav class="map"')[1].split('</nav>')[0];

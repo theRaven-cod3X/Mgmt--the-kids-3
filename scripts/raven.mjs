@@ -40,11 +40,17 @@ function places(site) {
     return `<a href="${stop.href}" rel="noreferrer">${icon(stop.icon || key)}<span>${esc(stop.name)}</span></a>`;
   });
   /** @type {import('./site-menu.mjs').Entry[]} */
-  const games = LITTLE_GAMES.map(game => [game.name, site.view === 'teens' && game.teens || game.href]);
+  const games = LITTLE_GAMES.map(game => [game.name, site.view === 'teens' && game.teens || game.href, game.picture]);
+  /** This edition's own stops, in the shelf every menu keeps them in. @param {string[]} keys @returns {import('./site-menu.mjs').Entry[]} */
+  const own = keys => keys.filter(key => site.stops.includes(key)).map(key => [stopFor(site, key).name, stopFor(site, key).href]);
+  /** @type {import('./site-menu.mjs').Shelf[]} */
   const shelves = [
-    { name: 'All of Pip’s games', numbered: true, links: games },
-    ...shelvesFor(site).map(shelf => ({ name: shelf.name, links: shelf.stops.map(key => /** @type {import('./site-menu.mjs').Entry} */ ([stopFor(site, key).name, stopFor(site, key).href])) })),
-    { name: 'Raven', links: /** @type {import('./site-menu.mjs').Entry[]} */ ([...pages.map(([, label, href]) => [label, href]), [site.name, site.home],
+    { name: 'Play', links: own(['garden', 'workshop', 'puzzles', 'animals', 'family']) },
+    { name: 'All of Pip’s games', links: games },
+    { name: 'Discover', links: [['Mars', 'https://malign.io/'], ['Map', 'https://malign.io/map.html' + (site.view ? '#' + site.view : '')], ...own(['books', 'ideas'])] },
+    { name: 'Community', links: [['Community', mars(site, 'community')], ...own(['talk', 'heroes']), ['The muses', mars(site, 'muses')]] },
+    { name: 'Music', links: [...own(['music']), ['Artists', mars(site, 'artists')]] },
+    { name: 'Raven', links: /** @type {import('./site-menu.mjs').Entry[]} */ ([...pages.map(([, label, href]) => [label, href]),
       ...otherMaps(site).map(other => [other.name + ' map', `https://${other.host}/`])]) },
   ];
   return `<nav class="pip-sites tw:grid tw:grid-cols-6 tw:gap-1" aria-label="Pip’s places">${links.join('')}${menuStop('pip-menu', shelves)}</nav>`;
