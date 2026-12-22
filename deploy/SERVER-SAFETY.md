@@ -89,7 +89,7 @@ Good to know:
 
 - Copies older than 13 days are deleted at every run, because what a player erased must be gone everywhere after two weeks. If you stop the nightly run, or lose the server, delete the old copies at the storage yourself.
 - The server can delete copies at the storage, so an intruder on the server could too. If your storage can keep its own snapshots, let it keep them for at most a week.
-- `/etc/game/game.env` is not in any copy. It holds the server's secrets, and an old database is worth little without it: [save it separately](HOSTINGER.md#save-the-secrets-file-this-matters-more-than-it-looks).
+- `/etc/game/game.env` is not in any copy. It holds the server's secrets, and an old database is worth little without it: [save it separately](SECRETS.md#save-a-copy).
 - The storage company now holds locked personal data. The privacy notice has to name it before you start.
 
 ## 4. A warning when a backup fails

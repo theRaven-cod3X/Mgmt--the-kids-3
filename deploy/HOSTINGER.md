@@ -793,6 +793,9 @@ Transfer the file over a verified SSH connection directly into encrypted offline
 access restricted to the owner. Refresh the backup after each settings change. Keep separate recovery
 instructions for external credentials. Never print the file or send its contents to support.
 
+[Every secret, by name](SECRETS.md) has the command that locks such a copy, and the one that puts it back on a
+new server.
+
 ### Putting a backup back
 
 Only when the data is damaged or lost. Everything played since that backup is gone afterwards.
