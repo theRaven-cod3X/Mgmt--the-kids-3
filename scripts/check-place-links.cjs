@@ -129,9 +129,11 @@ async function checkJourney(page) {
       assert.equal(page.url(), way + '#stage-' + id);
       assert.ok(await active.evaluate(node => {
         const { top, bottom } = node.getBoundingClientRect();
+        // A wide screen has its places in the top bar, so nothing covers the foot of the page.
+        const foot = document.querySelector('.vn-hud').getBoundingClientRect();
         return top >= document.querySelector('.vn-top').getBoundingClientRect().bottom &&
-          bottom <= document.querySelector('.vn-hud').getBoundingClientRect().top;
-      }), id + ' behind a bar');
+          bottom <= (foot.height ? foot.top : innerHeight);
+      }), id + ' behind a bar at ' + width);
       await page.locator('#stage-' + id + ' .st-return').press('Enter');
       await page.locator('#stop-' + id + ':focus').waitFor();
       assert.equal(page.url(), way + '#stop-' + id);
@@ -248,7 +250,8 @@ async function run() {
     // display preference and the link to the garden without flying again.
     await page.goto('https://malign.me/');
     await page.clock.runFor(450);
-    await page.locator('.vn-music').press('Enter');
+    await explore(page);
+    await stop(page, 'Music').press('Enter');
     assert.equal(await page.locator('.vn-port-start').textContent(), '🌱');
     assert.equal(await page.locator('.vn-port-end').textContent(), '🎵');
     const landed = page.waitForURL(u => u.hostname === 'malign.io' && u.pathname === '/music.html');
@@ -263,10 +266,11 @@ async function run() {
     assert.equal(await page.locator('body.vn-arriving').count(), 0);
     await page.reload();
     assert.equal(await page.locator('body.vn-arriving').count(), 0);
-    assert.equal(await href(page.locator('.vn-back')), 'https://malign.me/');
+    assert.equal(await href(page.locator('.vn-crumbs a').last()), 'https://malign.me/');
     await page.goBack();
     assert.equal(page.url(), 'https://malign.me/');
-    await page.locator('.vn-music').press('Enter');
+    await explore(page);
+    await stop(page, 'Music').press('Enter');
     await page.keyboard.press('Tab');
     await page.clock.runFor(300);
     assert.equal(page.url(), 'https://malign.me/', 'a second action cancels a pending flight');
@@ -280,7 +284,7 @@ async function run() {
     await checkDrawer(page, common, '');
     for (const [age, suffix] of [['kids', 'me'], ['teens', 'tech'], ['adults', 'io'], ['seniors', 'io']]) {
       await page.keyboard.press('Escape');
-      await page.locator('.vn-view-open').press('Enter');
+      await page.locator('.vn-choose').press('Enter');
       await page.locator('.vn-view-age[data-age="' + age + '"]').press('Enter');
       await page.waitForURL(music + '#view-' + age);
       const talk = suffix === 'io' ? 'https://malign.io/#' + age + '-talk' : 'https://malign.' + suffix + '/' + age + '-talk.html';
