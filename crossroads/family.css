@@ -218,7 +218,7 @@ body.rv.rv[data-page="family"] details { background: var(--pl-raise); }
 .family-game .choice button:lang(de) { overflow-wrap: anywhere; }
 /* On a phone the names stay on one line, so the hearts given and received are never behind the card. */
 @media (max-width: 649px) {
-  body.rv.rv[data-page="family"] .member h2 { font-size: 1.12rem; }
+  body.rv.rv[data-page="family"] .member h2 { font-size: min(1.12rem, 5.6vw); }
   body.rv.rv[data-page="family"] .member h2:lang(de) { font: 800 .8rem/1.15 Nunito, sans-serif; overflow-wrap: anywhere; }
   body.rv.rv[data-page="family"] .member h2:is(:lang(el), :lang(tl), :lang(vi)) { font-size: .92rem; line-height: 1; }
   #family-board { min-height: calc(2 * clamp(42px, calc(12dvh - 45px), 84px) + 7.6em); }

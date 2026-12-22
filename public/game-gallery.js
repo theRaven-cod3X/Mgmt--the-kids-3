@@ -246,7 +246,7 @@ export function gameGallery({ me, invite, links, detail, reset, stopTile, tile, 
     note.focus();
   }
   const page = el('div', { class: 'column game-gallery' }, [
-    el('header', { class: 'gallery-head tw:grid tw:items-center tw:gap-3 tw:sm:gap-4' }, [el('div', {}, [el('p', { class: 'kicker', text: t('The Game of Life') }), el('h1', { text: t('Gallery') })]), links]),
+    el('header', { class: 'gallery-head tw:grid tw:items-center tw:gap-3 tw:sm:gap-4' }, [el('div', {}, [el('p', { class: 'kicker', text: t('The Game of Life') }), el('h1', { text: t('Gallery') }), el('div', { class: 'pl-land', 'aria-hidden': 'true' })]), links]),
     invitation, filters, detail, note, grid, empty, more,
   ]);
   read(true);

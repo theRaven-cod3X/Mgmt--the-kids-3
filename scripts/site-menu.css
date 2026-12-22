@@ -37,7 +37,7 @@ nav.pip-sites > :is(a, button):focus-visible { outline: 3px solid #fff; outline-
     grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px;
     padding: 4px max(4px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
   }
-  body nav.pip-sites > :is(a, button) { flex-direction: column; gap: 2px; min-height: 53px; padding: 4px 1px; font-size: .8rem; line-height: 1.1; }
+  body nav.pip-sites > :is(a, button) { flex-direction: column; gap: 2px; min-height: 53px; padding: 4px 1px; font-size: min(.8rem, 4vw); line-height: 1.1; }
   /* Raven's own stops have longer names, so each takes the room its name needs. */
   body[data-edition] nav.pip-sites { grid-template-columns: repeat(6, auto); }
   body[data-edition] nav.pip-sites > :is(a, button) { overflow-wrap: normal; white-space: nowrap; }

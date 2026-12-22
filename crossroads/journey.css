@@ -303,3 +303,6 @@ body.rv.rv[data-page="roadmap"] :is(.z-card, .station-card summary, .j-more summ
 body.rv.rv[data-page="roadmap"] .next-game .next-choice { background: var(--pl-well); }
 body.rv.rv[data-page="roadmap"] .j-shortcuts a { border: 0; border-radius: 0; box-shadow: none; clip-path: var(--pl-steps); }
 body.rv.rv[data-page="roadmap"] .j-shortcuts a:focus-visible { outline-offset: -6px; }
+body.rv.rv[data-place] .station-card.is-in-progress { box-shadow: inset 5px 0 0 var(--pl-here); }
+body.rv.rv[data-place] .j-maptitle { font: 400 1.9rem/1.1 'Berkshire Swash', Nunito, sans-serif; }
+body.rv.rv[data-place] .j-maptitle span { font: 700 .95rem/1.4 Nunito, sans-serif; }

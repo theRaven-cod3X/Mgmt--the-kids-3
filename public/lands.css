@@ -23,8 +23,8 @@ body[data-place][data-place] { overflow-x: clip; background: var(--pl-back, var(
 .pl-land::after { content: ""; position: absolute; z-index: -1; inset: auto 0 calc(64 * var(--pl-sq) - 1px); height: 1400px; background: var(--pl-sky); }
 .pl-thumb { display: block; flex: none; width: 74px; height: 74px; background: var(--pl-land) 50% 100% / calc(288 * 2.6px) calc(64 * 2.6px); image-rendering: pixelated; clip-path: var(--pl-steps); }
 body[data-place][data-place] :is(.j-page, main, .page, .frame, header):has(.pl-land) { overflow: visible; }
-body[data-place][data-place] h1:has(+ .pl-land), body[data-place][data-place] :has(+ .pl-land) h1, body[data-place][data-place] .codes-head h1:has(+ .pl-land) { width: 100%; max-width: none; margin: 6px 0 0; color: var(--pl-word); font-size: clamp(2.6rem, 11.5vw, 5.4rem); line-height: 1; text-align: center; text-wrap: balance; overflow-wrap: break-word; }
-body[data-place][data-place] h1:has(+ .pl-land):is(:lang(ar), :lang(bn), :lang(el), :lang(fa), :lang(he), :lang(hi), :lang(ja), :lang(ko), :lang(ro), :lang(ru), :lang(th), :lang(uk), :lang(ur), :lang(vi), :lang(zh)), body[data-place][data-place] :has(+ .pl-land) h1:is(:lang(ar), :lang(bn), :lang(el), :lang(fa), :lang(he), :lang(hi), :lang(ja), :lang(ko), :lang(ro), :lang(ru), :lang(th), :lang(uk), :lang(ur), :lang(vi), :lang(zh)) { font-size: clamp(2.05rem, 9vw, 4rem); line-height: 1.15; }
+body[data-place][data-place] h1:has(+ .pl-land), body[data-place][data-place] :has(+ .pl-land) h1, body[data-place][data-place] .codes-head h1:has(+ .pl-land) { width: 100%; max-width: none; margin: 6px 0 0; color: var(--pl-word); font-size: clamp(min(2.6rem, 15vw), 11.5vw, 5.4rem); line-height: 1; text-align: center; text-wrap: balance; overflow-wrap: break-word; }
+body[data-place][data-place] h1:has(+ .pl-land):is(:lang(ar), :lang(bn), :lang(el), :lang(fa), :lang(he), :lang(hi), :lang(ja), :lang(ko), :lang(ro), :lang(ru), :lang(th), :lang(uk), :lang(ur), :lang(vi), :lang(zh)), body[data-place][data-place] :has(+ .pl-land) h1:is(:lang(ar), :lang(bn), :lang(el), :lang(fa), :lang(he), :lang(hi), :lang(ja), :lang(ko), :lang(ro), :lang(ru), :lang(th), :lang(uk), :lang(ur), :lang(vi), :lang(zh)) { font-size: clamp(min(2.05rem, 12vw), 9vw, 4rem); line-height: 1.15; }
 /* A phone on its side: a title on one line, so the land and the first action are seen too. */
 @media (max-width: 960px) and (max-height: 480px) { body[data-place][data-place] h1:has(+ .pl-land), body[data-place][data-place] :has(+ .pl-land) h1, body[data-place][data-place] .codes-head h1:has(+ .pl-land) { font-size: clamp(1.9rem, 5vw, 2.6rem); } }
 
@@ -42,7 +42,8 @@ body[data-place][data-place] .btn.arrow.next:not(.locked) { background: #1F7A45;
 /* The stepped edge would cut an outer ring, so the ring sits inside, light or dark after its button. */
 body[data-place][data-place] :is(.btn, .toy-stop, .quiet-link, .go-on, .entrance-go, .h-start):focus-visible { outline: 3px solid currentColor; outline-offset: -7px; }
 
-body[data-place][data-place] :is(.h-kicker, .m-kicker, .kicker) { display: block; color: var(--pl-hue); }
+/* These small words can stand on the sky, which is stronger than the ground: a step towards the page's own ink. */
+body[data-place][data-place] :is(.h-kicker, .m-kicker, .kicker) { display: block; color: color-mix(in srgb, var(--pl-hue) 75%, var(--pl-word)); }
 body[data-place][data-place]:where(:has(.pl-land)) :is(.h-kicker, .m-kicker, .kicker) { text-align: center; }
 body[data-place][data-place] :is(.lead, .says, .shop-lead, .a-intro) { max-width: 46ch; color: var(--pl-quiet); font-size: 1.1rem; font-style: normal; line-height: 1.5; text-wrap: pretty; }
 body[data-place][data-place] :is(.season, .now-strip p, .vn-note) { color: var(--pl-quiet); }

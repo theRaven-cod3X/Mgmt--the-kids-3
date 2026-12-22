@@ -171,6 +171,7 @@ function guide() {
         node(target).getAttribute('aria-label')]);
     }));
     document.title = label + ' · Pip DAO';
+    document.body.toggleAttribute('data-room', section !== 'overview');
     if (head) head.textContent = label;
     if (section === 'senate') {
       picker.value = seat.key;
@@ -201,7 +202,8 @@ function guide() {
   show();
   // Initial fragment scrolling can otherwise hide the mobile heading and controls.
   if (location.hash) window.addEventListener('load', () => {
-    if (document.activeElement === head) window.scrollTo(0,0);
+    // Reaching the fragment also takes the focus from the heading, so the page itself can hold it here.
+    if (document.activeElement === head || document.activeElement === document.body) focusHeading();
   }, {once:true});
   setupCouncil();
   setupPilot();

@@ -314,3 +314,6 @@ body[data-place] :is(.patrons, main) .p-hero { flex-direction: column; align-ite
 body[data-place] .patrons .p-kicker + .p-hero { margin-top: 14px; }
 body[data-place] .p-hero > div { width: 100%; }
 body[data-place] .p-crumbs { display: none; }
+body[data-place] .p-hero .p-medal.big { margin-block: 14px 6px; }
+/* A phone on its side: a small medallion, so the name is seen too. */
+@media (max-width: 960px) and (max-height: 480px) { body[data-place] .p-hero .p-medal.big { width: 48px; height: 48px; font-size: 24px; margin-block: 8px 2px; } }

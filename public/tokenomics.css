@@ -8,10 +8,10 @@
 .dk-stage h3{margin-top:22px}.dk-stage[data-shown] h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 body[data-place="mint"]{font-size:1.06rem}
 main.dk{width:100%;max-width:1120px;margin:0 auto;padding:0 18px 40px;container:none}
-.dk-top{display:flex;justify-content:space-between;align-items:center;min-height:60px}
+.dk-top{display:flex;justify-content:space-between;align-items:center;gap:4px 12px;min-height:60px}
 .dk-top a{display:inline-flex;align-items:center;min-height:44px;color:var(--pl-word);text-decoration:none;font-weight:800}
-.dk-brand{gap:8px;font:400 1.2rem 'Berkshire Swash',Nunito,serif}
-.dk-kick{margin-top:10px;text-align:center;color:var(--pl-hue);font-weight:800}
+.dk-top a{white-space:nowrap;font-size:min(1em,4.6vw)}.dk-brand{gap:8px;font:400 min(5vw,1.2rem) 'Berkshire Swash',Nunito,serif}
+.dk-kick{margin-top:10px;text-align:center;color:color-mix(in srgb,var(--pl-hue) 75%,var(--pl-word));font-weight:800}
 .dk h2{font:400 clamp(1.95rem,7.6vw,3.1rem)/1.06 'Berkshire Swash',Nunito,serif;letter-spacing:0;color:var(--pl-word);text-wrap:balance}
 .dk h3{font:400 1.5rem/1.15 'Berkshire Swash',Nunito,serif;letter-spacing:0;color:var(--pl-word)}
 .dk section>p,.dk-words>p{max-width:58ch;margin-top:12px;color:var(--pl-quiet);text-wrap:pretty}
