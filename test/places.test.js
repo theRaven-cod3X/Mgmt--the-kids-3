@@ -208,7 +208,7 @@ test('Pip’s journey: a part for kids first, with no money or chain words, then
   const kidsAt = page.indexOf('<section class="j-kids"'), grownAt = page.indexOf('<section class="j-grown"');
   assert.ok(kidsAt > 0 && grownAt > kidsAt);
   assert.match(page.slice(kidsAt, grownAt), /<h2 class="j-part" id="kids-title">For kids<\/h2>/);
-  assert.match(page.slice(grownAt), /^<section class="j-grown" aria-labelledby="grown-title">\s*<h2 class="j-part" id="grown-title">For grown-ups<\/h2>/);
+  assert.match(page.slice(grownAt), /^<section class="j-grown" aria-labelledby="grown-title" data-grown>\s*<h2 class="j-part" id="grown-title">For grown-ups<\/h2>/);
   for (const id of ['now-title', 'stations-title', 'versions-title', 'calendar-title', 'decisions-title']) assert.ok(page.indexOf(`id="${id}"`) > grownAt, `${id} is for grown-ups`);
   const kids = page.slice(kidsAt, grownAt) + (read('crossroads/journey.js').match(/\$\('kids-say'\)\.textContent = `([^`]+)`/) || ['', ''])[1];
   assert.match(kids, /Pip is a little ghost/);

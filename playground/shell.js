@@ -594,6 +594,12 @@ addEventListener('click', e => {
 const shared = [...document.links]
   .filter((a) => (a.hostname === 'malign.io' || a.hostname === 'malign.shop') && (!a.hash || /^#adults-(earth|music)$/.test(a.hash)) && a.getAttribute('aria-current') !== 'page')
   .map((a) => ({ a, href: a.href }));
+// The parts of a shared page that speak of the DAO, NFTs or the dukát carry data-grown, and shell.css hides them from
+// kids and teenagers. Where nobody has said an age yet they stay hidden too, except on the roadmap, whose part for
+// grown-ups stands under its own heading; a visitor who arrives at one of its stops for kids sees that part alone.
+// A step inside the page (#zodiac) says nothing about age, so it changes nothing.
+const roadmap = page === '/roadmap.html';
+let hideGrown = !roadmap || ['#zodiac', '#next-title', '#kids-help-title'].includes(location.hash);
 function showView() {
   // On Mars a change of view keeps the pending stop. Recompute it after Back and fragment changes.
   const topic = (home && marsTopic(location.hash)) || pageTopic;
@@ -629,6 +635,9 @@ function showView() {
   }
   cls.toggle('vn-larger', age === 'seniors');
   const young = age === 'kids' || age === 'teens';
+  if (age) hideGrown = young;
+  else if (!location.hash) hideGrown = !roadmap;
+  cls.toggle('vn-no-grown', hideGrown);
   const shop = route.querySelector('.vn-shop-label');
   if (shop) shop.textContent = young ? 'Idea box' : 'Shop';
   const now = AGES.find((a) => a.key === age);

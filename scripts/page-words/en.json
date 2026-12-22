@@ -2129,7 +2129,11 @@
  "Earth, blue and green, drawn in cells by Pip the Bot.": [
   "crossroads/muse-gaia.html"
  ],
- "Pip flew all the way from Mars to reach Earth, and he cannot land on his own: Earth is where the whole journey goes. In the DAO’s Charter she is the patron of the Senate’s seat for Earth, climate and environment.": [
+ "Pip flew all the way from Mars to reach Earth, and he cannot land on his own: Earth is where the whole journey goes.": [
+  "crossroads/muse-gaia.html",
+  "crossroads/muses.js"
+ ],
+ "In the DAO’s Charter she is the patron of the Senate’s seat for Earth, climate and environment.": [
   "crossroads/muse-gaia.html",
   "crossroads/muses.js"
  ],
@@ -2137,7 +2141,11 @@
   "crossroads/muse-gaia.html",
   "crossroads/muse-odin.html"
  ],
- "Mother Gaia, the Raven brings you a small ghost. He has flown all the way from Mars and hovers just above your fields, and he cannot land without help. Let him down gently when the players have done their part. In return the game keeps a seat for you in its Senate, and a fifth of every gift plants trees on you.": [
+ "Mother Gaia, the Raven brings you a small ghost. He has flown all the way from Mars and hovers just above your fields, and he cannot land without help. Let him down gently when the players have done their part.": [
+  "crossroads/muse-gaia.html",
+  "crossroads/muses.js"
+ ],
+ "In return the game keeps a seat for you in its Senate, and a fifth of every gift plants trees on you.": [
   "crossroads/muse-gaia.html",
   "crossroads/muses.js"
  ],
@@ -2267,11 +2275,19 @@
  "A red tulip rising from a heart, drawn in cells by Pip the Bot.": [
   "crossroads/muse-slovacko.html"
  ],
- "The dukát’s coin is painted in Slovácko’s manner: a red tulip rising from a heart, green leaves and vines that curl back on themselves, blue rosettes and rows of painted dots. Slovakia is the game’s soul and Czechia its heart, and Slovácko is where the two meet.": [
+ "The dukát’s coin is painted in Slovácko’s manner: a red tulip rising from a heart, green leaves and vines that curl back on themselves, blue rosettes and rows of painted dots.": [
   "crossroads/muse-slovacko.html",
   "crossroads/muses.js"
  ],
- "For Slovácko, for its tulips and its painted walls. The game’s coin wears your ornament, so every dukát carries a little of your spring.": [
+ "Slovakia is the game’s soul and Czechia its heart, and Slovácko is where the two meet.": [
+  "crossroads/muse-slovacko.html",
+  "crossroads/muses.js"
+ ],
+ "For Slovácko, for its tulips and its painted walls.": [
+  "crossroads/muse-slovacko.html",
+  "crossroads/muses.js"
+ ],
+ "The game’s coin wears your ornament, so every dukát carries a little of your spring.": [
   "crossroads/muse-slovacko.html",
   "crossroads/muses.js"
  ],
@@ -3405,7 +3421,10 @@
   "crossroads/journey.js",
   "crossroads/roadmap.html"
  ],
- "The preparation, A0. Stage 06 is finishing: the review is done, and the last fixes go in before the feature freeze on 22 December. Alpha 0.1 opens stage 07 on Christmas Day. The founding term begins on 25 April 2027, and the whole journey ends with the handover on 25 April 2030.": [
+ "Pip’s birthday is 1 January 2027.": [
+  "crossroads/roadmap.html"
+ ],
+ "The preparation, A0. Stage 06 is finishing: the review is done, and the five sites are open early, as a beta. Alpha 0.1 opens stage 07 on Christmas Day. The founding term begins on 25 April 2027, and the whole journey ends with the handover on 25 April 2030.": [
   "crossroads/roadmap.html",
   "crossroads/roadmap.js"
  ],
@@ -3468,7 +3487,7 @@
   "crossroads/roadmap.html",
   "crossroads/roadmap.js"
  ],
- "Finish the registration of gameoflife.digital, and point all five domains at the VPS: an A record for each name and its www.": [
+ "Put the book PDFs on the server after the new release, so that every book link opens.": [
   "crossroads/roadmap.html",
   "crossroads/roadmap.js"
  ],
@@ -3481,14 +3500,6 @@
   "crossroads/roadmap.js"
  ],
  "Create the privacy@gameoflife.digital mailbox that the privacy notice names, and turn on GitHub Discussions with an Ideas category (Settings, General, Features, Discussions): Pip’s shop and the pilot’s feedback both point there.": [
-  "crossroads/roadmap.html",
-  "crossroads/roadmap.js"
- ],
- "The registration of gameoflife.digital is not finished.": [
-  "crossroads/roadmap.html",
-  "crossroads/roadmap.js"
- ],
- "The VPS is not set up yet, so no site is live.": [
   "crossroads/roadmap.html",
   "crossroads/roadmap.js"
  ],
@@ -3831,7 +3842,7 @@
   "crossroads/journey.js",
   "crossroads/roadmap.html"
  ],
- "the registration of gameoflife.digital, the five domains pointing at the VPS, the VPS set up with its one command, the sign-in, bot-check and Pip the Bot keys on the server, the privacy@gameoflife.digital mailbox that the privacy notice names and GitHub Discussions with an Ideas category": [
+ "the sign-in, bot-check and Pip the Bot keys on the server, the privacy@gameoflife.digital mailbox that the privacy notice names and GitHub Discussions with an Ideas category": [
   "crossroads/roadmap.html"
  ],
  "Alpha 0.1 on 25 December 2026; Alpha 0.2 in January 2027 (proposed); to the end of the Year of the Fire Horse, 5 February 2027": [
@@ -4244,15 +4255,6 @@
  "Pegasus": [
   "crossroads/roadmap.js",
   "playground/stations.js"
- ],
- "the registration of gameoflife.digital": [
-  "crossroads/roadmap.js"
- ],
- "the five domains pointing at the VPS": [
-  "crossroads/roadmap.js"
- ],
- "the VPS set up with its one command": [
-  "crossroads/roadmap.js"
  ],
  "the sign-in, bot-check and Pip the Bot keys on the server": [
   "crossroads/roadmap.js"

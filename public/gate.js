@@ -44,6 +44,10 @@ export function ageRoute(route, player, visitingPip) {
   return route;
 }
 
+/** The leaderboard and the gallery are the adults' too: without a player of their own, a guest says the birth year first.
+ * @param {string} route @param {Age | null} player @param {boolean} told */
+export const asksYear = (route, player, told) => ['leaderboard', 'gallery'].includes(route) && !isAdult(player) && !told;
+
 // A self-declaration for this visit only. No stored profile (including old 'young', 16–17
 // and missing age bands), previous session or URL can speak for the person now at the screen.
 // pagehide also runs on the way into the browser's back/forward cache.

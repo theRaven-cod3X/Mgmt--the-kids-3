@@ -131,7 +131,7 @@ const RAW = [
     goal: 'Go live on Christmas Day: the five sites open to everyone, and the first real players heard.',
     deliverable: 'Alpha 0.1 live on 25 December 2026. Alpha 0.2 in January 2027, with what the first players asked for.',
     owner: 'The Founder (domains, server, keys) and the coding agents (fixes)', ownerProvisional: false, dependsOn: ['06'],
-    needs: ['the registration of gameoflife.digital', 'the five domains pointing at the VPS', 'the VPS set up with its one command', 'the sign-in, bot-check and Pip the Bot keys on the server', 'the privacy@gameoflife.digital mailbox that the privacy notice names', 'GitHub Discussions with an Ideas category'],
+    needs: ['the sign-in, bot-check and Pip the Bot keys on the server', 'the privacy@gameoflife.digital mailbox that the privacy notice names', 'GitHub Discussions with an Ideas category'],
     window: { from: '2026-12-25', to: '2027-02-05', text: 'Alpha 0.1 on 25 December 2026; Alpha 0.2 in January 2027 (proposed); to the end of the Year of the Fire Horse, 5 February 2027', provisional: false },
     doneWhen: 'The five domains open over HTTPS, a game is played and shared from a phone on mobile data, and the first players’ feedback is written down and answered in 0.2.',
     status: 'blocked', evidence: ['deploy/HOSTINGER.md', 'ai/HANDOVER.md'], carried: [],
@@ -231,26 +231,27 @@ export const VERSIONS = Object.freeze(RELEASES.map((v) => Object.freeze({ ...v, 
 // It begins on the testnet during the Beta and carries over to the new epoch; it is not restarted there.
 export const FOUNDING_TERM = Object.freeze({ from: '2027-04-25', to: '2030-04-25' });
 
+// Pip's birthday, the day he is born on Earth. The part for kids on malign.io/roadmap.html says it too.
+export const PIP_BORN = '2027-01-01';
+
 // Where the project stands, from the evidence above.
 export const NOW = Object.freeze({
   stage: '06',
-  said: 'The preparation, A0. Stage 06 is finishing: the review is done, and the last fixes go in before the feature freeze on 22 December. Alpha 0.1 opens stage 07 on Christmas Day. The founding term begins on 25 April 2027, and the whole journey ends with the handover on 25 April 2030.',
+  said: 'The preparation, A0. Stage 06 is finishing: the review is done, and the five sites are open early, as a beta. Alpha 0.1 opens stage 07 on Christmas Day. The founding term begins on 25 April 2027, and the whole journey ends with the handover on 25 April 2030.',
 });
 
 /** @typedef {{ who: string, what: string, by: string, provisional: boolean }} Action */
 /** @type {Action[]} */
 const ACTIONS = [
-  { who: 'The Founder', what: 'Finish the registration of gameoflife.digital, and point all five domains at the VPS: an A record for each name and its www.', by: '2026-12-20', provisional: true },
-  { who: 'The Founder, with the coding agent', what: 'Run the one setup command on the VPS, put the sign-in, bot-check and Pip the Bot keys in /etc/game/game.env, and walk the release checklist on two real phones.', by: '2026-12-22', provisional: true },
-  { who: 'The Founder', what: 'Create the privacy@gameoflife.digital mailbox that the privacy notice names, and turn on GitHub Discussions with an Ideas category (Settings, General, Features, Discussions): Pip’s shop and the pilot’s feedback both point there.', by: '2026-12-22', provisional: true },
+  { who: 'The Founder, with the coding agent', what: 'Run the one setup command on the VPS, put the sign-in, bot-check and Pip the Bot keys in /etc/game/game.env, and walk the release checklist on two real phones.', by: '2026-12-23', provisional: true },
+  { who: 'The Founder', what: 'Put the book PDFs on the server after the new release, so that every book link opens.', by: '2026-12-24', provisional: true },
+  { who: 'The Founder', what: 'Create the privacy@gameoflife.digital mailbox that the privacy notice names, and turn on GitHub Discussions with an Ideas category (Settings, General, Features, Discussions): Pip’s shop and the pilot’s feedback both point there.', by: '2026-12-24', provisional: true },
 ];
 export const NEXT_ACTIONS = Object.freeze(ACTIONS.map((a) => Object.freeze(a)));
 
 /** @typedef {{ what: string, blocks: string, owner: string }} Blocker */
 /** @type {Blocker[]} */
 const BLOCKING = [
-  { what: 'The registration of gameoflife.digital is not finished.', blocks: '07', owner: 'The Founder' },
-  { what: 'The VPS is not set up yet, so no site is live.', blocks: '07', owner: 'The Founder' },
   { what: 'The privacy notice names R.P.T.P and privacy@gameoflife.digital, as the GDPR asks (Article 13), but the mailbox does not exist yet. The owner must create it before launch.', blocks: '07', owner: 'The Founder' },
   { what: 'GitHub Discussions is off, so the ideas corner that Pip’s shop sends grown-ups to does not exist yet. The owner must switch it on (Settings, General, Features, Discussions); the coding session could not.', blocks: '07', owner: 'The Founder' },
 ];

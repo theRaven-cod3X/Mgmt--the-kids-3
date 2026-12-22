@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ageDestination, ageRoute, isAdult, setupRoute, reusableSession } from '../public/gate.js';
+import { readFileSync } from 'node:fs';
+import { ageDestination, ageRoute, asksYear, isAdult, setupRoute, reusableSession } from '../public/gate.js';
 import { store } from '../public/store.js';
 
 test('the 13th and 18th birthdays change destinations only after the day itself', () => {
@@ -31,6 +32,28 @@ test('a fragment cannot open chat, donations or an account before the age step o
     assert.equal(ageRoute(route, old, false), 'pip');
   }
   assert.equal(ageRoute('pip', null, false), 'pip', 'refresh of the landing page');
+});
+
+test('a guest says the birth year before the leaderboard and the gallery, once in a visit', () => {
+  for (const route of ['leaderboard', 'gallery']) {
+    assert.equal(asksYear(route, null, false), true, route);
+    assert.equal(asksYear(route, null, true), false, route);
+    assert.equal(asksYear(route, { gate: 'ok', ageGroup: '25-44' }, false), false, route);
+    assert.equal(asksYear(route, { gate: 'ok', ageGroup: '16-17' }, false), true, route);
+  }
+  for (const route of ['home', 'games', 'who', 'learn', 'about', 'pip']) assert.equal(asksYear(route, null, false), false, route);
+});
+
+test('the coin’s pages ask for the birth year, keep nothing, and can be read without scripts', () => {
+  const read = (/** @type {string} */ name) => readFileSync(new URL('../public/' + name, import.meta.url), 'utf8');
+  for (const name of ['tokenomics.html', 'dao.html']) {
+    const page = read(name);
+    assert.match(page, /<body [^>]*>\s*<section class="age-door"/, name + ': the question comes first');
+    assert.match(page, /<script type="module" src="age-door\.js"><\/script>/);
+    assert.match(page, /<noscript><link rel="stylesheet" href="age-door-open\.css"><\/noscript>/);
+  }
+  assert.doesNotMatch(read('age-door.js'), /localStorage|sessionStorage|document\.cookie|fetch\(|\.\/store\.js|\.\/api\.js/);
+  for (const file of ['age-door.js', 'age-door.css', 'age-door-open.css']) assert.ok(read('sw.js').includes(`'${file}'`), file);
 });
 
 test('a jury link requires the current adult, PIN and completed local wallet questions', () => {

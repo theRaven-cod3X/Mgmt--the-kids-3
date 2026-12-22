@@ -10,6 +10,8 @@ import { MUSES } from '../crossroads/muses.js';
 
 /** @param {string} s */
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// A sentence about the DAO or the dukát: shell.js hides it from kids and teenagers.
+const grown = (/** @type {string | undefined} */ s) => (s ? `\n      <p data-grown>${esc(s)}</p>` : '');
 /** @param {{ name: string, title: string, description: string, collection: 'heroes' | 'muses', gallery?: boolean, body: string }} page */
 const page = ({ name, title, description, collection, gallery, body }) => `<!doctype html>
 <html lang="en">
@@ -154,14 +156,14 @@ own.forEach((m) => {
     </figure>
     <section class="h-dedication" aria-labelledby="why-title">
       <h2 id="why-title">Why a muse</h2>
-      <p>${esc(m.why)}</p>
+      <p>${esc(m.why)}</p>${grown(m.whyGrown)}
     </section>
     </div>
     <section class="h-dedication${m.mythic ? ' h-letter' : ''}" aria-labelledby="dedication-title">
       <h2 id="dedication-title">${m.mythic ? 'A letter, from one myth to another' : 'The dedication'}</h2>
-      <p>${esc(m.letter)}</p>\n      <p class="h-from">${m.mythic ? '— the Raven, R.P.T.P 🙏❤️' : '— R.P.T.P 🙏❤️'}</p>
+      <p>${esc(m.letter)}</p>${grown(m.letterGrown)}\n      <p class="h-from">${m.mythic ? '— the Raven, R.P.T.P 🙏❤️' : '— R.P.T.P 🙏❤️'}</p>
     </section>
-${m.also ? `    <p class="h-also"><a href="${m.also[0]}">🏛️ ${esc(m.also[1])}</a></p>\n` : ''}    <nav class="h-bar" aria-label="The muses">
+${m.also ? `    <p class="h-also" data-grown><a href="${m.also[0]}">🏛️ ${esc(m.also[1])}</a></p>\n` : ''}    <nav class="h-bar" aria-label="The muses">
       <a class="h-prev" href="muse-${prev.key}.html" aria-label="Previous · ${esc(prev.who)}"><span aria-hidden="true">‹</span> <b>${esc(prev.who)}</b><small>Previous</small></a>
       <a class="h-all" href="muses.html" aria-label="All the muses"><span aria-hidden="true">✨</span></a>
       <a class="h-next" href="muse-${next.key}.html" aria-label="Next · ${esc(next.who)}"><b>${esc(next.who)}</b><small>Next</small> <span aria-hidden="true">›</span></a>

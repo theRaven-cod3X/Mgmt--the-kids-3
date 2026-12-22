@@ -92,6 +92,13 @@ stations.forEach(({ stage, label }, i) => {
     map.append(Object.assign(svgEl('text', { class: 'lantern-day', x: right ? lx - 9 : lx + 9, y: y + 7, 'text-anchor': right ? 'end' : 'start' }), { textContent: day }));
   }
 });
+// Kids and teenagers (shell.js) see the map without its steps: the cards those lead to are the grown-ups' part.
+function mapSteps() {
+  const young = document.body.classList.contains('vn-no-grown');
+  for (const [id, link] of marks) { if (young) link.removeAttribute('href'); else link.setAttribute('href', `#stage-${id}`); }
+}
+addEventListener('hashchange', mapSteps);
+mapSteps();
 // Pip in his little spaceship, beside the station he has reached, on the side away from its name, tilted down
 // towards Earth.
 {
