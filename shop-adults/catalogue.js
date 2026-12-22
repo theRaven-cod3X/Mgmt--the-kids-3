@@ -18,7 +18,7 @@ const SHELVES = {
   muses: { label: 'Maya and Tayo: the project’s idea and its cryptography', tone: 'violet', jacket: ['#5A49B8', '#2A2470', '#C3B1FF'] },
 };
 /** @type {Record<string, { shelf: string, pages?: number, read?: string }>} */
-export const DETAILS = { maya: { shelf: 'muses', pages: 259 }, 'maya-2': { shelf: 'muses', pages: 252 }, tayo: { shelf: 'muses', pages: 259 }, 'pip-little': { shelf: 'children', pages: 65 }, 'pip-christmas': { shelf: 'children', pages: 19 }, 'pip-omega': { shelf: 'children', pages: 31 }, 'pip-sketches': { shelf: 'children' }, 'pip-pets': { shelf: 'children', pages: 65 }, little: { shelf: 'project', read: 'https://gameoflife.digital/#manual' }, dao: { shelf: 'project' } };
+export const DETAILS = { maya: { shelf: 'muses', pages: 259 }, 'maya-2': { shelf: 'muses', pages: 252 }, tayo: { shelf: 'muses', pages: 259 }, 'pip-little': { shelf: 'children', pages: 66 }, 'pip-christmas': { shelf: 'children', pages: 19 }, 'pip-omega': { shelf: 'children', pages: 31 }, 'pip-sketches': { shelf: 'children' }, 'pip-pets': { shelf: 'children', pages: 65 }, little: { shelf: 'project', read: 'https://gameoflife.digital/#manual' }, dao: { shelf: 'project' } };
 
 // What each book is, in one line. Every line comes from the books themselves or from the project's own pages (the
 // muses' pages on malign.io, tools/library/READERS.md); nothing here is a guess about a book.
