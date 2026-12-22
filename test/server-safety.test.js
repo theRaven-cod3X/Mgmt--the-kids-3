@@ -1,4 +1,4 @@
-// deploy/server-keys.sh and deploy/offsite-backup.sh, run against a stand-in server in a temporary folder.
+// deploy/server-keys.sh, deploy/offsite-backup.sh and deploy/backup-watch.sh, run against a stand-in server in a temporary folder.
 // Nothing here talks to a real server. ssh-keygen and gpg are real; sshd, systemd and sftp are stand-ins.
 import { describe, test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,10 +7,12 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSyn
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 
 const REPO = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const KEYS = path.join(REPO, 'deploy', 'server-keys.sh');
 const OFFSITE = path.join(REPO, 'deploy', 'offsite-backup.sh');
+const WATCH = path.join(REPO, 'deploy', 'backup-watch.sh');
 /** @param {string} tool */
 const has = (tool) => process.platform === 'linux' && spawnSync('bash', ['-c', `command -v ${tool}`], { stdio: 'ignore' }).status === 0;
 /** @param {string[]} tools */
@@ -32,7 +34,7 @@ function stand() {
   /** @param {string} file @param {string[]} args @param {Record<string, string>} [extra] */
   const run = (file, args, extra = {}) => {
     const done = spawnSync('bash', [file, ...args], { encoding: 'utf8', env: { PATH: `${bin}:${process.env.PATH || '/usr/bin:/bin'}`, HOME: root, LC_ALL: 'C',
-      R: root, SERVER_KEYS_ROOT: root, OFFSITE_ROOT: root, CHECK_TRUST: path.join(bin, 'game-deploy'), ...extra } });
+      R: root, SERVER_KEYS_ROOT: root, OFFSITE_ROOT: root, WATCH_ROOT: root, CHECK_TRUST: path.join(bin, 'game-deploy'), ...extra } });
     return { code: done.status, out: done.stdout + done.stderr };
   };
   /** @param {string} name */
@@ -204,5 +206,96 @@ done`);
     const away = s.run(OFFSITE, ['now'], { NO_STORAGE: '1' });
     assert.equal(away.code, 1);
     assert.match(away.out, /did not arrive/);
+  });
+});
+
+describe('backup-watch.sh', { skip: needs(['gzip', 'curl']) }, () => {
+  const ADDRESS = 'https://watch.example/ping/abc-123';
+  const setup = () => {
+    const s = stand();
+    // curl writes down the address it was told to open; systemctl what it was told to do.
+    s.tool('curl', 'case "$*" in *://*) exit 9 ;; esac\ncat >> "$R/opened"; exit "${CURL_CODE:-0}"');
+    s.tool('systemctl', 'echo "$*" >> "$R/systemctl"');
+    /** @param {string} file @param {number} [days] @param {string | Buffer} [data] */
+    const backup = (file, days = 0, data = gzipSync('data')) => {
+      s.put(file, '');
+      writeFileSync(path.join(s.root, file), data);
+      const at = Date.now() / 1000 - days * 86400;
+      utimesSync(path.join(s.root, file), at, at);
+    };
+    const opened = () => (existsSync(path.join(s.root, 'opened')) ? readFileSync(path.join(s.root, 'opened'), 'utf8') : '');
+    for (const dir of ['etc/systemd/system', 'etc/update-motd.d', 'usr/local/sbin']) mkdirSync(path.join(s.root, dir), { recursive: true });
+    s.put('etc/game/game.env', 'STORAGE=sqlite\nSECRET=not-for-anyone\n');
+    s.put('var/lib/game/life.db', 'x');
+    s.put('var/lib/game/office.db', 'x');
+    backup('var/backups/game/life-2026-12-21.db.gz');
+    backup('var/backups/game/office-2026-12-21.db.gz');
+    return { ...s, backup, opened };
+  };
+
+  test('good backups: a quiet login, and the check-in address is opened and nothing else is sent', () => {
+    const s = setup();
+    const first = s.run(WATCH, ['setup', ADDRESS]);
+    assert.equal(first.code, 0, first.out);
+    assert.match(first.out, /Every backup is there, fresh and whole/);
+    assert.equal(s.opened(), `url = "${ADDRESS}"\n`);
+    assert.match(readFileSync(path.join(s.root, 'systemctl'), 'utf8'), /enable --quiet --now backup-watch\.timer/);
+    assert.equal(s.run(WATCH, ['login']).out, '');
+    assert.doesNotMatch(s.run(WATCH, ['status']).out, /abc-123/, 'the address stays private');
+    const gone = s.run(WATCH, ['off']);
+    assert.equal(gone.code, 0, gone.out);
+    for (const file of ['etc/game/backup-watch', 'etc/update-motd.d/99-backup-watch', 'etc/systemd/system/backup-watch.timer', 'usr/local/sbin/backup-watch'])
+      assert.equal(existsSync(path.join(s.root, file)), false, file);
+  });
+
+  test('a missing, old or damaged backup fails the check, shows at login and is told without a reason', () => {
+    for (const [spoil, words] of /** @type {const} */ ([
+      [(s) => rmSync(path.join(s.root, 'var/backups/game/office-2026-12-21.db.gz')), /Back office: there is no backup at all/],
+      [(s) => s.backup('var/backups/game/life-2026-12-21.db.gz', 3), /Games: the newest backup is from .* has stopped/],
+      [(s) => s.backup('var/backups/game/life-2026-12-21.db.gz', 0, 'half a file'), /Games: the newest backup, life-2026-12-21\.db\.gz, is damaged/],
+      [(s) => s.backup('var/backups/game/life-2026-12-21.db.gz', 0, ''), /Games: .* is damaged/],
+      [(s) => s.put('var/lib/wiki/data/wiki.sqlite', 'x'), /Wiki: there is no backup at all/],
+      [(s) => mkdirSync(path.join(s.root, 'var/discourse/shared/standalone'), { recursive: true }), /Forum: there is no backup at all/],
+      [(s) => s.put('etc/game/offsite/target', 'x'), /Copy outside the server: the last one arrived never/],
+      [(s) => { s.put('etc/game/offsite/target', 'x'); s.put('var/lib/game-offsite/last', '2026-01-02T04:40Z 99\n'); }, /arrived 2026-01-02T04:40Z/],
+      [(s) => rmSync(path.join(s.root, 'var/lib/game/life.db')), /Games: the database is not where/],
+    ])) {
+      const s = setup();
+      spoil(s);
+      s.put('etc/game/backup-watch', ADDRESS);
+      const found = s.run(WATCH, ['now']);
+      assert.equal(found.code, 1, found.out);
+      assert.match(found.out, words);
+      assert.equal(s.opened(), `url = "${ADDRESS}/fail"\n`);
+      const seen = s.run(WATCH, ['login']).out;
+      assert.match(seen, /BACKUP PROBLEM/);
+      assert.match(seen, words);
+      assert.doesNotMatch(found.out + seen, /not-for-anyone/);
+    }
+  });
+
+  test('a problem that is over goes away; games kept elsewhere need no copy here; a silent check is a problem too', () => {
+    const s = setup();
+    s.backup('var/backups/game/life-2026-12-21.db.gz', 3);
+    assert.equal(s.run(WATCH, ['now']).code, 1);
+    s.backup('var/backups/game/life-2026-12-22.db.gz');
+    assert.equal(s.run(WATCH, ['now']).code, 0);
+    assert.equal(s.run(WATCH, ['login']).out, '');
+    assert.equal(s.opened(), '', 'without an address nothing is opened');
+    const old = Date.now() / 1000 - 3 * 86400;
+    utimesSync(path.join(s.root, 'var/lib/game-backup-watch/last'), old, old);
+    assert.match(s.run(WATCH, ['login']).out, /morning check itself has stopped/);
+    s.put('etc/game/game.env', 'STORAGE="firestore"\n');
+    rmSync(path.join(s.root, 'var/lib/game/life.db'));
+    assert.equal(s.run(WATCH, ['now']).code, 0);
+  });
+
+  test('a check-in address that does not answer is itself a problem, and odd addresses are refused', () => {
+    const s = setup();
+    s.put('etc/game/backup-watch', ADDRESS);
+    assert.equal(s.run(WATCH, ['now'], { CURL_CODE: '22' }).code, 1);
+    assert.match(s.run(WATCH, ['login']).out, /did not answer/);
+    for (const bad of ['http://watch.example/a', 'https://watch.example', 'https://watch.example/a?b=c', 'https://watch.example/a"\nurl = "x', 'ftp://x/y'])
+      assert.match(s.run(WATCH, ['setup', bad]).out, /The address looks like/, bad);
   });
 });
