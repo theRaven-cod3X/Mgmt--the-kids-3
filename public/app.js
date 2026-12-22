@@ -4,6 +4,7 @@ import { preferredLanguages } from './boot.js';
 import { pageTurns } from './page-turn.js';
 import { journey } from './journey.js';
 import { languagePicker, languageMark } from './language-picker.js';
+import { sharedWorld } from './shared-world.js';
 import { checkGame } from './fair-play.js';
 import { N, step, place, population, createWorld, createPreview, mosaic, newGameId, placeContinued, sizes, generationLimit, replayCap, MAX_LEVEL, colorOf, fromDigits, endState, shrinkLevels } from './life.js';
 import { nextSquare, zoomBoard } from './zoomboard.js';
@@ -1193,7 +1194,7 @@ const boardName = (me) => publicIdentity(me).handle;
 /**
  * The game in progress: one at a time on this device.
  * @typedef {object} GameState
- * @property {string} screen 'opponent', 'pick', 'worlds', 'draw8', 'draw16', 'predict' or 'result'
+ * @property {string} screen 'opponent', 'shared', 'pick', 'worlds', 'draw8', 'draw16', 'predict' or 'result'
  * @property {Versus | null} versus the other player's board and prophecy, when playing against a human
  * @property {import('./duel.js').Foe | null} foe Pip's side, when he is the opponent on the board
  * @property {boolean | null} lead who was ahead at the last look, while the world runs
@@ -1216,7 +1217,7 @@ const boardName = (me) => publicIdentity(me).handle;
 /** @type {GameState} */
 const game = { screen: 'opponent', versus: null, foe: null, lead: null, small: new Uint8Array(64), big: new Uint8Array(256), guess: null, run: null, timer: undefined, live: null, last: null,
   hint: { draw8: null, draw16: null }, preview: null, played: 0, replaying: false, paused: false,
-  level: 0, parent: null, rival: 'pip' }; // level: 0 for a new world, 1 and up for a continued one; parent: the world it grows from; rival: the opponent last chosen
+  level: 0, parent: null, rival: 'shared' }; // level: 0 for a new world, 1 and up for a continued one; parent: the world it grows from; rival: the opponent last chosen
 // versus: the other player's finished game when playing against a human, otherwise null // foe: Pip's squares and prophecy, otherwise null (playing Beep) // hint: what each drawing did on its own; preview: the one running now
 let nextMark = Math.floor(Math.random() * MARKS); // the player's block style: the next one in every new match
 let boardTab = 'arcade'; // which leaderboard is showing: Pip's games first, then the four Life boards
@@ -1229,6 +1230,9 @@ let askingAge = false; // the practice page is showing its one age question befo
 let practiceAt = ''; // a section of the practice page to open at (after the age question)
 /** @type {PracticeRound | null} Retain the drawing during presentation changes on the same page. */
 let practiceRound = null;
+// The team colours on the shared world's dark board, each at least 3 to 1 against it.
+/** @type {Record<string, string>} */
+const SHARED_COLORS = { red: '#FF8F8F', green: '#7CEBBF', blue: '#93C8FF' };
 let disposePage = () => {};
 const returning = store.creditsSeen(); // completing the film does not make this a return visit
 let bookPage = 0; // the page open in the little book
@@ -2719,13 +2723,14 @@ const pages = {
       // Who to play against: three cards with a drawing each. The last choice is remembered, so the green arrow is
       // ready at once; the cards only choose, the arrow goes on, like everywhere else in a game.
       /** @type {Record<string, () => void>} */
-      const ways = { pip: () => { faceOnBoard(true); screen('draw8'); }, beep: () => { faceOnBoard(false); screen('draw8'); }, human: () => { faceOnBoard(false); screen('pick'); }, world: () => screen('worlds') };
-      if (!ways[game.rival]) game.rival = 'pip';
+      const ways = { shared: () => screen('shared'), pip: () => { faceOnBoard(true); screen('draw8'); }, beep: () => { faceOnBoard(false); screen('draw8'); }, human: () => { faceOnBoard(false); screen('pick'); }, world: () => screen('worlds') };
+      if (!ways[game.rival]) game.rival = 'shared';
       const bar = () => setHud([arrow('prev', t('Back'), () => {}, { disabled: true }),
-        arrow('next', t('Next'), () => ways[game.rival](), { ready: true, where: game.rival === 'beep' || game.rival === 'pip' ? t('Draw on the small square') : t('Choose a board') })]);
+        arrow('next', t('Next'), () => ways[game.rival](), { ready: true, where: ['shared', 'beep', 'pip'].includes(game.rival) ? t('Draw on the small square') : t('Choose a board') })]);
       const me = /** @type {Player} */ (store.current()), tally = score(me), played = pipMatches(me);
       const rivals = pickGroup({ label: t('Who do you play against?'), value: game.rival, options: [
-        { value: 'pip', picture: pipFace('', PIP_COLOR), tag: t('The main game'), title: PIP_NAME, text: t('Pip draws on your board too, with no more squares than you, and makes his own prophecy.'),
+        { value: 'shared', art: 'earth', tag: t('The main game'), title: t('One shared world'), text: t('A new world every Monday, the same start for every age. Beat Pip, then grow it to a planet.') },
+        { value: 'pip', picture: pipFace('', PIP_COLOR), title: PIP_NAME, text: t('Pip draws on your board too, with no more squares than you, and makes his own prophecy.'),
           note: played.games ? t('Wins against {ai}: {w} of {n} games.', { ai: PIP_NAME, w: played.wins, n: played.games }) : '' },
         { value: 'beep', art: 'beep', title: t('{ai}, the AI', { ai: AI_NAME }), text: t('{ai} always takes the other side.', { ai: AI_NAME }),
           note: tally.games ? t('Wins against {ai}: {w} of {n} games.', { ai: AI_NAME, w: tally.wins, n: tally.games }) : '' },
@@ -2742,6 +2747,7 @@ const pages = {
         ]),
       ], 'step');
     }
+    if (s === 'shared') return playShared();
     if (s === 'pick') return pickBoard();
     if (s === 'worlds') return pickWorld();
     const { small: sSize, big: bSize, board: worldSize } = sizes(game.level), growing = !!game.parent;
@@ -3958,6 +3964,44 @@ function pickBoard() {
   return column([roundHead(stepper(0, t('A human'))), el('h1', { text: t('Choose a board') }), note, grid]);
 }
 
+// ---------- the one shared world ----------
+// The same game as in Pip's garden and workshop (shared-world.js), with this player's colour. Where they are in it is
+// held for this visit only; the finished match is kept with their games like any match against Pip.
+/** @type {{ player: string, state: import('./shared-world.js').SharedState } | null} */
+let sharedPlace = null;
+function playShared() {
+  const me = /** @type {Player} */ (store.current()), slow = store.slow();
+  const shared = sharedWorld({
+    view: slow ? 'seniors' : 'adults', t, calm, announce, you: SHARED_COLORS[teamOf(me) || 'blue'], color: colorOf(teamOf(me)),
+    state: sharedPlace?.player === me.id ? sharedPlace.state : null,
+    onState: (state) => { sharedPlace = { player: me.id, state }; },
+    onMatch: ({ small, big, foe, guess, run }) => {
+      if (store.current() !== me) return;
+      // Kept through the same steps as a match on the drawing board, which then starts empty again.
+      Object.assign(game, { small: small.slice(), big: big.slice(), foe, guess, run, level: 0, parent: null, versus: null });
+      keepGame();
+      Object.assign(game, { run: null, last: null, guess: null });
+      freshWorld();
+    },
+    // Only an adult who has connected a wallet can let the computer look for the big steps, as the miners do.
+    ...(isAdult(me) && me.wallet && typeof Worker !== 'undefined' ? { search: searchNumber } : {}),
+  });
+  const previous = disposePage;
+  disposePage = () => { shared.stop(); previous(); };
+  setHud(arrow('prev', t('Back'), () => screen('opponent'), { where: t('Who do you play against?') }));
+  return el('div', { class: 'column shared-page' }, [shared.el,
+    isAdult(me) && me.wallet ? el('p', { class: 'soft small', text: t('The practice chain grows its worlds by these same rules, with test coins only. Here nothing is sent and nothing is paid.') }) : null]);
+}
+/** @type {NonNullable<import('./shared-world.js').SharedOptions['search']>} */
+function searchNumber(puzzle, tried, found, failed) {
+  let count = 0;
+  const worker = new Worker(new URL('./world-search.js', import.meta.url), { type: 'module' });
+  worker.onmessage = ({ data }) => { tried(++count); if (data.ok) found(data.number); };
+  worker.onerror = () => failed();
+  worker.postMessage(puzzle);
+  return () => worker.terminate();
+}
+
 // ---------- game helpers ----------
 // Choosing an outcome is reversible. Only the separate Play action starts a scored run.
 function forecastChoices() {
@@ -4411,6 +4455,15 @@ function prophesy(guess) {
 
 function finish() {
   clearInterval(game.timer);
+  const { record, match, shown, run } = keepGame();
+  const good = match ? match.won !== false : game.versus ? duel(shown).won !== false : record.right;
+  sound.verdict(good);
+  buzz(good ? [30, 60, 30] : [120]);
+  render();
+  announce(`${match ? (match.won ? t('You won') : outcomeLabel(record)) : game.versus ? duel(shown).text : record.right ? t('Yes, you’re right.') : t('{ai} won', { ai: AI_NAME })} ${t('The world ended after {g} generations with {n} cells alive.', { g: run.gen, n: population(run.board) })}`);
+}
+/** Puts the finished game with the player's games on this device: its record, its facts and its stickers. */
+function keepGame() {
   const me = /** @type {Player} */ (store.current()), run = /** @type {World} */ (game.run); // a world finishes only for a player
   const small = game.small.join(''), big = game.big.join('');
   const levels = mosaic(run);
@@ -4437,11 +4490,7 @@ function finish() {
   const before = score(me);
   me.games.unshift(record); me.games = me.games.slice(0, 50); store.save();
   if (!record.versus) pipNotes(me, before, record);
-  const good = match ? match.won !== false : game.versus ? duel(shown).won !== false : record.right;
-  sound.verdict(good);
-  buzz(good ? [30, 60, 30] : [120]);
-  render();
-  announce(`${match ? (match.won ? t('You won') : outcomeLabel(record)) : game.versus ? duel(shown).text : record.right ? t('Yes, you’re right.') : t('{ai} won', { ai: AI_NAME })} ${t('The world ended after {g} generations with {n} cells alive.', { g: run.gen, n: population(run.board) })}`);
+  return { record, match, shown, run };
 }
 
 // Playback and leaving a round never imply permission to publish it.
@@ -4511,7 +4560,7 @@ function newGame() {
   freshWorld(); game.hint = { draw8: null, draw16: null }; game.run = null; game.last = null; game.versus = null; game.screen = 'opponent';
   go('play');
 }
-function resetGame() { clearInterval(game.timer); freshWorld(); game.hint = { draw8: null, draw16: null }; game.preview = null; game.run = null; game.last = null; game.guess = null; game.versus = null; game.rival = 'pip'; game.screen = 'opponent'; }
+function resetGame() { clearInterval(game.timer); freshWorld(); game.hint = { draw8: null, draw16: null }; game.preview = null; game.run = null; game.last = null; game.guess = null; game.versus = null; game.rival = 'shared'; game.screen = 'opponent'; sharedPlace = null; }
 function endGame() { settleRun(); game.screen = 'opponent'; game.versus = null; game.foe = null; game.run = null; game.last = null; head('jump'); go('home'); }
 
 // ---------- invited boards ----------

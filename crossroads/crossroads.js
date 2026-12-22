@@ -88,7 +88,6 @@ function chooseCrew() {
   if (!location.hash || location.hash==='#build') location.hash='crew';
   else { reset(); ask.focus(); }
 }
-$('skip-build').addEventListener('click',chooseCrew);
 // Building comes first. Anyone past it, or arriving with an age or a topic, can still go back to it.
 $('rebuild').addEventListener('click',()=>{
   if (location.hash!=='#build' && !marsTopic(location.hash) && !viewFor('',location.pathname,location.hash)) { location.hash='build'; return; }
@@ -211,7 +210,7 @@ PATHS.forEach((p,i)=>{
 function waitOn(/** @type {Event | undefined} */ change=undefined) {
   const key=viewFor('',location.pathname,location.hash);
   const topic=marsTopic(location.hash);
-  // Build the rocket, choose an age, fly, land. A link that names an age, a topic or #crew starts at the ages.
+  // Build the rocket first; only then Pip asks the age. Then fly and land. A link that names an age, a topic or #crew starts at the ages.
   const build=!key && !topic && (!location.hash || location.hash==='#build');
   reset(build);
   const stops=topic ? {...MATCH[topic],...AIMS[topic]} : null;

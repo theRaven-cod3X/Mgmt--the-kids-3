@@ -10,6 +10,13 @@ const stops = ['https://malign.me/', 'https://malign.tech/', 'https://gameoflife
 const path = (page, age) => page.locator('#paths a[data-key="' + age + '"]');
 const href = link => link.evaluate(a => a.href);
 
+// The rocket comes first: there is no way past it to the ages.
+async function assemble(page) {
+  for (const part of [0, 1, 2]) {
+    await page.locator('[data-part="' + part + '"]').press('Enter');
+    await page.clock.runFor(550);
+  }
+}
 async function play(page, age, destination) {
   await page.locator('#paths').waitFor();
   assert.equal(await page.locator('#play').getAttribute('aria-pressed'), 'true');
@@ -167,7 +174,7 @@ async function run() {
     console.log('Script-free routes, assembly, pause, three crashes, rescue, retry and touch flight passed.');
 
     await check({ viewport: { width: 1280, height: 820 } }, async page => {
-      await page.locator('#skip-build').press('Enter');
+      await assemble(page);
       await play(page, 'seniors', stops[3]);
       await calmWin(page);
       await page.locator('#open-stop').press('Enter');
@@ -175,12 +182,13 @@ async function run() {
     });
     await check({ reducedMotion: 'reduce' }, async page => {
       await page.locator('#workshop').waitFor();
-      for (const part of [0,1,2]) await page.locator('[data-part="'+part+'"]').press('Enter');
+      assert.equal(await page.locator('.vn-choose').isVisible(), false, 'no age before the rocket');
+      await assemble(page);
       await page.locator('#paths').waitFor();
       await page.locator('#rebuild').press('Enter');
       await page.locator('#plan:focus').waitFor();
       assert.equal(await page.locator('#build button:disabled').count(), 0);
-      await page.locator('#skip-build').press('Enter');
+      await assemble(page);
       await play(page, 'teens', stops[1] + '#landed-0');
       await calmWin(page);
       await page.keyboard.press('Escape');
@@ -197,9 +205,9 @@ async function run() {
       await page.waitForURL(stops[2]);
     });
     await check({}, async page => {
-      await page.locator('#skip-build').click();
+      await assemble(page);
       await page.locator('#paths').waitFor();
-      assert.equal(await page.locator('#crew-title').textContent(), 'How old are you?');
+      assert.equal(await page.locator('#crew-title').textContent(), 'Rocket ready! How old are you?');
       await path(page, 'kids').click();
       await page.locator('#cancel').click();
       await page.clock.runFor(3000);
@@ -228,7 +236,7 @@ async function run() {
       await play(page, 'kids', 'https://shop.malign.me/#landed-0');
       await page.locator('#return').click();
       await page.goto(mars);
-      await page.locator('#skip-build').click();
+      await assemble(page);
       await page.locator('#paths').waitFor();
       assert.equal(await path(page, 'kids').locator('.path-place').isVisible(), true);
       assert.match(await path(page, 'kids').locator('.path-place').textContent(), /Pip’s garden/);
