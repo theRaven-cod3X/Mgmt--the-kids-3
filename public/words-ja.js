@@ -1798,5 +1798,12 @@ export const words = {
  "Your life that survived": "生き残ったあなたの命",
  "I hold more squares, but too much of your life survived. You win.": "マスはぼくのほうが多いけど、きみの命が生き残りすぎた。きみの勝ち。",
  "Your prophecy was right and mine was wrong. You win.": "きみの予言は当たり、ぼくの予言は外れた。きみの勝ち。",
- "My prophecy was right and yours was wrong. I win.": "ぼくの予言は当たり、きみの予言は外れた。ぼくの勝ち。"
+ "My prophecy was right and yours was wrong. I win.": "ぼくの予言は当たり、きみの予言は外れた。ぼくの勝ち。",
+ "Ask Pip together": "いっしょに Pip に聞く",
+ "Treasury": "金庫",
+ "Tokenomics": "トークノミクス",
+ "Pip’s office": "Pip のオフィス",
+ "Book codes": "本のコード",
+ "Project guides": "プロジェクトガイド",
+ "Support": "応援"
 };

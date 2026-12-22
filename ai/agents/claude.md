@@ -368,3 +368,11 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - `dukatd signer` keeps the signing key on a second machine. It redials by itself: CometBFT's own server spins after the node restarts.
 - Four machines: `card` and `join` in the script. A closed network, only the nodes on the cards. The rehearsal with cut lines needs root: `DUKAT_MACHINES=1`, see the README.
 - A chain never changes to another version of the program. The script stores the checksum beside the genesis, and `build` and `start` refuse a different one.
+
+## Pip's garden, polish (22 Dec 2026)
+- Living squares have their own colours at night (`NIGHT_COLOURS`); a test keeps every living colour at 3 to 1 on every soil, because big boards have no dot in the squares.
+- *Bring my last world back* holds the world on the board aside in memory only, until the next world wakes. An empty board is not kept.
+## Polish on gameoflife.digital (22 Dec 2026)
+- Pip is the main opponent: his record (`pipMatches()`) stands beside Beep's on the opponent card and the player page, and the main-game pictures show him, not Beep. A match against Pip is stored with `versus` and `foe`; only `versus` without `foe` is a game against a human.
+- A card that has the colour of a button must set `--pl-btn` and `--pl-btn-edge`, or its buttons disappear into it.
+- `theme-color` follows `--pl-sky` of the village. `og.jpg` is the real home page at 1200 by 630 at night, without the greeting and the button that would be cut off; redo it when the front door changes, with its alt text on every page.

@@ -193,14 +193,14 @@ const groups = [
   ['Play', ['Game', 'Pip’s games', 'Leaderboard', 'Garden', 'Workshop', 'Family']],
   ['All of Pip’s games', []],
   ['Discover', ['Mars', 'Map', 'Journey', 'Shop', 'Books']],
-  ['Community', ['Community', 'Talk corner', 'Forum', 'Wiki', 'Heroes', 'Muses']],
-  ['DAO', ['DAO', 'DAO chamber', 'Senate', 'Wallet']],
+  ['Community', ['Community', 'Talk corner', 'Ask Pip together', 'Forum', 'Wiki', 'Heroes', 'Muses']],
+  ['DAO', ['DAO', 'DAO chamber', 'Senate', 'The patrons', 'Treasury', 'Tokenomics', 'Wallet', 'Pip’s office']],
   ['Music', ['Music', 'Artists']],
   ['Raven', ['Raven map', 'Roadmap', 'Author']],
 ];
 /** @type {Record<string, string>} */
 const pictures = { ...Object.fromEntries(PLACES.map(([, icon, name]) => [name, icon])),
-  Books: '📚', 'Talk corner': '💬', Game: '🎲', 'Pip’s games': '🎮', Leaderboard: '🏆', Forum: '🗣️', Wiki: '📖', DAO: '🏛️', 'DAO chamber': '🗳️', Senate: '⚖️', Wallet: '👛', 'Raven map': '🌌', Roadmap: '🛤️', Author: '✉️' };
+  Books: '📚', 'Talk corner': '💬', Game: '🎲', 'Pip’s games': '🎮', Leaderboard: '🏆', Forum: '🗣️', Wiki: '📖', DAO: '🏛️', 'DAO chamber': '🗳️', Senate: '⚖️', 'The patrons': '🖋️', Treasury: '💰', Tokenomics: '🪙', 'Pip’s office': '💼', 'Ask Pip together': '👻', Wallet: '👛', 'Raven map': '🌌', Roadmap: '🛤️', Author: '✉️' };
 // The four maps answer different questions. Keep names short for speech and
 // give readers a visible description of each destination before they leave.
 /** @type {Record<string, string>} */
@@ -630,7 +630,7 @@ function showView() {
   const now = AGES.find((a) => a.key === age);
   why.hidden = !young || topic === 'map' || reading;
   compact.textContent = `${now?.name || 'Age'} ▾`;
-  for (const button of [compact, viewButton]) button.setAttribute('aria-label', now ? `Switch view, currently ${now.name}` : 'Switch view');
+  for (const button of [compact, viewButton]) button.setAttribute('aria-label', now ? `Switch view, currently ${now.name}` : 'Age, switch view');
   for (const link of [music, ...links]) {
     if (link.getAttribute('aria-current') === 'page') link.setAttribute('href', location.href);
   }
@@ -895,6 +895,7 @@ const sayIn = (words, text) => {
   let m;
   if ((m = /^(.+) ▾$/.exec(key))) { const name = sayIn(words, m[1]); return name && `${name} ▾`; }
   if ((m = /^Switch view, currently (.+)$/.exec(key))) { const name = sayIn(words, m[1]); return name && `${words['Switch view']}: ${name}`; }
+  if (key === 'Age, switch view') return words.Age && words['Switch view'] && `${words.Age}: ${words['Switch view']}`;
   if ((m = /^Back to (.+)$/.exec(key))) { const name = sayIn(words, m[1]) || sayIn(words, m[1][0].toUpperCase() + m[1].slice(1)); return name && `${words.Back}: ${name}`; }
   if ((m = /^([^,.]+), ([^.]+)\. (.+)$/.exec(key))) {
     const parts = [m[1], m[2], m[3]].map((part) => sayIn(words, part));

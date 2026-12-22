@@ -1798,5 +1798,12 @@ export const words = {
  "Your life that survived": "你存活下来的生命",
  "I hold more squares, but too much of your life survived. You win.": "我的方格更多，但你的生命存活得太多了。你赢了。",
  "Your prophecy was right and mine was wrong. You win.": "你的预言对了，我的错了。你赢了。",
- "My prophecy was right and yours was wrong. I win.": "我的预言对了，你的错了。我赢了。"
+ "My prophecy was right and yours was wrong. I win.": "我的预言对了，你的错了。我赢了。",
+ "Ask Pip together": "一起问 Pip",
+ "Treasury": "金库",
+ "Tokenomics": "代币经济",
+ "Pip’s office": "Pip 的办公室",
+ "Book codes": "图书代码",
+ "Project guides": "项目指南",
+ "Support": "支持"
 };

@@ -1798,5 +1798,12 @@ export const words = {
  "Your life that survived": "Buhay mong natira",
  "I hold more squares, but too much of your life survived. You win.": "Mas marami akong parisukat, pero sobrang dami ng buhay mo ang natira. Panalo ka.",
  "Your prophecy was right and mine was wrong. You win.": "Tama ang hula mo at mali ang akin. Panalo ka.",
- "My prophecy was right and yours was wrong. I win.": "Tama ang hula ko at mali ang iyo. Panalo ako."
+ "My prophecy was right and yours was wrong. I win.": "Tama ang hula ko at mali ang iyo. Panalo ako.",
+ "Ask Pip together": "Sama-samang magtanong kay Pip",
+ "Treasury": "Kaban ng yaman",
+ "Tokenomics": "Tokenomics",
+ "Pip’s office": "Opisina ni Pip",
+ "Book codes": "Mga code ng aklat",
+ "Project guides": "Mga gabay sa proyekto",
+ "Support": "Suporta"
 };

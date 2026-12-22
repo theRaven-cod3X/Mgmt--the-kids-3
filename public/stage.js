@@ -62,14 +62,14 @@ export function roadmapLink(className = '', onFollow) {
 export const MENU_PICTURES = {
   home: '🏠', play: '🎲', who: '🎲', games: '🎮', gallery: '🖼️', leaderboard: '🏆', howto: '🎓', players: '🧑‍🚀', new: '🧑‍🚀',
   mars: '🪐', map: '🗺️', books: '📚', shop: '🛍️', stations: '🚉', friends: '⭐', community: '💬', forum: '🗣️', wiki: '📖',
-  inbox: '📬', invite: '💌', donate: '☕', dao: '🏛️', chamber: '🗳️', senate: '⚖️', patrons: '🖋️', wallet: '👛',
+  inbox: '📬', invite: '💌', donate: '☕', dao: '🏛️', chamber: '🗳️', treasury: '💰', tokenomics: '🪙', office: '💼', codes: '🎟️', 'project-guides': '📘', 'with-pip': '👻', support: '☕', senate: '⚖️', patrons: '🖋️', wallet: '👛',
   music: '🎵', artists: '🎧', credits: '🎬', about: '🔒', raven: '🌌', roadmap: '🛤️', author: '✉️',
 };
 /** @param {HTMLAnchorElement} a */
 function pictureOf(a) {
   const to = new URL(a.href), file = to.pathname.replace(/^.*\/|\.html$/g, '');
   const key = to.origin === location.origin && (!file || file === 'index') ? to.hash.slice(1)
-    : to.hash === '#wallet' ? 'wallet' : file || (to.host.startsWith('shop.') ? 'shop' : /^(raven|crypto)\./.test(to.host) ? 'raven' : 'mars');
+    : /^#(wallet|treasury)$/.test(to.hash) ? to.hash.slice(1) : file || (to.host.startsWith('shop.') ? 'shop' : /^(raven|crypto)\./.test(to.host) ? 'raven' : 'mars');
   return Object.hasOwn(MENU_PICTURES, key) ? MENU_PICTURES[/** @type {keyof typeof MENU_PICTURES} */ (key)] : '';
 }
 
@@ -151,14 +151,16 @@ export function groupNavigation(nav, route, close) {
   music.querySelector('a[href*="/music.html"]')?.after(artists);
   const community = section(t('Community'), ['community','inbox','invite','donate']);
   community.classList.add('drawer-community');
-  if (dao) community.append(stop('forum.html' + reading + '#room-games', t('Forum')),
-    stop('wiki.html' + reading + '#charter', t('Wiki: the Charter')),
-    stop('https://shop.gameoflife.digital/' + reading, t('Bookshop')));
+  if (dao) community.append(stop('with-pip.html' + reading, t('Ask Pip together')), stop('forum.html' + reading + '#room-games', t('Forum')),
+    stop('wiki.html' + reading + '#charter', t('Wiki: the Charter')));
+  if (dao) discover.append(stop('https://shop.gameoflife.digital/' + reading, t('Bookshop')), stop('codes.html' + reading, t('Book codes')),
+    stop('project-guides.html' + reading, t('Project guides')));
   // The DAO's own rooms, for the same unlocked adults who see its link.
   const council = section('DAO', []);
   council.classList.add('drawer-dao');
   if (dao) council.append(dao, stop('dao.html' + reading + '#wallet', t('Wallet')), stop('chamber.html' + reading, t('DAO chamber')),
-    stop('senate.html' + reading, t('The Senate')), stop('patrons.html' + reading, t('The patrons')));
+    stop('senate.html' + reading, t('The Senate')), stop('patrons.html' + reading, t('The patrons')),
+    stop('dao.html' + reading + '#treasury', t('Treasury')), stop('tokenomics.html' + reading, t('Tokenomics')), stop('office.html' + reading, t('Pip’s office')));
   const settings = section(t('Settings'), ['about']);
   if (tools) settings.append(tools);
   nav.replaceChildren(heading);

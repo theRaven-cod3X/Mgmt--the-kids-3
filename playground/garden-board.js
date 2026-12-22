@@ -2,16 +2,19 @@
 // square. With the keyboard the board is one stop: the arrow keys move a frame from square to square, Space or Enter
 // plants or picks, and a quiet line tells a screen reader where the frame is. Keeps nothing and sends nothing.
 
-// The friends' colours, in turn: green (the garden's own), blue, orange, purple. Living squares also carry a light
-// dot while they are big enough to see one, so life is not told by colour alone.
-export const COLOURS = ['#2E9D5B', '#1F5FA8', '#C9661A', '#7D3C98'];
+// The friends' colours, in turn: green (the garden's own), blue, orange, purple. Living squares also carry a
+// dot while they are big enough to see one, so life is not told by colour alone. On the big boards the squares are too
+// small for a dot, so each colour stands at least 3 to 1 against every soil of its look (test/garden-world.test.js).
+export const COLOURS = ['#1F7A45', '#1F5FA8', '#A84E0C', '#7D3C98'];
+/** The same four on the dark soils of night and Christmas. */
+export const NIGHT_COLOURS = ['#7CEBBF', '#93C8FF', '#FFB862', '#E0B6FF'];
 export const COLOUR_NAMES = ['green', 'blue', 'orange', 'purple'];
 // The mosaic under the living squares: sand where life never came, then deeper greens where it stayed longer.
-const MOSAIC = ['#EFE6D2', '#E2EBD3', '#C8DFBC', '#A5CF9E'];
+export const MOSAIC = ['#EFE6D2', '#E2EBD3', '#C8DFBC', '#A5CF9E'];
 // At night (the shell's vn-night) the soil is the night sky's navy, greening the same way.
-const NIGHT_MOSAIC = ['#164A3F', '#1D5A4A', '#266E58', '#338566'];
+export const NIGHT_MOSAIC = ['#164A3F', '#1A5546', '#20614F', '#276C57'];
 // At Christmas (vn-xmas) it is the pine sky's green, lighter where life stayed.
-const PINE_MOSAIC = ['#1C4430', '#25523A', '#316446', '#3F7853'];
+export const PINE_MOSAIC = ['#1C4430', '#234F38', '#2B5C41', '#356A4B'];
 const night = () => document.body.classList.contains('vn-night');
 const pine = () => document.body.classList.contains('vn-xmas');
 
@@ -33,12 +36,13 @@ export function createGardenBoard({ canvas, status, onTap }) {
     if (canvas.width !== px) { canvas.width = px; canvas.height = px; }
     const cell = px / size, gap = cell >= 10 ? Math.max(1, Math.round(cell * 0.1)) : 0;
     const dark = night(), xmas = pine(), ground = xmas ? '#0E2A1D' : dark ? '#08231F' : '#DDECD0', soil = xmas ? PINE_MOSAIC : dark ? NIGHT_MOSAIC : MOSAIC;
+    const living = xmas || dark ? NIGHT_COLOURS : COLOURS, dot = xmas || dark ? '#0A2230' : '#FBF6EA';
     g.fillStyle = ground; g.fillRect(0, 0, px, px);
     for (let i = 0; i < size * size; i++) {
       const x = (i % size) * cell, y = Math.floor(i / size) * cell, s = cell - gap;
-      g.fillStyle = cells[i] ? COLOURS[cells[i] - 1] : soil[Math.min(3, levels[i] || 0)];
+      g.fillStyle = cells[i] ? living[cells[i] - 1] : soil[Math.min(3, levels[i] || 0)];
       g.fillRect(x + gap / 2, y + gap / 2, s, s);
-      if (cells[i] && cell >= 14) { g.fillStyle = '#FBF6EA'; g.beginPath(); g.arc(x + cell / 2, y + cell / 2, cell * 0.14, 0, Math.PI * 2); g.fill(); }
+      if (cells[i] && cell >= 14) { g.fillStyle = dot; g.beginPath(); g.arc(x + cell / 2, y + cell / 2, cell * 0.14, 0, Math.PI * 2); g.fill(); }
     }
     if (focused) {
       const x = (at % size) * cell, y = Math.floor(at / size) * cell, line = Math.max(2, ratio * 2);

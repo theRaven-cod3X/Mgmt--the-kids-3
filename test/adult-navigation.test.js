@@ -160,7 +160,7 @@ test('five public shortcuts and the whole menu stay in order and retain only the
     const html = read('public/' + file + '.html');
     for (const slow of [false, true]) {
       const printed = slow && (page === 'forum' || page === 'wiki');
-      const menu = siteMenu(page, printed);
+      const menu = siteMenu(page, printed, file + '.html');
       assert.ok(html.includes(menu), file);
       const query = slow ? '?slow=1' : '';
       const origin = host + '/' + file + '.html' + query;
