@@ -78,7 +78,7 @@ Run `check` once more, then `systemctl restart game`.
 
 ## These never leave the server
 
-- **The validator's signing key**, in `/var/lib/dukat`. Two machines with one key sign twice, and on a real chain that costs the stake and the licence. It is in no copy on purpose. A lost workshop starts again with a new key.
+- **The validator's signing key**, in `/var/lib/dukat`. Two machines with one key sign twice, and on a real chain that costs the stake and the licence. The locked copy below leaves it out on purpose. `dukat-node.sh backup` writes a file that does hold it, in `/var/backups/dukat`, open to root only: treat that file like the key itself, and never start it while the first chain still runs.
 - **The upload key for the backups**, in `/etc/game/offsite`. A new server makes a new one.
 
 ## Save a copy
