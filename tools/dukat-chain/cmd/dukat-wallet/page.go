@@ -192,11 +192,11 @@ func pageHandler(node string, files fs.FS) http.Handler {
 		if err != nil {
 			return nil, err
 		}
-		msg, err := c.message(r.Context(), who, ask.Intent)
+		msgs, err := c.messages(r.Context(), who, ask.Intent)
 		if err != nil {
 			return nil, err
 		}
-		return c.prepare(r.Context(), ask.PublicKey, msg)
+		return c.prepare(r.Context(), ask.PublicKey, msgs...)
 	})
 	answer("POST /api/send", func(r *http.Request, c *chain) (any, error) {
 		var ask struct {

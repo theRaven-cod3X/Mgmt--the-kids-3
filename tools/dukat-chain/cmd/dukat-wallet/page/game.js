@@ -158,6 +158,49 @@ function stake(w) {
 sends($('join').querySelector('form'), (f) => [{ do: 'join_world', world: chosen.id, amount: f.amount }, 'You are in']);
 sends($('give').querySelector('form'), (f) => [{ do: 'give_world', world: chosen.id, to: f.to }, 'Given']);
 
+// ---------- a world from the website's game ----------
+
+let saved = null; // the text of the chosen file, once it looks like a world
+
+function unpick() {
+  saved = null;
+  $('bring-board').hidden = true;
+  $('bring-words').textContent = '';
+  $('bring').querySelector('.wrong').hidden = true;
+}
+$('bring-open').onclick = () => {
+  $('bring').querySelector('form').reset();
+  unpick();
+  $('bring-cost').textContent = 'The NFT costs ' + nice(seen.mintFee) + ' DUKT, which is burned, and the network’s fee.';
+  $('bring').showModal();
+};
+$('bring').querySelector('input').onchange = async ({ currentTarget: input }) => {
+  unpick();
+  const file = input.files[0];
+  if (!file) return;
+  try {
+    // A real one is far smaller. dukat-wallet and the chain check what is in it.
+    const text = file.size < 200_000 ? await file.text() : '';
+    if (file !== input.files[0]) return; // another file was picked meanwhile
+    const worlds = JSON.parse(text), last = worlds.at(-1), side = 32 * 2 ** last.level;
+    if (last.end.length !== side * side) throw new Error('not a board');
+    paint($('bring-board'), side, (i) => Number(last.end[i]));
+    $('bring-board').setAttribute('aria-label', 'How the world ended');
+    $('bring-board').hidden = false;
+    $('bring-words').textContent = square(side) + ' board · ' + plural(last.generations, 'generation', 'generations')
+      + (worlds.length > 1 ? '. The ' + square(32) + ' board it began with becomes your NFT, and the bigger ones are kept as its history.' : '');
+    saved = text;
+  } catch {
+    const wrong = $('bring').querySelector('.wrong');
+    wrong.textContent = 'This is not a world the game saved.';
+    wrong.hidden = false;
+  }
+};
+sends($('bring').querySelector('form'), () => {
+  if (!saved) throw new Error('Pick the file the game saved.');
+  return [{ do: 'bring_world', file: saved }, 'Your world is on the chain'];
+});
+
 const search = async (world) => { await ask('search', { address: page.me.address, world }); await page.look(); };
 
 const solved = ({ accepted, paid, ...block }, fee) => (accepted

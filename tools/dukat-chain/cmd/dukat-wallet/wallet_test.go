@@ -386,3 +386,68 @@ func TestSearchEndsWithItsQuestion(t *testing.T) {
 	<-third.done
 	require.Nil(t, m.look(chainID, asked))
 }
+
+// A saved world is a chain of boards, and only the first starts one. What is inside each is the chain's to check.
+func TestSavedWorldsHaveOneHistory(t *testing.T) {
+	out, err := exec.Command("node", "../../../../scripts/world-chain.mjs", "--fixtures").Output()
+	require.NoError(t, err, "Node.js makes the synthetic worlds")
+	all, err := history(string(out))
+	require.NoError(t, err)
+	require.Len(t, all, 3)
+	file := func(x any) string {
+		data, err := json.Marshal(x)
+		require.NoError(t, err)
+		return string(data)
+	}
+	_, err = history(file(all[:1]))
+	require.NoError(t, err)
+	for name, text := range map[string]string{"nothing": "", "no list": file(all[0]), "empty": "[]", "no start": file(all[1:]),
+		"a gap": file([]any{all[0], all[2]}), "backwards": file([]any{all[1], all[0]}), "twice": file([]any{all[0], all[0]}),
+		"too many": file([]any{all[0], all[1], all[2], all[2]}), "another field": `[{"version":1,"name":"me"}]`} {
+		_, err := history(text)
+		require.Error(t, err, name)
+	}
+	other := all[1]
+	other.Parent = strings.Repeat("0", 64)
+	_, err = history(file([]any{all[0], other}))
+	require.Error(t, err, "somebody else's history")
+}
+
+func TestWorldsAreFoundByTheirFirstLetters(t *testing.T) {
+	all := []worldView{{ID: "abc1"}, {ID: "abd2"}, {ID: "ffff"}}
+	w, err := pickWorld(all, "ABD")
+	require.NoError(t, err)
+	require.Equal(t, "abd2", w.ID)
+	for _, start := range []string{"", "ab", "0"} {
+		_, err := pickWorld(all, start)
+		require.Error(t, err, start)
+	}
+	require.Len(t, draw(16), 256)
+	require.Equal(t, "\n  ■ · \n  · ■ ", picture("1001", 2))
+}
+
+// Keplr has never heard of the game's messages, so each comes with a sentence. Payments and votes stay as they are.
+func TestGameMessagesSayWhatTheyDo(t *testing.T) {
+	c, me, other := offline(), someone(), someone()
+	id := strings.Repeat("ab", 32)
+	for in, want := range map[*intent]string{
+		{Do: "play", Guess: "dies"}:                       "Play Pip. My prophecy: life dies out",
+		{Do: "open_world", World: id, MaxFee: "613"}:      "Ask for a bigger board for world ababab, for at most 0.000613 DUKT",
+		{Do: "close_world", World: id}:                    "Close the request of world ababab and take the fee back",
+		{Do: "give_world", World: id, To: other.String()}: "Give world ababab to " + other.String(),
+		{Do: "join_world", World: id, Amount: "1.5"}:      "Stake 1.5 DUKT behind world ababab",
+		{Do: "leave_world", World: id}:                    "Take my whole stake back from world ababab",
+		{Do: "send", To: other.String(), Amount: "1"}:     "",
+		{Do: "vote", ID: 1, Choice: "yes"}:                "",
+	} {
+		msgs, err := c.messages(context.Background(), me, *in)
+		require.NoError(t, err, in.Do)
+		words := gameWords(msgs)
+		require.Equal(t, want, words)
+		require.LessOrEqual(t, len(words), 256, "the most a memo holds")
+	}
+	require.NotEmpty(t, gameWords([]sdk.Msg{&mining.MsgSolveWorld{Id: id}}))
+	require.NotEmpty(t, gameWords([]sdk.Msg{&dukat.MsgRecordWorld{}}))
+	// An ID can come from a stranger, and a short one is no reason to fall over.
+	require.NotEmpty(t, gameWords([]sdk.Msg{&mining.MsgLeaveWorld{Id: "a"}}))
+}

@@ -161,7 +161,7 @@ function show() {
     }
     return el('li', { className: 'block row' }, el('div', {},
       el('h3', { textContent: v.name }),
-      el('p', { className: 'quiet', textContent: nice(v.stake) + ' DUKT staked · keeps ' + v.commission + '% of the pay' + (v.jailed ? ' · stopped for a fault' : '') }),
+      el('p', { className: 'quiet', textContent: nice(v.stake) + ' DUKT staked · keeps ' + v.commission + '% of the pay' + (v.standing ? ' · ' + v.standing : '') }),
       me && v.mine ? el('p', { textContent: 'Yours: ' + nice(v.mine) + ' DUKT, and ' + nice(v.rewards) + ' in rewards' }) : null), acts);
   }));
   replace($('leaving'), (seen.leaving || []).map((l) => el('li', { textContent: nice(l.amount) + ' DUKT are free on ' + new Date(l.until * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' })));

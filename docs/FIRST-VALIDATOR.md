@@ -16,7 +16,7 @@ The dukát chain has no miners. It uses **proof of stake**: a validator puts dow
 | The signing key on a device of its own | Built and rehearsed on one computer, with [its own short guide](../tools/dukat-chain/README.md#a-signing-device). This workshop does not need it |
 | A server that is lost | Rehearsed: a new one takes a snapshot from the others and signs again with the same device |
 | A public testnet | **Not ready.** [The setup for four machines](#from-one-to-four) is built and rehearsed. It needs three more people with machines of their own |
-| The DAO's votes and treasury on this chain | In the program and tested: [the members, the Assembly and the treasury's timelock](../tools/dukat-chain/README.md#the-assembly) stand in the first block, and you are the first member. In a workshop one of the Charter's days lasts a minute. [A wallet with a page](PRACTICE-WALLET.md) proposes and votes. |
+| The DAO's votes and treasury on this chain | In the program and tested: [the members, the Assembly and the treasury's timelock](../tools/dukat-chain/README.md#the-assembly) stand in the first block, and you are the first member. In a workshop one of the Charter's days lasts a minute. [A wallet with a page](PRACTICE-WALLET.md) proposes and votes |
 | Juries | In the program and tested: [25 members drawn by lot](../tools/dukat-chain/README.md#juries) judge facts about worlds, stop a proposal that would break the Charter, and end a membership held twice. With fewer than ten members a public chain has no juries. A workshop needs only one member beside the people in the case. [The wallet](PRACTICE-WALLET.md#ask-a-jury) brings cases and draws the jury |
 | Securing the chain with the treasury | In the program and tested: the Assembly votes on an amount, and every validator gets [the same part](../tools/dukat-chain/README.md#the-treasurys-stake). How much is the Assembly's choice |
 | Moving to a new chain | In the program and rehearsed: every world with its history, the licences, the members, their rules and the juries' verdicts [carry over](#when-the-program-changes) |
@@ -144,10 +144,48 @@ The new program reads a copy of the old folder, which stays as it is. `carry` wr
 
 ## Two rules about the signing key
 
-1. **Never copy `/var/lib/dukat` to a second machine.** Two nodes with one key sign twice. On a real chain that costs 5% of the stake and the licence, for good.
+1. **Never copy `/var/lib/dukat` to a second machine.** Two nodes with one key sign twice. That costs 5% of the stake and the licence, for good. In a rehearsal with five validators the others caught it within seconds.
 2. **On a network of four, never go back to an older snapshot of the server, or a backup, with the node on it.** The node would forget what it already signed. In this workshop of one it does no harm.
 
 The key sits in a file here because nothing of value is behind it. Before the chain carries value it belongs on [a separate signing device](../tools/dukat-chain/README.md#a-signing-device), as the Charter says.
+
+### Replace the signing key
+
+Do this when somebody else may have seen the key, or when it moves to a better place. It works for a workshop of one and for a network. It costs 1 test dukát, which is burned, and a key can change once in 21 days. The operator's wallet stays the same.
+
+1. On the server, make the new key in a folder of its own. The card it prints is public:
+
+   ```sh
+   install -d -m 0700 -o dukat -g dukat /var/lib/dukat-next
+   cd / && runuser -u dukat -- /opt/dukat/bin/dukatd workshop identity "First validator" cosmos1... --home /var/lib/dukat-next
+   ```
+
+2. Copy the card to a file on your own computer. There the operator tells the chain:
+
+   ```sh
+   dukat-wallet new-key my-first new-card.json
+   ```
+
+3. Two blocks later the old key counts no more. Look for `"voting_power":"0"` on the server. A workshop of one stops there and waits for the new key:
+
+   ```sh
+   cd / && runuser -u dukat -- /opt/dukat/bin/dukatd status --home /var/lib/dukat | grep -o '"voting_power":"[0-9]*"'
+   ```
+
+4. Only then put the new key in the old one's place. A key and the record of what it signed always move together:
+
+   ```sh
+   bash deploy/dukat-node.sh stop
+   mv /var/lib/dukat/config/priv_validator_key.json /var/lib/dukat/config/old-signing-key.json
+   mv /var/lib/dukat/data/priv_validator_state.json /var/lib/dukat/data/old-signing-state.json
+   mv /var/lib/dukat-next/config/priv_validator_key.json /var/lib/dukat/config/
+   mv /var/lib/dukat-next/data/priv_validator_state.json /var/lib/dukat/data/
+   bash deploy/dukat-node.sh start
+   ```
+
+*What you should see:* the command of step 3 now shows `"voting_power":"1000"`, and new blocks come.
+
+The old key still matters for 21 days: two different blocks signed with it, for the time when it counted, cost 5% and the licence as before. A validator in jail cannot change its key. It has to [return](#when-a-validator-was-away) first.
 
 ## From one to four
 
@@ -180,5 +218,22 @@ The setup for this is ready and was rehearsed on four stand-in servers. It needs
 Each node speaks to the validators on the cards and to nobody else. systemd holds it to their addresses, and the program turns away any node whose ID is on no card. If a validator's address changes, everyone needs its new one, so use fixed addresses.
 
 With four, the chain goes on when one stops. With two gone it waits, and continues when one comes back.
+
+### When a validator was away
+
+A validator that misses more than 9,500 of the last 10,000 blocks is put in jail: it loses 0.01% of its stake and signs nothing for at least ten minutes. It does not come back by itself. `dukat-wallet validators` shows who is in jail and from when they may return.
+
+1. Repair the machine, start the node, and wait until it has every block.
+2. The operator puts it back to work with the wallet whose address is on the card:
+
+   ```sh
+   dukat-wallet return my-first
+   ```
+
+   The chain lets nobody back with less than the full 1,000 dukáty of their own. The command stakes what the jail took, 0.1 dukát, in the same transaction.
+
+*What you should see:* `dukat-wallet validators` shows no note beside the name any more. The validator counts again two blocks later, so wait for those before another machine is stopped.
+
+A validator that signed two different blocks never returns, with this command or any other.
 
 [Back to the rehearsal guide](VALIDATOR-REHEARSAL.md) · [The chain's design](CHAIN.md) · [The program](../tools/dukat-chain/README.md)

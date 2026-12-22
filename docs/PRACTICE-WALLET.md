@@ -46,7 +46,7 @@ Send, Stake, Propose and the vote buttons all work the same way: the page writes
 
 If you start another practice chain, press **Connect Keplr** again. Each chain has its own name, and Keplr lists it as a chain of its own.
 
-The page's second room, **Game**, plays matches against Pip on the chain, where your worlds can then grow. It needs a chain made with a `dukatd` that has the game. [How it works](LIFE-MINING.md).
+The page's second room, **Game**, plays matches against Pip on the chain, where your worlds can then grow. It needs a chain made with a `dukatd` that has the game. [How it works](LIFE-MINING.md). In the terminal, `dukat-wallet world` does the same.
 
 ## In the terminal
 
@@ -61,6 +61,7 @@ dukat-wallet balance my-first
 dukat-wallet send my-first dukat1... 12.5
 dukat-wallet stake my-first 5              # "unstake" takes it back; it is free after 21 days
 dukat-wallet collect my-first              # the rewards of the stake
+dukat-wallet validators                    # who secures the chain, and who is in jail
 ```
 
 Before anything is sent you see what it does and what it costs, and type `yes`. `dukat-wallet --help` lists every command.

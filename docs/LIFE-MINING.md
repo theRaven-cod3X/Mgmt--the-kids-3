@@ -49,7 +49,21 @@ The fee is 0.0001 dukát for every million cells the validators replay. The owne
 
 **On a page, with Keplr.** Set up [the practice wallet](PRACTICE-WALLET.md), run `dukat-wallet page` and open <http://127.0.0.1:8119/game.html>. You draw, make your prophecy and watch the match. Below are your worlds and those that want to grow. Your computer looks for an answer with all processors but one, checks it, and hands it in only when you approve it in Keplr.
 
-**In the terminal.** `dukatd` holds no wallet key. Every command prints a transaction to sign with your own wallet, and `dukatd broadcast` sends it. ADDRESS is a public address.
+**A world you already finished in the game.** On the website, open a finished world of your own and choose **Export world replay**. It needs an adult profile that answered the wallet questions. On the game page here press **Bring a finished world**, pick that file, look at the board and approve it in Keplr. The 32 × 32 board it began with becomes your NFT, and the bigger ones are kept as its history. The game's server never sends a world and holds no key for this chain: only you can, with your own wallet. **The drawings and your address then stay on the chain for good.** Erasing yourself in the game cannot take them back.
+
+**In the terminal, with a [practice wallet](PRACTICE-WALLET.md).** Each command says what it does and what it costs, and waits for your `yes`.
+
+```sh
+dukat-wallet world play my-first blue lives           # draws for you; or add your own two drawings
+dukat-wallet world bring my-first pip-world-replay.json
+dukat-wallet world list                               # every world; the first letters of an ID are enough below
+dukat-wallet world open my-first 3fa9                 # ask for a bigger board
+dukat-wallet world join my-second 3fa9 1              # one dukát behind the world
+dukat-wallet world mine my-second 3fa9                # looks for an answer and hands it in
+dukat-wallet world leave my-second 3fa9               # takes the stake back
+```
+
+**In the terminal, with any other wallet.** `dukatd` holds no wallet key. Every command prints a transaction to sign with your own wallet, and `dukatd broadcast` sends it. ADDRESS is a public address.
 
 ```sh
 dukatd world play ADDRESS SMALL BIG 3 lives     # 64 and 256 characters, 0 or 1; blue
@@ -66,8 +80,8 @@ dukatd query mining world ID                    # its owner, its history and its
 
 - **A new chain.** A chain that already runs does not have this part. It has to start again from a new genesis.
 - **Moving.** `workshop carry` does not take these NFTs or stakes to a new chain yet. Take stakes back first.
-- **Signing.** Nobody has signed these transactions in the finished Keplr extension yet. The tests sign the same bytes with throwaway keys. Keplr does not know these messages, so it may show them as raw data.
-- **A page on your own computer only.** The website's game does not send these transactions. A finished game from the website becomes an NFT only through the terminal (`dukatd world mint`).
+- **Signing.** Nobody has signed these transactions in the finished Keplr extension yet. The tests sign the same text with throwaway keys. Keplr does not know these messages, so the page hands them over as text it can show: a sentence in the memo, such as *Stake 1 DUKT behind world 89d262*, and every field by name. Amounts in the fields are in millionths. The sentence stays on the chain with the transaction. Leave Keplr's memo and fee as they are, or the page stops.
+- **A page on your own computer only.** The website's game does not send these transactions. You carry a finished world over yourself, as a file. A match against Pip on the website cannot be saved that way yet.
 - **The Assembly's vote.** The timelock contract has no action for these settings yet, so today they come from the genesis.
 - **The last word on a block.** The validator who makes the next block could try several blocks to give Pip worse squares. With only points to win that is harmless. It would not be if coins ever depended on a match.
 - **An owner who changes their mind.** The owner may close a world while somebody is still searching. That solver's work is then unpaid.
