@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { createServer } from '../server/server.js';
+import { VOICE_CAP_USD } from '../server/office.js';
 
 import { sites } from '../scripts/raven/places.mjs';
 import { verifyRaven, publicAssets } from '../scripts/check-raven.mjs';
@@ -206,7 +207,7 @@ test('age and shop links reach the right final page through real Caddy and Node'
     const status = await send(new URL('https://' + host + '/api/pip/love-pool'));
     assert.equal(status.statusCode, 200);
     assert.equal(status.headers['cache-control'], 'no-store');
-    assert.equal(JSON.parse(status.body).maxVoiceUsd, 16);
+    assert.equal(JSON.parse(status.body).maxVoiceUsd, VOICE_CAP_USD);
   }
   for (const host of ['malign.me', 'malign.tech', 'malign.io', 'malign.shop', 'gameoflife.digital']) {
     await check(host, 'raven', 'https://raven.' + host + '/');
@@ -314,7 +315,7 @@ test('age and shop links reach the right final page through real Caddy and Node'
     const { statusCode, headers, body } = await send(new URL(url));
     return new Response(body, { status:statusCode, headers });
   });
-  assert.equal(smoke.length,72);
+  assert.equal(smoke.length,114);
   assert.deepEqual(smoke.filter(r => r.result !== 'ok'),[]);
   t.diagnostic(files + ' Raven file responses verified against the release');
   t.diagnostic(journeys + ' navigation paths reached their intended final page');
