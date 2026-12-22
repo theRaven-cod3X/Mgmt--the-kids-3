@@ -263,7 +263,7 @@ func TestAWorldFromTheGameIsBroughtAndGrows(t *testing.T) {
 	v := network(t, 1)[0]
 	v.start()
 	v.reach(2)
-	openPage(t, v)
+	openWallet(t, v)
 	me := v.operator
 	mine := sdk.AccAddress(me.PubKey().Address()).String()
 	bring := func(text string) (answers, string) { return carry(t, me, answers{"do": "bring_world", "file": text}) }

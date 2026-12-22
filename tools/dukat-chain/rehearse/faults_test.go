@@ -72,7 +72,7 @@ func TestOneSignsTwiceAndOneStaysAway(t *testing.T) {
 		v.reach(3)
 	}
 	honest, away, liar := nodes[0], nodes[3], nodes[4]
-	openPage(t, honest)
+	openWallet(t, honest)
 	returns := answers{"do": "return"}
 	require.Contains(t, signAndSend(t, liar.operator, returns), "not in jail")
 
@@ -167,7 +167,7 @@ func TestAReplacedSigningKey(t *testing.T) {
 			}
 			v := nodes[n-1]
 			v.reach(3)
-			openPage(t, v)
+			openWallet(t, v)
 
 			next := &node{t: t, home: filepath.Join(t.TempDir(), "next"), rpc: v.rpc, p2p: v.p2p}
 			out, err := next.command("workshop", "identity", v.card.Name, v.card.Operator).Output()
