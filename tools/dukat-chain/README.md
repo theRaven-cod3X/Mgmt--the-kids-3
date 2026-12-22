@@ -54,15 +54,32 @@ sha256sum dukatd     # must match dukatd.sha256 on Linux x86_64
 
 The build gives the same bytes on every machine. After any change to the code or its dependencies, write the new checksum to `dukatd.sha256`. The **Chain** workflow refuses a pull request where the two differ.
 
+## With contracts
+
+A second program runs the Assembly itself. It adds CosmWasm (`wasmd` 0.80.0) and starts with three contracts from [contracts/](../../contracts/README.md) in the first block: the member list, the Assembly and its timelock. The timelock is the chain's authority and holds the treasury, so a decision needs a proposal, a vote and the wait, and no person's key can skip them.
+
+- Code reaches the chain only through `MsgStoreContract`, and only if the Assembly approved its SHA-256. `x/wasm` itself lets nobody upload, and only the timelock may make or change a contract.
+- Contracts can send coins and call each other. Only the timelock speaks to the chain itself. Messages to other chains, and staking from a contract, are refused.
+
+It is a separate build with its own list of dependencies, `contracts.mod`, so the workshop's program stays as small as it was. It is **for tests only** so far: no command writes its genesis, no checksum is published, and nobody outside the project has reviewed it.
+
+```sh
+(cd ../../contracts && for p in dao-members dao-assembly dao-timelock book-nft; do
+  RUSTFLAGS='-C link-arg=-s' cargo +1.81 build --release --locked --lib -p $p --target wasm32-unknown-unknown; done)
+go test -modfile=contracts.mod -tags contracts ./app    # needs a C compiler
+```
+
+`app/contracts_test.go` grants a licence by a real vote, recalls it, pays for training work and stores a new contract.
+
 ## Known limits
 
-- The Assembly's address has no key and no contract behind it in the workshop, so nothing can be granted, posted or changed there. Its first licences come from the genesis.
-- Trainers must be members, and the workshop has no member list. Training work waits for the Assembly's contracts.
+- The workshop's program has no contracts, and the Assembly's address has no key, so nothing can be granted, posted or changed there. Its first licences come from the genesis.
+- Trainers must be members, and the workshop has no member list. Training work needs the program with contracts.
 - An operator who bonded exactly 1,000 dukáty and was jailed for staying away first has to add the 0.01% it lost. Bonding a little more avoids this.
 - In a network of exactly four, a recalled validator stays until a fifth licensed one works.
 - Moving worlds and licences into a new genesis is not built, so `export` is not offered.
 - A transaction with a false world takes a place in a block as a refused transaction. The world itself is never recorded.
-- Base fees that burn and contracts are not here yet.
+- Base fees that burn are not here yet. With contracts, the treasury cannot delegate to the validators yet.
 - Nobody outside the project has reviewed this code.
 
 ## Known security flaws

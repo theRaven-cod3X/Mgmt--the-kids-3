@@ -52,7 +52,7 @@ type chain struct {
 
 func newChain(t *testing.T, n int, change func(map[string]json.RawMessage, *App)) *chain {
 	c := &chain{t: t, now: start}
-	c.App = New(log.NewNopLogger(), dbm.NewMemDB(), true, simtestutil.EmptyAppOptions{}, baseapp.SetChainID("dukat-workshop-test"))
+	c.App = New(log.NewNopLogger(), dbm.NewMemDB(), true, simtestutil.NewAppOptionsWithFlagHome(t.TempDir()), baseapp.SetChainID("dukat-workshop-test"))
 	var cards []Identity
 	for i := range n {
 		operator, signer := secp256k1.GenPrivKey(), ed25519.GenPrivKey()
@@ -63,12 +63,17 @@ func newChain(t *testing.T, n int, change func(map[string]json.RawMessage, *App)
 	genesis, err := c.WorkshopGenesis("dukat-workshop-test", start, cards)
 	require.NoError(t, err)
 	state := genesis.AppState
+	assembly := false
 	if change != nil {
 		var parts map[string]json.RawMessage
 		require.NoError(t, json.Unmarshal(state, &parts))
 		change(parts, c.App)
+		_, assembly = parts["assembly"]
 		state, err = json.Marshal(parts)
 		require.NoError(t, err)
+	}
+	if !assembly { // a chain without the three contracts, whichever program runs it
+		c.assembly = dukat.Assembly{Authority: c.assembly.Authority}
 	}
 	params := genesis.Consensus.Params.ToProto()
 	_, err = c.InitChain(&abci.RequestInitChain{ChainId: "dukat-workshop-test", Time: start, InitialHeight: 1, ConsensusParams: &params, AppStateBytes: state})
@@ -116,7 +121,7 @@ func (c *chain) send(key *secp256k1.PrivKey, msgs ...sdk.Msg) *abci.ExecTxResult
 	who := c.Accounts.GetAccount(c.ctx(), account(key))
 	require.NotNil(c.t, who)
 	tx, err := simtestutil.GenSignedMockTx(rand.New(rand.NewSource(1)), c.TxConfig(), msgs, sdk.NewCoins(sdk.NewInt64Coin(dukat.Denom, 1000)),
-		5_000_000, "dukat-workshop-test", []uint64{who.GetAccountNumber()}, []uint64{who.GetSequence()}, key)
+		20_000_000, "dukat-workshop-test", []uint64{who.GetAccountNumber()}, []uint64{who.GetSequence()}, key)
 	require.NoError(c.t, err)
 	data, err := c.TxConfig().TxEncoder()(tx)
 	require.NoError(c.t, err)

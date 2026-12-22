@@ -159,9 +159,6 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
     match msg {
         ExecuteMsg::Propose { kind, title, summary, link, actions } => {
             text_ok(&title, &summary, &link).map_err(refused)?;
-            if kind == Kind::Recall && !actions.is_empty() {
-                return Err(refused("A recall or a censure removes a person; it carries no actions."));
-            }
             if !actions.is_empty() {
                 let why: Option<String> = deps
                     .querier

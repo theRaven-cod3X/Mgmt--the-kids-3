@@ -25,6 +25,21 @@ service Msg {
   rpc SubmitWork(MsgSubmitWork) returns (MsgSubmitWorkResponse);
   // AcceptWork opens the result and pays everyone who reached it.
   rpc AcceptWork(MsgAcceptWork) returns (MsgAcceptWorkResponse);
+
+  // StoreContract puts a contract's code on the chain, if the Assembly approved exactly these bytes.
+  rpc StoreContract(MsgStoreContract) returns (MsgStoreContractResponse);
+}
+
+message MsgStoreContract {
+  option (cosmos.msg.v1.signer) = "sender";
+  option (amino.name) = "pip/StoreContract";
+  // Anyone may bring the bytes. The vote was on their SHA-256.
+  string sender = 1;
+  bytes wasm = 2;
+}
+
+message MsgStoreContractResponse {
+  uint64 code_id = 1;
 }
 
 message MsgGrantLicence {

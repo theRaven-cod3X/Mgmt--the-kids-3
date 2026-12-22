@@ -9,7 +9,10 @@
 //!   a spend over 5% of the treasury needs the Charter's majority, twice.
 //! - Code: a contract is migrated only to code whose checksum the Assembly approved by vote. There is no action that
 //!   gives an admin key to a person, and none that sets a member's weight.
-//! - Recalls and censures remove a person; they change no contract, so they never reach the timelock.
+//! - Recalls and censures remove a person; they change no contract. One recall reaches the timelock: taking back a
+//!   validator's licence, by two thirds and without a wait. An ordinary vote cannot do it.
+//! - Licences, the validators' reserve and training tasks are messages to our own chain, refused anywhere else. At
+//!   most 3% of the treasury goes to the reserve in a year.
 
 use cosmwasm_std::{
     to_json_binary, Addr, BankMsg, Binary, Coin, CosmosMsg, Deps, DepsMut, Env, MessageInfo, Order,
@@ -18,7 +21,8 @@ use cosmwasm_std::{
 use cw_storage_plus::{Bound, Item, Map};
 use dao_common::msg::timelock::*;
 use dao_common::msg::{assembly, members, token};
-use dao_common::{checksum_ok, day_secs, inflation_ok, maturity_ok, Action, Kind, TimelockRules};
+use dao_common::proto::home;
+use dao_common::{checksum_ok, day_secs, inflation_ok, is_home, maturity_ok, reserve_share, Action, Kind, Pool, TimelockRules, SUBDENOM};
 use serde::{Deserialize, Serialize};
 
 const CONTRACT: &str = "crates.io:dao-timelock";
@@ -27,8 +31,8 @@ const CONTRACT: &str = "crates.io:dao-timelock";
 struct Config {
     assembly: Addr,
     members: Addr,
-    token: Addr,
-    vesting: Addr,
+    token: Option<Addr>,
+    vesting: Option<Addr>,
     rules: TimelockRules,
     day_secs: u64,
     started: u64,
@@ -56,6 +60,8 @@ const QUEUE: Map<u64, Queued> = Map::new("queue");
 const NEXT: Item<u64> = Item::new("next");
 const APPROVED: Map<&str, ()> = Map::new("approved_code");
 const YEARS: Map<&str, Year> = Map::new("years");
+/// (year, dukáty moved to the validators' reserve in it)
+const RESERVED: Item<(u64, Uint128)> = Item::new("reserved");
 
 fn refused(why: impl Into<String>) -> StdError {
     StdError::generic_err(why)
@@ -71,8 +77,8 @@ pub fn instantiate(deps: DepsMut, env: Env, _info: MessageInfo, msg: Instantiate
     let cfg = Config {
         assembly: deps.api.addr_validate(&msg.assembly)?,
         members: deps.api.addr_validate(&msg.members)?,
-        token: deps.api.addr_validate(&msg.token)?,
-        vesting: deps.api.addr_validate(&msg.vesting)?,
+        token: msg.token.map(|a| deps.api.addr_validate(&a)).transpose()?,
+        vesting: msg.vesting.map(|a| deps.api.addr_validate(&a)).transpose()?,
         rules,
         day_secs: day_secs(msg.rehearsal, &env.block.chain_id).map_err(refused)?,
         started: env.block.time.seconds(),
@@ -98,6 +104,10 @@ fn this_year(deps: Deps, env: &Env, cfg: &Config, denom: &str) -> StdResult<Year
     }
 }
 
+fn reserved(deps: Deps, year: u64) -> StdResult<Uint128> {
+    Ok(RESERVED.may_load(deps.storage)?.filter(|(y, _)| *y == year).map_or(Uint128::zero(), |(_, n)| n))
+}
+
 fn ceiling(cfg: &Config, y: &Year) -> Uint128 {
     y.start_balance.mul_floor(cfg.rules.yearly_spend_share)
 }
@@ -105,23 +115,32 @@ fn ceiling(cfg: &Config, y: &Year) -> Uint128 {
 /// Coins an action takes out of the treasury.
 fn outflow(a: &Action) -> Vec<Coin> {
     match a {
-        Action::Spend { amount, .. } => vec![amount.clone()],
+        Action::Spend { amount, .. } | Action::FundPool { amount, .. } => vec![amount.clone()],
         Action::Execute { funds, .. } => funds.clone(),
         _ => vec![],
     }
 }
 
+fn is_operator(address: &str) -> bool {
+    let sign = |b: u8| b.is_ascii_digit() || b.is_ascii_lowercase();
+    address.strip_prefix("dukatvaloper1").map_or(false, |rest| rest.len() == 38 && rest.bytes().all(sign))
+}
+
 /// What is wrong with these actions for a proposal of this kind, or None (actionProblem() in timelock.js).
 fn problem(deps: Deps, env: &Env, cfg: &Config, kind: Kind, actions: &[Action]) -> StdResult<Option<String>> {
-    if kind == Kind::Recall {
-        return Ok(Some("A recall or a censure removes a person; it changes no contract and no setting.".into()));
+    if kind == Kind::Recall && (actions.is_empty() || actions.iter().any(|a| !matches!(a, Action::RevokeLicence { .. }))) {
+        return Ok(Some("A recall or a censure removes a person; it changes no contract and no setting. Only a validator's licence is taken back here.".into()));
     }
     if actions.is_empty() {
         return Ok(Some("A proposal with nothing to do needs no timelock.".into()));
     }
-    let core = [&cfg.assembly, &cfg.members, &cfg.token, &cfg.vesting, &env.contract.address];
+    let core: Vec<&Addr> = [&cfg.assembly, &cfg.members, &env.contract.address].into_iter().chain(&cfg.token).chain(&cfg.vesting).collect();
     let mut totals: Vec<Coin> = vec![];
+    let mut to_reserve = Uint128::zero();
     for a in actions {
+        if a.is_home_only() && !is_home(&env.block.chain_id) {
+            return Ok(Some("Licences, the validators' reserve and training tasks live on our own chain.".into()));
+        }
         let why = match a {
             Action::Spend { to, amount } => {
                 if deps.api.addr_validate(to).is_err() {
@@ -144,6 +163,9 @@ fn problem(deps: Deps, env: &Env, cfg: &Config, kind: Kind, actions: &[Action]) 
             Action::SetMaturity { days } => (!maturity_ok(*days)).then(|| "A new member waits 0 to 90 days.".to_string()),
             Action::SetVoteRules { rules } => rules.problem(),
             Action::SetTimelockRules { rules } => rules.problem(),
+            Action::SetInflation { .. } | Action::SetIssueRecipient { .. } if cfg.token.is_none() => {
+                Some("The coin of this chain has no contract.".to_string())
+            }
             Action::SetInflation { rate } => (!inflation_ok(*rate)).then(|| "Inflation must be between 0% and 5% a year.".to_string()),
             Action::SetIssueRecipient { recipient } => recipient
                 .as_ref()
@@ -156,6 +178,43 @@ fn problem(deps: Deps, env: &Env, cfg: &Config, kind: Kind, actions: &[Action]) 
                 Ok(c) if core.contains(&&c) => Some("The DAO's own contracts change only through their own actions, inside their bounds.".to_string()),
                 Ok(_) => None,
             },
+            // The chain checks the rest itself: seats, members, a lie in the past, and whether the pool can pay.
+            Action::GrantLicence { operator, until } => {
+                if !is_operator(operator) {
+                    Some("A licence names a validator's operator address.".to_string())
+                } else if *until <= env.block.time.seconds() {
+                    Some("A licence ends in the future.".to_string())
+                } else {
+                    None
+                }
+            }
+            Action::RevokeLicence { operator } => {
+                if kind != Kind::Recall {
+                    Some("A licence is taken back by a recall, with two thirds.".to_string())
+                } else {
+                    (!is_operator(operator)).then(|| "A licence names a validator's operator address.".to_string())
+                }
+            }
+            Action::FundPool { pool, amount } => {
+                if *pool == Pool::Validators {
+                    to_reserve += amount.amount;
+                }
+                if amount.denom != SUBDENOM {
+                    Some("The pools hold dukáty.".to_string())
+                } else {
+                    amount.amount.is_zero().then(|| "A spend is more than nothing.".to_string())
+                }
+            }
+            Action::PostTask { reward, spec_hash, auditor, trainers_needed, .. } => {
+                if deps.api.addr_validate(auditor).is_err() {
+                    Some("The auditor must be an address.".to_string())
+                } else if reward.is_zero() || !checksum_ok(spec_hash) || !(2..=9).contains(trainers_needed) {
+                    Some("A task has a reward, a SHA-256 of its description, and 2 to 9 trainers who must agree.".to_string())
+                } else {
+                    None
+                }
+            }
+            Action::CancelTask { .. } => None,
         };
         if why.is_some() {
             return Ok(why);
@@ -165,6 +224,12 @@ fn problem(deps: Deps, env: &Env, cfg: &Config, kind: Kind, actions: &[Action]) 
                 Some(t) => t.amount += c.amount,
                 None => totals.push(c),
             }
+        }
+    }
+    if !to_reserve.is_zero() {
+        let y = this_year(deps, env, cfg, SUBDENOM)?;
+        if reserved(deps, y.year)? + to_reserve > y.start_balance.mul_floor(reserve_share()) {
+            return Ok(Some("At most 3% of the treasury goes to the validators' reserve in a year.".into()));
         }
     }
     for c in totals {
@@ -197,7 +262,8 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             }
             let mut wait = match kind {
                 Kind::Charter => cfg.rules.delay_charter_days,
-                _ => cfg.rules.delay_ordinary_days,
+                Kind::Recall => 0, // a recall takes effect at once
+                Kind::Ordinary => cfg.rules.delay_ordinary_days,
             };
             if actions.iter().any(Action::is_spend) {
                 wait = wait.max(cfg.rules.spend_delay_days);
@@ -231,6 +297,8 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
                     y.spent += c.amount;
                     YEARS.save(deps.storage, &c.denom, &y)?;
                 }
+                let me = env.contract.address.as_str();
+                let token = || cfg.token.clone().ok_or_else(|| refused("The coin of this chain has no contract."));
                 let exec = |contract: &Addr, msg: Binary| -> CosmosMsg {
                     WasmMsg::Execute { contract_addr: contract.to_string(), msg, funds: vec![] }.into()
                 };
@@ -249,9 +317,9 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
                         msgs.push(exec(&cfg.assembly, to_json_binary(&assembly::ExecuteMsg::UpdateRules { rules })?))
                     }
                     Action::SetTimelockRules { rules } => cfg.rules = rules,
-                    Action::SetInflation { rate } => msgs.push(exec(&cfg.token, to_json_binary(&token::ExecuteMsg::SetInflation { rate })?)),
+                    Action::SetInflation { rate } => msgs.push(exec(&token()?, to_json_binary(&token::ExecuteMsg::SetInflation { rate })?)),
                     Action::SetIssueRecipient { recipient } => {
-                        msgs.push(exec(&cfg.token, to_json_binary(&token::ExecuteMsg::SetIssueRecipient { recipient })?))
+                        msgs.push(exec(&token()?, to_json_binary(&token::ExecuteMsg::SetIssueRecipient { recipient })?))
                     }
                     Action::ApproveCode { checksum } => APPROVED.save(deps.storage, &checksum, &())?,
                     Action::Migrate { contract, code_id, msg } => {
@@ -264,6 +332,20 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
                     Action::Execute { contract, msg, funds } => {
                         msgs.push(WasmMsg::Execute { contract_addr: contract, msg, funds }.into())
                     }
+                    Action::GrantLicence { operator, until } => msgs.push(home::grant_licence(me, &operator, until)),
+                    Action::RevokeLicence { operator } => msgs.push(home::revoke_licence(me, &operator)),
+                    Action::FundPool { pool, amount } => {
+                        if pool == Pool::Validators {
+                            let year = year_of(&cfg, now);
+                            let sum = reserved(deps.as_ref(), year)? + amount.amount;
+                            RESERVED.save(deps.storage, &(year, sum))?;
+                        }
+                        msgs.push(home::fund_pool(me, pool.name(), amount.amount.u128()))
+                    }
+                    Action::PostTask { id, reward, spec_hash, auditor, trainers_needed } => {
+                        msgs.push(home::post_task(me, &id, reward.u128(), &spec_hash, &auditor, trainers_needed))
+                    }
+                    Action::CancelTask { id } => msgs.push(home::cancel_task(me, &id)),
                 }
             }
             CONFIG.save(deps.storage, &cfg)?;
@@ -289,8 +371,8 @@ pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
         QueryMsg::Config {} => to_json_binary(&ConfigResponse {
             assembly: cfg.assembly.to_string(),
             members: cfg.members.to_string(),
-            token: cfg.token.to_string(),
-            vesting: cfg.vesting.to_string(),
+            token: cfg.token.as_ref().map(Addr::to_string),
+            vesting: cfg.vesting.as_ref().map(Addr::to_string),
             rules: cfg.rules.clone(),
             approved_code: APPROVED.keys(deps.storage, None, None, Order::Ascending).collect::<StdResult<_>>()?,
             day_secs: cfg.day_secs,
@@ -306,6 +388,7 @@ pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
             to_json_binary(&list)
         }
         QueryMsg::CheckActions { kind, actions } => to_json_binary(&problem(deps, &env, &cfg, kind, &actions)?),
+        QueryMsg::CodeApproved { checksum } => to_json_binary(&APPROVED.has(deps.storage, &checksum)),
         QueryMsg::Year { denom } => {
             let y = this_year(deps, &env, &cfg, &denom)?;
             to_json_binary(&YearResponse { year: y.year, start_balance: y.start_balance, spent: y.spent, ceiling: ceiling(&cfg, &y) })

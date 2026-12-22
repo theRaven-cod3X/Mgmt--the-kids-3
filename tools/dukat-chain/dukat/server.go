@@ -2,7 +2,9 @@ package dukat
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/json"
+	"fmt"
 	"math/big"
 
 	"google.golang.org/grpc/codes"
@@ -133,6 +135,25 @@ func (s server) AcceptWork(ctx context.Context, msg *MsgAcceptWork) (*MsgAcceptW
 		return nil, err
 	}
 	return &MsgAcceptWorkResponse{Trainers: paid, Share: share.String()}, nil
+}
+
+// StoreContract is the only way code reaches the chain: x/wasm lets nobody upload.
+func (s server) StoreContract(ctx context.Context, msg *MsgStoreContract) (*MsgStoreContractResponse, error) {
+	if _, err := sdk.AccAddressFromBech32(msg.Sender); err != nil {
+		return nil, sdkerrors.ErrInvalidAddress.Wrap("sender")
+	}
+	if s.assembly.IsApproved == nil || s.assembly.StoreCode == nil {
+		return nil, sdkerrors.ErrNotSupported.Wrap("this chain runs no contracts")
+	}
+	approved, err := s.assembly.IsApproved(ctx, fmt.Sprintf("%x", sha256.Sum256(msg.Wasm)))
+	if err != nil {
+		return nil, err
+	}
+	if !approved {
+		return nil, sdkerrors.ErrUnauthorized.Wrap("the Assembly has not approved this code")
+	}
+	id, err := s.assembly.StoreCode(ctx, msg.Wasm)
+	return &MsgStoreContractResponse{CodeId: id}, err
 }
 
 func (s server) World(ctx context.Context, req *QueryWorldRequest) (*QueryWorldResponse, error) {

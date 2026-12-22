@@ -1,6 +1,6 @@
 //! Neutron's token factory messages, encoded by hand (protobuf, a few string and message fields), so the contracts
 //! need no protobuf library. Field numbers are those of Neutron's `osmosis/tokenfactory/v1beta1/tx.proto` and
-//! `cosmos/bank/v1beta1/bank.proto`. Only these four are ever sent: create the denom, set its metadata, mint. The
+//! `cosmos/bank/v1beta1/bank.proto`. Only these are ever sent there: create the denom, set its metadata, mint. The
 //! token factory also offers burning from others and forced transfers; no contract here ever sends those.
 
 use cosmwasm_std::{Binary, CosmosMsg};
@@ -51,6 +51,49 @@ pub fn mint(sender: &str, denom: &str, amount: u128, to: &str) -> CosmosMsg {
     bytes_field(2, &coin(denom, amount), &mut v);
     string_field(3, to, &mut v);
     stargate("/osmosis.tokenfactory.v1beta1.MsgMint", v)
+}
+
+/// The messages of our own chain's dukat module (tools/dukat-chain/proto/pip/dukat/v1/dukat.proto). The sender is
+/// always this contract: the chain takes them only from the Assembly's timelock.
+pub mod home {
+    use super::*;
+
+    pub fn grant_licence(authority: &str, operator: &str, until: u64) -> CosmosMsg {
+        let mut v = vec![];
+        string_field(1, authority, &mut v);
+        string_field(2, operator, &mut v);
+        uint_field(3, until, &mut v);
+        stargate("/pip.dukat.v1.MsgGrantLicence", v)
+    }
+    pub fn revoke_licence(authority: &str, operator: &str) -> CosmosMsg {
+        let mut v = vec![];
+        string_field(1, authority, &mut v);
+        string_field(2, operator, &mut v);
+        stargate("/pip.dukat.v1.MsgRevokeLicence", v)
+    }
+    pub fn fund_pool(sender: &str, pool: &str, amount: u128) -> CosmosMsg {
+        let mut v = vec![];
+        string_field(1, sender, &mut v);
+        string_field(2, pool, &mut v);
+        string_field(3, &amount.to_string(), &mut v);
+        stargate("/pip.dukat.v1.MsgFundPool", v)
+    }
+    pub fn post_task(authority: &str, id: &str, reward: u128, spec_hash: &str, auditor: &str, trainers_needed: u32) -> CosmosMsg {
+        let mut v = vec![];
+        string_field(1, authority, &mut v);
+        string_field(2, id, &mut v);
+        string_field(3, &reward.to_string(), &mut v);
+        string_field(4, spec_hash, &mut v);
+        string_field(5, auditor, &mut v);
+        uint_field(6, trainers_needed.into(), &mut v);
+        stargate("/pip.dukat.v1.MsgPostTask", v)
+    }
+    pub fn cancel_task(authority: &str, id: &str) -> CosmosMsg {
+        let mut v = vec![];
+        string_field(1, authority, &mut v);
+        string_field(2, id, &mut v);
+        stargate("/pip.dukat.v1.MsgCancelTask", v)
+    }
 }
 
 /// The coin's name, symbol and units, as wallets show them (cosmos.bank.v1beta1.Metadata).

@@ -62,11 +62,14 @@ var (
 )
 
 // Assembly is how the chain hears the members. Authority is the address of their timelock: what it sends was
-// voted on and has waited. IsMember is nil on a chain without the Assembly's contracts, and then nobody can
-// hand in training work.
+// voted on and has waited. The functions ask its contracts. They are nil on a chain without them, and then
+// nobody can hand in training work or store a contract.
 type Assembly struct {
 	Authority string
 	IsMember  func(ctx context.Context, who sdk.AccAddress) (bool, error)
+	// IsApproved tells whether the members voted for code with this SHA-256.
+	IsApproved func(ctx context.Context, checksum string) (bool, error)
+	StoreCode  func(ctx context.Context, wasm []byte) (codeID uint64, err error)
 }
 
 type Keeper struct {

@@ -2,7 +2,8 @@
 // rules in ../dukat. Left out on purpose:
 //   - x/gov: coins never vote here. One member has one vote (docs/CHARTER.md).
 //   - x/mint: nothing can make new dukáty during the founding term.
-//   - contracts (CosmWasm): they join before the public testnet, after their own review.
+//   - contracts (CosmWasm): only a program built with the tag "contracts" runs them (contracts.go). They join
+//     before the public testnet, after their own review.
 package app
 
 import (
@@ -124,8 +125,9 @@ type App struct {
 	Dukat    dukat.Keeper
 
 	assembly dukat.Assembly
-	modules  *module.Manager
-	basics   module.BasicManager
+	contracts
+	modules *module.Manager
+	basics  module.BasicManager
 }
 
 var (
@@ -156,11 +158,11 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 	b.SetInterfaceRegistry(interfaces)
 	b.SetTxEncoder(txConfig.TxEncoder())
 
-	keys := storetypes.NewKVStoreKeys(
+	keys := storetypes.NewKVStoreKeys(append(contractStores(),
 		authtypes.StoreKey, banktypes.StoreKey, stakingtypes.StoreKey, distrtypes.StoreKey, slashingtypes.StoreKey,
 		consensustypes.StoreKey, feegrant.StoreKey, evidencetypes.StoreKey, authzkeeper.StoreKey,
 		dukat.StoreKey, dukat.WorldsKey,
-	)
+	)...)
 	transient := storetypes.NewTransientStoreKeys(dukat.TransientKey)
 	must(b.RegisterStreamingServices(options, keys))
 
@@ -169,10 +171,8 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 	operatorCodec := authcodec.NewBech32Codec(cfg.GetBech32ValidatorAddrPrefix())
 	signerCodec := authcodec.NewBech32Codec(cfg.GetBech32ConsensusAddrPrefix())
 	service := runtime.NewKVStoreService
-	// The authority may change the chain's settings. It is a module address with no key and no module behind
-	// it, so nothing can change them until the Assembly's own contract takes this place.
-	authority := authtypes.NewModuleAddress("assembly").String()
-
+	// The authority may change the chain's settings.
+	authority := assemblyAddress().String()
 	a.assembly.Authority = authority
 
 	consensusParams := consensuskeeper.NewKeeper(cdc, service(keys[consensustypes.StoreKey]), authority, runtime.EventService{})
@@ -193,7 +193,7 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 	faults := evidencekeeper.NewKeeper(cdc, service(keys[evidencetypes.StoreKey]), a.Staking, a.Slashing,
 		a.Accounts.AddressCodec(), runtime.ProvideCometInfoService())
 
-	a.modules = module.NewManager(
+	modules := append(a.addContracts(options, keys),
 		genutil.NewAppModule(a.Accounts, a.Staking, a, txConfig),
 		auth.NewAppModule(cdc, a.Accounts, nil),
 		vesting.NewAppModule(a.Accounts, a.Bank),
@@ -207,6 +207,7 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 		consensus.NewAppModule(cdc, consensusParams),
 		dukat.NewAppModule(a.Dukat),
 	)
+	a.modules = module.NewManager(modules...)
 	a.basics = module.NewBasicManagerFromManager(a.modules, map[string]module.AppModuleBasic{
 		genutiltypes.ModuleName: genutil.NewAppModuleBasic(genutiltypes.DefaultMessageValidator),
 	})
@@ -222,6 +223,7 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 	order := []string{authtypes.ModuleName, banktypes.ModuleName, dukat.ModuleName, distrtypes.ModuleName,
 		stakingtypes.ModuleName, slashingtypes.ModuleName, genutiltypes.ModuleName, evidencetypes.ModuleName,
 		authz.ModuleName, feegrant.ModuleName, vestingtypes.ModuleName, consensustypes.ModuleName}
+	order = append(order, contractStores()...)
 	a.modules.SetOrderInitGenesis(order...)
 	a.modules.SetOrderExportGenesis(order...)
 	must(a.modules.RegisterServices(module.NewConfigurator(cdc, b.MsgServiceRouter(), b.GRPCQueryRouter())))
@@ -247,7 +249,7 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 		SigGasConsumer:  ante.DefaultSigVerificationGasConsumer,
 	})
 	must(err)
-	b.SetAnteHandler(handler)
+	b.SetAnteHandler(a.withContracts(handler, keys))
 
 	if loadLatest {
 		if err := a.LoadLatestVersion(); err != nil {
@@ -280,7 +282,11 @@ func (a *App) InitChainer(ctx sdk.Context, req *abci.RequestInitChain) (*abci.Re
 	if err := json.Unmarshal(req.AppStateBytes, &state); err != nil {
 		return nil, err
 	}
-	return a.modules.InitGenesis(ctx, a.codec, state)
+	res, err := a.modules.InitGenesis(ctx, a.codec, state)
+	if err != nil {
+		return nil, err
+	}
+	return res, a.startAssembly(ctx, state)
 }
 
 func (a *App) LoadHeight(height int64) error                { return a.LoadVersion(height) }

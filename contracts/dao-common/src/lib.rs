@@ -15,13 +15,21 @@ pub const DAY: u64 = 86_400;
 pub const REHEARSAL_DAY: u64 = 60;
 /// Chains where rehearsal mode is refused: the Charter's waits are real there.
 pub const MAINNET_CHAIN_IDS: [&str; 1] = ["neutron-1"];
+/// Our own chain's IDs start like this (tools/dukat-chain). Its workshops use test coins only.
+pub const HOME_CHAIN: &str = "dukat-";
+pub const HOME_WORKSHOP: &str = "dukat-workshop-";
+
+/// Licences, the validators' reserve and training tasks exist on our own chain only.
+pub fn is_home(chain_id: &str) -> bool {
+    chain_id.starts_with(HOME_CHAIN)
+}
 
 /// How long a Charter "day" lasts on this chain. Rehearsal (a minute a day) only on a testnet.
 pub fn day_secs(rehearsal: bool, chain_id: &str) -> Result<u64, String> {
     if !rehearsal {
         return Ok(DAY);
     }
-    if MAINNET_CHAIN_IDS.contains(&chain_id) {
+    if MAINNET_CHAIN_IDS.contains(&chain_id) || (is_home(chain_id) && !chain_id.starts_with(HOME_WORKSHOP)) {
         return Err(format!("Rehearsal mode is for testnets: on {chain_id} the Charter's days are real days."));
     }
     Ok(REHEARSAL_DAY)
@@ -209,6 +217,11 @@ pub struct TimelockRules {
     /// A spend above this share of the treasury is decided like a change to the Charter.
     pub big_spend_share: Decimal,
 }
+/// The most that may go to the validators' reserve in a year: 3% of what the treasury held when the year began
+/// (the Charter, Part X). Inside the yearly ceiling, and no vote moves it.
+pub fn reserve_share() -> Decimal {
+    Decimal::percent(3)
+}
 impl TimelockRules {
     pub fn charter() -> Self {
         TimelockRules {
@@ -258,15 +271,48 @@ pub enum Action {
     /// Call another contract (for example the book NFTs). Not the DAO's own contracts, which have their own actions;
     /// any funds count as a spend.
     Execute { contract: String, msg: Binary, funds: Vec<Coin> },
+
+    // On our own chain only: messages to its dukat module (tools/dukat-chain/proto).
+    /// Grant a validator's licence, or confirm it for the next term, until this moment (Unix seconds).
+    GrantLicence { operator: String, until: u64 },
+    /// Take a licence back. Only by a recall: two thirds, and at once.
+    RevokeLicence { operator: String },
+    /// Move dukáty from the treasury to the validators' reserve or the contributor pool. Counts as a spend.
+    FundPool { pool: Pool, amount: Coin },
+    /// Post a training task: who audits it, and how many independent trainers must reach the same result.
+    PostTask { id: String, reward: Uint128, spec_hash: String, auditor: String, trainers_needed: u32 },
+    CancelTask { id: String },
+}
+
+#[cw_serde]
+#[derive(Copy, Eq)]
+pub enum Pool {
+    Validators,
+    Training,
+}
+impl Pool {
+    pub fn name(&self) -> &'static str {
+        match self {
+            Pool::Validators => "validators",
+            Pool::Training => "training",
+        }
+    }
 }
 
 impl Action {
     pub fn is_spend(&self) -> bool {
         match self {
-            Action::Spend { .. } => true,
+            Action::Spend { .. } | Action::FundPool { .. } => true,
             Action::Execute { funds, .. } => !funds.is_empty(),
             _ => false,
         }
+    }
+    /// Does it need our own chain?
+    pub fn is_home_only(&self) -> bool {
+        matches!(
+            self,
+            Action::GrantLicence { .. } | Action::RevokeLicence { .. } | Action::FundPool { .. } | Action::PostTask { .. } | Action::CancelTask { .. }
+        )
     }
 }
 
@@ -335,6 +381,8 @@ mod tests {
         assert_eq!(day_secs(false, "neutron-1"), Ok(DAY));
         assert_eq!(day_secs(true, "pion-1"), Ok(REHEARSAL_DAY));
         assert!(day_secs(true, "neutron-1").is_err());
+        assert_eq!(day_secs(true, "dukat-workshop-1"), Ok(REHEARSAL_DAY));
+        assert!(day_secs(true, "dukat-1").is_err());
     }
 
     #[test]

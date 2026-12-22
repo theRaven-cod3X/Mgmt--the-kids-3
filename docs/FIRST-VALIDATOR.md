@@ -13,8 +13,8 @@ The dukát chain has no miners. It uses **proof of stake**: a validator puts dow
 | Replaying shared worlds (proof of game) | In the program. Every validator replays each world and keeps only true results |
 | One validator, then four, on one computer | Rehearsed: restart, power cut, one of four lost, two of four lost, recovery |
 | A public testnet | **Not ready.** It needs four validators on four machines run by four people, and doors opened between them |
-| The DAO's votes, juries and treasury on this chain | **Not ready.** The contracts pass their own tests, and this program does not run contracts yet |
-| Granting a licence by vote while the chain runs | In the program and tested: grant, confirm, take back, and the count of jails that calls for a recall. **It waits for the Assembly's contracts**: until they are on the chain, nobody can send these decisions, and licences come from the genesis |
+| The DAO's votes, juries and treasury on this chain | **Not ready.** The members, the Assembly and the treasury's timelock run in a second build of the program, [for tests only](../tools/dukat-chain/README.md#with-contracts). The workshop's program runs no contracts. Juries are not built |
+| Granting a licence by vote while the chain runs | In the program and tested: grant, confirm, take back, and the count of jails that calls for a recall. Only the build with the Assembly's contracts can send these decisions. In this workshop licences come from the genesis |
 | Paying for AI training (proof of learning) | In the program and tested: tasks, sealed results, an auditor, equal pay. **It waits for two things**: the Assembly's member list, and dukáty in the contributor pool, which starts empty |
 | A chain with value | **Not ready, and not only a matter of software.** It needs an outside audit, legal advice, the EU white paper, a signing device kept away from the server, and the Assembly's decision |
 

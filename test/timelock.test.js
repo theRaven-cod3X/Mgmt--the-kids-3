@@ -32,6 +32,29 @@ test('D3: the bounds no vote may move are checked before the chain sees a messag
   assert.match(String(actionProblem(/** @type {any} */ ({ type: 'mint-tokens', amount: 1n }), c)), /Not an action/);
 });
 
+test('A licence is granted by an ordinary vote and taken back only by a recall, at once', () => {
+  const ordinary = { ...ctx, kind: /** @type {const} */ ('ordinary') };
+  const recall = { type: /** @type {const} */ ('revoke-licence'), operator: 'dukatvaloper1x' };
+  const grant = { type: /** @type {const} */ ('grant-licence'), operator: 'dukatvaloper1x', until: T + 1000 * DAY, now: T };
+  assert.equal(actionProblem(grant, ordinary), null);
+  assert.match(String(actionProblem({ ...grant, until: T }, ordinary)), /future/);
+  assert.match(String(actionProblem(recall, ordinary)), /two thirds/);
+  const by = { proposal: 'P-2', passed: true, countedAt: T, by: 'cosmos1founder', at: T };
+  assert.equal(queue({ ...by, kind: 'recall', actions: [recall] }, ctx).readyAt, T);
+  assert.throws(() => queue({ ...by, kind: 'recall', actions: [recall, grant] }, ctx), /removes a person/);
+});
+
+test('Training tasks need two trainers or more, and the reserve gets at most 3% a year', () => {
+  const c = { ...ctx, kind: /** @type {const} */ ('ordinary') };
+  const task = { type: /** @type {const} */ ('post-task'), id: 'faq-1', reward: 1n, specHash: 'a'.repeat(64), auditor: 'dukat1x', trainersNeeded: 2 };
+  assert.equal(actionProblem(task, c), null);
+  assert.match(String(actionProblem({ ...task, trainersNeeded: 1 }, c)), /2 to 9/);
+  assert.equal(actionProblem({ type: 'cancel-task', id: 'faq-1' }, c), null);
+  const fund = { type: /** @type {const} */ ('fund-reserve'), amount: 10n, reservedThisYear: 20n, treasuryAtYearStart: 1000n };
+  assert.equal(actionProblem(fund, c), null);
+  assert.match(String(actionProblem({ ...fund, amount: 11n }, c)), /At most 3%/);
+});
+
 test('D9: the Founder queues alone in the founding term, nobody runs early, and a back-dated queue still waits', () => {
   assert.ok(mayPropose('cosmos1founder', ctx));
   assert.ok(!mayPropose('cosmos1assembly', ctx));

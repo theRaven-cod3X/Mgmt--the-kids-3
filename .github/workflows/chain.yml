@@ -1,14 +1,14 @@
 # Tests the dukát chain's node program (tools/dukat-chain) and the world keeper it uses, checks that the program
-# still builds to the checksum in dukatd.sha256, and looks for known security flaws in what it is built from.
+# still builds to the checksum in dukatd.sha256, runs the Assembly's contracts inside the second build, and looks for known security flaws in what it is built from.
 # Nothing here holds a key or talks to a chain. The rehearsal's nodes live on 127.0.0.1 and end with the job.
 name: Chain
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['tools/dukat-chain/**', 'tools/worldchain/**', 'public/life.js', 'public/world-block.js', 'public/consensus.js', 'scripts/world-chain.mjs', '.github/workflows/chain.yml']
+    paths: ['tools/dukat-chain/**', 'tools/worldchain/**', 'contracts/**', 'public/life.js', 'public/world-block.js', 'public/consensus.js', 'scripts/world-chain.mjs', '.github/workflows/chain.yml']
   push:
     branches: [main]
-    paths: ['tools/dukat-chain/**', 'tools/worldchain/**', 'public/life.js', 'public/world-block.js', 'public/consensus.js', 'scripts/world-chain.mjs', '.github/workflows/chain.yml']
+    paths: ['tools/dukat-chain/**', 'tools/worldchain/**', 'contracts/**', 'public/life.js', 'public/world-block.js', 'public/consensus.js', 'scripts/world-chain.mjs', '.github/workflows/chain.yml']
 permissions:
   contents: read
 env:
@@ -37,6 +37,16 @@ jobs:
         run: |
           CGO_ENABLED=0 go build -mod=readonly -trimpath -buildvcs=false -ldflags '-s -w -buildid=' -o dukatd ./cmd/dukatd
           sha256sum --check dukatd.sha256
+        working-directory: tools/dukat-chain
+      - name: Compile the Assembly's contracts
+        run: |
+          rustup toolchain install 1.81 --profile minimal --target wasm32-unknown-unknown
+          for p in dao-members dao-assembly dao-timelock book-nft; do
+            RUSTFLAGS='-C link-arg=-s' cargo +1.81 build --release --locked --lib -p $p --target wasm32-unknown-unknown
+          done
+        working-directory: contracts
+      - name: Let the Assembly vote on the chain
+        run: go vet -modfile=contracts.mod -tags contracts ./app && go test -modfile=contracts.mod -tags contracts ./app
         working-directory: tools/dukat-chain
       - name: Known security flaws
         if: ${{ !cancelled() }}

@@ -215,8 +215,9 @@ pub mod timelock {
     pub struct InstantiateMsg {
         pub assembly: String,
         pub members: String,
-        pub token: String,
-        pub vesting: String,
+        /// The coin's contract and the team's locked share. None on our own chain, where the coin is the chain's own.
+        pub token: Option<String>,
+        pub vesting: Option<String>,
         pub rules: Option<TimelockRules>,
         #[serde(default)]
         pub rehearsal: bool,
@@ -244,14 +245,17 @@ pub mod timelock {
         CheckActions { kind: Kind, actions: Vec<Action> },
         #[returns(YearResponse)]
         Year { denom: String },
+        /// Did the Assembly approve code with this checksum?
+        #[returns(bool)]
+        CodeApproved { checksum: String },
     }
 
     #[cw_serde]
     pub struct ConfigResponse {
         pub assembly: String,
         pub members: String,
-        pub token: String,
-        pub vesting: String,
+        pub token: Option<String>,
+        pub vesting: Option<String>,
         pub rules: TimelockRules,
         pub approved_code: Vec<String>,
         pub day_secs: u64,

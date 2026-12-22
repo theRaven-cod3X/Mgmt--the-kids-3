@@ -39,7 +39,7 @@ func (AppModule) RegisterGRPCGatewayRoutes(client.Context, *gwruntime.ServeMux) 
 
 func (AppModule) RegisterInterfaces(r codectypes.InterfaceRegistry) {
 	r.RegisterImplementations((*sdk.Msg)(nil), &MsgRecordWorld{}, &MsgGrantLicence{}, &MsgRevokeLicence{},
-		&MsgPostTask{}, &MsgCancelTask{}, &MsgFundPool{}, &MsgSubmitWork{}, &MsgAcceptWork{})
+		&MsgPostTask{}, &MsgCancelTask{}, &MsgFundPool{}, &MsgSubmitWork{}, &MsgAcceptWork{}, &MsgStoreContract{})
 	msgservice.RegisterMsgServiceDesc(r, &_Msg_serviceDesc)
 }
 

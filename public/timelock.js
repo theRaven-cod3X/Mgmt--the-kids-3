@@ -15,6 +15,8 @@ import { executionAt, MAJORITY_OF } from './governance.js';
 import { KEEPING } from './consensus.js';
 
 const DAY = 86_400_000;
+/** At most 3% of what the treasury held when the year began goes to the validators' reserve (the Charter, Part X). */
+const RESERVE_PERCENT = 3n;
 
 /**
  * An action the timelock may carry out, in the chain's own terms.
@@ -25,6 +27,11 @@ const DAY = 86_400_000;
  *   | { type: 'update-admin', contract: string, newAdmin: string | null }
  *   | { type: 'update-members', add: { addr: string, weight: number }[], remove: string[] }
  *   | { type: 'spend', amount: bigint, treasury: bigint, spentThisYear: bigint, treasuryAtYearStart: bigint }
+ *   | { type: 'grant-licence', operator: string, until: number, now: number }
+ *   | { type: 'revoke-licence', operator: string }
+ *   | { type: 'fund-reserve', amount: bigint, reservedThisYear: bigint, treasuryAtYearStart: bigint }
+ *   | { type: 'post-task', id: string, reward: bigint, specHash: string, auditor: string, trainersNeeded: number }
+ *   | { type: 'cancel-task', id: string }
  *   | { type: 'software-upgrade', name: string, height: number }} Action
  */
 
@@ -63,6 +70,19 @@ export function actionProblem(action, { timelock, storedByVote, kind }) {
       if (spendKind(action.amount, action.treasury) === 'charter' && MAJORITY_OF[kind] !== 'charter') return 'A spend this big is decided like a change to the Charter.';
       return null;
     }
+    // Licences, the reserve and training tasks belong to our own chain (tools/dukat-chain), which checks the rest:
+    // seats, members, a lie in the past, and whether the contributor pool can pay.
+    case 'grant-licence':
+      return action.operator && action.until > action.now ? null : 'A licence names its operator and ends in the future.';
+    case 'revoke-licence':
+      return MAJORITY_OF[kind] === 'recall' ? null : 'A licence is taken back by a recall, with two thirds.';
+    case 'fund-reserve':
+      // Also a spend: the same proposal passes the checks of 'spend' too.
+      return (action.reservedThisYear + action.amount) * 100n <= action.treasuryAtYearStart * RESERVE_PERCENT ? null : 'At most 3% of the treasury goes to the validators\' reserve in a year.';
+    case 'post-task':
+      return action.reward > 0n && /^[0-9a-f]{64}$/.test(action.specHash) && action.trainersNeeded >= 2 && action.trainersNeeded <= 9 ? null : 'A task has a reward, a SHA-256 of its description, and 2 to 9 trainers who must agree.';
+    case 'cancel-task':
+      return null;
     case 'software-upgrade':
       return action.name && Number.isInteger(action.height) && action.height > 0 ? null : 'An upgrade names its plan and its height.';
     default:
@@ -96,7 +116,7 @@ export const mayPropose = (by, { founding, founder, assembly }) => (founding ? b
 export function queue({ proposal, kind, passed, countedAt, actions, by, at }, context) {
   if (!mayPropose(by, context)) throw new Error(context.founding ? 'In the founding term only the Founder queues, and only what the Assembly decided.' : 'Only the Assembly\'s contract queues.');
   if (passed !== true) throw new Error('Only an adopted proposal is carried out.');
-  if (MAJORITY_OF[kind] === 'recall') throw new Error('A recall or a censure removes a person; it changes no contract and no setting.');
+  if (MAJORITY_OF[kind] === 'recall' && actions.some((a) => a.type !== 'revoke-licence')) throw new Error('A recall or a censure removes a person; it changes no contract and no setting. Only a validator\'s licence is taken back here.');
   if (!actions.length) throw new Error('A proposal with nothing to do needs no timelock.');
   for (const a of actions) {
     const why = actionProblem(a, { ...context, kind });

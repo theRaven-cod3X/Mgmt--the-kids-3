@@ -6,7 +6,7 @@ use cosmwasm_std::{coin, to_json_binary, Addr, Decimal, Empty, Timestamp, Uint12
 use cw_multi_test::{App, AppBuilder, ContractWrapper, Executor, StargateAccepting};
 use dao_common::msg::assembly::{self, Choice, ProposalResponse, Status};
 use dao_common::msg::{members, timelock, token, vesting};
-use dao_common::{Action, Kind, FOUNDING_START, HANDOVER, SEED};
+use dao_common::{Action, Kind, Pool, FOUNDING_START, HANDOVER, SEED};
 
 const DAY: u64 = 86_400;
 const TIMELOCK: &str = "contract0";
@@ -42,7 +42,7 @@ impl Dao {
         let founder = a("founder");
         let admin = Some(TIMELOCK.to_string());
         let t = app
-            .instantiate_contract(tl, founder.clone(), &timelock::InstantiateMsg { assembly: ASSEMBLY.into(), members: MEMBERS.into(), token: TOKEN.into(), vesting: VESTING.into(), rules: None, rehearsal: false }, &[], "timelock", admin.clone())
+            .instantiate_contract(tl, founder.clone(), &timelock::InstantiateMsg { assembly: ASSEMBLY.into(), members: MEMBERS.into(), token: Some(TOKEN.into()), vesting: Some(VESTING.into()), rules: None, rehearsal: false }, &[], "timelock", admin.clone())
             .unwrap();
         assert_eq!(t.as_str(), TIMELOCK);
         app.instantiate_contract(
@@ -297,4 +297,52 @@ fn the_teams_share_opens_by_the_charters_calendar() {
     d.app.execute_contract(a("team"), a(VESTING), &claim, &[]).unwrap();
     let rest = Uint128::new(2_333_333_400_000 - SEED);
     assert_eq!(Uint128::new(d.balance("team")), Uint128::new(SEED) + rest.multiply_ratio(101u64, (HANDOVER - FOUNDING_START) / DAY));
+}
+
+#[test]
+fn licences_reserve_and_training_live_on_our_own_chain() {
+    let mut d = Dao::new();
+    let operator = format!("dukatvaloper1{}", "q".repeat(38));
+    let grant = |until| Action::GrantLicence { operator: operator.clone(), until };
+    let recall = || Action::RevokeLicence { operator: operator.clone() };
+    let fund = |pool, amount| Action::FundPool { pool, amount: coin(amount, "udukat") };
+    let task = |trainers_needed| Action::PostTask { id: "faq-1".into(), reward: Uint128::new(ONE), spec_hash: "a1".repeat(32), auditor: "alice".into(), trainers_needed };
+    let why = |d: &Dao, kind, action: Action| -> String {
+        let answer: Option<String> = d.app.wrap().query_wasm_smart(TIMELOCK, &timelock::QueryMsg::CheckActions { kind, actions: vec![action] }).unwrap();
+        answer.unwrap_or_default()
+    };
+    let later = d.now() + 1_000 * DAY;
+    for action in [grant(later), fund(Pool::Training, 1), task(2), Action::CancelTask { id: "faq-1".into() }] {
+        assert!(why(&d, Kind::Ordinary, action).contains("our own chain"), "Neutron has none of these");
+    }
+    assert!(why(&d, Kind::Recall, recall()).contains("our own chain"));
+
+    d.app.update_block(|b| b.chain_id = "dukat-workshop-1".into());
+    d.app.init_modules(|router, _, storage| router.bank.init_balance(storage, &a(TIMELOCK), vec![coin(1_000 * ONE, "udukat")]).unwrap());
+    assert_eq!(why(&d, Kind::Ordinary, grant(later)), "");
+    assert!(why(&d, Kind::Ordinary, grant(d.now())).contains("future"));
+    assert!(why(&d, Kind::Ordinary, Action::GrantLicence { operator: "alice".into(), until: later }).contains("operator address"));
+    assert_eq!(why(&d, Kind::Recall, recall()), "");
+    assert!(why(&d, Kind::Ordinary, recall()).contains("two thirds"));
+    assert!(why(&d, Kind::Recall, grant(later)).contains("removes a person"));
+    assert_eq!(why(&d, Kind::Ordinary, task(2)), "");
+    assert!(why(&d, Kind::Ordinary, task(1)).contains("2 to 9"));
+    assert!(why(&d, Kind::Ordinary, Action::FundPool { pool: Pool::Training, amount: coin(1, DUKT) }).contains("hold dukáty"));
+
+    // 3% of 1,000 may go to the reserve in a year, in however many parts
+    assert!(why(&d, Kind::Ordinary, fund(Pool::Validators, 30 * ONE + 1)).contains("At most 3%"));
+    assert_eq!(why(&d, Kind::Ordinary, fund(Pool::Training, 40 * ONE)), "");
+    let id = d.propose("founder", Kind::Ordinary, vec![fund(Pool::Validators, 20 * ONE)]).unwrap();
+    d.wait(21);
+    d.vote("alice", id, Choice::Yes).unwrap();
+    d.wait(14);
+    d.queue("founder", id).unwrap();
+    d.wait(6);
+    assert!(d.execute(1).is_err(), "it is a spend: seven days");
+    d.wait(1);
+    d.execute(1).unwrap();
+    assert_eq!(why(&d, Kind::Ordinary, fund(Pool::Validators, 10 * ONE)), "");
+    assert!(why(&d, Kind::Ordinary, fund(Pool::Validators, 10 * ONE + 1)).contains("At most 3%"));
+    d.wait(365);
+    assert_eq!(why(&d, Kind::Ordinary, fund(Pool::Validators, 30 * ONE)), "", "a new year");
 }
