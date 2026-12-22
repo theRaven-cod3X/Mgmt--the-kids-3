@@ -19,6 +19,8 @@
 #   dukat-laptop remove                    take the service and the program away, keep the chain and its key
 #
 # With CARRY=FILE in front, "install" begins the new chain with what "carry" wrote.
+# With MEMBERS="ADDRESS ADDRESS" in front, "install" and "renew" let more wallets vote from the first block, if this
+# version of the program can.
 # ADDRESS is a public address (cosmos1... or dukat1...). No step here asks for recovery words or a wallet key.
 
 if [ -z "${BASH_VERSION:-}" ]; then echo "Please run this with bash." >&2; exit 1; fi
@@ -167,6 +169,24 @@ UNIT
   systemctl --user daemon-reload
 }
 
+# A chain that was put aside must never sign again, also when someone starts it by hand. Without its key it cannot. The
+# key stays beside it under another name, because only you should ever delete one.
+retire() {
+  mv "$1/config/priv_validator_key.json" "$1/config/priv_validator_key.json.retired"
+  chmod 0400 "$1/config/priv_validator_key.json.retired"
+}
+
+# more_members fills MORE with the options for the wallets in MEMBERS.
+MORE=()
+more_members() {
+  local help who all
+  [ -n "${MEMBERS:-}" ] || return 0
+  help="$(node workshop genesis --help 2>&1)" || true
+  [[ "$help" == *--member* ]] || die "This version of the program cannot begin a chain with extra members. Leave MEMBERS out, or use a newer version of the repository. Nothing was made."
+  read -r -d '' -a all <<< "$MEMBERS" || true
+  for who in "${all[@]}"; do MORE+=(--member "$who"); done
+}
+
 install_chain() {
   local name="$1" address="$2" chain="${CHAIN_ID:-}" from=()
   [ -n "$chain" ] || chain="$(unused_from dukat-workshop-laptop- 1)"
@@ -176,11 +196,12 @@ install_chain() {
   if [ -e "$NODE_HOME/config/priv_validator_key.json" ]; then die "There is already a signing key in $NODE_HOME. It stays as it is."; fi
   check
   [ ! -e "$NODE_HOME" ] || die "There is already something in $NODE_HOME. Move it aside first."
+  more_members
   mkdir -p "$NODE_HOME"
   if ! (
     cd "$NODE_HOME" &&
     node workshop identity "$name" "$address" > card.json &&
-    node workshop genesis card.json --chain-id "$chain" --time "$(date -u +%Y-%m-%dT%H:%M:00Z)" --quick-days "${from[@]}"
+    node workshop genesis card.json --chain-id "$chain" --time "$(date -u +%Y-%m-%dT%H:%M:00Z)" --quick-days "${from[@]}" "${MORE[@]}"
   ); then
     rm -rf "$NODE_HOME" # made a moment ago, and never signed a block
     die "No chain was made. The line above says why."
@@ -274,7 +295,8 @@ restore() {
     aside="$BASE/old/replaced-$(date -u +%Y%m%dT%H%M%SZ)"
     mkdir -p "$BASE/old"
     mv "$NODE_HOME" "$aside"
-    say "The chain that was here is in $aside. Never start it again."
+    retire "$aside"
+    say "The chain that was here is in $aside. Its key is put away, so it cannot sign again."
   fi
   mv "$new/chain" "$NODE_HOME"
   rmdir "$new"
@@ -336,7 +358,8 @@ renew() {
     rm -rf "$old"
     die "The new chain could not begin. The old one is back as it was: dukat-laptop start"
   fi
-  say "The old chain is in $old. Never start it again."
+  retire "$old/chain"
+  say "The old chain is in $old. Its key is put away, so it cannot sign again."
 }
 
 remove() {
@@ -364,5 +387,5 @@ case "${1:-}:$#" in
   carry:2) carry "$2" ;;
   renew:1) renew ;;
   remove:1) remove ;;
-  *) sed -n '2,23p' "$SELF" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,25p' "$SELF" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

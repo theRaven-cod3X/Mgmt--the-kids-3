@@ -28,6 +28,16 @@ dukat-laptop start
 
 If your terminal does not know `dukat-laptop`, open a new one, or use `~/.local/bin/dukat-laptop`.
 
+### More wallets that vote
+
+On a new chain only the validator's owner is a member and can vote. If the program knows how, name more wallets when the chain begins. Each has 100 test dukáty and one vote:
+
+```sh
+MEMBERS="cosmos1... cosmos1..." dukat-laptop install "Laptop validator" cosmos1...
+```
+
+An older program cannot do this. Then the command says so and makes nothing. With `renew`, the wallets in `MEMBERS` must already be members of the old chain, and get test dukáty on the new one.
+
 ## Use it
 
 | Command | What it does |
@@ -41,7 +51,19 @@ If your terminal does not know `dukat-laptop`, open a new one, or use `~/.local/
 | `dukat-laptop carry FILE` | Writes a stopped chain's worlds and licences to a file, to begin a new chain with |
 | `dukat-laptop remove` | Takes the service and the program away. The chain, its key and the backups stay |
 
-After a crash the chain starts again by itself. It starts when you log in and stops when you log out. While the laptop sleeps, the chain sleeps too, and then goes on.
+After a crash the chain starts again by itself. It starts when you log in and stops when you log out. While the laptop sleeps, the chain sleeps too, and then goes on. [A short check](#check-restart-logout-and-sleep) shows that this works on your laptop.
+
+## Check restart, logout and sleep
+
+Nobody has tried these on a real laptop yet. Do it once, when it suits you. Before each one, run `dukat-laptop status` and write down the block. After it, wait half a minute and run `dukat-laptop status` again.
+
+| Try | It works if |
+| --- | --- |
+| Close the lid for five minutes, then open it | `The chain is running.` and the block is higher |
+| Log out and in again | The same |
+| Restart the laptop and log in | The same |
+
+If it says `The chain is not running.`, run `dukat-laptop logs`, then `dukat-laptop start`. Nothing is lost: it goes on from the last block.
 
 ## For wallets
 
@@ -77,7 +99,7 @@ dukat-laptop restore ~/.local/share/dukat-laptop/backups/dukat-....tar.gz
 dukat-laptop start
 ```
 
-Everything after the backup is undone, payments included. The record of what the validator signed last goes back too, so it signs some block numbers a second time. In a workshop of one that does no harm. **On a chain with other validators, never do this.** The replaced chain moves to `~/.local/share/dukat-laptop/old`. Never start it again.
+Everything after the backup is undone, payments included. The record of what the validator signed last goes back too, so it signs some block numbers a second time. In a workshop of one that does no harm. **On a chain with other validators, never do this.** The replaced chain moves to `~/.local/share/dukat-laptop/old`, and its key is put away there, so it cannot sign again. A backup file always holds a working key, so never unpack one by hand to run it.
 
 ## When the program changes
 
@@ -88,6 +110,6 @@ bash deploy/dukat-laptop.sh renew
 dukat-laptop start
 ```
 
-It keeps your address and the validator's name, and the chain's name gets the next number (`dukat-workshop-laptop-2`). The worlds and licences come along, and the members too if the new version can carry them. The command prints how many. **Coins, stake and votes begin again.** Wallets keep their addresses and need the new chain ID. The old chain moves to `~/.local/share/dukat-laptop/old`, and comes back if the new one cannot begin. Never start it beside the new one.
+It keeps your address and the validator's name, and the chain's name gets the next number (`dukat-workshop-laptop-2`). The worlds and licences come along, and the members too if the new version can carry them. The command prints how many. **Coins, stake and votes begin again.** Wallets keep their addresses and need the new chain ID. The old chain moves to `~/.local/share/dukat-laptop/old`, and comes back if the new one cannot begin. When the new one stands, the old chain's key is put away, so it cannot sign again.
 
 The move to the project's server works the same way: `carry` here, then `CARRY=FILE` with the server's own script. The server makes a new signing key. No key leaves this computer.
