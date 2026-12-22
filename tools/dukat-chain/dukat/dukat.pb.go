@@ -30,6 +30,712 @@ var _ = math.Inf
 // proto package needs to be updated.
 const _ = proto.GoGoProtoPackageIsVersion3 // please upgrade the proto package
 
+type MsgGrantLicence struct {
+	Authority string `protobuf:"bytes,1,opt,name=authority,proto3" json:"authority,omitempty"`
+	Operator  string `protobuf:"bytes,2,opt,name=operator,proto3" json:"operator,omitempty"`
+	// Unix seconds: the end of the Senate's term the licence is for.
+	Until int64 `protobuf:"varint,3,opt,name=until,proto3" json:"until,omitempty"`
+}
+
+func (m *MsgGrantLicence) Reset()         { *m = MsgGrantLicence{} }
+func (m *MsgGrantLicence) String() string { return proto.CompactTextString(m) }
+func (*MsgGrantLicence) ProtoMessage()    {}
+func (*MsgGrantLicence) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{0}
+}
+func (m *MsgGrantLicence) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgGrantLicence) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgGrantLicence.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgGrantLicence) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgGrantLicence.Merge(m, src)
+}
+func (m *MsgGrantLicence) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgGrantLicence) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgGrantLicence.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgGrantLicence proto.InternalMessageInfo
+
+func (m *MsgGrantLicence) GetAuthority() string {
+	if m != nil {
+		return m.Authority
+	}
+	return ""
+}
+
+func (m *MsgGrantLicence) GetOperator() string {
+	if m != nil {
+		return m.Operator
+	}
+	return ""
+}
+
+func (m *MsgGrantLicence) GetUntil() int64 {
+	if m != nil {
+		return m.Until
+	}
+	return 0
+}
+
+type MsgGrantLicenceResponse struct {
+}
+
+func (m *MsgGrantLicenceResponse) Reset()         { *m = MsgGrantLicenceResponse{} }
+func (m *MsgGrantLicenceResponse) String() string { return proto.CompactTextString(m) }
+func (*MsgGrantLicenceResponse) ProtoMessage()    {}
+func (*MsgGrantLicenceResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{1}
+}
+func (m *MsgGrantLicenceResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgGrantLicenceResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgGrantLicenceResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgGrantLicenceResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgGrantLicenceResponse.Merge(m, src)
+}
+func (m *MsgGrantLicenceResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgGrantLicenceResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgGrantLicenceResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgGrantLicenceResponse proto.InternalMessageInfo
+
+type MsgRevokeLicence struct {
+	Authority string `protobuf:"bytes,1,opt,name=authority,proto3" json:"authority,omitempty"`
+	Operator  string `protobuf:"bytes,2,opt,name=operator,proto3" json:"operator,omitempty"`
+}
+
+func (m *MsgRevokeLicence) Reset()         { *m = MsgRevokeLicence{} }
+func (m *MsgRevokeLicence) String() string { return proto.CompactTextString(m) }
+func (*MsgRevokeLicence) ProtoMessage()    {}
+func (*MsgRevokeLicence) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{2}
+}
+func (m *MsgRevokeLicence) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgRevokeLicence) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgRevokeLicence.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgRevokeLicence) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgRevokeLicence.Merge(m, src)
+}
+func (m *MsgRevokeLicence) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgRevokeLicence) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgRevokeLicence.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgRevokeLicence proto.InternalMessageInfo
+
+func (m *MsgRevokeLicence) GetAuthority() string {
+	if m != nil {
+		return m.Authority
+	}
+	return ""
+}
+
+func (m *MsgRevokeLicence) GetOperator() string {
+	if m != nil {
+		return m.Operator
+	}
+	return ""
+}
+
+type MsgRevokeLicenceResponse struct {
+}
+
+func (m *MsgRevokeLicenceResponse) Reset()         { *m = MsgRevokeLicenceResponse{} }
+func (m *MsgRevokeLicenceResponse) String() string { return proto.CompactTextString(m) }
+func (*MsgRevokeLicenceResponse) ProtoMessage()    {}
+func (*MsgRevokeLicenceResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{3}
+}
+func (m *MsgRevokeLicenceResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgRevokeLicenceResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgRevokeLicenceResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgRevokeLicenceResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgRevokeLicenceResponse.Merge(m, src)
+}
+func (m *MsgRevokeLicenceResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgRevokeLicenceResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgRevokeLicenceResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgRevokeLicenceResponse proto.InternalMessageInfo
+
+type MsgPostTask struct {
+	Authority string `protobuf:"bytes,1,opt,name=authority,proto3" json:"authority,omitempty"`
+	Id        string `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"`
+	// Micro-dukáty, shared equally by the trainers who agree.
+	Reward string `protobuf:"bytes,3,opt,name=reward,proto3" json:"reward,omitempty"`
+	// SHA-256 of the task's description, in lowercase hex.
+	SpecHash       string `protobuf:"bytes,4,opt,name=spec_hash,json=specHash,proto3" json:"spec_hash,omitempty"`
+	Auditor        string `protobuf:"bytes,5,opt,name=auditor,proto3" json:"auditor,omitempty"`
+	TrainersNeeded uint32 `protobuf:"varint,6,opt,name=trainers_needed,json=trainersNeeded,proto3" json:"trainers_needed,omitempty"`
+}
+
+func (m *MsgPostTask) Reset()         { *m = MsgPostTask{} }
+func (m *MsgPostTask) String() string { return proto.CompactTextString(m) }
+func (*MsgPostTask) ProtoMessage()    {}
+func (*MsgPostTask) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{4}
+}
+func (m *MsgPostTask) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgPostTask) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgPostTask.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgPostTask) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgPostTask.Merge(m, src)
+}
+func (m *MsgPostTask) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgPostTask) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgPostTask.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgPostTask proto.InternalMessageInfo
+
+func (m *MsgPostTask) GetAuthority() string {
+	if m != nil {
+		return m.Authority
+	}
+	return ""
+}
+
+func (m *MsgPostTask) GetId() string {
+	if m != nil {
+		return m.Id
+	}
+	return ""
+}
+
+func (m *MsgPostTask) GetReward() string {
+	if m != nil {
+		return m.Reward
+	}
+	return ""
+}
+
+func (m *MsgPostTask) GetSpecHash() string {
+	if m != nil {
+		return m.SpecHash
+	}
+	return ""
+}
+
+func (m *MsgPostTask) GetAuditor() string {
+	if m != nil {
+		return m.Auditor
+	}
+	return ""
+}
+
+func (m *MsgPostTask) GetTrainersNeeded() uint32 {
+	if m != nil {
+		return m.TrainersNeeded
+	}
+	return 0
+}
+
+type MsgPostTaskResponse struct {
+}
+
+func (m *MsgPostTaskResponse) Reset()         { *m = MsgPostTaskResponse{} }
+func (m *MsgPostTaskResponse) String() string { return proto.CompactTextString(m) }
+func (*MsgPostTaskResponse) ProtoMessage()    {}
+func (*MsgPostTaskResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{5}
+}
+func (m *MsgPostTaskResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgPostTaskResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgPostTaskResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgPostTaskResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgPostTaskResponse.Merge(m, src)
+}
+func (m *MsgPostTaskResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgPostTaskResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgPostTaskResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgPostTaskResponse proto.InternalMessageInfo
+
+type MsgCancelTask struct {
+	Authority string `protobuf:"bytes,1,opt,name=authority,proto3" json:"authority,omitempty"`
+	Id        string `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"`
+}
+
+func (m *MsgCancelTask) Reset()         { *m = MsgCancelTask{} }
+func (m *MsgCancelTask) String() string { return proto.CompactTextString(m) }
+func (*MsgCancelTask) ProtoMessage()    {}
+func (*MsgCancelTask) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{6}
+}
+func (m *MsgCancelTask) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgCancelTask) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgCancelTask.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgCancelTask) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgCancelTask.Merge(m, src)
+}
+func (m *MsgCancelTask) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgCancelTask) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgCancelTask.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgCancelTask proto.InternalMessageInfo
+
+func (m *MsgCancelTask) GetAuthority() string {
+	if m != nil {
+		return m.Authority
+	}
+	return ""
+}
+
+func (m *MsgCancelTask) GetId() string {
+	if m != nil {
+		return m.Id
+	}
+	return ""
+}
+
+type MsgCancelTaskResponse struct {
+}
+
+func (m *MsgCancelTaskResponse) Reset()         { *m = MsgCancelTaskResponse{} }
+func (m *MsgCancelTaskResponse) String() string { return proto.CompactTextString(m) }
+func (*MsgCancelTaskResponse) ProtoMessage()    {}
+func (*MsgCancelTaskResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{7}
+}
+func (m *MsgCancelTaskResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgCancelTaskResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgCancelTaskResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgCancelTaskResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgCancelTaskResponse.Merge(m, src)
+}
+func (m *MsgCancelTaskResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgCancelTaskResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgCancelTaskResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgCancelTaskResponse proto.InternalMessageInfo
+
+type MsgFundPool struct {
+	Sender string `protobuf:"bytes,1,opt,name=sender,proto3" json:"sender,omitempty"`
+	// "validators" or "training".
+	Pool string `protobuf:"bytes,2,opt,name=pool,proto3" json:"pool,omitempty"`
+	// Micro-dukáty.
+	Amount string `protobuf:"bytes,3,opt,name=amount,proto3" json:"amount,omitempty"`
+}
+
+func (m *MsgFundPool) Reset()         { *m = MsgFundPool{} }
+func (m *MsgFundPool) String() string { return proto.CompactTextString(m) }
+func (*MsgFundPool) ProtoMessage()    {}
+func (*MsgFundPool) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{8}
+}
+func (m *MsgFundPool) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgFundPool) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgFundPool.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgFundPool) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgFundPool.Merge(m, src)
+}
+func (m *MsgFundPool) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgFundPool) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgFundPool.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgFundPool proto.InternalMessageInfo
+
+func (m *MsgFundPool) GetSender() string {
+	if m != nil {
+		return m.Sender
+	}
+	return ""
+}
+
+func (m *MsgFundPool) GetPool() string {
+	if m != nil {
+		return m.Pool
+	}
+	return ""
+}
+
+func (m *MsgFundPool) GetAmount() string {
+	if m != nil {
+		return m.Amount
+	}
+	return ""
+}
+
+type MsgFundPoolResponse struct {
+}
+
+func (m *MsgFundPoolResponse) Reset()         { *m = MsgFundPoolResponse{} }
+func (m *MsgFundPoolResponse) String() string { return proto.CompactTextString(m) }
+func (*MsgFundPoolResponse) ProtoMessage()    {}
+func (*MsgFundPoolResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{9}
+}
+func (m *MsgFundPoolResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgFundPoolResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgFundPoolResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgFundPoolResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgFundPoolResponse.Merge(m, src)
+}
+func (m *MsgFundPoolResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgFundPoolResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgFundPoolResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgFundPoolResponse proto.InternalMessageInfo
+
+type MsgSubmitWork struct {
+	Trainer string `protobuf:"bytes,1,opt,name=trainer,proto3" json:"trainer,omitempty"`
+	Id      string `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"`
+	// SHA-256, in lowercase hex, of "<task id>:<trainer's address>:<SHA-256 of the result>". Nobody can copy a
+	// result out of a seal, and a copied seal is worth nothing to another trainer.
+	Seal string `protobuf:"bytes,3,opt,name=seal,proto3" json:"seal,omitempty"`
+}
+
+func (m *MsgSubmitWork) Reset()         { *m = MsgSubmitWork{} }
+func (m *MsgSubmitWork) String() string { return proto.CompactTextString(m) }
+func (*MsgSubmitWork) ProtoMessage()    {}
+func (*MsgSubmitWork) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{10}
+}
+func (m *MsgSubmitWork) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgSubmitWork) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgSubmitWork.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgSubmitWork) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgSubmitWork.Merge(m, src)
+}
+func (m *MsgSubmitWork) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgSubmitWork) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgSubmitWork.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgSubmitWork proto.InternalMessageInfo
+
+func (m *MsgSubmitWork) GetTrainer() string {
+	if m != nil {
+		return m.Trainer
+	}
+	return ""
+}
+
+func (m *MsgSubmitWork) GetId() string {
+	if m != nil {
+		return m.Id
+	}
+	return ""
+}
+
+func (m *MsgSubmitWork) GetSeal() string {
+	if m != nil {
+		return m.Seal
+	}
+	return ""
+}
+
+type MsgSubmitWorkResponse struct {
+}
+
+func (m *MsgSubmitWorkResponse) Reset()         { *m = MsgSubmitWorkResponse{} }
+func (m *MsgSubmitWorkResponse) String() string { return proto.CompactTextString(m) }
+func (*MsgSubmitWorkResponse) ProtoMessage()    {}
+func (*MsgSubmitWorkResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{11}
+}
+func (m *MsgSubmitWorkResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgSubmitWorkResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgSubmitWorkResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgSubmitWorkResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgSubmitWorkResponse.Merge(m, src)
+}
+func (m *MsgSubmitWorkResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgSubmitWorkResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgSubmitWorkResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgSubmitWorkResponse proto.InternalMessageInfo
+
+type MsgAcceptWork struct {
+	Auditor string `protobuf:"bytes,1,opt,name=auditor,proto3" json:"auditor,omitempty"`
+	Id      string `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"`
+	// SHA-256 of the result, in lowercase hex.
+	ResultHash string `protobuf:"bytes,3,opt,name=result_hash,json=resultHash,proto3" json:"result_hash,omitempty"`
+}
+
+func (m *MsgAcceptWork) Reset()         { *m = MsgAcceptWork{} }
+func (m *MsgAcceptWork) String() string { return proto.CompactTextString(m) }
+func (*MsgAcceptWork) ProtoMessage()    {}
+func (*MsgAcceptWork) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{12}
+}
+func (m *MsgAcceptWork) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgAcceptWork) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgAcceptWork.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgAcceptWork) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgAcceptWork.Merge(m, src)
+}
+func (m *MsgAcceptWork) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgAcceptWork) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgAcceptWork.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgAcceptWork proto.InternalMessageInfo
+
+func (m *MsgAcceptWork) GetAuditor() string {
+	if m != nil {
+		return m.Auditor
+	}
+	return ""
+}
+
+func (m *MsgAcceptWork) GetId() string {
+	if m != nil {
+		return m.Id
+	}
+	return ""
+}
+
+func (m *MsgAcceptWork) GetResultHash() string {
+	if m != nil {
+		return m.ResultHash
+	}
+	return ""
+}
+
+type MsgAcceptWorkResponse struct {
+	// Addresses paid.
+	Trainers []string `protobuf:"bytes,1,rep,name=trainers,proto3" json:"trainers,omitempty"`
+	// Micro-dukáty paid to each.
+	Share string `protobuf:"bytes,2,opt,name=share,proto3" json:"share,omitempty"`
+}
+
+func (m *MsgAcceptWorkResponse) Reset()         { *m = MsgAcceptWorkResponse{} }
+func (m *MsgAcceptWorkResponse) String() string { return proto.CompactTextString(m) }
+func (*MsgAcceptWorkResponse) ProtoMessage()    {}
+func (*MsgAcceptWorkResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{13}
+}
+func (m *MsgAcceptWorkResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgAcceptWorkResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgAcceptWorkResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgAcceptWorkResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgAcceptWorkResponse.Merge(m, src)
+}
+func (m *MsgAcceptWorkResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgAcceptWorkResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgAcceptWorkResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgAcceptWorkResponse proto.InternalMessageInfo
+
+func (m *MsgAcceptWorkResponse) GetTrainers() []string {
+	if m != nil {
+		return m.Trainers
+	}
+	return nil
+}
+
+func (m *MsgAcceptWorkResponse) GetShare() string {
+	if m != nil {
+		return m.Share
+	}
+	return ""
+}
+
 type MsgRecordWorld struct {
 	Sender string `protobuf:"bytes,1,opt,name=sender,proto3" json:"sender,omitempty"`
 	// One version 1 world record as JSON (tools/worldchain/README.md).
@@ -40,7 +746,7 @@ func (m *MsgRecordWorld) Reset()         { *m = MsgRecordWorld{} }
 func (m *MsgRecordWorld) String() string { return proto.CompactTextString(m) }
 func (*MsgRecordWorld) ProtoMessage()    {}
 func (*MsgRecordWorld) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{0}
+	return fileDescriptor_5abd895bfed041c2, []int{14}
 }
 func (m *MsgRecordWorld) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -92,7 +798,7 @@ func (m *MsgRecordWorldResponse) Reset()         { *m = MsgRecordWorldResponse{}
 func (m *MsgRecordWorldResponse) String() string { return proto.CompactTextString(m) }
 func (*MsgRecordWorldResponse) ProtoMessage()    {}
 func (*MsgRecordWorldResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{1}
+	return fileDescriptor_5abd895bfed041c2, []int{15}
 }
 func (m *MsgRecordWorldResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -136,7 +842,7 @@ func (m *QueryWorldRequest) Reset()         { *m = QueryWorldRequest{} }
 func (m *QueryWorldRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryWorldRequest) ProtoMessage()    {}
 func (*QueryWorldRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{2}
+	return fileDescriptor_5abd895bfed041c2, []int{16}
 }
 func (m *QueryWorldRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -180,7 +886,7 @@ func (m *QueryWorldResponse) Reset()         { *m = QueryWorldResponse{} }
 func (m *QueryWorldResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryWorldResponse) ProtoMessage()    {}
 func (*QueryWorldResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{3}
+	return fileDescriptor_5abd895bfed041c2, []int{17}
 }
 func (m *QueryWorldResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -223,7 +929,7 @@ func (m *QueryLicencesRequest) Reset()         { *m = QueryLicencesRequest{} }
 func (m *QueryLicencesRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryLicencesRequest) ProtoMessage()    {}
 func (*QueryLicencesRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{4}
+	return fileDescriptor_5abd895bfed041c2, []int{18}
 }
 func (m *QueryLicencesRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -254,13 +960,15 @@ var xxx_messageInfo_QueryLicencesRequest proto.InternalMessageInfo
 
 type QueryLicencesResponse struct {
 	Licences []Licence `protobuf:"bytes,1,rep,name=licences,proto3" json:"licences"`
+	// Operators jailed three times in a year for staying away. The Assembly votes on their recall.
+	RecallDue []string `protobuf:"bytes,2,rep,name=recall_due,json=recallDue,proto3" json:"recall_due,omitempty"`
 }
 
 func (m *QueryLicencesResponse) Reset()         { *m = QueryLicencesResponse{} }
 func (m *QueryLicencesResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryLicencesResponse) ProtoMessage()    {}
 func (*QueryLicencesResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{5}
+	return fileDescriptor_5abd895bfed041c2, []int{19}
 }
 func (m *QueryLicencesResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -296,19 +1004,30 @@ func (m *QueryLicencesResponse) GetLicences() []Licence {
 	return nil
 }
 
+func (m *QueryLicencesResponse) GetRecallDue() []string {
+	if m != nil {
+		return m.RecallDue
+	}
+	return nil
+}
+
 // Licence is the Assembly's leave to run a validator. No message can transfer it.
 type Licence struct {
 	Operator string `protobuf:"bytes,1,opt,name=operator,proto3" json:"operator,omitempty"`
 	// Unix seconds. The Assembly confirms the licence again after this moment.
 	Until   int64 `protobuf:"varint,2,opt,name=until,proto3" json:"until,omitempty"`
 	Revoked bool  `protobuf:"varint,3,opt,name=revoked,proto3" json:"revoked,omitempty"`
+	// Signed two different blocks: this operator never gets a licence again.
+	Lied bool `protobuf:"varint,4,opt,name=lied,proto3" json:"lied,omitempty"`
+	// When it was jailed for staying away, in the last year. Unix seconds.
+	Jails []int64 `protobuf:"varint,5,rep,packed,name=jails,proto3" json:"jails,omitempty"`
 }
 
 func (m *Licence) Reset()         { *m = Licence{} }
 func (m *Licence) String() string { return proto.CompactTextString(m) }
 func (*Licence) ProtoMessage()    {}
 func (*Licence) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{6}
+	return fileDescriptor_5abd895bfed041c2, []int{20}
 }
 func (m *Licence) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -358,6 +1077,20 @@ func (m *Licence) GetRevoked() bool {
 	return false
 }
 
+func (m *Licence) GetLied() bool {
+	if m != nil {
+		return m.Lied
+	}
+	return false
+}
+
+func (m *Licence) GetJails() []int64 {
+	if m != nil {
+		return m.Jails
+	}
+	return nil
+}
+
 type QueryReserveRequest struct {
 }
 
@@ -365,7 +1098,7 @@ func (m *QueryReserveRequest) Reset()         { *m = QueryReserveRequest{} }
 func (m *QueryReserveRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryReserveRequest) ProtoMessage()    {}
 func (*QueryReserveRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{7}
+	return fileDescriptor_5abd895bfed041c2, []int{21}
 }
 func (m *QueryReserveRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -405,7 +1138,7 @@ func (m *QueryReserveResponse) Reset()         { *m = QueryReserveResponse{} }
 func (m *QueryReserveResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryReserveResponse) ProtoMessage()    {}
 func (*QueryReserveResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{8}
+	return fileDescriptor_5abd895bfed041c2, []int{22}
 }
 func (m *QueryReserveResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -448,6 +1181,287 @@ func (m *QueryReserveResponse) GetOwed() string {
 	return ""
 }
 
+type QueryTrainingRequest struct {
+}
+
+func (m *QueryTrainingRequest) Reset()         { *m = QueryTrainingRequest{} }
+func (m *QueryTrainingRequest) String() string { return proto.CompactTextString(m) }
+func (*QueryTrainingRequest) ProtoMessage()    {}
+func (*QueryTrainingRequest) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{23}
+}
+func (m *QueryTrainingRequest) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *QueryTrainingRequest) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_QueryTrainingRequest.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *QueryTrainingRequest) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_QueryTrainingRequest.Merge(m, src)
+}
+func (m *QueryTrainingRequest) XXX_Size() int {
+	return m.Size()
+}
+func (m *QueryTrainingRequest) XXX_DiscardUnknown() {
+	xxx_messageInfo_QueryTrainingRequest.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_QueryTrainingRequest proto.InternalMessageInfo
+
+type QueryTrainingResponse struct {
+	// Micro-dukáty in the contributor pool.
+	Balance string `protobuf:"bytes,1,opt,name=balance,proto3" json:"balance,omitempty"`
+	// The part of it that open tasks have promised.
+	Promised string `protobuf:"bytes,2,opt,name=promised,proto3" json:"promised,omitempty"`
+}
+
+func (m *QueryTrainingResponse) Reset()         { *m = QueryTrainingResponse{} }
+func (m *QueryTrainingResponse) String() string { return proto.CompactTextString(m) }
+func (*QueryTrainingResponse) ProtoMessage()    {}
+func (*QueryTrainingResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{24}
+}
+func (m *QueryTrainingResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *QueryTrainingResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_QueryTrainingResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *QueryTrainingResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_QueryTrainingResponse.Merge(m, src)
+}
+func (m *QueryTrainingResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *QueryTrainingResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_QueryTrainingResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_QueryTrainingResponse proto.InternalMessageInfo
+
+func (m *QueryTrainingResponse) GetBalance() string {
+	if m != nil {
+		return m.Balance
+	}
+	return ""
+}
+
+func (m *QueryTrainingResponse) GetPromised() string {
+	if m != nil {
+		return m.Promised
+	}
+	return ""
+}
+
+type QueryTaskRequest struct {
+	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+}
+
+func (m *QueryTaskRequest) Reset()         { *m = QueryTaskRequest{} }
+func (m *QueryTaskRequest) String() string { return proto.CompactTextString(m) }
+func (*QueryTaskRequest) ProtoMessage()    {}
+func (*QueryTaskRequest) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{25}
+}
+func (m *QueryTaskRequest) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *QueryTaskRequest) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_QueryTaskRequest.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *QueryTaskRequest) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_QueryTaskRequest.Merge(m, src)
+}
+func (m *QueryTaskRequest) XXX_Size() int {
+	return m.Size()
+}
+func (m *QueryTaskRequest) XXX_DiscardUnknown() {
+	xxx_messageInfo_QueryTaskRequest.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_QueryTaskRequest proto.InternalMessageInfo
+
+func (m *QueryTaskRequest) GetId() string {
+	if m != nil {
+		return m.Id
+	}
+	return ""
+}
+
+type QueryTaskResponse struct {
+	Task Task `protobuf:"bytes,1,opt,name=task,proto3" json:"task"`
+}
+
+func (m *QueryTaskResponse) Reset()         { *m = QueryTaskResponse{} }
+func (m *QueryTaskResponse) String() string { return proto.CompactTextString(m) }
+func (*QueryTaskResponse) ProtoMessage()    {}
+func (*QueryTaskResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{26}
+}
+func (m *QueryTaskResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *QueryTaskResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_QueryTaskResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *QueryTaskResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_QueryTaskResponse.Merge(m, src)
+}
+func (m *QueryTaskResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *QueryTaskResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_QueryTaskResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_QueryTaskResponse proto.InternalMessageInfo
+
+func (m *QueryTaskResponse) GetTask() Task {
+	if m != nil {
+		return m.Task
+	}
+	return Task{}
+}
+
+// Task is a piece of training work the Assembly posted.
+type Task struct {
+	Id             string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Reward         string `protobuf:"bytes,2,opt,name=reward,proto3" json:"reward,omitempty"`
+	SpecHash       string `protobuf:"bytes,3,opt,name=spec_hash,json=specHash,proto3" json:"spec_hash,omitempty"`
+	Auditor        string `protobuf:"bytes,4,opt,name=auditor,proto3" json:"auditor,omitempty"`
+	TrainersNeeded uint32 `protobuf:"varint,5,opt,name=trainers_needed,json=trainersNeeded,proto3" json:"trainers_needed,omitempty"`
+	// How many trainers handed in a seal.
+	Submissions uint32 `protobuf:"varint,6,opt,name=submissions,proto3" json:"submissions,omitempty"`
+	Closed      bool   `protobuf:"varint,7,opt,name=closed,proto3" json:"closed,omitempty"`
+	// The accepted result. Empty while open, and for a cancelled task.
+	ResultHash string `protobuf:"bytes,8,opt,name=result_hash,json=resultHash,proto3" json:"result_hash,omitempty"`
+}
+
+func (m *Task) Reset()         { *m = Task{} }
+func (m *Task) String() string { return proto.CompactTextString(m) }
+func (*Task) ProtoMessage()    {}
+func (*Task) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{27}
+}
+func (m *Task) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *Task) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_Task.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *Task) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_Task.Merge(m, src)
+}
+func (m *Task) XXX_Size() int {
+	return m.Size()
+}
+func (m *Task) XXX_DiscardUnknown() {
+	xxx_messageInfo_Task.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_Task proto.InternalMessageInfo
+
+func (m *Task) GetId() string {
+	if m != nil {
+		return m.Id
+	}
+	return ""
+}
+
+func (m *Task) GetReward() string {
+	if m != nil {
+		return m.Reward
+	}
+	return ""
+}
+
+func (m *Task) GetSpecHash() string {
+	if m != nil {
+		return m.SpecHash
+	}
+	return ""
+}
+
+func (m *Task) GetAuditor() string {
+	if m != nil {
+		return m.Auditor
+	}
+	return ""
+}
+
+func (m *Task) GetTrainersNeeded() uint32 {
+	if m != nil {
+		return m.TrainersNeeded
+	}
+	return 0
+}
+
+func (m *Task) GetSubmissions() uint32 {
+	if m != nil {
+		return m.Submissions
+	}
+	return 0
+}
+
+func (m *Task) GetClosed() bool {
+	if m != nil {
+		return m.Closed
+	}
+	return false
+}
+
+func (m *Task) GetResultHash() string {
+	if m != nil {
+		return m.ResultHash
+	}
+	return ""
+}
+
 type GenesisState struct {
 	Licences []Licence `protobuf:"bytes,1,rep,name=licences,proto3" json:"licences"`
 	// Addresses that may never stake, such as the Founder's locked pools.
@@ -458,7 +1472,7 @@ func (m *GenesisState) Reset()         { *m = GenesisState{} }
 func (m *GenesisState) String() string { return proto.CompactTextString(m) }
 func (*GenesisState) ProtoMessage()    {}
 func (*GenesisState) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{9}
+	return fileDescriptor_5abd895bfed041c2, []int{28}
 }
 func (m *GenesisState) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -502,6 +1516,20 @@ func (m *GenesisState) GetNeverStake() []string {
 }
 
 func init() {
+	proto.RegisterType((*MsgGrantLicence)(nil), "pip.dukat.v1.MsgGrantLicence")
+	proto.RegisterType((*MsgGrantLicenceResponse)(nil), "pip.dukat.v1.MsgGrantLicenceResponse")
+	proto.RegisterType((*MsgRevokeLicence)(nil), "pip.dukat.v1.MsgRevokeLicence")
+	proto.RegisterType((*MsgRevokeLicenceResponse)(nil), "pip.dukat.v1.MsgRevokeLicenceResponse")
+	proto.RegisterType((*MsgPostTask)(nil), "pip.dukat.v1.MsgPostTask")
+	proto.RegisterType((*MsgPostTaskResponse)(nil), "pip.dukat.v1.MsgPostTaskResponse")
+	proto.RegisterType((*MsgCancelTask)(nil), "pip.dukat.v1.MsgCancelTask")
+	proto.RegisterType((*MsgCancelTaskResponse)(nil), "pip.dukat.v1.MsgCancelTaskResponse")
+	proto.RegisterType((*MsgFundPool)(nil), "pip.dukat.v1.MsgFundPool")
+	proto.RegisterType((*MsgFundPoolResponse)(nil), "pip.dukat.v1.MsgFundPoolResponse")
+	proto.RegisterType((*MsgSubmitWork)(nil), "pip.dukat.v1.MsgSubmitWork")
+	proto.RegisterType((*MsgSubmitWorkResponse)(nil), "pip.dukat.v1.MsgSubmitWorkResponse")
+	proto.RegisterType((*MsgAcceptWork)(nil), "pip.dukat.v1.MsgAcceptWork")
+	proto.RegisterType((*MsgAcceptWorkResponse)(nil), "pip.dukat.v1.MsgAcceptWorkResponse")
 	proto.RegisterType((*MsgRecordWorld)(nil), "pip.dukat.v1.MsgRecordWorld")
 	proto.RegisterType((*MsgRecordWorldResponse)(nil), "pip.dukat.v1.MsgRecordWorldResponse")
 	proto.RegisterType((*QueryWorldRequest)(nil), "pip.dukat.v1.QueryWorldRequest")
@@ -511,50 +1539,97 @@ func init() {
 	proto.RegisterType((*Licence)(nil), "pip.dukat.v1.Licence")
 	proto.RegisterType((*QueryReserveRequest)(nil), "pip.dukat.v1.QueryReserveRequest")
 	proto.RegisterType((*QueryReserveResponse)(nil), "pip.dukat.v1.QueryReserveResponse")
+	proto.RegisterType((*QueryTrainingRequest)(nil), "pip.dukat.v1.QueryTrainingRequest")
+	proto.RegisterType((*QueryTrainingResponse)(nil), "pip.dukat.v1.QueryTrainingResponse")
+	proto.RegisterType((*QueryTaskRequest)(nil), "pip.dukat.v1.QueryTaskRequest")
+	proto.RegisterType((*QueryTaskResponse)(nil), "pip.dukat.v1.QueryTaskResponse")
+	proto.RegisterType((*Task)(nil), "pip.dukat.v1.Task")
 	proto.RegisterType((*GenesisState)(nil), "pip.dukat.v1.GenesisState")
 }
 
 func init() { proto.RegisterFile("pip/dukat/v1/dukat.proto", fileDescriptor_5abd895bfed041c2) }
 
 var fileDescriptor_5abd895bfed041c2 = []byte{
-	// 583 bytes of a gzipped FileDescriptorProto
-	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0x9c, 0x54, 0x31, 0x6b, 0xdb, 0x40,
-	0x14, 0xb6, 0xec, 0x38, 0x76, 0x5e, 0x42, 0x4a, 0xae, 0x4e, 0x2a, 0x44, 0x91, 0x5d, 0xa5, 0x83,
-	0x31, 0x95, 0x45, 0x92, 0xa1, 0xd0, 0x31, 0x14, 0x0a, 0xa5, 0x81, 0x44, 0xa1, 0xb4, 0x94, 0x42,
-	0x50, 0xa4, 0x87, 0x2c, 0x6c, 0xe9, 0x54, 0xdd, 0x59, 0xa6, 0x5b, 0xe9, 0xd8, 0xa9, 0x3f, 0xc5,
-	0x3f, 0x23, 0x63, 0xc6, 0x4e, 0xa5, 0xd8, 0x83, 0xff, 0x43, 0xa7, 0xa2, 0xd3, 0xc9, 0x58, 0x69,
-	0xea, 0xa1, 0x8b, 0x78, 0xef, 0xbb, 0xef, 0xbe, 0xfb, 0xf4, 0xdd, 0xe3, 0x40, 0x8d, 0x83, 0xd8,
-	0xf2, 0xc6, 0x43, 0x87, 0x5b, 0xe9, 0x51, 0x5e, 0xf4, 0xe3, 0x84, 0x72, 0x4a, 0x76, 0xe2, 0x20,
-	0xee, 0xe7, 0x40, 0x7a, 0xa4, 0xed, 0x39, 0x61, 0x10, 0x51, 0x4b, 0x7c, 0x73, 0x82, 0xf6, 0xc8,
-	0xa5, 0x2c, 0xa4, 0xcc, 0x0a, 0x99, 0x9f, 0xed, 0x0d, 0x99, 0x2f, 0x17, 0x5a, 0x3e, 0xf5, 0xa9,
-	0x28, 0xad, 0xac, 0xca, 0x51, 0xe3, 0x0a, 0x76, 0xcf, 0x98, 0x6f, 0xa3, 0x4b, 0x13, 0xef, 0x1d,
-	0x4d, 0x46, 0x1e, 0x39, 0x80, 0x4d, 0x86, 0x91, 0x87, 0x89, 0xaa, 0x74, 0x94, 0xee, 0x96, 0x2d,
-	0x3b, 0xd2, 0x82, 0xfa, 0x24, 0x23, 0xa8, 0x55, 0x01, 0xe7, 0xcd, 0x8b, 0xf6, 0xd7, 0xc5, 0xb4,
-	0x27, 0x29, 0xdf, 0x16, 0xd3, 0xde, 0x83, 0xcc, 0xf9, 0x8a, 0x9c, 0xf1, 0x0c, 0x0e, 0xca, 0x07,
-	0xd8, 0xc8, 0x62, 0x1a, 0x31, 0x24, 0x04, 0x36, 0x26, 0x34, 0x19, 0x8a, 0x63, 0x36, 0x6c, 0x51,
-	0x1b, 0x87, 0xb0, 0x77, 0x31, 0xc6, 0xe4, 0xb3, 0x64, 0x7e, 0x1a, 0x23, 0xe3, 0x64, 0x17, 0xaa,
-	0x81, 0x27, 0xdd, 0x54, 0x03, 0xcf, 0xe8, 0x01, 0x59, 0x25, 0x49, 0xb9, 0xa5, 0x3f, 0x65, 0xc5,
-	0x9f, 0x71, 0x00, 0x2d, 0xc1, 0x7d, 0x13, 0xb8, 0x18, 0xb9, 0xc8, 0xa4, 0xa6, 0x71, 0x0e, 0xfb,
-	0x77, 0x70, 0x29, 0xf3, 0x1c, 0x9a, 0x23, 0x89, 0xa9, 0x4a, 0xa7, 0xd6, 0xdd, 0x3e, 0xde, 0xef,
-	0xaf, 0x66, 0xde, 0x97, 0x3b, 0x4e, 0x37, 0x6e, 0x7e, 0xb6, 0x2b, 0xf6, 0x92, 0x6c, 0xbc, 0x85,
-	0x86, 0x5c, 0x22, 0x1a, 0x34, 0x69, 0x8c, 0x89, 0xc3, 0x69, 0x11, 0xe2, 0xb2, 0xcf, 0x6c, 0x8e,
-	0x23, 0x1e, 0x8c, 0x44, 0x8c, 0x35, 0x3b, 0x6f, 0x88, 0x0a, 0x8d, 0x04, 0x53, 0x3a, 0x44, 0x4f,
-	0xad, 0x75, 0x94, 0x6e, 0xd3, 0x2e, 0x5a, 0x63, 0x1f, 0x1e, 0x0a, 0xa3, 0x36, 0x32, 0x4c, 0x52,
-	0x2c, 0xfc, 0xbf, 0x84, 0x56, 0x19, 0x96, 0xf6, 0x55, 0x68, 0x5c, 0x3b, 0x23, 0x27, 0x72, 0x51,
-	0x9e, 0x5c, 0xb4, 0x59, 0xdc, 0x74, 0x82, 0xc5, 0xf5, 0x89, 0xda, 0x18, 0xc0, 0xce, 0x2b, 0x8c,
-	0x90, 0x05, 0xec, 0x92, 0x3b, 0xfc, 0xff, 0x7f, 0x9e, 0xb4, 0x61, 0x3b, 0xc2, 0x14, 0x93, 0x2b,
-	0xc6, 0x9d, 0x21, 0xaa, 0xd5, 0x4e, 0xad, 0xbb, 0x65, 0x83, 0x80, 0x2e, 0x33, 0xe4, 0xf8, 0x0a,
-	0x6a, 0x67, 0xcc, 0x27, 0x17, 0xb0, 0xbd, 0x3a, 0x6b, 0x8f, 0xcb, 0xea, 0xe5, 0x41, 0xd1, 0x9e,
-	0xae, 0x5b, 0x2d, 0xfe, 0x58, 0xab, 0x7f, 0x59, 0x4c, 0x7b, 0xca, 0xf1, 0x6f, 0x05, 0xea, 0x22,
-	0x11, 0xf2, 0x1a, 0xea, 0xb9, 0x7a, 0xbb, 0xbc, 0xff, 0xaf, 0xc1, 0xd2, 0x3a, 0xff, 0x26, 0xc8,
-	0x38, 0x2f, 0xa1, 0x59, 0x4c, 0x08, 0x31, 0xee, 0x61, 0xdf, 0x19, 0x2b, 0xed, 0x70, 0x2d, 0x47,
-	0x8a, 0x9e, 0x43, 0x43, 0x5e, 0x1b, 0x79, 0x72, 0x0f, 0xbf, 0x7c, 0xd3, 0x9a, 0xb1, 0x8e, 0x92,
-	0x2b, 0x9e, 0x7e, 0xbc, 0x99, 0xe9, 0xca, 0xed, 0x4c, 0x57, 0x7e, 0xcd, 0x74, 0xe5, 0xfb, 0x5c,
-	0xaf, 0xdc, 0xce, 0xf5, 0xca, 0x8f, 0xb9, 0x5e, 0xf9, 0x70, 0xea, 0x07, 0x7c, 0x30, 0xbe, 0xee,
-	0xbb, 0x34, 0xb4, 0xf8, 0x00, 0x6d, 0x27, 0xc5, 0xc8, 0x74, 0xa9, 0x77, 0xf2, 0xde, 0x3a, 0xf3,
-	0x43, 0x6e, 0x9a, 0x7c, 0x80, 0xe6, 0x30, 0xf0, 0x98, 0x79, 0x62, 0x71, 0x4a, 0x47, 0x2c, 0x7f,
-	0x6d, 0x4c, 0x77, 0xe0, 0x04, 0x51, 0x5e, 0x5f, 0x6f, 0x8a, 0xa7, 0xe2, 0xe4, 0xcf, 0x00, 0x86,
-	0x76, 0xf8, 0x59, 0x96, 0x04, 0x00, 0x00,
+	// 1250 bytes of a gzipped FileDescriptorProto
+	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0xa4, 0x57, 0x4f, 0x6f, 0xdb, 0x36,
+	0x14, 0x8f, 0x62, 0xbb, 0x71, 0x9e, 0xdb, 0xb4, 0xd1, 0xf2, 0xc7, 0x55, 0x53, 0xdb, 0x51, 0xba,
+	0x2d, 0x08, 0xea, 0x18, 0x4d, 0x0e, 0x03, 0x72, 0x6b, 0x56, 0x2c, 0xdd, 0x30, 0x17, 0xa9, 0x12,
+	0x20, 0xc3, 0x30, 0x20, 0x53, 0x24, 0x42, 0xd6, 0x2c, 0x8b, 0x1e, 0x29, 0x39, 0x28, 0x76, 0xd8,
+	0xb0, 0xc3, 0x0e, 0x3b, 0x0d, 0x3b, 0xed, 0x63, 0xe4, 0x63, 0xf4, 0xd8, 0xc3, 0x0e, 0x3b, 0x0d,
+	0x43, 0x72, 0x08, 0xf6, 0x2d, 0x06, 0x52, 0x24, 0x25, 0x5b, 0x72, 0x82, 0xa1, 0x17, 0x83, 0xef,
+	0x0f, 0xdf, 0xfb, 0xf1, 0xf1, 0xf1, 0xf7, 0x64, 0xa8, 0x0f, 0xfd, 0x61, 0xc7, 0x8d, 0xfb, 0x76,
+	0xd4, 0x19, 0x3d, 0x4b, 0x16, 0xdb, 0x43, 0x82, 0x23, 0xac, 0xdf, 0x1d, 0xfa, 0xc3, 0xed, 0x44,
+	0x31, 0x7a, 0x66, 0x2c, 0xda, 0x03, 0x3f, 0xc4, 0x1d, 0xfe, 0x9b, 0x38, 0x18, 0xab, 0x0e, 0xa6,
+	0x03, 0x4c, 0x3b, 0x03, 0xea, 0xb1, 0xbd, 0x03, 0xea, 0x09, 0xc3, 0x92, 0x87, 0x3d, 0xcc, 0x97,
+	0x1d, 0xb6, 0x4a, 0xb4, 0xe6, 0x2f, 0x1a, 0xdc, 0xef, 0x52, 0xef, 0x80, 0xd8, 0x61, 0xf4, 0xa5,
+	0xef, 0xa0, 0xd0, 0x41, 0xfa, 0x1a, 0xcc, 0xdb, 0x71, 0xd4, 0xc3, 0xc4, 0x8f, 0xde, 0xd4, 0xb5,
+	0x96, 0xb6, 0x39, 0x6f, 0xa5, 0x0a, 0xdd, 0x80, 0x2a, 0x1e, 0x22, 0x62, 0x47, 0x98, 0xd4, 0x67,
+	0xb9, 0x51, 0xc9, 0xfa, 0x12, 0x54, 0xe2, 0x30, 0xf2, 0x83, 0x7a, 0xa9, 0xa5, 0x6d, 0x96, 0xac,
+	0x44, 0xd8, 0xdb, 0xf8, 0xf9, 0xfa, 0x62, 0x2b, 0x8d, 0xf0, 0xeb, 0xf5, 0xc5, 0xd6, 0x03, 0x76,
+	0xc0, 0x6c, 0x52, 0xf3, 0x21, 0xac, 0x4e, 0xe0, 0xb0, 0x10, 0x1d, 0xe2, 0x90, 0x22, 0x93, 0xc0,
+	0x83, 0x2e, 0xf5, 0x2c, 0x34, 0xc2, 0x7d, 0xf4, 0xde, 0x18, 0xf7, 0x9e, 0xe4, 0xd1, 0x2c, 0x32,
+	0x34, 0x63, 0xf1, 0x4d, 0x03, 0xea, 0x93, 0x39, 0x15, 0x9e, 0x3f, 0x35, 0xa8, 0x75, 0xa9, 0x77,
+	0x88, 0x69, 0x74, 0x6c, 0xd3, 0xfe, 0x2d, 0x58, 0x16, 0x60, 0xd6, 0x77, 0x05, 0x8a, 0x59, 0xdf,
+	0xd5, 0x57, 0xe0, 0x0e, 0x41, 0xe7, 0x36, 0x71, 0x79, 0x91, 0xe6, 0x2d, 0x21, 0xe9, 0x8f, 0x60,
+	0x9e, 0x0e, 0x91, 0x73, 0xda, 0xb3, 0x69, 0xaf, 0x5e, 0x4e, 0x40, 0x33, 0xc5, 0x4b, 0x9b, 0xf6,
+	0xf4, 0x3a, 0xcc, 0xd9, 0xb1, 0xeb, 0xb3, 0xf3, 0x54, 0xb8, 0x49, 0x8a, 0xfa, 0xc7, 0x70, 0x3f,
+	0x22, 0xb6, 0x1f, 0x22, 0x42, 0x4f, 0x43, 0x84, 0x5c, 0xe4, 0xd6, 0xef, 0xb4, 0xb4, 0xcd, 0x7b,
+	0xd6, 0x82, 0x54, 0xbf, 0xe2, 0xda, 0xbd, 0x66, 0xfe, 0xdc, 0xac, 0x99, 0x3a, 0xf2, 0x18, 0xe6,
+	0x32, 0x7c, 0x90, 0x39, 0x95, 0x3a, 0xed, 0xb7, 0x70, 0xaf, 0x4b, 0xbd, 0x4f, 0xed, 0xd0, 0x41,
+	0xc1, 0xff, 0x3f, 0xee, 0xde, 0x7a, 0x3e, 0xed, 0x02, 0x4b, 0x9b, 0x06, 0x34, 0x57, 0x61, 0x79,
+	0x2c, 0x83, 0x4a, 0x8d, 0x79, 0x9d, 0x3f, 0x8b, 0x43, 0xf7, 0x10, 0xe3, 0x80, 0x55, 0x8e, 0xa2,
+	0xd0, 0x45, 0x44, 0x64, 0x15, 0x92, 0xae, 0x43, 0x79, 0x88, 0x71, 0x20, 0x92, 0xf2, 0x35, 0xf3,
+	0xb5, 0x07, 0x38, 0x0e, 0x23, 0x59, 0xe5, 0x44, 0xda, 0x5b, 0x63, 0x70, 0xc4, 0x46, 0x55, 0x02,
+	0x99, 0x41, 0x94, 0x40, 0x8a, 0x0a, 0x47, 0xc8, 0x4b, 0x70, 0x14, 0x9f, 0x0d, 0xfc, 0xe8, 0x04,
+	0x93, 0x3e, 0xbb, 0x0e, 0x51, 0x5d, 0x01, 0x45, 0x8a, 0xb9, 0xdb, 0xd6, 0xa1, 0x4c, 0x91, 0x1d,
+	0x08, 0x14, 0x7c, 0x9d, 0xdc, 0x84, 0xdc, 0xa1, 0x0a, 0x92, 0x86, 0x17, 0x05, 0x49, 0x15, 0x0a,
+	0xc8, 0x0f, 0x1c, 0xc8, 0x73, 0xc7, 0x41, 0x43, 0x05, 0x44, 0xf6, 0x85, 0x36, 0xde, 0x17, 0x93,
+	0x40, 0x9a, 0x50, 0x23, 0x88, 0xc6, 0x41, 0x94, 0x34, 0x58, 0x82, 0x07, 0x12, 0x15, 0x6b, 0x31,
+	0x81, 0x4a, 0x6c, 0x57, 0xa8, 0xd2, 0x5c, 0xe6, 0xe7, 0x1c, 0x55, 0xaa, 0x90, 0xa8, 0xd8, 0x6b,
+	0x93, 0xbd, 0x56, 0xd7, 0x5a, 0x25, 0xd6, 0xb8, 0x52, 0x66, 0x8c, 0x40, 0x7b, 0x36, 0x41, 0x02,
+	0x49, 0x22, 0x98, 0xa7, 0xb0, 0xc0, 0x5f, 0x97, 0x83, 0x89, 0x7b, 0x82, 0x49, 0xe0, 0x4e, 0xbd,
+	0xdb, 0x25, 0xa8, 0x9c, 0x33, 0x07, 0xb9, 0x9f, 0x0b, 0x09, 0xd6, 0xcc, 0x2d, 0xde, 0x4f, 0x1e,
+	0xb0, 0x0a, 0x67, 0x3e, 0x85, 0x95, 0xf1, 0x04, 0x0a, 0xac, 0x0e, 0xe5, 0x73, 0x4c, 0xfa, 0x3c,
+	0x4d, 0xd9, 0xe2, 0x6b, 0x73, 0x03, 0x16, 0x5f, 0xc7, 0x88, 0xbc, 0x11, 0x9e, 0xdf, 0xc7, 0x88,
+	0x46, 0xa2, 0x80, 0x9a, 0x2c, 0xa0, 0xb9, 0x05, 0x7a, 0xd6, 0x49, 0x84, 0x53, 0xf8, 0xb4, 0x0c,
+	0x3e, 0x73, 0x05, 0x96, 0xb8, 0xaf, 0x60, 0x0e, 0x2a, 0x62, 0x9a, 0x18, 0x96, 0x27, 0xf4, 0x22,
+	0xcc, 0x27, 0x50, 0x0d, 0x84, 0x8e, 0x97, 0xb0, 0xb6, 0xb3, 0xbc, 0x9d, 0x65, 0xfa, 0x6d, 0xb1,
+	0x63, 0xbf, 0xfc, 0xf6, 0xef, 0xe6, 0x8c, 0xa5, 0x9c, 0xf5, 0xc7, 0x00, 0x04, 0x39, 0x76, 0x10,
+	0x9c, 0xba, 0x31, 0x2b, 0x32, 0xab, 0xfe, 0x7c, 0xa2, 0x79, 0x11, 0x23, 0xf3, 0x47, 0x98, 0x93,
+	0x8c, 0x99, 0xe5, 0x44, 0x6d, 0x1a, 0x6f, 0xcf, 0x66, 0x78, 0x9b, 0x35, 0x17, 0xe1, 0x04, 0x98,
+	0x50, 0x55, 0xd5, 0x92, 0x22, 0x2b, 0x62, 0xe0, 0x23, 0x97, 0xd3, 0x54, 0xd5, 0xe2, 0x6b, 0x16,
+	0xe3, 0x3b, 0xdb, 0x0f, 0x68, 0xbd, 0xd2, 0x2a, 0xb1, 0x18, 0x5c, 0x60, 0x2f, 0x8a, 0x9f, 0xd8,
+	0x42, 0x14, 0x91, 0x11, 0x92, 0x85, 0x78, 0x21, 0x0a, 0xa4, 0xd4, 0xa2, 0x0e, 0x75, 0x98, 0x3b,
+	0xb3, 0x03, 0xc6, 0x04, 0xb2, 0x9f, 0x85, 0xc8, 0x52, 0xe2, 0x73, 0x24, 0xfb, 0x80, 0xaf, 0x55,
+	0x99, 0x8f, 0x59, 0xb7, 0xf9, 0xa1, 0x27, 0xa3, 0x77, 0x45, 0x99, 0x53, 0xfd, 0xad, 0xe1, 0x0d,
+	0xa8, 0x0e, 0x09, 0x1e, 0xf8, 0x54, 0xa5, 0x50, 0xb2, 0x69, 0xc2, 0x83, 0x24, 0x1c, 0xe7, 0xa6,
+	0xe2, 0xee, 0x78, 0x2e, 0x5a, 0x28, 0xcb, 0x5f, 0xfa, 0x53, 0x28, 0x47, 0x36, 0x4d, 0x7a, 0xad,
+	0xb6, 0xa3, 0x8f, 0xdf, 0x28, 0xf3, 0x14, 0xd7, 0xc9, 0xbd, 0xcc, 0x7f, 0x35, 0x28, 0x73, 0x82,
+	0x9d, 0x88, 0x9d, 0x99, 0x18, 0xb3, 0xd3, 0x27, 0x46, 0x69, 0xfa, 0xc4, 0x28, 0xdf, 0x3a, 0x31,
+	0x2a, 0x45, 0x13, 0x43, 0x6f, 0x41, 0x8d, 0x32, 0x0e, 0xa2, 0xd4, 0xc7, 0x21, 0x15, 0x63, 0x25,
+	0xab, 0x62, 0xc8, 0x9c, 0x00, 0xb3, 0x9a, 0xcd, 0xf1, 0x4e, 0x10, 0xd2, 0x24, 0xd9, 0x54, 0x27,
+	0xc9, 0xc6, 0xec, 0xc1, 0xdd, 0x03, 0x14, 0x22, 0xea, 0xd3, 0xa3, 0xc8, 0x8e, 0xde, 0xa3, 0xff,
+	0x9b, 0x50, 0x0b, 0xd1, 0x08, 0x91, 0x53, 0x1a, 0xd9, 0x7d, 0xf9, 0x00, 0x80, 0xab, 0x8e, 0x98,
+	0x66, 0xe7, 0xf7, 0x0a, 0x94, 0xba, 0xd4, 0xd3, 0x5f, 0x43, 0x2d, 0xcb, 0x37, 0x6b, 0xe3, 0xe1,
+	0xc7, 0xc9, 0xc2, 0x78, 0x72, 0x93, 0x55, 0x5d, 0xef, 0x31, 0xdc, 0x1d, 0xfb, 0x6e, 0x7a, 0x9c,
+	0xdb, 0x95, 0x35, 0x1b, 0x1f, 0xde, 0x68, 0x56, 0x51, 0x4f, 0xe0, 0xde, 0xf8, 0xa7, 0x4e, 0xa3,
+	0x00, 0x4c, 0xc6, 0x6e, 0x7c, 0x74, 0xb3, 0x5d, 0x05, 0x7e, 0x09, 0x55, 0xf5, 0xc9, 0xf2, 0x30,
+	0xb7, 0x47, 0x9a, 0x8c, 0xf5, 0xa9, 0x26, 0x15, 0xe9, 0x15, 0x40, 0xe6, 0x7b, 0xe0, 0x51, 0x6e,
+	0x43, 0x6a, 0x34, 0x36, 0x6e, 0x30, 0x66, 0x91, 0xa9, 0x21, 0x9f, 0x47, 0x26, 0x4d, 0x05, 0xc8,
+	0x26, 0x27, 0x35, 0x43, 0x96, 0x19, 0xd3, 0x79, 0x64, 0xa9, 0xb1, 0x00, 0x59, 0x7e, 0xe0, 0xb2,
+	0x78, 0x99, 0x69, 0x9b, 0x8f, 0x97, 0x1a, 0x0b, 0xe2, 0xe5, 0x47, 0xa5, 0x51, 0xf9, 0xe9, 0xfa,
+	0x62, 0x4b, 0xdb, 0xf9, 0xa3, 0x04, 0x15, 0x4e, 0x17, 0xfa, 0x17, 0x50, 0x49, 0x1a, 0xb2, 0x39,
+	0xbe, 0x3d, 0x37, 0x8f, 0x8c, 0xd6, 0x74, 0x07, 0x01, 0xf6, 0x08, 0xaa, 0x72, 0xb0, 0xe8, 0x66,
+	0x81, 0xf7, 0xc4, 0x34, 0x9a, 0x44, 0x5c, 0x3c, 0x99, 0x0e, 0x61, 0x4e, 0x90, 0xb4, 0xbe, 0x5e,
+	0xe0, 0x3f, 0xce, 0xeb, 0x86, 0x79, 0x93, 0x4b, 0x0a, 0x53, 0x12, 0x73, 0x21, 0xcc, 0x09, 0x36,
+	0x2f, 0x84, 0x99, 0x63, 0xf6, 0x03, 0xc1, 0x9d, 0x8d, 0x22, 0xe7, 0x94, 0xb7, 0x8d, 0xe6, 0x54,
+	0x7b, 0x12, 0x68, 0xff, 0x9b, 0xb7, 0x97, 0x0d, 0xed, 0xdd, 0x65, 0x43, 0xfb, 0xe7, 0xb2, 0xa1,
+	0xfd, 0x76, 0xd5, 0x98, 0x79, 0x77, 0xd5, 0x98, 0xf9, 0xeb, 0xaa, 0x31, 0xf3, 0xf5, 0xbe, 0xe7,
+	0x47, 0xbd, 0xf8, 0x6c, 0xdb, 0xc1, 0x83, 0x4e, 0xd4, 0x43, 0x96, 0x3d, 0x42, 0x61, 0xdb, 0xc1,
+	0xee, 0xee, 0x57, 0x9d, 0xae, 0x37, 0x88, 0xda, 0xed, 0xa8, 0x87, 0xda, 0x7d, 0xdf, 0xa5, 0xed,
+	0xdd, 0x4e, 0x84, 0x71, 0x40, 0x93, 0x3f, 0x6e, 0x6d, 0xa7, 0x67, 0xfb, 0x61, 0xb2, 0x3e, 0xbb,
+	0xc3, 0xff, 0x75, 0xed, 0xfe, 0x17, 0x00, 0x00, 0xff, 0xff, 0x60, 0xff, 0xa5, 0x45, 0xe1, 0x0d,
+	0x00, 0x00,
 }
 
 // Reference imports to suppress errors if they are not otherwise used.
@@ -571,6 +1646,17 @@ const _ = grpc.SupportPackageIsVersion4
 type MsgClient interface {
 	// RecordWorld replays a finished world and keeps it only if the result is true.
 	RecordWorld(ctx context.Context, in *MsgRecordWorld, opts ...grpc.CallOption) (*MsgRecordWorldResponse, error)
+	// What the Assembly decided. Only its timelock may send these.
+	GrantLicence(ctx context.Context, in *MsgGrantLicence, opts ...grpc.CallOption) (*MsgGrantLicenceResponse, error)
+	RevokeLicence(ctx context.Context, in *MsgRevokeLicence, opts ...grpc.CallOption) (*MsgRevokeLicenceResponse, error)
+	PostTask(ctx context.Context, in *MsgPostTask, opts ...grpc.CallOption) (*MsgPostTaskResponse, error)
+	CancelTask(ctx context.Context, in *MsgCancelTask, opts ...grpc.CallOption) (*MsgCancelTaskResponse, error)
+	// FundPool adds the sender's dukáty to the validators' reserve or to the contributor pool.
+	FundPool(ctx context.Context, in *MsgFundPool, opts ...grpc.CallOption) (*MsgFundPoolResponse, error)
+	// SubmitWork hands in a sealed result of a training task.
+	SubmitWork(ctx context.Context, in *MsgSubmitWork, opts ...grpc.CallOption) (*MsgSubmitWorkResponse, error)
+	// AcceptWork opens the result and pays everyone who reached it.
+	AcceptWork(ctx context.Context, in *MsgAcceptWork, opts ...grpc.CallOption) (*MsgAcceptWorkResponse, error)
 }
 
 type msgClient struct {
@@ -590,10 +1676,84 @@ func (c *msgClient) RecordWorld(ctx context.Context, in *MsgRecordWorld, opts ..
 	return out, nil
 }
 
+func (c *msgClient) GrantLicence(ctx context.Context, in *MsgGrantLicence, opts ...grpc.CallOption) (*MsgGrantLicenceResponse, error) {
+	out := new(MsgGrantLicenceResponse)
+	err := c.cc.Invoke(ctx, "/pip.dukat.v1.Msg/GrantLicence", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *msgClient) RevokeLicence(ctx context.Context, in *MsgRevokeLicence, opts ...grpc.CallOption) (*MsgRevokeLicenceResponse, error) {
+	out := new(MsgRevokeLicenceResponse)
+	err := c.cc.Invoke(ctx, "/pip.dukat.v1.Msg/RevokeLicence", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *msgClient) PostTask(ctx context.Context, in *MsgPostTask, opts ...grpc.CallOption) (*MsgPostTaskResponse, error) {
+	out := new(MsgPostTaskResponse)
+	err := c.cc.Invoke(ctx, "/pip.dukat.v1.Msg/PostTask", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *msgClient) CancelTask(ctx context.Context, in *MsgCancelTask, opts ...grpc.CallOption) (*MsgCancelTaskResponse, error) {
+	out := new(MsgCancelTaskResponse)
+	err := c.cc.Invoke(ctx, "/pip.dukat.v1.Msg/CancelTask", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *msgClient) FundPool(ctx context.Context, in *MsgFundPool, opts ...grpc.CallOption) (*MsgFundPoolResponse, error) {
+	out := new(MsgFundPoolResponse)
+	err := c.cc.Invoke(ctx, "/pip.dukat.v1.Msg/FundPool", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *msgClient) SubmitWork(ctx context.Context, in *MsgSubmitWork, opts ...grpc.CallOption) (*MsgSubmitWorkResponse, error) {
+	out := new(MsgSubmitWorkResponse)
+	err := c.cc.Invoke(ctx, "/pip.dukat.v1.Msg/SubmitWork", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *msgClient) AcceptWork(ctx context.Context, in *MsgAcceptWork, opts ...grpc.CallOption) (*MsgAcceptWorkResponse, error) {
+	out := new(MsgAcceptWorkResponse)
+	err := c.cc.Invoke(ctx, "/pip.dukat.v1.Msg/AcceptWork", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MsgServer is the server API for Msg service.
 type MsgServer interface {
 	// RecordWorld replays a finished world and keeps it only if the result is true.
 	RecordWorld(context.Context, *MsgRecordWorld) (*MsgRecordWorldResponse, error)
+	// What the Assembly decided. Only its timelock may send these.
+	GrantLicence(context.Context, *MsgGrantLicence) (*MsgGrantLicenceResponse, error)
+	RevokeLicence(context.Context, *MsgRevokeLicence) (*MsgRevokeLicenceResponse, error)
+	PostTask(context.Context, *MsgPostTask) (*MsgPostTaskResponse, error)
+	CancelTask(context.Context, *MsgCancelTask) (*MsgCancelTaskResponse, error)
+	// FundPool adds the sender's dukáty to the validators' reserve or to the contributor pool.
+	FundPool(context.Context, *MsgFundPool) (*MsgFundPoolResponse, error)
+	// SubmitWork hands in a sealed result of a training task.
+	SubmitWork(context.Context, *MsgSubmitWork) (*MsgSubmitWorkResponse, error)
+	// AcceptWork opens the result and pays everyone who reached it.
+	AcceptWork(context.Context, *MsgAcceptWork) (*MsgAcceptWorkResponse, error)
 }
 
 // UnimplementedMsgServer can be embedded to have forward compatible implementations.
@@ -602,6 +1762,27 @@ type UnimplementedMsgServer struct {
 
 func (*UnimplementedMsgServer) RecordWorld(ctx context.Context, req *MsgRecordWorld) (*MsgRecordWorldResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method RecordWorld not implemented")
+}
+func (*UnimplementedMsgServer) GrantLicence(ctx context.Context, req *MsgGrantLicence) (*MsgGrantLicenceResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GrantLicence not implemented")
+}
+func (*UnimplementedMsgServer) RevokeLicence(ctx context.Context, req *MsgRevokeLicence) (*MsgRevokeLicenceResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RevokeLicence not implemented")
+}
+func (*UnimplementedMsgServer) PostTask(ctx context.Context, req *MsgPostTask) (*MsgPostTaskResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method PostTask not implemented")
+}
+func (*UnimplementedMsgServer) CancelTask(ctx context.Context, req *MsgCancelTask) (*MsgCancelTaskResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CancelTask not implemented")
+}
+func (*UnimplementedMsgServer) FundPool(ctx context.Context, req *MsgFundPool) (*MsgFundPoolResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method FundPool not implemented")
+}
+func (*UnimplementedMsgServer) SubmitWork(ctx context.Context, req *MsgSubmitWork) (*MsgSubmitWorkResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SubmitWork not implemented")
+}
+func (*UnimplementedMsgServer) AcceptWork(ctx context.Context, req *MsgAcceptWork) (*MsgAcceptWorkResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AcceptWork not implemented")
 }
 
 func RegisterMsgServer(s grpc1.Server, srv MsgServer) {
@@ -626,6 +1807,132 @@ func _Msg_RecordWorld_Handler(srv interface{}, ctx context.Context, dec func(int
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Msg_GrantLicence_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgGrantLicence)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).GrantLicence(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/pip.dukat.v1.Msg/GrantLicence",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).GrantLicence(ctx, req.(*MsgGrantLicence))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Msg_RevokeLicence_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgRevokeLicence)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).RevokeLicence(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/pip.dukat.v1.Msg/RevokeLicence",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).RevokeLicence(ctx, req.(*MsgRevokeLicence))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Msg_PostTask_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgPostTask)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).PostTask(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/pip.dukat.v1.Msg/PostTask",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).PostTask(ctx, req.(*MsgPostTask))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Msg_CancelTask_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgCancelTask)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).CancelTask(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/pip.dukat.v1.Msg/CancelTask",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).CancelTask(ctx, req.(*MsgCancelTask))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Msg_FundPool_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgFundPool)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).FundPool(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/pip.dukat.v1.Msg/FundPool",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).FundPool(ctx, req.(*MsgFundPool))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Msg_SubmitWork_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgSubmitWork)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).SubmitWork(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/pip.dukat.v1.Msg/SubmitWork",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).SubmitWork(ctx, req.(*MsgSubmitWork))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Msg_AcceptWork_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgAcceptWork)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).AcceptWork(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/pip.dukat.v1.Msg/AcceptWork",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).AcceptWork(ctx, req.(*MsgAcceptWork))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 var Msg_serviceDesc = _Msg_serviceDesc
 var _Msg_serviceDesc = grpc.ServiceDesc{
 	ServiceName: "pip.dukat.v1.Msg",
@@ -634,6 +1941,34 @@ var _Msg_serviceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RecordWorld",
 			Handler:    _Msg_RecordWorld_Handler,
+		},
+		{
+			MethodName: "GrantLicence",
+			Handler:    _Msg_GrantLicence_Handler,
+		},
+		{
+			MethodName: "RevokeLicence",
+			Handler:    _Msg_RevokeLicence_Handler,
+		},
+		{
+			MethodName: "PostTask",
+			Handler:    _Msg_PostTask_Handler,
+		},
+		{
+			MethodName: "CancelTask",
+			Handler:    _Msg_CancelTask_Handler,
+		},
+		{
+			MethodName: "FundPool",
+			Handler:    _Msg_FundPool_Handler,
+		},
+		{
+			MethodName: "SubmitWork",
+			Handler:    _Msg_SubmitWork_Handler,
+		},
+		{
+			MethodName: "AcceptWork",
+			Handler:    _Msg_AcceptWork_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
@@ -650,6 +1985,10 @@ type QueryClient interface {
 	Licences(ctx context.Context, in *QueryLicencesRequest, opts ...grpc.CallOption) (*QueryLicencesResponse, error)
 	// Reserve shows what is left to pay the validators.
 	Reserve(ctx context.Context, in *QueryReserveRequest, opts ...grpc.CallOption) (*QueryReserveResponse, error)
+	// Training shows the contributor pool.
+	Training(ctx context.Context, in *QueryTrainingRequest, opts ...grpc.CallOption) (*QueryTrainingResponse, error)
+	// Task shows one training task.
+	Task(ctx context.Context, in *QueryTaskRequest, opts ...grpc.CallOption) (*QueryTaskResponse, error)
 }
 
 type queryClient struct {
@@ -687,6 +2026,24 @@ func (c *queryClient) Reserve(ctx context.Context, in *QueryReserveRequest, opts
 	return out, nil
 }
 
+func (c *queryClient) Training(ctx context.Context, in *QueryTrainingRequest, opts ...grpc.CallOption) (*QueryTrainingResponse, error) {
+	out := new(QueryTrainingResponse)
+	err := c.cc.Invoke(ctx, "/pip.dukat.v1.Query/Training", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *queryClient) Task(ctx context.Context, in *QueryTaskRequest, opts ...grpc.CallOption) (*QueryTaskResponse, error) {
+	out := new(QueryTaskResponse)
+	err := c.cc.Invoke(ctx, "/pip.dukat.v1.Query/Task", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // QueryServer is the server API for Query service.
 type QueryServer interface {
 	// World returns one recorded world as JSON.
@@ -695,6 +2052,10 @@ type QueryServer interface {
 	Licences(context.Context, *QueryLicencesRequest) (*QueryLicencesResponse, error)
 	// Reserve shows what is left to pay the validators.
 	Reserve(context.Context, *QueryReserveRequest) (*QueryReserveResponse, error)
+	// Training shows the contributor pool.
+	Training(context.Context, *QueryTrainingRequest) (*QueryTrainingResponse, error)
+	// Task shows one training task.
+	Task(context.Context, *QueryTaskRequest) (*QueryTaskResponse, error)
 }
 
 // UnimplementedQueryServer can be embedded to have forward compatible implementations.
@@ -709,6 +2070,12 @@ func (*UnimplementedQueryServer) Licences(ctx context.Context, req *QueryLicence
 }
 func (*UnimplementedQueryServer) Reserve(ctx context.Context, req *QueryReserveRequest) (*QueryReserveResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Reserve not implemented")
+}
+func (*UnimplementedQueryServer) Training(ctx context.Context, req *QueryTrainingRequest) (*QueryTrainingResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Training not implemented")
+}
+func (*UnimplementedQueryServer) Task(ctx context.Context, req *QueryTaskRequest) (*QueryTaskResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Task not implemented")
 }
 
 func RegisterQueryServer(s grpc1.Server, srv QueryServer) {
@@ -769,6 +2136,42 @@ func _Query_Reserve_Handler(srv interface{}, ctx context.Context, dec func(inter
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Query_Training_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(QueryTrainingRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(QueryServer).Training(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/pip.dukat.v1.Query/Training",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(QueryServer).Training(ctx, req.(*QueryTrainingRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Query_Task_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(QueryTaskRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(QueryServer).Task(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/pip.dukat.v1.Query/Task",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(QueryServer).Task(ctx, req.(*QueryTaskRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 var Query_serviceDesc = _Query_serviceDesc
 var _Query_serviceDesc = grpc.ServiceDesc{
 	ServiceName: "pip.dukat.v1.Query",
@@ -786,9 +2189,505 @@ var _Query_serviceDesc = grpc.ServiceDesc{
 			MethodName: "Reserve",
 			Handler:    _Query_Reserve_Handler,
 		},
+		{
+			MethodName: "Training",
+			Handler:    _Query_Training_Handler,
+		},
+		{
+			MethodName: "Task",
+			Handler:    _Query_Task_Handler,
+		},
 	},
 	Streams:  []grpc.StreamDesc{},
 	Metadata: "pip/dukat/v1/dukat.proto",
+}
+
+func (m *MsgGrantLicence) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgGrantLicence) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgGrantLicence) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if m.Until != 0 {
+		i = encodeVarintDukat(dAtA, i, uint64(m.Until))
+		i--
+		dAtA[i] = 0x18
+	}
+	if len(m.Operator) > 0 {
+		i -= len(m.Operator)
+		copy(dAtA[i:], m.Operator)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Operator)))
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.Authority) > 0 {
+		i -= len(m.Authority)
+		copy(dAtA[i:], m.Authority)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Authority)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgGrantLicenceResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgGrantLicenceResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgGrantLicenceResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgRevokeLicence) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgRevokeLicence) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgRevokeLicence) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.Operator) > 0 {
+		i -= len(m.Operator)
+		copy(dAtA[i:], m.Operator)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Operator)))
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.Authority) > 0 {
+		i -= len(m.Authority)
+		copy(dAtA[i:], m.Authority)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Authority)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgRevokeLicenceResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgRevokeLicenceResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgRevokeLicenceResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgPostTask) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgPostTask) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgPostTask) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if m.TrainersNeeded != 0 {
+		i = encodeVarintDukat(dAtA, i, uint64(m.TrainersNeeded))
+		i--
+		dAtA[i] = 0x30
+	}
+	if len(m.Auditor) > 0 {
+		i -= len(m.Auditor)
+		copy(dAtA[i:], m.Auditor)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Auditor)))
+		i--
+		dAtA[i] = 0x2a
+	}
+	if len(m.SpecHash) > 0 {
+		i -= len(m.SpecHash)
+		copy(dAtA[i:], m.SpecHash)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.SpecHash)))
+		i--
+		dAtA[i] = 0x22
+	}
+	if len(m.Reward) > 0 {
+		i -= len(m.Reward)
+		copy(dAtA[i:], m.Reward)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Reward)))
+		i--
+		dAtA[i] = 0x1a
+	}
+	if len(m.Id) > 0 {
+		i -= len(m.Id)
+		copy(dAtA[i:], m.Id)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Id)))
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.Authority) > 0 {
+		i -= len(m.Authority)
+		copy(dAtA[i:], m.Authority)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Authority)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgPostTaskResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgPostTaskResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgPostTaskResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgCancelTask) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgCancelTask) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgCancelTask) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.Id) > 0 {
+		i -= len(m.Id)
+		copy(dAtA[i:], m.Id)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Id)))
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.Authority) > 0 {
+		i -= len(m.Authority)
+		copy(dAtA[i:], m.Authority)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Authority)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgCancelTaskResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgCancelTaskResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgCancelTaskResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgFundPool) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgFundPool) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgFundPool) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.Amount) > 0 {
+		i -= len(m.Amount)
+		copy(dAtA[i:], m.Amount)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Amount)))
+		i--
+		dAtA[i] = 0x1a
+	}
+	if len(m.Pool) > 0 {
+		i -= len(m.Pool)
+		copy(dAtA[i:], m.Pool)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Pool)))
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.Sender) > 0 {
+		i -= len(m.Sender)
+		copy(dAtA[i:], m.Sender)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Sender)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgFundPoolResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgFundPoolResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgFundPoolResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgSubmitWork) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgSubmitWork) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgSubmitWork) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.Seal) > 0 {
+		i -= len(m.Seal)
+		copy(dAtA[i:], m.Seal)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Seal)))
+		i--
+		dAtA[i] = 0x1a
+	}
+	if len(m.Id) > 0 {
+		i -= len(m.Id)
+		copy(dAtA[i:], m.Id)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Id)))
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.Trainer) > 0 {
+		i -= len(m.Trainer)
+		copy(dAtA[i:], m.Trainer)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Trainer)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgSubmitWorkResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgSubmitWorkResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgSubmitWorkResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgAcceptWork) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgAcceptWork) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgAcceptWork) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.ResultHash) > 0 {
+		i -= len(m.ResultHash)
+		copy(dAtA[i:], m.ResultHash)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.ResultHash)))
+		i--
+		dAtA[i] = 0x1a
+	}
+	if len(m.Id) > 0 {
+		i -= len(m.Id)
+		copy(dAtA[i:], m.Id)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Id)))
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.Auditor) > 0 {
+		i -= len(m.Auditor)
+		copy(dAtA[i:], m.Auditor)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Auditor)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgAcceptWorkResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgAcceptWorkResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgAcceptWorkResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.Share) > 0 {
+		i -= len(m.Share)
+		copy(dAtA[i:], m.Share)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Share)))
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.Trainers) > 0 {
+		for iNdEx := len(m.Trainers) - 1; iNdEx >= 0; iNdEx-- {
+			i -= len(m.Trainers[iNdEx])
+			copy(dAtA[i:], m.Trainers[iNdEx])
+			i = encodeVarintDukat(dAtA, i, uint64(len(m.Trainers[iNdEx])))
+			i--
+			dAtA[i] = 0xa
+		}
+	}
+	return len(dAtA) - i, nil
 }
 
 func (m *MsgRecordWorld) Marshal() (dAtA []byte, err error) {
@@ -959,6 +2858,15 @@ func (m *QueryLicencesResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	_ = i
 	var l int
 	_ = l
+	if len(m.RecallDue) > 0 {
+		for iNdEx := len(m.RecallDue) - 1; iNdEx >= 0; iNdEx-- {
+			i -= len(m.RecallDue[iNdEx])
+			copy(dAtA[i:], m.RecallDue[iNdEx])
+			i = encodeVarintDukat(dAtA, i, uint64(len(m.RecallDue[iNdEx])))
+			i--
+			dAtA[i] = 0x12
+		}
+	}
 	if len(m.Licences) > 0 {
 		for iNdEx := len(m.Licences) - 1; iNdEx >= 0; iNdEx-- {
 			{
@@ -996,6 +2904,35 @@ func (m *Licence) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	_ = i
 	var l int
 	_ = l
+	if len(m.Jails) > 0 {
+		dAtA2 := make([]byte, len(m.Jails)*10)
+		var j1 int
+		for _, num1 := range m.Jails {
+			num := uint64(num1)
+			for num >= 1<<7 {
+				dAtA2[j1] = uint8(uint64(num)&0x7f | 0x80)
+				num >>= 7
+				j1++
+			}
+			dAtA2[j1] = uint8(num)
+			j1++
+		}
+		i -= j1
+		copy(dAtA[i:], dAtA2[:j1])
+		i = encodeVarintDukat(dAtA, i, uint64(j1))
+		i--
+		dAtA[i] = 0x2a
+	}
+	if m.Lied {
+		i--
+		if m.Lied {
+			dAtA[i] = 1
+		} else {
+			dAtA[i] = 0
+		}
+		i--
+		dAtA[i] = 0x20
+	}
 	if m.Revoked {
 		i--
 		if m.Revoked {
@@ -1081,6 +3018,207 @@ func (m *QueryReserveResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	return len(dAtA) - i, nil
 }
 
+func (m *QueryTrainingRequest) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *QueryTrainingRequest) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *QueryTrainingRequest) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	return len(dAtA) - i, nil
+}
+
+func (m *QueryTrainingResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *QueryTrainingResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *QueryTrainingResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.Promised) > 0 {
+		i -= len(m.Promised)
+		copy(dAtA[i:], m.Promised)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Promised)))
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.Balance) > 0 {
+		i -= len(m.Balance)
+		copy(dAtA[i:], m.Balance)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Balance)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *QueryTaskRequest) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *QueryTaskRequest) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *QueryTaskRequest) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.Id) > 0 {
+		i -= len(m.Id)
+		copy(dAtA[i:], m.Id)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Id)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *QueryTaskResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *QueryTaskResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *QueryTaskResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	{
+		size, err := m.Task.MarshalToSizedBuffer(dAtA[:i])
+		if err != nil {
+			return 0, err
+		}
+		i -= size
+		i = encodeVarintDukat(dAtA, i, uint64(size))
+	}
+	i--
+	dAtA[i] = 0xa
+	return len(dAtA) - i, nil
+}
+
+func (m *Task) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *Task) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *Task) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.ResultHash) > 0 {
+		i -= len(m.ResultHash)
+		copy(dAtA[i:], m.ResultHash)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.ResultHash)))
+		i--
+		dAtA[i] = 0x42
+	}
+	if m.Closed {
+		i--
+		if m.Closed {
+			dAtA[i] = 1
+		} else {
+			dAtA[i] = 0
+		}
+		i--
+		dAtA[i] = 0x38
+	}
+	if m.Submissions != 0 {
+		i = encodeVarintDukat(dAtA, i, uint64(m.Submissions))
+		i--
+		dAtA[i] = 0x30
+	}
+	if m.TrainersNeeded != 0 {
+		i = encodeVarintDukat(dAtA, i, uint64(m.TrainersNeeded))
+		i--
+		dAtA[i] = 0x28
+	}
+	if len(m.Auditor) > 0 {
+		i -= len(m.Auditor)
+		copy(dAtA[i:], m.Auditor)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Auditor)))
+		i--
+		dAtA[i] = 0x22
+	}
+	if len(m.SpecHash) > 0 {
+		i -= len(m.SpecHash)
+		copy(dAtA[i:], m.SpecHash)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.SpecHash)))
+		i--
+		dAtA[i] = 0x1a
+	}
+	if len(m.Reward) > 0 {
+		i -= len(m.Reward)
+		copy(dAtA[i:], m.Reward)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Reward)))
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.Id) > 0 {
+		i -= len(m.Id)
+		copy(dAtA[i:], m.Id)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Id)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
 func (m *GenesisState) Marshal() (dAtA []byte, err error) {
 	size := m.Size()
 	dAtA = make([]byte, size)
@@ -1138,6 +3276,228 @@ func encodeVarintDukat(dAtA []byte, offset int, v uint64) int {
 	dAtA[offset] = uint8(v)
 	return base
 }
+func (m *MsgGrantLicence) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Authority)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	l = len(m.Operator)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	if m.Until != 0 {
+		n += 1 + sovDukat(uint64(m.Until))
+	}
+	return n
+}
+
+func (m *MsgGrantLicenceResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	return n
+}
+
+func (m *MsgRevokeLicence) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Authority)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	l = len(m.Operator)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	return n
+}
+
+func (m *MsgRevokeLicenceResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	return n
+}
+
+func (m *MsgPostTask) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Authority)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	l = len(m.Id)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	l = len(m.Reward)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	l = len(m.SpecHash)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	l = len(m.Auditor)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	if m.TrainersNeeded != 0 {
+		n += 1 + sovDukat(uint64(m.TrainersNeeded))
+	}
+	return n
+}
+
+func (m *MsgPostTaskResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	return n
+}
+
+func (m *MsgCancelTask) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Authority)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	l = len(m.Id)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	return n
+}
+
+func (m *MsgCancelTaskResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	return n
+}
+
+func (m *MsgFundPool) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Sender)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	l = len(m.Pool)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	l = len(m.Amount)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	return n
+}
+
+func (m *MsgFundPoolResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	return n
+}
+
+func (m *MsgSubmitWork) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Trainer)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	l = len(m.Id)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	l = len(m.Seal)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	return n
+}
+
+func (m *MsgSubmitWorkResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	return n
+}
+
+func (m *MsgAcceptWork) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Auditor)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	l = len(m.Id)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	l = len(m.ResultHash)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	return n
+}
+
+func (m *MsgAcceptWorkResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	if len(m.Trainers) > 0 {
+		for _, s := range m.Trainers {
+			l = len(s)
+			n += 1 + l + sovDukat(uint64(l))
+		}
+	}
+	l = len(m.Share)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	return n
+}
+
 func (m *MsgRecordWorld) Size() (n int) {
 	if m == nil {
 		return 0
@@ -1214,6 +3574,12 @@ func (m *QueryLicencesResponse) Size() (n int) {
 			n += 1 + l + sovDukat(uint64(l))
 		}
 	}
+	if len(m.RecallDue) > 0 {
+		for _, s := range m.RecallDue {
+			l = len(s)
+			n += 1 + l + sovDukat(uint64(l))
+		}
+	}
 	return n
 }
 
@@ -1232,6 +3598,16 @@ func (m *Licence) Size() (n int) {
 	}
 	if m.Revoked {
 		n += 2
+	}
+	if m.Lied {
+		n += 2
+	}
+	if len(m.Jails) > 0 {
+		l = 0
+		for _, e := range m.Jails {
+			l += sovDukat(uint64(e))
+		}
+		n += 1 + sovDukat(uint64(l)) + l
 	}
 	return n
 }
@@ -1256,6 +3632,94 @@ func (m *QueryReserveResponse) Size() (n int) {
 		n += 1 + l + sovDukat(uint64(l))
 	}
 	l = len(m.Owed)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	return n
+}
+
+func (m *QueryTrainingRequest) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	return n
+}
+
+func (m *QueryTrainingResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Balance)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	l = len(m.Promised)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	return n
+}
+
+func (m *QueryTaskRequest) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Id)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	return n
+}
+
+func (m *QueryTaskResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = m.Task.Size()
+	n += 1 + l + sovDukat(uint64(l))
+	return n
+}
+
+func (m *Task) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Id)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	l = len(m.Reward)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	l = len(m.SpecHash)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	l = len(m.Auditor)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	if m.TrainersNeeded != 0 {
+		n += 1 + sovDukat(uint64(m.TrainersNeeded))
+	}
+	if m.Submissions != 0 {
+		n += 1 + sovDukat(uint64(m.Submissions))
+	}
+	if m.Closed {
+		n += 2
+	}
+	l = len(m.ResultHash)
 	if l > 0 {
 		n += 1 + l + sovDukat(uint64(l))
 	}
@@ -1288,6 +3752,1448 @@ func sovDukat(x uint64) (n int) {
 }
 func sozDukat(x uint64) (n int) {
 	return sovDukat(uint64((x << 1) ^ uint64((int64(x) >> 63))))
+}
+func (m *MsgGrantLicence) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgGrantLicence: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgGrantLicence: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Authority", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Authority = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Operator", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Operator = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 3:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Until", wireType)
+			}
+			m.Until = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Until |= int64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgGrantLicenceResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgGrantLicenceResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgGrantLicenceResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgRevokeLicence) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgRevokeLicence: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgRevokeLicence: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Authority", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Authority = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Operator", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Operator = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgRevokeLicenceResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgRevokeLicenceResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgRevokeLicenceResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgPostTask) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgPostTask: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgPostTask: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Authority", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Authority = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Id", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Id = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 3:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Reward", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Reward = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 4:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field SpecHash", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.SpecHash = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 5:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Auditor", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Auditor = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 6:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field TrainersNeeded", wireType)
+			}
+			m.TrainersNeeded = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.TrainersNeeded |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgPostTaskResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgPostTaskResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgPostTaskResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgCancelTask) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgCancelTask: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgCancelTask: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Authority", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Authority = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Id", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Id = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgCancelTaskResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgCancelTaskResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgCancelTaskResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgFundPool) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgFundPool: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgFundPool: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Sender", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Sender = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Pool", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Pool = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 3:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Amount", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Amount = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgFundPoolResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgFundPoolResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgFundPoolResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgSubmitWork) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgSubmitWork: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgSubmitWork: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Trainer", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Trainer = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Id", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Id = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 3:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Seal", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Seal = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgSubmitWorkResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgSubmitWorkResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgSubmitWorkResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgAcceptWork) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgAcceptWork: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgAcceptWork: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Auditor", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Auditor = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Id", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Id = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 3:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field ResultHash", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.ResultHash = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgAcceptWorkResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgAcceptWorkResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgAcceptWorkResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Trainers", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Trainers = append(m.Trainers, string(dAtA[iNdEx:postIndex]))
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Share", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Share = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
 }
 func (m *MsgRecordWorld) Unmarshal(dAtA []byte) error {
 	l := len(dAtA)
@@ -1749,6 +5655,38 @@ func (m *QueryLicencesResponse) Unmarshal(dAtA []byte) error {
 				return err
 			}
 			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field RecallDue", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.RecallDue = append(m.RecallDue, string(dAtA[iNdEx:postIndex]))
+			iNdEx = postIndex
 		default:
 			iNdEx = preIndex
 			skippy, err := skipDukat(dAtA[iNdEx:])
@@ -1870,6 +5808,102 @@ func (m *Licence) Unmarshal(dAtA []byte) error {
 				}
 			}
 			m.Revoked = bool(v != 0)
+		case 4:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Lied", wireType)
+			}
+			var v int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				v |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			m.Lied = bool(v != 0)
+		case 5:
+			if wireType == 0 {
+				var v int64
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return ErrIntOverflowDukat
+					}
+					if iNdEx >= l {
+						return io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					v |= int64(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+				m.Jails = append(m.Jails, v)
+			} else if wireType == 2 {
+				var packedLen int
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return ErrIntOverflowDukat
+					}
+					if iNdEx >= l {
+						return io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					packedLen |= int(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+				if packedLen < 0 {
+					return ErrInvalidLengthDukat
+				}
+				postIndex := iNdEx + packedLen
+				if postIndex < 0 {
+					return ErrInvalidLengthDukat
+				}
+				if postIndex > l {
+					return io.ErrUnexpectedEOF
+				}
+				var elementCount int
+				var count int
+				for _, integer := range dAtA[iNdEx:postIndex] {
+					if integer < 128 {
+						count++
+					}
+				}
+				elementCount = count
+				if elementCount != 0 && len(m.Jails) == 0 {
+					m.Jails = make([]int64, 0, elementCount)
+				}
+				for iNdEx < postIndex {
+					var v int64
+					for shift := uint(0); ; shift += 7 {
+						if shift >= 64 {
+							return ErrIntOverflowDukat
+						}
+						if iNdEx >= l {
+							return io.ErrUnexpectedEOF
+						}
+						b := dAtA[iNdEx]
+						iNdEx++
+						v |= int64(b&0x7F) << shift
+						if b < 0x80 {
+							break
+						}
+					}
+					m.Jails = append(m.Jails, v)
+				}
+			} else {
+				return fmt.Errorf("proto: wrong wireType = %d for field Jails", wireType)
+			}
 		default:
 			iNdEx = preIndex
 			skippy, err := skipDukat(dAtA[iNdEx:])
@@ -2033,6 +6067,603 @@ func (m *QueryReserveResponse) Unmarshal(dAtA []byte) error {
 				return io.ErrUnexpectedEOF
 			}
 			m.Owed = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *QueryTrainingRequest) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: QueryTrainingRequest: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: QueryTrainingRequest: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *QueryTrainingResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: QueryTrainingResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: QueryTrainingResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Balance", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Balance = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Promised", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Promised = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *QueryTaskRequest) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: QueryTaskRequest: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: QueryTaskRequest: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Id", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Id = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *QueryTaskResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: QueryTaskResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: QueryTaskResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Task", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			if err := m.Task.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *Task) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: Task: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: Task: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Id", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Id = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Reward", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Reward = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 3:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field SpecHash", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.SpecHash = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 4:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Auditor", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Auditor = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 5:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field TrainersNeeded", wireType)
+			}
+			m.TrainersNeeded = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.TrainersNeeded |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 6:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Submissions", wireType)
+			}
+			m.Submissions = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Submissions |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 7:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Closed", wireType)
+			}
+			var v int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				v |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			m.Closed = bool(v != 0)
+		case 8:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field ResultHash", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.ResultHash = string(dAtA[iNdEx:postIndex])
 			iNdEx = postIndex
 		default:
 			iNdEx = preIndex

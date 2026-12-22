@@ -50,8 +50,8 @@ func (Hooks) AfterValidatorBeginUnbonding(context.Context, sdk.ConsAddress, sdk.
 func (Hooks) BeforeDelegationRemoved(context.Context, sdk.AccAddress, sdk.ValAddress) error {
 	return nil
 }
-func (Hooks) BeforeValidatorSlashed(context.Context, sdk.ValAddress, math.LegacyDec) error {
-	return nil
+func (h Hooks) BeforeValidatorSlashed(ctx context.Context, operator sdk.ValAddress, fraction math.LegacyDec) error {
+	return h.k.noteJail(ctx, operator, fraction)
 }
 func (Hooks) AfterUnbondingInitiated(context.Context, uint64) error { return nil }
 

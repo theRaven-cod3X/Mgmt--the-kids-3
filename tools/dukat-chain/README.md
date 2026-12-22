@@ -4,7 +4,7 @@ This is the program a validator runs. It uses the Cosmos SDK 0.55.2 and CometBFT
 
 | Folder | What is in it |
 | --- | --- |
-| `dukat/` | Our rules: licences, the stake cap, the validators' pay, the replay of worlds |
+| `dukat/` | Our rules: licences, the stake cap, the validators' pay, training work, the replay of worlds |
 | `app/` | How the modules fit together, and the workshop's genesis |
 | `cmd/dukatd/` | The commands |
 | `rehearse/` | One validator, then four, as real processes on 127.0.0.1 |
@@ -15,6 +15,9 @@ This is the program a validator runs. It uses the Cosmos SDK 0.55.2 and CometBFT
 | Rule (the Charter, Part X) | In the program |
 | --- | --- |
 | Only the holder of a licence runs a validator | Checked inside staking, so no kind of transaction gets around it. No message can transfer a licence |
+| The Assembly grants, confirms and takes back a licence | `MsgGrantLicence` and `MsgRevokeLicence`, accepted only from the Assembly's address |
+| Without a licence no validator stays | It is jailed at the next block and cannot return until it has a licence again. Its stake is not touched. This waits while fewer than four licensed validators would remain, so licences that end on one day never stop the chain |
+| Three jails in a year call for a recall | The chain counts them, sends the event `recall_due` and lists the operator in `query dukat licences`. The members decide |
 | 1,000 dukáty of its own | The smallest self-bond a new validator may set |
 | At most 10% commission, at most 99 validators | Checked when a validator joins; set in the genesis |
 | No validator with a third of all stake, or twice an equal share | Checked on every new delegation once there are four validators. Leaving is never refused |
@@ -22,9 +25,16 @@ This is the program a validator runs. It uses the Cosmos SDK 0.55.2 and CometBFT
 | Signing two blocks: 5% and the licence | The SDK's evidence and slashing modules, then our revocation |
 | Staying away: 0.01% and jail | The SDK's slashing module, with the Cosmos Hub's window of 10,000 blocks |
 | 5% a year from the reserve, the rest stays owed | Paid every block into the standard distribution module |
+| Training work is paid from the contributor pool | The Assembly posts a task with `MsgPostTask`. Members hand in seals, the auditor opens the result, and whoever reached it gets an equal share if at least two did. Playing never pays |
 | Every shared world is replayed | `MsgRecordWorld` runs [the keeper in tools/worldchain](../worldchain/README.md). A false world fails and is not kept |
 
 Three things are left out on purpose. There is no `gov` module, because coins never vote. There is no `mint` module, so nothing can make new dukáty. There is no wallet command: `dukatd` cannot make, import or sign with a wallet key, and `broadcast` only sends what was signed elsewhere.
+
+## Training work
+
+A trainer works on their own computer and hands in a **seal**: the SHA-256 of `<task id>:<trainer's address>:<SHA-256 of the result>`. Nobody can read a result out of a seal, and a copied seal pays the copier nothing, because it holds another address. When the auditor accepts a result, its hash becomes public and anyone can check every seal. The model and the training data never touch the chain.
+
+The contributor pool starts empty. New dukáty fill it only after the founding term, so until then someone has to send dukáty there with `MsgFundPool`, for example the treasury after a vote. Whether and how much is the Assembly's choice, and no amount is written into the program.
 
 ## Test it
 
@@ -46,10 +56,13 @@ The build gives the same bytes on every machine. After any change to the code or
 
 ## Known limits
 
-- Licences come from the genesis. A licence that runs out stops its holder from joining, and does not yet remove a validator that is already there.
+- The Assembly's address has no key and no contract behind it in the workshop, so nothing can be granted, posted or changed there. Its first licences come from the genesis.
+- Trainers must be members, and the workshop has no member list. Training work waits for the Assembly's contracts.
+- An operator who bonded exactly 1,000 dukáty and was jailed for staying away first has to add the 0.01% it lost. Bonding a little more avoids this.
+- In a network of exactly four, a recalled validator stays until a fifth licensed one works.
 - Moving worlds and licences into a new genesis is not built, so `export` is not offered.
 - A transaction with a false world takes a place in a block as a refused transaction. The world itself is never recorded.
-- The three-jails recall, licences by vote, base fees that burn and contracts are not here yet.
+- Base fees that burn and contracts are not here yet.
 - Nobody outside the project has reviewed this code.
 
 ## Known security flaws

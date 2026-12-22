@@ -12,6 +12,103 @@ service Msg {
   option (cosmos.msg.v1.service) = true;
   // RecordWorld replays a finished world and keeps it only if the result is true.
   rpc RecordWorld(MsgRecordWorld) returns (MsgRecordWorldResponse);
+
+  // What the Assembly decided. Only its timelock may send these.
+  rpc GrantLicence(MsgGrantLicence) returns (MsgGrantLicenceResponse);
+  rpc RevokeLicence(MsgRevokeLicence) returns (MsgRevokeLicenceResponse);
+  rpc PostTask(MsgPostTask) returns (MsgPostTaskResponse);
+  rpc CancelTask(MsgCancelTask) returns (MsgCancelTaskResponse);
+
+  // FundPool adds the sender's dukáty to the validators' reserve or to the contributor pool.
+  rpc FundPool(MsgFundPool) returns (MsgFundPoolResponse);
+  // SubmitWork hands in a sealed result of a training task.
+  rpc SubmitWork(MsgSubmitWork) returns (MsgSubmitWorkResponse);
+  // AcceptWork opens the result and pays everyone who reached it.
+  rpc AcceptWork(MsgAcceptWork) returns (MsgAcceptWorkResponse);
+}
+
+message MsgGrantLicence {
+  option (cosmos.msg.v1.signer) = "authority";
+  option (amino.name) = "pip/GrantLicence";
+  string authority = 1;
+  string operator = 2;
+  // Unix seconds: the end of the Senate's term the licence is for.
+  int64 until = 3;
+}
+
+message MsgGrantLicenceResponse {}
+
+message MsgRevokeLicence {
+  option (cosmos.msg.v1.signer) = "authority";
+  option (amino.name) = "pip/RevokeLicence";
+  string authority = 1;
+  string operator = 2;
+}
+
+message MsgRevokeLicenceResponse {}
+
+message MsgPostTask {
+  option (cosmos.msg.v1.signer) = "authority";
+  option (amino.name) = "pip/PostTask";
+  string authority = 1;
+  string id = 2;
+  // Micro-dukáty, shared equally by the trainers who agree.
+  string reward = 3;
+  // SHA-256 of the task's description, in lowercase hex.
+  string spec_hash = 4;
+  string auditor = 5;
+  uint32 trainers_needed = 6;
+}
+
+message MsgPostTaskResponse {}
+
+message MsgCancelTask {
+  option (cosmos.msg.v1.signer) = "authority";
+  option (amino.name) = "pip/CancelTask";
+  string authority = 1;
+  string id = 2;
+}
+
+message MsgCancelTaskResponse {}
+
+message MsgFundPool {
+  option (cosmos.msg.v1.signer) = "sender";
+  option (amino.name) = "pip/FundPool";
+  string sender = 1;
+  // "validators" or "training".
+  string pool = 2;
+  // Micro-dukáty.
+  string amount = 3;
+}
+
+message MsgFundPoolResponse {}
+
+message MsgSubmitWork {
+  option (cosmos.msg.v1.signer) = "trainer";
+  option (amino.name) = "pip/SubmitWork";
+  string trainer = 1;
+  string id = 2;
+  // SHA-256, in lowercase hex, of "<task id>:<trainer's address>:<SHA-256 of the result>". Nobody can copy a
+  // result out of a seal, and a copied seal is worth nothing to another trainer.
+  string seal = 3;
+}
+
+message MsgSubmitWorkResponse {}
+
+message MsgAcceptWork {
+  option (cosmos.msg.v1.signer) = "auditor";
+  option (amino.name) = "pip/AcceptWork";
+  string auditor = 1;
+  string id = 2;
+  // SHA-256 of the result, in lowercase hex.
+  string result_hash = 3;
+}
+
+message MsgAcceptWorkResponse {
+  // Addresses paid.
+  repeated string trainers = 1;
+  // Micro-dukáty paid to each.
+  string share = 2;
 }
 
 message MsgRecordWorld {
@@ -34,6 +131,10 @@ service Query {
   rpc Licences(QueryLicencesRequest) returns (QueryLicencesResponse);
   // Reserve shows what is left to pay the validators.
   rpc Reserve(QueryReserveRequest) returns (QueryReserveResponse);
+  // Training shows the contributor pool.
+  rpc Training(QueryTrainingRequest) returns (QueryTrainingResponse);
+  // Task shows one training task.
+  rpc Task(QueryTaskRequest) returns (QueryTaskResponse);
 }
 
 message QueryWorldRequest {
@@ -48,6 +149,8 @@ message QueryLicencesRequest {}
 
 message QueryLicencesResponse {
   repeated Licence licences = 1 [(gogoproto.nullable) = false];
+  // Operators jailed three times in a year for staying away. The Assembly votes on their recall.
+  repeated string recall_due = 2;
 }
 
 // Licence is the Assembly's leave to run a validator. No message can transfer it.
@@ -56,6 +159,10 @@ message Licence {
   // Unix seconds. The Assembly confirms the licence again after this moment.
   int64 until = 2;
   bool revoked = 3;
+  // Signed two different blocks: this operator never gets a licence again.
+  bool lied = 4;
+  // When it was jailed for staying away, in the last year. Unix seconds.
+  repeated int64 jails = 5;
 }
 
 message QueryReserveRequest {}
@@ -65,6 +172,37 @@ message QueryReserveResponse {
   string balance = 1;
   // Micro-dukáty earned and not paid yet.
   string owed = 2;
+}
+
+message QueryTrainingRequest {}
+
+message QueryTrainingResponse {
+  // Micro-dukáty in the contributor pool.
+  string balance = 1;
+  // The part of it that open tasks have promised.
+  string promised = 2;
+}
+
+message QueryTaskRequest {
+  string id = 1;
+}
+
+message QueryTaskResponse {
+  Task task = 1 [(gogoproto.nullable) = false];
+}
+
+// Task is a piece of training work the Assembly posted.
+message Task {
+  string id = 1;
+  string reward = 2;
+  string spec_hash = 3;
+  string auditor = 4;
+  uint32 trainers_needed = 5;
+  // How many trainers handed in a seal.
+  uint32 submissions = 6;
+  bool closed = 7;
+  // The accepted result. Empty while open, and for a cancelled task.
+  string result_hash = 8;
 }
 
 message GenesisState {

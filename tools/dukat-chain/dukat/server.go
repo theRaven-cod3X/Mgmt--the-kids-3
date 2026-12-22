@@ -54,6 +54,87 @@ func (s server) RecordWorld(ctx context.Context, msg *MsgRecordWorld) (*MsgRecor
 	return &MsgRecordWorldResponse{Work: work}, nil
 }
 
+// fromAssembly lets only what the members decided through. The message router has checked the signature.
+func (s server) fromAssembly(sender string) error {
+	if sender != s.assembly.Authority {
+		return sdkerrors.ErrUnauthorized.Wrap("only the Assembly decides this, by vote")
+	}
+	return nil
+}
+
+func (s server) GrantLicence(ctx context.Context, msg *MsgGrantLicence) (*MsgGrantLicenceResponse, error) {
+	if err := s.fromAssembly(msg.Authority); err != nil {
+		return nil, err
+	}
+	operator, err := sdk.ValAddressFromBech32(msg.Operator)
+	if err != nil {
+		return nil, sdkerrors.ErrInvalidAddress.Wrap("operator")
+	}
+	return &MsgGrantLicenceResponse{}, s.grant(ctx, operator, msg.Until)
+}
+
+func (s server) RevokeLicence(ctx context.Context, msg *MsgRevokeLicence) (*MsgRevokeLicenceResponse, error) {
+	if err := s.fromAssembly(msg.Authority); err != nil {
+		return nil, err
+	}
+	operator, err := sdk.ValAddressFromBech32(msg.Operator)
+	if err != nil {
+		return nil, sdkerrors.ErrInvalidAddress.Wrap("operator")
+	}
+	return &MsgRevokeLicenceResponse{}, s.revoke(ctx, operator)
+}
+
+func (s server) PostTask(ctx context.Context, msg *MsgPostTask) (*MsgPostTaskResponse, error) {
+	if err := s.fromAssembly(msg.Authority); err != nil {
+		return nil, err
+	}
+	return &MsgPostTaskResponse{}, s.postTask(ctx, Task{Id: msg.Id, Reward: msg.Reward, SpecHash: msg.SpecHash,
+		Auditor: msg.Auditor, TrainersNeeded: msg.TrainersNeeded})
+}
+
+func (s server) CancelTask(ctx context.Context, msg *MsgCancelTask) (*MsgCancelTaskResponse, error) {
+	if err := s.fromAssembly(msg.Authority); err != nil {
+		return nil, err
+	}
+	t, err := s.openTask(ctx, msg.Id)
+	if err != nil {
+		return nil, err
+	}
+	return &MsgCancelTaskResponse{}, s.closeTask(ctx, t, "")
+}
+
+func (s server) FundPool(ctx context.Context, msg *MsgFundPool) (*MsgFundPoolResponse, error) {
+	sender, err := sdk.AccAddressFromBech32(msg.Sender)
+	if err != nil {
+		return nil, sdkerrors.ErrInvalidAddress.Wrap("sender")
+	}
+	pool, ok := map[string]string{"validators": ReserveName, "training": ContributorsName}[msg.Pool]
+	if !ok {
+		return nil, sdkerrors.ErrInvalidRequest.Wrap(`the pools are "validators" and "training"`)
+	}
+	amount, err := parseAmount(msg.Amount)
+	if err != nil {
+		return nil, err
+	}
+	return &MsgFundPoolResponse{}, s.bank.SendCoinsFromAccountToModule(ctx, sender, pool, sdk.NewCoins(sdk.NewCoin(Denom, amount)))
+}
+
+func (s server) SubmitWork(ctx context.Context, msg *MsgSubmitWork) (*MsgSubmitWorkResponse, error) {
+	trainer, err := sdk.AccAddressFromBech32(msg.Trainer)
+	if err != nil {
+		return nil, sdkerrors.ErrInvalidAddress.Wrap("trainer")
+	}
+	return &MsgSubmitWorkResponse{}, s.submitWork(ctx, trainer, msg.Id, msg.Seal)
+}
+
+func (s server) AcceptWork(ctx context.Context, msg *MsgAcceptWork) (*MsgAcceptWorkResponse, error) {
+	paid, share, err := s.acceptWork(ctx, msg.Auditor, msg.Id, msg.ResultHash)
+	if err != nil {
+		return nil, err
+	}
+	return &MsgAcceptWorkResponse{Trainers: paid, Share: share.String()}, nil
+}
+
 func (s server) World(ctx context.Context, req *QueryWorldRequest) (*QueryWorldResponse, error) {
 	world, found, err := s.worlds.Get(ctx, req.Id)
 	if err != nil {
@@ -68,7 +149,16 @@ func (s server) World(ctx context.Context, req *QueryWorldRequest) (*QueryWorldR
 
 func (s server) Licences(ctx context.Context, _ *QueryLicencesRequest) (*QueryLicencesResponse, error) {
 	all, err := s.licences(ctx)
-	return &QueryLicencesResponse{Licences: all}, err
+	if err != nil {
+		return nil, err
+	}
+	res := &QueryLicencesResponse{Licences: all}
+	for _, l := range all {
+		if l.valid(ctx) && len(l.recentJails(ctx)) >= jailsBeforeRecall {
+			res.RecallDue = append(res.RecallDue, l.Operator)
+		}
+	}
+	return res, nil
 }
 
 func (s server) Reserve(ctx context.Context, _ *QueryReserveRequest) (*QueryReserveResponse, error) {
@@ -81,4 +171,23 @@ func (s server) Reserve(ctx context.Context, _ *QueryReserveRequest) (*QueryRese
 		Balance: left.Amount.String(),
 		Owed:    new(big.Int).Quo(owed, payDivisor).String(),
 	}, nil
+}
+
+func (s server) Training(ctx context.Context, _ *QueryTrainingRequest) (*QueryTrainingResponse, error) {
+	promised, err := s.promised(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return &QueryTrainingResponse{Balance: s.contributors(ctx).String(), Promised: promised.String()}, nil
+}
+
+func (s server) Task(ctx context.Context, req *QueryTaskRequest) (*QueryTaskResponse, error) {
+	t, found, err := s.task(ctx, req.Id)
+	if err != nil {
+		return nil, err
+	}
+	if !found {
+		return nil, status.Error(codes.NotFound, "no such task")
+	}
+	return &QueryTaskResponse{Task: t}, nil
 }

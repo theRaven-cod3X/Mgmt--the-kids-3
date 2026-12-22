@@ -14,8 +14,8 @@ The dukát chain has no miners. It uses **proof of stake**: a validator puts dow
 | One validator, then four, on one computer | Rehearsed: restart, power cut, one of four lost, two of four lost, recovery |
 | A public testnet | **Not ready.** It needs four validators on four machines run by four people, and doors opened between them |
 | The DAO's votes, juries and treasury on this chain | **Not ready.** The contracts pass their own tests, and this program does not run contracts yet |
-| Granting a licence by vote while the chain runs | **Not ready.** Licences are written in the genesis until the Assembly's contract is on the chain |
-| Paying for AI training (proof of learning) | **Not ready.** It exists only as a practice ledger ([the workshop](LIFE-CHAIN.md)) |
+| Granting a licence by vote while the chain runs | In the program and tested: grant, confirm, take back, and the count of jails that calls for a recall. **It waits for the Assembly's contracts**: until they are on the chain, nobody can send these decisions, and licences come from the genesis |
+| Paying for AI training (proof of learning) | In the program and tested: tasks, sealed results, an auditor, equal pay. **It waits for two things**: the Assembly's member list, and dukáty in the contributor pool, which starts empty |
 | A chain with value | **Not ready, and not only a matter of software.** It needs an outside audit, legal advice, the EU white paper, a signing device kept away from the server, and the Assembly's decision |
 
 The real chain starts from a new first block. Nothing in this workshop, coins included, carries over to it. What does carry over is the tested program, the server setup and the practice.

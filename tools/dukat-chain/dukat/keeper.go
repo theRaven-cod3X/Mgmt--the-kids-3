@@ -12,7 +12,6 @@ import (
 	"cosmossdk.io/core/store"
 	"cosmossdk.io/math"
 
-	storetypes "github.com/cosmos/cosmos-sdk/store/v2/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	authkeeper "github.com/cosmos/cosmos-sdk/x/auth/keeper"
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
@@ -32,9 +31,10 @@ const (
 	// Denom is the unit the chain counts in. One dukát is a million of them.
 	Denom = "udukat"
 
-	// ReserveName and TreasuryName are module accounts. Nobody holds a key to them.
-	ReserveName  = "validators_reserve"
-	TreasuryName = "treasury"
+	// These are module accounts. Nobody holds a key to them.
+	ReserveName      = "validators_reserve"
+	ContributorsName = "contributors"
+	TreasuryName     = "treasury"
 
 	// MinValidators is where a workshop becomes a network. Below it the stake cap has nothing to balance.
 	MinValidators = 4
@@ -56,7 +56,18 @@ var (
 	neverPrefix   = []byte{0x02}
 	payClockKey   = []byte{0x03}
 	payOwedKey    = []byte{0x04}
+	taskPrefix    = []byte{0x05}
+	sealPrefix    = []byte{0x06}
+	promisedKey   = []byte{0x07}
 )
+
+// Assembly is how the chain hears the members. Authority is the address of their timelock: what it sends was
+// voted on and has waited. IsMember is nil on a chain without the Assembly's contracts, and then nobody can
+// hand in training work.
+type Assembly struct {
+	Authority string
+	IsMember  func(ctx context.Context, who sdk.AccAddress) (bool, error)
+}
 
 type Keeper struct {
 	store     store.KVStoreService
@@ -66,102 +77,18 @@ type Keeper struct {
 	slashing  slashingkeeper.Keeper
 	bank      bankkeeper.Keeper
 	accounts  authkeeper.AccountKeeper
+	assembly  *Assembly
 }
 
 func NewKeeper(kv, worlds store.KVStoreService, transient store.TransientStoreService,
 	staking *stakingkeeper.Keeper, slashing slashingkeeper.Keeper, bank bankkeeper.Keeper,
-	accounts authkeeper.AccountKeeper,
+	accounts authkeeper.AccountKeeper, assembly *Assembly,
 ) Keeper {
 	cache := func(ctx context.Context) (context.Context, func()) {
 		child, write := sdk.UnwrapSDKContext(ctx).CacheContext()
 		return child, write
 	}
-	return Keeper{kv, transient, worldchain.NewKeeper(worlds, headers{}, cache), staking, slashing, bank, accounts}
-}
-
-// ---------- Licences ----------
-
-func licenceKey(operator sdk.ValAddress) []byte { return append([]byte{licencePrefix[0]}, operator...) }
-func neverKey(address sdk.AccAddress) []byte    { return append([]byte{neverPrefix[0]}, address...) }
-
-func (k Keeper) setLicence(ctx context.Context, l Licence) error {
-	operator, err := sdk.ValAddressFromBech32(l.Operator)
-	if err != nil {
-		return err
-	}
-	data, err := l.Marshal()
-	if err != nil {
-		return err
-	}
-	return k.store.OpenKVStore(ctx).Set(licenceKey(operator), data)
-}
-
-func (k Keeper) licences(ctx context.Context) ([]Licence, error) {
-	it, err := k.store.OpenKVStore(ctx).Iterator(licencePrefix, storetypes.PrefixEndBytes(licencePrefix))
-	if err != nil {
-		return nil, err
-	}
-	defer it.Close()
-	var all []Licence
-	for ; it.Valid(); it.Next() {
-		var l Licence
-		if err := l.Unmarshal(it.Value()); err != nil {
-			return nil, err
-		}
-		all = append(all, l)
-	}
-	return all, nil
-}
-
-// mayOperate is the licence check, "proof of NFT" in the Charter.
-func (k Keeper) mayOperate(ctx context.Context, operator sdk.ValAddress) error {
-	data, err := k.store.OpenKVStore(ctx).Get(licenceKey(operator))
-	if err != nil {
-		return err
-	}
-	if data == nil {
-		return errors.New("a validator needs a licence granted by the Assembly")
-	}
-	var l Licence
-	if err := l.Unmarshal(data); err != nil {
-		return err
-	}
-	if l.Revoked || sdk.UnwrapSDKContext(ctx).BlockTime().Unix() >= l.Until {
-		return errors.New("this validator licence is no longer valid")
-	}
-	return nil
-}
-
-// revokeLiars takes the licence of everyone caught signing two different blocks. It never comes back.
-func (k Keeper) revokeLiars(ctx context.Context) error {
-	all, err := k.licences(ctx)
-	if err != nil {
-		return err
-	}
-	for _, l := range all {
-		if l.Revoked {
-			continue
-		}
-		operator, err := sdk.ValAddressFromBech32(l.Operator)
-		if err != nil {
-			return err
-		}
-		validator, err := k.staking.GetValidator(ctx, operator)
-		if err != nil {
-			continue // licensed, and not a validator yet
-		}
-		signer, err := validator.GetConsAddr()
-		if err != nil {
-			return err
-		}
-		if k.slashing.IsTombstoned(ctx, signer) {
-			l.Revoked = true
-			if err := k.setLicence(ctx, l); err != nil {
-				return err
-			}
-		}
-	}
-	return nil
+	return Keeper{kv, transient, worldchain.NewKeeper(worlds, headers{}, cache), staking, slashing, bank, accounts, assembly}
 }
 
 // ---------- Pay ----------
@@ -219,7 +146,7 @@ func (k Keeper) pay(ctx context.Context) error {
 
 // BeginBlock runs before x/distribution shares out the fee collector.
 func (k Keeper) BeginBlock(ctx context.Context) error {
-	if err := k.revokeLiars(ctx); err != nil {
+	if err := k.keepLicences(ctx); err != nil {
 		return err
 	}
 	return k.pay(ctx)

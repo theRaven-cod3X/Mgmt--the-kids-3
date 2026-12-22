@@ -88,6 +88,7 @@ var modulePermissions = map[string][]string{
 	stakingtypes.NotBondedPoolName:      {authtypes.Burner, authtypes.Staking},
 	stakingtypes.KeyRotationFeePoolName: {authtypes.Burner},
 	dukat.ReserveName:                   nil,
+	dukat.ContributorsName:              nil,
 	dukat.TreasuryName:                  nil,
 }
 
@@ -122,8 +123,9 @@ type App struct {
 	Distr    distrkeeper.Keeper
 	Dukat    dukat.Keeper
 
-	modules *module.Manager
-	basics  module.BasicManager
+	assembly dukat.Assembly
+	modules  *module.Manager
+	basics   module.BasicManager
 }
 
 var (
@@ -171,6 +173,8 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 	// it, so nothing can change them until the Assembly's own contract takes this place.
 	authority := authtypes.NewModuleAddress("assembly").String()
 
+	a.assembly.Authority = authority
+
 	consensusParams := consensuskeeper.NewKeeper(cdc, service(keys[consensustypes.StoreKey]), authority, runtime.EventService{})
 	b.SetParamStore(consensusParams.ParamsStore)
 
@@ -181,7 +185,7 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 	a.Distr = distrkeeper.NewKeeper(cdc, service(keys[distrtypes.StoreKey]), a.Accounts, a.Bank, a.Staking, authtypes.FeeCollectorName, authority)
 	a.Slashing = slashingkeeper.NewKeeper(cdc, amino, service(keys[slashingtypes.StoreKey]), a.Staking, authority)
 	a.Dukat = dukat.NewKeeper(service(keys[dukat.StoreKey]), service(keys[dukat.WorldsKey]),
-		runtime.NewTransientStoreService(transient[dukat.TransientKey]), a.Staking, a.Slashing, a.Bank, a.Accounts)
+		runtime.NewTransientStoreService(transient[dukat.TransientKey]), a.Staking, a.Slashing, a.Bank, a.Accounts, &a.assembly)
 	a.Staking.SetHooks(stakingtypes.NewMultiStakingHooks(a.Dukat.Hooks(), a.Distr.Hooks(), a.Slashing.Hooks()))
 
 	fees := feegrantkeeper.NewKeeper(cdc, service(keys[feegrant.StoreKey]), a.Accounts)

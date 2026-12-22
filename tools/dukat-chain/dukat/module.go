@@ -38,7 +38,8 @@ func (AppModule) RegisterLegacyAminoCodec(*codec.LegacyAmino)                   
 func (AppModule) RegisterGRPCGatewayRoutes(client.Context, *gwruntime.ServeMux) {}
 
 func (AppModule) RegisterInterfaces(r codectypes.InterfaceRegistry) {
-	r.RegisterImplementations((*sdk.Msg)(nil), &MsgRecordWorld{})
+	r.RegisterImplementations((*sdk.Msg)(nil), &MsgRecordWorld{}, &MsgGrantLicence{}, &MsgRevokeLicence{},
+		&MsgPostTask{}, &MsgCancelTask{}, &MsgFundPool{}, &MsgSubmitWork{}, &MsgAcceptWork{})
 	msgservice.RegisterMsgServiceDesc(r, &_Msg_serviceDesc)
 }
 
@@ -99,8 +100,8 @@ func (am AppModule) InitGenesis(ctx sdk.Context, cdc codec.JSONCodec, data json.
 			panic(err)
 		}
 	}
-	// Opens the two module accounts, so both exist before the first block.
-	for _, name := range []string{ReserveName, TreasuryName} {
+	// Opens the module accounts, so they exist before the first block.
+	for _, name := range []string{ReserveName, ContributorsName, TreasuryName} {
 		if am.keeper.accounts.GetModuleAccount(ctx, name) == nil {
 			panic("missing module account " + name)
 		}
@@ -119,6 +120,8 @@ func (AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 			{RpcMethod: "World", Use: "world [id]", Short: "Show one recorded world", PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "id"}}},
 			{RpcMethod: "Licences", Use: "licences", Short: "Show who may run a validator"},
 			{RpcMethod: "Reserve", Use: "reserve", Short: "Show what is left to pay the validators"},
+			{RpcMethod: "Training", Use: "training", Short: "Show what is left to pay for training work"},
+			{RpcMethod: "Task", Use: "task [id]", Short: "Show one training task", PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "id"}}},
 		},
 	}}
 }

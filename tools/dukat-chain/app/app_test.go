@@ -1,6 +1,7 @@
 package app
 
 import (
+	"bytes"
 	"context"
 	"encoding/base64"
 	"encoding/json"
@@ -46,6 +47,7 @@ type chain struct {
 	operators []*secp256k1.PrivKey
 	signers   []*ed25519.PrivKey
 	now       time.Time
+	away      []byte // the signer that misses every block for now
 }
 
 func newChain(t *testing.T, n int, change func(map[string]json.RawMessage, *App)) *chain {
@@ -94,7 +96,11 @@ func (c *chain) block(later time.Duration, lies []abci.Misbehavior, txs ...[]byt
 		for _, v := range all {
 			signer, err := v.GetConsAddr()
 			require.NoError(c.t, err)
-			votes = append(votes, abci.VoteInfo{Validator: abci.Validator{Address: signer, Power: v.ConsensusPower(sdk.DefaultPowerReduction)}, BlockIdFlag: 2})
+			flag := cmtproto.BlockIDFlagCommit
+			if bytes.Equal(signer, c.away) {
+				flag = cmtproto.BlockIDFlagAbsent
+			}
+			votes = append(votes, abci.VoteInfo{Validator: abci.Validator{Address: signer, Power: v.ConsensusPower(sdk.DefaultPowerReduction)}, BlockIdFlag: flag})
 		}
 	}
 	res, err := c.FinalizeBlock(&abci.RequestFinalizeBlock{Height: c.LastBlockHeight() + 1, Time: c.now, Txs: txs,
@@ -115,6 +121,35 @@ func (c *chain) send(key *secp256k1.PrivKey, msgs ...sdk.Msg) *abci.ExecTxResult
 	data, err := c.TxConfig().TxEncoder()(tx)
 	require.NoError(c.t, err)
 	return c.block(5*time.Second, nil, data).TxResults[0]
+}
+
+// decide carries out what the Assembly decided, as its timelock would, and finishes the block.
+func (c *chain) decide(msg sdk.Msg) error {
+	c.t.Helper()
+	ctx, write := c.ctx().CacheContext()
+	_, err := c.MsgServiceRouter().Handler(msg)(ctx, msg)
+	if err == nil {
+		write()
+	}
+	c.block(5*time.Second, nil)
+	return err
+}
+
+func (c *chain) query(path string, req, res interface {
+	Marshal() ([]byte, error)
+	Unmarshal([]byte) error
+}) {
+	c.t.Helper()
+	data, err := req.Marshal()
+	require.NoError(c.t, err)
+	got, err := c.Query(context.Background(), &abci.RequestQuery{Path: "/pip.dukat.v1.Query/" + path, Data: data})
+	require.NoError(c.t, err)
+	require.Zero(c.t, got.Code, got.Log)
+	require.NoError(c.t, res.Unmarshal(got.Value))
+}
+
+func (c *chain) balance(who sdk.AccAddress) int64 {
+	return c.Bank.GetBalance(c.ctx(), who, dukat.Denom).Amount.Int64()
 }
 
 // give changes a genesis so that an account holds some of the treasury's test coins.
@@ -270,10 +305,8 @@ func TestLyingCostsFivePercentAndTheLicence(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, v.Jailed)
 	require.Equal(t, coin(950).Amount, v.Tokens)
-	res, err := c.Query(context.Background(), &abci.RequestQuery{Path: "/pip.dukat.v1.Query/Licences"})
-	require.NoError(t, err)
 	var got dukat.QueryLicencesResponse
-	require.NoError(t, got.Unmarshal(res.Value))
+	c.query("Licences", &dukat.QueryLicencesRequest{}, &got)
 	revoked := map[string]bool{}
 	for _, l := range got.Licences {
 		revoked[l.Operator] = l.Revoked
@@ -282,6 +315,8 @@ func TestLyingCostsFivePercentAndTheLicence(t *testing.T) {
 	for i, key := range c.operators {
 		require.Equal(t, i == 3, revoked[operator(key)])
 	}
+	require.ErrorContains(t, c.decide(&dukat.MsgGrantLicence{Authority: c.assembly.Authority, Operator: operator(c.operators[3]),
+		Until: c.now.AddDate(3, 0, 0).Unix()}), "never gets a licence again")
 }
 
 func TestEveryWorldIsReplayed(t *testing.T) {
