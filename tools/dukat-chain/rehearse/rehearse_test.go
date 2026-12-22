@@ -174,7 +174,12 @@ func (v *node) height() int64 {
 
 func (v *node) reach(height int64) {
 	v.t.Helper()
-	ok := assertWithin(40*time.Second, func() bool { return v.height() >= height })
+	v.reachWithin(40*time.Second, height)
+}
+
+func (v *node) reachWithin(limit time.Duration, height int64) {
+	v.t.Helper()
+	ok := assertWithin(limit, func() bool { return v.height() >= height })
 	if !ok {
 		logs, _ := os.ReadFile(filepath.Join(v.home, "log"))
 		v.t.Fatalf("%s stayed at height %d, wanted %d\n%.3000s", v.card.Name, v.height(), height, logs)
