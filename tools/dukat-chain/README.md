@@ -9,7 +9,7 @@ This is the program a validator runs. It uses the Cosmos SDK 0.55.2 and CometBFT
 | `app/` | How the modules fit together, the workshop's genesis and the Assembly's compiled contracts |
 | `cmd/dukatd/` | The commands |
 | `cmd/dukat-wallet/` | A second program, for a person's own computer: wallets in the terminal and a page for Keplr. [Its guide](../../docs/PRACTICE-WALLET.md) |
-| `rehearse/` | One validator, then four, two that break the rules or stay away, then a signing device, a lost server and a wallet, as real processes on 127.0.0.1 |
+| `rehearse/` | One validator, then four, one that lies and one that stays away, a replaced signing key, then a signing device, a lost server and a wallet, as real processes on 127.0.0.1 |
 | `proto/` | The messages. `generate.sh` turns them into `dukat/dukat.pb.go` and `mining/mining.pb.go` |
 
 ## Where each rule lives

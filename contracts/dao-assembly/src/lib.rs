@@ -14,7 +14,8 @@
 //!   lets it go on. Contested makes an ordinary proposal a change to the Charter, voted twice; an ordinary vote that
 //!   is already over is set aside.
 //! - **Carrying out.** An adopted proposal with actions goes to the timelock: in the founding term the Founder hands it
-//!   over (he carries out what the Assembly decided), after the handover anyone may. The timelock waits and checks.
+//!   over (he carries out what the Assembly decided), and 14 days after the count any member whose vote counts may, so
+//!   a lost key stops no decision. After the handover anyone may. The timelock waits and checks.
 
 use cosmwasm_std::{
     to_json_binary, Addr, Binary, Deps, DepsMut, Env, MessageInfo, Order, Response, StdError, StdResult,
@@ -27,6 +28,9 @@ use dao_common::{day_secs, initiative_threshold, passed, Action, Kind, TimelockR
 use serde::{Deserialize, Serialize};
 
 const CONTRACT: &str = "crates.io:dao-assembly";
+/// Days the Founder has to hand an adopted decision to the timelock in the founding term. After them any member may:
+/// waiting is no veto (the Charter, Part I).
+const FOUNDER_DAYS: u64 = 14;
 
 #[derive(Serialize, Deserialize, Clone)]
 struct Config {
@@ -302,10 +306,15 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             if p.actions.is_empty() {
                 return Err(refused("This decision has nothing for the timelock to do."));
             }
-            if founding && info.sender != cfg.founder {
-                return Err(refused("In the founding term the Founder carries out what the Assembly decided."));
-            }
             let counted_at = last_close(&p);
+            if founding && info.sender != cfg.founder {
+                if now < counted_at + FOUNDER_DAYS * cfg.day_secs {
+                    return Err(refused("In the founding term the Founder carries out what the Assembly decided. Any member may, 14 days after the vote."));
+                }
+                if !may_vote(deps.as_ref(), &cfg, &info.sender, now)? {
+                    return Err(refused("Only a member whose vote counts may do this in the Founder's place."));
+                }
+            }
             p.queued = true;
             PROPOSALS.save(deps.storage, id, &p)?;
             let call = to_timelock(&cfg, timelock::ExecuteMsg::Queue { proposal_id: id, kind: p.kind, counted_at, actions: p.actions })?;

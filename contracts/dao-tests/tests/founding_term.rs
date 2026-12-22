@@ -166,6 +166,33 @@ fn nobody_but_the_assembly_reaches_the_timelock() {
 }
 
 #[test]
+fn a_lost_founder_key_stops_no_decision() {
+    let mut d = Dao::new();
+    let id = d.propose("founder", Kind::Ordinary, vec![spend("grantee", 1_000)]).unwrap();
+    d.wait(21);
+    d.vote("alice", id, Choice::Yes).unwrap();
+    d.vote("bob", id, Choice::Yes).unwrap();
+    d.wait(14 + 13);
+    assert!(d.queue("alice", id).is_err(), "the Founder has 14 days");
+    d.wait(1);
+    assert!(d.queue("mallory", id).is_err(), "members only");
+    d.queue("alice", id).unwrap();
+    assert!(d.queue("founder", id).is_err(), "once");
+    d.wait(6);
+    assert!(d.execute(1).is_err(), "the timelock waits as long as ever");
+    d.wait(1);
+    d.execute(1).unwrap();
+    assert_eq!(d.balance("grantee"), 1_000 * ONE);
+
+    // What the Assembly refused, nobody hands over, however long ago.
+    let no = d.propose("founder", Kind::Ordinary, vec![spend("grantee", 1_000)]).unwrap();
+    d.wait(21);
+    d.vote("alice", no, Choice::No).unwrap();
+    d.wait(14 + 14);
+    assert!(d.queue("alice", no).is_err());
+}
+
+#[test]
 fn the_bounds_refuse_before_any_vote() {
     let mut d = Dao::new();
     // over 5% of the treasury is decided like a change to the Charter

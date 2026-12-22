@@ -72,7 +72,7 @@ The same approval rule must cover these contract operations.
 - **Chain upgrades and settings** (`MsgSoftwareUpgrade`, `MsgUpdateParams`): the governance authority is the timelock,
   which refuses any value outside the Charter's bounds (`MONEY_BOUNDS`, `VOTE_BOUNDS`, `ENTRENCHED`) before it
   dispatches anything.
-- **The timelock** carries out only adopted proposals, after `executionAt()`; in the founding term the Founder is its
-  only proposer, and every queued action is public for the whole wait.
+- **The timelock** carries out only adopted proposals, after `executionAt()`; in the founding term the Founder hands
+  them over, and any member may 14 days after the count, so a lost key stops no decision. Every queued action is public for the whole wait.
 
 Written by Claude for R.P.T.P 🙏❤️

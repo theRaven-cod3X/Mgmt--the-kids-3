@@ -125,8 +125,8 @@ func rootCommand() *cobra.Command {
 		if err != nil {
 			return err
 		}
-		return p.do(ctx, a[0], intent{Do: "new_key", Signer: signer}, "Replace your validator's signing key with "+signer+"\n"+
-			"This costs 1 DUKT, which is burned, and the key cannot change again for 21 days.\n"+
+		return p.do(ctx, a[0], intent{Do: "new_key", Signer: signer}, "Replace your validator's signing key with "+signer+". "+
+			"This costs 1 DUKT, which is burned, and the key cannot change again for 21 days. "+
 			"Two blocks later the chain waits for the new key, and the old one counts no more")
 	})
 	add("proposals", "Show what the Assembly decides", cobra.NoArgs, func(ctx context.Context, _ []string) error { return p.proposals(ctx) })
@@ -148,7 +148,7 @@ func rootCommand() *cobra.Command {
 		}
 		return p.do(ctx, a[0], intent{Do: "vote", ID: id, Choice: a[2]}, fmt.Sprintf("Vote %s on number %d. A ballot is final and public", a[2], id))
 	})
-	numbered("queue WALLET PROPOSAL", "Hand a passed proposal to the timelock", "queue", "Hand number %d to the timelock")
+	numbered("queue WALLET PROPOSAL", "Hand a passed proposal to the timelock. Until 2030 the Founder does, and after 14 days any member may", "queue", "Hand number %d to the timelock")
 	add("carry-out WALLET PROPOSAL", "Carry out a decision once its wait is over", two, func(ctx context.Context, a []string) error {
 		id, err := number(a[1])
 		if err != nil {

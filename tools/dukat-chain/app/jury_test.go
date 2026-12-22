@@ -74,7 +74,8 @@ func (d *dao) judge(id int, answer string, members []*secp256k1.PrivKey) {
 	d.ok(d.call(d.outsider, juryCode, object{"close": object{"case": id}}))
 }
 
-func TestJuriesJudgeAndTheAssemblyMoves(t *testing.T) {
+// juryDAO is a chain with thirty members, enough for a jury of 25 beside whoever brings a case.
+func juryDAO(t *testing.T) (*dao, []*secp256k1.PrivKey) {
 	members := make([]*secp256k1.PrivKey, 30)
 	for i := range members {
 		members[i] = secp256k1.GenPrivKey()
@@ -93,8 +94,11 @@ func TestJuriesJudgeAndTheAssemblyMoves(t *testing.T) {
 		f.Beacon = testBeacon()
 		require.NoError(t, a.addAssembly(state, f))
 	})
+	return d, members
+}
 
-	// A fact needs a world this chain has replayed itself.
+// syntheticWorld is one world for tests, as text, and its ID.
+func syntheticWorld(t *testing.T) (id, text string) {
 	data, err := exec.Command("node", "../../../scripts/world-chain.mjs", "--fixtures").Output()
 	require.NoError(t, err, "Node.js makes the synthetic worlds")
 	var worlds []json.RawMessage
@@ -103,9 +107,17 @@ func TestJuriesJudgeAndTheAssemblyMoves(t *testing.T) {
 		ID string `json:"id"`
 	}
 	require.NoError(t, json.Unmarshal(worlds[0], &world))
-	ask := object{"open": object{"matter": object{"fact": object{"world": world.ID, "kind": "Myth", "value": "Icarus"}}}}
+	return world.ID, string(worlds[0])
+}
+
+func TestJuriesJudgeAndTheAssemblyMoves(t *testing.T) {
+	d, members := juryDAO(t)
+
+	// A fact needs a world this chain has replayed itself.
+	world, text := syntheticWorld(t)
+	ask := object{"open": object{"matter": object{"fact": object{"world": world, "kind": "Myth", "value": "Icarus"}}}}
 	require.Contains(t, d.call(d.ana, juryCode, ask).Log, "no such world")
-	d.ok(d.send(d.ana, &dukat.MsgRecordWorld{Sender: account(d.ana).String(), World: string(worlds[0])}))
+	d.ok(d.send(d.ana, &dukat.MsgRecordWorld{Sender: account(d.ana).String(), World: text}))
 	require.Contains(t, d.call(d.outsider, juryCode, ask).Log, "whose vote counts")
 	d.ok(d.call(d.ana, juryCode, ask))
 	early := d.call(d.outsider, juryCode, object{"draw": object{"case": 1, "signature": signRound(d.jury(1).Round - 1)}})
@@ -259,4 +271,64 @@ func (d *dao) first(n int) string {
 	}
 	require.NoError(d.t, d.read(d.ctx(), membersCode, object{"carry": object{"after": n - 1, "limit": 1}}, &page))
 	return page.Members[0].Addr
+}
+
+// A jury that is split, an appeal to the Assembly, and one person with two memberships.
+func TestASplitJuryAnAppealAndADoubleMembership(t *testing.T) {
+	d, members := juryDAO(t)
+	world, text := syntheticWorld(t)
+	d.ok(d.send(d.ana, &dukat.MsgRecordWorld{Sender: account(d.ana).String(), World: text}))
+	fact := object{"world": world, "kind": "Myth", "value": "Icarus"}
+	open := func(matter object) *abci.ExecTxResult {
+		return d.call(d.ana, juryCode, object{"open": object{"matter": matter}})
+	}
+	verdicts := func() (all []string) {
+		var list []struct {
+			Verdict string `json:"verdict"`
+		}
+		require.NoError(t, d.read(d.ctx(), juryCode, object{"facts": object{"after": 0, "limit": 10}}, &list))
+		for _, x := range list {
+			all = append(all, x.Verdict)
+		}
+		return all
+	}
+	count := func() uint64 {
+		var n struct{ Weight uint64 }
+		require.NoError(t, d.read(d.ctx(), membersCode, object{"total_weight": object{}}, &n))
+		return n.Weight
+	}
+
+	// Nobody on the jury is sure. The fact stays contested, and the same question is not asked again.
+	d.ok(open(object{"fact": fact}))
+	d.judge(1, "contested", members)
+	require.JSONEq(t, `{"decided":{"verdict":"contested"}}`, string(d.jury(1).Stage))
+	require.Contains(t, open(object{"fact": fact}).Log, "already decided")
+
+	// The Assembly hears the appeal. The jury's verdict stays in the record, below the Assembly's.
+	appeal := object{"set_verdict": object{"world": world, "kind": "Myth", "value": "Icarus", "verdict": "true"}}
+	d.ok(d.propose("ordinary", appeal))
+	d.block(21*day, nil)
+	for _, key := range members[:5] {
+		d.ok(d.call(key, assemblyCode, object{"vote": object{"id": d.proposals, "choice": "yes"}}))
+	}
+	d.block(14*day, nil)
+	d.ok(d.call(d.founder, assemblyCode, object{"queue": object{"id": d.proposals}}))
+	d.queued++
+	d.block(3*day, nil)
+	d.ok(d.carryOut())
+	require.Equal(t, []string{"contested", "true"}, verdicts())
+
+	// Neither of the two memberships in question sits on the jury. Only the extra one ends.
+	keep, extra := account(members[8]).String(), account(members[9]).String()
+	d.ok(open(object{"double": object{"keep": keep, "extra": []string{extra}}}))
+	d.judge(2, "true", members)
+	for _, j := range d.jury(2).Jurors {
+		require.NotContains(t, []string{keep, extra, account(d.ana).String()}, j.Addr)
+	}
+	require.Equal(t, uint64(29), count())
+	d.ok(d.propose("ordinary", []object{}...))
+	d.block(21*day, nil)
+	ballot := object{"vote": object{"id": d.proposals, "choice": "yes"}}
+	d.ok(d.call(members[8], assemblyCode, ballot))
+	require.NotZero(t, d.call(members[9], assemblyCode, ballot).Code, "the second membership votes no more")
 }

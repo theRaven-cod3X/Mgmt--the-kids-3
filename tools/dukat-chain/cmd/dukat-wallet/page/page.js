@@ -60,6 +60,9 @@ function until(then) {
   return Math.round(s / 86400) + ' days';
 }
 
+/** From when any member may hand a passed proposal over in the Founder's place: 14 of the Charter's days after the count. */
+const anyMemberFrom = (p) => p.rounds.at(-1).closes + 14 * seen.daySeconds;
+
 /** The road of a proposal: each stage, where it is now, and what the next thing is. */
 function road(p) {
   const twice = p.rounds.length > 1;
@@ -72,7 +75,7 @@ function road(p) {
     case 'deliberation': return { stages, at: 0, says: 'The vote opens in ' + until(p.rounds[0].opens) + '.' };
     case 'voting': return { stages, at: p.round === 2 ? 3 : 1, says: 'The vote is open for ' + until(round.closes) + ' more.' };
     case 'gap': return { stages, at: 2, says: 'It passed once. The second vote opens in ' + until(p.rounds[1].opens) + '.' };
-    case 'passed': return acts ? { stages, at: last - 1, says: seen.founding ? 'It passed. The Founder hands it to the timelock.' : 'It passed. Any wallet can hand it to the timelock.' }
+    case 'passed': return acts ? { stages, at: last - 1, says: !seen.founding ? 'It passed. Any wallet can hand it to the timelock.' : anyMemberFrom(p) > now() ? 'It passed. The Founder hands it to the timelock. In ' + until(anyMemberFrom(p)) + ' any member may.' : 'It passed. The Founder or any member can hand it to the timelock.' }
       : { stages, at: last, over: true, says: 'It passed.' };
     case 'review': return { stages, at: -1, says: 'A jury looks at it. Everything about it waits for the verdict.' };
     case 'stopped': return { stages, at: -1, over: true, says: 'A jury found that it would break a promise of the Charter. It ends here.' };
@@ -121,7 +124,7 @@ function proposalCard(p) {
     }
   }
   if (p.state === 'initiative' && seen.votes) button('Support it', { do: 'endorse', id: p.id }, 'You support it', 'go');
-  if (p.state === 'passed' && p.actions.length && (seen.founder || !seen.founding)) button('Hand it to the timelock', { do: 'queue', id: p.id }, 'It is in the timelock', 'go');
+  if (p.state === 'passed' && p.actions.length && (seen.founder || !seen.founding || (seen.votes && anyMemberFrom(p) <= now()))) button('Hand it to the timelock', { do: 'queue', id: p.id }, 'It is in the timelock', 'go');
   if (p.state === 'queued' && p.wait && !p.wait.done && p.wait.ready_at <= now()) button('Carry it out', { do: 'carry_out', id: p.wait.id }, 'Carried out', 'go');
   const review = reviewButton(p, seen, now);
   if (review) acts.append(review);
