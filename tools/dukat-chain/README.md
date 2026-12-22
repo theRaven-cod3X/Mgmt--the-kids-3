@@ -1,14 +1,15 @@
 # dukatd · the node program of the dukát chain
 
-This is the program a validator runs. It uses the Cosmos SDK 0.55.2 and CometBFT 0.40.1 as ordinary dependencies, unchanged. Everything of ours is in `dukat/`. It is ready for a private workshop with test coins. [The guide for the first validator](../../docs/FIRST-VALIDATOR.md) says what is still missing for a public chain.
+This is the program a validator runs. It uses the Cosmos SDK 0.55.2 and CometBFT 0.40.1 as ordinary dependencies, unchanged. Everything of ours is in `dukat/` and `mining/`. It is ready for a private workshop with test coins. [The guide for the first validator](../../docs/FIRST-VALIDATOR.md) says what is still missing for a public chain.
 
 | Folder | What is in it |
 | --- | --- |
 | `dukat/` | Our rules: licences, the stake cap, the validators' pay, training work, the replay of worlds |
+| `mining/` | Games against Pip as transactions, worlds as NFTs, and the work of growing them ([the guide](../../docs/LIFE-MINING.md)) |
 | `app/` | How the modules fit together, the workshop's genesis and the Assembly's compiled contracts |
 | `cmd/dukatd/` | The commands |
 | `rehearse/` | One validator, then four, then a signing device and a lost server, as real processes on 127.0.0.1 |
-| `proto/` | The messages. `generate.sh` turns them into `dukat/dukat.pb.go` |
+| `proto/` | The messages. `generate.sh` turns them into `dukat/dukat.pb.go` and `mining/mining.pb.go` |
 
 ## Where each rule lives
 
@@ -43,7 +44,7 @@ The contributor pool starts empty. New dukáty fill it only after the founding t
 Go 1.26.12 or newer, a C compiler and Node.js 22.13 or newer. The first run downloads the pinned modules.
 
 ```sh
-go test ./app        # every rule, block by block
+go test ./app ./mining   # every rule, block by block
 go test ./rehearse   # real processes; two to three minutes
 # four nodes with a network each, a stranger and cut lines; needs root and Linux's ip command
 sudo env "PATH=$PATH" "HOME=$HOME" DUKAT_MACHINES=1 go test -run Machines ./rehearse

@@ -1,0 +1,258 @@
+syntax = "proto3";
+package pip.mining.v1;
+
+import "amino/amino.proto";
+import "cosmos/msg/v1/msg.proto";
+import "gogoproto/gogo.proto";
+
+option go_package = "github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining";
+
+// A world of the Game of Life as one NFT, and the work of growing it (docs/LIFE-MINING.md).
+service Msg {
+  option (cosmos.msg.v1.service) = true;
+  // PlayPip plays one game against Pip. The next block gives him his squares and settles it, and the world is an NFT.
+  rpc PlayPip(MsgPlayPip) returns (MsgPlayPipResponse);
+  // MintWorld replays a finished 32 by 32 game, records it and makes the sender its owner.
+  rpc MintWorld(MsgMintWorld) returns (MsgMintWorldResponse);
+  rpc TransferWorld(MsgTransferWorld) returns (MsgTransferWorldResponse);
+  // OpenWorld asks for the next, bigger board and sets the fee aside. CloseWorld takes both back.
+  rpc OpenWorld(MsgOpenWorld) returns (MsgOpenWorldResponse);
+  rpc CloseWorld(MsgCloseWorld) returns (MsgCloseWorldResponse);
+  // JoinWorld puts the sender's stake behind a world. Only who has joined may solve it.
+  rpc JoinWorld(MsgJoinWorld) returns (MsgJoinWorldResponse);
+  rpc LeaveWorld(MsgLeaveWorld) returns (MsgLeaveWorldResponse);
+  // SolveWorld hands in a number whose board keeps living long enough. Every validator replays it.
+  rpc SolveWorld(MsgSolveWorld) returns (MsgSolveWorldResponse);
+  // SetRules changes the numbers below. Only the Assembly's timelock may send it.
+  rpc SetRules(MsgSetRules) returns (MsgSetRulesResponse);
+}
+
+message MsgPlayPip {
+  option (cosmos.msg.v1.signer) = "player";
+  option (amino.name) = "pip/PlayPip";
+  string player = 1;
+  // The 8 by 8 and the 16 by 16 drawing, row by row: 64 and 256 characters, 0 or 1.
+  string small = 2;
+  string big = 3;
+  // 1 red, 2 green, 3 blue.
+  uint32 color = 4;
+  // The player's prophecy: "lives" or "dies".
+  string guess = 5;
+}
+
+message MsgPlayPipResponse {
+  string id = 1;
+}
+
+message MsgMintWorld {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "pip/MintWorld";
+  string owner = 1;
+  // One version 1 world record of level 0 as JSON (tools/worldchain/README.md).
+  string world = 2;
+}
+
+message MsgMintWorldResponse {
+  string id = 1;
+}
+
+message MsgTransferWorld {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "pip/TransferWorld";
+  string owner = 1;
+  string id = 2;
+  string to = 3;
+}
+
+message MsgTransferWorldResponse {}
+
+message MsgOpenWorld {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "pip/OpenWorld";
+  string owner = 1;
+  string id = 2;
+  // The most the owner agrees to pay, in micro-dukáty, in case a vote changes the price first.
+  string max_fee = 3;
+}
+
+message MsgOpenWorldResponse {
+  Round round = 1 [(gogoproto.nullable) = false];
+}
+
+message MsgCloseWorld {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "pip/CloseWorld";
+  string owner = 1;
+  string id = 2;
+}
+
+message MsgCloseWorldResponse {}
+
+message MsgJoinWorld {
+  option (cosmos.msg.v1.signer) = "player";
+  option (amino.name) = "pip/JoinWorld";
+  string player = 1;
+  string id = 2;
+  // Micro-dukáty. A second time adds to the first.
+  string stake = 3;
+}
+
+message MsgJoinWorldResponse {}
+
+message MsgLeaveWorld {
+  option (cosmos.msg.v1.signer) = "player";
+  option (amino.name) = "pip/LeaveWorld";
+  string player = 1;
+  string id = 2;
+}
+
+message MsgLeaveWorldResponse {}
+
+message MsgSolveWorld {
+  option (cosmos.msg.v1.signer) = "solver";
+  option (amino.name) = "pip/SolveWorld";
+  string solver = 1;
+  string id = 2;
+  // The revision this solves. An answer that comes too late then costs no stake.
+  uint32 revision = 3;
+  // The round's target. If the round was opened again with another one, the answer is refused and costs no stake.
+  uint64 target = 4;
+  uint64 nonce = 5;
+}
+
+message MsgSolveWorldResponse {
+  // False: the board did not live long enough, and a part of the solver's stake was burned.
+  bool accepted = 1;
+  // Micro-dukáty the solver was paid out of the owner's fee.
+  string paid = 2;
+}
+
+message MsgSetRules {
+  option (cosmos.msg.v1.signer) = "authority";
+  option (amino.name) = "pip/SetWorldRules";
+  string authority = 1;
+  Rules rules = 2 [(gogoproto.nullable) = false];
+}
+
+message MsgSetRulesResponse {}
+
+service Query {
+  rpc World(QueryWorldRequest) returns (QueryWorldResponse);
+  // Worlds lists every NFT, without the boards.
+  rpc Worlds(QueryWorldsRequest) returns (QueryWorldsResponse);
+  rpc Stake(QueryStakeRequest) returns (QueryStakeResponse);
+  rpc Rules(QueryRulesRequest) returns (QueryRulesResponse);
+}
+
+message QueryWorldRequest {
+  string id = 1;
+}
+
+message QueryWorldResponse {
+  World world = 1 [(gogoproto.nullable) = false];
+  repeated Revision revisions = 2 [(gogoproto.nullable) = false];
+  // The board now: one bit a cell, row by row, the lowest bit of each byte first.
+  bytes board = 3;
+}
+
+message QueryWorldsRequest {
+  // At most 100 are returned, starting after this ID.
+  string after = 1;
+}
+
+message QueryWorldsResponse {
+  repeated World worlds = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryStakeRequest {
+  string id = 1;
+  string player = 2;
+}
+
+message QueryStakeResponse {
+  string stake = 1;
+}
+
+message QueryRulesRequest {}
+
+message QueryRulesResponse {
+  Rules rules = 1 [(gogoproto.nullable) = false];
+}
+
+// World is one NFT. Its ID is the ID of the 32 by 32 game it began with and never changes.
+message World {
+  string id = 1;
+  string owner = 2;
+  // How often it has grown: the board is 32 shifted left by this.
+  uint32 revision = 3;
+  // How many generations it has been shown to live.
+  uint64 generations = 4;
+  // Commits to the whole history, and equals the ID at first.
+  string head = 5;
+  uint32 players = 6;
+  // Set while the owner asks for the next board.
+  Round round = 7;
+  // The game against Pip this world began with, if it did.
+  Match match = 8;
+}
+
+// Match is a game against Pip. Anyone can replay it from what is written here.
+message Match {
+  string player = 1;
+  string small = 2;
+  string big = 3;
+  uint32 color = 4;
+  string guess = 5;
+  // Everything below is empty until the next block.
+  // What Pip's squares follow. It comes out of the block after the player's, so nobody knew it when the player guessed.
+  uint32 seed = 6;
+  string pip_small = 7;
+  string pip_big = 8;
+  string pip_guess = 9;
+  bool lived = 10;
+  uint32 points = 11;
+  uint32 pip_points = 12;
+  // "player", "pip" or "draw".
+  string winner = 13;
+}
+
+// Round is one request to grow a world.
+message Round {
+  uint32 revision = 1;
+  uint32 side = 2;
+  // The new board has to be still developing after this many generations.
+  uint64 target = 3;
+  // Cells times generations every validator replays.
+  uint64 work = 4;
+  // Micro-dukáty set aside, and who gets them back if the round is closed.
+  string fee = 5;
+  string payer = 6;
+}
+
+// Revision is one time a world grew. With the game it began with, anyone can replay it.
+message Revision {
+  uint32 number = 1;
+  string solver = 2;
+  uint64 nonce = 3;
+  uint64 generations = 4;
+  // SHA-256 of the board at that generation, in lowercase hex.
+  string board_hash = 5;
+  string head = 6;
+}
+
+message Rules {
+  // A bigger board has to live this many times as long as the world has lived so far.
+  uint32 times = 1;
+  // Micro-dukáty for a million cells replayed.
+  string price = 2;
+  // Micro-dukáty: the Charter's fee for a world's NFT.
+  string mint_fee = 3;
+  // Micro-dukáty: the least a player puts behind a world.
+  string min_stake = 4;
+  // Hundredths of a percent of the stake that a false answer burns.
+  uint32 false_answer = 5;
+}
+
+message GenesisState {
+  Rules rules = 1 [(gogoproto.nullable) = false];
+}

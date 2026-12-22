@@ -1,0 +1,263 @@
+package app
+
+import (
+	"context"
+	"encoding/json"
+	"os/exec"
+	"strings"
+	"testing"
+
+	"cosmossdk.io/math"
+	abci "github.com/cometbft/cometbft/abci/types"
+	"github.com/cosmos/cosmos-sdk/crypto/keys/secp256k1"
+	sdk "github.com/cosmos/cosmos-sdk/types"
+	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
+	"github.com/stretchr/testify/require"
+
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
+)
+
+const sendFee = 25_000 // what chain.send pays
+
+type miners struct {
+	*chain
+	t *testing.T
+}
+
+func (m miners) world(id string) *mining.QueryWorldResponse {
+	m.t.Helper()
+	req, err := (&mining.QueryWorldRequest{Id: id}).Marshal()
+	require.NoError(m.t, err)
+	got, err := m.Query(context.Background(), &abci.RequestQuery{Path: "/pip.mining.v1.Query/World", Data: req})
+	require.NoError(m.t, err)
+	require.Zero(m.t, got.Code, got.Log)
+	var res mining.QueryWorldResponse
+	require.NoError(m.t, res.Unmarshal(got.Value))
+	return &res
+}
+
+func (m miners) must(who *secp256k1.PrivKey, msg sdk.Msg) *abci.ExecTxResult {
+	m.t.Helper()
+	res := m.send(who, msg)
+	require.Zero(m.t, res.Code, res.Log)
+	return res
+}
+
+// answers finds the first number that solves a world's round for a player, and the first that does not.
+func (m miners) answers(id string, who sdk.AccAddress) (good, bad uint64) {
+	m.t.Helper()
+	w := m.world(id)
+	p := mining.Puzzle{Chain: "dukat-workshop-test", World: id, Head: w.World.Head, Solver: who.String(),
+		Revision: w.World.Round.Revision, Target: w.World.Round.Target, Board: w.Board}
+	var haveGood, haveBad bool
+	for n := uint64(0); n < 400 && !(haveGood && haveBad); n++ {
+		if p.Try(n) {
+			if !haveGood {
+				good, haveGood = n, true
+			}
+		} else if !haveBad {
+			bad, haveBad = n, true
+		}
+	}
+	require.True(m.t, haveGood)
+	if !haveBad {
+		bad = 1 << 63
+	}
+	return good, bad
+}
+
+func (m miners) held() int64 { return m.balance(authtypes.NewModuleAddress(mining.ModuleName)) }
+func (m miners) supply() int64 {
+	return m.Bank.GetSupply(m.ctx(), dukat.Denom).Amount.Int64()
+}
+
+func game() (small, big string) { // an r-pentomino in each drawing
+	put := func(n int) string {
+		cells := []byte(strings.Repeat("0", n*n))
+		for _, at := range [][2]int{{3, 2}, {4, 2}, {2, 3}, {3, 3}, {3, 4}} {
+			cells[at[1]*n+at[0]] = '1'
+		}
+		return string(cells)
+	}
+	return put(8), put(16)
+}
+
+func TestAWorldIsPlayedMinedAndPaid(t *testing.T) {
+	owner, solver, rival := secp256k1.GenPrivKey(), secp256k1.GenPrivKey(), secp256k1.GenPrivKey()
+	m := miners{newChain(t, 1, func(state map[string]json.RawMessage, a *App) {
+		for _, p := range []*secp256k1.PrivKey{owner, solver, rival} {
+			give(account(p), 50)(state, a)
+		}
+	}), t}
+	small, big := game()
+
+	// Playing. The prophecy goes in before anyone knows Pip's squares, and the next block settles it.
+	play := &mining.MsgPlayPip{Player: account(owner).String(), Small: small, Big: big, Color: 3, Guess: "lives"}
+	for _, change := range []func(*mining.MsgPlayPip){
+		func(p *mining.MsgPlayPip) { p.Guess = "maybe" }, func(p *mining.MsgPlayPip) { p.Color = 4 },
+		func(p *mining.MsgPlayPip) { p.Small = small[1:] }, func(p *mining.MsgPlayPip) { p.Big = "2" + big[1:] },
+		func(p *mining.MsgPlayPip) { p.Small, p.Big = strings.Repeat("0", 64), strings.Repeat("0", 256) },
+	} {
+		bad := *play
+		change(&bad)
+		require.NotZero(t, m.send(owner, &bad).Code)
+	}
+	before, supply := m.balance(account(owner)), m.supply()
+	res := m.must(owner, play)
+	require.Equal(t, before-sendFee-10_000, m.balance(account(owner)), "the fee for the NFT")
+	require.LessOrEqual(t, m.supply(), supply-10_000, "is burned")
+	var id string
+	{
+		var data sdk.TxMsgData
+		require.NoError(t, data.Unmarshal(res.Data))
+		var got mining.MsgPlayPipResponse
+		require.NoError(t, got.Unmarshal(data.MsgResponses[0].Value))
+		id = got.Id
+	}
+	w := m.world(id).World
+	require.Zero(t, w.Generations, "not settled in the same block")
+	require.Empty(t, w.Match.PipSmall)
+	open := &mining.MsgOpenWorld{Owner: account(owner).String(), Id: id, MaxFee: "10000000"}
+	m.block(5e9, nil)
+	w = m.world(id).World
+	require.NotZero(t, w.Generations)
+	require.Len(t, w.Match.PipSmall, 64)
+	require.Contains(t, []string{"player", "pip", "draw"}, w.Match.Winner)
+	require.Equal(t, account(owner).String(), w.Owner)
+	require.Zero(t, m.held(), "no coin rides on a match")
+	// The same drawings and guess again: another NFT, and Pip answers with other squares.
+	m.must(owner, play)
+	m.block(5e9, nil)
+	list, err := m.Query(context.Background(), &abci.RequestQuery{Path: "/pip.mining.v1.Query/Worlds"})
+	require.NoError(t, err)
+	var worlds mining.QueryWorldsResponse
+	require.NoError(t, worlds.Unmarshal(list.Value))
+	require.Len(t, worlds.Worlds, 2)
+	require.NotEqual(t, worlds.Worlds[0].Match.PipBig, worlds.Worlds[1].Match.PipBig)
+
+	// Asking for a bigger board.
+	stolen := *open
+	stolen.Owner = account(rival).String()
+	require.Contains(t, m.send(rival, &stolen).Log, "only the world's owner")
+	cheap := *open
+	cheap.MaxFee = "1"
+	require.Contains(t, m.send(owner, &cheap).Log, "costs")
+	before = m.balance(account(owner))
+	m.must(owner, open)
+	round := m.world(id).World.Round
+	require.Equal(t, w.Generations*9, round.Target)
+	require.Equal(t, uint32(64), round.Side)
+	fee := m.held()
+	require.Equal(t, round.Fee, math.NewInt(fee).String())
+	require.Equal(t, before-sendFee-fee, m.balance(account(owner)))
+	require.Contains(t, m.send(owner, open).Log, "open already")
+	give := &mining.MsgTransferWorld{Owner: account(owner).String(), Id: id, To: account(rival).String()}
+	require.Contains(t, m.send(owner, give).Log, "close the round first")
+	m.must(owner, &mining.MsgCloseWorld{Owner: account(owner).String(), Id: id})
+	require.Zero(t, m.held(), "the owner has the fee back")
+	m.must(owner, open)
+
+	// Nobody solves without a stake.
+	good, _ := m.answers(id, account(solver))
+	solve := &mining.MsgSolveWorld{Solver: account(solver).String(), Id: id, Revision: 1, Target: round.Target, Nonce: good}
+	require.Contains(t, m.send(solver, solve).Log, "behind this world")
+	require.Contains(t, m.send(solver, &mining.MsgJoinWorld{Player: account(solver).String(), Id: id, Stake: "999999"}).Log, "at least")
+	for _, p := range []*secp256k1.PrivKey{solver, rival} {
+		m.must(p, &mining.MsgJoinWorld{Player: account(p).String(), Id: id, Stake: "1000000"})
+	}
+	require.Equal(t, fee+2_000_000, m.held())
+	require.Equal(t, uint32(2), m.world(id).World.Players)
+
+	// The solver is paid what the owner set aside, and nobody's stake moves.
+	before, supply = m.balance(account(solver)), m.supply()
+	m.must(solver, solve)
+	require.Equal(t, before-sendFee+fee, m.balance(account(solver)))
+	require.GreaterOrEqual(t, supply, m.supply(), "no new coins")
+	require.Equal(t, int64(2_000_000), m.held())
+	got := m.world(id)
+	require.Equal(t, w.Generations*9, got.World.Generations)
+	require.Nil(t, got.World.Round)
+	require.Len(t, got.Revisions, 1)
+	require.Equal(t, account(solver).String(), got.Revisions[0].Solver)
+	require.Equal(t, got.World.Head, got.Revisions[0].Head)
+	require.Len(t, got.Board, 64*64/8)
+	require.Contains(t, m.send(solver, solve).Log, "nobody is asking", "one answer is paid once")
+
+	// The next board is bigger, dearer and harder. A false answer costs a twentieth of the stake, and the round goes on.
+	m.must(owner, open)
+	next := m.world(id).World.Round
+	require.Equal(t, uint32(128), next.Side)
+	require.Equal(t, w.Generations*81, next.Target)
+	require.Greater(t, m.held()-2_000_000, fee)
+	good, bad := m.answers(id, account(rival))
+	stale := &mining.MsgSolveWorld{Solver: account(rival).String(), Id: id, Revision: 2, Target: round.Target, Nonce: bad}
+	require.Contains(t, m.send(rival, stale).Log, "nobody is asking")
+	if bad != 1<<63 {
+		held := m.held()
+		false_ := &mining.MsgSolveWorld{Solver: account(rival).String(), Id: id, Revision: 2, Target: next.Target, Nonce: bad}
+		m.must(rival, false_)
+		require.Equal(t, held-50_000, m.held())
+		require.NotNil(t, m.world(id).World.Round)
+		require.Contains(t, m.send(rival, false_).Log, "behind this world", "with less than the least, the rival tops up first")
+		m.must(rival, &mining.MsgJoinWorld{Player: account(rival).String(), Id: id, Stake: "50000"})
+	}
+	// An answer belongs to who found it: the solver cannot hand in the rival's as their own and be sure of it.
+	m.must(rival, &mining.MsgSolveWorld{Solver: account(rival).String(), Id: id, Revision: 2, Target: next.Target, Nonce: good})
+	require.Equal(t, uint32(2), m.world(id).World.Revision)
+
+	// The Assembly changes the numbers within bounds. The third board is the last.
+	rules := mining.DefaultRules()
+	rules.Times = 2
+	own := &mining.MsgSetRules{Authority: account(owner).String(), Rules: rules}
+	require.Contains(t, m.send(owner, own).Log, "only the Assembly")
+	own.Authority = m.assembly.Authority
+	own.Rules.Times = 1
+	require.Error(t, m.decide(own))
+	own.Rules.Times = 2
+	require.NoError(t, m.decide(own))
+	m.must(owner, open)
+	third := m.world(id).World.Round
+	require.Equal(t, uint32(256), third.Side)
+	good, _ = m.answers(id, account(solver))
+	used := m.must(solver, &mining.MsgSolveWorld{Solver: account(solver).String(), Id: id, Revision: 3, Target: third.Target, Nonce: good}).GasUsed
+	require.Less(t, used, int64(third.Work/100+600_000), "what dukatd world mine asks for is enough")
+	require.Contains(t, m.send(owner, open).Log, "biggest board")
+
+	// Everyone takes their stake back, and nothing is left behind.
+	for _, p := range []*secp256k1.PrivKey{solver, rival} {
+		m.must(p, &mining.MsgLeaveWorld{Player: account(p).String(), Id: id})
+		require.Contains(t, m.send(p, &mining.MsgLeaveWorld{Player: account(p).String(), Id: id}).Log, "has not joined")
+	}
+	require.Zero(t, m.held())
+	require.Zero(t, m.world(id).World.Players)
+	m.must(owner, give)
+	require.Equal(t, account(rival).String(), m.world(id).World.Owner)
+	require.Contains(t, m.send(owner, give).Log, "only the world's owner")
+}
+
+func TestAFinishedGameBecomesAnNFTOnce(t *testing.T) {
+	data, err := exec.Command("node", "../../../scripts/world-chain.mjs", "--fixtures").Output()
+	require.NoError(t, err, "Node.js makes the synthetic worlds")
+	var games []json.RawMessage
+	require.NoError(t, json.Unmarshal(data, &games))
+	m := miners{newChain(t, 1, nil), t}
+	who := m.operators[0]
+	mint := func(i int) *mining.MsgMintWorld {
+		return &mining.MsgMintWorld{Owner: account(who).String(), World: string(games[i])}
+	}
+	m.must(who, mint(0))
+	var first struct {
+		ID          string
+		Generations uint64
+	}
+	require.NoError(t, json.Unmarshal(games[0], &first))
+	w := m.world(first.ID)
+	require.Equal(t, first.Generations, w.World.Generations)
+	require.Nil(t, w.World.Match)
+	require.Contains(t, m.send(who, mint(0)).Log, "duplicate")
+	require.Contains(t, m.send(who, mint(1)).Log, "begins with a 32 by 32 game")
+	forged := mint(0)
+	forged.World = strings.Replace(forged.World, `"color":1`, `"color":2`, 1)
+	require.NotZero(t, m.send(who, forged).Code)
+}
