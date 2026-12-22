@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { constants } from 'node:fs';
 import { open, realpath } from 'node:fs/promises';
 import path from 'node:path';
-import { BOOKS, CURRENT_BOOKS, LANGUAGES } from '../public/config.js';
+import { BOOKS, CURRENT_BOOKS, LANGUAGES, bookFingerprints } from '../public/config.js';
 
 // This comparison is public. It can never act as an invitation for a private title.
 export const PIP_PUZZLE = '6<7';
@@ -57,7 +57,7 @@ async function approvals(root) {
         Array.isArray(doc.approved) || typeof doc.approved !== 'object') return null;
     /** @type {Map<string, Map<string, string>>} */
     const pins = new Map();
-    const seen = new Set(BOOKS.map((b) => b.sha256).filter(Boolean));
+    const seen = new Set(BOOKS.flatMap(bookFingerprints));
     for (const [key, pin] of Object.entries(doc.approved)) {
       if (!privateTitles.has(key) || typeof pin !== 'string' || !/^[0-9a-f]{64}$/.test(pin) || seen.has(pin)) return null;
       pins.set(key, new Map([['en', pin]]));
