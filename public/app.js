@@ -1709,9 +1709,8 @@ function closeSettings(returnFocus) {
 /** @param {string} name @param {boolean} [remember] */
 function setTheme(name, remember = false) {
   document.documentElement.dataset.theme = name;
-  // The browser's own bar and an installed app's title bar take the colour of the top bar (--marble in styles.css).
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',
-    document.documentElement.hasAttribute('data-xmas') ? '#0E2A1D' : name === 'night' ? '#131A45' : '#FFF6E6');
+  // The browser's own bar and an installed app's title bar take the colour of the top bar (--pl-sky of Pip's village in lands.css).
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', name === 'night' ? '#20143F' : '#FFDECA');
   if (remember) store.setTheme(name);
 }
 
@@ -2007,8 +2006,8 @@ const pages = {
   // the existing doors to Pip's other sites. No unlocks; a player sees only their own best scores.
   games() {
     const me = store.current();
-    /** @param {string} art @param {string} tag @param {string} title @param {string} text @param {Child} [more] */
-    const card = (art, tag, title, text, more) => el('div', { class: 'option with-art' + (tag ? ' main-game' : '') }, [el('span', { class: 'pick-art', html: sketch(art) }),
+    /** @param {string} picture the <svg> @param {string} tag @param {string} title @param {string} text @param {Child} [more] */
+    const card = (picture, tag, title, text, more) => el('div', { class: 'option with-art' + (tag ? ' main-game' : '') }, [el('span', { class: 'pick-art', html: picture }),
       el('div', {}, [tag ? el('span', { class: 'pick-tag', text: tag }) : null, el('h2', { text: title }), el('p', { class: 'soft', text }), more])]);
     /** A door to one of Pip's other sites. @param {string} href @param {string} label */
     const door = (href, label) => el('a', { class: 'btn', href, rel: 'noreferrer', text: label });
@@ -2034,12 +2033,12 @@ const pages = {
         ]),
       ]),
       el('div', { class: 'options games' }, [
-        card('beep', t('The main game'), t('The Game of Life'), t('Draw two patterns, make your prophecy, and play against {ai}, the game’s own AI. Every player can play it, and it stays on this device.', { ai: PIP_NAME }),
+        card(pipFace('', PIP_COLOR), t('The main game'), t('The Game of Life'), t('Draw two patterns, make your prophecy, and play against {ai}, the game’s own AI. Every player can play it, and it stays on this device.', { ai: PIP_NAME }),
           // Pip's twelve stations: the sticker book along his journey, filled by the worlds a player makes.
           el('div', { class: 'actions' }, el('a', { class: 'btn', href: '#stations', 'data-tip': t(handbookText('world.stations')), text: `🐀 ${t('Pip’s twelve stations')}` }))),
-        card('versus', '', t('Other people and AI bots'), t('The same game, online: boards from the whole world, drawn by other people or by AI players. For players who register along the way and agree to share their games.'),
+        card(sketch('versus'), '', t('Other people and AI bots'), t('The same game, online: boards from the whole world, drawn by other people or by AI players. For players who register along the way and agree to share their games.'),
           me && me.gate === 'ok' && !playsOnline(me) ? el('div', { class: 'actions' }, link(t('Keep your player'), '#wallet')) : null),
-        card('earth', '', t('Pip’s other games'), t('Small games Pip made on the side, each on its own site. They keep nothing and send nothing.'),
+        card(sketch('earth'), '', t('Pip’s other games'), t('Small games Pip made on the side, each on its own site. They keep nothing and send nothing.'),
           el('div', { class: 'actions' }, [
             door(SITES.crossroads + '/#' + mode, t('Help Pip land on Earth')),
             door(SITES.crossroads + '/family.html#view-' + mode, '2+1 · ' + t('Family')),
@@ -2047,11 +2046,11 @@ const pages = {
             door(SITES.shop, t('Pip’s idea box')), door(SITES.crossroads + '/roadmap.html#view-' + mode, t('See Pip’s journey')),
           ])),
         // The community home, for adults only: the forum and the wiki, where the Charter lives.
-        COMMUNITY_OPEN && me && isAdult(me) ? card('share', '', t('The community'), t('The forum and the wiki, for adults: talk about the game, and read the Charter of the DAO.'),
+        COMMUNITY_OPEN && me && isAdult(me) ? card(sketch('share'), '', t('The community'), t('The forum and the wiki, for adults: talk about the game, and read the Charter of the DAO.'),
           el('div', { class: 'actions' }, [door(SITES.forum, t('Forum')), door(SITES.wiki + '/wiki/Charter', t('Wiki: the Charter'))])) : null,
         me && unlockedPlayer() === me ? (walletReady(me)
-          ? card('crypto', '', t('Pip’s world jury'), t(handbookText('world.jury')), el('div', { class: 'actions' }, juryEntry(me, 'games')))
-          : card('crypto', '', t('The crypto quiz'), t('Four careful questions before a wallet, one a screen. For adults, in Keep your player.'),
+          ? card(sketch('crypto'), '', t('Pip’s world jury'), t(handbookText('world.jury')), el('div', { class: 'actions' }, juryEntry(me, 'games')))
+          : card(sketch('crypto'), '', t('The crypto quiz'), t('Four careful questions before a wallet, one a screen. For adults, in Keep your player.'),
             el('div', { class: 'actions' }, el('a', { class: 'btn', href: '#wallet', text: t('Take the quiz'),
               'data-tip': plain(handbookText('wallet.quiz')), onclick: showWalletPanel })))) : null,
       ]),
@@ -2722,9 +2721,10 @@ const pages = {
       if (!ways[game.rival]) game.rival = 'pip';
       const bar = () => setHud([arrow('prev', t('Back'), () => {}, { disabled: true }),
         arrow('next', t('Next'), () => ways[game.rival](), { ready: true, where: game.rival === 'beep' || game.rival === 'pip' ? t('Draw on the small square') : t('Choose a board') })]);
-      const tally = score(/** @type {Player} */ (store.current()));
+      const me = /** @type {Player} */ (store.current()), tally = score(me), played = pipMatches(me);
       const rivals = pickGroup({ label: t('Who do you play against?'), value: game.rival, options: [
-        { value: 'pip', picture: pipFace('', PIP_COLOR), tag: t('The main game'), title: PIP_NAME, text: t('Pip draws on your board too, with no more squares than you, and makes his own prophecy.') },
+        { value: 'pip', picture: pipFace('', PIP_COLOR), tag: t('The main game'), title: PIP_NAME, text: t('Pip draws on your board too, with no more squares than you, and makes his own prophecy.'),
+          note: played.games ? t('Wins against {ai}: {w} of {n} games.', { ai: PIP_NAME, w: played.wins, n: played.games }) : '' },
         { value: 'beep', art: 'beep', title: t('{ai}, the AI', { ai: AI_NAME }), text: t('{ai} always takes the other side.', { ai: AI_NAME }),
           note: tally.games ? t('Wins against {ai}: {w} of {n} games.', { ai: AI_NAME, w: tally.wins, n: tally.games }) : '' },
         { value: 'human', art: 'versus', title: t('A human'), text: t('Take on a board another player drew. They made a prophecy; now you make yours.') },
@@ -2995,7 +2995,7 @@ const pages = {
       (inbox.clear(me.id), store.remove(me.id)); go('home');
     };
     const shareBox = /** @type {HTMLInputElement} */ (el('input', { id: 'share', type: 'checkbox', checked: me.share, onchange: (e) => { me.share = /** @type {HTMLInputElement} */ (e.target).checked; store.save(); } }));
-    const mine = score(me), book = scores.bind();
+    const mine = score(me), versusPip = pipMatches(me), book = scores.bind();
     const stamps = SCORE_GAMES.filter((id) => book.read(id).scores.length).length;
     /** How much of one of the two albums is filled. @param {string} href @param {string} sign @param {string} name @param {number} have @param {number} all */
     const progress = (href, sign, name, have, all) => el('a', { href }, [el('span', { 'aria-hidden': 'true', text: sign }),
@@ -3023,6 +3023,7 @@ const pages = {
         el('div', { class: 'tw:grid tw:min-w-0 tw:gap-4' }, [
           el('section', { class: 'player-card tw:grid tw:gap-3' }, [
             el('h2', { text: t('My own games') }),
+            versusPip.games ? el('p', { text: t('Wins against {ai}: {w} of {n} games.', { ai: PIP_NAME, w: versusPip.wins, n: versusPip.games }) }) : null,
             el('p', { text: t('Wins against {ai}: {w} of {n} games.', { ai: AI_NAME, w: mine.wins, n: mine.games }) + ' ' + t('On the board you appear as {handle}.', { handle: boardName(me) }) }),
             el('p', { class: 'alignment align-' + alignment(mine.wins, mine.games) }, [faceEl(moodOf(mine.wins, mine.games), (n) => t('Mood: {m}', { m: t(n) })), ' ' + t('Your alignment against {ai}: {a}.', { ai: AI_NAME, a: { good: t('good'), neutral: t('neutral'), evil: t('evil') }[alignment(mine.wins, mine.games)] }) + ' ' + t('Beep is the opposite of you: {ai} is {b}.', { ai: AI_NAME, b: { good: t('evil'), neutral: t('neutral'), evil: t('good') }[alignment(mine.wins, mine.games)] })]),
             el('div', { class: 'saved' }, [
@@ -3031,7 +3032,7 @@ const pages = {
               ]),
               ...me.games.slice(0, 12).map((g) => {
                 // The world's own facts: how it ended, how long it ran and the day it was made.
-                const facts = [t('Game') + ' ' + g.id, g.versus ? t('A human') : outcomeLabel(g), t('Generations') + ' ' + g.generations, dayMade(g.at)].filter(Boolean).join(' · ');
+                const facts = [t('Game') + ' ' + g.id, g.versus && !g.foe ? t('A human') : outcomeLabel(g), t('Generations') + ' ' + g.generations, dayMade(g.at)].filter(Boolean).join(' · ');
                 const picture = mosaicCanvas(g.levels, g.right, facts);
                 picture.dataset.tip = facts;
                 return picture;
