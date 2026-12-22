@@ -3972,6 +3972,7 @@ function pickBoard() {
 let sharedPlace = null;
 function playShared() {
   const me = /** @type {Player} */ (store.current()), slow = store.slow();
+  let placed = false; // the first bar goes up with the page itself
   const shared = sharedWorld({
     view: slow ? 'seniors' : 'adults', t, calm, announce, you: SHARED_COLORS[teamOf(me) || 'blue'], color: colorOf(teamOf(me)),
     state: sharedPlace?.player === me.id ? sharedPlace.state : null,
@@ -3984,12 +3985,20 @@ function playShared() {
       Object.assign(game, { run: null, last: null, guess: null });
       freshWorld();
     },
+    bar: ({ back, next }) => {
+      setHud([arrow('prev', t('Back'), back || (() => screen('opponent')), { where: back ? '' : t('Who do you play against?') }),
+        next ? arrow('next', next.label, next.press, { disabled: !next.ready, ready: next.ready }) : null]);
+      if (!placed) return; // later changes go straight into the bar, so the board stays as it is
+      const [prev, on] = hudActions;
+      $('hud').replaceChildren(prev, el('div', { class: 'hud-centre' }), on || el('span', { class: 'arrow-slot', 'aria-hidden': 'true' }));
+      tipHud();
+    },
     // Only an adult who has connected a wallet can let the computer look for the big steps, as the miners do.
     ...(isAdult(me) && me.wallet && typeof Worker !== 'undefined' ? { search: searchNumber } : {}),
   });
   const previous = disposePage;
   disposePage = () => { shared.stop(); previous(); };
-  setHud(arrow('prev', t('Back'), () => screen('opponent'), { where: t('Who do you play against?') }));
+  placed = true;
   return el('div', { class: 'column shared-page' }, [shared.el,
     isAdult(me) && me.wallet ? el('p', { class: 'soft small', text: t('The practice chain grows its worlds by these same rules, with test coins only. Here nothing is sent and nothing is paid.') }) : null]);
 }

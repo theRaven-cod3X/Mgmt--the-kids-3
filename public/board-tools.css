@@ -4,7 +4,7 @@
   font: inherit; font-size: .92rem; font-weight: 700; line-height: 1.1; color: var(--pl-word, var(--ink, inherit)); background: var(--pl-raise, var(--paper, #28326E)); cursor: pointer; clip-path: var(--pl-steps, none); touch-action: manipulation; }
 .bt-row[hidden], .bt-tool[hidden] { display: none !important; }
 .bt-tool svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.bt-tool:is([data-tool="pencil"], [data-tool="eraser"], [data-tool="undo"]) { flex: 1 1 88px; }
+.bt-tool:is([data-tool="pencil"], [data-tool="eraser"], [data-tool="undo"]) { flex: 1 1 auto; white-space: nowrap; }
 .bt-row .bt-tool:not([data-tool="pencil"], [data-tool="eraser"], [data-tool="undo"]) { flex: 1 1 44px; }
 /* On a phone a larger board has all seven tools in one row, as pictures; each keeps its name for a screen reader and as a tip. */
 @media (max-width: 519px), (max-height: 480px) {

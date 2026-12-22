@@ -36,6 +36,7 @@
 .sw-side { display: grid; gap: 14px; width: min(100%, 520px); margin-inline: auto; }
 .sw-side h3 { font-size: clamp(1.35rem, 4vw, 1.7rem); line-height: 1.15; text-wrap: balance; }
 .sw-side h3:focus { outline: none; }
+.sw-calendar { margin-top: 10px; }
 .sw-week { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .shared-world .sw-turn.btn { flex: none; width: 46px; min-height: 46px; padding: 0; }
 [dir="rtl"] .sw-turn span { scale: -1 1; }
@@ -59,7 +60,9 @@
 @media (min-width: 800px) { .sw-play { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 34px; } }
 /* On a phone only the step you are on shows its name; the others keep theirs for screen readers. */
 @media (max-width: 480px) {
+  .sw-ladder { grid-template-columns: repeat(6, auto); justify-content: space-between; } /* the long numbers get the room of the short ones */
   .sw-ladder li:not(.now) b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sw-ladder small { white-space: nowrap; letter-spacing: -.03em; }
   .sw-ladder .now b { white-space: nowrap; font-size: .95rem; }
   .sw-ladder li:first-child { justify-items: start; } .sw-ladder li:last-child { justify-items: end; }
   .sw-ladder li:nth-child(4) i { width: 30px; } .sw-ladder li:nth-child(5) i { width: 35px; } .sw-ladder li:nth-child(6) i { width: 40px; }
@@ -77,7 +80,7 @@
   .sw-side > h3 { order: 1; } .sw-side > .sw-shapes { order: 4; }
   .sw-desk > .sw-frame { order: 2; } .sw-desk > .sw-key { order: 3; padding-top: 0; } .sw-desk > .bt-row { order: 4; margin-top: 0; }
 }
-@media (max-width: 799px) and (orientation: portrait) { .sw-steps { position: sticky; z-index: 5; bottom: calc(var(--vn-hud, var(--hud-h, 0px)) + 4px); padding-block: 6px; background: var(--pl-ground, var(--marble, transparent)); } }
+@media (max-width: 799px) and (min-height: 600px) and (orientation: portrait) { .sw-steps { position: sticky; z-index: 5; bottom: calc(var(--vn-hud, 0px) + 4px); padding-block: 6px; background: var(--pl-ground, var(--marble, transparent)); } }
 /* On its side a phone shows the pieces first, beside the board. */
 @media (max-height: 480px) and (min-width: 520px) { .sw-side > * { order: 3; } .sw-side > h3 { order: 1; } .sw-side > .sw-shapes { order: 2; } .shared-world .sw-shapes .btn { min-height: 66px; padding-block: 6px; } .sw-steps .btn { scroll-margin-bottom: 100px; } }
 @media (max-height: 480px) and (min-width: 520px) { .sw-play { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; } .sw-frame { width: min(100%, calc(100dvh - 130px)); min-width: 200px; } }

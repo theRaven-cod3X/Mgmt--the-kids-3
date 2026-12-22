@@ -48,6 +48,7 @@ import { LAST_STEP, LONGER, MATCH_STEP, STEPS, animalOf, drawingsOf, grownBoard,
  * @property {(finished: Finished) => void} [onMatch]
  * @property {(puzzle: import('./world-rules.js').Puzzle, tried: (count: number) => void, found: (number: number) => void, failed: () => void) => () => void} [search] looks for a number away from the page and gives back how to stop
  * @property {(message: string) => void} [announce]
+ * @property {(way: { back: (() => void) | null, next: { label: string, ready: boolean, press: () => void } | null }) => void} [bar] a page with a bar of its own shows the way back and on there
  */
 
 /** The ready-made pieces for everyone but the children, who plant animals. */
@@ -66,7 +67,7 @@ export const freshWorld = (week, mark = 0) => ({ week, step: 0, mode: 'draw', sm
   board: null, old: new Uint8Array(0), gen: 0, total: 0, lived: 0, guess: null, end: null, match: null, bags: [0, 1, 2], bag: 0, ok: false, tries: 0 });
 
 /** @param {SharedOptions} options @returns {{ el: HTMLElement, stop: () => void }} */
-export function sharedWorld({ view, t = english, you, color = 1, calm = false, state = null, onState = () => {}, onMatch = () => {}, search, announce }) {
+export function sharedWorld({ view, t = english, you, color = 1, calm = false, state = null, onState = () => {}, onMatch = () => {}, search, announce, bar }) {
   const kids = view === 'kids', slow = view === 'seniors', thisWeek = weekOf(Date.now());
   let w = state || freshWorld(thisWeek);
   let timer = 0, at = 0, framed = false;
@@ -74,6 +75,8 @@ export function sharedWorld({ view, t = english, you, color = 1, calm = false, s
   let quit = null;
   /** @type {readonly number[]} where a piece would land */
   let ghost = [];
+  let barred = ''; // what the page's bar shows now
+  let pressed = false; // the way on was pressed in the page's own bar
   let turns = 0; // how often the pieces were turned
 
   const root = make('section', 'shared-world');
@@ -93,7 +96,7 @@ export function sharedWorld({ view, t = english, you, color = 1, calm = false, s
   const tools = toolRow({ t, take: (tool) => hand.take(tool), undo: () => { past.undo(); }, zoom: (times) => hand.zoomBy(times), fit: () => hand.fit() });
   const desk = make('div', 'sw-desk', [make('div', 'sw-frame', [canvas]), key, tools.el, square, news]);
   const calendar = make('div', 'sw-calendar'), play = make('div', 'sw-play', [desk, side]);
-  root.append(title, calendar, about, ladder, play);
+  root.append(title, ladder, play, calendar, about); // the board as near the top as it can be
 
   const say = (/** @type {string} */ text) => { if (announce) announce(text); else news.textContent = text; };
   const num = (/** @type {number} */ n) => n.toLocaleString(document.documentElement.lang || 'en', { numberingSystem: 'latn' });
@@ -271,7 +274,12 @@ export function sharedWorld({ view, t = english, you, color = 1, calm = false, s
   /** The way on, always in reach at the bottom of a phone. @param {Node} next @param {boolean} [before] is there a way back? */
   const steps = (next, before = false) => make('div', 'sw-steps', [...(before ? [button(t('Back'), back)] : []), next]);
   const text = (/** @type {string} */ words, cls = '') => make('p', cls, [words]);
-  function ready() { const b = /** @type {HTMLButtonElement | null} */ (side.querySelector('.sw-go')); if (b && w.mode === 'draw') b.disabled = !w.small.some(Boolean); }
+  function ready() {
+    const can = w.small.some(Boolean), now = `${w.mode} ${w.step} ${can}`;
+    if (bar && now !== barred) bar({ back: w.mode === 'guess' || (w.mode === 'draw' && w.step > 0) ? () => { pressed = true; back(); } : null, next: w.mode === 'draw' ? { label: t('Next'), ready: can, press: () => { pressed = true; drawn(); } } : null });
+    barred = now;
+    const b = /** @type {HTMLButtonElement | null} */ (side.querySelector('.sw-go')); if (b && w.mode === 'draw') b.disabled = !can;
+  }
   /** @param {readonly string[]} rows */
   function picture(rows) { const c = pieceArt(rows); c.className = 'sw-shape'; return c; }
   /** The ready-made pieces: tap one, or drag it onto the board. @param {readonly { name: string, rows: readonly string[] }[]} shapes */
@@ -302,12 +310,12 @@ export function sharedWorld({ view, t = english, you, color = 1, calm = false, s
         shapes.tray, make('div', 'sw-hint', [text(t('Hold and drag to draw. Drag a piece onto the board, or tap it.'), 'sw-small'), shapes.turn]),
         row(button(t('Random'), () => { past.remember(); const d = drawing(); for (let i = 0; i < d.length; i++) d[i] = Math.random() < (w.step ? 0.22 : 0.32) ? 1 : 0; paint(); ready(); }),
           button(t('Clear'), () => { past.remember(); drawing().fill(0); paint(); ready(); })),
-        steps(go(t('Next'), drawn), w.step > 0)];
+        ...(bar ? [] : [steps(go(t('Next'), drawn), w.step > 0)])];
     }
     if (w.mode === 'guess') return [make('h3', '', [t('What will happen?')]),
       text(kids ? t('Pip’s orange squares joined yours. Will anything still be awake after {n} days?', { n: 24 }) : t('Pip’s orange squares joined yours. Will anything be alive after {n} generations?', { n: 24 })),
       make('div', 'sw-two', [button(living, () => prophesy('lives'), 'sw-choice'), button(dying, () => prophesy('dies'), 'sw-choice')]),
-      text(t('Pip has already made his guess.'), 'sw-small'), row(button(t('Back'), back))];
+      text(t('Pip has already made his guess.'), 'sw-small'), ...(bar ? [] : [row(button(t('Back'), back))])];
     if (w.mode === 'watch') {
       const hold = button(timer ? t('Pause') : t('Play'), () => { if (timer) pause(); else run(); show(); });
       return [make('h3', '', [w.step === MATCH_STEP ? t('Watching it play out') : name()]),
@@ -358,7 +366,8 @@ export function sharedWorld({ view, t = english, you, color = 1, calm = false, s
   }
   function show() {
     // The pressed button goes away with its step, so the keyboard goes to the new heading.
-    const kept = side.contains(document.activeElement) || calendar.contains(document.activeElement);
+    const kept = side.contains(document.activeElement) || calendar.contains(document.activeElement) || pressed;
+    pressed = false;
     ladder.setAttribute('aria-label', t('One shared world'));
     ladder.replaceChildren(...STEPS.map((s, i) => {
       const li = make('li', i < w.step ? 'past' : i === w.step ? 'now' : '', [make('i', ''), make('b', '', [t(s.name)]), make('small', '', [num(s.gens)])]);
@@ -366,7 +375,6 @@ export function sharedWorld({ view, t = english, you, color = 1, calm = false, s
       return li;
     }));
     about.textContent = kids ? t('Each step is twice as wide. The number says how many days a world can live there.') : t('Each step is twice as wide. The number says how many generations a world can live there.');
-    about.hidden = w.step > 0; // read once: from then on the board needs the room
     canvas.setAttribute('aria-label', t('{n} by {n} drawing board', { n: size() }));
     canvas.classList.toggle('is-drawing', w.mode === 'draw');
     tools.el.hidden = w.mode !== 'draw';

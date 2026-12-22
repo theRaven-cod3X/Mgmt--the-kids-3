@@ -65,9 +65,10 @@ async function openToy(browser, width, height, kids = false) {
     kids ? 'https://malign.me' : 'https://malign.tech', kids ? 'kids.html' : 'teens.html');
   await page.locator('.toy-stops').waitFor();
   if (width <= height) {
-    // The board comes first, right under the land: its jumps and its top rows sit above the bottom bar. The lesson follows.
-    const bottom = await page.locator('.vn-hud').boundingBox(), board = await page.locator('#board').boundingBox();
+    // The shared world's board comes first, right under the land: its top rows sit above the bottom bar. The page's own board follows.
+    const bottom = await page.locator('.vn-hud').boundingBox(), board = await page.locator('.sw-board').boundingBox();
     assert.ok(board.y + 64 < bottom.y, `the board starts above the bar on ${width}×${height} at ${page.url()} (${board.y} vs ${bottom.y})`);
+    await page.locator('.own-board').evaluate(el => scrollTo(0, el.getBoundingClientRect().top + scrollY - 80));
     const first = page.locator(kids ? '.toy-stops .toy-stop' : '.toy-stops .toy-stop:first-child');
     for (const box of await first.evaluateAll(list => list.map(b => b.getBoundingClientRect().toJSON()))) {
       assert.ok(box.bottom < bottom.y, `Pip's first step on ${width}×${height} at ${page.url()} (${box.bottom} vs ${bottom.y})`);
