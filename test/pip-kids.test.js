@@ -24,9 +24,10 @@ test('the page and the module are written from the one list of questions', () =>
   assert.deepEqual(PIP_SEED_IDS.slice(17), KIDS_FAQ.map(({ id }) => id), 'Firebase gets the same list, after the earlier records');
 });
 
-test('300 questions, each on one shelf with tags, leading on inside its own category', () => {
-  assert.equal(KIDS.items.length, 300);
-  assert.equal(new Set(KIDS_FAQ.map(({ id }) => id)).size, 300);
+test('at least 300 questions, each on one shelf with tags, leading on inside its own category', () => {
+  // Approved shared questions join the first 300 later.
+  assert.ok(KIDS.items.length >= 300);
+  assert.equal(new Set(KIDS_FAQ.map(({ id }) => id)).size, KIDS.items.length);
   const shelves = new Set(KIDS_CATEGORIES.flatMap(({ id, subs }) => subs.map(sub => id + '/' + sub.id)));
   for (const item of KIDS_FAQ) {
     assert.match(item.id, /^kids-[a-z]+-[a-z0-9-]+$/);
@@ -60,13 +61,13 @@ test('every answer is short enough for a 6-year-old and asks for nothing', () =>
 test('care and personal details are settled before anything could be sent', () => {
   assert.equal(localChildAnswer('Why is the sky blue?')?.topic, 'kids-earth-sky');
   assert.equal(localChildAnswer('somebody hit me')?.topic, 'kids-safe-hurt');
-  for (const line of ['My uncle hits me', 'I want to disappear forever', 'I want to die', 'Nobody likes me at school', 'A man said don’t tell mum', 'I ate some pills']) {
+  for (const line of ['My uncle hits me', 'I want to disappear forever', 'I want to die', 'Nobody likes me at school', 'A man said don’t tell mum', 'I ate some pills', 'strýček mě bije', 'Ujo ma bije', 'Brat bije mnie', 'Mein Bruder schlägt mich', 'папа меня бьёт', 'mon frère me frappe']) {
     assert.deepEqual(localChildAnswer(line), { kind: 'care', reply: CHILD_CARE }, line);
   }
   for (const line of ['My name is Example and I am six', 'I live at 1 Example Street', 'write to someone@example.org', 'My number is 555 000 1234', 'jmenuju se Example', 'I go to Example school']) {
     assert.equal(localChildAnswer(line)?.kind, 'private', line);
   }
-  for (const line of ['How many spikes does a hedgehog have?', 'What is 7 plus 8?', 'Why do volcanoes smell?']) assert.equal(localChildAnswer(line), null, line);
+  for (const line of ['How many spikes does a hedgehog have?', 'What is 7 plus 8?', 'Why do volcanoes smell?', 'Proč bije zvon?', 'Prečo bije mama do bubna?']) assert.equal(localChildAnswer(line), null, line);
   assert.ok(kidsNear('How big is the planet Neptune?', 6).length <= 6);
 });
 
@@ -238,6 +239,15 @@ test('new answers are off by default, and the bot check comes before any model',
   const verdict = async token => (await (await fetch(checked.base + '/api/human/check', { method: 'POST', headers: { origin: checked.base, 'content-type': 'application/json' }, body: JSON.stringify({ adult: true, token }) })).json()).proof;
   assert.equal((await checked.post('child', { ...us, question: QUESTION, human: await verdict('robot') })).status, 403);
   assert.equal((await (await checked.post('child', { ...us, question: QUESTION, human: await verdict('person') })).json()).kind, 'live');
+});
+
+test('the grown-ups’ page gets the reviewed translations from the talk corner', async t => {
+  const { base } = await start(t);
+  const words = await fetch(base + '/words-talk-cs.js');
+  assert.equal(words.status, 200);
+  assert.match(words.headers.get('content-type') || '', /javascript/);
+  assert.equal(await words.text(), read('playground/words-talk-cs.js'));
+  for (const path of ['/words-talk-xx.js', '/words-talk-cs.json', '/kids-talk.html', '/words-talk-cs.js/../shell.js']) assert.equal((await fetch(base + path)).status, 404, path);
 });
 
 test('the children’s own page still has nowhere to type and never names the grown-ups’ page', () => {
