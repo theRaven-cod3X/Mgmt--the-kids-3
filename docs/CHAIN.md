@@ -68,6 +68,7 @@ So one node is a **workshop** (a devnet): fine for building, and it stops when t
 
 - **What is replayed.** The two drawings, and for a continued world the end of the world before it. The result (does life go on, after how many generations) must match what was claimed. `proveGame()` does exactly this, with the same code the game uses (`public/life.js`).
 - **What it costs.** Count one cell-step per cell per generation, up to the board’s limit. A new classic game costs 24,576 cell-steps (1,024 cells for 24 generations). Doubling each side and the generation limit multiplies the cost by eight. The initial budget of 100,000,000 cell-steps fits 4,069 classic games or 63 of the biggest worlds. The two drawing previews are local hints and do not count toward this budget.
+- **Growing a world.** On the practice chain a world's owner can pay a solver to grow it to a bigger board: the solver has a stake behind the world, searches, and every validator replays the answer. It adds no weight to any validator. [The rules and the measurements](LIFE-MINING.md).
 - **Proof of game for people.** A new member's vote starts after 30 days and 7 different days of shared games. That is what makes a crowd of fake members slow and costly.
 
 ## Keys

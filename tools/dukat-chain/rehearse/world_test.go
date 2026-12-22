@@ -1,0 +1,173 @@
+package rehearse
+
+import (
+	"encoding/base64"
+	"encoding/json"
+	"math/rand"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+
+	"cosmossdk.io/log/v2"
+	dbm "github.com/cosmos/cosmos-db"
+	"github.com/stretchr/testify/require"
+
+	simtestutil "github.com/cosmos/cosmos-sdk/testutil/sims"
+	sdk "github.com/cosmos/cosmos-sdk/types"
+
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/app"
+)
+
+type minedWorld struct {
+	World struct {
+		ID          string `json:"id"`
+		Owner       string `json:"owner"`
+		Revision    int    `json:"revision"`
+		Generations string `json:"generations"`
+		Head        string `json:"head"`
+		Round       *struct {
+			Side   int    `json:"side"`
+			Target string `json:"target"`
+			Fee    string `json:"fee"`
+		} `json:"round"`
+		Match struct {
+			Guess     string `json:"guess"`
+			PipGuess  string `json:"pip_guess"`
+			Points    int    `json:"points"`
+			PipPoints int    `json:"pip_points"`
+			Winner    string `json:"winner"`
+		} `json:"match"`
+	} `json:"world"`
+	Board string `json:"board"`
+}
+
+// player signs what "dukatd world" prints with a throwaway key, as a wallet would, and sends it.
+type player struct {
+	*node
+	sequence uint64
+	number   uint64
+	a        *app.App
+}
+
+func (p *player) do(args ...string) {
+	p.t.Helper()
+	cmd := p.command(append([]string{"world", args[0], p.card.Operator}, args[1:]...)...)
+	var notes strings.Builder
+	cmd.Stderr = &notes
+	unsigned, err := cmd.Output()
+	require.NoError(p.t, err, notes.String())
+	if notes.Len() > 0 {
+		p.t.Log(strings.TrimSpace(notes.String()))
+	}
+	tx, err := p.a.TxConfig().TxJSONDecoder()(unsigned)
+	require.NoError(p.t, err, string(unsigned))
+	fee := tx.(sdk.FeeTx)
+	signed, err := simtestutil.GenSignedMockTx(rand.New(rand.NewSource(1)), p.a.TxConfig(), tx.GetMsgs(), fee.GetFee(), fee.GetGas(),
+		chainID, []uint64{p.number}, []uint64{p.sequence}, p.operator)
+	require.NoError(p.t, err)
+	data, err := p.a.TxConfig().TxJSONEncoder()(signed)
+	require.NoError(p.t, err)
+	path := filepath.Join(p.t.TempDir(), "signed.json")
+	require.NoError(p.t, os.WriteFile(path, data, 0o600))
+	var sent struct {
+		Code int    `json:"code"`
+		Hash string `json:"txhash"`
+		Log  string `json:"raw_log"`
+	}
+	out := p.run("broadcast", path, "--output", "json")
+	require.NoError(p.t, json.Unmarshal([]byte(out), &sent), out)
+	require.Zero(p.t, sent.Code, sent.Log)
+	p.sequence++
+	require.True(p.t, assertWithin(20*time.Second, func() bool {
+		out, err := p.command("query", "tx", sent.Hash, "--output", "json").Output()
+		if err != nil {
+			return false
+		}
+		require.NoError(p.t, json.Unmarshal(out, &sent), string(out))
+		return true
+	}), "the transaction did not reach a block")
+	require.Zero(p.t, sent.Code, sent.Log)
+}
+
+func (v *node) mined(id string) (w minedWorld) {
+	v.t.Helper()
+	out, err := v.command("query", "mining", "world", id, "--output", "json").Output()
+	require.NoError(v.t, err)
+	require.NoError(v.t, json.Unmarshal(out, &w), string(out))
+	return w
+}
+
+// One operator plays Pip and asks for a bigger board, another computer mines it, and all four nodes agree.
+func TestPlayAndMineAcrossFourNodes(t *testing.T) {
+	nodes := network(t, 4)
+	for _, v := range nodes {
+		v.start()
+	}
+	for _, v := range nodes {
+		v.reach(3)
+	}
+	a := app.New(log.NewNopLogger(), dbm.NewMemDB(), true, simtestutil.EmptyAppOptions{})
+	as := func(v *node) *player {
+		var info struct {
+			Account struct {
+				Number string `json:"account_number"`
+			} `json:"info"`
+		}
+		out := v.run("query", "auth", "account-info", v.card.Operator, "--output", "json")
+		require.NoError(t, json.Unmarshal([]byte(out), &info), out)
+		number, _ := strconv.ParseUint(info.Account.Number, 10, 64)
+		return &player{node: v, number: number, a: a}
+	}
+	owner, solver := as(nodes[0]), as(nodes[1])
+
+	small, big := []byte(strings.Repeat("0", 64)), []byte(strings.Repeat("0", 256))
+	for _, i := range []int{19, 20, 26, 27, 35} {
+		small[i] = '1'
+	}
+	for _, i := range []int{100, 101, 115, 116, 132} {
+		big[i] = '1'
+	}
+	owner.do("play", string(small), string(big), "3", "lives")
+	var list struct {
+		Worlds []struct {
+			ID string `json:"id"`
+		} `json:"worlds"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(owner.run("query", "mining", "worlds", "--output", "json")), &list))
+	require.Len(t, list.Worlds, 1)
+	id := list.Worlds[0].ID
+	owner.reach(owner.height() + 2)
+	w := owner.mined(id)
+	m := w.World.Match
+	require.NotEmpty(t, m.Winner)
+	t.Logf("the player said %s and has %d points, Pip said %s and has %d: %s. The world ran %s generations", m.Guess, m.Points, m.PipGuess, m.PipPoints, m.Winner, w.World.Generations)
+
+	solver.do("join", id, "1000000")
+	for revision, side := range []int{64, 128} {
+		owner.do("open", id, "1000000")
+		require.Equal(t, side, owner.mined(id).World.Round.Side)
+		solver.do("mine", id)
+		require.Equal(t, revision+1, solver.mined(id).World.Revision)
+	}
+	solver.do("leave", id)
+
+	at := solver.height() + 2
+	var first minedWorld
+	for i, v := range nodes {
+		v.reach(at + 1)
+		got := v.mined(id)
+		require.Equal(t, 2, got.World.Revision)
+		board, err := base64.StdEncoding.DecodeString(got.Board)
+		require.NoError(t, err)
+		require.Len(t, board, 128*128/8)
+		if i == 0 {
+			first = got
+		}
+		require.Equal(t, first, got, "every node has the same world")
+		require.Equal(t, nodes[0].appHash(at), v.appHash(at))
+	}
+	t.Logf("the world now has a 128 by 128 board and %s generations", first.World.Generations)
+}
