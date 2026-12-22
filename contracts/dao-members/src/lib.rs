@@ -8,6 +8,9 @@
 //! - **Proof of time.** A new member's vote counts once they have been a member for `maturity_days` (30). The
 //!   Assembly asks `electorate` and `may_vote` for the moment a vote opened, so joining late cannot swing it. The
 //!   count is exact and cheap: joins are an append-only log in time order, and departures a Fenwick tree over it.
+//! - **Juries** (dao-jury) are drawn here, by a lot over the join log. Leaving moves nobody else's place in it. A jury
+//!   may end a membership that a person holds beside their own, and nothing else.
+//! - **A new chain** takes the members along with the moment each joined, so nobody waits twice or skips the wait.
 //! - **The right to leave** works at any time, paused or not. **The pause** stops only the registrar, for 7 days at
 //!   most, and only the Founder in the founding term may start it.
 
@@ -17,7 +20,7 @@ use cosmwasm_std::{
 };
 use cw_storage_plus::{Bound, Item, Map};
 use dao_common::msg::members::*;
-use dao_common::{day_secs, maturity_ok, HANDOVER, MATURITY_DAYS, PAUSE_DAYS};
+use dao_common::{day_secs, maturity_ok, Lot, HANDOVER, MATURITY_DAYS, PAUSE_DAYS};
 use serde::{Deserialize, Serialize};
 
 const CONTRACT: &str = "crates.io:dao-members";
@@ -27,6 +30,7 @@ struct Config {
     timelock: Addr,
     founder: Addr,
     registrar: Option<Addr>,
+    jury: Option<Addr>,
     daily_cap: u32,
     maturity_days: u64,
     day_secs: u64,
@@ -45,6 +49,8 @@ const MEMBERS: Map<&Addr, Entry> = Map::new("members");
 const COUNT: Item<u64> = Item::new("count");
 /// The join log: seq (from 1) → joined_at, in time order.
 const LOG: Map<u64, u64> = Map::new("log");
+/// Who stands at each place of the log. Empty once they left.
+const PLACES: Map<u64, Addr> = Map::new("places");
 const LOG_LEN: Item<u64> = Item::new("log_len");
 /// A Fenwick tree over the log: how many of the first n joins have left since.
 const GONE: Map<u64, u64> = Map::new("gone");
@@ -69,6 +75,7 @@ pub fn instantiate(deps: DepsMut, env: Env, _info: MessageInfo, msg: Instantiate
         timelock: deps.api.addr_validate(&msg.timelock)?,
         founder: deps.api.addr_validate(&msg.founder)?,
         registrar: msg.registrar.map(|r| deps.api.addr_validate(&r)).transpose()?,
+        jury: msg.jury.map(|j| deps.api.addr_validate(&j)).transpose()?,
         daily_cap: msg.daily_cap,
         maturity_days,
         day_secs: day,
@@ -83,6 +90,14 @@ pub fn instantiate(deps: DepsMut, env: Env, _info: MessageInfo, msg: Instantiate
         let a = deps.api.addr_validate(a)?;
         add(deps.storage, &a, 0, false)?;
     }
+    let mut last = 0;
+    for m in &msg.carried {
+        let a = deps.api.addr_validate(&m.addr)?;
+        if m.joined_at < last || m.joined_at > env.block.time.seconds() || !add(deps.storage, &a, m.joined_at, m.by_registrar)? {
+            return Err(refused("Members move once each, in the order they joined."));
+        }
+        last = m.joined_at;
+    }
     Ok(Response::new().add_attribute("action", "instantiate").add_attribute("members", msg.initial.len().to_string()))
 }
 
@@ -93,6 +108,7 @@ fn add(store: &mut dyn Storage, a: &Addr, at: u64, by_registrar: bool) -> StdRes
     let seq = LOG_LEN.load(store)? + 1;
     LOG.save(store, seq, &at)?;
     LOG_LEN.save(store, &seq)?;
+    PLACES.save(store, seq, a)?;
     MEMBERS.save(store, a, &Entry { joined_at: at, by_registrar, seq })?;
     COUNT.update(store, |n| -> StdResult<u64> { Ok(n + 1) })?;
     Ok(true)
@@ -101,6 +117,7 @@ fn add(store: &mut dyn Storage, a: &Addr, at: u64, by_registrar: bool) -> StdRes
 fn remove(store: &mut dyn Storage, a: &Addr) -> StdResult<bool> {
     let Some(e) = MEMBERS.may_load(store, a)? else { return Ok(false) };
     MEMBERS.remove(store, a);
+    PLACES.remove(store, e.seq);
     COUNT.update(store, |n| -> StdResult<u64> { Ok(n - 1) })?;
     let mut i = e.seq;
     while i <= FENWICK_SIZE {
@@ -136,6 +153,12 @@ fn joined_by(store: &dyn Storage, cutoff: u64) -> StdResult<u64> {
 
 fn matured_cutoff(cfg: &Config, at: u64) -> Option<u64> {
     at.checked_sub(cfg.maturity_days * cfg.day_secs)
+}
+
+/// The places of the log whose members' votes counted at `at`. Before the maturity has passed since the epoch, only
+/// founding members (joined_at 0) count.
+fn joined_for(store: &dyn Storage, cfg: &Config, at: u64) -> StdResult<u64> {
+    joined_by(store, matured_cutoff(cfg, at).unwrap_or(0))
 }
 
 #[cfg_attr(not(feature = "library"), cosmwasm_std::entry_point)]
@@ -215,6 +238,15 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             }
             Ok(Response::new().add_attribute("action", "unregister"))
         }
+        ExecuteMsg::End { addrs } => {
+            if Some(&info.sender) != cfg.jury.as_ref() {
+                return Err(refused("Only a jury ends a membership held twice."));
+            }
+            for a in addrs {
+                remove(deps.storage, &deps.api.addr_validate(&a)?)?;
+            }
+            Ok(Response::new().add_attribute("action", "end"))
+        }
         ExecuteMsg::Leave {} => {
             if !remove(deps.storage, &info.sender)? {
                 return Err(refused("Not a member."));
@@ -276,18 +308,39 @@ pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
             )
         }
         QueryMsg::Electorate { at } => {
-            let n = match matured_cutoff(&cfg, at) {
-                Some(cutoff) => {
-                    let joined = joined_by(deps.storage, cutoff)?;
-                    joined - gone_among_first(deps.storage, joined)?
+            let joined = joined_for(deps.storage, &cfg, at)?;
+            to_json_binary(&(joined - gone_among_first(deps.storage, joined)?))
+        }
+        QueryMsg::JoinedFor { at } => to_json_binary(&joined_for(deps.storage, &cfg, at)?),
+        QueryMsg::Lot { seed, among, seats, except } => {
+            let mut drawn: Vec<String> = vec![];
+            for place in Lot::new(&seed, among.min(LOG_LEN.load(deps.storage)?)) {
+                if drawn.len() >= seats as usize {
+                    break;
                 }
-                // before the maturity has passed since the epoch, only founding members (joined_at 0) count
-                None => {
-                    let joined = joined_by(deps.storage, 0)?;
-                    joined - gone_among_first(deps.storage, joined)?
+                if let Some(a) = PLACES.may_load(deps.storage, place)? {
+                    if !except.contains(&a.to_string()) {
+                        drawn.push(a.into());
+                    }
                 }
-            };
-            to_json_binary(&n)
+            }
+            to_json_binary(&drawn)
+        }
+        QueryMsg::Carry { after, limit } => {
+            let limit = limit.clamp(1, 500) as usize;
+            let places: Vec<(u64, Addr)> = PLACES
+                .range(deps.storage, Some(Bound::exclusive(after)), None, Order::Ascending)
+                .take(limit)
+                .collect::<StdResult<_>>()?;
+            let next = if places.len() == limit { places.last().map(|(seq, _)| *seq) } else { None };
+            let members = places
+                .into_iter()
+                .map(|(_, a)| {
+                    let e = MEMBERS.load(deps.storage, &a)?;
+                    Ok(CarriedMember { addr: a.into(), joined_at: e.joined_at, by_registrar: e.by_registrar })
+                })
+                .collect::<StdResult<_>>()?;
+            to_json_binary(&CarryResponse { members, next })
         }
         QueryMsg::MayVote { addr, at } => {
             let a = deps.api.addr_validate(&addr)?;
@@ -318,6 +371,8 @@ mod tests {
             registrar: Some("server".into()),
             daily_cap: 3,
             maturity_days: None,
+            jury: Some("jury".into()),
+            carried: vec![],
             rehearsal: false,
         };
         instantiate(deps.as_mut(), env.clone(), mock_info("deployer", &[]), msg).unwrap();
@@ -371,6 +426,68 @@ mod tests {
         assert!(!may);
         let may: bool = from_json(query(deps.as_ref(), env.clone(), QueryMsg::MayVote { addr: "bob3".into(), at: t0 + 40 * DAY }).unwrap()).unwrap();
         assert!(may);
+    }
+
+    #[test]
+    fn a_lot_draws_members_and_leaving_moves_nobody_else() {
+        let (mut deps, env) = setup();
+        let t0 = env.block.time.seconds();
+        for n in 0..10 {
+            let addrs = (0..3).map(|i| format!("member{n}x{i}")).collect();
+            execute(deps.as_mut(), at(&env, n * DAY), mock_info("server", &[]), ExecuteMsg::Register { addrs }).unwrap();
+        }
+        let ask = |deps: Deps, msg: QueryMsg| query(deps, env.clone(), msg).unwrap();
+        let joined = |deps: Deps, at: u64| -> u64 { from_json(ask(deps, QueryMsg::JoinedFor { at })).unwrap() };
+        assert_eq!(joined(deps.as_ref(), t0), 2);
+        let among = joined(deps.as_ref(), t0 + 34 * DAY);
+        assert_eq!(among, 17, "the founders, and five days of three");
+        let lot = |deps: Deps, seats: u32, except: Vec<String>| -> Vec<String> {
+            from_json(ask(deps, QueryMsg::Lot { seed: b"public".into(), among, seats, except })).unwrap()
+        };
+        let five = lot(deps.as_ref(), 5, vec![]);
+        assert_eq!(five.len(), 5);
+        let more = lot(deps.as_ref(), 99, vec![]);
+        assert_eq!((more.len(), &more[..5]), (17, &five[..]));
+        assert!(more.iter().all(|a| !a.starts_with("member5")), "whoever joined too late sits on no jury");
+        let without: Vec<String> = more.iter().filter(|a| **a != five[1]).cloned().collect();
+        assert_eq!(lot(deps.as_ref(), 99, vec![five[1].clone()]), without);
+        execute(deps.as_mut(), env.clone(), mock_info(&five[1], &[]), ExecuteMsg::Leave {}).unwrap();
+        assert_eq!(joined(deps.as_ref(), t0 + 34 * DAY), 17);
+        assert_eq!(lot(deps.as_ref(), 99, vec![]), without);
+        // a jury ends a membership, and nobody else does
+        let end = |deps: DepsMut, who: &str| execute(deps, env.clone(), mock_info(who, &[]), ExecuteMsg::End { addrs: vec![five[2].clone()] });
+        assert!(end(deps.as_mut(), "founder").is_err());
+        end(deps.as_mut(), "jury").unwrap();
+        assert_eq!(lot(deps.as_ref(), 99, vec![]).len(), 15);
+    }
+
+    #[test]
+    fn members_move_to_a_new_chain_with_the_time_they_waited() {
+        let (mut deps, env) = setup();
+        for (day, who) in [(0, "bob1"), (0, "bob2"), (12, "bob3")] {
+            execute(deps.as_mut(), at(&env, day * DAY), mock_info("server", &[]), ExecuteMsg::Register { addrs: vec![who.into()] }).unwrap();
+        }
+        execute(deps.as_mut(), env.clone(), mock_info("bob1", &[]), ExecuteMsg::Leave {}).unwrap();
+        let page = |deps: Deps, after: u64, limit: u32| -> CarryResponse { from_json(query(deps, env.clone(), QueryMsg::Carry { after, limit }).unwrap()).unwrap() };
+        let all = page(deps.as_ref(), 0, 500);
+        assert_eq!((all.members.len(), all.next), (4, None));
+        let first = page(deps.as_ref(), 0, 3);
+        assert_eq!([first.members, page(deps.as_ref(), first.next.unwrap(), 3).members].concat(), all.members);
+
+        let start = |carried: Vec<CarriedMember>, day: u64| {
+            let mut next = mock_dependencies();
+            let msg = InstantiateMsg { timelock: "timelock".into(), founder: "founder".into(), initial: vec![], registrar: None, daily_cap: 0, maturity_days: None, jury: None, carried, rehearsal: false };
+            instantiate(next.as_mut(), at(&env, day * DAY), mock_info("deployer", &[]), msg).map(|_| next)
+        };
+        let next = start(all.members.clone(), 20).unwrap();
+        assert_eq!(page(next.as_ref(), 0, 500), all);
+        let t0 = env.block.time.seconds();
+        assert_eq!([20, 30, 41, 42].map(|d| electorate(next.as_ref(), &env, t0 + d * DAY)), [2, 3, 3, 4]);
+        // nobody joins before their time, twice, or in the future
+        let swapped: Vec<_> = all.members.iter().rev().cloned().collect();
+        assert!(start(swapped, 20).is_err());
+        assert!(start([all.members.clone(), all.members.clone()].concat(), 20).is_err());
+        assert!(start(all.members, 11).is_err());
     }
 
     #[test]

@@ -72,7 +72,7 @@ func newChain(t *testing.T, n int, change func(map[string]json.RawMessage, *App)
 		state, err = json.Marshal(parts)
 		require.NoError(t, err)
 	}
-	if !assembly { // a chain without the three contracts, whichever program runs it
+	if !assembly { // a chain without the four contracts, whichever program runs it
 		c.assembly = dukat.Assembly{Authority: c.assembly.Authority}
 	}
 	params := genesis.Consensus.Params.ToProto()

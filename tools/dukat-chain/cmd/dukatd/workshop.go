@@ -116,7 +116,8 @@ func genesisCommand(a *app.App) *cobra.Command {
 		Short: "Write this home's genesis from the validators' public cards",
 		Long: "Everyone runs this with the same cards in the same order and compares the checksum it prints.\n" +
 			"The coins in it are test coins. They are worth nothing.\n" +
-			"The operators are the first members of the Assembly, and the first card is the Founder's.\n" +
+			"The operators are the first members of the Assembly, and the first card is the Founder's. With --carry the\n" +
+			"members and the Founder come from the chain before, and every operator must be one of them.\n" +
 			"If the cards have addresses, this node will also speak to those validators, and to nobody else.",
 		Args: cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -154,7 +155,11 @@ func genesisCommand(a *app.App) *cobra.Command {
 				}
 				members = append(members, who.String())
 			}
-			if with.Assembly, err = app.NewFounding(members, quickDays); err != nil {
+			var moved *app.CarriedAssembly
+			if with.Carried != nil {
+				moved = with.Carried.Assembly
+			}
+			if with.Assembly, err = app.NewFounding(members, quickDays, moved); err != nil {
 				return err
 			}
 			genesis, err := a.WorkshopGenesis(chainID, when, cards, with)
@@ -181,6 +186,9 @@ func genesisCommand(a *app.App) *cobra.Command {
 			cmd.Printf("%s\nvalidators %d\n", chainID, len(cards))
 			if with.Carried != nil {
 				cmd.Printf("carried from %s: %d worlds, %d licences\n", with.Carried.ChainID, len(with.Carried.Worlds), len(with.Carried.Licences))
+				if moved != nil {
+					cmd.Printf("and its Assembly: %d members, %d verdicts of juries\n", len(moved.Members), len(moved.Facts))
+				}
 			}
 			cmd.Printf("sha256 %x\n", sha256.Sum256(data))
 			return nil
@@ -188,7 +196,7 @@ func genesisCommand(a *app.App) *cobra.Command {
 	}
 	cmd.Flags().StringVar(&chainID, "chain-id", "dukat-workshop-1", "the chain's name; every new genesis needs a new one")
 	cmd.Flags().BoolVar(&quickDays, "quick-days", false, "one of the Assembly's days lasts a minute, to practise votes")
-	cmd.Flags().StringVar(&carryPath, "carry", "", "the worlds and licences that \"workshop carry\" wrote on the chain before")
+	cmd.Flags().StringVar(&carryPath, "carry", "", "what \"workshop carry\" wrote on the chain before")
 	cmd.Flags().StringVar(&at, "time", "", "when the chain starts, in UTC")
 	_ = cmd.MarkFlagRequired("time")
 	return cmd
@@ -197,8 +205,8 @@ func genesisCommand(a *app.App) *cobra.Command {
 func carryCommand() *cobra.Command {
 	return &cobra.Command{
 		Use:   "carry",
-		Short: "Print the worlds and licences of this stopped node, for a new chain",
-		Long: "Stop the node first. Coins, stake, members and votes stay behind. Every node of a chain that stopped\n" +
+		Short: "Print what moves from this stopped node to a new chain: worlds, licences, members, rules and verdicts",
+		Long: "Stop the node first. Coins, stake, open votes and open cases stay behind. Every node of a chain that stopped\n" +
 			"at the same block prints the same bytes, so the operators can compare a checksum.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {

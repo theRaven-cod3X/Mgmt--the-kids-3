@@ -94,7 +94,7 @@ An adult sign-in and a wallet challenge establish different facts. Neither alone
 | Charter change or ending the DAO | 20% each round | At least two thirds in both votes, at least 30 days apart |
 | Recall or censure | 20% | At least two thirds |
 
-Abstentions count toward turnout only. The draft protects election, recall and censure ballots. Its jury process, full activity checks and Senate elections still need implementation in the contract trial.
+Abstentions count toward turnout only. The draft protects election, recall and censure ballots. Juries work in [our own chain's program](../tools/dukat-chain/README.md#juries), not in the trial on Neutron. Full activity checks and Senate elections still need implementation.
 
 ## A fact about a world
 
