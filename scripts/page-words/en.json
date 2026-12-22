@@ -6190,7 +6190,10 @@
   "playground/stations.js",
   "playground/teens.js"
  ],
- "You said {0}. {1}: {2}{3}. Right so far: {4} of {5}. Watch it happen.": [
+ "You said {0}. {1}: {2} ({3}). Right so far: {4} of {5}. Watch it happen.": [
+  "playground/teens.js"
+ ],
+ "You said {0}. {1}: {2}. Right so far: {4} of {5}. Watch it happen.": [
   "playground/teens.js"
  ],
  "Station {0}, the {1}{2}{3}": [
@@ -6742,5 +6745,62 @@
  ],
  "Pip’s books, Maya’s and Tayo’s books and the DAO’s book": [
   "crossroads/map.html"
+ ],
+ "Rose": [
+  "playground/youth-arcade.js"
+ ],
+ "Drop": [
+  "playground/youth-arcade.js"
+ ],
+ "Leaf": [
+  "playground/youth-arcade.js"
+ ],
+ "Star": [
+  "playground/youth-arcade.js"
+ ],
+ "Sun": [
+  "playground/youth-arcade.js"
+ ],
+ "Lane": [
+  "playground/youth-arcade.js"
+ ],
+ "Flip": [
+  "playground/youth-arcade.js"
+ ],
+ "Heart": [
+  "playground/youth-arcade.js"
+ ],
+ "A gift is on its way": [
+  "playground/youth-arcade.js"
+ ],
+ "Planet Earth": [
+  "playground/youth-arcade.js"
+ ],
+ "Aim": [
+  "playground/youth-arcade.js"
+ ],
+ "Power": [
+  "playground/youth-arcade.js"
+ ],
+ "Launch": [
+  "playground/youth-arcade.js"
+ ],
+ "Target": [
+  "playground/youth-arcade.js"
+ ],
+ "Gravity": [
+  "playground/youth-arcade.js"
+ ],
+ "alive": [
+  "playground/youth-arcade.js"
+ ],
+ "empty": [
+  "playground/youth-arcade.js"
+ ],
+ "Generation {g}: {n} cells alive.": [
+  "playground/youth-arcade.js"
+ ],
+ "Game {0}": [
+  "playground/youth-arcade.js"
  ]
 }

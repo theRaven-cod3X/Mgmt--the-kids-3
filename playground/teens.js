@@ -100,7 +100,7 @@ function prophesy(saysAlive) {
   const end = settle(cells, SIZE, CAP);
   const right = saysAlive === end.alive;
   score.all++; if (right) score.right++;
-  verdict.textContent = `You said ${saysAlive ? 'life goes on' : 'it dies out'}. ${right ? 'You were right' : 'Not this time'}: ${ENDING[end.ending]}${end.ending === 'restless' ? '' : ` after ${end.generations} ${end.generations === 1 ? 'generation' : 'generations'}`}. Right so far: ${score.right} of ${score.all}. Watch it happen.`;
+  verdict.textContent = `You said ${saysAlive ? 'life goes on' : 'it dies out'}. ${right ? 'You were right' : 'Not this time'}: ${ENDING[end.ending]}${end.ending === 'restless' ? '' : ` (after ${end.generations} ${end.generations === 1 ? 'generation' : 'generations'})`}. Right so far: ${score.right} of ${score.all}. Watch it happen.`;
   board.set(cells);
   board.play();
 }

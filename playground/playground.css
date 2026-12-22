@@ -969,3 +969,13 @@ body.rv.rv[data-place] .place-card::after { border-color: var(--pl-hue); }
   body.rv.rv[data-page="ideas"] .window-make .first-step .btn { width: 100%; min-height: 48px; }
 }
 #play { scroll-margin-bottom: 8px; }
+
+/* The workshop on a wide screen: the twelve stations keep the whole row, with the chosen puzzle beside them, so
+   picking a station and reading it need no scroll. */
+@media (min-width: 64rem) {
+  .teens .play-pair > [aria-labelledby="stations-title"] { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; align-items: start; }
+  .teens .play-pair > [aria-labelledby="stations-title"] > * { grid-column: 1; }
+  .teens .play-pair > [aria-labelledby="stations-title"] > .goal { grid-column: 2; grid-row: 1 / span 6; position: sticky; top: calc(var(--vn-top, 0px) + 14px); margin-top: 0; }
+  .teens .play-pair > section:has(> #workshop-guide) { grid-column: 1 / -1; }
+  .teens #workshop-guide > :not(summary) { max-width: 70ch; }
+}
