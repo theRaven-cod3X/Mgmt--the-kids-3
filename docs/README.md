@@ -7,7 +7,7 @@ If you want to draw a world, start at [How to play](../README.md). If you are re
 | Step | Question | Open next |
 | --- | --- | --- |
 | 01 · Wallets | Who controls this address? | [Compare a role, address, chain and proof](../tools/wallets/README.md). Check [custody](WALLETS.md) separately. |
-| 02 · Testnet | What can we rehearse without value? | Start with the [local fixtures](TESTNET.md). Compare the [five contracts](../contracts/README.md) and [verify an unsigned plan](NEUTRON.md#verify-the-unsigned-files-offline) if the reviewed inputs are available. |
+| 02 · Testnet | What can we rehearse without value? | Start with the [local fixtures](TESTNET.md). On a practice chain, [make a wallet and vote](PRACTICE-WALLET.md) with test coins. Compare the [five contracts](../contracts/README.md) and [verify an unsigned plan](NEUTRON.md#verify-the-unsigned-files-offline) if the reviewed inputs are available. |
 | 03 · Bridge | Is every obligation covered? | [Count six cards once](../bridge/README.md#count-six-cards-once) and check what a [paused route](BRIDGE.md) still owes. |
 | 04 · DAO | Who decides? | Try the [caption proposal](DAO.md#a-worked-example). Compare the [Charter](CHARTER.md) with the [chain plan](CHAIN.md). |
 | 05 · DAO review | What is still unproven? | Check the [review register](../meta/analysis/DAO-REVIEW.md) and [release approval](CHANGES-BY-VOTE.md). Which decision needs a human? |

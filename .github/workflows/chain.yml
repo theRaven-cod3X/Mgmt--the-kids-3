@@ -52,7 +52,7 @@ jobs:
           mkdir "$RUNNER_TEMP/old"
           "$RUNNER_TEMP/earlier/tools/dukat-chain/build.sh" "$RUNNER_TEMP/old/dukatd"
           cd "$RUNNER_TEMP/old" && sha256sum --check "$RUNNER_TEMP/earlier/tools/dukat-chain/dukatd.sha256"
-      - name: Rehearse one validator, four, a signing device, a lost server and the move from an earlier program
+      - name: Rehearse one validator, four, a signing device, a lost server, a wallet and the move from an earlier program
         run: PROGRAM="$PWD/finished/dukatd" OLD_PROGRAM="$RUNNER_TEMP/old/dukatd" go test -mod=readonly -v ./rehearse
         working-directory: tools/dukat-chain
       - name: Rehearse four machines and cut lines between them

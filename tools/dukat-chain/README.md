@@ -8,7 +8,8 @@ This is the program a validator runs. It uses the Cosmos SDK 0.55.2 and CometBFT
 | `mining/` | Games against Pip as transactions, worlds as NFTs, and the work of growing them ([the guide](../../docs/LIFE-MINING.md)) |
 | `app/` | How the modules fit together, the workshop's genesis and the Assembly's compiled contracts |
 | `cmd/dukatd/` | The commands |
-| `rehearse/` | One validator, then four, then a signing device and a lost server, as real processes on 127.0.0.1 |
+| `cmd/dukat-wallet/` | A second program, for a person's own computer: wallets in the terminal and a page for Keplr. [Its guide](../../docs/PRACTICE-WALLET.md) |
+| `rehearse/` | One validator, then four, then a signing device, a lost server and a wallet, as real processes on 127.0.0.1 |
 | `proto/` | The messages. `generate.sh` turns them into `dukat/dukat.pb.go` and `mining/mining.pb.go` |
 
 ## Where each rule lives
@@ -104,7 +105,7 @@ dukatd query wasm list-contract-by-code 2                                   # 1 
 dukatd query wasm contract-state smart ADDRESS '{"proposals":{}}'
 ```
 
-`dukatd` cannot sign a proposal or a vote, because it holds no wallet key. There is no page for that yet either: it has to be signed with a wallet's own tools and sent with `broadcast`.
+`dukatd` cannot sign a proposal or a vote, because it holds no wallet key. `dukat-wallet` does both, in the terminal or with Keplr, and [its guide](../../docs/PRACTICE-WALLET.md) shows how.
 
 ## Juries
 
@@ -127,7 +128,7 @@ dukatd query wasm contract-state smart JURY '{"cases":{}}'     # each case names
 curl https://api.drand.sh/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/ROUND
 ```
 
-The `signature` in the answer, turned from hex into base64, goes into `{"draw":{"case":1,"signature":"..."}}`.
+The `signature` in the answer, turned from hex into base64, goes into `{"draw":{"case":1,"signature":"..."}}`. [`dukat-wallet jury draw`](../../docs/PRACTICE-WALLET.md#ask-a-jury) and its page do both steps.
 
 **For the Assembly to confirm**, because the Charter does not say it: silence counts for neither side, so a jury that stays away makes any reviewed proposal a change to the Charter; each proposal can be reviewed once before its vote and once after; the ten minutes; and the smallest jury of nine.
 
@@ -150,7 +151,6 @@ Coins, stake, open votes, open cases, approved code and open training tasks stay
 
 ## Known limits
 
-- There is no page to propose and vote with a wallet on this chain yet.
 - A workshop's first licences come from the genesis, not from a vote.
 - An operator who bonded exactly 1,000 dukáty and was jailed for staying away first has to add the 0.01% it lost. Bonding a little more avoids this.
 - In a network of exactly four, a recalled validator stays until a fifth licensed one works.
@@ -170,4 +170,4 @@ Coins, stake, open votes, open cases, approved code and open training tasks stay
 
 The scan below reads Go code only. The library that runs contracts is compiled Rust from the CosmWasm project, and new versions of it have to be followed by hand.
 
-`./known-flaws.sh` looks up everything the program can reach in Go's list of known flaws, and any flaw fails. It accepts one: `GO-2026-5932`, an unmaintained package with no fixed version, which the Cosmos SDK uses to write exported wallet keys as text. `dukatd` has no command that holds or exports a wallet key. The exception covers that text format only, and goes when the SDK stops using it.
+`./known-flaws.sh` looks up everything the program can reach in Go's list of known flaws, and any flaw fails. It accepts one: `GO-2026-5932`, an unmaintained package with no fixed version, which the Cosmos SDK uses to write exported wallet keys as text. `dukatd` holds no wallet key, and `dukat-wallet` has no command that exports one. The exception covers that text format only, and goes when the SDK stops using it.
