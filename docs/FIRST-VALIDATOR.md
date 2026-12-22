@@ -15,7 +15,7 @@ The dukát chain has no miners. It uses **proof of stake**: a validator puts dow
 | Fees | In the program and tested: a base fee that rises and falls with demand and is burned. An ordinary payment costs about 0.0001 dukát |
 | The signing key on a device of its own | Built and rehearsed on one computer, with [its own short guide](../tools/dukat-chain/README.md#a-signing-device). This workshop does not need it |
 | A server that is lost | Rehearsed: a new one takes a snapshot from the others and signs again with the same device |
-| A public testnet | **Not ready.** It needs four validators on four machines run by four people, and doors opened between them |
+| A public testnet | **Not ready.** [The setup for four machines](#from-one-to-four) is built and rehearsed. It needs three more people with machines of their own, and the program with the Assembly's contracts after a review |
 | The DAO's votes, juries and treasury on this chain | **Not ready.** The members, the Assembly and the treasury's timelock run in a second build of the program, [for tests only](../tools/dukat-chain/README.md#with-contracts). The workshop's program runs no contracts. Juries are not built |
 | Granting a licence by vote while the chain runs | In the program and tested: grant, confirm, take back, and the count of jails that calls for a recall. Only the build with the Assembly's contracts can send these decisions. In this workshop licences come from the genesis |
 | Paying for AI training (proof of learning) | In the program and tested: tasks, sealed results, an auditor, equal pay. **It waits for two things**: the Assembly's member list, and dukáty in the contributor pool, which starts empty |
@@ -109,10 +109,33 @@ The key sits in a file here because nothing of value is behind it. Before the ch
 
 ## From one to four
 
-1. Three more people, each with their own machine, get a licence by the Assembly's vote.
-2. Each builds the same program, compares the same checksum and sends only their public card.
-3. Everyone writes the genesis from the same four cards and compares its checksum. It has a new chain ID, such as `dukat-workshop-2`.
-4. The machines open one port to each other. This installer keeps that door shut, so that step gets its own reviewed change.
+The setup for this is ready and was rehearsed on four stand-in servers. It needs three more people, each with their own machine, and a licence for each by the Assembly's vote. It is still a workshop with test coins, under a new chain ID. The Assembly's contracts are not in it.
+
+1. **Everyone** does steps 1 and 2 above and compares the checksum. On the project's server, first stop the workshop of one and put it aside, key included. It never runs again:
+
+   ```sh
+   bash deploy/dukat-node.sh stop
+   mv /var/lib/dukat /var/lib/dukat-workshop-1
+   ```
+
+2. **Everyone** makes a card, with the machine's own public IP address at the end, and sends the card to the others. Everything on it is public, the address included.
+
+   ```sh
+   bash deploy/dukat-node.sh card "Name" cosmos1... 203.0.113.7
+   ```
+
+3. Agree on a start time in UTC and on the order of the cards. **Everyone** runs this with the same four files in the same order:
+
+   ```sh
+   CHAIN_ID=dukat-workshop-2 bash deploy/dukat-node.sh join 2027-01-10T12:00:00Z card-1.json card-2.json card-3.json card-4.json
+   ```
+
+   *What you should see:* a line that starts with `sha256`. Read it to each other. If one differs, nobody starts.
+
+4. If the machine has a firewall, let in the three addresses that `join` prints, on port 26656 only. The script does not touch the firewall. On the project's server that is a change to `ufw`, so take a snapshot first.
+5. **Everyone** starts: `bash deploy/dukat-node.sh start`. The first ones wait for the others. `status` shows how many are connected.
+
+Each node speaks to the validators on the cards and to nobody else. systemd holds it to their addresses, and the program turns away any node whose ID is on no card. If a validator's address changes, everyone needs its new one, so use fixed addresses.
 
 With four, the chain goes on when one stops. With two gone it waits, and continues when one comes back.
 
