@@ -6121,42 +6121,6 @@
   "playground/teens.html",
   "playground/teens.js"
  ],
- "Station 01, the Rat": [
-  "playground/teens.html"
- ],
- "Station 02, the Ox": [
-  "playground/teens.html"
- ],
- "Station 03, the Tiger": [
-  "playground/teens.html"
- ],
- "Station 04, the Rabbit": [
-  "playground/teens.html"
- ],
- "Station 05, the Dragon": [
-  "playground/teens.html"
- ],
- "Station 06, the Snake, where Pip is now": [
-  "playground/teens.html"
- ],
- "Station 07, the Horse": [
-  "playground/teens.html"
- ],
- "Station 08, the Goat": [
-  "playground/teens.html"
- ],
- "Station 09, the Monkey": [
-  "playground/teens.html"
- ],
- "Station 10, the Rooster": [
-  "playground/teens.html"
- ],
- "Station 11, the Dog": [
-  "playground/teens.html"
- ],
- "Station 12, the Pig": [
-  "playground/teens.html"
- ],
  "The riddle of the Sphinx.": [
   "playground/teens.html"
  ],
@@ -6190,9 +6154,6 @@
  ],
  "Draw something first, or pick a pattern.": [
   "playground/stations.js",
-  "playground/teens.js"
- ],
- "Station {0}, the {1}{2}{3}": [
   "playground/teens.js"
  ],
  "Station {0}: the {1} {2}": [

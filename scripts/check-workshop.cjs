@@ -144,6 +144,9 @@ async function check(browser, width, height) {
   const { page, phone, errors } = await openToy(browser, width, height);
   await page.locator('[data-jump="stations-title"]').press('Enter');
   assert.equal(await page.locator('#stations-title:focus').count(), 1);
+  // Voice control finds a button by the words on it, so each station's spoken name is its visible one.
+  assert.equal(await page.getByRole('button', { name: '01 Rat', exact: true }).count(), 1);
+  assert.equal(await page.getByRole('button', { name: '06 Snake Pip is here', exact: true }).count(), 1);
   await page.locator('#stations .station').nth(1).press('Enter');
   assert.equal(await page.locator('#goal-title:focus').count(), 1);
   assert.equal(await page.locator('#station-task').textContent(), await page.locator('#goal-task').textContent());
