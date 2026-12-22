@@ -86,10 +86,14 @@ func (p *proposal) actions() ([]object, error) {
 	return nil, fmt.Errorf("%q is not something a proposal here can do", p.Action)
 }
 
-// messages writes everything one intent sends. Only a world with a history needs more than one message.
+// messages writes everything one intent sends. Only a world with a history, and a validator that returns, need more
+// than one message.
 func (c *chain) messages(ctx context.Context, from sdk.AccAddress, in intent) ([]sdk.Msg, error) {
 	if in.Do == "bring_world" {
 		return c.bring(ctx, from, in.File)
+	}
+	if in.Do == "return" {
+		return c.comeBack(ctx, from)
 	}
 	msg, err := c.message(ctx, from, in)
 	return []sdk.Msg{msg}, err
@@ -180,6 +184,7 @@ type validatorView struct {
 	Mine       string `json:"mine,omitempty"`
 	Rewards    string `json:"rewards,omitempty"`
 	Jailed     bool   `json:"jailed,omitempty"`
+	Standing   string `json:"standing,omitempty"` // of a jailed one: why, and until when
 }
 
 type leavingView struct {
@@ -320,9 +325,17 @@ func (c *chain) lookAtStake(ctx context.Context, who sdk.AccAddress, v *view) er
 		return err
 	}
 	for _, x := range all.Validators {
+		standing := ""
+		if x.Jailed {
+			j, err := c.jailOf(ctx, x)
+			if err != nil {
+				return err
+			}
+			standing = j.String()
+		}
 		v.Validators = append(v.Validators, validatorView{Operator: x.OperatorAddress, Name: x.Description.Moniker, Stake: inDukaty(x.Tokens),
 			Commission: strings.TrimSuffix(strings.TrimRight(x.Commission.Rate.MulInt64(100).String(), "0"), "."),
-			Mine:       mine[x.OperatorAddress], Rewards: rewards[x.OperatorAddress], Jailed: x.Jailed})
+			Mine:       mine[x.OperatorAddress], Rewards: rewards[x.OperatorAddress], Jailed: x.Jailed, Standing: standing})
 	}
 	return nil
 }

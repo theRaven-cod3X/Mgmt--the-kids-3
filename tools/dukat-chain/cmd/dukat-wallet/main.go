@@ -99,6 +99,22 @@ func rootCommand() *cobra.Command {
 		}
 		return p.do(ctx, a[0], intent{Do: "collect", Validator: v.Operator}, "Collect the rewards from "+v.Name)
 	})
+	add("return WALLET", "Put your validator back to work after it stayed away", one, func(ctx context.Context, a []string) error {
+		// The words need the messages, which say how much stake is missing. What is signed is written anew after that.
+		who, err := find(p.dir, a[0])
+		if err != nil {
+			return err
+		}
+		c, err := dial(ctx, p.node)
+		if err != nil {
+			return err
+		}
+		msgs, err := c.comeBack(ctx, who)
+		if err != nil {
+			return err
+		}
+		return p.do(ctx, a[0], intent{Do: "return"}, comeBackWords(msgs))
+	})
 	add("proposals", "Show what the Assembly decides", cobra.NoArgs, func(ctx context.Context, _ []string) error { return p.proposals(ctx) })
 	p.addPropose(add)
 	numbered := func(use, short, do, words string) {
@@ -240,9 +256,9 @@ func (p *program) validators(ctx context.Context) error {
 		return err
 	}
 	return table(func(row func(...string)) {
-		row("NAME", "STAKE", "COMMISSION", "ADDRESS")
+		row("NAME", "STAKE", "COMMISSION", "ADDRESS", "")
 		for _, x := range v.Validators {
-			row(x.Name, x.Stake, x.Commission+"%", x.Operator)
+			row(x.Name, x.Stake, x.Commission+"%", x.Operator, x.Standing)
 		}
 	})
 }

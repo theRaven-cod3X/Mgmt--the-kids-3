@@ -61,6 +61,7 @@ dukat-wallet balance my-first
 dukat-wallet send my-first dukat1... 12.5
 dukat-wallet stake my-first 5              # "unstake" takes it back; it is free after 21 days
 dukat-wallet collect my-first              # the rewards of the stake
+dukat-wallet validators                    # who secures the chain, and who is in jail
 ```
 
 Before anything is sent you see what it does and what it costs, and type `yes`. `dukat-wallet --help` lists every command.

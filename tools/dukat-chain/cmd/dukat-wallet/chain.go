@@ -31,6 +31,7 @@ import (
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
 	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
 	distrtypes "github.com/cosmos/cosmos-sdk/x/distribution/types"
+	slashingtypes "github.com/cosmos/cosmos-sdk/x/slashing/types"
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 	txsigning "github.com/cosmos/cosmos-sdk/x/tx/signing"
 
@@ -77,6 +78,7 @@ func language() (codec.Codec, client.TxConfig, types.InterfaceRegistry, error) {
 	banktypes.RegisterInterfaces(registry)
 	stakingtypes.RegisterInterfaces(registry)
 	distrtypes.RegisterInterfaces(registry)
+	slashingtypes.RegisterInterfaces(registry)
 	wasmtypes.RegisterInterfaces(registry)
 	dukat.AppModule{}.RegisterInterfaces(registry)
 	mining.AppModule{}.RegisterInterfaces(registry)

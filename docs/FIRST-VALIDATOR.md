@@ -144,7 +144,7 @@ The new program reads a copy of the old folder, which stays as it is. `carry` wr
 
 ## Two rules about the signing key
 
-1. **Never copy `/var/lib/dukat` to a second machine.** Two nodes with one key sign twice. On a real chain that costs 5% of the stake and the licence, for good.
+1. **Never copy `/var/lib/dukat` to a second machine.** Two nodes with one key sign twice. That costs 5% of the stake and the licence, for good. In a rehearsal with five validators the others caught it within seconds.
 2. **On a network of four, never go back to an older snapshot of the server, or a backup, with the node on it.** The node would forget what it already signed. In this workshop of one it does no harm.
 
 The key sits in a file here because nothing of value is behind it. Before the chain carries value it belongs on [a separate signing device](../tools/dukat-chain/README.md#a-signing-device), as the Charter says.
@@ -180,5 +180,22 @@ The setup for this is ready and was rehearsed on four stand-in servers. It needs
 Each node speaks to the validators on the cards and to nobody else. systemd holds it to their addresses, and the program turns away any node whose ID is on no card. If a validator's address changes, everyone needs its new one, so use fixed addresses.
 
 With four, the chain goes on when one stops. With two gone it waits, and continues when one comes back.
+
+### When a validator was away
+
+A validator that misses more than 9,500 of the last 10,000 blocks is put in jail: it loses 0.01% of its stake and signs nothing for at least ten minutes. It does not come back by itself. `dukat-wallet validators` shows who is in jail and from when they may return.
+
+1. Repair the machine, start the node, and wait until it has every block.
+2. The operator puts it back to work with the wallet whose address is on the card:
+
+   ```sh
+   dukat-wallet return my-first
+   ```
+
+   The chain lets nobody back with less than the full 1,000 dukáty of their own. The command stakes what the jail took, 0.1 dukát, in the same transaction.
+
+*What you should see:* `dukat-wallet validators` shows no note beside the name any more. The validator counts again two blocks later, so wait for those before another machine is stopped.
+
+A validator that signed two different blocks never returns, with this command or any other.
 
 [Back to the rehearsal guide](VALIDATOR-REHEARSAL.md) · [The chain's design](CHAIN.md) · [The program](../tools/dukat-chain/README.md)
