@@ -364,3 +364,7 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - Do not add `MemoryDenyWriteExecute` to the service: a JSON library makes machine code at start and the node dies. A validator put straight into a genesis needs its own slashing signing info, or the chain stops at block 3.
 - `tools/worldchain` had kept the old limits of 33, 66 and 132 generations after the game moved to 24, 48 and 96. The Chain workflow now runs its parity test.
 - `docs/CHAIN.md` still says the software is to be built. Changing it makes a new DAO book edition, so that waits for the owner.
+- Fees: a base fee moves with how full the blocks are and is burned, in `dukat/fee.go`. The block gas limit is checked in the ante handler. `TOKENOMICS.md` still names `cosmos/evm` for this, and waits for a book edition too.
+- `dukatd signer` keeps the signing key on a second machine. It redials by itself: CometBFT's own server spins after the node restarts.
+- Four machines: `card` and `join` in the script. A closed network, only the nodes on the cards. The rehearsal with cut lines needs root: `DUKAT_MACHINES=1`, see the README.
+- A chain never changes to another version of the program. The script stores the checksum beside the genesis, and `build` and `start` refuse a different one.
