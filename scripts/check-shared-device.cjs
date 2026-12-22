@@ -134,14 +134,14 @@ async function check(browser) {
     await view.getByText('Paused', { exact: true }).waitFor();
     const before = await page.evaluate(async () => (await import('./store.js')).store.current().games.length);
     await page.locator('.top .user .lang-menu summary').click();
-    await page.locator('.top .user .lang-list a[href="#language"]').click();
+    await page.locator('.top .user .lang-menu[open] a[href="#language"], .language-overlay .lingo-browse').click();
     await view.locator('dialog[open] [data-group="Slavic"]').click();
     await view.locator('dialog[open] [data-language="sk"]').click();
     await page.locator('html[lang=sk]').waitFor(); // the language arrives first
     assert.equal(new URL(page.url()).hash, '#play');
     assert.equal(await view.locator('.run-stats').count(), 1);
     await page.locator('.top .user .lang-menu summary').click();
-    await page.locator('.top .user .lang-list button[lang="en"]').click();
+    await page.locator('.top .user .lang-menu[open] button[lang="en"], .language-overlay [data-language="en"]').click();
     await view.getByText('Paused', { exact: true }).waitFor();
     assert.equal(await page.evaluate(async () => (await import('./store.js')).store.current().games.length), before);
     // Resume and open a language group before the next timer tick. The world may
@@ -149,7 +149,7 @@ async function check(browser) {
     await page.evaluate(() => {
       document.querySelector('#hud .playpad').click();
       document.querySelector('.top .user .lang-menu summary').click();
-      document.querySelector('.top .user .lang-list a[href="#language"]').click();
+      document.querySelector('.top .user .lang-menu[open] a[href="#language"], .language-overlay .lingo-browse').click();
       document.querySelector('.language-overlay [data-group="Slavic"]').click();
     });
     await view.locator('.round-outcome').waitFor();

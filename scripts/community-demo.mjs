@@ -114,7 +114,8 @@ const views = (kind, topics) => {
     : `<details class="views">
   <summary>${title}</summary>`;
   return `${trigger}
-  <div class="views-panel"${topics ? ' id="reading-views" popover="auto"' : ''}>
+  <div class="views-panel"${topics ? ' id="reading-views" popover="auto"' : ''}>${topics ? `
+    <button type="button" class="views-close" popovertarget="reading-views" popovertargetaction="hide" aria-label="Close"><span aria-hidden="true">✕</span></button>` : ''}
     <h2>Who’s looking?</h2>
     <p>These pages are for adults, 18 and over. Switch the view, and Pip takes you to the matching page:</p>
     <ul>

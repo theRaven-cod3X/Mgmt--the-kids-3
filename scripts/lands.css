@@ -42,7 +42,8 @@ BODY .btn.arrow.next:not(.locked) { background: #1F7A45; color: #FFF; }
 BODY :is(.btn, .toy-stop, .quiet-link, .go-on, .entrance-go, .h-start):focus-visible { outline: 3px solid currentColor; outline-offset: -7px; }
 
 /* These small words can stand on the sky, which is stronger than the ground: a step towards the page's own ink. */
-BODY :is(.h-kicker, .m-kicker, .kicker) { display: block; color: color-mix(in srgb, var(--pl-hue) 75%, var(--pl-word)); text-align: center; }
+BODY :is(.h-kicker, .m-kicker, .kicker) { display: block; color: color-mix(in srgb, var(--pl-hue) 75%, var(--pl-word)); }
+BODY:where(:has(.pl-land)) :is(.h-kicker, .m-kicker, .kicker) { text-align: center; }
 BODY :is(.lead, .says, .shop-lead, .a-intro) { max-width: 46ch; color: var(--pl-quiet); font-size: 1.1rem; font-style: normal; line-height: 1.5; text-wrap: pretty; }
 BODY :is(.season, .now-strip p, .vn-note) { color: var(--pl-quiet); }
 @media (min-width: 900px) { BODY:has(.pl-land) :is(.lead, .says, .shop-lead, .a-intro, .m-hello, .entrance) { margin-inline: auto; text-align: center; } BODY:has(.pl-land) .h-start { display: flex; width: max-content; margin-inline: auto; } }
@@ -68,6 +69,33 @@ BODY :is(.vn-stopbar, .pip-sites, .vn-hud) :is(a, button):focus-visible { outlin
   BODY .pip-sites.pip-sites > :is(a:not([aria-current]), button) { color: var(--pl-dock-word); } BODY .pip-sites.pip-sites > :is(a:not([aria-current]), button) svg { stroke: var(--pl-go); }
 }
 BODY :is(.foot, .j-foot, .codes-foot, .demo-foot, #foot) { border: 0; background: var(--pl-dots) 0 0 / 100% 4px no-repeat; color: var(--pl-quiet); }
+
+/* Under a floating dock the page fades into its ground, so no half line of text shows below the bar. */
+@media screen and (max-width: 639px) and (min-height: 481px) {
+  BODY:has(nav.pip-sites) { --places-bar: calc(76px + env(safe-area-inset-bottom)); }
+  BODY:is(:has(nav.pip-sites), .has-shell)::before { content: ""; position: fixed; z-index: 29; inset: auto 0 0; height: calc(88px + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--pl-ground) 62%, transparent); pointer-events: none; }
+}
+@media screen and (max-height: 480px) and (max-width: 1179px) {
+  BODY.has-shell::before { content: ""; position: fixed; z-index: 29; inset: auto 0 0; height: calc(70px + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--pl-ground) 62%, transparent); pointer-events: none; }
+}
+
+/* Pip's help and a question are screens of the same place: its ground, its raised pieces, its letters. */
+BODY .pip-help-dialog.pip-help-dialog, BODY dialog#new-circle { --help-card: var(--pl-ground); border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-ground); color: var(--pl-word); box-shadow: none; }
+BODY .pip-help-dialog :is(.pip-help-says, .pip-help-game, .pip-help-way) { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); }
+BODY .pip-help-dialog :is(a, button):is(.pip-help-game, .pip-help-way):hover { background: color-mix(in srgb, var(--pl-raise) 82%, var(--pl-hue)); }
+BODY .pip-help-dialog :is(.pip-help-game, .pip-help-way):is(.is-here, .is-later) { background: var(--pl-well); }
+BODY .pip-help-dialog .pip-help-words b { color: var(--pl-word); }
+BODY .pip-help-dialog :is(.pip-help-words small, .pip-help-words span, .pip-help-note, .pip-help-group-title) { color: var(--pl-quiet); }
+BODY .pip-help-dialog :is(.pip-help-head h2, .pip-help-part) { color: var(--pl-word); font-family: 'Berkshire Swash', Nunito, ui-rounded, system-ui, sans-serif; font-weight: 400; }
+BODY .pip-help-dialog :is(.pip-help-head h2, .pip-help-part):is(LANGS) { font-family: Nunito, ui-rounded, system-ui, sans-serif; font-weight: 800; }
+BODY .pip-help-dialog .pip-help-part { padding-bottom: 8px; background: var(--pl-dots) 0 100% / 100% 4px no-repeat; }
+BODY .pip-help-dialog :is(.pip-help-cells, .pip-help-way-cells) { border-radius: 0; background: #1B1446; } BODY .pip-help-dialog :is(.pip-help-cells, .pip-help-way-cells) rect { fill: #F5D547; }
+BODY .pip-help-dialog .pip-help-close.pip-help-close { border: 0; border-radius: 0; background: #A8324A; color: #FFF; box-shadow: 0 0 0 14px var(--pl-ground); }
+BODY .pip-help-dialog :is(.pip-help-game, .pip-help-way, .pip-help-close):focus-visible, BODY #new-circle button:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+BODY #new-circle h2 { font-family: 'Berkshire Swash', Nunito, ui-rounded, system-ui, sans-serif; font-weight: 400; } BODY #new-circle h2:is(LANGS) { font-family: Nunito, ui-rounded, system-ui, sans-serif; font-weight: 800; }
+BODY #new-circle button { min-height: 52px; border: 0; border-radius: 0; clip-path: var(--pl-steps); }
+BODY #new-circle #keep-round { background: var(--pl-go); color: var(--pl-deep); } BODY #new-circle #fresh-round { background: #A8324A; color: #FFF; }
+@media (max-width: 720px), (max-height: 480px) { BODY .pip-help-dialog.pip-help-dialog, BODY dialog#new-circle { clip-path: none; } }
 
 /* One opening for each page: the sky, then the land rises, then the title, then the words. */
 @media (prefers-reduced-motion: no-preference) {
