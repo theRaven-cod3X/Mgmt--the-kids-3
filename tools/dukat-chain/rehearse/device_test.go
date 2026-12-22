@@ -93,7 +93,9 @@ func (v *node) sync() (latest, earliest int64, hash string) {
 func TestSigningDeviceAndLostServer(t *testing.T) {
 	nodes := network(t, 4, 3)
 	for _, v := range nodes {
-		v.extra = []string{"DUKATD_STATE_SYNC_SNAPSHOT_INTERVAL=5"}
+		// With blocks this fast the usual two snapshots are gone within seconds, so a slow computer would ask for one
+		// that is no longer there. 0 keeps them all.
+		v.extra = []string{"DUKATD_STATE_SYNC_SNAPSHOT_INTERVAL=5", "DUKATD_STATE_SYNC_SNAPSHOT_KEEP_RECENT=0"}
 	}
 	last, d := nodes[3], nodes[3].device
 	t.Cleanup(func() {
