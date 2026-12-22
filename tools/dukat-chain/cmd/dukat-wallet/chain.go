@@ -36,6 +36,7 @@ import (
 	"github.com/cosmos/gogoproto/proto"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
 )
 
 const (
@@ -76,6 +77,7 @@ func language() (codec.Codec, client.TxConfig, types.InterfaceRegistry, error) {
 	stakingtypes.RegisterInterfaces(registry)
 	distrtypes.RegisterInterfaces(registry)
 	wasmtypes.RegisterInterfaces(registry)
+	mining.AppModule{}.RegisterInterfaces(registry)
 	c := codec.NewProtoCodec(registry)
 	return c, authtx.NewTxConfig(c, []signing.SignMode{signing.SignMode_SIGN_MODE_DIRECT}), registry, nil
 }

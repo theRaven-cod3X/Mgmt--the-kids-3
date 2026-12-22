@@ -9,7 +9,6 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
-	"sync"
 	"sync/atomic"
 	"time"
 
@@ -140,11 +139,12 @@ func mineCommand() *cobra.Command {
 			fmt.Fprintf(os.Stderr, "Looking for a %d by %d board that still develops after %d generations, for %s micro-dukáty.\n",
 				w.Round.Side, w.Round.Side, w.Round.Target, w.Round.Fee)
 			begin := time.Now()
-			nonce, tries, err := search(cmd.Context(), p, cpus)
+			var tries atomic.Uint64
+			nonce, err := p.Search(cmd.Context(), cpus, &tries)
 			if err != nil {
 				return err
 			}
-			fmt.Fprintf(os.Stderr, "Found %d after %d tries in %s.\n", nonce, tries, time.Since(begin).Round(time.Millisecond))
+			fmt.Fprintf(os.Stderr, "Found %d after %d tries in %s.\n", nonce, tries.Load(), time.Since(begin).Round(time.Millisecond))
 			// 600,000 covers storing the biggest board.
 			return printUnsigned(ctx, &mining.MsgSolveWorld{Solver: p.Solver, Id: w.Id, Revision: p.Revision, Target: p.Target, Nonce: nonce}, w.Round.Work/100+600_000)
 		},
@@ -152,32 +152,4 @@ func mineCommand() *cobra.Command {
 	cmd.Flags().IntVar(&cpus, "cpus", max(1, runtime.NumCPU()-1), "how many processors to use")
 	flags.AddQueryFlagsToCmd(cmd)
 	return cmd
-}
-
-// search tries 0, 1, 2 and so on until one is an answer.
-func search(ctx context.Context, p mining.Puzzle, cpus int) (nonce, tries uint64, err error) {
-	ctx, done := context.WithCancel(ctx)
-	defer done()
-	var next atomic.Uint64
-	found := make(chan uint64, max(1, cpus))
-	var all sync.WaitGroup
-	for range max(1, cpus) {
-		all.Add(1)
-		go func() {
-			defer all.Done()
-			for ctx.Err() == nil {
-				if n := next.Add(1) - 1; p.Try(n) {
-					found <- n
-					done()
-				}
-			}
-		}()
-	}
-	all.Wait()
-	select {
-	case n := <-found:
-		return n, next.Load(), nil
-	default:
-		return 0, next.Load(), ctx.Err()
-	}
 }

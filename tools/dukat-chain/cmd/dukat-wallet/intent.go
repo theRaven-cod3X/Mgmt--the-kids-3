@@ -29,6 +29,15 @@ type intent struct {
 	Choice    string    `json:"choice,omitempty"`    // vote
 	Proposal  *proposal `json:"proposal,omitempty"`
 	Matter    *matter   `json:"matter,omitempty"` // open_case (jury.go), where ID and Choice are a case's and a juror's
+
+	// In the game (game.go).
+	World  string `json:"world,omitempty"`  // the ID of a world
+	Small  string `json:"small,omitempty"`  // play: the 8 by 8 drawing, 0 or 1 for each square
+	Big    string `json:"big,omitempty"`    // play: the 16 by 16 drawing
+	Color  uint32 `json:"color,omitempty"`  // play: 1 red, 2 green, 3 blue
+	Guess  string `json:"guess,omitempty"`  // play: lives or dies
+	MaxFee string `json:"maxFee,omitempty"` // open_world: the fee the player saw, in millionths
+	Nonce  uint64 `json:"nonce,omitempty"`  // solve_world: the answer
 }
 
 type proposal struct {
@@ -147,7 +156,11 @@ func (c *chain) message(ctx context.Context, from sdk.AccAddress, in intent) (sd
 	case "carry_out":
 		return c.call(ctx, from, timelockCode, object{"execute": object{"id": in.ID}})
 	}
-	return c.juryMessage(ctx, from, in)
+	switch in.Do {
+	case "open_case", "draw", "answer", "close_case":
+		return c.juryMessage(ctx, from, in)
+	}
+	return c.gameMessage(ctx, from, in)
 }
 
 func (c *chain) call(ctx context.Context, from sdk.AccAddress, code uint64, msg object) (sdk.Msg, error) {

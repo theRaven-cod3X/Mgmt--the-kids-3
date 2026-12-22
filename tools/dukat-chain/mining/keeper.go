@@ -170,8 +170,8 @@ func coins(n math.Int) sdk.Coins { return sdk.NewCoins(sdk.NewCoin(dukat.Denom, 
 
 // ---------- Growing ----------
 
-// nextRound is what growing this world takes now.
-func nextRound(w World, r Rules) (Round, error) {
+// NextRound is what growing this world takes now.
+func NextRound(w World, r Rules) (Round, error) {
 	if w.Revision >= maxRevision {
 		return Round{}, sdkerrors.ErrInvalidRequest.Wrapf("this world has its biggest board, %d by %d", side(maxRevision), side(maxRevision))
 	}

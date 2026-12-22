@@ -25,6 +25,7 @@ import (
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
 )
 
 func TestMain(m *testing.M) {
@@ -287,12 +288,14 @@ func TestPageAnswersOnlyThisComputer(t *testing.T) {
 	require.Equal(t, 200, first.Code)
 	require.Contains(t, first.Header().Get("Content-Security-Policy"), "default-src 'none'")
 	require.Equal(t, 200, get("localhost:8119", "/page.js").Code)
+	require.Equal(t, 200, get(pageAt, "/game.html").Code)
 	require.Equal(t, http.StatusMisdirectedRequest, get("attacker.example:8119", "/").Code)
 	require.Equal(t, http.StatusForbidden, get(pageAt, "/api/look", "Origin", "https://attacker.example").Code)
 	w := get(pageAt, "/api/look", "Origin", "http://"+pageAt)
 	require.Equal(t, 400, w.Code)
 	require.Contains(t, w.Body.String(), "no node answers")
 	require.Equal(t, http.StatusNotFound, get(pageAt, "/api/send").Code, "a link cannot send")
+	require.Equal(t, http.StatusNotFound, get(pageAt, "/api/search").Code, "a link cannot make this computer work")
 }
 
 func TestKeplrMayReadBalances(t *testing.T) {
@@ -356,4 +359,30 @@ func TestNamesAndAddressesOnDisk(t *testing.T) {
 	require.Error(t, w.free("first"), "a wallet is never replaced")
 	require.Error(t, w.free("../first"))
 	require.NoError(t, w.free("second"))
+}
+
+// One search at a time, and only while its question is asked.
+func TestSearchEndsWithItsQuestion(t *testing.T) {
+	const chainID = "dukat-workshop-test"
+	// A world this small settles long before generation 100,000, so the search goes on until something ends it.
+	p := mining.Puzzle{Chain: chainID, World: "a", Head: "a", Solver: someone().String(), Revision: 1, Target: 100_000, Board: make([]byte, 32*32/8)}
+	asked := []worldView{{ID: "a", Asked: &growth{Target: p.Target}}}
+	m := &miner{}
+	require.Nil(t, m.look(chainID, asked))
+	m.start(p)
+	first := m.now
+	require.False(t, m.look(chainID, asked).Found)
+	m.start(p)
+	<-first.done
+	second := m.now
+	require.NotNil(t, m.look(chainID, asked))
+	require.Nil(t, m.look("dukat-workshop-other", asked), "another chain")
+	<-second.done
+	m.start(p)
+	require.Nil(t, m.look(chainID, []worldView{{ID: "a"}}), "the world has grown or its owner closed the request")
+	m.start(p)
+	third := m.now
+	m.end()
+	<-third.done
+	require.Nil(t, m.look(chainID, asked))
 }
