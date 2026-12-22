@@ -1,0 +1,439 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"strings"
+
+	wasmtypes "github.com/CosmWasm/wasmd/x/wasm/types"
+
+	sdk "github.com/cosmos/cosmos-sdk/types"
+	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
+	distrtypes "github.com/cosmos/cosmos-sdk/x/distribution/types"
+	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
+
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
+)
+
+// intent is one thing a person wants to do. The terminal and the page both write it, so both do exactly the same.
+type intent struct {
+	Do        string    `json:"do"`
+	To        string    `json:"to,omitempty"`        // send: who gets it
+	Amount    string    `json:"amount,omitempty"`    // send, stake, unstake: in dukáty
+	Validator string    `json:"validator,omitempty"` // stake, unstake
+	ID        uint64    `json:"id,omitempty"`        // of a proposal; for carry_out, its place in the timelock's list
+	Choice    string    `json:"choice,omitempty"`    // vote
+	Proposal  *proposal `json:"proposal,omitempty"`
+}
+
+type proposal struct {
+	Kind    string `json:"kind"` // ordinary or charter
+	Title   string `json:"title"`
+	Summary string `json:"summary"`
+	Link    string `json:"link,omitempty"`
+	// What the timelock does if the proposal passes. Without one it is a statement.
+	Action string `json:"action,omitempty"` // pay, add_member, remove_member or stake_treasury
+	Who    string `json:"who,omitempty"`
+	Amount string `json:"amount,omitempty"`
+}
+
+type object = map[string]any
+
+// actions writes the proposal's action the way contracts/dao-common reads it.
+func (p *proposal) actions() ([]object, error) {
+	switch p.Action {
+	case "":
+		return []object{}, nil
+	case "pay":
+		to, err := account(p.Who)
+		if err != nil {
+			return nil, err
+		}
+		n, err := amount(p.Amount)
+		if err != nil {
+			return nil, err
+		}
+		return []object{{"spend": object{"to": to.String(), "amount": object{"denom": n.Denom, "amount": n.Amount.String()}}}}, nil
+	case "add_member", "remove_member":
+		who, err := account(p.Who)
+		if err != nil {
+			return nil, err
+		}
+		add, remove := []string{who.String()}, []string{}
+		if p.Action == "remove_member" {
+			add, remove = remove, add
+		}
+		return []object{{"update_members": object{"add": add, "remove": remove}}}, nil
+	case "stake_treasury":
+		n, err := amount(p.Amount)
+		if err != nil {
+			return nil, err
+		}
+		return []object{{"stake_treasury": object{"amount": n.Amount.String()}}}, nil
+	}
+	return nil, fmt.Errorf("%q is not something a proposal here can do", p.Action)
+}
+
+// message writes the chain's message for an intent.
+func (c *chain) message(ctx context.Context, from sdk.AccAddress, in intent) (sdk.Msg, error) {
+	switch in.Do {
+	case "send":
+		to, err := account(in.To)
+		if err != nil {
+			return nil, err
+		}
+		n, err := amount(in.Amount)
+		if err != nil {
+			return nil, err
+		}
+		if to.Equals(from) {
+			return nil, errors.New("this is the same wallet")
+		}
+		return banktypes.NewMsgSend(from, to, sdk.NewCoins(n)), nil
+	case "stake", "unstake":
+		n, err := amount(in.Amount)
+		if err != nil {
+			return nil, err
+		}
+		if _, err := sdk.ValAddressFromBech32(in.Validator); err != nil {
+			return nil, errors.New("choose a validator")
+		}
+		if in.Do == "stake" {
+			return stakingtypes.NewMsgDelegate(from.String(), in.Validator, n), nil
+		}
+		return stakingtypes.NewMsgUndelegate(from.String(), in.Validator, n), nil
+	case "collect":
+		if _, err := sdk.ValAddressFromBech32(in.Validator); err != nil {
+			return nil, errors.New("choose a validator")
+		}
+		return distrtypes.NewMsgWithdrawDelegatorReward(from.String(), in.Validator), nil
+	case "propose":
+		p := in.Proposal
+		if p == nil || strings.TrimSpace(p.Title) == "" {
+			return nil, errors.New("a proposal needs a title")
+		}
+		if p.Kind != "ordinary" && p.Kind != "charter" {
+			return nil, errors.New("a proposal is an ordinary one, or a change to the Charter")
+		}
+		do, err := p.actions()
+		if err != nil {
+			return nil, err
+		}
+		var link any
+		if p.Link != "" {
+			link = p.Link
+		}
+		return c.call(ctx, from, assemblyCode, object{"propose": object{"kind": p.Kind, "title": p.Title, "summary": p.Summary, "link": link, "actions": do}})
+	case "endorse", "queue":
+		return c.call(ctx, from, assemblyCode, object{in.Do: object{"id": in.ID}})
+	case "vote":
+		if in.Choice != "yes" && in.Choice != "no" && in.Choice != "abstain" {
+			return nil, errors.New("a vote is yes, no or abstain")
+		}
+		return c.call(ctx, from, assemblyCode, object{"vote": object{"id": in.ID, "choice": in.Choice}})
+	case "carry_out":
+		return c.call(ctx, from, timelockCode, object{"execute": object{"id": in.ID}})
+	}
+	return nil, fmt.Errorf("%q is not something this program does", in.Do)
+}
+
+func (c *chain) call(ctx context.Context, from sdk.AccAddress, code uint64, msg object) (sdk.Msg, error) {
+	at, err := c.contract(ctx, code)
+	if err != nil {
+		return nil, err
+	}
+	data, err := json.Marshal(msg)
+	if err != nil {
+		return nil, err
+	}
+	return &wasmtypes.MsgExecuteContract{Sender: from.String(), Contract: at, Msg: data}, nil
+}
+
+// ---------- what the chain answers ----------
+
+type validatorView struct {
+	Operator   string `json:"operator"`
+	Name       string `json:"name"`
+	Stake      string `json:"stake"`
+	Commission string `json:"commission"` // in percent
+	Mine       string `json:"mine,omitempty"`
+	Rewards    string `json:"rewards,omitempty"`
+	Jailed     bool   `json:"jailed,omitempty"`
+}
+
+type leavingView struct {
+	Amount string `json:"amount"`
+	Until  int64  `json:"until"`
+}
+
+type round struct {
+	Opens      uint64  `json:"opens"`
+	Closes     uint64  `json:"closes"`
+	Electorate *uint64 `json:"electorate"`
+	Yes        uint64  `json:"yes"`
+	No         uint64  `json:"no"`
+	Abstain    uint64  `json:"abstain"`
+}
+
+type proposalView struct {
+	ID                 uint64            `json:"id"`
+	Kind               string            `json:"kind"`
+	Title              string            `json:"title"`
+	Summary            string            `json:"summary"`
+	Link               string            `json:"link,omitempty"`
+	Actions            []json.RawMessage `json:"actions"`
+	Proposer           string            `json:"proposer"`
+	Endorsements       uint64            `json:"endorsements"`
+	EndorsementsNeeded uint64            `json:"endorsements_needed"`
+	Rounds             []round           `json:"rounds"`
+	RawStatus          json.RawMessage   `json:"status,omitempty"`
+
+	State string       `json:"state"` // the contract's word for where it stands
+	Round uint8        `json:"round,omitempty"`
+	Mine  string       `json:"mine,omitempty"` // this wallet's ballot in the round that is open
+	Does  []string     `json:"does"`           // the actions in words
+	Wait  *waitingView `json:"wait,omitempty"`
+}
+
+// waitingView is a decision in the timelock.
+type waitingView struct {
+	ID         uint64 `json:"id"`
+	ProposalID uint64 `json:"proposal_id"`
+	ReadyAt    uint64 `json:"ready_at"`
+	Done       bool   `json:"done"`
+}
+
+type view struct {
+	ChainID  string `json:"chainId"`
+	Height   int64  `json:"height"`
+	Time     int64  `json:"time"`
+	GasPrice string `json:"gasPrice"` // for a million gas, in millionths
+
+	Address    string          `json:"address,omitempty"`
+	Balance    string          `json:"balance,omitempty"`
+	Staked     string          `json:"staked,omitempty"`
+	Leaving    []leavingView   `json:"leaving,omitempty"`
+	Member     bool            `json:"member"`
+	Votes      bool            `json:"votes"` // a member's vote counts only after some days
+	Founder    bool            `json:"founder"`
+	Founding   bool            `json:"founding"`
+	DaySeconds uint64          `json:"daySeconds"`
+	Members    uint64          `json:"members"`
+	Treasury   string          `json:"treasury"`
+	Validators []validatorView `json:"validators"`
+	Proposals  []proposalView  `json:"proposals"`
+}
+
+const pageOf = 50 // the most the contracts give at once
+
+// look reads everything the page and the terminal show. Without a wallet it reads what everyone can see.
+func (c *chain) look(ctx context.Context, who sdk.AccAddress) (*view, error) {
+	status, err := c.Client.Status(ctx)
+	if err != nil {
+		return nil, errors.New("the node does not answer")
+	}
+	price, err := c.gasPrice(ctx)
+	if err != nil {
+		return nil, plain(err)
+	}
+	v := &view{ChainID: c.ChainID, Height: status.SyncInfo.LatestBlockHeight, Time: status.SyncInfo.LatestBlockTime.Unix(),
+		GasPrice: price.String(), Validators: []validatorView{}, Proposals: []proposalView{}}
+	if err := c.lookAtStake(ctx, who, v); err != nil {
+		return nil, plain(err)
+	}
+	if err := c.lookAtAssembly(ctx, who, v); err != nil {
+		return nil, err
+	}
+	return v, nil
+}
+
+func (c *chain) balance(ctx context.Context, address string) (sdk.Coin, error) {
+	res, err := banktypes.NewQueryClient(c).Balance(ctx, &banktypes.QueryBalanceRequest{Address: address, Denom: dukat.Denom})
+	if err != nil {
+		return sdk.Coin{}, err
+	}
+	return *res.Balance, nil
+}
+
+func (c *chain) lookAtStake(ctx context.Context, who sdk.AccAddress, v *view) error {
+	staking := stakingtypes.NewQueryClient(c)
+	mine, rewards := map[string]string{}, map[string]string{}
+	if who != nil {
+		v.Address = who.String()
+		has, err := c.balance(ctx, v.Address)
+		if err != nil {
+			return err
+		}
+		v.Balance = inDukaty(has.Amount)
+		stakes, err := staking.DelegatorDelegations(ctx, &stakingtypes.QueryDelegatorDelegationsRequest{DelegatorAddr: v.Address})
+		if err != nil {
+			return err
+		}
+		total := sdk.NewInt64Coin(dukat.Denom, 0)
+		for _, s := range stakes.DelegationResponses {
+			mine[s.Delegation.ValidatorAddress] = inDukaty(s.Balance.Amount)
+			total = total.Add(s.Balance)
+		}
+		v.Staked = inDukaty(total.Amount)
+		if len(mine) > 0 {
+			owed, err := distrtypes.NewQueryClient(c).DelegationTotalRewards(ctx, &distrtypes.QueryDelegationTotalRewardsRequest{DelegatorAddress: v.Address})
+			if err != nil {
+				return err
+			}
+			for _, r := range owed.Rewards {
+				rewards[r.ValidatorAddress] = inDukaty(r.Reward.AmountOf(dukat.Denom).TruncateInt())
+			}
+		}
+		leaving, err := staking.DelegatorUnbondingDelegations(ctx, &stakingtypes.QueryDelegatorUnbondingDelegationsRequest{DelegatorAddr: v.Address})
+		if err != nil {
+			return err
+		}
+		for _, u := range leaving.UnbondingResponses {
+			for _, e := range u.Entries {
+				v.Leaving = append(v.Leaving, leavingView{inDukaty(e.Balance), e.CompletionTime.Unix()})
+			}
+		}
+	}
+	all, err := staking.Validators(ctx, &stakingtypes.QueryValidatorsRequest{})
+	if err != nil {
+		return err
+	}
+	for _, x := range all.Validators {
+		v.Validators = append(v.Validators, validatorView{Operator: x.OperatorAddress, Name: x.Description.Moniker, Stake: inDukaty(x.Tokens),
+			Commission: strings.TrimSuffix(strings.TrimRight(x.Commission.Rate.MulInt64(100).String(), "0"), "."),
+			Mine:       mine[x.OperatorAddress], Rewards: rewards[x.OperatorAddress], Jailed: x.Jailed})
+	}
+	return nil
+}
+
+func (c *chain) lookAtAssembly(ctx context.Context, who sdk.AccAddress, v *view) error {
+	var rules struct {
+		Founder    string `json:"founder"`
+		Founding   bool   `json:"founding"`
+		DaySeconds uint64 `json:"day_secs"`
+		Timelock   string `json:"timelock"`
+	}
+	if err := c.ask(ctx, assemblyCode, object{"config": object{}}, &rules); err != nil {
+		return err
+	}
+	v.Founding, v.DaySeconds, v.Founder = rules.Founding, rules.DaySeconds, v.Address != "" && rules.Founder == v.Address
+	treasury, err := c.balance(ctx, rules.Timelock)
+	if err != nil {
+		return plain(err)
+	}
+	v.Treasury = inDukaty(treasury.Amount)
+	var members struct{ Weight uint64 }
+	if err := c.ask(ctx, membersCode, object{"total_weight": object{}}, &members); err != nil {
+		return err
+	}
+	v.Members = members.Weight
+	if who != nil {
+		var me struct{ Weight *uint64 }
+		if err := c.ask(ctx, membersCode, object{"member": object{"addr": v.Address}}, &me); err != nil {
+			return err
+		}
+		v.Member = me.Weight != nil
+		if err := c.ask(ctx, membersCode, object{"may_vote": object{"addr": v.Address, "at": v.Time}}, &v.Votes); err != nil {
+			return err
+		}
+	}
+
+	waiting := map[uint64]waitingView{}
+	for after := uint64(0); ; {
+		var some []waitingView
+		if err := c.ask(ctx, timelockCode, object{"list": object{"start_after": after, "limit": pageOf}}, &some); err != nil {
+			return err
+		}
+		for _, w := range some {
+			waiting[w.ProposalID], after = w, w.ID
+		}
+		if len(some) < pageOf {
+			break
+		}
+	}
+	for after := uint64(0); ; {
+		var some []proposalView
+		if err := c.ask(ctx, assemblyCode, object{"proposals": object{"start_after": after, "limit": pageOf}}, &some); err != nil {
+			return err
+		}
+		for _, p := range some {
+			after = p.ID
+			p.State, p.Round = readStatus(p.RawStatus)
+			p.RawStatus = nil
+			if w, ok := waiting[p.ID]; ok {
+				p.Wait = &w
+			}
+			p.Does = []string{}
+			for _, a := range p.Actions {
+				p.Does = append(p.Does, inWords(a))
+			}
+			if who != nil && p.State == "voting" {
+				var ballot *string
+				if err := c.ask(ctx, assemblyCode, object{"ballot": object{"id": p.ID, "round": p.Round, "voter": v.Address}}, &ballot); err != nil {
+					return err
+				}
+				if ballot != nil {
+					p.Mine = *ballot
+				}
+			}
+			v.Proposals = append(v.Proposals, p)
+		}
+		if len(some) < pageOf {
+			break
+		}
+	}
+	return nil
+}
+
+// readStatus takes "passed" or {"voting":{"round":1}}. A word this program does not know goes through as it is.
+func readStatus(raw json.RawMessage) (string, uint8) {
+	var word string
+	if json.Unmarshal(raw, &word) == nil {
+		return word, 0
+	}
+	var more map[string]struct {
+		Round uint8 `json:"round"`
+	}
+	if json.Unmarshal(raw, &more) == nil {
+		for word, with := range more {
+			return word, with.Round
+		}
+	}
+	return "unknown", 0
+}
+
+// inWords says what an action does. One it does not know is shown as the chain has it, never left out.
+func inWords(raw json.RawMessage) string {
+	var a struct {
+		Spend *struct {
+			To     string
+			Amount sdk.Coin
+		}
+		UpdateMembers *struct{ Add, Remove []string } `json:"update_members"`
+		StakeTreasury *struct{ Amount string }        `json:"stake_treasury"`
+	}
+	if json.Unmarshal(raw, &a) == nil {
+		switch {
+		case a.Spend != nil && a.Spend.Amount.Denom == dukat.Denom && !a.Spend.Amount.Amount.IsNil():
+			return fmt.Sprintf("Pay %s from the treasury to %s", inDukaty(a.Spend.Amount.Amount), a.Spend.To)
+		case a.UpdateMembers != nil:
+			var say []string
+			if len(a.UpdateMembers.Add) > 0 {
+				say = append(say, "Make a member of "+strings.Join(a.UpdateMembers.Add, ", "))
+			}
+			if len(a.UpdateMembers.Remove) > 0 {
+				say = append(say, "End the membership of "+strings.Join(a.UpdateMembers.Remove, ", "))
+			}
+			if len(say) > 0 {
+				return strings.Join(say, ". ")
+			}
+		case a.StakeTreasury != nil:
+			if n, err := sdk.ParseCoinNormalized(a.StakeTreasury.Amount + dukat.Denom); err == nil {
+				return fmt.Sprintf("Stake %s of the treasury, in equal parts with every validator", inDukaty(n.Amount))
+			}
+		}
+	}
+	return "Do exactly this: " + string(raw)
+}

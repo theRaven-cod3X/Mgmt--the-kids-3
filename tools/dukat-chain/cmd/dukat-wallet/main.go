@@ -1,0 +1,460 @@
+// dukat-wallet makes and uses wallets with test coins on a person's own computer. docs/PRACTICE-WALLET.md is its
+// guide. It is a program of its own so that dukatd, which runs on servers, never holds a wallet key.
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"maps"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"syscall"
+	"text/tabwriter"
+	"time"
+	"unicode"
+
+	"github.com/spf13/cobra"
+
+	sdk "github.com/cosmos/cosmos-sdk/types"
+	"github.com/cosmos/cosmos-sdk/types/bech32"
+)
+
+func main() {
+	setPrefixes()
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	if err := rootCommand().ExecuteContext(ctx); err != nil {
+		fmt.Fprintln(os.Stderr, "dukat-wallet:", printable(err.Error()))
+		os.Exit(1)
+	}
+}
+
+type program struct{ dir, node string }
+
+func rootCommand() *cobra.Command {
+	p := &program{}
+	home, _ := os.UserHomeDir()
+	root := &cobra.Command{Use: "dukat-wallet", Short: "Wallets with test coins for the dukát's practice chain",
+		Long: "Wallets with test coins for the dukát's practice chain. The coins are worth nothing.\n" +
+			"WALLET is a name you gave with \"create\". Where only looking is needed, an address works too.\n" +
+			"Amounts are in dukáty, such as 12.5.",
+		SilenceErrors: true, SilenceUsage: true}
+	root.CompletionOptions.HiddenDefaultCmd = true
+	root.PersistentFlags().StringVar(&p.dir, "home", filepath.Join(home, ".dukat-wallet"), "where the wallets are kept")
+	root.PersistentFlags().StringVar(&p.node, "node", "http://127.0.0.1:26657", "the practice chain's node on this computer")
+
+	add := func(use, short string, args cobra.PositionalArgs, run func(context.Context, []string) error) *cobra.Command {
+		c := &cobra.Command{Use: use, Short: short, Args: args, RunE: func(c *cobra.Command, a []string) error { return run(c.Context(), a) }}
+		root.AddCommand(c)
+		return c
+	}
+	one, two := cobra.ExactArgs(1), cobra.ExactArgs(2)
+
+	add("create NAME", "Make a wallet and show its secret words once", one, func(_ context.Context, a []string) error {
+		return p.newWallet(a[0], (*wallets).create)
+	})
+	add("restore NAME", "Bring a wallet back from its secret words", one, func(_ context.Context, a []string) error {
+		return p.newWallet(a[0], (*wallets).restore)
+	})
+	add("list", "Show the wallets on this computer", cobra.NoArgs, func(context.Context, []string) error { return p.list() })
+	add("forget NAME", "Take a wallet off this computer", one, func(_ context.Context, a []string) error {
+		w, err := onTerminal(p.dir)
+		if err != nil {
+			return err
+		}
+		return w.forget(a[0])
+	})
+	add("balance WALLET", "Show coins, stake and rewards", one, p.balance)
+	add("send WALLET TO AMOUNT", "Send test coins", cobra.ExactArgs(3), func(ctx context.Context, a []string) error {
+		to, err := find(p.dir, a[1])
+		if err != nil {
+			return err
+		}
+		return p.do(ctx, a[0], intent{Do: "send", To: to.String(), Amount: a[2]}, fmt.Sprintf("Send %s DUKT to %s", a[2], to))
+	})
+	add("validators", "Show who secures the chain", cobra.NoArgs, func(ctx context.Context, _ []string) error { return p.validators(ctx) })
+	for do, short := range map[string]string{"stake": "Stake test coins with a validator", "unstake": "Take stake back. It is free after 21 days"} {
+		add(do+" WALLET AMOUNT [VALIDATOR]", short, cobra.RangeArgs(2, 3), func(ctx context.Context, a []string) error {
+			v, err := p.pick(ctx, a[2:])
+			if err != nil {
+				return err
+			}
+			words := fmt.Sprintf("Stake %s DUKT with %s", a[1], v.Name)
+			if do == "unstake" {
+				words = fmt.Sprintf("Take %s DUKT back from %s. They are free after 21 days", a[1], v.Name)
+			}
+			return p.do(ctx, a[0], intent{Do: do, Amount: a[1], Validator: v.Operator}, words)
+		})
+	}
+	add("collect WALLET [VALIDATOR]", "Collect the rewards of a stake", cobra.RangeArgs(1, 2), func(ctx context.Context, a []string) error {
+		v, err := p.pick(ctx, a[1:])
+		if err != nil {
+			return err
+		}
+		return p.do(ctx, a[0], intent{Do: "collect", Validator: v.Operator}, "Collect the rewards from "+v.Name)
+	})
+	add("proposals", "Show what the Assembly decides", cobra.NoArgs, func(ctx context.Context, _ []string) error { return p.proposals(ctx) })
+	p.addPropose(add)
+	numbered := func(use, short, do, words string) {
+		add(use, short, two, func(ctx context.Context, a []string) error {
+			id, err := number(a[1])
+			if err != nil {
+				return err
+			}
+			return p.do(ctx, a[0], intent{Do: do, ID: id}, fmt.Sprintf(words, id))
+		})
+	}
+	numbered("endorse WALLET PROPOSAL", "Support a member's initiative", "endorse", "Endorse number %d")
+	add("vote WALLET PROPOSAL yes|no|abstain", "Vote. A ballot is final", cobra.ExactArgs(3), func(ctx context.Context, a []string) error {
+		id, err := number(a[1])
+		if err != nil {
+			return err
+		}
+		return p.do(ctx, a[0], intent{Do: "vote", ID: id, Choice: a[2]}, fmt.Sprintf("Vote %s on number %d. A ballot is final and public", a[2], id))
+	})
+	numbered("queue WALLET PROPOSAL", "Hand a passed proposal to the timelock", "queue", "Hand number %d to the timelock")
+	add("carry-out WALLET PROPOSAL", "Carry out a decision once its wait is over", two, func(ctx context.Context, a []string) error {
+		id, err := number(a[1])
+		if err != nil {
+			return err
+		}
+		_, v, err := p.look(ctx, "")
+		if err != nil {
+			return err
+		}
+		i := slices.IndexFunc(v.Proposals, func(x proposalView) bool { return x.ID == id })
+		if i < 0 || v.Proposals[i].Wait == nil {
+			return fmt.Errorf("number %d is not in the timelock", id)
+		}
+		return p.do(ctx, a[0], intent{Do: "carry_out", ID: v.Proposals[i].Wait.ID}, fmt.Sprintf("Carry out number %d", id))
+	})
+	add("page", "Open the page where Keplr uses the practice chain", cobra.NoArgs, func(ctx context.Context, _ []string) error {
+		return servePage(ctx, p.node)
+	})
+	return root
+}
+
+func number(text string) (uint64, error) {
+	n, err := strconv.ParseUint(text, 10, 64)
+	if err != nil {
+		return 0, fmt.Errorf("%q is not the number of a proposal", text)
+	}
+	return n, nil
+}
+
+func (p *program) newWallet(name string, how func(*wallets, string) (sdk.AccAddress, error)) error {
+	w, err := onTerminal(p.dir)
+	if err != nil {
+		return err
+	}
+	who, err := how(w, name)
+	if err != nil {
+		return err
+	}
+	same, err := bech32.ConvertAndEncode("cosmos", who)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("\nThe wallet %q is ready. Its public address, which you can give to anyone:\n\n  %s\n\n", name, who)
+	fmt.Printf("The same wallet in the form other Cosmos chains use:\n\n  %s\n", same)
+	return nil
+}
+
+func (p *program) list() error {
+	list, err := readAddresses(p.dir)
+	if err != nil {
+		return err
+	}
+	if len(list) == 0 {
+		fmt.Println("There is no wallet here yet. Make one: dukat-wallet create my-first")
+		return nil
+	}
+	return table(func(row func(...string)) {
+		for _, name := range slices.Sorted(maps.Keys(list)) {
+			row(name, list[name])
+		}
+	})
+}
+
+func (p *program) look(ctx context.Context, wallet string) (*chain, *view, error) {
+	var who sdk.AccAddress
+	if wallet != "" {
+		var err error
+		if who, err = find(p.dir, wallet); err != nil {
+			return nil, nil, err
+		}
+	}
+	c, err := dial(ctx, p.node)
+	if err != nil {
+		return nil, nil, err
+	}
+	v, err := c.look(ctx, who)
+	return c, v, err
+}
+
+func (p *program) balance(ctx context.Context, a []string) error {
+	_, v, err := p.look(ctx, a[0])
+	if err != nil {
+		return err
+	}
+	fmt.Printf("%s on %s\n\n", v.Address, v.ChainID)
+	if err := table(func(row func(...string)) {
+		row("To spend", v.Balance)
+		row("Staked", v.Staked)
+		for _, x := range v.Validators {
+			if x.Mine != "" {
+				row("  with "+x.Name, x.Mine+", rewards "+x.Rewards)
+			}
+		}
+		for _, x := range v.Leaving {
+			row("Free on "+time.Unix(x.Until, 0).Format("2 January 2006, 15:04"), x.Amount)
+		}
+	}); err != nil {
+		return err
+	}
+	switch {
+	case v.Founder:
+		fmt.Println("\nThis wallet is the Founder's. It has one vote in the Assembly, like every member.")
+	case v.Votes:
+		fmt.Println("\nThis wallet is a member of the Assembly. It has one vote.")
+	case v.Member:
+		fmt.Println("\nThis wallet is a new member. Its vote does not count yet.")
+	}
+	fmt.Println("Test coins are worth nothing.")
+	return nil
+}
+
+func (p *program) validators(ctx context.Context) error {
+	_, v, err := p.look(ctx, "")
+	if err != nil {
+		return err
+	}
+	return table(func(row func(...string)) {
+		row("NAME", "STAKE", "COMMISSION", "ADDRESS")
+		for _, x := range v.Validators {
+			row(x.Name, x.Stake, x.Commission+"%", x.Operator)
+		}
+	})
+}
+
+// pick finds the validator a person means. With only one on the chain nobody has to say which.
+func (p *program) pick(ctx context.Context, given []string) (*validatorView, error) {
+	_, v, err := p.look(ctx, "")
+	if err != nil {
+		return nil, err
+	}
+	if len(given) == 0 {
+		if len(v.Validators) == 1 {
+			return &v.Validators[0], nil
+		}
+		return nil, errors.New("say which validator. \"dukat-wallet validators\" lists them")
+	}
+	var found []*validatorView
+	for i, x := range v.Validators {
+		if x.Operator == given[0] {
+			return &v.Validators[i], nil
+		}
+		if x.Name == given[0] {
+			found = append(found, &v.Validators[i])
+		}
+	}
+	if len(found) != 1 { // two may share a name
+		return nil, fmt.Errorf("there is not exactly one validator called %q. Use its address", given[0])
+	}
+	return found[0], nil
+}
+
+func (p *program) proposals(ctx context.Context) error {
+	_, v, err := p.look(ctx, "")
+	if err != nil {
+		return err
+	}
+	fmt.Printf("%d in the Assembly. The treasury has %s.\n", v.Members, v.Treasury)
+	if len(v.Proposals) == 0 {
+		fmt.Println("There is no proposal yet.")
+	}
+	for _, x := range slices.Backward(v.Proposals) {
+		fmt.Printf("\n%d. %s\n   %s\n", x.ID, printable(x.Title), standing(x, time.Now()))
+		for _, r := range x.Rounds {
+			if r.Yes+r.No+r.Abstain > 0 {
+				fmt.Printf("   yes %d, no %d, abstain %d\n", r.Yes, r.No, r.Abstain)
+			}
+		}
+		for _, d := range x.Does {
+			fmt.Println("   If it passes:", printable(d))
+		}
+	}
+	return nil
+}
+
+// standing says where a proposal is and what happens next.
+func standing(x proposalView, now time.Time) string {
+	at := func(s uint64) string { return time.Unix(int64(s), 0).Format("2 January, 15:04") }
+	switch x.State {
+	case "initiative":
+		return fmt.Sprintf("An initiative with %d of %d endorsements", x.Endorsements, x.EndorsementsNeeded)
+	case "deliberation":
+		if len(x.Rounds) > 0 {
+			return "Being discussed. The vote opens on " + at(x.Rounds[0].Opens)
+		}
+	case "voting":
+		if n := int(x.Round); n >= 1 && n <= len(x.Rounds) {
+			return "Open for votes until " + at(x.Rounds[n-1].Closes)
+		}
+	case "gap":
+		if len(x.Rounds) > 1 {
+			return "Passed its first vote. The second opens on " + at(x.Rounds[1].Opens)
+		}
+	case "passed":
+		if len(x.Actions) == 0 {
+			return "Passed"
+		}
+		return "Passed. The next step is \"queue\""
+	case "rejected":
+		return "Not passed"
+	case "queued":
+		switch {
+		case x.Wait == nil:
+			return "In the timelock"
+		case x.Wait.Done:
+			return "Passed and carried out"
+		case now.Unix() < int64(x.Wait.ReadyAt):
+			return "Passed. It can be carried out from " + at(x.Wait.ReadyAt)
+		}
+		return "Passed. The next step is \"carry-out\""
+	}
+	return "Its state is \"" + x.State + "\""
+}
+
+func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func(context.Context, []string) error) *cobra.Command) {
+	var draft proposal
+	var charter bool
+	kinds := map[string]*string{"pay": new(string), "add-member": new(string), "remove-member": new(string)}
+	stake := new(string)
+	c := add("propose WALLET", "Put a proposal before the Assembly", cobra.ExactArgs(1), func(ctx context.Context, a []string) error {
+		draft.Kind = "ordinary"
+		if charter {
+			draft.Kind = "charter"
+		}
+		for _, name := range []string{"pay", "add-member", "remove-member"} {
+			if *kinds[name] == "" {
+				continue
+			}
+			who, err := find(p.dir, *kinds[name])
+			if err != nil {
+				return err
+			}
+			draft.Action, draft.Who = strings.ReplaceAll(name, "-", "_"), who.String()
+		}
+		if *stake != "" {
+			draft.Action, draft.Amount = "stake_treasury", *stake
+		}
+		words := "Propose: " + draft.Title
+		does, err := draft.actions()
+		if err != nil {
+			return err
+		}
+		for _, x := range does {
+			raw, err := json.Marshal(x)
+			if err != nil {
+				return err
+			}
+			words += ". If it passes: " + inWords(raw)
+		}
+		return p.do(ctx, a[0], intent{Do: "propose", Proposal: &draft}, words)
+	})
+	f := c.Flags()
+	f.StringVar(&draft.Title, "title", "", "one line, up to 140 characters")
+	f.StringVar(&draft.Summary, "summary", "", "what and why, up to 2,000 characters")
+	f.StringVar(&draft.Link, "link", "", "the full text, https://...")
+	f.BoolVar(&charter, "charter", false, "a change to the Charter: two votes, two thirds each time")
+	f.StringVar(kinds["pay"], "pay", "", "pay this wallet from the treasury, with --amount")
+	f.StringVar(&draft.Amount, "amount", "", "how many dukáty --pay pays")
+	f.StringVar(kinds["add-member"], "add-member", "", "make this wallet a member")
+	f.StringVar(kinds["remove-member"], "remove-member", "", "end this wallet's membership")
+	f.StringVar(stake, "stake-treasury", "", "stake this many of the treasury's dukáty")
+	_ = c.MarkFlagRequired("title")
+	c.MarkFlagsMutuallyExclusive("pay", "add-member", "remove-member", "stake-treasury")
+	c.MarkFlagsRequiredTogether("pay", "amount")
+}
+
+// do shows what will happen and what it costs, asks, signs, sends, and waits for the block.
+func (p *program) do(ctx context.Context, wallet string, in intent, words string) error {
+	w, err := onTerminal(p.dir)
+	if err != nil {
+		return err
+	}
+	list, err := readAddresses(p.dir)
+	if err != nil {
+		return err
+	}
+	if _, ok := list[wallet]; !ok {
+		return fmt.Errorf("there is no wallet called %q here. \"dukat-wallet list\" shows them", wallet)
+	}
+	who, err := account(list[wallet])
+	if err != nil {
+		return err
+	}
+	c, err := dial(ctx, p.node)
+	if err != nil {
+		return err
+	}
+	msg, err := c.message(ctx, who, in)
+	if err != nil {
+		return err
+	}
+	s, err := w.unlock(wallet, who)
+	if err != nil {
+		return err
+	}
+	d, err := c.prepare(ctx, s.public, msg)
+	if err != nil {
+		return err
+	}
+	w.say("\n%s\n  from     %s (%s)\n  fee      %s\n  chain    %s, test coins", printable(words), wallet, who, d.Fee, c.ChainID)
+	if answer, err := w.read("\nSign and send it? Type yes: "); err != nil || !strings.EqualFold(answer, "yes") {
+		return errors.New("nothing was sent")
+	}
+	signature, err := s.sign(d)
+	if err != nil {
+		return err
+	}
+	hash, err := c.send(d.Body, d.AuthInfo, signature)
+	if err != nil {
+		return err
+	}
+	w.say("Sent. Waiting for the next block.")
+	res, err := c.wait(ctx, hash)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("Done, in block %d.\n  %s\n", res.Height, hash)
+	return nil
+}
+
+// printable takes out what a terminal would obey instead of show. Other people write the names and titles.
+func printable(text string) string {
+	return strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) || unicode.Is(unicode.Bidi_Control, r) {
+			return ' '
+		}
+		return r
+	}, text)
+}
+
+func table(fill func(row func(...string))) error {
+	t := tabwriter.NewWriter(os.Stdout, 0, 4, 2, ' ', 0)
+	fill(func(cells ...string) {
+		for i := range cells {
+			cells[i] = printable(cells[i])
+		}
+		fmt.Fprintln(t, strings.Join(cells, "\t"))
+	})
+	return t.Flush()
+}
