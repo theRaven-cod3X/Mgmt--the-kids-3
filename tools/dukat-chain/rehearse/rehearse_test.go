@@ -332,7 +332,7 @@ func TestFourValidators(t *testing.T) {
 	moveOn(t, nodes, id)
 }
 
-// moveOn stops the four and begins a new chain with one of the operators, their worlds and their licences.
+// moveOn stops the four and begins a new chain with one of the operators, their worlds, licences and members.
 func moveOn(t *testing.T, nodes []*node, world string) {
 	_, err := nodes[0].command("workshop", "carry").Output()
 	require.Error(t, err, "a running node carries nothing")
@@ -350,19 +350,24 @@ func moveOn(t *testing.T, nodes []*node, world string) {
 	out, err = next.command("workshop", "identity", "next", next.card.Operator).Output()
 	require.NoError(t, err)
 	require.NoError(t, os.WriteFile(card, out, 0o600))
-	require.Contains(t, next.run("workshop", "genesis", card, "--chain-id", "dukat-workshop-next", "--quick-days",
-		"--time", time.Now().UTC().Format("2006-01-02T15:00:00Z"), "--carry", carried), "1 worlds, 4 licences")
+	made := next.run("workshop", "genesis", card, "--chain-id", "dukat-workshop-next", "--quick-days",
+		"--time", time.Now().UTC().Format("2006-01-02T15:00:00Z"), "--carry", carried)
+	require.Contains(t, made, "1 worlds, 4 licences")
+	require.Contains(t, made, "4 members, 0 verdicts")
 	next.start()
 	next.reach(3)
 	require.Contains(t, next.run("query", "dukat", "world", world), world)
 	require.Equal(t, 4, strings.Count(next.run("query", "dukat", "licences"), "operator:"))
 
-	// The Assembly is there: its first member is the first validator's operator.
-	require.Contains(t, next.run("query", "wasm", "list-code"), "code_id: \"3\"")
+	// The Assembly is there, with every member of the chain before.
+	require.Contains(t, next.run("query", "wasm", "list-code"), "code_id: \"4\"")
 	list := next.run("query", "wasm", "list-contract-by-code", "1", "--output", "json")
-	var made struct{ Contracts []string }
-	require.NoError(t, json.Unmarshal([]byte(list), &made), list)
-	require.Contains(t, next.run("query", "wasm", "contract-state", "smart", made.Contracts[0], `{"list_members":{}}`), next.card.Operator)
+	var lists struct{ Contracts []string }
+	require.NoError(t, json.Unmarshal([]byte(list), &lists), list)
+	members := next.run("query", "wasm", "contract-state", "smart", lists.Contracts[0], `{"list_members":{}}`)
+	for _, v := range nodes {
+		require.Contains(t, members, v.card.Operator)
+	}
 }
 
 // sendWorld signs one synthetic world with the test's own throwaway key and hands it to a node.

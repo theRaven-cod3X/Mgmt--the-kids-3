@@ -16,14 +16,15 @@ The dukát chain has no miners. It uses **proof of stake**: a validator puts dow
 | The signing key on a device of its own | Built and rehearsed on one computer, with [its own short guide](../tools/dukat-chain/README.md#a-signing-device). This workshop does not need it |
 | A server that is lost | Rehearsed: a new one takes a snapshot from the others and signs again with the same device |
 | A public testnet | **Not ready.** [The setup for four machines](#from-one-to-four) is built and rehearsed. It needs three more people with machines of their own |
-| The DAO's votes and treasury on this chain | In the program and tested: [the members, the Assembly and the treasury's timelock](../tools/dukat-chain/README.md#the-assembly) stand in the first block, and you are the first member. In a workshop one of the Charter's days lasts a minute. **Two things are missing**: a page to propose and vote with a wallet, and the juries |
+| The DAO's votes and treasury on this chain | In the program and tested: [the members, the Assembly and the treasury's timelock](../tools/dukat-chain/README.md#the-assembly) stand in the first block, and you are the first member. In a workshop one of the Charter's days lasts a minute. **One thing is missing**: a page to propose and vote with a wallet |
+| Juries | In the program and tested: [25 members drawn by lot](../tools/dukat-chain/README.md#juries) judge facts about worlds, stop a proposal that would break the Charter, and end a membership held twice. With fewer than ten members a public chain has no juries. A workshop needs only one member beside the people in the case |
 | Securing the chain with the treasury | In the program and tested: the Assembly votes on an amount, and every validator gets [the same part](../tools/dukat-chain/README.md#the-treasurys-stake). How much is the Assembly's choice |
-| Moving to a new chain | In the program and rehearsed: every world with its history, and every licence, [carry over](#when-the-program-changes) |
+| Moving to a new chain | In the program and rehearsed: every world with its history, the licences, the members, their rules and the juries' verdicts [carry over](#when-the-program-changes) |
 | Granting a licence by vote while the chain runs | In the program and tested: grant, confirm, take back, and the count of jails that calls for a recall. The first licences come from the genesis |
 | Paying for AI training (proof of learning) | In the program and tested: tasks, sealed results, an auditor, equal pay. **It waits for** dukáty in the contributor pool, which starts empty |
 | A chain with value | **Not ready, and not only a matter of software.** It needs an outside audit, legal advice, the EU white paper, every signing key on a device of its own, and the Assembly's decision |
 
-The real chain starts from a new first block. Test coins never carry over to it. Worlds and licences can, and so do the tested program, the server setup and the practice.
+The real chain starts from a new first block. Test coins never carry over to it. Worlds, licences and members can, and so do the tested program, the server setup and the practice.
 
 ## Before you start
 
@@ -109,7 +110,7 @@ CARRY=/root/dukat-workshop-1.json CHAIN_ID=dukat-workshop-2 bash deploy/dukat-no
 bash deploy/dukat-node.sh start
 ```
 
-`carry` has to come first, because only the old program reads the old chain. It writes the worlds and the licences, and the new chain replays every world again before it starts. For an empty new chain, leave out that line and `CARRY=...`. Test coins, votes and blocks stay behind in the old folder. Never start that folder again.
+`carry` has to come first, because only the old program reads the old chain. It writes the worlds, the licences, the members with the day each joined, the rules they voted and the verdicts of juries. The new chain replays every world again before it starts. The operator in `install` must be one of the members, and the Founder stays the same. A chain begun before 23 December 2026 hands over its worlds and licences only. For an empty new chain, leave out that line and `CARRY=...`. Test coins, open votes and blocks stay behind in the old folder. Never start that folder again.
 
 ## How the live sites are protected
 

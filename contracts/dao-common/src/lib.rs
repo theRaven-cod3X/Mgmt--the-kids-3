@@ -6,6 +6,7 @@
 
 use cosmwasm_schema::cw_serde;
 use cosmwasm_std::{Binary, Coin, Decimal, Uint128};
+use sha2::{Digest, Sha256};
 
 pub mod msg;
 pub mod proto;
@@ -203,6 +204,89 @@ pub fn maturity_ok(days: u64) -> bool {
 /// An emergency pause of the registrar's writes ends by itself after 7 days (pauseDays).
 pub const PAUSE_DAYS: u64 = 7;
 
+// ---------- juries (public/governance.js; the Charter, Parts II, IV and VIII) ----------
+
+#[cw_serde]
+#[derive(Copy, Eq)]
+pub enum Verdict {
+    True,
+    False,
+    /// Neither side has the share it needs. An honest answer, not a failure.
+    Contested,
+}
+
+#[cw_serde]
+pub struct JuryRules {
+    /// Members on a jury (jurySize).
+    pub seats: u32,
+    /// Days a jury has, from the draw (juryDays).
+    pub days: u64,
+    /// The share of the whole jury that must agree (verdictShare). Whoever says nothing agrees with nobody.
+    pub share: Decimal,
+}
+impl JuryRules {
+    pub fn charter() -> Self {
+        JuryRules { seats: 25, days: 7, share: Decimal::percent(60) }
+    }
+    pub fn problem(&self) -> Option<String> {
+        let checks: [(bool, &str); 3] = [
+            ((MIN_JURY..=501).contains(&self.seats), "a jury has 9 to 501 seats"),
+            ((3..=21).contains(&self.days), "a jury has 3 to 21 days"),
+            (self.share >= Decimal::percent(55) && self.share <= Decimal::percent(90), "a verdict needs between 55% and 90% of the jury"),
+        ];
+        checks.iter().find(|(ok, _)| !ok).map(|(_, why)| why.to_string())
+    }
+}
+/// The smallest jury. While the DAO has fewer members than a jury has seats, everyone who can sit does, if they
+/// are this many. A workshop may practise with a single juror.
+pub const MIN_JURY: u32 = 9;
+
+/// How many of a jury must give the same answer (juryThreshold): 15 of 25.
+pub fn jury_threshold(seats: u32, share: Decimal) -> u32 {
+    (Decimal::from_ratio(seats, 1u32) * share).to_uint_ceil().u128() as u32
+}
+
+pub const FIRST_KINDS: [&str; 3] = ["Pattern", "Myth", "Epoch"];
+pub fn kinds_problem(kinds: &[String]) -> Option<String> {
+    let ok = |k: &String| !k.is_empty() && k.trim() == k && k.chars().count() <= 40 && !k.chars().any(char::is_control);
+    if kinds.is_empty() || kinds.len() > 50 || !kinds.iter().all(ok) {
+        return Some("A world has 1 to 50 kinds of facts, each with a name of up to 40 letters.".into());
+    }
+    let names: std::collections::BTreeSet<String> = kinds.iter().map(|k| k.to_lowercase()).collect();
+    (names.len() != kinds.len()).then(|| "Two kinds of facts have the same name.".into())
+}
+
+/// A lot over the places 1 to `among`: the same seed always gives the same order, so anyone can redo it. It is a
+/// Fisher-Yates shuffle. For the i-th place (from 0) it swaps in place i + r mod (among - i), where r is the first
+/// 16 bytes of SHA-256(seed, i as 8 bytes), big-endian.
+pub struct Lot {
+    seed: Vec<u8>,
+    among: u64,
+    next: u64,
+    moved: std::collections::BTreeMap<u64, u64>,
+}
+impl Lot {
+    pub fn new(seed: &[u8], among: u64) -> Self {
+        Lot { seed: seed.to_vec(), among, next: 0, moved: Default::default() }
+    }
+}
+impl Iterator for Lot {
+    type Item = u64;
+    fn next(&mut self) -> Option<u64> {
+        let i = self.next;
+        if i >= self.among {
+            return None;
+        }
+        self.next += 1;
+        let hash = Sha256::new().chain_update(&self.seed).chain_update(i.to_be_bytes()).finalize();
+        let r = u128::from_be_bytes(hash[..16].try_into().unwrap());
+        let j = i + (r % u128::from(self.among - i)) as u64;
+        let here = self.moved.remove(&i).unwrap_or(i);
+        let drawn = if j == i { here } else { self.moved.insert(j, here).unwrap_or(j) };
+        Some(drawn + 1)
+    }
+}
+
 // ---------- the timelock (public/timelock.js, public/economy.js) ----------
 
 #[cw_serde]
@@ -286,6 +370,14 @@ pub enum Action {
     CancelTask { id: String },
     /// How much of the treasury the validators hold in all, in equal parts. It replaces the amount decided before.
     StakeTreasury { amount: Uint128 },
+
+    // Only where the DAO has juries (dao-jury).
+    /// How many sit on a jury, for how long, and how many of them must agree.
+    SetJuryRules { rules: JuryRules },
+    /// The kinds of facts a world can carry: the whole list, in place of the one before.
+    SetFactKinds { kinds: Vec<String> },
+    /// An appeal: the Assembly's own verdict on a fact. It goes on top, and the jury's stays in the record.
+    SetVerdict { world: String, kind: String, value: String, verdict: Verdict },
 }
 
 #[cw_serde]
@@ -311,6 +403,10 @@ impl Action {
             Action::Execute { funds, .. } => !funds.is_empty(),
             _ => false,
         }
+    }
+    /// Does it need the contract of the juries?
+    pub fn needs_juries(&self) -> bool {
+        matches!(self, Action::SetJuryRules { .. } | Action::SetFactKinds { .. } | Action::SetVerdict { .. })
     }
     /// Does it need our own chain?
     pub fn is_home_only(&self) -> bool {
@@ -384,6 +480,34 @@ mod tests {
         r.initiative_share = Decimal::permille(35);
         assert_eq!(initiative_threshold(&r, 400), 14);
         assert_eq!(initiative_threshold(&r, 401), 15);
+    }
+
+    #[test]
+    fn a_verdict_needs_its_share_of_the_whole_jury() {
+        let r = JuryRules::charter();
+        assert_eq!(r.problem(), None);
+        assert_eq!([25, 9, 10, 1].map(|n| jury_threshold(n, r.share)), [15, 6, 6, 1]);
+        assert!(JuryRules { seats: 8, ..r.clone() }.problem().is_some());
+        assert!(JuryRules { share: Decimal::percent(50), ..r }.problem().is_some());
+        let kinds = |names: &[&str]| kinds_problem(&names.iter().map(|k| k.to_string()).collect::<Vec<_>>());
+        assert_eq!(kinds(&FIRST_KINDS), None);
+        assert!(kinds(&[]).is_some() && kinds(&["Myth", "myth"]).is_some() && kinds(&[" Myth"]).is_some());
+    }
+
+    #[test]
+    fn a_lot_is_fair_and_can_be_redone() {
+        let all: Vec<u64> = Lot::new(b"seed", 200).collect();
+        assert_eq!(all, Lot::new(b"seed", 200).collect::<Vec<_>>());
+        assert_ne!(all, Lot::new(b"tree", 200).collect::<Vec<_>>());
+        let mut sorted = all.clone();
+        sorted.sort();
+        assert_eq!(sorted, (1..=200).collect::<Vec<_>>(), "everyone once");
+        // every place comes first about equally often
+        let mut first = [0u32; 5];
+        for s in 0..5_000u32 {
+            first[Lot::new(&s.to_be_bytes(), 5).next().unwrap() as usize - 1] += 1;
+        }
+        assert!(first.iter().all(|n| (850..1150).contains(n)), "{first:?}");
     }
 
     #[test]

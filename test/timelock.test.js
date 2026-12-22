@@ -1,7 +1,7 @@
 // The timelock (public/timelock.js): the only admin of the DAO's contracts and the chain's settings. Audit D2, D3, D9.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { actionProblem, contractAdminOk, execute, mayPropose, queue, waitDays } from '../public/timelock.js';
+import { actionProblem, contractAdminOk, execute, hold, mayPropose, queue, settle, waitDays } from '../public/timelock.js';
 
 const DAY = 86_400_000;
 const ctx = { founding: true, founder: 'cosmos1founder', assembly: 'cosmos1assembly', timelock: 'cosmos1timelock', storedByVote: ['a'.repeat(64)] };
@@ -84,4 +84,28 @@ test('D9: the Founder queues alone in the founding term, nobody runs early, and 
   assert.ok(done.done);
   assert.throws(() => execute(done, T + 4 * DAY), /Already/);
   assert.equal(waitDays('charter'), 14);
+});
+
+test('A jury can stop a decision while it waits, and the Assembly sets the juries inside the bounds', () => {
+  const add = { type: /** @type {const} */ ('update-members'), add: [{ addr: 'cosmos1new', weight: 1 }], remove: [] };
+  const by = { proposal: 'P-3', passed: true, countedAt: T, actions: [add], by: 'cosmos1founder', at: T };
+  const q = queue({ ...by, kind: 'ordinary' }, ctx);
+  const held = hold(q, T + DAY);
+  assert.throws(() => execute(held, T + 9 * DAY), /jury/);
+  assert.throws(() => hold(held, T + DAY), /over/);
+  assert.throws(() => hold(q, T + 3 * DAY), /over/);
+  assert.ok(execute(settle(held, 'false'), T + 9 * DAY).done);
+  for (const verdict of /** @type {const} */ (['true', 'contested'])) assert.throws(() => execute(settle(held, verdict), T + 9 * DAY), /dropped/);
+  const charter = hold(queue({ ...by, kind: 'charter' }, ctx), T + DAY);
+  assert.ok(execute(settle(charter, 'contested'), T + 20 * DAY).done, 'two votes with two thirds already');
+  assert.throws(() => settle(q, 'false'), /No jury/);
+
+  const c = { ...ctx, kind: /** @type {const} */ ('ordinary') };
+  const rules = { type: /** @type {const} */ ('jury-rules'), jurySize: 25, juryDays: 7, verdictShare: 0.6 };
+  assert.equal(actionProblem(rules, c), null);
+  assert.match(String(actionProblem({ ...rules, jurySize: 8 }, c)), /between 9 and 501/);
+  assert.match(String(actionProblem({ ...rules, verdictShare: 0.5 }, c)), /between 0.55 and 0.9/);
+  assert.equal(actionProblem({ type: 'fact-kinds', kinds: ['Myth', 'Colour'] }, c), null);
+  assert.match(String(actionProblem({ type: 'fact-kinds', kinds: ['Myth', 'myth'] }, c)), /its own name/);
+  assert.equal(actionProblem({ type: 'set-verdict', world: 'a'.repeat(64), kind: 'Myth', value: 'Icarus', verdict: 'true' }, c), null);
 });

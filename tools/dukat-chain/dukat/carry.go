@@ -8,8 +8,15 @@ import (
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/worldchain"
 )
 
+// HasWorld tells the juries whether this chain recorded a world.
+func (k Keeper) HasWorld(ctx context.Context, id string) (bool, error) {
+	_, found, err := k.worlds.Get(ctx, id)
+	return found, err
+}
+
 // Carry reads what moves from this chain to a new one: every world with its whole history, and every licence,
-// with what each operator did. Coins, stake and open tasks stay behind.
+// with what each operator did. The members and their
+// rules are in contracts, which ../app reads. Coins, stake and open tasks stay behind.
 func (k Keeper) Carry(ctx context.Context) (g GenesisState, err error) {
 	if g.Licences, err = k.licences(ctx); err != nil {
 		return g, err
