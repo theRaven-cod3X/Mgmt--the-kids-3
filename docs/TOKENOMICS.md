@@ -11,24 +11,14 @@ Total supply at genesis: **11,666,667 dukáty**. One plan, in two stages:
 | **The seed**, until 25 April 2027 | 65% of what opens: 1,055,560 | 35% of what opens: 568,379 |
 | **The dukát**, from 25 April 2027 | 80% of the whole supply: 9,333,333.6 | 20% of the whole supply: 2,333,333.4 |
 
-- **The seed** is provided by the team, for the team and for keeping the project going. It opens day by day from 25 December 2026, for 121 days. Its pace, about 4,697 dukáty a day, is what the earlier plan's locked 49% would open a day over the 1,217 days to 25 April 2030. That start and that pace are Claude's reading and can still change.
+- **The seed** is provided by the team, for the team and for keeping the project going. It opens day by day from 25 December 2026, for 121 days. Its pace, about 4,697 dukáty a day, is what the earlier plan's locked 49% would open a day over the 1,217 days to 25 April 2030. The Founder confirmed the start and the pace on 22 December 2026.
 - **The other 10,042,728 dukáty** are not open to anyone during the seed.
 - **From 25 April 2027** the split of the whole supply is 80 / 20. The seed is counted inside the team's 20%, never on top of it, so 1,764,955 dukáty remain for the team. They open day by day over 1,096 days, about 1,610 a day, until 25 April 2030.
 - **The team's share pays the running costs of the project.** The budget for those costs is not set yet.
 - **The project's share is the treasury.** Only the Assembly spends it, by vote, and at most a fifth of it in one year.
 - **It is on paper.** There is no coin. Nobody can spend a dukát before a real chain starts, and that day has no date.
 
-**What still carries the earlier plan.** The test contracts, the genesis files, the wallet kit and their rehearsals use the 51 / 49 split described below. They change together, before any of them runs on a real chain.
-
-# The earlier plan: grab, take, give
-
-*From 15 December 2026, replaced by the plan above on 22 December. It is kept here because the test contracts and the wallet kit still follow it. Where the two differ, the plan above counts.*
-
-## The Founder's words
-
-> "Prepare tokenomics (grab-take-give onomics) for dukát token: 20% grab, 60% take (project funding), 20% back to community… total supply is 11 666 667, the author locks 49%, out of which 20% is used for coffee and living server expenses… the rest is marketing, promotions, gifts, social media, etc."
->
-> "The 51% goes to project treasury (swaps PancakeSwap etc.)."
+**One set of numbers.** The contracts, the wallet kit, the genesis files and their rehearsals carry this same plan. `test/economy.test.js`, `test/wallets.test.js` and `test/dao-deploy.test.js` hold them together to the last micro-dukát.
 
 ## The numbers
 
@@ -36,25 +26,23 @@ Total supply at genesis: **11,666,667 dukáty** (11,666,667,000,000 micro-dukát
 
 | Pool | Share of all | Dukáty | What it is for |
 |---|---:|---:|---|
-| **Treasury** | 51% | 5,950,000.17 | The project's treasury. Only the Assembly spends it, by vote. |
-| **Grab** | 9.8% | 1,143,333.366 | A fifth of the Founder's 49%: coffee, living and the servers. |
-| **Take** | 29.4% | 3,430,000.098 | Three fifths of the Founder's 49%: the project's marketing, promotion and social media. |
-| **Give** | 9.8% | 1,143,333.366 | A fifth of the Founder's 49%: gifts back to the community, to adults with a wallet only. |
+| **Treasury** | 80% | 9,333,333.6 | The project's. Only the Assembly spends it, by vote. |
+| **Team** | 20% | 2,333,333.4 | The running costs of the project. Locked, and opened day by day. |
 | | **100%** | **11,666,667** | |
-
-**How the words were read.** The Founder locks 49%. *Grab, take, give* (20%, 60%, 20%) divides his 49%: a fifth for living (the card he chose: "49% locked, a fifth for living"), three fifths for funding the project through promotion, and a fifth given back to the community as gifts. The other 51% is the project's treasury. If the 20/60/20 was meant for the whole supply instead, only the table above changes; tell Claude and it is redone.
 
 ## The lock
 
-The Founder's three pools are locked at genesis and released **day by day over the founding term**, three years. Nothing is his before its day (`founderVested` in `public/economy.js`). If the chain's genesis comes after the founding term began, vesting starts at the genesis instead (`--genesis-time`, `vestingStart()`), and still ends at the handover: nothing unlocks in one lump at block one. They are never staked: Cosmos vesting accounts could delegate even their locked coins, so the genesis marks the three pools `"delegation": "refused"` and the chain's delegation check refuses them (`mayDelegate` in `public/consensus.js`). So they never weigh on the chain's security, and they give him no vote: one member, one vote, however many dukáty anyone holds (Charter, Part I).
+The team's pool opens by the calendar above, whole days only (`teamOpened()` in `public/economy.js`, `contracts/dukat-vesting`). **The dates are fixed.** If the real chain starts later, the days that have passed by then are open at once: a start on 1 June 2028, for example, would find 1,217,354 dukáty already open. `wallets.py genesis --genesis-time` prints that amount as `openAtGenesis`, so everyone can see it before a launch. The Assembly and the reviewers should look at it then.
+
+The pool is never staked: Cosmos vesting accounts could delegate even their locked coins, so the genesis marks it `"delegation": "refused"` and the chain's delegation check refuses it (`mayDelegate` in `public/consensus.js`). It gives nobody an extra vote: one member, one vote, however many dukáty anyone holds (Charter, Part I).
 
 ## The coin
 
 ![The dukát](../brand/dukat/dukat-256.png)
 
-A gold ducat painted in the manner of Slovácko's folk ornament: a tulip from a heart, vines, rosettes and painted dots (`brand/dukat/`). Base unit `udukat`, 6 decimals, symbol **DUKT** (the test contracts still say DKT, which another coin uses); its Cosmos chain-registry entry is `brand/dukat/assetlist.json`.
+A gold ducat painted in the manner of Slovácko's folk ornament: a tulip from a heart, vines, rosettes and painted dots (`brand/dukat/`). Base unit `udukat`, 6 decimals, symbol **DUKT** (it was DKT until 22 December 2026, which another coin uses); its Cosmos chain-registry entry is `brand/dukat/assetlist.json`.
 
-**First on Neutron's testnet.** Before our own chain, the dukát and the DAO are tried on Neutron's public testnet, where testnet coins are worth nothing: the coin is made by Neutron's token factory with the same genesis split, the treasury is held by the timelock contract from the first block, and the Founder's 49% by a vesting contract that never stakes (docs/NEUTRON.md, `contracts/`). Neutron's validators stake their own coin, so our validators are modelled by the `dukat-rewards` contract there, and inflation makes no new dukáty until the Assembly names who receives them.
+**First on Neutron's testnet.** Before our own chain, the dukát and the DAO are tried on Neutron's public testnet, where testnet coins are worth nothing: the coin is made by Neutron's token factory with the same genesis split, the treasury is held by the timelock contract from the first block, and the team's 20% by a vesting contract that never stakes (docs/NEUTRON.md, `contracts/`). Neutron's validators stake their own coin, so our validators are modelled by the `dukat-rewards` contract there, and inflation makes no new dukáty until the Assembly names who receives them.
 
 ## The wallets
 
@@ -62,10 +50,8 @@ Every pool has its own address, and the community's money never shares a key wit
 
 | Pool | Vault and account | Where | How it is held |
 |---|---|---|---|
-| Treasury, 51% | community, account 0 | at genesis: the timelock contract (or a multisig of different people), never one key | The timelock spends only what the Assembly adopted, after the wait (`public/timelock.js`). The community key is kept offline as a record and a fallback signer of the multisig, not as the holder. |
-| Grab, 9.8% | founder, account 1 | Cosmos, continuous vesting 25 April 2027 to 25 April 2030 | Offline. Locked, released day by day. |
-| Take, 29.4% | founder, account 2 | the same | the same |
-| Give, 9.8% | founder, account 3 | the same | Gifts only to adults with a wallet. |
+| Treasury, 80% | community, account 0 | at genesis: the timelock contract (or a multisig of different people), never one key | The timelock spends only what the Assembly adopted, after the wait (`public/timelock.js`). The community key is kept offline as a record and a fallback signer of the multisig, not as the holder. |
+| Team, 20% | founder, account 1 | Cosmos, two steps: 25 December 2026 to 25 April 2027, then to 25 April 2030 | Offline. Locked, opened day by day. |
 | Fundraiser | founder, account 0 | Cosmos, Ethereum, BNB Chain, Solana, Bitcoin, Tron | Donations to the Founder in each chain's own coin, never dukáty. Shown to adults on the game's Donate page. |
 
 - **The server holds public addresses only.** `deploy/setup.py --wallets wallets-public.json` installs the public manifest as `/etc/game/wallets.json`; the game checks every proof of control at start and refuses the whole file if anything in it looks secret. Anyone can read it at `/api/dao/wallets` and check it with `node scripts/check-wallets.mjs`.
@@ -77,7 +63,7 @@ Every pool has its own address, and the community's money never shares a key wit
 
 The Founder's choice of 20 December 2026 (docs/REWARDS-PROPOSAL.md, option A):
 
-- **Validators earn 5% a year** on every bonded dukát. During the founding term the **validators' reserve** pays it: the Assembly moves dukáty there from the treasury once a year, at most 3% of the treasury a year. At 3 million bonded, 5% costs 150,000 dukáty a year, 2.5% of the treasury. What the reserve cannot pay yet stays owed.
+- **Validators earn 5% a year** on every bonded dukát. During the founding term the **validators' reserve** pays it: the Assembly moves dukáty there from the treasury once a year, at most 3% of the treasury a year. At 3 million bonded, 5% costs 150,000 dukáty a year, 1.6% of the treasury. What the reserve cannot pay yet stays owed.
 - **No inflation until the handover** (25 April 2030). Then, or earlier if the reserve holds less than two years of pay, the Assembly sets one yearly rate between 0% and 5%. A fifth of the new dukáty goes to the **contributor pool**; the rest to those who stake.
 - **Fees like Ethereum's (EIP-1559).** On our own chain (Cosmos SDK with `cosmos/evm`'s `x/feemarket`), every transaction pays a base fee in DUKT that rises and falls with demand, at most 12.5% a block; the base fee is **burned** and a tip goes to the validator. A busy chain can burn more than inflation makes.
 - **Training work** for Pip's model is paid per task from the contributor pool, only when at least two independent trainers reach the same result and the auditor accepts it. Never for playing.
@@ -105,3 +91,21 @@ These are open, and they are the Founder's to decide before the Charter takes ef
 - [MiCA, Article 4: offers to the public of crypto-assets other than asset-referenced tokens or e-money tokens (ESMA)](https://www.esma.europa.eu/publications-and-data/interactive-single-rulebook/mica/article-4-offers-public-crypto-assets-other)
 
 Signed for the founding: R.P.T.P 🙏❤️
+
+## History: grab, take, give
+
+*The first plan, from 15 December 2026, replaced by the plan above on 22 December. Nothing uses it any more.*
+
+> "Prepare tokenomics (grab-take-give onomics) for dukát token: 20% grab, 60% take (project funding), 20% back to community… total supply is 11 666 667, the author locks 49%, out of which 20% is used for coffee and living server expenses… the rest is marketing, promotions, gifts, social media, etc."
+>
+> "The 51% goes to project treasury (swaps PancakeSwap etc.)."
+
+| Pool | Share of all | Dukáty | What it is for |
+|---|---:|---:|---|
+| **Treasury** | 51% | 5,950,000.17 | The project's treasury. Only the Assembly spends it, by vote. |
+| **Grab** | 9.8% | 1,143,333.366 | A fifth of the Founder's 49%: coffee, living and the servers. |
+| **Take** | 29.4% | 3,430,000.098 | Three fifths of the Founder's 49%: the project's marketing, promotion and social media. |
+| **Give** | 9.8% | 1,143,333.366 | A fifth of the Founder's 49%: gifts back to the community, to adults with a wallet only. |
+| | **100%** | **11,666,667** | |
+
+**How the words were read.** The Founder locks 49%. *Grab, take, give* (20%, 60%, 20%) divides his 49%: a fifth for living (the card he chose: "49% locked, a fifth for living"), three fifths for funding the project through promotion, and a fifth given back to the community as gifts. The other 51% is the project's treasury.

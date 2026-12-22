@@ -16,7 +16,7 @@ import { checkWallets } from '../server/wallets.js';
 import { derivePath, publicKeyOf, seedFromWords } from '../server/cosmos/keys.js';
 import { addressFromPublicKey, verifyWalletSignature } from '../server/dao.js';
 import { addressOf, keccak256, publicKeyFor, verifyEthSignature } from '../server/eth.js';
-import { COIN, GENESIS, genesisPools, vestingStart, founderVested } from '../public/economy.js';
+import { COIN, GENESIS, genesisPools, planPools, teamOpened } from '../public/economy.js';
 import { encode as bech32Encode, convertBits } from '../public/bech32.js';
 
 const REPO = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -208,8 +208,8 @@ print(json.dumps([chains.address_of("tron", chains.derive(seed, "tron", a).publi
   test('the public manifest: exactly the agreed shape, one key per role, nothing secret', () => {
     const checked = checkWallets(made);
     assert.ok(checked.ok, checked.why);
-    assert.equal(checked.wallets.length, 20, 'the server accepts cosmos and dukat aliases from the writer');
-    assert.equal(checked.wallets.filter(w => w.proven).length, 16);
+    assert.equal(checked.wallets.length, 16, 'the server accepts cosmos and dukat aliases from the writer');
+    assert.equal(checked.wallets.filter(w => w.proven).length, 12);
     assert.deepEqual(Object.keys(made), ['format', 'made', 'statement', 'wallets']);
     assert.equal(made.format, 'violent-night-wallets/v1');
     assert.equal(made.made, DATE);
@@ -218,10 +218,10 @@ print(json.dumps([chains.address_of("tron", chains.derive(seed, "tron", a).publi
     for (const who of ['community/treasury', 'founder/fundraiser']) {
       for (const chain of ['cosmos', 'ethereum', 'bnb', 'solana', 'bitcoin', 'tron']) assert.ok(listed.has(`${who}/${chain}`), `${who} on ${chain}`);
     }
-    for (const role of ['grab', 'take', 'give']) {
+    for (const role of ['team']) {
       assert.deepEqual(made.wallets.filter((w) => w.role === role).map((w) => w.chain), ['cosmos', 'cosmos']); // cosmos1… and dukat1…
     }
-    const paths = { treasury: 0, fundraiser: 0, grab: 1, take: 2, give: 3 };
+    const paths = { treasury: 0, fundraiser: 0, team: 1 };
     const seeds = { community: seedFromWords(ART), founder: seedFromWords(VOTE) };
     const owners = new Map(), text = JSON.stringify(made);
     for (const w of made.wallets) {
@@ -266,7 +266,7 @@ print(json.dumps([chains.address_of("tron", chains.derive(seed, "tron", a).publi
         assert.equal(w.proof, null);
       }
     }
-    assert.deepEqual([evm, cosmos, solana], [4, 10, 2]);
+    assert.deepEqual([evm, cosmos, solana], [4, 6, 2]);
   });
 
   test('verify accepts the manifest offline and refuses every kind of tampering', () => {
@@ -339,7 +339,7 @@ print(json.dumps([chains.address_of("tron", chains.derive(seed, "tron", a).publi
     }
     const report = web([file, flag, digest, '--require-pin']);
     assert.equal(report.status, 1);
-    assert.match(report.stdout, /16 proofs verified\. 4 address only/);
+    assert.match(report.stdout, /12 proofs verified\. 4 address only/);
     assert.match(report.stdout, /Unpinned\. Publication is disabled/);
     fixturePin(digest);
     const pinned = web([file, flag, digest, '--require-pin']);
@@ -358,7 +358,7 @@ print(json.dumps([chains.address_of("tron", chains.derive(seed, "tron", a).publi
     const file = path.join(out, 'wallets-public.json');
     const args = ['genesis', file, '--prefix', 'dukat', '--treasury-holder'];
     const roles = made.wallets.filter(w => w.chain === 'cosmos' && w.address.startsWith('dukat1'));
-    assert.equal(roles.length, 5);
+    assert.equal(roles.length, 3);
     for (const w of roles) {
       const result = run([...args, w.address]);
       assert.notEqual(result.status, 0);
@@ -381,7 +381,7 @@ print(json.dumps([chains.address_of("tron", chains.derive(seed, "tron", a).publi
     const pools = genesisPools();
     assert.equal(genesis.denom, COIN.denom);
     assert.equal(BigInt(genesis.supply), GENESIS.supply);
-    assert.deepEqual(genesis.allocations.map((a) => a.pool), ['treasury', 'grab', 'take', 'give']);
+    assert.deepEqual(genesis.allocations.map((a) => a.pool), ['treasury', 'team']);
     let sum = 0n;
     for (const a of genesis.allocations) {
       assert.equal(BigInt(a.amount), pools[a.pool], a.pool);
@@ -391,11 +391,14 @@ print(json.dumps([chains.address_of("tron", chains.derive(seed, "tron", a).publi
       assert.equal(a.address, listed.address);
       assert.equal(a.vault, a.pool === 'treasury' ? 'community' : 'founder');
       if (a.pool === 'treasury') assert.equal(a.holder, 'single-key');
-      assert.equal(a.delegation, a.pool === 'treasury' ? undefined : 'refused', 'the Founder\'s pools never stake');
+      assert.equal(a.delegation, a.pool === 'treasury' ? undefined : 'refused', 'the team\'s pool never stakes');
       if (a.pool === 'treasury') assert.equal(a.vesting, null);
       else {
-        assert.deepEqual(a.vesting, { type: 'continuous', start: '2027-04-25T00:00:00Z', end: '2030-04-25T00:00:00Z',
-          start_time: String(Date.parse('2027-04-25T00:00:00Z') / 1000), end_time: String(Date.parse('2030-04-25T00:00:00Z') / 1000) });
+        const { seed, later } = planPools(), unix = (/** @type {string} */ day) => String(Date.parse(day + 'T00:00:00Z') / 1000);
+        const step = (/** @type {string} */ from, /** @type {string} */ to, /** @type {number} */ days, /** @type {bigint} */ amount) =>
+          ({ start: from + 'T00:00:00Z', end: to + 'T00:00:00Z', start_time: unix(from), end_time: unix(to), days, amount: String(amount) });
+        assert.deepEqual(a.vesting, { type: 'periodic', periodSeconds: '86400',
+          steps: [step('2026-12-25', '2027-04-25', 121, seed), step('2027-04-25', '2030-04-25', 1096, later)] });
       }
     }
     assert.equal(sum, GENESIS.supply);
@@ -421,17 +424,16 @@ print(json.dumps([chains.address_of("tron", chains.derive(seed, "tron", a).publi
     assert.equal(t.vaultAddress, dukat.allocations[0].address);
     assert.equal(g.warning, undefined);
     assert.notEqual(run(['genesis', path.join(out, 'wallets-public.json'), '--prefix', 'dukat', '--treasury-holder', contractOf('cosmos')]).status, 0, 'another chain\'s address');
-    // A genesis after the founding term began: vesting starts at the genesis, so nothing unlocks in one lump (audit D8).
-    const late = run(['genesis', path.join(out, 'wallets-public.json'), '--treasury-holder', contractOf('cosmos'), '--genesis-time', '2028-06-01T00:00:00Z']);
-    ok(late);
-    const pool = JSON.parse(late.stdout).allocations[1];
-    assert.equal(pool.vesting.start, '2028-06-01T00:00:00Z');
-    assert.equal(pool.vesting.end, '2030-04-25T00:00:00Z');
-    assert.equal(vestingStart(Date.parse('2028-06-01T00:00:00Z')), Date.parse(pool.vesting.start));
-    assert.equal(founderVested(vestingStart(Date.parse('2028-06-01T00:00:00Z')), Date.parse('2028-06-01T00:00:00Z'), Date.parse(pool.vesting.end)), 0n, 'nothing at block one');
-    const early = run(['genesis', path.join(out, 'wallets-public.json'), '--treasury-holder', contractOf('cosmos'), '--genesis-time', '2027-01-01T00:00:00Z']);
-    ok(early);
-    assert.equal(JSON.parse(early.stdout).allocations[1].vesting.start, '2027-04-25T00:00:00Z');
+    // The Charter's dates do not move with the chain's start: the file says how much is open by then, as the model counts it.
+    const at = (/** @type {string} */ time) => run(['genesis', path.join(out, 'wallets-public.json'), '--treasury-holder', contractOf('cosmos'), '--genesis-time', time]);
+    for (const time of ['2026-12-24T00:00:00Z', '2027-01-01T12:00:00Z', '2027-04-25T00:00:00Z', '2028-06-01T00:00:00Z']) {
+      const made = at(time);
+      ok(made);
+      const { vesting } = JSON.parse(made.stdout).allocations[1];
+      assert.equal(BigInt(vesting.openAtGenesis), teamOpened(Date.parse(time)), time);
+      assert.equal(vesting.steps[0].start, '2026-12-25T00:00:00Z');
+    }
+    assert.notEqual(at('2030-04-25T00:00:00Z').status, 0, 'nothing left to lock');
   });
 
   test('the backups: the words and any two shares rebuild the manifest (show-public --check), wrong words do not', () => {

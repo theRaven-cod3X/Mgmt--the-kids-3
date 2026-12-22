@@ -160,12 +160,10 @@
       "address": "neutron1n980kp3emc0gj9d79gv5g0rnhya744tzmpff856zn7775cc8n2eqv4k7k8",
       "init": {
         "end": null,
-        "give": "neutron1qvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrxc0ckv",
-        "grab": "neutron1qyqszqgpqyqszqgpqyqszqgpqyqszqgpkvguhm",
         "rehearsal": true,
         "start": null,
-        "take": "neutron1qgpqyqszqgpqyqszqgpqyqszqgpqyqsz8gweud",
-        "token": "neutron1c0tuvp26e6du86q5d390q3qctmpd69n7e386ylhh03cmtngjh35swzyx3d"
+        "token": "neutron1c0tuvp26e6du86q5d390q3qctmpd69n7e386ylhh03cmtngjh35swzyx3d",
+        "team": "neutron1qyqszqgpqyqszqgpqyqszqgpqyqszqgpkvguhm"
       },
       "name": "dukat_vesting",
       "reads": [
@@ -173,31 +171,19 @@
           "answer": {
             "day_secs": 60,
             "denom": "factory/neutron1c0tuvp26e6du86q5d390q3qctmpd69n7e386ylhh03cmtngjh35swzyx3d/udukat",
-            "end": 1800065760,
+            "end": 1800073020,
             "pools": [
               {
+                "name": "team",
                 "beneficiary": "neutron1qyqszqgpqyqszqgpqyqszqgpqyqszqgpkvguhm",
-                "claimed": "0",
-                "name": "grab",
-                "total": "1143333366000",
-                "vested": "2086374755"
-              },
-              {
-                "beneficiary": "neutron1qgpqyqszqgpqyqszqgpqyqszqgpqyqsz8gweud",
-                "claimed": "0",
-                "name": "take",
-                "total": "3430000098000",
-                "vested": "6259124266"
-              },
-              {
-                "beneficiary": "neutron1qvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrxc0ckv",
-                "claimed": "0",
-                "name": "give",
-                "total": "1143333366000",
-                "vested": "2086374755"
+                "total": "2333333400000",
+                "seed": "568378542670",
+                "vested": "9394686655",
+                "claimed": "0"
               }
             ],
-            "start": 1800000000
+            "start": 1800000000,
+            "turn": 1800007260
           },
           "query": {
             "pools": {}
@@ -210,7 +196,7 @@
       "init": {
         "inflation": null,
         "rehearsal": true,
-        "symbol": "DKT",
+        "symbol": "DUKT",
         "timelock": "neutron1l3lc6yrxqc92uwhfrjhluq94yxqak9yd03vns9nr3tr8jy3ldxush8j04a",
         "uri": null,
         "vesting": "neutron1n980kp3emc0gj9d79gv5g0rnhya744tzmpff856zn7775cc8n2eqv4k7k8"
@@ -225,7 +211,7 @@
             "issue_recipient": null,
             "next_issue_at": 1800021900,
             "supply": "11666667000000",
-            "symbol": "DKT",
+            "symbol": "DUKT",
             "timelock": "neutron1l3lc6yrxqc92uwhfrjhluq94yxqak9yd03vns9nr3tr8jy3ldxush8j04a",
             "vesting": "neutron1n980kp3emc0gj9d79gv5g0rnhya744tzmpff856zn7775cc8n2eqv4k7k8",
             "years_settled": 0

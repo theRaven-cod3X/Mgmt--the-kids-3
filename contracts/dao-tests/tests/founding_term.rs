@@ -6,7 +6,7 @@ use cosmwasm_std::{coin, to_json_binary, Addr, Decimal, Empty, Timestamp, Uint12
 use cw_multi_test::{App, AppBuilder, ContractWrapper, Executor, StargateAccepting};
 use dao_common::msg::assembly::{self, Choice, ProposalResponse, Status};
 use dao_common::msg::{members, timelock, token, vesting};
-use dao_common::{Action, Kind, FOUNDING_START, HANDOVER};
+use dao_common::{Action, Kind, FOUNDING_START, HANDOVER, SEED};
 
 const DAY: u64 = 86_400;
 const TIMELOCK: &str = "contract0";
@@ -14,7 +14,7 @@ const MEMBERS: &str = "contract1";
 const ASSEMBLY: &str = "contract2";
 const VESTING: &str = "contract3";
 const TOKEN: &str = "contract4";
-const DKT: &str = "factory/contract4/udukat";
+const DUKT: &str = "factory/contract4/udukat";
 const ONE: u128 = 1_000_000;
 
 struct Dao {
@@ -64,7 +64,7 @@ impl Dao {
         .unwrap();
         app.instantiate_contract(asm, founder.clone(), &assembly::InstantiateMsg { members: MEMBERS.into(), timelock: TIMELOCK.into(), founder: "founder".into(), rules: None, founding_until: None, rehearsal: false }, &[], "assembly", admin.clone())
             .unwrap();
-        app.instantiate_contract(vs, founder.clone(), &vesting::InstantiateMsg { token: TOKEN.into(), grab: "grab".into(), take: "take".into(), give: "give".into(), start: None, end: None, rehearsal: false }, &[], "vesting", admin.clone())
+        app.instantiate_contract(vs, founder.clone(), &vesting::InstantiateMsg { token: TOKEN.into(), team: "team".into(), start: None, end: None, rehearsal: false }, &[], "vesting", admin.clone())
             .unwrap();
         let tok = app
             .instantiate_contract(tk, founder, &token::InstantiateMsg { timelock: TIMELOCK.into(), vesting: VESTING.into(), symbol: None, uri: None, inflation: None, rehearsal: false }, &[], "dukat", admin)
@@ -72,8 +72,8 @@ impl Dao {
         assert_eq!(tok.as_str(), TOKEN);
         // what the token factory's mints would have done
         app.init_modules(|router, _, storage| {
-            router.bank.init_balance(storage, &a(TIMELOCK), vec![coin(5_950_000_170_000, DKT)]).unwrap();
-            router.bank.init_balance(storage, &a(VESTING), vec![coin(5_716_666_830_000, DKT)]).unwrap();
+            router.bank.init_balance(storage, &a(TIMELOCK), vec![coin(9_333_333_600_000, DUKT)]).unwrap();
+            router.bank.init_balance(storage, &a(VESTING), vec![coin(2_333_333_400_000, DUKT)]).unwrap();
         });
         Dao { app }
     }
@@ -103,12 +103,12 @@ impl Dao {
         self.app.execute_contract(a("anyone"), a(TIMELOCK), &timelock::ExecuteMsg::Execute { id }, &[]).map(|_| ())
     }
     fn balance(&self, who: &str) -> u128 {
-        self.app.wrap().query_balance(who, DKT).unwrap().amount.u128()
+        self.app.wrap().query_balance(who, DUKT).unwrap().amount.u128()
     }
 }
 
 fn spend(to: &str, dukaty: u128) -> Action {
-    Action::Spend { to: to.into(), amount: coin(dukaty * ONE, DKT) }
+    Action::Spend { to: to.into(), amount: coin(dukaty * ONE, DUKT) }
 }
 
 #[test]
@@ -155,9 +155,9 @@ fn nobody_but_the_assembly_reaches_the_timelock() {
 fn the_bounds_refuse_before_any_vote() {
     let mut d = Dao::new();
     // over 5% of the treasury is decided like a change to the Charter
-    assert!(d.propose("founder", Kind::Ordinary, vec![spend("grantee", 300_000)]).is_err());
+    assert!(d.propose("founder", Kind::Ordinary, vec![spend("grantee", 500_000)]).is_err());
     // over a fifth of the treasury in one year: never
-    assert!(d.propose("founder", Kind::Charter, vec![spend("grantee", 1_200_000)]).is_err());
+    assert!(d.propose("founder", Kind::Charter, vec![spend("grantee", 1_900_000)]).is_err());
     assert!(d.propose("founder", Kind::Ordinary, vec![Action::SetInflation { rate: Decimal::percent(6) }]).is_err());
     assert!(d.propose("founder", Kind::Ordinary, vec![Action::Execute { contract: MEMBERS.into(), msg: to_json_binary(&members::ExecuteMsg::Leave {}).unwrap(), funds: vec![] }]).is_err());
     assert!(d.propose("founder", Kind::Recall, vec![Action::SetMaturity { days: 10 }]).is_err());
@@ -288,12 +288,13 @@ fn migrate_only_to_code_the_assembly_approved() {
 }
 
 #[test]
-fn the_founders_share_is_locked_until_its_day() {
+fn the_teams_share_opens_by_the_charters_calendar() {
     let mut d = Dao::new();
-    assert!(d.app.execute_contract(a("take"), a(VESTING), &vesting::ExecuteMsg::Claim { pool: "take".into() }, &[]).is_err());
+    let claim = vesting::ExecuteMsg::Claim { pool: "team".into() };
+    assert!(d.app.execute_contract(a("founder"), a(VESTING), &claim, &[]).is_err(), "only the team's address");
+    // the contract is made one day after 25 April 2027; 100 days later the seed and 101 of the other 1,096 days are open
     d.wait(100);
-    d.app.execute_contract(a("take"), a(VESTING), &vesting::ExecuteMsg::Claim { pool: "take".into() }, &[]).unwrap();
-    let got = d.balance("take");
-    // the lock started when the contract was made (after the founding term began): 100 of its days have passed
-    assert_eq!(Uint128::new(got), Uint128::new(3_430_000_098_000).multiply_ratio(100u64, (HANDOVER - FOUNDING_START - DAY).div_ceil(DAY)));
+    d.app.execute_contract(a("team"), a(VESTING), &claim, &[]).unwrap();
+    let rest = Uint128::new(2_333_333_400_000 - SEED);
+    assert_eq!(Uint128::new(d.balance("team")), Uint128::new(SEED) + rest.multiply_ratio(101u64, (HANDOVER - FOUNDING_START) / DAY));
 }

@@ -2,23 +2,23 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { workshop } from '../scripts/compute-demo.mjs';
 import { committee } from '../server/compute/committee.js';
-import { GENESIS, founderShare, genesisPools, supplyAfter, yearlyIssue } from '../public/economy.js';
+import { GENESIS, genesisPools, supplyAfter, yearlyIssue } from '../public/economy.js';
 import { KEEPING, slashFor } from '../public/consensus.js';
 import { initialStaking, advanceStaking, stakeWeights, slashDoubleSign, UNBOND_MS, WORKSHOP } from '../server/life-chain/staking.js';
 
 const DAY = 86_400_000, YEAR = DAY * 365, now = Date.UTC(2027, 0, 1);
-const DKT = 1_000_000n, id = 'node-01';
+const DUKT = 1_000_000n, id = 'node-01';
 const action = (action, amount, operator = id) => ({ operator, action, amount: String(amount) });
 function genesis(owned = [1000, 1000, 1000, 1000], delegation = 0n) {
   const members = workshop(owned.length).roster.map((row, i) => {
-    const self = BigInt(owned[i]) * DKT;
+    const self = BigInt(owned[i]) * DUKT;
     return { ...row, selfBond: String(self), stake: String(self + delegation) };
   });
   return initialStaking(committee(members, now), members, now);
 }
 
 function conserved(state) {
-  let total = founderShare() + BigInt(state.treasury) + BigInt(state.slashed) + BigInt(state.rounding);
+  let total = genesisPools().team + BigInt(state.treasury) + BigInt(state.slashed) + BigInt(state.rounding);
   for (const a of Object.values(state.accounts)) {
     for (const value of [a.bonded, a.delegated, a.liquid, ...a.unbonding.map(lot => lot.amount)]) {
       assert.match(value, /^(0|[1-9]\d*)$/);
@@ -36,9 +36,9 @@ test('only the pinned committee may stake, with equal DAO delegations and no fou
   assert.throws(() => initialStaking(set, unequal, now), /genesis/);
   assert.throws(() => initialStaking(committee(unequal, now), unequal, now), /equal/);
   const state = genesis();
-  assert.equal(state.accounts[id].liquid, String(100n * DKT));
+  assert.equal(state.accounts[id].liquid, String(100n * DUKT));
   assert.equal(stakeWeights(state)[id], KEEPING.selfBond);
-  assert.equal(BigInt(state.treasury), genesisPools().treasury - 4400n * DKT);
+  assert.equal(BigInt(state.treasury), genesisPools().treasury - 4400n * DUKT);
   const full = genesis(undefined, genesisPools().treasury / 4n - KEEPING.selfBond);
   assert.equal(full.accounts[id].liquid, '0');
   assert.equal(full.treasury, '0');
@@ -47,13 +47,13 @@ test('only the pinned committee may stake, with equal DAO delegations and no fou
 });
 
 test('reward precision depends on elapsed time and active stake, never block cadence or extra drawings', () => {
-  const state = genesis([1100, 1000, 1300, 1200], 10n * DKT);
+  const state = genesis([1100, 1000, 1300, 1200], 10n * DUKT);
   const first = advanceStaking(state, [], now + YEAR);
   const issue = yearlyIssue(GENESIS.supply, WORKSHOP);
   assert.equal(first.supply, String(GENESIS.supply + issue));
   const paid = issue * 1100n / 4640n;
   assert.equal(first.accounts[id].earned, String(paid));
-  assert.equal(first.accounts[id].liquid, String(100n * DKT + paid));
+  assert.equal(first.accounts[id].liquid, String(100n * DUKT + paid));
   assert.equal(BigInt(first.treasury) - BigInt(state.treasury), issue * 40n / 4640n);
   assert.deepEqual(stakeWeights(first), stakeWeights(state));
   const halfway = advanceStaking(state, [], now + YEAR / 2);
@@ -78,30 +78,30 @@ test('staking actions are atomic, canonical, limited to available funds and chec
   for (const amount of ['0', '01', '-1', '+1', '1e3', ' 1', '1.0', '1\n', '9'.repeat(17), 1, 1n, null, false]) {
     assert.throws(() => advanceStaking(state, [{ ...one, amount }], now));
   }
-  for (const operator of ['grab', 'take', 'give', 'treasury', '__proto__', 'node-05']) {
+  for (const operator of ['team', 'treasury', '__proto__', 'node-05']) {
     assert.throws(() => advanceStaking(state, [{ ...one, operator }], now));
   }
   assert.throws(() => advanceStaking(state, [{ ...one, score: 5 }], now));
   assert.throws(() => advanceStaking(state, [action('sell', 1)], now));
-  assert.throws(() => advanceStaking(state, [one, action('bond', 100n * DKT)], now), /liquid/);
+  assert.throws(() => advanceStaking(state, [one, action('bond', 100n * DUKT)], now), /liquid/);
   assert.throws(() => advanceStaking(state, [action('unbond', 1)], now), /self-bond/);
-  assert.throws(() => advanceStaking(state, [action('bond', 500n * DKT)], now + YEAR), /cap/);
+  assert.throws(() => advanceStaking(state, [action('bond', 500n * DUKT)], now + YEAR), /cap/);
   const weighted = genesis([1400, 1100, 1100, 1670]);
-  assert.throws(() => advanceStaking(weighted, [action('unbond', 400n * DKT)], now), /cap/);
+  assert.throws(() => advanceStaking(weighted, [action('unbond', 400n * DUKT)], now), /cap/);
   assert.deepEqual(state, original);
 });
 
 test('bond changes affect future rewards only; matured withdrawals are partial, oldest first and spend once', () => {
   const state = genesis();
-  const after = advanceStaking(state, [action('bond', 20n * DKT)], now + DAY);
+  const after = advanceStaking(state, [action('bond', 20n * DUKT)], now + DAY);
   const before = advanceStaking(state, [], now + DAY);
   assert.equal(after.accounts[id].earned, before.accounts[id].earned);
-  assert.equal(stakeWeights(after)[id], 1020n * DKT);
+  assert.equal(stakeWeights(after)[id], 1020n * DUKT);
   const later = advanceStaking(after, [], now + 2 * DAY);
   assert.ok(BigInt(later.accounts[id].earned) > BigInt(later.accounts['node-02'].earned));
   const first = advanceStaking(later, [action('unbond', 3), action('unbond', 7)], later.at);
   const second = advanceStaking(first, [action('unbond', 6)], later.at + DAY);
-  assert.equal(stakeWeights(second)[id], 1020n * DKT - 16n);
+  assert.equal(stakeWeights(second)[id], 1020n * DUKT - 16n);
   const due = later.at + UNBOND_MS;
   assert.deepEqual(second.accounts[id].unbonding, [{ amount: '10', releaseAt: due }, { amount: '6', releaseAt: due + DAY }]);
   assert.throws(() => advanceStaking(second, [action('withdraw', 1)], due - 1), /matured/);
@@ -128,19 +128,19 @@ test('a bounded queue admits fresh unbonds once matured principal has been withd
 });
 
 test('only proven double-signing sequesters five percent, including queued principal, and revokes weight', () => {
-  const state = genesis([1100, 1000, 1000, 1000, 1000], 11n * DKT);
+  const state = genesis([1100, 1000, 1000, 1000, 1000], 11n * DUKT);
   const first = advanceStaking(state, [action('unbond', 19)], now);
   const queued = advanceStaking(first, [action('unbond', 1)], now + 1);
-  const penalty = slashFor('double-sign', 1111n * DKT).slashed;
+  const penalty = slashFor('double-sign', 1111n * DUKT).slashed;
   const revoked = slashDoubleSign(queued, id);
   assert.equal(revoked.slashed, String(penalty));
   assert.equal(revoked.accounts[id].revoked, true);
   assert.ok(!(id in stakeWeights(revoked)));
-  assert.equal(BigInt(revoked.treasury) - BigInt(queued.treasury), 11n * DKT * 95n / 100n + BigInt(queued.rounding));
+  assert.equal(BigInt(revoked.treasury) - BigInt(queued.treasury), 11n * DUKT * 95n / 100n + BigInt(queued.rounding));
   assert.throws(() => slashDoubleSign(revoked, id), /revoked/);
   assert.throws(() => slashDoubleSign(queued, 'node-06'), /Unknown/);
   assert.throws(() => advanceStaking(revoked, [action('bond', 1)], revoked.at), /revoked/i);
-  const amount = 1100n * DKT * 95n / 100n;
+  const amount = 1100n * DUKT * 95n / 100n;
   const end = advanceStaking(revoked, [action('withdraw', amount)], revoked.at + UNBOND_MS);
   assert.equal(end.accounts[id].earned, queued.accounts[id].earned);
   assert.deepEqual(end.accounts[id].unbonding, []);

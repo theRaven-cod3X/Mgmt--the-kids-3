@@ -2,7 +2,7 @@
 
 **Adult review only. Your crypto wallet, your funds, your fun.** This is an offline proposal. It creates no coin, claim, payment, account, signature or transaction.
 
-Since 22 December 2026 the [Charter](CHARTER.md) draft and the [tokenomics](TOKENOMICS.md) plan the same 80 / 20 split from 25 April 2027, after a seed stage shared 65 / 35, and use the short name DUKT. The existing contracts, genesis files and wallet evidence still carry the earlier 51% treasury and 49% Founder allocation. This rehearsal differs from the plan in one way: its team schedule runs three years from an actual genesis, while the plan opens the team's share by fixed dates until 25 April 2030.
+Since 22 December 2026 the [Charter](CHARTER.md) draft and the [tokenomics](TOKENOMICS.md) plan the same 80 / 20 split from 25 April 2027, after a seed stage shared 65 / 35, and use the short name DUKT. The contracts, genesis files and wallet kit carry it too. This rehearsal differs from the plan in one way: its team schedule runs three years from an actual genesis, while the plan opens the team's share by fixed dates until 25 April 2030.
 
 ## What changes in the proposal
 

@@ -21,7 +21,7 @@ const opening = PILOT.project;
 const snapshot = pilotSnapshot(FOUNDING_START, count);
 
 test('v2 is an isolated exact proposal with no changes to v1, no staking and bounded inflation', () => {
-  assert.equal(genesisPools().treasury, parseDukat('5950000.17'));
+  assert.equal(genesisPools().treasury, parseDukat('9333333.6'));
   assert.equal(PILOT.project, parseDukat('9333333.60'));
   assert.equal(PILOT.team, parseDukat('2333333.40'));
   assert.equal(PILOT.project + PILOT.team, parseDukat('11666667'));

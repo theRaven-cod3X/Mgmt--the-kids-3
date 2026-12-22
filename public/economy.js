@@ -36,27 +36,18 @@ export function formatDukat(micro) {
   return `${sign}${whole}${part ? '.' + part : ''} ${COIN.symbol}`;
 }
 
-// The first genesis, the owner's grab-take-give tokenomics (15 December 2026). The Charter now follows PLAN below; the
-// test contracts, the wallet kit and their rehearsals still use these shares until they are changed together.
-// 11,666,667 dukáty. Shares in basis points
-// (1/100 of %). The project's treasury holds 51%. The Founder's 49% is locked and released day by day over the
-// founding term, in three parts: grab (a fifth of it: coffee, living and the servers), take (three fifths: the
-// project's marketing, promotion and social media) and give (a fifth: gifts back to the community, adults only).
-// docs/TOKENOMICS.md explains it, and what it still has to clear (the Charter's promises, MiCA).
-/** @typedef {'treasury' | 'grab' | 'take' | 'give'} Pool */
+// The genesis, the owner's plan of 22 December 2026 (the Charter's Part IX): 11,666,667 dukáty. Shares in basis points
+// (1/100 of %). The project's treasury holds 80% and the team 20%, which opens day by day (PLAN below) and pays the
+// project's running costs. docs/TOKENOMICS.md explains it, with the earlier 51/49 split it replaced, and what it
+// still has to clear (the Charter's promises, MiCA).
+/** @typedef {'treasury' | 'team'} Pool */
 export const GENESIS = Object.freeze({
   supply: 11_666_667n * ONE,
   shares: Object.freeze(/** @type {Record<Pool, number>} */ ({
-    treasury: 5100, // the project's treasury: only the Assembly spends it, by vote
-    grab: 980, // the Founder's: 20% of his 49%, for coffee, living and the servers
-    take: 2940, // the Founder's: 60% of his 49%, for the project's marketing, promotion and social media
-    give: 980, // the Founder's: 20% of his 49%, gifts back to the community (adults with a wallet only)
+    treasury: 8000, // the project's treasury: only the Assembly spends it, by vote
+    team: 2000, // the team's: the running costs of the project, locked and opened day by day
   })),
 });
-/** The Founder's three pools: all locked at genesis, released together day by day over the founding term. */
-export const FOUNDER_POOLS = Object.freeze(/** @type {Pool[]} */ (['grab', 'take', 'give']));
-/** The Founder's whole share, 49%. @returns {bigint} */
-export const founderShare = (genesis = GENESIS) => { const p = genesisPools(genesis); return FOUNDER_POOLS.reduce((s, k) => s + p[k], 0n); };
 
 /** Each pool's amount at genesis; the parts always add up to the supply exactly. @param {{ supply: bigint, shares: Readonly<Record<Pool, number>> }} [genesis] @returns {Record<Pool, bigint>} */
 export function genesisPools(genesis = GENESIS) {
@@ -71,55 +62,47 @@ export function genesisPools(genesis = GENESIS) {
   return /** @type {Record<Pool, bigint>} */ (out);
 }
 
-/** The founding term begins (the Charter); the Founder's pools vest from here or from the genesis, whichever is later. */
+/** The founding term begins (the Charter). */
 export const FOUNDING_START = Date.parse('2027-04-25T00:00:00Z');
-/**
- * When the Founder's pools start to vest: the founding term's start, or the genesis if the chain starts later. Then
- * nothing is released in one lump at block one (Claude's DAO audit, D8); tools/wallets/manifest.py writes the same.
- * @param {number} genesisAt
- */
-export const vestingStart = (genesisAt) => Math.max(FOUNDING_START, genesisAt);
 
 /**
- * How much of the Founder's share is his at a moment: nothing before the genesis, then day by day until the
- * handover, three years later. It cannot be spent faster, and the rest never moves before its day.
- * @param {number} genesis @param {number} at @param {number} handover @param {bigint} [share]
+ * A share that opens in equal parts, whole days only: nothing before the first day has passed, all of it at the end.
+ * @param {number} from @param {number} at @param {number} to @param {bigint} share
  */
-export function founderVested(genesis, at, handover, share = founderShare()) {
-  if (at <= genesis) return 0n;
-  if (at >= handover) return share;
-  const days = BigInt(Math.floor((at - genesis) / DAY)), all = BigInt(Math.ceil((handover - genesis) / DAY));
+export function openedByDay(from, at, to, share) {
+  if (at <= from) return 0n;
+  if (at >= to) return share;
+  const days = BigInt(Math.floor((at - from) / DAY)), all = BigInt(Math.ceil((to - from) / DAY));
   return share * days / all;
 }
 
 /**
  * The owner's plan of 22 December 2026, the Charter's Part IX. Two stages:
  * - Until 25 April 2027, what opens is shared 65% for the project, 35% for the team. The team's part is the seed: it
- *   opens day by day from 25 December 2026, at the pace the first genesis gave the Founder's 49%.
+ *   opens day by day from 25 December 2026, about 4,697 dukáty a day (the owner confirmed the start and the pace).
  * - From 25 April 2027 the whole supply is shared 80% for the project, 20% for the team, the seed included. The rest of
  *   the team's part opens day by day until the handover and pays the running costs, whose budget is not set yet.
- * It is a plan on paper: there is no coin, and nothing can be spent before a real chain starts.
+ * It is a plan on paper: there is no coin, and nothing can be spent before a real chain starts. The dates are fixed: a
+ * chain that starts later finds the days that have passed already open. contracts/dukat-vesting counts the same way.
  */
 export const PLAN = Object.freeze({
   supply: GENESIS.supply,
   opens: Date.parse('2026-12-25T00:00:00Z'), turns: FOUNDING_START, ends: Date.parse('2030-04-25T00:00:00Z'),
-  seedTeam: 35, team: 20, // percent
+  seedTeam: 35, // percent of what opens before the turn
+  seedPace: 49, // percent of the supply that this pace would open from the first day to the last
 });
 /** The plan in micro-dukáty. The seed and what is set aside beside it are parts of the 20% and the 80%, not extra. */
 export function planPools() {
   const days = (/** @type {number} */ from, /** @type {number} */ to) => BigInt((to - from) / DAY);
-  const team = PLAN.supply * BigInt(PLAN.team) / 100n;
-  const seed = founderShare() * days(PLAN.opens, PLAN.turns) / days(PLAN.opens, PLAN.ends);
+  const { treasury: project, team } = genesisPools();
+  const seed = PLAN.supply * BigInt(PLAN.seedPace) / 100n * days(PLAN.opens, PLAN.turns) / days(PLAN.opens, PLAN.ends);
   const setAside = seed * BigInt(100 - PLAN.seedTeam) / BigInt(PLAN.seedTeam);
-  return { project: PLAN.supply - team, team, seed, later: team - seed, setAside, waiting: PLAN.supply - seed - setAside };
+  return { project, team, seed, later: team - seed, setAside, waiting: PLAN.supply - seed - setAside };
 }
 /** How much of the team's part is open at a moment: the seed first, then the rest, whole days only. @param {number} at */
 export function teamOpened(at) {
-  const { team, seed, later } = planPools();
-  if (at <= PLAN.opens) return 0n;
-  if (at >= PLAN.ends) return team;
-  const [from, to, before, share] = at < PLAN.turns ? [PLAN.opens, PLAN.turns, 0n, seed] : [PLAN.turns, PLAN.ends, seed, later];
-  return before + share * BigInt(Math.floor((at - from) / DAY)) / BigInt((to - from) / DAY);
+  const { seed, later } = planPools();
+  return at < PLAN.turns ? openedByDay(PLAN.opens, at, PLAN.turns, seed) : seed + openedByDay(PLAN.turns, at, PLAN.ends, later);
 }
 
 // The money rules the Assembly may change by an ordinary vote, within bounds that no vote can move.

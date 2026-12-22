@@ -169,14 +169,14 @@ function showAllocations(pilotTotal) {
     ]);
   }
   node('allocations').replaceChildren(
-    split('Earlier split', 'Still in the test contracts', 'Treasury', draftTreasury, 'Founder', draftFounder, founding+' yearly inflation at launch'),
+    split('Earlier split', 'Replaced', 'Treasury', draftTreasury, 'Founder', draftFounder, founding+' yearly inflation at launch'),
     split('The plan from 25 April 2027', 'Charter draft', 'Project', pilotProject, 'Team', pilotTeam, example+' yearly inflation in the pilot'),
     el('p', {class:'allocation-change tw:flex tw:flex-wrap'}, [
       el('strong', {text:'+' + percent(projectDelta) + ' percentage points'}),
       el('span', {text:dkt(projectDelta) + ' more for the project'}),
     ]),
     el('p', {class:'allocation-needs'}, [el('b', {text:'Not in force yet: '}),
-      'the Charter takes effect on 25 April 2027, and the test contracts change before any of them runs. The total supply is the same in both.']));
+      'the Charter takes effect on 25 April 2027, and there is no coin on any chain. The total supply is the same in both.']));
   node('supply-totals').replaceChildren(
     el('div', {}, [el('dt', {text:'Charter at '+founding}), el('dd', {text:dkt(supplyAfter(supply,3))})]),
     el('div', {}, [el('dt', {text:'Pilot at '+example}), el('dd', {text:dkt(pilotTotal)})]));

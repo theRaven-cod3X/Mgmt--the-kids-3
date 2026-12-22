@@ -41,9 +41,9 @@ To check custody, independently compare the proposed holder with the reviewed ti
 | --- | --- | --- |
 | Community treasury | Cosmos, Ethereum, BNB, Solana, Bitcoin, Tron | Who controls changes independently of the founder? |
 | Founder fundraiser | Same six networks | Can a reader distinguish it from the treasury? |
-| Grab, Take, Give | Cosmos accounts only, path indexes 1, 2, 3 | Does each beneficiary match the vesting plan? |
+| Team | Cosmos account only, path index 1 | Does the beneficiary match the vesting plan? |
 
-`cosmos` and `dukat` identify two permitted encodings of one Cosmos account. With both prefixes the complete offline example contains 20 rows, 16 with a proof. A subset can be valid. Check that the **intended** roles are all present before considering the file complete. Bitcoin and Tron entries verify the public key and address only. A matching pair cannot show that someone controls the key.
+`cosmos` and `dukat` identify two permitted encodings of one Cosmos account. With both prefixes the complete offline example contains 16 rows, 12 with a proof. A subset can be valid. Check that the **intended** roles are all present before considering the file complete. Bitcoin and Tron entries verify the public key and address only. A matching pair cannot show that someone controls the key.
 
 ## Rehearse a time lock with three of five signers
 
@@ -78,7 +78,7 @@ conflicts of interest and removal before adoption. Review every way to change or
 A backup share, a bridge seat and a treasury confirmation serve different purposes.
 
 Keep the independently approved file fingerprint and actual custody evidence as separate checks.
-The five letters in the exercise prove neither independence nor who controls the real 51%.
+The five letters in the exercise prove neither independence nor who controls the real 80%.
 
 ## Before anything becomes public
 

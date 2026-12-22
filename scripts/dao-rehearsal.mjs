@@ -19,7 +19,7 @@ export const trialCodes = Object.fromEntries(CONTRACTS.map((name, i) => [name, {
 
 /** @param {boolean} rehearsal */
 export const trialPlan = rehearsal => genesisPlan({
-  creator: account(7), chainId: TRIAL_CHAIN, codes: trialCodes, grab: account(1), take: account(2), give: account(3),
+  creator: account(7), chainId: TRIAL_CHAIN, codes: trialCodes, team: account(1),
   initial: [account(7), account(8)], registrar: account(9), rehearsal,
 });
 
@@ -41,7 +41,7 @@ export function exercise(rehearsal) {
         const c = fixture.contracts[i];
         return c.address !== a[name] || c.name !== name || !isDeepStrictEqual(c.init, plan.messages[i].msg);
       })) throw Error('Contract fixtures are out of sync with the plan.');
-  const balances = { [a.dao_timelock]: '5950000170000', [a.dukat_vesting]: '5716666830000' };
+  const balances = { [a.dao_timelock]: '9333333600000', [a.dukat_vesting]: '2333333400000' };
   /** @type {import('./dao-state.mjs').Reader} */
   const client = {
     network: async () => ({ chainId: fixture.chainId, height: fixture.height, at: fixture.at }),
@@ -67,7 +67,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       const { plan, client } = exercise(minute);
       const issues = await checkDao(client, plan.addresses);
       if (issues.length) { for (const issue of issues) console.error(issue); process.exitCode = 1; }
-      else console.log('Offline ' + (minute ? '60' : '86400') + 's clock · five contract responses, two voters and three vesting pools agree.');
+      else console.log('Offline ' + (minute ? '60' : '86400') + 's clock · five contract responses, two voters and the team’s pool agree.');
     }
     console.log('Synthetic testnet only. No signing, broadcast, approval or live verification.');
   } catch {

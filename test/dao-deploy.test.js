@@ -9,12 +9,12 @@ import { spawnSync } from 'node:child_process';
 import { exercise } from '../scripts/dao-rehearsal.mjs';
 import { CONTRACTS, checkDao, feeFor, genesisPlan, predictAddress, restClient, unsignedTx } from '../scripts/dao-deploy.mjs';
 import { convertBits, encode } from '../public/bech32.js';
-import { genesisPools } from '../public/economy.js';
+import { PLAN, genesisPools, planPools } from '../public/economy.js';
 
 const account = (n) => encode('neutron', /** @type {number[]} */ (convertBits(Array(20).fill(n), 8, 5, true)));
 const FOUNDER = account(7);
 const codes = Object.fromEntries(CONTRACTS.map((name, i) => [name, { code_id: 100 + i, checksum: String(i + 1).repeat(64) }]));
-const plan = (extra = {}) => genesisPlan({ creator: FOUNDER, chainId: 'pion-1', codes, grab: account(1), take: account(2), give: account(3), ...extra });
+const plan = (extra = {}) => genesisPlan({ creator: FOUNDER, chainId: 'pion-1', codes, team: account(1), ...extra });
 
 test('addresses are predicted as wasmd and cosmwasm-std compute them', () => {
   // the same vector as contracts/dao-common (instantiate2_address_vector)
@@ -36,7 +36,7 @@ test('one transaction makes all five, each with the timelock as its wasm admin, 
   assert.equal(msg('dao_timelock').assembly, p.addresses.dao_assembly);
   assert.equal(msg('dao_members').timelock, p.addresses.dao_timelock);
   assert.deepEqual(msg('dao_members').initial, [FOUNDER]);
-  assert.equal(msg('dukat_token').symbol, 'DKT');
+  assert.equal(msg('dukat_token').symbol, 'DUKT');
   assert.equal(msg('dukat_token').vesting, p.addresses.dukat_vesting);
   assert.deepEqual(p.messages[4].funds, [{ denom: 'untrn', amount: '1000000' }], 'only the coin pays the token factory');
   assert.equal(p.addresses.denom, `factory/${p.addresses.dukat_token}/udukat`);
@@ -50,7 +50,7 @@ test('one transaction makes all five, each with the timelock as its wasm admin, 
 
 test('the plan refuses what would break the Charter or the chain', () => {
   assert.throws(() => plan({ creator: 'cosmos1nope' }), /creator/);
-  assert.throws(() => plan({ grab: encode('cosmos', /** @type {number[]} */ (convertBits(Array(20).fill(1), 8, 5, true))) }), /same chain/);
+  assert.throws(() => plan({ team: encode('cosmos', /** @type {number[]} */ (convertBits(Array(20).fill(1), 8, 5, true))) }), /same chain/);
   assert.throws(() => plan({ foundingUntil: 1 }), /rehearsals/);
   assert.equal(plan({ rehearsal: true, foundingUntil: 1 }).addresses.rehearsal, true);
 });
@@ -69,7 +69,7 @@ test('both Rust fixtures match the exact Node plan, voter, clocks and balances',
     assert.match(await check({ contract: async addr => ({ ...await client.contract(addr), creator: account(27) }) }), /creator/);
     assert.match(await check({ contract: async addr => ({ ...await client.contract(addr), code_id: '98' }) }), /code ID/);
     assert.match(await check({ code: async () => ({ data_hash: '0'.repeat(64) }) }), /checksum/);
-    assert.match(await check({ balance: async () => '1' }), /51%.*49%/);
+    assert.match(await check({ balance: async () => '1' }), /80%.*20%/);
     assert.match(await check({ network: async () => ({ ...await client.network(), chainId: 'other' }) }), /network/);
     const failure = await check({ smart: async () => { throw Error('private-detail'); } });
     assert.match(failure, /Incomplete/);
@@ -80,7 +80,7 @@ test('both Rust fixtures match the exact Node plan, voter, clocks and balances',
 test('rejects a bad chain plan offline, including substituted roles, dates, fees and code identities', async () => {
   for (const patch of [
     { chainId: 'neutron-1' }, { chainId: '' }, { rehearsal: 'false' }, { rehearsal: true, foundingUntil: -1 },
-    { grab: FOUNDER }, { take: account(3) }, { registrar: account(1) }, { registrar: FOUNDER },
+    { team: FOUNDER }, { registrar: account(1) }, { registrar: FOUNDER },
     { initial: [] }, { initial: [account(1)] }, { initial: [FOUNDER, FOUNDER] }, { initial: [account(4)], registrar: account(4) },
     { symbol: 'bad' }, { uri: 'http://example.org' }, { dailyCap: 1.5 }, { dailyCap: 2 ** 32 },
     { creationFee: { amount: '-1', denom: 'untrn' } }, { creationFee: { amount: '2', denom: 'udukat' } },
@@ -115,11 +115,14 @@ test('a correct total cannot hide a wrong pool, extra migration, voter, clock or
     [2, x => { x.rules.voting_days = 1; }, /Assembly/],
     [2, x => { x.founding_until++; }, /Assembly/],
     [2, x => { x.day_secs = 100; }, /clock/],
-    [3, x => { x.pools[0].beneficiary = x.pools[1].beneficiary; }, /grab/],
-    [3, x => { x.pools[0].name = 'take'; }, /grab/],
-    [3, x => { x.pools[1].total = '0'; }, /take/],
-    [3, x => { x.pools[2].claimed = '1'; }, /give/],
-    [3, x => { x.pools[2].vested = '0'; }, /give/],
+    [3, x => { x.pools[0].beneficiary = account(23); }, /team/],
+    [3, x => { x.pools[0].name = 'treasury'; }, /team/],
+    [3, x => { x.pools[0].total = '0'; }, /team/],
+    [3, x => { x.pools[0].claimed = '1'; }, /team/],
+    [3, x => { x.pools[0].vested = '1'; }, /team/],
+    [3, x => { x.pools[0].seed = '0'; }, /team/],
+    [3, x => { x.pools.push({ ...x.pools[0] }); }, /pool count/],
+    [3, x => { x.turn++; }, /vesting/],
     [3, x => { x.end++; }, /vesting/],
     [4, x => { x.supply = '1'; }, /Token/],
     [4, x => { x.issue_recipient = account(23); }, /Token/],
@@ -161,7 +164,7 @@ test('the planner writes one private, unsigned pair and never overwrites an earl
   const file = join(parent, 'codes.json'), dest = join(parent, 'review');
   writeFileSync(file, JSON.stringify(codes));
   const run = (...extra) => spawnSync(process.execPath, ['scripts/dao-deploy.mjs', 'plan', '--chain-id', 'pion-1',
-    '--creator', FOUNDER, '--grab', account(1), '--take', account(2), '--give', account(3), '--codes', file,
+    '--creator', FOUNDER, '--team', account(1), '--codes', file,
     '--out', dest, '--rehearsal', ...extra], { encoding: 'utf8' });
   for (const args of [['--rehearsal'], ['--creator', account(4)], ['--daily-cap', '-1'], ['--gas', '0'], ['--typo'], ['false']]) {
     assert.equal(run(...args).status, 2);
@@ -185,7 +188,10 @@ test('the planner writes one private, unsigned pair and never overwrites an earl
 test('the contracts carry the same numbers as the model', () => {
   const common = readFileSync(new URL('../contracts/dao-common/src/lib.rs', import.meta.url), 'utf8');
   assert.match(common, /GENESIS_SUPPLY: u128 = 11_666_667_000_000/);
-  assert.match(common, /\("treasury", 5100\), \("grab", 980\), \("take", 2940\), \("give", 980\)/);
+  assert.match(common, /\("treasury", 8000\), \("team", 2000\)/);
+  const plan = planPools(), rust = (/** @type {string} */ name) => BigInt((common.match(new RegExp(`const ${name}: u\\d+ = ([\\d_]+)`))?.[1] ?? '').replaceAll('_', ''));
+  assert.equal(rust('SEED'), plan.seed);
+  assert.equal(rust('SEED_START'), BigInt(PLAN.opens / 1000));
   assert.match(common, /FOUNDING_START: u64 = 1_808_611_200/);
   assert.equal(Date.parse('2027-04-25T00:00:00Z') / 1000, 1_808_611_200);
   assert.equal(Date.parse('2030-04-25T00:00:00Z') / 1000, 1_903_305_600);

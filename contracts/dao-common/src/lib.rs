@@ -35,14 +35,17 @@ pub const SUBDENOM: &str = "udukat";
 pub const DECIMALS: u32 = 6;
 /// The supply at genesis, 11,666,667 dukáty, in udukat. Not a cap: inflation adds to it (at most 5% a year).
 pub const GENESIS_SUPPLY: u128 = 11_666_667_000_000;
-/// The four pools, in hundredths of a percent: treasury 51%, and the Founder's 49% split grab 20%, take 60%, give 20%.
-pub const SHARES: [(&str, u128); 4] = [("treasury", 5100), ("grab", 980), ("take", 2940), ("give", 980)];
-/// The Founder's three pools, locked in dukat-vesting.
-pub const FOUNDER_POOLS: [&str; 3] = ["grab", "take", "give"];
+/// The two pools, in hundredths of a percent: the project's treasury 80%, the team 20% (the Charter, Part IX).
+pub const SHARES: [(&str, u128); 2] = [("treasury", 8000), ("team", 2000)];
+/// The pool locked in dukat-vesting.
+pub const TEAM_POOL: &str = "team";
+/// The seed: the part of the team's 20% that opens before 25 April 2027 (PLAN in public/economy.js), in udukat.
+/// 49% of the supply over the 1,217 days to the handover, for 121 of those days.
+pub const SEED: u128 = 568_378_542_670;
 
 /// Each pool's amount at genesis, as `genesisPools()` counts it: the parts add up to the supply exactly, and any
 /// rounding remainder goes to the treasury.
-pub fn genesis_pools() -> [(&'static str, Uint128); 4] {
+pub fn genesis_pools() -> [(&'static str, Uint128); 2] {
     let mut out = SHARES.map(|(k, s)| (k, Uint128::new(GENESIS_SUPPLY * s / 10_000)));
     let given: u128 = out.iter().map(|(_, a)| a.u128()).sum();
     out[0].1 += Uint128::new(GENESIS_SUPPLY - given);
@@ -51,11 +54,13 @@ pub fn genesis_pools() -> [(&'static str, Uint128); 4] {
 pub fn pool_amount(name: &str) -> Option<Uint128> {
     genesis_pools().iter().find(|(k, _)| *k == name).map(|(_, a)| *a)
 }
-/// The Founder's whole share, 49%.
-pub fn founder_share() -> Uint128 {
-    FOUNDER_POOLS.iter().map(|p| pool_amount(p).unwrap()).sum()
+/// The team's whole share, 20%.
+pub fn team_share() -> Uint128 {
+    pool_amount(TEAM_POOL).unwrap()
 }
 
+/// 25 December 2026, 00:00 UTC: the seed begins to open.
+pub const SEED_START: u64 = 1_798_156_800;
 /// 25 April 2027, 00:00 UTC: the founding term begins (the Charter, Part XIV).
 pub const FOUNDING_START: u64 = 1_808_611_200;
 /// 25 April 2030, 00:00 UTC: the handover. The founding term ends; the Founder proposes nothing more on his own.
@@ -282,12 +287,11 @@ mod tests {
     #[test]
     fn genesis_adds_up() {
         let p = genesis_pools();
-        assert_eq!(p[0].1.u128(), 5_950_000_170_000);
-        assert_eq!(p[1].1.u128(), 1_143_333_366_000);
-        assert_eq!(p[2].1.u128(), 3_430_000_098_000);
-        assert_eq!(p[3].1.u128(), 1_143_333_366_000);
+        assert_eq!(p[0].1.u128(), 9_333_333_600_000);
+        assert_eq!(p[1].1.u128(), 2_333_333_400_000);
         assert_eq!(p.iter().map(|(_, a)| a.u128()).sum::<u128>(), GENESIS_SUPPLY);
-        assert_eq!(founder_share().u128(), 5_716_666_830_000);
+        assert_eq!(team_share().u128(), 2_333_333_400_000);
+        assert_eq!(SEED, GENESIS_SUPPLY * 49 / 100 * 121 / 1217);
     }
 
     #[test]
@@ -338,6 +342,7 @@ mod tests {
         // 2027-04-25 and 2030-04-25 at midnight UTC
         assert_eq!(FOUNDING_START % DAY, 0);
         assert_eq!((HANDOVER - FOUNDING_START) / DAY, 1096);
+        assert_eq!((FOUNDING_START - SEED_START) / DAY, 121);
     }
 }
 

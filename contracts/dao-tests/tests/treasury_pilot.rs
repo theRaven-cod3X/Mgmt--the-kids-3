@@ -32,8 +32,8 @@ fn author() -> Award {
 }
 
 #[test]
-fn economics_are_separate_from_v1_and_inflation_stays_bounded() {
-    assert_eq!(genesis_pools()[0].1.u128(), 5_950_000_170_000);
+fn economics_match_the_genesis_and_inflation_stays_bounded() {
+    assert_eq!(genesis_pools().map(|(_, a)| a.u128()), [PROJECT, TEAM]);
     assert_eq!(PROJECT, 9_333_333_600_000);
     assert_eq!(TEAM, 2_333_333_400_000);
     assert_eq!(PROJECT + TEAM, GENESIS_SUPPLY);

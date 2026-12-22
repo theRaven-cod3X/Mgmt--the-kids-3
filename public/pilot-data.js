@@ -1,6 +1,6 @@
 // Public, non-binding projections. Nothing here opens a profile or contacts an operator.
 import { PILOT, pilotSnapshot, grantPreview, grantEligibility } from './treasury-pilot.js';
-import { GENESIS, genesisPools, parseDukat, spendKind, spendAllowed } from './economy.js';
+import { GENESIS, parseDukat, spendKind, spendAllowed } from './economy.js';
 import { step } from './life.js';
 import { ballotProposal } from './ballot-words.js';
 
@@ -112,13 +112,14 @@ export function countEvidence(count, expected, nowMs) {
   return 'published';
 }
 
-/** Exact micro-dukát comparison between the earlier 51/49 split, still in the test contracts, and the 80/20 plan.
+/** The first split, 51% treasury and 49% Founder, which the plan replaced on 22 December 2026. */
+const EARLIER_TREASURY = 51n;
+/** Exact micro-dukát comparison between the earlier 51/49 split and the 80/20 plan.
  * Both rows divide the same supply. */
 export function treasuryComparison() {
-  const draft = genesisPools(GENESIS);
   const supply = GENESIS.supply;
-  const draftTreasury = draft.treasury;
-  const draftFounder = draft.grab + draft.take + draft.give;
+  const draftTreasury = supply * EARLIER_TREASURY / 100n;
+  const draftFounder = supply - draftTreasury;
   const pilotProject = PILOT.project;
   const pilotTeam = PILOT.team;
   return {

@@ -211,7 +211,7 @@ function guide() {
   ballot.addEventListener('change', count);
   count();
   const pools = genesisPools();
-  for (const pool of /** @type {const} */ (['treasury','grab','take','give'])) {
+  for (const pool of /** @type {const} */ (['treasury','team'])) {
     node('pools').append(el('div', {}, [el('strong', { text: pool + ' · ' + GENESIS.shares[pool] / 100 + '%' }),
       el('span', { text: formatDukat(pools[pool]) })]));
   }

@@ -1,6 +1,19 @@
 {
-  "latest": "c28832dc004c",
+  "latest": "492a375d2ad5",
   "editions": [
+    {
+      "edition": "492a375d2ad5",
+      "date": "2026-12-22",
+      "file": "the-dao-book-492a375d2ad5.pdf",
+      "sha256": "14e943af495b403d451a4b028165eee086d7f32636daf558a539220fcf441f5c",
+      "pages": 27,
+      "sources": [
+        "docs/CHARTER.md",
+        "docs/TOKENOMICS.md",
+        "docs/CHAIN.md"
+      ],
+      "changes": "The contracts, the wallet kit and the genesis files now carry the plan of 22 December 2026 (80% project, 20% team, short name DUKT). The Founder confirmed the seed's start and pace. The dates are fixed, so a chain that starts later finds the passed days already open. The earlier 51/49 plan moved to the history. Past editions stay unchanged."
+    },
     {
       "edition": "c28832dc004c",
       "date": "2026-12-22",

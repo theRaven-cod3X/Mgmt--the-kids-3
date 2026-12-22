@@ -4,12 +4,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { addressOf, personalHash, publicKeyFor, signHash } from '../server/eth.js';
-import { buildAnalytics, shown, FOUNDING_TERM } from '../server/analytics.js';
+import { buildAnalytics, shown } from '../server/analytics.js';
 import { createOffice } from '../server/office.js';
 import { createServer } from '../server/server.js';
 import { createSqliteStore } from '../server/storage/sqlite.js';
 import { encode } from '../public/bech32.js';
-import { GENESIS, founderShare } from '../public/economy.js';
+import { GENESIS, genesisPools, teamOpened } from '../public/economy.js';
 
 function ethWallet() {
   const key = randomBytes(32);
@@ -57,11 +57,12 @@ test('analytics: worlds as they are, people only from five up, the dukát from t
   assert.deepEqual(a.dao.badgesShown, ['cosmos1member0']);
   assert.equal(a.game.ledger.length, 7);
   assert.equal(a.token.supplyAtGenesis, GENESIS.supply.toString());
-  // A year into the three-year founding term, about a third of the Founder's 49% is his, and the rest is still locked.
-  const vested = BigInt(a.token.founder.vested), share = founderShare();
-  assert.equal(BigInt(a.token.founder.locked) + vested, share);
-  assert.ok(vested > share * 32n / 100n && vested < share * 34n / 100n);
-  assert.equal(a.token.founder.vestingStart, FOUNDING_TERM.start);
+  // A year into the founding term the seed and a third of the rest are open, and the remainder is still locked.
+  const opened = BigInt(a.token.team.opened), share = genesisPools().team;
+  assert.equal(opened, teamOpened(Date.parse('2028-04-25T00:00:00Z')));
+  assert.equal(BigInt(a.token.team.locked) + opened, share);
+  assert.ok(opened > share * 49n / 100n && opened < share * 51n / 100n);
+  assert.equal(a.token.team.opens, '2026-12-25T00:00:00.000Z');
   assert.equal(a.chain.enabled, false);
   assert.equal(a.token.onChain, false);
   // No handle or network address. Only the opted-in holder's wallet appears here.

@@ -53,7 +53,7 @@ test('read-only report reconciles every block, DUKT supply, sparse stake and Bee
   }
   assert.equal(BigInt(d.issued), 233333340000n * (21n * 1440n + 16n) / (365n * 1440n));
   assert.equal(BigInt(d.issued), BigInt(d.rewards) + BigInt(d.rounding) + 3n); // closed-epoch dust
-  const pools = [d.founder, d.treasury, d.totalStake, d.pending, d.liquid, d.rounding, d.slashed];
+  const pools = [d.team, d.treasury, d.totalStake, d.pending, d.liquid, d.rounding, d.slashed];
   assert.equal(pools.reduce((n, value) => n + BigInt(value), 0n), BigInt(d.supply));
   assert.deepEqual(report.beeps, {
     credited: '14748', items: 16, accepted: 16, remaining: 0, unissuedReviewRemainder: '15',

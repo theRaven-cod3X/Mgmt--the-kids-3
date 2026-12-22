@@ -15,7 +15,7 @@ Vault private keys exist only on an offline machine and on paper or steel. The V
 | Asset | Where it lives | What would take it |
 |---|---|---|
 | Community seed (public treasury reference and drafts only) | Paper/steel shares in three places; RAM of the offline machine during the ceremony | Theft of 2 of 3 shares; malware on the ceremony machine; a weak RNG |
-| Founder seed (fundraiser; grab, take, give: the locked 49%) | The same, kept apart from the community's | The same |
+| Founder seed (fundraiser; team: the locked 20%) | The same, kept apart from the community's | The same |
 | Public manifest | The VPS, the website, anyone's copy | Nothing to steal. An attacker who owns the VPS can *replace* the addresses shown to donors: that is what the fingerprint in the repository is for (below) |
 | The game's chain operator key (`CHAIN_OPERATOR_KEY_FILE`) | The VPS, hot | A VPS compromise. So it is **never a vault key** |
 
@@ -30,11 +30,11 @@ Vault private keys exist only on an offline machine and on paper or steel. The V
 
 | Vault | Account | Role | Chains | Purpose |
 |---|---:|---|---|---|
-| `community` | 0 | `treasury` | cosmos, ethereum, bnb, solana, bitcoin, tron | Treasury reference for the draft. The 51% launch allocation requires an independently checked timelock or multisig from block one. Only the Assembly can authorize spending. |
+| `community` | 0 | `treasury` | cosmos, ethereum, bnb, solana, bitcoin, tron | Treasury reference for the draft. The 80% launch allocation requires an independently checked timelock or multisig from block one. Only the Assembly can authorize spending. |
 | `founder` | 0 | `fundraiser` | cosmos, ethereum, bnb, solana, bitcoin, tron | Donations to the Founder |
-| `founder` | 1 | `grab` | cosmos | 9.8%: living and servers, vesting |
-| `founder` | 2 | `take` | cosmos | 29.4%: marketing and promotion, vesting |
-| `founder` | 3 | `give` | cosmos | 9.8%: gifts to adult members, vesting |
+| `founder` | 1 | `team` | cosmos | 20%: the project's running costs, opened day by day |
+
+**A manifest made before 22 December 2026** lists `grab`, `take` and `give`. The tool and the server now refuse it whole. The words stay good: rebuild it from them with `show-public`. The `team` key is the one `grab` had (account 1); accounts 2 and 3 are no longer used.
 
 The community and Founder use separate BIP-39 seeds and backups. Losing either one must leave the other recoverable. Both stay separate from the independent holder of the launch treasury. `verify` refuses a manifest in which one key appears under two roles, and `make` refuses the same words for both vaults.
 
@@ -103,18 +103,13 @@ To re-make one vault later (rotation): `make --vault founder`, then rebuild one 
 
 ## Genesis allocations
 
-`make` (both vaults) also writes `genesis-allocations.json` as a **draft** (it says so in `warning`: the treasury is on the community key). Prepare a candidate allocation with `wallets.py genesis wallets-public.json --prefix dukat --treasury-holder <timelock or multisig address>`: the 51% belongs to the timelock contract (or a multisig of different people) from block one, and the community vault's own address is only recorded (`vaultAddress`). Without `--treasury-holder` the command refuses, unless `--single-key-treasury` says the file is a draft (Claude's DAO audit, D4). Amounts are exact integers in `udukat`, equal to `genesisPools()` in `public/economy.js` (a test proves it): treasury 5,950,000,170,000 liquid; grab 1,143,333,366,000, take 3,430,000,098,000 and give 1,143,333,366,000 as continuous vesting from 2027-04-25T00:00:00Z (`1808611200`), or from `--genesis-time` if the chain starts later, to 2030-04-25T00:00:00Z (`1903305600`). For the SDK:
+`make` (both vaults) also writes `genesis-allocations.json` as a **draft** (it says so in `warning`: the treasury is on the community key). Prepare a candidate allocation with `wallets.py genesis wallets-public.json --prefix dukat --treasury-holder <timelock or multisig address>`: the 80% belongs to the timelock contract (or a multisig of different people) from block one, and the community vault's own address is only recorded (`vaultAddress`). Without `--treasury-holder` the command refuses, unless `--single-key-treasury` says the file is a draft (Claude's DAO audit, D4). Amounts are exact integers in `udukat`, equal to `genesisPools()` in `public/economy.js` (a test proves it): treasury 9,333,333,600,000 liquid; team 2,333,333,400,000 in two steps, 568,378,542,670 from 2026-12-25 to 2027-04-25 (121 days) and 1,764,954,857,330 from there to 2030-04-25 (1,096 days).
 
-```
-<appd> genesis add-genesis-account <address> <amount>udukat \
-  --vesting-amount <amount>udukat --vesting-start-time 1808611200 --vesting-end-time 1903305600
-```
-
-Continuous vesting unlocks per block; `founderVested` in `economy.js` unlocks per whole day, so the chain runs at most one day's worth ahead of the model. A `PeriodicVestingAccount` with 1,096 daily periods would match it exactly.
+`vesting` is written as `periodic`, with each step's days and amount. In the SDK that is a `PeriodicVestingAccount` with one period a day; the program that builds the real genesis must spread each step over its days, round down as `teamOpened()` in `public/economy.js` does, and give the last day of the step what is left. A single continuous vesting account cannot carry two speeds. The dates are fixed. With `--genesis-time` the file also says how much is open when the chain starts (`openAtGenesis`).
 
 ## The founding-term custody risk
 
-A single-key draft leaves 51% of supply under one person’s control. Splitting a backup into shares improves recovery. It cannot enforce an Assembly vote. **Never launch the draft.**
+A single-key draft leaves 80% of supply under one person’s control. Splitting a backup into shares improves recovery. It cannot enforce an Assembly vote. **Never launch the draft.**
 
 1. Select the reviewed timelock or an independently controlled multisig at genesis. Check its chain, authority, threshold, recovery process, authorized changes and enforcement of the Assembly’s seven-day spend delay. A multisig by itself cannot guarantee a vote.
 2. The allocation tool rejects a holder matching any of the five roles listed in the public Cosmos manifest, including the fundraiser and alternate prefixes. It also rejects combining a draft request with an explicit holder. An unlisted individual account can still have the same format as a multisig. The operator and an independent reviewer must verify custody from chain records. Stop if that evidence is missing.

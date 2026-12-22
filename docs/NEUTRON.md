@@ -1,4 +1,4 @@
-# The DAO and the dukát (DKT) on Neutron's testnet
+# The DAO and the dukát (DUKT) on Neutron's testnet
 
 *Prepared on 16 December 2026 for the Founder's trial on Neutron's public testnet. Testnet coins are worth nothing,
 and this document is not about a chain with value: the Charter's promise 9 and the EU's crypto-asset rules (MiCA)
@@ -17,8 +17,8 @@ follow the model in `public/` (the specification) line for line, and their tests
 
 | Contract | What it holds and does | Where the rules come from |
 |---|---|---|
-| `dukat-token` | Makes the coin with Neutron's token factory (`factory/<contract>/udukat`, 6 decimals, symbol **DKT**) and mints the genesis once: 51% to the timelock (the treasury), 49% to the vesting contract. Inflation is one number from 0% to 5%. | docs/TOKENOMICS.md, `public/economy.js` (`GENESIS`, `MONEY_BOUNDS`, `supplyAfter`) |
-| `dukat-vesting` | The Founder's three pools (grab 9.8%, take 29.4%, give 9.8%), released day by day from 25 April 2027 (or the day it is made, if later) to the handover on 25 April 2030. Never staked. | TOKENOMICS "The lock", `founderVested`, `vestingStart`; audit D7, D8 |
+| `dukat-token` | Makes the coin with Neutron's token factory (`factory/<contract>/udukat`, 6 decimals, symbol **DUKT**) and mints the genesis once: 80% to the timelock (the treasury), 20% to the vesting contract. Inflation is one number from 0% to 5%. | docs/TOKENOMICS.md, `public/economy.js` (`GENESIS`, `MONEY_BOUNDS`, `supplyAfter`) |
+| `dukat-vesting` | The team's 20%, opened day by day by fixed dates: the seed (568,378.54267 dukáty) from 25 December 2026 to 25 April 2027, the rest to the handover on 25 April 2030. Made later, it has already opened the days that passed. Never staked. | TOKENOMICS "The lock", `PLAN`, `teamOpened`; audit D7 |
 | `dao-members` | The member list: everyone weighs 1; the server's registrar key can only add, a few a day, and remove only whom it added; anyone may leave; a new member's vote counts after 30 days; the Founder may pause the registrar for 7 days in the founding term. | Charter Parts I, II, XII; `governance.js` (`mayVote`, `pauseInForce`); audit D1, D9 |
 | `dao-assembly` | Proposals and initiatives, 21 days of deliberation, 14 days of voting, one ballot per member, quorums 10% / 20%, majorities more than half / two thirds, a Charter change voted twice 30 days apart. The Founder proposes in the founding term; members' initiatives work from day one (10 endorsers, or 1%). | Charter Parts II, IV; `governance.js` (`RULES`, `VOTE_BOUNDS`, `tally`, `charterAdopted`, `initiativeThreshold`) |
 | `dao-timelock` | Holds the treasury and every admin key. Takes adopted proposals from the Assembly only, waits 3 days (14 for the Charter, 7 for any spend), checks the bounds again, and anyone may then carry it out. A fifth of the treasury a year at most; a spend over 5% needs the Charter's majority; migration only to code whose checksum the Assembly approved. | `public/timelock.js`, `economy.js` (`spendAllowed`, `spendKind`); audit D2, D3, D4 |
@@ -161,12 +161,12 @@ Set the named shell variables locally. `CODES` points to the reviewed JSON file.
 
 ```sh
 node scripts/dao-deploy.mjs plan --chain-id pion-1 --codes "$CODES" \
-  --creator "$CREATOR" --grab "$GRAB" --take "$TAKE" --give "$GIVE" \
+  --creator "$CREATOR" --team "$TEAM" \
   --gas "$GAS" --gas-price "$GAS_PRICE" --creation-fee "$CREATION_FEE" \
   --initial "$VOTERS" --rehearsal --out "$PLAN"
 ```
 
-`VOTERS` is a comma-separated list of public test addresses. Optional `--registrar` and `--daily-cap` configure the trial registrar. The rehearsal clock turns a day into 60 seconds. Vesting spans 1,096 of those days. The calendar clock uses 86,400 seconds. Only the Assembly’s test handover can be shortened with `--founding-until`. The membership contract keeps the fixed handover. Omitting `--rehearsal` still selects the test network.
+`VOTERS` is a comma-separated list of public test addresses. Optional `--registrar` and `--daily-cap` configure the trial registrar. The rehearsal clock turns a day into 60 seconds. Vesting spans 1,217 of those days from the moment it is made. The calendar clock uses 86,400 seconds. Only the Assembly’s test handover can be shortened with `--founding-until`. The membership contract keeps the fixed handover. Omitting `--rehearsal` still selects the test network.
 
 Confirm both files exist. The output directory and two files are private on Linux. An error may leave an incomplete directory. Inspect it privately and choose a new destination. Older address files lack required fields. Rebuild them from reviewed inputs.
 
@@ -180,9 +180,9 @@ Compare each [planner message](../scripts/dao-deploy.mjs) with the separately re
 | Order | Contract | Check before signing is considered |
 | --- | --- | --- |
 | 1 | `dao_timelock` | Names the intended Assembly, membership, token and vesting contracts. The timelock is its own Wasm admin. |
-| 2 | `dao_members` | Names the creator as Founder. Voters are distinct and separate from the three pools and any registrar. Verify the registrar choice and daily limit. |
+| 2 | `dao_members` | Names the creator as Founder. Voters are distinct and separate from the team's address and any registrar. Verify the registrar choice and daily limit. |
 | 3 | `dao_assembly` | Uses the same Founder, membership and timelock. A shortened handover applies only to the rehearsal Assembly. |
-| 4 | `dukat_vesting` | Points to the token. Match Grab, Take and Give to their individual beneficiaries, including the two equal pools. |
+| 4 | `dukat_vesting` | Points to the token. Match the team pool to its beneficiary. |
 | 5 | `dukat_token` | Points to the timelock and vesting contract. Check the symbol, metadata and any creation fee. The asset is identified by the network and full `factory/<contract>/udukat` denom. |
 
 The [three-of-five example](../tools/wallets/README.md#rehearse-a-time-lock-with-three-of-five-signers) is a separate proposal. These five contracts do **not** require those confirmations. A favourable tally in a fictional example cannot authorize a prohibited action. The [Rust trial](../contracts/dao-tests/tests/founding_term.rs) can reject an over-budget proposal before voting even starts.
@@ -193,7 +193,7 @@ A second reviewer should start from the independently reviewed code list, build 
 
 ```sh
 node scripts/dao-deploy.mjs verify-plan --chain-id pion-1 --codes "$CODES" \
-  --creator "$CREATOR" --grab "$GRAB" --take "$TAKE" --give "$GIVE" \
+  --creator "$CREATOR" --team "$TEAM" \
   --gas "$GAS" --gas-price "$GAS_PRICE" --creation-fee "$CREATION_FEE" \
   --initial "$VOTERS" --rehearsal --out "$PLAN" --wasm-dir "$WASM_DIR" \
   --network-review "$REPORT"
@@ -244,7 +244,7 @@ neutrond tx wasm execute $T '{"execute":{"id":1}}' --from <anyone> …
 ```
 
 New members come by a vote (`{"update_members":{"add":["neutron1…"],"remove":[]}}` as an action) or through the
-registrar. The Founder's pools: `{"claim":{"pool":"take"}}` on the vesting contract, from that pool's address.
+registrar. The team's pool: `{"claim":{"pool":"team"}}` on the vesting contract, from that pool's address.
 
 ## Not built yet, honestly
 

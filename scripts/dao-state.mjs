@@ -1,6 +1,6 @@
 // Read-only, initial-state checks for the five-contract Neutron trial.
 import { isDeepStrictEqual } from 'node:util';
-import { FOUNDING_START, GENESIS, MONEY, genesisPools } from '../public/economy.js';
+import { GENESIS, MONEY, PLAN, planPools } from '../public/economy.js';
 import { RULES } from '../public/governance.js';
 
 /**
@@ -107,23 +107,23 @@ export async function checkInitialState(client, a, at) {
   if (tk.denom !== a.denom || tk.symbol !== a.symbol || tk.timelock !== a.dao_timelock || tk.vesting !== a.dukat_vesting ||
       tk.supply !== String(GENESIS.supply) || tk.inflation !== String(MONEY.inflation) || tk.years_settled !== 0 ||
       tk.issue_recipient !== null || tk.next_issue_at !== genesis + 365 * day) wrong.push('Token identity, issuer, supply or issuance schedule differs.');
-  if (await client.balance(a.dao_timelock, a.denom) !== a.genesis.treasury) wrong.push('Treasury balance differs from 51%.');
-  if (await client.balance(a.dukat_vesting, a.denom) !== a.genesis.locked) wrong.push('Vesting balance differs from 49%.');
-  const start = a.rehearsal ? genesis : Math.max(genesis, FOUNDING_START / 1000);
-  const end = a.rehearsal ? genesis + 1096 * day : a.foundingUntil;
-  if (vs.denom !== a.denom || vs.start !== start || vs.end !== end || start >= end ||
-      !Array.isArray(vs.pools) || vs.pools.length !== 3) {
-    wrong.push('Wrong vesting denom, period or pool count.');
+  if (await client.balance(a.dao_timelock, a.denom) !== a.genesis.treasury) wrong.push('Treasury balance differs from 80%.');
+  if (await client.balance(a.dukat_vesting, a.denom) !== a.genesis.locked) wrong.push('Vesting balance differs from 20%.');
+  const { team: total, seed, later } = planPools();
+  // The Charter's calendar in seconds. A rehearsal counts the same days from its own start, a minute each.
+  const day0 = (/** @type {number} */ ms) => a.rehearsal ? genesis + (ms - PLAN.opens) / 86_400_000 * day : ms / 1000;
+  const [start, turn, end] = [PLAN.opens, PLAN.turns, PLAN.ends].map(day0);
+  if (vs.denom !== a.denom || vs.start !== start || vs.turn !== turn || vs.end !== end ||
+      !Array.isArray(vs.pools) || vs.pools.length !== 1) {
+    wrong.push('Wrong vesting denom, dates or pool count.');
     return wrong;
   }
-  const amounts = genesisPools();
-  const elapsed = BigInt(Math.max(0, Math.floor((at - start) / day)));
-  const days = BigInt(Math.ceil((end - start) / day));
-  for (const name of /** @type {const} */ (['grab', 'take', 'give'])) {
-    const total = amounts[name], vested = at >= end ? total : total * elapsed / days;
-    const pool = vs.pools.map(row).find(p => p.name === name);
-    if (!pool || pool.beneficiary !== a.beneficiaries[name] || pool.total !== String(total) ||
-        pool.claimed !== '0' || pool.vested !== String(vested)) wrong.push(name + ' vesting recipient, amount or claim state differs.');
+  const part = (/** @type {number} */ from, /** @type {number} */ to, /** @type {bigint} */ share) =>
+    at >= to ? share : at <= from ? 0n : share * BigInt(Math.floor((at - from) / day)) / BigInt((to - from) / day);
+  const pool = row(vs.pools[0]);
+  if (pool.name !== 'team' || pool.beneficiary !== a.beneficiaries.team || pool.total !== String(total) || pool.seed !== String(seed) ||
+      pool.claimed !== '0' || pool.vested !== String(part(start, turn, seed) + part(turn, end, later))) {
+    wrong.push('The team’s recipient, amounts or claim state differ.');
   }
   return wrong;
 }

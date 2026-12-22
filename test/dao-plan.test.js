@@ -27,8 +27,8 @@ function fixture(t, rehearsal = true, creationFee = '15untrn') {
     return [name, { code_id: 501 + i, checksum: createHash('sha256').update(bytes).digest('hex') }];
   }));
   writeFileSync(input, JSON.stringify(codes, null, 2) + '\n');
-  const args = ['--chain-id', 'pion-1', '--creator', account(7), '--codes', input, '--grab', account(1),
-    '--take', account(2), '--give', account(3), '--initial', account(7) + ',' + account(8), '--registrar', account(9),
+  const args = ['--chain-id', 'pion-1', '--creator', account(7), '--codes', input, '--team', account(1),
+    '--initial', account(7) + ',' + account(8), '--registrar', account(9),
     '--daily-cap', '10', '--gas', '100', '--gas-price', '0.07', ...(creationFee ? ['--creation-fee', creationFee] : []),
     '--uri', 'https://example.invalid/fixture', '--out', out, ...(rehearsal ? ['--rehearsal'] : [])];
   const run = (command, flags) => {
@@ -163,14 +163,14 @@ test('verify-plan compares named artifacts and rejects drift in either plan file
 test('verify-plan recomputes from independent inputs including roles, IDs, fees, metadata and clock', t => {
   const { codes, input, flags, verify } = fixture(t);
   for (const [option, value] of [
-    ['--creator', account(10)], ['--grab', account(11)], ['--registrar', account(12)],
+    ['--creator', account(10)], ['--team', account(11)], ['--registrar', account(12)],
     ['--initial', account(7)], ['--uri', 'https://example.invalid/other'],
     ['--gas-price', '0.08'], ['--creation-fee', '16untrn'],
   ]) {
     assert.equal(verify(flags.with(flags.indexOf(option) + 1, value)).status, 1, option);
   }
-  // Two equal-sized pools can still have the wrong recipients.
-  const swapped = flags.with(flags.indexOf('--grab') + 1, account(3)).with(flags.indexOf('--give') + 1, account(1));
+  // Two roles that changed places still add up, and are still wrong.
+  const swapped = flags.with(flags.indexOf('--team') + 1, account(9)).with(flags.indexOf('--registrar') + 1, account(1));
   assert.equal(verify(swapped).status, 1);
   assert.equal(verify(flags.filter(f => f !== '--rehearsal')).status, 1);
   assert.equal(verify(flags.with(flags.indexOf('--chain-id') + 1, 'other')).status, 2);

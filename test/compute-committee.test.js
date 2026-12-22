@@ -36,8 +36,8 @@ test('the pinned set needs independent adult operators, valid licences and stake
     { key: roster[1].key }, { operator: roster[1].operator }, { unknown: true }]) {
     assert.throws(() => committee([{ ...roster[0], ...change }, ...roster.slice(1)], now));
   }
-  // Individually within weight caps and below genesis, but above the unlocked 51% together.
-  assert.throws(() => committee(roster.map(n => ({ ...n, stake: '1500000000000' })), now), /stake distribution/);
+  // Individually within weight caps and below genesis, but above the unlocked 80% together.
+  assert.throws(() => committee(roster.map(n => ({ ...n, stake: '2500000000000' })), now), /stake distribution/);
 });
 
 test('both total and independent stake must strictly exceed two thirds', () => {

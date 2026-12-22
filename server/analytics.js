@@ -7,7 +7,7 @@
 // as they are, as the rules ask: collect about worlds, not about people. No network address, no nickname, no account,
 // no player number, and no wallet address of a member who did not choose to show their badges. The DAO's own wallets
 // (the treasury and the Founder's pools) are public anyway, at /api/dao/wallets.
-import { COIN, GENESIS, MONEY, MONEY_BOUNDS, founderShare, founderVested, genesisPools, yearlyIssue } from '../public/economy.js';
+import { COIN, GENESIS, MONEY, MONEY_BOUNDS, PLAN, genesisPools, planPools, teamOpened, yearlyIssue } from '../public/economy.js';
 import { BOOKS } from '../public/config.js';
 
 export const ANALYTICS_FORMAT = 'violent-night-analytics/v1';
@@ -59,10 +59,10 @@ export async function buildAnalytics({ store, office, chain = null, wallets = nu
   for (const p of profiles) { const m = String(p.joinedAt || '').slice(0, 7); if (/^\d{4}-\d{2}$/.test(m)) byMonth[m] = (byMonth[m] || 0) + 1; }
   const tags = await tagCounts();
 
-  // ---------- the dukát: the genesis, the Founder's lock, the money rules ----------
+  // ---------- the dukát: the genesis, the team's lock, the money rules ----------
   const pools = genesisPools();
-  const share = founderShare();
-  const vested = founderVested(Date.parse(FOUNDING_TERM.start), now.getTime(), Date.parse(FOUNDING_TERM.end), share);
+  const { team: share, seed } = planPools();
+  const opened = teamOpened(now.getTime());
 
   // ---------- book NFTs: the DAO book's per edition, and every book's, waiting and minted ----------
   const mints = office.mints.list();
@@ -101,7 +101,8 @@ export async function buildAnalytics({ store, office, chain = null, wallets = nu
       coin: { name: COIN.name, symbol: COIN.symbol, denom: COIN.denom, decimals: COIN.decimals },
       supplyAtGenesis: GENESIS.supply.toString(),
       pools: Object.fromEntries(Object.entries(pools).map(([k, v]) => [k, v.toString()])),
-      founder: { share: share.toString(), vested: vested.toString(), locked: (share - vested).toString(), vestingStart: FOUNDING_TERM.start, vestingEnd: FOUNDING_TERM.end },
+      team: { share: share.toString(), seed: seed.toString(), opened: opened.toString(), locked: (share - opened).toString(),
+        opens: new Date(PLAN.opens).toISOString(), turns: new Date(PLAN.turns).toISOString(), ends: new Date(PLAN.ends).toISOString() },
       issuePerYear: yearlyIssue(GENESIS.supply).toString(),
       money: plain(/** @type {Record<string, unknown>} */ ({ ...MONEY })),
       moneyBounds: plain(/** @type {Record<string, unknown>} */ ({ ...MONEY_BOUNDS })),

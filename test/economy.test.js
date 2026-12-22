@@ -1,7 +1,7 @@
 // The dukát (public/economy.js), one promise of docs/CHARTER.md Part IX at a time.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { COIN, parseDukat, formatDukat, GENESIS, genesisPools, founderVested, founderShare, FOUNDER_POOLS, MONEY, changeMoney, yearlyIssue, supplyAfter, spendKind, spendAllowed, spendMovesAt, isFree, mayReceive, CHAIN_ROUTE, bridgeBalanced } from '../public/economy.js';
+import { COIN, parseDukat, formatDukat, GENESIS, genesisPools, openedByDay, MONEY, changeMoney, yearlyIssue, supplyAfter, spendKind, spendAllowed, spendMovesAt, isFree, mayReceive, CHAIN_ROUTE, bridgeBalanced } from '../public/economy.js';
 import { handoverAt, ENTRENCHED } from '../public/governance.js';
 
 const GEN = Date.UTC(2027, 0, 1);
@@ -23,31 +23,27 @@ test('a dukát is a million micro-dukáty, and amounts never pass through floati
   assert.equal(formatDukat(parseDukat('0.1') + parseDukat('0.2')), '0.3 DUKT');
 });
 
-test('the genesis, grab-take-give: 11,666,667 dukáty; 51% treasury; the Founder’s 49% locked as grab 20%, take 60%, give 20%', () => {
+test('the genesis: 11,666,667 dukáty; 80% treasury; the team’s 20% locked', () => {
   const pools = genesisPools();
   assert.equal(GENESIS.supply, 11_666_667n * DUK);
-  assert.equal(pools.treasury + pools.grab + pools.take + pools.give, GENESIS.supply);
-  assert.equal(pools.treasury, 5_950_000_170_000n, '51%');
-  assert.equal(founderShare(), 5_716_666_830_000n, '49%');
-  assert.deepEqual([pools.grab, pools.take, pools.give].map((p) => p * 100n / founderShare()), [20n, 60n, 20n], 'a fifth, three fifths, a fifth of his share');
-  assert.equal(pools.grab, 1_143_333_366_000n);
-  assert.deepEqual([...FOUNDER_POOLS], ['grab', 'take', 'give']);
-  assert.throws(() => genesisPools({ supply: GENESIS.supply, shares: { treasury: 5100, grab: 980, take: 2940, give: 1000 } }), /100%/);
+  assert.deepEqual(pools, { treasury: 9_333_333_600_000n, team: 2_333_333_400_000n });
+  assert.equal(pools.treasury + pools.team, GENESIS.supply);
+  assert.throws(() => genesisPools({ supply: GENESIS.supply, shares: { treasury: 8000, team: 2100 } }), /100%/);
   // an odd supply: the remainder goes to the treasury, never lost
   const odd = genesisPools({ supply: 7n, shares: GENESIS.shares });
-  assert.equal(odd.treasury + odd.grab + odd.take + odd.give, 7n);
+  assert.equal(odd.treasury + odd.team, 7n);
 });
 
-test('the Founder’s share is released day by day over the founding term, nothing early', () => {
-  const end = handoverAt(GEN), share = founderShare();
-  assert.equal(founderVested(GEN, GEN - 1, end), 0n);
-  assert.equal(founderVested(GEN, GEN, end), 0n);
-  const half = founderVested(GEN, GEN + (end - GEN) / 2, end);
+test('a locked share opens day by day, nothing early', () => {
+  const end = handoverAt(GEN), share = genesisPools().team;
+  assert.equal(openedByDay(GEN, GEN - 1, end, share), 0n);
+  assert.equal(openedByDay(GEN, GEN, end, share), 0n);
+  const half = openedByDay(GEN, GEN + (end - GEN) / 2, end, share);
   assert.ok(half > share * 49n / 100n && half < share * 51n / 100n);
-  assert.equal(founderVested(GEN, end, end), share);
-  assert.equal(founderVested(GEN, end + 1e10, end), share);
+  assert.equal(openedByDay(GEN, end, end, share), share);
+  assert.equal(openedByDay(GEN, end + 1e10, end, share), share);
   let last = 0n;
-  for (let t = GEN; t < end; t += 30 * 86_400_000) { const v = founderVested(GEN, t, end); assert.ok(v >= last); last = v; }
+  for (let t = GEN; t < end; t += 30 * 86_400_000) { const v = openedByDay(GEN, t, end, share); assert.ok(v >= last); last = v; }
 });
 
 test('inflation is the Assembly’s to set, never above 5% a year', () => {

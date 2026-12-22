@@ -1,4 +1,4 @@
-//! The timelock (public/timelock.js; audit findings D2, D3, D4, D9). It holds the treasury, 51% of the dukáty, and is
+//! The timelock (public/timelock.js; audit findings D2, D3, D4, D9). It holds the treasury, 80% of the dukáty, and is
 //! the wasm admin of every DAO contract and the admin of the member list and the coin. It does only what the
 //! Assembly adopted, after the Charter's wait, and refuses anything outside the bounds no vote can move:
 //!

@@ -12,7 +12,7 @@ import { network, finalize } from './protocol.js';
 /** @typedef {ReturnType<typeof import('../../scripts/life-demo.mjs').verifyDemo>} Demo */
 
 const DAY = 86_400_000, YEAR = 365 * DAY;
-const genesis = 11_666_667_000_000n, founder = genesis * 49n / 100n;
+const genesis = 11_666_667_000_000n, team = genesis * 20n / 100n;
 const workerLimit = 666n * 1_000_000n / 777n, reviewLimit = 1_000_000n - workerLimit;
 const items = reviewedQueries.length + 1;
 
@@ -48,8 +48,8 @@ function totals(s) {
   const treasury = amount(s.treasury), rounding = amount(s.rounding), slashed = amount(s.slashed);
   const supply = amount(s.supply);
   // Earned is cumulative income already included in liquid or re-bonded funds.
-  check(founder + treasury + bonded + delegated + pending + liquid + rounding + slashed === supply);
-  return { supply, founder, treasury, bonded, delegated, pending, liquid, rounding, slashed, rewards };
+  check(team + treasury + bonded + delegated + pending + liquid + rounding + slashed === supply);
+  return { supply, team, treasury, bonded, delegated, pending, liquid, rounding, slashed, rewards };
 }
 
 /** @param {State} initial @param {Demo['proof']['roster']} roster */
@@ -57,7 +57,7 @@ function opening(initial, roster) {
   const s = initial.staking, t = totals(s);
   check(t.supply === genesis && s.epochIssued === '0' && s.at === s.genesisAt && !t.rounding && !t.slashed);
   check(isDeepStrictEqual(initial.mining, { paid: {}, months: {} }));
-  const share = (genesis - founder - t.bonded - t.delegated) / 4n;
+  const share = (genesis - team - t.bonded - t.delegated) / 4n;
   check(Object.keys(s.accounts).length === 4 && roster.length === 4);
   for (const node of roster) {
     const a = s.accounts[node.operator];

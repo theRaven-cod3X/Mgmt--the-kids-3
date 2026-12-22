@@ -20,16 +20,16 @@ Validators that check blocks (proof of stake) and do useful work such as trainin
 - The Rewards Reserve is a slice of the treasury the Assembly moves there **once a year by vote**, at most **3% of the treasury per year** (the Charter's cap is 25%). The timelock enforces the cap; nothing is paid from the main treasury directly.
 - Commission and fault rules stay as in Part X. The DAO's own delegation earns too, and that flows back to the treasury.
 
-What it costs the treasury (5,950,000 DUKT):
+What it costs the treasury (9,333,333.6 DUKT since the plan of 22 December 2026; 5,950,000 when this was written):
 
 | Bonded stake | 5% a year | Share of the treasury a year |
 |---:|---:|---:|
-| 500,000 DUKT | 25,000 DUKT | 0.42% |
-| 1,000,000 DUKT | 50,000 DUKT | 0.84% |
-| 2,000,000 DUKT | 100,000 DUKT | 1.68% |
-| 3,000,000 DUKT | 150,000 DUKT | 2.52% |
+| 500,000 DUKT | 25,000 DUKT | 0.27% |
+| 1,000,000 DUKT | 50,000 DUKT | 0.54% |
+| 2,000,000 DUKT | 100,000 DUKT | 1.07% |
+| 3,000,000 DUKT | 150,000 DUKT | 1.61% |
 
-At 3 million bonded the reserve could pay for about 39 years before anything else is needed, so the 3% cap is the real brake, not the size of the treasury.
+At 3 million bonded the reserve could pay for about 62 years before anything else is needed, so the 3% cap is the real brake, not the size of the treasury.
 
 ### 2. Proof of game: useful work, never mining for its own sake
 

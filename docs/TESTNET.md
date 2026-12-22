@@ -5,7 +5,7 @@
 | Goal | Start here | What a pass establishes |
 | --- | --- | --- |
 | Review the five DAO contracts | `node scripts/dao-rehearsal.mjs` | The two clock modes match the recorded Rust smart-query results, including the three vesting pools. |
-| Check a proposed bridge | `node scripts/check-bridge.mjs bridge/example.json` | The fictional escrow reconciles to ten DKT. [Inspect the arithmetic](../bridge/README.md). |
+| Check a proposed bridge | `node scripts/check-bridge.mjs bridge/example.json` | The fictional escrow reconciles to ten DUKT. [Inspect the arithmetic](../bridge/README.md). |
 | Check book records | `node --test test/book-chain.test.js test/dao-book.test.js` | The local checks for a chain response and historical editions work. No NFT was minted. |
 
 ## What to do next
@@ -25,15 +25,13 @@ Keep the test and public identities separate. Use the [wallet checks](WALLETS.md
 
 ## What the two clocks tell you
 
-In the [five-contract exercise](../scripts/dao-rehearsal.mjs), compare both snapshots at synthetic height 207, 125 seconds after creation. Read all amounts as integer micro-dukáty. The timelock holds 5,950,000,170,000 and vesting holds 5,716,666,830,000. Together they account for the full initial 11,666,667,000,000.
+In the [five-contract exercise](../scripts/dao-rehearsal.mjs), compare both snapshots at synthetic height 207, 125 seconds after creation. Read all amounts as integer micro-dukáty. The timelock holds 9,333,333,600,000 and vesting holds 2,333,333,400,000. Together they account for the full initial 11,666,667,000,000.
 
 | Beneficiary role | Pool total | Vested at 86,400 seconds per day | Vested at 60 seconds per day | Claimed in either snapshot |
 | --- | ---: | ---: | ---: | ---: |
-| Grab | 1,143,333,366,000 | 0 | 2,086,374,755 | 0 |
-| Take | 3,430,000,098,000 | 0 | 6,259,124,266 | 0 |
-| Give | 1,143,333,366,000 | 0 | 2,086,374,755 | 0 |
+| Team | 2,333,333,400,000 | 98,644,209,884 | 9,394,686,655 | 0 |
 
-Each schedule lasts 1,096 days of its own clock. In this example the calendar start is still ahead. The rehearsal starts at creation, so two whole days have passed. For each pool, round `total × 2 ÷ 1,096` down separately. A vested amount stays in the contract until claimed. Compare the beneficiaries even when the totals match. Swapping Grab and Give leaves the arithmetic unchanged.
+The calendar snapshot is taken on 15 January 2027, so 21 whole days of the seed have passed since 25 December 2026. The rehearsal starts at creation, so two of its minute-long days have passed. During the seed, round `568,378,542,670 × days ÷ 121` down. After it, add the rest of the pool over 1,096 days. A vested amount stays in the contract until claimed. Compare the beneficiary even when the totals match: swapping two addresses leaves the arithmetic unchanged.
 
 Use `node --test test/dao-plan.test.js` for an offline comparison with disposable inputs. A reviewer with separately checked public trial inputs can [compare a specific unsigned pair and its five builds](NEUTRON.md#verify-the-unsigned-files-offline). Only a later, authorized initial-state check can supply evidence from an actual chain. Keep the edition exercise below separate.
 

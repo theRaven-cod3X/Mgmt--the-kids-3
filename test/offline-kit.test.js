@@ -121,12 +121,12 @@ describe('making and checking a kit', { skip: kitSkip }, () => {
     assert.equal(r.status, 0, r.stderr);
     const manifest = JSON.parse(readFileSync(path.join(pub, 'wallets-public.json'), 'utf8'));
     const cosmos = manifest.wallets.filter((/** @type {{ chain: string }} */ w) => w.chain === 'cosmos');
-    assert.equal(cosmos.length, 5);
+    assert.equal(cosmos.length, 3);
     for (const w of cosmos) assert.ok(r.stdout.includes(/** @type {string} */ (withPrefix(w.address, 'neutron'))), w.address);
     assert.doesNotMatch(r.stdout, /abandon|zoo/);
     // and the manifest is one the server accepts: cosmos1… only
     const check = spawnSync(process.execPath, [path.join(REPO, 'scripts/check-wallets.mjs'), path.join(pub, 'wallets-public.json')], { encoding: 'utf8' });
-    assert.match(check.stdout, /^Checked 15 entries\. 11 proofs verified/, check.stderr);
+    assert.match(check.stdout, /^Checked 13 entries\. 9 proofs verified/, check.stderr);
   });
 });
 

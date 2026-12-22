@@ -592,7 +592,7 @@ def build_parser():
     gn.add_argument("--prefix", default="cosmos", metavar="HRP", help="bech32 prefix of the app-chain")
     custody = gn.add_mutually_exclusive_group()
     custody.add_argument("--treasury-holder", metavar="ADDRESS", help="the timelock contract or multisig that holds the treasury")
-    gn.add_argument("--genesis-time", metavar="YYYY-MM-DDTHH:MM:SSZ", help="when the chain starts: vesting starts no earlier")
+    gn.add_argument("--genesis-time", metavar="YYYY-MM-DDTHH:MM:SSZ", help="when the chain starts: shows how much of the team's share is open by then")
     custody.add_argument("--single-key-treasury", action="store_true", help="a draft with the treasury on the community key")
     gn.add_argument("--out", metavar="FILE")
     gn.add_argument("--force", action="store_true")

@@ -1,6 +1,6 @@
 // Proposed DUKT v2, offline only. No account IDs, bank messages, signing, wallet API or persistence.
-// The Charter draft follows this split from 25 April 2027; GENESIS in economy.js and CosmWasm v1 still use the earlier 51/49.
-import { FOUNDING_START, GENESIS, founderVested, spendAllowed, spendKind, spendMovesAt, supplyAfter } from './economy.js';
+// The Charter and the contracts use this split too; here the team's schedule runs three years from an actual genesis.
+import { FOUNDING_START, GENESIS, openedByDay, spendAllowed, spendKind, spendMovesAt, supplyAfter } from './economy.js';
 import { RULES, SEATS, charterAdopted, executionAt, handoverAt, tally } from './governance.js';
 import { checkProgramme, fieldBudget, instalments, secondHalfDue } from './civic.js';
 
@@ -37,7 +37,7 @@ export function pilotSnapshot(genesisAt, at, opening = PILOT.project) {
   const end = instant(handoverAt(instant(genesisAt)));
   const totalDays = (end - genesisAt) / DAY;
   const elapsedDays = Math.min(totalDays, Math.max(0, Math.floor((instant(at) - genesisAt) / DAY)));
-  const vested = founderVested(genesisAt, at, end, team);
+  const vested = openedByDay(genesisAt, at, end, team);
   return { end, totalDays, elapsedDays, vested, locked: team - vested, ...budget(opening), supplyAfterThreeYears: pilotSupply() };
 }
 
@@ -76,7 +76,7 @@ export function pilotRoster(genesisAt, at, decision, roster) {
         typeof amount !== 'bigint' || amount <= 0n) throw Error('One positive share per eligible adult.');
     seen.add(member);
     total += amount;
-    const vested = founderVested(genesisAt, at, end, amount);
+    const vested = openedByDay(genesisAt, at, end, amount);
     return { member, amount, vested, locked: amount - vested, stakeable: false };
   });
   if (total !== team) throw Error('The approved roster must account for the entire team pool.');

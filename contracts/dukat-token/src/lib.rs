@@ -1,8 +1,8 @@
-//! The dukát (DKT) on Neutron, made with Neutron's token factory: `factory/<this contract>/udukat`, 6 decimals.
+//! The dukát (DUKT) on Neutron, made with Neutron's token factory: `factory/<this contract>/udukat`, 6 decimals.
 //! docs/TOKENOMICS.md and `public/economy.js` are the specification.
 //!
-//! - **Genesis, once.** When the contract is made it creates the coin and mints exactly 11,666,667 dukáty: 51% to the
-//!   treasury (the timelock), the Founder's 49% (grab, take, give) to the vesting contract, where it is locked. The
+//! - **Genesis, once.** When the contract is made it creates the coin and mints exactly 11,666,667 dukáty: 80% to the
+//!   treasury (the timelock), the team's 20% to the vesting contract, where it opens day by day. The
 //!   amounts are fixed in code, not in the message, so nobody can instantiate it with another split.
 //! - **Inflation.** One number the Assembly sets, 0% to 5% a year (the Charter's 0% in the founding term). After each full year
 //!   since genesis anyone may call `issue`: that year's new dukáty go to the recipient the Assembly named. With no
@@ -16,7 +16,7 @@ use cosmwasm_std::{to_json_binary, Addr, Binary, Decimal, Deps, DepsMut, Env, Me
 use cw_storage_plus::Item;
 use dao_common::msg::token::*;
 use dao_common::proto::{create_denom, mint, set_denom_metadata, Metadata};
-use dao_common::{day_secs, default_inflation, founder_share, inflation_ok, pool_amount, DECIMALS, GENESIS_SUPPLY, SUBDENOM};
+use dao_common::{day_secs, default_inflation, team_share, inflation_ok, pool_amount, DECIMALS, GENESIS_SUPPLY, SUBDENOM};
 use serde::{Deserialize, Serialize};
 
 const CONTRACT: &str = "crates.io:dukat-token";
@@ -47,7 +47,7 @@ pub fn instantiate(deps: DepsMut, env: Env, _info: MessageInfo, msg: Instantiate
     cw2::set_contract_version(deps.storage, CONTRACT, env!("CARGO_PKG_VERSION"))?;
     let me = env.contract.address.to_string();
     let denom = format!("factory/{me}/{SUBDENOM}");
-    let symbol = msg.symbol.unwrap_or_else(|| "DKT".into());
+    let symbol = msg.symbol.unwrap_or_else(|| "DUKT".into());
     if !(2..=8).contains(&symbol.len()) || !symbol.bytes().all(|b| b.is_ascii_uppercase()) {
         return Err(refused("A symbol is 2 to 8 capital letters."));
     }
@@ -62,7 +62,7 @@ pub fn instantiate(deps: DepsMut, env: Env, _info: MessageInfo, msg: Instantiate
     let timelock = deps.api.addr_validate(&msg.timelock)?;
     let vesting = deps.api.addr_validate(&msg.vesting)?;
     let treasury = pool_amount("treasury").unwrap();
-    let locked = founder_share();
+    let locked = team_share();
     debug_assert_eq!(treasury + locked, Uint128::new(GENESIS_SUPPLY));
     STATE.save(
         deps.storage,
@@ -197,8 +197,8 @@ mod tests {
         }).collect();
         assert!(urls[0].ends_with("MsgCreateDenom") && urls[2].ends_with("MsgMint") && urls[3].ends_with("MsgMint"));
         let attr = |k: &str| res.attributes.iter().find(|a| a.key == k).unwrap().value.clone();
-        assert_eq!(attr("treasury"), "5950000170000");
-        assert_eq!(attr("locked"), "5716666830000");
+        assert_eq!(attr("treasury"), "9333333600000");
+        assert_eq!(attr("locked"), "2333333400000");
         assert_eq!(attr("denom"), "factory/cosmos2contract/udukat");
     }
 

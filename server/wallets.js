@@ -1,4 +1,4 @@
-// The DAO's public wallets: the community treasury, the Founder's three locked pools, and the Founder's fundraiser
+// The DAO's public wallets: the community treasury, the team's locked pool, and the Founder's fundraiser
 // wallet on each major chain. Made offline by tools/wallets/wallets.py on the owner's own computer; only the public
 // manifest ever reaches this server (WALLETS_FILE, /etc/game/wallets.json). Nothing here can move a coin.
 //
@@ -26,7 +26,7 @@ export const PROVEN_CHAINS = /** @type {readonly string[]} */ (['cosmos', 'ether
 /** The fingerprint of a wallet file: SHA-256 of its exact bytes, in hex, as sha256sum prints it. @param {Uint8Array | string} bytes */
 export const fingerprintOf = (bytes) => createHash('sha256').update(bytes).digest('hex');
 /** @type {Readonly<Record<'community' | 'founder', readonly string[]>>} */
-export const ROLES = Object.freeze({ community: ['treasury'], founder: ['fundraiser', 'grab', 'take', 'give'] });
+export const ROLES = Object.freeze({ community: ['treasury'], founder: ['fundraiser', 'team'] });
 /** @typedef {typeof CHAINS[number]} Chain */
 /** @typedef {{ vault: 'community' | 'founder', role: string, chain: Chain, address: string, path: string, publicKey: string, proof: string | null, proven: boolean }} PublicWallet */
 
@@ -100,7 +100,7 @@ function exactly(row, keys) {
 /** The account index for each role matches tools/wallets/manifest.py.
  * @param {Chain} chain @param {string} role */
 function pathFor(chain, role) {
-  const account = ['treasury', 'fundraiser'].includes(role) ? 0 : ['grab', 'take', 'give'].indexOf(role) + 1;
+  const account = role === 'team' ? 1 : 0;
   if (account && chain !== 'cosmos') return null;
   switch (chain) {
     case 'cosmos': return `m/44'/118'/0'/0/${account}`;

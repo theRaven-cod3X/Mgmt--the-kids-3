@@ -113,7 +113,7 @@ async function check(browser, width, base, report) {
     ['5,950,000.17 DUKT','5,716,666.83 DUKT','9,333,333.6 DUKT','2,333,333.4 DUKT']);
   assert.match(await el('.allocation-change').textContent(), /\+29 percentage points.*3,383,333\.43 DUKT/);
   // The earlier split and the plan are labelled as such, with what is not in force yet.
-  assert.deepEqual(await models.locator('.model-status').allTextContents(), ['Still in the test contracts','Charter draft']);
+  assert.deepEqual(await models.locator('.model-status').allTextContents(), ['Replaced','Charter draft']);
   assert.match(await el('.allocation-needs').innerText(), /^Not in force yet: the Charter takes effect on 25 April 2027/);
   // Test Beeps, hypothetical DUKT and real money are three separate things.
   assert.deepEqual(await el('.allocation .units dt').allTextContents(), ['Test Beeps','DUKT','Real money']);

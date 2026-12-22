@@ -282,11 +282,11 @@ pub mod token {
 
     #[cw_serde]
     pub struct InstantiateMsg {
-        /// Receives the treasury (51%) and is the only admin.
+        /// Receives the treasury (80%) and is the only admin.
         pub timelock: String,
-        /// Receives the Founder's 49%, locked.
+        /// Receives the team's 20%, locked.
         pub vesting: String,
-        /// "DKT" unless told otherwise.
+        /// "DUKT" unless told otherwise.
         pub symbol: Option<String>,
         /// A link to the coin's picture or page (https://…), shown by wallets.
         pub uri: Option<String>,
@@ -335,10 +335,9 @@ pub mod vesting {
     pub struct InstantiateMsg {
         /// The dukat-token contract; the coin is factory/<token>/udukat.
         pub token: String,
-        pub grab: String,
-        pub take: String,
-        pub give: String,
-        /// Rehearsal only; otherwise the later of 25 April 2027 and now.
+        /// The address the team's 20% opens to.
+        pub team: String,
+        /// Rehearsal only; otherwise 25 December 2026.
         pub start: Option<u64>,
         /// Rehearsal only; otherwise 25 April 2030, the handover.
         pub end: Option<u64>,
@@ -366,6 +365,8 @@ pub mod vesting {
         pub name: String,
         pub beneficiary: String,
         pub total: Uint128,
+        /// The part of the total that opens before the turn.
+        pub seed: Uint128,
         pub vested: Uint128,
         pub claimed: Uint128,
     }
@@ -373,6 +374,8 @@ pub mod vesting {
     pub struct VestingResponse {
         pub denom: String,
         pub start: u64,
+        /// The seed ends and the rest begins: 25 April 2027.
+        pub turn: u64,
         pub end: u64,
         pub day_secs: u64,
         pub pools: Vec<PoolResponse>,

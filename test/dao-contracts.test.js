@@ -24,8 +24,8 @@ function fakeChain(change = (/** @type {any} */ s) => s) {
     chainId: 'pion-1',
     rewardsState: { reserve: '100000000000', contributors: '5000000', promised: '0', total_bonded: '3000000000000', active_operators: 4, year: 0, paid_this_year: '0', yearly_need: '150000000000', runway_years: 0 },
     admins: { dukat_rewards: A.dao_timelock, dao_timelock: A.dao_timelock, dao_members: A.dao_timelock, dao_assembly: A.dao_timelock, dukat_token: A.dao_timelock, dukat_vesting: A.dao_timelock },
-    token: { denom: A.denom, symbol: 'DKT', supply: '11666667000000', genesis: atSecs - 86_400, inflation: '0', issue_recipient: null, years_settled: 0, next_issue_at: atSecs + 364 * 86_400, timelock: A.dao_timelock, vesting: A.dukat_vesting },
-    year: { year: 0, start_balance: '5950000170000', spent: '0', ceiling: '1487500042500' },
+    token: { denom: A.denom, symbol: 'DUKT', supply: '11666667000000', genesis: atSecs - 86_400, inflation: '0', issue_recipient: null, years_settled: 0, next_issue_at: atSecs + 364 * 86_400, timelock: A.dao_timelock, vesting: A.dukat_vesting },
+    year: { year: 0, start_balance: '9333333600000', spent: '0', ceiling: '1487500042500' },
     queued: [{ id: 1, proposal_id: 3, kind: 'ordinary', actions: [{ set_inflation: {} }], queued_at: atSecs - 10, ready_at: atSecs - 5, done: false }],
     proposals: [{ id: 3, kind: 'ordinary', title: 'Name the reward reserve', status: { adopted: {} }, created: atSecs - 99, endorsements: 2, endorsements_needed: 2 }],
     pausedUntil: null,
@@ -45,7 +45,7 @@ function fakeChain(change = (/** @type {any} */ s) => s) {
     const m = /^\/cosmwasm\/wasm\/v1\/contract\/([a-z0-9]+)(?:\/smart\/(.+))?$/.exec(u.pathname);
     if (u.pathname.startsWith('/cosmos/bank/')) {
       const owner = u.pathname.split('/')[5];
-      return json({ balance: { denom: u.searchParams.get('denom'), amount: owner === A.dao_timelock ? '5950000170000' : '5716666830000' } }, h);
+      return json({ balance: { denom: u.searchParams.get('denom'), amount: owner === A.dao_timelock ? '9333333600000' : '2333333400000' } }, h);
     }
     if (!m) return new Response('{}', { status: 404 });
     const name = m[1] === REWARDS ? 'dukat_rewards' : Object.keys(A).find((k) => A[k] === m[1]);
@@ -58,7 +58,7 @@ function fakeChain(change = (/** @type {any} */ s) => s) {
       dao_members: () => (q.config ? { timelock: A.dao_timelock, founder: 'neutron1founder', registrar: null, daily_cap: 50, paused_until: state.pausedUntil } : { weight: 12 }),
       dao_assembly: () => (q.config ? { timelock: A.dao_timelock, members: A.dao_members, founding: true, founding_until: 1_903_305_600 } : state.proposals),
       dukat_rewards: () => (q.config ? { timelock: A.dao_timelock, denom: A.denom, apr: '0.05', yearly_budget: '150000000000' } : state.rewardsState),
-      dukat_vesting: () => ({ start: atSecs, end: 1_903_305_600, pools: [{ name: 'grab', total: '1143333366000', vested: '0', claimed: '0' }] }),
+      dukat_vesting: () => ({ start: atSecs, end: 1_903_305_600, pools: [{ name: 'team', total: '2333333400000', vested: '0', claimed: '0' }] }),
     }[name]();
     return json({ data: answer }, h);
   };
@@ -79,7 +79,7 @@ test('a healthy testnet: one block, every check passes, amounts stay exact strin
   assert.deepEqual(s.warnings, []);
   assert.equal(s.height, HEIGHT);
   assert.equal(s.testnet, true);
-  assert.equal(s.treasury.balance, '5950000170000');
+  assert.equal(s.treasury.balance, '9333333600000');
   assert.equal(s.token.supply, '11666667000000');
   assert.deepEqual(s.timelock.queued[0], { id: 1, proposalId: 3, kind: 'ordinary', actions: ['set_inflation'], queuedAt: atSecs - 10, readyAt: atSecs - 5, done: false, ready: true });
   assert.equal(s.assembly.proposals[0].status, 'adopted');

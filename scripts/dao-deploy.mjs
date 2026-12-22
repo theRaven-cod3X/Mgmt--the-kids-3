@@ -1,11 +1,11 @@
-// The DAO and the dukát (DKT) on Neutron, on the Founder's own machine. Like scripts/book-mint.mjs, it holds no key and
+// The DAO and the dukát (DUKT) on Neutron, on the Founder's own machine. Like scripts/book-mint.mjs, it holds no key and
 // signs nothing: it writes ONE unsigned transaction that makes all five contracts at once, for the Founder to sign
 // with his own key and broadcast, and then checks on the chain that what was made is what the Charter wants.
 // docs/NEUTRON.md walks through the whole road; contracts/README.md says what each contract enforces.
 //
 //   node scripts/dao-deploy.mjs plan --creator <founder neutron1…> --chain-id pion-1 --codes codes.json \
-//       --grab <neutron1…> --take <neutron1…> --give <neutron1…> [--initial <neutron1…>,<neutron1…>]
-//       [--registrar <neutron1…> --daily-cap 50] [--symbol DKT] [--uri https://…] [--rehearsal]
+//       --team <neutron1…> [--initial <neutron1…>,<neutron1…>]
+//       [--registrar <neutron1…> --daily-cap 50] [--symbol DUKT] [--uri https://…] [--rehearsal]
 //       [--founding-until <unix seconds, rehearsal only>] [--creation-fee 1000000untrn]
 //       [--fee-denom untrn --gas 8000000 --gas-price 0.01] [--out dao-deploy]
 //     codes.json: { "dao_timelock": { "code_id": 1, "checksum": "<sha256 hex>" }, "dao_members": …, "dao_assembly": …,
@@ -32,12 +32,9 @@ import { checkInitialState, restClient, endpoint } from './dao-state.mjs';
 import { readNetworkReport, reviewPlanNetwork } from './dao-network-review.mjs';
 import { CONTRACTS, TRIAL_CHAIN, feeFor } from './dao-trial.mjs';
 export { restClient, CONTRACTS, TRIAL_CHAIN, feeFor };
-import { genesisPools } from '../public/economy.js';
+import { COIN, genesisPools } from '../public/economy.js';
 
 const SALT_VERSION = 'v1';
-/** The contracts still make the coin with this symbol (contracts/dao-common/src/msg.rs). The plan's name is DUKT
- * (COIN in public/economy.js); the two change together with the split, in the contracts step. */
-const CONTRACT_SYMBOL = 'DKT';
 
 const sha256 = (/** @type {Uint8Array} */ b) => createHash('sha256').update(b).digest();
 /** @param {Uint8Array} b */
@@ -62,7 +59,7 @@ export const saltOf = (name) => `game-of-life/${name}/${SALT_VERSION}`;
 
 /**
  * @typedef {{ code_id: number, checksum: string }} Code
- * @typedef {{ creator: string, chainId: string, codes: Record<string, Code>, grab: string, take: string, give: string,
+ * @typedef {{ creator: string, chainId: string, codes: Record<string, Code>, team: string,
  *   initial?: string[], registrar?: string | null, dailyCap?: number, symbol?: string, uri?: string, rehearsal?: boolean,
  *   foundingUntil?: number | null, creationFee?: { denom: string, amount: string } | null }} PlanOptions
  */
@@ -70,7 +67,7 @@ export const saltOf = (name) => `game-of-life/${name}/${SALT_VERSION}`;
 /**
  * @typedef {{ dao_timelock: string, dao_members: string, dao_assembly: string, dukat_vesting: string, dukat_token: string,
  *   denom: string, founder: string, rehearsal: boolean, checksums: Record<string, string>, chainId: string,
- *   codeIds: Record<string, string>, beneficiaries: {grab: string, take: string, give: string},
+ *   codeIds: Record<string, string>, beneficiaries: {team: string},
  *   initial: string[], registrar: string | null, dailyCap: number, foundingUntil: number, symbol: string,
  *   genesis: { treasury: string, locked: string } }} Addresses
  */
@@ -84,10 +81,10 @@ export function genesisPlan(o) {
   const creator = addressBytes(o.creator);
   if (!creator || creator.prefix !== 'neutron') throw Error('--creator needs a Neutron account.');
   const prefix = creator.prefix;
-  const roles = [o.creator, o.grab, o.take, o.give];
+  const roles = [o.creator, o.team];
   if (o.registrar != null) roles.push(o.registrar);
   if (!roles.every(a => addressBytes(a)?.prefix === prefix)) throw Error('Every role requires an account on the same chain.');
-  if (new Set(roles).size !== roles.length) throw Error('Use different accounts for the creator, pools and registrar.');
+  if (new Set(roles).size !== roles.length) throw Error('Use different accounts for the creator, the team pool and the registrar.');
   const initial = o.initial === undefined ? [o.creator] : o.initial;
   if (!Array.isArray(initial) || !initial.length || !initial.every(m => addressBytes(m)?.prefix === prefix) ||
       new Set(initial).size !== initial.length || initial.some(a => roles.slice(1).includes(a))) {
@@ -119,10 +116,10 @@ export function genesisPlan(o) {
     dao_timelock: { assembly: at.dao_assembly, members: at.dao_members, token: at.dukat_token, vesting: at.dukat_vesting, rules: null, rehearsal },
     dao_members: { timelock: at.dao_timelock, founder: o.creator, initial: [...initial], registrar: o.registrar || null, daily_cap: o.dailyCap ?? 50, maturity_days: null, rehearsal },
     dao_assembly: { members: at.dao_members, timelock: at.dao_timelock, founder: o.creator, rules: null, founding_until: o.foundingUntil ?? null, rehearsal },
-    dukat_vesting: { token: at.dukat_token, grab: o.grab, take: o.take, give: o.give, start: null, end: null, rehearsal },
-    dukat_token: { timelock: at.dao_timelock, vesting: at.dukat_vesting, symbol: o.symbol ?? CONTRACT_SYMBOL, uri: o.uri || null, inflation: null, rehearsal },
+    dukat_vesting: { token: at.dukat_token, team: o.team, start: null, end: null, rehearsal },
+    dukat_token: { timelock: at.dao_timelock, vesting: at.dukat_vesting, symbol: o.symbol ?? COIN.symbol, uri: o.uri || null, inflation: null, rehearsal },
   };
-  const labels = { dao_timelock: 'timelock', dao_members: 'members', dao_assembly: 'assembly', dukat_vesting: 'founder vesting', dukat_token: 'dukat (DKT)' };
+  const labels = { dao_timelock: 'timelock', dao_members: 'members', dao_assembly: 'assembly', dukat_vesting: 'team vesting', dukat_token: 'dukat (DUKT)' };
   const messages = CONTRACTS.map((name) => ({
     '@type': '/cosmwasm.wasm.v1.MsgInstantiateContract2',
     sender: o.creator,
@@ -139,10 +136,10 @@ export function genesisPlan(o) {
     chainId: o.chainId,
     addresses: /** @type {Addresses} */ (/** @type {unknown} */ ({ ...at, denom: `factory/${at.dukat_token}/udukat`, founder: o.creator, rehearsal,
       chainId: o.chainId, codeIds: Object.fromEntries(CONTRACTS.map(n => [n, String(o.codes[n].code_id)])),
-      beneficiaries: { grab: o.grab, take: o.take, give: o.give }, initial: [...initial], registrar: o.registrar ?? null,
-      dailyCap: o.dailyCap ?? 50, foundingUntil: o.foundingUntil ?? 1_903_305_600, symbol: o.symbol ?? CONTRACT_SYMBOL,
+      beneficiaries: { team: o.team }, initial: [...initial], registrar: o.registrar ?? null,
+      dailyCap: o.dailyCap ?? 50, foundingUntil: o.foundingUntil ?? 1_903_305_600, symbol: o.symbol ?? COIN.symbol,
       checksums: Object.fromEntries(CONTRACTS.map((n) => [n, o.codes[n].checksum])),
-      genesis: { treasury: String(pools.treasury), locked: String(pools.grab + pools.take + pools.give) } })),
+      genesis: { treasury: String(pools.treasury), locked: String(pools.team) } })),
     messages,
   };
 }
@@ -161,8 +158,7 @@ export const unsignedTx = (messages, { gas, fee, denom }) => ({
  * @param {Addresses} a */
 function matchesPlan(a) {
   const codes = Object.fromEntries(CONTRACTS.map(k => [k, { code_id: Number(a.codeIds[k]), checksum: a.checksums[k] }]));
-  const plan = genesisPlan({ codes, creator: a.founder, chainId: a.chainId, grab: a.beneficiaries.grab,
-    take: a.beneficiaries.take, give: a.beneficiaries.give, initial: a.initial, registrar: a.registrar,
+  const plan = genesisPlan({ codes, creator: a.founder, chainId: a.chainId, team: a.beneficiaries.team, initial: a.initial, registrar: a.registrar,
     dailyCap: a.dailyCap, foundingUntil: a.rehearsal ? a.foundingUntil : null, rehearsal: a.rehearsal, symbol: a.symbol });
   return isDeepStrictEqual(plan.addresses, a);
 }
@@ -242,7 +238,7 @@ async function run() {
   const [command, ...argv] = process.argv.slice(2);
   const verify = command === 'verify-plan';
   if (command === 'plan' || verify) {
-    const o = options(argv, ['creator', 'chain-id', 'codes', 'grab', 'take', 'give', 'initial', 'registrar', 'daily-cap',
+    const o = options(argv, ['creator', 'chain-id', 'codes', 'team', 'initial', 'registrar', 'daily-cap',
       'symbol', 'uri', 'rehearsal', 'founding-until', 'creation-fee', 'fee-denom', 'gas', 'gas-price', 'out',
       ...(verify ? ['wasm-dir', 'network-review'] : [])]);
     if (verify && (!o.out || !o['wasm-dir'])) throw Error();
@@ -253,7 +249,7 @@ async function run() {
     /** @type {Record<string, Code>} */
     const codes = JSON.parse(source);
     const plan = genesisPlan({
-      creator: o.creator, chainId: o['chain-id'], codes, grab: o.grab, take: o.take, give: o.give,
+      creator: o.creator, chainId: o['chain-id'], codes, team: o.team,
       initial: o.initial?.split(','), registrar: o.registrar ?? null, dailyCap: o['daily-cap'] ? Number(o['daily-cap']) : undefined,
       symbol: o.symbol, uri: o.uri, rehearsal: o.rehearsal === 'yes', foundingUntil: o['founding-until'] ? Number(o['founding-until']) : null,
       creationFee: fee ? { denom: fee[2], amount: fee[1] } : null,

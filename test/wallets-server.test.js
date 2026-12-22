@@ -25,7 +25,7 @@ function cosmos(vault, role, prefix = 'cosmos') {
   const { x, y } = pub.export({ format: 'jwk' });
   const compressed = Buffer.concat([Buffer.from([Buffer.from(y, 'base64url')[31] & 1 ? 3 : 2]), Buffer.from(x, 'base64url')]);
   const address = addressFromPublicKey(compressed, prefix);
-  const w = { vault, role, chain: 'cosmos', address, path: `m/44'/118'/0'/0/${['grab', 'take', 'give'].indexOf(role) + 1}`, publicKey: compressed.toString('base64'), proof: null };
+  const w = { vault, role, chain: 'cosmos', address, path: `m/44'/118'/0'/0/${role === 'team' ? 1 : 0}`, publicKey: compressed.toString('base64'), proof: null };
   w.proof = sign('sha256', adr036SignDoc(address, statementFor(MADE, w)), { key, dsaEncoding: 'ieee-p1363' }).toString('base64');
   return w;
 }
@@ -45,7 +45,7 @@ function bitcoin() {
     path: "m/84'/0'/0'/0/0", publicKey: raw.toString('base64'), proof: null };
 }
 const manifest = () => ({ format: 'violent-night-wallets/v1', made: MADE, statement: statementTemplate(MADE), wallets: [
-  cosmos('community', 'treasury'), evm('community', 'treasury'), evm('founder', 'fundraiser'), evm('founder', 'fundraiser', 'bnb'), solana('founder', 'fundraiser'), cosmos('founder', 'grab'),
+  cosmos('community', 'treasury'), evm('community', 'treasury'), evm('founder', 'fundraiser'), evm('founder', 'fundraiser', 'bnb'), solana('founder', 'fundraiser'), cosmos('founder', 'team'),
   bitcoin(),
 ] });
 
@@ -135,7 +135,7 @@ test('role, path and signer must describe the same public address', () => {
     m => { m.wallets.push(cosmos('community', 'treasury', 'dukat')); },
     m => { m.wallets[0].publicKey = m.wallets[1].publicKey; },
     m => { m.wallets[5].path = m.wallets[0].path; },
-    m => { m.wallets[5] = evm('founder', 'grab'); },
+    m => { m.wallets[5] = evm('founder', 'team'); },
     m => { m.wallets[1].publicKey = m.wallets[2].publicKey; },
     m => { m.wallets[4].address = solana('community', 'treasury').address; },
     m => { m.wallets[6].publicKey = m.wallets[2].publicKey; },

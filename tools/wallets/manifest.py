@@ -16,18 +16,16 @@ from .chains import CHAINS, ChainError, address_of, check_proof, cosmos_prefix_o
 # never share a key.
 VAULTS = {
     "community": (("treasury", 0),),
-    "founder": (("fundraiser", 0), ("grab", 1), ("take", 2), ("give", 3)),
+    "founder": (("fundraiser", 0), ("team", 1)),
 }
 ROLE_ACCOUNT = {role: a for roles in VAULTS.values() for role, a in roles}
 ROLE_VAULT = {role: v for v, roles in VAULTS.items() for role, _ in roles}
-# Treasury and fundraiser: one address on every major chain. The Founder's three dukát pools live on the Cosmos
-# app-chain only.
+# Treasury and fundraiser: one address on every major chain. The team's dukát pool lives on the Cosmos app-chain
+# only.
 ROLE_CHAINS = {
     "treasury": CHAINS,
     "fundraiser": CHAINS,
-    "grab": ("cosmos",),
-    "take": ("cosmos",),
-    "give": ("cosmos",),
+    "team": ("cosmos",),
 }
 WALLET_KEYS = ("vault", "role", "chain", "address", "path", "publicKey", "proof")
 TOP_KEYS = ("format", "made", "statement", "wallets")
@@ -36,9 +34,13 @@ PREFIX_RE = re.compile(r"^[a-z][a-z0-9]{0,82}$")
 # The dukát at genesis, as public/economy.js GENESIS says (test/wallets.test.js checks they agree).
 DENOM = "udukat"
 SUPPLY = 11_666_667 * 10 ** 6
-SHARES = (("treasury", 5100), ("grab", 980), ("take", 2940), ("give", 980))  # basis points
-VESTING_START = "2027-04-25T00:00:00Z"  # the founding term begins (Charter)
-VESTING_END = "2030-04-25T00:00:00Z"  # the handover
+SHARES = (("treasury", 8000), ("team", 2000))  # basis points
+# The team's calendar, as public/economy.js PLAN says: the seed opens from OPENS to TURNS, the rest from TURNS to ENDS.
+OPENS = "2026-12-25T00:00:00Z"
+TURNS = "2027-04-25T00:00:00Z"  # the founding term begins (Charter)
+ENDS = "2030-04-25T00:00:00Z"  # the handover
+SEED_PACE = 49  # percent of the supply the seed's pace would open from OPENS to ENDS
+DAY = 86_400
 
 
 class ManifestError(ValueError):
@@ -230,17 +232,33 @@ def check_holder(address, prefix):
     return address.lower()
 
 
-def genesis(manifest, prefix="cosmos", treasury_holder=None, genesis_time=None):
-    """The dukát's genesis accounts from a verified manifest: treasury (liquid, 51%) and the Founder's three pools
-    (continuous vesting over the founding term), at addresses with the app-chain's bech32 prefix.
+def team_steps():
+    """The two steps of the team's calendar: (start, end, udukat). Each opens in equal whole days."""
+    team = genesis_pools()["team"]
+    days = lambda a, b: (_unix(b) - _unix(a)) // DAY
+    seed = SUPPLY * SEED_PACE // 100 * days(OPENS, TURNS) // days(OPENS, ENDS)
+    return ((OPENS, TURNS, seed), (TURNS, ENDS, team - seed))
 
-    treasury_holder: the timelock contract or a multisig that holds the 51% from block one, so no single key can move
+
+def team_opened(at):
+    """How much of the team's share is open at a unix time (teamOpened in public/economy.js counts the same way)."""
+    total = 0
+    for start, end, amount in team_steps():
+        first, last = _unix(start), _unix(end)
+        total += amount if at >= last else 0 if at <= first else amount * ((at - first) // DAY) // ((last - first) // DAY)
+    return total
+
+
+def genesis(manifest, prefix="cosmos", treasury_holder=None, genesis_time=None):
+    """The dukát's genesis accounts from a verified manifest: treasury (liquid, 80%) and the team's pool (20%, opened day
+    by day in two steps), at addresses with the app-chain's bech32 prefix.
+
+    treasury_holder: the timelock contract or a multisig that holds the 80% from block one, so no single key can move
     it (Claude's DAO audit, D4). Without one, the treasury goes to the community vault's own key and the file says
     so: a draft, not a genesis to launch.
 
-    genesis_time: when the chain starts (YYYY-MM-DDTHH:MM:SSZ). Vesting begins at the founding term's start or at
-    genesis, whichever is later, and ends at the handover either way: nothing is released in one lump at block one
-    (Claude's DAO audit, D8; founderVested in public/economy.js counts the same way)."""
+    genesis_time: when the chain starts (YYYY-MM-DDTHH:MM:SSZ). The Charter's dates do not move with it: the days that
+    have passed by then are already open, and openAtGenesis says how much that is, so nobody is surprised by it."""
     prefix = check_prefix(prefix)
     if treasury_holder is not None:
         treasury_holder = check_holder(treasury_holder, prefix)
@@ -264,19 +282,19 @@ def genesis(manifest, prefix="cosmos", treasury_holder=None, genesis_time=None):
     allocations = []
     for name, bp in SHARES:
         vesting = None
-        if name != "treasury":
-            start = VESTING_START
+        if name == "team":
+            vesting = {"type": "periodic", "periodSeconds": str(DAY), "steps": [
+                {"start": start, "end": end, "start_time": str(_unix(start)), "end_time": str(_unix(end)),
+                 "days": (_unix(end) - _unix(start)) // DAY, "amount": str(amount)}
+                for start, end, amount in team_steps()]}
             if genesis_time is not None:
                 try:
-                    later = _unix(genesis_time) > _unix(VESTING_START)
+                    at = _unix(genesis_time)
                 except ValueError:
                     raise ManifestError("the genesis time is YYYY-MM-DDTHH:MM:SSZ") from None
-                if _unix(genesis_time) >= _unix(VESTING_END):
+                if at >= _unix(ENDS):
                     raise ManifestError("a genesis after the handover leaves nothing to vest")
-                if later:
-                    start = genesis_time
-            vesting = {"type": "continuous", "start": start, "end": VESTING_END,
-                       "start_time": str(_unix(start)), "end_time": str(_unix(VESTING_END))}
+                vesting["openAtGenesis"] = str(team_opened(at))
         allocation = {"pool": name, "vault": ROLE_VAULT[name], "address": by_role[name], "basisPoints": bp,
                       "amount": str(pools[name]), "vesting": vesting}
         if name != "treasury":
@@ -296,6 +314,6 @@ def genesis(manifest, prefix="cosmos", treasury_holder=None, genesis_time=None):
            # Only the timelock may change them, within 0% to 5%.
            "mint": {"inflation_min": "0.000000000000000000", "inflation_max": "0.000000000000000000", "inflation_rate_change": "0.000000000000000000"}}
     if not treasury_holder:
-        out["warning"] = ("A draft: the treasury (51%) sits on one key. Before launch, run genesis again with "
+        out["warning"] = ("A draft: the treasury (80%) sits on one key. Before launch, run genesis again with "
                           "--treasury-holder (the timelock contract or a multisig of different people).")
     return out
