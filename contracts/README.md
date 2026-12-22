@@ -29,6 +29,7 @@ server keeps no dependencies and no build step, and never holds a key for any of
 | [`dao-members`](dao-members/) | The member list (cw4 queries): weight 1 each, a registrar that can only add, the right to leave, 30 days before a vote counts | The timelock, by vote |
 | [`dao-assembly`](dao-assembly/) | Proposals, initiatives, deliberation, ballots, the Charter's two votes | Its rules: the timelock, inside the bounds no vote moves |
 | [`dao-timelock`](dao-timelock/) | The treasury and every admin key; carries out adopted proposals after the wait, inside the bounds | Itself, by vote |
+| [`dao-jury`](dao-jury/) | Juries drawn by lot: reviews of proposals against Part I, and facts about worlds. For our own chain only, which gives it the lot | Its rules and the kinds of facts: the timelock, inside the bounds |
 | [`dao-common`](dao-common/) | The Charter's numbers and bounds, the timelock's actions, every message (a library, not a contract) | |
 | [`dao-tests`](dao-tests/) | The five together on a simulated chain: a whole founding-term story | |
 
@@ -64,8 +65,8 @@ One per wallet also means a marketplace contract can hold at most one book NFT a
 The DAO's contracts need the chain capabilities `stargate` (the token factory) and `cosmwasm_1_2` (reading a code's
 checksum before a migration); Neutron has both.
 
-On our own chain ([tools/dukat-chain](../tools/dukat-chain/README.md#the-assembly)) three of them run: the members, the
-Assembly and the timelock. There the coin, the validators and training pay are part of the chain itself, so `dukat-token`,
+On our own chain ([tools/dukat-chain](../tools/dukat-chain/README.md#the-assembly)) four of them run: the members, the
+Assembly, the timelock and the juries. There the coin, the validators and training pay are part of the chain itself, so `dukat-token`,
 `dukat-vesting` and `dukat-rewards` are not used, and the timelock has six more actions: grant a licence, take one back
 (only by a recall), fill the validators' reserve (at most 3% of the treasury a year) or the contributor pool, post a
 training task, cancel one, and stake a part of the treasury with the validators. On any other chain it refuses them.

@@ -373,6 +373,13 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - Every command builds the app, and a running node locks its `wasm` folder. So the commands work in a temporary folder (`rootCommand`).
 - The treasury's stake skips the cap on purpose: equal parts one after the other would pass it on the way.
 
+## Juries and moving members (22 Dec 2026)
+- The owner asked for the two parts the practice chain lacked. `contracts/dao-jury` is contract 4 in the first block, so newly approved code starts at 5. `dukat/lot.go` is the lot, `Founding.Continue` in `app/contracts.go` takes the members over.
+- The lot is one bit for each block, not a mix of whole hashes: whoever makes the last block could try hashes until a mix suits them.
+- My readings of the Charter, for the owner or the Assembly to confirm: one review for each proposal; none while ballots are open; none against a recall that has passed; only members whose vote counts are drawn; the claimant and the proposer can be drawn, as in the model; a member has one open fact at a time.
+- `docs/CHAIN.md` still says the randomness is not designed. Changing it makes a new DAO book edition, so that waits for the owner.
+- `carry` reads members with `list_members` and `member_info`, which the first version of the contract answers too.
+
 ## Pip's garden, polish (22 Dec 2026)
 - Living squares have their own colours at night (`NIGHT_COLOURS`); a test keeps every living colour at 3 to 1 on every soil, because big boards have no dot in the squares.
 - *Bring my last world back* holds the world on the board aside in memory only, until the next world wakes. An empty board is not kept.

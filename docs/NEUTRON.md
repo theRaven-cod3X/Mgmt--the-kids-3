@@ -253,4 +253,5 @@ registrar. The team's pool: `{"claim":{"pool":"team"}}` on the vesting contract,
   registrar here replaces that grant: pointing the server at `register` / `unregister` is the next step.
 - **Not on the chain:** the seven days of shared games before a vote counts (only the 30 days of membership are), the
   sleeping members (a year without voting or playing), the Senate, juries, reviews by lot, recalls' effects, and the
-  cancellation of a queued decision by a jury. The model has them; the contracts follow when they are designed.
+  cancellation of a queued decision by a jury. Our own chain has [juries](../tools/dukat-chain/README.md#juries) for
+  reviews and facts. They need its lot, so they do not run on Neutron.

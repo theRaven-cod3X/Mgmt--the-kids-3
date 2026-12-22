@@ -16,14 +16,15 @@ The dukát chain has no miners. It uses **proof of stake**: a validator puts dow
 | The signing key on a device of its own | Built and rehearsed on one computer, with [its own short guide](../tools/dukat-chain/README.md#a-signing-device). This workshop does not need it |
 | A server that is lost | Rehearsed: a new one takes a snapshot from the others and signs again with the same device |
 | A public testnet | **Not ready.** [The setup for four machines](#from-one-to-four) is built and rehearsed. It needs three more people with machines of their own |
-| The DAO's votes and treasury on this chain | In the program and tested: [the members, the Assembly and the treasury's timelock](../tools/dukat-chain/README.md#the-assembly) stand in the first block, and you are the first member. In a workshop one of the Charter's days lasts a minute. **Two things are missing**: a page to propose and vote with a wallet, and the juries |
+| The DAO's votes and treasury on this chain | In the program and tested: [the members, the Assembly and the treasury's timelock](../tools/dukat-chain/README.md#the-assembly) stand in the first block, and you are the first member. In a workshop one of the Charter's days lasts a minute. **One thing is missing**: a page to propose and vote with a wallet |
+| Juries drawn by lot | In the program and rehearsed: [reviews of proposals and facts about worlds](../tools/dukat-chain/README.md#juries). With one validator the lot is practice only, because that validator makes every block. The Charter's other juries are still to be built |
 | Securing the chain with the treasury | In the program and tested: the Assembly votes on an amount, and every validator gets [the same part](../tools/dukat-chain/README.md#the-treasurys-stake). How much is the Assembly's choice |
-| Moving to a new chain | In the program and rehearsed: every world with its history, and every licence, [carry over](#when-the-program-changes) |
+| Moving to a new chain | In the program and rehearsed: every world with its history, every licence and every member, [carry over](#when-the-program-changes) |
 | Granting a licence by vote while the chain runs | In the program and tested: grant, confirm, take back, and the count of jails that calls for a recall. The first licences come from the genesis |
 | Paying for AI training (proof of learning) | In the program and tested: tasks, sealed results, an auditor, equal pay. **It waits for** dukáty in the contributor pool, which starts empty |
 | A chain with value | **Not ready, and not only a matter of software.** It needs an outside audit, legal advice, the EU white paper, every signing key on a device of its own, and the Assembly's decision |
 
-The real chain starts from a new first block. Test coins never carry over to it. Worlds and licences can, and so do the tested program, the server setup and the practice.
+The real chain starts from a new first block. Test coins never carry over to it. Worlds, licences and members can, and so do the tested program, the server setup and the practice.
 
 ## Before you start
 
@@ -109,7 +110,9 @@ CARRY=/root/dukat-workshop-1.json CHAIN_ID=dukat-workshop-2 bash deploy/dukat-no
 bash deploy/dukat-node.sh start
 ```
 
-`carry` has to come first, because only the old program reads the old chain. It writes the worlds and the licences, and the new chain replays every world again before it starts. For an empty new chain, leave out that line and `CARRY=...`. Test coins, votes and blocks stay behind in the old folder. Never start that folder again.
+`carry` has to come first, because only the old program reads the old chain. It writes the worlds, the licences and the members, and the new chain replays every world again before it starts. For an empty new chain, leave out that line and `CARRY=...`. Test coins, votes and blocks stay behind in the old folder. Never start that folder again.
+
+Members keep the day they joined, and the Founder stays the Founder, so use the same address as before. With another address you become an ordinary member who first waits. If you lost the old one, begin an empty chain. A chain that began with the version before juries existed does not bring its members along this way.
 
 ## How the live sites are protected
 
@@ -128,7 +131,7 @@ The key sits in a file here because nothing of value is behind it. Before the ch
 
 ## From one to four
 
-The setup for this is ready and was rehearsed on four stand-in servers. It needs three more people, each with their own machine, and a licence for each by the Assembly's vote. It is still a workshop with test coins, under a new chain ID. The four operators are the first members of its Assembly, and the owner of the first card is its Founder.
+The setup for this is ready and was rehearsed on four stand-in servers. It needs three more people, each with their own machine, and a licence for each by the Assembly's vote. It is still a workshop with test coins, under a new chain ID. The four operators are the first members of its Assembly, and the owner of the first card is its Founder. If you bring a file from `carry` along, the members and the Founder of the old chain go on instead, and new operators join them.
 
 1. **Everyone** does steps 1 and 2 above and compares the checksum. On the project's server, first stop the workshop of one and put it aside, key included. It never runs again:
 

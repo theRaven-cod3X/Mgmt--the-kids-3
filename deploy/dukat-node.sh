@@ -8,7 +8,7 @@
 #   bash deploy/dukat-node.sh install NAME ADDRESS       make the signing key and the genesis, start nothing
 #   bash deploy/dukat-node.sh start | status | stop
 #   bash deploy/dukat-node.sh remove                     take the service and the program away, keep the data
-#   bash deploy/dukat-node.sh carry FILE                 write a stopped chain's worlds and licences to a file
+#   bash deploy/dukat-node.sh carry FILE                 write a stopped chain's worlds, licences and members to a file
 #
 # For a network of several machines, in place of "install" (docs/FIRST-VALIDATOR.md, "From one to four"):
 #
@@ -192,7 +192,7 @@ prepare_home() {
   install -d -m 0700 -o dukat -g dukat "$NODE_HOME"
 }
 
-# take_carried readies the options that begin a chain with an earlier one's worlds and licences. The node's own user
+# take_carried readies the options that begin a chain with an earlier one's worlds, licences and members. The node's own user
 # has to be able to read the file.
 FROM=()
 take_carried() {
@@ -208,7 +208,7 @@ carry() {
   [ ! -e "$1" ] || die "$1 is already there. It stays as it is."
   (cd "$NODE_HOME" && node workshop carry) > "$1.part" || { rm -f "$1.part"; die "Nothing was written."; }
   mv "$1.part" "$1"
-  python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1])); print("From %s, block %s: %d worlds and %d licences." % (c["chain_id"], c["height"], len(c["worlds"] or []), len(c["licences"] or [])))' "$1"
+  python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1])); print("From %s, block %s: %d worlds, %d licences and %d members." % (c["chain_id"], c["height"], len(c["worlds"] or []), len(c["licences"] or []), len(c.get("members") or [])))' "$1"
   say "sha256 $(sha256sum "$1" | cut -d ' ' -f 1)"
 }
 

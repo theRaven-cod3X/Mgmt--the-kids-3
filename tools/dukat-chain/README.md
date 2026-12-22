@@ -28,6 +28,7 @@ This is the program a validator runs. It uses the Cosmos SDK 0.55.2 and CometBFT
 | Every transaction pays a base fee, and the chain burns it | `dukat/fee.go`. The price rises after a block more than half full and falls after an emptier one, by at most 12.5%. It starts at 0.001 dukát for a million gas and never falls below that. What a transaction offers on top is a tip and goes out with the validators' pay |
 | The treasury secures the chain in equal parts | `MsgStakeTreasury`, only by vote. `MsgShareTreasuryStake` keeps the parts equal and brings the rewards home |
 | Training work is paid from the contributor pool | The Assembly posts a task with `MsgPostTask`. Members hand in seals, the auditor opens the result, and whoever reached it gets an equal share if at least two did. Playing never pays |
+| Juries are drawn by lot | The chain gives the lot, one bit from each block (`dukat/lot.go`). A contract draws and counts: [Juries](#juries) |
 | Every shared world is replayed | `MsgRecordWorld` runs [the keeper in tools/worldchain](../worldchain/README.md). A false world fails and is not kept |
 
 Three things are left out on purpose. There is no `gov` module, because coins never vote. There is no `mint` module, so nothing can make new dukáty. There is no wallet command: `dukatd` cannot make, import or sign with a wallet key, and `broadcast` only sends what was signed elsewhere.
@@ -44,7 +45,7 @@ Go 1.26.12 or newer, a C compiler and Node.js 22.13 or newer. The first run down
 
 ```sh
 go test ./app        # every rule, block by block
-go test ./rehearse   # real processes; two to three minutes
+go test ./rehearse   # real processes; four to five minutes
 # four nodes with a network each, a stranger and cut lines; needs root and Linux's ip command
 sudo env "PATH=$PATH" "HOME=$HOME" DUKAT_MACHINES=1 go test -run Machines ./rehearse
 ```
@@ -90,7 +91,7 @@ With a signing device, a server can burn down and nothing needed is gone. A new 
 
 ## The Assembly
 
-The program runs CosmWasm contracts (`wasmd` 0.80.0). Three from [contracts/](../../contracts/README.md) stand in the first block: the member list, the Assembly and its timelock. The timelock is the chain's authority and holds the treasury, so a decision needs a proposal, a vote and the wait, and no person's key can skip them. In a workshop the validators' operators are the first members, and the first card is the Founder's.
+The program runs CosmWasm contracts (`wasmd` 0.80.0). Four from [contracts/](../../contracts/README.md) stand in the first block: the member list, the Assembly, its timelock and the juries. The timelock is the chain's authority and holds the treasury, so a decision needs a proposal, a vote and the wait, and no person's key can skip them. In a workshop the validators' operators are the first members, and the first card is the Founder's.
 
 - Code reaches the chain only through `MsgStoreContract`, and only if the Assembly approved its SHA-256. `x/wasm` itself lets nobody upload. Only the timelock may start or change a contract, again only from approved code.
 - Contracts can send coins and call each other. Only the timelock speaks to the chain itself. Messages to other chains, and staking from a contract, are refused.
@@ -98,11 +99,32 @@ The program runs CosmWasm contracts (`wasmd` 0.80.0). Three from [contracts/](..
 - `workshop genesis --quick-days` makes one of the Charter's days last a minute, so a whole vote takes about 40 minutes. The contracts refuse that on any chain that is not a workshop. The licences' dates and the validators' pay keep real time.
 
 ```sh
-dukatd query wasm list-contract-by-code 2                                   # 1 members, 2 Assembly, 3 timelock
+dukatd query wasm list-contract-by-code 2                                   # 1 members, 2 Assembly, 3 timelock, 4 juries
 dukatd query wasm contract-state smart ADDRESS '{"proposals":{}}'
 ```
 
 `dukatd` cannot sign a proposal or a vote, because it holds no wallet key. There is no page for that yet either: it has to be signed with a wallet's own tools and sent with `broadcast`.
+
+## Juries
+
+The contract [dao-jury](../../contracts/dao-jury/src/lib.rs) follows the Charter (Parts V and VIII) and [the model](../../public/governance.js): 25 members drawn by lot, seven days, and 15 of the 25 for a verdict of true or false. Anything else is contested, and missing answers never lower the bar. A jury decides two things.
+
+- **Would a proposal break a promise of Part I?** Any member may ask, once for each proposal, before its vote opens or while its decision waits to be carried out. The proposal stands still until the verdict. *True* stops it. *Contested* sends it to the Charter's two votes, and an ordinary vote it already had no longer counts. *False* lets it go on.
+- **Is a fact about a world true?** Any member may propose one at a time, of a kind the Assembly chose (*Pattern*, *Myth* and *Epoch* to begin with), about a world the chain has replayed. The Assembly can put its own verdict on top. Nothing is erased.
+
+A case goes like this. Each message is signed by a wallet and sent to contract 4.
+
+| Step | Who | Message |
+| --- | --- | --- |
+| Ask for a review | A member | `{"claim":{"proposal":1,"promise":2,"reasons":"..."}}` |
+| Or propose a fact | A member | `{"propose_fact":{"world":"ID","kind":"Myth","value":"Icarus","reasons":"..."}}` |
+| Draw the jury, 64 to 128 blocks later | Anyone | `{"draw":{"case":1}}`, again until the case has its jury. One message looks at 100 members |
+| Answer | Each juror, once | `{"answer":{"case":1,"answer":"true"}}`, or `false`, or `between` |
+| Count, if the days ran out first | Anyone | `{"count":{"case":1}}` |
+
+`{"case":{"id":1}}` shows where a case stands. A workshop with `--quick-days` that has fewer than 25 members seats them all, so even one person can practise. With real days a jury needs 25.
+
+**The lot.** A case first fixes who can be drawn: the members whose vote counts at that moment. Only then come the 64 blocks that decide, one bit from each block's hash. Every member gets the ticket SHA-256 of `<chain ID>:<case>:<seed>:<address>`, and the lowest tickets have the seats, so anyone can redo the draw. Whoever makes a block could try many hashes, and one bit leaves them little to gain: the maker of the last block may choose between two juries, and validators who together make the last n blocks between 2^n. **A single validator makes every block and could choose any jury**, so a workshop of one is practice only.
 
 ## The treasury's stake
 
@@ -117,9 +139,20 @@ The Assembly may secure the chain with a part of the treasury (`MsgStakeTreasury
 
 ## Moving to a new chain
 
-`dukatd workshop carry` reads a **stopped** node and prints its worlds, with their whole history, and its licences, with their dates and what each operator did. `workshop genesis --carry FILE` starts a new chain with them. Every world is replayed again before the first block, so a changed one stops the new chain. An operator whose licence was taken back or has run out cannot be one of its validators.
+`dukatd workshop carry` reads a **stopped** node and prints what moves:
 
-Coins, stake, members, votes and open training tasks stay behind. The new chain needs a new ID.
+- the worlds, with their whole history, and what was decided about them
+- the licences, with their dates and what each operator did
+- the members, each with the day they joined, so nobody waits twice before a vote counts
+- the Founder, because the founding term does not begin again
+
+`workshop genesis --carry FILE` starts a new chain with them. Every world is replayed again before the first block, so a changed one stops the new chain. An operator whose licence was taken back or has run out cannot be one of its validators.
+
+Who left the DAO does not come along. A validator's operator who was no member becomes one, and waits like everybody. The first card names the Founder only on a chain without an earlier one.
+
+Coins, stake, votes, open cases, open training tasks and approved code stay behind, and so do rules the Assembly changed: the new chain begins with the Charter's. The new chain needs a new ID.
+
+This program also reads the members of a chain that the version before it began. The setup script asks the older program, which leaves them out.
 
 ## Known limits
 
@@ -127,7 +160,9 @@ Coins, stake, members, votes and open training tasks stay behind. The new chain 
 - A workshop's first licences come from the genesis, not from a vote.
 - An operator who bonded exactly 1,000 dukáty and was jailed for staying away first has to add the 0.01% it lost. Bonding a little more avoids this.
 - In a network of exactly four, a recalled validator stays until a fifth licensed one works.
-- Members do not move to a new chain. Its first members are its validators' operators, and the Assembly adds the others.
+- Juries do not yet decide who holds two memberships, whether a grant's work was done, honours or entries to the Games. Jury duty is not paid.
+- A jury that mostly stays silent makes a proposal contested, so asking for a review can cost an ordinary proposal two more votes. The Charter's rule for missing answers says so.
+- Somebody has to send the draw and the count. Until then a proposal under review waits.
 - Stake is not counted as part of the treasury when the timelock works out its yearly limits, so while some is delegated those limits are lower.
 - A transaction with a false world takes a place in a block as a refused transaction. The world itself is never recorded.
 - Tips go to all validators by stake, not to the one that made the block.

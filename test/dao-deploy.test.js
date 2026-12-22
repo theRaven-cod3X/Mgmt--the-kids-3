@@ -10,6 +10,7 @@ import { exercise } from '../scripts/dao-rehearsal.mjs';
 import { CONTRACTS, checkDao, feeFor, genesisPlan, predictAddress, restClient, unsignedTx } from '../scripts/dao-deploy.mjs';
 import { convertBits, encode } from '../public/bech32.js';
 import { PLAN, genesisPools, planPools } from '../public/economy.js';
+import { RULES, STARTING_TRAITS } from '../public/governance.js';
 
 const account = (n) => encode('neutron', /** @type {number[]} */ (convertBits(Array(20).fill(n), 8, 5, true)));
 const FOUNDER = account(7);
@@ -196,4 +197,6 @@ test('the contracts carry the same numbers as the model', () => {
   assert.equal(Date.parse('2027-04-25T00:00:00Z') / 1000, 1_808_611_200);
   assert.equal(Date.parse('2030-04-25T00:00:00Z') / 1000, 1_903_305_600);
   assert.match(common, /HANDOVER: u64 = 1_903_305_600/);
+  assert.match(common, new RegExp(`JuryRules \\{ seats: ${RULES.jurySize}, days: ${RULES.juryDays}, share: Decimal::percent\\(${RULES.verdictShare * 100}\\)`));
+  assert.match(common, new RegExp(`STARTING_KINDS.*\\["${STARTING_TRAITS.join('", "')}"\\]`));
 });
