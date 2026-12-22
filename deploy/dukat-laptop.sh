@@ -13,6 +13,7 @@
 #
 #   dukat-laptop start | stop | status | logs
 #   dukat-laptop backup                    stop for a moment and write the whole chain to a private file
+#   dukat-laptop restore FILE              put a backup in the place of a stopped chain, which is put aside
 #   dukat-laptop carry FILE                write a stopped chain's worlds and licences to a file, for a new chain
 #   dukat-laptop query ...                 ask the running chain, for example: query bank balances ADDRESS
 #   dukat-laptop remove                    take the service and the program away, keep the chain and its key
@@ -31,6 +32,7 @@ PROGRAM="$BASE/bin/dukatd"
 NODE_HOME="$BASE/chain"
 BACKUPS="$BASE/backups"
 MADE_WITH="$NODE_HOME/program.sha256" # the program that wrote this chain's first block
+USED="$BASE/used-names" # every chain name this computer has had, one a line
 COMMAND="$HOME/.local/bin/dukat-laptop"
 UNIT=dukat-laptop.service
 UNIT_FILE="$HOME/.config/systemd/user/$UNIT"
@@ -57,6 +59,14 @@ same_program() {
   [ -f "$NODE_HOME/config/genesis.json" ] || return 0
   if [ -f "$MADE_WITH" ] && [ "$(cat "$MADE_WITH")" = "$1" ]; then return 0; fi
   die "The chain in $NODE_HOME was begun with another version of the program. Nothing was changed. See \"When the program changes\" in docs/LAPTOP-CHAIN.md."
+}
+
+# A payment signed for one chain is good on every other chain with the same name and wallet, so no name comes twice.
+used() { [ -f "$USED" ] && grep -qxF -- "$1" "$USED"; }
+unused_from() { # PREFIX NUMBER
+  local n="$2"
+  while used "$1$n"; do n=$((n + 1)); done
+  printf %s "$1$n"
 }
 
 check() {
@@ -158,7 +168,9 @@ UNIT
 }
 
 install_chain() {
-  local name="$1" address="$2" chain="${CHAIN_ID:-dukat-workshop-laptop-1}" from=()
+  local name="$1" address="$2" chain="${CHAIN_ID:-}" from=()
+  [ -n "$chain" ] || chain="$(unused_from dukat-workshop-laptop- 1)"
+  if used "$chain"; then die "There was already a chain named $chain on this computer. Choose a new name."; fi
   if [ -n "${CARRY:-}" ]; then from=(--carry "$(realpath "$CARRY")"); fi
   [ -x "$PROGRAM" ] || die "Build the program first: bash deploy/dukat-laptop.sh build"
   if [ -e "$NODE_HOME/config/priv_validator_key.json" ]; then die "There is already a signing key in $NODE_HOME. It stays as it is."; fi
@@ -169,6 +181,7 @@ install_chain() {
     node workshop identity "$name" "$address" > card.json || { rm -f card.json; exit 1; }
     node workshop genesis card.json --chain-id "$chain" --time "$(date -u +%Y-%m-%dT%H:%M:00Z)" --quick-days "${from[@]}"
   )
+  printf '%s\n' "$chain" >> "$USED"
   sum "$PROGRAM" > "$MADE_WITH"
   say
   say "The public card of this validator:"
@@ -238,6 +251,32 @@ backup() {
   say "It holds the key that signs blocks. Keep it private, and never run it on a second computer."
 }
 
+restore() {
+  local new="$BASE/restoring" aside
+  [ -f "$1" ] || die "There is no file $1."
+  if running; then die "Stop the chain first: dukat-laptop stop"; fi
+  [ -x "$PROGRAM" ] || die "Build the program first: bash deploy/dukat-laptop.sh build"
+  rm -rf "$new"
+  mkdir -p "$new"
+  if ! tar -C "$new" -xzf "$1" chain || [ ! -f "$new/chain/program.sha256" ] || [ ! -f "$new/chain/config/genesis.json" ]; then
+    rm -rf "$new"
+    die "$1 is not a whole backup. Nothing was changed."
+  fi
+  if [ "$(cat "$new/chain/program.sha256")" != "$(sum "$PROGRAM")" ]; then
+    rm -rf "$new"
+    die "This backup belongs to another version of the program. Nothing was changed."
+  fi
+  if [ -e "$NODE_HOME" ]; then
+    aside="$BASE/old/replaced-$(date -u +%Y%m%dT%H%M%SZ)"
+    mkdir -p "$BASE/old"
+    mv "$NODE_HOME" "$aside"
+    say "The chain that was here is in $aside. Never start it again."
+  fi
+  mv "$new/chain" "$NODE_HOME"
+  rmdir "$new"
+  say "The backup is in place. To start: dukat-laptop start"
+}
+
 carry() {
   [ -x "$PROGRAM" ] && [ -f "$MADE_WITH" ] || die "There is no chain here to carry anything from."
   if running; then die "Stop the chain first: dukat-laptop stop"; fi
@@ -256,7 +295,7 @@ renew() {
   [ -f "$MADE_WITH" ] && [ -x "$PROGRAM" ] || die "There is no chain here to renew."
   read -r id < <(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["chain_id"])' "$NODE_HOME/config/genesis.json")
   [[ "$id" =~ ^(.*-)([0-9]+)$ ]] || die "The chain's name $id does not end with a number."
-  next="${BASH_REMATCH[1]}$((10#${BASH_REMATCH[2]} + 1))"
+  next="$(unused_from "${BASH_REMATCH[1]}" $((10#${BASH_REMATCH[2]} + 1)))"
   name="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["name"])' "$NODE_HOME/card.json")"
   operator="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["operator"])' "$NODE_HOME/card.json")"
   old="$BASE/old/$id"
@@ -298,8 +337,9 @@ case "${1:-}:$#" in
   logs:1) logs ;;
   stop:1) stop ;;
   backup:1) backup ;;
+  restore:2) restore "$2" ;;
   carry:2) carry "$2" ;;
   renew:1) renew ;;
   remove:1) remove ;;
-  *) sed -n '2,22p' "$SELF" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,23p' "$SELF" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
