@@ -26,6 +26,7 @@ type intent struct {
 	ID        uint64    `json:"id,omitempty"`        // of a proposal; for carry_out, its place in the timelock's list
 	Choice    string    `json:"choice,omitempty"`    // vote
 	Proposal  *proposal `json:"proposal,omitempty"`
+	Signer    string    `json:"signer,omitempty"` // new_key: the public half, as it stands on a card
 
 	// In the game (game.go).
 	World  string `json:"world,omitempty"`  // the ID of a world
@@ -132,6 +133,8 @@ func (c *chain) message(ctx context.Context, from sdk.AccAddress, in intent) (sd
 			return nil, errors.New("choose a validator")
 		}
 		return distrtypes.NewMsgWithdrawDelegatorReward(from.String(), in.Validator), nil
+	case "new_key":
+		return newKey(from, in.Signer)
 	case "propose":
 		p := in.Proposal
 		if p == nil || strings.TrimSpace(p.Title) == "" {

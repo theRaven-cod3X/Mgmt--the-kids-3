@@ -149,6 +149,44 @@ The new program reads a copy of the old folder, which stays as it is. `carry` wr
 
 The key sits in a file here because nothing of value is behind it. Before the chain carries value it belongs on [a separate signing device](../tools/dukat-chain/README.md#a-signing-device), as the Charter says.
 
+### Replace the signing key
+
+Do this when somebody else may have seen the key, or when it moves to a better place. It works for a workshop of one and for a network. It costs 1 test dukát, which is burned, and a key can change once in 21 days. The operator's wallet stays the same.
+
+1. On the server, make the new key in a folder of its own. The card it prints is public:
+
+   ```sh
+   install -d -m 0700 -o dukat -g dukat /var/lib/dukat-next
+   cd / && runuser -u dukat -- /opt/dukat/bin/dukatd workshop identity "First validator" cosmos1... --home /var/lib/dukat-next
+   ```
+
+2. Copy the card to a file on your own computer. There the operator tells the chain:
+
+   ```sh
+   dukat-wallet new-key my-first new-card.json
+   ```
+
+3. Two blocks later the old key counts no more. Look for `"voting_power":"0"` on the server. A workshop of one stops there and waits for the new key:
+
+   ```sh
+   cd / && runuser -u dukat -- /opt/dukat/bin/dukatd status --home /var/lib/dukat | grep -o '"voting_power":"[0-9]*"'
+   ```
+
+4. Only then put the new key in the old one's place. A key and the record of what it signed always move together:
+
+   ```sh
+   bash deploy/dukat-node.sh stop
+   mv /var/lib/dukat/config/priv_validator_key.json /var/lib/dukat/config/old-signing-key.json
+   mv /var/lib/dukat/data/priv_validator_state.json /var/lib/dukat/data/old-signing-state.json
+   mv /var/lib/dukat-next/config/priv_validator_key.json /var/lib/dukat/config/
+   mv /var/lib/dukat-next/data/priv_validator_state.json /var/lib/dukat/data/
+   bash deploy/dukat-node.sh start
+   ```
+
+*What you should see:* the command of step 3 now shows `"voting_power":"1000"`, and new blocks come.
+
+The old key still matters for 21 days: two different blocks signed with it, for the time when it counted, cost 5% and the licence as before. A validator in jail cannot change its key. It has to [return](#when-a-validator-was-away) first.
+
 ## From one to four
 
 The setup for this is ready and was rehearsed on four stand-in servers. It needs three more people, each with their own machine, and a licence for each by the Assembly's vote. It is still a workshop with test coins, under a new chain ID. The four operators are the first members of its Assembly, and the owner of the first card is its Founder.

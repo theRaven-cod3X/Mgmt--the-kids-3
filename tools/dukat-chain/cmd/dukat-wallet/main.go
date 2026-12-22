@@ -115,6 +115,19 @@ func rootCommand() *cobra.Command {
 		}
 		return p.do(ctx, a[0], intent{Do: "return"}, comeBackWords(msgs))
 	})
+	add("new-key WALLET CARD.json", "Replace the key your validator signs blocks with", two, func(ctx context.Context, a []string) error {
+		who, err := find(p.dir, a[0])
+		if err != nil {
+			return err
+		}
+		signer, err := signerOn(a[1], who)
+		if err != nil {
+			return err
+		}
+		return p.do(ctx, a[0], intent{Do: "new_key", Signer: signer}, "Replace your validator's signing key with "+signer+"\n"+
+			"This costs 1 DUKT, which is burned, and the key cannot change again for 21 days.\n"+
+			"Two blocks later the chain waits for the new key, and the old one counts no more")
+	})
 	add("proposals", "Show what the Assembly decides", cobra.NoArgs, func(ctx context.Context, _ []string) error { return p.proposals(ctx) })
 	p.addPropose(add)
 	numbered := func(use, short, do, words string) {

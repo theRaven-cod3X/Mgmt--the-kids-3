@@ -1,6 +1,7 @@
 package rehearse
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"os"
 	"os/exec"
@@ -12,6 +13,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"github.com/cosmos/cosmos-sdk/crypto/keys/secp256k1"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 )
 
@@ -136,4 +138,65 @@ func TestOneSignsTwiceAndOneStaysAway(t *testing.T) {
 	away.reach(at + 4)
 	require.Equal(t, honest.appHash(at+3), away.appHash(at+3))
 	require.False(t, strings.Contains(honest.run("query", "staking", "validators"), "BOND_STATUS_UNBONDED"), "a jailed validator's stake waits 21 days")
+}
+
+// power is the weight this node's own signing key has in the next block.
+func (v *node) power() string {
+	v.t.Helper()
+	var s struct {
+		Validator struct {
+			Power string `json:"voting_power"`
+		} `json:"validator_info"`
+	}
+	out, err := v.command("status").Output()
+	if err != nil {
+		return ""
+	}
+	require.NoError(v.t, json.Unmarshal(out, &s), string(out))
+	return s.Validator.Power
+}
+
+// TestAReplacedSigningKey changes the key of a running validator the way the guide says: a new key in a folder of
+// its own, one transaction of the operator, and a restart with the new key once the old one counts no more.
+func TestAReplacedSigningKey(t *testing.T) {
+	for name, n := range map[string]int{"four": 4, "one": 1} {
+		t.Run(name, func(t *testing.T) {
+			nodes := network(t, n)
+			for _, v := range nodes {
+				v.start()
+			}
+			v := nodes[n-1]
+			v.reach(3)
+			openPage(t, v)
+
+			next := &node{t: t, home: filepath.Join(t.TempDir(), "next"), rpc: v.rpc, p2p: v.p2p}
+			out, err := next.command("workshop", "identity", v.card.Name, v.card.Operator).Output()
+			require.NoError(t, err)
+			require.NoError(t, json.Unmarshal(out, &next.card))
+
+			require.Contains(t, signAndSend(t, v.operator, answers{"do": "new_key", "signer": "c2hvcnQ="}), "not the public half")
+			require.NotEmpty(t, signAndSend(t, v.operator, answers{"do": "new_key", "signer": v.card.Signer}), "the key it has")
+			require.Empty(t, signAndSend(t, v.operator, answers{"do": "new_key", "signer": next.card.Signer}))
+			require.True(t, assertWithin(30*time.Second, func() bool { return v.power() == "0" }), "the old key still counts")
+
+			v.stop(syscall.SIGTERM)
+			before := v.height()
+			for _, file := range []string{"config/priv_validator_key.json", "data/priv_validator_state.json"} {
+				require.NoError(t, os.Rename(filepath.Join(v.home, file), filepath.Join(v.home, file+".old")))
+				require.NoError(t, os.Rename(filepath.Join(next.home, file), filepath.Join(v.home, file)))
+			}
+			v.start()
+			require.True(t, assertWithin(40*time.Second, func() bool { return v.power() == "1000" }), "the new key does not count")
+			if n > 1 { // three of four go on only with the new key
+				nodes[0].stop(syscall.SIGKILL)
+			}
+			at := max(before, v.height())
+			v.reach(at + 5)
+			require.Greater(t, v.lastSigned(), at)
+
+			other := secp256k1.GenPrivKey().PubKey().Address() // any 32 bytes will do as a key
+			again := base64.StdEncoding.EncodeToString(append(other.Bytes(), make([]byte, 12)...))
+			require.Contains(t, signAndSend(t, v.operator, answers{"do": "new_key", "signer": again}), "rotation")
+		})
+	}
 }

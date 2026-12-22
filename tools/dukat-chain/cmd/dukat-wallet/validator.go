@@ -2,11 +2,16 @@ package main
 
 import (
 	"context"
+	"crypto/ed25519"
+	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
 	"strings"
 	"time"
 
+	edkey "github.com/cosmos/cosmos-sdk/crypto/keys/ed25519"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	slashingtypes "github.com/cosmos/cosmos-sdk/x/slashing/types"
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
@@ -102,4 +107,30 @@ func comeBackWords(msgs []sdk.Msg) string {
 		return fmt.Sprintf("Stake the %s that your validator lost, and put it to work again", inDukaty(d.Amount.Amount))
 	}
 	return "Put your validator to work again"
+}
+
+// signerOn reads the public signing key from a card that "dukatd workshop identity" printed for this operator.
+func signerOn(path string, who sdk.AccAddress) (string, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return "", err
+	}
+	var card struct{ Operator, Signer string }
+	if json.Unmarshal(data, &card) != nil || card.Signer == "" {
+		return "", errors.New("this file is no validator's card")
+	}
+	if operator, err := account(card.Operator); err != nil || !operator.Equals(who) {
+		return "", errors.New("this card names another operator, so its key is not for your validator")
+	}
+	return card.Signer, nil
+}
+
+// newKey gives an operator's validator another key to sign blocks with. The chain sees to the rest: nobody else may
+// use the key, it changes once in 21 days, and a lie told with the old key is still punished.
+func newKey(from sdk.AccAddress, signer string) (sdk.Msg, error) {
+	key, err := base64.StdEncoding.DecodeString(signer)
+	if err != nil || len(key) != ed25519.PublicKeySize {
+		return nil, errors.New("this is not the public half of a signing key")
+	}
+	return stakingtypes.NewMsgRotateConsPubKey(sdk.ValAddress(from).String(), &edkey.PubKey{Key: key})
 }
