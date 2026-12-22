@@ -119,7 +119,7 @@ Up to 25 members, drawn by lot, answer one question. [The program's guide](../to
 - It never runs on the project's server, where it refuses to make or open a wallet.
 - The page and Keplr's door (`127.0.0.1:1317`) answer this computer only, and refuse requests that come through another website.
 - The page was tested with Keplr's own published code for connecting and signing, not yet with the finished browser extension. If a step looks different in Keplr, trust Keplr and stop.
-- Drawing a jury was tested with a stand-in for the League of Entropy's servers and a key of its own, not yet with the real ones.
+- Drawing a jury worked with the League of Entropy's real servers on 22 December 2026, on the page. In the terminal it was tested with a stand-in for them. The automatic tests use the stand-in too.
 - Nobody outside the project has reviewed this code.
 
 [Back to the first validator](FIRST-VALIDATOR.md) · [The chain's design](CHAIN.md) · [The program](../tools/dukat-chain/README.md) · [All guides](README.md)
