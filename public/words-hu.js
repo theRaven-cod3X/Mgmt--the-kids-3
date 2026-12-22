@@ -123,7 +123,7 @@ export const words = {
  "Gifts buy no answers, dukáty, votes or game advantages.": "Az ajándékokkal nem lehet válaszokat, dukátokat, szavazatokat vagy játékbeli előnyöket vásárolni.",
  "These are monthly limits. Pip’s voice is included in the total.": "Ezek havi keretek. Pip hangja benne van a teljes összegben.",
  "Can I play without an account?": "Játszhatok fiók nélkül?",
- "Yes! Choose Play for a practice round. It saves no score.": "Igen! A Játék gombbal indíthatsz egy gyakorlókört. A pontszámot nem mentjük.",
+ "Yes! Players are kept on this device only.": "Igen! A játékosok csak ezen az eszközön vannak tárolva.",
  "How do I grow a world?": "Hogyan növelhetek egy világot?",
  "What is the DAO?": "Mi a DAO?",
  "Adults can discuss the game together. Joining the DAO requires a verified Cosmos wallet.": "A felnőttek közösen beszélgethetnek a játékról. A DAO-hoz igazolt Cosmos-tárcával lehet csatlakozni.",

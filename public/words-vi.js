@@ -123,7 +123,7 @@ export const words = {
  "Gifts buy no answers, dukáty, votes or game advantages.": "Quà tặng không mua được câu trả lời, đồng dukát, phiếu bầu hay lợi thế trong trò chơi.",
  "These are monthly limits. Pip’s voice is included in the total.": "Đây là hạn mức hằng tháng. Giọng của Pip đã được tính trong tổng hạn mức.",
  "Can I play without an account?": "Tôi có thể chơi mà không cần tài khoản không?",
- "Yes! Choose Play for a practice round. It saves no score.": "Có! Chọn Chơi để thử một lượt luyện tập. Điểm sẽ không được lưu.",
+ "Yes! Players are kept on this device only.": "Có! Người chơi chỉ được lưu trên thiết bị này.",
  "How do I grow a world?": "Làm sao để thế giới lớn hơn?",
  "What is the DAO?": "DAO là gì?",
  "Adults can discuss the game together. Joining the DAO requires a verified Cosmos wallet.": "Người lớn có thể cùng thảo luận về trò chơi. Muốn tham gia DAO, bạn cần có ví Cosmos đã xác minh.",

@@ -123,7 +123,7 @@ export const words = {
  "Gifts buy no answers, dukáty, votes or game advantages.": "Lahjoilla ei saa vastauksia, dukaatteja, ääniä eikä pelietuja.",
  "These are monthly limits. Pip’s voice is included in the total.": "Rajat ovat kuukausikohtaisia. Pipin ääni sisältyy kokonaismäärään.",
  "Can I play without an account?": "Voinko pelata ilman tiliä?",
- "Yes! Choose Play for a practice round. It saves no score.": "Kyllä! Valitse Pelaa ja kokeile harjoituskierrosta. Pisteitä ei tallenneta.",
+ "Yes! Players are kept on this device only.": "Kyllä! Pelaajat tallennetaan vain tähän laitteeseen.",
  "How do I grow a world?": "Miten kasvatan maailmaa?",
  "What is the DAO?": "Mikä DAO on?",
  "Adults can discuss the game together. Joining the DAO requires a verified Cosmos wallet.": "Aikuiset voivat keskustella pelistä yhdessä. DAO:n jäsenyyteen tarvitaan vahvistettu Cosmos-lompakko.",

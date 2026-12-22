@@ -72,7 +72,7 @@ export async function poolStatus(signal) {
       !(state === 'offline' ? quarter === null : typeof quarter === 'number' && Number.isInteger(quarter) &&
         quarter <= 4 && (state === 'month' ? quarter === 0 : quarter > 0)) ||
       typeof voiceUsd !== 'number' || !Number.isFinite(voiceUsd) || voiceUsd < 0 ||
-      maxVoiceUsd !== 16 || voiceUsd > maxVoiceUsd || maxTotalUsd !== 40 || !object(costs)) return null;
+      maxVoiceUsd !== 20 || voiceUsd > maxVoiceUsd || maxTotalUsd !== 40 || !object(costs)) return null;
   try {
     const { lastVerified: date, monthlyEurCents: monthly } = monthlyCosts(costs);
     // An older server sends no gifts: show them as not counted yet.

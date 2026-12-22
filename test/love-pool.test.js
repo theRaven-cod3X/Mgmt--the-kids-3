@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
-import { createOffice, NANO } from '../server/office.js';
+import { createOffice, NANO, VOICE_CAP_USD } from '../server/office.js';
 import { get as httpGet } from 'node:http';
 import { giftsCounted, monthlyCosts } from '../public/support-costs.js';
-import { fundraiserRows } from '../public/support-data.js';
+import { fundraiserRows, poolStatus } from '../public/support-data.js';
 import { readGiftsCounted, readMonthlyCosts } from '../server/running-costs.js';
 import { lovePool } from '../server/love-pool.js';
 import { projectTransfer } from '../server/project-transfer.js';
@@ -46,6 +46,15 @@ test('coarse bands include held money, pauses, the combined ceiling and disabled
   assert.equal(lovePool({ ...voice, dayLeft: 0 }, true, true).state, 'day');
   assert.equal(lovePool(voice, false, true).quarter, null);
   assert.equal(lovePool({ ...voice, cap: 0 }, true, true).state, 'offline');
+});
+
+test('the Support page accepts what this server sends', async t => {
+  const base = await start(t, { pipChat: async () => { throw new Error('not called'); } });
+  const real = globalThis.fetch;
+  t.mock.method(globalThis, 'fetch', (url, options) => real(new URL(url, base), options));
+  const data = await poolStatus(new AbortController().signal);
+  assert.equal(data?.state, 'open');
+  assert.equal(data.voiceUsd, VOICE_CAP_USD);
 });
 
 test('a same-site GET is read-only and excludes logs, counts, transfers and known identifiers', async t => {

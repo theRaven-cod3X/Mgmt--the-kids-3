@@ -10,7 +10,7 @@ export const PIP_FAQ = Object.freeze([
   { id: 'rules', question: 'How do I play?', answer: 'Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.', next: 'teams' },
   { id: 'teams', question: 'How do teams work?', answer: 'Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!', next: 'life' },
   { id: 'life', question: 'How does a cell come to life?', answer: 'In the Game of Life a square lives on with two or three neighbours, and a new one is born with exactly three. From that come gliders, flowers and whole worlds.', next: 'name' },
-  { id: 'practice', question: 'Can I play without an account?', answer: 'Yes! Choose Play for a practice round. It saves no score.', next: 'rules' },
+  { id: 'practice', question: 'Can I play without an account?', answer: 'Yes! Players are kept on this device only.', next: 'rules' },
   { id: 'worlds', question: 'How do I grow a world?', answer: 'Open a world in the gallery and press Continue this world. The board doubles, and so do the drawings and the time it may live.', next: 'life' },
   { id: 'dao', question: 'What is the DAO?', answer: 'Adults can discuss the game together. Joining the DAO requires a verified Cosmos wallet.', next: 'privacy' },
   { id: 'privacy', question: 'What do you remember?', answer: 'Prepared answers stay on this device. Live chat sends recent messages to OpenAI. My shared library holds only reviewed questions and answers.', next: 'firebase' },

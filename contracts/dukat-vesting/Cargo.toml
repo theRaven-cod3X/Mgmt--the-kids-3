@@ -3,7 +3,7 @@ name = "dukat-vesting"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.81"
-description = "The Founder's 49% locked and released day by day over the founding term, never staked"
+description = "The team's 20% locked and released day by day until 25 April 2030, never staked"
 license = "Apache-2.0"
 publish = false
 

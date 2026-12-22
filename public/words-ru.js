@@ -123,7 +123,7 @@ export const words = {
  "Gifts buy no answers, dukáty, votes or game advantages.": "Подарки не дают ответов, дукатов, голосов или преимуществ в игре.",
  "These are monthly limits. Pip’s voice is included in the total.": "Это месячные лимиты. Голос Пипа входит в общий лимит.",
  "Can I play without an account?": "Можно играть без аккаунта?",
- "Yes! Choose Play for a practice round. It saves no score.": "Да! Выбери «Играть» для тренировочного раунда. Результат не сохраняется.",
+ "Yes! Players are kept on this device only.": "Да! Игроки хранятся только на этом устройстве.",
  "How do I grow a world?": "Как увеличить мир?",
  "What is the DAO?": "Что такое DAO?",
  "Adults can discuss the game together. Joining the DAO requires a verified Cosmos wallet.": "Взрослые могут вместе обсуждать игру. Для вступления в DAO нужен подтверждённый кошелёк Cosmos.",

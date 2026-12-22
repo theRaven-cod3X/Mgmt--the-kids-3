@@ -123,7 +123,7 @@ export const words = {
  "Gifts buy no answers, dukáty, votes or game advantages.": "ของขวัญใช้ซื้อคำตอบ เหรียญดูกัต คะแนนเสียง หรือข้อได้เปรียบในเกมไม่ได้",
  "These are monthly limits. Pip’s voice is included in the total.": "วงเงินนี้เป็นรายเดือน ยอดรวมรวมเสียงของพิปแล้ว",
  "Can I play without an account?": "เล่นโดยไม่มีบัญชีได้ไหม",
- "Yes! Choose Play for a practice round. It saves no score.": "ได้สิ! เลือก “เล่น” เพื่อฝึกหนึ่งรอบ คะแนนจะไม่ถูกบันทึก",
+ "Yes! Players are kept on this device only.": "ได้สิ! ข้อมูลผู้เล่นจะเก็บไว้ในอุปกรณ์นี้เท่านั้น",
  "How do I grow a world?": "จะขยายโลกได้อย่างไร",
  "What is the DAO?": "DAO คืออะไร",
  "Adults can discuss the game together. Joining the DAO requires a verified Cosmos wallet.": "ผู้ใหญ่พูดคุยเรื่องเกมด้วยกันได้ การเข้าร่วม DAO ต้องมีกระเป๋า Cosmos ที่ยืนยันแล้ว",

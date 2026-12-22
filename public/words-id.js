@@ -123,7 +123,7 @@ export const words = {
  "Gifts buy no answers, dukáty, votes or game advantages.": "Hadiah tidak membeli jawaban, dukát, hak suara, atau keuntungan dalam permainan.",
  "These are monthly limits. Pip’s voice is included in the total.": "Batas ini berlaku per bulan. Suara Pip sudah termasuk dalam jumlah keseluruhan.",
  "Can I play without an account?": "Bisakah aku bermain tanpa akun?",
- "Yes! Choose Play for a practice round. It saves no score.": "Bisa! Pilih Main untuk berlatih satu ronde. Skor tidak disimpan.",
+ "Yes! Players are kept on this device only.": "Bisa! Pemain hanya disimpan di perangkat ini.",
  "How do I grow a world?": "Bagaimana cara memperbesar dunia?",
  "What is the DAO?": "Apa itu DAO?",
  "Adults can discuss the game together. Joining the DAO requires a verified Cosmos wallet.": "Orang dewasa dapat membahas permainan bersama. Untuk bergabung dengan DAO, kamu perlu dompet Cosmos terverifikasi.",

@@ -123,7 +123,7 @@ export const words = {
  "Gifts buy no answers, dukáty, votes or game advantages.": "উপহার দিয়ে উত্তর, ডুকাট, ভোট বা খেলায় সুবিধা কেনা যায় না।",
  "These are monthly limits. Pip’s voice is included in the total.": "এগুলো মাসিক সীমা। পিপের কণ্ঠ মোট সীমার অন্তর্ভুক্ত।",
  "Can I play without an account?": "অ্যাকাউন্ট ছাড়া কি খেলা যায়?",
- "Yes! Choose Play for a practice round. It saves no score.": "হ্যাঁ! অনুশীলনের জন্য ‘খেলুন’ বেছে নিন। স্কোর সংরক্ষিত হবে না।",
+ "Yes! Players are kept on this device only.": "হ্যাঁ! খেলোয়াড়দের তথ্য শুধু এই ডিভাইসে থাকে।",
  "How do I grow a world?": "একটি জগৎ কীভাবে বড় করব?",
  "What is the DAO?": "DAO কী?",
  "Adults can discuss the game together. Joining the DAO requires a verified Cosmos wallet.": "বড়রা একসঙ্গে খেলা নিয়ে আলোচনা করতে পারেন। DAO-তে যোগ দিতে যাচাই করা Cosmos ওয়ালেট লাগে।",

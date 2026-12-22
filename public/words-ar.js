@@ -123,7 +123,7 @@ export const words = {
  "Gifts buy no answers, dukáty, votes or game advantages.": "لا تشتري الهدايا إجابات أو دوكات أو أصواتًا أو مزايا في اللعب.",
  "These are monthly limits. Pip’s voice is included in the total.": "هذه حدود شهرية. يشمل الإجمالي صوت بيب.",
  "Can I play without an account?": "هل يمكنني اللعب بلا حساب؟",
- "Yes! Choose Play for a practice round. It saves no score.": "نعم! اختر «العب» لجولة تدريبية. لن تُحفظ النتيجة.",
+ "Yes! Players are kept on this device only.": "نعم! يبقى اللاعبون على هذا الجهاز فقط.",
  "How do I grow a world?": "كيف أجعل عالمي يكبر؟",
  "What is the DAO?": "ما هي DAO؟",
  "Adults can discuss the game together. Joining the DAO requires a verified Cosmos wallet.": "يمكن للبالغين مناقشة اللعبة معًا. يتطلب الانضمام إلى DAO محفظة Cosmos موثّقة.",

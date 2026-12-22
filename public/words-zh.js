@@ -123,7 +123,7 @@ export const words = {
  "Gifts buy no answers, dukáty, votes or game advantages.": "赠礼不能换取回答、杜卡特、选票或游戏优势。",
  "These are monthly limits. Pip’s voice is included in the total.": "这些是每月限额。总额已包含 Pip 的声音。",
  "Can I play without an account?": "没有账号也能玩吗？",
- "Yes! Choose Play for a practice round. It saves no score.": "当然！选择“开始玩”就能练习一局。分数不会保存。",
+ "Yes! Players are kept on this device only.": "当然！玩家只保存在这台设备上。",
  "How do I grow a world?": "怎样让世界变大？",
  "What is the DAO?": "什么是 DAO？",
  "Adults can discuss the game together. Joining the DAO requires a verified Cosmos wallet.": "成年人可以一起讨论游戏。加入 DAO 需要经过验证的 Cosmos 钱包。",

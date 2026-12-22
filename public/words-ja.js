@@ -123,7 +123,7 @@ export const words = {
  "Gifts buy no answers, dukáty, votes or game advantages.": "贈り物で回答、ドゥカート、投票権、ゲーム内の特典は買えません。",
  "These are monthly limits. Pip’s voice is included in the total.": "毎月の上限です。合計にはピップの声も含まれます。",
  "Can I play without an account?": "アカウントなしでも遊べる？",
- "Yes! Choose Play for a practice round. It saves no score.": "もちろん！「あそぶ」を選んで練習しよう。スコアは保存されないよ。",
+ "Yes! Players are kept on this device only.": "もちろん！プレイヤーはこの端末にだけ保存されます。",
  "How do I grow a world?": "世界を大きくするには？",
  "What is the DAO?": "DAOって何？",
  "Adults can discuss the game together. Joining the DAO requires a verified Cosmos wallet.": "大人同士でゲームについて話し合えるよ。DAOへの参加には確認済みのCosmosウォレットが必要だよ。",

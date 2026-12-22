@@ -23,7 +23,7 @@ const api = (path, body, signal) => fetch('/api/' + path, { credentials: 'omit',
 function together(signal) {
   let human = '';
   const asked = el('p', { class: 'wp-asked' });
-  const reply = el('p', { class: 'wp-reply', text: 'Hello, you two! What do you wonder about? Pick a picture, or ask me something new.' });
+  const reply = el('p', { class: 'wp-reply', text: 'Hello, you two! What do you wonder about? Pick a picture.' });
   const fresh = el('p', { class: 'wp-new' });
   const after = el('div', { class: 'wp-after' });
   const says = el('section', { class: 'wp-says', 'aria-label': 'Pip says' }, [
@@ -96,6 +96,7 @@ function together(signal) {
   // The box appears only where new answers are switched on. The ready answers never need the server.
   void api('config', undefined, signal).then(r => r.json()).then(config => {
     if (signal.aborted || config.pipTogether !== true) return;
+    if (!asked.textContent) reply.textContent = 'Hello, you two! What do you wonder about? Pick a picture, or ask me something new.';
     says.after(askForm(config.turnstileSiteKey));
   }).catch(() => {});
 

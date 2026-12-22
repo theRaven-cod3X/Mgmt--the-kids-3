@@ -123,7 +123,7 @@ export const words = {
  "Gifts buy no answers, dukáty, votes or game advantages.": "Za dary nezískaš odpovede, dukáty, hlasy ani výhody v hre.",
  "These are monthly limits. Pip’s voice is included in the total.": "Ide o mesačné limity. Pipov hlas je zahrnutý v celkovom limite.",
  "Can I play without an account?": "Môžem hrať bez účtu?",
- "Yes! Choose Play for a practice round. It saves no score.": "Áno! Vyber Hrať a skús tréningové kolo. Skóre sa neukladá.",
+ "Yes! Players are kept on this device only.": "Áno! Hráči zostávajú len v tomto zariadení.",
  "How do I grow a world?": "Ako nechám svet vyrásť?",
  "What is the DAO?": "Čo je DAO?",
  "Adults can discuss the game together. Joining the DAO requires a verified Cosmos wallet.": "Dospelí sa môžu spolu rozprávať o hre. Na vstup do DAO potrebuješ overenú peňaženku Cosmos.",

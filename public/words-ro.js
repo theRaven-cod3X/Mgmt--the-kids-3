@@ -123,7 +123,7 @@ export const words = {
  "Gifts buy no answers, dukáty, votes or game advantages.": "Darurile nu cumpără răspunsuri, ducați, voturi sau avantaje în joc.",
  "These are monthly limits. Pip’s voice is included in the total.": "Limitele sunt lunare. Vocea lui Pip este inclusă în total.",
  "Can I play without an account?": "Mă pot juca fără cont?",
- "Yes! Choose Play for a practice round. It saves no score.": "Da! Alege Joacă pentru o rundă de antrenament. Scorul nu se salvează.",
+ "Yes! Players are kept on this device only.": "Da! Jucătorii sunt păstrați doar pe acest dispozitiv.",
  "How do I grow a world?": "Cum fac o lume să crească?",
  "What is the DAO?": "Ce este DAO?",
  "Adults can discuss the game together. Joining the DAO requires a verified Cosmos wallet.": "Adulții pot discuta împreună despre joc. Pentru a intra în DAO ai nevoie de un portofel Cosmos verificat.",

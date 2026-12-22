@@ -123,7 +123,7 @@ export const words = {
  "Gifts buy no answers, dukáty, votes or game advantages.": "선물로 답변, 두카트, 투표권이나 게임 혜택을 살 수 없어요.",
  "These are monthly limits. Pip’s voice is included in the total.": "월별 한도예요. 전체 한도에 핍의 목소리도 포함돼요.",
  "Can I play without an account?": "계정 없이도 할 수 있나요?",
- "Yes! Choose Play for a practice round. It saves no score.": "네! 플레이를 눌러 연습해 보세요. 점수는 저장되지 않아요.",
+ "Yes! Players are kept on this device only.": "네! 플레이어 정보는 이 기기에만 저장됩니다.",
  "How do I grow a world?": "세계를 어떻게 키우나요?",
  "What is the DAO?": "DAO가 뭔가요?",
  "Adults can discuss the game together. Joining the DAO requires a verified Cosmos wallet.": "어른들은 게임에 대해 함께 이야기할 수 있어요. DAO 가입에는 인증된 Cosmos 지갑이 필요해요.",

@@ -123,7 +123,7 @@ export const words = {
  "Gifts buy no answers, dukáty, votes or game advantages.": "Hediyelerle yanıt, düka, oy veya oyun avantajı satın alınamaz.",
  "These are monthly limits. Pip’s voice is included in the total.": "Bu sınırlar aylıktır. Pip’in sesi toplama dâhildir.",
  "Can I play without an account?": "Hesap açmadan oynayabilir miyim?",
- "Yes! Choose Play for a practice round. It saves no score.": "Evet! Alıştırma turu için Oyna’yı seç. Puanın kaydedilmez.",
+ "Yes! Players are kept on this device only.": "Evet! Oyuncular yalnızca bu cihazda saklanır.",
  "How do I grow a world?": "Bir dünyayı nasıl büyütürüm?",
  "What is the DAO?": "DAO nedir?",
  "Adults can discuss the game together. Joining the DAO requires a verified Cosmos wallet.": "Yetişkinler oyun hakkında birlikte konuşabilir. DAO’ya katılmak için doğrulanmış bir Cosmos cüzdanı gerekir.",

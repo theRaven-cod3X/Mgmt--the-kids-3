@@ -123,7 +123,7 @@ export const words = {
  "Gifts buy no answers, dukáty, votes or game advantages.": "Τα δώρα δεν αγοράζουν απαντήσεις, δουκάτα, ψήφους ή πλεονεκτήματα στο παιχνίδι.",
  "These are monthly limits. Pip’s voice is included in the total.": "Τα όρια είναι μηνιαία. Η φωνή του Πιπ περιλαμβάνεται στο σύνολο.",
  "Can I play without an account?": "Μπορώ να παίξω χωρίς λογαριασμό;",
- "Yes! Choose Play for a practice round. It saves no score.": "Ναι! Διάλεξε «Παίξε» για έναν γύρο εξάσκησης. Η βαθμολογία δεν αποθηκεύεται.",
+ "Yes! Players are kept on this device only.": "Ναι! Οι παίκτες αποθηκεύονται μόνο σε αυτή τη συσκευή.",
  "How do I grow a world?": "Πώς μεγαλώνω έναν κόσμο;",
  "What is the DAO?": "Τι είναι η DAO;",
  "Adults can discuss the game together. Joining the DAO requires a verified Cosmos wallet.": "Οι ενήλικες μπορούν να συζητούν μαζί για το παιχνίδι. Για να μπεις στη DAO χρειάζεσαι επαληθευμένο πορτοφόλι Cosmos.",

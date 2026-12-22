@@ -75,7 +75,7 @@ async function support(page, base, requests) {
   assert.deepEqual(requests, ['/api/pip/love-pool', '/api/pip/love-pool']);
   assert.equal(await part('.cup-methods section').count(), 0);
   assert.match(await part('.cup-gifts').textContent(), /20%.*80%/);
-  assert.match(await part('.pool-limits').textContent(), /16.*40/);
+  assert.match(await part('.pool-limits').textContent(), /20.*40/);
   await part('.cup-foot .cup-copy button').click();
   await part('button.cup-bean').click();
   assert.deepEqual(await page.evaluate(() => window.testCopies),

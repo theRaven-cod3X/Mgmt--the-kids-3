@@ -123,7 +123,7 @@ export const words = {
  "Gifts buy no answers, dukáty, votes or game advantages.": "Zawadi hazinunui majibu, dukati, kura au manufaa katika mchezo.",
  "These are monthly limits. Pip’s voice is included in the total.": "Hivi ni vikomo vya kila mwezi. Sauti ya Pip imejumuishwa katika jumla.",
  "Can I play without an account?": "Je, naweza kucheza bila akaunti?",
- "Yes! Choose Play for a practice round. It saves no score.": "Ndiyo! Chagua Cheza kwa raundi ya mazoezi. Alama hazihifadhiwi.",
+ "Yes! Players are kept on this device only.": "Ndiyo! Wachezaji wanahifadhiwa kwenye kifaa hiki pekee.",
  "How do I grow a world?": "Ninawezaje kukuza ulimwengu?",
  "What is the DAO?": "DAO ni nini?",
  "Adults can discuss the game together. Joining the DAO requires a verified Cosmos wallet.": "Watu wazima wanaweza kujadili mchezo pamoja. Kujiunga na DAO kunahitaji pochi ya Cosmos iliyothibitishwa.",

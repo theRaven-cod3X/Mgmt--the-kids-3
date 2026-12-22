@@ -123,7 +123,7 @@ export const words = {
  "Gifts buy no answers, dukáty, votes or game advantages.": "מתנות לא קונות תשובות, דוקטים, קולות או יתרונות במשחק.",
  "These are monthly limits. Pip’s voice is included in the total.": "התקרות הן לחודש. הקול של פיפ כלול בסכום הכולל.",
  "Can I play without an account?": "אפשר לשחק בלי חשבון?",
- "Yes! Choose Play for a practice round. It saves no score.": "כן! בוחרים ״לשחק״ לסיבוב אימון. הניקוד לא נשמר.",
+ "Yes! Players are kept on this device only.": "כן! השחקנים נשמרים רק במכשיר הזה.",
  "How do I grow a world?": "איך מגדילים עולם?",
  "What is the DAO?": "מה זה DAO?",
  "Adults can discuss the game together. Joining the DAO requires a verified Cosmos wallet.": "מבוגרים יכולים לדון במשחק יחד. כדי להצטרף ל־DAO צריך ארנק Cosmos מאומת.",

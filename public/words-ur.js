@@ -123,7 +123,7 @@ export const words = {
  "Gifts buy no answers, dukáty, votes or game advantages.": "تحائف سے جواب، دوکات، ووٹ یا کھیل میں برتری نہیں خریدی جا سکتی۔",
  "These are monthly limits. Pip’s voice is included in the total.": "یہ ماہانہ حدیں ہیں۔ پِپ کی آواز کُل رقم میں شامل ہے۔",
  "Can I play without an account?": "کیا میں اکاؤنٹ کے بغیر کھیل سکتا ہوں؟",
- "Yes! Choose Play for a practice round. It saves no score.": "جی ہاں! مشق کے لیے «کھیلیں» منتخب کریں۔ اسکور محفوظ نہیں ہوگا۔",
+ "Yes! Players are kept on this device only.": "جی ہاں! کھلاڑیوں کی معلومات صرف اسی آلے پر محفوظ رہتی ہیں۔",
  "How do I grow a world?": "میں دنیا کو کیسے بڑا کروں؟",
  "What is the DAO?": "DAO کیا ہے؟",
  "Adults can discuss the game together. Joining the DAO requires a verified Cosmos wallet.": "بالغ افراد مل کر کھیل پر بات کر سکتے ہیں۔ DAO میں شامل ہونے کے لیے تصدیق شدہ Cosmos والیٹ ضروری ہے۔",

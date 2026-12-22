@@ -123,7 +123,7 @@ export const words = {
  "Gifts buy no answers, dukáty, votes or game advantages.": "Giften leveren geen antwoorden, dukaten, stemmen of spelvoordelen op.",
  "These are monthly limits. Pip’s voice is included in the total.": "Dit zijn maandlimieten. Pips stem telt mee in het totaal.",
  "Can I play without an account?": "Kan ik zonder account spelen?",
- "Yes! Choose Play for a practice round. It saves no score.": "Ja! Kies Spelen voor een oefenronde. Je score wordt niet bewaard.",
+ "Yes! Players are kept on this device only.": "Ja! Spelers blijven alleen op dit apparaat.",
  "How do I grow a world?": "Hoe laat ik een wereld groeien?",
  "What is the DAO?": "Wat is de DAO?",
  "Adults can discuss the game together. Joining the DAO requires a verified Cosmos wallet.": "Volwassenen kunnen samen over het spel praten. Om lid te worden van de DAO heb je een geverifieerde Cosmos-wallet nodig.",

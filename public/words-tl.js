@@ -123,7 +123,7 @@ export const words = {
  "Gifts buy no answers, dukáty, votes or game advantages.": "Hindi mabibili ng regalo ang mga sagot, dukát, boto o bentahe sa laro.",
  "These are monthly limits. Pip’s voice is included in the total.": "Buwanang limitasyon ang mga ito. Kasama sa kabuuan ang boses ni Pip.",
  "Can I play without an account?": "Puwede bang maglaro nang walang account?",
- "Yes! Choose Play for a practice round. It saves no score.": "Oo! Piliin ang Maglaro para magsanay. Hindi itatago ang iskor.",
+ "Yes! Players are kept on this device only.": "Oo! Ang mga manlalaro ay nananatili lamang sa device na ito.",
  "How do I grow a world?": "Paano ko palalakihin ang isang mundo?",
  "What is the DAO?": "Ano ang DAO?",
  "Adults can discuss the game together. Joining the DAO requires a verified Cosmos wallet.": "Maaaring mag-usap ang mga nasa hustong gulang tungkol sa laro. Kailangan ng beripikadong Cosmos wallet para sumali sa DAO.",
