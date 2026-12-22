@@ -32,7 +32,7 @@ export function createGardenBoard({ canvas, status, onTap }) {
     const css = canvas.clientWidth || 320, ratio = Math.min(3, window.devicePixelRatio || 1), px = Math.round(css * ratio);
     if (canvas.width !== px) { canvas.width = px; canvas.height = px; }
     const cell = px / size, gap = cell >= 10 ? Math.max(1, Math.round(cell * 0.1)) : 0;
-    const dark = night(), xmas = pine(), ground = xmas ? '#0E2A1D' : dark ? '#0F1B3D' : '#FBF6EA', soil = xmas ? PINE_MOSAIC : dark ? NIGHT_MOSAIC : MOSAIC;
+    const dark = night(), xmas = pine(), ground = xmas ? '#0E2A1D' : dark ? '#131A45' : '#FFF6E6', soil = xmas ? PINE_MOSAIC : dark ? NIGHT_MOSAIC : MOSAIC;
     g.fillStyle = ground; g.fillRect(0, 0, px, px);
     for (let i = 0; i < size * size; i++) {
       const x = (i % size) * cell, y = Math.floor(i / size) * cell, s = cell - gap;

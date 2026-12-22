@@ -1,7 +1,7 @@
 /* Pip's heroes on malign.io (heroes.html, hero-<key>.html): the journey's night sky (journey.css), each hero's symbol
    drawn in cells that come alive one by one, and the game's bar to move between them: orange back, round middle, green on. */
 .heroes .j-top { margin-top: 16px; }
-.heroes main a:focus-visible { outline: 3px solid #8DB9E6; outline-offset: 3px; }
+.heroes main a:focus-visible { outline: 3px solid #C3B1FF; outline-offset: 3px; }
 .heroes main a { scroll-margin-block: calc(var(--vn-top) + 10px) calc(var(--vn-hud) + 10px); }
 .heroes h1 { font-size: clamp(32px, 8vw, 52px); text-wrap: balance; }
 .h-kicker { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--orange); }
@@ -35,7 +35,7 @@
 .h-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; margin-top: 20px; }
 .h-bar a { min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 12px; border-radius: 16px; font-weight: 800; text-decoration: none; text-align: center; line-height: 1.15; }
 .h-bar span { font-size: 26px; line-height: 1; }
-.h-prev { background: #E39B1C; border: 2px solid #A35400; color: #1E2A44 !important; }
+.h-prev { background: #E39B1C; border: 2px solid #A35400; color: #1E2344 !important; }
 .h-next { background: #1F7A45; border: 2px solid #14532F; color: #FFFFFF !important; }
 .h-all { width: 64px; height: 64px; min-height: 0 !important; padding: 0 !important; border-radius: 50% !important; border: 3px solid var(--ink); background: var(--sky); color: var(--gold) !important; }
 .h-bar a:hover { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -49,7 +49,7 @@
 }
 /* all of them */
 .h-grid { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(154px, 1fr)); gap: 12px; }
-.h-card { height: 100%; display: grid; grid-template-rows: auto auto 1fr auto; justify-items: center; gap: 2px; padding: 12px 10px; border: 2px solid #7586B3; border-radius: 18px; background: #1D2B54; box-shadow: 0 4px 0 #070D21; color: var(--ink); text-decoration: none; text-align: center; }
+.h-card { height: 100%; display: grid; grid-template-rows: auto auto 1fr auto; justify-items: center; gap: 2px; padding: 12px 10px; border: 2px solid #434F94; border-radius: 18px; background: #1D2454; box-shadow: 0 4px 0 #0D1136; color: var(--ink); text-decoration: none; text-align: center; }
 .h-card:hover { border-color: var(--orange); }
 .h-card.memory { border-color: rgba(245, 213, 71, 0.6); }
 .h-card b { font-size: 16px; line-height: 1.2; } .h-card small { font-size: 14px; color: var(--soft); }
@@ -70,7 +70,7 @@
 .h-stage figcaption { display: inline-block; padding: 4px 10px; border-radius: 10px; background: rgba(10, 20, 48, 0.92); }
 /* the heroes' neighbours: the muses, the music and the map */
 .h-also { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-.h-also a { min-height: 48px; display: inline-flex; align-items: center; padding: 6px 14px; border: 2px solid #7586B3; border-radius: 14px; color: var(--ink); font-weight: 800; text-decoration: none; }
+.h-also a { min-height: 48px; display: inline-flex; align-items: center; padding: 6px 14px; border: 2px solid #434F94; border-radius: 14px; color: var(--ink); font-weight: 800; text-decoration: none; }
 .h-also a:hover { border-color: var(--orange); }
 
 /* The seven stars connect the gallery to each dedication. Only the current star stays gold. */
@@ -102,9 +102,9 @@ body.h-gallery, body.h-reader {
 .h-gallery .h-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
 .h-gallery .h-grid li { width: calc(25% - 11px); }
 .h-gallery .h-card { position: relative; border-width: 1px; border-color: #687fac; padding: 12px;
-  background: radial-gradient(ellipse at 50% 12%, #404986, transparent 66%), #1a284e; }
+  background: radial-gradient(ellipse at 50% 12%, #404986, transparent 66%), #1A214E; }
 .h-gallery .h-card.memory { border-color: var(--gold); }
-.h-gallery .h-card:is(:hover, :focus-visible) { border-color: var(--gold); background-color: #283563; }
+.h-gallery .h-card:is(:hover, :focus-visible) { border-color: var(--gold); background-color: #283063; }
 .h-gallery .h-art.small { width: 80px; }
 .h-gallery .h-card b { font-size: 1.125rem; text-wrap: balance; }
 .h-number, .h-arrow { position: absolute; color: #ccdaff; font-weight: 700; }
@@ -126,7 +126,7 @@ body.h-gallery, body.h-reader {
 .h-reader .h-bar { align-items: stretch; }
 .h-reader .h-bar a { min-height: 50px; }
 .h-reader .h-bar b { font-size: .9375rem; font-weight: 600; margin-top: 4px; }
-.h-reader .h-index { border: 2px solid #97aee4; background: #233462; }
+.h-reader .h-index { border: 2px solid #97aee4; background: #232B62; }
 @media (min-width: 520px) {
   .h-reader .h-bar b { display: block; }
 }
