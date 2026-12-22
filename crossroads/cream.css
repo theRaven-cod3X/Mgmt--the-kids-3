@@ -256,18 +256,6 @@ body.vn-cream .flight-actions :is(a,button) { background: #FFFCF4; border: 1px s
 body.vn-cream .flight-actions :is(a,button):hover { background: #F3E7D8; }
 body.vn-cream .landed #open-stop, body.vn-cream #lanes button { color: #131A45; background: #FFCE63; border: 2px solid #FFB300; }
 body.vn-cream .landed #open-stop:hover, body.vn-cream #lanes button:hover { background: #FFB916; }
-body.vn-cream .quiz-orbit { background: radial-gradient(ellipse at center, #F3E7D8, transparent 70%); }
-body.vn-cream .quiz-heading { color: #634803; }
-body.vn-cream .quiz-steps i { background: #F3E7D8; }
-body.vn-cream .quiz-steps i.filled { background: #79E8BE; }
-body.vn-cream #options button, body.vn-cream #next-check { background: #F4E7D7; border: 2px solid #138CEC; box-shadow: 0 4px #6671B6; }
-body.vn-cream #options button:nth-child(2) { border-color: #33CC8C; box-shadow: 0 4px #79CFC1; }
-body.vn-cream #options button:nth-child(3) { border-color: #DDB78D; box-shadow: 0 4px #69479A; }
-body.vn-cream #options button:hover { background: #F3E7D8; }
-body.vn-cream #reply { background: #F4E7D7; color: #35173F; }
-body.vn-cream #next-check { border-color: #DDB78D; box-shadow: 0 4px #B18046; }
-body.vn-cream .checking #radio { color: #155535; }
-body.vn-cream .checking .flight-actions { border-top: 1px solid #DDB78D; }
 body.vn-cream #mission { color: #835E03; }
 body.vn-cream .landed #mission { color: #167246; }
 body.vn-cream .landed #open-stop { box-shadow: 0 3px #BA8746; }

@@ -1,5 +1,6 @@
 import { seasonLine } from './season.js';
 import { byId as $, launchpad } from './launchpad.js';
+import { beforeFlight } from './alignment.js';
 import { playRound } from './arcade.js';
 import { MATCH, marsTopic, viewFor } from './navigation.js';
 
@@ -68,6 +69,8 @@ function flightMode(/** @type {boolean} */ withGame) {
 }
 /** @type {(() => void) | undefined} */
 let stopRound;
+/** Pip's questions before the flight, while they are open. @type {AbortController | undefined} */
+let asking;
 // Not read from the page: the shell may have translated the heading before this script runs.
 const question = 'How old are you?';
 function prompt() {
@@ -110,6 +113,8 @@ function stop() {
   cancelAnimationFrame(frame);
   clearTimeout(timer);
   pad.count(0);
+  asking?.abort();
+  asking=undefined;
   stopRound?.();
   stopRound=undefined;
 }
@@ -144,7 +149,8 @@ function game() {
   const i=current;
   const p=PATHS[i], topic=Boolean(marsTopic(location.hash));
   stopRound=playRound({index:i, place:aim[p.key][1], href:destination(i), still:calm() || p.key==='seniors', back:cancel, markStage,
-    age:p.key, doors:topic ? {...DOORS[p.key],game:destination(i)} : DOORS[p.key], topic, menu:()=>openMenu(p.key)});
+    age:p.key, stops:Object.fromEntries(['community','talk','shop','books'].map(t=>[t,(AIMS[t][p.key] ?? MATCH[t][p.key])[0]])),
+    doors:topic ? {...DOORS[p.key],game:destination(i)} : DOORS[p.key], topic, menu:()=>openMenu(p.key)});
 }
 // The site's own menu, in the age the pilot chose, so a young pilot never meets a grown-ups' door in it.
 /** @param {string} age */
@@ -163,7 +169,7 @@ function fly(index) {
   if (current>=0) return;
   stop();
   current=index;
-  const id=generation, p=PATHS[index], href=destination(index);
+  const p=PATHS[index], href=destination(index);
   const still=calm() || p.key==='seniors';
   if (still && !playing) { location.assign(href); return; }
   document.body.classList.add('flying');
@@ -172,8 +178,15 @@ function fly(index) {
   stage(3);
   landing.style.setProperty('--route-tint',p.colour);
   $('message').replaceChildren('Flying to ',aim[p.key][1]);
+  if (!playing) { launch(index); return; }
+  asking=new AbortController();
+  beforeFlight(p.key,{signal:asking.signal, back:cancel, done:()=>{ asking=undefined; launch(index); }});
+}
+/** @param {number} index */
+function launch(index) {
+  const id=generation, p=PATHS[index], href=destination(index);
   pad.start(index);
-  if (still) { game(); return; }
+  if (calm() || p.key==='seniors') { game(); return; }
   // The launch happens at the top of the page: keep the rocket and its countdown in view.
   skip.focus({preventScroll:true});
   scrollTo({top:0,behavior:'instant'});

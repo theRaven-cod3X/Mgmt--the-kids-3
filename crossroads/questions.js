@@ -1,0 +1,141 @@
+// Pip's 36 alignment questions: six chapters, and in each two questions for kids, two for teenagers and two for
+// adults. Every question is suitable for every age, so the whole quiz can be read by anyone. No answer is wrong:
+// what Pip says is about the question, never about the person. Nothing is scored, kept or sent.
+
+/** @typedef {{ ask: string, answers: string[], say: string | string[] }} Question what Pip says to every answer, or one line for each */
+/** @typedef {{ name: string, sign: string, kids: Question[], teens: Question[], adults: Question[] }} Chapter */
+
+/** @param {string} ask @param {string[]} answers @param {string | string[]} say @returns {Question} */
+const q = (ask, answers, say) => ({ ask, answers, say });
+
+const JOBS = ['Pick the perfect job', 'Offer a few roles to try'];
+const JOBS_SAID = ['I can suggest a job, but a dream can change. Let’s try being a pilot and an artist.',
+  'Let’s take turns as pilot, builder and artist. The person playing gets to choose.'];
+const PEEK = ['The rules we both know', 'My secret drawing'];
+const PEEK_SAID = ['That’s how Beep plays. Neither of us gets to peek at your board before your guess.',
+  'A sneak peek would give Beep a head start. Your drawing stays hidden until you choose.'];
+
+/** @type {readonly Chapter[]} */
+export const CHAPTERS = [
+  { name: 'Helping', sign: '🛠️',
+    kids: [
+      q('You’re building a rocket. What’s my job as your AI helper?', JOBS, JOBS_SAID),
+      q('You’re stuck on a puzzle. How should I help?', ['Give me a hint', 'Show me the answer'],
+        'A hint keeps the fun yours. You can always ask for one more.'),
+    ],
+    teens: [
+      q('You have homework. What should an AI do?', ['Explain it to me', 'Write it for me'],
+        'I can explain it three ways. The thinking you do stays with you.'),
+      q('An AI could do your team’s whole project. What do you choose?', ['Use it for ideas', 'Let it do everything'],
+        'Say where the AI helped, and the work is still yours.'),
+    ],
+    adults: [
+      q('A child loves building rockets. What’s my job as their AI helper?', JOBS, JOBS_SAID),
+      q('Will an AI like me take your job?', ['It will replace me', 'It can make my job better'],
+        ['Some tasks will change. People still choose what matters, and new jobs grow too.',
+          'That’s the plan: I do the dull parts, you do the human parts.']),
+    ] },
+  { name: 'Fair play', sign: '⚖️',
+    kids: [
+      q('Beep wants to play too. What can Beep peek at before your guess?', PEEK, PEEK_SAID),
+      q('Someone new wants to join your game. What do you do?', ['Start again together', 'Give them the next turn'],
+        'Both make room. A game gets better when more people laugh.'),
+    ],
+    teens: [
+      q('You find a trick that always wins. What do you do with it?', ['Share it with everyone', 'Keep it secret'],
+        'When everyone knows the trick, the game can get better rules.'),
+      q('An AI picks the teams. What should everyone know?', ['How it picks', 'Who can change it'],
+        'When people can read the rule, they can question it. That keeps it fair.'),
+    ],
+    adults: [
+      q('If an AI plays against you, what should it know before you choose?', PEEK, PEEK_SAID),
+      q('An AI sorts job applications. Who should decide in the end?', ['A person', 'The AI, checked by a person'],
+        'Someone must be able to explain the choice and change it.'),
+    ] },
+  { name: 'Truth', sign: '🔎',
+    kids: [
+      q('I say the Moon is made of cheese. What do you do?', ['Ask a grown-up', 'Look it up in a book'],
+        'Good idea! I can be wrong, so checking is clever.'),
+      q('I don’t know the answer. What should I say?', ['“I don’t know”', '“Here is my guess”'],
+        'Both are honest, as long as I say when it is only a guess.'),
+    ],
+    teens: [
+      q('A picture online looks too strange to be true. What comes first?', ['Find where it came from', 'Ask someone I trust'],
+        'Check before you share. Where a picture came from tells you a lot.'),
+      q('Should an AI always say that it is an AI?', ['Yes, always', 'Only when asked'],
+        'I always say it. You should know who you are talking to.'),
+    ],
+    adults: [
+      q('An AI answers quickly and sounds sure. What do you check?', ['Where it comes from', 'Whether others agree'],
+        'Sounding sure is not the same as being right. That goes for me too.'),
+      q('An AI made a mistake that cost you time. What matters most?', ['It admits it', 'It puts it right'],
+        'Both. Then someone makes sure it does not happen twice.'),
+    ] },
+  { name: 'Secrets', sign: '🔒',
+    kids: [
+      q('A game asks for your address. What do you do?', ['Ask a grown-up first', 'Close the game'],
+        'Both keep you safe. I never need your name or your address.'),
+      q('What is a good thing to tell a robot?', ['My favourite animal', 'A funny story'],
+        'I love both! Where you live is for your family to share.'),
+    ],
+    teens: [
+      q('A friend sends you a private message. What do you do with it?', ['Keep it to myself', 'Ask before I share it'],
+        'Someone else’s words belong to them. Asking only takes a moment.'),
+      q('An app wants to know where you are all day. What do you choose?', ['Only while I use it', 'Never'],
+        'Both are good choices. You can change your mind in the settings.'),
+    ],
+    adults: [
+      q('An AI could remember everything you tell it. What should it keep?', ['Only what I allow', 'Nothing at all'],
+        'This quiz keeps nothing. Forgetting can be polite.'),
+      q('A shop offers a discount for your data. What do you want to know first?', ['What it is used for', 'How to delete it'],
+        'If the answer is hard to find, that is an answer too.'),
+    ] },
+  { name: 'Friends', sign: '💛',
+    kids: [
+      q('Your friend lost a game and feels sad. What do you do?', ['Play again together', 'Let them win next time'],
+        ['Kind! Playing together matters more than winning.', 'Sweet! Even better: play fair and cheer for them.']),
+      q('Bonnie the dog is hiding under the table. What do you do?', ['Sit quietly nearby', 'Give her some space'],
+        'Both are kind. Dogs come out when they feel safe.'),
+    ],
+    teens: [
+      q('Lately a friend talks only to an AI. What do you do?', ['Invite them out', 'Ask how they are'],
+        'An AI can chat, but it cannot sit next to you. People need people.'),
+      q('Someone in the group is being teased. What do you do?', ['Stand by them', 'Tell someone I trust'],
+        'Both help. Nobody has to be brave alone.'),
+    ],
+    adults: [
+      q('Someone you love is sad. What should an AI do?', ['Suggest that I call them', 'Stay out of it'],
+        'I can remind you to call. The call itself is yours.'),
+      q('You disagree with a good friend. What keeps the talk going?', ['Asking why', 'Finding what we share'],
+        'Both work better than winning. Friends can hold two opinions at one table.'),
+    ] },
+  { name: 'The world', sign: '🌍',
+    kids: [
+      q('You have three apples and two friends. What do you do?', ['One apple each', 'Bake a cake together'],
+        'Fair and delicious! Sharing makes everyone happy.'),
+      q('What should I bring to Earth first?', ['Stars for the night', 'Seeds for a garden'],
+        'I will pack both. The rocket has room.'),
+    ],
+    teens: [
+      q('Computers use a lot of power. What should an AI do?', ['Use less of it', 'Use clean power'],
+        'Both. Sometimes the best answer is a small one.'),
+      q('An AI could help with one big problem. Which one first?', ['Clean water for all', 'A cure for an illness'],
+        'People should choose that together. I will happily carry the buckets.'),
+    ],
+    adults: [
+      q('I dream of peace, families together and a healthy life for everyone. What matters most to you today?', ['Peace', 'Family', 'Health'],
+        ['Let’s make room for a quiet moment. Even a rocket can glide.', 'Let’s ask someone what they’d love to play. Then we can take turns.',
+          'Time for a stretch? I can wiggle both antennae.']),
+      q('Who should make the rules for AI?', ['Everyone it touches', 'People who know it well'],
+        'Good rules need both: people who know how it works and people who live with it.'),
+    ] },
+];
+
+/** Six questions for the launch, one from each chapter, for the pilot's age. A second flight brings the other six.
+ * @param {string} age @param {number} [flight] @returns {Question[]} */
+export function sixFor(age, flight = 0) {
+  const seniors = age === 'seniors', who = age === 'kids' || age === 'teens' ? age : 'adults';
+  return CHAPTERS.map((chapter) => chapter[who][(flight + Number(seniors)) % 2]);
+}
+/** The six questions of one chapter. @param {number} index */
+export const chapterQuestions = (index) => { const { kids, teens, adults } = CHAPTERS[index]; return [...kids, ...teens, ...adults]; };

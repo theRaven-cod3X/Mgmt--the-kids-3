@@ -1,19 +1,19 @@
 import { byId as $, move, svg } from './launchpad.js';
-import { finalCheck } from './alignment.js';
 import { createRun } from './meteor-run.js';
 import { homecoming, openDoors } from './homecoming.js';
+import { openTour } from './tour.js';
 
 // The only way out of the round is the player's chosen link or Back to Mars.
 // It never consults a URL fragment, a profile, a score table or a remote service.
 /** @param {{index: number, place: string, href: string, still: boolean, back: () => void, markStage: (step: 3 | 4) => void,
- * age: string, doors: import('./homecoming.js').Doors, topic: boolean, menu: () => void}} flight */
-export function playRound({index, place, href, still, back, markStage, age, doors, topic, menu}) {
+ * age: string, doors: import('./homecoming.js').Doors, stops: Record<string, string>, topic: boolean, menu: () => void}} flight */
+export function playRound({index, place, href, still, back, markStage, age, doors, stops, topic, menu}) {
   const box=/** @type {HTMLDialogElement} */ ($('arcade'));
   const controls=new AbortController(), options={signal:controls.signal};
   const sky=$('screen'), field=$('course'), rocks=$('rocks'), ship=$('runner'), hearts=$('lives');
   const puff=$('bonk'), earth=$('blue'), presents=$('presents'), exhaust=$('exhaust');
   const night=$('sunset'), dust=$('stardust'), near=$('stardust-near'), home=$('homecoming');
-  const pause=$('pause'), steady=$('steady'), lanes=$('lanes'), again=$('again');
+  const pause=$('pause'), steady=$('steady'), lanes=$('lanes'), again=$('again'), onward=$('onward');
   const flap=$('flap'), callout=$('callout'), radio=$('radio');
   const go=/** @type {HTMLAnchorElement} */ ($('open-stop'));
   go.href=href;
@@ -38,7 +38,7 @@ export function playRound({index, place, href, still, back, markStage, age, door
     if (matchMedia('(max-height:485px) and (orientation:landscape)').matches) return $('mission').closest('header')?.offsetHeight ?? 60;
     const style=getComputedStyle(box);
     let used=parseFloat(style.paddingTop)+parseFloat(style.paddingBottom);
-    for (const el of box.children) if (el instanceof HTMLElement && el!==sky && el.offsetHeight) {
+    for (const el of [...box.children, ...$('deck').children]) if (el instanceof HTMLElement && el!==sky && el.offsetHeight) {
       const at=getComputedStyle(el);
       used+=el.offsetHeight+(parseFloat(at.marginTop)||0)+(parseFloat(at.marginBottom)||0);
     }
@@ -52,6 +52,9 @@ export function playRound({index, place, href, still, back, markStage, age, door
   let run=createRun(index,width), frame=0, last=0, assisted=still, clock=0, won=false;
   /** @type {'ready' | 'paused' | 'running' | 'ending' | 'done'} */
   let mode='ready';
+
+  /** The screens under the landing. @type {ReturnType<typeof openTour> | undefined} */
+  let tour;
 
   function score() {
     const {lives,passed,total,caught}=run.state;
@@ -104,7 +107,9 @@ export function playRound({index, place, href, still, back, markStage, age, door
     box.classList.remove('homing');
     box.classList.add('landed');
     openDoors(doors,place,age,topic);
-    again.hidden=$('replay').hidden=$('quiz').hidden=$('return').hidden=false;
+    again.hidden=$('replay').hidden=onward.hidden=$('return').hidden=false;
+    tour?.stop();
+    tour=openTour($('tour'),box,{age,still,doors,stops,signal:controls.signal,leave:back,menu});
     radio.textContent=won?'You guided the Nikolai Tesla home. Pip says thank you!':'Boing! A very bumpy landing. Pip is safe!';
     if (box.open) { $('home-title').focus({preventScroll:true}); home.scrollIntoView({block:'start'}); }
   }
@@ -113,9 +118,11 @@ export function playRound({index, place, href, still, back, markStage, age, door
     mode='ending';
     markStage(4);
     $('mission').textContent='4 of 4 · Landed';
+    tour?.stop();
+    tour=undefined;
     box.classList.remove('landed');
     box.classList.add('homing');
-    go.hidden=again.hidden=$('replay').hidden=$('quiz').hidden=true;
+    go.hidden=again.hidden=$('replay').hidden=onward.hidden=true;
     $('return').hidden=true;
     radio.textContent='';
     homecoming({still:assisted, caught:run.state.caught, signal:controls.signal, landed:finish});
@@ -229,11 +236,13 @@ export function playRound({index, place, href, still, back, markStage, age, door
     box.classList.toggle('flight-still',assisted);
     box.classList.remove('landed','homing');
     home.hidden=$('home-doors').hidden=true;
+    tour?.stop();
+    tour=undefined;
     $('mission').textContent='3 of 4 · Fly';
     art.clear(); rocks.replaceChildren(); presents.replaceChildren(); exhaust.replaceChildren(); puffs=[];
     rocks.style.opacity=presents.style.opacity=exhaust.style.opacity=ship.style.opacity=dust.style.opacity=earth.style.opacity='1';
     night.style.opacity=puff.style.opacity='0';
-    pause.hidden=again.hidden=$('replay').hidden=$('quiz').hidden=true;
+    pause.hidden=again.hidden=$('replay').hidden=onward.hidden=true;
     steady.hidden=flap.hidden=assisted;
     lanes.hidden=!assisted;
     go.hidden=$('return').hidden=callout.hidden=false;
@@ -269,12 +278,8 @@ export function playRound({index, place, href, still, back, markStage, age, door
   $('return').addEventListener('click',back,options);
   again.addEventListener('click',restart,options);
   $('replay').addEventListener('click',touchdown,options);
-  $('door-menu').addEventListener('click',menu,options);
-  $('quiz').addEventListener('click',()=>{
-    home.hidden=again.hidden=$('replay').hidden=$('quiz').hidden=true;
-    radio.textContent='';
-    finalCheck(index<2,controls.signal,()=>{ home.hidden=false; finish(); });
-  },options);
+  $('door-menu').addEventListener('click',()=>tour?.explore(),options);
+  onward.addEventListener('click',()=>tour?.show('life'),options);
   box.showModal();
   restart();
   return () => {
