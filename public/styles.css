@@ -2086,6 +2086,7 @@ body[data-place] :is(.panel, .codes .card, .office .card, .agenda > a, .tiles > 
   border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); box-shadow: none;
 }
 body[data-place] :is(.f-ages a, .f-jump a, .agenda > a, .tiles > a, .p-card):focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+body[data-place] :is(.codes-foot, .demo-foot) { padding-block-start: 1rem; }
 body[data-place] .station-here { color: var(--pl-hue); border-color: currentColor; }
 /* Pip's delivery for young visitors is a night scene in every look. */
 :root[data-theme="day"] body[data-place]:has(.view-pip) { --pl-ground: #14123A; --pl-word: #FBF6FF; --pl-quiet: #CFC8F2; --pl-hue: #FFCC73; --pl-raise: #2B2468; --pl-well: #0B0924; --pl-rule: #6656B4; background: #14123A; }
