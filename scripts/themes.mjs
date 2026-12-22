@@ -48,8 +48,8 @@ const alpha = (h, a) => (a < 1 ? hex(hsl(hexRgb(h)), a) : h);
 const mix = (a, b, t) => a + (b - a) * t;
 
 // The UI brief's Day column, and its Night column with Mars' sky panels.
-const CREAM = { page: '#FBF6EA', panel: '#FFFFFF', ink: '#1E2A44', soft: '#46506A', line: '#1E2A44' };
-const NIGHT = { page: '#0F1B3D', panel: '#17254D', raised: '#22305C', ink: '#F4F1E6', soft: '#C9D2EA', line: '#8DB9E6', shadow: '#081230' };
+const CREAM = { page: '#FFF6E6', panel: '#FFFCF4', ink: '#35173F', soft: '#634A62', line: '#DDB78D' };
+const NIGHT = { page: '#131A45', panel: '#1C2558', raised: '#28326E', ink: '#F4F1FF', soft: '#C6CDF0', line: '#434F94', shadow: '#0D1136' };
 
 /** @param {string} prop @returns {Kind} */
 const kind = (prop) => {
@@ -81,7 +81,7 @@ function toCream(c, k) {
   if (l > 0.84 && k !== 'var') return c; // paper cards stay paper
   if (l < 0.18) return alpha(CREAM.page, a);
   if (l < 0.26) return alpha(CREAM.panel, a);
-  if (l < 0.42) return hex([mix(0.11, h, 0.25), mix(0.45, s, 0.3), 0.9], a);
+  if (l < 0.42) return hex([0.09, mix(0.6, s, 0.3), 0.9], a);
   if (l > 0.84) return alpha(CREAM.ink, a); // light ink kept in a variable
   return hex([h, s, 1 - l * 0.55], a);
 }
@@ -137,7 +137,7 @@ const rgbHex = (r, g, b, a) => {
 };
 
 // Gold is a fill and a word colour at once: as a fill it keeps the brief's gold, as words on cream it darkens to amber.
-const WORD_VARS = { 'vn-cream': { 'var(--gold)': '#9A5A00' }, 'vn-night': {} };
+const WORD_VARS = { 'vn-cream': { 'var(--gold)': '#8A5000' }, 'vn-night': {} };
 /** @param {string} prop @param {string} value @param {(c: string, k: Kind) => string} turn @param {Record<string, string>} [words] */
 function recolour(prop, value, turn, words = {}) {
   const k0 = kind(prop.toLowerCase());
@@ -244,32 +244,32 @@ const read = (/** @type {string} */ path) => readFileSync(root + path, 'utf8');
 // What the colour rules can't guess: the tokens straight from the brief, and drawings that need an outline.
 const CREAM_HAND = `
 /* By hand: the brief's Day tokens, and white drawings that need an ink outline on paper. */
-body.vn-cream { --ink: #1E2A44; --soft: #46506A; --gold: #E39B1C; --deep: #FBF6EA; color-scheme: light; background: #FBF6EA; color: #1E2A44; }
-body.vn-cream :is(.h-art, .m-pixel-heart, .pip-help-earth) rect { stroke: #1E2A44; stroke-width: 0.8px; paint-order: stroke; }
-body.vn-cream :is(.h-kicker, .m-kicker, .h-from, .stamp.is-verified, .stamp.is-in-progress, .next-animal.is-ask) { color: #9A5A00; }
+body.vn-cream { --ink: #35173F; --soft: #634A62; --gold: #E39B1C; --deep: #FFF6E6; color-scheme: light; background: #FFF6E6; color: #35173F; }
+body.vn-cream :is(.h-art, .m-pixel-heart, .pip-help-earth) rect { stroke: #35173F; stroke-width: 0.8px; paint-order: stroke; }
+body.vn-cream :is(.h-kicker, .m-kicker, .h-from, .stamp.is-verified, .stamp.is-in-progress, .next-animal.is-ask) { color: #8A5000; }
 body.vn-cream .stamp.is-blocked { color: #7A1F3D; }
-body.vn-cream :is(.pip-help-note, .pip-help-group-title, .gift-note) { color: #46506A; }
-body.vn-cream .h-start { color: #1E2A44; }
-body.vn-cream :focus-visible { outline-color: #1F5FA8; }
+body.vn-cream :is(.pip-help-note, .pip-help-group-title, .gift-note) { color: #634A62; }
+body.vn-cream .h-start { color: #35173F; }
+body.vn-cream :focus-visible { outline-color: #8A2F5C; }
 body.vn-cream :is([href="#everyone"], #everyone) { --c: #8F5E00; }
 body.vn-cream :is([href="#kids"], #kids) { --c: #B5530F; }
 body.vn-cream :is([href="#teens"], #teens) { --c: #12795A; }
-body.vn-cream :is([href="#adults"], #adults) { --c: #1F5FA8; }
+body.vn-cream :is([href="#adults"], #adults) { --c: #8A2F5C; }
 body.vn-cream :is([href="#seniors"], #seniors) { --c: #6A4FB0; }
 body.vn-cream .m-pick [aria-current="true"] .m-label { color: #FFFFFF; }
-body.vn-cream .m-label { color: #1E2A44; }
-body.vn-cream :is(.path-place, .path .arrow) { color: color-mix(in srgb, var(--c) 40%, #1E2A44); }
-body.vn-cream .path:is(:hover, :focus-visible, .waiting, .chosen) :is(.path-name, .path-who, .path-place, .arrow) { color: #1E2A44; }
+body.vn-cream .m-label { color: #35173F; }
+body.vn-cream :is(.path-place, .path .arrow) { color: color-mix(in srgb, var(--c) 40%, #35173F); }
+body.vn-cream .path:is(:hover, :focus-visible, .waiting, .chosen) :is(.path-name, .path-who, .path-place, .arrow) { color: #35173F; }
 `;
 const NIGHT_HAND = `
 /* By hand: the brief's Night tokens on Mars' sky. */
-body.vn-night { --paper: #0F1B3D; --card: #17254D; --ink: #F4F1E6; --soft: #C9D2EA; --line: #8DB9E6; --sand: #22305C; --sea: #8DB9E6; --gold: #F3B552; --go: #1F7A45; --wine: #7A1F3D; color-scheme: dark; background: radial-gradient(900px 520px at 50% 0%, #2B3F86 0%, #17254D 45%, #0F1B3D 100%) fixed; color: #F4F1E6; }
-body.vn-night .board { background: #3A4E8C; }
-body.vn-night :is(.btn[aria-pressed="true"], .map a[aria-current="page"], .station[aria-pressed="true"]) { background: #8DB9E6; color: #0F1B3D; }
-body.vn-night .station[aria-pressed="true"] .station-pip { color: #0F1B3D; }
+body.vn-night { --paper: #131A45; --card: #1C2558; --ink: #F4F1FF; --soft: #C6CDF0; --line: #C3B1FF; --sand: #28326E; --sea: #C3B1FF; --gold: #FFCC73; --go: #1F7A45; --wine: #7A1F3D; color-scheme: dark; background: radial-gradient(900px 520px at 50% 0%, #2B3F86 0%, #1C2558 45%, #131A45 100%) fixed; color: #F4F1FF; }
+body.vn-night .board { background: #434F94; }
+body.vn-night :is(.btn[aria-pressed="true"], .map a[aria-current="page"], .station[aria-pressed="true"]) { background: #C3B1FF; color: #131A45; }
+body.vn-night .station[aria-pressed="true"] .station-pip { color: #131A45; }
 body.vn-night .book b { color: #1E2A44; }
-body.vn-night .welcome-arrow { color: #6FD49A; }
-body.vn-night :is(.seed .seed-cells, .sticker-slot.is-grown .sticker-cells) { fill: #6FD49A; }
+body.vn-night .welcome-arrow { color: #79E8BE; }
+body.vn-night :is(.seed .seed-cells, .sticker-slot.is-grown .sticker-cells) { fill: #79E8BE; }
 body.vn-night .kept-action summary { color: #F1B5C9; }
 `;
 

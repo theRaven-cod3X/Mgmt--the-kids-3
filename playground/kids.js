@@ -418,7 +418,7 @@ $('save-picture').addEventListener('click', () => {
 // The browser's own bar takes the page's colour: night, cream or Christmas green.
 const barColour = () => {
   const look = document.body.classList;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', look.contains('vn-xmas') ? '#0E2A1D' : look.contains('vn-night') ? '#0F1B3D' : '#FBF6EA');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', look.contains('vn-xmas') ? '#0E2A1D' : look.contains('vn-night') ? '#1B1748' : '#FFE0BD');
 };
 new MutationObserver(barColour).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 barColour();

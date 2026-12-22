@@ -148,7 +148,7 @@ function largerDemo(html) {
     const to = seniorLink(new URL(href, base), SITES.crypto);
     return anchor + (local ? to.replace(base, href === './' ? './' : '') : to) + '"';
   }
-  return html.replace('<html lang="en">', '<html lang="en" class="slow calm">')
+  return html.replace('<html lang="en"', '<html lang="en" class="slow calm"')
     .replace(/(<a\b[^>]*? href=")([^"]+)"/g, largerLink);
 }
 

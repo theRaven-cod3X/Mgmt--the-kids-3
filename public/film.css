@@ -61,7 +61,7 @@ main#view:is(.view-credits, .view-finale) { background: #0c1027; padding: 0; scr
 .film-thanks { font-size: 1.08em; font-weight: 700; }
 .film-thanks span + span::before { content: '♥' / ''; margin-inline-end: 1.1em; color: #ff8ea0; font-size: .8em; }
 .film-copy { padding: 0 .4em; margin-top: 1.2em; min-height: 6.4em; }
-.film-title { color: #fff3d3; font-family: Fredoka, Nunito, ui-rounded, system-ui, sans-serif; font-weight: 500; text-wrap: balance; font-size: clamp(1.55em, 3vw, 2.15em); line-height: 1.1; }
+.film-title { color: #fff3d3; font-family: var(--title, var(--title, var(--title, var(--title, var(--title, var(--title, var(--title, var(--title, 'Fredoka', Nunito, sans-serif)))))))); text-wrap: balance; font-size: clamp(1.55em, 3vw, 2.15em); line-height: 1.1; }
 .film-lines { margin-top: .55em; color: #dedff9; text-wrap: pretty; }
 #intro .film-lines p { display: inline; }
 #intro .film-lines p + p::before { content: ' · ' / ''; color: var(--moon); }
@@ -138,7 +138,7 @@ main#view:is(.view-credits, .view-finale) { background: #0c1027; padding: 0; scr
   top: 50%; inset-inline-start: -1.3em; text-shadow: 0 0 12px #fff5c171;
 }
 .welcome-face::after { inset-inline: auto -1.45em; top: 30%; font-size: 1.2em; }
-.player-welcome h2 { font-family: Fredoka, Nunito, ui-rounded, system-ui, sans-serif; font-weight: 500; text-wrap: balance; line-height: 1.16; }
+.player-welcome h2 { font-family: var(--title, var(--title, var(--title, var(--title, var(--title, var(--title, var(--title, var(--title, 'Fredoka', Nunito, sans-serif)))))))); text-wrap: balance; line-height: 1.16; }
 .player-welcome .btn.primary::after { content: '→' / ''; }
 [dir=rtl] .player-welcome .btn.primary::after { content: '←' / ''; }
 

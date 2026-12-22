@@ -9,27 +9,27 @@
   "maximum_discourse_version": null,
   "color_schemes": {
     "Pip's day": {
-      "primary": "1E2A44",
-      "secondary": "FBF6EA",
-      "tertiary": "1F5FA8",
+      "primary": "35173F",
+      "secondary": "FFF6E6",
+      "tertiary": "8A2F5C",
       "quaternary": "A35400",
       "header_background": "FFFFFF",
-      "header_primary": "1E2A44",
+      "header_primary": "35173F",
       "highlight": "F5D547",
       "danger": "7A1F3D",
       "success": "1F7A45",
       "love": "B5462F"
     },
     "Pip's night": {
-      "primary": "F4F1E6",
-      "secondary": "0F1B3D",
-      "tertiary": "8DB9E6",
-      "quaternary": "F3B552",
-      "header_background": "17254D",
-      "header_primary": "F4F1E6",
+      "primary": "F4F1FF",
+      "secondary": "131A45",
+      "tertiary": "C3B1FF",
+      "quaternary": "FFCC73",
+      "header_background": "1C2558",
+      "header_primary": "F4F1FF",
       "highlight": "4A3F10",
       "danger": "F08A72",
-      "success": "6FD49A",
+      "success": "79E8BE",
       "love": "F08A72"
     }
   }

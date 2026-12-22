@@ -543,14 +543,14 @@ describe('the community looks like Pip\'s pages', () => {
       assert.ok(contrast(scheme.primary, scheme.highlight) >= 4.5);
     }
     // the game's palette (public/styles.css): marble and ink by day, the night sky and its paper by night
-    assert.equal(day.secondary, 'FBF6EA');
-    assert.equal(day.primary, '1E2A44');
-    assert.equal(day.tertiary, '1F5FA8');
-    assert.equal(night.secondary, '0F1B3D');
-    assert.equal(night.primary, 'F4F1E6');
-    assert.equal(night.tertiary, '8DB9E6');
+    assert.equal(day.secondary, 'FFF6E6');
+    assert.equal(day.primary, '35173F');
+    assert.equal(day.tertiary, '8A2F5C');
+    assert.equal(night.secondary, '131A45');
+    assert.equal(night.primary, 'F4F1FF');
+    assert.equal(night.tertiary, 'C3B1FF');
     const styles = read(path.join(REPO, 'public', 'styles.css'));
-    for (const hex of ['#FBF6EA', '#1E2A44', '#1F5FA8', '#0F1B3D', '#F4F1E6', '#8DB9E6', '#17254D']) assert.ok(styles.includes(hex), hex);
+    for (const hex of ['#FFF6E6', '#35173F', '#8A2F5C', '#131A45', '#F4F1FF', '#C3B1FF', '#1C2558']) assert.ok(styles.includes(hex), hex);
   });
 
   test('3px focus rings, and no motion for a reader who asked for less', () => {

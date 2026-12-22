@@ -42,7 +42,7 @@
 #boot p { color: #e0e1fc; max-width: 29em; margin: 0; overflow-wrap: anywhere; }
 #boot a {
   display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
-  max-width: 100%; padding: 8px 22px; background: #9ce8ca; color: #14213e;
+  max-width: 100%; padding: 8px 22px; background: #9ce8ca; color: #141A3E;
   border-radius: 15px; font-weight: 750; text-decoration: none; overflow-wrap: anywhere;
 }
 #boot a:focus-visible { outline: 3px solid #ffe2a1; outline-offset: 4px; }
@@ -59,7 +59,7 @@ body:has(#nav.open, #usermenu.open) .connection-note { display: none; }
   margin: auto; box-sizing: border-box; width: fit-content; max-width: min(31em, calc(100vw - 16px));
   padding: .55em .9em; border: 1px solid #d3cbff; border-radius: .9em;
   font-size: 1rem; text-align: center; color: #fff; background: #242046;
-  box-shadow: 0 6px 16px #0e15222e; pointer-events: none; overflow-wrap: anywhere;
+  box-shadow: 0 6px 16px #0E11222e; pointer-events: none; overflow-wrap: anywhere;
 }
 .device-offline .page .top .brand .name { position: relative; padding-inline-end: 18px; }
 @media (max-width: 360px) {

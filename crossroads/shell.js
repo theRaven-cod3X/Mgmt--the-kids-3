@@ -254,7 +254,8 @@ const places = cls.contains('rv');
 const browsers = [explore];
 /** @param {boolean} foot */
 function placeBar(foot) {
-  const here = page === '/pip-books.html' ? 'Books' : cls.contains('shop') ? 'Shop' : '';
+  const here = page === '/pip-books.html' ? 'Books' : cls.contains('shop') ? 'Shop' : home || page === '/map.html' ? 'Mars' : cls.contains('music') ? 'Music'
+    : cls.contains('family') || (native && !!document.querySelector('.play-page')) ? 'Play' : '';
   const play = own.get('Game') || (native === 'teens' ? own.get('Workshop') : native === 'kids' ? own.get('Garden') : own.get('Family'));
   /** @type {[string, string, string | null | undefined][]} */
   const stops = [
@@ -353,7 +354,7 @@ if (places) {
   // The view has its button in the top bar, Music and Explore are among the places, and the credits close the page.
   top.querySelector('.vn-brand')?.after(placeBar(false));
   hud.replaceChildren(placeBar(true));
-  document.querySelector('.foot')?.append(creditsButton);
+  document.querySelector('.foot, .j-foot')?.append(creditsButton);
 }
 for (const button of [compact, viewButton, ...browsers]) button.addEventListener('click', () => { opener = button; openView(true); });
 document.body.prepend(top); document.body.append(hud, scrim);

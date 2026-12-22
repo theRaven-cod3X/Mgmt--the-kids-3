@@ -11,45 +11,45 @@
    and leaving are wine with a dark red border and white words. The same by day and by night. */
 
 :root {
-	--gol-paper: #FBF6EA;
+	--gol-paper: #FFF6E6;
 	--gol-card: #FFFFFF;
-	--gol-sand: #EFE6D2;
-	--gol-ink: #1E2A44;
-	--gol-soft: #46506A;
-	--gol-sea: #1F5FA8;
-	--gol-sea-deep: #12305C;
+	--gol-sand: #FFE9CC;
+	--gol-ink: #35173F;
+	--gol-soft: #634A62;
+	--gol-sea: #8A2F5C;
+	--gol-sea-deep: #5F1D3E;
 	--gol-new: #B5462F;
 	--gol-gold: #F5D547;
 	--gol-go: #1F7A45;
 	--gol-go-edge: #145A32;
 	--gol-wine: #7A1F3D;
 	--gol-wine-edge: #4A0E22;
-	--gol-drop: 0 4px 0 rgba(30, 42, 68, 0.16);
+	--gol-drop: 0 4px 0 rgba(53, 23, 63, 0.16);
 	--gol-font: 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif;
 	--gol-heading-font: 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', 'Segoe UI', system-ui, sans-serif;
 }
 
 /* Night: only when the wiki's night mode is on (Vector's own switch), or the reader's device asks for dark. */
 html.skin-theme-clientpref-night {
-	--gol-paper: #0F1B3D;
-	--gol-card: #17254D;
-	--gol-sand: #22305C;
-	--gol-ink: #F4F1E6;
-	--gol-soft: #C9D1E6;
-	--gol-sea: #8DB9E6;
-	--gol-sea-deep: #C4DBF2;
+	--gol-paper: #131A45;
+	--gol-card: #1C2558;
+	--gol-sand: #28326E;
+	--gol-ink: #F4F1FF;
+	--gol-soft: #C6CDF0;
+	--gol-sea: #C3B1FF;
+	--gol-sea-deep: #DCD2FF;
 	--gol-new: #F08A72;
 	--gol-drop: 0 4px 0 rgba(0, 0, 0, 0.35);
 }
 @media ( prefers-color-scheme: dark ) {
 	html.skin-theme-clientpref-os {
-		--gol-paper: #0F1B3D;
-		--gol-card: #17254D;
-		--gol-sand: #22305C;
-		--gol-ink: #F4F1E6;
-		--gol-soft: #C9D1E6;
-		--gol-sea: #8DB9E6;
-		--gol-sea-deep: #C4DBF2;
+		--gol-paper: #131A45;
+		--gol-card: #1C2558;
+		--gol-sand: #28326E;
+		--gol-ink: #F4F1FF;
+		--gol-soft: #C6CDF0;
+		--gol-sea: #C3B1FF;
+		--gol-sea-deep: #DCD2FF;
 		--gol-new: #F08A72;
 		--gol-drop: 0 4px 0 rgba(0, 0, 0, 0.35);
 	}

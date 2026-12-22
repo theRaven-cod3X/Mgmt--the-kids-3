@@ -8,7 +8,7 @@
 .language-sky .film-art { position: absolute; inset: 49% 0 auto; transform: translateY(-50%); }
 .language-sky::after { content: ''; position: absolute; inset: 68% 0 0; background: linear-gradient(transparent,#171839); }
 .language-choice { padding: .6rem clamp(12px,4vw,36px) 1.4rem; overflow-wrap: anywhere; }
-#view .language-welcome h1 { font: 500 clamp(1.7rem, 5vw, 2.45rem)/1.14 Fredoka, Nunito, ui-rounded, system-ui, sans-serif; text-wrap: balance; margin: 0 0 .36em; color: inherit; }
+#view .language-welcome h1 { font: 400 clamp(1.7rem, 5vw, 2.45rem)/1.14 var(--title, 'Fredoka', Nunito, sans-serif); text-wrap: balance; margin: 0 0 .36em; color: inherit; }
 .language-welcome .lingo-phrase { display: block; color: #dedffa; margin: 0 0 1.15em; }
 #view .lingo .language-continue.btn.primary {
   display: inline-flex; gap: .75em; max-width: 100%; min-width: min(14em,100%);
@@ -82,7 +82,7 @@
   font: inherit; background: var(--paper); color: var(--ink); border: 2px solid var(--line); border-radius: 1.3rem;
   margin: auto; width: min(440px,92vw); max-height: 90dvh; padding: clamp(1rem, 4vw, 1.65rem); overflow-wrap: anywhere;
 }
-.lingo-dialog::backdrop { background: #070d27b8; }
+.lingo-dialog::backdrop { background: #070B27b8; }
 .lingo-dialog h2 { font-size: 1.45em; line-height: 1.2; }
 .lingo-dialog p { margin-block: 1rem; }
 .lingo-actions .btn { flex: 1 1 8rem; height: auto; padding: .6rem; white-space: normal; font-size: 1em; }
@@ -120,5 +120,5 @@
   background: var(--marble); color: var(--ink); border: 1px solid var(--line); border-radius: 20px;
   padding: clamp(.85rem, 3vw, 1.6rem);
 }
-.language-overlay::backdrop { background: #070d27c9; }
+.language-overlay::backdrop { background: #070B27c9; }
 .language-overlay > .btn { display: flex; margin-inline-start: auto; min-height: 44px; margin-bottom: .6rem; }

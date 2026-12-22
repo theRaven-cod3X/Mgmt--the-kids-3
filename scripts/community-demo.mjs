@@ -130,7 +130,7 @@ ${topics ? '</nav>' : '</details>'}`;
 const withPatron = SEATS.filter((seat) => seat.patron);
 /** @param {{ title: string, description: string, body: string, crumbs?: string, script?: string }} p */
 const patronPage = (p) => `<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="night">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -258,7 +258,7 @@ const onePatron = (seat, i) => {
 // reader's language (public/senate.js), here in English, so the pages work with no script.
 /** @param {{ title: string, description: string, seat?: string, body: string }} p */
 const senatePage = (p) => `<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="night">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

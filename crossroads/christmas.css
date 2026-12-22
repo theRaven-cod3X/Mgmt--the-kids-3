@@ -1,10 +1,10 @@
 /* Christmas for crossroads/, written by scripts/themes.mjs from the site's own stylesheets: edit those, then run it again. */
 /* from crossroads.css */
-body.vn-xmas { --ink: #FFF9E6; --soft: #DAEFE2; --gold: #FFCE63; --deep: #183423; }
+body.vn-xmas { --ink: #FFF9E6; --soft: #DAEFE2; --gold: #FFCE63; --deep: #1D3C29; }
 body.vn-xmas .sky :focus-visible, body.vn-xmas #arcade :focus-visible { outline: 3px solid #FFF6D6; }
 body.vn-xmas .sky { background: radial-gradient(ellipse 52% 42% at 45% 48%, #53816580, transparent),
     radial-gradient(ellipse 53% 54% at 77% 30%, #3A8056A3, transparent),
-    linear-gradient(#183423, #244E35 56%, #193825 85%, #183423); }
+    linear-gradient(#1D3C29, #244E35 56%, #193825 85%, #1D3C29); }
 body.vn-xmas .sky::before { background: radial-gradient(1.3px 1.3px at 31px 13px, #DDF4E6AD 75%, transparent),
     radial-gradient(1px 1px at 77px 71px, #fff8ccbc 75%, transparent),
     radial-gradient(1px 1px at 17px 58px, #DEF4E78C 70%, transparent); }
@@ -12,7 +12,7 @@ body.vn-xmas .sky::after { background: radial-gradient(ellipse 55% 18% at 73% 37
               radial-gradient(ellipse 50% 30% at 45% 40%, #68B78829, transparent); }
 body.vn-xmas .words h1 { text-shadow: 0 4px 0 #112F1D, 0 0 35px #EBDBFF30; }
 body.vn-xmas .journey li+li::before { border-top: 2px dashed #8CAD99; }
-body.vn-xmas .journey b { border: 1.5px solid #95BAA4; background: #183423; }
+body.vn-xmas .journey b { border: 1.5px solid #95BAA4; background: #1D3C29; }
 body.vn-xmas .journey .completed { color: #8BF1C7; }
 body.vn-xmas .journey [aria-current] b { color: #20422E; background: #FFCE63; border-color: #FFEAB0; box-shadow: 0 0 16px #FFC54966; }
 body.vn-xmas .journey .completed b { background: #10514D; }
@@ -36,7 +36,7 @@ body.vn-xmas .play .switch { background: #6B907A; }
 body.vn-xmas .play .switch::before { background: #FFFFFF; }
 body.vn-xmas .play[aria-pressed=true] { border-color: #79DFC1; color: #92F3CE; }
 body.vn-xmas .play[aria-pressed=true] .switch { background: #86EFC7; }
-body.vn-xmas .play[aria-pressed=true] .switch::before { background: #183423; }
+body.vn-xmas .play[aria-pressed=true] .switch::before { background: #1D3C29; }
 body.vn-xmas .play:hover, body.vn-xmas #landing :is(a,button):hover { background: #437256; color: #FFFFFF; }
 body.vn-xmas #landing a { border-color: #FFE49D; }
 body.vn-xmas .path { background: color-mix(in srgb, var(--c) 11%, #1E402C); box-shadow: 0 5px 0 color-mix(in srgb, var(--c) 52%, #122C1C), inset 0 3px #FFFFFF0F; }
@@ -56,9 +56,9 @@ body.vn-xmas .universe .family-link { color: #FFB3C1; }
 body.vn-xmas .universe a::after { color: #DAEFE2; }
 
 /* from journey.css */
-body.vn-xmas { --sky: #183423; --sky-mid: #1D3F2B; --sky-low: #21432F; --ink: #F4F1E6; --soft: #D1E2D8; --line: #CCDDD347; --gold: #F5D547; --orange: #F2A33A; --blocked: #FF8FA3; --mars: #C8553D; --earth: #4BAC72; --leaf: #3E9B5F; --lantern: #D7263D; --go: #1F7A45; --go-edge: #14532F; }
+body.vn-xmas { --sky: #1D3C29; --sky-mid: #224430; --sky-low: #274D36; --ink: #F4FCF7; --soft: #D1E6D9; --line: #CCDDD347; --gold: #F5D547; --orange: #F2A33A; --blocked: #FF8FA3; --mars: #C8553D; --earth: #4BAC72; --leaf: #3E9B5F; --lantern: #D7263D; --go: #1F7A45; --go-edge: #14532F; }
 body.vn-xmas .j-maptitle { color: var(--ink, #fff); }
-body.vn-xmas .j-bubble { border: 2px solid #253D2F; background: #FFFFFF; color: #183423; }
+body.vn-xmas .j-bubble { border: 2px solid #253D2F; background: #FFFFFF; color: #1D3C29; }
 body.vn-xmas .j-help { color: #FFFFFF; }
 body.vn-xmas .star { fill: #FFFFFF; }
 body.vn-xmas .mars circle:first-child { stroke: #163221; }
@@ -76,75 +76,75 @@ body.vn-xmas .next-choice:hover:not(:disabled), body.vn-xmas .j-btn:hover { back
 body.vn-xmas .j-contents a { background: #18342399; }
 body.vn-xmas .j-more { background: #18342373; }
 body.vn-xmas .j-shortcuts a, body.vn-xmas .st-return { border: 2px solid #84AB94; background: #254B34; }
-body.vn-xmas .j-shortcuts a:first-child { color: #183423; border-color: #f9cc65; box-shadow: 0 3px 0 #af6b0d; }
+body.vn-xmas .j-shortcuts a:first-child { color: #1D3C29; border-color: #f9cc65; box-shadow: 0 3px 0 #af6b0d; }
 body.vn-xmas .j-stations li:target .station-card, body.vn-xmas .station-card:focus-within { border-color: #AAE3C1; }
 body.vn-xmas .station:target .ring, body.vn-xmas .station:focus-visible .ring { stroke: #fff; fill: #483275; }
 body.vn-xmas .station:target .name, body.vn-xmas .station:focus-visible .name { fill: #fff; }
 body.vn-xmas .j-talk a { background: #274A35; border: 2px solid #82cba6; color: #fff; box-shadow: 0 3px 0 #0D2015; }
-body.vn-xmas .j-talk a + a { background: #2D513B; border-color: #A8D9BB; }
+body.vn-xmas .j-talk a + a { background: #356147; border-color: #A8D9BB; }
 body.vn-xmas .j-talk small { color: #DCEFE4; }
 body.vn-xmas .j-talk a:hover, body.vn-xmas .j-shortcuts a:hover, body.vn-xmas .st-return:hover { border-color: #fff; }
 body.vn-xmas .j-talk a:focus-visible, body.vn-xmas .j-shortcuts a:focus-visible, body.vn-xmas .st-return:focus-visible, body.vn-xmas .station-card summary:focus-visible { outline: 3px solid #fff; }
 
 /* from music.css */
-body.vn-xmas.music main :is(button, a, select, summary):focus-visible, body.vn-xmas .music main :is(button, a, select, summary):focus-visible { outline: 3px solid #A3D0B5; }
+body.vn-xmas.music main :is(button, a, select, summary):focus-visible, body.vn-xmas .music main :is(button, a, select, summary):focus-visible { outline: 3px solid #C4ECD4; }
 body.vn-xmas .m-dedication { background: radial-gradient(circle at 85% 15%, #445A4D, transparent 52%), var(--sky); }
-body.vn-xmas .m-console { border: 3px solid #DBF3E5; background: linear-gradient(150deg, #385D47, #2D513B 58%); box-shadow: 0 5px 0 #0C1C12; }
+body.vn-xmas .m-console { border: 3px solid #DBF3E5; background: linear-gradient(150deg, #385D47, #356147 58%); box-shadow: 0 5px 0 #152E1F; }
 body.vn-xmas .m-grid { background: #11291B; }
 body.vn-xmas .m-grid span { background: #2E503C; }
 body.vn-xmas .m-grid span.on { background: #CEEFDB; }
 body.vn-xmas .m-grid span.beat { background: #6A583B; }
-body.vn-xmas .m-bar button { box-shadow: 0 4px 0 #0C1C12; }
+body.vn-xmas .m-bar button { box-shadow: 0 4px 0 #152E1F; }
 body.vn-xmas .m-bar .m-prev { background: #E39B1C; border-color: #A35400; color: #253D2F; }
 body.vn-xmas .m-bar .m-next { background: #1F7A45; border-color: #14532F; color: #FFFFFF; }
 body.vn-xmas .m-bar .m-play.busy { background: #7A1F3D; border-color: #4A0E22; color: #FFFFFF; }
-body.vn-xmas .m-list button { border: 2px solid #84A391; background: #21432F; }
+body.vn-xmas .m-list button { border: 2px solid #528566; background: #274D36; }
 body.vn-xmas .m-list button[aria-current="true"] { background: #355140; }
-body.vn-xmas .m-signal { border: 2px solid #9EC3AD; background: linear-gradient(120deg, #324D3D, #21432F 75%); }
+body.vn-xmas .m-signal { border: 2px solid #9EC3AD; background: linear-gradient(120deg, #324D3D, #274D36 75%); }
 body.vn-xmas .m-pair b { color: #DBF3E5; }
 body.vn-xmas #after .on.beat { background: #FFFFFF; }
 body.vn-xmas .m-grid.unknown::after { background: #11291B6B; }
 body.vn-xmas .m-choices label, body.vn-xmas .m-actions button, body.vn-xmas .m-track select { border: 2px solid #97B3A2; }
 body.vn-xmas .m-choices label:has(:checked) { background: #445A4D; }
-body.vn-xmas .m-choices label:has(:focus-visible) { outline: 3px solid #A3D0B5; }
+body.vn-xmas .m-choices label:has(:focus-visible) { outline: 3px solid #C4ECD4; }
 body.vn-xmas .m-actions button { border-color: #459E6C; color: #FFFFFF; }
 body.vn-xmas .m-signal fieldset:disabled + .m-actions #reveal { border-color: #97B3A2; }
 body.vn-xmas .m-actions button.busy { background: #7A1F3D; border-color: #DB8BA4; }
-body.vn-xmas .m-also a { border: 2px solid #84A391; }
-body.vn-xmas .m-pixel-heart { filter: drop-shadow(0 4px 0 #0C1C12); }
+body.vn-xmas .m-also a { border: 2px solid #528566; }
+body.vn-xmas .m-pixel-heart { filter: drop-shadow(0 4px 0 #152E1F); }
 body.vn-xmas .m-hello { color: #FFE3EA; }
 body.vn-xmas .m-step span { color: #20422E; }
 body.vn-xmas .m-tune-art { background: #11291B; }
 body.vn-xmas .m-tune-art i { background: #2E503C; }
 body.vn-xmas .m-tune-art i.on { background: #FF8FA2; }
-body.vn-xmas .m-invite { border: 3px solid #E0546B; background: linear-gradient(120deg, #4A2346, #2D513B); box-shadow: 0 5px 0 #0C1C12; }
+body.vn-xmas .m-invite { border: 3px solid #E0546B; background: linear-gradient(120deg, #4A2346, #356147); box-shadow: 0 5px 0 #152E1F; }
 body.vn-xmas .m-invite b { color: #FFE3EA; }
 body.vn-xmas .m-invite-heart { color: #FF6F86; }
 body.vn-xmas .m-round span { background: #445A4D; }
-body.vn-xmas .m-tap-heart { border: 3px solid #84A391; background: #21432F; color: #5C3550; }
+body.vn-xmas .m-tap-heart { border: 3px solid #528566; background: #274D36; color: #5C3550; }
 body.vn-xmas .m-tap-heart.glow { color: #FF6F86; background: #3A2346; box-shadow: 0 0 24px #FF6F86AA; }
-body.vn-xmas .m-tap-beats li { border: 2px dashed #84A391; }
+body.vn-xmas .m-tap-beats li { border: 2px dashed #528566; }
 body.vn-xmas .m-tap-beats li.hit { border-color: #8BF1C7; background: #10514D; color: #E5FFF3; }
 body.vn-xmas .m-tap-beats li.hit::before { color: #FF8FA2; }
 body.vn-xmas .m-tap-said { color: #FFE3EA; }
 body.vn-xmas .m-tap .m-actions button[aria-pressed="true"] { background: #E39B1C; border-color: #FFD27A; color: #253D2F; }
 body.vn-xmas #tap-start.busy { background: #7A1F3D; border-color: #DB8BA4; }
-body.vn-xmas .m-recent-card { border: 2px solid #84A391; }
+body.vn-xmas .m-recent-card { border: 2px solid #528566; }
 body.vn-xmas .m-tap .m-actions button:not(#tap-start) { border-color: #E39B1C; }
 body.vn-xmas .m-tap .m-actions button:not(#tap-start)[aria-pressed="true"] { background: #E39B1C; border-color: #FFD27A; color: #253D2F; }
 
 /* from heroes.css */
-body.vn-xmas.heroes main a:focus-visible, body.vn-xmas .heroes main a:focus-visible { outline: 3px solid #A3D0B5; }
+body.vn-xmas.heroes main a:focus-visible, body.vn-xmas .heroes main a:focus-visible { outline: 3px solid #C4ECD4; }
 body.vn-xmas .h-stage { background: radial-gradient(circle at 20% 25%, #fff 1px, transparent 1.6px) 0 0 / 54px 54px, radial-gradient(circle at 70% 70%, var(--gold) 1px, transparent 1.6px) 0 0 / 84px 84px, #11291BCC; }
 body.vn-xmas .h-dedication { background: #183423B3; }
 body.vn-xmas .h-prev { background: #E39B1C; border: 2px solid #A35400; color: #253D2F !important; }
 body.vn-xmas .h-next { background: #1F7A45; border: 2px solid #14532F; color: #FFFFFF !important; }
-body.vn-xmas .h-card { border: 2px solid #84A391; background: #274A35; box-shadow: 0 4px 0 #0C1C12; }
+body.vn-xmas .h-card { border: 2px solid #528566; background: #274A35; box-shadow: 0 4px 0 #152E1F; }
 body.vn-xmas .h-card.memory { border-color: #F5D54799; }
 body.vn-xmas .h-letter { background: radial-gradient(circle at 85% 15%, #F5D5472E, transparent 50%), #183423CC; }
 body.vn-xmas .h-card.mythic { border-color: #F5D54799; }
 body.vn-xmas .h-stage figcaption { background: #11291BEB; }
-body.vn-xmas .h-also a { border: 2px solid #84A391; }
+body.vn-xmas .h-also a { border: 2px solid #528566; }
 body.vn-xmas.h-gallery, body.vn-xmas.h-reader { background: radial-gradient(ellipse at 45% 28%, #41695166, transparent 62%),
     linear-gradient(var(--sky), var(--sky-low)) fixed; }
 body.vn-xmas .h-stars { color: #C9EDD7; }
@@ -160,9 +160,9 @@ body.vn-xmas.h-reader .h-index { border: 2px solid #AAD1BA; background: #2F563F;
 }
 
 /* from family.css */
-body.vn-xmas.family { background: #183423; color: #FFF9E6; --ink: #253D2F; --gold: #FFCE63; --faint: #DAEFE2; }
+body.vn-xmas.family { background: #1D3C29; color: #FFF9E6; --ink: #253D2F; --gold: #FFCE63; --faint: #DAEFE2; }
 body.vn-xmas .family-game { background: radial-gradient(ellipse 42% 60% at 33% 44%, #538065B0, transparent),
-    radial-gradient(ellipse 80% 75% at 70% 40%, #32654699, transparent), linear-gradient(#183423, #244E35 56%, #183423); }
+    radial-gradient(ellipse 80% 75% at 70% 40%, #32654699, transparent), linear-gradient(#1D3C29, #244E35 56%, #1D3C29); }
 body.vn-xmas .family-game::before { background: radial-gradient(1.45px 1.45px at 31px 13px, #DDF4E6A8 75%, transparent),
     radial-gradient(1px 1px at 77px 71px, #FFF8CCAD 75%, transparent),
     radial-gradient(1px 1px at 121px 29px, #EEF9F290, transparent); }
@@ -185,7 +185,7 @@ body.vn-xmas .choice [data-seat="1"] { --tone: #D4F1E0; }
 body.vn-xmas .choice [data-seat="2"] { --tone: #8CEFDA; }
 body.vn-xmas #give-heart { background: #23734D; color: #FFFFFF; border: 2px solid #125036; box-shadow: 0 3px #0F4934; }
 body.vn-xmas .gift-note { color: #50695A; }
-body.vn-xmas .family-log details { border: 2px solid #649176; background: #21432F; }
+body.vn-xmas .family-log details { border: 2px solid #649176; background: #274D36; }
 body.vn-xmas #heart-count { color: #193625; }
 body.vn-xmas .family-game #clear-round { color: #FFD5DC; border-color: #9B536E; }
 body.vn-xmas #new-circle { background: #fff8eb; box-shadow: 0 5px 0 #0D2316; }
@@ -219,7 +219,7 @@ body.vn-xmas #callout { color: #1F4A30; background: #FFD46A; border: 3px solid #
 body.vn-xmas #radio { color: #F3FBF6; }
 body.vn-xmas .flight-actions :is(a,button) { background: #2E563E; border: 1px solid #A2C9B2; color: #FFFBEF; }
 body.vn-xmas .flight-actions :is(a,button):hover { background: #467559; }
-body.vn-xmas .landed #open-stop, body.vn-xmas #lanes button { color: #183423; background: #FFCE63; border: 2px solid #FFE19A; }
+body.vn-xmas .landed #open-stop, body.vn-xmas #lanes button { color: #1D3C29; background: #FFCE63; border: 2px solid #FFE19A; }
 body.vn-xmas .landed #open-stop:hover, body.vn-xmas #lanes button:hover { background: #FFE5A8; }
 body.vn-xmas .quiz-orbit { background: radial-gradient(ellipse at center, #497E5E, transparent 70%); }
 body.vn-xmas .quiz-heading { color: #FFE299; }
@@ -244,18 +244,18 @@ body.vn-xmas .landed #open-stop { box-shadow: 0 3px #B98645; }
 
 /* from artists.css */
 body.vn-xmas .a-intro { color: #FFE3EA; }
-body.vn-xmas .a-entry { background: linear-gradient(90deg, #E8D8B8 0 10px, #F8EFDC 10px); color: #2E2416; box-shadow: 0 6px 0 #0C1C12, inset 0 0 0 1px #D8C49C; background-image: linear-gradient(90deg, #E8D8B8 0 10px, transparent 10px), repeating-linear-gradient(180deg, #F8EFDC 0 31px, #E7D7B5 31px 32px); }
+body.vn-xmas .a-entry { background: linear-gradient(90deg, #E8D8B8 0 10px, #F8EFDC 10px); color: #2E2416; box-shadow: 0 6px 0 #152E1F, inset 0 0 0 1px #D8C49C; background-image: linear-gradient(90deg, #E8D8B8 0 10px, transparent 10px), repeating-linear-gradient(180deg, #F8EFDC 0 31px, #E7D7B5 31px 32px); }
 body.vn-xmas .a-emblem { background: #254632; }
 body.vn-xmas .a-entry h2 { color: #2E2416; }
 body.vn-xmas .a-songs { color: #7A4B1E; }
 body.vn-xmas .a-date { color: #6B5A3E; }
 body.vn-xmas .a-entry a { color: #398E5B; }
-body.vn-xmas .a-sign { color: #8A5A00; }
+body.vn-xmas .a-sign { color: #704800; }
 body.vn-xmas .a-shelves-intro { color: #FFE3EA; }
-body.vn-xmas .a-shelf { background: linear-gradient(90deg, #E8D8B8 0 8px, #F8EFDC 8px); color: #2E2416; box-shadow: 0 5px 0 #0C1C12, inset 0 0 0 1px #D8C49C; }
+body.vn-xmas .a-shelf { background: linear-gradient(90deg, #E8D8B8 0 8px, #F8EFDC 8px); color: #2E2416; box-shadow: 0 5px 0 #152E1F, inset 0 0 0 1px #D8C49C; }
 body.vn-xmas .a-shelf h3 { color: #7A4B1E; }
 body.vn-xmas .a-names li { background: #254632; color: #FFF6E2; }
-body.vn-xmas .a-listen-way a { border: 2px solid #84A391; color: #FFF6E2; }
+body.vn-xmas .a-listen-way a { border: 2px solid #528566; color: #FFF6E2; }
 body.vn-xmas .a-listen-way a:hover { border-color: #FFCE63; }
 
 /* from pip-help.css */

@@ -1,77 +1,77 @@
 /* Christmas for playground/, written by scripts/themes.mjs from the site's own stylesheets: edit those, then run it again. */
 /* from playground.css */
-body.vn-xmas { --paper: #2D513B; --ink: #F4F1E6; --soft: #D1E2D8; --line: #F4F1E6; --go: #85E0AB; --go-edge: #ACEBC7; --wine: #E085A3; --wine-edge: #F1B5C9; --sea: #398E5B; --card: #21432F; --gold: #E39B1C; --sand: #2D513B; }
+body.vn-xmas { --paper: #356147; --ink: #F4FCF7; --soft: #D1E6D9; --line: #F4FCF7; --go: #85E0AB; --go-edge: #ACEBC7; --wine: #E085A3; --wine-edge: #F1B5C9; --sea: #398E5B; --card: #274D36; --gold: #E39B1C; --sand: #356147; }
 body.vn-xmas .play-pair + .play-pair { border-top: 2px solid #786A4A; }
 body.vn-xmas .btn.go { color: #fff; }
 body.vn-xmas .btn.cancel { color: #fff; }
 body.vn-xmas .btn[aria-pressed="true"] { color: #fff; }
-body.vn-xmas .idea-kind:has(input:checked) { background: #183423; }
+body.vn-xmas .idea-kind:has(input:checked) { background: #1D3C29; }
 body.vn-xmas .map a[aria-current="page"] { color: #fff; }
-body.vn-xmas .seed:hover { background: #2D513B; }
-body.vn-xmas .seed.is-year { background: #2D513B; }
+body.vn-xmas .seed:hover { background: #356147; }
+body.vn-xmas .seed.is-year { background: #356147; }
 body.vn-xmas .seed.is-year::before { color: #FFCF75; }
-body.vn-xmas .stickers { background: #21432F; }
+body.vn-xmas .stickers { background: #274D36; }
 body.vn-xmas .sticker-slot { border: 3px dashed #5B665F; }
 body.vn-xmas .sticker-cells { fill: #AFC0B6; }
-body.vn-xmas .station:hover { background: #2D513B; }
+body.vn-xmas .station:hover { background: #356147; }
 body.vn-xmas .station[aria-pressed="true"] { color: #FFFFFF; }
 body.vn-xmas .station[aria-pressed="true"] .station-pip { color: #FFFFFF; }
 body.vn-xmas .station[aria-pressed="true"] .station-stamp { color: #FFFFFF; }
-body.vn-xmas .verdict.is-solved { background: #183423; }
-body.vn-xmas .sticker-choice:has(input:checked) { background: #183423; }
-body.vn-xmas .says { background: #21432F; box-shadow: 0 3px 0 #1834231F; }
+body.vn-xmas .verdict.is-solved { background: #1D3C29; }
+body.vn-xmas .sticker-choice:has(input:checked) { background: #1D3C29; }
+body.vn-xmas .says { background: #274D36; box-shadow: 0 3px 0 #1834231F; }
 body.vn-xmas .says::after { border-bottom-color: #9B8C27; }
-body.vn-xmas .place-card:hover { background: #2D513B; }
+body.vn-xmas .place-card:hover { background: #356147; }
 body.vn-xmas .square.on { background: #2E9D5B; }
-body.vn-xmas .square.on::after { background: #2D513B; }
-body.vn-xmas.teens #board-map { background: linear-gradient(to right, #21432F 1px, transparent 1px), linear-gradient(#21432F 1px, transparent 1px), var(--sand); }
+body.vn-xmas .square.on::after { background: #356147; }
+body.vn-xmas.teens #board-map { background: linear-gradient(to right, #274D36 1px, transparent 1px), linear-gradient(#274D36 1px, transparent 1px), var(--sand); }
 body.vn-xmas .foot { border-top-color: #786A4A; }
-body.vn-xmas .kept-world.is-here { background: #183423; }
-body.vn-xmas .book b { background: #FAEB36; color: #F4F1E6; }
+body.vn-xmas .kept-world.is-here { background: #1D3C29; }
+body.vn-xmas .book b { background: #FAEB36; color: #F4FCF7; }
 body.vn-xmas .book.pets { border-color: #8C365C; }
-body.vn-xmas .toy-stops > :nth-child(1) { background: #2D513B; }
-body.vn-xmas .toy-stops > :nth-child(2) { background: #25613D; }
-body.vn-xmas .toy-stops > :nth-child(3) { color: #EFB88A; background: #2D513B; }
+body.vn-xmas .toy-stops > :nth-child(1) { background: #356147; }
+body.vn-xmas .toy-stops > :nth-child(2) { background: #2A6943; }
+body.vn-xmas .toy-stops > :nth-child(3) { color: #EFB88A; background: #356147; }
 body.vn-xmas .toy-guide[open] > summary { border-bottom: 2px dashed #73674E; }
-body.vn-xmas #station-now { background: #2D513B; }
+body.vn-xmas #station-now { background: #356147; }
 body.vn-xmas #station-now .station-back { color: #A1D4B5; }
-body.vn-xmas .play-page .shape svg { background: #29474A; }
-body.vn-xmas .play-page .shape:nth-child(even) svg { background: #25613D; }
+body.vn-xmas .play-page .shape svg { background: #344C3E; }
+body.vn-xmas .play-page .shape:nth-child(even) svg { background: #2A6943; }
 @media (min-width: 64rem) {
-  body.vn-xmas .play-page .btn.shape:hover { background-color: #2D513B; }
+  body.vn-xmas .play-page .btn.shape:hover { background-color: #356147; }
 }
 body.vn-xmas .seed.is-planted::after { color: #fff; border: 2px solid #616161; }
-body.vn-xmas :is(.place-cards,.talk-rooms) > li { --tile: #2D513B; }
-body.vn-xmas :is(.place-cards,.talk-rooms) > li:nth-child(4n+2) { --tile: #26603D; }
-body.vn-xmas :is(.place-cards,.talk-rooms) > li:nth-child(4n+3) { --tile: #2D513B; }
-body.vn-xmas :is(.place-cards,.talk-rooms) > li:nth-child(4n+4) { --tile: #2D513B; }
-body.vn-xmas .pip-questions { background: #26603D; }
+body.vn-xmas :is(.place-cards,.talk-rooms) > li { --tile: #356147; }
+body.vn-xmas :is(.place-cards,.talk-rooms) > li:nth-child(4n+2) { --tile: #2B6843; }
+body.vn-xmas :is(.place-cards,.talk-rooms) > li:nth-child(4n+3) { --tile: #356147; }
+body.vn-xmas :is(.place-cards,.talk-rooms) > li:nth-child(4n+4) { --tile: #356147; }
+body.vn-xmas .pip-questions { background: #2B6843; }
 body.vn-xmas .pip-questions details { border-color: #566C5F; }
-body.vn-xmas .postcard-place { background: #26603D; }
+body.vn-xmas .postcard-place { background: #2B6843; }
 body.vn-xmas .welcome { box-shadow: 0 4px 0 #473B1F; }
-body.vn-xmas .mini-board span { background: #21432F; }
-body.vn-xmas.kids .welcome { background: #2D513B; border-color: #59BF6E; box-shadow: 0 4px 0 #27471F; }
-body.vn-xmas.teens .welcome { background: #2D513B; border-color: #3E8380; box-shadow: 0 4px 0 #234340; background-image: linear-gradient(#91E3DF14 1px, transparent 1px), linear-gradient(90deg, #91E3DF14 1px, transparent 1px); }
-body.vn-xmas .workshop-welcome .mini-board { background: #2D563D; }
+body.vn-xmas .mini-board span { background: #274D36; }
+body.vn-xmas.kids .welcome { background: #356147; border-color: #59BF6E; box-shadow: 0 4px 0 #27471F; }
+body.vn-xmas.teens .welcome { background: #356147; border-color: #3E8380; box-shadow: 0 4px 0 #234340; background-image: linear-gradient(#91E3DF14 1px, transparent 1px), linear-gradient(90deg, #91E3DF14 1px, transparent 1px); }
+body.vn-xmas .workshop-welcome .mini-board { background: #315E43; }
 body.vn-xmas .workshop-welcome .mini-board span.on { background: #91E3DF; }
-body.vn-xmas .blinker-choices .btn[aria-pressed=true] { background: #2D513B; }
-body.vn-xmas .four-stops > :nth-child(4) { background: #2E6343; color: #B191DE; }
-body.vn-xmas .five-stops > :nth-child(5) { background: #2D513B; color: #E58AA8; }
+body.vn-xmas .blinker-choices .btn[aria-pressed=true] { background: #356147; }
+body.vn-xmas .four-stops > :nth-child(4) { background: #2F6B47; color: #B191DE; }
+body.vn-xmas .five-stops > :nth-child(5) { background: #356147; color: #E58AA8; }
 @media (hover: hover) {
-  body.vn-xmas .yg-card:hover { background: #2D513B; }
+  body.vn-xmas .yg-card:hover { background: #356147; }
 }
 body.vn-xmas .cover { background: #A4CDB4 url("book-covers.webp") no-repeat calc(var(--c) * 20%) calc(var(--r) * 20%) / 600% 600%; }
-body.vn-xmas .window-read a:is(:hover, :focus-visible) { background: #2D513B; }
-body.vn-xmas .window-card .activity-art { background: #2D513B; }
+body.vn-xmas .window-read a:is(:hover, :focus-visible) { background: #356147; }
+body.vn-xmas .window-card .activity-art { background: #356147; }
 
 /* from pip-riddle.css */
-body.vn-xmas .riddle-choices [aria-pressed="true"] { background: #2D513B; }
+body.vn-xmas .riddle-choices [aria-pressed="true"] { background: #356147; }
 body.vn-xmas #pip-riddle.solved [aria-pressed="true"] { color: #FFFFFF; }
-body.vn-xmas .book.pets { background: #21432F; border-color: #774B63; }
+body.vn-xmas .book.pets { background: #274D36; border-color: #774B63; }
 body.vn-xmas .book.pets svg { color: #D798BA; }
-body.vn-xmas .books .book:hover, body.vn-xmas .books .book:focus-visible { background: #2D513B; }
+body.vn-xmas .books .book:hover, body.vn-xmas .books .book:focus-visible { background: #356147; }
 @media (forced-colors: active) {
-  body.vn-xmas #pip-riddle svg { color: #F4F1E6; }
+  body.vn-xmas #pip-riddle svg { color: #F4FCF7; }
 }
 
 /* from pip-help.css */
@@ -79,24 +79,24 @@ body.vn-xmas .pip-help-ship:focus-visible { outline: 3px solid #68B085; }
 body.vn-xmas .pip-help-earth { fill: #A0CFB3; stroke: #D0E7D9; }
 body.vn-xmas .pip-help-land { fill: #95DAAE; }
 body.vn-xmas .pip-help-trail { stroke: #EAD285; }
-body.vn-xmas .pip-help-bubble { border: 2px solid #A3D0B5; background: #21432F; color: #CDE6D7; box-shadow: 0 2px 0 #10281A; }
-body.vn-xmas .pip-help-ship:hover .pip-help-bubble, body.vn-xmas .pip-help-ship:focus-visible .pip-help-bubble { background: #2D513B; }
-body.vn-xmas .pip-help-dialog { border: 3px solid #A3D0B5; --help-card: #21432F; background: #21432F; color: #CDE6D7; box-shadow: 0 6px 0 #10281A; }
+body.vn-xmas .pip-help-bubble { border: 2px solid #528566; background: #274D36; color: #CDE6D7; box-shadow: 0 2px 0 #152E1F; }
+body.vn-xmas .pip-help-ship:hover .pip-help-bubble, body.vn-xmas .pip-help-ship:focus-visible .pip-help-bubble { background: #356147; }
+body.vn-xmas .pip-help-dialog { border: 3px solid #528566; --help-card: #274D36; background: #274D36; color: #CDE6D7; box-shadow: 0 6px 0 #152E1F; }
 body.vn-xmas .pip-help-dialog::backdrop { background: #CEE4D799; }
-body.vn-xmas .pip-help-says { border: 2px solid #A3D0B5; background: #21432F; }
-body.vn-xmas .pip-help-game { border: 2px solid #A3D0B5; background: #21432F; color: #CDE6D7; }
-body.vn-xmas .pip-help-game:hover { background: #2D513B; }
+body.vn-xmas .pip-help-says { border: 2px solid #528566; background: #274D36; }
+body.vn-xmas .pip-help-game { border: 2px solid #528566; background: #274D36; color: #CDE6D7; }
+body.vn-xmas .pip-help-game:hover { background: #356147; }
 body.vn-xmas .pip-help-game:focus-visible { outline: 3px solid #68B085; }
-body.vn-xmas .pip-help-game.is-here { background: #2D513B; }
+body.vn-xmas .pip-help-game.is-here { background: #356147; }
 body.vn-xmas .pip-help-cells { background: #C6DED0; }
 body.vn-xmas .pip-help-cells rect { fill: #F8E177; }
 body.vn-xmas .pip-help-words small { color: #ABC4B5; }
-body.vn-xmas .pip-help-words span { color: #F4F1E6; }
+body.vn-xmas .pip-help-words span { color: #F4FCF7; }
 body.vn-xmas .pip-help-group-title { color: #ABC4B5; }
-body.vn-xmas .pip-help-way { border: 2px solid #A3D0B5; background: #21432F; color: #CDE6D7; }
-body.vn-xmas a.pip-help-way:hover, body.vn-xmas button.pip-help-way:hover { background: #2D513B; }
+body.vn-xmas .pip-help-way { border: 2px solid #528566; background: #274D36; color: #CDE6D7; }
+body.vn-xmas a.pip-help-way:hover, body.vn-xmas button.pip-help-way:hover { background: #356147; }
 body.vn-xmas .pip-help-way:focus-visible { outline: 3px solid #68B085; }
-body.vn-xmas .pip-help-way.is-here { background: #2D513B; }
+body.vn-xmas .pip-help-way.is-here { background: #356147; }
 body.vn-xmas .pip-help-way.is-later { border-color: #59685F; }
 body.vn-xmas .pip-help-way-cells { background: #C6DED0; }
 body.vn-xmas .pip-help-way-cells rect { fill: #F8E177; }

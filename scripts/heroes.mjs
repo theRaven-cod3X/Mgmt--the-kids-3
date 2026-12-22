@@ -29,7 +29,7 @@ const page = ({ name, title, description, collection, gallery, body }) => `<!doc
 <meta property="og:image:alt" content="Pip on Mars with his rocket, choosing where to land on Earth">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="author" content="R.P.T.P">
-<meta name="theme-color" content="#0F1B3D">
+<meta name="theme-color" content="#131A45">
 <link rel="icon" href="wolf.svg" type="image/svg+xml">
 <link rel="stylesheet" href="journey.css">
 <link rel="stylesheet" href="heroes.css">
@@ -37,7 +37,7 @@ const page = ({ name, title, description, collection, gallery, body }) => `<!doc
 <link rel="stylesheet" href="cream.css">
 </head>
 <!-- Written by node scripts/heroes.mjs from heroes.js: do not edit by hand. -->
-<body class="journey heroes${collection === 'heroes' ? (gallery ? ' h-gallery' : ' h-reader') : ''}">
+<body class="journey heroes${collection === 'heroes' ? (gallery ? ' h-gallery' : ' h-reader') : ''} rv vn-night">
 <div class="j-page j-single">
   <main class="j-main">
 ${body}

@@ -1713,7 +1713,7 @@ function setTheme(name, remember = false) {
   document.documentElement.dataset.theme = name;
   // The browser's own bar and an installed app's title bar take the colour of the top bar (--marble in styles.css).
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content',
-    document.documentElement.hasAttribute('data-xmas') ? '#0E2A1D' : name === 'night' ? '#0F1B3D' : '#FBF6EA');
+    document.documentElement.hasAttribute('data-xmas') ? '#0E2A1D' : name === 'night' ? '#131A45' : '#FFF6E6');
   if (remember) store.setTheme(name);
 }
 
