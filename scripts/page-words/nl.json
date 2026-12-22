@@ -1539,8 +1539,6 @@
  "Scroll to pan.": "Scroll om te verschuiven.",
  "it was still changing after {0} generations": "het veranderde na {0} generaties nog steeds",
  "Draw something first, or pick a pattern.": "Teken eerst iets, of kies een patroon.",
- "You said {0}. {1}: {2} ({3}). Right so far: {4} of {5}. Watch it happen.": "Jij zei: {0}. {1}: {2} ({3}). Tot nu toe goed: {4} van {5}. Kijk hoe het gebeurt.",
- "You said {0}. {1}: {2}. Right so far: {4} of {5}. Watch it happen.": "Jij zei: {0}. {1}: {2}. Tot nu toe goed: {4} van {5}. Kijk hoe het gebeurt.",
  "Station {0}, the {1}{2}{3}": "Station {0}, {1}{2}{3}",
  "Station {0}: the {1} {2}": "Station {0}: {1} {2}",
  "Solved already. Try another way, or another station.": "Al opgelost. Probeer een andere manier, of een ander station.",
@@ -1666,6 +1664,8 @@
  "Pip’s joke book for cats, dogs and their people.": "Pips moppenboek voor katten, honden en hun mensen.",
  "A small riddle on the books page opens it. That page says whether a copy is ready.": "Een klein raadsel op de boekenpagina opent het. Daar staat ook of er een exemplaar klaar is.",
  "Pip’s books, Maya’s and Tayo’s books and the DAO’s book": "Pips boeken, de boeken van Maya en Tayo en het boek van de DAO",
+ "You said {0}. {1}: {2} ({3}). Right so far: {4} of {5}. Watch it happen.": "Jij zei: {0}. {1}: {2} ({3}). Tot nu toe goed: {4} van {5}. Kijk hoe het gebeurt.",
+ "You said {0}. {1}: {2}. Right so far: {4} of {5}. Watch it happen.": "Jij zei: {0}. {1}: {2}. Tot nu toe goed: {4} van {5}. Kijk hoe het gebeurt.",
  "Rose": "Roos",
  "Drop": "Druppel",
  "Leaf": "Blad",
@@ -1684,5 +1684,13 @@
  "alive": "levend",
  "empty": "leeg",
  "Generation {g}: {n} cells alive.": "Generatie {g}: {n} cellen leven.",
- "Game {0}": "Spel {0}"
+ "Game {0}": "Spel {0}",
+ "Star trail": "Sterrenpad",
+ "Rocket workshop": "Raketwerkplaats",
+ "Meteor flight": "Vlucht tussen meteoren",
+ "AI alignment quiz": "Quiz over samenwerken met AI",
+ "Window melody": "Raammelodie",
+ "2+1 family alignment quiz": "Gezinsquiz 2+1 over samenspel",
+ "Matching pairs": "Zoek de paren",
+ "Flappy Rocket": "Stuiterraket"
 }

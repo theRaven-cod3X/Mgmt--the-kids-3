@@ -1539,8 +1539,6 @@
  "Scroll to pan.": "সরাতে স্ক্রল করো।",
  "it was still changing after {0} generations": "{0} প্রজন্ম পরেও এটা বদলাচ্ছিল",
  "Draw something first, or pick a pattern.": "আগে কিছু আঁকো, বা একটা নকশা বেছে নাও।",
- "You said {0}. {1}: {2} ({3}). Right so far: {4} of {5}. Watch it happen.": "তুমি বলেছিলে {0}। {1}: {2} ({3})। এখন পর্যন্ত ঠিক: {5}-এর মধ্যে {4}। ঘটতে দেখো।",
- "You said {0}. {1}: {2}. Right so far: {4} of {5}. Watch it happen.": "তুমি বলেছিলে {0}। {1}: {2}। এখন পর্যন্ত ঠিক: {5}-এর মধ্যে {4}। ঘটতে দেখো।",
  "Station {0}, the {1}{2}{3}": "স্টেশন {0}, {1}{2}{3}",
  "Station {0}: the {1} {2}": "স্টেশন {0}: {1} {2}",
  "Solved already. Try another way, or another station.": "আগেই সমাধান হয়েছে। অন্য উপায়ে, বা অন্য স্টেশনে চেষ্টা করো।",
@@ -1666,6 +1664,8 @@
  "Pip’s joke book for cats, dogs and their people.": "বিড়াল, কুকুর আর তাদের মানুষদের জন্য Pip-এর কৌতুকের বই।",
  "A small riddle on the books page opens it. That page says whether a copy is ready.": "বইয়ের পাতার একটি ছোট ধাঁধা এটি খোলে। কোনো কপি প্রস্তুত কি না, তাও সেই পাতায় জানা যায়।",
  "Pip’s books, Maya’s and Tayo’s books and the DAO’s book": "Pip-এর বই, Maya আর Tayo-র বই এবং DAO-র বই",
+ "You said {0}. {1}: {2} ({3}). Right so far: {4} of {5}. Watch it happen.": "তুমি বলেছিলে {0}। {1}: {2} ({3})। এখন পর্যন্ত ঠিক: {5}-এর মধ্যে {4}। ঘটতে দেখো।",
+ "You said {0}. {1}: {2}. Right so far: {4} of {5}. Watch it happen.": "তুমি বলেছিলে {0}। {1}: {2}। এখন পর্যন্ত ঠিক: {5}-এর মধ্যে {4}। ঘটতে দেখো।",
  "Rose": "গোলাপ",
  "Drop": "ফোঁটা",
  "Leaf": "পাতা",
@@ -1684,5 +1684,13 @@
  "alive": "জীবিত",
  "empty": "খালি",
  "Generation {g}: {n} cells alive.": "প্রজন্ম {g}: {n}টি কোষ জীবিত।",
- "Game {0}": "খেলা {0}"
+ "Game {0}": "খেলা {0}",
+ "Star trail": "তারার পথ",
+ "Rocket workshop": "রকেট তৈরির কর্মশালা",
+ "Meteor flight": "উল্কার মাঝে উড়ান",
+ "AI alignment quiz": "এআই ও আমাদের মূল্যবোধ নিয়ে কুইজ",
+ "Window melody": "জানালার সুর",
+ "2+1 family alignment quiz": "২+১ পারিবারিক বোঝাপড়ার কুইজ",
+ "Matching pairs": "জোড়া মেলান",
+ "Flappy Rocket": "ডানাওয়ালা রকেট"
 }

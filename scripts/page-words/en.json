@@ -4485,7 +4485,8 @@
  ],
  "Chinese zodiac": [
   "crossroads/journey.js",
-  "crossroads/zodiac-game.js"
+  "crossroads/zodiac-game.js",
+  "shop-adults/catalogue.html"
  ],
  "Star sign": [
   "crossroads/zodiac-game.js"
@@ -5387,7 +5388,8 @@
   "shop-adults/catalogue.js"
  ],
  "Joke book · English PDF": [
-  "playground/pip-books.html"
+  "playground/pip-books.html",
+  "shop-adults/catalogue.js"
  ],
  "Which sign fits?": [
   "playground/pip-books.html"
@@ -6190,12 +6192,6 @@
   "playground/stations.js",
   "playground/teens.js"
  ],
- "You said {0}. {1}: {2} ({3}). Right so far: {4} of {5}. Watch it happen.": [
-  "playground/teens.js"
- ],
- "You said {0}. {1}: {2}. Right so far: {4} of {5}. Watch it happen.": [
-  "playground/teens.js"
- ],
  "Station {0}, the {1}{2}{3}": [
   "playground/teens.js"
  ],
@@ -6746,6 +6742,12 @@
  "Pip’s books, Maya’s and Tayo’s books and the DAO’s book": [
   "crossroads/map.html"
  ],
+ "You said {0}. {1}: {2} ({3}). Right so far: {4} of {5}. Watch it happen.": [
+  "playground/teens.js"
+ ],
+ "You said {0}. {1}: {2}. Right so far: {4} of {5}. Watch it happen.": [
+  "playground/teens.js"
+ ],
  "Rose": [
   "playground/youth-arcade.js"
  ],
@@ -6802,5 +6804,29 @@
  ],
  "Game {0}": [
   "playground/youth-arcade.js"
+ ],
+ "Star trail": [
+  "shop-adults/catalogue.html"
+ ],
+ "Rocket workshop": [
+  "shop-adults/catalogue.html"
+ ],
+ "Meteor flight": [
+  "shop-adults/catalogue.html"
+ ],
+ "AI alignment quiz": [
+  "shop-adults/catalogue.html"
+ ],
+ "Window melody": [
+  "shop-adults/catalogue.html"
+ ],
+ "2+1 family alignment quiz": [
+  "shop-adults/catalogue.html"
+ ],
+ "Matching pairs": [
+  "shop-adults/catalogue.html"
+ ],
+ "Flappy Rocket": [
+  "shop-adults/catalogue.html"
  ]
 }

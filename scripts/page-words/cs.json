@@ -1539,8 +1539,6 @@
  "Scroll to pan.": "Rolováním posouváš.",
  "it was still changing after {0} generations": "po {0} generacích se pořád měnil",
  "Draw something first, or pick a pattern.": "Nejdřív něco nakresli, nebo vyber vzor.",
- "You said {0}. {1}: {2} ({3}). Right so far: {4} of {5}. Watch it happen.": "Řekl jsi: {0}. {1}: {2} ({3}). Zatím správně: {4} z {5}. Podívej se, jak se to stane.",
- "You said {0}. {1}: {2}. Right so far: {4} of {5}. Watch it happen.": "Řekl jsi: {0}. {1}: {2}. Zatím správně: {4} z {5}. Podívej se, jak se to stane.",
  "Station {0}, the {1}{2}{3}": "Zastávka {0}, {1}{2}{3}",
  "Station {0}: the {1} {2}": "Zastávka {0}: {1} {2}",
  "Solved already. Try another way, or another station.": "Už vyřešeno. Zkus to jinak, nebo jinou zastávku.",
@@ -1666,6 +1664,8 @@
  "Pip’s joke book for cats, dogs and their people.": "Pipova kniha vtipů pro kočky, psy a jejich lidi.",
  "A small riddle on the books page opens it. That page says whether a copy is ready.": "Otevře ji malá hádanka na stránce knih. Ta také ukáže, zda je výtisk připravený.",
  "Pip’s books, Maya’s and Tayo’s books and the DAO’s book": "Pipovy knihy, knihy Mayi a Taya a kniha DAO",
+ "You said {0}. {1}: {2} ({3}). Right so far: {4} of {5}. Watch it happen.": "Řekl jsi: {0}. {1}: {2} ({3}). Zatím správně: {4} z {5}. Podívej se, jak se to stane.",
+ "You said {0}. {1}: {2}. Right so far: {4} of {5}. Watch it happen.": "Řekl jsi: {0}. {1}: {2}. Zatím správně: {4} z {5}. Podívej se, jak se to stane.",
  "Rose": "Růže",
  "Drop": "Kapka",
  "Leaf": "List",
@@ -1684,5 +1684,13 @@
  "alive": "živé",
  "empty": "prázdné",
  "Generation {g}: {n} cells alive.": "Generace {g}, živé buňky: {n}.",
- "Game {0}": "Hra {0}"
+ "Game {0}": "Hra {0}",
+ "Star trail": "Hvězdná stezka",
+ "Rocket workshop": "Raketová dílna",
+ "Meteor flight": "Let mezi meteory",
+ "AI alignment quiz": "Kvíz o souhře s AI",
+ "Window melody": "Melodie v oknech",
+ "2+1 family alignment quiz": "Kvíz o rodinné souhře 2+1",
+ "Matching pairs": "Pexeso",
+ "Flappy Rocket": "Hopsající raketa"
 }

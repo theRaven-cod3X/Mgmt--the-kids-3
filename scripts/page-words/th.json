@@ -1539,8 +1539,6 @@
  "Scroll to pan.": "เลื่อนเพื่อเลื่อนดู",
  "it was still changing after {0} generations": "มันยังเปลี่ยนอยู่หลังจาก {0} รุ่น",
  "Draw something first, or pick a pattern.": "วาดอะไรสักอย่างก่อน หรือเลือกรูปแบบ",
- "You said {0}. {1}: {2} ({3}). Right so far: {4} of {5}. Watch it happen.": "เธอบอกว่า {0} {1}: {2} ({3}) ถูกไปแล้ว: {4} จาก {5} ดูมันเกิดขึ้นสิ",
- "You said {0}. {1}: {2}. Right so far: {4} of {5}. Watch it happen.": "เธอบอกว่า {0} {1}: {2} ถูกไปแล้ว: {4} จาก {5} ดูมันเกิดขึ้นสิ",
  "Station {0}, the {1}{2}{3}": "สถานี {0} {1}{2}{3}",
  "Station {0}: the {1} {2}": "สถานี {0}: {1} {2}",
  "Solved already. Try another way, or another station.": "ไขได้แล้ว ลองวิธีอื่น หรือสถานีอื่น",
@@ -1666,6 +1664,8 @@
  "Pip’s joke book for cats, dogs and their people.": "หนังสือเรื่องตลกของ Pip สำหรับแมว สุนัข และเจ้าของ",
  "A small riddle on the books page opens it. That page says whether a copy is ready.": "เปิดได้ด้วยปริศนาเล็ก ๆ ในหน้าหนังสือ หน้านั้นจะบอกด้วยว่ามีฉบับพร้อมอ่านหรือยัง",
  "Pip’s books, Maya’s and Tayo’s books and the DAO’s book": "หนังสือของ Pip หนังสือของ Maya และ Tayo และหนังสือของ DAO",
+ "You said {0}. {1}: {2} ({3}). Right so far: {4} of {5}. Watch it happen.": "เธอบอกว่า {0} {1}: {2} ({3}) ถูกไปแล้ว: {4} จาก {5} ดูมันเกิดขึ้นสิ",
+ "You said {0}. {1}: {2}. Right so far: {4} of {5}. Watch it happen.": "เธอบอกว่า {0} {1}: {2} ถูกไปแล้ว: {4} จาก {5} ดูมันเกิดขึ้นสิ",
  "Rose": "กุหลาบ",
  "Drop": "หยดน้ำ",
  "Leaf": "ใบไม้",
@@ -1684,5 +1684,13 @@
  "alive": "มีชีวิต",
  "empty": "ว่าง",
  "Generation {g}: {n} cells alive.": "รุ่นที่ {g}: เซลล์มีชีวิต {n} เซลล์",
- "Game {0}": "เกมที่ {0}"
+ "Game {0}": "เกมที่ {0}",
+ "Star trail": "เส้นทางดวงดาว",
+ "Rocket workshop": "โรงประกอบจรวด",
+ "Meteor flight": "บินฝ่าดาวตก",
+ "AI alignment quiz": "แบบทดสอบ AI กับคุณค่าของเรา",
+ "Window melody": "ทำนองจากหน้าต่าง",
+ "2+1 family alignment quiz": "แบบทดสอบความเข้ากันของครอบครัว 2+1",
+ "Matching pairs": "จับคู่ภาพ",
+ "Flappy Rocket": "จรวดกระพือปีก"
 }

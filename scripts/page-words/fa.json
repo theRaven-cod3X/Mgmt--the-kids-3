@@ -1539,8 +1539,6 @@
  "Scroll to pan.": "برای جابه‌جایی اسکرول کن.",
  "it was still changing after {0} generations": "بعد از {0} نسل هنوز در حال تغییر بود",
  "Draw something first, or pick a pattern.": "اول چیزی بکش یا یک الگو انتخاب کن.",
- "You said {0}. {1}: {2} ({3}). Right so far: {4} of {5}. Watch it happen.": "گفتی {0}. {1}: {2} ({3}). درست تا اینجا: {4} از {5}. تماشا کن چه می‌شود.",
- "You said {0}. {1}: {2}. Right so far: {4} of {5}. Watch it happen.": "گفتی {0}. {1}: {2}. درست تا اینجا: {4} از {5}. تماشا کن چه می‌شود.",
  "Station {0}, the {1}{2}{3}": "ایستگاه {0}، {1}{2}{3}",
  "Station {0}: the {1} {2}": "ایستگاه {0}: {1} {2}",
  "Solved already. Try another way, or another station.": "قبلاً حل شده. راه دیگر یا ایستگاه دیگری را امتحان کن.",
@@ -1666,6 +1664,8 @@
  "Pip’s joke book for cats, dogs and their people.": "کتاب لطیفهٔ Pip برای گربه‌ها، سگ‌ها و آدم‌هایشان.",
  "A small riddle on the books page opens it. That page says whether a copy is ready.": "یک معمای کوچک در صفحهٔ کتاب‌ها آن را باز می‌کند. همان صفحه می‌گوید نسخه‌ای آماده است یا نه.",
  "Pip’s books, Maya’s and Tayo’s books and the DAO’s book": "کتاب‌های Pip، کتاب‌های Maya و Tayo و کتاب DAO",
+ "You said {0}. {1}: {2} ({3}). Right so far: {4} of {5}. Watch it happen.": "گفتی {0}. {1}: {2} ({3}). درست تا اینجا: {4} از {5}. تماشا کن چه می‌شود.",
+ "You said {0}. {1}: {2}. Right so far: {4} of {5}. Watch it happen.": "گفتی {0}. {1}: {2}. درست تا اینجا: {4} از {5}. تماشا کن چه می‌شود.",
  "Rose": "گل رز",
  "Drop": "قطره",
  "Leaf": "برگ",
@@ -1684,5 +1684,13 @@
  "alive": "زنده",
  "empty": "خالی",
  "Generation {g}: {n} cells alive.": "نسل {g}: {n} سلول زنده.",
- "Game {0}": "بازی {0}"
+ "Game {0}": "بازی {0}",
+ "Star trail": "مسیر ستاره‌ها",
+ "Rocket workshop": "کارگاه موشک‌سازی",
+ "Meteor flight": "پرواز میان شهاب‌ها",
+ "AI alignment quiz": "آزمون هوش مصنوعی و ارزش‌های ما",
+ "Window melody": "آهنگ پنجره‌ها",
+ "2+1 family alignment quiz": "آزمون هماهنگی خانوادهٔ ۲+۱",
+ "Matching pairs": "جفت‌ها را پیدا کن",
+ "Flappy Rocket": "موشک بال‌زن"
 }

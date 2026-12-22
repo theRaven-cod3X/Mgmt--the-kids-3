@@ -1539,8 +1539,6 @@
  "Scroll to pan.": "खिसकाने के लिए स्क्रॉल करो।",
  "it was still changing after {0} generations": "{0} पीढ़ियों के बाद भी यह बदल रहा था",
  "Draw something first, or pick a pattern.": "पहले कुछ बनाओ, या कोई पैटर्न चुनो।",
- "You said {0}. {1}: {2} ({3}). Right so far: {4} of {5}. Watch it happen.": "तुमने कहा {0}। {1}: {2} ({3})। अब तक सही: {5} में से {4}। इसे होते हुए देखो।",
- "You said {0}. {1}: {2}. Right so far: {4} of {5}. Watch it happen.": "तुमने कहा {0}। {1}: {2}। अब तक सही: {5} में से {4}। इसे होते हुए देखो।",
  "Station {0}, the {1}{2}{3}": "पड़ाव {0}, {1}{2}{3}",
  "Station {0}: the {1} {2}": "पड़ाव {0}: {1} {2}",
  "Solved already. Try another way, or another station.": "पहले ही हल हो चुका। कोई और तरीक़ा, या कोई और पड़ाव आज़माओ।",
@@ -1666,6 +1664,8 @@
  "Pip’s joke book for cats, dogs and their people.": "बिल्लियों, कुत्तों और उनके इंसानों के लिए Pip की चुटकुलों की किताब।",
  "A small riddle on the books page opens it. That page says whether a copy is ready.": "किताबों के पन्ने की एक छोटी पहेली इसे खोलती है। वही पन्ना बताता है कि प्रति तैयार है या नहीं।",
  "Pip’s books, Maya’s and Tayo’s books and the DAO’s book": "Pip की किताबें, Maya और Tayo की किताबें और DAO की किताब",
+ "You said {0}. {1}: {2} ({3}). Right so far: {4} of {5}. Watch it happen.": "तुमने कहा {0}। {1}: {2} ({3})। अब तक सही: {5} में से {4}। इसे होते हुए देखो।",
+ "You said {0}. {1}: {2}. Right so far: {4} of {5}. Watch it happen.": "तुमने कहा {0}। {1}: {2}। अब तक सही: {5} में से {4}। इसे होते हुए देखो।",
  "Rose": "गुलाब",
  "Drop": "बूँद",
  "Leaf": "पत्ता",
@@ -1684,5 +1684,13 @@
  "alive": "जीवित",
  "empty": "खाली",
  "Generation {g}: {n} cells alive.": "पीढ़ी {g}: {n} कोशिकाएँ जीवित।",
- "Game {0}": "खेल {0}"
+ "Game {0}": "खेल {0}",
+ "Star trail": "तारों की राह",
+ "Rocket workshop": "रॉकेट कार्यशाला",
+ "Meteor flight": "उल्काओं के बीच उड़ान",
+ "AI alignment quiz": "एआई और हमारे मूल्यों पर क्विज़",
+ "Window melody": "खिड़कियों की धुन",
+ "2+1 family alignment quiz": "2+1 पारिवारिक तालमेल क्विज़",
+ "Matching pairs": "जोड़ियाँ मिलाएँ",
+ "Flappy Rocket": "पंखों वाला रॉकेट"
 }

@@ -1539,8 +1539,6 @@
  "Scroll to pan.": "Rul for at panorere.",
  "it was still changing after {0} generations": "den ændrede sig stadig efter {0} generationer",
  "Draw something first, or pick a pattern.": "Tegn noget først, eller vælg et mønster.",
- "You said {0}. {1}: {2} ({3}). Right so far: {4} of {5}. Watch it happen.": "Du sagde {0}. {1}: {2} ({3}). Rigtige indtil videre: {4} af {5}. Se det ske.",
- "You said {0}. {1}: {2}. Right so far: {4} of {5}. Watch it happen.": "Du sagde {0}. {1}: {2}. Rigtige indtil videre: {4} af {5}. Se det ske.",
  "Station {0}, the {1}{2}{3}": "Station {0}, {1}{2}{3}",
  "Station {0}: the {1} {2}": "Station {0}: {1} {2}",
  "Solved already. Try another way, or another station.": "Allerede løst. Prøv en anden måde eller en anden station.",
@@ -1666,6 +1664,8 @@
  "Pip’s joke book for cats, dogs and their people.": "Pips vittighedsbog for katte, hunde og deres mennesker.",
  "A small riddle on the books page opens it. That page says whether a copy is ready.": "En lille gåde på bogsiden åbner den. Siden fortæller også, om et eksemplar er klar.",
  "Pip’s books, Maya’s and Tayo’s books and the DAO’s book": "Pips bøger, Mayas og Tayos bøger og DAO’ens bog",
+ "You said {0}. {1}: {2} ({3}). Right so far: {4} of {5}. Watch it happen.": "Du sagde {0}. {1}: {2} ({3}). Rigtige indtil videre: {4} af {5}. Se det ske.",
+ "You said {0}. {1}: {2}. Right so far: {4} of {5}. Watch it happen.": "Du sagde {0}. {1}: {2}. Rigtige indtil videre: {4} af {5}. Se det ske.",
  "Rose": "Rose",
  "Drop": "Dråbe",
  "Leaf": "Blad",
@@ -1684,5 +1684,13 @@
  "alive": "levende",
  "empty": "tom",
  "Generation {g}: {n} cells alive.": "Generation {g}: {n} levende celler.",
- "Game {0}": "Spil {0}"
+ "Game {0}": "Spil {0}",
+ "Star trail": "Stjernesti",
+ "Rocket workshop": "Raketværksted",
+ "Meteor flight": "Flyv mellem meteorer",
+ "AI alignment quiz": "Quiz om samspil med AI",
+ "Window melody": "Vinduesmelodi",
+ "2+1 family alignment quiz": "2+1-quiz om samspil i familien",
+ "Matching pairs": "Find par",
+ "Flappy Rocket": "Hopperaket"
 }

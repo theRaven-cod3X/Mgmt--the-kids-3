@@ -1539,8 +1539,6 @@
  "Scroll to pan.": "Прокрути, чтобы двигать.",
  "it was still changing after {0} generations": "она всё ещё менялась после {0} поколений",
  "Draw something first, or pick a pattern.": "Сначала нарисуй что-нибудь или выбери узор.",
- "You said {0}. {1}: {2} ({3}). Right so far: {4} of {5}. Watch it happen.": "Ты сказал: {0}. {1}: {2} ({3}). Верно пока: {4} из {5}. Смотри, что будет.",
- "You said {0}. {1}: {2}. Right so far: {4} of {5}. Watch it happen.": "Ты сказал: {0}. {1}: {2}. Верно пока: {4} из {5}. Смотри, что будет.",
  "Station {0}, the {1}{2}{3}": "Станция {0}, {1}{2}{3}",
  "Station {0}: the {1} {2}": "Станция {0}: {1} {2}",
  "Solved already. Try another way, or another station.": "Уже решено. Попробуй другой способ или другую станцию.",
@@ -1666,6 +1664,8 @@
  "Pip’s joke book for cats, dogs and their people.": "Книга шуток Пипа для кошек, собак и их людей.",
  "A small riddle on the books page opens it. That page says whether a copy is ready.": "Её открывает маленькая загадка на странице книг. Там же видно, готов ли экземпляр.",
  "Pip’s books, Maya’s and Tayo’s books and the DAO’s book": "Книги Пипа, книги Майи и Тайо и книга DAO",
+ "You said {0}. {1}: {2} ({3}). Right so far: {4} of {5}. Watch it happen.": "Ты сказал: {0}. {1}: {2} ({3}). Верно пока: {4} из {5}. Смотри, что будет.",
+ "You said {0}. {1}: {2}. Right so far: {4} of {5}. Watch it happen.": "Ты сказал: {0}. {1}: {2}. Верно пока: {4} из {5}. Смотри, что будет.",
  "Rose": "Роза",
  "Drop": "Капля",
  "Leaf": "Лист",
@@ -1684,5 +1684,13 @@
  "alive": "живая",
  "empty": "пустая",
  "Generation {g}: {n} cells alive.": "Поколение {g}, живых клеток: {n}.",
- "Game {0}": "Игра {0}"
+ "Game {0}": "Игра {0}",
+ "Star trail": "Звёздная тропа",
+ "Rocket workshop": "Ракетная мастерская",
+ "Meteor flight": "Полёт среди метеоров",
+ "AI alignment quiz": "Викторина о взаимодействии с ИИ",
+ "Window melody": "Мелодия в окнах",
+ "2+1 family alignment quiz": "Викторина о семейной гармонии 2+1",
+ "Matching pairs": "Найди пары",
+ "Flappy Rocket": "Прыгучая ракета"
 }
