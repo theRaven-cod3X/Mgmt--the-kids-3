@@ -11,8 +11,8 @@ import { publicKeyFor, addressOf, personalHash, signHash } from '../server/eth.j
 import { createOffice } from '../server/office.js';
 import { createServer } from '../server/server.js';
 import { createSqliteStore } from '../server/storage/sqlite.js';
-import { lineageWeight, loadBookPasses, newPass, passHash, plainPass, RECORD_FORMAT, recordOf } from '../server/book-nfts.js';
-import { BOOKS, CURRENT_BOOKS, editionContent } from '../public/config.js';
+import { lineageWeight, loadBookPasses, newPass, passHash, plainPass, RECORD_FORMAT } from '../server/book-nfts.js';
+import { BOOKS, CURRENT_BOOKS } from '../public/config.js';
 import { BOOK_WORDS } from '../public/book-words.js';
 import { createBookShelf, PIP_BOOKS, PIP_PUZZLE, readerAnswer } from '../server/book-shelf.js';
 
@@ -172,23 +172,6 @@ test('an access code opens its own book, for as many wallets as come, each once'
     const xmas = (await t.generate(ethWallet(), { book: 'pip-christmas' })).body.nft;
     assert.deepEqual(xmas.content, { sha256: BOOKS.find((b) => b.key === 'pip-christmas')?.sha256, pages: 19 });
   } finally { await t.close(); }
-});
-
-test('a revised book is a new edition, and an NFT of the first keeps its own fingerprint', () => {
-  for (const key of ['pip-little', 'pip-christmas', 'pip-pets']) {
-    const book = BOOKS.find((b) => b.key === key);
-    assert.equal(book.edition, '2');
-    assert.deepEqual(editionContent(book, '2'), { sha256: book.sha256, pages: book.pages });
-    assert.deepEqual(editionContent(book, '1'), { sha256: book.earlier[0].sha256, pages: book.earlier[0].pages });
-    assert.notEqual(book.sha256, book.earlier[0].sha256);
-    assert.equal(editionContent(book, '3'), null, 'no such edition, no fingerprint');
-    const mint = { token: 'a'.repeat(16), book: key, edition: '1', parent: null, status: 'waiting', askedAt: '2026-12-01T00:00:00Z', tx: null, mintedAt: null };
-    assert.equal(recordOf(mint, { lineage: [], below: [], contract: null, site: 'https://gameoflife.digital' }).content.sha256, book.earlier[0].sha256);
-  }
-  // The English files people download are the editions the catalogue names.
-  const published = JSON.parse(readFileSync(path.join(ROOT, 'tools/library/published.json'), 'utf8'));
-  for (const [key, file] of [['pip-little', 'The-Little-Book-of-Pip-EN.pdf'], ['pip-christmas', 'Pip-and-the-Not-So-Scary-AI-EN.pdf'], ['pip-pets', 'Pip-for-Cats-and-Dogs-EN.pdf']])
-    assert.equal(published[file], BOOKS.find((b) => b.key === key).sha256, file);
 });
 
 test('branches raise the lineage weight of what they grew from, the original most', async () => {

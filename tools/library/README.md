@@ -6,8 +6,7 @@ For the three numbered books and the adult English Pip copy, use the separate
 Keep originals, drafts and the inventory private. The game database and the Android app do not change.
 The site requests only its existing same-origin URLs. No Firebase client, download token, public bucket,
 redirect or visitor request to Google is involved. Only the exact bytes in [published.json](published.json)
-may reach the kids' site. The list pins 102 downloads: *The Little Book of Pip*, *Pip and the Not-So-Scary AI* and *Pip for Cats and
-Dogs*, each in 32 languages, in cat and in dog. They replace the 33 downloads before them, 33 of the names unchanged. Other books,
+may reach the kids' site. The list pins the 33 previously published downloads in the rewritten history at `14a3b36`. Other books,
 including sketches and translations awaiting review, stay private even if their directory says Pip.
 
 ## Prepare offline
@@ -18,27 +17,25 @@ The importer checks ZIP entries, reads PDFs without executing them, and merges b
 It does not certify content safety. Review translations, contact details, embedded data and rights before
 adding any edition to the public list.
 
-The 102 PDFs come as 34 archives, `books-<number>-<CODE>.zip`, each with one folder `<number>-<CODE>/Pip/`. `CODE` is the language in
-capitals, or `CAT` or `DOG`.
-
 ```sh
 umask 077
-python3 -I tools/library/library.py prepare "$STAGE" "$SOURCE"/books-*.zip
+python3 -I tools/library/library.py prepare "$STAGE" "$SOURCE"/books-*.zip --existing "$OLD_BOOKS"
 python3 -I tools/library/library.py cache "$STAGE" "$FRESH_BOOKS"
 python3 -I tools/library/test_library.py
 PIP_DOWNLOADS="$FRESH_BOOKS" node --test test/library.test.js
 ```
 
-`--existing <directory>` adds the published books directory to an import when its files still match the list.
-The 33 files of the release before this list do not match it. Keep them for a rollback together with the
-release that lists them. To recover them, use a new empty directory outside Git, a fresh full clone, and check
-them with that release's own test. The private upload, restore and cache checks below are still required for release.
+`OLD_BOOKS` is the published books directory from the prior release. To recover it during the transition,
+use a new empty directory outside Git and run these commands from a fresh full clone of the rewritten
+history. Stop unless all 33 files match. This only recovers the import source. The private upload,
+restore and cache checks below are still required for release.
 
 ```sh
 git archive 14a3b36dd2f768b2ae795b19138f90071f159a80 playground/books | tar -x --strip-components=2 -C "${OLD_BOOKS:?Use a fresh private destination}"
+PIP_DOWNLOADS="$OLD_BOOKS" node --test test/library.test.js
 ```
 
-The archive notes and non-PDF folders are excluded.
+Omit `--existing` for incremental private imports. The archive notes and non-PDF folders are excluded.
 The private inventory preserves names for retrieval. Never copy the staging directory to a web root.
 
 ## The bucket
@@ -109,7 +106,7 @@ PIP_DOWNLOADS="$RESTORED_BOOKS" node --test test/library.test.js
 ## Test the book routes locally
 
 Use a development checkout with Node, Caddy, Python and Bash. Set the directory to a
-verified copy of the 102 approved PDFs. The check copies only the verified books into
+verified copy of the 33 approved PDFs. The check copies only the verified books into
 a temporary site, renders the project Caddy configuration (with the Raven editions and
 the DAO shortcut switched on, so every planned host answers) and uses loopback HTTP.
 
@@ -117,7 +114,7 @@ the DAO shortcut switched on, so every planned host answers) and uses loopback H
 PIP_DOWNLOADS="$RESTORED_BOOKS" node --test scripts/check-library-routes.mjs
 ```
 
-Expect 204 matching downloads across the two garden hosts. Every other planned host must
+Expect 66 matching downloads across the two garden hosts. Every other planned host must
 return a missing page or a redirect. The check does not follow redirects or cover
 separate forum and wiki installations. Verify public TLS, the private restore and
 the real site configuration separately before switching production.
@@ -128,6 +125,6 @@ Keep the previous site available until upload, restore and local verification pa
 only the restored directory as `/var/lib/game-library/published/books` on Hostinger. Use root-owned directories
 with mode 0755, regular files with mode 0644 and no other entries. Never give the game or Caddy write access.
 Check the directory again with `PIP_DOWNLOADS` on the VPS. Coordinate the reviewed Caddy configuration and
-release. Check all 102 downloads and verify the other hosts refuse the files. Preserve the previous public
+release. Check all 33 downloads and verify the other hosts refuse the files. Preserve the previous public
 cache and site configuration together for rollback. Removing an asset from the current Git tree does not
 remove historical copies. Do not force-push or rewrite public history.

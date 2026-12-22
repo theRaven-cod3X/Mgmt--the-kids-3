@@ -18,7 +18,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { BINARY, WORDLIST, findSecrets, loadWords, secretFileKind } from './secret-patterns.mjs';
-import { BOOKS, bookFingerprints, DAO_LIVE, WALLETS_SHA256 } from '../public/config.js';
+import { BOOKS, DAO_LIVE, WALLETS_SHA256 } from '../public/config.js';
 
 const REPO = path.resolve(new URL('..', import.meta.url).pathname);
 
@@ -53,7 +53,7 @@ export function scanHistory(log, words) {
 /** The private book drafts (shelf "p") and other books whose exact file is tracked. @param {Map<string, string>} sums file → sha256 */
 export function bookFiles(sums) {
   /** @type {Map<string, { key: string, shelf: string }>} */
-  const byHash = new Map(BOOKS.flatMap((b) => bookFingerprints(b).map((sum) => /** @type {const} */ ([sum, { key: b.key, shelf: b.shelf }]))));
+  const byHash = new Map(BOOKS.filter((b) => b.sha256).map((b) => [/** @type {string} */ (b.sha256), { key: b.key, shelf: b.shelf }]));
   /** @type {string[]} */
   const priv = [];
   /** @type {string[]} */

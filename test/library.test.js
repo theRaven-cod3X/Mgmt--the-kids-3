@@ -20,7 +20,7 @@ test('library uses a dedicated storage target and denies all browser and app req
     assert.match(file, /^[a-zA-Z0-9_-]+\.pdf$/);
     assert.match(hash, /^[a-f0-9]{64}$/);
   }
-  assert.equal(new Set(Object.values(catalogue)).size, 102);
+  assert.equal(new Set(Object.values(catalogue)).size, 33);
 });
 
 test('release includes no source archives, little books or private import data', () => {
