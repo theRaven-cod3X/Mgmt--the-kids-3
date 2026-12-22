@@ -108,7 +108,9 @@ Open http://127.0.0.1:8119 and press Connect once. Keplr lists `dukat-workshop-1
 | The sites get slow | `bash deploy/dukat-node.sh stop`, then `dukat-laptop start` |
 | The server itself is lost | [On a new server](SECRETS.md#on-a-new-server). The chain begins again from your `dukat-carry.json` |
 
-Going back is safe because the two chains share neither a name nor a key.
+Close the tunnel's window before `dukat-laptop start`: both use the same port. Going back is safe because the two chains share neither a name nor a key.
+
+**What was tried.** The day was rehearsed on stand-ins, with the real program and Ubuntu 26.04: the carry file, the comparison, the new chain's first blocks, the tunnel, and the way back. So were saving the secrets and putting them back on a second server. Not tried: the real server, a real laptop's background service, Keplr, and a chain with worlds in it. Carrying worlds has its own tests in the program.
 
 ## The days after
 
