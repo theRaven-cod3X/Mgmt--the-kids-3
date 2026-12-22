@@ -215,8 +215,9 @@ body.support-site { height: auto; overflow-y: visible; }
 body[data-place] #cup-door.cup-cover { isolation: auto; position: static; display: block; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--pl-word); text-align: center; overflow: visible; }
 body[data-place] #cup-door::before, body[data-place] #cup-door::after { content: none; }
 body[data-place] #cup-door .cup-heading { justify-items: center; width: 100%; max-width: none; }
-body[data-place] #cup-door .cup-eyebrow { color: var(--pl-hue); }
+body[data-place] #cup-door .cup-eyebrow { color: color-mix(in srgb, var(--pl-hue) 75%, var(--pl-word)); }
 body[data-place] #cup-door #cup-age { margin: 20px auto 16px; color: var(--pl-quiet); }
 body[data-place] #cup-enter { min-height: 56px; padding: 10px 26px 14px; border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-go); color: var(--pl-deep); box-shadow: inset 0 -5px 0 var(--pl-go-edge); font: 850 1.08rem/1.2 Nunito, system-ui, sans-serif; }
 body[data-place] #cup-enter:focus-visible { outline: 3px solid currentColor; outline-offset: -7px; }
 body[data-place] #cup-door .cup-pip { display: block; width: min(56%, 230px); height: auto; margin: 26px auto 0; }
+#cup-community { font-size: min(1em, 4.6vw); }

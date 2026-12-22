@@ -1359,8 +1359,8 @@ function status(route) {
 
 // A same-page language link does not fire hashchange. Open the list even when the
 // visitor is still on the first suggestion or has already selected a group.
-/** @param {Event} event */
-function reopenLanguages(event) {
+/** @param {Event} event @param {boolean} [browse] open at every group; otherwise at the few suggested languages */
+function reopenLanguages(event, browse = true) {
   if (event instanceof MouseEvent && (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
   // Let a returning visitor choose or cancel without leaving their page. This also
   // avoids a hash change, which would settle an active world or discard practice.
@@ -1376,7 +1376,7 @@ function reopenLanguages(event) {
       leave(dialog);
       languageButton()?.focus({ preventScroll: true });
     }, { once: true });
-    const picker = languagePicker({ firstRun: false, calm, choose: code => {
+    const picker = languagePicker({ firstRun: false, suggested: !browse, calm, choose: code => {
       dialog.close();
       chooseLanguage(code);
     } });
@@ -1467,6 +1467,8 @@ function chrome(route) {
       el('a', { href: '#language', text: t('All languages'), onclick: reopenLanguages }),
     ]),
   ]));
+  // On a phone the languages are the next screen, not a small window over the page: the suggested ones first.
+  /** @type {HTMLElement} */ (languageMenu.querySelector('summary')).onclick = (event) => { if (matchMedia('(max-width: 720px), (max-height: 480px)').matches) reopenLanguages(event, false); };
   const help = el('button', { class: 'theme help', type: 'button', 'aria-label': t('Help: a short tour of this page'), 'data-tip': t(handbookText('corner.help')), text: '?', onclick: () => { shutMenus(); runTour(route); } });
   const tune = el('button', { class: 'theme tune', type: 'button', 'aria-label': t('Settings'), 'data-tip': t(handbookText('corner.settings')), html: TUNE_ICON, onclick: () => { shutMenus(); openSettings(); } });
   for (const [node, key] of /** @type {[HTMLElement, string][]} */ ([[themeButton, 'theme'], [soundButton, 'music'], [languageMenu.querySelector('summary'), 'language']])) { node.removeAttribute('title'); node.setAttribute('data-tip', t(handbookText('corner.' + key))); }
@@ -2164,7 +2166,7 @@ const pages = {
       if (currentRoute() === 'stations' && grid.isConnected && mine === store.current()) paint(mine.stickers);
     });
     return column([
-      kicker(t('Pip’s games')), el('h1', { text: t('Pip’s twelve stations') }),
+      kicker(t('Pip’s games')), el('h1', { text: t('Pip’s twelve stations') }), el('div', { class: 'pl-land', 'aria-hidden': 'true' }),
       el('p', { class: 'season' }, seasonWords()),
       el('p', { text: t('Pip’s journey has twelve stations, one for each animal of the zodiac. Each station has a challenge for a world. The worlds you make earn the stickers.') }),
       track,
@@ -3336,10 +3338,8 @@ const pages = {
       me ? arrow('next', t('My hero'), () => go('hero'), { ready: true, where: t('Who is your hero, and why?') }) : arrow('next', t('New game'), newGame, { ready: true }),
     ]);
     return column([
-      el('div', { class: 'heroes-head' }, [
-        el('div', { class: 'heroes-pip', html: pipFace(t('Pip, a little ghost with antennae'), '#FFFFFF'), 'aria-hidden': 'true' }),
-        el('div', {}, [el('h1', { text: t('Unsung Heroes') }), el('p', { text: t('This game is made to reach them. Pip keeps a heart for each one.') })]),
-      ]),
+      el('h1', { text: t('Unsung Heroes') }), el('div', { class: 'pl-land', 'aria-hidden': 'true' }),
+      el('p', { class: 'heroes-lead', text: t('This game is made to reach them. Pip keeps a heart for each one.') }),
       el('ol', { class: 'hero-list' }, rows),
       el('div', { class: 'heroes-links' }, [
         link(t('Credits'), '#credits'), el('span', { text: t('Reached: {n} of {m}', { n: reached, m: living.length }) }),
@@ -4664,6 +4664,7 @@ function render() {
     queueMicrotask(() => { if (page.isConnected && store.current() === me && !youngDoor) welcomePlayer(me); });
   }
   view.className = 'view-' + route + (SCENES.has(route) ? ' scene' : ' long');
+  document.body.dataset.place = route === 'friends' ? 'heroes' : 'village'; // the land and the colours of the room (lands.css)
   if (keep && !(document.activeElement instanceof HTMLElement && document.activeElement.isConnected && document.activeElement !== document.body)) {
     const again = document.querySelector(`[data-focus="${CSS.escape(keep)}"]`);
     if (again instanceof HTMLElement) again.focus({ preventScroll: true });

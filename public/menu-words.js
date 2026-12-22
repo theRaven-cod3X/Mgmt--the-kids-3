@@ -1,0 +1,41 @@
+// The names in the menu that no other page had translated yet. Only i18n.js reads this file.
+const labels = /** @type {const} */ (['Ask Pip together', 'Treasury', 'Tokenomics', 'Pip’s office', 'Book codes', 'Project guides', 'Support']);
+/** @type {Record<string, string[]>} */
+const lines = {
+  de: ['Pip gemeinsam fragen', 'Schatzkammer', 'Tokenomik', 'Pips Büro', 'Buchcodes', 'Projektleitfäden', 'Unterstützen'],
+  nl: ['Samen aan Pip vragen', 'Schatkist', 'Tokenomics', 'Pips kantoor', 'Boekcodes', 'Projectgidsen', 'Steunen'],
+  da: ['Spørg Pip sammen', 'Skatkammer', 'Tokenomi', 'Pips kontor', 'Bogkoder', 'Projektguider', 'Støt os'],
+  sv: ['Fråga Pip tillsammans', 'Skattkammare', 'Tokenekonomi', 'Pips kontor', 'Bokkoder', 'Projektguider', 'Stöd oss'],
+  no: ['Spør Pip sammen', 'Skattkammer', 'Tokenøkonomi', 'Pips kontor', 'Bokkoder', 'Prosjektguider', 'Støtt oss'],
+  fi: ['Kysytään yhdessä Pipiltä', 'Kassa', 'Token-talous', 'Pipin toimisto', 'Kirjakoodit', 'Projektioppaat', 'Tue meitä'],
+  cs: ['Zeptejte se Pipa společně', 'Pokladna', 'Tokenomika', 'Pipova kancelář', 'Kódy knih', 'Průvodci projektem', 'Podpora'],
+  sk: ['Opýtajte sa Pipa spolu', 'Pokladnica', 'Tokenomika', 'Pipova kancelária', 'Kódy kníh', 'Sprievodcovia projektom', 'Podpora'],
+  pl: ['Zapytajcie Pipa razem', 'Skarbiec', 'Tokenomika', 'Biuro Pipa', 'Kody książek', 'Przewodniki po projekcie', 'Wsparcie'],
+  uk: ['Запитайте Піпа разом', 'Скарбниця', 'Токеноміка', 'Офіс Піпа', 'Коди книг', 'Путівники проєктом', 'Підтримка'],
+  ru: ['Спросите Пипа вместе', 'Казна', 'Токеномика', 'Офис Пипа', 'Коды книг', 'Путеводители по проекту', 'Поддержка'],
+  hu: ['Kérdezzétek Pipet együtt', 'Kincstár', 'Tokenomika', 'Pip irodája', 'Könyvkódok', 'Projektútmutatók', 'Támogatás'],
+  ro: ['Întrebați-l pe Pip împreună', 'Trezorerie', 'Tokenomică', 'Biroul lui Pip', 'Coduri de carte', 'Ghidurile proiectului', 'Susținere'],
+  el: ['Ρωτήστε τον Πιπ μαζί', 'Ταμείο', 'Οικονομία του νομίσματος', 'Το γραφείο του Πιπ', 'Κωδικοί βιβλίων', 'Οδηγοί του έργου', 'Στήριξη'],
+  tr: ['Pip’e birlikte sorun', 'Hazine', 'Token ekonomisi', 'Pip’in ofisi', 'Kitap kodları', 'Proje rehberleri', 'Destek'],
+  es: ['Preguntar a Pip juntos', 'Tesorería', 'Tokenomía', 'La oficina de Pip', 'Códigos de libros', 'Guías del proyecto', 'Apoyar'],
+  fr: ['Demander à Pip ensemble', 'Trésorerie', 'Tokénomique', 'Le bureau de Pip', 'Codes des livres', 'Guides du projet', 'Soutenir'],
+  it: ['Chiedere a Pip insieme', 'Tesoreria', 'Tokenomica', 'L’ufficio di Pip', 'Codici dei libri', 'Guide del progetto', 'Sostegno'],
+  pt: ['Perguntar ao Pip juntos', 'Tesouraria', 'Tokenomia', 'O escritório do Pip', 'Códigos dos livros', 'Guias do projeto', 'Apoiar'],
+  zh: ['一起问 Pip', '金库', '代币经济', 'Pip 的办公室', '图书代码', '项目指南', '支持'],
+  ja: ['いっしょに Pip に聞く', '金庫', 'トークノミクス', 'Pip のオフィス', '本のコード', 'プロジェクトガイド', '応援'],
+  ko: ['함께 Pip에게 묻기', '금고', '토큰 경제', 'Pip의 사무실', '책 코드', '프로젝트 안내서', '후원'],
+  ar: ['اسألوا Pip معًا', 'الخزينة', 'اقتصاد العملة', 'مكتب Pip', 'رموز الكتب', 'أدلة المشروع', 'الدعم'],
+  he: ['שואלים את Pip יחד', 'האוצר', 'כלכלת המטבע', 'המשרד של Pip', 'קודים של ספרים', 'מדריכי הפרויקט', 'תמיכה'],
+  fa: ['با هم از Pip بپرسید', 'خزانه', 'اقتصاد توکن', 'دفتر Pip', 'کدهای کتاب', 'راهنماهای پروژه', 'حمایت'],
+  ur: ['مل کر Pip سے پوچھیں', 'خزانہ', 'ٹوکن کی معیشت', 'Pip کا دفتر', 'کتابوں کے کوڈ', 'منصوبے کی رہنما کتابیں', 'تعاون'],
+  hi: ['साथ मिलकर Pip से पूछें', 'खज़ाना', 'टोकन अर्थव्यवस्था', 'Pip का दफ़्तर', 'किताबों के कोड', 'प्रोजेक्ट गाइड', 'सहयोग'],
+  bn: ['একসঙ্গে Pip-কে জিজ্ঞাসা করুন', 'কোষাগার', 'টোকেন অর্থনীতি', 'Pip-এর অফিস', 'বইয়ের কোড', 'প্রকল্প নির্দেশিকা', 'সহায়তা'],
+  th: ['ถาม Pip ด้วยกัน', 'คลัง', 'เศรษฐศาสตร์โทเคน', 'สำนักงานของ Pip', 'รหัสหนังสือ', 'คู่มือโครงการ', 'สนับสนุน'],
+  vi: ['Cùng hỏi Pip', 'Kho bạc', 'Kinh tế token', 'Văn phòng của Pip', 'Mã sách', 'Hướng dẫn dự án', 'Ủng hộ'],
+  id: ['Bertanya kepada Pip bersama', 'Perbendaharaan', 'Tokenomik', 'Kantor Pip', 'Kode buku', 'Panduan proyek', 'Dukungan'],
+  ms: ['Tanya Pip bersama-sama', 'Perbendaharaan', 'Tokenomik', 'Pejabat Pip', 'Kod buku', 'Panduan projek', 'Sokongan'],
+  sw: ['Muulizeni Pip pamoja', 'Hazina', 'Uchumi wa tokeni', 'Ofisi ya Pip', 'Misimbo ya vitabu', 'Miongozo ya mradi', 'Msaada'],
+  tl: ['Sama-samang magtanong kay Pip', 'Kaban ng yaman', 'Tokenomics', 'Opisina ni Pip', 'Mga code ng aklat', 'Mga gabay sa proyekto', 'Suporta'],
+};
+/** @type {Record<string, Record<string, string>>} */
+export const menuWords = Object.fromEntries(Object.entries(lines).map(([code, words]) => [code, Object.fromEntries(labels.map((label, i) => [label, words[i]]))]));

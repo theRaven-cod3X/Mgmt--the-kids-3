@@ -1798,5 +1798,12 @@ export const words = {
  "Your life that survived": "زندگی زنده‌ماندهٔ تو",
  "I hold more squares, but too much of your life survived. You win.": "خانه‌های من بیشترند، اما زیادی از زندگی تو زنده ماند. تو بردی.",
  "Your prophecy was right and mine was wrong. You win.": "پیشگویی تو درست بود و مال من نه. تو بردی.",
- "My prophecy was right and yours was wrong. I win.": "پیشگویی من درست بود و مال تو نه. من بردم."
+ "My prophecy was right and yours was wrong. I win.": "پیشگویی من درست بود و مال تو نه. من بردم.",
+ "Ask Pip together": "با هم از Pip بپرسید",
+ "Treasury": "خزانه",
+ "Tokenomics": "اقتصاد توکن",
+ "Pip’s office": "دفتر Pip",
+ "Book codes": "کدهای کتاب",
+ "Project guides": "راهنماهای پروژه",
+ "Support": "حمایت"
 };

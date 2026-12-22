@@ -114,7 +114,8 @@ const views = (kind, topics) => {
     : `<details class="views">
   <summary>${title}</summary>`;
   return `${trigger}
-  <div class="views-panel"${topics ? ' id="reading-views" popover="auto"' : ''}>
+  <div class="views-panel"${topics ? ' id="reading-views" popover="auto"' : ''}>${topics ? `
+    <button type="button" class="views-close" popovertarget="reading-views" popovertargetaction="hide" aria-label="Close"><span aria-hidden="true">✕</span></button>` : ''}
     <h2>Who’s looking?</h2>
     <p>These pages are for adults, 18 and over. Switch the view, and Pip takes you to the matching page:</p>
     <ul>
@@ -175,7 +176,7 @@ ${preview(p)}
       <a class="views-large" href="https://crypto.gameoflife.digital/roadmap.html" rel="noreferrer">Roadmap</a>
       </nav>
     </details>
-    ${siteMenu('community')}
+    ${siteMenu('community', false, 'patrons.html')}
   </header>
   <nav class="p-crumbs" aria-label="You are here"><ol><li><a href="community.html">💬 Community</a></li>${p.crumbs ? `<li><a href="patrons.html">🏛️ The patrons</a></li><li><span aria-current="page">${esc(p.crumbs)}</span></li>` : '<li><span aria-current="page">🏛️ The patrons</span></li>'}</ol></nav>
 ${p.body}
@@ -309,7 +310,7 @@ ${preview(p)}
       <a class="views-large" href="https://crypto.gameoflife.digital/roadmap.html" rel="noreferrer">Roadmap</a>
       </nav>
     </details>
-    ${siteMenu('community')}
+    ${siteMenu('community', false, 'senate.html')}
   </header>
   <div id="senate-main">
 ${p.body}

@@ -1798,5 +1798,12 @@ export const words = {
  "Your life that survived": "Tvoj život, ktorý prežil",
  "I hold more squares, but too much of your life survived. You win.": "Držím viac štvorčekov, ale prežilo príliš veľa z tvojho života. Vyhrávaš.",
  "Your prophecy was right and mine was wrong. You win.": "Tvoje proroctvo bolo správne a moje nie. Vyhrávaš.",
- "My prophecy was right and yours was wrong. I win.": "Moje proroctvo bolo správne a tvoje nie. Vyhrávam."
+ "My prophecy was right and yours was wrong. I win.": "Moje proroctvo bolo správne a tvoje nie. Vyhrávam.",
+ "Ask Pip together": "Opýtajte sa Pipa spolu",
+ "Treasury": "Pokladnica",
+ "Tokenomics": "Tokenomika",
+ "Pip’s office": "Pipova kancelária",
+ "Book codes": "Kódy kníh",
+ "Project guides": "Sprievodcovia projektom",
+ "Support": "Podpora"
 };

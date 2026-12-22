@@ -1798,5 +1798,12 @@ export const words = {
  "Your life that survived": "살아남은 내 생명",
  "I hold more squares, but too much of your life survived. You win.": "칸은 내가 더 많지만 네 생명이 너무 많이 살아남았어. 네가 이겼어.",
  "Your prophecy was right and mine was wrong. You win.": "네 예언은 맞았고 내 예언은 틀렸어. 네가 이겼어.",
- "My prophecy was right and yours was wrong. I win.": "내 예언은 맞았고 네 예언은 틀렸어. 내가 이겼어."
+ "My prophecy was right and yours was wrong. I win.": "내 예언은 맞았고 네 예언은 틀렸어. 내가 이겼어.",
+ "Ask Pip together": "함께 Pip에게 묻기",
+ "Treasury": "금고",
+ "Tokenomics": "토큰 경제",
+ "Pip’s office": "Pip의 사무실",
+ "Book codes": "책 코드",
+ "Project guides": "프로젝트 안내서",
+ "Support": "후원"
 };
