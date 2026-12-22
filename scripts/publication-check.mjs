@@ -20,6 +20,12 @@ export const unsafeText = text => referral.test(text) || personal.test(text) || 
 /** @param {string[]} args */
 const git = args => execFileSync('git', args, { stdio: ['ignore', 'pipe', 'ignore'], encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).trim();
 
+/** @param {string} commit */
+const present = commit => {
+  if (!sha.test(commit) || commit === empty) return false;
+  try { git(['cat-file', '-e', commit + '^{commit}']); return true; } catch { return false; }
+};
+
 // Before the first commit, inspect Git's effective settings locally without printing either identity.
 function identity() {
   const valid = ['GIT_AUTHOR_IDENT', 'GIT_COMMITTER_IDENT'].every(key => {
@@ -154,7 +160,12 @@ async function github(repo) {
 async function event() {
   const data = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH || '', 'utf8'));
   const kind = process.env.GITHUB_EVENT_NAME;
-  if (kind === 'push') return history(range(data.before, data.after, data.repository.default_branch, data.ref));
+  if (kind === 'push') {
+    // A force push names a 'before' commit that no branch holds any more, so it is not in the checkout. Then audit
+    // everything the branch adds to the default branch instead: more than the push, never less.
+    const before = data.forced || !present(data.before) ? empty : data.before;
+    return history(range(before, data.after, data.repository.default_branch, data.ref));
+  }
   const pr = data.pull_request;
   if (!pr && !data.issue?.pull_request) throw new Error('missing PR');
   if ([pr?.title, pr?.body, data.review?.body, data.comment?.body].some(s => s && unsafeText(s))) {
