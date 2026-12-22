@@ -1,16 +1,3 @@
-/* Pip comes in over the city. Keep the sky calm behind text in both colour themes. */
-.page:has(:is(.view-home,.view-friends,.view-games,.view-credits,.view-finale,.first-language)) > .top { background: #101432; color: #fffbf6; border-bottom: 1px solid #bbb3ff30; }
-.page:has(:is(.view-home,.view-friends,.view-games,.view-credits,.view-finale,.first-language)) .brand { color: #fffbf6; }
-.page:has(:is(.view-home,.view-friends,.view-games,.view-credits,.view-finale,.first-language)) .brand .name { font-weight: 750; }
-.page:has(:is(.view-home,.view-friends,.view-games,.view-credits,.view-finale,.first-language)) #user .theme {
-  background: #ffffff0d; color: #f4f3ff; border-color: #757cab80;
-}
-.page:has(:is(.view-home,.view-friends,.view-games,.view-credits,.view-finale,.first-language)) #user .theme:is(:hover,[aria-expanded=true]) { border-color: #ffe3a3; color: #ffe3a3; }
-.page:has(:is(.view-home,.view-friends,.view-games,.view-credits,.view-finale,.first-language)) #user .listen svg { color: #ffd684; }
-.page:has(:is(.view-home,.view-friends,.view-games,.view-credits,.view-finale,.first-language)) #user .listen[aria-pressed=true] { background: #4e387e; border-color: #ffd684; }
-.page:has(:is(.view-home,.view-friends,.view-games,.view-credits,.view-finale,.first-language)) .top :is(.brand,#user button):focus-visible { outline-color: #ffdf97; }
-.page:has(:is(.view-home,.view-friends,.view-games,.view-credits,.view-finale,.first-language)) .top .brand .status { color: #d3d4f0; }
-
 /* Follow Pip along the same trail in the film and when making a player. */
 .journey { position: relative; align-items: center; padding-block: 9px; }
 .journey-pip {

@@ -73,7 +73,7 @@ body.codes-body { height: auto; min-height: 100%; overflow: visible; }
 @media (max-width: 430px), (max-height: 640px) {
   #books #read { padding: 16px; gap: 8px; }
 }
-#books #read :is(a, button, input, select):focus-visible, #read-action a:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
+#books #read :is(a, button, input, select):focus-visible, #read-action a:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
 .codes .small { font-size: 14px; }
 /* the book NFTs: the shelves, and the card that asks for a pass code and MetaMask */
 .codes .shelf { margin: 10px 0 -6px; font-family: var(--title, 'Fredoka', Nunito, sans-serif); font-size: 22px; }
@@ -193,3 +193,10 @@ body.codes-body:has(#community) { padding-bottom: max(1.5rem, env(safe-area-inse
 .community-tally div { background: var(--sand); border-radius: .8rem; padding: .5rem .7rem; min-width: 0; }
 .community-tally dt { font-size: .85rem; color: var(--soft); }
 .community-tally dd { margin: 0; font: 800 clamp(1.1rem, 4vw, 1.35rem)/1.2 Nunito, system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------- Titles in the middle (Pip's lands, lands.css) ---------- */
+body[data-place] #neighbors a { background: var(--pl-well); }
+body[data-place] .community-demo .actions .btn { background: var(--pl-well); }
+@media (min-width: 900px) {
+  body[data-place] .codes-head p { text-align: center; margin-inline: auto; }
+}

@@ -2,8 +2,6 @@
 #view .column.rank-page { max-width: 860px; gap: 16px; }
 .rank-page .tabs { gap: 7px; }
 .rank-page .tabs .person { padding-inline: 14px; min-height: 46px; }
-.games-heading { flex-wrap: wrap; }
-.games-heading > div { flex: 1 1 180px; }
 .games-ranks, .launch-flappy, .rank-hub :is(.rank-cycle,.rank-play,.rank-picker,.rank-scopes button) {
   font: inherit; font-weight: 750; cursor: pointer; min-width: 0; min-height: 46px;
   padding: .56em .8em; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink);
@@ -80,7 +78,6 @@
   .rank-hub { gap: 8px; }
   .games-special { grid-template-columns: minmax(0,1fr); margin: 14px 0; gap: 12px; }
   .games-ranks { font-size: .94em; padding-inline: .7em; }
-  .games-heading > div { flex-basis: 145px; }
   .rank-jet { width: 48px; height: 58px; }
   .launch-flappy { gap: 12px; padding: 9px 14px; }
   .rank-hero { gap: 12px; padding: 14px; }

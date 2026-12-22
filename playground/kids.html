@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="night.css">
 <link rel="icon" href="wolf.svg" type="image/svg+xml">
 </head>
-<body class="kids vn-night rv">
+<body class="kids vn-night rv" data-place="garden" data-page="garden">
 <main class="page play-page">
   <div class="play-intro tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:items-center tw:lg:gap-8">
     <header class="top">
@@ -37,6 +37,7 @@
       <p class="vn-note">Pip the Bot is here to help.</p>
     </div>
   </div>
+  <div class="pl-land" aria-hidden="true"></div>
   <section class="welcome welcome-back" id="welcome-back" aria-labelledby="back-title" hidden>
     <canvas class="kept-picture" id="back-picture" width="96" height="96" aria-hidden="true"></canvas>
     <div class="welcome-words">
@@ -45,20 +46,6 @@
       <p class="kept-facts" id="back-facts"></p>
     </div>
     <button class="btn go" id="play-on" type="button" aria-describedby="back-title">Play</button>
-  </section>
-  <section class="welcome garden-welcome" aria-labelledby="welcome-title">
-    <div class="welcome-demo" id="welcome-demo" aria-hidden="true">
-      <figure><span id="demo-plant"></span><figcaption>1 · Plant</figcaption></figure>
-      <span class="welcome-arrow">→</span>
-      <figure><span id="demo-wake"></span><figcaption>2 · Wake</figcaption></figure>
-      <span class="welcome-arrow">→</span>
-      <figure><span id="demo-grow"></span><figcaption>3 · Grow</figcaption></figure>
-    </div>
-    <div class="welcome-words">
-      <h2 id="welcome-title">Plant a little animal.</h2>
-      <p>Wake it up and watch your world grow.</p>
-      <div class="quick-seeds" id="quick-seeds" role="group" aria-label="Plant an animal now"></div>
-    </div>
   </section>
   <div class="play-pair tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:items-start tw:gap-6 tw:lg:gap-8">
     <section class="toy-desk tw:min-w-0" aria-label="Plant and grow">
@@ -99,6 +86,21 @@
       <ul class="stickers tw:grid tw:grid-cols-4 tw:sm:grid-cols-6 tw:gap-3" id="stickers" aria-labelledby="stickers-title"></ul>
     </div>
   </div>
+  <!-- The board comes first; the short lesson waits under it. -->
+  <section class="welcome garden-welcome" aria-labelledby="welcome-title">
+    <div class="welcome-demo" id="welcome-demo" aria-hidden="true">
+      <figure><span id="demo-plant"></span><figcaption>1 · Plant</figcaption></figure>
+      <span class="welcome-arrow">→</span>
+      <figure><span id="demo-wake"></span><figcaption>2 · Wake</figcaption></figure>
+      <span class="welcome-arrow">→</span>
+      <figure><span id="demo-grow"></span><figcaption>3 · Grow</figcaption></figure>
+    </div>
+    <div class="welcome-words">
+      <h2 id="welcome-title">Plant a little animal.</h2>
+      <p>Wake it up and watch your world grow.</p>
+      <div class="quick-seeds" id="quick-seeds" role="group" aria-label="Plant an animal now"></div>
+    </div>
+  </section>
   <div class="play-pair tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:items-start tw:gap-6 tw:lg:gap-8">
     <div class="tw:min-w-0">
       <div class="toy-row">

@@ -104,6 +104,8 @@ export function senateLinks(key, open = COMMUNITY_OPEN) {
 export const english = (text, values = {}) => text.replace(/\{(\w+)\}/g, (_, name) => String(values[name]));
 
 const W = SENATE_WORDS;
+/** The land under the title, a picture for the eyes only. */
+const LAND = h('div', { class: 'pl-land', 'aria-hidden': 'true' });
 /** @param {string} href @param {string} text @param {string} [cls] */
 const a = (href, text, cls) => h('a', { href, class: cls, rel: /^https:/.test(href) ? 'noreferrer' : undefined }, text);
 
@@ -133,6 +135,7 @@ export function senateParts(say = english, open = COMMUNITY_OPEN) {
     crumbs(say, null),
     h('p', { class: 'p-kicker' }, say(W.count, { n: SEATS.length })),
     h('h1', {}, say(W.senate)),
+    LAND,
     h('p', { class: 'soft' }, say(W.lead)),
     h('p', { class: 'soft' }, say(W.decides)),
     h('section', { class: 'p-box', 'aria-labelledby': 'founding-title' },
@@ -162,6 +165,7 @@ export function senatorParts(key, say = english, open = COMMUNITY_OPEN) {
       h('span', { class: 'p-medal big', 'aria-hidden': 'true' }, ROOMS[key].icon),
       h('div', {}, h('h1', {}, say(seat.name)), h('p', { class: 'p-title' }, say(W.senator)),
         h('p', { class: 'p-seat' }, say(W.open), seat.patron ? ` · ${say(W.patron, { name: seat.patron })}` : ''))),
+    LAND,
     h('section', { class: 'p-box', 'aria-labelledby': 'holder-title' },
       h('h2', { id: 'holder-title' }, say(W.holder)),
       h('p', {}, say(W.nobody))),

@@ -340,3 +340,9 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - `public/i18n.js` is still the only place to edit the game's sentences, but browsers no longer download it. Run `node scripts/language-files.mjs` after a change (a test checks it); pages import `t` and `plain` from `speak.js`.
 - `loadLanguage()` must finish before `setLanguage()`; menus use `switchLanguage()`. The film's last chapter and Pip's own questions need every language at once, so they read the small `spoken.js`.
 - The offline copy keeps only languages that were used on the device. Offline, a language never used before cannot be chosen.
+## Pip's lands on every site (22 Dec 2026)
+- Every page names a place with `data-place` on `<body>` (mars, garden, workshop, shop, books, ideas, music, heroes, nightsky, village, temple) and puts `<div class="pl-land" aria-hidden="true"></div>` right after its title. The place gives the picture and all the colours, so night, cream and Christmas need no rules of their own.
+- Edit `scripts/lands.css` (the look) and the `PLACES` table in `scripts/lands.mjs` (the palettes), then run `node scripts/lands.mjs` and `node scripts/themes.mjs`. They write the marked part of both `shell.css` copies, all of `public/lands.css`, and the snowy lands in the christmas.css files. `tools/lands.py` draws the pictures (`brand/lands/`), one pixel for one square. test/lands.test.js checks the copies and that words reach 4.5:1 on every surface.
+- Page parts use only `var(--pl-*)`. The older names (`--rv-*`, and `--marble`, `--ink`, `--sea` in the game) now take their values from them.
+- `clip-path: var(--pl-steps)` cuts an outer focus ring away. Anything cut in steps needs its outline inside (`outline-offset: -6px`).
+- The team colours, the film and the boards inside the games did not change. The raven/ pages and the live forum and wiki themes in `deploy/` keep the look they had.

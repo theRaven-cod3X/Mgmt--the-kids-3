@@ -37,7 +37,7 @@ const page = ({ name, title, description, collection, gallery, body }) => `<!doc
 <link rel="stylesheet" href="cream.css">
 </head>
 <!-- Written by node scripts/heroes.mjs from heroes.js: do not edit by hand. -->
-<body class="journey heroes${collection === 'heroes' ? (gallery ? ' h-gallery' : ' h-reader') : ''} rv vn-night">
+<body class="journey heroes${collection === 'heroes' ? (gallery ? ' h-gallery' : ' h-reader') : ''} rv vn-night" data-place="${gallery || name === 'muses.html' ? 'heroes' : 'nightsky'}" data-page="${gallery || name === 'muses.html' ? 'heroes' : 'dedication'}">
 <div class="j-page j-single">
   <main class="j-main">
 ${body}
@@ -76,6 +76,7 @@ PAGES['heroes.html'] = page({
   body: `    <header class="j-top">
       <p class="h-kicker">Seven dedications ${constellation()}</p>
       <h1>Unsung Heroes</h1>
+      <div class="pl-land" aria-hidden="true"></div>
       <p class="lead">${esc(LEAD)}</p>
       <a class="h-start" href="hero-${HEROES[0].key}.html">Read in order <span aria-hidden="true">→</span></a>
     </header>
@@ -127,6 +128,7 @@ PAGES['muses.html'] = page({
   body: `    <header class="j-top">
       <p class="h-kicker">Who inspires the game</p>
       <h1>The muses</h1>
+      <div class="pl-land" aria-hidden="true"></div>
       <p class="lead">Meet the people, stories and places that gave the maker of PIP THE BOT LLM the idea for the game.</p>
     </header>
     <ol class="h-grid">

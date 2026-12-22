@@ -142,9 +142,10 @@ const patronPage = (p) => `<!doctype html>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="views.css">
 <link rel="stylesheet" href="demo.css">
+<link rel="stylesheet" href="lands.css">
 </head>
 <!-- Written by node scripts/community-demo.mjs from public/patrons.js and public/governance.js: do not edit by hand. -->
-<body class="demo-body">
+<body class="demo-body" data-place="temple" data-page="patrons">
 <main class="demo patrons">
   <header class="demo-top">
     <a class="demo-brand" href="./"><img src="wolf.svg" alt="" width="40" height="40"> PIP the Bot LLM</a>
@@ -180,6 +181,7 @@ const patronIndex = () => patronPage({
   description: `The patrons of the DAO's Senate: ${withPatron.length} figures of the old Greek stories, each watching over a field of human life, each with a page of its own and a letter from the Raven.`,
   body: `  <p class="p-kicker">The Senate’s 27 seats</p>
   <h1>The patrons</h1>
+  <div class="pl-land" aria-hidden="true"></div>
   <p class="soft">Each seat of the Senate stands for a field of human life. Where a figure of the old stories truly fits, the Charter gives the seat a patron: ${withPatron.length} of the 27 have one. The others stay without, on purpose, until a fitting story is found; the seat for faiths and beliefs has none because it stands for every faith and for none.</p>
   <ol class="p-grid">
 ${withPatron.map((seat) => `    <li><a class="p-card" href="patron-${seat.key}.html"><span class="p-medal" aria-hidden="true">${PATRONS[seat.key].icon}</span><b>${esc(seat.patron || '')}</b><small>${esc(PATRONS[seat.key].title)}</small><span class="p-seat">${esc(seat.name)}</span></a></li>`).join('\n')}
@@ -229,6 +231,7 @@ const onePatron = (seat, i) => {
     <span class="p-medal big" aria-hidden="true">${pat.icon}</span>
     <div><h1>${esc(who)}</h1><p class="p-title">${esc(pat.title)}</p><p class="p-seat">Patron of <b>${esc(seat.name)}</b></p></div>
   </header>
+  <div class="pl-land" aria-hidden="true"></div>
   <section class="p-box" aria-labelledby="why-title">
     <h2 id="why-title">Why ${esc(who)} watches over this field</h2>
     <p>${esc(pat.why)}</p>${pat.see ? `
@@ -271,9 +274,10 @@ const senatePage = (p) => `<!doctype html>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="views.css">
 <link rel="stylesheet" href="demo.css">
+<link rel="stylesheet" href="lands.css">
 </head>
 <!-- Written by node scripts/community-demo.mjs from public/senate.js and public/governance.js: do not edit by hand. -->
-<body class="demo-body"${p.seat ? ` data-seat="${p.seat}"` : ''}>
+<body class="demo-body" data-place="temple" data-page="senate"${p.seat ? ` data-seat="${p.seat}"` : ''}>
 <main class="demo patrons senate">
   <header class="demo-top">
     <a class="demo-brand" href="./"><img src="wolf.svg" alt="" width="40" height="40"> PIP the Bot LLM</a>

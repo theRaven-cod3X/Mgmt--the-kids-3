@@ -1862,12 +1862,8 @@ html.calm *, html.calm *::before, html.calm *::after { animation-duration: 0.01m
 }
 
 /* Pip's game shelf and the adult mosaic gallery share the same destinations. */
-#view .games-sky .games-heading {
-  display:grid; align-items:center; grid-template-columns:auto minmax(0,1fr); gap:.75rem;
-}
 #view .games-heading h1 { min-width:0; text-wrap:balance; }
 .gallery-head, .game-links { overflow-wrap:anywhere; }
-.games-heading .game-links { grid-column:1/-1; }
 .game-links span:last-child { min-width:0; text-wrap:balance; hyphens:auto; }
 .game-links a, .game-links button {
   display:inline-flex; align-items:center; justify-content:center; gap:.38rem;
@@ -1877,8 +1873,6 @@ html.calm *, html.calm *::before, html.calm *::after { animation-duration: 0.01m
 }
 .game-links span:first-child { width:1.15rem; flex:none; color:var(--sea); }
 .game-links svg, .gallery-add svg { display:block; width:100%; }
-.games-sky .game-links :is(a,button) { color:#f3f5ff; background:#151c3d8c; border-color:#737a99; }
-.games-sky .game-links span:first-child { color:#93e5e8; }
 .game-links :is(a,button):hover, .game-links :is(a,button):focus-visible { border-color:currentColor; text-decoration:underline; text-underline-offset:.2em; }
 main#view.view-gallery { padding:clamp(15px, 2vw, 26px) var(--gutter) 0; scrollbar-gutter:auto; }
 #view .game-gallery { max-width:var(--content-width); margin-inline:auto; gap:1rem; overflow-wrap:anywhere; padding-bottom:1.75rem; }
@@ -1894,8 +1888,8 @@ main#view.view-gallery { padding:clamp(15px, 2vw, 26px) var(--gutter) 0; scrollb
 .gallery-tools button:hover { border-color:var(--sea); }
 .gallery-tabs button { display:flex; gap:.55rem; justify-content:center; align-items:center; }
 .gallery-tabs span { display:inline-grid; place-items:center; min-width:1.65rem; height:1.65rem; border-radius:1em; background:var(--sand); font-size:.86em; padding-inline:.32rem; }
-.gallery-tabs button[aria-pressed=true] { color:#fff; background:#252D60; }
-.gallery-tabs button[aria-pressed=true] span { color:#191F48; background:#93e5e8; }
+.gallery-tabs button[aria-pressed=true] { color:var(--pl-deep); background:var(--pl-here); }
+.gallery-tabs button[aria-pressed=true] span { color:var(--pl-deep); background:#ffffff80; }
 .gallery-sources { padding:.625rem; border-top:1px solid var(--line); }
 .gallery-sources button, .gallery-sort { background:var(--paper); font-size:.91rem; border:1px solid var(--line); border-radius:12px; }
 .gallery-sources button[aria-pressed=true] { background:var(--sand); border-color:var(--ink); }
@@ -1950,9 +1944,7 @@ html.slow :is(.game-links a,.game-links button,.gallery-tools button,.gallery-so
   .gallery-sources label { grid-column:auto; padding-inline-start:.5rem; }
 }
 @media (min-width: 70rem) {
-  #view .games-sky .games-heading { grid-template-columns:auto minmax(0,1fr) 68%; }
   .gallery-head { grid-template-columns:minmax(0,1fr) 68%; }
-  .games-heading .game-links { grid-column:auto; }
 }
 .game-links :is(a,button) { padding-inline:.35rem; }
 .game-links:has(> :nth-child(5)) :is(a,button) { flex-direction:column; gap:.25rem; }
@@ -2079,22 +2071,20 @@ html.slow :is(.game-links a,.game-links button,.gallery-tools button,.gallery-so
 .profile-progress bdi { margin-inline-start: auto; font-variant-numeric: tabular-nums; color: var(--soft); white-space: nowrap; }
 .game-gallery .tile-day { color: var(--soft); font-size: .88rem; font-weight: 400; }
 
-/* ---------- The Raven look on gameoflife.digital ----------
-   The same violet night (or warm daybreak) as Mars, the shop and the books: storybook titles in Berkshire Swash, a sky
-   of living cells, and stepped hills under the pages that scroll. Scripts the letters lack use Nunito for the title. */
+/* ---------- Pip's lands on gameoflife.digital ----------
+   lands.css gives every page its land and colours (data-place on <body>); here the site's own names take those colours,
+   so the menus, windows and boards follow the place too. Storybook titles; scripts the letters lack use Nunito. */
 @font-face { font-family: 'Berkshire Swash'; src: url(berkshire.woff2) format('woff2'); font-weight: 400; font-display: swap; }
-:root { --title: 'Berkshire Swash', Nunito, ui-rounded, system-ui, sans-serif; --title-thick: none; --sky: #FFE0BD; --glow: #FFB98A8C; --card-top: #FFFDF7; --card-low: #FFF1DC; --rim: #FFFFFF; --edge: #DDB78D;
-  --cells: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='700'%3E%3Cpath d='M83 60h11v11h-11zM96 73h11v11h-11zM70 86h11v11h-11zM83 86h11v11h-11zM96 86h11v11h-11z' fill='%23C4552D' opacity='0.17'/%3E%3Cpath d='M569 90h7v7h-7zM578 90h7v7h-7zM560 99h7v7h-7zM587 99h7v7h-7zM569 108h7v7h-7zM578 108h7v7h-7z' fill='%2317607A' opacity='0.1'/%3E%3Cpath d='M311 205h9v9h-9zM344 205h9v9h-9zM300 216h9v9h-9zM300 227h9v9h-9zM344 227h9v9h-9zM300 238h9v9h-9zM311 238h9v9h-9zM322 238h9v9h-9zM333 238h9v9h-9z' fill='%23C4552D' opacity='0.13'/%3E%3Cpath d='M703 330h11v11h-11zM716 330h11v11h-11zM690 343h11v11h-11zM703 343h11v11h-11zM703 356h11v11h-11z' fill='%23C4552D' opacity='0.17'/%3E%3Cpath d='M120 380h7v7h-7zM129 380h7v7h-7zM120 389h7v7h-7zM129 389h7v7h-7z' fill='%2317607A' opacity='0.1'/%3E%3Cpath d='M455 420h9v9h-9zM466 420h9v9h-9zM477 420h9v9h-9z' fill='%23C4552D' opacity='0.14'/%3E%3Cpath d='M259 560h7v7h-7zM268 569h7v7h-7zM250 578h7v7h-7zM259 578h7v7h-7zM268 578h7v7h-7z' fill='%2317607A' opacity='0.1'/%3E%3Cpath d='M622 585h10v10h-10zM634 585h10v10h-10zM610 597h10v10h-10zM646 597h10v10h-10zM622 609h10v10h-10zM634 609h10v10h-10z' fill='%23C4552D' opacity='0.15'/%3E%3Cpath d='M470 30h4v4h-4zM476 30h4v4h-4zM470 36h4v4h-4zM476 36h4v4h-4z' fill='%2317607A' opacity='0.12'/%3E%3Cpath d='M30 240h4v4h-4zM36 240h4v4h-4zM42 240h4v4h-4z' fill='%2317607A' opacity='0.1'/%3E%3Cpath d='M741 190h4v4h-4zM747 196h4v4h-4zM735 202h4v4h-4zM741 202h4v4h-4zM747 202h4v4h-4z' fill='%2317607A' opacity='0.1'/%3E%3Cpath d='M331 154h2v2h-2zM404 666h2v2h-2zM49 74h2v2h-2zM548 96h2v2h-2zM374 596h2v2h-2zM59 519h2v2h-2zM219 38h2v2h-2zM88 444h2v2h-2zM428 71h2v2h-2zM246 92h2v2h-2zM564 434h2v2h-2zM60 579h2v2h-2zM126 228h2v2h-2zM645 642h2v2h-2zM596 63h2v2h-2zM590 599h2v2h-2zM406 50h2v2h-2zM226 47h2v2h-2zM570 136h2v2h-2zM296 429h2v2h-2zM147 553h2v2h-2zM120 584h2v2h-2zM315 573h2v2h-2zM698 185h2v2h-2zM105 595h2v2h-2zM584 654h2v2h-2zM192 381h2v2h-2zM99 560h2v2h-2zM729 64h2v2h-2zM577 61h2v2h-2zM633 210h2v2h-2zM508 696h2v2h-2zM544 437h2v2h-2zM795 321h2v2h-2zM476 599h2v2h-2zM464 370h2v2h-2zM306 254h2v2h-2zM184 249h2v2h-2zM83 588h2v2h-2zM307 537h2v2h-2zM506 351h2v2h-2zM746 459h2v2h-2zM294 623h2v2h-2zM74 120h2v2h-2zM524 428h2v2h-2zM168 350h2v2h-2z' fill='%2317607A' opacity='0.44'/%3E%3C/svg%3E"); --hills: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='960' height='180'%3E%3Cpath d='M0 180V84H24V100H48V84H72V68H96V84H120V84H144V68H168V52H192V36H216V52H240V36H264V52H288V36H312V36H336V36H360V52H384V68H408V52H432V36H456V36H480V36H504V36H528V52H552V68H576V84H600V68H624V52H648V68H672V84H696V100H720V84H744V100H768V100H792V116H816V116H840V100H864V84H888V84H912V84H936V84H960V180z' fill='%23F6D9B8'/%3E%3Cpath d='M0 180V132H24V116H48V100H72V100H96V100H120V100H144V100H168V116H192V132H216V116H240V100H264V100H288V116H312V132H336V116H360V116H384V132H408V148H432V132H456V148H480V132H504V116H528V100H552V100H576V116H600V100H624V116H648V100H672V116H696V132H720V148H744V164H768V164H792V148H816V164H840V148H864V148H888V132H912V132H936V132H960V180z' fill='%23EFC49C'/%3E%3C/svg%3E"); }
-:root[data-theme="night"] { --sky: #1B1748; --glow: #6D55D26B; --card-top: #28306D; --card-low: #1A2152; --rim: #FFFFFF1F; --edge: #434F94;
-  --cells: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='700'%3E%3Cpath d='M83 60h11v11h-11zM96 73h11v11h-11zM70 86h11v11h-11zM83 86h11v11h-11zM96 86h11v11h-11z' fill='%23C3B1FF' opacity='0.2'/%3E%3Cpath d='M569 90h7v7h-7zM578 90h7v7h-7zM560 99h7v7h-7zM587 99h7v7h-7zM569 108h7v7h-7zM578 108h7v7h-7z' fill='%2390E2F5' opacity='0.12'/%3E%3Cpath d='M311 205h9v9h-9zM344 205h9v9h-9zM300 216h9v9h-9zM300 227h9v9h-9zM344 227h9v9h-9zM300 238h9v9h-9zM311 238h9v9h-9zM322 238h9v9h-9zM333 238h9v9h-9z' fill='%23C3B1FF' opacity='0.15'/%3E%3Cpath d='M703 330h11v11h-11zM716 330h11v11h-11zM690 343h11v11h-11zM703 343h11v11h-11zM703 356h11v11h-11z' fill='%23C3B1FF' opacity='0.2'/%3E%3Cpath d='M120 380h7v7h-7zM129 380h7v7h-7zM120 389h7v7h-7zM129 389h7v7h-7z' fill='%2390E2F5' opacity='0.12'/%3E%3Cpath d='M455 420h9v9h-9zM466 420h9v9h-9zM477 420h9v9h-9z' fill='%23C3B1FF' opacity='0.16'/%3E%3Cpath d='M259 560h7v7h-7zM268 569h7v7h-7zM250 578h7v7h-7zM259 578h7v7h-7zM268 578h7v7h-7z' fill='%2390E2F5' opacity='0.12'/%3E%3Cpath d='M622 585h10v10h-10zM634 585h10v10h-10zM610 597h10v10h-10zM646 597h10v10h-10zM622 609h10v10h-10zM634 609h10v10h-10z' fill='%23C3B1FF' opacity='0.18'/%3E%3Cpath d='M470 30h4v4h-4zM476 30h4v4h-4zM470 36h4v4h-4zM476 36h4v4h-4z' fill='%2390E2F5' opacity='0.14'/%3E%3Cpath d='M30 240h4v4h-4zM36 240h4v4h-4zM42 240h4v4h-4z' fill='%2390E2F5' opacity='0.12'/%3E%3Cpath d='M741 190h4v4h-4zM747 196h4v4h-4zM735 202h4v4h-4zM741 202h4v4h-4zM747 202h4v4h-4z' fill='%2390E2F5' opacity='0.12'/%3E%3Cpath d='M331 154h2v2h-2zM404 666h2v2h-2zM49 74h2v2h-2zM548 96h2v2h-2zM374 596h2v2h-2zM59 519h2v2h-2zM219 38h2v2h-2zM88 444h2v2h-2zM428 71h2v2h-2zM246 92h2v2h-2zM564 434h2v2h-2zM60 579h2v2h-2zM126 228h2v2h-2zM645 642h2v2h-2zM596 63h2v2h-2zM590 599h2v2h-2zM406 50h2v2h-2zM226 47h2v2h-2zM570 136h2v2h-2zM296 429h2v2h-2zM147 553h2v2h-2zM120 584h2v2h-2zM315 573h2v2h-2zM698 185h2v2h-2zM105 595h2v2h-2zM584 654h2v2h-2zM192 381h2v2h-2zM99 560h2v2h-2zM729 64h2v2h-2zM577 61h2v2h-2zM633 210h2v2h-2zM508 696h2v2h-2zM544 437h2v2h-2zM795 321h2v2h-2zM476 599h2v2h-2zM464 370h2v2h-2zM306 254h2v2h-2zM184 249h2v2h-2zM83 588h2v2h-2zM307 537h2v2h-2zM506 351h2v2h-2zM746 459h2v2h-2zM294 623h2v2h-2zM74 120h2v2h-2zM524 428h2v2h-2zM168 350h2v2h-2z' fill='%2390E2F5' opacity='0.52'/%3E%3C/svg%3E"); --hills: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='960' height='180'%3E%3Cpath d='M0 180V84H24V100H48V84H72V68H96V84H120V84H144V68H168V52H192V36H216V52H240V36H264V52H288V36H312V36H336V36H360V52H384V68H408V52H432V36H456V36H480V36H504V36H528V52H552V68H576V84H600V68H624V52H648V68H672V84H696V100H720V84H744V100H768V100H792V116H816V116H840V100H864V84H888V84H912V84H936V84H960V180z' fill='%231E2258'/%3E%3Cpath d='M0 180V132H24V116H48V100H72V100H96V100H120V100H144V100H168V116H192V132H216V116H240V100H264V100H288V116H312V132H336V116H360V116H384V132H408V148H432V132H456V148H480V132H504V116H528V100H552V100H576V116H600V100H624V116H648V100H672V116H696V132H720V148H744V164H768V164H792V148H816V164H840V148H864V148H888V132H912V132H936V132H960V180z' fill='%2310143A'/%3E%3C/svg%3E"); }
+:root { --title: 'Berkshire Swash', Nunito, ui-rounded, system-ui, sans-serif; --title-thick: none; }
 :root:is(:lang(ar), :lang(bn), :lang(el), :lang(fa), :lang(he), :lang(hi), :lang(ja), :lang(ko), :lang(ro), :lang(ru), :lang(th), :lang(uk), :lang(ur), :lang(vi), :lang(zh)) { --title: Nunito, ui-rounded, system-ui, sans-serif; --title-thick: weight; }
 :is(h1, h2, .display, .brand .name, .demo-brand) { font-family: var(--title); font-synthesis: var(--title-thick); font-weight: 850; letter-spacing: 0; }
-body { background: var(--cells) 50% 40px / 800px 700px, radial-gradient(ellipse 60rem 38rem at 78% 6rem, var(--glow), transparent 72%), radial-gradient(ellipse 46rem 30rem at -6% 58rem, var(--glow), transparent 74%), linear-gradient(var(--sky), var(--marble) 60rem) no-repeat var(--marble); }
-:is(.demo-body, .codes-body:not(:has(#books)), .office-body, .support-site) { min-height: 100vh; background: var(--hills) 50% 100% / 960px 180px repeat-x, var(--cells) 50% 40px / 800px 700px, radial-gradient(ellipse 60rem 38rem at 78% 6rem, var(--glow), transparent 72%), linear-gradient(var(--sky), var(--marble) 60rem) no-repeat var(--marble); padding-bottom: 170px; }
-@media (forced-colors: active) { body, body:is(.demo-body, .codes-body, .office-body, .support-site) { background: Canvas; } }
-/* One opening for the reading pages: the title first, then the parts in reading order. Still for calm, larger or reduced motion. */
-@media (prefers-reduced-motion: no-preference) {
-  html:not(.slow, .calm) body:is(.demo-body, .codes-body, .office-body, .support-site):not(:has(#books)) main > :nth-child(-n+6) { animation: reading-rise .6s var(--late, 0s) cubic-bezier(.2, .8, .25, 1) backwards; }
-  main > :nth-child(2) { --late: .08s; } main > :nth-child(3) { --late: .16s; } main > :nth-child(4) { --late: .24s; } main > :nth-child(5) { --late: .32s; } main > :nth-child(6) { --late: .4s; }
-  @keyframes reading-rise { from { opacity: 0; translate: 0 20px; } }
+body[data-place] {
+  --marble: var(--pl-ground); --sand: var(--pl-raise); --paper: var(--pl-raise); --line: var(--pl-rule); --edge: var(--pl-rule);
+  --ink: var(--pl-word); --soft: var(--pl-quiet); --muted: var(--pl-quiet); --sea: var(--pl-hue); --sea-deep: var(--pl-hue);
+  --card-top: var(--pl-raise); --card-low: var(--pl-raise); --rim: transparent;
 }
+/* Panels are raised pieces of the ground, cut in steps, without an edge or a shadow. */
+body[data-place] :is(.panel, .codes .card, .office .card, .agenda > a, .tiles > a, .community-soon, .demo-banner, .w-toc, .w-box, .f-cats > li, .f-topic, .f-ages a, .f-jump a, .patron, #neighbors a, .p-box, .p-card) {
+  border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); box-shadow: none;
+}
+body[data-place] :is(.f-ages a, .f-jump a, .agenda > a, .tiles > a, .p-card):focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }

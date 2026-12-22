@@ -194,7 +194,7 @@ html:has(.demo-views) { scroll-padding-bottom: calc(84px + env(safe-area-inset-b
   .w-words dd, .w-box dd { margin-bottom: .75rem; }
 }
 /* the patrons' trail of crumbs */
-.p-crumbs ol { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; font-size: 15px; font-weight: 800; }
+.p-crumbs ol { justify-content: center; list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; font-size: 15px; font-weight: 800; }
 .p-crumbs li + li::before { content: '›'; margin: 0 8px; opacity: 0.6; }
 .p-crumbs a { color: var(--ink); text-underline-offset: 3px; }
 
@@ -301,3 +301,15 @@ html:has(.patrons) { scroll-padding-bottom: calc(86px + env(safe-area-inset-bott
   .demo-body:has(nav.pip-sites) :is(.views, .demo-back) { position: static; }
   .demo-body:has(nav.pip-sites) .demo-views .views-panel { bottom: calc(var(--places-bar) + 12px); max-height: calc(100dvh - var(--places-bar) - 24px); }
 }
+
+/* ---------- The guide is a page of paper in the library (Pip's lands, lands.css) ---------- */
+body[data-page="wiki"][data-place] .w-article { --pl-word: #2B1638; --pl-quiet: #574A72; --pl-hue: #61419A; --pl-raise: #F1E6D2; --pl-rule: #C9B48F; --ink: #2B1638; --soft: #574A72; --sea: #61419A; --paper: #F1E6D2; --sand: #F1E6D2; --line: #C9B48F; border: 0; border-radius: 0; background: #FFF8EA; color: #2B1638; clip-path: var(--pl-steps); margin-top: 12px; padding: 24px 18px; }
+body[data-page="wiki"][data-place] .w-article a { color: #61419A; }
+body[data-page="wiki"][data-place] .w-article :is(h2, h3, b, summary) { color: #2B1638; }
+body[data-page="wiki"][data-place] .w-tabs a { background: var(--pl-raise); border: 0; border-radius: 0; clip-path: var(--pl-steps); }
+
+/* ---------- The patrons and the Senate (Pip's lands, lands.css): the title in the temple's sky ---------- */
+body[data-place] .p-kicker { color: var(--pl-hue); text-align: center; }
+body[data-place] :is(.patrons, main) .p-hero { flex-direction: column; align-items: center; gap: 8px; width: 100%; margin-top: 0; padding: 0; background: none; text-align: center; }
+body[data-place] .p-hero > div { width: 100%; }
+body[data-place] .p-crumbs { display: none; }

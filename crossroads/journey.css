@@ -290,3 +290,10 @@ body.rv.rv main .j-part { font-size: clamp(1.7rem, 3vw, 2.4rem); }
 body.rv.rv .j-foot .vn-credits-open { grid-column: 2; }
 body.rv.rv .station:is(.is-verified, .is-in-progress) .ring { fill: var(--rv-raise); }
 body.rv.rv .j-shortcuts a, body.rv.rv .st-return { border-width: 1px; border-color: var(--rv-line); }
+
+/* ---------- The journey (Pip's lands, shell.css) ---------- */
+body.rv.rv[data-page="roadmap"] { --pl-back: linear-gradient(var(--pl-sky), var(--pl-dusk) 260px, var(--pl-glow) 520px, var(--pl-ground) 620px) no-repeat var(--pl-ground); }
+body.rv.rv[data-page="roadmap"] .j-contents { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; margin-inline: calc(-1 * var(--pl-pad)); padding-inline: var(--pl-pad); scrollbar-width: none; }
+body.rv.rv[data-page="roadmap"] .j-contents a { flex: none; white-space: nowrap; }
+body.rv.rv[data-page="roadmap"] .j-top { padding-top: 34px; }
+body.rv.rv[data-page="roadmap"] button { border-radius: 0; clip-path: var(--pl-steps); border: 0; }

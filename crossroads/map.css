@@ -111,3 +111,14 @@
   .m-pick [aria-current="true"] .m-label { border: 3px double Highlight; }
   .m-stops a { border-color: LinkText; }
 }
+
+/* ---------- The map: a window on the land behind each door (Pip's lands, shell.css) ---------- */
+body.rv.rv[data-page="map"] { --pl-back: linear-gradient(var(--pl-sky), var(--pl-dusk) 260px, var(--pl-glow) 520px, var(--pl-ground) 620px) no-repeat var(--pl-ground); }
+body.rv.rv[data-page="map"] .m-stops a { display: grid; grid-template-columns: 74px minmax(0, 1fr) 20px; gap: 2px 14px; align-items: center; border: 0; border-radius: 0; background: var(--pl-dots) 0 100% / 100% 4px no-repeat; box-shadow: none; padding: 14px 0 18px; color: var(--pl-word); }
+body.rv.rv[data-page="map"] .m-stops a::after { grid-column: 3; grid-row: 1; justify-self: end; }
+body.rv.rv[data-page="map"] .m-stops .m-words { grid-column: 2; display: grid; gap: 2px; }
+body.rv.rv[data-page="map"] .m-stops a > .pl-thumb { grid-column: 1; grid-row: 1; }
+body.rv.rv[data-page="map"] .m-stops a b { font-size: 1.12rem; color: var(--pl-word); }
+body.rv.rv[data-page="map"] h1 { font-size: clamp(2.8rem, 12.5vw, 5rem); }
+body.rv.rv[data-page="map"] .m-stops { gap: 0; }
+@media (max-width: 960px) and (max-height: 480px) { body.rv.rv[data-page="map"] h1 { font-size: 2.4rem; } }

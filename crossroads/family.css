@@ -209,3 +209,8 @@ body.rv.rv .family-game .choice [aria-pressed=true] { border-color: var(--tone);
 body.rv.rv .gift-note { color: var(--rv-muted); }
 body.rv.rv .family-game #give-heart { background: var(--rv-go); border: 0; color: var(--rv-ink); box-shadow: 0 4px 0 var(--rv-go-edge); }
 body.vn-cream.rv .member h2 { color: var(--rv-paper); }
+
+/* ---------- Balanced Family (Pip's lands, shell.css) ---------- */
+body.rv.rv[data-page="family"] .share-heart { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); }
+body.rv.rv[data-page="family"] :is(button, details, summary) { border-radius: 0; clip-path: var(--pl-steps); border: 0; }
+body.rv.rv[data-page="family"] details { background: var(--pl-raise); }

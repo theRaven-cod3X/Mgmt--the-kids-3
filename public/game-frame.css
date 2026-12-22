@@ -6,9 +6,9 @@
 @font-face { font-family: 'Pip Round'; src: url(nunito.woff2) format('woff2'); font-weight: 200 1000; font-display: swap; }
 
 .scene-game {
-  --gf-bg: #131A45; --gf-panel: #1C2558; --gf-raise: #222C6A; --gf-line: #333D7F;
-  --gf-ink: #F4F1FF; --gf-soft: #B9C6EA; --gf-gold: #FFCC73; --gf-gold-edge: #D99A2B; --gf-gold-ink: #2B1600;
-  --gf-mint: #79E8BE; --gf-kicker: #FFCC73; --gf-sky: linear-gradient(#1B1748, #3A2F7A);
+  --gf-bg: var(--pl-ground); --gf-panel: var(--pl-raise); --gf-raise: var(--pl-raise); --gf-line: var(--pl-rule);
+  --gf-ink: var(--pl-word); --gf-soft: var(--pl-quiet); --gf-gold: #FFCC73; --gf-gold-edge: #D99A2B; --gf-gold-ink: #2B1600;
+  --gf-mint: #79E8BE; --gf-kicker: var(--pl-hue); --gf-sky: linear-gradient(#1B1748, #3A2F7A);
   --gf-pip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-30 -46 60 72'%3E%3Cg stroke='%23191b46' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M-8-26-14-38M8-26 14-38' fill='none'/%3E%3Ccircle cx='-15' cy='-40' r='4.5' fill='%239ce8ca'/%3E%3Ccircle cx='15' cy='-40' r='4.5' fill='%239ce8ca'/%3E%3Cpath fill='%23fffdf7' d='M-26 22V-2a26 26 0 1 1 52 0v24l-9-6-8 6-9-6-9 6-8-6Z'/%3E%3Cpath d='M-6 8q6 7 12 0' fill='none'/%3E%3C/g%3E%3Cg fill='%23191b46'%3E%3Cellipse cx='-10' cy='-5' rx='4' ry='6'/%3E%3Cellipse cx='10' cy='-5' rx='4' ry='6'/%3E%3C/g%3E%3Cpath d='M-19 4h4m30 0h4' stroke='%23ff899e' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
   font-family: 'Pip Round', Nunito, ui-rounded, system-ui, sans-serif;
   color: var(--gf-ink);
@@ -61,9 +61,7 @@
 
 /* ---------- Day: the same frame in cream ---------- */
 :root[data-theme="day"] .scene-game {
-  --gf-bg: #FFF6E6; --gf-panel: #FFFFFF; --gf-raise: #FBEFD9; --gf-line: #E6D6B8;
-  --gf-ink: #2B2052; --gf-soft: #5D5480; --gf-gold: #FFCC73; --gf-gold-edge: #D99A2B;
-  --gf-mint: #17704F; --gf-kicker: #8A4B00; --gf-sky: linear-gradient(#CFE3FF, #F6DDF2);
+  --gf-mint: #17704F; --gf-sky: linear-gradient(#CFE3FF, #F6DDF2);
   color-scheme: light;
   background: radial-gradient(ellipse at 10% -38%, color-mix(in srgb, var(--game-wash) 22%, transparent), transparent 68%), var(--gf-bg);
   box-shadow: 0 8px 0 var(--gf-line), 0 16px 60px #2b205233;
@@ -182,42 +180,11 @@
 @media (max-width: 380px) { .scene-game .lm-phases li { padding-inline: .55em; } }
 
 /* ---------- The games shelf: the same names, faces and cards as the frame ---------- */
-#view .games-heading h1, .scene-feature .scene-card-title {
+.scene-feature .scene-card-title {
   font-family: var(--title, 'Fredoka', Nunito, sans-serif); letter-spacing: 0;
 }
 .scene-small .scene-card-title { font-family: 'Pip Round', Nunito, ui-rounded, sans-serif; font-weight: 800; }
 .scene-card { border-width: 2px; }
-
-/* Day: a cream shelf under the dark top bar, like the design canvas */
-:root[data-theme="day"] .games-sky {
-  color: #2B2052;
-  background: radial-gradient(ellipse at 38% 0, #EADFFB, transparent 65%), #FFF6E6;
-  border-bottom: 2px solid #E6D6B8;
-}
-:root[data-theme="day"] #view .games-heading h1 { color: #2B2052; }
-:root[data-theme="day"] .games-sky .game-links :is(a,button) { color: #2B2052; background: #FFFFFF; border: 2px solid #E6D6B8; }
-:root[data-theme="day"] .games-sky .game-links span:first-child { color: #17704F; }
-:root[data-theme="day"] .games-sky .scene-card {
-  color: #2B2052; background-color: #FFFFFF; border-color: #E6D6B8; box-shadow: 0 4px 0 #E6D6B8;
-}
-:root[data-theme="day"] .games-sky .scene-card-number { color: #8A4B00; }
-:root[data-theme="day"] .games-sky .scene-card:is(:hover,:focus-visible) { border-color: #FFCC73; background-color: #FFF8EA; }
-:root[data-theme="day"] .games-sky .scene-card.is-done { border-color: #3DBE8B; }
-:root[data-theme="day"] .games-sky .scene-card.is-done .scene-card-number { color: #17704F; }
-:root[data-theme="day"] .games-sky .scene-small .scene-badge::after { background: #ffffff59; box-shadow: 0 -3px 0 #ffffff80; }
-:root[data-theme="day"] .games-sky .scene-feature {
-  background: radial-gradient(ellipse at var(--board-x, 78%) 130%, #B9E7D2, transparent 62%),
-              radial-gradient(circle at var(--board-x, 78%) 0, #E4D9FA, transparent 41%), linear-gradient(#DCEAFF, #F6E3F2);
-  border-color: #B7A6E8;
-}
-:root[data-theme="day"] .games-sky .scene-feature::before { opacity: .35; }
-:root[data-theme="day"] .games-sky .scene-feature .scene-card-title { color: #2B2052; }
-:root[data-theme="day"] .games-sky .scene-question { color: #4A4170; }
-:root[data-theme="day"] .games-sky .scene-go { box-shadow: 0 4px 0 #D99A2B; background: #FFCC73; color: #2B1600; }
-:root[data-theme="day"] #view .games-sky .scene-heading { color: #2B2052; }
-:root[data-theme="day"] .games-sky .scene-heading span { color: #5D5480; }
-:root[data-theme="day"] .games-sky .games-films :is(button,a) { color: #6A3FB5; }
-:root[data-theme="day"] .games-sky :is(button,a):focus-visible { outline-color: #6A3FB5; }
 
 /* Short landscape phones (740 × 360, 568 × 320): games 1 to 12 open with their board in view.
    The title, trail and buttons make a narrow column on the left and the board takes the right,
@@ -249,8 +216,17 @@
 @media (orientation: landscape) and (min-width: 520px) and (max-width: 640px) and (max-height: 500px) {
   .scene-game[open] .fg-flip > svg { display: none; }
 }
-:root[data-theme="day"] .games-sky .scene-rule { color: #4A3F6B; }
-:root[data-theme="day"] .games-sky .scene-shot { border-color: #E6D6B8; }
-:root[data-theme="day"] .games-sky .scene-wide .scene-shot { border-color: #E6D6B8; }
-:root[data-theme="day"] .games-sky .scene-daily { color: #8A4B00; border-color: #8A4B0080; }
-:root[data-theme="day"] .games-sky .scene-best { color: #fff; background: #17704F; }
+
+/* ---------- The games (Pip's lands, lands.css) ---------- */
+body[data-place] #view .games-heading h1 { text-align: center; width: auto; color: var(--pl-word); font-size: clamp(2.9rem, 13vw, 5.4rem); line-height: 1; }
+@media (max-width: 960px) and (max-height: 480px) { body[data-place] #view .games-heading h1 { font-size: 2.4rem; } }
+body[data-place] #view .scene-card { border: 0; border-radius: 0; clip-path: var(--pl-steps); box-shadow: none; background: var(--pl-raise); color: var(--pl-word); }
+body[data-place] #view .scene-card .scene-card-title { color: inherit; }
+body[data-place] #view .game-links a, body[data-place] #view .game-links button { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); }
+body[data-place] #view .scene-feature :is(.btn, .scene-go, i, em) { color: var(--pl-deep); }
+body[data-place] #view .game-links { margin-top: 6px; }
+/* The windows and buttons of every game are cut from the same squares. */
+body[data-place] .scene-game { border: 0; border-radius: 0; clip-path: var(--pl-steps); box-shadow: none; }
+body[data-place] .scene-game :is(.scene-toolbar, .scene-buttons) button { border: 0; border-radius: 0; clip-path: var(--pl-steps); }
+body[data-place] .scene-game .scene-buttons .scene-next { box-shadow: inset 0 -5px 0 var(--gf-gold-edge); }
+body[data-place] .scene-game :is(.scene-toolbar, .scene-buttons) button:focus-visible, body[data-place] #view :is(.scene-card, .game-links a, .game-links button):focus-visible { outline: 3px solid currentColor; outline-offset: -7px; }

@@ -325,3 +325,33 @@ body.rv.rv .foot { border-top: 0; margin-top: 0; padding-bottom: 24px; }
 body.rv.rv .sky { background: none; }
 body.rv.rv .words h1 { text-shadow: none; }
 body.vn-cream.rv .sky::after { background: none; }
+
+/* ---------- Mars' home: the dusk over the dunes, then five doors, each with its own land (Pip's lands, shell.css) ---------- */
+body.rv.rv[data-page="io"] .words h1 { font-size: clamp(3rem, 14.5vw, 6.4rem); line-height: .95; text-shadow: none; }
+body.rv.rv[data-page="io"] .words .kicker, body.rv.rv[data-page="io"] .universe h2 span { display: none; }
+body.rv.rv[data-page="io"] #sky { background: none; }
+body.rv.rv[data-page="io"] .universe a:last-child { background-image: none; }
+body.rv.rv[data-page="io"] { --pl-back: linear-gradient(var(--pl-sky), var(--pl-dusk) 230px, var(--pl-glow) 380px, var(--pl-ground) 462px) no-repeat var(--pl-ground); }
+body.rv.rv[data-page="io"] .hello { color: var(--pl-word); font-family: Nunito, sans-serif; font-weight: 600; }
+body.rv.rv[data-page="io"] .workshop { padding-top: 14px; }
+body.rv.rv[data-page="io"] #build { gap: 8px; }
+body.rv.rv[data-page="io"] #build button { clip-path: var(--pl-steps); border: 0; border-radius: 0; box-shadow: inset 0 -5px 0 var(--pl-rule); background: var(--pl-raise); color: var(--pl-word); padding-block: 14px 18px; }
+body.rv.rv[data-page="io"] #build svg { width: 60px; }
+body.rv.rv[data-page="io"] .now-strip { background: none; border: 0; padding-inline: 0; }
+body.rv.rv[data-page="io"] .universe { gap: 14px; margin-top: 28px; width: 100%; grid-template-columns: minmax(0, 1fr); }
+body.rv.rv[data-page="io"] .universe section { position: relative; background: var(--pl-ground); color: var(--pl-word); border: 0; border-radius: 0; padding: 0 var(--pl-pad) 22px; overflow: hidden; }
+body.rv.rv[data-page="io"] .universe .pl-land { width: auto; margin: 0 calc(-1 * var(--pl-pad)); overflow: hidden; height: 200px; }
+body.rv.rv[data-page="io"] .universe .pl-land::before { z-index: 0; bottom: -12px; }
+body.rv.rv[data-page="io"] .universe .pl-land::after { content: none; }
+body.rv.rv[data-page="io"] .universe h2 { font: 400 2rem/1 'Berkshire Swash', Nunito; color: var(--pl-word); margin: 10px 0 6px; }
+body.rv.rv[data-page="io"] .universe a { color: var(--pl-word); text-decoration: none; padding-block: 12px; border: 0; background: var(--pl-dots) 0 100% / 100% 4px no-repeat; font-size: 1.06rem; font-weight: 800; }
+body.rv.rv[data-page="io"] .universe a::after { color: var(--pl-quiet); }
+@media (min-width: 900px) {
+  body.rv.rv[data-page="io"] .universe { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; margin-top: 60px; }
+  body.rv.rv[data-page="io"] .universe section { padding-inline: 24px; }
+  body.rv.rv[data-page="io"] .universe .pl-land { margin-inline: -24px; height: 280px; }
+  body.rv.rv[data-page="io"] { --pl-back: linear-gradient(var(--pl-sky), var(--pl-dusk) 260px, var(--pl-glow) 480px, var(--pl-ground) 560px) no-repeat var(--pl-ground); }
+}
+@media (max-width: 960px) and (max-height: 480px) { body.rv.rv[data-page="io"] .words h1 { font-size: clamp(1.9rem, 5.2vw, 2.8rem); } }
+/* One very long Finnish word ("the universe") on a narrow phone. */
+@media (max-width: 480px) { body.rv.rv[data-page="io"] .words h1:lang(fi) { font-size: clamp(2rem, 10.4vw, 3rem); } }

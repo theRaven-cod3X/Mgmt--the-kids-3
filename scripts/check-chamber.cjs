@@ -51,7 +51,7 @@ async function run() {
       await page.setViewportSize({width,height:820});
       const before = calls;
       await page.goto(origin+'/chamber.html'+(width<390?'?slow=1':'')+'#senate');
-      await page.locator('.scene svg').waitFor();
+      await page.locator('.hero h1 + .pl-land').waitFor();
       await page.selectOption('.language',lang);
       assert.equal(calls,before);
       await page.locator('.hero .primary').click();
