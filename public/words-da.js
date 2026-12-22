@@ -1797,6 +1797,8 @@ export const words = {
  "Squares at the end": "Felter til sidst",
  "Your life that survived": "Dit liv, der overlevede",
  "I hold more squares, but too much of your life survived. You win.": "Jeg har flere felter, men for meget af dit liv overlevede. Du vinder.",
+ "Your prophecy was right and mine was wrong. You win.": "Din profeti var rigtig, og min var ikke. Du vinder.",
+ "My prophecy was right and yours was wrong. I win.": "Min profeti var rigtig, og din var ikke. Jeg vinder.",
  "Ask Pip together": "Spørg Pip sammen",
  "Treasury": "Skatkammer",
  "Tokenomics": "Tokenomi",

@@ -1797,6 +1797,8 @@ export const words = {
  "Squares at the end": "آخر کے خانے",
  "Your life that survived": "آپ کی بچی ہوئی زندگی",
  "I hold more squares, but too much of your life survived. You win.": "میرے خانے زیادہ ہیں، مگر تمہاری بہت سی زندگی بچ گئی۔ تم جیت گئے۔",
+ "Your prophecy was right and mine was wrong. You win.": "تمہاری پیش گوئی درست تھی اور میری غلط۔ تم جیت گئے۔",
+ "My prophecy was right and yours was wrong. I win.": "میری پیش گوئی درست تھی اور تمہاری غلط۔ میں جیت گیا۔",
  "Ask Pip together": "مل کر Pip سے پوچھیں",
  "Treasury": "خزانہ",
  "Tokenomics": "ٹوکن کی معیشت",

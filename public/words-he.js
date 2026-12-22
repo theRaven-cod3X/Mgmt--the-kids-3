@@ -1797,6 +1797,8 @@ export const words = {
  "Squares at the end": "משבצות בסוף",
  "Your life that survived": "החיים שלך ששרדו",
  "I hold more squares, but too much of your life survived. You win.": "יש לי יותר משבצות, אבל יותר מדי מהחיים שלך שרדו. הניצחון שלך.",
+ "Your prophecy was right and mine was wrong. You win.": "הנבואה שלך התגשמה ושלי לא. הניצחון שלך.",
+ "My prophecy was right and yours was wrong. I win.": "הנבואה שלי התגשמה ושלך לא. הניצחון שלי.",
  "Ask Pip together": "שואלים את Pip יחד",
  "Treasury": "האוצר",
  "Tokenomics": "כלכלת המטבע",

@@ -1797,6 +1797,8 @@ export const words = {
  "Squares at the end": "Miraba ya mwishoni",
  "Your life that survived": "Uhai wako uliosalia",
  "I hold more squares, but too much of your life survived. You win.": "Nina miraba mingi zaidi, lakini uhai wako mwingi mno umesalia. Umeshinda.",
+ "Your prophecy was right and mine was wrong. You win.": "Utabiri wako ulikuwa sahihi, wangu haukuwa. Umeshinda.",
+ "My prophecy was right and yours was wrong. I win.": "Utabiri wangu ulikuwa sahihi, wako haukuwa. Nimeshinda.",
  "Ask Pip together": "Muulizeni Pip pamoja",
  "Treasury": "Hazina",
  "Tokenomics": "Uchumi wa tokeni",

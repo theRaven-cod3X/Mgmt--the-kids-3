@@ -1797,6 +1797,8 @@ export const words = {
  "Squares at the end": "Sondaki kareler",
  "Your life that survived": "Hayatta kalan yaşamın",
  "I hold more squares, but too much of your life survived. You win.": "Benim karem daha çok ama yaşamının çok fazlası hayatta kaldı. Sen kazandın.",
+ "Your prophecy was right and mine was wrong. You win.": "Senin kehanetin doğru çıktı, benimki çıkmadı. Sen kazandın.",
+ "My prophecy was right and yours was wrong. I win.": "Benim kehanetim doğru çıktı, seninki çıkmadı. Ben kazandım.",
  "Ask Pip together": "Pip’e birlikte sorun",
  "Treasury": "Hazine",
  "Tokenomics": "Token ekonomisi",

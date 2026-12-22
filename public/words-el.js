@@ -1797,6 +1797,8 @@ export const words = {
  "Squares at the end": "Τετράγωνα στο τέλος",
  "Your life that survived": "Η ζωή σου που επέζησε",
  "I hold more squares, but too much of your life survived. You win.": "Έχω περισσότερα τετράγωνα, αλλά επέζησε πολλή από τη ζωή σου. Κερδίζεις.",
+ "Your prophecy was right and mine was wrong. You win.": "Η προφητεία σου βγήκε σωστή και η δική μου όχι. Κερδίζεις.",
+ "My prophecy was right and yours was wrong. I win.": "Η προφητεία μου βγήκε σωστή και η δική σου όχι. Κερδίζω.",
  "Ask Pip together": "Ρωτήστε τον Πιπ μαζί",
  "Treasury": "Ταμείο",
  "Tokenomics": "Οικονομία του νομίσματος",

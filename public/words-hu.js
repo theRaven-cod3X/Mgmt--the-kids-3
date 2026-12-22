@@ -1797,6 +1797,8 @@ export const words = {
  "Squares at the end": "Négyzetek a végén",
  "Your life that survived": "Az életed, ami túlélte",
  "I hold more squares, but too much of your life survived. You win.": "Nekem több négyzetem van, de túl sok élt túl a te életedből. Te nyersz.",
+ "Your prophecy was right and mine was wrong. You win.": "A te jóslatod bejött, az enyém nem. Te nyersz.",
+ "My prophecy was right and yours was wrong. I win.": "Az én jóslatom bejött, a tiéd nem. Én nyerek.",
  "Ask Pip together": "Kérdezzétek Pipet együtt",
  "Treasury": "Kincstár",
  "Tokenomics": "Tokenomika",

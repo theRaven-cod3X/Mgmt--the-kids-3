@@ -1797,6 +1797,8 @@ export const words = {
  "Squares at the end": "Pătrate la final",
  "Your life that survived": "Viața ta care a supraviețuit",
  "I hold more squares, but too much of your life survived. You win.": "Am mai multe pătrate, dar a supraviețuit prea mult din viața ta. Câștigi.",
+ "Your prophecy was right and mine was wrong. You win.": "Profeția ta a fost corectă, a mea nu. Câștigi.",
+ "My prophecy was right and yours was wrong. I win.": "Profeția mea a fost corectă, a ta nu. Câștig eu.",
  "Ask Pip together": "Întrebați-l pe Pip împreună",
  "Treasury": "Trezorerie",
  "Tokenomics": "Tokenomică",

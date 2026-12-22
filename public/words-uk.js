@@ -1797,6 +1797,8 @@ export const words = {
  "Squares at the end": "Квадрати наприкінці",
  "Your life that survived": "Твоє життя, що вціліло",
  "I hold more squares, but too much of your life survived. You win.": "У мене більше квадратів, але вціліло забагато твого життя. Перемога твоя.",
+ "Your prophecy was right and mine was wrong. You win.": "Твоє пророцтво справдилося, а моє ні. Перемога твоя.",
+ "My prophecy was right and yours was wrong. I win.": "Моє пророцтво справдилося, а твоє ні. Перемога моя.",
  "Ask Pip together": "Запитайте Піпа разом",
  "Treasury": "Скарбниця",
  "Tokenomics": "Токеноміка",

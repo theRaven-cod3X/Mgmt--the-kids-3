@@ -1797,6 +1797,8 @@ export const words = {
  "Squares at the end": "Kotak di akhir",
  "Your life that survived": "Kehidupanmu yang bertahan",
  "I hold more squares, but too much of your life survived. You win.": "Kotakku lebih banyak, tapi terlalu banyak kehidupanmu yang bertahan. Kamu menang.",
+ "Your prophecy was right and mine was wrong. You win.": "Ramalanmu benar dan ramalanku salah. Kamu menang.",
+ "My prophecy was right and yours was wrong. I win.": "Ramalanku benar dan ramalanmu salah. Aku menang.",
  "Ask Pip together": "Bertanya kepada Pip bersama",
  "Treasury": "Perbendaharaan",
  "Tokenomics": "Tokenomik",

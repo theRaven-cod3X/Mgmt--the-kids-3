@@ -1797,6 +1797,8 @@ export const words = {
  "Squares at the end": "Caselle alla fine",
  "Your life that survived": "La tua vita sopravvissuta",
  "I hold more squares, but too much of your life survived. You win.": "Ho più caselle, ma è sopravvissuta troppa della tua vita. Vinci tu.",
+ "Your prophecy was right and mine was wrong. You win.": "La tua profezia era giusta e la mia no. Vinci tu.",
+ "My prophecy was right and yours was wrong. I win.": "La mia profezia era giusta e la tua no. Vinco io.",
  "Ask Pip together": "Chiedere a Pip insieme",
  "Treasury": "Tesoreria",
  "Tokenomics": "Tokenomica",

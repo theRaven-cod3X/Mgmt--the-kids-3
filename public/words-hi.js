@@ -1797,6 +1797,8 @@ export const words = {
  "Squares at the end": "अंत में खाने",
  "Your life that survived": "आपका बचा हुआ जीवन",
  "I hold more squares, but too much of your life survived. You win.": "मेरे पास ज़्यादा खाने हैं, पर तुम्हारा बहुत सारा जीवन बच गया। तुम जीते।",
+ "Your prophecy was right and mine was wrong. You win.": "तुम्हारी भविष्यवाणी सही थी और मेरी गलत। तुम जीते।",
+ "My prophecy was right and yours was wrong. I win.": "मेरी भविष्यवाणी सही थी और तुम्हारी गलत। मैं जीता।",
  "Ask Pip together": "साथ मिलकर Pip से पूछें",
  "Treasury": "खज़ाना",
  "Tokenomics": "टोकन अर्थव्यवस्था",

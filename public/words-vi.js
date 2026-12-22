@@ -1797,6 +1797,8 @@ export const words = {
  "Squares at the end": "Số ô lúc kết thúc",
  "Your life that survived": "Sự sống của bạn còn sót lại",
  "I hold more squares, but too much of your life survived. You win.": "Tớ có nhiều ô hơn, nhưng quá nhiều sự sống của cậu còn sót lại. Cậu thắng.",
+ "Your prophecy was right and mine was wrong. You win.": "Lời tiên tri của cậu đúng, của tớ thì sai. Cậu thắng.",
+ "My prophecy was right and yours was wrong. I win.": "Lời tiên tri của tớ đúng, của cậu thì sai. Tớ thắng.",
  "Ask Pip together": "Cùng hỏi Pip",
  "Treasury": "Kho bạc",
  "Tokenomics": "Kinh tế token",

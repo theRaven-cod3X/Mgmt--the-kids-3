@@ -662,6 +662,31 @@ signatures and the Charter's delay before running release tests. Check the live 
 | Switch auto-deploy off | `systemctl disable --now game-deploy.timer` |
 | Switch auto-deploy on after separate approval | `systemctl enable --now game-deploy.timer` |
 
+### Releasing a new main by hand (auto-deploy paused)
+
+While the timer is paused, a release is four steps, run one at a time as root. Put the full 40-character
+commit ID of `main` in step 2 and check that the same ID appears in step 4. Step 3 rewrites Caddy and the
+installed tools as well, so new files (fonts, scripts) are served; `game-deploy` alone would not do that.
+`RUN_TESTS=0` is set because the wiki stand-in of `test/domain-routes.test.js` fails only on this server; every commit
+is tested in CI before it reaches `main`.
+
+```
+mv /root/game-setup /root/game-setup.old-$(date -u +%Y%m%dT%H%M%SZ) && echo moved
+```
+```
+sha=COMMIT_ID; env -i PATH=/usr/bin:/bin HOME=/root git clone -q https://github.com/theRaven-cod3X/Mgmt--the-kids-3.git /root/game-setup && cd /root/game-setup && env -i PATH=/usr/bin:/bin HOME=/root git checkout -q "$sha" && env -i PATH=/usr/bin:/bin HOME=/root git -c gpg.ssh.allowedSignersFile=/etc/game/allowed_signers verify-commit "$sha" && echo "Verified setup checkout"
+```
+```
+cd /root/game-setup && RUN_TESTS=0 AUTO_DEPLOY=0 HARDEN_SSH=0 DOMAINS="gameoflife.digital www.gameoflife.digital" CROSSROADS="malign.io www.malign.io" KIDS="malign.me www.malign.me" TEENS="malign.tech www.malign.tech" SHOP="malign.shop www.malign.shop" SHOP_KIDS="shop.malign.me" SHOP_TEENS="shop.malign.tech" SHOP_ADULTS="shop.gameoflife.digital" AGE_LINKS="seniors.gameoflife.digital>https://gameoflife.digital/?slow=1 kids.malign.io>https://malign.me teens.malign.io>https://malign.tech adults.malign.io>https://gameoflife.digital seniors.malign.io>https://gameoflife.digital/?slow=1 kids.malign.shop>https://shop.malign.me teens.malign.shop>https://shop.malign.tech adults.malign.shop>https://shop.gameoflife.digital seniors.malign.shop>https://shop.gameoflife.digital/?slow=1" RAVEN=1 DAO_ALIAS=1 bash deploy/vps-setup.sh
+```
+```
+( readlink -f /opt/game/current; systemctl is-active game caddy; curl -fsS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/api/config )
+```
+
+It passes when the first line ends in the same commit ID, then `active active`, then `200`. The forum and
+wiki are not part of this; they need `deploy/community-setup.sh` ([COMMUNITY.md](COMMUNITY.md)). A test keeps
+the site names in step 3 equal to `deploy/hosting.json`.
+
 ### When a commit does not go live
 
 Missing or unsafe trust files block releases. An unsigned commit goes on hold. Missing DAO approval
