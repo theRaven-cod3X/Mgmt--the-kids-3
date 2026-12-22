@@ -127,6 +127,37 @@ test('commit checks catch transient additions, author, committer and both time z
   assert.equal(run('--event'), 1);
 });
 
+test('a force push is still audited, against the whole branch, instead of failing as incomplete', t => {
+  if (spawnSync('git', ['--version']).status !== 0) return t.skip('needs Git');
+  const cwd = temp(t), env = { ...process.env, TZ: 'UTC', GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1',
+    GITHUB_EVENT_NAME: 'push', GITHUB_EVENT_PATH: join(cwd, '..', 'push-' + process.pid + '.json') };
+  for (const kind of ['AUTHOR', 'COMMITTER']) {
+    env['GIT_' + kind + '_NAME'] = 'Codex';
+    env['GIT_' + kind + '_EMAIL'] = 'codex@openai.com';
+    env['GIT_' + kind + '_DATE'] = '2026-01-01T10:00:00+0000';
+  }
+  t.after(() => rmSync(env.GITHUB_EVENT_PATH, { force: true }));
+  const git = (...args) => execFileSync('git', args, { cwd, env, encoding: 'utf8' }).trim();
+  const push = (before, forced = false) => {
+    writeFileSync(env.GITHUB_EVENT_PATH, JSON.stringify({ before, after: git('rev-parse', 'HEAD'), forced,
+      ref: 'refs/heads/main', repository: { default_branch: 'main' } }));
+    const r = spawnSync(process.execPath, [script, '--event'], { cwd, env, encoding: 'utf8' });
+    assert.doesNotMatch(r.stdout + r.stderr, /synthetic-marker/);
+    return r.status;
+  };
+  git('init', '-q', '-b', 'main');
+  writeFileSync(join(cwd, 'file'), 'start');
+  git('add', 'file');
+  git('commit', '-qm', 'Start');
+  const gone = '1'.repeat(40);
+  assert.equal(push(gone), 0);
+  assert.equal(push(git('rev-parse', 'HEAD'), true), 0);
+  writeFileSync(join(cwd, 'file'), referral);
+  git('commit', '-qam', 'Fixture');
+  assert.equal(push(gone), 1);
+  assert.equal(push(git('rev-parse', 'HEAD~1'), true), 1);
+});
+
 test('GitHub review reaches later comment pages, refuses partial reads and only reports counts', t => {
   const cwd = temp(t);
   const fake = join(cwd, 'fake.mjs');
