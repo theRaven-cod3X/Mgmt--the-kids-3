@@ -207,7 +207,7 @@ seeds.forEach((animal, i) => {
     quick.addEventListener('click', () => {
       b.click();
       // Bring the board and Wake it up into view together, above the bottom bar.
-      $('play').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      $('play').scrollIntoView({ block: 'end', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     });
     $('quick-seeds').append(quick);
   }

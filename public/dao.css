@@ -412,6 +412,7 @@ body[data-page="dao"][data-place] .top > * { width: auto; flex: none; }
 body[data-page="dao"][data-place] .top .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 16px; width: auto; margin: 0; }
 body[data-place] .action, body[data-place] .hero .action { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-go); color: var(--pl-deep); box-shadow: inset 0 -5px 0 var(--pl-go-edge); }
 body[data-place] .action:hover { background: var(--pl-go-lit); }
-body[data-place] .outline { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); box-shadow: none; }
+body[data-place] .outline { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-btn, var(--pl-raise)); color: var(--pl-word); box-shadow: var(--pl-btn-edge, none); }
 body[data-place] :is(.action, .outline):focus-visible { outline: 3px solid currentColor; outline-offset: -7px; }
 body[data-page="dao"][data-place] h1:has(+ .pl-land) { padding-top: 14px; }
+body[data-place] #neighbors a { color: var(--pl-word); }

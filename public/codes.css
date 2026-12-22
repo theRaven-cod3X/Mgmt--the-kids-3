@@ -200,3 +200,4 @@ body[data-place] .community-demo .actions .btn { background: var(--pl-well); }
 @media (min-width: 900px) {
   body[data-place] .codes-head p { text-align: center; margin-inline: auto; }
 }
+body[data-place] #neighbors a { color: var(--pl-word); }

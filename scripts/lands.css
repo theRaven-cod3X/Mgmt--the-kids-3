@@ -30,10 +30,14 @@ BODY h1:has(+ .pl-land):is(LANGS), BODY :has(+ .pl-land) h1:is(LANGS) { font-siz
 /* The way on, and everything else you can press */
 BODY :is(.btn.go, .go-on, .btn.primary, .entrance-go, .h-start) { min-height: 56px; box-sizing: border-box; padding: 10px 22px 14px; border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-go); color: var(--pl-deep); box-shadow: inset 0 -5px 0 var(--pl-go-edge); font: 850 1.08rem/1.2 Nunito, ui-rounded, system-ui, sans-serif; text-decoration: none; }
 BODY :is(.btn.go, .go-on, .btn.primary, .entrance-go, .h-start):hover { background: var(--pl-go-lit); }
-BODY :is(.btn:not(.go, .primary), .toy-stop, .quiet-link) { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); box-shadow: none; }
-BODY :is(.btn:not(.go, .primary, .cancel, .clay, .quit), .toy-stop, .quiet-link):hover { background: color-mix(in srgb, var(--pl-raise) 82%, var(--pl-hue)); }
+BODY :is(.btn:not(.go, .primary), .toy-stop, .quiet-link) { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-btn, var(--pl-raise)); color: var(--pl-word); box-shadow: var(--pl-btn-edge, none); }
+BODY :is(.btn:not(.go, .primary, .cancel, .clay, .quit, .next, [aria-pressed="true"]), .toy-stop, .quiet-link):hover { background: color-mix(in srgb, var(--pl-btn, var(--pl-raise)) 82%, var(--pl-hue)); }
+/* A button on a raised panel would vanish into it: there it takes another surface and a lower edge. */
+BODY :is(.card, .panel, .p-box, .option, .goal, .welcome, .toy-guide, #pip-riddle, .ticket-join, .ticket-message, .pp-hero, .pp-section, .pp-game, .guardian, .pass) { --pl-btn: var(--pl-press); --pl-btn-edge: inset 0 -4px 0 var(--pl-rule); }
 BODY :is(.btn.cancel, .btn.clay, .btn.quit) { background: #A8324A; color: #FFF; }
 BODY .btn[aria-pressed="true"] { background: var(--pl-here); color: var(--pl-deep); }
+/* The way on in the game's bottom bar is green in every look: its tip calls it the green arrow. */
+BODY .btn.arrow.next:not(.locked) { background: #1F7A45; color: #FFF; }
 /* The stepped edge would cut an outer ring, so the ring sits inside, light or dark after its button. */
 BODY :is(.btn, .toy-stop, .quiet-link, .go-on, .entrance-go, .h-start):focus-visible { outline: 3px solid currentColor; outline-offset: -7px; }
 

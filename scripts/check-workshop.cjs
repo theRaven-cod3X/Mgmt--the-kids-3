@@ -81,6 +81,8 @@ async function openToy(browser, width, height, kids = false) {
       await page.waitForTimeout(400);
       const play = await page.locator('#play').boundingBox();
       assert.ok(play.y >= 0 && play.y + play.height < bottom.y, `Wake it up on ${width}×${height} at ${page.url()} (${play.y + play.height} vs ${bottom.y})`);
+      const planted = await page.locator('#board').boundingBox(), top = await page.locator('.vn-top').boundingBox();
+      assert.ok(planted.y >= top.y + top.height - 1 && planted.y + planted.height <= bottom.y, `the planted animal is in view on ${width}×${height} at ${page.url()} (${planted.y} to ${planted.y + planted.height})`);
       await page.locator('#clear').click();
       await page.evaluate(() => scrollTo(0, 0));
     }

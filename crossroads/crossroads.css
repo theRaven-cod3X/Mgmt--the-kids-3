@@ -355,3 +355,13 @@ body.rv.rv[data-page="io"] .universe a::after { color: var(--pl-quiet); }
 @media (max-width: 960px) and (max-height: 480px) { body.rv.rv[data-page="io"] .words h1 { font-size: clamp(1.9rem, 5.2vw, 2.8rem); } }
 /* One very long Finnish word ("the universe") on a narrow phone. */
 @media (max-width: 480px) { body.rv.rv[data-page="io"] .words h1:lang(fi) { font-size: clamp(2rem, 10.4vw, 3rem); } }
+/* A small phone: the first parts of the rocket stay above the dock. */
+@media (max-width: 480px) and (max-height: 640px) {
+  body.rv.rv[data-page="io"] .words h1:not(:lang(fi)) { font-size: clamp(2rem, 11.4vw, 3rem); }
+  body.rv.rv[data-page="io"] .sky { grid-template-rows: auto minmax(116px, 1fr) auto auto; }
+  body.rv.rv[data-page="io"] .workshop { padding-top: 0; }
+  body.rv.rv[data-page="io"] .workshop .ask { font-size: 1.1rem; }
+  body.rv.rv[data-page="io"] #build { margin-top: 6px; }
+  body.rv.rv[data-page="io"] #build svg { width: 34px; }
+  body.rv.rv[data-page="io"] #build button { padding-block: 5px 10px; }
+}

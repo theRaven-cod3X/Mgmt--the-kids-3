@@ -84,3 +84,4 @@ body[data-place] header.top :is(.theme, .lang-menu summary) { border: 0; border-
 body[data-place] .games-sheet, body[data-place] .gs-row { border: 0; box-shadow: none; }
 body[data-place] .gs-row { border-radius: 0; clip-path: var(--pl-steps); }
 body[data-place] .gs-row:focus-visible { outline-offset: -6px; }
+body[data-place] #hud .btn.arrow.prev { --pl-btn-edge: inset 0 -4px 0 var(--pl-rule); }

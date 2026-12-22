@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const root = new URL('../', import.meta.url);
 const read = (/** @type {string} */ path) => readFileSync(new URL(path, root), 'utf8');
 
-/** What each colour is for: raise a card, well a hollow in it, rule a line, quiet small words, hue the place's own accent.
+/** What each colour is for: raise a card, well a hollow in it (press: a button on a card), rule a line, quiet small words, hue the place's own accent.
  * sky is the top of the picture, dusk and glow the two colours under it, ground its foot. rows is the land's height.
  * @typedef {{ sky: string, dusk: string, glow: string, ground: string, raise: string, well: string, rule: string, quiet: string, hue: string }} Look */
 /** @type {Record<string, { rows: number, night: Look, day: Look }>} */
@@ -49,7 +49,7 @@ PLACES.nightsky = PLACES.heroes; // The heroes' own pages: the same night with n
 const picture = (/** @type {string} */ name, /** @type {string} */ look) =>
   `url("data:image/png;base64,${readFileSync(new URL(`brand/lands/${name}-${look}.png`, root)).toString('base64')}")`;
 /** @param {Look} c @param {boolean} day */
-const colours = (c, day) => `--pl-sky: ${c.sky}; --pl-dusk: ${c.dusk}; --pl-glow: ${c.glow}; --pl-ground: ${c.ground}; --pl-raise: ${c.raise}; --pl-well: ${c.well}; --pl-rule: ${c.rule}; --pl-quiet: ${c.quiet}; --pl-hue: ${c.hue}; `
+const colours = (c, day) => `--pl-sky: ${c.sky}; --pl-dusk: ${c.dusk}; --pl-glow: ${c.glow}; --pl-ground: ${c.ground}; --pl-raise: ${c.raise}; --pl-well: ${c.well}; --pl-rule: ${c.rule}; --pl-quiet: ${c.quiet}; --pl-hue: ${c.hue}; --pl-press: ${day ? c.ground : c.well}; `
   + (day ? '--pl-word: #2B1638; --pl-dock: #2B1638; --pl-grid: #FFFFFF40;' : `--pl-word: #FBF6FF; --pl-dock: ${c.well}; --pl-grid: #0000001C;`);
 
 /** Every place's rules. `day` lists the selectors that mean daylight on that site; {} stands for the place.
@@ -72,7 +72,7 @@ export function christmasLands(when) {
   const sel = (/** @type {string} */ to) => when.map((s) => s.replace('{}', to)).join(', ');
   return `/* Pip's lands at Christmas (scripts/lands.mjs): snow, a pine sky and Pip's hat. */
 :root {\n${names.map((n) => `  --land-${n}-xmas: ${picture(n, 'xmas')};`).join('\n')}\n}
-${sel('[data-place]')} { --pl-sky: #0C2419; --pl-dusk: #123524; --pl-glow: #1D4A33; --pl-ground: #0E2A1D; --pl-raise: #1D4631; --pl-well: #071A11; --pl-rule: #3E7A5C; --pl-quiet: #CFE3D6; --pl-hue: #FFCC73; --pl-word: #F4F1E6; --pl-dock: #071A11; --pl-grid: #0000001C; }
+${sel('[data-place]')} { --pl-sky: #0C2419; --pl-dusk: #123524; --pl-glow: #1D4A33; --pl-ground: #0E2A1D; --pl-raise: #1D4631; --pl-well: #071A11; --pl-rule: #3E7A5C; --pl-quiet: #CFE3D6; --pl-hue: #FFCC73; --pl-press: #071A11; --pl-word: #F4F1E6; --pl-dock: #071A11; --pl-grid: #0000001C; }
 ${names.map((n) => `${sel(`[data-place="${n}"]`)} { --pl-land: var(--land-${n}-xmas); }`).join('\n')}
 `;
 }

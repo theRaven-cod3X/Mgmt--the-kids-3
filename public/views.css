@@ -139,3 +139,9 @@ html:not(.slow) #seniors:not(:target) .views [data-slow="0"] small { color: var(
   body:has(nav.pip-sites) > .views { position: static; align-items: center; margin: 20px auto 0; }
   body:has(nav.pip-sites) .pip-help-ship { bottom: calc(var(--places-bar) + 8px); }
 }
+/* The colours of the page's own place (Pip's lands, lands.css) */
+body[data-place] .views { --v-marble: var(--pl-raise); --v-sand: var(--pl-well); --v-ink: var(--pl-word); --v-soft: var(--pl-quiet); --v-sea: var(--pl-hue); --v-gold: var(--pl-here); --v-on-gold: var(--pl-deep); }
+body[data-place] .views-panel { border-color: var(--pl-rule); border-radius: 0; }
+body[data-place] .views-age:not([aria-current="page"]) { background: var(--pl-press); }
+body[data-place] .views-age { border: 0; border-radius: 0; clip-path: var(--pl-steps); box-shadow: none; }
+body[data-place] .views-age:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
