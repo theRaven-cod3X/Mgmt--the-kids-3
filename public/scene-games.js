@@ -4,6 +4,8 @@
 import { leave } from './screens.js';
 import { t } from './speak.js';
 import { step } from './life.js';
+import { PIP_COLOR } from './duel.js';
+import { pipFace } from './scenes.js';
 import { mountFlightGame } from './scene-flight.js';
 import { mountLights } from './scene-lights.js';
 import { mountQuiz } from './scene-quiz.js';
@@ -232,18 +234,7 @@ function lifeArt() {
     <path fill="#112d4a" stroke="#a4fcea" stroke-width="3" d="M30 126l148-74 148 74-148 74Z"/>
     <path d="${grid}" transform="matrix(16 8 -16 8 178 54)" stroke="#508497" stroke-width=".08"/>
     ${frames.join('')}
-    <g transform="translate(247 4) rotate(10 53 53)">
-      <g stroke="#101c40" stroke-width="4">
-        <path d="M55 15v20"/><circle cx="55" cy="14" r="9" fill="#ffbb40"/>
-        <rect x="3" y="52" width="104" height="28" rx="10" fill="#7486c3"/>
-        <rect x="13" y="30" width="84" height="70" rx="19" fill="#c6d9fc"/>
-      </g>
-      <path d="M21 57v-6a13 13 0 0 1 13-13h34" stroke="white" stroke-width="5"/>
-      <g fill="#13204a"><rect x="29" y="50" width="18" height="22" rx="6"/><rect x="61" y="50" width="18" height="22" rx="6"/></g>
-      <g fill="white"><circle cx="35" cy="57" r="3"/><circle cx="67" cy="57" r="3"/></g>
-      <path d="M39 85h31" stroke="#18234b" stroke-width="6"/>
-      <path d="M102 39l12-5m-18-5 8-11" stroke="#ffce72" stroke-width="4"/>
-    </g>
+    <g transform="rotate(8 304 56)">${pipFace('', PIP_COLOR).replace('<svg ', '<svg x="247" y="2" width="113" height="120" ')}</g>
   </svg>`;
   return art;
 }

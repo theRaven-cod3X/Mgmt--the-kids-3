@@ -170,6 +170,8 @@ main#view:is(.view-credits, .view-finale) { background: #0c1027; padding: 0; scr
   .film-actions button { flex: 1 1 24%; }
   .film-actions .film-replay { flex: 0 0 50px; color: transparent; font-size: 0; }
   .film .film-replay::before { content: '↻' / ''; color: #fff; font: 24px/1 sans-serif; }
+  /* The word is hidden by a clear colour, so the ring needs its own. */
+  .film .film-replay:focus-visible { outline-color: #fff; }
   .film-actions:has(.film-pause[hidden]) .film-back { flex: 0 1 11em; }
   #view .film:not(.film-paused) .film-copy { height: max(8em,17dvh); }
 }

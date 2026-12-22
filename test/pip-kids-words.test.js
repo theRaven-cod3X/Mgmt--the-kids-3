@@ -25,6 +25,16 @@ test('translations are plain text, keep the emergency number and say that an AI 
   }
 });
 
+test('the answer about keeping a garden names the button as the garden shows it', () => {
+  const answer = SENTENCES.find((text) => text.includes('“Keep this world”'));
+  assert.ok(answer);
+  for (const code of CODES) {
+    const button = /"Keep this world on this device":\s*"([^"]+)"/.exec(read(`playground/words-${code}.js`))?.[1];
+    const quoted = /[“„«「”"]([^“”„«»「」"]+)[”“»」"]/.exec(talkWords(code)[answer] ?? '')?.[1]?.trim();
+    assert.ok(button && quoted && button.toLowerCase().includes(quoted.toLowerCase()), `${code}: ${quoted} is not on the button ${button}`);
+  }
+});
+
 test('the page shows every sentence as written, with the note hidden in English', () => {
   const page = read('playground/kids-talk.html').replace(/&amp;/g, '&');
   for (const text of SENTENCES) assert.ok(page.includes(`>${text}<`), text);

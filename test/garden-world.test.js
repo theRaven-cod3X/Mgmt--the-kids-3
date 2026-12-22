@@ -151,3 +151,15 @@ test('a kept world is never dropped to make room, and the list starts with the o
     if (before) Object.defineProperty(globalThis, 'localStorage', before); else delete (/** @type {any} */ (globalThis)).localStorage;
   }
 });
+
+test('living squares stand out from every soil by at least 3 to 1, in every look', async () => {
+  const { COLOURS, NIGHT_COLOURS, MOSAIC, NIGHT_MOSAIC, PINE_MOSAIC } = await import('../playground/garden-board.js');
+  const light = (/** @type {string} */ hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+  for (const [living, soils] of [[COLOURS, MOSAIC], [NIGHT_COLOURS, NIGHT_MOSAIC], [NIGHT_COLOURS, PINE_MOSAIC]]) {
+    for (const a of living) for (const b of soils) {
+      const [low, high] = [light(a), light(b)].sort((x, y) => x - y);
+      assert.ok((high + 0.05) / (low + 0.05) >= 3, `${a} on ${b}: ${((high + 0.05) / (low + 0.05)).toFixed(2)}`);
+    }
+  }
+});
