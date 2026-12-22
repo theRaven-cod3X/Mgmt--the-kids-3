@@ -10,7 +10,7 @@
 #   bash deploy/server-secrets.sh save KEY.asc FILE locks a copy of all secrets with your PUBLIC gpg key
 #   bash deploy/server-secrets.sh restore           on a new server: takes the opened copy from the pipe
 #
-# It never prints a value, and it restarts nothing. The chain's signing key is in no copy, on purpose: two
+# It never prints a value, and it restarts nothing. Its copy leaves out the chain's signing key: two
 # machines with one key sign twice (docs/FIRST-VALIDATOR.md).
 
 if [ -z "${BASH_VERSION:-}" ]; then echo "Please run this with bash." >&2; exit 1; fi
@@ -142,7 +142,7 @@ check() {
   [ "$BAD" != "$before" ] || say "  fine   nothing is half filled in"
   if [ -e "$ROOT/root/.ssh/pip_dao_approver" ]; then say "  note   the stand-in approver key is still here (deploy/SERVER-SAFETY.md, part 2)"; fi
   key="$ROOT/var/lib/dukat/config/priv_validator_key.json"
-  if [ -e "$key" ]; then say "  note   a validator's signing key is on this server. It is not in the copy that "save" makes"; fi
+  if [ -e "$key" ]; then say "  note   a validator's signing key is on this server. It is not in the copy that save makes"; fi
   say
   if [ "$BAD" = 0 ]; then say "Nothing is wrong. \"off\" only means that a part is not switched on."; else die "$BAD thing(s) above are wrong. Nothing was changed."; fi
 }
