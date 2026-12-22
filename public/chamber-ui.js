@@ -1,5 +1,5 @@
 // Static line drawings and DOM helpers. A public alias is always rendered as text.
-import { t, language } from './i18n.js';
+import { t, language } from './speak.js';
 import { SEATS } from './governance.js';
 /** @typedef {import('./chamber-types.js').Desk} Desk */
 /** @typedef {(label:string, detail:string, action:Record<string,unknown>, note?:string)=>void} Ask */

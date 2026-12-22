@@ -3,7 +3,7 @@
 // get the one line that tells how (Share, then Add to Home Screen). Nothing here is sent anywhere.
 /// <reference path="./types.d.ts" />
 import { IN_APP } from './config.js';
-import { t } from './i18n.js';
+import { baseLanguage, t } from './speak.js';
 
 export { IN_APP };
 /** @type {BeforeInstallPromptEvent | null} */
@@ -40,6 +40,11 @@ export function startPlatform() {
       try { await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); }
       catch { /* blocked or full storage does not prevent this visit */ }
     };
+    // The worker keeps a language once it has passed through it. The first visit fetched its language before the
+    // worker was there, so ask once more when it takes over (the browser answers from its own cache).
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (baseLanguage() !== 'en') fetch('words-' + baseLanguage() + '.js').catch(() => {});
+    });
     if (document.readyState === 'complete') register();
     else addEventListener('load', register, { once: true });
   }

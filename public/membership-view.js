@@ -1,7 +1,7 @@
 // The wallet drawer has a public lookup and a private, one-use review.
 // Looking up an address cannot prove ownership or link an account.
 import { el } from './elements.js';
-import { baseLanguage, plain } from './i18n.js';
+import { baseLanguage, plain } from './speak.js';
 import { api } from './api.js';
 import { RULES } from './governance.js';
 import { handbookText } from './handbook.js';

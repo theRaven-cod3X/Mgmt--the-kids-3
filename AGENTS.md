@@ -19,7 +19,7 @@ before changing the existing project. Keep the youth sites account-free and offl
 ## Commands
 - Tests: `node --test` (425 tests on 16 Dec 2026: 421 pass, 4 skipped where a program such as `sqlite3` or `ssh-keygen` is missing). They also run on the server inside a release copy with no `.git`, an empty PATH, as user `nobody`, with `/etc/game` present: write tests that pass there.
 - Type check: `npx tsc -p .` (or `npm run typecheck`): strict, 0 errors, no `any`, no `@ts-ignore`.
-- Translations: `node scripts/untranslated.mjs` must say 0 waiting; every `t()` sentence goes into all 34 other languages in `public/i18n.js`.
+- Translations: `node scripts/untranslated.mjs` must say 0 waiting; every `t()` sentence goes into all 34 other languages in `public/i18n.js`. Then run `node scripts/language-files.mjs`: browsers download one language at a time from the files it writes.
 - Run locally: `npm start`, then http://localhost:8080. Look at what you change at phone and desktop sizes.
 - After changing `docs/CHARTER.md`, `docs/TOKENOMICS.md` or `docs/CHAIN.md`: `node scripts/dao-book.mjs` (a new DAO book edition), then write its change note in `public/dao/editions.json`.
 

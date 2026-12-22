@@ -60,7 +60,7 @@ import { supportRoom } from './support.js';
 import { SUPPORT_WORDS } from './support-words.js';
 import { freeQuestions, questionDoor } from './ask-pip.js';
 import { createPipClient } from './pip-the-bot.js';
-import { t, plain, setLanguage, language, baseLanguage, isAnimal } from './i18n.js';
+import { t, plain, setLanguage, loadLanguage, switchLanguage, language, baseLanguage, isAnimal } from './speak.js';
 import { PIP_NAME, PIP_CELL, PIP_COLOR, MARKS, newFoe, held, together, pipDraws, placeMatch, pipProphecy, matchResult, recordedStart } from './duel.js';
 import { SITE_URL, REPO_URL, GAME_STARS, LANGUAGES, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, PIP_FRIENDS, MIN_AGE, SITES, COMMUNITY_OPEN, PRIVACY_CONTACT } from './config.js';
 import { REPORT_REASONS, REPORT_NOTE_MAX } from './reports.js';
@@ -1826,12 +1826,15 @@ function openFilm(first = false) {
 // must never replay them or put an overlay in front of a deep link.
 let guideOnArrival = false;
 /** @param {string} code */
-function chooseLanguage(code) {
-  if (code !== language()) {
+async function chooseLanguage(code) {
+  const before = language(), outcome = await switchLanguage(code);
+  if (outcome === 'replaced') return;
+  if (outcome === 'failed') { say(t('That did not work. Try again.')); return; }
+  if (code !== before) {
     settings?.remove();
     settings = null;
   }
-  setLanguage(code); store.setLanguage(code);
+  store.setLanguage(code);
   if (!firstRun) {
     shutMenus();
     // A standalone language bookmark has no underlying screen to reveal.
@@ -4699,7 +4702,10 @@ document.addEventListener('keydown', (e) => {
 });
 // The play button floats just above the bottom bar, whatever its height.
 new ResizeObserver(() => document.documentElement.style.setProperty('--hud-h', `${$('hud').offsetHeight}px`)).observe($('hud'));
-setLanguage(store.language() || preferredLanguages(navigator.languages, navigator.language)[0]);
+// The first screen waits for the visitor's language. A failed download shows the boot screen's own retry.
+const firstLanguage = store.language() || preferredLanguages(navigator.languages, navigator.language)[0];
+const languageReady = await loadLanguage(firstLanguage);
+setLanguage(firstLanguage);
 setTheme(store.theme() || (matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day'));
 if (christmasWanted()) { paintChristmas(true); setTheme('night'); }
 sound.setVolume(store.musicVolume());
@@ -4710,6 +4716,6 @@ render();
 // Home's short guide points at Play, and the opening film waits under Credits and the menu.
 if (!youngDoor && (!location.hash || location.hash === '#home') && !invite && !store.creditsSeen()) {
   store.markCreditsSeen();
-  if (!store.language()) store.setLanguage(language());
+  if (!store.language() && languageReady) store.setLanguage(language());
   runTour('home');
 }

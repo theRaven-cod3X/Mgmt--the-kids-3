@@ -5,7 +5,7 @@
 import { el } from './elements.js';
 import { SITE_URL, AI_NAME, IN_APP } from './config.js';
 import { qrSvg } from './qr.js';
-import { t } from './i18n.js';
+import { t } from './speak.js';
 import { pipFace } from './scenes.js';
 import { icon } from './stage.js';
 import { allGames, gameBadge } from './scene-games.js';

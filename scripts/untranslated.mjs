@@ -22,7 +22,7 @@ import { SENATE_WORDS } from '../public/senate.js';
 import { SEATS } from '../public/governance.js';
 
 const dir = new URL('../public/', import.meta.url);
-const source = readdirSync(dir).filter((f) => f.endsWith('.js') && f !== 'i18n.js').map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
+const source = readdirSync(dir).filter((f) => f.endsWith('.js') && !/^(?:i18n|spoken|words-[a-z]+)\.js$/.test(f)).map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
 const sentences = new Set([...HANDBOOK.flatMap((c) => c.items.map((i) => i.text)), ...PIP_SENTENCES, ...Object.values(SUPPORT_WORDS),
   ...Object.values(WORLD_EXPORT_WORDS),
   ...Object.values(BADGES), ...WALLET_QUESTIONS.flat(), ...Object.values(WALLET_WORDS), ...Object.values(BALLOT_WORDS),

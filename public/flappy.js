@@ -1,6 +1,6 @@
 // The same course and collision coordinates on every screen. Only the flap ticks leave a finished round.
 import { leave } from './screens.js';
-import { t } from './i18n.js';
+import { t } from './speak.js';
 import { createRun } from './meteor-run.js';
 import { flightResult } from './flight-result.js';
 

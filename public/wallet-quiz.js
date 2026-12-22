@@ -1,6 +1,6 @@
 // The wallet quiz is optional. Only an explicit Yes advances one question.
 // A saved step is progress on this device. It cannot prove age or ownership.
-import { plain } from './i18n.js';
+import { plain } from './speak.js';
 import { isAdult } from './gate.js';
 
 /** @typedef {import('./store.js').Player} Player */

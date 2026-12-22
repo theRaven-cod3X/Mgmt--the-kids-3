@@ -1,7 +1,7 @@
 // A local picture of a completed practice round. No player, account,
 // credential, history, proof or token metadata belongs in this picture.
 import { el } from './elements.js';
-import { plain } from './i18n.js';
+import { plain } from './speak.js';
 import { N } from './life.js';
 import { juryArt } from './jury-art.js';
 

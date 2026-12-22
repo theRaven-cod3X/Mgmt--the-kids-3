@@ -1,4 +1,4 @@
-import { t } from './i18n.js';
+import { t } from './speak.js';
 
 // A board for big worlds, drawn on a canvas. Squares keep the same size on every screen (CELL pixels at 100%),
 // so they stay easy to tap; a board bigger than the screen is moved and zoomed instead of shrunk:

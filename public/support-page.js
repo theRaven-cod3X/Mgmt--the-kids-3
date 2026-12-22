@@ -3,7 +3,7 @@ import { preferredLanguages } from './boot.js';
 import { LANGUAGES, RTL_LANGUAGES } from './config.js';
 import { el } from './elements.js';
 import { adultVisit } from './gate.js';
-import { baseLanguage, isAnimal, setLanguage, plain } from './i18n.js';
+import { baseLanguage, isAnimal, loadLanguage, setLanguage, switchLanguage, plain } from './speak.js';
 import { supportRoom } from './support.js';
 import { SUPPORT_WORDS as words } from './support-words.js';
 import { applyReadingView, setupViews } from './views.js';
@@ -49,7 +49,6 @@ function viewLabels() {
 }
 
 function language() {
-  setLanguage(selector.value);
   document.documentElement.lang = baseLanguage();
   document.documentElement.dir = RTL_LANGUAGES.includes(baseLanguage()) ? 'rtl' : 'ltr';
   document.title = plain(words.pool) + ' · PIP the Bot LLM · 18+';
@@ -65,6 +64,7 @@ function language() {
   }
 }
 
+await loadLanguage(preferred).catch(() => false);
 setLanguage(preferred);
 selector.value = baseLanguage();
 language();
@@ -86,7 +86,10 @@ const visit = adultVisit(enter, () => {
   container.replaceChildren();
   door.hidden = false;
 });
-selector.addEventListener('change', () => {
+selector.addEventListener('change', async () => {
+  const outcome = await switchLanguage(selector.value);
+  if (outcome === 'replaced') return;
+  if (outcome === 'failed') { selector.value = baseLanguage(); return; }
   language();
   if (visit()) show();
 });

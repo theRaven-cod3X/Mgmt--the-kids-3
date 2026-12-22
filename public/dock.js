@@ -1,7 +1,7 @@
 // The bottom menu on phones: Home, Play, Games, Gallery and Menu, under the thumb. Games opens a sheet with
 // every one of Pip's games. Inside a question or a round the bar's own arrows take its place (styles: dock.css).
 import { leave } from './screens.js';
-import { t } from './i18n.js';
+import { t } from './speak.js';
 import { SITES } from './config.js';
 import { allGames, gameBadge, openSceneGame } from './scene-games.js';
 import { arcadeRules, isArcade } from './scene-arcade.js';

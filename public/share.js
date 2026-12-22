@@ -4,7 +4,7 @@ import { leave } from './screens.js';
 import { reusableSession } from './gate.js';
 import { handleFor } from './handle.js';
 import { VALUES } from './config.js';
-import { t } from './i18n.js';
+import { t } from './speak.js';
 import { sizes } from './life.js';
 
 /** @typedef {import('./store.js').Player} Player */

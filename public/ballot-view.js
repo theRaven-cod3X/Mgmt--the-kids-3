@@ -1,6 +1,6 @@
 // Private, advisory only. No vote, receipt, consent or signing material is stored on the device.
 import { el } from './elements.js';
-import { baseLanguage, plain } from './i18n.js';
+import { baseLanguage, plain } from './speak.js';
 import { api } from './api.js';
 import { choices, proofMatches, voteRequest } from './ballot.js';
 import { countEvidence, reviewEndsAt } from './pilot-data.js';

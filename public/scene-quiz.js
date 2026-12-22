@@ -1,6 +1,6 @@
 // Pip's three questions from the Mars flight, and a one-heart round of Balanced Family.
 // All choices belong to this round. They have no bearing on the player, age gates or Beep.
-import { t } from './i18n.js';
+import { t } from './speak.js';
 import { pipFace, sketch } from './scenes.js';
 import { newRound, giveHeart, familyStatus } from './family-round.js';
 

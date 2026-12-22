@@ -1,5 +1,5 @@
 import { el } from './elements.js';
-import { plain } from './i18n.js';
+import { plain } from './speak.js';
 import { bankTransfer, fundraiserWallets } from './support-data.js';
 import { qrSvg } from './qr.js';
 import { SUPPORT_WORDS as words } from './support-words.js';

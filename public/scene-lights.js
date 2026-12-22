@@ -1,6 +1,6 @@
 /// <reference path="./types.d.ts" />
 // Play with light in three scenes. Nothing here outlives the round.
-import { t } from './i18n.js';
+import { t } from './speak.js';
 import { createInstrument, sound } from './sound.js';
 
 /** @param {string} cls @param {string} label @param {() => void} click @param {AbortSignal} signal */
