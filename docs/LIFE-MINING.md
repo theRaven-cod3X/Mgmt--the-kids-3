@@ -80,7 +80,7 @@ dukatd query mining world ID                    # its owner, its history and its
 
 - **A new chain.** A chain that already runs does not have this part. It has to start again from a new genesis.
 - **Moving.** `workshop carry` does not take these NFTs or stakes to a new chain yet. Take stakes back first.
-- **Signing.** Nobody has signed these transactions in the finished Keplr extension yet. The tests sign the same bytes with throwaway keys. Keplr does not know these messages, so it may show them as raw data.
+- **Signing.** Nobody has signed these transactions in the finished Keplr extension yet. The tests sign the same text with throwaway keys. Keplr does not know these messages, so the page hands them over as text it can show: a sentence in the memo, such as *Stake 1 DUKT behind world 89d262*, and every field by name. Amounts in the fields are in millionths. The sentence stays on the chain with the transaction. Leave Keplr's memo and fee as they are, or the page stops.
 - **A page on your own computer only.** The website's game does not send these transactions. You carry a finished world over yourself, as a file. A match against Pip on the website cannot be saved that way yet.
 - **The Assembly's vote.** The timelock contract has no action for these settings yet, so today they come from the genesis.
 - **The last word on a block.** The validator who makes the next block could try several blocks to give Pip worse squares. With only points to win that is harmless. It would not be if coins ever depended on a match.

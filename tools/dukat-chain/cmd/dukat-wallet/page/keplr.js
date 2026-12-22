@@ -48,6 +48,18 @@ export function whyNot(error) {
   return /reject|denied|closed/i.test(text) ? 'You said no in Keplr. Nothing was sent.' : sentence(text);
 }
 
+/** The same value always gives the same text, whatever order its fields are in. */
+const steady = (v) => (Array.isArray(v) ? '[' + v.map(steady).join() + ']'
+  : v && typeof v === 'object' ? '{' + Object.keys(v).sort().map((k) => JSON.stringify(k) + ':' + steady(v[k])).join() + '}' : JSON.stringify(v));
+
+/** For messages Keplr does not know. It shows them field by field, with a sentence in the memo, where it would show bytes. */
+async function signReadable(keplr, draft) {
+  const doc = JSON.parse(draft.readable);
+  const { signed, signature } = await keplr.signAmino(draft.chainId, page.me.address, doc, { preferNoSetFee: true, preferNoSetMemo: true });
+  if (steady(signed) !== steady(JSON.parse(draft.readable))) throw new Error('Keplr changed the fee or the memo. Leave both as they are, then try again.');
+  return { signed: { bodyBytes: fromBase64(draft.body), authInfoBytes: fromBase64(draft.authInfo) }, signature };
+}
+
 /** Writes, signs, sends, and waits for the block. "done" is the title at the end, or a function that shows the end itself. */
 export async function carry(intent, done) {
   if (page.busy) return;
@@ -60,7 +72,7 @@ export async function carry(intent, done) {
       throw new Error('Keplr now shows another account. Look at the page again, then repeat this.');
     }
     const draft = await ask('prepare', { address: page.me.address, publicKey: page.me.publicKey, intent });
-    const { signed, signature } = await keplr.signDirect(draft.chainId, page.me.address, {
+    const { signed, signature } = draft.readable ? await signReadable(keplr, draft) : await keplr.signDirect(draft.chainId, page.me.address, {
       bodyBytes: fromBase64(draft.body), authInfoBytes: fromBase64(draft.authInfo), chainId: draft.chainId,
       // Keplr takes anything that can write itself as a number. A plain 0, the first account's, it would leave out.
       accountNumber: { toString: () => draft.accountNumber },

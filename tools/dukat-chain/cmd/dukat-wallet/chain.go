@@ -26,6 +26,7 @@ import (
 	"github.com/cosmos/cosmos-sdk/types/bech32"
 	txtypes "github.com/cosmos/cosmos-sdk/types/tx"
 	"github.com/cosmos/cosmos-sdk/types/tx/signing"
+	authsigning "github.com/cosmos/cosmos-sdk/x/auth/signing"
 	authtx "github.com/cosmos/cosmos-sdk/x/auth/tx"
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
 	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
@@ -80,7 +81,7 @@ func language() (codec.Codec, client.TxConfig, types.InterfaceRegistry, error) {
 	dukat.AppModule{}.RegisterInterfaces(registry)
 	mining.AppModule{}.RegisterInterfaces(registry)
 	c := codec.NewProtoCodec(registry)
-	return c, authtx.NewTxConfig(c, []signing.SignMode{signing.SignMode_SIGN_MODE_DIRECT}), registry, nil
+	return c, authtx.NewTxConfig(c, []signing.SignMode{signing.SignMode_SIGN_MODE_DIRECT, signing.SignMode_SIGN_MODE_LEGACY_AMINO_JSON}), registry, nil
 }
 
 // chain is a running node with test coins, reached over its RPC.
@@ -202,6 +203,9 @@ type draft struct {
 	Body          []byte `json:"body"`
 	AuthInfo      []byte `json:"authInfo"`
 	Fee           string `json:"fee"`
+	// Readable is the whole transaction as text, for messages a wallet such as Keplr has never heard of. The wallet
+	// shows and signs this text, so nobody has to approve bytes they cannot read.
+	Readable string `json:"readable,omitempty"`
 }
 
 // prepare measures what the messages cost and writes the transaction for this public key.
@@ -218,12 +222,16 @@ func (c *chain) prepare(ctx context.Context, key []byte, msgs ...sdk.Msg) (*draf
 		}
 		return nil, plain(err)
 	}
-	b := c.TxConfig.NewTxBuilder()
+	b, mode := c.TxConfig.NewTxBuilder(), signing.SignMode_SIGN_MODE_DIRECT
 	if err := b.SetMsgs(msgs...); err != nil {
 		return nil, err
 	}
-	if err := b.SetSignatures(signing.SignatureV2{PubKey: pub, Sequence: sequence,
-		Data: &signing.SingleSignatureData{SignMode: signing.SignMode_SIGN_MODE_DIRECT}}); err != nil {
+	words := gameWords(msgs)
+	if words != "" {
+		mode = signing.SignMode_SIGN_MODE_LEGACY_AMINO_JSON
+		b.SetMemo(words)
+	}
+	if err := b.SetSignatures(signing.SignatureV2{PubKey: pub, Sequence: sequence, Data: &signing.SingleSignatureData{SignMode: mode}}); err != nil {
 		return nil, err
 	}
 	trial, err := c.TxConfig.TxEncoder()(b.GetTx())
@@ -251,7 +259,16 @@ func (c *chain) prepare(ctx context.Context, key []byte, msgs ...sdk.Msg) (*draf
 	if err := raw.Unmarshal(data); err != nil {
 		return nil, err
 	}
-	return &draft{ChainID: c.ChainID, AccountNumber: number, Body: raw.BodyBytes, AuthInfo: raw.AuthInfoBytes, Fee: inDukaty(fee)}, nil
+	d := &draft{ChainID: c.ChainID, AccountNumber: number, Body: raw.BodyBytes, AuthInfo: raw.AuthInfoBytes, Fee: inDukaty(fee)}
+	if words != "" {
+		text, err := authsigning.GetSignBytesAdapter(ctx, c.TxConfig.SignModeHandler(), mode,
+			authsigning.SignerData{Address: from.String(), ChainID: c.ChainID, AccountNumber: number, Sequence: sequence, PubKey: pub}, b.GetTx())
+		if err != nil {
+			return nil, err
+		}
+		d.Readable = string(text)
+	}
+	return d, nil
 }
 
 // simulate runs a transaction on the node without keeping it, and says how much gas it took. It uses the node's
@@ -273,6 +290,9 @@ func (c *chain) simulate(ctx context.Context, tx []byte) (sdk.GasInfo, *sdk.Resu
 
 // signBytes are what a wallet signs.
 func (d *draft) signBytes() ([]byte, error) {
+	if d.Readable != "" {
+		return []byte(d.Readable), nil
+	}
 	return (&txtypes.SignDoc{BodyBytes: d.Body, AuthInfoBytes: d.AuthInfo, ChainId: d.ChainID, AccountNumber: d.AccountNumber}).Marshal()
 }
 

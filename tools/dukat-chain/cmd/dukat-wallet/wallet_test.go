@@ -338,3 +338,29 @@ func TestWorldsAreFoundByTheirFirstLetters(t *testing.T) {
 	require.Len(t, draw(16), 256)
 	require.Equal(t, "\n  ■ · \n  · ■ ", picture("1001", 2))
 }
+
+// Keplr has never heard of the game's messages, so each comes with a sentence. Payments and votes stay as they are.
+func TestGameMessagesSayWhatTheyDo(t *testing.T) {
+	c, me, other := offline(), someone(), someone()
+	id := strings.Repeat("ab", 32)
+	for in, want := range map[*intent]string{
+		{Do: "play", Guess: "dies"}:                       "Play Pip. My prophecy: life dies out",
+		{Do: "open_world", World: id, MaxFee: "613"}:      "Ask for a bigger board for world ababab, for at most 0.000613 DUKT",
+		{Do: "close_world", World: id}:                    "Close the request of world ababab and take the fee back",
+		{Do: "give_world", World: id, To: other.String()}: "Give world ababab to " + other.String(),
+		{Do: "join_world", World: id, Amount: "1.5"}:      "Stake 1.5 DUKT behind world ababab",
+		{Do: "leave_world", World: id}:                    "Take my whole stake back from world ababab",
+		{Do: "send", To: other.String(), Amount: "1"}:     "",
+		{Do: "vote", ID: 1, Choice: "yes"}:                "",
+	} {
+		msgs, err := c.messages(context.Background(), me, *in)
+		require.NoError(t, err, in.Do)
+		words := gameWords(msgs)
+		require.Equal(t, want, words)
+		require.LessOrEqual(t, len(words), 256, "the most a memo holds")
+	}
+	require.NotEmpty(t, gameWords([]sdk.Msg{&mining.MsgSolveWorld{Id: id}}))
+	require.NotEmpty(t, gameWords([]sdk.Msg{&dukat.MsgRecordWorld{}}))
+	// An ID can come from a stranger, and a short one is no reason to fall over.
+	require.NotEmpty(t, gameWords([]sdk.Msg{&mining.MsgLeaveWorld{Id: "a"}}))
+}

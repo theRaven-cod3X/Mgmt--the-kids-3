@@ -123,6 +123,33 @@ func (c *chain) bring(ctx context.Context, from sdk.AccAddress, file string) ([]
 	return msgs, nil
 }
 
+// gameWords says what the game's messages do, for the memo that a wallet shows beside them. It reads the messages
+// themselves, so the words cannot differ from what is signed. For any other message it gives nothing.
+func gameWords(msgs []sdk.Msg) string {
+	short := func(id string) string { return id[:min(6, len(id))] }
+	for _, msg := range msgs { // only a brought world has more than one message, and the first speaks for all
+		switch m := msg.(type) {
+		case *mining.MsgPlayPip:
+			return "Play Pip. My prophecy: life " + map[string]string{"lives": "goes on", "dies": "dies out"}[m.Guess]
+		case *mining.MsgMintWorld, *dukat.MsgRecordWorld:
+			return "Bring a finished world to the chain, for everyone to see"
+		case *mining.MsgOpenWorld:
+			return "Ask for a bigger board for world " + short(m.Id) + ", for at most " + inWhole(m.MaxFee)
+		case *mining.MsgCloseWorld:
+			return "Close the request of world " + short(m.Id) + " and take the fee back"
+		case *mining.MsgTransferWorld:
+			return "Give world " + short(m.Id) + " to " + m.To
+		case *mining.MsgJoinWorld:
+			return "Stake " + inWhole(m.Stake) + " behind world " + short(m.Id)
+		case *mining.MsgLeaveWorld:
+			return "Take my whole stake back from world " + short(m.Id)
+		case *mining.MsgSolveWorld:
+			return "Hand in a board for world " + short(m.Id)
+		}
+	}
+	return ""
+}
+
 // puzzle is what this wallet has to solve to make a world grow now.
 func (c *chain) puzzle(ctx context.Context, who sdk.AccAddress, id string) (p mining.Puzzle, err error) {
 	got, err := mining.NewQueryClient(c).World(ctx, &mining.QueryWorldRequest{Id: id})

@@ -50,11 +50,21 @@ func visit(t *testing.T, path string, ask any) (answers, string) {
 	return out, problem
 }
 
-// signAndSend stands in for Keplr: it signs exactly the bytes the page hands to Keplr's signDirect.
+// signAndSend stands in for Keplr: it signs exactly what the page hands to Keplr's signDirect or signAmino.
 func signAndSend(t *testing.T, key *secp256k1.PrivKey, intent answers) string {
 	t.Helper()
 	_, problem := carry(t, key, intent)
 	return problem
+}
+
+// keplrText writes a readable transaction the way Keplr does before it signs: read as JSON, its fields in order.
+func keplrText(t *testing.T, text string) []byte {
+	t.Helper()
+	var all any
+	require.NoError(t, json.Unmarshal([]byte(text), &all))
+	doc, err := json.Marshal(all)
+	require.NoError(t, err)
+	return doc
 }
 
 func carry(t *testing.T, key *secp256k1.PrivKey, intent answers) (found answers, problem string) {
@@ -73,6 +83,9 @@ func carry(t *testing.T, key *secp256k1.PrivKey, intent answers) (found answers,
 	require.True(t, ok, "the account number travels as text")
 	doc, err := (&txtypes.SignDoc{BodyBytes: read("body"), AuthInfoBytes: read("authInfo"), ChainId: draft["chainId"].(string), AccountNumber: number.Uint64()}).Marshal()
 	require.NoError(t, err)
+	if text, ok := draft["readable"].(string); ok {
+		doc = keplrText(t, text)
+	}
 	signature, err := key.Sign(doc)
 	require.NoError(t, err)
 	sent, problem := visit(t, "/api/send", answers{"body": draft["body"], "authInfo": draft["authInfo"], "signature": signature})
