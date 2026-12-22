@@ -744,7 +744,8 @@ ls -lh /var/backups/game
 
 ### Keep copies somewhere else too
 
-A backup on the same server does not help when the server itself is lost. Two things to do:
+A backup on the same server does not help when the server itself is lost. Two things to do, and a third that
+runs by itself every night once it has a storage place ([Three things that make the server safer](SERVER-SAFETY.md)):
 
 1. **Hostinger's own snapshot.** The VPS dashboard can save the whole server (look for Snapshots or Backups).
    Take one now that everything works, and again before big changes.
@@ -835,7 +836,9 @@ Robots try passwords on every server on the internet, all day. A key cannot be g
    Paste the line from point 2 on a line of its own, save, then `chmod 600 /root/.ssh/authorized_keys` and
    test again.
 
-5. After a successful test, use the [verified setup](#verified-setup) procedure before running setup.
+5. The careful way is `bash deploy/server-keys.sh keys-only`: passwords come back by themselves after ten
+   minutes unless you confirm a new login ([guide](SERVER-SAFETY.md)). The setup script can also do it:
+   after a successful test, use the [verified setup](#verified-setup) procedure before running setup.
    A valid unrestricted personal key in root's authorized keys enables key-only SSH by default
    (`PermitRootLogin prohibit-password`). Hostinger temporary keys, restricted entries and malformed keys
    do not count. Existing hardening files and nonstandard authentication policies are left alone.
