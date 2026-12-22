@@ -1,0 +1,73 @@
+// The landing tour and the 36 questions: what each age may meet, and that every sentence can be said in every language.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { CHAPTERS, chapterQuestions, sixFor } from '../crossroads/questions.js';
+import { ENGLISH } from '../scripts/page-words.mjs';
+
+// The tour asks the browser once, when it loads, whether to keep still.
+Object.assign(globalThis, { matchMedia: () => ({ matches: false }) });
+const { screensFor, starsFor, waysFor } = await import('../crossroads/tour.js');
+const { GAMES } = await import('../crossroads/tour-games.js');
+const { TOYS } = await import('../crossroads/tour-toys.js');
+
+const read = (/** @type {string} */ file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+const AGES = ['kids', 'teens', 'adults', 'seniors'];
+const young = (/** @type {string} */ age) => age === 'kids' || age === 'teens';
+const visit = (/** @type {string} */ age) => ({ age, stops: { community: 'a', talk: 'b', shop: 'c', books: 'd' },
+  doors: { game: young(age) ? 'https://malign.me/#landed-0' : 'https://gameoflife.digital/#play', second: /** @type {[string, string]} */ (['Second', young(age) ? 'family.html' : 'https://gameoflife.digital/#leaderboard']), games: young(age) ? 'https://malign.me/#games-title' : 'https://gameoflife.digital/#games' } });
+
+test('the quiz has 36 different questions in six chapters, and Pip answers every choice', () => {
+  const all = CHAPTERS.flatMap((_, i) => chapterQuestions(i));
+  assert.equal(CHAPTERS.length, 6);
+  assert.equal(new Set(all.map(({ ask }) => ask)).size, 36);
+  for (const { ask, answers, say } of all) {
+    assert.ok(answers.length >= 2, ask);
+    if (Array.isArray(say)) assert.equal(say.length, answers.length, ask);
+    assert.doesNotMatch([ask, answers, say].flat(2).join(' '), /\b(wrong answer|score|coin|crypto|money|wallet)\b/i, ask);
+  }
+});
+
+test('every age gets six questions before a flight, one from each chapter, and six others next time', () => {
+  for (const age of AGES) {
+    const first = sixFor(age, 0), second = sixFor(age, 1);
+    assert.equal(first.length, 6);
+    assert.equal(new Set([...first, ...second]).size, 12, age);
+    first.forEach((question, i) => assert.ok(chapterQuestions(i).includes(question)));
+  }
+});
+
+test('children and teenagers meet no grown-ups’ door, no Senate and no leaderboard on the tour', () => {
+  for (const age of AGES) {
+    const screens = screensFor(visit(age)), said = JSON.stringify([screens, waysFor(visit(age))]);
+    assert.equal(/gameoflife|Senate|Leaderboard|DAO/.test(said), !young(age), age);
+    assert.equal(screens.length, young(age) ? 10 : 11, age);
+    for (const { id } of screens) assert.ok(TOYS[id], id);
+    for (const [, ways] of waysFor(visit(age))) for (const { to } of ways) if (to[0] === '#') assert.ok(screens.some(({ id }) => '#' + id === to), to);
+  }
+});
+
+test('three stars for each game, one after another', () => {
+  for (const [key, { goals }] of Object.entries(GAMES)) {
+    assert.deepEqual(goals.map((goal) => starsFor(key, goal)), [1, 2, 3], key);
+    assert.equal(starsFor(key, goals[0] - 1), 0, key);
+  }
+});
+
+test('the questions, the screens and the games can be said in every language', () => {
+  const menu = read('crossroads/site-words.js');
+  const known = (/** @type {string} */ text) => ENGLISH[text]?.some((page) => page.startsWith('crossroads/')) || menu.includes(JSON.stringify(text) + ':')
+    || Object.keys(ENGLISH).some((key) => /\{\d\}/.test(key) && new RegExp('^' + key.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{\d\}/g, '\\d+') + '$').test(text));
+  const said = [CHAPTERS.map(({ name }, i) => [name, chapterQuestions(i).map(({ ask, answers, say }) => [ask, answers, say])]),
+    AGES.map((age) => [screensFor(visit(age)).map(({ name, title, text, say, ways }) => [name, title, text, say, ways.map(([label]) => label)]),
+      waysFor(visit(age)).map(([heading, ways]) => [heading, ways.map(({ name }) => name)])]),
+    Object.values(GAMES).map(({ name, hint }) => [name, hint])].flat(6);
+  // Names that stay as they are.
+  assert.deepEqual([...new Set(said.filter((text) => !known(text)))].filter((text) => !['DAO', 'Flappy Rocket Bird'].includes(text)), []);
+});
+
+test('the tour keeps nothing and asks nothing of a server', () => {
+  for (const file of ['alignment', 'questions', 'tour', 'tour-kit', 'tour-toys', 'tour-games']) {
+    assert.doesNotMatch(read(`crossroads/${file}.js`), /localStorage|sessionStorage|fetch\(|XMLHttp|await import\(|getUserMedia/, file);
+  }
+});

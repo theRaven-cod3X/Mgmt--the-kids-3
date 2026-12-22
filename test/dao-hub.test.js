@@ -50,7 +50,7 @@ test('a visit to the guide neither selects a player nor collects account data', 
     assert.ok(hub.includes('href="' + link + '"'));
   }
   assert.doesNotMatch(read('dao.js'), /localStorage|sessionStorage|document\.cookie|fetch\(|innerHTML|\.\/api\.js|\.\/store\.js/);
-  assert.doesNotMatch(hub, /<form|<iframe|<script(?! type="module" src="dao\.js")/);
+  assert.doesNotMatch(hub, /<form|<iframe|<script(?! type="module" src="(?:age-door|dao)\.js")/);
   for (const asset of ['dao.html','dao.css','dao.js','rooms.js','economy.js','dao-coast.webp','project-guides.html','project-articles.js']) {
     assert.ok(read('sw.js').includes("'" + asset + "'"));
   }

@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  STAGES, STATUS_MEANS, VERSIONS, NOW, NEXT_ACTIONS, BLOCKERS, DECISIONS, NO_DECISIONS, CALENDAR, LABELS, PRESETS,
+  STAGES, STATUS_MEANS, VERSIONS, NOW, NEXT_ACTIONS, PIP_BORN, BLOCKERS, DECISIONS, NO_DECISIONS, CALENDAR, LABELS, PRESETS,
   FOUNDING_TERM, WIKI, TRADITION_WIKI, labelsFor, labelled, versionName, changedLabels, closesCycle, progress, dateWords, daysBetween,
 } from '../crossroads/roadmap.js';
 import { renderRoadmap, renderPresets } from '../scripts/roadmap.mjs';
@@ -272,9 +272,10 @@ test('Pip asks for help the same way on every site: one widget, copied as it is,
   }
 });
 
-test('Pip is nearly on Earth, not landed: the pages say so', () => {
-  const said = ['crossroads/crossroads.js', 'crossroads/index.html', 'playground/index.html', 'playground/kids.html'].map((f) => readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
-  assert.doesNotMatch(said, /has landed/i);
+test('Pip has landed: the pages for kids and teenagers say so, as the opening shows it', () => {
+  const said = ['crossroads/journey.js', 'crossroads/shell.js', 'crossroads/muses.js', 'playground/index.html', 'playground/kids.html', 'playground/teens.html', 'playground/kids-talk.html', 'playground/teens-talk.html'].map((f) => readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
+  assert.match(said, /has landed on Earth/);
+  assert.doesNotMatch(said, /on (my|his) way to Earth|nearly on Earth|(can’t|cannot) land|helps? (him|Pip) land|coming to Earth/i);
   assert.match(readFileSync(path.join(ROOT, 'crossroads/crossroads.js'), 'utf8'), /const NEAR = 0\.\d+/);
   assert.match(readFileSync(path.join(ROOT, 'crossroads/index.html'), 'utf8'), /href="roadmap\.html"/);
 });
@@ -287,5 +288,23 @@ test('the wolf: one drawing in square cells, the same file on every site, and a 
   assert.doesNotMatch(wolfSvg(), /<script|href=|url\(/, 'a plain picture: no script, nothing loaded from anywhere');
   for (const page of ['crossroads/index.html', 'crossroads/roadmap.html', 'playground/kids.html', 'playground/teens.html', 'playground/shop.html', 'public/books.html', 'public/codes.html']) {
     assert.match(readFileSync(path.join(ROOT, page), 'utf8'), /<img class="wolf" src="wolf\.svg"[^>]* alt="[^"]+"/, page);
+  }
+});
+
+test('Pip’s birthday stands in the kids’ part of the page and in the document', () => {
+  const page = readFileSync(path.join(ROOT, 'crossroads/roadmap.html'), 'utf8'), said = `Pip’s birthday is ${dateWords(PIP_BORN)}.`;
+  assert.equal(PIP_BORN, '2027-01-01');
+  assert.ok(page.slice(page.indexOf('class="j-kids"'), page.indexOf('class="j-grown"')).includes(said));
+  assert.ok(renderRoadmap().includes(said));
+});
+
+test('kids and teenagers don’t see what the shared pages say about the DAO, NFTs or the dukát', () => {
+  const read = (/** @type {string} */ name) => readFileSync(path.join(ROOT, 'crossroads', name), 'utf8');
+  assert.match(read('shell.css'), /body\.vn-no-grown \[data-grown\] \{ display: none !important; \}/);
+  assert.match(read('roadmap.html'), /<section class="j-grown"[^>]* data-grown>/);
+  for (const name of ['muse-gaia.html', 'muse-slovacko.html', 'music.html', 'community.html']) {
+    // each marked element here holds no element of its own kind, so it ends at its own closing tag
+    const page = read(name), open = page.slice(page.indexOf('<body')).replace(/<(p|a)\b[^>]*\sdata-grown[^>]*>.*?<\/\1>/g, '');
+    assert.doesNotMatch(open, /\bDAO\b|\bNFTs?\b|duk[aá]t|\bcoins?\b/i, name);
   }
 });

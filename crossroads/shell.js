@@ -594,6 +594,12 @@ addEventListener('click', e => {
 const shared = [...document.links]
   .filter((a) => (a.hostname === 'malign.io' || a.hostname === 'malign.shop') && (!a.hash || /^#adults-(earth|music)$/.test(a.hash)) && a.getAttribute('aria-current') !== 'page')
   .map((a) => ({ a, href: a.href }));
+// The parts of a shared page that speak of the DAO, NFTs or the dukát carry data-grown, and shell.css hides them from
+// kids and teenagers. Where nobody has said an age yet they stay hidden too, except on the roadmap, whose part for
+// grown-ups stands under its own heading; a visitor who arrives at one of its stops for kids sees that part alone.
+// A step inside the page (#zodiac) says nothing about age, so it changes nothing.
+const roadmap = page === '/roadmap.html';
+let hideGrown = !roadmap || ['#zodiac', '#next-title', '#kids-help-title'].includes(location.hash);
 function showView() {
   // On Mars a change of view keeps the pending stop. Recompute it after Back and fragment changes.
   const topic = (home && marsTopic(location.hash)) || pageTopic;
@@ -629,6 +635,9 @@ function showView() {
   }
   cls.toggle('vn-larger', age === 'seniors');
   const young = age === 'kids' || age === 'teens';
+  if (age) hideGrown = young;
+  else if (!location.hash) hideGrown = !roadmap;
+  cls.toggle('vn-no-grown', hideGrown);
   const shop = route.querySelector('.vn-shop-label');
   if (shop) shop.textContent = young ? 'Idea box' : 'Shop';
   const now = AGES.find((a) => a.key === age);
@@ -775,7 +784,7 @@ const ROLL = [
   ['Music', ['Tunes played by a tiny Game of Life, for SAUL']],
   ['Drawn in cells', ['R.P.T.P’s wolf', 'Pip’s ship', 'A symbol for every hero and every muse']],
   ['Built with help from', ['Claude, Codex, Gemini, ChatGPT and other AI helpers']],
-  ['Thanks to', ['Everyone who helps Pip land']],
+  ['Thanks to', ['Everyone who helps Pip']],
   ['', ['Nothing kept. Nothing sent.', 'Made with love, R.P.T.P 🙏❤️']],
 ];
 // The text stays in normal reading order. Moving the scroll position leaves everything available
@@ -786,7 +795,7 @@ creditsButton.addEventListener('click', () => {
     ...(role ? [el('h3', { class: 'vn-roll-role' }, [role])] : []), ...lines.map((line) => el('p', { class: role ? 'vn-roll-name' : 'vn-roll-big' }, [line]))])),
     // Pip floats at the end of the roll and sends up three little hearts: thank you for reading.
     el('div', { class: 'vn-roll-block vn-roll-end' }, [el('span', { class: 'vn-roll-thanks', 'aria-hidden': 'true' }, [ship('vn-roll-ship'),
-      ...['♥', '♥', '♥'].map((heart, i) => el('span', { class: 'vn-roll-heart', style: `--i:${i}` }, [heart]))]), el('p', { class: 'vn-roll-big' }, ['The end… nearly.']), el('p', { class: 'vn-roll-name' }, ['Pip still can’t land on his own.'])]),
+      ...['♥', '♥', '♥'].map((heart, i) => el('span', { class: 'vn-roll-heart', style: `--i:${i}` }, [heart]))]), el('p', { class: 'vn-roll-big' }, ['The end… nearly.']), el('p', { class: 'vn-roll-name' }, ['Pip has landed. The journey goes on.'])]),
     el('div', { class: 'vn-roll-block vn-roll-after' }, [el('h3', { class: 'vn-roll-role' }, ['After the credits']),
       el('p', { class: 'vn-roll-line' }, ['🤖 Beep: I bet there is no next part.']), el('p', { class: 'vn-roll-line' }, ['👻 Pip: There is always a next generation.']),
       el('p', { class: 'vn-roll-line' }, ['🤖 Beep: …I bet the other way.'])])]);

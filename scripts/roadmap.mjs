@@ -5,7 +5,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
-  STAGES, STATUS_MEANS, VERSIONS, NOW, NEXT_ACTIONS, BLOCKERS, DECISIONS, NO_DECISIONS, CALENDAR, LABELS, PRESETS, TRADITIONS,
+  STAGES, STATUS_MEANS, VERSIONS, NOW, NEXT_ACTIONS, PIP_BORN, BLOCKERS, DECISIONS, NO_DECISIONS, CALENDAR, LABELS, PRESETS, TRADITIONS,
   TRADITION_WIKI, WIKI, FOUNDING_TERM, labelsFor, labelled, versionName, changedLabels, closesCycle, progress, dateWords,
 } from '../crossroads/roadmap.js';
 
@@ -47,7 +47,7 @@ export function renderRoadmap() {
     '',
     NOW.said,
     '',
-    `Station ${at} of ${total}. ${done} stages verified.`,
+    `Station ${at} of ${total}. ${done} stages verified. Pip’s birthday is ${dateWords(PIP_BORN)}.`,
     '',
     '| Stage | Animal | Greek story | Phase | Status |',
     '|---|---|---|---|---|',

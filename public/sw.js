@@ -2,7 +2,7 @@
 // reports, API calls and unfamiliar URLs never use this worker's Cache Storage.
 /// <reference path="./types.d.ts" />
 const scope = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
-const CACHE = 'violet-night-v111';
+const CACHE = 'violet-night-v113';
 const SHELL = [
   // The real first screen of each game on the shelf cards.
   'game-stars.webp', 'game-rocket.webp', 'game-flight.webp', 'game-ai.webp', 'game-music.webp', 'game-family.webp', 'game-pairs.webp', 'game-falling.webp', 'game-beat.webp', 'game-mail.webp', 'game-comet.webp', 'game-seed.webp', 'game-flappy.webp', 'game-zodiac.webp',
@@ -13,7 +13,7 @@ const SHELL = [
   'stage.css', 'stage.js', 'ready.css', 'gameplay.css', 'share.js', 'share.css',
   'gallery-order.js', 'game-gallery.js', 'collection.js', 'collection.css', 'world-replay.js',
   'governance.js', 'jury.js', 'jury-view.js', 'jury-art.js', 'jury-card.js', 'jury-appeal.js', 'jury.css',
-  'dao.html', 'dao.js', 'dao.css', 'rooms.js', 'economy.js', 'tokenomics.html', 'tokenomics.js', 'tokenomics.css', 'dao-pip.svg', 'dao-coast.webp', 'nunito.woff2',
+  'dao.html', 'dao.js', 'dao.css', 'rooms.js', 'economy.js', 'tokenomics.html', 'tokenomics.js', 'tokenomics.css', 'age-door.js', 'age-door.css', 'age-door-open.css', 'dao-pip.svg', 'dao-coast.webp', 'nunito.woff2',
   'project-guides.html', 'project-guides.css', 'project-guides.js', 'project-articles.js',
   'ballot-words.js', 'ballot-view.js', 'ballot.js', 'treasury-pilot.js', 'civic.js', 'consensus.js',
   'dao-dukat.png', 'pilot.js', 'pilot-data.js', 'pilot.css', 'world-block.js', 'world-export.js', 'world-lab.js', 'council.js', 'council.css',

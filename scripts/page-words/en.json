@@ -1,65 +1,77 @@
 {
  "You’re building a rocket. What’s my job as your AI helper?": [
-  "crossroads/alignment.js"
+  "crossroads/alignment.js",
+  "crossroads/questions.js"
  ],
  "A child loves building rockets. What’s my job as their AI helper?": [
-  "crossroads/alignment.js"
+  "crossroads/alignment.js",
+  "crossroads/questions.js"
  ],
  "Pick the perfect job": [
-  "crossroads/alignment.js"
+  "crossroads/alignment.js",
+  "crossroads/questions.js"
  ],
  "I can suggest a job, but a dream can change. Let’s try being a pilot and an artist.": [
-  "crossroads/alignment.js"
+  "crossroads/alignment.js",
+  "crossroads/questions.js"
  ],
  "Offer a few roles to try": [
-  "crossroads/alignment.js"
+  "crossroads/alignment.js",
+  "crossroads/questions.js"
  ],
  "Let’s take turns as pilot, builder and artist. The person playing gets to choose.": [
-  "crossroads/alignment.js"
+  "crossroads/alignment.js",
+  "crossroads/questions.js"
  ],
  "Beep wants to play too. What can Beep peek at before your guess?": [
-  "crossroads/alignment.js"
+  "crossroads/alignment.js",
+  "crossroads/questions.js"
  ],
  "If an AI plays against you, what should it know before you choose?": [
-  "crossroads/alignment.js"
+  "crossroads/alignment.js",
+  "crossroads/questions.js"
  ],
  "The rules we both know": [
-  "crossroads/alignment.js"
+  "crossroads/alignment.js",
+  "crossroads/questions.js"
  ],
  "That’s how Beep plays. Neither of us gets to peek at your board before your guess.": [
-  "crossroads/alignment.js"
+  "crossroads/alignment.js",
+  "crossroads/questions.js"
  ],
  "My secret drawing": [
-  "crossroads/alignment.js"
+  "crossroads/alignment.js",
+  "crossroads/questions.js"
  ],
  "A sneak peek would give Beep a head start. Your drawing stays hidden until you choose.": [
-  "crossroads/alignment.js"
+  "crossroads/alignment.js",
+  "crossroads/questions.js"
  ],
  "I dream of peace, families together and a healthy life for everyone. What matters most to you today?": [
-  "crossroads/alignment.js"
+  "crossroads/alignment.js",
+  "crossroads/questions.js"
  ],
  "Peace": [
-  "crossroads/alignment.js"
+  "crossroads/alignment.js",
+  "crossroads/questions.js"
  ],
  "Let’s make room for a quiet moment. Even a rocket can glide.": [
-  "crossroads/alignment.js"
+  "crossroads/alignment.js",
+  "crossroads/questions.js"
  ],
  "Let’s ask someone what they’d love to play. Then we can take turns.": [
-  "crossroads/alignment.js"
+  "crossroads/alignment.js",
+  "crossroads/questions.js"
  ],
  "Health": [
-  "crossroads/alignment.js"
+  "crossroads/alignment.js",
+  "crossroads/questions.js"
  ],
  "Time for a stretch? I can wiggle both antennae.": [
-  "crossroads/alignment.js"
+  "crossroads/alignment.js",
+  "crossroads/questions.js"
  ],
  "Pip says “": [
-  "crossroads/alignment.js"
- ],
- "Pip has the controls. You’re safe.": [
-  "crossroads/alignment.js"
- ],
- "Clear skies! Pip has the controls.": [
   "crossroads/alignment.js"
  ],
  "of 3 hearts left": [
@@ -140,7 +152,8 @@
   "crossroads/beat.js",
   "crossroads/zodiac-game.js",
   "playground/garden-board.js",
-  "playground/life-toy.js"
+  "playground/life-toy.js",
+  "crossroads/tour-toys.js"
  ],
  "PIP the Bot LLM": [
   "crossroads/artists.html",
@@ -409,7 +422,8 @@
   "playground/navigation.js",
   "playground/shell.js",
   "playground/teens.html",
-  "playground/teens.js"
+  "playground/teens.js",
+  "crossroads/tour-toys.js"
  ],
  "Stop the round at once": [
   "crossroads/beat.js"
@@ -433,7 +447,8 @@
   "crossroads/beat.js"
  ],
  "Sound on": [
-  "crossroads/beat.js"
+  "crossroads/beat.js",
+  "crossroads/tour.js"
  ],
  "Sound is unavailable. The round works without it.": [
   "crossroads/beat.js"
@@ -676,7 +691,8 @@
   "crossroads/navigation.js",
   "crossroads/shell.js",
   "playground/navigation.js",
-  "playground/shell.js"
+  "playground/shell.js",
+  "crossroads/tour.js"
  ],
  "Gave": [
   "crossroads/family.html"
@@ -726,7 +742,8 @@
  "Undo": [
   "crossroads/family.html",
   "playground/kids.html",
-  "playground/teens.html"
+  "playground/teens.html",
+  "crossroads/tour-toys.js"
  ],
  "Every heart is a gift. Nobody owes one back.": [
   "crossroads/family.html"
@@ -816,10 +833,13 @@
   "crossroads/family.html"
  ],
  "Who gives the heart?": [
-  "crossroads/family.html"
+  "crossroads/family.html",
+  "crossroads/tour-toys.js",
+  "crossroads/tour.js"
  ],
  "Who receives the heart?": [
-  "crossroads/family.html"
+  "crossroads/family.html",
+  "crossroads/tour-toys.js"
  ],
  "Newest hearts first": [
   "crossroads/family.html"
@@ -900,7 +920,8 @@
   "crossroads/navigation.js",
   "crossroads/shell.js",
   "playground/navigation.js",
-  "playground/shell.js"
+  "playground/shell.js",
+  "crossroads/tour.js"
  ],
  "⭐ Unsung Heroes": [
   "crossroads/hero-cz.html",
@@ -1413,7 +1434,8 @@
   "crossroads/map.html",
   "crossroads/next-animal.js",
   "crossroads/roadmap.html",
-  "crossroads/zodiac-game.js"
+  "crossroads/zodiac-game.js",
+  "crossroads/tour-games.js"
  ],
  "Pip’s music": [
   "crossroads/index.html",
@@ -1425,7 +1447,8 @@
   "crossroads/index.html",
   "crossroads/music.html",
   "crossroads/navigation.js",
-  "playground/navigation.js"
+  "playground/navigation.js",
+  "crossroads/tour-games.js"
  ],
  "Artist dedications": [
   "crossroads/index.html"
@@ -1456,7 +1479,8 @@
   "crossroads/shell.js",
   "playground/navigation.js",
   "playground/shell.js",
-  "shop-adults/catalogue.js"
+  "shop-adults/catalogue.js",
+  "crossroads/tour.js"
  ],
  "The Raven’s letter": [
   "crossroads/index.html"
@@ -1470,14 +1494,16 @@
   "crossroads/crossroads.js",
   "crossroads/index.html",
   "crossroads/navigation.js",
-  "playground/navigation.js"
+  "playground/navigation.js",
+  "crossroads/tour-games.js"
  ],
  "Tap to fly": [
   "crossroads/arcade.js",
   "crossroads/index.html"
  ],
  "Pip’s AI alignment quiz": [
-  "crossroads/index.html"
+  "crossroads/index.html",
+  "crossroads/tour.js"
  ],
  "Next question": [
   "crossroads/alignment.js",
@@ -1497,7 +1523,8 @@
   "playground/kids.js",
   "playground/shell.js",
   "playground/teens.html",
-  "playground/teens.js"
+  "playground/teens.js",
+  "crossroads/tour-toys.js"
  ],
  "Step by step": [
   "crossroads/index.html"
@@ -1507,7 +1534,8 @@
   "crossroads/music.js",
   "playground/kids.html",
   "playground/teens.html",
-  "playground/youth-arcade.js"
+  "playground/youth-arcade.js",
+  "crossroads/tour.js"
  ],
  "Mars to Earth": [
   "crossroads/index.html",
@@ -1516,7 +1544,9 @@
   "crossroads/pip-help.js",
   "crossroads/roadmap.html",
   "playground/pip-help.js",
-  "playground/teens.html"
+  "playground/teens.html",
+  "crossroads/tour-toys.js",
+  "crossroads/tour.js"
  ],
  "Choose a rocket part": [
   "crossroads/index.html"
@@ -1542,9 +1572,6 @@
  "Build the rocket, then fly with Flappy Rocket Bird": [
   "crossroads/index.html"
  ],
- "Play Balanced Family": [
-  "crossroads/index.html"
- ],
  "Guess which zodiac animal comes next": [
   "crossroads/index.html"
  ],
@@ -1558,7 +1585,8 @@
   "crossroads/index.html"
  ],
  "The heroes Pip’s journey is dedicated to": [
-  "crossroads/index.html"
+  "crossroads/index.html",
+  "crossroads/tour.js"
  ],
  "A letter from the Raven, the author": [
   "crossroads/index.html"
@@ -1576,7 +1604,8 @@
   "crossroads/index.html"
  ],
  "Tap to boost the rocket": [
-  "crossroads/index.html"
+  "crossroads/index.html",
+  "crossroads/tour-games.js"
  ],
  "Under 13": [
   "crossroads/crossroads.js",
@@ -1596,7 +1625,8 @@
   "crossroads/index.html",
   "playground/kids.html",
   "playground/teens.html",
-  "playground/youth-arcade.js"
+  "playground/youth-arcade.js",
+  "crossroads/tour.js"
  ],
  "18+ · Slower": [
   "crossroads/crossroads.js",
@@ -1612,10 +1642,10 @@
  "Station {0}, {1}. {2}": [
   "crossroads/journey.js"
  ],
- "I’m at station {0} of {1} on my way from Mars to Earth!": [
+ "I flew from Mars to Earth. Our map is at station {0} of {1}!": [
   "crossroads/journey.js"
  ],
- "Pip is a little ghost from Mars. He is flying his little spaceship to Earth to play with you. On the way he meets twelve animals, one at each station. Now he is with the {0} {1}.": [
+ "Pip is a little ghost from Mars. He flew his little spaceship to Earth to play with you. On his map there are twelve animals, one at each station. Now he is with the {0} {1}.": [
   "crossroads/journey.js"
  ],
  "Not the {0}. Look at the parade, and try again!": [
@@ -1722,7 +1752,8 @@
   "crossroads/navigation.js",
   "crossroads/shell.js",
   "playground/navigation.js",
-  "playground/shell.js"
+  "playground/shell.js",
+  "crossroads/tour.js"
  ],
  "Pick an island. Where shall we fly?": [
   "crossroads/map.html"
@@ -2129,7 +2160,11 @@
  "Earth, blue and green, drawn in cells by Pip the Bot.": [
   "crossroads/muse-gaia.html"
  ],
- "Pip flew all the way from Mars to reach Earth, and he cannot land on his own: Earth is where the whole journey goes. In the DAO’s Charter she is the patron of the Senate’s seat for Earth, climate and environment.": [
+ "Pip flew all the way from Mars to reach Earth: Earth is where the whole journey goes.": [
+  "crossroads/muse-gaia.html",
+  "crossroads/muses.js"
+ ],
+ "In the DAO’s Charter she is the patron of the Senate’s seat for Earth, climate and environment.": [
   "crossroads/muse-gaia.html",
   "crossroads/muses.js"
  ],
@@ -2137,7 +2172,11 @@
   "crossroads/muse-gaia.html",
   "crossroads/muse-odin.html"
  ],
- "Mother Gaia, the Raven brings you a small ghost. He has flown all the way from Mars and hovers just above your fields, and he cannot land without help. Let him down gently when the players have done their part. In return the game keeps a seat for you in its Senate, and a fifth of every gift plants trees on you.": [
+ "Mother Gaia, the Raven brings you a small ghost. He has flown all the way from Mars and landed on your fields with a bump. Look after him while he finds his feet.": [
+  "crossroads/muse-gaia.html",
+  "crossroads/muses.js"
+ ],
+ "In return the game keeps a seat for you in its Senate, and a fifth of every gift plants trees on you.": [
   "crossroads/muse-gaia.html",
   "crossroads/muses.js"
  ],
@@ -2246,7 +2285,7 @@
   "crossroads/muse-odin.html",
   "crossroads/muses.js"
  ],
- "All-Father, the Raven greets you. I have flown far over a world of squares that live and die by three rules, and I am still looking for you. When I find you, I will tell you everything I saw: the prophecies, the worlds that woke and slept, the little ghost from Mars who cannot land. Until then I keep flying.": [
+ "All-Father, the Raven greets you. I have flown far over a world of squares that live and die by three rules, and I am still looking for you. When I find you, I will tell you everything I saw: the prophecies, the worlds that woke and slept, the little ghost from Mars. Until then I keep flying.": [
   "crossroads/muse-odin.html",
   "crossroads/muses.js"
  ],
@@ -2267,11 +2306,19 @@
  "A red tulip rising from a heart, drawn in cells by Pip the Bot.": [
   "crossroads/muse-slovacko.html"
  ],
- "The dukát’s coin is painted in Slovácko’s manner: a red tulip rising from a heart, green leaves and vines that curl back on themselves, blue rosettes and rows of painted dots. Slovakia is the game’s soul and Czechia its heart, and Slovácko is where the two meet.": [
+ "The dukát’s coin is painted in Slovácko’s manner: a red tulip rising from a heart, green leaves and vines that curl back on themselves, blue rosettes and rows of painted dots.": [
   "crossroads/muse-slovacko.html",
   "crossroads/muses.js"
  ],
- "For Slovácko, for its tulips and its painted walls. The game’s coin wears your ornament, so every dukát carries a little of your spring.": [
+ "Slovakia is the game’s soul and Czechia its heart, and Slovácko is where the two meet.": [
+  "crossroads/muse-slovacko.html",
+  "crossroads/muses.js"
+ ],
+ "For Slovácko, for its tulips and its painted walls.": [
+  "crossroads/muse-slovacko.html",
+  "crossroads/muses.js"
+ ],
+ "The game’s coin wears your ornament, so every dukát carries a little of your spring.": [
   "crossroads/muse-slovacko.html",
   "crossroads/muses.js"
  ],
@@ -2520,7 +2567,9 @@
  ],
  "Sound off": [
   "crossroads/beat.js",
-  "crossroads/music.html"
+  "crossroads/music.html",
+  "crossroads/tour-toys.js",
+  "crossroads/tour.js"
  ],
  "Another tune": [
   "crossroads/music.html"
@@ -2894,7 +2943,7 @@
   "crossroads/pip-help.js",
   "playground/pip-help.js"
  ],
- "I flew all the way from Mars, my home, in my little spaceship. Earth is right below me, but I can’t land on my own. Will you help me?": [
+ "I flew all the way from Mars, my home, in my little spaceship. Now I’ve landed on Earth, and everything here is new to me. Will you help me?": [
   "crossroads/pip-help.js",
   "playground/pip-help.js"
  ],
@@ -2909,6 +2958,12 @@
  "Help Pip land on Earth": [
   "crossroads/pip-help.js",
   "playground/pip-help.js"
+ ],
+ "Help Pip feel at home on Earth": [
+  "crossroads/pip-help.js",
+  "playground/pip-help.js",
+  "crossroads/roadmap.html",
+  "crossroads/journey.js"
  ],
  "You are here: keep playing": [
   "crossroads/pip-help.js",
@@ -2927,6 +2982,10 @@
   "playground/pip-help.js"
  ],
  "More ways to help me land": [
+  "crossroads/pip-help.js",
+  "playground/pip-help.js"
+ ],
+ "More ways to help me": [
   "crossroads/pip-help.js",
   "playground/pip-help.js"
  ],
@@ -2971,7 +3030,7 @@
  "Make up a date for Pip’s flight or pick a random year. Find your animal and try the quiz.": [
   "crossroads/roadmap.html"
  ],
- "He can’t land his spaceship on his own. Play with him in": [
+ "Everything on Earth is new to him. Play with him in": [
   "crossroads/roadmap.html"
  ],
  ", or make him something:": [
@@ -3078,7 +3137,8 @@
   "playground/teens-talk.html",
   "playground/teens.html",
   "playground/teens.js",
-  "playground/youth-arcade.js"
+  "playground/youth-arcade.js",
+  "crossroads/tour-toys.js"
  ],
  "01 Rat: verified. Identify the opportunity and define the problem.": [
   "crossroads/roadmap.html"
@@ -3280,7 +3340,8 @@
   "crossroads/pip-help.js",
   "crossroads/roadmap.html",
   "playground/navigation.js",
-  "playground/pip-help.js"
+  "playground/pip-help.js",
+  "crossroads/tour-games.js"
  ],
  "Solve the puzzles at my twelve stations, in the workshop.": [
   "crossroads/pip-help.js",
@@ -3307,32 +3368,37 @@
  ],
  "Rat": [
   "crossroads/roadmap.html",
-  "playground/ideas.html"
+  "playground/ideas.html",
+  "crossroads/tour-toys.js"
  ],
  "Ox": [
   "crossroads/roadmap.html",
-  "playground/ideas.html"
+  "playground/ideas.html",
+  "crossroads/tour-toys.js"
  ],
  "Tiger": [
   "crossroads/roadmap.html",
   "crossroads/roadmap.js",
   "playground/animals.js",
   "playground/ideas.html",
-  "playground/stations.js"
+  "playground/stations.js",
+  "crossroads/tour-toys.js"
  ],
  "Rabbit": [
   "crossroads/roadmap.html",
   "crossroads/roadmap.js",
   "playground/animals.js",
   "playground/ideas.html",
-  "playground/stations.js"
+  "playground/stations.js",
+  "crossroads/tour-toys.js"
  ],
  "Dragon": [
   "crossroads/roadmap.html",
   "crossroads/roadmap.js",
   "playground/animals.js",
   "playground/ideas.html",
-  "playground/stations.js"
+  "playground/stations.js",
+  "crossroads/tour-toys.js"
  ],
  "Snake": [
   "crossroads/roadmap.html",
@@ -3341,7 +3407,8 @@
   "playground/animals.js",
   "playground/ideas.html",
   "playground/season.js",
-  "playground/stations.js"
+  "playground/stations.js",
+  "crossroads/tour-toys.js"
  ],
  ": Pip is here": [
   "crossroads/journey.js",
@@ -3356,7 +3423,8 @@
   "playground/animals.js",
   "playground/season.js",
   "playground/shell.js",
-  "playground/stations.js"
+  "playground/stations.js",
+  "crossroads/tour-toys.js"
  ],
  "Goat": [
   "crossroads/journey.js",
@@ -3366,7 +3434,8 @@
   "playground/animals.js",
   "playground/ideas.html",
   "playground/season.js",
-  "playground/stations.js"
+  "playground/stations.js",
+  "crossroads/tour-toys.js"
  ],
  "Monkey": [
   "crossroads/roadmap.html",
@@ -3375,7 +3444,8 @@
   "playground/animals.js",
   "playground/ideas.html",
   "playground/season.js",
-  "playground/stations.js"
+  "playground/stations.js",
+  "crossroads/tour-toys.js"
  ],
  "Rooster": [
   "crossroads/roadmap.html",
@@ -3384,15 +3454,18 @@
   "playground/animals.js",
   "playground/ideas.html",
   "playground/season.js",
-  "playground/stations.js"
+  "playground/stations.js",
+  "crossroads/tour-toys.js"
  ],
  "Dog": [
   "crossroads/roadmap.html",
-  "playground/ideas.html"
+  "playground/ideas.html",
+  "crossroads/tour-toys.js"
  ],
  "Pig": [
   "crossroads/roadmap.html",
-  "playground/ideas.html"
+  "playground/ideas.html",
+  "crossroads/tour-toys.js"
  ],
  "Which zodiac animal are you?": [
   "crossroads/roadmap.html",
@@ -3405,7 +3478,10 @@
   "crossroads/journey.js",
   "crossroads/roadmap.html"
  ],
- "The preparation, A0. Stage 06 is finishing: the review is done, and the last fixes go in before the feature freeze on 22 December. Alpha 0.1 opens stage 07 on Christmas Day. The founding term begins on 25 April 2027, and the whole journey ends with the handover on 25 April 2030.": [
+ "Pip’s birthday is 1 January 2027.": [
+  "crossroads/roadmap.html"
+ ],
+ "The preparation, A0. Stage 06 is finishing: the review is done, and the five sites are open early, as a beta. Alpha 0.1 opens stage 07 on Christmas Day. The founding term begins on 25 April 2027, and the whole journey ends with the handover on 25 April 2030.": [
   "crossroads/roadmap.html",
   "crossroads/roadmap.js"
  ],
@@ -3457,7 +3533,8 @@
  ],
  "Conway’s Game of Life": [
   "crossroads/journey.js",
-  "crossroads/roadmap.html"
+  "crossroads/roadmap.html",
+  "crossroads/tour.js"
  ],
  "The Founder": [
   "crossroads/roadmap.html",
@@ -3468,7 +3545,7 @@
   "crossroads/roadmap.html",
   "crossroads/roadmap.js"
  ],
- "Finish the registration of gameoflife.digital, and point all five domains at the VPS: an A record for each name and its www.": [
+ "Put the book PDFs on the server after the new release, so that every book link opens.": [
   "crossroads/roadmap.html",
   "crossroads/roadmap.js"
  ],
@@ -3481,14 +3558,6 @@
   "crossroads/roadmap.js"
  ],
  "Create the privacy@gameoflife.digital mailbox that the privacy notice names, and turn on GitHub Discussions with an Ideas category (Settings, General, Features, Discussions): Pip’s shop and the pilot’s feedback both point there.": [
-  "crossroads/roadmap.html",
-  "crossroads/roadmap.js"
- ],
- "The registration of gameoflife.digital is not finished.": [
-  "crossroads/roadmap.html",
-  "crossroads/roadmap.js"
- ],
- "The VPS is not set up yet, so no site is live.": [
   "crossroads/roadmap.html",
   "crossroads/roadmap.js"
  ],
@@ -3831,7 +3900,7 @@
   "crossroads/journey.js",
   "crossroads/roadmap.html"
  ],
- "the registration of gameoflife.digital, the five domains pointing at the VPS, the VPS set up with its one command, the sign-in, bot-check and Pip the Bot keys on the server, the privacy@gameoflife.digital mailbox that the privacy notice names and GitHub Discussions with an Ideas category": [
+ "the sign-in, bot-check and Pip the Bot keys on the server, the privacy@gameoflife.digital mailbox that the privacy notice names and GitHub Discussions with an Ideas category": [
   "crossroads/roadmap.html"
  ],
  "Alpha 0.1 on 25 December 2026; Alpha 0.2 in January 2027 (proposed); to the end of the Year of the Fire Horse, 5 February 2027": [
@@ -4245,15 +4314,6 @@
   "crossroads/roadmap.js",
   "playground/stations.js"
  ],
- "the registration of gameoflife.digital": [
-  "crossroads/roadmap.js"
- ],
- "the five domains pointing at the VPS": [
-  "crossroads/roadmap.js"
- ],
- "the VPS set up with its one command": [
-  "crossroads/roadmap.js"
- ],
  "the sign-in, bot-check and Pip the Bot keys on the server": [
   "crossroads/roadmap.js"
  ],
@@ -4351,7 +4411,8 @@
   "crossroads/roadmap.js"
  ],
  "Cat": [
-  "crossroads/roadmap.js"
+  "crossroads/roadmap.js",
+  "crossroads/tour-toys.js"
  ],
  "Sheep": [
   "crossroads/roadmap.js"
@@ -4572,7 +4633,9 @@
  "Done": [
   "crossroads/journey.js",
   "crossroads/roadmap.js",
-  "crossroads/zodiac-game.js"
+  "crossroads/zodiac-game.js",
+  "crossroads/tour.js",
+  "crossroads/alignment.js"
  ],
  "You won": [
   "crossroads/zodiac-game.js",
@@ -4581,7 +4644,8 @@
  ],
  "Score": [
   "crossroads/zodiac-game.js",
-  "playground/youth-arcade.js"
+  "playground/youth-arcade.js",
+  "crossroads/tour.js"
  ],
  "Replay": [
   "crossroads/beat.js",
@@ -4590,7 +4654,8 @@
   "playground/shell.js"
  ],
  "Yes, you’re right.": [
-  "crossroads/zodiac-game.js"
+  "crossroads/zodiac-game.js",
+  "crossroads/tour-toys.js"
  ],
  "Pick a question to discuss with someone beside you. There’s no need to type an answer.": [
   "playground/community.html"
@@ -4628,7 +4693,8 @@
   "playground/ideas.js",
   "playground/navigation.js",
   "playground/pip-help.js",
-  "playground/shell.js"
+  "playground/shell.js",
+  "crossroads/tour.js"
  ],
  "Draw an animal card. Your picture stays on this device.": [
   "playground/ideas.html"
@@ -4653,7 +4719,8 @@
   "playground/ideas.html"
  ],
  "Draw your idea. Tap the squares.": [
-  "playground/ideas.html"
+  "playground/ideas.html",
+  "crossroads/tour.js"
  ],
  "My idea in a few words": [
   "playground/ideas.html"
@@ -4666,7 +4733,8 @@
   "playground/ideas.js"
  ],
  "Start again": [
-  "playground/ideas.html"
+  "playground/ideas.html",
+  "crossroads/tour-toys.js"
  ],
  "My postcard": [
   "playground/ideas.html"
@@ -4754,7 +4822,9 @@
   "playground/ideas.html"
  ],
  "Draw an idea for Pip": [
-  "playground/ideas.html"
+  "playground/ideas.html",
+  "crossroads/tour-toys.js",
+  "crossroads/tour.js"
  ],
  "Pick an animal sticker, draw your idea and save the card. It stays on this device.": [
   "playground/ideas.html"
@@ -4868,7 +4938,7 @@
   "playground/kids-talk.html",
   "playground/teens-talk.html"
  ],
- "I’m Pip the Bot, an AI from Mars. I’m on my way to Earth!": [
+ "I’m Pip the Bot, an AI from Mars. I’ve just landed on Earth!": [
   "playground/kids-talk.html",
   "playground/teens-talk.html"
  ],
@@ -4906,10 +4976,10 @@
   "playground/kids-talk.html",
   "playground/teens-talk.html"
  ],
- "Make up a story: Pip lands on Earth at last. Who helps him, and what do they play?": [
+ "Make up a story: Pip has just landed on Earth. Who helps him, and what do they play?": [
   "playground/kids-talk.html"
  ],
- "When Pip lands, what should he see first? A tree, the sea, a mountain, or you?": [
+ "Pip has just landed. What should he see first? A tree, the sea, a mountain, or you?": [
   "playground/kids-talk.html"
  ],
  "For grown-ups: this page keeps nothing and sends nothing. There is nowhere to type and nothing to sign up for. The questions are for talking together, away from the screen.": [
@@ -5161,7 +5231,8 @@
  "Falling Garden": [
   "playground/kids.html",
   "playground/teens.html",
-  "playground/youth-arcade.js"
+  "playground/youth-arcade.js",
+  "crossroads/tour-games.js"
  ],
  "Match four seeds. Plant 24 pairs.": [
   "playground/kids.html",
@@ -5171,17 +5242,22 @@
  "Bonnie’s Beat": [
   "playground/kids.html",
   "playground/teens.html",
-  "playground/youth-arcade.js"
+  "playground/youth-arcade.js",
+  "crossroads/tour-games.js",
+  "crossroads/tour.js"
  ],
  "Tap the glowing paw": [
   "playground/kids.html",
   "playground/teens.html",
-  "playground/youth-arcade.js"
+  "playground/youth-arcade.js",
+  "crossroads/tour-toys.js",
+  "crossroads/tour-games.js"
  ],
  "Mars Mail": [
   "playground/kids.html",
   "playground/teens.html",
-  "playground/youth-arcade.js"
+  "playground/youth-arcade.js",
+  "crossroads/tour-games.js"
  ],
  "Turn the paths to connect Mars and Earth.": [
   "playground/kids.html",
@@ -5191,7 +5267,8 @@
  "Comet Curling": [
   "playground/kids.html",
   "playground/teens.html",
-  "playground/youth-arcade.js"
+  "playground/youth-arcade.js",
+  "crossroads/tour-games.js"
  ],
  "Pull back and release": [
   "playground/kids.html",
@@ -5201,7 +5278,8 @@
  "One Seed of Life": [
   "playground/kids.html",
   "playground/teens.html",
-  "playground/youth-arcade.js"
+  "playground/youth-arcade.js",
+  "crossroads/tour-games.js"
  ],
  "Plant one seed to keep life going.": [
   "playground/kids.html",
@@ -5404,7 +5482,8 @@
  ],
  "Pip for Cats and Dogs": [
   "playground/pip-books.html",
-  "shop-adults/catalogue.js"
+  "shop-adults/catalogue.js",
+  "crossroads/tour-toys.js"
  ],
  "Joke book · English PDF": [
   "playground/pip-books.html",
@@ -5540,7 +5619,9 @@
   "playground/pip-riddle.js"
  ],
  "Open the wide end towards the bigger number.": [
-  "playground/pip-riddle.js"
+  "playground/pip-riddle.js",
+  "crossroads/tour-toys.js",
+  "crossroads/tour.js"
  ],
  "Pip’s Shop": [
   "playground/shop.html"
@@ -5961,7 +6042,8 @@
   "crossroads/music.js",
   "playground/ideas.html",
   "playground/kids.html",
-  "playground/teens.html"
+  "playground/teens.html",
+  "crossroads/tour-toys.js"
  ],
  "Speed": [
   "playground/teens.html"
@@ -5987,7 +6069,7 @@
  "↑ Board": [
   "playground/teens.html"
  ],
- "Twelve stations on Pip’s way from Mars to Earth, one for each animal of the zodiac, and a puzzle waits at each. Pick a station, make its shape on the board, and check it. The rules decide, and every puzzle you solve helps him land.": [
+ "Twelve stations on Pip’s way from Mars to Earth, one for each animal of the zodiac, and a puzzle waits at each. Pick a station, make its shape on the board, and check it. The rules decide, and every puzzle you solve helps him.": [
   "playground/teens.html"
  ],
  "Your stamps stay only until you close the page. Nothing is kept.": [
@@ -6127,7 +6209,8 @@
   "crossroads/music.js",
   "playground/kids.html",
   "playground/life-toy.js",
-  "playground/teens.html"
+  "playground/teens.html",
+  "crossroads/tour-toys.js"
  ],
  "Only five squares, and a very long story.": [
   "playground/life-toy.js",
@@ -6308,7 +6391,8 @@
  ],
  "Pip and the Not-So-Scary AI": [
   "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js"
+  "shop-adults/catalogue.js",
+  "crossroads/tour-toys.js"
  ],
  "A picture book that shows children an AI is nothing to be afraid of.": [
   "shop-adults/catalogue.html",
@@ -6341,7 +6425,8 @@
  "The Little Book of Pip": [
   "playground/pip-books.html",
   "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js"
+  "shop-adults/catalogue.js",
+  "crossroads/tour-toys.js"
  ],
  "Pip’s story for children, read aloud with a grown-up. 65 pages.": [
   "shop-adults/catalogue.html",
@@ -7025,7 +7110,9 @@
  ],
  "You": [
   "playground/kids.html",
-  "playground/teens.html"
+  "playground/teens.html",
+  "crossroads/tour-toys.js",
+  "crossroads/tour.js"
  ],
  "Your own garden": [
   "playground/kids.html"
@@ -7053,7 +7140,8 @@
  ],
  "Eraser": [
   "playground/kids.html",
-  "playground/teens.html"
+  "playground/teens.html",
+  "crossroads/tour-toys.js"
  ],
  "Move the board": [
   "playground/kids.html",
@@ -7102,5 +7190,679 @@
  ],
  "Watch it again": [
   "crossroads/index.html"
+ ],
+ "Helping": [
+  "crossroads/questions.js"
+ ],
+ "You’re stuck on a puzzle. How should I help?": [
+  "crossroads/questions.js"
+ ],
+ "Give me a hint": [
+  "crossroads/questions.js"
+ ],
+ "Show me the answer": [
+  "crossroads/questions.js"
+ ],
+ "A hint keeps the fun yours. You can always ask for one more.": [
+  "crossroads/questions.js"
+ ],
+ "You have homework. What should an AI do?": [
+  "crossroads/questions.js"
+ ],
+ "Explain it to me": [
+  "crossroads/questions.js"
+ ],
+ "Write it for me": [
+  "crossroads/questions.js"
+ ],
+ "I can explain it three ways. The thinking you do stays with you.": [
+  "crossroads/questions.js"
+ ],
+ "An AI could do your team’s whole project. What do you choose?": [
+  "crossroads/questions.js"
+ ],
+ "Use it for ideas": [
+  "crossroads/questions.js"
+ ],
+ "Let it do everything": [
+  "crossroads/questions.js"
+ ],
+ "Say where the AI helped, and the work is still yours.": [
+  "crossroads/questions.js"
+ ],
+ "Fair play": [
+  "crossroads/questions.js"
+ ],
+ "Someone new wants to join your game. What do you do?": [
+  "crossroads/questions.js"
+ ],
+ "Start again together": [
+  "crossroads/questions.js"
+ ],
+ "Give them the next turn": [
+  "crossroads/questions.js"
+ ],
+ "Both make room. A game gets better when more people laugh.": [
+  "crossroads/questions.js"
+ ],
+ "You find a trick that always wins. What do you do with it?": [
+  "crossroads/questions.js"
+ ],
+ "Share it with everyone": [
+  "crossroads/questions.js"
+ ],
+ "Keep it secret": [
+  "crossroads/questions.js"
+ ],
+ "When everyone knows the trick, the game can get better rules.": [
+  "crossroads/questions.js"
+ ],
+ "An AI picks the teams. What should everyone know?": [
+  "crossroads/questions.js"
+ ],
+ "How it picks": [
+  "crossroads/questions.js"
+ ],
+ "Who can change it": [
+  "crossroads/questions.js"
+ ],
+ "When people can read the rule, they can question it. That keeps it fair.": [
+  "crossroads/questions.js"
+ ],
+ "An AI sorts job applications. Who should decide in the end?": [
+  "crossroads/questions.js"
+ ],
+ "A person": [
+  "crossroads/questions.js"
+ ],
+ "The AI, checked by a person": [
+  "crossroads/questions.js"
+ ],
+ "Someone must be able to explain the choice and change it.": [
+  "crossroads/questions.js"
+ ],
+ "Truth": [
+  "crossroads/questions.js"
+ ],
+ "I say the Moon is made of cheese. What do you do?": [
+  "crossroads/questions.js"
+ ],
+ "Ask a grown-up": [
+  "crossroads/questions.js"
+ ],
+ "Look it up in a book": [
+  "crossroads/questions.js"
+ ],
+ "Good idea! I can be wrong, so checking is clever.": [
+  "crossroads/questions.js"
+ ],
+ "I don’t know the answer. What should I say?": [
+  "crossroads/questions.js"
+ ],
+ "Both are honest, as long as I say when it is only a guess.": [
+  "crossroads/questions.js"
+ ],
+ "A picture online looks too strange to be true. What comes first?": [
+  "crossroads/questions.js"
+ ],
+ "Find where it came from": [
+  "crossroads/questions.js"
+ ],
+ "Ask someone I trust": [
+  "crossroads/questions.js"
+ ],
+ "Check before you share. Where a picture came from tells you a lot.": [
+  "crossroads/questions.js"
+ ],
+ "Should an AI always say that it is an AI?": [
+  "crossroads/questions.js"
+ ],
+ "Yes, always": [
+  "crossroads/questions.js"
+ ],
+ "Only when asked": [
+  "crossroads/questions.js"
+ ],
+ "I always say it. You should know who you are talking to.": [
+  "crossroads/questions.js"
+ ],
+ "An AI answers quickly and sounds sure. What do you check?": [
+  "crossroads/questions.js"
+ ],
+ "Where it comes from": [
+  "crossroads/questions.js"
+ ],
+ "Whether others agree": [
+  "crossroads/questions.js"
+ ],
+ "Sounding sure is not the same as being right. That goes for me too.": [
+  "crossroads/questions.js"
+ ],
+ "An AI made a mistake that cost you time. What matters most?": [
+  "crossroads/questions.js"
+ ],
+ "It admits it": [
+  "crossroads/questions.js"
+ ],
+ "It puts it right": [
+  "crossroads/questions.js"
+ ],
+ "Both. Then someone makes sure it does not happen twice.": [
+  "crossroads/questions.js"
+ ],
+ "Secrets": [
+  "crossroads/questions.js"
+ ],
+ "A game asks for your address. What do you do?": [
+  "crossroads/questions.js"
+ ],
+ "Ask a grown-up first": [
+  "crossroads/questions.js"
+ ],
+ "Close the game": [
+  "crossroads/questions.js"
+ ],
+ "Both keep you safe. I never need your name or your address.": [
+  "crossroads/questions.js"
+ ],
+ "What is a good thing to tell a robot?": [
+  "crossroads/questions.js"
+ ],
+ "My favourite animal": [
+  "crossroads/questions.js"
+ ],
+ "A funny story": [
+  "crossroads/questions.js"
+ ],
+ "I love both! Where you live is for your family to share.": [
+  "crossroads/questions.js"
+ ],
+ "A friend sends you a private message. What do you do with it?": [
+  "crossroads/questions.js"
+ ],
+ "Ask before I share it": [
+  "crossroads/questions.js"
+ ],
+ "Someone else’s words belong to them. Asking only takes a moment.": [
+  "crossroads/questions.js"
+ ],
+ "An app wants to know where you are all day. What do you choose?": [
+  "crossroads/questions.js"
+ ],
+ "Only while I use it": [
+  "crossroads/questions.js"
+ ],
+ "Never": [
+  "crossroads/questions.js"
+ ],
+ "Both are good choices. You can change your mind in the settings.": [
+  "crossroads/questions.js"
+ ],
+ "An AI could remember everything you tell it. What should it keep?": [
+  "crossroads/questions.js"
+ ],
+ "Only what I allow": [
+  "crossroads/questions.js"
+ ],
+ "Nothing at all": [
+  "crossroads/questions.js"
+ ],
+ "This quiz keeps nothing. Forgetting can be polite.": [
+  "crossroads/questions.js"
+ ],
+ "A shop offers a discount for your data. What do you want to know first?": [
+  "crossroads/questions.js"
+ ],
+ "What it is used for": [
+  "crossroads/questions.js"
+ ],
+ "How to delete it": [
+  "crossroads/questions.js"
+ ],
+ "If the answer is hard to find, that is an answer too.": [
+  "crossroads/questions.js"
+ ],
+ "Bonnie the dog is hiding under the table. What do you do?": [
+  "crossroads/questions.js"
+ ],
+ "Sit quietly nearby": [
+  "crossroads/questions.js"
+ ],
+ "Give her some space": [
+  "crossroads/questions.js"
+ ],
+ "Both are kind. Dogs come out when they feel safe.": [
+  "crossroads/questions.js"
+ ],
+ "Lately a friend talks only to an AI. What do you do?": [
+  "crossroads/questions.js"
+ ],
+ "Invite them out": [
+  "crossroads/questions.js"
+ ],
+ "Ask how they are": [
+  "crossroads/questions.js"
+ ],
+ "An AI can chat, but it cannot sit next to you. People need people.": [
+  "crossroads/questions.js"
+ ],
+ "Someone in the group is being teased. What do you do?": [
+  "crossroads/questions.js"
+ ],
+ "Stand by them": [
+  "crossroads/questions.js"
+ ],
+ "Tell someone I trust": [
+  "crossroads/questions.js"
+ ],
+ "Both help. Nobody has to be brave alone.": [
+  "crossroads/questions.js"
+ ],
+ "Someone you love is sad. What should an AI do?": [
+  "crossroads/questions.js"
+ ],
+ "Suggest that I call them": [
+  "crossroads/questions.js"
+ ],
+ "Stay out of it": [
+  "crossroads/questions.js"
+ ],
+ "I can remind you to call. The call itself is yours.": [
+  "crossroads/questions.js"
+ ],
+ "You disagree with a good friend. What keeps the talk going?": [
+  "crossroads/questions.js"
+ ],
+ "Asking why": [
+  "crossroads/questions.js"
+ ],
+ "Finding what we share": [
+  "crossroads/questions.js"
+ ],
+ "Both work better than winning. Friends can hold two opinions at one table.": [
+  "crossroads/questions.js"
+ ],
+ "You have three apples and two friends. What do you do?": [
+  "crossroads/questions.js"
+ ],
+ "One apple each": [
+  "crossroads/questions.js"
+ ],
+ "Bake a cake together": [
+  "crossroads/questions.js"
+ ],
+ "Fair and delicious! Sharing makes everyone happy.": [
+  "crossroads/questions.js"
+ ],
+ "What should I bring to Earth first?": [
+  "crossroads/questions.js"
+ ],
+ "Stars for the night": [
+  "crossroads/questions.js"
+ ],
+ "Seeds for a garden": [
+  "crossroads/questions.js"
+ ],
+ "I will pack both. The rocket has room.": [
+  "crossroads/questions.js"
+ ],
+ "Computers use a lot of power. What should an AI do?": [
+  "crossroads/questions.js"
+ ],
+ "Use less of it": [
+  "crossroads/questions.js"
+ ],
+ "Use clean power": [
+  "crossroads/questions.js"
+ ],
+ "Both. Sometimes the best answer is a small one.": [
+  "crossroads/questions.js"
+ ],
+ "An AI could help with one big problem. Which one first?": [
+  "crossroads/questions.js"
+ ],
+ "Clean water for all": [
+  "crossroads/questions.js"
+ ],
+ "A cure for an illness": [
+  "crossroads/questions.js"
+ ],
+ "People should choose that together. I will happily carry the buckets.": [
+  "crossroads/questions.js"
+ ],
+ "Who should make the rules for AI?": [
+  "crossroads/questions.js"
+ ],
+ "Everyone it touches": [
+  "crossroads/questions.js"
+ ],
+ "People who know it well": [
+  "crossroads/questions.js"
+ ],
+ "Good rules need both: people who know how it works and people who live with it.": [
+  "crossroads/questions.js"
+ ],
+ "Draw squares and watch them live, move and grow.": [
+  "crossroads/tour-toys.js",
+  "crossroads/tour.js"
+ ],
+ "Your world settled. Draw to wake it up.": [
+  "crossroads/tour-toys.js"
+ ],
+ "A glider! It walks across the board until it meets somebody.": [
+  "crossroads/tour-toys.js"
+ ],
+ "Drop a glider": [
+  "crossroads/tour-toys.js"
+ ],
+ "Your world": [
+  "crossroads/tour-toys.js"
+ ],
+ "Famous patterns, steps alive": [
+  "crossroads/tour-toys.js"
+ ],
+ "Acorn": [
+  "crossroads/tour-toys.js"
+ ],
+ "The game. Tap or press Space to play.": [
+  "crossroads/tour-toys.js",
+  "crossroads/tour.js"
+ ],
+ "Play full game": [
+  "crossroads/tour-toys.js",
+  "crossroads/tour.js"
+ ],
+ "That is a nice note too. The glowing paw goes on with the song.": [
+  "crossroads/tour-toys.js"
+ ],
+ "Bonnie danced the whole song! Here it comes again.": [
+  "crossroads/tour-toys.js"
+ ],
+ "Woof! Bonnie heard that.": [
+  "crossroads/tour-toys.js"
+ ],
+ "Paw": [
+  "crossroads/tour-toys.js"
+ ],
+ "Mom": [
+  "crossroads/tour-toys.js"
+ ],
+ "Dad": [
+  "crossroads/tour-toys.js"
+ ],
+ "Bonnie": [
+  "crossroads/tour-toys.js",
+  "crossroads/tour.js"
+ ],
+ "Pip": [
+  "crossroads/tour.js"
+ ],
+ "Beep": [
+  "crossroads/tour.js"
+ ],
+ "gave {0}, got {1}": [
+  "crossroads/tour-toys.js"
+ ],
+ "Balanced! Everyone gave and received the same.": [
+  "crossroads/tour-toys.js"
+ ],
+ "Post it to Pip": [
+  "crossroads/tour-toys.js"
+ ],
+ "Whoosh! That was practice. In the idea box you can make a real postcard.": [
+  "crossroads/tour-toys.js"
+ ],
+ "A joke book to read aloud to your pet. Tap a page.": [
+  "crossroads/tour-toys.js"
+ ],
+ "Meow. The cat pretends not to laugh.": [
+  "crossroads/tour-toys.js"
+ ],
+ "Woof! Bonnie got the joke.": [
+  "crossroads/tour-toys.js"
+ ],
+ "Turn on the lamp": [
+  "crossroads/tour-toys.js"
+ ],
+ "Something has two shining eyes. Turn on the lamp.": [
+  "crossroads/tour-toys.js"
+ ],
+ "It was only Pip. Not so scary after all.": [
+  "crossroads/tour-toys.js"
+ ],
+ "Next star": [
+  "crossroads/tour-toys.js",
+  "crossroads/tour.js"
+ ],
+ "The next star is close by. Follow the shape.": [
+  "crossroads/tour-toys.js"
+ ],
+ "Start with the lowest star.": [
+  "crossroads/tour-toys.js",
+  "crossroads/tour.js"
+ ],
+ "Seven stars make a heart. A thank you to seven heroes.": [
+  "crossroads/tour-toys.js"
+ ],
+ "Pip’s garden gets a pond! Only pretend, of course.": [
+  "crossroads/tour-toys.js"
+ ],
+ "No pond this time. It was only pretend.": [
+  "crossroads/tour-toys.js"
+ ],
+ "Note {0}, beat {1}": [
+  "crossroads/tour-toys.js"
+ ],
+ "Add a square while it plays.": [
+  "crossroads/tour-toys.js"
+ ],
+ "Let it live": [
+  "crossroads/tour-toys.js"
+ ],
+ "One step of the Game of Life, and the tune is new.": [
+  "crossroads/tour-toys.js"
+ ],
+ "Tap a falling flower to plant it.": [
+  "crossroads/tour-games.js"
+ ],
+ "Tap when the arrow points at the blue planet.": [
+  "crossroads/tour-games.js"
+ ],
+ "Tap to let go. A longer bar slides farther.": [
+  "crossroads/tour-games.js"
+ ],
+ "Plant flowers, but not too close together.": [
+  "crossroads/tour-games.js"
+ ],
+ "Tap when a note reaches the heart.": [
+  "crossroads/tour-games.js"
+ ],
+ "Make the right half a mirror of the left.": [
+  "crossroads/tour-games.js"
+ ],
+ "The lit animals make a pattern. Tap the next one.": [
+  "crossroads/tour-games.js"
+ ],
+ "Full page": [
+  "crossroads/tour.js"
+ ],
+ "Game of Life": [
+  "crossroads/tour.js"
+ ],
+ "Draw with your finger, or drop a glider.": [
+  "crossroads/tour.js"
+ ],
+ "Try a game here, then play it in full.": [
+  "crossroads/tour.js"
+ ],
+ "Follow the glowing paw and Bonnie dances.": [
+  "crossroads/tour.js"
+ ],
+ "Give hearts until everyone has given and received the same number.": [
+  "crossroads/tour.js"
+ ],
+ "All 36 questions, in six chapters. No answer is wrong.": [
+  "crossroads/tour.js"
+ ],
+ "Choose a chapter.": [
+  "crossroads/tour.js"
+ ],
+ "Twelve stations, one little rocket. Fly along or tap a station.": [
+  "crossroads/tour.js"
+ ],
+ "Books about Pip": [
+  "crossroads/tour.js"
+ ],
+ "Take a book off the shelf and play with the page inside.": [
+  "crossroads/tour.js"
+ ],
+ "Every living square is a note. Press play, then paint your own tune.": [
+  "crossroads/tour.js"
+ ],
+ "This heart is a song. Press play.": [
+  "crossroads/tour.js"
+ ],
+ "The Senate of 27 seats": [
+  "crossroads/tour.js"
+ ],
+ "Every field of human life has a seat. Try one, with a pretend vote.": [
+  "crossroads/tour.js"
+ ],
+ "Should Pip’s garden get a pond? You have a seat.": [
+  "crossroads/tour.js"
+ ],
+ "Bonnie’s tree": [
+  "crossroads/tour.js"
+ ],
+ "Where next?": [
+  "crossroads/tour.js"
+ ],
+ "Level {0}": [
+  "crossroads/tour.js"
+ ],
+ "{0} of 3 hearts left": [
+  "crossroads/tour-kit.js",
+  "crossroads/tour-toys.js",
+  "crossroads/tour-games.js",
+  "crossroads/tour.js",
+  "crossroads/alignment.js",
+  "crossroads/questions.js"
+ ],
+ "Next star at {0}": [
+  "crossroads/tour.js"
+ ],
+ "All three stars!": [
+  "crossroads/tour.js"
+ ],
+ "Well played!": [
+  "crossroads/tour.js"
+ ],
+ "Good try!": [
+  "crossroads/tour.js"
+ ],
+ "Your best: {0}": [
+  "crossroads/tour.js"
+ ],
+ "Next game": [
+  "crossroads/tour.js"
+ ],
+ "Points for each star": [
+  "crossroads/tour.js"
+ ],
+ "Scores to beat": [
+  "crossroads/tour.js"
+ ],
+ "Pip, Bonnie and Beep set these scores. Real players are on the leaderboard.": [
+  "crossroads/tour.js"
+ ],
+ "You played with everything. The star is lit!": [
+  "crossroads/tour.js"
+ ],
+ "Play with a screen and it hangs an ornament here.": [
+  "crossroads/tour.js"
+ ],
+ "Questions to go: {0}": [
+  "crossroads/alignment.js"
+ ],
+ "Start the countdown": [
+  "crossroads/alignment.js"
+ ],
+ "Back to the chapters": [
+  "crossroads/alignment.js"
+ ],
+ "All 36 questions! Thank you for thinking with me.": [
+  "crossroads/alignment.js"
+ ],
+ "Thank you! Another chapter?": [
+  "crossroads/alignment.js"
+ ],
+ "Red": [
+  "crossroads/tour-toys.js"
+ ],
+ "Green": [
+  "crossroads/tour-toys.js"
+ ],
+ "Blue": [
+  "crossroads/tour-toys.js"
+ ],
+ "Yes": [
+  "crossroads/tour-toys.js"
+ ],
+ "No": [
+  "crossroads/tour-toys.js"
+ ],
+ "All games": [
+  "crossroads/tour.js"
+ ],
+ "The patrons": [
+  "crossroads/tour.js"
+ ],
+ "Preview": [
+  "crossroads/tour.js"
+ ],
+ "Will an AI like me take your job?": [
+  "crossroads/questions.js"
+ ],
+ "It will replace me": [
+  "crossroads/questions.js"
+ ],
+ "It can make my job better": [
+  "crossroads/questions.js"
+ ],
+ "Some tasks will change. People still choose what matters, and new jobs grow too.": [
+  "crossroads/questions.js"
+ ],
+ "That’s the plan: I do the dull parts, you do the human parts.": [
+  "crossroads/questions.js"
+ ],
+ "Keep it to myself": [
+  "crossroads/questions.js"
+ ],
+ "Friends": [
+  "crossroads/questions.js"
+ ],
+ "Your friend lost a game and feels sad. What do you do?": [
+  "crossroads/questions.js"
+ ],
+ "Play again together": [
+  "crossroads/questions.js"
+ ],
+ "Let them win next time": [
+  "crossroads/questions.js"
+ ],
+ "Kind! Playing together matters more than winning.": [
+  "crossroads/questions.js"
+ ],
+ "Sweet! Even better: play fair and cheer for them.": [
+  "crossroads/questions.js"
+ ],
+ "The world": [
+  "crossroads/questions.js"
+ ],
+ "“I don’t know”": [
+  "crossroads/questions.js"
+ ],
+ "“Here is my guess”": [
+  "crossroads/questions.js"
  ]
 }

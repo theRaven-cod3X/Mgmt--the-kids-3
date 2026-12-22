@@ -78,10 +78,10 @@ test('no pressure: no counts, no streaks, no deadlines, and always a “Not now�
   assert.match(readFileSync(path.join(ROOT, 'crossroads/pip-help.css'), 'utf8'), /\.pip-help-close \{\s*position: sticky/, '“Not now” stays in sight');
 });
 
-test('the story: Pip flew from Mars, his home, in his little spaceship, and he can’t land it on his own', () => {
+test('the story: Pip flew from Mars, his home, in his little spaceship; only on the adults’ pages he can’t land it yet', () => {
   for (const audience of /** @type {const} */ (['kids', 'teens', 'adults', 'everyone'])) {
     assert.match(pipSays(audience), /from Mars, my home, in my little spaceship/);
-    assert.match(pipSays(audience), /can’t land on my own/);
+    assert.match(pipSays(audience), audience === 'adults' ? /can’t land on my own/ : /Now I’ve landed on Earth/);
   }
   assert.match(saucer(), /class="pip-ship"/);
   assert.match(shipPicture(), /pip-ship/);

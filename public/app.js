@@ -18,7 +18,7 @@ import { reader } from './reader.js';
 import { startPlatform, installKind, install, onInstallChange } from './platform.js';
 import { checkNickname, suggestNickname } from './nickname.js';
 import { snakeRing } from './snakes.js';
-import { ageDestination, ageGroupFor, ageRoute, isAdult, reusableSession, setupRoute } from './gate.js';
+import { ageDestination, ageGroupFor, ageRoute, asksYear, isAdult, reusableSession, setupRoute } from './gate.js';
 import { setupFlights, roadmapUrl, youthDestination } from './views.js';
 import { store } from './store.js';
 import { gameShelf, allGames, openSceneGame } from './scene-games.js';
@@ -1142,6 +1142,7 @@ function firstTour() {
  * @param {string} route */
 function introduce(route) {
   if (!INTRODUCED.has(route) || introduced().includes(route) || youngDoor || !$('intro').hidden) return;
+  if (asksYear(route, store.current(), yearTold)) { introduceNext = route; return; } // after the question
   queueMicrotask(() => {
     if (shown !== route || currentRoute() !== route || touring() || document.querySelector('dialog[open]')) return;
     try { localStorage.setItem('gol.introduced', JSON.stringify([...introduced(), route])); } catch { return; }
@@ -1248,6 +1249,8 @@ const scores = createScoreBook(unlockedPlayer, () => store.save());
 let firstRun = false; // true while a first-time visitor is choosing a language
 let choosing = false; // a fragment or a new tab cannot open the list of local players
 let practiceAllowed = false; // valid only while this practice page stays open
+let yearTold = false; // a guest's adult answer before the leaderboard or the gallery. Home forgets it, as it forgets the last player
+let introduceNext = ''; // the section whose first-visit card waits behind that question
 let askingAge = false; // the practice page is showing its one age question before the board
 let practiceAt = ''; // a section of the practice page to open at (after the age question)
 /** @type {PracticeRound | null} Retain the drawing during presentation changes on the same page. */
@@ -1949,10 +1952,23 @@ function ageQuestion(d, leave, back, adult, practice = false) {
     el('small', { text: practice ? t('Nothing is saved.') : t("We don't keep your birth year. This device only remembers your age group and whether you can play.") })] });
 }
 
+/** The one question before the leaderboard or the gallery opens to a guest. Nothing is saved.
+ * @param {string} route */
+function yearFirst(route) {
+  const home = () => go('home');
+  return ageQuestion({ year: '', birthday: null }, home, home, () => {
+    yearTold = true;
+    head('forward'); turnPage();
+    if (introduceNext === route) introduce(route);
+    introduceNext = '';
+  }, true);
+}
+
 function leavePlayer() {
   juryVisit = null;
   if (store.current()) { settleRun(); resetGame(); }
   store.signOut();
+  yearTold = false;
   scores.reset();
   boardTab = 'arcade';
   draft = null; answer = null; keepOpen = null; welcoming = null;
@@ -4761,7 +4777,8 @@ function render() {
   else if (route === 'play' && (!/** @type {Player} */ (me).team || !checkNickname(/** @type {Player} */ (me).name || '').ok || /** @type {Player} */ (me).nameRejected)) route = 'you'; // a team and a kind nickname before playing
   // The result screen needs a world, and a finished world needs its result. Anything else starts a game afresh.
   if (route === 'play' && game.screen === 'result' && (!game.run || (game.run.done && !game.last))) { clearInterval(game.timer); game.run = null; game.replaying = false; game.screen = 'opponent'; }
-  const page = /** @type {Record<string, () => HTMLElement>} */ (pages)[route](); // builds the page and, for game screens, sets this step's buttons
+  const asking = asksYear(route, me, yearTold);
+  const page = asking ? yearFirst(route) : /** @type {Record<string, () => HTMLElement>} */ (pages)[route](); // builds the page and, for game screens, sets this step's buttons
   // A world can finish while its language picker is open. Redraw only the board
   // on the same route, preserving the dialog, focused control and unfinished choice.
   const behindPicker = shown === route && view.querySelector(':scope > .language-overlay[open]');
@@ -4788,7 +4805,8 @@ function render() {
     welcoming = null;
     queueMicrotask(() => { if (page.isConnected && store.current() === me && !youngDoor) welcomePlayer(me); });
   }
-  view.className = 'view-' + route + (SCENES.has(route) ? ' scene' : ' long');
+  const look = asking ? 'new' : route; // the question looks like the one a new player gets
+  view.className = 'view-' + look + (SCENES.has(look) ? ' scene' : ' long');
   document.body.dataset.place = route === 'friends' ? 'heroes' : 'village'; // the land and the colours of the room (lands.css)
   if (keep && !(document.activeElement instanceof HTMLElement && document.activeElement.isConnected && document.activeElement !== document.body)) {
     const again = document.querySelector(`[data-focus="${CSS.escape(keep)}"]`);
@@ -4813,7 +4831,9 @@ addEventListener('pagehide', () => {
   scores.reset();
   sound.turnOff();
   if (youngDoor) return;
-  if (store.current() || choosing || draft || shown === 'practice' || shown === 'leaderboard') {
+  const told = yearTold;
+  yearTold = false;
+  if (store.current() || choosing || draft || shown === 'practice' || shown === 'leaderboard' || (told && shown === 'gallery')) {
     resetGame(); store.signOut(); draft = null; answer = null; welcoming = null;
     choosing = false; practiceAllowed = false;
     try { history.replaceState(history.state, '', '#home'); } catch { /* embedded */ }

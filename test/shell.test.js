@@ -356,7 +356,7 @@ test('Pip is coming to each age group and the youth answers work without a chat 
   }
   for (const age of ['kids', 'teens']) {
     const page = read('playground/' + age + '-talk.html');
-    assert.ok(page.includes('<summary>' + pipTopic('name').question + '</summary><p>' + pipTopic('name').answer + '</p>'));
+    assert.ok(page.includes('<summary>' + pipTopic('name').question + '</summary><p>' + 'I’m Pip the Bot, an AI from Mars. I’ve just landed on Earth!</p>'));
     assert.doesNotMatch(page, /<form|<input|<textarea|\/api\/pip|openai|firebase|gameoflife\.digital/i);
   }
 });

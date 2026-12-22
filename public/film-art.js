@@ -323,7 +323,7 @@ function farewell() {
 
 // A pair of toy-like figures sitting shoulder to shoulder, with room on the rug for Bonnie.
 /** @param {boolean} longHair */
-function sitter(longHair) {
+export function sitter(longHair) {
   const wool = longHair ? '#ff6b6b' : '#4fa8e8', fold = longHair ? '#c9446a' : '#2f6fb3', hair = longHair ? '#7a3340' : '#3a2038';
   const body = sheet(4);
   if (longHair) body.shape([-44, -56, 44, -56, 56, -40, 56, 64, 44, 80, -44, 80, -56, 64, -56, -40], hair);

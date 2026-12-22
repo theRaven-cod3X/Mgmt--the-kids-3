@@ -390,8 +390,11 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - `workshop genesis --member ADDRESS` puts members without a validator, with 100 test dukáty each, into the first block. When it meets the change that moves members to a new chain, a member added beside `--carry` who is new there should wait like everyone else.
 
 ## The rocket's opening and landing (22 Dec 2026)
-- The order on Mars: rocket, age, five beats, Flappy Rocket Bird, three scenes, landing screen. Where each age can go is `DOORS` in `crossroads/crossroads.js`; the young ages must never get a door to the adults' game.
+- The order on Mars: rocket, age, six questions, five beats, Flappy Rocket Bird, three scenes, landing screen, landing tour. Where each age can go is `DOORS` in `crossroads/crossroads.js`; the young ages must never get a door to the adults' game.
 - `film-art.js` and `film-art.css` belong to `public/`. `scripts/shared-world.mjs` copies them to `crossroads/`, so run it after a change.
 - Choosing an age used to scroll the page down to *Skip flight*, and the countdown ran above the screen. `check-flight.cjs` now checks that the number is in view.
 - The sky takes the shape of the screen (`measure()` in `arcade.js`), at least 300 units wide so there is time to see a meteor.
+- The tour: a screen is an entry in `screensFor` (`tour.js`) and a toy of the same name in `tour-toys.js`; a full game is an entry in `tour-games.js` with `step`, `tap` and `aim`. `waysFor` is its Explore sheet. `test/tour.test.js` checks the doors for the young ages and that every sentence has its page words.
+- The tour is inside the `#arcade` dialog. Its sheets are dialogs of their own, so Escape closes only the sheet.
+- Pip's reply is three texts (`Pip says “`, the sentence, `”`), because the shell translates each text by itself.
 - *Flying to* and *Skip to* are put in as two pieces of text, because the page words know them without the place.

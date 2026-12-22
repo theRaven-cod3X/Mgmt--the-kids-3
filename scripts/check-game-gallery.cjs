@@ -5,6 +5,7 @@ const { randomBytes, randomInt } = require('node:crypto');
 const { existsSync } = require('node:fs');
 const { join } = require('node:path');
 const { chromium } = require('playwright');
+const tellYear = require('./tell-year.cjs');
 
 async function fixtures() {
   const { lessonDrawings } = await import('../public/world-block.js');
@@ -136,6 +137,7 @@ async function check(browser, base, width) {
     await hub.getByText('New player', { exact: true }).waitFor();
     assert.equal(await hub.locator('[href="#wallet"], [href*="forum.html"]').count(), 0);
     await hub.locator('[href="#gallery"]').click();
+    await tellYear(page);
     const add = view.locator('.gallery .gallery-add');
     await add.waitFor();
     await view.getByText('No games here yet.', { exact: true }).waitFor();
@@ -232,6 +234,7 @@ async function check(browser, base, width) {
     const before = detailReads;
     await retainFocus('', async () => {
       await page.goto(base + '/?invite=' + older.id + '#gallery');
+      await tellYear(page);
       await scope('friends');
     }, view.locator('.gallery-hint button'), view.locator('[data-scope="all"] span', { hasText: '2' }));
     await scope('all');

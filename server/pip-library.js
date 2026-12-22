@@ -25,9 +25,9 @@ function talkCopy(source, id, next) {
 }
 const reviewed = [
   ...entries.values(),
-  talkCopy('name', 'kids-name', 'kids-music'),
+  { id: 'kids-name', question: 'What’s your name?', answer: 'I’m Pip the Bot, an AI from Mars. I’ve just landed on Earth!', next: 'kids-music' },
   { id: 'kids-music', question: 'Can we make music?', answer: 'Yes! Tap a rhythm on the table. Can someone beside you tap it back?', next: 'kids-name' },
-  talkCopy('name', 'teens-name', 'teens-life'),
+  { id: 'teens-name', question: 'What’s your name?', answer: 'I’m Pip the Bot, an AI from Mars. I’ve just landed on Earth!', next: 'teens-life' },
   talkCopy('life', 'teens-life', 'teens-name'),
   // The children's prepared questions (scripts/pip-kids.json). Always after the earlier records, which never change.
   ...KIDS_FAQ.map(({ id, category, sub, tags, question, answer, next }) => ({ id, category, sub, tags, question, answer, next })),

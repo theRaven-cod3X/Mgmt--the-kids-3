@@ -12,7 +12,7 @@ const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.get
 const SIZE = 16, CAP = 400, PACE = [800, 500, 300, 160, 80];
 $('pip').innerHTML = PIP;
 $('season').textContent = seasonLine();
-mountHelp({ audience: 'teens', here: 'workshop' }); // Pip, nearly on Earth, asks for help
+mountHelp({ audience: 'teens', here: 'workshop' }); // Pip, just landed, asks for help
 const play = $('play'), verdict = $('verdict'), speed = /** @type {HTMLInputElement} */ ($('speed'));
 const rewind = $('rewind'), fact = $('world-fact');
 /** The board as the visitor made it, before the rules changed it. Lives in this page only. @type {number[]} */

@@ -1,6 +1,6 @@
 // Pip's journey (malign.io/roadmap.html): the roadmap drawn as Pip's flight from Mars, his home, to Earth, in his
 // little spaceship. The map shows the twelve stations and where Pip's ship is. Under it, first a part for kids (Pip,
-// the twelve animals, a little game, and how kids can help him land: drawings, songs and ideas, with no word about
+// the twelve animals, a little game, and how kids can help him feel at home: drawings, songs and ideas, with no word about
 // money or chains), then, for grown-ups, everything the roadmap says, read from crossroads/roadmap.js, and every way to
 // help, by age. No cookies, no storage, no network call of its own.
 import { STAGES, STATUS_MEANS, VERSIONS, NOW, NEXT_ACTIONS, BLOCKERS, DECISIONS, NO_DECISIONS, CALENDAR, FOUNDING_TERM, WIKI, labelled, progress, dateWords, daysBetween, closesCycle } from './roadmap.js';
@@ -31,7 +31,7 @@ const PIP = `<g stroke="#1E2A44" stroke-width="5" stroke-linejoin="round">
   <path d="M368 300 V262 A32 32 0 0 1 432 262 V300 L421.3 292 L410.7 300 L400 292 L389.3 300 L378.7 292 Z" fill="#F4F6FA"/>
   <path d="M386 233 L380 217 M414 233 L420 217" fill="none" stroke-linecap="round"/><circle cx="380" cy="215" r="5" fill="#3E9B5F"/><circle cx="420" cy="215" r="5" fill="#3E9B5F"/>
   <ellipse cx="388" cy="262" rx="5" ry="7" fill="#1E2A44" stroke="none"/><ellipse cx="412" cy="262" rx="5" ry="7" fill="#1E2A44" stroke="none"/>
-  <path d="M391 281 Q400 276 409 281" fill="none" stroke-linecap="round"/></g>`; // not landed yet: he is worried
+  <path d="M391 281 Q400 276 409 281" fill="none" stroke-linecap="round"/></g>`; // on the map he is still flying: he is worried
 
 // ---------- the map ----------
 const map = /** @type {SVGSVGElement} */ (/** @type {unknown} */ ($('map')));
@@ -92,6 +92,13 @@ stations.forEach(({ stage, label }, i) => {
     map.append(Object.assign(svgEl('text', { class: 'lantern-day', x: right ? lx - 9 : lx + 9, y: y + 7, 'text-anchor': right ? 'end' : 'start' }), { textContent: day }));
   }
 });
+// Kids and teenagers (shell.js) see the map without its steps: the cards those lead to are the grown-ups' part.
+function mapSteps() {
+  const young = document.body.classList.contains('vn-no-grown');
+  for (const [id, link] of marks) { if (young) link.removeAttribute('href'); else link.setAttribute('href', `#stage-${id}`); }
+}
+addEventListener('hashchange', mapSteps);
+mapSteps();
 // Pip in his little spaceship, beside the station he has reached, on the side away from its name, tilted down
 // towards Earth.
 {
@@ -101,7 +108,7 @@ stations.forEach(({ stage, label }, i) => {
 }
 
 // ---------- Pip asks ----------
-$('bubble').textContent = `I’m at station ${STATION.at} of ${STATION.of} on my way from Mars to Earth!`;
+$('bubble').textContent = `I flew from Mars to Earth. Our map is at station ${STATION.at} of ${STATION.of}!`;
 $('help').addEventListener('click', () => openHelp('everyone'));
 // Keep the corner shortcut off the station links, even before the map's own Help button scrolls into view.
 mountHelp({ audience: 'everyone', hideWhileSeen: /** @type {HTMLElement} */ (map.closest('.j-mapside') ?? $('ask')) });
@@ -127,14 +134,14 @@ $('season').textContent = seasonLine();
 
 // ---------- for kids: Pip, the twelve animals, and which comes next ----------
 const here = stations[at - 1].label;
-$('kids-say').textContent = `Pip is a little ghost from Mars. He is flying his little spaceship to Earth to play with you. On the way he meets twelve animals, one at each station. Now he is with the ${here.name} ${here.emoji}.`;
-// How kids help him land: play in his garden, or make him a drawing, a song or an idea. Never money.
+$('kids-say').textContent = `Pip is a little ghost from Mars. He flew his little spaceship to Earth to play with you. On his map there are twelve animals, one at each station. Now he is with the ${here.name} ${here.emoji}.`;
+// How kids help him feel at home: play in his garden, or make him a drawing, a song or an idea. Never money.
 $('kids-help').append(waysList('kids'));
 // This shared journey offers the same safe choices to every visitor. The kids' ways are in the part for kids
 // just above, so here they are a pointer to it, not the same three cards again.
 $('grown-help').append(waysList('everyone', { heading: 'h4' }));
 const kidsWays = $('grown-help').querySelector('.pip-help-group.is-kids');
-if (kidsWays) kidsWays.replaceWith(el('p', { class: 'pip-help-note j-see-kids' }, ['For kids: a drawing, a song or an idea, as in ', el('a', { href: '#kids-help-title' }, ['Help Pip land']), ' above.']));
+if (kidsWays) kidsWays.replaceWith(el('p', { class: 'pip-help-note j-see-kids' }, ['For kids: a drawing, a song or an idea, as in ', el('a', { href: '#kids-help-title' }, ['Help Pip feel at home on Earth']), ' above.']));
 const pipPortrait = `<svg viewBox="356 204 88 104" aria-hidden="true" focusable="false">${PIP}</svg>`;
 /** @type {HTMLElement[]} */
 const parade = stations.map(({ stage, label }) => {

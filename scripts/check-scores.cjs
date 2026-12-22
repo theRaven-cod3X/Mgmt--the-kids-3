@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const { existsSync } = require('node:fs');
 const { delimiter, join, resolve, sep } = require('node:path');
 const { chromium } = require('playwright');
+const tellYear = require('./tell-year.cjs');
 
 const origin = 'https://arcade.example.invalid';
 const assets = resolve(__dirname, '../public');
@@ -65,6 +66,7 @@ async function check(browser, phone) {
 
   // The leaderboard opens on the latest game, locally, without a request.
   await page.locator('.view-games .game-links a[href="#leaderboard"]').click();
+  await tellYear(page);
   const board = page.locator('.view-leaderboard .rank-hub');
   const picker = board.locator('.rank-picker'), rows = board.locator('.rank-table tbody tr');
   await board.waitFor();
