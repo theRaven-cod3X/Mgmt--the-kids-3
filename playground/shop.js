@@ -20,7 +20,7 @@ if (location.hostname === 'shop.malign.me' || location.hostname === 'shop.malign
   mountHelp({ audience: 'adults' });
   // Once the shelves are filled, the free Little Book wears its cover in the page's language there too.
   addEventListener('DOMContentLoaded', () => {
-    for (const book of document.querySelectorAll('.shelf-book:has(.cover), .open-book:has(.cover)')) bookInPageLanguage(book, '.book-name');
+    for (const book of document.querySelectorAll('.shelf-book:has(.cover-EN), .open-book:has(.cover-EN)')) bookInPageLanguage(book, '.book-name');
   }, { once: true });
 } else {
   mountHelp({ audience: 'kids' });

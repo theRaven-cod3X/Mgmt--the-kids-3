@@ -7,7 +7,6 @@
 // To find sentences a page still shows in English: node scripts/check-page-words.cjs de (Playwright).
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { wordsOf } from '../public/i18n.js';
-import { GAMES } from './site-menu.mjs';
 
 const here = (/** @type {string} */ file) => new URL(`./page-words/${file}`, import.meta.url);
 /** @type {Record<string, string[]>} */
@@ -19,7 +18,7 @@ export const CODES = ['de', 'nl', 'da', 'sv', 'cs', 'sk', 'pl', 'uk', 'ru', 'es'
 export const SITES = { crossroads: ['crossroads/'], playground: ['playground/'], 'shop-adults': ['shop-adults/'] };
 
 // What only the adults' bookshop has in its menu. The game has these words already, and the young sites never carry them.
-const BOOKSHOP_MENU = [...GAMES.map(([, name]) => name), 'Ask Pip together', 'The patrons', 'Treasury', 'Tokenomics', 'Pip’s office'];
+const BOOKSHOP_MENU = ['Ask Pip together', 'The patrons', 'Treasury', 'Tokenomics', 'Pip’s office'];
 
 /** @param {string} code @returns {Record<string, string>} */
 export function translation(code) {

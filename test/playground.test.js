@@ -185,6 +185,36 @@ test('the Little Book is offered in exactly the languages the books page has, ea
   for (const [, cover, code] of listed) { assert.equal(cover, code.toUpperCase()); assert.ok(css.includes(`.cover-${cover} {`), cover); }
 });
 
+test('the bookshop calls the joke book English and links the very file the books page lists', () => {
+  const books = readFileSync(path.join(ROOT, 'playground', 'pip-books.html'), 'utf8');
+  const shop = readFileSync(path.join(ROOT, 'shop-adults', 'catalogue.js'), 'utf8');
+  const [, file] = books.match(/class="book pets" href="(books\/[^"]+\.pdf)"/) || [];
+  assert.ok(file);
+  assert.ok(shop.includes(`'pip-pets': { kind: 'free', label: 'Joke book · English PDF', href: 'https://malign.me/${file}'`));
+  const script = readFileSync(path.join(ROOT, 'playground', 'shop.js'), 'utf8');
+  assert.match(script, /'\.shelf-book:has\(\.cover-EN\), \.open-book:has\(\.cover-EN\)'/, 'only the Little Book is named in the page’s language');
+});
+
+test('the shop pages use no style attributes, which the server’s policy blocks', () => {
+  for (const file of ['playground/shop.html', 'playground/ideas.html', 'shop-adults/catalogue.html']) {
+    assert.doesNotMatch(readFileSync(path.join(ROOT, file), 'utf8'), /<[^>]+\sstyle=/, file);
+  }
+});
+
+test('the bookshop’s menu names every game in every language', async () => {
+  const { CODES, pageWords } = await import('../scripts/page-words.mjs');
+  const { WORDS } = await import('../playground/site-words.js');
+  const page = readFileSync(path.join(ROOT, 'shop-adults', 'catalogue.html'), 'utf8');
+  const list = page.slice(page.indexOf('<template id="game-list">'), page.indexOf('</template>', page.indexOf('<template id="game-list">')));
+  const names = [...list.matchAll(/<span>([^<]+)<\/span>/g)].map((m) => m[1].replace(/&amp;/g, '&').replace(/&#39;/g, "'"));
+  assert.ok(names.length >= 14);
+  // Some names are the bookshop's own words, the others are words every malign site shares.
+  for (const code of CODES) {
+    const own = pageWords(code, 'shop-adults'), shared = WORDS[code];
+    for (const name of names) assert.ok(own[name] || shared[name], `${code}: ${name}`);
+  }
+});
+
 test('the adult shop’s catalogue and print costs match the game', async () => {
   const source = readFileSync(path.join(ROOT, 'shop-adults', 'catalogue.js'), 'utf8');
   const { CURRENT_BOOKS } = await import('../public/config.js');
