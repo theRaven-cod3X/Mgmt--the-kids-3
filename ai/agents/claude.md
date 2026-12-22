@@ -368,3 +368,7 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - `dukatd signer` keeps the signing key on a second machine. It redials by itself: CometBFT's own server spins after the node restarts.
 - Four machines: `card` and `join` in the script. A closed network, only the nodes on the cards. The rehearsal with cut lines needs root: `DUKAT_MACHINES=1`, see the README.
 - A chain never changes to another version of the program. The script stores the checksum beside the genesis, and `build` and `start` refuse a different one.
+- One program since the Assembly's contracts joined it: `./build.sh` makes it (static, with a pinned Zig and a pinned wasmvm library), `./contracts.sh` makes the contracts in `app/wasm`. After a change to a DAO contract run both, in that order, and update `dukatd.sha256`.
+- The settings of `dukatd` can come from variables that start with the file's own name, so a copy called anything else ignores `DUKATD_...`.
+- Every command builds the app, and a running node locks its `wasm` folder. So the commands work in a temporary folder (`rootCommand`).
+- The treasury's stake skips the cap on purpose: equal parts one after the other would pass it on the way.

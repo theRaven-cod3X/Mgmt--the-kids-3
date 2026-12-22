@@ -1,13 +1,10 @@
-//go:build contracts
-
 package app
 
 import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
-	"os"
-	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -18,21 +15,12 @@ import (
 	wasmtypes "github.com/CosmWasm/wasmd/x/wasm/types"
 
 	"github.com/cosmos/cosmos-sdk/crypto/keys/secp256k1"
+	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
 )
 
-// These tests run the real contracts, compiled from ../../../contracts, inside the real chain program. Compile
-// them first (README.md). DUKAT_CONTRACTS names another folder that holds them.
-func compiled(t *testing.T, name string) []byte {
-	dir := os.Getenv("DUKAT_CONTRACTS")
-	if dir == "" {
-		dir = "../../../contracts/target/wasm32-unknown-unknown/release"
-	}
-	code, err := os.ReadFile(filepath.Join(dir, name+".wasm"))
-	require.NoError(t, err, "compile the contracts first: see README.md")
-	return code
-}
+// These tests run the contracts the program carries, inside the real chain program.
 
 type object = map[string]any
 
@@ -48,17 +36,16 @@ type dao struct {
 func newDAO(t *testing.T, validators int) *dao {
 	d := &dao{founder: secp256k1.GenPrivKey(), ana: secp256k1.GenPrivKey(), ben: secp256k1.GenPrivKey(), outsider: secp256k1.GenPrivKey()}
 	d.chain = newChain(t, validators, func(state map[string]json.RawMessage, a *App) {
-		f := Founding{Founder: account(d.founder).String()}
+		var members []string
 		for _, key := range []*secp256k1.PrivKey{d.founder, d.ana, d.ben, d.outsider} {
 			give(account(key), 5000)(state, a)
 			if key != d.outsider {
-				f.Members = append(f.Members, account(key).String())
+				members = append(members, account(key).String())
 			}
 		}
-		for i, name := range []string{"dao_members", "dao_assembly", "dao_timelock"} {
-			f.Code[i] = compiled(t, name)
-		}
-		require.NoError(t, a.AddAssembly(state, f))
+		f, err := NewFounding(members, false)
+		require.NoError(t, err)
+		require.NoError(t, a.addAssembly(state, f))
 	})
 	return d
 }
@@ -169,7 +156,10 @@ func TestTheAssemblyPaysForTraining(t *testing.T) {
 
 func TestCodeComesOnlyByVote(t *testing.T) {
 	d := newDAO(t, 1)
-	code := compiled(t, "book_nft")
+	// New code the chain has not seen: the member list with one more, empty section.
+	list, err := compiledContracts.ReadFile("wasm/dao_members.wasm")
+	require.NoError(t, err)
+	code := append(slices.Clone(list), 0, 2, 1, 'x')
 	sum := fmt.Sprintf("%x", sha256.Sum256(code))
 	who := account(d.founder).String()
 	store := func() *abci.ExecTxResult { return d.send(d.founder, &dukat.MsgStoreContract{Sender: who, Wasm: code}) }
@@ -182,7 +172,26 @@ func TestCodeComesOnlyByVote(t *testing.T) {
 	require.NotNil(t, info)
 	require.Equal(t, sum, fmt.Sprintf("%x", info.CodeHash))
 
-	init := []byte(`{"name":"Books","symbol":"BOOK","minter":"` + who + `"}`)
+	// A vote can start it. The timelock is its admin, and the approval of other code does not count.
+	begin := func(code uint64, label string) object {
+		init, err := json.Marshal(object{"timelock": assemblyAddress().String(), "founder": who, "initial": []string{who}, "daily_cap": 0})
+		require.NoError(t, err)
+		return object{"instantiate": object{"code_id": code, "label": label, "msg": init}}
+	}
+	require.Contains(t, d.propose("ordinary", begin(4, " ")).Log, "has a name")
+	d.decideByVote(3*day, "ordinary", begin(4, "guests"))
+	var guests []string
+	d.wasm.IterateContractsByCode(d.ctx(), 4, func(at sdk.AccAddress) bool { guests = append(guests, at.String()); return false })
+	require.Len(t, guests, 1)
+	made := d.wasm.GetContractInfo(d.ctx(), sdk.MustAccAddressFromBech32(guests[0]))
+	require.Equal(t, []string{"guests", assemblyAddress().String(), assemblyAddress().String()}, []string{made.Label, made.Admin, made.Creator})
+	d.ok(d.propose("ordinary", begin(membersCode, "a copy")))
+	d.adopt()
+	d.block(3*day, nil)
+	require.Contains(t, d.carryOut().Log, "approved by vote")
+
+	// Nobody else can, not even the Founder.
+	init := []byte(`{"timelock":"` + who + `","founder":"` + who + `","initial":[],"daily_cap":0}`)
 	require.NotZero(t, d.send(d.founder, &wasmtypes.MsgInstantiateContract{Sender: who, Admin: who, CodeID: 4, Label: "books", Msg: init}).Code)
 	require.NotZero(t, d.send(d.founder, &wasmtypes.MsgInstantiateContract{Sender: who, Admin: who, CodeID: timelockCode, Label: "mine", Msg: init}).Code)
 	require.NotZero(t, d.send(d.founder, &wasmtypes.MsgUpdateAdmin{Sender: who, NewAdmin: who, Contract: contractAddress(membersCode).String()}).Code)
@@ -203,4 +212,28 @@ func TestNobodySpeaksForTheAssembly(t *testing.T) {
 		require.NotZero(t, res.Code, name)
 	}
 	require.Contains(t, d.propose("ordinary", object{"set_inflation": object{"rate": "0.01"}}).Log, "no contract")
+}
+
+func TestTheAssemblyStakesTheTreasury(t *testing.T) {
+	d := newDAO(t, 4)
+	treasury := d.balance(assemblyAddress())
+	stake := func(dukaty int64) object {
+		return object{"stake_treasury": object{"amount": fmt.Sprint(dukaty * udukat)}}
+	}
+	require.Contains(t, d.propose("ordinary", stake(1_000_000)).Log, "change to the Charter")
+	d.decideByVote(7*day, "ordinary", stake(400_000))
+	require.Equal(t, treasury-400_000*udukat, d.balance(assemblyAddress()))
+	for _, key := range d.operators {
+		require.Equal(t, int64(101_000*udukat), d.stake(key))
+	}
+}
+
+func TestQuickDaysAreForWorkshops(t *testing.T) {
+	members := []string{account(secp256k1.GenPrivKey()).String()}
+	f, err := NewFounding(members, true)
+	require.NoError(t, err)
+	c := newChain(t, 1, func(state map[string]json.RawMessage, a *App) { require.NoError(t, a.addAssembly(state, f)) })
+	answer, err := c.wasm.QuerySmart(c.ctx(), assemblyAddress(), []byte(`{"config":{}}`))
+	require.NoError(t, err)
+	require.Contains(t, string(answer), `"day_secs":60`)
 }

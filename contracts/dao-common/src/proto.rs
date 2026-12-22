@@ -94,6 +94,12 @@ pub mod home {
         string_field(2, id, &mut v);
         stargate("/pip.dukat.v1.MsgCancelTask", v)
     }
+    pub fn stake_treasury(authority: &str, amount: u128) -> CosmosMsg {
+        let mut v = vec![];
+        string_field(1, authority, &mut v);
+        string_field(2, &amount.to_string(), &mut v);
+        stargate("/pip.dukat.v1.MsgStakeTreasury", v)
+    }
 }
 
 /// The coin's name, symbol and units, as wallets show them (cosmos.bank.v1beta1.Metadata).

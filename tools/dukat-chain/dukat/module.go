@@ -40,7 +40,8 @@ func (AppModule) RegisterGRPCGatewayRoutes(client.Context, *gwruntime.ServeMux) 
 
 func (AppModule) RegisterInterfaces(r codectypes.InterfaceRegistry) {
 	r.RegisterImplementations((*sdk.Msg)(nil), &MsgRecordWorld{}, &MsgGrantLicence{}, &MsgRevokeLicence{},
-		&MsgPostTask{}, &MsgCancelTask{}, &MsgFundPool{}, &MsgSubmitWork{}, &MsgAcceptWork{}, &MsgStoreContract{})
+		&MsgPostTask{}, &MsgCancelTask{}, &MsgFundPool{}, &MsgSubmitWork{}, &MsgAcceptWork{}, &MsgStoreContract{},
+		&MsgStakeTreasury{}, &MsgShareTreasuryStake{})
 	msgservice.RegisterMsgServiceDesc(r, &_Msg_serviceDesc)
 }
 
@@ -102,6 +103,9 @@ func (am AppModule) InitGenesis(ctx sdk.Context, cdc codec.JSONCodec, data json.
 			panic(err)
 		}
 	}
+	if err := am.keeper.recordAll(ctx, g.Worlds); err != nil {
+		panic(err)
+	}
 	// Opens the module accounts, so they exist before the first block.
 	for _, name := range []string{ReserveName, ContributorsName, TreasuryName} {
 		if am.keeper.accounts.GetModuleAccount(ctx, name) == nil {
@@ -110,9 +114,10 @@ func (am AppModule) InitGenesis(ctx sdk.Context, cdc codec.JSONCodec, data json.
 	}
 }
 
-// ExportGenesis is not written yet. Failing is better than a new chain that lost its worlds.
+// ExportGenesis is refused: the SDK's export would copy balances and stake too. What moves to a new chain is
+// what Carry returns.
 func (AppModule) ExportGenesis(sdk.Context, codec.JSONCodec) json.RawMessage {
-	panic("carrying worlds and licences over to a new genesis is not built yet")
+	panic("a new chain starts from its own genesis, with the worlds and licences that \"workshop carry\" writes")
 }
 
 func (AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
@@ -122,6 +127,7 @@ func (AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 			{RpcMethod: "World", Use: "world [id]", Short: "Show one recorded world", PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "id"}}},
 			{RpcMethod: "Licences", Use: "licences", Short: "Show who may run a validator"},
 			{RpcMethod: "Reserve", Use: "reserve", Short: "Show what is left to pay the validators"},
+			{RpcMethod: "TreasuryStake", Use: "treasury-stake", Short: "Show what the treasury delegates to the validators"},
 			{RpcMethod: "Fee", Use: "fee", Short: "Show what a million gas costs now"},
 			{RpcMethod: "Training", Use: "training", Short: "Show what is left to pay for training work"},
 			{RpcMethod: "Task", Use: "task [id]", Short: "Show one training task", PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "id"}}},

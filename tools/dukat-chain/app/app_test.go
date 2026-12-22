@@ -60,7 +60,7 @@ func newChain(t *testing.T, n int, change func(map[string]json.RawMessage, *App)
 		cards = append(cards, Identity{Name: string(rune('a' + i)), Operator: account(operator).String(),
 			Signer: base64.StdEncoding.EncodeToString(signer.PubKey().Bytes())})
 	}
-	genesis, err := c.WorkshopGenesis("dukat-workshop-test", start, cards)
+	genesis, err := c.WorkshopGenesis("dukat-workshop-test", start, cards, Start{})
 	require.NoError(t, err)
 	state := genesis.AppState
 	assembly := false
@@ -200,9 +200,9 @@ func TestWorkshopGenesisIsTheSameForEveryone(t *testing.T) {
 	who := sdk.AccAddress(make([]byte, 20))
 	cosmos, err := sdk.Bech32ifyAddressBytes("cosmos", who)
 	require.NoError(t, err)
-	one, err := a.WorkshopGenesis("dukat-workshop-1", start, []Identity{{Name: "one", Operator: cosmos, Signer: key}})
+	one, err := a.WorkshopGenesis("dukat-workshop-1", start, []Identity{{Name: "one", Operator: cosmos, Signer: key}}, Start{})
 	require.NoError(t, err)
-	two, err := a.WorkshopGenesis("dukat-workshop-1", start, []Identity{{Name: "one", Operator: who.String(), Signer: key}})
+	two, err := a.WorkshopGenesis("dukat-workshop-1", start, []Identity{{Name: "one", Operator: who.String(), Signer: key}}, Start{})
 	require.NoError(t, err)
 	require.Equal(t, one, two, "a cosmos1 and a dukat1 address name the same operator")
 
@@ -212,10 +212,10 @@ func TestWorkshopGenesisIsTheSameForEveryone(t *testing.T) {
 		"other chain":   {{Name: "one", Operator: "osmo1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq", Signer: key}},
 		"broken signer": {{Name: "one", Operator: cosmos, Signer: "AAAA"}},
 	} {
-		_, err := a.WorkshopGenesis("dukat-workshop-1", start, cards)
+		_, err := a.WorkshopGenesis("dukat-workshop-1", start, cards, Start{})
 		require.Error(t, err, name)
 	}
-	_, err = a.WorkshopGenesis("dukat-1", start, []Identity{{Name: "one", Operator: cosmos, Signer: key}})
+	_, err = a.WorkshopGenesis("dukat-1", start, []Identity{{Name: "one", Operator: cosmos, Signer: key}}, Start{})
 	require.ErrorContains(t, err, "dukat-workshop-")
 }
 

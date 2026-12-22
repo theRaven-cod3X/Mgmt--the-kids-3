@@ -18,6 +18,10 @@ service Msg {
   rpc RevokeLicence(MsgRevokeLicence) returns (MsgRevokeLicenceResponse);
   rpc PostTask(MsgPostTask) returns (MsgPostTaskResponse);
   rpc CancelTask(MsgCancelTask) returns (MsgCancelTaskResponse);
+  rpc StakeTreasury(MsgStakeTreasury) returns (MsgStakeTreasuryResponse);
+
+  // ShareTreasuryStake brings the treasury's stake back to equal parts and its rewards home. Anyone may send it.
+  rpc ShareTreasuryStake(MsgShareTreasuryStake) returns (MsgShareTreasuryStakeResponse);
 
   // FundPool adds the sender's dukáty to the validators' reserve or to the contributor pool.
   rpc FundPool(MsgFundPool) returns (MsgFundPoolResponse);
@@ -86,6 +90,25 @@ message MsgCancelTask {
 
 message MsgCancelTaskResponse {}
 
+message MsgStakeTreasury {
+  option (cosmos.msg.v1.signer) = "authority";
+  option (amino.name) = "pip/StakeTreasury";
+  string authority = 1;
+  // Micro-dukáty the treasury delegates in all, in equal parts to every validator at work. It replaces the
+  // amount decided before, so "0" takes everything back.
+  string amount = 2;
+}
+
+message MsgStakeTreasuryResponse {}
+
+message MsgShareTreasuryStake {
+  option (cosmos.msg.v1.signer) = "sender";
+  option (amino.name) = "pip/ShareTreasuryStake";
+  string sender = 1;
+}
+
+message MsgShareTreasuryStakeResponse {}
+
 message MsgFundPool {
   option (cosmos.msg.v1.signer) = "sender";
   option (amino.name) = "pip/FundPool";
@@ -146,6 +169,8 @@ service Query {
   rpc Licences(QueryLicencesRequest) returns (QueryLicencesResponse);
   // Reserve shows what is left to pay the validators.
   rpc Reserve(QueryReserveRequest) returns (QueryReserveResponse);
+  // TreasuryStake shows what the treasury delegates to the validators.
+  rpc TreasuryStake(QueryTreasuryStakeRequest) returns (QueryTreasuryStakeResponse);
   // Fee shows the base fee of the next block.
   rpc Fee(QueryFeeRequest) returns (QueryFeeResponse);
   // Training shows the contributor pool.
@@ -189,6 +214,15 @@ message QueryReserveResponse {
   string balance = 1;
   // Micro-dukáty earned and not paid yet.
   string owed = 2;
+}
+
+message QueryTreasuryStakeRequest {}
+
+message QueryTreasuryStakeResponse {
+  // Micro-dukáty the Assembly decided on.
+  string decided = 1;
+  // Micro-dukáty delegated now. Less than decided after a validator was punished or while some are away.
+  string delegated = 2;
 }
 
 message QueryFeeRequest {}
@@ -235,4 +269,6 @@ message GenesisState {
   repeated Licence licences = 1 [(gogoproto.nullable) = false];
   // Addresses that may never stake, such as the Founder's locked pools.
   repeated string never_stake = 2;
+  // Worlds from an earlier chain, each a version 1 world record as JSON, parents first. All are replayed again.
+  repeated string worlds = 3;
 }

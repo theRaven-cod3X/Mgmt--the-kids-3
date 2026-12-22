@@ -24,6 +24,7 @@ const RESERVE_PERCENT = 3n;
  *   | { type: 'staking-params', maxValidators: number }
  *   | { type: 'store-code', checksum: string }
  *   | { type: 'migrate', contract: string, codeChecksum: string }
+ *   | { type: 'instantiate', label: string, codeChecksum: string }
  *   | { type: 'update-admin', contract: string, newAdmin: string | null }
  *   | { type: 'update-members', add: { addr: string, weight: number }[], remove: string[] }
  *   | { type: 'spend', amount: bigint, treasury: bigint, spentThisYear: bigint, treasuryAtYearStart: bigint }
@@ -32,6 +33,7 @@ const RESERVE_PERCENT = 3n;
  *   | { type: 'fund-reserve', amount: bigint, reservedThisYear: bigint, treasuryAtYearStart: bigint }
  *   | { type: 'post-task', id: string, reward: bigint, specHash: string, auditor: string, trainersNeeded: number }
  *   | { type: 'cancel-task', id: string }
+ *   | { type: 'stake-treasury', amount: bigint, treasury: bigint }
  *   | { type: 'software-upgrade', name: string, height: number }} Action
  */
 
@@ -59,6 +61,9 @@ export function actionProblem(action, { timelock, storedByVote, kind }) {
     case 'migrate':
       if (!storedByVote.includes(action.codeChecksum)) return 'A contract is migrated only to code the Assembly stored by vote.';
       return null;
+    case 'instantiate':
+      if (!storedByVote.includes(action.codeChecksum)) return 'A contract is started only from code the Assembly stored by vote.';
+      return action.label.trim() && action.label.length <= 128 ? null : 'A new contract has a name of up to 128 signs.';
     case 'update-admin':
       if (action.newAdmin !== timelock) return 'A DAO contract\'s admin is the timelock and nothing else: no person\'s key, and never no admin at all.';
       return null;
@@ -83,6 +88,11 @@ export function actionProblem(action, { timelock, storedByVote, kind }) {
       return action.reward > 0n && /^[0-9a-f]{64}$/.test(action.specHash) && action.trainersNeeded >= 2 && action.trainersNeeded <= 9 ? null : 'A task has a reward, a SHA-256 of its description, and 2 to 9 trainers who must agree.';
     case 'cancel-task':
       return null;
+    case 'stake-treasury':
+      // The whole stake, in equal parts; it replaces the amount decided before. Not spent, so no yearly ceiling.
+      if (action.amount === 0n) return null;
+      if (action.amount > action.treasury) return 'The treasury does not hold that much.';
+      return spendKind(action.amount, action.treasury) === 'charter' && MAJORITY_OF[kind] !== 'charter' ? 'Stake this big is decided like a change to the Charter.' : null;
     case 'software-upgrade':
       return action.name && Number.isInteger(action.height) && action.height > 0 ? null : 'An upgrade names its plan and its height.';
     default:

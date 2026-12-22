@@ -41,9 +41,13 @@ func TestMain(m *testing.M) {
 	if err != nil {
 		panic(err)
 	}
-	program = filepath.Join(dir, "dukatd")
-	if out, err := exec.Command("go", "build", "-o", program, "../cmd/dukatd").CombinedOutput(); err != nil {
-		panic(string(out))
+	// PROGRAM is a finished dukatd to rehearse, such as the one build.sh makes. It must have that name: the settings
+	// below reach it through variables that start with the name.
+	if program = os.Getenv("PROGRAM"); program == "" {
+		program = filepath.Join(dir, "dukatd")
+		if out, err := exec.Command("go", "build", "-o", program, "../cmd/dukatd").CombinedOutput(); err != nil {
+			panic(string(out))
+		}
 	}
 	code := m.Run()
 	_ = os.RemoveAll(dir)
@@ -325,6 +329,40 @@ func TestFourValidators(t *testing.T) {
 	for _, v := range nodes[1:] {
 		require.Equal(t, nodes[0].appHash(at+4), v.appHash(at+4))
 	}
+	moveOn(t, nodes, id)
+}
+
+// moveOn stops the four and begins a new chain with one of the operators, their worlds and their licences.
+func moveOn(t *testing.T, nodes []*node, world string) {
+	_, err := nodes[0].command("workshop", "carry").Output()
+	require.Error(t, err, "a running node carries nothing")
+	for _, v := range nodes {
+		v.stop(syscall.SIGTERM)
+	}
+	dir := t.TempDir()
+	carried, card := filepath.Join(dir, "carried.json"), filepath.Join(dir, "card.json")
+	out, err := nodes[0].command("workshop", "carry").Output()
+	require.NoError(t, err)
+	require.Contains(t, string(out), world)
+	require.NoError(t, os.WriteFile(carried, out, 0o600))
+
+	next := &node{t: t, home: filepath.Join(dir, "home"), card: nodes[0].card, rpc: freeAddress(t), p2p: freeAddress(t)}
+	out, err = next.command("workshop", "identity", "next", next.card.Operator).Output()
+	require.NoError(t, err)
+	require.NoError(t, os.WriteFile(card, out, 0o600))
+	require.Contains(t, next.run("workshop", "genesis", card, "--chain-id", "dukat-workshop-next", "--quick-days",
+		"--time", time.Now().UTC().Format("2006-01-02T15:00:00Z"), "--carry", carried), "1 worlds, 4 licences")
+	next.start()
+	next.reach(3)
+	require.Contains(t, next.run("query", "dukat", "world", world), world)
+	require.Equal(t, 4, strings.Count(next.run("query", "dukat", "licences"), "operator:"))
+
+	// The Assembly is there: its first member is the first validator's operator.
+	require.Contains(t, next.run("query", "wasm", "list-code"), "code_id: \"3\"")
+	list := next.run("query", "wasm", "list-contract-by-code", "1", "--output", "json")
+	var made struct{ Contracts []string }
+	require.NoError(t, json.Unmarshal([]byte(list), &made), list)
+	require.Contains(t, next.run("query", "wasm", "contract-state", "smart", made.Contracts[0], `{"list_members":{}}`), next.card.Operator)
 }
 
 // sendWorld signs one synthetic world with the test's own throwaway key and hands it to a node.

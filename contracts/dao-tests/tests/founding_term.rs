@@ -102,6 +102,18 @@ impl Dao {
     fn execute(&mut self, id: u64) -> anyhow::Result<()> {
         self.app.execute_contract(a("anyone"), a(TIMELOCK), &timelock::ExecuteMsg::Execute { id }, &[]).map(|_| ())
     }
+    /// Takes one ordinary decision all the way.
+    fn decide(&mut self, actions: Vec<Action>) -> anyhow::Result<cw_multi_test::AppResponse> {
+        let id = self.propose("founder", Kind::Ordinary, actions)?;
+        self.wait(21);
+        self.vote("alice", id, Choice::Yes)?;
+        self.vote("bob", id, Choice::Yes)?;
+        self.wait(14);
+        self.queue("founder", id)?;
+        self.wait(7);
+        let all: Vec<timelock::QueuedResponse> = self.app.wrap().query_wasm_smart(TIMELOCK, &timelock::QueryMsg::List { start_after: None, limit: Some(100) })?;
+        self.app.execute_contract(a("anyone"), a(TIMELOCK), &timelock::ExecuteMsg::Execute { id: all.last().unwrap().id }, &[])
+    }
     fn balance(&self, who: &str) -> u128 {
         self.app.wrap().query_balance(who, DUKT).unwrap().amount.u128()
     }
@@ -285,6 +297,17 @@ fn migrate_only_to_code_the_assembly_approved() {
     // approving it is a decision of its own
     let ok = d.propose("founder", Kind::Ordinary, vec![Action::ApproveCode { checksum: info.checksum.to_hex() }]).unwrap();
     assert!(ok > id);
+
+    // a new contract is started the same way: only approved code, with the timelock as its admin
+    let init = members::InstantiateMsg { timelock: TIMELOCK.into(), founder: "founder".into(), initial: vec![], registrar: None, daily_cap: 0, maturity_days: None, rehearsal: false };
+    let begin = Action::Instantiate { code_id: code, label: "guests".into(), msg: to_json_binary(&init).unwrap() };
+    let first = d.decide(vec![begin.clone()]);
+    assert!(format!("{:?}", first.unwrap_err()).contains("approved by vote"));
+    d.decide(vec![Action::ApproveCode { checksum: info.checksum.to_hex() }]).unwrap();
+    let made = d.decide(vec![begin]).unwrap();
+    let at = made.events.iter().find(|e| e.ty == "instantiate").unwrap().attributes[0].value.clone();
+    let info = d.app.wrap().query_wasm_contract_info(at).unwrap();
+    assert_eq!(info.admin.as_deref(), Some(TIMELOCK));
 }
 
 #[test]
@@ -312,7 +335,7 @@ fn licences_reserve_and_training_live_on_our_own_chain() {
         answer.unwrap_or_default()
     };
     let later = d.now() + 1_000 * DAY;
-    for action in [grant(later), fund(Pool::Training, 1), task(2), Action::CancelTask { id: "faq-1".into() }] {
+    for action in [grant(later), fund(Pool::Training, 1), task(2), Action::CancelTask { id: "faq-1".into() }, Action::StakeTreasury { amount: Uint128::zero() }] {
         assert!(why(&d, Kind::Ordinary, action).contains("our own chain"), "Neutron has none of these");
     }
     assert!(why(&d, Kind::Recall, recall()).contains("our own chain"));
@@ -328,6 +351,13 @@ fn licences_reserve_and_training_live_on_our_own_chain() {
     assert_eq!(why(&d, Kind::Ordinary, task(2)), "");
     assert!(why(&d, Kind::Ordinary, task(1)).contains("2 to 9"));
     assert!(why(&d, Kind::Ordinary, Action::FundPool { pool: Pool::Training, amount: coin(1, DUKT) }).contains("hold dukáty"));
+
+    // 5% of 1,000 may be staked by an ordinary vote; everything may be taken back
+    let stake = |amount| Action::StakeTreasury { amount: Uint128::new(amount) };
+    assert_eq!(why(&d, Kind::Ordinary, stake(50 * ONE)), "");
+    assert_eq!(why(&d, Kind::Ordinary, stake(0)), "");
+    assert!(why(&d, Kind::Ordinary, stake(50 * ONE + 1)).contains("change to the Charter"));
+    assert_eq!(why(&d, Kind::Charter, stake(500 * ONE)), "");
 
     // 3% of 1,000 may go to the reserve in a year, in however many parts
     assert!(why(&d, Kind::Ordinary, fund(Pool::Validators, 30 * ONE + 1)).contains("At most 3%"));

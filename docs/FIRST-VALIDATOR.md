@@ -15,19 +15,21 @@ The dukát chain has no miners. It uses **proof of stake**: a validator puts dow
 | Fees | In the program and tested: a base fee that rises and falls with demand and is burned. An ordinary payment costs about 0.0001 dukát |
 | The signing key on a device of its own | Built and rehearsed on one computer, with [its own short guide](../tools/dukat-chain/README.md#a-signing-device). This workshop does not need it |
 | A server that is lost | Rehearsed: a new one takes a snapshot from the others and signs again with the same device |
-| A public testnet | **Not ready.** [The setup for four machines](#from-one-to-four) is built and rehearsed. It needs three more people with machines of their own, and the program with the Assembly's contracts after a review |
-| The DAO's votes, juries and treasury on this chain | **Not ready.** The members, the Assembly and the treasury's timelock run in a second build of the program, [for tests only](../tools/dukat-chain/README.md#with-contracts). The workshop's program runs no contracts. Juries are not built |
-| Granting a licence by vote while the chain runs | In the program and tested: grant, confirm, take back, and the count of jails that calls for a recall. Only the build with the Assembly's contracts can send these decisions. In this workshop licences come from the genesis |
-| Paying for AI training (proof of learning) | In the program and tested: tasks, sealed results, an auditor, equal pay. **It waits for two things**: the Assembly's member list, and dukáty in the contributor pool, which starts empty |
+| A public testnet | **Not ready.** [The setup for four machines](#from-one-to-four) is built and rehearsed. It needs three more people with machines of their own |
+| The DAO's votes and treasury on this chain | In the program and tested: [the members, the Assembly and the treasury's timelock](../tools/dukat-chain/README.md#the-assembly) stand in the first block, and you are the first member. In a workshop one of the Charter's days lasts a minute. **Two things are missing**: a page to propose and vote with a wallet, and the juries |
+| Securing the chain with the treasury | In the program and tested: the Assembly votes on an amount, and every validator gets [the same part](../tools/dukat-chain/README.md#the-treasurys-stake). How much is the Assembly's choice |
+| Moving to a new chain | In the program and rehearsed: every world with its history, and every licence, [carry over](#when-the-program-changes) |
+| Granting a licence by vote while the chain runs | In the program and tested: grant, confirm, take back, and the count of jails that calls for a recall. The first licences come from the genesis |
+| Paying for AI training (proof of learning) | In the program and tested: tasks, sealed results, an auditor, equal pay. **It waits for** dukáty in the contributor pool, which starts empty |
 | A chain with value | **Not ready, and not only a matter of software.** It needs an outside audit, legal advice, the EU white paper, every signing key on a device of its own, and the Assembly's decision |
 
-The real chain starts from a new first block. Nothing in this workshop, coins included, carries over to it. What does carry over is the tested program, the server setup and the practice.
+The real chain starts from a new first block. Test coins never carry over to it. Worlds and licences can, and so do the tested program, the server setup and the practice.
 
 ## Before you start
 
 - The pull request with this guide is merged, and the server has a [verified checkout](../deploy/HOSTINGER.md#verified-setup) of that commit in `/root/game-setup`.
 - One **public** address that starts with `cosmos1`. In Keplr, make a separate account for this and copy its address. Nobody needs the secret words, and no step here asks for them. If anything ever does, stop.
-- About 30 minutes. The sites stay online the whole time.
+- About 45 minutes, most of it waiting. The sites stay online the whole time.
 
 Open the server's terminal (Hostinger: VPS, then **Terminal**) and go to the checkout:
 
@@ -49,7 +51,7 @@ bash deploy/dukat-node.sh check
 bash deploy/dukat-node.sh build
 ```
 
-The server installs the Go compiler from Ubuntu's own packages and builds the program from the checkout, at low priority. This takes 5 to 15 minutes.
+The server installs the Go compiler from Ubuntu's own packages and builds the program from the checkout, at low priority. For the part that runs contracts it downloads one exact compiler and one exact library, and checks both before it uses them. This takes 10 to 25 minutes.
 
 *What you should see:* two lines, `expected` and `built`, with the same long number, then `The program is ready`. The same number means the server made exactly the program that was tested. If they differ, the script stops and installs nothing.
 
@@ -96,17 +98,18 @@ After `remove`, a new `build` of the same version and `start` go on with the sam
 
 A chain goes on only with the version of the program that began it. When you bring a newer checkout to the server, `build` compares the two. If the program is the same, everything goes on as before. If it is not, `build` stops and changes nothing, and the running validator goes on.
 
-To move to the new version, put the old workshop aside and begin another. It gets a new key, a new first block and the next number in its name:
+To move to the new version, write down what should come along, put the old workshop aside and begin another. It gets a new key, a new first block and the next number in its name:
 
 ```sh
 bash deploy/dukat-node.sh stop
+bash deploy/dukat-node.sh carry /root/dukat-workshop-1.json
 mv /var/lib/dukat /var/lib/dukat-workshop-1
 bash deploy/dukat-node.sh build
-CHAIN_ID=dukat-workshop-2 bash deploy/dukat-node.sh install "First validator" cosmos1...
+CARRY=/root/dukat-workshop-1.json CHAIN_ID=dukat-workshop-2 bash deploy/dukat-node.sh install "First validator" cosmos1...
 bash deploy/dukat-node.sh start
 ```
 
-Test coins and blocks stay behind in the old folder. Never start that folder again.
+`carry` has to come first, because only the old program reads the old chain. It writes the worlds and the licences, and the new chain replays every world again before it starts. For an empty new chain, leave out that line and `CARRY=...`. Test coins, votes and blocks stay behind in the old folder. Never start that folder again.
 
 ## How the live sites are protected
 
@@ -125,7 +128,7 @@ The key sits in a file here because nothing of value is behind it. Before the ch
 
 ## From one to four
 
-The setup for this is ready and was rehearsed on four stand-in servers. It needs three more people, each with their own machine, and a licence for each by the Assembly's vote. It is still a workshop with test coins, under a new chain ID. The Assembly's contracts are not in it.
+The setup for this is ready and was rehearsed on four stand-in servers. It needs three more people, each with their own machine, and a licence for each by the Assembly's vote. It is still a workshop with test coins, under a new chain ID. The four operators are the first members of its Assembly, and the owner of the first card is its Founder.
 
 1. **Everyone** does steps 1 and 2 above and compares the checksum. On the project's server, first stop the workshop of one and put it aside, key included. It never runs again:
 

@@ -1,9 +1,8 @@
-//go:build contracts
-
 package app
 
 import (
 	"context"
+	"embed"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -30,8 +29,7 @@ import (
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
 )
 
-// This is the program with contracts. It adds x/wasm, and three contracts from ../../../contracts that stand in
-// the first block: the member list, the Assembly and its timelock. The timelock is the chain's authority. It
+// The program runs contracts with x/wasm. Three from ../../../contracts stand in the first block: the member list, the Assembly and its timelock. The timelock is the chain's authority. It
 // holds the treasury, and it alone may send what the members decided. No person's key can.
 //
 // Code reaches the chain only after a vote on its checksum (MsgStoreContract in ../dukat), and only the timelock
@@ -114,7 +112,7 @@ func (a *App) withContracts(next sdk.AnteHandler, keys map[string]*storetypes.KV
 }
 
 // onlyHere refuses what this chain does not have: messages to other chains, and staking from a contract, which
-// would let the treasury weigh on the validators before that has its own rules.
+// would let a contract choose between the validators. The treasury's stake goes through MsgStakeTreasury.
 type onlyHere struct{ next wasmkeeper.Messenger }
 
 func (h onlyHere) DispatchMsg(ctx sdk.Context, contract sdk.AccAddress, port string, msg wasmvmtypes.CosmosMsg) ([]sdk.Event, [][]byte, [][]*codectypes.Any, error) {
@@ -140,24 +138,43 @@ func (h askHere) HandleQuery(ctx sdk.Context, caller sdk.AccAddress, q wasmvmtyp
 
 const assemblyState = "assembly"
 
+// The compiled contracts. ../contracts.sh makes them again from the source, byte for byte.
+//
+//go:embed wasm
+var compiledContracts embed.FS
+
+// contractNames are in the order of the codes above.
+var contractNames = [3]string{"members", "assembly", "timelock"}
+
 // Founding is what the three contracts are made from.
 type Founding struct {
 	Founder string   `json:"founder"`
 	Members []string `json:"members"`
-	// The compiled contracts, in the order of the codes above.
+	// QuickDays makes one of the Charter's days last a minute, so a workshop can try a whole vote in an hour.
+	// The contracts refuse this on every chain that is not a workshop.
+	QuickDays bool `json:"quick_days,omitempty"`
+	// Code is what each contract runs, in the order above.
 	Code [3][]byte `json:"code"`
 }
 
-// AddAssembly puts the Assembly's contracts into a workshop's genesis and hands them the treasury.
-func (a *App) AddAssembly(state map[string]json.RawMessage, f Founding) error {
-	if len(f.Members) == 0 || f.Founder == "" {
-		return errors.New("an Assembly has a Founder and members")
+// NewFounding is an Assembly of these members. The first of them is the Founder.
+func NewFounding(members []string, quickDays bool) (*Founding, error) {
+	if len(members) == 0 {
+		return nil, errors.New("an Assembly has members")
 	}
-	for i, code := range f.Code {
-		if len(code) == 0 {
-			return fmt.Errorf("contract %d is missing", i+1)
+	f := &Founding{Founder: members[0], Members: members, QuickDays: quickDays}
+	for i, name := range contractNames {
+		code, err := compiledContracts.ReadFile("wasm/dao_" + name + ".wasm")
+		if err != nil {
+			return nil, err
 		}
+		f.Code[i] = code
 	}
+	return f, nil
+}
+
+// addAssembly puts the Assembly's contracts into a workshop's genesis and hands them the treasury.
+func (a *App) addAssembly(state map[string]json.RawMessage, f *Founding) error {
 	wasmState := wasmtypes.GenesisState{Params: wasmtypes.Params{
 		CodeUploadAccess: wasmtypes.AllowNobody, InstantiateDefaultPermission: wasmtypes.AccessTypeNobody}}
 	var err error
@@ -198,30 +215,29 @@ func (a *App) startAssembly(ctx sdk.Context, state map[string]json.RawMessage) e
 		return err
 	}
 	members, assembly, timelock := contractAddress(membersCode).String(), contractAddress(assemblyCode).String(), assemblyAddress().String()
-	three := []struct {
-		label string
-		init  map[string]any
-	}{
-		{"members", map[string]any{"timelock": timelock, "founder": f.Founder, "initial": f.Members, "daily_cap": 0}},
-		{"assembly", map[string]any{"members": members, "timelock": timelock, "founder": f.Founder}},
-		{"timelock", map[string]any{"assembly": assembly, "members": members}},
+	three := [3]map[string]any{
+		{"timelock": timelock, "founder": f.Founder, "initial": f.Members, "daily_cap": 0},
+		{"members": members, "timelock": timelock, "founder": f.Founder},
+		{"assembly": assembly, "members": members},
 	}
 	keeper := wasmkeeper.NewGovPermissionKeeper(a.wasm)
-	for i, c := range three {
+	for i, init := range three {
+		label := contractNames[i]
+		init["rehearsal"] = f.QuickDays
 		id, err := a.storeCode(ctx, f.Code[i])
 		if err != nil {
-			return fmt.Errorf("%s: %w", c.label, err)
+			return fmt.Errorf("%s: %w", label, err)
 		}
-		init, err := json.Marshal(c.init)
+		data, err := json.Marshal(init)
 		if err != nil {
 			return err
 		}
-		at, _, err := keeper.Instantiate(ctx, id, assemblyAddress(), assemblyAddress(), init, c.label, nil)
+		at, _, err := keeper.Instantiate(ctx, id, assemblyAddress(), assemblyAddress(), data, label, nil)
 		if err != nil {
-			return fmt.Errorf("%s: %w", c.label, err)
+			return fmt.Errorf("%s: %w", label, err)
 		}
 		if !at.Equals(contractAddress(uint64(i + 1))) {
-			return fmt.Errorf("%s has an unexpected address", c.label)
+			return fmt.Errorf("%s has an unexpected address", label)
 		}
 	}
 	return nil

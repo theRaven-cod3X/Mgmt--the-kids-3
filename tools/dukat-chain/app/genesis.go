@@ -2,14 +2,17 @@ package app
 
 import (
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
 	"cosmossdk.io/math"
 
+	cmtproto "github.com/cometbft/cometbft/proto/tendermint/types"
 	cmttypes "github.com/cometbft/cometbft/types"
 
 	codectypes "github.com/cosmos/cosmos-sdk/codec/types"
@@ -54,6 +57,37 @@ const (
 	maxBlockGas   = 40_000_000
 )
 
+// Start is what a workshop may begin with, beside its validators.
+type Start struct {
+	// Assembly is nil for a chain without the three contracts, where nobody decides anything. Only tests do that.
+	Assembly *Founding
+	// Carried is what an earlier chain hands over.
+	Carried *Carried
+}
+
+// Carried is what "workshop carry" writes. Two nodes of one chain write the same bytes at the same height.
+type Carried struct {
+	ChainID string `json:"chain_id"`
+	Height  int64  `json:"height"`
+	// AppHash is the chain's own fingerprint of its whole state at that height.
+	AppHash  string          `json:"app_hash"`
+	Licences []dukat.Licence `json:"licences"`
+	Worlds   []string        `json:"worlds"`
+}
+
+// Carry reads the last finished block of a stopped node.
+func (a *App) Carry(chainID string) (*Carried, error) {
+	height := a.LastBlockHeight()
+	if height < 1 {
+		return nil, errors.New("this chain has no blocks yet")
+	}
+	g, err := a.Dukat.Carry(a.NewUncachedContext(false, cmtproto.Header{ChainID: chainID, Height: height}))
+	if err != nil {
+		return nil, err
+	}
+	return &Carried{ChainID: chainID, Height: height, AppHash: hex.EncodeToString(a.LastCommitID().Hash), Licences: g.Licences, Worlds: g.Worlds}, nil
+}
+
 // Operator reads an account address with the cosmos or the dukat prefix. Both name the same key.
 func Operator(text string) (sdk.AccAddress, error) {
 	prefix, data, err := bech32.DecodeAndConvert(strings.TrimSpace(text))
@@ -65,7 +99,7 @@ func Operator(text string) (sdk.AccAddress, error) {
 
 // WorkshopGenesis writes the first block's state for a workshop: test coins only, every validator with the
 // same bond. The same input always gives the same bytes, so everyone can compare one checksum.
-func (a *App) WorkshopGenesis(chainID string, at time.Time, validators []Identity) (*genutiltypes.AppGenesis, error) {
+func (a *App) WorkshopGenesis(chainID string, at time.Time, validators []Identity, with Start) (*genutiltypes.AppGenesis, error) {
 	if !strings.HasPrefix(chainID, "dukat-workshop-") {
 		return nil, errors.New("a workshop's chain ID starts with dukat-workshop-")
 	}
@@ -83,8 +117,18 @@ func (a *App) WorkshopGenesis(chainID string, at time.Time, validators []Identit
 		delegations []stakingtypes.Delegation
 		signers     []slashingtypes.SigningInfo
 		rules       dukat.GenesisState
+		carried     = map[string]dukat.Licence{}
 		seen        = map[string]bool{}
 	)
+	if with.Carried != nil {
+		if with.Carried.ChainID == chainID {
+			return nil, errors.New("a new chain needs a new chain ID")
+		}
+		rules.Licences, rules.Worlds = slices.Clone(with.Carried.Licences), with.Carried.Worlds
+		for _, l := range rules.Licences {
+			carried[l.Operator] = l
+		}
+	}
 	for _, v := range validators {
 		operator, err := Operator(v.Operator)
 		if err != nil {
@@ -119,7 +163,11 @@ func (a *App) WorkshopGenesis(chainID string, at time.Time, validators []Identit
 		who := sdk.ConsAddress(key.Address())
 		signers = append(signers, slashingtypes.SigningInfo{Address: who.String(),
 			ValidatorSigningInfo: slashingtypes.NewValidatorSigningInfo(who, 0, 0, time.Unix(0, 0).UTC(), false, 0)})
-		rules.Licences = append(rules.Licences, dukat.Licence{Operator: valoper, Until: at.AddDate(licenceYears, 0, 0).Unix()})
+		if l, ok := carried[valoper]; !ok {
+			rules.Licences = append(rules.Licences, dukat.Licence{Operator: valoper, Until: at.AddDate(licenceYears, 0, 0).Unix()})
+		} else if l.Revoked || l.Until <= at.Unix() {
+			return nil, fmt.Errorf("the licence of %q was taken back or has run out on %s", v.Name, with.Carried.ChainID)
+		}
 	}
 	n := int64(len(validators))
 	module := func(name string, amount int64) {
@@ -149,6 +197,11 @@ func (a *App) WorkshopGenesis(chainID string, at time.Time, validators []Identit
 	state[slashingtypes.ModuleName] = a.codec.MustMarshalJSON(slashingtypes.NewGenesisState(slashingParams, signers, nil))
 	state[distrtypes.ModuleName] = a.codec.MustMarshalJSON(distrState)
 	state[dukat.ModuleName] = a.codec.MustMarshalJSON(&rules)
+	if with.Assembly != nil {
+		if err := a.addAssembly(state, with.Assembly); err != nil {
+			return nil, err
+		}
+	}
 	if err := a.basics.ValidateGenesis(a.codec, a.txConfig, state); err != nil {
 		return nil, err
 	}

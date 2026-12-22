@@ -1,5 +1,5 @@
 # Tests the dukát chain's node program (tools/dukat-chain) and the world keeper it uses, checks that the program
-# still builds to the checksum in dukatd.sha256, runs the Assembly's contracts inside the second build, and looks for known security flaws in what it is built from.
+# still builds to the checksum in dukatd.sha256, and looks for known security flaws in what it is built from.
 # Nothing here holds a key or talks to a chain. The rehearsal's nodes live on 127.0.0.1 and end with the job.
 name: Chain
 on:
@@ -16,7 +16,7 @@ env:
 jobs:
   chain:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -27,29 +27,25 @@ jobs:
       - name: Replay worlds by the game's rules
         run: go test -mod=readonly ./...
         working-directory: tools/worldchain
+      - name: Compile the Assembly's contracts and compare them with the ones in the program
+        run: |
+          rustup toolchain install 1.81 --profile minimal --target wasm32-unknown-unknown
+          ./contracts.sh --check
+        working-directory: tools/dukat-chain
+      - name: Build the program and compare the checksum
+        run: |
+          mkdir finished
+          ./build.sh finished/dukatd
+          cd finished && sha256sum --check ../dukatd.sha256
+        working-directory: tools/dukat-chain
       - name: Test every rule of the chain
         run: go vet ./... && go test -mod=readonly ./app ./cmd/...
         working-directory: tools/dukat-chain
       - name: Rehearse one validator, four, a signing device and a lost server
-        run: go test -mod=readonly -v ./rehearse
+        run: PROGRAM="$PWD/finished/dukatd" go test -mod=readonly -v ./rehearse
         working-directory: tools/dukat-chain
       - name: Rehearse four machines and cut lines between them
-        run: sudo env "PATH=$PATH" "HOME=$HOME" "GOTOOLCHAIN=$GOTOOLCHAIN" DUKAT_MACHINES=1 go test -mod=readonly -v -run Machines ./rehearse
-        working-directory: tools/dukat-chain
-      - name: Build it and compare the checksum
-        run: |
-          CGO_ENABLED=0 go build -mod=readonly -trimpath -buildvcs=false -ldflags '-s -w -buildid=' -o dukatd ./cmd/dukatd
-          sha256sum --check dukatd.sha256
-        working-directory: tools/dukat-chain
-      - name: Compile the Assembly's contracts
-        run: |
-          rustup toolchain install 1.81 --profile minimal --target wasm32-unknown-unknown
-          for p in dao-members dao-assembly dao-timelock book-nft; do
-            RUSTFLAGS='-C link-arg=-s' cargo +1.81 build --release --locked --lib -p $p --target wasm32-unknown-unknown
-          done
-        working-directory: contracts
-      - name: Let the Assembly vote on the chain
-        run: go vet -modfile=contracts.mod -tags contracts ./app && go test -modfile=contracts.mod -tags contracts ./app
+        run: sudo env "PATH=$PATH" "HOME=$HOME" "GOTOOLCHAIN=$GOTOOLCHAIN" "PROGRAM=$PWD/finished/dukatd" DUKAT_MACHINES=1 go test -mod=readonly -v -run Machines ./rehearse
         working-directory: tools/dukat-chain
       - name: Known security flaws
         if: ${{ !cancelled() }}

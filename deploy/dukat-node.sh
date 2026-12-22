@@ -8,11 +8,14 @@
 #   bash deploy/dukat-node.sh install NAME ADDRESS       make the signing key and the genesis, start nothing
 #   bash deploy/dukat-node.sh start | status | stop
 #   bash deploy/dukat-node.sh remove                     take the service and the program away, keep the data
+#   bash deploy/dukat-node.sh carry FILE                 write a stopped chain's worlds and licences to a file
 #
 # For a network of several machines, in place of "install" (docs/FIRST-VALIDATOR.md, "From one to four"):
 #
 #   bash deploy/dukat-node.sh card NAME ADDRESS IP       make the signing key and this machine's public card
 #   bash deploy/dukat-node.sh join TIME CARD...          write the genesis from everybody's cards, start nothing
+#
+# With CARRY=FILE in front, "install" and "join" begin the new chain with what "carry" wrote.
 #
 # It never touches Caddy, the firewall, the game, its database or its timers. A node on its own listens on this
 # machine only, and systemd blocks it from every other address. A node in a network reaches the machines on the
@@ -24,7 +27,6 @@ umask 022
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SOURCE="$REPO/tools/dukat-chain"
-GO_VERSION=go1.26.12
 PROGRAM=/opt/dukat/bin/dukatd
 NODE_HOME=/var/lib/dukat
 UNIT=dukat-node.service
@@ -34,6 +36,7 @@ MADE_WITH="$NODE_HOME/program.sha256" # the program that wrote this chain's firs
 LOW_DISK=20 # GB: below this, status says so, because the live sites share the disk
 BUILD_SOURCE=/var/cache/dukat-source
 BUILD_CACHE=/var/cache/private/dukat-build
+CARRIED="$NODE_HOME/carried.json"
 
 say() { printf '%s\n' "$*"; }
 die() { printf '\nSTOPPED: %s\n' "$*" >&2; exit 1; }
@@ -89,20 +92,20 @@ build() {
   [[ "$expected" =~ ^[0-9a-f]{64}$ ]] || die "tools/dukat-chain/dukatd.sha256 is not readable."
   same_program "$expected"
   command -v go > /dev/null || apt-get install -y --no-install-recommends golang-go
+  command -v curl > /dev/null || apt-get install -y --no-install-recommends curl ca-certificates
   rm -rf "$BUILD_SOURCE"
   install -d -m 0755 "$BUILD_SOURCE"
   cp -R "$REPO/tools/worldchain" "$SOURCE" "$BUILD_SOURCE/"
   chmod -R a+rX "$BUILD_SOURCE"
-  say "Building. This takes 5 to 15 minutes, at low priority, so the sites stay fast."
+  say "Building. This takes 10 to 25 minutes, at low priority, so the sites stay fast."
   # A user that exists only for this build, with no rights, at most one and a half processors and 5 GB.
   systemd-run --quiet --wait --pipe --collect --unit=dukat-build \
     -p DynamicUser=yes -p CacheDirectory=dukat-build -p ProtectHome=yes -p ProtectSystem=strict -p PrivateDevices=yes \
     -p Nice=19 -p IOSchedulingClass=idle -p CPUQuota=150% -p MemoryMax=5G -p MemorySwapMax=0 \
     -p WorkingDirectory="$BUILD_SOURCE/dukat-chain" \
     -E HOME=/var/cache/dukat-build -E GOPATH=/var/cache/dukat-build/go -E GOCACHE=/var/cache/dukat-build/cache \
-    -E GOTOOLCHAIN="$GO_VERSION" -E GOPROXY=https://proxy.golang.org -E GOSUMDB=sum.golang.org -E GOFLAGS=-p=2 -E CGO_ENABLED=0 \
-    -- "$(command -v go)" build -mod=readonly -trimpath -buildvcs=false -ldflags '-s -w -buildid=' \
-    -o /var/cache/dukat-build/dukatd ./cmd/dukatd
+    -E GOPROXY=https://proxy.golang.org -E GOSUMDB=sum.golang.org -E GOFLAGS=-p=2 -E TOOLS=/var/cache/dukat-build/tools \
+    -- /bin/bash ./build.sh /var/cache/dukat-build/dukatd
   actual="$(sha256sum "$BUILD_CACHE/dukatd" | cut -d ' ' -f 1)"
   say "expected $expected"
   say "built    $actual"
@@ -189,6 +192,26 @@ prepare_home() {
   install -d -m 0700 -o dukat -g dukat "$NODE_HOME"
 }
 
+# take_carried readies the options that begin a chain with an earlier one's worlds and licences. The node's own user
+# has to be able to read the file.
+FROM=()
+take_carried() {
+  [ -n "${CARRY:-}" ] || return 0
+  install -m 0600 -o dukat -g dukat "$CARRY" "$CARRIED"
+  FROM=(--carry "$CARRIED")
+}
+
+carry() {
+  [ -x "$PROGRAM" ] && [ -f "$NODE_HOME/config/genesis.json" ] || die "There is no chain here to carry anything from."
+  if running; then die "Stop the validator first: bash deploy/dukat-node.sh stop"; fi
+  same_program "$(sha256sum "$PROGRAM" | cut -d ' ' -f 1)"
+  [ ! -e "$1" ] || die "$1 is already there. It stays as it is."
+  (cd "$NODE_HOME" && node workshop carry) > "$1.part" || { rm -f "$1.part"; die "Nothing was written."; }
+  mv "$1.part" "$1"
+  python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1])); print("From %s, block %s: %d worlds and %d licences." % (c["chain_id"], c["height"], len(c["worlds"] or []), len(c["licences"] or [])))' "$1"
+  say "sha256 $(sha256sum "$1" | cut -d ' ' -f 1)"
+}
+
 card() {
   prepare_home
   (
@@ -215,9 +238,10 @@ join() {
     install -m 0600 -o dukat -g dukat "$path" "$NODE_HOME/cards/$n.json"
     cards+=("$NODE_HOME/cards/$n.json")
   done
+  take_carried
   (
     cd "$NODE_HOME"
-    node workshop genesis "${cards[@]}" --chain-id "$chain" --time "$at"
+    node workshop genesis "${cards[@]}" --chain-id "$chain" --time "$at" --quick-days "${FROM[@]}"
   )
   remember_program
   python3 -I - "$NODE_HOME/card.json" "${cards[@]}" > "$PEERS" << 'PY'
@@ -237,12 +261,13 @@ PY
 install_node() {
   local name="$1" address="$2" chain="${CHAIN_ID:-dukat-workshop-1}"
   prepare_home
+  take_carried
   (
     umask 077
     cd "$NODE_HOME"
     node workshop identity "$name" "$address" > "$NODE_HOME/card.json"
     chown dukat:dukat "$NODE_HOME/card.json"
-    node workshop genesis "$NODE_HOME/card.json" --chain-id "$chain" --time "$(date -u +%Y-%m-%dT%H:%M:00Z)"
+    node workshop genesis "$NODE_HOME/card.json" --chain-id "$chain" --time "$(date -u +%Y-%m-%dT%H:%M:00Z)" --quick-days "${FROM[@]}"
   )
   remember_program
   say
@@ -319,5 +344,6 @@ case "${1:-}:$#" in
   status:1) status ;;
   stop:1) stop ;;
   remove:1) remove ;;
-  *) sed -n '2,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  carry:2) carry "$2" ;;
+  *) sed -n '2,23p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

@@ -5,7 +5,7 @@ This is the program a validator runs. It uses the Cosmos SDK 0.55.2 and CometBFT
 | Folder | What is in it |
 | --- | --- |
 | `dukat/` | Our rules: licences, the stake cap, the validators' pay, training work, the replay of worlds |
-| `app/` | How the modules fit together, and the workshop's genesis |
+| `app/` | How the modules fit together, the workshop's genesis and the Assembly's compiled contracts |
 | `cmd/dukatd/` | The commands |
 | `rehearse/` | One validator, then four, then a signing device and a lost server, as real processes on 127.0.0.1 |
 | `proto/` | The messages. `generate.sh` turns them into `dukat/dukat.pb.go` |
@@ -26,6 +26,7 @@ This is the program a validator runs. It uses the Cosmos SDK 0.55.2 and CometBFT
 | Staying away: 0.01% and jail | The SDK's slashing module, with the Cosmos Hub's window of 10,000 blocks |
 | 5% a year from the reserve, the rest stays owed | Paid every block into the standard distribution module |
 | Every transaction pays a base fee, and the chain burns it | `dukat/fee.go`. The price rises after a block more than half full and falls after an emptier one, by at most 12.5%. It starts at 0.001 dukát for a million gas and never falls below that. What a transaction offers on top is a tip and goes out with the validators' pay |
+| The treasury secures the chain in equal parts | `MsgStakeTreasury`, only by vote. `MsgShareTreasuryStake` keeps the parts equal and brings the rewards home |
 | Training work is paid from the contributor pool | The Assembly posts a task with `MsgPostTask`. Members hand in seals, the auditor opens the result, and whoever reached it gets an equal share if at least two did. Playing never pays |
 | Every shared world is replayed | `MsgRecordWorld` runs [the keeper in tools/worldchain](../worldchain/README.md). A false world fails and is not kept |
 
@@ -39,7 +40,7 @@ The contributor pool starts empty. New dukáty fill it only after the founding t
 
 ## Test it
 
-Go 1.26.12 or newer and Node.js 22.13 or newer. The first run downloads the pinned modules.
+Go 1.26.12 or newer, a C compiler and Node.js 22.13 or newer. The first run downloads the pinned modules.
 
 ```sh
 go test ./app        # every rule, block by block
@@ -51,11 +52,11 @@ sudo env "PATH=$PATH" "HOME=$HOME" DUKAT_MACHINES=1 go test -run Machines ./rehe
 ## Build it
 
 ```sh
-GOTOOLCHAIN=go1.26.12 CGO_ENABLED=0 go build -mod=readonly -trimpath -buildvcs=false -ldflags '-s -w -buildid=' -o dukatd ./cmd/dukatd
-sha256sum dukatd     # must match dukatd.sha256 on Linux x86_64
+./build.sh dukatd
+sha256sum dukatd     # must match dukatd.sha256
 ```
 
-The build gives the same bytes on every machine. After any change to the code or its dependencies, write the new checksum to `dukatd.sha256`. The **Chain** workflow refuses a pull request where the two differ.
+This is for Linux x86_64. The program holds a library in C and Rust that runs contracts, so `build.sh` downloads one exact C compiler (Zig) and one exact library, and checks both by SHA-256. The result is a single file with the same bytes on every machine. An ordinary `go build` works for trying things and gives other bytes. After any change to the code or its dependencies, write the new checksum to `dukatd.sha256`. The **Chain** workflow refuses a pull request where the two differ.
 
 ## Fees
 
@@ -87,37 +88,55 @@ This is a key in a file on another computer. It keeps the key from whoever break
 
 With a signing device, a server can burn down and nothing needed is gone. A new one gets the same `config.toml`, genesis and `node_key.json`, and takes a recent snapshot from the others instead of replaying every block. Its operator asks two other validators for a recent height and block hash and sets them under `[statesync]` in `config.toml`. The others must make snapshots (`snapshot-interval` in `app.toml`, off by default). `rehearse/device_test.go` does all of this.
 
-## With contracts
+## The Assembly
 
-A second program runs the Assembly itself. It adds CosmWasm (`wasmd` 0.80.0) and starts with three contracts from [contracts/](../../contracts/README.md) in the first block: the member list, the Assembly and its timelock. The timelock is the chain's authority and holds the treasury, so a decision needs a proposal, a vote and the wait, and no person's key can skip them.
+The program runs CosmWasm contracts (`wasmd` 0.80.0). Three from [contracts/](../../contracts/README.md) stand in the first block: the member list, the Assembly and its timelock. The timelock is the chain's authority and holds the treasury, so a decision needs a proposal, a vote and the wait, and no person's key can skip them. In a workshop the validators' operators are the first members, and the first card is the Founder's.
 
-- Code reaches the chain only through `MsgStoreContract`, and only if the Assembly approved its SHA-256. `x/wasm` itself lets nobody upload, and only the timelock may make or change a contract.
+- Code reaches the chain only through `MsgStoreContract`, and only if the Assembly approved its SHA-256. `x/wasm` itself lets nobody upload. Only the timelock may start or change a contract, again only from approved code.
 - Contracts can send coins and call each other. Only the timelock speaks to the chain itself. Messages to other chains, and staking from a contract, are refused.
-
-It is a separate build with its own list of dependencies, `contracts.mod`, so the workshop's program stays as small as it was. It is **for tests only** so far: no command writes its genesis, no checksum is published, and nobody outside the project has reviewed it.
+- The compiled contracts are in `app/wasm`. `./contracts.sh` makes them again from the source, and the **Chain** workflow compares every byte.
+- `workshop genesis --quick-days` makes one of the Charter's days last a minute, so a whole vote takes about 40 minutes. The contracts refuse that on any chain that is not a workshop. The licences' dates and the validators' pay keep real time.
 
 ```sh
-(cd ../../contracts && for p in dao-members dao-assembly dao-timelock book-nft; do
-  RUSTFLAGS='-C link-arg=-s' cargo +1.81 build --release --locked --lib -p $p --target wasm32-unknown-unknown; done)
-go test -modfile=contracts.mod -tags contracts ./app    # needs a C compiler
+dukatd query wasm list-contract-by-code 2                                   # 1 members, 2 Assembly, 3 timelock
+dukatd query wasm contract-state smart ADDRESS '{"proposals":{}}'
 ```
 
-`app/contracts_test.go` grants a licence by a real vote, recalls it, pays for training work and stores a new contract.
+`dukatd` cannot sign a proposal or a vote, because it holds no wallet key. There is no page for that yet either: it has to be signed with a wallet's own tools and sent with `broadcast`.
+
+## The treasury's stake
+
+The Assembly may secure the chain with a part of the treasury (`MsgStakeTreasury`, the timelock's action `stake_treasury`). It votes on one amount for all validators together, and the chain gives each of them the same. The amount replaces the one before, so 0 takes everything back.
+
+- Up to 5% of the treasury needs an ordinary vote, more needs the Charter's majority. Either way it waits seven days, like a spend. **The Charter says neither: both limits are for the Assembly to confirm.** How much to stake is written nowhere, so until a vote it is nothing.
+- Anyone may send `MsgShareTreasuryStake`. It brings the parts back to equal after a validator joins or leaves, tops up what a punished validator lost, and sends the rewards home to the treasury. A validator in jail or without a licence gets nothing.
+- What is taken back is free after 21 days. A validator who lies costs the treasury 5% of its part.
+- The validators keep their usual commission, at most 10%, on the treasury's rewards.
+
+`dukatd query dukat treasury-stake` shows what was decided and what is delegated now.
+
+## Moving to a new chain
+
+`dukatd workshop carry` reads a **stopped** node and prints its worlds, with their whole history, and its licences, with their dates and what each operator did. `workshop genesis --carry FILE` starts a new chain with them. Every world is replayed again before the first block, so a changed one stops the new chain. An operator whose licence was taken back or has run out cannot be one of its validators.
+
+Coins, stake, members, votes and open training tasks stay behind. The new chain needs a new ID.
 
 ## Known limits
 
-- The workshop's program has no contracts, and the Assembly's address has no key, so nothing can be granted, posted or changed there. Its first licences come from the genesis.
-- Trainers must be members, and the workshop has no member list. Training work needs the program with contracts.
+- There is no page to propose and vote with a wallet on this chain yet.
+- A workshop's first licences come from the genesis, not from a vote.
 - An operator who bonded exactly 1,000 dukáty and was jailed for staying away first has to add the 0.01% it lost. Bonding a little more avoids this.
 - In a network of exactly four, a recalled validator stays until a fifth licensed one works.
-- Moving worlds and licences into a new genesis is not built, so `export` is not offered.
+- Members do not move to a new chain. Its first members are its validators' operators, and the Assembly adds the others.
+- Stake is not counted as part of the treasury when the timelock works out its yearly limits, so while some is delegated those limits are lower.
 - A transaction with a false world takes a place in a block as a refused transaction. The world itself is never recorded.
 - Tips go to all validators by stake, not to the one that made the block.
 - The rehearsals run on one computer, one of them with a separate network for each node. Four real machines still have to show the same.
 - The validators on the cards are the whole network. Letting in a fifth node, or one that only watches, means changing `config.toml` on the others.
-- With contracts, the treasury cannot delegate to the validators yet.
 - Nobody outside the project has reviewed this code.
 
 ## Known security flaws
+
+The scan below reads Go code only. The library that runs contracts is compiled Rust from the CosmWasm project, and new versions of it have to be followed by hand.
 
 `./known-flaws.sh` looks up everything the program can reach in Go's list of known flaws, and any flaw fails. It accepts one: `GO-2026-5932`, an unmaintained package with no fixed version, which the Cosmos SDK uses to write exported wallet keys as text. `dukatd` has no command that holds or exports a wallet key. The exception covers that text format only, and goes when the SDK stops using it.
