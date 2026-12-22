@@ -214,3 +214,13 @@ body.vn-cream.rv .member h2 { color: var(--rv-paper); }
 body.rv.rv[data-page="family"] .share-heart { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); }
 body.rv.rv[data-page="family"] :is(button, details, summary) { border-radius: 0; clip-path: var(--pl-steps); border: 0; }
 body.rv.rv[data-page="family"] details { background: var(--pl-raise); }
+/* Long names for a guardian break inside the button instead of losing both ends. */
+.family-game .choice button:lang(de) { overflow-wrap: anywhere; }
+/* On a phone the names stay on one line, so the hearts given and received are never behind the card. */
+@media (max-width: 649px) {
+  body.rv.rv[data-page="family"] .member h2 { font-size: 1.12rem; }
+  body.rv.rv[data-page="family"] .member h2:lang(de) { font: 800 .8rem/1.15 Nunito, sans-serif; overflow-wrap: anywhere; }
+  body.rv.rv[data-page="family"] .member h2:is(:lang(el), :lang(tl), :lang(vi)) { font-size: .92rem; line-height: 1; }
+  #family-board { min-height: calc(2 * clamp(42px, calc(12dvh - 45px), 84px) + 7.6em); }
+}
+@media (max-width: 365px) { .family-game .choice button:lang(ru) { font-size: .76em; } }

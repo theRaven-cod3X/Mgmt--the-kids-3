@@ -34,3 +34,4 @@ body.rv.rv[data-page="artists"] .a-shelf { padding: 18px 0 14px; color: var(--pl
 body.rv.rv[data-page="artists"] .a-shelf h3 { color: var(--pl-hue); font-size: 1.5rem; }
 body.rv.rv[data-page="artists"] .a-names li { background: var(--pl-raise); color: var(--pl-word); border-radius: 0; clip-path: var(--pl-steps); padding: 9px 16px; font-size: 1.05rem; }
 body.rv.rv[data-page="artists"] .a-entry { clip-path: var(--pl-steps); }
+body.rv.rv[data-page="artists"] .a-words { font-family: Nunito, sans-serif; font-weight: 500; }
