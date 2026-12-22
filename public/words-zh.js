@@ -1796,5 +1796,7 @@ export const words = {
  "Even. Neither of us gives up that easily.": "打平了。我们谁也不会轻易认输。",
  "Squares at the end": "最后的方格",
  "Your life that survived": "你存活下来的生命",
- "I hold more squares, but too much of your life survived. You win.": "我的方格更多，但你的生命存活得太多了。你赢了。"
+ "I hold more squares, but too much of your life survived. You win.": "我的方格更多，但你的生命存活得太多了。你赢了。",
+ "Your prophecy was right and mine was wrong. You win.": "你的预言对了，我的错了。你赢了。",
+ "My prophecy was right and yours was wrong. I win.": "我的预言对了，你的错了。我赢了。"
 };

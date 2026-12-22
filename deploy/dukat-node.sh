@@ -9,8 +9,14 @@
 #   bash deploy/dukat-node.sh start | status | stop
 #   bash deploy/dukat-node.sh remove                     take the service and the program away, keep the data
 #
-# It never touches Caddy, the firewall, the game, its database or its timers. The node listens on this
-# machine only, and systemd blocks it from every other address.
+# For a network of several machines, in place of "install" (docs/FIRST-VALIDATOR.md, "From one to four"):
+#
+#   bash deploy/dukat-node.sh card NAME ADDRESS IP       make the signing key and this machine's public card
+#   bash deploy/dukat-node.sh join TIME CARD...          write the genesis from everybody's cards, start nothing
+#
+# It never touches Caddy, the firewall, the game, its database or its timers. A node on its own listens on this
+# machine only, and systemd blocks it from every other address. A node in a network reaches the machines on the
+# cards and no others.
 
 if [ -z "${BASH_VERSION:-}" ]; then echo "Please run this with bash." >&2; exit 1; fi
 set -Eeuo pipefail
@@ -23,6 +29,7 @@ PROGRAM=/opt/dukat/bin/dukatd
 NODE_HOME=/var/lib/dukat
 UNIT=dukat-node.service
 UNIT_FILE=/etc/systemd/system/$UNIT
+PEERS="$NODE_HOME/peers" # the other machines of a network, one IP address a line
 BUILD_SOURCE=/var/cache/dukat-source
 BUILD_CACHE=/var/cache/private/dukat-build
 
@@ -36,6 +43,9 @@ node() { runuser -u dukat -- env -i PATH=/usr/bin:/bin HOME="$NODE_HOME" "$PROGR
 field() { python3 -I -c 'import json,sys; print(json.load(sys.stdin)["sync_info"][sys.argv[1]])' "$1"; }
 height() { node status 2> /dev/null | field latest_block_height 2> /dev/null || printf 0; }
 running() { systemctl is-active --quiet "$UNIT"; }
+connected() {
+  python3 -I -c 'import json,urllib.request as u; print(json.load(u.build_opener(u.ProxyHandler({})).open("http://127.0.0.1:26657/net_info", timeout=5))["result"]["n_peers"])' 2> /dev/null || printf 0
+}
 
 check() {
   local free memory port ok=1
@@ -118,7 +128,7 @@ OOMScoreAdjust=800
 Environment=GOMEMLIMIT=1200MiB
 LimitNOFILE=8192
 
-# This machine only, whatever the node's own settings say.
+# This machine only, whatever the node's own settings say. A network adds the machines on its cards.
 IPAddressDeny=any
 IPAddressAllow=localhost
 
@@ -148,17 +158,68 @@ SystemCallFilter=@system-service
 [Install]
 WantedBy=multi-user.target
 UNIT
+  if [ -f "$PEERS" ]; then
+    while read -r peer; do sed -i "/^IPAddressAllow=localhost$/a IPAddressAllow=$peer" "$UNIT_FILE"; done < "$PEERS"
+  fi
   chmod 0644 "$UNIT_FILE"
   systemctl daemon-reload
 }
 
-install_node() {
-  local name="$1" address="$2" chain="${CHAIN_ID:-dukat-workshop-1}"
+prepare_home() {
   [ -x "$PROGRAM" ] || die "Build the program first: bash deploy/dukat-node.sh build"
   if [ -e "$NODE_HOME/config/priv_validator_key.json" ]; then die "This server already has a signing key in $NODE_HOME. It stays as it is."; fi
   check
   id -u dukat > /dev/null 2>&1 || useradd --system --user-group --home-dir "$NODE_HOME" --no-create-home --shell /usr/sbin/nologin dukat
   install -d -m 0700 -o dukat -g dukat "$NODE_HOME"
+}
+
+card() {
+  prepare_home
+  (
+    umask 077
+    cd "$NODE_HOME"
+    node workshop identity "$1" "$2" --address "$3:26656" > "$NODE_HOME/card.json" || { rm -f "$NODE_HOME/card.json"; exit 1; }
+    chown dukat:dukat "$NODE_HOME/card.json"
+  )
+  say "Send this card to the others. Everything on it is public:"
+  cat "$NODE_HOME/card.json"
+  say "Send nothing else from $NODE_HOME, ever. When you have everybody's card, use \"join\"."
+}
+
+join() {
+  local at="$1" chain="${CHAIN_ID:-}" n=0 path cards=()
+  shift
+  [ -f "$NODE_HOME/card.json" ] || die "Make this machine's card first: bash deploy/dukat-node.sh card NAME ADDRESS IP"
+  [ -n "$chain" ] || die "Say which chain, for example: CHAIN_ID=dukat-workshop-2 bash deploy/dukat-node.sh join ..."
+  [ ! -e "$NODE_HOME/config/genesis.json" ] || die "This node already belongs to a chain. It stays as it is."
+  [ "$#" -ge 4 ] || die "A network has at least four validators. With fewer, one failure stops it."
+  install -d -m 0700 -o dukat -g dukat "$NODE_HOME/cards"
+  for path in "$@"; do
+    n=$((n + 1))
+    install -m 0600 -o dukat -g dukat "$path" "$NODE_HOME/cards/$n.json"
+    cards+=("$NODE_HOME/cards/$n.json")
+  done
+  (
+    cd "$NODE_HOME"
+    node workshop genesis "${cards[@]}" --chain-id "$chain" --time "$at"
+  )
+  python3 -I - "$NODE_HOME/card.json" "${cards[@]}" > "$PEERS" << 'PY'
+import ipaddress, json, sys
+own, *cards = [json.load(open(p)) for p in sys.argv[1:]]
+for c in cards:
+    if c["node"] != own["node"]:
+        print(ipaddress.ip_address(c["address"].rsplit(":", 1)[0].strip("[]")))
+PY
+  say
+  say "Compare the sha256 above with the others. If one differs, nobody starts."
+  say "This script leaves the firewall alone. If this machine has ufw, let the others in yourself:"
+  while read -r path; do say "  ufw allow proto tcp from $path to any port 26656"; done < "$PEERS"
+  say "Nothing is running yet. To start: bash deploy/dukat-node.sh start"
+}
+
+install_node() {
+  local name="$1" address="$2" chain="${CHAIN_ID:-dukat-workshop-1}"
+  prepare_home
   (
     umask 077
     cd "$NODE_HOME"
@@ -191,6 +252,11 @@ start() {
     if [ "$first" = 0 ]; then first="$now"; fi
     if [ "$first" -gt 0 ] && [ "$now" -ge $((first + 3)) ]; then status; return; fi
   done
+  if [ -f "$PEERS" ] && running && [ "$(systemctl show -p NRestarts --value "$UNIT")" -lt 2 ]; then
+    say "The validator runs and waits. A network makes blocks when more than two thirds of its validators are there"
+    say "and its start time has come. Look again with: bash deploy/dukat-node.sh status"
+    return
+  fi
   journalctl -u "$UNIT" -n 20 --no-pager
   systemctl disable --quiet --now "$UNIT"
   die "The node made no new blocks, so it is stopped again. Send the lines above to whoever helps you."
@@ -206,6 +272,7 @@ status() {
   say "  memory   $((memory / 1048576)) MB of 2048"
   say "  disk     $(du -sm "$NODE_HOME" | cut -f 1) MB"
   say "  doors    $(ss -Hltnp | awk '/dukatd/ {print $4}' | tr '\n' ' ')"
+  if [ -f "$PEERS" ]; then say "  others   $(connected) of $(wc -l < "$PEERS") connected"; fi
   say "  reserve  $(node query dukat reserve | awk -F '"' '/balance/ {printf "%.6f", $2 / 1000000}') test dukáty left to pay validators"
 }
 
@@ -217,13 +284,15 @@ remove() {
   say "The service and the program are gone. The signing key and the blocks are still in $NODE_HOME."
 }
 
+if [ "${1:-}" = join ] && [ "$#" -ge 3 ]; then shift; join "$@"; exit; fi
 case "${1:-}:$#" in
   check:1) check; say "This server is ready." ;;
   build:1) build ;;
   install:3) install_node "$2" "$3" ;;
+  card:4) card "$2" "$3" "$4" ;;
   start:1) start ;;
   status:1) status ;;
   stop:1) stop ;;
   remove:1) remove ;;
-  *) sed -n '2,14p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

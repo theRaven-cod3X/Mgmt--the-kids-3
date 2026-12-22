@@ -32,6 +32,9 @@ type Identity struct {
 	Operator string `json:"operator"` // the account that owns the validator
 	Signer   string `json:"signer"`   // the public half of the block-signing key, base64
 	Node     string `json:"node"`     // the node's ID on the peer network
+	// Address is where the other validators reach this node: a public IP address and a port. A workshop of one
+	// has none. It is not part of the genesis.
+	Address string `json:"address,omitempty"`
 }
 
 const (

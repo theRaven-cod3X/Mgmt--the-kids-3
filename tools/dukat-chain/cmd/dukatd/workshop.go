@@ -36,7 +36,7 @@ func exists(path string) bool {
 }
 
 func identityCommand() *cobra.Command {
-	var devicePath, listen string
+	var devicePath, listen, address string
 	cmd := &cobra.Command{
 		Use:   "identity NAME OPERATOR_ADDRESS",
 		Short: "Make this node's block-signing key and print its public card",
@@ -51,6 +51,11 @@ func identityCommand() *cobra.Command {
 			operator, err := app.Operator(args[1])
 			if err != nil {
 				return err
+			}
+			if address != "" {
+				if _, err := reachable(address); err != nil {
+					return err
+				}
 			}
 			cfg := server.GetServerContextFromCmd(cmd).Config
 			if exists(cfg.PrivValidatorKeyFile()) || exists(cfg.PrivValidatorStateFile()) {
@@ -81,7 +86,7 @@ func identityCommand() *cobra.Command {
 			cfg.RPC.PprofListenAddress = ""
 			cfg.Moniker = args[0]
 			cmtcfg.WriteConfigFile(filepath.Join(cfg.RootDir, "config", "config.toml"), cfg)
-			card := app.Identity{Name: args[0], Operator: operator.String(), Signer: signer, Node: node}
+			card := app.Identity{Name: args[0], Operator: operator.String(), Signer: signer, Node: node, Address: address}
 			data, err := json.MarshalIndent(card, "", "  ")
 			if err != nil {
 				return err
@@ -94,6 +99,7 @@ func identityCommand() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&devicePath, "signer", "", "the file with what \"signer init\" printed on the signing device")
+	cmd.Flags().StringVar(&address, "address", "", "where the other validators reach this node, such as 203.0.113.7:26656")
 	cmd.Flags().StringVar(&listen, "signer-listen", "127.0.0.1:26659", "the private address where this node waits for the device")
 	return cmd
 }
@@ -104,7 +110,8 @@ func genesisCommand(a *app.App) *cobra.Command {
 		Use:   "genesis CARD.json...",
 		Short: "Write this home's genesis from the validators' public cards",
 		Long: "Everyone runs this with the same cards in the same order and compares the checksum it prints.\n" +
-			"The coins in it are test coins. They are worth nothing.",
+			"The coins in it are test coins. They are worth nothing.\n" +
+			"If the cards have addresses, this node will also speak to those validators, and to nobody else.",
 		Args: cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			when, err := time.Parse(time.RFC3339, at)
@@ -132,6 +139,9 @@ func genesisCommand(a *app.App) *cobra.Command {
 				return errors.New("this home already has a genesis; it stays as it is")
 			}
 			if err := os.MkdirAll(filepath.Dir(cfg.GenesisFile()), 0o700); err != nil {
+				return err
+			}
+			if err := meet(cfg, cards); err != nil {
 				return err
 			}
 			if err := genesis.SaveAs(cfg.GenesisFile()); err != nil {
