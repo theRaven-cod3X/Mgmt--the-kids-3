@@ -4,6 +4,8 @@
 //                       keyboard reaches it, or when a finger holds it down. A held press never presses the
 //                       button, so holding is always a safe way to ask "what does this do?".
 //   startTour(steps)    a guided walk. The page dims, one thing is lit, and a card with a little arrow explains it.
+//                       With `screen`, the walk opens as whole screens on a phone (screens.css), each with a picture
+//                       of the thing it explains, because the page is behind it.
 //   say(text)           a short word above the bottom bar that leaves by itself.
 //   setAside(...keep)   puts the rest of the page out of reach while something covers it.
 //
@@ -12,6 +14,7 @@
 // tested on its own in test/popups.test.js.
 
 import { pipFace } from './scenes.js';
+import { leave } from './screens.js';
 
 // Where to put a pop-up of `size` next to `anchor` on a `screen`. All three are plain boxes in pixels.
 // It goes on the preferred side when it fits there, otherwise on the other side, otherwise where there is more
@@ -155,15 +158,17 @@ export function installTips({ holdMs = 450, lingerMs = 2600 } = {}) {
 let active = null;
 /**
  * @param {TourStep[]} steps
- * @param {{ done?: string, next?: string, back?: string, close?: string, onEnd?: () => void }} [words]
+ * @param {{ done?: string, next?: string, back?: string, close?: string, screen?: boolean, onEnd?: () => void }} [words]
  */
-export function startTour(steps, { done = 'Done', next = 'Next', back = 'Back', close = 'Close', onEnd = () => {} } = {}) {
+export function startTour(steps, { done = 'Done', next = 'Next', back = 'Back', close = 'Close', screen = false, onEnd = () => {} } = {}) {
   endTour();
   const shown = steps.filter((s) => !s.element || document.querySelector(s.element)?.getClientRects().length);
   if (!shown.length) return;
   /** @param {string} cls */
   const make = (cls) => { const n = document.createElement('div'); n.className = cls; return n; };
-  const veil = make('tour-veil'), ring = make('tour-ring'), card = make('tour-card pop');
+  const veil = make('tour-veil'), ring = make('tour-ring'), card = make('tour-card pop' + (screen ? ' tour-screen' : ''));
+  const phone = matchMedia('(max-width: 720px), (max-height: 480px)');
+  const whole = () => screen && phone.matches;
   card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-labelledby', 'tour-title');
   const panel = make('tour-panel');
   card.append(panel);
@@ -178,6 +183,7 @@ export function startTour(steps, { done = 'Done', next = 'Next', back = 'Back', 
   // Keep the spotlight within the scrolling pane. The app header and player controls
   // lie outside it and must never be covered by the cut-out for a board underneath.
   const position = () => {
+    if (whole()) { card.removeAttribute('data-side'); card.style.left = card.style.top = ''; return; }
     const t = target(), s = screenBox();
     const r = t?.getBoundingClientRect(), bounds = view?.contains(t) ? view.getBoundingClientRect() : null;
     const top = Math.max(2, bounds?.top ?? 0, (r?.top ?? 0) - 6);
@@ -202,7 +208,7 @@ export function startTour(steps, { done = 'Done', next = 'Next', back = 'Back', 
   };
   const reveal = () => {
     const t = target();
-    if (t && view?.contains(t)) {
+    if (!whole() && t && view?.contains(t)) {
       const area = view.getBoundingClientRect(), rect = t.getBoundingClientRect();
       if (rect.top < area.top || rect.bottom > area.bottom) t.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
       // In landscape a target in the centre can leave too little room on either side.
@@ -239,7 +245,9 @@ export function startTour(steps, { done = 'Done', next = 'Next', back = 'Back', 
     const title = node('h2', step.popover.title, { id: 'tour-title', tabIndex: -1 });
     title.setAttribute('aria-describedby', 'tour-count tour-description');
     head.append(pip, title, node('small', `${index + 1} / ${shown.length}`, { id: 'tour-count', dir: 'ltr' }));
-    panel.replaceChildren(head, node('p', step.popover.description, { id: 'tour-description' }), more, track, row);
+    const shownPart = screen && target();
+    panel.replaceChildren(head, ...(screen ? [make('tour-land')] : []), ...(shownPart ? [pictureOf(shownPart)] : []),
+      node('p', step.popover.description, { id: 'tour-description' }), more, track, row);
     panel.scrollTop = 0;
     reveal();
     title.focus({ preventScroll: true });
@@ -273,7 +281,9 @@ export function startTour(steps, { done = 'Done', next = 'Next', back = 'Back', 
   active = { remove: () => {
     view?.removeEventListener('animationend', settled);
     removeEventListener('keydown', keys); removeEventListener('resize', reveal); removeEventListener('scroll', position, true);
-    veil.remove(); ring.remove(); card.remove(); release();
+    veil.remove(); ring.remove(); release();
+    card.classList.add('leaving');
+    leave(card);
     if (view && startTop !== undefined) view.scrollTop = startTop;
     // Help lives in a drawer which closed when the tour began.
     const backTo = before instanceof HTMLElement && before !== document.body && before.getClientRects().length
@@ -283,6 +293,18 @@ export function startTour(steps, { done = 'Done', next = 'Next', back = 'Back', 
     onEnd();
   } };
   draw();
+}
+/** A still copy of a part of the page, only to look at: no names, no ids, out of reach. @param {Element} part */
+function pictureOf(part) {
+  const picture = document.createElement('div'), copy = /** @type {Element} */ (part.cloneNode(true));
+  picture.className = 'tour-part';
+  picture.inert = true;
+  picture.setAttribute('aria-hidden', 'true');
+  for (const node of [copy, ...copy.querySelectorAll('*')]) { node.removeAttribute('id'); node.removeAttribute('name'); }
+  const drawn = part.querySelectorAll('canvas');
+  copy.querySelectorAll('canvas').forEach((canvas, i) => { if (drawn[i].width && drawn[i].height) canvas.getContext('2d')?.drawImage(drawn[i], 0, 0); });
+  picture.append(copy);
+  return picture;
 }
 export function endTour() { if (active) { const a = active; active = null; a.remove(); } }
 export const touring = () => !!active;

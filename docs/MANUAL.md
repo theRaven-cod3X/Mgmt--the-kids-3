@@ -1003,7 +1003,7 @@ The words live in `public/handbook.js`: every button with an icon, a name and on
 
 A player's first drawing starts a four-card tour by itself (the board, the round button, the green arrow, Pip). The game remembers that on the device (`gol.toured`) and never does it twice.
 
-Pip's games, the Gallery, the Leaderboard, Unsung Heroes and the twelve stations introduce themselves the first time a visitor opens them from inside the game: what the section is for, then its main parts, with *Skip* on every card. The game remembers which ones were shown (`gol.introduced`, on this device only). A link from outside opens the page with nothing over it, and *Help* in the menu shows the tour again.
+Pip's games, the Gallery, the Leaderboard, Unsung Heroes and the twelve stations introduce themselves the first time a visitor opens them from inside the game: what the section is for, then its main parts, with *Skip* on every card. On a phone each card is a whole screen with the section's land and a still picture of the part (`startTour` with `screen`, the look in `screens.css`); on a larger screen it points at the part itself. The game remembers which ones were shown (`gol.introduced`, on this device only). A link from outside opens the page with nothing over it, and *Help* in the menu shows the tour again.
 
 ### Turning the page
 

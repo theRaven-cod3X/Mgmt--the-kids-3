@@ -37,6 +37,13 @@ async function visit(browser, base, { width, height, lang, slow = false }) {
     for (let i = 1; i <= total; i++) {
       const box = await card.boundingBox();
       assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height, `${name} ${route} card ${i} on the screen`);
+      // On a phone the introduction is a whole screen, edge to edge, with its land; a larger screen keeps its card.
+      if (width <= 720 || height <= 480) {
+        assert.deepEqual([box.x, box.y, box.width, box.height], [0, 0, width, height], `${name} ${route} ${i} fills the phone`);
+        assert.ok(await page.locator('.tour-land').isVisible());
+      } else assert.ok(box.width < 400 && !await page.locator('.tour-land').isVisible());
+      const buttons = await page.locator('.tour-row').boundingBox();
+      assert.ok(buttons.y + buttons.height <= height + 1, `${name} ${route} ${i} buttons in view`);
       for (const b of await page.locator('.tour-row .btn').all()) assert.ok((await b.boundingBox()).height >= 44);
       if (shots) await page.screenshot({ path: join(shots, `${name}-${route}-${i}.png`) });
       await page.locator('.tour-row .primary').press('Enter');
@@ -63,6 +70,7 @@ async function visit(browser, base, { width, height, lang, slow = false }) {
     if (shots && (i === 0 || i === 5)) await page.screenshot({ path: join(shots, `${name}-learn-${i + 1}.png`) });
   }
   assert.equal(await page.locator('.practice-host, .pp-gate, #year').count(), 0, 'no practice board');
+  assert.ok(await page.locator('.view-learn h1 + .pl-land').isVisible(), 'the page has its title over its land');
   assert.ok(await page.locator('#view').evaluate(v => v.scrollWidth <= v.clientWidth + 1), name + ' no sideways scrolling');
   assert.deepEqual(errors, []);
   await context.close();

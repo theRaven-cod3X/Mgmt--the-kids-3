@@ -105,12 +105,12 @@ export function practicePage({ calm, tip, tryArea, create, choose, hasPlayers, a
   }
 
   // 1. The film.
-  const hero = part('header', 'pp-hero');
-  const words = part('div', 'pp-hero-words');
-  words.append(part('p', 'pp-kicker', tryArea ? t('Practice') : t('How to play')), part('h1', '', t('Learn the Game of Life in one minute')),
-    part('p', 'pp-chip', t('Nothing is saved.')));
+  const top = part('header', 'pp-top'), scenery = part('div', 'pl-land');
+  scenery.setAttribute('aria-hidden', 'true');
+  top.append(part('p', 'kicker', tryArea ? t('Practice') : t('How to play')), part('h1', '', t('Learn the Game of Life in one minute')), scenery);
+  const hero = part('div', 'pp-hero');
   const filmHost = part('div', 'pp-film');
-  hero.append(words, filmHost);
+  hero.append(filmHost, part('p', 'pp-chip', t('Nothing is saved.')));
   const stopFilm = mountExplainer(filmHost, { calm, tip });
 
   // 2. How to play, open.
@@ -201,6 +201,6 @@ export function practicePage({ calm, tip, tryArea, create, choose, hasPlayers, a
   place(SITES.crossroads + '/roadmap.html#view-' + adults, '🚀 ' + t('See Pip’s journey'), true);
   all.append(places);
 
-  page.append(hero, howTo, trying, real, aligned, all);
+  page.append(top, hero, howTo, trying, real, aligned, all);
   return { page, dispose: () => { stopFilm(); closeGame(); } };
 }

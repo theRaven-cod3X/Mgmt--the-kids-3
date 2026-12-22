@@ -1119,7 +1119,7 @@ function runTour(route, { brief = false, intro = false } = {}) {
   steps[steps.length - 1].popover.link = route === 'home' || intro
     ? { label: t('How to play'), href: '#learn' }
     : { label: t('Help'), href: '#handbook' };
-  startTour(steps, { done: t('Done'), next: t('Next'), back: t('Back'), close: route === 'home' || intro ? t('Skip') : t('Close'),
+  startTour(steps, { done: t('Done'), next: t('Next'), back: t('Back'), close: route === 'home' || intro ? t('Skip') : t('Close'), screen: intro,
     onEnd: () => {
       // The welcome tour is part of the opening. It must not consume the first drawing lesson.
       if (route === 'play') { try { localStorage.setItem('gol.toured', '1'); } catch {} }
