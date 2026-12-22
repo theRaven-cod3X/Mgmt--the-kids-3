@@ -32,7 +32,7 @@ ssh -N -L 26657:127.0.0.1:26657 root@SERVER
 
 ## With Keplr
 
-1. Install Keplr from [keplr.app](https://www.keplr.app/get) and make a wallet there. Keep an account for test coins apart from one with real money.
+1. Install Keplr from [keplr.app](https://www.keplr.app/get) and make a **new wallet with its own new secret words** there. A second account inside a wallet you already have shares that wallet's words, so it is not enough.
 2. Start the page and leave the terminal open:
 
    ```sh

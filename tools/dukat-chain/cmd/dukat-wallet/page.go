@@ -214,6 +214,16 @@ type restDoor struct {
 
 func (d *restDoor) handler() http.Handler {
 	return onlyHere(restAt, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// A browser lets an extension read this if its origin is named. A website gets no such permission.
+		if from := r.Header.Get("Origin"); strings.HasPrefix(from, "chrome-extension://") || strings.HasPrefix(from, "moz-extension://") {
+			w.Header().Set("Access-Control-Allow-Origin", from)
+			w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+			w.Header().Add("Vary", "Origin")
+			if r.Method == http.MethodOptions {
+				w.WriteHeader(http.StatusNoContent)
+				return
+			}
+		}
 		mux, err := d.ready(r.Context())
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusServiceUnavailable)

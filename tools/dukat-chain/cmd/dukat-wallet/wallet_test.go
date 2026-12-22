@@ -208,6 +208,20 @@ func TestPageAnswersOnlyThisComputer(t *testing.T) {
 	require.Equal(t, http.StatusNotFound, get(pageAt, "/api/send").Code, "a link cannot send")
 }
 
+func TestKeplrMayReadBalances(t *testing.T) {
+	rest := (&restDoor{node: "http://127.0.0.1:1"}).handler()
+	for from, allowed := range map[string]string{"chrome-extension://keplr": "chrome-extension://keplr", "https://attacker.example": "", "": ""} {
+		for _, method := range []string{"GET", "OPTIONS"} {
+			r := httptest.NewRequest(method, "/cosmos/base/tendermint/v1beta1/node_info", nil)
+			r.Host = restAt
+			r.Header.Set("Origin", from)
+			w := httptest.NewRecorder()
+			rest.ServeHTTP(w, r)
+			require.Equal(t, allowed, w.Header().Get("Access-Control-Allow-Origin"), "%s from %q", method, from)
+		}
+	}
+}
+
 // The page is ours alone: nothing from another address, and no field a secret could go into.
 func TestPageAsksForNoSecret(t *testing.T) {
 	require.NoError(t, fs.WalkDir(pageFiles, "page", func(path string, d fs.DirEntry, err error) error {
