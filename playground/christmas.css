@@ -29,7 +29,6 @@ body.vn-xmas.teens #board .square.is-spot { outline: 3px solid #616161; }
 body.vn-xmas .foot { border-top-color: #786A4A; }
 body.vn-xmas .kept-world.is-here { background: #1D3C29; }
 body.vn-xmas .book b { background: #FAEB36; color: #F4FCF7; }
-body.vn-xmas .book.pets { border-color: #8C365C; }
 body.vn-xmas .toy-stops > :nth-child(1) { background: #356147; }
 body.vn-xmas .toy-stops > :nth-child(2) { background: #2A6943; }
 body.vn-xmas .toy-stops > :nth-child(3) { color: #EFB88A; background: #356147; }
@@ -66,14 +65,7 @@ body.vn-xmas .window-read a:is(:hover, :focus-visible) { background: #356147; }
 body.vn-xmas .window-card .activity-art { background: #356147; }
 
 /* from pip-riddle.css */
-body.vn-xmas .riddle-choices [aria-pressed="true"] { background: #356147; }
-body.vn-xmas #pip-riddle.solved [aria-pressed="true"] { color: #FFFFFF; }
-body.vn-xmas .book.pets { background: #274D36; border-color: #774B63; }
-body.vn-xmas .book.pets svg { color: #D798BA; }
 body.vn-xmas .books .book:hover, body.vn-xmas .books .book:focus-visible { background: #356147; }
-@media (forced-colors: active) {
-  body.vn-xmas #pip-riddle svg { color: #F4FCF7; }
-}
 
 /* from pip-help.css */
 body.vn-xmas .pip-help-ship:focus-visible { outline: 3px solid #68B085; }

@@ -1035,7 +1035,8 @@
   "crossroads/zodiac-game.js",
   "playground/kids.html",
   "playground/teens.html",
-  "shop-adults/catalogue.js"
+  "shop-adults/catalogue.js",
+  "playground/pip-books.html"
  ],
  "Nikola Tesla": [
   "crossroads/hero-cz.html",
@@ -1535,7 +1536,8 @@
   "playground/kids.html",
   "playground/teens.html",
   "playground/youth-arcade.js",
-  "crossroads/tour.js"
+  "crossroads/tour.js",
+  "playground/pip-riddle.js"
  ],
  "Mars to Earth": [
   "crossroads/index.html",
@@ -3286,7 +3288,8 @@
   "crossroads/family.js",
   "crossroads/pip-help.js",
   "crossroads/roadmap.html",
-  "playground/pip-help.js"
+  "playground/pip-help.js",
+  "playground/pip-riddle.js"
  ],
  "Make up a little song for me, and write its first words on your postcard.": [
   "crossroads/pip-help.js",
@@ -5464,16 +5467,7 @@
  "Plant a new world, or play on with one you kept below.": [
   "playground/kids.js"
  ],
- "66 pages to read, play, sing and colour!": [
-  "playground/pip-books.html"
- ],
- "Ask a grown-up before downloading a PDF (2–3 MB).": [
-  "playground/pip-books.html"
- ],
  "Pick a language": [
-  "playground/pip-books.html"
- ],
- "All 32": [
   "playground/pip-books.html"
  ],
  "Get PDF": [
@@ -5486,19 +5480,9 @@
   "crossroads/tour-toys.js"
  ],
  "Joke book · English PDF": [
-  "playground/pip-books.html",
   "shop-adults/catalogue.js"
  ],
  "Which sign fits?": [
-  "playground/pip-books.html"
- ],
- "All books": [
-  "playground/pip-books.html"
- ],
- "Count the stars on each page.": [
-  "playground/pip-books.html"
- ],
- "Change language": [
   "playground/pip-books.html"
  ],
  "All 32 languages": [
@@ -5576,32 +5560,17 @@
  "Seniors, bigger and slower. To the books through Mars": [
   "playground/pip-books.html"
  ],
- "Browse all 32 languages": [
-  "playground/pip-books.html"
- ],
- "Choose a language for The Little Book of Pip": [
-  "playground/pip-books.html"
- ],
- "Download the joke book for cats and dogs (PDF, 65 pages)": [
-  "playground/pip-books.html"
- ],
- "Browse the full language list": [
-  "playground/pip-books.html"
- ],
- "Which sign goes between six and seven?": [
-  "playground/pip-books.html"
- ],
  "Greater than": [
-  "playground/pip-books.html"
+  "playground/pip-books.html",
+  "playground/pip-riddle.js"
  ],
  "Less than": [
-  "playground/pip-books.html"
+  "playground/pip-books.html",
+  "playground/pip-riddle.js"
  ],
  "Equal to": [
-  "playground/pip-books.html"
- ],
- "Return to the language picker": [
-  "playground/pip-books.html"
+  "playground/pip-books.html",
+  "playground/pip-riddle.js"
  ],
  "Get PDF · Deutsch": [
   "playground/pip-books.html"
@@ -5610,9 +5579,6 @@
   "playground/pip-books.html"
  ],
  "Get PDF ·": [
-  "playground/pip-riddle.js"
- ],
- "Yes! Six is less than seven. Here’s your book.": [
   "playground/pip-riddle.js"
  ],
  "One page has an extra star. Try again!": [
@@ -6392,7 +6358,8 @@
  "Pip and the Not-So-Scary AI": [
   "shop-adults/catalogue.html",
   "shop-adults/catalogue.js",
-  "crossroads/tour-toys.js"
+  "crossroads/tour-toys.js",
+  "playground/pip-books.html"
  ],
  "A picture book that shows children an AI is nothing to be afraid of.": [
   "shop-adults/catalogue.html",
@@ -7598,7 +7565,8 @@
   "crossroads/tour.js"
  ],
  "Beep": [
-  "crossroads/tour.js"
+  "crossroads/tour.js",
+  "playground/pip-riddle.js"
  ],
  "gave {0}, got {1}": [
   "crossroads/tour-toys.js"
@@ -7800,7 +7768,8 @@
   "crossroads/tour-toys.js"
  ],
  "Green": [
-  "crossroads/tour-toys.js"
+  "crossroads/tour-toys.js",
+  "playground/pip-riddle.js"
  ],
  "Blue": [
   "crossroads/tour-toys.js"
@@ -7864,5 +7833,269 @@
  ],
  "“Here is my guess”": [
   "crossroads/questions.js"
+ ],
+ "Three books to read, play, sing and laugh with!": [
+  "playground/pip-books.html"
+ ],
+ "Play a page with Pip": [
+  "playground/pip-books.html"
+ ],
+ "Ask a grown-up before downloading a PDF (2–3 MB). If a book doesn’t open, it is still on its way.": [
+  "playground/pip-books.html"
+ ],
+ "Back": [
+  "playground/pip-books.html"
+ ],
+ "Chapters": [
+  "playground/pip-books.html"
+ ],
+ "Stories, games, songs and colouring, for ages 3 and up. 66 pages.": [
+  "playground/pip-riddle.js"
+ ],
+ "A Christmas picture book: an AI is nothing to be afraid of. 19 pages.": [
+  "playground/pip-riddle.js"
+ ],
+ "A joke book to read to your pet in a silly voice. 65 pages.": [
+  "playground/pip-riddle.js"
+ ],
+ "Hello, Pip": [
+  "playground/pip-riddle.js"
+ ],
+ "Being brave": [
+  "playground/pip-riddle.js"
+ ],
+ "Let’s play": [
+  "playground/pip-riddle.js"
+ ],
+ "Safe and strong": [
+  "playground/pip-riddle.js"
+ ],
+ "Music, colours and dreams": [
+  "playground/pip-riddle.js"
+ ],
+ "Everything changes": [
+  "playground/pip-riddle.js"
+ ],
+ "Count the Pips. Then count the stars. Which are more?": [
+  "playground/pip-riddle.js"
+ ],
+ "Pips": [
+  "playground/pip-riddle.js"
+ ],
+ "Point at each one and count out loud.": [
+  "playground/pip-riddle.js"
+ ],
+ "Stars": [
+  "playground/pip-riddle.js"
+ ],
+ "Yes! Four Pips and six stars.": [
+  "playground/pip-riddle.js"
+ ],
+ "The same": [
+  "playground/pip-riddle.js"
+ ],
+ "My favourite word means hi in two countries. Which one is it?": [
+  "playground/pip-riddle.js"
+ ],
+ "Ahoj": [
+  "playground/pip-riddle.js"
+ ],
+ "Ahoj! It means hi in Czech and in Slovak. One word, two homes!": [
+  "playground/pip-riddle.js"
+ ],
+ "That’s my light saying hello. Try another one!": [
+  "playground/pip-riddle.js"
+ ],
+ "Boo": [
+  "playground/pip-riddle.js"
+ ],
+ "Boo is for tickling, not for hello. Try another one!": [
+  "playground/pip-riddle.js"
+ ],
+ "What is AI?": [
+  "playground/pip-riddle.js"
+ ],
+ "A monster": [
+  "playground/pip-riddle.js"
+ ],
+ "It has no teeth and no tummy. Guess again!": [
+  "playground/pip-riddle.js"
+ ],
+ "Magic": [
+  "playground/pip-riddle.js"
+ ],
+ "No magic! It makes guesses from what people wrote. Guess again!": [
+  "playground/pip-riddle.js"
+ ],
+ "A tool": [
+  "playground/pip-riddle.js"
+ ],
+ "Yes! People make it, like a spoon or a bike. It can be wrong, so check big things with a grown-up.": [
+  "playground/pip-riddle.js"
+ ],
+ "It’s dark, and something goes creak! What helps?": [
+  "playground/pip-riddle.js"
+ ],
+ "A night light": [
+  "playground/pip-riddle.js"
+ ],
+ "That makes the dark smaller. It was only the wind saying goodnight.": [
+  "playground/pip-riddle.js"
+ ],
+ "A cuddle": [
+  "playground/pip-riddle.js"
+ ],
+ "Six stars and seven stars. Which sign fits?": [
+  "playground/pip-riddle.js"
+ ],
+ "Yes! Six is less than seven.": [
+  "playground/pip-riddle.js"
+ ],
+ "An empty square has three green friends. What happens?": [
+  "playground/pip-riddle.js"
+ ],
+ "It wakes up": [
+  "playground/pip-riddle.js"
+ ],
+ "Yes! Three friends wake it up. That’s how my garden grows.": [
+  "playground/pip-riddle.js"
+ ],
+ "It stays asleep": [
+  "playground/pip-riddle.js"
+ ],
+ "Count its green friends. One, two, three… Try again!": [
+  "playground/pip-riddle.js"
+ ],
+ "Someone online asks where you live. What do you do?": [
+  "playground/pip-riddle.js"
+ ],
+ "Tell a grown-up": [
+  "playground/pip-riddle.js"
+ ],
+ "Yes! Your home is private. Telling a grown-up is never wrong.": [
+  "playground/pip-riddle.js"
+ ],
+ "Tell them": [
+  "playground/pip-riddle.js"
+ ],
+ "Stop first! Your name, home and school are private. Try again!": [
+  "playground/pip-riddle.js"
+ ],
+ "Send a photo": [
+  "playground/pip-riddle.js"
+ ],
+ "Stop first! Your photos are private too. Try again!": [
+  "playground/pip-riddle.js"
+ ],
+ "Which words make a heart feel warm?": [
+  "playground/pip-riddle.js"
+ ],
+ "Can I help?": [
+  "playground/pip-riddle.js"
+ ],
+ "Warm! “Thank you” and “well done” are warm words too.": [
+  "playground/pip-riddle.js"
+ ],
+ "Go away": [
+  "playground/pip-riddle.js"
+ ],
+ "Brr, that feels cold. Try another one!": [
+  "playground/pip-riddle.js"
+ ],
+ "You are silly": [
+  "playground/pip-riddle.js"
+ ],
+ "Hmm, that can hurt a little. Try another one!": [
+  "playground/pip-riddle.js"
+ ],
+ "Mix red and yellow. Which colour do you get?": [
+  "playground/pip-riddle.js"
+ ],
+ "Green is yellow and blue. Try again!": [
+  "playground/pip-riddle.js"
+ ],
+ "Orange": [
+  "playground/pip-riddle.js"
+ ],
+ "Orange, like the dust on Mars!": [
+  "playground/pip-riddle.js"
+ ],
+ "Purple": [
+  "playground/pip-riddle.js"
+ ],
+ "Purple is red and blue. Try again!": [
+  "playground/pip-riddle.js"
+ ],
+ "Big circle: clap. Small circle: tap your knees. What comes next?": [
+  "playground/pip-riddle.js"
+ ],
+ "Clap": [
+  "playground/pip-riddle.js"
+ ],
+ "Clap! Big, small, big, small, big. Can you make your own?": [
+  "playground/pip-riddle.js"
+ ],
+ "Tap": [
+  "playground/pip-riddle.js"
+ ],
+ "Say it out loud: big, small, big, small… Try again!": [
+  "playground/pip-riddle.js"
+ ],
+ "Spring, summer, autumn. What comes next?": [
+  "playground/pip-riddle.js"
+ ],
+ "Spring": [
+  "playground/pip-riddle.js"
+ ],
+ "Not yet! First the tree needs a rest. Try again!": [
+  "playground/pip-riddle.js"
+ ],
+ "Winter": [
+  "playground/pip-riddle.js"
+ ],
+ "Yes! The tree rests. Then spring comes, and new leaves grow.": [
+  "playground/pip-riddle.js"
+ ],
+ "Summer": [
+  "playground/pip-riddle.js"
+ ],
+ "That was before the leaves turned gold. Try again!": [
+  "playground/pip-riddle.js"
+ ],
+ "Feelings are like weather. What is yours today?": [
+  "playground/pip-riddle.js"
+ ],
+ "Sunny": [
+  "playground/pip-riddle.js"
+ ],
+ "Happy! Who can you share your sunshine with?": [
+  "playground/pip-riddle.js"
+ ],
+ "Cloudy": [
+  "playground/pip-riddle.js"
+ ],
+ "A bit sad is okay. A hug from someone you trust can help.": [
+  "playground/pip-riddle.js"
+ ],
+ "Stormy": [
+  "playground/pip-riddle.js"
+ ],
+ "Big feelings are okay. Breathe with my balloon, then tell a grown-up.": [
+  "playground/pip-riddle.js"
+ ],
+ "Rainbow": [
+  "playground/pip-riddle.js"
+ ],
+ "Better again! Feelings change, just like the weather.": [
+  "playground/pip-riddle.js"
+ ],
+ "Read it to me": [
+  "playground/pip-riddle.js"
+ ],
+ "That was fun! The whole book is waiting for you.": [
+  "playground/pip-riddle.js"
+ ],
+ "Choose a book": [
+  "playground/pip-riddle.js"
  ]
 }

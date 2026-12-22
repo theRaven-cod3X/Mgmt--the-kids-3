@@ -1,60 +1,136 @@
-/* The catalogue stays a plain list of links, with or without the puzzle. */
-#pip-riddle, #book-picker {
-  margin-block-start: 1rem;
-  padding: .3rem clamp(.6rem, 3vw, 1.1rem) .8rem;
-  border: 2px solid var(--line);
-  border-radius: 20px;
-  background: var(--card);
-  box-shadow: 0 3px 0 var(--line);
+/* Pip's little books (pip-books.html): three books, one picker, pages to play, then the plain lists of links. */
+.little-front .says { margin: 10px 0 4px; text-align: center; }
+.book-art { position: absolute; width: 0; height: 0; }
+.book-trio { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: start; }
+.book-trio a { display: grid; gap: 14px; padding: 8px 8px 12px; color: var(--ink); text-align: center; text-decoration: none; }
+.book-trio b { font-size: .95rem; line-height: 1.2; overflow-wrap: anywhere; }
+.book-trio .cover { border-radius: 2px; box-shadow: 0 8px 0 var(--pl-rule); }
+.book-trio a[aria-current] { clip-path: var(--pl-steps); background: var(--pl-raise); }
+.book-trio a[aria-current] b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .22em; text-decoration-color: var(--pl-here); }
+/* The second book has no picture of its first page here: Pip with a tool, in the books' own blue and rainbow. */
+body.rv.rv .book-trio .cover-AI { display: grid; place-items: end center; overflow: hidden; background: hsl(222 56% 28%); position: relative; }
+.cover-AI::before { content: ""; position: absolute; inset: 0 0 auto; height: 5%; background: var(--rainbow); }
+.cover-AI svg { height: 84%; aspect-ratio: 120 / 150; margin-bottom: 3%; }
+.cover-AI, .play-book { --rainbow: linear-gradient(90deg, hsl(357 80% 51%) 16.6%, hsl(33 100% 56%) 0 33.3%, hsl(52 100% 60%) 0 50%, hsl(91 74% 44%) 0 66.6%, hsl(218 79% 58%) 0 83.3%, hsl(265 55% 46%) 0); }
+
+#book-picker { margin-block-start: 6px; }
+.book-about { margin: 0; text-align: center; font-size: 1.08rem; font-weight: 700; text-wrap: balance; }
+.book-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.book-actions label { font-weight: 800; }
+.book-actions .btn { padding-inline: 12px; text-align: center; }
+.book-actions select { flex: 1 1 9rem; min-width: 0; max-width: 100%; min-height: 54px; padding: .35rem 14px; border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--ink); font: inherit; font-weight: 750; }
+.book-actions .btn { display: inline-flex; flex: 1 1 9rem; justify-content: center; align-items: center; min-height: 54px; }
+#book-size { margin: 12px 0 0; text-align: center; font-size: 1rem; text-wrap: balance; }
+
+/* ---------- Pages to play ----------
+   A lit page in the dark library: its paper stays light in every look, as in the printed book. The colours are written
+   as hsl() because scripts/themes.mjs gives every hex and rgb() colour a night version. */
+#pip-play { margin-top: 40px; scroll-margin-top: 76px; }
+#pip-play h2 { margin: 0 0 12px; text-align: center; }
+.play-book { --page-ink: hsl(246 40% 14%); max-width: 720px; margin-inline: auto; clip-path: var(--pl-steps); background: hsl(36 60% 98%); color: var(--page-ink); perspective: 1400px; overflow: hidden; }
+.play-strip { display: grid; grid-template-columns: repeat(12, 1fr); height: 14px; background: var(--rainbow); }
+[dir="rtl"] .play-strip { direction: ltr; scale: -1 1; }
+.play-strip i { background: hsl(36 30% 88% / .86); transition: opacity .4s; }
+.play-strip i.here { background: hsl(36 60% 98% / .5); }
+.play-strip i.lit { opacity: 0; }
+.play-leaf { display: grid; grid-template-rows: auto minmax(0, auto) 1fr auto minmax(4.4em, auto); gap: 10px; min-height: 440px; box-sizing: border-box; padding: 12px clamp(12px, 3vw, 28px) 16px; background: hsl(43 100% 94%); transform-origin: left; }
+.play-leaf.chapter-1 { background: hsl(217 100% 93%); } .play-leaf.chapter-2 { background: hsl(45 96% 84%); }
+.play-leaf.chapter-3 { background: hsl(43 100% 94%); } .play-leaf.chapter-4 { background: hsl(151 61% 89%); }
+.play-leaf.chapter-5 { background: hsl(340 90% 94%); } .play-leaf.chapter-6 { background: hsl(151 61% 89%); }
+.play-leaf.the-end { grid-template-rows: auto 1fr auto; background: hsl(217 100% 93%); }
+[dir="rtl"] .play-leaf { transform-origin: right; }
+.play-top { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 800; }
+.play-chapter { flex: 1; }
+.play-age { padding: 3px 12px; border: 2px solid var(--page-ink); border-radius: 99px; background: hsl(91 74% 70%); }
+.play-listen { width: 48px; height: 44px; border: 0; background: none; font-size: 1.5rem; cursor: pointer; }
+body.rv.rv .play-ask { margin: 0; color: var(--page-ink); font: 850 clamp(1.3rem, 5.4vw, 1.75rem)/1.2 var(--rv-font); text-align: center; text-wrap: balance; }
+.play-scene { display: grid; place-items: center; min-height: 0; }
+.play-scene svg { width: min(100%, 420px); max-height: 230px; overflow: visible; }
+.answers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.answers-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.answers-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.answer { display: grid; align-content: center; justify-items: center; gap: 4px; min-width: 0; min-height: 92px; padding: 8px 4px; border: 3px solid var(--page-ink); border-radius: 14px; background: hsl(0 0% 100%); color: var(--page-ink); font: 800 1.02rem/1.15 var(--rv-font); box-shadow: 0 4px 0 var(--page-ink); cursor: pointer; }
+.answer b { max-width: 100%; overflow-wrap: anywhere; }
+.answer-picture { display: grid; place-items: center; height: 42px; font-size: 2.1rem; font-weight: 900; line-height: 1; }
+.answer-picture svg { height: 42px; }
+.answer[aria-pressed="true"] { translate: 0 4px; box-shadow: none; background: hsl(48 100% 80%); }
+.found .answer[aria-pressed="true"] { background: hsl(91 74% 76%); }
+.play-says { margin: 0; align-self: center; text-align: center; font-size: 1.1rem; font-weight: 750; line-height: 1.3; text-wrap: balance; }
+.play-end { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.play-end .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding-inline: 22px; }
+.play-turn { display: flex; align-items: center; gap: 8px; max-width: 720px; margin: 12px auto 0; }
+.play-turn > .btn { flex: none; width: 64px; min-height: 54px; padding: 0; font-size: 1.7rem; line-height: 1; }
+.play-turn > .btn[aria-disabled="true"] { opacity: .45; cursor: default; }
+[dir="rtl"] .play-turn > .btn span { display: inline-block; scale: -1 1; }
+.play-chapters { flex: 1; display: flex; justify-content: center; gap: 2px; }
+.play-chapters button { flex: 0 1 48px; min-width: 0; min-height: 48px; padding: 0; border: 0; background: none; color: var(--soft); font: 800 1.15rem/1 var(--rv-font); cursor: pointer; }
+.play-chapters button[aria-current] { clip-path: var(--pl-steps); background: var(--pl-here); color: var(--pl-deep); }
+body.rv.rv .play-book :focus-visible { outline: 3px solid var(--page-ink); outline-offset: 3px; }
+body.rv.rv .play-chapters button:focus-visible, body.rv.rv .play-end .btn:focus-visible { outline-offset: -6px; }
+
+/* What a picture does when the answer is found. */
+.mixed, .winter, .glow { opacity: 0; }
+.found :is(.mixed, .winter, .glow) { opacity: 1; }
+.found :is(.mix, .unknown) { opacity: 0; }
+.found .dark { fill: hsl(228 56% 42%); }
+.found .wakes { fill: hsl(88 74% 46%); }
+.play-leaf svg :is(.wins, .heart, .waves, .balloon, .mixed, .wakes, .beat, .mix) { transform-box: fill-box; transform-origin: center; }
+.found .mix-a { translate: 48px 0; } .found .mix-b { translate: -48px 0; }
+
+@media (max-width: 639px) {
+  .play-leaf { min-height: calc(100svh - 330px - env(safe-area-inset-bottom)); }
+  .answers-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* One answer in a row: long words in Finnish, Ukrainian or Greek stay whole. */
+  .answers-3 { grid-template-columns: minmax(0, 1fr); }
+  .answers-3 .answer { grid-template-columns: 48px minmax(0, 1fr); justify-items: center; align-items: center; min-height: 52px; padding: 4px 12px; gap: 8px; }
+  .answers-3 .answer b { padding-inline-end: 56px; }
+  .answers-4 .answer { min-height: 72px; padding: 6px 2px; gap: 2px; }
+  .play-scene svg { max-height: 26svh; }
 }
-.riddle-top { display: flex; align-items: center; justify-content: space-between; gap: .25rem; flex-wrap: wrap; }
-.riddle-top h2 { font-size: 1.25rem; margin: 0; }
-.riddle-top label { font-weight: 800; }
-.riddle-top a { display: inline-flex; gap: .25em; align-items: center; min-height: 44px; font-size: 1rem; font-weight: 700; color: var(--sea); }
-#pip-riddle svg { display: block; width: min(100%, 340px); margin-inline: auto; }
-.riddle-choices { margin-block-start: .7rem; display: flex; gap: .8rem; justify-content: center; }
-.riddle-choices .btn { flex: 0 1 4.5rem; min-width: 44px; padding: 0; font-size: 2rem; line-height: 1; box-shadow: 0 3px 0 var(--line); }
-.riddle-choices [aria-pressed="true"] { background: #FFE6AD; color: var(--ink); transform: translateY(3px); box-shadow: none; }
-#pip-riddle.solved [aria-pressed="true"] { background: var(--go); border-color: var(--go-edge); color: white; }
-#riddle-hint { margin-top: .75rem; text-align: center; font-size: 1.05rem; font-weight: 700; }
-.book-actions:not([hidden]) { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
-#book-language { flex: 1 1 9rem; min-height: 52px; min-width: 0; max-width: 100%; font: inherit; background: var(--paper); color: var(--ink); padding: .35rem; border: 2px solid; border-radius: 14px; }
-.book-actions a { display: inline-flex; flex: 1 1 auto; justify-content: center; align-items: center; min-height: 48px; }
-.book-actions .btn { padding-inline: .65rem; min-height: 52px; }
-#riddle-book { margin-top: .75rem; }
-.special-edition { margin-block-start: 1rem; grid-template-columns: minmax(0, 1fr); }
-.book.pets { background: #fff3f9; border-color: #9e4877; }
-.book.pets svg { width: 2rem; flex: none; margin-inline-start: auto; color: #9e4877; }
-.book.pets small { display: block; font-size: .95rem; color: var(--soft); }
-.books .book span, .book-actions a { overflow-wrap: anywhere; }
-.books .book:not(.pets)::after { content: "↓" / ""; margin-inline-start: auto; color: var(--sea); }
+@media (max-width: 639px) and (max-height: 700px) { .play-leaf { gap: 6px; } .play-scene svg { max-height: 17svh; } .answers-2 .answer { min-height: 76px; } .answer-picture { height: 32px; font-size: 1.7rem; } .answer-picture svg { height: 32px; } }
+@media (max-width: 380px) { .book-trio { gap: 4px; } .book-trio b { font-size: .88rem; } .answer { font-size: .95rem; } .answers-3 .answer { font-size: 1.05rem; } .answers-3 .answer b { padding-inline-end: 0; } }
+@media (min-width: 640px) { .book-trio { max-width: 860px; margin-inline: auto; gap: 24px; } .book-trio b { font-size: 1.15rem; } #book-picker { max-width: 640px; margin-inline: auto; } }
+
+/* ---------- The lists: ordinary links, with or without a script ---------- */
+.books .book span { overflow-wrap: anywhere; }
+.books .book::after { content: "↓" / ""; margin-inline-start: auto; color: var(--sea); }
 .books .book:hover, .books .book:focus-visible { background: #fff3c4; }
-#pip-riddle :focus-visible, #book-picker :focus-visible, #book-shelf:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
-@media (prefers-reduced-motion: no-preference) {
-  .books .book, .book-actions .btn, .riddle-choices .btn { transition: background-color .15s, transform .15s; }
-  .books .book:active, .book-actions .btn:active { transform: translateY(2px); }
-  #riddle-book:not([hidden]) { animation: book-open .2s ease-out; }
-  @keyframes book-open { from { opacity: .6; transform: translateY(.3rem); } }
-  .solved #extra-star { transform-box: fill-box; transform-origin: center; animation: pip-star .48s ease-out; }
-  @keyframes pip-star { 50% { transform: scale(1.45) rotate(12deg); } }
-}
-@media (forced-colors: active) {
-  #pip-riddle [aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -6px; }
-  #pip-riddle svg { color: #1E2A44; forced-color-adjust: none; }
-}
-/* Real covers (the .cover picture in playground.css): a big one for the chosen language, one on every tile. */
-.book-hero { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: .5rem 1rem; align-items: center; margin-block: .6rem .4rem; }
-.book-hero .cover { border-radius: 10px; box-shadow: 0 4px 0 var(--line); }
-@media (max-width: 34rem) { .book-hero { grid-template-columns: 8.5rem minmax(0, 1fr); align-items: start; } }
-.books:has(.cover) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); }
-.books .book:not(.pets):has(.cover) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-content: start; gap: 8px; padding: 8px 10px 10px; }
-.books .book:not(.pets) .cover { grid-column: 1 / -1; }
-.book.pets .cover { width: clamp(7rem, 32%, 12rem); }
-.books.special-edition:has(.cover) { grid-template-columns: minmax(0, 1fr); }
-.books .book:not(.pets):has(.cover) span[lang] { font-size: .95rem; overflow-wrap: break-word; min-width: 0; }
-/* The other books: closed until asked for, because each is a list of 33 or 34 more links. */
-.more-books { margin-block-start: 1rem; }
+#book-shelf { scroll-margin-top: 76px; }
+.books .book:has(.cover) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-content: start; gap: 8px; padding: 8px 10px 10px; }
+.books .cover { grid-column: 1 / -1; }
+.books .book:has(.cover) span[lang] { font-size: .95rem; overflow-wrap: break-word; min-width: 0; }
+.more-books { margin-block-start: 1rem; scroll-margin-top: 76px; }
 .more-books > summary { min-height: 48px; padding: .65rem .2rem; font-weight: 700; font-size: 1.15rem; cursor: pointer; }
 .more-books > summary:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; border-radius: 8px; }
 .book.edition small { display: block; font-size: .95rem; font-weight: 400; color: var(--soft); }
-body.rv.rv[data-page="little-books"] .more-books .books:not(.special-edition) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0; }
+body.rv.rv[data-page="little-books"] .more-books .books { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .books .book, .book-actions .btn { transition: background-color .15s, transform .15s; }
+  .books .book:active, .book-actions .btn:active { transform: translateY(2px); }
+  body:not(.vn-larger) .book-trio .cover { transition: translate .18s; }
+  body:not(.vn-larger) .book-trio a:is(:hover, [aria-current]) .cover { translate: 0 -5px; }
+  body:not(.vn-larger) .turn-on { animation: page-on .24s ease-out; }
+  body:not(.vn-larger) .turn-back { animation: page-back .24s ease-out; }
+  @keyframes page-on { from { transform: rotateY(38deg); opacity: .3; } }
+  @keyframes page-back { from { transform: rotateY(-38deg); opacity: .3; } }
+  .play-leaf svg :is(.mix, .mixed, .winter, .glow, .dark, .unknown, .wakes) { transition: opacity .45s, translate .45s ease-in, fill .45s; }
+  .found .mixed { transition-delay: .3s; }
+  .found .wins { animation: page-pop .5s ease-out; }
+  .found .heart { animation: page-pop .5s ease-out 2; }
+  .found .wakes { animation: page-pop .5s ease-out; }
+  .waves { animation: page-wave 1.6s ease-in-out 2; }
+  .found .beat { animation: page-pop .4s ease-out; }
+  .found .beat-1 { animation-delay: .35s; } .found .beat-2 { animation-delay: .7s; } .found .beat-3 { animation-delay: 1.05s; }
+  /* In, two, three. Out, two, three. */
+  .breathe .balloon { animation: page-breathe 6s ease-in-out 3; }
+  .play-turn > .ready { animation: page-ready .5s ease-out; }
+  @keyframes page-pop { 50% { transform: scale(1.3); } }
+  @keyframes page-wave { 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
+  @keyframes page-breathe { 0%, 100% { transform: scale(.72); } 50% { transform: scale(1.14); } }
+  @keyframes page-ready { 50% { transform: translateY(-6px); } }
+}
+@media (forced-colors: active) {
+  .play-book { forced-color-adjust: none; }
+  .book-trio a[aria-current], .play-chapters button[aria-current] { outline: 3px solid Highlight; outline-offset: -3px; }
+}

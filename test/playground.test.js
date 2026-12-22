@@ -190,7 +190,7 @@ test('the Little Book is offered in exactly the languages the books page has, ea
 test('the bookshop calls the joke book English and links the very file the books page lists', () => {
   const books = readFileSync(path.join(ROOT, 'playground', 'pip-books.html'), 'utf8');
   const shop = readFileSync(path.join(ROOT, 'shop-adults', 'catalogue.js'), 'utf8');
-  const [, file] = books.match(/class="book pets" href="(books\/[^"]+\.pdf)"/) || [];
+  const [, file] = books.match(/id="pet-books">[\s\S]*?href="(books\/[^"]+-EN\.pdf)"/) || [];
   assert.ok(file);
   assert.ok(shop.includes(`'pip-pets': { kind: 'free', label: 'Joke book · English PDF', href: 'https://malign.me/${file}'`));
   const script = readFileSync(path.join(ROOT, 'playground', 'shop.js'), 'utf8');
