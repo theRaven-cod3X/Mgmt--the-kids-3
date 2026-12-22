@@ -1,0 +1,126 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
+	"time"
+
+	cmtcfg "github.com/cometbft/cometbft/config"
+	"github.com/spf13/cobra"
+
+	"github.com/cosmos/cosmos-sdk/client"
+	"github.com/cosmos/cosmos-sdk/server"
+	"github.com/cosmos/cosmos-sdk/x/genutil"
+
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/app"
+)
+
+var plainName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9 _-]{0,31}$`)
+
+func workshopCommand(a *app.App) *cobra.Command {
+	cmd := &cobra.Command{Use: "workshop", Short: "Set up a private chain with test coins", RunE: client.ValidateCmd}
+	cmd.AddCommand(identityCommand(), genesisCommand(a))
+	return cmd
+}
+
+func exists(path string) bool {
+	_, err := os.Lstat(path)
+	return !errors.Is(err, os.ErrNotExist)
+}
+
+func identityCommand() *cobra.Command {
+	return &cobra.Command{
+		Use:   "identity NAME OPERATOR_ADDRESS",
+		Short: "Make this node's block-signing key and print its public card",
+		Long: "Makes the key this node signs blocks with, in the node's home, and prints a public card for the genesis.\n" +
+			"OPERATOR_ADDRESS is a public address (cosmos1... or dukat1...). No wallet key or secret word is ever needed.",
+		Args: cobra.ExactArgs(2),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if !plainName.MatchString(args[0]) {
+				return errors.New("a name has up to 32 plain letters, digits, spaces or dashes")
+			}
+			operator, err := app.Operator(args[1])
+			if err != nil {
+				return err
+			}
+			cfg := server.GetServerContextFromCmd(cmd).Config
+			if exists(cfg.PrivValidatorKeyFile()) || exists(cfg.PrivValidatorStateFile()) {
+				return errors.New("this home already has a signing key; it stays as it is")
+			}
+			node, key, err := genutil.InitializeNodeValidatorFiles(cfg)
+			if err != nil {
+				return err
+			}
+			// The SDK opens a debug port when it first writes this file, whatever cometConfig says. Close it.
+			cfg.RPC.PprofListenAddress = ""
+			cfg.Moniker = args[0]
+			cmtcfg.WriteConfigFile(filepath.Join(cfg.RootDir, "config", "config.toml"), cfg)
+			card := app.Identity{Name: args[0], Operator: operator.String(), Signer: base64.StdEncoding.EncodeToString(key.Bytes()), Node: node}
+			data, err := json.MarshalIndent(card, "", "  ")
+			if err != nil {
+				return err
+			}
+			cmd.Println(string(data))
+			return nil
+		},
+	}
+}
+
+func genesisCommand(a *app.App) *cobra.Command {
+	var chainID, at string
+	cmd := &cobra.Command{
+		Use:   "genesis CARD.json...",
+		Short: "Write this home's genesis from the validators' public cards",
+		Long: "Everyone runs this with the same cards in the same order and compares the checksum it prints.\n" +
+			"The coins in it are test coins. They are worth nothing.",
+		Args: cobra.MinimumNArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			when, err := time.Parse(time.RFC3339, at)
+			if err != nil {
+				return errors.New("--time looks like 2027-01-10T12:00:00Z")
+			}
+			var cards []app.Identity
+			for _, path := range args {
+				data, err := os.ReadFile(path)
+				if err != nil {
+					return err
+				}
+				var card app.Identity
+				if err := json.Unmarshal(data, &card); err != nil {
+					return fmt.Errorf("%s is not a validator's card", path)
+				}
+				cards = append(cards, card)
+			}
+			genesis, err := a.WorkshopGenesis(chainID, when, cards)
+			if err != nil {
+				return err
+			}
+			cfg := server.GetServerContextFromCmd(cmd).Config
+			if exists(cfg.GenesisFile()) {
+				return errors.New("this home already has a genesis; it stays as it is")
+			}
+			if err := os.MkdirAll(filepath.Dir(cfg.GenesisFile()), 0o700); err != nil {
+				return err
+			}
+			if err := genesis.SaveAs(cfg.GenesisFile()); err != nil {
+				return err
+			}
+			data, err := os.ReadFile(cfg.GenesisFile())
+			if err != nil {
+				return err
+			}
+			cmd.Printf("%s\nvalidators %d\nsha256 %x\n", chainID, len(cards), sha256.Sum256(data))
+			return nil
+		},
+	}
+	cmd.Flags().StringVar(&chainID, "chain-id", "dukat-workshop-1", "the chain's name; every new genesis needs a new one")
+	cmd.Flags().StringVar(&at, "time", "", "when the chain starts, in UTC")
+	_ = cmd.MarkFlagRequired("time")
+	return cmd
+}

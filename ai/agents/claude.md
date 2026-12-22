@@ -347,3 +347,10 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - Page parts use only `var(--pl-*)`. The older names (`--rv-*`, and `--marble`, `--ink`, `--sea` in the game) now take their values from them.
 - `clip-path: var(--pl-steps)` cuts an outer focus ring away. Anything cut in steps needs its outline inside (`outline-offset: -6px`).
 - The team colours, the film and the boards inside the games did not change. The raven/ pages and the live forum and wiki themes in `deploy/` keep the look they had.
+## The first validator (22 Dec 2026)
+- The owner asked for the validator software before the chain is released, with himself as the first validator on the VPS. `tools/dukat-chain/` is the node program (Cosmos SDK 0.55.2, CometBFT 0.40.1, our rules in `dukat/`), `deploy/dukat-node.sh` installs it beside the sites, `docs/FIRST-VALIDATOR.md` is his guide. It is a workshop: loopback only, test coins, chain IDs start with `dukat-workshop-`.
+- `dukatd` has no wallet commands on purpose. The genesis names the operator by public address and bonds for it, so the server only ever holds the block-signing key.
+- After any change to the Go code or its modules, rebuild with the command in the README and update `dukatd.sha256`. SDK 0.54 gets no more patches; stay on the supported line.
+- Do not add `MemoryDenyWriteExecute` to the service: a JSON library makes machine code at start and the node dies. A validator put straight into a genesis needs its own slashing signing info, or the chain stops at block 3.
+- `tools/worldchain` had kept the old limits of 33, 66 and 132 generations after the game moved to 24, 48 and 96. The Chain workflow now runs its parity test.
+- `docs/CHAIN.md` still says the software is to be built. Changing it makes a new DAO book edition, so that waits for the owner.
