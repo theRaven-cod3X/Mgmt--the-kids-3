@@ -1,5 +1,6 @@
-// Pip needs help. Pip's home is Mars. He flew his little spaceship all the way to Earth, and now he hovers just above
-// it: he can't land on his own. On the pages around the game his ship waits in a corner of the screen; tapping it
+// Pip needs help. Pip's home is Mars. He flew his little spaceship all the way to Earth. Kids and teenagers see him land
+// in the opening film, so on their pages he has landed and asks for help to feel at home; on the adults' pages he still
+// hovers just above Earth and can't land on his own. On the pages around the game his ship waits in a corner of the screen; tapping it
 // opens a card where Pip asks for help. What he asks for depends on who the page is for:
 //   kids: play with him, and drawings, songs and ideas on a postcard to show a grown-up. Never money, never a name.
 //   teenagers: the same, puzzles in the workshop, and a look at the code on the workshop site. Never money.
@@ -114,10 +115,13 @@ export const ASKED = Object.freeze({
   everyone: Object.freeze(/** @type {AgeGroup[]} */ (['kids', 'teens'])),
 });
 
+/** Has Pip landed on this page? Everywhere but on the adults' pages. @param {Audience} audience */
+const landed = (audience) => audience !== 'adults';
+
 /** What Pip says first on the card. @param {Audience} audience */
 export function pipSays(audience) {
-  return audience === 'kids'
-    ? 'I flew all the way from Mars, my home, in my little spaceship. Earth is right below me, but I can’t land on my own. Will you help me?'
+  return landed(audience)
+    ? 'I flew all the way from Mars, my home, in my little spaceship. Now I’ve landed on Earth, and everything here is new to me. Will you help me?'
     : `I flew from Mars, my home, in my little spaceship. I’m at station ${STATION.at} of ${STATION.of}, and I can’t land on my own. Will you help me?`;
 }
 
@@ -233,7 +237,7 @@ export function openHelp(audience, options = {}) {
   dialog.setAttribute('aria-labelledby', 'pip-help-title');
   const head = make('div', 'pip-help-head');
   head.innerHTML = `<svg class="pip-help-face" viewBox="-50 -40 100 73" aria-hidden="true" focusable="false">${saucer()}</svg>`;
-  const title = Object.assign(make('h2', ''), { id: 'pip-help-title', textContent: 'Help Pip land on Earth' });
+  const title = Object.assign(make('h2', ''), { id: 'pip-help-title', textContent: landed(audience) ? 'Help Pip feel at home on Earth' : 'Help Pip land on Earth' });
   head.append(title);
   const says = make('p', 'pip-help-says', pipSays(audience));
   const list = make('ul', 'pip-help-games');
@@ -254,7 +258,7 @@ export function openHelp(audience, options = {}) {
   const done = Object.assign(make('button', 'pip-help-close', 'Not now'), { type: 'button' });
   done.addEventListener('click', close);
   dialog.append(head, says, make('h3', 'pip-help-part', 'Play with me'), list,
-    make('h3', 'pip-help-part', audience === 'kids' ? 'Or make something for me' : 'More ways to help me land'), waysList(audience, { ...options, close, heading: 'h4' }), done);
+    make('h3', 'pip-help-part', audience === 'kids' ? 'Or make something for me' : landed(audience) ? 'More ways to help me' : 'More ways to help me land'), waysList(audience, { ...options, close, heading: 'h4' }), done);
   // A tap on the dimmed page around the dialog closes it too.
   dialog.addEventListener('click', (event) => { if (event.target === dialog) close(); });
   dialog.addEventListener('close', () => leave(dialog));
@@ -273,8 +277,9 @@ export function mountHelp({ audience, here, links, hideWhileSeen = null }) {
   button.type = 'button';
   button.className = 'pip-help-ship';
   button.setAttribute('aria-haspopup', 'dialog');
-  button.setAttribute('aria-label', 'Help me land! See how to help Pip bring his spaceship to Earth.');
-  button.innerHTML = `${shipPicture()}<span class="pip-help-bubble" aria-hidden="true">Help me land!</span>`;
+  const bubble = landed(audience) ? 'Play with me' : 'Help me land!';
+  button.setAttribute('aria-label', landed(audience) ? bubble : 'Help me land! See how to help Pip bring his spaceship to Earth.');
+  button.innerHTML = `${shipPicture()}<span class="pip-help-bubble" aria-hidden="true">${bubble}</span>`;
   button.addEventListener('click', () => openHelp(audience, { here, links }));
   document.body.append(button);
   document.body.classList.add('has-pip-help');

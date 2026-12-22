@@ -1,0 +1,21 @@
+/* The birth-year question in front of the coin's pages (age-door.js). It covers the page until
+ * the answer. Where scripts are off, age-door-open.css (in a noscript) takes it away, so the page can still be read. */
+body[data-year-told]>.age-door{display:none}
+html:has(body:not([data-year-told])>.age-door){overflow:hidden}
+body:not([data-year-told])>:not(.age-door){visibility:hidden}
+body:not([data-year-told])>.age-door{position:fixed;inset:0;z-index:1000;display:grid;overflow:auto;padding:24px 18px;background:var(--pl-floor,var(--paper,#1A0F0B));color:var(--pl-word,#FFF1D2);font:650 1.08rem/1.45 Nunito,system-ui,sans-serif}
+.age-door .door-in{width:min(100%,430px);margin:auto;display:grid;gap:16px;justify-items:center;text-align:center}
+.age-door h2{margin:0;font:400 clamp(1.8rem,8vw,2.5rem)/1.12 'Berkshire Swash',Nunito,serif;color:inherit;text-wrap:balance}
+.age-door p{margin:0;max-width:34ch}
+.age-door [data-door="year"]{width:7.2em;min-height:60px;padding:6px 12px;border:3px solid currentColor;border-radius:0;background:transparent;color:inherit;font:800 1.7rem/1.2 Nunito,system-ui,sans-serif;letter-spacing:.14em;text-align:center}
+.age-door fieldset{margin:0;padding:0;border:0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.age-door legend{padding:0 0 10px;font-weight:800}
+.age-door label.pick{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:6px 20px;border:2px solid currentColor;font-weight:800;cursor:pointer}
+.age-door label.pick input{width:22px;height:22px;margin:0;accent-color:#E9AE3C}
+.age-door button,.age-door a{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:8px 30px;font:800 1.1rem/1.2 Nunito,system-ui,sans-serif}
+.age-door button{border:0;background:var(--pl-here,#E9AE3C);color:#24130A;clip-path:var(--pl-steps,none);cursor:pointer}
+.age-door a{color:inherit}
+.age-door :is(input,button,a):focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.age-door button:focus-visible{outline-offset:-7px;outline-color:#24130A}
+.age-door .door-error{font-weight:800;text-decoration:underline wavy #C8102E 2px;text-underline-offset:.3em}
+.age-door [hidden]{display:none!important}

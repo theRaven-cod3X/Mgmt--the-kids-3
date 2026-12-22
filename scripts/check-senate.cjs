@@ -1,6 +1,7 @@
 // Optional browser QA. Serve the checkout's public pages from local fixtures only.
 // Run node scripts/check-senate.cjs with Playwright available. PIP_BROWSER can also be firefox or webkit.
 const assert = require('node:assert/strict');
+const tellYear = require('./tell-year.cjs');
 const fs = require('node:fs');
 const { resolve, sep } = require('node:path');
 const origin = 'https://senate.example.invalid';
@@ -67,6 +68,8 @@ async function check(browser, width, height, large) {
   await el('.s-seats [href*="senator-law.html"]').press('Enter');
   await inspect('senator-law', 'ar');
   await el('#senate-main a[href*="dao.html"]').press('Enter');
+  await page.locator('#age-door').waitFor();
+  await tellYear(page);
   const field = el('#field');
   await field.waitFor();
   assert.equal(await field.inputValue(), 'law');

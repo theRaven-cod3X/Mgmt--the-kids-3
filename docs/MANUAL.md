@@ -685,7 +685,7 @@ public/          the game, as the browser loads it
   tags.js        a tag: a unique identifier with a place, a quality and a price, packed into an address
   codes.html     the page for grown-ups that makes and reads tags (codes.js, codes.css); it stands outside the game
   traits.js      world facts: what a finished world did, measured from its run (also used by the server)
-  pip-help.js    Pip needs help: Pip in the corner, nearly on Earth, and the card of games (the same file in crossroads/ and playground/)
+  pip-help.js    Pip needs help: Pip in the corner, landed on the kids' and teens' pages, nearly on Earth on the adults', and the card of games (the same file in crossroads/ and playground/)
   wolf.svg       R.P.T.P's wolf in cells, written by scripts/wolf.mjs
   styles.css     the look
 server/
@@ -1142,7 +1142,7 @@ Only two dates follow the calendar, because the owner set them: Christmas Day an
 
 ### Pip needs help
 
-Pip is nearly on Earth, but he cannot land on his own. On every page around the game he flies towards Earth in a corner of the screen, stops short, and asks for help (`pip-help.js` and `pip-help.css`: the same two files in `crossroads/`, `playground/` and `public/`, checked by `test/roadmap.test.js`). Tapping him opens a short list of games for the people the page is for. Kids’ pages list only Pip’s own places (the garden, the idea box, the workshop), never the adults’ game and never the roadmap; the books and codes pages put the Game of Life first. The card keeps nothing, sends nothing, and always has *Not now*. In the game itself Pip the Bot is the one who asks: his chat links to *Pip’s games* (`#games`), where every game is listed, with Pip asking at the top. The crossroads has a separate launch scene. On the short flight the next page takes over just before Earth. Playing a round leaves the choice of when to continue with the visitor.
+Kids and teenagers see Pip land in the opening film, so on their pages he has landed on Earth, everything there is new to him, and he asks them to play. On the adults’ pages he is still nearly on Earth and cannot land on his own. On every page around the game he flies towards Earth in a corner of the screen, stops short, and asks for help (`pip-help.js` and `pip-help.css`: the same two files in `crossroads/`, `playground/` and `public/`, checked by `test/roadmap.test.js`). Tapping him opens a short list of games for the people the page is for. Kids’ pages list only Pip’s own places (the garden, the idea box, the workshop), never the adults’ game and never the roadmap; the books and codes pages put the Game of Life first. The card keeps nothing, sends nothing, and always has *Not now*. In the game itself Pip the Bot is the one who asks: his chat links to *Pip’s games* (`#games`), where every game is listed, with Pip asking at the top. The crossroads has a separate launch scene. On the short flight the next page takes over just before Earth. Playing a round leaves the choice of when to continue with the visitor.
 
 ### World facts
 

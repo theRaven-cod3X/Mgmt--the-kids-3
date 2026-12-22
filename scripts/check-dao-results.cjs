@@ -1,6 +1,7 @@
 // Optional browser QA. Run with node scripts/check-dao-results.cjs.
 // Serve the real guide in an offline context. Only the two public reads use fixtures.
 const { chromium } = require('playwright');
+const tellYear = require('./tell-year.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { resolve, sep } = require('node:path');
@@ -73,6 +74,7 @@ async function check(browser, width, base, report) {
   await page.clock.install({time:new Date(proposal.closesAt)});
   await page.clock.setFixedTime(new Date(Date.parse(proposal.closesAt)-1));
   await page.goto(origin+'/dao.html'+(width === 320 ? '?slow=1' : '')+'#treasury');
+  await tellYear(page);
   await visit('treasury');
   // The current fragment does not fire hashchange. It must still return to the title.
   const browse = el('#browse'), current = el('#sections a[aria-current]');

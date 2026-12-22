@@ -26,19 +26,19 @@
 <link rel="stylesheet" href="cream.css">
 </head>
 <body class="journey rv vn-night" data-place="mars" data-page="roadmap">
-<a class="skip" href="#stations">Skip to the twelve stations</a>
+<a class="skip" href="#stations" data-grown>Skip to the twelve stations</a>
 <noscript><main class="plain"><h1>Pip’s journey</h1><p>This page draws the roadmap with JavaScript. The same roadmap, as text: <a href="https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ROADMAP.md">the roadmap on GitHub</a>.</p></main></noscript>
 <div class="j-page">
   <aside class="j-mapside" aria-label="The map of the journey">
     <p class="j-maptitle" aria-hidden="true">Pip’s journey <span>12 stations from Mars to Earth</span></p>
     <nav class="j-shortcuts" aria-label="Explore the journey">
       <a href="#next-title"><span aria-hidden="true">🐾</span> Play</a>
-      <a href="#stations-title">12 stations <span aria-hidden="true">↓</span></a>
+      <a href="#stations-title" data-grown>12 stations <span aria-hidden="true">↓</span></a>
     </nav>
     <svg class="j-map" id="map" viewBox="10 0 420 760" role="group" aria-label="The map: Mars at the top, Earth at the bottom, and twelve stations between them"></svg>
     <div class="j-ask" id="ask">
       <p class="j-bubble" id="bubble"></p>
-      <button class="j-help" id="help" type="button">Help Pip land</button>
+      <button class="j-help" id="help" type="button">Play with me</button>
     </div>
   </aside>
   <main class="j-main" id="main">
@@ -50,23 +50,24 @@
         <a href="#kids-title"><span aria-hidden="true">🧒</span> For kids</a>
         <a href="#zodiac"><span aria-hidden="true">🐾</span> Pip’s zodiac game</a>
         <a href="#next-title"><span aria-hidden="true">❓</span> Which animal comes next?</a>
-        <a href="#now-title"><span aria-hidden="true">📍</span> Where we are</a>
-        <a href="#help-title"><span aria-hidden="true">🛸</span> How to help Pip land</a>
-        <a href="#stations-title"><span aria-hidden="true">🐾</span> The twelve stations</a>
-        <a href="#versions-title"><span aria-hidden="true">🔢</span> The versions</a>
-        <a href="#calendar-title"><span aria-hidden="true">🏮</span> The calendar</a>
+        <a href="#now-title" data-grown><span aria-hidden="true">📍</span> Where we are</a>
+        <a href="#help-title" data-grown><span aria-hidden="true">🛸</span> How to help Pip land</a>
+        <a href="#stations-title" data-grown><span aria-hidden="true">🐾</span> The twelve stations</a>
+        <a href="#versions-title" data-grown><span aria-hidden="true">🔢</span> The versions</a>
+        <a href="#calendar-title" data-grown><span aria-hidden="true">🏮</span> The calendar</a>
       </nav>
     </header>
     <section class="j-kids" aria-labelledby="kids-title">
       <h2 class="j-part" id="kids-title">For kids</h2>
       <p class="j-kids-say" id="kids-say"></p>
+      <p class="j-kids-say" id="kids-birthday">Pip’s birthday is 1 January 2027.</p>
       <ol class="parade" id="parade" aria-label="The twelve animals, in their order"></ol>
       <section id="zodiac" tabindex="-1" aria-labelledby="zodiac-title">
         <h3 id="zodiac-title">Pip’s zodiac game</h3>
         <p>Make up a date for Pip’s flight or pick a random year. Find your animal and try the quiz.</p>
       </section>
-      <h3 class="j-kids-help-title" id="kids-help-title">Help Pip land</h3>
-      <p>He can’t land his spaceship on his own. Play with him in <a href="https://malign.me">Pip’s garden</a>, or make him something:</p>
+      <h3 class="j-kids-help-title" id="kids-help-title">Help Pip feel at home on Earth</h3>
+      <p>Everything on Earth is new to him. Play with him in <a href="https://malign.me">Pip’s garden</a>, or make him something:</p>
       <div class="j-help-ways" id="kids-help" aria-labelledby="kids-help-title"></div>
       <div class="next-game">
         <h3 id="next-title">Which animal comes next?</h3>
@@ -77,7 +78,7 @@
       </div>
       <p class="soft">This little game keeps nothing and counts nothing.</p>
     </section>
-    <section class="j-grown" aria-labelledby="grown-title">
+    <section class="j-grown" aria-labelledby="grown-title" data-grown>
       <h2 class="j-part" id="grown-title">For grown-ups</h2>
       <p class="lead">Pip’s home is Mars. He is flying his little spaceship to Earth, and he can’t land it on his own yet. On the way there are twelve stations, one for each animal of the zodiac, and beside each animal walks a story from Greek myth. The animals make the journey fun to follow. The plan behind them is serious, and every station names the files that show where it stands.</p>
       <p class="soft" id="read-more"></p>
@@ -124,8 +125,8 @@
     <footer class="j-foot">
       <img class="wolf" src="wolf.svg" width="56" height="56" alt="A wolf’s head drawn in square cells, R.P.T.P’s mark">
       <p><span class="sign">R.P.T.P 🙏❤️</span>
-        <a href="https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ROADMAP.md">The roadmap on GitHub</a>
-        <a href="https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ZODIAC_PRESETS.md">The zodiac presets</a>
+        <a href="https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ROADMAP.md" data-grown>The roadmap on GitHub</a>
+        <a href="https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ZODIAC_PRESETS.md" data-grown>The zodiac presets</a>
         <a href="https://raven.malign.io/roadmap.html" data-raven-roadmap rel="noreferrer">Roadmap</a>
         <a href="https://raven.malign.io/author.html" data-raven-letter rel="noreferrer">About the author</a>
         <a href="community.html">Community</a>

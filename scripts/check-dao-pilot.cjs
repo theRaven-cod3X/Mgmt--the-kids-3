@@ -1,5 +1,6 @@
 // Optional browser QA. All traffic stays on this local in-memory game and the static examples.
 const { chromium } = require('playwright');
+const tellYear = require('./tell-year.cjs');
 const assert = require('node:assert/strict');
 const { existsSync } = require('node:fs');
 const { join } = require('node:path');
@@ -30,6 +31,7 @@ const { join } = require('node:path');
         if(capture)await page.screenshot({path:join(capture,id+'-'+width+'.png')});
       };
       await page.goto(root+'dao.html'+(width===320?'?slow=1':'')+'#treasury');
+      await tellYear(page);
       await visit('treasury');
       const heading = s=>page.locator('.lab').filter({has:page.getByRole('heading',{name:s})});
       const budget=heading('Can the treasury afford it?');

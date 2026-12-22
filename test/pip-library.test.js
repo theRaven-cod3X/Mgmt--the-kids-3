@@ -251,9 +251,10 @@ test('upgrade leaves the original nine records and old suggestions untouched, wi
   await library.seed({ apply: true });
   const additions = ['practice', 'worlds', 'dao', 'privacy', 'firebase', 'books', 'pool', 'support'];
   for (const id of additions) client.docs.delete('faq/' + id);
-  // Fingerprint of the ordered first edition from the previous release, including all next IDs.
+  // Fingerprint of the ordered first edition from the previous release, including all next IDs. Changed once since: in the
+  // kids' and teens' copies of the name answer Pip has landed. The seed only creates, so a record already stored keeps its text.
   const hash = () => createHash('sha256').update(JSON.stringify([...client.docs].slice(0, 9))).digest('hex');
-  const firstEdition = '087e31ebca2b1a377a353b5a96d67b7fc07ab3e0136644c5be46fa5c213294ab';
+  const firstEdition = '9968748d5a063e72560b9b0c6f02ae405b30e312bc9819348650b6eb05f3daa7';
   assert.equal(hash(), firstEdition);
   const old = { schema: 1, id: 'name', next: 'teams' };
   client.docs.set('suggestions/name', old);

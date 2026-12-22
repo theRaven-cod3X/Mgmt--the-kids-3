@@ -1,0 +1,4 @@
+/* Without scripts nobody can answer the birth-year question, so the page is open to read, with its label for adults. */
+html:has(body>.age-door){overflow:auto}
+body:not([data-year-told])>.age-door{display:none}
+body:not([data-year-told])>:not(.age-door){visibility:visible}

@@ -82,7 +82,7 @@ test('the music example, the room and the rule make a round trip without a submi
     assert.ok(guide.includes('class="w-table" role="region" aria-labelledby="' + id + '" tabindex="0"'));
   }
   assert.equal(guide.match(/<table\b/g).length, guide.match(/class="w-table"/g).length);
-  assert.match(read('pip-help.js'), /'aria-label', 'Help me land!/);
+  assert.match(read('pip-help.js'), /'Play with me' : 'Help me land!'/);
 });
 
 test('the adult desk, public guides and office lead to the DAO, with one round trip per Senate field', () => {

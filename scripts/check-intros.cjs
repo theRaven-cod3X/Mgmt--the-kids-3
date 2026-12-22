@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const { join } = require('node:path');
 const { chromium } = require('playwright');
+const tellYear = require('./tell-year.cjs');
 
 const SECTIONS = ['games', 'gallery', 'leaderboard', 'friends', 'stations'];
 const shots = process.argv[2];
@@ -21,10 +22,16 @@ async function visit(browser, base, { width, height, lang, slow = false }) {
   }, lang);
   const card = page.locator('.tour-card');
   /** @param {string} route */
-  const open = async (route) => { await page.evaluate(r => { location.hash = r; }, route); await page.locator('.view-' + route).waitFor(); };
+  const open = async (route) => {
+    await page.evaluate(r => { location.hash = r; }, route);
+    // Home forgets the last visitor, so the next one says the birth year again.
+    if (['gallery', 'leaderboard'].includes(route)) await tellYear(page);
+    await page.locator('.view-' + route).waitFor();
+  };
 
   // A link from outside opens the page itself.
   await page.goto(base + (slow ? '?slow=1' : '') + '#gallery');
+  await tellYear(page);
   await page.locator('.view-gallery').waitFor();
   await page.waitForTimeout(200);
   assert.equal(await card.count(), 0, 'nothing over a page opened by its address');

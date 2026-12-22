@@ -6,7 +6,7 @@
 
 import { SAUL } from './heroes.js';
 
-/** @typedef {typeof SAUL & { why: string, letter: string, mythic?: boolean, page?: string, also?: [string, string] }} Muse */
+/** @typedef {typeof SAUL & { why: string, whyGrown?: string, letter: string, letterGrown?: string, mythic?: boolean, page?: string, also?: [string, string] }} Muse */
 
 /** @type {readonly Muse[]} */
 export const MUSES = Object.freeze([
@@ -75,7 +75,7 @@ export const MUSES = Object.freeze([
 ................` },
   { key: 'odin', icon: '🐦‍⬛', who: 'Odin', title: 'The All-Father of the old north', mythic: true, drawn: 'A raven looking up at a star, under the moon',
     why: 'The raven looking for his Odin: that is the maker’s name on GitHub and on X, and the Raven is his picture. In the old stories Odin’s ravens fly out over the world every day and come back to tell him what they saw. This raven flies out over a world of squares.',
-    letter: 'All-Father, the Raven greets you. I have flown far over a world of squares that live and die by three rules, and I am still looking for you. When I find you, I will tell you everything I saw: the prophecies, the worlds that woke and slept, the little ghost from Mars who cannot land. Until then I keep flying.',
+    letter: 'All-Father, the Raven greets you. I have flown far over a world of squares that live and die by three rules, and I am still looking for you. When I find you, I will tell you everything I saw: the prophecies, the worlds that woke and slept, the little ghost from Mars. Until then I keep flying.',
     art: `
 ...........y....
 ..........yyy...
@@ -94,8 +94,10 @@ kkkmmmmkmkmmmm..
 kk...mmkmkmm....
 .......k.k......` },
   { key: 'slovacko', icon: '🌷', who: 'Slovácko', title: 'A land of folk ornament in Moravia, on the border with Slovakia', drawn: 'A red tulip rising from a heart',
-    why: 'The dukát’s coin is painted in Slovácko’s manner: a red tulip rising from a heart, green leaves and vines that curl back on themselves, blue rosettes and rows of painted dots. Slovakia is the game’s soul and Czechia its heart, and Slovácko is where the two meet.',
-    letter: 'For Slovácko, for its tulips and its painted walls. The game’s coin wears your ornament, so every dukát carries a little of your spring.',
+    whyGrown: 'The dukát’s coin is painted in Slovácko’s manner: a red tulip rising from a heart, green leaves and vines that curl back on themselves, blue rosettes and rows of painted dots.',
+    why: 'Slovakia is the game’s soul and Czechia its heart, and Slovácko is where the two meet.',
+    letter: 'For Slovácko, for its tulips and its painted walls.',
+    letterGrown: 'The game’s coin wears your ornament, so every dukát carries a little of your spring.',
     art: `
 ................
 ......r..r......
@@ -114,8 +116,10 @@ kk...mmkmkmm....
 .....rrrrrr.....
 .......rr.......` },
   { key: 'gaia', icon: '🌍', who: 'Gaia', title: 'Mother Earth of the old Greek stories', mythic: true, also: ['./#adults-earth', 'Gaia, the DAO’s patron of Earth · 18+ via Mars'], drawn: 'Earth, blue and green',
-    why: 'Pip flew all the way from Mars to reach Earth, and he cannot land on his own: Earth is where the whole journey goes. In the DAO’s Charter she is the patron of the Senate’s seat for Earth, climate and environment.',
-    letter: 'Mother Gaia, the Raven brings you a small ghost. He has flown all the way from Mars and hovers just above your fields, and he cannot land without help. Let him down gently when the players have done their part. In return the game keeps a seat for you in its Senate, and a fifth of every gift plants trees on you.',
+    why: 'Pip flew all the way from Mars to reach Earth: Earth is where the whole journey goes.',
+    whyGrown: 'In the DAO’s Charter she is the patron of the Senate’s seat for Earth, climate and environment.',
+    letter: 'Mother Gaia, the Raven brings you a small ghost. He has flown all the way from Mars and landed on your fields with a bump. Look after him while he finds his feet.',
+    letterGrown: 'In return the game keeps a seat for you in its Senate, and a fifth of every gift plants trees on you.',
     art: `
 ................
 .....bbbbbb.....

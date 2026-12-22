@@ -8,9 +8,9 @@ Four dates were set by the Founder: **Alpha 0.1 goes live on Christmas Day 2026*
 
 ## Where we are
 
-The preparation, A0. Stage 06 is finishing: the review is done, and the last fixes go in before the feature freeze on 22 December. Alpha 0.1 opens stage 07 on Christmas Day. The founding term begins on 25 April 2027, and the whole journey ends with the handover on 25 April 2030.
+The preparation, A0. Stage 06 is finishing: the review is done, and the five sites are open early, as a beta. Alpha 0.1 opens stage 07 on Christmas Day. The founding term begins on 25 April 2027, and the whole journey ends with the handover on 25 April 2030.
 
-Station 6 of 12. 5 stages verified.
+Station 6 of 12. 5 stages verified. Pip’s birthday is 1 January 2027.
 
 | Stage | Animal | Greek story | Phase | Status |
 |---|---|---|---|---|
@@ -37,14 +37,12 @@ Station 6 of 12. 5 stages verified.
 
 ## The next three actions
 
-1. **The Founder**, by 20 December 2026 *(provisional)*: Finish the registration of gameoflife.digital, and point all five domains at the VPS: an A record for each name and its www.
-2. **The Founder, with the coding agent**, by 22 December 2026 *(provisional)*: Run the one setup command on the VPS, put the sign-in, bot-check and Pip the Bot keys in /etc/game/game.env, and walk the release checklist on two real phones.
-3. **The Founder**, by 22 December 2026 *(provisional)*: Create the privacy@gameoflife.digital mailbox that the privacy notice names, and turn on GitHub Discussions with an Ideas category (Settings, General, Features, Discussions): Pip’s shop and the pilot’s feedback both point there.
+1. **The Founder, with the coding agent**, by 23 December 2026 *(provisional)*: Run the one setup command on the VPS, put the sign-in, bot-check and Pip the Bot keys in /etc/game/game.env, and walk the release checklist on two real phones.
+2. **The Founder**, by 24 December 2026 *(provisional)*: Put the book PDFs on the server after the new release, so that every book link opens.
+3. **The Founder**, by 24 December 2026 *(provisional)*: Create the privacy@gameoflife.digital mailbox that the privacy notice names, and turn on GitHub Discussions with an Ideas category (Settings, General, Features, Discussions): Pip’s shop and the pilot’s feedback both point there.
 
 ## What blocks the way
 
-- The registration of gameoflife.digital is not finished. Blocks stage 07. Owner: The Founder.
-- The VPS is not set up yet, so no site is live. Blocks stage 07. Owner: The Founder.
 - The privacy notice names R.P.T.P and privacy@gameoflife.digital, as the GDPR asks (Article 13), but the mailbox does not exist yet. The owner must create it before launch. Blocks stage 07. Owner: The Founder.
 - GitHub Discussions is off, so the ideas corner that Pip’s shop sends grown-ups to does not exist yet. The owner must switch it on (Settings, General, Features, Discussions); the coding session could not. Blocks stage 07. Owner: The Founder.
 
@@ -204,7 +202,7 @@ The links to Wikipedia explain the symbols. Its articles are shared under CC BY-
 - **Deliverable:** Alpha 0.1 live on 25 December 2026. Alpha 0.2 in January 2027, with what the first players asked for.
 - **Owner:** The Founder (domains, server, keys) and the coding agents (fixes)
 - **Depends on:** 06 🐍 Snake
-- **Waits for:** the registration of gameoflife.digital; the five domains pointing at the VPS; the VPS set up with its one command; the sign-in, bot-check and Pip the Bot keys on the server; the privacy@gameoflife.digital mailbox that the privacy notice names; GitHub Discussions with an Ideas category
+- **Waits for:** the sign-in, bot-check and Pip the Bot keys on the server; the privacy@gameoflife.digital mailbox that the privacy notice names; GitHub Discussions with an Ideas category
 - **Window:** Alpha 0.1 on 25 December 2026; Alpha 0.2 in January 2027 (proposed); to the end of the Year of the Fire Horse, 5 February 2027
 - **Done when:** The five domains open over HTTPS, a game is played and shared from a phone on mobile data, and the first players’ feedback is written down and answered in 0.2.
 - **Evidence:** [`deploy/HOSTINGER.md`](../../deploy/HOSTINGER.md), [`ai/HANDOVER.md`](../../ai/HANDOVER.md)

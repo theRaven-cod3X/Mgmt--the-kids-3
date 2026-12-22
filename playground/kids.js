@@ -19,7 +19,7 @@ const say = (/** @type {string} */ text) => /** @type {{ pipSay?: (t: string) =>
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 $('pip').innerHTML = PIP;
 $('season').textContent = seasonLine();
-mountHelp({ audience: 'kids', here: 'garden' }); // Pip, nearly on Earth, asks for help: a kids' page lists only Pip's own places
+mountHelp({ audience: 'kids', here: 'garden' }); // Pip, just landed, asks for help: a kids' page lists only Pip's own places
 const says = $('says'), play = $('play'), growButton = $('grow'), progress = $('progress');
 const year = yearOf();
 const seeds = fromYear(year?.animal); // this year's animal first
