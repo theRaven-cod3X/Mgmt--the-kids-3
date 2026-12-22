@@ -1785,7 +1785,7 @@ export const words = {
  "Pip is drawing…": "Пип рисует…",
  "Pip answered with {n} squares. After {g} generations you hold {a} and he holds {b}.": "Квадратов в ответе Пипа: {n}. Поколений: {g}. У тебя {a}, у него {b}.",
  "Pip has already made his prophecy. He shows it when the board starts.": "Пип уже сделал своё пророчество. Он покажет его, когда доска оживёт.",
- "One point for a right prophecy, one for holding more squares at the end.": "Одно очко за верное пророчество, одно за большее число квадратов в конце.",
+ "10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.": "10 очков за верное пророчество. Ещё 10 делятся по квадратам в конце. До 5 дополнительных только для тебя: сколько твоей жизни уцелело.",
  "Your squares": "Твои квадраты",
  "Pip’s squares": "Квадраты Пипа",
  "You are ahead so far": "Пока ты впереди",
@@ -1793,5 +1793,8 @@ export const words = {
  "Games against Pip stay on this device and do not count on the leaderboard.": "Игры против Пипа остаются на этом устройстве и не учитываются в таблице лидеров.",
  "Ha! My squares ate yours. Draw again and show me.": "Ха! Мои квадраты съели твои. Рисуй снова и покажи, на что способен твой мир.",
  "Grr. Your squares were stronger. I want a rematch.": "Гр-р. Твои квадраты были сильнее. Хочу реванша.",
- "Even. Neither of us gives up that easily.": "Поровну. Никто из нас так легко не сдаётся."
+ "Even. Neither of us gives up that easily.": "Поровну. Никто из нас так легко не сдаётся.",
+ "Squares at the end": "Квадраты в конце",
+ "Your life that survived": "Твоя уцелевшая жизнь",
+ "I hold more squares, but too much of your life survived. You win.": "У меня больше квадратов, но уцелело слишком много твоей жизни. Победа твоя."
 };

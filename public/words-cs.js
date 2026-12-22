@@ -1785,7 +1785,7 @@ export const words = {
  "Pip is drawing…": "Pip kreslí…",
  "Pip answered with {n} squares. After {g} generations you hold {a} and he holds {b}.": "Počet čtverečků, kterými Pip odpověděl: {n}. Generace: {g}. Ty držíš {a}, on {b}.",
  "Pip has already made his prophecy. He shows it when the board starts.": "Pip už své proroctví má. Ukáže ho, až se deska rozběhne.",
- "One point for a right prophecy, one for holding more squares at the end.": "Jeden bod za správné proroctví, jeden za víc čtverečků na konci.",
+ "10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.": "10 bodů za správné proroctví. O 10 se dělíte podle čtverečků na konci. Až 5 navíc jen pro tebe: kolik z tvého života přežilo.",
  "Your squares": "Tvoje čtverečky",
  "Pip’s squares": "Pipovy čtverečky",
  "You are ahead so far": "Zatím vedeš",
@@ -1793,5 +1793,8 @@ export const words = {
  "Games against Pip stay on this device and do not count on the leaderboard.": "Hry proti Pipovi zůstávají na tomto zařízení a do žebříčku se nepočítají.",
  "Ha! My squares ate yours. Draw again and show me.": "Ha! Moje čtverečky snědly ty tvoje. Nakresli to znovu a ukaž se.",
  "Grr. Your squares were stronger. I want a rematch.": "Grr. Tvoje čtverečky byly silnější. Chci odvetu.",
- "Even. Neither of us gives up that easily.": "Nerozhodně. Ani jeden z nás se tak snadno nevzdá."
+ "Even. Neither of us gives up that easily.": "Nerozhodně. Ani jeden z nás se tak snadno nevzdá.",
+ "Squares at the end": "Čtverečky na konci",
+ "Your life that survived": "Tvůj život, který přežil",
+ "I hold more squares, but too much of your life survived. You win.": "Držím víc čtverečků, ale přežilo příliš mnoho z tvého života. Vyhráváš."
 };

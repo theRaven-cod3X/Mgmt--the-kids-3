@@ -1785,7 +1785,7 @@ export const words = {
  "Pip is drawing…": "Gumuguhit si Pip…",
  "Pip answered with {n} squares. After {g} generations you hold {a} and he holds {b}.": "Sumagot si Pip gamit ang {n} parisukat. Pagkaraan ng {g} henerasyon, {a} ang sa iyo at {b} ang sa kaniya.",
  "Pip has already made his prophecy. He shows it when the board starts.": "May hula na si Pip. Ipapakita niya ito kapag umandar ang board.",
- "One point for a right prophecy, one for holding more squares at the end.": "Isang puntos sa tamang hula, isa sa mas maraming parisukat sa dulo.",
+ "10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.": "10 puntos sa tamang hula. 10 ang hinahati ayon sa mga parisukat sa dulo. Hanggang 5 pa para sa iyo lang: gaano karami sa buhay mo ang natira.",
  "Your squares": "Mga parisukat mo",
  "Pip’s squares": "Mga parisukat ni Pip",
  "You are ahead so far": "Lamang ka sa ngayon",
@@ -1793,5 +1793,8 @@ export const words = {
  "Games against Pip stay on this device and do not count on the leaderboard.": "Nananatili sa device na ito ang mga laro laban kay Pip at hindi binibilang sa leaderboard.",
  "Ha! My squares ate yours. Draw again and show me.": "Ha! Kinain ng mga parisukat ko ang sa iyo. Gumuhit ka ulit at ipakita mo sa akin.",
  "Grr. Your squares were stronger. I want a rematch.": "Grr. Mas malakas ang mga parisukat mo. Gusto ko ng rematch.",
- "Even. Neither of us gives up that easily.": "Patas. Walang madaling sumuko sa ating dalawa."
+ "Even. Neither of us gives up that easily.": "Patas. Walang madaling sumuko sa ating dalawa.",
+ "Squares at the end": "Mga parisukat sa dulo",
+ "Your life that survived": "Buhay mong natira",
+ "I hold more squares, but too much of your life survived. You win.": "Mas marami akong parisukat, pero sobrang dami ng buhay mo ang natira. Panalo ka."
 };

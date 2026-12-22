@@ -1785,7 +1785,7 @@ export const words = {
  "Pip is drawing…": "Pip tegner…",
  "Pip answered with {n} squares. After {g} generations you hold {a} and he holds {b}.": "Felter i Pips svar: {n}. Efter {g} generationer har du {a}, og han har {b}.",
  "Pip has already made his prophecy. He shows it when the board starts.": "Pip har allerede lavet sin profeti. Han viser den, når brættet går i gang.",
- "One point for a right prophecy, one for holding more squares at the end.": "Ét point for en rigtig profeti, ét for flest felter til sidst.",
+ "10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.": "10 point for en rigtig profeti. 10 deles efter felterne til sidst. Op til 5 ekstra kun til dig: hvor meget af dit liv der overlevede.",
  "Your squares": "Dine felter",
  "Pip’s squares": "Pips felter",
  "You are ahead so far": "Du fører indtil videre",
@@ -1793,5 +1793,8 @@ export const words = {
  "Games against Pip stay on this device and do not count on the leaderboard.": "Spil mod Pip bliver på denne enhed og tæller ikke på ranglisten.",
  "Ha! My squares ate yours. Draw again and show me.": "Ha! Mine felter åd dine. Tegn igen og vis mig det.",
  "Grr. Your squares were stronger. I want a rematch.": "Grr. Dine felter var stærkere. Jeg vil have revanche.",
- "Even. Neither of us gives up that easily.": "Lige. Ingen af os giver så let op."
+ "Even. Neither of us gives up that easily.": "Lige. Ingen af os giver så let op.",
+ "Squares at the end": "Felter til sidst",
+ "Your life that survived": "Dit liv, der overlevede",
+ "I hold more squares, but too much of your life survived. You win.": "Jeg har flere felter, men for meget af dit liv overlevede. Du vinder."
 };

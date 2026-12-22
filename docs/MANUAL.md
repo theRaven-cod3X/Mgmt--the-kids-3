@@ -158,7 +158,12 @@ Pip is the opponent of the main game, and he draws on the same grid as you.
 - **Your squares** keep your favourite colour. Their block style (a dot, ring, diamond, cross, stripe or bars) changes with every match. Pip's squares are always orange ghosts.
 - **Each drawing round:** when you press *Wake it up*, Pip adds his squares to the empty ones. He never uses more than you did. Then both colours run together. Change your drawing and he answers again.
 - **The prophecies:** Pip makes his before you make yours, and shows it when the board starts. You may both say the same.
-- **The points:** one for a right prophecy, one for holding more squares when the board stops. Equal points are a draw.
+- **The points:** there are three ways to score.
+  - *Prophecy:* 10 points for each of you who is right.
+  - *Squares at the end:* 10 points shared out by how many squares each of you holds.
+  - *Your life that survived:* up to 5 points for you alone. If you hold as many squares as you drew, you get all 5; half as many gives you half. So you can beat Pip although he holds more squares.
+
+  The most points win, and equal points are a draw.
 - **How he thinks:** he compares six ideas and looks four generations ahead. He learns nothing about you. Colour never changes which squares live or die.
 
 Matches against Pip stay on this device. They cannot be shared and do not count on the leaderboard.

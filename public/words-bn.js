@@ -1785,7 +1785,7 @@ export const words = {
  "Pip is drawing…": "Pip আঁকছে…",
  "Pip answered with {n} squares. After {g} generations you hold {a} and he holds {b}.": "Pip {n}টি ঘর দিয়ে জবাব দিয়েছে। {g} প্রজন্ম পরে তোমার {a}টি, তার {b}টি।",
  "Pip has already made his prophecy. He shows it when the board starts.": "Pip আগেই তার ভবিষ্যদ্বাণী করে ফেলেছে। বোর্ড চলতে শুরু করলে সে তা দেখাবে।",
- "One point for a right prophecy, one for holding more squares at the end.": "সঠিক ভবিষ্যদ্বাণীর জন্য এক পয়েন্ট, শেষে বেশি ঘর থাকলে এক পয়েন্ট।",
+ "10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.": "সঠিক ভবিষ্যদ্বাণীর জন্য 10 পয়েন্ট। শেষের ঘর অনুযায়ী 10 পয়েন্ট ভাগ হয়। শুধু তোমার জন্য আরও 5 পর্যন্ত: তোমার কতটা জীবন টিকে আছে।",
  "Your squares": "তোমার ঘর",
  "Pip’s squares": "Pip-এর ঘর",
  "You are ahead so far": "এখন পর্যন্ত তুমি এগিয়ে",
@@ -1793,5 +1793,8 @@ export const words = {
  "Games against Pip stay on this device and do not count on the leaderboard.": "Pip-এর বিরুদ্ধে খেলা এই ডিভাইসেই থাকে, লিডারবোর্ডে গোনা হয় না।",
  "Ha! My squares ate yours. Draw again and show me.": "হা! আমার ঘর তোমার ঘরগুলো খেয়ে ফেলেছে। আবার এঁকে দেখাও।",
  "Grr. Your squares were stronger. I want a rematch.": "গর্‌র। তোমার ঘরগুলো বেশি শক্তিশালী ছিল। আমি আবার খেলতে চাই।",
- "Even. Neither of us gives up that easily.": "সমান সমান। আমরা কেউই এত সহজে হার মানি না।"
+ "Even. Neither of us gives up that easily.": "সমান সমান। আমরা কেউই এত সহজে হার মানি না।",
+ "Squares at the end": "শেষের ঘর",
+ "Your life that survived": "তোমার টিকে থাকা জীবন",
+ "I hold more squares, but too much of your life survived. You win.": "আমার ঘর বেশি, কিন্তু তোমার জীবনের অনেকটাই টিকে গেছে। তুমি জিতেছ।"
 };

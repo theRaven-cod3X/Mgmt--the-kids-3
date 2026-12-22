@@ -1785,7 +1785,7 @@ export const words = {
  "Pip is drawing…": "Pip이 그리는 중…",
  "Pip answered with {n} squares. After {g} generations you hold {a} and he holds {b}.": "Pip이 {n}칸으로 답했어요. {g}세대 뒤 나는 {a}칸, Pip은 {b}칸이에요.",
  "Pip has already made his prophecy. He shows it when the board starts.": "Pip은 이미 예언을 마쳤어요. 보드가 움직이면 보여 줘요.",
- "One point for a right prophecy, one for holding more squares at the end.": "예언이 맞으면 1점, 마지막에 칸이 더 많으면 1점.",
+ "10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.": "예언이 맞으면 10점. 10점은 마지막 칸 수에 따라 나눠요. 나에게만 최대 5점 더: 내 생명이 얼마나 살아남았는지에 따라요.",
  "Your squares": "내 칸",
  "Pip’s squares": "Pip의 칸",
  "You are ahead so far": "지금은 내가 앞서요",
@@ -1793,5 +1793,8 @@ export const words = {
  "Games against Pip stay on this device and do not count on the leaderboard.": "Pip과의 게임은 이 기기에만 남고 순위표에는 반영되지 않아요.",
  "Ha! My squares ate yours. Draw again and show me.": "하! 내 칸이 네 칸을 먹어 버렸어. 다시 그려서 보여 줘.",
  "Grr. Your squares were stronger. I want a rematch.": "으으. 네 칸이 더 강했어. 다시 겨루자.",
- "Even. Neither of us gives up that easily.": "비겼네. 우리 둘 다 쉽게 포기하지 않지."
+ "Even. Neither of us gives up that easily.": "비겼네. 우리 둘 다 쉽게 포기하지 않지.",
+ "Squares at the end": "마지막 칸",
+ "Your life that survived": "살아남은 내 생명",
+ "I hold more squares, but too much of your life survived. You win.": "칸은 내가 더 많지만 네 생명이 너무 많이 살아남았어. 네가 이겼어."
 };

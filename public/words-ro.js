@@ -1785,7 +1785,7 @@ export const words = {
  "Pip is drawing…": "Pip desenează…",
  "Pip answered with {n} squares. After {g} generations you hold {a} and he holds {b}.": "Pătrate în răspunsul lui Pip: {n}. După {g} generații, tu ai {a}, iar el {b}.",
  "Pip has already made his prophecy. He shows it when the board starts.": "Pip și-a făcut deja profeția. O arată când pornește tabla.",
- "One point for a right prophecy, one for holding more squares at the end.": "Un punct pentru o profeție corectă, unul pentru mai multe pătrate la final.",
+ "10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.": "10 puncte pentru o profeție corectă. 10 se împart după pătratele de la final. Până la 5 în plus doar pentru tine: cât din viața ta a supraviețuit.",
  "Your squares": "Pătratele tale",
  "Pip’s squares": "Pătratele lui Pip",
  "You are ahead so far": "Deocamdată conduci",
@@ -1793,5 +1793,8 @@ export const words = {
  "Games against Pip stay on this device and do not count on the leaderboard.": "Jocurile împotriva lui Pip rămân pe acest dispozitiv și nu contează în clasament.",
  "Ha! My squares ate yours. Draw again and show me.": "Ha! Pătratele mele le-au mâncat pe ale tale. Mai desenează o dată și arată-mi.",
  "Grr. Your squares were stronger. I want a rematch.": "Grr. Pătratele tale au fost mai puternice. Vreau revanșa.",
- "Even. Neither of us gives up that easily.": "Egalitate. Niciunul dintre noi nu se dă bătut așa ușor."
+ "Even. Neither of us gives up that easily.": "Egalitate. Niciunul dintre noi nu se dă bătut așa ușor.",
+ "Squares at the end": "Pătrate la final",
+ "Your life that survived": "Viața ta care a supraviețuit",
+ "I hold more squares, but too much of your life survived. You win.": "Am mai multe pătrate, dar a supraviețuit prea mult din viața ta. Câștigi."
 };

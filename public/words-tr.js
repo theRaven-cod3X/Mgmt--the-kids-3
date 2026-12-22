@@ -1785,7 +1785,7 @@ export const words = {
  "Pip is drawing…": "Pip çiziyor…",
  "Pip answered with {n} squares. After {g} generations you hold {a} and he holds {b}.": "Pip {n} kareyle karşılık verdi. {g} nesil sonra sende {a}, onda {b} kare var.",
  "Pip has already made his prophecy. He shows it when the board starts.": "Pip kehanetini çoktan yaptı. Tahta başlayınca gösterecek.",
- "One point for a right prophecy, one for holding more squares at the end.": "Doğru kehanete bir puan, sonda daha çok kareye bir puan.",
+ "10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.": "Doğru kehanete 10 puan. 10 puan sondaki karelere göre paylaşılır. Yalnızca sana en çok 5 puan daha: yaşamının ne kadarı hayatta kaldı.",
  "Your squares": "Senin karelerin",
  "Pip’s squares": "Pip’in kareleri",
  "You are ahead so far": "Şimdilik öndesin",
@@ -1793,5 +1793,8 @@ export const words = {
  "Games against Pip stay on this device and do not count on the leaderboard.": "Pip’e karşı oyunlar bu cihazda kalır ve lider tablosuna sayılmaz.",
  "Ha! My squares ate yours. Draw again and show me.": "Ha! Karelerim seninkileri yedi. Yeniden çiz de görelim.",
  "Grr. Your squares were stronger. I want a rematch.": "Grr. Senin karelerin daha güçlüydü. Rövanş istiyorum.",
- "Even. Neither of us gives up that easily.": "Eşitiz. İkimiz de o kadar kolay pes etmeyiz."
+ "Even. Neither of us gives up that easily.": "Eşitiz. İkimiz de o kadar kolay pes etmeyiz.",
+ "Squares at the end": "Sondaki kareler",
+ "Your life that survived": "Hayatta kalan yaşamın",
+ "I hold more squares, but too much of your life survived. You win.": "Benim karem daha çok ama yaşamının çok fazlası hayatta kaldı. Sen kazandın."
 };

@@ -1785,7 +1785,7 @@ export const words = {
  "Pip is drawing…": "Ο Pip ζωγραφίζει…",
  "Pip answered with {n} squares. After {g} generations you hold {a} and he holds {b}.": "Τετράγωνα στην απάντηση του Pip: {n}. Μετά από {g} γενιές έχεις {a} κι εκείνος {b}.",
  "Pip has already made his prophecy. He shows it when the board starts.": "Ο Pip έχει ήδη κάνει την προφητεία του. Τη δείχνει όταν ξεκινήσει ο πίνακας.",
- "One point for a right prophecy, one for holding more squares at the end.": "Ένας πόντος για σωστή προφητεία, ένας για περισσότερα τετράγωνα στο τέλος.",
+ "10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.": "10 πόντοι για σωστή προφητεία. 10 μοιράζονται ανάλογα με τα τετράγωνα στο τέλος. Έως 5 ακόμη μόνο για σένα: πόση από τη ζωή σου επέζησε.",
  "Your squares": "Τα τετράγωνά σου",
  "Pip’s squares": "Τετράγωνα του Pip",
  "You are ahead so far": "Προς το παρόν προηγείσαι",
@@ -1793,5 +1793,8 @@ export const words = {
  "Games against Pip stay on this device and do not count on the leaderboard.": "Τα παιχνίδια με τον Pip μένουν σε αυτή τη συσκευή και δεν μετρούν στην κατάταξη.",
  "Ha! My squares ate yours. Draw again and show me.": "Χα! Τα τετράγωνά μου έφαγαν τα δικά σου. Ζωγράφισε ξανά και δείξε μου.",
  "Grr. Your squares were stronger. I want a rematch.": "Γκρρ. Τα τετράγωνά σου ήταν πιο δυνατά. Θέλω ρεβάνς.",
- "Even. Neither of us gives up that easily.": "Ισοπαλία. Κανείς μας δεν τα παρατάει τόσο εύκολα."
+ "Even. Neither of us gives up that easily.": "Ισοπαλία. Κανείς μας δεν τα παρατάει τόσο εύκολα.",
+ "Squares at the end": "Τετράγωνα στο τέλος",
+ "Your life that survived": "Η ζωή σου που επέζησε",
+ "I hold more squares, but too much of your life survived. You win.": "Έχω περισσότερα τετράγωνα, αλλά επέζησε πολλή από τη ζωή σου. Κερδίζεις."
 };

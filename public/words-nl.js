@@ -1785,7 +1785,7 @@ export const words = {
  "Pip is drawing…": "Pip tekent…",
  "Pip answered with {n} squares. After {g} generations you hold {a} and he holds {b}.": "Vakjes in Pips antwoord: {n}. Na {g} generaties heb jij er {a} en hij {b}.",
  "Pip has already made his prophecy. He shows it when the board starts.": "Pip heeft zijn voorspelling al gedaan. Hij laat haar zien als het bord start.",
- "One point for a right prophecy, one for holding more squares at the end.": "Eén punt voor een juiste voorspelling, één voor meer vakjes aan het eind.",
+ "10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.": "10 punten voor een juiste voorspelling. 10 worden verdeeld naar de vakjes aan het eind. Tot 5 extra alleen voor jou: hoeveel van jouw leven het overleefde.",
  "Your squares": "Jouw vakjes",
  "Pip’s squares": "Pips vakjes",
  "You are ahead so far": "Je staat voor",
@@ -1793,5 +1793,8 @@ export const words = {
  "Games against Pip stay on this device and do not count on the leaderboard.": "Spellen tegen Pip blijven op dit apparaat en tellen niet mee voor de ranglijst.",
  "Ha! My squares ate yours. Draw again and show me.": "Ha! Mijn vakjes hebben die van jou opgegeten. Teken opnieuw en laat maar zien.",
  "Grr. Your squares were stronger. I want a rematch.": "Grr. Jouw vakjes waren sterker. Ik wil een revanche.",
- "Even. Neither of us gives up that easily.": "Gelijk. Zo makkelijk geven we het geen van beiden op."
+ "Even. Neither of us gives up that easily.": "Gelijk. Zo makkelijk geven we het geen van beiden op.",
+ "Squares at the end": "Vakjes aan het eind",
+ "Your life that survived": "Jouw leven dat overleefde",
+ "I hold more squares, but too much of your life survived. You win.": "Ik heb meer vakjes, maar te veel van jouw leven heeft het overleefd. Jij wint."
 };

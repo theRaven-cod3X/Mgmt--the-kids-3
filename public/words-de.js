@@ -1785,7 +1785,7 @@ export const words = {
  "Pip is drawing…": "Pip zeichnet…",
  "Pip answered with {n} squares. After {g} generations you hold {a} and he holds {b}.": "Quadrate in Pips Antwort: {n}. Nach {g} Generationen hältst du {a} und er {b}.",
  "Pip has already made his prophecy. He shows it when the board starts.": "Pip hat seine Prophezeiung schon gemacht. Er zeigt sie, wenn das Brett startet.",
- "One point for a right prophecy, one for holding more squares at the end.": "Ein Punkt für die richtige Prophezeiung, einer für mehr Quadrate am Ende.",
+ "10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.": "10 Punkte für die richtige Prophezeiung. 10 werden nach den Quadraten am Ende aufgeteilt. Bis zu 5 extra nur für dich: wie viel von deinem Leben überlebt hat.",
  "Your squares": "Deine Quadrate",
  "Pip’s squares": "Pips Quadrate",
  "You are ahead so far": "Bisher liegst du vorn",
@@ -1793,5 +1793,8 @@ export const words = {
  "Games against Pip stay on this device and do not count on the leaderboard.": "Spiele gegen Pip bleiben auf diesem Gerät und zählen nicht für die Bestenliste.",
  "Ha! My squares ate yours. Draw again and show me.": "Ha! Meine Quadrate haben deine gefressen. Zeichne noch mal und zeig’s mir.",
  "Grr. Your squares were stronger. I want a rematch.": "Grr. Deine Quadrate waren stärker. Ich will eine Revanche.",
- "Even. Neither of us gives up that easily.": "Gleichstand. So leicht gibt keiner von uns auf."
+ "Even. Neither of us gives up that easily.": "Gleichstand. So leicht gibt keiner von uns auf.",
+ "Squares at the end": "Quadrate am Ende",
+ "Your life that survived": "Dein Leben, das überlebt hat",
+ "I hold more squares, but too much of your life survived. You win.": "Ich halte mehr Quadrate, aber zu viel von deinem Leben hat überlebt. Du gewinnst."
 };

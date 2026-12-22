@@ -1785,7 +1785,7 @@ export const words = {
  "Pip is drawing…": "Pip rajzol…",
  "Pip answered with {n} squares. After {g} generations you hold {a} and he holds {b}.": "Pip {n} négyzettel válaszolt. {g} generáció után nálad {a}, nála {b} van.",
  "Pip has already made his prophecy. He shows it when the board starts.": "Pip már megtette a jóslatát. Akkor mutatja meg, amikor a tábla elindul.",
- "One point for a right prophecy, one for holding more squares at the end.": "Egy pont a helyes jóslatért, egy pont a végén a több négyzetért.",
+ "10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.": "10 pont a helyes jóslatért. 10 pont a végén maradt négyzetek arányában oszlik meg. Legfeljebb 5 további csak neked: mennyi élt túl az életedből.",
  "Your squares": "A te négyzeteid",
  "Pip’s squares": "Pip négyzetei",
  "You are ahead so far": "Egyelőre te vezetsz",
@@ -1793,5 +1793,8 @@ export const words = {
  "Games against Pip stay on this device and do not count on the leaderboard.": "A Pip elleni játékok ezen az eszközön maradnak, és nem számítanak a ranglistán.",
  "Ha! My squares ate yours. Draw again and show me.": "Ha! A négyzeteim megették a tieidet. Rajzolj újra, és mutasd meg.",
  "Grr. Your squares were stronger. I want a rematch.": "Grr. A te négyzeteid erősebbek voltak. Visszavágót akarok.",
- "Even. Neither of us gives up that easily.": "Döntetlen. Egyikünk sem adja fel ilyen könnyen."
+ "Even. Neither of us gives up that easily.": "Döntetlen. Egyikünk sem adja fel ilyen könnyen.",
+ "Squares at the end": "Négyzetek a végén",
+ "Your life that survived": "Az életed, ami túlélte",
+ "I hold more squares, but too much of your life survived. You win.": "Nekem több négyzetem van, de túl sok élt túl a te életedből. Te nyersz."
 };

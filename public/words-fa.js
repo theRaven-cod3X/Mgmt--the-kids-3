@@ -1785,7 +1785,7 @@ export const words = {
  "Pip is drawing…": "Pip دارد می‌کشد…",
  "Pip answered with {n} squares. After {g} generations you hold {a} and he holds {b}.": "Pip با {n} خانه جواب داد. بعد از {g} نسل، تو {a} خانه داری و او {b} خانه.",
  "Pip has already made his prophecy. He shows it when the board starts.": "Pip پیشگویی‌اش را کرده است. وقتی صفحه راه بیفتد آن را نشان می‌دهد.",
- "One point for a right prophecy, one for holding more squares at the end.": "یک امتیاز برای پیشگویی درست، یکی برای خانه‌های بیشتر در پایان.",
+ "10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.": "10 امتیاز برای پیشگویی درست. 10 امتیاز بر اساس خانه‌های پایانی تقسیم می‌شود. تا 5 امتیاز بیشتر فقط برای تو: چقدر از زندگی‌ات زنده ماند.",
  "Your squares": "خانه‌های تو",
  "Pip’s squares": "خانه‌های Pip",
  "You are ahead so far": "فعلاً تو جلویی",
@@ -1793,5 +1793,8 @@ export const words = {
  "Games against Pip stay on this device and do not count on the leaderboard.": "بازی‌های مقابل Pip روی همین دستگاه می‌مانند و در جدول امتیازات حساب نمی‌شوند.",
  "Ha! My squares ate yours. Draw again and show me.": "ها! خانه‌های من مال تو را خوردند. دوباره بکش و نشانم بده.",
  "Grr. Your squares were stronger. I want a rematch.": "غرر. خانه‌های تو قوی‌تر بودند. بازی برگشت می‌خواهم.",
- "Even. Neither of us gives up that easily.": "مساوی شدیم. هیچ‌کدام از ما به این راحتی تسلیم نمی‌شود."
+ "Even. Neither of us gives up that easily.": "مساوی شدیم. هیچ‌کدام از ما به این راحتی تسلیم نمی‌شود.",
+ "Squares at the end": "خانه‌های پایانی",
+ "Your life that survived": "زندگی زنده‌ماندهٔ تو",
+ "I hold more squares, but too much of your life survived. You win.": "خانه‌های من بیشترند، اما زیادی از زندگی تو زنده ماند. تو بردی."
 };

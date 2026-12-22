@@ -1785,7 +1785,7 @@ export const words = {
  "Pip is drawing…": "Pip 正在画……",
  "Pip answered with {n} squares. After {g} generations you hold {a} and he holds {b}.": "Pip 用 {n} 个方格回应。{g} 代之后，你有 {a} 个，他有 {b} 个。",
  "Pip has already made his prophecy. He shows it when the board starts.": "Pip 已经做好预言。棋盘开始运行时他会公布。",
- "One point for a right prophecy, one for holding more squares at the end.": "预言正确得一分，最后方格更多得一分。",
+ "10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.": "预言正确得 10 分。另外 10 分按最后的方格数分配。还有最多 5 分只属于你：看你的生命存活了多少。",
  "Your squares": "你的方格",
  "Pip’s squares": "Pip 的方格",
  "You are ahead so far": "目前你领先",
@@ -1793,5 +1793,8 @@ export const words = {
  "Games against Pip stay on this device and do not count on the leaderboard.": "与 Pip 的对局只保存在这台设备上，不计入排行榜。",
  "Ha! My squares ate yours. Draw again and show me.": "哈！我的方格吃掉了你的。再画一次，让我看看你的本事。",
  "Grr. Your squares were stronger. I want a rematch.": "哼。你的方格更强。我要再比一场。",
- "Even. Neither of us gives up that easily.": "打平了。我们谁也不会轻易认输。"
+ "Even. Neither of us gives up that easily.": "打平了。我们谁也不会轻易认输。",
+ "Squares at the end": "最后的方格",
+ "Your life that survived": "你存活下来的生命",
+ "I hold more squares, but too much of your life survived. You win.": "我的方格更多，但你的生命存活得太多了。你赢了。"
 };

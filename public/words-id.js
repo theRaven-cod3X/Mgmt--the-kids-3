@@ -1785,7 +1785,7 @@ export const words = {
  "Pip is drawing…": "Pip sedang menggambar…",
  "Pip answered with {n} squares. After {g} generations you hold {a} and he holds {b}.": "Pip menjawab dengan {n} kotak. Setelah {g} generasi, kamu punya {a} dan dia punya {b}.",
  "Pip has already made his prophecy. He shows it when the board starts.": "Pip sudah membuat ramalannya. Dia menunjukkannya saat papan mulai berjalan.",
- "One point for a right prophecy, one for holding more squares at the end.": "Satu poin untuk ramalan yang benar, satu poin untuk kotak terbanyak di akhir.",
+ "10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.": "10 poin untuk ramalan yang benar. 10 dibagi menurut kotak di akhir. Hingga 5 lagi khusus untukmu: seberapa banyak kehidupanmu yang bertahan.",
  "Your squares": "Kotakmu",
  "Pip’s squares": "Kotak Pip",
  "You are ahead so far": "Sejauh ini kamu unggul",
@@ -1793,5 +1793,8 @@ export const words = {
  "Games against Pip stay on this device and do not count on the leaderboard.": "Permainan melawan Pip tetap di perangkat ini dan tidak dihitung di papan peringkat.",
  "Ha! My squares ate yours. Draw again and show me.": "Ha! Kotakku memakan kotakmu. Gambar lagi dan tunjukkan padaku.",
  "Grr. Your squares were stronger. I want a rematch.": "Grr. Kotakmu lebih kuat. Aku mau tanding ulang.",
- "Even. Neither of us gives up that easily.": "Seri. Kita berdua tidak mudah menyerah."
+ "Even. Neither of us gives up that easily.": "Seri. Kita berdua tidak mudah menyerah.",
+ "Squares at the end": "Kotak di akhir",
+ "Your life that survived": "Kehidupanmu yang bertahan",
+ "I hold more squares, but too much of your life survived. You win.": "Kotakku lebih banyak, tapi terlalu banyak kehidupanmu yang bertahan. Kamu menang."
 };

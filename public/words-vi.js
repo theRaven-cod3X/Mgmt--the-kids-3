@@ -1785,7 +1785,7 @@ export const words = {
  "Pip is drawing…": "Pip đang vẽ…",
  "Pip answered with {n} squares. After {g} generations you hold {a} and he holds {b}.": "Pip đáp lại bằng {n} ô. Sau {g} thế hệ, bạn giữ {a} ô và Pip giữ {b} ô.",
  "Pip has already made his prophecy. He shows it when the board starts.": "Pip đã có lời tiên tri. Cậu ấy sẽ cho xem khi bảng bắt đầu chạy.",
- "One point for a right prophecy, one for holding more squares at the end.": "Một điểm cho lời tiên tri đúng, một điểm cho ai giữ nhiều ô hơn lúc kết thúc.",
+ "10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.": "10 điểm cho lời tiên tri đúng. 10 điểm chia theo số ô lúc kết thúc. Thêm tối đa 5 điểm chỉ dành cho bạn: bao nhiêu sự sống của bạn còn sót lại.",
  "Your squares": "Ô của bạn",
  "Pip’s squares": "Ô của Pip",
  "You are ahead so far": "Bạn đang dẫn trước",
@@ -1793,5 +1793,8 @@ export const words = {
  "Games against Pip stay on this device and do not count on the leaderboard.": "Các ván đấu với Pip chỉ lưu trên thiết bị này và không tính vào bảng xếp hạng.",
  "Ha! My squares ate yours. Draw again and show me.": "Ha! Ô của tớ ăn hết ô của cậu rồi. Vẽ lại cho tớ xem nào.",
  "Grr. Your squares were stronger. I want a rematch.": "Grr. Ô của cậu mạnh hơn. Tớ muốn đấu lại.",
- "Even. Neither of us gives up that easily.": "Hòa nhau. Không ai trong chúng ta dễ dàng bỏ cuộc."
+ "Even. Neither of us gives up that easily.": "Hòa nhau. Không ai trong chúng ta dễ dàng bỏ cuộc.",
+ "Squares at the end": "Số ô lúc kết thúc",
+ "Your life that survived": "Sự sống của bạn còn sót lại",
+ "I hold more squares, but too much of your life survived. You win.": "Tớ có nhiều ô hơn, nhưng quá nhiều sự sống của cậu còn sót lại. Cậu thắng."
 };

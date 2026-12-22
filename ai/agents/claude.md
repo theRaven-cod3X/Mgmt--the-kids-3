@@ -340,3 +340,4 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - `public/i18n.js` is still the only place to edit the game's sentences, but browsers no longer download it. Run `node scripts/language-files.mjs` after a change (a test checks it); pages import `t` and `plain` from `speak.js`.
 - `loadLanguage()` must finish before `setLanguage()`; menus use `switchLanguage()`. The film's last chapter and Pip's own questions need every language at once, so they read the small `spoken.js`.
 - The offline copy keeps only languages that were used on the device. Offline, a language never used before cannot be chosen.
+- 22 Dec: the owner asked for a third way to win, so Pip can be beaten although his life survives. `matchResult` now adds up 10 for the prophecy, 10 shared by the squares at the end, and up to 5 for the player alone by the share of their drawn squares that is left. Matches saved before keep the winner they were saved with.

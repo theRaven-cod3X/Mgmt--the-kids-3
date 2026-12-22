@@ -1785,7 +1785,7 @@ export const words = {
  "Pip is drawing…": "Піп малює…",
  "Pip answered with {n} squares. After {g} generations you hold {a} and he holds {b}.": "Квадратів у відповіді Піпа: {n}. Поколінь: {g}. У тебе {a}, у нього {b}.",
  "Pip has already made his prophecy. He shows it when the board starts.": "Піп уже зробив своє пророцтво. Він покаже його, коли дошка оживе.",
- "One point for a right prophecy, one for holding more squares at the end.": "Одне очко за правильне пророцтво, одне за більшу кількість квадратів наприкінці.",
+ "10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.": "10 очок за правильне пророцтво. Ще 10 діляться за квадратами наприкінці. До 5 додаткових лише для тебе: скільки твого життя вціліло.",
  "Your squares": "Твої квадрати",
  "Pip’s squares": "Квадрати Піпа",
  "You are ahead so far": "Поки що ти попереду",
@@ -1793,5 +1793,8 @@ export const words = {
  "Games against Pip stay on this device and do not count on the leaderboard.": "Ігри проти Піпа залишаються на цьому пристрої й не враховуються в таблиці лідерів.",
  "Ha! My squares ate yours. Draw again and show me.": "Ха! Мої квадрати з’їли твої. Малюй знову й покажи, на що здатен твій світ.",
  "Grr. Your squares were stronger. I want a rematch.": "Гр-р. Твої квадрати були сильніші. Хочу реваншу.",
- "Even. Neither of us gives up that easily.": "Порівну. Ніхто з нас так легко не здається."
+ "Even. Neither of us gives up that easily.": "Порівну. Ніхто з нас так легко не здається.",
+ "Squares at the end": "Квадрати наприкінці",
+ "Your life that survived": "Твоє життя, що вціліло",
+ "I hold more squares, but too much of your life survived. You win.": "У мене більше квадратів, але вціліло забагато твого життя. Перемога твоя."
 };

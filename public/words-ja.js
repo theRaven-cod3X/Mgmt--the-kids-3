@@ -1785,7 +1785,7 @@ export const words = {
  "Pip is drawing…": "Pip が描いています…",
  "Pip answered with {n} squares. After {g} generations you hold {a} and he holds {b}.": "Pip は {n} マスで応えました。{g} 世代後、あなたは {a} マス、Pip は {b} マスです。",
  "Pip has already made his prophecy. He shows it when the board starts.": "Pip はもう予言を決めました。盤が動き出すと見せてくれます。",
- "One point for a right prophecy, one for holding more squares at the end.": "予言が当たれば 1 点、最後にマスが多ければ 1 点。",
+ "10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.": "予言が当たれば 10 点。最後のマスの数に応じて 10 点を分け合います。さらにあなただけに最大 5 点：あなたの命がどれだけ生き残ったか。",
  "Your squares": "あなたのマス",
  "Pip’s squares": "Pip のマス",
  "You are ahead so far": "今のところあなたがリード",
@@ -1793,5 +1793,8 @@ export const words = {
  "Games against Pip stay on this device and do not count on the leaderboard.": "Pip との対戦はこの端末にだけ残り、ランキングには入りません。",
  "Ha! My squares ate yours. Draw again and show me.": "はっ！ぼくのマスがきみのマスを食べちゃった。もう一度描いてみせてよ。",
  "Grr. Your squares were stronger. I want a rematch.": "ぐぬぬ。きみのマスのほうが強かった。再戦だ。",
- "Even. Neither of us gives up that easily.": "互角だね。どっちもそう簡単にはあきらめない。"
+ "Even. Neither of us gives up that easily.": "互角だね。どっちもそう簡単にはあきらめない。",
+ "Squares at the end": "最後のマス",
+ "Your life that survived": "生き残ったあなたの命",
+ "I hold more squares, but too much of your life survived. You win.": "マスはぼくのほうが多いけど、きみの命が生き残りすぎた。きみの勝ち。"
 };

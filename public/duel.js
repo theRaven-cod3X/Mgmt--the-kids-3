@@ -1,6 +1,7 @@
 // The match against Pip on the drawing board. In each drawing round Pip answers the player's squares with his own, on
 // the same grid: never more than the player used, in his own colour. Then he makes his own prophecy, before he can
-// know the player's. Two points are played for: a right prophecy, and holding more squares when the world ends.
+// know the player's. Points come from the prophecy, the squares at the end and how much of the player's
+// own life survived.
 //
 // Pip is a deliberately simple opponent. He tries a few places for his squares, looks a few generations ahead and keeps
 // the best one. He has no memory and learns nothing about anyone. Colour never changes who lives or dies (life.js).
@@ -16,8 +17,8 @@ import { fromDigits, place, step } from './life.js';
  * @property {Uint8Array} big his squares on the 16 × 16 board
  * @property {Guess | null} guess his prophecy, made before the player's
  */
-/** @typedef {{ prophecy: boolean, squares: number, points: number }} Side */
-/** @typedef {{ you: Side, pip: Side, won: boolean | null }} Match won: true for the player, false for Pip, null for a draw */
+/** @typedef {{ squares: number, prophecy: number, share: number, points: number }} Side points for the prophecy and for the squares, and their sum */
+/** @typedef {{ you: Side, pip: Side, survived: number, bonus: number, won: boolean | null }} Match won: true for the player, false for Pip, null for a draw */
 /** What a finished match keeps on the device. @typedef {{ small: string, big: string, guess: Guess, mark: number, won: boolean | null }} FoeRecord */
 
 export const PIP_NAME = 'Pip';
@@ -105,16 +106,33 @@ export function pipProphecy(board) {
   return now.filter(Boolean).length > 8 ? 'lives' : 'dies';
 }
 
+export const PROPHECY_POINTS = 10, SQUARE_POINTS = 10, SURVIVAL_POINTS = 5;
+/** How much of the player's life is left, in percent of the squares they drew; more than 100 when it grew. @param {number} left @param {number} drawn */
+export const survival = (left, drawn) => (drawn ? Math.round((left / drawn) * 100) : 0);
+
 /**
- * Who won: one point for a right prophecy, one for holding more squares at the end.
- * @param {{ board: Cells, alive: boolean | null }} run a finished world
- * @param {Guess} guess @param {Guess} his @param {number} color @returns {Match}
+ * The points for the squares: ten shared out by what each side holds, and up to five for the player alone, by how much
+ * of their own life survived. So the player can win although Pip's life survives too.
+ * @param {Cells} board @param {number} color @param {number} drawn how many squares the player drew
  */
-export function matchResult(run, guess, his, color) {
-  const truth = run.alive ? 'lives' : 'dies', mine = held(run.board, color), theirs = held(run.board, PIP_CELL);
-  const you = { prophecy: guess === truth, squares: mine, points: Number(guess === truth) + Number(mine > theirs) };
-  const pip = { prophecy: his === truth, squares: theirs, points: Number(his === truth) + Number(theirs > mine) };
-  return { you, pip, won: you.points === pip.points ? null : you.points > pip.points };
+export function squarePoints(board, color, drawn) {
+  const mine = held(board, color), theirs = held(board, PIP_CELL), all = mine + theirs;
+  const share = all ? Math.round((SQUARE_POINTS * mine) / all) : 0;
+  const survived = survival(mine, drawn);
+  return { mine, theirs, survived, share, hisShare: all ? SQUARE_POINTS - share : 0, bonus: Math.round((SURVIVAL_POINTS * Math.min(100, survived)) / 100) };
+}
+
+/**
+ * Who won: the prophecy, the squares at the end and the player's survival, added up.
+ * @param {{ board: Cells, alive: boolean | null }} run a finished world
+ * @param {Guess} guess @param {Guess} his @param {number} color @param {number} drawn how many squares the player drew @returns {Match}
+ */
+export function matchResult(run, guess, his, color, drawn) {
+  const truth = run.alive ? 'lives' : 'dies', s = squarePoints(run.board, color, drawn);
+  const right = guess === truth ? PROPHECY_POINTS : 0, hisRight = his === truth ? PROPHECY_POINTS : 0;
+  const you = { squares: s.mine, prophecy: right, share: s.share, points: right + s.share + s.bonus };
+  const pip = { squares: s.theirs, prophecy: hisRight, share: s.hisShare, points: hisRight + s.hisShare };
+  return { you, pip, survived: s.survived, bonus: s.bonus, won: you.points === pip.points ? null : you.points > pip.points };
 }
 
 /** The start of a match kept on this device; null when its record is damaged. @param {string} small @param {string} big @param {unknown} foe @param {number} color */

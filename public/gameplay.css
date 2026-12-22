@@ -214,9 +214,17 @@
 .match-sides .side { display: flex; align-items: center; gap: 8px; }
 .match-sides strong { font-family: 'Fredoka', sans-serif; font-size: 22px; font-variant-numeric: tabular-nums; min-width: 2ch; }
 /* The sample beside each count: one square, not a board. */
-#view.view-play .match-sides .side-key { display: block; flex: none; width: 26px; height: 26px; padding: 0; border: 0; background: none; box-shadow: none; }
-.match-sides .side-key .cell { display: block; width: 100%; height: 100%; }
+#view.view-play :is(.match-sides, .match-points) .side-key { display: block; flex: none; width: 26px; height: 26px; padding: 0; border: 0; background: none; box-shadow: none; }
+:is(.match-sides, .match-points) .side-key .cell { display: block; width: 100%; height: 100%; }
 @media (forced-colors: active) { #view.view-play .duel .cell.on.c4 { background-color: Mark; forced-color-adjust: none; } }
 /* Four opponents on a wide screen: one row, or two by two. */
 @media (min-width: 720px) { .view-play .picks.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1000px) { .view-play .picks.wide { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 1120px; } }
+/* Where the points of a match came from. */
+.match-points { width: 100%; max-width: 480px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.match-points :is(th, td) { padding: 8px 6px; border-top: 1px solid var(--line); text-align: center; }
+.match-points thead :is(th, td) { border-top: 0; }
+.match-points tbody th { text-align: start; font-weight: 600; }
+.match-points small { display: inline-block; margin-inline-start: 6px; color: var(--soft); font-weight: 400; unicode-bidi: isolate; white-space: nowrap; }
+.match-points tbody td { font-family: 'Fredoka', sans-serif; font-size: 22px; min-width: 3ch; }
+#view.view-play .match-points .side-key { display: inline-block; vertical-align: middle; margin-inline-end: 8px; width: 22px; height: 22px; }

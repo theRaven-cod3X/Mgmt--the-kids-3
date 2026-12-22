@@ -1785,7 +1785,7 @@ export const words = {
  "Pip is drawing…": "Pip กำลังวาด…",
  "Pip answered with {n} squares. After {g} generations you hold {a} and he holds {b}.": "Pip ตอบกลับด้วย {n} ช่อง หลังผ่านไป {g} รุ่น คุณมี {a} ช่อง เขามี {b} ช่อง",
  "Pip has already made his prophecy. He shows it when the board starts.": "Pip ทำนายไว้แล้ว เขาจะเปิดเผยเมื่อกระดานเริ่มเดิน",
- "One point for a right prophecy, one for holding more squares at the end.": "ทำนายถูกได้หนึ่งแต้ม มีช่องมากกว่าตอนจบได้อีกหนึ่งแต้ม",
+ "10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.": "ทำนายถูกได้ 10 แต้ม อีก 10 แต้มแบ่งตามจำนวนช่องตอนจบ และอีกสูงสุด 5 แต้มเฉพาะคุณ: ชีวิตของคุณรอดมากแค่ไหน",
  "Your squares": "ช่องของคุณ",
  "Pip’s squares": "ช่องของ Pip",
  "You are ahead so far": "ตอนนี้คุณนำอยู่",
@@ -1793,5 +1793,8 @@ export const words = {
  "Games against Pip stay on this device and do not count on the leaderboard.": "เกมที่เล่นกับ Pip จะอยู่ในอุปกรณ์นี้เท่านั้น และไม่นับในตารางอันดับ",
  "Ha! My squares ate yours. Draw again and show me.": "ฮ่า! ช่องของฉันกินช่องของเธอหมดแล้ว วาดใหม่ให้ดูหน่อย",
  "Grr. Your squares were stronger. I want a rematch.": "ฮึ่ม ช่องของเธอแข็งแกร่งกว่า ฉันขอแก้มือ",
- "Even. Neither of us gives up that easily.": "เสมอกัน เราทั้งคู่ไม่ยอมแพ้ง่าย ๆ หรอก"
+ "Even. Neither of us gives up that easily.": "เสมอกัน เราทั้งคู่ไม่ยอมแพ้ง่าย ๆ หรอก",
+ "Squares at the end": "ช่องตอนจบ",
+ "Your life that survived": "ชีวิตของคุณที่รอด",
+ "I hold more squares, but too much of your life survived. You win.": "ฉันมีช่องมากกว่า แต่ชีวิตของเธอรอดมากเกินไป เธอชนะ"
 };

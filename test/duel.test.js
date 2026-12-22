@@ -44,14 +44,19 @@ test('his prophecy comes from the board, not from the player', () => {
   assert.equal(pipProphecy(place(new Uint8Array(64), drawing(16, (i) => i % 16 < 8 && i % 3 === 0))), 'lives');
 });
 
-test('one point for the prophecy and one for more squares; equal points are a draw', () => {
-  const run = { board: together([1, 1, 0, 0], [0, 0, 1, 0], 3), alive: true };
-  assert.deepEqual(matchResult(run, 'lives', 'lives', 3), { you: { prophecy: true, squares: 2, points: 2 }, pip: { prophecy: true, squares: 1, points: 1 }, won: true });
-  assert.equal(matchResult(run, 'dies', 'lives', 3).won, null);
-  assert.equal(matchResult({ board: [4, 4, 3], alive: true }, 'dies', 'lives', 3).won, false);
+test('a match adds up the prophecy, the squares at the end and the player’s survival', () => {
+  /** @param {number} mine @param {number} his */
+  const ended = (mine, his) => ({ board: [...Array(mine).fill(3), ...Array(his).fill(PIP_CELL), 0], alive: mine + his > 0 });
+  const even = matchResult(ended(10, 10), 'lives', 'lives', 3, 20);
+  assert.deepEqual(even, { you: { squares: 10, prophecy: 10, share: 5, points: 18 }, pip: { squares: 10, prophecy: 10, share: 5, points: 15 }, survived: 50, bonus: 3, won: true });
+  // Pip's life survives and he holds more, but enough of the player's life lasted.
+  assert.equal(matchResult(ended(20, 30), 'lives', 'lives', 3, 20).won, true);
+  assert.equal(matchResult(ended(4, 30), 'lives', 'lives', 3, 20).won, false);
+  assert.equal(matchResult(ended(20, 30), 'dies', 'lives', 3, 20).won, false, 'a wrong prophecy still costs the match');
+  assert.equal(matchResult(ended(60, 10), 'lives', 'lives', 3, 20).bonus, 5, 'growing past the drawing adds nothing more');
   const empty = createWorld(new Uint8Array(1024)).finish();
-  assert.equal(matchResult(empty, 'dies', 'dies', 3).won, null);
-  assert.equal(matchResult(empty, 'dies', 'lives', 3).won, true);
+  assert.equal(matchResult(empty, 'dies', 'dies', 3, 0).won, null);
+  assert.equal(matchResult(empty, 'dies', 'lives', 3, 5).won, true);
 });
 
 test('the match is told in every human language, with its numbers', () => {

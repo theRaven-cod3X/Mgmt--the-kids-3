@@ -1785,7 +1785,7 @@ export const words = {
  "Pip is drawing…": "Pip बना रहा है…",
  "Pip answered with {n} squares. After {g} generations you hold {a} and he holds {b}.": "Pip ने {n} खानों से जवाब दिया। {g} पीढ़ियों के बाद आपके पास {a} और उसके पास {b} हैं।",
  "Pip has already made his prophecy. He shows it when the board starts.": "Pip अपनी भविष्यवाणी कर चुका है। बोर्ड चलते ही वह उसे दिखाएगा।",
- "One point for a right prophecy, one for holding more squares at the end.": "सही भविष्यवाणी पर एक अंक, और अंत में ज़्यादा खाने होने पर एक अंक।",
+ "10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.": "सही भविष्यवाणी पर 10 अंक। 10 अंक अंत के खानों के हिसाब से बँटते हैं। 5 तक और अंक सिर्फ़ आपके लिए: आपका कितना जीवन बचा।",
  "Your squares": "आपके खाने",
  "Pip’s squares": "Pip के खाने",
  "You are ahead so far": "अभी तक आप आगे हैं",
@@ -1793,5 +1793,8 @@ export const words = {
  "Games against Pip stay on this device and do not count on the leaderboard.": "Pip के खिलाफ खेल इसी डिवाइस पर रहते हैं और लीडरबोर्ड में नहीं गिने जाते।",
  "Ha! My squares ate yours. Draw again and show me.": "हा! मेरे खाने तुम्हारे खानों को खा गए। फिर से बनाओ और दिखाओ।",
  "Grr. Your squares were stronger. I want a rematch.": "गर्र। तुम्हारे खाने ज़्यादा ताकतवर थे। मुझे दोबारा मुकाबला चाहिए।",
- "Even. Neither of us gives up that easily.": "बराबरी। हम दोनों में से कोई इतनी आसानी से हार नहीं मानता।"
+ "Even. Neither of us gives up that easily.": "बराबरी। हम दोनों में से कोई इतनी आसानी से हार नहीं मानता।",
+ "Squares at the end": "अंत में खाने",
+ "Your life that survived": "आपका बचा हुआ जीवन",
+ "I hold more squares, but too much of your life survived. You win.": "मेरे पास ज़्यादा खाने हैं, पर तुम्हारा बहुत सारा जीवन बच गया। तुम जीते।"
 };

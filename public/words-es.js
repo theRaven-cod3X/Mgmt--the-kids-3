@@ -1785,7 +1785,7 @@ export const words = {
  "Pip is drawing…": "Pip está dibujando…",
  "Pip answered with {n} squares. After {g} generations you hold {a} and he holds {b}.": "Casillas con las que respondió Pip: {n}. Tras {g} generaciones, tú tienes {a} y él {b}.",
  "Pip has already made his prophecy. He shows it when the board starts.": "Pip ya ha hecho su profecía. La enseña cuando arranca el tablero.",
- "One point for a right prophecy, one for holding more squares at the end.": "Un punto por acertar la profecía y otro por tener más casillas al final.",
+ "10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.": "10 puntos por acertar la profecía. 10 se reparten según las casillas al final. Hasta 5 más solo para ti: cuánta de tu vida sobrevivió.",
  "Your squares": "Tus casillas",
  "Pip’s squares": "Casillas de Pip",
  "You are ahead so far": "Por ahora vas ganando",
@@ -1793,5 +1793,8 @@ export const words = {
  "Games against Pip stay on this device and do not count on the leaderboard.": "Las partidas contra Pip se quedan en este dispositivo y no cuentan en la clasificación.",
  "Ha! My squares ate yours. Draw again and show me.": "¡Ja! Mis casillas se comieron las tuyas. Dibuja otra vez y demuéstramelo.",
  "Grr. Your squares were stronger. I want a rematch.": "Grr. Tus casillas eran más fuertes. Quiero la revancha.",
- "Even. Neither of us gives up that easily.": "Igualados. Ninguno de los dos se rinde tan fácilmente."
+ "Even. Neither of us gives up that easily.": "Igualados. Ninguno de los dos se rinde tan fácilmente.",
+ "Squares at the end": "Casillas al final",
+ "Your life that survived": "Tu vida que sobrevivió",
+ "I hold more squares, but too much of your life survived. You win.": "Tengo más casillas, pero sobrevivió demasiada de tu vida. Ganas tú."
 };

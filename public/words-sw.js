@@ -1785,7 +1785,7 @@ export const words = {
  "Pip is drawing…": "Pip anachora…",
  "Pip answered with {n} squares. After {g} generations you hold {a} and he holds {b}.": "Pip amejibu kwa miraba {n}. Baada ya vizazi {g} una {a} naye ana {b}.",
  "Pip has already made his prophecy. He shows it when the board starts.": "Pip tayari ametoa utabiri wake. Atauonyesha ubao utakapoanza.",
- "One point for a right prophecy, one for holding more squares at the end.": "Pointi moja kwa utabiri sahihi, moja kwa kuwa na miraba mingi mwishoni.",
+ "10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.": "Pointi 10 kwa utabiri sahihi. 10 hugawanywa kulingana na miraba ya mwishoni. Hadi 5 zaidi kwako tu: kiasi cha uhai wako kilichosalia.",
  "Your squares": "Miraba yako",
  "Pip’s squares": "Miraba ya Pip",
  "You are ahead so far": "Unaongoza hadi sasa",
@@ -1793,5 +1793,8 @@ export const words = {
  "Games against Pip stay on this device and do not count on the leaderboard.": "Michezo dhidi ya Pip hubaki kwenye kifaa hiki na haihesabiwi kwenye ubao wa viongozi.",
  "Ha! My squares ate yours. Draw again and show me.": "Ha! Miraba yangu imekula yako. Chora tena unionyeshe.",
  "Grr. Your squares were stronger. I want a rematch.": "Grr. Miraba yako ilikuwa na nguvu zaidi. Nataka mechi ya marudiano.",
- "Even. Neither of us gives up that easily.": "Sare. Hakuna kati yetu anayekata tamaa kirahisi."
+ "Even. Neither of us gives up that easily.": "Sare. Hakuna kati yetu anayekata tamaa kirahisi.",
+ "Squares at the end": "Miraba ya mwishoni",
+ "Your life that survived": "Uhai wako uliosalia",
+ "I hold more squares, but too much of your life survived. You win.": "Nina miraba mingi zaidi, lakini uhai wako mwingi mno umesalia. Umeshinda."
 };

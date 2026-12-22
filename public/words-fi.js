@@ -1785,7 +1785,7 @@ export const words = {
  "Pip is drawing…": "Pip piirtää…",
  "Pip answered with {n} squares. After {g} generations you hold {a} and he holds {b}.": "Ruutuja Pipin vastauksessa: {n}. Sukupolvia: {g}. Sinulla on {a}, hänellä {b}.",
  "Pip has already made his prophecy. He shows it when the board starts.": "Pip on jo tehnyt ennustuksensa. Hän näyttää sen, kun lauta käynnistyy.",
- "One point for a right prophecy, one for holding more squares at the end.": "Yksi piste oikeasta ennustuksesta, yksi siitä, että ruutuja on lopussa enemmän.",
+ "10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.": "10 pistettä oikeasta ennustuksesta. 10 jaetaan lopun ruutujen mukaan. Enintään 5 lisää vain sinulle: kuinka suuri osa elämästäsi selvisi.",
  "Your squares": "Sinun ruutusi",
  "Pip’s squares": "Pipin ruudut",
  "You are ahead so far": "Olet toistaiseksi johdossa",
@@ -1793,5 +1793,8 @@ export const words = {
  "Games against Pip stay on this device and do not count on the leaderboard.": "Pelit Pipiä vastaan pysyvät tällä laitteella eivätkä näy tulostaulukossa.",
  "Ha! My squares ate yours. Draw again and show me.": "Hah! Minun ruutuni söivät sinun ruutusi. Piirrä uudestaan ja näytä minulle.",
  "Grr. Your squares were stronger. I want a rematch.": "Grr. Sinun ruutusi olivat vahvempia. Haluan uusinnan.",
- "Even. Neither of us gives up that easily.": "Tasan. Kumpikaan meistä ei luovuta noin helposti."
+ "Even. Neither of us gives up that easily.": "Tasan. Kumpikaan meistä ei luovuta noin helposti.",
+ "Squares at the end": "Ruudut lopussa",
+ "Your life that survived": "Selvinnyt elämäsi",
+ "I hold more squares, but too much of your life survived. You win.": "Minulla on enemmän ruutuja, mutta liian paljon elämästäsi selvisi. Sinä voitat."
 };

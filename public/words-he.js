@@ -1785,7 +1785,7 @@ export const words = {
  "Pip is drawing…": "Pip מצייר…",
  "Pip answered with {n} squares. After {g} generations you hold {a} and he holds {b}.": "מספר המשבצות בתשובה של Pip: {n}. אחרי {g} דורות יש לך {a} ולו {b}.",
  "Pip has already made his prophecy. He shows it when the board starts.": "Pip כבר קבע את הנבואה שלו. הוא יחשוף אותה כשהלוח יתחיל לרוץ.",
- "One point for a right prophecy, one for holding more squares at the end.": "נקודה על נבואה נכונה, ונקודה למי שיש יותר משבצות בסוף.",
+ "10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.": "10 נקודות על נבואה נכונה. 10 מתחלקות לפי המשבצות בסוף. ועד 5 נוספות רק בשבילך: כמה מהחיים שלך שרדו.",
  "Your squares": "המשבצות שלך",
  "Pip’s squares": "המשבצות של Pip",
  "You are ahead so far": "היתרון אצלך בינתיים",
@@ -1793,5 +1793,8 @@ export const words = {
  "Games against Pip stay on this device and do not count on the leaderboard.": "משחקים נגד Pip נשארים במכשיר הזה ולא נספרים בטבלת המובילים.",
  "Ha! My squares ate yours. Draw again and show me.": "הא! המשבצות שלי אכלו את שלך. עוד ציור אחד ונראה.",
  "Grr. Your squares were stronger. I want a rematch.": "גררר. המשבצות שלך היו חזקות יותר. אני רוצה משחק חוזר.",
- "Even. Neither of us gives up that easily.": "שוויון. אף אחד מאיתנו לא מוותר כל כך בקלות."
+ "Even. Neither of us gives up that easily.": "שוויון. אף אחד מאיתנו לא מוותר כל כך בקלות.",
+ "Squares at the end": "משבצות בסוף",
+ "Your life that survived": "החיים שלך ששרדו",
+ "I hold more squares, but too much of your life survived. You win.": "יש לי יותר משבצות, אבל יותר מדי מהחיים שלך שרדו. הניצחון שלך."
 };
