@@ -80,11 +80,15 @@ body.rv.rv .play-chapters button:focus-visible, body.rv.rv .play-end .btn:focus-
 @media (max-width: 639px) {
   .play-leaf { min-height: calc(100svh - 330px - env(safe-area-inset-bottom)); }
   .answers-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .answers-4 .answer { grid-template-columns: auto auto; align-items: center; min-height: 60px; gap: 8px; }
+  /* One answer in a row: long words in Finnish, Ukrainian or Greek stay whole. */
+  .answers-3 { grid-template-columns: minmax(0, 1fr); }
+  .answers-3 .answer { grid-template-columns: 48px minmax(0, 1fr); justify-items: center; align-items: center; min-height: 52px; padding: 4px 12px; gap: 8px; }
+  .answers-3 .answer b { padding-inline-end: 56px; }
+  .answers-4 .answer { min-height: 72px; padding: 6px 2px; gap: 2px; }
   .play-scene svg { max-height: 26svh; }
 }
-@media (max-width: 639px) and (max-height: 700px) { .play-leaf { gap: 6px; } .play-scene svg { max-height: 17svh; } .answer { min-height: 76px; } .answer-picture { height: 32px; font-size: 1.7rem; } .answer-picture svg { height: 32px; } }
-@media (max-width: 380px) { .book-trio { gap: 4px; } .book-trio b { font-size: .88rem; } .answer { font-size: .95rem; } }
+@media (max-width: 639px) and (max-height: 700px) { .play-leaf { gap: 6px; } .play-scene svg { max-height: 17svh; } .answers-2 .answer { min-height: 76px; } .answer-picture { height: 32px; font-size: 1.7rem; } .answer-picture svg { height: 32px; } }
+@media (max-width: 380px) { .book-trio { gap: 4px; } .book-trio b { font-size: .88rem; } .answer { font-size: .95rem; } .answers-3 .answer { font-size: 1.05rem; } .answers-3 .answer b { padding-inline-end: 0; } }
 @media (min-width: 640px) { .book-trio { max-width: 860px; margin-inline: auto; gap: 24px; } .book-trio b { font-size: 1.15rem; } #book-picker { max-width: 640px; margin-inline: auto; } }
 
 /* ---------- The lists: ordinary links, with or without a script ---------- */

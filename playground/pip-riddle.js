@@ -51,7 +51,7 @@ if (picker && language && download) {
     const kept = language.value || document.documentElement.lang;
     editions = editionsOf(SHELF[key].list);
     const inOrder = [...editions].sort(([a, x], [b, y]) => Number(a.length > 2) - Number(b.length > 2) || x.name.localeCompare(y.name, 'en'));
-    language.replaceChildren(...inOrder.map(([code, { name, lang, dir }]) => Object.assign(new Option(name, code), { lang, dir })));
+    language.replaceChildren(...inOrder.map(([code, { name, lang, dir }]) => Object.assign(new Option(name, code), { lang, dir, translate: false })));
     language.value = editions.has(kept) ? kept : 'en';
     if (about) about.textContent = SHELF[key].about;
     for (const a of covers) {
@@ -110,7 +110,7 @@ export const PAGES = [
     scene: drawing(pip(110, 6, 100, ' class="waves"')),
     answers: [answer('👋', 'Ahoj', 'Ahoj! It means hi in Czech and in Slovak. One word, two homes!', true), answer('🤖', 'Beep', 'That’s my light saying hello. Try another one!'), answer('👻', 'Boo', 'Boo is for tickling, not for hello. Try another one!')] },
   { chapter: 1, ask: 'What is AI?',
-    scene: drawing(`${pip(46, 14, 88)}<path d="M168 30h112a12 12 0 0 1 12 12v44a12 12 0 0 1-12 12h-76l-26 20 4-20h-14a12 12 0 0 1-12-12V42a12 12 0 0 1 12-12Z" fill="#FFF" stroke="${INK}" stroke-width="3"/><text x="224" y="78" text-anchor="middle" font-size="38" font-weight="900" fill="${INK}">AI?</text>`),
+    scene: drawing(`${pip(46, 14, 88)}<path d="M168 30h112a12 12 0 0 1 12 12v44a12 12 0 0 1-12 12h-76l-26 20 4-20h-14a12 12 0 0 1-12-12V42a12 12 0 0 1 12-12Z" fill="#FFF" stroke="${INK}" stroke-width="3"/><text x="224" y="78" text-anchor="middle" font-size="38" font-weight="900" fill="${INK}">?</text>`),
     answers: [answer('👾', 'A monster', 'It has no teeth and no tummy. Guess again!'), answer('🪄', 'Magic', 'No magic! It makes guesses from what people wrote. Guess again!'), answer('🔧', 'A tool', 'Yes! People make it, like a spoon or a bike. It can be wrong, so check big things with a grown-up.', true)] },
   { chapter: 1, ask: 'It’s dark, and something goes creak! What helps?',
     scene: drawing(`<rect width="320" height="150" fill="#1D2A66" class="dark"/><path d="M262 22a26 26 0 1 0 22 38 22 22 0 0 1-22-38Z" fill="#FFE234"/><circle cx="160" cy="80" r="70" fill="#FFE88A" class="glow"/>${pip(116, 18, 88)}`),
