@@ -1796,5 +1796,7 @@ export const words = {
  "Even. Neither of us gives up that easily.": "Pari. Nessuno di noi si arrende così facilmente.",
  "Squares at the end": "Caselle alla fine",
  "Your life that survived": "La tua vita sopravvissuta",
- "I hold more squares, but too much of your life survived. You win.": "Ho più caselle, ma è sopravvissuta troppa della tua vita. Vinci tu."
+ "I hold more squares, but too much of your life survived. You win.": "Ho più caselle, ma è sopravvissuta troppa della tua vita. Vinci tu.",
+ "Your prophecy was right and mine was wrong. You win.": "La tua profezia era giusta e la mia no. Vinci tu.",
+ "My prophecy was right and yours was wrong. I win.": "La mia profezia era giusta e la tua no. Vinco io."
 };

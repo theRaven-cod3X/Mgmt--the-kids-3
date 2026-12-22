@@ -1796,5 +1796,7 @@ export const words = {
  "Even. Neither of us gives up that easily.": "সমান সমান। আমরা কেউই এত সহজে হার মানি না।",
  "Squares at the end": "শেষের ঘর",
  "Your life that survived": "তোমার টিকে থাকা জীবন",
- "I hold more squares, but too much of your life survived. You win.": "আমার ঘর বেশি, কিন্তু তোমার জীবনের অনেকটাই টিকে গেছে। তুমি জিতেছ।"
+ "I hold more squares, but too much of your life survived. You win.": "আমার ঘর বেশি, কিন্তু তোমার জীবনের অনেকটাই টিকে গেছে। তুমি জিতেছ।",
+ "Your prophecy was right and mine was wrong. You win.": "তোমার ভবিষ্যদ্বাণী ঠিক ছিল, আমারটা ভুল। তুমি জিতেছ।",
+ "My prophecy was right and yours was wrong. I win.": "আমার ভবিষ্যদ্বাণী ঠিক ছিল, তোমারটা ভুল। আমি জিতেছি।"
 };
