@@ -40,5 +40,5 @@ jobs:
         working-directory: tools/dukat-chain
       - name: Known security flaws
         if: ${{ !cancelled() }}
-        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./cmd/dukatd
+        run: ./known-flaws.sh
         working-directory: tools/dukat-chain
