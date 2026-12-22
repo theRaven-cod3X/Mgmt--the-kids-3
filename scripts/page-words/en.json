@@ -4485,7 +4485,8 @@
  ],
  "Chinese zodiac": [
   "crossroads/journey.js",
-  "crossroads/zodiac-game.js"
+  "crossroads/zodiac-game.js",
+  "shop-adults/catalogue.html"
  ],
  "Star sign": [
   "crossroads/zodiac-game.js"
@@ -5387,7 +5388,8 @@
   "shop-adults/catalogue.js"
  ],
  "Joke book · English PDF": [
-  "playground/pip-books.html"
+  "playground/pip-books.html",
+  "shop-adults/catalogue.js"
  ],
  "Which sign fits?": [
   "playground/pip-books.html"
@@ -6742,5 +6744,29 @@
  ],
  "Pip’s books, Maya’s and Tayo’s books and the DAO’s book": [
   "crossroads/map.html"
+ ],
+ "Star trail": [
+  "shop-adults/catalogue.html"
+ ],
+ "Rocket workshop": [
+  "shop-adults/catalogue.html"
+ ],
+ "Meteor flight": [
+  "shop-adults/catalogue.html"
+ ],
+ "AI alignment quiz": [
+  "shop-adults/catalogue.html"
+ ],
+ "Window melody": [
+  "shop-adults/catalogue.html"
+ ],
+ "2+1 family alignment quiz": [
+  "shop-adults/catalogue.html"
+ ],
+ "Matching pairs": [
+  "shop-adults/catalogue.html"
+ ],
+ "Flappy Rocket": [
+  "shop-adults/catalogue.html"
  ]
 }
