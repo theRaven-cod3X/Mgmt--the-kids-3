@@ -380,3 +380,9 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - Pip is the main opponent: his record (`pipMatches()`) stands beside Beep's on the opponent card and the player page, and the main-game pictures show him, not Beep. A match against Pip is stored with `versus` and `foe`; only `versus` without `foe` is a game against a human.
 - A card that has the colour of a button must set `--pl-btn` and `--pl-btn-edge`, or its buttons disappear into it.
 - `theme-color` follows `--pl-sky` of the village. `og.jpg` is the real home page at 1200 by 630 at night, without the greeting and the button that would be cut off; redo it when the front door changes, with its alt text on every page.
+## The rocket's opening and landing (22 Dec 2026)
+- The order on Mars: rocket, age, five beats, Flappy Rocket Bird, three scenes, landing screen. Where each age can go is `DOORS` in `crossroads/crossroads.js`; the young ages must never get a door to the adults' game.
+- `film-art.js` and `film-art.css` belong to `public/`. `scripts/shared-world.mjs` copies them to `crossroads/`, so run it after a change.
+- Choosing an age used to scroll the page down to *Skip flight*, and the countdown ran above the screen. `check-flight.cjs` now checks that the number is in view.
+- The sky takes the shape of the screen (`measure()` in `arcade.js`), at least 300 units wide so there is time to see a meteor.
+- *Flying to* and *Skip to* are put in as two pieces of text, because the page words know them without the place.

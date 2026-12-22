@@ -8,6 +8,7 @@ const { chromium } = require('playwright');
 const mars = 'https://malign.io/';
 const stops = ['https://malign.me/', 'https://malign.tech/', 'https://gameoflife.digital/#games', 'https://gameoflife.digital/?slow=1#games'];
 const path = (page, age) => page.locator('#paths a[data-key="' + age + '"]');
+const LAUNCH = 5400; // five beats of the countdown and the trip out of sight
 const href = link => link.evaluate(a => a.href);
 
 // The rocket comes first: there is no way past it to the ages.
@@ -23,35 +24,61 @@ async function play(page, age, destination) {
   assert.equal(await page.locator('#arcade').isVisible(), false, 'still waiting for an age choice');
   await path(page, age).press('Enter');
   if (age === 'kids') {
-    for (const n of ['3','2','1']) {
+    await page.clock.runFor(100);
+    for (const n of ['5','4','3','2','1']) {
       assert.equal(await page.locator('#count').textContent(), n);
-      await page.clock.runFor(500);
+      assert.equal(await page.locator('#count').evaluate(el => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), true, 'the countdown is on the screen');
+      await page.clock.runFor(800);
     }
-    await page.clock.runFor(850);
-  } else await page.clock.runFor(2350);
+    assert.equal(await page.locator('#message').textContent(), 'Lift-off!');
+    await page.clock.runFor(1250);
+  } else await page.clock.runFor(LAUNCH);
   await page.locator('#arcade[open]').waitFor();
   assert.equal(await href(page.locator('#open-stop')), destination);
   assert.match(await page.locator('#mission').textContent(), /3 of 4/);
   assert.equal(await page.locator('#lives i:not(.lost)').count(), 3);
 }
 
-async function quiz(page, skip = false) {
-  const panel = page.locator('#alignment');
-  await panel.waitFor();
-  assert.equal(await page.locator('#again').isVisible(), false);
-  assert.equal(await page.locator('#survivor').evaluate(el => el.style.opacity), '0');
-  if (skip) await page.locator('#skip-check').press('Enter');
+// The three scenes of the landing, one at a time or skipped, then the landing screen.
+async function land(page, skip = false) {
+  await page.clock.runFor(1700); // the dive to Earth
+  await page.locator('#home-title').waitFor();
+  assert.equal(await page.locator('#home-title').textContent(), 'Crash landing!');
+  assert.equal(await page.locator('#home-back').isDisabled(), true);
+  assert.equal(await page.locator('#home-doors').isVisible(), false);
+  if (skip) await page.locator('#home-skip').press('Enter');
   else {
-    for (const [i, title] of [/job/, /Beep|AI plays/, /peace/].entries()) {
-      assert.equal(await page.locator('#stage-number').textContent(), (i+1) + ' of 3');
-      assert.match(await page.locator('#check-question').textContent(), title);
-      await panel.locator('#options button').nth(i).press('Enter');
-      await page.locator('#reply').waitFor();
-      await page.locator('#next-check').press('Enter');
-    }
+    await page.locator('#home-next').press('Enter');
+    assert.equal(await page.locator('#home-title').textContent(), 'Someone heard the bump');
+    await page.locator('#home-back').press('Enter');
+    assert.equal(await page.locator('#home-title').textContent(), 'Crash landing!');
+    await page.locator('#home-next').press('Enter');
+    await page.locator('#home-next').press('Enter');
+    assert.equal(await page.locator('#home-title').textContent(), 'Merry Christmas, Bonnie!');
+    await page.locator('#home-next').press('Enter');
+  }
+  await page.locator('#home-doors').waitFor();
+  assert.equal(await page.locator('#home-title').textContent(), 'Welcome to Earth!');
+  assert.equal(await page.locator('#home-controls').isVisible(), false);
+}
+
+// Pip's three questions are a choice on the landing screen, never a gate.
+async function quiz(page) {
+  const panel = page.locator('#alignment');
+  assert.equal(await panel.isVisible(), false);
+  await page.locator('#quiz').press('Enter');
+  await panel.waitFor();
+  assert.equal(await page.locator('#home-doors').isVisible(), false);
+  for (const [i, title] of [/job/, /Beep|AI plays/, /peace/].entries()) {
+    assert.equal(await page.locator('#stage-number').textContent(), (i+1) + ' of 3');
+    assert.match(await page.locator('#check-question').textContent(), title);
+    await panel.locator('#options button').nth(i).press('Enter');
+    await page.locator('#reply').waitFor();
+    await page.locator('#next-check').press('Enter');
   }
   assert.equal(await panel.isVisible(), false);
   assert.equal(await page.locator('#reply').textContent(), '');
+  await page.locator('#home-doors').waitFor();
 }
 
 async function calmWin(page) {
@@ -63,6 +90,7 @@ async function calmWin(page) {
     assert.match(clue, /is (high|low)/);
     await page.getByRole('button', { name: clue.includes('is high') ? 'Fly low' : 'Fly high' }).press('Enter');
   }
+  await land(page);
   await quiz(page);
   assert.equal(await page.locator('#passed').textContent(), '7 / 7');
   assert.equal(await page.locator('#lives .lost').count(), 0);
@@ -150,24 +178,26 @@ async function run() {
         await page.clock.runFor(crashes === 1 ? 1650 : 2300);
         assert.equal(await page.locator('#lives .lost').count(), crashes);
       }
-      await quiz(page);
-      await page.clock.runFor(2400);
+      await land(page);
       assert.match(await page.locator('#radio').textContent(), /Pip is safe/);
-      assert.equal(await page.locator('#survivor').evaluate(el => getComputedStyle(el).opacity), '1');
+      assert.equal(await href(page.locator('#door-game')), stops[0] + '#landed-0');
+      assert.equal(await page.locator('a[href*="gameoflife.digital"]:visible').count(), 0, 'no door from the children\u2019s landing to the adults\u2019 game');
       await page.locator('#again').tap();
       assert.equal(await page.locator('#lives .lost').count(), 0);
       assert.equal(await page.locator('#passed').textContent(), '0 / 7');
       // One boost every 44 animation frames clears the first course.
-      for (let i = 0; i < 23; i++) {
+      for (let i = 0; i < 30 && await page.locator('#passed').textContent() !== '7 / 7'; i++) {
         await page.keyboard.press('Space');
         await page.clock.runFor(704);
       }
-      await quiz(page,true);
-      await page.clock.runFor(1600);
+      await land(page,true);
       assert.equal(await page.locator('#passed').textContent(), '7 / 7');
       assert.match(await page.locator('#radio').textContent(), /thank you/i);
       assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
-      await page.locator('#open-stop').tap();
+      const caught = Number((await page.locator('#caught').textContent()).replace(/\D/g, ''));
+      assert.ok(caught > 0, 'presents were caught on the way');
+      assert.match(await page.locator('#home-more').textContent(), new RegExp(': ' + caught + '$'));
+      await page.locator('#door-game').tap();
       await page.locator('body.kids.has-shell').waitFor();
       assert.equal(page.url(), stops[0], 'the welcome marker is consumed');
     });
@@ -177,7 +207,8 @@ async function run() {
       await assemble(page);
       await play(page, 'seniors', stops[3]);
       await calmWin(page);
-      await page.locator('#open-stop').press('Enter');
+      assert.equal(await href(page.locator('#door-second')), 'https://gameoflife.digital/?slow=1#leaderboard');
+      await page.locator('#door-games').press('Enter');
       await page.waitForURL(stops[3]);
     });
     await check({ reducedMotion: 'reduce' }, async page => {
@@ -215,10 +246,19 @@ async function run() {
       assert.equal(await page.locator('#paths').isVisible(), true);
       await path(page, 'teens').click();
       assert.equal(await href(page.locator('#skip')), stops[1] + '#landed-0');
-      await page.clock.runFor(2350);
+      await page.clock.runFor(LAUNCH);
       await page.locator('#steady').click();
       await calmWin(page);
-      await page.locator('#return').click();
+      await page.locator('#replay').click();
+      assert.equal(await page.locator('#home-title').textContent(), 'Crash landing!', 'the landing can be watched again');
+      await page.locator('#home-skip').click();
+      await page.locator('#door-menu').click();
+      await page.locator('#arcade').waitFor({ state: 'hidden' });
+      await page.clock.runFor(200);
+      assert.equal(page.url(), mars + '#teens');
+      await page.locator('.vn-more[aria-expanded=true], .vn-explore[aria-expanded=true]').first().waitFor();
+      await page.goto(mars);
+      await assemble(page);
       await path(page, 'teens').click();
       await page.locator('#skip').click();
       await page.locator('body.teens.has-shell').waitFor();

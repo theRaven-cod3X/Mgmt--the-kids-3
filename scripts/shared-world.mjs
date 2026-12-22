@@ -7,6 +7,8 @@ import { copyFileSync } from 'node:fs';
 /** Each shared file and the folders that carry a copy. @type {Record<string, string[]>} */
 export const SHARED_FILES = {
   'flags.js': ['crossroads', 'playground'],
+  'film-art.js': ['crossroads'],
+  'film-art.css': ['crossroads'],
   'board-tools.js': ['playground'],
   'board-tools.css': ['playground'],
   'life.js': ['playground'],

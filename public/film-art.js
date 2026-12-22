@@ -8,7 +8,7 @@ const draw = (count, paint) => Array.from({ length: count }, (_, n) => paint(n))
 
 /** A sheet of squares. Shapes are given in the drawing's own units, and a square is filled when its middle is inside.
  * @param {number} size the side of a square @param {(x: number, y: number) => boolean} [inside] where drawing is allowed */
-function sheet(size, inside = () => true) {
+export function sheet(size, inside = () => true) {
   /** @type {Map<number, Map<number, string>>} */
   const rows = new Map();
   /** @param {number} x0 @param {number} y0 @param {number} x1 @param {number} y1 @param {string} colour @param {(x: number, y: number) => boolean} [test] */
@@ -60,13 +60,13 @@ function sheet(size, inside = () => true) {
 }
 
 /** Light in three steps, like the squares around a lantern. @param {number} r @param {string} colour @param {number} [size] @param {number} [ry] */
-const glow = (r, colour, size = 6, ry = r) => [1, .7, .42].map(part =>
+export const glow = (r, colour, size = 6, ry = r) => [1, .7, .42].map(part =>
   `<g opacity=".15">${sheet(size).disc(0, 0, r * part, ry * part, colour).svg()}</g>`).join('');
 
-const S = 6;
+export const S = 6;
 /** Bands of sky; where two meet, one row is a quarter and one row half of the next colour. Fixed stars stay in place from shot to shot.
  * @param {string[]} bands @param {number} [foot] where the last band begins */
-function sky(bands, foot = 432) {
+export function sky(bands, foot = 432) {
   const step = Math.round(foot / (bands.length - 1) / S) * S;
   return `<defs>
   <path id="fa-star" d="M-3-9h6v6h6v6h-6v6h-6v-6h-6v-6h6z"/>
@@ -83,11 +83,11 @@ ${bands.slice(1).map((colour, i) => { const y = (i + 1) * step; return `<path fi
 })}</g>`;
 }
 const SPACE = ['#0a1130', '#0f1540', '#161a4e', '#1f1f5c', '#2b2468', '#3b2a72', '#4f317b'];
-const DUSK = ['#20143f', '#2c1848', '#3a1c52', '#54265a', '#75325f', '#9c4862', '#c96a60', '#e58560'];
+export const DUSK = ['#20143f', '#2c1848', '#3a1c52', '#54265a', '#75325f', '#9c4862', '#c96a60', '#e58560'];
 const MARS = ['#1e1038', '#2a1340', '#3f1848', '#5b204c', '#7d2a4c', '#a63f48', '#cf5a42', '#e8703f'];
 
 /** Pip, the same little ghost as on every land. Finer squares give him a smile. @param {number} size */
-function pip(size) {
+export function pip(size) {
   const eye = Math.max(size, 7), fine = size < 4;
   const body = sheet(size).shape([-15, -26, -25, -46, -19, -48, -9, -28], '#f6f3ff').shape([15, -26, 25, -46, 19, -48, 9, -28], '#f6f3ff')
     .disc(-22, -47, 7.5, 7.5, '#7fe9d8').disc(22, -47, 7.5, 7.5, '#7fe9d8')
@@ -154,7 +154,7 @@ function title() {
 
 /** A row of hills in squares: the crest is lit, and a few lighter squares lie on the slope.
  * @param {ReturnType<typeof sheet>} on @param {[number, number]} span @param {(x: number) => number} crest @param {string} colour @param {string} lit @param {string} [fleck] the colour of the squares on the slope */
-function hills(on, [from, to], crest, colour, lit, fleck = lit) {
+export function hills(on, [from, to], crest, colour, lit, fleck = lit) {
   for (let x = from, i = 0; x < to; x += S, i++) {
     const y = Math.round(crest(Math.floor(i / 2) * 2 * S + from) / S) * S;
     on.rect(x, y, S, 546 - y, colour).rect(x, y, S, S, lit);
@@ -227,7 +227,7 @@ function earth() {
 const WALLS = ['#6b3a78', '#833f6e', '#4f3277'], ROOFS = ['#d9644f', '#3c2660'];
 /** A house of the village: a stepped roof and windows, some lit.
  * @param {ReturnType<typeof sheet>} on @param {number} x @param {number} top @param {number} w @param {number} n */
-function house(on, x, top, w, n) {
+export function house(on, x, top, w, n) {
   const roof = ROOFS[n % 2];
   on.rect(x, top, w, 552 - top, WALLS[n % 3]).rect(x + w - S, top, S, 552 - top, '#2e1b50');
   for (let i = 0; i * 12 < w + 12; i++) on.rect(x - S + i * S, top - S - i * S, w + 12 - i * 12, S, roof);
@@ -340,13 +340,15 @@ function sitter(longHair) {
   </g>`;
 }
 
+/** Bonnie's head, looking to the right. */
+export const puppyHead = `${sheet(4).disc(0, 0, 41, 41, '#ffbe72').shape([-12, -36, -40, -36, -56, -20, -56, 8, -44, 20, -28, 12, -16, -8], '#904338')
+    .shape([-20, 20, 24, 24, 24, 36, 0, 40, -20, 32], '#d9487d').rect(0, 32, 12, 12, '#ffd166')
+    .rect(36, 16, 12, 16, '#ff8f87').disc(37, 5, 31, 18, '#fff1dc').rect(48, -12, 20, 16, '#241433').rect(8, -20, 12, 12, '#241433').rect(16, -20, 4, 4, '#fff').rect(28, 12, 24, 4, '#241433').rect(52, 8, 4, 4, '#241433').svg(true)}`;
 const puppy = `<g transform="translate(299 459)"><g class="fa-land">
   <g class="fa-tail">${sheet(4).shape([-48, -44, -56, -64, -72, -64, -88, -80, -88, -100, -76, -96, -64, -80, -44, -64], '#e8a04f').svg(true)}</g>
   ${sheet(4).rect(-52, -40, 16, 40, '#d5894c').rect(-24, -36, 16, 36, '#d5894c').rect(12, -36, 16, 36, '#d5894c').rect(36, -40, 16, 40, '#d5894c').rect(-52, -4, 104, 4, '#fff1dc')
     .disc(0, -44, 65, 32, '#fabc68').disc(-28, -62, 24, 16, '#cf7a48').svg(true)}
-  <g transform="translate(58 -86)"><g class="fa-nod">${sheet(4).disc(0, 0, 41, 41, '#ffbe72').shape([-12, -36, -40, -36, -56, -20, -56, 8, -44, 20, -28, 12, -16, -8], '#904338')
-    .shape([-20, 20, 24, 24, 24, 36, 0, 40, -20, 32], '#d9487d').rect(0, 32, 12, 12, '#ffd166')
-    .rect(36, 16, 12, 16, '#ff8f87').disc(37, 5, 31, 18, '#fff1dc').rect(48, -12, 20, 16, '#241433').rect(8, -20, 12, 12, '#241433').rect(16, -20, 4, 4, '#fff').rect(28, 12, 24, 4, '#241433').rect(52, 8, 4, 4, '#241433').svg(true)}</g></g>
+  <g transform="translate(58 -86)"><g class="fa-nod">${puppyHead}</g></g>
 </g></g>`;
 
 // Three gifts travel together to Dad. One stays, one goes to Mom, one to Bonnie.
@@ -364,7 +366,9 @@ function gifts() {
   </g>`);
 }
 
-function family() {
+/** The family's room. A festive one keeps the same people and adds a tree, lights and snow (crossroads/homecoming-art.js).
+ * @param {{ pane?: string, wall?: string, floor?: string, hat?: string }} [festive] drawings behind the window, on the wall, on the floor and on Pip */
+export function family({ pane = '', wall = '', floor = '', hat = '' } = {}) {
   const room = sheet(4).rect(0, 0, 960, 440, '#54305f').rect(0, 440, 960, 100, '#9c4a5a').rect(0, 432, 960, 8, '#e98f6a');
   // Squares in the wallpaper and boards on the floor.
   for (let y = 24, j = 0; y < 420; y += 48, j++) for (let x = 24 + j % 2 * 32; x < 960; x += 64) room.rect(x, y, 8, 8, '#633a6c');
@@ -378,16 +382,16 @@ function family() {
   ${room.svg()}
   <g clip-path="url(#fa-pane)"><g transform="translate(87 41) scale(.5)">
     ${DUSK.map((colour, i) => `<path d="M-70 ${i * 54 - (i ? 0 : 60)}H690V560H-70z" fill="${colour}"/>`).join('')}${town()}
-  </g></g>
+  </g>${pane}</g>
   ${frame.svg()}
   <g transform="translate(668 120)">${glow(380, '#ffb04d', 12, 330)}</g>
   <g class="fa-lamp">${sheet(4).rect(664, 0, 8, 48, '#241433').rect(652, 80, 32, 16, '#fff3c8').shape([640, 40, 696, 40, 732, 84, 604, 84], '#ff9a4d').rect(604, 80, 128, 4, '#ffe9b0').svg(true)}</g>
-  ${sofa.svg()}
+  ${wall}${sofa.svg()}
   ${sitter(false)}${sitter(true)}
   ${sheet(4).disc(308, 472, 229, 45, '#5a2447').disc(308, 472, 212, 38, '#ff9d6e').disc(308, 472, 200, 33, '#c23a5e').disc(308, 472, 150, 22, '#d9566e').svg()}
   <g class="fa-rug">${sheet(4).disc(308, 460, 102, 14, '#7a2447').svg()}</g>
-  <g transform="translate(190 202) scale(1.22)"><g class="fa-enter"><g class="fa-hover">${pip(2.5)}</g></g></g>
-  ${puppy}
+  <g transform="translate(190 202) scale(1.22)"><g class="fa-enter"><g class="fa-hover">${pip(2.5)}${hat}</g></g></g>
+  ${floor}${puppy}
   <g transform="translate(118 462)">${sheet(4).rect(-68, 20, 136, 8, '#5a2447').shape([-52, -16, 52, -16, 64, 24, -64, 24], '#2f6fb3').rect(-52, -20, 104, 8, '#7fe9d8').rect(-44, -16, 88, 4, '#241433').svg()}
     <text y="17" text-anchor="middle" fill="#fff3c8" font-family="Nunito, ui-rounded, system-ui, sans-serif" font-size="24" font-weight="800">Bonnie</text>
   </g>
@@ -397,9 +401,11 @@ function family() {
 const shots = { title, mars, earth, city, window: windowLight, family, farewell };
 let frame = 0;
 /** @param {FilmShot} shot */
-export function filmArt(shot) {
+export function filmArt(shot) { return framed(shot, shots[shot]()); }
+/** @param {string} shot @param {string} drawing */
+export function framed(shot, drawing) {
   // Adjacent shots can overlap briefly during a dissolve. Keep paint servers inside each frame.
   const key = `fa${++frame}-`;
-  const content = shots[shot]().replaceAll('id="fa-', 'id="' + key).replaceAll('#fa-', '#' + key);
+  const content = drawing.replaceAll('id="fa-', 'id="' + key).replaceAll('#fa-', '#' + key);
   return `<svg class="film-art fa-${shot}" aria-hidden="true" focusable="false" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice">${content}</svg>`;
 }
