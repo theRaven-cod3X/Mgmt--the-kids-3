@@ -2,7 +2,10 @@
 
 This runs the dukát workshop chain with one validator on a Linux laptop or PC, in the background, so that you can practise with wallets. **Test coins only.** They are worth nothing, and nobody outside your computer can see the chain or join it. For the project's server there is [another guide](FIRST-VALIDATOR.md).
 
-DUKT is not mined. A validator puts down a stake and signs blocks, and that is the "mining software" of this chain: `dukatd`, which this guide installs.
+**Mining makes no new DUKT.** All the coins of this chain are there from its first block, and nothing in the program can make more. Two kinds of work are paid, both with coins that exist already:
+
+- **Signing blocks.** A validator puts down a stake and runs `dukatd`, which this guide installs. The pay comes from a reserve set aside for validators.
+- **Growing a world of the Game of Life.** `dukat-wallet world mine` searches for a bigger board. Whoever finds one gets the fee that the world's owner set aside for it. The search needs a stake of at least 1 DUKT behind the world, and a false answer costs 5% of that stake. [How it works](LIFE-MINING.md).
 
 ## What you need
 
