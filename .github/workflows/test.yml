@@ -45,6 +45,10 @@ jobs:
           node-version: 22
       - name: Check all 34 translations
         run: node scripts/untranslated.mjs --check
+      # The route test sends every site, age and shop address through real Caddy, as on the server. Without
+      # Caddy it is skipped, and it had quietly fallen behind main. Ubuntu's own package; its service is stopped.
+      - name: Install Caddy for the route test
+        run: sudo apt-get install -y -qq caddy && sudo systemctl disable --now caddy && caddy version
       - name: Test the game
         run: npm test
   types:

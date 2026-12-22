@@ -166,6 +166,8 @@ Pip is the opponent of the main game, and he draws on the same grid as you.
   The most points win, and equal points are a draw.
 - **How he thinks:** he compares six ideas and looks four generations ahead. He learns nothing about you. Colour never changes which squares live or die.
 
+In the gallery, a match opens with both colours at the start and at the end, the squares each side held and how much of your life survived.
+
 Matches against Pip stay on this device. They cannot be shared and do not count on the leaderboard.
 
 ### You against Beep

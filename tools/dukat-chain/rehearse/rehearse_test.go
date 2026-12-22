@@ -59,6 +59,7 @@ type node struct {
 	peers    string
 	process  *exec.Cmd
 	extra    []string // settings of one rehearsal
+	prefix   []string // how to run on another machine (machines_test.go)
 	device   *device
 }
 
@@ -110,7 +111,13 @@ func network(t *testing.T, n int, signed ...int) []*node {
 }
 
 func (v *node) command(args ...string) *exec.Cmd {
-	cmd := exec.Command(program, append(args, "--home", v.home)...)
+	args = append(args, "--home", v.home)
+	if v.prefix != nil {
+		cmd := exec.Command(v.prefix[0], append(append(slices.Clone(v.prefix[1:]), program), args...)...)
+		cmd.Env = append(os.Environ(), v.extra...)
+		return cmd
+	}
+	cmd := exec.Command(program, args...)
 	cmd.Env = append(os.Environ(),
 		"DUKATD_RPC_LADDR=tcp://"+v.rpc, "DUKATD_P2P_LADDR=tcp://"+v.p2p, "DUKATD_P2P_PERSISTENT_PEERS="+v.peers,
 		"DUKATD_P2P_ADDR_BOOK_STRICT=false", "DUKATD_P2P_ALLOW_DUPLICATE_IP=true", "DUKATD_CONSENSUS_TIMEOUT_COMMIT=300ms",
@@ -255,8 +262,11 @@ func (v *node) listening() []string {
 			}
 			host, port, _ := strings.Cut(f[1], ":")
 			n, _ := strconv.ParseInt(port, 16, 32)
-			if host == "0100007F" {
+			switch host {
+			case "0100007F":
 				host = "127.0.0.1"
+			case "00000000", strings.Repeat("0", 32): // where there is IPv6, Go opens one door for both
+				host = "*"
 			}
 			open = append(open, fmt.Sprintf("%s:%d", host, n))
 		}
