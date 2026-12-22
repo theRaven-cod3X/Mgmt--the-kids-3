@@ -78,17 +78,15 @@ func signAndSend(t *testing.T, key *secp256k1.PrivKey, intent answers) string {
 	return problem
 }
 
-// TestWallet drives dukat-wallet's page and Keplr's REST door against a real node.
-func TestWallet(t *testing.T) {
-	v := network(t, 1)[0]
-	v.start()
-	v.reach(2)
+// openWallet builds dukat-wallet and opens its page beside this node.
+func openWallet(t *testing.T, v *node, settings ...string) {
+	t.Helper()
 	wallet := filepath.Join(t.TempDir(), "dukat-wallet")
 	build := exec.Command("go", "build", "-o", wallet, "../cmd/dukat-wallet")
 	build.Env = append(build.Environ(), "CGO_ENABLED=0")
 	out, err := build.CombinedOutput()
 	require.NoError(t, err, string(out))
-	page := exec.Command(wallet, "page", "--node", "http://"+v.rpc, "--home", t.TempDir())
+	page := exec.Command(wallet, append([]string{"page", "--node", "http://" + v.rpc, "--home", t.TempDir()}, settings...)...)
 	require.NoError(t, page.Start())
 	t.Cleanup(func() { _ = page.Process.Signal(syscall.SIGTERM); _ = page.Wait() })
 	require.True(t, assertWithin(10*time.Second, func() bool {
@@ -98,6 +96,14 @@ func TestWallet(t *testing.T) {
 		}
 		return err == nil && res.StatusCode == http.StatusOK
 	}), "the page does not open")
+}
+
+// TestWallet drives dukat-wallet's page and Keplr's REST door against a real node.
+func TestWallet(t *testing.T) {
+	v := network(t, 1)[0]
+	v.start()
+	v.reach(2)
+	openWallet(t, v)
 
 	about, _ := visit(t, "/api/chain", nil)
 	require.Equal(t, chainID, about["chainId"])

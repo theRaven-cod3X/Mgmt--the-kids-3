@@ -126,7 +126,7 @@ dukatd query wasm contract-state smart JURY '{"cases":{}}'     # each case names
 curl https://api.drand.sh/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/ROUND
 ```
 
-The `signature` in the answer, turned from hex into base64, goes into `{"draw":{"case":1,"signature":"..."}}`.
+The `signature` in the answer, turned from hex into base64, goes into `{"draw":{"case":1,"signature":"..."}}`. [`dukat-wallet jury draw`](../../docs/PRACTICE-WALLET.md#ask-a-jury) and its page do both steps.
 
 **For the Assembly to confirm**, because the Charter does not say it: silence counts for neither side, so a jury that stays away makes any reviewed proposal a change to the Charter; each proposal can be reviewed once before its vote and once after; the ten minutes; and the smallest jury of nine.
 

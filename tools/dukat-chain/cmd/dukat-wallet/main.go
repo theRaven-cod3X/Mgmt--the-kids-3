@@ -48,6 +48,7 @@ func rootCommand() *cobra.Command {
 	root.CompletionOptions.HiddenDefaultCmd = true
 	root.PersistentFlags().StringVar(&p.dir, "home", filepath.Join(home, ".dukat-wallet"), "where the wallets are kept")
 	root.PersistentFlags().StringVar(&p.node, "node", "http://127.0.0.1:26657", "the practice chain's node on this computer")
+	root.PersistentFlags().StringSliceVar(&beacons, "beacon", beacons, "where to ask for the public number that draws a jury")
 
 	add := func(use, short string, args cobra.PositionalArgs, run func(context.Context, []string) error) *cobra.Command {
 		c := &cobra.Command{Use: use, Short: short, Args: args, RunE: func(c *cobra.Command, a []string) error { return run(c.Context(), a) }}
@@ -137,6 +138,7 @@ func rootCommand() *cobra.Command {
 		}
 		return p.do(ctx, a[0], intent{Do: "carry_out", ID: v.Proposals[i].Wait.ID}, fmt.Sprintf("Carry out number %d", id))
 	})
+	p.addJury(root)
 	add("page", "Open the page where Keplr uses the practice chain", cobra.NoArgs, func(ctx context.Context, _ []string) error {
 		return servePage(ctx, p.node)
 	})
@@ -321,6 +323,10 @@ func standing(x proposalView, now time.Time) string {
 		return "Passed. The next step is \"queue\""
 	case "rejected":
 		return "Not passed"
+	case "review":
+		return "A jury looks at it. Everything about it waits for the verdict (\"jury list\")"
+	case "stopped":
+		return "Stopped. A jury found that it would break a promise of the Charter"
 	case "queued":
 		switch {
 		case x.Wait == nil:
@@ -339,7 +345,7 @@ func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func
 	var draft proposal
 	var charter bool
 	kinds := map[string]*string{"pay": new(string), "add-member": new(string), "remove-member": new(string)}
-	stake := new(string)
+	stake, appeal := new(string), new(uint64)
 	c := add("propose WALLET", "Put a proposal before the Assembly", cobra.ExactArgs(1), func(ctx context.Context, a []string) error {
 		draft.Kind = "ordinary"
 		if charter {
@@ -357,6 +363,16 @@ func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func
 		}
 		if *stake != "" {
 			draft.Action, draft.Amount = "stake_treasury", *stake
+		}
+		if *appeal != 0 {
+			x, err := p.oneCase(ctx, *appeal)
+			if err != nil {
+				return err
+			}
+			if x.Matter.Fact == nil || x.Stage != "decided" {
+				return fmt.Errorf("case %d is not a fact that a jury decided", *appeal)
+			}
+			draft.Action, draft.Fact = "set_verdict", x.Matter.Fact
 		}
 		words := "Propose: " + draft.Title
 		does, err := draft.actions()
@@ -382,9 +398,121 @@ func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func
 	f.StringVar(kinds["add-member"], "add-member", "", "make this wallet a member")
 	f.StringVar(kinds["remove-member"], "remove-member", "", "end this wallet's membership")
 	f.StringVar(stake, "stake-treasury", "", "stake this many of the treasury's dukáty")
+	f.Uint64Var(appeal, "appeal", 0, "ask the members to change what a jury found in this case, with --verdict")
+	f.StringVar(&draft.Verdict, "verdict", "", "true, false or between")
 	_ = c.MarkFlagRequired("title")
-	c.MarkFlagsMutuallyExclusive("pay", "add-member", "remove-member", "stake-treasury")
+	c.MarkFlagsMutuallyExclusive("pay", "add-member", "remove-member", "stake-treasury", "appeal")
 	c.MarkFlagsRequiredTogether("pay", "amount")
+	c.MarkFlagsRequiredTogether("appeal", "verdict")
+}
+
+// addJury adds the commands for a case, from bringing it to its end.
+func (p *program) addJury(root *cobra.Command) {
+	jury := &cobra.Command{Use: "jury", Short: "Bring a case to a jury, draw it, answer and close it",
+		Long: "A jury of members drawn by lot answers one question. A member whose vote counts brings the case. After the lot\n" +
+			"each juror answers once, and anyone may draw the jury and close the case."}
+	root.AddCommand(jury)
+	add := func(use, short string, args cobra.PositionalArgs, run func(context.Context, []string) error) {
+		jury.AddCommand(&cobra.Command{Use: use, Short: short, Args: args, RunE: func(c *cobra.Command, a []string) error { return run(c.Context(), a) }})
+	}
+	open := func(ctx context.Context, wallet string, m matter) error {
+		words := "Bring this case to a jury: " + m.question()
+		for _, line := range m.about() {
+			words += " " + line
+		}
+		return p.do(ctx, wallet, intent{Do: "open_case", Matter: &m}, words)
+	}
+	add("list", "Show the cases", cobra.NoArgs, func(ctx context.Context, _ []string) error { return p.cases(ctx) })
+	add("fact WALLET WORLD KIND VALUE", "Ask if a fact about a world is true, such as Myth Icarus", cobra.ExactArgs(4), func(ctx context.Context, a []string) error {
+		return open(ctx, a[0], matter{Fact: &factMatter{World: a[1], Kind: a[2], Value: a[3]}})
+	})
+	add("review WALLET PROPOSAL PROMISE", "Claim that a proposal would break a promise of the Charter", cobra.ExactArgs(3), func(ctx context.Context, a []string) error {
+		id, err := number(a[1])
+		if err != nil {
+			return err
+		}
+		return open(ctx, a[0], matter{Review: &reviewMatter{Proposal: id, Reason: a[2]}})
+	})
+	add("double WALLET KEEP EXTRA...", "Claim that one person holds several memberships. Only KEEP would stay", cobra.RangeArgs(3, 12), func(ctx context.Context, a []string) error {
+		all := make([]string, len(a)-1)
+		for i, text := range a[1:] {
+			who, err := find(p.dir, text)
+			if err != nil {
+				return err
+			}
+			all[i] = who.String()
+		}
+		return open(ctx, a[0], matter{Double: &doubleMatter{Keep: all[0], Extra: all[1:]}})
+	})
+	numbered := func(use, short string, args int, write func(x *caseView, a []string) (intent, string)) {
+		add(use, short, cobra.ExactArgs(args), func(ctx context.Context, a []string) error {
+			id, err := number(a[1])
+			if err != nil {
+				return err
+			}
+			x, err := p.oneCase(ctx, id)
+			if err != nil {
+				return err
+			}
+			in, words := write(x, a)
+			in.ID = id
+			return p.do(ctx, a[0], in, words)
+		})
+	}
+	numbered("draw WALLET CASE", "Bring the public number that draws the jury", 2, func(x *caseView, _ []string) (intent, string) {
+		return intent{Do: "draw"}, fmt.Sprintf("Draw the jury of case %d", x.ID)
+	})
+	numbered("answer WALLET CASE true|false|between", "Answer as a juror. An answer is final", 3, func(x *caseView, a []string) (intent, string) {
+		return intent{Do: "answer", Choice: a[2]}, fmt.Sprintf("Answer %s to: %s An answer is final and public", a[2], x.Question)
+	})
+	numbered("close WALLET CASE", "Close a case whose outcome is certain or whose time is over", 2, func(x *caseView, _ []string) (intent, string) {
+		return intent{Do: "close_case"}, fmt.Sprintf("Close case %d", x.ID)
+	})
+}
+
+func (p *program) juries(ctx context.Context) (*juriesView, error) {
+	_, v, err := p.look(ctx, "")
+	if err != nil {
+		return nil, err
+	}
+	if v.Juries == nil {
+		return nil, errors.New("this practice chain has no juries. They came with a newer dukatd, and need a new chain")
+	}
+	return v.Juries, nil
+}
+
+func (p *program) oneCase(ctx context.Context, id uint64) (*caseView, error) {
+	j, err := p.juries(ctx)
+	if err != nil {
+		return nil, err
+	}
+	i := slices.IndexFunc(j.Cases, func(x caseView) bool { return x.ID == id })
+	if i < 0 {
+		return nil, fmt.Errorf("number %d is not among the last %d cases", id, casesShown)
+	}
+	return &j.Cases[i], nil
+}
+
+func (p *program) cases(ctx context.Context) error {
+	j, err := p.juries(ctx)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("A jury has up to %d members and %d of the Charter's days. Kinds of facts: %s.\n", j.Seats, j.Days, printable(strings.Join(j.Kinds, ", ")))
+	if len(j.Cases) == 0 {
+		fmt.Println("There is no case yet.")
+	}
+	for _, x := range j.Cases {
+		fmt.Printf("\n%d. %s\n", x.ID, printable(x.Question))
+		for _, line := range x.About {
+			fmt.Println("  ", printable(line))
+		}
+		fmt.Println("  ", x.sitting(time.Now()))
+		if x.Seats > 0 {
+			fmt.Printf("   true %d, false %d, between %d, of %d jurors\n", x.Yes, x.No, x.Between, x.Seats)
+		}
+	}
+	return nil
 }
 
 // do shows what will happen and what it costs, asks, signs, sends, and waits for the block.

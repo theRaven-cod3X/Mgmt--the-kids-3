@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"strings"
 
+	"cosmossdk.io/math"
+
 	wasmtypes "github.com/CosmWasm/wasmd/x/wasm/types"
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
@@ -26,6 +28,7 @@ type intent struct {
 	ID        uint64    `json:"id,omitempty"`        // of a proposal; for carry_out, its place in the timelock's list
 	Choice    string    `json:"choice,omitempty"`    // vote
 	Proposal  *proposal `json:"proposal,omitempty"`
+	Matter    *matter   `json:"matter,omitempty"` // open_case (jury.go), where ID and Choice are a case's and a juror's
 }
 
 type proposal struct {
@@ -34,9 +37,11 @@ type proposal struct {
 	Summary string `json:"summary"`
 	Link    string `json:"link,omitempty"`
 	// What the timelock does if the proposal passes. Without one it is a statement.
-	Action string `json:"action,omitempty"` // pay, add_member, remove_member or stake_treasury
-	Who    string `json:"who,omitempty"`
-	Amount string `json:"amount,omitempty"`
+	Action  string      `json:"action,omitempty"` // pay, add_member, remove_member, stake_treasury or set_verdict
+	Who     string      `json:"who,omitempty"`
+	Amount  string      `json:"amount,omitempty"`
+	Fact    *factMatter `json:"fact,omitempty"` // set_verdict: an appeal against what a jury found
+	Verdict string      `json:"verdict,omitempty"`
 }
 
 type object = map[string]any
@@ -72,6 +77,12 @@ func (p *proposal) actions() ([]object, error) {
 			return nil, err
 		}
 		return []object{{"stake_treasury": object{"amount": n.Amount.String()}}}, nil
+	case "set_verdict":
+		verdict, ok := verdicts[p.Verdict]
+		if !ok || p.Fact == nil {
+			return nil, errors.New("an appeal names a fact that a jury decided, and says true, false or between")
+		}
+		return []object{{"set_verdict": object{"world": p.Fact.World, "kind": p.Fact.Kind, "value": p.Fact.Value, "verdict": verdict}}}, nil
 	}
 	return nil, fmt.Errorf("%q is not something a proposal here can do", p.Action)
 }
@@ -136,7 +147,7 @@ func (c *chain) message(ctx context.Context, from sdk.AccAddress, in intent) (sd
 	case "carry_out":
 		return c.call(ctx, from, timelockCode, object{"execute": object{"id": in.ID}})
 	}
-	return nil, fmt.Errorf("%q is not something this program does", in.Do)
+	return c.juryMessage(ctx, from, in)
 }
 
 func (c *chain) call(ctx context.Context, from sdk.AccAddress, code uint64, msg object) (sdk.Msg, error) {
@@ -188,6 +199,7 @@ type proposalView struct {
 	Endorsements       uint64            `json:"endorsements"`
 	EndorsementsNeeded uint64            `json:"endorsements_needed"`
 	Rounds             []round           `json:"rounds"`
+	SetAside           []round           `json:"set_aside,omitempty"` // a vote that a contested review set aside
 	RawStatus          json.RawMessage   `json:"status,omitempty"`
 
 	State string       `json:"state"` // the contract's word for where it stands
@@ -203,6 +215,7 @@ type waitingView struct {
 	ProposalID uint64 `json:"proposal_id"`
 	ReadyAt    uint64 `json:"ready_at"`
 	Done       bool   `json:"done"`
+	Dropped    bool   `json:"dropped,omitempty"` // after a jury's review
 }
 
 type view struct {
@@ -224,6 +237,7 @@ type view struct {
 	Treasury   string          `json:"treasury"`
 	Validators []validatorView `json:"validators"`
 	Proposals  []proposalView  `json:"proposals"`
+	Juries     *juriesView     `json:"juries,omitempty"`
 }
 
 const pageOf = 50 // the most the contracts give at once
@@ -246,7 +260,7 @@ func (c *chain) look(ctx context.Context, who sdk.AccAddress) (*view, error) {
 	if err := c.lookAtAssembly(ctx, who, v); err != nil {
 		return nil, err
 	}
-	return v, nil
+	return v, c.lookAtJuries(ctx, v)
 }
 
 func (c *chain) balance(ctx context.Context, address string) (sdk.Coin, error) {
@@ -413,6 +427,18 @@ func inWords(raw json.RawMessage) string {
 		}
 		UpdateMembers *struct{ Add, Remove []string } `json:"update_members"`
 		StakeTreasury *struct{ Amount string }        `json:"stake_treasury"`
+		SetVerdict    *struct {
+			factMatter
+			Verdict string
+		} `json:"set_verdict"`
+		SetFactKinds *struct{ Kinds []string } `json:"set_fact_kinds"`
+		SetJuryRules *struct {
+			Rules struct {
+				Seats uint32
+				Days  uint64
+				Share math.LegacyDec
+			}
+		} `json:"set_jury_rules"`
 	}
 	if json.Unmarshal(raw, &a) == nil {
 		switch {
@@ -433,6 +459,14 @@ func inWords(raw json.RawMessage) string {
 			if n, err := sdk.ParseCoinNormalized(a.StakeTreasury.Amount + dukat.Denom); err == nil {
 				return fmt.Sprintf("Stake %s of the treasury, in equal parts with every validator", inDukaty(n.Amount))
 			}
+		case a.SetVerdict != nil:
+			return fmt.Sprintf("Write down as %s: %s, %s, of the world %s", a.SetVerdict.Verdict, a.SetVerdict.Kind, a.SetVerdict.Value, a.SetVerdict.World)
+		case a.SetFactKinds != nil:
+			return "Let juries judge these kinds of facts: " + strings.Join(a.SetFactKinds.Kinds, ", ")
+		case a.SetJuryRules != nil && !a.SetJuryRules.Rules.Share.IsNil():
+			r := a.SetJuryRules.Rules
+			return fmt.Sprintf("Give juries %d seats and %d days, with %s%% needed to agree", r.Seats, r.Days,
+				strings.TrimSuffix(strings.TrimRight(r.Share.MulInt64(100).String(), "0"), "."))
 		}
 	}
 	return "Do exactly this: " + string(raw)

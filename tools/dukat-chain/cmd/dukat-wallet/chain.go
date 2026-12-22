@@ -147,6 +147,8 @@ func inDukaty(n math.Int) string {
 	return strings.TrimSuffix(strings.TrimRight(text, "0"), ".") + " DUKT"
 }
 
+var errNoContract = errors.New("this chain does not have that contract")
+
 // contract finds one of the first contracts by its code.
 func (c *chain) contract(ctx context.Context, code uint64) (string, error) {
 	if at := c.contracts[code]; at != "" {
@@ -157,7 +159,7 @@ func (c *chain) contract(ctx context.Context, code uint64) (string, error) {
 		return "", plain(err)
 	}
 	if len(res.Contracts) == 0 {
-		return "", errors.New("this chain has no Assembly")
+		return "", errNoContract
 	}
 	c.contracts[code] = res.Contracts[0]
 	return res.Contracts[0], nil

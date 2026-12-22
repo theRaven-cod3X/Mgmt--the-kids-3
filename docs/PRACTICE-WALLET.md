@@ -86,6 +86,26 @@ Only members vote, one vote each. On a practice chain the validators' operators 
 
 A ballot is final, and everyone can see it.
 
+## Ask a jury
+
+Up to 25 members, drawn by lot, answer one question. [The program's guide](../tools/dukat-chain/README.md#juries) has the rules. On the page, the section **The juries** and the button on each proposal do all of this. In the terminal:
+
+| Step | In the terminal | On a quick chain |
+| --- | --- | --- |
+| Is a fact about a world true? | `dukat-wallet jury fact founder WORLD Myth Icarus` | now |
+| Would a proposal break the Charter? | `dukat-wallet jury review founder 1 "Coins never vote."` | before its vote, or in the wait after it |
+| Does one person hold several memberships? | `dukat-wallet jury double founder KEEP EXTRA` | now |
+| Draw the jury | `dukat-wallet jury draw founder 1` | after half a minute |
+| Answer, if the lot drew you | `dukat-wallet jury answer second 1 true` | within 7 minutes |
+| Close the case | `dukat-wallet jury close founder 1` | once the outcome is certain |
+
+`dukat-wallet jury list` shows every case and what comes next. If you think a jury was wrong about a fact, `dukat-wallet propose founder --title "..." --appeal 1 --verdict false` asks the Assembly.
+
+- **You need company.** Whoever brings a case does not sit on its jury, so a practice chain needs at least two members whose votes count. A new member's vote counts after 30 of the Charter's days. For a review of somebody else's proposal it takes three.
+- **To draw a jury, your computer needs the internet for a moment.** `dukat-wallet` asks the League of Entropy's public servers for one number. They see its round and your computer's address, nothing about your wallet. The chain checks the number itself, so it does not matter who brings it.
+- An answer is final, and everyone can see it. Never write about a person's private life in a case.
+- A chain that began before there were juries has none. It needs a new chain.
+
 ## Keep it, move it, lose it
 
 - **The words are the wallet.** Whoever has them has it, and without them and this computer it is gone. Paper only: no photo, no file, no chat. Nobody from this project ever asks for them.
@@ -99,6 +119,7 @@ A ballot is final, and everyone can see it.
 - It never runs on the project's server, where it refuses to make or open a wallet.
 - The page and Keplr's door (`127.0.0.1:1317`) answer this computer only, and refuse requests that come through another website.
 - The page was tested with Keplr's own published code for connecting and signing, not yet with the finished browser extension. If a step looks different in Keplr, trust Keplr and stop.
+- Drawing a jury was tested with a stand-in for the League of Entropy's servers and a key of its own, not yet with the real ones.
 - Nobody outside the project has reviewed this code.
 
 [Back to the first validator](FIRST-VALIDATOR.md) · [The chain's design](CHAIN.md) · [The program](../tools/dukat-chain/README.md) · [All guides](README.md)

@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"cosmossdk.io/math"
+	wasmtypes "github.com/CosmWasm/wasmd/x/wasm/types"
 	"github.com/stretchr/testify/require"
 
 	"github.com/cosmos/cosmos-sdk/crypto/keys/secp256k1"
@@ -130,7 +131,7 @@ func TestIntentsBecomeMessages(t *testing.T) {
 }
 
 func TestWhatTheContractsSay(t *testing.T) {
-	for raw, want := range map[string]string{`"passed"`: "passed", `{"voting":{"round":2}}`: "voting", `"review"`: "review", `7`: "unknown"} {
+	for raw, want := range map[string]string{`"passed"`: "passed", `{"voting":{"round":2}}`: "voting", `"review"`: "review", `"stopped"`: "stopped", `7`: "unknown"} {
 		state, round := readStatus(json.RawMessage(raw))
 		require.Equal(t, want, state)
 		require.Equal(t, want == "voting", round == 2)
@@ -148,7 +149,93 @@ func TestWhatTheContractsSay(t *testing.T) {
 	require.Contains(t, standing(proposalView{State: "queued", Wait: &waitingView{ReadyAt: 2000}}, now), "can be carried out from")
 	require.Contains(t, standing(proposalView{State: "queued", Wait: &waitingView{ReadyAt: 500}}, now), "carry-out")
 	require.Contains(t, standing(proposalView{State: "voting", Round: 9}, now), "voting", "a round that is not there does not stop the list")
-	require.Contains(t, standing(proposalView{State: "review"}, now), "review")
+	require.Contains(t, standing(proposalView{State: "review"}, now), "A jury looks at it")
+	require.Contains(t, standing(proposalView{State: "new"}, now), `"new"`)
+}
+
+func TestJuryIntents(t *testing.T) {
+	c, me, other, third := offline(), someone(), someone(), someone()
+	c.contracts[juryCode] = someone().String()
+	same, _ := sdk.Bech32ifyAddressBytes("cosmos", third)
+	for _, x := range []struct {
+		in   intent
+		want string
+	}{
+		{intent{Do: "open_case", Matter: &matter{Fact: &factMatter{World: " ab ", Kind: "Myth", Value: " Icarus"}}},
+			`{"open":{"matter":{"fact":{"world":"ab","kind":"Myth","value":"Icarus"}}}}`},
+		{intent{Do: "open_case", Matter: &matter{Review: &reviewMatter{Proposal: 3, Reason: "Democracy is free."}}},
+			`{"open":{"matter":{"review":{"proposal":3,"reason":"Democracy is free."}}}}`},
+		{intent{Do: "open_case", Matter: &matter{Double: &doubleMatter{Keep: other.String(), Extra: []string{same}}}},
+			`{"open":{"matter":{"double":{"keep":"` + other.String() + `","extra":["` + third.String() + `"]}}}}`},
+		{intent{Do: "answer", ID: 4, Choice: "between"}, `{"answer":{"case":4,"answer":"contested"}}`},
+		{intent{Do: "close_case", ID: 4}, `{"close":{"case":4}}`},
+	} {
+		msg, err := c.message(context.Background(), me, x.in)
+		require.NoError(t, err)
+		call := msg.(*wasmtypes.MsgExecuteContract)
+		require.Equal(t, c.contracts[juryCode], call.Contract)
+		require.JSONEq(t, x.want, string(call.Msg))
+	}
+	for _, in := range []intent{
+		{Do: "open_case"}, {Do: "open_case", Matter: &matter{}}, {Do: "answer", ID: 1, Choice: "yes"},
+		{Do: "open_case", Matter: &matter{Fact: &factMatter{}, Review: &reviewMatter{}}},
+		{Do: "open_case", Matter: &matter{Double: &doubleMatter{Keep: other.String(), Extra: []string{"nobody"}}}},
+		{Do: "propose", Proposal: &proposal{Kind: "ordinary", Title: "x", Action: "set_verdict", Verdict: "true"}},
+	} {
+		_, err := c.message(context.Background(), me, in)
+		require.Error(t, err, "%+v", in)
+	}
+	appeal, err := (&proposal{Action: "set_verdict", Fact: &factMatter{"ab", "Myth", "Icarus"}, Verdict: "between"}).actions()
+	require.NoError(t, err)
+	raw, err := json.Marshal(appeal[0])
+	require.NoError(t, err)
+	require.JSONEq(t, `{"set_verdict":{"world":"ab","kind":"Myth","value":"Icarus","verdict":"contested"}}`, string(raw))
+	require.Equal(t, "Write down as contested: Myth, Icarus, of the world ab", inWords(raw))
+	require.Equal(t, "Give juries 9 seats and 5 days, with 60% needed to agree", inWords(json.RawMessage(`{"set_jury_rules":{"rules":{"seats":9,"days":5,"share":"0.6"}}}`)))
+	require.Equal(t, "Let juries judge these kinds of facts: Myth, Colour", inWords(json.RawMessage(`{"set_fact_kinds":{"kinds":["Myth","Colour"]}}`)))
+}
+
+func TestStagesOfACase(t *testing.T) {
+	closes := uint64(2000)
+	for raw, want := range map[string]string{
+		`"lot"`: "comes on", `"open"`: "15 of 25 must agree", `"ready"`: "jury close", `"lapsed"`: "no jury was drawn",
+		`{"decided":{"verdict":"contested"}}`: "did not agree", `{"decided":{"verdict":"true"}}`: "says yes", `"new"`: `"new"`, `7`: "unknown",
+	} {
+		x := caseView{RawStage: json.RawMessage(raw), RoundAt: 1500, Closes: &closes, Seats: 25, Needed: 15}
+		x.stage()
+		require.Contains(t, x.sitting(time.Unix(1000, 0)), want, raw)
+	}
+	out := caseView{Stage: "lot", RoundAt: 1500}
+	require.Contains(t, out.sitting(time.Unix(1500, 0)), "jury draw")
+}
+
+// The first place that has the right round is enough, and one that is wrong or silent is passed over.
+func TestTheBeaconIsAsked(t *testing.T) {
+	give := func(text string) *httptest.Server {
+		s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path != "/"+quicknet+"/public/123" {
+				http.NotFound(w, r)
+				return
+			}
+			_, _ = w.Write([]byte(text))
+		}))
+		t.Cleanup(s.Close)
+		return s
+	}
+	before := beacons
+	defer func() { beacons = before }()
+	beacons = []string{"http://127.0.0.1:1", give(`{"round":122,"signature":"b75c"}`).URL, give(`{"round":123,"signature":"no"}`).URL,
+		give(`{"round":123,"randomness":"00","signature":"b75c69"}`).URL}
+	got, err := fetchRound(context.Background(), 123)
+	require.NoError(t, err)
+	require.Equal(t, []byte{0xb7, 0x5c, 0x69}, got)
+	_, err = fetchRound(context.Background(), 124)
+	require.ErrorContains(t, err, "no public beacon answers")
+	_, err = fetchRoundFrom(context.Background(), "http://beacon.example", 123)
+	require.ErrorContains(t, err, "https")
+	for _, at := range before {
+		require.True(t, strings.HasPrefix(at, "https://"), at)
+	}
 }
 
 func TestErrorsInPlainWords(t *testing.T) {

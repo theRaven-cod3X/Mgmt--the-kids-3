@@ -1,103 +1,9 @@
-// The page asks dukat-wallet to write a transaction, Keplr shows and signs it, and dukat-wallet sends it.
-// No key and no secret word ever comes here.
+// The wallet's page: coins, stake and the Assembly.
+import { $, ask, begin, block, el, nice, number, page, press, replace, sends } from './keplr.js';
+import { reviewButton, showJuries } from './jury.js';
 
-const $ = (id) => document.getElementById(id);
-const KEEP = 'dukat-practice-connected';
-
-let me = null; // { chainId, address, publicKey }
 let seen = null; // the last answer to "look"
 let ahead = 0; // how far the chain's clock is from this computer's, in seconds
-let busy = false;
-
-const toBase64 = (bytes) => btoa(String.fromCharCode(...bytes));
-const fromBase64 = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
-
-async function ask(path, body) {
-  let res;
-  try {
-    res = await fetch('/api/' + path, body && { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-  } catch {
-    throw new Error('dukat-wallet no longer answers. Start "dukat-wallet page" again.');
-  }
-  const out = await res.json();
-  if (!res.ok) throw new Error(sentence(out.error));
-  return out;
-}
-
-const sentence = (text) => (text ? text[0].toUpperCase() + text.slice(1) + (/[.!?]$/.test(text) ? '' : '.') : 'Something went wrong.');
-
-/** Makes an element. Text always goes in as text: names and proposals are written by other people. */
-function el(tag, props = {}, ...children) {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children.filter((c) => c !== null && c !== undefined));
-  return node;
-}
-
-// ---------- Keplr ----------
-
-async function connect() {
-  const keplr = window.keplr;
-  if (!keplr) { $('missing').hidden = false; return; }
-  const chain = await ask('chain');
-  await keplr.experimentalSuggestChain(chain);
-  await keplr.enable(chain.chainId);
-  const key = await keplr.getKey(chain.chainId);
-  me = { chainId: chain.chainId, address: key.bech32Address, publicKey: toBase64(key.pubKey), name: key.name };
-  localStorage.setItem(KEEP, '1');
-  await look();
-}
-
-function whyNot(error) {
-  const text = String(error?.message || error);
-  return /reject|denied|closed/i.test(text) ? 'You said no in Keplr. Nothing was sent.' : sentence(text);
-}
-
-/** Writes, signs, sends, and waits for the block. */
-async function carry(intent, done) {
-  if (busy) return;
-  busy = true;
-  try {
-    const keplr = window.keplr;
-    const key = await keplr.getKey(me.chainId);
-    if (key.bech32Address !== me.address) {
-      await connect();
-      throw new Error('Keplr now shows another account. Look at the page again, then repeat this.');
-    }
-    const draft = await ask('prepare', { address: me.address, publicKey: me.publicKey, intent });
-    const { signed, signature } = await keplr.signDirect(draft.chainId, me.address, {
-      bodyBytes: fromBase64(draft.body), authInfoBytes: fromBase64(draft.authInfo), chainId: draft.chainId,
-      // Keplr takes anything that can write itself as a number. A plain 0, the first account's, it would leave out.
-      accountNumber: { toString: () => draft.accountNumber },
-    }, { preferNoSetFee: true, preferNoSetMemo: true });
-    for (const d of document.querySelectorAll('dialog[open]')) d.close();
-    tell('On its way', 'The next block takes about five seconds.', true);
-    const { hash } = await ask('send', { body: toBase64(signed.bodyBytes), authInfo: toBase64(signed.authInfoBytes), signature: signature.signature });
-    for (let tries = 0; ; tries++) {
-      const { height } = await ask('result?hash=' + hash);
-      if (height) { await look(); tell(done, 'It is in block ' + height.toLocaleString('en') + '. The fee was at most ' + draft.fee + '.'); return; }
-      if (tries > 60) throw new Error('No block has it after a minute. Look at your balance before you send it again.');
-      await new Promise((r) => setTimeout(r, 1000));
-    }
-  } finally { busy = false; }
-}
-
-function tell(title, words, waiting = false) {
-  $('told-title').textContent = title;
-  $('told-words').textContent = words;
-  $('told-box').classList.toggle('waiting', waiting);
-  $('told-close').hidden = waiting;
-  if (!$('told').open) $('told').showModal();
-  $(waiting ? 'told-title' : 'told-close').focus();
-}
-$('told-close').onclick = () => $('told').close();
-$('told').addEventListener('cancel', (e) => { if (busy) e.preventDefault(); });
-
-/** For the buttons that have no form. */
-const press = (intent, done) => async (event) => {
-  const button = event.currentTarget;
-  button.disabled = true;
-  try { await carry(intent, done); } catch (e) { tell('Not done', whyNot(e)); } finally { button.disabled = false; }
-};
 
 // ---------- the forms ----------
 
@@ -125,7 +31,6 @@ function openStake(back, validator) {
 }
 
 for (const button of document.querySelectorAll('[data-open]')) button.onclick = () => (button.dataset.open === 'stake' ? openStake(false) : open(button.dataset.open));
-for (const button of document.querySelectorAll('[data-close]')) button.onclick = () => button.closest('dialog').close();
 
 function showFields(form) {
   const action = form.elements.action.value;
@@ -141,27 +46,11 @@ const intents = {
   stake: (f) => [{ do: taking ? 'unstake' : 'stake', validator: f.validator, amount: f.amount }, taking ? 'Taken back' : 'Staked'],
   propose: (f) => [{ do: 'propose', proposal: { kind: f.kind, title: f.title, summary: f.summary, action: f.action, who: f.who, amount: f.amount } }, 'Proposed'],
 };
-for (const id of Object.keys(intents)) {
-  const form = $(id).querySelector('form');
-  form.onsubmit = async (event) => {
-    event.preventDefault();
-    const go = form.querySelector('.go');
-    const wrong = form.querySelector('.wrong');
-    wrong.hidden = true;
-    go.disabled = true;
-    try {
-      await carry(...intents[id](Object.fromEntries(new FormData(form))));
-    } catch (e) {
-      if ($(id).open) { wrong.textContent = whyNot(e); wrong.hidden = false; } else tell('Not done', whyNot(e));
-    } finally { go.disabled = false; }
-  };
-}
+for (const id of Object.keys(intents)) sends($(id).querySelector('form'), intents[id]);
 
 // ---------- what the chain shows ----------
 
 const now = () => Date.now() / 1000 + ahead;
-const number = (text) => text.replace(' DUKT', '');
-const nice = (text) => { const [whole, rest] = number(text).split('.'); return Number(whole).toLocaleString('en') + (rest ? '.' + rest : ''); };
 
 function until(then) {
   const s = Math.max(0, Math.round(then - now()));
@@ -185,6 +74,8 @@ function road(p) {
     case 'gap': return { stages, at: 2, says: 'It passed once. The second vote opens in ' + until(p.rounds[1].opens) + '.' };
     case 'passed': return acts ? { stages, at: last - 1, says: seen.founding ? 'It passed. The Founder hands it to the timelock.' : 'It passed. Any wallet can hand it to the timelock.' }
       : { stages, at: last, over: true, says: 'It passed.' };
+    case 'review': return { stages, at: -1, says: 'A jury looks at it. Everything about it waits for the verdict.' };
+    case 'stopped': return { stages, at: -1, over: true, says: 'A jury found that it would break a promise of the Charter. It ends here.' };
     case 'rejected': return { stages: stages.slice(0, twice ? 4 : 2), at: 9, over: true, says: 'It did not pass.' };
     case 'queued':
       if (p.wait?.done) return { stages, at: last, over: true, says: 'It passed and was carried out.' };
@@ -207,6 +98,7 @@ function proposalCard(p) {
     return li;
   })));
   card.append(el('p', { textContent: says }));
+  if (p.set_aside) card.append(el('p', { className: 'quiet', textContent: 'The jury did not agree about it. The vote before is set aside, and it is now voted twice, like a change to the Charter.' }));
   const votes = p.rounds.findLast((r) => r.yes + r.no + r.abstain > 0);
   if (votes) {
     const all = votes.yes + votes.no + votes.abstain;
@@ -216,7 +108,7 @@ function proposalCard(p) {
       return [el('span', { textContent: k[0].toUpperCase() + k.slice(1) }), bar, el('b', { textContent: votes[k] })];
     })));
   }
-  if (!me) return card;
+  if (!page.me) return card;
   const acts = el('div', { className: 'acts' });
   const button = (text, intent, done, className = '') => acts.append(el('button', { textContent: text, className, onclick: press(intent, done) }));
   if (p.state === 'voting') {
@@ -231,13 +123,15 @@ function proposalCard(p) {
   if (p.state === 'initiative' && seen.votes) button('Support it', { do: 'endorse', id: p.id }, 'You support it', 'go');
   if (p.state === 'passed' && p.actions.length && (seen.founder || !seen.founding)) button('Hand it to the timelock', { do: 'queue', id: p.id }, 'It is in the timelock', 'go');
   if (p.state === 'queued' && p.wait && !p.wait.done && p.wait.ready_at <= now()) button('Carry it out', { do: 'carry_out', id: p.wait.id }, 'Carried out', 'go');
+  const review = reviewButton(p, seen, now);
+  if (review) acts.append(review);
   if (acts.childElementCount) card.append(acts);
   return card;
 }
 
 function show() {
-  $('beat').classList.add('on');
-  $('block').textContent = 'Block ' + seen.height.toLocaleString('en');
+  const me = page.me;
+  block(seen.height);
   $('closed').hidden = Boolean(me);
   $('purse').hidden = !me;
   if (me) {
@@ -258,6 +152,7 @@ function show() {
   replace($('open'), open.length ? open : [el('li', { className: 'block quiet', textContent: 'There is nothing to decide now.' })]);
   replace($('past'), past);
   $('past-box').hidden = !past.length;
+  showJuries(seen, now, until);
   replace($('validators'), seen.validators.map((v) => {
     const acts = el('div', { className: 'acts' });
     if (me && v.mine) {
@@ -272,43 +167,19 @@ function show() {
   replace($('leaving'), (seen.leaving || []).map((l) => el('li', { textContent: nice(l.amount) + ' DUKT are free on ' + new Date(l.until * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' })));
 }
 
-/** Changes a list only when it would look different, so a refresh takes nobody's focus. */
-function replace(list, items) {
-  const next = el('ul', {}, ...items);
-  if (list.innerHTML !== next.innerHTML) {
-    const at = [...list.querySelectorAll('button')].indexOf(document.activeElement);
-    list.replaceChildren(...next.childNodes);
-    if (at >= 0) list.querySelectorAll('button')[at]?.focus();
-  }
-}
-
 async function look() {
-  try {
-    const who = me?.address;
-    const next = await ask('look' + (who ? '?address=' + who : ''));
-    if (who !== me?.address) return;
-    if (me && next.chainId !== me.chainId) { me = null; seen = null; return look(); } // another chain began: connect again
-    seen = next;
-    ahead = seen.time - Date.now() / 1000;
-    $('trouble').hidden = true;
-    show();
-  } catch (e) {
-    $('beat').classList.remove('on');
-    $('block').textContent = 'No chain';
-    $('trouble').textContent = e.message;
-    $('trouble').hidden = false;
-  }
+  const who = page.me?.address;
+  const next = await ask('look' + (who ? '?address=' + who : ''));
+  if (who !== page.me?.address) return;
+  if (page.me && next.chainId !== page.me.chainId) { page.me = null; seen = null; return look(); } // another chain began: connect again
+  seen = next;
+  ahead = seen.time - Date.now() / 1000;
+  show();
 }
 
-const quietly = (e) => { $('trouble').textContent = whyNot(e); $('trouble').hidden = false; };
-$('connect').onclick = () => connect().catch(quietly);
 $('copy').onclick = async () => {
-  await navigator.clipboard.writeText(me.address);
+  await navigator.clipboard.writeText(page.me.address);
   $('copy').textContent = 'Copied';
   setTimeout(() => { $('copy').textContent = 'Copy address'; }, 1500);
 };
-window.addEventListener('keplr_keystorechange', () => { if (me && !busy) connect().catch(quietly); });
-
-await look();
-setInterval(() => { if (!busy && !document.hidden) look(); }, 5000);
-if (localStorage.getItem(KEEP) && window.keplr) connect().catch(() => {});
+await begin(look);
