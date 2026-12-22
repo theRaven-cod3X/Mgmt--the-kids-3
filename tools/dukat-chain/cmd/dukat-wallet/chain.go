@@ -77,6 +77,7 @@ func language() (codec.Codec, client.TxConfig, types.InterfaceRegistry, error) {
 	stakingtypes.RegisterInterfaces(registry)
 	distrtypes.RegisterInterfaces(registry)
 	wasmtypes.RegisterInterfaces(registry)
+	dukat.AppModule{}.RegisterInterfaces(registry)
 	mining.AppModule{}.RegisterInterfaces(registry)
 	c := codec.NewProtoCodec(registry)
 	return c, authtx.NewTxConfig(c, []signing.SignMode{signing.SignMode_SIGN_MODE_DIRECT}), registry, nil

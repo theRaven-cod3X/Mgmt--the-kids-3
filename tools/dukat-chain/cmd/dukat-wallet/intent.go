@@ -35,6 +35,7 @@ type intent struct {
 	Guess  string `json:"guess,omitempty"`  // play: lives or dies
 	MaxFee string `json:"maxFee,omitempty"` // open_world: the fee the player saw, in millionths
 	Nonce  uint64 `json:"nonce,omitempty"`  // solve_world: the answer
+	File   string `json:"file,omitempty"`   // bring_world: what the website's game saved
 }
 
 type proposal struct {
@@ -83,6 +84,15 @@ func (p *proposal) actions() ([]object, error) {
 		return []object{{"stake_treasury": object{"amount": n.Amount.String()}}}, nil
 	}
 	return nil, fmt.Errorf("%q is not something a proposal here can do", p.Action)
+}
+
+// messages writes everything one intent sends. Only a world with a history needs more than one message.
+func (c *chain) messages(ctx context.Context, from sdk.AccAddress, in intent) ([]sdk.Msg, error) {
+	if in.Do == "bring_world" {
+		return c.bring(ctx, from, in.File)
+	}
+	msg, err := c.message(ctx, from, in)
+	return []sdk.Msg{msg}, err
 }
 
 // message writes the chain's message for an intent.

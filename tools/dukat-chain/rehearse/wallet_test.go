@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"io"
+	"maps"
 	"net/http"
 	"os/exec"
 	"path/filepath"
@@ -233,4 +234,58 @@ func TestGamePage(t *testing.T) {
 	_, world = game(solver)
 	require.Equal(t, address(solver), world["owner"])
 	require.Nil(t, world["stake"])
+}
+
+// TestAWorldFromTheGameIsBroughtAndGrows takes the file the website's game saves all the way to a bigger board.
+func TestAWorldFromTheGameIsBroughtAndGrows(t *testing.T) {
+	fixtures, err := exec.Command("node", "../../../scripts/world-chain.mjs", "--fixtures").Output()
+	require.NoError(t, err, "Node.js makes the synthetic worlds")
+	var saved []answers
+	require.NoError(t, json.Unmarshal(fixtures, &saved))
+	file := func(worlds []answers) string {
+		data, err := json.Marshal(worlds)
+		require.NoError(t, err)
+		return string(data)
+	}
+	v := network(t, 1)[0]
+	v.start()
+	v.reach(2)
+	openPage(t, v)
+	me := v.operator
+	mine := sdk.AccAddress(me.PubKey().Address()).String()
+	bring := func(text string) (answers, string) { return carry(t, me, answers{"do": "bring_world", "file": text}) }
+
+	forged := maps.Clone(saved[0])
+	forged["generations"] = 1
+	_, problem := bring(file([]answers{forged}))
+	require.NotEmpty(t, problem, "a changed world fails before anything is signed")
+	_, problem = bring("not a world")
+	require.Contains(t, problem, "not a world the game saved")
+	_, problem = bring(file(saved[1:]))
+	require.NotEmpty(t, problem, "a history needs its beginning")
+
+	// First the world as it was after one board, then again after it had grown twice on the website.
+	got, problem := bring(file(saved[:1]))
+	require.Empty(t, problem)
+	id := saved[0]["id"].(string)
+	require.Equal(t, id, got["world"])
+	_, problem = bring(file(saved[:1]))
+	require.Contains(t, problem, "on the chain already")
+	_, problem = bring(file(saved))
+	require.Empty(t, problem, "only what is new is sent")
+	for _, w := range saved {
+		out := v.run("query", "dukat", "world", w["id"].(string), "--output", "json")
+		require.Contains(t, out, w["end"].(string)[:64])
+	}
+
+	game, problem := visit(t, "/api/game?address="+mine, nil)
+	require.Empty(t, problem)
+	worlds := game["worlds"].([]any)
+	require.Len(t, worlds, 1, "one NFT, for the first board")
+	world := worlds[0].(answers)
+	require.Equal(t, mine, world["owner"])
+	require.Equal(t, true, world["settled"])
+	next := world["next"].(answers)
+	_, problem = carry(t, me, answers{"do": "open_world", "world": id, "maxFee": next["maxFee"]})
+	require.Empty(t, problem, "a world from the game can be mined")
 }

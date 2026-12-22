@@ -137,6 +137,7 @@ func rootCommand() *cobra.Command {
 		}
 		return p.do(ctx, a[0], intent{Do: "carry_out", ID: v.Proposals[i].Wait.ID}, fmt.Sprintf("Carry out number %d", id))
 	})
+	p.addWorlds(root)
 	add("page", "Open the page where Keplr uses the practice chain", cobra.NoArgs, func(ctx context.Context, _ []string) error {
 		return servePage(ctx, p.node)
 	})
@@ -387,58 +388,71 @@ func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func
 	c.MarkFlagsRequiredTogether("pay", "amount")
 }
 
-// do shows what will happen and what it costs, asks, signs, sends, and waits for the block.
-func (p *program) do(ctx context.Context, wallet string, in intent, words string) error {
+// own finds a wallet whose key is on this computer. An address alone cannot sign.
+func (p *program) own(wallet string) (*wallets, sdk.AccAddress, error) {
 	w, err := onTerminal(p.dir)
 	if err != nil {
-		return err
+		return nil, nil, err
 	}
 	list, err := readAddresses(p.dir)
 	if err != nil {
-		return err
+		return nil, nil, err
 	}
 	if _, ok := list[wallet]; !ok {
-		return fmt.Errorf("there is no wallet called %q here. \"dukat-wallet list\" shows them", wallet)
+		return nil, nil, fmt.Errorf("there is no wallet called %q here. \"dukat-wallet list\" shows them", wallet)
 	}
 	who, err := account(list[wallet])
+	return w, who, err
+}
+
+func (p *program) do(ctx context.Context, wallet string, in intent, words string) error {
+	_, err := p.carry(ctx, wallet, in, words)
+	return err
+}
+
+// carry shows what will happen and what it costs, asks, signs, sends, and waits for the block. It gives what the
+// chain answered.
+func (p *program) carry(ctx context.Context, wallet string, in intent, words string) (object, error) {
+	w, who, err := p.own(wallet)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	c, err := dial(ctx, p.node)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	msg, err := c.message(ctx, who, in)
+	msgs, err := c.messages(ctx, who, in)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	s, err := w.unlock(wallet, who)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	d, err := c.prepare(ctx, s.public, msg)
+	d, err := c.prepare(ctx, s.public, msgs...)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	w.say("\n%s\n  from     %s (%s)\n  fee      %s\n  chain    %s, test coins", printable(words), wallet, who, d.Fee, c.ChainID)
 	if answer, err := w.read("\nSign and send it? Type yes: "); err != nil || !strings.EqualFold(answer, "yes") {
-		return errors.New("nothing was sent")
+		return nil, errors.New("nothing was sent")
 	}
 	signature, err := s.sign(d)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	hash, err := c.send(d.Body, d.AuthInfo, signature)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	w.say("Sent. Waiting for the next block.")
 	res, err := c.wait(ctx, hash)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	fmt.Printf("Done, in block %d.\n  %s\n", res.Height, hash)
-	return nil
+	out := object{}
+	return out, c.answered(res, out)
 }
 
 // printable takes out what a terminal would obey instead of show. Other people write the names and titles.

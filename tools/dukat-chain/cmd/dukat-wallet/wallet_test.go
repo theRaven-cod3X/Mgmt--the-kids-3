@@ -299,3 +299,42 @@ func TestSearchEndsWithItsQuestion(t *testing.T) {
 	<-third.done
 	require.Nil(t, m.look(chainID, asked))
 }
+
+// A saved world is a chain of boards, and only the first starts one. What is inside each is the chain's to check.
+func TestSavedWorldsHaveOneHistory(t *testing.T) {
+	out, err := exec.Command("node", "../../../../scripts/world-chain.mjs", "--fixtures").Output()
+	require.NoError(t, err, "Node.js makes the synthetic worlds")
+	all, err := history(string(out))
+	require.NoError(t, err)
+	require.Len(t, all, 3)
+	file := func(x any) string {
+		data, err := json.Marshal(x)
+		require.NoError(t, err)
+		return string(data)
+	}
+	_, err = history(file(all[:1]))
+	require.NoError(t, err)
+	for name, text := range map[string]string{"nothing": "", "no list": file(all[0]), "empty": "[]", "no start": file(all[1:]),
+		"a gap": file([]any{all[0], all[2]}), "backwards": file([]any{all[1], all[0]}), "twice": file([]any{all[0], all[0]}),
+		"too many": file([]any{all[0], all[1], all[2], all[2]}), "another field": `[{"version":1,"name":"me"}]`} {
+		_, err := history(text)
+		require.Error(t, err, name)
+	}
+	other := all[1]
+	other.Parent = strings.Repeat("0", 64)
+	_, err = history(file([]any{all[0], other}))
+	require.Error(t, err, "somebody else's history")
+}
+
+func TestWorldsAreFoundByTheirFirstLetters(t *testing.T) {
+	all := []worldView{{ID: "abc1"}, {ID: "abd2"}, {ID: "ffff"}}
+	w, err := pickWorld(all, "ABD")
+	require.NoError(t, err)
+	require.Equal(t, "abd2", w.ID)
+	for _, start := range []string{"", "ab", "0"} {
+		_, err := pickWorld(all, start)
+		require.Error(t, err, start)
+	}
+	require.Len(t, draw(16), 256)
+	require.Equal(t, "\n  ■ · \n  · ■ ", picture("1001", 2))
+}

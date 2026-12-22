@@ -3,19 +3,28 @@ package main
 import (
 	"context"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"math/rand/v2"
+	"os"
 	"runtime"
 	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
 
 	"cosmossdk.io/math"
+	"github.com/spf13/cobra"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/worldchain"
 )
 
 // The game page: matches against Pip, the worlds they leave, and the search that makes a world grow
@@ -60,6 +69,58 @@ func (c *chain) gameMessage(ctx context.Context, from sdk.AccAddress, in intent)
 		return &mining.MsgSolveWorld{Solver: me, Id: in.World, Revision: p.Revision, Target: p.Target, Nonce: in.Nonce}, nil
 	}
 	return nil, fmt.Errorf("%q is not something this program does", in.Do)
+}
+
+// maxHistory is a game and the two boards it can grow to on the website.
+const maxHistory = 3
+
+// history reads the file the website's game saves: a finished game and the boards that grew from it, the first one
+// first. The chain replays each of them, so this looks only at what the chain could not explain well.
+func history(file string) ([]worldchain.Block, error) {
+	var all []worldchain.Block
+	if json.Unmarshal([]byte(file), &all) != nil {
+		return nil, errors.New("this is not a world the game saved. Open a finished game, choose \"Export world replay\", and use that file")
+	}
+	if len(all) == 0 || len(all) > maxHistory {
+		return nil, fmt.Errorf("a saved world has 1 to %d boards", maxHistory)
+	}
+	for i, b := range all {
+		if b.Level != i || i > 0 && b.Parent != all[i-1].ID {
+			return nil, errors.New("this file has to hold one world, from its first board to its last")
+		}
+	}
+	return all, nil
+}
+
+// bring writes a finished world from the website's game on the chain. Its first board becomes an NFT, which can grow
+// there. The later ones are kept as its history on the website. What the chain already has is left out.
+func (c *chain) bring(ctx context.Context, from sdk.AccAddress, file string) ([]sdk.Msg, error) {
+	all, err := history(file)
+	if err != nil {
+		return nil, err
+	}
+	ask := dukat.NewQueryClient(c)
+	var msgs []sdk.Msg
+	for _, b := range all {
+		if _, err := ask.World(ctx, &dukat.QueryWorldRequest{Id: b.ID}); err == nil {
+			continue
+		} else if status.Code(err) != codes.NotFound {
+			return nil, plain(err)
+		}
+		data, err := json.Marshal(b)
+		if err != nil {
+			return nil, err
+		}
+		if b.Level == 0 && b.Generations > 0 { // a board where nothing ever lived cannot grow, so it is no NFT
+			msgs = append(msgs, &mining.MsgMintWorld{Owner: from.String(), World: string(data)})
+		} else {
+			msgs = append(msgs, &dukat.MsgRecordWorld{Sender: from.String(), World: string(data)})
+		}
+	}
+	if len(msgs) == 0 {
+		return nil, errors.New("this world is on the chain already")
+	}
+	return msgs, nil
 }
 
 // puzzle is what this wallet has to solve to make a world grow now.
@@ -134,7 +195,7 @@ func viewOf(w mining.World, r mining.Rules) worldView {
 
 // game reads every world and the rules. Without a wallet it reads what everyone can see.
 func (c *chain) game(ctx context.Context, who sdk.AccAddress) (*gameView, error) {
-	status, err := c.Client.Status(ctx)
+	node, err := c.Client.Status(ctx)
 	if err != nil {
 		return nil, errors.New("the node does not answer")
 	}
@@ -144,7 +205,7 @@ func (c *chain) game(ctx context.Context, who sdk.AccAddress) (*gameView, error)
 		return nil, errors.New("this practice chain has no game yet. It came with a newer dukatd, and needs a new chain")
 	}
 	r := rules.Rules
-	v := &gameView{ChainID: c.ChainID, Height: status.SyncInfo.LatestBlockHeight, MintFee: inWhole(r.MintFee), MinStake: inWhole(r.MinStake),
+	v := &gameView{ChainID: c.ChainID, Height: node.SyncInfo.LatestBlockHeight, MintFee: inWhole(r.MintFee), MinStake: inWhole(r.MinStake),
 		Times: r.Times, Burned: percent(r.FalseAnswer), Worlds: []worldView{}}
 	if who != nil {
 		has, err := c.balance(ctx, who.String())
@@ -226,6 +287,12 @@ func (c *chain) answered(res *sdk.TxResponse, out object) error {
 		switch any.TypeUrl {
 		case sdk.MsgTypeURL(&mining.MsgPlayPipResponse{}):
 			var x mining.MsgPlayPipResponse
+			if err := x.Unmarshal(any.Value); err != nil {
+				return err
+			}
+			out["world"] = x.Id
+		case sdk.MsgTypeURL(&mining.MsgMintWorldResponse{}):
+			var x mining.MsgMintWorldResponse
 			if err := x.Unmarshal(any.Value); err != nil {
 				return err
 			}
@@ -323,4 +390,290 @@ func (m *miner) look(chainID string, worlds []worldView) *searchView {
 		return nil
 	}
 	return v
+}
+
+// ---------- in the terminal ----------
+
+var colours = []string{"red", "green", "blue"}
+
+// addWorlds gives the terminal what the game page does.
+func (p *program) addWorlds(root *cobra.Command) {
+	game := &cobra.Command{Use: "world", Short: "Play Pip, and own, grow and mine worlds",
+		Long: "Play Pip, and own, grow and mine worlds of the Game of Life.\n" +
+			"WORLD is the ID that \"dukat-wallet world list\" shows. Its first letters are enough."}
+	root.AddCommand(game)
+	add := func(use, short string, args cobra.PositionalArgs, run func(context.Context, []string) error) {
+		game.AddCommand(&cobra.Command{Use: use, Short: short, Args: args, RunE: func(c *cobra.Command, a []string) error { return run(c.Context(), a) }})
+	}
+	add("list [WALLET]", "Show the worlds on the chain, or a wallet's own", cobra.MaximumNArgs(1), p.worlds)
+	add("bring WALLET FILE", "Bring a finished world you saved from the game to the chain", cobra.ExactArgs(2), p.bringWorld)
+	add("play WALLET red|green|blue lives|dies [SMALL BIG]", "Play one match against Pip", func(c *cobra.Command, a []string) error {
+		if len(a) != 3 && len(a) != 5 {
+			return errors.New("say a wallet, a colour, and lives or dies. Two drawings of 0 and 1 may follow, with 64 and 256 squares")
+		}
+		return nil
+	}, p.play)
+	// Everything below is about one world.
+	about := func(use, short string, args cobra.PositionalArgs, run func(ctx context.Context, g *gameView, w worldView, a []string) error) {
+		add(use, short, args, func(ctx context.Context, a []string) error {
+			who, err := find(p.dir, a[0])
+			if err != nil {
+				return err
+			}
+			c, err := dial(ctx, p.node)
+			if err != nil {
+				return err
+			}
+			g, err := c.game(ctx, who)
+			if err != nil {
+				return err
+			}
+			w, err := pickWorld(g.Worlds, a[1])
+			if err != nil {
+				return err
+			}
+			return run(ctx, g, w, a)
+		})
+	}
+	two := cobra.ExactArgs(2)
+	about("open WALLET WORLD", "Ask others to grow your world, and set the fee aside", two, func(ctx context.Context, g *gameView, w worldView, a []string) error {
+		if w.Asked != nil {
+			return errors.New("this world is asking already")
+		}
+		if w.Next == nil {
+			return errors.New("this world cannot grow")
+		}
+		return p.do(ctx, a[0], intent{Do: "open_world", World: w.ID, MaxFee: w.Next.MaxFee},
+			fmt.Sprintf("Ask for a %d by %d board that develops for %d generations, and set %s aside for whoever finds it", w.Next.Side, w.Next.Side, w.Next.Target, w.Next.Fee))
+	})
+	about("close WALLET WORLD", "Stop asking, and take the fee back", two, func(ctx context.Context, _ *gameView, w worldView, a []string) error {
+		return p.do(ctx, a[0], intent{Do: "close_world", World: w.ID}, "Close the request of world "+w.ID+" and take the fee back")
+	})
+	about("give WALLET WORLD TO", "Give your world away", cobra.ExactArgs(3), func(ctx context.Context, _ *gameView, w worldView, a []string) error {
+		to, err := find(p.dir, a[2])
+		if err != nil {
+			return err
+		}
+		return p.do(ctx, a[0], intent{Do: "give_world", World: w.ID, To: to.String()}, fmt.Sprintf("Give world %s to %s. Only they can give it back", w.ID, to))
+	})
+	about("join WALLET WORLD AMOUNT", "Put a stake behind a world, so you may solve it", cobra.ExactArgs(3), func(ctx context.Context, g *gameView, w worldView, a []string) error {
+		n, err := amount(a[2])
+		if err != nil {
+			return err
+		}
+		return p.do(ctx, a[0], intent{Do: "join_world", World: w.ID, Amount: a[2]},
+			fmt.Sprintf("Stake %s behind world %s. You can take it back at any time. A false answer burns %s%% of it", inDukaty(n.Amount), w.ID, g.Burned))
+	})
+	about("leave WALLET WORLD", "Take your stake back", two, func(ctx context.Context, _ *gameView, w worldView, a []string) error {
+		return p.do(ctx, a[0], intent{Do: "leave_world", World: w.ID}, "Take your stake back from world "+w.ID)
+	})
+	about("mine WALLET WORLD", "Look for the board an owner asks for, and hand it in", two, p.mine)
+}
+
+// pickWorld finds a world by the first letters of its ID.
+func pickWorld(all []worldView, start string) (worldView, error) {
+	var found []worldView
+	for _, w := range all {
+		if start != "" && strings.HasPrefix(w.ID, strings.ToLower(start)) {
+			found = append(found, w)
+		}
+	}
+	if len(found) != 1 {
+		return worldView{}, fmt.Errorf("there is not exactly one world whose ID begins with %q. \"dukat-wallet world list\" shows them", start)
+	}
+	return found[0], nil
+}
+
+func (p *program) worlds(ctx context.Context, a []string) error {
+	var who sdk.AccAddress
+	if len(a) > 0 {
+		var err error
+		if who, err = find(p.dir, a[0]); err != nil {
+			return err
+		}
+	}
+	c, err := dial(ctx, p.node)
+	if err != nil {
+		return err
+	}
+	g, err := c.game(ctx, who)
+	if err != nil {
+		return err
+	}
+	shown := 0
+	for _, w := range g.Worlds {
+		if who != nil && w.Owner != who.String() && w.Stake == "" {
+			continue
+		}
+		shown++
+		fmt.Printf("%s\n   %d by %d, %d generations, owner %s\n", w.ID, w.Side, w.Side, w.Generations, w.Owner)
+		switch m := w.Match; {
+		case !w.Settled:
+			fmt.Println("   Pip answers in the next block")
+		case m != nil:
+			fmt.Printf("   The match: player %d, Pip %d\n", m.Points, m.PipPoints)
+		}
+		if w.Asked != nil {
+			fmt.Printf("   Wants a %d by %d board that develops for %d generations. Pays %s. Players with a stake: %d\n", w.Asked.Side, w.Asked.Side, w.Asked.Target, w.Asked.Fee, w.Players)
+		}
+		if w.Stake != "" {
+			fmt.Println("   Your stake:", w.Stake)
+		}
+	}
+	if shown == 0 {
+		fmt.Println("There is no world here yet. \"world play\" makes one, and \"world bring\" takes one from the game.")
+	}
+	return nil
+}
+
+func (p *program) bringWorld(ctx context.Context, a []string) error {
+	info, err := os.Stat(a[1])
+	if err != nil {
+		return err
+	}
+	if info.Size() > maxAsk {
+		return errors.New("this file is too big for a saved world")
+	}
+	data, err := os.ReadFile(a[1])
+	if err != nil {
+		return err
+	}
+	all, err := history(string(data))
+	if err != nil {
+		return err
+	}
+	c, err := dial(ctx, p.node)
+	if err != nil {
+		return err
+	}
+	g, err := c.game(ctx, nil)
+	if err != nil {
+		return err
+	}
+	last := all[len(all)-1]
+	out, err := p.carry(ctx, a[0], intent{Do: "bring_world", File: string(data)}, fmt.Sprintf(
+		"Bring a finished world to the chain. Its last board is %d by %d.\n"+
+			"Its drawings and your address then stay on the chain for good, and everyone can see them. The NFT costs %s, which is burned",
+		32<<last.Level, 32<<last.Level, g.MintFee))
+	if err == nil && out["world"] != nil {
+		fmt.Println("Your world:", out["world"])
+	}
+	return err
+}
+
+func (p *program) play(ctx context.Context, a []string) error {
+	in := intent{Do: "play", Guess: a[2]}
+	for i, name := range colours {
+		if name == a[1] {
+			in.Color = uint32(i + 1)
+		}
+	}
+	if in.Color == 0 {
+		return errors.New("a colour is red, green or blue")
+	}
+	if in.Guess != "lives" && in.Guess != "dies" {
+		return errors.New("a prophecy is lives or dies")
+	}
+	if len(a) == 5 {
+		in.Small, in.Big = a[3], a[4]
+	} else {
+		in.Small, in.Big = draw(8), draw(16)
+	}
+	w, _, err := p.own(a[0])
+	if err != nil {
+		return err
+	}
+	c, err := dial(ctx, p.node)
+	if err != nil {
+		return err
+	}
+	g, err := c.game(ctx, nil)
+	if err != nil {
+		return err
+	}
+	w.say("%s\n%s", picture(in.Small, 8), picture(in.Big, 16))
+	out, err := p.carry(ctx, a[0], in, fmt.Sprintf("Play Pip with these two drawings, in %s. Your prophecy: life %s after 24 generations.\n"+
+		"The world becomes your NFT for %s, which is burned. You win points, never coins", a[1], map[string]string{"lives": "goes on", "dies": "has died out"}[in.Guess], g.MintFee))
+	if err != nil {
+		return err
+	}
+	id, _ := out["world"].(string)
+	fmt.Println("Your world:", id)
+	fmt.Println("Pip draws in the next block.")
+	ctx, stop := context.WithTimeout(ctx, time.Minute)
+	defer stop()
+	for {
+		got, err := c.oneWorld(ctx, id)
+		if err != nil {
+			return err
+		}
+		if m := got.Match; got.Settled && m != nil {
+			winner := map[string]string{"player": "You win", "pip": "Pip wins", "draw": "A draw"}[m.Winner]
+			fmt.Printf("%s. You have %d points, Pip has %d. The world ran for %d generations.\n", winner, m.Points, m.PipPoints, got.Generations)
+			return nil
+		}
+		select {
+		case <-ctx.Done():
+			return errors.New("the next block takes long. \"dukat-wallet world list\" shows the match later")
+		case <-time.After(time.Second):
+		}
+	}
+}
+
+// draw makes a drawing by chance, with about a third of its squares alive.
+func draw(n int) string {
+	cells := make([]byte, n*n)
+	for i := range cells {
+		cells[i] = '0'
+		if rand.IntN(10) < 3 {
+			cells[i] = '1'
+		}
+	}
+	return string(cells)
+}
+
+func picture(cells string, n int) string {
+	if len(cells) != n*n {
+		return "" // the chain says what is wrong with it
+	}
+	var b strings.Builder
+	for y := range n {
+		b.WriteString("\n  " + strings.NewReplacer("0", "· ", "1", "■ ").Replace(cells[y*n:(y+1)*n]))
+	}
+	return b.String()
+}
+
+func (p *program) mine(ctx context.Context, g *gameView, w worldView, a []string) error {
+	_, who, err := p.own(a[0])
+	if err != nil {
+		return err
+	}
+	if w.Stake == "" {
+		return fmt.Errorf("put a stake behind this world first: dukat-wallet world join %s %s %s", a[0], a[1], strings.TrimSuffix(g.MinStake, " DUKT"))
+	}
+	c, err := dial(ctx, p.node)
+	if err != nil {
+		return err
+	}
+	question, err := c.puzzle(ctx, who, w.ID)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("Looking for a %d by %d board that develops for %d generations. Ctrl+C stops it.\n", w.Asked.Side, w.Asked.Side, w.Asked.Target)
+	var tries atomic.Uint64
+	began := time.Now()
+	nonce, err := question.Search(ctx, max(1, runtime.NumCPU()-1), &tries)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("Found after %d tries in %s.\n", tries.Load(), time.Since(began).Round(time.Second/10))
+	out, err := p.carry(ctx, a[0], intent{Do: "solve_world", World: w.ID, Nonce: nonce}, fmt.Sprintf("Hand in the board for world %s. It pays %s", w.ID, w.Asked.Fee))
+	if err != nil {
+		return err
+	}
+	if out["accepted"] != true {
+		return errors.New("the chain did not accept this board, and a part of your stake was burned")
+	}
+	fmt.Println("The world has grown. You were paid", out["paid"])
+	return nil
 }

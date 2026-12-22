@@ -52,6 +52,7 @@
     </form>
     <section>
       <h2>Your worlds</h2>
+      <div class="acts bring"><button type="button" id="bring-open">Bring a finished world</button></div>
       <ul class="list worlds" id="mine"></ul>
     </section>
   </div>
@@ -71,6 +72,17 @@
   <p class="quiet" id="match-words"></p>
   <div class="acts"><button type="button" id="again">Watch again</button><button class="go" type="button" data-close>Done</button></div>
 </div></dialog>
+
+<dialog id="bring" aria-labelledby="bring-title"><form method="dialog">
+  <h2 id="bring-title">Bring a finished world</h2>
+  <p class="quiet">In the game, open a finished world and choose “Export world replay”. Then pick the saved file here.</p>
+  <label>The saved world<input type="file" name="saved" accept=".json,application/json"></label>
+  <canvas id="bring-board" width="256" height="256" role="img" hidden></canvas>
+  <p id="bring-words" role="status"></p>
+  <p class="quiet"><b>Its drawings and your address stay on the chain for good, and everyone can see them.</b> <span id="bring-cost"></span></p>
+  <p class="wrong" role="alert" hidden></p>
+  <div class="acts"><button type="button" class="cancel" data-close>Cancel</button><button class="go">Open Keplr</button></div>
+</form></dialog>
 
 <dialog id="grow" aria-labelledby="grow-title"><form method="dialog">
   <h2 id="grow-title">Ask for a bigger board</h2>

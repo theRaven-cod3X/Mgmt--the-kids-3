@@ -46,7 +46,7 @@ Send, Stake, Propose and the vote buttons all work the same way: the page writes
 
 If you start another practice chain, press **Connect Keplr** again. Each chain has its own name, and Keplr lists it as a chain of its own.
 
-The page's second room, **Game**, plays matches against Pip on the chain, where your worlds can then grow. It needs a chain made with a `dukatd` that has the game. [How it works](LIFE-MINING.md).
+The page's second room, **Game**, plays matches against Pip on the chain, where your worlds can then grow. It needs a chain made with a `dukatd` that has the game. [How it works](LIFE-MINING.md). In the terminal, `dukat-wallet world` does the same.
 
 ## In the terminal
 
