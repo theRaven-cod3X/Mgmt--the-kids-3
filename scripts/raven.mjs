@@ -31,9 +31,10 @@ const isGrown = site => site.key === 'adults' || site.key === 'seniors';
 
 /** Navigation is fixed at publication time, independently of any URL fragment.
  * The grown-ups' menu is the one from the game. A young edition has five of its own stops and its own whole list.
- * @param {Site} site */
-function places(site) {
-  if (isGrown(site)) return siteMenu('raven', site.key === 'seniors');
+ * @param {Site} site @param {string} key The page: index, roadmap or author. */
+function places(site, key) {
+  const here = pages.find(([name]) => name === key)?.[2];
+  if (isGrown(site)) return siteMenu('raven', site.key === 'seniors', here);
   // Home and the journey already have dedicated links in the header.
   const links = site.stops.filter(key => key !== site.key && key !== 'journey').slice(0, 5).map(key => {
     const stop = stopFor(site, key);
@@ -50,10 +51,10 @@ function places(site) {
     { name: 'Discover', links: [['Mars', 'https://malign.io/'], ['Map', 'https://malign.io/map.html' + (site.view ? '#' + site.view : '')], ...own(['books', 'ideas'])] },
     { name: 'Community', links: [['Community', mars(site, 'community')], ...own(['talk', 'heroes']), ['The muses', mars(site, 'muses')]] },
     { name: 'Music', links: [...own(['music']), ['Artists', mars(site, 'artists')]] },
-    { name: 'Raven', links: /** @type {import('./site-menu.mjs').Entry[]} */ ([...pages.map(([, label, href]) => [label, href]),
+    { name: 'Raven', links: /** @type {import('./site-menu.mjs').Entry[]} */ ([...pages.map(([k, label, href]) => [k === 'author' ? 'Author' : label, href]),
       ...otherMaps(site).map(other => [other.name + ' map', `https://${other.host}/`])]) },
   ];
-  return `<nav class="pip-sites tw:grid tw:grid-cols-6 tw:gap-1" aria-label="Pip’s places">${links.join('')}${menuStop('pip-menu', shelves)}</nav>`;
+  return `<nav class="pip-sites tw:grid tw:grid-cols-6 tw:gap-1" aria-label="Pip’s places">${links.join('')}${menuStop('pip-menu', shelves, here)}</nav>`;
 }
 /** The edition's own land in squares, under a page's title. The page around it carries the place. */
 const land = '<div class="pl-land" aria-hidden="true"></div>';
@@ -89,7 +90,7 @@ function page(site, key, title, description, content) {
     <a class="home tw:flex tw:items-center" href="${site.home}" rel="noreferrer">${icon('home')}${site.name}</a>
   </div>
 </header>
-<div class="frame">${places(site)}</div>
+<div class="frame">${places(site, key)}</div>
 <main id="content" tabindex="-1">
 ${content}
 </main>

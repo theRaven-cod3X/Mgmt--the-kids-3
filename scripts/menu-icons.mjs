@@ -7,11 +7,11 @@ import { gamePicture } from '../public/scene-games.js';
 export const PLACE_ICONS = {
   Home: '🏠', Game: '🎲', 'Pip’s games': '🎮', Gallery: '🖼️', Leaderboard: '🏆', 'How to play': '🎓',
   Mars: '🪐', Garden: '🌱', Workshop: '🔧', Animals: '🐾', Puzzles: '🧩', Ideas: '🖍️', 'Idea box': '🖍️', Map: '🗺️', Books: '📚',
-  Bookshop: '🛍️', 'Book codes': '🎟️', 'Project guides': '📘', Family: '💞', 'Balanced Family': '💞',
+  Bookshop: '🛍️', 'Book codes': '🎟️', 'Project guides': '📘', Family: '💞',
   Community: '💬', Talk: '💬', Forum: '🗣️', Wiki: '📖', Heroes: '⭐', 'Unsung Heroes': '⭐', 'The muses': '✨', Support: '☕', 'Ask Pip together': '👻',
   Overview: '🏛️', 'DAO chamber': '🗳️', 'The Senate': '⚖️', 'The patrons': '🖋️', Treasury: '💰', Tokenomics: '🪙', Wallet: '👛', 'Pip’s office': '💼',
-  Music: '🎵', 'Heart and Soul': '🎵', Artists: '🎧',
-  'Project map': '🌌', Roadmap: '🛤️', 'About the author': '✉️',
+  Music: '🎵', Artists: '🎧',
+  'Project map': '🌌', Roadmap: '🛤️', Author: '✉️',
 };
 
 /** The picture in front of a menu link: a game's own drawing, or the place's. @param {string} name @param {string} [game] */

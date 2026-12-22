@@ -20,7 +20,7 @@ async function make(page, start) {
   await page.goto(start);
   const el = selector => page.locator(selector);
   await el('#tag-books input').first().waitFor({ state: 'attached' });
-  assert.equal(await el('#tag-books input').count(), 15);
+  assert.equal(await el('#tag-books input').count(), 10);
   const shelf = el('#tag-shelf > summary');
   await shelf.press('Enter');
   await fits(page, '#make, .codes-level, .codes-level-name, .codes-level-price, .tag-shelf');

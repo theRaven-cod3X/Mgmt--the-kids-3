@@ -5312,6 +5312,21 @@
  "Play on with your world": [
   "playground/kids.html"
  ],
+ "Bring my last world back": [
+  "playground/kids.html"
+ ],
+ "green": [
+  "playground/garden-board.js"
+ ],
+ "blue": [
+  "playground/garden-board.js"
+ ],
+ "orange": [
+  "playground/garden-board.js"
+ ],
+ "purple": [
+  "playground/garden-board.js"
+ ],
  "Stickers: {0} of {1} · Generations: {2}": [
   "playground/kids.js"
  ],

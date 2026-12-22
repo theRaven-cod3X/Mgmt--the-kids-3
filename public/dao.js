@@ -156,6 +156,10 @@ function guide() {
       walletLink?.removeAttribute('aria-current');
       daoLink?.setAttribute('aria-current', 'page');
     }
+    for (const a of document.querySelectorAll('.pip-shelf a')) {
+      if (a.getAttribute('href') === '#' + section) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    }
     const label = node(section).getAttribute('aria-label') || 'Overview';
     if (skip) skip.textContent = 'Skip to ' + label;
     // Use the selected Senate field for sequential reading, just as in the section menu.

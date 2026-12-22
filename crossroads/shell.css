@@ -750,6 +750,8 @@ body.rv.rv .vn-brand img { width: 44px; height: 44px; }
 body.rv.rv .vn-status { font-size: .86rem; font-weight: 650; letter-spacing: 0; }
 .vn-stopbar { display: flex; gap: 4px; padding: 4px; margin-inline: auto; }
 .vn-stopbar :is(a, button) { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 44px; padding: 8px clamp(8px, 1vw, 15px); box-sizing: border-box; border: 0; border-radius: 14px; background: none; color: var(--rv-muted); font: 750 .96rem/1.2 var(--rv-font); text-align: center; text-decoration: none; cursor: pointer; }
+/* In the top bar a name stays on one line. The site's own name gives way first. */
+.vn-bar .vn-stopbar :is(a, button) { white-space: nowrap; hyphens: manual; }
 .vn-stopbar :is(a, button):hover { color: var(--rv-paper); background: var(--rv-raise); }
 .vn-stopbar a[aria-current] { color: var(--rv-ink); background: var(--rv-here); font-weight: 850; }
 body.rv.rv .vn-top :is(.vn-choose, .vn-theme) { display: grid; place-items: center; flex: none; min-height: 46px; padding: 8px 14px; border: 0; border-radius: 0; background: none; color: var(--rv-paper); box-shadow: none; font: 750 .94rem/1.2 var(--rv-font); }

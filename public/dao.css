@@ -172,6 +172,7 @@ html:has(.pip-menu:popover-open) { overflow: hidden; }
 .pip-shelf i:not(:has(svg)) { background: #B9C0F0; }
 .pip-shelf i svg { width: 30px; height: 30px; }
 .pip-menu :is(a, button):hover { background: color-mix(in srgb, var(--pl-raise, #28326E) 78%, var(--pl-hue, #79E8BE)); }
+.pip-menu .pip-shelf > a[aria-current] { color: #14173A !important; background: #FFCC73; }
 .pip-menu :is(a, button):focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
 .pip-menu > :last-child { grid-column: span 8; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 /* Without the DAO there is one shelf fewer, so the last one takes the whole row. */
