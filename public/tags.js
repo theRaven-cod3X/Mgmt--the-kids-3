@@ -34,7 +34,7 @@
 /** @typedef {{ key: string, name: string, price: number, currency: string, size?: number }} PrintLevel */
 /** What a tag may be made from, before it is checked. @typedef {{ id?: unknown, book?: unknown, location?: unknown, level?: unknown, made?: unknown, number?: unknown, signature?: unknown }} TagFacts */
 /** @typedef {'signed' | 'forged' | 'unchecked' | 'unsigned'} Seal */
-import { BOOKS } from './config.js';
+import { BOOKS, CURRENT_BOOKS } from './config.js';
 
 const LETTERS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // 32 signs with no I, L, O or U, so nothing is misread
 export const TAG_VERSION = 3; // 3: a tag names a book from the catalogue instead of carrying a typed title
@@ -77,7 +77,7 @@ export function cleanTag({ id, book, location = '', level = PRINT_LEVELS[0].key,
   if (!ID_SHAPE.test(String(id))) throw new Error('The identifier is not in the right shape.');
   const l = levelOf(String(level));
   if (!l) throw new Error('The print quality must be one of: ' + PRINT_LEVELS.map((x) => x.name).join(', ') + '.');
-  if (!bookOf(book)) throw new Error('Choose one of the books: ' + BOOKS.map((b) => b.title).join(', ') + '.');
+  if (!CURRENT_BOOKS.some((b) => b.key === book)) throw new Error('Choose one of the books: ' + CURRENT_BOOKS.map((b) => b.title).join(', ') + '.');
   const day = /^\d{4}-\d{2}-\d{2}$/.test(String(made)) ? String(made) : '';
   /** @type {Tag} */
   const tag = { id: String(id), book: String(book), location: tidy(location, TAG_LIMITS.location), level: l.key, price: l.price, currency: l.currency, made: day };

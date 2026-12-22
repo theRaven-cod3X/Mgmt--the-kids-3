@@ -38,41 +38,42 @@ PIP_DOWNLOADS="$OLD_BOOKS" node --test test/library.test.js
 Omit `--existing` for incremental private imports. The archive notes and non-PDF folders are excluded.
 The private inventory preserves names for retrieval. Never copy the staging directory to a web root.
 
-## Review the new bucket offline
+## The bucket
 
-The proposed name is `<project-id>-pip-library-eu`. The project ID and bucket name will be public identifiers.
-The command below uses a demonstration name. No project, credentials or billing are needed for the plan.
+The books go into the project's own Firebase bucket, `<project-id>.firebasestorage.app`, which the owner made in the
+Firebase console. Nothing here creates a bucket. The project ID and bucket name will be public identifiers.
+This prints the settings the bucket must have, with a demonstration name and without any network request:
 
 ```sh
 python3 -I tools/library/library.py plan
 ```
 
-The proposed location is **europe-west1 in Belgium**. Use Standard storage, uniform bucket-level access,
-enforced public access prevention and seven days of soft deletion. The recovery period can incur storage
-charges and deleted objects remain recoverable during that time. Deny every Firebase client read and write,
-including signed-in clients. Do not issue signed URLs or download tokens. Never use this bucket for visitor data.
+It must be **in the EU** (a bucket cannot move later), with Standard storage, uniform bucket-level access, enforced
+public access prevention and seven days of soft deletion. The recovery period can incur storage charges and
+deleted objects remain recoverable during that time. Deny every Firebase client read and write, including
+signed-in clients. Do not issue signed URLs or download tokens. Never use this bucket for visitor data.
 
-## Provision only after approval
+## Make the bucket private
 
-A live project needs billing for Storage, enabled Cloud Storage, Firebase Storage and Rules APIs, and
-an authorized operator. Approve location, costs, budget alerts, recovery, IAM and the release under
-[changes by vote](../../docs/CHANGES-BY-VOTE.md) before provisioning. Review project and inherited IAM,
+Do this before the first upload. The project needs billing for Storage, enabled Cloud Storage, Firebase Storage and
+Rules APIs, and an authorized operator. Approve location, costs, budget alerts, recovery, IAM and the release under
+[changes by vote](../../docs/CHANGES-BY-VOTE.md) first. Review project and inherited IAM,
 Firebase service agents, extensions and triggers. Restrict access to approved operators. Uniform access
 and Firebase rules cannot restrict privileged IAM users. Use interactive Google Cloud and Firebase CLI sessions
 on a trusted workstation. Never copy a key to the game server or put credentials in this directory.
 
-Run from the checkout root. Set `PROJECT` to the approved Firebase project ID. Inspect the specific plan.
-The create command inserts a **new empty bucket** and links it to Firebase. It cannot adopt an existing
-bucket. A conflict or failed link requires an operator to check the empty bucket and billing before proceeding.
-It makes no changes to Firestore, Hosting, the default bucket or the application.
+Run from the checkout root. Set `PROJECT` to the Firebase project ID. These commands change only the settings of this
+bucket, not Firestore, Hosting or the application.
 
 ```sh
 set -eu
 : "${PROJECT:?Select an approved Firebase project}"
-BUCKET="${PROJECT}-pip-library-eu"
-python3 -I tools/library/library.py plan --project "$PROJECT"
-python3 -I tools/library/library.py create --project "$PROJECT" --bucket "$BUCKET"
+BUCKET="${PROJECT}.firebasestorage.app"
+gcloud storage buckets describe "gs://$BUCKET" --format="value(location,default_storage_class)"
+gcloud storage buckets update "gs://$BUCKET" --public-access-prevention --uniform-bucket-level-access --soft-delete-duration=7d
 ```
+
+Stop if the first line does not name a place in the EU.
 
 Inspect the effective bucket IAM, including inherited grants, before continuing. Use a fresh checkout with
 no saved Firebase targets. Target mappings can accumulate multiple buckets. The guard checks the local
@@ -90,7 +91,7 @@ python3 -I tools/library/library.py check --project "$PROJECT" --bucket "$BUCKET
 ## Import and verify
 
 For imports, use a session limited to reading the Firebase project, bucket metadata, Storage link and
-rules, plus creating and reading objects in the dedicated bucket. No delete permission is needed.
+rules, plus creating and reading objects in this bucket. No delete permission is needed.
 Each upload uses a create-only precondition. Every object is read back by generation and checked against
 its SHA-256, including on retries. The inventory is written last. Stop on any failure. A retry can reuse
 unchanged objects. A digest is not a password.

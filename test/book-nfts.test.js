@@ -12,9 +12,9 @@ import { createOffice } from '../server/office.js';
 import { createServer } from '../server/server.js';
 import { createSqliteStore } from '../server/storage/sqlite.js';
 import { lineageWeight, loadBookPasses, newPass, passHash, plainPass, RECORD_FORMAT } from '../server/book-nfts.js';
-import { BOOKS } from '../public/config.js';
+import { BOOKS, CURRENT_BOOKS } from '../public/config.js';
 import { BOOK_WORDS } from '../public/book-words.js';
-import { createBookShelf, PIP_PUZZLE, readerAnswer } from '../server/book-shelf.js';
+import { createBookShelf, PIP_BOOKS, PIP_PUZZLE, readerAnswer } from '../server/book-shelf.js';
 
 const ROOT = path.join(import.meta.dirname, '..');
 function ethWallet() {
@@ -56,7 +56,7 @@ async function bookServer({ passes = new Map([[passHash(ONE), { uses: 1, book: n
   /** @param {{ address: string, sign: (m: string) => string }} w @param {Record<string, unknown>} [o] */
   const generate = async (w, o = {}) => {
     const ask = { pass: FAMILY, adult: true, ...o };
-    const c = await call('POST', '/books/challenge', { address: w.address, book: 'gaia', ...ask });
+    const c = await call('POST', '/books/challenge', { address: w.address, book: 'pip-omega', ...ask });
     if (c.status !== 200) return c;
     return call('POST', '/books/generate', { pass: ask.pass, adult: ask.adult, nonce: c.body.nonce, signature: w.sign(c.body.message) });
   };
@@ -80,16 +80,20 @@ test('pass codes: four groups of five signs, typed any way, kept only as a hash;
   assert.equal(loadBookPasses(path.join(dir, 'none')), null, 'no file: closed');
 });
 
-test('the catalogue: Gaia’s two books, Tayo’s book, the children’s books, the Game of Life’s and project P’s books are all NFTs', async () => {
-  const keys = BOOKS.map((b) => b.key);
-  for (const k of ['gaia', 'gaia-2', 'tayo', 'maya', 'maya-2', 'pip-little', 'pip-christmas', 'little', 'dao', 'pip-omega']) assert.ok(keys.includes(k), k);
-  for (const shelf of ['muses', 'children', 'project', 'p']) assert.ok(BOOKS.some((b) => b.shelf === shelf), shelf);
+test('the catalogue: the owner’s eight titles in his order, then the Game of Life’s own two; retired titles stay out of sight', async () => {
+  const keys = CURRENT_BOOKS.map((b) => b.key);
+  assert.deepEqual(CURRENT_BOOKS.map((b) => b.title), ['Maya - Crypto and Covenant', 'Maya - Technical Companion', 'Tayo - Book III Handbook',
+    'The Little Book of Pip', 'Pip and the Not-So-Scary AI', 'Pip Omega', 'Pip Cover Sketches', 'Pip for Cats and Dogs',
+    'PIP the Bot LLM: the little book', 'The book of the Game of Life DAO']);
+  const retired = BOOKS.filter((b) => b.retired).map((b) => b.key);
+  assert.deepEqual(retired, ['gaia', 'gaia-2', 'draw-pip', 'book-of-books', 'last-sentence', 'thank-you', 'recipe-for-peace'], 'their keys stay for old records');
   for (const b of BOOKS) if (b.sha256) assert.match(b.sha256, /^[0-9a-f]{64}$/, `${b.key}: a fingerprint, never the file`);
   const t = await bookServer();
   try {
     const list = await t.call('GET', '/books');
     assert.equal(list.body.open, true);
     assert.deepEqual(list.body.books.map((/** @type {{ key: string }} */ b) => b.key), keys);
+    assert.equal((await t.generate(ethWallet(), { book: 'gaia' })).status, 400, 'no new NFT of a retired title');
   } finally { await t.close(); }
 });
 
@@ -99,7 +103,7 @@ test('the publication notice is part of the signed request, including for a bran
     const parent = (await t.generate(ethWallet())).body.nft.token;
     const w = ethWallet();
     const ask = { pass: FAMILY, adult: true };
-    const c = (await t.call('POST', '/books/challenge', { ...ask, address: w.address, book: 'gaia', parent })).body;
+    const c = (await t.call('POST', '/books/challenge', { ...ask, address: w.address, book: 'pip-omega', parent })).body;
     const warning = 'Minting permanently publishes my full wallet address and book choice on the blockchain.';
     assert.ok(c.message.includes(warning));
     assert.match(c.message, /Claiming links my Cosmos address/);
@@ -118,11 +122,11 @@ test('no pass code, no grown-up’s yes, no MetaMask signature: no NFT', async (
     assert.equal((await t.generate(w, { adult: false })).status, 403);
     assert.equal((await t.generate(w, { pass: 'AAAAA-BBBBB-CCCCC-DDDDD' })).status, 403);
     assert.equal((await t.generate(w, { pass: '' })).status, 403);
-    assert.equal((await t.call('POST', '/books/challenge', { address: 'cosmos1qyqszqgpqyqszqgpqyqszqgpqyqszqgp8apuk5', book: 'gaia', pass: FAMILY, adult: true })).status, 400, 'MetaMask only');
+    assert.equal((await t.call('POST', '/books/challenge', { address: 'cosmos1qyqszqgpqyqszqgpqyqszqgpqyqszqgp8apuk5', book: 'pip-omega', pass: FAMILY, adult: true })).status, 400, 'MetaMask only');
     assert.equal((await t.call('POST', '/books/challenge', { address: w.address, book: 'my own title', pass: FAMILY, adult: true })).status, 400, 'a book from the catalogue only');
     const c = (await t.call('POST', '/books/challenge', { address: w.address, book: 'tayo', pass: TAYO, adult: true })).body;
     assert.match(c.message, /^gameoflife\.digital wants you to sign in with your Ethereum account:/);
-    assert.match(c.message, /3\. Tayo - Book III Handbook as my one book NFT .* This wallet gets no other\./);
+    assert.match(c.message, /I want Tayo - Book III Handbook as my one book NFT .* This wallet gets no other\./);
     assert.equal((await t.call('POST', '/books/generate', { pass: FAMILY, adult: true, nonce: c.nonce, signature: other.sign(c.message) })).status, 403, 'another wallet’s signature');
     assert.equal((await t.call('POST', '/books/generate', { pass: FAMILY, adult: true, nonce: c.nonce, signature: w.sign(c.message) })).status, 403, 'a challenge is used once');
     assert.equal(t.office.mints.list().length, 0);
@@ -137,7 +141,7 @@ test('one generation per wallet: asking again, for another book or as a branch, 
     assert.equal(first.status, 201);
     const token = first.body.nft.token;
     assert.match(token, /^[0-9a-f]{32}$/);
-    const again = await t.generate(a, { book: 'gaia-2' });
+    const again = await t.generate(a, { book: 'pip-pets' });
     assert.equal(again.status, 200);
     assert.equal(again.body.already, true);
     assert.equal(again.body.nft.token, token);
@@ -152,18 +156,18 @@ test('one generation per wallet: asking again, for another book or as a branch, 
 test('an access code opens its own book, for as many wallets as come, each once', async (ctx) => {
   const t = await bookServer({ booksDir: editions(ctx).dir });
   try {
-    const a = await t.generate(ethWallet(), { pass: TAYO, book: 'gaia' });
+    const a = await t.generate(ethWallet(), { pass: TAYO, book: 'pip-omega' });
     assert.equal(a.status, 201);
     assert.equal(a.body.nft.book, 'tayo', 'the code chooses the book, not the page');
     for (let i = 0; i < 3; i++) assert.equal((await t.generate(ethWallet(), { pass: TAYO })).status, 201, 'no limit of wallets');
     assert.equal(t.office.mints.passUsed(passHash(TAYO)), 4, 'its uses are counted');
     // A challenge made with the Tayo code cannot be finished with a code for another book.
     const w = ethWallet();
-    const c = (await t.call('POST', '/books/challenge', { address: w.address, book: 'gaia', pass: TAYO, adult: true })).body;
+    const c = (await t.call('POST', '/books/challenge', { address: w.address, book: 'pip-omega', pass: TAYO, adult: true })).body;
     assert.equal((await t.call('POST', '/books/generate', { pass: FAMILY, adult: true, nonce: c.nonce, signature: w.sign(c.message) })).status, 403, 'a broad code cannot finish a private invitation');
     const v = ethWallet();
-    const d = (await t.call('POST', '/books/challenge', { address: v.address, book: 'gaia', pass: FAMILY, adult: true })).body;
-    assert.equal((await t.call('POST', '/books/generate', { pass: TAYO, adult: true, nonce: d.nonce, signature: v.sign(d.message) })).status, 403, 'the Tayo code does not finish a Gaia challenge');
+    const d = (await t.call('POST', '/books/challenge', { address: v.address, book: 'pip-omega', pass: FAMILY, adult: true })).body;
+    assert.equal((await t.call('POST', '/books/generate', { pass: TAYO, adult: true, nonce: d.nonce, signature: v.sign(d.message) })).status, 403, 'the Tayo code does not finish another book’s challenge');
     assert.equal((await t.call('GET', `/books/nft/${a.body.nft.token}`)).body.content, null, 'a private fingerprint never becomes public');
     const xmas = (await t.generate(ethWallet(), { book: 'pip-christmas' })).body.nft;
     assert.deepEqual(xmas.content, { sha256: BOOKS.find((b) => b.key === 'pip-christmas')?.sha256, pages: 19 });
@@ -266,7 +270,7 @@ test('the owner marks a book NFT minted by its token; the day’s cap holds; old
   const kept = /** @type {import('../server/office.js').BookMint} */ (office.mints.ofWallet('0x00000000000000000000000000000000000000aa'));
   assert.match(kept.token, /^[0-9a-f]{32}$/);
   assert.equal(kept.book, 'dao');
-  const branch = office.mints.generate({ book: 'gaia', edition: '1', address: '0x00000000000000000000000000000000000000bb', kind: 'eth', parent: kept.token, pass: { hash: 'h', uses: 1 } });
+  const branch = office.mints.generate({ book: 'pip-omega', edition: '1', address: '0x00000000000000000000000000000000000000bb', kind: 'eth', parent: kept.token, pass: { hash: 'h', uses: 1 } });
   assert.ok('mint' in branch && branch.created);
   at = new Date('2028-06-01T00:00:00.000Z');
   assert.equal(office.mints.prune('2028-01-01T00:00:00.000Z'), 1, 'the branch, never minted, goes; its parent stays while it had one');
@@ -312,21 +316,34 @@ test('an access code opens its own book as a PDF from the private folder; a copy
   const base = (await t.call('GET', '/books')).body;
   try {
     assert.equal(base.books.find((/** @type {{ key: string }} */ b) => b.key === 'tayo').readable, true);
-    assert.equal(base.books.find((/** @type {{ key: string }} */ b) => b.key === 'gaia').readable, false);
+    assert.equal(base.books.find((/** @type {{ key: string }} */ b) => b.key === 'pip-omega').readable, false);
     const read = (/** @type {unknown} */ body) => t.call('POST', '/books/read', body);
-    const ok = await read({ pass: TAYO.toLowerCase(), book: 'gaia' });
+    const ok = await read({ pass: TAYO.toLowerCase(), book: 'pip-omega' });
     assert.equal(ok.status, 200, 'the code opens its own book, whichever was picked');
     assert.match(ok.type, /^application\/pdf/);
     assert.equal(ok.text, pdf.toString());
     assert.equal((await read({ pass: 'AAAAA-BBBBB-CCCCC-DDDDD' })).status, 403);
     assert.equal((await read({ pass: FAMILY })).status, 400, 'an any-book code needs a book chosen');
-    assert.equal((await read({ pass: FAMILY, book: 'gaia' })).status, 404, 'a book whose file is not on the server');
+    assert.equal((await read({ pass: FAMILY, book: 'pip-omega' })).status, 404, 'a book whose file is not on the server');
     assert.equal((await read({ pass: FAMILY, book: '../etc/passwd' })).status, 400, 'only a key from the catalogue names a file');
     assert.equal((await read({ pass: FAMILY, book: 'pip-christmas' })).status, 503, 'a copy that is not the fingerprinted one is held back');
     assert.equal(t.office.mints.passUsed(passHash(TAYO)), 0, 'reading uses none of the code’s NFT uses');
   } finally { await t.close(); }
   const none = await bookServer();
   try { assert.equal((await none.call('POST', '/books/read', { pass: TAYO })).status, 404, 'no private folder: nothing to read'); } finally { await none.close(); }
+});
+
+test('Pip’s riddle opens each of Pip’s own books, never another title and never an NFT of one', async () => {
+  const t = await bookServer({ passes: new Map([[passHash(PIP_PUZZLE), { uses: 5, book: 'pip-little' }]]) });
+  try {
+    for (const book of PIP_BOOKS.filter((key) => key !== 'pip-little')) {
+      const unlocked = await t.call('POST', '/books/unlock', { pass: PIP_PUZZLE, book });
+      assert.deepEqual(unlocked.body, { book, readable: false, mintable: false }, 'no file on this server yet');
+      assert.equal((await t.call('POST', '/books/read', { pass: PIP_PUZZLE, book })).status, 404);
+      assert.equal((await t.generate(ethWallet(), { pass: PIP_PUZZLE, book })).status, 403);
+    }
+    for (const book of ['maya', 'tayo', 'dao', 'gaia']) assert.equal((await t.call('POST', '/books/unlock', { pass: PIP_PUZZLE, book })).status, 403, book);
+  } finally { await t.close(); }
 });
 
 const readers = ['maya', 'maya-2', 'tayo'];
@@ -505,7 +522,7 @@ test('a different quiz answer never switches the selected title', async (ctx) =>
   } finally { await t.close(); }
 });
 
-test('the three reader quizzes choose different approved editions, including numbered PDF filenames', async (ctx) => {
+test('the three reader quizzes choose different approved editions, each under its own title', async (ctx) => {
   const { dir, files } = publicReaders(ctx);
   const t = await bookServer({ booksDir: dir, passes: quizPasses() });
   try {
@@ -513,7 +530,7 @@ test('the three reader quizzes choose different approved editions, including num
     for (const [i, book] of readers.entries()) {
       const pass = readerAnswer(book), args = { book, pass, adult: true };
       const title = BOOKS.find(b => b.key === book).title;
-      assert.equal(title.slice(0, 3), (i + 1) + '. ');
+      assert.match(title, i < 2 ? /^Maya - / : /^Tayo - /);
       const unlocked = await t.call('POST', '/books/unlock', args);
       assert.deepEqual(unlocked.body, { book, readable: true, mintable: true });
       assert.equal(unlocked.headers.get('cache-control'), 'no-store');
@@ -629,7 +646,7 @@ test('the quiz invitation list rejects duplicates, unbounded use and mismatched 
   const file = path.join(dir, 'invites');
   for (const key of [...readers, 'pip-little']) {
     const label = passHash(key === 'pip-little' ? PIP_PUZZLE : readerAnswer(key));
-    for (const bad of [label, label + ' 1 gaia', label + ' 0 ' + key, label + ' 1001 ' + key,
+    for (const bad of [label, label + ' 1 pip-omega', label + ' 0 ' + key, label + ' 1001 ' + key,
       [label + ' 1 ' + key, label + ' 9 ' + key].join('\n')]) {
       writeFileSync(file, bad);
       assert.throws(() => loadBookPasses(file), /quiz|Duplicate/);

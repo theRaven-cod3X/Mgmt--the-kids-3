@@ -1927,9 +1927,6 @@
   "playground/shop.html",
   "shop-adults/catalogue.html"
  ],
- "Gaia’s book, Tayo’s book and the DAO’s book": [
-  "crossroads/map.html"
- ],
  "The grown-ups’ shop": [
   "crossroads/map.html"
  ],
@@ -4813,16 +4810,7 @@
  "the book collection": [
   "shop-adults/catalogue.html"
  ],
- "The first of the muses’ books carries Gaia’s name. In the DAO’s Charter she is the patron of the Senate’s seat for Earth, climate and environment.": [
-  "shop-adults/catalogue.js"
- ],
  "Open with an access code": [
-  "shop-adults/catalogue.js"
- ],
- "Each title has its own access code. The books page says whether a copy is ready.": [
-  "shop-adults/catalogue.js"
- ],
- "The second book that carries Gaia’s name, the muse of Earth.": [
   "shop-adults/catalogue.js"
  ],
  "Its own code, or the answer to its puzzle on the books page.": [
@@ -4843,22 +4831,7 @@
  "The Little Book of Pip includes this one. Free, in 32 languages.": [
   "shop-adults/catalogue.js"
  ],
- "A short book from project P.": [
-  "shop-adults/catalogue.js"
- ],
- "One thank-you, said in many of the world’s languages. From project P.": [
-  "shop-adults/catalogue.js"
- ],
  "Maya’s third book: crypto, and the promises people keep to each other.": [
-  "shop-adults/catalogue.js"
- ],
- "The technical companion to Maya’s Book III, for readers who want every detail.": [
-  "shop-adults/catalogue.js"
- ],
- "Kniha kníh is Slovak for “the book of books”: a short book from project P.": [
-  "shop-adults/catalogue.js"
- ],
- "A short book from project P, with a recipe for peace.": [
   "shop-adults/catalogue.js"
  ],
  "Made in Pip’s idea box": [
@@ -5410,7 +5383,8 @@
   "playground/pip-riddle.js"
  ],
  "Pip for Cats and Dogs": [
-  "playground/pip-books.html"
+  "playground/pip-books.html",
+  "shop-adults/catalogue.js"
  ],
  "Joke book · English PDF": [
   "playground/pip-books.html"
@@ -6338,19 +6312,6 @@
  "Seniors, bigger and slower. Keep browsing the books": [
   "shop-adults/catalogue.html"
  ],
- "Gaia’s book": [
-  "crossroads/map.html",
-  "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js"
- ],
- "The first of Gaia’s two books, a long read for grown-ups.": [
-  "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js"
- ],
- "The muses’ shelf · long reads for grown-ups": [
-  "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js"
- ],
  "Printed copies in three qualities": [
   "shop-adults/catalogue.html",
   "shop-adults/catalogue.js"
@@ -6359,55 +6320,11 @@
   "shop-adults/catalogue.html",
   "shop-adults/catalogue.js"
  ],
- "Gaia’s second book": [
-  "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js"
- ],
- "Gaia goes on where her first book stopped.": [
-  "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js"
- ],
- "Maya · Book III: Crypto and Covenant": [
-  "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js"
- ],
- "Maya’s third book: crypto, and the promises people keep to each other. 259 pages.": [
-  "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js"
- ],
- "Maya · TPoL Technical Companion": [
-  "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js"
- ],
- "The technical companion to Maya’s Book III, for readers who want every detail. 252 pages.": [
-  "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js"
- ],
- "Tayo · Book III Handbook": [
-  "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js"
- ],
- "Tayo’s handbook to Book III, to keep next to it while reading. 259 pages.": [
-  "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js"
- ],
  "Pip and the Not-So-Scary AI": [
   "shop-adults/catalogue.html",
   "shop-adults/catalogue.js"
  ],
  "A picture book that shows children an AI is nothing to be afraid of.": [
-  "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js"
- ],
- "For children, read with a grown-up": [
-  "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js"
- ],
- "Pip is coming: draw your own Pip": [
-  "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js"
- ],
- "A drawing book: children draw their very own Pip, one page at a time.": [
   "shop-adults/catalogue.html",
   "shop-adults/catalogue.js"
  ],
@@ -6432,50 +6349,6 @@
   "shop-adults/catalogue.js"
  ],
  "How the Game of Life DAO works. A free download for everyone, with no account or wallet.": [
-  "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js"
- ],
- "Pip Ω Omega": [
-  "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js"
- ],
- "From project P, the shelf where Pip began: Pip’s journey all the way to Omega.": [
-  "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js"
- ],
- "Pip’s own shelf": [
-  "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js"
- ],
- "Kniha kníh: the book of books": [
-  "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js"
- ],
- "Kniha kníh means “the book of books”: a short book from project P.": [
-  "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js"
- ],
- "From the last sentence": [
-  "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js"
- ],
- "A short book from project P, written onwards from its last sentence.": [
-  "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js"
- ],
- "Thank you, in every language": [
-  "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js"
- ],
- "One thank-you, said in many of the world’s languages.": [
-  "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js"
- ],
- "A recipe for peace": [
-  "shop-adults/catalogue.html",
-  "shop-adults/catalogue.js"
- ],
- "A short book from project P with a recipe for peace.": [
   "shop-adults/catalogue.html",
   "shop-adults/catalogue.js"
  ],
@@ -6505,15 +6378,6 @@
  ],
  "{0} EUR": [
   "shop-adults/catalogue.html"
- ],
- "1. Maya - Book III - Crypto and Covenant": [
-  "shop-adults/catalogue.js"
- ],
- "2. Maya - TPoL Technical Companion": [
-  "shop-adults/catalogue.js"
- ],
- "3. Tayo - Book III Handbook": [
-  "shop-adults/catalogue.js"
  ],
  "5,000,000 USD": [
   "shop-adults/catalogue.js"
@@ -6839,5 +6703,44 @@
  ],
  "The column turns back into a row.": [
   "playground/teens.js"
+ ],
+ "Maya - Crypto and Covenant": [
+  "shop-adults/catalogue.js"
+ ],
+ "Maya - Technical Companion": [
+  "shop-adults/catalogue.js"
+ ],
+ "Tayo - Book III Handbook": [
+  "shop-adults/catalogue.js"
+ ],
+ "Pip Omega": [
+  "shop-adults/catalogue.js"
+ ],
+ "Pip Cover Sketches": [
+  "shop-adults/catalogue.js"
+ ],
+ "Pip’s books, for kids and grown-ups": [
+  "shop-adults/catalogue.js"
+ ],
+ "Maya and Tayo: the project’s idea and its cryptography": [
+  "shop-adults/catalogue.js"
+ ],
+ "The technical companion to Maya’s books, for readers who want every detail.": [
+  "shop-adults/catalogue.js"
+ ],
+ "Pip’s journey all the way to Omega.": [
+  "shop-adults/catalogue.js"
+ ],
+ "Seven ideas for Pip’s own cover.": [
+  "shop-adults/catalogue.js"
+ ],
+ "Pip’s joke book for cats, dogs and their people.": [
+  "shop-adults/catalogue.js"
+ ],
+ "A small riddle on the books page opens it. That page says whether a copy is ready.": [
+  "shop-adults/catalogue.js"
+ ],
+ "Pip’s books, Maya’s and Tayo’s books and the DAO’s book": [
+  "crossroads/map.html"
  ]
 }

@@ -4,17 +4,17 @@ import { readFileSync } from 'node:fs';
 import { BOOKS, bookFilename } from '../public/config.js';
 import { inEveryLanguage, setLanguage } from '../public/i18n.js';
 import { BOOK_WORDS } from '../public/book-words.js';
-import { matchReaderLocales, numberedQuiz, quizzes, readerLanguage, readerLanguageLink, readerLocales, readerProblem, typed, word } from '../public/book-quiz.js';
-import { PIP_PUZZLE, readerAnswer } from '../server/book-shelf.js';
+import { matchReaderLocales, numberedQuiz, pipBook, quizzes, readerLanguage, readerLanguageLink, readerLocales, readerProblem, typed, word } from '../public/book-quiz.js';
+import { PIP_BOOKS, PIP_PUZZLE, readerAnswer } from '../server/book-shelf.js';
 
 test('the numbered collection follows the attachment order and each clue fits its edition', () => {
   const keys = quizzes.map(([key]) => key);
   assert.deepEqual(keys, ['pip-little', 'maya', 'maya-2', 'tayo']);
   assert.deepEqual(keys.map(bookFilename), [
     'pip-little.pdf',
-    '1. Maya - Book III - Crypto and Covenant.pdf',
-    '2. Maya - TPoL Technical Companion.pdf',
-    '3. Tayo - Book III Handbook.pdf',
+    'Maya - Crypto and Covenant.pdf',
+    'Maya - Technical Companion.pdf',
+    'Tayo - Book III Handbook.pdf',
   ]);
   assert.equal(bookFilename('../maya'), '');
   for (const [i, key] of keys.slice(1).entries()) {
@@ -25,7 +25,9 @@ test('the numbered collection follows the attachment order and each clue fits it
     assert.equal(numberedQuiz(key, readerAnswer(key)), true);
   }
   assert.equal(PIP_PUZZLE, '6<7');
-  assert.equal(numberedQuiz('pip-little', PIP_PUZZLE), false);
+  for (const key of PIP_BOOKS) assert.equal(numberedQuiz(key, PIP_PUZZLE), false);
+  assert.deepEqual(PIP_BOOKS, ['pip-little', 'pip-christmas', 'pip-omega', 'pip-sketches', 'pip-pets']);
+  assert.deepEqual([...PIP_BOOKS, 'maya', 'dao', 'gaia'].filter(pipBook), PIP_BOOKS, 'the page and the server agree');
   assert.equal(readerAnswer('gaia'), '');
 });
 

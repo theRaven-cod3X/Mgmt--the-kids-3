@@ -123,19 +123,24 @@ def google():
 
 
 def bucket_plan(project):
-    """An offline proposal. Never reuse an existing bucket or modify a default bucket."""
+    """The settings the owner's own bucket must have. It is the project's Firebase bucket, made in the console."""
     require(re.fullmatch("[a-z][a-z0-9-]{4,28}[a-z0-9]", project), "Invalid project ID.")
     return {
-        "name": project + "-pip-library-eu",
-        "location": "EUROPE-WEST1",
+        "name": project + ".firebasestorage.app",
+        "location": "any in the EU",
         "storageClass": "STANDARD",
         "iamConfiguration": {
             "publicAccessPrevention": "enforced",
             "uniformBucketLevelAccess": {"enabled": True},
         },
         "softDeletePolicy": {"retentionDurationSeconds": "604800"},
-        "labels": {"purpose": "pip-private-library"},
     }
+
+
+# Google's names for its EU places: the multi-region, Finland with the Netherlands, and each single
+# region. The other pairs and EUROPE-WEST2 and WEST6 include London or Zurich, outside the EU.
+EU = {"EU", "EUR4", "EUROPE-CENTRAL2", "EUROPE-NORTH1", "EUROPE-NORTH2", "EUROPE-SOUTHWEST1",
+      "EUROPE-WEST1", "EUROPE-WEST3", "EUROPE-WEST4", "EUROPE-WEST8", "EUROPE-WEST9", "EUROPE-WEST10", "EUROPE-WEST12"}
 
 
 def firebase_bucket(project, bucket):
@@ -147,32 +152,22 @@ def confirm_link(project, bucket, number, linked):
             "Unexpected Firebase Storage link.")
 
 
-def verify_bucket(project, bucket, request, create=False):
+def verify_bucket(project, bucket, request):
     plan = bucket_plan(project)
-    require(bucket == plan["name"], "Use the reviewed project-specific library bucket.")
+    require(bucket == plan["name"], "Use the project's own Firebase bucket.")
     project_info = request("https://firebase.googleapis.com/v1beta1/projects/" + project)
     require(project_info["projectId"] == project, "Wrong Firebase project.")
     number = str(int(project_info["projectNumber"]))
-    endpoint = "https://storage.googleapis.com/storage/v1/b"
-    if create:
-        # insert, never patch. A name conflict stops here, before any Firebase operation.
-        created = request(endpoint + "?project=" + project, json.dumps(plan).encode(), "application/json")
-        require(created and created["name"] == bucket, "Bucket creation failed.")
-    info = request(endpoint + "/" + bucket)
+    info = request("https://storage.googleapis.com/storage/v1/b/" + bucket)
     require(info["name"] == bucket and number == str(info["projectNumber"]), "Wrong bucket or project.")
+    require(info["location"].upper() in EU and not info.get("customPlacementConfig"),
+            "The bucket is not in the EU. A bucket cannot move: make a new one in an EU location.")
     iam = info["iamConfiguration"]
-    require(info["location"] == plan["location"] and info["locationType"].lower() == "region"
-            and not info.get("customPlacementConfig") and info["storageClass"] == plan["storageClass"]
-            and info["labels"]["purpose"] == plan["labels"]["purpose"]
+    require(info["storageClass"] == plan["storageClass"]
             and str(info["softDeletePolicy"]["retentionDurationSeconds"]) == plan["softDeletePolicy"]["retentionDurationSeconds"]
             and iam["publicAccessPrevention"] == "enforced" and iam["uniformBucketLevelAccess"]["enabled"] is True,
-            "The bucket does not match the reviewed private EU configuration.")
-    link = firebase_bucket(project, bucket)
-    if create:
-        linked = request(link + ":addFirebase", b"{}", "application/json")
-    else:
-        linked = request(link)
-    confirm_link(project, bucket, number, linked)
+            "The bucket is not private yet. Follow 'Make the bucket private' in tools/library/README.md.")
+    confirm_link(project, bucket, number, request(firebase_bucket(project, bucket)))
     return number
 
 
@@ -200,7 +195,7 @@ class Library:
                 "Wrong Storage ruleset.")
         files = request(rules + name)["source"]["files"]
         require(len(files) == 1 and files[0]["content"].strip() == RULES.strip(),
-                "The dedicated bucket must have the reviewed deny-all Storage rules.")
+                "The bucket must have the reviewed deny-all Storage rules.")
 
     def get(self, name, sha):
         url = self.base + "/o/" + quote(name, safe="")
@@ -265,9 +260,9 @@ def main():
     local = commands.add_parser("cache")
     local.add_argument("directory", type=Path)
     local.add_argument("destination", type=Path)
-    plan = commands.add_parser("plan", help="Print the proposed bucket settings without contacting Google")
+    plan = commands.add_parser("plan", help="Print the settings the bucket must have without contacting Google")
     plan.add_argument("--project", default="demo-violet-night")
-    for command in ["create", "verify-target", "check", "upload", "restore"]:
+    for command in ["verify-target", "check", "upload", "restore"]:
         remote = commands.add_parser(command)
         remote.add_argument("--project", required=True)
         remote.add_argument("--bucket", required=True)
@@ -276,9 +271,6 @@ def main():
     args = parser.parse_args()
     if args.action == "plan":
         print(json.dumps(bucket_plan(args.project), indent=2))
-    elif args.action == "create":
-        verify_bucket(args.project, args.bucket, google(), create=True)
-        print("Created and linked the empty dedicated bucket. Review IAM before deploying rules.")
     elif args.action == "verify-target":
         verify_target(args.project, args.bucket, google())
         print("Verified a single, empty, linked library bucket.")

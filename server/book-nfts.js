@@ -23,7 +23,8 @@
 // the code hands that book over; nothing is kept about who read it, and reading uses none of the code's NFT uses. A
 // file whose SHA-256 is not the book's fingerprint in BOOKS is not served, so a wrong or changed copy never goes out.
 // Maya and Tayo use separate server-only approvals. Public metadata never includes their private digests.
-// The public comparison opens only Pip’s published little book. An adult can use it for an NFT request only
+// The public comparison opens Pip’s own books, whichever was chosen, or the little book. An adult can use it for an NFT
+// request for the little book only,
 // with an explicit bounded entry in the operator’s list. The wallet signature and the age gate still apply.
 //
 // The QR code: every NFT carries one, on its bookplate (the NFT's picture). It holds the NFT's page,
@@ -35,10 +36,10 @@
 // but the mint transaction publishes it in full. A token or transaction ID links those views.
 import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { createBookShelf, needsEdition, PIP_PUZZLE, readerAnswer } from './book-shelf.js';
+import { createBookShelf, needsEdition, PIP_BOOKS, PIP_PUZZLE, readerAnswer } from './book-shelf.js';
 import { checksumAddress, siweMessage, verifyEthSignature } from './eth.js';
 import { BRANCH_DEPTH } from './office.js';
-import { BOOKS, bookFilename } from '../public/config.js';
+import { BOOKS, CURRENT_BOOKS, bookFilename } from '../public/config.js';
 import { qrSvg } from '../public/qr.js';
 
 /** @typedef {import('node:http').IncomingMessage} ServerRequest */
@@ -208,12 +209,12 @@ export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, 
   const record = (m) => recordOf(m, { lineage: office.mints.lineage(m.token), below: office.mints.below(m.token), contract, site });
   const shelf = createBookShelf(booksDir);
   /** Only strong, title-specific invitations open protected editions. No user-controlled title or filename.
-   * @param {unknown} code @param {boolean} forMint */
-  const passOf = (code, forMint) => {
+   * @param {unknown} code @param {boolean} forMint @param {unknown} [asked] the book chosen on the page */
+  const passOf = (code, forMint, asked) => {
     if (typeof code !== 'string' || code.length > 64 || !plainPass(code)) return { error: 'unknown' };
     const puzzle = code.replace(/\s+/g, '') === PIP_PUZZLE;
     const hash = passHash(code);
-    if (puzzle && !forMint) return { hash, uses: 0, book: 'pip-little', quiz: true };
+    if (puzzle && !forMint) return { hash, uses: 0, book: PIP_BOOKS.find((key) => key === asked) || 'pip-little', quiz: true };
     if (!passes?.size) return { error: 'closed' };
     const known = passes.get(hash);
     const quiz = quizKeys.has(hash);
@@ -245,31 +246,31 @@ export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, 
       // Verify one at a time. Avoid holding a whole shelf of PDF buffers at once.
       /** @type {boolean[]} */
       const readable = [];
-      for (const book of BOOKS) readable.push(await shelf.ready(book.key));
-      return send(res, 200, { open: !!(passes && passes.size), contract, books: BOOKS.map((b, i) => ({ key: b.key, title: b.title, shelf: b.shelf, nfts: per[b.key] || 0, readable: readable[i] })) });
+      for (const book of CURRENT_BOOKS) readable.push(await shelf.ready(book.key));
+      return send(res, 200, { open: !!(passes && passes.size), contract, books: CURRENT_BOOKS.map((b, i) => ({ key: b.key, title: b.title, shelf: b.shelf, nfts: per[b.key] || 0, readable: readable[i] })) });
     }
     // Unlock returns just the choice. Neither this response nor a prior download authorizes a later operation.
     if ((parts[2] === 'read' || parts[2] === 'unlock') && parts.length === 3 && req.method === 'POST') {
       if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
       const body = await bodyOf(req, res);
       if (!body) return;
-      const known = passOf(body.pass, false);
+      const known = passOf(body.pass, false, body.book);
       if ('error' in known) {
         const [status, error] = PASS_ERRORS[/** @type {'closed' | 'unknown'} */ (known.error)];
         return send(res, status, { error, reason: known.error });
       }
-      const book = BOOKS.find((b) => b.key === (known.book || body.book));
+      const book = CURRENT_BOOKS.find((b) => b.key === (known.book || body.book));
       if (!book) return send(res, 400, { error: 'This code opens several books. Choose one from the list.', reason: 'choose' });
       if ((needsEdition(book.key) && known.book !== book.key) ||
           (known.quiz && body.book && body.book !== book.key)) return send(res, 403, otherBook);
-      if (known.quiz && book.key !== 'pip-little' && body.adult !== true) {
+      if (known.quiz && !PIP_BOOKS.includes(book.key) && body.adult !== true) {
         return send(res, 403, { reason: 'adult-only', error: 'Reader quizzes are for adults.' });
       }
       if (parts[2] === 'unlock') {
         const choice = await shelf.unlock(book.key, known.quiz);
         if (!choice.readable && needsEdition(book.key)) return unavailable(res, book.title, 'missing');
         const mint = passOf(body.pass, true);
-        return send(res, 200, { book: book.key, ...choice, mintable: !('error' in mint) });
+        return send(res, 200, { book: book.key, ...choice, mintable: !('error' in mint) && (!mint.quiz || mint.book === book.key) });
       }
       const language = body.language === undefined ? 'en' : body.language;
       if (typeof language !== 'string') return unavailable(res, book.title, 'missing');
@@ -311,7 +312,7 @@ export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, 
         const address = eth.toLowerCase();
         // A wallet that has its NFT gets it back after signing, not before: an address alone shows nothing.
         // An access code for one book opens that book, whichever was picked on the page.
-        const book = BOOKS.find((b) => b.key === (pass.book || body.book));
+        const book = CURRENT_BOOKS.find((b) => b.key === (pass.book || body.book));
         if (!book) return send(res, 400, { error: 'Choose a book from the list.' });
         if (needsEdition(book.key)) {
           if (pass.book !== book.key || (pass.quiz && body.book && body.book !== book.key)) return send(res, 403, otherBook);

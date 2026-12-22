@@ -44,41 +44,52 @@ export const HOSTING_REFERRAL = null;
 // once there is one.
 // A tag carries the key; the title shown comes from here. The signature of a signed book covers the key, not
 // the title, so a title can be corrected without breaking any signature. Add a book by adding a line.
-// `shelf` says where a book stands on the books page: the muses' books, the children's books (read to children by a
-// grown-up: the NFT is always a grown-up's), the books of the Game of Life, and project P, where the project began.
+// `shelf` says where a book stands on the books page: Maya's and Tayo's books, Pip's books for kids and grown-ups (the
+// NFT is always a grown-up's), and the books of the Game of Life. 'p' marks private drafts and has no shelf any more.
 // Every book here is also an NFT (server/book-nfts.js): one generation per wallet, only with an access code and a
 // MetaMask signature. Each book has its own access code, given out by the owner; the server keeps only its hash.
 // A public fingerprint can identify an identical private file. Review new editions offline before adding one
 // (contracts/book-nft/README.md). Never replace an existing edition's fingerprint or page count.
+// The eight books carry the owner's own titles, in his order: three for adults about the project and its cryptography,
+// then Pip's five, for kids and grown-ups. `retired` titles are no longer shown, printed, opened or minted. Their
+// keys and fingerprints stay, so an old code or record still says what it is and a private file is still recognised.
 /** @typedef {'muses' | 'children' | 'project' | 'p'} Shelf */
-/** @type {readonly { key: string, title: string, shelf: Shelf, read?: string, sha256?: string, pages?: number }[]} */
-export const BOOKS = Object.freeze([
-  Object.freeze({ key: 'gaia', title: 'Gaia’s book', shelf: 'muses' }),
-  Object.freeze({ key: 'gaia-2', title: 'Gaia’s second book', shelf: 'muses' }),
-  Object.freeze({ key: 'maya', title: '1. Maya - Book III - Crypto and Covenant', shelf: 'muses' }),
-  Object.freeze({ key: 'maya-2', title: '2. Maya - TPoL Technical Companion', shelf: 'muses' }),
-  Object.freeze({ key: 'tayo', title: '3. Tayo - Book III Handbook', shelf: 'muses' }),
-  Object.freeze({ key: 'pip-christmas', title: 'Pip and the Not-So-Scary AI', shelf: 'children', pages: 19, sha256: '690effe7bc7fd14ef415e679dd2d09e72c819c94031e00fce83af29a5ff89d13' }),
-  Object.freeze({ key: 'draw-pip', title: 'Pip is coming: draw your own Pip', shelf: 'children', pages: 15, sha256: 'ec938a2162b44e6e6f0ff034400b5c49f7001dca037c130b557ca8dce2cbd3f7' }),
-  // The little book of Conway's Game of Life as this game plays it, inside the game (#manual).
-  Object.freeze({ key: 'little', title: 'PIP the Bot LLM: the little book', shelf: 'project', read: './#manual' }),
-  // The DAO's own book (scripts/dao-book.mjs): a free PDF for everyone, and an NFT (books.html#dao). Its editions carry their own fingerprints.
-  Object.freeze({ key: 'dao', title: 'The book of the Game of Life DAO', shelf: 'project' }),
-  Object.freeze({ key: 'pip-omega', title: 'Pip Ω Omega', shelf: 'p', pages: 31, sha256: 'c92855ec0ea8b934b947b7c8d3191973734b6ca8e320cefcebd7c4488279c511' }),
-  Object.freeze({ key: 'book-of-books', title: 'Kniha kníh: the book of books', shelf: 'p', pages: 15, sha256: '07fc48754e05f7cd8a5692db4974072598308256c776b5e510dec270d1922001' }),
-  Object.freeze({ key: 'last-sentence', title: 'From the last sentence', shelf: 'p', pages: 19, sha256: '75b2c5652e9f25888e443cda7c0c6940d7c3d962523d08b2df229b6c58e9b6c7' }),
-  Object.freeze({ key: 'thank-you', title: 'Thank you, in every language', shelf: 'p', pages: 13, sha256: 'ea333df31a333535a9d19bdba65a505047366adc95aafe93e073105c268b5d8e' }),
-  Object.freeze({ key: 'recipe-for-peace', title: 'A recipe for peace', shelf: 'p', pages: 17, sha256: '1d93b02b1be48becb213eac70af4b10672957a6af1c39d22ddcea0a243420ad6' }),
+/** @typedef {{ key: string, title: string, shelf: Shelf, read?: string, sha256?: string, pages?: number, retired?: true }} Book */
+/** @type {readonly Book[]} */
+const ALL_BOOKS = [
+  { key: 'maya', title: 'Maya - Crypto and Covenant', shelf: 'muses' },
+  { key: 'maya-2', title: 'Maya - Technical Companion', shelf: 'muses' },
+  { key: 'tayo', title: 'Tayo - Book III Handbook', shelf: 'muses' },
   // Keep the historical identifiers and the in-game 'little' manual distinct. Private editions have no public digest.
-  Object.freeze({ key: 'pip-little', title: 'The Little Book of Pip', shelf: 'children', pages: 65, sha256: '457e6df95e518c81ee3c652ade69bc841a913039729229cf5bc3dd6e3a6bf1dc' }),
-]);
+  { key: 'pip-little', title: 'The Little Book of Pip', shelf: 'children', pages: 65, sha256: '457e6df95e518c81ee3c652ade69bc841a913039729229cf5bc3dd6e3a6bf1dc' },
+  { key: 'pip-christmas', title: 'Pip and the Not-So-Scary AI', shelf: 'children', pages: 19, sha256: '690effe7bc7fd14ef415e679dd2d09e72c819c94031e00fce83af29a5ff89d13' },
+  { key: 'pip-omega', title: 'Pip Omega', shelf: 'children', pages: 31, sha256: 'c92855ec0ea8b934b947b7c8d3191973734b6ca8e320cefcebd7c4488279c511' },
+  // No approved file yet, so no fingerprint: the books page says that the copy is not ready.
+  { key: 'pip-sketches', title: 'Pip Cover Sketches', shelf: 'children' },
+  { key: 'pip-pets', title: 'Pip for Cats and Dogs', shelf: 'children', pages: 65, sha256: '1709299bf38423446211c6ff48c8aaf5f0cfa07b0d224fe72aa8f508b028003e' },
+  // The little book of Conway's Game of Life as this game plays it, inside the game (#manual).
+  { key: 'little', title: 'PIP the Bot LLM: the little book', shelf: 'project', read: './#manual' },
+  // The DAO's own book (scripts/dao-book.mjs): a free PDF for everyone, and an NFT (books.html#dao). Its editions carry their own fingerprints.
+  { key: 'dao', title: 'The book of the Game of Life DAO', shelf: 'project' },
+  { key: 'gaia', title: 'Gaia’s book', shelf: 'muses', retired: true },
+  { key: 'gaia-2', title: 'Gaia’s second book', shelf: 'muses', retired: true },
+  { key: 'draw-pip', title: 'Pip is coming: draw your own Pip', shelf: 'children', pages: 15, sha256: 'ec938a2162b44e6e6f0ff034400b5c49f7001dca037c130b557ca8dce2cbd3f7', retired: true },
+  { key: 'book-of-books', title: 'Kniha kníh: the book of books', shelf: 'p', pages: 15, sha256: '07fc48754e05f7cd8a5692db4974072598308256c776b5e510dec270d1922001', retired: true },
+  { key: 'last-sentence', title: 'From the last sentence', shelf: 'p', pages: 19, sha256: '75b2c5652e9f25888e443cda7c0c6940d7c3d962523d08b2df229b6c58e9b6c7', retired: true },
+  { key: 'thank-you', title: 'Thank you, in every language', shelf: 'p', pages: 13, sha256: 'ea333df31a333535a9d19bdba65a505047366adc95aafe93e073105c268b5d8e', retired: true },
+  { key: 'recipe-for-peace', title: 'A recipe for peace', shelf: 'p', pages: 17, sha256: '1d93b02b1be48becb213eac70af4b10672957a6af1c39d22ddcea0a243420ad6', retired: true },
+];
+/** Every title there ever was, for records and fingerprints. */
+export const BOOKS = Object.freeze(ALL_BOOKS.map((book) => Object.freeze(book)));
+/** The titles people see and can choose. */
+export const CURRENT_BOOKS = Object.freeze(BOOKS.filter((book) => !book.retired));
 
-// Keep each reader's numbered filename identical on the server and in the saved download.
+// Keep each reader's filename identical on the server and in the saved download.
 /** @param {string} key */
 export function bookFilename(key) {
   const book = BOOKS.find(b => b.key === key);
   if (!book) return '';
-  return /^[123]\. [a-zA-Z0-9 -]+$/.test(book.title) ? book.title + '.pdf' : book.key + '.pdf';
+  return /^(?:Maya|Tayo) - [a-zA-Z0-9 -]+$/.test(book.title) ? book.title + '.pdf' : book.key + '.pdf';
 }
 // Pip's places, one site each, all on one server: the crossroads, the game (with crypto, for adults), the garden for
 // kids, the workshop for teenagers, and the shop where kids bring ideas.

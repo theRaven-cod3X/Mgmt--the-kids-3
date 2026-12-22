@@ -21,8 +21,8 @@ import { generateKeyPairSync, createPrivateKey, createPublicKey, sign } from 'no
 import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 import path from 'node:path';
 import { qrSvg } from '../public/qr.js';
-import { bookOf, cleanTag, newId, signedText, tagLink, nftMetadata, checkSignature, priceText, SIGNED_EDITION } from '../public/tags.js';
-import { SIGN_PUBLIC_KEY, SITES, BOOKS } from '../public/config.js';
+import { cleanTag, newId, signedText, tagLink, nftMetadata, checkSignature, priceText, SIGNED_EDITION } from '../public/tags.js';
+import { SIGN_PUBLIC_KEY, SITES, CURRENT_BOOKS } from '../public/config.js';
 
 /** @type {(text: string) => never} */
 const die = (text) => { console.error(text); process.exit(1); };
@@ -54,7 +54,7 @@ export function parseNumbers(text) {
  * @returns {Draft[]}
  */
 export function prepareBatch({ numbers, book, location, ledger, today = new Date(), random }) {
-  if (!bookOf(book)) throw new Error('Which book? --book ' + BOOKS.map((b) => b.key).join(' or ') + '. Nothing was prepared.');
+  if (!CURRENT_BOOKS.some((b) => b.key === book)) throw new Error('Which book? --book ' + CURRENT_BOOKS.map((b) => b.key).join(' or ') + '. Nothing was prepared.');
   const taken = numbers.filter((n) => ledger.signed[n]);
   if (taken.length) throw new Error(`Already signed, and never signed twice: ${taken.join(', ')}. Nothing was prepared.`);
   return numbers.map((number) => ({ number, id: newId(random), book, location, level: SIGNED_EDITION.key, made: today.toISOString().slice(0, 10) }));

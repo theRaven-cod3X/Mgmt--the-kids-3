@@ -20,10 +20,11 @@ class LibraryChecks(unittest.TestCase):
         self.stage = self.root / "private"
         self.archive = self.root / "books-1-EN.zip"
         self.project = "demo-library"
-        self.bucket = "demo-library-pip-library-eu"
+        self.bucket = "demo-library.firebasestorage.app"
         self.rules = [{"content": lib["RULES"]}]
         self.iam = {"publicAccessPrevention": "enforced", "uniformBucketLevelAccess": {"enabled": True}}
-        self.info = {**lib["bucket_plan"](self.project), "projectNumber": "123", "locationType": "region"}
+        self.info = {**lib["bucket_plan"](self.project), "projectNumber": "123",
+                     "location": "EUROPE-WEST1"}
         self.link = {"name": f"projects/123/buckets/{self.bucket}"}
         self.items = {}
         self.objects = {}
@@ -55,9 +56,9 @@ class LibraryChecks(unittest.TestCase):
         return lib["Library"](self.project, self.bucket, self.request)
 
     def test_wrong_project_region_and_permissions_stop_before_any_upload(self):
-        for key, value in [("projectNumber", "321"), ("location", "US"), ("location", "EUROPE-WEST2"),
+        for key, value in [("projectNumber", "321"), ("location", "US"), ("location", "EUROPE-WEST2"), ("location", "EUROPE-WEST6"), ("location", "EUR5"),
                            ("customPlacementConfig", {"dataLocations": ["EUROPE-WEST2"]}),
-                           ("locationType", "dual-region"), ("labels", {"purpose": "other"}),
+                           ("storageClass", "ARCHIVE"),
                            ("softDeletePolicy", {"retentionDurationSeconds": "0"}),
                            ("iamConfiguration", {**self.iam, "publicAccessPrevention": "inherited"}),
                            ("iamConfiguration", {**self.iam, "uniformBucketLevelAccess": {"enabled": False}})]:
@@ -68,36 +69,13 @@ class LibraryChecks(unittest.TestCase):
             self.remote()
         self.assertFalse(self.objects)
 
-    def test_create_inserts_one_empty_bucket_and_links_only_on_success(self):
-        writes = []
-        def create(url, body=None, mime=None):
-            if body is None:
-                return self.request(url)
-            writes.append(url)
-            self.assertEqual(mime, "application/json")
-            if len(writes) == 1:
-                self.assertEqual(url, "https://storage.googleapis.com/storage/v1/b?project=" + self.project)
-                plan = json.loads(body)
-                self.assertEqual(plan["name"], self.bucket)
-                self.assertEqual(plan["location"], "EUROPE-WEST1")
-                self.assertEqual(plan["iamConfiguration"], self.iam)
-                self.assertEqual(plan["storageClass"], "STANDARD")
-                self.assertEqual(plan["softDeletePolicy"]["retentionDurationSeconds"], "604800")
-                return self.info
-            self.assertEqual(url, f"https://firebasestorage.googleapis.com/v1beta/projects/{self.project}/buckets/{self.bucket}:addFirebase")
-            return self.link
-        lib["verify_bucket"](self.project, self.bucket, create, create=True)
-        self.assertEqual(len(writes), 2)
-        with self.assertRaises(ValueError):
-            lib["verify_bucket"](self.project, "unrelated", create, create=True)
-        self.assertEqual(len(writes), 2)
-        def conflict(url, body=None, mime=None):
-            if body is None:
-                return self.request(url)
-            self.assertNotIn("addFirebase", url)
-            raise ValueError("conflict")
-        with self.assertRaisesRegex(ValueError, "conflict"):
-            lib["verify_bucket"](self.project, self.bucket, conflict, create=True)
+    def test_the_owners_bucket_passes_anywhere_in_the_eu_and_no_other_bucket_does(self):
+        for place in ("EU", "EUR4", "EUROPE-WEST1", "europe-west3"):
+            with patch.dict(self.info, {"location": place}):
+                self.remote()
+        for name in ("unrelated", "demo-library.appspot.com", "demo-library-pip-library-eu"):
+            with self.assertRaisesRegex(ValueError, "own Firebase bucket"):
+                lib["verify_bucket"](self.project, name, self.request)
 
     def test_initial_deploy_requires_a_single_linked_empty_bucket(self):
         def target(buckets):

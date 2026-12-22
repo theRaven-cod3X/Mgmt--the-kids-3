@@ -2,7 +2,7 @@
 // Everything happens on this device. There is no network call in this file, and nothing is stored.
 import { qrCode, qrSvg } from './qr.js';
 import { newTag, tagLink, readTag, priceText, checkSignature, PRINT_LEVELS, SIGNED_EDITION, levelOf , titleOf } from './tags.js';
-import { SITES, SIGN_PUBLIC_KEY, BOOKS } from './config.js';
+import { SITES, SIGN_PUBLIC_KEY, CURRENT_BOOKS } from './config.js';
 import { mountHelp } from './pip-help.js';
 import { adultHelpLinks, applyReadingView, setupFlights } from './views.js';
 
@@ -86,7 +86,7 @@ shelf.addEventListener('keydown', event => {
     shelf.querySelector('summary')?.focus();
   }
 });
-BOOKS.forEach((b, i) => books.append(el('label', { class: 'codes-level' }, [
+CURRENT_BOOKS.forEach((b, i) => books.append(el('label', { class: 'codes-level' }, [
   el('input', { type: 'radio', name: 'book', value: b.key, checked: i === 0 }),
   el('span', { class: 'codes-level-name', text: b.title }),
 ])));

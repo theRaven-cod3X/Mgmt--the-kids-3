@@ -1,46 +1,39 @@
 // Only the adult shop serves this page and its catalogue.
 
-// The same catalogue and prices as the game (BOOKS in public/config.js, PRINT_LEVELS and SIGNED_EDITION in
+// The same catalogue and prices as the game (CURRENT_BOOKS in public/config.js, PRINT_LEVELS and SIGNED_EDITION in
 // public/tags.js). This page cannot reach those files on its own site, so they are repeated here; a test keeps
 // both the same.
-export const BOOKS = [{ key: 'gaia', title: 'Gaia’s book' }, { key: 'gaia-2', title: 'Gaia’s second book' }, { key: 'maya', title: '1. Maya - Book III - Crypto and Covenant' }, { key: 'maya-2', title: '2. Maya - TPoL Technical Companion' }, { key: 'tayo', title: '3. Tayo - Book III Handbook' }, { key: 'pip-christmas', title: 'Pip and the Not-So-Scary AI' }, { key: 'draw-pip', title: 'Pip is coming: draw your own Pip' }, { key: 'little', title: 'PIP the Bot LLM: the little book' }, { key: 'dao', title: 'The book of the Game of Life DAO' }, { key: 'pip-omega', title: 'Pip Ω Omega' }, { key: 'book-of-books', title: 'Kniha kníh: the book of books' }, { key: 'last-sentence', title: 'From the last sentence' }, { key: 'thank-you', title: 'Thank you, in every language' }, { key: 'recipe-for-peace', title: 'A recipe for peace' }, { key: 'pip-little', title: 'The Little Book of Pip' }];
+export const BOOKS = [{ key: 'maya', title: 'Maya - Crypto and Covenant' }, { key: 'maya-2', title: 'Maya - Technical Companion' }, { key: 'tayo', title: 'Tayo - Book III Handbook' }, { key: 'pip-little', title: 'The Little Book of Pip' }, { key: 'pip-christmas', title: 'Pip and the Not-So-Scary AI' }, { key: 'pip-omega', title: 'Pip Omega' }, { key: 'pip-sketches', title: 'Pip Cover Sketches' }, { key: 'pip-pets', title: 'Pip for Cats and Dogs' }, { key: 'little', title: 'PIP the Bot LLM: the little book' }, { key: 'dao', title: 'The book of the Game of Life DAO' }];
 export const LEVELS = [{ name: 'Bronze', price: '0.50 EUR' }, { name: 'Silver', price: '5 EUR' }, { name: 'Gold', price: '50 EUR' }];
 export const SIGNED = { size: 99, price: '5,000,000 USD' };
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
 // Each title as a cover on its shelf. The chosen one opens beside the shelves with its editions and how to read it.
-// Pages come from the game's catalogue (BOOKS in public/config.js); a test keeps the two the same.
+// Pages come from the game's catalogue (CURRENT_BOOKS in public/config.js); a test keeps the two the same.
 /** @type {Record<string, { label: string, tone: string, jacket: [string, string, string] }>} the shelves, in the order they stand */
 const SHELVES = {
-  children: { label: 'For children, read with a grown-up', tone: 'mint', jacket: ['#17786A', '#0F4C63', '#A3F2DD'] },
+  children: { label: 'Pip’s books, for kids and grown-ups', tone: 'mint', jacket: ['#17786A', '#0F4C63', '#A3F2DD'] },
   project: { label: 'About the game and its DAO', tone: 'gold', jacket: ['#9A5A1C', '#6B2F4D', '#FFDD90'] },
-  p: { label: 'Pip’s own shelf', tone: 'coral', jacket: ['#A83E62', '#54206A', '#FFC4D2'] },
-  muses: { label: 'The muses’ shelf · long reads for grown-ups', tone: 'violet', jacket: ['#5A49B8', '#2A2470', '#C3B1FF'] },
+  muses: { label: 'Maya and Tayo: the project’s idea and its cryptography', tone: 'violet', jacket: ['#5A49B8', '#2A2470', '#C3B1FF'] },
 };
 /** @type {Record<string, { shelf: string, pages?: number, read?: string }>} */
-export const DETAILS = { gaia: { shelf: 'muses' }, 'gaia-2': { shelf: 'muses' }, maya: { shelf: 'muses', pages: 259 }, 'maya-2': { shelf: 'muses', pages: 252 }, tayo: { shelf: 'muses', pages: 259 }, 'pip-christmas': { shelf: 'children', pages: 19 }, 'draw-pip': { shelf: 'children', pages: 15 }, little: { shelf: 'project', read: 'https://gameoflife.digital/#manual' }, dao: { shelf: 'project' }, 'pip-omega': { shelf: 'p', pages: 31 }, 'book-of-books': { shelf: 'p', pages: 15 }, 'last-sentence': { shelf: 'p', pages: 19 }, 'thank-you': { shelf: 'p', pages: 13 }, 'recipe-for-peace': { shelf: 'p', pages: 17 }, 'pip-little': { shelf: 'children', pages: 65 } };
+export const DETAILS = { maya: { shelf: 'muses', pages: 259 }, 'maya-2': { shelf: 'muses', pages: 252 }, tayo: { shelf: 'muses', pages: 259 }, 'pip-little': { shelf: 'children', pages: 65 }, 'pip-christmas': { shelf: 'children', pages: 19 }, 'pip-omega': { shelf: 'children', pages: 31 }, 'pip-sketches': { shelf: 'children' }, 'pip-pets': { shelf: 'children', pages: 65 }, little: { shelf: 'project', read: 'https://gameoflife.digital/#manual' }, dao: { shelf: 'project' } };
 
-// What a reader sees: a plain title and what the book is. Every line comes from the books themselves or from the
-// project's own pages (the muses' pages on malign.io, tools/library/READERS.md); nothing here is a guess about a book.
-// BOOKS keeps the game's own titles (the numbered ones are also the download names), so the plainer names live here.
-/** @type {Record<string, { name?: string, line: string }>} */
+// What each book is, in one line. Every line comes from the books themselves or from the project's own pages (the
+// muses' pages on malign.io, tools/library/READERS.md); nothing here is a guess about a book.
+/** @type {Record<string, string>} */
 const ABOUT = {
-  gaia: { line: 'The first of the muses’ books carries Gaia’s name. In the DAO’s Charter she is the patron of the Senate’s seat for Earth, climate and environment.' },
-  'gaia-2': { line: 'The second book that carries Gaia’s name, the muse of Earth.' },
-  maya: { name: 'Maya · Book III: Crypto and Covenant', line: 'Maya’s third book: crypto, and the promises people keep to each other.' },
-  'maya-2': { name: 'Maya · TPoL Technical Companion', line: 'The technical companion to Maya’s Book III, for readers who want every detail.' },
-  tayo: { name: 'Tayo · Book III Handbook', line: 'The handbook to Book III. It carries the name of Tayo, the author’s childhood friend.' },
-  'pip-christmas': { line: 'Pip’s Christmas picture book, which shows children that an AI is nothing to be afraid of.' },
-  'draw-pip': { line: 'A drawing book: children draw their very own Pip, one page at a time.' },
-  little: { line: 'The game’s own manual: how to play Conway’s Game of Life the way this game does, and the idea behind it.' },
-  dao: { line: 'The Charter, the dukát and the chain in one book. Once every seat of the Senate is filled, the Assembly votes on each new edition.' },
-  'pip-omega': { line: 'From project P, the shelf where Pip began: Pip’s journey all the way to Omega.' },
-  'book-of-books': { line: 'Kniha kníh is Slovak for “the book of books”: a short book from project P.' },
-  'last-sentence': { line: 'A short book from project P.' },
-  'thank-you': { line: 'One thank-you, said in many of the world’s languages. From project P.' },
-  'recipe-for-peace': { line: 'A short book from project P, with a recipe for peace.' },
-  'pip-little': { line: 'All of Pip’s little books in one: playing, being brave, and the big things: growing, changing, saying goodbye. Read it out loud, together.' },
+  maya: 'Maya’s third book: crypto, and the promises people keep to each other.',
+  'maya-2': 'The technical companion to Maya’s books, for readers who want every detail.',
+  tayo: 'The handbook to Book III. It carries the name of Tayo, the author’s childhood friend.',
+  'pip-little': 'All of Pip’s little books in one: playing, being brave, and the big things: growing, changing, saying goodbye. Read it out loud, together.',
+  'pip-christmas': 'Pip’s Christmas picture book, which shows children that an AI is nothing to be afraid of.',
+  'pip-omega': 'Pip’s journey all the way to Omega.',
+  'pip-sketches': 'Seven ideas for Pip’s own cover.',
+  'pip-pets': 'Pip’s joke book for cats, dogs and their people.',
+  little: 'The game’s own manual: how to play Conway’s Game of Life the way this game does, and the idea behind it.',
+  dao: 'The Charter, the dukát and the chain in one book. Once every seat of the Senate is filled, the Assembly votes on each new edition.',
 };
 
 // How to read each title, one clear way each. Free books open straight away; the others open on the books page with
@@ -49,6 +42,7 @@ const LITTLE_BOOKS = 'https://malign.me/pip-books.html';
 /** @type {Record<string, { kind: 'free' | 'inside' | 'code', label: string, href: string, note: string }>} */
 const WAYS = {
   'pip-little': { kind: 'free', label: 'Free PDF · 32 languages', href: LITTLE_BOOKS + '#book-shelf', note: 'Free for everyone, 2 to 3 MB a language. No account, no wallet.' },
+  'pip-pets': { kind: 'free', label: 'Free PDF', href: LITTLE_BOOKS + '#book-shelf', note: 'Free for everyone. No account, no wallet.' },
   dao: { kind: 'free', label: 'Free PDF', href: 'https://gameoflife.digital/dao/the-dao-book.pdf', note: 'Free for everyone. No account, no wallet.' },
   little: { kind: 'free', label: 'Read inside the game', href: 'https://gameoflife.digital/#manual', note: 'Opens the manual in the game. Nothing to download.' },
   'pip-christmas': { kind: 'inside', label: 'Read it in The Little Book of Pip', href: LITTLE_BOOKS, note: 'The Little Book of Pip includes this one. Free, in 32 languages.' },
@@ -56,7 +50,7 @@ const WAYS = {
 };
 /** @param {string} key */
 const wayOf = key => WAYS[key] || { kind: /** @type {const} */ ('code'), label: 'Open with an access code', href: `https://gameoflife.digital/books.html#${key}`,
-  note: ['maya', 'maya-2', 'tayo'].includes(key) ? 'Its own code, or the answer to its puzzle on the books page.' : 'Each title has its own access code. The books page says whether a copy is ready.' };
+  note: ['maya', 'maya-2', 'tayo'].includes(key) ? 'Its own code, or the answer to its puzzle on the books page.' : 'A small riddle on the books page opens it. That page says whether a copy is ready.' };
 const KINDS = { free: 'Free to read', inside: 'Free inside another book', code: 'With an access code' };
 
 /** @param {string} tag @param {Record<string, string>} [attrs] @param {(Node | string)[]} [kids] */
@@ -85,17 +79,17 @@ function pattern(key) {
 
 /** @typedef {{ key: string, title: string }} Book */
 /** @param {Book} b */
-const nameOf = (b) => ABOUT[b.key].name || b.title;
-/** A cover for every title: the book's own first page where the repository has it (the Little Book of Pip in the shared
- * book-covers.webp, the DAO book's cover), otherwise the title over a pattern of living cells in the shelf's colours.
+const nameOf = (b) => b.title;
+/** A cover for every title: the book's own first page where the repository has it (the Little Book of Pip and the
+ * cats-and-dogs book in the shared book-covers.webp, the DAO book's cover), otherwise the title over a pattern of living cells in the shelf's colours.
  * @param {Book} b */
 function jacketOf(b) {
   const jacket = el('span', { class: 'jacket', 'aria-hidden': 'true' });
   const [from, to, cells] = SHELVES[DETAILS[b.key].shelf].jacket;
   jacket.style.cssText = `--jacket-from:${from};--jacket-to:${to};--jacket-cells:${cells};--jacket-ink:#FFF;--jacket-real:#1D3B78`;
-  if (b.key === 'pip-little' || b.key === 'dao') {
+  if (['pip-little', 'pip-pets', 'dao'].includes(b.key)) {
     jacket.classList.add('is-real');
-    jacket.append(b.key === 'dao' ? el('img', { src: 'dao-cover.jpg', alt: '', width: '240', height: '240' }) : el('span', { class: 'cover cover-EN' }));
+    jacket.append(b.key === 'dao' ? el('img', { src: 'dao-cover.jpg', alt: '', width: '240', height: '240' }) : el('span', { class: `cover cover-${b.key === 'pip-pets' ? 'PETS' : 'EN'}` }));
   } else {
     jacket.append(el('strong', {}, [nameOf(b)]));
     jacket.insertAdjacentHTML('beforeend', pattern(b.key));
@@ -167,7 +161,7 @@ function choose(b) {
   shut.addEventListener('click', () => sheet.close());
   card.replaceChildren(
     el('div', { class: 'open-book-top' }, [copy('.jacket'), el('div', { role: 'status' }, [tagOf(b.key), title])]),
-    el('p', {}, [ABOUT[b.key].line]),
+    el('p', {}, [ABOUT[b.key]]),
     el('p', { class: 'book-facts' }, [detail.pages ? `PDF, ${detail.pages} pages · printed copies in three qualities` : 'Printed copies in three qualities']),
     read, el('p', { class: 'book-note', id: 'open-note' }, [way.note]), own, steps, shut);
   keepLarger([read, own]);

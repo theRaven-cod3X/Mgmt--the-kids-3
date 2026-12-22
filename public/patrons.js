@@ -43,7 +43,7 @@ export const PATRONS = Object.freeze({
     why: 'Hermes carries messages between gods and people, and the word for the art of understanding texts comes from his name. The game speaks 34 languages, so languages and translation have a patron who makes sure the message arrives.',
     letter: 'Hermes, the Raven greets you, messenger to messenger. The game speaks thirty-four tongues and wants to learn more. Carry its words carefully, and help your room catch every mistake.' },
   literature: { icon: '📖', title: 'The muse of epic poetry',
-    why: 'Calliope is the first of the muses, the muse of the great poems. Literature and poetry are her field. PIP the Bot LLM has its own books, Gaia’s book, Tayo’s book and the DAO’s book, and its own long story: a little ghost’s journey from Mars to Earth.',
+    why: 'Calliope is the first of the muses, the muse of the great poems. Literature and poetry are her field. PIP the Bot LLM has its own books, Pip’s books, Maya’s and Tayo’s books and the DAO’s book, and its own long story: a little ghost’s journey from Mars to Earth.',
     letter: 'Calliope, the Raven greets you. A small ghost’s journey is being told here, one station at a time. Lend the story your voice, and let the writers in your room tell it better than I can.' },
   music: { icon: '🎵', title: 'The muse of music', see: 'https://malign.io/music.html',
     why: 'Euterpe is the muse of music and song, and plays the double flute. The game makes its own music: a tiny Game of Life plays every tune on Pip’s music page, which is a shrine for Saul, the maker’s favourite Slovak artist.',

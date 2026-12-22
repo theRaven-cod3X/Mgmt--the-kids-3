@@ -1,7 +1,7 @@
 // Public reading puzzles. Only the server can decide whether a particular edition is available.
 import { plain, setLanguage } from './speak.js';
 import { BOOK_WORDS } from './book-words.js';
-import { LANGUAGES, LANGUAGE_GROUPS, RTL_LANGUAGES } from './config.js';
+import { CURRENT_BOOKS, LANGUAGES, LANGUAGE_GROUPS, RTL_LANGUAGES } from './config.js';
 
 export const readerLocales = LANGUAGE_GROUPS.filter(([name]) => name !== 'Animal').flatMap(([, codes]) => codes);
 /** @param {unknown} code @returns {code is string} */
@@ -54,6 +54,9 @@ export const quizzes = /** @type {const} */ ([
   ['tayo', '512 ÷ 8', 'clueThree'],
 ]);
 
+/** Pip's own books all open with the little book's riddle. @param {string} key */
+export const pipBook = key => CURRENT_BOOKS.some(b => b.key === key && b.shelf === 'children');
+
 // Phone keyboards may use local digits. Only convert digits, never other invitation characters.
 const zeros = Array.from('٠۰०০๐０', digit => digit.charCodeAt(0));
 /** @param {string} value */
@@ -66,7 +69,7 @@ export function typed(value) {
 
 /** @param {string} key @param {string} code */
 export function numberedQuiz(key, code) {
-  return key !== 'pip-little' && /^\d{1,5}$/.test(typed(code));
+  return !pipBook(key) && /^\d{1,5}$/.test(typed(code));
 }
 
 /** @param {number} status @param {unknown} reason @param {boolean} numbered */

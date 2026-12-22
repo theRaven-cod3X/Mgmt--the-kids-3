@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { constants } from 'node:fs';
 import { open, realpath } from 'node:fs/promises';
 import path from 'node:path';
-import { BOOKS, LANGUAGES } from '../public/config.js';
+import { BOOKS, CURRENT_BOOKS, LANGUAGES } from '../public/config.js';
 
 // This comparison is public. It can never act as an invitation for a private title.
 export const PIP_PUZZLE = '6<7';
@@ -16,6 +16,8 @@ export function readerAnswer(key) {
   if (key === 'tayo') return String(512 / 8);
   return '';
 }
+/** Pip's own books: for everyone, opened by the same small riddle as the little book. */
+export const PIP_BOOKS = Object.freeze(CURRENT_BOOKS.filter((b) => b.shelf === 'children').map((b) => b.key));
 const privateTitles = new Set(['maya', 'maya-2', 'tayo']);
 // Only configured two-letter reading languages. The animal voices are presentation choices.
 const locales = new Set(Object.keys(LANGUAGES).filter(code => code !== 'en' && /^[a-z]{2}$/.test(code)));
@@ -94,7 +96,7 @@ export function createBookShelf(folder) {
   /** Quiz releases apply to English alone. New approvals require a restart, withdrawals do not.
    * @param {string} key @param {boolean} quiz @returns {Promise<Map<string, string> | null>} */
   async function permitted(key, quiz) {
-    const book = BOOKS.find((b) => b.key === key);
+    const book = CURRENT_BOOKS.find((b) => b.key === key);
     if (!root || !book) return null;
     try {
       if (await realpath(root) !== root) return null;

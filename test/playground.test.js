@@ -187,10 +187,10 @@ test('the Little Book is offered in exactly the languages the books page has, ea
 
 test('the adult shop’s catalogue and print costs match the game', async () => {
   const source = readFileSync(path.join(ROOT, 'shop-adults', 'catalogue.js'), 'utf8');
-  const { BOOKS } = await import('../public/config.js');
+  const { CURRENT_BOOKS } = await import('../public/config.js');
   const { PRINT_LEVELS, SIGNED_EDITION, priceText } = await import('../public/tags.js');
   const books = JSON.parse(source.match(/export const BOOKS = (\[.*\]);/)[1].replace(/([{,] )(\w+):/g, '$1"$2":').replace(/'/g, '"'));
-  assert.deepEqual(books, BOOKS.map((b) => ({ key: b.key, title: b.title })), 'the same books as the game');
+  assert.deepEqual(books, CURRENT_BOOKS.map((b) => ({ key: b.key, title: b.title })), 'the same books as the game');
   const levels = JSON.parse(source.match(/export const LEVELS = (\[.*\]);/)[1].replace(/([{,] )(\w+):/g, '$1"$2":').replace(/'/g, '"'));
   assert.deepEqual(levels, PRINT_LEVELS.map((l) => ({ name: l.name, price: priceText(l) })), 'the same prices as the game');
   assert.match(source, new RegExp(`size: ${SIGNED_EDITION.size}, price: '${priceText(SIGNED_EDITION).replace(/[.]/g, '\\.')}'`));

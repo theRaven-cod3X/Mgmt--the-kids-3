@@ -1,14 +1,14 @@
-// The books' home on gameoflife.digital: one card per book in the catalogue (BOOKS in config.js), each with its own
-// address (books.html#gaia), and the print qualities with the prices they set. Reading a book needs no wallet.
+// The books' home on gameoflife.digital: one card per book in the catalogue (CURRENT_BOOKS in config.js), each with its own
+// address (books.html#maya), and the print qualities with the prices they set. Reading a book needs no wallet.
 // Every book is also an NFT (server/book-nfts.js): only for a grown-up with the book's access code and MetaMask, one per wallet,
 // as an original or as a branch of another NFT. An NFT's QR code opens this page at #nft=<token>, which shows its record.
 import { bookEditions } from './dao-book.js';
 import { handbookText } from './handbook.js';
 import { adultVisit } from './gate.js';
 import { adultHelpLinks, setupViews } from './views.js';
-import { BOOKS, LANGUAGES, bookFilename } from './config.js';
+import { BOOKS, CURRENT_BOOKS, LANGUAGES, bookFilename } from './config.js';
 import { loadLanguage, plain, setLanguage } from './speak.js';
-import { languageLabel, matchReaderLocales, numberedQuiz, quizzes, readerLanguage, readerLanguageLink, readerLocale,
+import { languageLabel, matchReaderLocales, numberedQuiz, pipBook, quizzes, readerLanguage, readerLanguageLink, readerLocale,
   readerLocales, readerProblem, typed, word } from './book-quiz.js';
 import { PRINT_LEVELS, SIGNED_EDITION, priceText } from './tags.js';
 import { mountHelp } from './pip-help.js';
@@ -76,16 +76,16 @@ function languageChooser() {
   };
 }
 
-const SHELVES = /** @type {const} */ ([['muses', 'The muses’ books'], ['children', 'Children’s books, read by a grown-up'], ['project', 'The books of the Game of Life'], ['p', 'Project P: where it all began']]);
+const SHELVES = /** @type {const} */ ([['muses', 'Maya and Tayo: the project’s idea and its cryptography'], ['children', 'Pip’s books, for kids and grown-ups'], ['project', 'The books of the Game of Life']]);
 for (const [shelf, name] of SHELVES) {
   $('book-list').append(el('h2', { class: 'shelf' }, [name]));
-  for (const b of BOOKS.filter((x) => x.shelf === shelf)) {
+  for (const b of CURRENT_BOOKS.filter((x) => x.shelf === shelf)) {
     if (b.key === 'dao') { $('book-list').append(daoCard()); continue; }
     $('book-list').append(el('section', { class: 'card book', id: b.key }, [
       el('h2', {}, [b.title]),
       b.read ? el('p', { class: 'actions' }, [el('a', { class: 'btn primary', href: b.read }, ['Read it'])])
         : el('p', { class: 'soft', ...language, 'data-edition': b.key },
-          [word(quizzes.find(([key]) => key === b.key)?.[2] || 'reading')]),
+          [word(pipBook(b.key) ? 'hint' : quizzes.find(([key]) => key === b.key)?.[2] || 'reading')]),
       el('p', { class: 'actions' }, [
         el('a', { class: 'btn', href: '#read', 'data-book': b.key, 'data-tip': word('cluesHelp'), ...language }, [word('start')]),
         el('a', { class: 'codes-home', href: 'codes.html' }, [word('codesHome')]),
@@ -340,7 +340,7 @@ function readCard() {
   const code = /** @type {HTMLInputElement} */ (el('input', { id: 'read-pass', 'aria-describedby': 'read-status',
     autocomplete: 'one-time-code', type: 'password', spellcheck: 'false', maxlength: '40', dir: 'ltr', autocapitalize: 'none' }));
   const pick = /** @type {HTMLSelectElement} */ (el('select', { id: 'read-book', dir: 'auto' }, [
-    el('option', { value: '' }, [word('auto')]), ...BOOKS.map(b => el('option', { value: b.key }, [b.title]))]));
+    el('option', { value: '' }, [word('auto')]), ...CURRENT_BOOKS.map(b => el('option', { value: b.key }, [b.title]))]));
   const adult = /** @type {HTMLInputElement} */ (el('input', { id: 'reader-adult', type: 'checkbox', autocomplete: 'off' }));
   const ageCheck = el('label', { class: 'reader-age', for: 'reader-adult', hidden: '' }, [adult, word('adult')]);
   const go = el('button', { class: 'btn primary', type: 'submit', 'data-tip': word('free'), id: 'read-go' }, [word('submit')]);
@@ -412,10 +412,10 @@ function readCard() {
     pageLanguageControl.choose(key);
     // Personal invitations can contain letters even for books that also offer a number clue.
     code.inputMode = 'text';
-    clue.textContent = quiz ? word(quiz[2]) : word('cluesHelp');
+    clue.textContent = pipBook(key) ? word('hint') : quiz ? word(quiz[2]) : word('cluesHelp');
     // The page reference alone would leave first-time readers unable to solve this clue.
     if (quiz?.[0] === 'tayo') clue.append(' ', el('bdi', { dir: 'ltr' }, [quiz[1]]));
-    marks.hidden = key !== 'pip-little';
+    marks.hidden = !pipBook(key);
     for (const cover of covers.querySelectorAll('button')) cover.setAttribute('aria-pressed', String(cover.dataset.quiz === key));
     if (focus) {
       clue.tabIndex = -1;
@@ -598,7 +598,7 @@ function destination() {
   if (nft) { document.getElementById('nft-record')?.remove(); showNft(nft[1].toLowerCase()); }
   else if (branch || at === 'nft-get' || at === 'read' || quizzes.some(([key]) => key === at)) {
     $('read').scrollIntoView();
-  } else if (BOOKS.some(b => b.key === at)) document.getElementById(at)?.scrollIntoView();
+  } else if (CURRENT_BOOKS.some(b => b.key === at)) document.getElementById(at)?.scrollIntoView();
 }
 destination();
 window.addEventListener('hashchange', destination);

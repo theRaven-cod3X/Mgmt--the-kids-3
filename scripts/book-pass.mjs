@@ -6,7 +6,7 @@
 //   node scripts/book-pass.mjs --book gaia --count 10         ten new random codes for that book, one wallet each
 //   node scripts/book-pass.mjs --count 10 --uses 3            codes that open any legacy book, three wallets each
 //
-// --book: the book the code opens (a key from BOOKS in public/config.js); without it, any legacy book. --uses: how many
+// --book: the book the code opens (a key from CURRENT_BOOKS in public/config.js); without it, any legacy book. --uses: how many
 // wallets each code may serve (default 1; 0 for no limit, as for one code per book). --own: type your own code
 // instead of making random ones; it is read from the keyboard, so it stays out of your shell's history.
 // --out: where to write new random codes in plain; without it they are printed here.
@@ -16,10 +16,10 @@
 import { writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
 import { newPass, passHash, plainPass } from '../server/book-nfts.js';
-import { BOOKS } from '../public/config.js';
+import { CURRENT_BOOKS } from '../public/config.js';
 import { needsEdition } from '../server/book-shelf.js';
 
-const legacy = BOOKS.filter(b => !needsEdition(b.key));
+const legacy = CURRENT_BOOKS.filter(b => !needsEdition(b.key));
 
 /** @type {Record<string, string>} */
 const o = {};
