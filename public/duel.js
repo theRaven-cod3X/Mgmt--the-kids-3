@@ -135,6 +135,18 @@ export function matchResult(run, guess, his, color, drawn) {
   return { you, pip, survived: s.survived, bonus: s.bonus, won: you.points === pip.points ? null : you.points > pip.points };
 }
 
+/**
+ * What decided a match, so that Pip never says something the board does not show. The prophecy only counts as the reason
+ * when the winner does not hold more squares; `survived` is a win with fewer squares than Pip.
+ * @param {Match} m @returns {'even' | 'prophecy' | 'survived' | 'squares'}
+ */
+export function decidedBy({ you, pip, won }) {
+  if (won === null) return 'even';
+  const [first, second] = won ? [you, pip] : [pip, you];
+  if (first.squares <= second.squares && first.prophecy > second.prophecy) return 'prophecy';
+  return won && you.squares < pip.squares ? 'survived' : 'squares';
+}
+
 /** The start of a match kept on this device; null when its record is damaged. @param {string} small @param {string} big @param {unknown} foe @param {number} color */
 export function recordedStart(small, big, foe, color) {
   const f = /** @type {Partial<FoeRecord> | null} */ (foe);

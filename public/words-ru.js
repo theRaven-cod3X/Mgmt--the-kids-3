@@ -1796,5 +1796,7 @@ export const words = {
  "Even. Neither of us gives up that easily.": "Поровну. Никто из нас так легко не сдаётся.",
  "Squares at the end": "Квадраты в конце",
  "Your life that survived": "Твоя уцелевшая жизнь",
- "I hold more squares, but too much of your life survived. You win.": "У меня больше квадратов, но уцелело слишком много твоей жизни. Победа твоя."
+ "I hold more squares, but too much of your life survived. You win.": "У меня больше квадратов, но уцелело слишком много твоей жизни. Победа твоя.",
+ "Your prophecy was right and mine was wrong. You win.": "Твоё пророчество сбылось, а моё нет. Победа твоя.",
+ "My prophecy was right and yours was wrong. I win.": "Моё пророчество сбылось, а твоё нет. Победа моя."
 };

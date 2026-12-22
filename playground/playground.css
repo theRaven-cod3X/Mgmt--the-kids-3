@@ -658,6 +658,11 @@ body.rv.rv .cover, body.rv.rv .book-hero .cover { box-shadow: 0 5px 0 var(--rv-s
 .shop-window-sky::before { content: ""; position: absolute; inset: 0; z-index: -2; border-radius: 50%; background: radial-gradient(circle, var(--rv-glow) 12%, transparent 70%); }
 .shop-window-sky .orbit { position: absolute; z-index: -1; left: 5%; top: 0; width: 90%; height: auto; color: var(--rv-violet); }
 .shop-window-sky .cover { position: absolute; left: var(--x); top: var(--y); width: var(--w); border-radius: 2.2cqw; rotate: var(--tilt); box-shadow: 0 1.2cqw 0 var(--rv-shade), 0 4cqw 7cqw var(--rv-far); }
+/* Each cover's place is set here: the server allows no style attributes in the page. */
+.shop-window-sky .cover:nth-of-type(1) { --w: 58%; --x: 21%; --y: 27%; --tilt: -2deg; }
+.shop-window-sky .cover:nth-of-type(2) { --w: 38%; --x: 4%; --y: 13%; --tilt: -9deg; }
+.shop-window-sky .cover:nth-of-type(3) { --w: 38%; --x: 58%; --y: 8%; --tilt: 8deg; }
+.shop-window-sky .cover:nth-of-type(4) { --w: 36%; --x: 62%; --y: 59%; --tilt: 6deg; }
 .shop-window-sky .cover-front { z-index: 1; }
 .shop-window-sky .pip-front { position: absolute; z-index: 2; left: 2%; bottom: 4%; width: 27%; height: auto; }
 .section-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 6px 20px; margin: clamp(34px, 5vw, 58px) 0 16px; }
@@ -897,6 +902,10 @@ body.rv.rv[data-page="ideas"] .window-card { border: 0; border-radius: 0; backgr
 body.rv.rv[data-page="ideas"] .idea-kind, body.rv.rv[data-page="ideas"] .sticker-choice { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); }
 body.rv.rv[data-page="ideas"] .sticker-choice:has(input:checked) { background: var(--pl-here); box-shadow: none; }
 body.rv.rv[data-page="ideas"] .sticker-choice:has(input:checked) .seed-cells { fill: var(--pl-deep); }
+body.rv.rv[data-page="ideas"] .window-read .book-open { min-height: 52px; box-sizing: border-box; padding: 8px 18px 12px; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-go); box-shadow: inset 0 -5px 0 var(--pl-go-edge); }
+/* By day the squares and the board behind them are nearly the same pink: a deeper line keeps the grid in sight. */
+body.rv.rv.vn-cream[data-page="ideas"] .board.board { background: color-mix(in srgb, var(--pl-rule) 70%, var(--pl-hue)); }
+body.rv.rv.vn-cream[data-page="ideas"] .board .square:not(.on) { background: var(--pl-press); }
 
 /* ---------- The talk corners: questions as things Pip says (Pip's lands, shell.css) ---------- */
 body.rv.rv[data-page="talk"] :is(.pip-questions, .talk-room) { border: 0; border-radius: 0; box-shadow: none; background: var(--pl-raise); clip-path: var(--pl-steps); }
@@ -977,3 +986,13 @@ body.rv.rv[data-place] .place-card::after { border-color: var(--pl-hue); }
   body.rv.rv[data-page="ideas"] .window-make .first-step .btn { width: 100%; min-height: 48px; }
 }
 #play { scroll-margin-bottom: 8px; }
+
+/* The workshop on a wide screen: the twelve stations keep the whole row, with the chosen puzzle beside them, so
+   picking a station and reading it need no scroll. */
+@media (min-width: 64rem) {
+  .teens .play-pair > [aria-labelledby="stations-title"] { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; align-items: start; }
+  .teens .play-pair > [aria-labelledby="stations-title"] > * { grid-column: 1; }
+  .teens .play-pair > [aria-labelledby="stations-title"] > .goal { grid-column: 2; grid-row: 1 / span 6; position: sticky; top: calc(var(--vn-top, 0px) + 14px); margin-top: 0; }
+  .teens .play-pair > section:has(> #workshop-guide) { grid-column: 1 / -1; }
+  .teens #workshop-guide > :not(summary) { max-width: 70ch; }
+}

@@ -249,6 +249,7 @@ body.vn-cream { --ink: #35173F; --soft: #634A62; --gold: #E39B1C; --deep: #FFF6E
 body.vn-cream :is(.h-art, .m-pixel-heart, .pip-help-earth) rect { stroke: #35173F; stroke-width: 0.8px; paint-order: stroke; }
 body.vn-cream :is(.h-kicker, .m-kicker, .h-from, .stamp.is-verified, .stamp.is-in-progress, .next-animal.is-ask) { color: #8A5000; }
 body.vn-cream .stamp.is-blocked { color: #7A1F3D; }
+body.vn-cream.rv :is(.a-emblem, .m-dedication .m-shrine) { background: #1B2250; }
 body.vn-cream :is(.pip-help-note, .pip-help-group-title, .gift-note) { color: #634A62; }
 body.vn-cream .h-start { color: #35173F; }
 body.vn-cream :focus-visible { outline-color: #8A2F5C; }

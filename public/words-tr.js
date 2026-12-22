@@ -1796,5 +1796,7 @@ export const words = {
  "Even. Neither of us gives up that easily.": "Eşitiz. İkimiz de o kadar kolay pes etmeyiz.",
  "Squares at the end": "Sondaki kareler",
  "Your life that survived": "Hayatta kalan yaşamın",
- "I hold more squares, but too much of your life survived. You win.": "Benim karem daha çok ama yaşamının çok fazlası hayatta kaldı. Sen kazandın."
+ "I hold more squares, but too much of your life survived. You win.": "Benim karem daha çok ama yaşamının çok fazlası hayatta kaldı. Sen kazandın.",
+ "Your prophecy was right and mine was wrong. You win.": "Senin kehanetin doğru çıktı, benimki çıkmadı. Sen kazandın.",
+ "My prophecy was right and yours was wrong. I win.": "Benim kehanetim doğru çıktı, seninki çıkmadı. Ben kazandım."
 };

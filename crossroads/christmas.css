@@ -160,6 +160,7 @@ body.vn-xmas.h-reader .h-index { border: 2px solid #AAD1BA; background: #2F563F;
   body.vn-xmas.h-reader .h-stage { border: 1px solid #9ABFA9; }
 }
 body.vn-xmas.rv.rv[data-page="dedication"] .h-stage { background: linear-gradient(90deg, #0000001c 1px, transparent 1px) 50% 100% / var(--pl-sq) var(--pl-sq), linear-gradient(#0000001c 1px, transparent 1px) 50% 100% / var(--pl-sq) var(--pl-sq), var(--pl-land) 0 100% / calc(288 * var(--pl-sq)) calc(64 * var(--pl-sq)) repeat-x; }
+body.vn-xmas.rv.rv[data-page="dedication"] .h-stage figcaption { background: #12291B; color: #FFF9EC; }
 
 /* from family.css */
 body.vn-xmas.family { background: #1D3C29; color: #FFF9E6; --ink: #253D2F; --gold: #FFCE63; --faint: #DAEFE2; }
