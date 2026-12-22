@@ -39,7 +39,7 @@ test('only Play and Hear both start sound, and a stopped or hidden page stays qu
   });
   const html = readFileSync(new URL('../crossroads/music.html', import.meta.url), 'utf8');
   const el = Object.fromEntries([...html.matchAll(/ id="([^"]+)"/g)].map(([, id]) => [id, node()]));
-  const contexts = [], timers = new Map(), events = {};
+  const contexts = [], timers = new Map(), events = {}, sent = [];
   let sequence = 0, notes = 0, suspended = false;
   class Context {
     state = suspended ? 'suspended' : 'running';
@@ -53,7 +53,7 @@ test('only Play and Hear both start sound, and a stopped or hidden page stays qu
   }
   const standins = {
     Option: class {},
-    document: { ...node(), body: node(), createElement: node, getElementById: (id) => el[id] },
+    document: { ...node(), body: node(), createElement: node, getElementById: (id) => el[id], dispatchEvent(e) { sent.push(e.type); } },
     window: { setTimeout(fn) { timers.set(++sequence, fn); return sequence; } },
     addEventListener(name, fn) { events[name] = fn; },
     matchMedia: () => ({ matches: true }),
@@ -73,8 +73,13 @@ test('only Play and Hear both start sound, and a stopped or hidden page stays qu
   el.play.click();
   assert.ok(notes > 0);
   assert.equal(timers.size, 1);
+  assert.deepEqual(sent, ['pip-tune-start'], 'the heart round is told to be quiet');
+  document['pip-round-start']();
+  assert.equal(contexts[0].state, 'closed', 'and the round quiets the tune');
+  assert.equal(timers.size, 0);
+  el.play.click();
   el.next.click();
-  assert.equal(contexts[0].state, 'closed');
+  assert.equal(contexts[1].state, 'closed');
   assert.equal(timers.size, 0);
   el.play.click();
   const advance = (beats) => {
@@ -88,7 +93,7 @@ test('only Play and Hear both start sound, and a stopped or hidden page stays qu
   advance(128);
   assert.equal(timers.size, 0, 'a completed tune does not start the next one');
   assert.equal(el.now.textContent, TRACKS[0].name);
-  assert.equal(contexts[1].state, 'closed');
+  assert.equal(contexts[2].state, 'closed');
   for (const stop of [el.play.click, events.pagehide, () => { document.hidden = true; document.visibilitychange(); }]) {
     el.play.click();
     assert.equal(timers.size, 1);

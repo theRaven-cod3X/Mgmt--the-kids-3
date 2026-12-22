@@ -1683,5 +1683,10 @@
  "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "สวัสดีตอนบ่าย โลก! ฉันคือ Pip สร้างจรวดของฉัน เลือกอายุของคุณ แล้วบินไปโลกด้วยกัน",
  "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "สวัสดีตอนเย็น โลก! ฉันคือ Pip สร้างจรวดของฉัน เลือกอายุของคุณ แล้วบินไปโลกด้วยกัน",
  "On my shelves": "บนชั้นของฉัน",
- "Electronic": "อิเล็กทรอนิกส์"
+ "Electronic": "อิเล็กทรอนิกส์",
+ "My own pace": "ตามจังหวะของฉัน",
+ "Tap once for each group of four beats. Take as long as you like.": "แตะหนึ่งครั้งต่อกลุ่มละสี่จังหวะ ใช้เวลานานเท่าไรก็ได้",
+ "All four groups, at your own pace. You set the tempo!": "ครบทั้งสี่กลุ่ม ตามจังหวะของเธอเอง เธอเป็นคนกำหนดจังหวะ!",
+ "The row turns into a column.": "แถวแนวนอนกลายเป็นแนวตั้ง",
+ "The column turns back into a row.": "แนวตั้งกลับมาเป็นแถวแนวนอน"
 }

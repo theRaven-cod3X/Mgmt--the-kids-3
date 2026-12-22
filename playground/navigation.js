@@ -167,6 +167,6 @@ export function stopPicture(title) {
 /** @param {URL} from @param {URL} to */
 export function sameBook(from, to) {
   if (from.origin !== to.origin || from.pathname === to.pathname || to.search || to.username || to.password) return false;
-  const collections = [/^\/hero(?:es|-[a-z-]+)\.html$/, /^\/muse(?:s|-[a-z-]+)\.html$/];
+  const collections = [/^\/hero(?:es|-[a-z-]+)\.html$/, /^\/muse(?:s|-[a-z-]+)\.html$/, /^\/(?:music|artists)\.html$/];
   return collections.some(book => book.test(from.pathname) && book.test(to.pathname));
 }

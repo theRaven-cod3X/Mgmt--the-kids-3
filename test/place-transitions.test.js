@@ -27,7 +27,7 @@ test('each route has a fixed destination and picture, independent of the fragmen
 });
 
 test('same-book links stay native between the index and its chapters in either direction', () => {
-  for (const [first, second] of [['heroes','hero-cz'], ['hero-cz','hero-eu'], ['muses','muse-gaia'], ['muse-tayo','muse-odin']]) {
+  for (const [first, second] of [['heroes','hero-cz'], ['hero-cz','hero-eu'], ['muses','muse-gaia'], ['muse-tayo','muse-odin'], ['music','artists']]) {
     const a = at(first), b = at(second);
     b.hash = '#view-teens';
     assert.ok(sameBook(a, b));

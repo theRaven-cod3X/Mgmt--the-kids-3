@@ -1683,5 +1683,10 @@
  "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Habari za mchana, Dunia! Mimi ni Pip. Jenga roketi yangu, chagua umri wako na uruke nami hadi Duniani.",
  "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": "Habari za jioni, Dunia! Mimi ni Pip. Jenga roketi yangu, chagua umri wako na uruke nami hadi Duniani.",
  "On my shelves": "Kwenye rafu zangu",
- "Electronic": "Elektroniki"
+ "Electronic": "Elektroniki",
+ "My own pace": "Kwa kasi yangu",
+ "Tap once for each group of four beats. Take as long as you like.": "Gusa mara moja kwa kila kundi la midundo minne. Chukua muda wowote unaotaka.",
+ "All four groups, at your own pace. You set the tempo!": "Makundi yote manne, kwa kasi yako mwenyewe. Wewe ndiye unayeweka mdundo!",
+ "The row turns into a column.": "Safu mlalo inageuka kuwa safu wima.",
+ "The column turns back into a row.": "Safu wima inarudi kuwa safu mlalo."
 }

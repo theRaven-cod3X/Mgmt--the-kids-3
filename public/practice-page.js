@@ -17,7 +17,7 @@ export function gameRules() {
     rocket: t('Build the rocket from the bottom up.'),
     flight: t('Choose a clear path to Earth.'),
     ai: t('Answer Pip’s three questions about people and AI. Every answer gets a reply from Pip.'),
-    music: t('Watch the windows, then repeat the tune.'),
+    music: t('Watch the windows. Tap or press 1–4 to repeat the tune.'),
     family: t('Give and receive one heart each.'),
     pairs: t('Find three matching pairs.'),
   };

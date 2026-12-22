@@ -74,7 +74,13 @@ async function solve(dialog, id) {
   } else if (id === 'music') {
     assert.equal(await dialog.locator('.lm-audio').getAttribute('aria-pressed'), 'false');
     await click('.lm-listen');
-    for (const pane of [1, 3, 2, 4]) await click('.lm-window', pane - 1);
+    assert.equal(await dialog.locator('.lm-window.lit').count(), 0, 'a still phrase for reduced motion');
+    assert.equal(await dialog.locator('.lm-sequence').textContent(), '1324');
+    await click('.lm-window', 0);
+    await click('.lm-window', 1);
+    await click('.lm-listen');
+    assert.equal(await dialog.locator('.lm-progress .kept').textContent(), '1', 'a repeat keeps the right notes');
+    for (const n of ['3', '2', '4']) await dialog.page().keyboard.press(n);
   } else if (id === 'family') {
     await click('.sq-companion', 1);
     await click('[data-seat="2"]');
@@ -183,6 +189,17 @@ async function timed(page, base) {
   assert.equal(await life.locator('.scene-frame').evaluateAll(frames =>
     frames.map(f => getComputedStyle(f).opacity).join('')), '10000');
   await page.clock.install();
+  const melody = page.locator(modal + '[data-game=music]');
+  await page.locator('.scene-card[data-game=music]').click();
+  await melody.locator('.lm-listen').click();
+  assert.equal(await melody.locator('.lm-window[aria-disabled=true]').count(), 4);
+  await page.keyboard.press('1');
+  assert.equal(await melody.locator('.lm-progress .kept').count(), 0, 'the windows wait while Pip plays');
+  await page.clock.runFor(2700);
+  assert.match(await melody.locator('.lm-status').textContent(), /^Your turn/);
+  for (const n of ['1', '3', '2', '4']) await page.keyboard.press(n);
+  assert.equal(await melody.locator('.lm-progress .kept').count(), 4);
+  await page.keyboard.press('Escape');
   await page.goto(base + '#credits');
   await page.locator('.film-game').click();
   const title = await page.locator('.film-title').textContent();
@@ -213,7 +230,7 @@ async function run() {
       await page.route('**/*', route => {
         const req = route.request(), url = new URL(req.url());
         // Chromium labels the SVG sprite and favicon as 'other'. No queries, APIs or data posts.
-        const asset = url.pathname === '/' || /\.(?:js|css|svg|png|woff2|webmanifest)$/.test(url.pathname);
+        const asset = url.pathname === '/' || /\.(?:js|css|svg|png|webp|woff2|webmanifest)$/.test(url.pathname);
         if (url.origin + '/' === base && asset && !url.search && req.method() === 'GET') return route.continue();
         errors.push('Unexpected request outside the local assets');
         return route.abort();

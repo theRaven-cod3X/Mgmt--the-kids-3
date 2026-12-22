@@ -11,10 +11,11 @@ import { AGES, MATCH, marsTopic, siteView, topicFor, viewFor, viewLink, returnSt
 
 const FAMILY = 'https://malign.io/family.html';
 const MUSIC = 'https://malign.io/music.html';
+const ARTISTS = 'https://malign.io/artists.html';
 const GALLERY = 'https://malign.io/heroes.html';
 const SHORT = { '⭐': 'Heroes', '✨': 'Muses', '🎵': 'Music' };
 const PLACES = [
-  ['https://malign.io', '🪐', 'Mars'], [MUSIC, '🎵', SHORT['🎵']],
+  ['https://malign.io', '🪐', 'Mars'], [MUSIC, '🎵', SHORT['🎵']], [ARTISTS, '🎧', 'Artists'],
   ['https://malign.me', '🌱', 'Garden'], ['https://malign.tech', '🔧', 'Workshop'], ['https://malign.shop', '🛍️', 'Shop'],
   [FAMILY, '💞', 'Family'],
   ['https://malign.io/roadmap.html', '🧭', 'Journey'], ['https://malign.io/map.html', '🗺️', 'Map'], ['https://malign.io/community.html', '💬', 'Community'],
@@ -42,7 +43,7 @@ function currentStop() {
   if (/^\/muse/.test(page)) return ['The muses', 'https://malign.io/muses.html', '✨'];
   if (/^\/hero/.test(page)) return ['Unsung Heroes', GALLERY, '⭐'];
   if (page === '/music.html') return ['Heart and Soul', MUSIC, '🎵'];
-  if (page === '/artists.html') return ['To the artists', 'https://malign.io/artists.html', '🎵'];
+  if (page === '/artists.html') return ['To the artists', ARTISTS, '🎵'];
   if (page === '/community.html') return ['Pip’s community', 'https://malign.io/community.html', '💬'];
   return ['Pip’s journey', 'https://malign.io/roadmap.html', '🧭'];
 }
@@ -146,7 +147,7 @@ route.classList.add('vn-places');
 if (ownMap) {
   document.querySelector('.map-title')?.remove();
   // The host supplies its own destinations. The map and music are shared across age groups.
-  route.append(el('a', { href: FAMILY }, ['Family']), el('a', { href: MUSIC }, ['Music']), el('a', { href: 'https://malign.io/map.html' }, ['Map']));
+  route.append(el('a', { href: FAMILY }, ['Family']), el('a', { href: MUSIC }, ['Music']), el('a', { href: ARTISTS }, ['Artists']), el('a', { href: 'https://malign.io/map.html' }, ['Map']));
   if (native === 'teens') route.append(el('a', { href: 'https://malign.io/roadmap.html' }, ['Journey']));
 } else {
   // On a detail page the current section links back to the whole collection.
@@ -188,7 +189,7 @@ const heroStop = !native && links.find(a => a.href === GALLERY);
 const groups = [
   ['Discover', ['Mars', 'Map', 'Garden', 'Workshop', 'Shop']],
   ['Play', ['Game', 'Family', 'Books', 'DAO']],
-  ['Heart and Soul', ['Music']],
+  ['Heart and Soul', ['Music', 'Artists']],
   ['Meet Pip', ['Heroes', 'Muses', 'Community', 'Talk corner', 'Author']],
   ['Our journey', ['Journey', 'Raven map', 'Roadmap']],
 ];
@@ -310,6 +311,7 @@ const openView = (/** @type {boolean} */ open) => {
   cls.toggle('vn-view-on', open);
   for (const button of [compact, viewButton, ...browsers]) button.setAttribute('aria-expanded', String(open && button === opener));
   if (open) {
+    document.dispatchEvent(new Event('pip-overlay-open')); // a round or a game on the page can stop itself
     for (const n of document.body.children) if (n instanceof HTMLElement && n !== scrim && !n.inert) behind.push(n);
   }
   for (const n of behind) n.inert = open;
@@ -751,6 +753,7 @@ const ROLL = [
 // The text stays in normal reading order. Moving the scroll position leaves everything available
 // to the scrollbar, a finger, keyboard navigation and a screen reader, even after the last line.
 creditsButton.addEventListener('click', () => {
+  document.dispatchEvent(new Event('pip-overlay-open'));
   const roll = el('div', { class: 'vn-roll' }, [...ROLL.map(([role, lines]) => el('div', { class: 'vn-roll-block' }, [
     ...(role ? [el('h3', { class: 'vn-roll-role' }, [role])] : []), ...lines.map((line) => el('p', { class: role ? 'vn-roll-name' : 'vn-roll-big' }, [line]))])),
     // Pip floats at the end of the roll and sends up three little hearts: thank you for reading.

@@ -124,11 +124,11 @@ export function mountLights(host, id, variant, done, signal) {
 
   // Window melody: three clear phases (Watch, Your turn, Complete), a light for each note already right, and
   // keys 1 to 4. A wrong window never takes away the notes already played right. Sound stays off until asked for.
-  task.textContent = t('Watch the windows, then repeat the tune.');
+  task.textContent = t('Watch the windows. Tap or press 1–4 to repeat the tune.');
   const tunes = [[1,3,2,4],[4,2,3,1],[1,2,4,3],[2,3,1,4]];
   const tune = tunes[variant % tunes.length];
   const notes = [261.63, 329.63, 392, 523.25];
-  const calm = () => document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = () => document.documentElement.matches('.calm, .slow') || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const phases = document.createElement('ol');
   phases.className = 'lm-phases';
   const phaseNames = [t('Watch'), t('Your turn'), t('Complete')];
@@ -140,14 +140,18 @@ export function mountLights(host, id, variant, done, signal) {
   });
   const dots = document.createElement('div');
   dots.className = 'lm-progress';
+  dots.dir = 'ltr';
+  status.setAttribute('aria-atomic', 'true');
   dots.setAttribute('aria-hidden', 'true');
   const marks = tune.map(() => dots.appendChild(document.createElement('span')));
   // In calm mode, and for anyone who wants it, the whole tune is written out: no timing to follow.
   const written = document.createElement('p');
   written.className = 'lm-sequence';
+  written.dir = 'ltr';
   written.hidden = true;
   written.append(...tune.map((n) => Object.assign(document.createElement('b'), { textContent: String(n) })));
   const demo = key('lm-listen', t('Show the tune'), show, signal);
+  demo.dataset.tip = t('Show the tune again without losing your place.');
   const music = key('lm-audio', t('Game sound'), toggle, signal);
   music.setAttribute('aria-pressed', 'false');
   const controls = document.createElement('div');
@@ -158,7 +162,7 @@ export function mountLights(host, id, variant, done, signal) {
   board.before(controls, written);
   board.after(dots);
   status.after(keysHint);
-  let progress = 0, timer = 0;
+  let progress = 0, timer = 0, watching = false;
   /** @type {AudioContext | null} */
   let audio = null;
   /** @type {ReturnType<typeof createInstrument> | null} */
@@ -193,7 +197,7 @@ export function mountLights(host, id, variant, done, signal) {
   const paintProgress = () => marks.forEach((m, i) => { m.className = i < progress ? 'kept' : ''; m.textContent = i < progress ? String(tune[i]) : ''; });
   /** @param {number} number */
   function press(number) {
-    if (progress >= tune.length) return;
+    if (watching || signal.aborted || progress >= tune.length) return;
     stop();
     play(number);
     phase(1);
@@ -205,51 +209,67 @@ export function mountLights(host, id, variant, done, signal) {
     const part = tune.slice(0, progress).join(' · ');
     if (progress === tune.length) phase(2);
     update(progress, tune.length, right ? part : t('Try again') + (progress ? ' · ' + t('Your right notes are kept.') : ''));
-    if (!right) demo.textContent = demo.dataset.tip = t('Show me again');
+    if (!right) demo.textContent = t('Show me again');
   }
   const windows = notes.map((_, i) => {
     const number = i + 1;
     const pane = key('lm-window', t('Window') + ' ' + number, () => press(number), signal);
     pane.setAttribute('aria-label', pane.dataset.tip || '');
+    pane.setAttribute('aria-keyshortcuts', String(number));
     pane.textContent = String(number);
     board.append(pane);
     return pane;
   });
-  game.addEventListener('keydown', (event) => {
-    const n = Number(event.key);
-    if (n >= 1 && n <= 4 && !event.ctrlKey && !event.metaKey && !event.altKey) { event.preventDefault(); windows[n - 1].focus(); press(n); }
+  // The dialog also receives the first key when its Back button still has focus.
+  const scope = host.closest('dialog') || host;
+  scope.addEventListener('keydown', event => {
+    if (!/^[1-4]$/.test(event.key) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.target instanceof HTMLElement && event.target.matches('input,textarea,select,[contenteditable]')) return;
+    event.preventDefault();
+    if (event.repeat || watching || progress === tune.length) return;
+    const number = Number(event.key);
+    windows[number - 1].focus({ preventScroll: true });
+    press(number);
   }, { signal });
   const sequence = t('Window') + ' ' + tune.join(' · ');
   function stop() {
     window.clearTimeout(timer);
     timer = 0;
-    windows.forEach(pane => pane.classList.remove('lit'));
+    watching = false;
+    windows.forEach(pane => {
+      pane.classList.remove('lit');
+      pane.removeAttribute('aria-disabled');
+    });
   }
-  // Another demonstration never clears the notes already right: the player goes on from where they were.
+  function yourTurn() {
+    stop();
+    phase(1);
+    update(progress, tune.length, t('Your turn'));
+    const hint = document.createElement('span');
+    hint.className = 'sr-only'; hint.textContent = ' · ' + sequence;
+    status.append(hint);
+  }
+  // Another demonstration keeps the correct prefix. Only an active timed demonstration locks the keys.
   function show() {
+    if (signal.aborted || progress === tune.length) return;
     stop();
     phase(0);
     let index = 0;
     const still = calm();
     written.hidden = !still;
+    if (still && !voice) { yourTurn(); return; }
+    watching = true;
+    windows.forEach(pane => pane.setAttribute('aria-disabled', 'true'));
+    if (!still) board.scrollIntoView({ block: 'nearest' });
     const cue = () => {
-      stop();
-      if (index === tune.length) {
-        phase(progress === tune.length ? 2 : 1);
-        if (!still) {
-          update(progress, tune.length);
-          const hint = document.createElement('span');
-          hint.className = 'sr-only'; hint.textContent = sequence;
-          status.append(hint);
-        }
-        return;
-      }
+      windows.forEach(pane => pane.classList.remove('lit'));
+      if (index === tune.length) { yourTurn(); return; }
       const note = tune[index++];
-      if (!still) windows[note - 1].classList.add('lit');
+      if (!still && !calm()) windows[note - 1].classList.add('lit');
+      else written.hidden = false;
       play(note);
-      status.textContent = still ? sequence : tune.slice(0, index).join(' · ');
-      if (!still || voice) timer = window.setTimeout(cue, still ? 825 : 650);
-      else phase(1);
+      status.textContent = t('Watch') + ' · ' + (still ? sequence : tune.slice(0, index).join(' · '));
+      timer = window.setTimeout(cue, still ? 825 : 650);
     };
     cue();
   }
@@ -257,7 +277,12 @@ export function mountLights(host, id, variant, done, signal) {
   paintProgress();
   written.hidden = !calm();
   update(0, tune.length);
-  const clear = () => { stop(); mute(); };
+  const clear = () => {
+    if (watching) yourTurn();
+    else stop();
+    mute();
+  };
   signal.addEventListener('abort', clear, { once: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden) clear(); }, { signal });
+  window.addEventListener('pagehide', clear, { signal });
 }

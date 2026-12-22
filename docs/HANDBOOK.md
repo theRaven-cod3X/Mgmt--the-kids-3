@@ -24,6 +24,7 @@ Hold your finger on a button, or rest the mouse on it, and a little note says wh
 | 🔁 | **Switch player** | Leave this player, so someone else can play. |
 | ▶️ | **Play** | Start a game, or go back to the one you are playing. |
 | 🎮 | **Pip’s games** | One main game, the Game of Life, and a shelf for the small games Pip makes on the side. |
+| 🎧 | **Artists** | Open the listening journal. |
 | 📬 | **Inbox** | Notes from Pip the Bot, and everything you wrote to him. |
 | 🖼️ | **Gallery** | Mosaics of finished games. Press play on one to watch its world move. |
 | 🏆 | **Leaderboard** | Choose a game, then switch between your local scores and the global board. |
@@ -61,7 +62,7 @@ Scores stay on this device until you share one.
 | 2 | **Rocket workshop** | Build the rocket from the bottom up. |
 | 3 | **Meteor flight** | Choose a clear path to Earth. |
 | 4 | **AI alignment quiz** | How should I help a child who loves rockets? |
-| 5 | **Window melody** | Watch the windows, then repeat the tune. |
+| 5 | **Window melody** | Watch the windows. Tap or press 1–4 to repeat the tune. |
 | 6 | **2+1 family alignment quiz** | Give and receive one heart each. |
 | 7 | **Matching pairs** | Find three matching pairs. |
 

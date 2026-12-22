@@ -6817,5 +6817,21 @@
  ],
  "Electronic": [
   "crossroads/artists.js"
+ ],
+ "My own pace": [
+  "crossroads/music.html"
+ ],
+ "Tap once for each group of four beats. Take as long as you like.": [
+  "crossroads/beat.js",
+  "crossroads/music.html"
+ ],
+ "All four groups, at your own pace. You set the tempo!": [
+  "crossroads/beat.js"
+ ],
+ "The row turns into a column.": [
+  "playground/teens.js"
+ ],
+ "The column turns back into a row.": [
+  "playground/teens.js"
  ]
 }

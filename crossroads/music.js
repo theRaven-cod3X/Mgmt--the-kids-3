@@ -183,14 +183,21 @@ if (typeof document !== 'undefined') {
     if (document.hidden) return;
     comparing = compare;
     $('signal-sound').textContent = '';
+    document.dispatchEvent(new Event('pip-tune-start'));
+    /** @type {AudioContext | null} */
     let pending = null;
     try {
       pending = new AudioContext();
       ctx = pending;
       render('Starting the music…');
-      if (pending.state === 'suspended') await pending.resume();
+      if (pending.state === 'suspended') {
+        // With no audio output some browsers never answer. Give the button back after five seconds.
+        timer = window.setTimeout(() => { if (ctx === pending) stop('Sound is unavailable. Try Play again.'); }, 5000);
+        await pending.resume();
+      }
       // A quick Stop, change of tune or hidden tab can cancel a pending start.
       if (ctx !== pending) return;
+      clearTimeout(timer);
       if (document.hidden || pending.state !== 'running') { stop('Sound is unavailable. Try Play again.'); return; }
       master = ctx.createGain(); master.gain.value = 0.35;
       const tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 2600;
@@ -250,6 +257,7 @@ if (typeof document !== 'undefined') {
   if (typeof location !== 'undefined' && location.hash === '#signal') openSignal();
   signal.addEventListener('toggle', () => { if (!signal.open && comparing) stop(); });
   play.addEventListener('click', () => void toggle());
+  document.addEventListener('pip-round-start', () => { if (ctx) stop(); });
   $('prev').addEventListener('click', () => choose((at + TRACKS.length - 1) % TRACKS.length));
   $('next').addEventListener('click', () => choose((at + 1) % TRACKS.length));
   addEventListener('pagehide', () => { if (ctx) stop(); });

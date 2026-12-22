@@ -198,7 +198,11 @@ toyStops();
       build.hidden = false;
     });
   }
-  stepButton.addEventListener('click', stepOnce);
+  stepButton.addEventListener('click', () => {
+    stepOnce();
+    // The first step made a column, so the words follow the board from here.
+    said.textContent = generation % 2 ? 'The row turns into a column.' : 'The column turns back into a row.';
+  });
 }
 
 $('check').addEventListener('click', () => {

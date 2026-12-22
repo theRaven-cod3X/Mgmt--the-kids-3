@@ -89,8 +89,8 @@
 @keyframes lm-spark { from { transform: scale(.55) rotate(-8deg); } 55% { transform: scale(1.11); } }
 
 /* Window melody: the three phases, the notes already right, the written tune for calm play, bigger windows. */
-.lm-phases { display: flex; justify-content: center; gap: .35em; margin: 0; padding: 0; list-style: none; font-weight: 750; }
-.lm-phases li { padding: .25em .8em; border-radius: 999px; border: 1px solid #8783ba; color: #cfcaf3; }
+.lm-phases { display: flex; justify-content: center; flex-wrap: wrap; gap: .35em; margin: 0; padding: 0; list-style: none; font-weight: 750; }
+.lm-phases li { max-width: 100%; padding: .25em .65em; border-radius: 999px; border: 1px solid #8783ba; color: #cfcaf3; }
 .lm-phases li[aria-current] { background: #ffdc97; border-color: #ffe9be; color: #172044; }
 .lm-phases li.done { border-color: #a3e6ca; color: #a3e6ca; }
 .lm-phases li.done::before { content: '✓ ' / ''; }
@@ -109,3 +109,13 @@
 .slow .light-mini .lm-window { height: clamp(88px, 15dvh, 120px); }
 @media (prefers-reduced-motion: reduce) { .light-mini .lm-window.lit { transform: none; } }
 :root.calm .light-mini .lm-window.lit { transform: none; }
+@media (max-width: 460px), (max-height: 590px) {
+  .lm-phases { font-size: .9em; gap: .3em; }
+  .lm-phases li { padding: .18em .45em; }
+  .lm-keys { display: none; }
+  /* Showing the tune scrolls the windows clear of the two buttons that stay at the foot of the screen. */
+  .light-mini .lm-music { min-height: 132px; padding-top: 40px; scroll-margin-block-end: 96px; }
+  .light-mini .lm-controls button { font-size: .92em; padding-inline: 8px; max-width: 100%; min-height: 44px; }
+  .light-mini .lm-window { height: 64px; }
+  .light-mini .lm-sequence b { width: 1.8em; height: 1.8em; }
+}
