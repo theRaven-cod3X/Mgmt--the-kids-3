@@ -4,6 +4,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"os"
 	"os/exec"
 	"slices"
 	"testing"
@@ -88,11 +89,11 @@ func TestWorldsAndLicencesMoveToANewChain(t *testing.T) {
 // A chain that began before the program had a part must still hand its members and licences over. A part's store is
 // taken out of a chain here, as if the program that began it had never had it.
 func TestAChainWithoutTheNewestPartsMovesOn(t *testing.T) {
-	db, home := dbm.NewMemDB(), simtestutil.NewAppOptionsWithFlagHome(t.TempDir())
-	open := func(more ...func(*baseapp.BaseApp)) *App {
-		return New(log.NewNopLogger(), db, true, home, append(more, baseapp.SetChainID("dukat-workshop-test"))...)
+	db, first := dbm.NewMemDB(), t.TempDir()
+	open := func(home string, more ...func(*baseapp.BaseApp)) *App {
+		return New(log.NewNopLogger(), db, true, simtestutil.NewAppOptionsWithFlagHome(home), append(more, baseapp.SetChainID("dukat-workshop-test"))...)
 	}
-	old := open()
+	old := open(first)
 	who := account(secp256k1.GenPrivKey()).String()
 	card := Identity{Name: "a", Operator: who, Signer: base64.StdEncoding.EncodeToString(ed25519.GenPrivKey().PubKey().Bytes())}
 	assembly, err := NewFounding([]string{who}, false, nil)
@@ -133,14 +134,12 @@ func TestAChainWithoutTheNewestPartsMovesOn(t *testing.T) {
 		}
 	}
 
-	require.NoError(t, old.Close()) // the contracts' files are open in one program at a time
-	reader := open(OlderStores)
-	carried, err := reader.Carry("dukat-workshop-test")
+	require.Panics(t, func() { open(t.TempDir()) }, "a node of this program does not go on with that chain")
+	copied := t.TempDir() // the first program still has the contracts' files open
+	require.NoError(t, os.CopyFS(copied, os.DirFS(first)))
+	carried, err := open(copied, OlderStores).Carry("dukat-workshop-test")
 	require.NoError(t, err)
-	require.NoError(t, reader.Close())
 	require.Equal(t, whole.Licences, carried.Licences)
 	require.Equal(t, whole.Assembly, carried.Assembly)
 	require.Len(t, carried.Assembly.Members, 1)
-	// Last, because a program that stops half open keeps the contracts' files locked.
-	require.Panics(t, func() { open() }, "a node of this program does not go on with that chain")
 }
