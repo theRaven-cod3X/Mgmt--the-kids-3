@@ -126,11 +126,18 @@ the real site configuration separately before switching production.
 
 On the server, `deploy/install-books.sh` does the copying. Give it one zip with exactly the listed PDFs and no folders. It checks
 every fingerprint first, changes nothing if one file is wrong, missing or extra, and keeps the books from before. Run it as root
-from the verified checkout of the release that lists the books, before that release's setup:
+from the verified checkout of the release that lists the books, right after that release's setup:
 
 ```sh
 cd /root/game-setup && bash deploy/install-books.sh /root/pip-books.zip
 ```
+
+It also puts Pip's three English books where the game reads them for the riddle and the codes: `BOOKS_DIR`
+(`/var/lib/game/books`), as `pip-little.pdf`, `pip-christmas.pdf` and `pip-pets.pdf`. The game holds back a copy that
+is not its release's edition, so until the script has run these three don't open. No restart is needed. The earlier
+public books are kept in `/var/lib/game-library/books-before-<time>` and the game's earlier copies in
+`readers-before-<time>` beside it. To go back, put both back together with the earlier release. *Pip Omega* is not in
+the zip: copy its file by hand.
 
 Keep the previous site available until upload, restore and local verification pass. After approval, install
 only the restored directory as `/var/lib/game-library/published/books` on Hostinger. Use root-owned directories
