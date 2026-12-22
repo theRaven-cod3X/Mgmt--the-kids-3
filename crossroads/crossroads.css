@@ -1,7 +1,7 @@
 /* Two local Latin subsets of the game's typefaces. Licence files live alongside them. */
 @font-face { font-family: Fredoka; src: url(fredoka.woff2) format('woff2'); font-weight: 300 700; font-display: swap; }
 @font-face { font-family: Nunito; src: url(nunito.woff2) format('woff2'); font-weight: 200 1000; font-display: swap; }
-:root { --ink: #FFF9E6; --soft: #CFDAFA; --gold: #FFCE63; --deep: #0F1B3D; --display: Fredoka, ui-rounded, system-ui, sans-serif; color-scheme: dark; }
+:root { --ink: #FFF9E6; --soft: #CFDAFA; --gold: #FFCE63; --deep: #131A45; --display: Fredoka, Nunito, ui-rounded, system-ui, sans-serif; color-scheme: dark; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--deep); color: var(--ink); font: 700 17px/1.35 Nunito, ui-rounded, system-ui, sans-serif; }
 button, a { -webkit-tap-highlight-color: transparent; color: inherit; }
@@ -15,8 +15,8 @@ button { cursor: pointer; font: inherit; }
   min-height: 100vh; min-height: 100dvh;
   background:
     radial-gradient(ellipse 52% 42% at 45% 48%, #58458f80, transparent),
-    radial-gradient(ellipse 53% 54% at 77% 30%, #254e95a3, transparent),
-    linear-gradient(#0F1B3D, #17285B 56%, #101C41 85%, #0F1B3D);
+    radial-gradient(ellipse 53% 54% at 77% 30%, #253495a3, transparent),
+    linear-gradient(#131A45, #17205B 56%, #101741 85%, #131A45);
   overflow: clip;
 }
 .has-shell .sky { min-height: calc(100dvh - var(--vn-top) - var(--vn-hud)); }
@@ -33,23 +33,23 @@ button { cursor: pointer; font: inherit; }
               radial-gradient(ellipse 50% 30% at 45% 40%, #4179de29, transparent);
 }
 .words { padding: clamp(12px, 2.2vh, 26px) var(--side) 0; text-align: center; }
-.words h1 { margin: 0; font: 600 clamp(2.35rem,4.5vw,3.8rem)/1.07 var(--display); letter-spacing: -.025em; text-shadow: 0 4px 0 #081638, 0 0 35px #EBDBFF30; }
+.words h1 { margin: 0; font: 600 clamp(2.35rem,4.5vw,3.8rem)/1.07 var(--display); letter-spacing: -.025em; text-shadow: 0 4px 0 #080E38, 0 0 35px #EBDBFF30; }
 .words h1::after, .words h1::before { content: ''; display: inline-block; vertical-align: 16%; width: .44em; height: .53em; margin-inline: .33em; background: var(--gold); clip-path: polygon(50% 0,61% 36%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 36%); }
 /* The flight log uses the same numbered stops as the cockpit. */
 .journey { padding:0; margin:clamp(.65rem,1.8dvh,1.25rem) auto .5rem; list-style:none; color:var(--soft); }
 .journey li { display:flex; gap:.42em; align-items:center; white-space:nowrap; font-size:clamp(.84rem,1.3vw,1.08rem); }
 .journey li+li::before { content:''; width:min(6vw,4rem); border-top:2px dashed #7B94BD; margin-inline:.75em .32em; }
-.journey b { display:grid; border-radius:50%; width:1.75em; aspect-ratio:1; place-items:center; border:1.5px solid #839FCC; background:#0F1B3D; }
+.journey b { display:grid; border-radius:50%; width:1.75em; aspect-ratio:1; place-items:center; border:1.5px solid #839FCC; background:#131A45; }
 .journey [aria-current] { color:var(--gold); }
 .journey .completed { color:#8BF1C7; }
-.journey [aria-current] b { color:#16204C; background:var(--gold); border-color:#FFEAB0; box-shadow:0 0 16px #FFC54966; }
+.journey [aria-current] b { color:#161D4C; background:#FFCE63; border-color:#FFEAB0; box-shadow:0 0 16px #FFC54966; }
 .journey .completed b { border-color:currentColor; background:#10514D; }
 /* Keep controls outside the illustration. The flight geometry is measured only in this row. */
 .stage { max-width: 1600px; }
 .space { pointer-events:none; position:absolute; width:100%; height:100%; inset:0;
   mask-image:linear-gradient(black 86%,transparent); }
 #stars { fill: #FFFDEC; }
-#board rect { fill: #405782; }
+#board rect { fill: #404982; }
 #board rect.on { fill: #FCD459; }
 .route { fill: none; stroke-dasharray: 4 11; stroke-linecap: round; stroke-width: 3.3; vector-effect: non-scaling-stroke; }
 .track { opacity: .8; }
@@ -69,20 +69,20 @@ button { cursor: pointer; font: inherit; }
 .assembly { display: flex; gap: .4rem; }
 .assembly i {
   display:block; width:clamp(22px,6vw,34px); height:6px; border-radius:12px;
-  background:#35517c; border:1px solid #8094be;
+  background:#353E7C; border:1px solid #8094be;
 }
-.assembly i.ready { background:var(--gold); border-color:#fff1b7; box-shadow:0 0 7px #ffc75677; }
+.assembly i.ready { background:#FFCE63; border-color:#fff1b7; box-shadow:0 0 7px #ffc75677; }
 .assembly i.fitted { background:#85f5c2; border-color:#cbffdd; }
 #built { margin:0 auto; color:var(--soft); font-size:clamp(.94rem,1.4vw,1.14rem); text-wrap:balance; }
 #build { max-width:45rem; margin-block:clamp(.8rem,2dvh,1.5rem) .6rem; }
 #build button {
-  padding:clamp(.5em,1.5dvh,.75em); border:2px solid #91BDF1; border-radius:21px; box-shadow:0 4px #42659F, inset 0 3px #FFFFFF1F;
-  background:linear-gradient(125deg,#2F5489,#203064); font:550 clamp(1.15rem,1.68vw,1.42rem)/1.14 var(--display);
+  padding:clamp(.5em,1.5dvh,.75em); border:2px solid #91BDF1; border-radius:21px; box-shadow:0 4px #424E9F, inset 0 3px #FFFFFF1F;
+  background:linear-gradient(125deg,#2F3B89,#202964); font:550 clamp(1.15rem,1.68vw,1.42rem)/1.14 var(--display);
 }
 #build button.hint, #build button:enabled:hover { background:#FFE18A; border-color:#FFF1BB; color:var(--deep); box-shadow:0 4px #C58D39; }
-#build svg { width:clamp(48px,4.6vw,76px); aspect-ratio:1; filter:drop-shadow(0 3px 1px #0A112A66); }
-#build button:disabled { background:#153958; border-color:#7BE6C0; color:#A0FFDF; cursor:default; box-shadow:0 4px #267276; }
-#build button:disabled::after { content:'✓' / ''; position:absolute; inset:-7px 3px auto auto; width:24px; height:24px; border-radius:50%; background:#82EFBA; color:#12234B; font:bold 1rem/24px system-ui; }
+#build svg { width:clamp(48px,4.6vw,76px); aspect-ratio:1; filter:drop-shadow(0 3px 1px #0A0E2A66); }
+#build button:disabled { background:#151E58; border-color:#7BE6C0; color:#A0FFDF; cursor:default; box-shadow:0 4px #267276; }
+#build button:disabled::after { content:'✓' / ''; position:absolute; inset:-7px 3px auto auto; width:24px; height:24px; border-radius:50%; background:#82EFBA; color:#121A4B; font:bold 1rem/24px system-ui; }
 .sky:has(.workshop:not([hidden])) .track { opacity:.28; }
 .tools { margin-block: 0 clamp(12px,1.75dvh,20px); }
 #crew-panel { padding-bottom: .72rem; }
@@ -96,15 +96,15 @@ button { cursor: pointer; font: inherit; }
 .text-action:hover { color:var(--gold); }
 .play, #landing :is(a, button) {
   display:inline-flex; gap:9px; align-items:center; justify-content:center;
-  font:800 1rem/1.16 Nunito, system-ui, sans-serif; background:#101F48ED; color:#E3ECFF;
+  font:800 1rem/1.16 Nunito, system-ui, sans-serif; background:#101748ED; color:#E3ECFF;
   padding:8px 18px; border:1.5px solid #7591C6; border-radius:28px; min-height:45px; text-decoration:none;
 }
-.play .switch { background:#60749B; width:34px; padding:3px; border-radius:1em; flex:none; }
+.play .switch { background:#60689B; width:34px; padding:3px; border-radius:1em; flex:none; }
 .play .switch::before { content:''; display:block; width:14px; height:14px; border-radius:50%; background:white; }
 .play[aria-pressed=true] { border-color:#79DFC1; color:#92F3CE; }
 .play[aria-pressed=true] .switch { background:#86EFC7; }
-.play[aria-pressed=true] .switch::before { translate:var(--toggle-distance,14px) 0; background:#0F1B3D; }
-.play:hover, #landing :is(a,button):hover { background:#354980; color:white; }
+.play[aria-pressed=true] .switch::before { translate:var(--toggle-distance,14px) 0; background:#131A45; }
+.play:hover, #landing :is(a,button):hover { background:#353F80; color:white; }
 #landing { padding:clamp(2rem,7vh,5rem) 0; text-align:center; }
 #landing a { color:var(--deep); background:var(--gold); border-color:#FFE49D; }
 #message { width:100%; text-wrap:balance; font:500 clamp(1.25rem,2vw,1.6rem)/1.2 var(--display); }
@@ -115,7 +115,7 @@ button { cursor: pointer; font: inherit; }
   display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 0 11px; align-items: center; align-content: center;
   min-height: clamp(88px,11vh,112px); padding: 12px clamp(10px,1.15vw,18px);
   text-decoration: none; border: 2px solid var(--c); border-radius: 22px;
-  background: color-mix(in srgb, var(--c) 11%, #14204A); box-shadow: 0 5px 0 color-mix(in srgb, var(--c) 52%, #0A1534), inset 0 3px #FFFFFF0F;
+  background: color-mix(in srgb, var(--c) 11%, #141B4A); box-shadow: 0 5px 0 color-mix(in srgb, var(--c) 52%, #0A1034), inset 0 3px #FFFFFF0F;
 }
 .path-name { font: 600 clamp(1.15rem, 1.85vw, 1.54rem)/1.13 var(--display); overflow-wrap:anywhere; }
 .path-who { overflow-wrap:anywhere; color: var(--soft); font-size: clamp(.85rem,1.18vw,1.02rem); line-height: 1.25; padding-top: 4px; }
@@ -124,7 +124,7 @@ button { cursor: pointer; font: inherit; }
   font-size:clamp(.875rem,1.1vw,1.05rem); line-height:1.15; color:var(--c);
   font-weight:750; text-wrap:balance; overflow-wrap:anywhere;
 }
-.path:is(:hover, :focus-visible, .waiting, .chosen) .path-place { border-color:#08193d66; color:var(--deep); }
+.path:is(:hover, :focus-visible, .waiting, .chosen) .path-place { border-color:#080F3D66; color:var(--deep); }
 .path .picture { width: clamp(35px, 4vw, 52px); height: auto; grid-row: 1 / span 2; }
 .path .arrow { grid-column: 3; grid-row: 1 / span 2; width: 18px; color: var(--c); }
 .path:is(:hover, :focus-visible, .waiting, .chosen) { background: var(--c); color: var(--deep); }
@@ -133,9 +133,8 @@ button { cursor: pointer; font: inherit; }
 .foot a { display: inline-flex; align-items: center; min-height: 44px; color: #E1E9FD; text-underline-offset: 3px; }
 .foot .sign { display: inline-flex; align-items: center; gap: 7px; }
 .foot img { width: 26px; height: 26px; }
-.season { flex:1 1 17rem; margin:0; text-wrap:balance; text-align:center; }
 .sky:has(.plain) { display: block; padding: 5vw; }
-.sky:has(.plain) :is(.stage,.journey,.season) { display: none; }
+.sky:has(.plain) :is(.stage,.journey,.now-strip) { display: none; }
 .plain { margin-top: 30px; }
 .plain a, .plain summary { padding: 16px; cursor: pointer; }
 .plain a { display: block; }
@@ -147,7 +146,6 @@ button { cursor: pointer; font: inherit; }
   .path-who { font-size:.95rem; }
   .path .picture { width:42px; }
   .foot { max-width:44rem; }
-  .season { order:1; flex-basis:100%; font-size:.8rem; }
 }
 @media (width < 40rem) {
   .words h1 { font-size:clamp(1.82rem,8.2vw,2.6rem); }
@@ -168,8 +166,7 @@ button { cursor: pointer; font: inherit; }
 @media (max-width:30rem) {
   .foot { display:grid; grid-template-columns:repeat(3,auto); gap:.35rem .5rem; justify-content:space-between; }
   .foot a { justify-content:center; font-size:clamp(.75rem,3.4vw,.86rem); text-align:center; }
-  .foot .sign, .season { grid-column:1 / -1; justify-self:center; }
-  .season { font-size:.76rem; }
+  .foot .sign { grid-column:1 / -1; justify-self:center; }
 }
 @media (max-width:27rem) {
   .path .arrow { display:none; }
@@ -253,7 +250,8 @@ button { cursor: pointer; font: inherit; }
     .path { min-height:46px; padding-block:3px; }
   }
   .tools button { font-size:.78rem; padding-inline:5px; gap:4px; }
-  .foot { grid-column:1/-1; justify-content:space-evenly; }
+  .foot, .now-strip, .universe { grid-column:1/-1; }
+  .foot { justify-content:space-evenly; }
 }
 
 /* A small change of scene. Keep the sky and flight track in place as the
@@ -298,11 +296,32 @@ button { cursor: pointer; font: inherit; }
 @media (min-width:540px) and (max-height:485px) {
   .words :is(.kicker,.hello) { display:none; }
 }
+/* Where Pip is now: his station, a cell for each of the twelve, and the next date. The whole strip opens the journey. */
+.now-strip { width:min(72rem,100% - var(--side)*2); justify-self:center; margin:clamp(14px,3dvh,36px) 0 0; padding:12px 16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 20px; min-height:44px; border:1.5px solid #2E3878; border-radius:18px; background:#141B4A; color:#E1E9FD; font-size:.95rem; text-decoration:none; }
+.now-strip:hover { border-color:var(--gold); }
+.now-strip p { margin:0; }
+.now-next b { color:var(--gold); }
+.now-cells { display:inline-grid; grid-template-columns:repeat(12,12px); gap:3px; }
+.now-cells i { height:12px; border:1px solid #7088C4; border-radius:3px; }
+.now-cells .is-verified { background:#FFCE63; border-color:#FFCE63; }
+.now-cells .is-in-progress { background:#F08C4B; border-color:#F08C4B; }
+.now-strip + .universe { margin-top:12px; }
 .universe { width:min(72rem,100% - var(--side)*2); justify-self:center; margin:clamp(14px,3dvh,36px) 0 0; grid-template-columns:1fr; gap:12px; }
 @media (min-width:640px) { .universe { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (min-width:1024px) { .universe { grid-template-columns:repeat(5,minmax(0,1fr)); } }
-.universe section { display:flex; flex-direction:column; gap:2px; padding:12px 14px; border:1.5px solid #2E4478; border-radius:18px; background:#14204A; }
+.universe section { display:flex; flex-direction:column; gap:2px; padding:12px 14px; border:1.5px solid #2E3878; border-radius:18px; background:#141B4A; }
 .universe h2 { margin:0 0 4px; color:var(--gold); font:600 1.08rem/1.2 var(--display); }
-.universe a { display:flex; align-items:center; min-height:44px; color:#E1E9FD; text-underline-offset:3px; font-size:.95rem; }
+.universe a { display:block; min-height:44px; padding-block:5px; color:#E1E9FD; text-underline-offset:3px; font-size:.95rem; }
 .universe a:hover, .universe a:focus-visible { color:var(--gold); }
 .universe .family-link { color:#FFB3C1; }
+/* What each place is, from the link's own description (translated with the page). Speech keeps the link's short name. */
+.universe a::after { content:attr(data-tip); display:inline-block; width:100%; color:#CFDAFA; font-size:.82rem; font-weight:600; line-height:1.3; }
+@supports (content: "a" / "b") { .universe a::after { content:attr(data-tip) / ""; } }
+
+/* The Raven look at the crossroads: the titles in the storybook letters, the shelves of places smaller than the title. */
+body.rv.rv .universe :is(h2, h3) { font-size: 1.3rem; }
+body.rv.rv .foot { border-top: 0; margin-top: 0; padding-bottom: 24px; }
+/* Mars stands in the look's own sky, with its stars in front. */
+body.rv.rv .sky { background: none; }
+body.rv.rv .words h1 { text-shadow: none; }
+body.vn-cream.rv .sky::after { background: none; }

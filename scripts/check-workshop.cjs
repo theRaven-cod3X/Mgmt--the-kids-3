@@ -12,7 +12,7 @@ async function openLocal(browser, width, height, origin, home) {
   page.on('pageerror', e => errors.push(e.message));
   await page.route('**/*', route => {
     const request = route.request(), url = new URL(request.url());
-    if (url.origin === origin && request.method() === 'GET' && /^\/(?:[\w.-]+\.(?:html|css|js|woff2|svg))?$/.test(url.pathname)) {
+    if (url.origin === origin && request.method() === 'GET' && /^\/(?:[\w.-]+\.(?:html|css|js|woff2|svg|webp))?$/.test(url.pathname)) {
       // Games 8 to 12 come from the game's folder, as the garden and workshop hosts serve them (deploy/vps-setup.sh @arcade).
       const name = url.pathname.slice(1) || home;
       const file = join(__dirname, '..', /^arcade-(?:falling|beat|mail|comet|seed)\.(?:js|css)$/.test(name) ? 'public' : 'playground', name);
@@ -73,7 +73,7 @@ async function openToy(browser, width, height, kids = false) {
       assert.ok(box.right <= width, `Pip's first step fits ${width} wide`);
     }
     assert.equal(await first.evaluateAll(list => list.every(b => b.scrollWidth <= b.clientWidth + 1 && b.scrollHeight <= b.clientHeight + 1)), true, 'no cut-off words');
-    assert.equal(await page.locator('.welcome').evaluate(w => [...w.querySelectorAll('*')].every(e => e.getBoundingClientRect().right <= w.getBoundingClientRect().right + 1)), true, 'the welcome fits its card');
+    assert.equal(await page.locator('.welcome:not([hidden])').evaluate(w => [...w.querySelectorAll('*')].every(e => e.getBoundingClientRect().right <= w.getBoundingClientRect().right + 1)), true, 'the welcome fits its card');
     if (kids) {
       // A quick seed brings the board and Wake it up into view together.
       await first.first().click();
@@ -215,6 +215,31 @@ async function check(browser, width, height) {
   assert.ok(await visible(corner), 'return to the same part of the board');
   if (phone) await corner.tap(); else await corner.click();
   assert.match(await corner.getAttribute('aria-label'), /square 16: empty/);
+  // After a run: what the world does, the way back to the drawing, and a puzzle that still counts the start.
+  const fact = page.locator('#world-fact'), rewind = page.locator('#rewind');
+  await page.locator('.shape').filter({ hasText: 'Blinker' }).press('Enter');
+  assert.ok(await rewind.isHidden(), 'nothing to go back to before the first step');
+  await page.locator('#step').press('Enter');
+  assert.match(await fact.innerText(), /^A loop: it repeats\. Generations in one round: 2\.$/);
+  await rewind.press('Enter');
+  assert.equal(await page.locator('#play:focus').count(), 1);
+  assert.equal(await page.locator('#generation').textContent(), '0');
+  assert.equal(await page.locator('.square.on').count(), 3);
+  assert.equal(await fact.textContent(), '');
+  await page.locator('#pip-puzzle').press('Enter');
+  assert.match(await page.locator('#goal-title:focus').innerText(), /^Station 06/);
+  assert.ok(await page.locator('#next-puzzle').isHidden());
+  await page.locator('#clear').press('Enter');
+  for (const i of [0, 1, 16]) await squares.nth(i).press('Space');
+  await page.locator('#step').press('Enter');
+  assert.match(await fact.innerText(), /^A still life/);
+  await page.locator('#check').press('Enter');
+  assert.match(await page.locator('#goal-said').innerText(), /^Solved!/, 'the start counts after the board has moved on');
+  assert.equal(await page.locator('#goal .go:visible').count(), 1, 'one green button in the puzzle');
+  await page.locator('#next-puzzle').press('Enter');
+  assert.match(await page.locator('#goal-title:focus').innerText(), /^Station 07/);
+  assert.ok(await page.locator('#next-puzzle').isHidden());
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.deepEqual(await page.context().storageState(), { cookies: [], origins: [] });
   assert.equal(await page.evaluate(() => sessionStorage.length), 0);
   assert.deepEqual(errors, []);

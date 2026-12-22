@@ -23,7 +23,7 @@ test('one stable game number per setting across the opening, credits, finale and
 
 test('each menu title and scene action has a translation in every human language', () => {
   const labels = ['Play game {n}', 'Game {n}', 'Next scene', 'Back to scene', 'The main game', 'The Game of Life',
-    'Draw two patterns. Will life continue?', 'Play', 'Games', 'Nothing is saved.', ...sceneGames().map(g => g.title)];
+    'Draw two patterns. Will life continue?', 'Play', 'Games', 'Nothing is saved.', 'Scores stay on this device until you share one.', 'Your best', 'Daily challenge', ...sceneGames().map(g => g.title)];
   for (const label of labels) {
     const words = inEveryLanguage(label);
     for (const lang of Object.keys(LANGUAGES)) {
@@ -65,7 +65,7 @@ test('games 8 to 14 follow the seven on the shelf, translated and cached offline
     for (const file of ['arcade-' + id + '.js', 'arcade-' + id + '.css']) assert.ok(worker.includes("'" + file + "'"), file);
     assert.ok(page.includes('href="arcade-' + id + '.css"'), id);
   }
-  for (const file of ['scene-extra.js', 'flappy.js', 'flappy.css', 'meteor-run.js', 'flight-result.js', 'zodiac-game.js', 'zodiac-calendar.js', 'zodiac.css', 'extra-words.js']) {
+  for (const file of ['scene-extra.js', 'flappy.js', 'flappy.css', 'meteor-run.js', 'flight-result.js', 'zodiac-game.js', 'zodiac-calendar.js', 'zodiac.css', 'speak.js']) {
     assert.ok(worker.includes("'" + file + "'"), file);
   }
   for (const sheet of ['flappy.css', 'zodiac.css']) assert.ok(page.includes('href="' + sheet + '"'), sheet);

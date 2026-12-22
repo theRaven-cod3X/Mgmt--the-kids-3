@@ -1,7 +1,7 @@
 // The Senate's fields stay in Charter order. A nominee or an election result
 // does not occupy a seat until the chamber lists its current holder.
 import { SEATS } from './governance.js';
-import { t } from './i18n.js';
+import { t } from './speak.js';
 
 const rows = [
   { start: 0, count: 11, radius: 292 },

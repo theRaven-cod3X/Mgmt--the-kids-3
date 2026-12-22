@@ -53,7 +53,7 @@ test('an empty board is empty, one seed dies, and a board at the cap is still al
 
 const files = (dir) => readdirSync(path.join(ROOT, dir), { withFileTypes: true }).filter((e) => e.isFile()).map((e) => e.name).map((f) => [`${dir}/${f}`, readFileSync(path.join(ROOT, dir, f), 'utf8')]);
 const ALLOWED = ['https://malign.io/music.html', 'https://gameoflife.digital/#games', 'https://gameoflife.digital/?slow=1#games', 'https://malign.io', 'https://malign.io/#adults-shop', 'https://malign.io/#seniors-shop', 'https://malign.me', 'https://malign.tech', 'https://malign.shop', 'https://gameoflife.digital', 'https://gameoflife.digital/?slow=1', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/discussions/categories/ideas', 'https://gameoflife.digital/books.html', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3',
-  'https://malign.me/pip-books.html', 'https://shop.malign.me', 'https://shop.malign.tech', 'https://shop.malign.me/ideas.html', 'https://shop.malign.tech/ideas.html', 'https://shop.gameoflife.digital', 'https://gameoflife.digital/community.html', 'https://malign.me/kids-talk.html', 'https://malign.tech/teens-talk.html', 'https://gameoflife.digital/patron-earth.html', 'https://gameoflife.digital/patron-music.html', // Pip's map: each age's own shop
+  'https://malign.me/pip-books.html', 'https://shop.malign.me', 'https://shop.malign.tech', 'https://shop.malign.me/ideas.html', 'https://shop.malign.tech/ideas.html', 'https://shop.gameoflife.digital', 'https://gameoflife.digital/community.html', 'https://gameoflife.digital/dao.html', 'https://malign.me/kids-talk.html', 'https://malign.tech/teens-talk.html', 'https://gameoflife.digital/patron-earth.html', 'https://gameoflife.digital/patron-music.html', // Pip's map: each age's own shop
   'https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ROADMAP.md', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ZODIAC_PRESETS.md'];
 
 const sharedRoad = 'https://raven.malign.io/roadmap.html';
@@ -169,6 +169,15 @@ test('a checkout under the previous unrestricted playground root cannot publish 
     const source = readFileSync(path.join(entry.parentPath, entry.name), 'utf8');
     assert.doesNotMatch(source, /gameoflife[.]digital\/books[.]html|grown-shelf|[0-9] (?:EUR|USD)\b/, entry.name);
   }
+});
+
+test('the Little Book is offered in exactly the languages the books page has, each with a cover', async () => {
+  const { BOOK_LANGUAGES } = await import('../playground/life-toy.js');
+  const books = readFileSync(path.join(ROOT, 'playground', 'pip-books.html'), 'utf8');
+  const listed = [...books.matchAll(/<span class="cover cover-([A-Z]{2})" aria-hidden="true"><\/span><b>[A-Z]{2}<\/b> <span lang="([a-z]{2})"/g)];
+  assert.deepEqual(listed.map((m) => m[2]), [...BOOK_LANGUAGES]);
+  const css = readFileSync(path.join(ROOT, 'playground', 'playground.css'), 'utf8');
+  for (const [, cover, code] of listed) { assert.equal(cover, code.toUpperCase()); assert.ok(css.includes(`.cover-${cover} {`), cover); }
 });
 
 test('the adult shop’s catalogue and print costs match the game', async () => {

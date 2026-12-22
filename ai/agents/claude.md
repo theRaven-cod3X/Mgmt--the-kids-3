@@ -310,7 +310,33 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - 24 to 31 December (visitor's local date; the owner chose 31 Dec as the end) every site is in Christmas dress: pine green, a string of lights under the top bar, a Santa hat on Pip's ring and snow (still when motion is reduced, for seniors or in calm mode). A 🎄 button turns it on or off any time; the choice is kept as `<year>:on|off` (`pip.christmas` in the shell, `gol.christmas` in public/christmas.js). Choosing cream or day turns Christmas off.
 - `node scripts/themes.mjs` writes crossroads/, playground/ and public/christmas.css (night colours, blues turned pine; public/ copies only its night rules under `[data-xmas]`). The shell and public/christmas.js load the file only when needed. playground/christmas.css is on the deploy whitelist; public/sw.js caches both public files.
 
+## Pip's garden: small wins from what the device already knows (21 Dec 2026)
+- `#welcome-back` in kids.html offers the world last played (keepWorld puts it first in the list). It shows only until a world is opened and never comes back by itself, so the board does not move under a finger. No new storage key.
+- Six worlds is the most a device keeps; a seventh is refused with a sentence. Before, the oldest was dropped without a word.
+- Each translated part is a text node of its own (`worldWords`): a template with neighbouring parts ({3}{4}{5}) splits in the wrong place.
+## Quick wins on malign.io (22 Dec 2026)
+- Nothing new is kept or asked. Pip greets by the visitor's own clock (`HELLOS` in crossroads.js), `journey-now.js` shows the station and the days to the roadmap's next date, an adult or senior view puts the grown-ups' shortcuts first on the roadmap, and each link in Pip's Universe shows its `data-tip` as a second line (nothing displayed `data-tip` on malign.io before).
+- Every page carries link preview tags, checked by test/crossroads-wins.test.js. No canonical links: tests read any outside `href="..."` as a link that leaves the page.
+- `scripts/themes.mjs` copies only literal colours. A `background:var(--gold)` that must beat a literal one is lost in cream and Christmas: write the colour out.
+## What the game knows, shown where it helps (21 Dec 2026)
+- `gameSeat()` in `public/app.js` is the score book of whoever is playing. The shelf and the phone's Games sheet read the
+  best scores from it and write new ones to it; before, games opened from the sheet never reached the passport.
+- Only the signed-in player's own facts are shown, on their own screens. The front door and *Who is playing?* stay without
+  scores, because several people can share a device. No streaks and no reminders: *Daily challenge* only names the shared board.
+- Pages people share have a canonical address and a link preview in their head; `scripts/site.mjs` moves those too.
 ## The match against Pip (21 Dec 2026)
 - The owner asked for Pip as an antagonist who draws on the board. `public/duel.js` holds his moves, prophecy and points (pure, tested); `game.foe` in app.js is his side while playing; `duel-words.js` has the sentences. Colour 4 is Pip.
 - A record carries `versus: true` (so share, jury, export, stations and scores leave it alone, as for games against a human) and `foe` (his squares, prophecy, the block style, who won). Making these matches shareable needs the server, ledger and replay checks to know his squares first.
 - Beep is still there as the second card, for games that can be shared.
+## The Raven look on the shop and the book pages (22 Dec 2026)
+- `body.rv` turns it on: tokens, bar, drawer and buttons are at the end of both `shell.css` copies, page parts at the end of `playground/playground.css`. Use only `var(--rv-*)` there, so night, cream and Christmas need no rules of their own. The owner asked for the shop and books first; the other sites follow after they have seen these.
+- Titles use Berkshire Swash (OFL). It lacks several scripts and some Romanian and Vietnamese letters, so those languages use Nunito for the whole title. A page on a new host needs the file on that host's list in `deploy/vps-setup.sh`; without it titles fall back to Nunito.
+- One opening per page, in CSS only; it waits for the arrival rocket (`vn-arriving`) and is off for reduced motion and the larger layout.
+## The Raven look on every page (22 Dec 2026)
+- The owner asked to carry the look to all pages. malign.io, malign.me and malign.tech use `body.rv` (sky, bar and opening in both `shell.css` copies). gameoflife.digital uses the same palette through its own tokens in `public/styles.css`; its last section holds the sky, the hills and `--title`. Use `var(--title)` for a heading, never a font name.
+- `dao.css`, `project-guides.css` and `chamber.css` load without `styles.css`, so each carries its own copy of the font and sky. The forum, wiki, Senate, patrons, codes and back office open at night (`data-theme="night"` on `<html>`).
+- The team colours, `--red`, `--green` and `--blue`, did not change: a board must read the same as before. The live forum theme and wiki stylesheet in `deploy/` have the new colours and keep Fredoka until Berkshire Swash is added to their font folders.
+## One language at a time (22 Dec 2026)
+- `public/i18n.js` is still the only place to edit the game's sentences, but browsers no longer download it. Run `node scripts/language-files.mjs` after a change (a test checks it); pages import `t` and `plain` from `speak.js`.
+- `loadLanguage()` must finish before `setLanguage()`; menus use `switchLanguage()`. The film's last chapter and Pip's own questions need every language at once, so they read the small `spoken.js`.
+- The offline copy keeps only languages that were used on the device. Offline, a language never used before cannot be chosen.

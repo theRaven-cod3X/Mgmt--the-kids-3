@@ -1,6 +1,7 @@
 // Home, credits and farewell share one clock. Chapters contain text only, separate from the decorative SVG.
 import { CREDITS, PIP_FRIENDS, LANGUAGES } from './config.js';
-import { baseLanguage, inEveryLanguage, t, plain } from './i18n.js';
+import { baseLanguage, t, plain } from './speak.js';
+import { inEveryLanguage } from './spoken.js';
 import { handbookText } from './handbook.js';
 import { gameForShot, gameBadge, openSceneGame } from './scene-games.js';
 import { journey } from './journey.js';

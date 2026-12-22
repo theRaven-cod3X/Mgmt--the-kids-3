@@ -1,10 +1,10 @@
 /* A flight is entirely optional. Keep the chosen destination visible even during a rescue. */
 #arcade {
   margin: auto; padding: 0; width: min(94vw, 880px); max-width: 100%; max-height: 98dvh;
-  background: #101E42; color: var(--ink); border: 2px solid #7693CD; border-radius: 25px;
+  background: #101742; color: var(--ink); border: 2px solid #7693CD; border-radius: 25px;
   box-shadow: 0 18px 80px #080B2ECC; overflow: auto; overscroll-behavior: contain;
 }
-#arcade::backdrop { background: #060E2DDD; }
+#arcade::backdrop { background: #060B2DDD; }
 .cockpit { padding: 1rem 1.5rem; }
 .cockpit h2 { font: 600 clamp(1.05rem,3vw,1.5rem)/1.1 var(--display); margin: 0 auto 0 0; }
 #lives { flex:none; }
@@ -12,11 +12,11 @@
   background: #FF7979; display: block; width: 23px; height: 22px;
   clip-path: polygon(0 15%,13% 15%,13% 0,38% 0,38% 15%,62% 15%,62% 0,87% 0,87% 15%,100% 15%,100% 50%,87% 50%,87% 64%,73% 64%,73% 80%,61% 80%,61% 94%,39% 94%,39% 80%,27% 80%,27% 64%,13% 64%,13% 50%,0 50%);
 }
-#lives i.lost { background: #536891; }
+#lives i.lost { background: #535B91; }
 #passed { color: #FFE6A5; white-space: nowrap; font-variant-numeric: tabular-nums; }
 #screen {
   max-width:min(100%, calc(var(--ratio) * max(200px, 98dvh - 275px))); overflow:hidden;
-  background: radial-gradient(ellipse at 82% 50%, #315B99, transparent 70%), linear-gradient(#101943,#402E70); }
+  background: radial-gradient(ellipse at 82% 50%, #313F99, transparent 70%), linear-gradient(#101943,#402E70); }
 #course { width: 100%; height: 100%; display: block; }
 #flap {
   position: absolute; inset: 0; padding: 0; border: 0; background: transparent;
@@ -25,19 +25,19 @@
 #arcade #flap:focus-visible { outline-offset: -5px; }
 #callout {
   display: inline-block; font: 600 clamp(1.18rem,4vw,2rem)/1.2 var(--display); padding: .5em .9em;
-  color: #122457; background: #FFD46A; border: 3px solid #0C1636; border-radius: 2rem;
+  color: #121B57; background: #FFD46A; border: 3px solid #0C1236; border-radius: 2rem;
   box-shadow: inset 0 3px #FFF7C8, 0 4px #0F173B;
 }
 #radio { text-wrap: balance; min-height: 1.5em; margin: .85em 1em .3em; text-align: center; color: #EFF5FF; }
 .flight-actions { padding:.75rem 1.5rem 1.25rem; }
 #lanes { max-width:28rem; flex-basis:100%; }
 .flight-actions :is(a,button) {
-  background: #223862; border: 1px solid #8EACDD; color: #FFFBEF;
+  background: #222B62; border: 1px solid #8EACDD; color: #FFFBEF;
   border-radius: 14px; padding: 9px 16px; font-size: 1rem; font-weight: 800; text-align: center;
   text-decoration: none; min-height: 45px; display: inline-flex; align-items: center; justify-content: center;
 }
-.flight-actions :is(a,button):hover { background: #374F84; }
-.landed #open-stop, #lanes button { color: #0F1B3D; background: #FFCE63; border: 2px solid #FFE19A; }
+.flight-actions :is(a,button):hover { background: #374184; }
+.landed #open-stop, #lanes button { color: #131A45; background: #FFCE63; border: 2px solid #FFE19A; }
 .landed #open-stop:hover, #lanes button:hover { background: #FFE5A8; }
 @media (max-width: 950px) {
   #lanes { max-width:none; }
@@ -75,29 +75,29 @@
 .checking .cockpit { padding-bottom: 5px; }
 .checking .cockpit h2 { font-size: 1rem; color: var(--soft); }
 #alignment { padding: .2rem clamp(14px,4vw,36px) .3rem; text-align: center; }
-.quiz-orbit { background: radial-gradient(ellipse at center, #394F8E, transparent 70%); }
+.quiz-orbit { background: radial-gradient(ellipse at center, #39448E, transparent 70%); }
 .quiz-orbit svg { display: block; width: 100%; height: clamp(68px,14dvh,132px); }
 .quiz-heading { justify-content:space-between; color:#FFE299; }
 #check-title { font: 600 clamp(1.05rem,3.8vw,1.3rem)/1.15 var(--display); }
 #stage-number { white-space: nowrap; font-size: .86rem; }
 .quiz-steps { margin:.75rem 0 1.25rem; }
-.quiz-steps i { background:#394F81; height:6px; border-radius:6px; }
+.quiz-steps i { background:#394381; height:6px; border-radius:6px; }
 .quiz-steps i.filled { background: #79E8BE; }
 #check-question { font: 500 clamp(1.21rem,4.7vw,1.6rem)/1.2 var(--display); margin: .5em 0 .75em; text-wrap: balance; }
 #options { padding-block:.25rem .4rem; }
 #alignment button { font: 800 1rem/1.26 Nunito, sans-serif; min-height: 46px; }
 #options button, #next-check {
-  min-width:0; overflow-wrap:anywhere; color:var(--ink); background:#273E6F; border:2px solid #92CAF6;
-  padding: .52em .75em; border-radius: 16px; box-shadow: 0 4px #497299;
+  min-width:0; overflow-wrap:anywhere; color:var(--ink); background:#27316F; border:2px solid #92CAF6;
+  padding: .52em .75em; border-radius: 16px; box-shadow: 0 4px #495499;
 }
 #options button:nth-child(2) { border-color: #9AE6C6; box-shadow: 0 4px #308678; }
 #options button:nth-child(3) { border-color: #D7B5FF; box-shadow: 0 4px #8765B8; }
-#options button:hover { background: #3F598B; }
-#reply { border-radius: 18px; padding: .8em; background: #243963; color: #E1F7FF; margin: .6em 0; text-wrap: balance; }
+#options button:hover { background: #3F498B; }
+#reply { border-radius: 18px; padding: .8em; background: #242C63; color: #E1F7FF; margin: .6em 0; text-wrap: balance; }
 #next-check { background: var(--gold); color: var(--deep); border-color: #FFE6AC; box-shadow: 0 4px #B9884E; width: 100%; }
 #skip-check { border: 0; text-decoration: underline; text-underline-offset: .22em; color: var(--soft); background: none; margin-top: .55em; }
 .checking #radio { margin: .55rem .5rem .3rem; font-size: .93rem; color: #A8ECCA; }
-.checking .flight-actions { border-top: 1px solid #425784; }
+.checking .flight-actions { border-top: 1px solid #424B84; }
 @media (max-height: 620px) {
   .quiz-orbit { display: none; }
   .quiz-steps { margin-bottom: .7rem; }
@@ -148,4 +148,19 @@
   #arcade:not(.flight-still) :is(#reply,#options:not([hidden])), #arcade.landed:not(.flight-still) #open-stop { animation: flight-rise .18s ease-out; }
   #arcade:not(.flight-still) :is(.quiz-steps i, #lives i) { transition: background-color .18s; }
   @keyframes flight-rise { from { opacity:.64; translate:0 6px; } }
+}
+
+/* The whole phone is the sky: the course reaches both edges and the same stars go on above and below it. */
+@media (max-width: 720px) and (min-height: 481px) {
+  #arcade {
+    background-color: #101742;
+    background-image: radial-gradient(circle, #FFE8AE 1px, transparent 1.7px), radial-gradient(circle, #C3DEFF .8px, transparent 1.4px),
+      radial-gradient(circle, #8EACDD .7px, transparent 1.3px), radial-gradient(circle, #C3DEFF .6px, transparent 1.2px),
+      radial-gradient(120% 46% at 50% 104%, #402E70, transparent 78%);
+    background-size: 263px 307px, 149px 211px, 101px 173px, 83px 127px, 100% 100%;
+    background-position: 21px 34px, 67px 12px, 9px 71px, 40px 95px, 0 0;
+  }
+  #arcade.checking .quiz-orbit svg { height: clamp(68px, 19dvh, 170px); }
+  #arcade.checking #options { gap: 14px; }
+  #arcade.checking #options button { min-height: 60px; font-size: 1.08rem; }
 }

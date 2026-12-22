@@ -19,10 +19,10 @@ nav.office-home { min-width: 0; gap: 4px 18px; }
 .office-section { display: flex; flex-direction: column; gap: 14px; }
 .office-section > h2 { font-size: 28px; }
 .purses { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-.purse { display: flex; flex-direction: column; gap: 10px; padding: 18px; border: 2px solid var(--ink); border-radius: 18px; background: var(--paper, #fff); }
-.purse h3 { margin: 0; font-family: 'Fredoka', sans-serif; font-size: 22px; font-weight: 600; }
+.purse { display: flex; flex-direction: column; gap: 10px; padding: 18px; border: 2px solid var(--edge); border-radius: 18px; background: var(--paper, #fff); }
+.purse h3 { margin: 0; font-family: var(--title, 'Fredoka', Nunito, sans-serif); font-size: 22px; font-weight: 600; }
 .purse .big { font-family: 'Fredoka', sans-serif; font-size: 34px; }
-.bar { position: relative; height: 18px; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; background: var(--sand); }
+.bar { position: relative; height: 18px; border: 2px solid var(--edge); border-radius: 999px; overflow: hidden; background: var(--sand); }
 .bar span { position: absolute; inset: 0 auto 0 0; background: var(--go-fill, #1F7A45); }
 .bar span.held { background: var(--gold); }
 .bar.full span { background: var(--wine, #7A1F3D); }
@@ -32,15 +32,15 @@ nav.office-home { min-width: 0; gap: 4px 18px; }
 .office th, .office td { text-align: start; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .office th { font-family: 'Fredoka', sans-serif; font-weight: 600; color: var(--soft); }
 .office td.num, .office th.num { text-align: end; font-variant-numeric: tabular-nums; }
-.table-wrap { overflow-x: auto; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper, #fff); }
-.days { display: flex; align-items: flex-end; gap: 3px; height: 120px; padding: 10px; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper, #fff); }
+.table-wrap { overflow-x: auto; border: 2px solid var(--edge); border-radius: 14px; background: var(--paper, #fff); }
+.days { display: flex; align-items: flex-end; gap: 3px; height: 120px; padding: 10px; border: 2px solid var(--edge); border-radius: 14px; background: var(--paper, #fff); }
 .days i { flex: 1; min-width: 4px; background: var(--go-fill, #1F7A45); border-radius: 3px 3px 0 0; }
 .days i.refused { background: var(--wine, #7A1F3D); }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; }
-.tags li { padding: 3px 10px; border: 2px solid var(--ink); border-radius: 999px; font-size: 13.5px; font-weight: 800; background: var(--paper, #fff); }
+.tags li { padding: 3px 10px; border: 2px solid var(--edge); border-radius: 999px; font-size: 13.5px; font-weight: 800; background: var(--paper, #fff); }
 .tags li.auto { border-style: dashed; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
-.postcard { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 2px solid var(--ink); border-radius: 16px; background: var(--paper, #fff); }
+.postcard { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 2px solid var(--edge); border-radius: 16px; background: var(--paper, #fff); }
 .postcard img, .postcard video { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: var(--sand); border-radius: 10px; }
 .postcard .btn { min-height: 44px; padding: 0 16px; }
 .office select, .office input[type="text"] { min-width: 0; max-width: 100%; min-height: 44px; padding: 0 12px; font: inherit; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper, #fff); color: var(--ink); }
@@ -55,8 +55,8 @@ nav.office-home { min-width: 0; gap: 4px 18px; }
 .office .card ul.tags, .office ul.tags { flex-direction: row; flex-wrap: wrap; padding: 0; gap: 6px; color: var(--ink); }
 /* The app's sign-in in the phone's browser (app-sign-in.html): two steps, the one now in green. */
 .app-steps { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
-.app-steps li { counter-increment: step; display: flex; align-items: center; gap: 8px; padding: 6px 16px 6px 6px; border: 2px solid var(--ink); border-radius: 999px; font-weight: 800; background: var(--paper, #fff); color: var(--soft); }
-.app-steps li::before { content: counter(step); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--ink); background: var(--sand); color: var(--ink); }
+.app-steps li { counter-increment: step; display: flex; align-items: center; gap: 8px; padding: 6px 16px 6px 6px; border: 2px solid var(--edge); border-radius: 999px; font-weight: 800; background: var(--paper, #fff); color: var(--soft); }
+.app-steps li::before { content: counter(step); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--edge); background: var(--sand); color: var(--ink); }
 .app-steps li.now { color: var(--ink); }
 .app-steps li.now::before, .app-steps li.done::before { background: var(--go-fill, #1F7A45); border-color: var(--go-edge, #145A32); color: #fff; }
 .app-steps li.done::before { content: '✓'; }
@@ -163,7 +163,7 @@ nav.office-home { min-width: 0; gap: 4px 18px; }
 :is(#app-sign-in,#sso) .office-home { min-height: 44px; width: fit-content; display: inline-flex; align-items: center; }
 :is(#app-sign-in,#sso) .office-head h1 { text-wrap: balance; line-height: 1.09; font-size: clamp(1.65rem,6vw,2.4rem); }
 :is(#app-sign-in,#sso) .office-purse {
-  width: clamp(3.35rem,14vw,4.6rem); height: auto; grid-row: auto; border: 2px solid var(--ink);
+  width: clamp(3.35rem,14vw,4.6rem); height: auto; grid-row: auto; border: 2px solid var(--edge);
   background: #ffe7a4; border-radius: 31% 45% 33% 44%; padding: 6px;
 }
 :is(#app-sign-in,#sso) .office-head .soft { grid-column: 1 / -1; line-height: 1.48; }

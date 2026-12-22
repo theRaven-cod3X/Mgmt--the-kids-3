@@ -2,7 +2,7 @@
 .fg-game {
   --fg-cell: clamp(25px, min(11vw, (100svh - 388px) / 8), 50px);
   display: grid; width: min(100%, 410px); margin: auto;
-  gap: 10px; color: var(--pa-paper); font: 600 clamp(.94rem,4vw,1.15rem)/1.1 PlayRound, 'Fredoka', ui-rounded, system-ui, sans-serif;
+  gap: 10px; color: var(--pa-paper); font: 600 clamp(.94rem,4vw,1.15rem)/1.1 PlayRound, 'Fredoka', 'Nunito', ui-rounded, system-ui, sans-serif;
   font-variant-numeric: tabular-nums; text-align: center;
 }
 .fg-game button { appearance: none; font: inherit; margin: 0; cursor: pointer; touch-action: manipulation; }
@@ -29,7 +29,7 @@
 .fg-field {
   --fg-beat: 290ms;
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 7px;
-  direction: ltr; border-radius: 24px; border: 2px solid #736fa9; box-shadow: inset 0 -3px #1e294a, 0 3px #0a0e27;
+  direction: ltr; border-radius: 24px; border: 2px solid #736fa9; box-shadow: inset 0 -3px #1E244A, 0 3px #0a0e27;
   background: radial-gradient(ellipse at 30% 110%, #397c70 0 20%, transparent 20.5%),
     radial-gradient(ellipse at 105% 112%, #2d6564 0 27%, transparent 27.5%),
     radial-gradient(ellipse at 80% 10%, #625799, transparent 70%), linear-gradient(#333568, #211d4d);
@@ -49,10 +49,10 @@
 .fg-game .fg-lane[aria-disabled=true] { cursor: default; background: #1513309c; }
 .fg-lane[aria-disabled=true] .fg-arrow svg { display: none; }
 .fg-lane[aria-disabled=true] .fg-arrow::before { content: ''; width: 1em; height: 4px; background: #a299c8; border-radius: 4px; }
-.fg-lane[aria-disabled=false]:focus-visible, .fg-lane[aria-disabled=false]:active { border-color: var(--pa-mint); background-color: #24455f; }
+.fg-lane[aria-disabled=false]:focus-visible, .fg-lane[aria-disabled=false]:active { border-color: var(--pa-mint); background-color: #242C5F; }
 .fg-lane:focus-visible .fg-ghost svg { opacity: .46; }
 @media (hover: hover) {
-  .fg-lane[aria-disabled=false]:hover { color: #fff; background: #24455f; border-color: var(--pa-mint); }
+  .fg-lane[aria-disabled=false]:hover { color: #fff; background: #242C5F; border-color: var(--pa-mint); }
   .fg-lane:hover .fg-ghost svg { opacity: .46; }
   .fg-flip:hover { filter: brightness(1.08); }
 }

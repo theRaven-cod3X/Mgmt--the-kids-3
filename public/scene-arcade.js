@@ -2,7 +2,7 @@
 // Each module is deterministic: simulate(seed, actions) replays a round and
 // mount(root, ctx) draws it. Here they play in the same dialog as games 1 to 7,
 // with the same promise: no account, no saved answers, no requests.
-import { t } from './i18n.js';
+import { t } from './speak.js';
 import { sound } from './sound.js';
 import { challengeDay, dailyRound } from './game-scores.js';
 import * as falling from './arcade-falling.js';

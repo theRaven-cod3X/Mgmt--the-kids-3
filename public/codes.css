@@ -23,7 +23,7 @@ body.codes-body { height: auto; min-height: 100%; overflow: visible; }
 .codes-row > div { display: flex; flex-direction: column; gap: 6px; }
 .codes .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 /* The code itself: always dark on white, whatever the theme, because that is what cameras read best. */
-.codes-qr { align-self: center; width: min(100%, 300px); height: auto; display: block; border-radius: 12px; border: 2px solid var(--ink); background: #fff; image-rendering: pixelated; }
+.codes-qr { align-self: center; width: min(100%, 300px); height: auto; display: block; border-radius: 12px; border: 2px solid var(--edge); background: #fff; image-rendering: pixelated; }
 .codes-id { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; font-size: 15px; font-weight: 700; letter-spacing: 0.04em; overflow-wrap: anywhere; text-align: center; }
 .codes-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; margin: 0; }
 .codes-facts dt { color: var(--soft); }
@@ -35,7 +35,7 @@ body.codes-body { height: auto; min-height: 100%; overflow: visible; }
 .codes-foot { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
 .codes-foot a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 3px; }
 .codes-foot a:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; border-radius: 6px; }
-.codes-sign { font-family: 'Fredoka', ui-rounded, sans-serif; font-style: italic; font-size: 22px; display: flex; align-items: center; gap: 12px; margin: 0; }
+.codes-sign { font-family: var(--title, 'Fredoka', Nunito, sans-serif); font-style: italic; font-size: 22px; display: flex; align-items: center; gap: 12px; margin: 0; }
 .codes-sign .wolf { width: 44px; height: 44px; display: block; flex: none; }
 .codes-levels { margin: 4px 0 0; padding: 0; border: 0; display: grid; gap: 8px; }
 .codes-levels legend { font-weight: 800; margin-bottom: 6px; padding: 0; }
@@ -55,13 +55,13 @@ body.codes-body { height: auto; min-height: 100%; overflow: visible; }
 .community-demo .actions { display: grid; }
 .community-demo .actions a { justify-content: start; gap: 12px; }
 .community-demo .actions a::after { content: ''; width: 9px; height: 9px; margin-inline-start: auto; border: solid var(--sea); border-width: 3px 3px 0 0; transform: rotate(45deg); }
-.codes .book-index { border: 2px solid var(--ink); border-radius: 14px; padding-inline: 14px; background: var(--paper); }
+.codes .book-index { border: 2px solid var(--edge); border-radius: 14px; padding-inline: 14px; background: var(--paper); }
 .book-index summary { padding-block: 12px; }
 .book-index a { display: flex; align-items: center; min-height: 48px; color: var(--sea); border-top: 1px solid var(--line); text-underline-offset: .2em; }
 .codes .book:target { box-shadow: 0 0 0 4px var(--gold); }
 
 /* the DAO book: its editions and the NFT */
-.codes .book h3 { margin: 0; font-family: 'Fredoka', ui-rounded, sans-serif; font-size: 1.2em; }
+.codes .book h3 { margin: 0; font-family: var(--title, 'Fredoka', Nunito, sans-serif); font-size: 1.2em; }
 .codes .editions { margin: 8px 0 0; padding-inline-start: 1.2em; display: grid; gap: 6px; }
 .codes .book .bad { color: var(--stop); font-weight: 800; }
 #nft-privacy { margin-block: 16px; }
@@ -76,7 +76,7 @@ body.codes-body { height: auto; min-height: 100%; overflow: visible; }
 #books #read :is(a, button, input, select):focus-visible, #read-action a:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
 .codes .small { font-size: 14px; }
 /* the book NFTs: the shelves, and the card that asks for a pass code and MetaMask */
-.codes .shelf { margin: 10px 0 -6px; font-family: 'Fredoka', ui-rounded, sans-serif; font-size: 22px; }
+.codes .shelf { margin: 10px 0 -6px; font-family: var(--title, 'Fredoka', Nunito, sans-serif); font-size: 22px; }
 .codes-form select { min-height: 52px; padding: 0 14px; font: inherit; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper); color: var(--ink); width: 100%; }
 
 /* The read-only community desk uses a short welcome and two optional reading steps. */
@@ -84,7 +84,7 @@ body.codes-body { height: auto; min-height: 100%; overflow: visible; }
 #community .community-soon h2 { font-size: 1.15em; margin: 0 0 4px; }
 #community .actions .btn { flex: 1 1 92px; padding-inline: 12px; }
 #community .quiet-note { border-block-start: 6px solid var(--gold); scroll-margin-top: 16px; }
-#community .quiet-note h2 { font: 600 clamp(28px, 6vw, 36px)/1.07 'Fredoka', ui-rounded, sans-serif; }
+#community .quiet-note h2 { font: 400 clamp(28px, 6vw, 36px)/1.07 var(--title, 'Fredoka', Nunito, sans-serif); }
 #community .quiet-note details { padding-inline: 14px; background: var(--sand); border-radius: 12px; }
 #community .quiet-note summary { min-height: 48px; align-content: center; }
 #community .quiet-note details[open] { padding-block-end: 14px; }
@@ -140,7 +140,7 @@ html:has(.codes-body #community) { scroll-padding-block-end: calc(84px + env(saf
 #community .views[open] .views-caret { transform: none; }
 #community .views-panel {
   position: absolute; inset: calc(100% + .75rem) 0 auto auto;
-  width: min(100%, 28rem); box-shadow: 0 12px 28px #101c3c29;
+  width: min(100%, 28rem); box-shadow: 0 12px 28px #10163C29;
 }
 #community .views-panel a { text-decoration: none; }
 #community .adult-home { min-width: 0; }
@@ -156,7 +156,7 @@ html:has(.codes-body #community) { scroll-padding-block-end: calc(84px + env(saf
 body.codes-body:has(#community) { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
 
 /* The desktop and phone readers use the same local-only code maker. */
-#codes { max-width: 46rem; overflow-wrap: anywhere; }
+#codes.codes { max-width: 46rem; overflow-wrap: anywhere; }
 #codes .codes-form { gap: .75rem; min-width: 0; }
 #codes .codes-levels { min-width: 0; }
 #codes .codes-level { padding-block: .5rem; min-width: 0; margin-top: 0; gap: .7rem; }
@@ -167,7 +167,7 @@ body.codes-body:has(#community) { padding-bottom: max(1.5rem, env(safe-area-inse
 }
 #codes #tag-location { min-width: 0; font-size: max(1rem,16px); }
 #codes #tag-location-help { font-size: .9em; line-height: 1.35; color: var(--soft); }
-.tag-shelf { background: var(--marble); border: 2px solid var(--ink); border-radius: 15px; padding: 0 .85rem; }
+.tag-shelf { background: var(--marble); border: 2px solid var(--edge); border-radius: 15px; padding: 0 .85rem; }
 .tag-shelf summary { min-height: 48px; padding-block: .65rem; cursor: pointer; font-weight: 800; border-radius: 8px; }
 .tag-shelf summary strong { color: var(--sea); display: block; font-size: 1.18em; line-height: 1.25; margin-top: .2em; }
 #tag-use { margin-block: .75rem; width: 100%; }

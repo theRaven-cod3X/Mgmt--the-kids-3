@@ -1,4 +1,4 @@
-import { plain, t } from './i18n.js';
+import { plain, t } from './speak.js';
 import { SUPPORT_WORDS } from './support-words.js';
 import { SITES } from './config.js';
 import { roadmapUrl } from './views.js';
@@ -130,6 +130,9 @@ export function groupNavigation(nav, route, close) {
   author.prepend(pen);
   raven.append(author);
   const music = section(t('Music'), ['music','credits']);
+  const artists = stop(SITES.crossroads + '/artists.html#view-' + (large ? 'seniors' : 'adults'), t('Artists'));
+  artists.dataset.tip = t(handbookText('nav.artists'));
+  music.querySelector('a[href*="/music.html"]')?.after(artists);
   const community = section(t('Community'), ['community','inbox','invite','donate']);
   community.classList.add('drawer-community');
   if (dao) community.append(dao, stop('forum.html' + reading + '#room-games', t('Forum')),

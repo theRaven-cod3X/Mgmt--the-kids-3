@@ -22,7 +22,7 @@ async function refresh(path, original, next) {
 // Static pages share the same links as the forum, wiki and Raven generators.
 // Replace only the authored marker line, never any local navigation or body.
 for (const [file, page] of /** @type {const} */ ([
-  ['community', 'community'], ['office', 'office'], ['project-guides', 'guides'], ['dao', 'dao'],
+  ['community', 'community'], ['codes', 'community'], ['office', 'office'], ['project-guides', 'guides'], ['dao', 'dao'],
 ])) {
   const path = new URL('public/' + file + '.html', root);
   const html = await readFile(path, 'utf8');

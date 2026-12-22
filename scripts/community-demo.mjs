@@ -130,7 +130,7 @@ ${topics ? '</nav>' : '</details>'}`;
 const withPatron = SEATS.filter((seat) => seat.patron);
 /** @param {{ title: string, description: string, body: string, crumbs?: string, script?: string }} p */
 const patronPage = (p) => `<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="night">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -160,6 +160,7 @@ const patronPage = (p) => `<!doctype html>
       <a class="views-large" href="https://crypto.gameoflife.digital/roadmap.html" rel="noreferrer">Roadmap</a>
       </nav>
     </details>
+    ${siteMenu('community')}
   </header>
   <nav class="p-crumbs" aria-label="You are here"><ol><li><a href="community.html">💬 Community</a></li>${p.crumbs ? `<li><a href="patrons.html">🏛️ The patrons</a></li><li><span aria-current="page">${esc(p.crumbs)}</span></li>` : '<li><span aria-current="page">🏛️ The patrons</span></li>'}</ol></nav>
 ${p.body}
@@ -243,7 +244,7 @@ const onePatron = (seat, i) => {
     <p><b>Pip asks:</b> ${esc(room.ask)}</p>
     <p><b>Beep, the other side:</b> ${esc(room.other)}</p>
     <p class="soft">Both written by AI to start the talk.</p>
-    <p class="actions"><a class="btn" href="forum.html#room-${seat.key}">Open the room in the forum</a></p>
+    <p class="actions"><a class="btn" href="forum.html#room-${seat.key}">Open the room in the forum</a> <a class="btn" href="${senatorFile(seat.key)}">Meet the seat’s senator</a> <a class="btn" href="wiki.html#field-${seat.key}">Read the field in the wiki</a></p>
   </section>
   <nav class="p-bar" aria-label="The patrons">
     <a class="p-prev" href="patron-${prev.key}.html"><span aria-hidden="true">‹</span> ${esc(prev.patron || '')}</a>
@@ -257,7 +258,7 @@ const onePatron = (seat, i) => {
 // reader's language (public/senate.js), here in English, so the pages work with no script.
 /** @param {{ title: string, description: string, seat?: string, body: string }} p */
 const senatePage = (p) => `<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="night">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -287,6 +288,7 @@ const senatePage = (p) => `<!doctype html>
       <a class="views-large" href="https://crypto.gameoflife.digital/roadmap.html" rel="noreferrer">Roadmap</a>
       </nav>
     </details>
+    ${siteMenu('community')}
   </header>
   <div id="senate-main">
 ${p.body}

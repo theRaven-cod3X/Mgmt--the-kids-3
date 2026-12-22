@@ -108,6 +108,10 @@
 }
 /* End Tailwind layout */
 
+/* Pip's two typefaces, on every page: Fredoka for titles, Nunito for words. Both are served from this folder. */
+@font-face { font-family: Fredoka; src: url(fredoka.woff2) format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: 'Berkshire Swash'; src: url(berkshire.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Nunito; src: url(nunito.woff2) format('woff2'); font-weight: 200 1000; font-display: swap; }
 /* The shell: the top bar, the wave and the bottom bar of PIP the Bot LLM, the same on every one of Pip's sites, so the
    garden, the workshop, the shop, the crossroads and the journey look and work like the game they belong to.
    One file, copied as it is into crossroads/ and playground/ (shell.js builds the bars). Colours are the game's
@@ -119,7 +123,7 @@
 .vn-age, .vn-view-age, .vn-places a { box-sizing: border-box; }
 .vn-top { position: fixed; z-index: 31; top: 0; inset-inline: 0; background: var(--vn-marble); color: var(--vn-ink); padding-top: env(safe-area-inset-top); }
 .vn-bar { padding: 8px max(14px, 4vw, env(safe-area-inset-right)) 4px max(14px, 4vw, env(safe-area-inset-left)); box-sizing:border-box; max-width:calc(1100px + 8vw); }
-.vn-brand { flex: 1 1 auto; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 44px; color: inherit; text-decoration: none; font-family: 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', 'Segoe UI', system-ui, sans-serif; font-weight: 600; font-size: 24px; line-height: 1.05; white-space: nowrap; }
+.vn-brand { flex: 1 1 auto; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 44px; color: inherit; text-decoration: none; font-family: 'Fredoka', 'Nunito', ui-rounded, 'Arial Rounded MT Bold', 'Segoe UI', system-ui, sans-serif; font-weight: 600; font-size: 24px; line-height: 1.05; white-space: nowrap; }
 .vn-brand img { flex: none; width: 48px; height: 48px; display: block; }
 .vn-names { display: grid; min-width: 0; }
 .vn-name { overflow: hidden; text-overflow: ellipsis; }
@@ -202,11 +206,9 @@
 .vn-mars-home .vn-ages { display: none; }
 .vn-mars-home .vn-choose { display: block; flex: none; min-height: 44px; padding: 6px 12px; border: 2px solid currentColor; border-radius: 14px; color: var(--vn-ink); background: var(--vn-sand); font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
 .vn-mars-home .vn-choose:focus-visible { outline: 3px solid var(--vn-sea); outline-offset: 2px; }
-/* A labelled button opens the same drawer as the footer. The title still fits at 320px. */
+/* On a phone the bar at the bottom holds the ages, so the name of the site has the top to itself and fits at 320px. */
 @media (max-width: 720px) {
-  .vn-ages { display: none; }
-  .vn-choose { display: block; flex: none; min-height: 44px; padding: 6px 12px; border: 2px solid currentColor; border-radius: 14px; color: var(--vn-ink); background: var(--vn-sand); font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
-  .vn-choose:focus-visible { outline: 3px solid var(--vn-sea); outline-offset: 2px; }
+  .vn-ages, .vn-choose, .vn-mars-home .vn-choose { display: none; }
   .vn-status { white-space: normal; }
 }
 html { scroll-padding-block: calc(var(--vn-top) + 8px) calc(var(--vn-hud) + 8px); }
@@ -263,7 +265,7 @@ html { scroll-padding-block: calc(var(--vn-top) + 8px) calc(var(--vn-hud) + 8px)
 .vn-credits { width: 480px; border: 2px solid #F4F1E6; border-radius: 22px; background: #151E43; box-shadow: 0 6px 0 #070D25; }
 .vn-credits[open] { display: grid; grid-template-rows: auto minmax(80px, 1fr) auto; }
 .vn-credits-head, .vn-credits-buttons { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 12px; }
-.vn-credits-head h2 { margin: 0; padding-inline-start: 6px; color: #FFDC88; font: 600 26px 'Fredoka', ui-rounded, system-ui, sans-serif; }
+.vn-credits-head h2 { margin: 0; padding-inline-start: 6px; color: #FFDC88; font: 600 26px 'Fredoka', 'Nunito', ui-rounded, system-ui, sans-serif; }
 .vn-credits-buttons { flex-wrap: wrap; justify-content: center; }
 .vn-credits button, .vn-intro-skip {
   min-height: 46px; padding: 6px clamp(8px, 2vw, 18px); border: 2px solid #CDD2FF; border-radius: 14px; cursor: pointer;
@@ -284,7 +286,7 @@ html { scroll-padding-block: calc(var(--vn-top) + 8px) calc(var(--vn-hud) + 8px)
 .vn-roll-block + .vn-roll-block { margin-top: 30px; }
 .vn-roll-block p { margin: 0; }
 .vn-roll-role { margin: 0 0 6px; font-size: .83em; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #FFCC73; }
-.vn-roll-big { font: 600 1.55em/1.2 'Fredoka', ui-rounded, system-ui, sans-serif; }
+.vn-roll-big { font: 600 1.55em/1.2 'Fredoka', 'Nunito', ui-rounded, system-ui, sans-serif; }
 .vn-roll-ship { width: 96px; height: 72px; display: block; margin: 0 auto 10px; overflow: visible; }
 .vn-roll-thanks { position: relative; display: block; width: 96px; margin: 0 auto; }
 .vn-roll-thanks::before { content: ''; position: absolute; inset: -18px -26px; border-radius: 50%; background: radial-gradient(#FFCC7340, transparent 68%); }
@@ -340,13 +342,13 @@ html { scroll-padding-block: calc(var(--vn-top) + 8px) calc(var(--vn-hud) + 8px)
 .vn-intro { width: min(638px, 110dvh); padding: 10px; cursor: pointer; }
 .vn-intro p, .vn-intro h2 { margin: 0; }
 .vn-intro-kicker { color: #FFCC73; text-transform: uppercase; letter-spacing: .14em; font-size: 14px; }
-.vn-intro-title { font: 600 clamp(34px, 9vw, 68px)/1.16 'Fredoka', ui-rounded, system-ui, sans-serif; letter-spacing: -.025em; color: #FFF8E9; }
+.vn-intro-title { font: 600 clamp(34px, 9vw, 68px)/1.16 'Fredoka', 'Nunito', ui-rounded, system-ui, sans-serif; letter-spacing: -.025em; color: #FFF8E9; }
 .vn-skyline {
   display: block; width: 100%; margin: clamp(12px, 3dvh, 26px) auto; border-radius: clamp(20px, 6vw, 40px);
   border: 2px solid #ADA1E8; box-shadow: 0 8px 0 #090E2D55, 0 0 64px #8970EB30;
 }
 .vn-pilot { transform: translate(327px, 102px) rotate(7deg); }
-.vn-intro-line { color: #FFDC88; font: 600 clamp(21px, 5vw, 32px)/1.25 'Fredoka', ui-rounded, system-ui, sans-serif; }
+.vn-intro-line { color: #FFDC88; font: 600 clamp(21px, 5vw, 32px)/1.25 'Fredoka', 'Nunito', ui-rounded, system-ui, sans-serif; }
 .vn-intro-place { color: #E8E2FF; font-size: clamp(16px, 3vw, 20px); }
 .vn-intro-skip { margin-top: clamp(14px, 3dvh, 28px); min-width: 104px; }
 @media (max-height: 500px) {
@@ -417,7 +419,7 @@ html { scroll-padding-block: calc(var(--vn-top) + 8px) calc(var(--vn-hud) + 8px)
 .vn-port-end { right: 6%; top: -1%; rotate: 5deg; }
 .vn-flight-label { position: relative; text-align: center; padding: 8px; max-width: 90%; }
 .vn-flight-from { color: #FFDC88; font: 800 clamp(15px, 3.6vw, 19px)/1.3 'Nunito', system-ui, sans-serif; }
-.vn-flight-name { display: block; margin-top: 2px; color: #FBF6EA; font: 600 clamp(25px, 6vw, 40px)/1.1 'Fredoka', ui-rounded, system-ui, sans-serif; }
+.vn-flight-name { display: block; margin-top: 2px; color: #FBF6EA; font: 600 clamp(25px, 6vw, 40px)/1.1 'Fredoka', 'Nunito', ui-rounded, system-ui, sans-serif; }
 @media (prefers-reduced-motion: no-preference) {
   .vn-warping .vn-warp { visibility: visible; animation: vn-depart .25s ease-out both; }
   .vn-warping .vn-warp-ship { animation: vn-liftoff .25s cubic-bezier(.22,.6,.48,1) both; }
@@ -463,7 +465,7 @@ html { scroll-padding-block: calc(var(--vn-top) + 8px) calc(var(--vn-hud) + 8px)
 }
 .vn-view-head > div { min-width: 0; overflow-wrap: anywhere; }
 .vn-view-head { position: sticky; top: 0; z-index: 1; padding-block: 12px 10px; background: var(--vn-marble); display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 5px; }
-.vn-view-title { margin: 0; font: 600 clamp(22px, 5vw, 28px)/1.15 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', sans-serif; }
+.vn-view-title { margin: 0; font: 600 clamp(22px, 5vw, 28px)/1.15 'Fredoka', 'Nunito', ui-rounded, 'Arial Rounded MT Bold', sans-serif; }
 @media (max-height: 490px) {
   .vn-view-head { padding-block: 6px; }
   .vn-you-are { margin-top: 0; font-size: .875rem; }
@@ -478,14 +480,14 @@ html { scroll-padding-block: calc(var(--vn-top) + 8px) calc(var(--vn-hud) + 8px)
 .vn-view-age[aria-current] { background: var(--vn-gold); color: #1E2A44; }
 .vn-view-age.locked { border-style: dashed; box-shadow: none; }
 .vn-view-age-icon { font-size: 24px; line-height: 1.1; }
-.vn-view-age b { font: 600 19px 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', sans-serif; }
+.vn-view-age b { font: 600 19px 'Fredoka', 'Nunito', ui-rounded, 'Arial Rounded MT Bold', sans-serif; }
 .vn-view-age small { font-size: 14px; color: var(--vn-soft); }
 .vn-view-age[aria-current] small { color: #1E2A44; }
 .vn-view-to { margin-top: 4px; font-size: 15px; font-weight: 800; }
 .vn-view-lock { position: absolute; top: 10px; inset-inline-end: 10px; font-size: 18px; }
 .vn-view-why { margin: 12px 0 0; font-weight: 700; }
 .vn-view-close { flex: none; min-height: 48px; min-width: 48px; padding: 0 22px; border: 3px solid #4A0E22; border-radius: 16px; background: #7A1F3D; color: #fff;
-  font: 600 18px 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', sans-serif; cursor: pointer; box-shadow: 0 4px 0 var(--vn-ink); }
+  font: 600 18px 'Fredoka', 'Nunito', ui-rounded, 'Arial Rounded MT Bold', sans-serif; cursor: pointer; box-shadow: 0 4px 0 var(--vn-ink); }
 .vn-night .vn-view-close { border-color: #F4F1E6; }
 .vn-view-close:active { transform: translateY(4px); box-shadow: none; }
 @media (max-width: 339px) { .vn-view-list { gap: 8px; } .vn-view-age { padding: 10px; } .vn-view-age b { font-size: 17px; } }
@@ -532,3 +534,188 @@ main:focus { outline: none; }
 
 /* Page text in another language (shell.js sets the page language): long words break at syllables where the browser can. */
 :root:not([lang="en"]) body { -webkit-hyphens: auto; hyphens: auto; }
+
+/* Whole screens on a phone. Explore, the ages, the credits, the opening, a game and a question each open as the next
+   screen of the phone, edge to edge, not as a window over the page: up from the bar that opened it, or in from the
+   side, and away again the same way (screens.js). Larger screens keep their windows. */
+@media (max-width: 720px), (max-height: 480px) {
+  body.has-shell :is(.vn-credits, .vn-intro, .youth-game, #arcade, .z-game, #new-circle) {
+    box-sizing: border-box; position: fixed; inset: 0; margin: 0; border: 0; border-radius: 0; box-shadow: none;
+    width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none;
+    padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  }
+  .has-shell .vn-credits { padding-inline: 0; }
+  .has-shell .vn-credits .vn-roll-window { height: auto; }
+  .has-shell :is(.vn-intro, #new-circle)[open] { display: grid; align-content: safe center; justify-items: center; }
+  .has-shell #new-circle[open] { justify-items: stretch; text-align: center; }
+  .has-shell .vn-view {
+    height: 100vh; height: 100dvh; max-height: none; max-width: none; border: 0; border-radius: 0;
+    padding-top: env(safe-area-inset-top); padding-inline: max(14px, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+}
+@media (max-width: 720px) and (min-height: 481px) {
+  .has-shell :is(.youth-game, .z-game, #arcade)[open] { display: flex; flex-direction: column; }
+  .has-shell :is(.youth-game, .z-game) > * { flex: none; }
+  .has-shell #arcade > * { flex: none; }
+  .has-shell .youth-game > .yg-board { flex: 1 0 auto; align-content: safe center; }
+  .has-shell .youth-game > .yg-again { margin-top: auto; }
+  .has-shell .z-game > .z-sky { margin-block-start: auto; }
+  .has-shell .z-game > .z-panel { margin-block-end: auto; }
+  .has-shell #arcade > #screen { width: 100%; }
+  .has-shell #arcade:not(.checking) > #radio, .has-shell #arcade > #alignment { margin-block: auto; }
+  body.has-shell #arcade#arcade { padding-inline: 0; }
+  .has-shell #arcade > .flight-actions { padding-block-end: 0; }
+  /* Four large cards share the screen between them. */
+  .has-shell .vn-view:has(> .vn-age-panel:not([hidden])) { display: flex; flex-direction: column; }
+  .has-shell .vn-age-panel:not([hidden]) { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+  .has-shell .vn-view-list { flex: 1; grid-auto-rows: 1fr; }
+  .has-shell .vn-view-age { align-content: center; justify-items: center; text-align: center; }
+  .has-shell .vn-view-age-icon { font-size: clamp(40px, 9dvh, 72px); line-height: 1.2; }
+}
+@media (max-width: 720px) and (prefers-reduced-motion: no-preference), (max-height: 480px) and (prefers-reduced-motion: no-preference) {
+  body.has-shell:not(.vn-larger) :is(.vn-credits, .vn-intro, .youth-game, #arcade, .z-game, #new-circle) {
+    --from: 100% 0; animation: none; translate: var(--from);
+    transition: translate .24s cubic-bezier(.22, .8, .26, 1), overlay .24s allow-discrete, display .24s allow-discrete;
+  }
+  :root[dir="rtl"] body.has-shell:not(.vn-larger) :is(.vn-credits, .vn-intro, .youth-game, #arcade, .z-game, #new-circle) { --from: -100% 0; }
+  body.has-shell:not(.vn-larger) .vn-credits { --from: 0 100%; }
+  body.has-shell:not(.vn-larger) :is(.vn-credits, .vn-intro, .youth-game, #arcade, .z-game, #new-circle)[open] { translate: 0 0; }
+  body.has-shell:not(.vn-larger) .vn-view-scrim { transition: display .24s allow-discrete; }
+  body.has-shell:not(.vn-larger) .vn-view { animation: none; translate: 0 0; transition: translate .24s cubic-bezier(.22, .8, .26, 1); }
+  body.has-shell:not(.vn-larger) .vn-view-scrim[hidden] { background: transparent; pointer-events: none; }
+  body.has-shell:not(.vn-larger) .vn-view-scrim[hidden] .vn-view { translate: 0 100%; }
+  @starting-style {
+    body.has-shell:not(.vn-larger) :is(.vn-credits, .vn-intro, .youth-game, #arcade, .z-game, #new-circle)[open] { translate: var(--from); }
+    body.has-shell:not(.vn-larger) .vn-view { translate: 0 100%; }
+  }
+}
+
+/* ---------- The Raven look: pages with the class rv on <body> ----------
+   The Raven pages' violet night for a whole site page: one bar with the same places in the same order, calm cards and
+   big rounded headings. The colours are tokens, so night, cream and Christmas need no rules of their own: a page
+   component (playground.css) uses only these names. The shop, the idea boxes and the book pages wear it first. */
+body.rv {
+  --rv-night: #131A45; --rv-sky: #1B1748; --rv-panel: #1C2558; --rv-raise: #28326E; --rv-well: #13183F; --rv-line: #434F94; --rv-cell: #28326E;
+  --rv-paper: #F4F1FF; --rv-muted: #C6CDF0; --rv-violet: #C3B1FF; --rv-mint: #79E8BE; --rv-gold: #FFCC73; --rv-coral: #FFB3B8; --rv-blue: #90E2F5;
+  --rv-glow: #6D55D26B; --rv-top: #28306D; --rv-low: #1A2152; --rv-shade: #0D1136; --rv-far: #080B2A80; --rv-rim: #FFFFFF1F;
+  /* The same in every look: gold for where you are, mint for the way on. */
+  --rv-ink: #14173A; --rv-here: #FFCC73; --rv-go: #79E8BE; --rv-go-lit: #93F3CF; --rv-go-edge: #2F9C79; --rv-dim: #0A0D2FBD;
+  --rv-card: linear-gradient(150deg, var(--rv-top), var(--rv-low) 72%);
+  --rv-font: Nunito, ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+  /* Titles are set in the storybook letters of Berkshire Swash; a site that does not carry the file shows Nunito. */
+  --rv-title: 'Berkshire Swash', var(--rv-font); --rv-title-space: -.005em; --rv-title-thick: none;
+}
+/* Berkshire Swash draws none of these scripts, and lacks some letters of Romanian and Vietnamese: one face per title. */
+body.rv:is(:lang(ar), :lang(bn), :lang(el), :lang(fa), :lang(he), :lang(hi), :lang(ja), :lang(ko), :lang(ro), :lang(ru), :lang(th), :lang(uk), :lang(ur), :lang(vi), :lang(zh)), body.rv :is(:lang(ar), :lang(bn), :lang(el), :lang(fa), :lang(he), :lang(hi), :lang(ja), :lang(ko), :lang(ro), :lang(ru), :lang(th), :lang(uk), :lang(ur), :lang(vi), :lang(zh)) { --rv-title: var(--rv-font); --rv-title-space: 0; --rv-title-thick: weight; }
+/* Cream is the same place at daybreak: an apricot sky over warm paper, aubergine ink and sea-green words. */
+body.rv.vn-cream {
+  --rv-night: #FFF6E6; --rv-sky: #FFE0BD; --rv-panel: #FFFCF4; --rv-raise: #FFE9CC; --rv-well: #FBEBD2; --rv-line: #DDB78D; --rv-cell: #F2D0A2;
+  --rv-paper: #35173F; --rv-muted: #634A62; --rv-violet: #8A2F5C; --rv-mint: #0F6656; --rv-gold: #854400; --rv-coral: #A32A3C; --rv-blue: #17597A;
+  --rv-glow: #FFB98A8C; --rv-top: #FFFDF7; --rv-low: #FFF1DC; --rv-shade: #D9AE84; --rv-far: #8A4B2A33; --rv-rim: #FFFFFF;
+}
+body.rv.vn-xmas {
+  --rv-night: #0E2A1D; --rv-sky: #0C2419; --rv-panel: #143524; --rv-raise: #22503A; --rv-well: #0B2217; --rv-line: #3E7A5C; --rv-cell: #22503A;
+  --rv-paper: #F4F1E6; --rv-muted: #CFE3D6; --rv-violet: #BFE8CF; --rv-mint: #79E8BE; --rv-gold: #FFCC73; --rv-coral: #FFB3B8; --rv-blue: #A9E6D8;
+  --rv-glow: #2E8A5E6B; --rv-top: #1D4631; --rv-low: #133524; --rv-shade: #071A11; --rv-far: #04120B99; --rv-rim: #FFFFFF1F;
+}
+/* The names each site already reads, so its own parts follow. */
+body.rv:is(.vn-night, .vn-cream, .vn-xmas) {
+  --paper: var(--rv-panel); --card: var(--rv-panel); --sand: var(--rv-raise); --ink: var(--rv-paper); --soft: var(--rv-muted); --line: var(--rv-line); --sea: var(--rv-violet); --gold: var(--rv-gold);
+  --vn-marble: var(--rv-sky); --vn-sand: var(--rv-raise); --vn-paper: var(--rv-panel); --vn-ink: var(--rv-paper); --vn-soft: var(--rv-muted); --vn-sea: var(--rv-violet); --vn-gold: var(--rv-here); --vn-busy: var(--rv-line);
+  min-height: 100vh; color: var(--rv-paper);
+  background: radial-gradient(ellipse 70rem 40rem at 78% 4rem, var(--rv-glow), transparent 72%), linear-gradient(var(--rv-sky), var(--rv-night) 60rem) no-repeat var(--rv-night);
+}
+/* The sky is alive: gliders, spaceships and hives from the Game of Life among the stars, over stepped hills. */
+body.rv.rv { --rv-cells: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='700'%3E%3Cpath d='M83 60h11v11h-11zM96 73h11v11h-11zM70 86h11v11h-11zM83 86h11v11h-11zM96 86h11v11h-11z' fill='%23C3B1FF' opacity='0.2'/%3E%3Cpath d='M569 90h7v7h-7zM578 90h7v7h-7zM560 99h7v7h-7zM587 99h7v7h-7zM569 108h7v7h-7zM578 108h7v7h-7z' fill='%2390E2F5' opacity='0.12'/%3E%3Cpath d='M311 205h9v9h-9zM344 205h9v9h-9zM300 216h9v9h-9zM300 227h9v9h-9zM344 227h9v9h-9zM300 238h9v9h-9zM311 238h9v9h-9zM322 238h9v9h-9zM333 238h9v9h-9z' fill='%23C3B1FF' opacity='0.15'/%3E%3Cpath d='M703 330h11v11h-11zM716 330h11v11h-11zM690 343h11v11h-11zM703 343h11v11h-11zM703 356h11v11h-11z' fill='%23C3B1FF' opacity='0.2'/%3E%3Cpath d='M120 380h7v7h-7zM129 380h7v7h-7zM120 389h7v7h-7zM129 389h7v7h-7z' fill='%2390E2F5' opacity='0.12'/%3E%3Cpath d='M455 420h9v9h-9zM466 420h9v9h-9zM477 420h9v9h-9z' fill='%23C3B1FF' opacity='0.16'/%3E%3Cpath d='M259 560h7v7h-7zM268 569h7v7h-7zM250 578h7v7h-7zM259 578h7v7h-7zM268 578h7v7h-7z' fill='%2390E2F5' opacity='0.12'/%3E%3Cpath d='M622 585h10v10h-10zM634 585h10v10h-10zM610 597h10v10h-10zM646 597h10v10h-10zM622 609h10v10h-10zM634 609h10v10h-10z' fill='%23C3B1FF' opacity='0.18'/%3E%3Cpath d='M470 30h4v4h-4zM476 30h4v4h-4zM470 36h4v4h-4zM476 36h4v4h-4z' fill='%2390E2F5' opacity='0.14'/%3E%3Cpath d='M30 240h4v4h-4zM36 240h4v4h-4zM42 240h4v4h-4z' fill='%2390E2F5' opacity='0.12'/%3E%3Cpath d='M741 190h4v4h-4zM747 196h4v4h-4zM735 202h4v4h-4zM741 202h4v4h-4zM747 202h4v4h-4z' fill='%2390E2F5' opacity='0.12'/%3E%3Cpath d='M331 154h2v2h-2zM404 666h2v2h-2zM49 74h2v2h-2zM548 96h2v2h-2zM374 596h2v2h-2zM59 519h2v2h-2zM219 38h2v2h-2zM88 444h2v2h-2zM428 71h2v2h-2zM246 92h2v2h-2zM564 434h2v2h-2zM60 579h2v2h-2zM126 228h2v2h-2zM645 642h2v2h-2zM596 63h2v2h-2zM590 599h2v2h-2zM406 50h2v2h-2zM226 47h2v2h-2zM570 136h2v2h-2zM296 429h2v2h-2zM147 553h2v2h-2zM120 584h2v2h-2zM315 573h2v2h-2zM698 185h2v2h-2zM105 595h2v2h-2zM584 654h2v2h-2zM192 381h2v2h-2zM99 560h2v2h-2zM729 64h2v2h-2zM577 61h2v2h-2zM633 210h2v2h-2zM508 696h2v2h-2zM544 437h2v2h-2zM795 321h2v2h-2zM476 599h2v2h-2zM464 370h2v2h-2zM306 254h2v2h-2zM184 249h2v2h-2zM83 588h2v2h-2zM307 537h2v2h-2zM506 351h2v2h-2zM746 459h2v2h-2zM294 623h2v2h-2zM74 120h2v2h-2zM524 428h2v2h-2zM168 350h2v2h-2z' fill='%2390E2F5' opacity='0.52'/%3E%3C/svg%3E"); --rv-hills: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='960' height='180'%3E%3Cpath d='M0 180V84H24V100H48V84H72V68H96V84H120V84H144V68H168V52H192V36H216V52H240V36H264V52H288V36H312V36H336V36H360V52H384V68H408V52H432V36H456V36H480V36H504V36H528V52H552V68H576V84H600V68H624V52H648V68H672V84H696V100H720V84H744V100H768V100H792V116H816V116H840V100H864V84H888V84H912V84H936V84H960V180z' fill='%231E2258'/%3E%3Cpath d='M0 180V132H24V116H48V100H72V100H96V100H120V100H144V100H168V116H192V132H216V116H240V100H264V100H288V116H312V132H336V116H360V116H384V132H408V148H432V132H456V148H480V132H504V116H528V100H552V100H576V116H600V100H624V116H648V100H672V116H696V132H720V148H744V164H768V164H792V148H816V164H840V148H864V148H888V132H912V132H936V132H960V180z' fill='%2310143A'/%3E%3C/svg%3E"); }
+body.rv.rv.vn-cream { --rv-cells: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='700'%3E%3Cpath d='M83 60h11v11h-11zM96 73h11v11h-11zM70 86h11v11h-11zM83 86h11v11h-11zM96 86h11v11h-11z' fill='%23C4552D' opacity='0.17'/%3E%3Cpath d='M569 90h7v7h-7zM578 90h7v7h-7zM560 99h7v7h-7zM587 99h7v7h-7zM569 108h7v7h-7zM578 108h7v7h-7z' fill='%2317607A' opacity='0.1'/%3E%3Cpath d='M311 205h9v9h-9zM344 205h9v9h-9zM300 216h9v9h-9zM300 227h9v9h-9zM344 227h9v9h-9zM300 238h9v9h-9zM311 238h9v9h-9zM322 238h9v9h-9zM333 238h9v9h-9z' fill='%23C4552D' opacity='0.13'/%3E%3Cpath d='M703 330h11v11h-11zM716 330h11v11h-11zM690 343h11v11h-11zM703 343h11v11h-11zM703 356h11v11h-11z' fill='%23C4552D' opacity='0.17'/%3E%3Cpath d='M120 380h7v7h-7zM129 380h7v7h-7zM120 389h7v7h-7zM129 389h7v7h-7z' fill='%2317607A' opacity='0.1'/%3E%3Cpath d='M455 420h9v9h-9zM466 420h9v9h-9zM477 420h9v9h-9z' fill='%23C4552D' opacity='0.14'/%3E%3Cpath d='M259 560h7v7h-7zM268 569h7v7h-7zM250 578h7v7h-7zM259 578h7v7h-7zM268 578h7v7h-7z' fill='%2317607A' opacity='0.1'/%3E%3Cpath d='M622 585h10v10h-10zM634 585h10v10h-10zM610 597h10v10h-10zM646 597h10v10h-10zM622 609h10v10h-10zM634 609h10v10h-10z' fill='%23C4552D' opacity='0.15'/%3E%3Cpath d='M470 30h4v4h-4zM476 30h4v4h-4zM470 36h4v4h-4zM476 36h4v4h-4z' fill='%2317607A' opacity='0.12'/%3E%3Cpath d='M30 240h4v4h-4zM36 240h4v4h-4zM42 240h4v4h-4z' fill='%2317607A' opacity='0.1'/%3E%3Cpath d='M741 190h4v4h-4zM747 196h4v4h-4zM735 202h4v4h-4zM741 202h4v4h-4zM747 202h4v4h-4z' fill='%2317607A' opacity='0.1'/%3E%3Cpath d='M331 154h2v2h-2zM404 666h2v2h-2zM49 74h2v2h-2zM548 96h2v2h-2zM374 596h2v2h-2zM59 519h2v2h-2zM219 38h2v2h-2zM88 444h2v2h-2zM428 71h2v2h-2zM246 92h2v2h-2zM564 434h2v2h-2zM60 579h2v2h-2zM126 228h2v2h-2zM645 642h2v2h-2zM596 63h2v2h-2zM590 599h2v2h-2zM406 50h2v2h-2zM226 47h2v2h-2zM570 136h2v2h-2zM296 429h2v2h-2zM147 553h2v2h-2zM120 584h2v2h-2zM315 573h2v2h-2zM698 185h2v2h-2zM105 595h2v2h-2zM584 654h2v2h-2zM192 381h2v2h-2zM99 560h2v2h-2zM729 64h2v2h-2zM577 61h2v2h-2zM633 210h2v2h-2zM508 696h2v2h-2zM544 437h2v2h-2zM795 321h2v2h-2zM476 599h2v2h-2zM464 370h2v2h-2zM306 254h2v2h-2zM184 249h2v2h-2zM83 588h2v2h-2zM307 537h2v2h-2zM506 351h2v2h-2zM746 459h2v2h-2zM294 623h2v2h-2zM74 120h2v2h-2zM524 428h2v2h-2zM168 350h2v2h-2z' fill='%2317607A' opacity='0.44'/%3E%3C/svg%3E"); --rv-hills: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='960' height='180'%3E%3Cpath d='M0 180V84H24V100H48V84H72V68H96V84H120V84H144V68H168V52H192V36H216V52H240V36H264V52H288V36H312V36H336V36H360V52H384V68H408V52H432V36H456V36H480V36H504V36H528V52H552V68H576V84H600V68H624V52H648V68H672V84H696V100H720V84H744V100H768V100H792V116H816V116H840V100H864V84H888V84H912V84H936V84H960V180z' fill='%23F6D9B8'/%3E%3Cpath d='M0 180V132H24V116H48V100H72V100H96V100H120V100H144V100H168V116H192V132H216V116H240V100H264V100H288V116H312V132H336V116H360V116H384V132H408V148H432V132H456V148H480V132H504V116H528V100H552V100H576V116H600V100H624V116H648V100H672V116H696V132H720V148H744V164H768V164H792V148H816V164H840V148H864V148H888V132H912V132H936V132H960V180z' fill='%23EFC49C'/%3E%3C/svg%3E"); }
+body.rv.rv.vn-xmas { --rv-cells: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='700'%3E%3Cpath d='M83 60h11v11h-11zM96 73h11v11h-11zM70 86h11v11h-11zM83 86h11v11h-11zM96 86h11v11h-11z' fill='%23FFFFFF' opacity='0.2'/%3E%3Cpath d='M569 90h7v7h-7zM578 90h7v7h-7zM560 99h7v7h-7zM587 99h7v7h-7zM569 108h7v7h-7zM578 108h7v7h-7z' fill='%23A9E6D8' opacity='0.12'/%3E%3Cpath d='M311 205h9v9h-9zM344 205h9v9h-9zM300 216h9v9h-9zM300 227h9v9h-9zM344 227h9v9h-9zM300 238h9v9h-9zM311 238h9v9h-9zM322 238h9v9h-9zM333 238h9v9h-9z' fill='%23FFFFFF' opacity='0.15'/%3E%3Cpath d='M703 330h11v11h-11zM716 330h11v11h-11zM690 343h11v11h-11zM703 343h11v11h-11zM703 356h11v11h-11z' fill='%23FFFFFF' opacity='0.2'/%3E%3Cpath d='M120 380h7v7h-7zM129 380h7v7h-7zM120 389h7v7h-7zM129 389h7v7h-7z' fill='%23A9E6D8' opacity='0.12'/%3E%3Cpath d='M455 420h9v9h-9zM466 420h9v9h-9zM477 420h9v9h-9z' fill='%23FFFFFF' opacity='0.16'/%3E%3Cpath d='M259 560h7v7h-7zM268 569h7v7h-7zM250 578h7v7h-7zM259 578h7v7h-7zM268 578h7v7h-7z' fill='%23A9E6D8' opacity='0.12'/%3E%3Cpath d='M622 585h10v10h-10zM634 585h10v10h-10zM610 597h10v10h-10zM646 597h10v10h-10zM622 609h10v10h-10zM634 609h10v10h-10z' fill='%23FFFFFF' opacity='0.18'/%3E%3Cpath d='M470 30h4v4h-4zM476 30h4v4h-4zM470 36h4v4h-4zM476 36h4v4h-4z' fill='%23A9E6D8' opacity='0.14'/%3E%3Cpath d='M30 240h4v4h-4zM36 240h4v4h-4zM42 240h4v4h-4z' fill='%23A9E6D8' opacity='0.12'/%3E%3Cpath d='M741 190h4v4h-4zM747 196h4v4h-4zM735 202h4v4h-4zM741 202h4v4h-4zM747 202h4v4h-4z' fill='%23A9E6D8' opacity='0.12'/%3E%3Cpath d='M331 154h2v2h-2zM404 666h2v2h-2zM49 74h2v2h-2zM548 96h2v2h-2zM374 596h2v2h-2zM59 519h2v2h-2zM219 38h2v2h-2zM88 444h2v2h-2zM428 71h2v2h-2zM246 92h2v2h-2zM564 434h2v2h-2zM60 579h2v2h-2zM126 228h2v2h-2zM645 642h2v2h-2zM596 63h2v2h-2zM590 599h2v2h-2zM406 50h2v2h-2zM226 47h2v2h-2zM570 136h2v2h-2zM296 429h2v2h-2zM147 553h2v2h-2zM120 584h2v2h-2zM315 573h2v2h-2zM698 185h2v2h-2zM105 595h2v2h-2zM584 654h2v2h-2zM192 381h2v2h-2zM99 560h2v2h-2zM729 64h2v2h-2zM577 61h2v2h-2zM633 210h2v2h-2zM508 696h2v2h-2zM544 437h2v2h-2zM795 321h2v2h-2zM476 599h2v2h-2zM464 370h2v2h-2zM306 254h2v2h-2zM184 249h2v2h-2zM83 588h2v2h-2zM307 537h2v2h-2zM506 351h2v2h-2zM746 459h2v2h-2zM294 623h2v2h-2zM74 120h2v2h-2zM524 428h2v2h-2zM168 350h2v2h-2z' fill='%23A9E6D8' opacity='0.52'/%3E%3C/svg%3E"); --rv-hills: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='960' height='180'%3E%3Cpath d='M0 180V84H24V100H48V84H72V68H96V84H120V84H144V68H168V52H192V36H216V52H240V36H264V52H288V36H312V36H336V36H360V52H384V68H408V52H432V36H456V36H480V36H504V36H528V52H552V68H576V84H600V68H624V52H648V68H672V84H696V100H720V84H744V100H768V100H792V116H816V116H840V100H864V84H888V84H912V84H936V84H960V180z' fill='%23174030'/%3E%3Cpath d='M0 180V132H24V116H48V100H72V100H96V100H120V100H144V100H168V116H192V132H216V116H240V100H264V100H288V116H312V132H336V116H360V116H384V132H408V148H432V132H456V148H480V132H504V116H528V100H552V100H576V116H600V100H624V116H648V100H672V116H696V132H720V148H744V164H768V164H792V148H816V164H840V148H864V148H888V132H912V132H936V132H960V180z' fill='%2308201A'/%3E%3C/svg%3E"); }
+body.rv.rv:is(.vn-night, .vn-cream, .vn-xmas) {
+  background: var(--rv-hills) 50% 100% / 960px 180px repeat-x, var(--rv-cells) 50% 40px / 800px 700px,
+    radial-gradient(ellipse 60rem 38rem at 78% 6rem, var(--rv-glow), transparent 72%), radial-gradient(ellipse 46rem 30rem at -6% 58rem, var(--rv-glow), transparent 74%),
+    linear-gradient(var(--rv-sky), var(--rv-night) 60rem) no-repeat var(--rv-night);
+}
+body.rv.rv :is(.foot, .j-foot) { padding-bottom: 150px; }
+body.rv.rv :is(h1, h2, h3) { font-family: var(--rv-title); font-weight: 850; font-synthesis: var(--rv-title-thick); letter-spacing: var(--rv-title-space); line-height: 1.1; text-wrap: balance; }
+body.rv.rv main h1 { font-size: clamp(2.5rem, 5.6vw, 4.7rem); line-height: 1.02; }
+body.rv.rv main h2 { font-size: clamp(1.55rem, 2.5vw, 2.2rem); }
+body.rv.rv main h1:is(:lang(ar), :lang(bn), :lang(el), :lang(fa), :lang(he), :lang(hi), :lang(ja), :lang(ko), :lang(ro), :lang(ru), :lang(th), :lang(uk), :lang(ur), :lang(vi), :lang(zh)) { font-size: clamp(2.05rem, 4vw, 3.4rem); line-height: 1.15; }
+body.rv.rv :focus-visible { outline: 3px solid var(--rv-paper); outline-offset: 3px; }
+body.rv.rv .page { max-width: 1240px; padding-inline: max(clamp(14px, 4.5vw, 56px), env(safe-area-inset-left)); }
+
+/* The bar: who, the places, whose view, and the looks. */
+body.rv.rv .vn-top { background: color-mix(in srgb, var(--rv-sky) 92%, transparent); border-bottom: 1px solid var(--rv-line); }
+body.rv:not(.vn-xmas) .vn-wave, body.rv.rv .vn-ages { display: none; }
+body.rv.rv .vn-bar { max-width: 1352px; padding-block: 10px; }
+body.rv.rv .vn-brand { flex: 0 1 auto; font: 850 1.42rem/1.1 var(--rv-title); font-synthesis: none; letter-spacing: 0; }
+body.rv.rv .vn-brand img { width: 44px; height: 44px; }
+body.rv.rv .vn-status { font-size: .86rem; font-weight: 650; letter-spacing: 0; }
+.vn-stopbar { display: flex; gap: 4px; padding: 4px; margin-inline: auto; background: var(--rv-well); border: 1px solid var(--rv-line); border-radius: 18px; }
+.vn-stopbar :is(a, button) { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 44px; padding: 8px clamp(8px, 1vw, 15px); box-sizing: border-box; border: 0; border-radius: 14px; background: none; color: var(--rv-muted); font: 750 .96rem/1.2 var(--rv-font); text-align: center; text-decoration: none; cursor: pointer; }
+.vn-stopbar :is(a, button):hover { color: var(--rv-paper); background: var(--rv-raise); }
+.vn-stopbar a[aria-current] { color: var(--rv-ink); background: var(--rv-here); font-weight: 850; }
+body.rv.rv .vn-top :is(.vn-choose, .vn-theme) { display: grid; place-items: center; flex: none; min-height: 46px; padding: 8px 14px; border: 1px solid var(--rv-line); border-radius: 16px; background: var(--rv-panel); color: var(--rv-paper); box-shadow: none; font: 750 .94rem/1.2 var(--rv-font); }
+body.rv.rv .vn-top .vn-theme { width: 46px; padding: 0; font-size: 1.1rem; }
+body.rv.rv .vn-top .vn-xmas-toggle[aria-pressed="true"] { background: #B3261E; }
+body.rv.rv .vn-hud { background: var(--rv-sky); border-top: 1px solid var(--rv-line); padding-block: 5px calc(5px + env(safe-area-inset-bottom)); }
+.vn-hud .vn-stopbar { flex-direction: row; gap: 2px; min-height: 0; max-width: 620px; padding: 0; margin: 0 auto; border: 0; background: none; }
+.vn-hud .vn-stopbar > * { flex: 1 1 0; flex-direction: column; gap: 3px; min-height: 54px; padding: 5px 2px; font-size: clamp(.75rem, 3.6vw, .9rem); overflow-wrap: anywhere; }
+@media (min-width: 1180px) { body.rv:not(.vn-larger) .vn-hud { display: none; } body.rv:not(.vn-larger) { padding-bottom: 0; } }
+@media (max-width: 1179px) { .vn-bar .vn-stopbar { display: none; } body.rv.rv .vn-brand { flex: 1 1 auto; } }
+/* Bigger and slower keeps the places at the foot, with room for larger words. */
+.vn-larger .vn-bar .vn-stopbar { display: none; }
+body.rv.vn-larger .vn-brand { flex: 1 1 auto; }
+.vn-larger .vn-hud .vn-stopbar { flex-direction: row; max-width: 760px; }
+.vn-larger .vn-hud .vn-stopbar > * { font-size: clamp(.85rem, 3.9vw, 1.125rem); }
+@media (max-width: 480px) {
+  body.rv.rv .vn-brand { font-size: 1.12rem; line-height: 1; white-space: normal; } body.rv.rv .vn-brand img { width: 38px; height: 38px; }
+  body.rv.rv .vn-bar { gap: 7px; padding-block: 8px; }
+  body.rv.rv .vn-top .vn-theme { width: 44px; } body.rv.rv .vn-top .vn-choose { padding-inline: 10px; }
+}
+@media (max-width: 400px) { body.rv.rv .vn-status { display: none; } }
+@media (max-height: 480px) { .vn-hud .vn-stopbar > * { flex-direction: row; gap: 7px; min-height: 44px; } }
+body.rv.rv .vn-crumbs { font-size: .9rem; color: var(--rv-muted); }
+
+/* Cards, buttons and the drawer */
+body.rv.rv .btn { border: 1px solid var(--rv-line); border-radius: 16px; background: var(--rv-panel); color: var(--rv-paper); box-shadow: none; font-family: var(--rv-font); font-weight: 800; }
+body.rv.rv .btn:hover { background: var(--rv-raise); }
+body.rv.rv .btn.go { min-height: 54px; justify-content: center; gap: 10px; padding: 10px 24px; border: 0; border-radius: 18px; background: var(--rv-go); color: var(--rv-ink); box-shadow: 0 4px 0 var(--rv-go-edge); font-size: 1.06rem; font-weight: 850; text-align: center; }
+body.rv.rv .btn.go:hover { background: var(--rv-go-lit); }
+body.rv.rv .btn.cancel { background: #7A1F3D; border-color: #B85475; color: #FFF; }
+body.rv.rv .btn.cancel:hover { background: #90294B; }
+body.rv.rv .btn[aria-pressed="true"] { background: var(--rv-here); color: var(--rv-ink); border-color: var(--rv-here); }
+.rv-i { flex: none; width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+[dir="rtl"] .rv-turn { scale: -1 1; }
+body.rv.rv .says { min-height: 0; margin: 10px 0 4px; padding: 0; max-width: 60ch; border: 0; background: none; box-shadow: none; font-size: 1.12rem; font-weight: 600; color: var(--rv-muted); }
+body.rv.rv .says::before, body.rv.rv .says::after { content: none; }
+body.rv.rv .vn-note { color: var(--rv-violet); }
+body.rv.rv .vn-note .pip-help-ship { border: 1px solid var(--rv-line); border-radius: 16px; background: var(--rv-panel); }
+body.rv.rv .season { color: var(--rv-muted); }
+body.rv.rv .j-foot .vn-credits-open { justify-self: start; }
+body.rv.rv .foot { align-items: center; margin-top: 40px; border-top: 1px solid var(--rv-line); color: var(--rv-muted); }
+body.rv.rv .foot .sign { color: var(--rv-paper); }
+body.rv.rv :is(.foot, .j-foot) .vn-credits-open { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--rv-line); border-radius: 14px; background: none; color: inherit; font: 750 .95rem/1.2 var(--rv-font); cursor: pointer; }
+body.rv.rv :is(.foot, .j-foot) .vn-credits-open:hover { background: var(--rv-raise); color: var(--rv-paper); }
+body.rv.rv .vn-view { background: var(--rv-sky); border: 1px solid var(--rv-line); border-radius: 28px; box-shadow: 0 24px 60px var(--rv-far); }
+@media (max-width: 640px) { body.rv.rv .vn-view { border-radius: 28px 28px 0 0; } }
+body.rv.rv .vn-view :is(.vn-places a, .vn-view-age, .vn-view-close) { border: 1px solid var(--rv-line); border-radius: 16px; background: var(--rv-card); box-shadow: none; color: var(--rv-paper); }
+body.rv.rv .vn-view :is(.vn-places a, .vn-view-age, .vn-view-close):hover { background: var(--rv-raise); }
+body.rv.rv .vn-view :is(.vn-places a, .vn-view-age)[aria-current] { background: var(--rv-here); color: var(--rv-ink); border-color: var(--rv-here); }
+body.rv.rv .vn-view .vn-view-age[aria-current] :is(b, small, .vn-view-to) { color: var(--rv-ink); }
+body.rv.rv .vn-stops h3 { color: var(--rv-gold); font-size: 1.08rem; } body.rv.rv .vn-stops h3::after { display: none; }
+@media (forced-colors: active) {
+  body.rv.rv:is(.vn-night, .vn-cream, .vn-xmas) { background: Canvas; }
+  .vn-stopbar a[aria-current] { outline: 3px solid Highlight; outline-offset: -3px; }
+  body.rv.rv .btn.go { border: 2px solid ButtonText; }
+}
+@media print { .vn-stopbar { display: none; } }
+/* One opening for every page: the title, then the next parts in reading order (playground.css adds the shop's covers). */
+@media (prefers-reduced-motion: no-preference) {
+  body.rv:not(.vn-larger) .j-main > :nth-child(-n+6) { animation: rv-rise .6s var(--late, 0s) cubic-bezier(.2, .8, .25, 1) backwards; }
+  .j-main > :nth-child(2) { --late: .08s; } .j-main > :nth-child(3) { --late: .16s; } .j-main > :nth-child(4) { --late: .24s; } .j-main > :nth-child(5) { --late: .32s; } .j-main > :nth-child(6) { --late: .4s; }
+  @keyframes rv-rise { from { opacity: 0; translate: 0 22px; } }
+}
+/* Christmas help card and the garden's stops: paler words on pine. */
+body.rv.vn-xmas .j-help-ways :is(.pip-help-note, .pip-help-group-title) { color: var(--rv-muted); }
+body.rv.rv.vn-xmas .toy-stops > .toy-stop:not([aria-pressed="true"], [aria-current]) { color: var(--rv-paper); }
+/* The smallest phones: the name keeps to two lines, so the page's first step stays above the bar. */
+@media (max-width: 360px) { body.rv.rv:not(.vn-larger) .vn-brand { font-size: .98rem; gap: 6px; } body.rv.rv:not(.vn-larger) .vn-brand img { width: 32px; height: 32px; } }

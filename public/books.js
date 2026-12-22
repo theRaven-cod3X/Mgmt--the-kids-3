@@ -7,7 +7,7 @@ import { handbookText } from './handbook.js';
 import { adultVisit } from './gate.js';
 import { adultHelpLinks, setupViews } from './views.js';
 import { BOOKS, LANGUAGES, bookFilename } from './config.js';
-import { plain } from './i18n.js';
+import { loadLanguage, plain, setLanguage } from './speak.js';
 import { languageLabel, matchReaderLocales, numberedQuiz, quizzes, readerLanguage, readerLanguageLink, readerLocale,
   readerLocales, readerProblem, typed, word } from './book-quiz.js';
 import { PRINT_LEVELS, SIGNED_EDITION, priceText } from './tags.js';
@@ -18,6 +18,7 @@ const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.get
 const el = (tag, attrs = {}, children = []) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); n.append(...children); return n; };
 
 const language = readerLanguage();
+if (await loadLanguage(language.lang).catch(() => false)) setLanguage(language.lang);
 for (const id of ['book-counter', 'shelf-heading', 'shelf-free', 'read-action', 'shelf-options', 'shelf-menu-label']) {
   Object.assign($(id), language);
 }

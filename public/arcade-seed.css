@@ -12,7 +12,7 @@
 .pa-seed .pas-lost { color: #ffbabe; }
 .pa-seed li[aria-current] { border-color: var(--pa-gold); color: var(--pa-gold); }
 .pa-seed .pas-board {
-  background: #0c1330; box-shadow: 0 3px 0 #070e24, inset 0 0 12px #658bca26;
+  background: #0C1130; box-shadow: 0 3px 0 #070B24, inset 0 0 12px #658bca26;
   border: 2px solid #858fc2; border-radius: 19px; padding: 5px;
   aspect-ratio: 1; display: grid; gap: 3px; grid-template-rows: repeat(7, 1fr); direction: ltr;
 }
@@ -20,7 +20,7 @@
 .pa-seed button { appearance: none; font: inherit; border: none; cursor: pointer; touch-action: manipulation; margin: 0; }
 .pa-seed [role="gridcell"] {
   display: grid; place-items: center; min-width: 0; min-height: 0; position: relative; padding: 0;
-  background: #303d69; border-radius: 20%; box-shadow: inset 0 -2px #233059;
+  background: #303869; border-radius: 20%; box-shadow: inset 0 -2px #232A59;
 }
 .pa-seed [role="gridcell"]:empty::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: #7585b0; }
 .pa-seed .pas-live { background: var(--pa-mint); box-shadow: inset 0 -3px #439f94; }
@@ -31,7 +31,7 @@
   font-size: 1.125rem; line-height: 1.2; box-shadow: 0 3px #bc7c34; margin: 2px 0 3px;
 }
 .pa-seed [aria-disabled=true], .pa-seed button:disabled { cursor: default; }
-.pa-seed .pas-play:disabled { background: #313e6a; color: #d3daf0; box-shadow: 0 3px #0e1737; }
+.pa-seed .pas-play:disabled { background: #31396A; color: #d3daf0; box-shadow: 0 3px #0E1337; }
 .pa-seed .pas-play[hidden] { display: none; }
 .pa-seed button:focus-visible { outline: 3px solid white; outline-offset: 1px; z-index: 1; }
 @media (hover: hover) {

@@ -2,7 +2,7 @@
    arcade cabinet, so give them its palette here, on the same dark violet night. */
 [data-game="falling"] { --game-wash: #1d6b62; }
 [data-game="beat"] { --game-wash: #86385e; }
-[data-game="mail"] { --game-wash: #3d528a; }
+[data-game="mail"] { --game-wash: #3D478A; }
 [data-game="comet"] { --game-wash: #6c418a; }
 [data-game="seed"] { --game-wash: #315c44; }
 .scene-small[data-game="falling"] { --horizon: #75dfb1; }
@@ -12,7 +12,7 @@
 .scene-small[data-game="seed"] { --horizon: #c2ea88; }
 
 .scene-game:is([data-game="falling"],[data-game="beat"],[data-game="mail"],[data-game="comet"],[data-game="seed"]) {
-  --pa-ink: #131d40; --pa-paper: #fff8e9; --pa-mint: #8eead3; --pa-gold: #ffda7c;
+  --pa-ink: #131940; --pa-paper: #fff8e9; --pa-mint: #8eead3; --pa-gold: #ffda7c;
   width: min(96vw, 640px);
 }
 .arcade-stage { display: grid; gap: 10px; min-width: 0; }
@@ -39,7 +39,7 @@
 @media (forced-colors: active) { .scene-badge svg { forced-color-adjust: none; } }
 
 /* Games 13 and 14 open their own window. The dialog shows a short start card. */
-[data-game="flappy"] { --game-wash: #364a86; }
+[data-game="flappy"] { --game-wash: #364186; }
 [data-game="zodiac"] { --game-wash: #5a3f86; }
 .scene-small[data-game="flappy"] { --horizon: #ffad68; }
 .scene-small[data-game="zodiac"] { --horizon: #ffdf91; }
@@ -53,7 +53,7 @@
 .extra-sky img { width: 42px; height: 70px; transform: rotate(90deg); }
 .scene-game .extra-play {
   min-height: 48px; min-width: min(10em, 100%); padding: .6em 1.6em; border-radius: 2em; border: 0;
-  color: #132048; background: #ffdc92; box-shadow: 0 3px 0 #945133; font: inherit; font-weight: 850; cursor: pointer;
+  color: #131A48; background: #ffdc92; box-shadow: 0 3px 0 #945133; font: inherit; font-weight: 850; cursor: pointer;
 }
 .scene-game .extra-play:hover { background: #fff2ce; }
 .extra-stage .z-card { width: 100%; }

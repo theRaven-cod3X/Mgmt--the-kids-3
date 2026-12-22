@@ -1,5 +1,5 @@
 // The page reads exactly one game and one scope at a time. A local view makes no request.
-import { t } from './i18n.js';
+import { t } from './speak.js';
 import { handleFor } from './handle.js';
 import { api } from './api.js';
 import { reusableSession } from './gate.js';
@@ -319,7 +319,7 @@ export function scoreBoard({ book, me, life, playLife, zodiac, report }) {
     });
   }
   draw();
-  return { host, dispose() {
+  return { host, refresh: refreshLocal, dispose() {
     closed = true;
     if (confirm.open) confirm.close();
     closeRound();

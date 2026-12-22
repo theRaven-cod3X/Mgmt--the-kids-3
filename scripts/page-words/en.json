@@ -1011,7 +1011,8 @@
   "crossroads/muse-tayo.html",
   "crossroads/music.html",
   "crossroads/zodiac-game.js",
-  "playground/teens.html"
+  "playground/teens.html",
+  "shop-adults/catalogue.js"
  ],
  "Nikola Tesla": [
   "crossroads/hero-cz.html",
@@ -1805,7 +1806,8 @@
   "crossroads/map.html"
  ],
  "Share hearts in Pip’s 2 + 1 game on one screen": [
-  "crossroads/map.html"
+  "crossroads/map.html",
+  "crossroads/index.html"
  ],
  "The forum and the guide, behind a grown-up’s question": [
   "crossroads/map.html"
@@ -4725,6 +4727,134 @@
  "My drawing says it all.": [
   "playground/ideas.js"
  ],
+ "How to read": [
+  "shop-adults/catalogue.html"
+ ],
+ "The book collection": [
+  "shop-adults/catalogue.html"
+ ],
+ "With an access code": [
+  "shop-adults/catalogue.js"
+ ],
+ "Free for everyone: Pip’s little books": [
+  "playground/shop.html"
+ ],
+ "Stories, games, songs and colouring, in 32 languages, and a joke book for cats and dogs. Read them out loud, together.": [
+  "playground/shop.html"
+ ],
+ "Open the books": [
+  "playground/shop.html",
+  "playground/ideas.html"
+ ],
+ "Draw an idea for Pip": [
+  "playground/ideas.html"
+ ],
+ "Pick an animal sticker, draw your idea and save the card. It stays on this device.": [
+  "playground/ideas.html"
+ ],
+ "Read Pip’s little book": [
+  "playground/ideas.html"
+ ],
+ "Stories, games, songs and colouring. Free, in 32 languages. Ask a grown-up before you download it.": [
+  "playground/ideas.html"
+ ],
+ "Design a postcard": [
+  "playground/ideas.js"
+ ],
+ "Draw a pixel design, add a short message and save the card. It stays on this device.": [
+  "playground/ideas.js"
+ ],
+ "Stories, games and songs, with a chapter of big questions for teens. Free, in 32 languages.": [
+  "playground/ideas.js"
+ ],
+ "Pip’s little books in 32 languages": [
+  "crossroads/shell.js",
+  "playground/shell.js"
+ ],
+ "Every title, with a cover, a few words and one clear way to read it. A reading room for adults, 18 and over.": [
+  "shop-adults/catalogue.html"
+ ],
+ "All the books": [
+  "shop-adults/catalogue.html"
+ ],
+ "The game’s own manual: how to play Conway’s Game of Life the way this game does, and the idea behind it.": [
+  "shop-adults/catalogue.js"
+ ],
+ "Free to read": [
+  "shop-adults/catalogue.js"
+ ],
+ "Opens the manual in the game. Nothing to download.": [
+  "shop-adults/catalogue.js"
+ ],
+ "The Charter, the dukát and the chain in one book. Once every seat of the Senate is filled, the Assembly votes on each new edition.": [
+  "shop-adults/catalogue.js"
+ ],
+ "Free PDF": [
+  "shop-adults/catalogue.js"
+ ],
+ "Free for everyone. No account, no wallet.": [
+  "shop-adults/catalogue.js"
+ ],
+ "All of Pip’s little books in one: playing, being brave, and the big things: growing, changing, saying goodbye. Read it out loud, together.": [
+  "shop-adults/catalogue.js"
+ ],
+ "Free PDF · 32 languages": [
+  "shop-adults/catalogue.js"
+ ],
+ "Free for everyone, 2 to 3 MB a language. No account, no wallet.": [
+  "shop-adults/catalogue.js"
+ ],
+ "the book collection": [
+  "shop-adults/catalogue.html"
+ ],
+ "The first of the muses’ books carries Gaia’s name. In the DAO’s Charter she is the patron of the Senate’s seat for Earth, climate and environment.": [
+  "shop-adults/catalogue.js"
+ ],
+ "Open with an access code": [
+  "shop-adults/catalogue.js"
+ ],
+ "Each title has its own access code. The books page says whether a copy is ready.": [
+  "shop-adults/catalogue.js"
+ ],
+ "The second book that carries Gaia’s name, the muse of Earth.": [
+  "shop-adults/catalogue.js"
+ ],
+ "Its own code, or the answer to its puzzle on the books page.": [
+  "shop-adults/catalogue.js"
+ ],
+ "The handbook to Book III. It carries the name of Tayo, the author’s childhood friend.": [
+  "shop-adults/catalogue.js"
+ ],
+ "Pip’s Christmas picture book, which shows children that an AI is nothing to be afraid of.": [
+  "shop-adults/catalogue.js"
+ ],
+ "Free inside another book": [
+  "shop-adults/catalogue.js"
+ ],
+ "Read it in The Little Book of Pip": [
+  "shop-adults/catalogue.js"
+ ],
+ "The Little Book of Pip includes this one. Free, in 32 languages.": [
+  "shop-adults/catalogue.js"
+ ],
+ "A short book from project P.": [
+  "shop-adults/catalogue.js"
+ ],
+ "One thank-you, said in many of the world’s languages. From project P.": [
+  "shop-adults/catalogue.js"
+ ],
+ "Maya’s third book: crypto, and the promises people keep to each other.": [
+  "shop-adults/catalogue.js"
+ ],
+ "The technical companion to Maya’s Book III, for readers who want every detail.": [
+  "shop-adults/catalogue.js"
+ ],
+ "Kniha kníh is Slovak for “the book of books”: a short book from project P.": [
+  "shop-adults/catalogue.js"
+ ],
+ "A short book from project P, with a recipe for peace.": [
+  "shop-adults/catalogue.js"
+ ],
  "Made in Pip’s idea box": [
   "playground/ideas.js"
  ],
@@ -5190,7 +5320,25 @@
  "Your world is kept on this device. Come back and play on, with friends too!": [
   "playground/kids.js"
  ],
- "{0} Step {1} of {2} · {3}{4}{5}": [
+ "{0} Step {1} of {2} · {3}": [
+  "playground/kids.js"
+ ],
+ "finished": [
+  "playground/kids.js"
+ ],
+ "playing now": [
+  "playground/kids.js"
+ ],
+ "Play on with your world": [
+  "playground/kids.html"
+ ],
+ "Stickers: {0} of {1} · Generations: {2}": [
+  "playground/kids.js"
+ ],
+ "Stickers: {0} of {1}": [
+  "playground/kids.js"
+ ],
+ "Six worlds fit on this device. Forget one first, then keep this one.": [
   "playground/kids.js"
  ],
  "Here is your world again: step {0}. Play on!": [
@@ -5203,6 +5351,11 @@
   "playground/kids.js"
  ],
  "Forget": [
+  "playground/garden-saves.js",
+  "playground/kids.html",
+  "playground/kids.js"
+ ],
+ "Forget…": [
   "playground/garden-saves.js",
   "playground/kids.html",
   "playground/kids.js"
@@ -6078,7 +6231,7 @@
  "You said it {0}. Look: the row turns into a column. The middle square keeps two neighbours, the ends die, and two new squares are born.": [
   "playground/teens.js"
  ],
- "Solved! {0}{1}": [
+ "Solved!": [
   "playground/teens.js"
  ],
  "Not yet. {0}": [
@@ -6619,5 +6772,66 @@
   "crossroads/community.html",
   "crossroads/community.js",
   "playground/community.js"
+ ],
+ "Back to my start": [
+  "playground/teens.html"
+ ],
+ "Go back to the board as you made it": [
+  "playground/teens.html"
+ ],
+ "Everything died out.": [
+  "playground/stations.js"
+ ],
+ "A still life: it will not change again.": [
+  "playground/stations.js"
+ ],
+ "A loop: it repeats. Generations in one round: {0}.": [
+  "playground/stations.js"
+ ],
+ "Next puzzle": [
+  "playground/teens.html"
+ ],
+ "Go to the next puzzle you have not solved": [
+  "playground/teens.html"
+ ],
+ "Try Pip’s puzzle": [
+  "playground/teens.html"
+ ],
+ "Open the puzzle at Pip’s station": [
+  "playground/teens.html"
+ ],
+ "That is all twelve: the whole journey, from the Rat to the Pig.": [
+  "playground/teens.js"
+ ],
+ "Good morning, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": [
+  "crossroads/crossroads.js"
+ ],
+ "Good afternoon, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": [
+  "crossroads/crossroads.js"
+ ],
+ "Good evening, Earth! I’m Pip. Build my rocket, choose your age and fly to Earth with me.": [
+  "crossroads/crossroads.js"
+ ],
+ "On my shelves": [
+  "crossroads/artists.js"
+ ],
+ "Electronic": [
+  "crossroads/artists.js"
+ ],
+ "My own pace": [
+  "crossroads/music.html"
+ ],
+ "Tap once for each group of four beats. Take as long as you like.": [
+  "crossroads/beat.js",
+  "crossroads/music.html"
+ ],
+ "All four groups, at your own pace. You set the tempo!": [
+  "crossroads/beat.js"
+ ],
+ "The row turns into a column.": [
+  "playground/teens.js"
+ ],
+ "The column turns back into a row.": [
+  "playground/teens.js"
  ]
 }

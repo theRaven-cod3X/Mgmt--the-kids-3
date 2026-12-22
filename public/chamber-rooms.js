@@ -1,6 +1,6 @@
 // Election and motion views are projections of the server clock. Hashes only choose rooms.
 import { SEATS, RULES } from './governance.js';
-import { t } from './i18n.js';
+import { t } from './speak.js';
 import { seatMap } from './chamber-map.js';
 import { el, icon, button, go, panel, title, hint, date, field, choices, active, pill } from './chamber-ui.js';
 /** @typedef {import('./chamber-types.js').Desk} Desk */

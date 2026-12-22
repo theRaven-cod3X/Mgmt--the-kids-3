@@ -39,7 +39,7 @@
 .cup-cover {
   position: relative; isolation: isolate; display: grid; gap: .6rem;
   grid-template-columns: minmax(0,1.58fr) minmax(0,1fr); align-items: center;
-  background: #ffedae; color: #192b4d; border: 3px solid #1e2a44; border-radius: var(--cup-radius);
+  background: #ffedae; color: #19204D; border: 3px solid #35173F; border-radius: var(--cup-radius);
   box-shadow: var(--cup-shadow);
   padding: .6rem var(--cup-pad) .6rem clamp(20px,3vw,42px);
 }
@@ -53,7 +53,7 @@
   text-align: start; text-wrap: balance; color: inherit; margin: 0; max-width: 18ch;
 }
 .cup-eyebrow { font-weight: 900; color: #904323; font-size: .83em; letter-spacing: .05em; }
-.cup-heading p { max-width: 49ch; line-height: 1.45; color: #28334d; font-weight: 550; }
+.cup-heading p { max-width: 49ch; line-height: 1.45; color: #282D4D; font-weight: 550; }
 .cup-pip { width: 100%; max-width: 23rem; justify-self: center; height: auto; }
 #cup-door { margin-top: clamp(1.25rem,10dvh,7rem); }
 #cup-enter {
@@ -189,7 +189,7 @@
   width: min(100%, 28rem); max-height: min(70dvh, 30rem);
 }
 .support-site { padding-bottom: max(2rem, env(safe-area-inset-bottom)); }
-:root[data-theme="night"] .cup-cover :focus-visible { outline-color: #1e2a44; }
+:root[data-theme="night"] .cup-cover :focus-visible { outline-color: #35173F; }
 @media (max-width: 760px) {
   .cup-nav { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, max-content); gap: .55rem; }
   .cup-nav > :nth-child(even) { justify-self: end; max-width: min(48vw, 15rem); }

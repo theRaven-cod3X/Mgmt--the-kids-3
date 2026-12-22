@@ -1,5 +1,5 @@
 // Public reading puzzles. Only the server can decide whether a particular edition is available.
-import { plain, setLanguage } from './i18n.js';
+import { plain, setLanguage } from './speak.js';
 import { BOOK_WORDS } from './book-words.js';
 import { LANGUAGES, LANGUAGE_GROUPS, RTL_LANGUAGES } from './config.js';
 

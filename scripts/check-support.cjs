@@ -81,10 +81,12 @@ async function support(page, base, requests) {
   assert.deepEqual(await page.evaluate(() => window.testCopies),
     ['https://gameoflife.digital/support.html', 'https://gameoflife.digital/']);
   await part('#cup-language').selectOption('sk');
+  await page.locator('html[lang=sk]').waitFor(); // the language arrives first
   await part('.pool-status').waitFor();
   assert.equal(await part('.cup-heading h1:visible').textContent(), 'Pozvi Pipa na kávu');
   assert.equal(await part('.views [data-slow="1"]').getAttribute('href'), '?slow=1&lang=sk');
   await part('#cup-language').selectOption('ar');
+  await page.locator('html[lang=ar]').waitFor();
   await part('.pool-status').waitFor();
   assert.equal(await part('html').getAttribute('dir'), 'rtl');
   const bank = page.waitForResponse(r => r.url().endsWith('/api/pip/openbank'));

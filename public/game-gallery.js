@@ -1,5 +1,5 @@
 import { el } from './elements.js';
-import { t, plain } from './i18n.js';
+import { t, plain } from './speak.js';
 import { store } from './store.js';
 import { api } from './api.js';
 import { gameGroups, publicNumber, savedFriends } from './gallery-order.js';

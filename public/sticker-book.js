@@ -1,7 +1,7 @@
 // The stamps and their matching cards are one local collection. Updating a
 // sticker never replaces the controls, so focus survives a late book update.
 import { el } from './elements.js';
-import { t } from './i18n.js';
+import { t } from './speak.js';
 import { STATIONS, stationWords, phaseOf } from './stations.js';
 import { STATION } from './season.js';
 

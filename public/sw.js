@@ -2,13 +2,13 @@
 // reports, API calls and unfamiliar URLs never use this worker's Cache Storage.
 /// <reference path="./types.d.ts" />
 const scope = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
-const CACHE = 'violet-night-v75';
+const CACHE = 'violet-night-v80';
 const SHELL = [
   // The real first screen of each game on the shelf cards.
   'game-stars.webp', 'game-rocket.webp', 'game-flight.webp', 'game-ai.webp', 'game-music.webp', 'game-family.webp', 'game-pairs.webp', 'game-falling.webp', 'game-beat.webp', 'game-mail.webp', 'game-comet.webp', 'game-seed.webp', 'game-flappy.webp', 'game-zodiac.webp',
   './', 'index.html', 'boot.css', 'boot.js', 'arrival.js', 'ask-pip.js', 'ask-pip.css',
   'support.html', 'support-page.js', 'support.js', 'support-words.js', 'support-costs.js', 'support-data.js', 'support-gifts.js', 'support.css', 'coffee.svg',
-  'journey.js', 'page-turn.js', 'reader.js', 'reader.css', 'elements.js', 'language-options.js', 'language-icons.js', 'language-picker.js', 'languages.css', 'styles.css', 'welcome.css', 'practice.css', 'practice.js', 'practice-page.css', 'practice-page.js', 'explainer.js', 'dock.js', 'dock.css',
+  'journey.js', 'page-turn.js', 'screens.js', 'screens.css', 'reader.js', 'reader.css', 'elements.js', 'language-options.js', 'language-icons.js', 'language-picker.js', 'languages.css', 'styles.css', 'welcome.css', 'practice.css', 'practice.js', 'practice-page.css', 'practice-page.js', 'explainer.js', 'dock.js', 'dock.css',
   'stage.css', 'stage.js', 'ready.css', 'gameplay.css', 'share.js', 'share.css',
   'gallery-order.js', 'game-gallery.js', 'collection.js', 'collection.css', 'world-replay.js',
   'governance.js', 'jury.js', 'jury-view.js', 'jury-art.js', 'jury-card.js', 'jury-appeal.js', 'jury.css',
@@ -18,17 +18,17 @@ const SHELL = [
   'dao-dukat.png', 'pilot.js', 'pilot-data.js', 'pilot.css', 'world-block.js', 'world-export.js', 'world-lab.js', 'council.js', 'council.css',
   'dao-words.js', 'membership.js', 'membership-view.js',
   'scene-games.js', 'scene-games.css', 'scene-lights.js', 'scene-lights.css', 'christmas.js', 'christmas.css', 'scene-flight.js', 'scene-flight.css',
-  'scene-quiz.js', 'scene-quiz.css', 'family-round.js', 'scene-arcade.js', 'scene-arcade.css', 'game-frame.css', 'fredoka.woff2', 'arcade-types.js', 'arcade-words.js',
+  'scene-quiz.js', 'scene-quiz.css', 'family-round.js', 'scene-arcade.js', 'scene-arcade.css', 'game-frame.css', 'fredoka.woff2', 'arcade-types.js',
   'arcade-falling.js', 'arcade-falling.css', 'arcade-beat.js', 'arcade-beat.css', 'arcade-mail.js', 'arcade-mail.css',
   'arcade-comet.js', 'arcade-comet.css', 'arcade-seed.js', 'arcade-seed.css',
-  'scene-extra.js', 'extra-words.js', 'chamber-words.js', 'score-words.js', 'profile-words.js', 'device-totals.js', 'game-scores.js', 'score-book.js', 'score-board.js', 'score-board.css', 'flappy.js', 'flappy.css', 'meteor-run.js', 'flight-result.js',
+  'scene-extra.js', 'device-totals.js', 'game-scores.js', 'score-book.js', 'score-board.js', 'score-board.css', 'flappy.js', 'flappy.css', 'meteor-run.js', 'flight-result.js',
   'zodiac-game.js', 'zodiac-calendar.js', 'zodiac.css',
   'film.js', 'hero-art.js', 'film-art.js', 'film-art.css', 'film.css', 'film-score.js', 'views.js', 'views.css', 'demo.css', 'demo-topics.css', 'flight.svg',
   'app.js', 'app-bridge.js', 'api.js', 'fair-play.js', 'bech32.js', 'book.js', 'config.js', 'faces.js', 'gate.js', 'handle.js',
-  'i18n.js', 'inbox.js', 'security.js', 'life.js', 'nickname.js', 'pip-chat.js', 'pip-the-bot.js', 'pip-proof.js', 'pip-lines.js', 'platform.js',
+  'speak.js', 'spoken.js', 'inbox.js', 'security.js', 'life.js', 'nickname.js', 'pip-chat.js', 'pip-the-bot.js', 'pip-proof.js', 'pip-lines.js', 'platform.js',
   'scenes.js', 'snakes.js', 'sound.js', 'store.js', 'popups.js', 'handbook.js', 'wallet.js', 'wallet-quiz.js', 'zoomboard.js',
-  'invite.js', 'invite-code.js', 'invite-qr.js', 'invite-words.js', 'duel.js', 'duel-words.js', 'people.css', 'qr.js', 'tags.js', 'traits.js', 'reports.js', 'stations.js', 'sticker-book.js', 'season.js', 'codes.html', 'codes.css',
-  'codes.js', 'books.html', 'books.js', 'book-quiz.js', 'dao-book.js', 'book-words.js', 'book-shelf.css', 'pip-help.js', 'pip-help.css', 'wolf.svg', 'community.html', 'community.js',
+  'invite.js', 'invite-code.js', 'invite-qr.js', 'duel.js', 'people.css', 'qr.js', 'tags.js', 'traits.js', 'reports.js', 'stations.js', 'sticker-book.js', 'season.js', 'codes.html', 'codes.css',
+  'codes.js', 'books.html', 'books.js', 'book-quiz.js', 'dao-book.js', 'book-words.js', 'book-shelf.css', 'berkshire.woff2', 'pip-help.js', 'pip-help.css', 'wolf.svg', 'community.html', 'community.js',
   // A first visit may be a deep link (#seats, ?slow=0#rooms). Save both public versions
   // on install so a fragment or private URL never needs to become a cached response.
   'forum.html', 'forum.html?slow=1', 'wiki.html', 'wiki.html?slow=1',
@@ -44,6 +44,8 @@ const SHELL = [
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png',
   'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png',
 ];
+// One language is a big file, so only the ones a visitor has used are kept (public/speak.js fetches them).
+const LANGUAGE = /^\/words-[a-z]{2}\.js$/;
 const files = new Set(SHELL.map(file => file === './' ? '/' : '/' + file));
 
 /** @param {Response} response */
@@ -79,7 +81,7 @@ scope.addEventListener('fetch', event => {
   if (request.method !== 'GET' || url.origin !== scope.location.origin || request.cache === 'no-store' ||
       request.headers?.has('authorization') || request.headers?.has('range')) return;
   const demo = url.pathname === '/forum.html' || url.pathname === '/wiki.html';
-  if (!demo && !files.has(url.pathname)) return;
+  if (!demo && !files.has(url.pathname) && !LANGUAGE.test(url.pathname)) return;
   // Only the two script-free demos have separate HTML bytes for each reading mode.
   const key = url.pathname + (demo && url.searchParams.get('slow') === '1' ? '?slow=1' : '');
   const canonical = request.url === url.origin + key;

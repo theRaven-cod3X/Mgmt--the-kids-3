@@ -1,7 +1,7 @@
 // A fresh visit on the adult origin. No saved players, browser storage or wallet
 // connection on arrival. The server verifies both membership and the current round.
 import { LANGUAGES, RTL_LANGUAGES } from './config.js';
-import { t, setLanguage, language, isAnimal } from './i18n.js';
+import { t, loadLanguage, setLanguage, switchLanguage, language, isAnimal } from './speak.js';
 import { adultVisit } from './gate.js';
 import { roadmapUrl } from './views.js';
 import { SEATS, RULES } from './governance.js';
@@ -131,8 +131,10 @@ function chrome() {
   menu.setAttribute('aria-label',t('Language'));
   for (const [code,name] of Object.entries(LANGUAGES)) if (!isAnimal(code)) menu.add(new Option(name,code));
   menu.value = language();
-  menu.onchange = () => {
-    setLanguage(menu.value);
+  menu.onchange = async () => {
+    const outcome = await switchLanguage(menu.value);
+    if (outcome === 'replaced') return;
+    if (outcome === 'failed') { menu.value = language(); say('That did not work. Try again.'); return; }
     say('');
     render();
     mast.querySelector('select')?.focus();
@@ -321,5 +323,5 @@ window.addEventListener('hashchange',()=>{
   main.focus({preventScroll:true});
 });
 const code = navigator.language.toLowerCase().split('-')[0];
-if (Object.hasOwn(LANGUAGES,code) && !isAnimal(code)) setLanguage(code);
+if (Object.hasOwn(LANGUAGES,code) && !isAnimal(code) && await loadLanguage(code).catch(() => false)) setLanguage(code);
 render();

@@ -1,6 +1,6 @@
 // The only shared memory is this public set of prepared questions and answers. Its IDs cross
 // the chat boundary, never instructions, document paths or text chosen by the model.
-import { inEveryLanguage } from './i18n.js';
+import { inEveryLanguage } from './spoken.js';
 
 export const PIP_FAQ = Object.freeze([
   { id: 'name', question: 'What’s your name?', answer: 'I’m Pip the Bot, an AI from Mars. I’m on my way to Earth!', next: 'beep' },

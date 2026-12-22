@@ -45,8 +45,8 @@ nav.pip-sites {
   box-sizing: border-box;
   width: 100%; min-width: 0; grid-column: 1 / -1;
   container-type: inline-size;
-  background: #192647; color: #f7f7ff;
-  padding: .375rem; border: 1px solid #425372; border-radius: 1.15rem;
+  background: #1C2558; color: #f7f7ff;
+  padding: .375rem; border: 1px solid #434F94; border-radius: 1.15rem;
 }
 nav.pip-sites > a {
   display: flex; align-items: center; justify-content: center; gap: .45em;
@@ -58,15 +58,41 @@ nav.pip-sites > a {
 }
 nav.pip-sites > a svg {
   display: block; flex: none; width: 1.22em; height: 1.22em;
-  stroke: #98ebdf; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; fill: none;
+  stroke: #79E8BE; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; fill: none;
 }
-nav.pip-sites > a:hover { background: #304468; border-color: #9ab0d4; }
-nav.pip-sites > a[aria-current] { color: #162645; background: #ffdd9a; border-color: #ffdd9a; }
+nav.pip-sites > a:hover { background: #28326E; border-color: #9ab0d4; }
+nav.pip-sites > a[aria-current] { color: #14173A; background: #FFCC73; border-color: #FFCC73; }
 nav.pip-sites > a[aria-current] svg { stroke: currentColor; }
 nav.pip-sites > a:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
 @container (width < 24rem) or (30rem <= width < 38rem) {
   nav.pip-sites > a { flex-direction: column; gap: .2em; }
 }
+/* On a phone the six stops are the bar at the bottom of the screen, on every grown-ups' page, as in the game and on Mars.
+   The Raven pages (data-edition) keep them at the top. A page adds --places-bar to whatever it pins to the bottom itself. */
+@media screen and (max-width: 720px) and (min-height: 481px) {
+  body:not([data-edition]):has(nav.pip-sites) {
+    --places-bar: calc(62px + env(safe-area-inset-bottom)); scroll-padding-bottom: var(--places-bar);
+    padding-bottom: calc(var(--places-bar) + 20px);
+  }
+  body:not([data-edition]) nav.pip-sites {
+    position: fixed; z-index: 45; inset: auto 0 0; margin: 0; border-width: 1px 0 0; border-radius: 0;
+    grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px;
+    padding: 4px max(4px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+  }
+  body:not([data-edition]) nav.pip-sites > a { flex-direction: column; gap: 2px; min-height: 53px; padding: 4px 1px; font-size: .8rem; line-height: 1.1; }
+  /* Larger text grows here only as far as the longest name still fits on one line. */
+  :is(html.slow, body:target) nav.pip-sites > a { font-size: clamp(13px, 3.9vw, 16px) !important; line-height: 1.1 !important; overflow-wrap: normal; }
+  body:not([data-edition]) nav.pip-sites > a svg { width: 1.6em; height: 1.6em; }
+}
+/* From one of these pages, or DAO sections, to the next on a phone: the bar stays where it is and the screen above it
+   comes in, one part after the other. All of it takes less than a quarter of a second. */
+@media screen and (max-width: 720px) and (min-height: 481px) and (prefers-reduced-motion: no-preference) {
+  html:not(.slow, .large, .calm) body:not([data-edition], .p-forward, .p-back):has(nav.pip-sites) main > :not(nav.pip-sites, :has(nav.pip-sites)) { animation: pip-page-in .16s cubic-bezier(.22, .8, .26, 1) var(--turn, 75ms) backwards; }
+  main > :nth-child(-n+3) { --turn: 0ms; }
+  main > :nth-child(4) { --turn: 25ms; }
+  main > :nth-child(5) { --turn: 50ms; }
+}
+@keyframes pip-page-in { from { opacity: 0; translate: 0 40px; } }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.slow,.large,.calm) nav.pip-sites > a { transition: background-color .16s, border-color .16s; }
 }

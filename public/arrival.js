@@ -1,7 +1,7 @@
 // The front door never inspects the player list. All three choices work the
 // same way on a shared device, including a return from a handoff.
 import { el } from './elements.js';
-import { t } from './i18n.js';
+import { t } from './speak.js';
 import { AI_NAME, SITES } from './config.js';
 import { PIP_NAME } from './duel.js';
 import { filmArt } from './film-art.js';

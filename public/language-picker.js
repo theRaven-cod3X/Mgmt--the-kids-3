@@ -1,8 +1,9 @@
 // Earth, the shelves and a single language group share one history entry.
 // A visitor who recognises the first suggestion can go straight home.
+import { leave } from './screens.js';
 import { el } from './elements.js';
 import { LANGUAGES, LANGUAGE_GROUPS, LANGUAGES_WANTED, REPO_URL } from './config.js';
-import { t, plain, baseLanguage, language, isAnimal } from './i18n.js';
+import { t, plain, baseLanguage, language, isAnimal } from './speak.js';
 import { preferredLanguages, startup } from './boot.js';
 import { filmArt } from './film-art.js';
 import { handbookText } from './handbook.js';
@@ -153,7 +154,7 @@ export function languagePicker({ firstRun, calm, choose }) {
     dialog.className = 'lingo-dialog';
     dialog.setAttribute('aria-labelledby', 'region-title');
     dialog.setAttribute('aria-describedby', 'region-detail');
-    dialog.addEventListener('close', () => { dialog.remove(); if (opener.isConnected) opener.focus(); }, { once: true });
+    dialog.addEventListener('close', () => { leave(dialog); if (opener.isConnected) opener.focus(); }, { once: true });
     function allow() {
       const codes = regionalLanguages(navigator.language);
       dialog.close();

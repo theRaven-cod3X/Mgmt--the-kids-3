@@ -1,5 +1,6 @@
 // Pip's portable zodiac game. The calendar input lives only in the open picker.
 // Wearing a badge sends two small indices to its owner. Finishing the wheel reports only its score.
+import { leave } from './screens.js';
 import { animalIndex, lunarNewYear, signIndex, validDate } from './zodiac-calendar.js';
 
 /** @typedef {{ animal: number, sign: number | null }} ZodiacBadge */
@@ -90,11 +91,11 @@ export function zodiacCard({ animals, pip, t = english, locale = 'en', current, 
     const modal = el('dialog', 'z-game');
     modal.setAttribute('aria-labelledby', 'z-title');
     const end = () => {
-      if (!modal.isConnected) return;
+      if (!modal.open) return;
       dismiss = () => {};
       window.removeEventListener('pagehide', end);
       modal.close();
-      modal.remove();
+      leave(modal);
     };
     dismiss = end;
     window.addEventListener('pagehide', end);

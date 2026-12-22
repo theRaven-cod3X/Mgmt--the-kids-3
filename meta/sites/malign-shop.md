@@ -26,7 +26,8 @@ The youth shops offer idea boxes only. Children and teenagers never see payment 
 - `playground/book-covers.webp` holds the real first page of all 33 free books (the 32 languages of *The Little Book of Pip* and *Pip for Cats and Dogs*), rendered from the published PDFs that match `tools/library/published.json`. It is one shared file on every playground host. `.cover-EN`, `.cover-SK`, … and `.cover-PETS` in `playground.css` pick a cover.
 - The youth idea boxes open with two cards: draw an idea (this year's animal sticker) and read Pip's little book (free, on malign.me). No prices, no adult links.
 - The door (`shop.html`) shows the free little books first, then the four paths.
-- The adult catalogue starts with *Free to read now*, then every title shelf by shelf. Each title has one way to read it: a free PDF, inside *The Little Book of Pip*, inside the game, or with its access code on the books page. Only the Little Book of Pip and the DAO book have their real covers in the repository; the other 13 titles show a plain typeset cover until the owner supplies cover art.
+- The adult catalogue shows every title as a cover on its shelf. *How to read* filters them: a free PDF, inside another book, or with an access code on the books page. The chosen title opens in a card beside the shelves; on a phone it slides in as a whole screen with Back and Next. Only the Little Book of Pip and the DAO book have real covers; the others show their title over a pattern of living cells grown from the title's key.
+- These pages wear the Raven look (`rv` on `<body>`): one bar with the same places in the same order (Mars, Play, Shop, Books, Music, More), Berkshire Swash titles (`playground/berkshire.woff2`, SIL OFL, on the server's file list), and a sky of gliders over stepped hills. Colours come from the `--rv-*` names in `shell.css`; night, cream (daybreak) and Christmas set only those names.
 
 ## The user journey
 

@@ -1,22 +1,30 @@
 // Always paint the destination synchronously. A transition belongs to the new
 // page only, so the browser never needs a picture of the previous player's screen.
 const questions = new Set(['new', 'human', 'pin', 'matters', 'wallet', 'you']);
+const boards = new Set(['play', 'practice']);
 const stories = new Set(['credits', 'finale', 'friends']);
 
 /** @typedef {'back'|'forward'|'jump'} Heading */
 
-/** @param {string} from @param {string} to @param {Heading} direction @param {boolean} rtl */
-export function pageMotion(from, to, direction, rtl) {
+/** `across` is the width of a phone's screen: there the next page comes in from the edge, over the whole width. On a
+ * larger screen it is 0 and a page settles in place.
+ * @param {string} from @param {string} to @param {Heading} direction @param {boolean} rtl @param {number} [across] */
+export function pageMotion(from, to, direction, rtl, across = 0) {
   // Lock, age redirection and the safety of a shared screen come first.
   if (!from || !to || to === 'pip' || from === 'pip' || to === 'pin' || to === 'who') return null;
-  if (to === 'home') return { x: 0, y: 0, duration: 135 };
   const sign = (direction === 'back') !== rtl ? -1 : 1;
+  // A result takes the place of its own board, and the menu names a page rather than a side: those fade.
+  const another = from !== to || to === 'manual' || questions.has(to); // the next page of the book, the next question
+  if (across && another && direction !== 'jump' && !(boards.has(from) && boards.has(to))) {
+    return { x: across * sign, y: 0, duration: 235 };
+  }
+  if (to === 'home') return { x: 0, y: 0, duration: 135 };
   if (stories.has(to)) return { x: 0, y: 7 * (direction === 'back' ? -1 : 1), duration: 215 };
   if (direction === 'jump') return { x: 0, y: 0, duration: 135 };
   if (to === 'manual') return { x: 18 * sign, y: 0, duration: 190 };
   if (questions.has(to)) return { x: 10 * sign, y: 0, duration: 165 };
   // Keep the board under the pointer when the prediction becomes a result.
-  if (to === 'play' || to === 'practice') return { x: 0, y: 0, duration: 125 };
+  if (boards.has(to)) return { x: 0, y: 0, duration: 125 };
   return { x: 0, y: direction === 'back' ? -5 : 5, duration: 165 };
 }
 
@@ -49,12 +57,13 @@ export function pageTurns(view, route, allowed) {
     try { draw(); } finally { drawing = false; }
     const page = view.firstElementChild;
     if (!page?.animate || !allowed() || view.inert || view.closest('[inert]')) return;
-    const motion = pageMotion(from, route(), dir, view.ownerDocument.dir === 'rtl');
+    const across = view.clientWidth <= 720 ? view.clientWidth : 0;
+    const motion = pageMotion(from, route(), dir, view.ownerDocument.dir === 'rtl', across);
     if (!motion) return;
     // Opacity alone for a returned scroll position, a form field or a floating control.
     const stationary = view.scrollTop > 0 || page.querySelector('input:focus, textarea:focus, dialog[open]') ||
       (!motion.x && !motion.y);
-    const start = stationary ? { opacity: .5 } :
+    const start = stationary ? { opacity: .5 } : Math.abs(motion.x) === across ? { opacity: 1, transform: `translate(${motion.x}px,0)` } :
       { opacity: .38, transform: `translate(${motion.x * 1.6}px,${motion.y * 1.6}px) scale(.995)` };
     const end = stationary ? { opacity: 1 } : { opacity: 1, transform: 'none' };
     const animation = page.animate([start, end], {

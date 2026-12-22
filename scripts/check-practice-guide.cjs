@@ -52,8 +52,8 @@ async function phone(page) {
   await games.press('Enter');
   const sheet = page.locator('.games-sheet[open]'), rows = sheet.locator('.gs-row');
   await sheet.waitFor();
-  // The Game of Life, practice, all fourteen games, the flight to Earth and the twelve stations.
-  const total = 2 + 14 + 2;
+  // The Game of Life, all fourteen games, the flight to Earth and the twelve stations.
+  const total = 1 + 14 + 2;
   assert.equal(await rows.count(), total);
   await page.keyboard.press('Tab');
   assert.ok(await hasFocus(sheet.locator('.gs-close')));

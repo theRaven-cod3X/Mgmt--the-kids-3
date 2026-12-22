@@ -4,19 +4,12 @@ import { setupViews } from './views.js';
 
 const bar = document.querySelector('.p-bar');
 const menu = document.querySelector('details.demo-more');
-const activation = window.navigation?.activation;
-const previous = activation?.navigationType === 'push' && activation.from?.url;
-const from = previous ? new URL(previous) : null;
-
-/** @param {string} selector */
-function adjacent(selector) {
-  const link = bar?.querySelector(selector);
-  return link instanceof HTMLAnchorElement && from?.origin === location.origin && from.pathname === link.pathname;
-}
-
-const arrives = adjacent('.p-prev') ? 'p-forward' : adjacent('.p-next') ? 'p-back' : null;
+// A page sent without a referrer cannot see where its reader came from, so the bar names the direction in the link's
+// fragment. The next page takes it off the address again at once, and nothing is stored.
+const arrives = location.hash === '#next' ? 'p-forward' : location.hash === '#previous' ? 'p-back' : null;
+if (arrives) history.replaceState(null, '', location.pathname + location.search);
 setupViews(!arrives);
-if (arrives && !document.hidden && !location.hash) document.body.classList.add(arrives);
+if (arrives && !document.hidden) document.body.classList.add(arrives);
 addEventListener('pagehide', () => document.body.classList.remove('p-forward', 'p-back'));
 
 if (menu instanceof HTMLDetailsElement) {
@@ -29,6 +22,16 @@ if (menu instanceof HTMLDetailsElement) {
     if (event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
   });
 }
+
+document.addEventListener('click', event => {
+  if (event.defaultPrevented || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const link = event.target instanceof Element ? event.target.closest('.p-bar a:is(.p-next, .p-prev)') : null;
+  if (!(link instanceof HTMLAnchorElement) || link.origin !== location.origin) return;
+  event.preventDefault();
+  const to = new URL(link.href);
+  to.hash = link.classList.contains('p-next') ? 'next' : 'previous';
+  location.assign(to);
+});
 
 if (bar) {
   const reading = () => !document.querySelector('dialog[open], details[open]');

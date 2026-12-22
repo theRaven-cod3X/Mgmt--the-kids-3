@@ -4,7 +4,7 @@
 // made on this device, and stays on this device. Stickers are worth nothing, never expire, and never ask anyone to
 // come back: no streaks, no timers, no rewards. The book is in the adults' game only.
 // Also here: the season, as one translated line (seasonWords), the same in English as season.js's seasonLine().
-import { t } from './i18n.js';
+import { t } from './speak.js';
 import { STATION, yearOf } from './season.js';
 
 /** @typedef {import('./traits.js').Facts} Facts */

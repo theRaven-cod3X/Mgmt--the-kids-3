@@ -133,16 +133,16 @@ Rules to hold in every design (from `ai/RULES.md` and `AGENTS.md`):
 
 | Token | Day | Night | Meaning |
 | --- | --- | --- | --- |
-| marble | `#FBF6EA` | `#0F1B3D` | Page |
-| sand | `#EFE6D2` | `#22305C` | Panels, empty cells |
-| ink | `#1E2A44` | `#F4F1E6` | Text, outlines |
-| soft | `#46506A` | `#C9D1E6` | Secondary text |
-| sea | `#1F5FA8` | `#8DB9E6` | Links, focus ring |
-| gold | `#E39B1C` | `#F3B552` | Highlights, the view switch button |
-| go | `#1F7A45` (edge `#14532F`) | `#6FD49A` | Continue, good |
-| busy | `#A35400` | `#F3B552` | In progress, neutral |
+| marble | `#FFF6E6` | `#131A45` | Page |
+| sand | `#FFE9CC` | `#28326E` | Panels, empty cells |
+| ink | `#35173F` | `#F4F1FF` | Text, outlines |
+| soft | `#634A62` | `#C6CDF0` | Secondary text |
+| sea | `#8A2F5C` | `#C3B1FF` | Links, focus ring |
+| gold | `#E39B1C` | `#FFCC73` | Highlights, the view switch button |
+| go | `#1F7A45` (edge `#14532F`) | `#79E8BE` | Continue, good |
+| busy | `#A35400` | `#FFCC73` | In progress, neutral |
 | wine / clay | `#7A1F3D` (edge `#4A0E22`), clay `#B5462F` | `#F08A72` | Cancel, end, leave |
-| Mars sky | `#0F1B3D` to `#17254D` | | The crossroads is always night |
+| Mars sky | `#131A45` to `#1C2558` | | The crossroads is always night |
 
 **The owner's button language (14 Dec):** continue is a **bold solid green**; cancel, end or leave is a **wine
 background, dark red border, white text**. Green means continue or good, orange in progress or neutral, red cancel or

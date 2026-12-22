@@ -69,7 +69,7 @@
 }
 .sq-seat.received .sq-picture::before {
   content: '✓' / ''; position: absolute; inset-inline-end: -.25em; top: -.25em;
-  border-radius: 50%; width: 1.3em; line-height: 1.3; color: #172044; background: #a4f0ce;
+  border-radius: 50%; width: 1.3em; line-height: 1.3; color: #171D44; background: #a4f0ce;
 }
 .scene-quiz .sq-notice { margin: 0; color: #ffe2a1; font-size: .94em; }
 .scene-quiz .sq-gifts { padding: 0; margin: 0; list-style: none; display: grid; gap: 5px; }
@@ -98,5 +98,5 @@
 /* Who the questions are for: grown-ups (work and AI) or kids (games and playing fair). */
 .sq-audience { display: flex; justify-content: center; gap: 6px; padding: 4px; margin-inline: auto; border-radius: 999px; background: #0c0c2899; border: 1px solid #8383b8; width: fit-content; }
 .sq-for { font: inherit; font-weight: 750; font-size: .9em; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent; color: #fff3d3; cursor: pointer; }
-.sq-for[aria-pressed="true"] { background: #fff3d3; color: #18234a; }
+.sq-for[aria-pressed="true"] { background: #fff3d3; color: #181F4A; }
 .sq-for:focus-visible { outline: 3px solid #ffd27a; outline-offset: 2px; }

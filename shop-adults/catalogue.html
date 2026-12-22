@@ -6,38 +6,45 @@
 <title>Pip’s bookshop</title>
 <meta name="description" content="The book collection and print guide for adults.">
 <meta name="author" content="R.P.T.P">
-<meta name="theme-color" content="#F4F1E6">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PIP the Bot LLM">
+<meta property="og:title" content="Pip’s bookshop">
+<meta property="og:description" content="The book collection and print guide for adults.">
+<meta property="og:url" content="https://shop.gameoflife.digital/">
+<meta property="og:image" content="https://gameoflife.digital/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pip’s little spaceship over a town at night, beside a big green Play button">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://gameoflife.digital/og.jpg">
+<meta name="theme-color" content="#0F1B3D">
 <link rel="stylesheet" href="playground.css">
 <link rel="stylesheet" href="shell.css">
 <link rel="stylesheet" href="pip-help.css">
+<link rel="stylesheet" href="night.css">
 <link rel="icon" href="wolf.svg" type="image/svg+xml">
 </head>
-<body class="shop bookshop">
+<body class="shop bookshop rv vn-night">
 <main class="page">
-  <header class="top">
-    <div class="pip" id="pip"></div>
-    <h1>Pip’s bookshop</h1>
-    <p class="vn-note"><span>Pip the Bot is here to help.</span></p>
+  <header class="library-head">
+    <div>
+      <h1>Pip’s bookshop</h1>
+      <p class="says" id="says">Every title, with a cover, a few words and one clear way to read it. A reading room for adults, 18 and over.</p>
+    </div>
+    <a class="quiet-link" href="https://gameoflife.digital/books.html"><svg class="rv-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 4v15q5-1 10 2 5-3 10-2V4q-5-1-10 2v15"/></svg><span>The book collection</span></a>
   </header>
-  <p class="says" id="says">Every title, with a cover, a few words and one clear way to read it. A reading room for adults, 18 and over.</p>
-  <p class="entrance"><a class="btn go" href="#free-title">Free to read now</a> <a class="btn" href="#grown-title">All the books</a></p>
-  <section id="free-now" aria-labelledby="free-title">
-    <h2 id="free-title">Free to read now</h2>
-    <p>No account and no wallet. Open one and start reading.</p>
-    <ul class="book-list free-list" id="free-list"></ul>
+  <fieldset class="way-filter" id="way-filter"><legend>How to read</legend></fieldset>
+  <div class="library">
+    <div id="book-list"></div>
+    <aside class="open-book" id="open-book" aria-label="How to read"></aside>
+  </div>
+  <section aria-labelledby="print-title">
+    <div class="section-head"><h2 id="print-title">Print qualities</h2><p>Buying is not open yet. When it opens, it will be here, for adults only.</p></div>
+    <ul class="print-levels" id="level-list"></ul>
+    <p class="soft">Each printed copy carries a QR code. Its print quality sets the price.</p>
+    <p class="soft" id="signed-line"></p>
   </section>
-  <section id="grown-shelf" aria-labelledby="grown-title">
-    <h2 id="grown-title">All the books</h2>
-    <p>Shelf by shelf. Each title also has its own page in <a href="https://gameoflife.digital/books.html">the book collection</a>.</p>
-    <p class="soft shelf-note">Buying is not open yet. When it opens, it will be here, for adults only.</p>
-    <ul class="book-list shelves" id="book-list"></ul>
-    <details class="toy-guide" id="print-title" hidden>
-      <summary>Print qualities</summary>
-      <p>Each printed copy carries a QR code. Its print quality sets the price.</p>
-      <ul class="level-list" id="level-list"></ul>
-      <p class="soft" id="signed-line"></p>
-    </details>
-  </section>
+  <p class="vn-note">Pip the Bot is here to help.</p>
   <p class="season" id="season"></p>
   <nav class="map" aria-label="Pip's places">
     <a href="https://malign.io">Mars</a>
@@ -47,6 +54,7 @@
     <a href="https://gameoflife.digital/books.html">Books</a>
     <a href="https://gameoflife.digital/community.html">Community</a>
     <a href="https://gameoflife.digital">Game</a>
+    <a href="https://gameoflife.digital/dao.html">DAO</a>
     <a href="https://raven.gameoflife.digital/" rel="noreferrer">Raven map</a>
     <a href="https://raven.gameoflife.digital/roadmap.html" rel="noreferrer">Roadmap</a>
     <a href="https://raven.gameoflife.digital/author.html" rel="noreferrer">Author</a>

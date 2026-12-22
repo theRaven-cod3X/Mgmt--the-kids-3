@@ -2,7 +2,7 @@
 // name or device identifier in this module and no conversation state on disk.
 import { api } from './api.js';
 import { isAdult, reusableSession } from './gate.js';
-import { language, t } from './i18n.js';
+import { language, t } from './speak.js';
 import { needsCare, rudeText } from './nickname.js';
 import { pipAnswer, pipTopic, preparedQuestion, similarQuestion, PIP_CARE, PIP_RETHINK, PIP_UNKIND } from './pip-chat.js';
 import { seasonWords } from './stations.js';

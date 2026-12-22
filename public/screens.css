@@ -1,0 +1,72 @@
+/* Whole screens on a phone. A game, a dedication, a review or a list opens as the next screen of the phone, not as
+   a window over the page: edge to edge, inside the notch and the home bar, sliding in from the side (or up from the
+   menu it came from) and sliding away again. Larger screens keep their windows. The page behind stays where it was.
+   screens.js takes a screen off the page once it has left. Loaded last, so the windows' own rules come first. */
+@media (max-width: 720px), (max-height: 480px) {
+  :root dialog:is(.scene-game, .flappy, .z-game, .hero-reader, .share-review, .rank-confirm, .lingo-dialog, .language-overlay, .games-sheet) {
+    --edge-top: max(12px, env(safe-area-inset-top)); --edge-bottom: max(12px, env(safe-area-inset-bottom));
+    --edge-left: max(14px, env(safe-area-inset-left)); --edge-right: max(14px, env(safe-area-inset-right));
+    box-sizing: border-box; position: fixed; inset: 0; margin: 0; border: 0; border-radius: 0; box-shadow: none;
+    inline-size: 100%; max-inline-size: none; block-size: 100vh; block-size: 100dvh; max-block-size: none;
+    padding: var(--edge-top) var(--edge-right) var(--edge-bottom) var(--edge-left);
+  }
+  :root dialog.games-sheet { padding: 0; }
+  .games-sheet .gs-inner { max-block-size: none; block-size: 100%; box-sizing: border-box; padding: var(--edge-top) var(--edge-right) 0 var(--edge-left); }
+  .games-sheet .gs-grip { display: none; }
+  .games-sheet .gs-list { padding-block-end: var(--edge-bottom); align-content: start; }
+  /* A question that wants one answer sits in the middle of its screen. */
+  dialog:is(.share-review, .rank-confirm, .lingo-dialog)[open] { display: grid; align-content: safe center; }
+}
+/* Sideways, a game's own two-column frame keeps its columns and takes the full width. */
+@media (orientation: landscape) and (max-height: 480px) { :root:root:root dialog.scene-game { inline-size: 100%; } }
+/* Held upright, a screen fills from the top: its title first, the game in the space that is left, and the buttons
+   at the bottom, under the thumb. */
+@media (max-width: 720px) and (min-height: 481px) {
+  dialog:is(.scene-game, .flappy, .z-game, .hero-reader)[open] { display: flex; flex-direction: column; }
+  dialog:is(.scene-game, .flappy, .z-game, .hero-reader) > * { flex: none; }
+  .scene-game > .scene-board { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); align-content: safe center; }
+  .scene-game > .scene-buttons { position: sticky; inset-block-end: 0; z-index: 2; }
+  .scene-game .lm-stars { height: clamp(240px, 46dvh, 460px); }
+  .scene-game .extra-sky { min-height: clamp(9em, 34dvh, 20em); }
+  .z-game > .z-sky { margin-block-start: auto; }
+  .z-game > .z-panel { margin-block-end: auto; }
+  .flappy > .flappy-buttons { margin-block-start: auto; padding-block-start: 14px; }
+  .flappy > .flappy-sky { margin-block: auto; }
+  .hero-reader > .hero-page { flex: 1 0 auto; display: grid; justify-items: center; align-content: safe center; }
+}
+
+/* The slide. The game's own calm mode, Bigger and slower and the system's reduced motion all open at once. */
+@media (max-width: 720px) and (prefers-reduced-motion: no-preference), (max-height: 480px) and (prefers-reduced-motion: no-preference) {
+  :root:not(.calm, .slow) dialog:is(.scene-game, .flappy, .z-game, .hero-reader, .share-review, .rank-confirm, .lingo-dialog, .language-overlay, .games-sheet) {
+    --from: 100% 0; animation: none; opacity: 1; translate: var(--from);
+    transition: translate .24s cubic-bezier(.22, .8, .26, 1), overlay .24s allow-discrete, display .24s allow-discrete;
+  }
+  :root[dir="rtl"]:not(.calm, .slow) dialog:is(.scene-game, .flappy, .z-game, .hero-reader, .share-review, .rank-confirm, .lingo-dialog, .language-overlay) { --from: -100% 0; }
+  /* The list of games comes up from the menu that opens it. */
+  :root:not(.calm, .slow) dialog.games-sheet { --from: 0 100%; }
+  :root:not(.calm, .slow) dialog:is(.scene-game, .flappy, .z-game, .hero-reader, .share-review, .rank-confirm, .lingo-dialog, .language-overlay, .games-sheet)[open] { translate: 0 0; }
+  @starting-style {
+    :root:not(.calm, .slow) dialog:is(.scene-game, .flappy, .z-game, .hero-reader, .share-review, .rank-confirm, .lingo-dialog, .language-overlay, .games-sheet)[open] { translate: var(--from); opacity: 1; }
+  }
+}
+
+/* The menu is a screen of its own too. It was a tall sheet with a strip of the page left above it. */
+@media (max-width: 720px) {
+  .page #nav { block-size: 100vh; block-size: 100dvh; max-height: none; border: 0; border-radius: 0; box-shadow: none; padding-block-start: env(safe-area-inset-top); }
+}
+@media (max-width: 720px) and (prefers-reduced-motion: no-preference) {
+  :root:not(.calm, .slow) .page #nav:not(.open) { transform: translateY(100%); }
+  :root:not(.calm, .slow) .page #nav { transition: opacity .12s ease, transform .24s cubic-bezier(.22, .8, .26, 1), visibility 0s linear .24s; }
+  :root:not(.calm, .slow) .page #nav.open { transition-delay: 0s; }
+}
+
+/* A page of the book, or a question, fills the phone too: the paper reaches down to the bar, and the answers share the
+   space that was empty under them, up to a comfortable size. */
+@media (max-width: 720px) and (min-height: 641px) {
+  #view .column.reader { padding-bottom: 1.4rem; }
+  #view .column.reader > .book-page { flex: 1 0 auto; }
+  #view .column.step > .picks.tiles { flex: 0 1 auto; grid-auto-rows: minmax(clamp(120px, 21dvh, 200px), auto); }
+  #view .column.step > .picks.tiles .pick { align-content: center; }
+  #view .column.step > .picks.tiles .pick-art { inline-size: clamp(64px, 11dvh, 104px); block-size: auto; aspect-ratio: 1; }
+  #view .column.step > .picks.tiles .pick-art > :is(svg, img) { inline-size: 100%; block-size: 100%; }
+}

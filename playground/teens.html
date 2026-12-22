@@ -17,7 +17,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://malign.tech/og-teens.jpg">
 <meta name="author" content="R.P.T.P">
-<meta name="theme-color" content="#F4F1E6">
+<meta name="theme-color" content="#131A45">
+<link rel="canonical" href="https://malign.tech">
 <link rel="stylesheet" href="playground.css">
 <link rel="stylesheet" href="shell.css">
 <link rel="stylesheet" href="pip-help.css">
@@ -25,7 +26,7 @@
 <link rel="stylesheet" href="night.css">
 <link rel="icon" href="wolf.svg" type="image/svg+xml">
 </head>
-<body class="teens vn-night">
+<body class="teens vn-night rv">
 <main class="page play-page">
   <div class="play-intro tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:items-center tw:lg:gap-8">
     <header class="top">
@@ -91,9 +92,16 @@
         <button class="btn cancel" id="clear" type="button">Clear</button>
       </div>
       <label class="speed">Speed <input id="speed" type="range" min="1" max="5" value="3" step="1"></label>
+      <div class="board-after">
+        <p class="world-fact" id="world-fact" role="status"></p>
+        <button class="btn" id="rewind" type="button" data-tip="Go back to the board as you made it" hidden>Back to my start</button>
+      </div>
     </section>
     <section>
-      <h2 id="predict-title"><span aria-hidden="true">🔮</span> Predict: make a prophecy</h2>
+      <div class="toy-row">
+        <h2 id="predict-title"><span aria-hidden="true">🔮</span> Predict: make a prophecy</h2>
+        <button type="button" class="toy-stop" data-jump="board" hidden>↑ Board</button>
+      </div>
       <p>Draw a start, or pick a pattern. Then say how it ends. This is the game Pip plays with adults.</p>
       <div class="controls tw:grid tw:grid-cols-2 tw:gap-3">
         <button class="btn" id="lives" type="button">Life goes on</button>
@@ -110,6 +118,7 @@
       <!-- The puzzles come right under the board: pick a station, read its riddle, make the shape, check it. -->
       <h2 id="stations-title"><span aria-hidden="true">🧩</span> Twelve challenges</h2>
       <p class="season" id="season"></p>
+      <p class="pip-puzzle"><button type="button" class="toy-stop" id="pip-puzzle" data-tip="Open the puzzle at Pip’s station" hidden>Try Pip’s puzzle</button></p>
       <p>Twelve stations on Pip’s way from Mars to Earth, one for each animal of the zodiac, and a puzzle waits at each. Pick a station, make its shape on the board, and check it. The rules decide, and every puzzle you solve helps him land.</p>
       <ol class="stations tw:grid tw:grid-cols-2 tw:sm:grid-cols-3 tw:gap-2" id="stations" aria-labelledby="stations-title"></ol>
       <p class="soft">Your stamps stay only until you close the page. Nothing is kept.</p>
@@ -119,10 +128,11 @@
         <p class="goal-task" id="goal-task"></p>
         <details class="goal-hint"><summary>A hint</summary><p id="goal-hint"></p></details>
         <div class="controls tw:grid tw:grid-cols-2 tw:gap-3">
-          <button type="button" class="btn go" data-jump="board" hidden>Try on board</button>
+          <button type="button" class="btn go" id="goal-try" data-jump="board" hidden>Try on board</button>
           <button class="btn check" id="check" type="button">Check my board</button>
         </div>
         <p class="verdict" id="goal-said" role="status"></p>
+        <button class="btn go" id="next-puzzle" type="button" data-tip="Go to the next puzzle you have not solved" hidden>Next puzzle</button>
       </div>
     </section>
     <section>

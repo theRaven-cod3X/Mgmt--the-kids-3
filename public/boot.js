@@ -79,6 +79,8 @@ function start() {
   retry.hidden = true;
   // Offer a way out on a slow connection without pretending a slow download has failed.
   const timeout = setTimeout(() => { retry.hidden = false; }, 10000);
+  // Fetch the visitor's language next to the game. app.js waits for it and reports a failure.
+  if (code !== 'en') import('./words-' + code + '.js').catch(() => {});
   import('./app.js').then(() => {
     clearTimeout(timeout);
     const focused = document.activeElement === retry;

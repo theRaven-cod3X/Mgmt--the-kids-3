@@ -1,6 +1,6 @@
 // The wallet, profile and sharing controls have no role in the exercise.
 import { el } from './elements.js';
-import { plain, t } from './i18n.js';
+import { plain, t } from './speak.js';
 import { handbookText } from './handbook.js';
 import { RULES, juryThreshold } from './governance.js';
 import { checkLinks } from './jury.js';

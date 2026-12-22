@@ -97,3 +97,15 @@ test('Pip the Bot may mention the season: in his own words, and told about it wh
   assert.ok(prompt.includes(seasonLine()), 'the chat is told the season');
   assert.match(prompt, /never a prediction/);
 });
+
+test('the workshop says what a board does: gone, still, looping, flying, or nothing while it still changes', async () => {
+  const { worldFact } = await import('../playground/stations.js');
+  const { SHAPES, stamp } = await import('../playground/life-toy.js');
+  const fact = (/** @type {string} */ key) => worldFact(stamp(Array(256).fill(0), 16, SHAPES[key].cells), 16);
+  assert.equal(worldFact(Array(256).fill(0), 16), 'Everything died out.');
+  assert.equal(fact('block'), 'A still life: it will not change again.');
+  assert.equal(fact('blinker'), 'A loop: it repeats. Generations in one round: 2.');
+  assert.equal(fact('pulsar'), 'A loop: it repeats. Generations in one round: 3.');
+  assert.equal(fact('glider'), 'It flies: the same shape again after 4 generations, somewhere else.');
+  assert.equal(fact('rpent'), '');
+});

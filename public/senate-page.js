@@ -4,7 +4,7 @@
 import { preferredLanguages } from './boot.js';
 import { LANGUAGES, RTL_LANGUAGES } from './config.js';
 import { el } from './elements.js';
-import { baseLanguage, isAnimal, plain, setLanguage } from './i18n.js';
+import { baseLanguage, isAnimal, loadLanguage, plain, setLanguage, switchLanguage } from './speak.js';
 import { SENATE_WORDS, senateParts, senatorParts } from './senate.js';
 import { applyReadingView } from './views.js';
 
@@ -51,9 +51,8 @@ if (main && picker instanceof HTMLSelectElement) {
   picker.setAttribute('aria-label', 'Language');
   picker.closest('label')?.removeAttribute('hidden');
 
-  /** @param {string} code @param {boolean} redraw */
-  const show = (code, redraw) => {
-    setLanguage(code);
+  /** @param {boolean} redraw */
+  const show = (redraw) => {
     const lang = baseLanguage();
     picker.value = lang;
     document.documentElement.lang = lang;
@@ -78,10 +77,15 @@ if (main && picker instanceof HTMLSelectElement) {
     translateMenus();
     applyReadingView();
   };
+  // The page is already readable in English, so a language that cannot be fetched leaves it as it is.
+  await loadLanguage(first).catch(() => false);
   setLanguage(first);
-  show(baseLanguage(), baseLanguage() !== 'en');
-  picker.addEventListener('change', () => {
-    show(picker.value, true);
+  show(baseLanguage() !== 'en');
+  picker.addEventListener('change', async () => {
+    const outcome = await switchLanguage(picker.value);
+    if (outcome === 'replaced') return;
+    if (outcome === 'failed') { picker.value = baseLanguage(); return; }
+    show(true);
     const here = new URL(location.href);
     here.searchParams.set('lang', baseLanguage());
     history.replaceState(history.state, '', here);

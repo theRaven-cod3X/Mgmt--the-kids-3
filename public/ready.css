@@ -151,7 +151,7 @@
   min-height: 48px; min-width: 0; padding: 9px; white-space: normal; font-size: 1rem;
   justify-content: center; border-radius: 14px; line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere;
 }
-#view.view-leaderboard .kicker { font: 800 clamp(1.7rem,3vw,2.4rem)/1.15 system-ui,sans-serif; text-transform: none; letter-spacing: -.02em; color: var(--ink); }
+#view.view-leaderboard .kicker { font: 400 clamp(1.7rem,3vw,2.4rem)/1.15 var(--title); text-transform: none; letter-spacing: 0; color: var(--ink); }
 .view-leaderboard .switch-body { display: grid; grid-template-columns: minmax(0,1fr); gap: 1rem; }
 .view-leaderboard .switch-body h2.section { margin-top: .5rem; font-size: clamp(1.35rem,2.7vw,1.8rem); line-height: 1.2; text-wrap: balance; }
 .view-leaderboard .switch-body .soft { max-width: 46rem; }

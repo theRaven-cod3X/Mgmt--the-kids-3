@@ -1,7 +1,7 @@
 // The practice page: one long page that teaches the game, lets a visitor try it, and shows every game Pip has.
 // Order: the short film, How to play (open), Try it now, Play for real, Scared of AI or aligned?, all of
 // Pip's games (each with its own How to play), then Pip's other places. Nothing on it is kept or sent.
-import { t } from './i18n.js';
+import { t } from './speak.js';
 import { SITES } from './config.js';
 import { mountExplainer } from './explainer.js';
 import { sceneGames, gameBadge, openSceneGame } from './scene-games.js';
@@ -17,7 +17,7 @@ export function gameRules() {
     rocket: t('Build the rocket from the bottom up.'),
     flight: t('Choose a clear path to Earth.'),
     ai: t('Answer Pip’s three questions about people and AI. Every answer gets a reply from Pip.'),
-    music: t('Watch the windows, then repeat the tune.'),
+    music: t('Watch the windows. Tap or press 1–4 to repeat the tune.'),
     family: t('Give and receive one heart each.'),
     pairs: t('Find three matching pairs.'),
   };

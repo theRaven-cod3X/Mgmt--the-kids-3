@@ -33,7 +33,8 @@ if (typeof document !== 'undefined' && document.getElementById('tap')) {
   const slow = $('tap-slow'), soundButton = $('tap-sound'), next = $('tap-next'), beats = [...$('tap-beats').children];
   const tune = /** @type {HTMLSelectElement} */ ($('signal-tune'));
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  let running = false, slower = false, withSound = false, origin = 0, timers = /** @type {number[]} */ ([]);
+  const free = $('tap-free');
+  let running = false, slower = false, withSound = false, ownPace = false, origin = 0, timers = /** @type {number[]} */ ([]);
   /** @type {Set<number>} */
   let matched = new Set();
   /** @type {AudioContext | null} */
@@ -60,15 +61,25 @@ if (typeof document !== 'undefined' && document.getElementById('tap')) {
   }
   function finish() {
     const n = matched.size;
+    if (ownPace) { stop('All four groups, at your own pace. You set the tempo!'); return; }
     stop(n === 4 ? 'All four beats with the heart. Pip is dancing! Replay, try slower, or choose another tune.'
       : n ? `You found ${n} of the 4 heart beats. Replay, or try the slower practice.` : 'The round is over. Try the slower practice, or just watch the heart once and tap the next time.');
   }
   function begin() {
     if (running) { stop('Stopped.'); return; }
     clear();
+    // The tune above and this round never sound together: music.js stops the player.
+    document.dispatchEvent(new Event('pip-round-start'));
     running = true; matched = new Set(); paintBeats();
     start.textContent = 'Stop'; start.dataset.tip = 'Stop the round at once'; start.classList.add('busy');
+    if (ownPace) {
+      heart.classList.add('glow');
+      said.textContent = 'Tap once for each group of four beats. Take as long as you like.';
+      return;
+    }
     const beat = beatLength() * 1000;
+    // Every tap is measured from here, so a late timer never moves a beat.
+    origin = performance.now() + 4 * beat;
     const still = calm.matches || document.body.classList.contains('vn-larger');
     // Count in: 4, 3, 2, 1. Then 16 beats, with the heart glowing on 1, 5, 9 and 13.
     for (let i = 0; i < 4; i++) timers.push(window.setTimeout(() => {
@@ -76,40 +87,80 @@ if (typeof document !== 'undefined' && document.getElementById('tap')) {
     }, i * beat));
     timers.push(window.setTimeout(() => {
       heart.classList.remove('counting'); count.textContent = '';
-      origin = performance.now();
       said.textContent = 'Tap when the heart glows.';
     }, 4 * beat));
     for (let b = 0; b < 16; b++) timers.push(window.setTimeout(() => {
       const glowing = HEART_BEATS.includes(b);
-      heart.classList.toggle('glow', glowing);
+      if (glowing) heart.classList.add('glow');
       if (glowing) { click(true); if (still) said.textContent = `Beat ${b + 1}: tap now.`; }
-      if (glowing) timers.push(window.setTimeout(() => heart.classList.remove('glow'), beat * 0.6));
+      if (glowing) timers.push(window.setTimeout(() => heart.classList.remove('glow'), beat * TOLERANCE));
     }, (4 + b) * beat));
     timers.push(window.setTimeout(finish, (4 + 16) * beat));
   }
   function tap() {
-    if (!running || !origin || heart.classList.contains('counting')) return;
+    if (!running) return;
+    if (ownPace) {
+      matched.add(matched.size); paintBeats();
+      said.textContent = `Beat ${HEART_BEATS[matched.size - 1] + 1}`;
+      if (matched.size === HEART_BEATS.length) finish();
+      return;
+    }
+    // A tap a little before beat 1 lands in the count-in, and counts like every other early tap.
     const seconds = (performance.now() - origin) / 1000, beat = beatLength();
     const hit = judgeTap(seconds, beat);
-    if (hit < 0 || matched.has(hit)) return;
+    if (hit < 0) {
+      if (seconds > 0) said.textContent = 'Tap when the heart glows.';
+      return;
+    }
+    if (matched.has(hit)) return;
     matched.add(hit); paintBeats();
     said.textContent = `Beat ${HEART_BEATS[hit] + 1}: ${tapWords(seconds, beat, HEART_BEATS[hit])}`;
   }
   heart.addEventListener('pointerdown', (e) => { e.preventDefault(); tap(); });
   heart.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) tap(); } });
+  heart.addEventListener('keyup', (e) => { if (e.key === ' ') e.preventDefault(); });
+  // A screen reader or a switch presses the heart with a click of its own: no pointer, no key.
+  heart.addEventListener('click', (e) => { if (e.detail === 0) tap(); });
   start.addEventListener('click', () => { begin(); if (running) heart.focus(); });
   slow.addEventListener('click', () => {
     slower = !slower;
     slow.setAttribute('aria-pressed', String(slower));
     if (running) stop(slower ? 'Slower practice is on. Press Start.' : 'Normal speed. Press Start.');
   });
+  // No timing at all: four taps, one for each group, whenever the visitor likes.
+  free.addEventListener('click', () => {
+    if (running) stop('');
+    ownPace = !ownPace;
+    free.setAttribute('aria-pressed', String(ownPace));
+    slow.hidden = soundButton.hidden = ownPace;
+    if (ownPace) mute();
+    matched = new Set(); paintBeats();
+    said.textContent = ownPace ? 'Tap once for each group of four beats. Take as long as you like.' : 'Press Start when you are ready.';
+  });
+  function mute() {
+    if (ctx) void ctx.close();
+    ctx = null; withSound = false;
+    soundButton.setAttribute('aria-pressed', 'false'); soundButton.textContent = 'Sound off';
+  }
   soundButton.addEventListener('click', async () => {
-    withSound = !withSound;
-    soundButton.setAttribute('aria-pressed', String(withSound));
-    soundButton.textContent = withSound ? 'Sound on' : 'Sound off';
-    if (withSound) {
-      try { ctx = new AudioContext(); if (ctx.state === 'suspended') await ctx.resume(); } catch { ctx = null; said.textContent = 'Sound is unavailable. The round works without it.'; }
-    } else if (ctx) { void ctx.close(); ctx = null; }
+    if (withSound) { mute(); return; }
+    withSound = true;
+    soundButton.setAttribute('aria-pressed', 'true'); soundButton.textContent = 'Sound on';
+    /** @type {AudioContext | null} */
+    let pending = null;
+    const failed = () => {
+      if (ctx !== pending || !withSound) return;
+      mute();
+      said.textContent = 'Sound is unavailable. The round works without it.';
+    };
+    let limit = 0;
+    try {
+      pending = ctx = new AudioContext();
+      // With no audio output some browsers never answer. Give up after five seconds.
+      if (pending.state === 'suspended') { limit = window.setTimeout(failed, 5000); await pending.resume(); }
+      if (pending.state !== 'running') failed();
+    } catch { failed(); }
+    clearTimeout(limit);
   });
   next.addEventListener('click', () => {
     stop('');
@@ -118,7 +169,9 @@ if (typeof document !== 'undefined' && document.getElementById('tap')) {
     said.textContent = `${TRACKS[tune.selectedIndex].name}. Press Start when you are ready.`;
   });
   tune.addEventListener('change', () => { if (running) stop('A new tune. Press Start.'); });
-  const quiet = () => { if (running) stop('Stopped.'); if (ctx) { void ctx.close(); ctx = null; withSound = false; soundButton.setAttribute('aria-pressed', 'false'); soundButton.textContent = 'Sound off'; } };
+  const quiet = () => { if (running) stop('Stopped.'); mute(); };
+  document.addEventListener('pip-tune-start', quiet);
+  document.addEventListener('pip-overlay-open', quiet);
   addEventListener('pagehide', quiet);
   document.addEventListener('visibilitychange', () => { if (document.hidden) quiet(); });
   /** @type {HTMLDetailsElement} */ ($('signal')).addEventListener('toggle', () => { if (!/** @type {HTMLDetailsElement} */ ($('signal')).open) quiet(); });

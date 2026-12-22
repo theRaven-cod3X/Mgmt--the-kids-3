@@ -153,7 +153,7 @@ test('Books offers the reading shortcut once ready, separately from the adult wa
 test('six public shortcuts stay in order and retain only the selected reading view', () => {
   const host = 'https://gameoflife.digital';
   for (const [file, page, stop] of [
-    ['dao', 'dao', 'dao'], ['office', 'office', 'wallets'], ['community', 'community', 'community'],
+    ['dao', 'dao', 'dao'], ['office', 'office', 'wallets'], ['community', 'community', 'community'], ['codes', 'community', 'community'],
     ['project-guides', 'guides', 'guide'], ['forum', 'forum', 'community'], ['wiki', 'wiki', 'guide'],
   ]) {
     const html = read('public/' + file + '.html');

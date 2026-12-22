@@ -20,6 +20,7 @@
   ],
   "shortcuts": [
     { "name": "Play", "url": "/#play", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Pip’s games", "short_name": "Games", "url": "/#games", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Gallery", "url": "/#gallery", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

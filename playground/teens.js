@@ -2,7 +2,7 @@
 // the adults' game is built on, and twelve stations with a puzzle each (stations.js), one for every stage of Pip's
 // journey. The score and the stamps live in this page only. Nothing is kept and nothing is sent.
 import { createBoard, living, settle, SHAPES, PIP, shapeButton, toyStops, visitToy } from './life-toy.js';
-import { STATIONS } from './stations.js';
+import { STATIONS, worldFact } from './stations.js';
 import { seasonLine, STATION } from './season.js';
 import { mountHelp } from './pip-help.js';
 import { blinkerAnswer, nextGeneration, miniBoard, paint } from './welcome.js';
@@ -13,11 +13,19 @@ $('pip').innerHTML = PIP;
 $('season').textContent = seasonLine();
 mountHelp({ audience: 'teens', here: 'workshop' }); // Pip, nearly on Earth, asks for help
 const play = $('play'), verdict = $('verdict'), speed = /** @type {HTMLInputElement} */ ($('speed'));
+const rewind = $('rewind'), fact = $('world-fact');
+/** The board as the visitor made it, before the rules changed it. Lives in this page only. @type {number[]} */
+let start = [];
 const board = createBoard({ mount: $('board'), size: SIZE, label: 'The board: sixteen rows of sixteen squares', speed: PACE[2], onChange: ({ cells, generation, playing }) => {
   play.textContent = playing ? 'Pause' : 'Wake it up';
   play.classList.toggle('is-playing', playing);
   $('generation').textContent = String(generation);
   $('alive').textContent = String(living(cells));
+  if (!generation) start = cells;
+  // The way back stays in place while the board runs; what the world does is said once it stops.
+  rewind.hidden = !generation;
+  const now = generation && !playing ? worldFact(cells, SIZE) : '';
+  if (fact.textContent !== now) fact.textContent = now;
 } });
 
 // Keep the same board, timer and keyboard focus. Only the window onto the squares changes.
@@ -66,6 +74,7 @@ zoom.addEventListener('click', () => {
 
 play.addEventListener('click', () => (board.playing ? board.pause() : board.play()));
 $('step').addEventListener('click', () => board.stepOnce());
+rewind.addEventListener('click', () => { board.set(start); play.focus({ preventScroll: true }); });
 $('surprise').addEventListener('click', () => board.surprise(0.3));
 $('clear').addEventListener('click', () => board.clear());
 speed.addEventListener('input', () => board.setPace(PACE[Number(speed.value) - 1] || PACE[2]));
@@ -107,7 +116,14 @@ const solved = new Set();
 /** @type {Map<string, HTMLButtonElement>} */
 const buttons = new Map();
 let chosen = /** @type {(typeof STATIONS)[number] | null} */ (null);
-const goal = $('goal'), said = $('goal-said');
+const goal = $('goal'), said = $('goal-said'), next = $('next-puzzle');
+/** One green button at a time: Try on board, or Next puzzle once this one is solved. @param {boolean} on */
+const offerNext = (on) => { next.hidden = !on; $('goal-try').classList.toggle('go', !on); };
+/** The first unsolved station after the chosen one, round past the twelfth. */
+const nextStation = () => {
+  const at = chosen ? STATIONS.indexOf(chosen) + 1 : 0;
+  return [...STATIONS.slice(at), ...STATIONS.slice(0, at)].find((s) => !solved.has(s.id));
+};
 
 /** The button's words for a screen reader: which station, and whether it is stamped. @param {(typeof STATIONS)[number]} s */
 const labelOf = (s) => `Station ${s.id}, the ${s.animal}${Number(s.id) === STATION.at ? ', where Pip is now' : ''}${solved.has(s.id) ? ', solved' : ''}`;
@@ -133,21 +149,25 @@ function choose(s, focus = true) {
   for (const [id, b] of buttons) b.setAttribute('aria-pressed', String(id === s.id));
   $('goal-title').textContent = `Station ${s.id}: the ${s.animal} ${s.emoji}`;
   const myth = $('goal-myth');
-  myth.replaceChildren(Object.assign(document.createElement('i'), { textContent: `${s.myth.name}.` }), ` ${s.myth.line} `,
+  myth.replaceChildren(Object.assign(document.createElement('i'), { textContent: s.myth.name }), '. ', `${s.myth.line} `,
     Object.assign(document.createElement('span'), { className: 'goal-phase', textContent: s.phase }));
   $('goal-task').textContent = s.task;
   $('goal-hint').textContent = s.hint;
   /** @type {HTMLDetailsElement} */ (goal.querySelector('details')).open = false;
   said.textContent = solved.has(s.id) ? 'Solved already. Try another way, or another station.' : 'Make it on the board above, then check it.';
   said.classList.toggle('is-solved', solved.has(s.id));
+  offerNext(false);
   if (focus) {
     $('station-now').hidden = false;
-    $('station-active').textContent = `${s.emoji} ${s.id} · ${s.animal}`;
+    $('station-active').replaceChildren(`${s.emoji} `, `${s.id} ${s.animal}`);
     $('station-task').textContent = s.task;
     visitToy('goal-title');
   }
 }
 choose(STATIONS[0], false);
+next.addEventListener('click', () => { const s = nextStation(); if (s) choose(s); });
+$('pip-puzzle').hidden = false;
+$('pip-puzzle').addEventListener('click', () => choose(STATIONS[STATION.at - 1]));
 toyStops();
 
 // The opening: the Blinker. Guess first, then step it yourself; it never moves on its own.
@@ -178,12 +198,22 @@ toyStops();
       build.hidden = false;
     });
   }
-  stepButton.addEventListener('click', stepOnce);
+  stepButton.addEventListener('click', () => {
+    stepOnce();
+    // The first step made a column, so the words follow the board from here.
+    said.textContent = generation % 2 ? 'The row turns into a column.' : 'The column turns back into a row.';
+  });
 }
 
 $('check').addEventListener('click', () => {
   if (!chosen) return;
-  const { ok, said: words } = chosen.check(board.cells, SIZE);
+  let answer = chosen.check(board.cells, SIZE);
+  // The puzzles ask for a start. After Wake it up the board has moved on, so the start that was drawn counts too.
+  if (!answer.ok && board.generation) {
+    const first = chosen.check(start, SIZE);
+    if (first.ok) answer = first;
+  }
+  const { ok, said: words } = answer;
   if (ok) {
     solved.add(chosen.id);
     const b = /** @type {HTMLButtonElement} */ (buttons.get(chosen.id));
@@ -191,6 +221,9 @@ $('check').addEventListener('click', () => {
     b.setAttribute('aria-label', labelOf(chosen));
   }
   const all = solved.size === STATIONS.length;
-  said.textContent = ok ? `Solved! ${words}${all ? ' That is all twelve: the whole journey, from the Rat to the Pig.' : ''}` : `Not yet. ${words}`;
+  // Each sentence is its own piece of text, so the shell can say every one in the page's language.
+  if (ok) said.replaceChildren('Solved!', ' ', words, ' ', all ? 'That is all twelve: the whole journey, from the Rat to the Pig.' : '');
+  else said.textContent = `Not yet. ${words}`;
   said.classList.toggle('is-solved', ok);
+  offerNext(ok && !all);
 });
