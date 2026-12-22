@@ -7,7 +7,7 @@ This is the program a validator runs. It uses the Cosmos SDK 0.55.2 and CometBFT
 | `dukat/` | Our rules: licences, the stake cap, the validators' pay, training work, the replay of worlds |
 | `app/` | How the modules fit together, and the workshop's genesis |
 | `cmd/dukatd/` | The commands |
-| `rehearse/` | One validator, then four, as real processes on 127.0.0.1 |
+| `rehearse/` | One validator, then four, then a signing device and a lost server, as real processes on 127.0.0.1 |
 | `proto/` | The messages. `generate.sh` turns them into `dukat/dukat.pb.go` |
 
 ## Where each rule lives
@@ -25,6 +25,7 @@ This is the program a validator runs. It uses the Cosmos SDK 0.55.2 and CometBFT
 | Signing two blocks: 5% and the licence | The SDK's evidence and slashing modules, then our revocation |
 | Staying away: 0.01% and jail | The SDK's slashing module, with the Cosmos Hub's window of 10,000 blocks |
 | 5% a year from the reserve, the rest stays owed | Paid every block into the standard distribution module |
+| Every transaction pays a base fee, and the chain burns it | `dukat/fee.go`. The price rises after a block more than half full and falls after an emptier one, by at most 12.5%. It starts at 0.001 dukát for a million gas and never falls below that. What a transaction offers on top is a tip and goes out with the validators' pay |
 | Training work is paid from the contributor pool | The Assembly posts a task with `MsgPostTask`. Members hand in seals, the auditor opens the result, and whoever reached it gets an equal share if at least two did. Playing never pays |
 | Every shared world is replayed | `MsgRecordWorld` runs [the keeper in tools/worldchain](../worldchain/README.md). A false world fails and is not kept |
 
@@ -42,7 +43,7 @@ Go 1.26.12 or newer and Node.js 22.13 or newer. The first run downloads the pinn
 
 ```sh
 go test ./app        # every rule, block by block
-go test ./rehearse   # real processes; about a minute
+go test ./rehearse   # real processes; two to three minutes
 ```
 
 ## Build it
@@ -53,6 +54,36 @@ sha256sum dukatd     # must match dukatd.sha256 on Linux x86_64
 ```
 
 The build gives the same bytes on every machine. After any change to the code or its dependencies, write the new checksum to `dukatd.sha256`. The **Chain** workflow refuses a pull request where the two differ.
+
+## Fees
+
+`dukatd query dukat fee` shows what a million gas costs in the next block. A transaction pays for the gas it **asks for**, used or not, so ask for little more than it needs. One that offers less than the base fee is refused and costs nothing. A transaction that is let in and then fails has paid.
+
+The floor is a number in the program: the price of an ordinary payment is then about 0.0001 dukát. The Charter names no floor, so the Assembly should confirm it before a public chain. Free voting does not depend on it: the treasury can pay a member's fees with the SDK's `feegrant`.
+
+## A signing device
+
+The Charter wants a validator's signing key on a separate device once the chain carries anything of value. The device needs only this program, a small Linux computer and a private line to the node, such as WireGuard. It calls the node, so it opens no port of its own.
+
+```sh
+# on the device
+dukatd signer init --home ~/signer > device.json          # makes the key; device.json is its public half
+# on the server, with device.json copied over
+dukatd workshop identity NAME ADDRESS --signer device.json --signer-listen 10.0.0.2:26659
+# on the device, with the address the server printed
+dukatd signer run --home ~/signer --validator 12D3Koo...@10.0.0.2:26659 --chain-id dukat-workshop-1
+```
+
+- The two sides know each other's link key and speak to nobody else. The device signs for one chain only.
+- The device keeps `data/priv_validator_state.json`, the record of what it signed last. That record is what stops it from signing two blocks at one height, which costs 5% and the licence. **Never run two devices with one key, and never move the key without its record.**
+- If the device is away, this validator stops signing and the others go on. A node that starts without its device gives up after a few seconds, so let systemd start it again.
+- The SDK writes a `config/priv_validator_key.json` into every home. A node with a device never signs with that file.
+
+This is a key in a file on another computer. It keeps the key from whoever breaks into the server. It is not a hardware module, so whoever holds the device holds the key.
+
+## A lost server
+
+With a signing device, a server can burn down and nothing needed is gone. A new one gets the same `config.toml`, genesis and `node_key.json`, and takes a recent snapshot from the others instead of replaying every block. Its operator asks two other validators for a recent height and block hash and sets them under `[statesync]` in `config.toml`. The others must make snapshots (`snapshot-interval` in `app.toml`, off by default). `rehearse/device_test.go` does all of this.
 
 ## With contracts
 
@@ -79,7 +110,9 @@ go test -modfile=contracts.mod -tags contracts ./app    # needs a C compiler
 - In a network of exactly four, a recalled validator stays until a fifth licensed one works.
 - Moving worlds and licences into a new genesis is not built, so `export` is not offered.
 - A transaction with a false world takes a place in a block as a refused transaction. The world itself is never recorded.
-- Base fees that burn are not here yet. With contracts, the treasury cannot delegate to the validators yet.
+- Tips go to all validators by stake, not to the one that made the block.
+- The rehearsals run on one computer. Four separate machines still have to show the same.
+- With contracts, the treasury cannot delegate to the validators yet.
 - Nobody outside the project has reviewed this code.
 
 ## Known security flaws

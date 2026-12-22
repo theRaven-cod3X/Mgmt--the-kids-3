@@ -59,6 +59,12 @@ var (
 	taskPrefix    = []byte{0x05}
 	sealPrefix    = []byte{0x06}
 	promisedKey   = []byte{0x07}
+	gasPriceKey   = []byte{0x08}
+)
+
+// In the transient store, where every other key is a validator's address of 20 bytes or more.
+var (
+	blockGasKey = []byte{0x01}
 )
 
 // Assembly is how the chain hears the members. Authority is the address of their timelock: what it sends was

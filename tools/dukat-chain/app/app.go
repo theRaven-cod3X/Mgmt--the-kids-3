@@ -83,7 +83,7 @@ import (
 const Name = "dukat"
 
 var modulePermissions = map[string][]string{
-	authtypes.FeeCollectorName:          nil,
+	authtypes.FeeCollectorName:          {authtypes.Burner}, // for the base fee
 	distrtypes.ModuleName:               nil,
 	stakingtypes.BondedPoolName:         {authtypes.Burner, authtypes.Staking},
 	stakingtypes.NotBondedPoolName:      {authtypes.Burner, authtypes.Staking},
@@ -218,7 +218,7 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 	// The validators' pay reaches the fee collector first, then x/distribution shares it out.
 	a.modules.SetOrderBeginBlockers(dukat.ModuleName, distrtypes.ModuleName, slashingtypes.ModuleName,
 		evidencetypes.ModuleName, stakingtypes.ModuleName, genutiltypes.ModuleName, authz.ModuleName)
-	a.modules.SetOrderEndBlockers(banktypes.ModuleName, stakingtypes.ModuleName, genutiltypes.ModuleName, feegrant.ModuleName)
+	a.modules.SetOrderEndBlockers(dukat.ModuleName, banktypes.ModuleName, stakingtypes.ModuleName, genutiltypes.ModuleName, feegrant.ModuleName)
 	// Licences come before staking: a validator in the genesis needs one too.
 	order := []string{authtypes.ModuleName, banktypes.ModuleName, dukat.ModuleName, distrtypes.ModuleName,
 		stakingtypes.ModuleName, slashingtypes.ModuleName, genutiltypes.ModuleName, evidencetypes.ModuleName,
@@ -247,9 +247,10 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 		SignModeHandler: txConfig.SignModeHandler(),
 		FeegrantKeeper:  fees,
 		SigGasConsumer:  ante.DefaultSigVerificationGasConsumer,
+		TxFeeChecker:    a.Dukat.CheckFee,
 	})
 	must(err)
-	b.SetAnteHandler(a.withContracts(handler, keys))
+	b.SetAnteHandler(a.withContracts(a.burnBaseFee(handler), keys))
 
 	if loadLatest {
 		if err := a.LoadLatestVersion(); err != nil {
@@ -257,6 +258,18 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 		}
 	}
 	return a
+}
+
+// burnBaseFee burns the base fee once a transaction has passed every other check. The sender has paid for its
+// gas by then, so this adds none.
+func (a *App) burnBaseFee(next sdk.AnteHandler) sdk.AnteHandler {
+	return func(ctx sdk.Context, tx sdk.Tx, simulate bool) (sdk.Context, error) {
+		ctx, err := next(ctx, tx, simulate)
+		if err != nil || simulate {
+			return ctx, err
+		}
+		return ctx, a.Dukat.BurnBaseFee(ctx.WithGasMeter(storetypes.NewInfiniteGasMeter()), tx)
+	}
 }
 
 func must(err error) {

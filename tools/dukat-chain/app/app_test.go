@@ -120,7 +120,7 @@ func (c *chain) send(key *secp256k1.PrivKey, msgs ...sdk.Msg) *abci.ExecTxResult
 	c.t.Helper()
 	who := c.Accounts.GetAccount(c.ctx(), account(key))
 	require.NotNil(c.t, who)
-	tx, err := simtestutil.GenSignedMockTx(rand.New(rand.NewSource(1)), c.TxConfig(), msgs, sdk.NewCoins(sdk.NewInt64Coin(dukat.Denom, 1000)),
+	tx, err := simtestutil.GenSignedMockTx(rand.New(rand.NewSource(1)), c.TxConfig(), msgs, sdk.NewCoins(sdk.NewInt64Coin(dukat.Denom, 25_000)),
 		20_000_000, "dukat-workshop-test", []uint64{who.GetAccountNumber()}, []uint64{who.GetSequence()}, key)
 	require.NoError(c.t, err)
 	data, err := c.TxConfig().TxEncoder()(tx)

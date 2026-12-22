@@ -25,6 +25,7 @@ var (
 	_ module.HasGenesis         = AppModule{}
 	_ module.HasServices        = AppModule{}
 	_ appmodule.HasBeginBlocker = AppModule{}
+	_ appmodule.HasEndBlocker   = AppModule{}
 )
 
 func NewAppModule(k Keeper) AppModule { return AppModule{k} }
@@ -49,6 +50,7 @@ func (am AppModule) RegisterServices(cfg module.Configurator) {
 }
 
 func (am AppModule) BeginBlock(ctx context.Context) error { return am.keeper.BeginBlock(ctx) }
+func (am AppModule) EndBlock(ctx context.Context) error   { return am.keeper.EndBlock(ctx) }
 
 func (AppModule) DefaultGenesis(cdc codec.JSONCodec) json.RawMessage {
 	return cdc.MustMarshalJSON(&GenesisState{})
@@ -120,6 +122,7 @@ func (AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 			{RpcMethod: "World", Use: "world [id]", Short: "Show one recorded world", PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "id"}}},
 			{RpcMethod: "Licences", Use: "licences", Short: "Show who may run a validator"},
 			{RpcMethod: "Reserve", Use: "reserve", Short: "Show what is left to pay the validators"},
+			{RpcMethod: "Fee", Use: "fee", Short: "Show what a million gas costs now"},
 			{RpcMethod: "Training", Use: "training", Short: "Show what is left to pay for training work"},
 			{RpcMethod: "Task", Use: "task [id]", Short: "Show one training task", PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "id"}}},
 		},

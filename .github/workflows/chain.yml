@@ -30,7 +30,7 @@ jobs:
       - name: Test every rule of the chain
         run: go vet ./... && go test -mod=readonly ./app
         working-directory: tools/dukat-chain
-      - name: Rehearse one validator, then four
+      - name: Rehearse one validator, four, a signing device and a lost server
         run: go test -mod=readonly -v ./rehearse
         working-directory: tools/dukat-chain
       - name: Build it and compare the checksum
