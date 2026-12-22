@@ -39,7 +39,7 @@ test('every page people share has its own link preview, the same words as its ti
     assert.equal(get(/<meta property="og:url" content="([^"]+)">/), url, file);
     assert.equal(get(/<meta property="og:title" content="([^"]+)">/), get(/<title>([^<]+)<\/title>/), file);
     assert.equal(get(/<meta property="og:description" content="([^"]+)">/), get(/<meta name="description" content="([^"]+)">/), file);
-    assert.equal(get(/<meta property="og:image" content="([^"]+)">/), SITE_URL + '/og.jpg', file);
+    assert.equal(get(/<meta property="og:image" content="([^"]+)">/), SITE_URL + (file.endsWith('/tokenomics.html') ? '/og-dukat.jpg' : '/og.jpg'), file); // the coin has a picture that says it is a draft
   }
 });
 

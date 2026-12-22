@@ -75,8 +75,11 @@ node scripts/pip-shared.mjs --erase 12
 ```
 
 Approving prints one line. Read it again for personal details and check the facts, add it at the end of `items` in
-`scripts/pip-kids.json`, run `node scripts/pip-kids.mjs` and open a pull request. After the release, run
+`scripts/pip-kids.json`, run `node scripts/pip-kids.mjs` and `node scripts/pip-kids-words.mjs`, and open a pull request.
+The tests hold it to 35 words, 15 in a sentence, so shorten it if they say so. It shows in English until its
+translations are added to `scripts/pip-kids-words/`. After the release, run
 `node scripts/pip-faq.mjs --apply` as above so that Firebase holds it too. Then erase the waiting copy.
+The nightly backups of `office.db` still hold erased words until those backups expire.
 
 ## Set daily answers
 

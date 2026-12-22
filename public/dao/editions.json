@@ -1,6 +1,19 @@
 {
-  "latest": "492a375d2ad5",
+  "latest": "ea9ab71b0c4a",
   "editions": [
+    {
+      "edition": "ea9ab71b0c4a",
+      "date": "2026-12-22",
+      "file": "the-dao-book-ea9ab71b0c4a.pdf",
+      "sha256": "f976d3305f8b8c6cde5da87fb341f402a041d7e2355638e2ae852ce9df907e71",
+      "pages": 27,
+      "sources": [
+        "docs/CHARTER.md",
+        "docs/TOKENOMICS.md",
+        "docs/CHAIN.md"
+      ],
+      "changes": "Two sentences in the dukát's part catch up with the project: the base fee is now in the chain's own program (tools/dukat-chain), and the open question about one person's large share speaks of today's 20%, not the earlier 49%. No number, date or rule changed. Past editions stay unchanged."
+    },
     {
       "edition": "492a375d2ad5",
       "date": "2026-12-22",

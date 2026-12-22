@@ -1,7 +1,7 @@
 // The tokenomics page: the coin of a thousand squares, its two stages, and the calendar of the team's share.
 // The words and numbers are in tokenomics.html, so the page reads without this file; test/tokenomics.test.js compares
 // them with the plan in economy.js. Nothing is stored or sent.
-import { planPools, teamOpened } from './economy.js';
+import { PLAN, planPools, teamOpened } from './economy.js';
 
 /** One letter for one square: o gold, b blue, r red, g green. The red and the green are the team's 200, the rest is the project's 800. */
 export const COIN_ART = [
@@ -148,6 +148,7 @@ function start() {
     for (const key of ['a', 'b']) { const part = find('stage-' + key); part.hidden = key !== stage; part.dataset.shown = ''; }
   }
   const choices = /** @type {HTMLInputElement[]} */ ([...document.querySelectorAll('input[name="split"]')]);
+  if (Date.now() >= PLAN.turns) for (const choice of choices) choice.checked = choice.value === 'b'; // the seed is over
   for (const choice of choices) {
     if (choice.checked && choice.value === 'b') stage = 'b'; // a browser may restore the choice on return
     choice.addEventListener('change', () => { stage = choice.value === 'b' ? 'b' : 'a'; show(); move(); });
