@@ -195,6 +195,64 @@ pub fn initiative_threshold(rules: &VoteRules, members: u64) -> u64 {
     whole.max(rules.initiative_minimum)
 }
 
+// ---------- juries (public/governance.js, the Charter, Parts V and VIII) ----------
+
+/// Contested is an honest answer, not a failure.
+#[cw_serde]
+#[derive(Copy, Eq)]
+pub enum Verdict {
+    True,
+    False,
+    Contested,
+}
+
+/// jurySize, juryDays and verdictShare. The Assembly may change them inside the bounds.
+#[cw_serde]
+pub struct JuryRules {
+    pub seats: u32,
+    pub days: u64,
+    /// The share of the whole jury that makes a verdict true or false.
+    pub share: Decimal,
+}
+impl JuryRules {
+    pub fn charter() -> Self {
+        JuryRules { seats: 25, days: 7, share: Decimal::percent(60) }
+    }
+    pub fn problem(&self) -> Option<String> {
+        let checks: [(bool, &str); 3] = [
+            ((9..=501).contains(&self.seats), "a jury must have between 9 and 501 seats"),
+            ((3..=21).contains(&self.days), "a jury must have between 3 and 21 days"),
+            (self.share >= Decimal::percent(55) && self.share <= Decimal::percent(90), "a verdict's share must be between 55% and 90%"),
+        ];
+        checks.iter().find(|(ok, _)| !ok).map(|(_, why)| why.to_string())
+    }
+    /// How many of these seats a verdict needs (juryThreshold() in governance.js).
+    pub fn needed(&self, seats: u32) -> u32 {
+        (Decimal::from_ratio(seats, 1u32) * self.share).to_uint_ceil().u128() as u32
+    }
+}
+
+/// The kinds of facts the Founder proposes at genesis (STARTING_TRAITS).
+pub const STARTING_KINDS: [&str; 3] = ["Pattern", "Myth", "Epoch"];
+
+/// What only our own chain can tell a contract (tools/dukat-chain/app/contracts.go).
+#[cw_serde]
+pub enum HomeQuery {
+    /// The first lot whose blocks all come after this height.
+    Lot { after: u64 },
+    /// Has the chain replayed and kept this world?
+    World { id: String },
+}
+impl cosmwasm_std::CustomQuery for HomeQuery {}
+
+#[cw_serde]
+pub struct LotResponse {
+    pub first: u64,
+    pub last: u64,
+    /// In hex, once the last of these blocks is there.
+    pub seed: Option<String>,
+}
+
 /// New members' votes start after this many days (maturityDays, bounds 0 to 90).
 pub const MATURITY_DAYS: u64 = 30;
 pub fn maturity_ok(days: u64) -> bool {
@@ -384,6 +442,20 @@ mod tests {
         r.initiative_share = Decimal::permille(35);
         assert_eq!(initiative_threshold(&r, 400), 14);
         assert_eq!(initiative_threshold(&r, 401), 15);
+    }
+
+    #[test]
+    fn a_verdict_needs_whole_seats() {
+        let mut r = JuryRules::charter();
+        assert_eq!(r.needed(25), 15);
+        assert_eq!([1, 2, 3, 4, 5].map(|n| r.needed(n)), [1, 2, 2, 3, 3]);
+        r.share = Decimal::from_ratio(2u32, 3u32);
+        assert_eq!(r.needed(9), 6);
+        assert_eq!(r.problem(), None);
+        r.share = Decimal::percent(91);
+        assert!(r.problem().is_some());
+        assert!(JuryRules { seats: 8, ..JuryRules::charter() }.problem().is_some());
+        assert!(JuryRules { days: 22, ..JuryRules::charter() }.problem().is_some());
     }
 
     #[test]

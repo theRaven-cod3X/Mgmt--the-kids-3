@@ -5,6 +5,8 @@
 //! - It takes proposals from the Assembly's contract and nobody else. Anyone may carry one out once its wait is over.
 //! - The wait: 3 days for ordinary decisions, 14 for the Charter's; a spend at least 7. Counted from the later of the
 //!   count and the queueing, so nobody queues late to run early.
+//! - During the wait any member may still call a review by lot. The timelock asks the Assembly before it acts, and
+//!   holds still while a jury sits or once it has found a broken promise.
 //! - Spends: all spends of one coin in one year stay under a fifth of what the treasury held when the year began, and
 //!   a spend over 5% of the treasury needs the Charter's majority, twice.
 //! - Code: a contract is started from, or migrated to, only code whose checksum the Assembly approved by vote. There is no action that
@@ -59,6 +61,8 @@ struct Year {
 const CONFIG: Item<Config> = Item::new("config");
 const QUEUE: Map<u64, Queued> = Map::new("queue");
 const NEXT: Item<u64> = Item::new("next");
+/// proposal → its place in the queue. A proposal a jury sent back to the vote gets a new one, and the old is void.
+const PLACE: Map<u64, u64> = Map::new("place");
 const APPROVED: Map<&str, ()> = Map::new("approved_code");
 const YEARS: Map<&str, Year> = Map::new("years");
 /// (year, dukáty moved to the validators' reserve in it)
@@ -281,6 +285,7 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             let ready_at = counted_at.max(now) + wait * cfg.day_secs;
             let id = NEXT.load(deps.storage)?;
             NEXT.save(deps.storage, &(id + 1))?;
+            PLACE.save(deps.storage, proposal_id, &id)?;
             QUEUE.save(deps.storage, id, &Queued { proposal_id, kind, actions, queued_at: now, ready_at, done: false })?;
             Ok(Response::new()
                 .add_attribute("action", "queue")
@@ -295,6 +300,10 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             }
             if now < q.ready_at {
                 return Err(refused(format!("Not before {}: the wait after the vote is not over.", q.ready_at)));
+            }
+            let clear: bool = deps.querier.query_wasm_smart(&cfg.assembly, &assembly::QueryMsg::MayCarryOut { id: q.proposal_id })?;
+            if !clear || PLACE.load(deps.storage, q.proposal_id)? != id {
+                return Err(refused("A jury reviews this decision, or has stopped it."));
             }
             // checked again: balances and rules may have changed while it waited
             if let Some(why) = problem(deps.as_ref(), &env, &cfg, q.kind, &q.actions)? {
@@ -406,6 +415,13 @@ pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
             to_json_binary(&list)
         }
         QueryMsg::CheckActions { kind, actions } => to_json_binary(&problem(deps, &env, &cfg, kind, &actions)?),
+        QueryMsg::Waiting { proposal_id } => {
+            let waits = match PLACE.may_load(deps.storage, proposal_id)? {
+                Some(id) => !QUEUE.load(deps.storage, id)?.done,
+                None => false,
+            };
+            to_json_binary(&waits)
+        }
         QueryMsg::CodeApproved { checksum } => to_json_binary(&APPROVED.has(deps.storage, &checksum)),
         QueryMsg::Year { denom } => {
             let y = this_year(deps, &env, &cfg, &denom)?;

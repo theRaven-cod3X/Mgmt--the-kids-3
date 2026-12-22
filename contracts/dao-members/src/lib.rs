@@ -83,7 +83,19 @@ pub fn instantiate(deps: DepsMut, env: Env, _info: MessageInfo, msg: Instantiate
         let a = deps.api.addr_validate(a)?;
         add(deps.storage, &a, 0, false)?;
     }
-    Ok(Response::new().add_attribute("action", "instantiate").add_attribute("members", msg.initial.len().to_string()))
+    // The log is in time order, so a member who moved here counts from the day they first joined.
+    let mut carried = msg.carried;
+    carried.sort_by(|a, b| (a.joined_at, &a.addr).cmp(&(b.joined_at, &b.addr)));
+    for m in carried {
+        if m.joined_at > env.block.time.seconds() {
+            return Err(refused(format!("{} joined after this chain begins.", m.addr)));
+        }
+        if !add(deps.storage, &deps.api.addr_validate(&m.addr)?, m.joined_at, m.by_registrar)? {
+            return Err(refused(format!("{} is on the list twice.", m.addr)));
+        }
+    }
+    let members = COUNT.load(deps.storage)?;
+    Ok(Response::new().add_attribute("action", "instantiate").add_attribute("members", members.to_string()))
 }
 
 fn add(store: &mut dyn Storage, a: &Addr, at: u64, by_registrar: bool) -> StdResult<bool> {
@@ -136,6 +148,10 @@ fn joined_by(store: &dyn Storage, cutoff: u64) -> StdResult<u64> {
 
 fn matured_cutoff(cfg: &Config, at: u64) -> Option<u64> {
     at.checked_sub(cfg.maturity_days * cfg.day_secs)
+}
+
+fn matured(cfg: &Config, e: &Entry, at: u64) -> bool {
+    e.joined_at == 0 || matured_cutoff(cfg, at).is_some_and(|c| e.joined_at <= c)
 }
 
 #[cfg_attr(not(feature = "library"), cosmwasm_std::entry_point)]
@@ -291,11 +307,19 @@ pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
         }
         QueryMsg::MayVote { addr, at } => {
             let a = deps.api.addr_validate(&addr)?;
-            let ok = match MEMBERS.may_load(deps.storage, &a)? {
-                Some(e) => e.joined_at == 0 || matured_cutoff(&cfg, at).is_some_and(|c| e.joined_at <= c),
-                None => false,
-            };
+            let ok = MEMBERS.may_load(deps.storage, &a)?.is_some_and(|e| matured(&cfg, &e, at));
             to_json_binary(&ok)
+        }
+        QueryMsg::Matured { at, start_after, limit } => {
+            let start = start_after.map(|s| deps.api.addr_validate(&s)).transpose()?;
+            let limit = limit.unwrap_or(100).clamp(1, 100) as usize;
+            let page: Vec<(Addr, Entry)> = MEMBERS
+                .range(deps.storage, start.as_ref().map(Bound::exclusive), None, Order::Ascending)
+                .take(limit)
+                .collect::<StdResult<_>>()?;
+            let last = if page.len() == limit { page.last().map(|(a, _)| a.to_string()) } else { None };
+            let members = page.into_iter().filter(|(_, e)| matured(&cfg, e, at)).map(|(a, _)| a.to_string()).collect();
+            to_json_binary(&MaturedResponse { members, last })
         }
     }
 }
@@ -318,6 +342,7 @@ mod tests {
             registrar: Some("server".into()),
             daily_cap: 3,
             maturity_days: None,
+            carried: vec![],
             rehearsal: false,
         };
         instantiate(deps.as_mut(), env.clone(), mock_info("deployer", &[]), msg).unwrap();
@@ -371,6 +396,44 @@ mod tests {
         assert!(!may);
         let may: bool = from_json(query(deps.as_ref(), env.clone(), QueryMsg::MayVote { addr: "bob3".into(), at: t0 + 40 * DAY }).unwrap()).unwrap();
         assert!(may);
+    }
+
+    #[test]
+    fn members_who_move_keep_their_day() {
+        let env = mock_env();
+        let t0 = env.block.time.seconds();
+        let who = |addr: &str, joined_at: u64| CarriedMember { addr: addr.into(), joined_at, by_registrar: joined_at > 0 };
+        let start = |carried: Vec<CarriedMember>| {
+            let mut deps = mock_dependencies();
+            let msg = InstantiateMsg { timelock: "timelock".into(), founder: "founder".into(), initial: vec![], registrar: None, daily_cap: 0, maturity_days: None, carried, rehearsal: false };
+            instantiate(deps.as_mut(), env.clone(), mock_info("deployer", &[]), msg).map(|_| deps)
+        };
+        // in no order: the contract sorts them
+        let mut deps = start(vec![who("late", t0 - 10 * DAY), who("founder", 0), who("early", t0 - 40 * DAY), who("alice", 0)]).unwrap();
+        assert_eq!(electorate(deps.as_ref(), &env, t0), 3);
+        assert_eq!(electorate(deps.as_ref(), &env, t0 + 20 * DAY), 4);
+        let info: Option<MemberInfo> = from_json(query(deps.as_ref(), env.clone(), QueryMsg::MemberInfo { addr: "late".into() }).unwrap()).unwrap();
+        assert_eq!(info, Some(MemberInfo { joined_at: t0 - 10 * DAY, by_registrar: true }));
+        execute(deps.as_mut(), env.clone(), mock_info("early", &[]), ExecuteMsg::Leave {}).unwrap();
+        assert_eq!(electorate(deps.as_ref(), &env, t0), 2);
+
+        assert!(start(vec![who("alice", 0), who("alice", 5)]).is_err(), "one membership each");
+        assert!(start(vec![who("alice", t0 + 1)]).is_err(), "nobody joins from the future");
+    }
+
+    #[test]
+    fn matured_members_come_in_pages() {
+        let (mut deps, env) = setup();
+        let t0 = env.block.time.seconds();
+        execute(deps.as_mut(), env.clone(), mock_info("server", &[]), ExecuteMsg::Register { addrs: vec!["bob1".into(), "bob2".into()] }).unwrap();
+        let page = |at: u64, start_after: Option<String>, limit: u32| -> MaturedResponse {
+            from_json(query(deps.as_ref(), env.clone(), QueryMsg::Matured { at, start_after, limit: Some(limit) }).unwrap()).unwrap()
+        };
+        assert_eq!(page(t0, None, 100), MaturedResponse { members: vec!["alice".into(), "founder".into()], last: None });
+        let one = page(t0, None, 2); // alice and bob1, who still waits
+        assert_eq!(one, MaturedResponse { members: vec!["alice".into()], last: Some("bob1".into()) });
+        assert_eq!(page(t0, one.last, 3), MaturedResponse { members: vec!["founder".into()], last: None });
+        assert_eq!(page(t0 + 30 * DAY, None, 100).members.len(), 4);
     }
 
     #[test]

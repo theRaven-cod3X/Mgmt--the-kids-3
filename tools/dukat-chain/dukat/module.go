@@ -117,7 +117,7 @@ func (am AppModule) InitGenesis(ctx sdk.Context, cdc codec.JSONCodec, data json.
 // ExportGenesis is refused: the SDK's export would copy balances and stake too. What moves to a new chain is
 // what Carry returns.
 func (AppModule) ExportGenesis(sdk.Context, codec.JSONCodec) json.RawMessage {
-	panic("a new chain starts from its own genesis, with the worlds and licences that \"workshop carry\" writes")
+	panic("a new chain starts from its own genesis, with the worlds, licences and members that \"workshop carry\" writes")
 }
 
 func (AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {

@@ -59,7 +59,7 @@ const (
 
 // Start is what a workshop may begin with, beside its validators.
 type Start struct {
-	// Assembly is nil for a chain without the three contracts, where nobody decides anything. Only tests do that.
+	// Assembly is nil for a chain without the four contracts, where nobody decides anything. Only tests do that.
 	Assembly *Founding
 	// Carried is what an earlier chain hands over.
 	Carried *Carried
@@ -73,6 +73,30 @@ type Carried struct {
 	AppHash  string          `json:"app_hash"`
 	Licences []dukat.Licence `json:"licences"`
 	Worlds   []string        `json:"worlds"`
+	// The Assembly's. A chain without one has none of these.
+	Founder string   `json:"founder,omitempty"`
+	Members []Member `json:"members,omitempty"`
+	Facts   []Fact   `json:"facts,omitempty"`
+}
+
+// Member is one on the member list, as the contracts write it. Who left is not on it and does not move.
+type Member struct {
+	Address string `json:"addr"`
+	// JoinedAt is 0 for a founding member. The wait before a vote counts goes on from here.
+	JoinedAt    int64 `json:"joined_at"`
+	ByRegistrar bool  `json:"by_registrar"`
+}
+
+// Fact is what juries, or the Assembly, decided about a world. Its verdicts are never erased.
+type Fact struct {
+	World    string `json:"world"`
+	Kind     string `json:"kind"`
+	Value    string `json:"value"`
+	Verdicts []struct {
+		Verdict    string `json:"verdict"`
+		At         int64  `json:"at"`
+		ByAssembly bool   `json:"by_assembly"`
+	} `json:"verdicts"`
 }
 
 // Carry reads the last finished block of a stopped node.
@@ -81,11 +105,70 @@ func (a *App) Carry(chainID string) (*Carried, error) {
 	if height < 1 {
 		return nil, errors.New("this chain has no blocks yet")
 	}
-	g, err := a.Dukat.Carry(a.NewUncachedContext(false, cmtproto.Header{ChainID: chainID, Height: height}))
+	// Contracts refuse a clock at zero. Nothing read here looks at it.
+	ctx := a.NewUncachedContext(false, cmtproto.Header{ChainID: chainID, Height: height, Time: time.Unix(1, 0)})
+	g, err := a.Dukat.Carry(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return &Carried{ChainID: chainID, Height: height, AppHash: hex.EncodeToString(a.LastCommitID().Hash), Licences: g.Licences, Worlds: g.Worlds}, nil
+	c := &Carried{ChainID: chainID, Height: height, AppHash: hex.EncodeToString(a.LastCommitID().Hash), Licences: g.Licences, Worlds: g.Worlds}
+	return c, a.carryAssembly(ctx, c)
+}
+
+// carryAssembly reads the Founder, the members and the decided facts. It asks only what the first version of the member
+// list answers too, so a newer program can read a chain that began before there were juries.
+func (a *App) carryAssembly(ctx sdk.Context, c *Carried) error {
+	const page = 50
+	if a.wasm.GetContractInfo(ctx, contractAddress(membersCode)) == nil {
+		return nil
+	}
+	var config struct{ Founder string }
+	if err := a.read(ctx, membersCode, map[string]any{"config": struct{}{}}, &config); err != nil {
+		return err
+	}
+	c.Founder = config.Founder
+	for after := ""; ; {
+		var list struct{ Members []struct{ Addr string } }
+		question := map[string]any{"limit": page}
+		if after != "" {
+			question["start_after"] = after
+		}
+		if err := a.read(ctx, membersCode, map[string]any{"list_members": question}, &list); err != nil {
+			return err
+		}
+		for _, m := range list.Members {
+			member := Member{Address: m.Addr}
+			if err := a.read(ctx, membersCode, map[string]any{"member_info": map[string]any{"addr": m.Addr}}, &member); err != nil {
+				return err
+			}
+			c.Members = append(c.Members, member)
+			after = m.Addr
+		}
+		if len(list.Members) < page {
+			break
+		}
+	}
+	// On an older chain the Assembly may have started another contract at this address.
+	if jury := a.wasm.GetContractInfo(ctx, contractAddress(juryCode)); jury == nil || jury.Label != contractNames[juryCode-1] {
+		return nil
+	}
+	for after := uint64(0); ; {
+		var list []struct {
+			ID uint64
+			Fact
+		}
+		if err := a.read(ctx, juryCode, map[string]any{"facts": map[string]any{"start_after": after, "limit": page}}, &list); err != nil {
+			return err
+		}
+		for _, f := range list {
+			if after = f.ID; len(f.Verdicts) > 0 { // a fact without a verdict can be proposed again
+				c.Facts = append(c.Facts, f.Fact)
+			}
+		}
+		if len(list) < page {
+			return nil
+		}
+	}
 }
 
 // Operator reads an account address with the cosmos or the dukat prefix. Both name the same key.
@@ -123,6 +206,11 @@ func (a *App) WorkshopGenesis(chainID string, at time.Time, validators []Identit
 	if with.Carried != nil {
 		if with.Carried.ChainID == chainID {
 			return nil, errors.New("a new chain needs a new chain ID")
+		}
+		for _, m := range with.Carried.Members {
+			if m.JoinedAt > at.Unix() {
+				return nil, fmt.Errorf("%s joined the chain before after this start: choose a later one", m.Address)
+			}
 		}
 		rules.Licences, rules.Worlds = slices.Clone(with.Carried.Licences), with.Carried.Worlds
 		for _, l := range rules.Licences {
@@ -198,6 +286,7 @@ func (a *App) WorkshopGenesis(chainID string, at time.Time, validators []Identit
 	state[distrtypes.ModuleName] = a.codec.MustMarshalJSON(distrState)
 	state[dukat.ModuleName] = a.codec.MustMarshalJSON(&rules)
 	if with.Assembly != nil {
+		with.Assembly.Continue(with.Carried, at)
 		if err := a.addAssembly(state, with.Assembly); err != nil {
 			return nil, err
 		}

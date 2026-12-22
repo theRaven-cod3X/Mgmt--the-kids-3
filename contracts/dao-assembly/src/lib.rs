@@ -11,6 +11,9 @@
 //!   members whose vote counted when the round opened (dao-members `electorate`).
 //! - **Carrying out.** An adopted proposal with actions goes to the timelock: in the founding term the Founder hands it
 //!   over (he carries out what the Assembly decided), after the handover anyone may. The timelock waits and checks.
+//! - **Review by lot.** Once for each proposal, before its vote opens or while its decision waits, dao-jury may hold it.
+//!   True stops it. Contested sends it to the Charter's two votes, and an ordinary vote it had already no longer counts.
+//!   False lets it go on, later by no more than the review took.
 
 use cosmwasm_std::{
     to_json_binary, Addr, Binary, Deps, DepsMut, Env, MessageInfo, Order, Response, StdError, StdResult,
@@ -19,7 +22,7 @@ use cosmwasm_std::{
 use cw_storage_plus::{Bound, Item, Map};
 use dao_common::msg::assembly::*;
 use dao_common::msg::{members, timelock};
-use dao_common::{day_secs, initiative_threshold, passed, Action, Kind, VoteRules, HANDOVER};
+use dao_common::{day_secs, initiative_threshold, passed, Action, Kind, Verdict, VoteRules, HANDOVER};
 use serde::{Deserialize, Serialize};
 
 const CONTRACT: &str = "crates.io:dao-assembly";
@@ -29,6 +32,7 @@ struct Config {
     members: Addr,
     timelock: Addr,
     founder: Addr,
+    jury: Option<Addr>,
     founding_until: u64,
     rules: VoteRules,
     day_secs: u64,
@@ -48,6 +52,8 @@ struct Proposal {
     submitted: Option<u64>,
     rounds: Vec<Round>,
     queued: bool,
+    review: Option<Review>,
+    rounds_void: u8,
 }
 
 const CONFIG: Item<Config> = Item::new("config");
@@ -78,6 +84,7 @@ pub fn instantiate(deps: DepsMut, env: Env, _info: MessageInfo, msg: Instantiate
             members: deps.api.addr_validate(&msg.members)?,
             timelock: deps.api.addr_validate(&msg.timelock)?,
             founder: deps.api.addr_validate(&msg.founder)?,
+            jury: msg.jury.map(|j| deps.api.addr_validate(&j)).transpose()?,
             founding_until,
             rules,
             day_secs: day_secs(msg.rehearsal, &env.block.chain_id).map_err(refused)?,
@@ -96,9 +103,14 @@ fn may_vote(deps: Deps, cfg: &Config, who: &Addr, at: u64) -> StdResult<bool> {
 
 /// Lays out the rounds once deliberation begins.
 fn schedule(cfg: &Config, kind: Kind, submitted: u64) -> Vec<Round> {
+    rounds(cfg, kind, submitted + cfg.rules.opinion_days * cfg.day_secs)
+}
+
+/// One round, or the Charter's two, the first of them opening then.
+fn rounds(cfg: &Config, kind: Kind, opens: u64) -> Vec<Round> {
     let d = cfg.day_secs;
     let round = |opens: u64| Round { opens, closes: opens + cfg.rules.voting_days * d, electorate: None, yes: 0, no: 0, abstain: 0 };
-    let first = round(submitted + cfg.rules.opinion_days * d);
+    let first = round(opens);
     if kind == Kind::Charter {
         let second = round(first.closes + cfg.rules.charter_gap_days * d);
         vec![first, second]
@@ -116,15 +128,21 @@ fn round_passed(deps: Deps, cfg: &Config, kind: Kind, r: &Round) -> StdResult<bo
 }
 
 fn status(deps: Deps, cfg: &Config, p: &Proposal, now: u64) -> StdResult<Status> {
+    match &p.review {
+        Some(Review { verdict: None, .. }) => return Ok(Status::Review),
+        Some(Review { verdict: Some(Verdict::True), .. }) => return Ok(Status::Stopped),
+        _ => {}
+    }
     if p.queued {
         return Ok(Status::Queued);
     }
     if p.submitted.is_none() {
         return Ok(Status::Initiative);
     }
-    for (i, r) in p.rounds.iter().enumerate() {
+    let first = p.rounds_void as usize;
+    for (i, r) in p.rounds.iter().enumerate().skip(first) {
         if now < r.opens {
-            return Ok(if i == 0 { Status::Deliberation } else { Status::Gap });
+            return Ok(if i == first { Status::Deliberation } else { Status::Gap });
         }
         if now < r.closes {
             return Ok(Status::Voting { round: i as u8 + 1 });
@@ -134,6 +152,65 @@ fn status(deps: Deps, cfg: &Config, p: &Proposal, now: u64) -> StdResult<Status>
         }
     }
     Ok(Status::Passed)
+}
+
+/// May a jury be called now? Before a vote opens, and while a decision waits to be carried out. Not while ballots are
+/// open, and not against a recall that has passed, because that takes effect at once.
+fn reviewable(deps: Deps, cfg: &Config, id: u64, p: &Proposal, now: u64) -> StdResult<()> {
+    if p.review.is_some() {
+        return Err(refused("One review for each proposal. Its jury looks at the whole of Part I."));
+    }
+    let open = match status(deps, cfg, p, now)? {
+        Status::Deliberation | Status::Gap => true,
+        Status::Passed | Status::Queued if p.kind == Kind::Recall => false,
+        Status::Queued => deps.querier.query_wasm_smart(&cfg.timelock, &timelock::QueryMsg::Waiting { proposal_id: id })?,
+        Status::Passed if !p.actions.is_empty() => true,
+        Status::Passed => {
+            // Nothing to carry out, so the wait is only the Charter's days after the count.
+            let t: timelock::ConfigResponse = deps.querier.query_wasm_smart(&cfg.timelock, &timelock::QueryMsg::Config {})?;
+            let days = if p.kind == Kind::Charter { t.rules.delay_charter_days } else { t.rules.delay_ordinary_days };
+            p.rounds.last().is_some_and(|r| now < r.closes + days * cfg.day_secs)
+        }
+        _ => false,
+    };
+    if !open {
+        return Err(refused("A review is called before a vote opens, or while its decision waits to be carried out."));
+    }
+    Ok(())
+}
+
+/// What a verdict does (reviewOutcome() in governance.js).
+fn settle(cfg: &Config, p: &mut Proposal, verdict: Verdict, now: u64) -> StdResult<()> {
+    let Some(review) = p.review.as_mut().filter(|r| r.verdict.is_none()) else {
+        return Err(refused("No jury reviews this proposal."));
+    };
+    review.verdict = Some(verdict);
+    let asked = review.asked;
+    // The first round that had not opened when the review was called. None: the voting was over.
+    let ahead = p.rounds.iter().position(|r| r.opens > asked);
+    match (verdict, ahead) {
+        (Verdict::True, _) => {}
+        (Verdict::Contested, _) if p.kind == Kind::Ordinary => {
+            p.kind = Kind::Charter;
+            match ahead {
+                Some(i) => p.rounds = rounds(cfg, Kind::Charter, p.rounds[i].opens.max(now)),
+                None => {
+                    p.rounds_void = p.rounds.len() as u8;
+                    p.rounds.extend(rounds(cfg, Kind::Charter, now));
+                    p.queued = false;
+                }
+            }
+        }
+        (_, Some(i)) => {
+            let late = now.saturating_sub(p.rounds[i].opens);
+            for r in &mut p.rounds[i..] {
+                r.opens += late;
+                r.closes += late;
+            }
+        }
+        (_, None) => {}
+    }
+    Ok(())
 }
 
 fn text_ok(title: &str, summary: &str, link: &Option<String>) -> Result<(), String> {
@@ -197,6 +274,8 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
                 submitted: None,
                 rounds: vec![],
                 queued: false,
+                review: None,
+                rounds_void: 0,
             };
             if by_founder {
                 p.submitted = Some(now);
@@ -279,6 +358,21 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             };
             Ok(Response::new().add_message(call).add_attribute("action", "queue").add_attribute("id", id.to_string()))
         }
+        ExecuteMsg::Hold { id, case } => {
+            only_jury(&cfg, &info.sender)?;
+            let mut p = PROPOSALS.load(deps.storage, id)?;
+            reviewable(deps.as_ref(), &cfg, id, &p, now)?;
+            p.review = Some(Review { case, asked: now, verdict: None });
+            PROPOSALS.save(deps.storage, id, &p)?;
+            Ok(Response::new().add_attribute("action", "hold").add_attribute("id", id.to_string()))
+        }
+        ExecuteMsg::Settle { id, verdict } => {
+            only_jury(&cfg, &info.sender)?;
+            let mut p = PROPOSALS.load(deps.storage, id)?;
+            settle(&cfg, &mut p, verdict, now)?;
+            PROPOSALS.save(deps.storage, id, &p)?;
+            Ok(Response::new().add_attribute("action", "settle").add_attribute("id", id.to_string()))
+        }
         ExecuteMsg::UpdateRules { rules } => {
             if info.sender != cfg.timelock {
                 return Err(refused("Only the timelock, carrying out an adopted proposal, changes the rules."));
@@ -291,6 +385,13 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             Ok(Response::new().add_attribute("action", "update_rules"))
         }
     }
+}
+
+fn only_jury(cfg: &Config, sender: &Addr) -> StdResult<()> {
+    if cfg.jury.as_ref() != Some(sender) {
+        return Err(refused("Only the juries' contract may do this."));
+    }
+    Ok(())
 }
 
 fn view(deps: Deps, cfg: &Config, id: u64, p: Proposal, now: u64) -> StdResult<ProposalResponse> {
@@ -310,6 +411,8 @@ fn view(deps: Deps, cfg: &Config, id: u64, p: Proposal, now: u64) -> StdResult<P
         rounds: p.rounds,
         status,
         queued: p.queued,
+        review: p.review,
+        rounds_void: p.rounds_void,
     })
 }
 
@@ -326,6 +429,7 @@ pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
             founding: now < cfg.founding_until,
             rules: cfg.rules.clone(),
             day_secs: cfg.day_secs,
+            jury: cfg.jury.map(|j| j.to_string()),
         }),
         QueryMsg::Proposal { id } => to_json_binary(&view(deps, &cfg, id, PROPOSALS.load(deps.storage, id)?, now)?),
         QueryMsg::Proposals { start_after, limit } => {
@@ -335,6 +439,10 @@ pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
                 .collect::<StdResult<_>>()?;
             let list = items.into_iter().map(|(id, p)| view(deps, &cfg, id, p, now)).collect::<StdResult<Vec<_>>>()?;
             to_json_binary(&list)
+        }
+        QueryMsg::MayCarryOut { id } => {
+            let p = PROPOSALS.load(deps.storage, id)?;
+            to_json_binary(&(status(deps, &cfg, &p, now)? == Status::Queued))
         }
         QueryMsg::Ballot { id, round, voter } => {
             let v = deps.api.addr_validate(&voter)?;

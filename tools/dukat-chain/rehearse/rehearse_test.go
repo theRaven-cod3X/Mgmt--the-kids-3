@@ -5,10 +5,12 @@ package rehearse
 
 import (
 	"context"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"math/rand"
 	"net"
+	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -22,6 +24,8 @@ import (
 	"cosmossdk.io/log/v2"
 	dbm "github.com/cosmos/cosmos-db"
 	"github.com/stretchr/testify/require"
+
+	wasmtypes "github.com/CosmWasm/wasmd/x/wasm/types"
 
 	"github.com/cosmos/cosmos-sdk/crypto/keys/secp256k1"
 	simtestutil "github.com/cosmos/cosmos-sdk/testutil/sims"
@@ -104,7 +108,7 @@ func network(t *testing.T, n int, signed ...int) []*node {
 	var sum string
 	for _, v := range nodes {
 		v.peers = strings.Join(peers, ",")
-		out := v.run(append([]string{"workshop", "genesis", "--chain-id", chainID, "--time", time.Now().UTC().Format("2006-01-02T15:00:00Z")}, cards...)...)
+		out := v.run(append([]string{"workshop", "genesis", "--chain-id", chainID, "--quick-days", "--time", time.Now().UTC().Format("2006-01-02T15:00:00Z")}, cards...)...)
 		require.Contains(t, out, "sha256 ")
 		if sum == "" {
 			sum = out
@@ -329,10 +333,83 @@ func TestFourValidators(t *testing.T) {
 	for _, v := range nodes[1:] {
 		require.Equal(t, nodes[0].appHash(at+4), v.appHash(at+4))
 	}
+	judge(t, nodes, id)
 	moveOn(t, nodes, id)
 }
 
-// moveOn stops the four and begins a new chain with one of the operators, their worlds and their licences.
+// ask puts a question to one of the Assembly's contracts: 1 members, 2 Assembly, 3 timelock, 4 juries.
+func (v *node) ask(code int, question string, answer any) {
+	v.t.Helper()
+	out := v.run("query", "wasm", "contract-state", "smart", v.contract(code), question, "--output", "json")
+	require.NoError(v.t, json.Unmarshal([]byte(out), &struct{ Data any }{answer}), out)
+}
+
+func (v *node) contract(code int) string {
+	v.t.Helper()
+	out := v.run("query", "wasm", "list-contract-by-code", strconv.Itoa(code), "--output", "json")
+	var made struct{ Contracts []string }
+	require.NoError(v.t, json.Unmarshal([]byte(out), &made), out)
+	require.Len(v.t, made.Contracts, 1)
+	return made.Contracts[0]
+}
+
+// judge lets the four operators decide a fact about a world: the lot from real blocks, the draw, their answers.
+func judge(t *testing.T, nodes []*node, world string) {
+	jury := nodes[0].contract(4)
+	call := func(v *node, msg string) {
+		v.send(&wasmtypes.MsgExecuteContract{Sender: v.card.Operator, Contract: jury, Msg: []byte(msg)})
+	}
+	call(nodes[0], fmt.Sprintf(`{"propose_fact":{"world":%q,"kind":"Myth","value":"Icarus","reasons":"It flies too high."}}`, world))
+	var c struct {
+		Stage, Verdict string
+		First          int64 `json:"lot_first"`
+		Last           int64 `json:"lot_last"`
+		Seed           string
+		Jury           []string
+	}
+	look := func(v *node) string { v.ask(4, `{"case":{"id":1}}`, &c); return c.Stage }
+	require.Equal(t, "lot", look(nodes[0]))
+	require.True(t, assertWithin(3*time.Minute, func() bool { return nodes[0].height() >= c.Last }), "the lot takes 64 to 128 blocks")
+
+	// Anyone can count the bits again from the blocks.
+	seed := make([]byte, 8)
+	for i := range 64 {
+		hash := nodes[1].blockHash(c.First + int64(i))
+		seed[i/8] = seed[i/8]<<1 | hash[len(hash)-1]&1
+	}
+	call(nodes[2], `{"draw":{"case":1}}`)
+	for _, v := range nodes {
+		require.True(t, assertWithin(20*time.Second, func() bool { return look(v) == "sitting" }))
+		require.Equal(t, hex.EncodeToString(seed), c.Seed)
+		require.Len(t, c.Jury, 4)
+	}
+	for _, v := range nodes[1:] {
+		call(v, `{"answer":{"case":1,"answer":"true"}}`)
+	}
+	for _, v := range nodes {
+		require.True(t, assertWithin(20*time.Second, func() bool { return look(v) == "decided" }))
+		require.Equal(t, "true", c.Verdict)
+	}
+}
+
+func (v *node) blockHash(height int64) []byte {
+	v.t.Helper()
+	res, err := http.Get(fmt.Sprintf("http://%s/block?height=%d", v.rpc, height))
+	require.NoError(v.t, err)
+	defer res.Body.Close()
+	var block struct {
+		Result struct {
+			ID struct{ Hash string } `json:"block_id"`
+		}
+	}
+	require.NoError(v.t, json.NewDecoder(res.Body).Decode(&block))
+	hash, err := hex.DecodeString(block.Result.ID.Hash)
+	require.NoError(v.t, err)
+	require.Len(v.t, hash, 32)
+	return hash
+}
+
+// moveOn stops the four and begins a new chain with one of the operators, and their worlds, licences and members.
 func moveOn(t *testing.T, nodes []*node, world string) {
 	_, err := nodes[0].command("workshop", "carry").Output()
 	require.Error(t, err, "a running node carries nothing")
@@ -351,18 +428,29 @@ func moveOn(t *testing.T, nodes []*node, world string) {
 	require.NoError(t, err)
 	require.NoError(t, os.WriteFile(card, out, 0o600))
 	require.Contains(t, next.run("workshop", "genesis", card, "--chain-id", "dukat-workshop-next", "--quick-days",
-		"--time", time.Now().UTC().Format("2006-01-02T15:00:00Z"), "--carry", carried), "1 worlds, 4 licences")
+		"--time", time.Now().UTC().Format("2006-01-02T15:00:00Z"), "--carry", carried), "1 worlds, 4 licences, 4 members, 1 facts")
 	next.start()
 	next.reach(3)
 	require.Contains(t, next.run("query", "dukat", "world", world), world)
 	require.Equal(t, 4, strings.Count(next.run("query", "dukat", "licences"), "operator:"))
 
-	// The Assembly is there: its first member is the first validator's operator.
-	require.Contains(t, next.run("query", "wasm", "list-code"), "code_id: \"3\"")
-	list := next.run("query", "wasm", "list-contract-by-code", "1", "--output", "json")
-	var made struct{ Contracts []string }
-	require.NoError(t, json.Unmarshal([]byte(list), &made), list)
-	require.Contains(t, next.run("query", "wasm", "contract-state", "smart", made.Contracts[0], `{"list_members":{}}`), next.card.Operator)
+	// The Assembly is there with all its members, though only one of them runs a validator now, and so is the verdict.
+	var list struct{ Members []struct{ Addr string } }
+	next.ask(1, `{"list_members":{}}`, &list)
+	require.Len(t, list.Members, 4)
+	var votes uint64
+	next.ask(1, fmt.Sprintf(`{"electorate":{"at":%d}}`, time.Now().Unix()), &votes)
+	require.Equal(t, uint64(4), votes)
+	var config struct{ Founder string }
+	next.ask(1, `{"config":{}}`, &config)
+	require.Equal(t, nodes[0].card.Operator, config.Founder)
+	var facts []struct {
+		Value    string
+		Verdicts []struct{ Verdict string }
+	}
+	next.ask(4, fmt.Sprintf(`{"facts_of":{"world":%q}}`, world), &facts)
+	require.Len(t, facts, 1)
+	require.Equal(t, "true", facts[0].Verdicts[0].Verdict)
 }
 
 // sendWorld signs one synthetic world with the test's own throwaway key and hands it to a node.
@@ -373,25 +461,39 @@ func sendWorld(t *testing.T, v *node) string {
 	require.NoError(t, json.Unmarshal(data, &worlds))
 	var world struct{ ID string }
 	require.NoError(t, json.Unmarshal(worlds[0], &world))
+	v.send(&dukat.MsgRecordWorld{Sender: v.card.Operator, World: string(worlds[0])})
+	return world.ID
+}
 
+func (v *node) account() (number, sequence uint64) {
+	v.t.Helper()
 	var info struct {
 		Account struct {
-			Number string `json:"account_number"`
+			Number   string `json:"account_number"`
+			Sequence string `json:"sequence"`
 		} `json:"info"`
 	}
 	out := v.run("query", "auth", "account-info", v.card.Operator, "--output", "json")
-	require.NoError(t, json.Unmarshal([]byte(out), &info), out)
-	number, _ := strconv.ParseUint(info.Account.Number, 10, 64) // left out when it is 0
+	require.NoError(v.t, json.Unmarshal([]byte(out), &info), out)
+	number, _ = strconv.ParseUint(info.Account.Number, 10, 64) // left out when it is 0
+	sequence, _ = strconv.ParseUint(info.Account.Sequence, 10, 64)
+	return number, sequence
+}
+
+// send signs with the test's own throwaway key, hands the message to the node and waits until it is in a block.
+func (v *node) send(msg sdk.Msg) {
+	t := v.t
+	t.Helper()
+	number, sequence := v.account()
 	a := app.New(log.NewNopLogger(), dbm.NewMemDB(), true, simtestutil.EmptyAppOptions{})
 	tx, err := simtestutil.GenSignedMockTx(rand.New(rand.NewSource(1)), a.TxConfig(),
-		[]sdk.Msg{&dukat.MsgRecordWorld{Sender: v.card.Operator, World: string(worlds[0])}},
-		sdk.NewCoins(sdk.NewInt64Coin(dukat.Denom, 1000)), 1_000_000, chainID, []uint64{number}, []uint64{0}, v.operator)
+		[]sdk.Msg{msg}, sdk.NewCoins(sdk.NewInt64Coin(dukat.Denom, 6000)), 3_000_000, chainID, []uint64{number}, []uint64{sequence}, v.operator)
 	require.NoError(t, err)
 	signed, err := a.TxConfig().TxJSONEncoder()(tx)
 	require.NoError(t, err)
 	path := filepath.Join(t.TempDir(), "signed.json")
 	require.NoError(t, os.WriteFile(path, signed, 0o600))
-	out = v.run("broadcast", path, "--output", "json")
+	out := v.run("broadcast", path, "--output", "json")
 	require.Contains(t, out, `"code":0`, out)
-	return world.ID
+	require.True(t, assertWithin(20*time.Second, func() bool { _, now := v.account(); return now > sequence }), "it is in no block")
 }

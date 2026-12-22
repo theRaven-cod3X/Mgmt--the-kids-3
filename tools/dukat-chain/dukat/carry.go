@@ -9,7 +9,8 @@ import (
 )
 
 // Carry reads what moves from this chain to a new one: every world with its whole history, and every licence,
-// with what each operator did. Coins, stake and open tasks stay behind.
+// with what each operator did. Coins, stake and open tasks stay behind. The members come from their own contract
+// (../app/genesis.go).
 func (k Keeper) Carry(ctx context.Context) (g GenesisState, err error) {
 	if g.Licences, err = k.licences(ctx); err != nil {
 		return g, err

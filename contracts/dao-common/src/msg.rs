@@ -15,8 +15,20 @@ pub mod members {
         pub registrar: Option<String>,
         pub daily_cap: u32,
         pub maturity_days: Option<u64>,
+        /// Members of the chain before this one. Each keeps the day they joined, so nobody waits twice.
+        #[serde(default)]
+        pub carried: Vec<CarriedMember>,
         #[serde(default)]
         pub rehearsal: bool,
+    }
+
+    #[cw_serde]
+    pub struct CarriedMember {
+        pub addr: String,
+        /// 0 for founding members.
+        pub joined_at: u64,
+        #[serde(default)]
+        pub by_registrar: bool,
     }
 
     #[cw_serde]
@@ -60,6 +72,17 @@ pub mod members {
         /// Is `addr` a member whose vote counted at `at`?
         #[returns(bool)]
         MayVote { addr: String, at: u64 },
+        /// Members whose vote counted at `at`, by address. `limit` is how many members it looks at (100 at most), and
+        /// `last` is where to go on.
+        #[returns(MaturedResponse)]
+        Matured { at: u64, start_after: Option<String>, limit: Option<u32> },
+    }
+
+    #[cw_serde]
+    pub struct MaturedResponse {
+        pub members: Vec<String>,
+        /// None once there is nobody left to look at.
+        pub last: Option<String>,
     }
 
     #[cw_serde]
@@ -99,7 +122,7 @@ pub mod members {
 }
 
 pub mod assembly {
-    use crate::{Action, Kind, VoteRules};
+    use crate::{Action, Kind, Verdict, VoteRules};
     use cosmwasm_schema::{cw_serde, QueryResponses};
 
     #[cw_serde]
@@ -110,6 +133,9 @@ pub mod assembly {
         pub rules: Option<VoteRules>,
         /// When the founding term ends. Fixed by the Charter: 25 April 2030; only rehearsal may set another.
         pub founding_until: Option<u64>,
+        /// The juries' contract. None where there are no juries: then nobody can ask for a review.
+        #[serde(default)]
+        pub jury: Option<String>,
         #[serde(default)]
         pub rehearsal: bool,
     }
@@ -134,6 +160,10 @@ pub mod assembly {
         Queue { id: u64 },
         /// The timelock only, inside the bounds.
         UpdateRules { rules: VoteRules },
+        /// The juries' contract only: a review by lot has been called, and the proposal waits for it.
+        Hold { id: u64, case: u64 },
+        /// The juries' contract only: what the jury found.
+        Settle { id: u64, verdict: Verdict },
     }
 
     #[cw_serde]
@@ -147,6 +177,9 @@ pub mod assembly {
         Proposals { start_after: Option<u64>, limit: Option<u32> },
         #[returns(Option<Choice>)]
         Ballot { id: u64, round: u8, voter: String },
+        /// Handed over, and no review stands in the way? The timelock asks before it acts.
+        #[returns(bool)]
+        MayCarryOut { id: u64 },
     }
 
     #[cw_serde]
@@ -158,6 +191,17 @@ pub mod assembly {
         pub founding: bool,
         pub rules: VoteRules,
         pub day_secs: u64,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub jury: Option<String>,
+    }
+
+    /// A review by lot (the Charter, Part V). There is at most one for each proposal.
+    #[cw_serde]
+    pub struct Review {
+        pub case: u64,
+        pub asked: u64,
+        /// None while the jury sits.
+        pub verdict: Option<Verdict>,
     }
 
     #[cw_serde]
@@ -183,6 +227,10 @@ pub mod assembly {
         Passed,
         Rejected,
         Queued,
+        /// Waiting for a jury's verdict.
+        Review,
+        /// A jury found that it breaks a promise of Part I. It goes no further.
+        Stopped,
     }
 
     #[cw_serde]
@@ -203,6 +251,16 @@ pub mod assembly {
         pub status: Status,
         /// Handed to the timelock (its `list` shows the wait, by proposal_id).
         pub queued: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub review: Option<Review>,
+        /// How many rounds, from the first, no longer count, because a jury sent the proposal back to be decided like
+        /// a change to the Charter.
+        #[serde(default, skip_serializing_if = "is_zero")]
+        pub rounds_void: u8,
+    }
+
+    fn is_zero(n: &u8) -> bool {
+        *n == 0
     }
 }
 
@@ -248,6 +306,9 @@ pub mod timelock {
         /// Did the Assembly approve code with this checksum?
         #[returns(bool)]
         CodeApproved { checksum: String },
+        /// Is this proposal in the queue and not carried out yet?
+        #[returns(bool)]
+        Waiting { proposal_id: u64 },
     }
 
     #[cw_serde]
@@ -277,6 +338,157 @@ pub mod timelock {
         pub start_balance: Uint128,
         pub spent: Uint128,
         pub ceiling: Uint128,
+    }
+}
+
+pub mod jury {
+    use crate::{JuryRules, Verdict};
+    use cosmwasm_schema::{cw_serde, QueryResponses};
+
+    #[cw_serde]
+    pub struct InstantiateMsg {
+        pub members: String,
+        pub assembly: String,
+        pub timelock: String,
+        pub rules: Option<JuryRules>,
+        /// Decided facts of the chain before this one.
+        #[serde(default)]
+        pub carried: Vec<CarriedFact>,
+        /// A minute a day, and a jury of everybody when there are too few members to draw a full one.
+        #[serde(default)]
+        pub rehearsal: bool,
+    }
+
+    #[cw_serde]
+    pub enum ExecuteMsg {
+        /// Any member: this proposal would break a promise of the Charter's Part I (1 to 11). It waits for a jury.
+        Claim { proposal: u64, promise: u8, reasons: String },
+        /// Any member, one open fact at a time: a fact about a world the chain has replayed.
+        ProposeFact { world: String, kind: String, value: String, reasons: String },
+        /// Anyone, once the lot is known. Looks at up to `limit` members (100 at most); send it again until the case
+        /// has its jury.
+        Draw { case: u64, limit: Option<u32> },
+        /// A juror of this case, once.
+        Answer { case: u64, answer: Answer },
+        /// Anyone, once the jury's days are over. A verdict nothing can change any more comes by itself.
+        Count { case: u64 },
+        /// The timelock only: the Assembly decided a fact itself. Its verdict goes on top, and the old ones stay.
+        Overrule { fact: u64, verdict: Verdict },
+        /// The timelock only.
+        SetKinds { kinds: Vec<String> },
+        /// The timelock only, inside the bounds. Juries that sit already keep their rules.
+        SetRules { rules: JuryRules },
+    }
+
+    #[cw_serde]
+    #[derive(QueryResponses)]
+    pub enum QueryMsg {
+        #[returns(ConfigResponse)]
+        Config {},
+        #[returns(CaseResponse)]
+        Case { id: u64 },
+        /// The newest first.
+        #[returns(Vec<CaseResponse>)]
+        Cases { before: Option<u64>, limit: Option<u32> },
+        #[returns(Option<Answer>)]
+        AnswerOf { case: u64, juror: String },
+        #[returns(FactResponse)]
+        Fact { id: u64 },
+        #[returns(Vec<FactResponse>)]
+        Facts { start_after: Option<u64>, limit: Option<u32> },
+        #[returns(Vec<FactResponse>)]
+        FactsOf { world: String, start_after: Option<u64>, limit: Option<u32> },
+    }
+
+    #[cw_serde]
+    #[derive(Copy)]
+    pub enum Answer {
+        True,
+        False,
+        /// Honestly in between.
+        Between,
+    }
+
+    #[cw_serde]
+    pub enum Subject {
+        /// Would this proposal break a promise of Part I?
+        Review { proposal: u64, promise: u8 },
+        /// Is this fact true?
+        Fact { fact: u64 },
+    }
+
+    #[cw_serde]
+    pub enum Stage {
+        /// Waiting for the blocks whose hashes decide the lot.
+        Lot,
+        /// The lot is known. Somebody has to send `draw`.
+        Draw,
+        /// The jury answers.
+        Sitting,
+        /// The days are over. Somebody has to send `count`.
+        Count,
+        Decided,
+    }
+
+    #[cw_serde]
+    pub struct CaseResponse {
+        pub id: u64,
+        pub subject: Subject,
+        pub by: String,
+        pub reasons: String,
+        pub opened: u64,
+        pub stage: Stage,
+        /// The hashes of these blocks decide the lot. All of them come after the case was opened.
+        pub lot_first: u64,
+        pub lot_last: u64,
+        /// One bit from each of those blocks, in hex.
+        pub seed: Option<String>,
+        pub seats: u32,
+        /// Answers that a verdict of true or false needs. Missing answers never lower it.
+        pub needed: u32,
+        pub jury: Vec<String>,
+        pub closes: Option<u64>,
+        pub yes: u32,
+        pub no: u32,
+        pub between: u32,
+        pub verdict: Option<Verdict>,
+    }
+
+    #[cw_serde]
+    pub struct FactVerdict {
+        pub verdict: Verdict,
+        pub at: u64,
+        /// The Assembly decided it, not a jury.
+        pub by_assembly: bool,
+    }
+
+    #[cw_serde]
+    pub struct FactResponse {
+        pub id: u64,
+        pub world: String,
+        pub kind: String,
+        pub value: String,
+        /// Every verdict, the oldest first. The last one counts. Empty while the first jury sits.
+        pub verdicts: Vec<FactVerdict>,
+    }
+
+    #[cw_serde]
+    pub struct CarriedFact {
+        pub world: String,
+        pub kind: String,
+        pub value: String,
+        pub verdicts: Vec<FactVerdict>,
+    }
+
+    #[cw_serde]
+    pub struct ConfigResponse {
+        pub members: String,
+        pub assembly: String,
+        pub timelock: String,
+        pub rules: JuryRules,
+        pub kinds: Vec<String>,
+        pub day_secs: u64,
+        pub rehearsal: bool,
     }
 }
 

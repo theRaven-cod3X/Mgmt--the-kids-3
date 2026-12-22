@@ -3,8 +3,10 @@ package app
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"math/rand"
 	"os"
 	"os/exec"
@@ -108,12 +110,18 @@ func (c *chain) block(later time.Duration, lies []abci.Misbehavior, txs ...[]byt
 			votes = append(votes, abci.VoteInfo{Validator: abci.Validator{Address: signer, Power: v.ConsensusPower(sdk.DefaultPowerReduction)}, BlockIdFlag: flag})
 		}
 	}
-	res, err := c.FinalizeBlock(&abci.RequestFinalizeBlock{Height: c.LastBlockHeight() + 1, Time: c.now, Txs: txs,
+	res, err := c.FinalizeBlock(&abci.RequestFinalizeBlock{Height: c.LastBlockHeight() + 1, Time: c.now, Txs: txs, Hash: blockHash(c.LastBlockHeight() + 1),
 		DecidedLastCommit: abci.CommitInfo{Votes: votes}, Misbehavior: lies, ProposerAddress: c.signers[0].PubKey().Address()})
 	require.NoError(c.t, err)
 	_, err = c.Commit()
 	require.NoError(c.t, err)
 	return res
+}
+
+// blockHash stands in for the hash that consensus would give this block.
+func blockHash(height int64) []byte {
+	sum := sha256.Sum256([]byte(fmt.Sprint("block ", height)))
+	return sum[:]
 }
 
 func (c *chain) send(key *secp256k1.PrivKey, msgs ...sdk.Msg) *abci.ExecTxResult {

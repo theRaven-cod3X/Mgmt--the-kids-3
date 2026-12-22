@@ -313,7 +313,7 @@ func (a *App) SimulationManager() *module.SimulationManager { return nil }
 
 // ExportAppStateAndValidators is refused: see ExportGenesis in ../dukat. Carry does what is needed.
 func (a *App) ExportAppStateAndValidators(bool, []string, []string) (servertypes.ExportedApp, error) {
-	return servertypes.ExportedApp{}, errors.New(`use "workshop carry": it writes the worlds and the licences`)
+	return servertypes.ExportedApp{}, errors.New(`use "workshop carry": it writes the worlds, the licences and the members`)
 }
 
 // AutoCLI describes the query commands.

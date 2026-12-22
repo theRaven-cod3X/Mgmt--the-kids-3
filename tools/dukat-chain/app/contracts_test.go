@@ -30,14 +30,22 @@ const day = 24 * time.Hour
 type dao struct {
 	*chain
 	founder, ana, ben, outsider *secp256k1.PrivKey
+	all                         []*secp256k1.PrivKey // every member
 	proposals, queued           int
 }
 
-func newDAO(t *testing.T, validators int) *dao {
+// more is how many further members there are, beside the three.
+func newDAO(t *testing.T, validators int, more ...int) *dao {
 	d := &dao{founder: secp256k1.GenPrivKey(), ana: secp256k1.GenPrivKey(), ben: secp256k1.GenPrivKey(), outsider: secp256k1.GenPrivKey()}
+	d.all = []*secp256k1.PrivKey{d.founder, d.ana, d.ben}
+	for _, n := range more {
+		for range n {
+			d.all = append(d.all, secp256k1.GenPrivKey())
+		}
+	}
 	d.chain = newChain(t, validators, func(state map[string]json.RawMessage, a *App) {
 		var members []string
-		for _, key := range []*secp256k1.PrivKey{d.founder, d.ana, d.ben, d.outsider} {
+		for _, key := range append(slices.Clone(d.all), d.outsider) {
 			give(account(key), 5000)(state, a)
 			if key != d.outsider {
 				members = append(members, account(key).String())
@@ -64,7 +72,7 @@ func (d *dao) ok(res *abci.ExecTxResult) {
 
 func (d *dao) propose(kind string, actions ...object) *abci.ExecTxResult {
 	d.t.Helper()
-	res := d.call(d.founder, assemblyCode, object{"propose": object{"kind": kind, "title": "A decision", "summary": "What it does.", "actions": actions}})
+	res := d.call(d.founder, assemblyCode, object{"propose": object{"kind": kind, "title": "A decision", "summary": "What it does.", "actions": orNone(actions)}})
 	if res.Code == 0 {
 		d.proposals++
 	}
@@ -75,10 +83,21 @@ func (d *dao) propose(kind string, actions ...object) *abci.ExecTxResult {
 func (d *dao) adopt() {
 	d.t.Helper()
 	d.block(21*day, nil)
-	for _, key := range []*secp256k1.PrivKey{d.founder, d.ana, d.ben} {
+	d.vote()
+	d.block(14*day, nil)
+	d.queue()
+}
+
+// vote is a yes from every member to the last proposal.
+func (d *dao) vote() {
+	d.t.Helper()
+	for _, key := range d.all {
 		d.ok(d.call(key, assemblyCode, object{"vote": object{"id": d.proposals, "choice": "yes"}}))
 	}
-	d.block(14*day, nil)
+}
+
+func (d *dao) queue() {
+	d.t.Helper()
 	d.ok(d.call(d.founder, assemblyCode, object{"queue": object{"id": d.proposals}}))
 	d.queued++
 }
@@ -168,7 +187,7 @@ func TestCodeComesOnlyByVote(t *testing.T) {
 	require.Contains(t, store().Log, "has not approved this code")
 	d.decideByVote(3*day, "ordinary", object{"approve_code": object{"checksum": sum}})
 	d.ok(store())
-	info := d.wasm.GetCodeInfo(d.ctx(), 4)
+	info := d.wasm.GetCodeInfo(d.ctx(), 5)
 	require.NotNil(t, info)
 	require.Equal(t, sum, fmt.Sprintf("%x", info.CodeHash))
 
@@ -178,10 +197,10 @@ func TestCodeComesOnlyByVote(t *testing.T) {
 		require.NoError(t, err)
 		return object{"instantiate": object{"code_id": code, "label": label, "msg": init}}
 	}
-	require.Contains(t, d.propose("ordinary", begin(4, " ")).Log, "has a name")
-	d.decideByVote(3*day, "ordinary", begin(4, "guests"))
+	require.Contains(t, d.propose("ordinary", begin(5, " ")).Log, "has a name")
+	d.decideByVote(3*day, "ordinary", begin(5, "guests"))
 	var guests []string
-	d.wasm.IterateContractsByCode(d.ctx(), 4, func(at sdk.AccAddress) bool { guests = append(guests, at.String()); return false })
+	d.wasm.IterateContractsByCode(d.ctx(), 5, func(at sdk.AccAddress) bool { guests = append(guests, at.String()); return false })
 	require.Len(t, guests, 1)
 	made := d.wasm.GetContractInfo(d.ctx(), sdk.MustAccAddressFromBech32(guests[0]))
 	require.Equal(t, []string{"guests", assemblyAddress().String(), assemblyAddress().String()}, []string{made.Label, made.Admin, made.Creator})
@@ -192,10 +211,10 @@ func TestCodeComesOnlyByVote(t *testing.T) {
 
 	// Nobody else can, not even the Founder.
 	init := []byte(`{"timelock":"` + who + `","founder":"` + who + `","initial":[],"daily_cap":0}`)
-	require.NotZero(t, d.send(d.founder, &wasmtypes.MsgInstantiateContract{Sender: who, Admin: who, CodeID: 4, Label: "books", Msg: init}).Code)
+	require.NotZero(t, d.send(d.founder, &wasmtypes.MsgInstantiateContract{Sender: who, Admin: who, CodeID: 5, Label: "books", Msg: init}).Code)
 	require.NotZero(t, d.send(d.founder, &wasmtypes.MsgInstantiateContract{Sender: who, Admin: who, CodeID: timelockCode, Label: "mine", Msg: init}).Code)
 	require.NotZero(t, d.send(d.founder, &wasmtypes.MsgUpdateAdmin{Sender: who, NewAdmin: who, Contract: contractAddress(membersCode).String()}).Code)
-	for code := uint64(1); code <= 3; code++ {
+	for code := uint64(1); code <= 4; code++ {
 		require.Equal(t, assemblyAddress().String(), d.wasm.GetContractInfo(d.ctx(), contractAddress(code)).Admin)
 	}
 }
