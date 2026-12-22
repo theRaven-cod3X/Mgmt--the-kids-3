@@ -11,7 +11,7 @@ const [command, ...args] = process.argv.slice(2);
 const help = [
   'Proof of Game of Life · private workshop only · docs/LIFE-CHAIN.md',
   'demo [blocks] | verify-demo FILE | genesis | init | status | pending | block HEIGHT',
-  'stake bond|unbond|withdraw MICRO_DKT | mine ITEM|- [STAKE_FILES...]',
+  'stake bond|unbond|withdraw MICRO_DUKT | mine ITEM|- [STAKE_FILES...]',
   'propose [STAKE_FILES...] | evidence FIRST_VOTE SECOND_VOTE',
   'vote PROPOSAL | seal PROPOSAL VOTES... | apply BLOCK',
   'pledge YYYY-MM BEEPS | preview YYYY-MM PLAN OFFER...',

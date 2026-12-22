@@ -29,7 +29,7 @@ function cli(t) {
   };
 }
 
-test('read-only report reconciles every block, DKT supply, sparse stake and Beep budgets', t => {
+test('read-only report reconciles every block, DUKT supply, sparse stake and Beep budgets', t => {
   const { status, stdout, stderr } = cli(t)(JSON.stringify(demo));
   assert.equal(status, 0, stderr);
   const report = JSON.parse(stdout);
@@ -38,12 +38,12 @@ test('read-only report reconciles every block, DKT supply, sparse stake and Beep
   assert.equal(report.simulation && report.verifiedByReplay, true);
   assert.equal(report.yearOneIssueToFinalStakeBasisPoints, '582605');
   assert.match(report.warning, /Sparse test bonding.*582605/);
-  const d = report.testMicroDKT;
+  const d = report.testMicroDUKT;
   assert.equal(d.yearOneIssue, '233333340000');
   assert.equal(d.yearOneCap, '583333350000');
   assert.equal(d.totalStake, '4005000000');
   assert.equal(d.pending, '0');
-  const rows = report.hypotheticalDelegationMicroDKT;
+  const rows = report.hypotheticalDelegationMicroDUKT;
   assert.deepEqual(rows.map(r => [r.targetPercentOfGenesis, r.yearOneIssueToStakeBasisPoints]), [[10,'2000'],[25,'800']]);
   for (const r of rows) {
     assert.equal(r.hypotheticalOnly, true);
@@ -124,7 +124,7 @@ test('treasury exposure rounds the full delegation before calculating the increa
   const votes = roster.map(n => signVote(set, proposal, n.operator, signer));
   const report = reconcileDemo({ proof: { roster, start: pin, blocks: [{ proposal, votes }] },
     staking: next.staking, mining: next.mining });
-  const row = report.hypotheticalDelegationMicroDKT[0];
+  const row = report.hypotheticalDelegationMicroDUKT[0];
   assert.equal(row.additionalTreasuryAtRiskPerDoubleSign, 14483333750n);
   assert.equal(row.additionalTreasuryAtRiskPerDoubleSign, row.extraTreasuryPerNode / 20n + 1n);
 });

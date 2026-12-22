@@ -47,13 +47,13 @@ export function menuStop(id, shelves) {
 export const gameList = () => '<template id="game-list">' + GAMES.map(([id, name]) =>
   `<a href="https://gameoflife.digital/#game-${id}" rel="noreferrer">${menuIcon(name, id)}<span>${esc(name)}</span></a>`).join('') + '</template>';
 
-/** @param {'forum'|'wiki'|'raven'|'dao'|'guides'|'office'|'community'|'books'|'chamber'} page @param {boolean} [large] */
+/** @param {'forum'|'wiki'|'raven'|'dao'|'guides'|'office'|'community'|'books'|'chamber'|'tokenomics'} page @param {boolean} [large] */
 export function siteMenu(page, large = false) {
   const away = page === 'raven';
   const base = away ? 'https://gameoflife.digital/' : '';
   const query = large ? '?slow=1' : '';
   const reading = large ? '?slow=1#seniors' : '';
-  const section = { forum: 'community', wiki: 'guide', guides: 'guide', office: 'wallets', dao: 'dao', community: 'community', books: 'guide', chamber: 'dao', raven: '' }[page];
+  const section = { forum: 'community', wiki: 'guide', guides: 'guide', office: 'wallets', dao: 'dao', community: 'community', books: 'guide', chamber: 'dao', tokenomics: 'dao', raven: '' }[page];
   const raven = large ? 'https://crypto.gameoflife.digital/' : 'https://raven.gameoflife.digital/';
   /** @param {string} name @param {string} [hash] */
   const at = (name, hash = '') => base + name + '.html' + query + hash;
@@ -79,11 +79,11 @@ export function siteMenu(page, large = false) {
     { name: 'Community', links: [['Community', at('community')], ['Ask Pip together', at('with-pip')], ['Forum', base + 'forum.html' + reading], ['Wiki', base + 'wiki.html' + reading],
       ['Unsung Heroes', mars('heroes')], ['The muses', mars('muses')], ['Support', at('support')]] },
     { name: 'DAO', links: [['Overview', dao('overview')], ['DAO chamber', at('chamber')], ['The Senate', at('senate')], ['The patrons', at('patrons')],
-      ['Treasury', dao('treasury')], ['Wallet', dao('wallet')], ['Pip’s office', at('office')]] },
+      ['Treasury', dao('treasury')], ['Tokenomics', at('tokenomics')], ['Wallet', dao('wallet')], ['Pip’s office', at('office')]] },
     { name: 'Music', links: [['Heart and Soul', mars('music')], ['Artists', mars('artists')]] },
     { name: 'Raven', links: [['Project map', away ? './' : raven + '#' + section], ['Roadmap', (away ? '' : raven) + 'roadmap.html'], ['About the author', (away ? '' : raven) + 'author.html']] },
   ];
   const entries = links.map(([key, text, href]) =>
-    `<a href="${href}"${page === key ? ' aria-current="page"' : ''}${rel(href)}>${drawing(paths[key])}<span>${text}</span></a>`);
+    `<a href="${href}"${page === key ? ' aria-current="page"' : page === 'tokenomics' && key === 'dao' ? ' aria-current="true"' : ''}${rel(href)}>${drawing(paths[key])}<span>${text}</span></a>`);
   return `<nav class="pip-sites tw:grid tw:grid-cols-6 tw:gap-1" aria-label="Pip’s places">${entries.join('')}${menuStop('pip-menu' + (large ? '-large' : ''), shelves)}</nav>`;
 }

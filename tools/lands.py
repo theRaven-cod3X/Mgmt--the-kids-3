@@ -202,6 +202,32 @@ def dunes(l):
     for x in range(W): l.rect(x,y[x],1,H-y[x],'near'); l.dot(x,y[x],'near2')
     ship=["...#...","..###..","..#o#..","..###..","..###..",".#####.","#.###.#","#..r..#"]
     l.art(C+18,y[C+20]-14,[r for s in ship for r in (s,)*1],{'#':'pipw','o':'cell','r':'f1'}); l.rect(C+18,y[C+20]-6,7,6,'steel'); pip(l,C-6,y[C]-13)
+DUKAT=["......r.b.r......",".....rrbbbrr.....",".....rrrbrrr.....","..r...rrrrr...r..",".rbr...rrr...rbr.","..g..g..g..g..g..","..gg.gg.g.gg.gg..","...ggg..g..ggg...",".....gg.g.gg.....","......ggggg......","....rr..g..rr....","...rrrr.g.rrrr...","...rrrrrrrrrrr...","....rrrrrrrrr....",".....rrrrrrr.....","......rrrrr......",".......rrr.......","........r........"]
+def cellar(l,x,base,w,h):
+    # a Slovácko wine cellar: whitewash, a painted cobalt foot, a round door with a red ornament
+    l.rect(x,base-h,w,h,'wash'); l.rect(x,base-3,w,3,'blue')
+    for i in range(w//2+1): l.rect(x-1+i,base-h-1-i,w+2-2*i,1,'roof')
+    c=x+w//2; l.rect(c-2,base-7,5,7,'door'); l.rect(c-1,base-8,3,1,'door')
+    for dx,dy in((-3,-8),(-2,-9),(0,-10),(2,-9),(3,-8)): l.dot(c+dx,base+dy,'red')
+    l.dot(c,base-h-2,'win'); l.dot(c,base-h-3,'win')
+def mint(l):
+    l.stars(80,top=30)
+    l.hill(40,5,'far','far2',ph=1.1)
+    # the dukat comes up behind the vineyards
+    cx,cy,r=C+2,29,17
+    l.disc(cx,cy,r,'rim','rim2'); l.disc(cx,cy,r-1,'rim'); l.disc(cx,cy,r-3,'coin')
+    for a in range(24):
+        t=a*math.pi/12; l.dot(round(cx+math.cos(t)*(r-1.4)),round(cy+math.sin(t)*(r-1.4)),'bead')
+    l.art(cx-8,cy-10,DUKAT,{'r':'red','b':'blue','g':'green'})
+    y2=l.hill(48,3.2,'mid','mid2',ph=3.0,tex=0)
+    for x in range(0,W,5):           # rows of vines
+        for y in range(y2[x]+2,60,3): l.dot(x+(y//3)%2*2,y,'vine'); l.dot(x+1+(y//3)%2*2,y,'vine')
+    for x,w,h in((-39,14,10),(24,15,11),(-62,13,9),(-88,15,11),(52,13,9),(74,15,12),(98,13,9),(-114,14,10),(120,15,11),(-140,15,9)): cellar(l,C+x,57,w,h)
+    for x,n in((-20,3),(-15,5),(14,4),(19,2),(43,3),(-46,2)):   # stacks counted twice
+        for i in range(n): l.rect(C+x,55-i*2,5,2,'rim' if i%2 else 'rim2'); l.rect(C+x,55-i*2,5,1,'bead')
+    l.rect(0,57,W,7,'near'); l.rect(0,57,W,1,'near2')
+    for x in range(2,W,9): l.rect(x,60,4,1,'near2')
+    pip(l,C-6,45)
 COMMON=dict(aw1='#FF6B6B',aw2='#FFF1DC',wood='#7B3E4B',wood2='#D08A5B',pipw='#F6F3FF',star='#FFE9B0',eye='#FFF3C8',cell='#7FE9D8',win='#FFD982',f1='#FF7D6B',f2='#C79BFF',f3='#FFD166',wire='#A9A3C9',door='#1A1230',gold='#F2B94B',gilt='#F0C777',edge='#0E0B26',edge2='#8A7FA8',steel='#8FA4C4',trunk='#3A2A33',moon='#FFE8B8',moon2='#F2C98A',glow='#FFEFC2')
 N={'garden':(garden,dict(sky=['#0A2230','#0C3340','#12564F','#2F8264'],far='#175A50',far2='#227063',mid='#124A3E',mid2='#2C8A5E',near='#0B2F2C',near2='#4DBB74',leaf='#1F7A55',leaf2='#155A44',stem='#58C47C',pet='#8CF0B4')),
 'workshop':(workshop,dict(sky=['#0A1A33','#0D2A4A','#125069','#1E7F8C'],far='#0E3A55',near='#0A1C34',near2='#2C7D94',g1='#FF9A4D',g1b='#D86F2C',g2='#3FC1CF',g2b='#2490A3',cell='#FFE27A',f1='#FF9A4D')),
@@ -212,6 +238,7 @@ N={'garden':(garden,dict(sky=['#0A2230','#0C3340','#12564F','#2F8264'],far='#175
 'village':(village,dict(sky=['#20143F','#432058','#8C3C63','#E58560'],far='#5A2A60',far2='#7A3A6A',near='#1B1136',near2='#A65570',h1='#6B3A78',h2='#833F6E',h3='#4F3277',r1='#D9644F',r2='#3C2660')),
 'temple':(temple,dict(sky=['#0B1330','#16224C','#33406E','#8C7A72'],far='#232E57',far2='#33406B',mid='#182247',mid2='#4A4A66',near='#0C1230',near2='#C79A4B',stone='#EBD7A8',stone2='#B99A66',leaf='#1F4A4C')),
 'ideas':(desk,dict(sky=['#1A1540','#33205F','#6B3A86','#C26A9A'],far='#45286E',far2='#5C3585',near='#17112F',near2='#7F55B8',b1='#FF7D6B',b2='#4FA8E8',b3='#FFC857',b4='#4CC79A',b5='#A77BE8',b6='#FF9FC0',wood='#F0CFA0')),
+'mint':(mint,dict(sky=['#1A0F0B','#3A1E10','#7A4316','#D08A32'],far='#5A3216',far2='#7A4720',mid='#3D2712',mid2='#8A6A2C',vine='#7C9440',near='#1C110B',near2='#C78B3A',wash='#F3E3C8',blue='#2F6FC0',roof='#A8482E',red='#D6213C',green='#2F8F5B',rim='#E3A434',rim2='#A96A1A',bead='#FFE7A3',coin='#FFF6E2',door='#2A1509')),
 'mars':(dunes,dict(sky=['#1E1038','#3F1848','#8A2F4C','#E8703F'],far='#6E2744',far2='#8F354A',mid='#5A1F3A',mid2='#C04E40',near='#2A0F2A',near2='#E0693F',dome='#BFE6EA',dome2='#6FB3C6',stone2='#4E8EA6'))}
 N['nightsky']=(nightsky,N['heroes'][1])
 DAY=dict(aw2='#FFFFFF',star='#FFFFFF',wire='#8A6A78',door='#5A3348',moon='#FFF6DC',moon2='#FFD98F',edge='#6A4A3A',trunk='#7A5240',eye='#FFFFFF',steel='#6E86A6',win='#FFF0B8',pipw='#FFFFFF')
@@ -224,6 +251,7 @@ D={'garden':dict(sky=['#CDEBE3','#DDF0DC','#F3F0CF','#FFE3AE'],far='#A9D7B0',far
 'village':dict(sky=['#FFDCC8','#FFE4C6','#FFEBC4','#FFCB8E'],far='#EDB38E',far2='#F6C9A4',near='#FFF2E0',near2='#B5574A',h1='#FFF1DA',h2='#FBDCC0',h3='#F3C6B0',r1='#C9503F',r2='#8A4A72',win='#5F86A8'),
 'temple':dict(sky=['#DCE3F1','#ECE8E4','#FBEBCF','#FFD79A'],far='#BFC5DA',far2='#D3D6E4',mid='#C9BFA6',mid2='#E3D6B4',near='#FAF3E3',near2='#A67A2E',stone='#FFFBEF',stone2='#D8BE8C',leaf='#5F8F78',win='#7A5A86'),
 'ideas':dict(sky=['#F1DDF0','#F9E2E2','#FFEBCF','#FFDAA6'],far='#DDB4D8',far2='#EBC9E2',near='#FBF1EE',near2='#8A55A0',wood='#FFE6C2'),
+'mint':dict(sky=['#F9E6C2','#FBEBCB','#FDE9BE','#F8C97A'],far='#E8C588',far2='#F1D6A2',mid='#BFC07A',mid2='#D9D69A',vine='#6E8A3A',near='#FFF6E4',near2='#B9792A',wash='#FFFDF6',blue='#2F6FC0',roof='#C25A3A',red='#C8102E',green='#2F8F5B',rim='#D99A28',rim2='#A96A1A',bead='#FFF0BE',coin='#FFFDF4',door='#5A3320'),
 'mars':dict(sky=['#FFD8C2','#FFE0C0','#FFE6BA','#FFC07A'],far='#F0A078',far2='#F8BC92',mid='#E08058',mid2='#F2A274',near='#FFF0DE',near2='#C24E2E',dome='#FFFFFF',dome2='#BFDCE4',stone2='#6A9CB0')}
 D['nightsky']=D['heroes']
 XMAS=dict(far2='#CFE4DE',mid2='#DDEEEA',near='#0E2A1D',near2='#F4F9FF',leaf='#1F6B4A',leaf2='#154D36',moon='#F6F3E4',moon2='#D8E3DA')

@@ -146,12 +146,12 @@ test('treasuryComparison derives exact micro-dukát alternatives totaling one su
   assert.equal(cmp.draftTreasury+cmp.draftFounder,cmp.supply);
   assert.equal(cmp.pilotProject+cmp.pilotTeam,cmp.supply);
   assert.equal(cmp.supply*29n,cmp.projectDelta*100n);
-  assert.equal(formatDukat(cmp.supply),'11,666,667 DKT');
-  assert.equal(formatDukat(cmp.draftTreasury),'5,950,000.17 DKT');
-  assert.equal(formatDukat(cmp.draftFounder),'5,716,666.83 DKT');
-  assert.equal(formatDukat(cmp.pilotProject),'9,333,333.6 DKT');
-  assert.equal(formatDukat(cmp.pilotTeam),'2,333,333.4 DKT');
-  assert.equal(formatDukat(cmp.projectDelta),'3,383,333.43 DKT');
+  assert.equal(formatDukat(cmp.supply),'11,666,667 DUKT');
+  assert.equal(formatDukat(cmp.draftTreasury),'5,950,000.17 DUKT');
+  assert.equal(formatDukat(cmp.draftFounder),'5,716,666.83 DUKT');
+  assert.equal(formatDukat(cmp.pilotProject),'9,333,333.6 DUKT');
+  assert.equal(formatDukat(cmp.pilotTeam),'2,333,333.4 DUKT');
+  assert.equal(formatDukat(cmp.projectDelta),'3,383,333.43 DUKT');
 });
 
 test('reportEvidence strictly separates reviewed snapshots, explicit absence and invalid envelopes',()=>{

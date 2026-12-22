@@ -20,14 +20,14 @@ Validators that check blocks (proof of stake) and do useful work such as trainin
 - The Rewards Reserve is a slice of the treasury the Assembly moves there **once a year by vote**, at most **3% of the treasury per year** (the Charter's cap is 25%). The timelock enforces the cap; nothing is paid from the main treasury directly.
 - Commission and fault rules stay as in Part X. The DAO's own delegation earns too, and that flows back to the treasury.
 
-What it costs the treasury (5,950,000 DKT):
+What it costs the treasury (5,950,000 DUKT):
 
 | Bonded stake | 5% a year | Share of the treasury a year |
 |---:|---:|---:|
-| 500,000 DKT | 25,000 DKT | 0.42% |
-| 1,000,000 DKT | 50,000 DKT | 0.84% |
-| 2,000,000 DKT | 100,000 DKT | 1.68% |
-| 3,000,000 DKT | 150,000 DKT | 2.52% |
+| 500,000 DUKT | 25,000 DUKT | 0.42% |
+| 1,000,000 DUKT | 50,000 DUKT | 0.84% |
+| 2,000,000 DUKT | 100,000 DUKT | 1.68% |
+| 3,000,000 DUKT | 150,000 DUKT | 2.52% |
 
 At 3 million bonded the reserve could pay for about 39 years before anything else is needed, so the 3% cap is the real brake, not the size of the treasury.
 
@@ -39,7 +39,7 @@ At 3 million bonded the reserve could pay for about 39 years before anything els
 
 ### 3. When the reserve runs low: a small tail of inflation
 
-There are no blocks to "finish mining": the supply is fixed at genesis (11,666,667 DKT). So the lasting source is **tail inflation**, the way Ethereum and Monero keep paying after their launch issuance.
+There are no blocks to "finish mining": the supply is fixed at genesis (11,666,667 DUKT). So the lasting source is **tail inflation**, the way Ethereum and Monero keep paying after their launch issuance.
 
 - Inflation stays **0% during the founding term** (to 25 April 2030), while the reserve pays.
 - After that, or earlier if the reserve holds less than two years of rewards, the Assembly sets one yearly rate in the Cosmos SDK's own `x/mint`, between **0% and 5%** (the Charter's cap). It stays one number (`inflation_min` = `inflation_max`), not the SDK's moving rate, as the DAO audit (D3) decided.
@@ -47,13 +47,13 @@ There are no blocks to "finish mining": the supply is fixed at genesis (11,666,6
 
 ### 4. Fees like Ethereum's (EIP-1559)
 
-- Our own chain uses `x/feemarket` from `cosmos/evm` (open source). Every transaction pays a **base fee in DKT** that rises when blocks are full and falls when they are empty (at most ±12.5% a block), plus an optional **tip** to the validator.
+- Our own chain uses `x/feemarket` from `cosmos/evm` (open source). Every transaction pays a **base fee in DUKT** that rises when blocks are full and falls when they are empty (at most ±12.5% a block), plus an optional **tip** to the validator.
 - The **base fee is burned**. When the chain is busy, the burn can cancel some or all of the tail inflation.
 - Children never pay fees: their pages send nothing (Rules).
 
 ### 5. The chain itself
 
-Cosmos SDK + CometBFT, with `cosmos/evm` so that **MetaMask works natively** (an Ethereum-style address and the DKT coin as an ERC-20 view), `x/staking` and `x/slashing` for proof of stake, CosmWasm for the DAO contracts we already have, and the replay check from `tools/worldchain`. Until then, on Neutron's testnet, MetaMask reaches Cosmos through Leap's MetaMask Snap (open source, installed by the wallet, no code in our pages).
+Cosmos SDK + CometBFT, with `cosmos/evm` so that **MetaMask works natively** (an Ethereum-style address and the DUKT coin as an ERC-20 view), `x/staking` and `x/slashing` for proof of stake, CosmWasm for the DAO contracts we already have, and the replay check from `tools/worldchain`. Until then, on Neutron's testnet, MetaMask reaches Cosmos through Leap's MetaMask Snap (open source, installed by the wallet, no code in our pages).
 
 ## Other options
 

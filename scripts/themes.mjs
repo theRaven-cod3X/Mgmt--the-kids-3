@@ -349,7 +349,7 @@ const PINE_HAND_GOL = `
 :root.calm[data-xmas] .page > .top::after { animation: none; }
 @media (prefers-reduced-motion: reduce) { :root[data-xmas] .page > .top::after { animation: none; } }
 ${festive({ root: ':root[data-theme="night"][data-xmas]', wave: 'body .wave:not(.bottom)', brand: '.top .brand', calm: ':root.calm' })}
-${christmasLands([':root[data-theme="night"][data-xmas] {}'])}`;
+${christmasLands([':root[data-theme="night"][data-xmas] {}'], true)}`;
 const GOL = readdirSync(fileURLToPath(new URL('../public', import.meta.url))).filter((f) => f.endsWith('.css') && f !== 'christmas.css').sort();
 
 const CROSSROADS = ['crossroads.css', 'journey.css', 'music.css', 'heroes.css', 'family.css', 'map.css', 'arcade.css', 'artists.css', 'pip-help.css'];

@@ -147,24 +147,24 @@ The DAO has its own coin, the **dukát** (plural *dukáty*), named after the old
 
 - **What it is for.** It pays the chain's fees, it secures the chain (validators stake it), and it fills the **treasury**, which belongs to all members.
 - **What it is not.** It is not a reward for playing, and nobody promises it will be worth anything. The game never sells it. In the beta it lives on a testnet and is worth nothing at all.
-- **Units.** One dukát is a million micro-dukáty (`udukat`), the unit the chain counts in. Working symbol: DUK.
-- **The genesis.** 11,666,667 dukáty, shared out by the Founder's *grab, take, give* (docs/TOKENOMICS.md):
+- **Units.** One dukát is a million micro-dukáty (`udukat`), the unit the chain counts in. Short name: DUKT, checked once more against other coins before the first block.
+- **The supply.** 11,666,667 dukáty at genesis. The plan has two stages (docs/TOKENOMICS.md):
 
-| Pool | Share | What happens to it |
-|---|---:|---|
-| Treasury | 51% | The project's treasury. Only the Assembly spends it, by vote. Part of it may be delegated to the validators to secure the chain. |
-| Founder: grab | 9.8% | A fifth of the Founder's 49%: his coffee, his living and the servers. |
-| Founder: take | 29.4% | Three fifths of the Founder's 49%: the project's marketing, promotion and social media. |
-| Founder: give | 9.8% | A fifth of the Founder's 49%: gifts back to the community, to adults with a wallet only. |
+| Stage | The project | The team | What it means |
+|---|---:|---:|---|
+| The seed, until 25 April 2027 | 65% | 35% | Of what opens in this stage, not of the whole supply. The team's part opens day by day from 25 December 2026: 568,379 dukáty in all, with 1,055,560 set aside for the project beside them. |
+| The dukát, from 25 April 2027 | 80% | 20% | Of the whole supply: 9,333,333.6 dukáty for the project and 2,333,333.4 for the team. The seed is counted inside the team's 20%. |
 
-  The Founder's 49% is **locked** at genesis and released day by day over the founding term. Nothing is his before its day. It is never staked, and it gives him no vote beyond his one (Part I).
+- **The project's share** is the treasury. It belongs to all members, and only the Assembly spends it, by vote. Part of it may be delegated to the validators to secure the chain.
+- **The team's share** pays the running costs of the project. The budget for those costs is not set yet. After the seed, the rest of the share is **locked** and opens day by day until 25 April 2030. Nothing is the team's before its day. The share is never staked, and it gives nobody a vote beyond their one (Part I).
+- **On paper until there is a chain.** No dukát exists yet. The dates above say what would be open, and nobody can spend anything before the real chain starts.
 
 - **New dukáty.** None during the founding term: then the treasury pays the validators (Part X). From the handover, or earlier if the validators' reserve holds less than two years of their pay, the Assembly sets one yearly rate by an ordinary vote, between 0% and **5%**, never above. A fifth of the new dukáty goes to the **contributor pool**; the rest to those who stake.
 - **Fees.** Every transaction on our own chain pays a base fee in dukáty that rises when blocks are full and falls when they are empty, and the base fee is burned, as on Ethereum. A tip, if any, goes to the validator. The kids' and teenagers' pages never send a transaction, so they never pay one.
 - **Spending the treasury.** Nobody spends it without a vote. A spend of up to 5% of the treasury is an ordinary decision. A bigger one is decided like a change to the Charter: two thirds, twice, at least 30 days apart.
 - **The yearly ceiling.** Everything spent in one year stays under a **fifth** of what the treasury held when the year began. Even a captured vote could not empty the treasury: it would take years, and the members would see it coming.
 - **Minting a world's NFT** costs a small fee (0.01 dukát to start), which the Assembly sets between nothing and 10 dukáty. The treasury may pay it for players.
-- **Who may receive dukáty.** Only adults with a wallet: as grants voted by the Assembly, as pay for jury duty, as pay for keeping the chain running as a validator (Part X), as pay for checked training work from the contributor pool (Part X), or as a gift from the Founder's *give* share. A gift is free: it never asks for anything in return, personal details included.
+- **Who may receive dukáty.** Only adults with a wallet: as grants voted by the Assembly, as pay for jury duty, as pay for keeping the chain running as a validator (Part X), as pay for checked training work from the contributor pool (Part X), as payment for the project's running costs from the team's share, or as a gift the Assembly votes. A gift is free: it never asks for anything in return, personal details included.
 - **The law.** Before dukáty are worth anything on a public chain, the DAO publishes what the EU's crypto-asset rules (MiCA) require and takes legal advice. Until then they stay on the testnet.
 
 ## Part X. The validators and the three proofs

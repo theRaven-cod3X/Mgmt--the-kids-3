@@ -102,7 +102,7 @@ test('incomplete or malformed snapshots cannot produce a report', () => {
   for (const edit of [
     x => x.routes.pop(), x => { delete x.routes[1]; }, x => x.routes.push(x.routes[0]), x => { x.routes[1] = x.routes[2]; },
     x => { x.routes[1].chain = 'cosmos'; }, x => { x.home.chain = 'missing'; },
-    x => { x.unit = 'DKT'; }, x => { x.home.height = '0'; }, x => { x.routes[1].height = 1; },
+    x => { x.unit = 'DUKT'; }, x => { x.home.height = '0'; }, x => { x.routes[1].height = 1; },
     x => { x.routes[1].paused = 'false'; }, x => { x.routes[1].day = '2026-12-18'; },
     x => { x.cutoff = '2026-02-29T13:00:00Z'; }, x => { x.cutoff = '2026-12-19'; },
     x => { delete x.routes[1].pendingMint; }, x => { x.routes[0].account = 'extra'; },

@@ -130,10 +130,10 @@ test('the office shows contracts to the owner and viewers, and dukáty exactly',
   assert.equal(officeView('viewer')?.contracts, true);
   assert.equal(officeView('funder')?.contracts, false);
   assert.equal(officeView('member')?.contracts, false);
-  assert.equal(dkt('5950000170000'), '5,950,000.17 DKT');
-  assert.equal(dkt('1'), '0.000001 DKT');
-  assert.equal(dkt('0'), '0 DKT');
-  assert.equal(dkt('99999999999999999999999'), '99,999,999,999,999,999.999999 DKT');
+  assert.equal(dkt('5950000170000'), '5,950,000.17 DUKT');
+  assert.equal(dkt('1'), '0.000001 DUKT');
+  assert.equal(dkt('0'), '0 DUKT');
+  assert.equal(dkt('99999999999999999999999'), '99,999,999,999,999,999.999999 DUKT');
   assert.equal(dkt(null), '—');
   assert.equal(dkt('-5'), '—');
 });

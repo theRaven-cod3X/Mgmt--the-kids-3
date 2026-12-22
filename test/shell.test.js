@@ -25,8 +25,10 @@ test('the shell uses the game’s colours and name, and leads only to Pip’s ow
   // Pip's lands: the shell and the game take their colours from the same places, written by scripts/lands.mjs.
   const lands = read('public/lands.css');
   const places = lands.match(/^\[data-place="\w+"\] \{.*$/gm);
-  assert.equal(places?.length, 11, 'a land for each place');
-  for (const place of places) assert.ok(css.includes(place), place.slice(0, 40));
+  assert.equal(places?.length, 12, 'a land for each place');
+  // The dukát's place is for adults, on the game's own site: the shared shell never carries it.
+  assert.doesNotMatch(css, /data-place="mint"/);
+  for (const place of places.filter((p) => !p.includes('"mint"'))) assert.ok(css.includes(place), place.slice(0, 40));
   assert.match(css, /--rv-paper: var\(--pl-word\)/);
   assert.match(game, /--ink: var\(--pl-word\)/);
   assert.match(js, /PIP the Bot LLM/);

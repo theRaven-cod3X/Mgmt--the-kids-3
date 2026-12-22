@@ -1,6 +1,6 @@
 // Reconciliation for the four-operator simulation. Replay provides actual
 // balances. Expected cash flows come from fixed workshop terms, independently
-// of the functions which issue DKT, split rewards and apply transactions.
+// of the functions which issue DUKT, split rewards and apply transactions.
 import { isDeepStrictEqual } from 'node:util';
 import { catalog } from '../compute/committee.js';
 import { reviewedQueries } from '../compute/training.js';
@@ -133,7 +133,7 @@ function checkStake(before, after, p) {
 }
 
 /** Cross-check an already replayed transition. No AI, Life or voting state
- * influences DKT. Only an eligible work certificate can produce Beeps.
+ * influences DUKT. Only an eligible work certificate can produce Beeps.
  * @param {State} before @param {State} after @param {Proposal} p */
 export function reconcileStep(before, after, p) {
   checkStake(before.staking, after.staking, p);
@@ -212,9 +212,9 @@ export function reconcileDemo(demo) {
   const count = Object.keys(state.mining.paid).length;
   const unissuedReviewRemainder = BigInt(count - Number(Object.hasOwn(state.mining.paid, catalog + '/0')));
   return { simulation: true, verifiedByReplay: true, checkedBlocks: blocks.length, chain: state.chain, tip: state.tip,
-    testMicroDKT: { ...dkt, issued: dkt.supply - genesis, totalStake, yearOneIssue, yearOneCap: genesis / 20n },
+    testMicroDUKT: { ...dkt, issued: dkt.supply - genesis, totalStake, yearOneIssue, yearOneCap: genesis / 20n },
     yearOneIssueToFinalStakeBasisPoints: String(ratio),
-    hypotheticalDelegationMicroDKT: sensitivity(state.staking),
+    hypotheticalDelegationMicroDUKT: sensitivity(state.staking),
     warning: (yearOneIssue > totalStake ? 'Sparse test bonding magnifies rewards. ' : '') +
       `Year-one test issuance equals ${ratio} basis points of final active stake, rounded down. ` +
       'This comparison excludes operating costs and predicts no return.',

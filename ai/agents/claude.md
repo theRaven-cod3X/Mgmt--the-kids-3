@@ -8,7 +8,7 @@ and privacy. The findings are in [claude-review.md](claude-review.md). No person
 PIP the Bot LLM (Google Play: *PIP the Bot LLM*) is Conway's Game of Life as a prediction game: an adult draws two
 patterns, prophesies whether the world lives or dies after 33 generations, and plays against Beep. The server decides
 every game; the browser replays and checks the server. Around it grow a DAO (Charter, Senate, one member one vote),
-a coin (the dukát, 11,666,667, treasury 51%, the Founder's 49% locked), a chain plan (own Cosmos SDK chain, bridges
+a coin (the dukát, 11,666,667, 65/35 for the seed, then 80% project and 20% team; the contracts still hold 51/49), a chain plan (own Cosmos SDK chain, bridges
 later), books and NFTs, and Pip's sites for every age: the garden for kids (malign.me), the workshop for teenagers
 (malign.tech), the shop (malign.shop), the crossroads (malign.io). Live since 15 Dec 2026 on one Hostinger VPS that
 pulls `main` from the public GitHub repository every five minutes.
@@ -347,3 +347,9 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - Page parts use only `var(--pl-*)`. The older names (`--rv-*`, and `--marble`, `--ink`, `--sea` in the game) now take their values from them.
 - `clip-path: var(--pl-steps)` cuts an outer focus ring away. Anything cut in steps needs its outline inside (`outline-offset: -6px`).
 - The team colours, the film and the boards inside the games did not change. The raven/ pages and the live forum and wiki themes in `deploy/` keep the look they had.
+## The tokenomics page and the plan (22 Dec 2026)
+- `PLAN`, `planPools()` and `teamOpened()` in `public/economy.js` are the plan the Charter follows: 65/35 of what opens until 25 April 2027, then 80/20 of the whole supply, the seed inside the 20%. `GENESIS` (51/49) stays only because the contracts, the wallet kit and their rehearsals use it. Change all of them in one step.
+- `COIN.symbol` is DUKT. `scripts/dao-deploy.mjs` still says DKT, as the contracts do.
+- `public/tokenomics.html` holds every word and number, so it reads without a script; `test/tokenomics.test.js` compares it with the model. The coin is two text drawings in `tokenomics.js`: 1,000 letters each, and the counts are tested.
+- The `mint` land is only in `public/`: the other sites never load it (`GAME_ONLY` in `scripts/lands.mjs`).
+- Open: the budget for running costs, the contracts, and who pays for training work before inflation starts (the contributor pool is empty until then).

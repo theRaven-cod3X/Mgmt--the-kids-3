@@ -9,7 +9,7 @@ export const PLACE_ICONS = {
   Mars: '🪐', Garden: '🌱', Workshop: '🔧', Animals: '🐾', Puzzles: '🧩', Ideas: '🖍️', 'Idea box': '🖍️', Map: '🗺️', Books: '📚',
   Bookshop: '🛍️', 'Book codes': '🎟️', 'Project guides': '📘', Family: '💞', 'Balanced Family': '💞',
   Community: '💬', Talk: '💬', Forum: '🗣️', Wiki: '📖', Heroes: '⭐', 'Unsung Heroes': '⭐', 'The muses': '✨', Support: '☕', 'Ask Pip together': '👻',
-  Overview: '🏛️', 'DAO chamber': '🗳️', 'The Senate': '⚖️', 'The patrons': '🖋️', Treasury: '💰', Wallet: '👛', 'Pip’s office': '💼',
+  Overview: '🏛️', 'DAO chamber': '🗳️', 'The Senate': '⚖️', 'The patrons': '🖋️', Treasury: '💰', Tokenomics: '🪙', Wallet: '👛', 'Pip’s office': '💼',
   Music: '🎵', 'Heart and Soul': '🎵', Artists: '🎧',
   'Project map': '🌌', Roadmap: '🛤️', 'About the author': '✉️',
 };
