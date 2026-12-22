@@ -136,6 +136,6 @@ html:not(.slow) #seniors:not(:target) .views [data-slow="0"] small { color: var(
 /* With the places at the bottom of a phone (site-menu.css), the age button waits at the end of the page, clear of the text, and
    Pip's ship floats just above the bar. */
 @media screen and (max-width: 720px) and (min-height: 481px) {
-  body:has(nav.pip-sites) .views { position: static; align-items: center; margin: 20px auto 0; }
+  body:has(nav.pip-sites) > .views { position: static; align-items: center; margin: 20px auto 0; }
   body:has(nav.pip-sites) .pip-help-ship { bottom: calc(var(--places-bar) + 8px); }
 }
