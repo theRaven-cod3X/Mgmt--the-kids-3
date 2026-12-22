@@ -14,7 +14,8 @@ import { sizes } from './life.js';
 /** @param {Player} player */
 export function publicIdentity(player) {
   const kinds = player.profileTypes == null ? [player.profileType] : Array.isArray(player.profileTypes) ? player.profileTypes : [];
-  const nickname = kinds.includes('public') && typeof player.name === 'string' ? player.name : null;
+  // Anonymous wins: a player who picks both kinds is shown without the nickname.
+  const nickname = kinds.includes('public') && !kinds.includes('anonymous') && typeof player.name === 'string' ? player.name : null;
   const base = nickname || handleFor(player.tag);
   const handle = player.userId ? base.replace(/\s+\d+$/, '').replace(/\s+/g, '') + '_' + player.userId : base;
   return { nickname, handle };
