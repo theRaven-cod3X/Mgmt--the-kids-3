@@ -127,7 +127,7 @@ StartLimitBurst=5
 [Service]
 User=dukat
 Group=dukat
-ExecStart=/opt/dukat/bin/dukatd start --home /var/lib/dukat --log_no_color
+ExecStart=/opt/dukat/bin/dukatd start --home /var/lib/dukat --log_no_color --log_level warn
 Restart=on-failure
 RestartSec=10
 TimeoutStopSec=60

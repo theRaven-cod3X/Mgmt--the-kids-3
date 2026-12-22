@@ -117,7 +117,7 @@ bash deploy/dukat-node.sh start
 - The system blocks the node from every address except the server itself. No firewall rule, DNS record or Caddy setting changes.
 - It runs as its own user, `dukat`, which cannot read the game's files, its database or its secrets.
 - The whole installation was tried on a stand-in with the server's own system, Ubuntu 26.04. The limits on processor and memory could not be measured there, so step 4 asks you to look at the site yourself.
-- In a rehearsal it used 110 MB of memory at the start and 400 MB after 7,000 blocks made at full speed. The blocks take about 60 MB of disk a day, or 20 GB a year. `status` shows how much is free on the server and warns below 20 GB.
+- In a rehearsal it used about 260 MB of memory at the start, and an earlier build 400 MB after 7,000 blocks made at full speed. The blocks take about 60 MB of disk a day, or 20 GB a year. `status` shows how much is free on the server and warns below 20 GB.
 
 ## Two rules about the signing key
 
