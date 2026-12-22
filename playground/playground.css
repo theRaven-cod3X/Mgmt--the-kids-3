@@ -896,6 +896,10 @@ body.rv.rv[data-page="ideas"] .window-card { border: 0; border-radius: 0; backgr
 body.rv.rv[data-page="ideas"] .idea-kind, body.rv.rv[data-page="ideas"] .sticker-choice { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); }
 body.rv.rv[data-page="ideas"] .sticker-choice:has(input:checked) { background: var(--pl-here); box-shadow: none; }
 body.rv.rv[data-page="ideas"] .sticker-choice:has(input:checked) .seed-cells { fill: var(--pl-deep); }
+body.rv.rv[data-page="ideas"] .window-read .book-open { min-height: 52px; box-sizing: border-box; padding: 8px 18px 12px; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-go); box-shadow: inset 0 -5px 0 var(--pl-go-edge); }
+/* By day the squares and the board behind them are nearly the same pink: a deeper line keeps the grid in sight. */
+body.rv.rv.vn-cream[data-page="ideas"] .board.board { background: color-mix(in srgb, var(--pl-rule) 70%, var(--pl-hue)); }
+body.rv.rv.vn-cream[data-page="ideas"] .board .square:not(.on) { background: var(--pl-press); }
 
 /* ---------- The talk corners: questions as things Pip says (Pip's lands, shell.css) ---------- */
 body.rv.rv[data-page="talk"] :is(.pip-questions, .talk-room) { border: 0; border-radius: 0; box-shadow: none; background: var(--pl-raise); clip-path: var(--pl-steps); }
