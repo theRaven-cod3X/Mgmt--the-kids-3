@@ -364,3 +364,7 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - Do not add `MemoryDenyWriteExecute` to the service: a JSON library makes machine code at start and the node dies. A validator put straight into a genesis needs its own slashing signing info, or the chain stops at block 3.
 - `tools/worldchain` had kept the old limits of 33, 66 and 132 generations after the game moved to 24, 48 and 96. The Chain workflow now runs its parity test.
 - `docs/CHAIN.md` still says the software is to be built. Changing it makes a new DAO book edition, so that waits for the owner.
+
+## Pip's garden, polish (22 Dec 2026)
+- Living squares have their own colours at night (`NIGHT_COLOURS`); a test keeps every living colour at 3 to 1 on every soil, because big boards have no dot in the squares.
+- *Bring my last world back* holds the world on the board aside in memory only, until the next world wakes. An empty board is not kept.
