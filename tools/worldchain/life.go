@@ -60,7 +60,7 @@ func step(board, next []byte, n int) {
 
 // replay accepts only validated drawings and a parent end board loaded by the keeper.
 func replay(b Block, parentEnd string) (int, string, string) {
-	n, cap := 32<<b.Level, 33<<b.Level
+	n, cap := 32<<b.Level, 24<<b.Level
 	board, next := make([]byte, n*n), make([]byte, n*n)
 	place := func(drawing string, width, x, y int) {
 		for i := 0; i < len(drawing); i++ {

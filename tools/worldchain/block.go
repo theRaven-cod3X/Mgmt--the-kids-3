@@ -79,14 +79,14 @@ func ReplayWork(level int) (uint64, error) {
 		return 0, errors.New("unsupported world level")
 	}
 	n := uint64(32 << level)
-	return n * n * (33 << level), nil
+	return n * n * (24 << level), nil
 }
 
 func (b Block) validate() error {
 	if _, err := ReplayWork(b.Level); err != nil {
 		return err
 	}
-	if b.Version != 1 || b.Color < 1 || b.Color > 3 || b.Generations < 0 || b.Generations > 33<<b.Level {
+	if b.Version != 1 || b.Color < 1 || b.Color > 3 || b.Generations < 0 || b.Generations > 24<<b.Level {
 		return errors.New("invalid world parameters")
 	}
 	if (b.Level == 0) != (b.Parent == "") || (b.Parent != "" && !validID(b.Parent)) {

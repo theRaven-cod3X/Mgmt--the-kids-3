@@ -16,7 +16,7 @@ func TestSyntheticReplay(t *testing.T) {
 	if err := run(bytes.NewReader(data), &output); err != nil {
 		t.Fatal(err)
 	}
-	const want = `{"height":1,"work":2466816,"count":3,"ids":["07ab6d46cadd6a1f3a0211154cf9352cc68ff7a94176a26c111ceaf5c57aab14","6c8fc55d025eff381ccfbacfba5814f18ded3bb07f3277ffc070e7b8f4821b30","cae13449a37b71a2478639fe3fe9a312616dbbcef748cfca3b9c453b1da85290"]}`
+	const want = `{"height":1,"work":1794048,"count":3,"ids":["c1ab4b0634f0eef0b2bb3ca6877a40aff039a85d9a36d7117e2d0edfd447ad21","f7fdedf4b2eb92b386031b76a57358f90e43ddb796859041428304857caba160","9f4204dd1f92c805f7166cdf3ca7aafaf6cbb52be06822f0959cd6cdaabb4f1d"]}`
 	if output.String() != want+"\n" {
 		t.Fatal("unexpected output fields or values")
 	}

@@ -13,9 +13,9 @@ A player asks whether any cell survives. The answer comes from running the origi
 
 | Level | Board | Generation limit | Reserved cell steps |
 |---|---|---|---|
-| Root | 32 × 32 | 33 | 33,792 |
-| Continuation | 64 × 64 | 66 | 270,336 |
-| Continuation | 128 × 128 | 132 | 2,162,688 |
+| Root | 32 × 32 | 24 | 24,576 |
+| Continuation | 64 × 64 | 48 | 196,608 |
+| Continuation | 128 × 128 | 96 | 1,572,864 |
 
 The limits follow the prediction game. Empty, still or repeating worlds can finish sooner. No waiting for a model, penalty for a wrong guess or payment for playing is involved.
 

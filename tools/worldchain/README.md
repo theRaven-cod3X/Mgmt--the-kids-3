@@ -30,7 +30,7 @@ GOPROXY=off go run -mod=readonly ./cmd/replay < worlds.json
 
 The command accepts one nonempty JSON array of at most 8 MiB, including whitespace. Each run starts with empty memory at synthetic height 1. Include the root and every parent before its children. The same height work cap applies across the whole array. Invalid input returns a nonzero exit status and no partial report.
 
-Success prints only `height`, `work`, `count` and `ids` in input order. The three synthetic fixtures use 2,466,816 cell-steps. The program opens no connection and saves neither boards nor results. Keep exports and reports private where appropriate. Anyone with an identical record can match its ID.
+Success prints only `height`, `work`, `count` and `ids` in input order. The three synthetic fixtures use 1,794,048 cell-steps. The program opens no connection and saves neither boards nor results. Keep exports and reports private where appropriate. Anyone with an identical record can match its ID.
 
 ## One record and its parent
 
@@ -53,9 +53,9 @@ Only the keeper reads the earlier board from the authenticated module store. A c
 
 | Level | Drawing sides | Board side | Generation cap | Cell-steps charged |
 | --- | --- | --- | --- | --- |
-| 0 | 8 and 16 | 32 | 33 | 33,792 |
-| 1 | 16 and 32 | 64 | 66 | 270,336 |
-| 2 | 32 and 64 | 128 | 132 | 2,162,688 |
+| 0 | 8 and 16 | 32 | 24 | 24,576 |
+| 1 | 16 and 32 | 64 | 48 | 196,608 |
+| 2 | 32 and 64 | 128 | 96 | 1,572,864 |
 
 Each height permits 100,000,000 cell-steps across all accepted batches, including the full cost of boards that finish early. This corresponds to [the game’s work rule](../../public/consensus.js). Height and accumulated work occupy key `00` as two big-endian unsigned 64-bit numbers. Key prefix `01` followed by the ASCII ID contains an immutable JSON record.
 
