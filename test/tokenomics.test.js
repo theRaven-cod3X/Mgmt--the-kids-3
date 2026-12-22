@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { GENESIS, PLAN, planPools, teamOpened } from '../public/economy.js';
 import { COIN_ART, SEED_ART, calendar, squares } from '../public/tokenomics.js';
+import { NOW } from '../crossroads/roadmap.js';
 
 const MICRO = 1_000_000n;
 const read = (/** @type {string} */ name) => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
@@ -69,4 +70,11 @@ test('the page is a draft for adults that sells nothing, and reads without a scr
   assert.doesNotMatch(page, /pancake|osmosis|uniswap|coinbase|binance/i);
   assert.doesNotMatch(page, /<script(?![^>]*\bsrc=)|<style|\son\w+=/, 'the site’s policy allows no inline script or style sheet');
   for (const id of ['uses', 'stops', 'gates', 'year-key', 'stage-a', 'stage-b']) assert.match(page, new RegExp(`id="${id}"[^>]*>\\s*<`), id);
+});
+
+test('Pip stands on the page where the roadmap says he is', () => {
+  /** @type {Record<string, string>} */
+  const stops = { '06': 'The preparation', '07': 'Alpha 0.1 and 0.2', '08': 'Alpha 0.3', '09': 'Beta 0.4', '10': 'Gamma 0.7', '11': 'Gamma 0.9', '12': 'Omega 1.0' };
+  const here = [...page.matchAll(/<li class="here"[^>]*>.*?<div class="when"><b>([^<]+)<\/b>/g)].map((m) => m[1]);
+  assert.deepEqual(here, [stops[NOW.stage]], 'move class="here" in public/tokenomics.html when NOW moves in crossroads/roadmap.js');
 });
