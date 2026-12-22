@@ -88,6 +88,6 @@ bash deploy/dukat-laptop.sh renew
 dukat-laptop start
 ```
 
-It keeps your address and the validator's name, and the chain's name gets the next number (`dukat-workshop-laptop-2`). The worlds and licences come along. **Coins, stake, votes and members begin again.** Wallets keep their addresses and need the new chain ID. The old chain moves to `~/.local/share/dukat-laptop/old`, and comes back if the new one cannot begin. Never start it beside the new one.
+It keeps your address and the validator's name, and the chain's name gets the next number (`dukat-workshop-laptop-2`). The worlds and licences come along, and the members too if the new version can carry them. The command prints how many. **Coins, stake and votes begin again.** Wallets keep their addresses and need the new chain ID. The old chain moves to `~/.local/share/dukat-laptop/old`, and comes back if the new one cannot begin. Never start it beside the new one.
 
 The move to the project's server works the same way: `carry` here, then `CARRY=FILE` with the server's own script. The server makes a new signing key. No key leaves this computer.

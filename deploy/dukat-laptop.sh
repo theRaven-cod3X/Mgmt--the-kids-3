@@ -277,6 +277,10 @@ restore() {
   say "The backup is in place. To start: dukat-laptop start"
 }
 
+carried() {
+  python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1])); n=lambda k: len(c.get(k) or []); print("From %s, block %s: %d worlds, %d licences, %s." % (c["chain_id"], c["height"], n("worlds"), n("licences"), "%d members" % n("members") if "members" in c else "no members"))' "$1"
+}
+
 carry() {
   [ -x "$PROGRAM" ] && [ -f "$MADE_WITH" ] || die "There is no chain here to carry anything from."
   if running; then die "Stop the chain first: dukat-laptop stop"; fi
@@ -284,8 +288,23 @@ carry() {
   [ ! -e "$1" ] || die "$1 is already there. It stays as it is."
   node workshop carry > "$1.part" || { rm -f "$1.part"; die "Nothing was written."; }
   mv "$1.part" "$1"
-  python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1])); print("From %s, block %s: %d worlds and %d licences." % (c["chain_id"], c["height"], len(c["worlds"] or []), len(c["licences"] or [])))' "$1"
+  carried "$1"
   say "sha256 $(sum "$1")"
+}
+
+# A newer program may know how to bring more along than the old one, such as the members. It reads a copy, so the old
+# chain stays as the old program left it. If it cannot read that chain, what the old program wrote is used.
+carry_with_new() {
+  local copy="$1/copy"
+  if ! cp -a --reflink=auto "$1/chain" "$copy"; then rm -rf "$copy"; return 1; fi
+  if env -i PATH=/usr/bin:/bin HOME="$copy" "$PROGRAM" workshop carry --home "$copy" > "$1/new.json" && carried "$1/new.json"; then
+    mv "$1/new.json" "$1/carried.json"
+  else
+    rm -f "$1/new.json"
+    say "The new program cannot read the old chain, so only what the old program wrote comes along:"
+    carried "$1/carried.json" || return 1
+  fi
+  rm -rf "$copy"
 }
 
 # A new version of the program needs a new chain. The old one is put aside whole, and comes back if anything fails.
@@ -305,7 +324,7 @@ renew() {
   if ! bash "$SELF" carry "$old/carried.json"; then rm -rf "$old"; die "The chain is stopped and unchanged."; fi
   cp "$PROGRAM" "$old/dukatd"
   mv "$NODE_HOME" "$old/chain"
-  if ! bash "$SELF" build || ! CARRY="$old/carried.json" CHAIN_ID="$next" bash "$SELF" install "$name" "$operator"; then
+  if ! bash "$SELF" build || ! carry_with_new "$old" || ! CARRY="$old/carried.json" CHAIN_ID="$next" bash "$SELF" install "$name" "$operator"; then
     rm -rf "$NODE_HOME"
     mv "$old/chain" "$NODE_HOME"
     mkdir -p "$BASE/bin"
