@@ -2,7 +2,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -125,4 +125,23 @@ describe('VPS age shortcuts', { skip: !bash && 'needs bash 4 or newer' }, () => 
     assert.equal(replaced.status, 0, replaced.stderr);
     assert.equal(replaced.stdout, 'kids.map.example');
   });
+});
+
+test('the hand release in HOSTINGER.md names the same sites as deploy/hosting.json', {
+  skip: run('python3', ['--version']).status !== 0 && 'needs python3',
+}, () => {
+  const plan = run('python3', ['deploy/setup.py', '--dry-run', '--config', 'deploy/hosting.json']);
+  assert.equal(plan.status, 0, plan.stdout + plan.stderr);
+  const planned = Object.fromEntries([...plan.stdout.matchAll(/([A-Z_]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
+  const guide = readFileSync(join(cwd, 'deploy', 'HOSTINGER.md'), 'utf8');
+  const section = guide.slice(guide.indexOf('### Releasing a new main by hand'), guide.indexOf('### When a commit does not go live'));
+  const line = section.split('\n').find(l => l.startsWith('cd /root/game-setup && RUN_TESTS=0 '));
+  assert.ok(line, 'the setup step is in the guide');
+  const used = Object.fromEntries([...line.matchAll(/([A-Z_]+)=(?:"([^"]*)"|(\S+))/g)].map(([, k, q, b]) => [k, q ?? b]));
+  for (const key of ['DOMAINS', 'CROSSROADS', 'KIDS', 'TEENS', 'SHOP', 'SHOP_KIDS', 'SHOP_TEENS', 'SHOP_ADULTS', 'AGE_LINKS', 'RAVEN', 'DAO_ALIAS']) {
+    assert.equal(used[key], planned[key], key);
+  }
+  assert.equal(used.AUTO_DEPLOY, '0');
+  assert.equal(used.HARDEN_SSH, '0');
+  assert.ok(!('FORUM' in used) && !('WIKI' in used), 'the forum and wiki stay a separate step');
 });

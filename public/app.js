@@ -61,7 +61,7 @@ import { SUPPORT_WORDS } from './support-words.js';
 import { freeQuestions, questionDoor } from './ask-pip.js';
 import { createPipClient } from './pip-the-bot.js';
 import { t, plain, setLanguage, loadLanguage, switchLanguage, language, baseLanguage, isAnimal } from './speak.js';
-import { PIP_NAME, PIP_CELL, PIP_COLOR, MARKS, newFoe, held, together, pipDraws, placeMatch, pipProphecy, survival, squarePoints, matchResult, recordedStart } from './duel.js';
+import { PIP_NAME, PIP_CELL, PIP_COLOR, MARKS, newFoe, held, together, pipDraws, placeMatch, pipProphecy, survival, squarePoints, matchResult, decidedBy, recordedStart } from './duel.js';
 import { SITE_URL, REPO_URL, GAME_STARS, LANGUAGES, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, PIP_FRIENDS, MIN_AGE, SITES, COMMUNITY_OPEN, PRIVACY_CONTACT } from './config.js';
 import { REPORT_REASONS, REPORT_NOTE_MAX } from './reports.js';
 import { SCORE_GAMES } from './game-scores.js';
@@ -2823,7 +2823,7 @@ const pages = {
         el('div', { class: 'scoreline ' + (m.won ? 'won' : m.won === null ? 'drawn' : 'lost') }, [
           el('span', { text: `${t('You')} ${m.you.points}` }), el('span', { class: 'dash', text: '–' }), el('span', { text: `${m.pip.points} ${PIP_NAME}` })]),
         el('div', { class: 'pip-says' }, [el('div', { class: 'pip-face', html: pipFace(t('Pip, a little ghost with antennae'), PIP_COLOR) }),
-          el('p', { role: 'status', text: m.won === null ? t('Even. Neither of us gives up that easily.') : m.won ? m.you.squares < m.pip.squares ? t('I hold more squares, but too much of your life survived. You win.') : t('Grr. Your squares were stronger. I want a rematch.') : t('Ha! My squares ate yours. Draw again and show me.') })]),
+          el('p', { role: 'status', text: pipVerdict(m) })]),
         pointsTable(m),
         el('div', { class: 'stats' }, [stat(t('You said'), said(game.guess === 'lives')), stat(t('{ai} said', { ai: PIP_NAME }), said(game.foe.guess === 'lives')), stat(t('Generations'), String(run.gen)), stat(t('Game ID'), last.id)]),
         el('p', { class: 'soft small', text: t('10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.') + ' ' + t('Wins against {ai}: {w} of {n} games.', { ai: PIP_NAME, w: played.wins, n: played.games }) }),
@@ -2900,7 +2900,13 @@ const pages = {
       if (!showing()) return;
       if (startGrid) startView.show(startGrid);
       const endView = worldView(size, t('Mosaic'));
-      endView.mosaic(/** @type {string} */ (full.levels), full.right); // only games with a mosaic are in the gallery
+      // A match against Pip is shown as it ended, in both colours and the player's block style; other games as their mosaic.
+      const foe = startGrid && full.foe ? full.foe : null, last = foe ? await endOf(full) : null, ended = last ? fromDigits(last) : null;
+      if (!showing()) return;
+      if (foe && ended) { for (const { el: board } of [startView, endView]) board.classList.add('duel', 'm' + (foe.mark % MARKS || 0)); endView.show(ended); }
+      else endView.mosaic(/** @type {string} */ (full.levels), full.right); // only games with a mosaic are in the gallery
+      const mine = ended ? held(ended, colorOf(full.team)) : 0, his = ended ? held(ended, PIP_CELL) : 0;
+      if (ended) endView.el.setAttribute('aria-label', `${t('Your squares')}: ${mine}. ${t('Pip’s squares')}: ${his}.`);
       galleryPlayer(startView, startGrid, size, level, full.generations);
       const verdict = el('p', { class: 'soft', role: 'status' });
       // Any finished world can grow, shared or kept on this device, as long as it is not at its biggest yet.
@@ -2923,13 +2929,16 @@ const pages = {
       const replay = fromServer ? null : exportControls(full, () => showing() && !detail.hidden && currentRoute() === 'gallery');
       detail.replaceChildren(
         el('div', { class: 'pair' }, [startGrid ? el('figure', {}, [start, el('figcaption', { text: t('Start') })]) : null,
-          el('figure', {}, [endView.el, el('figcaption', { text: t('Mosaic') })])]),
+          el('figure', {}, [endView.el, el('figcaption', { text: ended ? t('Squares at the end') : t('Mosaic') })])]),
         el('div', { class: 'stats' }, [
           el('div', {}, [el('span', { text: t('Game ID') }), el('span', { text: full.id })]),
           full.name ? el('div', {}, [el('span', { text: t('Player') }), el('span', { text: full.name })]) : null,
           el('div', {}, [el('span', { text: t('Prophecy') }), el('span', { text: full.guess === 'lives' ? t('Continues') : t('Dies out') })]),
           full.versus && !full.foe ? el('div', {}, [el('span', { text: t('Game') }), el('span', { text: t('A human') })]) :
             el('div', {}, [el('span', { text: t('Winner') }), el('span', { text: outcomeLabel(full) })]),
+          ended ? el('div', {}, [el('span', { text: t('Your squares') }), el('span', { text: String(mine) })]) : null,
+          ended ? el('div', {}, [el('span', { text: t('Pip’s squares') }), el('span', { text: String(his) })]) : null,
+          ended ? el('div', {}, [el('span', { text: t('Your life that survived') }), el('span', { text: survival(mine, population(fromDigits(/** @type {string} */ (full.small) + full.big))) + '%' })]) : null,
           el('div', {}, [el('span', { text: t('Generations') }), el('span', { text: String(full.generations) })]),
           size > N ? el('div', {}, [el('span', { text: t('World') }), el('span', { text: `${size} × ${size}` })]) : null,
         ]),
@@ -3812,7 +3821,7 @@ function paintWorld(canvas, board, size) {
 }
 /** @param {Mosaic} m @param {(m: Mosaic) => unknown} open */
 function galleryTile(m, open) {
-  const canvas = mosaicCanvas(m.levels, m.right, ''), made = dayMade(m.at), level = levelOf(m), size = sizes(level).board, cap = replayCap(level, m.generations);
+  const canvas = mosaicCanvas(m.levels, m.foe ? m.foe.won === true : m.right, ''), made = dayMade(m.at), level = levelOf(m), size = sizes(level).board, cap = replayCap(level, m.generations);
   /** @type {World | null} */
   let run = null, playing = false;
   const toggle = /** @type {HTMLButtonElement} */ (el('button', { class: 'tile-play', type: 'button', 'data-tip': t(handbookText('tile.play')) }));
@@ -3830,7 +3839,7 @@ function galleryTile(m, open) {
     }
     paintWorld(canvas, run.board, size);
     clearInterval(tileTimer);
-    tileTimer = setInterval(() => { /** @type {World} */ (run).tick(); if (/** @type {World} */ (run).done) { pause(); paintLevels(canvas, m.levels, m.right); } else paintWorld(canvas, /** @type {World} */ (run).board, size); }, (1000 / (SPEED << level)) * slowFactor());
+    tileTimer = setInterval(() => { /** @type {World} */ (run).tick(); if (/** @type {World} */ (run).done) { pause(); paintLevels(canvas, m.levels, m.foe ? m.foe.won === true : m.right); } else paintWorld(canvas, /** @type {World} */ (run).board, size); }, (1000 / (SPEED << level)) * slowFactor());
   };
   toggle.onclick = () => { buzz(10); if (playing) pause(); else play(); };
   paint();
@@ -4307,8 +4316,16 @@ function sidesView(board, living = false) {
   const counts = [String(mine), String(his), ...(living ? [survival(mine, squaresDrawn()) + '%'] : [])].map((text) => el('strong', { text }));
   /** @param {string} label @param {HTMLElement | null} key @param {number} i */
   const side = (label, key, i) => el('div', { class: 'side' }, [key, el('span', { text: label }), counts[i]]);
-  return { el: el('div', { class: 'match-sides' + markClass() }, [side(t('Your squares'), sideKey(color), 0), side(t('Pip’s squares'), sideKey(PIP_CELL), 1),
+  return { el: el('div', { class: 'match-sides' + (living ? ' living' : '') + markClass() }, [side(t('Your squares'), sideKey(color), 0), side(t('Pip’s squares'), sideKey(PIP_CELL), 1),
     living ? side(t('Your life that survived'), null, 2) : null]), counts };
+}
+/** What Pip says about a finished match. @param {import('./duel.js').Match} m */
+function pipVerdict(m) {
+  const why = decidedBy(m);
+  if (why === 'even') return t('Even. Neither of us gives up that easily.');
+  if (why === 'prophecy') return m.won ? t('Your prophecy was right and mine was wrong. You win.') : t('My prophecy was right and yours was wrong. I win.');
+  if (why === 'survived') return t('I hold more squares, but too much of your life survived. You win.');
+  return m.won ? t('Grr. Your squares were stronger. I want a rematch.') : t('Ha! My squares ate yours. Draw again and show me.');
 }
 /** Where the points came from, side by side. @param {import('./duel.js').Match} m */
 function pointsTable(m) {

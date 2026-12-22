@@ -1796,5 +1796,7 @@ export const words = {
  "Even. Neither of us gives up that easily.": "Ισοπαλία. Κανείς μας δεν τα παρατάει τόσο εύκολα.",
  "Squares at the end": "Τετράγωνα στο τέλος",
  "Your life that survived": "Η ζωή σου που επέζησε",
- "I hold more squares, but too much of your life survived. You win.": "Έχω περισσότερα τετράγωνα, αλλά επέζησε πολλή από τη ζωή σου. Κερδίζεις."
+ "I hold more squares, but too much of your life survived. You win.": "Έχω περισσότερα τετράγωνα, αλλά επέζησε πολλή από τη ζωή σου. Κερδίζεις.",
+ "Your prophecy was right and mine was wrong. You win.": "Η προφητεία σου βγήκε σωστή και η δική μου όχι. Κερδίζεις.",
+ "My prophecy was right and yours was wrong. I win.": "Η προφητεία μου βγήκε σωστή και η δική σου όχι. Κερδίζω."
 };

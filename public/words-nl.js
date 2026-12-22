@@ -1796,5 +1796,7 @@ export const words = {
  "Even. Neither of us gives up that easily.": "Gelijk. Zo makkelijk geven we het geen van beiden op.",
  "Squares at the end": "Vakjes aan het eind",
  "Your life that survived": "Jouw leven dat overleefde",
- "I hold more squares, but too much of your life survived. You win.": "Ik heb meer vakjes, maar te veel van jouw leven heeft het overleefd. Jij wint."
+ "I hold more squares, but too much of your life survived. You win.": "Ik heb meer vakjes, maar te veel van jouw leven heeft het overleefd. Jij wint.",
+ "Your prophecy was right and mine was wrong. You win.": "Jouw voorspelling klopte en de mijne niet. Jij wint.",
+ "My prophecy was right and yours was wrong. I win.": "Mijn voorspelling klopte en de jouwe niet. Ik win."
 };
