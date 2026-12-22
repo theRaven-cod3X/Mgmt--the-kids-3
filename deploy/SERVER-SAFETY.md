@@ -1,4 +1,4 @@
-# Three things that make the server safer
+# Four things that make the server safer
 
 These are ready to run. Nothing here has been run on the live server. Do them one at a time, in any order, in the server's terminal (Hostinger: VPS, then **Terminal**). The sites stay online.
 
@@ -81,7 +81,7 @@ It brings the games and the back office. The forum and the wiki are not in it.
 
 3. Run the same line again with the storage's key in front: `HOST_KEY=SHA256:... bash deploy/offsite-backup.sh setup ...`. It sends the first copy and then one every night.
 
-`offsite-backup status` shows the last one, `offsite-backup now` sends one, `offsite-backup off` stops it. If a backup has stopped or the storage does not answer, the night's run fails and `journalctl -u game-offsite -n 20` says why. Nobody is told by mail.
+`offsite-backup status` shows the last one, `offsite-backup now` sends one, `offsite-backup off` stops it. If a backup has stopped or the storage does not answer, the night's run fails and `journalctl -u game-offsite -n 20` says why. [Section 4](#4-a-warning-when-a-backup-fails) tells you by mail.
 
 **Once, open a copy.** A backup nobody has opened is a hope. On your computer: `gpg -d game-DAY.tar.gpg | tar -t` lists what is in it.
 
@@ -91,3 +91,28 @@ Good to know:
 - The server can delete copies at the storage, so an intruder on the server could too. If your storage can keep its own snapshots, let it keep them for at most a week.
 - `/etc/game/game.env` is not in any copy. It holds the server's secrets, and an old database is worth little without it: [save it separately](HOSTINGER.md#save-the-secrets-file-this-matters-more-than-it-looks).
 - The storage company now holds locked personal data. The privacy notice has to name it before you start.
+
+## 4. A warning when a backup fails
+
+A backup that stopped weeks ago looks the same as one that works, until you need it. This looks every morning at the games, the back office, the wiki, the forum and the copy outside the server. Each must be there, less than a day and a half old and a whole file.
+
+**Shown when you log in.** Without any account:
+
+```sh
+bash deploy/backup-watch.sh setup
+```
+
+When something is wrong, the next login starts with **BACKUP PROBLEM** and says which backup and why. When all is well it says nothing.
+
+**By mail as well.** For this the server opens a private address at a check-in service every morning. If the address is not opened in time, the service mails you. So you also hear about it when the whole server is down. [Healthchecks.io](https://healthchecks.io/) is one; its free plan is enough, and you can also run the same program yourself.
+
+1. Make an account there and one check: period **1 day**, grace time **2 hours**. Leave the mail notice on.
+2. Copy the check's ping address and run:
+
+   ```sh
+   bash deploy/backup-watch.sh setup https://THE-PING-ADDRESS
+   ```
+
+The server sends no name, no file and no reason. The service sees the server's address, the time, and whether all is well. Keep the ping address to yourself: anyone who has it could say that all is well.
+
+`backup-watch status` shows the last check, `backup-watch now` checks, `backup-watch off` stops it. Pause the check at the service too, or it will mail you.

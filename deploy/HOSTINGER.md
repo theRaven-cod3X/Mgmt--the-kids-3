@@ -770,7 +770,7 @@ ls -lh /var/backups/game
 ### Keep copies somewhere else too
 
 A backup on the same server does not help when the server itself is lost. Two things to do, and a third that
-runs by itself every night once it has a storage place ([Three things that make the server safer](SERVER-SAFETY.md)):
+runs by itself every night once it has a storage place ([Four things that make the server safer](SERVER-SAFETY.md)):
 
 1. **Hostinger's own snapshot.** The VPS dashboard can save the whole server (look for Snapshots or Backups).
    Take one now that everything works, and again before big changes.

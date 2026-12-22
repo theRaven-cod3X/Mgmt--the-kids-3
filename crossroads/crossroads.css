@@ -327,7 +327,7 @@ body.rv.rv .words h1 { text-shadow: none; }
 body.vn-cream.rv .sky::after { background: none; }
 
 /* ---------- Mars' home: the dusk over the dunes, then five doors, each with its own land (Pip's lands, shell.css) ---------- */
-body.rv.rv[data-page="io"] .words h1 { font-size: clamp(3rem, 14.5vw, 6.4rem); line-height: .95; text-shadow: none; }
+body.rv.rv[data-page="io"] .words h1 { font-size: min(14.5vw, 6.4rem); line-height: .95; text-shadow: none; }
 body.rv.rv[data-page="io"] .words .kicker, body.rv.rv[data-page="io"] .universe h2 span { display: none; }
 body.rv.rv[data-page="io"] #sky { background: none; }
 body.rv.rv[data-page="io"] .universe a:last-child { background-image: none; }

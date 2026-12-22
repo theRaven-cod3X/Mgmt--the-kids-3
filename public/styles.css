@@ -770,6 +770,9 @@ body.night .lang-menu summary { background: transparent; border-color: #F4F1FF; 
 
 /* Round progress: three dots before the step label. */
 .stepper { display: flex; align-items: center; gap: 10px; }
+/* lands.css centres a line above a heading; in the game it follows its heading, and the steps keep their gap. */
+body[data-place][data-place] #view .kicker { text-align: inherit; }
+body[data-place][data-place] #view .stepper { display: flex; }
 .stepper .dots { display: inline-flex; gap: 6px; }
 .stepper .dots span { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--muted); }
 .stepper .dots .done { background: var(--go); border-color: var(--go); }
@@ -1056,7 +1059,7 @@ html.standalone, html.standalone body { overscroll-behavior: none; -webkit-tap-h
 /* Pip himself stays white. The ring around him is the only thing that changes colour:
    silver while he waits, the player's team colour while they play, a turning rainbow when they win. */
 .pip-ring { isolation: isolate; border-radius: 50%; --ring-a: #AEB6C9; --ring-b: #F4F6FA; }
-.chat-face.pip-ring, .heroes-pip.pip-ring, .pip-asks-face.pip-ring { position: relative; } /* the floating Pip is already fixed in place */
+.chat-face.pip-ring, .pip-asks-face.pip-ring { position: relative; } /* the floating Pip is already fixed in place */
 .pip-ring::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 50%;
   background: conic-gradient(var(--ring-a), var(--ring-b), var(--ring-a), var(--ring-b), var(--ring-a)); }
 .pip-ring.look-rainbow::before { background: conic-gradient(#E5484D, #F2A33A, #F5D547, #3E9B5F, #1F31A8, #7A4FA3, #E5484D); }
@@ -1544,11 +1547,6 @@ main#view.view-friends {
   background: radial-gradient(ellipse at 18% 0, #3b3062, transparent 70%), #131531;
 }
 .column.heroes { max-width: 1152px; margin-block: auto; gap: clamp(12px,2.4vh,24px); overflow-wrap: anywhere; }
-.heroes-head { display: flex; align-items: center; gap: 18px; }
-.heroes-head h1 { font: 400 clamp(2.1rem, 5vw, 3.9rem)/1.07 var(--title, 'Fredoka', Nunito, sans-serif); color: #fff4d3; letter-spacing: 0; }
-.heroes-head p { font-size: 1.04rem; color: #deddf8; margin-top: .35em; }
-.heroes-pip { width: clamp(56px,8vw,90px); flex: none; }
-.heroes-pip svg { width: 100%; display: block; }
 .hero-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
 .hero-row {
   color: #fff; background: linear-gradient(120deg,#38385f,#262648); font: inherit; text-align: start;
@@ -1616,9 +1614,7 @@ main#view.view-friends {
   .hero-badge { width: 42px; border-radius: 10px; padding: 4px; }
   .hero-who { font-size: 1rem; }
   .hero-words { gap: .13em; }
-  .hero-role, .heroes-head p { font-size: .9rem; }
-  .heroes-head { gap: 10px; }
-  .heroes-head h1 { font-size: clamp(1.65rem,7.8vw,2.2rem); }
+  .hero-role, .heroes-lead { font-size: .9rem; }
   .column.heroes { max-width: 640px; gap: 12px; }
   .heroes-links { font-size: .85rem; gap: 8px; }
   .hero-tools { font-size: .88rem; }
@@ -1996,6 +1992,8 @@ html.slow :is(.game-links a,.game-links button,.gallery-tools button,.gallery-so
   min-width: 0; background:var(--paper); border:2px solid var(--line); border-radius:20px;
   padding:clamp(.85rem,2vw,1.35rem);
 }
+/* The card has the colour of a button, so its buttons take the pressed surface and a lower edge, as on the other cards in lands.css. */
+.player-card { --pl-btn: var(--pl-press); --pl-btn-edge: inset 0 -4px 0 var(--pl-rule); }
 .player-card > *, .profile-options > *, .wallet-layout .keep { min-width:0; }
 .player-card .saved {
   display:grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,5.5rem),1fr));
@@ -2091,3 +2089,18 @@ body[data-place] .station-here { color: var(--pl-hue); border-color: currentColo
 /* Pip's delivery for young visitors is a night scene in every look. */
 :root[data-theme="day"] body[data-place]:has(.view-pip) { --pl-ground: #14123A; --pl-word: #FBF6FF; --pl-quiet: #CFC8F2; --pl-hue: #FFCC73; --pl-raise: #2B2468; --pl-well: #0B0924; --pl-rule: #6656B4; background: #14123A; }
 body[data-place] #view.long .btn.primary { border: 0; }
+/* The rooms inside the game: a low land under the title, and boxes cut from the same squares (Pip's lands, lands.css). */
+body[data-place]:has(#view:is(.view-gallery, .view-stations, .view-friends)) { --pl-sq: 2.4px; }
+@media (min-width: 900px) { body[data-place]:has(#view:is(.view-gallery, .view-stations, .view-friends)) { --pl-sq: 4px; } }
+body[data-place] .gallery-head:has(.pl-land) { display: grid; grid-template-columns: minmax(0, 1fr); }
+body[data-place] :is(.gallery-sources, .gallery-add, .hero-row, .station-track, .book-page, .book-index, #view .station) { border: 0; border-radius: 0; clip-path: var(--pl-steps); box-shadow: none; }
+body[data-place] :is(.gallery-add, .gallery-add:only-child) { background: var(--pl-raise); color: var(--pl-word); }
+body[data-place] :is(.gallery-add, .hero-row, .station):focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+body[data-place] main#view.view-friends { background: none; color: var(--pl-word); }
+body[data-place] .heroes-lead { max-width: 46ch; margin-inline: auto; color: var(--pl-quiet); text-align: center; }
+body[data-place] .hero-row { background: var(--pl-raise); color: var(--pl-word); }
+body[data-place] .hero-row:hover { background: color-mix(in srgb, var(--pl-raise) 82%, var(--pl-hue)); }
+body[data-place] :is(.hero-row .hero-role, .heroes-links, .heroes > .heroes-note) { color: var(--pl-quiet); }
+body[data-place] .hero-list .hero-who { color: var(--pl-word); }
+body[data-place] .hero-reader { color: #FFFAF1; }
+:root[data-theme="day"] body[data-place] .hero-row .hero-mark path { stroke: #80560E; }

@@ -32,10 +32,10 @@ const drawing = path => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${
 /** The sixth stop and the list behind it. All on one line, without a nested nav, so a page can be refreshed in place.
  * Every menu, here, in the game (public/stage.js) and on Mars (crossroads/shell.js), has the same shelves in the same order:
  * Play, All of Pip’s games, Discover, Community, DAO, Music, Raven. A site leaves out what its visitors may not see.
- * @param {string} id @param {Shelf[]} shelves */
-export function menuStop(id, shelves) {
+ * @param {string} id @param {Shelf[]} shelves @param {string} [here] The file this menu stands on, so its own link is marked. */
+export function menuStop(id, shelves, here) {
   const lists = shelves.map(({ name, links }) => {
-    const entries = links.map(([text, href, game]) => `<a href="${href}"${rel(href)}>${menuIcon(text, game)}<span>${esc(text)}</span></a>`);
+    const entries = links.map(([text, href, game]) => `<a href="${href}"${here && href.split(/[?#]/)[0] === here ? ' aria-current="true"' : ''}${rel(href)}>${menuIcon(text, game)}<span>${esc(text)}</span></a>`);
     return `<div class="pip-shelf${links[0][2] ? ' pip-games' : ''}" role="group" aria-label="${esc(name)}"><b aria-hidden="true">${esc(name)}</b>${entries.join('')}</div>`;
   });
   return `<button type="button" class="pip-menu-open" popovertarget="${id}">${drawing(paths.menu)}<span>Menu</span></button>`
@@ -47,8 +47,8 @@ export function menuStop(id, shelves) {
 export const gameList = () => '<template id="game-list">' + GAMES.map(([id, name]) =>
   `<a href="https://gameoflife.digital/#game-${id}" rel="noreferrer">${menuIcon(name, id)}<span>${esc(name)}</span></a>`).join('') + '</template>';
 
-/** @param {'forum'|'wiki'|'raven'|'dao'|'guides'|'office'|'community'|'books'|'chamber'|'tokenomics'} page @param {boolean} [large] */
-export function siteMenu(page, large = false) {
+/** @param {'forum'|'wiki'|'raven'|'dao'|'guides'|'office'|'community'|'books'|'chamber'|'tokenomics'} page @param {boolean} [large] @param {string} [here] The page's own file. dao.js marks the DAO's sections itself. */
+export function siteMenu(page, large = false, here = page + '.html') {
   const away = page === 'raven';
   const base = away ? 'https://gameoflife.digital/' : '';
   const query = large ? '?slow=1' : '';
@@ -74,16 +74,16 @@ export function siteMenu(page, large = false) {
   const shelves = [
     { name: 'Play', links: [['Home', at('index', '#home')], ['Pip’s games', at('index', '#games')], ['Gallery', at('index', '#gallery')], ['Leaderboard', at('index', '#leaderboard')], ['How to play', at('index', '#howto')]] },
     { name: 'All of Pip’s games', links: GAMES.map(([id, name]) => [name, at('index', '#game-' + id), id]) },
-    { name: 'Discover', links: [['Mars', 'https://malign.io/#' + view], ['Map', 'https://malign.io/map.html#' + view], ['Balanced Family', mars('family')],
+    { name: 'Discover', links: [['Mars', 'https://malign.io/#' + view], ['Map', 'https://malign.io/map.html#' + view], ['Family', mars('family')],
       ['Books', at('books')], ['Bookshop', 'https://shop.gameoflife.digital/' + query], ['Book codes', at('codes')], ['Project guides', at('project-guides')]] },
     { name: 'Community', links: [['Community', at('community')], ['Ask Pip together', at('with-pip')], ['Forum', base + 'forum.html' + reading], ['Wiki', base + 'wiki.html' + reading],
       ['Unsung Heroes', mars('heroes')], ['The muses', mars('muses')], ['Support', at('support')]] },
     { name: 'DAO', links: [['Overview', dao('overview')], ['DAO chamber', at('chamber')], ['The Senate', at('senate')], ['The patrons', at('patrons')],
       ['Treasury', dao('treasury')], ['Tokenomics', at('tokenomics')], ['Wallet', dao('wallet')], ['Pip’s office', at('office')]] },
-    { name: 'Music', links: [['Heart and Soul', mars('music')], ['Artists', mars('artists')]] },
-    { name: 'Raven', links: [['Project map', away ? './' : raven + '#' + section], ['Roadmap', (away ? '' : raven) + 'roadmap.html'], ['About the author', (away ? '' : raven) + 'author.html']] },
+    { name: 'Music', links: [['Music', mars('music')], ['Artists', mars('artists')]] },
+    { name: 'Raven', links: [['Project map', away ? './' : raven + '#' + section], ['Roadmap', (away ? '' : raven) + 'roadmap.html'], ['Author', (away ? '' : raven) + 'author.html']] },
   ];
   const entries = links.map(([key, text, href]) =>
     `<a href="${href}"${page === key ? ' aria-current="page"' : page === 'tokenomics' && key === 'dao' ? ' aria-current="true"' : ''}${rel(href)}>${drawing(paths[key])}<span>${text}</span></a>`);
-  return `<nav class="pip-sites tw:grid tw:grid-cols-6 tw:gap-1" aria-label="Pip’s places">${entries.join('')}${menuStop('pip-menu' + (large ? '-large' : ''), shelves)}</nav>`;
+  return `<nav class="pip-sites tw:grid tw:grid-cols-6 tw:gap-1" aria-label="Pip’s places">${entries.join('')}${menuStop('pip-menu' + (large ? '-large' : ''), shelves, here)}</nav>`;
 }

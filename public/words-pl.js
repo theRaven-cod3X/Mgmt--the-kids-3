@@ -1798,5 +1798,12 @@ export const words = {
  "Your life that survived": "Twoje życie, które przetrwało",
  "I hold more squares, but too much of your life survived. You win.": "Mam więcej kwadratów, ale przetrwało zbyt wiele twojego życia. Wygrywasz.",
  "Your prophecy was right and mine was wrong. You win.": "Twoja przepowiednia się sprawdziła, a moja nie. Wygrywasz.",
- "My prophecy was right and yours was wrong. I win.": "Moja przepowiednia się sprawdziła, a twoja nie. Wygrywam."
+ "My prophecy was right and yours was wrong. I win.": "Moja przepowiednia się sprawdziła, a twoja nie. Wygrywam.",
+ "Ask Pip together": "Zapytajcie Pipa razem",
+ "Treasury": "Skarbiec",
+ "Tokenomics": "Tokenomika",
+ "Pip’s office": "Biuro Pipa",
+ "Book codes": "Kody książek",
+ "Project guides": "Przewodniki po projekcie",
+ "Support": "Wsparcie"
 };

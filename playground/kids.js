@@ -11,7 +11,7 @@ import { STAGES, LAST, MAX_PLAYERS, newWorld, tick, grow, mosaic, plant, scatter
 import { keptWorlds, keepWorld, forgetWorld, MAX_KEPT } from './garden-saves.js';
 import { GARDEN_DEMO, cellsFrom, nextGeneration, miniBoard } from './welcome.js';
 /** @typedef {ReturnType<typeof newWorld>} World a world, as world.js makes it */
-import { createGardenBoard, COLOURS, COLOUR_NAMES } from './garden-board.js';
+import { createGardenBoard, COLOURS, NIGHT_COLOURS, COLOUR_NAMES } from './garden-board.js';
 // The picture's words in the page's language, when the shell has them (shell.js pipSay); English otherwise.
 const say = (/** @type {string} */ text) => /** @type {{ pipSay?: (t: string) => string }} */ (globalThis).pipSay?.(text) ?? text;
 
@@ -57,6 +57,7 @@ function show() {
   /** @type {HTMLButtonElement} */ ($('step')).disabled = world.done;
   /** @type {HTMLButtonElement} */ ($('surprise')).disabled = world.done;
   growButton.hidden = !world.done || world.stage >= LAST;
+  $('bring-back').hidden = !aside;
   $('keep-here').hidden = !world.done || !!keptId; // a step is over: keeping it is one tap away, beside the board
   if (finishHere) (growButton.hidden ? $('board') : growButton).focus({ preventScroll: true });
   paintPlayers();
@@ -71,6 +72,7 @@ function pause() { clearInterval(timer); timer = 0; show(); }
 
 /** One generation, and what Pip says when something changes for good (not at every step: a screen reader would never stop). */
 function advance() {
+  aside = null; // this world is awake: the one before it is let go
   const was = world.gen, result = tick(world);
   if (was === 0 && plantedNow.size) {
     const fresh = [...plantedNow].filter((k) => !world.stickers.includes(k));
@@ -119,10 +121,29 @@ $('surprise').addEventListener('click', () => {
 });
 $('clear').addEventListener('click', () => {
   if (timer) pause();
+  setAside();
   world = newWorld(world.players); planter = 0; plantedNow = new Set(); keptId = null;
   $('kept-note').textContent = keepHint;
   says.textContent = 'A new world! Tap the squares to plant seeds. Then wake it up.';
   paintKept(); show();
+});
+
+// A tap on "Start a new world", or on another world, puts the one on the board aside, for this visit only. One tap
+// brings it back, until the next world wakes.
+/** @type {{ world: World, keptId: string | null, planter: number, plantedNow: Set<string> } | null} */
+let aside = null;
+const untouched = (/** @type {World} */ w) => !w.lived && !population(w.cells);
+function setAside() { if (!untouched(world)) aside = { world, keptId, planter, plantedNow }; }
+$('bring-back').addEventListener('click', () => {
+  if (!aside) return;
+  if (timer) pause();
+  const back = aside;
+  aside = null; greeting = false;
+  world = back.world; planter = back.planter; plantedNow = back.plantedNow;
+  keptId = keptWorlds().some((k) => k.id === back.keptId) ? back.keptId : null; // it may have been forgotten meanwhile
+  says.textContent = `Here is your world again: step ${world.stage + 1}. Play on!`;
+  paintKept(); show();
+  visitToy('board');
 });
 
 /** Plants a drawing for the friend whose turn it is. @param {[number, number][]} shape */
@@ -154,11 +175,13 @@ function paintPlayers() {
   playersBox.replaceChildren(...world.players.map((key, i) => {
     const animal = byKey(key), b = document.createElement('button');
     b.type = 'button'; b.className = 'player';
-    b.style.setProperty('--colour', COLOURS[i]);
+    b.style.setProperty('--day', COLOURS[i]); b.style.setProperty('--night', NIGHT_COLOURS[i]);
     b.setAttribute('aria-pressed', String(i === planter));
-    b.setAttribute('aria-label', `${animal.name}, ${COLOUR_NAMES[i]}${i === planter ? ', planting now' : ''}`);
     b.innerHTML = animalSvg(animal.rows, 'seed-cells');
-    b.append(Object.assign(document.createElement('span'), { className: 'seed-emoji', textContent: animal.emoji }));
+    const face = Object.assign(document.createElement('span'), { className: 'seed-emoji', textContent: animal.emoji });
+    face.setAttribute('aria-hidden', 'true');
+    // The name a screen reader says: two words of their own, so each is said in the page's language.
+    b.append(face, ...[animal.name, COLOUR_NAMES[i]].map((word) => Object.assign(document.createElement('span'), { className: 'sr', textContent: word + ' ' })));
     b.addEventListener('click', () => { planter = i; says.textContent = `${animal.name} plants now, in ${COLOUR_NAMES[i]}.`; show(); });
     return b;
   }));
@@ -256,6 +279,8 @@ function autoKeep() { if (keptId) {
 /** Keeps the world the child sees, and says how it went. @returns {boolean} */
 function keepNow() {
   if (timer) pause();
+  // An empty board would take one of the six places.
+  if (untouched(world)) { $('kept-note').textContent = 'Plant some seeds first!'; return false; }
   const full = !keptId && keptWorlds().length >= MAX_KEPT;
   const id = full ? null : keepWorld(keptId, toPaper(world));
   if (id) keptId = id;
@@ -352,6 +377,7 @@ function paintKept() {
 /** @param {World} w @param {string | null} id */
 function load(w, id) {
   greeting = false;
+  setAside();
   world = w; keptId = id; planter = 0; plantedNow = new Set();
   $('kept-note').textContent = keepHint;
   if (!world.players.length) world.players.push(seeds[0].key);
@@ -418,7 +444,7 @@ $('save-picture').addEventListener('click', () => {
 // The browser's own bar takes the page's colour: night, cream or Christmas green.
 const barColour = () => {
   const look = document.body.classList;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', look.contains('vn-xmas') ? '#0E2A1D' : look.contains('vn-night') ? '#1B1748' : '#FFE0BD');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', look.contains('vn-xmas') ? '#0C2419' : look.contains('vn-night') ? '#0A2230' : '#CDEBE3');
 };
 new MutationObserver(barColour).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 barColour();

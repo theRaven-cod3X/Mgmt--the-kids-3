@@ -3,7 +3,7 @@
 //   node scripts/site.mjs https://malign.io          (add --dry to see what would change and change nothing)
 //
 // The game's address is written in the files that browsers and search engines read: the setting itself
-// (SITE_URL in public/config.js), the headers of the pages people share (public/index.html and six more), and the two small
+// (SITE_URL in public/config.js), the headers of the pages people share (public/index.html and the pages listed below), and the two small
 // files for search engines (public/robots.txt and public/sitemap.xml). This script rewrites them all, so they can never disagree;
 // test/site.test.js fails if they ever do. Two places are yours to change by hand, because they live outside the
 // files of the game: the names given to the server (DOMAINS="…" for deploy/vps-setup.sh, see deploy/HOSTINGER.md),
@@ -11,11 +11,14 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { SEATS } from '../public/governance.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const SITE_FILES = ['public/config.js', 'public/index.html', 'public/robots.txt', 'public/sitemap.xml',
   // Pages people share a link to: their canonical address and link preview.
-  'public/community.html', 'public/dao.html', 'public/forum.html', 'public/wiki.html', 'public/support.html', 'public/books.html', 'public/tokenomics.html'];
+  'public/community.html', 'public/dao.html', 'public/forum.html', 'public/wiki.html', 'public/support.html', 'public/books.html', 'public/tokenomics.html',
+  'public/codes.html', 'public/project-guides.html', 'public/chamber.html', 'public/patrons.html', 'public/senate.html',
+  ...SEATS.flatMap((seat) => [...(seat.patron ? [`public/patron-${seat.key}.html`] : []), `public/senator-${seat.key}.html`])];
 // The address the game has now: the one setting the rest follows.
 export function siteNow(root = ROOT) {
   const found = readFileSync(path.join(root, 'public/config.js'), 'utf8').match(/^export const SITE_URL = '(https:\/\/[^']+)';$/m);

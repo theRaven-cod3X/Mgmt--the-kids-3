@@ -1798,5 +1798,12 @@ export const words = {
  "Your life that survived": "Selvinnyt elämäsi",
  "I hold more squares, but too much of your life survived. You win.": "Minulla on enemmän ruutuja, mutta liian paljon elämästäsi selvisi. Sinä voitat.",
  "Your prophecy was right and mine was wrong. You win.": "Sinun ennustuksesi piti paikkansa, minun ei. Sinä voitat.",
- "My prophecy was right and yours was wrong. I win.": "Minun ennustukseni piti paikkansa, sinun ei. Minä voitan."
+ "My prophecy was right and yours was wrong. I win.": "Minun ennustukseni piti paikkansa, sinun ei. Minä voitan.",
+ "Ask Pip together": "Kysytään yhdessä Pipiltä",
+ "Treasury": "Kassa",
+ "Tokenomics": "Token-talous",
+ "Pip’s office": "Pipin toimisto",
+ "Book codes": "Kirjakoodit",
+ "Project guides": "Projektioppaat",
+ "Support": "Tue meitä"
 };

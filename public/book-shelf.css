@@ -101,7 +101,8 @@
   body.codes-body:has(#books) { height: auto; overflow: visible; padding-bottom: calc(var(--places-bar) + 20px); }
   body:has(#books)::after { content: none; }
   #books { height: auto; overflow: visible; }
-  body:has(#books) .pip-help-ship { bottom: calc(var(--places-bar) + 8px); }
+  /* Pip's ship waits at the end of the shelf, where it covers no book. */
+  body:has(#books) .pip-help-ship { position: relative; inset: auto; display: grid; margin: 12px 14px 28px auto; }
 }
 @media (max-width: 740px) {
   #books .codes-links { display: flex; gap: 0 16px; }

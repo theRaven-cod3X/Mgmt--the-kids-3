@@ -20,7 +20,7 @@ const ask = new URLSearchParams(location.search);
 const card = byId('sso-card');
 let site = '';
 /** @param {string} text */
-const fail = (text) => { byId('sso-lead').textContent = text; card.replaceChildren(h('p', {}, [h('a', { class: 'btn', href: './', text: 'Go to the game' })])); };
+const fail = (text) => { byId('sso-lead').textContent = text; card.replaceChildren(h('p', {}, [h('a', { class: 'btn go', href: './', text: 'Go to the game' })])); };
 
 async function main() {
   const client = await fetch(`/api/oidc/client?${new URLSearchParams({ client_id: ask.get('client_id') || '', redirect_uri: ask.get('redirect_uri') || '' })}`).then((r) => (r.ok ? r.json() : null), () => null);

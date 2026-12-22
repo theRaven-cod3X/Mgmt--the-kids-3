@@ -21,6 +21,8 @@ test('every link in the whole list has its picture, on the grown-ups’ pages an
       const shelves = [...menu.matchAll(/class="pip-shelf[^"]*" role="group" aria-label="([^"]+)"/g)].map(([, name]) => name);
       const young = page.startsWith('raven/') && !/#game-stars/.test(menu);
       assert.deepEqual(shelves, ORDER.filter((name) => !young || name !== 'DAO'), page);
+      // One link says where you are. The DAO page marks its own section when it opens, and a section has no link of its own.
+      if (!page.endsWith('/dao.html')) assert.equal((menu.match(/<a [^>]*aria-current="true"/g) || []).length, 1, page + ' marks its own link');
       const links = menu.match(/<a [^>]*>/g) || [];
       const drawn = menu.match(/<a [^>]*><i aria-hidden="true">(?:<svg |\p{Extended_Pictographic})/gu) || [];
       assert.equal(drawn.length, links.length, page);
@@ -43,7 +45,8 @@ test('the menus drawn in the browser use the same shelves and the same picture f
     ['Mars', 'mars', ''], ['Map', 'map', ''], ['Books', 'books', 'Books'], ['Pip’s games', 'games', "'Pip’s games'"], ['Leaderboard', 'leaderboard', 'Leaderboard'],
     ['Community', 'community', ''], ['Forum', 'forum', 'Forum'], ['Wiki', 'wiki', 'Wiki'], ['Artists', 'artists', ''], ['Music', 'music', ''],
     ['DAO chamber', 'chamber', "'DAO chamber'"], ['The Senate', 'senate', 'Senate'], ['Wallet', 'wallet', 'Wallet'], ['Overview', 'dao', 'DAO'],
-    ['Project map', 'raven', "'Raven map'"], ['Roadmap', 'roadmap', 'Roadmap'], ['About the author', 'author', 'Author'],
+    ['Project map', 'raven', "'Raven map'"], ['Roadmap', 'roadmap', 'Roadmap'], ['Author', 'author', 'Author'], ['Treasury', 'treasury', 'Treasury'], ['Tokenomics', 'tokenomics', 'Tokenomics'],
+    ['The patrons', 'patrons', "'The patrons'"], ['Pip’s office', 'office', "'Pip’s office'"], ['Ask Pip together', "'with-pip'", "'Ask Pip together'"],
   ]) {
     assert.ok(inStage.includes(`${key}: '${PLACE_ICONS[name]}'`), 'the game: ' + name);
     assert.ok(onMars ? pictures.includes(`${onMars}: '${PLACE_ICONS[name]}'`) : pictures.includes(`'${PLACE_ICONS[name]}'`), 'Mars: ' + name);

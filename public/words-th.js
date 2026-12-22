@@ -1798,5 +1798,12 @@ export const words = {
  "Your life that survived": "ชีวิตของคุณที่รอด",
  "I hold more squares, but too much of your life survived. You win.": "ฉันมีช่องมากกว่า แต่ชีวิตของเธอรอดมากเกินไป เธอชนะ",
  "Your prophecy was right and mine was wrong. You win.": "คำทำนายของเธอถูก ส่วนของฉันผิด เธอชนะ",
- "My prophecy was right and yours was wrong. I win.": "คำทำนายของฉันถูก ส่วนของเธอผิด ฉันชนะ"
+ "My prophecy was right and yours was wrong. I win.": "คำทำนายของฉันถูก ส่วนของเธอผิด ฉันชนะ",
+ "Ask Pip together": "ถาม Pip ด้วยกัน",
+ "Treasury": "คลัง",
+ "Tokenomics": "เศรษฐศาสตร์โทเคน",
+ "Pip’s office": "สำนักงานของ Pip",
+ "Book codes": "รหัสหนังสือ",
+ "Project guides": "คู่มือโครงการ",
+ "Support": "สนับสนุน"
 };
