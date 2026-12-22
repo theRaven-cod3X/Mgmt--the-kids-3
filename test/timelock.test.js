@@ -68,7 +68,7 @@ test('The treasury stakes up to 5% by an ordinary vote, more by the Charter\'s m
   assert.match(String(actionProblem(stake(1001n), { ...c, kind: 'charter' })), /does not hold/);
 });
 
-test('D9: the Founder queues alone in the founding term, nobody runs early, and a back-dated queue still waits', () => {
+test('D9: the Founder queues in the founding term, any member after 14 days, nobody runs early, and a back-dated queue still waits', () => {
   assert.ok(mayPropose('cosmos1founder', ctx));
   assert.ok(!mayPropose('cosmos1assembly', ctx));
   assert.ok(mayPropose('cosmos1assembly', { ...ctx, founding: false }));
@@ -78,6 +78,11 @@ test('D9: the Founder queues alone in the founding term, nobody runs early, and 
   assert.throws(() => queue({ proposal: 'P-1', kind: 'ordinary', passed: false, countedAt: T, actions: [add], by: 'cosmos1founder', at: T }, ctx), /adopted/);
   assert.throws(() => queue({ proposal: 'P-1', kind: 'recall', passed: true, countedAt: T, actions: [add], by: 'cosmos1founder', at: T }, ctx), /recall/);
   const q = queue({ proposal: 'P-1', kind: 'ordinary', passed: true, countedAt: T - 30 * DAY, actions: [add], by: 'cosmos1founder', at: T }, ctx);
+  const alice = { ...ctx, members: ['cosmos1alice'] };
+  const late = { proposal: 'P-1', kind: /** @type {const} */ ('ordinary'), passed: true, countedAt: T - 14 * DAY, actions: [add], at: T };
+  assert.equal(queue({ ...late, by: 'cosmos1alice' }, alice).readyAt, T + 3 * DAY, 'a lost Founder key stops no decision');
+  assert.throws(() => queue({ ...late, by: 'cosmos1alice', countedAt: T - 14 * DAY + 1 }, alice), /14 days/);
+  assert.throws(() => queue({ ...late, by: 'cosmos1stranger' }, alice), /14 days/);
   assert.equal(q.readyAt, T + 3 * DAY, 'counted a month ago, queued today: three days from today');
   assert.throws(() => execute(q, T + 3 * DAY - 1), /Not before/);
   const done = execute(q, T + 3 * DAY);

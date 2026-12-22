@@ -235,3 +235,23 @@ func TestQuickDaysAreForWorkshops(t *testing.T) {
 	require.NoError(t, err)
 	require.Contains(t, string(answer), `"day_secs":60`)
 }
+
+func TestALostFounderWalletStopsNoDecision(t *testing.T) {
+	d := newDAO(t, 4)
+	d.ok(d.propose("ordinary", object{"update_members": object{"add": []string{account(d.outsider).String()}, "remove": []string{}}}))
+	// From here on the Founder's key is gone.
+	d.block(21*day, nil)
+	for _, key := range []*secp256k1.PrivKey{d.ana, d.ben} {
+		d.ok(d.call(key, assemblyCode, object{"vote": object{"id": d.proposals, "choice": "yes"}}))
+	}
+	queue := object{"queue": object{"id": d.proposals}}
+	d.block(14*day, nil)
+	require.Contains(t, d.call(d.ana, assemblyCode, queue).Log, "14 days after the vote")
+	d.block(14*day, nil)
+	require.Contains(t, d.call(d.outsider, assemblyCode, queue).Log, "Only a member")
+	d.ok(d.call(d.ana, assemblyCode, queue))
+	d.queued++
+	require.Contains(t, d.carryOut().Log, "Not before")
+	d.block(3*day, nil)
+	d.ok(d.carryOut())
+}

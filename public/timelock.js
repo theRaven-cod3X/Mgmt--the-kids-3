@@ -113,12 +113,19 @@ export function actionProblem(action, { timelock, storedByVote, kind }) {
   }
 }
 
+/** How long the Founder has to queue a decision. After it any member may, so a lost key stops no decision. */
+export const FOUNDER_DAYS = 14;
+
 /**
- * Who may queue at a moment: the Founder alone in the founding term (only what the Assembly decided), then the
- * Assembly's own contract. After the handover the Founder queues nothing.
- * @param {string} by @param {{ founding: boolean, founder: string, assembly: string }} who
+ * Who may queue at a moment: the Founder in the founding term (only what the Assembly decided), and any member once
+ * 14 days have passed since the count; then the Assembly's own contract. After the handover the Founder queues nothing.
+ * @param {string} by
+ * @param {{ founding: boolean, founder: string, assembly: string, members?: readonly string[] }} who
+ * @param {number} [waited] milliseconds since the count
  */
-export const mayPropose = (by, { founding, founder, assembly }) => (founding ? by === founder : by === assembly);
+export const mayPropose = (by, { founding, founder, assembly, members = [] }, waited = 0) => (founding
+  ? by === founder || (waited >= FOUNDER_DAYS * 86_400_000 && members.includes(by))
+  : by === assembly);
 
 /**
  * @typedef {object} Queued
@@ -135,11 +142,11 @@ export const mayPropose = (by, { founding, founder, assembly }) => (founding ? b
  * Queues an adopted proposal's actions. Each is checked now; the wait counts from the later of the count and the
  * queueing, so nobody can queue late and run early.
  * @param {{ proposal: string, kind: import('./governance.js').ProposalKind, passed: boolean, countedAt: number, actions: Action[], by: string, at: number }} q
- * @param {{ founding: boolean, founder: string, assembly: string, timelock: string, storedByVote: readonly string[] }} context
+ * @param {{ founding: boolean, founder: string, assembly: string, members?: readonly string[], timelock: string, storedByVote: readonly string[] }} context
  * @returns {Queued}
  */
 export function queue({ proposal, kind, passed, countedAt, actions, by, at }, context) {
-  if (!mayPropose(by, context)) throw new Error(context.founding ? 'In the founding term only the Founder queues, and only what the Assembly decided.' : 'Only the Assembly\'s contract queues.');
+  if (!mayPropose(by, context, at - countedAt)) throw new Error(context.founding ? 'In the founding term only the Founder queues, and only what the Assembly decided. Any member may, 14 days after the vote.' : 'Only the Assembly\'s contract queues.');
   if (passed !== true) throw new Error('Only an adopted proposal is carried out.');
   if (MAJORITY_OF[kind] === 'recall' && actions.some((a) => a.type !== 'revoke-licence')) throw new Error('A recall or a censure removes a person; it changes no contract and no setting. Only a validator\'s licence is taken back here.');
   if (!actions.length) throw new Error('A proposal with nothing to do needs no timelock.');
