@@ -90,7 +90,23 @@ bash deploy/dukat-node.sh stop      # stops it; "start" goes on from the same bl
 bash deploy/dukat-node.sh remove    # also takes the program away; the key and the blocks stay in /var/lib/dukat
 ```
 
-After `remove`, a new `build` and `start` go on with the same key and the same blocks. After a restart of the server the node starts by itself.
+After `remove`, a new `build` of the same version and `start` go on with the same key and the same blocks. After a restart of the server the node starts by itself.
+
+## When the program changes
+
+A chain goes on only with the version of the program that began it. When you bring a newer checkout to the server, `build` compares the two. If the program is the same, everything goes on as before. If it is not, `build` stops and changes nothing, and the running validator goes on.
+
+To move to the new version, put the old workshop aside and begin another. It gets a new key, a new first block and the next number in its name:
+
+```sh
+bash deploy/dukat-node.sh stop
+mv /var/lib/dukat /var/lib/dukat-workshop-1
+bash deploy/dukat-node.sh build
+CHAIN_ID=dukat-workshop-2 bash deploy/dukat-node.sh install "First validator" cosmos1...
+bash deploy/dukat-node.sh start
+```
+
+Test coins and blocks stay behind in the old folder. Never start that folder again.
 
 ## How the live sites are protected
 
@@ -98,7 +114,7 @@ After `remove`, a new `build` and `start` go on with the same key and the same b
 - The system blocks the node from every address except the server itself. No firewall rule, DNS record or Caddy setting changes.
 - It runs as its own user, `dukat`, which cannot read the game's files, its database or its secrets.
 - The whole installation was tried on a stand-in with the server's own system, Ubuntu 26.04. The limits on processor and memory could not be measured there, so step 4 asks you to look at the site yourself.
-- In a rehearsal it used 110 MB of memory at the start and 400 MB after 7,000 blocks made at full speed. The blocks take about 60 MB of disk a day, or 20 GB a year.
+- In a rehearsal it used 110 MB of memory at the start and 400 MB after 7,000 blocks made at full speed. The blocks take about 60 MB of disk a day, or 20 GB a year. `status` shows how much is free on the server and warns below 20 GB.
 
 ## Two rules about the signing key
 

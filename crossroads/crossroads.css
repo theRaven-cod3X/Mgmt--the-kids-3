@@ -365,3 +365,13 @@ body.rv.rv[data-page="io"] .universe a::after { color: var(--pl-quiet); }
   body.rv.rv[data-page="io"] #build svg { width: 34px; }
   body.rv.rv[data-page="io"] #build button { padding-block: 5px 10px; }
 }
+
+/* The dashes between the four steps give way first, so longer languages keep every step on a narrow phone. */
+@media (max-width: 400px) {
+  .journey { box-sizing: border-box; width: 100%; padding-inline: 8px; }
+  .journey li { gap: .2em; }
+  .journey li+li { flex: 1 0 auto; }
+  .journey li+li::before { flex: 1 1 0; width: 0; min-width: 0; margin-inline: .3em .1em; }
+}
+/* The swash under the P needs room above the greeting. */
+@media (min-width: 961px) { body.rv.rv[data-page="io"] .hello { margin-top: 1.3rem; } }

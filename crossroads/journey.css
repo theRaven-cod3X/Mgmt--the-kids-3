@@ -287,7 +287,7 @@ body.rv.rv .j-help-ways .pip-help-way { border: 1px solid var(--rv-line); border
 body.rv.rv .j-help-ways .pip-help-way .pip-help-words span { color: var(--rv-muted); }
 body.rv.rv .j-foot { border-top-color: var(--rv-line); }
 body.rv.rv main .j-part { font-size: clamp(1.7rem, 3vw, 2.4rem); }
-body.rv.rv .j-foot .vn-credits-open { grid-column: 2; }
+body.rv.rv .j-foot :is(p, .vn-credits-open) { grid-column: 2; }
 body.rv.rv .station:is(.is-verified, .is-in-progress) .ring { fill: var(--rv-raise); }
 body.rv.rv .j-shortcuts a, body.rv.rv .st-return { border-width: 1px; border-color: var(--rv-line); }
 
@@ -297,9 +297,12 @@ body.rv.rv[data-page="roadmap"] .j-contents { display: flex; flex-wrap: nowrap; 
 body.rv.rv[data-page="roadmap"] .j-contents a { flex: none; white-space: nowrap; }
 body.rv.rv[data-page="roadmap"] .j-top { padding-top: 34px; }
 body.rv.rv[data-page="roadmap"] button { border-radius: 0; clip-path: var(--pl-steps); border: 0; }
-/* The boxes of the journey are cut from the same squares (Pip's lands, shell.css). */
-body.rv.rv[data-place] :is(.station-card, .next-game, .j-more) { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); }
+body.rv.rv[data-page="roadmap"] :is(.next-game, .z-card, .station-card, .j-help-ways .pip-help-way, .j-more) { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); box-shadow: none; }
+body.rv.rv[data-page="roadmap"] .z-card { --z-ink: var(--pl-word); --z-moon: var(--pl-word); --z-quiet: var(--pl-quiet); --z-mint: var(--pl-hue); }
+body.rv.rv[data-page="roadmap"] :is(.z-card, .station-card summary, .j-more summary, .j-help-ways a.pip-help-way):focus-visible { outline-offset: -6px; }
+body.rv.rv[data-page="roadmap"] .next-game .next-choice { background: var(--pl-well); }
+body.rv.rv[data-page="roadmap"] .j-shortcuts a { border: 0; border-radius: 0; box-shadow: none; clip-path: var(--pl-steps); }
+body.rv.rv[data-page="roadmap"] .j-shortcuts a:focus-visible { outline-offset: -6px; }
 body.rv.rv[data-place] .station-card.is-in-progress { box-shadow: inset 5px 0 0 var(--pl-here); }
-body.rv.rv[data-place] :is(.station-card, .j-more) summary:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; border-radius: 0; }
 body.rv.rv[data-place] .j-maptitle { font: 400 1.9rem/1.1 'Berkshire Swash', Nunito, sans-serif; }
 body.rv.rv[data-place] .j-maptitle span { font: 700 .95rem/1.4 Nunito, sans-serif; }
