@@ -11,7 +11,7 @@
 //
 // Nothing here is sent anywhere or stored; every function is pure. Amounts are BigInt micro-dukáty.
 import { MONEY_BOUNDS, spendAllowed, spendKind } from './economy.js';
-import { executionAt, MAJORITY_OF } from './governance.js';
+import { changeRules, executionAt, MAJORITY_OF, reviewOutcome, RULES } from './governance.js';
 import { KEEPING } from './consensus.js';
 
 const DAY = 86_400_000;
@@ -34,6 +34,9 @@ const RESERVE_PERCENT = 3n;
  *   | { type: 'post-task', id: string, reward: bigint, specHash: string, auditor: string, trainersNeeded: number }
  *   | { type: 'cancel-task', id: string }
  *   | { type: 'stake-treasury', amount: bigint, treasury: bigint }
+ *   | { type: 'jury-rules', jurySize: number, juryDays: number, verdictShare: number }
+ *   | { type: 'fact-kinds', kinds: readonly string[] }
+ *   | { type: 'set-verdict', world: string, kind: string, value: string, verdict: import('./governance.js').Verdict }
  *   | { type: 'software-upgrade', name: string, height: number }} Action
  */
 
@@ -93,6 +96,16 @@ export function actionProblem(action, { timelock, storedByVote, kind }) {
       if (action.amount === 0n) return null;
       if (action.amount > action.treasury) return 'The treasury does not hold that much.';
       return spendKind(action.amount, action.treasury) === 'charter' && MAJORITY_OF[kind] !== 'charter' ? 'Stake this big is decided like a change to the Charter.' : null;
+    case 'jury-rules':
+      try { changeRules(RULES, { jurySize: action.jurySize, juryDays: action.juryDays, verdictShare: action.verdictShare }); } catch (e) { return /** @type {Error} */ (e).message; }
+      return null;
+    case 'fact-kinds': {
+      const names = new Set(action.kinds.map((k) => k.toLowerCase()));
+      return names.size >= 1 && names.size <= 50 && names.size === action.kinds.length && action.kinds.every((k) => k && k.trim() === k && [...k].length <= 40) ? null : 'A world has 1 to 50 kinds of facts, each with its own name of up to 40 letters.';
+    }
+    case 'set-verdict':
+      // An appeal. The juries' contract checks that a jury decided this fact.
+      return ['true', 'false', 'contested'].includes(action.verdict) ? null : 'A verdict is true, false or contested.';
     case 'software-upgrade':
       return action.name && Number.isInteger(action.height) && action.height > 0 ? null : 'An upgrade names its plan and its height.';
     default:
@@ -115,6 +128,8 @@ export const mayPropose = (by, { founding, founder, assembly }) => (founding ? b
  * @property {number} queuedAt
  * @property {number} readyAt
  * @property {boolean} done
+ * @property {boolean} [held] a jury is looking at it
+ * @property {boolean} [dropped] a review ended it
  */
 /**
  * Queues an adopted proposal's actions. Each is checked now; the wait counts from the later of the count and the
@@ -142,8 +157,30 @@ export function queue({ proposal, kind, passed, countedAt, actions, by, at }, co
  */
 export function execute(q, now) {
   if (q.done) throw new Error('Already carried out.');
+  if (q.held) throw new Error('A jury is looking at this decision.');
+  if (q.dropped) throw new Error('This decision was dropped after a review.');
   if (now < q.readyAt) throw new Error(`Not before ${new Date(q.readyAt).toISOString()}: the wait after the vote is not over.`);
   return Object.freeze({ ...q, done: true });
+}
+
+/**
+ * A member claims that a decision would break a promise of the Charter. While it waits, it can still be stopped.
+ * @param {Queued} q @param {number} now @returns {Queued}
+ */
+export function hold(q, now) {
+  if (q.done || q.held || q.dropped || now >= q.readyAt) throw new Error('Its wait is over.');
+  return Object.freeze({ ...q, held: true });
+}
+
+/**
+ * The jury has answered. It goes on if the claim was false. A true claim ends it, and a contested one sends an
+ * ordinary decision back to be voted as a change to the Charter, so it does not run from here either.
+ * @param {Queued} q @param {import('./governance.js').Verdict} verdict @returns {Queued}
+ */
+export function settle(q, verdict) {
+  if (!q.held) throw new Error('No jury reviews this.');
+  const { ballot, kind } = reviewOutcome(verdict, q.kind);
+  return Object.freeze({ ...q, held: false, dropped: !ballot || kind !== q.kind });
 }
 
 /** Is this contract's admin as the Charter wants it? Only the timelock. @param {string | null} admin @param {string} timelock */

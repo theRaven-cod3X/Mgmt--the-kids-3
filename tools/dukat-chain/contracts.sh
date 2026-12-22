@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Compiles the Assembly's three contracts from ../../contracts into app/wasm, where the program takes them from.
+# Compiles the Assembly's four contracts from ../../contracts into app/wasm, where the program takes them from.
 # The same source gives the same bytes in any folder. Needs rustup with
 #   rustup toolchain install 1.81 --profile minimal --target wasm32-unknown-unknown
 #
@@ -11,7 +11,7 @@ wasm="$PWD/app/wasm"
 cd ../../contracts
 export RUSTFLAGS="-C link-arg=-s --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo --remap-path-prefix=$PWD=/contracts"
 out="$PWD/target/dukat"
-for p in dao-members dao-assembly dao-timelock; do # one at a time: each its own features
+for p in dao-members dao-assembly dao-timelock dao-jury; do # one at a time: each its own features
   cargo +1.81 build --release --locked --lib -p "$p" --target wasm32-unknown-unknown --target-dir "$out"
   file="${p//-/_}.wasm"
   if [ "${1:-}" = --check ]; then

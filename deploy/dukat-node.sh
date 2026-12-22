@@ -9,7 +9,7 @@
 #                                                        make the signing key and the genesis, start nothing
 #   bash deploy/dukat-node.sh start | status | stop
 #   bash deploy/dukat-node.sh remove                     take the service and the program away, keep the data
-#   bash deploy/dukat-node.sh carry FILE                 write a stopped chain's worlds and licences to a file
+#   bash deploy/dukat-node.sh carry FOLDER FILE          write to a file what moves to a new chain from one put aside
 #   bash deploy/dukat-node.sh backup                     stop for a moment and copy the whole chain to a private file
 #   bash deploy/dukat-node.sh restore FILE               put a lost chain of one validator back, start nothing
 #
@@ -211,7 +211,7 @@ prepare_home() {
   install -d -m 0700 -o dukat -g dukat "$NODE_HOME"
 }
 
-# take_carried readies the options that begin a chain with an earlier one's worlds and licences. The node's own user
+# take_carried readies the options that begin a chain with what an earlier one hands over. The node's own user
 # has to be able to read the file.
 FROM=()
 take_carried() {
@@ -220,15 +220,30 @@ take_carried() {
   FROM=(--carry "$CARRIED")
 }
 
+# carry reads the folder of a stopped chain that was put aside. The program that is here now does it, because an
+# older one does not know everything that moves. It works on a copy, so the old folder stays as it is.
 carry() {
-  [ -x "$PROGRAM" ] && [ -f "$NODE_HOME/config/genesis.json" ] || die "There is no chain here to carry anything from."
+  local old="$1" file="$2" copy="$BUILD_SOURCE-carry" need
+  [ -x "$PROGRAM" ] || die "Build the program first: bash deploy/dukat-node.sh build"
   if running; then die "Stop the validator first: bash deploy/dukat-node.sh stop"; fi
-  same_program "$(sha256sum "$PROGRAM" | cut -d ' ' -f 1)"
-  [ ! -e "$1" ] || die "$1 is already there. It stays as it is."
-  (cd "$NODE_HOME" && node workshop carry) > "$1.part" || { rm -f "$1.part"; die "Nothing was written."; }
-  mv "$1.part" "$1"
-  python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1])); print("From %s, block %s: %d worlds and %d licences." % (c["chain_id"], c["height"], len(c["worlds"] or []), len(c["licences"] or [])))' "$1"
-  say "sha256 $(sha256sum "$1" | cut -d ' ' -f 1)"
+  [ -d "$old/data/application.db" ] && [ -f "$old/config/genesis.json" ] || die "There is no chain in $old."
+  [ "$(realpath "$old")" != "$NODE_HOME" ] || die "Put the old chain aside first: mv $NODE_HOME $NODE_HOME-old"
+  [ ! -e "$file" ] || die "$file is already there. It stays as it is."
+  need=$(($(du -sk "$old/data/application.db" | cut -f 1) / 1048576 + 1))
+  [ "$(gb_free)" -gt "$need" ] || die "A copy of the chain needs $need GB of free disk."
+  trap "rm -rf ${copy@Q} ${file@Q}.part" EXIT
+  umask 077
+  rm -rf "$copy"
+  mkdir -p "$copy/data" "$copy/config"
+  # The signing key is not among these.
+  cp -a "$old/data/application.db" "$copy/data/"
+  cp "$old/config/genesis.json" "$copy/config/"
+  if [ -d "$old/wasm" ]; then cp -a "$old/wasm" "$copy/"; fi
+  chown -R dukat:dukat "$copy"
+  (cd "$copy" && runuser -u dukat -- env -i PATH=/usr/bin:/bin HOME="$copy" "$PROGRAM" workshop carry --home "$copy") > "$file.part" || die "Nothing was written."
+  python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1])); a=c.get("assembly") or {}; print("From %s, block %s: %d worlds, %d licences, %d members and %d verdicts of juries." % (c["chain_id"], c["height"], len(c["worlds"] or []), len(c["licences"] or []), len(a.get("members") or []), len(a.get("facts") or [])))' "$file.part"
+  mv "$file.part" "$file"
+  say "sha256 $(sha256sum "$file" | cut -d ' ' -f 1)"
 }
 
 # The signing key and the record of what it signed last are only ever copied together, with the node stopped.
@@ -426,7 +441,7 @@ case "${1:-}:$#" in
   status:1) status ;;
   stop:1) stop ;;
   remove:1) remove ;;
-  carry:2) carry "$2" ;;
+  carry:3) carry "$2" "$3" ;;
   backup:1) backup ;;
   restore:2) restore "$2" ;;
   *) sed -n '2,26p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2 ;;

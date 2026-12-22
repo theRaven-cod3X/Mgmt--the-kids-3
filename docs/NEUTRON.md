@@ -252,5 +252,6 @@ registrar. The team's pool: `{"claim":{"pool":"team"}}` on the vesting contract,
 - **The game server still writes members the old way** (`server/chain.js`, a cw4-group through an authz grant). The
   registrar here replaces that grant: pointing the server at `register` / `unregister` is the next step.
 - **Not on the chain:** the seven days of shared games before a vote counts (only the 30 days of membership are), the
-  sleeping members (a year without voting or playing), the Senate, juries, reviews by lot, recalls' effects, and the
-  cancellation of a queued decision by a jury. The model has them; the contracts follow when they are designed.
+  sleeping members (a year without voting or playing), the Senate and recalls' effects. The model has
+  them; the contracts follow when they are designed. Juries and reviews by lot are built (`dao-jury`) and run on
+  [our own chain](../tools/dukat-chain/README.md#juries); this plan does not start them on Neutron.

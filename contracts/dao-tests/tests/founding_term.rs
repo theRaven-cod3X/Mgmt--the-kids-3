@@ -42,7 +42,7 @@ impl Dao {
         let founder = a("founder");
         let admin = Some(TIMELOCK.to_string());
         let t = app
-            .instantiate_contract(tl, founder.clone(), &timelock::InstantiateMsg { assembly: ASSEMBLY.into(), members: MEMBERS.into(), token: Some(TOKEN.into()), vesting: Some(VESTING.into()), rules: None, rehearsal: false }, &[], "timelock", admin.clone())
+            .instantiate_contract(tl, founder.clone(), &timelock::InstantiateMsg { assembly: ASSEMBLY.into(), members: MEMBERS.into(), token: Some(TOKEN.into()), vesting: Some(VESTING.into()), jury: None, rules: None, rehearsal: false }, &[], "timelock", admin.clone())
             .unwrap();
         assert_eq!(t.as_str(), TIMELOCK);
         app.instantiate_contract(
@@ -55,6 +55,8 @@ impl Dao {
                 registrar: Some("server".into()),
                 daily_cap: 50,
                 maturity_days: None,
+                jury: None,
+                carried: vec![],
                 rehearsal: false,
             },
             &[],
@@ -62,7 +64,7 @@ impl Dao {
             admin.clone(),
         )
         .unwrap();
-        app.instantiate_contract(asm, founder.clone(), &assembly::InstantiateMsg { members: MEMBERS.into(), timelock: TIMELOCK.into(), founder: "founder".into(), rules: None, founding_until: None, rehearsal: false }, &[], "assembly", admin.clone())
+        app.instantiate_contract(asm, founder.clone(), &assembly::InstantiateMsg { members: MEMBERS.into(), timelock: TIMELOCK.into(), founder: "founder".into(), rules: None, founding_until: None, jury: None, rehearsal: false }, &[], "assembly", admin.clone())
             .unwrap();
         app.instantiate_contract(vs, founder.clone(), &vesting::InstantiateMsg { token: TOKEN.into(), team: "team".into(), start: None, end: None, rehearsal: false }, &[], "vesting", admin.clone())
             .unwrap();
@@ -299,7 +301,7 @@ fn migrate_only_to_code_the_assembly_approved() {
     assert!(ok > id);
 
     // a new contract is started the same way: only approved code, with the timelock as its admin
-    let init = members::InstantiateMsg { timelock: TIMELOCK.into(), founder: "founder".into(), initial: vec![], registrar: None, daily_cap: 0, maturity_days: None, rehearsal: false };
+    let init = members::InstantiateMsg { timelock: TIMELOCK.into(), founder: "founder".into(), initial: vec![], registrar: None, daily_cap: 0, maturity_days: None, jury: None, carried: vec![], rehearsal: false };
     let begin = Action::Instantiate { code_id: code, label: "guests".into(), msg: to_json_binary(&init).unwrap() };
     let first = d.decide(vec![begin.clone()]);
     assert!(format!("{:?}", first.unwrap_err()).contains("approved by vote"));

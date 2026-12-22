@@ -1,0 +1,506 @@
+//! Juries drawn by lot (the Charter, Parts II, IV and VIII; public/governance.js drawJury, verdictOf, reviewOutcome).
+//!
+//! - **What a jury decides.** Whether a fact about a world is true, whether a proposal would break a promise of the
+//!   Charter, and whether one person holds several memberships. Any member whose vote counts may bring a case, one
+//!   open case at a time.
+//! - **The lot** uses public randomness that nobody knew when the case was opened: a later round of the League of
+//!   Entropy's beacon (drand). The contract checks the beacon's signature itself, so it does not matter who brings
+//!   it. The jury is drawn from everyone whose vote counted when the case was opened, without the member who brought
+//!   it and the people it is about. The order is `Lot` in dao-common, and anyone can redo it.
+//! - **The verdict.** 25 members have 7 days from the draw. True and false each need 60% of the whole jury, and a
+//!   juror who says nothing counts for neither. Anything else is contested. If nobody can be drawn, or nobody brings
+//!   the beacon's round within those days, the case lapses without a verdict.
+//! - **Facts are never erased.** The Assembly may put its own verdict on top after a members' initiative.
+//! - Answers are public as soon as they are given, like every ballot here so far.
+
+use cosmwasm_std::{
+    to_json_binary, Addr, Binary, Deps, DepsMut, Env, HexBinary, MessageInfo, Order, Response, StdError, StdResult, Storage, WasmMsg,
+};
+use cw_storage_plus::{Bound, Item, Map};
+use dao_common::msg::jury::*;
+use dao_common::msg::{assembly, members};
+use dao_common::{checksum_ok, day_secs, is_home, jury_threshold, kinds_problem, JuryRules, Verdict, FIRST_KINDS, MIN_JURY, REHEARSAL_DAY};
+use drand_verify::{derive_randomness, G2PubkeyRfc, Pubkey};
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+
+const CONTRACT: &str = "crates.io:dao-jury";
+
+/// The League of Entropy's "quicknet": a round every three seconds since 23 August 2023.
+const QUICKNET_KEY: &str = "83cf0f2896adee7eb8b5f01fcad3912212c437e0073e911fb90022d3e760183c8c4b450b6a0a6c3ac6a5776a2d1064510d1fec758c921cc22b0e17e63aaf4bcb5ed66304de9cf809bd274ca73bab4af5a6e9c76a4bc09e76eae8991ef5ece45a";
+const QUICKNET_GENESIS: u64 = 1_692_803_367;
+const QUICKNET_PERIOD: u64 = 3;
+
+/// A block's clock can run a little behind the real one, where a round is already known. So the round comes this many
+/// seconds after the case. In rehearsal a Charter day is a minute, and half of one is enough.
+const AHEAD: u64 = 600;
+const REHEARSAL_AHEAD: u64 = 30;
+
+#[derive(Serialize, Deserialize, Clone)]
+struct Config {
+    members: Addr,
+    assembly: Addr,
+    timelock: Addr,
+    rules: JuryRules,
+    kinds: Vec<String>,
+    beacon: Beacon,
+    day_secs: u64,
+}
+
+#[derive(Serialize, Deserialize, Clone)]
+struct Case {
+    matter: Matter,
+    by: Addr,
+    opened: u64,
+    round: u64,
+    among: u64,
+    /// The rules when the case was opened: a vote cannot change a jury that already sits.
+    rules: JuryRules,
+    closes: Option<u64>,
+    seats: u32,
+    yes: u32,
+    no: u32,
+    between: u32,
+    end: Option<End>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq)]
+enum End {
+    Lapsed,
+    Decided(Verdict),
+}
+
+const CONFIG: Item<Config> = Item::new("config");
+const CASES: Map<u64, Case> = Map::new("cases");
+const NEXT: Item<u64> = Item::new("next");
+const SEATS: Map<(u64, &Addr), Option<Verdict>> = Map::new("seats");
+/// The open case each member brought.
+const BROUGHT: Map<&Addr, u64> = Map::new("brought");
+/// Facts before a jury now, or decided. The key is `fact_key`.
+const ASKED: Map<&[u8], ()> = Map::new("asked");
+const FACTS: Map<(&str, u64), Fact> = Map::new("facts");
+/// Which world each verdict is about, in the order they were made.
+const ORDER_OF_FACTS: Map<u64, String> = Map::new("order_of_facts");
+const FACT_COUNT: Item<u64> = Item::new("fact_count");
+
+fn refused(why: impl Into<String>) -> StdError {
+    StdError::generic_err(why)
+}
+
+#[cfg_attr(not(feature = "library"), cosmwasm_std::entry_point)]
+pub fn instantiate(deps: DepsMut, env: Env, _info: MessageInfo, msg: InstantiateMsg) -> StdResult<Response> {
+    cw2::set_contract_version(deps.storage, CONTRACT, env!("CARGO_PKG_VERSION"))?;
+    let rules = msg.rules.unwrap_or_else(JuryRules::charter);
+    let kinds = msg.kinds.unwrap_or_else(|| FIRST_KINDS.map(String::from).to_vec());
+    if let Some(why) = rules.problem().or_else(|| kinds_problem(&kinds)) {
+        return Err(refused(why));
+    }
+    let beacon = match msg.beacon {
+        Some(b) => b,
+        None => Beacon { public_key: HexBinary::from_hex(QUICKNET_KEY)?.into(), genesis: QUICKNET_GENESIS, period: QUICKNET_PERIOD },
+    };
+    if beacon.period == 0 || G2PubkeyRfc::from_variable(&beacon.public_key).is_err() {
+        return Err(refused("This is not the public key of a beacon."));
+    }
+    let cfg = Config {
+        members: deps.api.addr_validate(&msg.members)?,
+        assembly: deps.api.addr_validate(&msg.assembly)?,
+        timelock: deps.api.addr_validate(&msg.timelock)?,
+        rules,
+        kinds,
+        beacon,
+        day_secs: day_secs(msg.rehearsal, &env.block.chain_id).map_err(refused)?,
+    };
+    CONFIG.save(deps.storage, &cfg)?;
+    NEXT.save(deps.storage, &1)?;
+    FACT_COUNT.save(deps.storage, &0)?;
+    for f in msg.facts {
+        ASKED.save(deps.storage, &fact_key(&f.world, &f.kind, &f.value), &())?;
+        record(deps.storage, f)?;
+    }
+    Ok(Response::new().add_attribute("action", "instantiate"))
+}
+
+/// "Icarus" and "icarus" are one fact.
+fn fact_key(world: &str, kind: &str, value: &str) -> Vec<u8> {
+    Sha256::digest(format!("{world}\n{}\n{}", kind.to_lowercase(), value.to_lowercase())).to_vec()
+}
+
+fn record(store: &mut dyn Storage, fact: Fact) -> StdResult<()> {
+    let n = FACT_COUNT.load(store)? + 1;
+    FACT_COUNT.save(store, &n)?;
+    ORDER_OF_FACTS.save(store, n, &fact.world)?;
+    FACTS.save(store, (&fact.world, n), &fact)
+}
+
+fn round_at(b: &Beacon, round: u64) -> u64 {
+    b.genesis + (round - 1) * b.period
+}
+/// The first round that comes at this moment or later.
+fn round_from(b: &Beacon, at: u64) -> u64 {
+    at.saturating_sub(b.genesis).div_ceil(b.period) + 1
+}
+
+fn fewest(cfg: &Config) -> u32 {
+    if cfg.day_secs == REHEARSAL_DAY { 1 } else { MIN_JURY }
+}
+
+/// Who may not sit on this jury, beside the member who brought the case.
+fn concerned(deps: Deps, cfg: &Config, matter: &Matter) -> StdResult<Vec<String>> {
+    Ok(match matter {
+        Matter::Fact { .. } => vec![],
+        Matter::Review { proposal, .. } => {
+            let p: assembly::ProposalResponse =
+                deps.querier.query_wasm_smart(&cfg.assembly, &assembly::QueryMsg::Proposal { id: *proposal })?;
+            vec![p.proposer]
+        }
+        Matter::Double { keep, extra } => extra.iter().chain([keep]).cloned().collect(),
+    })
+}
+
+fn world_exists(deps: Deps, env: &Env, world: &str) -> StdResult<bool> {
+    if !checksum_ok(world) {
+        return Ok(false);
+    }
+    // Only our own chain records worlds, and it answers this one question about them.
+    if !is_home(&env.block.chain_id) {
+        return Ok(true);
+    }
+    let question = format!(r#"{{"custom":{{"world":"{world}"}}}}"#);
+    let answer = deps
+        .querier
+        .raw_query(question.as_bytes())
+        .into_result()
+        .map_err(|e| refused(e.to_string()))?
+        .into_result()
+        .map_err(refused)?;
+    cosmwasm_std::from_json(answer)
+}
+
+fn open(deps: DepsMut, env: Env, info: MessageInfo, cfg: Config, matter: Matter) -> StdResult<Response> {
+    let now = env.block.time.seconds();
+    let may: bool = deps
+        .querier
+        .query_wasm_smart(&cfg.members, &members::QueryMsg::MayVote { addr: info.sender.to_string(), at: now })?;
+    if !may {
+        return Err(refused("Only a member whose vote counts may bring a case."));
+    }
+    if BROUGHT.has(deps.storage, &info.sender) {
+        return Err(refused("You have an open case. One at a time."));
+    }
+    let id = NEXT.load(deps.storage)?;
+    let mut msgs = vec![];
+    match &matter {
+        Matter::Fact { world, kind, value } => {
+            if !cfg.kinds.contains(kind) {
+                return Err(refused("The Assembly has not approved this kind of fact."));
+            }
+            if value.is_empty() || value.trim() != value || value.chars().count() > 80 || value.chars().any(char::is_control) {
+                return Err(refused("A fact has 1 to 80 letters."));
+            }
+            if !world_exists(deps.as_ref(), &env, world)? {
+                return Err(refused("This chain has no such world."));
+            }
+            let key = fact_key(world, kind, value);
+            if ASKED.has(deps.storage, &key) {
+                return Err(refused("This fact is before a jury or already decided. An appeal goes to the Assembly, as a members' initiative."));
+            }
+            ASKED.save(deps.storage, &key, &())?;
+        }
+        Matter::Review { proposal, reason } => {
+            if reason.trim().is_empty() || reason.chars().count() > 500 {
+                return Err(refused("Name the promise it would break, in up to 500 letters."));
+            }
+            // the Assembly refuses if this is not the time for a review
+            msgs.push(call(&cfg.assembly, &assembly::ExecuteMsg::Hold { id: *proposal })?);
+        }
+        Matter::Double { keep, extra } => {
+            let mut all: Vec<&String> = extra.iter().chain([keep]).collect();
+            all.sort();
+            all.dedup();
+            if extra.is_empty() || extra.len() > 10 || all.len() != extra.len() + 1 {
+                return Err(refused("Name the membership that stays and 1 to 10 others."));
+            }
+            for a in all {
+                let m: Option<members::MemberInfo> =
+                    deps.querier.query_wasm_smart(&cfg.members, &members::QueryMsg::MemberInfo { addr: a.clone() })?;
+                if m.is_none() {
+                    return Err(refused(format!("Not a member: {a}")));
+                }
+            }
+        }
+    }
+    let can_sit: u64 = deps.querier.query_wasm_smart(&cfg.members, &members::QueryMsg::Electorate { at: now })?;
+    let mut out = concerned(deps.as_ref(), &cfg, &matter)?;
+    out.push(info.sender.to_string());
+    out.sort();
+    out.dedup();
+    if can_sit < u64::from(fewest(&cfg)) + out.len() as u64 {
+        return Err(refused(format!("Too few members can sit on this jury: it needs {}, without you and those it is about.", fewest(&cfg))));
+    }
+    let ahead = if cfg.day_secs == REHEARSAL_DAY { REHEARSAL_AHEAD } else { AHEAD };
+    let case = Case {
+        matter,
+        by: info.sender.clone(),
+        opened: now,
+        round: round_from(&cfg.beacon, now + ahead),
+        among: deps.querier.query_wasm_smart(&cfg.members, &members::QueryMsg::JoinedFor { at: now })?,
+        rules: cfg.rules,
+        closes: None,
+        seats: 0,
+        yes: 0,
+        no: 0,
+        between: 0,
+        end: None,
+    };
+    NEXT.save(deps.storage, &(id + 1))?;
+    CASES.save(deps.storage, id, &case)?;
+    BROUGHT.save(deps.storage, &info.sender, &id)?;
+    Ok(Response::new()
+        .add_messages(msgs)
+        .add_attribute("action", "open")
+        .add_attribute("case", id.to_string())
+        .add_attribute("round", case.round.to_string()))
+}
+
+fn call<T: Serialize>(to: &Addr, msg: &T) -> StdResult<WasmMsg> {
+    Ok(WasmMsg::Execute { contract_addr: to.to_string(), msg: to_json_binary(msg)?, funds: vec![] })
+}
+
+fn stage(cfg: &Config, c: &Case, now: u64) -> Stage {
+    match c.end {
+        Some(End::Lapsed) => return Stage::Lapsed,
+        Some(End::Decided(verdict)) => return Stage::Decided { verdict },
+        None => {}
+    }
+    let Some(closes) = c.closes else {
+        let last = round_at(&cfg.beacon, c.round) + c.rules.days * cfg.day_secs;
+        return if now >= last { Stage::Ready } else { Stage::Lot };
+    };
+    let need = jury_threshold(c.seats, c.rules.share);
+    let left = c.seats - c.yes - c.no - c.between;
+    let certain = c.yes >= need || c.no >= need || c.yes.max(c.no) + left < need;
+    if certain || now >= closes {
+        Stage::Ready
+    } else {
+        Stage::Open
+    }
+}
+
+fn close(deps: DepsMut, cfg: &Config, id: u64, now: u64) -> StdResult<Response> {
+    let mut c = CASES.load(deps.storage, id)?;
+    match stage(cfg, &c, now) {
+        Stage::Ready => {}
+        Stage::Lapsed | Stage::Decided { .. } => return Err(refused("This case is closed.")),
+        _ => return Err(refused("The jury still has time.")),
+    }
+    let verdict = c.closes.map(|_| {
+        let need = jury_threshold(c.seats, c.rules.share);
+        if c.yes >= need {
+            Verdict::True
+        } else if c.no >= need {
+            Verdict::False
+        } else {
+            Verdict::Contested
+        }
+    });
+    c.end = Some(verdict.map_or(End::Lapsed, End::Decided));
+    BROUGHT.remove(deps.storage, &c.by);
+    let mut msgs = vec![];
+    match (&c.matter, verdict) {
+        (Matter::Fact { world, kind, value }, Some(verdict)) => {
+            let fact = Fact { world: world.clone(), kind: kind.clone(), value: value.clone(), verdict, at: now, by_assembly: false };
+            record(deps.storage, fact)?
+        }
+        (Matter::Fact { world, kind, value }, None) => ASKED.remove(deps.storage, &fact_key(world, kind, value)),
+        (Matter::Review { proposal, .. }, verdict) => {
+            msgs.push(call(&cfg.assembly, &assembly::ExecuteMsg::Reviewed { id: *proposal, verdict })?)
+        }
+        (Matter::Double { extra, .. }, Some(Verdict::True)) => {
+            msgs.push(call(&cfg.members, &members::ExecuteMsg::End { addrs: extra.clone() })?)
+        }
+        (Matter::Double { .. }, _) => {}
+    }
+    CASES.save(deps.storage, id, &c)?;
+    let word = match verdict {
+        None => "lapsed",
+        Some(Verdict::True) => "true",
+        Some(Verdict::False) => "false",
+        Some(Verdict::Contested) => "contested",
+    };
+    Ok(Response::new().add_messages(msgs).add_attribute("action", "close").add_attribute("case", id.to_string()).add_attribute("verdict", word))
+}
+
+#[cfg_attr(not(feature = "library"), cosmwasm_std::entry_point)]
+pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> StdResult<Response> {
+    let mut cfg = CONFIG.load(deps.storage)?;
+    let now = env.block.time.seconds();
+    let only_timelock = || -> StdResult<()> {
+        if info.sender != cfg.timelock {
+            return Err(refused("Only the timelock, carrying out an adopted proposal, may do this."));
+        }
+        Ok(())
+    };
+    match msg {
+        ExecuteMsg::Open { matter } => open(deps, env, info, cfg, matter),
+        ExecuteMsg::Draw { case, signature } => {
+            let mut c = CASES.load(deps.storage, case)?;
+            if c.closes.is_some() || c.end.is_some() {
+                return Err(refused("This jury is already drawn."));
+            }
+            let key = G2PubkeyRfc::from_variable(&cfg.beacon.public_key).map_err(|e| refused(e.to_string()))?;
+            if !key.verify(c.round, b"", &signature).unwrap_or(false) {
+                return Err(refused(format!("This is not round {} of the beacon.", c.round)));
+            }
+            let mut seed = case.to_be_bytes().to_vec(); // two cases may share a round, and must not share a jury
+            seed.extend(derive_randomness(&signature));
+            let mut except = concerned(deps.as_ref(), &cfg, &c.matter)?;
+            except.push(c.by.to_string());
+            let lot = members::QueryMsg::Lot { seed: seed.into(), among: c.among, seats: c.rules.seats, except };
+            let jurors: Vec<String> = deps.querier.query_wasm_smart(&cfg.members, &lot)?;
+            c.seats = jurors.len() as u32;
+            if c.seats < fewest(&cfg) {
+                return Err(refused("Too few members are left for this jury. The case lapses when its time is over."));
+            }
+            for j in jurors {
+                SEATS.save(deps.storage, (case, &Addr::unchecked(j)), &None)?;
+            }
+            c.closes = Some(now + c.rules.days * cfg.day_secs);
+            CASES.save(deps.storage, case, &c)?;
+            Ok(Response::new().add_attribute("action", "draw").add_attribute("case", case.to_string()).add_attribute("seats", c.seats.to_string()))
+        }
+        ExecuteMsg::Answer { case, answer } => {
+            let mut c = CASES.load(deps.storage, case)?;
+            match SEATS.may_load(deps.storage, (case, &info.sender))? {
+                None => return Err(refused("The lot did not draw you for this jury.")),
+                Some(Some(_)) => return Err(refused("One answer per juror, and it is final.")),
+                Some(None) => {}
+            }
+            if c.end.is_some() || c.closes.map_or(true, |t| now >= t) {
+                return Err(refused("This jury's time is over."));
+            }
+            SEATS.save(deps.storage, (case, &info.sender), &Some(answer))?;
+            match answer {
+                Verdict::True => c.yes += 1,
+                Verdict::False => c.no += 1,
+                Verdict::Contested => c.between += 1,
+            }
+            CASES.save(deps.storage, case, &c)?;
+            Ok(Response::new().add_attribute("action", "answer").add_attribute("case", case.to_string()))
+        }
+        ExecuteMsg::Close { case } => close(deps, &cfg, case, now),
+        ExecuteMsg::SetRules { rules } => {
+            only_timelock()?;
+            if let Some(why) = rules.problem() {
+                return Err(refused(why));
+            }
+            cfg.rules = rules;
+            CONFIG.save(deps.storage, &cfg)?;
+            Ok(Response::new().add_attribute("action", "set_rules"))
+        }
+        ExecuteMsg::SetKinds { kinds } => {
+            only_timelock()?;
+            if let Some(why) = kinds_problem(&kinds) {
+                return Err(refused(why));
+            }
+            cfg.kinds = kinds;
+            CONFIG.save(deps.storage, &cfg)?;
+            Ok(Response::new().add_attribute("action", "set_kinds"))
+        }
+        ExecuteMsg::SetVerdict { world, kind, value, verdict } => {
+            only_timelock()?;
+            let before = facts_of(deps.as_ref(), &world)?;
+            if !before.iter().any(|f| f.kind == kind && f.value == value) {
+                return Err(refused("No jury has decided this fact."));
+            }
+            record(deps.storage, Fact { world, kind, value, verdict, at: now, by_assembly: true })?;
+            Ok(Response::new().add_attribute("action", "set_verdict"))
+        }
+    }
+}
+
+fn facts_of(deps: Deps, world: &str) -> StdResult<Vec<Fact>> {
+    FACTS.prefix(world).range(deps.storage, None, None, Order::Ascending).map(|f| f.map(|(_, f)| f)).collect()
+}
+
+fn view(deps: Deps, cfg: &Config, id: u64, c: Case, now: u64) -> StdResult<CaseResponse> {
+    let jurors = SEATS
+        .prefix(id)
+        .range(deps.storage, None, None, Order::Ascending)
+        .map(|s| s.map(|(addr, answer)| Juror { addr: addr.into(), answer }))
+        .collect::<StdResult<_>>()?;
+    Ok(CaseResponse {
+        id,
+        stage: stage(cfg, &c, now),
+        matter: c.matter,
+        by: c.by.into(),
+        opened: c.opened,
+        round: c.round,
+        round_at: round_at(&cfg.beacon, c.round),
+        among: c.among,
+        closes: c.closes,
+        seats: c.seats,
+        needed: jury_threshold(c.seats, c.rules.share),
+        yes: c.yes,
+        no: c.no,
+        between: c.between,
+        jurors,
+    })
+}
+
+#[cfg_attr(not(feature = "library"), cosmwasm_std::entry_point)]
+pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
+    let cfg = CONFIG.load(deps.storage)?;
+    let now = env.block.time.seconds();
+    match msg {
+        QueryMsg::Config {} => to_json_binary(&ConfigResponse {
+            members: cfg.members.into(),
+            assembly: cfg.assembly.into(),
+            timelock: cfg.timelock.into(),
+            rules: cfg.rules,
+            kinds: cfg.kinds,
+            beacon: cfg.beacon,
+            day_secs: cfg.day_secs,
+        }),
+        QueryMsg::Case { id } => to_json_binary(&view(deps, &cfg, id, CASES.load(deps.storage, id)?, now)?),
+        QueryMsg::Cases { before, limit } => {
+            let cases: Vec<(u64, Case)> = CASES
+                .range(deps.storage, None, before.map(Bound::exclusive), Order::Descending)
+                .take(limit.unwrap_or(10).min(30) as usize)
+                .collect::<StdResult<_>>()?;
+            let list = cases.into_iter().map(|(id, c)| view(deps, &cfg, id, c, now)).collect::<StdResult<Vec<_>>>()?;
+            to_json_binary(&list)
+        }
+        QueryMsg::World { world } => to_json_binary(&facts_of(deps, &world)?),
+        QueryMsg::Facts { after, limit } => {
+            let list = ORDER_OF_FACTS
+                .range(deps.storage, Some(Bound::exclusive(after)), None, Order::Ascending)
+                .take(limit.clamp(1, 500) as usize)
+                .map(|r| r.and_then(|(n, world)| FACTS.load(deps.storage, (&world, n))))
+                .collect::<StdResult<Vec<_>>>()?;
+            to_json_binary(&list)
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use hex_literal::hex;
+
+    /// Round 123 of the real beacon, as https://api.drand.sh publishes it.
+    #[test]
+    fn the_real_beacon_is_checked() {
+        let key = G2PubkeyRfc::from_variable(&HexBinary::from_hex(QUICKNET_KEY).unwrap()).unwrap();
+        let signature = hex!("b75c69d0b72a5d906e854e808ba7e2accb1542ac355ae486d591aa9d43765482e26cd02df835d3546d23c4b13e0dfc92");
+        assert!(key.verify(123, b"", &signature).unwrap());
+        assert!(!key.verify(124, b"", &signature).unwrap());
+    }
+
+    #[test]
+    fn rounds_and_their_times() {
+        let b = Beacon { public_key: Binary::default(), genesis: 1000, period: 3 };
+        assert_eq!([0, 1000, 1001, 1003, 1004].map(|t| round_from(&b, t)), [1, 1, 2, 2, 3]);
+        assert_eq!([1, 2, 3].map(|r| round_at(&b, r)), [1000, 1003, 1006]);
+    }
+}

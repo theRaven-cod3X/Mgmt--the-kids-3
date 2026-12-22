@@ -372,6 +372,9 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - The settings of `dukatd` can come from variables that start with the file's own name, so a copy called anything else ignores `DUKATD_...`.
 - Every command builds the app, and a running node locks its `wasm` folder. So the commands work in a temporary folder (`rootCommand`).
 - The treasury's stake skips the cap on purpose: equal parts one after the other would pass it on the way.
+- Juries (`contracts/dao-jury`, the fourth contract at genesis): the lot runs over the member list's join log, places and not people, so nobody can turn it by leaving. The seed is a drand round named when the case opens. Tests sign rounds with a beacon of their own.
+- The virtual machine refuses a contract with more than 100 locals in one function or more than 800 KB. `bls12_381` and `drand-verify` are built with `opt-level = "z"` for that reason.
+- `workshop carry` asks the contracts themselves. It also reads a chain from before the juries, whose member list knows fewer questions (`carryFirstMembers`). Run it with the new program on a copy. After a contract change, try it against the program on main: `OLD_PROGRAM=... go test ./rehearse -run OlderProgram`.
 
 ## Pip's garden, polish (22 Dec 2026)
 - Living squares have their own colours at night (`NIGHT_COLOURS`); a test keeps every living colour at 3 to 1 on every soil, because big boards have no dot in the squares.

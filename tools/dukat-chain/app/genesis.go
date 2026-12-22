@@ -59,7 +59,7 @@ const (
 
 // Start is what a workshop may begin with, beside its validators.
 type Start struct {
-	// Assembly is nil for a chain without the three contracts, where nobody decides anything. Only tests do that.
+	// Assembly is nil for a chain without the four contracts, where nobody decides anything. Only tests do that.
 	Assembly *Founding
 	// Carried is what an earlier chain hands over.
 	Carried *Carried
@@ -73,6 +73,8 @@ type Carried struct {
 	AppHash  string          `json:"app_hash"`
 	Licences []dukat.Licence `json:"licences"`
 	Worlds   []string        `json:"worlds"`
+	// Assembly is nil if the chain had none.
+	Assembly *CarriedAssembly `json:"assembly,omitempty"`
 }
 
 // Carry reads the last finished block of a stopped node.
@@ -81,11 +83,17 @@ func (a *App) Carry(chainID string) (*Carried, error) {
 	if height < 1 {
 		return nil, errors.New("this chain has no blocks yet")
 	}
-	g, err := a.Dukat.Carry(a.NewUncachedContext(false, cmtproto.Header{ChainID: chainID, Height: height}))
+	// Contracts need some time to run at. Nothing asked here depends on it.
+	ctx := a.NewUncachedContext(false, cmtproto.Header{ChainID: chainID, Height: height, Time: time.Unix(1, 0).UTC()})
+	g, err := a.Dukat.Carry(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return &Carried{ChainID: chainID, Height: height, AppHash: hex.EncodeToString(a.LastCommitID().Hash), Licences: g.Licences, Worlds: g.Worlds}, nil
+	assembly, err := a.carryAssembly(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("the Assembly's contracts: %w", err)
+	}
+	return &Carried{ChainID: chainID, Height: height, AppHash: hex.EncodeToString(a.LastCommitID().Hash), Licences: g.Licences, Worlds: g.Worlds, Assembly: assembly}, nil
 }
 
 // Operator reads an account address with the cosmos or the dukat prefix. Both name the same key.
@@ -123,6 +131,13 @@ func (a *App) WorkshopGenesis(chainID string, at time.Time, validators []Identit
 	if with.Carried != nil {
 		if with.Carried.ChainID == chainID {
 			return nil, errors.New("a new chain needs a new chain ID")
+		}
+		if moved := with.Carried.Assembly; moved != nil {
+			for _, m := range moved.Members {
+				if m.JoinedAt > at.Unix() {
+					return nil, fmt.Errorf("the new chain starts before %s joined on %s", m.Addr, with.Carried.ChainID)
+				}
+			}
 		}
 		rules.Licences, rules.Worlds = slices.Clone(with.Carried.Licences), with.Carried.Worlds
 		for _, l := range rules.Licences {
