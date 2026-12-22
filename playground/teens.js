@@ -125,14 +125,14 @@ const nextStation = () => {
   return [...STATIONS.slice(at), ...STATIONS.slice(0, at)].find((s) => !solved.has(s.id));
 };
 
-/** The button's words for a screen reader: which station, and whether it is stamped. @param {(typeof STATIONS)[number]} s */
-const labelOf = (s) => `Station ${s.id}, the ${s.animal}${Number(s.id) === STATION.at ? ', where Pip is now' : ''}${solved.has(s.id) ? ', solved' : ''}`;
+// A station's own words are its name for a screen reader and for voice control, so what is said is what is shown.
 for (const s of STATIONS) {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'station'; b.dataset.id = s.id;
   b.setAttribute('aria-pressed', 'false');
-  b.setAttribute('aria-label', labelOf(s));
-  b.append(Object.assign(document.createElement('span'), { className: 'station-emoji', textContent: s.emoji }),
+  const emoji = Object.assign(document.createElement('span'), { className: 'station-emoji', textContent: s.emoji });
+  emoji.setAttribute('aria-hidden', 'true');
+  b.append(emoji,
     Object.assign(document.createElement('span'), { className: 'station-name', textContent: `${s.id} ${s.animal}` }),
     Object.assign(document.createElement('span'), { className: 'station-stamp', textContent: 'Solved' }));
   if (Number(s.id) === STATION.at) b.append(Object.assign(document.createElement('span'), { className: 'station-pip', textContent: 'Pip is here' }));
@@ -218,7 +218,6 @@ $('check').addEventListener('click', () => {
     solved.add(chosen.id);
     const b = /** @type {HTMLButtonElement} */ (buttons.get(chosen.id));
     b.classList.add('is-solved');
-    b.setAttribute('aria-label', labelOf(chosen));
   }
   const all = solved.size === STATIONS.length;
   // Each sentence is its own piece of text, so the shell can say every one in the page's language.
