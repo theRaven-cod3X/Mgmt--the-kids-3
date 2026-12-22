@@ -1796,5 +1796,7 @@ export const words = {
  "Even. Neither of us gives up that easily.": "Nerozhodne. Ani jeden z nás sa tak ľahko nevzdá.",
  "Squares at the end": "Štvorčeky na konci",
  "Your life that survived": "Tvoj život, ktorý prežil",
- "I hold more squares, but too much of your life survived. You win.": "Držím viac štvorčekov, ale prežilo príliš veľa z tvojho života. Vyhrávaš."
+ "I hold more squares, but too much of your life survived. You win.": "Držím viac štvorčekov, ale prežilo príliš veľa z tvojho života. Vyhrávaš.",
+ "Your prophecy was right and mine was wrong. You win.": "Tvoje proroctvo bolo správne a moje nie. Vyhrávaš.",
+ "My prophecy was right and yours was wrong. I win.": "Moje proroctvo bolo správne a tvoje nie. Vyhrávam."
 };

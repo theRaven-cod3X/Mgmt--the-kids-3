@@ -1796,5 +1796,7 @@ export const words = {
  "Even. Neither of us gives up that easily.": "互角だね。どっちもそう簡単にはあきらめない。",
  "Squares at the end": "最後のマス",
  "Your life that survived": "生き残ったあなたの命",
- "I hold more squares, but too much of your life survived. You win.": "マスはぼくのほうが多いけど、きみの命が生き残りすぎた。きみの勝ち。"
+ "I hold more squares, but too much of your life survived. You win.": "マスはぼくのほうが多いけど、きみの命が生き残りすぎた。きみの勝ち。",
+ "Your prophecy was right and mine was wrong. You win.": "きみの予言は当たり、ぼくの予言は外れた。きみの勝ち。",
+ "My prophecy was right and yours was wrong. I win.": "ぼくの予言は当たり、きみの予言は外れた。ぼくの勝ち。"
 };

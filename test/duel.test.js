@@ -1,7 +1,7 @@
 // The match against Pip: his squares, his prophecy, the points, and what stays on the device.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MARKS, PIP_CELL, held, matchResult, newFoe, pipDraws, pipProphecy, placeMatch, recordedStart, together } from '../public/duel.js';
+import { MARKS, PIP_CELL, held, matchResult, decidedBy, newFoe, pipDraws, pipProphecy, placeMatch, recordedStart, together } from '../public/duel.js';
 import { createWorld, place, step } from '../public/life.js';
 import { duelWords } from '../public/duel-words.js';
 import { LANGUAGES } from '../public/config.js';
@@ -67,4 +67,17 @@ test('the match is told in every human language, with its numbers', () => {
     assert.ok(words?.trim(), `${code}: ${key}`);
     assert.deepEqual((words.match(/\{\w+\}/g) || []).sort(), (key.match(/\{\w+\}/g) || []).sort(), `${code}: ${key}`);
   }
+});
+
+test('Pip names the reason that decided the match', () => {
+  /** @param {number} squares @param {number} prophecy */
+  const side = (squares, prophecy) => ({ squares, prophecy, share: 0, points: 0 });
+  /** @param {import('../public/duel.js').Side} you @param {import('../public/duel.js').Side} pip @param {boolean | null} won */
+  const why = (you, pip, won) => decidedBy({ you, pip, won, survived: 0, bonus: 0 });
+  assert.equal(why(side(5, 10), side(5, 10), null), 'even');
+  assert.equal(why(side(0, 10), side(0, 0), true), 'prophecy'); // an empty board: nobody's squares were stronger
+  assert.equal(why(side(9, 0), side(4, 10), false), 'prophecy'); // Pip holds fewer squares, so he did not eat any
+  assert.equal(why(side(4, 10), side(9, 10), true), 'survived');
+  assert.equal(why(side(9, 0), side(1, 10), true), 'squares');
+  assert.equal(why(side(1, 0), side(9, 10), false), 'squares');
 });
