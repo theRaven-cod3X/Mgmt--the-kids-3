@@ -116,7 +116,6 @@ go test -modfile=contracts.mod -tags contracts ./app    # needs a C compiler
 - The rehearsals run on one computer, one of them with a separate network for each node. Four real machines still have to show the same.
 - The validators on the cards are the whole network. Letting in a fifth node, or one that only watches, means changing `config.toml` on the others.
 - With contracts, the treasury cannot delegate to the validators yet.
-- With contracts, a vote can approve and store new code, or move an existing contract to it, but it cannot start a new contract yet: the timelock has no action for that. A contract the DAO wants from the first day has to be in the genesis.
 - Nobody outside the project has reviewed this code.
 
 ## Known security flaws
