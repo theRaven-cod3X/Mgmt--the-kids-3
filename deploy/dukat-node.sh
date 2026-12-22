@@ -8,7 +8,7 @@
 #   bash deploy/dukat-node.sh install NAME ADDRESS       make the signing key and the genesis, start nothing
 #   bash deploy/dukat-node.sh start | status | stop
 #   bash deploy/dukat-node.sh remove                     take the service and the program away, keep the data
-#   bash deploy/dukat-node.sh carry FILE                 write to a file what moves from a stopped chain to a new one
+#   bash deploy/dukat-node.sh carry FOLDER FILE          write to a file what moves to a new chain from one put aside
 #
 # For a network of several machines, in place of "install" (docs/FIRST-VALIDATOR.md, "From one to four"):
 #
@@ -201,15 +201,30 @@ take_carried() {
   FROM=(--carry "$CARRIED")
 }
 
+# carry reads the folder of a stopped chain that was put aside. The program that is here now does it, because an
+# older one does not know everything that moves. It works on a copy, so the old folder stays as it is.
 carry() {
-  [ -x "$PROGRAM" ] && [ -f "$NODE_HOME/config/genesis.json" ] || die "There is no chain here to carry anything from."
+  local old="$1" file="$2" copy="$BUILD_SOURCE-carry" need
+  [ -x "$PROGRAM" ] || die "Build the program first: bash deploy/dukat-node.sh build"
   if running; then die "Stop the validator first: bash deploy/dukat-node.sh stop"; fi
-  same_program "$(sha256sum "$PROGRAM" | cut -d ' ' -f 1)"
-  [ ! -e "$1" ] || die "$1 is already there. It stays as it is."
-  (cd "$NODE_HOME" && node workshop carry) > "$1.part" || { rm -f "$1.part"; die "Nothing was written."; }
-  mv "$1.part" "$1"
-  python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1])); a=c.get("assembly") or {}; print("From %s, block %s: %d worlds, %d licences, %d members and %d verdicts of juries." % (c["chain_id"], c["height"], len(c["worlds"] or []), len(c["licences"] or []), len(a.get("members") or []), len(a.get("facts") or [])))' "$1"
-  say "sha256 $(sha256sum "$1" | cut -d ' ' -f 1)"
+  [ -d "$old/data/application.db" ] && [ -f "$old/config/genesis.json" ] || die "There is no chain in $old."
+  [ "$(realpath "$old")" != "$NODE_HOME" ] || die "Put the old chain aside first: mv $NODE_HOME $NODE_HOME-old"
+  [ ! -e "$file" ] || die "$file is already there. It stays as it is."
+  need=$(($(du -sk "$old/data/application.db" | cut -f 1) / 1048576 + 1))
+  [ "$(gb_free)" -gt "$need" ] || die "A copy of the chain needs $need GB of free disk."
+  trap "rm -rf ${copy@Q} ${file@Q}.part" EXIT
+  umask 077
+  rm -rf "$copy"
+  mkdir -p "$copy/data" "$copy/config"
+  # The signing key is not among these.
+  cp -a "$old/data/application.db" "$copy/data/"
+  cp "$old/config/genesis.json" "$copy/config/"
+  if [ -d "$old/wasm" ]; then cp -a "$old/wasm" "$copy/"; fi
+  chown -R dukat:dukat "$copy"
+  (cd "$copy" && runuser -u dukat -- env -i PATH=/usr/bin:/bin HOME="$copy" "$PROGRAM" workshop carry --home "$copy") > "$file.part" || die "Nothing was written."
+  python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1])); a=c.get("assembly") or {}; print("From %s, block %s: %d worlds, %d licences, %d members and %d verdicts of juries." % (c["chain_id"], c["height"], len(c["worlds"] or []), len(c["licences"] or []), len(a.get("members") or []), len(a.get("facts") or [])))' "$file.part"
+  mv "$file.part" "$file"
+  say "sha256 $(sha256sum "$file" | cut -d ' ' -f 1)"
 }
 
 card() {
@@ -344,6 +359,6 @@ case "${1:-}:$#" in
   status:1) status ;;
   stop:1) stop ;;
   remove:1) remove ;;
-  carry:2) carry "$2" ;;
+  carry:3) carry "$2" "$3" ;;
   *) sed -n '2,23p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

@@ -334,8 +334,10 @@ func TestFourValidators(t *testing.T) {
 
 // moveOn stops the four and begins a new chain with one of the operators, their worlds, licences and members.
 func moveOn(t *testing.T, nodes []*node, world string) {
-	_, err := nodes[0].command("workshop", "carry").Output()
-	require.Error(t, err, "a running node carries nothing")
+	if nodes[0].process != nil {
+		_, err := nodes[0].command("workshop", "carry").Output()
+		require.Error(t, err, "a running node carries nothing")
+	}
 	for _, v := range nodes {
 		v.stop(syscall.SIGTERM)
 	}
@@ -368,6 +370,31 @@ func moveOn(t *testing.T, nodes []*node, world string) {
 	for _, v := range nodes {
 		require.Contains(t, members, v.card.Operator)
 	}
+}
+
+// TestAChainOfAnOlderProgramMovesOn needs OLD_PROGRAM, a dukatd built from an earlier commit. A chain it made
+// hands its members, licences and worlds to a chain of this one.
+func TestAChainOfAnOlderProgramMovesOn(t *testing.T) {
+	old := os.Getenv("OLD_PROGRAM")
+	if old == "" {
+		t.Skip("OLD_PROGRAM names no earlier dukatd")
+	}
+	current := program
+	program = old
+	defer func() { program = current }()
+	nodes := network(t, 4)
+	for _, v := range nodes {
+		v.start()
+	}
+	nodes[0].reach(3)
+	id := sendWorld(t, nodes[0])
+	at := nodes[0].height()
+	nodes[0].reach(at + 3)
+	for _, v := range nodes {
+		v.stop(syscall.SIGTERM)
+	}
+	program = current
+	moveOn(t, nodes, id)
 }
 
 // sendWorld signs one synthetic world with the test's own throwaway key and hands it to a node.

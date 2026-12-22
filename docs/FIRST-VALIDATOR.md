@@ -99,18 +99,18 @@ After `remove`, a new `build` of the same version and `start` go on with the sam
 
 A chain goes on only with the version of the program that began it. When you bring a newer checkout to the server, `build` compares the two. If the program is the same, everything goes on as before. If it is not, `build` stops and changes nothing, and the running validator goes on.
 
-To move to the new version, write down what should come along, put the old workshop aside and begin another. It gets a new key, a new first block and the next number in its name:
+To move to the new version, put the old workshop aside, build, write down what should come along, and begin another. It gets a new key, a new first block and the next number in its name:
 
 ```sh
 bash deploy/dukat-node.sh stop
-bash deploy/dukat-node.sh carry /root/dukat-workshop-1.json
 mv /var/lib/dukat /var/lib/dukat-workshop-1
 bash deploy/dukat-node.sh build
+bash deploy/dukat-node.sh carry /var/lib/dukat-workshop-1 /root/dukat-workshop-1.json
 CARRY=/root/dukat-workshop-1.json CHAIN_ID=dukat-workshop-2 bash deploy/dukat-node.sh install "First validator" cosmos1...
 bash deploy/dukat-node.sh start
 ```
 
-`carry` has to come first, because only the old program reads the old chain. It writes the worlds, the licences, the members with the day each joined, the rules they voted and the verdicts of juries. The new chain replays every world again before it starts. The operator in `install` must be one of the members, and the Founder stays the same. A chain begun before 23 December 2026 hands over its worlds and licences only. For an empty new chain, leave out that line and `CARRY=...`. Test coins, open votes and blocks stay behind in the old folder. Never start that folder again.
+The new program reads a copy of the old folder, which stays as it is. `carry` writes the worlds, the licences, the members with the day each joined, the rules they voted and the verdicts of juries. The new chain replays every world again before it starts. The operator in `install` must be one of the members, and the Founder stays the same. A chain begun before there were juries hands over its members and their rules too. For an empty new chain, leave out the `carry` line and `CARRY=...`. Test coins, open votes and blocks stay behind in the old folder. Never start that folder again.
 
 ## How the live sites are protected
 

@@ -194,6 +194,30 @@ func TestJuriesJudgeAndTheAssemblyMoves(t *testing.T) {
 	require.ErrorContains(t, err, "starts before")
 }
 
+// A chain begun before there were juries answers only the first questions about its members. They still all move.
+func TestMembersOfAnOlderChainMoveToo(t *testing.T) {
+	names := []string{}
+	for range 230 {
+		names = append(names, account(secp256k1.GenPrivKey()).String())
+	}
+	c := newChain(t, 1, func(state map[string]json.RawMessage, a *App) {
+		waiting := []CarriedMember{}
+		for i, n := range names {
+			waiting = append(waiting, CarriedMember{Addr: n, JoinedAt: int64(i / 100), ByRegistrar: i > 200})
+		}
+		f, err := NewFounding(names[:1], false, &CarriedAssembly{Founder: names[0], MaturityDays: 30, Members: waiting, Facts: []json.RawMessage{}})
+		require.NoError(t, err)
+		require.NoError(t, a.addAssembly(state, f))
+	})
+	now, err := c.carryAssembly(c.ctx())
+	require.NoError(t, err)
+	require.Len(t, now.Members, 230)
+	older := &CarriedAssembly{}
+	require.NoError(t, c.carryFirstMembers(c.ctx(), older))
+	require.ElementsMatch(t, now.Members, older.Members)
+	require.True(t, slices.IsSortedFunc(older.Members, func(a, b CarriedMember) int { return int(a.JoinedAt - b.JoinedAt) }), "the new list takes them in this order")
+}
+
 // The largest jury the Charter allows must fit into one block.
 func TestTheLargestJuryFitsIntoABlock(t *testing.T) {
 	d := &dao{founder: secp256k1.GenPrivKey(), ana: secp256k1.GenPrivKey(), outsider: secp256k1.GenPrivKey()}

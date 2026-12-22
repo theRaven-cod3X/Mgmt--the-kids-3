@@ -1,6 +1,7 @@
 package app
 
 import (
+	"cmp"
 	"context"
 	"embed"
 	"encoding/json"
@@ -212,7 +213,8 @@ type CarriedMember struct {
 
 const carryPage = 500
 
-// carryAssembly reads it from the contracts. It is nil for a chain without them.
+// carryAssembly reads it from the contracts. It is nil for a chain without them. A chain that began before there were
+// juries has the first three, and hands over its members and their rules.
 func (a *App) carryAssembly(ctx sdk.Context) (*CarriedAssembly, error) {
 	if a.wasm.GetContractInfo(ctx, contractAddress(membersCode)) == nil {
 		return nil, nil
@@ -233,11 +235,21 @@ func (a *App) carryAssembly(ctx sdk.Context) (*CarriedAssembly, error) {
 		Rules json.RawMessage `json:"rules"`
 		Kinds []string        `json:"kinds"`
 	}
-	for code, to := range map[uint64]*json.RawMessage{assemblyCode: &c.VoteRules, timelockCode: &c.TimelockRules, juryCode: &c.JuryRules} {
+	// On an older chain a vote may have started another contract at this address.
+	jury := a.wasm.GetContractInfo(ctx, contractAddress(juryCode))
+	juries := jury != nil && jury.Label == contractNames[juryCode-1]
+	from := map[uint64]*json.RawMessage{assemblyCode: &c.VoteRules, timelockCode: &c.TimelockRules}
+	if juries {
+		from[juryCode] = &c.JuryRules
+	}
+	for code, to := range from {
 		if err := a.read(ctx, code, config, &rules); err != nil {
 			return nil, err
 		}
 		*to = append(json.RawMessage{}, rules.Rules...)
+	}
+	if !juries {
+		return c, a.carryFirstMembers(ctx, c)
 	}
 	c.FactKinds = rules.Kinds
 	for after := uint64(0); ; {
@@ -264,6 +276,30 @@ func (a *App) carryAssembly(ctx sdk.Context) (*CarriedAssembly, error) {
 			return c, nil
 		}
 	}
+}
+
+// carryFirstMembers reads the member list the way its first version answers: by address, and each member on their own.
+func (a *App) carryFirstMembers(ctx sdk.Context, c *CarriedAssembly) error {
+	const most = 100
+	for question := (object{"limit": most}); ; {
+		var page struct{ Members []struct{ Addr string } }
+		if err := a.read(ctx, membersCode, object{"list_members": question}, &page); err != nil {
+			return err
+		}
+		for _, m := range page.Members {
+			member := CarriedMember{Addr: m.Addr}
+			if err := a.read(ctx, membersCode, object{"member_info": object{"addr": m.Addr}}, &member); err != nil {
+				return err
+			}
+			c.Members = append(c.Members, member)
+		}
+		if len(page.Members) < most {
+			break
+		}
+		question["start_after"] = page.Members[most-1].Addr
+	}
+	slices.SortStableFunc(c.Members, func(a, b CarriedMember) int { return cmp.Compare(a.JoinedAt, b.JoinedAt) })
+	return nil
 }
 
 // NewFounding is an Assembly of these members. The first of them is the Founder. If an Assembly moves here from
