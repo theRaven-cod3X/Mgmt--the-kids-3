@@ -860,3 +860,19 @@ body.rv.vn-xmas .j-help-ways :is(.pip-help-note, .pip-help-group-title) { color:
 body.rv.rv.vn-xmas .toy-stops > .toy-stop:not([aria-pressed="true"], [aria-current]) { color: var(--rv-paper); }
 /* The smallest phones: the name keeps to two lines, so the page's first step stays above the bar. */
 @media (max-width: 360px) { body.rv.rv:not(.vn-larger) .vn-brand { font-size: .98rem; gap: 6px; } body.rv.rv:not(.vn-larger) .vn-brand img { width: 32px; height: 32px; } }
+/* The language: a flag in the top bar, and the list it opens. Every flag has its language's own name beside it. */
+.vn-flag-picture { display: block; flex: none; width: 27px; }
+.vn-flag-picture svg { display: block; width: 100%; height: auto; border-radius: 2px; box-shadow: 0 0 0 1px #0006; }
+.vn-language-dialog { box-sizing: border-box; width: min(736px, calc(100vw - 20px)); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0 clamp(14px, 4vw, 24px) 18px; border: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--pl-ground, var(--vn-marble)); color: var(--rv-paper, var(--vn-ink)); font: 700 1.0625rem/1.25 var(--rv-font, 'Nunito', system-ui, sans-serif); }
+.vn-language-dialog::backdrop { background: #0009; }
+.vn-language-dialog .vn-view-head { background: inherit; }
+.vn-language-dialog .vn-view-close { display: grid; place-items: center; width: 50px; height: 50px; min-height: 0; padding: 0; border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--rv-raise, var(--vn-sand)); color: inherit; box-shadow: none; }
+.vn-language-dialog .vn-view-close svg { width: 24px; height: 24px; }
+.vn-languages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: 8px; }
+.vn-languages button { width: 100%; min-height: 50px; padding: 8px 12px; display: flex; align-items: center; gap: 10px; border: 0; clip-path: var(--pl-steps); background: var(--rv-card, var(--vn-sand)); color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.vn-languages button bdi { min-width: 0; overflow-wrap: anywhere; }
+.vn-languages button:hover { background: var(--rv-raise, var(--vn-sand)); }
+.vn-languages button[aria-pressed="true"] { background: var(--pl-here); color: var(--pl-deep); }
+.vn-languages button:focus-visible, .vn-language-dialog .vn-view-close:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+/* A narrow top bar gives the name two lines instead of cutting it off. */
+@media (max-width: 430px) { body.rv.rv .vn-brand .vn-name { display: block; white-space: normal; overflow: visible; text-wrap: balance; line-height: 1.05; } }

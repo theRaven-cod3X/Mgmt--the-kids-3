@@ -213,6 +213,9 @@ wide green *Next* on the right, and a locked arrow says what it waits for.
 
 ### Languages
 
+- **Flags:** every top bar shows the flag of the language in use (`public/flags.js`, copied by `scripts/shared-world.mjs`).
+  In a list the language's own name always stands beside its flag. On Pip's other sites the choice is kept only in that
+  browser (`pip.language`) and only after a tap.
 - The game (gameoflife.digital) speaks **English and 34 other languages** (35 human languages, plus four animal ones:
   Meow, Woof, Hiss, Squeak), with right-to-left layout. Every new English sentence in the game goes into all 34 in
   `public/i18n.js`; `node scripts/untranslated.mjs` must say **0 waiting**. Check that words fit at 320 and 360 px.

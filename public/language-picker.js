@@ -8,11 +8,13 @@ import { preferredLanguages, startup } from './boot.js';
 import { filmArt } from './film-art.js';
 import { handbookText } from './handbook.js';
 import { languageIcon, languageGroupIcon } from './language-icons.js';
+import { languageFlag } from './flags.js';
 import { regionalLanguages, findLanguages } from './language-options.js';
 
-/** @param {string} code */
+/** A flag for a language people speak, Pip's own drawing for the animals and for all languages together. @param {string} code */
 export function languageMark(code) {
-  return el('span', { class: 'lingo-icon', 'aria-hidden': 'true', html: languageIcon(code) });
+  const flag = languageFlag(code);
+  return el('span', { class: 'lingo-icon' + (flag ? ' lingo-flag' : ''), 'aria-hidden': 'true', html: flag || languageIcon(code) });
 }
 
 /** @param {string} group */

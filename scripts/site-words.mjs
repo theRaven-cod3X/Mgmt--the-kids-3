@@ -11,7 +11,7 @@ import { KEYS, LINES } from './site-words-new.mjs';
 export const SHARED = ['Kids', 'Teens', 'Adults', 'Seniors', 'Music', 'Artists', 'Credits', 'Close', 'under 13', '13 to 17',
   '18 and over', 'bigger and slower', 'Discover', 'Mars', 'Map', 'Play', 'Game', 'Family', 'Books', 'Community',
   'Author', 'Roadmap', 'You are here', 'Back', 'Menu', 'Pip’s games', 'Leaderboard', 'Forum', 'DAO chamber', 'Senate', 'Wallet',
-  'Falling Garden', 'Bonnie’s Beat', 'Mars Mail', 'Comet Curling', 'One Seed of Life', 'Which animal comes next?', 'All of Pip’s games'];
+  'Falling Garden', 'Bonnie’s Beat', 'Mars Mail', 'Comet Curling', 'One Seed of Life', 'Which animal comes next?', 'All of Pip’s games', 'Choose your language'];
 export const CODES = Object.keys(LANGUAGES).filter((code) => code !== 'en' && code in LINES);
 
 /** @returns {Record<string, Record<string, string>>} */

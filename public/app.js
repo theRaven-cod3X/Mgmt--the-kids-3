@@ -1459,7 +1459,7 @@ function chrome(route) {
   // Keep the drawer short. Every group, sample and native name is searchable one level down.
   const quickLanguages = [...new Set([language(), 'en', ...preferredLanguages(navigator.languages, navigator.language)])].slice(0, 4);
   const languageMenu = /** @type {HTMLDetailsElement} */ (el('details', { class: 'lang-menu' }, [
-    el('summary', { 'aria-label': t('Language') + ': ' + LANGUAGES[language()], title: t('Language') }, [el('span', { class: 'full', text: LANGUAGES[language()] }), el('span', { class: 'short', 'aria-hidden': 'true', text: (isAnimal(language()) ? LANGUAGES[language()] : language()).slice(0, 3).toUpperCase() })]),
+    el('summary', { 'aria-label': t('Language') + ': ' + LANGUAGES[language()], title: t('Language') }, [languageMark(language()), el('span', { class: 'full', text: LANGUAGES[language()] }), el('span', { class: 'short', 'aria-hidden': 'true', text: (isAnimal(language()) ? LANGUAGES[language()] : language()).slice(0, 3).toUpperCase() })]),
     el('div', { class: 'lang-list' }, [
       ...quickLanguages.map(code => el('button', { type: 'button', lang: isAnimal(code) ? 'en' : code,
         'aria-pressed': String(code === language()), onclick: () => chooseLanguage(code) },

@@ -9,7 +9,7 @@ const SHELL = [
   './', 'index.html', 'boot.css', 'boot.js', 'arrival.js', 'ask-pip.js', 'ask-pip.css', 'faq-match.js',
   'with-pip.html', 'with-pip.js', 'with-pip.css', 'pip-kids.js', 'pip-kids-local.js',
   'support.html', 'support-page.js', 'support.js', 'support-words.js', 'support-costs.js', 'support-data.js', 'support-gifts.js', 'support.css', 'coffee.svg',
-  'journey.js', 'page-turn.js', 'screens.js', 'screens.css', 'reader.js', 'reader.css', 'elements.js', 'language-options.js', 'language-icons.js', 'language-picker.js', 'languages.css', 'styles.css', 'lands.css', 'welcome.css', 'practice.css', 'practice.js', 'practice-page.css', 'practice-page.js', 'explainer.js', 'dock.js', 'dock.css',
+  'journey.js', 'page-turn.js', 'screens.js', 'screens.css', 'reader.js', 'reader.css', 'elements.js', 'language-options.js', 'language-icons.js', 'flags.js', 'language-picker.js', 'languages.css', 'styles.css', 'lands.css', 'welcome.css', 'practice.css', 'practice.js', 'practice-page.css', 'practice-page.js', 'explainer.js', 'dock.js', 'dock.css',
   'stage.css', 'stage.js', 'ready.css', 'gameplay.css', 'share.js', 'share.css',
   'gallery-order.js', 'game-gallery.js', 'collection.js', 'collection.css', 'world-replay.js',
   'governance.js', 'jury.js', 'jury-view.js', 'jury-art.js', 'jury-card.js', 'jury-appeal.js', 'jury.css',
