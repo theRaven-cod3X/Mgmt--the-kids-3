@@ -108,7 +108,7 @@ body.vn-night .pip-help-land { fill: #95DAAE; }
 body.vn-night .pip-help-trail { stroke: #EAD285; }
 body.vn-night .pip-help-bubble { border: 2px solid #8DB9E6; background: #17254D; color: #C1CDF2; box-shadow: 0 2px 0 #081230; }
 body.vn-night .pip-help-ship:hover .pip-help-bubble, body.vn-night .pip-help-ship:focus-visible .pip-help-bubble { background: #22305C; }
-body.vn-night .pip-help-dialog { border: 3px solid #8DB9E6; background: #17254D; color: #C1CDF2; box-shadow: 0 6px 0 #081230; }
+body.vn-night .pip-help-dialog { border: 3px solid #8DB9E6; --help-card: #17254D; background: #17254D; color: #C1CDF2; box-shadow: 0 6px 0 #081230; }
 body.vn-night .pip-help-dialog::backdrop { background: #C2CEF099; }
 body.vn-night .pip-help-says { border: 2px solid #8DB9E6; background: #17254D; }
 body.vn-night .pip-help-game { border: 2px solid #8DB9E6; background: #17254D; color: #C1CDF2; }
@@ -128,7 +128,7 @@ body.vn-night .pip-help-way.is-later { border-color: #555B6C; }
 body.vn-night .pip-help-way-cells { background: #C0B9EB; }
 body.vn-night .pip-help-way-cells rect { fill: #F8E177; }
 body.vn-night .pip-help-note { color: #9EA9D1; }
-body.vn-night .pip-help-close { box-shadow: 0 0 0 4px #664D00; border: 3px solid #893954; background: #E085A3; color: #FFFFFF; }
+body.vn-night .pip-help-close { border: 3px solid #893954; background: #E085A3; color: #FFFFFF; }
 body.vn-night .pip-help-close:focus-visible { outline: 3px solid #4484D4; }
 
 /* By hand: the brief's Night tokens on Mars' sky. */

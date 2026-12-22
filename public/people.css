@@ -35,7 +35,7 @@
 [dir=rtl] .ticket-message { border-radius: 0 26px 26px 0; }
 .ticket-pip { width: 60px; position: relative; margin-bottom: -10px; rotate: -9deg; }
 .ticket-pip svg { display: block; width: 100%; }
-.ticket-scan figcaption { margin-top: .8em; color: inherit; font: 500 1.35rem/1.15 Georgia,serif; }
+.ticket-scan figcaption { margin-top: .8em; color: inherit; font: 500 1.35rem/1.15 Fredoka, Nunito, ui-rounded, system-ui, sans-serif; }
 .invite-qr { width: min(100%,14rem); border: 5px solid white; border-radius: 16px; overflow: hidden; background: white; }
 .invite-qr svg { width: 100%; height: auto; display: block; }
 .ticket details { grid-column: 1 / -1; padding-inline: 1rem; border-radius: 16px; background: var(--paper); border: 1px solid var(--line); }

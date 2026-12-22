@@ -21,7 +21,7 @@ main#view.view-home { padding: 0; scrollbar-gutter: auto; }
   margin: 0; line-height: 1.21; color: #ffdf9a; font-size: 1rem; letter-spacing: .03em; font-weight: 750; }
 .home-sky :is(.home-again,.home-kicker)::before { content: '✦' / ''; font-size: 1.35em; }
 #view .home-sky h1.title {
-  color: #fffbef; font-family: Georgia, 'Times New Roman', serif; font-weight: 500; text-align: start;
+  color: #fffbef; font-family: Fredoka, Nunito, ui-rounded, system-ui, sans-serif; font-weight: 500; text-align: start;
   line-height: 1.02; font-size: clamp(2.5rem, 4.95vw, 4.65rem); letter-spacing: -.049em; text-wrap: balance; margin: 0;
   text-shadow: 0 3px 22px #190e3c66;
 }

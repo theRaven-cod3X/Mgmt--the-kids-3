@@ -1,3 +1,4 @@
+import { leave } from './screens.js';
 import { el, panelPicker } from './elements.js';
 import { preferredLanguages } from './boot.js';
 import { pageTurns } from './page-turn.js';
@@ -890,7 +891,7 @@ function removeSharedDetails(me) {
     dialog.append(el('h2', { id: 'remove-title', text: label }),
       el('p', { id: 'remove-description', text: plain('Remove nicknames, private answers and wallet links from all shared games? Drawings, scores and DAO membership stay.') }),
       el('div', { class: 'share-actions' }, [cancel, confirm]));
-    dialog.onclose = () => dialog.remove();
+    dialog.onclose = () => leave(dialog);
     status.after(dialog); dialog.showModal();
   }));
   return el('div', { class: 'tw:grid tw:gap-2' }, [remove, status]);
@@ -1354,7 +1355,7 @@ function reopenLanguages(event) {
     dialog.className = 'language-overlay';
     dialog.setAttribute('aria-labelledby', 'language-title');
     dialog.addEventListener('close', () => {
-      dialog.remove();
+      leave(dialog);
       languageButton()?.focus({ preventScroll: true });
     }, { once: true });
     const picker = languagePicker({ firstRun: false, calm, choose: code => {

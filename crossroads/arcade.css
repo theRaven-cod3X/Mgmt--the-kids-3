@@ -149,3 +149,18 @@
   #arcade:not(.flight-still) :is(.quiz-steps i, #lives i) { transition: background-color .18s; }
   @keyframes flight-rise { from { opacity:.64; translate:0 6px; } }
 }
+
+/* The whole phone is the sky: the course reaches both edges and the same stars go on above and below it. */
+@media (max-width: 720px) and (min-height: 481px) {
+  #arcade {
+    background-color: #101E42;
+    background-image: radial-gradient(circle, #FFE8AE 1px, transparent 1.7px), radial-gradient(circle, #C3DEFF .8px, transparent 1.4px),
+      radial-gradient(circle, #8EACDD .7px, transparent 1.3px), radial-gradient(circle, #C3DEFF .6px, transparent 1.2px),
+      radial-gradient(120% 46% at 50% 104%, #402E70, transparent 78%);
+    background-size: 263px 307px, 149px 211px, 101px 173px, 83px 127px, 100% 100%;
+    background-position: 21px 34px, 67px 12px, 9px 71px, 40px 95px, 0 0;
+  }
+  #arcade.checking .quiz-orbit svg { height: clamp(68px, 19dvh, 170px); }
+  #arcade.checking #options { gap: 14px; }
+  #arcade.checking #options button { min-height: 60px; font-size: 1.08rem; }
+}

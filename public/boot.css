@@ -12,7 +12,7 @@
   font: 1.125rem/1.45 ui-rounded, 'Segoe UI', system-ui, sans-serif;
 }
 #boot svg { width: min(216px, 74vw); height: auto; flex: none; }
-#boot strong { font: 500 clamp(2.35rem, 8vw, 4rem)/1.08 Georgia,serif; text-wrap: balance; }
+#boot strong { font: 500 clamp(2.35rem, 8vw, 4rem)/1.08 Fredoka, Nunito, ui-rounded, system-ui, sans-serif; text-wrap: balance; }
 /* Pip hovers while the game arrives: stars twinkle, the shadow breathes and three lights travel. */
 #boot .boot-dots { display: flex; gap: 9px; height: 10px; }
 #boot .boot-dots i { width: 9px; height: 9px; border-radius: 50%; background: #ffd286; opacity: .35; }

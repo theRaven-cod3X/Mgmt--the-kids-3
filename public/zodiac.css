@@ -50,7 +50,7 @@
   background: #141839; border: 1px solid #9a92c9; font-size: 26px; line-height: 1;
   width: 46px; height: 46px; padding: 0; border-radius: 50%;
 }
-.z-game .z-title { font: 700 clamp(1.45em, 5vw, 1.95em)/1.1 Georgia, serif; margin: 10px auto; color: var(--z-moon); text-wrap: balance; }
+.z-game .z-title { font: 700 clamp(1.45em, 5vw, 1.95em)/1.1 Fredoka, Nunito, ui-rounded, system-ui, sans-serif; margin: 10px auto; color: var(--z-moon); text-wrap: balance; }
 .z-game .z-intro, .z-game .z-prompt { color: var(--z-ink); margin: 10px auto; font-size: 1em; text-wrap: balance; }
 .z-sky {
   position: relative; width: min(100% - 60px, 290px); height: 150px; margin: 4px auto 0;

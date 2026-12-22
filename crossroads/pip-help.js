@@ -11,6 +11,8 @@
 // One file, copied as it is into crossroads/, playground/ and public/, because each site serves only its own folder.
 // test/roadmap.test.js checks that the copies are the same, and that Pip's station is the roadmap's.
 
+import { leave } from './screens.js';
+
 /** Where Pip is on his way to Earth: the station he has reached on the roadmap (crossroads/roadmap.js). */
 export const STATION = Object.freeze({ at: 6, of: 12 });
 
@@ -255,7 +257,7 @@ export function openHelp(audience, options = {}) {
     make('h3', 'pip-help-part', audience === 'kids' ? 'Or make something for me' : 'More ways to help me land'), waysList(audience, { ...options, close, heading: 'h4' }), done);
   // A tap on the dimmed page around the dialog closes it too.
   dialog.addEventListener('click', (event) => { if (event.target === dialog) close(); });
-  dialog.addEventListener('close', () => dialog.remove());
+  dialog.addEventListener('close', () => leave(dialog));
   document.body.append(dialog);
   dialog.showModal();
   return dialog;

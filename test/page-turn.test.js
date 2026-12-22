@@ -21,6 +21,22 @@ test('questions and the book follow the reader, and controls on a board stay put
   assert.equal(pageMotion('pip','home','forward',false), null);
 });
 
+test('on a phone the next page comes in over the whole width, and a result keeps its board', () => {
+  for (const to of ['manual', 'new', 'home', 'play', 'credits']) {
+    const next = pageMotion('games', to, 'forward', false, 390);
+    assert.deepEqual([next.x, next.y], [390, 0]);
+    assert.ok(next.duration < 250);
+    assert.equal(pageMotion('games', to, 'back', false, 390).x, -390);
+    assert.equal(pageMotion('games', to, 'forward', true, 390).x, -390);
+    assert.equal(pageMotion('games', to, 'jump', false, 390).x, 0);
+  }
+  assert.equal(pageMotion('manual', 'manual', 'forward', false, 390).x, 390);
+  assert.equal(pageMotion('new', 'new', 'back', false, 390).x, -390);
+  assert.equal(pageMotion('gallery', 'gallery', 'forward', false, 390).x, 0);
+  assert.equal(pageMotion('play', 'practice', 'forward', false, 390).x, 0);
+  for (const route of ['who', 'pip', 'pin']) assert.equal(pageMotion('new', route, 'forward', false, 390), null);
+});
+
 test('drawing is synchronous and only the incoming page can animate, even on a quick handoff', () => {
   let route = 'home', allowed = true, drawn = 0, cancelled = 0;
   const animations = [];

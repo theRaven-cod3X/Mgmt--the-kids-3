@@ -108,7 +108,7 @@ body.vn-xmas .pip-help-land { fill: #95DAAE; }
 body.vn-xmas .pip-help-trail { stroke: #EAD285; }
 body.vn-xmas .pip-help-bubble { border: 2px solid #A3D0B5; background: #21432F; color: #CDE6D7; box-shadow: 0 2px 0 #10281A; }
 body.vn-xmas .pip-help-ship:hover .pip-help-bubble, body.vn-xmas .pip-help-ship:focus-visible .pip-help-bubble { background: #2D513B; }
-body.vn-xmas .pip-help-dialog { border: 3px solid #A3D0B5; background: #21432F; color: #CDE6D7; box-shadow: 0 6px 0 #10281A; }
+body.vn-xmas .pip-help-dialog { border: 3px solid #A3D0B5; --help-card: #21432F; background: #21432F; color: #CDE6D7; box-shadow: 0 6px 0 #10281A; }
 body.vn-xmas .pip-help-dialog::backdrop { background: #CEE4D799; }
 body.vn-xmas .pip-help-says { border: 2px solid #A3D0B5; background: #21432F; }
 body.vn-xmas .pip-help-game { border: 2px solid #A3D0B5; background: #21432F; color: #CDE6D7; }
@@ -128,7 +128,7 @@ body.vn-xmas .pip-help-way.is-later { border-color: #59685F; }
 body.vn-xmas .pip-help-way-cells { background: #C6DED0; }
 body.vn-xmas .pip-help-way-cells rect { fill: #F8E177; }
 body.vn-xmas .pip-help-note { color: #ABC4B5; }
-body.vn-xmas .pip-help-close { box-shadow: 0 0 0 4px #664D00; border: 3px solid #893954; background: #E085A3; color: #FFFFFF; }
+body.vn-xmas .pip-help-close { border: 3px solid #893954; background: #E085A3; color: #FFFFFF; }
 body.vn-xmas .pip-help-close:focus-visible { outline: 3px solid #68B085; }
 
 /* By hand: the brief's Night tokens, in pine. */

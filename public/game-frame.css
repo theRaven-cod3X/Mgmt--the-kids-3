@@ -18,7 +18,7 @@
 }
 
 /* Top bar, title and the trail of games */
-.scene-game .scene-title { font: 600 clamp(1.6rem, 5vw, 2.2rem)/1.08 'Pip Display', 'Fredoka', ui-rounded, sans-serif; letter-spacing: 0; color: var(--gf-ink); }
+.scene-game .scene-title { font: 600 clamp(1.6rem, 5vw, 2.2rem)/1.08 'Pip Display', 'Fredoka', 'Nunito', ui-rounded, sans-serif; letter-spacing: 0; color: var(--gf-ink); }
 .scene-game .scene-number { color: var(--gf-kicker); font-weight: 800; }
 .scene-game .scene-trail { gap: 4px; }
 .scene-game .scene-trail span { height: 6px; border-radius: 9px; background: var(--gf-line); }
@@ -56,7 +56,7 @@
 .scene-game .arcade-score { background: var(--gf-gold); color: var(--gf-gold-ink); box-shadow: 0 3px 0 var(--gf-gold-edge); }
 .scene-game .arcade-summary > div { background: var(--gf-raise); border: 2px solid var(--gf-line); }
 .scene-game .arcade-summary dt { color: var(--gf-soft); }
-.scene-game .arcade-summary dd { color: var(--gf-ink); font-family: 'Pip Display', 'Fredoka', ui-rounded, sans-serif; }
+.scene-game .arcade-summary dd { color: var(--gf-ink); font-family: 'Pip Display', 'Fredoka', 'Nunito', ui-rounded, sans-serif; }
 .scene-game .arcade-sound { border: 2px solid var(--gf-line); }
 
 /* ---------- Day: the same frame in cream ---------- */
@@ -183,7 +183,7 @@
 
 /* ---------- The games shelf: the same names, faces and cards as the frame ---------- */
 #view .games-heading h1, .scene-feature .scene-card-title {
-  font-family: 'Pip Display', 'Fredoka', ui-rounded, sans-serif; font-weight: 600; letter-spacing: 0;
+  font-family: 'Pip Display', 'Fredoka', 'Nunito', ui-rounded, sans-serif; font-weight: 600; letter-spacing: 0;
 }
 .scene-small .scene-card-title { font-family: 'Pip Round', Nunito, ui-rounded, sans-serif; font-weight: 800; }
 .scene-card { border-width: 2px; }

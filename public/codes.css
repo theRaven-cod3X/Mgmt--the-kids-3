@@ -35,7 +35,7 @@ body.codes-body { height: auto; min-height: 100%; overflow: visible; }
 .codes-foot { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
 .codes-foot a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 3px; }
 .codes-foot a:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; border-radius: 6px; }
-.codes-sign { font-family: 'Fredoka', ui-rounded, sans-serif; font-style: italic; font-size: 22px; display: flex; align-items: center; gap: 12px; margin: 0; }
+.codes-sign { font-family: 'Fredoka', 'Nunito', ui-rounded, sans-serif; font-style: italic; font-size: 22px; display: flex; align-items: center; gap: 12px; margin: 0; }
 .codes-sign .wolf { width: 44px; height: 44px; display: block; flex: none; }
 .codes-levels { margin: 4px 0 0; padding: 0; border: 0; display: grid; gap: 8px; }
 .codes-levels legend { font-weight: 800; margin-bottom: 6px; padding: 0; }
@@ -61,7 +61,7 @@ body.codes-body { height: auto; min-height: 100%; overflow: visible; }
 .codes .book:target { box-shadow: 0 0 0 4px var(--gold); }
 
 /* the DAO book: its editions and the NFT */
-.codes .book h3 { margin: 0; font-family: 'Fredoka', ui-rounded, sans-serif; font-size: 1.2em; }
+.codes .book h3 { margin: 0; font-family: 'Fredoka', 'Nunito', ui-rounded, sans-serif; font-size: 1.2em; }
 .codes .editions { margin: 8px 0 0; padding-inline-start: 1.2em; display: grid; gap: 6px; }
 .codes .book .bad { color: var(--stop); font-weight: 800; }
 #nft-privacy { margin-block: 16px; }
@@ -76,7 +76,7 @@ body.codes-body { height: auto; min-height: 100%; overflow: visible; }
 #books #read :is(a, button, input, select):focus-visible, #read-action a:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
 .codes .small { font-size: 14px; }
 /* the book NFTs: the shelves, and the card that asks for a pass code and MetaMask */
-.codes .shelf { margin: 10px 0 -6px; font-family: 'Fredoka', ui-rounded, sans-serif; font-size: 22px; }
+.codes .shelf { margin: 10px 0 -6px; font-family: 'Fredoka', 'Nunito', ui-rounded, sans-serif; font-size: 22px; }
 .codes-form select { min-height: 52px; padding: 0 14px; font: inherit; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper); color: var(--ink); width: 100%; }
 
 /* The read-only community desk uses a short welcome and two optional reading steps. */
@@ -84,7 +84,7 @@ body.codes-body { height: auto; min-height: 100%; overflow: visible; }
 #community .community-soon h2 { font-size: 1.15em; margin: 0 0 4px; }
 #community .actions .btn { flex: 1 1 92px; padding-inline: 12px; }
 #community .quiet-note { border-block-start: 6px solid var(--gold); scroll-margin-top: 16px; }
-#community .quiet-note h2 { font: 600 clamp(28px, 6vw, 36px)/1.07 'Fredoka', ui-rounded, sans-serif; }
+#community .quiet-note h2 { font: 600 clamp(28px, 6vw, 36px)/1.07 'Fredoka', 'Nunito', ui-rounded, sans-serif; }
 #community .quiet-note details { padding-inline: 14px; background: var(--sand); border-radius: 12px; }
 #community .quiet-note summary { min-height: 48px; align-content: center; }
 #community .quiet-note details[open] { padding-block-end: 14px; }
@@ -156,7 +156,7 @@ html:has(.codes-body #community) { scroll-padding-block-end: calc(84px + env(saf
 body.codes-body:has(#community) { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
 
 /* The desktop and phone readers use the same local-only code maker. */
-#codes { max-width: 46rem; overflow-wrap: anywhere; }
+#codes.codes { max-width: 46rem; overflow-wrap: anywhere; }
 #codes .codes-form { gap: .75rem; min-width: 0; }
 #codes .codes-levels { min-width: 0; }
 #codes .codes-level { padding-block: .5rem; min-width: 0; margin-top: 0; gap: .7rem; }

@@ -26,6 +26,32 @@ nav.pip-sites > a:focus-visible { outline: 3px solid #fff; outline-offset: 1px; 
 @container (width < 24rem) or (30rem <= width < 38rem) {
   nav.pip-sites > a { flex-direction: column; gap: .2em; }
 }
+/* On a phone the six stops are the bar at the bottom of the screen, on every grown-ups' page, as in the game and on Mars.
+   The Raven pages (data-edition) keep them at the top. A page adds --places-bar to whatever it pins to the bottom itself. */
+@media screen and (max-width: 720px) and (min-height: 481px) {
+  body:not([data-edition]):has(nav.pip-sites) {
+    --places-bar: calc(62px + env(safe-area-inset-bottom)); scroll-padding-bottom: var(--places-bar);
+    padding-bottom: calc(var(--places-bar) + 20px);
+  }
+  body:not([data-edition]) nav.pip-sites {
+    position: fixed; z-index: 45; inset: auto 0 0; margin: 0; border-width: 1px 0 0; border-radius: 0;
+    grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px;
+    padding: 4px max(4px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+  }
+  body:not([data-edition]) nav.pip-sites > a { flex-direction: column; gap: 2px; min-height: 53px; padding: 4px 1px; font-size: .8rem; line-height: 1.1; }
+  /* Larger text grows here only as far as the longest name still fits on one line. */
+  :is(html.slow, body:target) nav.pip-sites > a { font-size: clamp(13px, 3.9vw, 16px) !important; line-height: 1.1 !important; overflow-wrap: normal; }
+  body:not([data-edition]) nav.pip-sites > a svg { width: 1.6em; height: 1.6em; }
+}
+/* From one of these pages, or DAO sections, to the next on a phone: the bar stays where it is and the screen above it
+   comes in, one part after the other. All of it takes less than a quarter of a second. */
+@media screen and (max-width: 720px) and (min-height: 481px) and (prefers-reduced-motion: no-preference) {
+  html:not(.slow, .large, .calm) body:not([data-edition], .p-forward, .p-back):has(nav.pip-sites) main > :not(nav.pip-sites, :has(nav.pip-sites)) { animation: pip-page-in .16s cubic-bezier(.22, .8, .26, 1) var(--turn, 75ms) backwards; }
+  main > :nth-child(-n+3) { --turn: 0ms; }
+  main > :nth-child(4) { --turn: 25ms; }
+  main > :nth-child(5) { --turn: 50ms; }
+}
+@keyframes pip-page-in { from { opacity: 0; translate: 0 40px; } }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.slow,.large,.calm) nav.pip-sites > a { transition: background-color .16s, border-color .16s; }
 }
@@ -48,13 +74,13 @@ nav.pip-sites > a:focus-visible { outline: 3px solid #fff; outline-offset: 1px; 
   display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 10px; font: 17px/1.5 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif; color: var(--v-ink); }
 .night .views, [data-theme="night"] .views { --v-marble: #0F1B3D; --v-sand: #22305C; --v-ink: #F4F1E6; --v-soft: #C9D1E6; --v-gold: #F3B552; --v-on-gold: #0F1B3D; --v-sea: #8DB9E6; }
 .views :is(summary, .view-trigger) { list-style: none; min-height: 48px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; border: 3px solid var(--v-ink); border-radius: 999px;
-  background: var(--v-gold); color: var(--v-on-gold); font: 600 17px 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', sans-serif; cursor: pointer; box-shadow: 0 4px 0 var(--v-ink); }
+  background: var(--v-gold); color: var(--v-on-gold); font: 600 17px 'Fredoka', 'Nunito', ui-rounded, 'Arial Rounded MT Bold', sans-serif; cursor: pointer; box-shadow: 0 4px 0 var(--v-ink); }
 .views summary::-webkit-details-marker { display: none; }
 .views-caret { display: inline-block; font-size: 12px; transition: transform 0.2s; }
 .views[open] .views-caret { transform: rotate(180deg); }
 .views :is(summary, .view-trigger):focus-visible, .views-age:focus-visible { outline: 3px solid var(--v-sea); outline-offset: 3px; }
 .views-panel { width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 96px); overflow-y: auto; padding: 16px; border: 3px solid var(--v-ink); border-radius: 20px; background: var(--v-marble); color: var(--v-ink); text-align: start; }
-.views-panel h2 { margin: 0; font: 600 clamp(22px, 5vw, 28px)/1.15 'Fredoka', ui-rounded, sans-serif; }
+.views-panel h2 { margin: 0; font: 600 clamp(22px, 5vw, 28px)/1.15 'Fredoka', 'Nunito', ui-rounded, sans-serif; }
 .views-panel p { margin: 6px 0 12px; font-size: 15px; color: var(--v-soft); }
 .views-panel ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .views-age { height: 100%; min-height: 96px; display: grid; align-content: start; gap: 2px; padding: 12px; border: 3px solid var(--v-ink); border-radius: 16px;
@@ -62,7 +88,7 @@ nav.pip-sites > a:focus-visible { outline: 3px solid #fff; outline-offset: 1px; 
 .views-age:active { transform: translateY(4px); box-shadow: none; }
 .views-age[aria-current="page"] { background: var(--v-gold); color: var(--v-on-gold) !important; }
 .views-age span:first-child { font-size: 24px; line-height: 1.1; }
-.views-age b { font: 600 19px 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', sans-serif; }
+.views-age b { font: 600 19px 'Fredoka', 'Nunito', ui-rounded, 'Arial Rounded MT Bold', sans-serif; }
 .views-age small { font-size: 14px; color: var(--v-soft); }
 .views-age[aria-current="page"] small { color: var(--v-on-gold); }
 .views-to { margin-top: 4px; font-size: 15px; font-weight: 800; }
@@ -89,7 +115,7 @@ html:not(.slow) #seniors:not(:target) .views [data-slow="0"] small { color: var(
 .views-panel { overscroll-behavior: contain; }
 
 /* The community and private desk share the game shelf’s outer edges. */
-#community.codes, #office.office {
+#community.codes, #codes.codes, #office.office {
   --side-space: max(clamp(12px,4vw,36px),env(safe-area-inset-left),env(safe-area-inset-right));
   width: 100%; max-width: calc(1100px + 2 * var(--side-space));
   padding: max(10px,env(safe-area-inset-top)) var(--side-space) calc(32px + env(safe-area-inset-bottom));
@@ -105,4 +131,11 @@ html:not(.slow) #seniors:not(:target) .views [data-slow="0"] small { color: var(
   .adult-mast { font-size: .925rem; }
   .adult-mast .adult-home { font-size: 1em; }
   .adult-mast img { width: 1.75em; height: 1.75em; }
+}
+
+/* With the places at the bottom of a phone (site-menu.css), the age button waits at the end of the page, clear of the text, and
+   Pip's ship floats just above the bar. */
+@media screen and (max-width: 720px) and (min-height: 481px) {
+  body:has(nav.pip-sites) .views { position: static; align-items: center; margin: 20px auto 0; }
+  body:has(nav.pip-sites) .pip-help-ship { bottom: calc(var(--places-bar) + 8px); }
 }

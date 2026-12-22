@@ -160,6 +160,9 @@
 }
 /* End Tailwind layout */
 
+/* Pip's two typefaces, on every page: Fredoka for titles, Nunito for words. Both are served from this folder. */
+@font-face { font-family: Fredoka; src: url(fredoka.woff2) format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: Nunito; src: url(nunito.woff2) format('woff2'); font-weight: 200 1000; font-display: swap; }
 :root {
   --marble: #FBF6EA; --sand: #EFE6D2; --line: #E3D8BF;
   --ink: #1E2A44; --soft: #46506A; --muted: #6B6F7B;
@@ -169,7 +172,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
 body { background: var(--marble); color: var(--ink); font-family: 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif; font-size: 18px; line-height: 1.45; }
-h1, h2, .display { font-family: 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', 'Segoe UI', system-ui, sans-serif; font-weight: 600; margin: 0; line-height: 1.05; }
+h1, h2, .display { font-family: 'Fredoka', 'Nunito', ui-rounded, 'Arial Rounded MT Bold', 'Segoe UI', system-ui, sans-serif; font-weight: 600; margin: 0; line-height: 1.05; }
 p { margin: 0; }
 a { color: var(--sea); } a:hover { color: var(--sea-deep); }
 [hidden] { display: none !important; }
@@ -556,7 +559,7 @@ body.night .user .avatar, body.night .theme { background: transparent; border-co
 :root[data-theme="night"] .roll-title { color: #FFD98A; }
 .credit-block { display: flex; flex-direction: column; gap: 6px; }
 .credit-block .role { font-size: 14px; letter-spacing: 0.1em; text-transform: uppercase; color: #AEB8D6; }
-.credit-block .name { font-family: 'Fredoka', ui-rounded, sans-serif; font-size: clamp(22px, 4vw, 34px); }
+.credit-block .name { font-family: 'Fredoka', 'Nunito', ui-rounded, sans-serif; font-size: clamp(22px, 4vw, 34px); }
 .card.form textarea, .card.form input { min-height: 52px; padding: 12px 16px; font: inherit; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper); color: var(--ink); width: 100%; resize: vertical; }
 .tree-note { display: flex; align-items: center; gap: 18px; max-width: 640px; }
 .tree { flex: none; width: 72px; } .tree svg { width: 100%; height: auto; display: block; }
@@ -652,13 +655,13 @@ body.night .lang-menu summary { background: transparent; border-color: #F4F1E6; 
 .intro.space { background: var(--space-bg); color: var(--space-ink); }
 .intro.space > *:not(.starfield):not(.flyby) { position: relative; z-index: 2; }
 .flyby { position: absolute; inset: 0; overflow: hidden; z-index: 1; direction: ltr; }
-.flyby span { position: absolute; left: 100%; white-space: nowrap; color: var(--space-fly); font-family: 'Fredoka', ui-rounded, sans-serif; animation: fly-past linear infinite; }
+.flyby span { position: absolute; left: 100%; white-space: nowrap; color: var(--space-fly); font-family: 'Fredoka', 'Nunito', ui-rounded, sans-serif; animation: fly-past linear infinite; }
 @keyframes fly-past { to { transform: translateX(calc(-100vw - 100%)); } }
 /* The opening: each drifting sentence keeps to a lane of its own and is see-through, so it stays in the background.
    app.js lays the lanes: free above the ship and below the button; beside them, on a wide screen, a row is masked
    so the sentence fades out before the middle and comes back after it. */
 .flyby.lanes .fly-row { position: absolute; left: 0; right: 0; overflow: hidden; }
-.flyby.lanes .fly-lane { position: absolute; left: 0; top: 0; display: flex; gap: 3.2em; width: max-content; white-space: nowrap; line-height: 1.2; color: var(--space-fly); font-family: 'Fredoka', ui-rounded, sans-serif; transform: translateX(100vw); animation: fly-lane linear infinite; }
+.flyby.lanes .fly-lane { position: absolute; left: 0; top: 0; display: flex; gap: 3.2em; width: max-content; white-space: nowrap; line-height: 1.2; color: var(--space-fly); font-family: 'Fredoka', 'Nunito', ui-rounded, sans-serif; transform: translateX(100vw); animation: fly-lane linear infinite; }
 .flyby.lanes .fly-lane span { position: static; left: auto; animation: none; }
 @keyframes fly-lane { from { transform: translateX(100vw); } to { transform: translateX(-100%); } }
 .ship { width: min(360px, 70vw); animation: ship-bob 2.4s ease-in-out infinite; }
@@ -676,7 +679,7 @@ body.night .lang-menu summary { background: transparent; border-color: #F4F1E6; 
 
 /* ---------- something that is on its way ---------- */
 .person.soon { cursor: default; border: 3px dashed var(--busy-line); background: var(--paper); gap: 8px; }
-.person.soon .qmark { font-family: 'Fredoka', ui-rounded, sans-serif; font-size: 30px; line-height: 1; color: var(--busy); }
+.person.soon .qmark { font-family: 'Fredoka', 'Nunito', ui-rounded, sans-serif; font-size: 30px; line-height: 1; color: var(--busy); }
 .person.soon .progress { font-size: 14px; font-weight: 600; }
 
 /* ---------- the finale: the logo stops, a third snake comes forward, the snakes swap, Pip flies away ---------- */
@@ -1321,7 +1324,7 @@ body:has(> #fab:not([hidden])) main#view { scroll-padding-bottom: 104px; }
 .pick-art { flex: none; width: 64px; height: 64px; }
 .pick-art.emoji { display: grid; place-items: center; font-size: 34px; line-height: 1; width: 44px; height: 44px; }
 .pick-words { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.pick-title { font-family: 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', 'Segoe UI', system-ui, sans-serif; font-weight: 600; font-size: 21px; line-height: 1.15; overflow-wrap: anywhere; }
+.pick-title { font-family: 'Fredoka', 'Nunito', ui-rounded, 'Arial Rounded MT Bold', 'Segoe UI', system-ui, sans-serif; font-weight: 600; font-size: 21px; line-height: 1.15; overflow-wrap: anywhere; }
 .pick-text { font-size: 15px; line-height: 1.35; color: var(--soft); }
 .pick-note { font-size: 14px; font-style: italic; color: var(--busy); }
 .pick-mark { position: absolute; top: 10px; inset-inline-end: 10px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; font-weight: 800; line-height: 1; border: 2px dashed var(--line); color: transparent; }
@@ -1384,7 +1387,7 @@ body:has(> #fab:not([hidden])) main#view { scroll-padding-bottom: 104px; }
 .btn.go { background: var(--go); border: 3px solid var(--go); color: #fff; }
 .btn.go:hover { color: #fff; filter: brightness(1.07); box-shadow: 0 0 0 4px var(--line); }
 :root[data-theme="night"] .btn.go, :root[data-theme="night"] .btn.go:hover { color: #0F1B3D; }
-.btn.go.big { width: 100%; min-height: 76px; gap: 12px; border-radius: 22px; font-family: 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif; font-weight: 600; font-size: 28px; box-shadow: 0 6px 0 rgba(30, 42, 68, 0.2); }
+.btn.go.big { width: 100%; min-height: 76px; gap: 12px; border-radius: 22px; font-family: 'Fredoka', 'Nunito', ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif; font-weight: 600; font-size: 28px; box-shadow: 0 6px 0 rgba(30, 42, 68, 0.2); }
 .btn.go.big svg { width: 30px; height: 30px; flex: none; }
 .btn.go.big:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(30, 42, 68, 0.2); }
 [dir="rtl"] .btn.go.big svg { transform: scaleX(-1); }
@@ -1466,7 +1469,7 @@ body:has(> #fab:not([hidden])) main#view { scroll-padding-bottom: 104px; }
 .twice { display: flex; gap: 8px; }
 .twice span { width: 28px; height: 8px; border-radius: 4px; background: var(--line); }
 .twice .done { background: var(--go); } .twice .now { background: var(--busy-line); }
-.person.guide { font-family: 'Fredoka', ui-rounded, sans-serif; letter-spacing: 0.08em; border-style: dashed; }
+.person.guide { font-family: 'Fredoka', 'Nunito', ui-rounded, sans-serif; letter-spacing: 0.08em; border-style: dashed; }
 .person .face { width: 30px; height: 30px; flex: none; border-radius: 50%; padding: 2px; background: var(--team, var(--line)); margin-inline-start: -6px; }
 .person .face .sketch { border-radius: 50%; }
 .option.with-art { flex-direction: row; align-items: flex-start; gap: 14px; }
@@ -1515,7 +1518,7 @@ body:has(> #fab:not([hidden])) main#view { scroll-padding-bottom: 104px; }
 .tile.world-door { grid-column: 1 / -1; cursor: default; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px; border: 2px dashed var(--busy-line); font-size: 15px; }
 .tile.world-door .pick-art { width: 52px; height: 52px; }
 .tile.world-door > div { flex: 1 1 180px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.tile.world-door strong { font-family: 'Fredoka', ui-rounded, sans-serif; font-weight: 600; font-size: 19px; color: var(--ink); }
+.tile.world-door strong { font-family: 'Fredoka', 'Nunito', ui-rounded, sans-serif; font-weight: 600; font-size: 19px; color: var(--ink); }
 .tile.world-door .btn { min-height: 44px; padding: 0 16px; }
 .tile.world-door:hover { border-color: var(--busy-line); }
 
@@ -1542,7 +1545,7 @@ main#view.view-friends {
 }
 .column.heroes { max-width: 1152px; margin-block: auto; gap: clamp(12px,2.4vh,24px); overflow-wrap: anywhere; }
 .heroes-head { display: flex; align-items: center; gap: 18px; }
-.heroes-head h1 { font: 500 clamp(2.1rem, 5vw, 3.9rem)/1.07 Georgia, serif; color: #fff4d3; letter-spacing: -.03em; }
+.heroes-head h1 { font: 500 clamp(2.1rem, 5vw, 3.9rem)/1.07 Fredoka, Nunito, ui-rounded, system-ui, sans-serif; color: #fff4d3; letter-spacing: -.03em; }
 .heroes-head p { font-size: 1.04rem; color: #deddf8; margin-top: .35em; }
 .heroes-pip { width: clamp(56px,8vw,90px); flex: none; }
 .heroes-pip svg { width: 100%; display: block; }
@@ -1595,7 +1598,7 @@ main#view.view-friends {
   box-shadow: 0 0 0 4px #463c74, 0 0 0 5px #aca2d5, 0 0 40px #7869d3a6;
 }
 .hero-state { display: inline-flex; align-items: center; gap: .55em; color: #ffdf97; font-size: .98rem; }
-.hero-reader h2.hero-name { margin: .18em auto; font: 500 clamp(1.85rem, 5vw, 2.6rem)/1.12 Georgia,serif; color: #fff4d3; }
+.hero-reader h2.hero-name { margin: .18em auto; font: 500 clamp(1.85rem, 5vw, 2.6rem)/1.12 Fredoka, Nunito, ui-rounded, system-ui, sans-serif; color: #fff4d3; }
 .hero-wish { background: #fffaef; color: #212340; border-radius: 16px; padding: .8em; margin: 1.2em auto; line-height: 1.4; }
 .hero-wish strong { font-size: .88em; color: #58427c; }
 .hero-controls { align-items: stretch; margin-bottom: 16px; }

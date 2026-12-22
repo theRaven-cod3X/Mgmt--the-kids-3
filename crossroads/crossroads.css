@@ -1,7 +1,7 @@
 /* Two local Latin subsets of the game's typefaces. Licence files live alongside them. */
 @font-face { font-family: Fredoka; src: url(fredoka.woff2) format('woff2'); font-weight: 300 700; font-display: swap; }
 @font-face { font-family: Nunito; src: url(nunito.woff2) format('woff2'); font-weight: 200 1000; font-display: swap; }
-:root { --ink: #FFF9E6; --soft: #CFDAFA; --gold: #FFCE63; --deep: #0F1B3D; --display: Fredoka, ui-rounded, system-ui, sans-serif; color-scheme: dark; }
+:root { --ink: #FFF9E6; --soft: #CFDAFA; --gold: #FFCE63; --deep: #0F1B3D; --display: Fredoka, Nunito, ui-rounded, system-ui, sans-serif; color-scheme: dark; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--deep); color: var(--ink); font: 700 17px/1.35 Nunito, ui-rounded, system-ui, sans-serif; }
 button, a { -webkit-tap-highlight-color: transparent; color: inherit; }

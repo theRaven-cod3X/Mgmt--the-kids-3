@@ -2,7 +2,7 @@
 .fg-game {
   --fg-cell: clamp(25px, min(11vw, (100svh - 388px) / 8), 50px);
   display: grid; width: min(100%, 410px); margin: auto;
-  gap: 10px; color: var(--pa-paper); font: 600 clamp(.94rem,4vw,1.15rem)/1.1 PlayRound, 'Fredoka', ui-rounded, system-ui, sans-serif;
+  gap: 10px; color: var(--pa-paper); font: 600 clamp(.94rem,4vw,1.15rem)/1.1 PlayRound, 'Fredoka', 'Nunito', ui-rounded, system-ui, sans-serif;
   font-variant-numeric: tabular-nums; text-align: center;
 }
 .fg-game button { appearance: none; font: inherit; margin: 0; cursor: pointer; touch-action: manipulation; }

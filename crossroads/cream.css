@@ -262,6 +262,11 @@ body.vn-cream .checking .flight-actions { border-top: 1px solid #1E2A44; }
 body.vn-cream #mission { color: #835E03; }
 body.vn-cream .landed #mission { color: #167246; }
 body.vn-cream .landed #open-stop { box-shadow: 0 3px #BA8746; }
+@media (max-width: 720px) and (min-height: 481px) {
+  body.vn-cream #arcade { background-color: #FBF6EA; background-image: radial-gradient(circle, #FFE8AE 1px, transparent 1.7px), radial-gradient(circle, #C3DEFF .8px, transparent 1.4px),
+      radial-gradient(circle, #8EACDD .7px, transparent 1.3px), radial-gradient(circle, #C3DEFF .6px, transparent 1.2px),
+      radial-gradient(120% 46% at 50% 104%, #E4F1DA, transparent 78%); }
+}
 
 /* from artists.css */
 body.vn-cream .a-intro { color: #1E2A44; }
@@ -286,7 +291,7 @@ body.vn-cream .pip-help-land { fill: #7BAA8C; }
 body.vn-cream .pip-help-trail { stroke: #977A21; }
 body.vn-cream .pip-help-bubble { border: 2px solid #1E2A44; background: #FFFFFF; color: #0F1B3D; box-shadow: 0 2px 0 #1E2A44E6; }
 body.vn-cream .pip-help-ship:hover .pip-help-bubble, body.vn-cream .pip-help-ship:focus-visible .pip-help-bubble { background: #FFF3C4; }
-body.vn-cream .pip-help-dialog { border: 3px solid #1E2A44; background: #FFFDF7; color: #0F1B3D; box-shadow: 0 6px 0 #1E2A44E6; }
+body.vn-cream .pip-help-dialog { border: 3px solid #1E2A44; --help-card: #FFFDF7; background: #FFFDF7; color: #0F1B3D; box-shadow: 0 6px 0 #1E2A44E6; }
 body.vn-cream .pip-help-dialog::backdrop { background: #FBF6EA99; }
 body.vn-cream .pip-help-says { border: 2px solid #1E2A44; background: #FFFFFF; }
 body.vn-cream .pip-help-game { border: 2px solid #1E2A44; background: #FFFFFF; color: #0F1B3D; }
@@ -306,7 +311,7 @@ body.vn-cream .pip-help-way.is-later { border-color: #1E2A44; }
 body.vn-cream .pip-help-way-cells { background: #FBF6EA; }
 body.vn-cream .pip-help-way-cells rect { fill: #AA8D0E; }
 body.vn-cream .pip-help-note { color: #9399AE; }
-body.vn-cream .pip-help-close { box-shadow: 0 0 0 4px #997300; border: 3px solid #1E2A44; background: #DBF2D9; color: #1E2A44; }
+body.vn-cream .pip-help-close { border: 3px solid #1E2A44; background: #DBF2D9; color: #1E2A44; }
 body.vn-cream .pip-help-close:focus-visible { outline: 3px solid #2E73C9; }
 
 /* By hand: the brief's Day tokens, and white drawings that need an ink outline on paper. */
