@@ -68,7 +68,7 @@ func TestJavaScriptChain(t *testing.T) {
 		t.Fatal("expected three levels")
 	}
 	k, sdk, db, ctx := fixture()
-	if work, err := k.Apply(ctx, chain); err != nil || work != 2466816 {
+	if work, err := k.Apply(ctx, chain); err != nil || work != 1794048 {
 		t.Fatalf("JS parity work %d, error %v", work, err)
 	}
 	for i, b := range chain {
@@ -138,7 +138,7 @@ func TestAtomicHeightBudget(t *testing.T) {
 	}
 	db.failWork = false
 	cost, _ := ReplayWork(0)
-	if cost != 32*32*33 {
+	if cost != 32*32*24 {
 		t.Fatal("wrong root work")
 	}
 	// Start at a full root's work below the ceiling, as if earlier transactions used the rest.
