@@ -27,3 +27,10 @@
 .a-listen-way a { min-height: 48px; display: inline-flex; align-items: center; padding: 6px 14px; border: 2px solid #434F94; border-radius: 14px; color: #FFF6E2; font-weight: 800; text-decoration: none; }
 .a-listen-way a:hover { border-color: #FFCE63; }
 @media (max-width: 520px) { .a-entry { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- The dedications (Pip's lands, shell.css) ---------- */
+body.rv.rv[data-page="artists"] :is(.a-shelf, .a-entry) { border-radius: 0; border: 0; box-shadow: none; }
+body.rv.rv[data-page="artists"] .a-shelf { padding: 18px 0 14px; color: var(--pl-word); background: var(--pl-dots) 0 0 / 100% 4px no-repeat; }
+body.rv.rv[data-page="artists"] .a-shelf h3 { color: var(--pl-hue); font-size: 1.5rem; }
+body.rv.rv[data-page="artists"] .a-names li { background: var(--pl-raise); color: var(--pl-word); border-radius: 0; clip-path: var(--pl-steps); padding: 9px 16px; font-size: 1.05rem; }
+body.rv.rv[data-page="artists"] .a-entry { clip-path: var(--pl-steps); }

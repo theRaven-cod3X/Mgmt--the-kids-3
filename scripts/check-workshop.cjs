@@ -65,9 +65,10 @@ async function openToy(browser, width, height, kids = false) {
     kids ? 'https://malign.me' : 'https://malign.tech', kids ? 'kids.html' : 'teens.html');
   await page.locator('.toy-stops').waitFor();
   if (width <= height) {
-    // Pip's welcome comes first: its first thing to try sits above the bottom bar, with nothing cut off.
-    const bottom = await page.locator('.vn-hud').boundingBox();
-    const first = page.locator(kids ? '#quick-seeds button' : '#blinker-choices button');
+    // The board comes first, right under the land: its jumps and its top rows sit above the bottom bar. The lesson follows.
+    const bottom = await page.locator('.vn-hud').boundingBox(), board = await page.locator('#board').boundingBox();
+    assert.ok(board.y + 64 < bottom.y, `the board starts above the bar on ${width}×${height} at ${page.url()} (${board.y} vs ${bottom.y})`);
+    const first = page.locator(kids ? '.toy-stops .toy-stop' : '.toy-stops .toy-stop:first-child');
     for (const box of await first.evaluateAll(list => list.map(b => b.getBoundingClientRect().toJSON()))) {
       assert.ok(box.bottom < bottom.y, `Pip's first step on ${width}×${height} at ${page.url()} (${box.bottom} vs ${bottom.y})`);
       assert.ok(box.right <= width, `Pip's first step fits ${width} wide`);
@@ -76,10 +77,12 @@ async function openToy(browser, width, height, kids = false) {
     assert.equal(await page.locator('.welcome:not([hidden])').evaluate(w => [...w.querySelectorAll('*')].every(e => e.getBoundingClientRect().right <= w.getBoundingClientRect().right + 1)), true, 'the welcome fits its card');
     if (kids) {
       // A quick seed brings the board and Wake it up into view together.
-      await first.first().click();
+      await page.locator('#quick-seeds button').first().click();
       await page.waitForTimeout(400);
       const play = await page.locator('#play').boundingBox();
       assert.ok(play.y >= 0 && play.y + play.height < bottom.y, `Wake it up on ${width}×${height} at ${page.url()} (${play.y + play.height} vs ${bottom.y})`);
+      const planted = await page.locator('#board').boundingBox(), top = await page.locator('.vn-top').boundingBox();
+      assert.ok(planted.y >= top.y + top.height - 1 && planted.y + planted.height <= bottom.y, `the planted animal is in view on ${width}×${height} at ${page.url()} (${planted.y} to ${planted.y + planted.height})`);
       await page.locator('#clear').click();
       await page.evaluate(() => scrollTo(0, 0));
     }

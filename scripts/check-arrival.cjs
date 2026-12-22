@@ -14,7 +14,7 @@ async function arrival(page, base) {
   const ring = await page.locator('.tour-ring').boundingBox();
   assert.ok(play && ring && ring.x < play.x && ring.y < play.y &&
     ring.x + ring.width > play.x + play.width && ring.y + ring.height > play.y + play.height);
-  assert.equal(await page.locator('.home-scenery .fa-city').count(), 1);
+  assert.equal(await page.locator('.home-words h1 + .pl-land').count(), 1);
   assert.equal(await page.locator('.guides a[href]').count(), 14);
   assert.deepEqual(await page.locator('.guides .guide-head').allTextContents(), ['Play', 'My worlds', 'Community', 'DAO', 'Learn']);
   await page.keyboard.press('Escape');
@@ -38,7 +38,7 @@ async function arrival(page, base) {
   assert.equal(await page.evaluate(() => localStorage.getItem('gol.toured')), null, 'drawing guide remains available');
   await page.reload();
   await page.locator('.home-again').waitFor();
-  assert.equal(await page.locator('.home-scenery .fa-window').count() > 0, true);
+  assert.equal(await page.locator('.home-words h1 + .pl-land').count(), 1);
   assert.equal(await page.locator('.tour-card, #intro:not([hidden])').count(), 0);
   await page.locator('.home-players button').first().click();
   // There is no practice round: a guest chooses or makes a player first.

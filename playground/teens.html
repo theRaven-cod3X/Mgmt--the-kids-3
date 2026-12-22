@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="night.css">
 <link rel="icon" href="wolf.svg" type="image/svg+xml">
 </head>
-<body class="teens vn-night rv">
+<body class="teens vn-night rv" data-place="workshop" data-page="workshop">
 <main class="page play-page">
   <div class="play-intro tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:items-center tw:lg:gap-8">
     <header class="top">
@@ -37,25 +37,7 @@
       <p class="vn-note">Pip the Bot is here to help.</p>
     </div>
   </div>
-  <section class="welcome workshop-welcome" aria-labelledby="welcome-title">
-    <div class="welcome-demo">
-      <figure><span id="blinker"></span><figcaption id="blinker-gen" aria-live="polite">Generation 0</figcaption></figure>
-    </div>
-    <div class="welcome-words">
-      <h2 id="welcome-title">Can you predict what happens next?</h2>
-      <p>Build a pattern and discover the rules of life. Here is the Blinker: three squares in a row. What will they do?</p>
-      <div class="blinker-choices tw:grid tw:grid-cols-3 tw:gap-2" id="blinker-choices" role="group" aria-labelledby="welcome-title">
-        <button class="btn" type="button" data-guess="stays" data-tip="Guess that the row stays as it is">It stays</button>
-        <button class="btn" type="button" data-guess="turns" data-tip="Guess that the row turns">It turns</button>
-        <button class="btn" type="button" data-guess="fades" data-tip="Guess that the row fades away">It fades</button>
-      </div>
-      <p class="verdict" id="blinker-said" role="status"></p>
-      <div class="blinker-more tw:grid tw:grid-cols-2 tw:gap-2">
-        <button class="btn" type="button" id="blinker-step" data-tip="Show the next generation of the Blinker" hidden>Next generation</button>
-        <button class="btn go" type="button" data-jump="board" data-tip="Go to the big board and build your own pattern" hidden>Build your own</button>
-      </div>
-    </div>
-  </section>
+  <div class="pl-land" aria-hidden="true"></div>
   <noscript><p class="verdict">The workshop needs JavaScript to run the rules.</p></noscript>
   <div class="play-pair tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:items-start tw:gap-6 tw:lg:gap-8">
     <section class="toy-desk" aria-label="The board">
@@ -161,6 +143,26 @@
       </details>
     </section>
   </div>
+  <!-- The board comes first; the short lesson waits under it. -->
+  <section class="welcome workshop-welcome" aria-labelledby="welcome-title">
+    <div class="welcome-demo">
+      <figure><span id="blinker"></span><figcaption id="blinker-gen" aria-live="polite">Generation 0</figcaption></figure>
+    </div>
+    <div class="welcome-words">
+      <h2 id="welcome-title">Can you predict what happens next?</h2>
+      <p>Build a pattern and discover the rules of life. Here is the Blinker: three squares in a row. What will they do?</p>
+      <div class="blinker-choices tw:grid tw:grid-cols-3 tw:gap-2" id="blinker-choices" role="group" aria-labelledby="welcome-title">
+        <button class="btn" type="button" data-guess="stays" data-tip="Guess that the row stays as it is">It stays</button>
+        <button class="btn" type="button" data-guess="turns" data-tip="Guess that the row turns">It turns</button>
+        <button class="btn" type="button" data-guess="fades" data-tip="Guess that the row fades away">It fades</button>
+      </div>
+      <p class="verdict" id="blinker-said" role="status"></p>
+      <div class="blinker-more tw:grid tw:grid-cols-2 tw:gap-2">
+        <button class="btn" type="button" id="blinker-step" data-tip="Show the next generation of the Blinker" hidden>Next generation</button>
+        <button class="btn go" type="button" data-jump="board" data-tip="Go to the big board and build your own pattern" hidden>Build your own</button>
+      </div>
+    </div>
+  </section>
   <section class="pip-games" aria-labelledby="games-title">
     <div class="toy-row">
       <h2 id="games-title">Pip’s games</h2>

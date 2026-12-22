@@ -6,8 +6,9 @@ const { chromium } = require('playwright');
 
 async function fits(page, selector) {
   // On a phone the next letter is still sliding in from the edge: measure where it comes to rest.
-  await page.evaluate(() => Promise.allSettled(document.getAnimations()
-    .filter(a => a.effect?.getComputedTiming().endTime !== Infinity).map(a => a.finished)));
+  // An animation that is replaced midway may never settle, so the wait has an end.
+  await page.evaluate(() => Promise.race([new Promise(done => setTimeout(done, 3000)), Promise.allSettled(document.getAnimations()
+    .filter(a => a.effect?.getComputedTiming().endTime !== Infinity).map(a => a.finished))]));
   const clipped = await page.locator(selector).evaluateAll(nodes => nodes.filter(node => {
     const rect = node.getBoundingClientRect();
     return rect.width && (rect.left < -1 || rect.right > innerWidth + 1 || node.scrollWidth > node.clientWidth + 1);

@@ -22,9 +22,10 @@
   <link rel="stylesheet" href="dao.css">
   <link rel="stylesheet" href="council.css">
   <link rel="stylesheet" href="pilot.css">
+<link rel="stylesheet" href="lands.css">
   <script type="module" src="dao.js"></script>
 </head>
-<body>
+<body data-place="temple" data-page="dao">
 <a class="skip" href="#overview">Skip to overview</a>
 <div class="frame tw:grid tw:min-w-0">
   <header class="side tw:flex tw:flex-col">
@@ -56,8 +57,9 @@
     <a class="return" href="./">← Game</a>
   </header>
   <main class="tw:min-w-0 tw:w-full tw:justify-self-center">
+    <h1 tabindex="-1">Overview</h1>
+    <div class="pl-land" aria-hidden="true"></div>
     <div class="top tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-4">
-      <h1 tabindex="-1">Overview</h1>
       <div class="row"><span class="age">18+ · Adult guide</span>
         <a id="size" href="?slow=1">Larger text</a>
         <a href="community.html">Community</a>

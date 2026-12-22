@@ -23,8 +23,9 @@
 <link rel="stylesheet" href="views.css">
 <link rel="stylesheet" href="demo.css">
 <link rel="stylesheet" href="demo-topics.css">
+<link rel="stylesheet" href="lands.css">
 </head>
-<body class="demo-body" id="seniors">
+<body class="demo-body" id="seniors" data-place="village" data-page="forum">
 <a class="demo-skip" href="#browse">Skip to forum topics</a>
 <main class="demo" id="forum">
 <!-- header: written by node scripts/community-demo.mjs -->
@@ -57,8 +58,9 @@
     <nav class="pip-sites tw:grid tw:grid-cols-3 tw:sm:grid-cols-6 tw:gap-1" aria-label="Pip’s places"><a href="index.html?slow=1#games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12l2 3 2 9-3 1-4-4H9l-4 4-3-1 2-9z M6 11h4m-2-2v4m7-3h.1m2 2h.1"/></svg><span>Games</span></a><a href="dao.html?slow=1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-6 9 6H3zm3 3v6m6-6v6m6-6v6M3 21h18"/></svg><span>DAO</span></a><a href="dao.html?slow=1#wallet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l13-4v4M5 7h15v13H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2m15 5h-5a2.5 2.5 0 0 0 0 5h5"/></svg><span>Wallet</span></a><a href="forum.html?slow=1#seniors" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v13H9l-5 4zm4 5h8m-8 4h5"/></svg><span>Forum</span></a><a href="wiki.html?slow=1#seniors"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>Wiki</span></a><a href="https://crypto.gameoflife.digital/#community" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 8l-2.5 5.5L8 16l2.5-5.5z"/></svg><span>Raven</span></a></nav>
   </header>
 <!-- /header -->
-  <p class="demo-banner"><b>Demo.</b> Read-only for adults, 18 and over. Pip and Beep are fictional. No account or post is needed. <a href="community.html#proposal">Try a sample proposal</a>.</p>
   <h1>The forum</h1>
+  <div class="pl-land" aria-hidden="true"></div>
+  <p class="demo-banner"><b>Demo.</b> Read-only for adults, 18 and over. Pip and Beep are fictional. No account or post is needed. <a href="community.html#proposal">Try a sample proposal</a>.</p>
   <p class="entrance">Explore the discussion rooms. Posting is closed in this preview. <a class="entrance-go" href="#rooms">Browse rooms →</a></p>
   <nav id="browse" class="f-ages tw:grid tw:grid-cols-2 tw:md:grid-cols-4 tw:gap-2" aria-label="Browse the forum" tabindex="-1">
     <a href="#adults">🎮 Adults, 18+</a><a href="#rooms">Field rooms</a><a href="#youngsters">🔧 Youngsters, 13 to 17</a><a href="#kids">🌱 Kids, under 13</a>

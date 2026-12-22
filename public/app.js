@@ -2021,8 +2021,8 @@ const pages = {
     return column([
       el('section', { class: 'games-sky', 'aria-labelledby': 'games-title' }, [
         el('div', { class: 'games-heading' }, [
-          el('span', { class: 'games-pip', html: pipFace('', '#FFFFFF'), 'aria-hidden': 'true' }),
           el('h1', { id: 'games-title', text: t('Pip’s games') }),
+          el('div', { class: 'pl-land', 'aria-hidden': 'true' }),
           gameLinks(unlockedPlayer(), 'games', choosePlayer, () => { keepOpen = 'google'; }),
         ]),
         shelf,

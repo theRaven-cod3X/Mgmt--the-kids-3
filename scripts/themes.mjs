@@ -9,6 +9,7 @@
 // Run `node scripts/themes.mjs` after a colour change; `--check` fails when a written file is out of date.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { christmasLands } from './lands.mjs';
 
 /** @typedef {[number, number, number, number]} RGBA */
 /** @typedef {'text' | 'line' | 'shadow' | 'var' | 'bg'} Kind */
@@ -304,7 +305,8 @@ const PINE_SHELL = `
 /* By hand: the top bar in pine. */
 body.vn-xmas { --vn-marble: #0E2A1D; --vn-sand: #1C4430; --vn-paper: #143524; --vn-ink: #F4F1E6; --vn-soft: #CFE3D6; --vn-sea: #9AD9B4; --vn-gold: #F3B552; --vn-busy: #F3B552; }
 body.vn-xmas .vn-xmas-toggle { background: #B3261E; border-color: #F4F1E6; box-shadow: 0 3px 0 #F4F1E6; }
-${festive({ root: 'body.vn-xmas', wave: '.vn-wave', brand: '.vn-brand', calm: 'body.vn-larger' })}`;
+${festive({ root: 'body.vn-xmas', wave: '.vn-wave', brand: '.vn-brand', calm: 'body.vn-larger' })}
+${christmasLands(['.vn-xmas{}', '.vn-xmas {}'])}`;
 const PINE_HAND_IO = `
 /* By hand: the page's pine sky. */
 body.vn-xmas { --deep: #0E2A1D; color-scheme: dark; background-color: #0E2A1D; }
@@ -346,7 +348,8 @@ const PINE_HAND_GOL = `
   animation: xmas-twinkle 1.6s ease-in-out infinite alternate; }
 :root.calm[data-xmas] .page > .top::after { animation: none; }
 @media (prefers-reduced-motion: reduce) { :root[data-xmas] .page > .top::after { animation: none; } }
-${festive({ root: ':root[data-theme="night"][data-xmas]', wave: 'body .wave:not(.bottom)', brand: '.top .brand', calm: ':root.calm' })}`;
+${festive({ root: ':root[data-theme="night"][data-xmas]', wave: 'body .wave:not(.bottom)', brand: '.top .brand', calm: ':root.calm' })}
+${christmasLands([':root[data-theme="night"][data-xmas] {}'])}`;
 const GOL = readdirSync(fileURLToPath(new URL('../public', import.meta.url))).filter((f) => f.endsWith('.css') && f !== 'christmas.css').sort();
 
 const CROSSROADS = ['crossroads.css', 'journey.css', 'music.css', 'heroes.css', 'family.css', 'map.css', 'arcade.css', 'artists.css', 'pip-help.css'];

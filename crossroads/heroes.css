@@ -182,3 +182,37 @@ body.h-gallery, body.h-reader {
   }
   @keyframes h-turn { from { opacity: .67; transform: translateX(var(--edge)); } }
 }
+
+/* ---------- A wall of square portraits (Pip's lands, shell.css) ---------- */
+body.rv.rv[data-page="heroes"] .h-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+body.rv.rv[data-page="heroes"] .h-grid > li { margin: 0; width: auto; max-width: none; }
+body.rv.rv[data-page="heroes"] .h-card { display: flex; flex-direction: column; align-items: flex-start; height: 100%; box-sizing: border-box; padding: 0 0 14px; border: 0; border-radius: 0; background: var(--pl-raise); box-shadow: none; clip-path: var(--pl-steps); text-align: start; }
+body.rv.rv[data-page="heroes"] .h-card > svg { padding: 14px 0; box-sizing: border-box; background: var(--pl-well); margin: 0 0 12px; width: 100%; max-width: none; height: 132px; }
+body.rv.rv[data-page="heroes"] .h-card > :is(b, small, .h-state) { padding-inline: 14px; }
+body.rv.rv[data-page="heroes"] .h-card .h-state { margin-top: auto; padding-top: 8px; color: var(--pl-hue); }
+body.rv.rv[data-page="heroes"] .h-arrow { display: none; }
+@media (min-width: 900px) {
+  body.rv.rv[data-page="heroes"] .h-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  body.rv.rv[data-page="heroes"] .h-card > svg { height: 200px; }
+}
+body.rv.rv[data-page="heroes"].h-gallery .h-grid > li:first-child { grid-column: 1 / -1; }
+body.rv.rv[data-page="heroes"].h-gallery .h-grid > li:first-child svg { height: 180px; }
+@media (min-width: 900px) {
+  body.rv.rv[data-page="heroes"].h-gallery .h-grid > li:first-child { grid-column: span 2; }
+  body.rv.rv[data-page="heroes"].h-gallery .h-grid > li:first-child svg { height: 200px; }
+}
+
+/* ---------- One dedication: the emblem hangs in the night sky (Pip's lands, shell.css) ---------- */
+body.rv.rv[data-page="dedication"] .h-profile { display: block; width: 100%; margin-inline: 0; }
+body.rv.rv[data-page="dedication"] .h-top { text-align: center; }
+body.rv.rv[data-page="dedication"] h1 { font-size: clamp(2.8rem, 12vw, 5.4rem); }
+body.rv.rv[data-page="dedication"] .h-stars { display: none; }
+body.rv.rv[data-page="dedication"] .h-stage { display: block; width: 100vw; margin: 12px calc(50% - 50vw) 0; border: 0; border-radius: 0; box-shadow: none; padding: 10px 0 18px; box-sizing: border-box; text-align: center; background: linear-gradient(90deg, #0000001c 1px, transparent 1px) 50% 100% / var(--pl-sq) var(--pl-sq), linear-gradient(#0000001c 1px, transparent 1px) 50% 100% / var(--pl-sq) var(--pl-sq), var(--pl-land) 0 100% / calc(288 * var(--pl-sq)) calc(64 * var(--pl-sq)) repeat-x; image-rendering: pixelated; background-position: 50% 100%; padding-bottom: 96px; }
+body.rv.rv[data-page="dedication"] .h-stage svg { display: block; width: 250px; height: 250px; margin: 0 auto; background: none; }
+body.rv.rv[data-page="dedication"] .h-stage figcaption { position: static; width: auto; max-width: 34ch; margin: 26px auto 0; background: none; margin-top: 4px; color: var(--pl-word); }
+body.rv.rv[data-page="dedication"] .h-dedication { border: 0; border-radius: 0; background: none; box-shadow: none; padding: 20px 0; max-width: 60ch; margin-inline: auto; }
+body.rv.rv[data-page="dedication"] .h-dedication p { font-size: 1.2rem; line-height: 1.55; }
+body.rv.rv[data-page="dedication"] .h-bar a { border: 0; border-radius: 0; clip-path: var(--pl-steps); box-shadow: none; background: var(--pl-raise); }
+body.rv.rv[data-page="dedication"] .h-bar .h-next { background: var(--pl-go); color: var(--pl-deep); }
+body.rv.rv[data-page="dedication"] :is(.h-profile, .h-stage) { max-width: none; }
+@media (max-width: 960px) and (max-height: 480px) { body.rv.rv[data-page="dedication"] h1 { font-size: 2.4rem; } }

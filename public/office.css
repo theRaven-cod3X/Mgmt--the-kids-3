@@ -176,3 +176,10 @@ nav.office-home { min-width: 0; gap: 4px 18px; }
 @media (min-width: 45rem) and (min-height: 42rem) {
   :is(#app-sign-in,#sso).office { padding-top: clamp(32px,9vh,115px); }
 }
+
+/* The title in the temple's sky (Pip's lands, lands.css) */
+body[data-place] .office-head:has(.pl-land) .office-purse { display: block; margin-inline: auto; }
+/* On a computer the land runs the whole width, so the entry stands under it instead of beside it. */
+body[data-place] #office .office-entry { grid-template-columns: minmax(0, 1fr); }
+body[data-place] #office .office-signin { width: 100%; max-width: 40rem; margin-inline: auto; box-sizing: border-box; }
+@media (min-width: 900px) { body[data-place] #office .office-head .soft { max-width: 46ch; margin-inline: auto; text-align: center; } }

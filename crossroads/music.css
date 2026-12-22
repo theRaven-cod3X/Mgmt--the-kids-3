@@ -179,3 +179,22 @@
 .m-tap .m-actions button:not(#tap-start) { background: var(--sky); border-color: #E39B1C; color: var(--ink); }
 .m-tap .m-actions button:not(#tap-start)[aria-pressed="true"] { background: #E39B1C; border-color: #FFD27A; color: #1E2344; }
 .music .j-foot p.soft { grid-column: 1 / -1; }
+
+/* ---------- Heart and Soul (Pip's lands, shell.css) ---------- */
+body.rv.rv[data-page="music"] .m-heart { display: block; }
+body.rv.rv[data-page="music"] .m-heart > :is(svg, img, .m-heart-art), body.rv.rv[data-page="music"] .m-step { display: none; }
+body.rv.rv[data-page="music"] .m-heart h1 { font-size: clamp(2.9rem, 13vw, 5.4rem); text-align: center; }
+body.rv.rv[data-page="music"] .m-hello { max-width: 46ch; font-size: 1.1rem; color: var(--pl-quiet); margin: 16px 0 4px; margin-block: 4px 10px; }
+body.rv.rv[data-page="music"] .m-console { border: 0; border-radius: 0; background: none; box-shadow: none; padding: 8px 0 0; }
+body.rv.rv[data-page="music"] .m-console .m-kicker { text-align: start; }
+body.rv.rv[data-page="music"] .m-grid { border: 0; border-radius: 0; background: var(--pl-well); clip-path: var(--pl-steps); padding: 12px; }
+body.rv.rv[data-page="music"] .m-grid span { border-radius: 0; background: var(--pl-raise); }
+body.rv.rv[data-page="music"] .m-grid span.on { background: #FF5F7E; }
+body.rv.rv[data-page="music"] .m-library > :is(ol, ul, div) > *, body.rv.rv[data-page="music"] .m-library li > * { border-radius: 0; }
+body.rv.rv[data-page="music"] .m-list button { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 12px; border: 0; background: var(--pl-dots) 0 100% / 100% 4px no-repeat; padding: 16px 0 20px; text-align: start; color: var(--pl-word); }
+body.rv.rv[data-page="music"] .m-list button > :is(b, small) { grid-column: 2; text-align: start; width: auto; max-width: none; }
+body.rv.rv[data-page="music"] .m-list button::before { grid-row: 1 / span 2; font-size: 1.5rem; }
+body.rv.rv[data-page="music"] .m-list b { font-size: 1.15rem; }
+body.rv.rv[data-page="music"] .m-list [aria-current] b { color: var(--pl-hue); }
+body.rv.rv[data-page="music"] .m-bar button { border-radius: 0; clip-path: var(--pl-steps); border: 0; box-shadow: none; }
+body.rv.rv[data-page="music"] .m-invite { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); }

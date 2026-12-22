@@ -1,0 +1,83 @@
+/* ---------- Pip's lands: the look every page shares ----------
+   Each page names its place with data-place on <body>, and the place gives it a land drawn in squares of the Game of
+   Life and its own colours. Everything is cut from the same squares: stepped corners, dotted rules, a dark dock.
+   Edit scripts/lands.css (and tools/lands.py for the pictures), then run node scripts/lands.mjs. */
+[data-place] {
+  --pl-sq: 5px; --pl-step: 4px; --pl-pad: clamp(16px, 4.5vw, 56px);
+  --pl-steps: polygon(0 calc(2*var(--pl-step)), var(--pl-step) calc(2*var(--pl-step)), var(--pl-step) var(--pl-step), calc(2*var(--pl-step)) var(--pl-step), calc(2*var(--pl-step)) 0, calc(100% - 2*var(--pl-step)) 0, calc(100% - 2*var(--pl-step)) var(--pl-step), calc(100% - var(--pl-step)) var(--pl-step), calc(100% - var(--pl-step)) calc(2*var(--pl-step)), 100% calc(2*var(--pl-step)), 100% calc(100% - 2*var(--pl-step)), calc(100% - var(--pl-step)) calc(100% - 2*var(--pl-step)), calc(100% - var(--pl-step)) calc(100% - var(--pl-step)), calc(100% - 2*var(--pl-step)) calc(100% - var(--pl-step)), calc(100% - 2*var(--pl-step)) 100%, calc(2*var(--pl-step)) 100%, calc(2*var(--pl-step)) calc(100% - var(--pl-step)), var(--pl-step) calc(100% - var(--pl-step)), var(--pl-step) calc(100% - 2*var(--pl-step)), 0 calc(100% - 2*var(--pl-step)));
+  --pl-dots: repeating-linear-gradient(90deg, var(--pl-rule) 0 4px, transparent 4px 10px);
+  --pl-squares: linear-gradient(90deg, var(--pl-grid) 1px, transparent 1px) 50% 100% / var(--pl-sq) var(--pl-sq), linear-gradient(var(--pl-grid) 1px, transparent 1px) 50% 100% / var(--pl-sq) var(--pl-sq), var(--pl-land) 50% 100% / calc(288 * var(--pl-sq)) calc(64 * var(--pl-sq)) repeat-x;
+  /* The same in every place: mint is the way on, gold is where you are. */
+  --pl-go: #79E8BE; --pl-go-lit: #93F3CF; --pl-go-edge: #2F9C79; --pl-here: #FFCC73; --pl-deep: #14173A; --pl-dock-word: #F6EFFF;
+}
+@media (min-width: 900px) { [data-place] { --pl-sq: 7px; --pl-step: 5px; } }
+/* A short phone, held either way: a smaller land, so the first action stays above the dock. */
+@media (max-width: 639px) and (max-height: 700px), (max-width: 960px) and (max-height: 480px) { [data-place] { --pl-sq: 2.4px; } }
+html:has(> body[data-place]) { overflow-x: clip; background: none; }
+BODY { overflow-x: clip; background: var(--pl-back, var(--pl-ground)); color: var(--pl-word); }
+
+/* The land lies behind the page: its ground is the page's ground, and its sky goes on up behind the title. */
+.pl-land { position: relative; width: 100vw; height: calc(var(--pl-rows) * var(--pl-sq)); margin-inline: calc(50% - 50vw); pointer-events: none; }
+.pl-land::before { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: calc(64 * var(--pl-sq)); background: var(--pl-squares); image-rendering: pixelated; }
+.pl-land::after { content: ""; position: absolute; z-index: -1; inset: auto 0 calc(64 * var(--pl-sq) - 1px); height: 1400px; background: var(--pl-sky); }
+.pl-thumb { display: block; flex: none; width: 74px; height: 74px; background: var(--pl-land) 50% 100% / calc(288 * 2.6px) calc(64 * 2.6px); image-rendering: pixelated; clip-path: var(--pl-steps); }
+BODY :is(.j-page, main, .page, .frame, header):has(.pl-land) { overflow: visible; }
+BODY h1:has(+ .pl-land), BODY :has(+ .pl-land) h1, BODY .codes-head h1:has(+ .pl-land) { width: 100%; max-width: none; margin: 6px 0 0; color: var(--pl-word); font-size: clamp(2.6rem, 11.5vw, 5.4rem); line-height: 1; text-align: center; text-wrap: balance; overflow-wrap: break-word; }
+BODY h1:has(+ .pl-land):is(LANGS), BODY :has(+ .pl-land) h1:is(LANGS) { font-size: clamp(2.05rem, 9vw, 4rem); line-height: 1.15; }
+/* A phone on its side: a title on one line, so the land and the first action are seen too. */
+@media (max-width: 960px) and (max-height: 480px) { BODY h1:has(+ .pl-land), BODY :has(+ .pl-land) h1, BODY .codes-head h1:has(+ .pl-land) { font-size: clamp(1.9rem, 5vw, 2.6rem); } }
+
+/* The way on, and everything else you can press */
+BODY :is(.btn.go, .go-on, .btn.primary, .entrance-go, .h-start) { min-height: 56px; box-sizing: border-box; padding: 10px 22px 14px; border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-go); color: var(--pl-deep); box-shadow: inset 0 -5px 0 var(--pl-go-edge); font: 850 1.08rem/1.2 Nunito, ui-rounded, system-ui, sans-serif; text-decoration: none; }
+BODY :is(.btn.go, .go-on, .btn.primary, .entrance-go, .h-start):hover { background: var(--pl-go-lit); }
+BODY :is(.btn:not(.go, .primary), .toy-stop, .quiet-link) { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-btn, var(--pl-raise)); color: var(--pl-word); box-shadow: var(--pl-btn-edge, none); }
+BODY :is(.btn:not(.go, .primary, .cancel, .clay, .quit, .next, [aria-pressed="true"]), .toy-stop, .quiet-link):hover { background: color-mix(in srgb, var(--pl-btn, var(--pl-raise)) 82%, var(--pl-hue)); }
+/* A button on a raised panel would vanish into it: there it takes another surface and a lower edge. */
+BODY :is(.card, .panel, .p-box, .option, .goal, .welcome, .toy-guide, #pip-riddle, .ticket-join, .ticket-message, .pp-hero, .pp-section, .pp-game, .guardian, .pass) { --pl-btn: var(--pl-press); --pl-btn-edge: inset 0 -4px 0 var(--pl-rule); }
+BODY :is(.btn.cancel, .btn.clay, .btn.quit) { background: #A8324A; color: #FFF; }
+BODY .btn[aria-pressed="true"] { background: var(--pl-here); color: var(--pl-deep); }
+/* The way on in the game's bottom bar is green in every look: its tip calls it the green arrow. */
+BODY .btn.arrow.next:not(.locked) { background: #1F7A45; color: #FFF; }
+/* The stepped edge would cut an outer ring, so the ring sits inside, light or dark after its button. */
+BODY :is(.btn, .toy-stop, .quiet-link, .go-on, .entrance-go, .h-start):focus-visible { outline: 3px solid currentColor; outline-offset: -7px; }
+
+BODY :is(.h-kicker, .m-kicker, .kicker) { display: block; color: var(--pl-hue); text-align: center; }
+BODY :is(.lead, .says, .shop-lead, .a-intro) { max-width: 46ch; color: var(--pl-quiet); font-size: 1.1rem; font-style: normal; line-height: 1.5; text-wrap: pretty; }
+BODY :is(.season, .now-strip p, .vn-note) { color: var(--pl-quiet); }
+@media (min-width: 900px) { BODY:has(.pl-land) :is(.lead, .says, .shop-lead, .a-intro, .m-hello, .entrance) { margin-inline: auto; text-align: center; } BODY:has(.pl-land) .h-start { display: flex; width: max-content; margin-inline: auto; } }
+BODY .h-stars { display: none; }
+BODY :is(.h-top, .j-top, .library-head, .codes-head, .office-head, .shop-hello, .home-words, .hero-copy):has(.pl-land) { display: block; width: 100%; max-width: none; }
+/* Small doors and quiet panels: a raised piece of the ground, without an edge */
+BODY :is(.h-also a, .m-also a, .a-listen-way a, .j-contents a, .j-talk a, .vn-credits-open, .m-recent-card, .guardian) { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); box-shadow: none; }
+BODY .guardian { background: var(--pl-well); }
+BODY :is(.h-also a, .m-also a, .a-listen-way a, .j-contents a, .j-talk a, .vn-credits-open, .m-recent-card):focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+
+/* Everything else the pages cut in steps: the ring is drawn inside, where the cut cannot take it away. */
+BODY :is(#board, #book-language, #give-heart, #switch-group, #help, #build button, .btn, .choice button, .heart-actions button, .group-choice button, .h-bar a, .m-bar button, .m-invite, .h-card, .book.pets, .z-card, .next-choice, .pip-help-ship, .theme, .w-tabs a, .place-card, .tiles > a, summary):focus-visible,
+BODY .way-filter label:has(:focus-visible) { outline: 3px solid currentColor; outline-offset: -6px; }
+
+/* The dock: dark in every look, gold where you are */
+BODY .pip-sites.pip-sites { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-well); box-shadow: none; }
+BODY .pip-sites.pip-sites a { color: var(--pl-word); } BODY .pip-sites.pip-sites a svg { stroke: var(--pl-hue); }
+BODY :is(.vn-stopbar.vn-stopbar, .pip-sites.pip-sites) a[aria-current] { border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-here); color: var(--pl-deep); }
+BODY .pip-sites.pip-sites a[aria-current] svg { stroke: var(--pl-deep); }
+BODY :is(.vn-stopbar, .pip-sites, .vn-hud) :is(a, button):focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+@media (max-width: 639px) {
+  BODY .pip-sites.pip-sites:not([data-edition] *) { inset: auto 8px calc(8px + env(safe-area-inset-bottom)); width: auto; padding: 5px; background: var(--pl-dock); }
+  BODY .pip-sites.pip-sites a:not([aria-current]) { color: var(--pl-dock-word); } BODY .pip-sites.pip-sites a:not([aria-current]) svg { stroke: var(--pl-go); }
+}
+BODY :is(.foot, .j-foot, .codes-foot, .demo-foot, #foot) { border: 0; background: var(--pl-dots) 0 0 / 100% 4px no-repeat; color: var(--pl-quiet); }
+
+/* One opening for each page: the sky, then the land rises, then the title, then the words. */
+@media (prefers-reduced-motion: no-preference) {
+  CALM .pl-land::after { animation: pl-fade .6s ease-out backwards; }
+  CALM .pl-land::before { animation: pl-rise .6s .08s cubic-bezier(.2, .8, .2, 1) backwards; }
+  CALM h1:has(+ .pl-land), CALM :has(+ .pl-land) h1 { animation: pl-in .6s .2s cubic-bezier(.2, .8, .2, 1) backwards; }
+  CALM .pl-land ~ * { animation: pl-in .6s .3s cubic-bezier(.2, .8, .2, 1) backwards; }
+  CALM :is(.pl-land, :has(> .pl-land), :has(+ .pl-land):not(h1)) { animation: none; }
+  @keyframes pl-fade { from { opacity: 0; } }
+  @keyframes pl-rise { from { opacity: 0; translate: 0 190px; } }
+  @keyframes pl-in { from { opacity: 0; translate: 0 22px; } }
+}
+@media (forced-colors: active) { html:has(> body[data-place]), BODY { background: Canvas; } BODY :is(.btn, .toy-stop, .pip-sites.pip-sites a[aria-current]) { clip-path: none; border: 2px solid ButtonText; } }
+@media print { .pl-land { display: none; } }

@@ -7,7 +7,6 @@ import { roadmapUrl } from './views.js';
 import { SEATS, RULES } from './governance.js';
 import { api } from './api.js';
 import { createDeskAuth, hasMetaMask } from './chamber-auth.js';
-import { panorama } from './chamber-art.js';
 import { el, link, go, icon, button, panel, title, hint, date, role, pill, choices, field } from './chamber-ui.js';
 import { calendar, senateRoom, chairRoom, motionRoom } from './chamber-rooms.js';
 
@@ -165,17 +164,21 @@ function roadmap() {
   a.rel = 'noreferrer';
   return a;
 }
+/** The land under the title, a picture for the eyes only. */
+function land() {
+  const land = el('div','pl-land');
+  land.setAttribute('aria-hidden','true');
+  return land;
+}
 /** @param {boolean} gate */
 function hero(gate) {
   const copy = el('div','hero-copy',el('div','eyebrow',icon('star'),t('DAO chamber')),
-    el('h1','',t('A seat for every field.')),hint('Explore the 27 seats, follow proposals and choose who represents you.'));
+    el('h1','',t('A seat for every field.')),land(),hint('Explore the 27 seats, follow proposals and choose who represents you.'));
   if (gate) {
     adult.replaceChildren(t('I am 18 or older'),icon('arrow'));
     copy.append(el('div','row',adult,link('./'+suffix,'btn glass',t('Home'))),el('small','',t('Adults only. Your age is not saved.')));
   } else copy.append(el('div','row',go('senate','The Senate','primary'),go('motions','Motions','glass')));
-  const scene = el('div','scene');
-  scene.innerHTML = panorama(); // Only the local, fixed illustration.
-  return el('section','hero',scene,copy);
+  return el('section','hero',copy);
 }
 /** @param {Desk|null} d */
 function tour(d) {
