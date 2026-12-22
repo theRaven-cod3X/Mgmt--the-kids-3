@@ -231,6 +231,10 @@ async function check(browser, width, height) {
   assert.equal(await fact.textContent(), '');
   await page.locator('#pip-puzzle').press('Enter');
   assert.match(await page.locator('#goal-title:focus').innerText(), /^Station 06/);
+  if (width >= 1024) {
+    const [goal, list] = [await page.locator('#goal').boundingBox(), await page.locator('#stations').boundingBox()];
+    assert.ok(goal.x >= list.x + list.width && goal.y < list.y + list.height, 'the puzzle stands beside its stations on a wide screen');
+  }
   assert.ok(await page.locator('#next-puzzle').isHidden());
   await page.locator('#clear').press('Enter');
   for (const i of [0, 1, 16]) await squares.nth(i).press('Space');

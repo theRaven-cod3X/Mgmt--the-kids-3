@@ -38,8 +38,9 @@ export async function round(node, set, { dir, me, sign }, item, stake) {
     throw new Error('Use an isolated private relay.');
   }
   const state = node.status();
-  const delay = state.staking.at + INTERVAL - Date.now();
-  if (delay > 0) await wait(delay);
+  // A timer may end up to a millisecond early, and the protocol refuses a block that is even that much too soon.
+  const next = state.staking.at + INTERVAL;
+  while (Date.now() < next) await wait(next - Date.now());
   const members = active(set, state, Date.now());
   const requester = item === null && process.env.PIP_LIFE_LEADER || members.nodes[0].operator;
   if (![me, requester].every(id => members.nodes.some(n => n.operator === id))) throw new Error('Inactive operator.');
