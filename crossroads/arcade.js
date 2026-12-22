@@ -1,41 +1,69 @@
 import { byId as $, move, svg } from './launchpad.js';
 import { finalCheck } from './alignment.js';
 import { createRun } from './meteor-run.js';
+import { homecoming, openDoors } from './homecoming.js';
 
 // The only way out of the round is the player's chosen link or Back to Mars.
 // It never consults a URL fragment, a profile, a score table or a remote service.
-/** @param {number} index @param {string} place @param {string} href @param {boolean} still @param {() => void} back
- * @param {(step: 3 | 4) => void} markStage */
-export function playRound(index, place, href, still, back, markStage) {
+/** @param {{index: number, place: string, href: string, still: boolean, back: () => void, markStage: (step: 3 | 4) => void,
+ * age: string, doors: import('./homecoming.js').Doors, topic: boolean, menu: () => void}} flight */
+export function playRound({index, place, href, still, back, markStage, age, doors, topic, menu}) {
   const box=/** @type {HTMLDialogElement} */ ($('arcade'));
   const controls=new AbortController(), options={signal:controls.signal};
   const sky=$('screen'), field=$('course'), rocks=$('rocks'), ship=$('runner'), hearts=$('lives');
-  const pip=$('survivor'), puff=$('bonk'), ground=$('meadow-scene'), earth=$('blue');
-  const sunset=$('sunset'), dust=$('stardust');
+  const puff=$('bonk'), earth=$('blue'), presents=$('presents'), exhaust=$('exhaust');
+  const night=$('sunset'), dust=$('stardust'), near=$('stardust-near'), home=$('homecoming');
   const pause=$('pause'), steady=$('steady'), lanes=$('lanes'), again=$('again');
   const flap=$('flap'), callout=$('callout'), radio=$('radio');
   const go=/** @type {HTMLAnchorElement} */ ($('open-stop'));
   go.href=href;
-  const width=Math.min(720, Math.max(335, Math.round(innerWidth*.94)));
-  field.setAttribute('viewBox', '0 0 '+width+' 400');
-  sky.style.aspectRatio=String(width/400);
-  sky.style.setProperty('--ratio',String(width/400));
-  dust.replaceChildren(...Array.from({length:95},(_,i) => svg('circle',{
-    cx:(i*137.1)%width, cy:(i*i*31+12)%400, r:1+i%3*.44, fill:i%3===0?'#FFE8AE':'#C3DEFF', opacity:.3+i%5*.12
-  })));
+  // The sky takes the shape of the room it is given: tall on a phone, wide on a computer. The course stays the same.
+  let width=720;
+  function measure() {
+    const room=sky.parentElement===box ? Math.max(200, innerHeight-roomForWords()) : 400;
+    width=Math.round(Math.min(860,Math.max(300,400*box.clientWidth/room)));
+    field.setAttribute('viewBox', '0 0 '+width+' 400');
+    sky.style.setProperty('--ratio',String(width/400));
+    dust.replaceChildren(...Array.from({length:Math.round(width/7)},(_,i) => svg('circle',{
+      cx:(i*137.1)%(width+90), cy:(i*i*31+12)%400, r:1+i%3*.44, fill:i%3===0?'#FFE8AE':'#C3DEFF', opacity:.3+i%5*.12
+    })));
+    // Nearer stars pass by faster, twice over so the sky never runs out.
+    near.replaceChildren(...Array.from({length:Math.round(width/22)},(_,i) => {
+      const cx=(i*89.7+31)%width, cy=(i*i*47+60)%400;
+      return svg('path',{d:`M${cx} ${cy}h${6+i%4*4}m${width-6-i%4*4} 0h${6+i%4*4}`,stroke:i%2?'#9FB8FF':'#FFE8AE','stroke-width':1.6,'stroke-linecap':'round',opacity:.34});
+    }));
+  }
+  /** Everything in the cockpit except the sky, as it is laid out now. */
+  function roomForWords() {
+    if (matchMedia('(max-height:485px) and (orientation:landscape)').matches) return $('mission').closest('header')?.offsetHeight ?? 60;
+    const style=getComputedStyle(box);
+    let used=parseFloat(style.paddingTop)+parseFloat(style.paddingBottom);
+    for (const el of box.children) if (el instanceof HTMLElement && el!==sky && el.offsetHeight) {
+      const at=getComputedStyle(el);
+      used+=el.offsetHeight+(parseFloat(at.marginTop)||0)+(parseFloat(at.marginBottom)||0);
+    }
+    return used;
+  }
   hearts.replaceChildren(...Array.from({length:3},()=>document.createElement('i')));
   /** @type {Map<string,SVGElement>} */
   const art=new Map();
-  let run=createRun(index,width), frame=0, last=0, assisted=still;
+  /** @type {{el: SVGElement, x: number, y: number, at: number}[]} */
+  let puffs=[];
+  let run=createRun(index,width), frame=0, last=0, assisted=still, clock=0, won=false;
   /** @type {'ready' | 'paused' | 'running' | 'ending' | 'done'} */
   let mode='ready';
 
   function score() {
-    const {lives,passed,total}=run.state;
+    const {lives,passed,total,caught}=run.state;
     [...hearts.children].forEach((el,i)=>el.classList.toggle('lost',i>=lives));
     hearts.setAttribute('aria-label',lives+' of 3 hearts left');
     $('passed').textContent=passed+' / '+total;
     $('passed').setAttribute('aria-label',passed+' of '+total+' meteor groups passed');
+    if ($('caught').textContent!=='🎁 '+caught) {
+      $('caught').textContent='🎁 '+caught;
+      if (caught && !assisted) $('caught').animate([{scale:1},{scale:1.15},{scale:1}],{duration:320});
+    }
+    $('caught').setAttribute('aria-label','Presents on board: '+caught);
   }
 
   function draw() {
@@ -52,6 +80,15 @@ export function playRound(index, place, href, still, back, markStage) {
       }
       move(node,`translate(${rock.x} ${rock.y}) rotate(${rock.x*.32}) scale(${rock.r/40})`);
     }
+    presents.replaceChildren(...s.gifts.map(gift=>svg('use',{href:'#parcel',
+      transform:`translate(${gift.x} ${gift.y+Math.sin(clock*3+gift.id)*4}) rotate(${Math.sin(clock*2+gift.id)*9}) scale(.8)`})));
+    puffs=puffs.filter(p=>{
+      const age=(clock-p.at)/.6;
+      if (age>=1) { p.el.remove(); return false; }
+      move(p.el,`translate(${p.x-age*46} ${p.y+age*14}) scale(${.4+age})`);
+      p.el.style.opacity=String(.75*(1-age));
+      return true;
+    });
     const hit=1.4-s.shield;
     $('shield').style.opacity=String(Math.min(1,s.shield*3));
     puff.style.opacity=String(Math.max(0,1-hit*2.7));
@@ -59,74 +96,78 @@ export function playRound(index, place, href, still, back, markStage) {
     move(ship,`translate(${s.x} ${s.y}) rotate(${86+s.vy*.12+Math.sin(hit*16)*Math.max(0,1-2*hit)*27})`);
     move(earth,`translate(${width-88+s.progress*28} ${123-s.progress*21}) scale(${.37+s.progress*.52})`);
     move(dust,`translate(${-s.progress*72} 0)`);
+    move(near,`translate(${-(clock*46)%width} 0)`);
   }
 
   function finish() {
     mode='done';
+    box.classList.remove('homing');
+    box.classList.add('landed');
+    openDoors(doors,place,age,topic);
+    again.hidden=$('replay').hidden=$('quiz').hidden=$('return').hidden=false;
+    radio.textContent=won?'You guided the Nikolai Tesla home. Pip says thank you!':'Boing! A very bumpy landing. Pip is safe!';
+    if (box.open) { $('home-title').focus({preventScroll:true}); home.scrollIntoView({block:'start'}); }
+  }
+  // Every flight ends in the same snowdrift, with the same welcome. Hearts change only how the rocket gets there.
+  function touchdown() {
+    mode='ending';
     markStage(4);
     $('mission').textContent='4 of 4 · Landed';
-    $('game-title').textContent='Welcome to Earth!';
-    box.classList.add('landed');
-    again.hidden=false;
-    const won=run.state.status==='won';
-    radio.textContent=won?'You guided the Nikolai Tesla home. Pip says thank you!':'Boing! A very bumpy landing. Pip is safe!';
-    if (box.open && document.activeElement!==$('return')) go.focus();
+    box.classList.remove('landed');
+    box.classList.add('homing');
+    go.hidden=again.hidden=$('replay').hidden=$('quiz').hidden=true;
+    $('return').hidden=true;
+    radio.textContent='';
+    homecoming({still:assisted, caught:run.state.caught, signal:controls.signal, landed:finish});
   }
-  function checkIn() {
+  // Earth comes up fast. A clean run dives in; with the last heart gone the rocket tumbles.
+  function descend() {
     mode='ending';
     pause.hidden=steady.hidden=flap.hidden=lanes.hidden=true;
-    finalCheck(index<2,run.state.status==='crashed',controls.signal,descend);
-  }
-
-  // With the last heart gone Pip steers for a soft hill. He spirals, bounces twice
-  // and springs out waving. A clean run gets a gentle glide to the same meadow.
-  function descend() {
-    const {x,y,status}=run.state, bumpy=status==='crashed';
-    radio.textContent=bumpy?'Pip spots a soft hill. “Hold on to your antennae!”':'Earth ahead! Pip is coming in to land.';
-    go.textContent='Open '+place;
+    won=run.state.status==='won';
+    if (assisted) { touchdown(); return; }
+    const {x,y}=run.state, start=performance.now();
+    const from={x:width-88+run.state.progress*28, y:123-run.state.progress*21, k:.37+run.state.progress*.52};
+    radio.textContent=won?'Earth ahead! Pip is coming in to land.':'Pip spots a soft hill. “Hold on to your antennae!”';
     $('shield').style.opacity='0';
-    ground.style.opacity='1';
-    const start=performance.now();
-    function land(/** @type {number} */ now) {
-      const t=assisted?1:Math.min(1,Math.max(0,(now-start)/(bumpy?2100:1450)));
-      const approach=Math.min(1,t/.68), drift=approach*(2-approach), end=width/2+38;
-      const spin=bumpy ? Math.sin(approach*4*Math.PI)*(1-approach)*32 : 0;
-      const bounce=bumpy ? Math.abs(Math.sin(Math.PI*2*Math.max(0,t-.68)/.32))*(1-t)*148 : 0;
-      const altitude=y+(288-y)*approach**2-Math.sin(approach*Math.PI)*Math.min(86,y*.56)-bounce;
-      const angle=85*(1-approach)+(bumpy?approach*720+spin+drift*29:0);
-      rocks.style.opacity=String(Math.max(0,1-t*4));
-      sunset.style.opacity=String(drift);
-      dust.style.opacity=String(1-.56*drift);
-      earth.style.opacity=String(1-drift);
-      move(earth,`translate(${width-88+run.state.progress*28} ${123-run.state.progress*21-240*drift}) scale(${.37+run.state.progress*.52+drift*1.1})`);
-      move(ground,`translate(${width/2} ${375+183*(1-drift)})`);
-      move(ship,`translate(${x+(end-x)*drift+spin} ${altitude}) rotate(${angle}) scale(${1+drift*.86})`);
-      puff.style.opacity=String(Math.max(0,1-Math.abs(t-.7)*7));
-      move(puff,`translate(${end} 328) scale(${1+t})`);
-      $('runner-jet').style.opacity=t>.57?'0':'1';
-      $('runner-pilot').style.opacity=t>.73?'0':'1';
-      const hop=Math.max(0,(t-.73)/.27);
-      pip.style.opacity=String(Math.min(1,hop*4));
-      move(pip,`translate(${end-107*hop} ${288-112*Math.sin(hop*Math.PI)}) scale(${.23+hop*.88}) rotate(${-14*hop})`);
-      move($('wave'),`rotate(${-35*Math.sin(hop*Math.PI*4)} 37 10)`);
-      if (t<1) frame=requestAnimationFrame(land);
-      else finish();
+    function dive(/** @type {number} */ now) {
+      const t=Math.min(1,Math.max(0,(now-start)/1300)), near=t*t*(3-2*t), k=from.k+near*near*5;
+      rocks.style.opacity=presents.style.opacity=exhaust.style.opacity=String(Math.max(0,1-t*3));
+      move(earth,`translate(${from.x+(width/2-from.x)*near} ${from.y+(260-from.y)*near}) scale(${k})`);
+      const wobble=won?0:Math.sin(t*Math.PI*5)*26*(1-t);
+      move(ship,`translate(${x+(width/2-x)*near} ${y+(236-y)*near+wobble}) rotate(${won?86+near*50:86+near*770}) scale(${1.1-near*.85})`);
+      night.style.opacity=String(Math.max(0,(t-.62)/.38));
+      ship.style.opacity=String(Math.min(1,(1-t)*4));
+      if (t<1) frame=requestAnimationFrame(dive);
+      else touchdown();
     }
-    land(start);
+    dive(start);
+  }
+  // The rocket slides in from the launch and hovers until the pilot's first tap.
+  function hover(/** @type {number} */ now) {
+    if (mode!=='ready') return;
+    const t=Math.min(1,Math.max(0,(now-last)/700)), s=run.state;
+    clock+=1/60;
+    move(near,`translate(${-(clock*46)%width} 0)`);
+    move(ship,`translate(${s.x-(1-t)**3*(s.x+60)} ${s.y+Math.sin(now/330)*6*t}) rotate(${86+Math.cos(now/330)*3})`);
+    frame=requestAnimationFrame(hover);
   }
 
   function advance(/** @type {number} */ now) {
-    const before=run.state.lives, cleared=run.state.passed;
-    run.step(Math.min(.075,Math.max(0,(now-last)/1000)));
+    const before=run.state.lives, cleared=run.state.passed, caught=run.state.caught;
+    const seconds=Math.min(.075,Math.max(0,(now-last)/1000));
+    clock+=seconds;
+    run.step(seconds);
     last=now;
     draw();
     const s=run.state;
-    if (s.lives!==before || s.passed!==cleared) score();
-    if (s.status!=='playing') { checkIn(); return; }
+    if (s.lives!==before || s.passed!==cleared || s.caught!==caught) score();
+    if (s.status!=='playing') { descend(); return; }
     if (s.lives!==before) radio.textContent=s.lives===2?'Bump! Two hearts left. Pip raises the shield.':'One heart left. Pip is still flying!';
     frame=requestAnimationFrame(advance);
   }
   function resume() {
+    cancelAnimationFrame(frame);
     mode='running';
     callout.hidden=true;
     steady.hidden=true;
@@ -149,6 +190,9 @@ export function playRound(index, place, href, still, back, markStage) {
     if (assisted || mode==='ending' || mode==='done') return;
     if (mode!=='running') resume();
     run.flap();
+    const el=svg('circle',{r:9}), {x,y}=run.state;
+    exhaust.append(el);
+    puffs.push({el,x:x-30,y,at:clock});
   }
 
   // A turn-based route gives each decision as text as well as a picture. No
@@ -167,11 +211,11 @@ export function playRound(index, place, href, still, back, markStage) {
     const s=run.state;
     const hit=high===obstacle();
     if (hit) s.lives--;
-    else s.passed++;
+    else { s.passed++; s.caught++; } // the clear path has the present on it
     score();
     if (!s.lives || s.passed===s.total) {
       s.status=s.lives?'won':'crashed';
-      checkIn();
+      descend();
       return;
     }
     move(ship,`translate(${s.x} ${high?102:298}) rotate(88)`);
@@ -179,27 +223,29 @@ export function playRound(index, place, href, still, back, markStage) {
   }
   function restart() {
     cancelAnimationFrame(frame);
-    run=createRun(index,width);
     mode='ready';
+    won=false;
     markStage(3);
     box.classList.toggle('flight-still',assisted);
+    box.classList.remove('landed','homing');
+    home.hidden=$('home-doors').hidden=true;
     $('mission').textContent='3 of 4 · Fly';
-    $('game-title').textContent='Flappy Rocket Bird';
-    box.classList.remove('landed');
-    art.clear(); rocks.replaceChildren();
-    rocks.style.opacity=$('runner-jet').style.opacity=$('runner-pilot').style.opacity='1';
-    dust.style.opacity=earth.style.opacity='1';
-    sunset.style.opacity=ground.style.opacity=pip.style.opacity=puff.style.opacity='0';
-    score();
-    draw();
-    pause.hidden=again.hidden=true;
+    art.clear(); rocks.replaceChildren(); presents.replaceChildren(); exhaust.replaceChildren(); puffs=[];
+    rocks.style.opacity=presents.style.opacity=exhaust.style.opacity=ship.style.opacity=dust.style.opacity=earth.style.opacity='1';
+    night.style.opacity=puff.style.opacity='0';
+    pause.hidden=again.hidden=$('replay').hidden=$('quiz').hidden=true;
     steady.hidden=flap.hidden=assisted;
     lanes.hidden=!assisted;
-    callout.hidden=false;
+    go.hidden=$('return').hidden=callout.hidden=false;
     callout.textContent='Tap to fly';
-    go.textContent='Skip to '+place;
-    radio.textContent='Tap or press Space to fly between meteors. Three hearts, three bumps.';
+    go.replaceChildren('Skip to ',place); // two pieces, so shell.js knows both in every language
+    radio.textContent='Tap or press Space to fly between the meteors. Catch the presents for Bonnie and her family!';
+    measure();
+    run=createRun(index,width);
+    score();
+    draw();
     if (assisted) turn();
+    else { last=performance.now(); frame=requestAnimationFrame(hover); }
     (assisted?$('up'):flap).focus();
   }
 
@@ -222,11 +268,19 @@ export function playRound(index, place, href, still, back, markStage) {
   box.addEventListener('cancel',e=>{ e.preventDefault(); back(); },options);
   $('return').addEventListener('click',back,options);
   again.addEventListener('click',restart,options);
+  $('replay').addEventListener('click',touchdown,options);
+  $('door-menu').addEventListener('click',menu,options);
+  $('quiz').addEventListener('click',()=>{
+    home.hidden=again.hidden=$('replay').hidden=$('quiz').hidden=true;
+    radio.textContent='';
+    finalCheck(index<2,controls.signal,()=>{ home.hidden=false; finish(); });
+  },options);
   box.showModal();
   restart();
   return () => {
     cancelAnimationFrame(frame);
     controls.abort();
+    home.hidden=true;
     box.close();
   };
 }

@@ -23,9 +23,19 @@ export const AIMS = {
   earth: { adults: ['https://gameoflife.digital/patron-earth.html', 'the patron of Earth'], seniors: ['https://gameoflife.digital/patron-earth.html?slow=1', 'the patron of Earth'] },
   shop: { adults: ['https://shop.gameoflife.digital', 'the bookshop'], seniors: ['https://shop.gameoflife.digital/?slow=1', 'the bookshop'] },
 };
+// Where each age can go after the landing: Conway's game first, then one more stop and the little games.
+// Children's and teenagers' doors stay on their own sites, which have no leaderboard; only the grown-ups' lead to the game's.
+/** @type {Record<string, import('./homecoming.js').Doors>} */
+export const DOORS = {
+  kids: { game: 'https://malign.me/#landed-0', second: ['Balanced Family', 'family.html#view-kids'], games: 'https://malign.me/#games-title' },
+  teens: { game: 'https://malign.tech/#landed-0', second: ['Twelve challenges', 'https://malign.tech/#stations-title'], games: 'https://malign.tech/#games-title' },
+  adults: { game: 'https://gameoflife.digital/#play', second: ['Leaderboard', 'https://gameoflife.digital/#leaderboard'], games: 'https://gameoflife.digital/#games' },
+  seniors: { game: 'https://gameoflife.digital/?slow=1#play', second: ['Leaderboard', 'https://gameoflife.digital/?slow=1#leaderboard'], games: 'https://gameoflife.digital/?slow=1#games' },
+};
 /** where each path leads now: its own place, or the page the view switch asked for @type {Record<string, [string, string]>} */
 const aim = Object.fromEntries(PATHS.map((p) => [p.key, [p.to, p.place]]));
 const reduced = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
+const COUNT = 5; // Pip counts down from five.
 const NEAR = 0.91; // Pip hovers just off Earth until a visitor helps him.
 const paths=$('paths'), landing=$('landing'), ask=$('crew-title');
 const play=$('play'), skip=/** @type {HTMLAnchorElement} */ ($('skip'));
@@ -132,7 +142,21 @@ function destination(index) {
 function game() {
   stop();
   const i=current;
-  stopRound=playRound(i, aim[PATHS[i].key][1], destination(i), calm() || PATHS[i].key==='seniors', cancel, markStage);
+  const p=PATHS[i], topic=Boolean(marsTopic(location.hash));
+  stopRound=playRound({index:i, place:aim[p.key][1], href:destination(i), still:calm() || p.key==='seniors', back:cancel, markStage,
+    age:p.key, doors:topic ? {...DOORS[p.key],game:destination(i)} : DOORS[p.key], topic, menu:()=>openMenu(p.key)});
+}
+// The site's own menu, in the age the pilot chose, so a young pilot never meets a grown-ups' door in it.
+/** @param {string} age */
+function openMenu(age) {
+  const show=()=>{
+    const open=[...document.querySelectorAll('.vn-more, .vn-explore')].find(el=>el instanceof HTMLElement && el.offsetParent);
+    if (open instanceof HTMLElement) open.click();
+  };
+  cancel();
+  if (location.hash==='#'+age) { show(); return; }
+  addEventListener('hashchange',()=>setTimeout(show),{once:true});
+  location.hash=age;
 }
 /** @param {number} index */
 function fly(index) {
@@ -147,20 +171,26 @@ function fly(index) {
   skip.href=href;
   stage(3);
   landing.style.setProperty('--route-tint',p.colour);
-  $('message').textContent='Flying to '+aim[p.key][1];
+  $('message').replaceChildren('Flying to ',aim[p.key][1]);
   pad.start(index);
   if (still) { game(); return; }
-  skip.focus();
+  // The launch happens at the top of the page: keep the rocket and its countdown in view.
+  skip.focus({preventScroll:true});
+  scrollTo({top:0,behavior:'instant'});
   // Even if animation frames stop, a normal trip has a real destination and
   // a bounded wait. An optional game, unlike the crossing, waits for input.
-  const begin=performance.now(), beat=485, countdown=playing?3*beat:0, trip=playing?760:600;
-  pad.count(playing?3:0);
+  let lifted=false;
+  const begin=performance.now(), beat=800, countdown=playing?COUNT*beat:0, trip=playing?1150:600;
+  pad.count(playing?COUNT:0);
   function step(/** @type {number} */ now) {
     if (generation!==id) return;
     const elapsed=Math.max(0,now-begin);
-    pad.count(Math.max(0,(countdown-elapsed)/beat));
+    const left=Math.max(0,(countdown-elapsed)/beat);
+    pad.count(left);
+    if (playing && !left && !lifted) { lifted=true; $('message').textContent='Lift-off!'; }
     const t=Math.max(0,Math.min(1,(elapsed-countdown)/trip));
-    pad.fly(index,playing?t*.46:t*NEAR);
+    if (left) pad.rumble(1-left/COUNT,elapsed);
+    else pad.fly(index,playing?.2+t*.62:t*NEAR);
     if (t<1) frame=requestAnimationFrame(step);
   }
   frame=requestAnimationFrame(step);

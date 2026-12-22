@@ -88,7 +88,7 @@ test('the same taps have identical results at different refresh rates', () => {
 });
 
 test('each of the four courses can be flown without losing a heart on phones and desktops', () => {
-  for (const width of [335, 390, 540, 720]) {
+  for (const width of [300, 390, 540, 860]) {
     const paths = new Set();
     for (let course = 0; course < 4; course++) {
       const game = createRun(course, width), s = game.state;
@@ -111,6 +111,8 @@ test('each of the four courses can be flown without losing a heart on phones and
       assert.equal(s.total, 7);
       assert.equal(s.progress, 1);
       assert.equal(s.lives, 3);
+      assert.ok(s.caught >= 4, 'following the openings catches most of the presents: ' + s.caught);
+      assert.ok(s.caught <= s.total);
       assert.ok(frames >= 15 * 60 && frames <= 19 * 60);
       const final = structuredClone(s);
       game.flap();
@@ -119,4 +121,19 @@ test('each of the four courses can be flown without losing a heart on phones and
     }
     assert.equal(paths.size, 4);
   }
+});
+
+test('a present is caught once, and missing every present still wins or loses on hearts alone', () => {
+  const game = createRun(0, 390), s = game.state;
+  assert.equal(s.caught, 0);
+  let before = 0, most = 0;
+  for (let frame = 0; frame < 60 * 18 && s.status === 'playing'; frame++) {
+    if (frame % 44 === 0) game.flap();
+    game.step(1 / 60);
+    assert.ok(s.caught === before || s.caught === before + 1);
+    most = Math.max(most, s.gifts.length);
+    before = s.caught;
+  }
+  assert.ok(s.caught > 0);
+  assert.ok(most <= 2, 'one or two presents in sight, never a shower');
 });

@@ -24,6 +24,8 @@
 <link rel="stylesheet" href="crossroads.css">
 <link rel="stylesheet" href="arcade.css">
 <link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="film-art.css">
+<link rel="stylesheet" href="homecoming.css">
 <link rel="stylesheet" href="cream.css">
 </head>
 <body class="rv vn-night" data-place="mars" data-page="io">
@@ -165,10 +167,10 @@
         </g>
       </g>
       <g id="countdown" opacity="0">
-        <circle r="39" fill="#121E46" stroke="#FFCF64" stroke-width="4"/>
-        <circle r="31" stroke="#FFCF64" stroke-dasharray="1 9" stroke-linecap="round" stroke-width="3"/>
-        <path d="M-14 37L-9 49 2 38" fill="#FFCF64"/>
-        <text id="count" fill="#FFF5D0" y="16" text-anchor="middle"></text>
+        <text id="count" text-anchor="middle" y="38"></text>
+        <g id="count-cells">
+          <path d="M-65 66h18v18h-18z"/><path d="M-37 66h18v18h-18z"/><path d="M-9 66h18v18H-9z"/><path d="M19 66h18v18H19z"/><path d="M47 66h18v18H47z"/>
+        </g>
       </g>
       <g id="sparks" color="#FFDF75">
         <use href="#glint" x="-14" y="-8"/><use href="#glint" x="9" y="12"/>
@@ -252,6 +254,7 @@
       <h2 id="game-title">Flappy Rocket Bird</h2>
     </div>
     <div id="lives" class="tw:flex tw:gap-1" role="img"></div>
+    <span id="caught" role="img"></span>
     <span id="passed" role="img"></span>
   </header>
   <div id="screen" class="tw:relative tw:mx-auto">
@@ -266,43 +269,21 @@
           <circle cx="-16" cy="21" r="5" fill="#743D5C"/>
         </g>
         <linearGradient id="dusk" x2="0" y2="1">
-          <stop stop-color="#293872"/><stop offset=".46" stop-color="#8665A3"/>
-          <stop offset=".83" stop-color="#FFB995"/><stop offset="1" stop-color="#FFF1A9"/>
+          <stop stop-color="#0A1130"/><stop offset=".6" stop-color="#223472"/><stop offset="1" stop-color="#6F86B5"/>
         </linearGradient>
-        <g id="cloud">
-          <path d="M-83 0Q-69-16-53-14Q-41-34-15-26Q3-63 30-45Q46-37 47-18Q68-23 82 0Z" fill="#FFD0B6"/>
-          <path d="M-11-25Q3-63 30-45Q43-38 46-23Q17-45 2-23Z" fill="#FFF6C8"/>
+        <g id="parcel">
+          <path d="M-16-9h32v24h-32z" fill="#FF6279" stroke="#2B1E4F" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M-19-13h38v9h-38z" fill="#FF8FA2" stroke="#2B1E4F" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M-3-13h6v28h-6z" fill="#FFE9B0"/>
+          <path d="M0-13q-14-13-13-2 2 4 13 2 11 2 13-2 1-11-13 2" fill="#FFE9B0" stroke="#2B1E4F" stroke-width="2.5" stroke-linejoin="round"/>
         </g>
-        <linearGradient id="meadow" x2="0" y2="1">
-          <stop stop-color="#8AE3BB"/><stop offset="1" stop-color="#16877F"/>
-        </linearGradient>
       </defs>
       <rect id="sunset" width="100%" height="400" fill="url(#dusk)"/>
-      <g id="stardust"></g>
+      <g id="stardust"></g><g id="stardust-near"></g>
       <g id="blue"><use href="#globe"/></g>
       <g id="rocks"></g>
-      <g id="meadow-scene">
-        <path d="M79-324A32 32 0 1 0 111-277A39 39 0 0 1 79-324" fill="#FFF3AD"/>
-        <g color="#FFE99C">
-          <use href="#glint" x="-14" y="-256"/><use href="#glint" x="-97" y="-304"/>
-          <use href="#glint" x="125" y="-317"/>
-        </g>
-        <use href="#cloud" transform="translate(-141 -178) scale(1.45)"/>
-        <use href="#cloud" transform="translate(152 -217) scale(.93)"/>
-        <use href="#cloud" transform="translate(-286 -241) scale(.78)"/>
-        <use href="#cloud" transform="translate(270 -130) scale(1.8)"/>
-        <path d="M-305-18L-104-164-46-101-17-114 34-65 154-157 400-5V28H-305Z" fill="#7367A3"/>
-        <path d="M-163-121L-104-164-62-118-92-127-99-119-110-136ZM111-124L154-157 201-128 158-135 150-128 142-140Z" fill="#FFE3C4"/>
-        <path d="M-450-20Q-274-180-104-73T174-80Q281-173 455-81V112H-450Z" fill="#506896"/>
-        <path d="M-490 157Q-327-177-121-60T157-62Q363-173 492 128Z" fill="#4584A3"/>
-        <path d="M-480 70Q-340-124-174-62T183-56Q326-130 472 77Z" fill="#5AC6AF"/>
-        <ellipse rx="493" ry="112" cy="87" fill="url(#meadow)" stroke="#AEFDD4" stroke-width="6"/>
-        <g stroke="#0F796F" stroke-width="4" stroke-linecap="round">
-          <path d="M-133 19l8 13 3-10m-3 11 11-13M113 8l5 8 8-11M64 37l4 4 8-10"/>
-        </g>
-        <g color="#FFE179"><use href="#glint" x="-85" y="12"/><use href="#glint" x="85" y="14"/></g>
-        <ellipse rx="75" ry="10" cy="-19" fill="#268D80" opacity=".6"/>
-      </g>
+      <g id="presents"></g>
+      <g id="exhaust" fill="#FFE2BF"></g>
       <g id="runner">
         <circle id="shield" r="41" fill="#70F3FF33" stroke="#72F8FF" stroke-width="3"/>
         <g transform="scale(.34) translate(-60 -82)">
@@ -310,10 +291,6 @@
           <use href="flight.svg#engine"/><use href="flight.svg#cabin"/>
           <use href="flight.svg#nose"/><use href="flight.svg#pilot" id="runner-pilot"/>
         </g>
-      </g>
-      <g id="survivor">
-        <use href="#ghost"/>
-        <path id="wave" d="M37 5Q53-11 53 0Q52 15 37 19" fill="#FFF9ED" stroke="#101D3F" stroke-width="4"/>
       </g>
       <g id="bonk" color="#FFCE63">
         <use href="#glint" x="-30" y="-25"/><use href="#glint" x="16" y="-36"/><use href="#glint" x="34" y="8"/>
@@ -340,7 +317,29 @@
     <div id="options" class="tw:grid tw:grid-cols-1 tw:sm:grid-cols-3 tw:gap-3"></div>
     <p id="reply" tabindex="-1" hidden></p>
     <button id="next-check" type="button" hidden>Next question</button>
-    <button id="skip-check" type="button">Skip quiz and land</button>
+    <button id="skip-check" type="button">Close</button>
+  </section>
+  <section id="homecoming" class="film-still" hidden aria-labelledby="home-title">
+    <div class="home-picture film-picture" id="home-picture" aria-hidden="true"></div>
+    <div class="home-words">
+      <div class="home-steps" id="home-steps" aria-hidden="true"><i></i><i></i><i></i></div>
+      <h3 id="home-title" tabindex="-1"></h3>
+      <p id="home-line"></p>
+      <p id="home-more" hidden></p>
+      <nav class="home-doors" id="home-doors" aria-labelledby="home-title" hidden>
+        <a id="door-game" class="home-go"><b>Play the Game of Life</b><small></small></a>
+        <a id="door-second"><b></b></a>
+        <a id="door-games"><b>Pip’s games</b></a>
+        <a id="door-map" href="map.html"><b>Pip’s map</b></a>
+        <button type="button" id="door-menu"><b>Menu</b></button>
+      </nav>
+      <div class="home-controls" id="home-controls">
+        <button type="button" id="home-back">Back</button>
+        <button type="button" id="home-pause">Pause</button>
+        <button type="button" id="home-next">Next</button>
+        <button type="button" id="home-skip">Skip</button>
+      </div>
+    </div>
   </section>
   <p id="radio" role="status"></p>
   <footer class="flight-actions tw:flex tw:flex-wrap tw:justify-center tw:items-center tw:gap-2 tw:sm:gap-4">
@@ -348,6 +347,8 @@
     <button type="button" id="pause">Pause</button>
     <button type="button" id="steady">Step by step</button>
     <button type="button" id="again">Play again</button>
+    <button type="button" id="replay">Watch it again</button>
+    <button type="button" id="quiz">Pip’s AI alignment quiz</button>
     <button type="button" id="return">Back to Mars</button>
     <a id="open-stop">Skip flight</a>
   </footer>

@@ -92,14 +92,33 @@ export function launchpad(paths, onReady) {
     if (flight>=0) fly(flight,phase);
     else home();
   }
-  // The number sits above the mechanic, clear of the rocket and the four routes.
+  // The number fills the open sky between the pad and Earth. A square goes out with every second.
+  const lamps=[...byId('count-cells').children];
   function count(/** @type {number} */ remaining) {
     const dial=byId('countdown'), n=Math.ceil(remaining);
     dial.style.opacity=n>0?'1':'0';
     if (n<=0) return;
     if (byId('count').textContent!==String(n)) byId('count').textContent=String(n);
-    const pop=.85+.15*Math.sin((n-remaining)*Math.PI);
-    move(dial,`translate(${x-123*k} ${y-180*k}) scale(${k*pop})`);
+    lamps.forEach((lamp,i)=>lamp.classList.toggle('on',i<n));
+    const w=/** @type {SVGSVGElement} */ (/** @type {unknown} */ (space)).viewBox.baseVal.width;
+    // Pip hops over the nose on the way in, as high as 195 k above the pad. The number stands above that,
+    // in the left corner when the sky is too low, or between the ship and Earth when it is wide.
+    const above=Math.min(.92,(y-195*k-8)/141), wide=w>=800, corner=!wide && above<.7;
+    const size=wide?1.12:corner?.72:above;
+    const since=n-remaining, pop=calm?1:1+(wide?.32:.12)*(1-smooth(since/.3))-.06*smooth((since-.7)/.3);
+    move(dial,`translate(${wide?(x+w*.72)/2:corner?66:w*.4} ${wide?150:corner?56:Math.min(112,y-195*k-84*size)}) scale(${size*pop})`);
+  }
+  // Pip climbs in, the engine lights and the ship starts to shake. How far the countdown has come: 0 to 1.
+  function rumble(/** @type {number} */ far, /** @type {number} */ time) {
+    const hop=smooth(far/.42), warm=smooth((far-.4)/.6), shake=warm*2.2*k;
+    move(pip,`translate(${x-119*k*(1-hop)} ${y-k*(62+29*hop+Math.sin(hop*Math.PI)*89)}) scale(${1.09*k*(1-.79*hop)})`);
+    pip.style.opacity=hop>.97?'0':'1';
+    byId('tool').style.opacity=hop>.12?'0':'1';
+    rocket.classList.toggle('boarded',hop>.97);
+    rocket.classList.toggle('boost',far>.78);
+    move(rocket,`translate(${x+Math.sin(time*.09)*shake} ${y-91*k+Math.sin(time*.13)*shake*.4}) scale(${k})`);
+    move(vapor,`translate(0 ${-8*warm+Math.sin(time*.02)*2*warm}) scale(${1+1.5*warm} ${1+.7*warm})`);
+    vapor.style.opacity=String(.9*warm);
   }
   function home() {
     move(rocket,`translate(${x} ${y-91*k}) scale(${k})`);
@@ -193,7 +212,7 @@ export function launchpad(paths, onReady) {
 
   }
   new ResizeObserver(layout).observe(stage);
-  return {reset, light, fly, count, start(/** @type {number} */ index) {
+  return {reset, light, fly, count, rumble, start(/** @type {number} */ index) {
     cancelAnimationFrame(building);
     assembled(3);
     light(index);

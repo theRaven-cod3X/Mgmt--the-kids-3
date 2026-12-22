@@ -388,3 +388,10 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - `server/practice-chain.js` reads a `dukatd` node over its local RPC (`DUKAT_RPC_URL`), because the node keeps REST and gRPC off. It accepts loopback addresses and `dukat-workshop-` chains only, and reads the block before the newest, since the newest may not be in the state yet.
 - `docs/CHAIN.md` and `docs/TOKENOMICS.md` still say nothing runs on a chain. Correcting them makes a new DAO book edition, so do it once, after the juries and the tokenomics changes.
 - `workshop genesis --member ADDRESS` puts members without a validator, with 100 test dukáty each, into the first block. When it meets the change that moves members to a new chain, a member added beside `--carry` who is new there should wait like everyone else.
+
+## The rocket's opening and landing (22 Dec 2026)
+- The order on Mars: rocket, age, five beats, Flappy Rocket Bird, three scenes, landing screen. Where each age can go is `DOORS` in `crossroads/crossroads.js`; the young ages must never get a door to the adults' game.
+- `film-art.js` and `film-art.css` belong to `public/`. `scripts/shared-world.mjs` copies them to `crossroads/`, so run it after a change.
+- Choosing an age used to scroll the page down to *Skip flight*, and the countdown ran above the screen. `check-flight.cjs` now checks that the number is in view.
+- The sky takes the shape of the screen (`measure()` in `arcade.js`), at least 300 units wide so there is time to see a meteor.
+- *Flying to* and *Skip to* are put in as two pieces of text, because the page words know them without the place.

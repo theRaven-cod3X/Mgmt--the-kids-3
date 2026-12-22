@@ -26,7 +26,7 @@ function prompts(young = false) {
       replies:[
         ['Peace', 'Let’s make room for a quiet moment. Even a rocket can glide.'],
         ['Family', 'Let’s ask someone what they’d love to play. Then we can take turns.'],
-        ['Health', 'Time for a stretch? I can wiggle both antennae. Watch me land!'],
+        ['Health', 'Time for a stretch? I can wiggle both antennae.'],
       ],
     },
   ];
@@ -34,8 +34,8 @@ function prompts(young = false) {
 
 /** Each question stays put until the pilot chooses. Only the current reply is
  * visible, with no score, account, AI request or saved answer.
- * @param {boolean} young @param {boolean} rescue @param {AbortSignal} signal @param {() => void} land */
-export function finalCheck(young, rescue, signal, land) {
+ * @param {boolean} young @param {AbortSignal} signal @param {() => void} done */
+export function finalCheck(young, signal, done) {
   const panel=$('alignment'), title=$('check-question'), choices=$('options'), reply=$('reply');
   const next=$('next-check'), skip=$('skip-check'), progress=$('stage-number');
   const questions=prompts(young);
@@ -50,7 +50,7 @@ export function finalCheck(young, rescue, signal, land) {
     panel.hidden=true;
     $('arcade').classList.remove('checking');
   }
-  function finish() { clear(); land(); }
+  function finish() { clear(); done(); }
   function ask() {
     const row=questions[index];
     const last=index===questions.length-1;
@@ -59,7 +59,7 @@ export function finalCheck(young, rescue, signal, land) {
     [...panel.querySelectorAll('.quiz-steps i')].forEach((el,i)=>el.classList.toggle('filled',i<=index));
     reply.hidden=next.hidden=true;
     reply.textContent='';
-    next.textContent=last?'Land on Earth':'Next question';
+    next.textContent=last?'Close':'Next question';
     skip.hidden=choices.hidden=false;
     choices.replaceChildren(...row.replies.map(([label,answer])=>{
       const option=document.createElement('button');
@@ -81,6 +81,5 @@ export function finalCheck(young, rescue, signal, land) {
   signal.addEventListener('abort',clear,{once:true});
   $('arcade').classList.add('checking');
   panel.hidden=false;
-  $('radio').textContent=rescue?'Pip has the controls. You’re safe.':'Clear skies! Pip has the controls.';
   ask();
 }
