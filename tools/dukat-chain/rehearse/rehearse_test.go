@@ -343,8 +343,11 @@ func moveOn(t *testing.T, nodes []*node, world string) {
 	}
 	dir := t.TempDir()
 	carried, card := filepath.Join(dir, "carried.json"), filepath.Join(dir, "card.json")
-	out, err := nodes[0].command("workshop", "carry").Output()
-	require.NoError(t, err)
+	var why strings.Builder
+	carry := nodes[0].command("workshop", "carry")
+	carry.Stderr = &why
+	out, err := carry.Output()
+	require.NoError(t, err, why.String())
 	require.Contains(t, string(out), world)
 	require.NoError(t, os.WriteFile(carried, out, 0o600))
 

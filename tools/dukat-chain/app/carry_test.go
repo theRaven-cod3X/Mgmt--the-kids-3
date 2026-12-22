@@ -3,7 +3,9 @@ package app
 import (
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"os/exec"
+	"slices"
 	"testing"
 	"time"
 
@@ -13,7 +15,9 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/cosmos/cosmos-sdk/baseapp"
+	"github.com/cosmos/cosmos-sdk/crypto/keys/ed25519"
 	"github.com/cosmos/cosmos-sdk/crypto/keys/secp256k1"
+	storetypes "github.com/cosmos/cosmos-sdk/store/v2/types"
 	simtestutil "github.com/cosmos/cosmos-sdk/testutil/sims"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
@@ -79,4 +83,64 @@ func TestWorldsAndLicencesMoveToANewChain(t *testing.T) {
 	broken.Worlds = append([]string{}, carried.Worlds...)
 	broken.Worlds[0], broken.Worlds[1] = broken.Worlds[1], broken.Worlds[0]
 	require.Panics(t, func() { _, _ = try("dukat-workshop-next", later, &broken, card(0)) })
+}
+
+// A chain that began before the program had a part must still hand its members and licences over. A part's store is
+// taken out of a chain here, as if the program that began it had never had it.
+func TestAChainWithoutTheNewestPartsMovesOn(t *testing.T) {
+	db, home := dbm.NewMemDB(), simtestutil.NewAppOptionsWithFlagHome(t.TempDir())
+	open := func(more ...func(*baseapp.BaseApp)) *App {
+		return New(log.NewNopLogger(), db, true, home, append(more, baseapp.SetChainID("dukat-workshop-test"))...)
+	}
+	old := open()
+	who := account(secp256k1.GenPrivKey()).String()
+	card := Identity{Name: "a", Operator: who, Signer: base64.StdEncoding.EncodeToString(ed25519.GenPrivKey().PubKey().Bytes())}
+	assembly, err := NewFounding([]string{who}, false, nil)
+	require.NoError(t, err)
+	genesis, err := old.WorkshopGenesis("dukat-workshop-test", start, []Identity{card}, Start{Assembly: assembly})
+	require.NoError(t, err)
+	params := genesis.Consensus.Params.ToProto()
+	_, err = old.InitChain(&abci.RequestInitChain{ChainId: "dukat-workshop-test", Time: start, InitialHeight: 1, ConsensusParams: &params, AppStateBytes: genesis.AppState})
+	require.NoError(t, err)
+	_, err = old.FinalizeBlock(&abci.RequestFinalizeBlock{Height: 1, Time: start.Add(5 * time.Second)})
+	require.NoError(t, err)
+	_, err = old.Commit()
+	require.NoError(t, err)
+	whole, err := old.Carry("dukat-workshop-test")
+	require.NoError(t, err)
+
+	at := fmt.Appendf(nil, "s/%d", old.LastBlockHeight())
+	data, err := db.Get(at)
+	require.NoError(t, err)
+	var last storetypes.CommitInfo
+	require.NoError(t, last.Unmarshal(data))
+	last.StoreInfos = slices.DeleteFunc(last.StoreInfos, func(i storetypes.StoreInfo) bool { return slices.Contains(newerStores, i.Name) })
+	data, err = last.Marshal()
+	require.NoError(t, err)
+	require.NoError(t, db.Set(at, data))
+	for _, name := range newerStores {
+		prefix := []byte("s/k:" + name + "/")
+		it, err := db.Iterator(prefix, storetypes.PrefixEndBytes(prefix))
+		require.NoError(t, err)
+		var keys [][]byte
+		for ; it.Valid(); it.Next() {
+			keys = append(keys, slices.Clone(it.Key()))
+		}
+		require.NoError(t, it.Close())
+		require.NotEmpty(t, keys)
+		for _, k := range keys {
+			require.NoError(t, db.Delete(k))
+		}
+	}
+
+	require.NoError(t, old.Close()) // the contracts' files are open in one program at a time
+	reader := open(OlderStores)
+	carried, err := reader.Carry("dukat-workshop-test")
+	require.NoError(t, err)
+	require.NoError(t, reader.Close())
+	require.Equal(t, whole.Licences, carried.Licences)
+	require.Equal(t, whole.Assembly, carried.Assembly)
+	require.Len(t, carried.Assembly.Members, 1)
+	// Last, because a program that stops half open keeps the contracts' files locked.
+	require.Panics(t, func() { open() }, "a node of this program does not go on with that chain")
 }

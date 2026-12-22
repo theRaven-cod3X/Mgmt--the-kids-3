@@ -15,8 +15,11 @@ import (
 	cmtproto "github.com/cometbft/cometbft/proto/tendermint/types"
 	cmttypes "github.com/cometbft/cometbft/types"
 
+	"github.com/cosmos/cosmos-sdk/baseapp"
 	codectypes "github.com/cosmos/cosmos-sdk/codec/types"
 	"github.com/cosmos/cosmos-sdk/crypto/keys/ed25519"
+	"github.com/cosmos/cosmos-sdk/store/v2/rootmulti"
+	storetypes "github.com/cosmos/cosmos-sdk/store/v2/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/cosmos/cosmos-sdk/types/bech32"
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
@@ -27,6 +30,7 @@ import (
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
 )
 
 // Identity is what a validator tells the others about itself. Everything in it is public.
@@ -80,6 +84,31 @@ type Carried struct {
 	// Assembly is nil if the chain had none.
 	Assembly *CarriedAssembly `json:"assembly,omitempty"`
 }
+
+// OlderStores opens a chain that began before the program had all the parts it has now. Only "workshop carry" reads
+// one: a node still refuses it, because its blocks would no longer match.
+func OlderStores(b *baseapp.BaseApp) {
+	b.SetStoreLoader(func(ms storetypes.CommitMultiStore) error {
+		all, ok := ms.(*rootmulti.Store)
+		if !ok || ms.LastCommitID().Version == 0 {
+			return ms.LoadLatestVersion()
+		}
+		last, err := all.GetCommitInfo(ms.LastCommitID().Version)
+		if err != nil {
+			return err
+		}
+		var missing storetypes.StoreUpgrades
+		for _, name := range newerStores {
+			if !slices.ContainsFunc(last.StoreInfos, func(i storetypes.StoreInfo) bool { return i.Name == name }) {
+				missing.Added = append(missing.Added, name)
+			}
+		}
+		return ms.LoadLatestVersionAndUpgrade(&missing)
+	})
+}
+
+// newerStores came after the first workshops. Add the name of every new part's store here.
+var newerStores = []string{mining.StoreKey}
 
 // Carry reads the last finished block of a stopped node.
 func (a *App) Carry(chainID string) (*Carried, error) {

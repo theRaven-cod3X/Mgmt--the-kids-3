@@ -231,7 +231,7 @@ func carryCommand() *cobra.Command {
 				return fmt.Errorf("stop the node first: %w", err)
 			}
 			defer db.Close()
-			a := app.New(log.NewNopLogger(), db, true, ctx.Viper)
+			a := app.New(log.NewNopLogger(), db, true, ctx.Viper, app.OlderStores)
 			defer a.Close()
 			carried, err := a.Carry(genesis.ChainID)
 			if err != nil {
