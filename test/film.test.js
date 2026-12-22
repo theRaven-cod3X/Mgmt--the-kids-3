@@ -86,3 +86,11 @@ test('the offline hero reader uses the published symbols in canonical order', ()
     'Keep both independent site roots in sync when changing a dedication');
   assert.ok(read('../public/sw.js').includes("'hero-art.js'"));
 });
+
+test('How to play leads to the short film from the home, the menu and the list of games', () => {
+  for (const file of ['arrival.js', 'dock.js', 'app.js']) {
+    assert.match(readFileSync(new URL('../public/' + file, import.meta.url), 'utf8'), /'#learn'/, file);
+  }
+  const stage = readFileSync(new URL('../public/stage.js', import.meta.url), 'utf8');
+  assert.match(stage, /section\(t\('Discover'\), \['learn'/);
+});

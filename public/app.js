@@ -1059,9 +1059,13 @@ const tipHud = () => { const tips = HUD_TIPS(); $('hud').querySelectorAll('.btn'
 // The guided tour for the page in view: the top bar first, then what matters on the page, then Pip and the bottom
 // bar. `brief` is the short tour a first drawing gets by itself: the board, the round button, the green arrow and Pip.
 const beenToured = () => { try { return !!localStorage.getItem('gol.toured'); } catch { return true; } };
+// The menu's sections introduce themselves on a first visit: a card or two on the page, once per device, always with Skip.
+/** @returns {string[]} */
+const introduced = () => { try { const seen = JSON.parse(localStorage.getItem('gol.introduced') || '[]'); return Array.isArray(seen) ? seen : []; } catch { return [...INTRODUCED]; } };
+const INTRODUCED = new Set(['games', 'gallery', 'leaderboard', 'friends', 'stations']);
 /** @typedef {{ element: string, popover: { title: string, description: string, link?: { label: string, href: string } } }} TourStep */
-/** @param {string} route @param {{ brief?: boolean }} [options] */
-function runTour(route, { brief = false } = {}) {
+/** @param {string} route @param {{ brief?: boolean, intro?: boolean }} [options] */
+function runTour(route, { brief = false, intro = false } = {}) {
   /** @param {string} element @param {string} title @param {string} description @returns {TourStep} */
   const step = (element, title, description) => ({ element, popover: { title, description } });
   /** @param {string} element @param {string} title @param {string} key */
@@ -1094,7 +1098,14 @@ function runTour(route, { brief = false } = {}) {
     gallery: [step('.filters', t('Filters'), t('Show games from wallet players, public profiles or this device.')), guide('.tile-play', t('Play'), 'tile.play'), guide('.tile-open', t('Mosaics'), 'tile.open')],
   })[route] || [];
   const pip = guide('#pipbot', t('Pip the Bot'), 'pip.talk');
-  const steps = /** @type {TourStep[]} */ (route === 'home' ? page : brief ? [drawing[0], drawing[2], drawing[3], pip] : [
+  // What this section is for, in the middle of the screen, before its parts light up one by one.
+  const opening = /** @type {Record<string, TourStep>} */ ({
+    games: step('', t('Pip’s games'), t('Scores stay on this device until you share one.')),
+    gallery: step('', t('Gallery'), t('Everyone’s mosaics.') + ' ' + t('Only the worlds you share go to the public gallery.')),
+    friends: step('', t('Unsung Heroes'), t('This game is made to reach them. Pip keeps a heart for each one.')),
+    stations: step('', t('Pip’s twelve stations'), t('Pip’s journey has twelve stations, one for each animal of the zodiac. Each station has a challenge for a world. The worlds you make earn the stickers.')),
+  })[route];
+  const steps = /** @type {TourStep[]} */ (intro ? [...(opening ? [opening] : []), ...page] : route === 'home' ? page : brief ? [drawing[0], drawing[2], drawing[3], pip] : [
     step('.theme.gear', t('Menu'), t(handbookText('corner.gear'))),
     step('.theme.beep', t('Your player'), t(handbookText('corner.beep'))),
     ...page,
@@ -1105,10 +1116,10 @@ function runTour(route, { brief = false } = {}) {
         : $('hud').classList.contains('arrows') ? step('#hud', t('The bottom bar'), t('The orange arrow goes back and the green arrow goes on. A padlock means “not yet”: tap it and it tells you what to do first.'))
           : step('#hud', t('The bottom bar'), t('The main step is the big button. Hold a button, or rest the mouse on it, to see what it does.')),
   ].filter(Boolean));
-  steps[steps.length - 1].popover.link = route === 'home'
-    ? { label: t('How to play'), href: '#howto' }
+  steps[steps.length - 1].popover.link = route === 'home' || intro
+    ? { label: t('How to play'), href: '#learn' }
     : { label: t('Help'), href: '#handbook' };
-  startTour(steps, { done: t('Done'), next: t('Next'), back: t('Back'), close: route === 'home' ? t('Skip') : t('Close'),
+  startTour(steps, { done: t('Done'), next: t('Next'), back: t('Back'), close: route === 'home' || intro ? t('Skip') : t('Close'),
     onEnd: () => {
       // The welcome tour is part of the opening. It must not consume the first drawing lesson.
       if (route === 'play') { try { localStorage.setItem('gol.toured', '1'); } catch {} }
@@ -1124,6 +1135,16 @@ function firstTour() {
     if (beenToured() || touring() || currentRoute() !== 'play' || game.screen !== 'draw8' || game.preview || !$('intro').hidden) return;
     runTour('play', { brief: true });
   }, 700);
+}
+/** The first visit to a section from inside the game. A link from outside opens the page itself, with nothing over it.
+ * @param {string} route */
+function introduce(route) {
+  if (!INTRODUCED.has(route) || introduced().includes(route) || youngDoor || !$('intro').hidden) return;
+  queueMicrotask(() => {
+    if (shown !== route || currentRoute() !== route || touring() || document.querySelector('dialog[open]')) return;
+    try { localStorage.setItem('gol.introduced', JSON.stringify([...introduced(), route])); } catch { return; }
+    runTour(route, { intro: true });
+  });
 }
 /** @param {Player} p */
 const againstPip = (p) => p.games.filter((g) => !g.versus); // games against humans stay off the score
@@ -1576,7 +1597,7 @@ function chrome(route) {
   const solo = left.length === 1 && !middle.length && !right.length;
   $('hud').className = 'hud' + (solo ? ' solo' : '');
   $('hud').replaceChildren(el('div', { class: 'hud-left' }, left), el('div', { class: 'hud-actions' }, middle), el('div', { class: 'hud-right' }, right));
-  $('hud').hidden = ['home', 'credits', 'finale', 'practice'].includes(route) || (route === 'language' && firstRun);
+  $('hud').hidden = ['home', 'credits', 'finale', 'practice', 'learn'].includes(route) || (route === 'language' && firstRun);
   // On a phone the bottom menu takes the place of a bar that only says New game (Play is in the menu).
   const dock = $('dock'), docked = !['credits', 'finale'].includes(route) && !(route === 'language' && firstRun);
   dock.hidden = !docked;
@@ -2175,6 +2196,15 @@ const pages = {
       el('p', { class: 'soft small', text: t('Stickers belong to worlds you made on this device, and stay here. They are worth nothing, never run out, and nothing is sent.') }),
       el('div', { class: 'actions' }, link(t('Pip’s games'), '#games')),
     ]);
+  },
+
+  // How to play: the short film in eight scenes, the steps, and the rules of each of Pip's games. It has no board
+  // to try, so it asks nothing and leaves the player alone.
+  learn() {
+    const { page, dispose } = practicePage({ calm, tip: (key) => t(handbookText(key)), create: () => go('new'), choose: choosePlayer,
+      hasPlayers: store.list().length > 0, adults: store.slow() ? 'seniors' : 'adults' });
+    disposePage = dispose;
+    return page;
   },
 
   // One long page: the short film, How to play, the board to try, the way to a real player, the balance games
@@ -4711,7 +4741,8 @@ addEventListener('hashchange', () => {
   let at = 0;
   if (entry !== null) { head(entry < here ? 'back' : 'forward'); here = entry; at = places.get(here) || 0; }
   else { here += 1; markEntry(here); for (const k of [...places.keys()]) if (k >= here) places.delete(k); }
-  turnPage(SCENES.has(currentRoute()) ? 0 : at); });
+  turnPage(SCENES.has(currentRoute()) ? 0 : at);
+  if (!gameInHash()) introduce(currentRoute()); });
 // A click anywhere else closes the settings card.
 // The top bar's language list closes on a press anywhere else.
 document.addEventListener('pointerdown', (e) => { if (!/** @type {Element} */ (e.target).closest?.('.lang-menu')) document.querySelector('.top .lang-menu[open]')?.removeAttribute('open'); });

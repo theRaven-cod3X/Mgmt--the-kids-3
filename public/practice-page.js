@@ -30,7 +30,7 @@ export function howToSteps() {
     ['wake', t('Wake it up'), t('Watch it run on its own. Does it live, or die out? That is your first hint.')],
     ['grow', t('Draw on the bigger square, and wake it up too'), t('This one is 16 by 16. That is your second hint.')],
     ['versus', t('The two drawings meet'), t('Both drawings join one 32 by 32 board, where they can meet.')],
-    ['prophecy', t('Make your prophecy'), t('Life continues, or life dies out? Beep always bets the other way.')],
+    ['prophecy', t('Make your prophecy'), t('Pip draws on your board too, with no more squares than you, and makes his own prophecy.')],
     ['watch', t('Watch: the rules decide'), t('In the Game of Life a square lives on with two or three neighbours, and a new one is born with exactly three. From that come gliders, flowers and whole worlds.')],
     ['cake', t('Your mosaic'), t('Right prophecy? You win. The world becomes a mosaic that stays on this device.')],
   ];
@@ -83,7 +83,7 @@ function section(id, kicker, heading, cls = '') {
  * @param {{
  *   calm: boolean,
  *   tip: (key: string) => string,
- *   tryArea: HTMLElement,
+ *   tryArea?: HTMLElement,
  *   create: () => void,
  *   choose: () => void,
  *   hasPlayers: boolean,
@@ -107,7 +107,7 @@ export function practicePage({ calm, tip, tryArea, create, choose, hasPlayers, a
   // 1. The film.
   const hero = part('header', 'pp-hero');
   const words = part('div', 'pp-hero-words');
-  words.append(part('p', 'pp-kicker', t('Practice')), part('h1', '', t('Learn the Game of Life in one minute')),
+  words.append(part('p', 'pp-kicker', tryArea ? t('Practice') : t('How to play')), part('h1', '', t('Learn the Game of Life in one minute')),
     part('p', 'pp-chip', t('Nothing is saved.')));
   const filmHost = part('div', 'pp-film');
   hero.append(words, filmHost);
@@ -128,9 +128,9 @@ export function practicePage({ calm, tip, tryArea, create, choose, hasPlayers, a
     part('p', 'pp-note', t('The hints are honest but incomplete: on the big board the two drawings meet, and they can rescue or destroy each other.'))],
   { open: true, cls: 'pp-howto' });
 
-  // 3. Try it now: the small board, or the quick age check before it.
-  const trying = section('try', t('Practice'), t('Try it now'));
-  trying.append(tryArea);
+  // 3. Try it now: the small board, or the quick age check before it. The How to play page (#learn) has none.
+  const trying = tryArea ? section('try', t('Practice'), t('Try it now')) : '';
+  if (trying && tryArea) trying.append(tryArea);
 
   // 4. Play for real: a player on this device, against Beep.
   const real = section('real', t('The main game'), t('Play for real'), 'pp-real');

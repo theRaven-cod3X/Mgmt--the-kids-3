@@ -68,7 +68,7 @@ async function roundTrip(browser, origin, width, height, lang) {
     const { store } = await import('./store.js'), { makePin } = await import('./security.js');
     store.setLanguage(lang); store.markCreditsSeen(); store.setSlow(large);
     if (lang === 'ar') store.setTheme('night');
-    localStorage.setItem('gol.toured', '1');
+    localStorage.setItem('gol.toured', '1'); localStorage.setItem('gol.introduced', '["games","gallery","leaderboard","friends","stations"]');
     const me = store.create('SampleDemo', 'ok', 'human', '25-44');
     Object.assign(me, { id: 'DEMO-000', pin: await makePin(pin), team: 'blue', walletSkipped: true, cryptoReady: true,
       valueAsked: true, humanCheck: { verdict: 'unchecked', proof: null, at: new Date().toISOString() } });
