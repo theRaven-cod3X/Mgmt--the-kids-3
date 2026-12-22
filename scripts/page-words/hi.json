@@ -141,7 +141,7 @@
  "From": "किससे",
  "To": "किसे",
  "Give a heart": "एक दिल दो",
- "Undo": "वापस लो",
+ "Undo": "वापस लें",
  "Every heart is a gift. Nobody owes one back.": "हर दिल एक तोहफ़ा है। किसी को बदले में लौटाना नहीं पड़ता।",
  "Two guardians and": "दो अभिभावक और",
  "a child": "एक बच्चा",
@@ -1739,5 +1739,12 @@
  "Your own garden": "तुम्हारा अपना बग़ीचा",
  "Plant freely here, with friends too. This garden is yours alone.": "यहाँ खुलकर लगाओ, दोस्तों के साथ भी। यह बग़ीचा सिर्फ़ तुम्हारा है।",
  "Practice board": "अभ्यास बोर्ड",
- "Try patterns and puzzles here before you play in the shared world.": "साझा दुनिया में खेलने से पहले यहाँ पैटर्न और पहेलियाँ आज़माओ।"
+ "Try patterns and puzzles here before you play in the shared world.": "साझा दुनिया में खेलने से पहले यहाँ पैटर्न और पहेलियाँ आज़माओ।",
+ "Turn the pieces": "टुकड़े घुमाएँ",
+ "Hold and drag to draw. Drag a piece onto the board, or tap it.": "चित्र बनाने के लिए दबाकर खींचो। किसी टुकड़े को बोर्ड पर खींच लाओ या उस पर टैप करो।",
+ "Pencil": "पेंसिल",
+ "Eraser": "रबर",
+ "Move the board": "बोर्ड खिसकाएँ",
+ "Drawing tools": "चित्र बनाने के औज़ार",
+ "Zoom out": "छोटा करें"
 }

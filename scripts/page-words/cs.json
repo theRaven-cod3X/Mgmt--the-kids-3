@@ -141,7 +141,7 @@
  "From": "Od",
  "To": "Komu",
  "Give a heart": "Daruj srdce",
- "Undo": "Zpět",
+ "Undo": "Vrátit",
  "Every heart is a gift. Nobody owes one back.": "Každé srdce je dárek. Nikdo ho nemusí vracet.",
  "Two guardians and": "Dva opatrovníci a",
  "a child": "dítě",
@@ -1739,5 +1739,12 @@
  "Your own garden": "Tvoje vlastní zahrada",
  "Plant freely here, with friends too. This garden is yours alone.": "Tady sázej, jak chceš, i s kamarády. Tahle zahrada je jen tvoje.",
  "Practice board": "Cvičná deska",
- "Try patterns and puzzles here before you play in the shared world.": "Vyzkoušej si tu vzory a hádanky, než budeš hrát ve společném světě."
+ "Try patterns and puzzles here before you play in the shared world.": "Vyzkoušej si tu vzory a hádanky, než budeš hrát ve společném světě.",
+ "Turn the pieces": "Otočit dílky",
+ "Hold and drag to draw. Drag a piece onto the board, or tap it.": "Podrž a táhni, a kreslíš. Přetáhni dílek na desku, nebo na něj ťukni.",
+ "Pencil": "Tužka",
+ "Eraser": "Guma",
+ "Move the board": "Posunout desku",
+ "Drawing tools": "Kreslicí nástroje",
+ "Zoom out": "Oddálit"
 }

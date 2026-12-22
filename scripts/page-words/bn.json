@@ -141,7 +141,7 @@
  "From": "থেকে",
  "To": "কাকে",
  "Give a heart": "একটা হৃদয় দাও",
- "Undo": "ফিরিয়ে নাও",
+ "Undo": "ফেরাও",
  "Every heart is a gift. Nobody owes one back.": "প্রতিটি হৃদয় একটি উপহার। কারও তা ফেরত দেওয়ার দায় নেই।",
  "Two guardians and": "দুজন অভিভাবক আর",
  "a child": "একটি শিশু",
@@ -1739,5 +1739,12 @@
  "Your own garden": "তোমার নিজের বাগান",
  "Plant freely here, with friends too. This garden is yours alone.": "এখানে ইচ্ছেমতো লাগাও, বন্ধুদের সঙ্গেও। এই বাগান শুধু তোমার।",
  "Practice board": "অনুশীলনের বোর্ড",
- "Try patterns and puzzles here before you play in the shared world.": "ভাগ করা জগতে খেলার আগে এখানে নকশা আর ধাঁধা চেষ্টা করো।"
+ "Try patterns and puzzles here before you play in the shared world.": "ভাগ করা জগতে খেলার আগে এখানে নকশা আর ধাঁধা চেষ্টা করো।",
+ "Turn the pieces": "টুকরো ঘোরাও",
+ "Hold and drag to draw. Drag a piece onto the board, or tap it.": "আঁকতে চেপে ধরে টানো। একটি টুকরো বোর্ডে টেনে আনো বা তাতে ট্যাপ করো।",
+ "Pencil": "পেনসিল",
+ "Eraser": "রাবার",
+ "Move the board": "বোর্ড সরাও",
+ "Drawing tools": "আঁকার সরঞ্জাম",
+ "Zoom out": "ছোট করুন"
 }

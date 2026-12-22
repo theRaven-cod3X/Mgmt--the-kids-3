@@ -4,6 +4,7 @@
 //
 // The page that shows it gives the words (`t`) and may offer a search or ask for the finished match. Here nothing is
 // kept and nothing is sent. Copied as it is into playground/ (scripts/shared-world.mjs).
+import { boardHand, carryPiece, pieceArt, pieceSquares, stepsBack, toolButton, toolRow, turned } from './board-tools.js';
 import { createWorld, step } from './life.js';
 import { PIP_CELL, held, matchResult, newFoe, pipDraws, pipProphecy, placeMatch } from './duel.js';
 import { LAST_STEP, LONGER, MATCH_STEP, STEPS, animalOf, drawingsOf, grownBoard, oldWorld, pipSeed, stampRows, tryNumber, weekOf, weekPuzzle, weekStart } from './world-rules.js';
@@ -49,9 +50,11 @@ import { LAST_STEP, LONGER, MATCH_STEP, STEPS, animalOf, drawingsOf, grownBoard,
  * @property {(message: string) => void} [announce]
  */
 
-const SHAPES = [
+/** The ready-made pieces for everyone but the children, who plant animals. */
+export const PIECES = [
   { name: 'Block', rows: ['##', '##'] }, { name: 'Blinker', rows: ['###'] },
   { name: 'Glider', rows: ['.#.', '..#', '###'] }, { name: 'Toad', rows: ['.###', '###.'] },
+  { name: 'Spaceship', rows: ['.#..#', '#....', '#...#', '####.'] }, { name: 'R-pentomino', rows: ['.##', '##.', '.#.'] },
 ];
 /** @param {string} text @param {Record<string, string | number>} [values] */
 const english = (text, values = {}) => text.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ''));
@@ -69,8 +72,9 @@ export function sharedWorld({ view, t = english, you, color = 1, calm = false, s
   let timer = 0, at = 0, framed = false;
   /** @type {(() => void) | null} */
   let quit = null;
-  /** @type {number | null} what the finger or the mouse is painting */
-  let stroke = null;
+  /** @type {readonly number[]} where a piece would land */
+  let ghost = [];
+  let turns = 0; // how often the pieces were turned
 
   const root = make('section', 'shared-world');
   root.dataset.view = view;
@@ -83,8 +87,13 @@ export function sharedWorld({ view, t = english, you, color = 1, calm = false, s
   news.setAttribute('role', 'status');
   canvas.tabIndex = 0;
   canvas.setAttribute('role', 'application');
-  const desk = make('div', 'sw-desk', [make('div', 'sw-frame', [canvas]), key, square, news]);
-  root.append(title, about, ladder, make('div', 'sw-play', [desk, side]));
+  const past = stepsBack(() => drawing(), (cells) => { drawing().set(cells); paint(); ready(); });
+  const hand = boardHand(canvas, { size: () => size(), open: () => w.mode === 'draw', alive: (i) => !!drawing()[i], put: (i, on) => { drawing()[i] = on ? 1 : 0; paint(); ready(); },
+    redraw: () => paint(), remember: () => past.remember(), takeBack: () => { past.undo(); }, touched: (i) => { at = i; } });
+  const tools = toolRow({ t, take: (tool) => hand.take(tool), undo: () => { past.undo(); }, zoom: (times) => hand.zoomBy(times), fit: () => hand.fit() });
+  const desk = make('div', 'sw-desk', [make('div', 'sw-frame', [canvas]), key, tools.el, square, news]);
+  const calendar = make('div', 'sw-calendar'), play = make('div', 'sw-play', [desk, side]);
+  root.append(title, calendar, about, ladder, play);
 
   const say = (/** @type {string} */ text) => { if (announce) announce(text); else news.textContent = text; };
   const num = (/** @type {number} */ n) => n.toLocaleString(document.documentElement.lang || 'en', { numberingSystem: 'latn' });
@@ -94,14 +103,15 @@ export function sharedWorld({ view, t = english, you, color = 1, calm = false, s
 
   // ---------- the board ----------
   function paint() {
-    const css = canvas.clientWidth || 320, px = Math.round(css * Math.min(2, window.devicePixelRatio || 1)), b = shown(), n = Math.sqrt(b.length), c = px / n;
+    const css = canvas.clientWidth || 320, px = Math.round(css * Math.min(2, window.devicePixelRatio || 1)), b = shown(), n = Math.sqrt(b.length), { zoom, x: vx, y: vy } = hand.view, c = (px / n) * zoom;
     if (canvas.width !== px) canvas.width = canvas.height = px;
     const look = getComputedStyle(root), of = (/** @type {string} */ v) => look.getPropertyValue(v).trim();
     const mine = of('--sw-you'), his = of('--sw-pip'), soil = of('--sw-soil'), gap = c > 9 ? Math.max(1, c * 0.08) : 0;
     g.fillStyle = of('--sw-well'); g.fillRect(0, 0, px, px);
     for (let i = 0; i < b.length; i++) {
       if (!b[i] && !gap) continue;
-      const x = (i % n) * c, y = Math.floor(i / n) * c, s = Math.max(c - gap, 1);
+      const x = (i % n - vx) * c, y = (Math.floor(i / n) - vy) * c, s = Math.max(c - gap, 1);
+      if (x <= -c || y <= -c || x >= px || y >= px) continue;
       g.fillStyle = !b[i] ? soil : b[i] === PIP_CELL ? his : mine;
       g.fillRect(x + gap / 2, y + gap / 2, s, s);
       if (b[i] === PIP_CELL && c > 9) { // Pip's squares have his eyes, so nobody needs the colours
@@ -109,7 +119,10 @@ export function sharedWorld({ view, t = english, you, color = 1, calm = false, s
         g.fillRect(x + c * 0.28, y + c * 0.32, c * 0.14, c * 0.22); g.fillRect(x + c * 0.58, y + c * 0.32, c * 0.14, c * 0.22);
       }
     }
-    if (framed && w.mode === 'draw') { g.lineWidth = Math.max(3, px / 140); g.strokeStyle = '#FFFFFF'; g.strokeRect((at % n) * c + 2, Math.floor(at / n) * c + 2, c - 4, c - 4); }
+    g.lineWidth = Math.max(3, px / 140); g.strokeStyle = '#FFFFFF';
+    const mark = (/** @type {number} */ i) => g.strokeRect((i % n - vx) * c + 2, (Math.floor(i / n) - vy) * c + 2, c - 4, c - 4);
+    for (const i of ghost) mark(i);
+    if (framed && w.mode === 'draw') mark(at);
     counts();
   }
   function counts() {
@@ -121,29 +134,14 @@ export function sharedWorld({ view, t = english, you, color = 1, calm = false, s
     list.push(make('span', 'sw-when', [w.mode === 'watch' ? (kids ? t('Day {a} of {b}', { a: num(w.gen), b: num(limit) }) : t('Generation {a} of {b}', { a: num(w.gen), b: num(limit) })) : `${size()} × ${size()}`]));
     key.replaceChildren(...list);
   }
-  const squareAt = (/** @type {PointerEvent} */ e) => {
-    const r = canvas.getBoundingClientRect(), n = size(), x = Math.floor(((e.clientX - r.left) / r.width) * n), y = Math.floor(((e.clientY - r.top) / r.height) * n);
-    return x < 0 || y < 0 || x >= n || y >= n ? -1 : y * n + x;
-  };
-  const switchSquare = (/** @type {number} */ i, /** @type {number} */ v) => { drawing()[i] = v; paint(); ready(); };
-  canvas.addEventListener('pointerdown', (e) => {
-    if (w.mode !== 'draw' || e.button) return;
-    const i = squareAt(e);
-    if (i < 0) return;
-    at = i; stroke = drawing()[i] ? 0 : 1;
-    switchSquare(i, stroke);
-  });
-  canvas.addEventListener('pointermove', (e) => {
-    if (stroke === null || w.mode !== 'draw' || !e.buttons) return;
-    const i = squareAt(e);
-    if (i >= 0 && drawing()[i] !== stroke) switchSquare(i, stroke);
-  });
-  for (const end of ['pointerup', 'pointercancel', 'pointerleave']) canvas.addEventListener(end, () => { stroke = null; });
   canvas.addEventListener('keydown', (e) => {
-    if (w.mode !== 'draw' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (w.mode !== 'draw' || e.altKey) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); past.undo(); return; }
+    if (e.ctrlKey || e.metaKey) return;
     const n = size(), move = /** @type {Record<string, [number, number]>} */ ({ ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] })[e.key];
-    if (move) at = ((Math.floor(at / n) + move[1] + n) % n) * n + (at % n + move[0] + n) % n;
-    else if (e.key === ' ' || e.key === 'Enter') switchSquare(at, drawing()[at] ? 0 : 1);
+    if (move) { at = ((Math.floor(at / n) + move[1] + n) % n) * n + (at % n + move[0] + n) % n; hand.reveal(at); }
+    else if (e.key === ' ' || e.key === 'Enter') { past.remember(); drawing()[at] = drawing()[at] ? 0 : 1; ready(); }
+    else if (e.key === '+' || e.key === '=') { hand.zoomBy(1.5); hand.reveal(at); } else if (e.key === '-') hand.zoomBy(1 / 1.5); else if (e.key === '0') hand.fit();
     else return;
     e.preventDefault();
     paint();
@@ -199,7 +197,13 @@ export function sharedWorld({ view, t = english, you, color = 1, calm = false, s
       w.foe.guess = pipProphecy(w.board); // before the player says anything
       w.mode = 'guess';
     }
-    at = 0;
+    at = 0; past.forget();
+    show();
+  }
+  /** Back to the drawing before. Pip lets go of what he drew after it. */
+  function back() {
+    if (w.mode === 'guess') { w.mode = 'draw'; w.step = 1; w.board = null; w.foe.big = new Uint8Array(256); w.foe.guess = null; } else { w.step = 0; w.foe.small = new Uint8Array(64); }
+    at = 0; past.forget();
     show();
   }
   function prophesy(/** @type {Guess} */ guess) {
@@ -230,10 +234,17 @@ export function sharedWorld({ view, t = english, you, color = 1, calm = false, s
     show();
   }
   const stopLooking = () => { quit?.(); quit = null; };
-  function again(/** @type {number} */ week) { pause(); stopLooking(); w = freshWorld(week, w.foe.mark + 1); at = 0; show(); }
+  function again(/** @type {number} */ week) { pause(); stopLooking(); w = freshWorld(week, w.foe.mark + 1); at = 0; past.forget(); show(); }
 
+  /** Puts a piece where it was dropped. @param {readonly string[]} rows @param {number} spot */
+  function drop(rows, spot) {
+    past.remember();
+    for (const i of pieceSquares(rows, spot, size())) drawing()[i] = 1;
+    at = spot; paint(); ready();
+  }
   /** Puts a shape on the first free place of the drawing. @param {readonly string[]} rows */
   function plant(rows) {
+    past.remember();
     const n = size(), d = drawing(), width = rows[0].length, height = rows.length;
     let spot = 0;
     for (let k = 0; k < n * n; k++) {
@@ -257,16 +268,25 @@ export function sharedWorld({ view, t = english, you, color = 1, calm = false, s
   };
   const go = (/** @type {string} */ label, /** @type {() => void} */ press) => button(label, press, 'go primary sw-go');
   const row = (/** @type {Node[]} */ ...kinds) => make('div', 'sw-row', kinds);
+  /** The way on, always in reach at the bottom of a phone. @param {Node} next @param {boolean} [before] is there a way back? */
+  const steps = (next, before = false) => make('div', 'sw-steps', [...(before ? [button(t('Back'), back)] : []), next]);
   const text = (/** @type {string} */ words, cls = '') => make('p', cls, [words]);
   function ready() { const b = /** @type {HTMLButtonElement | null} */ (side.querySelector('.sw-go')); if (b && w.mode === 'draw') b.disabled = !w.small.some(Boolean); }
   /** @param {readonly string[]} rows */
-  function picture(rows) {
-    const c = /** @type {HTMLCanvasElement} */ (make('canvas', 'sw-shape')), wide = Math.max(...rows.map((r) => r.length)), cell = 8;
-    c.width = wide * cell; c.height = rows.length * cell; c.setAttribute('aria-hidden', 'true');
-    const p = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d'));
-    p.fillStyle = '#FFFFFF';
-    rows.forEach((r, y) => [...r].forEach((v, x) => { if (v === '#') p.fillRect(x * cell + 0.5, y * cell + 0.5, cell - 1, cell - 1); }));
-    return c;
+  function picture(rows) { const c = pieceArt(rows); c.className = 'sw-shape'; return c; }
+  /** The ready-made pieces: tap one, or drag it onto the board. @param {readonly { name: string, rows: readonly string[] }[]} shapes */
+  function pieces(shapes) {
+    const tray = make('div', 'sw-shapes');
+    const lay = () => tray.replaceChildren(...shapes.map((s) => {
+      let rows = s.rows;
+      for (let k = 0; k < turns % 4; k++) rows = turned(rows);
+      const b = button(t(s.name), () => plant(rows), '', [picture(rows)]);
+      carryPiece(b, { rows: () => rows, square: () => (canvas.clientWidth / size()) * hand.view.zoom, over: (e) => hand.squareAt(e), drop: (i) => drop(rows, i),
+        show: (i) => { ghost = i < 0 ? [] : pieceSquares(rows, i, size()); paint(); }, ink: () => getComputedStyle(root).getPropertyValue('--sw-you').trim() });
+      return b;
+    }));
+    lay();
+    return { tray, turn: toolButton('turn', t('Turn the pieces'), () => { turns++; lay(); }) };
   }
   function bagPicture(/** @type {number} */ number) {
     const p = puzzle(), { big } = drawingsOf(p, number), half = p.size / 2;
@@ -275,19 +295,19 @@ export function sharedWorld({ view, t = english, you, color = 1, calm = false, s
   function panel() {
     const living = kids ? t('It stays awake') : t('Life continues'), dying = kids ? t('It falls asleep') : t('Life dies out');
     if (w.mode === 'draw') {
-      const shapes = kids ? [w.week, w.week + 3, w.week + 5, w.week + 8].map((k) => animalOf(k)) : SHAPES;
+      const shapes = pieces(kids ? [0, 3, 5, 8, 6, 10].map((k) => animalOf(w.week + k)) : PIECES);
       return [make('h3', '', [w.step ? t('Now the bigger square') : t('Draw on the small square')]),
         text(w.step ? t('Your first drawing waits beside it. Pip adds orange squares of his own, never more than you.')
           : t('This week everyone gets the same start, at every age. Tap squares to change it.')),
-        make('div', 'sw-shapes', shapes.map((s) => button(t(s.name), () => plant(s.rows), '', [picture(s.rows)]))),
-        row(button(t('Random'), () => { const d = drawing(); for (let i = 0; i < d.length; i++) d[i] = Math.random() < (w.step ? 0.22 : 0.32) ? 1 : 0; paint(); ready(); }),
-          button(t('Clear'), () => { drawing().fill(0); paint(); ready(); })),
-        go(t('Next'), drawn)];
+        shapes.tray, make('div', 'sw-hint', [text(t('Hold and drag to draw. Drag a piece onto the board, or tap it.'), 'sw-small'), shapes.turn]),
+        row(button(t('Random'), () => { past.remember(); const d = drawing(); for (let i = 0; i < d.length; i++) d[i] = Math.random() < (w.step ? 0.22 : 0.32) ? 1 : 0; paint(); ready(); }),
+          button(t('Clear'), () => { past.remember(); drawing().fill(0); paint(); ready(); })),
+        steps(go(t('Next'), drawn), w.step > 0)];
     }
     if (w.mode === 'guess') return [make('h3', '', [t('What will happen?')]),
       text(kids ? t('Pip’s orange squares joined yours. Will anything still be awake after {n} days?', { n: 24 }) : t('Pip’s orange squares joined yours. Will anything be alive after {n} generations?', { n: 24 })),
       make('div', 'sw-two', [button(living, () => prophesy('lives'), 'sw-choice'), button(dying, () => prophesy('dies'), 'sw-choice')]),
-      text(t('Pip has already made his guess.'), 'sw-small')];
+      text(t('Pip has already made his guess.'), 'sw-small'), row(button(t('Back'), back))];
     if (w.mode === 'watch') {
       const hold = button(timer ? t('Pause') : t('Play'), () => { if (timer) pause(); else run(); show(); });
       return [make('h3', '', [w.step === MATCH_STEP ? t('Watching it play out') : name()]),
@@ -338,7 +358,7 @@ export function sharedWorld({ view, t = english, you, color = 1, calm = false, s
   }
   function show() {
     // The pressed button goes away with its step, so the keyboard goes to the new heading.
-    const kept = side.contains(document.activeElement);
+    const kept = side.contains(document.activeElement) || calendar.contains(document.activeElement);
     ladder.setAttribute('aria-label', t('One shared world'));
     ladder.replaceChildren(...STEPS.map((s, i) => {
       const li = make('li', i < w.step ? 'past' : i === w.step ? 'now' : '', [make('i', ''), make('b', '', [t(s.name)]), make('small', '', [num(s.gens)])]);
@@ -346,14 +366,19 @@ export function sharedWorld({ view, t = english, you, color = 1, calm = false, s
       return li;
     }));
     about.textContent = kids ? t('Each step is twice as wide. The number says how many days a world can live there.') : t('Each step is twice as wide. The number says how many generations a world can live there.');
+    about.hidden = w.step > 0; // read once: from then on the board needs the room
     canvas.setAttribute('aria-label', t('{n} by {n} drawing board', { n: size() }));
     canvas.classList.toggle('is-drawing', w.mode === 'draw');
-    side.replaceChildren(week(), ...panel());
+    tools.el.hidden = w.mode !== 'draw';
+    tools.large(size() > 8);
+    hand.view.zoom = 1; hand.view.x = hand.view.y = 0; ghost = [];
+    calendar.replaceChildren(week());
+    side.replaceChildren(...panel());
     const head = /** @type {HTMLElement} */ (side.querySelector('h3'));
     head.tabIndex = -1;
     if (kept) {
       head.focus({ preventScroll: true });
-      if (desk.getBoundingClientRect().top < 0) desk.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); // the next step begins on the board
+      if (play.getBoundingClientRect().top < 0) play.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); // the next step begins on the board
     }
     ready(); paint(); onState(w);
   }

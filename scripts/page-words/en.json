@@ -727,7 +727,9 @@
   "crossroads/family.js"
  ],
  "Undo": [
-  "crossroads/family.html"
+  "crossroads/family.html",
+  "playground/kids.html",
+  "playground/teens.html"
  ],
  "Every heart is a gift. Nobody owes one back.": [
   "crossroads/family.html"
@@ -5934,6 +5936,7 @@
   "playground/teens.html"
  ],
  "Zoom in": [
+  "playground/kids.html",
   "playground/teens.html",
   "playground/teens.js"
  ],
@@ -6116,6 +6119,7 @@
   "playground/teens.js"
  ],
  "Spaceship": [
+  "playground/kids.html",
   "playground/life-toy.js",
   "playground/teens.html"
  ],
@@ -6125,6 +6129,7 @@
  ],
  "R-pentomino": [
   "crossroads/music.js",
+  "playground/kids.html",
   "playground/life-toy.js",
   "playground/teens.html"
  ],
@@ -6164,6 +6169,8 @@
   "playground/teens.js"
  ],
  "Fit board": [
+  "playground/kids.html",
+  "playground/teens.html",
   "playground/teens.js"
  ],
  "Swipe to pan.": [
@@ -6822,9 +6829,11 @@
   "playground/teens.html"
  ],
  "Day {0} of {1}": [
-  "playground/kids.html"
+  "playground/kids.html",
+  "playground/teens.html"
  ],
  "Generation {0} of {1}": [
+  "playground/kids.html",
   "playground/teens.html"
  ],
  "That did not work. Try again.": [
@@ -6832,15 +6841,19 @@
   "playground/teens.html"
  ],
  "It stays awake": [
-  "playground/kids.html"
+  "playground/kids.html",
+  "playground/teens.html"
  ],
  "Life continues": [
+  "playground/kids.html",
   "playground/teens.html"
  ],
  "It falls asleep": [
-  "playground/kids.html"
+  "playground/kids.html",
+  "playground/teens.html"
  ],
  "Life dies out": [
+  "playground/kids.html",
   "playground/teens.html"
  ],
  "Now the bigger square": [
@@ -6868,9 +6881,11 @@
   "playground/teens.html"
  ],
  "Pip’s orange squares joined yours. Will anything still be awake after {0} days?": [
-  "playground/kids.html"
+  "playground/kids.html",
+  "playground/teens.html"
  ],
  "Pip’s orange squares joined yours. Will anything be alive after {0} generations?": [
+  "playground/kids.html",
   "playground/teens.html"
  ],
  "Pip has already made his guess.": [
@@ -6886,6 +6901,7 @@
   "playground/teens.html"
  ],
  "It must still be changing after {0} generations.": [
+  "playground/kids.html",
   "playground/teens.html"
  ],
  "Skip to the end": [
@@ -6893,21 +6909,27 @@
   "playground/teens.html"
  ],
  "You guessed it!": [
-  "playground/kids.html"
+  "playground/kids.html",
+  "playground/teens.html"
  ],
  "What a surprise!": [
-  "playground/kids.html"
+  "playground/kids.html",
+  "playground/teens.html"
  ],
  "It’s a draw": [
+  "playground/kids.html",
   "playground/teens.html"
  ],
  "Your world is awake after {0} days.": [
-  "playground/kids.html"
+  "playground/kids.html",
+  "playground/teens.html"
  ],
  "Your world fell asleep. Draw more squares and try again.": [
-  "playground/kids.html"
+  "playground/kids.html",
+  "playground/teens.html"
  ],
  "10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.": [
+  "playground/kids.html",
   "playground/teens.html"
  ],
  "The whole planet is too big to grow by hand. Only one bag in thousands lasts that long.": [
@@ -6923,9 +6945,11 @@
   "playground/teens.html"
  ],
  "Which bag keeps your world awake for {0} days? That is nine times as long.": [
-  "playground/kids.html"
+  "playground/kids.html",
+  "playground/teens.html"
  ],
  "Your world lived for {0} generations. On the bigger board it must still be changing after nine times as many: {1}.": [
+  "playground/kids.html",
   "playground/teens.html"
  ],
  "Bag {0}": [
@@ -6933,6 +6957,7 @@
   "playground/teens.html"
  ],
  "Your world is still changing after {0} generations.": [
+  "playground/kids.html",
   "playground/teens.html"
  ],
  "It went quiet": [
@@ -6956,9 +6981,11 @@
   "playground/teens.html"
  ],
  "Each step is twice as wide. The number says how many days a world can live there.": [
-  "playground/kids.html"
+  "playground/kids.html",
+  "playground/teens.html"
  ],
  "Each step is twice as wide. The number says how many generations a world can live there.": [
+  "playground/kids.html",
   "playground/teens.html"
  ],
  "{0} by {1} drawing board": [
@@ -7014,6 +7041,34 @@
   "playground/teens.html"
  ],
  "Try patterns and puzzles here before you play in the shared world.": [
+  "playground/teens.html"
+ ],
+ "Turn the pieces": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Hold and drag to draw. Drag a piece onto the board, or tap it.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Pencil": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Eraser": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Move the board": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Drawing tools": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Zoom out": [
+  "playground/kids.html",
   "playground/teens.html"
  ]
 }

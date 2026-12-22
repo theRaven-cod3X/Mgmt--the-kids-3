@@ -214,6 +214,7 @@ wide green *Next* on the right, and a locked arrow says what it waits for.
 ### Languages
 
 - **Flags:** every top bar shows the flag of the language in use (`public/flags.js`, copied by `scripts/shared-world.mjs`).
+- **Drawing (`public/board-tools.js`).** Every board draws the same way: hold and drag with the pencil, erase, undo, drag a piece onto the board, pinch to zoom. A piece can always be tapped instead, and every tool is a button, so nothing needs dragging. Use these functions for a new board; do not write another set of pointer rules.
   In a list the language's own name always stands beside its flag. On Pip's other sites the choice is kept only in that
   browser (`pip.language`) and only after a tap.
 - The game (gameoflife.digital) speaks **English and 34 other languages** (35 human languages, plus four animal ones:

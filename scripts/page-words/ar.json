@@ -1739,5 +1739,12 @@
  "Your own garden": "حديقتك الخاصة",
  "Plant freely here, with friends too. This garden is yours alone.": "ازرع هنا ما تشاء، ومع الأصدقاء أيضًا. هذه الحديقة لك وحدك.",
  "Practice board": "لوح التدريب",
- "Try patterns and puzzles here before you play in the shared world.": "جرّب الأنماط والألغاز هنا قبل أن تلعب في العالم المشترك."
+ "Try patterns and puzzles here before you play in the shared world.": "جرّب الأنماط والألغاز هنا قبل أن تلعب في العالم المشترك.",
+ "Turn the pieces": "تدوير القطع",
+ "Hold and drag to draw. Drag a piece onto the board, or tap it.": "اضغط واسحب لترسم. اسحب قطعة إلى اللوح أو المسها.",
+ "Pencil": "قلم",
+ "Eraser": "ممحاة",
+ "Move the board": "تحريك اللوح",
+ "Drawing tools": "أدوات الرسم",
+ "Zoom out": "تصغير"
 }

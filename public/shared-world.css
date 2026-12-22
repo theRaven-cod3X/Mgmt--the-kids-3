@@ -18,11 +18,14 @@
 .sw-ladder .now i { background: var(--pl-here, #FFCC73); border-color: var(--pl-here, #FFCC73); opacity: 1; outline: 2px solid currentColor; outline-offset: 2px; }
 .sw-ladder b { overflow-wrap: anywhere; }
 .sw-ladder small { font-size: min(.8rem, 3.2vw); }
-.sw-play { display: grid; gap: 20px; align-items: start; }
-.sw-desk { scroll-margin-top: calc(var(--vn-top, 70px) + 8px); }
+.sw-play { display: grid; gap: 20px; align-items: start; scroll-margin-top: calc(var(--vn-top, 70px) + 8px); }
 .sw-frame { width: min(100%, 520px); margin-inline: auto; padding: 8px; background: var(--sw-well); clip-path: var(--pl-steps); }
 .sw-board { display: block; width: 100%; aspect-ratio: 1; touch-action: manipulation; }
-.sw-board.is-drawing { cursor: crosshair; }
+.sw-board.is-drawing { cursor: crosshair; touch-action: none; }
+.sw-board[data-tool="move"].is-drawing { cursor: grab; }
+.sw-desk .bt-row { margin-top: 10px; }
+.sw-hint { display: flex; align-items: center; gap: 12px; }
+.sw-hint p { flex: 1; }
 .sw-board:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
 .sw-key { width: min(100%, 520px); margin-inline: auto !important; padding: 8px 4px 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .sw-key span { display: inline-flex; align-items: center; gap: 6px; }
@@ -33,13 +36,15 @@
 .sw-side { display: grid; gap: 14px; width: min(100%, 520px); margin-inline: auto; }
 .sw-side h3 { font-size: clamp(1.35rem, 4vw, 1.7rem); line-height: 1.15; text-wrap: balance; }
 .sw-side h3:focus { outline: none; }
-.sw-week { display: flex; align-items: center; gap: 10px; }
+.sw-week { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .shared-world .sw-turn.btn { flex: none; width: 46px; min-height: 46px; padding: 0; }
 [dir="rtl"] .sw-turn span { scale: -1 1; }
 .shared-world .btn { justify-content: center; text-align: center; }
 .sw-row { display: flex; flex-wrap: wrap; gap: 10px; }
 .sw-row > .btn { flex: 1 1 130px; }
-.sw-shapes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.sw-shapes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sw-steps { display: flex; gap: 10px; }
+.sw-steps > .btn { flex: none; min-width: 92px; } .sw-steps > .sw-go { flex: 1; min-width: 0; }
 .sw-bags { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .shared-world :is(.sw-shapes, .sw-bags) .btn { display: grid; justify-items: center; align-content: center; gap: 7px; min-height: 86px; padding: 10px 4px; font-size: .9em; line-height: 1.15; overflow-wrap: anywhere; }
 .sw-shape { display: block; max-width: 56px; max-height: 40px; padding: 3px; box-sizing: content-box; background: var(--sw-well); }
@@ -59,7 +64,22 @@
   .sw-ladder li:first-child { justify-items: start; } .sw-ladder li:last-child { justify-items: end; }
   .sw-ladder li:nth-child(4) i { width: 30px; } .sw-ladder li:nth-child(5) i { width: 35px; } .sw-ladder li:nth-child(6) i { width: 40px; }
 }
-@media (max-width: 380px) { .shared-world:is([data-view="seniors"], [data-view="kids"]) .sw-shapes { grid-template-columns: 1fr 1fr; } }
+/* On an upright phone the pieces are one row to swipe, close to the board, and the way on stays above the bottom bar. */
+@media (max-width: 799px) and (orientation: portrait) {
+  .sw-shapes { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding-bottom: 6px; margin-inline: -4px; padding-inline: 4px; }
+  .shared-world .sw-shapes .btn { flex: 0 0 92px; min-height: 80px; }
+  .shared-world[data-view="seniors"] .sw-shapes .btn { flex-basis: 118px; }
+  /* The heading, the board, its tools and the pieces, then the rest: everything a drawing needs is on one screen. */
+  .sw-play { gap: 10px; }
+  .sw-desk, .sw-side { display: contents; }
+  .sw-play > * > * { order: 5; }
+  .sw-side > * { width: min(100%, 520px); margin-inline: auto; }
+  .sw-side > h3 { order: 1; } .sw-side > .sw-shapes { order: 4; }
+  .sw-desk > .sw-frame { order: 2; } .sw-desk > .sw-key { order: 3; padding-top: 0; } .sw-desk > .bt-row { order: 4; margin-top: 0; }
+}
+@media (max-width: 799px) and (orientation: portrait) { .sw-steps { position: sticky; z-index: 5; bottom: calc(var(--vn-hud, var(--hud-h, 0px)) + 4px); padding-block: 6px; background: var(--pl-ground, var(--marble, transparent)); } }
+/* On its side a phone shows the pieces first, beside the board. */
+@media (max-height: 480px) and (min-width: 520px) { .sw-side > * { order: 3; } .sw-side > h3 { order: 1; } .sw-side > .sw-shapes { order: 2; } .shared-world .sw-shapes .btn { min-height: 66px; padding-block: 6px; } .sw-steps .btn { scroll-margin-bottom: 100px; } }
 @media (max-height: 480px) and (min-width: 520px) { .sw-play { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; } .sw-frame { width: min(100%, calc(100dvh - 130px)); min-width: 200px; } }
 @media (forced-colors: active) { .sw-ladder .now i { background: Highlight; } .sw-score div { border: 1px solid; } }
 /* The garden's and the workshop's own board, under the shared world. */

@@ -1739,5 +1739,12 @@
  "Your own garden": "A saját kerted",
  "Plant freely here, with friends too. This garden is yours alone.": "Itt szabadon ültethetsz, barátokkal is. Ez a kert csak a tiéd.",
  "Practice board": "Gyakorlótábla",
- "Try patterns and puzzles here before you play in the shared world.": "Itt próbálj ki mintákat és rejtvényeket, mielőtt a közös világban játszol."
+ "Try patterns and puzzles here before you play in the shared world.": "Itt próbálj ki mintákat és rejtvényeket, mielőtt a közös világban játszol.",
+ "Turn the pieces": "Elemek forgatása",
+ "Hold and drag to draw. Drag a piece onto the board, or tap it.": "Tartsd lenyomva és húzd a rajzoláshoz. Húzz egy elemet a táblára, vagy koppints rá.",
+ "Pencil": "Ceruza",
+ "Eraser": "Radír",
+ "Move the board": "Tábla mozgatása",
+ "Drawing tools": "Rajzeszközök",
+ "Zoom out": "Kicsinyítés"
 }

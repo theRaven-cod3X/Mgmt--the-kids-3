@@ -1739,5 +1739,12 @@
  "Your own garden": "Твій власний сад",
  "Plant freely here, with friends too. This garden is yours alone.": "Саджай тут що хочеш, і з друзями теж. Цей сад тільки твій.",
  "Practice board": "Дошка для вправ",
- "Try patterns and puzzles here before you play in the shared world.": "Спробуй тут візерунки й загадки, перш ніж грати у спільному світі."
+ "Try patterns and puzzles here before you play in the shared world.": "Спробуй тут візерунки й загадки, перш ніж грати у спільному світі.",
+ "Turn the pieces": "Повернути фігури",
+ "Hold and drag to draw. Drag a piece onto the board, or tap it.": "Тримай і веди, щоб малювати. Перетягни фігуру на дошку або торкнися її.",
+ "Pencil": "Олівець",
+ "Eraser": "Гумка",
+ "Move the board": "Пересунути дошку",
+ "Drawing tools": "Інструменти для малювання",
+ "Zoom out": "Зменшити"
 }

@@ -1739,5 +1739,12 @@
  "Your own garden": "Oma puutarhasi",
  "Plant freely here, with friends too. This garden is yours alone.": "Istuta täällä vapaasti, myös ystävien kanssa. Tämä puutarha on vain sinun.",
  "Practice board": "Harjoituslauta",
- "Try patterns and puzzles here before you play in the shared world.": "Kokeile kuvioita ja pulmia täällä, ennen kuin pelaat yhteisessä maailmassa."
+ "Try patterns and puzzles here before you play in the shared world.": "Kokeile kuvioita ja pulmia täällä, ennen kuin pelaat yhteisessä maailmassa.",
+ "Turn the pieces": "Käännä palat",
+ "Hold and drag to draw. Drag a piece onto the board, or tap it.": "Piirrä painamalla ja vetämällä. Vedä pala laudalle tai napauta sitä.",
+ "Pencil": "Kynä",
+ "Eraser": "Pyyhekumi",
+ "Move the board": "Siirrä lautaa",
+ "Drawing tools": "Piirtovälineet",
+ "Zoom out": "Loitonna"
 }

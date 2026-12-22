@@ -141,7 +141,7 @@
  "From": "کس سے",
  "To": "کس کو",
  "Give a heart": "ایک دل دیں",
- "Undo": "واپس لیں",
+ "Undo": "واپس کریں",
  "Every heart is a gift. Nobody owes one back.": "ہر دل ایک تحفہ ہے۔ کسی پر اسے لوٹانا لازم نہیں۔",
  "Two guardians and": "دو سرپرست اور",
  "a child": "ایک بچہ",
@@ -1739,5 +1739,12 @@
  "Your own garden": "تمہارا اپنا باغ",
  "Plant freely here, with friends too. This garden is yours alone.": "یہاں آزادی سے لگاؤ، دوستوں کے ساتھ بھی۔ یہ باغ صرف تمہارا ہے۔",
  "Practice board": "مشقی بورڈ",
- "Try patterns and puzzles here before you play in the shared world.": "مشترکہ دنیا میں کھیلنے سے پہلے یہاں نمونے اور پہیلیاں آزماؤ۔"
+ "Try patterns and puzzles here before you play in the shared world.": "مشترکہ دنیا میں کھیلنے سے پہلے یہاں نمونے اور پہیلیاں آزماؤ۔",
+ "Turn the pieces": "ٹکڑے گھمائیں",
+ "Hold and drag to draw. Drag a piece onto the board, or tap it.": "ڈرائنگ کے لیے دبا کر کھینچو۔ کوئی ٹکڑا بورڈ پر کھینچ لاؤ یا اس پر ٹیپ کرو۔",
+ "Pencil": "پنسل",
+ "Eraser": "ربڑ",
+ "Move the board": "بورڈ ہلائیں",
+ "Drawing tools": "ڈرائنگ کے اوزار",
+ "Zoom out": "چھوٹا کریں"
 }

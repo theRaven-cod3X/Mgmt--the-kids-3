@@ -141,7 +141,7 @@
  "From": "De",
  "To": "Para",
  "Give a heart": "Dá um coração",
- "Undo": "Desfazer",
+ "Undo": "Anular",
  "Every heart is a gift. Nobody owes one back.": "Cada coração é um presente. Ninguém tem de devolver nenhum.",
  "Two guardians and": "Dois encarregados de educação e",
  "a child": "uma criança",
@@ -1739,5 +1739,12 @@
  "Your own garden": "O teu próprio jardim",
  "Plant freely here, with friends too. This garden is yours alone.": "Planta aqui o que quiseres, com amigos também. Este jardim é só teu.",
  "Practice board": "Tabuleiro de treino",
- "Try patterns and puzzles here before you play in the shared world.": "Experimenta aqui padrões e enigmas antes de jogares no mundo partilhado."
+ "Try patterns and puzzles here before you play in the shared world.": "Experimenta aqui padrões e enigmas antes de jogares no mundo partilhado.",
+ "Turn the pieces": "Rodar as peças",
+ "Hold and drag to draw. Drag a piece onto the board, or tap it.": "Mantém premido e arrasta para desenhar. Arrasta uma peça para o tabuleiro ou toca nela.",
+ "Pencil": "Lápis",
+ "Eraser": "Borracha",
+ "Move the board": "Mover o tabuleiro",
+ "Drawing tools": "Ferramentas de desenho",
+ "Zoom out": "Reduzir"
 }

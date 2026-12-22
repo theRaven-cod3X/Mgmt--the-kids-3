@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { ANIMALS } from '../playground/animals.js';
+import { pieceSquares, rowsOf, squaresBetween, stepsBack, turned } from '../public/board-tools.js';
 import { LONGER, MATCH_STEP, STEPS, WEEK_ANIMALS, sha256, tryNumber, weekOf, weekPuzzle, weekStart } from '../public/world-rules.js';
 import { SHARED_FILES } from '../scripts/shared-world.mjs';
 
@@ -57,4 +58,29 @@ test('a bag of seeds always grows the same world', () => {
 test('the young pages’ world has no word about wallets, coins or money, and sends and keeps nothing', () => {
   const young = ['shared-world.js', 'world-rules.js', 'our-world.js'].map((f) => read(`playground/${f}`)).join('\n');
   for (const word of [/wallet/i, /\bcoins?\b/i, /\bfees?\b/i, /\bstak/i, /\bpay/i, /NFT/, /localStorage/, /fetch\(/]) assert.doesNotMatch(young, word);
+});
+
+test('a fast stroke leaves no gaps, and a piece lands around the square it was dropped on', () => {
+  assert.deepEqual(squaresBetween(9, 13, 8), [9, 10, 11, 12, 13]);
+  assert.deepEqual(squaresBetween(0, 27, 8), [0, 9, 18, 27]);
+  assert.deepEqual(squaresBetween(5, 5, 8), [5, 5]);
+  assert.deepEqual(pieceSquares(['.#.', '..#', '###'], 9, 8).sort((a, b) => a - b), [1, 10, 16, 17, 18]);
+  assert.deepEqual(pieceSquares(['##', '##'], 0, 8).sort((a, b) => a - b), [0, 7, 56, 63]); // the board has no edges
+  for (const rows of WEEK_ANIMALS.map((a) => a.rows)) assert.deepEqual(turned(turned(turned(turned(rows)))), [...rows]);
+  assert.deepEqual(turned(['###', '#..']), ['##', '.#', '.#']);
+  assert.deepEqual(rowsOf([[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]]), ['.#.', '..#', '###']);
+});
+
+test('undo goes back one change at a time and never onto another board', () => {
+  let board = new Uint8Array(4);
+  const steps = stepsBack(() => board, (then) => { board = then; });
+  assert.equal(steps.undo(), false);
+  steps.remember(); board = Uint8Array.of(1, 0, 0, 0);
+  steps.remember(); steps.remember(); board = Uint8Array.of(1, 1, 0, 0);
+  assert.equal(steps.undo(), true); assert.deepEqual([...board], [1, 0, 0, 0]);
+  assert.equal(steps.undo(), true); assert.deepEqual([...board], [0, 0, 0, 0]);
+  assert.equal(steps.undo(), false);
+  steps.remember(); board = new Uint8Array(16);
+  assert.equal(steps.undo(), false);
+  assert.equal(board.length, 16);
 });

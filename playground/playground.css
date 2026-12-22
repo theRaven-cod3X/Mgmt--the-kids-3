@@ -238,6 +238,10 @@ h1 { font-size: clamp(28px, 7vw, 40px); }
 .teens #board-area { position: absolute; background: var(--sea); }
 .teens .board { gap: 2px; padding: 0; margin-top: 0; }
 .teens .board-window { width: 100%; max-width: 520px; }
+/* A finger draws on the board; with the four arrows it moves the larger board in its window. */
+.teens #board { touch-action: none; }
+.teens #board.is-moved { touch-action: pan-x pan-y; }
+.teens #board .square.is-spot { outline: 3px solid #FFFFFF; outline-offset: -3px; }
 .teens .board-window.zoomed {
   overflow: auto; overscroll-behavior-inline: contain; aspect-ratio: 1;
   max-height: max(144px, calc(100dvh - var(--vn-top, 80px) - var(--vn-hud, 70px) - 128px));
@@ -278,8 +282,9 @@ h1 { font-size: clamp(28px, 7vw, 40px); }
 .talk-other { margin-top: 10px; color: var(--soft); }
 /* Pip's growing world (kids.html, world.js): one canvas that doubles each step, the friends taking turns, the worlds kept on this device */
 .world { display: block; width: 100%; max-width: 520px; aspect-ratio: 1; height: auto; margin-top: 12px; border: 3px solid var(--line); border-radius: 10px; background: var(--paper); touch-action: manipulation; cursor: pointer; }
-/* The garden: one finger draws (drag to plant a line), two fingers still zoom the page (garden-board.js). */
-.kids canvas#board { touch-action: pinch-zoom; }
+/* The garden: one finger draws (drag to plant a line), two fingers zoom and move the board (board-tools.js). */
+.kids canvas#board { touch-action: none; }
+.toy-desk .bt-row { max-width: 520px; margin: 10px 0; }
 .world:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
 .progress { margin-top: 8px; font-weight: 800; color: var(--soft); font-variant-numeric: tabular-nums; }
 .btn[hidden] { display: none; }

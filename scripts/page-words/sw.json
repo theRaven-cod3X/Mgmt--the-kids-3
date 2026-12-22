@@ -1739,5 +1739,12 @@
  "Your own garden": "Bustani yako mwenyewe",
  "Plant freely here, with friends too. This garden is yours alone.": "Panda kwa uhuru hapa, pamoja na marafiki pia. Bustani hii ni yako peke yako.",
  "Practice board": "Ubao wa mazoezi",
- "Try patterns and puzzles here before you play in the shared world.": "Jaribu mifumo na mafumbo hapa kabla ya kucheza katika ulimwengu wa pamoja."
+ "Try patterns and puzzles here before you play in the shared world.": "Jaribu mifumo na mafumbo hapa kabla ya kucheza katika ulimwengu wa pamoja.",
+ "Turn the pieces": "Zungusha vipande",
+ "Hold and drag to draw. Drag a piece onto the board, or tap it.": "Shikilia na uburute kuchora. Buruta kipande hadi kwenye ubao au ukiguse.",
+ "Pencil": "Penseli",
+ "Eraser": "Kifutio",
+ "Move the board": "Sogeza ubao",
+ "Drawing tools": "Zana za kuchora",
+ "Zoom out": "Punguza"
 }

@@ -4,7 +4,8 @@ import { preferredLanguages } from './boot.js';
 import { pageTurns } from './page-turn.js';
 import { journey } from './journey.js';
 import { languagePicker, languageMark } from './language-picker.js';
-import { sharedWorld } from './shared-world.js';
+import { PIECES, sharedWorld } from './shared-world.js';
+import { carryPiece, pieceArt, pieceSquares, stepsBack, toolRow } from './board-tools.js';
 import { checkGame } from './fair-play.js';
 import { N, step, place, population, createWorld, createPreview, mosaic, newGameId, placeContinued, sizes, generationLimit, replayCap, MAX_LEVEL, colorOf, fromDigits, endState, shrinkLevels } from './life.js';
 import { nextSquare, zoomBoard } from './zoomboard.js';
@@ -1052,7 +1053,7 @@ function drawFab() {
 const HUD_TIPS = () => ({
   [t('New game')]: t('Start a new game from the beginning.'), [t('End game')]: t('Leave this game and go back home.'), [t('Log out')]: t('Leave this player, so someone else can play.'),
   [t('Wake it up')]: t('Run your drawing on its own, to see what it does.'), [t('Next square')]: t('Go on to the bigger square.'), [t('Done drawing')]: t('Put both drawings on the big board.'),
-  [t('Back')]: t('Go back one step.'), [t('Random')]: t('Fill the square with random cells.'), [t('Erase')]: t('Clear every cell in this square.'), [t('Cancel')]: t('Stop this game and go home.'),
+  [t('Back')]: t('Go back one step.'), [t('Random')]: t('Fill the square with random cells.'), [t('Clear')]: t('Clear every cell in this square.'), [t('Cancel')]: t('Stop this game and go home.'),
   [t('Stop')]: t('Stop the run and go back to drawing.'), [t('Life continues')]: t('Your prophecy: life on the board goes on.'), [t('Life dies out')]: t('Your prophecy: every cell will be gone.'),
   [t('Skip to the end')]: t('Jump straight to how the world ends.'), [t('Watch it again')]: t('Play the whole game again from the start.'), [t('Gallery')]: t('See everyone’s mosaics.'),
 });
@@ -1069,7 +1070,7 @@ function runTour(route, { brief = false } = {}) {
   const guide = (element, title, key) => step(element, title, t(handbookText(key)));
   const drawing = [
     step('.boardwrap', t('The board'), t('Tap squares to bring them to life. On big boards, drag to draw and pinch with two fingers to zoom.')),
-    step('.board-tools', t('Round tools'), t('Random fills the square for you. Erase clears it.')),
+    step('.board-tools', t('Round tools'), t('Random fills the square for you. Clear empties it.')),
     step('.playpad', t('Wake it up'), t('Run your drawing on its own, to see what it does before you go on.')),
     guide('.btn.arrow.next', t('Next level'), 'bar.next'),
     guide('.btn.arrow.prev', t('Previous level'), 'bar.prev'),
@@ -4071,13 +4072,13 @@ function drawScreen({ cells, size, step: stepLabel, title, text, next, density, 
   if (key === 'draw8' && !running && !hint) firstTour();
   const tools = running ? null : el('div', { class: 'board-tools' }, [
     drawing?.zoom || null,
-    toolButton('🎲', t('Random'), () => { game.hint[key] = null; randomize(cells, density); }, 'tool-random'),
-    toolButton('🧽', t('Erase'), () => { cells.fill(0); game.hint[key] = null; render(); }, 'tool-erase'),
+    toolButton('🎲', t('Random'), () => { stepsOf(cells).remember(); game.hint[key] = null; randomize(cells, density); }, 'tool-random'),
+    toolButton('🧽', t('Clear'), () => { stepsOf(cells).remember(); cells.fill(0); game.hint[key] = null; render(); }, 'tool-erase'),
   ]);
   const note = running && game.foe ? t('Pip draws on your board too, with no more squares than you, and makes his own prophecy.') : running ? t('Your drawing runs alone. Press Stop to go back and add or change cells before the next round.')
     : hint ? t('It will meet your other drawing on the big board, so this is only a hint.') : text;
   return twoColumns([roundHead(stepper(key === 'draw8' ? 1 : 2, stepLabel)), el('h1', { text: title }), status, el('p', { class: 'small', text: note })],
-    el('div', { class: 'board-col' }, [view?.el || drawing?.el || null, tools]));
+    el('div', { class: 'board-col' }, [view?.el || drawing?.el || null, drawing?.tools || null, tools]));
 }
 // The bar under a finished game: the gallery on the left, watching it again in the middle, a new game on the right.
 const resultBar = () => [arrow('prev', t('Gallery'), () => go('gallery'), { icon: 'grid', where: t('See everyone’s mosaics.') }),
@@ -4162,6 +4163,36 @@ const cellName = (row, column, on) => `${t('Row {r}, column {c}', { r: row, c: c
 const boardCursor = new WeakMap();
 /** @type {WeakSet<Uint8Array>} */
 const magnified = new WeakSet();
+/** @type {WeakMap<Uint8Array, ReturnType<typeof stepsBack>>} */
+const boardSteps = new WeakMap();
+/** @type {import('./board-tools.js').Tool} what a finger does on the drawing boards */
+let handTool = 'pencil';
+/** The steps back on one drawing. A step back lets go of its hint, like any other change. @param {Uint8Array} cells */
+function stepsOf(cells) {
+  let steps = boardSteps.get(cells);
+  if (!steps) boardSteps.set(cells, steps = stepsBack(() => cells, (then) => { cells.set(then); game.hint[game.screen] = null; render(); }));
+  return steps;
+}
+/** Pencil, eraser and undo, and the ready-made pieces: tap one, or drag it onto the board.
+ * @param {Uint8Array} cells @param {number} size @param {{ over: (e: { clientX: number, clientY: number }) => number, square: () => number, mark: (squares: readonly number[]) => void }} board */
+function drawingTools(cells, size, board) {
+  const steps = stepsOf(cells);
+  const row = toolRow({ t, take: (tool) => { handTool = tool; }, undo: () => { steps.undo(); } });
+  row.movable(size > 16); row.pick('pencil');
+  /** @param {readonly string[]} rows @param {number} at */
+  const drop = (rows, at) => { steps.remember(); for (const i of pieceSquares(rows, at, size)) cells[i] = 1; game.hint[game.screen] = null; render(); };
+  const tray = el('div', { class: 'piece-tray', role: 'group', 'aria-label': t('Hold and drag to draw. Drag a piece onto the board, or tap it.') }, PIECES.map(({ name, rows }) => {
+    const b = el('button', { class: 'btn', type: 'button', 'data-focus': 'piece-' + name, onclick: () => {
+      // A tap finds free squares near the middle.
+      const middle = (size >> 1) * size + (size >> 1);
+      const spots = [...cells.keys()].sort((a, c) => Math.hypot((a % size) - size / 2, Math.floor(a / size) - size / 2) - Math.hypot((c % size) - size / 2, Math.floor(c / size) - size / 2));
+      drop(rows, spots.find((at) => pieceSquares(rows, at, size).every((i) => [-size - 1, -size, -size + 1, -1, 0, 1, size - 1, size, size + 1].every((d) => !cells[(i + d + size * size) % (size * size)]))) ?? middle);
+    } }, [pieceArt(rows), el('span', { text: t(name) })]);
+    carryPiece(b, { rows: () => rows, square: board.square, over: board.over, show: (at) => board.mark(at < 0 ? [] : pieceSquares(rows, at, size)), drop: (at) => drop(rows, at), ink: () => TEAM_COLORS[teamOf(store.current()) || 'blue'] });
+    return b;
+  }));
+  return el('div', { class: 'draw-tools' }, [row.el, tray, el('p', { class: 'soft small', text: t('Hold and drag to draw. Drag a piece onto the board, or tap it.') })]);
+}
 // A drawing board. Touch and mouse: tap a square to switch it, or drag across squares to paint them all the same way.
 // Two fingers pinch to zoom and move the zoomed board. Keyboard: the board is one stop for Tab; the arrows move
 // from square to square (Home and End: the start and end of the row), Space or Enter switches the square. Every
@@ -4172,8 +4203,8 @@ function drawingBoard(cells, size, onChange = () => {}, his = null) {
   if (size > 16) { // big drawings: fixed-size squares on a canvas you can pinch, move and drag across
     const canvas = zoomBoard({ size, cells, editable: true, colors: { 1: color }, label: t('{n} by {n} drawing board', { n: size }), scale: store.slow() ? 1.4 : 1,
       keys: t('Arrow keys move, Space switches a square, plus and minus zoom.'), say: (x, y, on) => announce(cellName(y + 1, x + 1, on)),
-      onChange: () => { buzz(4); onChange(); } });
-    return { el: canvas.el, zoom: null };
+      tool: () => handTool, remember: () => stepsOf(cells).remember(), onChange: () => { buzz(4); onChange(); } });
+    return { el: canvas.el, zoom: null, tools: drawingTools(cells, size, { over: canvas.squareAt, square: canvas.square, mark: canvas.mark }) };
   }
   let at = boardCursor.get(cells) ?? 0;
   const board = el('div', { class: `board s${size}` + markClass(), role: 'group', 'aria-label': t('{n} by {n} drawing board', { n: size }) + '. ' + t('Arrow keys move, Space switches a square, plus and minus zoom.'), style: `--on:${color};--enlarged:${size * 52}px` });
@@ -4219,7 +4250,7 @@ function drawingBoard(cells, size, onChange = () => {}, his = null) {
     const pips = !on && !!his?.[i];
     const cell = el('button', { class: 'cell' + (pips ? ' on c' + PIP_CELL : (on ? ' on' : '') + (game.foe ? ' c' + colorOf(teamOf(store.current())) : '')), type: 'button', tabindex: i === at ? 0 : -1, 'data-focus': `cell-${size}-${i}`, 'aria-pressed': String(!!on), 'aria-label': cellName(row, column, !!on || pips) + (pips ? ', ' + PIP_NAME : ''),
       onfocus: () => { if (at !== i) moveTo(i, false); },
-      onclick: () => { if (dragged) { dragged = false; return; } setSquare(i, cells[i] ^ 1); } });
+      onclick: (/** @type {Event} */ e) => { if (dragged && /** @type {MouseEvent} */ (e).detail) { dragged = false; return; } stepsOf(cells).remember(); setSquare(i, handTool === 'eraser' ? 0 : cells[i] ^ 1); } });
     squares.push(cell);
     board.append(cell);
   });
@@ -4260,7 +4291,7 @@ function drawingBoard(cells, size, onChange = () => {}, his = null) {
     }
     if (pointers.size > 2) return;
     const i = squareAt(e.clientX, e.clientY);
-    paint = i < 0 ? null : { value: cells[i] ^ 1, start: i, last: i, moved: false };
+    paint = i < 0 ? null : { value: handTool === 'eraser' ? 0 : 1, start: i, last: i, moved: false };
   });
   board.addEventListener('pointermove', (e) => {
     if (!pointers.has(e.pointerId)) return;
@@ -4275,7 +4306,7 @@ function drawingBoard(cells, size, onChange = () => {}, his = null) {
     if (!paint) return;
     const i = squareAt(e.clientX, e.clientY);
     if (i < 0 || i === paint.last) return;
-    if (!paint.moved) { paint.moved = true; setSquare(paint.start, paint.value); }
+    if (!paint.moved) { paint.moved = true; stepsOf(cells).remember(); setSquare(paint.start, paint.value); }
     setSquare(i, paint.value);
     paint.last = i;
   });
@@ -4283,6 +4314,10 @@ function drawingBoard(cells, size, onChange = () => {}, his = null) {
   const lift = (e) => {
     pointers.delete(e.pointerId);
     if (paint?.moved) dragged = true;
+    else if (paint && e.type === 'pointerup' && e.pointerType !== 'mouse') { // a finger's tap: not every browser sends a click after an earlier drag
+      dragged = true;
+      stepsOf(cells).remember(); setSquare(paint.start, handTool === 'eraser' ? 0 : cells[paint.start] ^ 1);
+    }
     paint = null;
     if (pointers.size < 2) pinch = null;
     if (pinch === null && pointers.size === 1) dragged = true; // the finger left after a pinch: no tap
@@ -4297,7 +4332,9 @@ function drawingBoard(cells, size, onChange = () => {}, his = null) {
     }
   });
   magnify(magnified.has(cells));
-  return { el: frame, zoom };
+  const tools = drawingTools(cells, size, { over: (e) => squareAt(e.clientX, e.clientY), square: () => board.getBoundingClientRect().width / size,
+    mark: (spots) => squares.forEach((square, i) => square.classList.toggle('is-spot', spots.includes(i))) });
+  return { el: frame, zoom, tools };
 }
 // ---------- read aloud: what a screen reader hears while a board runs ----------
 // One quiet line, hidden from the eye, that screen readers read when it changes: the generation and how many cells

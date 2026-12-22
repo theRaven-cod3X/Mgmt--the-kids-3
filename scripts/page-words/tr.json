@@ -1739,5 +1739,12 @@
  "Your own garden": "Kendi bahçen",
  "Plant freely here, with friends too. This garden is yours alone.": "Burada özgürce ek, arkadaşlarınla da. Bu bahçe yalnızca senin.",
  "Practice board": "Alıştırma tahtası",
- "Try patterns and puzzles here before you play in the shared world.": "Ortak dünyada oynamadan önce desenleri ve bulmacaları burada dene."
+ "Try patterns and puzzles here before you play in the shared world.": "Ortak dünyada oynamadan önce desenleri ve bulmacaları burada dene.",
+ "Turn the pieces": "Parçaları döndür",
+ "Hold and drag to draw. Drag a piece onto the board, or tap it.": "Çizmek için basılı tutup sürükle. Bir parçayı tahtaya sürükle ya da ona dokun.",
+ "Pencil": "Kalem",
+ "Eraser": "Silgi",
+ "Move the board": "Tahtayı kaydır",
+ "Drawing tools": "Çizim araçları",
+ "Zoom out": "Uzaklaştır"
 }

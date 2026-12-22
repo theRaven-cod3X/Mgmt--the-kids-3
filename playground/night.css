@@ -25,6 +25,7 @@ body.vn-night .place-card:hover { background: #28326E; }
 body.vn-night .square.on { background: #2E9D5B; }
 body.vn-night .square.on::after { background: #28326E; }
 body.vn-night.teens #board-map { background: linear-gradient(to right, #1C2558 1px, transparent 1px), linear-gradient(#1C2558 1px, transparent 1px), var(--sand); }
+body.vn-night.teens #board .square.is-spot { outline: 3px solid #616161; }
 body.vn-night .foot { border-top-color: #786A4A; }
 body.vn-night .kept-world.is-here { background: #131A45; }
 body.vn-night .book b { background: #FAEB36; color: #F4F1FF; }

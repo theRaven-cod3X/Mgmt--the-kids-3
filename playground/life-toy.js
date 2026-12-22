@@ -135,11 +135,18 @@ export function createBoard({ mount, size, label, speed = 450, onChange = () => 
     get playing() { return !!timer; },
     /** @param {number[]} next */
     set(next) { pause(); cells = [...next]; generation = 0; paint(); },
+    /** Draws or clears one square. @param {number} i @param {boolean} on */
+    put(i, on) { if (timer) pause(); cells[i] = on ? 1 : 0; generation = 0; paint(); },
     clear() { pause(); cells = cells.map(() => 0); generation = 0; paint(); },
     /** @param {number} [share] how much of the board comes alive */
     surprise(share = 0.3) { pause(); cells = cells.map(() => (Math.random() < share ? 1 : 0)); generation = 0; paint(); },
-    /** @param {string} key */
-    stamp(key) { pause(); cells = stamp(cells.map(() => 0), size, SHAPES[key].cells); generation = 0; paint(); },
+    /** Alone in the middle, or with its middle on square `spot`, beside what is there. @param {string} key @param {number} [spot] */
+    stamp(key, spot) {
+      pause();
+      const shape = SHAPES[key].cells, half = (/** @type {0 | 1} */ k) => Math.floor((Math.max(...shape.map((c) => c[k])) + 1) / 2);
+      cells = spot === undefined ? stamp(cells.map(() => 0), size, shape) : stamp(cells, size, shape, [(spot % size) - half(0), Math.floor(spot / size) - half(1)]);
+      generation = 0; paint();
+    },
     stepOnce() { pause(); tick(); },
     play() { if (!timer && living(cells)) { timer = window.setInterval(tick, pace); paint(); } },
     pause,

@@ -1739,5 +1739,12 @@
  "Your own garden": "สวนของคุณเอง",
  "Plant freely here, with friends too. This garden is yours alone.": "ปลูกได้ตามใจที่นี่ กับเพื่อน ๆ ก็ได้ สวนนี้เป็นของคุณคนเดียว",
  "Practice board": "กระดานฝึก",
- "Try patterns and puzzles here before you play in the shared world.": "ลองลวดลายและปริศนาที่นี่ก่อนไปเล่นในโลกที่ใช้ร่วมกัน"
+ "Try patterns and puzzles here before you play in the shared world.": "ลองลวดลายและปริศนาที่นี่ก่อนไปเล่นในโลกที่ใช้ร่วมกัน",
+ "Turn the pieces": "หมุนชิ้นส่วน",
+ "Hold and drag to draw. Drag a piece onto the board, or tap it.": "กดค้างแล้วลากเพื่อวาด ลากชิ้นส่วนมาวางบนกระดานหรือแตะที่ชิ้นนั้น",
+ "Pencil": "ดินสอ",
+ "Eraser": "ยางลบ",
+ "Move the board": "เลื่อนกระดาน",
+ "Drawing tools": "เครื่องมือวาด",
+ "Zoom out": "ย่อ"
 }

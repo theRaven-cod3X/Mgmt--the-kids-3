@@ -141,7 +141,7 @@
  "From": "から",
  "To": "へ",
  "Give a heart": "ハートをあげる",
- "Undo": "取り消す",
+ "Undo": "元に戻す",
  "Every heart is a gift. Nobody owes one back.": "ハートはどれもプレゼント。お返ししなくてもいいんだよ。",
  "Two guardians and": "保護者ふたりと",
  "a child": "子どもひとり",
@@ -1739,5 +1739,12 @@
  "Your own garden": "きみだけの庭",
  "Plant freely here, with friends too. This garden is yours alone.": "ここでは自由に植えよう。友だちといっしょでもいいよ。この庭はきみだけのもの。",
  "Practice board": "練習用の盤",
- "Try patterns and puzzles here before you play in the shared world.": "みんなの世界で遊ぶ前に、ここで模様やパズルを試そう。"
+ "Try patterns and puzzles here before you play in the shared world.": "みんなの世界で遊ぶ前に、ここで模様やパズルを試そう。",
+ "Turn the pieces": "ピースを回す",
+ "Hold and drag to draw. Drag a piece onto the board, or tap it.": "押したまま動かすと描けるよ。ピースを盤にドラッグするか、タップしてね。",
+ "Pencil": "えんぴつ",
+ "Eraser": "消しゴム",
+ "Move the board": "盤を動かす",
+ "Drawing tools": "お絵かき道具",
+ "Zoom out": "縮小"
 }
