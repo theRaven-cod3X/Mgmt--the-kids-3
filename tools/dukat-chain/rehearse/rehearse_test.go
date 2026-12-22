@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall"
@@ -57,6 +58,8 @@ type node struct {
 	rpc, p2p string
 	peers    string
 	process  *exec.Cmd
+	extra    []string // settings of one rehearsal
+	device   *device
 }
 
 func freeAddress(t *testing.T) string {
@@ -67,14 +70,28 @@ func freeAddress(t *testing.T) string {
 }
 
 // network prepares n homes the way the guide does: a card from each, one genesis for all.
-func network(t *testing.T, n int) []*node {
+// Nodes named in signed keep their signing key on a device of its own.
+func network(t *testing.T, n int, signed ...int) []*node {
 	dir := t.TempDir()
 	var nodes []*node
 	var cards, peers []string
 	for i := range n {
 		v := &node{t: t, home: filepath.Join(dir, fmt.Sprintf("home-%d", i)), operator: secp256k1.GenPrivKey(), rpc: freeAddress(t), p2p: freeAddress(t)}
-		out := v.run("workshop", "identity", fmt.Sprintf("node-%d", i), sdk.AccAddress(v.operator.PubKey().Address()).String())
-		require.NoError(t, json.Unmarshal([]byte(out), &v.card), out)
+		setup := []string{"workshop", "identity", fmt.Sprintf("node-%d", i), sdk.AccAddress(v.operator.PubKey().Address()).String()}
+		if slices.Contains(signed, i) {
+			v.device = newDevice(t, filepath.Join(dir, fmt.Sprintf("device-%d", i)))
+			setup = append(setup, "--signer", v.device.public, "--signer-listen", freeAddress(t))
+		}
+		var notes strings.Builder
+		identity := v.command(setup...)
+		identity.Stderr = &notes
+		printed, err := identity.Output()
+		out := string(printed)
+		require.NoError(t, err, notes.String())
+		require.NoError(t, json.Unmarshal(printed, &v.card), out)
+		if v.device != nil {
+			_, v.device.node, _ = strings.Cut(strings.TrimSpace(notes.String()), "--validator ")
+		}
 		card := filepath.Join(dir, fmt.Sprintf("card-%d.json", i))
 		require.NoError(t, os.WriteFile(card, []byte(out), 0o600))
 		nodes, cards, peers = append(nodes, v), append(cards, card), append(peers, v.card.Node+"@"+v.p2p)
@@ -98,6 +115,7 @@ func (v *node) command(args ...string) *exec.Cmd {
 		"DUKATD_RPC_LADDR=tcp://"+v.rpc, "DUKATD_P2P_LADDR=tcp://"+v.p2p, "DUKATD_P2P_PERSISTENT_PEERS="+v.peers,
 		"DUKATD_P2P_ADDR_BOOK_STRICT=false", "DUKATD_P2P_ALLOW_DUPLICATE_IP=true", "DUKATD_CONSENSUS_TIMEOUT_COMMIT=300ms",
 		"DUKATD_NODE=tcp://"+v.rpc)
+	cmd.Env = append(cmd.Env, v.extra...)
 	return cmd
 }
 

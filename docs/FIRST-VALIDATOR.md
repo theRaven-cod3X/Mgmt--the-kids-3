@@ -12,11 +12,14 @@ The dukát chain has no miners. It uses **proof of stake**: a validator puts dow
 | Licence, 1,000 dukáty bond, limits on stake, penalties, 5% a year from a reserve | In the program, tested against the numbers in [the model](../public/consensus.js) |
 | Replaying shared worlds (proof of game) | In the program. Every validator replays each world and keeps only true results |
 | One validator, then four, on one computer | Rehearsed: restart, power cut, one of four lost, two of four lost, recovery |
+| Fees | In the program and tested: a base fee that rises and falls with demand and is burned. An ordinary payment costs about 0.0001 dukát |
+| The signing key on a device of its own | Built and rehearsed on one computer, with [its own short guide](../tools/dukat-chain/README.md#a-signing-device). This workshop does not need it |
+| A server that is lost | Rehearsed: a new one takes a snapshot from the others and signs again with the same device |
 | A public testnet | **Not ready.** It needs four validators on four machines run by four people, and doors opened between them |
 | The DAO's votes, juries and treasury on this chain | **Not ready.** The members, the Assembly and the treasury's timelock run in a second build of the program, [for tests only](../tools/dukat-chain/README.md#with-contracts). The workshop's program runs no contracts. Juries are not built |
 | Granting a licence by vote while the chain runs | In the program and tested: grant, confirm, take back, and the count of jails that calls for a recall. Only the build with the Assembly's contracts can send these decisions. In this workshop licences come from the genesis |
 | Paying for AI training (proof of learning) | In the program and tested: tasks, sealed results, an auditor, equal pay. **It waits for two things**: the Assembly's member list, and dukáty in the contributor pool, which starts empty |
-| A chain with value | **Not ready, and not only a matter of software.** It needs an outside audit, legal advice, the EU white paper, a signing device kept away from the server, and the Assembly's decision |
+| A chain with value | **Not ready, and not only a matter of software.** It needs an outside audit, legal advice, the EU white paper, every signing key on a device of its own, and the Assembly's decision |
 
 The real chain starts from a new first block. Nothing in this workshop, coins included, carries over to it. What does carry over is the tested program, the server setup and the practice.
 
@@ -102,7 +105,7 @@ After `remove`, a new `build` and `start` go on with the same key and the same b
 1. **Never copy `/var/lib/dukat` to a second machine.** Two nodes with one key sign twice. On a real chain that costs 5% of the stake and the licence, for good.
 2. **On a network of four, never go back to an older snapshot of the server with the node on it.** The node would forget what it already signed. In this workshop of one it does no harm.
 
-The key sits in a file here because nothing of value is behind it. Before the chain carries value it moves to a separate signing device, as the Charter says.
+The key sits in a file here because nothing of value is behind it. Before the chain carries value it belongs on [a separate signing device](../tools/dukat-chain/README.md#a-signing-device), as the Charter says.
 
 ## From one to four
 

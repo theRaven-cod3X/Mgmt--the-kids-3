@@ -12,6 +12,7 @@ import (
 	"time"
 
 	cmtcfg "github.com/cometbft/cometbft/config"
+	"github.com/cometbft/cometbft/p2p"
 	"github.com/spf13/cobra"
 
 	"github.com/cosmos/cosmos-sdk/client"
@@ -35,11 +36,13 @@ func exists(path string) bool {
 }
 
 func identityCommand() *cobra.Command {
-	return &cobra.Command{
+	var devicePath, listen string
+	cmd := &cobra.Command{
 		Use:   "identity NAME OPERATOR_ADDRESS",
 		Short: "Make this node's block-signing key and print its public card",
 		Long: "Makes the key this node signs blocks with, in the node's home, and prints a public card for the genesis.\n" +
-			"OPERATOR_ADDRESS is a public address (cosmos1... or dukat1...). No wallet key or secret word is ever needed.",
+			"OPERATOR_ADDRESS is a public address (cosmos1... or dukat1...). No wallet key or secret word is ever needed.\n" +
+			"With --signer the key is on another device, and this node only gets its public half.",
 		Args: cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if !plainName.MatchString(args[0]) {
@@ -53,23 +56,46 @@ func identityCommand() *cobra.Command {
 			if exists(cfg.PrivValidatorKeyFile()) || exists(cfg.PrivValidatorStateFile()) {
 				return errors.New("this home already has a signing key; it stays as it is")
 			}
-			node, key, err := genutil.InitializeNodeValidatorFiles(cfg)
-			if err != nil {
-				return err
+			var node, signer, call string
+			if devicePath != "" {
+				d, err := readDevice(devicePath)
+				if err != nil {
+					return err
+				}
+				if call, err = listenFor(cfg, d, listen); err != nil {
+					return err
+				}
+				key, err := p2p.LoadNodeKey(cfg.NodeKeyFile())
+				if err != nil {
+					return err
+				}
+				node, signer = string(key.ID()), d.Signer
+			} else {
+				id, key, err := genutil.InitializeNodeValidatorFiles(cfg)
+				if err != nil {
+					return err
+				}
+				node, signer = id, base64.StdEncoding.EncodeToString(key.Bytes())
 			}
 			// The SDK opens a debug port when it first writes this file, whatever cometConfig says. Close it.
 			cfg.RPC.PprofListenAddress = ""
 			cfg.Moniker = args[0]
 			cmtcfg.WriteConfigFile(filepath.Join(cfg.RootDir, "config", "config.toml"), cfg)
-			card := app.Identity{Name: args[0], Operator: operator.String(), Signer: base64.StdEncoding.EncodeToString(key.Bytes()), Node: node}
+			card := app.Identity{Name: args[0], Operator: operator.String(), Signer: signer, Node: node}
 			data, err := json.MarshalIndent(card, "", "  ")
 			if err != nil {
 				return err
 			}
 			cmd.Println(string(data))
+			if call != "" { // not part of the card
+				fmt.Fprintln(os.Stderr, "The signing device calls: --validator "+call)
+			}
 			return nil
 		},
 	}
+	cmd.Flags().StringVar(&devicePath, "signer", "", "the file with what \"signer init\" printed on the signing device")
+	cmd.Flags().StringVar(&listen, "signer-listen", "127.0.0.1:26659", "the private address where this node waits for the device")
+	return cmd
 }
 
 func genesisCommand(a *app.App) *cobra.Command {

@@ -146,6 +146,8 @@ service Query {
   rpc Licences(QueryLicencesRequest) returns (QueryLicencesResponse);
   // Reserve shows what is left to pay the validators.
   rpc Reserve(QueryReserveRequest) returns (QueryReserveResponse);
+  // Fee shows the base fee of the next block.
+  rpc Fee(QueryFeeRequest) returns (QueryFeeResponse);
   // Training shows the contributor pool.
   rpc Training(QueryTrainingRequest) returns (QueryTrainingResponse);
   // Task shows one training task.
@@ -187,6 +189,15 @@ message QueryReserveResponse {
   string balance = 1;
   // Micro-dukáty earned and not paid yet.
   string owed = 2;
+}
+
+message QueryFeeRequest {}
+
+message QueryFeeResponse {
+  // Micro-dukáty for a million gas. The chain burns this part of every fee.
+  string gas_price = 1;
+  // The price never falls below this.
+  string floor = 2;
 }
 
 message QueryTrainingRequest {}
