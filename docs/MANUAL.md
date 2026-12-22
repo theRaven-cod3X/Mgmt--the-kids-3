@@ -593,6 +593,7 @@ npm test
 | `FIRESTORE_DATABASE` | The database for game records. The separate `pip-memory` database is reserved for approved questions and answers | `(default)` |
 | `FIRESTORE_EMULATOR_HOST` | Local development only. Set a loopback host and port such as `127.0.0.1:8789` and omit the credentials file | off |
 | `DAO_PREFIXES` | The address prefixes the DAO accepts signatures from, comma-separated, e.g. `cosmos,yourchain` | `cosmos` |
+| `DUKAT_RPC_URL` | The local RPC address of a practice chain node (`tools/dukat-chain`) on this same computer, such as `http://127.0.0.1:26657`. The back office then shows its blocks, coins, validators and votes to the owner and the viewers, read-only. Another computer's address stops the start | off |
 | `CHAIN_ENABLED` | `1` links the game to a Cosmos chain: day roots are anchored there and DAO members kept in a contract. See [The chain](#the-chain) | off |
 | `CHAIN_NETWORK` | What the chain is, shown to players: `testnet` or `mainnet` | `testnet` |
 | `CHAIN_ID` | The chain ID, e.g. `provider` for the Cosmos Hub testnet or `cosmoshub-4` | none |

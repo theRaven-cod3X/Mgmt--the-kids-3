@@ -66,9 +66,10 @@ export const officeMessage = (address, nonce, at = {}) => ['PIP the Bot LLM back
  * @param {string} [o.site] the game's address, https://…, for the NFT's links
  * @param {import('./book-chain.js').MintCheck | null} [o.mintCheck] checks a mint against the chain first, once the contract exists
  * @param {{ snapshot(): Promise<Record<string, unknown>> } | null} [o.contracts] the DAO's contracts on the chain, read-only (DAO_ADDRESSES_FILE)
+ * @param {{ snapshot(): Promise<Record<string, unknown>> } | null} [o.practice] the practice chain on this computer, read-only (DUKAT_RPC_URL)
  */
 export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany, postcardsFromVisitor, visitor, owners, viewers = [], chain = null, domain, minGroup, now, cosmosAccount,
-  postcardDir, postcardsOpen, postcardsDailyCap = 300, wallets = null, bookEditions = null, site = '', mintCheck = null, contracts = null }) {
+  postcardDir, postcardsOpen, postcardsDailyCap = 300, wallets = null, bookEditions = null, site = '', mintCheck = null, contracts = null, practice = null }) {
   /** @type {Map<string, OfficeChallenge>} */
   const challenges = new Map();
   /** A wallet address as kept here, or null. @param {unknown} text @returns {{ address: string, kind: 'eth' | 'cosmos' } | null} */
@@ -287,6 +288,13 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
       if (me.role !== 'owner' && me.role !== 'viewer') { send(res, 403, { error: 'Only the owner and the viewers he named see the contracts.' }); return true; }
       if (!contracts) { send(res, 200, { configured: false }); return true; }
       try { send(res, 200, { configured: true, ...(await contracts.snapshot()) }); } catch { send(res, 502, { error: 'The chain could not be read. Try again in a minute.' }); }
+      return true;
+    }
+    // The practice chain with test coins, as its node on this computer shows it. Read-only as well.
+    if (parts[2] === 'practice' && parts.length === 3 && req.method === 'GET') {
+      if (me.role !== 'owner' && me.role !== 'viewer') { send(res, 403, { error: 'Only the owner and the viewers he named see the practice chain.' }); return true; }
+      if (!practice) { send(res, 200, { configured: false }); return true; }
+      try { send(res, 200, { configured: true, answers: true, ...(await practice.snapshot()) }); } catch { send(res, 200, { configured: true, answers: false }); }
       return true;
     }
     if (me.role === 'viewer') { send(res, 403, { error: 'A viewer reads the analytics only.' }); return true; }

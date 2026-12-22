@@ -380,3 +380,7 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - Pip is the main opponent: his record (`pipMatches()`) stands beside Beep's on the opponent card and the player page, and the main-game pictures show him, not Beep. A match against Pip is stored with `versus` and `foe`; only `versus` without `foe` is a game against a human.
 - A card that has the colour of a button must set `--pl-btn` and `--pl-btn-edge`, or its buttons disappear into it.
 - `theme-color` follows `--pl-sky` of the village. `og.jpg` is the real home page at 1200 by 630 at night, without the greeting and the button that would be cut off; redo it when the front door changes, with its alt text on every page.
+
+## The practice chain in the back office (22 Dec 2026)
+- `server/practice-chain.js` reads a `dukatd` node over its local RPC (`DUKAT_RPC_URL`), because the node keeps REST and gRPC off. It accepts loopback addresses and `dukat-workshop-` chains only, and reads the block before the newest, since the newest may not be in the state yet.
+- `docs/CHAIN.md` and `docs/TOKENOMICS.md` still say nothing runs on a chain. Correcting them makes a new DAO book edition, so do it once, after the juries and the tokenomics changes.
