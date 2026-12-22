@@ -1035,3 +1035,8 @@ body.rv.rv[data-place] :is(.toy-guide, .goal, .pip-topic) { border: 0; border-ra
   :is(.kids, .teens) .play-page:has(> #shared-world) { display: flex; flex-direction: column; }
   .play-page > #shared-world { order: -1; }
 }
+/* The smallest phones have no room for the land as well: the title, the board and Next. */
+@media (max-width: 639px) and (max-height: 599px) and (orientation: portrait) {
+  .play-page:has(> #shared-world) > .pl-land { display: none; }
+  #shared-world .sw-steps { position: sticky; z-index: 5; bottom: calc(var(--vn-hud, 0px) + 4px); padding-block: 4px; background: var(--pl-ground); }
+}
