@@ -100,9 +100,13 @@ export function launchpad(paths, onReady) {
     if (n<=0) return;
     if (byId('count').textContent!==String(n)) byId('count').textContent=String(n);
     lamps.forEach((lamp,i)=>lamp.classList.toggle('on',i<n));
-    const since=n-remaining, pop=calm?1:1+.32*(1-smooth(since/.3))-.06*smooth((since-.7)/.3);
-    const box=/** @type {SVGSVGElement} */ (/** @type {unknown} */ (space)).viewBox.baseVal, tall=box.width<640;
-    move(dial,`translate(${tall?box.width*.4:(x+box.width*.72)/2} ${tall?112:150}) scale(${(tall?.92:1.12)*pop})`);
+    const w=/** @type {SVGSVGElement} */ (/** @type {unknown} */ (space)).viewBox.baseVal.width;
+    // Pip hops over the nose on the way in, as high as 195 k above the pad. The number stands above that,
+    // in the left corner when the sky is too low, or between the ship and Earth when it is wide.
+    const above=Math.min(.92,(y-195*k-8)/141), wide=w>=800, corner=!wide && above<.7;
+    const size=wide?1.12:corner?.72:above;
+    const since=n-remaining, pop=calm?1:1+(wide?.32:.12)*(1-smooth(since/.3))-.06*smooth((since-.7)/.3);
+    move(dial,`translate(${wide?(x+w*.72)/2:corner?66:w*.4} ${wide?150:corner?56:Math.min(112,y-195*k-84*size)}) scale(${size*pop})`);
   }
   // Pip climbs in, the engine lights and the ship starts to shake. How far the countdown has come: 0 to 1.
   function rumble(/** @type {number} */ far, /** @type {number} */ time) {

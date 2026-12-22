@@ -295,6 +295,27 @@ async function run() {
       assert.equal(await page.locator('#play').getAttribute('aria-pressed'), 'true');
       assert.equal(await page.locator('#crew-panel').isVisible(), true, 'back from a landing returns to the ages');
     });
+    // Small screens, upright and sideways: the way past the countdown is clear of the bottom bar and the number clear of
+    // the ship, and every button of the landing screen is in sight without a scroll.
+    for (const viewport of [{ width: 320, height: 568 }, { width: 375, height: 667 }, { width: 667, height: 375 }]) await check({ viewport }, async page => {
+      await assemble(page);
+      await path(page, 'adults').press('Enter');
+      const box = selector => page.locator(selector).evaluate(el => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+      for (let beat = 0; beat < 5; beat++) {
+        await page.clock.runFor(700);
+        assert.ok((await box('#countdown')).bottom <= (await box('#rocket')).top + 2, 'the number stands above the ship');
+        await page.clock.runFor(100);
+      }
+      const skip = await box('#skip');
+      assert.ok(await page.evaluate(({ x, bottom }) => document.elementFromPoint(x, bottom - 4)?.closest('#skip'), skip), 'nothing covers Skip flight');
+      await page.clock.runFor(1400);
+      await page.locator('#steady').click();
+      for (let turn = 0; turn < 7; turn++) await page.locator((await page.locator('#radio').textContent()).includes('is high') ? '#down' : '#up').click();
+      await page.clock.runFor(1700);
+      await page.locator('#home-skip').click();
+      await page.locator('#home-doors').waitFor();
+      assert.ok(await page.locator('#arcade').evaluate(el => el.scrollHeight <= innerHeight + 1), 'the landing screen fits ' + viewport.width + ' by ' + viewport.height);
+    });
     await check({ reducedMotion: 'reduce' }, async page => {
       await page.goto(mars + '#kids');
       await page.locator('.family-link').tap();
