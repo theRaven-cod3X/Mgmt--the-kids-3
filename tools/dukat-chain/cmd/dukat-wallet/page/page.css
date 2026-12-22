@@ -69,7 +69,7 @@ section{margin-top:56px}
 .count{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin-top:14px;font-variant-numeric:tabular-nums}
 .count i{height:14px;background:var(--well)}.count i::before{content:"";display:block;height:100%;width:var(--w)}
 .count .yes::before{background:var(--go)}.count .no::before{background:var(--stop)}.count .abstain::before{background:var(--rule)}
-.proposal .acts{margin-top:16px}
+.proposal .acts{margin-top:16px}.proposal .acts button{flex:1 1 auto;max-width:300px;padding-inline:10px}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:800;color:var(--hue)}
 details .list{margin-top:4px}
 
