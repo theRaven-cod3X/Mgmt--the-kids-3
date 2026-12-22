@@ -1439,8 +1439,9 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
           (req.method !== 'GET' && req.method !== 'HEAD')) return send(res, 404, { error: 'Not found.' });
       res.setHeader('content-security-policy', accessPolicy);
     }
-    const full_ = path.join(PUBLIC, file);
-    if (!full_.startsWith(PUBLIC + path.sep)) { res.writeHead(403); return res.end(); }
+    // Pip's reviewed answers in other languages live with the talk corner. "Ask Pip together" reads the same files.
+    const full_ = /^\/words-talk-[a-z]{2}\.js$/.test(file) ? path.join(ROOT, 'playground', file) : path.join(PUBLIC, file);
+    if (!full_.startsWith(PUBLIC + path.sep) && !full_.startsWith(path.join(ROOT, 'playground', 'words-talk-'))) { res.writeHead(403); return res.end(); }
     let data;
     try { data = await readFile(full_); } catch { res.writeHead(404, { 'content-type': 'text/plain', 'cache-control': 'no-cache' }); return res.end('Not found'); }
     // Keep the larger reading style when a section replaces #seniors. The ETag covers the final bytes.
