@@ -86,7 +86,7 @@ This is a key in a file on another computer. It keeps the key from whoever break
 
 ## A lost server
 
-With a signing device, a server can burn down and nothing needed is gone. A new one gets the same `config.toml`, genesis and `node_key.json`, and takes a recent snapshot from the others instead of replaying every block. Its operator asks two other validators for a recent height and block hash and sets them under `[statesync]` in `config.toml`. The others must make snapshots (`snapshot-interval` in `app.toml`, off by default). `rehearse/device_test.go` does all of this.
+With a signing device, a server can burn down and nothing needed is gone. A new one gets the same `config.toml`, genesis and `node_key.json`, and takes a recent snapshot from the others instead of replaying every block. Its operator asks two other validators for a recent height and block hash and sets them under `[statesync]` in `config.toml`. The others must make snapshots (`snapshot-interval` in `app.toml`, off by default). Let them also keep more than two of them (`snapshot-keep-recent`): if one of the two is a block behind the other at that moment, the new server rejects the newest snapshot after 30 seconds and needs an older one that is still there. That can take a few minutes. `rehearse/device_test.go` does all of this.
 
 ## The Assembly
 
