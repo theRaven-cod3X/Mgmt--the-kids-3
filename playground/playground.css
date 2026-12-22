@@ -657,6 +657,11 @@ body.rv.rv .cover, body.rv.rv .book-hero .cover { box-shadow: 0 5px 0 var(--rv-s
 .shop-window-sky::before { content: ""; position: absolute; inset: 0; z-index: -2; border-radius: 50%; background: radial-gradient(circle, var(--rv-glow) 12%, transparent 70%); }
 .shop-window-sky .orbit { position: absolute; z-index: -1; left: 5%; top: 0; width: 90%; height: auto; color: var(--rv-violet); }
 .shop-window-sky .cover { position: absolute; left: var(--x); top: var(--y); width: var(--w); border-radius: 2.2cqw; rotate: var(--tilt); box-shadow: 0 1.2cqw 0 var(--rv-shade), 0 4cqw 7cqw var(--rv-far); }
+/* Each cover's place is set here: the server allows no style attributes in the page. */
+.shop-window-sky .cover:nth-of-type(1) { --w: 58%; --x: 21%; --y: 27%; --tilt: -2deg; }
+.shop-window-sky .cover:nth-of-type(2) { --w: 38%; --x: 4%; --y: 13%; --tilt: -9deg; }
+.shop-window-sky .cover:nth-of-type(3) { --w: 38%; --x: 58%; --y: 8%; --tilt: 8deg; }
+.shop-window-sky .cover:nth-of-type(4) { --w: 36%; --x: 62%; --y: 59%; --tilt: 6deg; }
 .shop-window-sky .cover-front { z-index: 1; }
 .shop-window-sky .pip-front { position: absolute; z-index: 2; left: 2%; bottom: 4%; width: 27%; height: auto; }
 .section-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 6px 20px; margin: clamp(34px, 5vw, 58px) 0 16px; }

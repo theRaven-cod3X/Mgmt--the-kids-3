@@ -195,6 +195,12 @@ test('the bookshop calls the joke book English and links the very file the books
   assert.match(script, /'\.shelf-book:has\(\.cover-EN\), \.open-book:has\(\.cover-EN\)'/, 'only the Little Book is named in the page’s language');
 });
 
+test('the shop pages use no style attributes, which the server’s policy blocks', () => {
+  for (const file of ['playground/shop.html', 'playground/ideas.html', 'shop-adults/catalogue.html']) {
+    assert.doesNotMatch(readFileSync(path.join(ROOT, file), 'utf8'), /<[^>]+\sstyle=/, file);
+  }
+});
+
 test('the bookshop’s menu names every game in every language', async () => {
   const { CODES, pageWords } = await import('../scripts/page-words.mjs');
   const { WORDS } = await import('../playground/site-words.js');
