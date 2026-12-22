@@ -63,6 +63,11 @@ BODY .pip-sites.pip-sites { border: 0; border-radius: 0; clip-path: var(--pl-ste
 BODY .pip-sites.pip-sites > :is(a, button) { border-radius: 0; color: var(--pl-word); } BODY .pip-sites.pip-sites > :is(a, button) svg { stroke: var(--pl-hue); }
 BODY :is(.vn-stopbar.vn-stopbar a, .pip-sites.pip-sites > a)[aria-current] { border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-here); color: var(--pl-deep); }
 BODY .pip-sites.pip-sites > a[aria-current] svg { stroke: var(--pl-deep); }
+/* On the DAO's wallet a wide screen marks Wallet alone; a phone, whose bar has no Wallet, marks DAO. */
+@media (min-width: 721px), (max-height: 480px) {
+  BODY .pip-sites.pip-sites > a[aria-current]:has(+ a[aria-current="location"]) { clip-path: none; border-color: transparent; background: none; color: var(--pl-word); }
+  BODY .pip-sites.pip-sites > a[aria-current]:has(+ a[aria-current="location"]) svg { stroke: var(--pl-hue); }
+}
 BODY :is(.vn-stopbar, .pip-sites, .vn-hud) :is(a, button):focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
 @media (max-width: 639px) {
   BODY .pip-sites.pip-sites { inset: auto 8px calc(8px + env(safe-area-inset-bottom)); width: auto; padding: 5px; background: var(--pl-dock); }

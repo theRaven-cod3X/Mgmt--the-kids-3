@@ -80,3 +80,25 @@ test('on a phone the languages and the four ages are screens, each with a way to
   assert.match(read('public/views.css'), /\.views-panel:is\(\.views-panel, #ages\) \{\s*position: fixed; z-index: 60; inset: 0;/);
   for (const page of ['forum', 'wiki']) assert.match(read(`public/${page}.html`), /class="views-close" popovertarget="reading-views" popovertargetaction="hide" aria-label="Close"/, page);
 });
+
+test('every bottom bar on a phone has five stops, and the stop left out is in the menu', () => {
+  const css = read('public/views.css');
+  assert.match(css, /grid-template-columns: repeat\(5, minmax\(0, 1fr\)\)/);
+  assert.match(css, /@supports selector\(:popover-open\) \{ body nav\.pip-sites > a\.pip-wide \{ display: none; \} \}/);
+  for (const page of ['public/dao.html', 'public/forum.html', 'public/senate.html', 'raven/adults/index.html', 'raven/garden/index.html', 'raven/workshop/index.html']) {
+    const nav = read(page).match(/<nav class="pip-sites [\s\S]*?<\/nav>/)?.[0] || '';
+    const [bar, menu] = [nav.slice(0, nav.indexOf('<button')), nav.slice(nav.indexOf('<button'))];
+    const stops = [...bar.matchAll(/<a href="([^"]+)"( class="pip-wide")?/g)];
+    assert.equal(stops.length, 5, page);
+    const wide = stops.filter(stop => stop[2]);
+    assert.equal(wide.length, 1, page);
+    assert.ok(menu.includes(`href="${wide[0][1]}"`), page + ' keeps ' + wide[0][1] + ' in the menu');
+  }
+});
+
+test('the small games wear the colours of the place they open in', () => {
+  const css = read('playground/youth-arcade.css');
+  assert.match(css, /\.youth-game \{[^}]*background: var\(--pl-ground\)/);
+  assert.match(css, /\.kids :is\(\.youth-game, \.yg-card\)/);
+  assert.doesNotMatch(css, /border-radius: (?!0)/);
+});
