@@ -220,7 +220,7 @@ $1 {
 	header -X-Powered-By
 	header X-Content-Type-Options nosniff
 	header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
-	header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+	header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 EOF
   render_community_raven "$1" "${4:-0}"
   cat << EOF
@@ -423,7 +423,7 @@ render_forum_footer() {
 }
 
 # Installs the theme "Pip's paper" (deploy/forum-theme) inside the forum's container with "rails runner": the two
-# colour schemes from about.json, the CSS and the header and footer, and makes it the forum's default theme.
+# colour schemes from about.json, the land and colours of each scheme, the CSS and the header and footer, and makes it the forum's default theme.
 # It reads the files that setup_forum copied to /shared/forum-theme; nothing is fetched from the network.
 # Run on every run of the script; it changes only what differs.
 render_forum_theme() {
@@ -469,7 +469,7 @@ theme = Theme.find_by(name: name) || Theme.new(name: name, user_id: Discourse::S
 theme.user_selectable = true
 theme.color_scheme_id = day.id
 theme.save! if theme.new_record?
-{ "scss" => "common/common.scss", "header" => "common/header.html", "footer" => "common/footer.html" }.each do |field, file|
+{ "color_definitions" => "common/color_definitions.scss", "scss" => "common/common.scss", "header" => "common/header.html", "footer" => "common/footer.html" }.each do |field, file|
   theme.set_field(target: :common, name: field, value: File.read(File.join(dir, file)))
 end
 if theme.respond_to?(:dark_color_scheme_id=)
@@ -1273,13 +1273,14 @@ set_game_setting() {
 # installed by rails runner. No network: the theme is read from those files.
 install_forum_theme() {
   local theme="$SRC/forum-theme" stage="$DISCOURSE_DIR/shared/standalone/forum-theme" wiki="" file
-  for file in about.json common/common.scss common/header.html common/footer.html; do
+  for file in about.json common/color_definitions.scss common/common.scss common/header.html common/footer.html; do
     [ -r "$theme/$file" ] || { warn "$theme/$file is missing, so the forum keeps Discourse's own look."; return 0; }
   done
   if wants_wiki; then wiki="$WIKI"; fi
   rm -rf "$stage"
   install -d -m 755 "$stage" "$stage/common"
   install -m 644 "$theme/about.json" "$stage/about.json"
+  install -m 644 "$theme/common/color_definitions.scss" "$stage/common/color_definitions.scss"
   install -m 644 "$theme/common/common.scss" "$stage/common/common.scss"
   install -m 644 "$theme/common/header.html" "$stage/common/header.html"
   render_forum_footer "$theme/common/footer.html" "$WOLF_SVG" "$wiki" "$RAVEN_FORUM" > "$stage/common/footer.html" \

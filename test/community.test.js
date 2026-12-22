@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { charterPages, inline, markdownToWikitext, pagesHash, splitCharter, toImportXml, partTitle } from '../scripts/charter-to-wiki.mjs';
+import { PLACES } from '../scripts/lands.mjs';
 
 const REPO = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const SETUP = path.join(REPO, 'deploy', 'community-setup.sh');
@@ -453,7 +454,7 @@ describe('charter-to-wiki.mjs', () => {
 describe('the community looks like Pip\'s pages', () => {
   const THEME = path.join(REPO, 'deploy', 'forum-theme');
   const WIKI_CSS = path.join(REPO, 'deploy', 'wiki', 'Common.css');
-  const themeFiles = ['about.json', 'common/common.scss', 'common/header.html', 'common/footer.html'].map((f) => path.join(THEME, f));
+  const themeFiles = ['about.json', 'common/color_definitions.scss', 'common/common.scss', 'common/header.html', 'common/footer.html'].map((f) => path.join(THEME, f));
   const read = (/** @type {string} */ f) => readFileSync(f, 'utf8');
   /** @param {string} hex */
   const luminance = (hex) => {
@@ -475,23 +476,25 @@ describe('the community looks like Pip\'s pages', () => {
     assert.deepEqual(Object.keys(about.color_schemes), ['Pip\'s day', 'Pip\'s night']);
   });
 
-  test('nothing is loaded from another site: no outside address, no web font, no @import', () => {
+  test('nothing is loaded from another site: no outside address, no @import, and only pictures and letters that travel inside', () => {
     for (const file of [...themeFiles, WIKI_CSS]) {
       const text = read(file)
+        .replace(/url\("data:(?:image\/png|font\/woff2);base64,[A-Za-z0-9+/=]+"\)/g, 'inside') // a land or the title's letters (scripts/lands.mjs)
         .replace(/xmlns="http:\/\/www\.w3\.org\/2000\/svg"/g, '') // the SVG's name space is a name, not a request
         .replace(/https:\/\/@@WIKI_HOST@@\//g, ''); // the link to this project's own wiki
       assert.doesNotMatch(text, /https?:\/\/|\/\/[a-z0-9-]+\.[a-z]/i, file);
-      assert.doesNotMatch(text, /@import|@font-face|fonts\.googleapis|<script|<link|<img/i, file);
+      assert.doesNotMatch(text, /@import|src: (?!inside)|fonts\.googleapis|<script|<link|<img/i, file);
     }
-    // the only picture the wiki's CSS asks for is the wolf next to it, put into the CSS by ResourceLoader
-    assert.deepEqual([...read(WIKI_CSS).matchAll(/url\(\s*([^)\s]+)\s*\)/g)].map((m) => m[1]), ['wolf.svg']);
+    // the only file the wiki's CSS asks for is the wolf next to it, put into the CSS by ResourceLoader
+    assert.deepEqual([...read(WIKI_CSS).matchAll(/url\(\s*([^)\s"]+)\s*\)/g)].map((m) => m[1]), ['wolf.svg']);
     assert.match(read(WIKI_CSS), /\/\* @embed \*\/\s*background-image: url\( wolf\.svg \)/);
   });
 
   test('the same fonts as the game: the rounded stacks with the device\'s own fonts behind them', () => {
     for (const text of [read(path.join(THEME, 'common', 'common.scss')), read(WIKI_CSS)]) {
       assert.ok(text.includes('\'Nunito\', ui-rounded, \'Segoe UI\', system-ui, sans-serif') || text.includes('"Nunito", ui-rounded, "Segoe UI", system-ui, sans-serif'));
-      assert.match(text, /['"]Fredoka['"], ui-rounded, ['"]Arial Rounded MT Bold['"]/);
+      assert.match(text, /['"]Berkshire Swash['"], ['"]Nunito['"], ui-rounded/);
+      assert.match(text, /@font-face \{ font-family: 'Berkshire Swash'; src: url\("data:font\/woff2;base64,/);
     }
   });
 
@@ -542,15 +545,12 @@ describe('the community looks like Pip\'s pages', () => {
       assert.ok(contrast(scheme.tertiary, scheme.header_background) >= 3); // the focus ring around a card
       assert.ok(contrast(scheme.primary, scheme.highlight) >= 4.5);
     }
-    // the game's palette (public/styles.css): marble and ink by day, the night sky and its paper by night
-    assert.equal(day.secondary, 'FFF6E6');
-    assert.equal(day.primary, '35173F');
-    assert.equal(day.tertiary, '8A2F5C');
-    assert.equal(night.secondary, '131A45');
-    assert.equal(night.primary, 'F4F1FF');
-    assert.equal(night.tertiary, 'C3B1FF');
-    const styles = read(path.join(REPO, 'public', 'styles.css'));
-    for (const hex of ['#FFF6E6', '#35173F', '#8A2F5C', '#131A45', '#F4F1FF', '#C3B1FF', '#1C2558']) assert.ok(styles.includes(hex), hex);
+    // the forum stands in the village of Pip's lands (scripts/lands.mjs)
+    for (const [scheme, look] of /** @type {const} */ ([[day, PLACES.village.day], [night, PLACES.village.night]])) {
+      assert.equal('#' + scheme.secondary, look.ground);
+      assert.equal('#' + scheme.header_background, look.raise);
+      assert.equal('#' + scheme.tertiary, look.hue);
+    }
   });
 
   test('3px focus rings, and no motion for a reader who asked for less', () => {
@@ -561,10 +561,15 @@ describe('the community looks like Pip\'s pages', () => {
     }
   });
 
-  test('Pip is drawn as in the game, and the footer gets R.P.T.P\'s own wolf, inline', { skip: noBash }, () => {
+  test('the title stands over the village, hidden from screen readers, and the footer gets R.P.T.P\'s own wolf, inline', { skip: noBash }, () => {
     const header = read(path.join(THEME, 'common', 'header.html'));
-    assert.ok(header.includes('M368 300 V262 A32 32 0 0 1 432 262 V300 L421.3 292 L410.7 300 L400 292 L389.3 300 L378.7 292 Z" fill="#F4F6FA"'));
-    assert.ok(read(path.join(REPO, 'playground', 'life-toy.js')).includes('M368 300 V262 A32 32 0 0 1 432 262 V300'));
+    assert.match(header, /<span class="gol-strip-name">The community's forum<\/span>/);
+    assert.match(header, /For grown-ups \(18\+\)/);
+    assert.match(header, /<div class="gol-land" aria-hidden="true"><\/div>/);
+    // both schemes bring their own village: Discourse compiles this file once for each
+    const colours = read(path.join(THEME, 'common', 'color_definitions.scss'));
+    assert.match(colours, /^@if schemeType\(\) == "dark" \{$/m);
+    assert.equal(colours.match(/--pl-land: url\("data:image\/png;base64,/g)?.length, 2);
     const wolf = read(path.join(REPO, 'public', 'wolf.svg')).replace(/\n/g, '');
     const template = path.join(THEME, 'common', 'footer.html');
     const footer = call('render_forum_footer', template, path.join(REPO, 'public', 'wolf.svg'), 'wiki.gameoflife.digital');
@@ -586,7 +591,7 @@ describe('the community looks like Pip\'s pages', () => {
     const text = readFileSync(SETUP, 'utf8');
     // the forum: the files go into the container's shared folder, then rails runner makes the theme the default
     const forum = text.slice(text.indexOf('install_forum_theme() {'), text.indexOf('\n}\n', text.indexOf('install_forum_theme() {')));
-    for (const file of ['about.json', 'common/common.scss', 'common/header.html', 'common/footer.html']) assert.ok(forum.includes(file), file);
+    for (const file of ['about.json', 'common/color_definitions.scss', 'common/common.scss', 'common/header.html', 'common/footer.html']) assert.ok(forum.includes(file), file);
     assert.match(forum, /docker exec app rails runner \/shared\/community-theme\.rb/);
     assert.doesNotMatch(forum, /curl|git |wget|https?:/);
     assert.match(text, /^ {2}install_forum_theme$/m);
@@ -594,7 +599,7 @@ describe('the community looks like Pip\'s pages', () => {
     assert.match(rb, /File\.read\(File\.join\(dir, "about\.json"\)\)/);
     assert.match(rb, /ColorScheme\.create_from_base/);
     assert.match(rb, /theme\.set_field\(target: :common/);
-    assert.match(rb, /"scss" => "common\/common\.scss", "header" => "common\/header\.html", "footer" => "common\/footer\.html"/);
+    assert.match(rb, /"color_definitions" => "common\/color_definitions\.scss", "scss" => "common\/common\.scss", "header" => "common\/header\.html", "footer" => "common\/footer\.html"/);
     assert.match(rb, /theme\.set_default!/);
     assert.match(rb, /dark_color_scheme_id|default_dark_mode_color_scheme_id/);
     assert.match(rb, /Theme\.find_by\(name: name\) \|\|/); // found again on the next run, never made twice
@@ -614,6 +619,6 @@ describe('the community looks like Pip\'s pages', () => {
     // the wolf reaches the wiki as a data: picture inside the CSS, which the wiki's Content-Security-Policy allows
     const caddy = call('render_wiki_caddy', 'wiki.gameoflife.digital', '/opt/wiki', '/run/php/wiki-fpm.sock').stdout;
     assert.match(caddy, /img-src 'self' data:/);
-    assert.match(caddy, /font-src 'self'/);
+    assert.match(caddy, /font-src 'self' data:;/); // the title's letters, inside the same CSS
   });
 });

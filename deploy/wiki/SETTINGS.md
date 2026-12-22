@@ -11,8 +11,8 @@ changed, so its security releases always apply. The settings below are all Media
 
 | What | Setting | Why |
 | --- | --- | --- |
-| Look | Vector 2022, the skin Wikipedia uses | Ships with MediaWiki, works on phones, uses the fonts already on the reader's device (no font is loaded from elsewhere) |
-| Pip's paper | `Common.css` in this folder, copied with R.P.T.P's wolf to `/opt/wiki/look/` and loaded as the style module `ext.golLook` on every page | The wiki looks like the rest of Pip's pages: ink lines, sticker cards, the game's colours and fonts, the owner's green and wine buttons. Configuration only; `MediaWiki:Common.css` stays free for the administrators |
+| Look | Vector 2022, the skin Wikipedia uses | Ships with MediaWiki, works on phones, no font is loaded from elsewhere |
+| Pip's paper | `Common.css` in this folder, copied with R.P.T.P's wolf to `/opt/wiki/look/` and loaded as the style module `ext.golLook` on every page | The wiki looks like the rest of Pip's pages: the library of Pip's lands, stepped corners, the game's colours, the title's letters inside the CSS, the owner's green and wine buttons. Configuration only; `MediaWiki:Common.css` stays free for the administrators |
 | Database | SQLite, one file in `/var/lib/wiki/data` | Light: no database server next to the game. Plenty for a community wiki |
 | Reading | Anyone | The Charter is public |
 | Writing | Only with an account | No anonymous edits, so no visitor's address is ever shown as an author |

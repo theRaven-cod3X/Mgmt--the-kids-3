@@ -1,6 +1,7 @@
 // Pip's lands: writes the pictures and colours of each place, with the look every page shares (scripts/lands.css), into
 // crossroads/shell.css and playground/shell.css (malign.io, .me, .tech, .shop) and public/lands.css (gameoflife.digital).
 // and raven/common/raven.css (the Raven sites, night only; their policy allows no data pictures, so these are files).
+// It also writes the land and colours of the live forum and wiki (deploy/forum-theme, deploy/wiki/Common.css).
 // The pictures are 288 x 64 squares, one pixel each, drawn by tools/lands.py and kept inside the stylesheets as data.
 // Run `node scripts/lands.mjs` after a change; `--check` fails when a written file is out of date.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -98,6 +99,25 @@ export const RAVEN_FILES = [
 ];
 
 const start = "/* Pip's lands · written by scripts/lands.mjs */", end = "/* End of Pip's lands */";
+/** The live forum (Discourse) stands in the village and the live wiki (MediaWiki) in the library, like their guides in public/.
+ * They cannot fetch this site's files, so their land and the title's letters travel inside their own stylesheets. */
+const titleFont = () => `@font-face { font-family: 'Berkshire Swash'; src: url("data:font/woff2;base64,${readFileSync(new URL('public/berkshire.woff2', root)).toString('base64')}") format('woff2'); font-weight: 400; font-display: swap; }`;
+/** @param {string} place @param {boolean} day */
+const landOf = (place, day) => `--pl-land: ${picture(place, day ? 'day' : 'night')}; ${colours(PLACES[place][day ? 'day' : 'night'], day)}`;
+/** Discourse compiles this file once for each colour scheme, so the land follows the reader's day or night. */
+const forumColours = () => `// Pip's lands for the forum · written by scripts/lands.mjs. Do not edit by hand.
+@if schemeType() == "dark" {
+  :root { ${landOf('village', false)} }
+} @else {
+  :root { ${landOf('village', true)} }
+}
+`;
+/** Night only when the wiki's night mode is on (Vector's own switch), or when the reader leaves it to a device that asks for dark. */
+const wikiLand = () => `${titleFont()}
+:root { ${landOf('books', true)} }
+html.skin-theme-clientpref-night { ${landOf('books', false)} }
+@media ( prefers-color-scheme: dark ) { html.skin-theme-clientpref-os { ${landOf('books', false)} } }`;
+
 /** @returns {Record<string, string>} */
 export function files() {
   /** @type {Record<string, string>} */
@@ -113,6 +133,15 @@ export function files() {
   if (a < 0 || b < a) throw Error('Missing the markers of Pip\'s lands in raven/common/raven.css');
   out['raven/common/raven.css'] = raven.slice(0, a) + [start, core('body[data-place][data-place]', 'html:not(.large) body[data-place][data-place]'),
     ...ravenLands.map((n) => `[data-place="${n}"] { --pl-rows: ${PLACES[n].rows}; --pl-land: url("land-${n}.png"); ${colours(PLACES[n].night, false)} }`), end].join('\n') + raven.slice(b + end.length);
+  out['deploy/forum-theme/common/color_definitions.scss'] = forumColours();
+  for (const [path, from, to, text] of /** @type {[string, string, string, string][]} */ ([
+    ['deploy/forum-theme/common/common.scss', '// Pip\'s title letters · written by scripts/lands.mjs', '// End of Pip\'s title letters', titleFont()],
+    ['deploy/wiki/Common.css', start, end, wikiLand()],
+  ])) {
+    const css = read(path), a = css.indexOf(from), b = css.indexOf(to);
+    if (a < 0 || b < a) throw Error(`Missing the markers of Pip's lands in ${path}`);
+    out[path] = css.slice(0, a) + from + '\n' + text + '\n' + css.slice(b);
+  }
   return out;
 }
 

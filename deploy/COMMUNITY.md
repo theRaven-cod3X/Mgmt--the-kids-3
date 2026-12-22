@@ -118,18 +118,21 @@ a backup every day, 7 kept. Discourse serves its own fonts from the forum itself
 
 ## How it looks
 
-The forum and the wiki are dressed like the rest of Pip's pages, as if a kid had drawn them: thick dark ink lines,
-round "sticker" cards (a post is a speech bubble), the game's marble, sea and gold, and the same rounded fonts as
-the game (Fredoka and Nunito when the reader's device has them, its own rounded or plain fonts otherwise; no font is
-loaded from anywhere). Continue buttons are bold solid green with white words; cancel, delete and leave are wine
-with a dark red border and white words, by day and by night (ai/RULES.md, "UI language"). Everything the keyboard
-reaches gets a 3px ring; nothing moves, and Discourse's own motion stops for a reader who asked for less.
+The forum and the wiki stand in Pip's lands, like the rest of Pip's pages: the forum in the village, the wiki in the
+library. Each land is drawn in squares of the Game of Life under the title, corners are cut from the same squares,
+dotted lines divide the lists instead of boxes, and gold marks where you are. Titles are in Berkshire Swash, whose
+letters travel inside the stylesheets; other words use Nunito when the reader's device has it. Nothing is loaded from
+another site. Continue buttons are bold solid green with white words; cancel, delete and leave are wine with a dark
+red border and white words, by day and by night (ai/RULES.md, "UI language"). Everything the keyboard reaches gets a
+3px ring; nothing moves, and Discourse's own motion stops for a reader who asked for less. The lands, their colours
+and the title's letters are written into both looks by `node scripts/lands.mjs`.
 
 Both are **configuration only**: nothing in Discourse's or MediaWiki's code is changed. The script installs them
 on every run, from the repository, without fetching anything:
 
 - **Forum**: the theme *Pip's paper* in `deploy/forum-theme/` (`about.json` with two colour schemes, *Pip's day*
-  and *Pip's night*; `common/common.scss`; `common/header.html` with Pip's strip; `common/footer.html` with the
+  and *Pip's night*; `common/color_definitions.scss` with the village of each scheme; `common/common.scss`;
+  `common/header.html` with the title and the land; `common/footer.html` with the
   link to the wiki's Charter and R.P.T.P's wolf, drawn in from `public/wolf.svg`). The script copies them into
   `/var/discourse/shared/standalone/forum-theme/` and runs `rails runner` inside the container: it makes or
   updates the theme and its colour schemes and makes it the default. Admin > Customize > Themes shows it. To

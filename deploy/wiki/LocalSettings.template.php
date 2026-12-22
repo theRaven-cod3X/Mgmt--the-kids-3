@@ -95,10 +95,10 @@ $wgCaptchaTriggers['create'] = false;
 $wgCaptchaTriggers['addurl'] = false;
 $wgCaptchaTriggers['badlogin'] = true;
 
-## Look: Vector 2022, the skin Wikipedia uses, with the fonts already on the reader's device.
+## Look: Vector 2022, the skin Wikipedia uses.
 wfLoadSkin( 'Vector' );
 $wgDefaultSkin = 'vector-2022';
-# Pip's paper: deploy/wiki/Common.css, the wiki dressed like the rest of Pip's pages. community-setup.sh copies it
+# Pip's paper: deploy/wiki/Common.css, the wiki in the library of Pip's lands. community-setup.sh copies it
 # and R.P.T.P's wolf to /opt/wiki/look/ (outside what the web server shows). It is loaded as a style module on every
 # page, the log-in pages too, so MediaWiki's code stays as shipped and MediaWiki:Common.css stays free.
 if ( is_readable( '/opt/wiki/look/Common.css' ) ) {

@@ -4,33 +4,33 @@
   "authors": "R.P.T.P 🙏❤️",
   "about_url": null,
   "license_url": null,
-  "theme_version": "1.0.0",
+  "theme_version": "2.0.0",
   "minimum_discourse_version": null,
   "maximum_discourse_version": null,
   "color_schemes": {
     "Pip's day": {
-      "primary": "35173F",
-      "secondary": "FFF6E6",
-      "tertiary": "8A2F5C",
-      "quaternary": "A35400",
-      "header_background": "FFFFFF",
-      "header_primary": "35173F",
-      "highlight": "F5D547",
+      "primary": "2B1638",
+      "secondary": "FFF2E0",
+      "tertiary": "A13E34",
+      "quaternary": "8A4A08",
+      "header_background": "FFDFC4",
+      "header_primary": "2B1638",
+      "highlight": "FFD98F",
       "danger": "7A1F3D",
       "success": "1F7A45",
-      "love": "B5462F"
+      "love": "A82F45"
     },
     "Pip's night": {
-      "primary": "F4F1FF",
-      "secondary": "131A45",
-      "tertiary": "C3B1FF",
+      "primary": "FBF6FF",
+      "secondary": "1B1136",
+      "tertiary": "FFB48A",
       "quaternary": "FFCC73",
-      "header_background": "1C2558",
-      "header_primary": "F4F1FF",
-      "highlight": "4A3F10",
+      "header_background": "45265F",
+      "header_primary": "FBF6FF",
+      "highlight": "5A3A10",
       "danger": "F08A72",
       "success": "79E8BE",
-      "love": "F08A72"
+      "love": "FF9DB4"
     }
   }
 }
