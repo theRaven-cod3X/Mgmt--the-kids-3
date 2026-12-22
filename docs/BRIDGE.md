@@ -6,7 +6,7 @@
 
 ## What would travel
 
-The [economic model](../public/economy.js) uses **DKT**, six decimals and 11,666,667 DKT at genesis. Part IX of the [draft Charter](CHARTER.md) still gives DUK as a working symbol. Resolve the name through governance before any listing. The planned home denom is `udukat`. The Neutron trial uses its own `factory/<token-contract>/udukat`. Matching symbols, address prefixes or decimals cannot identify a chain or asset. Trial units have no value or claim on future units.
+The [economic model](../public/economy.js) uses **DUKT**, six decimals and 11,666,667 DUKT at genesis. Part IX of the [draft Charter](CHARTER.md) uses the same name. Check it against other coins once more before the first block. The planned home denom is `udukat`. The Neutron trial uses its own `factory/<token-contract>/udukat`. Matching symbols, address prefixes or decimals cannot identify a chain or asset. Trial units have no value or claim on future units.
 
 | Order | Network | What must be demonstrated first |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ The game gives no coins for play. Children and teenagers have no wallet, trading
 
 ## Keep editions separate
 
-The DAO book’s cw721 trial identifies a specific edition. Its fingerprint and consent process are independent of fungible DKT accounting. A wallet connection grants no permission to publish a profile or mint an edition. Follow [the book testnet procedure](TESTNET.md) for the separate trial. Never alter historical fingerprints to match a new route.
+The DAO book’s cw721 trial identifies a specific edition. Its fingerprint and consent process are independent of fungible DUKT accounting. A wallet connection grants no permission to publish a profile or mint an edition. Follow [the book testnet procedure](TESTNET.md) for the separate trial. Never alter historical fingerprints to match a new route.
 
 [Read the chain plan](CHAIN.md) · [Check public addresses](../tools/wallets/README.md) · [Return to the DAO](DAO.md)
 

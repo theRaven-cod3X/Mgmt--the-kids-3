@@ -41,10 +41,15 @@ export const PLACES = {
   ideas: { rows: 45,
     night: { sky: '#1A1540', dusk: '#33205F', glow: '#6B3A86', ground: '#17112F', raise: '#3B2465', well: '#0F0A21', rule: '#7B52B0', quiet: '#DBC9F0', hue: '#E3B8FF' },
     day: { sky: '#F1DDF0', dusk: '#F9E2E2', glow: '#FFEBCF', ground: '#FBF1EE', raise: '#F3DCEB', well: '#F3E3EA', rule: '#D1A9CC', quiet: '#614669', hue: '#84409C' } },
+  mint: { rows: 55,
+    night: { sky: '#1A0F0B', dusk: '#3A1E10', glow: '#7A4316', ground: '#1C110B', raise: '#3A2415', well: '#110A06', rule: '#94693A', quiet: '#E8D3B4', hue: '#FFC857' },
+    day: { sky: '#F9E6C2', dusk: '#FBEBCB', glow: '#FDE9BE', ground: '#FFF6E4', raise: '#F8E3B9', well: '#F6E9CF', rule: '#CFA35A', quiet: '#5F4529', hue: '#8A4A08' } },
   mars: { rows: 42,
     night: { sky: '#1E1038', dusk: '#3F1848', glow: '#8A2F4C', ground: '#2A0F2A', raise: '#582040', well: '#1B081C', rule: '#A94A52', quiet: '#F2C8BE', hue: '#FFB07C' },
     day: { sky: '#FFD8C2', dusk: '#FFE6BA', glow: '#FFC07A', ground: '#FFF0DE', raise: '#FFD9BA', well: '#FCE3CB', rule: '#E3A77F', quiet: '#70463A', hue: '#A53A1D' } },
 };
+/** The dukát's place is only on gameoflife.digital, for adults: the other sites never load it. */
+const GAME_ONLY = ['mint'];
 PLACES.nightsky = PLACES.heroes; // The heroes' own pages: the same night with nobody in it, so the emblem stands alone.
 
 const picture = (/** @type {string} */ name, /** @type {string} */ look) =>
@@ -56,7 +61,7 @@ const colours = (c, day) => `--pl-sky: ${c.sky}; --pl-dusk: ${c.dusk}; --pl-glow
 /** Every place's rules. `day` lists the selectors that mean daylight on that site; {} stands for the place.
  * @param {string[]} day @param {boolean} [auto] pages with no theme of their own follow the device */
 function places(day, auto = false) {
-  const names = Object.keys(PLACES), at = (/** @type {string} */ n) => `[data-place="${n}"]`;
+  const names = Object.keys(PLACES).filter((n) => auto || !GAME_ONLY.includes(n)), at = (/** @type {string} */ n) => `[data-place="${n}"]`;
   const light = names.map((n) => [n, `--pl-land: var(--land-${n}-day); ${colours(PLACES[n].day, true)}`]);
   return [
     `:root {\n${names.flatMap((n) => [`  --land-${n}: ${picture(n, 'night')};`, `  --land-${n}-day: ${picture(n, 'day')};`]).join('\n')}\n}`,
@@ -67,9 +72,9 @@ function places(day, auto = false) {
 }
 
 /** Christmas on every land: snow on the hills, a pine sky, and Pip in his hat. Written into christmas.css by themes.mjs,
- * so only a visitor who sees Christmas downloads it. @param {string[]} when the selectors that mean Christmas, with {} */
-export function christmasLands(when) {
-  const names = Object.keys(PLACES);
+ * so only a visitor who sees Christmas downloads it. @param {string[]} when the selectors that mean Christmas, with {} @param {boolean} [game] the game's own sheet */
+export function christmasLands(when, game = false) {
+  const names = Object.keys(PLACES).filter((n) => game || !GAME_ONLY.includes(n));
   const sel = (/** @type {string} */ to) => when.map((s) => s.replace('{}', to)).join(', ');
   return `/* Pip's lands at Christmas (scripts/lands.mjs): snow, a pine sky and Pip's hat. */
 :root {\n${names.map((n) => `  --land-${n}-xmas: ${picture(n, 'xmas')};`).join('\n')}\n}

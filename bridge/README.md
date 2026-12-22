@@ -13,18 +13,18 @@ node scripts/check-bridge.mjs bridge/example.json
 node --test test/bridge-review.test.js test/bridge-rehearsal.test.js test/economy.test.js
 ```
 
-Read all amounts as **whole micro-dukáty**. One DKT equals 1,000,000 `udukat`. At the example’s UTC cutoff, the Cosmos escrow holds 10 DKT.
+Read all amounts as **whole micro-dukáty**. One DUKT equals 1,000,000 `udukat`. At the example’s UTC cutoff, the Cosmos escrow holds 10 DUKT.
 
 | Route | Circulating outside | Awaiting mint | Awaiting release | Escrow owed |
 | --- | ---: | ---: | ---: | ---: |
 | Ethereum | 5.00 | 0.25 | 0.00 | 5.25 |
 | BNB Chain | 3.00 | 0.00 | 0.75 | 3.75 |
 | Solana | 1.00 | 0.00 | 0.00 | 1.00 |
-| **Total DKT** | **9.00** | **0.25** | **0.75** | **10.00** |
+| **Total DUKT** | **9.00** | **0.25** | **0.75** | **10.00** |
 
 The last column counts each obligation once. A **pending mint** is a finalized lock at home with no finalized mint outside. A **pending release** is a finalized burn outside whose escrow remains locked at home. Move a transfer between states only after finality. Never count an outstanding copy again as pending. Exclude treasury funds and fees from dedicated escrow.
 
-Try changing `home.locked` to `"9999999"` in a scratch copy. Even with 9 DKT circulating and almost 10 locked, one micro-dukát is missing. Expect `HOLD` with `difference` equal to `"-1"`.
+Try changing `home.locked` to `"9999999"` in a scratch copy. Even with 9 DUKT circulating and almost 10 locked, one micro-dukát is missing. Expect `HOLD` with `difference` equal to `"-1"`.
 
 ## Count six cards once
 

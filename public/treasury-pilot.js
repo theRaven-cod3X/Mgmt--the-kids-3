@@ -1,5 +1,5 @@
-// Proposed DKT v2, offline only. No account IDs, bank messages, signing, wallet API or persistence.
-// The Charter, economy.js and CosmWasm v1 still use the original 51/49 allocation.
+// Proposed DUKT v2, offline only. No account IDs, bank messages, signing, wallet API or persistence.
+// The Charter draft follows this split from 25 April 2027; GENESIS in economy.js and CosmWasm v1 still use the earlier 51/49.
 import { FOUNDING_START, GENESIS, founderVested, spendAllowed, spendKind, spendMovesAt, supplyAfter } from './economy.js';
 import { RULES, SEATS, charterAdopted, executionAt, handoverAt, tally } from './governance.js';
 import { checkProgramme, fieldBudget, instalments, secondHalfDue } from './civic.js';

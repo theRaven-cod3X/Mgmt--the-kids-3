@@ -8,7 +8,7 @@ import { PLACE_ICONS } from '../scripts/menu-icons.mjs';
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const ORDER = ['Play', 'All of Pip’s games', 'Discover', 'Community', 'DAO', 'Music', 'Raven'];
 const pages = [
-  ...['dao', 'chamber', 'office', 'community', 'codes', 'project-guides', 'books', 'support', 'with-pip', 'forum', 'wiki', 'patrons', 'senate'].map((name) => 'public/' + name + '.html'),
+  ...['dao', 'tokenomics', 'chamber', 'office', 'community', 'codes', 'project-guides', 'books', 'support', 'with-pip', 'forum', 'wiki', 'patrons', 'senate'].map((name) => 'public/' + name + '.html'),
   ...readdirSync(new URL('../raven/', import.meta.url), { withFileTypes: true }).filter((entry) => entry.isDirectory() && entry.name !== 'common')
     .flatMap((entry) => ['index', 'roadmap', 'author'].map((name) => 'raven/' + entry.name + '/' + name + '.html')),
 ];

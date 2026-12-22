@@ -32,9 +32,12 @@ import { checkInitialState, restClient, endpoint } from './dao-state.mjs';
 import { readNetworkReport, reviewPlanNetwork } from './dao-network-review.mjs';
 import { CONTRACTS, TRIAL_CHAIN, feeFor } from './dao-trial.mjs';
 export { restClient, CONTRACTS, TRIAL_CHAIN, feeFor };
-import { genesisPools, COIN } from '../public/economy.js';
+import { genesisPools } from '../public/economy.js';
 
 const SALT_VERSION = 'v1';
+/** The contracts still make the coin with this symbol (contracts/dao-common/src/msg.rs). The plan's name is DUKT
+ * (COIN in public/economy.js); the two change together with the split, in the contracts step. */
+const CONTRACT_SYMBOL = 'DKT';
 
 const sha256 = (/** @type {Uint8Array} */ b) => createHash('sha256').update(b).digest();
 /** @param {Uint8Array} b */
@@ -117,7 +120,7 @@ export function genesisPlan(o) {
     dao_members: { timelock: at.dao_timelock, founder: o.creator, initial: [...initial], registrar: o.registrar || null, daily_cap: o.dailyCap ?? 50, maturity_days: null, rehearsal },
     dao_assembly: { members: at.dao_members, timelock: at.dao_timelock, founder: o.creator, rules: null, founding_until: o.foundingUntil ?? null, rehearsal },
     dukat_vesting: { token: at.dukat_token, grab: o.grab, take: o.take, give: o.give, start: null, end: null, rehearsal },
-    dukat_token: { timelock: at.dao_timelock, vesting: at.dukat_vesting, symbol: o.symbol ?? COIN.symbol, uri: o.uri || null, inflation: null, rehearsal },
+    dukat_token: { timelock: at.dao_timelock, vesting: at.dukat_vesting, symbol: o.symbol ?? CONTRACT_SYMBOL, uri: o.uri || null, inflation: null, rehearsal },
   };
   const labels = { dao_timelock: 'timelock', dao_members: 'members', dao_assembly: 'assembly', dukat_vesting: 'founder vesting', dukat_token: 'dukat (DKT)' };
   const messages = CONTRACTS.map((name) => ({
@@ -137,7 +140,7 @@ export function genesisPlan(o) {
     addresses: /** @type {Addresses} */ (/** @type {unknown} */ ({ ...at, denom: `factory/${at.dukat_token}/udukat`, founder: o.creator, rehearsal,
       chainId: o.chainId, codeIds: Object.fromEntries(CONTRACTS.map(n => [n, String(o.codes[n].code_id)])),
       beneficiaries: { grab: o.grab, take: o.take, give: o.give }, initial: [...initial], registrar: o.registrar ?? null,
-      dailyCap: o.dailyCap ?? 50, foundingUntil: o.foundingUntil ?? 1_903_305_600, symbol: o.symbol ?? COIN.symbol,
+      dailyCap: o.dailyCap ?? 50, foundingUntil: o.foundingUntil ?? 1_903_305_600, symbol: o.symbol ?? CONTRACT_SYMBOL,
       checksums: Object.fromEntries(CONTRACTS.map((n) => [n, o.codes[n].checksum])),
       genesis: { treasury: String(pools.treasury), locked: String(pools.grab + pools.take + pools.give) } })),
     messages,

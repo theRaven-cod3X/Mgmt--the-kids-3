@@ -28,7 +28,7 @@ node scripts/dao-proposal.mjs
 
 1. Check that the wallet self-test passes. A real manifest still needs both readers, a separately approved fingerprint and independent evidence of who controls the treasury.
 2. Compare the two clocks for the same five contracts. The exercise uses recorded responses.
-3. Pause one bridge route in the example. Ten DKT remain due. A shortfall of one base unit must also stop the route.
+3. Pause one bridge route in the example. Ten DUKT remain due. A shortfall of one base unit must also stop the route.
 4. In the caption example, 12 yes, 8 no and 2 abstentions give 60% support. Compare that with the tie and low turnout. Take the fictional count to the [two clocks on the community worksheet](https://github.com/theRaven-cod3X/The-forum/blob/main/PROPOSALS.md#read-the-two-clocks).
 
 For a wording change, check the [public answer sequence](PIP-LLM.md) before trying the lesson in an authorized research workspace. The public game works on its own. Keep lab results and draft media private. Finish by [checking which wallet claims need proof](../tools/wallets/README.md).

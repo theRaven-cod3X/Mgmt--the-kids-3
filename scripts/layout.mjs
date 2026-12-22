@@ -22,7 +22,7 @@ async function refresh(path, original, next) {
 // Static pages share the same links as the forum, wiki and Raven generators.
 // Replace only the authored marker line, never any local navigation or body.
 for (const [file, page] of /** @type {const} */ ([
-  ['community', 'community'], ['codes', 'community'], ['office', 'office'], ['project-guides', 'guides'], ['dao', 'dao'], ['books', 'books'], ['support', 'community'], ['chamber', 'chamber'], ['with-pip', 'community'],
+  ['community', 'community'], ['codes', 'community'], ['office', 'office'], ['project-guides', 'guides'], ['dao', 'dao'], ['books', 'books'], ['support', 'community'], ['chamber', 'chamber'], ['with-pip', 'community'], ['tokenomics', 'tokenomics'],
 ])) {
   const path = new URL('public/' + file + '.html', root);
   const html = await readFile(path, 'utf8');
@@ -64,8 +64,8 @@ async function update(dirs, sheets, files = /\.(js|html)$/, menu = false) {
 }
 
 await update(['crossroads', 'playground'], ['crossroads/shell.css', 'playground/shell.css']);
-await update(['public'], ['public/styles.css'], /^(?!(?:dao|project-guides)\.html$).+\.(js|html)$/);
-await update(['public'], ['public/dao.css'], /^(?:dao\.html|(?:dao|pilot|council)\.js)$/, true);
+await update(['public'], ['public/styles.css'], /^(?!(?:dao|tokenomics|project-guides)\.html$).+\.(js|html)$/);
+await update(['public'], ['public/dao.css'], /^(?:(?:dao|tokenomics)\.html|(?:dao|pilot|council)\.js)$/, true);
 // No utility layer in views.css. It is also loaded after styles.css, where
 // a second base grid rule would override the first sheet's breakpoints.
 await update([], ['public/views.css'], undefined, true);

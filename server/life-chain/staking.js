@@ -16,7 +16,7 @@ const MAX_PENDING = 32;
  * epochIssued:string, rounding:string, accounts:Record<string,StakeAccount>}} Staking */
 
 /** The lab models all non-self stake as equal treasury delegations with zero commission.
- * Allocate up to 100 test DKT per operator out of the remaining unlocked pool once.
+ * Allocate up to 100 test DUKT per operator out of the remaining unlocked pool once.
  * @param {import('../compute/committee.js').Committee} set
  * @param {readonly import('../compute/committee.js').Member[]} roster @param {number} at @returns {Staking} */
 export function initialStaking(set, roster, at) {

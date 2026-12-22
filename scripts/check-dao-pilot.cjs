@@ -36,13 +36,13 @@ const { join } = require('node:path');
       await budget.locator('select').selectOption('author');
       await budget.getByText(/only after the handover/).waitFor();
       await budget.getByLabel('Start of vote').fill('2030-04-25');
-      await budget.getByText('600 DKT').first().waitFor();
-      await budget.getByLabel('Requested DKT').fill('99999999');
+      await budget.getByText('600 DUKT').first().waitFor();
+      await budget.getByLabel('Requested DUKT').fill('99999999');
       await budget.getByText(/Check the date/).waitFor();
       const grants=heading('A music lesson for everyone');
       for(const index of [1,2,3]){
         await grants.locator('select').selectOption(String(index));
-        assert.ok((await grants.locator('dd').nth(1).textContent())===(index===2?'1,200 DKT':'600 DKT'));
+        assert.ok((await grants.locator('dd').nth(1).textContent())===(index===2?'1,200 DUKT':'600 DUKT'));
       }
       const download=page.waitForEvent('download');
       await grants.getByText('Download sample report').click();

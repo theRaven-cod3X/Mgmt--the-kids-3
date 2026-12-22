@@ -31,11 +31,11 @@ The private training exercise starts only from the fixed synthetic examples prod
 
 The small language exercise learns public FAQ answers separately. A training order can reference the final synthetic checkpoint without changing it. Two trainers submit updates, two coordinators and an external controller review the candidate, and an independent auditor checks the record. A human must still approve any release. These exercises cannot activate a model for players. The larger model requires separately reviewed data rights and hardware qualification. Licensing checks and operator independence require human evidence.
 
-A successful replay demonstrates a result. It cannot establish how many GPU hours were used or whether separate people operated each machine. Beeps are nontransferable test points. A closed-month estimate cannot mint, pay or delegate DKT.
+A successful replay demonstrates a result. It cannot establish how many GPU hours were used or whether separate people operated each machine. Beeps are nontransferable test points. A closed-month estimate cannot mint, pay or delegate DUKT.
 
 ## Optional reviewed report
 
-The adult game serves a proposal and simulated annual limits at `GET /api/dao/v1/overview`. Monetary amounts are integer micro-DKT strings. The validators panel requests the report only when the reader chooses to check. Leave the two report settings unset to publish nothing.
+The adult game serves a proposal and simulated annual limits at `GET /api/dao/v1/overview`. Monetary amounts are integer micro-DUKT strings. The validators panel requests the report only when the reader chooses to check. Leave the two report settings unset to publish nothing.
 
 After independent audit and approval, supply only the public `pip-pool-summary/v1` file from a reviewed round. Set `DAO_POOL_REPORT_FILE` to its absolute path outside the web root and `DAO_POOL_REPORT_SHA256` to the approved digest through the private operator workflow. Never publish demo output, signers, task packets, the journal, training data or model weights. The operator must verify origin and consent before pinning any report. The game checks the bytes and fixed public schema on startup. A missing, changed or invalid report yields no training result. Remove both settings at the next approved release to withdraw the summary.
 

@@ -1,6 +1,19 @@
 {
-  "latest": "4481f2f4d128",
+  "latest": "c28832dc004c",
   "editions": [
+    {
+      "edition": "c28832dc004c",
+      "date": "2026-12-22",
+      "file": "the-dao-book-c28832dc004c.pdf",
+      "sha256": "ed0967310d3eb3d2add02cdd13451bd0f3b064d0a6081f3f336d7e546331ce9d",
+      "pages": 27,
+      "sources": [
+        "docs/CHARTER.md",
+        "docs/TOKENOMICS.md",
+        "docs/CHAIN.md"
+      ],
+      "changes": "The supply follows one plan in two stages (22 December 2026): what opens until 25 April 2027 is shared 65% for the project and 35% for the team; from that day the whole supply is shared 80% and 20%, the seed included. The team's share pays the running costs, whose budget is not set yet. The short name is DUKT. The earlier 51/49 split is kept as history, because the test contracts still carry it. Past editions stay unchanged."
+    },
     {
       "edition": "4481f2f4d128",
       "date": "2026-12-21",

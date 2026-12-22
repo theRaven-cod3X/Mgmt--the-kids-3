@@ -17,7 +17,7 @@ node --test test/life-*.test.js test/compute-*.test.js
 
 Open `replay.html` offline. Play the animation, step a generation or inspect a block and its parent. For a fresh animation alone use `node scripts/life-view.mjs 24 > short.html`.
 
-The demo runs 1–256 blocks with four disposable signing identities, independent in-memory SQLite journals and a simulated clock. The first 16 blocks complete the current work catalogue. Node 02 bonds 10 test DKT, queues 5 to leave, waits 21 simulated days and withdraws those 5. Subsequent generations can continue without any AI work. Each run has a fresh genesis, so hashes and worlds vary.
+The demo runs 1–256 blocks with four disposable signing identities, independent in-memory SQLite journals and a simulated clock. The first 16 blocks complete the current work catalogue. Node 02 bonds 10 test DUKT, queues 5 to leave, waits 21 simulated days and withdraws those 5. Subsequent generations can continue without any AI work. Each run has a fresh genesis, so hashes and worlds vary.
 
 The JSON includes public simulation keys, genesis, signed blocks and display frames. Verification replays the complete history and compares the frames and balances. The included roster establishes internal consistency only. To check a specific run, compare the returned chain ID, height and tip against an independently retained record. The HTML contains a compact visualization. Use the JSON and verifier for an independent check.
 
@@ -81,7 +81,7 @@ node scripts/life-chain.mjs mine - bond.json
 
 Repeat with `stake unbond 5000000`. After 21 days, first finalize a block at or beyond maturity, then create and include `stake withdraw 5000000`. Each amount is an integer string in micro-dukáty. The destination is always the same operator's test balance. Orders bind the chain, height, parent and increasing nonce. Each operator can submit one order per block. The transition applies them in operator order.
 
-- Genesis uses the [existing supply and allocation](TOKENOMICS.md). The founder pools stay separate. Test self-bonds, equal treasury delegations and up to 100 liquid test DKT per validator come out of the unlocked pool. The initial minimum self-bond is 1,000 DKT. Each operator must maintain that minimum and the project's concentration limits. The workshop assumes zero commission and supports no private delegations.
+- Genesis uses the [existing supply and allocation](TOKENOMICS.md). The founder pools stay separate. Test self-bonds, equal treasury delegations and up to 100 liquid test DUKT per validator come out of the unlocked pool. The initial minimum self-bond is 1,000 DUKT. Each operator must maintain that minimum and the project's concentration limits. The workshop assumes zero commission and supports no private delegations.
 - Scheduled issuance begins at 2% per 365-day year. Time between certified blocks determines the amount. Integer cumulative shares prevent extra blocks from collecting extra issuance. Delegation rewards return to the treasury. Bond changes close the prior allocation interval and return rounding residue to the treasury.
 - Only a finalized work certificate adds points. The monthly worker and review ceilings are 857,142 and 142,858 Beeps. One catalogue item can settle once across all months of this chain. Four equal validators earn **14,748 test Beeps collectively** for the current 16 items. A second lab or a new genesis is an independent simulation. Never aggregate test ledgers as claims.
 
@@ -108,7 +108,7 @@ For a single eligible node-02, a hypothetical plan could be
 }
 ```
 
-The current treasury and earnings come from the chain. Eligibility and spending history remain external inputs for review. Pledges bind the closed earnings statement and chain. At a hypothetical budget of 100 DKT, 1,000 points would propose 0.1 DKT. The preview never locks Beeps, creates spendable assets or moves funds. Real grants require the [existing budget, publication and Assembly process](COMPUTE.md#economics-for-review).
+The current treasury and earnings come from the chain. Eligibility and spending history remain external inputs for review. Pledges bind the closed earnings statement and chain. At a hypothetical budget of 100 DUKT, 1,000 points would propose 0.1 DUKT. The preview never locks Beeps, creates spendable assets or moves funds. Real grants require the [existing budget, publication and Assembly process](COMPUTE.md#economics-for-review).
 
 ## Catch up and recover safely
 

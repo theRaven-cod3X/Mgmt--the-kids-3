@@ -99,7 +99,7 @@ function simulate() {
       facts([['Balance if adopted',dkt(proposed)],...(grant?[['At execution',dkt(parts.first)],['After delivery',dkt(parts.second)]]:[])]));
   }
   panel.append(choice('Purpose',kind),field('Start of vote',at),
-    field('Requested DKT',amount),field('Already committed this year in DKT',used),out,
+    field('Requested DUKT',amount),field('Already committed this year in DUKT',used),out,
     el('small',{text:'Based on the proposed opening treasury and a fresh field budget. Every milestone needs a separate vote, public delivery and independent review.'}));
   panel.addEventListener('input',refresh);
   refresh();
@@ -132,7 +132,7 @@ function grants() {
       ['Unreserved treasury',dkt(free)],['Annual room',dkt(remaining)]]));
     return {version:1,exampleOnly:true,unit:'udukat',events,committed,paid,reserved,free,remaining};
   }
-  panel.append(p('After handover, the author proposes a 1,200 DKT lesson. A separate reviewer checks the public lesson before the final half can be released.'),
+  panel.append(p('After handover, the author proposes a 1,200 DUKT lesson. A separate reviewer checks the public lesson before the final half can be released.'),
     choice('Follow the decision',progress),out,
     el('small',{text:'This example reserves the full award. A refused instalment stays in the treasury and counts against this year’s limit.'}),
     press('Download sample report',()=>save('pip-grant-example',report())));
@@ -169,14 +169,14 @@ function showAllocations(pilotTotal) {
     ]);
   }
   node('allocations').replaceChildren(
-    split('Current Charter draft', 'Draft rule', 'Treasury', draftTreasury, 'Founder', draftFounder, founding+' yearly inflation at launch'),
-    split('Proposed amendment', 'Scenario · Not adopted', 'Project', pilotProject, 'Team', pilotTeam, example+' yearly inflation in the pilot'),
+    split('Earlier split', 'Still in the test contracts', 'Treasury', draftTreasury, 'Founder', draftFounder, founding+' yearly inflation at launch'),
+    split('The plan from 25 April 2027', 'Charter draft', 'Project', pilotProject, 'Team', pilotTeam, example+' yearly inflation in the pilot'),
     el('p', {class:'allocation-change tw:flex tw:flex-wrap'}, [
       el('strong', {text:'+' + percent(projectDelta) + ' percentage points'}),
       el('span', {text:dkt(projectDelta) + ' more for the project'}),
     ]),
-    el('p', {class:'allocation-needs'}, [el('b', {text:'Needs a Charter amendment: '}),
-      'the 80/20 split and the final symbol, DUK or DKT. Neither has been adopted, and the total supply is the same in both.']));
+    el('p', {class:'allocation-needs'}, [el('b', {text:'Not in force yet: '}),
+      'the Charter takes effect on 25 April 2027, and the test contracts change before any of them runs. The total supply is the same in both.']));
   node('supply-totals').replaceChildren(
     el('div', {}, [el('dt', {text:'Charter at '+founding}), el('dd', {text:dkt(supplyAfter(supply,3))})]),
     el('div', {}, [el('dt', {text:'Pilot at '+example}), el('dd', {text:dkt(pilotTotal)})]));
@@ -202,7 +202,7 @@ function work() {
       'An auditor checks the evidence before human release review.',
     ].map(text=>el('li',{text}))),
     el('details',{},[el('summary',{text:'What is the AI learning?'}),p('One experiment learns the next cells of generated worlds. A separate language exercise learns public answers and follow-up questions. Game resolution uses the exact Life rules, even if training stops.')]),
-    el('details',{},[el('summary',{text:'Who secures the chain?'}),p('The chain design requires a licence, a personal bond of 1,000 DKT and an eligible adult member outside the Senate. Stake secures consensus. Work earns no extra vote. A training receipt cannot prove physical GPU use.')]));
+    el('details',{},[el('summary',{text:'Who secures the chain?'}),p('The chain design requires a licence, a personal bond of 1,000 DUKT and an eligible adult member outside the Senate. Stake secures consensus. Work earns no extra vote. A training receipt cannot prove physical GPU use.')]));
   const panel=card('Estimate a contribution','Simulator · Test Beeps · No cash value');
   const batches=range(1,Math.min(Math.floor(WORKER_CAP/2664),Math.floor(REVIEW_CAP/444)));
   const amount=money('100'), out=el('div',{role:'status'});
@@ -213,7 +213,7 @@ function work() {
     out.replaceChildren(facts([['Approved batches',batches.value],['Per trainer',points+' Beeps'],['Per reviewer',reviewPoints+' Beeps'],['Total awarded',total+' Beeps']]),
       el('output',{text:over?'This estimate exceeds the grant limit.':dkt(estimate)+' per trainer if every point is pledged and the Assembly approves.'}));
   }
-  panel.append(field('Hypothetical batches in one month',batches),field('Example monthly grant budget in DKT',amount),out,
+  panel.append(field('Hypothetical batches in one month',batches),field('Example monthly grant budget in DUKT',amount),out,
     el('small',{text:'The fixed lesson supports just two distinct runs. Higher counts illustrate possible future work. No automatic exchange. The monthly cap is 1,000,000 Beeps, including 857,142 for workers and 142,858 for review. Unused points stay unissued.'}),
     el('a',{href:'#treasury',text:'Try the treasury simulator →'}));
   panel.addEventListener('input',change);

@@ -13,7 +13,7 @@ node scripts/life-view.mjs --from demo.json > replay.html
 node --test test/life-*.test.js test/compute-*.test.js
 ```
 
-All amounts in the audit are integer micro-DKT or whole Beeps. The JSON is a public test recording. Keep operator homes separate and private. The [operator guide](LIFE-CHAIN.md) covers the journal, vote locks, scoped work, closed-month grant previews and manual recovery.
+All amounts in the audit are integer micro-DUKT or whole Beeps. The JSON is a public test recording. Keep operator homes separate and private. The [operator guide](LIFE-CHAIN.md) covers the journal, vote locks, scoped work, closed-month grant previews and manual recovery.
 
 ### Exercise CometBFT on one computer
 
@@ -82,17 +82,17 @@ Record wall energy separately with an external meter, subtract idle consumption 
 
 The read-only checker verifies the signed recording and reconciles each transition with separately calculated allocations, timed issuance, stake, exits, rounding, credit distribution and monthly limits. This is an engineering check. It cannot replace independent tokenomics or legal review.
 
-At the current supply the annual 2% issue is 233,333.34 test DKT. The demo ends with 4,005 bonded test DKT. Issuance divided by that stake is approximately **58.26×**. A small nominal inflation rate can therefore create a very large validator subsidy when little of the supply is bonded.
+At the current supply the annual 2% issue is 233,333.34 test DUKT. The demo ends with 4,005 bonded test DUKT. Issuance divided by that stake is approximately **58.26×**. A small nominal inflation rate can therefore create a very large validator subsidy when little of the supply is bonded.
 
 The report also models two hypothetical ways to increase active stake using equal treasury delegations. These illustrations assume constant closing weights, zero commission and a full year of issuance at the genesis rate. They make no transfers.
 
-| Example | Extra test DKT per validator | Annual issue divided by total stake | Extra treasury exposure to one 5% penalty |
+| Example | Extra test DUKT per validator | Annual issue divided by total stake | Extra treasury exposure to one 5% penalty |
 |---|---:|---:|---:|
 | Current demo | 0 | 5,826.05% | 0 |
 | 10% of genesis bonded | 290,665.425 | 20% | 14,533.27125 |
 | 25% of genesis bonded | 728,165.4375 | 8% | 36,408.271875 |
 
-Delegation income returns to the treasury. Larger delegations expose more treasury funds to penalties. These are sensitivity cases, with no promise of return, recommended bond, automatic delegation or change to the Charter. Compare alternative issuance and funding proposals with independent reviewers before any decision. Keep test Beeps outside the DKT supply and never convert this ledger to a claim on real assets.
+Delegation income returns to the treasury. Larger delegations expose more treasury funds to penalties. These are sensitivity cases, with no promise of return, recommended bond, automatic delegation or change to the Charter. Compare alternative issuance and funding proposals with independent reviewers before any decision. Keep test Beeps outside the DUKT supply and never convert this ledger to a claim on real assets.
 
 ## Evidence still needed for a launch decision
 

@@ -112,8 +112,8 @@ export function countEvidence(count, expected, nowMs) {
   return 'published';
 }
 
-/** Exact micro-dukát comparison between the 51/49 Charter draft and the separate 80/20 pilot proposal.
- * Both rows describe alternatives for one supply requiring the applicable Charter process. */
+/** Exact micro-dukát comparison between the earlier 51/49 split, still in the test contracts, and the 80/20 plan.
+ * Both rows divide the same supply. */
 export function treasuryComparison() {
   const draft = genesisPools(GENESIS);
   const supply = GENESIS.supply;
@@ -176,7 +176,7 @@ function money(amount) {
   return parseDukat(amount.replace(',', '.'));
 }
 
-/** Proposed spending, in micro-DKT. Each amount includes all instalments.
+/** Proposed spending, in micro-DUKT. Each amount includes all instalments.
  * @param {string} requested @param {string} used @param {number} at @param {'member'|'author'|'senator'|'project'} recipient */
 export function budget(requested, used, at, recipient) {
   const amount = money(requested), spent = money(used);

@@ -13,7 +13,7 @@ export const COIN = Object.freeze({
   name: 'dukát',
   plural: 'dukáty',
   english: 'ducat',
-  symbol: 'DKT', // the owner's symbol (16 Dec 2026); check the chain registry for clashes before the new epoch
+  symbol: 'DUKT', // the owner's choice (22 Dec 2026): DKT belongs to another coin. Check once more before the new epoch
   denom: 'udukat', // the on-chain unit
   decimals: 6,
   motto: 'Counted twice, spent once.',
@@ -26,7 +26,7 @@ export function parseDukat(text) {
   if (!m) throw new Error(`"${text}" is not an amount of dukáty (at most ${COIN.decimals} places after the point).`);
   return BigInt(m[1]) * ONE + BigInt((m[2] || '').padEnd(COIN.decimals, '0') || '0');
 }
-/** Micro-dukáty → "12.5 DKT". @param {bigint} micro */
+/** Micro-dukáty → "12.5 DUKT". @param {bigint} micro */
 export function formatDukat(micro) {
   if (typeof micro !== 'bigint') throw new Error('Amounts are BigInt micro-dukáty.');
   const sign = micro < 0n ? '-' : '';
@@ -36,7 +36,9 @@ export function formatDukat(micro) {
   return `${sign}${whole}${part ? '.' + part : ''} ${COIN.symbol}`;
 }
 
-// The genesis, the owner's grab-take-give tokenomics (15 December 2026): 11,666,667 dukáty. Shares in basis points
+// The first genesis, the owner's grab-take-give tokenomics (15 December 2026). The Charter now follows PLAN below; the
+// test contracts, the wallet kit and their rehearsals still use these shares until they are changed together.
+// 11,666,667 dukáty. Shares in basis points
 // (1/100 of %). The project's treasury holds 51%. The Founder's 49% is locked and released day by day over the
 // founding term, in three parts: grab (a fifth of it: coffee, living and the servers), take (three fifths: the
 // project's marketing, promotion and social media) and give (a fifth: gifts back to the community, adults only).
@@ -88,6 +90,36 @@ export function founderVested(genesis, at, handover, share = founderShare()) {
   if (at >= handover) return share;
   const days = BigInt(Math.floor((at - genesis) / DAY)), all = BigInt(Math.ceil((handover - genesis) / DAY));
   return share * days / all;
+}
+
+/**
+ * The owner's plan of 22 December 2026, the Charter's Part IX. Two stages:
+ * - Until 25 April 2027, what opens is shared 65% for the project, 35% for the team. The team's part is the seed: it
+ *   opens day by day from 25 December 2026, at the pace the first genesis gave the Founder's 49%.
+ * - From 25 April 2027 the whole supply is shared 80% for the project, 20% for the team, the seed included. The rest of
+ *   the team's part opens day by day until the handover and pays the running costs, whose budget is not set yet.
+ * It is a plan on paper: there is no coin, and nothing can be spent before a real chain starts.
+ */
+export const PLAN = Object.freeze({
+  supply: GENESIS.supply,
+  opens: Date.parse('2026-12-25T00:00:00Z'), turns: FOUNDING_START, ends: Date.parse('2030-04-25T00:00:00Z'),
+  seedTeam: 35, team: 20, // percent
+});
+/** The plan in micro-dukáty. The seed and what is set aside beside it are parts of the 20% and the 80%, not extra. */
+export function planPools() {
+  const days = (/** @type {number} */ from, /** @type {number} */ to) => BigInt((to - from) / DAY);
+  const team = PLAN.supply * BigInt(PLAN.team) / 100n;
+  const seed = founderShare() * days(PLAN.opens, PLAN.turns) / days(PLAN.opens, PLAN.ends);
+  const setAside = seed * BigInt(100 - PLAN.seedTeam) / BigInt(PLAN.seedTeam);
+  return { project: PLAN.supply - team, team, seed, later: team - seed, setAside, waiting: PLAN.supply - seed - setAside };
+}
+/** How much of the team's part is open at a moment: the seed first, then the rest, whole days only. @param {number} at */
+export function teamOpened(at) {
+  const { team, seed, later } = planPools();
+  if (at <= PLAN.opens) return 0n;
+  if (at >= PLAN.ends) return team;
+  const [from, to, before, share] = at < PLAN.turns ? [PLAN.opens, PLAN.turns, 0n, seed] : [PLAN.turns, PLAN.ends, seed, later];
+  return before + share * BigInt(Math.floor((at - from) / DAY)) / BigInt((to - from) / DAY);
 }
 
 // The money rules the Assembly may change by an ordinary vote, within bounds that no vote can move.

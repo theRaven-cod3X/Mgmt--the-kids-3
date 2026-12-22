@@ -1,30 +1,30 @@
-# DKT treasury pilot
+# DUKT treasury pilot
 
 **Adult review only. Your crypto wallet, your funds, your fun.** This is an offline proposal. It creates no coin, claim, payment, account, signature or transaction.
 
-The [Charter](CHARTER.md) still specifies the original 51% treasury and 49% Founder allocation. Its working symbol is DUK. The [v1 economics](TOKENOMICS.md), existing contracts, genesis files, wallet evidence and historical book editions stay unchanged. The pilot uses DKT for comparison. An amendment must settle both the allocation and the symbol before adoption.
+Since 22 December 2026 the [Charter](CHARTER.md) draft and the [tokenomics](TOKENOMICS.md) plan the same 80 / 20 split from 25 April 2027, after a seed stage shared 65 / 35, and use the short name DUKT. The existing contracts, genesis files and wallet evidence still carry the earlier 51% treasury and 49% Founder allocation. This rehearsal differs from the plan in one way: its team schedule runs three years from an actual genesis, while the plan opens the team's share by fixed dates until 25 April 2030.
 
 ## What changes in the proposal
 
-| At actual genesis | Share | DKT |
+| At actual genesis | Share | DUKT |
 | --- | ---: | ---: |
 | Project treasury, governed by the Assembly | 80% | 9,333,333.60 |
 | Team pool, under an approved vesting schedule | 20% | 2,333,333.40 |
 | Total | 100% | 11,666,667.00 |
 
-One DKT is 1,000,000 whole `udukat`. The two pools exhaust the initial supply. No founder wallet receives an automatic share. The author is eligible for the team only through the same community-approved roster as other adults with wallets. The team pool never stakes. A large allocation gives no extra vote.
+One DUKT is 1,000,000 whole `udukat`. The two pools exhaust the initial supply. No founder wallet receives an automatic share. The author is eligible for the team only through the same community-approved roster as other adults with wallets. The team pool never stakes. A large allocation gives no extra vote.
 
 The pilot requires a complete roster with one positive allocation per fictional member, a passing ordinary Assembly count and the three-day ordinary wait before genesis. The team schedule starts at **actual genesis**. Each full 24 hours unlocks another fraction, rounded down separately per member. The exact final balance becomes vested on the third UTC calendar anniversary. A February 29 start rolls to March 1 in an ordinary year, following the [calendar model](../public/governance.js). Individual rounding can leave a few more units locked than the aggregate preview shows before the final day.
 
 For example, a genesis on 5 June 2031 at noon UTC ends on 5 June 2034 at noon. This never changes the governance handover on **25 April 2030 at 00:00 UTC**. The author may then seek a grant, subject to all conditions below. Passing that date pays nothing.
 
-Inflation begins at 2% a year and cannot exceed 5%. The three-year illustration compounds once a year, rounding each issue down to whole micro-units. It shows 12,380,760.353736 DKT at 2% or 13,505,625.385875 DKT at 5%. These are supply illustrations. No interest or return is promised to a person.
+Inflation begins at 2% a year and cannot exceed 5%. The three-year illustration compounds once a year, rounding each issue down to whole micro-units. It shows 12,380,760.353736 DUKT at 2% or 13,505,625.385875 DUKT at 5%. These are supply illustrations. No interest or return is promised to a person.
 
 ## A year of field grants
 
 Take the project allocation as an illustrative opening balance. [Charter Parts IX and XI](CHARTER.md) still govern the programme.
 
-| Rule | DKT |
+| Rule | DUKT |
 | --- | ---: |
 | Total annual ceiling, 20% of opening | 1,866,666.72 |
 | All field programmes, 5% of opening inside that ceiling | 466,666.68 |

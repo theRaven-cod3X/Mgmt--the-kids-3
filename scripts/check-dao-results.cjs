@@ -110,13 +110,13 @@ async function check(browser, width, base, report) {
   assert.deepEqual(await models.locator('b').allTextContents(),
     ['51% · Treasury','49% · Founder','80% · Project','20% · Team']);
   assert.deepEqual(await models.locator('.split-label span').allTextContents(),
-    ['5,950,000.17 DKT','5,716,666.83 DKT','9,333,333.6 DKT','2,333,333.4 DKT']);
-  assert.match(await el('.allocation-change').textContent(), /\+29 percentage points.*3,383,333\.43 DKT/);
-  // A current draft rule and an unadopted scenario are labelled as such, with what would need an amendment.
-  assert.deepEqual(await models.locator('.model-status').allTextContents(), ['Draft rule','Scenario · Not adopted']);
-  assert.match(await el('.allocation-needs').innerText(), /^Needs a Charter amendment: the 80\/20 split and the final symbol, DUK or DKT\. Neither has been adopted/);
-  // Test Beeps, hypothetical DKT and real money are three separate things.
-  assert.deepEqual(await el('.allocation .units dt').allTextContents(), ['Test Beeps','DKT','Real money']);
+    ['5,950,000.17 DUKT','5,716,666.83 DUKT','9,333,333.6 DUKT','2,333,333.4 DUKT']);
+  assert.match(await el('.allocation-change').textContent(), /\+29 percentage points.*3,383,333\.43 DUKT/);
+  // The earlier split and the plan are labelled as such, with what is not in force yet.
+  assert.deepEqual(await models.locator('.model-status').allTextContents(), ['Still in the test contracts','Charter draft']);
+  assert.match(await el('.allocation-needs').innerText(), /^Not in force yet: the Charter takes effect on 25 April 2027/);
+  // Test Beeps, hypothetical DUKT and real money are three separate things.
+  assert.deepEqual(await el('.allocation .units dt').allTextContents(), ['Test Beeps','DUKT','Real money']);
   assert.match(await el('.allocation .units').innerText(), /No cash value[\s\S]*not a balance[\s\S]*held, paid or exchanged/);
   assert.match(await el('#treasury-work').innerText(), /SIMULATOR · ONE BUDGET YEAR · STAYS ON THIS DEVICE/i);
   const [a,b] = await models.evaluateAll(items => items.map(e => e.getBoundingClientRect()));
@@ -126,7 +126,7 @@ async function check(browser, width, base, report) {
     ['0% yearly inflation at launch','2% yearly inflation in the pilot']);
   await el('#supply-rules summary').press('Enter');
   assert.deepEqual(await el('#supply-totals dt').allTextContents(), ['Charter at 0%','Pilot at 2%']);
-  assert.deepEqual(await el('#supply-totals dd').allTextContents(), ['11,666,667 DKT','12,380,760.353736 DKT']);
+  assert.deepEqual(await el('#supply-totals dd').allTextContents(), ['11,666,667 DUKT','12,380,760.353736 DUKT']);
   assert.match(await el('#supply-rules').innerText(), /5% validator pay is based on bonded stake/);
   await fits();
   await el('#supply-rules summary').press('Enter');

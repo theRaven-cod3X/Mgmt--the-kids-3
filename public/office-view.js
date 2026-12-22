@@ -33,7 +33,7 @@ export function dkt(micro) {
   if (micro === null || !/^\d+$/.test(micro)) return '—';
   const whole = micro.length > 6 ? micro.slice(0, -6) : '0';
   const frac = micro.padStart(7, '0').slice(-6).replace(/0+$/, '');
-  return BigInt(whole).toLocaleString('en') + (frac ? '.' + frac : '') + ' DKT';
+  return BigInt(whole).toLocaleString('en') + (frac ? '.' + frac : '') + ' DUKT';
 }
 
 /** The trial reports whole years, rounded down. Unknown data does not establish a zero balance.

@@ -251,7 +251,7 @@ function render(index) {
   const days = previous ? Math.floor((frame.at - previous.at) / 86_400_000) : 0;
   show('votes', frame.votes + ' of ' + frame.participants + ' signed');
   show('action', actions[frame.action] || (days ? days + ' days later' : ''));
-  show('bond', 'Node 02 · ' + money(frame.bonded) + ' test DKT bonded · ' + money(frame.earned) + ' earned so far.');
+  show('bond', 'Node 02 · ' + money(frame.bonded) + ' test DUKT bonded · ' + money(frame.earned) + ' earned so far.');
   const earned = frame.beeps - (previous?.beeps || 0);
   show('task', frame.work === null ? 'No AI job' : frame.work === 0 ? 'FAQ training' : 'FAQ classification');
   show('reward', earned ? '+' + nf.format(earned) + ' Beeps' : '0 Beeps');
