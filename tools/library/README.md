@@ -124,6 +124,14 @@ the real site configuration separately before switching production.
 
 ## Cutover and rollback
 
+On the server, `deploy/install-books.sh` does the copying. Give it one zip with exactly the listed PDFs and no folders. It checks
+every fingerprint first, changes nothing if one file is wrong, missing or extra, and keeps the books from before. Run it as root
+from the verified checkout of the release that lists the books, before that release's setup:
+
+```sh
+cd /root/game-setup && bash deploy/install-books.sh /root/pip-books.zip
+```
+
 Keep the previous site available until upload, restore and local verification pass. After approval, install
 only the restored directory as `/var/lib/game-library/published/books` on Hostinger. Use root-owned directories
 with mode 0755, regular files with mode 0644 and no other entries. Never give the game or Caddy write access.
