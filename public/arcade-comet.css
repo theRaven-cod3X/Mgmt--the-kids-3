@@ -27,7 +27,7 @@
   touch-action: none;
   cursor: grab;
   background: radial-gradient(ellipse at 70% 105%, #51499b, transparent 75%),
-    radial-gradient(ellipse at 0% 40%, #234879, transparent 65%), #272550;
+    radial-gradient(ellipse at 0% 40%, #232E79, transparent 65%), #272550;
   user-select: none;
 }
 .pa-comet .comet-rink:active { cursor: grabbing; }

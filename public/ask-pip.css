@@ -15,7 +15,7 @@
   font-size: .85em; font-weight: 900; inline-size: 1.9em; block-size: 1.9em;
 }
 .ask-mark {
-  color: #1e2a44; background: #ffda7c; border: 2px solid #1e2a44; transform: rotate(-9deg);
+  color: #35173F; background: #ffda7c; border: 2px solid #35173F; transform: rotate(-9deg);
   border-end-start-radius: 6px; font-size: .98em;
 }
 .ask-count { margin-inline-start: auto; }
@@ -79,7 +79,7 @@
   .pipchat .chat-links { font-size: .84rem; }
 }
 
-:root[data-theme="night"] .chat-list .msg.from-you { color: #102143; }
+:root[data-theme="night"] .chat-list .msg.from-you { color: #101743; }
 @supports not selector(::details-content) {
   .pipchat .ask-shelf[open] .ask-index { max-height: min(60dvh,25rem); }
 }

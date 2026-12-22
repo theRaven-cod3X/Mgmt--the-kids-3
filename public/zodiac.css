@@ -50,7 +50,7 @@
   background: #141839; border: 1px solid #9a92c9; font-size: 26px; line-height: 1;
   width: 46px; height: 46px; padding: 0; border-radius: 50%;
 }
-.z-game .z-title { font: 700 clamp(1.45em, 5vw, 1.95em)/1.1 Fredoka, Nunito, ui-rounded, system-ui, sans-serif; margin: 10px auto; color: var(--z-moon); text-wrap: balance; }
+.z-game .z-title { font: 400 clamp(1.45em, 5vw, 1.95em)/1.1 var(--title, 'Fredoka', Nunito, sans-serif); margin: 10px auto; color: var(--z-moon); text-wrap: balance; }
 .z-game .z-intro, .z-game .z-prompt { color: var(--z-ink); margin: 10px auto; font-size: 1em; text-wrap: balance; }
 .z-sky {
   position: relative; width: min(100% - 60px, 290px); height: 150px; margin: 4px auto 0;
@@ -83,7 +83,7 @@
 .z-fields label { min-width: 0; color: var(--z-quiet); display: flex; flex-direction: column; justify-content: space-between; gap: 6px; font-weight: 700; }
 .z-game .z-error { color: #ffcdca; font-weight: 700; margin: 8px 0; }
 .z-game .z-error:empty { display: none; }
-.z-game .z-primary { width: 100%; padding: 11px; background: var(--z-mint); color: #102446; border-color: #e6fff6; }
+.z-game .z-primary { width: 100%; padding: 11px; background: var(--z-mint); color: #101746; border-color: #e6fff6; }
 .z-game .z-random, .z-game .z-restart { background: transparent; text-decoration: underline; text-underline-offset: 4px; border-color: transparent; }
 .z-game .z-done { margin-inline-start: 6px; }
 .z-private { display: block; font-size: .9em; margin: 6px 0 0; color: var(--z-quiet); }

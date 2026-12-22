@@ -79,7 +79,7 @@ test('only forum and wiki select a larger script-free response with its own ETag
       assert.equal(large.headers.get(name), regular.headers.get(name), name);
     }
     const html = await large.text();
-    assert.match(html, /<html lang="en" class="slow calm">/);
+    assert.match(html, /<html lang="en" class="slow calm" data-theme="night">/);
     assert.doesNotMatch(html, /<script|sample-value/);
     assert.match(html, /href="\?slow=0" data-slow="0"/);
     assert.match(html, /href="\?slow=1#seniors" data-slow="1"/);

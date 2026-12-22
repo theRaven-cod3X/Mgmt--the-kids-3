@@ -8,7 +8,7 @@
 .pa-mail ol { display: flex; gap: 5px; list-style: none; padding: 0; margin: 0; }
 .pa-mail li {
   width: clamp(30px, 8.5vw, 39px); height: auto; aspect-ratio: 1; position: relative; border-radius: 50%;
-  border: 2px solid #485686; background: #313b69; display: grid; place-items: center; opacity: .7;
+  border: 2px solid #485086; background: #313b69; display: grid; place-items: center; opacity: .7;
 }
 .pa-mail li[aria-current] { border-color: var(--pa-gold); opacity: 1; background: #56486a; }
 .pa-mail li.pam-delivered { border-color: var(--pa-mint); opacity: 1; }
@@ -25,13 +25,13 @@
 .pa-mail [role="row"] { display: grid; grid-template-columns: repeat(var(--pam-side), minmax(0, 1fr)); }
 .pa-mail button { appearance: none; margin: 0; padding: 0; font: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
 .pa-mail [role="gridcell"] {
-  background: #33416e; box-shadow: inset 0 0 0 1.5px #182044; color: #b7c8fa;
+  background: #333B6E; box-shadow: inset 0 0 0 1.5px #182044; color: #b7c8fa;
   position: relative; border-radius: 19%; min-width: 0; min-height: 0;
 }
 .pa-mail [aria-disabled=true] { cursor: default; }
 .pa-mail .pam-lit { background: #235567; color: var(--pa-mint); }
-.pa-mail .pam-planet { background: #202c53; }
-.pa-mail .pam-rock { background: #141d3f; }
+.pa-mail .pam-planet { background: #202753; }
+.pa-mail .pam-rock { background: #141A3F; }
 .pa-mail svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .pa-mail .pam-lit:not(.pam-planet)::after {
   content: ""; display: block; position: absolute; width: 10%; aspect-ratio: 1; top: 10%; left: 10%; border-radius: 50%; background: var(--pa-gold);

@@ -15,7 +15,7 @@ dialog.flappy::backdrop { background: #070a21c9; }
 .flappy button:focus-visible { outline: 3px solid #ffda7c; outline-offset: 3px; }
 .flappy button:enabled:active { filter: brightness(1.18); }
 .flappy-header { display: flex; align-items: center; gap: .6em; }
-.flappy-title { margin: 0; flex: 1; font: 700 clamp(20px, 4vw, 30px)/1.08 'Fredoka', 'Nunito', ui-rounded, system-ui, sans-serif; overflow-wrap: anywhere; }
+.flappy-title { margin: 0; flex: 1; font: 400 clamp(20px, 4vw, 30px)/1.08 var(--title, var(--title, var(--title, var(--title, var(--title, var(--title, var(--title, var(--title, 'Fredoka', Nunito, sans-serif)))))))); overflow-wrap: anywhere; }
 .flappy-hearts { color: #ff91a2; font-size: 1.34em; line-height: 1; letter-spacing: .04em; }
 .flappy .flappy-close { padding: 0; font-size: 29px; line-height: 1; background: transparent; border-radius: 50%; }
 .flappy-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 10px 0; text-align: center; }

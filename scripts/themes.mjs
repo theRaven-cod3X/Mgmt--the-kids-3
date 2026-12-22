@@ -137,7 +137,7 @@ const rgbHex = (r, g, b, a) => {
 };
 
 // Gold is a fill and a word colour at once: as a fill it keeps the brief's gold, as words on cream it darkens to amber.
-const WORD_VARS = { 'vn-cream': { 'var(--gold)': '#9A5A00' }, 'vn-night': {} };
+const WORD_VARS = { 'vn-cream': { 'var(--gold)': '#8A5000' }, 'vn-night': {} };
 /** @param {string} prop @param {string} value @param {(c: string, k: Kind) => string} turn @param {Record<string, string>} [words] */
 function recolour(prop, value, turn, words = {}) {
   const k0 = kind(prop.toLowerCase());
@@ -246,7 +246,7 @@ const CREAM_HAND = `
 /* By hand: the brief's Day tokens, and white drawings that need an ink outline on paper. */
 body.vn-cream { --ink: #35173F; --soft: #634A62; --gold: #E39B1C; --deep: #FFF6E6; color-scheme: light; background: #FFF6E6; color: #35173F; }
 body.vn-cream :is(.h-art, .m-pixel-heart, .pip-help-earth) rect { stroke: #35173F; stroke-width: 0.8px; paint-order: stroke; }
-body.vn-cream :is(.h-kicker, .m-kicker, .h-from, .stamp.is-verified, .stamp.is-in-progress, .next-animal.is-ask) { color: #9A5A00; }
+body.vn-cream :is(.h-kicker, .m-kicker, .h-from, .stamp.is-verified, .stamp.is-in-progress, .next-animal.is-ask) { color: #8A5000; }
 body.vn-cream .stamp.is-blocked { color: #7A1F3D; }
 body.vn-cream :is(.pip-help-note, .pip-help-group-title, .gift-note) { color: #634A62; }
 body.vn-cream .h-start { color: #35173F; }

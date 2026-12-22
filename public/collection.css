@@ -22,7 +22,7 @@
 }
 .collection-totals {
   border-radius: 1rem; padding: 1rem;
-  background: radial-gradient(ellipse at top right, #395589, transparent 62%), #17264f;
+  background: radial-gradient(ellipse at top right, #394489, transparent 62%), #171E4F;
   color: #fff;
 }
 .collection-totals div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .25rem; }
@@ -49,7 +49,7 @@
 }
 .collection .collection-stamp svg { width: 61%; height: auto; shape-rendering: crispEdges; }
 .collection-stamps .collected { background: var(--marble); border: 1px solid var(--line); color: var(--ink); }
-.collected .collection-stamp { background: #233961; color: #93ebd1; box-shadow: inset 0 0 0 2px #43618a; }
+.collected .collection-stamp { background: #232B61; color: #93ebd1; box-shadow: inset 0 0 0 2px #434C8A; }
 .collected:nth-child(3n+1) .collection-stamp { color: #ffda80; }
 .collected:nth-child(3n+2) .collection-stamp { color: #ffc0ad; }
 .collection-details { margin-top: 1rem; border-top: 2px solid var(--line); }
@@ -68,7 +68,7 @@
 }
 .collection-path button:hover { border-color: var(--sea); }
 .collection-path button bdi { font-weight: 800; }
-.collection-path button[aria-current] { border-color: var(--ink); color: #17264f; background: #ffe2a1; }
+.collection-path button[aria-current] { border-color: var(--ink); color: #171E4F; background: #ffe2a1; }
 .collection-path button[aria-current] bdi::before { content: '◆ ' / ''; }
 .collection-path.with-pictures button { align-content: start; }
 .collection-path button .collection-picture {

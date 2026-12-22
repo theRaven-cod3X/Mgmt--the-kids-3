@@ -21,7 +21,7 @@ main#view.view-home { padding: 0; scrollbar-gutter: auto; }
   margin: 0; line-height: 1.21; color: #ffdf9a; font-size: 1rem; letter-spacing: .03em; font-weight: 750; }
 .home-sky :is(.home-again,.home-kicker)::before { content: '✦' / ''; font-size: 1.35em; }
 #view .home-sky h1.title {
-  color: #fffbef; font-family: Fredoka, Nunito, ui-rounded, system-ui, sans-serif; font-weight: 500; text-align: start;
+  color: #fffbef; font-family: var(--title, 'Fredoka', Nunito, sans-serif); text-align: start;
   line-height: 1.02; font-size: clamp(2.5rem, 4.95vw, 4.65rem); letter-spacing: -.049em; text-wrap: balance; margin: 0;
   text-shadow: 0 3px 22px #190e3c66;
 }
@@ -78,15 +78,15 @@ main#view.view-home { padding: 0; scrollbar-gutter: auto; }
   background: #e2defc; color: #3c336b;
 }
 .arrival .guides svg { display: block; width: 1.15em; height: 1.15em; }
-.arrival .guide-group:nth-child(2) .how span { background: #cfe7ff; color: #1d4879; }
+.arrival .guide-group:nth-child(2) .how span { background: #cfe7ff; color: #1D2979; }
 .arrival .guide-group:nth-child(3) .how span { background: #ffd6e5; color: #89294a; }
 .arrival .guide-group:nth-child(4) .how span { background: #f9eba7; color: #764300; }
 .arrival .guide-group:nth-child(5) .how span { background: #e3f4c9; color: #3f5f12; }
 .arrival .guides .how.go { color: #fff; background: var(--go, #1F7A45); box-shadow: 0 3px #14532F; margin-bottom: 3px; }
 .arrival .guides .how.go span { background: #ffffff33; color: #fff; }
 /* Night's mint is light: navy words on it, as on every other go button at night. */
-:root[data-theme="night"] .arrival .guides .how.go, :root[data-theme="night"] .arrival .guides .how.go span { color: #0F1B3D; }
-:root[data-theme="night"] .arrival .guides .how.go span { background: #0F1B3D1F; }
+:root[data-theme="night"] .arrival .guides .how.go, :root[data-theme="night"] .arrival .guides .how.go span { color: #131A45; }
+:root[data-theme="night"] .arrival .guides .how.go span { background: #0F153D1F; }
 :root[data-theme="night"] .arrival .guides .how.go { box-shadow: 0 3px #2E7A52; }
 #view .home-sky .home-hello { color: #ffe7a8; text-align: start; margin: .5em 0 0; font-weight: 750; font-size: 1.08rem; text-wrap: balance; }
 .arrival .howto h2 { margin: 0; font-size: 1.35rem; }

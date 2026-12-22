@@ -3,8 +3,8 @@ nav.pip-sites {
   box-sizing: border-box;
   width: 100%; min-width: 0; grid-column: 1 / -1;
   container-type: inline-size;
-  background: #192647; color: #f7f7ff;
-  padding: .375rem; border: 1px solid #425372; border-radius: 1.15rem;
+  background: #1C2558; color: #f7f7ff;
+  padding: .375rem; border: 1px solid #434F94; border-radius: 1.15rem;
 }
 nav.pip-sites > a {
   display: flex; align-items: center; justify-content: center; gap: .45em;
@@ -16,10 +16,10 @@ nav.pip-sites > a {
 }
 nav.pip-sites > a svg {
   display: block; flex: none; width: 1.22em; height: 1.22em;
-  stroke: #98ebdf; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; fill: none;
+  stroke: #79E8BE; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; fill: none;
 }
-nav.pip-sites > a:hover { background: #304468; border-color: #9ab0d4; }
-nav.pip-sites > a[aria-current] { color: #162645; background: #ffdd9a; border-color: #ffdd9a; }
+nav.pip-sites > a:hover { background: #28326E; border-color: #9ab0d4; }
+nav.pip-sites > a[aria-current] { color: #14173A; background: #FFCC73; border-color: #FFCC73; }
 nav.pip-sites > a[aria-current] svg { stroke: currentColor; }
 nav.pip-sites > a:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
 @container (width < 24rem) or (30rem <= width < 38rem) {
