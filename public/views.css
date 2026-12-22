@@ -38,7 +38,7 @@ nav.pip-sites > :is(a, button):focus-visible { outline: 3px solid #fff; outline-
     grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px;
     padding: 4px max(4px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
   }
-  body nav.pip-sites > :is(a, button) { flex-direction: column; gap: 2px; min-height: 53px; padding: 4px 1px; font-size: .8rem; line-height: 1.1; }
+  body nav.pip-sites > :is(a, button) { flex-direction: column; gap: 2px; min-height: 53px; padding: 4px 1px; font-size: min(.8rem, 4vw); line-height: 1.1; }
   /* Raven's own stops have longer names, so each takes the room its name needs. */
   body[data-edition] nav.pip-sites { grid-template-columns: repeat(6, auto); }
   body[data-edition] nav.pip-sites > :is(a, button) { overflow-wrap: normal; white-space: nowrap; }
@@ -212,3 +212,8 @@ body[data-place] .views-panel { border-color: var(--pl-rule); border-radius: 0; 
 body[data-place] .views-age:not([aria-current="page"]) { background: var(--pl-press); }
 body[data-place] .views-age { border: 0; border-radius: 0; clip-path: var(--pl-steps); box-shadow: none; }
 body[data-place] .views-age:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+
+/* The way home looks the same at the top of these pages as on the others: the wolf, then the name in Pip's letters. */
+body[data-place] :is(#cup-home, .wp-nav a, .shelf-navigation > a[href="./"]) { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--pl-word); font: 400 min(5vw, 1.25rem)/1.1 'Berkshire Swash', Nunito, ui-rounded, serif; text-decoration: none; white-space: nowrap; }
+body[data-place] :is(#cup-home, .wp-nav a, .shelf-navigation > a[href="./"])::before { content: ""; flex: none; width: 36px; height: 36px; background: url(wolf.svg) center / contain no-repeat; }
+body[data-place] :is(#cup-home, .wp-nav a, .shelf-navigation > a[href="./"]):hover { text-decoration: underline; }

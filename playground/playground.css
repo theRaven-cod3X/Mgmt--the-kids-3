@@ -377,7 +377,7 @@ h1 { font-size: clamp(28px, 7vw, 40px); }
   .play-page .shape svg { grid-row: auto; width: 42px; height: 42px; }
 }
 @media (max-width: 400px) {
-  .toy-stops .toy-stop { font-size: .94rem; }
+  .toy-stops .toy-stop { font-size: min(.94rem, 4.8vw); }
   .teens .toy-stops .toy-stop span, .kids .toy-stops .toy-stop span { display: none; }
   .play-page .controls { gap: 9px; }
   .play-page .progress { font-size: .95rem; }
@@ -969,3 +969,6 @@ body.rv.rv[data-place] .place-card::after { border-color: var(--pl-hue); }
   body.rv.rv[data-page="ideas"] .window-make .first-step .btn { width: 100%; min-height: 48px; }
 }
 #play { scroll-margin-bottom: 8px; }
+body.rv.rv[data-page="community"] .top { display: block; }
+body.rv.rv[data-page="community"] .top #pip { display: none; }
+body.rv.rv[data-place] :is(.toy-guide, .goal, .pip-topic) { border: 0; border-radius: 0; clip-path: var(--pl-steps); }

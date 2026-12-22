@@ -122,7 +122,7 @@ nav.pip-sites > :is(a, button):focus-visible { outline: 3px solid #fff; outline-
     grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px;
     padding: 4px max(4px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
   }
-  body nav.pip-sites > :is(a, button) { flex-direction: column; gap: 2px; min-height: 53px; padding: 4px 1px; font-size: .8rem; line-height: 1.1; }
+  body nav.pip-sites > :is(a, button) { flex-direction: column; gap: 2px; min-height: 53px; padding: 4px 1px; font-size: min(.8rem, 4vw); line-height: 1.1; }
   /* Raven's own stops have longer names, so each takes the room its name needs. */
   body[data-edition] nav.pip-sites { grid-template-columns: repeat(6, auto); }
   body[data-edition] nav.pip-sites > :is(a, button) { overflow-wrap: normal; white-space: nowrap; }
@@ -390,9 +390,9 @@ select { width:100%; min-width:0; font:inherit; border:1px solid var(--muted);bo
 @media (max-width: 26rem) {
   .side { column-gap: .14rem; padding-inline: 3vw; }
   .side .brand img { width: 10vw; height: auto; }
-  .side .brand { font-size: 5vw; }
-  .side .return { font-size: .8rem; }
-  #browse:not([hidden]) { font-size: .82rem; padding-inline: .5rem; }
+  .side .brand { font-size: 5vw; white-space: nowrap; }
+  .side .return { font-size: min(.8rem, 4vw); }
+  #browse:not([hidden]) { font-size: min(.82rem, 4.1vw); padding-inline: min(.5rem, 2.5vw); }
   #sections a { gap: .35rem; padding-inline: .35rem; font-size: .88rem; }
 }
 @media (max-width: 23rem) {
@@ -480,3 +480,7 @@ body[data-place] .outline { border: 0; border-radius: 0; clip-path: var(--pl-ste
 body[data-place] :is(.action, .outline):focus-visible { outline: 3px solid currentColor; outline-offset: -7px; }
 body[data-page="dao"][data-place] h1:has(+ .pl-land) { padding-top: 14px; }
 body[data-place] #neighbors a { color: var(--pl-word); }
+/* A room of the DAO opens with a low land, so its first panel is in view (Pip's lands, lands.css). */
+body[data-place][data-room] { --pl-sq: 2.4px; }
+@media (min-width: 900px) { body[data-place][data-room] { --pl-sq: 4px; } }
+body[data-page="dao"][data-place] .panel { border: 0; border-radius: 0; clip-path: var(--pl-steps); }

@@ -297,3 +297,9 @@ body.rv.rv[data-page="roadmap"] .j-contents { display: flex; flex-wrap: nowrap; 
 body.rv.rv[data-page="roadmap"] .j-contents a { flex: none; white-space: nowrap; }
 body.rv.rv[data-page="roadmap"] .j-top { padding-top: 34px; }
 body.rv.rv[data-page="roadmap"] button { border-radius: 0; clip-path: var(--pl-steps); border: 0; }
+/* The boxes of the journey are cut from the same squares (Pip's lands, shell.css). */
+body.rv.rv[data-place] :is(.station-card, .next-game, .j-more) { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); }
+body.rv.rv[data-place] .station-card.is-in-progress { box-shadow: inset 5px 0 0 var(--pl-here); }
+body.rv.rv[data-place] :is(.station-card, .j-more) summary:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; border-radius: 0; }
+body.rv.rv[data-place] .j-maptitle { font: 400 1.9rem/1.1 'Berkshire Swash', Nunito, sans-serif; }
+body.rv.rv[data-place] .j-maptitle span { font: 700 .95rem/1.4 Nunito, sans-serif; }

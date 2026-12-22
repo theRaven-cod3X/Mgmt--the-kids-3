@@ -2164,7 +2164,7 @@ const pages = {
       if (currentRoute() === 'stations' && grid.isConnected && mine === store.current()) paint(mine.stickers);
     });
     return column([
-      kicker(t('Pip’s games')), el('h1', { text: t('Pip’s twelve stations') }),
+      kicker(t('Pip’s games')), el('h1', { text: t('Pip’s twelve stations') }), el('div', { class: 'pl-land', 'aria-hidden': 'true' }),
       el('p', { class: 'season' }, seasonWords()),
       el('p', { text: t('Pip’s journey has twelve stations, one for each animal of the zodiac. Each station has a challenge for a world. The worlds you make earn the stickers.') }),
       track,
@@ -3334,10 +3334,8 @@ const pages = {
       me ? arrow('next', t('My hero'), () => go('hero'), { ready: true, where: t('Who is your hero, and why?') }) : arrow('next', t('New game'), newGame, { ready: true }),
     ]);
     return column([
-      el('div', { class: 'heroes-head' }, [
-        el('div', { class: 'heroes-pip', html: pipFace(t('Pip, a little ghost with antennae'), '#FFFFFF'), 'aria-hidden': 'true' }),
-        el('div', {}, [el('h1', { text: t('Unsung Heroes') }), el('p', { text: t('This game is made to reach them. Pip keeps a heart for each one.') })]),
-      ]),
+      el('h1', { text: t('Unsung Heroes') }), el('div', { class: 'pl-land', 'aria-hidden': 'true' }),
+      el('p', { class: 'heroes-lead', text: t('This game is made to reach them. Pip keeps a heart for each one.') }),
       el('ol', { class: 'hero-list' }, rows),
       el('div', { class: 'heroes-links' }, [
         link(t('Credits'), '#credits'), el('span', { text: t('Reached: {n} of {m}', { n: reached, m: living.length }) }),
@@ -4662,6 +4660,7 @@ function render() {
     queueMicrotask(() => { if (page.isConnected && store.current() === me && !youngDoor) welcomePlayer(me); });
   }
   view.className = 'view-' + route + (SCENES.has(route) ? ' scene' : ' long');
+  document.body.dataset.place = route === 'friends' ? 'heroes' : 'village'; // the land and the colours of the room (lands.css)
   if (keep && !(document.activeElement instanceof HTMLElement && document.activeElement.isConnected && document.activeElement !== document.body)) {
     const again = document.querySelector(`[data-focus="${CSS.escape(keep)}"]`);
     if (again instanceof HTMLElement) again.focus({ preventScroll: true });
