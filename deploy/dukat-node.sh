@@ -30,6 +30,8 @@ NODE_HOME=/var/lib/dukat
 UNIT=dukat-node.service
 UNIT_FILE=/etc/systemd/system/$UNIT
 PEERS="$NODE_HOME/peers" # the other machines of a network, one IP address a line
+MADE_WITH="$NODE_HOME/program.sha256" # the program that wrote this chain's first block
+LOW_DISK=20 # GB: below this, status says so, because the live sites share the disk
 BUILD_SOURCE=/var/cache/dukat-source
 BUILD_CACHE=/var/cache/private/dukat-build
 
@@ -47,11 +49,25 @@ connected() {
   python3 -I -c 'import json,urllib.request as u; print(json.load(u.build_opener(u.ProxyHandler({})).open("http://127.0.0.1:26657/net_info", timeout=5))["result"]["n_peers"])' 2> /dev/null || printf 0
 }
 
+gb_free() { printf %s $(($(df --output=avail -k /var | tail -n 1) / 1048576)); }
+
+remember_program() { sha256sum "$PROGRAM" | cut -d ' ' -f 1 > "$MADE_WITH"; }
+
+# A chain goes on only with the program that began it. Other rules would give other results from the same blocks.
+same_program() {
+  [ -f "$NODE_HOME/config/genesis.json" ] || return 0
+  if [ -f "$MADE_WITH" ] && [ "$(cat "$MADE_WITH")" = "$1" ]; then return 0; fi
+  say "The chain in $NODE_HOME was begun with another version of the program, and cannot change to this one."
+  say "Nothing was changed. To begin a new workshop with this version, see \"When the program changes\" in"
+  say "docs/FIRST-VALIDATOR.md."
+  die "This version does not belong to the chain on this server."
+}
+
 check() {
   local free memory port ok=1
   say "Looking at this server. Nothing is changed."
   [ "$(uname -m)" = x86_64 ] || { say "  no   this program is built for x86_64"; ok=0; }
-  free=$(($(df --output=avail -k /var | tail -n 1) / 1048576))
+  free="$(gb_free)"
   memory=$(($(awk '/^MemAvailable/ {print $2}' /proc/meminfo) / 1048576))
   if [ "$free" -ge 40 ]; then say "  yes  $free GB of disk free"; else say "  no   $free GB of disk free, 40 needed"; ok=0; fi
   if [ "$memory" -ge 6 ]; then say "  yes  $memory GB of memory free"; else say "  no   $memory GB of memory free, 6 needed"; ok=0; fi
@@ -71,6 +87,7 @@ build() {
   check
   expected="$(cut -d ' ' -f 1 "$SOURCE/dukatd.sha256")"
   [[ "$expected" =~ ^[0-9a-f]{64}$ ]] || die "tools/dukat-chain/dukatd.sha256 is not readable."
+  same_program "$expected"
   command -v go > /dev/null || apt-get install -y --no-install-recommends golang-go
   rm -rf "$BUILD_SOURCE"
   install -d -m 0755 "$BUILD_SOURCE"
@@ -93,7 +110,6 @@ build() {
   install -D -m 0755 -o root -g root "$BUILD_CACHE/dukatd" "$PROGRAM"
   rm -rf "$BUILD_SOURCE" "$BUILD_CACHE" /var/cache/dukat-build
   say "The program is ready: $PROGRAM"
-  if running; then say "The node still runs the version before. To change it: stop, then start."; fi
 }
 
 write_unit() {
@@ -203,6 +219,7 @@ join() {
     cd "$NODE_HOME"
     node workshop genesis "${cards[@]}" --chain-id "$chain" --time "$at"
   )
+  remember_program
   python3 -I - "$NODE_HOME/card.json" "${cards[@]}" > "$PEERS" << 'PY'
 import ipaddress, json, sys
 own, *cards = [json.load(open(p)) for p in sys.argv[1:]]
@@ -227,6 +244,7 @@ install_node() {
     chown dukat:dukat "$NODE_HOME/card.json"
     node workshop genesis "$NODE_HOME/card.json" --chain-id "$chain" --time "$(date -u +%Y-%m-%dT%H:%M:00Z)"
   )
+  remember_program
   say
   say "The public card of this validator:"
   cat "$NODE_HOME/card.json"
@@ -237,6 +255,7 @@ start() {
   local first now
   [ -x "$PROGRAM" ] || die "Build the program first: bash deploy/dukat-node.sh build"
   [ -f "$NODE_HOME/config/genesis.json" ] || die "Install the node first."
+  same_program "$(sha256sum "$PROGRAM" | cut -d ' ' -f 1)"
   if running; then status; return; fi
   check
   write_unit
@@ -263,17 +282,23 @@ start() {
 }
 
 status() {
-  local memory
+  local memory free
   if ! running; then say "The validator is not running."; return; fi
   memory="$(systemctl show -p MemoryCurrent --value "$UNIT")"
   [[ "$memory" =~ ^[0-9]+$ ]] || memory=0
   say "The validator is running."
   say "  block    $(height)"
   say "  memory   $((memory / 1048576)) MB of 2048"
-  say "  disk     $(du -sm "$NODE_HOME" | cut -f 1) MB"
+  free="$(gb_free)"
+  say "  disk     $(du -sm "$NODE_HOME" | cut -f 1) MB used, $free GB free on this server"
   say "  doors    $(ss -Hltnp | awk '/dukatd/ {print $4}' | tr '\n' ' ')"
   if [ -f "$PEERS" ]; then say "  others   $(connected) of $(wc -l < "$PEERS") connected"; fi
   say "  reserve  $(node query dukat reserve | awk -F '"' '/balance/ {printf "%.6f", $2 / 1000000}') test dukáty left to pay validators"
+  if [ "$free" -lt "$LOW_DISK" ]; then
+    say
+    say "LOW DISK: under $LOW_DISK GB are free, and the live sites share this disk. Stop the validator until there is more:"
+    say "  bash deploy/dukat-node.sh stop"
+  fi
 }
 
 stop() { systemctl disable --quiet --now "$UNIT"; say "The validator is stopped. Its key and its blocks are still in $NODE_HOME."; }
