@@ -717,3 +717,5 @@ body.rv.rv .vn-stops h3 { color: var(--rv-gold); font-size: 1.08rem; } body.rv.r
 /* Christmas help card and the garden's stops: paler words on pine. */
 body.rv.vn-xmas .j-help-ways :is(.pip-help-note, .pip-help-group-title) { color: var(--rv-muted); }
 body.rv.rv.vn-xmas .toy-stops > .toy-stop:not([aria-pressed="true"], [aria-current]) { color: var(--rv-paper); }
+/* The smallest phones: the name keeps to two lines, so the page's first step stays above the bar. */
+@media (max-width: 360px) { body.rv.rv:not(.vn-larger) .vn-brand { font-size: .98rem; gap: 6px; } body.rv.rv:not(.vn-larger) .vn-brand img { width: 32px; height: 32px; } }

@@ -394,9 +394,11 @@ const main = document.querySelector('main');
 if (trail.length && main) main.prepend(el('nav', { class: 'vn-crumbs', 'aria-label': 'You are here' }, [el('ol', {}, trail.map(([words, href]) =>
   el('li', {}, [href ? el('a', { href }, [words]) : el('span', { 'aria-current': 'page' }, [words])])))]));
 // Back goes one step up the trail (a hero back to all the heroes, a talk corner back to the garden), else to Mars.
-const back = /** @type {HTMLAnchorElement | null} */ (hud.querySelector('.vn-back'));
+// Where the bar shows the places instead, the trail's last link is the way back.
+const backButton = /** @type {HTMLAnchorElement | null} */ (hud.querySelector('.vn-back'));
+const back = backButton || /** @type {HTMLAnchorElement | null} */ ([...document.querySelectorAll('.vn-crumbs a')].pop() ?? null);
 const up = trail.length > 1 ? trail[trail.length - 2] : null;
-if (back && up && up[1] !== 'https://malign.io') { back.href = up[1]; back.setAttribute('aria-label', `Back to ${up[0].replace(/^\S+ /, '')}`); }
+if (backButton && up && up[1] !== 'https://malign.io') { backButton.href = up[1]; backButton.setAttribute('aria-label', `Back to ${up[0].replace(/^\S+ /, '')}`); }
 // When the visitor came straight from the page Back leads to, step back in the history instead, so the browser
 // restores that screen where they left it: its scroll position and the link they followed. A deep link, a new tab or
 // a page reached from elsewhere keeps the ordinary link. Nothing about the visit is kept.
@@ -640,9 +642,9 @@ function showView() {
     const [label, href] = returnStop(age);
     const first = document.querySelector('.vn-crumbs a');
     if (first instanceof HTMLAnchorElement) { first.href = href; first.textContent = label; }
-    if (back && up === trail[0]) {
-      back.href = href;
-      back.setAttribute('aria-label', `Back to ${label.replace(/^\S+ /, '')}`);
+    if (backButton && up === trail[0]) {
+      backButton.href = href;
+      backButton.setAttribute('aria-label', `Back to ${label.replace(/^\S+ /, '')}`);
     }
   }
 }

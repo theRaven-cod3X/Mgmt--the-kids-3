@@ -848,5 +848,10 @@ body.rv.rv .place-card .place-emoji { border: 0; background: var(--rv-well); }
 body.rv.rv .talk-room h2 { font-size: 1.4rem; }
 body.rv.rv .talk-room .says { margin: 10px 0 0; font-size: 1.06rem; color: var(--rv-paper); }
 body.rv.rv .play-page h2 { font-size: clamp(1.4rem, 2.1vw, 1.8rem); }
+@media (max-width: 480px) and (max-height: 640px) {
+  body.rv.rv:not(.vn-larger) .play-intro h1 { font-size: clamp(1.34rem, 6.6vw, 2rem); }
+  body.rv.rv:not(.vn-larger) .welcome { padding-block-start: 8px; }
+  body.rv.rv:not(.vn-larger) .welcome h2 { font-size: 1.14rem; }
+}
 body.rv.rv :is(.four-stops, .five-stops, .toy-stops) > .btn { border: 1px solid var(--rv-line); border-radius: 14px; background: var(--rv-panel); box-shadow: none; }
 body.rv.rv :is(.four-stops, .five-stops, .toy-stops) > .btn:hover { background: var(--rv-raise); }
