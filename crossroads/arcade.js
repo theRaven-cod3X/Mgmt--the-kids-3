@@ -61,7 +61,7 @@ export function playRound({index, place, href, still, back, markStage, age, door
     $('passed').setAttribute('aria-label',passed+' of '+total+' meteor groups passed');
     if ($('caught').textContent!=='🎁 '+caught) {
       $('caught').textContent='🎁 '+caught;
-      if (caught && !assisted) $('caught').animate([{scale:1},{scale:1.45},{scale:1}],{duration:320});
+      if (caught && !assisted) $('caught').animate([{scale:1},{scale:1.15},{scale:1}],{duration:320});
     }
     $('caught').setAttribute('aria-label','Presents on board: '+caught);
   }
