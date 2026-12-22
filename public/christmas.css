@@ -2,6 +2,23 @@
 /* from ask-pip.css */
 :root[data-theme="night"][data-xmas] .chat-list .msg.from-you { color: #1A3926; }
 
+/* from book-shelf.css */
+:root[data-theme="night"][data-xmas]:has(#books) { --marble: #1F3B2A; --sand: #356147; --line: #528566; --paper: #274D36; --white: #274D36; --ink: #F4FCF7; --soft: #D1E6D9; --muted: #D1E6D9; --sea: #C4ECD4; --sea-deep: #D9F2E3; --gold: #FFCC73; --go: #79E8BE; background: #1D3C29; }
+:root[data-theme="night"][data-xmas] body:has(#books) { color: #F4FCF7; }
+:root[data-theme="night"][data-xmas] #books :is(h1, h2, h3) { color: #F4FCF7; }
+:root[data-theme="night"][data-xmas] #books :is(.card, .book, .shelf-language-panel) { border: 1px solid #528566; background: linear-gradient(150deg, #356046, #254733 72%); box-shadow: inset 0 1px #FFFFFF14; color: #F4FCF7; }
+:root[data-theme="night"][data-xmas] #books .btn { border: 1px solid #528566; background: #274D36; color: #F4FCF7; }
+:root[data-theme="night"][data-xmas] #books .btn:hover { background: #356147; }
+:root[data-theme="night"][data-xmas] #books .btn.primary { background: #79E8BE; color: #1B3325; box-shadow: 0 4px 0 #2F9C79; }
+:root[data-theme="night"][data-xmas] #books .btn.primary:hover { background: #93F3CF; }
+:root[data-theme="night"][data-xmas] #books .btn.clay { border-color: #B85475; background: #7A1F3D; color: #FFF; }
+:root[data-theme="night"][data-xmas] #books :is(input, select):not([type="checkbox"], [type="radio"]) { border: 1px solid #528566; background: #1B3726; color: #F4FCF7; }
+:root[data-theme="night"][data-xmas] #books .kicker { color: #FFCC73; }
+:root[data-theme="night"][data-xmas] #books .reader-cover { border-color: #FFFFFF38; box-shadow: 0 5px 0 #152E1F; }
+@media (max-width: 740px) {
+  :root[data-theme="night"][data-xmas] #books #read-action a { color: #C4ECD4; }
+}
+
 /* from practice-page.css */
 :root[data-theme="night"][data-xmas] .explainer-bar > .explainer-sound[aria-pressed="true"] { background-color: #FFD98A; }
 :root[data-theme="night"][data-xmas] .explainer-bar > .explainer-play { background-color: #398E5B; }

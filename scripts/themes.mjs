@@ -268,13 +268,6 @@ body.vn-night :is(.btn[aria-pressed="true"], .map a[aria-current="page"], .stati
 body.vn-night .station[aria-pressed="true"] .station-pip { color: #0F1B3D; }
 body.vn-night .book b { color: #1E2A44; }
 body.vn-night .welcome-arrow { color: #6FD49A; }
-body.vn-night .book-list .book-entry .book-ways a.book-read { color: #0F1B3D; }
-body.vn-night :is(.window-read, .feature-words) .book-open { color: #0F1B3D; }
-/* A book's cover is the same picture in every look. */
-body.vn-night .book-cover { background: linear-gradient(90deg, #0003 0 6px, transparent 6px), var(--cover); }
-body.vn-night .book-cover.wide { background: none; }
-body.vn-night .free-list .book-cover:has(img) { background: #0F1B3D; }
-body.vn-night .book-cover.typeset span { border-bottom-color: #FFF8EA88; }
 `;
 
 // Christmas: the shell's top bar and the snow, the same on every site.
@@ -320,13 +313,6 @@ body.vn-xmas { --paper: #0E2A1D; --card: #143524; --ink: #F4F1E6; --soft: #CFE3D
 body.vn-xmas .board { background: #2E6146; }
 body.vn-xmas :is(.btn[aria-pressed="true"], .map a[aria-current="page"], .station[aria-pressed="true"]) { background: #9AD9B4; color: #0E2A1D; }
 body.vn-xmas .station[aria-pressed="true"] .station-pip { color: #0E2A1D; }
-body.vn-xmas .book-list .book-entry .book-ways a.book-read { color: #0F1B3D; }
-body.vn-xmas :is(.window-read, .feature-words) .book-open { color: #0F1B3D; }
-/* A book's cover is the same picture in every look. */
-body.vn-xmas .book-cover { background: linear-gradient(90deg, #0003 0 6px, transparent 6px), var(--cover); }
-body.vn-xmas .book-cover.wide { background: none; }
-body.vn-xmas .free-list .book-cover:has(img) { background: #0F1B3D; }
-body.vn-xmas .book-cover.typeset span { border-bottom-color: #FFF8EA88; }
 body.vn-xmas .book b { color: #1E2A44; }
 body.vn-xmas .four-stops > :nth-child(4) { color: #E5D6FA; }
 body.vn-xmas .five-stops > :nth-child(5) { color: #F4B8CC; }

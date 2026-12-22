@@ -309,3 +309,8 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 ## Christmas look (21 Dec 2026)
 - 24 to 31 December (visitor's local date; the owner chose 31 Dec as the end) every site is in Christmas dress: pine green, a string of lights under the top bar, a Santa hat on Pip's ring and snow (still when motion is reduced, for seniors or in calm mode). A 🎄 button turns it on or off any time; the choice is kept as `<year>:on|off` (`pip.christmas` in the shell, `gol.christmas` in public/christmas.js). Choosing cream or day turns Christmas off.
 - `node scripts/themes.mjs` writes crossroads/, playground/ and public/christmas.css (night colours, blues turned pine; public/ copies only its night rules under `[data-xmas]`). The shell and public/christmas.js load the file only when needed. playground/christmas.css is on the deploy whitelist; public/sw.js caches both public files.
+
+## The Raven look on the shop and the book pages (22 Dec 2026)
+- `body.rv` turns it on: tokens, bar, drawer and buttons are at the end of both `shell.css` copies, page parts at the end of `playground/playground.css`. Use only `var(--rv-*)` there, so night, cream and Christmas need no rules of their own. The owner asked for the shop and books first; the other sites follow after they have seen these.
+- Titles use Berkshire Swash (OFL). It lacks several scripts and some Romanian and Vietnamese letters, so those languages use Nunito for the whole title. A page on a new host needs the file on that host's list in `deploy/vps-setup.sh`; without it titles fall back to Nunito.
+- One opening per page, in CSS only; it waits for the arrival rocket (`vn-arriving`) and is off for reduced motion and the larger layout.

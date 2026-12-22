@@ -6,25 +6,24 @@
 <title>Pip’s little books</title>
 <meta name="description" content="The Little Book of Pip in 32 languages, and a joke book for cats and dogs: stories, games, songs and colouring, 65 pages each. Free to download. Nothing is kept and nothing is sent.">
 <meta name="author" content="R.P.T.P">
-<meta name="theme-color" content="#F4F1E6">
+<meta name="theme-color" content="#0F1B3D">
 <link rel="stylesheet" href="playground.css">
 <link rel="stylesheet" href="shell.css">
 <link rel="stylesheet" href="pip-riddle.css">
 <link rel="stylesheet" href="night.css">
 <link rel="icon" href="wolf.svg" type="image/svg+xml">
 </head>
-<body class="kids vn-night">
+<body class="kids rv vn-night">
 <main class="page">
-  <header class="top">
-    <div class="pip" id="book-pip" hidden></div>
+  <div class="little-front">
+  <header>
     <h1>Pip’s little books</h1>
+    <p class="says">65 pages to read, play, sing and colour!</p>
+    <p class="soft" id="book-size">Ask a grown-up before downloading a PDF (2–3 MB).</p>
   </header>
-  <p class="says">65 pages to read, play, sing and colour!</p>
-  <p class="soft" id="book-size">Ask a grown-up before downloading a PDF (2–3 MB).</p>
   <div id="book-picker" hidden>
     <div class="book-hero">
       <span class="cover cover-EN" id="book-cover" aria-hidden="true"></span>
-      <p class="book-blurb"><b>The Little Book of Pip</b> All of Pip’s little books in one: playing, being brave, and the big things. Free in 32 languages. Read it out loud, together.</p>
     </div>
     <div class="riddle-top">
       <label for="book-language">Pick a language</label>
@@ -35,8 +34,10 @@
       <a class="btn go" aria-describedby="book-size" download>Get PDF</a>
     </div>
   </div>
+  </div>
+  <div class="special-pages">
   <ul class="books special-edition">
-    <li><a class="book pets" href="books/Pip-for-Cats-and-Dogs-EN.pdf" data-tip="Download the joke book for cats and dogs (PDF, 65 pages)"><span class="cover cover-PETS" aria-hidden="true"></span><b>EN</b> <span>Pip for Cats and Dogs<small>A joke edition, read aloud to a pet · English PDF</small></span></a></li>
+    <li><a class="book pets" href="books/Pip-for-Cats-and-Dogs-EN.pdf" data-tip="Download the joke book for cats and dogs (PDF, 65 pages)"><span class="cover cover-PETS" aria-hidden="true"></span><b>EN</b> <span>Pip for Cats and Dogs<small>Joke book · English PDF</small></span></a></li>
   </ul>
   <section id="pip-riddle" aria-labelledby="riddle-title" hidden>
     <div class="riddle-top">
@@ -76,6 +77,7 @@
       <a href="#book-language" data-tip="Return to the language picker">Change language</a>
     </div>
   </section>
+  </div>
   <h2 id="book-shelf" tabindex="-1">All 32 languages</h2>
   <p class="soft">Choose a language to open the PDF.</p>
   <ul class="books">

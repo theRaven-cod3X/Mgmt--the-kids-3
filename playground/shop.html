@@ -24,26 +24,36 @@
 <link rel="stylesheet" href="night.css">
 <link rel="icon" href="wolf.svg" type="image/svg+xml">
 </head>
-<body class="shop vn-night">
+<body class="shop rv vn-night">
 <main class="page">
-  <header class="top">
-    <div class="pip" id="pip"></div>
-    <h1>Pip’s Shop</h1>
-  </header>
-  <p class="vn-note">Pip the Bot is here to help.</p>
-  <p class="season" id="season"></p>
-  <p class="lead shop-lead">Draw an idea or make a postcard for Pip. It stays on your device.</p>
-  <a class="shop-feature" href="https://malign.me/pip-books.html" data-tip="Pip’s little books">
-    <span class="cover cover-EN" aria-hidden="true"></span>
-    <span class="feature-words"><b>Free for everyone: Pip’s little books</b><small>Stories, games, songs and colouring, in 32 languages, and a joke book for cats and dogs. Read them out loud, together.</small><span class="book-open">Open the books</span></span>
-  </a>
-  <h2 class="shop-pick" id="says">Choose your activity</h2>
-  <ul class="place-cards activity-cards">
-    <li><a class="place-card activity-card" href="https://shop.malign.me/ideas.html" data-tip="Draw an idea in the kids’ shop."><span class="activity-art art-idea" aria-hidden="true"><span>✏️</span><span>⭐</span></span><b>Draw an idea</b><small>Draw what Pip should know, and add a sticker. It stays on this device.</small><span class="activity-who">Kids · under 13</span></a></li>
-    <li><a class="place-card activity-card" href="https://shop.malign.tech/ideas.html" data-tip="Make a postcard in the teens’ shop."><span class="activity-art art-card" aria-hidden="true"><span>💌</span><span>🔧</span></span><b>Make a postcard</b><small>Design a postcard for Pip on this device. Nothing is sent.</small><span class="activity-who">Teens · 13 to 17</span></a></li>
-    <li><a class="place-card activity-card" href="https://malign.io/#adults-shop" data-tip="Choose the adults’ path on Mars to reach the books."><span class="activity-art art-books" aria-hidden="true"><span>📚</span><span>🔴</span></span><b>Explore the books</b><small>The bookshop: editions, descriptions and how to read them. Reached through Mars.</small><span class="activity-who">Adults · 18 and over</span></a></li>
-    <li><a class="place-card activity-card" href="https://malign.io/#seniors-shop" data-tip="Choose the seniors’ path on Mars to reach the books."><span class="activity-art art-tea" aria-hidden="true"><span>📖</span><span>🫖</span></span><b>Read at your pace</b><small>The same books, bigger and slower. Reached through Mars.</small><span class="activity-who">Seniors</span></a></li>
+  <div class="shop-front">
+    <header class="shop-hello">
+      <h1>Pip’s Shop</h1>
+      <p class="lead shop-lead">Draw an idea or make a postcard for Pip. It stays on your device.</p>
+    </header>
+    <div class="shop-window-sky" id="shop-covers" aria-hidden="true">
+      <svg class="orbit" viewBox="0 0 640 640" fill="none" stroke="currentColor"><g transform="translate(320 307)"><circle r="271" stroke-dasharray="1 9" opacity=".5"/><circle r="241" stroke-width="1.6" opacity=".45"/><circle r="165" stroke-dasharray="5 8" opacity=".4"/><path d="M0-239V239M-239 0H239M-170-170 170 170M170-170-170 170" stroke-dasharray="1.5 6" opacity=".34"/><path d="M-170-170 0-241 170-170 241 0 170 170 0 241-170 170-241 0Z" opacity=".22"/></g><g stroke="none"><circle cx="88" cy="167" r="4" fill="#8FB4FF"/><circle cx="579" cy="228" r="4" fill="#B9A2FF"/><circle cx="139" cy="508" r="4" fill="#F2A65E"/><path d="m404 18 3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" fill="#FFCC73"/></g></svg>
+      <span class="cover cover-EN cover-front" style="--w:58%;--x:21%;--y:27%;--tilt:-2deg"></span>
+      <span class="cover cover-SK" style="--w:38%;--x:4%;--y:13%;--tilt:-9deg"></span>
+      <span class="cover cover-JA" style="--w:38%;--x:58%;--y:8%;--tilt:8deg"></span>
+      <span class="cover cover-PETS" style="--w:36%;--x:62%;--y:59%;--tilt:6deg"></span>
+      <svg class="pip-front" viewBox="0 0 216 160" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><defs><radialGradient id="pip-sky" cx=".35" cy=".2" r=".9"><stop stop-color="#6879bd"/><stop offset=".52" stop-color="#424982"/><stop offset="1" stop-color="#252852"/></radialGradient><linearGradient id="pip-snow" x2=".28" y2="1"><stop stop-color="#fff"/><stop offset=".69" stop-color="#f4f6ff"/><stop offset="1" stop-color="#b9c9fa"/></linearGradient></defs><circle cx="108" cy="83" r="68" fill="url(#pip-sky)" stroke="#9194fa" stroke-width="1.5"/><path d="M49 66a62 62 0 0 1 54-45" stroke="#c6dbff" opacity=".56" stroke-width="4"/><ellipse cx="108" cy="88" rx="100" ry="25" transform="rotate(-16 108 88)" stroke="#b1aeff" stroke-width="1.6" stroke-opacity=".82"/><path d="M12 115q10 26 111-5 80-24 82-45" stroke="#b7adff" stroke-width="3"/><circle cx="181" cy="39" r="12" fill="#ee956f" stroke="#ffc3a0"/><path d="M172 43q12 2 19-9M178 48l6-3" stroke="#be5d61"/><g stroke="#172448" stroke-width="3.7"><path d="m94 54-4-15-9-11m42 26 3-13 9-12" stroke="#e1eeff" stroke-width="3"/><circle cx="81" cy="27" r="5.6" fill="#6ef4cd"/><circle cx="136" cy="27" r="5.6" fill="#6ef4cd"/><path d="M72 85q-13-2-18-15c-4-10-15-3-13 6 4 20 17 28 35 29" fill="url(#pip-snow)"/><path d="M145 83c12-1 14 14 22 8 9-7 15 6 5 13-13 10-25 8-32 1" fill="url(#pip-snow)"/><path d="M68 85Q68 46 108 46T148 85v40q-8 9-16 0t-16 0q-8 10-16 0t-16 0q-8 9-16 0Z" fill="url(#pip-snow)"/><g fill="#15264a" stroke="none"><ellipse cx="94" cy="82" rx="4.8" ry="7"/><ellipse cx="122" cy="82" rx="4.8" ry="7"/><ellipse cx="83" cy="93" rx="6" ry="3" fill="#ffb5ad"/><ellipse cx="133" cy="93" rx="6" ry="3" fill="#ffb5ad"/></g><path d="M101 94q7 9 14 0" stroke-width="3.4"/></g><path d="m38 32 3.5 9.5L51 45l-9.5 3.5L38 58l-3.5-9.5L25 45l9.5-3.5Z" fill="#ffdf91" stroke="none"/><g stroke="#ffd681" stroke-width="2.8"><path d="m28 66-6-4m9 14-10 1m140 49 6 6m-9-1 1 5"/></g></svg>
+    </div>
+    <article class="shop-free">
+      <span class="activity-icon"><svg class="rv-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 4v15q5-1 10 2 5-3 10-2V4q-5-1-10 2v15"/></svg></span>
+      <h2>Free for everyone: Pip’s little books</h2>
+      <p>Stories, games, songs and colouring, in 32 languages, and a joke book for cats and dogs. Read them out loud, together.</p>
+      <a class="go-on" href="https://malign.me/pip-books.html" data-tip="Pip’s little books"><span>Open the books</span><svg class="rv-i rv-turn" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+    </article>
+  </div>
+  <div class="section-head"><h2 id="says">Choose your activity</h2><p class="season" id="season"></p></div>
+  <ul class="activity-cards">
+    <li><a class="place-card activity-card" href="https://shop.malign.me/ideas.html" data-tip="Draw an idea in the kids’ shop."><span class="activity-icon"><svg class="rv-i" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 1-5L16 4l4 4L9 19zM14 6l4 4"/></svg></span><b>Draw an idea</b><small>Draw what Pip should know, and add a sticker. It stays on this device.</small><span class="activity-who"><span>Kids · under 13</span><svg class="rv-i rv-turn" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span></a></li>
+    <li><a class="place-card activity-card" href="https://shop.malign.tech/ideas.html" data-tip="Make a postcard in the teens’ shop."><span class="activity-icon"><svg class="rv-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg></span><b>Make a postcard</b><small>Design a postcard for Pip on this device. Nothing is sent.</small><span class="activity-who"><span>Teens · 13 to 17</span><svg class="rv-i rv-turn" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span></a></li>
+    <li><a class="place-card activity-card" href="https://malign.io/#adults-shop" data-tip="Choose the adults’ path on Mars to reach the books."><span class="activity-icon"><svg class="rv-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 4v15q5-1 10 2 5-3 10-2V4q-5-1-10 2v15"/></svg></span><b>Explore the books</b><small>The bookshop: editions, descriptions and how to read them. Reached through Mars.</small><span class="activity-who"><span>Adults · 18 and over</span><svg class="rv-i rv-turn" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span></a></li>
+    <li><a class="place-card activity-card" href="https://malign.io/#seniors-shop" data-tip="Choose the seniors’ path on Mars to reach the books."><span class="activity-icon"><svg class="rv-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 11h1a3 3 0 0 1 0 6h-1.4M8 3v3m5-3v3"/></svg></span><b>Read at your pace</b><small>The same books, bigger and slower. Reached through Mars.</small><span class="activity-who"><span>Seniors</span><svg class="rv-i rv-turn" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span></a></li>
   </ul>
+  <p class="vn-note">Pip the Bot is here to help.</p>
   <nav class="map" aria-label="Pip's places">
     <a href="https://malign.io">Mars</a>
     <a href="https://malign.me">Garden</a>
