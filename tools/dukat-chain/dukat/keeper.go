@@ -16,6 +16,7 @@ import (
 	authkeeper "github.com/cosmos/cosmos-sdk/x/auth/keeper"
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
 	bankkeeper "github.com/cosmos/cosmos-sdk/x/bank/keeper"
+	distrkeeper "github.com/cosmos/cosmos-sdk/x/distribution/keeper"
 	slashingkeeper "github.com/cosmos/cosmos-sdk/x/slashing/keeper"
 	stakingkeeper "github.com/cosmos/cosmos-sdk/x/staking/keeper"
 
@@ -60,6 +61,7 @@ var (
 	sealPrefix    = []byte{0x06}
 	promisedKey   = []byte{0x07}
 	gasPriceKey   = []byte{0x08}
+	stakeKey      = []byte{0x09}
 )
 
 // In the transient store, where every other key is a validator's address of 20 bytes or more.
@@ -84,20 +86,21 @@ type Keeper struct {
 	worlds    worldchain.Keeper
 	staking   *stakingkeeper.Keeper
 	slashing  slashingkeeper.Keeper
+	distr     distrkeeper.Keeper
 	bank      bankkeeper.Keeper
 	accounts  authkeeper.AccountKeeper
 	assembly  *Assembly
 }
 
 func NewKeeper(kv, worlds store.KVStoreService, transient store.TransientStoreService,
-	staking *stakingkeeper.Keeper, slashing slashingkeeper.Keeper, bank bankkeeper.Keeper,
+	staking *stakingkeeper.Keeper, slashing slashingkeeper.Keeper, distr distrkeeper.Keeper, bank bankkeeper.Keeper,
 	accounts authkeeper.AccountKeeper, assembly *Assembly,
 ) Keeper {
 	cache := func(ctx context.Context) (context.Context, func()) {
 		child, write := sdk.UnwrapSDKContext(ctx).CacheContext()
 		return child, write
 	}
-	return Keeper{kv, transient, worldchain.NewKeeper(worlds, headers{}, cache), staking, slashing, bank, accounts, assembly}
+	return Keeper{kv, transient, worldchain.NewKeeper(worlds, headers{}, cache), staking, slashing, distr, bank, accounts, assembly}
 }
 
 // ---------- Pay ----------
@@ -202,6 +205,9 @@ func (k Keeper) noteStake(ctx context.Context, operator sdk.ValAddress) error {
 }
 
 func (k Keeper) checkStake(ctx context.Context, from sdk.AccAddress, operator sdk.ValAddress) error {
+	if from.String() == k.assembly.Authority {
+		return nil // equal parts for everyone, see treasury.go
+	}
 	data, err := k.transient.OpenTransientStore(ctx).Get(operator)
 	if err != nil {
 		return err

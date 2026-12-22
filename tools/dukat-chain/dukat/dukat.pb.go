@@ -522,6 +522,176 @@ func (m *MsgCancelTaskResponse) XXX_DiscardUnknown() {
 
 var xxx_messageInfo_MsgCancelTaskResponse proto.InternalMessageInfo
 
+type MsgStakeTreasury struct {
+	Authority string `protobuf:"bytes,1,opt,name=authority,proto3" json:"authority,omitempty"`
+	// Micro-dukáty the treasury delegates in all, in equal parts to every validator at work. It replaces the
+	// amount decided before, so "0" takes everything back.
+	Amount string `protobuf:"bytes,2,opt,name=amount,proto3" json:"amount,omitempty"`
+}
+
+func (m *MsgStakeTreasury) Reset()         { *m = MsgStakeTreasury{} }
+func (m *MsgStakeTreasury) String() string { return proto.CompactTextString(m) }
+func (*MsgStakeTreasury) ProtoMessage()    {}
+func (*MsgStakeTreasury) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{10}
+}
+func (m *MsgStakeTreasury) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgStakeTreasury) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgStakeTreasury.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgStakeTreasury) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgStakeTreasury.Merge(m, src)
+}
+func (m *MsgStakeTreasury) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgStakeTreasury) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgStakeTreasury.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgStakeTreasury proto.InternalMessageInfo
+
+func (m *MsgStakeTreasury) GetAuthority() string {
+	if m != nil {
+		return m.Authority
+	}
+	return ""
+}
+
+func (m *MsgStakeTreasury) GetAmount() string {
+	if m != nil {
+		return m.Amount
+	}
+	return ""
+}
+
+type MsgStakeTreasuryResponse struct {
+}
+
+func (m *MsgStakeTreasuryResponse) Reset()         { *m = MsgStakeTreasuryResponse{} }
+func (m *MsgStakeTreasuryResponse) String() string { return proto.CompactTextString(m) }
+func (*MsgStakeTreasuryResponse) ProtoMessage()    {}
+func (*MsgStakeTreasuryResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{11}
+}
+func (m *MsgStakeTreasuryResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgStakeTreasuryResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgStakeTreasuryResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgStakeTreasuryResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgStakeTreasuryResponse.Merge(m, src)
+}
+func (m *MsgStakeTreasuryResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgStakeTreasuryResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgStakeTreasuryResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgStakeTreasuryResponse proto.InternalMessageInfo
+
+type MsgShareTreasuryStake struct {
+	Sender string `protobuf:"bytes,1,opt,name=sender,proto3" json:"sender,omitempty"`
+}
+
+func (m *MsgShareTreasuryStake) Reset()         { *m = MsgShareTreasuryStake{} }
+func (m *MsgShareTreasuryStake) String() string { return proto.CompactTextString(m) }
+func (*MsgShareTreasuryStake) ProtoMessage()    {}
+func (*MsgShareTreasuryStake) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{12}
+}
+func (m *MsgShareTreasuryStake) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgShareTreasuryStake) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgShareTreasuryStake.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgShareTreasuryStake) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgShareTreasuryStake.Merge(m, src)
+}
+func (m *MsgShareTreasuryStake) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgShareTreasuryStake) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgShareTreasuryStake.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgShareTreasuryStake proto.InternalMessageInfo
+
+func (m *MsgShareTreasuryStake) GetSender() string {
+	if m != nil {
+		return m.Sender
+	}
+	return ""
+}
+
+type MsgShareTreasuryStakeResponse struct {
+}
+
+func (m *MsgShareTreasuryStakeResponse) Reset()         { *m = MsgShareTreasuryStakeResponse{} }
+func (m *MsgShareTreasuryStakeResponse) String() string { return proto.CompactTextString(m) }
+func (*MsgShareTreasuryStakeResponse) ProtoMessage()    {}
+func (*MsgShareTreasuryStakeResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{13}
+}
+func (m *MsgShareTreasuryStakeResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgShareTreasuryStakeResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgShareTreasuryStakeResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgShareTreasuryStakeResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgShareTreasuryStakeResponse.Merge(m, src)
+}
+func (m *MsgShareTreasuryStakeResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgShareTreasuryStakeResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgShareTreasuryStakeResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgShareTreasuryStakeResponse proto.InternalMessageInfo
+
 type MsgFundPool struct {
 	Sender string `protobuf:"bytes,1,opt,name=sender,proto3" json:"sender,omitempty"`
 	// "validators" or "training".
@@ -534,7 +704,7 @@ func (m *MsgFundPool) Reset()         { *m = MsgFundPool{} }
 func (m *MsgFundPool) String() string { return proto.CompactTextString(m) }
 func (*MsgFundPool) ProtoMessage()    {}
 func (*MsgFundPool) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{10}
+	return fileDescriptor_5abd895bfed041c2, []int{14}
 }
 func (m *MsgFundPool) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -591,7 +761,7 @@ func (m *MsgFundPoolResponse) Reset()         { *m = MsgFundPoolResponse{} }
 func (m *MsgFundPoolResponse) String() string { return proto.CompactTextString(m) }
 func (*MsgFundPoolResponse) ProtoMessage()    {}
 func (*MsgFundPoolResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{11}
+	return fileDescriptor_5abd895bfed041c2, []int{15}
 }
 func (m *MsgFundPoolResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -632,7 +802,7 @@ func (m *MsgSubmitWork) Reset()         { *m = MsgSubmitWork{} }
 func (m *MsgSubmitWork) String() string { return proto.CompactTextString(m) }
 func (*MsgSubmitWork) ProtoMessage()    {}
 func (*MsgSubmitWork) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{12}
+	return fileDescriptor_5abd895bfed041c2, []int{16}
 }
 func (m *MsgSubmitWork) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -689,7 +859,7 @@ func (m *MsgSubmitWorkResponse) Reset()         { *m = MsgSubmitWorkResponse{} }
 func (m *MsgSubmitWorkResponse) String() string { return proto.CompactTextString(m) }
 func (*MsgSubmitWorkResponse) ProtoMessage()    {}
 func (*MsgSubmitWorkResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{13}
+	return fileDescriptor_5abd895bfed041c2, []int{17}
 }
 func (m *MsgSubmitWorkResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -729,7 +899,7 @@ func (m *MsgAcceptWork) Reset()         { *m = MsgAcceptWork{} }
 func (m *MsgAcceptWork) String() string { return proto.CompactTextString(m) }
 func (*MsgAcceptWork) ProtoMessage()    {}
 func (*MsgAcceptWork) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{14}
+	return fileDescriptor_5abd895bfed041c2, []int{18}
 }
 func (m *MsgAcceptWork) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -790,7 +960,7 @@ func (m *MsgAcceptWorkResponse) Reset()         { *m = MsgAcceptWorkResponse{} }
 func (m *MsgAcceptWorkResponse) String() string { return proto.CompactTextString(m) }
 func (*MsgAcceptWorkResponse) ProtoMessage()    {}
 func (*MsgAcceptWorkResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{15}
+	return fileDescriptor_5abd895bfed041c2, []int{19}
 }
 func (m *MsgAcceptWorkResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -843,7 +1013,7 @@ func (m *MsgRecordWorld) Reset()         { *m = MsgRecordWorld{} }
 func (m *MsgRecordWorld) String() string { return proto.CompactTextString(m) }
 func (*MsgRecordWorld) ProtoMessage()    {}
 func (*MsgRecordWorld) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{16}
+	return fileDescriptor_5abd895bfed041c2, []int{20}
 }
 func (m *MsgRecordWorld) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -895,7 +1065,7 @@ func (m *MsgRecordWorldResponse) Reset()         { *m = MsgRecordWorldResponse{}
 func (m *MsgRecordWorldResponse) String() string { return proto.CompactTextString(m) }
 func (*MsgRecordWorldResponse) ProtoMessage()    {}
 func (*MsgRecordWorldResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{17}
+	return fileDescriptor_5abd895bfed041c2, []int{21}
 }
 func (m *MsgRecordWorldResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -939,7 +1109,7 @@ func (m *QueryWorldRequest) Reset()         { *m = QueryWorldRequest{} }
 func (m *QueryWorldRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryWorldRequest) ProtoMessage()    {}
 func (*QueryWorldRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{18}
+	return fileDescriptor_5abd895bfed041c2, []int{22}
 }
 func (m *QueryWorldRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -983,7 +1153,7 @@ func (m *QueryWorldResponse) Reset()         { *m = QueryWorldResponse{} }
 func (m *QueryWorldResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryWorldResponse) ProtoMessage()    {}
 func (*QueryWorldResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{19}
+	return fileDescriptor_5abd895bfed041c2, []int{23}
 }
 func (m *QueryWorldResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1026,7 +1196,7 @@ func (m *QueryLicencesRequest) Reset()         { *m = QueryLicencesRequest{} }
 func (m *QueryLicencesRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryLicencesRequest) ProtoMessage()    {}
 func (*QueryLicencesRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{20}
+	return fileDescriptor_5abd895bfed041c2, []int{24}
 }
 func (m *QueryLicencesRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1065,7 +1235,7 @@ func (m *QueryLicencesResponse) Reset()         { *m = QueryLicencesResponse{} }
 func (m *QueryLicencesResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryLicencesResponse) ProtoMessage()    {}
 func (*QueryLicencesResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{21}
+	return fileDescriptor_5abd895bfed041c2, []int{25}
 }
 func (m *QueryLicencesResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1124,7 +1294,7 @@ func (m *Licence) Reset()         { *m = Licence{} }
 func (m *Licence) String() string { return proto.CompactTextString(m) }
 func (*Licence) ProtoMessage()    {}
 func (*Licence) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{22}
+	return fileDescriptor_5abd895bfed041c2, []int{26}
 }
 func (m *Licence) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1195,7 +1365,7 @@ func (m *QueryReserveRequest) Reset()         { *m = QueryReserveRequest{} }
 func (m *QueryReserveRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryReserveRequest) ProtoMessage()    {}
 func (*QueryReserveRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{23}
+	return fileDescriptor_5abd895bfed041c2, []int{27}
 }
 func (m *QueryReserveRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1235,7 +1405,7 @@ func (m *QueryReserveResponse) Reset()         { *m = QueryReserveResponse{} }
 func (m *QueryReserveResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryReserveResponse) ProtoMessage()    {}
 func (*QueryReserveResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{24}
+	return fileDescriptor_5abd895bfed041c2, []int{28}
 }
 func (m *QueryReserveResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1278,6 +1448,96 @@ func (m *QueryReserveResponse) GetOwed() string {
 	return ""
 }
 
+type QueryTreasuryStakeRequest struct {
+}
+
+func (m *QueryTreasuryStakeRequest) Reset()         { *m = QueryTreasuryStakeRequest{} }
+func (m *QueryTreasuryStakeRequest) String() string { return proto.CompactTextString(m) }
+func (*QueryTreasuryStakeRequest) ProtoMessage()    {}
+func (*QueryTreasuryStakeRequest) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{29}
+}
+func (m *QueryTreasuryStakeRequest) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *QueryTreasuryStakeRequest) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_QueryTreasuryStakeRequest.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *QueryTreasuryStakeRequest) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_QueryTreasuryStakeRequest.Merge(m, src)
+}
+func (m *QueryTreasuryStakeRequest) XXX_Size() int {
+	return m.Size()
+}
+func (m *QueryTreasuryStakeRequest) XXX_DiscardUnknown() {
+	xxx_messageInfo_QueryTreasuryStakeRequest.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_QueryTreasuryStakeRequest proto.InternalMessageInfo
+
+type QueryTreasuryStakeResponse struct {
+	// Micro-dukáty the Assembly decided on.
+	Decided string `protobuf:"bytes,1,opt,name=decided,proto3" json:"decided,omitempty"`
+	// Micro-dukáty delegated now. Less than decided after a validator was punished or while some are away.
+	Delegated string `protobuf:"bytes,2,opt,name=delegated,proto3" json:"delegated,omitempty"`
+}
+
+func (m *QueryTreasuryStakeResponse) Reset()         { *m = QueryTreasuryStakeResponse{} }
+func (m *QueryTreasuryStakeResponse) String() string { return proto.CompactTextString(m) }
+func (*QueryTreasuryStakeResponse) ProtoMessage()    {}
+func (*QueryTreasuryStakeResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{30}
+}
+func (m *QueryTreasuryStakeResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *QueryTreasuryStakeResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_QueryTreasuryStakeResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *QueryTreasuryStakeResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_QueryTreasuryStakeResponse.Merge(m, src)
+}
+func (m *QueryTreasuryStakeResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *QueryTreasuryStakeResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_QueryTreasuryStakeResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_QueryTreasuryStakeResponse proto.InternalMessageInfo
+
+func (m *QueryTreasuryStakeResponse) GetDecided() string {
+	if m != nil {
+		return m.Decided
+	}
+	return ""
+}
+
+func (m *QueryTreasuryStakeResponse) GetDelegated() string {
+	if m != nil {
+		return m.Delegated
+	}
+	return ""
+}
+
 type QueryFeeRequest struct {
 }
 
@@ -1285,7 +1545,7 @@ func (m *QueryFeeRequest) Reset()         { *m = QueryFeeRequest{} }
 func (m *QueryFeeRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryFeeRequest) ProtoMessage()    {}
 func (*QueryFeeRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{25}
+	return fileDescriptor_5abd895bfed041c2, []int{31}
 }
 func (m *QueryFeeRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1325,7 +1585,7 @@ func (m *QueryFeeResponse) Reset()         { *m = QueryFeeResponse{} }
 func (m *QueryFeeResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryFeeResponse) ProtoMessage()    {}
 func (*QueryFeeResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{26}
+	return fileDescriptor_5abd895bfed041c2, []int{32}
 }
 func (m *QueryFeeResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1375,7 +1635,7 @@ func (m *QueryTrainingRequest) Reset()         { *m = QueryTrainingRequest{} }
 func (m *QueryTrainingRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryTrainingRequest) ProtoMessage()    {}
 func (*QueryTrainingRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{27}
+	return fileDescriptor_5abd895bfed041c2, []int{33}
 }
 func (m *QueryTrainingRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1415,7 +1675,7 @@ func (m *QueryTrainingResponse) Reset()         { *m = QueryTrainingResponse{} }
 func (m *QueryTrainingResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryTrainingResponse) ProtoMessage()    {}
 func (*QueryTrainingResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{28}
+	return fileDescriptor_5abd895bfed041c2, []int{34}
 }
 func (m *QueryTrainingResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1466,7 +1726,7 @@ func (m *QueryTaskRequest) Reset()         { *m = QueryTaskRequest{} }
 func (m *QueryTaskRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryTaskRequest) ProtoMessage()    {}
 func (*QueryTaskRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{29}
+	return fileDescriptor_5abd895bfed041c2, []int{35}
 }
 func (m *QueryTaskRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1510,7 +1770,7 @@ func (m *QueryTaskResponse) Reset()         { *m = QueryTaskResponse{} }
 func (m *QueryTaskResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryTaskResponse) ProtoMessage()    {}
 func (*QueryTaskResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{30}
+	return fileDescriptor_5abd895bfed041c2, []int{36}
 }
 func (m *QueryTaskResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1564,7 +1824,7 @@ func (m *Task) Reset()         { *m = Task{} }
 func (m *Task) String() string { return proto.CompactTextString(m) }
 func (*Task) ProtoMessage()    {}
 func (*Task) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{31}
+	return fileDescriptor_5abd895bfed041c2, []int{37}
 }
 func (m *Task) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1653,13 +1913,15 @@ type GenesisState struct {
 	Licences []Licence `protobuf:"bytes,1,rep,name=licences,proto3" json:"licences"`
 	// Addresses that may never stake, such as the Founder's locked pools.
 	NeverStake []string `protobuf:"bytes,2,rep,name=never_stake,json=neverStake,proto3" json:"never_stake,omitempty"`
+	// Worlds from an earlier chain, each a version 1 world record as JSON, parents first. All are replayed again.
+	Worlds []string `protobuf:"bytes,3,rep,name=worlds,proto3" json:"worlds,omitempty"`
 }
 
 func (m *GenesisState) Reset()         { *m = GenesisState{} }
 func (m *GenesisState) String() string { return proto.CompactTextString(m) }
 func (*GenesisState) ProtoMessage()    {}
 func (*GenesisState) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{32}
+	return fileDescriptor_5abd895bfed041c2, []int{38}
 }
 func (m *GenesisState) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1702,6 +1964,13 @@ func (m *GenesisState) GetNeverStake() []string {
 	return nil
 }
 
+func (m *GenesisState) GetWorlds() []string {
+	if m != nil {
+		return m.Worlds
+	}
+	return nil
+}
+
 func init() {
 	proto.RegisterType((*MsgStoreContract)(nil), "pip.dukat.v1.MsgStoreContract")
 	proto.RegisterType((*MsgStoreContractResponse)(nil), "pip.dukat.v1.MsgStoreContractResponse")
@@ -1713,6 +1982,10 @@ func init() {
 	proto.RegisterType((*MsgPostTaskResponse)(nil), "pip.dukat.v1.MsgPostTaskResponse")
 	proto.RegisterType((*MsgCancelTask)(nil), "pip.dukat.v1.MsgCancelTask")
 	proto.RegisterType((*MsgCancelTaskResponse)(nil), "pip.dukat.v1.MsgCancelTaskResponse")
+	proto.RegisterType((*MsgStakeTreasury)(nil), "pip.dukat.v1.MsgStakeTreasury")
+	proto.RegisterType((*MsgStakeTreasuryResponse)(nil), "pip.dukat.v1.MsgStakeTreasuryResponse")
+	proto.RegisterType((*MsgShareTreasuryStake)(nil), "pip.dukat.v1.MsgShareTreasuryStake")
+	proto.RegisterType((*MsgShareTreasuryStakeResponse)(nil), "pip.dukat.v1.MsgShareTreasuryStakeResponse")
 	proto.RegisterType((*MsgFundPool)(nil), "pip.dukat.v1.MsgFundPool")
 	proto.RegisterType((*MsgFundPoolResponse)(nil), "pip.dukat.v1.MsgFundPoolResponse")
 	proto.RegisterType((*MsgSubmitWork)(nil), "pip.dukat.v1.MsgSubmitWork")
@@ -1728,6 +2001,8 @@ func init() {
 	proto.RegisterType((*Licence)(nil), "pip.dukat.v1.Licence")
 	proto.RegisterType((*QueryReserveRequest)(nil), "pip.dukat.v1.QueryReserveRequest")
 	proto.RegisterType((*QueryReserveResponse)(nil), "pip.dukat.v1.QueryReserveResponse")
+	proto.RegisterType((*QueryTreasuryStakeRequest)(nil), "pip.dukat.v1.QueryTreasuryStakeRequest")
+	proto.RegisterType((*QueryTreasuryStakeResponse)(nil), "pip.dukat.v1.QueryTreasuryStakeResponse")
 	proto.RegisterType((*QueryFeeRequest)(nil), "pip.dukat.v1.QueryFeeRequest")
 	proto.RegisterType((*QueryFeeResponse)(nil), "pip.dukat.v1.QueryFeeResponse")
 	proto.RegisterType((*QueryTrainingRequest)(nil), "pip.dukat.v1.QueryTrainingRequest")
@@ -1741,93 +2016,103 @@ func init() {
 func init() { proto.RegisterFile("pip/dukat/v1/dukat.proto", fileDescriptor_5abd895bfed041c2) }
 
 var fileDescriptor_5abd895bfed041c2 = []byte{
-	// 1370 bytes of a gzipped FileDescriptorProto
-	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0xa4, 0x57, 0x4b, 0x6f, 0xdb, 0xc6,
-	0x16, 0x36, 0x2d, 0xc9, 0x96, 0x8e, 0x1c, 0x3b, 0xe6, 0xb5, 0x63, 0x85, 0x49, 0x64, 0x99, 0xca,
-	0xcd, 0x35, 0x8c, 0xd8, 0x42, 0xec, 0xc5, 0x05, 0xbc, 0xcb, 0xa3, 0x79, 0x14, 0x55, 0xe0, 0xd0,
-	0x01, 0x52, 0x14, 0x05, 0xd4, 0x31, 0x39, 0xa5, 0x58, 0x51, 0x1c, 0x76, 0x86, 0xb4, 0x11, 0x74,
-	0xd1, 0xa2, 0x8b, 0x2e, 0xba, 0xea, 0x4f, 0xc9, 0xcf, 0xc8, 0x32, 0x8b, 0x2e, 0xba, 0x0a, 0x8a,
-	0x64, 0x11, 0x14, 0xfd, 0x13, 0xc5, 0x0c, 0x67, 0x46, 0xa4, 0x5e, 0x41, 0x91, 0x8d, 0x30, 0xe7,
-	0x31, 0xdf, 0xf9, 0xe6, 0xcc, 0x99, 0x73, 0x28, 0x68, 0xc4, 0x41, 0xdc, 0xf1, 0xd2, 0x01, 0x4a,
-	0x3a, 0xe7, 0x77, 0xb2, 0xc5, 0x41, 0x4c, 0x49, 0x42, 0xcc, 0x95, 0x38, 0x88, 0x0f, 0x32, 0xc5,
-	0xf9, 0x1d, 0x6b, 0x1d, 0x0d, 0x83, 0x88, 0x74, 0xc4, 0x6f, 0xe6, 0x60, 0x6d, 0xb9, 0x84, 0x0d,
-	0x09, 0xeb, 0x0c, 0x99, 0xcf, 0xf7, 0x0e, 0x99, 0x2f, 0x0d, 0x1b, 0x3e, 0xf1, 0x89, 0x58, 0x76,
-	0xf8, 0x2a, 0xd3, 0xda, 0x08, 0x2e, 0x77, 0x99, 0x7f, 0x9a, 0x10, 0x8a, 0xef, 0x93, 0x28, 0xa1,
-	0xc8, 0x4d, 0xcc, 0x2b, 0xb0, 0xc4, 0x70, 0xe4, 0x61, 0xda, 0x30, 0x5a, 0xc6, 0x6e, 0xcd, 0x91,
-	0x92, 0x69, 0x42, 0xf9, 0x02, 0xb1, 0x61, 0x63, 0xb1, 0x65, 0xec, 0xae, 0x38, 0x62, 0x7d, 0xbc,
-	0xf3, 0xf3, 0x87, 0x57, 0x7b, 0xd2, 0xe1, 0xd7, 0x0f, 0xaf, 0xf6, 0xd6, 0x39, 0xf3, 0x02, 0x9c,
-	0x7d, 0x04, 0x8d, 0xf1, 0x10, 0x0e, 0x66, 0x31, 0x89, 0x18, 0x36, 0xb7, 0x60, 0xd9, 0x25, 0x1e,
-	0xee, 0x05, 0x9e, 0x88, 0x55, 0x76, 0x96, 0xb8, 0xf8, 0xc4, 0xb3, 0x7f, 0x31, 0x60, 0xad, 0xcb,
-	0xfc, 0x47, 0x14, 0x45, 0xc9, 0x17, 0x81, 0x8b, 0x23, 0x17, 0x9b, 0xd7, 0xa1, 0x86, 0xd2, 0xa4,
-	0x4f, 0x68, 0x90, 0xbc, 0x94, 0xd4, 0x46, 0x0a, 0xd3, 0x82, 0x2a, 0x89, 0x31, 0x45, 0x09, 0xa1,
-	0x82, 0x61, 0xcd, 0xd1, 0xb2, 0xb9, 0x01, 0x95, 0x34, 0x4a, 0x82, 0xb0, 0x51, 0x6a, 0x19, 0xbb,
-	0x25, 0x27, 0x13, 0x8e, 0xdb, 0x9c, 0xfb, 0x08, 0x81, 0xd3, 0xbf, 0xcc, 0xe9, 0xe7, 0x83, 0xda,
-	0x57, 0x61, 0x6b, 0x8c, 0x87, 0x22, 0x6f, 0x53, 0x91, 0x3b, 0x07, 0x9f, 0x93, 0x01, 0xfe, 0x64,
-	0x8e, 0xc7, 0x37, 0x27, 0xd9, 0x88, 0x64, 0x16, 0xf0, 0x6d, 0x4b, 0x24, 0xb3, 0xa0, 0xd3, 0x7c,
-	0x7e, 0x37, 0xa0, 0xde, 0x65, 0xfe, 0x09, 0x61, 0xc9, 0x73, 0xc4, 0x06, 0x1f, 0xe1, 0xb2, 0x0a,
-	0x8b, 0x81, 0x27, 0x59, 0x2c, 0x06, 0x1e, 0xbf, 0x75, 0x8a, 0x2f, 0x10, 0xf5, 0x44, 0x92, 0x6a,
-	0x8e, 0x94, 0xcc, 0x6b, 0x50, 0x63, 0x31, 0x76, 0x7b, 0x7d, 0xc4, 0xfa, 0x8d, 0x72, 0x46, 0x9a,
-	0x2b, 0x1e, 0x23, 0xd6, 0x37, 0x1b, 0xb0, 0x8c, 0x52, 0x2f, 0xe0, 0xe7, 0xa9, 0x08, 0x93, 0x12,
-	0xcd, 0xff, 0xc1, 0x5a, 0x42, 0x51, 0x10, 0x61, 0xca, 0x7a, 0x11, 0xc6, 0x1e, 0xf6, 0x1a, 0x4b,
-	0x2d, 0x63, 0xf7, 0x92, 0xb3, 0xaa, 0xd4, 0x4f, 0x85, 0xf6, 0x78, 0x7b, 0xf2, 0xdc, 0xbc, 0xc8,
-	0x3b, 0xea, 0x18, 0xf6, 0x26, 0xfc, 0x27, 0x77, 0x2a, 0x7d, 0xda, 0x6f, 0xe0, 0x52, 0x97, 0xf9,
-	0xf7, 0x51, 0xe4, 0xe2, 0xf0, 0xdf, 0x1f, 0x37, 0x2b, 0xdc, 0x62, 0xd8, 0x55, 0x1e, 0x76, 0x04,
-	0x68, 0x6f, 0xc1, 0x66, 0x21, 0x82, 0x0e, 0x4d, 0x44, 0x9e, 0x1f, 0xa6, 0x91, 0x77, 0x42, 0x48,
-	0x38, 0xef, 0xbd, 0xc4, 0x84, 0x84, 0x32, 0x68, 0x39, 0x96, 0xbe, 0x68, 0x48, 0xd2, 0x28, 0x51,
-	0x59, 0xce, 0xa4, 0xe3, 0xeb, 0x63, 0xef, 0x48, 0xa4, 0x40, 0x45, 0x90, 0x29, 0x50, 0xa2, 0xe6,
-	0x11, 0x89, 0x14, 0x9c, 0xa6, 0x67, 0xc3, 0x20, 0x79, 0x41, 0xe8, 0x80, 0x5f, 0x87, 0xcc, 0xae,
-	0xa4, 0xa2, 0xc4, 0x89, 0xdb, 0x36, 0xa1, 0xcc, 0x30, 0x0a, 0x25, 0x0b, 0xb1, 0xce, 0x6e, 0x42,
-	0xed, 0xd0, 0x09, 0x19, 0xc1, 0xcb, 0x84, 0x8c, 0x14, 0x9a, 0xc8, 0x0f, 0x82, 0xc8, 0x5d, 0xd7,
-	0xc5, 0xb1, 0x26, 0xa2, 0xea, 0xc2, 0x28, 0xd6, 0xc5, 0x38, 0x91, 0x6d, 0xa8, 0x53, 0xcc, 0xd2,
-	0x30, 0xc9, 0x0a, 0x2c, 0xe3, 0x03, 0x99, 0x8a, 0x97, 0x98, 0x64, 0x25, 0xb7, 0x6b, 0x56, 0xa3,
-	0x58, 0xf6, 0x13, 0xc1, 0x6a, 0xa4, 0xd0, 0xcd, 0xc5, 0x82, 0xaa, 0xaa, 0xb5, 0x86, 0xd1, 0x2a,
-	0xf1, 0xc2, 0x55, 0x32, 0xef, 0x08, 0xac, 0x8f, 0x28, 0x96, 0x4c, 0x32, 0xc1, 0xee, 0xc1, 0xaa,
-	0x78, 0x5d, 0x2e, 0xa1, 0xde, 0x0b, 0x42, 0x43, 0x6f, 0xe6, 0xdd, 0x6e, 0x40, 0xe5, 0x82, 0x3b,
-	0xa8, 0xfd, 0x42, 0xc8, 0xb8, 0xe6, 0x6e, 0x71, 0x2d, 0x7b, 0xc0, 0x1a, 0xce, 0xbe, 0x0d, 0x57,
-	0x8a, 0x01, 0x34, 0x59, 0xde, 0x5c, 0x09, 0x1d, 0xc8, 0x36, 0x28, 0xd6, 0x76, 0x1b, 0xd6, 0x9f,
-	0xa5, 0x98, 0xbe, 0x94, 0x9e, 0xdf, 0xa7, 0x98, 0x25, 0x32, 0x81, 0x86, 0x4a, 0xa0, 0xbd, 0x07,
-	0x66, 0xde, 0x49, 0xc2, 0x69, 0x7e, 0x46, 0x8e, 0x9f, 0x7d, 0x05, 0x36, 0x84, 0xaf, 0xec, 0x1c,
-	0x4c, 0x62, 0xda, 0x04, 0x36, 0xc7, 0xf4, 0x12, 0xe6, 0xff, 0x50, 0x0d, 0xa5, 0x4e, 0xa4, 0xb0,
-	0x7e, 0xb8, 0x79, 0x90, 0x9f, 0x40, 0x07, 0x72, 0xc7, 0xbd, 0xf2, 0xeb, 0xb7, 0xdb, 0x0b, 0x8e,
-	0x76, 0x36, 0x6f, 0x00, 0x50, 0xec, 0xa2, 0x30, 0xec, 0x79, 0x29, 0x4f, 0x32, 0xcf, 0x7e, 0x2d,
-	0xd3, 0x3c, 0x48, 0xb1, 0xfd, 0x23, 0x2c, 0xcb, 0x9d, 0x85, 0x9e, 0x68, 0xcc, 0xea, 0xdb, 0x8b,
-	0xb9, 0xbe, 0xcd, 0x8b, 0x8b, 0x8a, 0x06, 0x98, 0xb5, 0xaa, 0xaa, 0xa3, 0x44, 0x9e, 0xc4, 0x30,
-	0xc0, 0x9e, 0x68, 0x53, 0x55, 0x47, 0xac, 0x39, 0xc6, 0x77, 0x28, 0x08, 0x59, 0xa3, 0xd2, 0x2a,
-	0x71, 0x0c, 0x21, 0xf0, 0x17, 0x25, 0x4e, 0xec, 0x60, 0x86, 0xe9, 0x39, 0x56, 0x89, 0x78, 0x00,
-	0x1b, 0x45, 0xb5, 0xcc, 0x43, 0x03, 0x96, 0xcf, 0x50, 0xc8, 0x3b, 0x81, 0xaa, 0x67, 0x29, 0xf2,
-	0x90, 0xe4, 0x02, 0xab, 0x3a, 0x10, 0x6b, 0x7b, 0x1d, 0xd6, 0x04, 0xca, 0x43, 0xac, 0x81, 0x3f,
-	0x83, 0xcb, 0x23, 0x95, 0x04, 0xbd, 0x06, 0x35, 0x1f, 0xb1, 0x5e, 0x4c, 0x03, 0x0d, 0x5b, 0xf5,
-	0x11, 0x3b, 0xe1, 0x32, 0xa7, 0xfd, 0x6d, 0x48, 0xf4, 0x9c, 0xc8, 0x04, 0x7d, 0x81, 0xcf, 0x79,
-	0x1d, 0x07, 0x91, 0xaf, 0xe0, 0xbb, 0xb0, 0x39, 0xa6, 0xff, 0x28, 0x71, 0x0b, 0xaa, 0x31, 0x25,
-	0xc3, 0x80, 0x69, 0xf2, 0x5a, 0xb6, 0x6d, 0xc9, 0x36, 0xeb, 0x7a, 0xd3, 0xeb, 0xee, 0x2e, 0xac,
-	0xe7, 0x7c, 0x64, 0xb8, 0xdb, 0x50, 0x4e, 0x10, 0xcb, 0xaa, 0xb8, 0x7e, 0x68, 0x16, 0x6b, 0x85,
-	0x7b, 0xca, 0x42, 0x11, 0x5e, 0xf6, 0x5f, 0x06, 0x94, 0xb9, 0x72, 0x1c, 0x3b, 0x37, 0x8b, 0x16,
-	0x67, 0xcf, 0xa2, 0xd2, 0xec, 0x59, 0x54, 0xfe, 0xe8, 0x2c, 0xaa, 0x4c, 0x9b, 0x45, 0x66, 0x0b,
-	0xea, 0x8c, 0x77, 0x37, 0xc6, 0x02, 0x12, 0x31, 0x39, 0xb0, 0xf2, 0x2a, 0xce, 0xcc, 0x0d, 0x09,
-	0xcf, 0xd9, 0xb2, 0xa8, 0x31, 0x29, 0x8d, 0xb7, 0xb1, 0xea, 0x78, 0x1b, 0xb3, 0xfb, 0xb0, 0xf2,
-	0x08, 0x47, 0x98, 0x05, 0xec, 0x34, 0x41, 0xc9, 0x27, 0xbc, 0xac, 0x6d, 0xa8, 0x47, 0xf8, 0x1c,
-	0xd3, 0x1e, 0x4b, 0xd0, 0x40, 0x3d, 0x2d, 0x10, 0xaa, 0x53, 0xae, 0x39, 0xfc, 0xbb, 0x02, 0xa5,
-	0x2e, 0xf3, 0xcd, 0x67, 0x50, 0xcf, 0x77, 0xb2, 0xeb, 0x45, 0xf8, 0x62, 0x1b, 0xb2, 0x6e, 0xce,
-	0xb3, 0xea, 0xeb, 0x7d, 0x0e, 0x2b, 0x85, 0x2f, 0xb2, 0x1b, 0x13, 0xbb, 0xf2, 0x66, 0xeb, 0xbf,
-	0x73, 0xcd, 0x1a, 0xf5, 0x05, 0x5c, 0x2a, 0x7e, 0x44, 0x35, 0xa7, 0x90, 0xc9, 0xd9, 0xad, 0x5b,
-	0xf3, 0xed, 0x1a, 0xf8, 0x31, 0x54, 0xf5, 0xc7, 0xd0, 0xd5, 0x89, 0x3d, 0xca, 0x64, 0xed, 0xcc,
-	0x34, 0x69, 0xa4, 0xa7, 0x00, 0xb9, 0x2f, 0x8d, 0x6b, 0x13, 0x1b, 0x46, 0x46, 0xab, 0x3d, 0xc7,
-	0x98, 0x67, 0xa6, 0x3f, 0x1f, 0x26, 0x99, 0x29, 0x93, 0xb5, 0x33, 0xd3, 0x94, 0x67, 0x96, 0xfb,
-	0x00, 0x98, 0x64, 0x36, 0x32, 0x5a, 0xed, 0x39, 0xc6, 0x3c, 0x5e, 0x6e, 0x8e, 0x4f, 0xe2, 0x8d,
-	0x8c, 0x56, 0x7b, 0x8e, 0x31, 0x7f, 0xb9, 0xc5, 0x7f, 0x17, 0x93, 0x97, 0x5b, 0xb0, 0x5b, 0xb7,
-	0xe6, 0xdb, 0x15, 0xb0, 0x55, 0xf9, 0xe9, 0xc3, 0xab, 0x3d, 0xe3, 0xf0, 0x6d, 0x09, 0x2a, 0xa2,
-	0x0f, 0x99, 0x9f, 0x43, 0x25, 0xab, 0xf4, 0xed, 0x22, 0xc2, 0xc4, 0x08, 0xb5, 0x5a, 0xb3, 0x1d,
-	0x24, 0xeb, 0x53, 0xa8, 0xaa, 0x59, 0x68, 0xda, 0x53, 0xbc, 0xc7, 0x06, 0xa8, 0xd5, 0x9e, 0xeb,
-	0x23, 0x41, 0x4f, 0x60, 0x59, 0xce, 0x15, 0x73, 0x67, 0x8a, 0x7f, 0x71, 0x14, 0x59, 0xf6, 0x3c,
-	0x17, 0x89, 0xf8, 0x00, 0x4a, 0x0f, 0xf1, 0xc4, 0x33, 0x1c, 0x9b, 0x3d, 0x56, 0x73, 0x96, 0x79,
-	0x74, 0x58, 0x35, 0x37, 0xa6, 0x1e, 0x76, 0x6c, 0xd8, 0x58, 0xed, 0xb9, 0x3e, 0x12, 0xf4, 0x91,
-	0x6c, 0xed, 0xd3, 0x82, 0xe7, 0xc6, 0x8a, 0xb5, 0x3d, 0xd3, 0x9e, 0x01, 0xdd, 0xfb, 0xfa, 0xf5,
-	0xbb, 0xa6, 0xf1, 0xe6, 0x5d, 0xd3, 0xf8, 0xf3, 0x5d, 0xd3, 0xf8, 0xed, 0x7d, 0x73, 0xe1, 0xcd,
-	0xfb, 0xe6, 0xc2, 0x1f, 0xef, 0x9b, 0x0b, 0x5f, 0xdd, 0xf3, 0x83, 0xa4, 0x9f, 0x9e, 0x1d, 0xb8,
-	0x64, 0xd8, 0x49, 0xfa, 0xd8, 0x41, 0xe7, 0x38, 0xda, 0x77, 0x89, 0x77, 0xf4, 0x65, 0xa7, 0xeb,
-	0x0f, 0x93, 0xfd, 0xfd, 0xa4, 0x8f, 0xf7, 0x07, 0x81, 0xc7, 0xf6, 0x8f, 0x3a, 0x09, 0x21, 0x21,
-	0xcb, 0xfe, 0x49, 0xef, 0xbb, 0x7d, 0x14, 0x44, 0xd9, 0xfa, 0x6c, 0x49, 0xfc, 0x0d, 0x3e, 0xfa,
-	0x67, 0x00, 0xc6, 0x90, 0x29, 0xa8, 0x72, 0x0f, 0x00, 0x00,
+	// 1523 bytes of a gzipped FileDescriptorProto
+	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0xa4, 0x58, 0x49, 0x6f, 0xdb, 0xc6,
+	0x17, 0x37, 0x2d, 0xc9, 0x96, 0x9f, 0xb7, 0x98, 0x7f, 0x2f, 0x0a, 0x9d, 0xc8, 0x32, 0x9d, 0xbf,
+	0x63, 0xb8, 0xb1, 0x85, 0xd8, 0x87, 0x02, 0xbe, 0x65, 0x69, 0x96, 0xa2, 0x0e, 0x1c, 0xda, 0x80,
+	0x8b, 0xa2, 0x80, 0x3b, 0x26, 0x27, 0x14, 0x2b, 0x8a, 0xa3, 0xce, 0x90, 0x36, 0x82, 0x1e, 0x1a,
+	0xf4, 0xd0, 0x43, 0x4f, 0xfd, 0x20, 0x3d, 0xe4, 0x33, 0xf4, 0x94, 0x63, 0x0e, 0x3d, 0xf4, 0x54,
+	0x14, 0xc9, 0x21, 0xe8, 0xb7, 0x28, 0x66, 0x38, 0x1c, 0x6e, 0x92, 0xdc, 0x22, 0x17, 0x83, 0x6f,
+	0x99, 0xf7, 0x7e, 0xf3, 0xe6, 0x6d, 0x16, 0x34, 0xfa, 0x5e, 0xbf, 0xed, 0x44, 0x5d, 0x14, 0xb6,
+	0x2f, 0xee, 0xc6, 0x1f, 0xbb, 0x7d, 0x4a, 0x42, 0xa2, 0xcf, 0xf4, 0xbd, 0xfe, 0x6e, 0xcc, 0xb8,
+	0xb8, 0x6b, 0x2c, 0xa0, 0x9e, 0x17, 0x90, 0xb6, 0xf8, 0x1b, 0x2b, 0x18, 0x2b, 0x36, 0x61, 0x3d,
+	0xc2, 0xda, 0x3d, 0xe6, 0xf2, 0xb3, 0x3d, 0xe6, 0x4a, 0xc1, 0xa2, 0x4b, 0x5c, 0x22, 0x3e, 0xdb,
+	0xfc, 0x2b, 0xe6, 0x9a, 0x08, 0xae, 0x1d, 0x32, 0xf7, 0x38, 0x24, 0x14, 0x3f, 0x20, 0x41, 0x48,
+	0x91, 0x1d, 0xea, 0xcb, 0x30, 0xc1, 0x70, 0xe0, 0x60, 0xda, 0xd0, 0x5a, 0xda, 0xd6, 0x94, 0x25,
+	0x29, 0x5d, 0x87, 0xea, 0x25, 0x62, 0xbd, 0xc6, 0x78, 0x4b, 0xdb, 0x9a, 0xb1, 0xc4, 0xf7, 0xc1,
+	0xfa, 0x8f, 0x1f, 0x5e, 0x6f, 0x4b, 0x85, 0x9f, 0x3f, 0xbc, 0xde, 0x5e, 0xe0, 0xc8, 0x73, 0xe6,
+	0xcc, 0x7d, 0x68, 0x14, 0x5d, 0x58, 0x98, 0xf5, 0x49, 0xc0, 0xb0, 0xbe, 0x02, 0x93, 0x36, 0x71,
+	0xf0, 0x99, 0xe7, 0x08, 0x5f, 0x55, 0x6b, 0x82, 0x93, 0x4f, 0x1d, 0xf3, 0x27, 0x0d, 0xe6, 0x0f,
+	0x99, 0xfb, 0x98, 0xa2, 0x20, 0xfc, 0xc2, 0xb3, 0x71, 0x60, 0x63, 0xfd, 0x06, 0x4c, 0xa1, 0x28,
+	0xec, 0x10, 0xea, 0x85, 0x2f, 0x25, 0xb4, 0x94, 0xa1, 0x1b, 0x50, 0x27, 0x7d, 0x4c, 0x51, 0x48,
+	0xa8, 0x40, 0x38, 0x65, 0x29, 0x5a, 0x5f, 0x84, 0x5a, 0x14, 0x84, 0x9e, 0xdf, 0xa8, 0xb4, 0xb4,
+	0xad, 0x8a, 0x15, 0x13, 0x07, 0x1b, 0x1c, 0x7b, 0x6a, 0x81, 0xc3, 0xbf, 0xc6, 0xe1, 0x67, 0x9d,
+	0x9a, 0xd7, 0x61, 0xa5, 0x80, 0x23, 0x01, 0x6f, 0x52, 0x11, 0x3b, 0x0b, 0x5f, 0x90, 0x2e, 0xfe,
+	0x68, 0x8c, 0x07, 0xb7, 0xca, 0x68, 0x44, 0x30, 0x73, 0xf6, 0x4d, 0x43, 0x04, 0x33, 0xc7, 0x53,
+	0x78, 0x7e, 0xd7, 0x60, 0xfa, 0x90, 0xb9, 0x47, 0x84, 0x85, 0x27, 0x88, 0x75, 0xaf, 0xc0, 0x32,
+	0x07, 0xe3, 0x9e, 0x23, 0x51, 0x8c, 0x7b, 0x0e, 0x7f, 0x75, 0x8a, 0x2f, 0x11, 0x75, 0x44, 0x90,
+	0xa6, 0x2c, 0x49, 0xe9, 0xab, 0x30, 0xc5, 0xfa, 0xd8, 0x3e, 0xeb, 0x20, 0xd6, 0x69, 0x54, 0x63,
+	0xd0, 0x9c, 0xf1, 0x04, 0xb1, 0x8e, 0xde, 0x80, 0x49, 0x14, 0x39, 0x1e, 0xbf, 0x4f, 0x4d, 0x88,
+	0x12, 0x52, 0xbf, 0x0d, 0xf3, 0x21, 0x45, 0x5e, 0x80, 0x29, 0x3b, 0x0b, 0x30, 0x76, 0xb0, 0xd3,
+	0x98, 0x68, 0x69, 0x5b, 0xb3, 0xd6, 0x5c, 0xc2, 0x7e, 0x26, 0xb8, 0x07, 0x6b, 0xe5, 0x7b, 0xf3,
+	0x24, 0x6f, 0x27, 0xd7, 0x30, 0x97, 0xe0, 0x7f, 0x99, 0x5b, 0xa9, 0xdb, 0x7e, 0x03, 0xb3, 0x87,
+	0xcc, 0x7d, 0x80, 0x02, 0x1b, 0xfb, 0xff, 0xfd, 0xba, 0x71, 0xe2, 0xe6, 0xdd, 0xce, 0x71, 0xb7,
+	0xa9, 0x41, 0x73, 0x05, 0x96, 0x72, 0x1e, 0x94, 0xeb, 0x40, 0x16, 0x0d, 0xea, 0xe2, 0x13, 0x8a,
+	0x11, 0x8b, 0xe8, 0xcb, 0x2b, 0xbc, 0x2f, 0xc3, 0x04, 0xea, 0x91, 0x28, 0x08, 0x25, 0x02, 0x49,
+	0x0d, 0x7d, 0xf4, 0x9c, 0x6d, 0xf9, 0xe8, 0x39, 0x9e, 0xc2, 0x72, 0x2a, 0x40, 0x1e, 0x77, 0x10,
+	0x55, 0x32, 0xa1, 0x38, 0xac, 0x8a, 0x0f, 0x36, 0x0b, 0x15, 0xbb, 0x2c, 0xfc, 0x95, 0xce, 0x9b,
+	0x6b, 0x70, 0x73, 0xa0, 0x61, 0xe5, 0x99, 0x88, 0x6c, 0x7b, 0x14, 0x05, 0xce, 0x11, 0x21, 0xfe,
+	0xa8, 0xae, 0xd1, 0x27, 0xc4, 0x97, 0x17, 0xaf, 0xf6, 0xa5, 0xae, 0x0c, 0x47, 0x25, 0x17, 0x8e,
+	0x1b, 0x05, 0x6c, 0x22, 0x11, 0x12, 0x0f, 0x32, 0x11, 0x12, 0x32, 0xf3, 0x1a, 0x3c, 0x11, 0x8e,
+	0xa3, 0xf3, 0x9e, 0x17, 0x9e, 0x12, 0xda, 0xe5, 0x49, 0x29, 0x73, 0x4c, 0x42, 0x49, 0xc8, 0x52,
+	0xce, 0xeb, 0x50, 0x65, 0x18, 0xf9, 0x12, 0x85, 0xf8, 0x8e, 0xf3, 0x31, 0x39, 0xa1, 0xd2, 0x22,
+	0x35, 0x2f, 0xd3, 0x22, 0x65, 0x28, 0x20, 0xdf, 0x0b, 0x20, 0xf7, 0x6c, 0x1b, 0xf7, 0x15, 0x90,
+	0xa4, 0x3a, 0xb4, 0x7c, 0x75, 0x14, 0x81, 0xac, 0xc1, 0x34, 0xc5, 0x2c, 0xf2, 0xc3, 0xb8, 0xcc,
+	0x62, 0x3c, 0x10, 0xb3, 0x78, 0xa1, 0x49, 0x54, 0xf2, 0xb8, 0x42, 0x95, 0xfa, 0x32, 0x9f, 0x0a,
+	0x54, 0x29, 0x43, 0xb5, 0x58, 0x03, 0xea, 0x49, 0xc5, 0x35, 0xb4, 0x56, 0x85, 0x97, 0x6f, 0x42,
+	0xf3, 0xbe, 0xc8, 0xf8, 0x03, 0x4b, 0x24, 0x31, 0x61, 0x9e, 0xc1, 0x9c, 0xe8, 0x31, 0x36, 0xa1,
+	0xce, 0x29, 0xa1, 0xbe, 0x33, 0xf4, 0x6d, 0x17, 0xa1, 0x76, 0xc9, 0x15, 0x92, 0xf3, 0x82, 0x88,
+	0xb1, 0x66, 0x5e, 0x71, 0x3e, 0x6e, 0x63, 0xca, 0x9c, 0x79, 0x07, 0x96, 0xf3, 0x0e, 0x14, 0x58,
+	0x3e, 0x62, 0x08, 0xed, 0xca, 0x61, 0x20, 0xbe, 0xcd, 0x0d, 0x58, 0x78, 0x1e, 0x61, 0xfa, 0x52,
+	0x6a, 0x7e, 0x17, 0x61, 0x16, 0xca, 0x00, 0x6a, 0x49, 0x00, 0xcd, 0x6d, 0xd0, 0xb3, 0x4a, 0xd2,
+	0x9c, 0xc2, 0xa7, 0x65, 0xf0, 0x99, 0xcb, 0xb0, 0x28, 0x74, 0x65, 0xff, 0x64, 0xd2, 0xa6, 0x49,
+	0x60, 0xa9, 0xc0, 0x97, 0x66, 0x3e, 0x85, 0xba, 0x2f, 0x79, 0x22, 0x84, 0xd3, 0x7b, 0x4b, 0xbb,
+	0xd9, 0x39, 0xbc, 0x2b, 0x4f, 0xdc, 0xaf, 0xbe, 0xf9, 0x73, 0x6d, 0xcc, 0x52, 0xca, 0xfa, 0x4d,
+	0x00, 0x8a, 0x6d, 0xe4, 0xfb, 0x67, 0x4e, 0xc4, 0x83, 0xcc, 0xa3, 0x3f, 0x15, 0x73, 0x1e, 0x46,
+	0xd8, 0xfc, 0x01, 0x26, 0xe5, 0xc9, 0xdc, 0x64, 0xd0, 0x86, 0x4d, 0xaf, 0xf1, 0xcc, 0xf4, 0xe2,
+	0xc9, 0x45, 0xc5, 0x18, 0x88, 0x1b, 0x76, 0xdd, 0x4a, 0x48, 0x1e, 0x44, 0xdf, 0xc3, 0x8e, 0x68,
+	0xd6, 0x75, 0x4b, 0x7c, 0x73, 0x1b, 0xdf, 0x22, 0xcf, 0x67, 0x8d, 0x5a, 0xab, 0xc2, 0x6d, 0x08,
+	0x82, 0x57, 0x94, 0xb8, 0xb1, 0x85, 0x19, 0xa6, 0x17, 0x38, 0x09, 0xc4, 0x43, 0x58, 0xcc, 0xb3,
+	0x65, 0x1c, 0x1a, 0x30, 0x79, 0x8e, 0x7c, 0xde, 0x0f, 0x93, 0x7c, 0x96, 0x24, 0x77, 0x49, 0x2e,
+	0x71, 0x92, 0x07, 0xe2, 0xdb, 0x5c, 0x85, 0xeb, 0xc2, 0x4a, 0xa1, 0x7b, 0xc4, 0x2e, 0x4e, 0xc0,
+	0x18, 0x24, 0x4c, 0x1d, 0x39, 0xd8, 0xf6, 0xf8, 0xd0, 0x90, 0x8e, 0x24, 0xc9, 0xdb, 0xac, 0x83,
+	0x7d, 0xec, 0xa2, 0x50, 0x79, 0x4b, 0x19, 0xe6, 0x02, 0xcc, 0x0b, 0xab, 0x8f, 0xb0, 0x72, 0xf4,
+	0x19, 0x5c, 0x4b, 0x59, 0xd2, 0xfc, 0x2a, 0x4c, 0xb9, 0x88, 0x9d, 0xf5, 0xa9, 0xa7, 0x6e, 0x52,
+	0x77, 0x11, 0x3b, 0xe2, 0x34, 0x8f, 0xd4, 0x0b, 0x9f, 0xa8, 0x01, 0x1d, 0x13, 0x2a, 0x67, 0x4e,
+	0x78, 0xe9, 0x78, 0x81, 0x9b, 0x98, 0x3f, 0x84, 0xa5, 0x02, 0xff, 0xca, 0x58, 0x19, 0x50, 0xef,
+	0x53, 0xd2, 0xf3, 0x98, 0xba, 0x81, 0xa2, 0x4d, 0x53, 0xa2, 0x8d, 0xc7, 0xcd, 0xe0, 0x54, 0xbf,
+	0x07, 0x0b, 0x19, 0x1d, 0xe9, 0xee, 0x0e, 0x54, 0x43, 0xc4, 0xe2, 0xc2, 0x99, 0xde, 0xd3, 0xf3,
+	0xe9, 0xc9, 0x35, 0x65, 0x6e, 0x0a, 0x2d, 0xf3, 0x6f, 0x0d, 0xaa, 0x9c, 0x59, 0xb4, 0x9d, 0x59,
+	0x02, 0xc6, 0x87, 0x2f, 0x01, 0x95, 0xe1, 0x4b, 0x40, 0xf5, 0xca, 0x25, 0xa0, 0x36, 0x68, 0x09,
+	0xd0, 0x5b, 0x30, 0xcd, 0x78, 0x43, 0x65, 0xcc, 0x23, 0x01, 0x93, 0x9b, 0x42, 0x96, 0xc5, 0x91,
+	0xd9, 0x3e, 0xe1, 0x31, 0x9b, 0x14, 0x69, 0x2d, 0xa9, 0x62, 0xe7, 0xac, 0x17, 0x3b, 0xa7, 0xf9,
+	0x4a, 0x83, 0x99, 0xc7, 0x38, 0xc0, 0xcc, 0x63, 0xc7, 0x21, 0x0a, 0x3f, 0xa2, 0x9a, 0xd7, 0x60,
+	0x3a, 0xc0, 0x17, 0x98, 0x9e, 0x31, 0x9e, 0xac, 0xb2, 0x9c, 0x41, 0xb0, 0xd4, 0xc8, 0x15, 0x1d,
+	0x86, 0x35, 0x2a, 0x42, 0x26, 0xa9, 0xbd, 0x5f, 0x27, 0xa1, 0x72, 0xc8, 0x5c, 0xfd, 0x39, 0x4c,
+	0x67, 0xbb, 0xea, 0x8d, 0xbc, 0xdb, 0x7c, 0x4b, 0x34, 0x6e, 0x8d, 0x92, 0xaa, 0x77, 0x3f, 0x81,
+	0x99, 0xdc, 0x8e, 0x7c, 0xb3, 0x74, 0x2a, 0x2b, 0x36, 0xfe, 0x3f, 0x52, 0xac, 0xac, 0x9e, 0xc2,
+	0x6c, 0x7e, 0xad, 0x6d, 0x0e, 0x00, 0x93, 0x91, 0x1b, 0x9b, 0xa3, 0xe5, 0xca, 0xf0, 0x13, 0xa8,
+	0xab, 0xf5, 0xf4, 0x7a, 0xe9, 0x4c, 0x22, 0x32, 0xd6, 0x87, 0x8a, 0x94, 0xa5, 0x67, 0x00, 0x99,
+	0xdd, 0x6f, 0xb5, 0x74, 0x20, 0x15, 0x1a, 0x1b, 0x23, 0x84, 0xd9, 0x2b, 0xe7, 0x17, 0xba, 0xf2,
+	0x95, 0x73, 0x72, 0x63, 0x73, 0xb4, 0x5c, 0x19, 0x7e, 0x01, 0xfa, 0x80, 0xed, 0xac, 0x8c, 0xa9,
+	0xac, 0x64, 0x7c, 0xf2, 0x2f, 0x94, 0xb2, 0xa1, 0x55, 0xbb, 0x58, 0x39, 0xb4, 0x89, 0xc8, 0x58,
+	0x1f, 0x2a, 0xca, 0x86, 0x36, 0xb3, 0x4d, 0x95, 0x43, 0x9b, 0x0a, 0x8d, 0x8d, 0x11, 0xc2, 0xac,
+	0xbd, 0xcc, 0x52, 0x54, 0xb6, 0x97, 0x0a, 0x8d, 0x8d, 0x11, 0xc2, 0xfc, 0x53, 0x65, 0xff, 0x61,
+	0x1d, 0xf4, 0x54, 0x19, 0xb9, 0xb1, 0x39, 0x5a, 0x9e, 0x18, 0x36, 0x6a, 0xaf, 0x3e, 0xbc, 0xde,
+	0xd6, 0xf6, 0x7e, 0xab, 0x42, 0x4d, 0x74, 0x58, 0xfd, 0x73, 0xa8, 0xc5, 0xa5, 0xba, 0x96, 0xb7,
+	0x50, 0xda, 0x47, 0x8c, 0xd6, 0x70, 0x05, 0x89, 0xfa, 0x18, 0xea, 0xc9, 0x62, 0xa1, 0x9b, 0x03,
+	0xb4, 0x0b, 0xdb, 0x88, 0xb1, 0x31, 0x52, 0x47, 0x1a, 0x3d, 0x82, 0x49, 0x39, 0xa4, 0xf5, 0xf5,
+	0x01, 0xfa, 0xf9, 0xb9, 0x6e, 0x98, 0xa3, 0x54, 0xa4, 0xc5, 0x73, 0x98, 0xcd, 0x67, 0xea, 0xed,
+	0x01, 0x87, 0x06, 0x8d, 0x74, 0x63, 0xeb, 0x6a, 0x45, 0xe9, 0xe3, 0x21, 0x54, 0x1e, 0xe1, 0x52,
+	0xaf, 0x2a, 0x4c, 0x6e, 0xa3, 0x39, 0x4c, 0x9c, 0x06, 0x34, 0x99, 0xba, 0x03, 0x03, 0x5a, 0x18,
+	0xd5, 0xc6, 0xc6, 0x48, 0x1d, 0x69, 0xf4, 0xb1, 0x1c, 0x8c, 0x83, 0x9c, 0x67, 0x86, 0xb2, 0xb1,
+	0x36, 0x54, 0x1e, 0x1b, 0xba, 0xff, 0xf5, 0x9b, 0x77, 0x4d, 0xed, 0xed, 0xbb, 0xa6, 0xf6, 0xd7,
+	0xbb, 0xa6, 0xf6, 0xcb, 0xfb, 0xe6, 0xd8, 0xdb, 0xf7, 0xcd, 0xb1, 0x3f, 0xde, 0x37, 0xc7, 0xbe,
+	0xba, 0xef, 0x7a, 0x61, 0x27, 0x3a, 0xdf, 0xb5, 0x49, 0xaf, 0x1d, 0x76, 0xb0, 0x85, 0x2e, 0x70,
+	0xb0, 0x63, 0x13, 0x67, 0xff, 0xcb, 0xf6, 0xa1, 0xdb, 0x0b, 0x77, 0x76, 0xc2, 0x0e, 0xde, 0xe9,
+	0x7a, 0x0e, 0xdb, 0xd9, 0x6f, 0x87, 0x84, 0xf8, 0x2c, 0xfe, 0x01, 0x68, 0xc7, 0xee, 0x20, 0x2f,
+	0x88, 0xbf, 0xcf, 0x27, 0xc4, 0xaf, 0x37, 0xfb, 0xff, 0x0c, 0x00, 0x99, 0xae, 0xf7, 0x63, 0x29,
+	0x12, 0x00, 0x00,
 }
 
 // Reference imports to suppress errors if they are not otherwise used.
@@ -1849,6 +2134,9 @@ type MsgClient interface {
 	RevokeLicence(ctx context.Context, in *MsgRevokeLicence, opts ...grpc.CallOption) (*MsgRevokeLicenceResponse, error)
 	PostTask(ctx context.Context, in *MsgPostTask, opts ...grpc.CallOption) (*MsgPostTaskResponse, error)
 	CancelTask(ctx context.Context, in *MsgCancelTask, opts ...grpc.CallOption) (*MsgCancelTaskResponse, error)
+	StakeTreasury(ctx context.Context, in *MsgStakeTreasury, opts ...grpc.CallOption) (*MsgStakeTreasuryResponse, error)
+	// ShareTreasuryStake brings the treasury's stake back to equal parts and its rewards home. Anyone may send it.
+	ShareTreasuryStake(ctx context.Context, in *MsgShareTreasuryStake, opts ...grpc.CallOption) (*MsgShareTreasuryStakeResponse, error)
 	// FundPool adds the sender's dukáty to the validators' reserve or to the contributor pool.
 	FundPool(ctx context.Context, in *MsgFundPool, opts ...grpc.CallOption) (*MsgFundPoolResponse, error)
 	// SubmitWork hands in a sealed result of a training task.
@@ -1912,6 +2200,24 @@ func (c *msgClient) CancelTask(ctx context.Context, in *MsgCancelTask, opts ...g
 	return out, nil
 }
 
+func (c *msgClient) StakeTreasury(ctx context.Context, in *MsgStakeTreasury, opts ...grpc.CallOption) (*MsgStakeTreasuryResponse, error) {
+	out := new(MsgStakeTreasuryResponse)
+	err := c.cc.Invoke(ctx, "/pip.dukat.v1.Msg/StakeTreasury", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *msgClient) ShareTreasuryStake(ctx context.Context, in *MsgShareTreasuryStake, opts ...grpc.CallOption) (*MsgShareTreasuryStakeResponse, error) {
+	out := new(MsgShareTreasuryStakeResponse)
+	err := c.cc.Invoke(ctx, "/pip.dukat.v1.Msg/ShareTreasuryStake", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *msgClient) FundPool(ctx context.Context, in *MsgFundPool, opts ...grpc.CallOption) (*MsgFundPoolResponse, error) {
 	out := new(MsgFundPoolResponse)
 	err := c.cc.Invoke(ctx, "/pip.dukat.v1.Msg/FundPool", in, out, opts...)
@@ -1957,6 +2263,9 @@ type MsgServer interface {
 	RevokeLicence(context.Context, *MsgRevokeLicence) (*MsgRevokeLicenceResponse, error)
 	PostTask(context.Context, *MsgPostTask) (*MsgPostTaskResponse, error)
 	CancelTask(context.Context, *MsgCancelTask) (*MsgCancelTaskResponse, error)
+	StakeTreasury(context.Context, *MsgStakeTreasury) (*MsgStakeTreasuryResponse, error)
+	// ShareTreasuryStake brings the treasury's stake back to equal parts and its rewards home. Anyone may send it.
+	ShareTreasuryStake(context.Context, *MsgShareTreasuryStake) (*MsgShareTreasuryStakeResponse, error)
 	// FundPool adds the sender's dukáty to the validators' reserve or to the contributor pool.
 	FundPool(context.Context, *MsgFundPool) (*MsgFundPoolResponse, error)
 	// SubmitWork hands in a sealed result of a training task.
@@ -1985,6 +2294,12 @@ func (*UnimplementedMsgServer) PostTask(ctx context.Context, req *MsgPostTask) (
 }
 func (*UnimplementedMsgServer) CancelTask(ctx context.Context, req *MsgCancelTask) (*MsgCancelTaskResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CancelTask not implemented")
+}
+func (*UnimplementedMsgServer) StakeTreasury(ctx context.Context, req *MsgStakeTreasury) (*MsgStakeTreasuryResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method StakeTreasury not implemented")
+}
+func (*UnimplementedMsgServer) ShareTreasuryStake(ctx context.Context, req *MsgShareTreasuryStake) (*MsgShareTreasuryStakeResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ShareTreasuryStake not implemented")
 }
 func (*UnimplementedMsgServer) FundPool(ctx context.Context, req *MsgFundPool) (*MsgFundPoolResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method FundPool not implemented")
@@ -2093,6 +2408,42 @@ func _Msg_CancelTask_Handler(srv interface{}, ctx context.Context, dec func(inte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Msg_StakeTreasury_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgStakeTreasury)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).StakeTreasury(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/pip.dukat.v1.Msg/StakeTreasury",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).StakeTreasury(ctx, req.(*MsgStakeTreasury))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Msg_ShareTreasuryStake_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgShareTreasuryStake)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).ShareTreasuryStake(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/pip.dukat.v1.Msg/ShareTreasuryStake",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).ShareTreasuryStake(ctx, req.(*MsgShareTreasuryStake))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _Msg_FundPool_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(MsgFundPool)
 	if err := dec(in); err != nil {
@@ -2191,6 +2542,14 @@ var _Msg_serviceDesc = grpc.ServiceDesc{
 			Handler:    _Msg_CancelTask_Handler,
 		},
 		{
+			MethodName: "StakeTreasury",
+			Handler:    _Msg_StakeTreasury_Handler,
+		},
+		{
+			MethodName: "ShareTreasuryStake",
+			Handler:    _Msg_ShareTreasuryStake_Handler,
+		},
+		{
 			MethodName: "FundPool",
 			Handler:    _Msg_FundPool_Handler,
 		},
@@ -2221,6 +2580,8 @@ type QueryClient interface {
 	Licences(ctx context.Context, in *QueryLicencesRequest, opts ...grpc.CallOption) (*QueryLicencesResponse, error)
 	// Reserve shows what is left to pay the validators.
 	Reserve(ctx context.Context, in *QueryReserveRequest, opts ...grpc.CallOption) (*QueryReserveResponse, error)
+	// TreasuryStake shows what the treasury delegates to the validators.
+	TreasuryStake(ctx context.Context, in *QueryTreasuryStakeRequest, opts ...grpc.CallOption) (*QueryTreasuryStakeResponse, error)
 	// Fee shows the base fee of the next block.
 	Fee(ctx context.Context, in *QueryFeeRequest, opts ...grpc.CallOption) (*QueryFeeResponse, error)
 	// Training shows the contributor pool.
@@ -2264,6 +2625,15 @@ func (c *queryClient) Reserve(ctx context.Context, in *QueryReserveRequest, opts
 	return out, nil
 }
 
+func (c *queryClient) TreasuryStake(ctx context.Context, in *QueryTreasuryStakeRequest, opts ...grpc.CallOption) (*QueryTreasuryStakeResponse, error) {
+	out := new(QueryTreasuryStakeResponse)
+	err := c.cc.Invoke(ctx, "/pip.dukat.v1.Query/TreasuryStake", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *queryClient) Fee(ctx context.Context, in *QueryFeeRequest, opts ...grpc.CallOption) (*QueryFeeResponse, error) {
 	out := new(QueryFeeResponse)
 	err := c.cc.Invoke(ctx, "/pip.dukat.v1.Query/Fee", in, out, opts...)
@@ -2299,6 +2669,8 @@ type QueryServer interface {
 	Licences(context.Context, *QueryLicencesRequest) (*QueryLicencesResponse, error)
 	// Reserve shows what is left to pay the validators.
 	Reserve(context.Context, *QueryReserveRequest) (*QueryReserveResponse, error)
+	// TreasuryStake shows what the treasury delegates to the validators.
+	TreasuryStake(context.Context, *QueryTreasuryStakeRequest) (*QueryTreasuryStakeResponse, error)
 	// Fee shows the base fee of the next block.
 	Fee(context.Context, *QueryFeeRequest) (*QueryFeeResponse, error)
 	// Training shows the contributor pool.
@@ -2319,6 +2691,9 @@ func (*UnimplementedQueryServer) Licences(ctx context.Context, req *QueryLicence
 }
 func (*UnimplementedQueryServer) Reserve(ctx context.Context, req *QueryReserveRequest) (*QueryReserveResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Reserve not implemented")
+}
+func (*UnimplementedQueryServer) TreasuryStake(ctx context.Context, req *QueryTreasuryStakeRequest) (*QueryTreasuryStakeResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method TreasuryStake not implemented")
 }
 func (*UnimplementedQueryServer) Fee(ctx context.Context, req *QueryFeeRequest) (*QueryFeeResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Fee not implemented")
@@ -2384,6 +2759,24 @@ func _Query_Reserve_Handler(srv interface{}, ctx context.Context, dec func(inter
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(QueryServer).Reserve(ctx, req.(*QueryReserveRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Query_TreasuryStake_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(QueryTreasuryStakeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(QueryServer).TreasuryStake(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/pip.dukat.v1.Query/TreasuryStake",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(QueryServer).TreasuryStake(ctx, req.(*QueryTreasuryStakeRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -2458,6 +2851,10 @@ var _Query_serviceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Reserve",
 			Handler:    _Query_Reserve_Handler,
+		},
+		{
+			MethodName: "TreasuryStake",
+			Handler:    _Query_TreasuryStake_Handler,
 		},
 		{
 			MethodName: "Fee",
@@ -2805,6 +3202,119 @@ func (m *MsgCancelTaskResponse) MarshalTo(dAtA []byte) (int, error) {
 }
 
 func (m *MsgCancelTaskResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgStakeTreasury) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgStakeTreasury) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgStakeTreasury) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.Amount) > 0 {
+		i -= len(m.Amount)
+		copy(dAtA[i:], m.Amount)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Amount)))
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.Authority) > 0 {
+		i -= len(m.Authority)
+		copy(dAtA[i:], m.Authority)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Authority)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgStakeTreasuryResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgStakeTreasuryResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgStakeTreasuryResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgShareTreasuryStake) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgShareTreasuryStake) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgShareTreasuryStake) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.Sender) > 0 {
+		i -= len(m.Sender)
+		copy(dAtA[i:], m.Sender)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Sender)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgShareTreasuryStakeResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgShareTreasuryStakeResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgShareTreasuryStakeResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	i := len(dAtA)
 	_ = i
 	var l int
@@ -3357,6 +3867,66 @@ func (m *QueryReserveResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	return len(dAtA) - i, nil
 }
 
+func (m *QueryTreasuryStakeRequest) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *QueryTreasuryStakeRequest) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *QueryTreasuryStakeRequest) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	return len(dAtA) - i, nil
+}
+
+func (m *QueryTreasuryStakeResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *QueryTreasuryStakeResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *QueryTreasuryStakeResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.Delegated) > 0 {
+		i -= len(m.Delegated)
+		copy(dAtA[i:], m.Delegated)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Delegated)))
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.Decided) > 0 {
+		i -= len(m.Decided)
+		copy(dAtA[i:], m.Decided)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Decided)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
 func (m *QueryFeeRequest) Marshal() (dAtA []byte, err error) {
 	size := m.Size()
 	dAtA = make([]byte, size)
@@ -3638,6 +4208,15 @@ func (m *GenesisState) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	_ = i
 	var l int
 	_ = l
+	if len(m.Worlds) > 0 {
+		for iNdEx := len(m.Worlds) - 1; iNdEx >= 0; iNdEx-- {
+			i -= len(m.Worlds[iNdEx])
+			copy(dAtA[i:], m.Worlds[iNdEx])
+			i = encodeVarintDukat(dAtA, i, uint64(len(m.Worlds[iNdEx])))
+			i--
+			dAtA[i] = 0x1a
+		}
+	}
 	if len(m.NeverStake) > 0 {
 		for iNdEx := len(m.NeverStake) - 1; iNdEx >= 0; iNdEx-- {
 			i -= len(m.NeverStake[iNdEx])
@@ -3818,6 +4397,54 @@ func (m *MsgCancelTask) Size() (n int) {
 }
 
 func (m *MsgCancelTaskResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	return n
+}
+
+func (m *MsgStakeTreasury) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Authority)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	l = len(m.Amount)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	return n
+}
+
+func (m *MsgStakeTreasuryResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	return n
+}
+
+func (m *MsgShareTreasuryStake) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Sender)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	return n
+}
+
+func (m *MsgShareTreasuryStakeResponse) Size() (n int) {
 	if m == nil {
 		return 0
 	}
@@ -4066,6 +4693,32 @@ func (m *QueryReserveResponse) Size() (n int) {
 	return n
 }
 
+func (m *QueryTreasuryStakeRequest) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	return n
+}
+
+func (m *QueryTreasuryStakeResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Decided)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	l = len(m.Delegated)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	return n
+}
+
 func (m *QueryFeeRequest) Size() (n int) {
 	if m == nil {
 		return 0
@@ -4194,6 +4847,12 @@ func (m *GenesisState) Size() (n int) {
 	}
 	if len(m.NeverStake) > 0 {
 		for _, s := range m.NeverStake {
+			l = len(s)
+			n += 1 + l + sovDukat(uint64(l))
+		}
+	}
+	if len(m.Worlds) > 0 {
+		for _, s := range m.Worlds {
 			l = len(s)
 			n += 1 + l + sovDukat(uint64(l))
 		}
@@ -5159,6 +5818,302 @@ func (m *MsgCancelTaskResponse) Unmarshal(dAtA []byte) error {
 		}
 		if fieldNum <= 0 {
 			return fmt.Errorf("proto: MsgCancelTaskResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgStakeTreasury) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgStakeTreasury: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgStakeTreasury: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Authority", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Authority = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Amount", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Amount = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgStakeTreasuryResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgStakeTreasuryResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgStakeTreasuryResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgShareTreasuryStake) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgShareTreasuryStake: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgShareTreasuryStake: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Sender", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Sender = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgShareTreasuryStakeResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgShareTreasuryStakeResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgShareTreasuryStakeResponse: illegal tag %d (wire type %d)", fieldNum, wire)
 		}
 		switch fieldNum {
 		default:
@@ -6728,6 +7683,170 @@ func (m *QueryReserveResponse) Unmarshal(dAtA []byte) error {
 	}
 	return nil
 }
+func (m *QueryTreasuryStakeRequest) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: QueryTreasuryStakeRequest: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: QueryTreasuryStakeRequest: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *QueryTreasuryStakeResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: QueryTreasuryStakeResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: QueryTreasuryStakeResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Decided", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Decided = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Delegated", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Delegated = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
 func (m *QueryFeeRequest) Unmarshal(dAtA []byte) error {
 	l := len(dAtA)
 	iNdEx := 0
@@ -7583,6 +8702,38 @@ func (m *GenesisState) Unmarshal(dAtA []byte) error {
 				return io.ErrUnexpectedEOF
 			}
 			m.NeverStake = append(m.NeverStake, string(dAtA[iNdEx:postIndex]))
+			iNdEx = postIndex
+		case 3:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Worlds", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Worlds = append(m.Worlds, string(dAtA[iNdEx:postIndex]))
 			iNdEx = postIndex
 		default:
 			iNdEx = preIndex

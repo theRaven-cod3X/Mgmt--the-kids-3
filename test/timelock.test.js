@@ -11,6 +11,9 @@ test('D2: a contract is migrated only to code stored by vote, and its admin is o
   const c = { ...ctx, kind: /** @type {const} */ ('ordinary') };
   assert.equal(actionProblem({ type: 'migrate', contract: 'cosmos1vote', codeChecksum: 'a'.repeat(64) }, c), null);
   assert.match(String(actionProblem({ type: 'migrate', contract: 'cosmos1vote', codeChecksum: 'b'.repeat(64) }, c)), /stored by vote/);
+  assert.equal(actionProblem({ type: 'instantiate', label: 'guests', codeChecksum: 'a'.repeat(64) }, c), null);
+  assert.match(String(actionProblem({ type: 'instantiate', label: 'guests', codeChecksum: 'b'.repeat(64) }, c)), /stored by vote/);
+  assert.match(String(actionProblem({ type: 'instantiate', label: ' ', codeChecksum: 'a'.repeat(64) }, c)), /has a name/);
   assert.equal(actionProblem({ type: 'update-admin', contract: 'cosmos1vote', newAdmin: 'cosmos1timelock' }, c), null);
   assert.match(String(actionProblem({ type: 'update-admin', contract: 'cosmos1vote', newAdmin: 'cosmos1founder' }, c)), /admin is the timelock/);
   assert.match(String(actionProblem({ type: 'update-admin', contract: 'cosmos1vote', newAdmin: null }, c)), /never no admin/);
@@ -53,6 +56,16 @@ test('Training tasks need two trainers or more, and the reserve gets at most 3% 
   const fund = { type: /** @type {const} */ ('fund-reserve'), amount: 10n, reservedThisYear: 20n, treasuryAtYearStart: 1000n };
   assert.equal(actionProblem(fund, c), null);
   assert.match(String(actionProblem({ ...fund, amount: 11n }, c)), /At most 3%/);
+});
+
+test('The treasury stakes up to 5% by an ordinary vote, more by the Charter\'s majority, and takes everything back freely', () => {
+  const c = { ...ctx, kind: /** @type {const} */ ('ordinary') };
+  const stake = (/** @type {bigint} */ amount) => ({ type: /** @type {const} */ ('stake-treasury'), amount, treasury: 1000n });
+  assert.equal(actionProblem(stake(0n), c), null);
+  assert.equal(actionProblem(stake(50n), c), null);
+  assert.match(String(actionProblem(stake(51n), c)), /change to the Charter/);
+  assert.equal(actionProblem(stake(500n), { ...c, kind: 'charter' }), null);
+  assert.match(String(actionProblem(stake(1001n), { ...c, kind: 'charter' })), /does not hold/);
 });
 
 test('D9: the Founder queues alone in the founding term, nobody runs early, and a back-dated queue still waits', () => {

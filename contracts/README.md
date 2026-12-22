@@ -64,11 +64,11 @@ One per wallet also means a marketplace contract can hold at most one book NFT a
 The DAO's contracts need the chain capabilities `stargate` (the token factory) and `cosmwasm_1_2` (reading a code's
 checksum before a migration); Neutron has both.
 
-On our own chain ([tools/dukat-chain](../tools/dukat-chain/README.md#with-contracts)) three of them run: the members, the
+On our own chain ([tools/dukat-chain](../tools/dukat-chain/README.md#the-assembly)) three of them run: the members, the
 Assembly and the timelock. There the coin, the validators and training pay are part of the chain itself, so `dukat-token`,
-`dukat-vesting` and `dukat-rewards` are not used, and the timelock has five more actions: grant a licence, take one back
+`dukat-vesting` and `dukat-rewards` are not used, and the timelock has six more actions: grant a licence, take one back
 (only by a recall), fill the validators' reserve (at most 3% of the treasury a year) or the contributor pool, post a
-training task, cancel one. On any other chain it refuses them.
+training task, cancel one, and stake a part of the treasury with the validators. On any other chain it refuses them.
 
 
 ```sh

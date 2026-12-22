@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
+	"strings"
 
 	"cosmossdk.io/core/header"
 	"cosmossdk.io/core/store"
@@ -139,4 +141,40 @@ func (k Keeper) append(ctx context.Context, kv store.KVStore, b Block) error {
 		return err
 	}
 	return kv.Set(worldKey(b.ID), data)
+}
+
+// All returns every world, parents before their children, always in the same order.
+func (k Keeper) All(ctx context.Context) ([]Block, error) {
+	it, err := k.stores.OpenKVStore(ctx).Iterator([]byte{1}, []byte{2})
+	if err != nil {
+		return nil, err
+	}
+	defer it.Close()
+	var all []Block
+	for ; it.Valid(); it.Next() {
+		var b Block
+		if json.Unmarshal(it.Value(), &b) != nil || b.validate() != nil || string(it.Key()) != string(worldKey(b.ID)) {
+			return nil, errors.New("inconsistent stored world")
+		}
+		all = append(all, b)
+	}
+	slices.SortFunc(all, func(a, b Block) int {
+		if a.Level != b.Level {
+			return a.Level - b.Level
+		}
+		return strings.Compare(a.ID, b.ID)
+	})
+	return all, it.Error()
+}
+
+// Restore records the worlds of an earlier chain before the first block. Each one is replayed again, without the
+// limit a block has.
+func (k Keeper) Restore(ctx context.Context, all []Block) error {
+	kv := k.stores.OpenKVStore(ctx)
+	for i, b := range all {
+		if err := k.append(ctx, kv, b); err != nil {
+			return fmt.Errorf("world %d: %w", i, err)
+		}
+	}
+	return nil
 }

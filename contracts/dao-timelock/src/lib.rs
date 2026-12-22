@@ -7,12 +7,13 @@
 //!   count and the queueing, so nobody queues late to run early.
 //! - Spends: all spends of one coin in one year stay under a fifth of what the treasury held when the year began, and
 //!   a spend over 5% of the treasury needs the Charter's majority, twice.
-//! - Code: a contract is migrated only to code whose checksum the Assembly approved by vote. There is no action that
+//! - Code: a contract is started from, or migrated to, only code whose checksum the Assembly approved by vote. There is no action that
 //!   gives an admin key to a person, and none that sets a member's weight.
 //! - Recalls and censures remove a person; they change no contract. One recall reaches the timelock: taking back a
 //!   validator's licence, by two thirds and without a wait. An ordinary vote cannot do it.
-//! - Licences, the validators' reserve and training tasks are messages to our own chain, refused anywhere else. At
-//!   most 3% of the treasury goes to the reserve in a year.
+//! - Licences, the validators' reserve, training tasks and the treasury's stake are messages to our own chain, refused
+//!   anywhere else. At most 3% of the treasury goes to the reserve in a year. Stake over 5% of the treasury needs the
+//!   Charter's majority; it is not spent, so the yearly ceiling does not count it.
 
 use cosmwasm_std::{
     to_json_binary, Addr, BankMsg, Binary, Coin, CosmosMsg, Deps, DepsMut, Env, MessageInfo, Order,
@@ -139,7 +140,7 @@ fn problem(deps: Deps, env: &Env, cfg: &Config, kind: Kind, actions: &[Action]) 
     let mut to_reserve = Uint128::zero();
     for a in actions {
         if a.is_home_only() && !is_home(&env.block.chain_id) {
-            return Ok(Some("Licences, the validators' reserve and training tasks live on our own chain.".into()));
+            return Ok(Some("Licences, the validators' reserve, training tasks and stake live on our own chain.".into()));
         }
         let why = match a {
             Action::Spend { to, amount } => {
@@ -173,6 +174,9 @@ fn problem(deps: Deps, env: &Env, cfg: &Config, kind: Kind, actions: &[Action]) 
                 .map(|_| "The recipient must be an address.".to_string()),
             Action::ApproveCode { checksum } => (!checksum_ok(checksum)).then(|| "New code is named by its SHA-256 checksum, 64 lowercase hex signs.".to_string()),
             Action::Migrate { contract, .. } => deps.api.addr_validate(contract).err().map(|_| "Not a contract address.".to_string()),
+            Action::Instantiate { label, .. } => {
+                (label.trim().is_empty() || label.len() > 128).then(|| "A new contract has a name of up to 128 signs.".to_string())
+            }
             Action::Execute { contract, .. } => match deps.api.addr_validate(contract) {
                 Err(_) => Some("Not a contract address.".to_string()),
                 Ok(c) if core.contains(&&c) => Some("The DAO's own contracts change only through their own actions, inside their bounds.".to_string()),
@@ -215,6 +219,12 @@ fn problem(deps: Deps, env: &Env, cfg: &Config, kind: Kind, actions: &[Action]) 
                 }
             }
             Action::CancelTask { .. } => None,
+            // The chain shares it out and checks that the treasury holds it. Taking stake back is never a big spend.
+            Action::StakeTreasury { amount } => {
+                let balance = deps.querier.query_balance(&env.contract.address, SUBDENOM)?.amount;
+                (*amount > balance.mul_floor(cfg.rules.big_spend_share) && kind != Kind::Charter)
+                    .then(|| "Stake this big is decided like a change to the Charter.".to_string())
+            }
         };
         if why.is_some() {
             return Ok(why);
@@ -329,6 +339,13 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
                         }
                         msgs.push(WasmMsg::Migrate { contract_addr: contract, new_code_id: code_id, msg }.into())
                     }
+                    Action::Instantiate { code_id, label, msg } => {
+                        let info = deps.querier.query_wasm_code_info(code_id)?;
+                        if !APPROVED.has(deps.storage, &info.checksum.to_hex()) {
+                            return Err(refused("A contract is started only from code the Assembly approved by vote."));
+                        }
+                        msgs.push(WasmMsg::Instantiate { admin: Some(me.to_string()), code_id, msg, funds: vec![], label }.into())
+                    }
                     Action::Execute { contract, msg, funds } => {
                         msgs.push(WasmMsg::Execute { contract_addr: contract, msg, funds }.into())
                     }
@@ -346,6 +363,7 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
                         msgs.push(home::post_task(me, &id, reward.u128(), &spec_hash, &auditor, trainers_needed))
                     }
                     Action::CancelTask { id } => msgs.push(home::cancel_task(me, &id)),
+                    Action::StakeTreasury { amount } => msgs.push(home::stake_treasury(me, amount.u128())),
                 }
             }
             CONFIG.save(deps.storage, &cfg)?;

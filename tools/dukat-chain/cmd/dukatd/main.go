@@ -14,7 +14,10 @@ import (
 func main() {
 	app.SetPrefixes()
 	sdk.GetConfig().Seal()
-	if err := svrcmd.Execute(rootCommand(), "DUKATD", app.DefaultHome()); err != nil {
+	root, clean := rootCommand()
+	err := svrcmd.Execute(root, "DUKATD", app.DefaultHome())
+	clean()
+	if err != nil {
 		fmt.Fprintln(os.Stderr, "dukatd:", err)
 		os.Exit(1)
 	}

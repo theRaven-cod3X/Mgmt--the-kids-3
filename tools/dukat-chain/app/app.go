@@ -2,12 +2,13 @@
 // rules in ../dukat. Left out on purpose:
 //   - x/gov: coins never vote here. One member has one vote (docs/CHARTER.md).
 //   - x/mint: nothing can make new dukáty during the founding term.
-//   - contracts (CosmWasm): only a program built with the tag "contracts" runs them (contracts.go). They join
-//     before the public testnet, after their own review.
+//
+// Contracts (CosmWasm) run here, but nobody can upload one without a vote (contracts.go).
 package app
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -185,7 +186,7 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 	a.Distr = distrkeeper.NewKeeper(cdc, service(keys[distrtypes.StoreKey]), a.Accounts, a.Bank, a.Staking, authtypes.FeeCollectorName, authority)
 	a.Slashing = slashingkeeper.NewKeeper(cdc, amino, service(keys[slashingtypes.StoreKey]), a.Staking, authority)
 	a.Dukat = dukat.NewKeeper(service(keys[dukat.StoreKey]), service(keys[dukat.WorldsKey]),
-		runtime.NewTransientStoreService(transient[dukat.TransientKey]), a.Staking, a.Slashing, a.Bank, a.Accounts, &a.assembly)
+		runtime.NewTransientStoreService(transient[dukat.TransientKey]), a.Staking, a.Slashing, a.Distr, a.Bank, a.Accounts, &a.assembly)
 	a.Staking.SetHooks(stakingtypes.NewMultiStakingHooks(a.Dukat.Hooks(), a.Distr.Hooks(), a.Slashing.Hooks()))
 
 	fees := feegrantkeeper.NewKeeper(cdc, service(keys[feegrant.StoreKey]), a.Accounts)
@@ -310,9 +311,9 @@ func (a *App) TxConfig() client.TxConfig                    { return a.txConfig 
 func (a *App) Basics() module.BasicManager                  { return a.basics }
 func (a *App) SimulationManager() *module.SimulationManager { return nil }
 
-// ExportAppStateAndValidators is refused: see ExportGenesis in ../dukat.
+// ExportAppStateAndValidators is refused: see ExportGenesis in ../dukat. Carry does what is needed.
 func (a *App) ExportAppStateAndValidators(bool, []string, []string) (servertypes.ExportedApp, error) {
-	return servertypes.ExportedApp{}, fmt.Errorf("exporting this chain is not built yet")
+	return servertypes.ExportedApp{}, errors.New(`use "workshop carry": it writes the worlds and the licences`)
 }
 
 // AutoCLI describes the query commands.

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math/big"
 
+	"cosmossdk.io/math"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
@@ -105,6 +106,28 @@ func (s server) CancelTask(ctx context.Context, msg *MsgCancelTask) (*MsgCancelT
 	return &MsgCancelTaskResponse{}, s.closeTask(ctx, t, "")
 }
 
+func (s server) StakeTreasury(ctx context.Context, msg *MsgStakeTreasury) (*MsgStakeTreasuryResponse, error) {
+	if err := s.fromAssembly(msg.Authority); err != nil {
+		return nil, err
+	}
+	total, ok := math.NewIntFromString(msg.Amount)
+	if !ok || total.IsNegative() {
+		return nil, sdkerrors.ErrInvalidRequest.Wrap("an amount is a whole number of micro-dukáty")
+	}
+	return &MsgStakeTreasuryResponse{}, s.stakeTreasury(ctx, total)
+}
+
+func (s server) ShareTreasuryStake(ctx context.Context, msg *MsgShareTreasuryStake) (*MsgShareTreasuryStakeResponse, error) {
+	if _, err := sdk.AccAddressFromBech32(msg.Sender); err != nil {
+		return nil, sdkerrors.ErrInvalidAddress.Wrap("sender")
+	}
+	total, err := s.treasuryStake(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return &MsgShareTreasuryStakeResponse{}, s.shareStake(ctx, total)
+}
+
 func (s server) FundPool(ctx context.Context, msg *MsgFundPool) (*MsgFundPoolResponse, error) {
 	sender, err := sdk.AccAddressFromBech32(msg.Sender)
 	if err != nil {
@@ -192,6 +215,22 @@ func (s server) Reserve(ctx context.Context, _ *QueryReserveRequest) (*QueryRese
 		Balance: left.Amount.String(),
 		Owed:    new(big.Int).Quo(owed, payDivisor).String(),
 	}, nil
+}
+
+func (s server) TreasuryStake(ctx context.Context, _ *QueryTreasuryStakeRequest) (*QueryTreasuryStakeResponse, error) {
+	decided, err := s.treasuryStake(ctx)
+	if err != nil {
+		return nil, err
+	}
+	treasury, err := sdk.AccAddressFromBech32(s.assembly.Authority)
+	if err != nil {
+		return nil, err
+	}
+	now, err := s.staking.GetDelegatorBonded(ctx, treasury)
+	if err != nil {
+		return nil, err
+	}
+	return &QueryTreasuryStakeResponse{Decided: decided.String(), Delegated: now.String()}, nil
 }
 
 func (s server) Training(ctx context.Context, _ *QueryTrainingRequest) (*QueryTrainingResponse, error) {

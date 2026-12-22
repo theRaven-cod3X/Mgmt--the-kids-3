@@ -11,13 +11,17 @@ import (
 	"regexp"
 	"time"
 
+	"cosmossdk.io/log/v2"
+
 	cmtcfg "github.com/cometbft/cometbft/config"
 	"github.com/cometbft/cometbft/p2p"
+	dbm "github.com/cosmos/cosmos-db"
 	"github.com/spf13/cobra"
 
 	"github.com/cosmos/cosmos-sdk/client"
 	"github.com/cosmos/cosmos-sdk/server"
 	"github.com/cosmos/cosmos-sdk/x/genutil"
+	genutiltypes "github.com/cosmos/cosmos-sdk/x/genutil/types"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/app"
 )
@@ -26,7 +30,7 @@ var plainName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9 _-]{0,31}$`)
 
 func workshopCommand(a *app.App) *cobra.Command {
 	cmd := &cobra.Command{Use: "workshop", Short: "Set up a private chain with test coins", RunE: client.ValidateCmd}
-	cmd.AddCommand(identityCommand(), genesisCommand(a))
+	cmd.AddCommand(identityCommand(), genesisCommand(a), carryCommand())
 	return cmd
 }
 
@@ -105,12 +109,14 @@ func identityCommand() *cobra.Command {
 }
 
 func genesisCommand(a *app.App) *cobra.Command {
-	var chainID, at string
+	var chainID, at, carryPath string
+	var quickDays bool
 	cmd := &cobra.Command{
 		Use:   "genesis CARD.json...",
 		Short: "Write this home's genesis from the validators' public cards",
 		Long: "Everyone runs this with the same cards in the same order and compares the checksum it prints.\n" +
 			"The coins in it are test coins. They are worth nothing.\n" +
+			"The operators are the first members of the Assembly, and the first card is the Founder's.\n" +
 			"If the cards have addresses, this node will also speak to those validators, and to nobody else.",
 		Args: cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -130,7 +136,28 @@ func genesisCommand(a *app.App) *cobra.Command {
 				}
 				cards = append(cards, card)
 			}
-			genesis, err := a.WorkshopGenesis(chainID, when, cards)
+			var with app.Start
+			if carryPath != "" {
+				data, err := os.ReadFile(carryPath)
+				if err != nil {
+					return err
+				}
+				if err := json.Unmarshal(data, &with.Carried); err != nil || with.Carried == nil {
+					return fmt.Errorf("%s was not written by \"workshop carry\"", carryPath)
+				}
+			}
+			var members []string
+			for _, c := range cards {
+				who, err := app.Operator(c.Operator)
+				if err != nil {
+					return err
+				}
+				members = append(members, who.String())
+			}
+			if with.Assembly, err = app.NewFounding(members, quickDays); err != nil {
+				return err
+			}
+			genesis, err := a.WorkshopGenesis(chainID, when, cards, with)
 			if err != nil {
 				return err
 			}
@@ -151,12 +178,56 @@ func genesisCommand(a *app.App) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			cmd.Printf("%s\nvalidators %d\nsha256 %x\n", chainID, len(cards), sha256.Sum256(data))
+			cmd.Printf("%s\nvalidators %d\n", chainID, len(cards))
+			if with.Carried != nil {
+				cmd.Printf("carried from %s: %d worlds, %d licences\n", with.Carried.ChainID, len(with.Carried.Worlds), len(with.Carried.Licences))
+			}
+			cmd.Printf("sha256 %x\n", sha256.Sum256(data))
 			return nil
 		},
 	}
 	cmd.Flags().StringVar(&chainID, "chain-id", "dukat-workshop-1", "the chain's name; every new genesis needs a new one")
+	cmd.Flags().BoolVar(&quickDays, "quick-days", false, "one of the Assembly's days lasts a minute, to practise votes")
+	cmd.Flags().StringVar(&carryPath, "carry", "", "the worlds and licences that \"workshop carry\" wrote on the chain before")
 	cmd.Flags().StringVar(&at, "time", "", "when the chain starts, in UTC")
 	_ = cmd.MarkFlagRequired("time")
 	return cmd
+}
+
+func carryCommand() *cobra.Command {
+	return &cobra.Command{
+		Use:   "carry",
+		Short: "Print the worlds and licences of this stopped node, for a new chain",
+		Long: "Stop the node first. Coins, stake, members and votes stay behind. Every node of a chain that stopped\n" +
+			"at the same block prints the same bytes, so the operators can compare a checksum.",
+		Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			ctx := server.GetServerContextFromCmd(cmd)
+			genesis, err := genutiltypes.AppGenesisFromFile(ctx.Config.GenesisFile())
+			if err != nil {
+				return err
+			}
+			data := filepath.Join(ctx.Config.RootDir, "data")
+			if !exists(filepath.Join(data, "application.db")) {
+				return errors.New("this home has no blocks")
+			}
+			db, err := dbm.NewDB("application", server.GetAppDBBackend(ctx.Viper), data)
+			if err != nil {
+				return fmt.Errorf("stop the node first: %w", err)
+			}
+			defer db.Close()
+			a := app.New(log.NewNopLogger(), db, true, ctx.Viper)
+			defer a.Close()
+			carried, err := a.Carry(genesis.ChainID)
+			if err != nil {
+				return err
+			}
+			out, err := json.MarshalIndent(carried, "", "  ")
+			if err != nil {
+				return err
+			}
+			cmd.Println(string(out))
+			return nil
+		},
+	}
 }

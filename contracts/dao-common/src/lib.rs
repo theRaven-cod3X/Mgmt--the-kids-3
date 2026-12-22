@@ -268,6 +268,8 @@ pub enum Action {
     ApproveCode { checksum: String },
     /// Migrate a contract whose admin is the timelock, only to approved code.
     Migrate { contract: String, code_id: u64, msg: Binary },
+    /// Start a new contract from approved code. Its admin is the timelock, and it begins without coins.
+    Instantiate { code_id: u64, label: String, msg: Binary },
     /// Call another contract (for example the book NFTs). Not the DAO's own contracts, which have their own actions;
     /// any funds count as a spend.
     Execute { contract: String, msg: Binary, funds: Vec<Coin> },
@@ -282,6 +284,8 @@ pub enum Action {
     /// Post a training task: who audits it, and how many independent trainers must reach the same result.
     PostTask { id: String, reward: Uint128, spec_hash: String, auditor: String, trainers_needed: u32 },
     CancelTask { id: String },
+    /// How much of the treasury the validators hold in all, in equal parts. It replaces the amount decided before.
+    StakeTreasury { amount: Uint128 },
 }
 
 #[cw_serde]
@@ -300,9 +304,10 @@ impl Pool {
 }
 
 impl Action {
+    /// Does it wait the seven days of a spend? Stake is not spent, but a validator who lies loses a part of it.
     pub fn is_spend(&self) -> bool {
         match self {
-            Action::Spend { .. } | Action::FundPool { .. } => true,
+            Action::Spend { .. } | Action::FundPool { .. } | Action::StakeTreasury { .. } => true,
             Action::Execute { funds, .. } => !funds.is_empty(),
             _ => false,
         }
@@ -311,7 +316,12 @@ impl Action {
     pub fn is_home_only(&self) -> bool {
         matches!(
             self,
-            Action::GrantLicence { .. } | Action::RevokeLicence { .. } | Action::FundPool { .. } | Action::PostTask { .. } | Action::CancelTask { .. }
+            Action::GrantLicence { .. }
+                | Action::RevokeLicence { .. }
+                | Action::FundPool { .. }
+                | Action::PostTask { .. }
+                | Action::CancelTask { .. }
+                | Action::StakeTreasury { .. }
         )
     }
 }

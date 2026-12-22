@@ -10,6 +10,8 @@ import (
 	dbm "github.com/cosmos/cosmos-db"
 	"github.com/spf13/cobra"
 
+	wasmcli "github.com/CosmWasm/wasmd/x/wasm/client/cli"
+
 	"github.com/cosmos/cosmos-sdk/client"
 	"github.com/cosmos/cosmos-sdk/client/config"
 	"github.com/cosmos/cosmos-sdk/server"
@@ -27,9 +29,14 @@ import (
 
 // rootCommand has no command that makes, imports or signs with a wallet key. A validator's server never
 // holds one: the owner signs elsewhere, and "broadcast" sends what is already signed.
-func rootCommand() *cobra.Command {
+// The second result removes the folder the commands work in: a running node has locked its own.
+func rootCommand() (*cobra.Command, func()) {
 	home := app.DefaultHome()
-	a := app.New(log.NewNopLogger(), dbm.NewMemDB(), true, simtestutil.NewAppOptionsWithFlagHome(home))
+	scratch, err := os.MkdirTemp("", "dukatd")
+	if err != nil {
+		panic(err)
+	}
+	a := app.New(log.NewNopLogger(), dbm.NewMemDB(), true, simtestutil.NewAppOptionsWithFlagHome(scratch))
 	base := client.Context{}.
 		WithCodec(a.Codec()).
 		WithInterfaceRegistry(a.InterfaceRegistry()).
@@ -72,6 +79,7 @@ func rootCommand() *cobra.Command {
 		authcmd.GetBroadcastCommand(),
 		version.NewVersionCommand(),
 	)
+	query.AddCommand(wasmcli.GetQueryCmd())
 
 	options := a.AutoCLI()
 	options.ClientCtx = base
@@ -87,7 +95,7 @@ func rootCommand() *cobra.Command {
 			root.RemoveCommand(c)
 		}
 	}
-	return root
+	return root, func() { _ = os.RemoveAll(scratch) }
 }
 
 func newApp(logger log.Logger, db dbm.DB, options servertypes.AppOptions) servertypes.Application {
