@@ -1417,7 +1417,8 @@ function chrome(route) {
   if (label) label.textContent = route === 'home' || route === 'pip' ? t('PIP the Bot LLM') : t('Home');
   if (route !== 'pip') {
     brand?.setAttribute('href', '#home');
-    brand?.setAttribute('aria-label', route === 'home' ? t('PIP the Bot LLM') : t('Back to Home'));
+    // The link is called what it shows, so a person who speaks to their phone can say it.
+    brand?.removeAttribute('aria-label');
   }
   if (route === 'pip') {
     brand?.removeAttribute('aria-label');

@@ -19,10 +19,23 @@ import { HEROES } from '../crossroads/heroes.js';
 import { MUSES } from '../crossroads/muses.js';
 import { SHELVES } from '../crossroads/artists.js';
 import { LISTENING } from '../public/listening.js';
+import { SITE_URL } from '../public/config.js';
 
 /** @param {string} s */
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const PIP = 'https://malign.io';
+/** A shared link's preview: the page's own title and description, with the game's picture. @param {{ title: string, description: string, file: string }} p */
+const preview = (p) => `<link rel="canonical" href="${SITE_URL}/${p.file}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PIP the Bot LLM">
+<meta property="og:title" content="${esc(p.title)}">
+<meta property="og:description" content="${esc(p.description)}">
+<meta property="og:url" content="${SITE_URL}/${p.file}">
+<meta property="og:image" content="${SITE_URL}/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pip’s little spaceship over a town at night, beside a big green Play button">
+<meta name="twitter:card" content="summary_large_image">`;
 
 /** @param {'wiki'|'forum'} page */
 function headers(page) {
@@ -128,7 +141,7 @@ ${topics ? '</nav>' : '</details>'}`;
 
 // The patrons' pages: one for each seat that has a patron, and one page with all of them.
 const withPatron = SEATS.filter((seat) => seat.patron);
-/** @param {{ title: string, description: string, body: string, crumbs?: string, script?: string }} p */
+/** @param {{ file: string, title: string, description: string, body: string, crumbs?: string, script?: string }} p */
 const patronPage = (p) => `<!doctype html>
 <html lang="en" data-theme="night">
 <head>
@@ -136,6 +149,7 @@ const patronPage = (p) => `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(p.title)}</title>
 <meta name="description" content="${esc(p.description)}">
+${preview(p)}
 <meta name="author" content="R.P.T.P">
 <meta name="theme-color" content="#1F5FA8">
 <link rel="icon" href="icons/favicon-32.png" type="image/png">
@@ -177,6 +191,7 @@ ${views('guide')}
 </html>
 `;
 const patronIndex = () => patronPage({
+  file: 'patrons.html',
   title: 'The patrons of the Senate · PIP the Bot LLM',
   description: `The patrons of the DAO's Senate: ${withPatron.length} figures of the old Greek stories, each watching over a field of human life, each with a page of its own and a letter from the Raven.`,
   body: `  <p class="p-kicker">The Senate’s 27 seats</p>
@@ -222,6 +237,7 @@ const onePatron = (seat, i) => {
   const who = seat.patron || '', pat = PATRONS[seat.key], room = ROOMS[seat.key];
   const prev = withPatron[(i + withPatron.length - 1) % withPatron.length], next = withPatron[(i + 1) % withPatron.length];
   return patronPage({
+    file: `patron-${seat.key}.html`,
     crumbs: who,
     ...(seat.key === 'music' ? { script: 'listening-gate.js' } : {}),
     title: `${who}, patron of ${seat.name} · PIP the Bot LLM`,
@@ -259,7 +275,7 @@ const onePatron = (seat, i) => {
 
 // The Senate's pages: the chamber and one page for each seat's senator. The same parts as senate-page.js draws in the
 // reader's language (public/senate.js), here in English, so the pages work with no script.
-/** @param {{ title: string, description: string, seat?: string, body: string }} p */
+/** @param {{ file: string, title: string, description: string, seat?: string, body: string }} p */
 const senatePage = (p) => `<!doctype html>
 <html lang="en" data-theme="night">
 <head>
@@ -268,6 +284,7 @@ const senatePage = (p) => `<!doctype html>
 <meta name="referrer" content="no-referrer">
 <title>${esc(p.title)}</title>
 <meta name="description" content="${esc(p.description)}">
+${preview(p)}
 <meta name="author" content="R.P.T.P">
 <meta name="theme-color" content="#1F5FA8">
 <link rel="icon" href="icons/favicon-32.png" type="image/png">
@@ -311,12 +328,14 @@ ${views('guide')}
 /** @param {import('../public/senate.js').Part[]} parts */
 const body = (parts) => parts.map((part) => `  ${toHtml(part)}`).join('\n');
 const senateIndex = () => senatePage({
+  file: 'senate.html',
   title: 'The Senate · PIP the Bot LLM',
   description: `The DAO's Senate: ${SEATS.length} seats, one for each field of human life. Each seat has a senator's page with its forum room and its place in the wiki.`,
   body: body(senateParts()),
 });
 /** @param {(typeof SEATS)[number]} seat */
 const oneSenator = (seat) => senatePage({
+  file: senatorFile(seat.key),
   seat: seat.key,
   title: `${seat.name} · Senator · PIP the Bot LLM`,
   description: `The Senate's seat for ${seat.name}: what its senator does, how to stand, and where the field talks.`,

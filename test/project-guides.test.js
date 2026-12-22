@@ -23,7 +23,7 @@ test('all project sources, topic links and article anchors work without scripts'
     assert.ok(card.includes('href="' + source + '" rel="noreferrer"'));
   }
   assert.equal(ARTICLES.find(a => a.key === 'community').repo, 'The-forum');
-  assert.doesNotMatch(html, /href="https:\/\/wiki\.|(?:src|<link [^>]+href)="https?:/);
+  assert.doesNotMatch(html, /href="https:\/\/wiki\.|(?:src|<link (?!rel="canonical")[^>]+href)="https?:/);
   for (const page of ['wiki', 'community', 'dao']) assert.ok(html.includes('href="' + page + '.html"'));
   assert.ok(html.includes('data-slow="1"') && html.includes('data-slow="0"'));
 });
