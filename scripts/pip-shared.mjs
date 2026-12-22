@@ -3,7 +3,7 @@
 //   node scripts/pip-shared.mjs --approve 12  approve it and print its line for scripts/pip-kids.json
 //   node scripts/pip-shared.mjs --erase 12    erase its words for good
 // An approved question reaches children only through a reviewed pull request: add the printed line at the end of
-// "items", run node scripts/pip-kids.mjs, and after the release node scripts/pip-faq.mjs --apply (deploy/PIP.md).
+// "items", run node scripts/pip-kids.mjs and pip-kids-words.mjs, and after the release node scripts/pip-faq.mjs --apply (deploy/PIP.md).
 // Erase it here once it is in, or if it never will be. Nothing here can reach Firebase or OpenAI.
 import path from 'node:path';
 import { existsSync } from 'node:fs';
