@@ -34,7 +34,7 @@ function label(text) {
 export function locationLabel(route) {
   /** @type {Record<string, string>} */
   const labels = {
-    practice: t('Practice'), who: t('Choose player'), new: t('New player'), human: t('New player'), pin: t('PIN'),
+    practice: t('Practice'), learn: t('How to play'), who: t('Choose player'), new: t('New player'), human: t('New player'), pin: t('PIN'),
     about: t('About'), hero: t('My hero'), friends: t('Unsung Heroes'), language: t('Language'), manual: t('The little book'),
     gallery: t('Gallery'), players: t('Your player'), credits: t('Credits'), finale: t('Credits'), settings: t('Settings'),
     leaderboard: t('Leaderboard'), howto: t('How to play'), games: t('Pip’s games'), invite: t('Invite'), inbox: t('Inbox'),
@@ -60,7 +60,7 @@ export function roadmapLink(className = '', onFollow) {
 
 /** One little picture for every place in the menu, by route or file: the same as in the menus of Pip’s other pages. */
 export const MENU_PICTURES = {
-  home: '🏠', play: '🎲', who: '🎲', games: '🎮', gallery: '🖼️', leaderboard: '🏆', howto: '🎓', players: '🧑‍🚀', new: '🧑‍🚀',
+  home: '🏠', play: '🎲', who: '🎲', games: '🎮', gallery: '🖼️', leaderboard: '🏆', howto: '🎓', learn: '🎬', players: '🧑‍🚀', new: '🧑‍🚀',
   mars: '🪐', map: '🗺️', books: '📚', shop: '🛍️', stations: '🚉', friends: '⭐', community: '💬', forum: '🗣️', wiki: '📖',
   inbox: '📬', invite: '💌', donate: '☕', dao: '🏛️', chamber: '🗳️', treasury: '💰', tokenomics: '🪙', office: '💼', codes: '🎟️', 'project-guides': '📘', 'with-pip': '👻', support: '☕', senate: '⚖️', patrons: '🖋️', wallet: '👛',
   music: '🎵', artists: '🎧', credits: '🎬', about: '🔒', raven: '🌌', roadmap: '🛤️', author: '✉️',
@@ -88,7 +88,7 @@ export function groupNavigation(nav, route, close) {
     for (const id of routes) {
       const match = id === 'music' ? 'a[href*="/music.html"]' : id === 'community' ? 'a[href^="community.html"]' : 'a[href="#' + id + '"]';
       let link = nav.querySelector(match);
-      if (!link && ['home','credits','friends','howto','stations'].includes(id)) {
+      if (!link && ['home','credits','friends','learn','stations'].includes(id)) {
         const a = document.createElement('a'); a.href = '#' + id;
         a.textContent = id === 'home' ? t('Home') : locationLabel(id);
         a.dataset.tip = a.textContent;
@@ -119,7 +119,7 @@ export function groupNavigation(nav, route, close) {
     a.append(gameBadge(game.id), label(game.title));
     games.append(a);
   }
-  const discover = section(t('Discover'), ['howto','friends','stations']);
+  const discover = section(t('Discover'), ['learn','friends','stations']);
   // Use real destinations for keyboard navigation, copied links and new tabs.
   // Never reuse the current player's URL, fragment or invitation.
   const large = store.slow();

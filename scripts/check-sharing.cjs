@@ -132,7 +132,7 @@ async function check(browser, scenario) {
     await page.goto(origin + '/seed');
     await page.evaluate(async ({ pin, session, name, privateWallet, sharing, named, cryptoReady }) => {
       const { store } = await import('./store.js'), { makePin } = await import('./security.js');
-      store.setLanguage('en'); store.markCreditsSeen(); localStorage.setItem('gol.toured', '1');
+      store.setLanguage('en'); store.markCreditsSeen(); localStorage.setItem('gol.toured', '1'); localStorage.setItem('gol.introduced', '["games","gallery","leaderboard","friends","stations"]');
       const player = store.create(name, 'ok', 'human', '25-44');
       Object.assign(player, {
         pin: await makePin(pin), session, team: 'green', wallet: privateWallet, walletCustom: true, cryptoReady,

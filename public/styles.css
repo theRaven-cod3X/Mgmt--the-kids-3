@@ -952,7 +952,7 @@ details.more { margin-top: 4px; } details.more summary { cursor: pointer; font-w
 .tour-veil { position: fixed; inset: 0; z-index: 110; background: #070927ae; touch-action: pinch-zoom; }
 .tour-veil.lit { background: transparent; }
 .tour-ring {
-  position: fixed; z-index: 111; border: 3px solid #ffdb8d; border-radius: 20px; pointer-events: none;
+  position: fixed; z-index: 111; border: 3px solid #ffdb8d; pointer-events: none;
   box-shadow: 0 0 0 9999px #070927ae, 0 0 22px 4px #fbc98455;
 }
 /* The little arrow of a pop-up: it points at what the pop-up explains. popups.js sets the side and the place. */
@@ -962,11 +962,13 @@ details.more { margin-top: 4px; } details.more summary { cursor: pointer; font-w
 .pop:not([data-side])::after { display: none; }
 button[data-tip] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } /* holding a button asks what it does */
 .tour-card {
-  position: fixed; z-index: 112; width: min(390px, calc(100vw - 20px)); border: 1px solid #ffdf9a;
-  border-radius: 22px; background: var(--paper); color: var(--ink); box-shadow: 0 14px 40px #09092670;
+  position: fixed; z-index: 112; width: min(390px, calc(100vw - 20px));
+  color: var(--pl-word); filter: drop-shadow(0 10px 18px #09092670);
 }
+.tour-card.pop::after { z-index: -1; border: 0; background: var(--pl-raise); }
 .tour-panel {
-  display: grid; gap: 12px; padding: 18px; border-radius: inherit; overflow: auto; overscroll-behavior: contain;
+  display: grid; gap: 12px; padding: 18px; overflow: auto; overscroll-behavior: contain;
+  background: var(--pl-raise); clip-path: var(--pl-steps); --pl-btn: var(--pl-press); --pl-btn-edge: inset 0 -4px 0 var(--pl-rule);
   max-height: min(var(--room, 100vh), calc(100dvh - 20px)); overflow-wrap: anywhere;
 }
 .tour-head { display: flex; align-items: center; gap: 12px; }
@@ -976,18 +978,20 @@ button[data-tip] { -webkit-touch-callout: none; -webkit-user-select: none; user-
     radial-gradient(circle at 15% 50%, #fff 1px, transparent 2px), linear-gradient(#1b1b50, #5d4d95);
 }
 .tour-pip svg { width: 78%; }
-.tour-card h2 { font-size: 1.33rem; line-height: 1.14; outline: none; }
-.tour-card p { color: var(--soft); font-size: 1.04rem; line-height: 1.42; }
-.tour-card small { margin-inline-start: auto; color: var(--soft); font-size: .91rem; font-weight: 750; white-space: nowrap; }
+.tour-head h2 { font-size: 1.33rem; line-height: 1.14; outline: none; }
+.tour-panel > p { color: var(--pl-quiet); font-size: 1.04rem; line-height: 1.42; }
+.tour-head small { margin-inline-start: auto; color: var(--pl-quiet); font-size: .91rem; font-weight: 750; white-space: nowrap; }
 .tour-track { display: flex; gap: 5px; }
-.tour-track span { flex: 1; background: var(--line); height: 5px; border-radius: 9px; }
-.tour-track .passed { background: #cb8024; }
+.tour-track span { flex: 1; background: var(--pl-well); height: 5px; }
+.tour-track .passed { background: var(--pl-hue); }
 .tour-row { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
 .tour-row .btn { flex: 1 1 auto; min-height: 46px; padding: 4px 10px; font-size: 1rem; line-height: 1.2; }
 .tour-row .btn.primary { flex-grow: 2; }
-.tour-link { font-weight: 800; color: var(--sea); text-underline-offset: .15em; }
-html.slow .tour-card p { font-size: 1.25rem; }
-html.slow .tour-card h2 { font-size: 1.5rem; }
+.tour-link { font-weight: 800; color: inherit; text-underline-offset: .15em; }
+/* The land and the picture of a part belong to the whole screens on a phone (screens.css). */
+.tour-land, .tour-part { display: none; }
+html.slow .tour-panel > p { font-size: 1.25rem; }
+html.slow .tour-head h2 { font-size: 1.5rem; }
 @media (max-height: 480px), (max-width: 364px) {
   .tour-panel { gap: 8px; padding: 12px; }
   .tour-pip { width: 36px; height: 36px; }
@@ -997,7 +1001,7 @@ html.slow .tour-card h2 { font-size: 1.5rem; }
 @media (max-height: 420px) {
   .tour-card { width: min(520px, calc(100vw - 20px)); }
   .tour-panel { gap: 5px; padding-block: 8px; }
-  .tour-card p { line-height: 1.28; }
+  .tour-panel > p { line-height: 1.28; }
   .tour-link { font-size: 1rem; }
 }
 @media (prefers-reduced-motion: no-preference) {

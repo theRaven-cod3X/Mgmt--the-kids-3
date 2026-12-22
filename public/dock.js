@@ -130,6 +130,8 @@ export function openGamesSheet({ tip, playRoute, adults, seat, opener }) {
   };
   const lifeArt = gameBadge('life');
   row(lifeArt, t('The Game of Life'), t('Draw two patterns. Will life continue?'), 'dock.play', '#' + playRoute);
+  row(part('span', 'scene-badge gs-emoji', '🎬'), t('How to play'), t('Learn the Game of Life in one minute'), 'film.play', '#learn')
+    .dataset.tip = t('Learn the Game of Life in one minute');
   /** @type {Record<string, string>} */
   const rules = { ...gameRules(), ...arcadeRules() };
   for (const game of allGames()) {

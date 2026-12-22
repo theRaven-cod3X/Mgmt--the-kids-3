@@ -27,7 +27,7 @@ export function explainerScenes() {
     { shot: 'wake', seconds: 4, title: t('Wake it up'), line: t('Watch it run on its own. Does it live, or die out? That is your first hint.') },
     { shot: 'big', seconds: 5, title: t('Draw on the bigger square, and wake it up too'), line: t('This one is 16 by 16. That is your second hint.') },
     { shot: 'meet', seconds: 3.5, title: t('The two drawings meet'), line: t('Both drawings join one 32 by 32 board, where they can meet.') },
-    { shot: 'prophecy', seconds: 4, title: t('Make your prophecy'), line: t('Life continues, or life dies out? Beep always bets the other way.') },
+    { shot: 'prophecy', seconds: 4, title: t('Make your prophecy'), line: t('Pip draws on your board too, with no more squares than you, and makes his own prophecy.') },
     { shot: 'watch', seconds: 7, title: t('Watch: the rules decide'), line: t('In the Game of Life a square lives on with two or three neighbours, and a new one is born with exactly three. From that come gliders, flowers and whole worlds.') },
     { shot: 'mosaic', seconds: 4, title: t('Your mosaic'), line: t('Right prophecy? You win. The world becomes a mosaic that stays on this device.') },
   ];

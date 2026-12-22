@@ -234,6 +234,8 @@ async function run() {
       });
       page.on('pageerror', e => errors.push(e.message));
       page.setDefaultTimeout(10000);
+      // The sections' first-visit cards have a check of their own (check-intros.cjs).
+      await page.addInitScript(() => localStorage.setItem('gol.introduced', '["games","gallery","leaderboard","friends","stations"]'));
       if (phone) { await films(page, base); await shelf(page, base); }
       else await timed(page, base);
       assert.deepEqual(errors, []);

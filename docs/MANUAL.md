@@ -396,6 +396,7 @@ Age is self-declared. A link or a view preference cannot prove age. The check cr
 - Your language choice (it is also sent with each shared game, so Pip can answer in it)
 - A local copy of your past scored games. The game shows your private results only while your profile is unlocked. The PIN guards access inside the game. Use separate operating system profiles for stronger protection of data on a shared device.
 - Your messages with Pip the Bot (the inbox), and Pip's made-up name for this device
+- Which short introductions this browser has already shown, so that each one appears once
 - Your answer to "who is your hero, and why?"
 - On Pip's sites (malign.io, .me, .tech, .shop): only three words, each after a tap: *night* or *cream* from the moon and sun button, whether the Christmas look is on, and the language chosen with the flag, so they follow you from page to page
 - On Pip's sites and in this game, after a tap on the Christmas tree button: the year and *on* or *off* (for example `2026:off`), so your Christmas choice lasts until the year ends. A tap outside the holidays (24 to 31 December) that turns it off keeps nothing
@@ -731,6 +732,7 @@ The site is one page. The part of the address after `#` chooses the view. The ba
 | `#games` | Pip's games: the one main game, the same game online, and the shelf for Pip's other games |
 | `#stations` | Pip's twelve stations: the sticker book along Pip's journey |
 | `#who` | Local faces shown only after *Choose player* or *Switch player* |
+| `#learn` | How to play: the short film in eight scenes, the steps and the rules of each of Pip's games. No board and no question |
 | `#practice` | Unsaved prediction round after the local adult check |
 | `#you` | Your nickname and colour, asked before play when either is missing |
 | `#new` | Making a player, questions 1 to 5: who, year of birth, colour, how to be remembered, nickname |
@@ -1002,6 +1004,8 @@ Every small window the game opens over a page comes from one file with no outsid
 The words live in `public/handbook.js`: every button with an icon, a name and one sentence. The tips of the top bar, the tour's cards for the bottom bar, the handbook pages of the little book and [`docs/HANDBOOK.md`](HANDBOOK.md) all read them from there. After changing a sentence run `node scripts/handbook.mjs` to write the page again; a test fails when the page is older than the game.
 
 A player's first drawing starts a four-card tour by itself (the board, the round button, the green arrow, Pip). The game remembers that on the device (`gol.toured`) and never does it twice.
+
+Pip's games, the Gallery, the Leaderboard, Unsung Heroes and the twelve stations introduce themselves the first time a visitor opens them from inside the game: what the section is for, then its main parts, with *Skip* on every card. On a phone each card is a whole screen with the section's land and a still picture of the part (`startTour` with `screen`, the look in `screens.css`); on a larger screen it points at the part itself. The game remembers which ones were shown (`gol.introduced`, on this device only). A link from outside opens the page with nothing over it, and *Help* in the menu shows the tour again.
 
 ### Turning the page
 

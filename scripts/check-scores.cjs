@@ -36,7 +36,7 @@ async function check(browser, phone) {
   await page.goto(origin + '/');
   await page.evaluate(async () => {
     const { store } = await import('./store.js');
-    store.setLanguage('en'); store.markCreditsSeen(); localStorage.setItem('gol.toured', '1'); store.save();
+    store.setLanguage('en'); store.markCreditsSeen(); localStorage.setItem('gol.toured', '1'); localStorage.setItem('gol.introduced', '["games","gallery","leaderboard","friends","stations"]'); store.save();
   });
   const before = await page.evaluate(() => JSON.stringify({ ...localStorage }));
   await page.goto(origin + '/#games');
