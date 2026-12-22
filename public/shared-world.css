@@ -81,9 +81,17 @@
   .sw-desk > .sw-frame { order: 2; } .sw-desk > .sw-key { order: 3; padding-top: 0; } .sw-desk > .bt-row { order: 4; margin-top: 0; }
 }
 @media (max-width: 799px) and (min-height: 600px) and (orientation: portrait) { .sw-steps { position: sticky; z-index: 5; bottom: calc(var(--vn-hud, 0px) + 4px); padding-block: 6px; background: var(--pl-ground, var(--marble, transparent)); } }
-/* On its side a phone shows the pieces first, beside the board. */
-@media (max-height: 480px) and (min-width: 520px) { .sw-side > * { order: 3; } .sw-side > h3 { order: 1; } .sw-side > .sw-shapes { order: 2; } .shared-world .sw-shapes .btn { min-height: 66px; padding-block: 6px; } .sw-steps .btn { scroll-margin-bottom: 100px; } }
-@media (max-height: 480px) and (min-width: 520px) { .sw-play { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; } .sw-frame { width: min(100%, calc(100dvh - 130px)); min-width: 200px; } }
+/* On its side a phone shows the board and the way on first: the week's title and the six steps come under them. */
+@media (max-height: 480px) and (min-width: 520px) {
+  .sw-title, .sw-ladder, .sw-calendar, .sw-about { order: 2; }
+  .sw-play { order: 1; grid-template-columns: auto minmax(0, 1fr); gap: 16px; }
+  .sw-frame { width: max(170px, calc(100dvh - var(--vn-top, 62px) - var(--vn-hud, 70px) - 14px)); }
+  .sw-desk { width: min-content; }
+  .sw-side { width: 100%; gap: 8px; }
+  .sw-side > * { order: 4; } .sw-side > h3 { order: 1; } .sw-side > .sw-steps { order: 2; } .sw-side > .sw-shapes { order: 3; }
+  .sw-shapes { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+  .shared-world .sw-shapes .btn { flex: 0 0 92px; min-height: 66px; padding-block: 6px; }
+}
 @media (forced-colors: active) { .sw-ladder .now i { background: Highlight; } .sw-score div { border: 1px solid; } }
 /* The garden's and the workshop's own board, under the shared world. */
 .own-board { margin: 0 auto 14px; padding-top: 22px; border-top: 2px dashed currentColor; text-align: center; }
