@@ -117,11 +117,13 @@ async function show() {
   for (const id of ['money', 'calls']) byId(id).hidden = !view.spending;
   for (const id of ['postcards', 'wallets']) byId(id).hidden = !view.directory;
   byId('contracts').hidden = !view.contracts;
+  byId('practice').hidden = true; // paintPractice shows it where a node is set
   byId('office-title').focus();
   await Promise.all([
     view.spending && spendingPanels(),
     view.directory && panel('postcards', 'Postcards', paintPostcards),
     view.directory && panel('wallets', 'Wallet directory', () => paintWallets(me.tagInfo)),
+    view.contracts && panel('practice', 'The practice chain', paintPractice),
     view.contracts && panel('contracts', 'Contracts', paintContracts),
   ]);
 }
@@ -364,6 +366,21 @@ async function paintWallets(info) {
     h('details', {}, [h('summary', { text: 'The log of tags given and taken' }), h('ul', {}, log.map((l) => h('li', { text: `${l.at.slice(0, 16).replace('T', ' ')}: ${l.action} ${l.tag} for ${l.address}${l.note ? ` (${l.note})` : ''}` })))]),
   );
 }
+/** @param {[string, string][]} rows */
+const facts = (rows) => h('dl', { class: 'facts' }, rows.map(([k, v]) =>
+  h('div', {}, [h('dt', { text: k }), h('dd', { text: v })])));
+// Keep the table relationships when rows stack. Only sighted readers need the repeated labels.
+/** @param {string} title @param {string[]} heads @param {string[][]} rows */
+const table = (title, heads, rows) => h('div', { class: 'table-wrap' }, [
+  h('table', { role: 'table', 'aria-label': title }, [
+    h('thead', { role: 'rowgroup' }, [h('tr', { role: 'row' },
+      heads.map((text) => h('th', { role: 'columnheader', scope: 'col', text })))]),
+    h('tbody', { role: 'rowgroup' }, rows.map((row) => h('tr', { role: 'row' },
+      row.map((text, i) => h('td', { role: 'cell' }, [
+        h('span', { class: 'contract-label', 'aria-hidden': 'true', text: heads[i] }), h('span', { text }),
+      ]))))),
+  ]),
+]);
 /** @param {number | null} s seconds @returns {string} */
 const when = (s) => (s === null ? '—' : new Date(s * 1000).toISOString().slice(0, 16).replace('T', ' ') + ' UTC');
 /** @typedef {{ configured: boolean, chainId: string, height: string, at: string, testnet: boolean, warnings: string[],
@@ -383,21 +400,6 @@ async function paintContracts() {
       h('details', {}, [h('summary', { text: 'Setup notes for operators' }),
         h('p', { text: 'See docs/NEUTRON.md for the deployment steps and the server settings DAO_ADDRESSES_FILE and DAO_REST_URL.' })])];
   }
-  /** @param {[string, string][]} rows */
-  const facts = (rows) => h('dl', { class: 'facts' }, rows.map(([k, v]) =>
-    h('div', {}, [h('dt', { text: k }), h('dd', { text: v })])));
-  // Keep the table relationships when rows stack. Only sighted readers need the repeated labels.
-  /** @param {string} title @param {string[]} heads @param {string[][]} rows */
-  const table = (title, heads, rows) => h('div', { class: 'table-wrap' }, [
-    h('table', { role: 'table', 'aria-label': title }, [
-      h('thead', { role: 'rowgroup' }, [h('tr', { role: 'row' },
-        heads.map((text) => h('th', { role: 'columnheader', scope: 'col', text })))]),
-      h('tbody', { role: 'rowgroup' }, rows.map((row) => h('tr', { role: 'row' },
-        row.map((text, i) => h('td', { role: 'cell' }, [
-          h('span', { class: 'contract-label', 'aria-hidden': 'true', text: heads[i] }), h('span', { text }),
-        ]))))),
-    ]),
-  ]);
   /** @param {string | null} value */
   const rate = (value) => !value?.trim() || !Number.isFinite(Number(value)) ? '—' : (Number(value) * 100).toFixed(2) + '% a year';
   const pause = c.members.pausedUntil;
@@ -445,6 +447,55 @@ async function paintContracts() {
       Object.entries(c.addresses).map(([n, addr]) => [n, addr, c.contracts[n]?.codeId || '—', c.contracts[n]?.admin || 'None listed']))]),
   ];
 }
+/** @typedef {{ configured: boolean, answers: boolean, started: boolean, chainId: string, height: string, at: string, blockAge: number, warnings: string[],
+ *   network: { working: number, isNetwork: boolean, peers: number }, supply: string, gasPrice: string,
+ *   treasury: { balance: string, staked: string, spent: string | null, ceiling: string | null },
+ *   reserve: { balance: string, owed: string }, training: { balance: string, promised: string },
+ *   validators: { name: string, operator: string, stake: string, working: boolean, jailed: boolean, licensedUntil: number | null }[],
+ *   assembly: { members: number | null, quickDays: boolean, more: boolean, proposals: { id: number | null, title: string | null, kind: string | null, status: string | null, yes: number | null, no: number | null, abstain: number | null, closes: number | null }[] },
+ *   timelock: { more: boolean, waiting: { proposalId: number | null, readyAt: number | null }[] } }} Practice */
+async function paintPractice() {
+  const c = /** @type {Practice} */ (/** @type {unknown} */ (await call('GET', '/office/practice')));
+  byId('practice').hidden = !c.configured;
+  if (!c.configured) return [];
+  const head = h('h2', { text: 'The practice chain' });
+  const again = h('p', { class: 'office-row' }, [h('button', { type: 'button', class: 'btn', text: 'Look again', onclick: () => panel('practice', 'The practice chain', paintPractice) })]);
+  if (!c.answers) {
+    return [head, h('div', { class: 'office-note bad', role: 'status' }, [h('strong', { text: 'The chain does not answer' }),
+      h('p', { text: 'It is stopped, or it runs somewhere else. On a laptop, “dukat-laptop status” says which. On the server, “bash deploy/dukat-node.sh status”.' })]), again];
+  }
+  if (!c.started) return [head, h('p', { text: c.chainId + ' has no blocks yet.' }), again];
+  return [head,
+    h('div', { class: 'contract-snapshot' }, [
+      h('strong', { text: 'Test coins · Read-only' }),
+      h('p', { text: c.chainId + ' · Block ' + c.height }),
+      h('time', { datetime: c.at, text: c.at.slice(0, 19).replace('T', ' ') + ' UTC' }),
+    ]),
+    h('p', { class: 'soft', text: 'These coins are worth nothing. This page cannot send, stake or vote: that happens in your own wallet.' }),
+    c.warnings.length ? h('div', { class: 'office-note bad', role: 'status' }, [
+      h('strong', { text: c.warnings.length === 1 ? 'One warning' : c.warnings.length + ' warnings' }),
+      h('ul', {}, c.warnings.map((w) => h('li', { text: w }))),
+    ]) : h('p', { class: 'office-note', text: 'The chain is making blocks. No warnings.' }),
+    h('h3', { text: 'Coins' }),
+    facts([['Supply', dkt(c.supply)], ['Treasury', dkt(c.treasury.balance)], ['Staked by the treasury', dkt(c.treasury.staked)],
+      ['Spent this year', dkt(c.treasury.spent) + ' of at most ' + dkt(c.treasury.ceiling)], ['Validators’ reserve', dkt(c.reserve.balance)],
+      ['Owed to validators', dkt(c.reserve.owed)], ['Training pool', dkt(c.training.balance) + ', ' + dkt(c.training.promised) + ' promised'],
+      ['Fee for a million gas', dkt(c.gasPrice)]]),
+    h('h3', { text: 'Validators' }),
+    h('p', { class: 'soft', text: c.network.isNetwork ? `${c.network.working} at work, ${c.network.peers} other nodes connected.`
+      : `${c.network.working} at work. Below four this is a workshop: one failure stops the chain.` }),
+    table('Validators', ['Name', 'Stake', 'State', 'Licence until'], c.validators.map((v) => [v.name || '—', dkt(v.stake),
+      v.jailed ? 'Jailed' : v.working ? 'At work' : 'Waiting', v.licensedUntil === null ? 'None' : when(v.licensedUntil)])),
+    h('h3', { text: 'Assembly' }),
+    facts([['Members', String(c.assembly.members ?? '—')], ['One day of a vote lasts', c.assembly.quickDays ? 'One minute, for practice' : 'A day']]),
+    ...(c.assembly.more || c.timelock.more ? [h('p', { class: 'office-note', text: 'Partial list. More proposals may exist.' })] : []),
+    c.assembly.proposals.length ? table('Proposals, up to 10', ['ID', 'Title', 'Status', 'Votes', 'Closes'], c.assembly.proposals.map((p) =>
+      [String(p.id ?? '—'), p.title || '—', p.status || '—', p.yes === null ? '—' : `${p.yes} yes, ${p.no} no, ${p.abstain} abstained`, when(p.closes)]))
+      : h('p', { text: 'No proposals yet.' }),
+    ...(c.timelock.waiting.length ? [table('Waiting to be carried out', ['Proposal', 'Ready at'], c.timelock.waiting.map((q) => [String(q.proposalId ?? '—'), when(q.readyAt)]))] : []),
+    again,
+  ];
+}
 async function download() {
   const data = await call('GET', '/office/export');
   const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })), download: `violent-night-meta-${new Date().toISOString().slice(0, 10)}.json` });
@@ -481,6 +532,6 @@ const currentVisit = adultVisit(byId('office-adult'), (signal) => {
   byId('access').hidden = false;
   byId('signin').hidden = true;
   byId('desk').hidden = true;
-  for (const id of ['me', 'summary', 'money', 'calls', 'postcards', 'wallets']) byId(id).replaceChildren();
+  for (const id of ['me', 'summary', 'money', 'calls', 'practice', 'contracts', 'postcards', 'wallets']) byId(id).replaceChildren();
   note('');
 });

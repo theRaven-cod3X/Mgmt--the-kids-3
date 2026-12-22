@@ -1,6 +1,6 @@
 # Gap analysis: where we are, where we must be
 
-*Last updated: 15 December 2026, afternoon (after the ToPublish work). Paths in backticks are paths in theRaven-cod3X/mgmt--the-kids-3. Open worries are tracked in [future-project-x/README.md](../future-project-x/README.md); this file arranges them by area and milestone.*
+*Last updated: 15 December 2026, afternoon (after the ToPublish work); the app-chain rows on 22 December. Paths in backticks are paths in theRaven-cod3X/mgmt--the-kids-3. Open worries are tracked in [future-project-x/README.md](../future-project-x/README.md); this file arranges them by area and milestone.*
 
 ## The milestones
 
@@ -48,7 +48,9 @@
 | Signed-books ledger location | Writable by the game's user | Root-only folder, backed up, with a lock | Agents | P1 (before the first signed copy) | proposed |
 | Chain anchoring live | Written and unit-tested, off | Seven days of fingerprints on the Hub | Founder (ATOM), agents | P1 | blocked |
 | Android app | The Android workflow checks the app label and original package ID | Verify the signed build on a phone and the PIP the Bot LLM listing in Play Console | Agents, Founder (signing key) | P2 | proposed (`.github/workflows/android.yml`) |
-| The app-chain, contracts, randomness for lots | Model and tests only | Testnet with four validators; a public randomness design | Agents, four volunteer operators | P2 | proposed |
+| The app-chain and its contracts | The node program (`tools/dukat-chain`) runs a workshop with test coins and one validator, contracts included; the four-machine rehearsal is written; the back office shows its health (`DUKAT_RPC_URL`) | A network of four operators on four machines; an outside audit | Agents, four volunteer operators | P2 | verified (workshop, 22 December: `docs/FIRST-VALIDATOR.md`); proposed (network) |
+| Shared worlds on the app-chain | The chain can record a world, but the game sends it none: `server/chain.js` speaks REST, which the node keeps off | Shared worlds recorded on the workshop first, with test coins | Agents | P2 | proposed |
+| Randomness for lots | Model and tests only | A public randomness design | Agents | P2 | proposed |
 | The DAO's own contract as admin | Founder's key is admin | cw3-style contract ready before the handover | Agents | P3 | proposed |
 
 ## Operations

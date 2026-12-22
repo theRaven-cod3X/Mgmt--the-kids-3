@@ -96,6 +96,7 @@ The program runs CosmWasm contracts (`wasmd` 0.80.0). Four from [contracts/](../
 - Contracts can send coins, call each other and ask whether this chain has a world. Only the timelock speaks to the chain itself. Messages to other chains, and staking from a contract, are refused.
 - The compiled contracts are in `app/wasm`. `./contracts.sh` makes them again from the source, and the **Chain** workflow compares every byte.
 - `workshop genesis --quick-days` makes one of the Charter's days last a minute, so a whole vote takes about 40 minutes. The contracts refuse that on any chain that is not a workshop. The licences' dates and the validators' pay keep real time.
+- `workshop genesis --member ADDRESS` adds one more first member, who runs no validator, begins with 100 test dukáty and can vote at once. Repeat it for up to 50. So one person can try a vote with several wallets, and a member's initiative once ten of them endorse it. The coins come out of the treasury's part.
 
 ```sh
 dukatd query wasm list-contract-by-code 2                                   # 1 members, 2 Assembly, 3 timelock, 4 juries

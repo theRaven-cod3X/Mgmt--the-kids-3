@@ -219,6 +219,51 @@ func TestWorkshopGenesisIsTheSameForEveryone(t *testing.T) {
 	require.ErrorContains(t, err, "dukat-workshop-")
 }
 
+func TestAWorkshopBeginsWithMoreMembers(t *testing.T) {
+	a := New(log.NewNopLogger(), dbm.NewMemDB(), true, simtestutil.EmptyAppOptions{})
+	card := Identity{Name: "one", Operator: sdk.AccAddress(make([]byte, 20)).String(), Signer: base64.StdEncoding.EncodeToString(make([]byte, 32))}
+	who := account(secp256k1.GenPrivKey())
+	cosmos, err := sdk.Bech32ifyAddressBytes("cosmos", who)
+	require.NoError(t, err)
+	begin := func(members ...string) (*banktypes.GenesisState, error) {
+		g, err := a.WorkshopGenesis("dukat-workshop-1", start, []Identity{card}, Start{Members: members})
+		if err != nil {
+			return nil, err
+		}
+		var state map[string]json.RawMessage
+		require.NoError(t, json.Unmarshal(g.AppState, &state))
+		var bank banktypes.GenesisState
+		a.codec.MustUnmarshalJSON(state[banktypes.ModuleName], &bank)
+		return &bank, nil
+	}
+	of := func(g *banktypes.GenesisState, address string) int64 {
+		for _, b := range g.Balances {
+			if b.Address == address {
+				return b.Coins.AmountOf(dukat.Denom).Int64()
+			}
+		}
+		return 0
+	}
+	treasury := authtypes.NewModuleAddress(dukat.TreasuryName).String()
+	alone, err := begin()
+	require.NoError(t, err)
+	more, err := begin(cosmos, account(secp256k1.GenPrivKey()).String())
+	require.NoError(t, err)
+	require.Equal(t, int64(pocket), of(more, who.String()))
+	require.Equal(t, of(alone, treasury)-2*pocket, of(more, treasury), "their coins come out of the treasury")
+	require.Equal(t, alone.Supply, more.Supply)
+
+	for name, members := range map[string][]string{
+		"twice":       {cosmos, who.String()},
+		"operator":    {card.Operator},
+		"other chain": {"osmo1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"},
+		"too many":    make([]string, maxMembers+1),
+	} {
+		_, err := begin(members...)
+		require.Error(t, err, name)
+	}
+}
+
 func TestSupplyMatchesTheTokenomics(t *testing.T) {
 	c := newChain(t, 1, nil)
 	require.Equal(t, "11666667000000", c.Bank.GetSupply(c.ctx(), dukat.Denom).Amount.String())

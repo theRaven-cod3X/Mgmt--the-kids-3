@@ -43,6 +43,9 @@ async function missingOn(browser, code, dir, file, width, height) {
 }
 
 (async () => {
+  // Names stay as they are in every language: the project's own, and the musicians' on the maker's shelves.
+  const { shelved } = await import('../crossroads/artists.js');
+  const names = new Set(['Raven', ...shelved().map((artist) => artist.name)]);
   const browser = await chromium.launch();
   /** @type {Record<string, string[]>} */
   const found = {};
@@ -52,7 +55,7 @@ async function missingOn(browser, code, dir, file, width, height) {
       const seen = new Set();
       for (const [w, h] of [[1280, 900], [375, 740]]) {
         const { missing, errors } = await missingOn(browser, code, dir, file, w, h);
-        missing.forEach((m) => seen.add(m));
+        missing.filter((m) => !names.has(m)).forEach((m) => seen.add(m));
         for (const e of errors) { problems++; if (!json) console.log(`${code} ${dir}/${file} ${w}: error ${e}`); }
       }
       found[`${dir}/${file}`] = [...new Set([...(found[`${dir}/${file}`] || []), ...seen])];

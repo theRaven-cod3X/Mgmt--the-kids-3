@@ -110,6 +110,7 @@ func identityCommand() *cobra.Command {
 
 func genesisCommand(a *app.App) *cobra.Command {
 	var chainID, at, carryPath string
+	var extra []string
 	var quickDays bool
 	cmd := &cobra.Command{
 		Use:   "genesis CARD.json...",
@@ -118,6 +119,8 @@ func genesisCommand(a *app.App) *cobra.Command {
 			"The coins in it are test coins. They are worth nothing.\n" +
 			"The operators are the first members of the Assembly, and the first card is the Founder's. With --carry the\n" +
 			"members and the Founder come from the chain before, and every operator must be one of them.\n" +
+			"Each --member adds one more, who runs no validator, begins with 100 test dukáty and can vote at once.\n" +
+			"With --carry a --member has to be one of the members that move, and only gets the test dukáty.\n" +
 			"If the cards have addresses, this node will also speak to those validators, and to nobody else.",
 		Args: cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -137,7 +140,7 @@ func genesisCommand(a *app.App) *cobra.Command {
 				}
 				cards = append(cards, card)
 			}
-			var with app.Start
+			with := app.Start{Members: extra}
 			if carryPath != "" {
 				data, err := os.ReadFile(carryPath)
 				if err != nil {
@@ -147,9 +150,12 @@ func genesisCommand(a *app.App) *cobra.Command {
 					return fmt.Errorf("%s was not written by \"workshop carry\"", carryPath)
 				}
 			}
-			var members []string
+			var named, members []string
 			for _, c := range cards {
-				who, err := app.Operator(c.Operator)
+				named = append(named, c.Operator)
+			}
+			for _, m := range append(named, extra...) {
+				who, err := app.Operator(m)
 				if err != nil {
 					return err
 				}
@@ -183,7 +189,7 @@ func genesisCommand(a *app.App) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			cmd.Printf("%s\nvalidators %d\n", chainID, len(cards))
+			cmd.Printf("%s\nvalidators %d\nmembers %d\n", chainID, len(cards), len(members))
 			if with.Carried != nil {
 				cmd.Printf("carried from %s: %d worlds, %d licences\n", with.Carried.ChainID, len(with.Carried.Worlds), len(with.Carried.Licences))
 				if moved != nil {
@@ -197,6 +203,7 @@ func genesisCommand(a *app.App) *cobra.Command {
 	cmd.Flags().StringVar(&chainID, "chain-id", "dukat-workshop-1", "the chain's name; every new genesis needs a new one")
 	cmd.Flags().BoolVar(&quickDays, "quick-days", false, "one of the Assembly's days lasts a minute, to practise votes")
 	cmd.Flags().StringVar(&carryPath, "carry", "", "what \"workshop carry\" wrote on the chain before")
+	cmd.Flags().StringSliceVar(&extra, "member", nil, "the public address of one more first member with 100 test dukáty; repeat it for more")
 	cmd.Flags().StringVar(&at, "time", "", "when the chain starts, in UTC")
 	_ = cmd.MarkFlagRequired("time")
 	return cmd
