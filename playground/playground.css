@@ -258,6 +258,19 @@ h1 { font-size: clamp(28px, 7vw, 40px); }
 .pip-questions details { border-top: 1px solid var(--line); }
 .pip-questions summary { padding-block: 12px; min-height: 48px; font-weight: 800; cursor: pointer; }
 .pip-questions summary:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
+/* 300 answers in ten topics. Each topic opens to its own questions; everything is plain HTML and works with scripts off. */
+.pip-pick { margin-block-start: 18px; font-weight: 800; }
+.pip-shelf { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 10px; }
+.pip-questions .pip-topic { border: 2px solid var(--line); border-radius: 16px; background: var(--card); padding-inline: 14px; min-width: 0; }
+.pip-topic[open] { grid-column: 1 / -1; }
+.pip-topic > summary { display: flex; align-items: center; gap: .6em; min-height: 60px; font-size: 1.12em; list-style: none; }
+.pip-topic > summary::-webkit-details-marker { display: none; }
+.pip-topic > summary > span:first-child { font-size: 1.5em; line-height: 1; }
+.pip-topic > summary::after { content: ""; flex: none; margin-inline: auto 4px; width: 9px; height: 9px; border: solid currentColor; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.pip-topic[open] > summary::after { transform: rotate(225deg); }
+.pip-topic h3 { margin: 14px 0 4px; font-size: 1.05em; color: var(--soft); }
+.pip-subs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 0 28px; margin-block-end: 14px; }
+.pip-subs > section { min-width: 0; }
 .talk-rooms { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%,260px), 1fr)); gap: 18px; }
 .talk-room { padding: 16px; border: 2px solid var(--line); border-radius: 18px; background: var(--tile); box-shadow: 0 3px 0 var(--line); }
 .talk-room h2 { margin: 0; font-size: 22px; }

@@ -21,8 +21,8 @@ export const PURSES = /** @type {const} */ (['voice', 'guardian']);
 // What each purse pays for. Money is counted in nano-dollars (a billionth of a US dollar), so every sum is exact.
 export const NANO = 1_000_000_000;
 // Provider limits are in USD. At up to €1.25 per USD including fees, these are
-// at most €20 for voice and €50 overall. Review rates and model prices separately.
-export const VOICE_CAP_USD = 16;
+// at most €25 for voice and €50 overall. Review rates and model prices separately.
+export const VOICE_CAP_USD = 20;
 export const MONTHLY_CAP_USD = 40;
 export const DEFAULT_CAPS = Object.freeze({ voice: VOICE_CAP_USD, guardian: 10 });
 // An NFT request the owner's chain has not minted within a year is erased: the wallet asks again if it still wants one.
@@ -43,6 +43,7 @@ export const PRICES_CHECKED = '2026-12-15';
 /** @type {Readonly<Record<string, Price>>} */
 export const PRICES = Object.freeze({
   'gpt-6-luna': { in: 0.10, out: 0.50 },
+  'gpt-6.2-sol': { in: 2, out: 10 }, // checked on 22 December 2026
   'gpt-5.6-luna': { in: 0.20, out: 1.20 },
   'gpt-5.4-mini': { in: 0.75, out: 4.50 },
   'gpt-5.4-nano': { in: 0.20, out: 1.25 },

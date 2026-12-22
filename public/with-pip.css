@@ -1,0 +1,73 @@
+/* Ask Pip together: Pip speaks at the top, the shelves of ready questions below. The land and its colours: lands.css. */
+.with-pip { min-height: 100dvh; padding: 12px clamp(14px, 4vw, 40px) calc(40px + env(safe-area-inset-bottom)); }
+.with-pip > :is(main, .wp-nav) { max-width: 62rem; margin-inline: auto; }
+.wp-nav { display: flex; flex-wrap: wrap; gap: 4px 20px; justify-content: space-between; }
+.wp-nav a { min-height: 46px; display: inline-flex; align-items: center; color: var(--pl-word); font-weight: 800; text-underline-offset: .22em; }
+.with-pip :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+/* The stepped edge would cut an outer ring, so there the ring sits inside. */
+.with-pip :is(.wp-go, .wp-ask :is(button, textarea, select), .wp-chip, .wp-shelf):focus-visible { outline-offset: -6px; }
+.with-pip h1 { font-size: clamp(2.5rem, 11vw, 4.6rem); line-height: 1; text-wrap: balance; }
+.wp-small { font-size: .92rem; color: var(--pl-quiet); }
+.with-pip main a { color: var(--pl-hue); font-weight: 750; }
+
+.wp-door { display: grid; grid-template-columns: minmax(0, 1fr); padding-block-start: 10px; justify-items: center; gap: 14px; text-align: center; }
+.wp-door[hidden] { display: none; }
+.wp-door p { max-width: 36ch; margin: 0; }
+.wp-door .wp-pip { width: min(56vw, 300px); height: auto; margin-block-start: calc(-24 * var(--pl-sq) - 40px); }
+.wp-go, .wp-ask button {
+  min-height: 56px; padding: 10px 24px; border: 0; clip-path: var(--pl-steps); background: var(--pl-go); color: var(--pl-deep);
+  font: 700 1.1rem/1.2 'Fredoka', 'Nunito', sans-serif; cursor: pointer; box-shadow: inset 0 -5px 0 var(--pl-go-edge);
+}
+:is(.wp-go, .wp-ask button):active { transform: translateY(3px); box-shadow: inset 0 -2px 0 var(--pl-go-edge); }
+.wp-ask button:disabled { opacity: .6; cursor: default; }
+
+/* Pip and his speech bubble */
+.wp-says { display: grid; grid-template-columns: minmax(84px, 24%) minmax(0, 1fr); align-items: center; gap: 8px 18px; margin-block: 8px 22px; scroll-margin-top: 12px; }
+.wp-says > img { width: 100%; max-width: 230px; height: auto; justify-self: center; }
+.wp-bubble { position: relative; padding: clamp(16px, 3.6vw, 28px); background: #FFF6E6; color: #35173F; min-width: 0; }
+.wp-bubble::before { content: ""; position: absolute; inset-inline-start: -14px; top: calc(50% - 13px); border: solid transparent; border-width: 13px 15px 13px 0; border-inline-end-color: #FFF6E6; }
+.wp-bubble:dir(rtl)::before { transform: scaleX(-1); }
+.wp-asked { margin: 0 0 6px; font-weight: 800; color: #8A2F5C; }
+.wp-asked:empty { display: none; }
+.wp-reply { margin: 0; font-size: clamp(1.18rem, 3.6vw, 1.6rem); line-height: 1.42; font-weight: 650; text-wrap: pretty; }
+.wp-new { margin: 10px 0 0; font-size: .88rem; color: #634A62; }
+.wp-after { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
+.wp-after:empty { display: none; }
+.wp-chip { min-height: 46px; padding: 6px 16px; border: 0; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); font: 750 1rem/1.2 'Nunito', sans-serif; cursor: pointer; }
+.wp-chip.wp-share { background: var(--pl-go); color: var(--pl-deep); }
+.wp-share-note { flex-basis: 100%; margin: 0; }
+
+.wp-ask { display: grid; gap: 10px; margin-block-end: 26px; padding: 16px; border: 0; clip-path: var(--pl-steps); background: var(--pl-raise); }
+.wp-ask label { font-weight: 800; }
+.wp-ask textarea { width: 100%; min-height: 60px; max-height: 40dvh; field-sizing: content; resize: vertical; padding: 14px 16px; border: 0; clip-path: var(--pl-steps); background: #FFF6E6; color: #35173F; font: 650 1.15rem/1.35 'Nunito', sans-serif; }
+.wp-ask p { margin: 0; }
+.wp-row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between; }
+.wp-row select { min-height: 48px; max-width: 100%; padding: 4px 12px; border: 0; clip-path: var(--pl-steps); background: var(--pl-press); color: var(--pl-word); font: inherit; }
+
+/* The shelves */
+.wp-shelves { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr)); gap: 12px; }
+.wp-shelf { display: grid; align-content: center; justify-items: center; gap: 6px; min-height: 118px; padding: 12px 8px; border: 0; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); font: 650 1.08rem/1.15 'Fredoka', 'Nunito', sans-serif; text-wrap: balance; cursor: pointer; }
+.wp-shelf span { font-size: 2.3rem; line-height: 1; }
+.wp-shelf[aria-expanded="true"] { background: var(--pl-here); color: var(--pl-deep); }
+.wp-open { margin-block: 22px 0; scroll-margin-top: 12px; }
+.wp-open h2 { font-size: clamp(1.7rem, 6vw, 2.4rem); }
+.wp-open h3 { margin: 20px 0 4px; font-size: 1.05rem; color: var(--pl-quiet); }
+.wp-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 0 28px; }
+.wp-list button { width: 100%; min-height: 52px; padding: 10px 4px; border: 0; border-block-end: 1px solid var(--pl-rule); background: none; color: var(--pl-word); font: 750 1.05rem/1.3 'Nunito', sans-serif; text-align: start; cursor: pointer; }
+@media (hover: hover) { .wp-list button:hover, .wp-chip:not(.wp-share):hover { color: var(--pl-hue); } .wp-shelf:not([aria-expanded="true"]):hover { background: var(--pl-press); } }
+
+@media (min-width: 56rem) { .wp-shelves { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 30rem) {
+  .wp-says { grid-template-columns: minmax(0, 1fr); }
+  .wp-says > img { width: 46%; margin-block-end: -6px; }
+  .wp-bubble::before { inset-inline-start: calc(50% - 13px); top: -14px; border-width: 0 13px 15px; border-color: transparent transparent #FFF6E6; }
+  .wp-shelves { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wp-door > * { animation: wp-rise .6s both cubic-bezier(.2, .8, .3, 1); }
+  .wp-door > :nth-child(2) { animation-delay: .1s; } .wp-door > :nth-child(3) { animation-delay: .18s; } .wp-door > :nth-child(n+4) { animation-delay: .26s; }
+  .wp-says.wp-thinks > img { animation: wp-bob 1.1s infinite ease-in-out; }
+  @keyframes wp-rise { from { opacity: 0; transform: translateY(22px); } }
+  @keyframes wp-bob { 50% { transform: translateY(-9px) rotate(2deg); } }
+}
+@media (forced-colors: active) { .wp-bubble, .wp-shelf, .wp-chip { border: 2px solid CanvasText; } }

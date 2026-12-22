@@ -114,7 +114,7 @@ export const words = {
  "{range} left this month": "{range} ang natitira ngayong buwan",
  "Resting until tomorrow (UTC)": "Magpapahinga ako hanggang bukas (UTC)",
  "Resting until next month (UTC)": "Magpapahinga ako hanggang sa susunod na buwan (UTC)",
- "OpenAI bills in USD. The €20 voice and €50 total targets assume at most €1.25 per dollar including fees.": "USD ang singil ng OpenAI. Ang target na €20 para sa boses at €50 sa kabuuan ay batay sa halagang hanggang €1.25 bawat dolyar kasama ang mga bayarin.",
+ "OpenAI bills in USD. The €25 voice and €50 total targets assume at most €1.25 per dollar including fees.": "USD ang singil ng OpenAI. Ang target na €25 para sa boses at €50 sa kabuuan ay batay sa halagang hanggang €1.25 bawat dolyar kasama ang mga bayarin.",
  "The founder can use part of that share for hosting and live answers. More support can keep the shared service running within its limits.": "Maaaring gamitin ng tagapagtatag ang bahagi ng hatian niya para sa hosting at mga agarang sagot. Makakatulong ang dagdag na suporta para magpatuloy ang serbisyong para sa lahat sa loob ng mga limitasyon.",
  "Optional gifts": "Kusang-loob na mga regalo",
  "Banks may show your legal name. Crypto transfers are public and permanent.": "Maaaring ipakita ng bangko ang legal mong pangalan. Pampubliko at permanente ang mga paglipat ng crypto.",

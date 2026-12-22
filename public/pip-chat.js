@@ -1,6 +1,8 @@
 // The only shared memory is this public set of prepared questions and answers. Its IDs cross
 // the chat boundary, never instructions, document paths or text chosen by the model.
+import { clean, closest, words } from './faq-match.js';
 import { inEveryLanguage } from './spoken.js';
+export { SIMILAR_WORDS_MAX } from './faq-match.js';
 
 export const PIP_FAQ = Object.freeze([
   { id: 'name', question: 'What’s your name?', answer: 'I’m Pip the Bot, an AI from Mars. I’m on my way to Earth!', next: 'beep' },
@@ -20,10 +22,6 @@ export const PIP_FAQ = Object.freeze([
 
 /** @param {unknown} id */
 export const pipTopic = (id) => PIP_FAQ.find((topic) => topic.id === id);
-
-/** @param {string} line */
-const clean = line => line.normalize('NFKC').replace(/\p{C}/gu, ' ').toLowerCase().trim().replace(/['’]/gu, '')
-  .replace(/^[¿¡]+|[;?!？！.。؟]+$/gu, '').trim().replace(/\s+/gu, ' ');
 
 // Match a whole reviewed question, including a translated question pasted into
 // another language. Never interpret a keyword in a longer message as consent.
@@ -53,41 +51,14 @@ export function preparedQuestion(text, translate) {
     (translate && PIP_FAQ.find(({ question }) => clean(translate(question)) === key));
 }
 
-// A free, local look-alike check before anything can reach a paid model. It
-// compares only the meaningful words of a short message with the reviewed
-// questions. Every extra word lowers the score, so a longer request with a
-// second topic, a personal detail or a plea for help goes on to the live path.
-const FILLER = new Set(('a an and are about can could do does for how i im in is it me my of on or please pip the ' +
-  'tell to what whats where who whos why you your yours would').split(' '));
-/** @param {string} line */
-const words = line => new Set(clean(line).replace(/[^\p{L}\p{N}\s]/gu, ' ').split(' ')
-  .filter(w => w && !FILLER.has(w)).map(w => w.length > 3 ? w.replace(/s$/u, '') : w));
-/** @type {[Set<string>, typeof PIP_FAQ[number]][]} */
+// A free, local look-alike check before anything can reach a paid model (faq-match.js).
+/** @type {[Set<string>, string][]} */
 const shapes = [];
-for (const [key, topic] of questions) { const set = words(key); if (set.size) shapes.push([set, topic]); }
-export const SIMILAR_WORDS_MAX = 6;
-export const SIMILAR_SCORE_MIN = 0.75;
+for (const [key, topic] of questions) { const set = words(key); if (set.size) shapes.push([set, topic.id]); }
 
 /** The closest reviewed question when one alone is close enough, else undefined.
  * @param {string} text @returns {typeof PIP_FAQ[number] | undefined} */
-export function similarQuestion(text) {
-  if (typeof text !== 'string' || text.length > 120) return;
-  const mine = words(text);
-  // "Help" alone may be a plea rather than an offer, so it never matches by itself.
-  if (!mine.size || mine.size > SIMILAR_WORDS_MAX || (mine.size === 1 && mine.has('help'))) return;
-  /** @type {Map<string, number>} */
-  const best = new Map();
-  for (const [set, topic] of shapes) {
-    let shared = 0;
-    for (const w of mine) if (set.has(w)) shared++;
-    const score = shared / (mine.size + set.size - shared);
-    if (score > (best.get(topic.id) ?? 0)) best.set(topic.id, score);
-  }
-  const ranked = [...best].sort((a, b) => b[1] - a[1]);
-  const [first, second] = ranked;
-  if (!first || first[1] < SIMILAR_SCORE_MIN || (second && second[1] >= first[1])) return;
-  return pipTopic(first[0]);
-}
+export const similarQuestion = text => pipTopic(closest(text, shapes));
 
 // Pip's own words in the chat, for when ChatGPT is off, busy or out of reach. A few topics, matched by keywords.
 // Keys are English sentences, translated like the rest of the game.

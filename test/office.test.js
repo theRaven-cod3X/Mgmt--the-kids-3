@@ -62,7 +62,7 @@ test('prices: known models, dated names, OPENAI_PRICES, and the worst case cover
   assert.ok(m.bodyBytes < 200, 'a picture is counted as a picture, not as its bytes');
 });
 
-test('the purse never runs over: $16 a month for Pip’s voice, a day’s share at most, real costs afterwards', () => {
+test('the purse never runs over: $20 a month for Pip’s voice, a day’s share at most, real costs afterwards', () => {
   const { clock, now } = at('2026-12-15T12:00:00Z');
   const office = createOffice({ dbPath: ':memory:', now, caps: { voice: 0.01, guardian: 10 } }); // one cent, to run it dry quickly
   const call = { model: 'gpt-6-luna', bodyBytes: 3000, maxOutput: 800, purpose: 'chat', audience: 'adults' };
@@ -220,7 +220,7 @@ test('the back office: the owner’s MetaMask signs in; funders see money only; 
     assert.deepEqual(me.body.tags, ['founder']);
     const money = await t.call('GET', '/office/money', undefined, token);
     assert.deepEqual(money.body.combined, { cap: 40 * NANO, spent: 0, held: 0, left: 40 * NANO });
-    assert.equal(money.body.purses.find((p) => p.purse === 'voice').cap, 16 * NANO);
+    assert.equal(money.body.purses.find((p) => p.purse === 'voice').cap, 20 * NANO);
     assert.equal(money.body.purses.find((p) => p.purse === 'guardian').cap, 10 * NANO);
     // A stranger's wallet has no place yet.
     assert.equal((await t.signIn(stranger)).status, 403);

@@ -30,9 +30,29 @@ Pip is not a language model of his own yet. In the game's chat, ChatGPT speaks f
 - **He says he is an AI.** The chat panel says so before anyone writes (*Pip speaks through ChatGPT for now…*), Pip says it in his first answer, and whenever he is asked (the AI Act, Art. 50).
 - **No advice.** No medical, mental-health, legal or financial advice; never a doctor or a therapist. To someone in distress he answers gently and points to a person they trust, 112, or a local crisis line.
 - **The second check.** Every reply Pip writes, in the chat and after a game, is read once more before anyone sees it: a separate ChatGPT call, as a reviewer, answers in strict JSON (`{"safe", "correct", "reason"}`) whether it is right about the game and safe for a child to read. OpenAI's moderation still reads the player's words and Pip's. Without two yeses, or if the check fails or takes longer than 8 seconds, a fixed safe line goes out instead (`PIP_RETHINK` in `public/pip-chat.js`); after a game, the browser keeps Pip's built-in lines.
-- **Costs.** Prepared questions use no model calls. Pip’s voice, review and optional question planner share at most USD 16 per UTC month with the other voice calls. The guardian defaults to USD 10. All requests made through `server/openai.js` share a USD 40 UTC monthly ceiling, including reservations. The ledger in `server/office.js` reserves estimated maximum cost before a call, settles reported usage and keeps the reservation as spent on timeouts. Unknown prices block calls. Verify current prices, daily limits and [operator settings](../deploy/PIP.md#bound-spending-and-verify) before use.
+- **Costs.** Prepared questions use no model calls. Pip’s voice, review and optional question planner share at most USD 20 per UTC month with the other voice calls. The guardian defaults to USD 10. All requests made through `server/openai.js` share a USD 40 UTC monthly ceiling, including reservations. The ledger in `server/office.js` reserves estimated maximum cost before a call, settles reported usage and keeps the reservation as spent on timeouts. Unknown prices block calls. Verify current prices, daily limits and [operator settings](../deploy/PIP.md#bound-spending-and-verify) before use.
 - **When the pool rests**, the wallet offer closes. If a live turn reaches the spending limit, Pip names the day his voice can return once per pause. He might say *“My ChatGPT voice is off duty until {date}. My prepared answers are wide awake!”* Prepared questions stay free. A retry checks the service again without submitting what the player asked during the pause.
 - **Settings.** `OPENAI_API_KEY` and `OPENAI_MODEL` switch Pip's voice on. The second check uses OpenAI's Structured Outputs, so the model must support them (`PIP_REVIEW_MODEL` can name a different model for the check). A model without them makes every chat answer the fixed safe line.
+
+## Questions from children
+
+`scripts/pip-kids.json` holds 300 prepared questions and answers for children of 6 and 7: ten categories, thirty
+subcategories, and one to three tags each. `node scripts/pip-kids.mjs` writes them into Pip's talk corner, which
+sends nothing, and into `public/pip-kids.js`. The Firebase list is seeded from the same text. English only so far.
+
+On the adult site, `with-pip.html` is for a grown-up with the child beside them. The ready answers work without the
+server. When new answers are switched on, the grown-up can type a question:
+
+1. The device looks for a prepared answer, for words of danger or harm, and for personal details. Those get a
+   reviewed or fixed answer, and nothing is sent.
+2. The server repeats that, then asks OpenAI's free moderation.
+3. The writer (`PIP_CHILD_MODEL`, GPT-6 Luna) answers this one question. No earlier lines, nickname or account go along.
+4. The program checks length and form. Moderation and the checker (`PIP_CHILD_CHECK_MODEL`, GPT-6.2 Sol) read the answer.
+   It is shown only when it is safe, caring, right and easy enough for the age. Any doubt sends a fixed line.
+
+If the checker finds nothing personal in it, the grown-up may tap **Share**. The question, the answer, their shelf and
+the day then wait in the office database for the owner, at most 90 days. `GET /api/ledger/questions` shows a chain of
+fingerprints for each question shared, approved or erased, never the words.
 
 ## Pip the Bot is coming
 
@@ -70,7 +90,7 @@ For open questions the server calls the OpenAI API in three roles. They share th
    and offers a built-in suggestion. Both optional model names default to the speaker.
 
 Only an authorized operator can seed the reviewed English records into the private EU `pip-memory`
-database. There are 17 records, including four youth reference copies. The server reads only the
+database. There are 317 records: 13 for the game, four youth reference copies and the 300 prepared questions for children. The server reads only the
 13 adult entries at startup, uses only exact editorial matches and can answer from local files.
 The planner chooses a next topic for the current response only. No chat, identifier, model choice
 or draft goes into the database. Leave the memory settings unset for local operation.

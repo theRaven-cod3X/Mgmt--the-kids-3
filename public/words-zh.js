@@ -114,7 +114,7 @@ export const words = {
  "{range} left this month": "本月还剩 {range}",
  "Resting until tomorrow (UTC)": "休息到明天（UTC）",
  "Resting until next month (UTC)": "休息到下个月（UTC）",
- "OpenAI bills in USD. The €20 voice and €50 total targets assume at most €1.25 per dollar including fees.": "OpenAI 以美元计费。语音 20 欧元、合计 50 欧元的目标以每美元最多折合 1.25 欧元（含手续费）为前提。",
+ "OpenAI bills in USD. The €25 voice and €50 total targets assume at most €1.25 per dollar including fees.": "OpenAI 以美元计费。语音 25 欧元、合计 50 欧元的目标以每美元最多折合 1.25 欧元（含手续费）为前提。",
  "The founder can use part of that share for hosting and live answers. More support can keep the shared service running within its limits.": "创始人可以用自己份额的一部分来支付托管和实时回答的费用。更多支持有助于在限额内维持共享服务。",
  "Optional gifts": "自愿赠礼",
  "Banks may show your legal name. Crypto transfers are public and permanent.": "银行可能会显示你的法定姓名。加密货币转账会永久公开记录。",

@@ -14,7 +14,7 @@ export const SUPPORT_WORDS = Object.freeze({
   left: '{range} left this month',
   day: 'Resting until tomorrow (UTC)',
   month: 'Resting until next month (UTC)',
-  rates: 'OpenAI bills in USD. The €20 voice and €50 total targets assume at most €1.25 per dollar including fees.',
+  rates: 'OpenAI bills in USD. The €25 voice and €50 total targets assume at most €1.25 per dollar including fees.',
   shared: 'The founder can use part of that share for hosting and live answers. More support can keep the shared service running within its limits.',
   optional: 'Optional gifts',
   safe: 'Banks may show your legal name. Crypto transfers are public and permanent.',

@@ -114,7 +114,7 @@ export const words = {
  "{range} left this month": "Bu ay {range} kaldı",
  "Resting until tomorrow (UTC)": "Yarına kadar dinleniyorum (UTC)",
  "Resting until next month (UTC)": "Gelecek aya kadar dinleniyorum (UTC)",
- "OpenAI bills in USD. The €20 voice and €50 total targets assume at most €1.25 per dollar including fees.": "OpenAI faturaları ABD doları cinsinden keser. Ses için 20 €, toplamda 50 € hedefi, ücretler dâhil dolar başına en fazla 1,25 € varsayımına dayanır.",
+ "OpenAI bills in USD. The €25 voice and €50 total targets assume at most €1.25 per dollar including fees.": "OpenAI faturaları ABD doları cinsinden keser. Ses için 25 €, toplamda 50 € hedefi, ücretler dâhil dolar başına en fazla 1,25 € varsayımına dayanır.",
  "The founder can use part of that share for hosting and live answers. More support can keep the shared service running within its limits.": "Kurucu, payının bir kısmını barındırma ve canlı yanıtlar için kullanabilir. Daha fazla destek, ortak hizmetin sınırlar içinde sürmesine yardımcı olabilir.",
  "Optional gifts": "İsteğe bağlı hediyeler",
  "Banks may show your legal name. Crypto transfers are public and permanent.": "Bankalar resmî adını gösterebilir. Kripto transferleri herkese açıktır ve kalıcıdır.",

@@ -114,7 +114,7 @@ export const words = {
  "{range} left this month": "Tháng này còn {range}",
  "Resting until tomorrow (UTC)": "Mình nghỉ đến ngày mai (UTC)",
  "Resting until next month (UTC)": "Mình nghỉ đến tháng sau (UTC)",
- "OpenAI bills in USD. The €20 voice and €50 total targets assume at most €1.25 per dollar including fees.": "OpenAI tính phí bằng USD. Mục tiêu 20 € cho giọng nói và 50 € tổng cộng giả định mỗi đô la tốn tối đa 1,25 € kể cả phí.",
+ "OpenAI bills in USD. The €25 voice and €50 total targets assume at most €1.25 per dollar including fees.": "OpenAI tính phí bằng USD. Mục tiêu 25 € cho giọng nói và 50 € tổng cộng giả định mỗi đô la tốn tối đa 1,25 € kể cả phí.",
  "The founder can use part of that share for hosting and live answers. More support can keep the shared service running within its limits.": "Người sáng lập có thể dùng một phần của mình để trả phí lưu trữ và trả lời trực tiếp. Thêm sự ủng hộ có thể giúp duy trì dịch vụ chung trong hạn mức.",
  "Optional gifts": "Quà tặng tự nguyện",
  "Banks may show your legal name. Crypto transfers are public and permanent.": "Ngân hàng có thể hiển thị tên trên giấy tờ của bạn. Giao dịch tiền mã hóa được công khai và lưu vĩnh viễn.",

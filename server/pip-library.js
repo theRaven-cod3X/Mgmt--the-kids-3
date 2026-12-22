@@ -3,6 +3,7 @@ import { readFile, realpath, stat } from 'node:fs/promises';
 import { isAbsolute, sep } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { PIP_FAQ } from '../public/pip-chat.js';
+import { KIDS_FAQ } from '../public/pip-kids.js';
 import { createFirestoreClient } from './firestore-rest.js';
 
 const ids = new Set(['name', 'beep', 'rules', 'teams', 'life', 'practice', 'worlds', 'dao', 'privacy', 'firebase', 'books', 'pool', 'support']);
@@ -14,7 +15,7 @@ if (entries.size !== ids.size || PIP_FAQ.length !== ids.size ||
   throw new Error('Review the approved Pip topics and links before use.');
 }
 
-// Only the operator's seed command uses these four additional entries. The talk corners still serve
+// Only the operator's seed command uses the talk corners' entries. The talk corners still serve
 // their answers locally. Keep separate IDs so the next question stays within the same talk corner.
 /** @param {string} source @param {string} id @param {string} next */
 function talkCopy(source, id, next) {
@@ -28,6 +29,8 @@ const reviewed = [
   { id: 'kids-music', question: 'Can we make music?', answer: 'Yes! Tap a rhythm on the table. Can someone beside you tap it back?', next: 'kids-name' },
   talkCopy('name', 'teens-name', 'teens-life'),
   talkCopy('life', 'teens-life', 'teens-name'),
+  // The children's prepared questions (scripts/pip-kids.json). Always after the earlier records, which never change.
+  ...KIDS_FAQ.map(({ id, category, sub, tags, question, answer, next }) => ({ id, category, sub, tags, question, answer, next })),
 ].map(entry => Object.freeze({ schema: 1, ...entry }));
 export const PIP_SEED_IDS = Object.freeze(reviewed.map(entry => entry.id));
 export const PIP_SEED_PROJECT = 'pip-the-bot-dbd88';

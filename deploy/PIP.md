@@ -36,15 +36,16 @@ release. Use one game process with persistent `office.db`. These checks require 
 
 3. A missing count returns a nonzero exit. Continue only on a verified target with missing records
    and approved write access. Stop on any conflict or error. The seed creates missing documents in
-   one conditional commit, verifies all 17 and refuses to replace existing content.
+   one conditional commit, verifies all 317 and refuses to replace existing content.
 
    ```sh
    node scripts/pip-faq.mjs --apply
    node scripts/pip-faq.mjs --check
    ```
 
-Expect **17 verified records** in `faq`, 13 game entries and two per youth page. A current
-nine-entry installation should have eight missing. Keep its nine original records unchanged.
+Expect **317 verified records** in `faq`: 13 game entries, two per youth page and 300 prepared
+questions for children, each with its category, subcategory and tags. A current
+17-entry installation should have 300 missing. Keep its existing records unchanged.
 The youth pages serve their own files. The game reads only the 13 approved adult records
 during startup. No player interaction causes a Firestore write. The model's optional next
 question lasts for that response alone. Ignore any old `suggestions` records. Omit all three
@@ -54,6 +55,28 @@ Separate the read-only service from the seed operator. The service needs databas
 and individual document reads on `pip-memory` alone. Only the operator needs temporary create
 permission, after a separate review of the target, ID list and missing count. Run the operator
 commands in an isolated process. Never give the running game the writer’s credentials.
+
+## Switch on Ask Pip together
+
+New answers for a child with a grown-up are off by default. Before switching them on:
+
+1. Ask OpenAI for zero data retention on the project and wait until it is confirmed. OpenAI's terms do not allow
+   personal data of children under 13 without it, and a typed question can hold some by mistake.
+2. Check the prices of both models against `PRICES` in `server/office.js`. The answers share the USD 20 voice budget.
+3. Run the 32 test messages through both models and have a person read every answer.
+4. Update the privacy notice, then set `PIP_CHILD_DAILY_ANSWERS`, for example to 50. Set it to 0 to stop at once.
+
+Questions that grown-ups chose to share wait in `office.db`. Read them as the service user, with `OFFICE_DB_PATH` set:
+
+```sh
+node scripts/pip-shared.mjs
+node scripts/pip-shared.mjs --approve 12
+node scripts/pip-shared.mjs --erase 12
+```
+
+Approving prints one line. Read it again for personal details and check the facts, add it at the end of `items` in
+`scripts/pip-kids.json`, run `node scripts/pip-kids.mjs` and open a pull request. After the release, run
+`node scripts/pip-faq.mjs --apply` as above so that Firebase holds it too. Then erase the waiting copy.
 
 ## Set daily answers
 
@@ -133,12 +156,12 @@ during cleanup. Apply the existing backup retention policy to `office.db`. Publi
 
 Use [the model settings](HOSTINGER.md#enable-chatgpt-for-adult-chat) with reviewed prices. All
 OpenAI traffic through this ledger shares a USD 40 ceiling per UTC month, including outstanding
-reservations. Voice, review and memory share a maximum of USD 16. The guardian defaults to
-USD 10. A legacy voice setting above USD 16 is clamped. Daily limits also apply. A rejected answer may still incur provider
+reservations. Voice, review and memory share a maximum of USD 20. The guardian defaults to
+USD 10. A legacy voice setting above USD 20 is clamped. Daily limits also apply. A rejected answer may still incur provider
 cost. The ceiling depends on accurate prices and a single durable ledger. It cannot cap other API
 clients, Firebase, SMS, hosting or network fees. Check provider controls separately.
 
-The EUR 20 voice and EUR 50 total targets assume an all-in rate of at most EUR 1.25 per USD.
+The EUR 25 voice and EUR 50 total targets assume an all-in rate of at most EUR 1.25 per USD.
 Confirm the provider’s rates, tax and card charges privately. These are USD ledger limits.
 If the conversion or fees could exceed the assumption, reduce the configured budgets below
 the safe amounts or stop paid calls. Do not promise a final bank charge in EUR.

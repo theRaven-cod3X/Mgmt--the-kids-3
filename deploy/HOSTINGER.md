@@ -536,7 +536,7 @@ First approve API costs, accept OpenAI’s data processing terms including the E
 clauses, and check the player privacy notice. The OpenAI API requires its own project and billing.
 Leave the key and model unset for built-in replies only. Youth sites make no chat requests.
 Live questions require a signed-in adult. Follow the [Pip setup](PIP.md) for daily limits,
-optional testnet verification, the 17 reviewed records and the combined ceiling of USD 40
+optional testnet verification, the 317 reviewed records and the combined ceiling of USD 40
 per UTC month. The [hPanel checklist](PIP.md#verify-running-costs) covers the public monthly
 inventory and the optional adult gift card. Leave bank transfers disabled pending independent
 privacy and account review.
@@ -547,7 +547,7 @@ privacy and account review.
 | `OPENAI_MODEL` | An available model ID for Pip’s voice. The same setting also enables other game AI features, including public nickname checks |
 | `PIP_REVIEW_MODEL` | Optional model ID for the independent safety and accuracy review. Defaults to `OPENAI_MODEL` |
 | `PIP_MEMORY_MODEL` | Optional model ID to select the next question from the approved list. Defaults to `OPENAI_MODEL` |
-| `PIP_VOICE_MONTHLY_USD` | Shared voice budget in USD, default and maximum 16. Set to 0 to stop paid voice calls |
+| `PIP_VOICE_MONTHLY_USD` | Shared voice budget in USD, default and maximum 20. Set to 0 to stop paid voice calls |
 | `PIP_FIREBASE_DAILY_ANSWERS` | Successful answers per verified Firebase adult per UTC day, defaults to 3, may be lowered |
 | `PIP_REGISTERED_DAILY_ANSWERS` | Successful answers per other registered adult per UTC day, defaults to 1, may be lowered |
 | `PIP_CHAT_DAILY_CAP` | Daily chat model allowance, default 1000. A reply can use multiple calls |

@@ -114,7 +114,7 @@ export const words = {
  "{range} left this month": "Ebben a hónapban még {range} maradt",
  "Resting until tomorrow (UTC)": "Holnapig pihenek (UTC)",
  "Resting until next month (UTC)": "A következő hónapig pihenek (UTC)",
- "OpenAI bills in USD. The €20 voice and €50 total targets assume at most €1.25 per dollar including fees.": "Az OpenAI amerikai dollárban számláz. A hangra szánt 20 eurós és az összesen 50 eurós cél legfeljebb 1,25 euróval számol dolláronként, díjakkal együtt.",
+ "OpenAI bills in USD. The €25 voice and €50 total targets assume at most €1.25 per dollar including fees.": "Az OpenAI amerikai dollárban számláz. A hangra szánt 25 eurós és az összesen 50 eurós cél legfeljebb 1,25 euróval számol dolláronként, díjakkal együtt.",
  "The founder can use part of that share for hosting and live answers. More support can keep the shared service running within its limits.": "Az alapító a részesedése egy részét tárhelyre és élő válaszokra fordíthatja. A több támogatás segíthet a közös szolgáltatás fenntartásában a kereteken belül.",
  "Optional gifts": "Önkéntes ajándékok",
  "Banks may show your legal name. Crypto transfers are public and permanent.": "A bankok megjeleníthetik a hivatalos nevedet. A kriptoutalások nyilvánosak és véglegesen megmaradnak.",

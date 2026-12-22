@@ -114,7 +114,7 @@ export const words = {
  "{range} left this month": "이번 달에 {range} 남았어요",
  "Resting until tomorrow (UTC)": "내일까지 쉬어요 (UTC)",
  "Resting until next month (UTC)": "다음 달까지 쉬어요 (UTC)",
- "OpenAI bills in USD. The €20 voice and €50 total targets assume at most €1.25 per dollar including fees.": "OpenAI는 미국 달러로 청구해요. 목소리 20유로와 전체 50유로 목표는 수수료를 포함해 달러당 최대 1.25유로를 기준으로 해요.",
+ "OpenAI bills in USD. The €25 voice and €50 total targets assume at most €1.25 per dollar including fees.": "OpenAI는 미국 달러로 청구해요. 목소리 25유로와 전체 50유로 목표는 수수료를 포함해 달러당 최대 1.25유로를 기준으로 해요.",
  "The founder can use part of that share for hosting and live answers. More support can keep the shared service running within its limits.": "설립자는 자기 몫의 일부를 호스팅과 실시간 답변에 쓸 수 있어요. 지원이 늘면 한도 안에서 공동 서비스를 계속 운영하는 데 도움이 돼요.",
  "Optional gifts": "자율 선물",
  "Banks may show your legal name. Crypto transfers are public and permanent.": "은행에서 실명을 표시할 수 있어요. 암호화폐 이체는 공개되며 영구히 기록돼요.",

@@ -26,6 +26,9 @@ import { accountMethodAllowed, refusedDeclaration } from './adult-access.js';
 import { AGE_GROUPS, VALUES, LANGUAGES, MILESTONE, PRIVACY_CONTACT, SITES } from '../public/config.js';
 import { seniorLink } from '../public/views.js';
 import { createPipWriter, createPipChat } from './pip.js';
+import { createPipChild, CHILD_CHECK_MODEL, CHILD_MODEL, CHILD_QUESTION_MAX } from './pip-child.js';
+import { createSharedQuestions, shareTickets } from './shared-questions.js';
+import { CHILD_RESTING, localChildAnswer } from '../public/pip-kids-local.js';
 import { openPipLibrary } from './pip-library.js';
 import { createPipAccess } from './pip-access.js';
 import { dailyAnswers } from './pip-credits.js';
@@ -87,6 +90,9 @@ import { daoMessage, dayLedger, dayProof, gameProof, merklePath, verifyMerklePat
  * @property {import('./ballot-journal.js').Journal | null} [ballotJournal] explicitly opened advisory pilot only
  * @property {Awaited<ReturnType<typeof openPipLibrary>>} [pipLibrary]
  * @property {ReturnType<typeof createPipChat>} [pipChat]
+ * @property {ReturnType<typeof createPipChild>} [pipChild] Pip for a child with a grown-up beside them
+ * @property {number} [childDailyCap] new answers the whole server writes for that in a UTC day (PIP_CHILD_DAILY_ANSWERS, off at 0)
+ * @property {ReturnType<typeof createSharedQuestions> | null} [sharedQuestions] questions grown-ups chose to share
  * @property {ReturnType<typeof createPipGrant>} [pipGrant]
  * @property {ReturnType<typeof dailyAnswers>} [pipAllowance]
  * @property {ReturnType<typeof projectTransfer>} [transfer]
@@ -189,6 +195,7 @@ const SECURITY_HEADERS = {
 const MAX_BODY = 64_000; // bytes; a classic game is under 1,000, the biggest continued world about 22,000
 const STATIC_MAX_AGE = 300; // seconds a browser may reuse a static file before asking again
 const WRITES_PER_MINUTE = 30; // per address: games, player numbers, nickname checks, DAO and erasing
+const CHILD_VISITOR_CAP = 20; // new answers for a child, or shared questions, from one visitor in a UTC day
 const READS_PER_MINUTE = 300; // per address: every API call, reads included
 const HEAVY_PER_MINUTE = 240; // for the whole server: units of work for continued worlds (a 64 x 64 world costs 4, 128 x 128 costs 16)
 const TRACKED_ADDRESSES = 50_000; // request counts kept at once, so memory stays bounded
@@ -227,7 +234,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   adminToken = process.env.ADMIN_TOKEN || '', pipWriter = createPipWriter({ purse: office.purse }),
   trustProxy = process.env.TRUST_PROXY === '1', minGroup = 5, pipDailyCap = capFrom(process.env.PIP_DAILY_CAP),
   nicknames = createNicknameGate({ ai: createNicknameAi({ purse: office.purse }) }), chain = null,
-  turnstile = createTurnstile(), google = createGoogleVerifier(), firebase = null, accountSecret: givenSecret = process.env.ACCOUNT_SECRET || '', requireAccount = false, pipLibrary = null, pipGrant = null, pipAllowance = dailyAnswers(), transfer = null, pipChat = createPipChat({ purse: office.purse }), chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
+  turnstile = createTurnstile(), google = createGoogleVerifier(), firebase = null, accountSecret: givenSecret = process.env.ACCOUNT_SECRET || '', requireAccount = false, pipLibrary = null, pipGrant = null, pipAllowance = dailyAnswers(), transfer = null, pipChat = createPipChat({ purse: office.purse }), pipChild = createPipChild({ purse: office.purse }), childDailyCap = capFrom(process.env.PIP_CHILD_DAILY_ANSWERS ?? '0'), sharedQuestions = null, chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
   prefixes = (process.env.DAO_PREFIXES || 'cosmos').split(',').map((p) => p.trim()).filter(Boolean),
   trackedAddresses = TRACKED_ADDRESSES, gamesDailyCap = capFrom(process.env.GAMES_DAILY_CAP ?? '200'), chatVisitorCap = capFrom(process.env.PIP_CHAT_VISITOR_CAP ?? '100'),
   reportVisitorCap = 20, reportDailyCap = 5000, guardian = null, owners = [], viewers = [], officeDomain = process.env.OFFICE_DOMAIN || 'gameoflife.digital', mintsDailyCap = Number(process.env.MINTS_DAILY_CAP) || 500, bookPasses = null, bookNftContract = process.env.BOOK_NFT_CONTRACT || null, booksDir = process.env.BOOKS_DIR || null,
@@ -340,6 +347,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     officeApi.sweep().catch(() => {});
     signIns.sweep();
     pip.sweep();
+    try { sharedQuestions?.sweep(); } catch { /* tried again next minute */ }
     appLink.sweep();
     if (oidcApi) oidcApi.sweep();
     try { ballots?.sweep(); } catch { console.warn('Private ballot review required.'); }
@@ -426,6 +434,10 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     chatCalls.count++;
     return true;
   };
+  // Pip with a child and a grown-up: off at 0, and one visitor may not use up everybody's answers.
+  const childOn = !!pipChild && childDailyCap > 0;
+  const childAllowed = daily(childDailyCap, 1), childVisitorAllowed = daily(CHILD_VISITOR_CAP), shareAllowed = daily(CHILD_VISITOR_CAP);
+  const tickets = shareTickets(accountSecret);
   // The public gauge and the private wallet offer must agree. Neither a
   // balance check nor a status request reserves a live answer or a call.
   const currentPool = () => {
@@ -481,6 +493,43 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   /** @type {(req: ServerRequest) => boolean} */
   const isOwner = (req) => !!adminToken && sameSecret(req.headers['x-admin-token'] || '', adminToken);
   // The back office (wallet sign-in, money, usage, tags), the kids' postcards and the DAO's open numbers: server/office-api.js.
+  // "Ask Pip together" (public/with-pip.html). No account: the grown-up says they are 18 or over and sitting with the
+  // child. Nothing about them is read or kept, and the question is forgotten unless they tap Share.
+  /** @param {string} action @param {ServerRequest} req @param {ServerReply} res @param {Body} body */
+  async function withChild(action, req, res, body) {
+    const fields = action === 'child' ? ['question', 'language', 'human'] : ['question', 'answer', 'language', 'category', 'sub', 'tags', 'ticket'];
+    if (body.adult !== true || body.together !== true) return send(res, 403, { error: 'A grown-up asks together with the child.' });
+    if (Object.keys(body).some(key => key !== 'adult' && key !== 'together' && !fields.includes(key))) return send(res, 400, { error: 'Unexpected fields.' });
+    const question = typeof body.question === 'string' ? body.question.replace(/\p{C}/gu, ' ').replace(/\s+/g, ' ').trim() : '';
+    if (!question || question.length > CHILD_QUESTION_MAX) return send(res, 400, { error: 'Ask one short question.' });
+    const language = typeof body.language === 'string' && Object.hasOwn(LANGUAGES, body.language) ? body.language : 'en';
+    if (action === 'share') {
+      const { answer, category, sub, tags, ticket } = body;
+      if (!sharedQuestions || typeof answer !== 'string' || typeof category !== 'string' || typeof sub !== 'string' ||
+          !Array.isArray(tags) || tags.some(tag => typeof tag !== 'string')) return send(res, 400, { error: 'Nothing to share.' });
+      const shared = { question, answer, language, category, sub, tags };
+      if (!tickets.opens(shared, ticket, now().getTime())) return send(res, 403, { error: 'Ask again before sharing.' });
+      if (!shareAllowed(visitor(req))) return send(res, 429, { error: 'That is enough sharing for today.' });
+      return send(res, 200, { shared: sharedQuestions.add(shared) !== 'full' });
+    }
+    // Prepared answers, care and personal details need no bot check, no money and no model.
+    const local = localChildAnswer(question);
+    if (local) return send(res, 200, local);
+    if (!childOn || !pipChild) return send(res, 200, { kind: 'resting', reply: CHILD_RESTING });
+    if (turnstile && verdicts.open(body.human, now().getTime())?.verdict !== 'possibly-human') return send(res, 403, { reason: 'human', error: 'Do the bot check first.' });
+    if (!childVisitorAllowed(visitor(req)) || !childAllowed('all')) return send(res, 200, { kind: 'resting', reply: CHILD_RESTING });
+    const turn = new AbortController(), stop = () => turn.abort();
+    res.once('close', stop);
+    try {
+      const { share, ...answer } = await pipChild(question, language, turn.signal);
+      if (res.destroyed) return;
+      if (!share || !sharedQuestions) return send(res, 200, answer);
+      const offer = { ...share, language };
+      return send(res, 200, { ...answer, share: { ...offer, ticket: tickets.seal({ question, answer: answer.reply, ...offer }, now().getTime()) } });
+    } catch (error) {
+      if (!turn.signal.aborted) throw error;
+    } finally { res.off('close', stop); }
+  }
   const officeApi = createOfficeApi({ office, store: theStore, guardian, send, bodyOf: adultBody, tooMany, postcardsFromVisitor: daily(postcardVisitorCap), visitor,
     owners: owners.map((o) => o.toLowerCase().startsWith('0x') ? o.toLowerCase() : account(o) || '').filter(Boolean),
     viewers: viewers.map((o) => o.toLowerCase().startsWith('0x') ? o.toLowerCase() : account(o) || '').filter(Boolean), chain, domain: officeDomain, minGroup, now,
@@ -793,7 +842,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     }
 
     // The local FAQ works without sign-in. Live questions require an adult account. A testnet grant is optional.
-    if (parts[1] === 'pip' && ['chat', 'credits', 'challenge', 'grant', 'openbank'].includes(parts[2]) && parts.length === 3 && req.method === 'POST') {
+    if (parts[1] === 'pip' && ['chat', 'credits', 'challenge', 'grant', 'openbank', 'child', 'share'].includes(parts[2]) && parts.length === 3 && req.method === 'POST') {
       // Check the destination as well as the browser. The Android app also uses this adult API.
       const site = adultOrigin(req.headers.host);
       if (!site || (origin !== site && !APP_ORIGINS.has(origin))) {
@@ -815,13 +864,14 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
         if (!transfer || !body.reveal) return send(res, 200, { available: !!transfer });
         return send(res, 200, { available: true, recipient: transfer.recipient, account: transfer.account });
       }
+      if (parts[2] === 'child' || parts[2] === 'share') return withChild(parts[2], req, res, body);
       return pip.handle(parts[2], req, res, body);
     }
 
     // ---------- registration: the bot check, Google sign-in, sessions ----------
     // What the browser needs to show the bot check and the sign-in button. Public values only.
     if (parts[1] === 'config' && parts.length === 2 && req.method === 'GET') {
-      return send(res, 200, { turnstileSiteKey: turnstile ? turnstile.siteKey : null, googleClientId: google ? google.clientId : null, accountsRequired: requireAccount, ...(firebase && adultOrigin(req.headers.host) ? { firebaseAuth: true } : {}) });
+      return send(res, 200, { turnstileSiteKey: turnstile ? turnstile.siteKey : null, googleClientId: google ? google.clientId : null, accountsRequired: requireAccount, ...(firebase && adultOrigin(req.headers.host) ? { firebaseAuth: true } : {}), ...(childOn && adultOrigin(req.headers.host) ? { pipTogether: true } : {}) });
     }
     // The bot check: { token } from Turnstile, or { ai: true } from "See me as an AI instead". Nothing is stored:
     // the verdict comes back signed, and the browser hands it in at registration.
@@ -1169,6 +1219,10 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     }
 
     // ---------- the ledger: proof that every game was played fairly ----------
+    // GET /api/ledger/questions → one line for each question shared with Pip, approved or erased. Fingerprints, no words.
+    if (parts[1] === 'ledger' && parts[2] === 'questions' && parts.length === 3 && req.method === 'GET') {
+      return send(res, 200, { algorithm: 'pip-ledger/v1', lines: sharedQuestions?.ledger() ?? [] });
+    }
     // GET /api/ledger/2026-12-13 → the day's Merkle root (and where it was written on a chain, once it was).
     // GET /api/ledger/proof/L-ABC234 → the path from one game to its day's root.
     if (parts[1] === 'ledger' && req.method === 'GET') {
@@ -1374,6 +1428,9 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     if (/^\/chamber[.-]/.test(file) && !adultOrigin(req.headers.host)) {
       return send(res, 404, { error: 'Not found.' });
     }
+    if (/^\/with-pip\./.test(file) && !adultOrigin(req.headers.host)) {
+      return send(res, 404, { error: 'Not found.' });
+    }
     if (/^\/support(?:[-a-z]*\.js|\.html|\.css)$/.test(file) && !adultOrigin(req.headers.host)) {
       return send(res, 404, { error: 'Not found.' });
     }
@@ -1439,7 +1496,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { pricesFrom } = await import('./office.js');
   const dollars = (/** @type {string | undefined} */ text, /** @type {number} */ fallback) => { const n = Number(text); return text === undefined ? fallback : /^\d+(?:\.\d+)?$/.test(text) && Number.isFinite(n) ? n : 0; };
   const prices = pricesFrom(process.env.OPENAI_PRICES);
-  const office = createOffice({ dbPath: process.env.OFFICE_DB_PATH || path.join(ROOT, 'data', 'office.db'), prices,
+  const officePath = process.env.OFFICE_DB_PATH || path.join(ROOT, 'data', 'office.db');
+  const office = createOffice({ dbPath: officePath, prices,
     caps: { voice: dollars(process.env.PIP_VOICE_MONTHLY_USD, DEFAULT_CAPS.voice), guardian: dollars(process.env.GUARDIAN_MONTHLY_USD, DEFAULT_CAPS.guardian) } });
   const owners = (process.env.OFFICE_OWNER_WALLETS || '').split(',').map((w) => w.trim()).filter(Boolean);
   const viewers = (process.env.OFFICE_VIEWER_WALLETS || '').split(',').map((w) => w.trim()).filter(Boolean);
@@ -1452,6 +1510,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.warn('An unpriced model is disabled. Check OPENAI_PRICES before enabling it.');
   }
   const pipChat = priced ? createPipChat({ purse: office.purse }) : null;
+  const childPriced = [process.env.PIP_CHILD_MODEL || CHILD_MODEL, process.env.PIP_CHILD_CHECK_MODEL || CHILD_CHECK_MODEL].every(model => priceOf(model, prices));
+  const pipChild = childPriced ? createPipChild({ purse: office.purse }) : null;
+  const sharedQuestions = createSharedQuestions({ dbPath: officePath });
   // The forum's and the wiki's sign-in through the game (deploy/community-setup.sh writes these two settings).
   const { clientsFrom } = await import('./oidc.js');
   const oidcClients = clientsFrom(process.env.OIDC_CLIENTS);
@@ -1478,7 +1539,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const forumErase = forumEraseKey && /^https:\/\/[a-z0-9.-]+$/.test(forumUrl) ? { forumUrl, key: forumEraseKey } : null;
   const pipLibrary = await openPipLibrary();
   const ballotJournal = process.env.DAO_PILOT_DB ? openBallotJournal(process.env.DAO_PILOT_DB, () => new Date()) : null;
-  createServer({ store, chain, adminToken, pipLibrary, pipChat, transfer: projectTransfer(process.env),
+  createServer({ store, chain, adminToken, pipLibrary, pipChat, pipChild, sharedQuestions, transfer: projectTransfer(process.env),
     pipGrant: createPipGrant(process.env), pipAllowance: dailyAnswers(process.env), firebase: firebaseAccess(process.env), requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, viewers, guardian: null, postcardsOpen: false, oidc, forumVoice, forumErase, wallets, bookPasses, mintCheck, daoContracts, booksDir: process.env.BOOKS_DIR || '/var/lib/game/books',
     chamberRehearsal: process.env.DAO_REHEARSAL === '1', chamberAuthor: process.env.DAO_AUTHOR_BINDING || '',
     ballotJournal, postcardDir: process.env.POSTCARD_DIR || path.join(ROOT, 'data', 'postcards') }).listen(port, '127.0.0.1', () => {

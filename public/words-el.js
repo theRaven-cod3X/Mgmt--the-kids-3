@@ -114,7 +114,7 @@ export const words = {
  "{range} left this month": "Απομένει {range} αυτόν τον μήνα",
  "Resting until tomorrow (UTC)": "Ξεκουράζομαι μέχρι αύριο (UTC)",
  "Resting until next month (UTC)": "Ξεκουράζομαι μέχρι τον επόμενο μήνα (UTC)",
- "OpenAI bills in USD. The €20 voice and €50 total targets assume at most €1.25 per dollar including fees.": "Η OpenAI χρεώνει σε δολάρια ΗΠΑ. Οι στόχοι των 20 € για τη φωνή και των 50 € συνολικά προϋποθέτουν έως 1,25 € ανά δολάριο μαζί με τις προμήθειες.",
+ "OpenAI bills in USD. The €25 voice and €50 total targets assume at most €1.25 per dollar including fees.": "Η OpenAI χρεώνει σε δολάρια ΗΠΑ. Οι στόχοι των 25 € για τη φωνή και των 50 € συνολικά προϋποθέτουν έως 1,25 € ανά δολάριο μαζί με τις προμήθειες.",
  "The founder can use part of that share for hosting and live answers. More support can keep the shared service running within its limits.": "Ο ιδρυτής μπορεί να χρησιμοποιήσει μέρος του μεριδίου του για φιλοξενία και ζωντανές απαντήσεις. Περισσότερη στήριξη βοηθά να συνεχιστεί η κοινή υπηρεσία εντός των ορίων της.",
  "Optional gifts": "Προαιρετικά δώρα",
  "Banks may show your legal name. Crypto transfers are public and permanent.": "Οι τράπεζες ενδέχεται να εμφανίσουν το επίσημο όνομά σου. Οι μεταφορές κρυπτονομισμάτων είναι δημόσιες και μόνιμες.",

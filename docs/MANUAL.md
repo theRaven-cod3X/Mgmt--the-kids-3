@@ -454,7 +454,7 @@ The commentary request excludes the drawings, nickname, wallet address and free 
 **Buy Pip a Coffee and Pip’s Love Pool, adults only**
 
 - Open the support screen or visit [the standalone page](https://gameoflife.digital/support.html). The standalone page asks you to confirm you are 18 or over on each visit. It needs no account. A shared link carries no profile details.
-- The page asks for the month, availability, remaining capacity in broad bands, spending limits and public running costs. Choose **Refresh** to check again. Prices awaiting verification are marked. The shared monthly voice limit of USD 16 is included in the USD 40 limit for all AI. The EUR 20 and EUR 50 targets assume at most EUR 1.25 per USD including fees. Your answers do not depend on giving.
+- The page asks for the month, availability, remaining capacity in broad bands, spending limits and public running costs. Choose **Refresh** to check again. Prices awaiting verification are marked. The shared monthly voice limit of USD 20 is included in the USD 40 limit for all AI. The EUR 25 and EUR 50 targets assume at most EUR 1.25 per USD including fees. Your answers do not depend on giving.
 - Ideas, playing together and sharing the game are welcome. Optional gifts buy no replies, dukáty, votes or game advantages. The allocation remains 20% for trees and 80% for the founder, who can pay shared costs from that share.
 - Opening the optional section checks available methods. Wallet transfers are public and permanent. A bank may show your legal name and that of the beneficiary. OpenBank stays disabled until private setup and independent privacy review. If enabled, a separate choice requests the public transfer details. The game never collects bank logins or processes payments.
 
@@ -463,6 +463,7 @@ The commentary request excludes the drawings, nickname, wallet address and free 
 
 - For open questions, up to twelve lines from the current chat (500 characters per line), and your language go through the game server to OpenAI. Pip’s local name stays on the device. Pip’s reply is moderated and independently reviewed. A third call can match a prepared question and suggest the next one. Your inbox stays on your device. The game server stores no conversation.
 - A prepared question uses fixed words and needs no OpenAI call. Open **Free questions** in the chat, practice or the adult support page. If a day ends while the chat shows no live turns, the first message after midnight stays local while Pip checks the new allowance. An authorized operator may seed the approved English catalogue into a separate EU Firebase database. The game reads it only at startup. It receives no visitor messages, names, identifiers or model suggestions. Children and teens can open local questions without sending anything.
+- **Ask Pip together** (`with-pip.html`) is for an adult with a child of 6 or 7 beside them. Ready answers stay on the device. When the operator has switched new answers on, a typed question and the chosen language go through the game server to OpenAI, without an account, nickname or earlier lines. Words of danger and likely personal details get a fixed answer on the device and are not sent. The server keeps nothing unless the adult taps **Share**: then the question, the answer, their category and tags, the language and the day wait for the owner for at most 90 days. The public question ledger keeps a salted fingerprint and the day for good, never the words.
 - Before anything leaves the device, a message with unkind words is answered by Pip right there, and so is one that sounds like someone needs help, with a reminder to talk to someone they trust or call 112
 
 **Sent to an AI service, to check a public nickname**
@@ -798,6 +799,9 @@ Every view is one of two kinds (`SCENES` in `public/app.js`). A **scene** is one
 | `POST /api/pip/grant` | Same session and declaration with `nonce`, `publicKey`, `signature`. Returns the allowance after verifying the indexed grant |
 | `POST /api/pip/chat` | Adult game origin, `adult: true`, `messages` with `from` and `text`, and `language`. Prepared questions need no session. New answers require a bearer game session and active allowance. Returns reply, approved topic or next ID, moderation or fallback and remaining count where applicable |
 | `POST /api/nickname/check` | Send `{ name }`. Returns `{ ok, name, token }` for a kind nickname, or `{ ok: false, reason, suggestion }`. Nothing is stored |
+| `POST /api/pip/child` | Adult site only. `{ adult, together, question, language, human }` returns `{ kind, reply }`, and `share` with a signed ticket when the answer may be shared. Nothing is stored |
+| `POST /api/pip/share` | Keeps one checked question and answer for the owner to read, with its ticket. Nothing about the sender is stored |
+| `GET /api/ledger/questions` | The chain of fingerprints for shared questions. No words |
 | `GET /api/chain` | The milestone (`alpha` for now) and, when the chain is on, the network, chain ID, operator address, cw4 contract, member count and last anchor |
 | `GET /api/stats` | Totals by age group and by what matters most. Needs the `x-admin-token` header |
 | `POST /api/reports` | Report something shown to others: `{ kind: 'world', id }`, or `{ kind: 'name', id }` (the nickname shown with that game) or `{ kind: 'name', handle }` (as the leaderboard shows it), with `reason` (`illegal`, `hateful`, `sexual`, `personal-data`, `spam` or `other`), `note` (optional, at most 300 characters) and `goodFaith: true`. Returns the receipt `{ ref, status, receivedAt, decidedAt }` (201, or 200 with the same receipt when the same person reports the same thing again that day). 20 a day per visitor, 5,000 for the whole server |
@@ -1088,7 +1092,7 @@ The game's licence is the **AI GPL**, a first draft written for this project and
 
 ## Pip's voice
 
-Pip the Bot speaks through ChatGPT for now, says so, and every reply is checked twice before anyone reads it. Voice, review and memory share at most USD 16 and the guardian defaults to USD 10. Both share a USD 40 UTC monthly ceiling in the game’s OpenAI ledger. Postcard uploads stay disabled. His persona, the checks, the money, the guardian and the forum's other voice are in [docs/PIP.md](PIP.md).
+Pip the Bot speaks through ChatGPT for now, says so, and every reply is checked twice before anyone reads it. Voice, review and memory share at most USD 20 and the guardian defaults to USD 10. Both share a USD 40 UTC monthly ceiling in the game’s OpenAI ledger. Postcard uploads stay disabled. His persona, the checks, the money, the guardian and the forum's other voice are in [docs/PIP.md](PIP.md).
 
 ## The back office
 

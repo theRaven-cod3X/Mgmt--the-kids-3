@@ -36,11 +36,11 @@ test('the public inventory is exactly the five domains, VPS, optional mail and b
 });
 
 test('coarse bands include held money, pauses, the combined ceiling and disabled ChatGPT', () => {
-  const voice = { month: '2027-01', cap: 16 * NANO, left: 16 * NANO, dayLeft: NANO };
-  for (const [left, expected] of [[16, 4], [15.99, 4], [12, 3], [8, 2], [4, 1], [0, 0]]) {
+  const voice = { month: '2027-01', cap: 20 * NANO, left: 20 * NANO, dayLeft: NANO };
+  for (const [left, expected] of [[20, 4], [19.99, 4], [15, 3], [10, 2], [5, 1], [0, 0]]) {
     const pool = lovePool({ ...voice, left: left * NANO }, true, true);
     assert.deepEqual(pool, { state: left ? 'open' : 'month', quarter: expected, month: voice.month,
-      voiceUsd: 16, maxVoiceUsd: 16, maxTotalUsd: 40, costs: readMonthlyCosts(), gifts: readGiftsCounted() });
+      voiceUsd: 20, maxVoiceUsd: 20, maxTotalUsd: 40, costs: readMonthlyCosts(), gifts: readGiftsCounted() });
   }
   assert.equal(lovePool(voice, true, false).state, 'day');
   assert.equal(lovePool({ ...voice, dayLeft: 0 }, true, true).state, 'day');
@@ -64,7 +64,7 @@ test('a same-site GET is read-only and excludes logs, counts, transfers and know
     return data;
   };
   assert.equal((await exposed()).quarter, 4);
-  for (day = 1; day <= 3; day++) {
+  for (day = 1; day <= 4; day++) {
     const ticket = office.purse.open('voice', turn);
     assert.ok(ticket.ok);
     office.purse.close(ticket, { outcome: 'ok', usage: { prompt_tokens: 999, completion_tokens: 1 } });

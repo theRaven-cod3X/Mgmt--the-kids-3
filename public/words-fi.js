@@ -114,7 +114,7 @@ export const words = {
  "{range} left this month": "Tässä kuussa jäljellä {range}",
  "Resting until tomorrow (UTC)": "Lepään huomiseen (UTC)",
  "Resting until next month (UTC)": "Lepään ensi kuuhun (UTC)",
- "OpenAI bills in USD. The €20 voice and €50 total targets assume at most €1.25 per dollar including fees.": "OpenAI laskuttaa Yhdysvaltain dollareissa. Äänen 20 euron ja kokonaisuuden 50 euron tavoite perustuu enintään 1,25 euron dollarikurssiin kulut mukaan lukien.",
+ "OpenAI bills in USD. The €25 voice and €50 total targets assume at most €1.25 per dollar including fees.": "OpenAI laskuttaa Yhdysvaltain dollareissa. Äänen 25 euron ja kokonaisuuden 50 euron tavoite perustuu enintään 1,25 euron dollarikurssiin kulut mukaan lukien.",
  "The founder can use part of that share for hosting and live answers. More support can keep the shared service running within its limits.": "Perustaja voi käyttää osan osuudestaan palvelimen ylläpitoon ja reaaliaikaisiin vastauksiin. Lisätuki voi auttaa pitämään yhteisen palvelun toiminnassa rajojen puitteissa.",
  "Optional gifts": "Vapaaehtoiset lahjat",
  "Banks may show your legal name. Crypto transfers are public and permanent.": "Pankit saattavat näyttää virallisen nimesi. Kryptosiirrot ovat julkisia ja pysyviä.",

@@ -24,7 +24,7 @@ test('two servers, both purses and every role share $40 including outstanding ca
   const settings = { dbPath: temporaryDatabase(t), now: () => new Date(Date.UTC(2026, 11, day)), prices, caps: { voice: 40, guardian: 40 } };
   const a = createOffice(settings), b = createOffice(settings);
   try {
-    assert.equal(a.capOf('voice'), 16 * NANO);
+    assert.equal(a.capOf('voice'), 20 * NANO);
     assert.equal(b.capOf('guardian'), 40 * NANO);
     let last;
     for (; day <= 13; day++) {
@@ -58,7 +58,7 @@ test('two servers, both purses and every role share $40 including outstanding ca
     assert.doesNotMatch(JSON.stringify(b.usage.calls()), /private-sentinel/);
     day = 32;
     assert.equal(b.usage.summary().combined.left, 40 * NANO);
-    assert.equal(a.purse.status('voice').left, 16 * NANO);
+    assert.equal(a.purse.status('voice').left, 20 * NANO);
     assert.ok(a.purse.open('guardian', dollar).ok);
   } finally { a.close(); b.close(); }
 });
@@ -92,7 +92,7 @@ test('malformed rates, unsafe arithmetic or invalid caps never permit a paid req
   }
   const office = createOffice({ dbPath: ':memory:', prices, caps: { guardian: NaN } });
   try {
-    assert.equal(office.capOf('voice'), 16 * NANO);
+    assert.equal(office.capOf('voice'), 20 * NANO);
     assert.equal(office.capOf('guardian'), 0);
     for (const patch of [{ bodyBytes: -1 }, { images: NaN }, { maxOutput: 0 }, { maxOutput: Number.MAX_SAFE_INTEGER }]) {
       assert.deepEqual(office.purse.open('voice', { ...dollar, ...patch }), { ok: false, why: 'price', until: null });

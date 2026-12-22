@@ -114,7 +114,7 @@ export const words = {
  "{range} left this month": "Imesalia {range} mwezi huu",
  "Resting until tomorrow (UTC)": "Napumzika hadi kesho (UTC)",
  "Resting until next month (UTC)": "Napumzika hadi mwezi ujao (UTC)",
- "OpenAI bills in USD. The €20 voice and €50 total targets assume at most €1.25 per dollar including fees.": "OpenAI hutoza kwa dola za Marekani. Malengo ya €20 kwa sauti na €50 kwa jumla yametumia kiwango kisichozidi €1.25 kwa dola pamoja na ada.",
+ "OpenAI bills in USD. The €25 voice and €50 total targets assume at most €1.25 per dollar including fees.": "OpenAI hutoza kwa dola za Marekani. Malengo ya €25 kwa sauti na €50 kwa jumla yametumia kiwango kisichozidi €1.25 kwa dola pamoja na ada.",
  "The founder can use part of that share for hosting and live answers. More support can keep the shared service running within its limits.": "Mwanzilishi anaweza kutumia sehemu ya mgao wake kwa huduma za seva na majibu ya papo hapo. Msaada zaidi unaweza kudumisha huduma ya pamoja ndani ya mipaka yake.",
  "Optional gifts": "Zawadi za hiari",
  "Banks may show your legal name. Crypto transfers are public and permanent.": "Benki zinaweza kuonyesha jina lako la kisheria. Uhamisho wa sarafu za kripto ni wa umma na hurekodiwa daima.",

@@ -114,7 +114,7 @@ export const words = {
  "{range} left this month": "Diesen Monat noch {range} übrig",
  "Resting until tomorrow (UTC)": "Ich ruhe mich bis morgen aus (UTC)",
  "Resting until next month (UTC)": "Ich ruhe mich bis nächsten Monat aus (UTC)",
- "OpenAI bills in USD. The €20 voice and €50 total targets assume at most €1.25 per dollar including fees.": "OpenAI rechnet in US-Dollar ab. Die Ziele von 20 € für die Stimme und 50 € insgesamt setzen höchstens 1,25 € je Dollar einschließlich Gebühren voraus.",
+ "OpenAI bills in USD. The €25 voice and €50 total targets assume at most €1.25 per dollar including fees.": "OpenAI rechnet in US-Dollar ab. Die Ziele von 25 € für die Stimme und 50 € insgesamt setzen höchstens 1,25 € je Dollar einschließlich Gebühren voraus.",
  "The founder can use part of that share for hosting and live answers. More support can keep the shared service running within its limits.": "Der Gründer kann einen Teil seines Anteils für Hosting und Live-Antworten nutzen. Mehr Unterstützung hilft, den gemeinsamen Dienst innerhalb seiner Grenzen am Laufen zu halten.",
  "Optional gifts": "Freiwillige Geschenke",
  "Banks may show your legal name. Crypto transfers are public and permanent.": "Banken können deinen amtlichen Namen anzeigen. Kryptotransfers sind öffentlich und dauerhaft einsehbar.",

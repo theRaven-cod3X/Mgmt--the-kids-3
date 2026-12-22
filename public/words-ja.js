@@ -114,7 +114,7 @@ export const words = {
  "{range} left this month": "今月の残りは {range}",
  "Resting until tomorrow (UTC)": "明日までお休み（UTC）",
  "Resting until next month (UTC)": "来月までお休み（UTC）",
- "OpenAI bills in USD. The €20 voice and €50 total targets assume at most €1.25 per dollar including fees.": "OpenAI の請求は米ドル建てです。声に20ユーロ、全体で50ユーロという目標は、手数料込みで1ドルあたり最大1.25ユーロを想定しています。",
+ "OpenAI bills in USD. The €25 voice and €50 total targets assume at most €1.25 per dollar including fees.": "OpenAI の請求は米ドル建てです。声に25ユーロ、全体で50ユーロという目標は、手数料込みで1ドルあたり最大1.25ユーロを想定しています。",
  "The founder can use part of that share for hosting and live answers. More support can keep the shared service running within its limits.": "創設者は自分の取り分の一部をサーバー費用やリアルタイムの回答に使えます。支援が増えると、上限の範囲内でみんなのサービスを維持しやすくなります。",
  "Optional gifts": "任意の贈り物",
  "Banks may show your legal name. Crypto transfers are public and permanent.": "銀行に戸籍上の氏名が表示される場合があります。暗号資産の送金は公開され、記録は永久に残ります。",

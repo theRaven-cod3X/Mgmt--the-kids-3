@@ -15,7 +15,7 @@ import { handbookBasics, handbookFor } from './pip-handbook.js';
 import { createOpenAiCall, OutOfMoney } from './openai.js';
 
 /** @type {Record<string, string>} */
-const LANGUAGE_NAMES = {
+export const LANGUAGE_NAMES = {
   en: 'English', cs: 'Czech', de: 'German', es: 'Spanish', sk: 'Slovak', uk: 'Ukrainian', ru: 'Russian', da: 'Danish', sv: 'Swedish',
   fr: 'French', it: 'Italian', pt: 'Portuguese', pl: 'Polish', nl: 'Dutch',
   zh: 'Simplified Chinese', ja: 'Japanese',
@@ -152,7 +152,7 @@ export function readReview(content) {
  */
 const voice = (call, purpose, audience = null, signal) => (path, body, ms) => call(path, body, ms, { purse: 'voice', purpose, audience }, signal);
 /** The text of a chat completion, on one line. @param {unknown} data */
-function replyText(data) {
+export function replyText(data) {
   const choice = /** @type {OpenAiChat} */ (data)?.choices?.[0];
   const text = choice?.message?.content;
   if (typeof text !== 'string' || choice?.message?.refusal ||
