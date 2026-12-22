@@ -1,4 +1,4 @@
-import { plain, t } from './i18n.js';
+import { plain, t } from './speak.js';
 import { SUPPORT_WORDS } from './support-words.js';
 import { SITES } from './config.js';
 import { roadmapUrl } from './views.js';

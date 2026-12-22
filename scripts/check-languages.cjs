@@ -45,7 +45,7 @@ async function visit(browser, base, locale, width, height, slow = false) {
     assert.equal(await page.evaluate(() => JSON.stringify(localStorage)), before);
     await locate('.language-overlay [data-language="sk"]').click();
     await locate('.language-overlay').waitFor({ state: 'detached' });
-    assert.equal(await locate('html').getAttribute('lang'), 'sk');
+    await locate('html[lang=sk]').waitFor(); // the language arrives first
     assert.equal(await page.evaluate(() => localStorage.getItem('gol.lang')), '"sk"');
     assert.ok(['', '#home'].includes(new URL(page.url()).hash));
     await page.reload();
@@ -102,7 +102,7 @@ async function visit(browser, base, locale, width, height, slow = false) {
     await locate('.setting-links a[href="#language"]').click();
     await locate('[data-group="Semitic"]').click();
     await locate('[data-language=ar]').click();
-    assert.equal(await locate('html').getAttribute('dir'), 'rtl');
+    await locate('html[lang=ar][dir=rtl]').waitFor(); // the language arrives first
     await fit();
     await locate('.top .lang-menu summary:focus').waitFor();
     assert.ok(['', '#home'].includes(new URL(page.url()).hash));

@@ -1,6 +1,6 @@
 // One unsaved drawing. Only the preview engine knows when it has ended.
 import { createPreview, population } from './life.js';
-import { t } from './i18n.js';
+import { t } from './speak.js';
 import { handbookText } from './handbook.js';
 
 const SIZE = 8;

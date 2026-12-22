@@ -65,7 +65,7 @@ test('games 8 to 14 follow the seven on the shelf, translated and cached offline
     for (const file of ['arcade-' + id + '.js', 'arcade-' + id + '.css']) assert.ok(worker.includes("'" + file + "'"), file);
     assert.ok(page.includes('href="arcade-' + id + '.css"'), id);
   }
-  for (const file of ['scene-extra.js', 'flappy.js', 'flappy.css', 'meteor-run.js', 'flight-result.js', 'zodiac-game.js', 'zodiac-calendar.js', 'zodiac.css', 'extra-words.js']) {
+  for (const file of ['scene-extra.js', 'flappy.js', 'flappy.css', 'meteor-run.js', 'flight-result.js', 'zodiac-game.js', 'zodiac-calendar.js', 'zodiac.css', 'speak.js']) {
     assert.ok(worker.includes("'" + file + "'"), file);
   }
   for (const sheet of ['flappy.css', 'zodiac.css']) assert.ok(page.includes('href="' + sheet + '"'), sheet);

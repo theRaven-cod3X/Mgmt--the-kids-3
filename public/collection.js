@@ -3,7 +3,7 @@
 import { api } from './api.js';
 import { el } from './elements.js';
 import { handbookText } from './handbook.js';
-import { plain, t } from './i18n.js';
+import { plain, t } from './speak.js';
 import { REPLAY_WORDS, verifyReplay } from './world-replay.js';
 import { MAX_LEVEL, sizes } from './life.js';
 import { stationWords } from './stations.js';

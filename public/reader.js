@@ -3,7 +3,7 @@
 import { el } from './elements.js';
 import { BOOK } from './book.js';
 import { MILESTONE, SITES } from './config.js';
-import { plain, t } from './i18n.js';
+import { plain, t } from './speak.js';
 import { icon, roadmapLink } from './stage.js';
 
 /** @param {import('./book.js').BookPage} page @param {boolean} large */

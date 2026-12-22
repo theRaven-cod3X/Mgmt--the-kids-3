@@ -171,11 +171,8 @@ async function shelf(page, base) {
   assert.ok(before === await storage(), 'no answers or activity saved');
   assert.equal((await page.context().cookies()).length, 0);
   await life.press('Enter');
-  await page.locator('.view-practice .pp-howto[open]').waitFor();
-  assert.equal(await page.locator('.practice-board, #year').count(), 0);
-  await page.locator('.pp-gate button').click();
-  await page.locator('.view-practice #year').waitFor();
-  assert.equal(await page.locator('.practice-board').count(), 0, 'side games cannot unlock the adult round');
+  await page.locator('.view-new').waitFor();
+  assert.equal(await page.locator('.practice-board, #year').count(), 0, 'a guest makes a player first');
 }
 
 async function timed(page, base) {

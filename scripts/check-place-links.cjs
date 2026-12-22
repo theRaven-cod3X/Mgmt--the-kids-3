@@ -17,7 +17,7 @@ const editions = new Map([
 
 function fixture(url) {
   if (url.protocol !== 'https:' || url.port || url.username || url.password ||
-      !/^\/(?:[\w-]+\.(?:html|css|js|woff2|svg|jpg))?$/.test(url.pathname)) return;
+      !/^\/(?:[\w-]+\.(?:html|css|js|woff2|svg|jpg|webp))?$/.test(url.pathname)) return;
   const host = url.hostname;
   const file = url.pathname.slice(1) || roots.get(host) || 'index.html';
   if (editions.has(host)) return join(__dirname, '../raven', file.endsWith('.html') ? editions.get(host) : 'common', file);
@@ -32,7 +32,8 @@ function fixture(url) {
 const stop = (page, name) => page.locator('.vn-places').getByRole('link', { name, exact: true });
 const href = a => a.evaluate(link => link.href);
 const explore = async page => {
-  await page.locator('.vn-explore').press('Enter');
+  // Phones have More in the bottom bar where wide screens have Explore.
+  await page.locator('.vn-explore:visible, .vn-more:visible').first().press('Enter');
   await page.locator('.vn-places').waitFor();
 };
 const noAdultLinks = async page => {
@@ -229,7 +230,7 @@ async function run() {
           assert.equal(await choice.getAttribute('aria-describedby'), 'vn-view-why');
         }
         await page.keyboard.press('Escape');
-        assert.equal(await page.locator('.vn-explore:focus').count(), 1);
+        assert.equal(await page.locator('.vn-explore:focus, .vn-more:focus').count(), 1);
         await explore(page);
         await stop(page, 'Author').press('Enter');
         assert.equal(await page.locator('body.vn-warping').count(), 1);

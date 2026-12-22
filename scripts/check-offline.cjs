@@ -21,8 +21,8 @@ async function run() {
       res.writeHead(200, { 'content-type': 'text/javascript', 'cache-control': 'no-cache' });
       return res.end("self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));");
     }
-    if (req.url === '/i18n.js' && block === 'wait') return stalled.promise.then(() => serve(req, res));
-    if (req.url === '/i18n.js' && block === 'error') {
+    if (req.url === '/words-ar.js' && block === 'wait') return stalled.promise.then(() => serve(req, res));
+    if (req.url === '/words-ar.js' && block === 'error') {
       res.writeHead(503, { 'cache-control': 'no-store' });
       return res.end();
     }
@@ -84,6 +84,8 @@ async function run() {
       await page.goto(base + '/#practice');
       await page.locator('.view-practice').waitFor();
       await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+      // A language is kept for offline play once it has been used here.
+      await page.evaluate(async () => (await fetch('/words-sk.js')).text());
       await page.locator('.gear').press('Enter');
       const drawer = page.locator('#nav.open');
       assert.equal(await drawer.getByRole('link', { name: 'Books', exact: true }).getAttribute('href'), 'books.html');
@@ -126,6 +128,14 @@ async function run() {
       assert.equal(new URL(page.url()).hash, '#practice');
       assert.equal(await firstCell.getAttribute('aria-pressed'), selected);
       assert.equal(await page.locator('.practice-choices button').first().getAttribute('aria-pressed'), 'true');
+      assert.equal(await page.locator('html').getAttribute('lang'), 'sk');
+      // One that was never fetched cannot be spoken now, so the page keeps its own and says so.
+      await page.locator('.top .user .lang-menu summary').click();
+      await page.locator('.top .user .lang-list a[href="#language"]').click();
+      await page.locator('.language-overlay [data-group="Slavic"]').click();
+      await page.locator('.language-overlay [data-language="pl"]').click();
+      await page.getByText('To nevyšlo. Skús to znova.', { exact: true }).waitFor();
+      assert.equal(await page.locator('html').getAttribute('lang'), 'sk');
       await page.locator('.top .user .lang-menu summary').click();
       await page.locator('.top .user .lang-list button[lang="en"]').click();
       assert.equal(await page.locator('.practice-play').isEnabled(), true);

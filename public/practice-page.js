@@ -1,7 +1,7 @@
 // The practice page: one long page that teaches the game, lets a visitor try it, and shows every game Pip has.
 // Order: the short film, How to play (open), Try it now, Play for real, Scared of AI or aligned?, all of
 // Pip's games (each with its own How to play), then Pip's other places. Nothing on it is kept or sent.
-import { t } from './i18n.js';
+import { t } from './speak.js';
 import { SITES } from './config.js';
 import { mountExplainer } from './explainer.js';
 import { sceneGames, gameBadge, openSceneGame } from './scene-games.js';

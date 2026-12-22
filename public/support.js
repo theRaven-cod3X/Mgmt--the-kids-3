@@ -1,7 +1,7 @@
 // The unlocked adult game and the shareable 18+ page render the same support room.
 import { CREDITS, FUNDING, REPO_URL, SITE_URL } from './config.js';
 import { el } from './elements.js';
-import { baseLanguage, plain } from './i18n.js';
+import { baseLanguage, plain } from './speak.js';
 import { pipTopic } from './pip-chat.js';
 import { freeQuestions } from './ask-pip.js';
 import { SUPPORT_WORDS as words } from './support-words.js';

@@ -76,7 +76,7 @@ async function roundTrip(browser, origin, width, height, lang) {
   }, { pin, lang, large: width < 800 });
   await page.goto(origin + '/#home');
   await find('#view.view-home').waitFor();
-  const label = await page.evaluate(async () => (await import('./i18n.js')).t('Choose player'));
+  const label = await page.evaluate(async () => (await import('./speak.js')).t('Choose player'));
   await view.getByRole('button', { name: label, exact: true }).click();
   await view.locator('.faces .pick').filter({ hasText: 'SampleDemo' }).click();
   await find('#unlock-pin').fill(pin);

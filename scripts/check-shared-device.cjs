@@ -137,8 +137,8 @@ async function check(browser) {
     await page.locator('.top .user .lang-list a[href="#language"]').click();
     await view.locator('dialog[open] [data-group="Slavic"]').click();
     await view.locator('dialog[open] [data-language="sk"]').click();
+    await page.locator('html[lang=sk]').waitFor(); // the language arrives first
     assert.equal(new URL(page.url()).hash, '#play');
-    assert.equal(await page.locator('html').getAttribute('lang'), 'sk');
     assert.equal(await view.locator('.run-stats').count(), 1);
     await page.locator('.top .user .lang-menu summary').click();
     await page.locator('.top .user .lang-list button[lang="en"]').click();

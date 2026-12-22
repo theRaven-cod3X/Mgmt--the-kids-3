@@ -2,7 +2,7 @@
 // so the number on a scene always finds the same game later, in any language.
 // Games 8 to 14 have no film setting. They follow the seven on the shelf and in the dialog.
 import { leave } from './screens.js';
-import { t } from './i18n.js';
+import { t } from './speak.js';
 import { step } from './life.js';
 import { mountFlightGame } from './scene-flight.js';
 import { mountLights } from './scene-lights.js';

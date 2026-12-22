@@ -336,3 +336,7 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - The owner asked to carry the look to all pages. malign.io, malign.me and malign.tech use `body.rv` (sky, bar and opening in both `shell.css` copies). gameoflife.digital uses the same palette through its own tokens in `public/styles.css`; its last section holds the sky, the hills and `--title`. Use `var(--title)` for a heading, never a font name.
 - `dao.css`, `project-guides.css` and `chamber.css` load without `styles.css`, so each carries its own copy of the font and sky. The forum, wiki, Senate, patrons, codes and back office open at night (`data-theme="night"` on `<html>`).
 - The team colours, `--red`, `--green` and `--blue`, did not change: a board must read the same as before. The live forum theme and wiki stylesheet in `deploy/` have the new colours and keep Fredoka until Berkshire Swash is added to their font folders.
+## One language at a time (22 Dec 2026)
+- `public/i18n.js` is still the only place to edit the game's sentences, but browsers no longer download it. Run `node scripts/language-files.mjs` after a change (a test checks it); pages import `t` and `plain` from `speak.js`.
+- `loadLanguage()` must finish before `setLanguage()`; menus use `switchLanguage()`. The film's last chapter and Pip's own questions need every language at once, so they read the small `spoken.js`.
+- The offline copy keeps only languages that were used on the device. Offline, a language never used before cannot be chosen.

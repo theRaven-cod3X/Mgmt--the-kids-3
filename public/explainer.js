@@ -3,7 +3,7 @@
 // placement of the two drawings and the same mosaic. Words are captions (translated, and spoken in
 // the animal languages too); music is the film's own lullaby, only after a press. Nothing is kept or sent.
 import { N, createPreview, createWorld, mosaic, place, population, step } from './life.js';
-import { t } from './i18n.js';
+import { t } from './speak.js';
 import { createFilmScore } from './film-score.js';
 
 const rows = (/** @type {string[]} */ lines) => Uint8Array.from(lines.join(''), Number);

@@ -15,7 +15,7 @@ async function arrival(page, base) {
   assert.ok(play && ring && ring.x < play.x && ring.y < play.y &&
     ring.x + ring.width > play.x + play.width && ring.y + ring.height > play.y + play.height);
   assert.equal(await page.locator('.home-scenery .fa-city').count(), 1);
-  assert.equal(await page.locator('.guides a[href]').count(), 15);
+  assert.equal(await page.locator('.guides a[href]').count(), 14);
   assert.deepEqual(await page.locator('.guides .guide-head').allTextContents(), ['Play', 'My worlds', 'Community', 'DAO', 'Learn']);
   await page.keyboard.press('Escape');
   // The opening film waits one press away on Home.
@@ -41,11 +41,9 @@ async function arrival(page, base) {
   assert.equal(await page.locator('.home-scenery .fa-window').count() > 0, true);
   assert.equal(await page.locator('.tour-card, #intro:not([hidden])').count(), 0);
   await page.locator('.home-players button').first().click();
-  await page.locator('.empty-chooser .btn').click();
-  await page.locator('.view-practice .pp-howto[open]').waitFor();
+  // There is no practice round: a guest chooses or makes a player first.
+  await page.locator('.view-who').getByText('New player', { exact: true }).waitFor();
   assert.equal(await page.locator('.practice-board, #year').count(), 0);
-  await page.locator('.pp-gate button').click();
-  await page.locator('.view-practice #year').waitFor();
   await page.goBack();
   await page.locator('.view-home').waitFor();
 

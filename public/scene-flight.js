@@ -1,6 +1,6 @@
 // The same Nikolai Tesla flies on Mars and in the film. Here one choice advances
 // one turn, so a pause to read or use a keyboard never costs a heart.
-import { t } from './i18n.js';
+import { t } from './speak.js';
 
 const PARTS = ['engine', 'cabin', 'nose'];
 const VIEWS = ['0 100 120 74', '18 37 84 120', '25 0 70 53'];

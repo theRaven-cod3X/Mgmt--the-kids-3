@@ -33,7 +33,7 @@ async function check(browser, base, width, height, lang, games) {
     return route.abort();
   });
   const view = page.locator('#view'), question = page.locator('#wallet-question'), input = page.locator('#wallet-custom');
-  const label = key => page.evaluate(async k => (await import('./i18n.js')).t(k), key);
+  const label = key => page.evaluate(async k => (await import('./speak.js')).t(k), key);
   const choose = control => games || width >= 720 ? control.press('Enter') : control.tap();
   const options = page.locator('.wallet-choices button');
   const inspect = async () => {

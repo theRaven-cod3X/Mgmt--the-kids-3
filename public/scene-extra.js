@@ -1,7 +1,7 @@
 // Games 13 and 14. Codex wrote Flappy Rocket and the zodiac game on codex/dao-chamber
 // (19 Dec 2026). Each opens its own full window, so the game dialog shows a short
 // start card. Nothing is saved: the zodiac badge lasts only for this visit.
-import { t, baseLanguage } from './i18n.js';
+import { t, baseLanguage } from './speak.js';
 import { openFlappy } from './flappy.js';
 import { closeZodiac, zodiacCard } from './zodiac-game.js';
 import { STATIONS, stationWords } from './stations.js';

@@ -1,4 +1,9 @@
-// Translations. English text is the key; a missing entry falls back to English.
+// Every translation, in every language: edit the game's sentences here. English text is the key.
+// Browsers never download this file. They get one language at a time from words-<code>.js, which
+// node scripts/language-files.mjs writes from here: run it after any change. speak.js does the talking,
+// and importing this file gives it every language at once (the server, the scripts and the tests).
+import { knowWords } from './speak.js';
+export { baseLanguage, isAnimal, language, plain, setLanguage, t } from './speak.js';
 import { arcadeWords } from './arcade-words.js';
 import { extraWords, homeWords } from './extra-words.js';
 import { chamberWords } from './chamber-words.js';
@@ -466,7 +471,7 @@ const WORDS = {
   "There is always a next generation.": "Vždycky přijde další generace.",
   "I bet the other way.": "Já sázím na opak.",
   "Watch the film or read the credits at your own pace.": "Pusť si film nebo si v klidu přečti titulky.",
-  "Try a round without saving, or choose a player and enter your PIN.": "Zkus si jedno kolo bez ukládání nebo vyber hráče a zadej svůj PIN.",
+  "Choose a player and enter your PIN.": "Vyber hráče a zadej svůj PIN.",
   "Create a new player on this device.": "Vytvoř si na tomto zařízení nového hráče.",
   "The muses": "Múzy",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Na stránce Music for SAUL zkus odhadnout, kolik buněk bude svítit po 16 dobách. Více, méně, nebo stejně?",
@@ -1935,7 +1940,7 @@ const WORDS = {
   "There is always a next generation.": "Vždy príde ďalšia generácia.",
   "I bet the other way.": "Ja staviam na opak.",
   "Watch the film or read the credits at your own pace.": "Pozri si film alebo si v pokoji prečítaj titulky.",
-  "Try a round without saving, or choose a player and enter your PIN.": "Vyskúšaj si jedno kolo bez ukladania alebo vyber hráča a zadaj svoj PIN.",
+  "Choose a player and enter your PIN.": "Vyber hráča a zadaj svoj PIN.",
   "Create a new player on this device.": "Vytvor si na tomto zariadení nového hráča.",
   "The muses": "Múzy",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Na stránke Music for SAUL skús odhadnúť, koľko buniek bude svietiť po 16 dobách. Viac, menej alebo rovnako veľa?",
@@ -3404,7 +3409,7 @@ const WORDS = {
   "There is always a next generation.": "Zawsze pojawia się kolejne pokolenie.",
   "I bet the other way.": "Ja obstawiam odwrotnie.",
   "Watch the film or read the credits at your own pace.": "Obejrzyj film lub przeczytaj napisy końcowe we własnym tempie.",
-  "Try a round without saving, or choose a player and enter your PIN.": "Wypróbuj rundę bez zapisywania lub wybierz gracza i wpisz swój PIN.",
+  "Choose a player and enter your PIN.": "Wybierz gracza i wpisz swój PIN.",
   "Create a new player on this device.": "Utwórz nowego gracza na tym urządzeniu.",
   "The muses": "Muzy",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Na stronie Music for SAUL zgadnij, ile komórek będzie świecić po 16 uderzeniach. Więcej, mniej czy tyle samo?",
@@ -4873,7 +4878,7 @@ const WORDS = {
   "There is always a next generation.": "Завжди буде наступне покоління.",
   "I bet the other way.": "А я ставлю на протилежне.",
   "Watch the film or read the credits at your own pace.": "Переглянь фільм або прочитай титри у своєму темпі.",
-  "Try a round without saving, or choose a player and enter your PIN.": "Спробуй один раунд без збереження або вибери гравця та введи свій PIN-код.",
+  "Choose a player and enter your PIN.": "Вибери гравця та введи свій PIN-код.",
   "Create a new player on this device.": "Створи нового гравця на цьому пристрої.",
   "The muses": "Музи",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "На сторінці Music for SAUL вгадай, скільки клітин світитиметься після 16 ударів. Більше, менше чи стільки ж?",
@@ -6342,7 +6347,7 @@ const WORDS = {
   "There is always a next generation.": "Всегда будет следующее поколение.",
   "I bet the other way.": "А я ставлю на обратное.",
   "Watch the film or read the credits at your own pace.": "Посмотри фильм или прочитай титры в своём темпе.",
-  "Try a round without saving, or choose a player and enter your PIN.": "Попробуй один раунд без сохранения или выбери игрока и введи свой PIN-код.",
+  "Choose a player and enter your PIN.": "Выбери игрока и введи свой PIN-код.",
   "Create a new player on this device.": "Создай нового игрока на этом устройстве.",
   "The muses": "Музы",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "На странице Music for SAUL угадай, сколько клеток будет светиться после 16 ударов. Больше, меньше или столько же?",
@@ -7811,7 +7816,7 @@ const WORDS = {
   "There is always a next generation.": "Es gibt immer eine nächste Generation.",
   "I bet the other way.": "Ich wette auf das Gegenteil.",
   "Watch the film or read the credits at your own pace.": "Schau dir den Film an oder lies den Abspann in deinem Tempo.",
-  "Try a round without saving, or choose a player and enter your PIN.": "Probiere eine Runde ohne Speichern aus oder wähle einen Spieler und gib deine PIN ein.",
+  "Choose a player and enter your PIN.": "Wähle einen Spieler und gib deine PIN ein.",
   "Create a new player on this device.": "Erstelle einen neuen Spieler auf diesem Gerät.",
   "The muses": "Die Musen",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Rate auf der Seite „Music for SAUL“, wie viele Zellen nach 16 Schlägen leuchten. Mehr, weniger oder gleich viele?",
@@ -9280,7 +9285,7 @@ const WORDS = {
   "There is always a next generation.": "Er komt altijd een volgende generatie.",
   "I bet the other way.": "Ik wed op het tegendeel.",
   "Watch the film or read the credits at your own pace.": "Bekijk de film of lees de aftiteling in je eigen tempo.",
-  "Try a round without saving, or choose a player and enter your PIN.": "Probeer een ronde zonder op te slaan of kies een speler en voer je pincode in.",
+  "Choose a player and enter your PIN.": "Kies een speler en voer je pincode in.",
   "Create a new player on this device.": "Maak een nieuwe speler aan op dit apparaat.",
   "The muses": "De muzen",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Raad op de pagina Music for SAUL hoeveel cellen er na 16 tellen oplichten. Meer, minder of evenveel?",
@@ -10749,7 +10754,7 @@ const WORDS = {
   "There is always a next generation.": "Der kommer altid en ny generation.",
   "I bet the other way.": "Jeg vædder på det modsatte.",
   "Watch the film or read the credits at your own pace.": "Se filmen eller læs rulleteksterne i dit eget tempo.",
-  "Try a round without saving, or choose a player and enter your PIN.": "Prøv en runde uden at gemme, eller vælg en spiller og indtast din pinkode.",
+  "Choose a player and enter your PIN.": "Vælg en spiller, og indtast din pinkode.",
   "Create a new player on this device.": "Opret en ny spiller på denne enhed.",
   "The muses": "Muserne",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Gæt på siden Music for SAUL, hvor mange celler der lyser efter 16 slag. Flere, færre eller lige mange?",
@@ -12218,7 +12223,7 @@ const WORDS = {
   "There is always a next generation.": "Det kommer alltid en ny generation.",
   "I bet the other way.": "Jag satsar på motsatsen.",
   "Watch the film or read the credits at your own pace.": "Se filmen eller läs eftertexterna i din egen takt.",
-  "Try a round without saving, or choose a player and enter your PIN.": "Prova en runda utan att spara eller välj en spelare och ange din PIN-kod.",
+  "Choose a player and enter your PIN.": "Välj en spelare och ange din PIN-kod.",
   "Create a new player on this device.": "Skapa en ny spelare på den här enheten.",
   "The muses": "Muserna",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Gissa på sidan Music for SAUL hur många celler som lyser efter 16 slag. Fler, färre eller lika många?",
@@ -13687,7 +13692,7 @@ const WORDS = {
   "There is always a next generation.": "Siempre habrá una nueva generación.",
   "I bet the other way.": "Yo apuesto por lo contrario.",
   "Watch the film or read the credits at your own pace.": "Mira la película o lee los créditos a tu ritmo.",
-  "Try a round without saving, or choose a player and enter your PIN.": "Prueba una ronda sin guardar o elige un jugador e introduce tu PIN.",
+  "Choose a player and enter your PIN.": "Elige un jugador e introduce tu PIN.",
   "Create a new player on this device.": "Crea un nuevo jugador en este dispositivo.",
   "The muses": "Las musas",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "En la página Music for SAUL, adivina cuántas células brillarán después de 16 pulsos. ¿Más, menos o las mismas?",
@@ -15156,7 +15161,7 @@ const WORDS = {
   "There is always a next generation.": "Il y aura toujours une prochaine génération.",
   "I bet the other way.": "Je parie le contraire.",
   "Watch the film or read the credits at your own pace.": "Regarde le film ou lis le générique à ton rythme.",
-  "Try a round without saving, or choose a player and enter your PIN.": "Essaie une manche sans sauvegarder ou choisis un joueur et saisis ton code PIN.",
+  "Choose a player and enter your PIN.": "Choisis un joueur et saisis ton code PIN.",
   "Create a new player on this device.": "Crée un nouveau joueur sur cet appareil.",
   "The muses": "Les muses",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Sur la page Music for SAUL, devine combien de cellules brilleront après 16 temps. Plus, moins ou autant ?",
@@ -16625,7 +16630,7 @@ const WORDS = {
   "There is always a next generation.": "Ci sarà sempre una nuova generazione.",
   "I bet the other way.": "Io scommetto sul contrario.",
   "Watch the film or read the credits at your own pace.": "Guarda il filmato o leggi i titoli di coda con calma.",
-  "Try a round without saving, or choose a player and enter your PIN.": "Prova un turno senza salvare oppure scegli un giocatore e inserisci il tuo PIN.",
+  "Choose a player and enter your PIN.": "Scegli un giocatore e inserisci il tuo PIN.",
   "Create a new player on this device.": "Crea un nuovo giocatore su questo dispositivo.",
   "The muses": "Le muse",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Nella pagina Music for SAUL, indovina quante celle si illumineranno dopo 16 battiti. Di più, di meno o lo stesso numero?",
@@ -18094,7 +18099,7 @@ const WORDS = {
   "There is always a next generation.": "Há sempre uma nova geração.",
   "I bet the other way.": "Eu aposto no contrário.",
   "Watch the film or read the credits at your own pace.": "Vê o filme ou lê os créditos ao teu ritmo.",
-  "Try a round without saving, or choose a player and enter your PIN.": "Experimenta uma ronda sem guardar ou escolhe um jogador e introduz o teu PIN.",
+  "Choose a player and enter your PIN.": "Escolhe um jogador e introduz o teu PIN.",
   "Create a new player on this device.": "Cria um novo jogador neste dispositivo.",
   "The muses": "As musas",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Na página Music for SAUL, adivinha quantas células vão brilhar depois de 16 batidas. Mais, menos ou o mesmo número?",
@@ -19563,7 +19568,7 @@ const WORDS = {
   "There is always a next generation.": "总会有下一代。",
   "I bet the other way.": "我赌相反的结果。",
   "Watch the film or read the credits at your own pace.": "你可以按自己的节奏观看短片或阅读制作名单。",
-  "Try a round without saving, or choose a player and enter your PIN.": "试玩一局，不保存进度，或者选择玩家并输入你的 PIN 码。",
+  "Choose a player and enter your PIN.": "选择玩家并输入你的 PIN 码。",
   "Create a new player on this device.": "在此设备上创建新玩家。",
   "The muses": "灵感之源",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "在“Music for SAUL”页面，猜猜过了 16 拍，会有多少个格子亮着？更多、更少，还是一样多？",
@@ -21032,7 +21037,7 @@ const WORDS = {
   "There is always a next generation.": "次の世代は必ずやってくるよ。",
   "I bet the other way.": "僕は逆に賭けるよ。",
   "Watch the film or read the credits at your own pace.": "自分のペースで映像を見たり、エンドロールを読んだりできます。",
-  "Try a round without saving, or choose a player and enter your PIN.": "保存せずに一度遊んでみるか、プレイヤーを選んで自分の PIN を入力してください。",
+  "Choose a player and enter your PIN.": "プレイヤーを選んで自分の PIN を入力してください。",
   "Create a new player on this device.": "この端末で新しいプレイヤーを作成します。",
   "The muses": "ミューズたち",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "「Music for SAUL」のページで、16拍後に光っているマスの数を予想しよう。増えるかな、減るかな、それとも同じかな？",
@@ -22501,7 +22506,7 @@ const WORDS = {
   "There is always a next generation.": "هناك دائمًا جيل جديد.",
   "I bet the other way.": "أراهن على العكس.",
   "Watch the film or read the credits at your own pace.": "شاهد الفيلم أو اقرأ شارة النهاية على مهلك.",
-  "Try a round without saving, or choose a player and enter your PIN.": "جرّب جولة من دون حفظ أو اختر لاعبًا وأدخل رقم التعريف الشخصي الخاص بك.",
+  "Choose a player and enter your PIN.": "اختر لاعبًا وأدخل رقم التعريف الشخصي الخاص بك.",
   "Create a new player on this device.": "أنشئ لاعبًا جديدًا على هذا الجهاز.",
   "The muses": "مصادر الإلهام",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "في صفحة Music for SAUL، خمّن كم خلية ستضيء بعد 16 نبضة. هل سيزيد العدد أم يقلّ أم يبقى كما هو؟",
@@ -23970,7 +23975,7 @@ const WORDS = {
   "There is always a next generation.": "תמיד יש דור נוסף.",
   "I bet the other way.": "אני מהמר על ההפך.",
   "Watch the film or read the credits at your own pace.": "אפשר לצפות בסרטון או לקרוא את כתוביות הסיום בקצב שלך.",
-  "Try a round without saving, or choose a player and enter your PIN.": "אפשר לנסות סיבוב ללא שמירה או לבחור שחקן ולהזין את הקוד האישי שלך.",
+  "Choose a player and enter your PIN.": "יש לבחור שחקן ולהזין את הקוד האישי שלך.",
   "Create a new player on this device.": "יצירת שחקן חדש במכשיר הזה.",
   "The muses": "המוזות",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "בדף Music for SAUL אפשר לנחש כמה תאים יאירו אחרי 16 פעימות. יותר, פחות או אותו מספר?",
@@ -25439,7 +25444,7 @@ const WORDS = {
   "There is always a next generation.": "Luôn có một thế hệ tiếp theo.",
   "I bet the other way.": "Tớ cược ngược lại.",
   "Watch the film or read the credits at your own pace.": "Xem phim hoặc đọc phần danh đề theo nhịp độ của bạn.",
-  "Try a round without saving, or choose a player and enter your PIN.": "Chơi thử một lượt mà không lưu hoặc chọn người chơi và nhập mã PIN của bạn.",
+  "Choose a player and enter your PIN.": "Chọn người chơi và nhập mã PIN của bạn.",
   "Create a new player on this device.": "Tạo người chơi mới trên thiết bị này.",
   "The muses": "Những nguồn cảm hứng",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Trên trang Music for SAUL, hãy đoán xem sau 16 phách sẽ có bao nhiêu ô sáng. Nhiều hơn, ít hơn hay vẫn bằng lúc đầu?",
@@ -26908,7 +26913,7 @@ const WORDS = {
   "There is always a next generation.": "Selalu ada generasi berikutnya.",
   "I bet the other way.": "Aku bertaruh sebaliknya.",
   "Watch the film or read the credits at your own pace.": "Tonton film atau baca kredit penutup sesukamu tanpa terburu-buru.",
-  "Try a round without saving, or choose a player and enter your PIN.": "Coba satu ronde tanpa menyimpan atau pilih pemain dan masukkan PIN kamu.",
+  "Choose a player and enter your PIN.": "Pilih pemain dan masukkan PIN kamu.",
   "Create a new player on this device.": "Buat pemain baru di perangkat ini.",
   "The muses": "Sumber inspirasi",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Di halaman Music for SAUL, tebak berapa sel yang akan menyala setelah 16 ketukan. Lebih banyak, lebih sedikit, atau sama banyak?",
@@ -28377,7 +28382,7 @@ const WORDS = {
   "There is always a next generation.": "Her zaman bir sonraki nesil vardır.",
   "I bet the other way.": "Ben tersine bahse girerim.",
   "Watch the film or read the credits at your own pace.": "Filmi izle veya jeneriği kendi hızında oku.",
-  "Try a round without saving, or choose a player and enter your PIN.": "Kaydetmeden bir tur dene ya da bir oyuncu seçip PIN’ini gir.",
+  "Choose a player and enter your PIN.": "Bir oyuncu seçip PIN’ini gir.",
   "Create a new player on this device.": "Bu cihazda yeni bir oyuncu oluştur.",
   "The muses": "İlham perileri",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Music for SAUL sayfasında 16 vuruştan sonra kaç hücrenin parlayacağını tahmin et. Daha fazla mı, daha az mı, yoksa aynı sayıda mı?",
@@ -29846,7 +29851,7 @@ const WORDS = {
   "There is always a next generation.": "Πάντα υπάρχει επόμενη γενιά.",
   "I bet the other way.": "Εγώ ποντάρω στο αντίθετο.",
   "Watch the film or read the credits at your own pace.": "Δες την ταινία ή διάβασε τους τίτλους τέλους με τον δικό σου ρυθμό.",
-  "Try a round without saving, or choose a player and enter your PIN.": "Δοκίμασε έναν γύρο χωρίς αποθήκευση ή διάλεξε παίκτη και πληκτρολόγησε το PIN σου.",
+  "Choose a player and enter your PIN.": "Διάλεξε παίκτη και πληκτρολόγησε το PIN σου.",
   "Create a new player on this device.": "Δημιούργησε έναν νέο παίκτη σε αυτή τη συσκευή.",
   "The muses": "Οι Μούσες",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Στη σελίδα Music for SAUL, μάντεψε πόσα κελιά θα φωτίζονται μετά από 16 χτύπους. Περισσότερα, λιγότερα ή τα ίδια σε αριθμό;",
@@ -31315,7 +31320,7 @@ const WORDS = {
   "There is always a next generation.": "Întotdeauna urmează o nouă generație.",
   "I bet the other way.": "Eu pariez pe contrariul.",
   "Watch the film or read the credits at your own pace.": "Urmărește filmul sau citește genericul în ritmul tău.",
-  "Try a round without saving, or choose a player and enter your PIN.": "Încearcă o rundă fără să salvezi sau alege un jucător și introdu codul PIN.",
+  "Choose a player and enter your PIN.": "Alege un jucător și introdu codul PIN.",
   "Create a new player on this device.": "Creează un jucător nou pe acest dispozitiv.",
   "The muses": "Muzele",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Pe pagina Music for SAUL, ghicește câte celule vor lumina după 16 bătăi. Mai multe, mai puține sau la fel de multe?",
@@ -32784,7 +32789,7 @@ const WORDS = {
   "There is always a next generation.": "Mindig jön egy újabb nemzedék.",
   "I bet the other way.": "Én az ellenkezőjére fogadok.",
   "Watch the film or read the credits at your own pace.": "Nézd meg a filmet, vagy olvasd el a stáblistát a saját tempódban.",
-  "Try a round without saving, or choose a player and enter your PIN.": "Próbálj ki egy kört mentés nélkül, vagy válassz játékost, és add meg a PIN-kódodat.",
+  "Choose a player and enter your PIN.": "Válassz játékost, és add meg a PIN-kódodat.",
   "Create a new player on this device.": "Hozz létre egy új játékost ezen az eszközön.",
   "The muses": "A múzsák",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "A Music for SAUL oldalon tippeld meg, hány sejt fog világítani 16 ütés után. Több, kevesebb vagy ugyanannyi?",
@@ -34253,7 +34258,7 @@ const WORDS = {
   "There is always a next generation.": "Aina tulee uusi sukupolvi.",
   "I bet the other way.": "Minä veikkaan päinvastaista.",
   "Watch the film or read the credits at your own pace.": "Katso filmi tai lue lopputekstit omaan tahtiisi.",
-  "Try a round without saving, or choose a player and enter your PIN.": "Kokeile kierrosta tallentamatta tai valitse pelaaja ja anna PIN-koodisi.",
+  "Choose a player and enter your PIN.": "Valitse pelaaja ja anna PIN-koodisi.",
   "Create a new player on this device.": "Luo uusi pelaaja tälle laitteelle.",
   "The muses": "Muusat",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Arvaa Music for SAUL -sivulla, montako solua loistaa 16 iskun jälkeen. Enemmän, vähemmän vai yhtä monta?",
@@ -35722,7 +35727,7 @@ const WORDS = {
   "There is always a next generation.": "언제나 다음 세대가 있어.",
   "I bet the other way.": "난 반대에 걸게.",
   "Watch the film or read the credits at your own pace.": "영상을 보거나 크레딧을 천천히 읽어 보세요.",
-  "Try a round without saving, or choose a player and enter your PIN.": "저장하지 않고 한 판 해 보거나 플레이어를 선택하고 PIN을 입력하세요.",
+  "Choose a player and enter your PIN.": "플레이어를 선택하고 PIN을 입력하세요.",
   "Create a new player on this device.": "이 기기에서 새 플레이어를 만드세요.",
   "The muses": "뮤즈들",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Music for SAUL 페이지에서 16박자 뒤에 몇 칸이 빛날지 맞혀 보세요. 더 많을까요, 더 적을까요, 아니면 같을까요?",
@@ -37191,7 +37196,7 @@ const WORDS = {
   "There is always a next generation.": "अगली पीढ़ी हमेशा आती है।",
   "I bet the other way.": "मैं उलटी बाज़ी लगाता हूँ।",
   "Watch the film or read the credits at your own pace.": "अपनी रफ़्तार से फ़िल्म देखें या श्रेय सूची पढ़ें।",
-  "Try a round without saving, or choose a player and enter your PIN.": "बिना सेव किए एक राउंड आज़माएँ या खिलाड़ी चुनकर अपना पिन डालें।",
+  "Choose a player and enter your PIN.": "खिलाड़ी चुनकर अपना पिन डालें।",
   "Create a new player on this device.": "इस डिवाइस पर नया खिलाड़ी बनाएँ।",
   "The muses": "प्रेरणास्रोत",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Music for SAUL पेज पर अंदाज़ा लगाओ कि 16 मात्राओं के बाद कितने खाने चमकेंगे। ज़्यादा, कम या उतने ही?",
@@ -38660,7 +38665,7 @@ const WORDS = {
   "There is always a next generation.": "পরের প্রজন্ম সবসময়ই আসে।",
   "I bet the other way.": "আমি উল্টো বাজি ধরি।",
   "Watch the film or read the credits at your own pace.": "নিজের গতিতে ছবিটি দেখুন বা কৃতজ্ঞতা তালিকা পড়ুন।",
-  "Try a round without saving, or choose a player and enter your PIN.": "সংরক্ষণ না করে এক রাউন্ড খেলে দেখুন অথবা খেলোয়াড় বেছে নিয়ে নিজের পিন দিন।",
+  "Choose a player and enter your PIN.": "খেলোয়াড় বেছে নিয়ে নিজের পিন দিন।",
   "Create a new player on this device.": "এই ডিভাইসে নতুন খেলোয়াড় তৈরি করুন।",
   "The muses": "অনুপ্রেরণার উৎস",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Music for SAUL পাতায় আন্দাজ করো, ১৬ মাত্রার পর কতগুলো ঘর জ্বলবে। বেশি, কম নাকি আগের সমান?",
@@ -40129,7 +40134,7 @@ const WORDS = {
   "There is always a next generation.": "Daima kuna kizazi kinachofuata.",
   "I bet the other way.": "Mimi nabashiri kinyume chake.",
   "Watch the film or read the credits at your own pace.": "Tazama filamu au soma shukrani kwa mwendo unaokufaa.",
-  "Try a round without saving, or choose a player and enter your PIN.": "Jaribu raundi moja bila kuhifadhi au chagua mchezaji na uweke PIN yako.",
+  "Choose a player and enter your PIN.": "Chagua mchezaji na uweke PIN yako.",
   "Create a new player on this device.": "Unda mchezaji mpya kwenye kifaa hiki.",
   "The muses": "Vyanzo vya msukumo",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Kwenye ukurasa wa Music for SAUL, kadiria ni seli ngapi zitang’aa baada ya midundo 16. Zaidi, chache zaidi au idadi ileile?",
@@ -41598,7 +41603,7 @@ const WORDS = {
   "There is always a next generation.": "Det kommer alltid en ny generasjon.",
   "I bet the other way.": "Jeg tipper det motsatte.",
   "Watch the film or read the credits at your own pace.": "Se filmen eller les rulleteksten i ditt eget tempo.",
-  "Try a round without saving, or choose a player and enter your PIN.": "Prøv en runde uten å lagre, eller velg en spiller og skriv inn PIN-koden din.",
+  "Choose a player and enter your PIN.": "Velg en spiller og skriv inn PIN-koden din.",
   "Create a new player on this device.": "Lag en ny spiller på denne enheten.",
   "The muses": "Musene",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Gjett på siden Music for SAUL hvor mange celler som lyser etter 16 slag. Flere, færre eller like mange?",
@@ -43067,7 +43072,7 @@ const WORDS = {
   "There is always a next generation.": "Laging may susunod na henerasyon.",
   "I bet the other way.": "Sa kabaligtaran ako pupusta.",
   "Watch the film or read the credits at your own pace.": "Panoorin ang pelikula o basahin ang mga kredito nang hindi nagmamadali.",
-  "Try a round without saving, or choose a player and enter your PIN.": "Subukan ang isang round nang hindi nagsa-save, o pumili ng manlalaro at ilagay ang iyong PIN.",
+  "Choose a player and enter your PIN.": "Pumili ng manlalaro at ilagay ang iyong PIN.",
   "Create a new player on this device.": "Gumawa ng bagong manlalaro sa device na ito.",
   "The muses": "Mga inspirasyon",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Sa pahinang Music for SAUL, hulaan kung ilang selula ang iilaw pagkaraan ng 16 na kumpas. Mas marami, mas kaunti o pareho lang?",
@@ -44536,7 +44541,7 @@ const WORDS = {
   "There is always a next generation.": "มีรุ่นต่อไปเสมอ",
   "I bet the other way.": "ฉันทายตรงกันข้าม",
   "Watch the film or read the credits at your own pace.": "ดูภาพยนตร์หรืออ่านเครดิตได้ตามสบาย",
-  "Try a round without saving, or choose a player and enter your PIN.": "ลองเล่นหนึ่งรอบโดยไม่บันทึก หรือเลือกผู้เล่นแล้วใส่ PIN ของคุณ",
+  "Choose a player and enter your PIN.": "เลือกผู้เล่นแล้วใส่ PIN ของคุณ",
   "Create a new player on this device.": "สร้างผู้เล่นใหม่บนอุปกรณ์นี้",
   "The muses": "แรงบันดาลใจ",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "ที่หน้า Music for SAUL ลองทายดูว่าเมื่อผ่านไป 16 จังหวะ จะมีช่องสว่างกี่ช่อง มากขึ้น น้อยลง หรือเท่าเดิม?",
@@ -46005,7 +46010,7 @@ const WORDS = {
   "There is always a next generation.": "همیشه نسل بعدی وجود دارد.",
   "I bet the other way.": "من روی عکسش شرط می‌بندم.",
   "Watch the film or read the credits at your own pace.": "فیلم را ببین یا سر فرصت تیتراژ را بخوان.",
-  "Try a round without saving, or choose a player and enter your PIN.": "یک دور بدون ذخیره کردن بازی کن یا بازیکنی را انتخاب کن و پین خود را وارد کن.",
+  "Choose a player and enter your PIN.": "بازیکنی را انتخاب کن و پین خود را وارد کن.",
   "Create a new player on this device.": "یک بازیکن جدید روی این دستگاه بساز.",
   "The muses": "سرچشمه‌های الهام",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "در صفحهٔ Music for SAUL حدس بزن پس از ۱۶ ضرب چند خانه روشن خواهند بود. بیشتر، کمتر یا به همان تعداد؟",
@@ -47474,7 +47479,7 @@ const WORDS = {
   "There is always a next generation.": "ہمیشہ ایک نئی نسل آتی ہے۔",
   "I bet the other way.": "میں اس کے برعکس شرط لگاتا ہوں۔",
   "Watch the film or read the credits at your own pace.": "اپنی سہولت سے فلم دیکھیں یا کریڈٹس پڑھیں۔",
-  "Try a round without saving, or choose a player and enter your PIN.": "محفوظ کیے بغیر ایک راؤنڈ کھیل کر دیکھیں یا کھلاڑی چن کر اپنا پن درج کریں۔",
+  "Choose a player and enter your PIN.": "کھلاڑی چن کر اپنا پن درج کریں۔",
   "Create a new player on this device.": "اس ڈیوائس پر نیا کھلاڑی بنائیں۔",
   "The muses": "الہام کے سرچشمے",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Music for SAUL کے صفحے پر اندازہ لگائیں کہ ۱۶ ضربوں کے بعد کتنے خانے روشن ہوں گے۔ زیادہ، کم یا اتنے ہی؟",
@@ -48943,7 +48948,7 @@ const WORDS = {
   "There is always a next generation.": "Sentiasa ada generasi seterusnya.",
   "I bet the other way.": "Saya bertaruh sebaliknya.",
   "Watch the film or read the credits at your own pace.": "Tonton filem atau baca kredit mengikut rentak anda sendiri.",
-  "Try a round without saving, or choose a player and enter your PIN.": "Cuba satu pusingan tanpa menyimpan atau pilih pemain dan masukkan PIN anda.",
+  "Choose a player and enter your PIN.": "Pilih pemain dan masukkan PIN anda.",
   "Create a new player on this device.": "Cipta pemain baharu pada peranti ini.",
   "The muses": "Sumber inspirasi",
   "On Music for SAUL, guess how many cells will glow after 16 beats. More, fewer or the same?": "Pada halaman Music for SAUL, teka berapa banyak sel yang akan menyala selepas 16 rentak muzik. Lebih banyak, lebih sedikit atau sama banyak?",
@@ -49962,97 +49967,8 @@ for (const [code, labels] of [...Object.entries(arcadeWords), ...Object.entries(
   for (const [key, value] of Object.entries(labels)) if (!(key in words)) words[key] = value;
 }
 
-// Cat and Dog are English with a wag in it: a few swapped words, a sound now and then,
-// and some hand-written lines. Everything stays readable to the human holding the phone.
-/** @typedef {{ sounds: string[], words: [RegExp, string][], lines: Record<string, string> }} Animal */
-/** @type {Record<string, Animal>} */
-const ANIMALS = {
-  cat: {
-    sounds: ['Meow.', 'Purr.', 'Mrrp.', 'Prrt.'],
-    words: [[/\bplayers\b/g, 'cats'], [/\bPlayers\b/g, 'Cats'], [/\bplayer\b/g, 'cat'], [/\bPlayer\b/g, 'Cat'], [/\bfriend\b/g, 'fellow cat'], [/\bchildren\b/g, 'kittens'], [/\bkids\b/g, 'kittens']],
-    lines: {
-      'PIP the Bot LLM': 'PIP the Bot LLM, Nine Lives Edition',
-      'Draw two patterns. Make your prophecy. Pip always bets against you.': 'Paw two patterns. Make your prophecy. Pip always bets against you. Typical.',
-      'Yes, you’re right.': 'Yes, you’re right. As always.',
-      'No, you lose.': 'No, you lose. Go knock something off a table.',
-      'Long live Cosmos.': 'Long live Cosmos. And naps.',
-      'Click cells to bring them to life. 8 by 8, anything you like.': 'Tap cells with a paw to bring them to life. 8 by 8, anything you like.',
-      'The world is bringing gifts to children.': 'The world is bringing gifts to kittens. And to their humans, if it must.',
-      'Wake it up': 'Wake it up (gently)',
-    },
-  },
-  dog: {
-    sounds: ['Woof.', 'Arf.', 'Wuf.', 'Awoo.'],
-    words: [[/\bplayers\b/g, 'dogs'], [/\bPlayers\b/g, 'Dogs'], [/\bplayer\b/g, 'dog'], [/\bPlayer\b/g, 'Dog'], [/\bfriend\b/g, 'pack mate'], [/\bchildren\b/g, 'puppies'], [/\bkids\b/g, 'puppies']],
-    lines: {
-      'PIP the Bot LLM': 'PIP the Bot LLM, Fetch Edition',
-      'Draw two patterns. Make your prophecy. Pip always bets against you.': 'Draw two patterns. Make your prophecy. Pip always bets against you. Pip is still a friend.',
-      'Yes, you’re right.': 'Yes, you’re right. Good dog!',
-      'No, you lose.': 'No, you lose. Still a good dog.',
-      'Long live Cosmos.': 'Long live Cosmos. And walks.',
-      'Click cells to bring them to life. 8 by 8, anything you like.': 'Boop cells with your nose to bring them to life. 8 by 8, anything you like.',
-      'The world is bringing gifts to children.': 'The world is bringing gifts to puppies! And humans! Everyone!',
-      'Wake it up': 'Wake it up! Wake it up!',
-    },
-  },
-  snake: {
-    sounds: ['Hiss.', 'Sss.', 'Hsss.', 'Ssss.'],
-    words: [[/\bplayers\b/g, 'snakes'], [/\bPlayers\b/g, 'Snakes'], [/\bplayer\b/g, 'snake'], [/\bPlayer\b/g, 'Snake'], [/\bfriend\b/g, 'fellow snake'], [/\bchildren\b/g, 'hatchlings'], [/\bkids\b/g, 'hatchlings']],
-    lines: {
-      'PIP the Bot LLM': 'PIP the Bot LLM, Sssilent Edition',
-      'Draw two patterns. Make your prophecy. Pip always bets against you.': 'Draw two patterns. Make your prophesssy. Pip always bets against you.',
-      'Yes, you’re right.': 'Yesss, you’re right.',
-      'No, you lose.': 'No, you lossse.',
-      'Long live Cosmos.': 'Long live Cosmos. And warm rocks.',
-      'Click cells to bring them to life. 8 by 8, anything you like.': 'Nudge cells with your nose to bring them to life. 8 by 8, anything you like.',
-      'The world is bringing gifts to children.': 'The world is bringing gifts to hatchlings. Mostly warm rocks.',
-      'Wake it up': 'Wake it up (ssslowly)',
-    },
-  },
-  mouse: {
-    sounds: ['Squeak.', 'Eep.', 'Squee.', 'Eek.'],
-    words: [[/\bplayers\b/g, 'mice'], [/\bPlayers\b/g, 'Mice'], [/\bplayer\b/g, 'mouse'], [/\bPlayer\b/g, 'Mouse'], [/\bfriend\b/g, 'fellow mouse'], [/\bchildren\b/g, 'little mice'], [/\bkids\b/g, 'little mice']],
-    lines: {
-      'PIP the Bot LLM': 'PIP the Bot LLM, Very Quiet Edition',
-      'Draw two patterns. Make your prophecy. Pip always bets against you.': 'Draw two tiny patterns. Make your prophecy. Pip always bets against you.',
-      'Yes, you’re right.': 'Yes, you’re right. Have some cheese.',
-      'No, you lose.': 'No, you lose. No cheese this time.',
-      'Long live Cosmos.': 'Long live Cosmos. And cheese.',
-      'Click cells to bring them to life. 8 by 8, anything you like.': 'Tap cells with a tiny paw to bring them to life. 8 by 8, anything you like.',
-      'The world is bringing gifts to children.': 'The world is bringing gifts to little mice. It is mostly cheese.',
-      'Wake it up': 'Wake it up (quietly)',
-    },
-  },
-};
-/** @param {string} text @param {Animal} animal @returns {string} */
-function animalise(text, animal) {
-  if (animal.lines[text]) return animal.lines[text];
-  let out = text;
-  for (const [from, to] of animal.words) out = out.replace(from, to);
-  let hash = 0;
-  for (let i = 0; i < text.length; i++) hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
-  if (text.length >= 30 && /[.!?]$/.test(text) && hash % 3) out += ' ' + animal.sounds[hash % animal.sounds.length];
-  return out;
-}
+for (const [code, words] of Object.entries(WORDS)) knowWords(code, words);
 
-let current = 'en';
-/** @returns {string} */
-export const language = () => current;
-// The real language behind the current choice: Cat and Dog are spoken in English.
-/** @returns {string} */
-export const baseLanguage = () => (current in ANIMALS ? 'en' : current);
-/** @param {string} code @returns {boolean} */
-export const isAnimal = (code) => code in ANIMALS;
-/** @param {string} code */
-export function setLanguage(code) { current = code in WORDS || code in ANIMALS || code === 'en' ? code : 'en'; }
-/** @typedef {Record<string, unknown>} Values what fills the {name} gaps, each written as text */
-/** @param {string} text @param {Values} values */
-const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, name) => String(values[name]));
-/** @param {string} text @param {Values} [values] @returns {string} */
-export function t(text, values = {}) {
-  if (current in ANIMALS) return fill(animalise(text, ANIMALS[current]), values);
-  return fill((WORDS[current] && WORDS[current][text]) || text, values);
-}
 // One sentence in every translated language (English included), keyed by language code.
 /** @param {string} text @returns {Record<string, string>} */
 export function inEveryLanguage(text) {
@@ -50061,8 +49977,5 @@ export function inEveryLanguage(text) {
   for (const code of Object.keys(WORDS)) if (WORDS[code][text]) out[code] = WORDS[code][text];
   return out;
 }
-// For text that must stay exact, such as the privacy and licence pages: translated, but never animalised.
-/** @param {string} text @param {Values} [values] @returns {string} */
-export function plain(text, values = {}) {
-  return fill((WORDS[current] && WORDS[current][text]) || text, values);
-}
+/** Everything one language says. @param {string} code */
+export const wordsOf = (code) => WORDS[code];

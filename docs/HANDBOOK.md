@@ -81,7 +81,7 @@ The game is for ages 18 and over.
 | 🧭 | **Take a tour** | Come back here to replay the tour or the opening film. |
 | 🎞️ | **Credits** | Choose a chapter to see it again. |
 | ⭐ | **Discover** | Find music, credits, the seven heroes and more games here. |
-| ▶️ | **Play** | Try a round without saving, or choose a player and enter your PIN. |
+| ▶️ | **Play** | Choose a player and enter your PIN. |
 | ➕ | **New player** | Create a new player on this device. |
 | 🙂 | **Who is playing?** | Every player on this device has a face: a person, a family animal, or a robot for an AI. Tap yours. |
 | 🧭 | **The crypto quiz** | Only Yes moves to the next question. Not sure shows help. You can skip the wallet and play. |

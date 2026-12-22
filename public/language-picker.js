@@ -3,7 +3,7 @@
 import { leave } from './screens.js';
 import { el } from './elements.js';
 import { LANGUAGES, LANGUAGE_GROUPS, LANGUAGES_WANTED, REPO_URL } from './config.js';
-import { t, plain, baseLanguage, language, isAnimal } from './i18n.js';
+import { t, plain, baseLanguage, language, isAnimal } from './speak.js';
 import { preferredLanguages, startup } from './boot.js';
 import { filmArt } from './film-art.js';
 import { handbookText } from './handbook.js';

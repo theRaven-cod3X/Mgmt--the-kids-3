@@ -1,7 +1,7 @@
 // The same little book of free questions works in chat and in guest practice.
 // It knows nothing about players, sign-in or the network.
 import { el } from './elements.js';
-import { plain, t } from './i18n.js';
+import { plain, t } from './speak.js';
 import { SUPPORT_WORDS } from './support-words.js';
 import { PIP_FAQ } from './pip-chat.js';
 

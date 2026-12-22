@@ -66,7 +66,7 @@ export const HANDBOOK = [
       { key: 'start.tour', icon: '🧭', name: 'Take a tour', text: 'Come back here to replay the tour or the opening film.' },
       { key: 'start.chapter', icon: '🎞️', name: 'Credits', text: 'Choose a chapter to see it again.' },
       { key: 'start.discover', icon: '⭐', name: 'Discover', text: 'Find music, credits, the seven heroes and more games here.' },
-      { key: 'start.practice', icon: '▶️', name: 'Play', text: 'Try a round without saving, or choose a player and enter your PIN.' },
+      { key: 'start.practice', icon: '▶️', name: 'Play', text: 'Choose a player and enter your PIN.' },
       { key: 'start.new', icon: '➕', name: 'New player', text: 'Create a new player on this device.' },
       { key: 'start.who', icon: '🙂', name: 'Who is playing?', text: 'Every player on this device has a face: a person, a family animal, or a robot for an AI. Tap yours.' },
       { key: 'wallet.quiz', icon: '🧭', name: 'The crypto quiz', text: 'Only Yes moves to the next question. Not sure shows help. You can skip the wallet and play.' },
