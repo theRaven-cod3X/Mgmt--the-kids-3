@@ -2,6 +2,8 @@
 
 **Hold public launch.** The current software exercises local consensus and checks synthetic accounts. There is no public chain, spending authority or real mining reward here. Work only with test identities and a private copy of the reviewed revision. No game service, production database or real wallet is needed.
 
+**The node program now exists.** [The first validator](FIRST-VALIDATOR.md) sets up a private workshop of one on the project's server with [dukatd](../tools/dukat-chain/README.md), a Cosmos SDK chain. This page covers the older practice ledger and what a public testnet still needs.
+
 ## Run the checks
 
 Use Node 22.13 or newer. From the repository root, run

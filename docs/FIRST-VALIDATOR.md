@@ -1,0 +1,116 @@
+# The first validator, on the project's own server
+
+**A workshop with test coins.** This guide starts one validator of the dukát chain on the server that already runs the sites. The chain is private: it listens on that server only, its coins are worth nothing, and nobody outside can see it or join it. [The Charter](CHARTER.md) (Part X) asks for this first step: *"One node alone is a workshop, not a network."*
+
+The dukát chain has no miners. It uses **proof of stake**: a validator puts down 1,000 dukáty, signs blocks and loses part of the stake if it lies. "Mining" in this project means that work.
+
+## What is ready and what is not
+
+| Part | State |
+| --- | --- |
+| The node program, `dukatd` | Built and tested. It is the standard Cosmos SDK 0.55.2 and CometBFT 0.40.1, unchanged, plus [our own rules](../tools/dukat-chain/README.md) |
+| Licence, 1,000 dukáty bond, limits on stake, penalties, 5% a year from a reserve | In the program, tested against the numbers in [the model](../public/consensus.js) |
+| Replaying shared worlds (proof of game) | In the program. Every validator replays each world and keeps only true results |
+| One validator, then four, on one computer | Rehearsed: restart, power cut, one of four lost, two of four lost, recovery |
+| A public testnet | **Not ready.** It needs four validators on four machines run by four people, and doors opened between them |
+| The DAO's votes, juries and treasury on this chain | **Not ready.** The contracts pass their own tests, and this program does not run contracts yet |
+| Granting a licence by vote while the chain runs | **Not ready.** Licences are written in the genesis until the Assembly's contract is on the chain |
+| Paying for AI training (proof of learning) | **Not ready.** It exists only as a practice ledger ([the workshop](LIFE-CHAIN.md)) |
+| A chain with value | **Not ready, and not only a matter of software.** It needs an outside audit, legal advice, the EU white paper, a signing device kept away from the server, and the Assembly's decision |
+
+The real chain starts from a new first block. Nothing in this workshop, coins included, carries over to it. What does carry over is the tested program, the server setup and the practice.
+
+## Before you start
+
+- The pull request with this guide is merged, and the server has a [verified checkout](../deploy/HOSTINGER.md#verified-setup) of that commit in `/root/game-setup`.
+- One **public** address that starts with `cosmos1`. In Keplr, make a separate account for this and copy its address. Nobody needs the secret words, and no step here asks for them. If anything ever does, stop.
+- About 30 minutes. The sites stay online the whole time.
+
+Open the server's terminal (Hostinger: VPS, then **Terminal**) and go to the checkout:
+
+```sh
+cd /root/game-setup
+```
+
+## Step 1. Look
+
+```sh
+bash deploy/dukat-node.sh check
+```
+
+*What you should see:* a line with `yes` for the disk, the memory, ports 26656 and 26657, and the game. The last line is `This server is ready.` This step changes nothing. If a line says `no`, stop there.
+
+## Step 2. Build
+
+```sh
+bash deploy/dukat-node.sh build
+```
+
+The server installs the Go compiler from Ubuntu's own packages and builds the program from the checkout, at low priority. This takes 5 to 15 minutes.
+
+*What you should see:* two lines, `expected` and `built`, with the same long number, then `The program is ready`. The same number means the server made exactly the program that was tested. If they differ, the script stops and installs nothing.
+
+## Step 3. Make the validator
+
+Put your own address in place of `cosmos1...`:
+
+```sh
+bash deploy/dukat-node.sh install "First validator" cosmos1...
+```
+
+This makes the key that signs blocks, on the server, and writes the chain's first block. Nothing runs yet.
+
+*What you should see:* a short public card with a name, an operator (your address, now starting with `dukat1`), a signer and a node. The card holds no secret.
+
+## Step 4. Start
+
+```sh
+bash deploy/dukat-node.sh start
+```
+
+*What you should see,* within a minute and a half: `The validator is running.`, a block number, and two doors that both start with `127.0.0.1`. That means only the server itself can reach them.
+
+Now open gameoflife.digital in your browser and check that it is as fast as before.
+
+## Step 5. Look again tomorrow
+
+```sh
+bash deploy/dukat-node.sh status
+```
+
+The block number grows by up to 17,000 a day, one about every five seconds. The reserve shrinks a little with every block: that is the validator's pay, 5% of 1,000 dukáty a year, in test coins.
+
+## Stop it, or take it away
+
+```sh
+bash deploy/dukat-node.sh stop      # stops it; "start" goes on from the same block
+bash deploy/dukat-node.sh remove    # also takes the program away; the key and the blocks stay in /var/lib/dukat
+```
+
+After `remove`, a new `build` and `start` go on with the same key and the same blocks. After a restart of the server the node starts by itself.
+
+## How the live sites are protected
+
+- The node may use half a processor of the server's four and 2 GB of its 16 GB of memory. The sites go first when the server is busy, and the node is stopped before they are if memory runs out.
+- The system blocks the node from every address except the server itself. No firewall rule, DNS record or Caddy setting changes.
+- It runs as its own user, `dukat`, which cannot read the game's files, its database or its secrets.
+- The whole installation was tried on a stand-in with the server's own system, Ubuntu 26.04. The limits on processor and memory could not be measured there, so step 4 asks you to look at the site yourself.
+- In a rehearsal it used 110 MB of memory at the start and 400 MB after 7,000 blocks made at full speed. The blocks take about 60 MB of disk a day, or 20 GB a year.
+
+## Two rules about the signing key
+
+1. **Never copy `/var/lib/dukat` to a second machine.** Two nodes with one key sign twice. On a real chain that costs 5% of the stake and the licence, for good.
+2. **On a network of four, never go back to an older snapshot of the server with the node on it.** The node would forget what it already signed. In this workshop of one it does no harm.
+
+The key sits in a file here because nothing of value is behind it. Before the chain carries value it moves to a separate signing device, as the Charter says.
+
+## From one to four
+
+1. Three more people, each with their own machine, get a licence by the Assembly's vote.
+2. Each builds the same program, compares the same checksum and sends only their public card.
+3. Everyone writes the genesis from the same four cards and compares its checksum. It has a new chain ID, such as `dukat-workshop-2`.
+4. The machines open one port to each other. This installer keeps that door shut, so that step gets its own reviewed change.
+
+With four, the chain goes on when one stops. With two gone it waits, and continues when one comes back.
+
+[Back to the rehearsal guide](VALIDATOR-REHEARSAL.md) · [The chain's design](CHAIN.md) · [The program](../tools/dukat-chain/README.md)

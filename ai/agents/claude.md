@@ -353,3 +353,10 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - `public/tokenomics.html` holds every word and number, so it reads without a script; `test/tokenomics.test.js` compares it with the model. The coin is two text drawings in `tokenomics.js`: 1,000 letters each, and the counts are tested.
 - The `mint` land is only in `public/`: the other sites never load it (`GAME_ONLY` in `scripts/lands.mjs`).
 - Open: the budget for running costs, the contracts, and who pays for training work before inflation starts (the contributor pool is empty until then).
+## The first validator (22 Dec 2026)
+- The owner asked for the validator software before the chain is released, with himself as the first validator on the VPS. `tools/dukat-chain/` is the node program (Cosmos SDK 0.55.2, CometBFT 0.40.1, our rules in `dukat/`), `deploy/dukat-node.sh` installs it beside the sites, `docs/FIRST-VALIDATOR.md` is his guide. It is a workshop: loopback only, test coins, chain IDs start with `dukat-workshop-`.
+- `dukatd` has no wallet commands on purpose. The genesis names the operator by public address and bonds for it, so the server only ever holds the block-signing key.
+- After any change to the Go code or its modules, rebuild with the command in the README and update `dukatd.sha256`. SDK 0.54 gets no more patches; stay on the supported line.
+- Do not add `MemoryDenyWriteExecute` to the service: a JSON library makes machine code at start and the node dies. A validator put straight into a genesis needs its own slashing signing info, or the chain stops at block 3.
+- `tools/worldchain` had kept the old limits of 33, 66 and 132 generations after the game moved to 24, 48 and 96. The Chain workflow now runs its parity test.
+- `docs/CHAIN.md` still says the software is to be built. Changing it makes a new DAO book edition, so that waits for the owner.

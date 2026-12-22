@@ -1,0 +1,74 @@
+syntax = "proto3";
+package pip.dukat.v1;
+
+import "amino/amino.proto";
+import "cosmos/msg/v1/msg.proto";
+import "gogoproto/gogo.proto";
+
+option go_package = "github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat";
+
+// What anyone may ask the chain to do beyond the standard Cosmos modules.
+service Msg {
+  option (cosmos.msg.v1.service) = true;
+  // RecordWorld replays a finished world and keeps it only if the result is true.
+  rpc RecordWorld(MsgRecordWorld) returns (MsgRecordWorldResponse);
+}
+
+message MsgRecordWorld {
+  option (cosmos.msg.v1.signer) = "sender";
+  option (amino.name) = "pip/RecordWorld";
+  string sender = 1;
+  // One version 1 world record as JSON (tools/worldchain/README.md).
+  string world = 2;
+}
+
+message MsgRecordWorldResponse {
+  // Cell-steps charged for the replay.
+  uint64 work = 1;
+}
+
+service Query {
+  // World returns one recorded world as JSON.
+  rpc World(QueryWorldRequest) returns (QueryWorldResponse);
+  // Licences lists who may run a validator.
+  rpc Licences(QueryLicencesRequest) returns (QueryLicencesResponse);
+  // Reserve shows what is left to pay the validators.
+  rpc Reserve(QueryReserveRequest) returns (QueryReserveResponse);
+}
+
+message QueryWorldRequest {
+  string id = 1;
+}
+
+message QueryWorldResponse {
+  string world = 1;
+}
+
+message QueryLicencesRequest {}
+
+message QueryLicencesResponse {
+  repeated Licence licences = 1 [(gogoproto.nullable) = false];
+}
+
+// Licence is the Assembly's leave to run a validator. No message can transfer it.
+message Licence {
+  string operator = 1;
+  // Unix seconds. The Assembly confirms the licence again after this moment.
+  int64 until = 2;
+  bool revoked = 3;
+}
+
+message QueryReserveRequest {}
+
+message QueryReserveResponse {
+  // Micro-dukáty left in the reserve.
+  string balance = 1;
+  // Micro-dukáty earned and not paid yet.
+  string owed = 2;
+}
+
+message GenesisState {
+  repeated Licence licences = 1 [(gogoproto.nullable) = false];
+  // Addresses that may never stake, such as the Founder's locked pools.
+  repeated string never_stake = 2;
+}

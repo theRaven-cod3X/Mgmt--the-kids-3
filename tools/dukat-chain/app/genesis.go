@@ -1,0 +1,168 @@
+package app
+
+import (
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"strings"
+	"time"
+
+	"cosmossdk.io/math"
+
+	cmttypes "github.com/cometbft/cometbft/types"
+
+	codectypes "github.com/cosmos/cosmos-sdk/codec/types"
+	"github.com/cosmos/cosmos-sdk/crypto/keys/ed25519"
+	sdk "github.com/cosmos/cosmos-sdk/types"
+	"github.com/cosmos/cosmos-sdk/types/bech32"
+	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
+	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
+	distrtypes "github.com/cosmos/cosmos-sdk/x/distribution/types"
+	genutiltypes "github.com/cosmos/cosmos-sdk/x/genutil/types"
+	slashingtypes "github.com/cosmos/cosmos-sdk/x/slashing/types"
+	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
+
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
+)
+
+// Identity is what a validator tells the others about itself. Everything in it is public.
+type Identity struct {
+	Name     string `json:"name"`
+	Operator string `json:"operator"` // the account that owns the validator
+	Signer   string `json:"signer"`   // the public half of the block-signing key, base64
+	Node     string `json:"node"`     // the node's ID on the peer network
+}
+
+const (
+	udukat = 1_000_000
+	// supply is the genesis supply in docs/TOKENOMICS.md. How it is split between the project and the team
+	// is not part of a workshop: whatever no validator holds sits in the keyless treasury.
+	supply = 11_666_667 * udukat
+	// reserve is a round workshop amount: enough to pay four validators for 50 years. The Assembly sets the real one.
+	reserve = 10_000 * udukat
+	// pocket is what each operator holds for fees, outside its bond.
+	pocket = 100 * udukat
+	// licenceYears is the founding term, after which the Assembly confirms each licence again.
+	licenceYears = 3
+
+	// A block holds at most this much, so a small server always keeps up.
+	maxBlockBytes = 1 << 20
+	maxBlockGas   = 40_000_000
+)
+
+// Operator reads an account address with the cosmos or the dukat prefix. Both name the same key.
+func Operator(text string) (sdk.AccAddress, error) {
+	prefix, data, err := bech32.DecodeAndConvert(strings.TrimSpace(text))
+	if err != nil || len(data) != 20 || (prefix != "cosmos" && prefix != Name) {
+		return nil, errors.New("the operator is a public address that starts with cosmos1 or dukat1")
+	}
+	return data, nil
+}
+
+// WorkshopGenesis writes the first block's state for a workshop: test coins only, every validator with the
+// same bond. The same input always gives the same bytes, so everyone can compare one checksum.
+func (a *App) WorkshopGenesis(chainID string, at time.Time, validators []Identity) (*genutiltypes.AppGenesis, error) {
+	if !strings.HasPrefix(chainID, "dukat-workshop-") {
+		return nil, errors.New("a workshop's chain ID starts with dukat-workshop-")
+	}
+	if len(validators) == 0 || len(validators) > dukat.MaxValidators {
+		return nil, fmt.Errorf("a workshop has 1 to %d validators", dukat.MaxValidators)
+	}
+	state := a.basics.DefaultGenesis(a.codec)
+	coins := func(n int64) sdk.Coins { return sdk.NewCoins(sdk.NewInt64Coin(dukat.Denom, n)) }
+	bond := dukat.SelfBond
+
+	var (
+		accounts    []authtypes.GenesisAccount
+		balances    []banktypes.Balance
+		vals        []stakingtypes.Validator
+		delegations []stakingtypes.Delegation
+		signers     []slashingtypes.SigningInfo
+		rules       dukat.GenesisState
+		seen        = map[string]bool{}
+	)
+	for _, v := range validators {
+		operator, err := Operator(v.Operator)
+		if err != nil {
+			return nil, err
+		}
+		signer, err := base64.StdEncoding.DecodeString(v.Signer)
+		if err != nil || len(signer) != ed25519.PubKeySize {
+			return nil, fmt.Errorf("%q has no valid signer", v.Name)
+		}
+		if v.Name == "" || seen[operator.String()] || seen[v.Signer] {
+			return nil, errors.New("every validator needs its own name, operator and signer")
+		}
+		seen[operator.String()], seen[v.Signer] = true, true
+		key := &ed25519.PubKey{Key: signer}
+		packed, err := codectypes.NewAnyWithValue(key)
+		if err != nil {
+			return nil, err
+		}
+		valoper := sdk.ValAddress(operator).String()
+		accounts = append(accounts, authtypes.NewBaseAccountWithAddress(operator))
+		balances = append(balances, banktypes.Balance{Address: operator.String(), Coins: coins(pocket)})
+		vals = append(vals, stakingtypes.Validator{
+			OperatorAddress: valoper, ConsensusPubkey: packed, Status: stakingtypes.Bonded,
+			Tokens: bond, DelegatorShares: math.LegacyNewDecFromInt(bond), MinSelfDelegation: bond,
+			Description:   stakingtypes.Description{Moniker: v.Name},
+			UnbondingTime: time.Unix(0, 0).UTC(),
+			Commission:    stakingtypes.NewCommissionWithTime(math.LegacyZeroDec(), dukat.MaxCommission, math.LegacyNewDecWithPrec(1, 2), at),
+		})
+		delegations = append(delegations, stakingtypes.NewDelegation(operator.String(), valoper, math.LegacyNewDecFromInt(bond)))
+		// x/slashing opens this record when a validator joins later. In a genesis it has to be there already,
+		// or the chain stops at its third block.
+		who := sdk.ConsAddress(key.Address())
+		signers = append(signers, slashingtypes.SigningInfo{Address: who.String(),
+			ValidatorSigningInfo: slashingtypes.NewValidatorSigningInfo(who, 0, 0, time.Unix(0, 0).UTC(), false, 0)})
+		rules.Licences = append(rules.Licences, dukat.Licence{Operator: valoper, Until: at.AddDate(licenceYears, 0, 0).Unix()})
+	}
+	n := int64(len(validators))
+	module := func(name string, amount int64) {
+		balances = append(balances, banktypes.Balance{Address: authtypes.NewModuleAddress(name).String(), Coins: coins(amount)})
+	}
+	module(stakingtypes.BondedPoolName, n*bond.Int64())
+	module(dukat.ReserveName, reserve)
+	module(dukat.TreasuryName, supply-reserve-n*(bond.Int64()+pocket))
+
+	stakingParams := stakingtypes.DefaultParams()
+	stakingParams.BondDenom = dukat.Denom
+	stakingParams.MaxValidators = dukat.MaxValidators
+	stakingParams.KeyRotationFee.Denom = dukat.Denom
+	slashingParams := slashingtypes.NewParams(10_000, math.LegacyNewDecWithPrec(5, 2), 10*time.Minute,
+		math.LegacyNewDecWithPrec(5, 2), math.LegacyNewDecWithPrec(1, 4))
+	distrState := distrtypes.DefaultGenesisState()
+	distrState.Params.CommunityTax = math.LegacyZeroDec()
+	metadata := []banktypes.Metadata{{
+		Description: "Test dukáty of a workshop. They are worth nothing.",
+		DenomUnits:  []*banktypes.DenomUnit{{Denom: dukat.Denom}, {Denom: Name, Exponent: 6}},
+		Base:        dukat.Denom, Display: Name, Name: "test dukát", Symbol: "DUKT",
+	}}
+
+	state[authtypes.ModuleName] = a.codec.MustMarshalJSON(authtypes.NewGenesisState(authtypes.DefaultParams(), accounts))
+	state[banktypes.ModuleName] = a.codec.MustMarshalJSON(banktypes.NewGenesisState(banktypes.DefaultParams(), balances, coins(supply), metadata, nil))
+	state[stakingtypes.ModuleName] = a.codec.MustMarshalJSON(stakingtypes.NewGenesisState(stakingParams, vals, delegations))
+	state[slashingtypes.ModuleName] = a.codec.MustMarshalJSON(slashingtypes.NewGenesisState(slashingParams, signers, nil))
+	state[distrtypes.ModuleName] = a.codec.MustMarshalJSON(distrState)
+	state[dukat.ModuleName] = a.codec.MustMarshalJSON(&rules)
+	if err := a.basics.ValidateGenesis(a.codec, a.txConfig, state); err != nil {
+		return nil, err
+	}
+	data, err := json.Marshal(state)
+	if err != nil {
+		return nil, err
+	}
+
+	params := cmttypes.DefaultConsensusParams()
+	params.Block.MaxBytes = maxBlockBytes
+	params.Block.MaxGas = maxBlockGas
+	// Old lies can still be punished for as long as a leaving validator's stake is held.
+	params.Evidence.MaxAgeDuration = stakingParams.UnbondingTime
+	params.Evidence.MaxAgeNumBlocks = int64(stakingParams.UnbondingTime / (5 * time.Second))
+	genesis := &genutiltypes.AppGenesis{
+		AppName: Name, ChainID: chainID, GenesisTime: at.UTC(), InitialHeight: 1, AppState: data,
+		Consensus: &genutiltypes.ConsensusGenesis{Params: params},
+	}
+	return genesis, genesis.ValidateAndComplete()
+}

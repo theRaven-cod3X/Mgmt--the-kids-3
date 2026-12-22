@@ -1,0 +1,229 @@
+#!/bin/bash
+# Prepares and runs the first validator of the dukát workshop chain beside the live sites.
+# The guide that goes with it is docs/FIRST-VALIDATOR.md. Run it as root from a verified checkout
+# (deploy/HOSTINGER.md#verified-setup), and read it first.
+#
+#   bash deploy/dukat-node.sh check                      look only, change nothing
+#   bash deploy/dukat-node.sh build                      build the program and compare its checksum
+#   bash deploy/dukat-node.sh install NAME ADDRESS       make the signing key and the genesis, start nothing
+#   bash deploy/dukat-node.sh start | status | stop
+#   bash deploy/dukat-node.sh remove                     take the service and the program away, keep the data
+#
+# It never touches Caddy, the firewall, the game, its database or its timers. The node listens on this
+# machine only, and systemd blocks it from every other address.
+
+if [ -z "${BASH_VERSION:-}" ]; then echo "Please run this with bash." >&2; exit 1; fi
+set -Eeuo pipefail
+umask 022
+
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SOURCE="$REPO/tools/dukat-chain"
+GO_VERSION=go1.26.12
+PROGRAM=/opt/dukat/bin/dukatd
+NODE_HOME=/var/lib/dukat
+UNIT=dukat-node.service
+UNIT_FILE=/etc/systemd/system/$UNIT
+BUILD_SOURCE=/var/cache/dukat-source
+BUILD_CACHE=/var/cache/private/dukat-build
+
+say() { printf '%s\n' "$*"; }
+die() { printf '\nSTOPPED: %s\n' "$*" >&2; exit 1; }
+trap 'printf "\nSTOPPED at line %s. The live sites were not touched.\n" "$LINENO" >&2' ERR
+
+[ "$(id -u)" = 0 ] || die "Run this as root."
+
+node() { runuser -u dukat -- env -i PATH=/usr/bin:/bin HOME="$NODE_HOME" "$PROGRAM" "$@" --home "$NODE_HOME"; }
+field() { python3 -I -c 'import json,sys; print(json.load(sys.stdin)["sync_info"][sys.argv[1]])' "$1"; }
+height() { node status 2> /dev/null | field latest_block_height 2> /dev/null || printf 0; }
+running() { systemctl is-active --quiet "$UNIT"; }
+
+check() {
+  local free memory port ok=1
+  say "Looking at this server. Nothing is changed."
+  [ "$(uname -m)" = x86_64 ] || { say "  no   this program is built for x86_64"; ok=0; }
+  free=$(($(df --output=avail -k /var | tail -n 1) / 1048576))
+  memory=$(($(awk '/^MemAvailable/ {print $2}' /proc/meminfo) / 1048576))
+  if [ "$free" -ge 40 ]; then say "  yes  $free GB of disk free"; else say "  no   $free GB of disk free, 40 needed"; ok=0; fi
+  if [ "$memory" -ge 6 ]; then say "  yes  $memory GB of memory free"; else say "  no   $memory GB of memory free, 6 needed"; ok=0; fi
+  if ! running; then
+    for port in 26656 26657; do
+      if [ -n "$(ss -Hltn "sport = :$port")" ]; then say "  no   port $port is taken"; ok=0; else say "  yes  port $port is free"; fi
+    done
+  fi
+  if systemctl cat game.service > /dev/null 2>&1; then
+    if systemctl is-active --quiet game; then say "  yes  the game is running"; else say "  no   the game is not running: look at that first"; ok=0; fi
+  fi
+  [ "$ok" = 1 ] || die "Something above says no."
+}
+
+build() {
+  local expected actual
+  check
+  expected="$(cut -d ' ' -f 1 "$SOURCE/dukatd.sha256")"
+  [[ "$expected" =~ ^[0-9a-f]{64}$ ]] || die "tools/dukat-chain/dukatd.sha256 is not readable."
+  command -v go > /dev/null || apt-get install -y --no-install-recommends golang-go
+  rm -rf "$BUILD_SOURCE"
+  install -d -m 0755 "$BUILD_SOURCE"
+  cp -R "$REPO/tools/worldchain" "$SOURCE" "$BUILD_SOURCE/"
+  chmod -R a+rX "$BUILD_SOURCE"
+  say "Building. This takes 5 to 15 minutes, at low priority, so the sites stay fast."
+  # A user that exists only for this build, with no rights, at most one and a half processors and 5 GB.
+  systemd-run --quiet --wait --pipe --collect --unit=dukat-build \
+    -p DynamicUser=yes -p CacheDirectory=dukat-build -p ProtectHome=yes -p ProtectSystem=strict -p PrivateDevices=yes \
+    -p Nice=19 -p IOSchedulingClass=idle -p CPUQuota=150% -p MemoryMax=5G -p MemorySwapMax=0 \
+    -p WorkingDirectory="$BUILD_SOURCE/dukat-chain" \
+    -E HOME=/var/cache/dukat-build -E GOPATH=/var/cache/dukat-build/go -E GOCACHE=/var/cache/dukat-build/cache \
+    -E GOTOOLCHAIN="$GO_VERSION" -E GOPROXY=https://proxy.golang.org -E GOSUMDB=sum.golang.org -E GOFLAGS=-p=2 -E CGO_ENABLED=0 \
+    -- "$(command -v go)" build -mod=readonly -trimpath -buildvcs=false -ldflags '-s -w -buildid=' \
+    -o /var/cache/dukat-build/dukatd ./cmd/dukatd
+  actual="$(sha256sum "$BUILD_CACHE/dukatd" | cut -d ' ' -f 1)"
+  say "expected $expected"
+  say "built    $actual"
+  [ "$actual" = "$expected" ] || die "The checksums differ. Do not use this program. Ask before going on."
+  install -D -m 0755 -o root -g root "$BUILD_CACHE/dukatd" "$PROGRAM"
+  rm -rf "$BUILD_SOURCE" "$BUILD_CACHE" /var/cache/dukat-build
+  say "The program is ready: $PROGRAM"
+  if running; then say "The node still runs the version before. To change it: stop, then start."; fi
+}
+
+write_unit() {
+  cat > "$UNIT_FILE" << 'UNIT'
+# Written by deploy/dukat-node.sh. The first validator of the dukát workshop chain: test coins only.
+[Unit]
+Description=dukat workshop validator
+After=network.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+User=dukat
+Group=dukat
+ExecStart=/opt/dukat/bin/dukatd start --home /var/lib/dukat --log_no_color
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=60
+StateDirectory=dukat
+StateDirectoryMode=0700
+UMask=0077
+
+# The live sites come first. This node may use half a processor and 2 GB, and is stopped before they are.
+Nice=10
+CPUWeight=20
+CPUQuota=50%
+IOWeight=20
+MemoryHigh=1500M
+MemoryMax=2G
+MemorySwapMax=0
+OOMScoreAdjust=800
+Environment=GOMEMLIMIT=1200MiB
+LimitNOFILE=8192
+
+# This machine only, whatever the node's own settings say.
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+InaccessiblePaths=-/etc/game -/var/lib/game -/opt/game
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+# MemoryDenyWriteExecute is left out on purpose: a library in the program makes machine code while it starts.
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+  chmod 0644 "$UNIT_FILE"
+  systemctl daemon-reload
+}
+
+install_node() {
+  local name="$1" address="$2" chain="${CHAIN_ID:-dukat-workshop-1}"
+  [ -x "$PROGRAM" ] || die "Build the program first: bash deploy/dukat-node.sh build"
+  if [ -e "$NODE_HOME/config/priv_validator_key.json" ]; then die "This server already has a signing key in $NODE_HOME. It stays as it is."; fi
+  check
+  id -u dukat > /dev/null 2>&1 || useradd --system --user-group --home-dir "$NODE_HOME" --no-create-home --shell /usr/sbin/nologin dukat
+  install -d -m 0700 -o dukat -g dukat "$NODE_HOME"
+  (
+    umask 077
+    cd "$NODE_HOME"
+    node workshop identity "$name" "$address" > "$NODE_HOME/card.json"
+    chown dukat:dukat "$NODE_HOME/card.json"
+    node workshop genesis "$NODE_HOME/card.json" --chain-id "$chain" --time "$(date -u +%Y-%m-%dT%H:%M:00Z)"
+  )
+  say
+  say "The public card of this validator:"
+  cat "$NODE_HOME/card.json"
+  say "Nothing is running yet. To start: bash deploy/dukat-node.sh start"
+}
+
+start() {
+  local first now
+  [ -x "$PROGRAM" ] || die "Build the program first: bash deploy/dukat-node.sh build"
+  [ -f "$NODE_HOME/config/genesis.json" ] || die "Install the node first."
+  if running; then status; return; fi
+  check
+  write_unit
+  systemctl reset-failed "$UNIT" 2> /dev/null || true
+  systemctl enable --quiet "$UNIT"
+  systemctl start "$UNIT" || true
+  first=0
+  say "Waiting for new blocks."
+  for _ in $(seq 1 45); do
+    sleep 2
+    if [ "$(systemctl show -p NRestarts --value "$UNIT")" -ge 2 ] || systemctl is-failed --quiet "$UNIT"; then break; fi
+    now="$(height)"
+    if [ "$first" = 0 ]; then first="$now"; fi
+    if [ "$first" -gt 0 ] && [ "$now" -ge $((first + 3)) ]; then status; return; fi
+  done
+  journalctl -u "$UNIT" -n 20 --no-pager
+  systemctl disable --quiet --now "$UNIT"
+  die "The node made no new blocks, so it is stopped again. Send the lines above to whoever helps you."
+}
+
+status() {
+  local memory
+  if ! running; then say "The validator is not running."; return; fi
+  memory="$(systemctl show -p MemoryCurrent --value "$UNIT")"
+  [[ "$memory" =~ ^[0-9]+$ ]] || memory=0
+  say "The validator is running."
+  say "  block    $(height)"
+  say "  memory   $((memory / 1048576)) MB of 2048"
+  say "  disk     $(du -sm "$NODE_HOME" | cut -f 1) MB"
+  say "  doors    $(ss -Hltnp | awk '/dukatd/ {print $4}' | tr '\n' ' ')"
+  say "  reserve  $(node query dukat reserve | awk -F '"' '/balance/ {printf "%.6f", $2 / 1000000}') test dukáty left to pay validators"
+}
+
+stop() { systemctl disable --quiet --now "$UNIT"; say "The validator is stopped. Its key and its blocks are still in $NODE_HOME."; }
+
+remove() {
+  if [ -f "$UNIT_FILE" ]; then systemctl disable --quiet --now "$UNIT"; rm -f "$UNIT_FILE"; systemctl daemon-reload; fi
+  rm -rf /opt/dukat "$BUILD_SOURCE" "$BUILD_CACHE" /var/cache/dukat-build
+  say "The service and the program are gone. The signing key and the blocks are still in $NODE_HOME."
+}
+
+case "${1:-}:$#" in
+  check:1) check; say "This server is ready." ;;
+  build:1) build ;;
+  install:3) install_node "$2" "$3" ;;
+  start:1) start ;;
+  status:1) status ;;
+  stop:1) stop ;;
+  remove:1) remove ;;
+  *) sed -n '2,14p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac

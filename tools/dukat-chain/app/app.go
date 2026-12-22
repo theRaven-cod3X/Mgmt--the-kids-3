@@ -1,0 +1,332 @@
+// Package app wires the dukát chain: the standard Cosmos SDK modules, unchanged, and the project's own
+// rules in ../dukat. Left out on purpose:
+//   - x/gov: coins never vote here. One member has one vote (docs/CHARTER.md).
+//   - x/mint: nothing can make new dukáty during the founding term.
+//   - contracts (CosmWasm): they join before the public testnet, after their own review.
+package app
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+
+	autocliv1 "cosmossdk.io/api/cosmos/autocli/v1"
+	reflectionv1 "cosmossdk.io/api/cosmos/reflection/v1"
+	"cosmossdk.io/client/v2/autocli"
+	"cosmossdk.io/core/appmodule"
+	"cosmossdk.io/log/v2"
+
+	abci "github.com/cometbft/cometbft/abci/types"
+	dbm "github.com/cosmos/cosmos-db"
+	"github.com/cosmos/gogoproto/proto"
+
+	"github.com/cosmos/cosmos-sdk/baseapp"
+	"github.com/cosmos/cosmos-sdk/client"
+	"github.com/cosmos/cosmos-sdk/client/grpc/cmtservice"
+	nodeservice "github.com/cosmos/cosmos-sdk/client/grpc/node"
+	"github.com/cosmos/cosmos-sdk/codec"
+	"github.com/cosmos/cosmos-sdk/codec/address"
+	"github.com/cosmos/cosmos-sdk/codec/types"
+	"github.com/cosmos/cosmos-sdk/runtime"
+	runtimeservices "github.com/cosmos/cosmos-sdk/runtime/services"
+	"github.com/cosmos/cosmos-sdk/server"
+	"github.com/cosmos/cosmos-sdk/server/api"
+	"github.com/cosmos/cosmos-sdk/server/config"
+	servertypes "github.com/cosmos/cosmos-sdk/server/types"
+	"github.com/cosmos/cosmos-sdk/std"
+	storetypes "github.com/cosmos/cosmos-sdk/store/v2/types"
+	sdk "github.com/cosmos/cosmos-sdk/types"
+	"github.com/cosmos/cosmos-sdk/types/module"
+	"github.com/cosmos/cosmos-sdk/version"
+	"github.com/cosmos/cosmos-sdk/x/auth"
+	"github.com/cosmos/cosmos-sdk/x/auth/ante"
+	authcodec "github.com/cosmos/cosmos-sdk/x/auth/codec"
+	authkeeper "github.com/cosmos/cosmos-sdk/x/auth/keeper"
+	authtx "github.com/cosmos/cosmos-sdk/x/auth/tx"
+	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
+	"github.com/cosmos/cosmos-sdk/x/auth/vesting"
+	vestingtypes "github.com/cosmos/cosmos-sdk/x/auth/vesting/types"
+	"github.com/cosmos/cosmos-sdk/x/authz"
+	authzkeeper "github.com/cosmos/cosmos-sdk/x/authz/keeper"
+	authzmodule "github.com/cosmos/cosmos-sdk/x/authz/module"
+	"github.com/cosmos/cosmos-sdk/x/bank"
+	bankkeeper "github.com/cosmos/cosmos-sdk/x/bank/keeper"
+	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
+	"github.com/cosmos/cosmos-sdk/x/consensus"
+	consensuskeeper "github.com/cosmos/cosmos-sdk/x/consensus/keeper"
+	consensustypes "github.com/cosmos/cosmos-sdk/x/consensus/types"
+	distr "github.com/cosmos/cosmos-sdk/x/distribution"
+	distrkeeper "github.com/cosmos/cosmos-sdk/x/distribution/keeper"
+	distrtypes "github.com/cosmos/cosmos-sdk/x/distribution/types"
+	"github.com/cosmos/cosmos-sdk/x/evidence"
+	evidencekeeper "github.com/cosmos/cosmos-sdk/x/evidence/keeper"
+	evidencetypes "github.com/cosmos/cosmos-sdk/x/evidence/types"
+	"github.com/cosmos/cosmos-sdk/x/feegrant"
+	feegrantkeeper "github.com/cosmos/cosmos-sdk/x/feegrant/keeper"
+	feegrantmodule "github.com/cosmos/cosmos-sdk/x/feegrant/module"
+	"github.com/cosmos/cosmos-sdk/x/genutil"
+	genutiltypes "github.com/cosmos/cosmos-sdk/x/genutil/types"
+	"github.com/cosmos/cosmos-sdk/x/slashing"
+	slashingkeeper "github.com/cosmos/cosmos-sdk/x/slashing/keeper"
+	slashingtypes "github.com/cosmos/cosmos-sdk/x/slashing/types"
+	"github.com/cosmos/cosmos-sdk/x/staking"
+	stakingkeeper "github.com/cosmos/cosmos-sdk/x/staking/keeper"
+	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
+	"github.com/cosmos/cosmos-sdk/x/tx/signing"
+
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
+)
+
+// Name is the application's name and the start of every address on this chain.
+const Name = "dukat"
+
+var modulePermissions = map[string][]string{
+	authtypes.FeeCollectorName:          nil,
+	distrtypes.ModuleName:               nil,
+	stakingtypes.BondedPoolName:         {authtypes.Burner, authtypes.Staking},
+	stakingtypes.NotBondedPoolName:      {authtypes.Burner, authtypes.Staking},
+	stakingtypes.KeyRotationFeePoolName: {authtypes.Burner},
+	dukat.ReserveName:                   nil,
+	dukat.TreasuryName:                  nil,
+}
+
+// DefaultHome is where a node keeps its files when --home is not given.
+func DefaultHome() string {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return ".dukatd"
+	}
+	return filepath.Join(home, ".dukatd")
+}
+
+// SetPrefixes makes addresses start with dukat, dukatvaloper and dukatvalcons.
+func SetPrefixes() {
+	c := sdk.GetConfig()
+	c.SetBech32PrefixForAccount(Name, Name+"pub")
+	c.SetBech32PrefixForValidator(Name+"valoper", Name+"valoperpub")
+	c.SetBech32PrefixForConsensusNode(Name+"valcons", Name+"valconspub")
+}
+
+type App struct {
+	*baseapp.BaseApp
+	amino      *codec.LegacyAmino
+	codec      codec.Codec
+	txConfig   client.TxConfig
+	interfaces types.InterfaceRegistry
+
+	Accounts authkeeper.AccountKeeper
+	Bank     bankkeeper.BaseKeeper
+	Staking  *stakingkeeper.Keeper
+	Slashing slashingkeeper.Keeper
+	Distr    distrkeeper.Keeper
+	Dukat    dukat.Keeper
+
+	modules *module.Manager
+	basics  module.BasicManager
+}
+
+var (
+	_ runtime.AppI            = (*App)(nil)
+	_ servertypes.Application = (*App)(nil)
+)
+
+// New builds the application. SetPrefixes must have run first.
+func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppOptions, base ...func(*baseapp.BaseApp)) *App {
+	cfg := sdk.GetConfig()
+	interfaces, err := types.NewInterfaceRegistryWithOptions(types.InterfaceRegistryOptions{
+		ProtoFiles: proto.HybridResolver,
+		SigningOptions: signing.Options{
+			AddressCodec:          address.Bech32Codec{Bech32Prefix: cfg.GetBech32AccountAddrPrefix()},
+			ValidatorAddressCodec: address.Bech32Codec{Bech32Prefix: cfg.GetBech32ValidatorAddrPrefix()},
+		},
+	})
+	must(err)
+	must(interfaces.SigningContext().Validate())
+	cdc := codec.NewProtoCodec(interfaces)
+	amino := codec.NewLegacyAmino()
+	txConfig := authtx.NewTxConfig(cdc, authtx.DefaultSignModes)
+	std.RegisterLegacyAminoCodec(amino)
+	std.RegisterInterfaces(interfaces)
+
+	b := baseapp.NewBaseApp(Name, logger, db, txConfig.TxDecoder(), base...)
+	b.SetVersion(version.Version)
+	b.SetInterfaceRegistry(interfaces)
+	b.SetTxEncoder(txConfig.TxEncoder())
+
+	keys := storetypes.NewKVStoreKeys(
+		authtypes.StoreKey, banktypes.StoreKey, stakingtypes.StoreKey, distrtypes.StoreKey, slashingtypes.StoreKey,
+		consensustypes.StoreKey, feegrant.StoreKey, evidencetypes.StoreKey, authzkeeper.StoreKey,
+		dukat.StoreKey, dukat.WorldsKey,
+	)
+	transient := storetypes.NewTransientStoreKeys(dukat.TransientKey)
+	must(b.RegisterStreamingServices(options, keys))
+
+	a := &App{BaseApp: b, amino: amino, codec: cdc, txConfig: txConfig, interfaces: interfaces}
+	accountCodec := authcodec.NewBech32Codec(cfg.GetBech32AccountAddrPrefix())
+	operatorCodec := authcodec.NewBech32Codec(cfg.GetBech32ValidatorAddrPrefix())
+	signerCodec := authcodec.NewBech32Codec(cfg.GetBech32ConsensusAddrPrefix())
+	service := runtime.NewKVStoreService
+	// The authority may change the chain's settings. It is a module address with no key and no module behind
+	// it, so nothing can change them until the Assembly's own contract takes this place.
+	authority := authtypes.NewModuleAddress("assembly").String()
+
+	consensusParams := consensuskeeper.NewKeeper(cdc, service(keys[consensustypes.StoreKey]), authority, runtime.EventService{})
+	b.SetParamStore(consensusParams.ParamsStore)
+
+	a.Accounts = authkeeper.NewAccountKeeper(cdc, service(keys[authtypes.StoreKey]), authtypes.ProtoBaseAccount,
+		modulePermissions, accountCodec, cfg.GetBech32AccountAddrPrefix(), authority)
+	a.Bank = bankkeeper.NewBaseKeeper(cdc, service(keys[banktypes.StoreKey]), a.Accounts, moduleAddresses(), authority, logger)
+	a.Staking = stakingkeeper.NewKeeper(cdc, service(keys[stakingtypes.StoreKey]), a.Accounts, a.Bank, authority, operatorCodec, signerCodec)
+	a.Distr = distrkeeper.NewKeeper(cdc, service(keys[distrtypes.StoreKey]), a.Accounts, a.Bank, a.Staking, authtypes.FeeCollectorName, authority)
+	a.Slashing = slashingkeeper.NewKeeper(cdc, amino, service(keys[slashingtypes.StoreKey]), a.Staking, authority)
+	a.Dukat = dukat.NewKeeper(service(keys[dukat.StoreKey]), service(keys[dukat.WorldsKey]),
+		runtime.NewTransientStoreService(transient[dukat.TransientKey]), a.Staking, a.Slashing, a.Bank, a.Accounts)
+	a.Staking.SetHooks(stakingtypes.NewMultiStakingHooks(a.Dukat.Hooks(), a.Distr.Hooks(), a.Slashing.Hooks()))
+
+	fees := feegrantkeeper.NewKeeper(cdc, service(keys[feegrant.StoreKey]), a.Accounts)
+	grants := authzkeeper.NewKeeper(service(keys[authzkeeper.StoreKey]), cdc, b.MsgServiceRouter(), a.Accounts)
+	faults := evidencekeeper.NewKeeper(cdc, service(keys[evidencetypes.StoreKey]), a.Staking, a.Slashing,
+		a.Accounts.AddressCodec(), runtime.ProvideCometInfoService())
+
+	a.modules = module.NewManager(
+		genutil.NewAppModule(a.Accounts, a.Staking, a, txConfig),
+		auth.NewAppModule(cdc, a.Accounts, nil),
+		vesting.NewAppModule(a.Accounts, a.Bank),
+		bank.NewAppModule(cdc, a.Bank, a.Accounts),
+		feegrantmodule.NewAppModule(cdc, a.Accounts, a.Bank, fees, interfaces),
+		slashing.NewAppModule(cdc, a.Slashing, a.Accounts, a.Bank, a.Staking, interfaces),
+		distr.NewAppModule(cdc, a.Distr, a.Accounts, a.Bank, a.Staking),
+		staking.NewAppModule(cdc, a.Staking, a.Accounts, a.Bank),
+		evidence.NewAppModule(*faults),
+		authzmodule.NewAppModule(cdc, grants, a.Accounts, a.Bank, interfaces),
+		consensus.NewAppModule(cdc, consensusParams),
+		dukat.NewAppModule(a.Dukat),
+	)
+	a.basics = module.NewBasicManagerFromManager(a.modules, map[string]module.AppModuleBasic{
+		genutiltypes.ModuleName: genutil.NewAppModuleBasic(genutiltypes.DefaultMessageValidator),
+	})
+	a.basics.RegisterLegacyAminoCodec(amino)
+	a.basics.RegisterInterfaces(interfaces)
+
+	a.modules.SetOrderPreBlockers(authtypes.ModuleName)
+	// The validators' pay reaches the fee collector first, then x/distribution shares it out.
+	a.modules.SetOrderBeginBlockers(dukat.ModuleName, distrtypes.ModuleName, slashingtypes.ModuleName,
+		evidencetypes.ModuleName, stakingtypes.ModuleName, genutiltypes.ModuleName, authz.ModuleName)
+	a.modules.SetOrderEndBlockers(banktypes.ModuleName, stakingtypes.ModuleName, genutiltypes.ModuleName, feegrant.ModuleName)
+	// Licences come before staking: a validator in the genesis needs one too.
+	order := []string{authtypes.ModuleName, banktypes.ModuleName, dukat.ModuleName, distrtypes.ModuleName,
+		stakingtypes.ModuleName, slashingtypes.ModuleName, genutiltypes.ModuleName, evidencetypes.ModuleName,
+		authz.ModuleName, feegrant.ModuleName, vestingtypes.ModuleName, consensustypes.ModuleName}
+	a.modules.SetOrderInitGenesis(order...)
+	a.modules.SetOrderExportGenesis(order...)
+	must(a.modules.RegisterServices(module.NewConfigurator(cdc, b.MsgServiceRouter(), b.GRPCQueryRouter())))
+
+	autocliv1.RegisterQueryServer(b.GRPCQueryRouter(), runtimeservices.NewAutoCLIQueryService(a.modules.Modules))
+	reflection, err := runtimeservices.NewReflectionService()
+	must(err)
+	reflectionv1.RegisterReflectionServiceServer(b.GRPCQueryRouter(), reflection)
+
+	b.MountKVStores(keys)
+	b.MountTransientStores(transient)
+	b.SetInitChainer(a.InitChainer)
+	b.SetPreBlocker(func(ctx sdk.Context, _ *abci.RequestFinalizeBlock) (*sdk.ResponsePreBlock, error) {
+		return a.modules.PreBlock(ctx)
+	})
+	b.SetBeginBlocker(a.BeginBlocker)
+	b.SetEndBlocker(a.EndBlocker)
+	handler, err := ante.NewAnteHandler(ante.HandlerOptions{
+		AccountKeeper:   a.Accounts,
+		BankKeeper:      a.Bank,
+		SignModeHandler: txConfig.SignModeHandler(),
+		FeegrantKeeper:  fees,
+		SigGasConsumer:  ante.DefaultSigVerificationGasConsumer,
+	})
+	must(err)
+	b.SetAnteHandler(handler)
+
+	if loadLatest {
+		if err := a.LoadLatestVersion(); err != nil {
+			panic(fmt.Errorf("the chain's data could not be opened: %w", err))
+		}
+	}
+	return a
+}
+
+func must(err error) {
+	if err != nil {
+		panic(err)
+	}
+}
+
+// moduleAddresses may never receive a plain transfer.
+func moduleAddresses() map[string]bool {
+	blocked := map[string]bool{}
+	for name := range modulePermissions {
+		blocked[authtypes.NewModuleAddress(name).String()] = true
+	}
+	return blocked
+}
+
+func (a *App) BeginBlocker(ctx sdk.Context) (sdk.BeginBlock, error) { return a.modules.BeginBlock(ctx) }
+func (a *App) EndBlocker(ctx sdk.Context) (sdk.EndBlock, error)     { return a.modules.EndBlock(ctx) }
+
+func (a *App) InitChainer(ctx sdk.Context, req *abci.RequestInitChain) (*abci.ResponseInitChain, error) {
+	var state map[string]json.RawMessage
+	if err := json.Unmarshal(req.AppStateBytes, &state); err != nil {
+		return nil, err
+	}
+	return a.modules.InitGenesis(ctx, a.codec, state)
+}
+
+func (a *App) LoadHeight(height int64) error                { return a.LoadVersion(height) }
+func (a *App) LegacyAmino() *codec.LegacyAmino              { return a.amino }
+func (a *App) Codec() codec.Codec                           { return a.codec }
+func (a *App) InterfaceRegistry() types.InterfaceRegistry   { return a.interfaces }
+func (a *App) TxConfig() client.TxConfig                    { return a.txConfig }
+func (a *App) Basics() module.BasicManager                  { return a.basics }
+func (a *App) SimulationManager() *module.SimulationManager { return nil }
+
+// ExportAppStateAndValidators is refused: see ExportGenesis in ../dukat.
+func (a *App) ExportAppStateAndValidators(bool, []string, []string) (servertypes.ExportedApp, error) {
+	return servertypes.ExportedApp{}, fmt.Errorf("exporting this chain is not built yet")
+}
+
+// AutoCLI describes the query commands.
+func (a *App) AutoCLI() autocli.AppOptions {
+	modules := map[string]appmodule.AppModule{}
+	for name, m := range a.modules.Modules {
+		if m, ok := m.(appmodule.AppModule); ok {
+			modules[name] = m
+		}
+	}
+	cfg := sdk.GetConfig()
+	return autocli.AppOptions{
+		Modules:               modules,
+		ModuleOptions:         runtimeservices.ExtractAutoCLIOptions(a.modules.Modules),
+		AddressCodec:          authcodec.NewBech32Codec(cfg.GetBech32AccountAddrPrefix()),
+		ValidatorAddressCodec: authcodec.NewBech32Codec(cfg.GetBech32ValidatorAddrPrefix()),
+		ConsensusAddressCodec: authcodec.NewBech32Codec(cfg.GetBech32ConsensusAddrPrefix()),
+	}
+}
+
+func (a *App) RegisterAPIRoutes(s *api.Server, _ config.APIConfig) {
+	authtx.RegisterGRPCGatewayRoutes(s.ClientCtx, s.GRPCGatewayRouter)
+	cmtservice.RegisterGRPCGatewayRoutes(s.ClientCtx, s.GRPCGatewayRouter)
+	nodeservice.RegisterGRPCGatewayRoutes(s.ClientCtx, s.GRPCGatewayRouter)
+	a.basics.RegisterGRPCGatewayRoutes(s.ClientCtx, s.GRPCGatewayRouter)
+}
+
+func (a *App) RegisterTxService(c client.Context) {
+	authtx.RegisterTxService(a.GRPCQueryRouter(), c, a.Simulate, a.interfaces)
+}
+
+func (a *App) RegisterTendermintService(c client.Context) {
+	cmtservice.RegisterTendermintService(c, a.GRPCQueryRouter(), a.interfaces, server.NewCometABCIWrapper(a).Query)
+}
+
+func (a *App) RegisterNodeService(c client.Context, cfg config.Config) {
+	nodeservice.RegisterNodeService(c, a.GRPCQueryRouter(), cfg, func() int64 {
+		return a.CommitMultiStore().EarliestVersion()
+	})
+}

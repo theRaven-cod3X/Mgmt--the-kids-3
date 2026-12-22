@@ -1,0 +1,44 @@
+# Tests the dukát chain's node program (tools/dukat-chain) and the world keeper it uses, checks that the program
+# still builds to the checksum in dukatd.sha256, and looks for known security flaws in what it is built from.
+# Nothing here holds a key or talks to a chain. The rehearsal's nodes live on 127.0.0.1 and end with the job.
+name: Chain
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['tools/dukat-chain/**', 'tools/worldchain/**', 'public/life.js', 'public/world-block.js', 'public/consensus.js', 'scripts/world-chain.mjs', '.github/workflows/chain.yml']
+  push:
+    branches: [main]
+    paths: ['tools/dukat-chain/**', 'tools/worldchain/**', 'public/life.js', 'public/world-block.js', 'public/consensus.js', 'scripts/world-chain.mjs', '.github/workflows/chain.yml']
+permissions:
+  contents: read
+env:
+  GOTOOLCHAIN: go1.26.12
+jobs:
+  chain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: Replay worlds by the game's rules
+        run: go test -mod=readonly ./...
+        working-directory: tools/worldchain
+      - name: Test every rule of the chain
+        run: go vet ./... && go test -mod=readonly ./app
+        working-directory: tools/dukat-chain
+      - name: Rehearse one validator, then four
+        run: go test -mod=readonly -v ./rehearse
+        working-directory: tools/dukat-chain
+      - name: Build it and compare the checksum
+        run: |
+          CGO_ENABLED=0 go build -mod=readonly -trimpath -buildvcs=false -ldflags '-s -w -buildid=' -o dukatd ./cmd/dukatd
+          sha256sum --check dukatd.sha256
+        working-directory: tools/dukat-chain
+      - name: Known security flaws
+        if: ${{ !cancelled() }}
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./cmd/dukatd
+        working-directory: tools/dukat-chain
