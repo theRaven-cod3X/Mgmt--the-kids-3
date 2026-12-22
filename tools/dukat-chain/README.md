@@ -51,3 +51,7 @@ The build gives the same bytes on every machine. After any change to the code or
 - A transaction with a false world takes a place in a block as a refused transaction. The world itself is never recorded.
 - The three-jails recall, licences by vote, base fees that burn and contracts are not here yet.
 - Nobody outside the project has reviewed this code.
+
+## Known security flaws
+
+`./known-flaws.sh` looks up everything the program can reach in Go's list of known flaws, and any flaw fails. It accepts one: `GO-2026-5932`, an unmaintained package with no fixed version, which the Cosmos SDK uses to write exported wallet keys as text. `dukatd` has no command that holds or exports a wallet key. The exception covers that text format only, and goes when the SDK stops using it.
