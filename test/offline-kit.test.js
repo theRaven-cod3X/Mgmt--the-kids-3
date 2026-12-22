@@ -13,6 +13,8 @@ import { accountOf, accountFile } from '../scripts/neutron-account.mjs';
 import { loadWords, secretFileKind } from '../scripts/secret-patterns.mjs';
 import { withPrefix } from '../public/bech32.js';
 import { BOOKS } from '../public/config.js';
+import { unsignedTx as mintTx } from '../scripts/book-mint.mjs';
+import { unsignedTx as genesisTx } from '../scripts/dao-deploy.mjs';
 
 const REPO = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const OFFLINE = path.join(REPO, 'tools', 'offline');
@@ -140,6 +142,52 @@ describe('signing for Neutron offline', { skip: noBash || (!PY && 'needs Python 
     const r = bash([path.join(OFFLINE, 'neutron-sign.sh'), 'show', f]);
     assert.equal(r.status, 0, r.stderr);
     for (const s of ['MsgInstantiateContract2 from neutron1founder', 'code_id: 101', 'admin: neutron1timelock', 'sends: 1000000 untrn', 'does:  assembly', '5000untrn']) assert.ok(r.stdout.includes(s), s);
+  });
+
+  const show = (/** @type {unknown} */ t) => {
+    const f = path.join(sandbox(), 'tx.json');
+    writeFileSync(f, typeof t === 'string' ? t : JSON.stringify(t));
+    return bash([path.join(OFFLINE, 'neutron-sign.sh'), 'show', f]);
+  };
+  const withMessages = (/** @type {unknown[]} */ messages, extra = {}) => ({ ...tx, body: { messages, memo: '', ...extra } });
+  const send = { '@type': '/cosmos.bank.v1beta1.MsgSend', from_address: 'neutron1me', to_address: 'neutron1you', amount: [{ denom: 'untrn', amount: '7' }] };
+
+  test('"show" refuses what it cannot explain, instead of showing less', () => {
+    const grant = { '@type': '/cosmos.authz.v1beta1.MsgGrant', granter: 'neutron1me', grantee: 'neutron1other', grant: {} };
+    const cases = /** @type {[string, unknown, RegExp][]} */ ([
+      ['a permission to spend', withMessages([grant]), /cannot explain.*MsgGrant/],
+      ['a message inside a message', withMessages([{ '@type': '/cosmos.authz.v1beta1.MsgExec', grantee: 'neutron1me', msgs: [send] }]), /cannot explain/],
+      ['a second message of another kind', withMessages([send, grant]), /message 2 is of a kind/],
+      ['an unknown field', withMessages([{ ...send, extra: 1 }]), /does not know: "extra"/],
+      ['an unknown field in the body', withMessages([send], { unordered: true }), /does not know: "unordered"/],
+      ['extension options', withMessages([send], { extension_options: [{}] }), /extension options/],
+      ['a contract call with a hidden text', withMessages([{ '@type': '/cosmwasm.wasm.v1.MsgExecuteContract', sender: 'neutron1me', contract: 'neutron1c', msg: 'e30=', funds: [] }]), /hides what it tells/],
+      ['one name twice', JSON.stringify(withMessages([send])).replace('"to_address"', '"to_address":"neutron1shown","to_address"'), /appears twice/],
+      ['no messages', withMessages([]), /no messages/],
+      ['no transaction', 'x', /not a readable transaction/],
+    ]);
+    for (const [name, t, why] of cases) {
+      const r = show(t);
+      assert.notEqual(r.status, 0, name);
+      assert.match(r.stderr, why, name);
+    }
+  });
+
+  test('"show" leaves nothing out and nothing in the file can change the screen', () => {
+    const long = 'x'.repeat(2000);
+    const r = show(withMessages([send, { '@type': '/cosmwasm.wasm.v1.MsgExecuteContract', sender: 'neutron1me', contract: 'neutron1c', msg: { note: `${long}end\u001b[2J` }, funds: [] }]));
+    assert.equal(r.status, 0, r.stderr);
+    for (const s of ['MsgSend from neutron1me', 'to_address: neutron1you', 'sends: 7 untrn', `${long}end`]) assert.ok(r.stdout.includes(s), s.slice(0, 40));
+    assert.ok(!r.stdout.includes('\u001b'));
+  });
+
+  test('the files the project makes for signing are all explained', () => {
+    const minted = mintTx({ minter: 'neutron1me', contract: 'neutron1c', msgs: [{ mint: { token_id: '1' } }], gas: 1000, fee: '5', denom: 'untrn' });
+    const r = show(minted);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /does: {2}mint/);
+    const made = show(genesisTx([{ '@type': '/cosmwasm.wasm.v1.MsgInstantiateContract2', sender: 'neutron1me', admin: 'neutron1t', code_id: '1', label: 'l', msg: {}, funds: [], salt: 'AA==', fix_msg: false }], { gas: 1000, fee: '5', denom: 'untrn' }));
+    assert.equal(made.status, 0, made.stderr);
   });
 
   test('"sign" refuses on a machine with a network up, before neutrond is ever called', { skip: !readdirSync('/sys/class/net').some((n) => n !== 'lo' && /up|unknown/.test(readFileSync(`/sys/class/net/${n}/operstate`, 'utf8'))) && 'no network up here' }, () => {

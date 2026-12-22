@@ -5,15 +5,19 @@
 #
 #   bash deploy/dukat-node.sh check                      look only, change nothing
 #   bash deploy/dukat-node.sh build                      build the program and compare its checksum
-#   bash deploy/dukat-node.sh install NAME ADDRESS       make the signing key and the genesis, start nothing
+#   CHAIN_ID=dukat-workshop-... bash deploy/dukat-node.sh install NAME ADDRESS
+#                                                        make the signing key and the genesis, start nothing
 #   bash deploy/dukat-node.sh start | status | stop
 #   bash deploy/dukat-node.sh remove                     take the service and the program away, keep the data
 #   bash deploy/dukat-node.sh carry FILE                 write a stopped chain's worlds and licences to a file
+#   bash deploy/dukat-node.sh backup                     stop for a moment and copy the whole chain to a private file
+#   bash deploy/dukat-node.sh restore FILE               put a lost chain of one validator back, start nothing
 #
 # For a network of several machines, in place of "install" (docs/FIRST-VALIDATOR.md, "From one to four"):
 #
 #   bash deploy/dukat-node.sh card NAME ADDRESS IP       make the signing key and this machine's public card
-#   bash deploy/dukat-node.sh join TIME CARD...          write the genesis from everybody's cards, start nothing
+#   CHAIN_ID=... bash deploy/dukat-node.sh join TIME CARD...
+#                                                        write the genesis from everybody's cards, start nothing
 #
 # With CARRY=FILE in front, "install" and "join" begin the new chain with what "carry" wrote.
 #
@@ -37,6 +41,7 @@ LOW_DISK=20 # GB: below this, status says so, because the live sites share the d
 BUILD_SOURCE=/var/cache/dukat-source
 BUILD_CACHE=/var/cache/private/dukat-build
 CARRIED="$NODE_HOME/carried.json"
+BACKUPS=/var/backups/dukat
 
 say() { printf '%s\n' "$*"; }
 die() { printf '\nSTOPPED: %s\n' "$*" >&2; exit 1; }
@@ -64,6 +69,20 @@ same_program() {
   say "Nothing was changed. To begin a new workshop with this version, see \"When the program changes\" in"
   say "docs/FIRST-VALIDATOR.md."
   die "This version does not belong to the chain on this server."
+}
+
+chain_of() { python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["chain_id"])' "$1"; }
+
+# A payment signed for one chain is also valid on any other chain with the same name, so a name is used once.
+# This sees the chains on this server only. Whoever types the name has to know about the others.
+new_name() {
+  local genesis
+  [ -n "$1" ] || die "Give the new chain a name that no chain of yours ever had, for example: CHAIN_ID=dukat-workshop-2 bash deploy/dukat-node.sh ..."
+  [[ "$1" =~ ^dukat-workshop-[a-z0-9-]{1,30}$ ]] || die "A workshop's name is dukat-workshop- and then small letters, digits or dashes."
+  for genesis in "$NODE_HOME"*/config/genesis.json; do
+    [ -f "$genesis" ] || continue
+    [ "$(chain_of "$genesis")" != "$1" ] || die "$1 is already the name of the chain in ${genesis%/config/genesis.json}. A new chain needs a new name."
+  done
 }
 
 check() {
@@ -212,6 +231,68 @@ carry() {
   say "sha256 $(sha256sum "$1" | cut -d ' ' -f 1)"
 }
 
+# The signing key and the record of what it signed last are only ever copied together, with the node stopped.
+backup() {
+  local was=0 file ok=1
+  [ -f "$NODE_HOME/config/genesis.json" ] && [ -f "$MADE_WITH" ] || die "There is no chain here to back up."
+  file="$BACKUPS/$(chain_of "$NODE_HOME/config/genesis.json")-$(date -u +%Y%m%dT%H%M%SZ).tar.gz"
+  install -d -m 0700 -o root -g root "$BACKUPS"
+  [ ! -e "$file" ] || die "$file is already there. It stays as it is."
+  if running; then was=1; systemctl stop "$UNIT"; fi
+  (umask 077; tar -C "$NODE_HOME" -czf "$file.part" .) || ok=0
+  if [ "$was" = 1 ]; then systemctl start "$UNIT"; fi
+  [ "$ok" = 1 ] || { rm -f "$file.part"; die "No backup was written."; }
+  mv "$file.part" "$file"
+  say "Written: $file ($(du -m "$file" | cut -f 1) MB)"
+  say "sha256 $(sha256sum "$file" | cut -d ' ' -f 1)"
+  say "It holds the key that signs blocks. Keep it private, and never run it while the chain it came from still runs."
+}
+
+# Only for a chain of one validator. In a network the others remember what this key signed after the backup, and
+# signing those blocks again costs a part of the stake and the licence.
+restore() {
+  local new="$NODE_HOME.restoring" answer
+  [ -f "$1" ] || die "There is no file $1."
+  [ -x "$PROGRAM" ] || die "Build the program first: bash deploy/dukat-node.sh build"
+  if running; then die "Stop the validator first: bash deploy/dukat-node.sh stop"; fi
+  [ ! -e "$NODE_HOME" ] || die "$NODE_HOME is already there. It stays as it is."
+  [ ! -e "$new" ] || die "$new is left from an earlier try. Look at it, and take it away first."
+  python3 -I - "$1" << 'PY' || die "This file is not a whole backup of a chain of one validator. Nothing was changed."
+import sys, tarfile
+need = {"config/genesis.json", "config/priv_validator_key.json", "data/priv_validator_state.json", "program.sha256"}
+seen = set()
+try:
+    with tarfile.open(sys.argv[1], "r:gz") as t:
+        for m in t:
+            name = m.name.removeprefix("./")
+            if name.startswith("/") or ".." in name.split("/") or not (m.isfile() or m.isdir()) or (m.isfile() and name in seen):
+                sys.exit("It holds something that no backup has.")
+            if m.isfile():
+                seen.add(name)
+except (tarfile.TarError, OSError, EOFError):
+    sys.exit("It cannot be read to its end.")
+if "peers" in seen:
+    sys.exit("It comes from a network of several validators. Going back to an old record there means signing twice.")
+if need - seen:
+    sys.exit("The signing key, its record, the genesis or the program's checksum is missing.")
+PY
+  say "The key in this backup may sign on one machine only. If the chain it came from still runs anywhere, stop here."
+  read -r -p "Type \"the old one is gone\" to go on: " answer || answer=""
+  [ "$answer" = "the old one is gone" ] || die "Nothing was changed."
+  id -u dukat > /dev/null 2>&1 || useradd --system --user-group --home-dir "$NODE_HOME" --no-create-home --shell /usr/sbin/nologin dukat
+  install -d -m 0700 -o root -g root "$new"
+  if ! tar -C "$new" --no-same-owner -xzf "$1"; then rm -rf "$new"; die "The backup could not be unpacked. Nothing was changed."; fi
+  if [ "$(cat "$new/program.sha256")" != "$(sha256sum "$PROGRAM" | cut -d ' ' -f 1)" ]; then
+    rm -rf "$new"
+    die "The chain in this backup was begun with another version of the program. Nothing was changed."
+  fi
+  chown -R dukat:dukat "$new"
+  chmod 0700 "$new"
+  mv "$new" "$NODE_HOME"
+  say "$(chain_of "$NODE_HOME/config/genesis.json") is back in $NODE_HOME, as it was when the backup was made. What happened later is lost."
+  say "Nothing is running yet. To start: bash deploy/dukat-node.sh start"
+}
+
 card() {
   prepare_home
   (
@@ -229,8 +310,8 @@ join() {
   local at="$1" chain="${CHAIN_ID:-}" n=0 path cards=()
   shift
   [ -f "$NODE_HOME/card.json" ] || die "Make this machine's card first: bash deploy/dukat-node.sh card NAME ADDRESS IP"
-  [ -n "$chain" ] || die "Say which chain, for example: CHAIN_ID=dukat-workshop-2 bash deploy/dukat-node.sh join ..."
   [ ! -e "$NODE_HOME/config/genesis.json" ] || die "This node already belongs to a chain. It stays as it is."
+  new_name "$chain"
   [ "$#" -ge 4 ] || die "A network has at least four validators. With fewer, one failure stops it."
   install -d -m 0700 -o dukat -g dukat "$NODE_HOME/cards"
   for path in "$@"; do
@@ -259,7 +340,8 @@ PY
 }
 
 install_node() {
-  local name="$1" address="$2" chain="${CHAIN_ID:-dukat-workshop-1}"
+  local name="$1" address="$2" chain="${CHAIN_ID:-}"
+  new_name "$chain"
   prepare_home
   take_carried
   (
@@ -345,5 +427,7 @@ case "${1:-}:$#" in
   stop:1) stop ;;
   remove:1) remove ;;
   carry:2) carry "$2" ;;
-  *) sed -n '2,23p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  backup:1) backup ;;
+  restore:2) restore "$2" ;;
+  *) sed -n '2,26p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

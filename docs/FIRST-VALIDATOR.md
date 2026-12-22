@@ -28,7 +28,8 @@ The real chain starts from a new first block. Test coins never carry over to it.
 ## Before you start
 
 - The pull request with this guide is merged, and the server has a [verified checkout](../deploy/HOSTINGER.md#verified-setup) of that commit in `/root/game-setup`.
-- One **public** address that starts with `cosmos1`. In Keplr, make a separate account for this and copy its address. Nobody needs the secret words, and no step here asks for them. If anything ever does, stop.
+- One **public** address that starts with `cosmos1`, from a wallet made only for test coins. In Keplr, choose **Add wallet**, then **Create a new wallet**, so that it gets **recovery words of its own**. A second account inside a wallet you already have is not enough: all accounts of one wallet hang on the same words, so whoever gets those words gets everything. Copy the new wallet's address. Nobody else needs the words, and no step here asks for them. If anything ever does, stop.
+- A **name for the chain** that no chain of yours ever had, on any computer. It starts with `dukat-workshop-`, and this guide uses `dukat-workshop-1`. A payment signed for one chain is also valid on another chain with the same name and wallet, so a used name is never used again.
 - About 45 minutes, most of it waiting. The sites stay online the whole time.
 
 Open the server's terminal (Hostinger: VPS, then **Terminal**) and go to the checkout:
@@ -57,11 +58,13 @@ The server installs the Go compiler from Ubuntu's own packages and builds the pr
 
 ## Step 3. Make the validator
 
-Put your own address in place of `cosmos1...`:
+Put your own address in place of `cosmos1...`, and your chain's name if it is another one:
 
 ```sh
-bash deploy/dukat-node.sh install "First validator" cosmos1...
+CHAIN_ID=dukat-workshop-1 bash deploy/dukat-node.sh install "First validator" cosmos1...
 ```
+
+Without a name the script stops, and it refuses the name of any chain still on this server. It cannot see your other computers.
 
 This makes the key that signs blocks, on the server, and writes the chain's first block. Nothing runs yet.
 
@@ -94,6 +97,25 @@ bash deploy/dukat-node.sh remove    # also takes the program away; the key and t
 
 After `remove`, a new `build` of the same version and `start` go on with the same key and the same blocks. After a restart of the server the node starts by itself.
 
+## Back it up
+
+```sh
+bash deploy/dukat-node.sh backup
+```
+
+This stops the validator for a moment and copies the whole chain to a file in `/var/backups/dukat` that only root can read. The file holds the key that signs blocks, together with the record of what that key signed last. The two are never copied apart. Backups are not deleted by themselves, and each one is as big as the chain. The nightly backups of the sites do not hold them.
+
+If the chain is lost, build the same version of the program and put the file back:
+
+```sh
+bash deploy/dukat-node.sh restore /var/backups/dukat/dukat-workshop-1-....tar.gz
+bash deploy/dukat-node.sh start
+```
+
+`restore` never writes over a chain that is there. It asks you to confirm that the old one is gone, because it cannot see other machines. The chain goes on from the moment of the backup, and later blocks are lost.
+
+It refuses a backup from a network of several validators. There the others still have the later blocks, and a key that has forgotten them would sign twice. To move to another machine, use `carry` and a new chain, as below.
+
 ## When the program changes
 
 A chain goes on only with the version of the program that began it. When you bring a newer checkout to the server, `build` compares the two. If the program is the same, everything goes on as before. If it is not, `build` stops and changes nothing, and the running validator goes on.
@@ -122,7 +144,7 @@ bash deploy/dukat-node.sh start
 ## Two rules about the signing key
 
 1. **Never copy `/var/lib/dukat` to a second machine.** Two nodes with one key sign twice. On a real chain that costs 5% of the stake and the licence, for good.
-2. **On a network of four, never go back to an older snapshot of the server with the node on it.** The node would forget what it already signed. In this workshop of one it does no harm.
+2. **On a network of four, never go back to an older snapshot of the server, or a backup, with the node on it.** The node would forget what it already signed. In this workshop of one it does no harm.
 
 The key sits in a file here because nothing of value is behind it. Before the chain carries value it belongs on [a separate signing device](../tools/dukat-chain/README.md#a-signing-device), as the Charter says.
 
