@@ -132,6 +132,9 @@ func rootCommand() *cobra.Command {
 		if i < 0 || v.Proposals[i].Wait == nil {
 			return fmt.Errorf("number %d is not in the timelock", id)
 		}
+		if w := v.Proposals[i].Wait; !w.Done && int64(w.ReadyAt) > v.Time {
+			return fmt.Errorf("too early for number %d. %s", id, standing(v.Proposals[i], time.Unix(v.Time, 0)))
+		}
 		return p.do(ctx, a[0], intent{Do: "carry_out", ID: v.Proposals[i].Wait.ID}, fmt.Sprintf("Carry out number %d", id))
 	})
 	add("page", "Open the page where Keplr uses the practice chain", cobra.NoArgs, func(ctx context.Context, _ []string) error {
