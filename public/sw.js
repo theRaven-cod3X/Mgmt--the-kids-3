@@ -2,7 +2,7 @@
 // reports, API calls and unfamiliar URLs never use this worker's Cache Storage.
 /// <reference path="./types.d.ts" />
 const scope = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
-const CACHE = 'violet-night-v92';
+const CACHE = 'violet-night-v93';
 const SHELL = [
   // The real first screen of each game on the shelf cards.
   'game-stars.webp', 'game-rocket.webp', 'game-flight.webp', 'game-ai.webp', 'game-music.webp', 'game-family.webp', 'game-pairs.webp', 'game-falling.webp', 'game-beat.webp', 'game-mail.webp', 'game-comet.webp', 'game-seed.webp', 'game-flappy.webp', 'game-zodiac.webp',
@@ -45,8 +45,8 @@ const SHELL = [
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png',
   'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png',
 ];
-// One language is a big file, so only the ones a visitor has used are kept (public/speak.js fetches them).
-const LANGUAGE = /^\/words-[a-z]{2}\.js$/;
+// One language is a big file, so only the ones a visitor has used are kept (public/speak.js and with-pip.js fetch them).
+const LANGUAGE = /^\/words-(?:talk-)?[a-z]{2}\.js$/;
 const files = new Set(SHELL.map(file => file === './' ? '/' : '/' + file));
 
 /** @param {Response} response */
