@@ -224,3 +224,17 @@ test('a stored game longer than the current rules cannot be shared as a new resu
   assert.equal((await open().confirm()).state, 'cancelled');
   assert.deepEqual(calls, []);
 });
+
+test('Anonymous wins when a player picks it together with a public profile', () => {
+  for (const kinds of [['anonymous', 'public'], ['public', 'anonymous'], ['public', 'crypto', 'anonymous']]) {
+    const { player, game } = fixture();
+    player.profileTypes = kinds;
+    const { handle, body } = review(player, game, 'en');
+    assert.equal(publicIdentity(player).nickname, null);
+    assert.ok(!handle.includes('Amber'), 'the leaderboard name is generated');
+    assert.ok(!('name' in body) && !('public' in body), 'the nickname is not sent');
+  }
+  const { player } = fixture();
+  player.profileTypes = ['public', 'crypto'];
+  assert.equal(publicIdentity(player).nickname, player.name);
+});
