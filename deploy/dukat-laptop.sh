@@ -175,12 +175,16 @@ install_chain() {
   [ -x "$PROGRAM" ] || die "Build the program first: bash deploy/dukat-laptop.sh build"
   if [ -e "$NODE_HOME/config/priv_validator_key.json" ]; then die "There is already a signing key in $NODE_HOME. It stays as it is."; fi
   check
+  [ ! -e "$NODE_HOME" ] || die "There is already something in $NODE_HOME. Move it aside first."
   mkdir -p "$NODE_HOME"
-  (
-    cd "$NODE_HOME"
-    node workshop identity "$name" "$address" > card.json || { rm -f card.json; exit 1; }
+  if ! (
+    cd "$NODE_HOME" &&
+    node workshop identity "$name" "$address" > card.json &&
     node workshop genesis card.json --chain-id "$chain" --time "$(date -u +%Y-%m-%dT%H:%M:00Z)" --quick-days "${from[@]}"
-  )
+  ); then
+    rm -rf "$NODE_HOME" # made a moment ago, and never signed a block
+    die "No chain was made. The line above says why."
+  fi
   printf '%s\n' "$chain" >> "$USED"
   sum "$PROGRAM" > "$MADE_WITH"
   say
@@ -278,7 +282,7 @@ restore() {
 }
 
 carried() {
-  python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1])); n=lambda k: len(c.get(k) or []); print("From %s, block %s: %d worlds, %d licences, %s." % (c["chain_id"], c["height"], n("worlds"), n("licences"), "%d members" % n("members") if "members" in c else "no members"))' "$1"
+  python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1])); m=(c.get("assembly") or c).get("members"); n=lambda k: len(c.get(k) or []); print("From %s, block %s: %d worlds, %d licences, %s." % (c["chain_id"], c["height"], n("worlds"), n("licences"), "no members" if m is None else "%d members" % len(m)))' "$1"
 }
 
 carry() {
