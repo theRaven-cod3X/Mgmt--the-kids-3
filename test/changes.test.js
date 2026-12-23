@@ -95,13 +95,13 @@ test('a copy of an older office.db opens with its sign-ins and NFT requests, and
   const mint = db.prepare('SELECT * FROM book_mints').get();
   assert.deepEqual([mint.edition, mint.kind, mint.asked_at, mint.status, mint.book, mint.parent], ['2026-12', 'reader', '2026-12-16T10:00:00.000Z', 'waiting', 'dao', null]);
   assert.ok(mint.token, 'the old request got its token');
-  assert.deepEqual(changesMade(db, 'office').map((c) => [c.number, c.appliedAt]), [[1, '2026-12-23T10:00:00.000Z']]);
+  assert.deepEqual(changesMade(db, 'office').map((c) => [c.number, c.appliedAt]), [[1, '2026-12-23T10:00:00.000Z'], [2, '2026-12-23T10:00:00.000Z']]);
   db.close();
   office = createOffice({ dbPath: file, now: () => new Date('2026-12-24T10:00:00.000Z') }); // the next day's start
   office.close();
   db = new DatabaseSync(file);
   assert.equal(db.prepare('SELECT token FROM book_mints').get().token, mint.token);
-  assert.deepEqual(changesMade(db, 'office').map((c) => [c.number, c.appliedAt]), [[1, '2026-12-23T10:00:00.000Z']], 'not run again');
+  assert.deepEqual(changesMade(db, 'office').map((c) => [c.number, c.appliedAt]), [[1, '2026-12-23T10:00:00.000Z'], [2, '2026-12-23T10:00:00.000Z']], 'not run again');
   db.close();
 });
 
@@ -128,7 +128,7 @@ test('a restore, rehearsed: a backup copy opens as the database it was taken fro
   office.close();
   for (const [copy, part] of [[backup, 'life'], [officeBackup, 'office']]) {
     const db = new DatabaseSync(copy);
-    assert.deepEqual(changesMade(db, part).map((c) => c.number), [1], `${part}: the copy knows what it already has`);
+    assert.deepEqual(changesMade(db, part).map((c) => c.number), part === 'office' ? [1, 2] : [1], `${part}: the copy knows what it already has`);
     assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check, 'ok');
     db.close();
   }
