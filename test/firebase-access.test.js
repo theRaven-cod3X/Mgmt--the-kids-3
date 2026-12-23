@@ -150,7 +150,8 @@ test('the sign-in window and its content rules name the same kit version, and no
   // every address the window itself names is one the rules allow
   for (const file of ['firebase-app.js', 'firebase-auth.js']) assert.ok(page.includes(`sdk + '${file}'`), file);
   assert.match(accessPolicy, /connect-src 'self' https:\/\/identitytoolkit\.googleapis\.com https:\/\/securetoken\.googleapis\.com/);
-  assert.match(accessPolicy, /frame-src https:\/\/pip-the-bot-dbd88\.firebaseapp\.com /);
+  assert.match(accessPolicy, /frame-src https:\/\/pip-the-bot-dbd88\.firebaseapp\.com$/);
+  assert.doesNotMatch(accessPolicy, /recaptcha/i, 'no phone sign-in, so no reCAPTCHA hosts');
   assert.doesNotMatch(accessPolicy, /unsafe-eval|script-src[^;]*'unsafe-inline'|\*/);
 });
 

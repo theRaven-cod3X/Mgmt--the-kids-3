@@ -38,12 +38,16 @@ function fixture(override = {}) {
   return { ...auth, requests, state };
 }
 
-test('Firebase verifies three sign-in methods, returning just the UID and checking revocation each time', async () => {
+test('Firebase verifies email and Google sign-ins and refuses a phone proof, returning just the UID and checking revocation each time', async () => {
   const { verify, requests } = fixture();
-  const tokens = [idToken(), idToken({ firebase: { sign_in_provider: 'google.com' } }),
-    idToken({ firebase: { sign_in_provider: 'phone' }, phone_number: '+16505550123', email_verified: false })];
+  const tokens = [idToken(), idToken({ firebase: { sign_in_provider: 'google.com' } })];
+  const phone = { firebase: { sign_in_provider: 'phone' }, phone_number: '+16505550123' };
+  for (const claims of [phone, { ...phone, email_verified: false }]) {
+    assert.equal(await verify(idToken(claims)), null);
+    assert.equal(await verify(idToken(claims), { removing: true }), null);
+  }
   assert.deepEqual(await Promise.all(tokens.map(token => verify(token))), tokens.map(() => account.localId));
-  assert.equal(requests.length, 4);
+  assert.equal(requests.length, 3);
   const [certs, ...lookups] = requests;
   assert.equal(certs.url, 'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com');
   assert.equal(certs.init.headers, undefined);
@@ -131,9 +135,8 @@ test('unverified email proof permits checking removal only, never sign-in', asyn
   assert.equal(await verify(idToken({ aud: 'other' }), { removing: true }), null);
 });
 
-test('First Google and phone logins can lack validSince, but malformed or revoked accounts fail', async () => {
-  for (const claims of [{ firebase: { sign_in_provider: 'phone' }, phone_number: '+16505550123' },
-    { firebase: { sign_in_provider: 'google.com' } }]) {
+test('First Google logins can lack validSince, but malformed or revoked accounts fail', async () => {
+  for (const claims of [{ firebase: { sign_in_provider: 'google.com' } }]) {
     const { state, verify, requests } = fixture();
     const token = idToken(claims);
     assert.equal(await verify(token, { reserve: () => false }), null);
