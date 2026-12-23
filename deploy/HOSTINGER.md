@@ -668,8 +668,9 @@ signatures and the Charter's delay before running release tests. Check the live 
 While the timer is paused, a release is four steps, run one at a time as root. Put the full 40-character
 commit ID of `main` in step 2 and check that the same ID appears in step 4. Step 3 rewrites Caddy and the
 installed tools as well, so new files (fonts, scripts) are served; `game-deploy` alone would not do that.
-`RUN_TESTS=0` is set because the wiki stand-in of `test/domain-routes.test.js` fails only on this server; every commit
-is tested in CI before it reaches `main`.
+`RUN_TESTS=0` was set because `test/domain-routes.test.js` failed on this server: newer versions of Caddy send the wiki's front page to PHP even when `index.php` is missing, and the test had no PHP. The test now
+brings its own stand-in. Leave the setting until the tests have passed on the server once; until then every commit is
+tested on a development machine before it reaches `main`.
 
 ```
 mv /root/game-setup /root/game-setup.old-$(date -u +%Y%m%dT%H%M%SZ) && echo moved
