@@ -163,6 +163,8 @@ export interface Store {
   clearLeaver(address: string): Promise<void>;
   saveAccount(a: Account, update?: 'login' | 'wallet'): Promise<void>;
   accountBySub(subHash: string): Promise<Account | null>;
+  /** Writes an account's sign-in hash again, made with a newer secret; false when it no longer stands under `from`. */
+  rekeyAccount(id: string, from: string, to: string): Promise<boolean>;
   getAccount(id: string): Promise<Account | null>;
   deleteAccount(id: string): Promise<boolean>;
   saveSession(s: Session): Promise<void>;

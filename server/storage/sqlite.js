@@ -491,6 +491,7 @@ export function createSqliteStore({ dbPath }) {
         .run(a.id, a.subHash, a.tag, a.userId ?? null, a.human, a.humanAt ?? null, a.mfa, a.createdAt, a.lastAt, a.team ?? null, a.wallet ?? null);
       if (!saved.changes) throw new Error('Account identity changed.');
     },
+    async rekeyAccount(id, from, to) { return Number(db.prepare('UPDATE accounts SET sub_hash = ? WHERE id = ? AND sub_hash = ?').run(to, id, from).changes) > 0; },
     async accountBySub(subHash) { return toAccount(/** @type {AccountRow | undefined} */ (db.prepare('SELECT * FROM accounts WHERE sub_hash = ?').get(subHash))); },
     async getAccount(id) { return toAccount(/** @type {AccountRow | undefined} */ (db.prepare('SELECT * FROM accounts WHERE id = ?').get(id))); },
     async deleteAccount(id) {

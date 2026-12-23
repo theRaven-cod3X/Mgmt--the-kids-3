@@ -494,6 +494,8 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
     /** The same password, hashed again with today's settings: only while the hash it was checked against still stands,
      * and it is not a change of password. @param {string} subHash @param {string} from @param {string} to */
     upgrade(subHash, from, to) { db.prepare('UPDATE credentials SET password = ? WHERE sub_hash = ? AND password = ?').run(to, subHash, from); },
+    /** The same sign-in under the hash a newer secret makes of its name; false when that hash is taken or the old one is gone. @param {string} from @param {string} to */
+    rekey(from, to) { try { return Number(db.prepare('UPDATE credentials SET sub_hash = ? WHERE sub_hash = ?').run(to, from).changes) > 0; } catch { return false; } },
     /** @param {string} subHash */
     remove(subHash) { db.prepare('DELETE FROM credentials WHERE sub_hash = ?').run(subHash); },
   };

@@ -51,6 +51,7 @@ import { addressBytes, withPrefix } from '../public/bech32.js';
 import { createSqliteStore } from './storage/sqlite.js';
 import { createNicknameAi, createNicknameGate } from './nickname.js';
 import { createAccounts, createGoogleVerifier, createTurnstile, verdictSigner } from './auth.js';
+import { keyRing, readSecret } from './keys.js';
 import { DAO_CHALLENGE_MS } from '../public/dao-words.js';
 import { daoMessage, dayLedger, dayProof, gameProof, merklePath, verifyMerklePath, verifyWalletSignature, safePublicKey } from './dao.js';
 
@@ -86,6 +87,9 @@ import { daoMessage, dayLedger, dayProof, gameProof, merklePath, verifyMerklePat
  * @property {ReturnType<typeof createGoogleVerifier>} [google]
  * @property {ReturnType<typeof firebaseAccess>} [firebase]
  * @property {string} [accountSecret]
+ * @property {string[]} [accountSecretsBefore] secrets that ACCOUNT_SECRET replaced, newest first
+ * @property {string} [forumIdSecret] a lasting key for the numbers the forum and the wiki know players by
+ * @property {string} [chamberSecret] a lasting key for the members' chamber
  * @property {boolean} [requireAccount]
  * @property {import('./ballot-journal.js').Journal | null} [ballotJournal] explicitly opened advisory pilot only
  * @property {Awaited<ReturnType<typeof openPipLibrary>>} [pipLibrary]
@@ -235,7 +239,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   adminToken = process.env.ADMIN_TOKEN || '', pipWriter = createPipWriter({ purse: office.purse }),
   trustProxy = process.env.TRUST_PROXY === '1', minGroup = 5, pipDailyCap = capFrom(process.env.PIP_DAILY_CAP),
   nicknames = createNicknameGate({ ai: createNicknameAi({ purse: office.purse }) }), chain = null,
-  turnstile = createTurnstile(), google = createGoogleVerifier(), firebase = null, accountSecret: givenSecret = process.env.ACCOUNT_SECRET || '', requireAccount = false, pipLibrary = null, pipGrant = null, pipAllowance = dailyAnswers(), transfer = null, pipChat = createPipChat({ purse: office.purse }), pipChild = createPipChild({ purse: office.purse }), childDailyCap = capFrom(process.env.PIP_CHILD_DAILY_ANSWERS ?? '0'), sharedQuestions = null, chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
+  turnstile = createTurnstile(), google = createGoogleVerifier(), firebase = null, accountSecret: givenSecret = process.env.ACCOUNT_SECRET || '', accountSecretsBefore = [], forumIdSecret = '', chamberSecret = '', requireAccount = false, pipLibrary = null, pipGrant = null, pipAllowance = dailyAnswers(), transfer = null, pipChat = createPipChat({ purse: office.purse }), pipChild = createPipChild({ purse: office.purse }), childDailyCap = capFrom(process.env.PIP_CHILD_DAILY_ANSWERS ?? '0'), sharedQuestions = null, chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
   prefixes = (process.env.DAO_PREFIXES || 'cosmos').split(',').map((p) => p.trim()).filter(Boolean),
   trackedAddresses = TRACKED_ADDRESSES, gamesDailyCap = capFrom(process.env.GAMES_DAILY_CAP ?? '200'), chatVisitorCap = capFrom(process.env.PIP_CHAT_VISITOR_CAP ?? '100'),
   reportVisitorCap = 20, reportDailyCap = 5000, guardian = null, owners = [], viewers = [], officeDomain = process.env.OFFICE_DOMAIN || 'gameoflife.digital', mintsDailyCap = Number(process.env.MINTS_DAILY_CAP) || 500, bookPasses = null, bookNftContract = process.env.BOOK_NFT_CONTRACT || null, booksDir = process.env.BOOKS_DIR || null,
@@ -254,15 +258,17 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   // ACCOUNT_SECRET keys every account's hash. Without a lasting one (32+ characters) a random one stands in, which
   // changes at every restart: fine for a game on the device, but an account made with it could never be found again.
   // So without it the name-and-password and MetaMask sign-ins stay off (Google refuses to start without it).
-  const lastingSecret = givenSecret.length >= 32;
+  const lastingSecret = !!readSecret(givenSecret);
   if (pipGrant && !lastingSecret) throw new Error('Testnet chat grants require a lasting ACCOUNT_SECRET.');
   if (firebase && !lastingSecret) throw new Error('Firebase Auth requires a lasting ACCOUNT_SECRET.');
-  const accountSecret = lastingSecret ? givenSecret : randomBytes(32).toString('hex');
-  const cursor = galleryCursor(accountSecret);
-  const verdicts = verdictSigner(accountSecret);
-  const accounts = createAccounts({ store, secret: accountSecret, now });
+  // One key for each purpose, and the keys of secrets that were replaced (server/keys.js).
+  const keys = lastingSecret ? keyRing({ current: givenSecret, earlier: accountSecretsBefore, forum: forumIdSecret, chamber: chamberSecret })
+    : keyRing({ current: randomBytes(32).toString('hex') });
+  const cursor = galleryCursor(keys.key('gallery'), Date.now, keys.earlier('gallery'));
+  const verdicts = verdictSigner(keys.key('verdicts'), keys.earlier('verdicts'));
+  const accounts = createAccounts({ store, secret: keys.key('accounts'), earlier: keys.earlier('accounts'), now });
   // This can never confer an office administrator session or access the deploy signing keys.
-  const chamber = lastingSecret ? office.openChamber({ secret: accountSecret, genesis: chamberGenesis,
+  const chamber = lastingSecret ? office.openChamber({ secret: keys.key('chamber'), genesis: chamberGenesis,
     rehearsal: chamberRehearsal, author: chamberAuthor }) : null;
   // A signed leave and an account erasure both detach historic shares. Serialize each wallet's
   // join and leave, and clear office visibility before the links we would need to retry.
@@ -438,7 +444,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   // Pip with a child and a grown-up: off at 0, and one visitor may not use up everybody's answers.
   const childOn = !!pipChild && childDailyCap > 0;
   const childAllowed = daily(childDailyCap, 1), childVisitorAllowed = daily(CHILD_VISITOR_CAP), shareAllowed = daily(CHILD_VISITOR_CAP);
-  const tickets = shareTickets(accountSecret);
+  const tickets = shareTickets(keys.key('tickets'), keys.earlier('tickets'));
   // The public gauge and the private wallet offer must agree. Neither a
   // balance check nor a status request reserves a live answer or a call.
   const currentPool = () => {
@@ -541,9 +547,20 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   // Finding or making the account behind a sign-in (Google, MetaMask or a name). The first time: the player's tag
   // (made here, never taken from the browser), a new player number, and the bot-check verdict with its time.
   // A bot-check verdict counts for one registration: handed in again, it counts for nothing.
-  /** @param {string} subHash @param {unknown} humanProof @param {string} mfa @returns {Promise<{ account: import('./types.js').Account, created: boolean }>} */
-  const enterAccount = async (subHash, humanProof, mfa) => {
+  /** @param {string} subHash @param {unknown} humanProof @param {string} mfa @param {string[]} [earlier] the same hash as replaced secrets made it
+   * @returns {Promise<{ account: import('./types.js').Account, created: boolean }>} */
+  const enterAccount = async (subHash, humanProof, mfa, earlier = []) => {
     let account = await theStore.accountBySub(subHash), created = false;
+    // An account still kept under a replaced secret is found there, and written again under today's. A player who
+    // is asked for a new account never loses the old one this way.
+    for (const old of account ? [] : earlier) {
+      const found = await theStore.accountBySub(old);
+      if (!found) continue;
+      if (!accountMethodAllowed(mfa, found.mfa)) throw new Error('Sign-in method does not match.');
+      if (!(await theStore.rekeyAccount(found.id, old, subHash))) throw new Error('Please try again.');
+      account = { ...found, subHash };
+      break;
+    }
     if (!accountMethodAllowed(mfa, account?.mfa)) throw new Error('Sign-in method does not match.');
     let human = verdicts.open(humanProof, now().getTime());
     if (human) {
@@ -565,7 +582,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     return { account, created };
   };
   // The forum's and the wiki's sign-in through the game: server/oidc.js.
-  const oidcApi = oidc ? createOidc({ ...oidc, secret: accountSecret, fromRequest: accounts.fromRequest, getAccount: (id) => theStore.getAccount(id),
+  const oidcApi = oidc ? createOidc({ ...oidc, secret: keys.key('forum'), fromRequest: accounts.fromRequest, getAccount: (id) => theStore.getAccount(id),
     isDaoMember: async (a) => !!a.wallet && (await theStore.getProfile(a.wallet))?.address === a.wallet, send, bodyOf: adultBody, now }) : null;
   // Pip as the forum's other voice, paid from his voice purse: server/other-voice.js.
   // Erasing a game account anonymises its forum account: server/forum-erase.js. Only with the forum signing in through the game.
@@ -575,7 +592,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   const retryErasures = () => (eraseOnForum ? retryForumErasures({ queue: office.forumErasures, erase: eraseOnForum, now }) : Promise.resolve());
   const otherVoice = forumVoice ? createOtherVoice({ ...forumVoice, purse: office.purse, send, now }) : null;
   // MetaMask and name-and-password sign-in: server/sign-in.js.
-  const signIns = createSignIn({ office, subHash: accounts.subHash, enter: enterAccount, startSession: accounts.startSession, fromRequest: accounts.fromRequest,
+  const signIns = createSignIn({ office, subHash: accounts.subHash, earlierSubHashes: accounts.earlierSubHashes, enter: enterAccount, startSession: accounts.startSession, fromRequest: accounts.fromRequest,
     endSessions: (accountId, keep) => theStore.deleteSessionsOf(accountId, keep), send, bodyOf: adultBody, tooMany, domain: officeDomain, now });
   // The Android app's sign-in through the phone's browser, and the files that let its links open it: server/app-link.js.
   const appLink = createAppLink({ fromRequest: accounts.fromRequest, getAccount: (id) => theStore.getAccount(id), startSession: accounts.startSession, send, bodyOf: adultBody, tooMany, now, host: officeDomain });
@@ -904,23 +921,24 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       if (settings) return send(res, 200, firebase.config);
       if (removing && body.confirm !== true) return send(res, 400, { error: 'Confirm deletion first.' });
       if (typeof body.credential !== 'string') return send(res, 401, { error: 'Please sign in again.' });
-      let subject = '', busy = false;
+      let subject = '', busy = false, subjectBefore = /** @type {string[]} */ ([]);
       try {
         const uid = await firebase.verify(body.credential, { removing, reserve(id) {
           const key = accounts.subHash('firebase:' + firebase.config.projectId + ':' + id);
           if (changing.has(key)) { busy = true; return false; }
           changing.add(key);
           subject = key;
+          subjectBefore = accounts.earlierSubHashes('firebase:' + firebase.config.projectId + ':' + id);
           return true;
         } });
         if (busy) return send(res, 423, { error: 'Please wait and try again.' });
         if (!uid || !subject) return send(res, 401, { error: 'Please sign in again.' });
         if (removing) {
-          if (await theStore.accountBySub(subject)) return send(res, 409, { deleted: false });
+          for (const hash of [subject, ...subjectBefore]) if (await theStore.accountBySub(hash)) return send(res, 409, { deleted: false });
           const deleted = await firebase.remove(body.credential);
           return send(res, deleted ? 200 : 502, { deleted });
         }
-        const { account, created } = await enterAccount(subject, body.human, 'firebase');
+        const { account, created } = await enterAccount(subject, body.human, 'firebase', subjectBefore);
         const session = await accounts.startSession(account.id);
         return send(res, created ? 201 : 200, { session: session.token, expiresAt: session.expiresAt, tag: account.tag,
           userId: account.userId, human: account.human, created, method: 'firebase' });
@@ -938,7 +956,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       const claims = await google.verify(body.credential);
       if (!claims) return send(res, 401, { error: 'Google could not confirm this sign-in. Try again.' });
       let entered;
-      try { entered = await enterAccount(accounts.subHash(claims.sub), body.human, 'google'); } catch { return send(res, 409, { error: 'This player is already linked to another account. Make a new player for it.' }); }
+      try { entered = await enterAccount(accounts.subHash(claims.sub), body.human, 'google', accounts.earlierSubHashes(claims.sub)); } catch { return send(res, 409, { error: 'This player is already linked to another account. Make a new player for it.' }); }
       const { account, created } = entered;
       const session = await accounts.startSession(account.id);
       return send(res, created ? 201 : 200, { session: session.token, expiresAt: session.expiresAt, tag: account.tag, userId: account.userId, human: account.human, created });

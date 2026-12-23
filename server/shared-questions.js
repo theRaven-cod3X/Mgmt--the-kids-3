@@ -34,9 +34,9 @@ export const ledgerHolds = lines => lines.every((line, i) => line.n === i + 1 &&
 
 /** The server's word that this question and answer are the ones it checked. Good for an hour; nothing is stored.
  * @param {string} secret */
-export function shareTickets(secret) {
-  /** @param {SharedQuestion} q @param {number} at */
-  const mac = (q, at) => createHmac('sha256', secret).update('pip-share/v1\n' + at + '\n' + canonical(q)).digest('base64url');
+export function shareTickets(secret, earlier = /** @type {string[]} */ ([])) {
+  /** @param {SharedQuestion} q @param {number} at @param {string} [key] */
+  const mac = (q, at, key = secret) => createHmac('sha256', key).update('pip-share/v1\n' + at + '\n' + canonical(q)).digest('base64url');
   return {
     /** @param {SharedQuestion} q @param {number} at */
     seal: (q, at) => at + '.' + mac(q, at),
@@ -45,8 +45,9 @@ export function shareTickets(secret) {
       if (typeof ticket !== 'string' || ticket.length > 80) return false;
       const [at, code, extra] = ticket.split('.');
       if (extra !== undefined || !/^\d{13}$/.test(at) || !code || Number(at) > now || now - Number(at) > TICKET_MS) return false;
-      const right = Buffer.from(mac(q, Number(at))), given = Buffer.from(code);
-      return right.length === given.length && timingSafeEqual(right, given);
+      const given = Buffer.from(code);
+      // a ticket sealed with a secret that was replaced still opens until it runs out
+      return [secret, ...earlier].some((key) => { const right = Buffer.from(mac(q, Number(at), key)); return right.length === given.length && timingSafeEqual(right, given); });
     },
   };
 }

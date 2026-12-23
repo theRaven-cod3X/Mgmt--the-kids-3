@@ -86,7 +86,8 @@ export async function secretMatches(secret, stored) {
  * @param {object} o
  * @param {import('./office.js').Office} o.office
  * @param {(sub: string) => string} o.subHash the accounts' keyed hash
- * @param {(subHash: string, human: unknown, mfa: string) => Promise<{ account: import('./types.js').Account, created: boolean }>} o.enter finds or makes the account
+ * @param {(sub: string) => string[]} [o.earlierSubHashes] the same hash as replaced secrets made it
+ * @param {(subHash: string, human: unknown, mfa: string, earlier?: string[]) => Promise<{ account: import('./types.js').Account, created: boolean }>} o.enter finds or makes the account
  * @param {(accountId: string) => Promise<{ token: string, expiresAt: string }>} o.startSession
  * @param {(req: ServerRequest) => Promise<{ account: import('./types.js').Account, sessionHash: string } | null>} o.fromRequest
  * @param {(accountId: string, keep: string | null) => Promise<void>} o.endSessions ends an account's other sessions
@@ -96,7 +97,7 @@ export async function secretMatches(secret, stored) {
  * @param {string} o.domain
  * @param {() => Date} o.now
  */
-export function createSignIn({ office, subHash, enter, startSession, fromRequest, endSessions, send, bodyOf, tooMany, domain, now }) {
+export function createSignIn({ office, subHash, earlierSubHashes = () => [], enter, startSession, fromRequest, endSessions, send, bodyOf, tooMany, domain, now }) {
   /** @type {Map<string, { address: string, message: string, expires: number }>} */
   const challenges = new Map();
   /** @type {Map<string, { count: number, until: number }>} */
@@ -120,6 +121,9 @@ export function createSignIn({ office, subHash, enter, startSession, fromRequest
     return { session: session.token, expiresAt: session.expiresAt, tag: account.tag, userId: account.userId, human: account.human, created, ...extra };
   };
 
+  // A name's sign-in, under today's hash of the name or under one a replaced secret made.
+  /** @param {string} hash @param {string[]} before */
+  const keptUnder = (hash, before) => { for (const h of [hash, ...before]) { const stored = office.credentials.get(h); if (stored) return { hash: h, stored }; } return null; };
   const scryptGate = createGate(SCRYPT_AT_ONCE, SCRYPT_WAITING);
   /** @param {ServerRequest} req @param {ServerReply} res @param {string[]} parts @returns {Promise<boolean>} */
   async function handle(req, res, parts) {
@@ -156,7 +160,7 @@ export function createSignIn({ office, subHash, enter, startSession, fromRequest
         send(res, 403, { error: 'The signature did not match. Try again.' });
         return true;
       }
-      const { account, created } = await enter(subHash(`eth:${c.address}`), body.human, 'metamask');
+      const { account, created } = await enter(subHash(`eth:${c.address}`), body.human, 'metamask', earlierSubHashes(`eth:${c.address}`));
       send(res, created ? 201 : 200, await signedIn(account, created));
       return true;
     }
@@ -168,10 +172,11 @@ export function createSignIn({ office, subHash, enter, startSession, fromRequest
       const key = nameKey(body.name), password = typeof body.password === 'string' ? body.password : '';
       if (!key || password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) { send(res, 400, { error: 'name', reason: !key ? 'name' : 'password' }); return true; }
       if (lockedOut(key)) { send(res, 429, { error: 'Too many wrong passwords for this name. Try again in a quarter of an hour.', reason: 'wait' }); return true; }
-      const hash = subHash(`name:${key}`);
+      const hash = subHash(`name:${key}`), before = earlierSubHashes(`name:${key}`);
       if (body.create === true) {
         const recoveryCode = newRecoveryCode();
-        if (!office.credentials.add(hash, await hashSecret(password), await hashSecret(recoveryKey(recoveryCode)))) { send(res, 409, { error: 'That name is taken.', reason: 'taken' }); return true; }
+        // a name still kept under a replaced secret is taken as well
+        if (before.some((old) => office.credentials.get(old)) || !office.credentials.add(hash, await hashSecret(password), await hashSecret(recoveryKey(recoveryCode)))) { send(res, 409, { error: 'That name is taken.', reason: 'taken' }); return true; }
         // The password is in the back office's database, the account in the games' one: if the account cannot be made,
         // the password goes again, so the name is free for the next try and no one is left holding it.
         let entered;
@@ -180,13 +185,14 @@ export function createSignIn({ office, subHash, enter, startSession, fromRequest
         send(res, 201, await signedIn(account, created, { recoveryCode }));
         return true;
       }
-      const stored = office.credentials.get(hash);
-      if (!(await matches(password, stored?.password)) || !stored) { missed(key); send(res, 401, { error: 'That name and password do not match.', reason: 'wrong' }); return true; }
+      const kept = keptUnder(hash, before), stored = kept?.stored;
+      if (!(await matches(password, stored?.password)) || !stored || !kept) { missed(key); send(res, 401, { error: 'That name and password do not match.', reason: 'wrong' }); return true; }
       wrong.delete(key);
       // The right password is in hand only now: a hash made with older settings is made again with today's. The
       // recovery code's hash follows when the player next changes the password or uses the code.
-      if (hashIsOld(stored.password)) office.credentials.upgrade(hash, stored.password, await hashSecret(password));
-      const { account, created } = await enter(hash, body.human, 'password');
+      if (hashIsOld(stored.password)) office.credentials.upgrade(kept.hash, stored.password, await hashSecret(password));
+      const { account, created } = await enter(hash, body.human, 'password', before);
+      if (kept.hash !== hash) office.credentials.rekey(kept.hash, hash); // after the account, so the two never point apart for long
       send(res, 200, await signedIn(account, created));
       return true;
     }
@@ -198,12 +204,13 @@ export function createSignIn({ office, subHash, enter, startSession, fromRequest
       const key = nameKey(body.name), password = typeof body.password === 'string' ? body.password : '';
       if (!key || password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) { send(res, 400, { error: 'name', reason: !key ? 'name' : 'password' }); return true; }
       if (lockedOut(key)) { send(res, 429, { error: 'Too many wrong tries for this name. Try again in a quarter of an hour.', reason: 'wait' }); return true; }
-      const hash = subHash(`name:${key}`), stored = office.credentials.get(hash);
-      if (!(await matches(recoveryKey(body.recoveryCode), stored?.recovery)) || !stored) { missed(key); send(res, 401, { error: 'That name and recovery code do not match.', reason: 'wrong' }); return true; }
+      const hash = subHash(`name:${key}`), before = earlierSubHashes(`name:${key}`), kept = keptUnder(hash, before), stored = kept?.stored;
+      if (!(await matches(recoveryKey(body.recoveryCode), stored?.recovery)) || !stored || !kept) { missed(key); send(res, 401, { error: 'That name and recovery code do not match.', reason: 'wrong' }); return true; }
       const recoveryCode = newRecoveryCode();
-      office.credentials.change(hash, await hashSecret(password), await hashSecret(recoveryKey(recoveryCode)));
+      office.credentials.change(kept.hash, await hashSecret(password), await hashSecret(recoveryKey(recoveryCode)));
       wrong.delete(key);
-      const { account, created } = await enter(hash, body.human, 'password');
+      const { account, created } = await enter(hash, body.human, 'password', before);
+      if (kept.hash !== hash) office.credentials.rekey(kept.hash, hash);
       await endSessions(account.id, null); // whoever was signed in before the recovery is signed out
       send(res, 200, await signedIn(account, created, { recoveryCode }));
       return true;
