@@ -12,6 +12,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
+import { applyChanges } from './storage/changes.js';
 import { createPipCredits } from './pip-credits.js';
 import { createChamber } from './chamber.js';
 
@@ -127,7 +128,12 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
   // instead of failing. secure_delete: an erased sign-in, session or NFT request is overwritten in the file, not only
   // marked free, so it is not still readable in the file and its backups (GDPR Art. 17).
   if (dbPath !== ':memory:') db.exec('PRAGMA busy_timeout = 5000;');
-  db.exec(`PRAGMA journal_mode = WAL; PRAGMA secure_delete = ON;
+  db.exec('PRAGMA journal_mode = WAL; PRAGMA secure_delete = ON;');
+  // The tables, as numbered changes (see storage/changes.js). Change 1 is everything this file made at start until
+  // 23 Dec 2026: it only adds what is missing, so a database of any earlier day comes out the same. New changes go
+  // after it. The chamber and Pip's credits keep their own tables in this file and are not numbered yet.
+  applyChanges(db, 'office', [{ title: 'the tables and columns as they stood on 23 December 2026', run: () => {
+  db.exec(`
     -- One row for every call to OpenAI: when, for what, which model, and what it cost. Never what was said.
     CREATE TABLE IF NOT EXISTS ai_calls (
       id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, month TEXT NOT NULL, day TEXT NOT NULL,
@@ -182,6 +188,7 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
     const give = db.prepare('UPDATE book_mints SET token = ? WHERE rowid = ?');
     for (const r of bare) give.run(newToken(), Number(/** @type {{ rowid: unknown }} */ (r).rowid));
   }
+  } }], now);
   const capOf = /** @param {Purse} p */ (p) => {
     const usd = caps[p] === undefined ? DEFAULT_CAPS[p] : caps[p];
     return Number.isFinite(usd) && usd > 0 ? Math.floor(Math.min(usd, p === 'voice' ? VOICE_CAP_USD : MONTHLY_CAP_USD) * NANO) : 0;
@@ -484,6 +491,11 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
     add(subHash, password, recovery) { try { db.prepare('INSERT INTO credentials (sub_hash, password, recovery, created_at, changed_at) VALUES (?, ?, ?, ?, ?)').run(subHash, password, recovery, iso(), iso()); return true; } catch { return false; } },
     /** @param {string} subHash @param {string} password @param {string} recovery */
     change(subHash, password, recovery) { db.prepare('UPDATE credentials SET password = ?, recovery = ?, changed_at = ? WHERE sub_hash = ?').run(password, recovery, iso(), subHash); },
+    /** The same password, hashed again with today's settings: only while the hash it was checked against still stands,
+     * and it is not a change of password. @param {string} subHash @param {string} from @param {string} to */
+    upgrade(subHash, from, to) { db.prepare('UPDATE credentials SET password = ? WHERE sub_hash = ? AND password = ?').run(to, subHash, from); },
+    /** The same sign-in under the hash a newer secret makes of its name; false when that hash is taken or the old one is gone. @param {string} from @param {string} to */
+    rekey(from, to) { try { return Number(db.prepare('UPDATE credentials SET sub_hash = ? WHERE sub_hash = ?').run(to, from).changes) > 0; } catch { return false; } },
     /** @param {string} subHash */
     remove(subHash) { db.prepare('DELETE FROM credentials WHERE sub_hash = ?').run(subHash); },
   };

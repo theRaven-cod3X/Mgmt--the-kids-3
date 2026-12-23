@@ -48,7 +48,7 @@ async function setup({ contract = true } = {}) {
   const server = createServer({ store, chain: worker, pipWriter: null, now: () => clock, prefixes: ['cosmos', 'vn'] });
   await new Promise((resolve) => server.listen(0, resolve));
   const base = `http://localhost:${server.address().port}/api`;
-  return { fake, store, signer, worker, base, outsider, founder, setClock: (iso) => { clock = new Date(iso); }, close: async () => { server.close(); await fake.close(); } };
+  return { fake, store, client, signer, founder, worker, base, outsider, setClock: (iso) => { clock = new Date(iso); }, close: async () => { server.close(); await fake.close(); } };
 }
 const block = '11000000' + '11000000' + '0'.repeat(48);
 
@@ -178,5 +178,109 @@ test('a chain refusal is reported, not hidden', async () => {
     await t.worker.tick();
     assert.match(t.worker.status().error, /has no tokens yet/);
     assert.equal(await t.store.getAnchor('2026-12-12'), null);
+  } finally { await t.close(); }
+});
+
+const play = (t) => fetch(`${t.base}/mosaics`, { method: 'POST', body: JSON.stringify({ small: block, big: '0'.repeat(256), guess: 'lives' }) });
+const ledgerOf = async (t, day) => (await fetch(`${t.base}/ledger/${day}`)).json();
+
+test('a record no block has shown yet stays waiting, is not called written, and is confirmed when its block comes', async () => {
+  const t = await setup({ contract: false });
+  try {
+    await play(t);
+    t.setClock('2026-12-13T00:10:00Z');
+    t.fake.chain.mode = 'hold'; // the node takes the transaction, and no block shows it yet
+    await t.worker.tick();
+    const waiting = await t.store.getAnchor('2026-12-12');
+    assert.equal(waiting.height, null, 'kept as waiting');
+    assert.equal((await ledgerOf(t, '2026-12-12')).anchor, null, 'the ledger page does not say the day is written');
+    let status = t.worker.status();
+    assert.deepEqual([status.lastAnchor, status.waitingAnchors, status.error], [null, 1, null]);
+    await t.worker.tick();
+    assert.equal(t.fake.chain.broadcasts, 1, 'while it waits it is looked up, not sent again');
+    t.fake.chain.release();
+    await t.worker.tick();
+    const height = t.fake.chain.txs.get(waiting.txHash).height;
+    assert.deepEqual(await t.store.getAnchor('2026-12-12'), { ...waiting, height });
+    assert.deepEqual((await ledgerOf(t, '2026-12-12')).anchor, { chainId: 'provider', txHash: waiting.txHash, height, url: `https://explorer.example/provider/tx/${waiting.txHash}` });
+    status = t.worker.status();
+    assert.deepEqual([status.lastAnchor.day, status.waitingAnchors, t.fake.chain.broadcasts], ['2026-12-12', 0, 1]);
+  } finally { await t.close(); }
+});
+
+test('a record that failed in its block, or that no block ever showed, is sent again', async () => {
+  const t = await setup({ contract: false });
+  try {
+    await play(t);
+    t.setClock('2026-12-13T00:10:00Z');
+    t.fake.chain.mode = 'hold';
+    await t.worker.tick();
+    const first = await t.store.getAnchor('2026-12-12');
+    t.fake.chain.release(11); // in a block, and failed there
+    t.fake.chain.mode = 'include';
+    await t.worker.tick();
+    const second = await t.store.getAnchor('2026-12-12');
+    assert.notEqual(second.txHash, first.txHash);
+    assert.equal(second.height, t.fake.chain.txs.get(second.txHash).height);
+    assert.equal(t.fake.chain.broadcasts, 2);
+
+    await play(t); // a game on the 13th
+    t.setClock('2026-12-14T00:10:00Z');
+    t.fake.chain.mode = 'lose'; // accepted, then forgotten by the node
+    await t.worker.tick();
+    const lost = await t.store.getAnchor('2026-12-13');
+    assert.equal(lost.height, null);
+    t.fake.chain.mode = 'include';
+    t.setClock('2026-12-14T00:40:00Z');
+    await t.worker.tick();
+    assert.equal(t.fake.chain.broadcasts, 3, 'not sent twice within the hour');
+    t.setClock('2026-12-14T01:10:01Z');
+    await t.worker.tick();
+    const again = await t.store.getAnchor('2026-12-13');
+    assert.notEqual(again.txHash, lost.txHash);
+    assert.ok(again.height > 0);
+    assert.equal(t.fake.chain.broadcasts, 4);
+  } finally { await t.close(); }
+});
+
+test('after ten days away every missed day is written, oldest first, a few each round, also after a restart', async () => {
+  const t = await setup({ contract: false });
+  try {
+    await play(t); // 12 December
+    t.setClock('2026-12-13T00:10:00Z');
+    await t.worker.tick();
+    assert.equal((await t.store.listAnchors()).length, 1);
+    for (let d = 13; d <= 22; d++) { t.setClock(`2026-12-${d}T12:00:00Z`); assert.equal((await play(t)).status, 201); } // ten days, and no round runs
+    t.setClock('2026-12-23T00:10:00Z');
+    // a fresh worker, as after a restart: it knows nothing but what the store holds
+    const config = { chainId: 'provider', denom: 'uatom', anchorDays: 3, anchorsPerRound: 4 };
+    const worker = createChainWorker({ store: t.store, client: t.client, signer: t.signer, now: () => new Date('2026-12-23T00:10:00Z'), config });
+    await worker.tick();
+    assert.deepEqual((await t.store.listAnchors()).map((a) => a.day).reverse(), ['2026-12-12', '2026-12-13', '2026-12-14', '2026-12-15', '2026-12-16'], 'four a round, oldest first');
+    assert.equal(worker.status().waitingAnchors, 1);
+    await worker.tick(); await worker.tick();
+    const all = await t.store.listAnchors();
+    assert.deepEqual(all.map((a) => a.day).reverse(), Array.from({ length: 11 }, (_, i) => `2026-12-${12 + i}`));
+    assert.ok(all.every((a) => a.height > 0));
+    assert.equal(worker.status().waitingAnchors, 0);
+    await worker.tick();
+    assert.equal(t.fake.chain.broadcasts, 11, 'and each day once');
+  } finally { await t.close(); }
+});
+
+test('the member list is still kept when a record cannot be written', async () => {
+  const t = await setup();
+  try {
+    await play(t);
+    t.setClock('2026-12-13T00:10:00Z');
+    const store = Object.create(t.store);
+    store.saveAnchor = async () => { throw new Error('the disk is full at http://10.0.0.7:8080'); };
+    const worker = createChainWorker({ store, client: t.client, signer: t.signer, now: () => new Date('2026-12-13T00:10:00Z'),
+      config: { chainId: 'provider', denom: 'uatom', contract: CONTRACT, founder: t.founder } });
+    await worker.tick();
+    const status = worker.status();
+    assert.equal(status.error, 'the disk is full at [address]');
+    assert.equal(status.lastSync, '2026-12-13T00:10:00.000Z', 'members were read and written all the same');
+    assert.equal(status.members, 1);
   } finally { await t.close(); }
 });
