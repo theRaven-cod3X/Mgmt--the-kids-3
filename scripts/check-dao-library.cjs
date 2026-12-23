@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const tellYear = require('./tell-year.cjs');
 const root = path.resolve(__dirname, '../public');
 const { createServer } = require('node:http');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'dao/editions.json'), 'utf8'));
@@ -60,6 +61,9 @@ async function run() {
       await download.delete();
     };
     await page.goto(origin + '/books.html?lang=en&slow=1#dao');
+    await page.locator('#age-door').waitFor();
+    assert.equal(await retry.isVisible(), false, 'the birth-year question comes first');
+    await tellYear(page);
     await retry.waitFor();
     assert.equal(await file(first), alias);
     assert.equal(await file(open), alias);

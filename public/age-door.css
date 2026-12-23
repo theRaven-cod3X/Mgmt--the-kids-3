@@ -37,8 +37,8 @@ body:not([data-year-told])>.age-door{position:fixed;inset:0;z-index:1000;display
 .age-door button:focus-visible{outline-offset:-7px;outline-color:#24130A}
 .age-door .door-error{font-weight:800;text-decoration:underline wavy #C8102E 2px;text-underline-offset:.3em}
 .age-door [hidden]{display:none!important}
-/* The answer puts the focus on the page's title for screen readers; a title is no control and needs no ring. */
-body[data-year-told] h1[tabindex="-1"]:focus{outline:none}
+/* The answer puts the focus on the page's title for screen readers; a title or a section is no control and needs no ring. */
+body[data-year-told] [data-year-focus]:focus{outline:none!important}
 /* A small phone, and a phone on its side: the question, the year and Next fit without scrolling. */
 @media (max-height:640px){
   body:not([data-year-told])>.age-door{padding-block:12px}
