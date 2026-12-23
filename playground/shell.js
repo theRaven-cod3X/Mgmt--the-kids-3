@@ -764,7 +764,7 @@ if (!home && !calm() && !document.hidden && (!entry || entry.type === 'navigate'
   departed.textContent = FROM[came] || '✦';
   arriving.textContent = where[2];
   routeName.textContent = where[0];
-  originName.textContent = came >= 0 && came < FROM.length && FROM[came] !== where[2] ? `From ${FROM_NAME[came]}` : 'Welcome to';
+  originName.textContent = came >= 0 && came < FROM.length && FROM[came] !== where[2] ? `From ${FROM_NAME[came]}` : '';
   cls.add('vn-arriving');
   departure = window.setTimeout(cancelDeparture, 380);
 }

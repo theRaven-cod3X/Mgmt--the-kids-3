@@ -1,6 +1,6 @@
 /* The letter opens in the painted winter night, then settles on the ground of its own edition. */
 body.author.author[data-place] {
-  --letter: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif", serif;
+  --letter: Nunito, ui-rounded, system-ui, sans-serif;
   background: linear-gradient(#0b1026, #0e1230 46rem, var(--night) 70rem);
   color: #fff9ec;
 }
