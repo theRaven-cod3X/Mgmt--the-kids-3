@@ -28,7 +28,7 @@ const ARMS = {
   down: 'M22 88Q8 94 10 110M98 88Q112 94 110 110|10,111|110,111',
   hold: 'M22 92Q14 108 30 112M98 92Q106 108 90 112|32,112|88,112',
 };
-/** Pip, always a line drawing: the readers give Pip colours. The thin lines are the stripes to fill.
+/** Pip, always a line drawing: the readers give Pip colours. The body is empty.
  * @param {{ face?: keyof typeof FACES, arms?: keyof typeof ARMS, towel?: '' | 'cape' | 'held', light?: boolean }} [look] */
 export function pip({ face = 'happy', arms = 'wave', towel = '', light = false } = {}) {
   const shape = 'M60 28C90 28 101 50 101 80S88 130 60 130 19 110 19 80 30 28 60 28Z';
@@ -40,9 +40,9 @@ export function pip({ face = 'happy', arms = 'wave', towel = '', light = false }
     + (towel === 'cape' ? `<path d="M28 58Q0 110-6 136q20 8 34-2 16 10 32 0 16 10 32 0 14 10 34 2Q120 110 92 58Z" ${cloth}/>` : '')
     + `<path d="M46 126v16m28-16v16" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="${path}" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`
     + `<path d="M60 28V14" stroke="${INK}" stroke-width="5"/><circle cx="60" cy="11" r="8" fill="#FFF" stroke="${INK}" stroke-width="3.5"/>`
-    + `<path d="${shape}" fill="#FFF" stroke="${INK}" stroke-width="4.5"/><path d="M36 40h48M26 53h68M20 88h7m66 0h7M23 101h74M31 114h58" ${thin}/>`
+    + `<path d="${shape}" fill="#FFF" stroke="${INK}" stroke-width="4.5"/>`
     + `<ellipse cx="33" cy="78" rx="6.5" ry="4.5" ${thin}/><ellipse cx="87" cy="78" rx="6.5" ry="4.5" ${thin}/>` + FACES[face].join('')
-    + (towel === 'held' ? `<path d="M26 108q34 8 68 0v30q-34 8-68 0Z" ${cloth}/><path d="M34 128q26 6 52 0" ${thin}/>` : '')
+    + (towel === 'held' ? `<path d="M26 108q34 8 68 0v30q-34 8-68 0Z" ${cloth}/>` : '')
     + (towel === 'held' ? hand('26,110') + hand('94,110') : hand(left) + hand(right));
 }
 /** @param {Parameters<typeof pip>[0]} [look] */
