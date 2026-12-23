@@ -898,8 +898,9 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
     assert.match(all.stdout, /^spare\.example \{$/m);
     assert.match(all.stdout.slice(all.stdout.indexOf('malign.shop, www.malign.shop {')), /rewrite @home \/shop\.html/);
     assert.match(all.stdout.slice(all.stdout.indexOf('malign.io {')), /connect-src 'none'/);
-    // without CROSSROADS only the game's own new screens are plain files
-    assert.deepEqual(helper('render_caddyfile "play.example" 9000').stdout.match(/^\s*root \* .*/gm), ['\t\troot * {vars.web_root}']);
+    // without CROSSROADS only the game's own new screens and its page for a lost visitor are plain files
+    assert.deepEqual(helper('render_caddyfile "play.example" 9000').stdout.match(/^\s*root \* .*/gm).map((line) => line.trim()),
+      ['root * {vars.web_root}', 'root * /opt/game/current/not-found', 'root * /opt/game/current/not-found']);
   });
 
   test('each playground host serves only its own pages and assets, including direct requests', () => {
@@ -964,7 +965,10 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
         assert.match(block, /handle @arcade \{\s+root \* \/opt\/game\/current\/public\s+file_server\s+\}/);
         for (const file of games) assert.ok(existsSync(path.join(REPO, 'public', file)), file);
       } else assert.doesNotMatch(block, /@arcade/);
-      const servers = (page === 'kids' || page === 'catalogue' ? 2 : 1) + (page === 'kids' || page === 'teens' ? 1 : 0);
+      // Two more for the page behind an address that leads nowhere: its style and script, and the page itself.
+      assert.equal((block.match(/root \* \/opt\/game\/current\/not-found\n/g) || []).length, 2, host);
+      assert.match(block, /@lost_files path \/not-found\.css \/not-found\.js\n/, host);
+      const servers = 2 + (page === 'kids' || page === 'catalogue' ? 2 : 1) + (page === 'kids' || page === 'teens' ? 1 : 0);
       assert.equal((block.match(/\bfile_server\b/g) || []).length, servers, 'no unrestricted file server');
       if (page === 'kids' || page === 'teens') assert.ok(block.includes(`redir @go_shop "https://shop.${host.split(',')[0]}" 302`));
     }

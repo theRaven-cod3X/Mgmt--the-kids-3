@@ -295,6 +295,37 @@ test('age and shop links reach the right final page through real Caddy and Node'
     }
   }
   assert.equal((await send(new URL('https://malign.me/de/dao.html'))).statusCode, 404);
+  // An address that leads nowhere: every site answers with its own page and status 404. Files and API answers stay plain.
+  for (const [host, page] of [['malign.io', 'crossroads'], ['malign.me', 'kids'], ['malign.tech', 'teens'], ['malign.shop', 'shop'], ['shop.malign.me', 'shop-kids'],
+    ['shop.malign.tech', 'shop-teens'], ['shop.gameoflife.digital', 'shop-adults'], ['gameoflife.digital', 'game'], ['raven.malign.io', 'raven-crossroads'],
+    ['raven.malign.me', 'raven-garden'], ['raven.malign.tech', 'raven-workshop'], ['raven.malign.shop', 'raven-ideas'], ['raven.gameoflife.digital', 'raven-adults'],
+    ['crypto.gameoflife.digital', 'raven-seniors']]) {
+    const base = 'https://' + host, lost = readFileSync(join(root, 'not-found', page + '.html'));
+    for (const path of ['/nope', '/nope/', '/nope.html', '/a/b/c?x=1', '/de/nope.html', '/not-found.html']) {
+      const res = await send(new URL(base + path));
+      assert.equal(res.statusCode, 404, base + path);
+      assert.match(res.headers['content-type'], /^text\/html/, base + path);
+      assert.ok(res.body.equals(lost), base + path);
+      assert.equal(res.headers['cache-control'], 'no-cache', base + path);
+      assert.equal(res.headers['x-content-type-options'], 'nosniff', base + path);
+      assert.match(res.headers['content-security-policy'], /^default-src '(?:self|none)'; .*frame-ancestors 'none'$/, base + path);
+    }
+    const head = await send(new URL(base + '/nope'), 'HEAD');
+    assert.equal(head.statusCode, 404);
+    assert.equal(head.body.length, 0);
+    for (const [path, method] of [['/nope.js', 'GET'], ['/nope.webp', 'GET'], ['/a/nope.css', 'GET'], ['/_app/nope', 'GET'], ['/api/nope', 'GET'], ['/nope', 'POST']]) {
+      const res = await send(new URL(base + path), method);
+      assert.equal(res.statusCode, 404, method + ' ' + base + path);
+      assert.doesNotMatch(res.headers['content-type'] || '', /html/, method + ' ' + base + path);
+      assert.ok(res.body.length < 40, method + ' ' + base + path);
+    }
+    // Everything the page asks for is there, on the same host.
+    const css = readFileSync(join(root, 'not-found', 'not-found.css'), 'utf8');
+    const wanted = [...lost.toString().matchAll(/<(?:link|script) [^>]*(?:href|src)="([^"]+)"/g), ...css.matchAll(/url\((\/[^)]+)\)/g)].map(m => m[1]);
+    if (!page.startsWith('raven')) wanted.push('/christmas.css');
+    assert.ok(wanted.length >= 6);
+    for (const file of wanted) assert.equal((await send(new URL(base + file))).statusCode, 200, base + file);
+  }
   // The new screens stand beside the plain pages, on the game's own addresses only.
   for (const host of ['gameoflife.digital', 'www.gameoflife.digital']) {
     const plain = await send(new URL('https://' + host + '/en/'));
