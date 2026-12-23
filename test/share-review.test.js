@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { PIP_LINES, pipLine } from '../public/pip-lines.js';
 import { randomBytes } from 'node:crypto';
 import { handleFor } from '../public/handle.js';
 import { eligible, publication, publicIdentity, review, shareMessage } from '../public/share.js';
@@ -92,6 +93,16 @@ test('malformed local preferences cannot disclose a nickname or send arbitrary a
     assert.deepEqual(request.preview.body, drawing);
     await request.confirm();
     assert.deepEqual(calls, [['save', drawing, player.session]]);
+  }
+});
+
+test('a result and Pip’s words use one group for 45 and over, whichever name the device keeps', () => {
+  for (const ageGroup of ['45-64', '65+', '45+']) {
+    const { player, open } = fixture();
+    Object.assign(player, { ageGroup, shareValue: true });
+    assert.deepEqual(open().preview.body.answers, { value: 'family', ageGroup: '45+' });
+    assert.equal(player.ageGroup, ageGroup);
+    assert.equal(pipLine('win', true, ageGroup), PIP_LINES.win.lives['45+']);
   }
 });
 

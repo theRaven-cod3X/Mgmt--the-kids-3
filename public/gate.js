@@ -7,11 +7,11 @@ export function ageGroupFor(year, today = new Date()) {
   const age = today.getFullYear() - year - 1; // the youngest they can be, so nobody is placed in an older group by mistake
   // Everyone the gate lets in is 18 or over, so the youngest group starts there. ('16-17' is only found in records
   // from before the game became adults only.)
-  return age < 25 ? '18-24' : age < 45 ? '25-44' : '45+';
+  return age < 25 ? '18-24' : age < 45 ? '25-44' : age < 65 ? '45-64' : '65+';
 }
 
-// Until December 2026 the oldest group was two: 45 to 64, and seniors from 65. Records keep what was written then, and
-// every reader counts both as the one group they are now.
+// Seniors are no group of their own. The device still writes the two names it always wrote, so that an older release
+// knows every player as an adult. Whatever is shown, said or sent uses the one group, 45 and over.
 /** @param {string | null | undefined} group */
 export const ageBand = group => group === '45-64' || group === '65+' ? '45+' : group ?? null;
 

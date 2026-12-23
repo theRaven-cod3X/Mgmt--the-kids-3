@@ -394,7 +394,7 @@ Age is self-declared. A link or a view preference cannot prove age. The check cr
 **Kept on your device only**
 
 - The step reached in the optional adult Cosmos wallet quiz. **Yes** moves forward one question. **Not sure** shows an explanation and leaves the step unchanged. **No** stops the quiz. You can play without a wallet. These answers never sign anything or join the DAO.
-- Local profiles, including nickname, colour, age group and eligibility to play. Practice discards the age answer and the board when you leave it. The game uses no device fingerprint.
+- Local profiles, including nickname, colour, age group and eligibility to play. A result you share gives 45 and over as one group. Practice discards the age answer and the board when you leave it. The game uses no device fingerprint.
 - Your language choice (it is also sent with each shared game, so Pip can answer in it)
 - A local copy of your past scored games. The game shows your private results only while your profile is unlocked. The PIN guards access inside the game. Use separate operating system profiles for stronger protection of data on a shared device.
 - Your messages with Pip the Bot (the inbox), and Pip's made-up name for this device
@@ -903,7 +903,7 @@ To link a testnet (the Cosmos Hub's is chain ID `provider`):
 
 Every page here shows **the season** quietly near its title: the zodiac year and where Pip is on his journey (*🐎 The Year of the Fire Horse. Pip is at station 6 of 12, the Snake 🐍.*), from `season.js`, one file copied to every site. The year changes at the Lunar New Year, not on 1 January; the station changes on Christmas Day 2026.
 
-- **malign.io** is the crossroads. The four paths lead to the garden for children under 13, the workshop for teenagers aged 13 to 17, the adult game, and the larger, slower adult experience. On Mars, a link such as `#adults-shop` highlights a path. You still choose whether to follow it. A fragment changes the presentation and cannot prove age.
+- **malign.io** is the crossroads. The three paths lead to the garden for children under 13, the workshop for teenagers aged 13 to 17, and the adult game. On Mars, a link such as `#adults-shop` highlights a path. You still choose whether to follow it. A fragment changes the presentation and cannot prove age.
 - **Pip’s doorstep** is the first screen at malign.io. Pip stands at his house on Mars, says *Hello! How are you?* and the 35 languages lie below, the visitor’s own first. Pointing at a language makes him say it in that one (`doorstep.js`). Choosing one opens the rocket. A link that already names a language, an age or a topic goes past the doorstep.
 - **A language in the address.** `/de/`, `/en/#games` or `/sk/map.html` opens the same page in that language, on every one of Pip’s sites and in the game, and links between them keep it. The address comes before the choice kept on the device. The web server takes the language off the address before it looks for the file (`languages` in `deploy/vps-setup.sh`, so the setup step has to run once after this change). Until then the pages notice that the server doesn’t know these addresses, and keep the choice on the device as before. `#game` opens the same page as `#play`.
 - **Build again** lets you fit the fins, cabin and nose of Pip’s rocket, the **Nikola Tesla**. The rocket comes first, then Pip asks your age and six short questions. He counts down from five as he boards. **Skip flight** goes straight to the landing on Earth. **Change age** or Escape returns you to the launchpad.

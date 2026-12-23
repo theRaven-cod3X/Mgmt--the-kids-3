@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { isAdult } from '../public/gate.js';
 
 const key = 'gol.profiles';
 let tab = 0;
@@ -52,8 +53,9 @@ test('a player saved as a senior carries on as an adult with everything they had
   records.push({ ...records[0], id: 'older', tag: 'older-tag', name: 'Moss', ageGroup: '45-64' });
   d.data.set(key, JSON.stringify(records));
   const b = await open();
-  assert.deepEqual(b.list().map(p => p.ageGroup), ['45+', '45+']);
-  assert.deepEqual(d.saved(), records.map(p => ({ ...p, ageGroup: '45+' })), 'only the group changes: names, tags, PINs and scores stay');
+  assert.deepEqual(d.saved(), records, 'nothing is rewritten, so an older release can still open them');
+  assert.deepEqual(b.list().map(({ name, tag, wins }) => [name, tag, wins]), records.map(({ name, tag, wins }) => [name, tag, wins]));
+  assert.ok(b.list().every(isAdult));
   assert.equal(d.saved()[0].id, old.id);
 });
 

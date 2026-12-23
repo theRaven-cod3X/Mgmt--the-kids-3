@@ -3,6 +3,8 @@
 // who gave no age group. A win or a loss also depends on how the board ended. When an AI writer such as
 // ChatGPT is connected on the server (see server/pip.js), its reply is shown instead and these are the fallback.
 // Each line is an English key for t(), so it can be translated like any other sentence.
+import { ageBand } from './gate.js';
+
 /** @typedef {Record<string, string>} LinesByAge an English line for each age group, and `any` */
 /** @type {{ win: { lives: LinesByAge, dies: LinesByAge }, lose: { lives: LinesByAge, dies: LinesByAge }, neutral: LinesByAge }} */
 export const PIP_LINES = {
@@ -56,5 +58,5 @@ export const PIP_LINES = {
  */
 export function pipLine(outcome, alive, ageGroup) {
   const set = outcome === 'neutral' ? PIP_LINES.neutral : PIP_LINES[outcome][alive ? 'lives' : 'dies'];
-  return set[/** @type {string} */ (ageGroup)] || set.any; // no age group: no such key, so the line for anyone
+  return set[ageBand(ageGroup) || ''] || set.any; // no age group: no such key, so the line for anyone
 }
