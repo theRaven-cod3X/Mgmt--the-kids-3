@@ -33,7 +33,9 @@ createServer(async (request, response) => {
 	// Nothing outside build/ is ever read.
 	const body = file.startsWith(build) ? await readFile(file).catch(() => null) : null;
 	if (body === null) {
-		response.writeHead(404, { ...headers, 'content-type': 'text/plain; charset=utf-8' }).end('Not found');
+		// As the live web server will: the build's own not-found page, with the status 404.
+		const page = await readFile(path.join(build, '404.html')).catch(() => 'Not found');
+		response.writeHead(404, { ...headers, 'content-type': typeof page === 'string' ? types['.txt'] : types['.html'] }).end(page);
 		return;
 	}
 	response.writeHead(200, { ...headers, 'content-type': types[path.extname(file)] ?? 'application/octet-stream' }).end(body);

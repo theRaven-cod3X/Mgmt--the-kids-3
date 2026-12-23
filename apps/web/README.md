@@ -35,6 +35,13 @@ code into each page, which that rule stops: the words show, but nothing can be t
 and `npm run build:check` fails if a page carries a script, a style sheet or code in an attribute.
 `npm run dev` does not send the rule: check a new screen with `build` and `preview` before it ships.
 
+## An address with no page
+
+`build/404.html` is the page for an address under a language folder that has nothing behind it: it reads
+the language from the address (`/cs/anything` speaks Czech) and offers the way home. A web server
+must send it with the status 404 for such addresses; `npm run preview` does. It comes from
+`src/routes/+error.svelte`. The release does not copy or serve it yet (see below).
+
 ## Translations (wuchale)
 
 Write the words in English straight in the component. `npm run words` puts each new sentence into
@@ -80,10 +87,10 @@ Each step is its own draft and can be done without the others, except where it s
    seven more) and a test keeps it free of packages, Node and the browser. The files stay in `public/`
    while plain pages load them, and move when the last such page has gone. More parts join as screens
    need them.
-4. **The server in modules:** `server/` stays plain Node with no packages and no build. Its files are
-   grouped by what they do (`accounts/`, `chain/`, `storage/`, `pip/`, `dao/`, `office/`) and
-   `server.js` becomes a short file that joins their routes. The daily records, password hashing,
-   numbered database changes and key ring land in `chain/`, `accounts/` and `storage/`.
+4. **Begun:** the server's files are grouped into modules in `server/modules.json`, a test keeps the
+   groups and the ties between them true, and serving files was moved out of `server.js` into its own
+   part. The files keep their addresses. See `server/README.md` for the ties still to loosen and for
+   moving routes out of `server.js` part by part.
 5. **Screens, one at a time:** each screen of `public/app.js` becomes a route under `[lang]/`, with its
    words, and the old one is removed in the same change. Needs 2 and 3.
 6. **The app (Tauri, Rust):** `src-tauri` moves to `apps/desktop`, and `frontendDist` points at this
@@ -114,6 +121,8 @@ What a screen has to respect:
 - The page may load scripts, styles, pictures and data from its own site only, and carries no code of its own
   (see "Scripts only from the game's own files"). A screen that needs Google sign-in or the bot check needs
   a wider rule in `deploy/Caddyfile` and `deploy/vps-setup.sh` first.
+- `build/404.html` is not copied into `.web` yet. Until `deploy/game-deploy.sh` and `deploy/Caddyfile` send it,
+  an unknown address under a language folder falls through to the plain site's answer.
 - Import pictures and other files from `src/`, so the build puts them in `_app/`. `static/` is not served.
 - All screens are in the shared scripts, so a link from a released screen to an unreleased one would open it.
   Give such a link `data-sveltekit-reload`: the server then answers with the plain page.

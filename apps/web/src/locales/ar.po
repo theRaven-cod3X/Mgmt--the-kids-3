@@ -8,6 +8,7 @@ msgstr ""
 "Plural-Forms: nplurals=6\n"
 "X-Plurals-Order: zero, one, two, few, many, other\n"
 
+#: src/routes/+error.svelte
 #: src/routes/+page.svelte
 #: src/routes/[lang]/+page.svelte
 #: src/routes/[lang]/+page.svelte
@@ -30,3 +31,16 @@ msgstr "اللغة"
 #: src/routes/[lang]/+page.svelte
 msgid "There is always a next generation."
 msgstr "هناك دائمًا جيل جديد."
+
+#: src/routes/+error.svelte
+msgid "Page not found"
+msgstr "الصفحة غير موجودة"
+
+#: src/routes/+error.svelte
+#: src/routes/+error.svelte
+msgid "Home"
+msgstr "الرئيسية"
+
+#: src/routes/+error.svelte
+msgid "Try again"
+msgstr "حاول مجددًا"

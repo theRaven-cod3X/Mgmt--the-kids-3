@@ -8,6 +8,7 @@ msgstr ""
 "Plural-Forms: nplurals=2\n"
 "X-Plurals-Order: one, other\n"
 
+#: src/routes/+error.svelte
 #: src/routes/+page.svelte
 #: src/routes/[lang]/+page.svelte
 #: src/routes/[lang]/+page.svelte
@@ -30,3 +31,16 @@ msgstr "ভাষা"
 #: src/routes/[lang]/+page.svelte
 msgid "There is always a next generation."
 msgstr "পরের প্রজন্ম সবসময়ই আসে।"
+
+#: src/routes/+error.svelte
+msgid "Page not found"
+msgstr "পৃষ্ঠাটি পাওয়া যায়নি"
+
+#: src/routes/+error.svelte
+#: src/routes/+error.svelte
+msgid "Home"
+msgstr "হোম"
+
+#: src/routes/+error.svelte
+msgid "Try again"
+msgstr "আবার চেষ্টা করুন"

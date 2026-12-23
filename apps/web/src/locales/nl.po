@@ -8,6 +8,7 @@ msgstr ""
 "Plural-Forms: nplurals=2\n"
 "X-Plurals-Order: one, other\n"
 
+#: src/routes/+error.svelte
 #: src/routes/+page.svelte
 #: src/routes/[lang]/+page.svelte
 #: src/routes/[lang]/+page.svelte
@@ -30,3 +31,16 @@ msgstr "Taal"
 #: src/routes/[lang]/+page.svelte
 msgid "There is always a next generation."
 msgstr "Er komt altijd een volgende generatie."
+
+#: src/routes/+error.svelte
+msgid "Page not found"
+msgstr "Pagina niet gevonden"
+
+#: src/routes/+error.svelte
+#: src/routes/+error.svelte
+msgid "Home"
+msgstr "Startpagina"
+
+#: src/routes/+error.svelte
+msgid "Try again"
+msgstr "Opnieuw proberen"

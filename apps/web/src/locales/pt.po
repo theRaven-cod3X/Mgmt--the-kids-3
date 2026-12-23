@@ -8,6 +8,7 @@ msgstr ""
 "Plural-Forms: nplurals=3\n"
 "X-Plurals-Order: one, many, other\n"
 
+#: src/routes/+error.svelte
 #: src/routes/+page.svelte
 #: src/routes/[lang]/+page.svelte
 #: src/routes/[lang]/+page.svelte
@@ -30,3 +31,16 @@ msgstr "Língua"
 #: src/routes/[lang]/+page.svelte
 msgid "There is always a next generation."
 msgstr "Há sempre uma nova geração."
+
+#: src/routes/+error.svelte
+msgid "Page not found"
+msgstr "Página não encontrada"
+
+#: src/routes/+error.svelte
+#: src/routes/+error.svelte
+msgid "Home"
+msgstr "Início"
+
+#: src/routes/+error.svelte
+msgid "Try again"
+msgstr "Tentar de novo"

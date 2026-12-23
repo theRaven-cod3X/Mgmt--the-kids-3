@@ -8,6 +8,7 @@ msgstr ""
 "Plural-Forms: nplurals=2\n"
 "X-Plurals-Order: one, other\n"
 
+#: src/routes/+error.svelte
 #: src/routes/+page.svelte
 #: src/routes/[lang]/+page.svelte
 #: src/routes/[lang]/+page.svelte
@@ -30,3 +31,16 @@ msgstr "Dil"
 #: src/routes/[lang]/+page.svelte
 msgid "There is always a next generation."
 msgstr "Her zaman bir sonraki nesil vardır."
+
+#: src/routes/+error.svelte
+msgid "Page not found"
+msgstr "Sayfa bulunamadı"
+
+#: src/routes/+error.svelte
+#: src/routes/+error.svelte
+msgid "Home"
+msgstr "Ana sayfa"
+
+#: src/routes/+error.svelte
+msgid "Try again"
+msgstr "Tekrar dene"

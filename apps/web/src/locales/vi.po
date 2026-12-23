@@ -8,6 +8,7 @@ msgstr ""
 "Plural-Forms: nplurals=1\n"
 "X-Plurals-Order: other\n"
 
+#: src/routes/+error.svelte
 #: src/routes/+page.svelte
 #: src/routes/[lang]/+page.svelte
 #: src/routes/[lang]/+page.svelte
@@ -30,3 +31,16 @@ msgstr "Ngôn ngữ"
 #: src/routes/[lang]/+page.svelte
 msgid "There is always a next generation."
 msgstr "Luôn có một thế hệ tiếp theo."
+
+#: src/routes/+error.svelte
+msgid "Page not found"
+msgstr "Không tìm thấy trang"
+
+#: src/routes/+error.svelte
+#: src/routes/+error.svelte
+msgid "Home"
+msgstr "Trang chủ"
+
+#: src/routes/+error.svelte
+msgid "Try again"
+msgstr "Thử lại"
