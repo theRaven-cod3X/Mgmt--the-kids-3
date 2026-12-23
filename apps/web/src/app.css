@@ -1,10 +1,12 @@
 @import 'tailwindcss';
 
-/* The game's own colours, so new screens match the old ones. */
+/* The game's own colours, copied from public/styles.css (the night look), so new screens match the old ones. */
 @theme {
-	--color-go: #1f8a4c;
-	--color-wait: #d9822b;
-	--color-stop: #7a1f2b;
-	--color-night: #0d1321;
-	--color-snow: #f4f6fb;
+	--color-go: #1f7a45; /* --go-fill */
+	--color-go-edge: #145a32;
+	--color-wait: #ffcc73; /* --busy */
+	--color-stop: #7a1f3d; /* --wine */
+	--color-stop-edge: #4a0e22;
+	--color-night: #131a45;
+	--color-snow: #f4f1ff; /* --ink */
 }

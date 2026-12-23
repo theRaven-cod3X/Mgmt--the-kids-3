@@ -16,7 +16,9 @@ export default defineConfig({
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
 			// Plain files that any web server (or Tauri) can serve: no Node needed to show a page.
-			adapter: adapter({ pages: 'build', assets: 'build', strict: true })
+			adapter: adapter({ pages: 'build', assets: 'build', strict: true }),
+			// Whole addresses (/_app/...), so a page's files are found from any folder and from a separate start file.
+			paths: { relative: false }
 		})
 	]
 });
