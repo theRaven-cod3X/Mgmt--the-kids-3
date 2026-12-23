@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Puts the 108 approved Pip books on the server. Run as root, from a verified checkout of the release that lists them
+# Puts the 294 approved Pip books on the server. Run as root, from a verified checkout of the release that lists them
 # (tools/library/published.json), right after deploy/vps-setup.sh of that release:
 #   cd /root/game-setup && bash deploy/install-books.sh /root/pip-books.zip
 # It fills two folders: the public downloads, and the game's own copies (BOOKS_DIR) of Pip's three English books,
@@ -8,7 +8,7 @@
 # The books that were there before are kept, for a rollback. Nothing has to restart.
 set -euo pipefail
 umask 022
-zip="${1:?Give the zip with the 108 PDFs}"
+zip="${1:?Give the zip with the 294 PDFs}"
 base="${LIBRARY_DIR:-/var/lib/game-library}"
 live="$base/published/books"
 readers="${BOOKS_DIR:-/var/lib/game/books}"

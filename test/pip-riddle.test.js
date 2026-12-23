@@ -15,7 +15,8 @@ test('the whole shelf works without scripts, and what needs one stays hidden unt
     return page.slice(from, page.indexOf('</ul>', from)).match(/class="book[^"]*" href="books\/[^"]+\.pdf"/g);
   };
   for (const id of ['little-books', 'ai-books', 'pet-books']) assert.equal(list(id).length, 34, id);
-  for (const [book, id] of [['little', 'whole-book'], ['ai', 'ai-books'], ['pets', 'pet-books'], ['dreams', 'age-books']]) {
+  for (const book of ['dreams', 'weather', 'map', 'still', 'grown', 'heart']) assert.equal(list('book-' + book).length, 32, book);
+  for (const [book, id] of [['little', 'whole-book'], ['ai', 'ai-books'], ['pets', 'pet-books'], ['dreams', 'book-dreams'], ['heart', 'book-heart']]) {
     assert.ok(page.includes(`href="#${id}" data-book="${book}"`), 'a cover leads to its list without a script');
   }
 });
@@ -35,25 +36,45 @@ test('two short pages from each chapter for young children, none about death', (
   }
 });
 
-test('every age has its own book first, and the pages about death only where a grown-up looks', () => {
+test('the older the reader, the more books, and the pages about death only where a grown-up looks', () => {
   assert.deepEqual([...page.matchAll(/<a href="#age-(\d+)" data-age="\1"/g)].map((m) => m[1]), ['3', '6', '9', '13', '18', '65']);
   const shelf = page.slice(page.indexOf('class="book-trio"'), page.indexOf('</ul>', page.indexOf('class="book-trio"')));
-  const books = [...shelf.matchAll(/data-ages="([\d ]+)"><a href="#[\w-]+" data-book="(\w+)"/g)].map((m) => ({ ages: m[1].split(' '), book: m[2] }));
-  const at = (age) => books.filter((b) => b.ages.includes(age)).map((b) => b.book);
-  assert.deepEqual(at('3'), ['dreams', 'ai']);
-  assert.deepEqual(at('6'), ['weather', 'ai', 'pets']);
-  assert.deepEqual(at('9'), ['map', 'pets']);
-  assert.deepEqual(at('13'), ['still']);
-  assert.deepEqual(at('18'), ['grown', 'little']);
-  assert.deepEqual(at('65'), ['heart', 'little']);
+  const books = [...shelf.matchAll(/data-from="(\d+)"><a href="#[\w-]+" data-book="(\w+)"/g)].map((m) => ({ from: Number(m[1]), book: m[2] })).sort((a, b) => b.from - a.from);
+  const at = (age) => books.filter((b) => b.from <= age).map((b) => b.book);
+  assert.deepEqual(at(3), ['dreams', 'ai']);
+  assert.deepEqual(at(6), ['weather', 'pets', ...at(3)]);
+  assert.deepEqual(at(9), ['map', ...at(6)]);
+  assert.deepEqual(at(13), ['still', ...at(9)]);
+  assert.deepEqual(at(18), ['grown', 'little', ...at(13)]);
+  assert.deepEqual(at(65), ['heart', ...at(18)]);
+});
+
+test('every age book has an edition in each of the 32 languages, with nothing left in English', async () => {
+  const { booksIn, codes, sentences } = await import('../tools/library/age-books/languages.mjs');
+  assert.equal(codes().length, 31);
+  const all = [...sentences().keys()];
+  for (const code of ['en', ...codes()]) {
+    const { books } = booksIn(code);
+    assert.equal(books.length, 6);
+    for (const book of books) assert.ok(page.includes(`href="books/${book.file}"`) && page.includes(`<small>${book.title}</small>`), book.file);
+    if (code === 'en') continue;
+    const { words, numbers } = JSON.parse(readFileSync(new URL(`../tools/library/age-books/words/${code}.json`, import.meta.url), 'utf8'));
+    assert.deepEqual(Object.keys(words).sort(), [...all].sort(), code + ' says what the English books say, no more and no less');
+    for (const [english, said] of Object.entries(words)) {
+      for (const mark of ['{help}', '{child}', '{danger}', '**', 'findahelpline.com']) assert.equal(said.split(mark).length, english.split(mark).length, `${code}: ${english}`);
+      assert.doesNotMatch(said, /[—<>]/, `${code}: ${english}`);
+    }
+    assert.match(numbers.danger, /^[\d۰-۹]{3}( \/ \d{3})?$/, code);
+    assert.match(numbers.child, /^([\d۰-۹][\d۰-۹ -]+|findahelpline\.com)$/, code);
+  }
 });
 
 test('the age books take one road, and the two for young children say nothing about death', async () => {
   const { AGE_BOOKS } = await import('../tools/library/age-books/books.mjs');
   const words = (book, pages = book.pages) => pages.map(({ art, scene, ...said }) => JSON.stringify(said).replace(/<svg.*?<\/svg>/g, '')).join('\n');
-  for (const [i, book] of AGE_BOOKS.entries()) {
+  for (const book of AGE_BOOKS) {
     assert.ok(page.includes(`href="books/${book.file}" data-tip="Download the EN book (PDF, ${book.pages.length + 1} pages)"`), book.file);
-    assert.match(script, new RegExp(`nth-child\\(${i + 1}\\) \\.book', about: '[^']* ${book.pages.length + 1} pages\\.'`), book.key);
+    assert.match(script, new RegExp(`${book.key}: { list: '#book-${book.key} \\.book', about: '[^']* ${book.pages.length + 1} pages\\.'`), book.key);
     const road = book.pages.map((p) => p.part).filter(Boolean);
     assert.deepEqual(road, [...road].sort((a, b) => a - b), 'the parts come in order');
     assert.equal(new Set(road).size, 4);

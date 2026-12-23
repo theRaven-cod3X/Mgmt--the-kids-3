@@ -16,6 +16,7 @@ body.rv.rv .age-pick a:focus-visible { outline: 3px solid var(--ink); outline-of
 .book-english { margin: 4px 0 0; text-align: center; }
 .book-trio a { display: grid; gap: 14px; padding: 8px 8px 12px; color: var(--ink); text-align: center; text-decoration: none; }
 .book-trio b { font-size: .95rem; line-height: 1.2; overflow-wrap: anywhere; }
+.book-trio small { font-size: .85rem; color: var(--soft); margin-block-start: -10px; }
 .book-trio .cover { border-radius: 2px; box-shadow: 0 8px 0 var(--pl-rule); }
 .book-trio a[aria-current] { clip-path: var(--pl-steps); background: var(--pl-raise); }
 .book-trio a[aria-current] b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .22em; text-decoration-color: var(--pl-here); }
@@ -112,11 +113,12 @@ body.rv.rv .play-chapters button:focus-visible, body.rv.rv .play-end .btn:focus-
 .books .book:has(.cover) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-content: start; gap: 8px; padding: 8px 10px 10px; }
 .books .cover { grid-column: 1 / -1; }
 .books .book:has(.cover) span[lang] { font-size: .95rem; overflow-wrap: break-word; min-width: 0; }
+#book-picker { scroll-margin-block: 80px 96px; }
 .more-books { margin-block-start: 1rem; scroll-margin-top: 76px; }
 .more-books > summary { min-height: 48px; padding: .65rem .2rem; font-weight: 700; font-size: 1.15rem; cursor: pointer; }
 .more-books > summary:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; border-radius: 8px; }
 .book.edition small { display: block; font-size: .95rem; font-weight: 400; color: var(--soft); }
-body.rv.rv[data-page="little-books"] :is(.more-books .books, #age-books) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0; }
+body.rv.rv[data-page="little-books"] .more-books .books { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
   .books .book, .book-actions .btn { transition: background-color .15s, transform .15s; }

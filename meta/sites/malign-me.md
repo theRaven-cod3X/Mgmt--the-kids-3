@@ -13,7 +13,7 @@ Children under 13, often with a parent beside them. Pip’s garden offers local 
 | Page | File | What it does |
 | --- | --- | --- |
 | **Pip’s garden** | `playground/kids.html`, `kids.js`, `world.js` | Plant animal seeds, take turns, grow a board and collect stickers. A child can keep a world locally, forget it or save a world file. |
-| **Books** | `playground/pip-books.html` | The proposed same-origin cache serves 108 approved PDFs (three books in 32 languages, in cat and in dog, and six age books in English, grouped by age: 3 to 5, 6 to 8, 9 to 12, 13 to 17, grown-ups and kids at heart) checked against `tools/library/published.json`. Readers contact only the garden. Private drafts stay outside the cache. |
+| **Books** | `playground/pip-books.html` | The proposed same-origin cache serves 294 approved PDFs (three books in 32 languages, in cat and in dog, and six age books in 32 languages; each age sees its own book and those for younger readers: 3 to 5, 6 to 8, 9 to 12, 13 to 17, grown-ups and kids at heart) checked against `tools/library/published.json`. Readers contact only the garden. Private drafts stay outside the cache. |
 | **Pip needs help** | `playground/pip-help.js` | Pip in the corner, landed on Earth. Tapping him lists only Pip's own places: the garden, the idea box, the workshop. Always has *Not now*. |
 | **Community** | `playground/community.html`, `kids-talk.html` | Discuss a prompt away from the screen. The guardian question leads to *opening soon*. |
 | **Navigation** | `playground/navigation.js` | Garden, workshop, kids’ idea box, books, talk corner and shared pages. |
