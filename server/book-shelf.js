@@ -4,6 +4,7 @@ import { constants } from 'node:fs';
 import { open, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { BOOKS, CURRENT_BOOKS, LANGUAGES, bookFingerprints } from '../public/config.js';
+import { PIP_EDITIONS } from './pip-editions.js';
 
 // This comparison is public. It can never act as an invitation for a private title.
 export const PIP_PUZZLE = '6<7';
@@ -85,8 +86,9 @@ async function approvals(root) {
  * Only a catalogue key can name a file. Validate the very bytes sent, even after an earlier unlock.
  * A private approval is pinned when the shelf opens. Withdrawal takes effect without a restart.
  * @param {string | null} folder
+ * @param {{ books?: readonly import('../public/config.js').Book[], editions?: typeof PIP_EDITIONS }} [catalogue] for tests: other fingerprints
  */
-export function createBookShelf(folder) {
+export function createBookShelf(folder, { books = CURRENT_BOOKS, editions = PIP_EDITIONS } = {}) {
   const root = folder && path.isAbsolute(folder) ? path.resolve(folder) : null;
   const approved = root ? realpath(root).then(p => p === root ? approvals(root) : null).catch(() => null) : null;
   // Only metadata for availability checks. Never cache the PDF or a reader's choices.
@@ -96,11 +98,17 @@ export function createBookShelf(folder) {
   /** Quiz releases apply to English alone. New approvals require a restart, withdrawals do not.
    * @param {string} key @param {boolean} quiz @returns {Promise<Map<string, string> | null>} */
   async function permitted(key, quiz) {
-    const book = CURRENT_BOOKS.find((b) => b.key === key);
+    const book = books.find((b) => b.key === key);
     if (!root || !book) return null;
     try {
       if (await realpath(root) !== root) return null;
-      if (!privateTitles.has(key)) return book.sha256 ? new Map([['en', book.sha256]]) : null;
+      if (!privateTitles.has(key)) {
+        if (!book.sha256) return null;
+        // Pip's own books also open in every published language whose approved copy is in the folder.
+        const pins = new Map([['en', book.sha256]]);
+        for (const [language, [, pin]] of Object.entries(editions[key] || {})) pins.set(language, pin);
+        return pins;
+      }
       const initial = await approved;
       const original = initial?.pins.get(key);
       const english = original?.get('en');

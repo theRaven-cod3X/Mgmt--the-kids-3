@@ -36,6 +36,7 @@
 // but the mint transaction publishes it in full. A token or transaction ID links those views.
 import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { PIP_EDITIONS } from './pip-editions.js';
 import { createBookShelf, needsEdition, PIP_BOOKS, PIP_PUZZLE, readerAnswer } from './book-shelf.js';
 import { checksumAddress, siweMessage, verifyEthSignature } from './eth.js';
 import { BRANCH_DEPTH } from './office.js';
@@ -321,7 +322,8 @@ export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, 
       const result = await shelf.read(book.key, known.quiz, language);
       if ('problem' in result) return unavailable(res, book.title, result.problem);
       const { bytes } = result;
-      const filename = language === 'en' ? bookFilename(book.key) : bookFilename(book.key).replace(/\.pdf$/, '-' + language + '.pdf');
+      // A published translation keeps the name it has on the children's shelf.
+      const filename = language === 'en' ? bookFilename(book.key) : PIP_EDITIONS[book.key]?.[language]?.[0] || bookFilename(book.key).replace(/\.pdf$/, '-' + language + '.pdf');
       res.writeHead(200, { 'content-type': 'application/pdf', 'content-length': bytes.length, 'content-disposition': `attachment; filename="${filename}"`,
         ...(language === 'en' ? {} : { 'content-language': language }),
         'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'", 'x-book-title': encodeURIComponent(book.title) });
