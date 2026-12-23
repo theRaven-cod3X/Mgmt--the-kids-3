@@ -132,6 +132,15 @@
  "Choose the clear path.": [
   "crossroads/arcade.js"
  ],
+ "Meteor {0} of {1} is high.": [
+  "crossroads/arcade.js"
+ ],
+ "Meteor {0} of {1} is low.": [
+  "crossroads/arcade.js"
+ ],
+ "{0} of {1} meteor groups passed": [
+  "crossroads/arcade.js"
+ ],
  "Bump!": [
   "crossroads/arcade.js"
  ],

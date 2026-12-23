@@ -249,10 +249,14 @@ button { cursor: pointer; font: inherit; }
 .at-home #house { opacity:1; }
 .at-home :is(#rocket, #tracks, #tool, .pad, .board) { visibility:hidden; }
 .at-home .words :is(.hello, .journey) { display:none; }
+/* The hello stays on one line in every language: a second line would push the list down under a finger on its way. */
+.doorstep { container-type:inline-size; }
 .doorstep .bubble { position:relative; width:fit-content; max-width:100%; margin:0 auto 14px; padding:.5em .95em; border-radius:24px; background:#FFF9E6; color:#131A45; text-shadow:none; }
 .doorstep .bubble::before { content:''; position:absolute; bottom:calc(100% - 1px); left:clamp(22px,18%,84px); width:26px; height:18px; background:inherit; clip-path:polygon(0 100%,100% 100%,18% 0); }
+body.rv.rv #doorstep .bubble { font-size:min(2rem,6.9cqi); line-height:1.3; text-wrap:nowrap; white-space:nowrap; }
 .doorstep-line { margin:0 0 10px; color:var(--soft); font:600 1.05rem/1.25 var(--display); }
 .doorstep .vn-languages { text-align:start; hyphens:none; grid-template-columns:repeat(auto-fill,minmax(min(100%,8.4rem),1fr)); }
+.doorstep .vn-languages bdi { overflow-wrap:normal; }
 @media (max-width:359px) { .doorstep .vn-languages button { padding-inline:9px; gap:7px; font-size:.95rem; } }
 /* On a wide screen Pip stands left of the middle, so his words do too. */
 @media (min-width:64rem) {
@@ -260,6 +264,8 @@ button { cursor: pointer; font: inherit; }
   .doorstep .bubble { margin-left:max(0px, min(23vw, 368px) - 46px - (100vw - min(72rem,100vw - var(--side)*2))/2); }
 }
 @media (min-width:540px) and (max-height:485px) {
+  .doorstep .vn-languages { grid-template-columns:repeat(auto-fill,minmax(min(48%,9.4rem),1fr)); }
+  .doorstep .vn-languages button { padding-inline:10px; gap:8px; }
   .at-home .stage { align-self:start; height:calc(100dvh - 180px); }
   .doorstep .bubble { margin-top:12px; }
   .doorstep .bubble::before { bottom:auto; top:44%; left:-17px; width:18px; height:16px; clip-path:polygon(100% 0,100% 100%,0 80%); }
@@ -380,6 +386,28 @@ body.rv.rv[data-page="io"] .universe a::after { color: var(--pl-quiet); }
   .journey li { gap: .2em; }
   .journey li+li { flex: 1 0 auto; }
   .journey li+li::before { flex: 1 1 0; width: 0; min-width: 0; margin-inline: .3em .1em; }
+}
+/* Four longer words beside the workshop, on a phone on its side. */
+@media (min-width:540px) and (max-height:485px) {
+  .journey { box-sizing:border-box; width:100%; padding-inline:4px; }
+  .journey li { white-space:nowrap; }
+  .journey li+li { flex:1 0 auto; }
+  .journey li+li::before { flex:1 1 0; width:0; min-width:0; }
+}
+/* All four ages in one glance there: the place each one leads to is said at the countdown. */
+@media (min-width:540px) and (max-height:400px) {
+  #crew-panel .ask { font-size:1.05rem; }
+  #crew-panel .path-place { display:none; }
+  #crew-panel #paths { gap:7px; }
+  .crew .tools { margin-bottom:.2rem; }
+}
+/* On a short phone the rocket has told its story by now: the four ages fit above the dock. */
+@media (max-width:480px) and (max-height:656px) {
+  body.rv.rv[data-page="io"] #sky:has(#crew-panel:not([hidden])) .hello { display:none; }
+  body.rv.rv[data-page="io"] #sky:has(#crew-panel:not([hidden])) .words h1 { font-size:1.7rem; }
+  body.rv.rv[data-page="io"] #sky:has(#crew-panel:not([hidden])) { grid-template-rows:auto minmax(104px,1fr) auto auto; }
+  #crew-panel .tools { margin-bottom:.4rem; }
+  #crew-panel #paths { gap:8px; }
 }
 /* The swash under the P needs room above the greeting. */
 @media (min-width: 961px) { body.rv.rv[data-page="io"] .hello { margin-top: 1.3rem; } }

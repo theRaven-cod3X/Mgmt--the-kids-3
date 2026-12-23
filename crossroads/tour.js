@@ -175,7 +175,7 @@ export function openTour(root, scroller, visit) {
       motes.append(mote);
     }
     head.append(heading, make('p', '', text));
-    const stage = make('div', 'tour-play'), toy = make('div', 'tour-toy'), host = make('div', 'tour-host'), words = make('p', '', say), acts = make('div', 'tour-acts');
+    const stage = make('div', 'tour-play'), toy = make('div', 'tour-toy'), host = make('div', 'tour-host'), words = make('p', '', say), acts = make('div', 'tour-acts'), talk = make('div', 'tour-talk');
     words.setAttribute('role', 'status');
     host.innerHTML = pipHead;
     host.append(words);
@@ -185,13 +185,14 @@ export function openTour(root, scroller, visit) {
       way.setAttribute('aria-describedby', heading.id);
       acts.append(way);
     });
-    stage.append(toy, host, acts);
+    stage.append(toy);
+    talk.append(host, acts); // under the toy, or beside it on a phone on its side
     const next = make('button', 'tour-down', screens[i + 1]?.name ?? 'Where next?');
     next.addEventListener('click', () => show(screens[i + 1]?.id ?? 'end'));
-    section.append(land, motes, head, stage, next);
+    section.append(land, motes, head, stage, talk, next);
     // The click is caught on the way down, because some toys draw themselves anew when they are touched.
     stage.addEventListener('click', (event) => {
-      if (event.target instanceof Element && !event.target.closest('.tour-acts, .tour-host, .tour-banner')) hang(id);
+      if (event.target instanceof Element && !event.target.closest('.tour-banner')) hang(id);
     }, { capture: true });
     root.append(section);
     const mark = make('button');
