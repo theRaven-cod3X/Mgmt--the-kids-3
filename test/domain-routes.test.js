@@ -160,22 +160,22 @@ test('age and shop links reach the right final page through real Caddy and Node'
     assert.equal(refused.statusCode, 404, method + ' ' + path);
     assert.equal(refused.headers.location, undefined);
   }
-  for (const age of ['kids', 'teens', 'adults', 'seniors']) {
-    const young = age === 'kids' || age === 'teens', slow = age === 'seniors' ? '?slow=1' : '';
+  // The old seniors names open the adults' pages at their usual size and speed.
+  for (const name of ['kids', 'teens', 'adults', 'seniors']) {
+    const age = name === 'seniors' ? 'adults' : name, young = age !== 'adults';
     const home = age === 'kids' ? 'malign.me' : age === 'teens' ? 'malign.tech' : 'gameoflife.digital';
     for (const shop of [false, true]) {
-      const alias = age + (shop ? '.malign.shop' : '.malign.io');
+      const alias = name + (shop ? '.malign.shop' : '.malign.io');
       const native = shop ? 'shop.' + home : home;
       for (const page of ['map', 'music', 'roadmap', 'heroes', 'muses']) {
         await check(alias, page, 'https://malign.io/' + page + '.html#' + (page === 'map' ? age : 'view-' + age));
       }
-      const raven = (slow ? 'crypto.' : 'raven.') + home;
-      await check(alias, 'raven', 'https://' + raven + '/' + (young && shop ? '#ideas' : ''));
-      await check(alias, 'community', 'https://' + (young ? native : home) + '/community.html' + slow);
-      await check(alias, 'forum', 'https://' + home + '/' + (young ? age + '-talk.html' : 'forum.html' + slow));
-      await check(alias, 'wiki', young ? 'https://malign.io/map.html#' + age : 'https://' + home + '/wiki.html' + slow);
-      await check(alias, 'books', 'https://' + home + '/' + (young ? age === 'kids' ? 'pip-books.html' : '' : 'books.html' + slow));
-      await check(alias, 'shop', 'https://shop.' + home + '/' + (shop ? 'shop.html' : '') + slow);
+      await check(alias, 'raven', 'https://raven.' + home + '/' + (young && shop ? '#ideas' : ''));
+      await check(alias, 'community', 'https://' + (young ? native : home) + '/community.html');
+      await check(alias, 'forum', 'https://' + home + '/' + (young ? age + '-talk.html' : 'forum.html'));
+      await check(alias, 'wiki', young ? 'https://malign.io/map.html#' + age : 'https://' + home + '/wiki.html');
+      await check(alias, 'books', 'https://' + home + '/' + (young ? age === 'kids' ? 'pip-books.html' : '' : 'books.html'));
+      await check(alias, 'shop', 'https://shop.' + home + '/' + (shop ? 'shop.html' : ''));
       const refused = await send(new URL('https://' + alias + '/community.html'), 'POST');
       assert.equal(refused.statusCode, 404);
       assert.equal(refused.headers.location, undefined);
@@ -186,7 +186,7 @@ test('age and shop links reach the right final page through real Caddy and Node'
     await check(entrance, 'forum', 'https://malign.io/community.html');
     await check(entrance, 'wiki', 'https://malign.io/map.html');
   }
-  await check('seniors.gameoflife.digital', 'music', 'https://malign.io/music.html#view-seniors', 'HEAD');
+  await check('seniors.gameoflife.digital', 'music', 'https://malign.io/music.html#view-adults', 'HEAD');
   await check('www.malign.me', 'map', 'https://malign.io/map.html#kids');
   await check('www.malign.tech', 'music', 'https://malign.io/music.html#view-teens');
   await check('www.gameoflife.digital', 'shop', 'https://shop.gameoflife.digital/');
@@ -220,11 +220,11 @@ test('age and shop links reach the right final page through real Caddy and Node'
     await check(host, 'raven', 'https://raven.' + host + '/');
     await check('www.' + host, 'raven', 'https://raven.' + host + '/', 'HEAD');
   }
-  await check('seniors.gameoflife.digital', 'raven', 'https://crypto.gameoflife.digital/');
-  await check('seniors.gameoflife.digital', 'dao', daoPage + '?slow=1');
+  await check('seniors.gameoflife.digital', 'raven', 'https://raven.gameoflife.digital/');
+  await check('seniors.gameoflife.digital', 'dao', daoPage);
   const senior = await send(new URL('https://seniors.gameoflife.digital/?discard=1'));
   assert.equal(senior.statusCode, 302);
-  assert.equal(senior.headers.location, 'https://gameoflife.digital/?slow=1');
+  assert.equal(senior.headers.location, 'https://gameoflife.digital/');
   // An address may start with a language. It is the same file, the short links still work and nothing else opens up.
   for (const [host, folder, home] of [['malign.io', 'crossroads', 'index'], ['malign.me', 'playground', 'kids'], ['malign.tech', 'playground', 'teens'],
     ['malign.shop', 'playground', 'shop'], ['shop.malign.me', 'playground', 'ideas'], ['shop.gameoflife.digital', 'playground', 'catalogue'],
