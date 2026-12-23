@@ -178,3 +178,5 @@ body[data-page="guides"][data-place] .cover { background: none; border: 0; borde
 }
 body[data-page="guides"][data-place] .cover { color: var(--pl-word); }
 body[data-place] article { border: 0; border-radius: 0; clip-path: var(--pl-steps); }
+body[data-place] .sources a:first-child { border: 0; border-radius: 0; clip-path: var(--pl-steps); }
+body[data-place] .sources a:first-child:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }

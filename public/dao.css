@@ -231,7 +231,7 @@ nav.pip-sites > .pip-menu-open.pip-menu-open { min-width: 0 !important; padding:
 }
 @media (prefers-color-scheme: light) {
   :root { color-scheme: light; --ink: #35173F; --muted: #634A62; --panel: #ffffff; --paper: #FFF6E6; --edge: #EBCBA4;
-    --gold: #8a5a00; --green: #1f7a45; --tint: #e4f0db; }
+    --gold: #8a5a00; --green: #17693a; --tint: #e4f0db; }
 }
 :root.slow { font-size: 122%; }
 * { box-sizing: border-box; }
@@ -501,3 +501,11 @@ body[data-page="dao"][data-place] :is(#browse, #neighbors a):focus-visible { out
 /* Four links under every room: two and two on a phone, not three and one. */
 @media (max-width: 720px) { body[data-page="dao"] footer { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem .6rem; } }
 @media (forced-colors: active) { body[data-page="dao"][data-place] main button { clip-path: none; border: 1px solid ButtonText; } }
+/* The cards on the overview, the office's roles, the directory and the little marks are square-cut as well. */
+body[data-page="dao"][data-place] :is(.agenda > a, .tiles > a, #office dl > div, #sites details, #wallet li, .story span, .model-status) { border: 0; border-radius: 0; clip-path: var(--pl-steps); box-shadow: none; }
+body[data-page="dao"][data-place] :is(.agenda > a, .tiles > a) { background: var(--pl-raise); color: var(--pl-word); }
+body[data-page="dao"][data-place] :is(#office dl > div, #sites details, #wallet li) { background: var(--pl-press); color: var(--pl-word); }
+body[data-page="dao"][data-place] .story span { --pl-step: 3px; }
+body[data-page="dao"][data-place] .model-status { background: var(--pl-here); color: var(--pl-deep); }
+body[data-page="dao"][data-place] :is(.agenda > a, .tiles > a, #sites summary):focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+@media (forced-colors: active) { body[data-page="dao"][data-place] :is(.agenda > a, .tiles > a, #office dl > div, #sites details) { clip-path: none; border: 1px solid CanvasText; } }

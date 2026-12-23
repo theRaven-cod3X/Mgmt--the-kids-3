@@ -249,3 +249,13 @@ body[data-place] :is(#cup-home, .wp-nav a, .shelf-navigation > a[href="./"])::be
 body[data-place] :is(#cup-home, .wp-nav a, .shelf-navigation > a[href="./"]):hover { text-decoration: underline; }
 body[data-place] .adult-mast .adult-home { color: var(--pl-word); font: 400 min(5vw, 1.25rem)/1.1 'Berkshire Swash', Nunito, ui-rounded, serif; }
 body[data-place] .adult-mast .adult-home img { width: 36px; height: 36px; }
+/* On a page with a place (lands.css) the switch is cut from the same squares, in the place's own colours. */
+body[data-place] .views :is(summary, .view-trigger) { min-height: 48px; border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-here); color: var(--pl-deep); box-shadow: none; }
+body[data-place] .views-panel { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-ground); color: var(--pl-word); }
+body[data-place] .views-panel p { color: var(--pl-quiet); }
+body[data-place] .views .views-age { border: 0; border-radius: 0; clip-path: var(--pl-steps); box-shadow: none; background: var(--pl-raise); color: var(--pl-word) !important; }
+body[data-place] .views .views-age small { color: var(--pl-quiet); }
+body[data-place] .views .views-age[aria-current="page"], body[data-place] .views .views-age[aria-current="page"] small { color: var(--pl-deep) !important; }
+body[data-place] .views .views-age[aria-current="page"] { background: var(--pl-here); }
+body[data-place] .views :is(summary, .view-trigger, .views-age):focus-visible { outline: 3px solid currentColor; outline-offset: -7px; }
+@media (forced-colors: active) { body[data-place] .views :is(summary, .view-trigger, .views-panel, .views-age) { clip-path: none; border: 2px solid CanvasText; } }

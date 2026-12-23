@@ -348,3 +348,15 @@ body[data-page="chamber"][data-place] .hero-copy h1 { max-width: none; width: 10
   body[data-page="chamber"][data-place] .hero-copy { text-align: center; }
   body[data-page="chamber"][data-place] .hero-copy > :is(.muted, .row, small) { margin-inline: auto; justify-content: center; }
 }
+/* Panels, notices, choices and marks are cut in the place's steps, without a drawn edge, and the site's name has its own letters. */
+body[data-page="chamber"][data-place] :is(.panel, #notice:not(:empty), .pill, .seal) { border: 0; border-radius: 0; clip-path: var(--pl-steps); box-shadow: none; }
+body[data-page="chamber"][data-place] :is(.panel, #notice:not(:empty)) { background: var(--pl-raise); }
+body[data-page="chamber"][data-place] .pill { --pl-step: 3px; background: var(--pl-press); }
+body[data-page="chamber"][data-place] select { border: 0; border-radius: 0; background: var(--pl-raise); color: var(--pl-word); }
+body[data-page="chamber"][data-place] .brand { font: 400 1.2rem/1.2 var(--title); letter-spacing: 0; }
+body[data-page="chamber"][data-place] .brand span { font: 700 .8rem/1.7 Nunito, ui-rounded, system-ui, sans-serif; letter-spacing: .1em; }
+body[data-page="chamber"][data-place] summary:focus-visible { outline: 3px solid currentColor; outline-offset: -4px; }
+@media (forced-colors: active) { body[data-page="chamber"][data-place] :is(.panel, #notice:not(:empty), .pill) { clip-path: none; border: 1px solid CanvasText; } }
+body[data-page="chamber"][data-place] .panel select { background: var(--pl-press); }
+body[data-page="chamber"][data-place] dialog { border: 0; border-radius: 0; background: var(--pl-raise); }
+@media (min-width: 45.01rem) and (min-height: 30.01rem) { body[data-page="chamber"][data-place] dialog { clip-path: var(--pl-steps); } }

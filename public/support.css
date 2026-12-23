@@ -214,3 +214,16 @@ body[data-place] #cup-door .cup-eyebrow { color: color-mix(in srgb, var(--pl-hue
 body[data-place] #cup-door #cup-age { margin: 20px auto 16px; color: var(--pl-quiet); }
 body[data-place] #cup-door .cup-pip { display: block; width: min(56%, 230px); height: auto; margin: 26px auto 0; }
 #cup-community { font-size: min(1em, 4.6vw); }
+/* ---------- The coffee stop in the place's own colours and steps (Pip's lands, lands.css) ----------
+   The picture at the top stays a sunny card in every look. */
+body[data-place] .cup-room :is(.cup-cover, .cup-bean, .cup-panels > section, .cup-cost-card, .pool-status, .pool-limits > div, .gift-options, .cup-methods section, .ask-shelf) { border: 0; border-radius: 0; clip-path: var(--pl-steps); box-shadow: none; }
+body[data-place] .cup-cover::after { content: none; }
+body[data-place] .cup-room :is(.cup-bean, .cup-panels > section, .cup-cost-card) { background: var(--pl-raise); color: var(--pl-word); }
+body[data-place] .cup-room .cup-bean:hover { background: color-mix(in srgb, var(--pl-raise) 82%, var(--pl-hue)); }
+body[data-place] .cup-room :is(.pool-status, .pool-limits > div, .gift-options, .cup-methods section, .ask-shelf) { background: var(--pl-press); color: var(--pl-word); }
+body[data-place] .cup-room button:not(.cup-bean) { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-press); color: var(--pl-word); }
+body[data-place] .cup-room .cup-methods button:not(.cup-bean) { background: var(--pl-raise); }
+body[data-place] .cup-room :is(.cup-cost-card, .gift-options) > summary::after { border: 0; border-radius: 0; clip-path: var(--pl-steps); --pl-step: 3px; background: var(--pl-here); color: var(--pl-deep); }
+body[data-place] .cup-nav select { border: 0; border-radius: 0; background: var(--pl-raise); color: var(--pl-word); }
+body[data-place] .cup-room :is(button, a.cup-bean, summary):focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+@media (forced-colors: active) { body[data-place] .cup-room :is(.cup-bean, .cup-panels > section, .cup-cost-card, button:not(.cup-bean)) { clip-path: none; border: 2px solid CanvasText; } }
