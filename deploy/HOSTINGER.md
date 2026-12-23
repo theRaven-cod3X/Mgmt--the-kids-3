@@ -667,8 +667,9 @@ signatures and the Charter's delay before running release tests. Check the live 
 While the timer is paused, a release is four steps, run one at a time as root. Put the full 40-character
 commit ID of `main` in step 2 and check that the same ID appears in step 4. Step 3 rewrites Caddy and the
 installed tools as well, so new files (fonts, scripts) are served; `game-deploy` alone would not do that.
-`RUN_TESTS=0` is set because the wiki stand-in of `test/domain-routes.test.js` fails only on this server; every commit
-is tested in CI before it reaches `main`.
+`RUN_TESTS=0` was set because `test/domain-routes.test.js` failed on this server: newer versions of Caddy send the wiki's front page to PHP even when `index.php` is missing, and the test had no PHP. The test now
+brings its own stand-in. Leave the setting until the tests have passed on the server once; until then every commit is
+tested on a development machine before it reaches `main`.
 
 ```
 mv /root/game-setup /root/game-setup.old-$(date -u +%Y%m%dT%H%M%SZ) && echo moved
@@ -694,17 +695,19 @@ visitors get; with none on the list a release works exactly as before. With one 
 
 1. copies `apps/web` and what it needs to a work directory of the user `nobody`;
 2. downloads the packages of `package-lock.json` from registry.npmjs.org, checked by checksum, with no install scripts;
-3. builds and checks the screens, still as `nobody`, at most 5 minutes for each step;
+3. builds and checks the screens, still as `nobody`; steps 2 and 3 together may take 10 minutes;
 4. keeps only plain files, and of those only the listed screens and their shared scripts, in `.web` inside the release.
 
 Caddy looks in `/opt/game/current/.web` first, on gameoflife.digital only. No file there: the plain page answers,
 as today. So `game-deploy --rollback` takes the new screens back together with everything else.
+Pages that were open during the switch still get their scripts, from the release before.
 
 Run `deploy/vps-setup.sh` once before the first screen is listed: it installs this `game-deploy`, npm and the
 Caddy rules. An older `game-deploy` ignores the list. The download needs about 200 MB of free disk, given back afterwards.
 
-If the packages cannot be downloaded, nothing changes and the next run tries again. If the build fails, the commit
-goes on hold. The output is in `/var/lib/game-deploy/last-web-build.log`.
+Until the finished release is switched on, the live site is untouched, also when the run is cut off half way.
+If the packages cannot be downloaded, or this server runs out of disk space or memory, the next run tries again.
+If the build itself fails or takes too long, the commit goes on hold. The output is in `/var/lib/game-deploy/last-web-build.log`.
 
 ### When a commit does not go live
 

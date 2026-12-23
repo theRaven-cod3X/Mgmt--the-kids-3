@@ -753,14 +753,31 @@ $names {
 			try_files {path}/index.html
 		}
 	}
+	# A page opened before a release may still ask for a script of that release. Their names never repeat.
+	@web_before {
+		path /_app/immutable/*
+		not file {
+			root /opt/game/current/.web
+			try_files {path}
+		}
+		file {
+			root /opt/game/previous/.web
+			try_files {path}
+		}
+	}
+	vars web_root /opt/game/current/.web
 	vars @web_page web_screen yes
 	vars @web_file web_screen yes
 	vars @web_bare web_screen yes
+	vars @web_before {
+		web_screen yes
+		web_root /opt/game/previous/.web
+	}
+	@web_screen vars web_screen yes
 	redir @web_bare {path}/ 302
 	import languages
-	@web_screen vars web_screen yes
 	handle @web_screen {
-		root * /opt/game/current/.web
+		root * {vars.web_root}
 		# The same protection as the plain pages get from server/server.js. Each page names its own inline script by
 		# checksum in a second policy (apps/web/vite.config.ts), and a browser obeys both.
 		header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"

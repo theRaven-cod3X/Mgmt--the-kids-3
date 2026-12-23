@@ -6,6 +6,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer as listener, request } from 'node:http';
+import { createServer as socket } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
@@ -25,15 +26,48 @@ async function port(server) {
   return server.address().port;
 }
 
+// Stands in for PHP: it speaks just enough FastCGI to answer every request with the script Caddy chose and the
+// address the visitor asked for. So the wiki's rules are tried whole, with no PHP and no MediaWiki installed.
+const php = () => socket((stream) => {
+  let kept = Buffer.alloc(0), params = Buffer.alloc(0);
+  const record = (/** @type {number} */ type, /** @type {Buffer} */ id, /** @type {Buffer} */ body) =>
+    Buffer.concat([Buffer.from([1, type, id[0], id[1], body.length >> 8, body.length & 255, 0, 0]), body]);
+  stream.on('error', () => {});
+  stream.on('data', (chunk) => {
+    kept = Buffer.concat([kept, chunk]);
+    while (kept.length >= 8) {
+      const [size, padding] = [kept.readUInt16BE(4), kept[6]];
+      if (kept.length < 8 + size + padding) return;
+      const type = kept[1], id = kept.subarray(2, 4), body = kept.subarray(8, 8 + size);
+      kept = kept.subarray(8 + size + padding);
+      if (type === 4) params = Buffer.concat([params, body]);
+      if (type !== 5 || size) continue;
+      /** @type {Record<string, string>} */
+      const env = {};
+      for (let at = 0; at < params.length;) {
+        const [name, value] = [0, 0].map(() => params[at] < 128 ? params[at++] : (at += 4, params.readUInt32BE(at - 4) & 0x7fffffff));
+        env[params.toString('utf8', at, at + name)] = params.toString('utf8', at + name, at + name + value);
+        at += name + value;
+      }
+      stream.end(Buffer.concat([record(6, id, Buffer.from('Content-Type: text/html\r\n\r\nPHP ' + env.SCRIPT_NAME + ' for ' + env.REQUEST_URI)),
+        record(6, id, Buffer.alloc(0)), record(3, id, Buffer.alloc(8))]));
+    }
+  });
+});
+
 test('age and shop links reach the right final page through real Caddy and Node', {
   skip: !available && 'needs Caddy, Python and Bash', timeout: 30000,
 }, async t => {
   const temp = mkdtempSync(join(tmpdir(), 'pip-routes-'));
   const game = createServer({ dbPath: ':memory:', pipWriter: null });
   let proxy;
+  const wiki = php();
+  wiki.listen(join(temp, 'php.sock'));
+  await once(wiki, 'listening');
   t.after(async () => {
     if (proxy && proxy.exitCode === null && proxy.kill()) await once(proxy, 'close');
     game.close();
+    wiki.close();
     rmSync(temp, { recursive: true, force: true });
   });
   const plan = run('python3', ['deploy/setup.py', '--dry-run', '--config', 'deploy/hosting.json']);
@@ -56,7 +90,7 @@ test('age and shop links reach the right final page through real Caddy and Node'
   let edge;
   // Only test the stock community redirects. No installation, PHP, Docker or live service.
   mkdirSync(join(temp,'current'));
-  writeFileSync(join(temp,'current','index.html'), '<title>Wiki test</title>');
+  for (const file of ['index.php', 'load.php', 'other.php', 'LocalSettings.php', 'logo.svg']) writeFileSync(join(temp, 'current', file), 'source of ' + file);
   // Two released screens of the new build. The front page (/en/) is not released, so it stays the plain one.
   const web = { 'en/trial/index.html': '<title>New</title>', 'de/trial/index.html': '<title>Neu</title>', 'cat/trial/index.html': '<title>Meow</title>',
     '_app/immutable/start.js': 'export {};', '_app/version.json': '{}' };
@@ -64,14 +98,18 @@ test('age and shop links reach the right final page through real Caddy and Node'
     mkdirSync(join(temp, 'web', name, '..'), { recursive: true });
     writeFileSync(join(temp, 'web', name), body);
   }
+  for (const [name, body] of [['_app/immutable/old.js', 'old'], ['_app/immutable/start.js', 'not this one'], ['en/gone/index.html', 'old page']]) {
+    mkdirSync(join(temp, 'web-before', name, '..'), { recursive: true });
+    writeFileSync(join(temp, 'web-before', name), body);
+  }
   const community = run('bash', ['-c', [
     'source deploy/community-setup.sh',
     'render_forum_caddy forum.gameoflife.digital "$1" 1',
-    'render_wiki_caddy wiki.gameoflife.digital "$2" "$2/no-socket" 1'
+    'render_wiki_caddy wiki.gameoflife.digital "$2" "$2/php.sock" 1'
   ].join('; '), 'community', String(game.address().port), temp]);
   assert.equal(community.status,0,community.stderr);
   const config = () => generated.stdout.replace('\n{\n', '\n{\n\tadmin off\n\tauto_https off\n')
-    .replace('import /etc/caddy/community.d/*.caddy', community.stdout).replaceAll('/opt/game/current/.web', join(temp, 'web')).replaceAll('/opt/game/current', root)
+    .replace('import /etc/caddy/community.d/*.caddy', community.stdout).replaceAll('/opt/game/current/.web', join(temp, 'web')).replaceAll('/opt/game/previous/.web', join(temp, 'web-before')).replaceAll('/opt/game/current', root)
     .replaceAll('/var/lib/game-library/published', temp)
     .replace(/^([a-z0-9., -]+) \{$/gm, (_, names) =>
       names.split(', ').map(name => 'http://' + name + ':' + edge).join(', ') + ' {\n\tbind 127.0.0.1');
@@ -262,6 +300,11 @@ test('age and shop links reach the right final page through real Caddy and Node'
       }
       assert.match(file.headers['content-security-policy'], /^default-src 'self'; .*object-src 'none'; .*frame-ancestors 'none'$/);
     }
+    // A script of the release before is still there for pages that are open. Its pages are not.
+    const old = await send(new URL('https://' + host + '/_app/immutable/old.js'));
+    assert.equal(old.body.toString(), 'old');
+    assert.equal(old.headers['cache-control'], 'public, max-age=31536000, immutable');
+    assert.equal((await send(new URL('https://' + host + '/en/gone/'))).statusCode, 404);
     for (const bare of ['/en/trial', '/cat/trial']) {
       const slash = await send(new URL('https://' + host + bare));
       assert.equal(slash.statusCode, 302, bare);
@@ -292,6 +335,18 @@ test('age and shop links reach the right final page through real Caddy and Node'
     assert.equal(other.statusCode,200,host);
     assert.equal(other.headers['referrer-policy'],'strict-origin-when-cross-origin',host);
     assert.equal(res.headers['set-cookie'],undefined);
+  }
+  // The wiki: MediaWiki's own entry points go to PHP, every page through index.php, and nothing private is shown.
+  for (const [path, script] of [['', '/index.php'], ['index.php?title=Main_Page', '/index.php'], ['wiki/Main_Page', '/index.php'], ['load.php?modules=site', '/load.php']]) {
+    const page = await send(new URL('https://wiki.gameoflife.digital/' + path));
+    assert.equal(page.statusCode, 200, path);
+    assert.equal(page.body.toString(), 'PHP ' + script + ' for /' + path, path);
+  }
+  assert.equal((await send(new URL('https://wiki.gameoflife.digital/logo.svg'))).body.toString(), 'source of logo.svg');
+  for (const path of ['LocalSettings.php', 'other.php', 'data/life.sqlite', 'cache/x', 'includes/x.php', '.env', 'mw-config/index.php']) {
+    const refused = await send(new URL('https://wiki.gameoflife.digital/' + path));
+    assert.equal(refused.statusCode, 404, path);
+    assert.equal(refused.body.length, 0, path);
   }
   let files = 0;
   for (const {key, host} of sites) {

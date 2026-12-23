@@ -67,7 +67,13 @@ case "$*" in
     echo "start" > build/_app/immutable/start.js
     while read -r page; do mkdir -p "build$page"; echo "new $page" > "build\${page}index.html"; done < pages.txt
     [ "$mood" != link ] || ln -s index.html build/en/games/copy.html ;;
-  "run build:check") [ "$mood" != broken ] ;;
+  "run build:check")
+    case "$mood" in
+      broken) exit 1 ;;
+      full) echo "Error: ENOSPC: no space left on device, write" >&2; exit 1 ;;
+      killed) kill -9 $$ ;;
+      slow) echo $$ > "\${PWD%/files/*}/files/.home/slow"; sleep 60 ;;
+    esac ;;
   *) echo "fake npm: unexpected call: $*" >&2; exit 1 ;;
 esac
 `;
@@ -579,15 +585,20 @@ test('the fake game is fine', () => {
   });
 
   // The new screens (apps/web). The work directory is named after the commit, so nothing of it may stay behind.
-  const web = (name, { screens = '', mood = 'well', ...rest } = {}) => {
+  const web = (name, { screens = '', mood = 'well', serverMood = 'well', ...rest } = {}) => {
     mkdirSync(path.join(origin, 'apps', 'web'), { recursive: true });
     for (const folder of ['packages', 'public', 'deploy']) mkdirSync(path.join(origin, folder), { recursive: true });
     writeFileSync(path.join(origin, 'packages', 'rules.js'), '');
     writeFileSync(path.join(origin, 'public', 'page.js'), '');
     writeFileSync(path.join(origin, 'apps', 'web', 'mood.txt'), mood + '\n');
-    writeFileSync(path.join(origin, 'apps', 'web', 'pages.txt'), '/en/\n/cs/\n/en/games/\n/cs/games/\n/en/games/stars/\n/cs/games/stars/\n/en/half/\n');
+    // A picture folder in the build is not a language: the word lists say which languages there are.
+    const words = path.join(origin, 'apps', 'web', 'src', 'locales');
+    mkdirSync(words, { recursive: true });
+    for (const lang of ['en', 'cs']) writeFileSync(path.join(words, lang + '.po'), '');
+    writeFileSync(path.join(origin, 'apps', 'web', 'package-lock.json'), '{}');
+    writeFileSync(path.join(origin, 'apps', 'web', 'pages.txt'), '/icons/\n/en/\n/cs/\n/en/games/\n/cs/games/\n/en/games/stars/\n/cs/games/stars/\n/en/half/\n');
     writeFileSync(path.join(origin, 'deploy', 'web-screens.txt'), '# the list\n' + screens);
-    return commit(name, rest);
+    return commit(name, { mood: serverMood, ...rest });
   };
   const served = (sha) => readdirSync(path.join(root, 'releases', sha, '.web'), { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile()).map((entry) => path.relative(path.join(root, 'releases', sha, '.web'), path.join(entry.parentPath, entry.name))).sort();
@@ -657,9 +668,56 @@ test('the fake game is fine', () => {
     assert.match(bare.out, /npm .* does not run on this server/);
     assert.equal(held().includes(away), false);
     assert.equal(await serving(), live);
+    // Nor is it held when this server ran out of space, or stopped the build itself (no memory left).
+    for (const [mood, why] of [['full', /ran out of disk space/], ['killed', /stopped from outside/]]) {
+      const sha = web('web-' + mood, { screens: '/games/\n', mood });
+      const stopped = deploy();
+      assert.equal(stopped.code, 1, stopped.out);
+      assert.match(stopped.out, why);
+      assert.equal(held().includes(sha), false, mood);
+      assert.equal(await serving(), live);
+      assert.deepEqual(leftovers(), []);
+    }
     const back = web('web-back', { screens: '/games/\n' });
     assert.equal(deploy().code, 0);
     assert.equal(await serving(), back);
+  });
+
+  test('new screens: a build that is cut off leaves nothing behind, and one that never ends is held', async () => {
+    const live = await serving();
+    const slow = web('web-slow', { screens: '/games/\n', mood: 'slow' });
+    const run = spawn('bash', [fixture], { env, stdio: 'ignore', detached: true });
+    const ended = new Promise((resolve) => run.on('close', resolve));
+    const mark = path.join(root, 'releases', '.build-web-' + slow, 'files', '.home', 'slow');
+    for (let i = 0; !existsSync(mark) && i < 600; i++) await new Promise((resolve) => setTimeout(resolve, 100));
+    const builder = Number(readFileSync(mark, 'utf8'));
+    process.kill(-run.pid, 'SIGTERM');
+    await ended;
+    // The outer script ends at once. The one that holds the lock cleans up: wait for it.
+    for (let i = 0; leftovers().length && i < 200; i++) await new Promise((resolve) => setTimeout(resolve, 100));
+    assert.deepEqual(leftovers(), []);
+    assert.throws(() => process.kill(builder, 0), 'the build was stopped too');
+    assert.equal(held().includes(slow), false);
+    assert.equal(await serving(), live);
+    const late = deploy([], { WEB_TIMEOUT: '3' });
+    assert.equal(late.code, 1, late.out);
+    assert.match(late.out, /did not finish in 3 seconds/);
+    assert.ok(held().includes(slow));
+    assert.equal(await serving(), live);
+    assert.deepEqual(leftovers(), []);
+  });
+
+  test('new screens: a release that does not answer takes its screens away again', async () => {
+    const live = await serving();
+    const before = served(live);
+    const crash = web('web-crash', { screens: '/\n/games/\n', serverMood: 'crash' });
+    const done = deploy([], { HEALTH_SECONDS: '5' });
+    assert.equal(done.code, 1, done.out);
+    assert.match(done.out, /The new screens are built[^]*Back on/);
+    assert.equal(await serving(), live);
+    assert.deepEqual(served(live), before);
+    assert.equal(existsSync(path.join(root, 'releases', crash)), false);
+    assert.ok(held().includes(crash));
   });
 });
 
@@ -841,7 +899,7 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
     assert.match(all.stdout.slice(all.stdout.indexOf('malign.shop, www.malign.shop {')), /rewrite @home \/shop\.html/);
     assert.match(all.stdout.slice(all.stdout.indexOf('malign.io {')), /connect-src 'none'/);
     // without CROSSROADS only the game's own new screens are plain files
-    assert.deepEqual(helper('render_caddyfile "play.example" 9000').stdout.match(/^\s*root \* .*/gm), ['\t\troot * /opt/game/current/.web']);
+    assert.deepEqual(helper('render_caddyfile "play.example" 9000').stdout.match(/^\s*root \* .*/gm), ['\t\troot * {vars.web_root}']);
   });
 
   test('each playground host serves only its own pages and assets, including direct requests', () => {
