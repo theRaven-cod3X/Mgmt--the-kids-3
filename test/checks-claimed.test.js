@@ -3,10 +3,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 
 const read = (/** @type {string} */ file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
-const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: new URL('..', import.meta.url), encoding: 'utf8' }).split('\0');
+// On the server the tests run in a release: the committed files with no .git, so what is there is what was committed.
+const tracked = existsSync(new URL('../.git', import.meta.url))
+  ? execFileSync('git', ['ls-files', '-z'], { cwd: new URL('..', import.meta.url), encoding: 'utf8' }).split('\0')
+  : readdirSync(new URL('..', import.meta.url), { recursive: true, encoding: 'utf8' });
 const contracts = read('.github/workflows/contracts.yml');
 const tests = read('.github/workflows/test.yml');
 
