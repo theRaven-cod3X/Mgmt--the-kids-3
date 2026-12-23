@@ -8,6 +8,7 @@ msgstr ""
 "Plural-Forms: nplurals=2\n"
 "X-Plurals-Order: one, other\n"
 
+#: src/routes/+error.svelte
 #: src/routes/+page.svelte
 #: src/routes/[lang]/+page.svelte
 #: src/routes/[lang]/+page.svelte
@@ -30,3 +31,16 @@ msgstr "Wika"
 #: src/routes/[lang]/+page.svelte
 msgid "There is always a next generation."
 msgstr "Laging may susunod na henerasyon."
+
+#: src/routes/+error.svelte
+msgid "Page not found"
+msgstr "Hindi nakita ang pahina"
+
+#: src/routes/+error.svelte
+#: src/routes/+error.svelte
+msgid "Home"
+msgstr "Unang pahina"
+
+#: src/routes/+error.svelte
+msgid "Try again"
+msgstr "Subukang muli"

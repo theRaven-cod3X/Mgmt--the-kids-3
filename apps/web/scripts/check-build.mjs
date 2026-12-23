@@ -36,6 +36,11 @@ for (const code of locales) {
 	}
 }
 
+// The page for an address with nothing behind it follows the same rule.
+const lost = await readFile(new URL('404.html', build), 'utf8').catch(() => null);
+if (lost === null) problems.push('404.html: the not-found page was not written');
+else if (/<script(?![^>]*\bsrc=)[^>]*>/.test(lost) || /<style[\s>]/.test(lost)) problems.push('404.html: the page carries code of its own');
+
 for (const problem of problems) console.error(problem);
 console.log(`${locales.length} languages checked, ${problems.length} problems.`);
 if (problems.length) process.exit(1);

@@ -1,0 +1,182 @@
+{
+  "about": "Which module each file of server/ belongs to, and which other modules a module may import. test/server-modules.test.js keeps this true. See server/README.md.",
+  "modules": {
+    "http": {
+      "about": "Answering requests: the routes, the game's files, which site a request belongs to",
+      "files": [
+        "server.js",
+        "static-files.js",
+        "adult-origin.js",
+        "adult-access.js",
+        "app-link.js",
+        "data-map.js"
+      ],
+      "uses": [
+        "accounts",
+        "books",
+        "chain",
+        "dao",
+        "office",
+        "pip",
+        "storage"
+      ]
+    },
+    "accounts": {
+      "about": "Who a player is: sign-in, sessions, keys for secrets, erasing and exporting an account",
+      "files": [
+        "auth.js",
+        "sign-in.js",
+        "keys.js",
+        "oidc.js",
+        "firebase-access.js",
+        "firebase-auth.js",
+        "forum-erase.js",
+        "account-export.js",
+        "device-summary.js",
+        "gaming-profile.js",
+        "invite-api.js",
+        "nickname.js"
+      ],
+      "uses": [
+        "chain",
+        "dao",
+        "office",
+        "pip",
+        "storage",
+        "worlds"
+      ]
+    },
+    "storage": {
+      "about": "Where records are kept: SQLite, Firestore, numbered database changes, pages of stored games",
+      "files": [
+        "game-pages.js",
+        "gallery-cursor.js",
+        "storage/changes.js",
+        "storage/firestore.js",
+        "storage/index.js",
+        "storage/sqlite.js",
+        "firestore-rest.js"
+      ],
+      "uses": [
+        "accounts",
+        "dao",
+        "worlds"
+      ]
+    },
+    "worlds": {
+      "about": "A world's file format, measured facts and preview",
+      "files": [
+        "world-format.js",
+        "world-measurements.js",
+        "world-preview.js"
+      ],
+      "uses": [
+        "dao"
+      ]
+    },
+    "chain": {
+      "about": "Daily records on a chain, the practice chain, wallets and signatures, the life chain and its computing",
+      "files": [
+        "chain.js",
+        "practice-chain.js",
+        "eth.js",
+        "wallets.js",
+        "cosmos/client.js",
+        "cosmos/keys.js",
+        "cosmos/proto.js",
+        "cosmos/tx.js",
+        "life-chain/audit.js",
+        "life-chain/grants.js",
+        "life-chain/mining.js",
+        "life-chain/node.js",
+        "life-chain/presence.js",
+        "life-chain/protocol.js",
+        "life-chain/staking.js",
+        "life-chain/world.js",
+        "compute/committee.js",
+        "compute/faq.js",
+        "compute/gpu.js",
+        "compute/ledger.js",
+        "compute/ollama.js",
+        "compute/rewards.js",
+        "compute/training.js"
+      ],
+      "uses": [
+        "dao"
+      ]
+    },
+    "dao": {
+      "about": "Membership, proofs and ledgers, ballots, the Chamber",
+      "files": [
+        "dao.js",
+        "dao-membership.js",
+        "dao-contracts.js",
+        "ballot-admin.js",
+        "ballot-api.js",
+        "ballot-audit.js",
+        "ballot-journal.js",
+        "chamber.js",
+        "chamber-election.js",
+        "pilot-overview.js"
+      ],
+      "uses": [
+        "accounts"
+      ]
+    },
+    "pip": {
+      "about": "Pip's voice: ChatGPT calls and their checks, the library, questions for children, the forum's other voice",
+      "files": [
+        "pip.js",
+        "pip-access.js",
+        "pip-child.js",
+        "pip-credits.js",
+        "pip-grant.js",
+        "pip-handbook.js",
+        "pip-library.js",
+        "pip-persona.js",
+        "openai.js",
+        "other-voice.js",
+        "shared-questions.js",
+        "guardian.js"
+      ],
+      "uses": [
+        "accounts",
+        "dao",
+        "office",
+        "storage"
+      ]
+    },
+    "office": {
+      "about": "The back office: the purse for ChatGPT, costs, roles, totals",
+      "files": [
+        "office.js",
+        "office-api.js",
+        "analytics.js",
+        "running-costs.js",
+        "love-pool.js",
+        "project-transfer.js"
+      ],
+      "uses": [
+        "books",
+        "chain",
+        "dao",
+        "pip",
+        "storage"
+      ]
+    },
+    "books": {
+      "about": "The book catalogue, shelves, reviews and book NFTs",
+      "files": [
+        "book-chain.js",
+        "book-nfts.js",
+        "book-reviews.js",
+        "book-shelf.js",
+        "pip-editions.js"
+      ],
+      "uses": [
+        "chain",
+        "office"
+      ]
+    }
+  }
+}

@@ -5,9 +5,8 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2\n"
-"X-Plurals-Order: one, other\n"
 
+#: src/routes/+error.svelte
 #: src/routes/+page.svelte
 #: src/routes/[lang]/+page.svelte
 #: src/routes/[lang]/+page.svelte
@@ -30,3 +29,16 @@ msgstr "Language"
 #: src/routes/[lang]/+page.svelte
 msgid "There is always a next generation."
 msgstr "There is always a next generation."
+
+#: src/routes/+error.svelte
+msgid "Page not found"
+msgstr "Page not found"
+
+#: src/routes/+error.svelte
+#: src/routes/+error.svelte
+msgid "Home"
+msgstr "Home"
+
+#: src/routes/+error.svelte
+msgid "Try again"
+msgstr "Try again"

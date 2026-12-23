@@ -8,6 +8,7 @@ msgstr ""
 "Plural-Forms: nplurals=2\n"
 "X-Plurals-Order: one, other\n"
 
+#: src/routes/+error.svelte
 #: src/routes/+page.svelte
 #: src/routes/[lang]/+page.svelte
 #: src/routes/[lang]/+page.svelte
@@ -30,3 +31,16 @@ msgstr "Nyelv"
 #: src/routes/[lang]/+page.svelte
 msgid "There is always a next generation."
 msgstr "Mindig jön egy újabb nemzedék."
+
+#: src/routes/+error.svelte
+msgid "Page not found"
+msgstr "Az oldal nem található"
+
+#: src/routes/+error.svelte
+#: src/routes/+error.svelte
+msgid "Home"
+msgstr "Kezdőlap"
+
+#: src/routes/+error.svelte
+msgid "Try again"
+msgstr "Újra"

@@ -8,6 +8,7 @@ msgstr ""
 "Plural-Forms: nplurals=4\n"
 "X-Plurals-Order: one, few, many, other\n"
 
+#: src/routes/+error.svelte
 #: src/routes/+page.svelte
 #: src/routes/[lang]/+page.svelte
 #: src/routes/[lang]/+page.svelte
@@ -30,3 +31,16 @@ msgstr "Мова"
 #: src/routes/[lang]/+page.svelte
 msgid "There is always a next generation."
 msgstr "Завжди буде наступне покоління."
+
+#: src/routes/+error.svelte
+msgid "Page not found"
+msgstr "Сторінку не знайдено"
+
+#: src/routes/+error.svelte
+#: src/routes/+error.svelte
+msgid "Home"
+msgstr "На головну"
+
+#: src/routes/+error.svelte
+msgid "Try again"
+msgstr "Спробувати ще"

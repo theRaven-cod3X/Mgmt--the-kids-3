@@ -8,6 +8,7 @@ msgstr ""
 "Plural-Forms: nplurals=1\n"
 "X-Plurals-Order: other\n"
 
+#: src/routes/+error.svelte
 #: src/routes/+page.svelte
 #: src/routes/[lang]/+page.svelte
 #: src/routes/[lang]/+page.svelte
@@ -30,3 +31,16 @@ msgstr "언어"
 #: src/routes/[lang]/+page.svelte
 msgid "There is always a next generation."
 msgstr "언제나 다음 세대가 있어."
+
+#: src/routes/+error.svelte
+msgid "Page not found"
+msgstr "페이지를 찾을 수 없습니다"
+
+#: src/routes/+error.svelte
+#: src/routes/+error.svelte
+msgid "Home"
+msgstr "홈"
+
+#: src/routes/+error.svelte
+msgid "Try again"
+msgstr "다시 시도"
