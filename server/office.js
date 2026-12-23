@@ -13,6 +13,7 @@ import path from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { applyChanges } from './storage/changes.js';
+import { newReviewId, SHOWN_MOST, WAITING_DAYS, WAITING_MOST } from './book-reviews.js';
 import { createPipCredits } from './pip-credits.js';
 import { createChamber } from './chamber.js';
 
@@ -192,6 +193,11 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
   } }, { title: 'the fixed data of each book NFT: its metadata and picture, kept word for word', run: () => {
     db.exec(`CREATE TABLE book_nft_data (token TEXT PRIMARY KEY, metadata TEXT NOT NULL, image TEXT NOT NULL,
       metadata_sha256 TEXT NOT NULL, image_sha256 TEXT NOT NULL, fixed_at TEXT NOT NULL) WITHOUT ROWID`);
+  } }, { title: 'reviews of the books, shown once the owner lets them through', run: () => {
+    // No writer: no name, wallet, visitor or code. status: waiting or shown. server/book-reviews.js.
+    db.exec(`CREATE TABLE book_reviews (id TEXT PRIMARY KEY, at TEXT NOT NULL, book TEXT NOT NULL, language TEXT NOT NULL, stars INTEGER NOT NULL,
+      words TEXT NOT NULL, status TEXT NOT NULL, decided_at TEXT) WITHOUT ROWID;
+      CREATE INDEX book_reviews_book ON book_reviews (book, status, at)`);
   } }], now);
   const capOf = /** @param {Purse} p */ (p) => {
     const usd = caps[p] === undefined ? DEFAULT_CAPS[p] : caps[p];
@@ -487,6 +493,49 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
     due() { return db.prepare("SELECT * FROM postcards WHERE status IN ('new', 'seen') AND erase_after < ?").all(iso()).map(toPostcard); },
   };
 
+  // ---------- reviews of the books ----------
+  /** @typedef {{ id: string, at: string, book: string, language: string, stars: number, words: string, status: 'waiting' | 'shown', decidedAt: string | null }} Review */
+  /** @param {unknown} row @returns {Review} */
+  const toReview = (row) => { const r = /** @type {Record<string, string | number | null>} */ (row); return { id: String(r.id), at: String(r.at), book: String(r.book), language: String(r.language),
+    stars: Number(r.stars), words: String(r.words), status: r.status === 'shown' ? 'shown' : 'waiting', decidedAt: r.decided_at === null ? null : String(r.decided_at) }; };
+  // A review nobody looked at in WAITING_DAYS is erased, so the list never holds old words unseen. One the owner hid
+  // waits that long again from the day he hid it.
+  const dropOldReviews = () => db.prepare("DELETE FROM book_reviews WHERE status = 'waiting' AND COALESCE(decided_at, at) < ?").run(new Date(now().getTime() - WAITING_DAYS * 86_400_000).toISOString());
+  const reviews = {
+    /** A new review waits for the owner. false: too many wait already. @param {{ book: string, language: string, stars: number, words: string }} r @returns {Review | false} */
+    add(r) {
+      dropOldReviews();
+      if (Number(/** @type {{ n: unknown }} */ (db.prepare("SELECT COUNT(*) AS n FROM book_reviews WHERE status = 'waiting'").get()).n) >= WAITING_MOST) return false;
+      const id = newReviewId();
+      db.prepare("INSERT INTO book_reviews (id, at, book, language, stars, words, status, decided_at) VALUES (?, ?, ?, ?, ?, ?, 'waiting', NULL)").run(id, iso(), r.book, r.language, r.stars, r.words);
+      return /** @type {Review} */ (reviews.get(id));
+    },
+    /** @param {string} id @returns {Review | null} */
+    get(id) { const r = db.prepare('SELECT * FROM book_reviews WHERE id = ?').get(id); return r ? toReview(r) : null; },
+    /** What everyone may read of one book: the shown reviews, newest first, and the stars of all that are shown. @param {string} book */
+    shown(book) {
+      const sum = /** @type {{ n: unknown, stars: unknown }} */ (db.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(stars), 0) AS stars FROM book_reviews WHERE book = ? AND status = 'shown'").get(book));
+      const count = Number(sum.n);
+      return { count, average: count ? Math.round(Number(sum.stars) / count * 10) / 10 : null,
+        reviews: db.prepare("SELECT * FROM book_reviews WHERE book = ? AND status = 'shown' ORDER BY at DESC, id LIMIT ?").all(book, SHOWN_MOST).map(toReview) };
+    },
+    /** For the owner: the waiting ones, oldest first, or the shown ones, newest first. @param {'waiting' | 'shown'} status @returns {Review[]} */
+    list(status) {
+      dropOldReviews();
+      return db.prepare(`SELECT * FROM book_reviews WHERE status = ? ORDER BY at ${status === 'waiting' ? 'ASC' : 'DESC'}, id LIMIT 500`).all(status).map(toReview);
+    },
+    /** @returns {{ waiting: number, shown: number }} */
+    counts() {
+      const out = { waiting: 0, shown: 0 };
+      for (const r of db.prepare('SELECT status, COUNT(*) AS n FROM book_reviews GROUP BY status').all()) if (r.status === 'waiting' || r.status === 'shown') out[r.status] = Number(r.n);
+      return out;
+    },
+    /** The owner shows a review, or takes it back to the waiting ones. @param {string} id @param {'waiting' | 'shown'} status */
+    decide(id, status) { db.prepare('UPDATE book_reviews SET status = ?, decided_at = ? WHERE id = ?').run(status, iso(), id); },
+    /** Gone for good, words and all. @param {string} id */
+    erase(id) { db.prepare('DELETE FROM book_reviews WHERE id = ?').run(id); },
+  };
+
   // ---------- name-and-password players ----------
   const credentials = {
     /** @param {string} subHash @returns {{ password: string, recovery: string } | null} */
@@ -618,6 +667,6 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
       throw error;
     }
   };
-  return { openChamber, pipCredits: createPipCredits(db, now), purse, usage, wallets, tagsOf, sessions, postcards, credentials, forumErasures, mints, capOf, close: () => db.close() };
+  return { openChamber, pipCredits: createPipCredits(db, now), purse, usage, wallets, tagsOf, sessions, postcards, reviews, credentials, forumErasures, mints, capOf, close: () => db.close() };
 }
 /** @typedef {ReturnType<typeof createOffice>} Office */
