@@ -63,7 +63,7 @@ export function launchpad(paths, onReady) {
     const w=400*box.width/box.height;
     space.setAttribute('viewBox', '0 0 '+w+' 400');
     // Keep the flag on screen, even on a narrow phone. On desktops make the
-    // horizon a broad diagonal so the four routes can spread out like a fan.
+    // horizon a broad diagonal so the three routes can spread out like a fan.
     k = Math.min(1.23,w/552);
     x = Math.max(237*k,w*.289);
     y = w < 640 ? 318 : 307;
@@ -73,7 +73,7 @@ export function launchpad(paths, onReady) {
     move(byId('house'), `translate(${x} ${y}) scale(${k})`);
     const from = y-91*k, dx=ex-x, narrow=clamp((790-w)/365);
     routes.forEach(({path,beacon},i) => {
-      const t=i/3;
+      const t=(i+.5)/3;
       const bx=ex-r*(.97-.74*t), by=ey+r*(.03+.94*t);
       const c1x=x+dx*(.08+t*.39)-narrow*(83-102*t), c1y=from-169+t*243;
       const c2x=bx-dx*(.24-.12*t)-narrow*(80-95*t), c2y=by-86+t*201;

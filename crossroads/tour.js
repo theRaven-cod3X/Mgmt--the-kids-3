@@ -6,7 +6,7 @@ import { canvasIn, controls, picture, TOYS } from './tour-toys.js';
 import { GAMES, startGame } from './tour-games.js';
 import { burst, cheer, heart, isLoud, make, rocket, setLoud, squares, star } from './tour-kit.js';
 
-/** @typedef {{ age: string, still: boolean, doors: import('./homecoming.js').Doors, stops: Record<string, string>, signal: AbortSignal,
+/** @typedef {{ age: string, still: boolean, larger?: boolean, doors: import('./homecoming.js').Doors, stops: Record<string, string>, signal: AbortSignal,
  *   leave: () => void, menu: () => void }} Visit stops: the full pages that have a different address for each age */
 /** to: a screen (#id) or an address; place: the land in its picture @typedef {{ name: string, to: string, place: string }} Way */
 /** @typedef {{ id: string, name: string, place: string, title: string, text: string, say: string, ways: [string, string][] }} Screen */
@@ -16,9 +16,9 @@ const isYoung = (/** @type {string} */ age) => age === 'kids' || age === 'teens'
 const FULL = 'Full page';
 
 /** Everything on the tour for one age. Children and teenagers never meet a grown-ups' door.
- * @param {Pick<Visit, 'age' | 'doors' | 'stops'>} visit @returns {Screen[]} */
-export function screensFor({ age, doors, stops }) {
-  const young = isYoung(age), view = '.html#view-' + age, slow = age === 'seniors' ? '?slow=1' : '';
+ * @param {Pick<Visit, 'age' | 'doors' | 'stops' | 'larger'>} visit @returns {Screen[]} */
+export function screensFor({ age, doors, stops, larger }) {
+  const young = isYoung(age), slow = larger ? '?slow=1' : '', view = '.html' + slow + '#view-' + age;
   /** @type {Screen[]} */
   const list = [
     { id: 'life', name: 'Game of Life', place: 'nightsky', title: 'Conway’s Game of Life', text: 'Draw squares and watch them live, move and grow.', say: 'Draw with your finger, or drop a glider.', ways: [['Play full game', doors.game]] },
@@ -26,7 +26,7 @@ export function screensFor({ age, doors, stops }) {
     { id: 'beat', name: 'Bonnie’s Beat', place: 'village', title: 'Bonnie’s Beat', text: 'Follow the glowing paw and Bonnie dances.', say: GAMES.beat.hint, ways: [['Play full game', '!beat']] },
     { id: 'family', name: 'Balanced Family', place: 'garden', title: 'Balanced Family', text: 'Give hearts until everyone has given and received the same number.', say: 'Who gives the heart?', ways: [[FULL, 'family' + view]] },
     { id: 'quiz', name: 'Pip’s AI alignment quiz', place: 'mars', title: 'Pip’s AI alignment quiz', text: 'All 36 questions, in six chapters. No answer is wrong.', say: 'Choose a chapter.', ways: [] },
-    { id: 'journey', name: 'Pip’s journey', place: 'mars', title: 'Mars to Earth', text: 'Twelve stations, one little rocket. Fly along or tap a station.', say: 'Station 6 of 12.', ways: [[FULL, 'roadmap' + view], ['Pip’s map', 'map.html#' + age]] },
+    { id: 'journey', name: 'Pip’s journey', place: 'mars', title: 'Mars to Earth', text: 'Twelve stations, one little rocket. Fly along or tap a station.', say: 'Station 6 of 12.', ways: [[FULL, 'roadmap' + view], ['Pip’s map', 'map.html' + slow + '#' + age]] },
     { id: 'shop', name: 'Shop', place: 'shop', title: young ? 'Pip’s idea box' : 'Pip’s shop', text: 'Draw an idea for Pip', say: 'Draw your idea. Tap the squares.', ways: [[FULL, stops.shop]] },
     { id: 'books', name: 'Books', place: 'books', title: 'Books about Pip', text: 'Take a book off the shelf and play with the page inside.', say: 'Open the wide end towards the bigger number.', ways: age === 'teens' ? [] : [[FULL, stops.books]] },
     { id: 'heroes', name: 'Heroes', place: 'heroes', title: 'Unsung Heroes', text: 'The heroes Pip’s journey is dedicated to', say: 'Start with the lowest star.', ways: [[FULL, 'heroes' + view], ['The muses', 'muses' + view]] },
@@ -37,17 +37,17 @@ export function screensFor({ age, doors, stops }) {
   return list;
 }
 
-/** The Explore menu, with the same headings as on the site. @param {Pick<Visit, 'age' | 'doors' | 'stops'>} visit @returns {[string, Way[]][]} */
-export function waysFor({ age, doors, stops }) {
-  const young = isYoung(age), view = '.html#view-' + age, slow = age === 'seniors' ? '?slow=1' : '';
-  const screens = screensFor({ age, doors, stops });
+/** The Explore menu, with the same headings as on the site. @param {Pick<Visit, 'age' | 'doors' | 'stops' | 'larger'>} visit @returns {[string, Way[]][]} */
+export function waysFor({ age, doors, stops, larger }) {
+  const young = isYoung(age), slow = larger ? '?slow=1' : '', view = '.html' + slow + '#view-' + age;
+  const screens = screensFor({ age, doors, stops, larger });
   const preview = (/** @type {string[]} */ ...ids) => screens.filter(({ id }) => ids.includes(id)).map(({ id, name, place }) => ({ name, place, to: '#' + id }));
   /** @type {[string, Way[]][]} */
   const menu = [
     ['Play', [...preview('life', 'games'), ...(young ? [] : [{ name: 'Leaderboard', to: doors.second[1], place: 'nightsky' }]), ...preview('beat', 'family', 'quiz'),
       ...(age === 'teens' ? [] : [{ name: 'Garden', to: 'https://malign.me/#landed-0', place: 'garden' }]),
       ...(age === 'kids' ? [] : [{ name: 'Workshop', to: 'https://malign.tech/#landed-0', place: 'workshop' }])]],
-    ['Discover', [...preview('journey'), { name: 'Map', to: 'map.html#' + age, place: 'mars' }, ...preview('shop', 'books')]],
+    ['Discover', [...preview('journey'), { name: 'Map', to: 'map.html' + slow + '#' + age, place: 'mars' }, ...preview('shop', 'books')]],
     ['Community', [{ name: 'Community', to: stops.community, place: 'village' }, { name: 'Talk corner', to: stops.talk, place: 'garden' }, ...preview('heroes'), { name: 'Muses', to: 'muses' + view, place: 'heroes' }]],
     ['Music', preview('music')],
   ];
@@ -71,8 +71,8 @@ const TWIGS = [[50, 21], [42, 31], [58, 33], [34, 43], [50, 44], [66, 45], [28, 
 /** Build the tour under the landing screen. @param {HTMLElement} root @param {HTMLDialogElement} scroller @param {Visit} visit
  * @returns {{ show: (id: string) => void, explore: () => void, stop: () => void }} */
 export function openTour(root, scroller, visit) {
-  const { age, still, doors, signal } = visit, young = isYoung(age), gentle = still || age === 'kids' || age === 'seniors';
-  const pace = age === 'seniors' ? .7 : age === 'kids' ? .85 : 1;
+  const { age, still, doors, signal } = visit, young = isYoung(age), gentle = still || age === 'kids';
+  const pace = visit.larger ? .7 : age === 'kids' ? .85 : 1;
   const screens = screensFor(visit), scope = new AbortController(), listen = { signal: scope.signal };
   /** @type {Map<Element, { on: boolean, step: (seconds: number) => void }>} */
   const moving = new Map();

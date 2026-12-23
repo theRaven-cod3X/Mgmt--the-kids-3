@@ -3,8 +3,8 @@
 .shared-world { --sw-you: #7CEBBF; --sw-pip: #F2A33A; --sw-well: #071527; --sw-soil: #1B3A5C; display: grid; gap: 14px; max-width: 1040px; margin: 0 auto 36px; color: var(--pl-word, inherit); }
 .shared-world[data-view="kids"] { --sw-well: #08231F; --sw-soil: #164A3F; }
 .shared-world[data-view="teens"] { --sw-you: #7FE9D8; }
-.shared-world:is([data-view="adults"], [data-view="seniors"]) { --sw-well: #14173A; --sw-soil: #2C3163; }
-.shared-world[data-view="seniors"] { font-size: 1.15em; }
+.shared-world[data-view="adults"] { --sw-well: #14173A; --sw-soil: #2C3163; }
+.shared-world.sw-larger { font-size: 1.15em; }
 .shared-world * { min-width: 0; box-sizing: border-box; }
 .shared-world :is(h2, h3, p, ol) { margin: 0; }
 .sw-title { text-align: center; font-size: clamp(1.7rem, 5vw, 2.3rem); line-height: 1.1; text-wrap: balance; }
@@ -71,7 +71,7 @@
 @media (max-width: 799px) and (orientation: portrait) {
   .sw-shapes { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding-bottom: 6px; margin-inline: -4px; padding-inline: 4px; }
   .shared-world .sw-shapes .btn { flex: 0 0 92px; min-height: 80px; }
-  .shared-world[data-view="seniors"] .sw-shapes .btn { flex-basis: 118px; }
+  .shared-world.sw-larger .sw-shapes .btn { flex-basis: 118px; }
   /* The heading, the board, its tools and the pieces, then the rest: everything a drawing needs is on one screen. */
   .sw-play { gap: 10px; }
   .sw-desk, .sw-side { display: contents; }

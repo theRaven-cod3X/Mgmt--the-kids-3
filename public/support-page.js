@@ -34,9 +34,9 @@ selector.hidden = false;
 function viewLabels() {
   const panel = document.querySelector('.cup-nav .views-panel');
   if (!panel) return;
-  const labels = ['Kids', 'Teens', 'Adults', 'Seniors'];
+  const labels = ['Kids', 'Teens', 'Adults', 'Bigger and slower'];
   const ages = ['< 13', '13–17', '18+', '18+'];
-  const destinations = ['Ideas', 'Ideas', words.pool, 'Bigger and slower'];
+  const destinations = ['Ideas', 'Ideas', words.pool, 'Larger text'];
   panel.querySelector('h2')?.replaceChildren(plain('Who is playing?'));
   panel.querySelector('p')?.replaceChildren(plain('Only for players of 18 and over.'));
   panel.querySelectorAll('.views-age').forEach((a, i) => {
@@ -44,9 +44,7 @@ function viewLabels() {
     a.querySelector('small')?.replaceChildren(el('bdi', { dir: 'ltr', text: ages[i] }));
     a.querySelector('.views-to')?.replaceChildren(plain(destinations[i]));
   });
-  document.querySelectorAll('.cup-nav .views-regular, .cup-nav .views-large').forEach((part, i) => {
-    part.replaceChildren(el('span', { 'aria-hidden': 'true', text: i ? '🫖' : '🎮' }), ' ' + plain(labels[i + 2]));
-  });
+  document.querySelector('.cup-nav .views-now')?.replaceChildren(el('span', { 'aria-hidden': 'true', text: '🎮' }), ' ' + plain('Adults'));
 }
 
 function language() {

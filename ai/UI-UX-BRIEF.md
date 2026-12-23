@@ -56,13 +56,13 @@ pages, journeys and readiness.
 
 | Address | Who it is for | Role | Served from |
 | --- | --- | --- | --- |
-| **malign.io**, www. | Everyone | **Mars, the crossroads.** Four dotted flight paths to Earth: Kids, Teens, Adults, Seniors. Also Pip's map (`map.html`, one island per age), Pip's journey (`roadmap.html`), Pip's heroes (`heroes.html`, `hero-*.html`), the muses (`muses.html`, `muse-*.html`), the music page (`music.html`, Saul's shrine), community | `crossroads/` |
+| **malign.io**, www. | Everyone | **Mars, the crossroads.** Three dotted flight paths to Earth: Kids, Teens, Adults. Also Pip's map (`map.html`, one island per age), Pip's journey (`roadmap.html`), Pip's heroes (`heroes.html`, `hero-*.html`), the muses (`muses.html`, `muse-*.html`), the music page (`music.html`, Saul's shrine), community | `crossroads/` |
 | **malign.me**, www. | Kids under 13 | **One shared world**, the same game as every other age (`shared-world.js`), and under it **Pip's garden**: plant seeds and animals, watch them grow in steps (up to 6, 12, 24, 48 and 96 generations as the board doubles), keep a world on the device, play with friends by turns. Kids' talk corner: `kids-talk.html` | `playground/kids.html` |
 | **malign.tech**, www. | Teenagers 13 to 17 | **One shared world**, and under it **Pip's workshop**: a 16 by 16 board, prophecy on the device, twelve station puzzles, *Look inside* the code. Teens' talk corner: `teens-talk.html` | `playground/teens.html` |
 | **malign.shop**, www. | The shop's door | *I'm a kid* / *I'm a grown-up* | `playground/shop.html` |
 | shop.malign.me, shop.malign.tech | Kids, teens | The shop with the **idea box only**: a postcard on the device, no price, no money word, no link to adults | `playground/shop.html` |
 | **gameoflife.digital**, www. | Adults 18+ | **The game** against Beep, the gallery, players, wallet and DAO, the little book, books, codes, community, forum and guide demos (`forum.html`, `wiki.html`), the 17 patrons (`patrons.html`, `patron-*.html`) | Node server, `public/` |
-| seniors.gameoflife.digital | Seniors | Forwards to `gameoflife.digital/?slow=1` (*Bigger and slower*) | Caddy |
+| seniors.gameoflife.digital | Old name | Forwards to `gameoflife.digital` | Caddy |
 | shop.gameoflife.digital | Adults | The shop, grown-ups' shelf only | `playground/shop.html` |
 | forum.gameoflife.digital | Adults (anyone may read) | Discourse, sign-in through the game; a room for each Senate field | Docker, not running yet |
 | wiki.gameoflife.digital | Adults (anyone may read) | MediaWiki: the Charter and the guide | Not running yet |
@@ -70,14 +70,14 @@ pages, journeys and readiness.
 
 ### How they link, and how the age view travels
 
-- **Mars is the only door to the grown-ups.** From any of Pip's pages, *Adults* and *Seniors* lead to
-  `malign.io/#adults`, `#seniors`, `#adults-talk`, `#adults-shop` and so on. Mars lights that path and Pip waits on it,
+- **Mars is the only door to the grown-ups.** From any of Pip's pages, *Adults* leads to
+  `malign.io/#adults`, `#adults-talk`, `#adults-shop` and so on. Mars lights that path and Pip waits on it,
   aimed at the matching page (`AIMS` in `crossroads/crossroads.js`); **nothing flies until a grown-up taps it**. On a
   kids' or teens' page those two ages wear a padlock 🔒.
 - **The shell** (`crossroads/shell.js`, copied byte for byte to `playground/shell.js`; a test checks they match) builds
   on every one of Pip's pages: the top bar (ring logo, *PIP the Bot LLM*, where you are, *Who's flying?*), the wave, and
   the bottom bar as a flight map with Pip's ship on your stop. It must **never contain "gameoflife.digital"**.
-- **The view drawer** in every bottom bar lists the four ages, each saying where it leads from here. `MATCH` sends
+- **The view drawer** in every bottom bar lists the three ages, each saying where it leads from here. `MATCH` sends
   each age to the matching page: talk corner to talk corner, shop to that age's shop, a map island to the other island,
   elsewhere that age's home.
 - **The view travels in the address only**: `#landed-<n>-<age>` after a flight, `#view-<age>` on a link, `map.html#kids`
@@ -86,8 +86,8 @@ pages, journeys and readiness.
 - **The game site** (`forum.html`, `wiki.html`, `patrons.html`, `patron-*.html`, `community.html`, `books.html`) has
   the same switch as a plain `<details class="views">` (`public/views.css`) with no script, written by
   `node scripts/community-demo.mjs`.
-- **Inside the game**, the gear menu has *Who is playing?*: Kids and Teens open malign.me and malign.tech; Seniors
-  switches on Bigger and slower. Under-18s who reach the game land on the Christmas page (Santa brings Pip) with a door
+- **Inside the game**, the gear menu has *Who is playing?*: Kids and Teens open malign.me and malign.tech.
+  *Bigger and slower* is a setting for anyone, not an age. Under-18s who reach the game land on the Christmas page (Santa brings Pip) with a door
   to the garden (under 13) or the workshop (13 to 17).
 - **Allowed outside links** on Pip's sites are the `ALLOWED` list in `test/playground.test.js`. A new absolute link
   fails the test until it is added there, and a kids' or teens' page may never get one to the game site.
@@ -101,7 +101,6 @@ pages, journeys and readiness.
 | **Kids** (under 13) | malign.me, shop.malign.me, `kids-talk.html` | Play the garden, keep a world on this device only when they tap *Keep this world*, make a postcard for a grown-up, read their talk corner | No account, no name, no profile, nothing sent, no price or money word, no link to the adults' game or the roadmap, never post in the forum |
 | **Teens** (13 to 17) | malign.tech, shop.malign.tech, `teens-talk.html` | The workshop, station puzzles, *Look inside* the code, ideas on a postcard | Same as kids: nothing collected, nothing sent, no money, no link to the adults' game, forum read-only |
 | **Adults** (18+) | gameoflife.digital, forum, wiki, shop's grown-ups' shelf | The game, the gallery, registering, the wallet and DAO, the forum | Crypto only after a longer question flow; never a private key anywhere |
-| **Seniors** | gameoflife.digital/?slow=1 | The same game, *Bigger and slower* | Same as adults |
 
 Rules to hold in every design (from `ai/RULES.md` and `AGENTS.md`):
 

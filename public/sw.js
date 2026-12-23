@@ -2,7 +2,7 @@
 // reports, API calls and unfamiliar URLs never use this worker's Cache Storage.
 /// <reference path="./types.d.ts" />
 const scope = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
-const CACHE = 'violet-night-v121';
+const CACHE = 'violet-night-v122';
 const SHELL = [
   // The real first screen of each game on the shelf cards.
   'game-stars.webp', 'game-rocket.webp', 'game-flight.webp', 'game-ai.webp', 'game-music.webp', 'game-family.webp', 'game-pairs.webp', 'game-falling.webp', 'game-beat.webp', 'game-mail.webp', 'game-comet.webp', 'game-seed.webp', 'game-flappy.webp', 'game-zodiac.webp',

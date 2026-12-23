@@ -208,11 +208,11 @@ html:has(.demo-views) { scroll-padding-bottom: calc(84px + env(safe-area-inset-b
 .view-choice a::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
 .view-choice a:focus-visible::after { outline: 3px solid var(--v-sea); outline-offset: 6px; }
 html.slow .view-choice[data-mode="1"],
-#seniors:target .view-choice[data-mode="1"],
-html:not(.slow) #seniors:not(:target) .view-choice[data-mode="0"] { background: var(--v-gold); }
+#larger:target .view-choice[data-mode="1"],
+html:not(.slow) #larger:not(:target) .view-choice[data-mode="0"] { background: var(--v-gold); }
 html.slow .view-choice[data-mode="1"] :is(b, small),
-#seniors:target .view-choice[data-mode="1"] :is(b, small),
-html:not(.slow) #seniors:not(:target) .view-choice[data-mode="0"] :is(b, small) { color: var(--v-on-gold); }
+#larger:target .view-choice[data-mode="1"] :is(b, small),
+html:not(.slow) #larger:not(:target) .view-choice[data-mode="0"] :is(b, small) { color: var(--v-on-gold); }
 @supports selector(:popover-open) {
   .demo-views { position: fixed; }
   .views .view-trigger { display: inline-flex; }

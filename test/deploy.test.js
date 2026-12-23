@@ -915,7 +915,7 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
       assert.ok(block.includes('method GET HEAD') && block.includes('path_regexp ^/[A-Za-z0-9._/-]*$'));
     }
     assert.match(blocks.get('kids.malign.io'), /redir @visit https:\/\/malign\.me\{path\} 302/);
-    assert.match(blocks.get('seniors.gameoflife.digital'), /redir @visit https:\/\/gameoflife\.digital\{path\}\?slow=1 302/);
+    assert.match(blocks.get('seniors.gameoflife.digital'), /redir @visit https:\/\/gameoflife\.digital\{path\} 302/, 'also when the server remembers ?slow=1');
   });
 
   test('every file a playground page loads is served on its host', () => {

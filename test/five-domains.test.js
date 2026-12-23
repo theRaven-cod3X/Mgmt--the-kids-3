@@ -29,7 +29,7 @@ test('each domain opens with Pip’s welcome and something to do at once', () =>
   const shop = read('playground/shop.html');
   assert.match(shop, /Draw an idea or make a postcard for Pip\. It stays on your device\./);
   assert.doesNotMatch(shop.split('<ul')[0], /adult/i, 'the shop opens with what a child can do');
-  assert.equal((shop.match(/class="place-card activity-card"/g) || []).length, 4);
+  assert.equal((shop.match(/class="place-card activity-card"/g) || []).length, 3);
   const home = read('public/arrival.js');
   assert.match(home, /Draw a world\. Predict its future\. Can you outsmart \{ai\}\?/);
   for (const place of ['Play', 'Pip’s games', 'My worlds', 'Community', 'Learn']) assert.ok(home.includes(`t('${place}')`), place);

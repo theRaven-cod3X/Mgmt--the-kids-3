@@ -1,5 +1,7 @@
 # Seniors: an audience without its own site
 
+> **Record.** Since 23 December 2026 seniors are no longer an age of their own: the ages are kids, teens and adults. Saved players and old addresses carry on as adults. *Bigger and slower* stays in Settings for anyone. The rest of this page is from 15 December.
+
 *Last updated: 15 December 2026, afternoon (after the ToPublish work). Paths in backticks are paths in theRaven-cod3X/mgmt--the-kids-3.*
 
 **Readiness today: 6 / 10** (4 in the morning; slow play and large text are built as *Bigger and slower*). Criteria for 10 are in [READINESS.md](../analysis/READINESS.md).

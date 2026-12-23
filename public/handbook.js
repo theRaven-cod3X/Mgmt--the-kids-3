@@ -40,7 +40,7 @@ export const HANDBOOK = [
       { key: 'corner.player', icon: '🟢', name: 'Your player', text: 'Your nickname, your team, your PIN and your games.' },
       { key: 'corner.help', icon: '❓', name: 'Help', text: 'In the menu: a short tour of the page you are on. One thing lights up at a time, and a card explains it.' },
       { key: 'corner.settings', icon: '🎚️', name: 'Settings', text: 'The music and its volume, and how to put the game on your home screen.' },
-      { key: 'corner.ages', icon: '🫖', name: 'Who is playing?', text: 'In the menu: four ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults and Seniors stay here, and Seniors turns on Bigger and slower.' },
+      { key: 'corner.ages', icon: '🧑‍🚀', name: 'Who is playing?', text: 'In the menu: three ages, as on Pip’s other sites. Kids and Teens open Pip’s garden and workshop; Adults stay here.' },
       { key: 'corner.slow', icon: '🔍', name: 'Bigger and slower', text: 'In Settings: bigger words and squares, worlds that run slower, and calm mode. It stays on this device until you turn it off.' },
     ] },
   { id: 'scenes', art: '🎮', title: 'Pip’s games', pictures: [],

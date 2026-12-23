@@ -6,9 +6,9 @@ import { openTour } from './tour.js';
 // The round is always played, and Skip flight goes straight to the landing on Earth. The only way out of it is a door
 // on the landing screen or Back to Mars.
 // It never consults a URL fragment, a profile, a score table or a remote service.
-/** @param {{index: number, place: string, landing: boolean, still: boolean, back: () => void, markStage: (step: 3 | 4) => void,
+/** @param {{index: number, place: string, landing: boolean, still: boolean, larger?: boolean, back: () => void, markStage: (step: 3 | 4) => void,
  * age: string, doors: import('./homecoming.js').Doors, stops: Record<string, string>, topic: boolean, menu: () => void}} flight */
-export function playRound({index, place, landing, still, back, markStage, age, doors, stops, topic, menu}) {
+export function playRound({index, place, landing, still, back, markStage, age, doors, stops, topic, menu, larger=false}) {
   const box=/** @type {HTMLDialogElement} */ ($('arcade'));
   const controls=new AbortController(), options={signal:controls.signal};
   const sky=$('screen'), field=$('course'), rocks=$('rocks'), ship=$('runner'), hearts=$('lives');
@@ -109,7 +109,7 @@ export function playRound({index, place, landing, still, back, markStage, age, d
     openDoors(doors,place,age,topic);
     again.hidden=$('replay').hidden=onward.hidden=$('return').hidden=false;
     tour?.stop();
-    tour=openTour($('tour'),box,{age,still,doors,stops,signal:controls.signal,leave:back,menu});
+    tour=openTour($('tour'),box,{age,still,larger,doors,stops,signal:controls.signal,leave:back,menu});
     radio.textContent=won?'You guided the Nikola Tesla home. Pip says thank you!':'Boing! A very bumpy landing. Pip is safe!';
     if (box.open) { $('home-title').focus({preventScroll:true}); home.scrollIntoView({block:'start'}); }
   }

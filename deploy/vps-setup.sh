@@ -117,12 +117,9 @@ valid_age_link() {
     adults|seniors) sites="${DOMAINS:-}"; shops="${SHOP_ADULTS:-}" ;;
     *) return 0 ;;
   esac
-  # Age shortcuts point at a site root. Only senior links add the reading preference.
-  if [ "$age" = seniors ]; then
-    [[ "$target" = "https://$host/?slow=1" ]] || return 1
-  else
-    [[ "${target%/}" = "https://$host" ]] || return 1
-  fi
+  # Age shortcuts point at a site root. A server set up before December 2026 may still have ?slow=1 on its
+  # seniors links; render_caddyfile leaves it out.
+  [[ "$age" = seniors && "$target" = "https://$host/?slow=1" ]] || [[ "${target%/}" = "https://$host" ]] || return 1
   if [[ " ${SHOP:-} " = *" $base "* ]]; then
     [[ " $shops " = *" $host "* ]]
   elif [[ " ${CROSSROADS:-} ${DOMAINS:-} " = *" $base "* ]]; then
@@ -138,7 +135,7 @@ read_age_links() {
   AGE_LINK_NAMES=""
   local link
   for link in $AGE_LINKS; do
-    valid_age_link "$link" || die 'Invalid AGE_LINKS. Use name>https://address. Each age must lead to its configured site or shop, with /?slow=1 for seniors.'
+    valid_age_link "$link" || die 'Invalid AGE_LINKS. Use name>https://address. Each age must lead to its configured site or shop.'
     AGE_LINK_NAMES="$AGE_LINK_NAMES ${link%%>*}"
   done
   AGE_LINK_NAMES="${AGE_LINK_NAMES# }"
@@ -505,7 +502,7 @@ render_shared_stops() {
     if [ -n "$age" ]; then
       if [ "$key" = map ]; then tag="#$age"; else tag="#view-$age"; fi
     fi
-    if [ "$age" = adults ]; then large="https://$cross/$key.html${tag/adults/seniors}"; fi
+    if [ "$age" = adults ]; then large="https://$cross/$key.html?slow=1$tag"; fi
     render_stop "$key" "https://$cross/$key.html$tag" "$large"
   done
 }
@@ -954,10 +951,12 @@ EOF
 }
 EOF
   done
-  # Each short name lands on its own host. Keep deep links, discard query data and retain the senior preference.
+  # Each short name lands on its own host. Keep deep links, discard query data. Seniors are adults now: their old
+  # names open the adults' site, without the larger and slower view that once came with them.
   local link to
   for link in ${11:-}; do
     to="${link#*>}"
+    if [[ "${link%%>*}" =~ ^(www\.)?seniors\. ]]; then to="${to%/?slow=1}"; fi
     if [[ "$to" =~ ^(https://[a-z0-9.-]+)/\?slow=1$ ]]; then
       to="${BASH_REMATCH[1]}{path}?slow=1"
     elif [[ "$to" =~ ^https://[a-z0-9.-]+/?$ ]]; then

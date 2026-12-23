@@ -561,10 +561,6 @@
   "crossroads/community.html",
   "playground/community.html"
  ],
- "Seniors, bigger and slower. To the community through Mars": [
-  "crossroads/community.html",
-  "playground/community.html"
- ],
  "thirty-six": [
   "crossroads/community.html",
   "crossroads/community.js",
@@ -628,9 +624,6 @@
  "For grown-ups: {0}": [
   "crossroads/community.js",
   "playground/community.js"
- ],
- "Pip’s games, slow and big": [
-  "crossroads/crossroads.js"
  ],
  "the patron of Earth": [
   "crossroads/crossroads.js",
@@ -1749,7 +1742,7 @@
   "crossroads/shell.js",
   "playground/shell.js"
  ],
- "Pip alone on Mars, and four flight paths to Earth": [
+ "Pip alone on Mars, and three flight paths to Earth": [
   "crossroads/map.html"
  ],
  "Music for SAUL": [
@@ -1960,34 +1953,10 @@
  "Read the twelve stories from Mars to Earth": [
   "crossroads/map.html"
  ],
- "18 and over · confirm your route on Mars for a bigger, slower game": [
-  "crossroads/map.html"
- ],
- "The Game of Life, slow and big": [
-  "crossroads/map.html"
- ],
- "Bigger words and squares, slower worlds, calm": [
-  "crossroads/map.html"
- ],
- "To read at your own pace": [
-  "crossroads/map.html"
- ],
  "The bookshop": [
   "crossroads/map.html",
   "playground/shop.html",
   "crossroads/crossroads.js"
- ],
- "Browse print editions in larger type": [
-  "crossroads/map.html"
- ],
- "Who and what inspires the game, one calm page each": [
-  "crossroads/map.html"
- ],
- "Five gentle tunes, played only when you press play": [
-  "crossroads/map.html"
- ],
- "Read one station at a time": [
-  "crossroads/map.html"
  ],
  "Choose an island": [
   "crossroads/map.html"
@@ -2002,9 +1971,6 @@
   "crossroads/map.html"
  ],
  "Adults, 18 and over. To their island": [
-  "crossroads/map.html"
- ],
- "Seniors, bigger and slower. To their island": [
   "crossroads/map.html"
  ],
  "John Conway": [
@@ -2808,10 +2774,6 @@
   "playground/navigation.js"
  ],
  "Mars for adults": [
-  "crossroads/navigation.js",
-  "playground/navigation.js"
- ],
- "Mars for seniors": [
   "crossroads/navigation.js",
   "playground/navigation.js"
  ],
@@ -4983,10 +4945,6 @@
   "playground/kids-talk.html",
   "playground/teens-talk.html"
  ],
- "Seniors, bigger and slower. To the forum through Mars": [
-  "playground/kids-talk.html",
-  "playground/teens-talk.html"
- ],
  "Pip’s Garden": [
   "playground/kids.html"
  ],
@@ -5534,9 +5492,6 @@
  "Adults, 18 and over. To the books through Mars": [
   "playground/pip-books.html"
  ],
- "Seniors, bigger and slower. To the books through Mars": [
-  "playground/pip-books.html"
- ],
  "Greater than": [
   "playground/pip-books.html",
   "playground/pip-riddle.js"
@@ -5603,12 +5558,6 @@
  "Adults · 18 and over": [
   "playground/shop.html"
  ],
- "Read at your pace": [
-  "playground/shop.html"
- ],
- "The same books, bigger and slower. Reached through Mars.": [
-  "playground/shop.html"
- ],
  "Draw an idea in the kids’ shop.": [
   "playground/shop.html"
  ],
@@ -5616,9 +5565,6 @@
   "playground/shop.html"
  ],
  "Choose the adults’ path on Mars to reach the books.": [
-  "playground/shop.html"
- ],
- "Choose the seniors’ path on Mars to reach the books.": [
   "playground/shop.html"
  ],
  "The board is empty. Draw something first, or pick a pattern.": [
@@ -6319,9 +6265,6 @@
  "Keep browsing the books": [
   "crossroads/shell.js",
   "playground/shell.js",
-  "shop-adults/catalogue.html"
- ],
- "Seniors, bigger and slower. Keep browsing the books": [
   "shop-adults/catalogue.html"
  ],
  "Printed copies in three qualities": [

@@ -79,7 +79,7 @@ test('all Raven pages offer the same five stops and the same whole menu within t
       assert.equal((menu.match(/rel="noreferrer"/g) || []).length, hrefs(menu).filter(url => url.startsWith('https://')).length);
       if (isGrown(site)) {
         const slow = site.key === 'seniors' ? '?slow=1' : '';
-        const reading = slow && slow + '#seniors';
+        const reading = slow && slow + '#larger';
         assert.deepEqual(links, [
           'index.html' + slow + '#games', 'dao.html' + slow, 'dao.html' + slow + '#wallet',
           'forum.html' + reading, 'wiki.html' + reading
@@ -133,7 +133,7 @@ test('every destination resolves to its own release file or an intentional prese
         continue;
       }
       assert.ok(Object.hasOwn(roots,url.host),link);
-      assert.equal(url.search,site.key === 'seniors' && url.host.endsWith('gameoflife.digital') ? '?slow=1' : '');
+      assert.equal(url.search,site.key === 'seniors' && (url.host.endsWith('gameoflife.digital') || url.host === 'malign.io') ? '?slow=1' : '',link);
       const root = roots[url.host];
       const file = url.pathname === '/' ? root : root.split('/')[0] + url.pathname;
       const dest = read(file);
@@ -147,7 +147,7 @@ test('every destination resolves to its own release file or an intentional prese
       } else if (url.hash.startsWith('#game-')) {
         const id = url.hash.slice(6);
         assert.ok(isGrown(site) ? allGames().some(game => game.id === id) : LITTLE_GAMES.some(game => [game.href, game.teens].includes(link)), link);
-      } else if (['https://malign.io/#adults', 'https://malign.io/#seniors', 'https://malign.io/#build'].includes(url.href)) {
+      } else if (url.host === 'malign.io' && ['#adults', '#build'].includes(url.hash)) {
         // crossroads.js handles these: a landing for one age, and the little rocket.
         assert.ok(read('crossroads/crossroads.js').includes(url.hash === '#build' ? "'#build'" : "key: '" + url.hash.slice(1)));
       } else if (url.hash) assert.ok(dest.includes('id="' + url.hash.slice(1) + '"'),link);
@@ -179,7 +179,7 @@ test('the letter uses only the seven canonical dedications and both original boa
   assert.equal(HEROES.length,7);
   for (const site of sites) {
     const html = get(site,'author.html'), links = hrefs(html);
-    const view = site.view ? '#view-' + site.view : '';
+    const view = (site.key === 'seniors' ? '?slow=1' : '') + (site.view ? '#view-' + site.view : '');
     assert.ok(html.includes(NOTE));
     assert.deepEqual(links.filter(h=>h.includes('/hero-')), HEROES.map(h=>'https://malign.io/hero-'+h.key+'.html'+view));
     assert.ok(links.includes('https://malign.io/music.html' + view));

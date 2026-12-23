@@ -23,9 +23,10 @@ export function youthDestination(route, age) {
 /** Carry the larger view only to another presentation page. Leave downloads, external sites,
  * the current section and explicit view choices alone.
  * @param {URL} to @param {string} origin */
-export function seniorLink(to, origin) {
-  if (to.origin === SITES.crossroads && !to.hash) {
-    to.hash = ['/', '/map.html'].includes(plainPath(to.pathname)) ? 'seniors' : 'view-seniors';
+export function largerLink(to, origin) {
+  if (to.origin === SITES.crossroads && /^(?:#(?:view-)?adults)?$/.test(to.hash)) {
+    to.searchParams.set('slow', '1');
+    to.hash = ['/', '/map.html'].includes(plainPath(to.pathname)) ? 'adults' : 'view-adults';
   } else if (to.origin === SITES.raven && !to.search && !to.username && !to.password &&
              ['/', '/author.html', '/roadmap.html'].includes(plainPath(to.pathname))) {
     to.hostname = new URL(SITES.ravenLarge).hostname;
@@ -37,11 +38,17 @@ export function seniorLink(to, origin) {
     if (/^\/(dao|support|office|project-guides)\.html$/.test(plainPath(to.pathname)) && !to.search) to.search = '?slow=1';
     if (/^\/(forum|wiki)\.html$/.test(plainPath(to.pathname))) {
       to.searchParams.set('slow', '1');
-      if (!to.hash) to.hash = 'seniors';
+      if (!to.hash) to.hash = 'larger';
     }
     if (/^\/(?:index\.html|books\.html|community\.html|chamber\.html|patrons?(-[a-z]+)?\.html|senate\.html|senator-[a-z]+\.html)?$/.test(plainPath(to.pathname))) to.searchParams.set('slow', '1');
   }
   return to.href;
+}
+
+/** One of Pip's shared pages on Mars, in the adults' view and the size this player reads in.
+ * @param {string} page such as 'music.html', or '' for Mars itself @param {boolean} large */
+export function marsPage(page, large) {
+  return SITES.crossroads + '/' + page + (large ? '?slow=1' : '') + (['', 'map.html'].includes(page) ? '#adults' : '#view-adults');
 }
 
 /** A dedicated public path, independent of the current game URL, invitation or section.
@@ -53,7 +60,7 @@ const flightSites = new Set([SITES.raven, SITES.crossroads, SITES.kids, SITES.te
   'https://shop.gameoflife.digital', 'https://shop.malign.me', 'https://shop.malign.tech']);
 /** @param {URL} from @param {URL} to */
 export function flightDestination(from, to) {
-  if (to.username || to.password || to.search || /^(?:#seniors|#view-seniors)$/.test(to.hash)) return false;
+  if (to.username || to.password || to.search) return false;
   // Consecutive letters are pages in the same book.
   const patron = /^\/patron-[a-z-]+\.html$/;
   if (to.origin === from.origin && patron.test(plainPath(from.pathname)) && patron.test(plainPath(to.pathname))) return false;
@@ -106,7 +113,7 @@ export function applyReadingView() {
     document.documentElement.classList.add('slow', 'calm');
     for (const link of document.querySelectorAll('a[href]')) {
       if (!(link instanceof HTMLAnchorElement) || link.closest('.views') || link.getAttribute('href')?.startsWith('#')) continue;
-      link.href = seniorLink(new URL(link.href), location.origin);
+      link.href = largerLink(new URL(link.href), location.origin);
     }
   }
   return slow;

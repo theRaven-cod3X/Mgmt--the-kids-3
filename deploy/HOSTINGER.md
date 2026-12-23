@@ -286,7 +286,7 @@ One VPS carries everything: the game with its backend, the crossroads page, and 
 | malign.io (and www) | The crossroads: Pip on Mars chooses a flight path to Earth. Plain files only, no backend | `CROSSROADS` |
 | malign.me (and www) | Pip's garden: the Game of Life for kids. Plain files, nothing kept or sent | `KIDS` |
 | malign.tech (and www) | Pip's workshop: the Game of Life for teenagers. Plain files, nothing kept or sent | `TEENS` |
-| malign.shop (and www) | Pip’s shop entrance. Kids and teens go to their own idea boxes. Adults and seniors go through Mars. | `SHOP` |
+| malign.shop (and www) | Pip’s shop entrance. Kids and teens go to their own idea boxes. Adults go through Mars. | `SHOP` |
 
 In the DNS of each domain (at Hostinger or wherever the domain is kept) add an `A` record for the name and for `www`, both pointing at the server’s address. Use the [verified setup](#verified-setup) checkout to review the full list and setup plan.
 
@@ -378,7 +378,7 @@ Bash and Python 3 available. A skip needs a rerun in a prepared environment.
 **DNS.** In hPanel, confirm which nameservers are authoritative and save a private copy of the
 current zone records. Check the six exact names above against the VPS. Reuse an existing correct
 answer. The `crypto` host serves the large-print static map from `raven/seniors/`. Keep the separate
-`seniors` game shortcut unchanged. Add only missing A records after approval. Use AAAA only for verified working IPv6.
+`seniors` shortcuts in place. Add only missing A records after approval. Use AAAA only for verified working IPv6.
 Stop on a conflicting record or delegation. Leave mail, verification TXT, unrelated names and
 nameservers alone. Caddy issues a certificate per name once DNS and ports 80 and 443 are ready.
 
@@ -392,7 +392,7 @@ Raven needs neither service running.
 When replacing an earlier large-print host, review the six blocks together with the `/raven.html`
 shortcuts in the game, shop and any installed community services. Check that `?slow=1` leads to
 `crypto.gameoflife.digital` and that the forum and wiki keep their community and guide sections.
-On the game shortcut, `seniors.gameoflife.digital/` still leads to `gameoflife.digital/?slow=1`.
+The old name `seniors.gameoflife.digital/` leads to `gameoflife.digital/`, like the other `seniors.` names.
 
 **Large print under `raven.gameoflife.digital/large/` (candidate, 21 Dec 2026).** The adult Raven block
 also serves the large-print edition's three pages (`/large/`, `/large/author.html`, `/large/roadmap.html`)
@@ -434,8 +434,7 @@ Each age has its own domain, and short subdomains lead there:
 | --- | --- | --- | --- |
 | Kids (under 13) | malign.me | shop.malign.me | kids.malign.io, kids.malign.shop |
 | Teenagers (13 to 17) | malign.tech | shop.malign.tech | teens.malign.io, teens.malign.shop |
-| Adults | gameoflife.digital | shop.gameoflife.digital | adults.malign.io, adults.malign.shop |
-| Seniors | seniors.gameoflife.digital (Bigger and slower) | shop.gameoflife.digital | seniors.malign.io, seniors.malign.shop |
+| Adults | gameoflife.digital | shop.gameoflife.digital | adults.malign.io, adults.malign.shop, and the old seniors.gameoflife.digital, seniors.malign.io, seniors.malign.shop |
 
 Caddy selects files by hostname. The shop entrance serves `shop.html`. The two youth shops serve
 `ideas.html` and the adults’ shop serves `catalogue.html`, including for old `/shop.html` bookmarks.
@@ -445,7 +444,7 @@ it needs in `render_caddyfile` in `deploy/vps-setup.sh`. Update the list and the
 
 **Where a shared link lands.** The short names keep the page path and discard the incoming query.
 Caddy accepts GET and HEAD for these redirects and rejects encoded query or fragment delimiters in
-forwarded paths. A senior shortcut sets `slow=1`. Larger type and map selections are presentation
+forwarded paths. The `seniors.` names are from before December 2026 and now open the adults’ sites at their usual size and speed. A server that remembers them with `?slow=1` needs no change to its settings. Larger type and map selections are presentation
 choices only. They never establish age or unlock a player.
 
 | Requested page | Garden and its idea box | Workshop and its idea box | Game and adult bookshop |
@@ -678,7 +677,7 @@ mv /root/game-setup /root/game-setup.old-$(date -u +%Y%m%dT%H%M%SZ) && echo move
 sha=COMMIT_ID; env -i PATH=/usr/bin:/bin HOME=/root git clone -q https://github.com/theRaven-cod3X/Mgmt--the-kids-3.git /root/game-setup && cd /root/game-setup && env -i PATH=/usr/bin:/bin HOME=/root git checkout -q "$sha" && env -i PATH=/usr/bin:/bin HOME=/root git -c gpg.ssh.allowedSignersFile=/etc/game/allowed_signers verify-commit "$sha" && echo "Verified setup checkout"
 ```
 ```
-cd /root/game-setup && RUN_TESTS=0 AUTO_DEPLOY=0 HARDEN_SSH=0 DOMAINS="gameoflife.digital www.gameoflife.digital" CROSSROADS="malign.io www.malign.io" KIDS="malign.me www.malign.me" TEENS="malign.tech www.malign.tech" SHOP="malign.shop www.malign.shop" SHOP_KIDS="shop.malign.me" SHOP_TEENS="shop.malign.tech" SHOP_ADULTS="shop.gameoflife.digital" AGE_LINKS="seniors.gameoflife.digital>https://gameoflife.digital/?slow=1 kids.malign.io>https://malign.me teens.malign.io>https://malign.tech adults.malign.io>https://gameoflife.digital seniors.malign.io>https://gameoflife.digital/?slow=1 kids.malign.shop>https://shop.malign.me teens.malign.shop>https://shop.malign.tech adults.malign.shop>https://shop.gameoflife.digital seniors.malign.shop>https://shop.gameoflife.digital/?slow=1" RAVEN=1 DAO_ALIAS=1 bash deploy/vps-setup.sh
+cd /root/game-setup && RUN_TESTS=0 AUTO_DEPLOY=0 HARDEN_SSH=0 DOMAINS="gameoflife.digital www.gameoflife.digital" CROSSROADS="malign.io www.malign.io" KIDS="malign.me www.malign.me" TEENS="malign.tech www.malign.tech" SHOP="malign.shop www.malign.shop" SHOP_KIDS="shop.malign.me" SHOP_TEENS="shop.malign.tech" SHOP_ADULTS="shop.gameoflife.digital" AGE_LINKS="seniors.gameoflife.digital>https://gameoflife.digital kids.malign.io>https://malign.me teens.malign.io>https://malign.tech adults.malign.io>https://gameoflife.digital seniors.malign.io>https://gameoflife.digital kids.malign.shop>https://shop.malign.me teens.malign.shop>https://shop.malign.tech adults.malign.shop>https://shop.gameoflife.digital seniors.malign.shop>https://shop.gameoflife.digital" RAVEN=1 DAO_ALIAS=1 bash deploy/vps-setup.sh
 ```
 ```
 ( readlink -f /opt/game/current; systemctl is-active game caddy; curl -fsS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/api/config )

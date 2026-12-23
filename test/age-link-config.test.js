@@ -81,9 +81,12 @@ describe('VPS age shortcuts', { skip: !bash && 'needs bash 4 or newer' }, () => 
     const absent = check({ DOMAINS: roles.DOMAINS });
     assert.equal(absent.status, 0, absent.stderr);
     assert.equal(absent.stdout, '');
-    const gameOnly = check({ DOMAINS: roles.DOMAINS, AGE_LINKS: 'seniors.play.example>https://play.example/?slow=1' });
-    assert.equal(gameOnly.status, 0, gameOnly.stderr);
-    assert.equal(gameOnly.stdout, 'seniors.play.example');
+    // The old seniors names lead to the adults' site. A server set up before December 2026 remembers them with ?slow=1.
+    for (const to of ['https://play.example', 'https://play.example/?slow=1']) {
+      const gameOnly = check({ DOMAINS: roles.DOMAINS, AGE_LINKS: 'seniors.play.example>' + to });
+      assert.equal(gameOnly.status, 0, gameOnly.stderr);
+      assert.equal(gameOnly.stdout, 'seniors.play.example');
+    }
     const result = check({ ...roles, AGE_LINKS: [
       'kids.map.example>https://www.garden.example',
       'teens.shop.example>https://shop.workshop.example',
@@ -100,7 +103,7 @@ describe('VPS age shortcuts', { skip: !bash && 'needs bash 4 or newer' }, () => 
       'kids.custom.example>https://play.example', 'www.kids.map.example>https://workshop.example',
       'teens.shop.example>https://shop.play.example', 'teens.map.example>https://shop.workshop.example',
       'kids.shop.example>https://garden.example', 'adults.map.example>https://garden.example',
-      'seniors.shop.example>https://shop.play.example', 'seniors.play.example>https://play.example/?slow=0',
+      'seniors.shop.example>https://garden.example', 'seniors.play.example>https://play.example/?slow=0', 'adults.map.example>https://play.example/?slow=1',
       'kids.map.example>https://garden.example.invalid', 'kids.map.example>https://garden.example/?next=play.example',
       'teens.map.example>https://workshop.example/community.html', 'kids.map.example>http://garden.example',
     ];

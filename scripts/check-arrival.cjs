@@ -84,7 +84,7 @@ async function arrival(page, base) {
   await page.locator('.film-heroes').click();
   await page.locator('.hero-row').first().click();
   const link = await page.locator('dialog[open] .hero-site').getAttribute('href');
-  assert.match(link, /#view-seniors$/);
+  assert.match(link, /\?slow=1#view-adults$/);
   await page.locator('.hero-all').click();
 }
 

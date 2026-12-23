@@ -37,20 +37,20 @@ The hosting plan uses one Hostinger VPS in the EU. Caddy selects files by hostna
 
 | Address | Name in the story | Who it is for | What it is | Keeps or sends data? | Folder |
 | --- | --- | --- | --- | --- | --- |
-| **malign.io** | Mars, the crossroads | Everyone | Pip on Mars and four flight paths: kids, teenagers, adults, seniors. Also *Pip's journey* (the roadmap) and a Community page. | No | `crossroads/` |
-| **gameoflife.digital** | The Game of Life | Adults (18+), and seniors | The game itself, with its server: players, gallery, leaderboards, Pip the Bot, wallet and DAO, the books' home, the codes page, a Community page. | Accounts and optional sharing for adults. See `docs/MANUAL.md` §5. | `public/`, `server/` |
+| **malign.io** | Mars, the crossroads | Everyone | Pip on Mars and three flight paths: kids, teenagers, adults. Also *Pip's journey* (the roadmap) and a Community page. | No | `crossroads/` |
+| **gameoflife.digital** | The Game of Life | Adults (18+) | The game itself, with its server: players, gallery, leaderboards, Pip the Bot, wallet and DAO, the books' home, the codes page, a Community page. | Accounts and optional sharing for adults. See `docs/MANUAL.md` §5. | `public/`, `server/` |
 | **malign.me** | Pip's garden | Kids (under 13) | A growing board, talk corner and book downloads. | Optional local world saves | `playground/kids.html` |
 | **malign.tech** | Pip's workshop | Teenagers (13 to 17) | A 16 by 16 board, patterns, the rules, a little history, and the prophecy judged on the device. | No | `playground/teens.html` |
-| **malign.shop** | Pip’s shop | Everyone | Four age paths lead to two youth idea boxes and a separate adult catalogue. Purchases are closed. | Optional local postcard downloads | `playground/shop.html`, `playground/ideas.html`, `shop-adults/catalogue.html` |
+| **malign.shop** | Pip’s shop | Everyone | Three age paths lead to two youth idea boxes and a separate adult catalogue. Purchases are closed. | Optional local postcard downloads | `playground/shop.html`, `playground/ideas.html`, `shop-adults/catalogue.html` |
 | **forum.** and **wiki.gameoflife.digital** | The community home | Adults (18+) | Discourse and MediaWiki. Opening remains pending. | Accounts, posts and service records require separate privacy review. | `deploy/` |
 
-Details for each site are in [the sites folder](../sites/). The Seniors audience has its own file, [seniors.md](../sites/seniors.md), because it has no site of its own yet.
+Details for each site are in [the sites folder](../sites/). Seniors were an age of their own until 23 December 2026: [seniors.md](../sites/seniors.md) is kept as a record.
 
 ## How the sites connect in the proposal
 
 - The garden and workshop link directly to `shop.malign.me` and `shop.malign.tech` respectively. Each offers only an idea box. Postcards stay on the device. Server uploads remain disabled.
 - The garden serves 33 approved downloads at `malign.me/books/` from a local cache checked against `tools/library/published.json`. Private Firebase Storage is proposed for the originals. Readers contact only the garden.
-- Youth talk corners offer prompts for conversations away from the screen. Adult forum and wiki links remain closed. Adults and seniors choose destinations on Mars, including the separate catalogue at `shop.gameoflife.digital`.
+- Youth talk corners offer prompts for conversations away from the screen. Adult forum and wiki links remain closed. Adults choose destinations on Mars, including the separate catalogue at `shop.gameoflife.digital`.
 - URL fragments suggest a view. Neither fragments nor a guardian question verify age. The game relies on self-declaration. An under-18 answer offers a youth destination without creating a player profile. The destination choice lasts only in memory.
 
 ## The DAO and its Charter

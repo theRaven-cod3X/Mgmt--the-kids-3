@@ -71,15 +71,15 @@ async function direct(page, link, target) {
   assert.equal(page.url(), target);
 }
 
-async function readBook(page, book, first, second, age) {
-  const view = '#view-' + age;
+async function readBook(page, book, first, second, age, slow = '') {
+  const view = slow + '#view-' + age;
   const url = file => 'https://malign.io/' + file + '.html' + view;
   await page.goto(url(book));
   await direct(page, page.locator('.h-card[href*="' + first + '.html"]').first(), url(first));
   assert.equal(await page.locator('body.vn-arriving').count(), 0);
   // A chapter turn must complete immediately even on a paused clock.
   await Promise.all([page.waitForURL(url(second)), page.keyboard.press('ArrowRight')]);
-  const animated = age !== 'seniors' && await page.evaluate(() => !!window.navigation?.activation?.from);
+  const animated = !slow && await page.evaluate(() => !!window.navigation?.activation?.from);
   assert.equal(await page.locator('body.vn-read-next').count(), Number(animated));
   assert.equal(await page.locator('body.vn-arriving').count(), 0);
   await explore(page);
@@ -230,11 +230,10 @@ async function run() {
         await page.goto(source);
         await checkDrawer(page, edition, talk, shop ? '#ideas' : '');
         await noAdultLinks(page);
-        for (const who of ['adults', 'seniors']) {
-          const choice = page.locator('.vn-view-age[data-age="' + who + '"]');
-          assert.equal(await href(choice), 'https://malign.io/#' + who + (shop ? '-shop' : ''));
-          assert.equal(await choice.getAttribute('aria-describedby'), 'vn-view-why');
-        }
+        assert.equal(await page.locator('.vn-view-age').count(), 3);
+        const choice = page.locator('.vn-view-age[data-age="adults"]');
+        assert.equal(await href(choice), 'https://malign.io/#adults' + (shop ? '-shop' : ''));
+        assert.equal(await choice.getAttribute('aria-describedby'), 'vn-view-why');
         await page.keyboard.press('Escape');
         assert.equal(await page.locator('.vn-explore:focus, .vn-more:focus').count(), 1);
         await explore(page);
@@ -280,13 +279,13 @@ async function run() {
     assert.equal(page.url(), 'https://malign.me/', 'a second action cancels a pending flight');
 
     await readBook(page, 'heroes', 'hero-tesla', 'hero-musk', 'kids');
-    await readBook(page, 'heroes', 'hero-tesla', 'hero-musk', 'seniors');
+    await readBook(page, 'heroes', 'hero-tesla', 'hero-musk', 'adults', '?slow=1');
     await readBook(page, 'muses', 'muse-conway', 'muse-ghost', 'teens');
     const music = 'https://malign.io/music.html';
     const common = 'https://raven.malign.io/';
     await page.goto(music);
     await checkDrawer(page, common, '');
-    for (const [age, suffix] of [['kids', 'me'], ['teens', 'tech'], ['adults', 'io'], ['seniors', 'io']]) {
+    for (const [age, suffix] of [['kids', 'me'], ['teens', 'tech'], ['adults', 'io']]) {
       await page.keyboard.press('Escape');
       await page.locator('.vn-choose').press('Enter');
       await page.locator('.vn-view-age[data-age="' + age + '"]').press('Enter');
@@ -295,6 +294,10 @@ async function run() {
       await checkDrawer(page, 'https://raven.malign.' + suffix + '/', talk);
       await noAdultLinks(page);
     }
+    // Bigger and slower, from the game's own link: the size goes along, and every link opens at once.
+    await page.goto(music + '?slow=1#view-adults');
+    await checkDrawer(page, common, 'https://malign.io/?slow=1#adults-talk');
+    await noAdultLinks(page);
     await direct(page, stop(page, 'Roadmap'), common + 'roadmap.html');
 
     await page.setViewportSize({ width: 1280, height: 900 });

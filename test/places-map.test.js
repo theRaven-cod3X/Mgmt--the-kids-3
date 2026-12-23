@@ -8,8 +8,8 @@ const html = readFileSync(new URL('../crossroads/map.html', import.meta.url), 'u
 const parts = new Map(Array.from(html.matchAll(/<section class="m-island" id="(\w+)"([\s\S]*?)<\/section>/g), m => [m[1], m[2]]));
 const hrefs = fragment => Array.from(fragment.matchAll(/<a\b[^>]* href="([^"]+)"/g), m => m[1]);
 
-test('the five island selectors, destinations and return links work before the script runs', () => {
-  const keys = ['everyone', 'kids', 'teens', 'adults', 'seniors'];
+test('the four island selectors, destinations and return links work before the script runs', () => {
+  const keys = ['everyone', 'kids', 'teens', 'adults'];
   assert.deepEqual([...parts.keys()], keys);
   assert.deepEqual(hrefs(html.match(/<nav [^>]+id="islands"[\s\S]*?<\/nav>/)[0]), keys.map(id => '#' + id));
   assert.match(html, /<meta name="referrer" content="no-referrer">/);
@@ -76,7 +76,7 @@ test('a visit, a view change and restored history keep one list and its chosen i
   tab.dispatchEvent(new Event('hashchange'));
   current('teens');
   assert.ok(heading.focused && heading.shown);
-  for (const [hash, key] of [['#landed-2-seniors', 'seniors'], ['#adults', 'adults'], ['#adults-unknown', 'everyone'], ['', 'everyone']]) {
+  for (const [hash, key] of [['#seniors', 'adults'], ['#landed-2-seniors', 'adults'], ['#adults', 'adults'], ['#adults-unknown', 'everyone'], ['', 'everyone']]) {
     address.hash = hash;
     tab.dispatchEvent(new Event('pageshow'));
     current(key);

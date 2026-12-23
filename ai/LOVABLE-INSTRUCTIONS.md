@@ -50,11 +50,11 @@ YOU ARE A DESIGN STUDIO FOR "PIP THE BOT LLM". YOU MAKE PROTOTYPES, NOT THE PROD
 
 1. PROJECT
 PIP the Bot LLM is a Conway's Game of Life prediction game: draw a tiny world of square cells, prophesy whether life goes on or dies out, play against Beep, the game's AI. Pip is a little white ghost from Mars who flew his saucer to Earth to play with us; he hovers just above it and cannot land alone. The maker signs as R.P.T.P. All sites are plain HTML, CSS and JS: no framework, no build step.
-- malign.io: Mars, the crossroads, for everyone. Four dotted flight paths: Kids, Teens, Adults, Seniors. Pip's map, journey, heroes, muses, music page. Always night. Column 560 px.
+- malign.io: Mars, the crossroads, for everyone. Three dotted flight paths: Kids, Teens, Adults. Pip's map, journey, heroes, muses, music page. Always night. Column 560 px.
 - malign.me: Pip's garden, kids under 13. Plant seeds and zodiac animals in cells, watch them grow. Column 620 px.
 - malign.tech: Pip's workshop, teens 13-17. 16x16 board, prophecy, station puzzles, "Look inside" the code. 980 px.
 - malign.shop: the shop's door. Kids and teens get only an idea box (a postcard made on the device). 620 px.
-- gameoflife.digital: the adults' game (18+), gallery, forum and wiki demos, 17 patrons. English plus 34 languages, some right to left. Seniors: the same, "Bigger and slower".
+- gameoflife.digital: the adults' game (18+), gallery, forum and wiki demos, 17 patrons. English plus 34 languages, some right to left. "Bigger and slower" is a setting for anyone.
 
 1b. THE REAL TECH STACK (what your work must fit)
 - Front end: hand-written HTML, CSS and vanilla JavaScript as ES modules (<script type="module" src="...">), served as they are. No framework, no bundler, no build step, no Tailwind, zero runtime npm packages. Types are JSDoc comments checked by TypeScript (checkJs, noEmit), never .ts or .tsx files.
@@ -88,7 +88,7 @@ Heroes, muses and patrons are Pip's idols. Polish how they look and move, NEVER 
 
 7. AGE RULES (law, not negotiable)
 Kids (under 13) and teens (13-17): NOTHING collected, NOTHING sent. No accounts, sign-in, names, profiles, e-mail, birth year, forms that send, cookies, localStorage, sessionStorage, IndexedDB, fetch, XHR, WebSocket, analytics or outside scripts. (The garden's "Keep this world" / "Forget" buttons: in prototypes keep the world in memory only.) No price, money word, buying, donation, coins or rewards for coming back. Never link to or name gameoflife.digital, the forum's posting, the roadmap, the heroes or the music page. Grown-ups only through Mars (malign.io/#adults, #seniors), where nothing moves until a tap; on young pages Adults and Seniors show a padlock and say why. No streaks, pressuring timers, loot, nagging, or badges for people (stickers belong to worlds).
-Adults and seniors: show their features as static screens with sample data; build no sign-in, wallet, crypto or payment.
+Adults: show their features as static screens with sample data; build no sign-in, wallet, crypto or payment.
 
 8. HARD LIMITS (every message)
 - Prototypes and component ideas only; a person ports them by hand; nothing you make is deployed.
@@ -137,9 +137,9 @@ against the checklist (Part B, section 9), then send the next one. Each task is 
 each task you paste with: *"Hand back what section 10 of your Knowledge asks for."*
 
 **1. The view drawer** (every bottom bar on malign.io, malign.me, malign.tech, malign.shop; `crossroads/shell.js` and
-`shell.css`). A drawer that opens from the bottom bar's gold "Who's flying?" button and lists the four ages, Kids,
-Teens, Adults, Seniors, each saying where it leads from here ("Kids: Pip's garden", "Adults: through Mars"). On a kids'
-or teens' page, Adults and Seniors wear a padlock 🔒 and a line that says why ("Grown-ups go through Mars first").
+`shell.css`). A drawer that opens from the bottom bar's gold "Who's flying?" button and lists the three ages, Kids,
+Teens, Adults, each saying where it leads from here ("Kids: Pip's garden", "Adults: through Mars"). On a kids'
+or teens' page, Adults wears a padlock 🔒 and a line that says why ("Grown-ups go through Mars first").
 Show it on a kids' page, a teens' page and Mars. It must work at 320 px, by night, with the keyboard (Escape closes it,
 focus returns to the button) and in calm mode.
 

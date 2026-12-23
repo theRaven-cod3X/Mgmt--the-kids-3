@@ -45,6 +45,18 @@ test('opening a current device or checking a youth answer never probes capacity 
   assert.deepEqual(d.writes, []);
 });
 
+test('a player saved as a senior carries on as an adult with everything they had', async (t) => {
+  const d = device(t), a = await open(), old = adult(a, 'Fern');
+  const records = d.saved();
+  records[0] = { ...records[0], ageGroup: '65+', wins: 7 };
+  records.push({ ...records[0], id: 'older', tag: 'older-tag', name: 'Moss', ageGroup: '45-64' });
+  d.data.set(key, JSON.stringify(records));
+  const b = await open();
+  assert.deepEqual(b.list().map(p => p.ageGroup), ['45+', '45+']);
+  assert.deepEqual(d.saved(), records.map(p => ({ ...p, ageGroup: '45+' })), 'only the group changes: names, tags, PINs and scores stay');
+  assert.equal(d.saved()[0].id, old.id);
+});
+
 test('a blocked visit keeps the same player and preferences on recovery alongside other saved players', async (t) => {
   const d = device(t), a = await open(), first = adult(a, 'Fern');
   d.blocked = true;

@@ -50,7 +50,7 @@ function headers(page) {
         <a href="community.html${query}">Community</a>
         <a href="senate.html${query}">🏛️ Senate</a>
         <a href="patrons.html${query}">🏛️ Patrons</a>
-        <a href="${PIP}/map.html#${large ? 'seniors' : 'adults'}" rel="noreferrer">🗺️ Pip’s map</a>
+        <a href="${PIP}/map.html${large ? '?slow=1' : ''}#adults" rel="noreferrer">🗺️ Pip’s map</a>
         <a href="${roadmap}/roadmap.html" rel="noreferrer">Roadmap</a>
       </nav>
     </details>
@@ -93,7 +93,7 @@ const people = () => `        <h3>Pip's heroes</h3>
         <h3>The muses</h3>
         <ul class="w-people">${MUSES.map((m) => `<li><a href="${PIP}/${m.page || `muse-${m.key}.html`}">${m.icon} ${esc(m.who)}</a>, ${esc(m.title)}</li>`).join('')}</ul>`;
 
-// The view switch at the bottom of the game site's community pages: the same four ages as on Pip's sites, each leading
+// The view switch at the bottom of the game site's community pages: the same three ages as on Pip's sites, each leading
 // to the matching page for that age. The script-free demos use a native popover with a footer fallback. Kids and
 // teenagers go to their own talk corners from the forum. The guide leads them to their island of
 // Pip's map. The forum and guide also use a CSS target for copies served without the game's server.
@@ -104,10 +104,12 @@ const VIEWS = {
   books: { kids: ['https://malign.me/pip-books.html', 'Pip’s little books'], teens: ['https://malign.tech', 'the workshop'] },
   guide: { kids: [`${PIP}/map.html#kids`, 'their island of Pip’s map'], teens: [`${PIP}/map.html#teens`, 'their island of Pip’s map'] },
 };
-const AGES = [['kids', '🌱', 'Kids', 'under 13'], ['teens', '🔧', 'Teens', '13 to 17'], ['adults', '🎮', 'Adults', '18 and over'], ['seniors', '🫖', 'Seniors', 'bigger and slower']];
+const AGES = [['kids', '🌱', 'Kids', 'under 13'], ['teens', '🔧', 'Teens', '13 to 17'], ['adults', '🎮', 'Adults', '18 and over'],
+  // Not an age: the reading size anyone can choose.
+  ['larger', '🔍', 'Bigger and slower', 'for anyone']];
 /** @param {'talk' | 'guide' | 'books' | 'support'} kind @param {string[]} [topics] */
 const views = (kind, topics) => {
-  const title = `<span class="views-regular"><span aria-hidden="true">🎮</span> Adults</span><span class="views-large"><span aria-hidden="true">🫖</span> Seniors</span> <span class="views-caret" aria-hidden="true">▴</span>`;
+  const title = `<span class="views-now"><span aria-hidden="true">🎮</span> Adults</span> <span class="views-caret" aria-hidden="true">▴</span>`;
   const trigger = topics
     ? `<nav class="views demo-views" aria-label="Choose a view">
   <button type="button" class="view-trigger" popovertarget="reading-views">${title}</button>`
@@ -120,8 +122,8 @@ const views = (kind, topics) => {
     <p>These pages are for adults, 18 and over. Switch the view, and Pip takes you to the matching page:</p>
     <ul>
 ${AGES.map(([key, icon, name, who]) => {
-    const slow = key === 'seniors' ? '1' : '0';
-    const same = '?slow=' + slow + (topics && slow === '1' ? '#seniors' : '');
+    const slow = key === 'larger' ? '1' : '0';
+    const same = '?slow=' + slow + (topics && slow === '1' ? '#larger' : '');
     const [href, label] = VIEWS[kind][key] || [same, ''];
     const action = label ? 'To ' + label : slow === '1' ? 'Larger text' : 'Standard text';
     if (topics && !label) {
@@ -177,7 +179,7 @@ ${DOOR}<main class="demo patrons">
       <nav class="demo-tabs" aria-label="The community">
       <a href="community.html">Community</a><a href="forum.html">💬 Forum</a><a href="wiki.html">📖 Guide</a><a href="senate.html">🏛️ Senate</a><a href="patrons.html"${p.title.startsWith('The patrons') ? ' aria-current="page"' : ''}>🏛️ Patrons</a>
       <a class="views-regular" href="${PIP}/map.html#adults" rel="noreferrer">🗺️ Pip’s map</a>
-      <a class="views-large" href="${PIP}/map.html#seniors" rel="noreferrer">🗺️ Pip’s map</a>
+      <a class="views-large" href="${PIP}/map.html?slow=1#adults" rel="noreferrer">🗺️ Pip’s map</a>
       <a class="views-regular" href="https://raven.gameoflife.digital/" rel="noreferrer">Project map</a>
       <a class="views-large" href="https://crypto.gameoflife.digital/" rel="noreferrer">Project map</a>
       <a class="views-regular" href="https://raven.gameoflife.digital/roadmap.html" rel="noreferrer">Roadmap</a>
@@ -312,7 +314,7 @@ ${DOOR}<main class="demo patrons senate">
       <nav class="demo-tabs" aria-label="The community">
       <a href="community.html">Community</a><a href="forum.html">💬 Forum</a><a href="wiki.html">📖 Guide</a><a href="senate.html"${p.seat ? '' : ' aria-current="page"'}>🏛️ Senate</a><a href="patrons.html">🏛️ Patrons</a><a href="dao.html">DAO</a>
       <a class="views-regular" href="${PIP}/map.html#adults" rel="noreferrer">🗺️ Pip’s map</a>
-      <a class="views-large" href="${PIP}/map.html#seniors" rel="noreferrer">🗺️ Pip’s map</a>
+      <a class="views-large" href="${PIP}/map.html?slow=1#adults" rel="noreferrer">🗺️ Pip’s map</a>
       <a class="views-regular" href="https://raven.gameoflife.digital/roadmap.html" rel="noreferrer">Roadmap</a>
       <a class="views-large" href="https://crypto.gameoflife.digital/roadmap.html" rel="noreferrer">Roadmap</a>
       </nav>
@@ -364,7 +366,7 @@ export function demos() {
   const wiki = fill(read('wiki.html'), 'header', headers('wiki'));
   const guide = fill(fill(fill(wiki, 'seats', seats()), 'stations', stations()), 'people', people());
   // Page sections are the single source for the script-free topic switch. Leave the
-  // fallback views and the body’s legacy #seniors target out of this list.
+  // fallback views and the body’s #larger target out of this list.
   const sections = (/** @type {string} */ html) => [...html.slice(html.indexOf('<main'), html.indexOf('</main>')).matchAll(/ id="([a-z][a-z0-9-]*)"/g)].map(m => m[1]);
   const roomsList = sections(forum), articles = sections(guide);
   const rules = [...new Set([...roomsList, ...articles])].map(id =>

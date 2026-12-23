@@ -134,8 +134,8 @@ export const CHAPTERS = [
 /** Six questions for the launch, one from each chapter, for the pilot's age. A second flight brings the other six.
  * @param {string} age @param {number} [flight] @returns {Question[]} */
 export function sixFor(age, flight = 0) {
-  const seniors = age === 'seniors', who = age === 'kids' || age === 'teens' ? age : 'adults';
-  return CHAPTERS.map((chapter) => chapter[who][(flight + Number(seniors)) % 2]);
+  const who = age === 'kids' || age === 'teens' ? age : 'adults';
+  return CHAPTERS.map((chapter) => chapter[who][flight % 2]);
 }
 /** The six questions of one chapter. @param {number} index */
 export const chapterQuestions = (index) => { const { kids, teens, adults } = CHAPTERS[index]; return [...kids, ...teens, ...adults]; };

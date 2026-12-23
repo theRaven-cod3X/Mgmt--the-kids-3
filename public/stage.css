@@ -99,7 +99,7 @@
 #nav .nav-ages { margin: 0; border-top: 0; padding: 0; align-items: stretch; gap: .5rem; }
 #nav .nav-ages-ask { padding-inline: 8px; font-size: .9em; }
 #nav .nav-age { line-height: 1.2; justify-content: center; }
-@media (min-width: 36rem) { #nav .nav-ages { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 36rem) { #nav .nav-ages { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 1000px) { #nav .drawer-section.drawer-section { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 720px) { #nav .drawer-section.drawer-section { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.4rem), 1fr)); } }
 @media (max-width: 23rem) {
@@ -151,9 +151,9 @@
 /* Reduced-motion visibility transitions postpone keyboard focus even for a fraction of a frame. */
 :root.calm .page :is(#nav,#usermenu), :root.calm .page :is(#nav,#usermenu) * { transition-duration: 0s !important; }
 
-/* On a phone the four ages share one row, so the list of games starts on the first screen. */
+/* On a phone the three ages share one row, so the list of games starts on the first screen. */
 @media (max-width: 36rem) {
-  #nav .nav-ages { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  #nav .nav-ages { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   #nav .nav-age { flex-direction: column; justify-content: center; gap: 2px; min-height: 58px; padding: 6px 2px; font-size: .84em; }
 }
 #nav .drawer-section a { border: 0; border-radius: 0; clip-path: var(--pl-steps); }

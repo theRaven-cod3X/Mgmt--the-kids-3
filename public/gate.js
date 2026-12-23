@@ -7,8 +7,13 @@ export function ageGroupFor(year, today = new Date()) {
   const age = today.getFullYear() - year - 1; // the youngest they can be, so nobody is placed in an older group by mistake
   // Everyone the gate lets in is 18 or over, so the youngest group starts there. ('16-17' is only found in records
   // from before the game became adults only.)
-  return age < 25 ? '18-24' : age < 45 ? '25-44' : age < 65 ? '45-64' : '65+';
+  return age < 25 ? '18-24' : age < 45 ? '25-44' : '45+';
 }
+
+// Until December 2026 the oldest group was two: 45 to 64, and seniors from 65. Records keep what was written then, and
+// every reader counts both as the one group they are now.
+/** @param {string | null | undefined} group */
+export const ageBand = group => group === '45-64' || group === '65+' ? '45+' : group ?? null;
 
 /** @param {number} year @param {Date} [today] @returns {'ok' | 'young' | 'ask-birthday'} */
 export function checkYear(year, today = new Date()) {
@@ -32,7 +37,7 @@ export function ageDestination(year, birthday, today = new Date()) {
 // An older release let 16–17 year olds play. Its 'ok' alone cannot enable accounts or chat.
 /** @typedef {{gate: string, ageGroup: string | null}} Age */
 /** @param {Age | null} p */
-export const isAdult = (p) => p?.gate === 'ok' && ['18-24', '25-44', '45-64', '65+'].includes(p.ageGroup || '');
+export const isAdult = (p) => p?.gate === 'ok' && ['18-24', '25-44', '45+'].includes(ageBand(p.ageGroup) || '');
 
 /** A fragment can open Pip's landing page, never grant access to a player.
  * @param {string} route @param {(Age & { pin?: unknown, cryptoReady?: boolean }) | null} player @param {boolean} visitingPip

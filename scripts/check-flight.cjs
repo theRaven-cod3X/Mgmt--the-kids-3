@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 
 const mars = 'https://malign.io/';
 const rocket = mars + '#build'; // past Pip's doorstep, where a language is chosen first
-const stops = ['https://malign.me/', 'https://malign.tech/', 'https://gameoflife.digital/#games', 'https://gameoflife.digital/?slow=1#games'];
+const stops = ['https://malign.me/', 'https://malign.tech/', 'https://gameoflife.digital/#games'];
 const path = (page, age) => page.locator('#paths a[data-key="' + age + '"]');
 const LAUNCH = 5400; // five beats of the countdown and the trip out of sight
 const href = link => link.evaluate(a => a.href);
@@ -113,7 +113,7 @@ async function tour(page, age) {
   assert.equal(await page.locator('.tour-hearts .gone').count(), 0);
   for (let i = 0; i < 40 && !await page.locator('.tour-over h2').isVisible(); i++) await page.clock.runFor(1000);
   assert.equal(await page.locator('.tour-hearts .gone').count(), 3);
-  assert.equal(await page.locator('.tour-over .tour-board').count(), young ? 0 : 1, 'only adults and seniors see scores to beat');
+  assert.equal(await page.locator('.tour-over .tour-board').count(), young ? 0 : 1, 'only adults see scores to beat');
   assert.equal(await page.locator('.tour-over .tour-goals').count(), young ? 1 : 0);
   await page.keyboard.press('Escape');
   await page.locator('.tour-count').press('Enter');
@@ -169,7 +169,7 @@ async function run() {
       if (youth && request.method() === 'GET' && /^\/arcade-(?:falling|beat|mail|comet|seed)\.(?:js|css)$/.test(url.pathname)) {
         return route.fulfill({ path: join(__dirname, '..', 'public', url.pathname.slice(1)) });
       }
-      if (request.isNavigationRequest() && stops.slice(2).includes(url.href+'#games')) {
+      if (request.isNavigationRequest() && [stops[2], 'https://gameoflife.digital/?slow=1#games'].includes(url.href+'#games')) {
         return route.fulfill({ contentType: 'text/html', body: '<title>Adult destination</title>' });
       }
       errors.push('Unexpected request to ' + url.origin + url.pathname);
@@ -190,7 +190,7 @@ async function run() {
       assert.deepEqual(await plain.locator('a').evaluateAll(links => links.map(a => a.href)), stops);
       assert.equal(await plain.locator('a:visible').count(), 2);
       await plain.locator('summary').press('Enter');
-      assert.equal(await plain.locator('a:visible').count(), 4);
+      assert.equal(await plain.locator('a:visible').count(), 3);
     });
     await check({}, async page => {
       assert.deepEqual(await page.locator('#paths a').evaluateAll(links => links.map(a => a.href)), stops);
@@ -250,12 +250,13 @@ async function run() {
     console.log('Script-free routes, assembly, pause, three crashes, rescue, retry and touch flight passed.');
 
     await check({ viewport: { width: 1280, height: 820 } }, async page => {
+      await page.goto(mars + '?slow=1#build'); // Bigger and slower, carried here by the game's own link
       await assemble(page);
-      await play(page, 'seniors');
-      await calmWin(page, 'seniors');
+      await play(page, 'adults');
+      await calmWin(page, 'adults');
       assert.equal(await href(page.locator('#door-second')), 'https://gameoflife.digital/?slow=1#leaderboard');
       await page.locator('#door-games').press('Enter');
-      await page.waitForURL(stops[3]);
+      await page.waitForURL('https://gameoflife.digital/?slow=1#games');
     });
     await check({ reducedMotion: 'reduce' }, async page => {
       await page.locator('#workshop').waitFor();
@@ -334,7 +335,7 @@ async function run() {
       await page.clock.runFor(2300);
       assert.equal(page.url(), mars + '#adults-shop', 'a preferred path never starts a flight');
       assert.equal(await href(path(page, 'teens')), 'https://shop.malign.tech/');
-      assert.equal(await href(path(page, 'seniors')), 'https://shop.gameoflife.digital/?slow=1');
+      assert.equal(await href(path(page, 'adults')), 'https://shop.gameoflife.digital/');
       await play(page, 'kids'); // a visit with a destination is played too
       await page.locator('#open-stop').click();
       await page.locator('#home-skip').click();
@@ -467,7 +468,7 @@ async function run() {
       assert.equal(await page.locator('#entries li').count(), 0);
     });
     assert.deepEqual(errors, []);
-    console.log('Seniors, reduced motion, step-by-step flight, age gate, cancel and skip passed.');
+    console.log('Bigger and slower, reduced motion, step-by-step flight, age gate, cancel and skip passed.');
   } finally { await browser.close(); }
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });

@@ -2,6 +2,7 @@
 // Only the Share transaction can mark a game as counted. Deletion reverses the same
 // contribution, including after a wallet has been detached.
 import { BADGES, isFacts } from '../public/traits.js';
+import { isAdult } from '../public/gate.js';
 import { validGameProof } from './dao.js';
 
 /** @typedef {import('./types.js').Game} Game */
@@ -45,7 +46,7 @@ export function changeTotals(previous, g, sign) {
   const f = g.worldFacts;
   if (g.profileVersion !== 1 || !g.tag || f?.schema !== 1 || !isFacts(f) ||
       f.generations !== g.generations || !validGameProof(g) ||
-      (g.ageGroup !== null && !['18-24', '25-44', '45-64', '65+'].includes(g.ageGroup))) {
+      (g.ageGroup !== null && !isAdult({ gate: 'ok', ageGroup: g.ageGroup }))) {
     // A damaged record must still be erasable. Discard its unreliable summary.
     if (sign < 0) return null;
     throw new Error('Invalid shared game for the private profile.');

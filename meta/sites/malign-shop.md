@@ -15,7 +15,7 @@ The youth shops offer idea boxes only. Children and teenagers never see payment 
 
 | Part | File | What it does |
 | --- | --- | --- |
-| **The door** | `playground/shop.html` | Four paths for kids, teens, adults and seniors. Adult paths require a separate choice on Mars. |
+| **The door** | `playground/shop.html` | Three paths for kids, teens and adults. The adults’ path requires a separate choice on Mars. |
 | **Youth idea boxes** | `playground/ideas.html`, `ideas.js` | Both `shop.malign.me` and `shop.malign.tech` offer a drawing, sticker and optional short message. The visitor can download a postcard locally. No accounts, payments, tracking or uploads. |
 | **Adult catalogue** | `shop-adults/catalogue.html` | Only `shop.gameoflife.digital` serves the print guide and links to the adult books page. Buying is closed. |
 | **Pip needs help** | `playground/pip-help.js` | Links youth visitors to their own idea box. |

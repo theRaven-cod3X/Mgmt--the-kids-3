@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { AGES, MATCH, marsTopic, siteView, topicFor, viewFor, viewLink, returnStop, ravenMap, ravenFlight } from '../crossroads/navigation.js';
+import { AGES, MATCH, marsTopic, siteView, topicFor, viewFor, viewLink, largerLink, returnStop, ravenMap, ravenFlight } from '../crossroads/navigation.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const PAGES = ['crossroads/index.html', 'crossroads/roadmap.html', 'crossroads/map.html', 'crossroads/community.html', 'playground/kids.html', 'playground/teens.html', 'playground/shop.html', 'playground/community.html'];
@@ -44,10 +44,10 @@ test('the garden and the workshop speak the game’s words', () => {
   for (const f of ['playground/kids.html', 'playground/teens.html']) assert.match(read(f), />Wake it up<\/button>/, f);
 });
 
-test('who’s flying? four ages on every site; adults and seniors only ever through Mars', () => {
+test('who’s flying? three ages on every site; adults only ever through Mars', () => {
   const js = read('playground/shell.js');
-  assert.deepEqual(AGES.map(({ key }) => [key, MATCH.home[key][0]]), [['kids', 'https://malign.me'], ['teens', 'https://malign.tech'], ['adults', 'https://malign.io/#adults'], ['seniors', 'https://malign.io/#seniors']]);
-  assert.match(js, /a\.key === 'adults' \|\| a\.key === 'seniors'/, 'a padlock on a kids’ or teens’ page');
+  assert.deepEqual(AGES.map(({ key }) => [key, MATCH.home[key][0]]), [['kids', 'https://malign.me'], ['teens', 'https://malign.tech'], ['adults', 'https://malign.io/#adults']]);
+  assert.match(js, /a\.key === 'adults'/, 'a padlock on a kids’ or teens’ page');
   // Mars only lights the path: nothing flies, and nothing opens, until someone taps it.
   const mars = read('crossroads/crossroads.js'), wait = mars.slice(mars.indexOf('function waitOn'), mars.indexOf("addEventListener('hashchange', waitOn)"));
   assert.ok(wait.length > 0); assert.doesNotMatch(wait, /fly\(|location\.assign|\.click\(\)/);
@@ -55,7 +55,7 @@ test('who’s flying? four ages on every site; adults and seniors only ever thro
 
 test('Mars opens directly into the scene, arrivals keep the page interactive and the opening replays on request', () => {
   const js = read('playground/shell.js'), css = read('playground/shell.css');
-  assert.match(js, /calm = \(\) => reduced\.matches \|\| age === 'seniors'/);
+  assert.match(js, /calm = \(\) => reduced\.matches \|\| larger;/);
   assert.match(js, /!calm\(\).*entry\.type === 'navigate'.*flight \|\| \(entrance && !location\.hash\)/, 'reloads, history and deep links keep their destination');
   assert.match(js, /if \(!home && !calm\(\)[^\n]+entry\.type === 'navigate'/);
   assert.match(js, /cls\.add\('vn-arriving'\)/);
@@ -77,7 +77,7 @@ test('the shell respects native and scene-owned links, and a pending departure c
   const flight = js.slice(js.indexOf('// ---------- the flight'), js.indexOf('const shared ='));
   for (const guard of ['e.defaultPrevented', 'e.ctrlKey', 'e.metaKey', 'e.shiftKey', 'e.altKey', 'e.button !== 0',
     'a.target', "a.hasAttribute('download')", "a.closest('.sky, .paths')", 'a.href !== original', '!a.isConnected',
-    "cls.contains('flying')", 'location.href !== source', "targetView === 'seniors'"]) assert.ok(flight.includes(guard), guard);
+    "cls.contains('flying')", 'location.href !== source', 'calm()']) assert.ok(flight.includes(guard), guard);
   for (const event of ['pagehide', 'hashchange', 'popstate', 'click']) assert.ok(flight.includes(`addEventListener('${event}', cancelDeparture`));
   assert.match(flight, /event\.key === 'Escape'\) cancelDeparture\(\)/);
   assert.match(flight, /const label = destination\(to\)/);
@@ -113,7 +113,8 @@ test('the last credit invites readers to an existing Heroes stop and keeps youth
 
 test('Pip’s map: one island for each age, and the kids’ and teens’ islands lead only to their own places', () => {
   const html = read('crossroads/map.html');
-  for (const id of ['everyone', 'kids', 'teens', 'adults', 'seniors']) assert.match(html, new RegExp(`<section class="m-island" id="${id}"`), id);
+  assert.doesNotMatch(html, /seniors/i);
+  for (const id of ['everyone', 'kids', 'teens', 'adults']) assert.match(html, new RegExp(`<section class="m-island" id="${id}"`), id);
   for (const id of ['kids', 'teens']) {
     const island = html.slice(html.indexOf(`id="${id}"`), html.indexOf('</section>', html.indexOf(`id="${id}"`)));
     assert.doesNotMatch(island, /gameoflife\.digital|github/, id);
@@ -121,11 +122,13 @@ test('Pip’s map: one island for each age, and the kids’ and teens’ islands
   assert.match(read('playground/shell.js'), /'https:\/\/malign\.io\/map\.html', '🗺️', 'Map'/);
 });
 
-test('the game’s menu has the same four ages: kids and teens to their sites, seniors is Bigger and slower', () => {
+test('the game’s menu has the same three ages, and Bigger and slower stays a setting for anyone', () => {
   const app = read('public/app.js');
   assert.match(app, /class: 'nav-age', href: youthDestination\(route, 'kids'\)/);
   assert.match(app, /class: 'nav-age', href: youthDestination\(route, 'teens'\)/);
-  assert.match(app, /'aria-pressed': String\(slowNow\), onclick: \(\) => setAge\(true\)/);
+  assert.match(app, /class: 'nav-age', type: 'button', 'aria-pressed': 'true', onclick: stay \}, ageFace\('🎮', t\('Adults'\)\)/);
+  assert.equal(app.match(/class: 'nav-age',/g).length, 3);
+  assert.match(app, /class: 'setting' \}, \[el\('span', \{ class: 'label', text: t\('Bigger and slower'\)/);
 });
 
 test('the shell: a stop for the heroes, muses and music, a landing that says where Pip came from, and a scene after the credits', () => {
@@ -138,7 +141,7 @@ test('the shell: a stop for the heroes, muses and music, a landing that says whe
   assert.doesNotMatch(js, /sessionStorage|document\.cookie/, 'nothing else is kept');
 });
 
-test('the view drawer: the four ages at the bottom of every page, each leading to the matching page, grown-ups only through Mars', () => {
+test('the view drawer: the three ages at the bottom of every page, each leading to the matching page, grown-ups only through Mars', () => {
   const js = read('crossroads/shell.js');
   assert.match(js, /class: 'vn-view-open'/);
   assert.match(js, /const actions = \[music, explore, viewButton, creditsButton\]/);
@@ -151,7 +154,8 @@ test('the view drawer: the four ages at the bottom of every page, each leading t
   assert.match(js, /document\.body\.append\(hud, scrim\)/);
   assert.match(js, /panel\.querySelector\('a\[aria-current\]'\) \|\| panel\.querySelector\('a'\)/);
   for (const topic of ['talk', 'community', 'shop', 'map', 'home', 'books']) {
-    for (const age of ['adults', 'seniors']) assert.equal(new URL(MATCH[topic][age][0]).origin, 'https://malign.io');
+    assert.deepEqual(Object.keys(MATCH[topic]), ['kids', 'teens', 'adults']);
+    assert.equal(new URL(MATCH[topic].adults[0]).origin, 'https://malign.io');
   }
   const mars = read('crossroads/crossroads.js');
   assert.match(mars, /export const AIMS = \{/);
@@ -291,13 +295,13 @@ test('direct, shared and new-tab journeys use safe links even before scripts loa
     assert.doesNotMatch(read('crossroads/' + page), /gameoflife\.digital|#donate/, page);
   }
   const map = read('crossroads/map.html');
-  for (const target of ['#adults', '#adults-books', '#adults-community', '#adults-shop', '#seniors', '#seniors-books']) {
+  for (const target of ['#adults', '#adults-books', '#adults-community', '#adults-shop']) {
     assert.ok(map.includes('href="./' + target + '"'), target);
   }
   assert.match(read('crossroads/shell.js'), /addEventListener\('pageshow', showView\)/);
 });
 
-test('shared views keep each return path, including the senior catalogue and patron destinations through Mars', () => {
+test('shared views keep each return path, including the catalogue and patron destinations through Mars', () => {
   for (const [view, host] of [['kids', 'malign.me'], ['teens', 'malign.tech']]) {
     assert.equal(returnStop(view)[1], 'https://' + host);
     assert.equal(viewLink('https://malign.io/community.html', view), 'https://' + host + '/community.html');
@@ -305,22 +309,33 @@ test('shared views keep each return path, including the senior catalogue and pat
   }
   assert.equal(viewFor('', '/roadmap.html', '#kids-title'), 'kids');
   for (const hash of ['#teens', '#view-teens', '#landed-2-teens']) assert.equal(viewFor('', '/', hash), 'teens');
-  assert.match(read('crossroads/crossroads.js'), /aimAt\(j, \['#' \+ p.key/);
-  for (const view of ['adults', 'seniors']) {
-    assert.equal(returnStop(view)[1], 'https://malign.io/#' + view);
-    assert.equal(viewLink('https://malign.shop/', view), 'https://malign.io/#' + view + '-shop');
-    for (const topic of ['music', 'earth']) assert.equal(viewLink('https://malign.io/#adults-' + topic, view), 'https://malign.io/#' + view + '-' + topic);
-  }
+  assert.match(read('crossroads/crossroads.js'), /aimAt\(j, \['#adults', /);
+  assert.equal(returnStop('adults')[1], 'https://malign.io/#adults');
+  assert.equal(viewLink('https://malign.shop/', 'adults'), 'https://malign.io/#adults-shop');
+  for (const topic of ['music', 'earth']) assert.equal(viewLink('https://malign.io/#adults-' + topic, 'adults'), 'https://malign.io/#adults-' + topic);
   assert.equal(returnStop('https://other.invalid/')[1], 'https://malign.io/');
-  assert.equal(viewLink('https://other.invalid/#adults-music', 'seniors'), 'https://other.invalid/#adults-music');
+  assert.equal(viewLink('https://other.invalid/#adults-music', 'adults'), 'https://other.invalid/#adults-music');
   const mars = read('crossroads/crossroads.js'), map = read('crossroads/map.html');
   for (const route of ['shop', 'books', 'community', 'talk', 'guide']) {
     assert.ok(map.includes('./#adults-' + route), route);
-    assert.ok(map.includes('./#seniors-' + route), route);
   }
-  for (const visit of ['shop.gameoflife.digital/?slow=1', 'gameoflife.digital/books.html?slow=1', 'gameoflife.digital/forum.html?slow=1#seniors', 'gameoflife.digital/wiki.html?slow=1#seniors']) {
-    assert.ok(mars.includes("seniors: ['https://" + visit + "'"), visit);
+  for (const visit of ['shop.gameoflife.digital', 'gameoflife.digital/books.html', 'gameoflife.digital/forum.html#adults', 'gameoflife.digital/wiki.html']) {
+    assert.ok(mars.includes("adults: ['https://" + visit + "'"), visit);
   }
+});
+
+test('an old seniors address opens the same page for adults, and Bigger and slower travels as a setting', () => {
+  for (const hash of ['#seniors', '#seniors-shop', '#view-seniors', '#landed-2-seniors']) assert.equal(viewFor('', '/', hash), 'adults', hash);
+  assert.equal(viewFor('', '/map.html', '#seniors'), 'adults');
+  assert.equal(viewFor('', '/music.html', '#view-seniors'), 'adults');
+  assert.equal(marsTopic('#seniors-books'), 'books');
+  assert.equal(viewLink('https://malign.io/music.html', 'seniors'), 'https://malign.io/music.html', 'no page offers the old view again');
+  for (const [from, to] of [
+    ['https://malign.io/map.html#adults', 'https://malign.io/map.html?slow=1#adults'],
+    ['https://gameoflife.digital/#games', 'https://gameoflife.digital/?slow=1#games'],
+    ['https://shop.gameoflife.digital', 'https://shop.gameoflife.digital/?slow=1'],
+  ]) assert.equal(largerLink(from), to);
+  for (const other of ['https://malign.me', 'https://shop.malign.tech/', 'https://malign.shop/', 'https://gameoflife.digital.example/', 'http://malign.io/']) assert.equal(largerLink(other), other);
 });
 
 test('one visible Pip announcement per entrance and useful local options on the youth community page', () => {
@@ -378,7 +393,7 @@ test('Mars keeps the chosen topic across adult views and offers age-appropriate 
       const matched = MATCH[marsTopic('#' + age + '-' + topic)];
       assert.equal(matched.kids[0], kids);
       assert.equal(matched.teens[0], teens);
-      for (const view of ['adults', 'seniors']) assert.equal(matched[view][0], 'https://malign.io/#' + view + '-' + topic);
+      assert.equal(matched.adults[0], 'https://malign.io/#adults-' + topic);
     }
   }
   for (const hash of ['', '#adults', '#view-seniors', '#kids-shop', '#teens-guide', '#adults-map',

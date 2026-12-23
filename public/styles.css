@@ -1722,7 +1722,7 @@ main#view.view-friends {
 #view.view-language .column > .kicker:first-child::before { content: "🌍" / ""; }
 #view.view-players .stage > .words > .kicker:first-child::before { content: "🙂" / ""; }
 
-/* ---------- Bigger and slower (for seniors, and anyone): bigger words, squares and buttons; calm mode on ---------- */
+/* ---------- Bigger and slower (for anyone): bigger words, squares and buttons; calm mode on ---------- */
 html.slow body { font-size: 21px; }
 html.slow .stage .words p, html.slow .step-help, html.slow .column p, html.slow .option p { font-size: 21px; }
 html.slow .stage .words h1, html.slow .column h1 { font-size: clamp(38px, 6vw, 58px); }
@@ -1782,8 +1782,8 @@ html.slow .key:not(.door) { font-size: 17px; }
 .digits-type:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
 .pin-card .digits-type { justify-self: center; }
 
-/* Who is playing? The four ages in the menu, as on Pip's other sites (their shell.js): kids and teenagers open their own
-   sites, adults and seniors stay in the game, and Seniors is Bigger and slower. The age in use is filled. */
+/* Who is playing? The three ages in the menu, as on Pip's other sites (their shell.js): kids and teenagers open their own
+   sites, adults stay in the game. The age in use is filled. */
 .nav-ages { flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); align-items: center; gap: 6px; margin-top: 8px; padding-top: 12px; border-top: 2px solid var(--line); }
 .nav-ages-ask { grid-column: 1 / -1; font-weight: 800; font-size: 14px; color: var(--soft); }
 #nav .nav-age { min-height: 48px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper); color: var(--ink); font: inherit; font-size: 16px; font-weight: 800; text-decoration: none; cursor: pointer; }
@@ -1809,7 +1809,7 @@ html.slow .key:not(.door) { font-size: 17px; }
 
 /* The ship on the way between sites. The forum and guide stay script-free. */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  html:not(.slow, .calm) body:is(.flight-ready, .demo-body#seniors:not(:target))::after {
+  html:not(.slow, .calm) body:is(.flight-ready, .demo-body#larger:not(:target))::after {
     content: "";
     position: fixed;
     pointer-events: none;
@@ -1825,7 +1825,7 @@ html.slow .key:not(.door) { font-size: 17px; }
       linear-gradient(#ffe69d, transparent) 19% 87% / 2px 27% no-repeat,
       linear-gradient(#fffbeb, transparent) 83% 72% / 2px 18% no-repeat;
   }
-  html:not(.slow, .calm) body:is(.flight-in, .demo-body#seniors:not(:target))::after {
+  html:not(.slow, .calm) body:is(.flight-in, .demo-body#larger:not(:target))::after {
     top: 0;
     left: auto;
     right: 0;

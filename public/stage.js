@@ -1,7 +1,7 @@
 import { plain, t } from './speak.js';
 import { SUPPORT_WORDS } from './support-words.js';
 import { SITES } from './config.js';
-import { roadmapUrl } from './views.js';
+import { marsPage, roadmapUrl } from './views.js';
 import { sound } from './sound.js';
 import { store } from './store.js';
 import { handbookText } from './handbook.js';
@@ -124,7 +124,7 @@ export function groupNavigation(nav, route, close) {
   // Never reuse the current player's URL, fragment or invitation.
   const large = store.slow();
   const map = document.createElement('a'), books = document.createElement('a');
-  map.href = SITES.crossroads + '/map.html#' + (large ? 'seniors' : 'adults');
+  map.href = marsPage('map.html', large);
   map.rel = 'noreferrer'; map.textContent = t('Map');
   books.href = 'books.html' + (large ? '?slow=1' : ''); books.textContent = t('Books');
   const project = document.createElement('a');
@@ -139,14 +139,14 @@ export function groupNavigation(nav, route, close) {
     return link;
   };
   discover.append(map, books);
-  discover.append(stop(SITES.crossroads + '/#' + (large ? 'seniors' : 'adults'), t('Mars')));
+  discover.append(stop(marsPage('', large), t('Mars')));
   const raven = section('Raven', []);
   const road = roadmapLink();
   raven.append(project, road);
   const author = stop((large ? SITES.ravenLarge : SITES.raven) + '/author.html', t('Author'));
   raven.append(author);
   const music = section(t('Music'), ['music','credits']);
-  const artists = stop(SITES.crossroads + '/artists.html#view-' + (large ? 'seniors' : 'adults'), t('Artists'));
+  const artists = stop(marsPage('artists.html', large), t('Artists'));
   artists.dataset.tip = t(handbookText('nav.artists'));
   music.querySelector('a[href*="/music.html"]')?.after(artists);
   const community = section(t('Community'), ['community','inbox','invite','donate']);

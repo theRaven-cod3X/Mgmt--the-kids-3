@@ -5,7 +5,7 @@ import { t, loadLanguage, setLanguage, switchLanguage, language, isAnimal, trans
 import { adultAnswer } from './age-door.js';
 import { adultVisit } from './gate.js';
 import { addressLanguage, followLanguage } from './flags.js';
-import { roadmapUrl, seniorLink } from './views.js';
+import { largerLink, roadmapUrl } from './views.js';
 import { SEATS, RULES } from './governance.js';
 import { api } from './api.js';
 import { createDeskAuth, hasMetaMask } from './chamber-auth.js';
@@ -21,7 +21,7 @@ const notice = find('notice'), review = /** @type {HTMLDialogElement} */ (find('
 const slow = new URLSearchParams(location.search).get('slow') === '1';
 const suffix = slow ? '?slow=1' : '';
 // The shared menu arrives as plain links; the larger view keeps to its own pages.
-if (slow) for (const a of /** @type {NodeListOf<HTMLAnchorElement>} */ (document.querySelectorAll('.pip-sites a'))) a.href = seniorLink(new URL(a.href), location.origin);
+if (slow) for (const a of /** @type {NodeListOf<HTMLAnchorElement>} */ (document.querySelectorAll('.pip-sites a'))) a.href = largerLink(new URL(a.href), location.origin);
 const charter = 'dao/the-dao-book.pdf';
 /** @type {Record<string,string>} */
 const rooms = { desk:'Overview', assembly:'Assembly', senate:'Senate', motions:'Motions', imperator:'Imperátor', account:'My desk' };

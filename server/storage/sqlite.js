@@ -425,7 +425,7 @@ export function createSqliteStore({ dbPath }) {
     async stats() {
       /** @type {(column: string) => import('../types.js').Count[]} */
       const group = (column) => /** @type {{ value: string | null, games: number }[]} */ (db.prepare(`SELECT ${column} AS value, COUNT(*) AS games FROM mosaics GROUP BY ${column}`).all()).map((r) => ({ value: r.value, games: r.games }));
-      return { games: /** @type {CountRow} */ (db.prepare('SELECT COUNT(*) AS n FROM mosaics').get()).n, ageGroup: group('age_group'), value: group('value') };
+      return { games: /** @type {CountRow} */ (db.prepare('SELECT COUNT(*) AS n FROM mosaics').get()).n, ageGroup: group("CASE WHEN age_group IN ('45-64', '65+') THEN '45+' ELSE age_group END"), value: group('value') };
     },
 
     async ledgerDay(day) { return /** @type {{ id: string, proof: string }[]} */ (db.prepare('SELECT id, proof FROM ledger WHERE day = ?').all(day)).map((r) => ({ id: r.id, proof: r.proof })); },

@@ -47,9 +47,10 @@ test('each age gets its own subdomains, and no kid or teenager is sent to the ad
     '--kids', 'malign.me www.malign.me', '--teens', 'malign.tech www.malign.tech', '--shop', 'malign.shop www.malign.shop');
   assert.equal(r.status, 0, r.stdout + r.stderr);
   for (const must of ['SHOP_KIDS="shop.malign.me"', 'SHOP_TEENS="shop.malign.tech"', 'SHOP_ADULTS="shop.gameoflife.digital"', 'kids.malign.io>https://malign.me',
-    'teens.malign.shop>https://shop.malign.tech', 'seniors.gameoflife.digital>https://gameoflife.digital/?slow=1']) assert.ok(r.stdout.includes(must), must);
+    'teens.malign.shop>https://shop.malign.tech', 'seniors.gameoflife.digital>https://gameoflife.digital']) assert.ok(r.stdout.includes(must), must);
   const links = (r.stdout.match(/AGE_LINKS="([^"]*)"/) || [])[1].split(' ');
-  assert.ok(links.includes('seniors.malign.shop>https://shop.gameoflife.digital/?slow=1'));
+  assert.ok(links.includes('seniors.malign.shop>https://shop.gameoflife.digital'));
+  assert.doesNotMatch(r.stdout, /slow=1/, 'the old seniors names open the adults’ site at its usual size and speed');
   assert.ok(links.includes('adults.malign.shop>https://shop.gameoflife.digital'));
   for (const link of links.filter((l) => /^(kids|teens)\./.test(l))) assert.doesNotMatch(link, /gameoflife\.digital/, link);
   const sh = spawnSync('bash', ['-n', 'deploy/vps-setup.sh']);

@@ -135,6 +135,7 @@ button { cursor: pointer; font: inherit; }
 @media (width < 64rem) {
   .paths { max-width:44rem; }
   .path { padding:10px 16px; min-height:78px; border-radius:18px; }
+  .path:last-child:nth-child(odd) { grid-column:1 / -1; } /* the third age closes the grid */
   .path-name { font-size:1.3rem; }
   .path-who { font-size:.95rem; }
   .path .picture { width:42px; }
@@ -407,7 +408,7 @@ body.rv.rv[data-page="io"] .universe a::after { color: var(--pl-quiet); }
   .journey li+li { flex:1 0 auto; }
   .journey li+li::before { flex:1 1 0; width:0; min-width:0; }
 }
-/* All four ages in one glance there: the place each one leads to is said at the countdown. */
+/* All three ages in one glance there: the place each one leads to is said at the countdown. */
 @media (min-width:540px) and (max-height:400px) {
   #crew-panel .ask { font-size:1.05rem; }
   #crew-panel .path-place { display:none; }
@@ -419,7 +420,7 @@ body.rv.rv[data-page="io"] .universe a::after { color: var(--pl-quiet); }
   body.rv.rv[data-page="io"]:not(.at-home) .words h1:not(:lang(fi)) { font-size:clamp(1.9rem,11.2vw,3.2rem); }
   body.rv.rv[data-page="io"] #sky:has(#crew-panel:not([hidden])) .hello { display:none; }
 }
-/* On a short phone the rocket has told its story by now: the four ages fit above the dock. */
+/* On a short phone the rocket has told its story by now: the three ages fit above the dock. */
 @media (max-width:480px) and (max-height:656px) {
   body.rv.rv[data-page="io"] #sky:has(#crew-panel:not([hidden])) .words h1 { font-size:1.7rem; }
   body.rv.rv[data-page="io"] #sky:has(#crew-panel:not([hidden])) { grid-template-rows:auto minmax(104px,1fr) auto auto; }

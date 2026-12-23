@@ -87,7 +87,7 @@ test('no player, account or device tag is created from a youth answer or an unkn
   }
   assert.equal(store.list().length, before);
   assert.equal(store.current(), null);
-  for (const ageGroup of ['18-24', '25-44', '45-64', '65+']) assert.equal(isAdult({ gate: 'ok', ageGroup }), true);
+  for (const ageGroup of ['18-24', '25-44', '45+', '45-64', '65+']) assert.equal(isAdult({ gate: 'ok', ageGroup }), true);
 });
 
 test('older local profiles receive a leaderboard tag only for an adult', async () => {

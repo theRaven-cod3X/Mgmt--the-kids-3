@@ -32,7 +32,7 @@ body:
       description: Each age has its own site. Kids' sites are reported by a grown-up.
       options:
         - "The game, adults (gameoflife.digital)"
-        - "Bigger and slower, seniors (seniors.gameoflife.digital)"
+        - "Bigger and slower (in Settings)"
         - "The crossroads, everyone (malign.io)"
         - "Pip's garden, kids under 13 (malign.me, shop.malign.me)"
         - "Pip's workshop, teenagers 13 to 17 (malign.tech, shop.malign.tech)"

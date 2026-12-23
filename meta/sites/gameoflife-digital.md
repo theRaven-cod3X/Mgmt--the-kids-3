@@ -7,7 +7,6 @@
 ## Who it is for
 
 - **Adults, 18 and over.** The game sits beside a wallet, a coin and a DAO, so it is adults only (`MIN_AGE = 18` in `public/config.js`). Age is self-declared by birth year; the year is used once and not kept. The grown-up pages around the game (coin, DAO, Senate, patrons, books, forum, wiki, community, office, support) ask the same question first (`age-door.js`).
-- **Seniors.** The crossroads sends seniors here with *Bigger and slower* switched on (`?slow=1`): see [seniors.md](seniors.md).
 - **The crypto community.** Adults can explore the books, NFT information and the DAO here.
 - **People who are too young** land on a Christmas page (Santa brings Pip) with a door to Pip's garden (malign.me) under 13 or Pip's workshop (malign.tech) from 13 to 17, worked out once from the year and kept in memory for that page only. Nothing sends them away by itself (`CHILD_SITE_URL` stays `null`).
 
@@ -43,7 +42,7 @@ The frame never scrolls as a whole: a top bar, a bottom bar that works like a mu
 | **Donate** | `#donate` | Adults can share an idea or play with someone. The Hostinger referral is disabled. Other gifts are planned, with 20% for trees and 80% for the founder. | Nobody under 18 is asked for money. |
 | **Credits and finale** | `#credits`, `#finale` | The closing film includes a family dedication and a card for Pip’s heroes. | |
 | **Under-18 page** | `#pip` | Santa flies Pip down to Earth, with a door to Pip's garden (under 13) or workshop (13 to 17). Nothing about the child is sent. | Opened again later, it shows both doors. |
-| **Settings: Bigger and slower** | gear → Settings, or `?slow=1` | Bigger words, squares and buttons; worlds two and a half times slower; calm mode. Kept on the device. | The Seniors path on Mars links here. |
+| **Settings: Bigger and slower** | gear → Settings, or `?slow=1` | Bigger words, squares and buttons; worlds two and a half times slower; calm mode. Kept on the device. | For anyone; no age has it chosen for them. |
 | **Community** | `/community.html` | Two cards: the forum and the guide (the wiki with the Charter). Adults only. | *Opening soon* while `COMMUNITY_OPEN` is `false`, no link (`test/community-pages.test.js`). |
 | **The books** | `/books.html` | One card per book (*Gaia's book*, *Tayo's book*), each with its own address, the print qualities and their prices, and the 99 signed copies. | The books' text is not here yet: each card says it comes soon. |
 | **Codes** | `/codes.html` | For grown-ups. Makes a QR code for a printed copy: which book (from the catalogue, never a typed title), a typed place, a print quality and the price it sets; saves it as PNG or SVG; reads a scanned code back and checks a signed book's signature. | Not linked from the game, `noindex`, nothing sent, nothing bought. English only. |
@@ -67,7 +66,7 @@ The frame never scrolls as a whole: a top bar, a bottom bar that works like a mu
 | Outside services | Google sign-in, Turnstile, OpenAI, Firestore, the Cosmos chain and Keplr have never been tried for real. |
 | Android app | The Tauri project and workflow exist; the build has never run. |
 | Translations | 34 languages for the main path and the questions. The 332 sentences still waiting (tips, tour, handbook, chat, reports, stations, newer pages) are being translated into all 34 languages: in progress, merged before the commit. AI-written; no native-speaker review. |
-| Accessibility | Every board, round and question works with the keyboard alone; every square has a name; one polite live region reads a running world (`public/app.js`, `public/zoomboard.js`; checks recorded in `docs/MANUAL.md` section 1). *Bigger and slower* for seniors. Never tried with a real screen reader. |
+| Accessibility | Every board, round and question works with the keyboard alone; every square has a name; one polite live region reads a running world (`public/app.js`, `public/zoomboard.js`; checks recorded in `docs/MANUAL.md` section 1). *Bigger and slower* for anyone. Never tried with a real screen reader. |
 
 **Built on 15 December (ToPublish), verified with evidence:** the report button and the owner's review (`public/reports.js`, `test/reports.test.js`); keyboard and screen-reader play (`public/app.js`, `docs/MANUAL.md`); *Bigger and slower* (`public/styles.css`, the Seniors path in `test/playground.test.js`); the season line (`public/season.js`, `test/season.test.js`); *Pip's twelve stations* (`public/stations.js`, `test/stations.test.js`); the privacy notice naming R.P.T.P and privacy@gameoflife.digital with every processor (`public/config.js`, `public/app.js`); the Community card's *opening soon* (`test/community-pages.test.js`); the doors to Pip's places for under-18s (`public/app.js`). The streak badge was removed from the result.
 
