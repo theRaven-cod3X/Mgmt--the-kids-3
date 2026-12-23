@@ -165,6 +165,12 @@ export const DATA_MAP = {
       purpose: 'How often each access code was used, by the code\'s hash. Which wallet used which code is never kept.', keptFor: NOT_PERSONAL, erase: NONE,
       fields: { hash: ['none', 'the code\'s hash'], used: ['none', 'how often'] },
     },
+    book_reviews: {
+      purpose: 'Reviews of the books that grown-ups wrote on the adults\' site. Nothing about the writer is kept: no name, wallet, visitor or code.', keptFor: 'A waiting review is erased after 90 days unseen. A shown one stays until the owner erases it.',
+      erase: 'The owner erases any review in the back office. There is no writer to ask by name: none is kept, so a writer points to the words.',
+      fields: { id: ['none', 'the review\'s number'], at: ['none', 'when it came'], book: ['none', 'which book'], language: ['none', 'the reading language'], stars: ['none', 'one to five'],
+        words: ['person', 'what the writer wrote, which may say something about them'], status: ['none', 'waiting or shown'], decided_at: ['none', 'when the owner showed or hid it'] },
+    },
     postcards: {
       purpose: 'Pictures and short films a child sent to the owner and the guardian let through, until he has seen them.', keptFor: 'Erased 90 days after sending at the latest; a refused one keeps only its reason.',
       erase: 'The owner erases it once seen; the clean-up erases what is due. There is no sender to ask by name: none is kept.',

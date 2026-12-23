@@ -10,6 +10,7 @@
 //   member  any other DAO member, or a wallet with tags: self-service only.
 // Every role can read its own tags, change its own badge visibility and sign out.
 // The role is worked out again on every request, so taking a tag away takes effect at once.
+import { REVIEW_ID } from './book-reviews.js';
 import { randomBytes } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { mkdir, unlink, writeFile } from 'node:fs/promises';
@@ -380,6 +381,23 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
         send(res, 200, office.postcards.get(p.id));
         return true;
       }
+    }
+    // Reviews of the books: the owner reads the waiting ones, and shows, hides or erases each (server/book-reviews.js).
+    if (parts[2] === 'reviews' && parts.length === 3 && req.method === 'GET') {
+      send(res, 200, { counts: office.reviews.counts(), waiting: office.reviews.list('waiting'), shown: office.reviews.list('shown') });
+      return true;
+    }
+    if (parts[2] === 'reviews' && parts.length === 4 && REVIEW_ID.test(parts[3]) && req.method === 'POST') {
+      const r = office.reviews.get(parts[3]);
+      if (!r) { send(res, 404, { error: 'No such review, or it was erased.' }); return true; }
+      const body = await bodyOf(req, res);
+      if (!body) return true;
+      if (body.action === 'show') office.reviews.decide(r.id, 'shown');
+      else if (body.action === 'hide') office.reviews.decide(r.id, 'waiting');
+      else if (body.action === 'erase') office.reviews.erase(r.id);
+      else { send(res, 400, { error: 'action is show, hide or erase.' }); return true; }
+      send(res, 200, office.reviews.get(r.id) || { id: r.id, status: 'erased' });
+      return true;
     }
     // The DAO book's NFTs waiting for the owner's chain, and marking one minted (the owner only).
     if (parts[2] === 'mints' && parts.length === 3) {

@@ -37,6 +37,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { PIP_EDITIONS } from './pip-editions.js';
+import { cleanReview } from './book-reviews.js';
 import { createBookShelf, needsEdition, PIP_BOOKS, PIP_PUZZLE, readerAnswer } from './book-shelf.js';
 import { checksumAddress, siweMessage, verifyEthSignature } from './eth.js';
 import { BRANCH_DEPTH } from './office.js';
@@ -211,11 +212,13 @@ export const numbersOf = (r) => ({
  * @param {string | null} [o.contract] the NFT contract once it exists (BOOK_NFT_CONTRACT), e.g. cw721:<chain-id>:<address>
  * @param {number} [o.dailyCap] new NFTs the whole server takes in a UTC day
  * @param {string | null} [o.booksDir] the private folder of the books' files (BOOKS_DIR), or null: no book can be read
+ * @param {number} [o.reviewsDailyCap] new reviews the whole server takes in a UTC day
  */
-export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, now, passes, daoEditions, contract = null, dailyCap = 500, booksDir = null }) {
+export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, now, passes, daoEditions, contract = null, dailyCap = 500, booksDir = null, reviewsDailyCap = 200 }) {
   /** @type {Map<string, { address: string, book: string, edition: string, parent: string | null, message: string, expires: number, invitation: string | null }>} */
   const challenges = new Map();
   const today = { day: '', count: 0 };
+  const reviewsToday = { day: '', count: 0 };
   /** The edition a book's NFT is made of: the DAO book has its own list; the others name theirs in the catalogue, edition 1 until then. @param {string} book @param {unknown} asked */
   const editionFor = (book, asked) => {
     if (book === 'tayo') return '2'; // Keep historical bookplates distinct from the newly numbered reader edition.
@@ -329,6 +332,39 @@ export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, 
         'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'", 'x-book-title': encodeURIComponent(book.title) });
       res.end(bytes);
       return;
+    }
+    // Reviews (server/book-reviews.js). Everyone reads the ones the owner has shown: stars, words, language and day.
+    if (parts[2] === 'reviews' && parts.length === 4 && req.method === 'GET') {
+      const book = CURRENT_BOOKS.find((b) => b.key === parts[3]);
+      if (!book) return send(res, 404, { error: 'No such book.' });
+      const { count, average, reviews } = office.reviews.shown(book.key);
+      return send(res, 200, { book: book.key, count, average, reviews: reviews.map((r) => ({ id: r.id, day: r.at.slice(0, 10), stars: r.stars, words: r.words, language: r.language })) });
+    }
+    // A grown-up who answered the book's riddle or quiz, or has its code, writes one. It waits for the owner, and
+    // nothing about the writer is kept with it.
+    if (parts[2] === 'reviews' && parts.length === 3 && req.method === 'POST') {
+      if (tooMany(req)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
+      const body = await bodyOf(req, res);
+      if (!body) return;
+      if (body.adult !== true) return send(res, 403, { reason: 'adult-only', error: 'Reviews are written by grown-ups of 18 and over.' });
+      const known = passOf(body.pass, false, body.book);
+      if ('error' in known) {
+        const [status, error] = PASS_ERRORS[/** @type {'closed' | 'unknown'} */ (known.error)];
+        return send(res, status, { error, reason: known.error });
+      }
+      const book = CURRENT_BOOKS.find((b) => b.key === (known.book || body.book));
+      if (!book) return send(res, 400, { error: 'This code opens several books. Choose one from the list.', reason: 'choose' });
+      if ((needsEdition(book.key) && known.book !== book.key) ||
+          (known.quiz && body.book && body.book !== book.key)) return send(res, 403, otherBook);
+      const text = cleanReview(body);
+      if ('error' in text) return send(res, 400, text);
+      const day = now().toISOString().slice(0, 10);
+      if (reviewsToday.day !== day) { reviewsToday.day = day; reviewsToday.count = 0; }
+      if (reviewsToday.count >= reviewsDailyCap || !office.reviews.add({ book: book.key, ...text })) {
+        return send(res, 429, { error: 'Many reviews are waiting to be read. Write yours another day.', reason: 'full' });
+      }
+      reviewsToday.count++;
+      return send(res, 201, { book: book.key, status: 'waiting' });
     }
     // One NFT's record, metadata and bookplate: public, no address.
     if (parts[2] === 'nft' && TOKEN.test(parts[3] || '') && req.method === 'GET' && parts.length <= 5) {
