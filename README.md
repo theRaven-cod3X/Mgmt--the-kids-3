@@ -232,7 +232,7 @@ The stickers belong to the garden and last until you close the page. Nobody coun
 
 <img src="docs/images/planet.png" width="300" align="right" alt="A little smiling planet with presents circling around it">
 
-Pip is flying from Mars to Earth, and he is not there yet. Twelve stations on the way, one for each animal of the zodiac: [Pip’s journey](docs/roadmap/ROADMAP.md). He is at station 6, the 🐍 Snake, and from Christmas Day 2026 at station 7, the 🐎 Horse. Every page says so in one small line, the season, and its zodiac year turns at the Lunar New Year.
+Pip flew from Mars to Earth and has landed. The project’s journey goes on: twelve stations on the way, one for each animal of the zodiac: [Pip’s journey](docs/roadmap/ROADMAP.md). The project is at station 6, the 🐍 Snake, and from Christmas Day 2026 at station 7, the 🐎 Horse. Every page says so in one small line, the season, and its zodiac year turns at the Lunar New Year.
 
 In the game, a world you make can earn a sticker for one of my twelve stations: a world that freezes earns the 🐂 Ox, a glider still flying earns the 🐅 Tiger. The sticker belongs to the world, stays on your device and is worth nothing but a smile. No streaks, no timers.
 

@@ -143,7 +143,7 @@ export function launchpad(paths, onReady) {
     byId('tool').removeAttribute('transform');
     byId('pip').removeAttribute('transform');
     sparks.style.opacity='0';
-    byId('built').textContent = n<3 ? (n+1)+' of 3 · '+clues[n] : 'Nikolai Tesla is ready for takeoff!';
+    byId('built').textContent = n<3 ? (n+1)+' of 3 · '+clues[n] : 'Nikola Tesla is ready for takeoff!';
   }
   // Choose and fit one piece at a time. Never advance on a timer or penalise a guess.
   function fit(/** @type {number} */ partNumber) {

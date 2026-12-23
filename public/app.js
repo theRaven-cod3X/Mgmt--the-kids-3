@@ -50,7 +50,7 @@ import { canExportWorld, exportWorld, WORLD_EXPORT_WORDS } from './world-export.
 import { availableWallets, connectWallet, shortAddress, WALLETS } from './wallet.js';
 import { isCosmosAddress } from './bech32.js';
 import { pipLine } from './pip-lines.js';
-import { christmasScene, pipFace, planetScene, sketch, paintBlob } from './scenes.js';
+import { BARS, DRAWN, christmasScene, pipFace, planetScene, sketch, paintBlob } from './scenes.js';
 import { invitation, invitationFor } from './invite.js';
 import { invitationFromHash } from './invite-code.js';
 import { worldFacts, BADGES, isFacts } from './traits.js';
@@ -315,12 +315,8 @@ function pickGroup({ label, options, value = null, values = [], max = 1, tiles =
 // square reads as the digit its lit bars draw (1 is the two right bars, 9 is six). The owner asked for it on 15 Dec
 // 2026: every PIN and every code is drawn, not typed. One ordinary field still sits under the squares, unseen, so a
 // keyboard, pasting and screen readers work as anywhere; digits typed there light the bars too.
-// The bars, top first: a top, b top right, c bottom right, d bottom, e bottom left, f top left, g middle.
-const BARS = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
 /** @type {Record<string, string>} lit bars (sorted) → digit; the usual shapes, and the common other 6, 7 and 9 */
 const SHAPES = { abcdef: '0', bc: '1', abdeg: '2', abcdg: '3', bcfg: '4', acdfg: '5', acdefg: '6', cdefg: '6', abc: '7', abcf: '7', abcdefg: '8', abcdfg: '9', abcfg: '9' };
-/** @type {Record<string, string>} digit → its bars */
-const DRAWN = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
 /** @param {Set<string>} lit */
 const readBars = (lit) => SHAPES[[...lit].sort().join('')] ?? null;
 /**
@@ -588,7 +584,7 @@ function openChat() {
     ]),
     ...box.el,
     el('p', { class: 'chat-links' }, [
-      el('a', { class: 'chat-all', href: '#games', text: t('Help Pip land on Earth') + ' 🎮', onclick: () => closeChat() }),
+      el('a', { class: 'chat-all', href: '#games', text: t('Help Pip feel at home on Earth') + ' 🎮', onclick: () => closeChat() }),
       el('a', { class: 'chat-all', href: '#inbox', text: t('All messages'), onclick: () => closeChat() }),
     ]),
   ]);
@@ -1948,7 +1944,7 @@ function ageQuestion(d, leave, back, adult, practice = false) {
   bar = () => { const v = verdict(); stepBar({ back, next,
     locked: v === 'short' || v === 'wrong' ? t('Please type a year, like 1998.') : v === 'ask-birthday' && !d.birthday ? t('Have you already had your birthday this year?') : '' }); };
   paint(); bar();
-  return question({ step: practice ? null : 'born', leave, art: 'cake', title: t('What year were you born?'), body: [boxes.el, error, birthday,
+  return question({ step: practice ? null : 'born', leave, art: 'cake', title: t('What year were you born?'), help: practice ? t('Only for players of 18 and over.') : '', body: [boxes.el, error, birthday,
     el('small', { text: practice ? t('Nothing is saved.') : t("We don't keep your birth year. This device only remembers your age group and whether you can play.") })] });
 }
 
@@ -2615,7 +2611,7 @@ const pages = {
       el('div', { class: 'words' }, [
         kicker(t('A gift is on its way')),
         el('h1', { text: t('Pip the Bot is coming.') }),
-        el('p', { text: withAge(t("PIP the Bot LLM is for players 16 and over. But Santa is flying Pip down to Earth right now, and Pip's place was made for you.")) }),
+        el('p', { text: withAge(t("PIP the Bot LLM is for players 16 and over. But Pip has landed on Earth, and his place was made for you.")) }),
         el('div', { class: 'actions young-doors' }, doors),
         old && !isAdult(old) ? el('p', {}, el('button', { class: 'linklike quiet', type: 'button', text: t('Erase this player and their games'),
           onclick: () => { inbox.clear(old.id); store.remove(old.id); render(); } })) : null,

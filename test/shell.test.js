@@ -11,7 +11,7 @@ const PAGES = ['crossroads/index.html', 'crossroads/roadmap.html', 'crossroads/m
 test('every page of Pip’s sites wears the game’s shell, and both folders hold the same shell', () => {
   for (const f of ['shell.css', 'shell.js', 'navigation.js', 'ring.svg', 'flight.svg']) assert.equal(read(`crossroads/${f}`), read(`playground/${f}`), f);
   assert.equal(read('public/flight.svg'), read('crossroads/flight.svg'));
-  assert.match(read('crossroads/flight.svg'), /<title>Nikolai Tesla/);
+  assert.match(read('crossroads/flight.svg'), /<title>Nikola Tesla/);
   for (const page of PAGES) {
     const html = read(page);
     assert.match(html, /<link rel="stylesheet" href="shell\.css">/, page);

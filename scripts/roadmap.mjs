@@ -39,7 +39,7 @@ export function renderRoadmap() {
     '',
     ...HEADER('this page'),
     '',
-    `Pip is flying from Mars to Earth, and he is not there yet. On the way there are twelve stations, one for each animal of the [Chinese zodiac](${WIKI.chineseZodiac}), and beside each animal walks a story from Greek myth. The game itself is built on [Conway’s Game of Life](${WIKI.gameOfLife}). The animals make the journey easy to follow. The work behind them is serious, and every stage names the files that show where it stands. The same journey, drawn: [${PAGE.replace('https://', '')}](${PAGE}).`,
+    `Pip flew from Mars to Earth and has landed. The project’s journey goes on. On the way there are twelve stations, one for each animal of the [Chinese zodiac](${WIKI.chineseZodiac}), and beside each animal walks a story from Greek myth. The game itself is built on [Conway’s Game of Life](${WIKI.gameOfLife}). The animals make the journey easy to follow. The work behind them is serious, and every stage names the files that show where it stands. The same journey, drawn: [${PAGE.replace('https://', '')}](${PAGE}).`,
     '',
     `Four dates were set by the Founder: **Alpha 0.1 goes live on Christmas Day 2026**, **the official Alpha comes to the main Cosmos chain after the [Lunar New Year](${WIKI.lunarNewYear}) of 2027**, **the founding term begins on ${dateWords(FOUNDING_TERM.from)}**, and **the handover to the DAO is on ${dateWords(FOUNDING_TERM.to)}**, in the Year of the Metal Dog. Building the community takes about three years, so the whole journey, stage 01 to stage 12, ends by the handover. The other dates follow the milestones, not the stars.`,
     '',

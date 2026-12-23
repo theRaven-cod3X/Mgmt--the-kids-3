@@ -83,7 +83,7 @@
  "Welcome to Earth!": [
   "crossroads/arcade.js"
  ],
- "You guided the Nikolai Tesla home. Pip says thank you!": [
+ "You guided the Nikola Tesla home. Pip says thank you!": [
   "crossroads/arcade.js"
  ],
  "Boing! A very bumpy landing. Pip is safe!": [
@@ -571,30 +571,6 @@
   "crossroads/community.js",
   "playground/community.js"
  ],
- "Help me land!": [
-  "crossroads/community.html",
-  "crossroads/pip-help.js",
-  "crossroads/roadmap.html",
-  "playground/community.html",
-  "playground/ideas.html",
-  "playground/kids.html",
-  "playground/pip-help.js",
-  "playground/shop.html",
-  "playground/teens.html",
-  "shop-adults/catalogue.html"
- ],
- "Help me land! See how to help Pip bring his spaceship to Earth.": [
-  "crossroads/community.html",
-  "crossroads/pip-help.js",
-  "crossroads/roadmap.html",
-  "playground/community.html",
-  "playground/ideas.html",
-  "playground/kids.html",
-  "playground/pip-help.js",
-  "playground/shop.html",
-  "playground/teens.html",
-  "shop-adults/catalogue.html"
- ],
  "What is seven times eight?": [
   "crossroads/community.js",
   "playground/community.js"
@@ -1053,11 +1029,9 @@
   "playground/pip-books.html"
  ],
  "Nikola Tesla": [
-  "crossroads/hero-cz.html",
-  "crossroads/hero-musk.html",
-  "crossroads/hero-tesla.html",
-  "crossroads/heroes.html",
-  "crossroads/heroes.js"
+  "crossroads/arcade.js",
+  "crossroads/index.html",
+  "crossroads/launchpad.js"
  ],
  "Turn the page with ← and →. On a phone, swipe.": [
   "crossroads/hero-cz.html",
@@ -1396,11 +1370,6 @@
  "Help Pip build the": [
   "crossroads/index.html"
  ],
- "Nikolai Tesla": [
-  "crossroads/arcade.js",
-  "crossroads/index.html",
-  "crossroads/launchpad.js"
- ],
  "Cabin": [
   "crossroads/index.html"
  ],
@@ -1648,7 +1617,7 @@
   "crossroads/crossroads.js",
   "crossroads/index.html"
  ],
- "Nikolai Tesla is ready for takeoff!": [
+ "Nikola Tesla is ready for takeoff!": [
   "crossroads/index.html",
   "crossroads/launchpad.js"
  ],
@@ -2963,15 +2932,7 @@
   "crossroads/pip-help.js",
   "playground/pip-help.js"
  ],
- "I flew from Mars, my home, in my little spaceship. I’m at station {0} of {1}, and I can’t land on my own. Will you help me?": [
-  "crossroads/pip-help.js",
-  "playground/pip-help.js"
- ],
  "No audience called “{0}”.": [
-  "crossroads/pip-help.js",
-  "playground/pip-help.js"
- ],
- "Help Pip land on Earth": [
   "crossroads/pip-help.js",
   "playground/pip-help.js"
  ],
@@ -2994,10 +2955,6 @@
   "playground/pip-help.js"
  ],
  "Or make something for me": [
-  "crossroads/pip-help.js",
-  "playground/pip-help.js"
- ],
- "More ways to help me land": [
   "crossroads/pip-help.js",
   "playground/pip-help.js"
  ],
@@ -3030,7 +2987,7 @@
  "Where we are": [
   "crossroads/roadmap.html"
  ],
- "How to help Pip land": [
+ "How to help Pip": [
   "crossroads/roadmap.html"
  ],
  "The twelve stations": [
@@ -3067,7 +3024,7 @@
   "playground/kids.html",
   "playground/pip-books.html"
  ],
- "Pip’s home is Mars. He is flying his little spaceship to Earth, and he can’t land it on his own yet. On the way there are twelve stations, one for each animal of the zodiac, and beside each animal walks a story from Greek myth. The animals make the journey fun to follow. The plan behind them is serious, and every station names the files that show where it stands.": [
+ "Pip’s home is Mars. He flew his little spaceship to Earth and has landed. The project’s journey goes on. On the way there are twelve stations, one for each animal of the zodiac, and beside each animal walks a story from Greek myth. The animals make the journey fun to follow. The plan behind them is serious, and every station names the files that show where it stands.": [
   "crossroads/roadmap.html"
  ],
  "The next three actions, and what blocks the way": [
@@ -3086,6 +3043,9 @@
   "crossroads/roadmap.html"
  ],
  "Pip is not an AI of his own yet. In the game’s chat he speaks through ChatGPT, and before anyone reads his reply, a second check reads it: is it right about the game, and safe for a child to read? The final goal of his journey, carried from the last station into the next cycle: a voice of his own, an open language model trained on the DAO’s hosting nodes, as the Assembly decides.": [
+  "crossroads/roadmap.html"
+ ],
+ "Pip can’t chat with children yet. On their pages he has ready answers only.": [
   "crossroads/roadmap.html"
  ],
  "The Greek letters of the road ahead stay: Alpha, Beta, Gamma, Omega. The versions run inside them.": [

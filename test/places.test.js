@@ -256,3 +256,18 @@ test('the shop: a sticker for the postcard, still nothing to buy for kids, and o
   assert.match(catalogue, /Buying is not open yet/);
   assert.match(catalogue, /https:\/\/gameoflife\.digital\/books\.html/);
 });
+
+test('Mars’ map: no two stops of an island share a picture', () => {
+  const islands = read('crossroads/map.html').split('<ol class="m-stops').slice(1).map((list) => [...list.split('</ol>')[0].matchAll(/<span class="(pl-thumb[^"]*)" data-place="(\w+)"/g)].map((m) => m[1] + ' ' + m[2])).filter((list) => list.length);
+  assert.equal(islands.length, 5);
+  for (const pictures of islands) assert.deepEqual([...new Set(pictures)], pictures);
+});
+
+test('the roadmap keeps the grown-ups’ part from a visitor who has not chosen an age, like every other page', () => {
+  for (const site of ['crossroads', 'playground']) {
+    const shell = read(site + '/shell.js');
+    assert.match(shell, /let hideGrown = true;/);
+    assert.match(shell, /else if \(!location\.hash\) hideGrown = true;/);
+    assert.doesNotMatch(shell, /const roadmap = /);
+  }
+});

@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { seniorLink } from '../public/views.js';
 import { step } from '../public/life.js';
 import { SEATS } from '../public/governance.js';
+import { behindDoor } from './support/age-door.js';
 
 const read = file => readFileSync(new URL('../public/' + file, import.meta.url), 'utf8');
 
@@ -19,7 +20,7 @@ test('only named sections can appear in the no-script reading switch', () => {
     assert.equal(new Set(ids).size, ids.length);
     assert.match(html, /href="demo-topics\.css"/);
     assert.match(html, /<button [^>]+popovertarget="reading-views"/);
-    assert.doesNotMatch(html, /<script|<input|<form|<textarea|\bcontenteditable\b/i);
+    assert.doesNotMatch(behindDoor(html), /<script|<input|<form|<textarea|\bcontenteditable\b/i);
     const switcher = html.slice(html.indexOf('<nav class="views demo-views"'));
     const links = [...switcher.matchAll(/href="([^"]+)" data-slow="([01])" data-section="([^"]+)"/g)];
     assert.equal(links.length, ids.length * 2);
@@ -82,7 +83,7 @@ test('the music example, the room and the rule make a round trip without a submi
     assert.ok(guide.includes('class="w-table" role="region" aria-labelledby="' + id + '" tabindex="0"'));
   }
   assert.equal(guide.match(/<table\b/g).length, guide.match(/class="w-table"/g).length);
-  assert.match(read('pip-help.js'), /'Play with me' : 'Help me land!'/);
+  assert.match(read('pip-help.js'), /const bubble = 'Play with me'/);
 });
 
 test('the adult desk, public guides and office lead to the DAO, with one round trip per Senate field', () => {

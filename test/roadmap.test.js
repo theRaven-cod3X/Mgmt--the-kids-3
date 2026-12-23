@@ -256,8 +256,8 @@ test('docs/roadmap is the roadmap in the code (run: node scripts/roadmap.mjs)', 
   assert.equal(readFileSync(path.join(ROOT, 'docs/roadmap/ZODIAC_PRESETS.md'), 'utf8'), renderPresets());
 });
 
-test('Pip asks for help the same way on every site: one widget, copied as it is, at the roadmap’s station', async () => {
-  const { AUDIENCES, GAMES, choicesFor, pipSays } = await import('../crossroads/pip-help.js');
+test('Pip asks for help the same way on every site: one widget, copied as it is', async () => {
+  const { AUDIENCES, GAMES, choicesFor } = await import('../crossroads/pip-help.js');
   for (const file of ['pip-help.js', 'pip-help.css']) {
     const original = readFileSync(path.join(ROOT, 'crossroads', file), 'utf8');
     for (const site of ['playground', 'public']) assert.equal(readFileSync(path.join(ROOT, site, file), 'utf8'), original, `${site}/${file} is the same as crossroads/${file}`);
@@ -265,7 +265,6 @@ test('Pip asks for help the same way on every site: one widget, copied as it is,
   const styles = readFileSync(path.join(ROOT, 'crossroads', 'pip-help.css'), 'utf8');
   assert.match(styles, /:is\(html\.calm, body\.vn-larger\) :is\(\.pip-help-bubble, \.pip-help-pip, \.pip-help-trail\) \{ animation: none;/);
   assert.doesNotMatch(styles, /#community/, 'the desk layout belongs to the adult page');
-  for (const day of ['2026-12-24', '2026-12-25']) assert.ok(pipSays('adults', day).includes(`I’m at station ${progress(day).at} of ${progress(day).total},`), day);
   // a kids' page lists only Pip's own places: never the adults' game, never the roadmap
   for (const key of AUDIENCES.kids) assert.ok(!['life', 'journey'].includes(key), key);
   assert.ok(AUDIENCES.adults.includes('life') && !AUDIENCES.everyone.includes('life'));
@@ -282,10 +281,14 @@ test('Pip asks for help the same way on every site: one widget, copied as it is,
   }
 });
 
-test('Pip has landed: the pages for kids and teenagers say so, as the opening shows it', () => {
-  const said = ['crossroads/journey.js', 'crossroads/shell.js', 'crossroads/muses.js', 'playground/index.html', 'playground/kids.html', 'playground/teens.html', 'playground/kids-talk.html', 'playground/teens-talk.html'].map((f) => readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
+test('Pip has landed: every page that tells his story says so, as the opening shows it', () => {
+  const said = ['crossroads/roadmap.html', 'crossroads/pip-help.js', 'server/pip-persona.js', 'public/pip-chat.js', 'public/forum.html', 'scripts/pip-kids.json', 'docs/roadmap/ROADMAP.md', 'crossroads/journey.js', 'crossroads/shell.js', 'crossroads/muses.js', 'playground/index.html', 'playground/kids.html', 'playground/teens.html', 'playground/kids-talk.html', 'playground/teens-talk.html'].map((f) => readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
   assert.match(said, /has landed on Earth/);
-  assert.doesNotMatch(said, /on (my|his) way to Earth|nearly on Earth|(can’t|cannot) land|helps? (him|Pip) land|coming to Earth/i);
+  assert.doesNotMatch(said, /on (my|his) way to Earth|nearly on Earth|(can’t|cannot) land|helps? (him|Pip) land|coming to Earth|is flying (his|from Mars)|not there yet/i);
+  // His birthday is one date, and he can’t chat with children yet.
+  assert.match(said, /My birthday is 1 January 2027/);
+  assert.doesNotMatch(said, /don’t have birthdays/);
+  assert.match(readFileSync(path.join(ROOT, 'crossroads/roadmap.html'), 'utf8'), /Pip can’t chat with children yet/);
   assert.match(readFileSync(path.join(ROOT, 'crossroads/crossroads.js'), 'utf8'), /const NEAR = 0\.\d+/);
   assert.match(readFileSync(path.join(ROOT, 'crossroads/index.html'), 'utf8'), /href="roadmap\.html"/);
 });

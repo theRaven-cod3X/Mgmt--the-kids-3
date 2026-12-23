@@ -262,6 +262,12 @@ const SKETCHES = {
     <path d="M30 50q10-2 14-12" fill="none" stroke="#1F7A45" stroke-width="3.200" stroke-linecap="round" stroke-dasharray="1 5.500"/><path d="M40.500 36.500l4-2 1.300 4.300" fill="none" stroke="#1F7A45" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
     ${cells(42, 42, 4.200, 1.200, 3, [1, 5, 6, 7, 3])}`],
 };
+// The seven bars of a digit on a digital clock, top first: a top, b top right, c bottom right, d bottom, e bottom left,
+// f top left, g middle; and the bars each digit lights. The game's four squares and age-door.js draw digits with them.
+export const BARS = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+/** @type {Record<string, string>} digit → its bars */
+export const DRAWN = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
+
 export const SKETCH_NAMES = Object.keys(SKETCHES);
 // A splash of paint in a team's colour, for the favourite-colour question.
 /** @param {string} colour @returns {string} */

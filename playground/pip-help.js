@@ -1,7 +1,6 @@
-// Pip needs help. Pip's home is Mars. He flew his little spaceship all the way to Earth. Kids and teenagers see him land
-// in the opening film, so on their pages he has landed and asks for help to feel at home; on the adults' pages he still
-// hovers just above Earth and can't land on his own. On the pages around the game his ship waits in a corner of the screen; tapping it
-// opens a card where Pip asks for help. What he asks for depends on who the page is for:
+// Pip needs help. Pip's home is Mars. He flew his little spaceship all the way to Earth and has landed, and
+// everything here is new to him. On the pages around the game his ship waits in a corner of the screen; tapping it opens a
+// card where Pip asks for help to feel at home, in the same words on every page. What he asks for depends on who the page is for:
 //   kids: play with him, and drawings, songs and ideas on a postcard to show a grown-up. Never money, never a name.
 //   teenagers: the same, puzzles in the workshop, and a look at the code on the workshop site. Never money.
 //   adults: ideas and feedback, drawings and worlds, songs, code, a donation if they wish, and later a node for the DAO.
@@ -10,10 +9,9 @@
 // always has a "Not now" (ai/RULES.md, "Games, not traps"; no child is ever asked to pay).
 //
 // One file, copied as it is into crossroads/, playground/ and public/, because each site serves only its own folder.
-// test/roadmap.test.js checks that the copies are the same. Pip's station comes from season.js.
+// test/roadmap.test.js checks that the copies are the same.
 
 import { leave } from './screens.js';
-import { stationOn } from './season.js';
 
 /** @typedef {'life' | 'garden' | 'workshop' | 'ideas' | 'journey'} GameKey */
 /** @typedef {{ key: GameKey, title: string, line: string, who: string, href: string, cells: string[] }} Game */
@@ -48,7 +46,7 @@ export const AUDIENCES = Object.freeze({
 /** @typedef {'repo' | 'talk' | 'donate'} PlaceKey */
 /** @typedef {GameKey | PlaceKey} LinkKey */
 /**
- * One way to help Pip land. `to` is where it happens: one of Pip's places, the game's code, the ideas corner of its
+ * One way to help Pip. `to` is where it happens: one of Pip's places, the game's code, the ideas corner of its
  * discussions, or the game's donate page; null when there is nowhere to go yet. `money` marks the one way that costs
  * money (adults only); `later` a way that is not open yet.
  * @typedef {{ key: string, title: string, line: string, to: LinkKey | null, cells: string[], money?: true, later?: true }} Way
@@ -113,16 +111,8 @@ export const ASKED = Object.freeze({
   everyone: Object.freeze(/** @type {AgeGroup[]} */ (['kids', 'teens'])),
 });
 
-/** Has Pip landed on this page? Everywhere but on the adults' pages. @param {Audience} audience */
-const landed = (audience) => audience !== 'adults';
-
-/** What Pip says first on the card. @param {Audience} audience @param {string} [day] YYYY-MM-DD */
-export function pipSays(audience, day) {
-  const { at, of } = stationOn(day);
-  return landed(audience)
-    ? 'I flew all the way from Mars, my home, in my little spaceship. Now I’ve landed on Earth, and everything here is new to me. Will you help me?'
-    : `I flew from Mars, my home, in my little spaceship. I’m at station ${at} of ${of}, and I can’t land on my own. Will you help me?`;
-}
+/** What Pip says first on the card, to everyone. */
+export const PIP_SAYS = 'I flew all the way from Mars, my home, in my little spaceship. Now I’ve landed on Earth, and everything here is new to me. Will you help me?';
 
 const PIP = `<g stroke="#1E2A44" stroke-width="5" stroke-linejoin="round">
   <path d="M368 300 V262 A32 32 0 0 1 432 262 V300 L421.3 292 L410.7 300 L400 292 L389.3 300 L378.7 292 Z" fill="#F4F6FA"/>
@@ -157,7 +147,7 @@ export function saucer(pip = PIP) {
   <circle cx="-26" cy="10" r="3.4" fill="#F5D547" stroke="#1E2A44" stroke-width="1.5"/><circle cx="0" cy="13" r="3.4" fill="#F5D547" stroke="#1E2A44" stroke-width="1.5"/><circle cx="26" cy="10" r="3.4" fill="#F5D547" stroke="#1E2A44" stroke-width="1.5"/></g>`;
 }
 
-/** Pip in the corner: the dotted way he came from Mars, his ship, and Earth right below. He has not landed yet. */
+/** Pip in the corner: the dotted way he came from Mars, his ship, and Earth, where he has landed. */
 export function shipPicture() {
   return `<svg class="pip-help-picture" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
   <circle class="pip-help-earth" cx="106" cy="124" r="42"/><path class="pip-help-land" d="M76 98 q10 -10 22 -4 q6 6 -4 10z M106 88 q10 -4 14 4 q-6 8 -14 4z"/>
@@ -178,7 +168,7 @@ export function choicesFor(audience, { here, links = {} } = {}) {
 }
 
 /**
- * The ways to help Pip land, for an audience, grouped by age, as plain data: what the dialog and the journey show.
+ * The ways to help Pip, for an audience, grouped by age, as plain data: what the dialog and the journey show.
  * Each way gets its address (`href`, null when there is nowhere to go yet) and `here` when it leads to this very page
  * (in the dialog, such a way just closes it).
  * @param {Audience} audience @param {{ here?: GameKey, links?: Partial<Record<LinkKey, string>> }} [options]
@@ -236,9 +226,9 @@ export function openHelp(audience, options = {}) {
   dialog.setAttribute('aria-labelledby', 'pip-help-title');
   const head = make('div', 'pip-help-head');
   head.innerHTML = `<svg class="pip-help-face" viewBox="-50 -40 100 73" aria-hidden="true" focusable="false">${saucer()}</svg>`;
-  const title = Object.assign(make('h2', ''), { id: 'pip-help-title', textContent: landed(audience) ? 'Help Pip feel at home on Earth' : 'Help Pip land on Earth' });
+  const title = Object.assign(make('h2', ''), { id: 'pip-help-title', textContent: 'Help Pip feel at home on Earth' });
   head.append(title);
-  const says = make('p', 'pip-help-says', pipSays(audience));
+  const says = make('p', 'pip-help-says', PIP_SAYS);
   const list = make('ul', 'pip-help-games');
   const close = () => dialog.close();
   for (const game of choicesFor(audience, options)) {
@@ -257,7 +247,7 @@ export function openHelp(audience, options = {}) {
   const done = Object.assign(make('button', 'pip-help-close', 'Not now'), { type: 'button' });
   done.addEventListener('click', close);
   dialog.append(head, says, make('h3', 'pip-help-part', 'Play with me'), list,
-    make('h3', 'pip-help-part', audience === 'kids' ? 'Or make something for me' : landed(audience) ? 'More ways to help me' : 'More ways to help me land'), waysList(audience, { ...options, close, heading: 'h4' }), done);
+    make('h3', 'pip-help-part', audience === 'kids' ? 'Or make something for me' : 'More ways to help me'), waysList(audience, { ...options, close, heading: 'h4' }), done);
   // A tap on the dimmed page around the dialog closes it too.
   dialog.addEventListener('click', (event) => { if (event.target === dialog) close(); });
   dialog.addEventListener('close', () => leave(dialog));
@@ -276,8 +266,8 @@ export function mountHelp({ audience, here, links, hideWhileSeen = null }) {
   button.type = 'button';
   button.className = 'pip-help-ship';
   button.setAttribute('aria-haspopup', 'dialog');
-  const bubble = landed(audience) ? 'Play with me' : 'Help me land!';
-  button.setAttribute('aria-label', landed(audience) ? bubble : 'Help me land! See how to help Pip bring his spaceship to Earth.');
+  const bubble = 'Play with me';
+  button.setAttribute('aria-label', bubble);
   button.innerHTML = `${shipPicture()}<span class="pip-help-bubble" aria-hidden="true">${bubble}</span>`;
   button.addEventListener('click', () => openHelp(audience, { here, links }));
   document.body.append(button);

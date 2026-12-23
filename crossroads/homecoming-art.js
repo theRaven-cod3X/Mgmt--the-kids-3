@@ -15,7 +15,7 @@ const snow = (count, width, height) => draw(count, i => {
   return `<path class="hc-flake" style="animation-delay:-${(i * 1.37 % 9).toFixed(2)}s;animation-duration:${7 + i % 4 * 1.4}s" fill="#fff" opacity=".${5 + i % 5}" d="M${(i * 211 + 37) % width} ${(i * 127 + 19) % height}h${size}v${size}h-${size}z"/>`;
 });
 
-// The Nikolai Tesla from the launch pad, in squares.
+// The Nikola Tesla from the launch pad, in squares.
 const rocket = sheet(4).shape([-26, 26, -58, 62, -62, 98, -24, 78], '#ff6b6b').shape([26, 26, 58, 62, 62, 98, 24, 78], '#b93a5c')
   .rect(-16, 80, 32, 12, '#3b2a72').disc(0, 0, 36, 92, '#f6f3ff', -92, 82).fill(12, -92, 36, 82, '#cbc5e8', (x, y) => (x / 36) ** 2 + (y / 92) ** 2 <= 1)
   .disc(0, 0, 36, 92, '#ff6b6b', -92, -44).fill(12, -92, 36, -44, '#b93a5c', (x, y) => (x / 36) ** 2 + (y / 92) ** 2 <= 1)

@@ -110,7 +110,7 @@ export function playRound({index, place, href, still, back, markStage, age, door
     again.hidden=$('replay').hidden=onward.hidden=$('return').hidden=false;
     tour?.stop();
     tour=openTour($('tour'),box,{age,still,doors,stops,signal:controls.signal,leave:back,menu});
-    radio.textContent=won?'You guided the Nikolai Tesla home. Pip says thank you!':'Boing! A very bumpy landing. Pip is safe!';
+    radio.textContent=won?'You guided the Nikola Tesla home. Pip says thank you!':'Boing! A very bumpy landing. Pip is safe!';
     if (box.open) { $('home-title').focus({preventScroll:true}); home.scrollIntoView({block:'start'}); }
   }
   // Every flight ends in the same snowdrift, with the same welcome. Hearts change only how the rocket gets there.
