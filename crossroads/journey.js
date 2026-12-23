@@ -3,9 +3,9 @@
 // the twelve animals, a little game, and how kids can help him feel at home: drawings, songs and ideas, with no word about
 // money or chains), then, for grown-ups, everything the roadmap says, read from crossroads/roadmap.js, and every way to
 // help, by age. No cookies, no storage, no network call of its own.
-import { STAGES, STATUS_MEANS, VERSIONS, NOW, NEXT_ACTIONS, BLOCKERS, DECISIONS, NO_DECISIONS, CALENDAR, FOUNDING_TERM, WIKI, labelled, progress, dateWords, daysBetween, closesCycle } from './roadmap.js';
-import { STATION, openHelp, mountHelp, saucer, waysList } from './pip-help.js';
-import { seasonLine } from './season.js';
+import { stagesOn, STATUS_MEANS, VERSIONS, nowOn, NEXT_ACTIONS, BLOCKERS, DECISIONS, NO_DECISIONS, CALENDAR, FOUNDING_TERM, WIKI, labelled, progress, dateWords, daysBetween, closesCycle } from './roadmap.js';
+import { openHelp, mountHelp, saucer, waysList } from './pip-help.js';
+import { seasonLine, today } from './season.js';
 import { viewFor } from './navigation.js';
 import { nextQuestion } from './next-animal.js';
 import { zodiacCard } from './zodiac-game.js';
@@ -23,8 +23,9 @@ const svgEl = (tag, attrs = {}) => { const n = document.createElementNS(NS, tag)
 /** A quick link to Wikipedia that explains a symbol: same tab, no tracking, no referrer. @param {string} href @param {string} text */
 const wikiLink = (href, text) => el('a', { href, rel: 'noreferrer', class: 'wiki' }, [text]);
 
-const stations = labelled();
-const { done, total, at } = progress();
+const day = today(), STAGES = stagesOn(day);
+const stations = labelled({}, day);
+const { done, total, at } = progress(day);
 const current = STAGES[at - 1];
 const STAMP = /** @type {const} */ ({ verified: 'Verified', 'in progress': 'In progress', blocked: 'Blocked', proposed: 'Proposed' });
 const PIP = `<g stroke="#1E2A44" stroke-width="5" stroke-linejoin="round">
@@ -108,7 +109,7 @@ mapSteps();
 }
 
 // ---------- Pip asks ----------
-$('bubble').textContent = `I flew from Mars to Earth. Our map is at station ${STATION.at} of ${STATION.of}!`;
+$('bubble').textContent = `I flew from Mars to Earth. Our map is at station ${at} of ${total}!`;
 $('help').addEventListener('click', () => openHelp('everyone'));
 // Keep the corner shortcut off the station links, even before the map's own Help button scrolls into view.
 mountHelp({ audience: 'everyone', hideWhileSeen: /** @type {HTMLElement} */ (map.closest('.j-mapside') ?? $('ask')) });
@@ -196,11 +197,9 @@ again.addEventListener('click', () => { asked = nextQuestion(animals, { avoid: a
 ask(false);
 
 // ---------- where we are ----------
-$('now').textContent = NOW.said;
-const today = new Date();
-const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+$('now').textContent = nowOn(day).said;
 const launch = /** @type {string} */ (STAGES.find((s) => s.versions.includes('0.1'))?.window.from);
-const left = daysBetween(iso, launch);
+const left = daysBetween(day, launch);
 const official = VERSIONS.find((v) => v.version === '0.3');
 const cells = el('span', { class: 'cells', role: 'img', 'aria-label': `${done} of ${total} stations verified, station ${at} in progress` },
   STAGES.map((s) => el('span', { class: `cell is-${s.status.replace(' ', '-')}` })));

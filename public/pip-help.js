@@ -10,12 +10,10 @@
 // always has a "Not now" (ai/RULES.md, "Games, not traps"; no child is ever asked to pay).
 //
 // One file, copied as it is into crossroads/, playground/ and public/, because each site serves only its own folder.
-// test/roadmap.test.js checks that the copies are the same, and that Pip's station is the roadmap's.
+// test/roadmap.test.js checks that the copies are the same. Pip's station comes from season.js.
 
 import { leave } from './screens.js';
-
-/** Where Pip is on his way to Earth: the station he has reached on the roadmap (crossroads/roadmap.js). */
-export const STATION = Object.freeze({ at: 6, of: 12 });
+import { stationOn } from './season.js';
 
 /** @typedef {'life' | 'garden' | 'workshop' | 'ideas' | 'journey'} GameKey */
 /** @typedef {{ key: GameKey, title: string, line: string, who: string, href: string, cells: string[] }} Game */
@@ -118,11 +116,12 @@ export const ASKED = Object.freeze({
 /** Has Pip landed on this page? Everywhere but on the adults' pages. @param {Audience} audience */
 const landed = (audience) => audience !== 'adults';
 
-/** What Pip says first on the card. @param {Audience} audience */
-export function pipSays(audience) {
+/** What Pip says first on the card. @param {Audience} audience @param {string} [day] YYYY-MM-DD */
+export function pipSays(audience, day) {
+  const { at, of } = stationOn(day);
   return landed(audience)
     ? 'I flew all the way from Mars, my home, in my little spaceship. Now I’ve landed on Earth, and everything here is new to me. Will you help me?'
-    : `I flew from Mars, my home, in my little spaceship. I’m at station ${STATION.at} of ${STATION.of}, and I can’t land on my own. Will you help me?`;
+    : `I flew from Mars, my home, in my little spaceship. I’m at station ${at} of ${of}, and I can’t land on my own. Will you help me?`;
 }
 
 const PIP = `<g stroke="#1E2A44" stroke-width="5" stroke-linejoin="round">

@@ -4,7 +4,7 @@
 import { createBoard, living, settle, SHAPES, PIP, shapeButton, toyStops, visitToy } from './life-toy.js';
 import { carryPiece, paintButtons, pieceArt, pieceSquares, rowsOf, stepsBack, toolRow } from './board-tools.js';
 import { STATIONS, worldFact } from './stations.js';
-import { seasonLine, STATION } from './season.js';
+import { seasonLine, stationOn } from './season.js';
 import { mountHelp } from './pip-help.js';
 import { blinkerAnswer, nextGeneration, miniBoard, paint } from './welcome.js';
 
@@ -161,7 +161,7 @@ for (const s of STATIONS) {
   b.append(emoji,
     Object.assign(document.createElement('span'), { className: 'station-name', textContent: `${s.id} ${s.animal}` }),
     Object.assign(document.createElement('span'), { className: 'station-stamp', textContent: 'Solved' }));
-  if (Number(s.id) === STATION.at) b.append(Object.assign(document.createElement('span'), { className: 'station-pip', textContent: 'Pip is here' }));
+  if (Number(s.id) === stationOn().at) b.append(Object.assign(document.createElement('span'), { className: 'station-pip', textContent: 'Pip is here' }));
   b.addEventListener('click', () => choose(s));
   buttons.set(s.id, b);
   const li = document.createElement('li');
@@ -193,7 +193,7 @@ function choose(s, focus = true) {
 choose(STATIONS[0], false);
 next.addEventListener('click', () => { const s = nextStation(); if (s) choose(s); });
 $('pip-puzzle').hidden = false;
-$('pip-puzzle').addEventListener('click', () => choose(STATIONS[STATION.at - 1]));
+$('pip-puzzle').addEventListener('click', () => choose(STATIONS[stationOn().at - 1]));
 toyStops();
 
 // The opening: the Blinker. Guess first, then step it yourself; it never moves on its own.

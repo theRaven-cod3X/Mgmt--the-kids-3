@@ -76,7 +76,7 @@ export function siteMenu(page, large = false, here = page + '.html') {
     { name: 'All of Pip’s games', links: GAMES.map(([id, name]) => [name, at('index', '#game-' + id), id]) },
     { name: 'Discover', links: [['Mars', 'https://malign.io/#' + view], ['Map', 'https://malign.io/map.html#' + view], ['Family', mars('family')],
       ['Books', at('books')], ['Bookshop', 'https://shop.gameoflife.digital/' + query], ['Book codes', at('codes')], ['Project guides', at('project-guides')]] },
-    { name: 'Community', links: [['Community', at('community')], ['Ask Pip together', at('with-pip')], ['Forum', base + 'forum.html' + reading], ['Wiki', base + 'wiki.html' + reading],
+    { name: 'Community', links: [['Community', at('community')], ['Forum', base + 'forum.html' + reading], ['Wiki', base + 'wiki.html' + reading],
       ['Unsung Heroes', mars('heroes')], ['The muses', mars('muses')], ['Support', at('support')]] },
     { name: 'DAO', links: [['Overview', dao('overview')], ['DAO chamber', at('chamber')], ['The Senate', at('senate')], ['The patrons', at('patrons')],
       ['Treasury', dao('treasury')], ['Tokenomics', at('tokenomics')], ['Wallet', dao('wallet')], ['Pip’s office', at('office')]] },

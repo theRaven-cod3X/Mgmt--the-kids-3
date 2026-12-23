@@ -11,7 +11,7 @@ import { STATIONS, flight, groups, touching, period, shift, same } from '../play
 import { stamp, step, SHAPES } from '../playground/life-toy.js';
 import { nextQuestion } from '../crossroads/next-animal.js';
 import { STAGES, labelsFor, progress } from '../crossroads/roadmap.js';
-import { YEARS, STATION } from '../crossroads/season.js';
+import { YEARS, stationOn } from '../crossroads/season.js';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const read = (/** @type {string} */ f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -57,7 +57,7 @@ test('the workshop’s twelve stations are the roadmap’s stages: animal, story
     assert.ok(station.task.length > 20 && station.hint.length > 10, stage.id);
   });
   // where Pip is: the same station on the roadmap, in the season and in the workshop
-  assert.equal(STATION.at, progress().at);
+  for (const day of ['2026-12-24', '2026-12-25']) assert.equal(stationOn(day).at, progress(day).at, day);
   // the stations are puzzles, never crypto: no money word, no chain
   for (const s of STATIONS) assert.doesNotMatch(`${s.task} ${s.hint} ${s.myth.line}`, /crypto|coin|wallet|token|chain|DAO|dukát|NFT|price|buy/i, s.id);
   // checked by the toy's own rules, on the device

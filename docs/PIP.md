@@ -41,7 +41,8 @@ subcategories, and one to three tags each. `node scripts/pip-kids.mjs` writes th
 sends nothing, and into `public/pip-kids.js`. The Firebase list is seeded from the same text. English only so far.
 
 On the adult site, `with-pip.html` is for a grown-up with the child beside them. The ready answers work without the
-server. When new answers are switched on, the grown-up can type a question:
+server. New answers are closed, and no menu links to the page, until the owner says the cross is passed: `PIP_CROSS=passed`, see
+[deploy/PIP.md](../deploy/PIP.md). Once they are switched on, the grown-up can type a question:
 
 1. The device looks for a prepared answer, for words of danger or harm, and for personal details. Those get a
    reviewed or fixed answer, and nothing is sent.

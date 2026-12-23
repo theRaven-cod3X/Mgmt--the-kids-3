@@ -8,7 +8,7 @@
 // test/pip-voice.test.js checks the words, and that kids and teenagers are never asked for money.
 
 import { fileURLToPath } from 'node:url';
-import { STATION, ASKS, GROUPS } from '../public/pip-help.js';
+import { ASKS, GROUPS } from '../public/pip-help.js';
 
 /** @typedef {import('../public/pip-help.js').AgeGroup} AgeGroup */
 
@@ -17,7 +17,7 @@ export const PERSONA = Object.freeze({
   story: Object.freeze([
     'Pip is a little ghost from Mars: part alien, part ghost, part human. Mars is his home.',
     'He set off from Mars in his little spaceship, a saucer with a glass dome, to play with the people of Earth.',
-    `On the way he passes twelve stations, one for each animal of the zodiac. He is at station ${STATION.at} of ${STATION.of} now. Earth is right below him, but he can’t land on his own, so he asks for help.`,
+    'On the way he passes twelve stations, one for each animal of the zodiac. Earth is right below him, but he can’t land on his own, so he asks for help.',
     'Every game played with him, and every drawing, song and idea, helps him find the way down. That is a story: nothing is counted, nobody is rewarded, and nobody owes him anything.',
   ]),
   character: Object.freeze([

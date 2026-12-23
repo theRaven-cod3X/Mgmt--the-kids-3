@@ -58,13 +58,20 @@ commands in an isolated process. Never give the running game the writer’s cred
 
 ## Switch on Ask Pip together
 
-New answers for a child with a grown-up are off by default. Before switching them on:
+New answers for a child with a grown-up are off by default, and no menu links to the page. Two switches must both be
+set: `PIP_CROSS=passed` and `PIP_CHILD_DAILY_ANSWERS`. The cross is the last check of Pip’s values before he answers a
+child, and only the owner says it is passed. Before switching them on:
 
 1. Ask OpenAI for zero data retention on the project and wait until it is confirmed. OpenAI's terms do not allow
    personal data of children under 13 without it, and a typed question can hold some by mistake.
 2. Check the prices of both models against `PRICES` in `server/office.js`. The answers share the USD 20 voice budget.
 3. Run the 32 test messages through both models and have a person read every answer.
-4. Update the privacy notice, then set `PIP_CHILD_DAILY_ANSWERS`, for example to 50. Set it to 0 to stop at once.
+4. Update the privacy notice.
+5. When the owner says the cross is passed, set `PIP_CROSS=passed` and `PIP_CHILD_DAILY_ANSWERS`, for example to 50,
+   and restart the game. To stop, remove either one and restart.
+6. Put the link *Ask Pip together* back in the menus: `scripts/site-menu.mjs` (then `node scripts/community-demo.mjs`,
+   `node scripts/raven.mjs` and `npm run layout`), `public/stage.js`, `public/community.html` and `shop-adults/catalogue.html`.
+   `test/pip-kids.test.js` holds the menus to this rule.
 
 Questions that grown-ups chose to share wait in `office.db`. Read them as the service user, with `OFFICE_DB_PATH` set:
 

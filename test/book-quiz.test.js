@@ -21,7 +21,7 @@ test('the numbered collection follows the attachment order and each clue fits it
     const book = BOOKS.find(b => b.key === key);
     assert.equal(book.title, bookFilename(key).slice(0, -4));
     assert.equal(book.sha256, undefined);
-    assert.equal(readerAnswer(key), String([37 * 37, 252 / 6, 512 / 8][i]));
+    assert.equal(readerAnswer(key), String([2 * 5 * 9, 252 / 9, 512 / 8][i]));
     assert.equal(numberedQuiz(key, readerAnswer(key)), true);
   }
   assert.equal(PIP_PUZZLE, '6<7');
@@ -34,7 +34,7 @@ test('the numbered collection follows the attachment order and each clue fits it
 test('local phone keyboards can type the number clues without changing the invitation alphabet', () => {
   for (const digits of ['٠١٢٣٤٥٦٧٨٩', '۰۱۲۳۴۵۶۷۸۹', '०१२३४५६७८९', '০১২৩৪৫৬৭৮৯', '๐๑๒๓๔๕๖๗๘๙', '０１２３４５６７８９']) {
     assert.equal(typed(' ' + digits + ' '), '0123456789');
-    assert.equal(numberedQuiz('', digits[4] + digits[2]), true);
+    assert.equal(numberedQuiz('', digits[9] + digits[0]), true);
   }
   assert.equal(typed('  ABCft-Å  '), 'ABCft-Å');
   assert.equal(numberedQuiz('maya', '12-34'), false);

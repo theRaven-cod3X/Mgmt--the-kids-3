@@ -11,8 +11,8 @@ export const PIP_PUZZLE = '6<7';
 // an independently cleared reader PDF, with the matching operator opt-in for that book.
 /** @param {string} key */
 export function readerAnswer(key) {
-  if (key === 'maya') return String((259 / 7) ** 2);
-  if (key === 'maya-2') return String(252 / 6);
+  if (key === 'maya') return String(2 * 5 * 9);
+  if (key === 'maya-2') return String(252 / 9);
   if (key === 'tayo') return String(512 / 8);
   return '';
 }

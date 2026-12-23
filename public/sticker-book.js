@@ -3,7 +3,7 @@
 import { el } from './elements.js';
 import { t } from './speak.js';
 import { STATIONS, stationWords, phaseOf } from './stations.js';
-import { STATION } from './season.js';
+import { stationOn } from './season.js';
 
 /** @param {HTMLElement} target @param {HTMLElement} [scrollTo] */
 function find(target, scrollTo = target) {
@@ -18,7 +18,7 @@ export function stickerBook() {
   const grid = el('div', { class: 'stations' });
   const count = el('p', { class: 'stations-count', role: 'status' });
   const stamps = STATIONS.map(st => {
-    const words = stationWords(st.id), here = Number(st.id) === STATION.at;
+    const words = stationWords(st.id), here = Number(st.id) === stationOn().at;
     const label = t('Station {n}', { n: Number(st.id) });
     const title = label + ' · ' + words.animal;
     const sign = el('span', { 'aria-hidden': 'true', text: st.emoji });

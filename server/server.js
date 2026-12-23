@@ -91,6 +91,7 @@ import { daoMessage, dayLedger, dayProof, gameProof, merklePath, verifyMerklePat
  * @property {Awaited<ReturnType<typeof openPipLibrary>>} [pipLibrary]
  * @property {ReturnType<typeof createPipChat>} [pipChat]
  * @property {ReturnType<typeof createPipChild>} [pipChild] Pip for a child with a grown-up beside them
+ * @property {boolean} [pipCross] the cross is passed: Pip may answer a child's new question (PIP_CROSS=passed). Closed by default
  * @property {number} [childDailyCap] new answers the whole server writes for that in a UTC day (PIP_CHILD_DAILY_ANSWERS, off at 0)
  * @property {ReturnType<typeof createSharedQuestions> | null} [sharedQuestions] questions grown-ups chose to share
  * @property {ReturnType<typeof createPipGrant>} [pipGrant]
@@ -235,7 +236,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   adminToken = process.env.ADMIN_TOKEN || '', pipWriter = createPipWriter({ purse: office.purse }),
   trustProxy = process.env.TRUST_PROXY === '1', minGroup = 5, pipDailyCap = capFrom(process.env.PIP_DAILY_CAP),
   nicknames = createNicknameGate({ ai: createNicknameAi({ purse: office.purse }) }), chain = null,
-  turnstile = createTurnstile(), google = createGoogleVerifier(), firebase = null, accountSecret: givenSecret = process.env.ACCOUNT_SECRET || '', requireAccount = false, pipLibrary = null, pipGrant = null, pipAllowance = dailyAnswers(), transfer = null, pipChat = createPipChat({ purse: office.purse }), pipChild = createPipChild({ purse: office.purse }), childDailyCap = capFrom(process.env.PIP_CHILD_DAILY_ANSWERS ?? '0'), sharedQuestions = null, chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
+  turnstile = createTurnstile(), google = createGoogleVerifier(), firebase = null, accountSecret: givenSecret = process.env.ACCOUNT_SECRET || '', requireAccount = false, pipLibrary = null, pipGrant = null, pipAllowance = dailyAnswers(), transfer = null, pipChat = createPipChat({ purse: office.purse }), pipChild = createPipChild({ purse: office.purse }), childDailyCap = capFrom(process.env.PIP_CHILD_DAILY_ANSWERS ?? '0'), pipCross = false, sharedQuestions = null, chatDailyCap = capFrom(process.env.PIP_CHAT_DAILY_CAP ?? '1000'),
   prefixes = (process.env.DAO_PREFIXES || 'cosmos').split(',').map((p) => p.trim()).filter(Boolean),
   trackedAddresses = TRACKED_ADDRESSES, gamesDailyCap = capFrom(process.env.GAMES_DAILY_CAP ?? '200'), chatVisitorCap = capFrom(process.env.PIP_CHAT_VISITOR_CAP ?? '100'),
   reportVisitorCap = 20, reportDailyCap = 5000, guardian = null, owners = [], viewers = [], officeDomain = process.env.OFFICE_DOMAIN || 'gameoflife.digital', mintsDailyCap = Number(process.env.MINTS_DAILY_CAP) || 500, bookPasses = null, bookNftContract = process.env.BOOK_NFT_CONTRACT || null, booksDir = process.env.BOOKS_DIR || null,
@@ -436,7 +437,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     return true;
   };
   // Pip with a child and a grown-up: off at 0, and one visitor may not use up everybody's answers.
-  const childOn = !!pipChild && childDailyCap > 0;
+  const childOn = pipCross && !!pipChild && childDailyCap > 0;
   const childAllowed = daily(childDailyCap, 1), childVisitorAllowed = daily(CHILD_VISITOR_CAP), shareAllowed = daily(CHILD_VISITOR_CAP);
   const tickets = shareTickets(accountSecret);
   // The public gauge and the private wallet offer must agree. Neither a
@@ -1546,7 +1547,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   createServer({ store, chain, adminToken, pipLibrary, pipChat, pipChild, sharedQuestions, transfer: projectTransfer(process.env),
     pipGrant: createPipGrant(process.env), pipAllowance: dailyAnswers(process.env), firebase: firebaseAccess(process.env), requireAccount: process.env.ALLOW_ANONYMOUS_GAMES !== '1', office, owners, viewers, guardian: null, postcardsOpen: false, oidc, forumVoice, forumErase, wallets, bookPasses, mintCheck, daoContracts, practiceChain, booksDir: process.env.BOOKS_DIR || '/var/lib/game/books',
     chamberRehearsal: process.env.DAO_REHEARSAL === '1', chamberAuthor: process.env.DAO_AUTHOR_BINDING || '',
-    ballotJournal, postcardDir: process.env.POSTCARD_DIR || path.join(ROOT, 'data', 'postcards') }).listen(port, '127.0.0.1', () => {
+    pipCross: process.env.PIP_CROSS === 'passed', ballotJournal, postcardDir: process.env.POSTCARD_DIR || path.join(ROOT, 'data', 'postcards') }).listen(port, '127.0.0.1', () => {
     console.log(`PIP the Bot LLM is running on http://localhost:${port} (storage: ${store.kind}${chain ? `, chain: ${chain.status().chainId}` : ''})`);
     if (chain) chain.start();
   });

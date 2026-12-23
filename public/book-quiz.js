@@ -49,8 +49,8 @@ export const word = (key, values) => plain(BOOK_WORDS[key], values);
 
 export const quizzes = /** @type {const} */ ([
   ['pip-little', '6 ◇ 7', 'hint'],
-  ['maya', '(259 ÷ 7)²', 'clueOne'],
-  ['maya-2', '252 ÷ 6', 'clueTwo'],
+  ['maya', '2 × 5 × 9', 'clueOne'],
+  ['maya-2', '252 ÷ 9', 'clueTwo'],
   ['tayo', '512 ÷ 8', 'clueThree'],
 ]);
 

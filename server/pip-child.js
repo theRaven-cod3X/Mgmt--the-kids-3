@@ -8,7 +8,8 @@
 //   3. a name, an address, a school, a number      the fixed "keep it private" answer, never sent on
 //   4. OpenAI's free moderation, then the writer, then moderation and the checker side by side
 // Only when every check says yes does a new answer reach the page. Any doubt sends a fixed line instead.
-// Off until OPENAI_API_KEY is set and PIP_CHILD_DAILY_ANSWERS is above 0.
+// Closed by default. It opens only when all three are set: PIP_CROSS=passed, OPENAI_API_KEY and
+// PIP_CHILD_DAILY_ANSWERS above 0. The cross is the last check of Pip's values before he answers a child.
 import { KIDS_CATEGORIES, KIDS_FAQ } from '../public/pip-kids.js';
 import { CHILD_CARE, CHILD_RESTING, CHILD_RETHINK, kidsNear, localChildAnswer } from '../public/pip-kids-local.js';
 import { createOpenAiCall, OutOfMoney } from './openai.js';

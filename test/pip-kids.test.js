@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { KIDS, moduleSource, withTalk } from '../scripts/pip-kids.mjs';
 import { kidsLine } from '../scripts/pip-shared.mjs';
 import { KIDS_CATEGORIES, KIDS_FAQ } from '../public/pip-kids.js';
@@ -184,7 +184,7 @@ test('a share ticket opens only for the exact words the server checked, for an h
 async function start(t, options = {}) {
   const openai = fakeOpenAi(), store = createSharedQuestions({ dbPath: ':memory:' });
   const server = createServer({ dbPath: ':memory:', pipWriter: null, pipChat: null, turnstile: null,
-    pipChild: createPipChild({ apiKey: 'fixture', fetchImpl: openai.fetchImpl }), childDailyCap: 2, sharedQuestions: store, ...options });
+    pipChild: createPipChild({ apiKey: 'fixture', fetchImpl: openai.fetchImpl }), childDailyCap: 2, pipCross: true, sharedQuestions: store, ...options });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => server.close());
@@ -225,6 +225,25 @@ test('only a grown-up on the adult site can ask, and extra fields are turned awa
   for (const origin of ['https://malign.me', 'https://malign.tech', 'null']) assert.equal((await post('child', { ...us, question: QUESTION }, origin)).status, 403, origin);
   assert.equal((await fetch(base + '/api/pip/child')).status, 404);
   assert.equal((await fetch(base + '/with-pip.html')).status, 200);
+});
+
+test('until the cross is passed nothing reaches a model, and no menu leads to the page', async t => {
+  for (const pipCross of [undefined, false]) {
+    const closed = await start(t, { pipCross });
+    assert.equal('pipTogether' in await (await fetch(closed.base + '/api/config')).json(), false);
+    assert.equal((await (await closed.post('child', { ...us, question: QUESTION })).json()).kind, 'resting');
+    assert.equal((await (await closed.post('child', { ...us, question: 'Why is the sky blue?' })).json()).kind, 'prepared', 'ready answers stay');
+    assert.equal(closed.openai.calls.length, 0);
+  }
+  const root = new URL('../', import.meta.url);
+  assert.match(readFileSync(new URL('server/server.js', root), 'utf8'), /pipCross = false[,\s]/);
+  assert.match(readFileSync(new URL('server/server.js', root), 'utf8'), /pipCross: process\.env\.PIP_CROSS === 'passed'/);
+  for (const folder of ['public', 'crossroads', 'playground', 'shop-adults', 'raven/adults', 'raven/seniors']) {
+    for (const file of readdirSync(new URL(folder + '/', root)).filter(name => name.endsWith('.html'))) {
+      assert.doesNotMatch(readFileSync(new URL(folder + '/' + file, root), 'utf8'), /<a [^>]*href="[^"]*with-pip\.html/, folder + '/' + file);
+    }
+  }
+  assert.doesNotMatch(readFileSync(new URL('public/stage.js', root), 'utf8'), /with-pip\.html/);
 });
 
 test('new answers are off by default, and the bot check comes before any model', async t => {

@@ -5,7 +5,7 @@
 // come back: no streaks, no timers, no rewards. The book is in the adults' game only.
 // Also here: the season, as one translated line (seasonWords), the same in English as season.js's seasonLine().
 import { t } from './speak.js';
-import { STATION, yearOf } from './season.js';
+import { stationOn, yearOf } from './season.js';
 
 /** @typedef {import('./traits.js').Facts} Facts */
 /** @typedef {{ right?: boolean }} WorldRecord what the book reads about a world besides its facts: whether the prophecy was right */
@@ -93,8 +93,8 @@ const SIGNS = () => ({ 'Wood Snake': t('Wood Snake'), 'Fire Horse': t('Fire Hors
  * seasonLine() word for word (a test checks). @param {string} [day] YYYY-MM-DD
  */
 export function seasonWords(day) {
-  const y = yearOf(day), station = STATIONS[STATION.at - 1];
-  const animal = station && station.animal === STATION.animal ? stationWords(station.id).animal : STATION.animal;
+  const y = yearOf(day), here = stationOn(day);
+  const { animal } = stationWords(STATIONS[here.at - 1].id);
   return (y ? `${y.emoji} ${t('The Year of the {sign}.', { sign: SIGNS()[y.sign] || y.sign })} ` : '')
-    + t('Pip is at station {at} of {of}, the {animal} {emoji}.', { at: STATION.at, of: STATION.of, animal, emoji: STATION.emoji });
+    + t('Pip is at station {at} of {of}, the {animal} {emoji}.', { at: here.at, of: here.of, animal, emoji: here.emoji });
 }

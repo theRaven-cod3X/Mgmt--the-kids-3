@@ -15,6 +15,8 @@
 //
 // Nothing here is sent anywhere or kept. Every function is pure.
 
+import { CHRISTMAS } from './season.js';
+
 /** @typedef {'verified' | 'in progress' | 'blocked' | 'proposed'} Status */
 /** @typedef {'A0' | 'Alpha' | 'Beta' | 'Gamma' | 'Omega'} Phase */
 /**
@@ -200,7 +202,15 @@ const RAW = [
 const freeze = (s) => Object.freeze({ ...s, myth: Object.freeze({ ...s.myth }), window: Object.freeze({ ...s.window }),
   versions: [...s.versions], dependsOn: [...s.dependsOn], needs: [...s.needs], evidence: [...s.evidence],
   carried: s.carried.map((c) => Object.freeze({ ...c })) });
+/** The stages as they were written, before Alpha 0.1. The documents and the pages made ahead of time use these. */
 export const STAGES = Object.freeze(RAW.map(freeze));
+
+// On Christmas Day, the date the Founder set for Alpha 0.1, stage 06 closes and stage 07 begins. Nothing else moves by itself.
+/** @type {Readonly<Record<string, Status>>} */
+const ON_CHRISTMAS = Object.freeze({ '06': 'verified', '07': 'in progress' });
+const ALPHA = Object.freeze(STAGES.map((s) => (ON_CHRISTMAS[s.id] ? Object.freeze({ ...s, status: ON_CHRISTMAS[s.id] }) : s)));
+/** The stages on a day; without one, as they were written. @param {string} [day] YYYY-MM-DD */
+export const stagesOn = (day = '') => (day < CHRISTMAS ? STAGES : ALPHA);
 
 /** What each status means, the same in the documents and on the page. @type {Readonly<Record<Status, string>>} */
 export const STATUS_MEANS = Object.freeze({
@@ -234,11 +244,18 @@ export const FOUNDING_TERM = Object.freeze({ from: '2027-04-25', to: '2030-04-25
 // Pip's birthday, the day he is born on Earth. The part for kids on malign.io/roadmap.html says it too.
 export const PIP_BORN = '2027-01-01';
 
-// Where the project stands, from the evidence above.
+// Where the project stands, from the evidence above, before Alpha 0.1.
 export const NOW = Object.freeze({
   stage: '06',
   said: 'The preparation, A0. Stage 06 is finishing: the review is done, and the five sites are open early, as a beta. Alpha 0.1 opens stage 07 on Christmas Day. The founding term begins on 25 April 2027, and the whole journey ends with the handover on 25 April 2030.',
 });
+
+const NOW_ALPHA = Object.freeze({
+  stage: '07',
+  said: 'The Alpha has begun. Alpha 0.1 opened stage 07 on Christmas Day. The founding term begins on 25 April 2027, and the whole journey ends with the handover on 25 April 2030.',
+});
+/** Where the project stands on a day; without one, as it was written. @param {string} [day] YYYY-MM-DD */
+export const nowOn = (day = '') => (day < CHRISTMAS ? NOW : NOW_ALPHA);
 
 /** @typedef {{ who: string, what: string, by: string, provisional: boolean }} Action */
 /** @type {Action[]} */
@@ -370,20 +387,20 @@ export function changedLabels(choice = {}) {
 /**
  * The stages with their labels. Everything but the label is the stage itself, the very same object: a label never
  * moves a date, an owner, a dependency or progress.
- * @param {Choice} [choice]
+ * @param {Choice} [choice] @param {string} [day] YYYY-MM-DD
  */
-export function labelled(choice = {}) {
+export function labelled(choice = {}, day) {
   const labels = labelsFor(choice);
-  return STAGES.map((stage) => ({ stage, label: labels[stage.id] }));
+  return stagesOn(day).map((stage) => ({ stage, label: labels[stage.id] }));
 }
 
 /** The stage that closes a cycle is always the twelfth, whatever its label. @param {{ id: string }} stage */
 export const closesCycle = (stage) => stage.id === '12';
 
-/** How far Pip has come: stages verified, and the station he is at now (1 to 12). */
-export function progress() {
-  const done = STAGES.filter((s) => s.status === 'verified').length;
-  return { done, total: STAGES.length, at: STAGES.findIndex((s) => s.id === NOW.stage) + 1, landed: done === STAGES.length };
+/** How far Pip has come: stages verified, and the station he is at (1 to 12). @param {string} [day] YYYY-MM-DD */
+export function progress(day) {
+  const done = stagesOn(day).filter((s) => s.status === 'verified').length;
+  return { done, total: STAGES.length, at: STAGES.findIndex((s) => s.id === nowOn(day).stage) + 1, landed: done === STAGES.length };
 }
 
 /** A date as words, in English: 2026-12-25 → 25 December 2026. @param {string} iso */

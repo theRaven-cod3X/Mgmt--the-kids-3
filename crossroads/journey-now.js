@@ -1,6 +1,6 @@
 // Where Pip is now, on Mars: a cell for each of the twelve stations and the next date the Founder set, both read from
 // the roadmap, counted in the visitor's own calendar. The words are the roadmap page's own. Nothing is kept or sent.
-import { STAGES, progress, dateWords, daysBetween } from './roadmap.js';
+import { STAGES, stagesOn, progress, dateWords, daysBetween } from './roadmap.js';
 import { today } from './season.js';
 
 // The roadmap page's name for the start of each of these stages. Later stages have no exact day to count to yet.
@@ -21,12 +21,12 @@ export const until = (left) => (left > 1 ? `, in ${left} days.` : left === 1 ? '
 
 const line = globalThis.document?.getElementById('now-next');
 if (line) {
-  const { done, total, at } = progress();
+  const { done, total, at } = progress(today());
   const cells = document.createElement('span');
   cells.className = 'now-cells';
   cells.setAttribute('role', 'img');
   cells.setAttribute('aria-label', `${done} of ${total} stations verified, station ${at} in progress`);
-  cells.append(...STAGES.map((stage) => {
+  cells.append(...stagesOn(today()).map((stage) => {
     const cell = document.createElement('i');
     cell.className = 'is-' + stage.status.replace(' ', '-');
     return cell;

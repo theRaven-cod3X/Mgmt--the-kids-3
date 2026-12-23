@@ -6,8 +6,8 @@ Never point a static file server at this directory.
 
 | Title | Key | Download | Public clue |
 | --- | --- | --- | --- |
-| Maya - Crypto and Covenant | `maya` | 259 pages | Divide the pages into seven stacks and square one stack’s size. |
-| Maya - Technical Companion | `maya-2` | 252 pages | Count the pages in one of six equal parts. |
+| Maya - Crypto and Covenant | `maya` | 259 pages | Multiply the three digits of the page count. |
+| Maya - Technical Companion | `maya-2` | 252 pages | Count the pages in one of nine equal parts. |
 | Tayo - Book III Handbook | `tayo` | 259 pages | Read the size of an Ed25519 signature on page 27. |
 | The Little Book of Pip | `pip-little` | 65 pages, English | Which sign belongs between six and seven? |
 

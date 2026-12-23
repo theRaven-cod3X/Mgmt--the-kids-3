@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { createWorld, N, CAP } from '../public/life.js';
 import { worldFacts } from '../public/traits.js';
 import { STATIONS, phaseOf, stationWords, stationsMet, addToBook, seasonWords } from '../public/stations.js';
-import { seasonLine, STATION } from '../public/season.js';
+import { seasonLine, stationOn } from '../public/season.js';
 import { STAGES, labelsFor } from '../crossroads/roadmap.js';
 import { setLanguage } from '../public/i18n.js';
 
@@ -25,7 +25,7 @@ test('one station for each stage of the roadmap: the same animal, phase and vers
     assert.deepEqual([...s.versions], STAGES[i].versions, s.id);
   }
   assert.deepEqual(STATIONS.map(phaseOf), ['A0', 'A0', 'A0', 'A0', 'A0', 'A0', 'Alpha 0.1, 0.2', 'Alpha 0.3', 'Beta 0.4, 0.5, 0.6', 'Gamma 0.7, 0.8', 'Gamma 0.9', 'Omega 1.0']);
-  assert.equal(STATIONS[STATION.at - 1].animal, STATION.animal, 'Pip’s station now is in the book');
+  for (const day of ['2026-12-24', '2026-12-25']) assert.equal(STATIONS[stationOn(day).at - 1].animal, stationOn(day).animal, 'Pip’s station is in the book');
   for (const s of STATIONS) {
     const w = stationWords(s.id);
     assert.equal(w.animal, s.animal);
@@ -90,7 +90,7 @@ test('Pip the Bot may mention the season: in his own words, and told about it wh
   const { t } = await import('../public/i18n.js');
   setLanguage('en');
   for (const asked of ['Which station is Pip at?', 'what zodiac year is it', 'tell me about your journey']) {
-    assert.match(t(pipAnswer(asked), { season: seasonWords('2026-12-25') }), /^🐎 The Year of the Fire Horse\. Pip is at station 6 of 12, the Snake 🐍\. Every world you make can earn/, asked);
+    assert.match(t(pipAnswer(asked), { season: seasonWords('2026-12-25') }), /^🐎 The Year of the Fire Horse\. Pip is at station 7 of 12, the Horse 🐎\. Every world you make can earn/, asked);
   }
   assert.doesNotMatch(t(pipAnswer('how do I grow a world?'), { season: 'x' }), /\{season\}|^x/);
   const prompt = pipChatPrompt({ language: 'en' });

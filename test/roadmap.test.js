@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  STAGES, STATUS_MEANS, VERSIONS, NOW, NEXT_ACTIONS, PIP_BORN, BLOCKERS, DECISIONS, NO_DECISIONS, CALENDAR, LABELS, PRESETS,
+  STAGES, stagesOn, STATUS_MEANS, VERSIONS, NOW, nowOn, NEXT_ACTIONS, PIP_BORN, BLOCKERS, DECISIONS, NO_DECISIONS, CALENDAR, LABELS, PRESETS,
   FOUNDING_TERM, WIKI, TRADITION_WIKI, labelsFor, labelled, versionName, changedLabels, closesCycle, progress, dateWords, daysBetween,
 } from '../crossroads/roadmap.js';
 import { renderRoadmap, renderPresets } from '../scripts/roadmap.mjs';
@@ -60,6 +60,16 @@ test('progress is honest: verified stages come first, one stage is in progress, 
     assert.ok(s.needs.length, `${s.id} says what it waits for`);
     assert.ok(BLOCKERS.some((b) => b.blocks === s.id), `${s.id} is listed among the blockers`);
   }
+});
+
+test('Christmas Day closes stage 06 and begins stage 07, and changes nothing else', () => {
+  assert.deepEqual([stagesOn(), stagesOn('2026-12-24'), nowOn('2026-12-24')], [STAGES, STAGES, NOW]);
+  const after = stagesOn('2026-12-25');
+  assert.deepEqual(after.map((s) => s.status), [...Array(6).fill('verified'), 'in progress', ...Array(5).fill('proposed')]);
+  assert.deepEqual(after.map((s, i) => ({ ...s, status: STAGES[i].status })), STAGES.map((s) => ({ ...s })));
+  assert.equal(nowOn('2026-12-25').stage, '07');
+  assert.deepEqual(progress('2026-12-25'), { done: 6, total: 12, at: 7, landed: false });
+  assert.deepEqual(labelled({}, '2026-12-25').map((x) => x.stage), after);
 });
 
 test('where we are: three next actions with an owner and a date, the blockers with owners, the open decisions', () => {
@@ -247,7 +257,7 @@ test('docs/roadmap is the roadmap in the code (run: node scripts/roadmap.mjs)', 
 });
 
 test('Pip asks for help the same way on every site: one widget, copied as it is, at the roadmap’s station', async () => {
-  const { STATION, AUDIENCES, GAMES, choicesFor } = await import('../crossroads/pip-help.js');
+  const { AUDIENCES, GAMES, choicesFor, pipSays } = await import('../crossroads/pip-help.js');
   for (const file of ['pip-help.js', 'pip-help.css']) {
     const original = readFileSync(path.join(ROOT, 'crossroads', file), 'utf8');
     for (const site of ['playground', 'public']) assert.equal(readFileSync(path.join(ROOT, site, file), 'utf8'), original, `${site}/${file} is the same as crossroads/${file}`);
@@ -255,7 +265,7 @@ test('Pip asks for help the same way on every site: one widget, copied as it is,
   const styles = readFileSync(path.join(ROOT, 'crossroads', 'pip-help.css'), 'utf8');
   assert.match(styles, /:is\(html\.calm, body\.vn-larger\) :is\(\.pip-help-bubble, \.pip-help-pip, \.pip-help-trail\) \{ animation: none;/);
   assert.doesNotMatch(styles, /#community/, 'the desk layout belongs to the adult page');
-  assert.deepEqual(STATION, { at: progress().at, of: progress().total });
+  for (const day of ['2026-12-24', '2026-12-25']) assert.ok(pipSays('adults', day).includes(`I’m at station ${progress(day).at} of ${progress(day).total},`), day);
   // a kids' page lists only Pip's own places: never the adults' game, never the roadmap
   for (const key of AUDIENCES.kids) assert.ok(!['life', 'journey'].includes(key), key);
   assert.ok(AUDIENCES.adults.includes('life') && !AUDIENCES.everyone.includes('life'));
@@ -302,6 +312,7 @@ test('kids and teenagers don’t see what the shared pages say about the DAO, NF
   const read = (/** @type {string} */ name) => readFileSync(path.join(ROOT, 'crossroads', name), 'utf8');
   assert.match(read('shell.css'), /body\.vn-no-grown \[data-grown\] \{ display: none !important; \}/);
   assert.match(read('roadmap.html'), /<section class="j-grown"[^>]* data-grown>/);
+  assert.match(read('artists.html'), /<section class="a-shelves" id="shelves"[^>]* data-grown>/, 'the shelves are for grown-ups');
   for (const name of ['muse-gaia.html', 'muse-slovacko.html', 'music.html', 'community.html']) {
     // each marked element here holds no element of its own kind, so it ends at its own closing tag
     const page = read(name), open = page.slice(page.indexOf('<body')).replace(/<(p|a)\b[^>]*\sdata-grown[^>]*>.*?<\/\1>/g, '');

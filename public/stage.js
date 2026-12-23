@@ -151,7 +151,7 @@ export function groupNavigation(nav, route, close) {
   music.querySelector('a[href*="/music.html"]')?.after(artists);
   const community = section(t('Community'), ['community','inbox','invite','donate']);
   community.classList.add('drawer-community');
-  if (dao) community.append(stop('with-pip.html' + reading, t('Ask Pip together')), stop('forum.html' + reading + '#room-games', t('Forum')),
+  if (dao) community.append(stop('forum.html' + reading + '#room-games', t('Forum')),
     stop('wiki.html' + reading + '#charter', t('Wiki: the Charter')));
   if (dao) discover.append(stop('https://shop.gameoflife.digital/' + reading, t('Bookshop')), stop('codes.html' + reading, t('Book codes')),
     stop('project-guides.html' + reading, t('Project guides')));

@@ -314,6 +314,20 @@
   "playground/teens.html",
   "shop-adults/catalogue.html"
  ],
+ "🐎 The Year of the Fire Horse. Pip is at station 7 of 12, the Horse 🐎.": [
+  "crossroads/artists.html",
+  "crossroads/community.html",
+  "crossroads/index.html",
+  "crossroads/map.html",
+  "crossroads/music.html",
+  "crossroads/roadmap.html",
+  "playground/community.html",
+  "playground/ideas.html",
+  "playground/kids.html",
+  "playground/shop.html",
+  "playground/teens.html",
+  "shop-adults/catalogue.html"
+ ],
  "Songs to come": [
   "crossroads/artists.html",
   "crossroads/artists.js"
@@ -3195,6 +3209,9 @@
  "06 Snake: in progress. Review what is not working and simplify.": [
   "crossroads/roadmap.html"
  ],
+ "06 Snake: verified. Review what is not working and simplify.": [
+  "crossroads/roadmap.html"
+ ],
  "06 Snake": [
   "crossroads/roadmap.html",
   "playground/teens.html"
@@ -3202,7 +3219,13 @@
  "Station 06, Snake. in progress": [
   "crossroads/roadmap.html"
  ],
+ "Station 06, Snake. verified": [
+  "crossroads/roadmap.html"
+ ],
  "07 Horse: blocked. Run a pilot and gather feedback.": [
+  "crossroads/roadmap.html"
+ ],
+ "07 Horse: in progress. Run a pilot and gather feedback.": [
   "crossroads/roadmap.html"
  ],
  "07 Horse": [
@@ -3210,6 +3233,9 @@
   "playground/teens.html"
  ],
  "Station 07, Horse. blocked": [
+  "crossroads/roadmap.html"
+ ],
+ "Station 07, Horse. in progress": [
   "crossroads/roadmap.html"
  ],
  "25 Dec": [
@@ -3485,6 +3511,10 @@
   "crossroads/roadmap.html"
  ],
  "The preparation, A0. Stage 06 is finishing: the review is done, and the five sites are open early, as a beta. Alpha 0.1 opens stage 07 on Christmas Day. The founding term begins on 25 April 2027, and the whole journey ends with the handover on 25 April 2030.": [
+  "crossroads/roadmap.html",
+  "crossroads/roadmap.js"
+ ],
+ "The Alpha has begun. Alpha 0.1 opened stage 07 on Christmas Day. The founding term begins on 25 April 2027, and the whole journey ends with the handover on 25 April 2030.": [
   "crossroads/roadmap.html",
   "crossroads/roadmap.js"
  ],

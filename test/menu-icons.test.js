@@ -22,7 +22,8 @@ test('every link in the whole list has its picture, on the grown-ups’ pages an
       const young = page.startsWith('raven/') && !/#game-stars/.test(menu);
       assert.deepEqual(shelves, ORDER.filter((name) => !young || name !== 'DAO'), page);
       // One link says where you are. The DAO page marks its own section when it opens, and a section has no link of its own.
-      if (!page.endsWith('/dao.html')) assert.equal((menu.match(/<a [^>]*aria-current="true"/g) || []).length, 1, page + ' marks its own link');
+      // No menu links to Ask Pip together until the cross is passed (test/pip-kids.test.js).
+      if (!page.endsWith('/dao.html')) assert.equal((menu.match(/<a [^>]*aria-current="true"/g) || []).length, page.endsWith('/with-pip.html') ? 0 : 1, page + ' marks its own link');
       const links = menu.match(/<a [^>]*>/g) || [];
       const drawn = menu.match(/<a [^>]*><i aria-hidden="true">(?:<svg |\p{Extended_Pictographic})/gu) || [];
       assert.equal(drawn.length, links.length, page);
