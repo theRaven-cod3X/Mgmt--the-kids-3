@@ -5,7 +5,8 @@ import { wuchale } from 'wuchale/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-	server: { fs: { allow: ['../../public'] } },
+	// pip-core and the files it passes on live outside this folder.
+	server: { fs: { allow: ['../../packages', '../../public'] } },
 	plugins: [
 		wuchale(),
 		tailwindcss(),

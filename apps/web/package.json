@@ -15,7 +15,8 @@
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"words": "wuchale --clean",
 		"words:check": "wuchale check",
-		"words:carry": "node scripts/carry-words.mjs"
+		"words:carry": "node scripts/carry-words.mjs",
+		"build:check": "node scripts/check-build.mjs"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-static": "^4.0.2",
@@ -24,6 +25,7 @@
 		"@tailwindcss/vite": "^4.3.5",
 		"@wuchale/svelte": "^0.21.4",
 		"bits-ui": "^2.24.3",
+		"pip-core": "file:../../packages/core",
 		"svelte": "^5.57.3",
 		"svelte-check": "^4.7.8",
 		"tailwindcss": "^4.3.5",

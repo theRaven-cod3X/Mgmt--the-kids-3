@@ -1,0 +1,19 @@
+{
+  "name": "pip-core",
+  "version": "0.1.0",
+  "private": true,
+  "license": "SEE LICENSE IN ../../LICENSING.md",
+  "type": "module",
+  "description": "The game's rules and lists that the server and every screen share. No packages, no browser, no build.",
+  "exports": {
+    "./life": "./life.js",
+    "./traits": "./traits.js",
+    "./config": "./config.js",
+    "./bech32": "./bech32.js",
+    "./handle": "./handle.js",
+    "./economy": "./economy.js",
+    "./governance": "./governance.js",
+    "./consensus": "./consensus.js",
+    "./reports": "./reports.js"
+  }
+}
