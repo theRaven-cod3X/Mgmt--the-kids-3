@@ -51,7 +51,7 @@ async function run() {
     const card = page.locator('#dao'), first = card.locator('.dao-pdf a[download]');
     const open = card.getByRole('link', { name: 'Open PDF', exact: true });
     const retry = card.getByRole('button', { name: 'Reload editions' });
-    const archive = card.locator('summary');
+    const archive = card.locator('details:not(.reviews) > summary');
     const focused = el => el.evaluate(node => node === document.activeElement);
     const file = el => el.evaluate(node => new URL(node.href).pathname);
     const checkDownload = async (control, name) => {

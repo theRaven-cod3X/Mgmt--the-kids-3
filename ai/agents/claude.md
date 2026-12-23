@@ -405,3 +405,8 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - Erasing a player deletes the games first and the account last. Together they raced: the account's session was gone before the games were asked for, and the player could not be erased.
 - The Firebase window has email and Google only (the owner's choice, no paid plan). Its words are still English only.
 - `node scripts/check-sign-in.cjs [folder]` walks through it all with stand-ins for Google and Firebase. The real project has not been tried.
+
+## Book reviews on the pages (23 Dec 2026)
+- The form, the shown reviews and the star drawing are in `public/book-reviews.js`; the bookshelf and the back office both use its stars. The owner's list is `paintReviews()` in `public/office.js`, in English like the rest of the back office.
+- The review form asks no second age question: it opens only after this visit's birth-year answer (`adultHere` in `books.js`). Nothing on the youth sites links to it.
+- A decision whose answer was lost may have arrived, so the owner's list offers a reload instead of the same button again.

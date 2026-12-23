@@ -51,3 +51,9 @@ export function endorsementCount({ endorsements, endorsementsNeeded }) {
   if (endorsements === null && endorsementsNeeded === null) return 'Unknown';
   return (endorsements ?? '—') + ' / ' + (endorsementsNeeded ?? '—');
 }
+
+/** How long a review may wait before the server erases it unseen (WAITING_DAYS in server/book-reviews.js; a test compares them). */
+export const REVIEW_WAITS = 90;
+/** The day a waiting review is erased if the owner decides nothing. A hidden one waits again from the day it was hidden.
+ * @param {{ at: string, decidedAt: string | null }} review @returns {string} YYYY-MM-DD */
+export const reviewErased = ({ at, decidedAt }) => new Date(Date.parse(decidedAt || at) + REVIEW_WAITS * 86_400_000).toISOString().slice(0, 10);
