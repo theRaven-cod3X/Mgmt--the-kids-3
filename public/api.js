@@ -47,7 +47,7 @@ import { validInviteId, isInviteBoard } from './invite-code.js';
  * @typedef {{ session: string, expiresAt: string, tag: string, userId: string, human: string, created: boolean, method?: string }} SignIn method: how the account signs in (the app's sign-in through the browser says it)
  * @typedef {{ code: string, expiresAt: string }} AppCode A one-time code for the Android app (server/app-link.js)
  * @typedef {{ userId: string, human: string, humanAt: string, mfa: boolean, createdAt: string, lastAt: string }} Account
- * @typedef {{ erased: number }} Erased
+ * @typedef {{ erased: number, signIn?: unknown }} Erased
  * @typedef {{ side: 'left' | 'right', hash: string }} MerkleStep
  * @typedef {{ id: string, day: string, proof: string, root: string, closed: boolean, path: MerkleStep[], anchor: Anchor | null }} LedgerProof
  * @typedef {{ nonce: string, message: string, expiresAt: string }} DaoChallenge
@@ -250,6 +250,12 @@ async function checked(answer, shape) {
   if (!SHAPES[shape](a)) { const error = /** @type {ApiError} */ (new Error('The server answered with something this game does not understand.')); error.status = 502; throw error; }
   return a;
 }
+
+/** Where a player deletes the sign-in that Firebase keeps after the game account is erased. */
+export const FIREBASE_DELETE = '/firebase-access.html#delete';
+/** What the erasing answer says is still kept. Only this one address is ever opened, whatever the answer holds.
+ * @param {Erased} answer @returns {string | null} */
+export const keptSignIn = ({ signIn }) => (isObject(signIn) && signIn.kept === 'firebase' && signIn.deleteAt === FIREBASE_DELETE ? FIREBASE_DELETE : null);
 
 /** @param {string | null | undefined} session @returns {Record<string, string>} */
 const bearer = (session) => (session ? { authorization: `Bearer ${session}` } : {});

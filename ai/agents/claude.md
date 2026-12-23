@@ -398,3 +398,10 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - The tour is inside the `#arcade` dialog. Its sheets are dialogs of their own, so Escape closes only the sheet.
 - Pip's reply is three texts (`Pip says “`, the sentence, `”`), because the shell translates each text by itself.
 - *Flying to* and *Skip to* are put in as two pieces of text, because the page words know them without the place.
+
+## The two Google sign-ins (23 Dec 2026)
+- When `firebaseAuth` is on, *Pick a key* shows two wide keys that say whose games they hold (`hang()` in `public/app.js`). Nothing is chosen for a new player, and Google's script loads only when its key is picked. With Firebase off the screen is as before.
+- `lastKey` on a player is the key used last on that device. It is never sent. End a session with `lockAccount()`, or the key is forgotten.
+- Erasing a player deletes the games first and the account last. Together they raced: the account's session was gone before the games were asked for, and the player could not be erased.
+- The Firebase window has email and Google only (the owner's choice, no paid plan). Its words are still English only.
+- `node scripts/check-sign-in.cjs [folder]` walks through it all with stand-ins for Google and Firebase. The real project has not been tried.

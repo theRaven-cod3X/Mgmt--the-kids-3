@@ -60,7 +60,7 @@ function main() {
 }
 
 function signInOptions() {
-  lead.textContent = 'Sign in here, then one tap takes you back to the app. The app gets a key that works once, for two minutes. This page does not keep a Firebase sign-in session.';
+  lead.textContent = 'Sign in here, then one tap takes you back to the app. The app gets a key that works once, for two minutes. This page does not stay signed in.';
   const parts = [];
   // Reveal names only after an explicit request to choose a local player.
   const here = store.list().filter(reusableSession);
@@ -81,27 +81,37 @@ function signInOptions() {
   api.config().then((c) => {
     if (c.firebaseAuth) {
       const current = () => card.contains(firebase);
-      const firebase = h('button', { type: 'button', class: 'btn primary', text: 'Firebase · Email, Google or phone', onclick: async () => {
+      const firebase = h('button', { type: 'button', class: 'btn primary', text: 'Sign in · Firebase', onclick: async () => {
         if (firebase.hasAttribute('disabled')) return;
         firebase.setAttribute('disabled', '');
-        note.textContent = '';
+        fireNote.textContent = '';
         try {
           const token = await firebaseCredential(current, false);
           if (!token || !current()) return;
           const result = await api.signInWithFirebase(token, human);
-          if (current()) await finish(result, true);
+          if (current()) { twoAccounts = !!c.googleClientId; await finish(result, true); }
           else await api.signOut(result.session).catch(() => {});
-        } catch { note.textContent = 'Sign-in failed. Try again.'; }
+        } catch (error) {
+          const { status, message } = /** @type {import('./api.js').ApiError} */ (error);
+          fireNote.textContent = message === 'Window unavailable' ? 'The sign-in window was blocked. Allow pop-ups for this page, then try again.'
+            : status === 429 || status === 423 ? 'Too many tries. Wait a minute, then try again.'
+            : status === 404 ? 'This sign-in is switched off right now. Try again later or use another way.' : 'Sign-in was cancelled or failed. Try again.';
+        }
         finally { firebase.removeAttribute('disabled'); }
       } });
-      box.before(firebase);
-      if (c.googleClientId) box.before(h('p', { class: 'soft', text: 'Original Google sign-in · Use this option for your existing Google games.' }));
+      const fireNote = h('p', { class: 'office-note', role: 'status' });
+      // Two ways can mean Google and they open different accounts, so each says whose games it holds.
+      if (c.googleClientId) {
+        box.before(h('p', { class: 'soft', text: 'The first two ways open different accounts, even with the same Google address. Games saved with one do not appear with the other.' }),
+          h('h3', { text: 'Original Google sign-in' }), h('p', { class: 'soft', text: 'For games you already saved with Google.' }));
+      }
+      note.after(h('h3', { text: 'Email or Google' }), h('p', { class: 'soft', text: 'A separate account. For new players, or if you used it before.' }), firebase, fireNote);
       if (!c.googleClientId) { box.hidden = true; return; }
     }
     if (!c.googleClientId) return without('Google sign-in is not switched on yet. Use a name and a password.');
     return googleButton(box, c.googleClientId, async (credential) => {
       note.textContent = 'Signing in…';
-      try { await finish(await api.signInWithGoogle(credential, human), true); } catch { note.textContent = 'Google sign-in did not work. Try again.'; }
+      try { const result = await api.signInWithGoogle(credential, human); twoAccounts = !!c.firebaseAuth; await finish(result, true); } catch { note.textContent = 'Google sign-in did not work. Try again.'; }
     }, { language: 'en' });
   }).catch(() => without('Google sign-in could not load. Check the connection, or use a name and a password.'));
   parts.push(form, h('p', { class: 'office-row' }, [cancel()]));
@@ -161,7 +171,7 @@ function choose(p) {
 /**
  * Signed in: first the recovery code of a new name account (shown once, before anything else), then the key for the
  * app, then the way back. A session made on this page ends here.
- * @param {{ session: string, recoveryCode?: string }} r @param {boolean} ours whether this page made the session
+ * @param {{ session: string, recoveryCode?: string, created?: boolean }} r @param {boolean} ours whether this page made the session
  */
 async function finish(r, ours) {
   if (leaving) return;
@@ -186,7 +196,9 @@ async function finish(r, ours) {
   lead.textContent = 'You are signed in. One tap takes you back to the app.';
   const left = h('p', { class: 'soft', role: 'timer' });
   const go = h('a', { class: 'btn go big', href: back({ code: key.code }), text: 'Open PIP the Bot LLM' });
-  card.replaceChildren(h('h2', { text: 'Back to the app' }), go, left, h('p', { class: 'office-row' }, [cancel()]));
+  card.replaceChildren(h('h2', { text: 'Back to the app' }), go, left,
+    ...(ours && r.created && twoAccounts ? [h('p', { class: 'soft', text: 'This is a new account, so it has no games yet. If you expected your earlier games, sign in again the other way.' }),
+      h('p', { class: 'office-row' }, [h('button', { class: 'btn', type: 'button', text: 'Sign in another way', onclick: () => location.reload() })])] : []), h('p', { class: 'office-row' }, [cancel()]));
   const until = Date.parse(key.expiresAt);
   const tick = () => {
     const s = Math.max(0, Math.ceil((until - Date.now()) / 1000));
@@ -201,6 +213,7 @@ async function finish(r, ours) {
 
 // Leave no names, PIN inputs or one-time return links in the back/forward cache.
 let leaving = false;
+let twoAccounts = false; // did the player choose between the two that can mean Google?
 addEventListener('pagehide', () => { leaving = true; card.replaceChildren(); });
 addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 main();

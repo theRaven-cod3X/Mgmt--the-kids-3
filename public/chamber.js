@@ -207,6 +207,7 @@ function login() {
   fire.disabled = !firebase;
   return panel(title('Sign in','account'),hint('Sign here to prove control of your wallet. No payment is requested.'),
     el('div','stack',meta,fire),
+    firebase && hint('Firebase opens a separate account. It does not show games saved with the original Google sign-in.'),
     meta.disabled && el('small','muted','MetaMask · '+t('Sign-in unavailable')),
     !firebase && el('small','muted firebase-off','Firebase · '+t('Sign-in unavailable')),go('senate','View as a guest','bare'));
 }

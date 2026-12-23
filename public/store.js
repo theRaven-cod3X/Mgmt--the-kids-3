@@ -63,6 +63,7 @@ const COLORS = ['#1F5FA8', '#B5462F', '#3E9B5F', '#E39B1C', '#7A4FA3', '#12305C'
  * @property {string | null} [session]
  * @property {string | null} [sessionUntil] when the session runs out (ISO time)
  * @property {'google' | 'metamask' | 'password' | 'firebase' | null} [signedInWith] how this player signs in to the server
+ * @property {'google' | 'metamask' | 'password' | 'firebase' | null} [lastKey] the key used last on this device, so the same account is found again. Never sent.
  * @property {import('./api.js').DaoProfile | null} [dao]
  * @property {{ verdict: string, proof: string | null, at: string }} [humanCheck]
  * @property {boolean} [declaredAi]

@@ -33,4 +33,3 @@ input { width: 100%; min-width: 0; padding: 10px 12px; min-height: 50px; border:
 :root[data-theme="day"] #status.problem { color: #8A281B; }
 :disabled .btn { opacity: .7; cursor: progress; }
 :focus-visible { outline: 3px solid var(--sea-deep); outline-offset: 3px; }
-#captcha { justify-self: center; }

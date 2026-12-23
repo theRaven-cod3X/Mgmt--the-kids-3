@@ -39,8 +39,7 @@ before enabling the feature. Retain the original Google button so existing playe
    protection and the password policy. The game requires email verification.
 2. Enable **Google** with the project's support mailbox. Check the OAuth consent screen and handler
    at `https://pip-the-bot-dbd88.firebaseapp.com/__/auth/handler`.
-3. Enable **Phone** in the console. Check billing, SMS costs and quotas. Allow only intended SMS
-   regions. Use Firebase fictional test numbers before any paid text and remove test access before launch.
+3. Leave **Phone** off. The sign-in window offers only email and Google, so no paid plan or SMS is needed.
 4. Under Settings → Authorized domains, allow the adult hosts `gameoflife.digital` and
    `www.gameoflife.digital` and retain the Firebase handler domain. Keep youth and shop domains out.
    Review existing entries before changing them. Authorized domains do not verify a person's age.
@@ -91,8 +90,8 @@ Use a single Node process on the VPS. The credential exchange and deletion guard
 in process. Multiple server processes would need shared coordination. Do not log request bodies or tokens.
 An 18+ confirmation is self-declared. Keep sign-in separate from all youth sites.
 
-Check the three providers on the real adult origins in a controlled release, including a mobile browser,
-the installed app and the Android handoff. Test cancellation, verification, reset, invalid SMS, switching
+Check both providers on the real adult origins in a controlled release, including a mobile browser,
+the installed app and the Android handoff. Test cancellation, verification, reset, switching
 player and the original Google login. Confirm no Firebase requests before adult opt-in. Test erasure on
 a disposable account. Delete the game account first, then use About → Delete Firebase sign-in.
 Firebase changes do not revoke independent game sessions automatically. Review privacy disclosures,

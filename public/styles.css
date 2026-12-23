@@ -2023,12 +2023,27 @@ html.slow :is(.game-links a,.game-links button,.gallery-tools button,.gallery-so
 .wallet-layout .level-track::before { top:calc(1.1rem + 30px); }
 .wallet-layout .level-name { hyphens:auto; }
 .wallet-layout .keep-body { container-type:inline-size; }
-.wallet-layout .key-ring { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.wallet-layout .key-ring:not(.doors) { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .wallet-layout .actions .btn { flex:1 1 auto; }
 .wallet-layout .account-password summary { padding-block:.7rem; min-height:44px; }
 .wallet-layout .keep-body input { min-width:0; }
+/* Two doors: when two keys can mean Google, each is a wide row that says whose games it holds. The other keys sit below. */
+.key-ring.doors { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.key.door { grid-column:1 / -1; flex-direction:row; justify-content:flex-start; gap:.9rem; padding:.8rem .9rem; text-align:start; }
+.key.door .key-art { flex:none; }
+.key-ring > .key-panel, .key-ring > .apart { grid-column:1 / -1; min-width:0; }
+.key-ring > .key-panel { padding-block:.4rem .6rem; }
+.key-ring > .apart { margin:.1rem 0 .5rem; }
+.door-words { display:grid; gap:.15rem; min-width:0; overflow-wrap:anywhere; }
+.door-name { font-size:1.12rem; line-height:1.25; }
+.door-line { font-size:.95rem; font-weight:600; line-height:1.4; color:var(--soft); }
+.door-last { font-size:.88rem; font-weight:800; line-height:1.35; color:var(--sea); }
+.key.door[aria-pressed="true"] { transform:none; box-shadow:inset 6px 0 var(--sea); }
+[dir="rtl"] .key.door[aria-pressed="true"] { box-shadow:inset -6px 0 var(--sea); }
+.key-new { border-inline-start:6px solid var(--gold); padding-inline-start:.8rem; margin:0; font-weight:700; }
 @container (width < 18.5rem) {
   .wallet-layout .key-ring { grid-template-columns:minmax(0,1fr); }
+  .key.door .key-art { display:none; }
   .wallet-layout .wallet-help:not(:empty) { padding: .5rem .55rem; }
   .wallet-layout .key { flex-direction:row; min-height:50px; gap:.75rem; }
   .wallet-layout .key[aria-pressed=true] { transform:none; box-shadow:inset 4px 0 var(--ink); }

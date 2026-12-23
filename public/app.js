@@ -39,7 +39,7 @@ import { drawDock } from './dock.js';
 import { sound } from './sound.js';
 import { publicIdentity, eligible, publication, shareMessage, reviewDialog } from './share.js';
 import { handleFor } from './handle.js';
-import { api } from './api.js';
+import { api, FIREBASE_DELETE, keptSignIn } from './api.js';
 import { christmasWanted, chooseChristmas, paintChristmas } from './christmas.js';
 import { WALLET_WORDS, walletReady, walletQuestion, answerWalletQuestion } from './wallet-quiz.js';
 import { collection } from './collection.js';
@@ -711,11 +711,21 @@ const enterAs = (p) => unlock(p, () => {
 // verification), MetaMask (the wallet signs a plain message), or a name and a password with no e-mail. The server
 // keeps a keyed hash of the Google number, the address or the name, the player's tag and number, and the bot-check
 // verdict. Never an e-mail, a real name or a photo. The same account opens the forum and the wiki (sso.html).
+/** @type {string | null} the session of an account made a moment ago; kept in memory only */
+let newAccount = null;
+/** The session is over on this device. The key it was opened with is remembered, so the player finds the same account
+ * again. Nothing is sent. @param {Player} me */
+function lockAccount(me) {
+  if (me.session) me.lastKey = me.signedInWith || 'google';
+  me.session = null; me.share = false; me.signedInWith = null;
+}
 /** @param {Player} me @param {import('./api.js').SignIn} r @param {'google' | 'metamask' | 'password' | 'firebase'} how */
 function signedIn(me, r, how) {
   if (store.current() !== me || !isAdult(me) || !me.pin || youngDoor) return;
   // Signing in shares nothing by itself: the sharing box stays as the player left it, unticked for a new player.
-  Object.assign(me, { session: r.session, sessionUntil: r.expiresAt, tag: r.tag, userId: r.userId, signedInWith: how });
+  Object.assign(me, { session: r.session, sessionUntil: r.expiresAt, tag: r.tag, userId: r.userId, signedInWith: how, lastKey: how });
+  // Two keys can open a Google account, and each has its own games: a new, empty one may be the wrong door.
+  newAccount = r.created && (how === 'google' || how === 'firebase') ? r.session : null;
   store.save();
   // Sent here by the forum or the wiki to sign in first: back to where they asked.
   const back = sessionStorage.getItem('sso.return');
@@ -752,7 +762,7 @@ function sharedWorlds(me) {
 function expiredLogin(me, session, error) {
   if (/** @type {import('./api.js').ApiError} */ (error).status !== 401 || !session ||
       me.session !== session || unlockedPlayer() !== me || youngDoor) return false;
-  me.session = null; me.share = false; me.signedInWith = null;
+  lockAccount(me);
   store.save(); render();
   return true;
 }
@@ -899,6 +909,19 @@ function removeSharedDetails(me) {
   return el('div', { class: 'tw:grid tw:gap-2' }, [remove, status]);
 }
 
+/** The step after erasing a Firebase player: the sign-in itself, which only its owner can delete. A link, so that the
+ * player's own tap opens the window. @param {string} path */
+function deleteSignIn(path) {
+  const dialog = /** @type {HTMLDialogElement} */ (el('dialog', { class: 'share-review', 'aria-labelledby': 'sign-in-title', 'aria-describedby': 'sign-in-text' }));
+  const title = el('h2', { id: 'sign-in-title', tabindex: '-1', autofocus: true, text: t('One more step: your sign-in') });
+  dialog.append(title,
+    el('p', { id: 'sign-in-text', text: t('Your player and their games are erased. Firebase still keeps the email address you signed in with. To delete it too, sign in once more to confirm.') }),
+    el('div', { class: 'share-actions' }, [button(t('Keep my sign-in'), () => dialog.close()),
+      el('a', { class: 'btn clay', href: (inApp() ? SITE_URL : '') + path + (store.slow() ? '-large' : ''), target: '_blank', rel: 'noopener noreferrer', text: t('Delete Firebase sign-in'), onclick: () => dialog.close() })]));
+  dialog.onclose = () => leave(dialog);
+  document.body.append(dialog); dialog.showModal();
+}
+
 /** @param {Player} me */
 function accountOptions(me) {
   if (me.session) {
@@ -906,38 +929,43 @@ function accountOptions(me) {
     return [el('p', { class: 'unlocked', 'aria-hidden': 'true' }, [el('span', { class: 'key-art', html: keyArt(KEY_COLOURS[me.signedInWith || 'google']) }), el('span', { class: 'stamp', text: t('Unlocked!') })]),
       el('p', { class: 'hint', text: google ? t('Signed in with Google. Your shared games are kept as player {id}.', { id: me.userId || '…' }) : t('Signed in. Your shared games are kept as player {id}.', { id: me.userId || '…' }) }),
       el('p', { class: 'soft', text: t('Bot check: {v}.', { v: VERDICT_TEXT()[(me.humanCheck && me.humanCheck.verdict) || 'unchecked'] }) }),
+      serverFacts?.firebaseAuth && newAccount === me.session ? el('p', { class: 'key-new', role: 'status', text: t('This is a new account, so it has no games yet. If you expected your earlier games, sign out and use the other key.') }) : null,
       sharedWorlds(me),
-      el('div', { class: 'actions' }, button(google ? t('Sign out of Google') : t('Sign out'), async () => { try { await api.signOut(/** @type {string} */ (me.session)); } catch {} me.session = null; me.share = false; me.signedInWith = null; store.save(); render(); }, 'clay'))];
+      el('div', { class: 'actions' }, button(google ? t('Sign out of Google') : t('Sign out'), async () => { try { await api.signOut(/** @type {string} */ (me.session)); } catch {} lockAccount(me); store.save(); render(); }, 'clay'))];
   }
   const human = () => me.humanCheck && me.humanCheck.proof;
-  const firebase = el('div', { hidden: true });
-  const current = () => firebase.isConnected && store.current() === me && !me.session && isAdult(me) && !!me.pin && !youngDoor;
-  remoteConfig().then(c => {
-    if (!c.firebaseAuth || !current()) return;
-    const message = el('p', { class: 'soft', role: 'status' });
-    const sign = button(t('Sign in') + ' · Firebase', async () => {
-      if (!current() || sign.hasAttribute('disabled')) return;
-      sign.setAttribute('disabled', '');
-      message.textContent = t('Signing in…');
-      try {
-        if (inApp()) {
-          const result = await signInThroughBrowser({ human: human(), playerId: me.id });
-          if (current()) signedIn(me, result, howSignedIn(result));
-          return;
-        }
-        const token = await firebaseCredential(current, store.slow());
-        if (!token || !current()) { message.textContent = ''; return; }
-        const result = await api.signInWithFirebase(token, human());
-        if (current()) signedIn(me, result, 'firebase');
-        else await api.signOut(result.session).catch(() => {});
-      } catch {
-        message.textContent = t('Sign-in was cancelled or failed. Try again.');
-      } finally { sign.removeAttribute('disabled'); }
-    }, 'primary');
-    firebase.append(el('div', { class: 'actions' }, sign),
-      el('small', { class: 'soft', text: [t('Email'), 'Google', t('Phone')].join(' · ') }), message);
-    firebase.hidden = false;
-  });
+  /** @param {unknown} error */
+  const whyNot = (error) => {
+    const { status, message } = /** @type {import('./api.js').ApiError} */ (error);
+    return message === 'Window unavailable' ? t('The sign-in window was blocked. Allow pop-ups for this page, then try again.')
+      : status === 429 || status === 423 ? t('Too many tries. Wait a minute, then try again.')
+      : status === 404 ? t('This sign-in is switched off right now. Try again later or use another key.')
+      : t('Sign-in was cancelled or failed. Try again.');
+  };
+  // Firebase: its own window, which asks for 18+ first. It stays shut until the server says that it is on.
+  const firebase = el('div', { class: 'key-panel', hidden: true }), message = el('p', { class: 'soft', role: 'status' });
+  const current = () => firebase.isConnected && !firebase.hidden && store.current() === me && !me.session && isAdult(me) && !!me.pin && !youngDoor;
+  const sign = button(t('Sign in') + ' · Firebase', async () => {
+    if (!current() || sign.hasAttribute('disabled')) return;
+    sign.setAttribute('disabled', '');
+    message.textContent = t('Signing in…');
+    try {
+      if (inApp()) {
+        const result = await signInThroughBrowser({ human: human(), playerId: me.id });
+        if (current()) signedIn(me, result, howSignedIn(result));
+        return;
+      }
+      const token = await firebaseCredential(current, store.slow());
+      if (!token || !current()) { message.textContent = ''; return; }
+      const result = await api.signInWithFirebase(token, human());
+      if (current()) signedIn(me, result, 'firebase');
+      else await api.signOut(result.session).catch(() => {});
+    } catch (error) {
+      message.textContent = /** @type {{ reason?: string }} */ (error).reason === 'cancelled' ? '' : whyNot(error);
+    } finally { sign.removeAttribute('disabled'); }
+  }, 'primary');
+  firebase.append(el('p', { class: 'soft', text: t('A new window opens. Google keeps your email address for this sign-in. The game does not store it.') }),
+    el('div', { class: 'actions' }, sign), message);
   const box = el('div', { class: 'google-box' }), note = el('p', { class: 'soft', role: 'status' });
   if (inApp()) {
     // In the Android app Google refuses its button (a WebView), so the phone's own browser signs in and hands the app
@@ -947,8 +975,12 @@ function accountOptions(me) {
       try { const r = await signInThroughBrowser({ human: human(), playerId: me.id }); signedIn(me, r, howSignedIn(r)); }
       catch (error) { note.textContent = /** @type {{ reason?: string }} */ (error).reason === 'cancelled' ? '' : t('Google sign-in did not work. Try again later.'); }
     }, 'primary'));
-  } else remoteConfig().then((c) => {
-    if (!box.isConnected) return;
+  }
+  // Google's own script comes only when its button is on the screen, and only once.
+  let asked = inApp();
+  const showGoogle = () => remoteConfig().then((c) => {
+    if (asked || !box.isConnected || panels.google.hidden) return;
+    asked = true;
     if (!c.googleClientId) { note.textContent = t('Coming soon'); return; }
     googleButton(box, c.googleClientId, async (credential) => {
       note.textContent = t('Signing in…');
@@ -982,7 +1014,7 @@ function accountOptions(me) {
   const withCode = (r) => {
     if (!r.recoveryCode) return signedIn(me, r, 'password');
     // The recovery code is shown once, before anything else: it is the only way back to a forgotten password.
-    Object.assign(me, { session: r.session, sessionUntil: r.expiresAt, tag: r.tag, userId: r.userId, signedInWith: 'password' });
+    Object.assign(me, { session: r.session, sessionUntil: r.expiresAt, tag: r.tag, userId: r.userId, signedInWith: 'password', lastKey: 'password' });
     store.save();
     passNote.replaceChildren(el('strong', { text: t('Your recovery code: {code}. Write it down: it is the only way to set a new password, because we keep no e-mail.', { code: r.recoveryCode }) }), ' ',
       button(t('Done'), () => signedIn(me, r, 'password'), 'primary'));
@@ -999,20 +1031,51 @@ function accountOptions(me) {
     if (wrong) { passNote.textContent = wrong; return; }
     try { withCode(await api.recoverPassword(name.value.normalize('NFKC').trim(), code.value, password.value, human())); } catch (error) { passNote.textContent = why(error); }
   };
-  // Pick a key: three keys, one way in each. The chosen key's lock opens below it.
+  // Pick a key: one way in each. The chosen key's lock opens right below it. When Firebase is on, two of the keys can mean
+  // Google and they open different accounts. So those two say whose games they hold, and nothing is chosen for a player
+  // who has not signed in on this device before.
   const panels = {
     google: el('div', { class: 'key-panel' }, [el('p', { class: 'soft', text: t('Sign in with Google to keep your games in the gallery and on the leaderboard. Turn on two-step verification in your Google account: Google then asks for a second step every time.') }), box, note]),
+    firebase,
     metamask: el('div', { class: 'key-panel', hidden: true }, [el('div', { class: 'actions' }, button(t('Sign in with MetaMask'), metamask)), walletNote]),
     password: el('div', { class: 'key-panel', hidden: true }),
   };
-  /** @param {'google' | 'metamask' | 'password'} which */
+  /** @typedef {keyof typeof panels} Key */
+  /** @type {Key | null} */
+  let chosen = null;
+  let both = false; // is Firebase on?
+  /** @param {Key | null} which */
   const pick = (which) => {
+    chosen = which;
     for (const [k, panel] of Object.entries(panels)) panel.hidden = k !== which;
     keyRing.querySelectorAll('.key').forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-key') === which)));
+    if (which === 'google') showGoogle();
   };
-  const keyRing = el('div', { class: 'key-ring', role: 'group', 'aria-label': t('Pick a key') }, /** @type {const} */ (['google', 'metamask', 'password']).map((k) =>
-    el('button', { class: 'key', type: 'button', 'data-key': k, 'aria-pressed': String(k === 'google'), onclick: () => pick(k) },
-      [el('span', { class: 'key-art', html: keyArt(KEY_COLOURS[k]) }), el('span', { text: k === 'google' ? 'Google' : k === 'metamask' ? 'MetaMask' : t('Name') })])));
+  /** @param {Key} k @param {string} name @param {string} [line] what a door opens */
+  const key = (k, name, line) => el('button', { class: line ? 'key door' : 'key', type: 'button', 'data-key': k, 'aria-pressed': 'false', onclick: () => pick(k) },
+    [el('span', { class: 'key-art', html: keyArt(KEY_COLOURS[k]) }), line ? el('span', { class: 'door-words' }, [
+      el('span', { class: 'door-name', text: name }), el('span', { class: 'door-line', text: line }),
+      me.lastKey === k ? el('span', { class: 'door-last', text: t('You used this key last time.') }) : null,
+    ]) : el('span', { text: name })]);
+  const keyRing = el('div', { class: 'key-ring', role: 'group', 'aria-label': t('Pick a key') });
+  const apart = el('p', { class: 'soft apart', text: t('These two keys open different accounts, even with the same Google address. Games saved with one do not appear with the other.') });
+  /** @param {Partial<ServerConfig> | null} c */
+  const hang = (c) => {
+    both = !!c?.firebaseAuth;
+    const original = !both || inApp() || !!c?.googleClientId;
+    keyRing.classList.toggle('doors', both);
+    keyRing.replaceChildren(...[
+      original ? key('google', both ? t('Original Google sign-in') : 'Google', both ? t('For games you already saved with Google.') : '') : null,
+      both ? panels.google : null,
+      both ? key('firebase', t('Email or Google'), t('A separate account. For new players, or if you used it before.')) : null,
+      both ? panels.firebase : null,
+      both && original ? apart : null,
+      key('metamask', 'MetaMask'), key('password', t('Name')),
+      ...(both ? [] : [panels.google]), panels.metamask, panels.password,
+    ].filter((node) => node !== null));
+    const last = me.lastKey && keyRing.querySelector(`[data-key="${me.lastKey}"]`) ? me.lastKey : null;
+    pick(chosen || last || (both || !c ? null : 'google'));
+  };
   panels.password.append(
     el('div', { class: 'account-password' }, [el('p', { class: 'soft', text: t('Or a name and a password, with no e-mail') }),
       el('label', { for: 'account-name', text: t('Name') }), name, el('label', { for: 'account-password', text: t('Password') }), password,
@@ -1020,9 +1083,12 @@ function accountOptions(me) {
       el('details', {}, [el('summary', { text: t('Forgot the password?') }), el('label', { for: 'account-code', text: t('Recovery code') }), code,
         el('p', { class: 'soft', text: t('Type the new password in the box above.') }), el('div', { class: 'actions' }, button(t('Set the new password'), recover))]),
       passNote]));
-  return [el('h3', { class: 'key-title', text: t('Pick a key') }), firebase, keyRing, panels.google, panels.metamask, panels.password];
+  // Nothing is opened for the player until the server has said which keys there are.
+  hang(serverFacts);
+  if (!serverFacts) remoteConfig().then((c) => { if (keyRing.isConnected) hang(c); });
+  return [el('h3', { class: 'key-title', text: t('Pick a key') }), keyRing];
 }
-// The three keys, each its own colour; a small drawn key in the game's sticker style.
+// The keys, each its own colour; a small drawn key in the game's sticker style.
 /** How a sign-in through the phone's browser was made, for the key it shows. @param {import('./api.js').SignIn & { method?: unknown }} r */
 const howSignedIn = (r) => (r.method === 'firebase' || r.method === 'metamask' || r.method === 'password' ? r.method : 'google');
 const KEY_COLOURS = /** @type {Record<string, string>} */ ({ google: '#1F5FA8', firebase: '#674193', metamask: '#E2761B', password: '#1F7A45' });
@@ -2627,7 +2693,7 @@ const pages = {
   wallet() {
     const me = /** @type {Player} */ (store.current()), making = signingUp(me);
     if (me.session && me === unlockedPlayer() && !reusableSession(me)) {
-      me.session = null; me.sessionUntil = null; me.share = false; me.signedInWith = null;
+      lockAccount(me); me.sessionUntil = null;
       store.save();
     }
     const ready = walletReady(me);
@@ -2748,12 +2814,15 @@ const pages = {
       ...[['device', t('This device')], ['cloud', t('An account')], ['crypto', t('Cosmos wallet')]].map(([art, label], i) =>
         el('div', { class: 'level' + (levels[i] ? ' done' : '') + (i === level ? ' next' : '') }, [el('span', { class: 'level-art', html: sketch(art) }), el('span', { class: 'level-name', text: label })])),
       el('p', { class: 'level-count', text: t('Level {n} of 3', { n: level }) })]);
+    const accountLine = () => (serverFacts?.firebaseAuth ? t('Email') + ' · ' : '') + (COMMUNITY_OPEN ? t('Google, MetaMask, or a name and a password. The same account opens the forum and the wiki.') : t('Google, MetaMask, or a name and a password.'));
+    const accountWay = way('google', 'cloud', t('An account'), accountLine(), googleBody, !!me.session);
+    if (!serverFacts) remoteConfig().then(() => { const line = accountWay.querySelector('.pick-text'); if (line) line.textContent = accountLine(); });
     return question({ step: making ? 'keep' : null, kicker: t('Your player'), title: t('Keep your player'), body: [
       el('div', { class: 'wallet-layout tw:grid tw:min-w-0 tw:items-start tw:gap-4 tw:lg:gap-6' }, [
         track,
         el('div', { class: 'keeps tw:min-w-0' }, [
           way('device', 'device', t('This device'), t('Your player lives only here, under a random number: {id}.', { id: me.id.slice(0, 8) }), null, true),
-          way('google', 'cloud', t('An account'), (serverFacts?.firebaseAuth ? 'Firebase · ' : '') + (COMMUNITY_OPEN ? t('Google, MetaMask, or a name and a password. The same account opens the forum and the wiki.') : t('Google, MetaMask, or a name and a password.')), googleBody, !!me.session),
+          accountWay,
           adult ? way('wallet', 'crypto', t('Cosmos wallet'), me.wallet ? shortAddress(me.wallet) : '', walletBody, !!me.wallet)
             : way('wallet', 'crypto', t('Cosmos wallet'), t('Crypto is for players of 18 and over.'), null, false),
         ]),
@@ -3042,12 +3111,15 @@ const pages = {
       // Without a session there is nothing of this player on the server to erase by tag (401): only registered players' games are kept.
       /** @param {Promise<unknown>} job */
       const goneOrNoAccount = (job) => job.then(() => true, (/** @type {import('./api.js').ApiError} */ error) => error.status === 404 || (error.status === 401 && !me.session));
+      // Firebase keeps its own sign-in after the game account is gone. The server says so; an older one does not.
+      let kept = me.session && me.signedInWith === 'firebase' ? FIREBASE_DELETE : null;
       const results = await Promise.all([goneOrNoAccount(api.erasePlayer(me.tag, me.session)), ...me.games.filter((g) => g.deleteToken).map((g) => gone(api.deleteGame(g.id, /** @type {string} */ (g.deleteToken))))]);
       // The account goes last: its session is what allows the games to be erased.
-      if (me.session && results.every((ok) => ok)) results.push(await gone(api.deleteAccount(me.session)));
+      if (me.session && results.every((ok) => ok)) results.push(await gone(api.deleteAccount(me.session).then((answer) => { kept = keptSignIn(answer) || kept; })));
       const failed = results.filter((ok) => !ok).length;
       if (failed) { status.textContent = t('{n} games could not be erased from the gallery. Try again when you are online.', { n: failed }); return; }
       (inbox.clear(me.id), store.remove(me.id)); go('home');
+      if (kept) deleteSignIn(kept);
     };
     const shareBox = /** @type {HTMLInputElement} */ (el('input', { id: 'share', type: 'checkbox', checked: me.share, onchange: (e) => { me.share = /** @type {HTMLInputElement} */ (e.target).checked; store.save(); } }));
     const mine = score(me), versusPip = pipMatches(me), book = scores.bind();
@@ -3125,7 +3197,7 @@ const pages = {
             link(me.wallet ? t('Wallet') + ': ' + shortAddress(me.wallet) : t('Connect a wallet'), '#wallet'),
             removeSharedDetails(me),
             el('div', { class: 'player-erase tw:grid tw:gap-2' }, [
-              ...(me.signedInWith === 'firebase' ? [el('p', { class: 'soft', text: t('Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.') })] : []),
+              ...(me.signedInWith === 'firebase' ? [el('p', { class: 'soft', text: t('Firebase keeps the email address you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.') })] : []),
               button(t('Erase this player and their games'), erase, 'clay'), status,
             ]),
           ]),
@@ -3432,7 +3504,7 @@ const pages = {
     const removeLogin = el('div', { hidden: true });
     if (!youngDoor) remoteConfig().then(settings => {
       if (!settings.firebaseAuth || !removeLogin.isConnected || youngDoor) return;
-      const href = (inApp() ? SITE_URL : '') + '/firebase-access.html#delete' + (store.slow() ? '-large' : '');
+      const href = (inApp() ? SITE_URL : '') + FIREBASE_DELETE + (store.slow() ? '-large' : '');
       removeLogin.append(el('a', { class: 'btn', href, text: t('Delete Firebase sign-in'), target: '_blank', rel: 'noopener noreferrer' }));
       removeLogin.hidden = false;
     });
@@ -3441,7 +3513,7 @@ const pages = {
       plain('We do not fingerprint devices or people, and we set no tracking cookies.'),
       t('The game is for ages 18 and over.'),
       plain('Your games stay on this device unless you sign in and choose to add your mosaics to the public gallery. Only then do we save the two drawings, the prophecy and the mosaic. Switch on Allow sharing under Players to see the Share button. Review and confirm each result separately.'),
-      t('Firebase keeps the email address or phone number you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.'),
+      t('Firebase keeps the email address you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.'),
       plain('Each player sets a 4-digit PIN. It stays on this device as a scrambled code, never the digits.'),
       plain('New players take a quick bot check from Cloudflare (Turnstile). Its answer (possibly human, not verified, or an AI by its own word) is kept only if you sign in.'),
       plain('The original Google sign-in opens a different game account from Google through Firebase. Google checks your password and two-step verification. We keep a scrambled form of your Google account number, your random player tag and number, and the bot-check answer with its date. Never your email, name or photo.'),
@@ -3471,7 +3543,7 @@ const pages = {
     // Who else handles data for the game (processors and other companies), and for how long anything is kept.
     const others = [
       plain('The game keeps its records on Hostinger or in an EU Firestore database. Authentication is a separate Google service.'),
-      plain('Google handles optional Google and Firebase sign-ins. Its sign-in services see your network address and browser. Firebase can send a signed proof containing contact details to the game. The game keeps a coded identifier. The Firebase SDK may store technical information and dates in the browser. Phone sign-in also uses reCAPTCHA and Google keeps the number for abuse prevention.'),
+      plain('Google handles optional Google and Firebase sign-ins. Its sign-in services see your network address and browser. Firebase can send a signed proof containing contact details to the game. The game keeps a coded identifier. The Firebase SDK may store technical information and dates in the browser.'),
       plain('Cloudflare, for the Turnstile bot check a new player takes: it sees your network address and browser while it checks.'),
       plain('OpenAI, when it is switched on: it writes Pip’s replies, checks nicknames that will be shown, and answers your chat with Pip the Bot. It receives only what is listed above. For each call we count what it cost, never what was said, so that the money for it never runs over. OpenAI is in the United States; the transfer rests on its data processing terms with the EU’s standard contractual clauses.'),
       plain('The forum’s e-mail provider, once the forum opens: it sends the forum’s e-mails to the people who run it. Members who sign in with their game account have no real e-mail address on the forum, so it receives none of theirs.'),
@@ -3561,7 +3633,7 @@ function daoPanel(me) {
     login: () => {
       if (!current()) return;
       if (session) {
-        me.session = null; me.sessionUntil = null; me.share = false; me.signedInWith = null;
+        lockAccount(me); me.sessionUntil = null;
         store.save();
       }
       keepOpen = 'google'; render();
