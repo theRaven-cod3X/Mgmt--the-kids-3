@@ -85,6 +85,7 @@ async function check(browser, scenario) {
       const request = route.request(), url = new URL(request.url()), path = url.pathname;
       if (url.origin === origin) {
         if (path === '/seed') return route.fulfill({ contentType: 'text/html', body: '<title>Local fixture</title>' });
+        if (path === '/api/config' && request.method() === 'GET') return route.fulfill({ json: {} }); // which ways to sign in are on
         if (scenario === 'worlds' && path === '/api/chain') return route.fulfill({ json: { enabled: false, milestone: 'alpha' } });
         if (scenario === 'worlds' && path === '/api/account/profile') {
           if (request.headers().authorization !== 'Bearer ' + session) errors.push('wrong session');

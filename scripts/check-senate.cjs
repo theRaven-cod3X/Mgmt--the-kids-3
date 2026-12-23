@@ -21,7 +21,9 @@ async function check(browser, width, height, large) {
     if (url.origin === origin && req.method() === 'GET' && file.startsWith(assets + sep) &&
         fs.existsSync(file) && fs.statSync(file).isFile()) return route.fulfill({ path:file });
     if (url.origin === origin && url.pathname === '/favicon.ico') return route.fulfill({status:204});
-    issues.push('Unexpected request');
+    // public/flags.js asks once whether the site has pages in this language. Here it has none.
+    if (url.origin === origin && /^\/[a-z]{2}\/wolf\.svg$/.test(url.pathname)) return route.fulfill({status:404});
+    issues.push('Unexpected request ' + req.method() + ' ' + req.url());
     return route.abort();
   });
   const pick = el('#senate-language');

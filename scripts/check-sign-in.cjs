@@ -6,6 +6,7 @@ const { randomBytes } = require('node:crypto');
 const { once } = require('node:events');
 const { join } = require('node:path');
 const { chromium } = require('playwright');
+const tellYear = require('./tell-year.cjs');
 
 const out = process.argv[2];
 const secret = () => randomBytes(30).toString('hex');
@@ -209,7 +210,7 @@ async function appPage(browser, base) {
 async function chamber(browser, base) {
   const v = await visit(browser, base);
   await v.page.goto(base + '/chamber.html#account');
-  await v.page.getByRole('button', { name: /I am 18/ }).first().click();
+  await tellYear(v.page);
   await v.page.getByText('Firebase opens a separate account.').waitFor();
   assert.ok(await v.page.locator('#firebase-login').isEnabled());
   assert.deepEqual(v.errors, []);
