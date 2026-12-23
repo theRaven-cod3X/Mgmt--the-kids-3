@@ -18,7 +18,7 @@ export const NAME = /^[\p{L}\p{N}](?:[\p{L}\p{N}._-]{1,30})[\p{L}\p{N}]$/u;
 const CHALLENGE_MS = 5 * 60_000;
 const TRIES = 10; // wrong passwords for one name in a quarter of an hour; then that name waits
 const RECOVERY_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-// Each scrypt takes 16 MB and real CPU: only so many run at once, and only so many wait, so a flood of password
+// Each scrypt takes 16 MB and real CPU (a request runs its scrypts one after another): only so many run at once, and only so many wait, so a flood of password
 // requests from many addresses cannot run the server out of memory. The rest are told to try again.
 export const SCRYPT_AT_ONCE = 4;
 export const SCRYPT_WAITING = 64;
@@ -50,21 +50,36 @@ export const newRecoveryCode = () => [...randomBytes(20)].map((b, i) => (i && i 
 /** @param {unknown} text */
 const recoveryKey = (text) => String(text || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 
-// scrypt, as Node has it: N = 2^14, r = 8, p = 1 (16 MB a try), a 16-byte salt and a 32-byte key.
+// scrypt, as Node has it, with a 16-byte salt and a 32-byte key. N = 2^14, r = 8, p = 5 is one of the settings OWASP's
+// Password Storage Cheat Sheet gives as the minimum (read 22 Dec 2026); it stays at 16 MB a try, so the gate above
+// still bounds the memory, and takes about five times the work of the p = 1 this game began with.
+export const SCRYPT = Object.freeze({ N: 16384, r: 8, p: 5 });
+/** @param {string} secret @param {Buffer} salt @param {number} length @param {{ N: number, r: number, p: number }} cost @returns {Promise<Buffer>} */
+const derive = (secret, salt, length, cost) => new Promise((resolve, reject) => scrypt(secret.normalize('NFKC'), salt, length, cost, (e, k) => (e ? reject(e) : resolve(k))));
+/** The settings a stored hash carries, or null when it is not one of ours. @param {string} stored */
+const settingsOf = (stored) => {
+  const [kind, n, r, p, salt, key] = stored.split('$');
+  return kind === 'scrypt' && salt && key ? { N: Number(n), r: Number(r), p: Number(p), salt: Buffer.from(salt, 'base64url'), key: Buffer.from(key, 'base64url') } : null;
+};
 /** @param {string} secret @returns {Promise<string>} */
 export async function hashSecret(secret) {
   const salt = randomBytes(16);
-  const key = /** @type {Buffer} */ (await new Promise((resolve, reject) => scrypt(secret.normalize('NFKC'), salt, 32, { N: 16384, r: 8, p: 1 }, (e, k) => (e ? reject(e) : resolve(k)))));
-  return `scrypt$16384$8$1$${salt.toString('base64url')}$${key.toString('base64url')}`;
+  const key = await derive(secret, salt, 32, SCRYPT);
+  return `scrypt$${SCRYPT.N}$${SCRYPT.r}$${SCRYPT.p}$${salt.toString('base64url')}$${key.toString('base64url')}`;
 }
+/** Whether a stored hash was made with other settings than today's, so it is made again at the next sign-in. @param {string} stored */
+export const hashIsOld = (stored) => { const h = settingsOf(stored); return !!h && (h.N !== SCRYPT.N || h.r !== SCRYPT.r || h.p !== SCRYPT.p); };
+// A hash made with lighter settings is checked with those, and then the difference is worked off as well, right or
+// wrong: every check costs what today's settings cost, so its speed does not tell an old account from a new one
+// or from a name nobody has.
 /** @param {string} secret @param {string} stored @returns {Promise<boolean>} */
 export async function secretMatches(secret, stored) {
-  const [kind, n, r, p, salt, key] = stored.split('$');
-  if (kind !== 'scrypt' || !salt || !key) return false;
-  const want = Buffer.from(key, 'base64url');
-  const got = /** @type {Buffer} */ (await new Promise((resolve, reject) => scrypt(secret.normalize('NFKC'), Buffer.from(salt, 'base64url'), want.length,
-    { N: Number(n), r: Number(r), p: Number(p) }, (e, k) => (e ? reject(e) : resolve(k)))));
-  return got.length === want.length && timingSafeEqual(got, want);
+  const h = settingsOf(stored);
+  if (!h) return false;
+  const got = await derive(secret, h.salt, h.key.length, { N: h.N, r: h.r, p: h.p });
+  const short = Math.ceil((SCRYPT.N * SCRYPT.r * SCRYPT.p - h.N * h.r * h.p) / (SCRYPT.N * SCRYPT.r));
+  if (short > 0) await derive(secret, h.salt, 32, { N: SCRYPT.N, r: SCRYPT.r, p: short });
+  return got.length === h.key.length && timingSafeEqual(got, h.key);
 }
 
 /**
@@ -168,6 +183,9 @@ export function createSignIn({ office, subHash, enter, startSession, fromRequest
       const stored = office.credentials.get(hash);
       if (!(await matches(password, stored?.password)) || !stored) { missed(key); send(res, 401, { error: 'That name and password do not match.', reason: 'wrong' }); return true; }
       wrong.delete(key);
+      // The right password is in hand only now: a hash made with older settings is made again with today's. The
+      // recovery code's hash follows when the player next changes the password or uses the code.
+      if (hashIsOld(stored.password)) office.credentials.upgrade(hash, stored.password, await hashSecret(password));
       const { account, created } = await enter(hash, body.human, 'password');
       send(res, 200, await signedIn(account, created));
       return true;

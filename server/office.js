@@ -484,6 +484,9 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
     add(subHash, password, recovery) { try { db.prepare('INSERT INTO credentials (sub_hash, password, recovery, created_at, changed_at) VALUES (?, ?, ?, ?, ?)').run(subHash, password, recovery, iso(), iso()); return true; } catch { return false; } },
     /** @param {string} subHash @param {string} password @param {string} recovery */
     change(subHash, password, recovery) { db.prepare('UPDATE credentials SET password = ?, recovery = ?, changed_at = ? WHERE sub_hash = ?').run(password, recovery, iso(), subHash); },
+    /** The same password, hashed again with today's settings: only while the hash it was checked against still stands,
+     * and it is not a change of password. @param {string} subHash @param {string} from @param {string} to */
+    upgrade(subHash, from, to) { db.prepare('UPDATE credentials SET password = ? WHERE sub_hash = ? AND password = ?').run(to, subHash, from); },
     /** @param {string} subHash */
     remove(subHash) { db.prepare('DELETE FROM credentials WHERE sub_hash = ?').run(subHash); },
   };
