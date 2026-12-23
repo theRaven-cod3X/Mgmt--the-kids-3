@@ -40,6 +40,10 @@ test('the rules file refuses every read and write', () => {
   const rules = readFileSync(new URL('../firebase/firestore.rules', import.meta.url), 'utf8').replace(/\/\/.*$/gm, '');
   assert.deepEqual(rules.match(/allow[^;]*;/g), ['allow read, write: if false;']);
   assert.match(rules, /match \/\{document=\*\*\}/);
+  // The file store has the same one rule. No emulator run covers it, so this is a reading of the file only.
+  const files = readFileSync(new URL('../firebase/storage.rules', import.meta.url), 'utf8').replace(/\/\/.*$/gm, '');
+  assert.deepEqual(files.match(/allow[^;]*;/g), ['allow read, write: if false;']);
+  assert.match(files, /match \/\{object=\*\*\}/);
 });
 
 test('a browser, signed in or not, can read, list, write and delete nothing', { skip }, async () => {
