@@ -511,7 +511,7 @@ The commentary request excludes the drawings, nickname, wallet address and free 
 
 - Game records are held on the Hostinger server or in an EU Firestore database. The game server alone accesses Firestore. The EU database location applies to game records. Firebase Authentication is a separate Google service.
 - **Hostinger** hosts the server, in a data centre in the EU
-- **Google** handles Google sign-in, Firebase Authentication and reCAPTCHA for SMS. Google receives network and browser information. The Firebase SDK may store technical details and dates in the browser. The sign-in window keeps the Firebase session in memory. The game uses its own session after sign-in.
+- **Google** handles Google sign-in and Firebase Authentication. Google receives network and browser information. The Firebase SDK may store technical details and dates in the browser. The sign-in window keeps the Firebase session in memory. The game uses its own session after sign-in.
 - **Cloudflare**: the Turnstile bot check for new players (it sees the network address and browser while it checks)
 - **OpenAI** (United States), when it is switched on: Pip's replies, the check of nicknames that will be shown, and the chat with Pip the Bot, with exactly what is listed above. The transfer rests on OpenAI's data processing terms with the EU's standard contractual clauses, which the owner accepts before he sets the key
 - **The forum's e-mail provider**, once the forum opens: it sends the forum's e-mails to the people who run it. Members who sign in with their game account have no real e-mail address there, so it receives none of theirs

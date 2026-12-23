@@ -44,7 +44,7 @@ before enabling the feature. Retain the original Google button so existing playe
    `www.gameoflife.digital` and retain the Firebase handler domain. Keep youth and shop domains out.
    Review existing entries before changing them. Authorized domains do not verify a person's age.
 5. Restrict the web API key to the APIs required for Firebase Authentication. Test the actual
-   no-referrer window and reCAPTCHA. Use a separate Identity Toolkit key restricted to VPS egress
+   no-referrer window. Use a separate Identity Toolkit key restricted to VPS egress
    for the server when needed. Never send that key or a service account file to the browser.
 
 Merge only missing settings from the four exported entries into root-only `/etc/game/game.env` over the approved
