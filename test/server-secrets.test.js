@@ -7,6 +7,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSyn
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { keyRing } from '../server/keys.js';
 
 const REPO = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const SCRIPT = path.join(REPO, 'deploy', 'server-secrets.sh');
@@ -78,7 +79,7 @@ describe('server-secrets.sh', { skip: needs(['bash', 'awk', 'openssl']) }, () =>
       [['set', 'OPENAI_API_KEY', KEY], '', /history/], [['set', `OPENAI_API_KEY=${KEY}`], '', /history/], [['set', 'OPENAI_API_KEY'], 'hello\n', /does not look like/],
       [['set', 'OPENAI_API_KEY'], '', /Nothing was typed/], [['set', 'ACCOUNT_SECRET'], 'x\n', /never typed/], [['set', 'NO_SUCH_NAME'], 'x\n', /not a setting/],
       [['set', 'OPENAI_MODEL'], `${'word '.repeat(12)}\n`, /recovery words/], [['set', 'OPENAI_MODEL'], "it's\n", /cannot go into/], [['set', 'SMTP_PASSWORD'], 'x\n', /There is no .*community\.env/],
-      [['off', 'ACCOUNT_SECRET'], '', /needs ACCOUNT_SECRET/], [['renew', 'ACCOUNT_SECRET'], '', /never change/], [['renew', 'OPENAI_API_KEY'], '', /not one this script/],
+      [['off', 'ACCOUNT_SECRET'], '', /needs ACCOUNT_SECRET/], [['renew', 'ACCOUNT_SECRET'], '', /does not read ACCOUNT_SECRET_OLD yet/], [['set', 'ACCOUNT_SECRET_OLD'], 'x\n', /never typed/], [['renew', 'OPENAI_API_KEY'], '', /not one this script/],
     ];
     for (const [args, input, why] of refused) {
       const no = s.run(args, input);
@@ -99,6 +100,69 @@ describe('server-secrets.sh', { skip: needs(['bash', 'awk', 'openssl']) }, () =>
     assert.equal(done.code, 0, done.out);
     const token = /^ADMIN_TOKEN=([0-9a-f]{64})$/m.exec(s.read())?.[1] || '';
     assert.ok(token && token !== VALUES.ADMIN_TOKEN && !done.out.includes(token));
+  });
+});
+
+describe('a new ACCOUNT_SECRET', { skip: needs(['bash', 'awk', 'openssl']) }, () => {
+  /** @param {string} text */
+  const settings = (text) => Object.fromEntries([...text.matchAll(/^([A-Z_]+)=(.*)$/gm)].map((m) => [m[1], m[2].replace(/^'(.*)'$/, '$1')]));
+  /** @param {string} text */
+  const ring = (text) => { const e = settings(text); return keyRing({ current: e.ACCOUNT_SECRET, earlier: (e.ACCOUNT_SECRET_OLD || '').split(',').filter(Boolean), forum: e.FORUM_ID_SECRET, chamber: e.CHAMBER_SECRET }); };
+  const ready = (game = GAME) => {
+    const s = stand(game);
+    mkdirSync(path.join(s.root, 'opt/game/current/server'), { recursive: true });
+    writeFileSync(path.join(s.root, 'opt/game/current/server/server.js'), 'process.env.ACCOUNT_SECRET_OLD; process.env.FORUM_ID_SECRET; process.env.CHAMBER_SECRET;');
+    return s;
+  };
+
+  test('the server reads what the script writes, and nobody is locked out', () => {
+    const s = ready();
+    const first = ring(GAME);
+    for (const round of [1, 2]) {
+      const before = ring(s.read());
+      const done = s.run(['renew', 'ACCOUNT_SECRET']);
+      assert.equal(done.code, 0, done.out);
+      const text = s.read(), now = settings(text), after = ring(text);
+      assert.match(now.ACCOUNT_SECRET, /^v2:[0-9a-f]{64}$/);
+      assert.equal(now.ACCOUNT_SECRET_OLD.split(',').length, round);
+      assert.ok(after.earlier('accounts').includes(before.key('accounts')), 'the key before is still tried');
+      assert.ok(after.earlier('accounts').includes(first.key('accounts')), 'and so is the first one');
+      for (const purpose of /** @type {const} */ (['forum', 'chamber'])) assert.equal(after.key(purpose), first.key(purpose));
+      assert.deepEqual(after.unpinned, []);
+      for (const value of Object.values(now).filter((v) => v.length > 20)) assert.ok(!done.out.includes(value), 'a value was printed');
+      assert.equal(s.run(['check']).code, 0);
+    }
+    assert.deepEqual(readdirSync(path.join(s.root, 'etc/game')), ['game.env']);
+    assert.equal(statSync(path.join(s.root, 'etc/game/game.env')).mode & 0o777, 0o600);
+
+    const full = s.read();
+    for (const name of ['FORUM_ID_SECRET', 'CHAMBER_SECRET']) assert.match(s.run(['off', name]).out, /for good/);
+    assert.equal(s.run(['off', 'ACCOUNT_SECRET_OLD'], 'yes\n').code, 1);
+    assert.equal(s.read(), full);
+    assert.equal(s.run(['off', 'ACCOUNT_SECRET_OLD'], 'take it away\n').code, 0);
+    const last = ring(s.read());
+    assert.deepEqual(last.earlier('accounts'), []);
+    for (const purpose of /** @type {const} */ (['forum', 'chamber'])) assert.equal(last.key(purpose), first.key(purpose));
+  });
+
+  test('it stops before it changes anything when the result could not work', () => {
+    const v2 = `v2:${'d4'.repeat(32)}`;
+    /** @param {string} value */
+    const having = (value) => GAME.replace(/^ACCOUNT_SECRET=.*$/m, `ACCOUNT_SECRET=${value}`);
+    /** @type {[string, RegExp][]} */
+    const refused = [[having(v2), /cannot be made from/], [having('short'), /too short/], [having(`${'a1'.repeat(20)},b`), /comma/],
+      [`${GAME}ACCOUNT_SECRET_OLD=${VALUES.ACCOUNT_SECRET}\n`, /already/]];
+    for (const [game, why] of refused) {
+      const s = ready(game);
+      const no = s.run(['renew', 'ACCOUNT_SECRET']);
+      assert.equal(no.code, 1, no.out);
+      assert.match(no.out, why);
+      assert.equal(s.read(), game);
+      assert.deepEqual(readdirSync(path.join(s.root, 'etc/game')), ['game.env']);
+    }
+    const s = ready(`${GAME}ACCOUNT_SECRET_OLD=${'e5'.repeat(32)}\n`);
+    assert.match(s.run(['check']).out, /FORUM_ID_SECRET is missing/);
+    assert.match(s.run(['off', 'ACCOUNT_SECRET_OLD'], 'take it away\n').out, /stands in for it/);
   });
 });
 

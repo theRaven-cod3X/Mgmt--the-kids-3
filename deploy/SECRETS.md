@@ -21,7 +21,9 @@ You never type them. The setup made them, or makes them when you switch the part
 
 | Name | Where | What it does | If it is lost or known to others |
 | --- | --- | --- | --- |
-| `ACCOUNT_SECRET` | `/etc/game/game.env` | Recognises registered players | **Never change it.** Without it, no player in a backup can be recognised |
+| `ACCOUNT_SECRET` | `/etc/game/game.env` | Recognises registered players | Never change it by hand. [`renew ACCOUNT_SECRET`](#a-new-account_secret) replaces it |
+| `ACCOUNT_SECRET_OLD` | `/etc/game/game.env` | The secrets before it, until the players have moved over | Written by the same command |
+| `FORUM_ID_SECRET`, `CHAMBER_SECRET` | `/etc/game/game.env` | Keep the forum, the wiki and the members' chamber recognising people. Set at the first `renew ACCOUNT_SECRET` | **Never change or remove them.** They are lasting |
 | `ADMIN_TOKEN` | `/etc/game/game.env` | Opens the owner's totals and the reports | `renew ADMIN_TOKEN` |
 | `NICKNAME_SECRET` | `/etc/game/game.env` | Signs approved nicknames | `renew NICKNAME_SECRET` |
 | `COMMUNITY_HOOK_SECRET` | `/etc/game/game.env`, and the forum's webhook | Lets the forum call Pip | `renew COMMUNITY_HOOK_SECRET`, then the same value in the forum |
@@ -119,5 +121,25 @@ If the server is lost, or you move to another one, put the secrets back **before
 
 1. Where a company made it, cancel it there first, and make a new one.
 2. `set` the new one, or `renew` one the server made. Restart the game.
-3. `ACCOUNT_SECRET` is the exception: changing it cuts every player off from their account. Ask before you do anything with it.
+3. For `ACCOUNT_SECRET`, follow the next part.
 4. Save a new copy of the secrets.
+
+## A new ACCOUNT_SECRET
+
+Only when it got out, not as a habit. It keeps every account, and it needs a release that reads the three settings above. The command looks at the live game first and refuses if that one does not.
+
+1. Save a locked copy of the secrets as they are now.
+2. Then:
+
+   ```sh
+   bash deploy/server-secrets.sh renew ACCOUNT_SECRET
+   bash deploy/server-secrets.sh check
+   systemctl restart game
+   ```
+
+   The new secret starts with `v2:`. The old one moves to `ACCOUNT_SECRET_OLD`. The first time, the two lasting keys are set to the old value, so the forum, the wiki and the chamber notice nothing.
+3. Sign in with your own account to see that it works. Then save a new locked copy.
+4. Players move over by themselves, each at their next sign-in. Until the old secret is gone, whoever has it can still do some harm with it. The lasting keys keep the old value for good.
+5. After as long as you want to give people to come back, take the old one away: `bash deploy/server-secrets.sh off ACCOUNT_SECRET_OLD`. **Whoever has not signed in since then loses their account for good**, so the command asks once more. Wait at least two weeks, because the backups from before need the old secret too.
+
+After step 2, never go back to a release that does not read `ACCOUNT_SECRET_OLD`: it would take every player for a stranger. If you have to, first put back the settings from step 1. Accounts that have moved over by then are not recognised with them.

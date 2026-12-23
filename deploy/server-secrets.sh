@@ -28,7 +28,10 @@ COMMUNITY_FILE="$HERE/community.env"
 # Every secret that is one line in a settings file: its name, its file, and what a right value looks like.
 # deploy/SECRETS.md says who makes each one. test/server-secrets.test.js keeps the two lists the same.
 SECRETS='
-ACCOUNT_SECRET game ^.{32,}$
+ACCOUNT_SECRET game ^([^v].{31,}|v[^2].{30,}|v2[^:].{29,}|v2:.{32,})$
+ACCOUNT_SECRET_OLD game ^[^,]{32,}(,[^,]{32,})*$
+FORUM_ID_SECRET game ^.{32,}$
+CHAMBER_SECRET game ^.{32,}$
 ADMIN_TOKEN game ^.{24,}$
 NICKNAME_SECRET game ^.{32,}$
 OPENAI_API_KEY game ^sk-[A-Za-z0-9_-]{20,}$
@@ -49,8 +52,11 @@ OIDC_WIKI_SECRET community ^.{32,}$
 # The game cannot do without these three. The setup makes them.
 NEEDED="ACCOUNT_SECRET ADMIN_TOKEN NICKNAME_SECRET"
 # Made on the server by a script, so nobody has to type them.
-MADE_HERE="ACCOUNT_SECRET ADMIN_TOKEN NICKNAME_SECRET OIDC_CLIENTS WIKI_SECRET_KEY WIKI_UPGRADE_KEY WIKI_ADMIN_PASSWORD OIDC_FORUM_SECRET OIDC_WIKI_SECRET"
-RENEWABLE="ADMIN_TOKEN NICKNAME_SECRET COMMUNITY_HOOK_SECRET"
+MADE_HERE="ACCOUNT_SECRET ACCOUNT_SECRET_OLD FORUM_ID_SECRET CHAMBER_SECRET ADMIN_TOKEN NICKNAME_SECRET OIDC_CLIENTS WIKI_SECRET_KEY WIKI_UPGRADE_KEY WIKI_ADMIN_PASSWORD OIDC_FORUM_SECRET OIDC_WIKI_SECRET"
+# Two lasting keys that come from the first ACCOUNT_SECRET (server/keys.js). Without them, the forum, the wiki and
+# the members' chamber would no longer know anybody once that secret is taken away.
+LASTING="FORUM_ID_SECRET CHAMBER_SECRET"
+RENEWABLE="ACCOUNT_SECRET ADMIN_TOKEN NICKNAME_SECRET COMMUNITY_HOOK_SECRET"
 # Settings that only work together. A half-filled line of these is the usual reason that something stays off.
 TOGETHER='
 OPENAI_API_KEY OPENAI_MODEL
@@ -129,6 +135,11 @@ check() {
     for name in $group; do if [ -n "$(value_of "$name")" ]; then some+=" $name"; else none+=" $name"; fi; done
     if [ -n "$some" ] && [ -n "$none" ]; then bad "set:$some. Still missing:$none"; fi
   done <<< "$TOGETHER"
+  if [ -n "$(value_of ACCOUNT_SECRET_OLD)" ]; then
+    if [[ ",$(value_of ACCOUNT_SECRET_OLD)," = *",$(value_of ACCOUNT_SECRET),"* ]]; then bad "ACCOUNT_SECRET_OLD holds the current secret too, and the game does not start like that"; fi
+    for name in $LASTING; do [ -n "$(value_of "$name")" ] || bad "$name is missing, and ACCOUNT_SECRET_OLD must not go before it is there"; done
+    say "  note   an earlier ACCOUNT_SECRET is still accepted (deploy/SECRETS.md, \"A new ACCOUNT_SECRET\")"
+  fi
   for name in $POINTERS; do
     file="$(value_of "$name")"
     [ -n "$file" ] || continue
@@ -167,6 +178,9 @@ write_setting() {
   mv "$tmp" "$file"
 }
 
+# systemd reads game.env and gives some characters a meaning of their own. Single quotes switch that off.
+quoted() { if [[ "$1" =~ [^A-Za-z0-9_./:@,+=-] ]]; then printf "'%s'" "$1"; else printf %s "$1"; fi; }
+
 after_change() {
   if [ "$1" = "$GAME_FILE" ]; then say "To use it:  bash deploy/server-secrets.sh check  and then  systemctl restart game"
   else say "To use it:  bash deploy/community-setup.sh"; fi
@@ -204,13 +218,9 @@ set_one() {
     read -r _ _ shape <<< "$line"
     [[ "$value" =~ $shape ]] || die "That does not look like $name (${#value} characters). Nothing was changed."
   fi
-  # systemd reads game.env and gives some characters a meaning of their own. Single quotes switch that off.
-  if [[ "$value" =~ [^A-Za-z0-9_./:@,+=-] ]]; then
-    if [[ "$value" = \'*\' ]]; then value="${value#\'}"; value="${value%\'}"; fi
-    if [ "$FILE" = "$GAME_FILE" ] && [[ "$value" = *\'* ]]; then die "A value with a ' in it cannot go into $FILE. Nothing was changed."; fi
-    value="'$value'"
-  fi
-  write_setting "$FILE" "$name" "$value"
+  if [[ "$value" = \'*\' ]]; then value="${value#\'}"; value="${value%\'}"; fi
+  if [ "$FILE" = "$GAME_FILE" ] && [[ "$value" = *\'* ]]; then die "A value with a ' in it cannot go into $FILE. Nothing was changed."; fi
+  write_setting "$FILE" "$name" "$(quoted "$value")"
   say "$name is set. Save a new copy of the secrets when you are done."
   after_change "$FILE"
 }
@@ -218,15 +228,65 @@ set_one() {
 off_one() {
   known "$1"
   if listed "$1" "$NEEDED"; then die "The game needs $1. Nothing was changed."; fi
+  if listed "$1" "$LASTING" && [ -n "$(value_of "$1")" ]; then die "$1 is for good: without it, people already known would be strangers. Nothing was changed."; fi
+  if [ "$1" = ACCOUNT_SECRET_OLD ] && [ -n "$(value_of "$1")" ]; then retire_old; fi
   write_setting "$FILE" "$1" ""
   say "$1 is off. If it was a key from a company, cancel it there too."
   after_change "$FILE"
 }
 
+# Asked before the earlier secret goes, because that cannot be undone for a player who has not come back.
+retire_old() {
+  local name answer
+  for name in $LASTING; do [ -n "$(value_of "$name")" ] || die "$name is not there yet, and the earlier secret stands in for it. Nothing was changed."; done
+  say "Every player who has not signed in since the last renewal loses their account for good."
+  say "A backup of the database from before then can no longer recognise its players either."
+  printf 'Type "take it away" to go on: ' >&2
+  read -r answer || answer=""
+  [ "$answer" = "take it away" ] || die "Nothing was changed."
+}
+
+# A new ACCOUNT_SECRET, with the one before it kept beside it so that nobody is locked out. All four lines
+# change in one step, or none does.
+renew_account() {
+  local now old oldest fresh copy name server="$ROOT/opt/game/current/server/server.js"
+  # A game that does not read the earlier secret would take every player for a stranger.
+  for name in ACCOUNT_SECRET_OLD $LASTING; do
+    grep -Eq "\\benv\\.$name\\b" "$server" 2> /dev/null || die "The game that is live here does not read $name yet, so nobody could sign in afterwards. Release a version that does first. Nothing was changed."
+  done
+  now="$(value_of ACCOUNT_SECRET)"
+  old="$(value_of ACCOUNT_SECRET_OLD)"
+  [[ "$now" =~ ^[^,\']{32,}$ ]] || die "The current ACCOUNT_SECRET is missing, too short, or holds a comma or a quote. Nothing was changed."
+  [[ ",$old," != *",$now,"* ]] || die "ACCOUNT_SECRET_OLD holds the current secret already. Run check first. Nothing was changed."
+  oldest="${old##*,}"
+  oldest="${oldest:-$now}"
+  fresh="$(openssl rand -hex 32)"
+  [[ "$fresh" =~ ^[0-9a-f]{64}$ ]] || die "openssl did not return a random value. Nothing was changed."
+  copy="$(mktemp "$HERE/.renew.XXXXXX")"
+  # shellcheck disable=SC2064
+  trap "rm -f -- '$copy'" EXIT
+  cat "$GAME_FILE" > "$copy"
+  chown --reference="$GAME_FILE" "$copy"
+  for name in $LASTING; do
+    [ -z "$(value_of "$name")" ] || continue
+    # The game works a key out of a "v2:" secret, and this script does not. The setup never makes one, so the first secret is a plain one.
+    [[ "$oldest" != v2:* ]] || die "$name is missing and cannot be made from a secret that starts with v2:. Nothing was changed."
+    write_setting "$copy" "$name" "$(quoted "$oldest")"
+  done
+  write_setting "$copy" ACCOUNT_SECRET_OLD "$(quoted "$now${old:+,$old}")"
+  write_setting "$copy" ACCOUNT_SECRET "v2:$fresh"
+  mv "$copy" "$GAME_FILE"
+  trap - EXIT
+  say "ACCOUNT_SECRET has a new value. The one before it is kept in ACCOUNT_SECRET_OLD, so players move over when they next sign in."
+  say "Save a new copy of the secrets now, and keep the copy before it for two weeks: older backups need it."
+  say "Do not go back to a release that cannot read ACCOUNT_SECRET_OLD."
+  after_change "$GAME_FILE"
+}
+
 renew() {
   local value
   known "$1"
-  [ "$1" != ACCOUNT_SECRET ] || die "ACCOUNT_SECRET must never change: every registered player would be a stranger. Nothing was changed."
+  if [ "$1" = ACCOUNT_SECRET ]; then renew_account; return; fi
   listed "$1" "$RENEWABLE" || die "$1 is not one this script can make. Nothing was changed."
   value="$(openssl rand -hex 32)"
   [[ "$value" =~ ^[0-9a-f]{64}$ ]] || die "openssl did not return a random value. Nothing was changed."
