@@ -45,9 +45,9 @@ set -Eeuo pipefail
 umask 022
 
 DEFAULT_REPO_URL="https://github.com/theRaven-cod3X/mgmt--the-kids-3"
-# The game needs Node 22.13 or newer for the built-in SQLite. Node 22 is the "maintenance LTS" line:
+# The game needs Node 22.13 or newer for the built-in SQLite, and the build of apps/web 22.17. Node 22 is the "maintenance LTS" line:
 # it gets security fixes until the end of April 2027. Before then the game has to move to Node 24.
-NODE_MIN="22.13.0"
+NODE_MIN="22.17.0" # what SvelteKit asks for (apps/web)
 NODE_MAJOR=22
 STEPS=12
 STEP=0
@@ -530,7 +530,8 @@ render_caddyfile() {
 (languages) {
 	@language path_regexp ^/(?:en|de|nl|da|sv|no|cs|sk|pl|uk|ru|es|fr|it|pt|ro|hu|fi|el|tr|ar|he|fa|ur|hi|bn|zh|ja|ko|vi|th|id|ms|tl|sw)$
 	redir @language {path}/ 302
-	uri path_regexp ^/(?:en|de|nl|da|sv|no|cs|sk|pl|uk|ru|es|fr|it|pt|ro|hu|fi|el|tr|ar|he|fa|ur|hi|bn|zh|ja|ko|vi|th|id|ms|tl|sw)/+ /
+	@plain_page not vars web_screen yes
+	uri @plain_page path_regexp ^/(?:en|de|nl|da|sv|no|cs|sk|pl|uk|ru|es|fr|it|pt|ro|hu|fi|el|tr|ar|he|fa|ur|hi|bn|zh|ja|ko|vi|th|id|ms|tl|sw)/+ /
 }
 
 # There is no "log" line on purpose: Caddy then keeps no access log, so no visitor's address is written down.
@@ -540,7 +541,53 @@ $names {
 	header Strict-Transport-Security "max-age=31536000"
 	# Do not tell the world which web server this is.
 	header -Server
+	# The new screens (apps/web). game-deploy puts the finished ones in .web, and deploy/web-screens.txt says which.
+	# A file there wins. Every other address keeps the plain pages, with or without a language in front.
+	@web_page {
+		path */
+		file {
+			root /opt/game/current/.web
+			try_files {path}index.html
+		}
+	}
+	@web_file {
+		not path */
+		file {
+			root /opt/game/current/.web
+			try_files {path}
+		}
+	}
+	@web_bare {
+		not path */
+		file {
+			root /opt/game/current/.web
+			try_files {path}/index.html
+		}
+	}
+	vars @web_page web_screen yes
+	vars @web_file web_screen yes
+	vars @web_bare web_screen yes
+	redir @web_bare {path}/ 302
 	import languages
+	@web_screen vars web_screen yes
+	handle @web_screen {
+		root * /opt/game/current/.web
+		# The same protection as the plain pages get from server/server.js. Each page names its own inline script by
+		# checksum in a second policy (apps/web/vite.config.ts), and a browser obeys both.
+		header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		header X-Content-Type-Options nosniff
+		header Referrer-Policy no-referrer
+		header X-Frame-Options DENY
+		header Cross-Origin-Opener-Policy same-origin-allow-popups
+		header Cross-Origin-Resource-Policy same-origin
+		header Permissions-Policy "accelerometer=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=()"
+		# A file in "immutable" has its checksum in its name. Everything else is asked for again on every visit.
+		@web_fixed path /_app/immutable/*
+		@web_fresh not path /_app/immutable/*
+		header @web_fixed Cache-Control "public, max-age=31536000, immutable"
+		header @web_fresh Cache-Control no-cache
+		file_server
+	}
 EOF
   if [ "$raven" = 1 ]; then render_raven_stop adults; fi
   if [ -n "$hub$catalogue" ]; then
@@ -1002,6 +1049,9 @@ install_node() {
   /usr/bin/node -e "require('node:sqlite')" 2> /dev/null \
     || die "Node.js $have is installed, but its built-in SQLite does not load. The game cannot store anything without it."
   note "Node.js $have is ready, and its built-in SQLite loads."
+  # npm builds the new screens (apps/web). NodeSource puts it in the same package; Ubuntu and Debian keep it apart.
+  [ -x /usr/bin/npm ] || apt_get install npm
+  [ -x /usr/bin/npm ] || die "npm did not install: /usr/bin/npm is missing. Read the messages above."
 }
 
 # ---------- Step 4 ----------

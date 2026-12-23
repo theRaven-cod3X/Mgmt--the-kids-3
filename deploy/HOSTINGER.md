@@ -688,6 +688,25 @@ It passes when the first line ends in the same commit ID, then `active active`, 
 wiki are not part of this; they need `deploy/community-setup.sh` ([COMMUNITY.md](COMMUNITY.md)). A test keeps
 the site names in step 3 equal to `deploy/hosting.json`.
 
+### New screens (apps/web)
+
+The new SvelteKit screens stand beside the plain pages. [`web-screens.txt`](web-screens.txt) says which of them
+visitors get; with none on the list a release works exactly as before. With one on the list, `game-deploy`:
+
+1. copies `apps/web` and what it needs to a work directory of the user `nobody`;
+2. downloads the packages of `package-lock.json` from registry.npmjs.org, checked by checksum, with no install scripts;
+3. builds and checks the screens, still as `nobody`, at most 5 minutes for each step;
+4. keeps only plain files, and of those only the listed screens and their shared scripts, in `.web` inside the release.
+
+Caddy looks in `/opt/game/current/.web` first, on gameoflife.digital only. No file there: the plain page answers,
+as today. So `game-deploy --rollback` takes the new screens back together with everything else.
+
+Run `deploy/vps-setup.sh` once before the first screen is listed: it installs this `game-deploy`, npm and the
+Caddy rules. An older `game-deploy` ignores the list. The download needs about 200 MB of free disk, given back afterwards.
+
+If the packages cannot be downloaded, nothing changes and the next run tries again. If the build fails, the commit
+goes on hold. The output is in `/var/lib/game-deploy/last-web-build.log`.
+
 ### When a commit does not go live
 
 Missing or unsafe trust files block releases. An unsigned commit goes on hold. Missing DAO approval

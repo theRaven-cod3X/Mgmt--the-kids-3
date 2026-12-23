@@ -27,6 +27,7 @@ for (const code of locales) {
 	if (!html.includes(`<html lang="${lang}" dir="${dir}">`)) problems.push(`${code}: the page does not say lang="${lang}" dir="${dir}"`);
 	if (!html.includes('id="game"')) problems.push(`${code}: the #game place is missing`);
 	if (code !== 'en' && !animals.has(code) && sentence(html) === sentence(english)) problems.push(`${code}: the page is still in English`);
+	if (!/<meta http-equiv="content-security-policy" content="script-src 'self' 'sha256-/i.test(html)) problems.push(`${code}: the page does not name its start script by checksum`);
 	for (const [, file] of html.matchAll(/(?:href|src)="(?:\.\.?\/)*(_app\/[^"]+)"/g)) {
 		await access(new URL(file, build)).catch(() => problems.push(`${code}: ${file} is missing`));
 	}

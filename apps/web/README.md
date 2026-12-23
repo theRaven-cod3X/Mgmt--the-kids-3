@@ -1,8 +1,8 @@
 # apps/web · the SvelteKit build
 
 The new home of the screens, built with SvelteKit 5 (Svelte 5), Vite, Tailwind CSS, Bits UI and wuchale.
-It stands beside the plain pages in `public/` and replaces none of them yet: nothing here is served
-by the game server until a screen has moved and the owner says so.
+It stands beside the plain pages in `public/` and replaces none of them yet: visitors get only the
+screens listed in `deploy/web-screens.txt`.
 
 ## Commands (run inside `apps/web`)
 
@@ -18,7 +18,7 @@ by the game server until a screen has moved and the owner says so.
 | `npm run words:carry` | Fills in translations the game already has, from `public/i18n.js` |
 | `npm run words:check` | Fails when a translation file is broken |
 
-Node 22.13 or newer. The build needs no settings and no secrets.
+Node 22.17 or newer (SvelteKit asks for it). The build needs no settings and no secrets.
 
 ## Addresses
 
@@ -78,12 +78,16 @@ Each step is its own draft and can be done without the others, except where it s
    words, and the old one is removed in the same change. Needs 2 and 3.
 6. **The app (Tauri, Rust):** `src-tauri` moves to `apps/desktop`, and `frontendDist` points at this
    `build/`. Rust commands are grouped in modules the same way. Needs 5 for the screens it shows.
-7. **Release:** the server builds this folder before the tests and serves `build/`. See below.
+7. **Done:** the release script builds this folder and serves the listed screens. See below.
 
-## Release on the server (not active yet)
+## Release on the server
 
-Today a release is the files of one signed commit, tested and served as they are. With this build a
-release also has to run, inside `apps/web`, as a user who can change nothing else:
+[`deploy/web-screens.txt`](../../deploy/web-screens.txt) lists the screens visitors get. A finished, tested screen
+goes live by adding its address there, such as `/games/`; the old page keeps its own address. While the list is
+empty the server builds nothing.
+
+With a screen on the list, `deploy/game-deploy.sh` runs this inside a copy of `apps/web`, as a user who can
+change nothing else, before the tests:
 
 ```
 npm ci --ignore-scripts
@@ -91,9 +95,14 @@ npm run build
 npm run build:check
 ```
 
-and serve `apps/web/build/` for the addresses `/<language>/` and `/_app/`; every other address stays
-with the plain site. That needs Node 22.13 or newer with npm on the server, and network access to
-registry.npmjs.org while a release is made (the owner agreed to this on 23 Dec 2026). The release copy
-must contain `packages/core` and `public/` beside `apps/web`, as the repository does.
-`package-lock.json` pins every package by its checksum. `deploy/game-deploy.sh` does none of this
-yet, so merging this folder changes nothing on the live site.
+It keeps `_app/` and the listed screens in every language, and Caddy serves those files on
+gameoflife.digital before it looks at the plain pages. [Details](../../deploy/HOSTINGER.md#new-screens-appsweb).
+
+What a screen has to respect:
+
+- The build reads only `apps/web`, `packages`, `public` and the root `package.json`.
+- The page may load scripts, styles, pictures and data from its own site only. The start script inside the page
+  is allowed by its checksum (`csp` in `vite.config.ts`). A screen that needs Google sign-in or the bot check needs
+  a wider rule in `deploy/Caddyfile` and `deploy/vps-setup.sh` first.
+- All screens are in the shared scripts, so a link from a released screen to an unreleased one would open it.
+  Give such a link `data-sveltekit-reload`: the server then answers with the plain page.

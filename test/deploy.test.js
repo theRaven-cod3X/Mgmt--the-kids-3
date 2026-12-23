@@ -52,6 +52,25 @@ out="\${4#.backup $quote}"
 [ "$out" != "$4" ] || { echo "fake sqlite3: expected .backup 'FILE', got: $4" >&2; exit 1; }
 cp -- "$2" "\${out%$quote}"
 `;
+// The stand-in for npm. It "builds" what the commit's own apps/web/pages.txt says, or fails the way npm does.
+const FAKE_NPM = `#!/bin/bash
+[ "$HOME" = "\${PWD%/apps/web}/.home" ] && [ -z "\${LEAK_CHECK:-}" ] || { echo "fake npm: wrong environment" >&2; exit 1; }
+mood="$(cat mood.txt)"
+case "$*" in
+  --version) echo 10.9.9 ;;
+  "ci --ignore-scripts --no-audit --no-fund")
+    [ "$mood" != offline ] || { echo "npm error code ENOTFOUND" >&2; exit 1; }
+    [ "$mood" != badlock ] || { echo "npm error code EUSAGE" >&2; exit 1; } ;;
+  "run build")
+    mkdir -p build/_app/immutable
+    echo "door" > build/index.html
+    echo "start" > build/_app/immutable/start.js
+    while read -r page; do mkdir -p "build$page"; echo "new $page" > "build\${page}index.html"; done < pages.txt
+    [ "$mood" != link ] || ln -s index.html build/en/games/copy.html ;;
+  "run build:check") [ "$mood" != broken ] ;;
+  *) echo "fake npm: unexpected call: $*" >&2; exit 1 ;;
+esac
+`;
 const days = (n) => new Date(Date.now() - n * 86_400_000);
 
 describe('game-deploy.sh, in a sandbox', { skip }, () => {
@@ -153,6 +172,7 @@ while [ $# -gt 0 ]; do case "$1" in -u) shift 2 ;; --) shift; break ;; *) break 
 exec "$@"
 `);
     script(path.join(bin, 'fake-sqlite3'), FAKE_SQLITE);
+    script(path.join(bin, 'fake-npm'), FAKE_NPM);
 
     // The fake game: the smallest thing that can be deployed, tested, started and asked if it is well.
     writeFileSync(path.join(origin, 'package.json'), '{ "private": true, "type": "module" }\n');
@@ -195,7 +215,7 @@ test('the fake game is fine', () => {
     writeFileSync(approvers, entry(approver));
     env = { ...cleanEnv(), ...GIT_ENV, PATH: `${bin}${path.delimiter}${process.env.PATH}`,
       GAME_ROOT: root, STATE_DIR: state, DATA_DIR: data, ENV_FILE: envFile, CONF_FILE: path.join(dir, 'deploy.conf'),
-      NODE_BIN: process.execPath, SQLITE3: path.join(bin, 'fake-sqlite3'),
+      NODE_BIN: process.execPath, SQLITE3: path.join(bin, 'fake-sqlite3'), NPM_BIN: path.join(bin, 'fake-npm'),
       HEALTH_SECONDS: '30', HEALTH_PAUSE: '0.1', TEST_TIMEOUT: '120', LOCK_WAIT: '60',
       FAKE_RUN: run, FAKE_NODE: process.execPath, FAKE_ENV: envFile, LEAK_CHECK: 'this must not reach the tests',
       FIXTURE_TRUST: dir, FIXTURE_CLOCK: String(T) };
@@ -557,6 +577,90 @@ test('the fake game is fine', () => {
       writeFileSync(conf, kept);
     }
   });
+
+  // The new screens (apps/web). The work directory is named after the commit, so nothing of it may stay behind.
+  const web = (name, { screens = '', mood = 'well', ...rest } = {}) => {
+    mkdirSync(path.join(origin, 'apps', 'web'), { recursive: true });
+    for (const folder of ['packages', 'public', 'deploy']) mkdirSync(path.join(origin, folder), { recursive: true });
+    writeFileSync(path.join(origin, 'packages', 'rules.js'), '');
+    writeFileSync(path.join(origin, 'public', 'page.js'), '');
+    writeFileSync(path.join(origin, 'apps', 'web', 'mood.txt'), mood + '\n');
+    writeFileSync(path.join(origin, 'apps', 'web', 'pages.txt'), '/en/\n/cs/\n/en/games/\n/cs/games/\n/en/games/stars/\n/cs/games/stars/\n/en/half/\n');
+    writeFileSync(path.join(origin, 'deploy', 'web-screens.txt'), '# the list\n' + screens);
+    return commit(name, rest);
+  };
+  const served = (sha) => readdirSync(path.join(root, 'releases', sha, '.web'), { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile()).map((entry) => path.relative(path.join(root, 'releases', sha, '.web'), path.join(entry.parentPath, entry.name))).sort();
+  const leftovers = () => readdirSync(path.join(root, 'releases')).filter((name) => name.startsWith('.'));
+
+  test('new screens: with none on the list nothing is built, and a ".web" in the commit is thrown away', async () => {
+    mkdirSync(path.join(origin, '.web', 'en'), { recursive: true });
+    writeFileSync(path.join(origin, '.web', 'en', 'index.html'), 'smuggled');
+    const none = web('web-none', { mood: 'offline' });
+    const done = deploy();
+    assert.equal(done.code, 0, done.out);
+    assert.equal(await serving(), none);
+    assert.doesNotMatch(done.out, /Building/);
+    assert.equal(existsSync(path.join(root, 'current', '.web')), false);
+    assert.match(deploy(['--status']).out, /New screens: none/);
+    rmSync(path.join(origin, '.web'), { recursive: true });
+  });
+
+  test('new screens: only the listed ones are kept, in every language, and a rollback takes them away', async () => {
+    const before = await serving();
+    const one = web('web-one', { screens: '/games/   # finished\n' });
+    const done = deploy();
+    assert.equal(done.code, 0, done.out);
+    assert.equal(await serving(), one);
+    // Not the door, not the front page, and not the screen below the listed one.
+    assert.deepEqual(served(one), ['_app/immutable/start.js', 'cs/games/index.html', 'en/games/index.html']);
+    assert.match(deploy(['--status']).out, /New screens: \/games\//);
+    assert.deepEqual(leftovers(), []);
+    assert.ok(lines('runuser.log').some((line) => /^-u nobody -- setsid --wait env -i PATH=.* ci --ignore-scripts/.test(line)));
+    assert.equal(deploy(['--rollback']).code, 0);
+    assert.equal(await serving(), before);
+    assert.equal(existsSync(path.join(root, 'current', '.web')), false);
+    const two = web('web-two', { screens: '/\n/games/stars/' });
+    assert.equal(deploy().code, 0);
+    assert.deepEqual(served(two), ['_app/immutable/start.js', 'cs/games/stars/index.html', 'cs/index.html', 'en/games/stars/index.html', 'en/index.html']);
+  });
+
+  test('new screens: a list or a build that is wrong holds the commit, and the live release stays', async () => {
+    const live = await serving();
+    for (const [name, options, why] of [
+      ['web-list', { screens: '/../../etc/\n' }, /not an address/],
+      ['web-word', { screens: 'games\n' }, /not an address/],
+      ['web-broken', { screens: '/games/\n', mood: 'broken' }, /build:check failed/],
+      ['web-lock', { screens: '/games/\n', mood: 'badlock' }, /package-lock\.json does not fit/],
+      ['web-link', { screens: '/games/\n', mood: 'link' }, /something other than plain files/],
+      ['web-half', { screens: '/half/\n' }, /\/half\/ was not built in 'cs'/],
+    ]) {
+      const bad = web(name, options);
+      const done = deploy();
+      assert.equal(done.code, 1, name + done.out);
+      assert.match(done.out, why, name);
+      assert.ok(held().includes(bad), name);
+      assert.equal(await serving(), live, name);
+      assert.equal(existsSync(path.join(root, 'releases', bad)), false, name);
+      assert.deepEqual(leftovers(), [], name);
+    }
+  });
+
+  test('new screens: when npm or its registry is out of reach the commit is not held, and the next run tries again', async () => {
+    const live = await serving();
+    const away = web('web-offline', { screens: '/games/\n', mood: 'offline' });
+    const done = deploy();
+    assert.equal(done.code, 1, done.out);
+    assert.match(done.out, /could not be downloaded.*The next run tries again/);
+    const bare = deploy([], { NPM_BIN: path.join(bin, 'no-npm-here') });
+    assert.equal(bare.code, 1, bare.out);
+    assert.match(bare.out, /npm .* does not run on this server/);
+    assert.equal(held().includes(away), false);
+    assert.equal(await serving(), live);
+    const back = web('web-back', { screens: '/games/\n' });
+    assert.equal(deploy().code, 0);
+    assert.equal(await serving(), back);
+  });
 });
 
 describe('game-backup.sh', { skip: noBash }, () => {
@@ -736,8 +840,8 @@ describe('the deploy scripts themselves', { skip: noBash }, () => {
     assert.match(all.stdout, /^spare\.example \{$/m);
     assert.match(all.stdout.slice(all.stdout.indexOf('malign.shop, www.malign.shop {')), /rewrite @home \/shop\.html/);
     assert.match(all.stdout.slice(all.stdout.indexOf('malign.io {')), /connect-src 'none'/);
-    // without CROSSROADS nothing changes
-    assert.doesNotMatch(helper('render_caddyfile "play.example" 9000').stdout, /file_server/);
+    // without CROSSROADS only the game's own new screens are plain files
+    assert.deepEqual(helper('render_caddyfile "play.example" 9000').stdout.match(/^\s*root \* .*/gm), ['\t\troot * /opt/game/current/.web']);
   });
 
   test('each playground host serves only its own pages and assets, including direct requests', () => {

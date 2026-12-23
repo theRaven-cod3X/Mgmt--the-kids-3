@@ -7,13 +7,15 @@
 #   2. Nothing new? Stop, and say nothing.
 #   3. Require the commit SSH signature, a separate signed DAO adoption of this commit and the Charter's
 #      wait (docs/CHANGES-BY-VOTE.md). Only then unpack it into a directory of its own (a "release").
-#   4. Run its tests as the powerless user "nobody". If they fail, stop: the live game is untouched.
-#   5. Save a copy of the database.
-#   6. Point "current" at the new release, restart the game, and ask it three times whether it is well.
-#   7. Not well? Point "current" back at the release before, restart, and put the bad commit on hold.
+#   4. Does deploy/web-screens.txt in that commit name new screens? Build them from apps/web as the powerless user
+#      "nobody", and keep only the screens on the list. If that fails, stop: the live game is untouched.
+#   5. Run its tests as "nobody" too. If they fail, stop.
+#   6. Save a copy of the database.
+#   7. Point "current" at the new release, restart the game, and ask it three times whether it is well.
+#   8. Not well? Point "current" back at the release before, restart, and put the bad commit on hold.
 #
 # The rule behind it: nothing that a push brings in ever runs as root. Root only downloads and unpacks files.
-# The tests run as "nobody" and the game runs as "game". For the same reason a push never updates this script:
+# The build and the tests run as "nobody" and the game runs as "game". For the same reason a push never updates this script:
 # to update it, run deploy/vps-setup.sh again by hand, after reading what changed.
 #
 #   game-deploy              make the newest commit live
@@ -49,6 +51,8 @@ NODE_BIN="${NODE_BIN:-/usr/bin/node}"               # the same Node the service 
 # The command put in front of the tests so they run as a user with no rights. An empty value runs them directly.
 RUN_AS_TEST_USER="${RUN_AS_TEST_USER-runuser -u nobody --}"
 TEST_TIMEOUT="${TEST_TIMEOUT:-600}"                 # seconds the tests may take: 10 minutes
+NPM_BIN="${NPM_BIN:-/usr/bin/npm}"                  # downloads the packages of apps/web and starts its build
+WEB_TIMEOUT="${WEB_TIMEOUT:-300}"                   # seconds the packages, and then the build, may each take
 FETCH_TIMEOUT="${FETCH_TIMEOUT:-300}"               # seconds one download from GitHub may take
 HEALTH_SECONDS="${HEALTH_SECONDS:-30}"              # how long a restarted game gets to answer
 HEALTH_ANSWERS="${HEALTH_ANSWERS:-3}"               # good answers in a row that count as "well"
@@ -63,6 +67,7 @@ PREVIOUS="$GAME_ROOT/previous"    # link to the release that was live before it:
 LOCK_FILE="$STATE_DIR/lock"
 HOLD_FILE="$STATE_DIR/failed"
 TEST_LOG="$STATE_DIR/last-test.log"
+WEB_LOG="$STATE_DIR/last-web-build.log"
 
 say() { printf '%s\n' "$*"; }
 fail() { printf '%s\n' "$*" >&2; exit 1; }
@@ -363,6 +368,120 @@ run_tests() {
   return "$rc"
 }
 
+# ---------- the new screens (apps/web) ----------
+# The screens on the commit's own list, one address on each line. "No" (1) when a line is not an address.
+web_screens() {
+  local file="$1/deploy/web-screens.txt" line
+  # A commit from before the list, or a link in its place: no new screens.
+  [ -f "$file" ] && [ ! -L "$file" ] || return 0
+  while IFS= read -r line || [ -n "$line" ]; do
+    line="${line%%#*}"
+    line="${line//[[:space:]]/}"
+    [ -n "$line" ] || continue
+    [[ "$line" =~ ^/([a-z0-9][a-z0-9-]*/)*$ ]] || return 1
+    printf '%s\n' "$line"
+  done < "$file"
+}
+
+# Runs one command in the build's work directory as the test user: a time limit, no terminal, and an empty
+# environment, so no secrets. HOME is inside the work directory, which is deleted afterwards.
+in_web_build() {
+  local work="$1" rc=0
+  shift
+  local -a as_user=()
+  read -r -a as_user <<< "$RUN_AS_TEST_USER"
+  TEST_MARKER="$(short "$NEW")-web-$$-$RANDOM"
+  (
+    cd "$work/files/apps/web" || exit 1
+    exec timeout --foreground --kill-after=15 "$WEB_TIMEOUT" "${as_user[@]}" setsid --wait \
+      env -i "PATH=$(dirname "$NODE_BIN"):/usr/bin:/bin" "HOME=$work/files/.home" CI=1 npm_config_update_notifier=false \
+      "GAME_DEPLOY_TEST_RUN=$TEST_MARKER" "$@"
+  ) < /dev/null || rc=$?
+  stop_leftovers "$TEST_MARKER" >&2
+  TEST_MARKER=""
+  return "$rc"
+}
+
+# Builds apps/web and puts the listed screens in "$1/.web", from where Caddy serves them beside the plain pages.
+# The build works on a copy that belongs to "nobody": the release itself stays root's. Root then takes over
+# plain files only, never a link, and only the listed screens and the scripts they share.
+# Returns 0 when done, 1 when the commit is at fault (WEB_WHY says why), and 2 when a later run may succeed.
+WEB_WHY=""
+build_web() {
+  local dir="$1" work out lang screen from rc=0 script
+  shift
+  local -a langs=()
+  work="$RELEASES_DIR/.build-web-$NEW"
+  out="$work/out"
+  WEB_WORK="$work"
+  mkdir -p "$work/files" "$out" || return 2
+  : > "$WEB_LOG"
+  # What the build reads: its own folder, the rules it shares with the server, and the package.json above them.
+  "$GIT" --git-dir="$REPO_DIR" archive --format=tar "$NEW" apps/web packages public package.json \
+    | tar -x -f - --no-same-owner --no-same-permissions -C "$work/files" \
+    || { WEB_WHY="it lists new screens but has no apps/web to build"; return 1; }
+  mkdir -p "$work/files/.home" || return 2
+  if [ "$(id -u)" = 0 ]; then chown -R -h nobody "$work/files" || return 2; fi
+
+  if ! in_web_build "$work" "$NPM_BIN" --version >> "$WEB_LOG" 2>&1; then
+    WEB_WHY="npm ($NPM_BIN) does not run on this server: run deploy/vps-setup.sh again"
+    return 2
+  fi
+  # Exactly the packages in package-lock.json, checked against their checksums. None of them may run an install script.
+  if ! in_web_build "$work" "$NPM_BIN" ci --ignore-scripts --no-audit --no-fund >> "$WEB_LOG" 2>&1; then
+    # A lock file that does not fit is the commit's fault. A registry that does not answer is not.
+    if grep -qE 'npm (ERR!|error) code (EUSAGE|EINTEGRITY|EJSONPARSE)' "$WEB_LOG"; then
+      WEB_WHY="its package-lock.json does not fit"
+      return 1
+    fi
+    WEB_WHY="the packages could not be downloaded"
+    return 2
+  fi
+  for script in build build:check; do
+    in_web_build "$work" "$NPM_BIN" run "$script" >> "$WEB_LOG" 2>&1 || rc=$?
+    if [ "$rc" -ne 0 ]; then
+      WEB_WHY="npm run $script failed"
+      if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then WEB_WHY="npm run $script did not finish in $WEB_TIMEOUT seconds"; fi
+      return 1
+    fi
+  done
+
+  # "nobody" hands the files over as a stream, at most 256 MB. What root unpacks is out of the build's reach.
+  if ! in_web_build "$work" tar -c -f - -C build . 2>> "$WEB_LOG" | head -c 268435456 \
+    | tar -x -f - --no-same-owner --no-same-permissions -C "$out" 2>> "$WEB_LOG"; then
+    WEB_WHY="its build could not be read"
+    return 1
+  fi
+  if [ -n "$(find "$out" ! -type f ! -type d -print -quit)" ]; then
+    WEB_WHY="its build holds something other than plain files"
+    return 1
+  fi
+  WEB_WHY="the files could not be put in place"
+  chmod -R u=rwX,go=rX "$out" || return 2
+  mapfile -t langs < <(find "$out" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | grep -xE '[a-z]{2,8}' | sort)
+  if [ "${#langs[@]}" -eq 0 ] || [ ! -d "$out/_app" ]; then
+    WEB_WHY="its build has no languages or no scripts"
+    return 1
+  fi
+  mkdir "$dir/.web" || return 2
+  mv -- "$out/_app" "$dir/.web/_app" || return 2
+  for screen in "$@"; do
+    for lang in "${langs[@]}"; do
+      from="$out/$lang$screen"
+      if [ ! -f "${from}index.html" ]; then
+        WEB_WHY="the listed screen $screen was not built in '$lang'"
+        return 1
+      fi
+      mkdir -p "$dir/.web/$lang$screen" || return 2
+      # The files of this screen only. A folder inside it is another screen, with its own line on the list.
+      find "$from" -mindepth 1 -maxdepth 1 -type f -exec cp -p -t "$dir/.web/$lang$screen" -- {} + || return 2
+    done
+  done
+  rm -rf -- "$work"
+  WEB_WORK=""
+  WEB_WHY=""
+}
+
 # Deletes old releases. The live one and the one before it always stay, whatever their age.
 prune_releases() {
   local live prev name n=0
@@ -390,6 +509,11 @@ show_status() {
     # The first line of the commit message, to recognise the version. Never the author: no names in the logs.
     answer="$("$GIT" --git-dir="$REPO_DIR" log -1 --format='%cs  %s' "$live" 2>/dev/null || true)"
     if [ -n "$answer" ]; then say "             commit of ${answer:0:90}"; fi
+    if [ -d "$RELEASES_DIR/$live/.web" ]; then
+      say "New screens: $(web_screens "$RELEASES_DIR/$live" | tr '\n' ' ')"
+    else
+      say "New screens: none (deploy/web-screens.txt)"
+    fi
   fi
   say "Before it:   ${prev:-none (nothing to roll back to)}"
   if [ -r "$STATE_DIR/last" ] && read -r sha when result < "$STATE_DIR/last"; then
@@ -476,15 +600,18 @@ rollback() {
 # ---------- the deploy itself ----------
 NEW=""
 BUILD=""        # the release being built, until it is moved into place
+WEB_WORK=""     # the work directory of the new screens, until they are built
 TEST_MARKER=""  # set while the tests run
 # Runs whenever the script ends, also when it is interrupted: nothing half-built and no test helper stays behind.
 clean_up() {
   if [ -n "$TEST_MARKER" ]; then stop_leftovers "$TEST_MARKER"; fi
+  if [ -n "$WEB_WORK" ]; then rm -rf -- "$WEB_WORK"; fi
   if [ -n "$BUILD" ]; then rm -rf -- "$BUILD"; fi
 }
 
 deploy() {
-  local live before rc why
+  local live before rc why screens
+  local -a screen_list=()
 
   # The mirror: a bare copy of the repository that only this script touches.
   if ! "$GIT" --git-dir="$REPO_DIR" rev-parse --is-bare-repository >/dev/null 2>&1; then
@@ -571,10 +698,35 @@ deploy() {
   # "git archive" hands over the files of exactly this commit, and tar writes them out owned by root.
   # No script from the repository runs here. Everyone may read a release; only root may change it.
   "$GIT" --git-dir="$REPO_DIR" archive --format=tar "$NEW" | tar -x -f - --no-same-owner --no-same-permissions -C "$BUILD"
-  # A commit could carry its own ".release", even as a link that points at another file. Remove whatever came
-  # with the commit first, so that root only ever writes a fresh, plain file here.
-  rm -rf -- "$BUILD/.release"
+  # A commit could carry its own ".release" or ".web", even as a link that points at another file. Remove whatever
+  # came with the commit first, so that root only ever writes fresh, plain files here.
+  rm -rf -- "$BUILD/.release" "$BUILD/.web"
   printf '%s\n' "$NEW" > "$BUILD/.release"
+
+  if ! screens="$(web_screens "$BUILD")"; then
+    put_on_hold "$NEW" "deploy/web-screens.txt has a line that is not an address"
+    record_last "$NEW" "the list of new screens is wrong"
+    fail "deploy/web-screens.txt in $(short "$NEW") has a line that is not an address such as /games/. It was NOT made live. The game is untouched."
+  fi
+  if [ -n "$screens" ]; then
+    mapfile -t screen_list <<< "$screens"
+    say "Building its new screens as an unprivileged user: ${screen_list[*]}"
+    rc=0
+    build_web "$BUILD" "${screen_list[@]}" || rc=$?
+    if [ "$rc" -ne 0 ]; then
+      say "---------- the last lines of the build output ----------"
+      tail -n 30 "$WEB_LOG" || true
+      say "---------- the whole output: $WEB_LOG ----------"
+      if [ "$rc" -eq 1 ]; then
+        put_on_hold "$NEW" "its new screens were not built: $WEB_WHY"
+        record_last "$NEW" "the new screens were not built"
+        fail "The new screens of $(short "$NEW") were not built: $WEB_WHY. It was NOT made live. The game is untouched. Push a fix and it is tried again."
+      fi
+      record_last "$NEW" "the new screens could not be built yet"
+      fail "The new screens of $(short "$NEW") could not be built yet: ${WEB_WHY:-the work directory could not be made}. Nothing was changed. The next run tries again."
+    fi
+    say "The new screens are built."
+  fi
 
   if [ "$RUN_TESTS" = 1 ]; then
     if ! can_run_tests "$BUILD"; then

@@ -49,7 +49,7 @@ test('an address can start with a language, on Pip’s own sites only', () => {
 test('the web server and the offline worker know the same languages in an address', () => {
   const codes = Object.keys(FLAG_NAMES).join('|');
   const setup = read('deploy/vps-setup.sh');
-  assert.ok(setup.includes(`uri path_regexp ^/(?:${codes})/+ /\n`));
+  assert.ok(setup.includes(`uri @plain_page path_regexp ^/(?:${codes})/+ /\n`));
   assert.ok(setup.includes(`@language path_regexp ^/(?:${codes})$\n`));
   assert.ok(read('public/sw.js').includes(`const ADDRESS = /^\\/(?:${codes})(?=\\/)/;`));
 });
