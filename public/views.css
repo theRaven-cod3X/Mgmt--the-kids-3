@@ -247,3 +247,5 @@ body[data-place] .views-age:focus-visible { outline: 3px solid currentColor; out
 body[data-place] :is(#cup-home, .wp-nav a, .shelf-navigation > a[href="./"]) { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--pl-word); font: 400 min(5vw, 1.25rem)/1.1 'Berkshire Swash', Nunito, ui-rounded, serif; text-decoration: none; white-space: nowrap; }
 body[data-place] :is(#cup-home, .wp-nav a, .shelf-navigation > a[href="./"])::before { content: ""; flex: none; width: 36px; height: 36px; background: url(wolf.svg) center / contain no-repeat; }
 body[data-place] :is(#cup-home, .wp-nav a, .shelf-navigation > a[href="./"]):hover { text-decoration: underline; }
+body[data-place] .adult-mast .adult-home { color: var(--pl-word); font: 400 min(5vw, 1.25rem)/1.1 'Berkshire Swash', Nunito, ui-rounded, serif; }
+body[data-place] .adult-mast .adult-home img { width: 36px; height: 36px; }
