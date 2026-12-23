@@ -55,6 +55,7 @@ function set(open) {
   year.value = '';
   paint();
   for (const choice of birthday.querySelectorAll('input')) choice.checked = false;
+  year.removeAttribute('aria-invalid');
   error.hidden = birthday.hidden = true;
 }
 function told() {
@@ -69,6 +70,7 @@ function answer(event) {
   if (!event.isTrusted) return;
   const says = told();
   error.hidden = says !== 'wrong';
+  year.setAttribute('aria-invalid', String(says === 'wrong'));
   if (says === 'wrong') { year.focus(); return; }
   if (says === 'ask-birthday') {
     birthday.hidden = false;
@@ -91,7 +93,8 @@ door.addEventListener('keydown', (event) => {
   event.preventDefault(); // or the same press would also reach the button that takes the focus on the page behind
   answer(event);
 });
-year.addEventListener('input', () => { paint(); error.hidden = birthday.hidden = true; });
+year.addEventListener('input', () => { paint(); year.removeAttribute('aria-invalid'); error.hidden = birthday.hidden = true; });
+year.enterKeyHint = 'go';
 // Also on the way into the browser's back/forward cache: the next person is asked again.
 addEventListener('pagehide', () => set(false));
 
@@ -101,6 +104,7 @@ year.focus({ preventScroll: true });
 // module, so the page's choice is put back as soon as the question has its words.
 const asked = new URLSearchParams(location.search).get('lang') ?? '';
 const chosen = Object.hasOwn(LANGUAGES, asked) ? asked : addressLanguage() || preferredLanguages(navigator.languages, navigator.language)[0];
+door.dir = RTL_LANGUAGES.includes(chosen) ? 'rtl' : 'ltr'; // at once, so nothing changes sides when the words arrive
 await loadLanguage(chosen).catch(() => false);
 const before = language();
 setLanguage(chosen);
