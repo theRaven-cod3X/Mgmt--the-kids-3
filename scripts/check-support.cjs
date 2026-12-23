@@ -1,6 +1,7 @@
 // Optional browser QA. All traffic stays on the loopback test server. No identities,
 // wallet extensions, external providers, Firestore, payment data or disk databases.
 const assert = require('node:assert/strict');
+const tellYear = require('./tell-year.cjs');
 const { existsSync } = require('node:fs');
 const { randomInt } = require('node:crypto');
 const { chromium } = require('playwright');
@@ -42,16 +43,15 @@ async function support(page, base, requests) {
   assert.match(response.headers()['content-security-policy'], /script-src|default-src/);
   assert.equal(await part('html.slow').count(), 1);
   assert.equal(await part('#cup-language option').count(), 35);
-  await part('#cup-enter').waitFor();
-  await part('#cup-enter').evaluate(button => button.click());
+  await part('#cup-language:not([hidden])').waitFor({ state: 'attached' });
+  await part('[data-door="year"]').fill('1990');
+  await part('[data-door="next"]').evaluate(button => button.click());
   assert.equal(await part('.cup-room').count(), 0, 'neither URL data nor a script click grants entry');
   assert.deepEqual(requests, []);
-  await part('details.views > summary').click();
+  assert.equal(await part('body[data-year-told]').count(), 0);
   assert.deepEqual(await part('.views-age:not([data-slow])').evaluateAll(nodes => nodes.map(n => n.href)),
     ['https://shop.malign.me/', 'https://shop.malign.tech/']);
-  await page.keyboard.press('Escape');
-  await part('#cup-enter').focus();
-  await page.keyboard.press('Enter');
+  await tellYear(page);
   await part('.cup-heading h1:focus').waitFor();
   await part('.pool-status[data-state=offline]').waitFor();
   assert.deepEqual(requests, ['/api/pip/love-pool']);
@@ -101,10 +101,10 @@ async function support(page, base, requests) {
   assert.ok(requests.every(path => ['/api/pip/love-pool', '/api/pip/openbank'].includes(path)));
   assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
   await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
-  await part('#cup-enter').waitFor();
+  await part('#age-door').waitFor();
   assert.equal(await part('.cup-room').count(), 0);
   await page.reload();
-  await part('#cup-enter').waitFor();
+  await part('#age-door').waitFor();
   assert.equal(await part('.cup-room').count(), 0);
 }
 

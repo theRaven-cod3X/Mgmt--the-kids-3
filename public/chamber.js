@@ -2,6 +2,7 @@
 // connection on arrival. The server verifies both membership and the current round.
 import { LANGUAGES, RTL_LANGUAGES } from './config.js';
 import { t, loadLanguage, setLanguage, switchLanguage, language, isAnimal, translateMenus } from './speak.js';
+import { adultAnswer } from './age-door.js';
 import { adultVisit } from './gate.js';
 import { addressLanguage, followLanguage } from './flags.js';
 import { roadmapUrl, seniorLink } from './views.js';
@@ -25,8 +26,6 @@ const charter = 'dao/the-dao-book.pdf';
 /** @type {Record<string,string>} */
 const rooms = { desk:'Overview', assembly:'Assembly', senate:'Senate', motions:'Motions', imperator:'Imperátor', account:'My desk' };
 const room = () => Object.hasOwn(rooms,location.hash.slice(1)) ? location.hash.slice(1) : 'desk';
-const adult = el('button','btn primary');
-adult.type = 'button';
 const auth = createDeskAuth(()=>lock(true));
 let firebase = false, busy = false, revision = 0, selected = '';
 /** @type {Desk|null} */
@@ -50,7 +49,7 @@ function lock(expired) {
   if (visit()) void send({type:'view'},expired ? 'Your session has ended. Sign in again.' : '');
   else render();
 }
-const visit = adultVisit(adult,signal=>{
+const visit = adultVisit(adultAnswer,signal=>{
   void send();
   void api.config().then(config=>{
     if (signal.aborted) return;
@@ -181,10 +180,8 @@ function land() {
 function hero(gate) {
   const copy = el('div','hero-copy',el('div','eyebrow',icon('star'),t('DAO chamber')),
     el('h1','',t('A seat for every field.')),land(),hint('Explore the 27 seats, follow proposals and choose who represents you.'));
-  if (gate) {
-    adult.replaceChildren(t('I am 18 or older'),icon('arrow'));
-    copy.append(el('div','row',adult,link('./'+suffix,'btn glass',t('Home'))),el('small','',t('Adults only. Your age is not saved.')));
-  } else copy.append(el('div','row',go('senate','The Senate','primary'),go('motions','Motions','glass')));
+  // Until the birth-year question is answered it lies over this page, so there is nothing to press here.
+  if (!gate) copy.append(el('div','row',go('senate','The Senate','primary'),go('motions','Motions','glass')));
   return el('section','hero',copy);
 }
 /** @param {Desk|null} d */

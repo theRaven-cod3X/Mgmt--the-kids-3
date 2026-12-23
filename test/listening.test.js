@@ -31,16 +31,18 @@ test('the public journal shows names by genre with no external links or players'
   assert.match(html, /Nobody named here takes part in it or stands behind it\./);
 });
 
-test('Euterpe keeps the links in a template until a grown-up confirms, and never embeds them', () => {
+test('Euterpe keeps the links in a template until the birth year is told, and never embeds them', () => {
   const html = read('public/patron-music.html');
   const template = html.slice(html.indexOf('<template id="listening-shelves">'), html.indexOf('</template>'));
   for (const a of shelved()) assert.ok(template.includes(LISTENING[a.key].songs[0].url), a.key);
   assert.equal(html.indexOf('youtube.com'), html.indexOf('youtube.com', html.indexOf('<template id="listening-shelves">')), 'every YouTube link is inside the template');
-  assert.match(html, /I’m 18 or older · Show the links/);
+  assert.match(html, /id="age-door"/);
+  assert.doesNotMatch(html, /I’m 18 or older/, 'the birth-year question is the only one');
   assert.match(html, /<script type="module" src="listening-gate\.js"><\/script>/);
   assert.match(html, /Nobody named here takes part in it or stands behind it\./);
   assert.doesNotMatch(html, /<iframe|<audio|<video|<embed/i);
   const gate = read('public/listening-gate.js');
+  assert.match(gate, /adultVisit\(adultAnswer,/);
   assert.doesNotMatch(gate, /localStorage|sessionStorage|cookie|fetch\(/);
   for (const other of ['patron-stage.html', 'patron-literature.html']) assert.doesNotMatch(read(`public/${other}`), /youtube\.com|listening-gate/, other);
 });

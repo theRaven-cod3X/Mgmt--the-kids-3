@@ -68,11 +68,13 @@ async function make(page, start) {
 async function read(page, start, slow) {
   await page.goto(start);
   const el = selector => page.locator(selector);
+  await openDoor(page);
   const cards = await el('.p-card').evaluateAll(nodes => nodes.map(node => node.pathname));
   assert.equal(new Set(cards).size, 17);
   await fits(page, '.p-card, .p-grid');
   await el('.p-card').first().click();
   await page.waitForURL(url => url.pathname === cards[0]);
+  await openDoor(page);
   const menu = el('.pip-menu-open');
   await menu.press('Enter');
   await fits(page, '.pip-menu, .pip-shelf a');
@@ -90,9 +92,11 @@ async function read(page, start, slow) {
     if (i % 2) await el('.p-next').click();
     else await page.keyboard.press('ArrowRight');
     await page.waitForURL(url => url.pathname === next);
+    await openDoor(page); // every letter asks again
   }
   await page.goBack();
   assert.equal(new URL(page.url()).pathname, cards.at(-1));
+  await openDoor(page);
   await el('.p-all').click();
   await page.waitForURL(url => url.pathname === '/patrons.html');
 }

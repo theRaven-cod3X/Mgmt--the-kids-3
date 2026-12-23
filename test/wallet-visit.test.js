@@ -49,8 +49,9 @@ test('direct office and book visits start with no usable wallet or session', () 
   const html = read('office.html'), office = read('office.js'), books = read('books.js');
   assert.match(html, /id="signin" hidden/);
   assert.match(html, /id="desk" hidden/);
-  assert.match(html, /id="office-adult">I am 18 or older/);
-  const gate = office.indexOf("adultVisit(byId('office-adult')");
+  assert.match(html, /id="age-door"/);
+  assert.doesNotMatch(html, /I am 18 or older/, 'the birth-year question is the only one');
+  const gate = office.indexOf('adultVisit(adultAnswer,');
   assert.ok(gate > 0);
   for (const action of ["byId('metamask').addEventListener", "byId('keplr').addEventListener", 'sessionStorage.getItem(KEY)']) {
     assert.ok(office.indexOf(action) > gate, action);

@@ -53,7 +53,7 @@ test('the music example, the room and the rule make a round trip without a submi
   assert.match(lesson, /a person check the wording/);
   assert.match(lesson, /No answer is collected or saved/);
   assert.equal(lesson.match(/<summary>/g).length, 2);
-  assert.doesNotMatch(community, /<form|<input|<textarea|mailto:|joining needs|contenteditable/i);
+  assert.doesNotMatch(behindDoor(community), /<form|<input|<textarea|mailto:|joining needs|contenteditable/i);
   const origin = 'https://gameoflife.digital';
   for (const [file, section] of [['forum.html', 'room-music'], ['wiki.html', 'game']]) {
     const preview = read(file);

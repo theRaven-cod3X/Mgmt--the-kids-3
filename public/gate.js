@@ -51,7 +51,7 @@ export const asksYear = (route, player, told) => ['leaderboard', 'gallery'].incl
 // A self-declaration for this visit only. No stored profile (including old 'young', 16–17
 // and missing age bands), previous session or URL can speak for the person now at the screen.
 // pagehide also runs on the way into the browser's back/forward cache.
-/** @param {HTMLElement} button @param {(signal: AbortSignal) => void} open @param {() => void} close */
+/** @param {{ addEventListener(type: 'click', listener: (event: Event) => void): void }} button @param {(signal: AbortSignal) => void} open @param {() => void} close */
 export function adultVisit(button, open, close) {
   /** @type {AbortController | null} */
   let visit = null;

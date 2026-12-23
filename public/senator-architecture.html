@@ -24,9 +24,27 @@
 <link rel="stylesheet" href="views.css">
 <link rel="stylesheet" href="demo.css">
 <link rel="stylesheet" href="lands.css">
+<link rel="stylesheet" href="age-door.css">
+<noscript><link rel="stylesheet" href="age-door-open.css"></noscript>
+<script type="module" src="age-door.js"></script>
 </head>
 <!-- Written by node scripts/community-demo.mjs from public/senate.js and public/governance.js: do not edit by hand. -->
 <body class="demo-body" data-place="temple" data-page="senate" data-seat="architecture">
+<section class="age-door" id="age-door" aria-labelledby="age-door-title">
+  <div class="door-in">
+    <span class="door-cake" data-door="cake"></span>
+    <h2 id="age-door-title" data-say>What year were you born?</h2>
+    <p data-say>Only for players of 18 and over.</p>
+    <span class="door-year"><span class="door-row" data-door="boxes" aria-hidden="true"></span><input data-door="year" inputmode="numeric" maxlength="4" autocomplete="off" aria-labelledby="age-door-title" aria-describedby="age-door-error"></span>
+    <p class="door-error" id="age-door-error" data-door="error" role="alert" data-say hidden>Please type a year, like 1998.</p>
+    <fieldset data-door="birthday" hidden><legend data-say>Have you already had your birthday this year?</legend>
+      <label class="pick"><input type="radio" name="had" value="yes"><span data-say>Yes</span></label>
+      <label class="pick"><input type="radio" name="had" value="no"><span data-say>Not yet</span></label></fieldset>
+    <button type="button" data-door="next" data-say>Next</button>
+    <p data-say>Nothing is saved.</p>
+    <a href="./" data-say>Home</a>
+  </div>
+</section>
 <main class="demo patrons senate">
   <header class="demo-top">
     <a class="demo-brand" href="./"><img src="wolf.svg" alt="" width="40" height="40"> PIP the Bot LLM</a>
