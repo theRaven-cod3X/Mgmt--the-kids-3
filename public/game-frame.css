@@ -230,3 +230,59 @@ body[data-place] .scene-game { border: 0; border-radius: 0; clip-path: var(--pl-
 body[data-place] .scene-game :is(.scene-toolbar, .scene-buttons) button { border: 0; border-radius: 0; clip-path: var(--pl-steps); }
 body[data-place] .scene-game .scene-buttons .scene-next { box-shadow: inset 0 -5px 0 var(--gf-gold-edge); }
 body[data-place] .scene-game :is(.scene-toolbar, .scene-buttons) button:focus-visible, body[data-place] #view :is(.scene-card, .game-links a, .game-links button):focus-visible { outline: 3px solid currentColor; outline-offset: -7px; }
+
+/* The boards of games 8 to 12 (arcade-*.css) are cut from the same squares as their window, as they are in the
+   garden and the workshop (playground/youth-arcade.css). */
+body[data-place] .scene-game :is(.arcade-score, .arcade-sound, .arcade-summary > div, .extra-play, .extra-sky, .fg-flip, .pam-next, .pas-play, .comet-rink, .comet-settings button, .beat-cast) { border-radius: 0; clip-path: var(--pl-steps); }
+body[data-place] .scene-game .arcade-score { padding: .35em 1em .5em; box-shadow: none; }
+body[data-place] .scene-game .arcade-sound { padding: 6px 16px; border: 0; background: var(--pl-raise); }
+body[data-place] .scene-game .arcade-sound[aria-pressed="true"] { background: var(--gf-mint); }
+:root[data-theme="day"] body[data-place] .scene-game .arcade-sound[aria-pressed="true"] { background: #17704F; }
+body[data-place] .scene-game .extra-play { min-height: 56px; background: var(--gf-gold); color: var(--gf-gold-ink); box-shadow: inset 0 -5px 0 var(--gf-gold-edge); }
+body[data-place] .scene-game :is(.fg-flip, .pas-play:enabled, .comet-settings button) { border: 0; box-shadow: inset 0 -4px 0 var(--gf-gold-edge); }
+body[data-place] .scene-game :is(.fg-flip[aria-pressed="true"], .pam-next) { box-shadow: inset 0 -4px 0 #439F94; }
+body[data-place] .scene-game .pas-play:disabled { box-shadow: none; }
+body[data-place] .scene-game :is(.fg-field, .fg-lane, .fg-track, .pam-board, .pas-board, .pa-seed li, .comet-count span, .beat-steps i) { border-radius: 0; }
+body[data-place] .scene-game :is(.pam-board, .pas-board) [role="gridcell"] { border-radius: 0; }
+body[data-place] .scene-game :is(.arcade-sound, .extra-play, .fg-flip, .pam-next, .pas-play, .comet-settings button):focus-visible { outline: 3px solid currentColor; outline-offset: -7px; }
+/* The runway above a pad may not be clipped, so its steps are four shadows. */
+body[data-place] .scene-game .beat-pads { gap: 14px; padding-inline: 4px; padding-bottom: 4px; }
+body[data-place] .scene-game .beat-pads button { border: 0; border-radius: 0; background: var(--pl-raise); box-shadow: 0 -4px var(--pl-raise), 0 4px var(--pl-raise), -4px 0 var(--pl-raise), 4px 0 var(--pl-raise); }
+body[data-place] .scene-game .beat-pads button.beat-on { background: var(--pad); box-shadow: 0 -4px var(--pad), 0 4px var(--pad), -4px 0 var(--pad), 4px 0 var(--pad); }
+/* Games 1 to 7: their boards, choices and small buttons too. */
+/* (Their thin lines go: a clipped corner would break them, and every state has its own fill.) */
+body[data-place] .scene-game :is(.lm-board, .lm-controls button, .lm-tile, .sf-scene, .sf-controls button, .sq-choices button, .sq-next, .sq-audience, .sq-for, .sq-gift) { border: 0 !important; border-radius: 0; clip-path: var(--pl-steps); }
+body[data-place] .scene-game .lm-phases li { border-radius: 0; }
+body[data-place] .scene-game :is(.lm-controls .lm-audio:not([aria-pressed="true"]), .sq-choices button:enabled, .sq-audience, .sf-panel > .sf-controls button:not([aria-disabled], .sf-hint)) { background: var(--pl-raise); color: var(--pl-word); }
+body[data-place] .scene-game .lm-board::before, body[data-place] .scene-game :is(.lm-stars, .lm-music)::after { border-radius: 0; }
+body[data-place] .scene-game :is(.lm-controls button, .sf-controls button, .sq-choices button, .sq-next):focus-visible { outline: 3px solid currentColor; outline-offset: -7px; }
+/* Yellow and mint letters are for the night. On cream the pads take their dark twins until they light up. */
+:root[data-theme="day"] .scene-game .pa-beat .beat-pads button:not(.beat-on) { --pad: #8A4B00; }
+:root[data-theme="day"] .scene-game .pa-beat .beat-pads button:nth-child(n+3):not(.beat-on) { --pad: #17704F; }
+
+/* A board grows with the height that its window really has, so its own button is never under the fold. */
+@media (min-height: 501px) {
+  .scene-game .fg-game { --fg-cell: clamp(23px, min(11vw, (100svh - 456px) / 8), 50px); }
+  .scene-game .pa-mail { width: min(100%, 356px, max(212px, 100svh - 380px)); }
+  .scene-game .pa-seed { width: min(100%, 356px, max(204px, 100svh - 416px)); }
+  .scene-game .pa-comet .comet-rink { height: clamp(130px, min(30dvh, 58vw, 100svh - 508px), 295px); }
+}
+@media (min-width: 721px) and (min-height: 501px) {
+  .scene-game .fg-game { --fg-cell: clamp(23px, (100svh - 562px) / 8, 50px); }
+  .scene-game .pa-mail { width: min(100%, 356px, max(212px, 100svh - 456px)); }
+  .scene-game .pa-seed { width: min(100%, 356px, max(204px, 100svh - 504px)); }
+  .scene-game .pa-comet .comet-rink { height: clamp(130px, 100svh - 598px, 295px); }
+}
+/* Window melody's roof is lower on a laptop and on a phone held sideways, so its two buttons stay in view. */
+@media (min-width: 721px) and (min-height: 591px) and (max-height: 860px) { .scene-game .light-mini .lm-music { min-height: 160px; padding-top: 46px; } }
+@media (orientation: landscape) and (min-width: 520px) and (max-height: 500px) { .scene-game .light-mini .lm-music { min-height: 104px; padding-top: 24px; } .scene-game .light-mini .lm-window { height: 56px; } }
+/* Sideways: One Seed's rule, count and Play stand beside its board. */
+@media (orientation: landscape) and (min-width: 520px) and (max-height: 500px) {
+  .scene-game .pa-seed { width: 100%; grid-template-columns: minmax(0, 1fr) min(56%, 100svh - 96px); grid-template-rows: auto auto 1fr; gap: 6px 14px; align-items: start; }
+  .scene-game .pa-seed > * { grid-column: 1; }
+  .scene-game .pa-seed > ol { flex-wrap: wrap; }
+  .scene-game .pa-seed > .pas-board { grid-column: 2; grid-row: 1 / span 3; }
+}
+@media (forced-colors: active) {
+  body[data-place] .scene-game :is(.arcade-score, .arcade-sound, .extra-play, .fg-flip, .pam-next, .pas-play, .comet-settings button, .beat-pads button, .lm-controls button, .lm-tile, .sf-controls button, .sq-choices button, .sq-next, .sq-for) { clip-path: none; border: 1px solid ButtonText !important; }
+}

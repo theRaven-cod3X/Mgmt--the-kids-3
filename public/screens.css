@@ -36,7 +36,7 @@
 }
 
 /* The buttons stay in view while a tall game scrolls. On the smallest phones they would cover the game's own button instead. */
-@media (max-width: 720px) and (min-height: 640px) { .scene-game > .scene-buttons { position: sticky; inset-block-end: 0; z-index: 2; } }
+@media (max-width: 720px) and (min-height: 740px) { .scene-game > .scene-buttons { position: sticky; inset-block-end: 0; z-index: 2; } }
 
 /* The slide. The game's own calm mode, Bigger and slower and the system's reduced motion all open at once. */
 @media (max-width: 720px) and (prefers-reduced-motion: no-preference), (max-height: 480px) and (prefers-reduced-motion: no-preference) {
