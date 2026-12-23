@@ -126,8 +126,8 @@ body.rv.rv #tour .tour-paws .glow { background: var(--c); color: #14173A; }
 .balanced .tour-ring path { stroke: var(--pl-here); stroke-width: 8; stroke-dasharray: none; }
 body.rv.rv #tour .tour-seat { position: absolute; display: grid; justify-items: center; width: 126px; padding: 4px; translate: -50% -50%; border: 0; border-radius: 0; background: none; color: var(--pl-word); font-size: 1rem; font-weight: 850; line-height: 1.2; }
 .tour-seat svg { width: 84px; height: 80px; overflow: hidden; }
-.tour-seat :is(span, small) { padding: 0 6px; background: var(--pl-well); }
-.tour-seat small { color: var(--pl-quiet); font-size: .82rem; font-weight: 700; }
+.tour-seat :is(span, small) { position: relative; padding: 0 6px; background: var(--pl-well); }
+.tour-seat small { display: block; text-wrap: balance; color: var(--pl-quiet); font-size: .82rem; font-weight: 700; }
 body.rv.rv #tour .tour-seat[aria-pressed=true] { clip-path: var(--pl-steps); background: var(--pl-here); color: var(--pl-deep); }
 .tour-seat[aria-pressed=true] :is(span, small) { background: none; color: inherit; }
 .tour-gift { position: absolute; z-index: 4; width: 44px; height: 40px; translate: -50% -50%; pointer-events: none; }

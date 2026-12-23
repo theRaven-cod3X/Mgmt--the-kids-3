@@ -1,6 +1,6 @@
 // Pip's doorstep, the first screen on Mars: Pip is at home, says hello and asks how you are, with every language
-// below. Choosing one is the answer. The greeting lives here and not in the word files, because it is said in each
-// language before one is chosen. This file keeps nothing: shell.js keeps the choice (pip.language).
+// below. Choosing one marks it, and Play starts. The words live here and not in the word files, because they are said in each
+// language before the page speaks it. This file keeps nothing: shell.js keeps the choice (pip.language).
 import { FLAG_NAMES, languageFlag } from './flags.js';
 
 /** @type {Readonly<Record<string, string>>} */
@@ -15,6 +15,24 @@ export const GREETINGS = Object.freeze({
   ko: '안녕! 잘 지내?', vi: 'Xin chào! Bạn khỏe không?', th: 'สวัสดี! สบายดีไหม', id: 'Halo! Apa kabar?',
   ms: 'Helo! Apa khabar?', tl: 'Kumusta! Kumusta ka?', sw: 'Habari! Hujambo?',
 });
+/** The button and the line above the list, as the game and the shell say them. @type {Readonly<Record<string, string>>} */
+export const PLAY = Object.freeze({
+  en: 'Play', de: 'Spielen', nl: 'Spelen', da: 'Spil', sv: 'Spela', no: 'Spill', cs: 'Hrát', sk: 'Hrať', pl: 'Graj',
+  uk: 'Грати', ru: 'Играть', es: 'Jugar', fr: 'Jouer', it: 'Gioca', pt: 'Jogar', ro: 'Joacă', hu: 'Játék',
+  fi: 'Pelaa', el: 'Παίξε', tr: 'Oyna', ar: 'العب', he: 'לשחק', fa: 'بازی', ur: 'کھیلیں', hi: 'खेलें', bn: 'খেলুন',
+  zh: '开始玩', ja: 'あそぶ', ko: '플레이', vi: 'Chơi', th: 'เล่น', id: 'Main', ms: 'Main', tl: 'Maglaro', sw: 'Cheza',
+});
+/** @type {Readonly<Record<string, string>>} */
+export const CHOOSE = Object.freeze({
+  en: 'Choose your language', de: 'Wähle deine Sprache', nl: 'Kies je taal', da: 'Vælg dit sprog',
+  sv: 'Välj ditt språk', no: 'Velg språk', cs: 'Vyber si jazyk', sk: 'Vyber si jazyk', pl: 'Wybierz język',
+  uk: 'Оберіть мову', ru: 'Выберите язык', es: 'Elige tu idioma', fr: 'Choisis ta langue', it: 'Scegli la tua lingua',
+  pt: 'Escolhe a tua língua', ro: 'Alege-ți limba', hu: 'Válaszd ki a nyelvedet', fi: 'Valitse kielesi',
+  el: 'Διάλεξε τη γλώσσα σου', tr: 'Dilini seç', ar: 'اختر لغتك', he: 'בחירת שפה', fa: 'زبان خود را انتخاب کنید',
+  ur: 'اپنی زبان چنیں', hi: 'अपनी भाषा चुनें', bn: 'আপনার ভাষা বেছে নিন', zh: '选择你的语言', ja: '言語を選ぶ', ko: '언어를 고르세요',
+  vi: 'Chọn ngôn ngữ của bạn', th: 'เลือกภาษาของคุณ', id: 'Pilih bahasamu', ms: 'Pilih bahasa anda',
+  tl: 'Piliin ang iyong wika', sw: 'Chagua lugha yako',
+});
 const RTL = ['ar', 'he', 'fa', 'ur'];
 
 /** The visitor's likely languages first, then the usual order. @param {string} now @param {readonly string[]} asked */
@@ -23,46 +41,58 @@ export function doorstepOrder(now, asked) {
   return [...new Set([now, ...likely, 'en', ...Object.keys(FLAG_NAMES)])].filter(code => Object.hasOwn(FLAG_NAMES, code));
 }
 
-/** Fills the doorstep. Returns what to call when Pip's door closes.
- * @param {{ question: HTMLElement, list: HTMLElement, now: string, still: () => boolean }} door */
-export function doorstep({ question, list, now, still }) {
+/** Fills the doorstep. Choosing a language only marks it, and Pip says hello in it. Play is what starts the journey.
+ * Returns what to call when Pip's door closes.
+ * @param {{ question: HTMLElement, line: HTMLElement, list: HTMLElement, play: HTMLButtonElement, now: string, still: () => boolean }} door */
+export function doorstep({ question, line, list, play, now, still }) {
   const order = doorstepOrder(now, navigator.languages ?? [navigator.language]);
-  /** @param {string} code */
-  const say = code => {
-    question.textContent = GREETINGS[code];
-    question.lang = code;
-    question.dir = RTL.includes(code) ? 'rtl' : 'ltr';
+  let chosen = now, timer = 0;
+  /** @param {HTMLElement} where @param {string} text @param {string} code */
+  const write = (where, text, code) => {
+    where.textContent = text;
+    where.lang = code;
+    where.dir = RTL.includes(code) ? 'rtl' : 'ltr';
   };
-  let timer = 0;
-  const rest = () => { clearTimeout(timer); say(now); };
+  const rest = () => { clearTimeout(timer); write(question, GREETINGS[chosen], chosen); };
+  /** @param {string} code */
+  const choose = code => {
+    chosen = code;
+    rest();
+    write(line, CHOOSE[code], code);
+    write(play, PLAY[code], code);
+  };
   list.replaceChildren(...order.map(code => {
-    const item = document.createElement('li'), pick = document.createElement('button'), flag = document.createElement('span'), name = document.createElement('bdi');
-    pick.type = 'button';
-    pick.lang = code;
-    pick.dataset.language = code;
-    if (code === now) pick.setAttribute('aria-current', 'true');
+    const item = document.createElement('li'), label = document.createElement('label'), pick = document.createElement('input');
+    const flag = document.createElement('span'), name = document.createElement('bdi');
+    pick.type = 'radio';
+    pick.name = 'doorstep-language';
+    pick.value = code;
+    pick.checked = code === now;
+    pick.autocomplete = 'off'; // a way back here marks what the page speaks, not an older choice
+    pick.addEventListener('change', () => choose(code));
+    label.lang = code;
+    label.dataset.language = code;
     flag.className = 'vn-flag-picture';
     flag.setAttribute('aria-hidden', 'true');
     flag.innerHTML = languageFlag(code);
     name.textContent = FLAG_NAMES[code];
-    pick.append(flag, name);
-    for (const event of ['pointerenter', 'focus']) pick.addEventListener(event, () => { clearTimeout(timer); say(code); });
-    for (const event of ['pointerleave', 'blur']) pick.addEventListener(event, rest);
-    pick.addEventListener('click', () => {
-      rest();
-      document.dispatchEvent(new CustomEvent('pip-language', { detail: code }));
-    });
-    item.append(pick);
+    label.append(pick, flag, name);
+    item.append(label);
     return item;
   }));
+  play.onclick = () => {
+    rest();
+    document.dispatchEvent(new CustomEvent('pip-language', { detail: chosen }));
+  };
+  choose(now);
   // Hello in a few languages, under five seconds in all, and then the visitor's own again.
   const round = still() ? [] : order.slice(1, 4);
   const next = () => {
     const code = round.shift();
-    say(code ?? now);
-    if (code) timer = window.setTimeout(next, 1100);
+    if (!code) { rest(); return; }
+    write(question, GREETINGS[code], code);
+    timer = window.setTimeout(next, 1100);
   };
-  say(now);
   if (round.length) timer = window.setTimeout(next, 1400);
   return rest;
 }
