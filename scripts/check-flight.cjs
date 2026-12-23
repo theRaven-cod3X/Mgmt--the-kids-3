@@ -375,16 +375,31 @@ async function run() {
       const hello = page.locator('#how-are-you');
       assert.equal(await hello.textContent(), 'Ahoj! Ako sa máš?');
       assert.equal(await page.locator('#workshop').isVisible(), false);
-      assert.equal(await page.locator('#doorstep-languages button').count(), 35);
-      assert.deepEqual(await page.locator('#doorstep-languages button').evaluateAll(all => all.slice(0, 2).map(b => b.dataset.language)), ['sk', 'en']);
+      assert.equal(await page.locator('#doorstep-languages input').count(), 35);
+      // Every hello takes the same room, so the list never moves under a finger.
+      assert.equal(await page.evaluate(async () => {
+        const { GREETINGS } = await import('/doorstep.js'), ask = document.getElementById('how-are-you'), list = document.getElementById('doorstep-languages');
+        const before = ask.textContent, tops = Object.values(GREETINGS).map(hello => { ask.textContent = hello; return Math.round(list.getBoundingClientRect().top); });
+        ask.textContent = before;
+        return new Set(tops).size;
+      }), 1, 'the languages stay where they are');
+      assert.deepEqual(await page.locator('#doorstep-languages label').evaluateAll(all => all.slice(0, 2).map(b => b.dataset.language)), ['sk', 'en']);
       await page.clock.runFor(1500);
       assert.equal(await hello.textContent(), 'Hello! How are you?', 'Pip greets in a few languages');
       await page.clock.runFor(5000);
       assert.equal(await hello.textContent(), 'Ahoj! Ako sa máš?', 'and rests on the visitor’s own');
-      await page.locator('[data-language=ar]').focus();
+      const play = page.locator('#doorstep-play');
+      await page.locator('[data-language=ar]').tap();
       assert.equal(await hello.getAttribute('dir'), 'rtl');
-      assert.equal(await page.evaluate(() => localStorage.length), 0, 'nothing is kept before a choice');
+      assert.equal(await play.textContent(), 'العب');
+      await page.locator('[data-language=ar] input').press('ArrowDown'); // the arrows go through the list, Tab goes to Play
+      assert.equal(await page.locator('#doorstep-languages :checked').count(), 1);
       await page.locator('[data-language=de]').tap();
+      assert.equal(await play.textContent(), 'Spielen');
+      await page.clock.runFor(5000);
+      assert.equal(page.url(), mars, 'a tap only marks the language');
+      assert.equal(await page.evaluate(() => localStorage.length), 0, 'nothing is kept before Play');
+      await play.tap();
       await page.waitForURL(mars + 'de/');
       await page.locator('html[lang=de]').waitFor({ state: 'attached' });
       await page.locator('#workshop').waitFor();
@@ -407,6 +422,7 @@ async function run() {
     });
     await check({ start: mars, languages: false }, async page => {
       await page.locator('[data-language=sk]').tap();
+      await page.locator('#doorstep-play').tap();
       await page.waitForURL(rocket);
       await page.locator('html[lang=sk]').waitFor({ state: 'attached' });
       await page.locator('#workshop').waitFor(); // an older server keeps plain addresses

@@ -215,11 +215,12 @@ export function playRound({index, place, landing, still, back, markStage, age, d
   function obstacle() {
     return (index+run.state.passed*3+Math.floor(run.state.passed/2))%2===0;
   }
-  function turn(note='') {
+  // Each sentence is a text of its own, so that it is said in the visitor's language.
+  function turn(/** @type {string[]} */ ...note) {
     const high=obstacle();
     move(earth,`translate(${width-51} 199) scale(.3)`);
     rocks.replaceChildren(svg('use',{href:'#meteor',transform:`translate(${width*.66} ${high?102:298}) scale(1.45)`}));
-    radio.textContent=note+' Meteor '+(run.state.passed+1)+' of '+run.state.total+' is '+(high?'high.':'low.')+' Choose the clear path.';
+    radio.replaceChildren(...[...note,'Meteor '+(run.state.passed+1)+' of '+run.state.total+' is '+(high?'high.':'low.'),'Choose the clear path.'].flatMap(line=>[line,' ']));
   }
   function steer(/** @type {boolean} */ high) {
     if (!assisted || mode!=='ready') return;
@@ -234,7 +235,7 @@ export function playRound({index, place, landing, still, back, markStage, age, d
       return;
     }
     move(ship,`translate(${s.x} ${high?102:298}) rotate(88)`);
-    turn(hit?'Bump! '+s.lives+(s.lives===1?' heart':' hearts')+' left.':'Clear!');
+    if (hit) turn('Bump!',s.lives+' of 3 hearts left','·'); else turn('Clear!');
   }
   function restart() {
     cancelAnimationFrame(frame);

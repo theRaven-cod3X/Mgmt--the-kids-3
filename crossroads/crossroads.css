@@ -249,23 +249,42 @@ button { cursor: pointer; font: inherit; }
 .at-home #house { opacity:1; }
 .at-home :is(#rocket, #tracks, #tool, .pad, .board) { visibility:hidden; }
 .at-home .words :is(.hello, .journey) { display:none; }
+/* The hello stays on one line in every language: a second line would push the list down under a finger on its way. */
+.doorstep { container-type:inline-size; }
 .doorstep .bubble { position:relative; width:fit-content; max-width:100%; margin:0 auto 14px; padding:.5em .95em; border-radius:24px; background:#FFF9E6; color:#131A45; text-shadow:none; }
 .doorstep .bubble::before { content:''; position:absolute; bottom:calc(100% - 1px); left:clamp(22px,18%,84px); width:26px; height:18px; background:inherit; clip-path:polygon(0 100%,100% 100%,18% 0); }
+body.rv.rv #doorstep .bubble { font-size:min(2rem,6.9cqi); line-height:1.3; text-wrap:nowrap; white-space:nowrap; }
 .doorstep-line { margin:0 0 10px; color:var(--soft); font:600 1.05rem/1.25 var(--display); }
 .doorstep .vn-languages { text-align:start; hyphens:none; grid-template-columns:repeat(auto-fill,minmax(min(100%,8.4rem),1fr)); }
-@media (max-width:359px) { .doorstep .vn-languages button { padding-inline:9px; gap:7px; font-size:.95rem; } }
+.doorstep .vn-languages label { position:relative; box-sizing:border-box; min-height:50px; height:100%; padding:8px 12px; display:flex; align-items:center; gap:10px; clip-path:var(--pl-steps); background:var(--rv-card,var(--vn-sand)); cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+.doorstep .vn-languages label:hover { background:var(--rv-raise,var(--vn-sand)); }
+.doorstep .vn-languages label:has(:checked) { background:var(--pl-here); color:var(--pl-deep); }
+.doorstep .vn-languages label:has(:checked)::after { content:'✓' / ''; position:absolute; top:3px; inset-inline-end:9px; font:900 .85rem/1 system-ui,sans-serif; }
+.doorstep .vn-languages label:has(:focus-visible) { outline:3px solid currentColor; outline-offset:-6px; }
+.doorstep .vn-languages input { position:absolute; inset:0; margin:0; opacity:0; cursor:pointer; }
+/* Play waits above the dock while the languages scroll behind it. */
+.doorstep-go { position:sticky; z-index:3; bottom:calc(var(--vn-hud) + 8px + env(safe-area-inset-bottom)); padding:14px 0 8px; }
+body.rv.rv #doorstep-play { display:block; width:min(100%,22rem); min-height:58px; margin:auto; padding:10px 24px 15px; border:0; border-radius:0; clip-path:var(--pl-steps); background:var(--pl-go); color:var(--pl-deep); box-shadow:inset 0 -5px 0 var(--pl-go-edge); font:850 1.25rem/1.2 Nunito,ui-rounded,system-ui,sans-serif; cursor:pointer; touch-action:manipulation; }
+body.rv.rv #doorstep-play:hover { background:var(--pl-go-lit); }
+body.rv.rv #doorstep-play:active { translate:0 2px; }
+body.rv.rv #doorstep-play:focus-visible { outline:3px solid currentColor; outline-offset:-7px; }
+@media (max-width:359px) { .doorstep .vn-languages label { padding-inline:9px; gap:7px; font-size:.95rem; } }
 /* On a wide screen Pip stands left of the middle, so his words do too. */
 @media (min-width:64rem) {
   .doorstep .vn-languages { grid-template-columns:repeat(auto-fill,minmax(10.4rem,1fr)); }
   .doorstep .bubble { margin-left:max(0px, min(23vw, 368px) - 46px - (100vw - min(72rem,100vw - var(--side)*2))/2); }
 }
 @media (min-width:540px) and (max-height:485px) {
-  .at-home .stage { align-self:start; height:calc(100dvh - 180px); }
+  .doorstep .vn-languages { grid-template-columns:repeat(auto-fill,minmax(min(48%,9.4rem),1fr)); }
+  .doorstep .vn-languages label { padding-inline:10px; gap:8px; }
+  /* No room for a row above the dock: Play stands under Pip's house, beside the list, and never covers a language. */
+  body.rv.rv #doorstep .bubble { margin-bottom:8px; }
+  .doorstep-go { width:36vw; margin:-48px 0 0; margin-inline-start:calc(max(16px,env(safe-area-inset-left),env(safe-area-inset-right)) - 45vw - 12px); padding:0; }
+  body.rv.rv #doorstep-play { min-height:48px; padding:6px 18px 11px; font-size:1.1rem; }
+  .at-home .stage { align-self:start; height:calc(100dvh - 212px); min-height:104px; }
   .doorstep .bubble { margin-top:12px; }
   .doorstep .bubble::before { bottom:auto; top:44%; left:-17px; width:18px; height:16px; clip-path:polygon(100% 0,100% 100%,0 80%); }
 }
-.doorstep .vn-languages [aria-current] { background:var(--pl-here); color:var(--pl-deep); }
-.doorstep .vn-languages button:focus-visible { outline-offset:-6px; }
 
 /* A small change of scene. Keep the sky and flight track in place as the
    builder gives way to the crew, then to the destination. */
@@ -380,6 +399,32 @@ body.rv.rv[data-page="io"] .universe a::after { color: var(--pl-quiet); }
   .journey li { gap: .2em; }
   .journey li+li { flex: 1 0 auto; }
   .journey li+li::before { flex: 1 1 0; width: 0; min-width: 0; margin-inline: .3em .1em; }
+}
+/* Four longer words beside the workshop, on a phone on its side. */
+@media (min-width:540px) and (max-height:485px) {
+  .journey { box-sizing:border-box; width:100%; padding-inline:4px; }
+  .journey li { white-space:nowrap; }
+  .journey li+li { flex:1 0 auto; }
+  .journey li+li::before { flex:1 1 0; width:0; min-width:0; }
+}
+/* All four ages in one glance there: the place each one leads to is said at the countdown. */
+@media (min-width:540px) and (max-height:400px) {
+  #crew-panel .ask { font-size:1.05rem; }
+  #crew-panel .path-place { display:none; }
+  #crew-panel #paths { gap:7px; }
+  .crew .tools { margin-bottom:.2rem; }
+}
+/* After the doorstep the title takes one line in nearly every language, so the parts and the ages stay above the dock. */
+@media (max-width:480px) and (max-height:860px) {
+  body.rv.rv[data-page="io"]:not(.at-home) .words h1:not(:lang(fi)) { font-size:clamp(1.9rem,11.2vw,3.2rem); }
+  body.rv.rv[data-page="io"] #sky:has(#crew-panel:not([hidden])) .hello { display:none; }
+}
+/* On a short phone the rocket has told its story by now: the four ages fit above the dock. */
+@media (max-width:480px) and (max-height:656px) {
+  body.rv.rv[data-page="io"] #sky:has(#crew-panel:not([hidden])) .words h1 { font-size:1.7rem; }
+  body.rv.rv[data-page="io"] #sky:has(#crew-panel:not([hidden])) { grid-template-rows:auto minmax(104px,1fr) auto auto; }
+  #crew-panel .tools { margin-bottom:.4rem; }
+  #crew-panel #paths { gap:8px; }
 }
 /* The swash under the P needs room above the greeting. */
 @media (min-width: 961px) { body.rv.rv[data-page="io"] .hello { margin-top: 1.3rem; } }

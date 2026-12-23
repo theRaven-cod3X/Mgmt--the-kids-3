@@ -132,6 +132,15 @@
  "Choose the clear path.": [
   "crossroads/arcade.js"
  ],
+ "Meteor {0} of {1} is high.": [
+  "crossroads/arcade.js"
+ ],
+ "Meteor {0} of {1} is low.": [
+  "crossroads/arcade.js"
+ ],
+ "{0} of {1} meteor groups passed": [
+  "crossroads/arcade.js"
+ ],
  "Bump!": [
   "crossroads/arcade.js"
  ],
@@ -4977,7 +4986,7 @@
   "playground/kids-talk.html",
   "playground/teens-talk.html"
  ],
- "Pip's Garden": [
+ "Pip’s Garden": [
   "playground/kids.html"
  ],
  "1 · Plant": [
@@ -5907,7 +5916,7 @@
  "Kids, under 13. To their talk corner": [
   "playground/teens-talk.html"
  ],
- "Pip's Workshop": [
+ "Pip’s Workshop": [
   "playground/teens.html"
  ],
  "Can you predict what happens next?": [

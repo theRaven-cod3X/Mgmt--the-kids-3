@@ -1001,3 +1001,30 @@ body.rv.rv[data-place] :is(.toy-guide, .goal, .pip-topic) { border: 0; border-ra
   .play-page:has(> #shared-world) > .pl-land { display: none; }
   #shared-world .sw-steps { position: sticky; z-index: 5; bottom: calc(var(--vn-hud, 0px) + 4px); padding-block: 4px; background: var(--pl-ground); }
 }
+
+/* Square corners for what was still rounded beside them: the cards of the community page, the animal seeds, the twelve
+   stations, the verdict, the notes for grown-ups, the kept worlds, the idea's words and the open book. */
+body.rv.rv[data-place] :is(.place-card:not(.activity-card), .seed, .station, .verdict, .grown, .kept-world, .open-book, .open-book .book-facts, .book-steps button, .print-levels li, textarea) { border: 0; border-radius: 0; box-shadow: none; clip-path: var(--pl-steps); }
+body.rv.rv[data-place] :is(.place-card:not(.activity-card), .seed:not(.is-year), .station:not([aria-pressed="true"]), .verdict, .grown, .kept-world, .open-book, .print-levels li) { background: var(--pl-raise); color: var(--pl-word); }
+body.rv.rv[data-place][data-place][data-place] :is(.goal, .welcome, .toy-guide) :is(.verdict, .seed:not(:hover)) { background: var(--pl-well); }
+body.rv.rv[data-place] .verdict { padding: 14px 18px; }
+body.rv.rv[data-place] .grown { color: var(--pl-quiet); padding: 14px 18px; }
+body.rv.rv[data-place] .place-card .place-emoji { border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-well); }
+body.rv.rv[data-place] :is(.place-card:not(.activity-card) small, .station:not([aria-pressed="true"]) .station-pip) { color: var(--pl-quiet); }
+body.rv.rv[data-place] .book-steps button { background: var(--pl-btn, var(--pl-well)); color: var(--pl-word); }
+body.rv.rv[data-place] .station { padding: 8px 12px; }
+body.rv.rv[data-place] :is(.place-card:not(.activity-card), .seed:not(.is-year), .station:not([aria-pressed="true"])):hover { background: color-mix(in srgb, var(--pl-raise) 82%, var(--pl-hue)); }
+/* A cut corner also cuts an outline drawn outside it, so the keyboard's mark stands inside. */
+body.rv.rv[data-place] :is(.place-card:not(.activity-card), .seed, .station, .book-steps button, textarea):focus-visible { outline: 3px solid currentColor; outline-offset: -7px; }
+@media (forced-colors: active) {
+  body.rv.rv[data-place] :is(.place-card:not(.activity-card), .seed, .station, .verdict, .grown, .kept-world, .open-book, .book-steps button) { border: 1px solid CanvasText; clip-path: none; }
+}
+
+/* The talk corners: a question starts where its title starts, and the rooms fill whole rows on a wide screen. */
+body.rv.rv[data-place][data-page="talk"] .talk-room .says { text-align: start; margin-inline: 0; max-width: none; }
+@media (min-width: 900px) {
+  body.rv.rv.kids[data-page="talk"] .talk-rooms { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body.rv.rv.teens[data-page="talk"] .talk-rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* By day the shop's four signs are deep colours, so what is drawn on them is light. */
+body.rv.rv.vn-cream[data-page="shop"] .activity-icon { color: var(--pl-ground); }
