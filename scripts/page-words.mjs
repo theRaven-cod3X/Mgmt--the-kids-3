@@ -14,8 +14,8 @@ export const ENGLISH = JSON.parse(readFileSync(here('en.json'), 'utf8'));
 // The languages the shell offers (crossroads/shell.js SITE_LANGUAGES), in the same order.
 export const CODES = ['de', 'nl', 'da', 'sv', 'cs', 'sk', 'pl', 'uk', 'ru', 'es', 'fr', 'it', 'pt', 'zh', 'ja', 'ar', 'he', 'vi', 'id', 'tr', 'el', 'ro', 'hu', 'fi', 'ko', 'hi', 'bn', 'sw', 'no', 'tl', 'th', 'fa', 'ur', 'ms'];
 // Which sentences each folder needs. The adults' catalogue (shop-adults/) has its own words files, served on its host
-// in place of the playground's, so no adult shelf text ever sits in playground/.
-export const SITES = { crossroads: ['crossroads/'], playground: ['playground/'], 'shop-adults': ['shop-adults/'] };
+// in place of the playground's, so no adult shelf text ever sits in playground/. Pip's card of help opens there too.
+export const SITES = { crossroads: ['crossroads/'], playground: ['playground/'], 'shop-adults': ['shop-adults/', 'playground/pip-help.js'] };
 
 // What only the adults' bookshop has in its menu. The game has these words already, and the young sites never carry them.
 const BOOKSHOP_MENU = ['Ask Pip together', 'The patrons', 'Treasury', 'Tokenomics', 'Pip’s office'];

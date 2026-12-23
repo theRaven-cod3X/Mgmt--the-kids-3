@@ -6,7 +6,9 @@ const { chromium } = require('playwright');
 
 async function check(page, width, height) {
   await page.setViewportSize({ width, height });
-  await page.goto('https://malign.io/roadmap.html');
+  // The stations are for grown-ups, so the visit starts in their view, on a freshly loaded page.
+  await page.goto('about:blank');
+  await page.goto('https://malign.io/roadmap.html#view-adults');
   const links = page.locator('#map').getByRole('link');
   assert.equal(await links.count(), 12);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no page overflow');

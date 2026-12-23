@@ -111,7 +111,7 @@ async function checkJourney(page) {
   const way = 'https://malign.io/roadmap.html';
   for (const [width, height] of [[320, 568], [1280, 960]]) {
     await page.setViewportSize({ width, height });
-    await page.goto(way);
+    await page.goto(way + '#view-adults');
     const marks = page.locator('#map .station');
     assert.equal(await marks.count(), 12);
     const areas = await marks.locator('.hit').evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect()));
@@ -140,8 +140,12 @@ async function checkJourney(page) {
     }
     await page.goBack();
     await page.locator('#stage-12 summary:focus').waitFor();
+    // No age is kept: after a reload the stations stay hidden until the visitor chooses the grown-ups' view again.
     await page.reload();
-    await page.locator('#stage-12 details[open] > summary').waitFor();
+    await page.locator('#stage-12').waitFor({ state: 'hidden' });
+    await page.goto(way + '#view-adults');
+    await page.locator('#stop-12').press('Enter');
+    await page.locator('#stage-12 details[open] > summary:focus').waitFor();
 
     // On a rapid return the browser can focus the SVG link, then receive
     // the next keyboard focus move before its queued hashchange is delivered.
