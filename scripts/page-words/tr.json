@@ -1965,11 +1965,11 @@
  "Pick an age": "Bir yaş seç",
  "Ages {0} to {1}": "{0} ile {1} yaş arası",
  "Grown-ups": "Yetişkinler",
- "A bridge to the moon, hops, stomps and one brave little step. Read it on a lap. 40 pages.": "Ay’a bir köprü, zıplamalar, ayak vurmalar ve küçük, cesur bir adım. Kucakta okumak için. 40 sayfa.",
- "The weather inside, four ways to cool down, and brave steps. 40 pages.": "İçimizdeki hava, sakinleşmenin dört yolu ve cesur adımlar. 40 sayfa.",
- "A map to write in: dreams, storms, a quiet lake and a ladder for fears. 40 pages.": "İçine yazılan bir harita: hayaller, fırtınalar, sakin bir göl ve korkular için bir merdiven. 40 sayfa.",
- "Dreams, loud emotions, and fears that don’t get to drive. With numbers to call. 40 pages.": "Hayaller, güçlü duygular ve direksiyona geçemeyen korkular. Aranacak numaralarla. 40 sayfa.",
- "How to read with a child, and gentle pages for a goodbye. 40 pages.": "Bir çocukla nasıl okunur ve veda için yumuşak sayfalar. 40 sayfa.",
+ "A bridge to the moon, hops, stomps and one brave little step. Read it on a lap. 50 pages.": "Ay’a bir köprü, zıplamalar, ayak vurmalar ve küçük, cesur bir adım. Kucakta okumak için. 50 sayfa.",
+ "The weather inside, four ways to cool down, and brave steps. 50 pages.": "İçimizdeki hava, sakinleşmenin dört yolu ve cesur adımlar. 50 sayfa.",
+ "A map to write in: dreams, storms, a quiet lake and a ladder for fears. 50 pages.": "İçine yazılan bir harita: hayaller, fırtınalar, sakin bir göl ve korkular için bir merdiven. 50 sayfa.",
+ "Dreams, loud emotions, and fears that don’t get to drive. With numbers to call. 50 pages.": "Hayaller, güçlü duygular ve direksiyona geçemeyen korkular. Aranacak numaralarla. 50 sayfa.",
+ "How to read with a child, and gentle pages for a goodbye. 50 pages.": "Bir çocukla nasıl okunur ve veda için yumuşak sayfalar. 50 sayfa.",
  "The whole first book. It also talks about death, so read it together. 66 pages.": "İlk kitabın tamamı. Ölümden de söz eder, bu yüzden birlikte okuyun. 66 sayfa.",
  "In English for now.": "Şimdilik İngilizce.",
  "The books for ages 3 to 8 have nothing about death. The pages for a goodbye are in the book for grown-ups.": "3 ile 8 yaş kitaplarında ölümle ilgili bir şey yok. Veda sayfaları yetişkinler için olan kitapta.",
@@ -2058,5 +2058,7 @@
  "Better again! Feelings change, just like the weather.": "Yine daha iyi! Duygular değişir, tıpkı hava gibi.",
  "Read it to me": "Bana oku",
  "That was fun! The whole book is waiting for you.": "Çok eğlenceliydi! Kitabın tamamı seni bekliyor.",
- "Choose a book": "Bir kitap seç"
+ "Choose a book": "Bir kitap seç",
+ "Kids at heart": "Kalbi çocuk olanlar",
+ "Old stories, new dreams and small brave steps, for everyone who has been young for a long time. Large print. 50 pages.": "Eski öyküler, yeni hayaller ve küçük cesur adımlar, uzun zamandır genç olan herkes için. Büyük harfli. 50 sayfa."
 }

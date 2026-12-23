@@ -7823,20 +7823,20 @@
  "Grown-ups": [
   "playground/pip-books.html"
  ],
- "A bridge to the moon, hops, stomps and one brave little step. Read it on a lap. 40 pages.": [
+ "A bridge to the moon, hops, stomps and one brave little step. Read it on a lap. 50 pages.": [
   "playground/pip-books.html",
   "playground/pip-riddle.js"
  ],
- "The weather inside, four ways to cool down, and brave steps. 40 pages.": [
+ "The weather inside, four ways to cool down, and brave steps. 50 pages.": [
   "playground/pip-riddle.js"
  ],
- "A map to write in: dreams, storms, a quiet lake and a ladder for fears. 40 pages.": [
+ "A map to write in: dreams, storms, a quiet lake and a ladder for fears. 50 pages.": [
   "playground/pip-riddle.js"
  ],
- "Dreams, loud emotions, and fears that don’t get to drive. With numbers to call. 40 pages.": [
+ "Dreams, loud emotions, and fears that don’t get to drive. With numbers to call. 50 pages.": [
   "playground/pip-riddle.js"
  ],
- "How to read with a child, and gentle pages for a goodbye. 40 pages.": [
+ "How to read with a child, and gentle pages for a goodbye. 50 pages.": [
   "playground/pip-riddle.js"
  ],
  "The whole first book. It also talks about death, so read it together. 66 pages.": [
@@ -8104,6 +8104,12 @@
   "playground/pip-riddle.js"
  ],
  "Choose a book": [
+  "playground/pip-riddle.js"
+ ],
+ "Kids at heart": [
+  "playground/pip-books.html"
+ ],
+ "Old stories, new dreams and small brave steps, for everyone who has been young for a long time. Large print. 50 pages.": [
   "playground/pip-riddle.js"
  ]
 }

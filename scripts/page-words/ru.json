@@ -1965,11 +1965,11 @@
  "Pick an age": "Выбери возраст",
  "Ages {0} to {1}": "От {0} до {1} лет",
  "Grown-ups": "Взрослые",
- "A bridge to the moon, hops, stomps and one brave little step. Read it on a lap. 40 pages.": "Мост на Луну, прыжки, топот и один маленький смелый шаг. Читать на коленях у взрослого. 40 страниц.",
- "The weather inside, four ways to cool down, and brave steps. 40 pages.": "Погода внутри, четыре способа успокоиться и смелые шаги. 40 страниц.",
- "A map to write in: dreams, storms, a quiet lake and a ladder for fears. 40 pages.": "Карта, в которой можно писать: мечты, бури, тихое озеро и лестница для страхов. 40 страниц.",
- "Dreams, loud emotions, and fears that don’t get to drive. With numbers to call. 40 pages.": "Мечты, громкие эмоции и страхи, которым нельзя за руль. С номерами, куда позвонить. 40 страниц.",
- "How to read with a child, and gentle pages for a goodbye. 40 pages.": "Как читать с ребёнком, и бережные страницы для прощания. 40 страниц.",
+ "A bridge to the moon, hops, stomps and one brave little step. Read it on a lap. 50 pages.": "Мост на Луну, прыжки, топот и один маленький смелый шаг. Читать на коленях у взрослого. 50 страниц.",
+ "The weather inside, four ways to cool down, and brave steps. 50 pages.": "Погода внутри, четыре способа успокоиться и смелые шаги. 50 страниц.",
+ "A map to write in: dreams, storms, a quiet lake and a ladder for fears. 50 pages.": "Карта, в которой можно писать: мечты, бури, тихое озеро и лестница для страхов. 50 страниц.",
+ "Dreams, loud emotions, and fears that don’t get to drive. With numbers to call. 50 pages.": "Мечты, громкие эмоции и страхи, которым нельзя за руль. С номерами, куда позвонить. 50 страниц.",
+ "How to read with a child, and gentle pages for a goodbye. 50 pages.": "Как читать с ребёнком, и бережные страницы для прощания. 50 страниц.",
  "The whole first book. It also talks about death, so read it together. 66 pages.": "Вся первая книга. Она говорит и о смерти, поэтому читайте её вместе. 66 страниц.",
  "In English for now.": "Пока на английском.",
  "The books for ages 3 to 8 have nothing about death. The pages for a goodbye are in the book for grown-ups.": "В книгах от 3 до 8 лет нет ничего о смерти. Страницы для прощания есть в книге для взрослых.",
@@ -2058,5 +2058,7 @@
  "Better again! Feelings change, just like the weather.": "Снова лучше! Чувства меняются, как погода.",
  "Read it to me": "Прочитай мне",
  "That was fun! The whole book is waiting for you.": "Было весело! Вся книжка ждёт тебя.",
- "Choose a book": "Выбери книжку"
+ "Choose a book": "Выбери книжку",
+ "Kids at heart": "Дети в душе",
+ "Old stories, new dreams and small brave steps, for everyone who has been young for a long time. Large print. 50 pages.": "Старые истории, новые мечты и маленькие смелые шаги для всех, кто молод уже давно. Крупный шрифт. 50 страниц."
 }

@@ -1965,11 +1965,11 @@
  "Pick an age": "Valitse ikä",
  "Ages {0} to {1}": "{0}–{1} vuotta",
  "Grown-ups": "Aikuiset",
- "A bridge to the moon, hops, stomps and one brave little step. Read it on a lap. 40 pages.": "Silta kuuhun, hyppyjä, tömistystä ja yksi pieni rohkea askel. Sylissä luettavaksi. 40 sivua.",
- "The weather inside, four ways to cool down, and brave steps. 40 pages.": "Sisäinen sää, neljä tapaa rauhoittua ja rohkeita askelia. 40 sivua.",
- "A map to write in: dreams, storms, a quiet lake and a ladder for fears. 40 pages.": "Kartta, johon saa kirjoittaa: unelmia, myrskyjä, tyyni järvi ja tikkaat peloille. 40 sivua.",
- "Dreams, loud emotions, and fears that don’t get to drive. With numbers to call. 40 pages.": "Unelmia, voimakkaita tunteita ja pelkoja, jotka eivät saa ajaa. Mukana numeroita, joihin soittaa. 40 sivua.",
- "How to read with a child, and gentle pages for a goodbye. 40 pages.": "Miten lukea lapsen kanssa, ja lempeitä sivuja jäähyväisiin. 40 sivua.",
+ "A bridge to the moon, hops, stomps and one brave little step. Read it on a lap. 50 pages.": "Silta kuuhun, hyppyjä, tömistystä ja yksi pieni rohkea askel. Sylissä luettavaksi. 50 sivua.",
+ "The weather inside, four ways to cool down, and brave steps. 50 pages.": "Sisäinen sää, neljä tapaa rauhoittua ja rohkeita askelia. 50 sivua.",
+ "A map to write in: dreams, storms, a quiet lake and a ladder for fears. 50 pages.": "Kartta, johon saa kirjoittaa: unelmia, myrskyjä, tyyni järvi ja tikkaat peloille. 50 sivua.",
+ "Dreams, loud emotions, and fears that don’t get to drive. With numbers to call. 50 pages.": "Unelmia, voimakkaita tunteita ja pelkoja, jotka eivät saa ajaa. Mukana numeroita, joihin soittaa. 50 sivua.",
+ "How to read with a child, and gentle pages for a goodbye. 50 pages.": "Miten lukea lapsen kanssa, ja lempeitä sivuja jäähyväisiin. 50 sivua.",
  "The whole first book. It also talks about death, so read it together. 66 pages.": "Koko ensimmäinen kirja. Se puhuu myös kuolemasta, joten lukekaa se yhdessä. 66 sivua.",
  "In English for now.": "Toistaiseksi englanniksi.",
  "The books for ages 3 to 8 have nothing about death. The pages for a goodbye are in the book for grown-ups.": "3–8-vuotiaiden kirjoissa ei ole mitään kuolemasta. Jäähyväissivut ovat aikuisten kirjassa.",
@@ -2058,5 +2058,7 @@
  "Better again! Feelings change, just like the weather.": "Taas parempi! Tunteet muuttuvat, aivan kuin sää.",
  "Read it to me": "Lue se minulle",
  "That was fun! The whole book is waiting for you.": "Se oli hauskaa! Koko kirja odottaa sinua.",
- "Choose a book": "Valitse kirja"
+ "Choose a book": "Valitse kirja",
+ "Kids at heart": "Sydämeltään lapset",
+ "Old stories, new dreams and small brave steps, for everyone who has been young for a long time. Large print. 50 pages.": "Vanhoja tarinoita, uusia unelmia ja pieniä rohkeita askelia kaikille, jotka ovat olleet nuoria jo pitkään. Suuri teksti. 50 sivua."
 }

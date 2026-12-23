@@ -36,7 +36,7 @@ test('two short pages from each chapter for young children, none about death', (
 });
 
 test('every age has its own book first, and the pages about death only where a grown-up looks', () => {
-  assert.deepEqual([...page.matchAll(/<a href="#age-(\d+)" data-age="\1"/g)].map((m) => m[1]), ['3', '6', '9', '13', '18']);
+  assert.deepEqual([...page.matchAll(/<a href="#age-(\d+)" data-age="\1"/g)].map((m) => m[1]), ['3', '6', '9', '13', '18', '65']);
   const shelf = page.slice(page.indexOf('class="book-trio"'), page.indexOf('</ul>', page.indexOf('class="book-trio"')));
   const books = [...shelf.matchAll(/data-ages="([\d ]+)"><a href="#[\w-]+" data-book="(\w+)"/g)].map((m) => ({ ages: m[1].split(' '), book: m[2] }));
   const at = (age) => books.filter((b) => b.ages.includes(age)).map((b) => b.book);
@@ -45,6 +45,7 @@ test('every age has its own book first, and the pages about death only where a g
   assert.deepEqual(at('9'), ['map', 'pets']);
   assert.deepEqual(at('13'), ['still']);
   assert.deepEqual(at('18'), ['grown', 'little']);
+  assert.deepEqual(at('65'), ['heart', 'little']);
 });
 
 test('the age books take one road, and the two for young children say nothing about death', async () => {
@@ -63,6 +64,7 @@ test('the age books take one road, and the two for young children say nothing ab
     assert.doesNotMatch(words(book, book.pages.slice(1)), /\b(die[sd]?|dead|death|dying|funeral)\b/i, book.key);
   }
   for (const key of ['map', 'still', 'grown']) assert.match(words(AGE_BOOKS.find((b) => b.key === key)), /116 111.*112/s, key);
+  assert.match(words(AGE_BOOKS.find((b) => b.key === 'heart')), /116 123.*112/s);
 });
 
 test('the counted pictures show what the answers say', () => {

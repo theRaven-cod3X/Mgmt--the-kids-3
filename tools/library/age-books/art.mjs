@@ -2,7 +2,6 @@
 const INK = '#171433';
 const S = `stroke="${INK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"`;
 const RAINBOW = ['#E5202B', '#FF9B21', '#FFE234', '#6CC31D', '#3F7DE8', '#4B35A8', '#7A3FA6'];
-let ids = 0;
 
 /** @param {string} inside @param {string} box @param {string} [cls] */
 export const svg = (inside, box = '0 0 100 100', cls = '') => `<svg viewBox="${box}" class="${cls}">${inside}</svg>`;
@@ -15,11 +14,11 @@ const EYES = {
   glad: `<path d="M37 70q8-9 16 0m14 0q8-9 16 0" fill="none" ${S}/>`,
 };
 const FACES = {
-  happy: [EYES.open, `<path d="M48 80h24q-2 15-12 15T48 80Z" fill="${INK}"/><path d="M54 90q6-5 12 0-2 5-6 5t-6-5Z" fill="#FF7A8A"/>`],
-  glad: [EYES.glad, `<path d="M48 80h24q-2 15-12 15T48 80Z" fill="${INK}"/><path d="M54 90q6-5 12 0-2 5-6 5t-6-5Z" fill="#FF7A8A"/>`],
+  happy: [EYES.open, `<path d="M48 80h24q-2 15-12 15T48 80Z" fill="${INK}"/><path d="M54 90q6-5 12 0-2 5-6 5t-6-5Z" fill="#FFF"/>`],
+  glad: [EYES.glad, `<path d="M48 80h24q-2 15-12 15T48 80Z" fill="${INK}"/><path d="M54 90q6-5 12 0-2 5-6 5t-6-5Z" fill="#FFF"/>`],
   calm: [EYES.shut, `<path d="M52 83q8 7 16 0" fill="none" ${S}/>`],
   soft: [EYES.open, `<path d="M51 83q9 8 18 0" fill="none" ${S}/>`],
-  sad: [EYES.open + `<path d="M36 56l12-5m36 5-12-5" ${S}/><path d="M40 80q-5 9 0 11t0-11Z" fill="#7CC4FF" stroke="${INK}" stroke-width="2"/>`, `<path d="M51 90q9-9 18 0" fill="none" ${S}/>`],
+  sad: [EYES.open + `<path d="M36 56l12-5m36 5-12-5" ${S}/><path d="M40 80q-5 9 0 11t0-11Z" fill="#FFF" stroke="${INK}" stroke-width="2"/>`, `<path d="M51 90q9-9 18 0" fill="none" ${S}/>`],
   cross: [EYES.open + `<path d="M36 53l14 6m34-6-14 6" ${S}/>`, `<path d="M50 90q5-7 10-1t10 0" fill="none" ${S}/>`],
   scared: [EYES.open + `<path d="M36 55l11-6m37 6-11-6" ${S}/>`, `<ellipse cx="60" cy="87" rx="5" ry="6.5" fill="${INK}"/>`],
 };
@@ -29,22 +28,21 @@ const ARMS = {
   down: 'M22 88Q8 94 10 110M98 88Q112 94 110 110|10,111|110,111',
   hold: 'M22 92Q14 108 30 112M98 92Q106 108 90 112|32,112|88,112',
 };
-/** Pip. @param {{ face?: keyof typeof FACES, arms?: keyof typeof ARMS, towel?: '' | 'cape' | 'held', light?: boolean, plain?: boolean }} [look] */
-export function pip({ face = 'happy', arms = 'wave', towel = '', light = false, plain = false } = {}) {
-  const id = 'body' + ++ids;
+/** Pip, always a line drawing: the readers give Pip colours. The thin lines are the stripes to fill.
+ * @param {{ face?: keyof typeof FACES, arms?: keyof typeof ARMS, towel?: '' | 'cape' | 'held', light?: boolean }} [look] */
+export function pip({ face = 'happy', arms = 'wave', towel = '', light = false } = {}) {
   const shape = 'M60 28C90 28 101 50 101 80S88 130 60 130 19 110 19 80 30 28 60 28Z';
   const [path, left, right] = ARMS[arms].split('|');
-  const hand = (/** @type {string} */ p) => `<circle cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" r="8" fill="${plain ? '#FFF' : '#FF9B21'}" stroke="${INK}" stroke-width="3.5"/>`;
-  const cloth = `fill="#5B95F5" stroke="${INK}" stroke-width="4" stroke-linejoin="round"`;
+  const hand = (/** @type {string} */ p) => `<circle cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" r="8" fill="#FFF" stroke="${INK}" stroke-width="3.5"/>`;
+  const cloth = `fill="#FFF" stroke="${INK}" stroke-width="4" stroke-linejoin="round"`;
+  const thin = `fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"`;
   return (light ? '<circle cx="60" cy="12" r="26" fill="#FFF3A0" opacity=".32"/>' : '')
     + (towel === 'cape' ? `<path d="M28 58Q0 110-6 136q20 8 34-2 16 10 32 0 16 10 32 0 14 10 34 2Q120 110 92 58Z" ${cloth}/>` : '')
     + `<path d="M46 126v16m28-16v16" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="${path}" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`
-    + `<path d="M60 28V14" stroke="${INK}" stroke-width="5"/><circle cx="60" cy="11" r="8" fill="${plain ? '#FFF' : light ? '#FFE234' : '#E5202B'}" stroke="${INK}" stroke-width="3.5"/>`
-    + `<clipPath id="${id}"><path d="${shape}"/></clipPath><g clip-path="url(#${id})">${plain ? '<path fill="#FFF" d="M0 0h120v150H0z"/>'
-      : RAINBOW.map((c, i) => `<path fill="${c}" d="M0 ${28 + i * 14.6}h120v15.2H0z"/>`).join('') + '<ellipse cx="60" cy="112" rx="25" ry="14" fill="#DCC9FF" opacity=".75"/>'}</g>`
-    + `<path d="${shape}" fill="none" stroke="${INK}" stroke-width="4.5"/>`
-    + (plain ? '' : '<ellipse cx="33" cy="80" rx="6.5" ry="4.5" fill="#FF8FB1"/><ellipse cx="87" cy="80" rx="6.5" ry="4.5" fill="#FF8FB1"/>') + FACES[face].join('')
-    + (towel === 'held' ? `<path d="M26 108q34 8 68 0v30q-34 8-68 0Z" ${cloth}/><path d="M34 128q26 6 52 0" fill="none" stroke="#FFF" stroke-width="3" stroke-linecap="round"/>` : '')
+    + `<path d="M60 28V14" stroke="${INK}" stroke-width="5"/><circle cx="60" cy="11" r="8" fill="#FFF" stroke="${INK}" stroke-width="3.5"/>`
+    + `<path d="${shape}" fill="#FFF" stroke="${INK}" stroke-width="4.5"/><path d="M36 40h48M26 53h68M20 88h7m66 0h7M23 101h74M31 114h58" ${thin}/>`
+    + `<ellipse cx="33" cy="78" rx="6.5" ry="4.5" ${thin}/><ellipse cx="87" cy="78" rx="6.5" ry="4.5" ${thin}/>` + FACES[face].join('')
+    + (towel === 'held' ? `<path d="M26 108q34 8 68 0v30q-34 8-68 0Z" ${cloth}/><path d="M34 128q26 6 52 0" ${thin}/>` : '')
     + (towel === 'held' ? hand('26,110') + hand('94,110') : hand(left) + hand(right));
 }
 /** @param {Parameters<typeof pip>[0]} [look] */
@@ -62,6 +60,18 @@ const plank = (/** @type {number} */ x, /** @type {number} */ y, /** @type {stri
 /** Small pictures on cards. */
 export const ICON = Object.fromEntries(Object.entries({
   moon, star, earth, heart, lantern, letter, cloud: cloud(),
+  temple: `<path d="M8 34 50 8l42 26Z" fill="#FFE9C9" ${S}/><path d="M16 34h68v8H16zM20 42h11v36H20zm25 0h11v36H45zm25 0h11v36H70z" fill="#FFF" ${S}/><path d="M10 78h80v12H10z" fill="#FFE9C9" ${S}/>`,
+  owl: `<path d="M20 20l16 8h28l16-8v44q0 28-30 28T20 64Z" fill="#B97A4B" ${S}/><path d="M34 62q16-10 32 0 0 24-16 24T34 62Z" fill="#FFE9C9" ${S}/><circle cx="37" cy="44" r="12" fill="#FFF" ${S}/><circle cx="63" cy="44" r="12" fill="#FFF" ${S}/><circle cx="37" cy="44" r="5" fill="${INK}"/><circle cx="63" cy="44" r="5" fill="${INK}"/><path d="M45 54h10l-5 9Z" fill="#FF9B21" ${S}/>`,
+  torch: `<path d="M40 48h20l-5 46H45Z" fill="#9A6A4F" ${S}/><path d="M34 40h32v10H34z" fill="#FFE234" ${S}/><path d="M50 4q24 20 14 36H36Q28 22 46 18q6-4 4-14Z" fill="#FF9B21" ${S}/><path d="M50 22q10 10 4 18h-9q-4-9 5-18Z" fill="#FFE234"/>`,
+  pomegranate: `<path d="M42 20 36 6l10 5 4-7 5 7 10-5-7 14Z" fill="#C2185B" ${S}/><circle cx="50" cy="56" r="37" fill="#D6336C" ${S}/><path d="M50 34q26 4 24 26-6 20-24 20-22-4-22-24 4-18 22-22Z" fill="#FFE3EA" ${S}/>` + [[44, 46], [58, 46], [38, 58], [51, 58], [64, 58], [46, 70], [58, 69]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#E5202B"/>`).join(''),
+  flower: `<path d="M50 94V54" stroke="#4E9B12" stroke-width="6"/><path d="M50 88Q30 86 24 66q20 0 26 22Z" fill="#6CC31D" ${S}/>` + [0, 60, 120, 180, 240, 300].map((turn) => `<ellipse cx="50" cy="18" rx="10" ry="15" fill="#FFF" ${S} transform="rotate(${turn} 50 36)"/>`).join('') + `<circle cx="50" cy="36" r="11" fill="#FF9B21" ${S}/>`,
+  boulder: `<path d="M4 92 92 40v52Z" fill="#9A6A4F" ${S}/><path d="M36 40q0-22 24-24 26 2 26 24-4 20-26 20-22 0-24-20Z" fill="#B9BED6" ${S}/><path d="M50 30l8 8m10-10-4 12" ${S}/>`,
+  loom: `<path d="M14 94V10M86 94V10M8 16h84" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M24 20v68m10-68v68m10-68v68m12-68v68m10-68v68m10-68v68" stroke="${INK}" stroke-width="2.5"/><path d="M22 22h56v10H22z" fill="#E5202B" ${S}/><path d="M22 32h56v10H22z" fill="#FFE234" ${S}/><path d="M22 42h56v10H22z" fill="#3F7DE8" ${S}/>`,
+  trees: `<path d="M36 94q-2-26 8-34t2-24M64 94q2-26-8-34t-2-24" fill="none" stroke="#7A4B2C" stroke-width="10" stroke-linecap="round"/><circle cx="32" cy="28" r="22" fill="#6CC31D" ${S}/><circle cx="68" cy="28" r="22" fill="#A5E07C" ${S}/><path d="M12 94h76" ${S}/>`,
+  lyre: `<path d="M26 14q-22 34 4 60h40q26-26 4-60" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M26 14q-22 34 4 60h40q26-26 4-60" fill="none" stroke="#FFE234" stroke-width="6" stroke-linecap="round"/><path d="M20 28h60" ${S}/><path d="M38 28v44m8-44v44m8-44v44m8-44v44" stroke="${INK}" stroke-width="2.5"/><path d="M28 72h44v16H28z" fill="#FF9B21" ${S}/>`,
+  stick: `<path d="M34 94V26q0-16 16-16t16 16v6" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round"/><path d="M34 94V26q0-16 16-16t16 16v6" fill="none" stroke="#D9824A" stroke-width="7" stroke-linecap="round"/>`,
+  cup: `<path d="M16 38h56v30q0 22-28 22T16 68Z" fill="#FF8FB1" ${S}/><path d="M72 46q20 0 18 14t-20 14" fill="none" ${S}/><path d="M32 26q-6-8 0-16m14 16q-6-8 0-16m14 16q-6-8 0-16" fill="none" ${S}/>`,
+  wings: `<path d="M48 20Q20 4 4 26q10 4 14 4-8 6-10 16 10 0 14-2-4 10-2 18 18-2 28-22Z" fill="#FFF" ${S}/><path d="M52 20Q80 4 96 26q-10 4-14 4 8 6 10 16-10 0-14-2 4 10 2 18-18-2-28-22Z" fill="#FFF" ${S}/>`,
   rain: cloud('#BFD8FF') + `<path d="M34 80l-5 12m24-12-5 12m24-12-5 12" stroke="#3F7DE8" stroke-width="5" stroke-linecap="round"/>`,
   puddle: `<path d="M8 72q6-16 42-16t42 16q-4 18-42 18T8 72Z" fill="#7CC4FF" ${S}/><path d="M50 48V20M30 50 20 28m50 22 10-22" stroke="#3F7DE8" stroke-width="6" stroke-linecap="round"/>`,
   sock: `<path d="M36 8h32v44q0 8 14 18t2 20q-10 8-26-2L38 74q-6-6-4-18Z" fill="#FF8FB1" ${S}/><path d="M36 20h32M35 32h33" ${S}/><path d="M66 70q12 4 14 14" fill="none" ${S}/>`,
@@ -116,13 +126,13 @@ export const MARS = svg(mars, '0 0 100 100', 'icon');
 export const ROCKET = svg(rocket + flame, '4 -4 112 226', 'icon');
 
 const sky = (/** @type {number[][]} */ spots) => spots.map(([x, y, s]) => at(x, y, s, star)).join('');
-const bridge = (/** @type {number} */ from, /** @type {number} */ to, /** @type {number} */ y, /** @type {number} */ rise, wide = 26) => {
+const bridge = (/** @type {number} */ from, /** @type {number} */ to, /** @type {number} */ y, /** @type {number} */ rise, wide = 26, blank = false) => {
   const many = Math.round((to - from) / wide);
   const spot = (/** @type {number} */ i) => [from + (to - from) * i / many, y - rise * Math.sin(Math.PI * i / many / 2)];
   let out = '';
   for (let i = 0; i < many; i++) {
     const [x, h] = spot(i), [x2, h2] = spot(i + 1);
-    out += `<path d="M${x} ${h}L${x2 - 2} ${h2}v12L${x} ${h + 12}Z" fill="${RAINBOW[i % 7]}" ${S}/>`;
+    out += `<path d="M${x} ${h}L${x2 - 2} ${h2}v12L${x} ${h + 12}Z" fill="${blank ? '#FFF' : RAINBOW[i % 7]}" ${S}/>`;
   }
   const rail = Array.from({ length: many + 1 }, (_, i) => { const [x, h] = spot(i); return `${i ? 'L' : 'M'}${x.toFixed(1)} ${(h - 24).toFixed(1)}`; }).join('');
   return `<path d="${rail}" fill="none" ${S} stroke-dasharray="1 9"/>` + out;
@@ -149,6 +159,20 @@ export const SCENE = {
   lookUp: svg(sky([[30, 30, .22], [120, 60, .14], [60, 130, .14], [320, 120, .16]]) + at(256, 14, .5, mars) + `<path d="M0 372q100-34 210-16t210-6v50H0Z" fill="#33278A" ${S}/>` + at(60, 204, 1.05, pip({ face: 'soft', arms: 'down', towel: 'held' })) + at(210, 166, 1, bonnie()), '0 0 420 400', 'scene'),
   helloMars: svg(sky([[40, 70, .2], [150, 20, .16], [250, 90, .14], [400, 20, .18]]) + `<circle cx="534" cy="70" r="62" fill="#FFB08A" opacity=".3"/>` + at(494, 30, .8, mars) + `<path d="M190 96q130-60 280-32" fill="none" stroke="#FFE234" stroke-width="5" stroke-dasharray="1 14" stroke-linecap="round"/>` + `<path d="M0 262q130-90 340-26 60 20 80 64H0Z" fill="#FFE98A" ${S}/><circle cx="66" cy="268" r="14" fill="#F2CC4E"/><circle cx="300" cy="262" r="18" fill="#F2CC4E"/>` + at(96, 92, 1, pip({ face: 'glad', arms: 'up', towel: 'cape' })) + at(134, 44, .52, star) + at(222, 86, .74, bonnie(true)), '0 0 620 300', 'scene wide'),
   stations: svg(`<path d="M70 70H620q60 0 60 54t-60 54H130q-60 0-60 54t60 54h490" fill="none" ${S} stroke-dasharray="2 12"/>` + Array.from({ length: 12 }, (_, i) => { const row = i / 4 | 0, step = i % 4, x = row % 2 ? 560 - step * 130 : 170 + step * 130, y = 70 + row * 108; return `<circle cx="${x}" cy="${y}" r="33" fill="#FFF" ${S}/><circle cx="${x + 26}" cy="${y - 26}" r="14" fill="${RAINBOW[(i + 1) % 7]}" ${S}/><text x="${x + 26}" y="${y - 21}" text-anchor="middle" class="on" font-size="15">${i + 1}</text>`; }).join('') + at(14, 22, .9, mars) + at(628, 240, .9, earth), '0 0 740 340', 'scene wide'),
+  moonWagon: svg(sky([[30, 30, .22], [120, 90, .14], [540, 30, .24], [570, 130, .14], [280, 10, .14]]) + `<path d="M20 262q290-90 580 0" fill="none" stroke="#C9D6F5" stroke-width="5" stroke-dasharray="2 14" stroke-linecap="round"/>` + at(136, 8, 1.7, moon) + `<path d="M130 160h170q-6 54-60 54h-60q-46 0-50-54Z" fill="#DCE4F7" ${S}/><circle cx="176" cy="216" r="26" fill="#FFF" ${S}/><circle cx="256" cy="216" r="26" fill="#FFF" ${S}/><path d="M176 190v52m-26-26h52m54-26v52m-26-26h52" ${S}/><path d="M300 178q50-14 84-6" fill="none" ${S}/><path d="M384 150q50-16 92 4l20-40q-2-20 14-30l6 12q24 8 26 30l-8 8-16-8q0 50-30 66l4 44h-14l-8-38h-46l-10 38h-14l2-44q-18-16-18-42Z" fill="#FFF" ${S}/><path d="M384 158q-26 0-24 42 14-6 26-24" fill="#C9D6F5" ${S}/><path d="M506 88q-22 14-26 50" fill="none" stroke="#C9D6F5" stroke-width="9" stroke-linecap="round"/><circle cx="522" cy="108" r="3.5" fill="${INK}"/>`, '0 0 620 280', 'scene wide'),
+  starDots: svg(`<rect x="4" y="4" width="692" height="262" rx="20" fill="#14224F" stroke="#FFF" stroke-width="3"/>` + sky([[60, 60, .24], [130, 150, .18], [190, 70, .28], [250, 190, .2], [310, 110, .24], [360, 40, .16], [400, 180, .28], [460, 90, .2], [520, 200, .2], [560, 50, .28], [620, 130, .22], [90, 210, .16]]), '0 0 700 270', 'scene wide'),
+  colourPip: svg(pip({ face: 'happy', arms: 'up' }), '-12 -16 144 166', 'scene'),
+  colourFamily: svg(`<path d="M0 250q90-70 190-26t170-20 260 30v76H0Z" fill="#FFF" ${S}/><path d="M60 274q20 10 44 0m320-6q24 10 50-2M250 284q14 6 30 0" fill="none" ${S}/><path d="M24 232a72 66 0 0 1 144 0Z" fill="#FFF" ${S}/><path d="M84 232v-30q12-14 24 0v30Z" fill="#FFF" ${S}/><circle cx="54" cy="206" r="9" fill="#FFF" ${S}/><circle cx="138" cy="206" r="9" fill="#FFF" ${S}/><circle cx="560" cy="60" r="36" fill="#FFF" ${S}/>` + at(196, 74, 1.12, pip({ face: 'glad', arms: 'down', towel: 'cape' })) + at(400, 84, 1.1, pip({ face: 'soft', arms: 'wave' })) + at(322, 144, .68, pip({ face: 'happy', arms: 'up' })) + at(60, 30, .5, star.replace('#FFE234', '#FFF')) + at(330, 16, .4, star.replace('#FFE234', '#FFF')), '0 0 620 310', 'scene wide'),
+  colourBridge: svg(at(20, 24, .3, star.replace('#FFE234', '#FFF')) + at(300, 10, .26, star.replace('#FFE234', '#FFF')) + `<circle cx="50" cy="246" r="42" fill="#FFF" ${S}/><path d="M22 232q14-12 24-8 4 14-10 18-8 6-14-10Zm34-8q18 0 24 14-8 14-22 4Z" fill="none" ${S}/>` + bridge(70, 480, 230, 150, 34, true) + `<circle cx="530" cy="80" r="62" fill="#FFF" ${S}/><circle cx="510" cy="62" r="11" fill="none" ${S}/><circle cx="552" cy="88" r="14" fill="none" ${S}/>` + at(236, 22, .66, pip({ face: 'soft', arms: 'up', towel: 'cape' })), '0 0 620 300', 'scene wide'),
+  splash: svg(`<path d="M20 240q130-40 280 0-10 34-140 34T20 240Z" fill="#7CC4FF" ${S}/><path d="M50 216 28 176m56 28-8-46m152 48 14-46m30 54 26-34" stroke="#3F7DE8" stroke-width="8" stroke-linecap="round"/>` + at(90, 60, 1.2, pip({ face: 'glad', arms: 'up' })), '0 0 320 284', 'scene'),
+  peek: svg(at(118, 40, 1.04, bonnie()) + `<path d="M0 262q-6-70 50-74 6-50 62-46 40-34 84-2 56-10 66 42 56 4 58 80Z" fill="#6CC31D" ${S}/><path d="M60 226q14 10 28 0m60-30q14 10 28 0m60 30q14 10 28 0" fill="none" ${S}/>`, '0 0 320 270', 'scene'),
+  dolphin: svg(`<path d="M0 250q30-24 60 0t60 0 60 0 60 0 60 0 60 0v50H0Z" fill="#7CC4FF" ${S}/><path d="M44 226q20-92 138-96 92 0 122 70l40 8q-12 20-46 18-24 24-86 18-76-18-112 4l-24 34-14-32-38-8Z" fill="#8FA9DC" ${S}/><path d="M170 132q-4-26 24-40 0 24 18 42" fill="#8FA9DC" ${S}/><path d="M150 214q70 24 146 12" fill="none" ${S}/><circle cx="284" cy="182" r="5" fill="${INK}"/>` + at(84, 4, .98, pip({ face: 'glad', arms: 'up', towel: 'cape' })) + `<path d="M250 70V34l26-6v34" fill="none" ${S}/><circle cx="243" cy="70" r="8" fill="${INK}"/><circle cx="269" cy="63" r="8" fill="${INK}"/>`, '0 0 360 300', 'scene'),
+  wingsUp: svg(`<path d="M322 10v26m0 72v26m-60-62h26m72 0h26m-104-44 18 18m52 52 18 18m0-88-18 18m-52 52-18 18" ${S}/><circle cx="322" cy="72" r="32" fill="#FFE234" ${S}/><path d="M0 330q32-24 64 0t64 0 64 0 64 0 64 0 64 0v50H0Z" fill="#7CC4FF" ${S}/><path d="WING" fill="#FFF" ${S} transform="translate(124 200)"/><path d="WING" fill="#FFF" ${S} transform="translate(192 200) scale(-1 1)"/>`.replaceAll('WING', 'M0 0Q-40-34-104-14q6 14 26 18-20 6-24 24 18 4 32-2-10 14-4 28Q-20 52 0 26Z') + at(96, 124, 1.04, pip({ face: 'happy', arms: 'up' })), '0 0 384 380', 'scene'),
+  shield: svg(at(14, 90, 1.16, pip({ face: 'scared', arms: 'hold' })) + `<circle cx="244" cy="172" r="112" fill="#FF9B21" ${S}/><circle cx="244" cy="172" r="92" fill="#DDF0FF" ${S}/>` + [-70, -46, -22, 0, 22, 46, 70].map((turn) => `<path d="M244 128q-12-16 0-30t0-26" fill="none" stroke="#171433" stroke-width="13" stroke-linecap="round" transform="rotate(${turn} 244 180)"/><path d="M244 128q-12-16 0-30t0-26" fill="none" stroke="#6CC31D" stroke-width="7" stroke-linecap="round" transform="rotate(${turn} 244 180)"/>`).join('') + `<circle cx="244" cy="184" r="44" fill="#A5E07C" ${S}/><path d="M218 172l18 8m34-8-18 8M226 208q18-14 36 0" fill="none" ${S}/><circle cx="230" cy="188" r="5" fill="${INK}"/><circle cx="258" cy="188" r="5" fill="${INK}"/><path d="M176 120q14-20 34-26" fill="none" stroke="#FFF" stroke-width="8" stroke-linecap="round"/>`, '0 40 364 256', 'scene'),
+  windBag: svg(`<path d="M112 150Q30 190 44 270q20 50 116 50t116-50q14-80-68-120Z" fill="#D9A877" ${S}/><path d="M108 132q52 24 104 0l8 20q-60 26-120 0Z" fill="#E5202B" ${S}/><path d="M120 134q-10-28 4-40m76 40q10-28-4-40" fill="none" ${S}/><path d="M150 96q-40-20-20-50 24-20 36 4 0 18-18 16M176 100q20-50 72-40 32 14 16 36-18 12-26-6M138 84Q70 92 52 60q-6-30 20-30 18 8 8 24" fill="none" stroke="#3F7DE8" stroke-width="8" stroke-linecap="round"/><path d="M96 230q14 10 28 0m70 30q14 10 28 0m-90 24q14 10 28 0" fill="none" ${S}/>`, '10 10 300 320', 'scene'),
+  echo: svg(`<path d="M0 300 90 120l60 100 90-170 120 250Z" fill="#9FB4D8" ${S}/><path d="M214 100l26-50 24 50-14 12-12-10-12 12Z" fill="#FFF" ${S}/>` + at(20, 176, .84, pip({ face: 'happy', arms: 'up' })) + `<text x="120" y="96" font-size="34" class="dark">hello!</text><text x="236" y="172" font-size="27" class="dark" opacity=".75">hello!</text><text x="292" y="226" font-size="20" class="dark" opacity=".55">hello</text>`, '0 0 360 304', 'scene'),
+  coverHeart: svg(`<path d="M26 340h380M50 340v44m332-44v44M26 300h380v22H26z" fill="#9A6A4F" ${S}/><path d="M96 340q-10-140 74-140t74 140Z" fill="#7A3FA6" ${S}/><path d="M110 344h120v26H110z" fill="#4B35A8" ${S}/><circle cx="170" cy="150" r="52" fill="#FFC49B" ${S}/>` + [[122, 128, 18], [130, 104, 20], [152, 90, 21], [180, 88, 21], [206, 100, 20], [218, 126, 18]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#F4F4FA" ${S}/>`).join('') + `<circle cx="150" cy="152" r="14" fill="#FFF" fill-opacity=".6" ${S}/><circle cx="192" cy="152" r="14" fill="#FFF" fill-opacity=".6" ${S}/><path d="M164 150q7-5 14 0M144 153q6-6 12 0m30 0q6-6 12 0M154 178q17 13 34 0" fill="none" ${S}/><path d="M124 250q46 34 92 0" fill="none" ${S}/>` + at(238, 196, .84, pip({ face: 'glad', arms: 'up' })) + at(-4, 178, .84, bonnie(true)), '-14 50 436 340', 'scene'),
+  stairsHeart: svg(stair(5, (i) => ['Read about|the choir', 'Walk past|the door', 'Go in with|a friend', 'Sit in|and listen', 'Sing'][i], 2), '0 -10 740 330', 'scene wide'),
   blueDot: svg(sky([[30, 40, .22], [110, 90, .14], [360, 60, .2], [340, 190, .14]]) + `<circle cx="230" cy="96" r="58" fill="#9ED0FF" opacity=".35"/>` + at(192, 58, .76, earth) + `<path d="M0 330q110-34 220-14t200-10v94H0Z" fill="#E0703C" ${S}/><path d="M150 372q24 10 54 0m120-22q18 8 40 0" fill="none" stroke="#B94E22" stroke-width="6" stroke-linecap="round"/>` + at(56, 196, 1.02, pip({ face: 'glad', arms: 'wave', towel: 'cape' })) + at(190, 252, .6, pip({ face: 'happy', arms: 'up', light: true })) + at(280, 200, .98, pip({ face: 'soft', arms: 'down' })), '0 0 420 404', 'scene'),
   coverMoon: svg(sky([[10, 20, .25], [330, 20, .3], [380, 150, .2], [30, 180, .2], [120, 40, .16], [280, 200, .15]]) + roundMoon(200, 250, 118) + at(140, 34, 1, pip({ face: 'calm', arms: 'down', light: true })), '0 0 420 420', 'scene'),
   coverWeather: svg(at(10, 20, 1.1, cloud()) + at(260, 0, 1.3, '<path d="M50 4v14M50 82v14M4 50h14M82 50h14M18 18l10 10M72 72l10 10M82 18 72 28M28 72 18 82" stroke="#FFE234" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="50" r="24" fill="#FFE234" ' + S + '/>')

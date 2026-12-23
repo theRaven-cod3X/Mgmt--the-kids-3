@@ -1965,11 +1965,11 @@
  "Pick an age": "Välj en ålder",
  "Ages {0} to {1}": "{0} till {1} år",
  "Grown-ups": "Vuxna",
- "A bridge to the moon, hops, stomps and one brave little step. Read it on a lap. 40 pages.": "En bro till månen, hopp, stamp och ett litet modigt steg. Att läsa högt i knät. 40 sidor.",
- "The weather inside, four ways to cool down, and brave steps. 40 pages.": "Vädret inuti, fyra sätt att lugna sig, och modiga steg. 40 sidor.",
- "A map to write in: dreams, storms, a quiet lake and a ladder for fears. 40 pages.": "En karta att skriva i: drömmar, stormar, en stilla sjö och en stege för rädslor. 40 sidor.",
- "Dreams, loud emotions, and fears that don’t get to drive. With numbers to call. 40 pages.": "Drömmar, högljudda känslor och rädslor som inte får köra. Med nummer att ringa. 40 sidor.",
- "How to read with a child, and gentle pages for a goodbye. 40 pages.": "Hur man läser med ett barn, och varsamma sidor för ett farväl. 40 sidor.",
+ "A bridge to the moon, hops, stomps and one brave little step. Read it on a lap. 50 pages.": "En bro till månen, hopp, stamp och ett litet modigt steg. Att läsa högt i knät. 50 sidor.",
+ "The weather inside, four ways to cool down, and brave steps. 50 pages.": "Vädret inuti, fyra sätt att lugna sig, och modiga steg. 50 sidor.",
+ "A map to write in: dreams, storms, a quiet lake and a ladder for fears. 50 pages.": "En karta att skriva i: drömmar, stormar, en stilla sjö och en stege för rädslor. 50 sidor.",
+ "Dreams, loud emotions, and fears that don’t get to drive. With numbers to call. 50 pages.": "Drömmar, högljudda känslor och rädslor som inte får köra. Med nummer att ringa. 50 sidor.",
+ "How to read with a child, and gentle pages for a goodbye. 50 pages.": "Hur man läser med ett barn, och varsamma sidor för ett farväl. 50 sidor.",
  "The whole first book. It also talks about death, so read it together. 66 pages.": "Hela den första boken. Den talar också om döden, så läs den tillsammans. 66 sidor.",
  "In English for now.": "På engelska tills vidare.",
  "The books for ages 3 to 8 have nothing about death. The pages for a goodbye are in the book for grown-ups.": "Böckerna för 3 till 8 år har inget om döden. Sidorna för ett farväl finns i boken för vuxna.",
@@ -2058,5 +2058,7 @@
  "Better again! Feelings change, just like the weather.": "Bättre igen! Känslor ändras, precis som vädret.",
  "Read it to me": "Läs det för mig",
  "That was fun! The whole book is waiting for you.": "Det var kul! Hela boken väntar på dig.",
- "Choose a book": "Välj en bok"
+ "Choose a book": "Välj en bok",
+ "Kids at heart": "Barn i hjärtat",
+ "Old stories, new dreams and small brave steps, for everyone who has been young for a long time. Large print. 50 pages.": "Gamla berättelser, nya drömmar och små modiga steg för alla som har varit unga länge. Stor stil. 50 sidor."
 }

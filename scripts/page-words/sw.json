@@ -1965,11 +1965,11 @@
  "Pick an age": "Chagua umri",
  "Ages {0} to {1}": "Miaka {0} hadi {1}",
  "Grown-ups": "Watu wazima",
- "A bridge to the moon, hops, stomps and one brave little step. Read it on a lap. 40 pages.": "Daraja la kwenda mwezini, kurukaruka, kukanyaga kwa nguvu na hatua moja ndogo ya ujasiri. Cha kusomwa mapajani. Kurasa 40.",
- "The weather inside, four ways to cool down, and brave steps. 40 pages.": "Hali ya hewa ya moyoni, njia nne za kutulia, na hatua za ujasiri. Kurasa 40.",
- "A map to write in: dreams, storms, a quiet lake and a ladder for fears. 40 pages.": "Ramani ya kuandikia: ndoto, dhoruba, ziwa tulivu na ngazi ya hofu. Kurasa 40.",
- "Dreams, loud emotions, and fears that don’t get to drive. With numbers to call. 40 pages.": "Ndoto, hisia kali na hofu zisizoruhusiwa kuendesha. Pamoja na namba za kupiga. Kurasa 40.",
- "How to read with a child, and gentle pages for a goodbye. 40 pages.": "Jinsi ya kusoma na mtoto, na kurasa za upole za kuaga. Kurasa 40.",
+ "A bridge to the moon, hops, stomps and one brave little step. Read it on a lap. 50 pages.": "Daraja la kwenda mwezini, kurukaruka, kukanyaga kwa nguvu na hatua moja ndogo ya ujasiri. Cha kusomwa mapajani. Kurasa 50.",
+ "The weather inside, four ways to cool down, and brave steps. 50 pages.": "Hali ya hewa ya moyoni, njia nne za kutulia, na hatua za ujasiri. Kurasa 50.",
+ "A map to write in: dreams, storms, a quiet lake and a ladder for fears. 50 pages.": "Ramani ya kuandikia: ndoto, dhoruba, ziwa tulivu na ngazi ya hofu. Kurasa 50.",
+ "Dreams, loud emotions, and fears that don’t get to drive. With numbers to call. 50 pages.": "Ndoto, hisia kali na hofu zisizoruhusiwa kuendesha. Pamoja na namba za kupiga. Kurasa 50.",
+ "How to read with a child, and gentle pages for a goodbye. 50 pages.": "Jinsi ya kusoma na mtoto, na kurasa za upole za kuaga. Kurasa 50.",
  "The whole first book. It also talks about death, so read it together. 66 pages.": "Kitabu chote cha kwanza. Kinazungumzia pia kifo, kwa hiyo kisomeni pamoja. Kurasa 66.",
  "In English for now.": "Kwa sasa kwa Kiingereza.",
  "The books for ages 3 to 8 have nothing about death. The pages for a goodbye are in the book for grown-ups.": "Vitabu vya miaka 3 hadi 8 havina chochote kuhusu kifo. Kurasa za kuaga ziko katika kitabu cha watu wazima.",
@@ -2058,5 +2058,7 @@
  "Better again! Feelings change, just like the weather.": "Nafuu tena! Hisia hubadilika, kama hali ya hewa.",
  "Read it to me": "Nisomee",
  "That was fun! The whole book is waiting for you.": "Ilikuwa raha! Kitabu kizima kinakusubiri.",
- "Choose a book": "Chagua kitabu"
+ "Choose a book": "Chagua kitabu",
+ "Kids at heart": "Watoto moyoni",
+ "Old stories, new dreams and small brave steps, for everyone who has been young for a long time. Large print. 50 pages.": "Hadithi za kale, ndoto mpya na hatua ndogo za ujasiri, kwa wote ambao wamekuwa vijana kwa muda mrefu. Herufi kubwa. Kurasa 50."
 }

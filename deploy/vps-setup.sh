@@ -233,6 +233,7 @@ render_library_route() {
     Pip-et-l-IA-qui-ne-fait-pas-si-peur-FR
     Pip-for-Cats-and-Dogs-EN
     Pip-for-Grown-ups-EN
+    Pip-for-Kids-at-Heart-EN
     Pip-gwa-Geureoke-Museopji-Aneun-Ingongjineung-KO
     Pip-i-ne-takoy-uzh-strashny-II-RU
     Pip-i-ne-takyi-uzhe-i-strashnyi-ShI-UK

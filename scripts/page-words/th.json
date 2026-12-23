@@ -1965,11 +1965,11 @@
  "Pick an age": "เลือกอายุ",
  "Ages {0} to {1}": "อายุ {0} ถึง {1} ปี",
  "Grown-ups": "ผู้ใหญ่",
- "A bridge to the moon, hops, stomps and one brave little step. Read it on a lap. 40 pages.": "สะพานไปดวงจันทร์ กระโดด กระทืบเท้า และก้าวเล็ก ๆ ที่กล้าหาญ อ่านบนตักผู้ใหญ่ 40 หน้า",
- "The weather inside, four ways to cool down, and brave steps. 40 pages.": "อากาศในใจ สี่วิธีทำใจให้สงบ และก้าวที่กล้าหาญ 40 หน้า",
- "A map to write in: dreams, storms, a quiet lake and a ladder for fears. 40 pages.": "แผนที่ให้เขียนเอง ความฝัน พายุ ทะเลสาบเงียบสงบ และบันไดสำหรับความกลัว 40 หน้า",
- "Dreams, loud emotions, and fears that don’t get to drive. With numbers to call. 40 pages.": "ความฝัน อารมณ์ที่รุนแรง และความกลัวที่ไม่ได้ถือพวงมาลัย มีเบอร์ให้โทรหา 40 หน้า",
- "How to read with a child, and gentle pages for a goodbye. 40 pages.": "วิธีอ่านกับเด็ก และหน้าที่อ่อนโยนสำหรับการบอกลา 40 หน้า",
+ "A bridge to the moon, hops, stomps and one brave little step. Read it on a lap. 50 pages.": "สะพานไปดวงจันทร์ กระโดด กระทืบเท้า และก้าวเล็ก ๆ ที่กล้าหาญ อ่านบนตักผู้ใหญ่ 50 หน้า",
+ "The weather inside, four ways to cool down, and brave steps. 50 pages.": "อากาศในใจ สี่วิธีทำใจให้สงบ และก้าวที่กล้าหาญ 50 หน้า",
+ "A map to write in: dreams, storms, a quiet lake and a ladder for fears. 50 pages.": "แผนที่ให้เขียนเอง ความฝัน พายุ ทะเลสาบเงียบสงบ และบันไดสำหรับความกลัว 50 หน้า",
+ "Dreams, loud emotions, and fears that don’t get to drive. With numbers to call. 50 pages.": "ความฝัน อารมณ์ที่รุนแรง และความกลัวที่ไม่ได้ถือพวงมาลัย มีเบอร์ให้โทรหา 50 หน้า",
+ "How to read with a child, and gentle pages for a goodbye. 50 pages.": "วิธีอ่านกับเด็ก และหน้าที่อ่อนโยนสำหรับการบอกลา 50 หน้า",
  "The whole first book. It also talks about death, so read it together. 66 pages.": "หนังสือเล่มแรกทั้งเล่ม มีเรื่องความตายด้วย จึงควรอ่านด้วยกัน 66 หน้า",
  "In English for now.": "ตอนนี้มีเฉพาะภาษาอังกฤษ",
  "The books for ages 3 to 8 have nothing about death. The pages for a goodbye are in the book for grown-ups.": "หนังสือสำหรับอายุ 3 ถึง 8 ปีไม่มีเรื่องความตาย หน้าสำหรับการบอกลาอยู่ในหนังสือสำหรับผู้ใหญ่",
@@ -2058,5 +2058,7 @@
  "Better again! Feelings change, just like the weather.": "ดีขึ้นอีกแล้ว! ความรู้สึกเปลี่ยนได้ เหมือนอากาศเลย",
  "Read it to me": "อ่านให้ฟังหน่อย",
  "That was fun! The whole book is waiting for you.": "สนุกจัง! หนังสือทั้งเล่มกำลังรอเธออยู่",
- "Choose a book": "เลือกหนังสือ"
+ "Choose a book": "เลือกหนังสือ",
+ "Kids at heart": "หัวใจยังเด็ก",
+ "Old stories, new dreams and small brave steps, for everyone who has been young for a long time. Large print. 50 pages.": "เรื่องเล่าเก่าแก่ ความฝันใหม่ และก้าวเล็ก ๆ ที่กล้าหาญ สำหรับทุกคนที่เป็นหนุ่มสาวมานานแล้ว ตัวหนังสือใหญ่ 50 หน้า"
 }

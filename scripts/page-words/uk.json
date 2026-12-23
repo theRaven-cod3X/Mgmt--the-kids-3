@@ -1965,11 +1965,11 @@
  "Pick an age": "Обери вік",
  "Ages {0} to {1}": "Від {0} до {1} років",
  "Grown-ups": "Дорослі",
- "A bridge to the moon, hops, stomps and one brave little step. Read it on a lap. 40 pages.": "Міст на Місяць, стрибки, тупання і один маленький сміливий крок. Читати на колінах у дорослого. 40 сторінок.",
- "The weather inside, four ways to cool down, and brave steps. 40 pages.": "Погода всередині, чотири способи заспокоїтися і сміливі кроки. 40 сторінок.",
- "A map to write in: dreams, storms, a quiet lake and a ladder for fears. 40 pages.": "Мапа, в якій можна писати: мрії, бурі, тихе озеро і драбина для страхів. 40 сторінок.",
- "Dreams, loud emotions, and fears that don’t get to drive. With numbers to call. 40 pages.": "Мрії, гучні емоції і страхи, яким не можна за кермо. З номерами, куди подзвонити. 40 сторінок.",
- "How to read with a child, and gentle pages for a goodbye. 40 pages.": "Як читати з дитиною, і лагідні сторінки для прощання. 40 сторінок.",
+ "A bridge to the moon, hops, stomps and one brave little step. Read it on a lap. 50 pages.": "Міст на Місяць, стрибки, тупання і один маленький сміливий крок. Читати на колінах у дорослого. 50 сторінок.",
+ "The weather inside, four ways to cool down, and brave steps. 50 pages.": "Погода всередині, чотири способи заспокоїтися і сміливі кроки. 50 сторінок.",
+ "A map to write in: dreams, storms, a quiet lake and a ladder for fears. 50 pages.": "Мапа, в якій можна писати: мрії, бурі, тихе озеро і драбина для страхів. 50 сторінок.",
+ "Dreams, loud emotions, and fears that don’t get to drive. With numbers to call. 50 pages.": "Мрії, гучні емоції і страхи, яким не можна за кермо. З номерами, куди подзвонити. 50 сторінок.",
+ "How to read with a child, and gentle pages for a goodbye. 50 pages.": "Як читати з дитиною, і лагідні сторінки для прощання. 50 сторінок.",
  "The whole first book. It also talks about death, so read it together. 66 pages.": "Уся перша книжка. Вона говорить і про смерть, тож читайте її разом. 66 сторінок.",
  "In English for now.": "Поки що англійською.",
  "The books for ages 3 to 8 have nothing about death. The pages for a goodbye are in the book for grown-ups.": "У книжках від 3 до 8 років немає нічого про смерть. Сторінки для прощання є в книжці для дорослих.",
@@ -2058,5 +2058,7 @@
  "Better again! Feelings change, just like the weather.": "Знову краще! Почуття змінюються, як погода.",
  "Read it to me": "Прочитай мені",
  "That was fun! The whole book is waiting for you.": "Було весело! Ціла книжка чекає на тебе.",
- "Choose a book": "Вибери книжку"
+ "Choose a book": "Вибери книжку",
+ "Kids at heart": "Діти в душі",
+ "Old stories, new dreams and small brave steps, for everyone who has been young for a long time. Large print. 50 pages.": "Давні історії, нові мрії та маленькі сміливі кроки для всіх, хто молодий уже давно. Великий шрифт. 50 сторінок."
 }
