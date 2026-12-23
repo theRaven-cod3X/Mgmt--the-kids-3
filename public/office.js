@@ -3,7 +3,10 @@
 import { applyReadingView, setupFlights } from './views.js';
 import { adultAnswer } from './age-door.js';
 import { adultVisit } from './gate.js';
-import { officeView, officeCounts, dkt, reserveCoverage, endorsementCount } from './office-view.js';
+import { officeView, officeCounts, dkt, reserveCoverage, endorsementCount, reviewErased } from './office-view.js';
+import { BOOKS } from './config.js';
+import { languageLabel } from './book-quiz.js';
+import { starRow } from './book-reviews.js';
 import { connectWallet, signMessage, availableWallets } from './wallet.js';
 
 /** @typedef {{ request: (args: { method: string, params?: unknown[] }) => Promise<unknown> }} EthereumProvider */
@@ -116,12 +119,13 @@ async function show() {
   byId('summary').hidden = !view.summary;
   if (view.summary) paintSummary();
   for (const id of ['money', 'calls']) byId(id).hidden = !view.spending;
-  for (const id of ['postcards', 'wallets']) byId(id).hidden = !view.directory;
+  for (const id of ['reviews', 'postcards', 'wallets']) byId(id).hidden = !view.directory;
   byId('contracts').hidden = !view.contracts;
   byId('practice').hidden = true; // paintPractice shows it where a node is set
   byId('office-title').focus();
   await Promise.all([
     view.spending && spendingPanels(),
+    view.directory && panel('reviews', 'Book reviews', paintReviews),
     view.directory && panel('postcards', 'Postcards', paintPostcards),
     view.directory && panel('wallets', 'Wallet directory', () => paintWallets(me.tagInfo)),
     view.contracts && panel('practice', 'The practice chain', paintPractice),
@@ -311,6 +315,89 @@ async function paintCalls(month) {
     h('tbody', {}, calls.map((c) => h('tr', {}, [h('td', { text: c.at.replace('T', ' ').slice(0, 19) }), h('td', { text: PURSE_NAMES[c.purse] || c.purse }), h('td', { text: c.purpose }), h('td', { text: c.model }),
       h('td', { class: 'num', text: c.inputTokens === null ? '—' : `${c.inputTokens} / ${c.outputTokens}` }), h('td', { class: 'num', text: usd(c.cost ?? c.reserved) }), h('td', { text: c.outcome })]))),
   ])])];
+}
+/** @typedef {{ id: string, at: string, book: string, language: string, stars: number, words: string, status: 'waiting' | 'shown', decidedAt: string | null }} BookReview */
+/** Reviews of the books: the owner's list. The server gives it to the owner only, and checks every decision again. */
+async function paintReviews() {
+  const r = await call('GET', '/office/reviews');
+  const counts = /** @type {{ waiting: number, shown: number }} */ (r.counts);
+  /** @type {Record<'waiting' | 'shown', BookReview[]>} */
+  const lists = { waiting: /** @type {BookReview[]} */ (r.waiting), shown: /** @type {BookReview[]} */ (r.shown) };
+  const said = h('p', { class: 'office-note', role: 'status', id: 'reviews-status' });
+  const waitingHead = h('h3', { tabindex: '-1' }), waitingBox = h('div', { class: 'review-cards' });
+  const shownHead = h('summary'), shownBox = h('div', { class: 'review-cards' });
+  /** @param {BookReview} review */
+  function card(review) {
+    const title = BOOKS.find((b) => b.key === review.book)?.title || review.book;
+    const problem = h('p', { class: 'office-note bad', role: 'alert' });
+    const row = h('div', { class: 'office-row' });
+    /** @param {'show' | 'hide' | 'erase'} action @param {string} done */
+    const decide = (action, done) => async () => {
+      if (row.hasAttribute('aria-busy')) return;
+      row.setAttribute('aria-busy', 'true');
+      for (const b of row.querySelectorAll('button')) b.setAttribute('aria-disabled', 'true');
+      problem.textContent = '';
+      try {
+        const now = await call('POST', `/office/reviews/${review.id}`, { action });
+        if (now.id !== review.id || now.status !== (action === 'show' ? 'shown' : action === 'hide' ? 'waiting' : 'erased')) throw new Error();
+        const from = review.status, at = lists[from].findIndex((x) => x.id === review.id);
+        lists[from].splice(at, 1);
+        counts[from]--;
+        if (action !== 'erase') {
+          const moved = /** @type {BookReview} */ (/** @type {unknown} */ (now));
+          lists[moved.status].push(moved);
+          lists[moved.status].sort((a, b) => (moved.status === 'waiting' ? 1 : -1) * a.at.localeCompare(b.at));
+          counts[moved.status]++;
+        }
+        paint();
+        said.textContent = `${title}: ${done}`;
+        // The keyboard goes on to the review that took this one's place, or to the list's heading.
+        const box = from === 'waiting' ? waitingBox : shownBox;
+        const next = box.children[Math.min(at, box.children.length - 1)]?.querySelector('button');
+        (next || (from === 'waiting' ? waitingHead : shownHead)).focus();
+      } catch {
+        if (!row.isConnected) return;
+        // The decision may have arrived although its answer was lost, so the list is read again before the next try.
+        problem.replaceChildren('Could not confirm this. ', h('button', { type: 'button', class: 'btn', text: 'Reload the reviews', onclick: () => panel('reviews', 'Book reviews', paintReviews) }));
+        problem.querySelector('button')?.focus();
+      } finally {
+        row.removeAttribute('aria-busy');
+        for (const b of row.querySelectorAll('button')) b.removeAttribute('aria-disabled');
+      }
+    };
+    const choices = () => {
+      const erase = h('button', { type: 'button', class: 'btn clay', text: 'Erase', 'aria-label': `Erase this review of ${title}`, onclick: () => {
+        const keep = h('button', { type: 'button', class: 'btn', text: 'Keep it', onclick: () => { choices(); row.querySelector('button')?.focus(); } });
+        row.replaceChildren(h('p', { text: 'Erase these words for good? This cannot be undone.' }),
+          h('button', { type: 'button', class: 'btn clay', text: 'Erase for good', onclick: decide('erase', 'erased.') }), keep);
+        keep.focus();
+      } });
+      row.replaceChildren(review.status === 'waiting'
+        ? h('button', { type: 'button', class: 'btn primary', text: 'Show to everyone', 'aria-label': `Show this review of ${title} to everyone`, onclick: decide('show', 'shown on the bookshelf now.') })
+        : h('button', { type: 'button', class: 'btn', text: 'Hide', 'aria-label': `Hide this review of ${title}`, onclick: decide('hide', 'hidden, and waiting for you again.') }), erase);
+    };
+    choices();
+    return h('article', { class: 'review-card' }, [
+      h('h4', { text: title }), starRow(review.stars, `${review.stars} of 5 stars`),
+      h('p', { class: 'review-words', dir: 'auto', text: review.words }),
+      h('p', { class: 'soft', text: `${review.at.slice(0, 10)} · read in ${languageLabel(review.language, 'en')}${review.status === 'waiting' ? ` · erased on ${reviewErased(review)} if you decide nothing` : ''}` }),
+      row, problem,
+    ]);
+  }
+  /** @param {'waiting' | 'shown'} which @param {string} order */
+  const partial = (which, order) => counts[which] > lists[which].length ? [h('p', { class: 'soft', text: `The ${lists[which].length} ${order} are here.` })] : [];
+  function paint() {
+    waitingHead.textContent = counts.waiting ? `Waiting for you: ${counts.waiting}` : 'Nothing is waiting';
+    shownHead.textContent = `Shown on the bookshelf: ${counts.shown}`;
+    waitingBox.replaceChildren(...lists.waiting.map(card), ...partial('waiting', 'oldest'));
+    shownBox.replaceChildren(...lists.shown.map(card), ...partial('shown', 'newest'));
+  }
+  paint();
+  return [
+    h('h2', { text: 'Book reviews' }),
+    h('p', { class: 'soft', text: 'Written by grown-ups who opened the book. Nobody else sees a review until you show it. Nothing about the writer is kept.' }),
+    said, waitingHead, waitingBox, h('details', { class: 'review-shown' }, [shownHead, shownBox]),
+  ];
 }
 async function paintPostcards() {
   const signal = currentVisit();
@@ -531,6 +618,6 @@ const currentVisit = adultVisit(adultAnswer, (signal) => {
   token = '';
   byId('signin').hidden = true;
   byId('desk').hidden = true;
-  for (const id of ['me', 'summary', 'money', 'calls', 'practice', 'contracts', 'postcards', 'wallets']) byId(id).replaceChildren();
+  for (const id of ['me', 'summary', 'money', 'calls', 'practice', 'contracts', 'reviews', 'postcards', 'wallets']) byId(id).replaceChildren();
   note('');
 });

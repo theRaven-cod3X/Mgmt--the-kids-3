@@ -5,6 +5,7 @@
 import { bookEditions } from './dao-book.js';
 import { handbookText } from './handbook.js';
 import { adultVisit } from './gate.js';
+import { adultAnswer } from './age-door.js';
 import { adultHelpLinks, setupViews } from './views.js';
 import { BOOKS, CURRENT_BOOKS, LANGUAGES, bookFilename } from './config.js';
 import { loadLanguage, plain, setLanguage, translateMenus } from './speak.js';
@@ -12,6 +13,7 @@ import { languageLabel, matchReaderLocales, numberedQuiz, pipBook, quizzes, read
   readerLocales, readerProblem, typed, word } from './book-quiz.js';
 import { PRINT_LEVELS, SIGNED_EDITION, priceText } from './tags.js';
 import { mountHelp } from './pip-help.js';
+import { reviewForm, reviewsOf } from './book-reviews.js';
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 /** @param {string} tag @param {Record<string, string>} [attrs] @param {(Node | string)[]} [children] */
@@ -94,6 +96,7 @@ for (const [shelf, name] of SHELVES) {
         el('a', { class: 'btn', href: '#read', 'data-book': b.key, 'data-tip': word('cluesHelp'), ...language }, [word('start')]),
         el('a', { class: 'codes-home', href: 'codes.html' }, [word('codesHome')]),
       ]),
+      Object.assign(reviewsOf(b.key), language),
     ]));
   }
 }
@@ -152,6 +155,7 @@ function daoCard() {
       el('a', { class: 'codes-home', href: '#read', 'data-book': 'dao', 'data-tip': word('start') }, [word('useInvitation')]),
       el('p', { class: 'soft' }, [word('adultHint')]),
     ]),
+    reviewsOf('dao'),
   ]);
 
   // Some browsers leave most of a tall edition link behind the view switch after Tab.
@@ -337,6 +341,22 @@ function closeMint() {
   walletSection.hidden = true;
 }
 
+// A review is sent only after this visit's own answer to the birth-year question, and closing the form forgets the words.
+const reviewBox = el('div');
+const reviewBack = el('button', { type: 'button', class: 'btn clay', id: 'review-back', 'data-tip': word('edit') }, [word('edit')]);
+const reviewSection = el('section', { class: 'card book codes-form', id: 'review-write', hidden: '', 'aria-labelledby': 'review-title', ...language }, [
+  el('h2', { id: 'review-title' }, [word('reviewWrite')]), reviewBox, reviewBack,
+]);
+/** @type {AbortController | null} */
+let reviewing = null;
+function closeReview() {
+  reviewing?.abort();
+  reviewing = null;
+  reviewSection.hidden = true;
+  reviewBox.replaceChildren();
+}
+const adultHere = adultVisit(adultAnswer, () => {}, closeReview);
+
 function readCard() {
   const note = el('p', { id: 'read-status', class: 'soft', role: 'status' });
   /** @param {string} text @param {boolean} [bad] */
@@ -358,10 +378,11 @@ function readCard() {
   const fileNote = el('p', { class: 'reader-file-note', role: 'status' });
   const download = el('button', { id: 'read-download', class: 'btn primary', type: 'button', 'data-tip': word('reading') }, [word('download')]);
   const mint = el('button', { id: 'read-mint', class: 'btn', type: 'button', 'data-tip': word('adultHint') }, [word('mint')]);
+  const review = el('button', { id: 'read-review', class: 'btn', type: 'button', 'data-tip': plain(handbookText('book.review')) }, [word('reviewWrite')]);
   const reset = el('button', { class: 'reader-reset', type: 'button', id: 'read-reset', 'data-tip': word('change') }, [word('reset')]);
   const label = el('h3', { id: 'reader-title', dir: 'auto', tabindex: '-1' });
   const actions = el('div', { class: 'reader-open', id: 'reader-actions', hidden: '' }, [
-    label, languageField, fileNote, el('div', { class: 'actions' }, [download, mint]), reset,
+    label, languageField, fileNote, el('div', { class: 'actions' }, [download, mint, review]), reset,
   ]);
   const prompt = el('h2', { id: 'read-title' }, [word('lead')]);
   const enterInvitation = el('button', { type: 'button', class: 'reader-reset', id: 'reader-invitation' }, [word('useInvitation')]);
@@ -384,7 +405,7 @@ function readCard() {
     pending = request;
     code.readOnly = !!request;
     pick.disabled = adult.disabled = fileLanguage.disabled = !!request;
-    for (const action of [go, download, mint]) {
+    for (const action of [go, download, mint, review]) {
       if (request) action.setAttribute('aria-disabled', 'true');
       else action.removeAttribute('aria-disabled');
     }
@@ -399,6 +420,7 @@ function readCard() {
     pending?.abort();
     busy(null);
     closeMint();
+    closeReview();
     unlocked = null;
     blobs.forEach(revoke);
     code.value = '';
@@ -473,8 +495,22 @@ function readCard() {
   }
   reset.addEventListener('click', () => choose('', true));
   back.addEventListener('click', () => { closeMint(); label.focus(); });
+  reviewBack.addEventListener('click', () => { closeReview(); label.focus(); });
+  review.addEventListener('click', () => {
+    if (pending || !unlocked || !adultHere()) return;
+    closeMint();
+    if (!reviewing) {
+      reviewing = new AbortController();
+      const { book, pass, readable } = unlocked;
+      reviewBox.replaceChildren(reviewForm({ book, pass, title: label.textContent || '', locale: readable ? fileLanguage.value : language.lang }, reviewing.signal));
+    }
+    reviewSection.hidden = false;
+    $('review-book').focus({ preventScroll: true });
+    scrollReader(reviewSection);
+  });
   mint.addEventListener('click', () => {
     if (pending || !unlocked?.mintable) return;
+    closeReview();
     walletSection.hidden = false;
     (walletVisit() ? $('nft-book') : confirmAge).focus();
     scrollReader(walletSection);
@@ -530,6 +566,8 @@ function readCard() {
       $('read-action').querySelector('a')?.replaceChildren(word('change'));
       download.hidden = !unlocked.readable;
       mint.hidden = !unlocked.mintable;
+      // The server takes no review of a title that has nothing to read yet (reviewable in server/book-reviews.js).
+      review.hidden = !(unlocked.readable || book.sha256 || book.read || book.key === 'dao');
       const offered = Array.isArray(data.languages) ? data.languages.filter(readerLocale) : [];
       const files = ['en', ...readerLocales.filter(code => code !== 'en' && offered.includes(code))];
       fileLanguage.replaceChildren(...files.map(code => el('option', { value: code, lang: code }, [LANGUAGES[code]])));
@@ -589,7 +627,7 @@ function scrollReader(target) {
 }
 $('book-counter').append(readCard());
 $('read-action').hidden = false;
-$('book-counter').append(walletSection);
+$('book-counter').append(walletSection, reviewSection);
 
 
 for (const l of PRINT_LEVELS) $('level-list').append(el('li', {}, [el('b', {}, [l.name]), ` ${priceText(l)}`]));

@@ -8,6 +8,9 @@ import { createServer } from '../server/server.js';
 import { createSqliteStore } from '../server/storage/sqlite.js';
 import { newPass, passHash } from '../server/book-nfts.js';
 import { PIP_PUZZLE } from '../server/book-shelf.js';
+import { reviewErased, REVIEW_WAITS } from '../public/office-view.js';
+import * as page from '../public/book-reviews.js';
+import { word } from '../public/book-quiz.js';
 import { cleanReview, REVIEW_WORDS, WAITING_DAYS, WAITING_MOST } from '../server/book-reviews.js';
 
 function ethWallet() {
@@ -124,4 +127,26 @@ test('only so many reviews wait at once, and one that waited too long is erased 
     assert.deepEqual(office.reviews.counts(), { waiting: 0, shown: 1 }, 'a shown review stays');
     assert.ok(office.reviews.add(review));
   } finally { office.close(); }
+});
+
+test('the pages know the server’s limits, and count letters as the server does', () => {
+  assert.equal(page.REVIEW_WORDS, REVIEW_WORDS);
+  assert.equal(REVIEW_WAITS, WAITING_DAYS);
+  assert.equal(reviewErased({ at: '2026-12-23T10:00:00.000Z', decidedAt: null }), '2027-03-23');
+  assert.equal(reviewErased({ at: '2026-12-23T10:00:00.000Z', decidedAt: '2026-12-25T10:00:00.000Z' }), '2027-03-25', 'a hidden one waits from the day it was hidden');
+  for (const words of ['  We read it\n twice.  ', 'ž'.repeat(REVIEW_WORDS), '👩 reads']) {
+    assert.equal(page.reviewLength(words), [.../** @type {{ words: string }} */ (cleanReview({ stars: 3, words })).words].length);
+  }
+});
+
+test('the bookshelf takes only a list of reviews, and every refusal says what to change', () => {
+  const review = { id: 'a', day: '2026-12-23', stars: 5, words: 'Good.', language: 'de' };
+  assert.deepEqual(page.shownReviews({ book: 'tayo', count: 1, average: 5, reviews: [review] }), { count: 1, average: 5, reviews: [review] });
+  assert.deepEqual(page.shownReviews({ count: 0, average: null, reviews: [] }), { count: 0, average: null, reviews: [] });
+  assert.deepEqual(page.shownReviews({ count: 2, average: 4, reviews: [{ ...review, stars: 9 }, { ...review, words: null }, null] }).reviews, []);
+  for (const bad of [null, {}, { count: '1', average: 5, reviews: [] }, { count: 1, average: null, reviews: [] }, { count: 1, average: 5 }]) assert.throws(() => page.shownReviews(bad));
+  for (const [status, reason, says] of /** @type {const} */ ([[400, 'stars', 'reviewPickStars'], [400, 'words', 'reviewEmpty'], [400, 'contact', 'reviewContact'],
+    [429, 'full', 'reviewFull'], [429, undefined, 'wait'], [403, 'adult-only', 'adult'], [404, 'missing', 'missing'], [502, undefined, 'reviewLost']])) {
+    assert.equal(page.reviewProblem(status, reason), word(says), String(reason));
+  }
 });

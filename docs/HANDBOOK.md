@@ -86,6 +86,7 @@ The game is for ages 18 and over.
 | 🙂 | **Who is playing?** | Every player on this device has a face: a person, a family animal, or a robot for an AI. Tap yours. |
 | 🧭 | **The crypto quiz** | Only Yes moves to the next question. Not sure shows help. You can skip the wallet and play. |
 | 📖 | **Reload editions** | Reload editions |
+| ⭐ | **Send review** | The owner reads each review before anyone else can see it. We keep nothing about who wrote it. One that waits 90 days is erased. |
 | 📖 | **Review DAO membership** | Joining publishes your wallet address, public key, display name and join date. |
 | 🔎 | **Check the public listing** | View membership without linking a wallet to this player. |
 | 🎭 | **Use my public nickname** | Joining publishes your wallet address, public key, display name and join date. |

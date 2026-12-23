@@ -186,3 +186,20 @@ body[data-place] .office-head:has(.pl-land) .office-purse { display: block; marg
 body[data-place] #office .office-entry { grid-template-columns: minmax(0, 1fr); }
 body[data-place] #office .office-signin { width: 100%; max-width: 40rem; margin-inline: auto; box-sizing: border-box; }
 @media (min-width: 900px) { body[data-place] #office .office-head .soft { max-width: 46ch; margin-inline: auto; text-align: center; } }
+
+/* Reviews of the books: each on its own slip, the words first. */
+#reviews h3 { margin: 0; }
+.review-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 14px; align-items: start; }
+.review-card { display: grid; gap: 10px; min-width: 0; padding: 16px; border: 2px solid var(--edge); border-radius: 16px; background: var(--paper, #fff); overflow-wrap: anywhere; }
+.review-card :is(h4, p) { margin: 0; }
+.review-card h4 { font-family: var(--title, 'Fredoka', Nunito, sans-serif); font-size: 1.15em; }
+.review-card .review-words { padding-inline-start: 12px; border-inline-start: 4px solid var(--gold); }
+.review-card .office-row > p { flex-basis: 100%; font-weight: 700; }
+.review-card .office-note:empty { display: none; }
+#reviews .btn { min-height: 48px; }
+.review-shown summary { min-height: 48px; padding-block: 10px; cursor: pointer; font-weight: 800; }
+.review-shown[open] summary { margin-bottom: 8px; }
+.review-stars { display: inline-flex; gap: 5px; color: var(--line); }
+.review-stars .lit { color: var(--gold); }
+.review-stars svg { display: block; width: 22px; height: 22px; fill: currentColor; }
+@media (forced-colors: active) { .review-stars { color: GrayText; } .review-stars .lit { color: Highlight; } }

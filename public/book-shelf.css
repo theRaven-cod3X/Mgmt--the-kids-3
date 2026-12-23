@@ -192,3 +192,36 @@ body[data-page="game-books"][data-place] .codes-links { border: 0; }
 }
 #books .codes-head:has(.pl-land) { display: block; }
 #books .codes-head:has(.pl-land) h1 { text-align: center; }
+
+/* Reviews: the form under an opened book, and the shown ones at the foot of each book's card (book-reviews.js). */
+#books .review-stars, #books .review-pick { --star-off: var(--pl-rule, #8b7fa8); --star-on: var(--pl-here, #c98a10); color: var(--star-off); }
+#books .review-stars { display: inline-flex; gap: 5px; vertical-align: middle; }
+#books :is(.review-stars, .review-pick) .lit { color: var(--star-on); }
+#books :is(.review-stars, .review-pick) svg { display: block; fill: currentColor; }
+#books .review-stars svg { width: 18px; height: 18px; }
+#books .review-form { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+#books .review-form label { font-weight: 800; }
+#books .review-pick { border: 0; margin: 0; padding: 0; min-width: 0; }
+#books .review-pick legend { font-weight: 800; padding: 0; margin-bottom: 6px; color: var(--pl-word, inherit); }
+#books .review-pick-row { display: grid; grid-template-columns: repeat(5, minmax(0, 56px)); }
+#books .review-pick label { display: grid; place-items: center; height: 52px; margin: 0; cursor: pointer; position: relative; }
+#books .review-pick svg { width: 33px; height: 33px; }
+#books .review-form { margin-block-start: 14px; }
+#books .review-pick label:has(:focus-visible) { outline: 3px solid var(--sea); outline-offset: -2px; }
+#books #review-words { width: 100%; box-sizing: border-box; min-height: 8.5em; padding: 12px; resize: vertical; font: inherit; font-size: max(1rem, 16px); line-height: 1.45; border: 1px solid var(--pl-rule); background: var(--pl-well); color: var(--pl-word); }
+#books #review-words:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
+#books .review-count { font-variant-numeric: tabular-nums; margin: 0; }
+#books #review-language { width: 100%; max-width: 24rem; min-height: 48px; }
+#books .review-form .reader-clue { margin: 4px 0; }
+#books #review-status:empty { display: none; }
+#books :is(#review-book, #review-thanks):focus { outline: none; }
+#books .review-thanks { font-size: 1.15em; font-weight: 800; }
+#books #review-write { scroll-margin-block: 18px 98px; }
+#books .reviews { border-block-start: 2px solid var(--line); }
+#books .reviews summary { min-height: 48px; padding-block: 12px; cursor: pointer; font-weight: 800; color: var(--sea); }
+#books .review-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+#books .review-list li { padding-inline-start: 12px; border-inline-start: 4px solid var(--pl-rule, var(--line)); }
+#books .review-average { margin: 0 0 14px; display: flex; align-items: center; gap: 10px; }
+#books .review-average svg { width: 26px; height: 26px; }
+#books .review-from { font-size: .92em; }
+@media (forced-colors: active) { #books :is(.review-stars, .review-pick) { color: GrayText; } #books :is(.review-stars, .review-pick) .lit { color: Highlight; } }
