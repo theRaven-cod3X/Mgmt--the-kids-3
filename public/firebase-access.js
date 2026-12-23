@@ -2,7 +2,7 @@
 // Standalone deletion never returns a proof to an opener. Both paths need a fresh adult choice.
 const eraseOnly = location.hash === '#delete' || location.hash === '#delete-large';
 const project = 'pip-the-bot-dbd88';
-const sdk = 'https://www.gstatic.com/firebasejs/12.6.0/';
+const sdk = 'https://www.gstatic.com/firebasejs/13.5.1/'; // the same version as SDK_VERSION in server/firebase-access.js (a test checks)
 /** @type {Window | null} */
 const game = window.opener;
 const controls = /** @type {HTMLFieldSetElement} */ (document.getElementById('controls'));
