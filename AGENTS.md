@@ -30,7 +30,7 @@ before changing the existing project. Keep the youth sites account-free and offl
 - Track people: no fingerprinting, analytics, tracking cookies or access logs; no real-name fields. Only the optional 18+ Firebase sign-in window may ask for an e-mail address. Never store it in game records or logs.
 - Send anything from the kids' or teenagers' pages, ask them for money or details, or link them to the adults' game.
 - Use the words Olympic, Olympiad, torch, flame or rings.
-- Add runtime npm dependencies or a build step.
+- Add runtime npm dependencies or a build step outside `apps/web`. The SvelteKit build lives there with its own packages (owner, 23 Dec 2026; see `apps/web/README.md`); `server/` and the plain pages stay dependency-free.
 
 ## Commits
 Author `Claude <noreply@anthropic.com>` for Claude; other agents use their own bot identity, never a person's. Commit with `TZ=UTC`. End

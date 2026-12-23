@@ -1,0 +1,32 @@
+msgid ""
+msgstr ""
+"Source-Language: en\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2\n"
+"X-Plurals-Order: one, other\n"
+
+#: src/routes/+page.svelte
+#: src/routes/[lang]/+page.svelte
+#: src/routes/[lang]/+page.svelte
+msgid "Pip the Bot"
+msgstr "Pip der Bot"
+
+#. 0: generation; 1: alive
+#: src/routes/[lang]/+page.svelte
+msgid "Generation {0}: {1} cells alive."
+msgstr "Generation {0}: {1} lebende Zellen."
+
+#: src/routes/[lang]/+page.svelte
+msgid "Next"
+msgstr "Weiter"
+
+#: src/routes/[lang]/+page.svelte
+msgid "Language"
+msgstr "Sprache"
+
+#: src/routes/[lang]/+page.svelte
+msgid "There is always a next generation."
+msgstr "Es gibt immer eine nächste Generation."
