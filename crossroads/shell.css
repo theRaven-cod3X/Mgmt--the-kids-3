@@ -887,13 +887,23 @@ body.rv.rv.vn-mars-home:has(:is(#doorstep, #workshop):not([hidden])) .vn-top .vn
 /* Kids and teenagers never see a shared page's parts about the DAO, NFTs or the dukát (shell.js showView). */
 body.vn-no-grown [data-grown] { display: none !important; }
 
-/* The foot of a page on a wide screen: the credits stand at the end of the line, as on the garden's and the shop's pages. */
-@media (min-width: 700px) {
-  body.rv.rv .j-foot { grid-template-columns: auto minmax(0, 1fr) auto; }
-  body.rv.rv .j-foot .vn-credits-open { grid-column: 3; grid-row: 1 / span 3; align-self: center; }
-}
 /* Seven places in the bar of the adults' bookshop leave the whole name its room. */
 @media (min-width: 1180px) and (max-width: 1399px) {
   body.rv.rv:not(.vn-larger) .vn-stopbar:has(> :nth-child(7)) :is(a, button) { padding-inline: 7px; gap: 6px; }
   body.rv.rv:not(.vn-larger) .vn-bar:has(.vn-stopbar > :nth-child(7)) .vn-brand { flex-shrink: 0; }
 }
+
+/* The credits and the opening keep their night sky; their windows and buttons are cut in the same steps as the pages. */
+body.rv.rv :is(.vn-credits button, .vn-intro-skip) { min-height: 50px; border: 0; border-radius: 0; clip-path: var(--pl-steps); }
+body.rv.rv :is(.vn-credits button, .vn-intro-skip):hover { box-shadow: none; filter: brightness(1.12); }
+body.rv.rv :is(.vn-credits button, .vn-intro-skip):focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+body.rv.rv .vn-credits { border: 0; border-radius: 0; box-shadow: none; }
+@media (min-width: 721px) and (min-height: 481px) { body.rv.rv .vn-credits { clip-path: var(--pl-steps); } }
+body.rv.rv :is(.vn-roll-window, .vn-roll-heroes) { border-radius: 0; }
+body.rv.rv .vn-roll-heroes { border: 0; clip-path: var(--pl-steps); }
+body.rv.rv .vn-roll-heroes:focus-visible { outline-offset: -6px; }
+/* Capitals in the title letters are hard to read at this size: the roles are in the letters of the text. */
+body.rv.rv .vn-roll .vn-roll-role { font-family: Nunito, ui-rounded, system-ui, sans-serif; font-weight: 800; }
+body.rv.rv .vn-roll-big { font-family: 'Berkshire Swash', Nunito, ui-rounded, system-ui, sans-serif; font-weight: 400; }
+body.rv.rv .vn-roll-big:is(:lang(ar), :lang(bn), :lang(el), :lang(fa), :lang(he), :lang(hi), :lang(ja), :lang(ko), :lang(ro), :lang(ru), :lang(th), :lang(uk), :lang(ur), :lang(vi), :lang(zh)) { font-family: Nunito, ui-rounded, system-ui, sans-serif; font-weight: 800; }
+@media (forced-colors: active) { body.rv.rv :is(.vn-credits button, .vn-intro-skip) { border: 2px solid ButtonText; clip-path: none; } }

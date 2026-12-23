@@ -94,6 +94,7 @@ body.vn-cream .j-talk a + a { background: #F4E7D7; border-color: #1C5BE3; }
 body.vn-cream .j-talk small { color: #35173F; }
 body.vn-cream .j-talk a:hover, body.vn-cream .j-shortcuts a:hover, body.vn-cream .st-return:hover { border-color: #DDB78D; }
 body.vn-cream .j-talk a:focus-visible, body.vn-cream .j-shortcuts a:focus-visible, body.vn-cream .st-return:focus-visible, body.vn-cream .station-card summary:focus-visible { outline: 3px solid #DDB78D; }
+body.vn-cream.rv.rv.vn-cream[data-page="roadmap"] .z-game .z-error { color: #BE8190; }
 
 /* from music.css */
 body.vn-cream.music main :is(button, a, select, summary):focus-visible, body.vn-cream .music main :is(button, a, select, summary):focus-visible { outline: 3px solid #DDB78D; }
@@ -153,6 +154,8 @@ body.vn-cream .m-recent-card { border: 2px solid #DDB78D; }
 body.vn-cream .m-tap .m-actions button:not(#tap-start) { border-color: #E39B1C; }
 body.vn-cream .m-tap .m-actions button:not(#tap-start)[aria-pressed="true"] { background: #E39B1C; border-color: #FFA900; color: #1E2344; }
 body.vn-cream.rv.rv[data-page="music"] .m-grid span.on { background: #FF5F7E; }
+body.vn-cream.rv.rv[data-page="music"] .m-actions button.busy { background: #A8324A; color: #35173F; }
+body.vn-cream.rv.rv[data-page="music"] .m-tap-heart:not(.glow) { color: color-mix(in srgb, #9C0421 45%, var(--pl-well)); }
 
 /* from heroes.css */
 body.vn-cream.heroes main a:focus-visible, body.vn-cream .heroes main a:focus-visible { outline: 3px solid #DDB78D; }
@@ -195,9 +198,9 @@ body.vn-cream .family-game::before { background: radial-gradient(1.45px 1.45px a
 body.vn-cream .family-game :focus-visible { outline: 3px solid #DDB78D; }
 body.vn-cream .family-title h1 span { color: #1E2344; border: 2px solid #DDB78D; box-shadow: 0 3px #E0A357; }
 body.vn-cream .family-game #switch-group { color: #8A5000; border-color: #DDB78D; }
-body.vn-cream .member.sun { --tone: #FFDA67; }
-body.vn-cream .member.moon { --tone: #35173F; }
-body.vn-cream .member.little { --tone: #8CEFDA; }
+body.vn-cream .member.sun { --seat-card: #FFDA67; }
+body.vn-cream .member.moon { --seat-card: #D5C6FF; }
+body.vn-cream .member.little { --seat-card: #8CEFDA; }
 body.vn-cream .member svg { filter: drop-shadow(0 5px 0 #FFF6E699); }
 body.vn-cream .member b { color: #35173F; }
 body.vn-cream .gift { filter: drop-shadow(0 3px 0 #FBF8F4E6); }
@@ -207,9 +210,9 @@ body.vn-cream .share-heart { border: 3px solid #DDB78D; background: #FBF6EA; box
 body.vn-cream .share-heart :focus-visible { outline-color: #1F31A8; }
 body.vn-cream .family-game .choice button { color: #313761; border-color: #DDB78D; background: #FFFEFA; }
 body.vn-cream .family-game .choice [aria-pressed=true] { border-color: #DDB78D; color: #191E42; box-shadow: 0 2px #35173FE6; }
-body.vn-cream .choice [data-seat="0"] { --tone: #FFDA67; }
-body.vn-cream .choice [data-seat="1"] { --tone: #35173F; }
-body.vn-cream .choice [data-seat="2"] { --tone: #8CEFDA; }
+body.vn-cream .choice [data-seat="0"] { --seat-card: #FFDA67; }
+body.vn-cream .choice [data-seat="1"] { --seat-card: #D5C6FF; }
+body.vn-cream .choice [data-seat="2"] { --seat-card: #8CEFDA; }
 body.vn-cream #give-heart { background: #F4E7D7; color: #35173F; border: 2px solid #DDB78D; box-shadow: 0 3px #35173FE6; }
 body.vn-cream .gift-note { color: #999BAC; }
 body.vn-cream .family-log details { border: 2px solid #DDB78D; background: #FFFCF4; }

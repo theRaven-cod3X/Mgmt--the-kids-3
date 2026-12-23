@@ -287,7 +287,23 @@ body.rv.rv .j-help-ways .pip-help-way { border: 1px solid var(--rv-line); border
 body.rv.rv .j-help-ways .pip-help-way .pip-help-words span { color: var(--rv-muted); }
 body.rv.rv .j-foot { border-top-color: var(--rv-line); }
 body.rv.rv main .j-part { font-size: clamp(1.7rem, 3vw, 2.4rem); }
-body.rv.rv .j-foot :is(p, .vn-credits-open) { grid-column: 2; }
+/* The foot reads in rows, as on the garden's page: the wolf, the sign and the credits, then the links, then the quiet words. */
+body.rv.rv .j-foot { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+body.rv.rv .j-foot .wolf { width: 44px; height: 44px; }
+body.rv.rv .j-foot > p { order: 4; flex: 1 0 100%; }
+body.rv.rv .j-foot > p:first-of-type:not(:has(.sign)) { order: 1; flex: 1 1 0; }
+body.rv.rv .j-foot > p:has(.sign) { display: contents; }
+body.rv.rv .j-foot .sign { order: 1; flex: 1 1 auto; }
+body.rv.rv .j-foot .vn-credits-open { order: 2; margin-inline-start: auto; }
+body.rv.rv .j-foot > p > a { order: 3; margin-inline-end: 6px; }
+body.rv.rv .j-foot:has(.sign ~ a)::before { content: ""; order: 3; flex: 0 0 100%; }
+body.rv.rv .j-foot .m-back { padding-inline: 0; }
+@media (max-width: 360px) {
+  body.rv.rv .j-foot { column-gap: 8px; }
+  body.rv.rv .j-foot .wolf { width: 36px; height: 36px; }
+  body.rv.rv .j-foot .vn-credits-open { padding-inline: 10px; }
+  .next-animal { width: 52px; height: 52px; font-size: 28px; }
+}
 body.rv.rv .station:is(.is-verified, .is-in-progress) .ring { fill: var(--rv-raise); }
 body.rv.rv .j-shortcuts a, body.rv.rv .st-return { border-width: 1px; border-color: var(--rv-line); }
 
@@ -306,3 +322,25 @@ body.rv.rv[data-page="roadmap"] .j-shortcuts a:focus-visible { outline-offset: -
 body.rv.rv[data-place] .station-card.is-in-progress { box-shadow: inset 5px 0 0 var(--pl-here); }
 body.rv.rv[data-place] .j-maptitle { font: 400 1.9rem/1.1 'Berkshire Swash', Nunito, sans-serif; }
 body.rv.rv[data-place] .j-maptitle span { font: 700 .95rem/1.4 Nunito, sans-serif; }
+
+/* The help cards stand three in a row where there is room, so no card is left alone. */
+@media (min-width: 900px) { .j-help-ways { max-width: none; } .j-help-ways .pip-help-way-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+body.rv.rv .j-help-ways .pip-help-group-title { font-family: Nunito, ui-rounded, system-ui, sans-serif; font-weight: 800; }
+@media (max-width: 599px) { .next-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .next-choice { flex-direction: column; justify-content: center; gap: 2px; padding: 10px 4px; overflow-wrap: anywhere; } }
+
+/* Pip's animal window is a screen of this page: its ground, its stepped pieces and its look by day, night and Christmas. */
+body.rv.rv[data-page="roadmap"] .z-game { --z-moon: var(--pl-hue); --z-ink: var(--pl-word); --z-quiet: var(--pl-quiet); --z-mint: var(--pl-hue); --z-line: var(--pl-rule); border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-ground); box-shadow: none; }
+body.rv.rv.vn-cream[data-page="roadmap"] .z-game { color-scheme: light; }
+@media (max-width: 720px), (max-height: 480px) { body.rv.rv[data-page="roadmap"] .z-game { clip-path: none; } }
+body.rv.rv[data-page="roadmap"] .z-game .z-title { font: 400 clamp(1.7rem, 6vw, 2.2rem)/1.1 'Berkshire Swash', Nunito, ui-rounded, system-ui, sans-serif; color: var(--pl-word); }
+body.rv.rv[data-page="roadmap"] .z-game .z-title:is(:lang(ar), :lang(bn), :lang(el), :lang(fa), :lang(he), :lang(hi), :lang(ja), :lang(ko), :lang(ro), :lang(ru), :lang(th), :lang(uk), :lang(ur), :lang(vi), :lang(zh)) { font-family: Nunito, ui-rounded, system-ui, sans-serif; font-weight: 800; }
+body.rv.rv[data-page="roadmap"] .z-game :is(button, input, select) { min-height: 50px; border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); }
+body.rv.rv[data-page="roadmap"] .z-game input::placeholder { color: var(--pl-quiet); }
+body.rv.rv[data-page="roadmap"] .z-game button:hover { background: color-mix(in srgb, var(--pl-raise) 82%, var(--pl-hue)); filter: none; }
+body.rv.rv[data-page="roadmap"] .z-game :is(button, input, select):focus-visible { outline: 3px solid currentColor; outline-offset: -6px; box-shadow: none; }
+body.rv.rv[data-page="roadmap"] .z-game .z-primary { background: var(--pl-go); color: var(--pl-deep); box-shadow: inset 0 -5px 0 var(--pl-go-edge); }
+body.rv.rv[data-page="roadmap"] .z-game .z-primary:hover { background: var(--pl-go-lit); }
+body.rv.rv[data-page="roadmap"] .z-game :is(.z-random, .z-restart):not(:hover) { background: none; }
+body.rv.rv[data-page="roadmap"] .z-game .z-worn { color: var(--pl-hue); }
+body.rv.rv.vn-cream[data-page="roadmap"] .z-game .z-error { color: #9C2340; }
+@media (forced-colors: active) { body.rv.rv[data-page="roadmap"] .z-game :is(button, input, select) { border: 2px solid ButtonText; clip-path: none; } }

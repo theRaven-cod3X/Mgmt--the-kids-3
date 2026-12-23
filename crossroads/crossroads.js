@@ -274,6 +274,8 @@ function waitOn(/** @type {Event | undefined} */ change=undefined) {
   if(a instanceof HTMLElement) a.focus();
   else if (!build) ask.focus();
   else if (change) $('plan').focus();
+  // #build is also the id of the row of parts, so the browser scrolls down to it and hides the rocket and its question.
+  if (build && location.hash) requestAnimationFrame(() => scrollTo({top:0,behavior:'instant'}));
 }
 addEventListener('hashchange', waitOn);
 waitOn();

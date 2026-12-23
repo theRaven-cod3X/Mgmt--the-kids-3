@@ -1028,3 +1028,28 @@ body.rv.rv[data-place][data-page="talk"] .talk-room .says { text-align: start; m
 }
 /* By day the shop's four signs are deep colours, so what is drawn on them is light. */
 body.rv.rv.vn-cream[data-page="shop"] .activity-icon { color: var(--pl-ground); }
+
+/* The last round corners and borrowed colours: drawing tiles, the chosen puzzle, the little map and the postcard. */
+body.rv.rv[data-place] .toy-guide { box-shadow: none; }
+body.rv.rv[data-place] .toy-desk .piece-tray canvas { background: var(--pl-well); }
+/* The shapes are drawn in pale squares, so by day their tiles take the place's deep colour. */
+body.rv.rv.vn-cream[data-place] .toy-desk .piece-tray canvas { background: var(--pl-hue); }
+body.rv.rv[data-place] .play-page .btn.shape svg { border-radius: 0; clip-path: var(--pl-steps); --pl-step: 2px; background: var(--pl-well); fill: var(--pl-hue); }
+body.rv.rv[data-place] :is(#station-now, #station-now:hover) { background: var(--pl-well); color: var(--pl-word); }
+body.rv.rv[data-place] #station-now .station-back { color: var(--pl-hue); }
+body.rv.rv[data-place] #goal-title { font-family: Nunito, ui-rounded, system-ui, sans-serif; font-weight: 800; }
+body.rv.rv[data-place] .turn-18 { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-well); }
+body.rv.rv[data-page="workshop"] #board-map { border-radius: 0; }
+body.rv.rv[data-page="workshop"] .board-window.zoomed { border: 0; border-radius: 0; background: var(--pl-well); }
+body.rv.rv[data-place] .yg-words strong { font-family: Nunito, ui-rounded, system-ui, sans-serif; font-weight: 800; }
+body.rv.rv[data-place] .postcard-place { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); }
+body.rv.rv[data-place] .postcard-place canvas { border-radius: 0; }
+body.rv.rv[data-place] .idea-kinds + .season { margin-top: 14px; }
+body.rv.rv .book-sheet .book-shut { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--rv-raise); }
+body.rv.rv .book-sheet .book-shut:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+@media (min-width: 900px) {
+  body.rv.rv[data-page="workshop"] .toy-stops { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.rv.rv[data-page="workshop"] .toy-stop { padding-inline: 8px; }
+  body.rv.rv[data-page="workshop"] .toy-stop:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  body.rv.rv[data-place] .toy-guide .lead { margin-inline: 0; text-align: start; }
+}
