@@ -60,6 +60,8 @@ async function check(browser) {
           return route.fulfill({ json: { ...remote, end: '0'.repeat(1024) } });
         }
         if (['/api/mosaics', '/api/leaderboard', '/api/world'].includes(path)) return route.abort();
+        // The page asks for one picture to learn whether this server knows addresses with a language (public/flags.js).
+        if (/^\/[a-z]{2}\/wolf\.svg$/.test(path)) return route.fulfill({ status: 404, body: '' });
         const file = resolve(assets, '.' + (path === '/' ? '/index.html' : path));
         if (file.startsWith(assets + sep) && existsSync(file)) return route.fulfill({ path: file });
       }
