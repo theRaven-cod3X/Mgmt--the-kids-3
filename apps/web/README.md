@@ -14,6 +14,7 @@ by the game server until a screen has moved and the owner says so.
 | `npm run preview` | Serves `build/` on http://localhost:4173 |
 | `npm run check` | Type check of every component (0 errors expected) |
 | `npm run words` | Collects the words from the components into `src/locales/*.po` |
+| `npm run words:carry` | Fills in translations the game already has, from `public/i18n.js` |
 | `npm run words:check` | Fails when a translation file is broken |
 
 Node 22.13 or newer. The build needs no settings and no secrets.
@@ -27,11 +28,14 @@ fragment that is not on the page.
 ## Translations (wuchale)
 
 Write the words in English straight in the component. `npm run words` puts each new sentence into
-`src/locales/<language>.po`; fill in `msgstr` there. Nothing is sent to a translation service
-(`ai: null` in `wuchale.config.js`). To add a language: add its code to `locales` in
-`wuchale.config.js` and its own name to `src/lib/i18n/languages.ts`, run `npm run words`, translate.
-The four here (en, cs, sk, de) prove the path; the game's other languages come over from
-`public/i18n.js` and `scripts/page-words/` in step 2 below.
+`src/locales/<language>.po`. Then `npm run words:carry` fills in every sentence the game already says,
+from `public/i18n.js`, in all languages; what it reports as waiting is translated by hand in the
+`.po` files. Nothing is sent to a translation service (`ai: null` in `wuchale.config.js`).
+
+The build speaks the game's 35 languages. Their names and the right-to-left ones (Arabic, Hebrew,
+Persian, Urdu) come from `LANGUAGES` and `RTL_LANGUAGES` in `public/config.js`. To add a language: add
+it there and to `locales` in `wuchale.config.js`, then run the two commands. The four animal
+languages are not in the new build yet.
 
 ## Layout
 
@@ -40,18 +44,20 @@ apps/web/src/
   routes/            addresses: +page.svelte is the door, [lang]/ holds every screen
   lib/ui/            the app's own components, built on Bits UI (Action = the one button)
   lib/i18n/          the list of languages, their direction and addresses
-  lib/game/          the game's rules, taken from the file the server also uses
+  lib/game/          the game's rules and lists, taken from the files the server also uses
   locales/           *.po translations and the loaders wuchale writes
   hooks.server.ts    renders each page in its language while the site is built
+apps/web/scripts/    carry-words.mjs, behind `npm run words:carry`
 ```
 
 ## Where this is going
 
 Each step is its own draft and can be done without the others, except where it says so.
 
-1. **Done here:** the build itself, with one proof page in four languages.
-2. **All languages:** a script turns `public/i18n.js` and `scripts/page-words/` into `.po` files, so
-   no translation is lost.
+1. **Done:** the build itself, with one proof page.
+2. **Done:** all 35 languages, and `npm run words:carry`, which brings a sentence's translations over
+   from `public/i18n.js` the moment a screen here says it. The words of the plain pages in
+   `scripts/page-words/` come over with their pages in step 5.
 3. **`packages/core`:** the code both sides share (`life.js`, `traits.js`, `config.js`, `bech32.js`
    and the like) moves out of `public/` into one package with no dependencies. The server and the
    screens import it from there.

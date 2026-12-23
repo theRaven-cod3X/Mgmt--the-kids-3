@@ -14,7 +14,8 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"words": "wuchale --clean",
-		"words:check": "wuchale check"
+		"words:check": "wuchale check",
+		"words:carry": "node scripts/carry-words.mjs"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-static": "^4.0.2",

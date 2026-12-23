@@ -1,3 +1,3 @@
-/** @typedef {('en'|'cs'|'sk'|'de')} Locale */
+/** @typedef {('en'|'de'|'nl'|'da'|'sv'|'cs'|'sk'|'pl'|'uk'|'ru'|'es'|'fr'|'it'|'pt'|'zh'|'ja'|'ar'|'he'|'vi'|'id'|'tr'|'el'|'ro'|'hu'|'fi'|'ko'|'hi'|'bn'|'sw'|'no'|'tl'|'th'|'fa'|'ur'|'ms')} Locale */
 /** @type {[Locale, ...Locale[]]} */
-export const locales = ['en','cs','sk','de']
+export const locales = ['en','de','nl','da','sv','cs','sk','pl','uk','ru','es','fr','it','pt','zh','ja','ar','he','vi','id','tr','el','ro','hu','fi','ko','hi','bn','sw','no','tl','th','fa','ur','ms']

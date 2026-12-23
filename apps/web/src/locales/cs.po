@@ -10,30 +10,23 @@ msgstr ""
 
 #: src/routes/+page.svelte
 #: src/routes/[lang]/+page.svelte
-msgid "PIP the Bot"
-msgstr "PIP the Bot"
+#: src/routes/[lang]/+page.svelte
+msgid "Pip the Bot"
+msgstr "Pip Bot"
+
+#. 0: generation; 1: alive
+#: src/routes/[lang]/+page.svelte
+msgid "Generation {0}: {1} cells alive."
+msgstr "Generace {0}, živé buňky: {1}."
 
 #: src/routes/[lang]/+page.svelte
-msgid "A small world"
-msgstr "Malý svět"
-
-#: src/routes/[lang]/+page.svelte
-msgid "Next generation"
-msgstr "Další generace"
+msgid "Next"
+msgstr "Další"
 
 #: src/routes/[lang]/+page.svelte
 msgid "Language"
 msgstr "Jazyk"
 
 #: src/routes/[lang]/+page.svelte
-msgid "The new build works"
-msgstr "Nové sestavení funguje"
-
-#: src/routes/[lang]/+page.svelte
-msgid "This page is made with SvelteKit, and its words come from the translation files."
-msgstr "Tato stránka je vytvořena ve SvelteKitu a její slova pocházejí z překladových souborů."
-
-#. 0: generation; 1: alive
-#: src/routes/[lang]/+page.svelte
-msgid "Generation {0}. Squares alive: {1}"
-msgstr "Generace {0}. Živých čtverečků: {1}"
+msgid "There is always a next generation."
+msgstr "Vždycky přijde další generace."

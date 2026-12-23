@@ -10,30 +10,23 @@ msgstr ""
 
 #: src/routes/+page.svelte
 #: src/routes/[lang]/+page.svelte
-msgid "PIP the Bot"
-msgstr "PIP the Bot"
+#: src/routes/[lang]/+page.svelte
+msgid "Pip the Bot"
+msgstr "Pip der Bot"
+
+#. 0: generation; 1: alive
+#: src/routes/[lang]/+page.svelte
+msgid "Generation {0}: {1} cells alive."
+msgstr "Generation {0}: {1} lebende Zellen."
 
 #: src/routes/[lang]/+page.svelte
-msgid "A small world"
-msgstr "Eine kleine Welt"
-
-#: src/routes/[lang]/+page.svelte
-msgid "Next generation"
-msgstr "Nächste Generation"
+msgid "Next"
+msgstr "Weiter"
 
 #: src/routes/[lang]/+page.svelte
 msgid "Language"
 msgstr "Sprache"
 
 #: src/routes/[lang]/+page.svelte
-msgid "The new build works"
-msgstr "Der neue Build funktioniert"
-
-#: src/routes/[lang]/+page.svelte
-msgid "This page is made with SvelteKit, and its words come from the translation files."
-msgstr "Diese Seite ist mit SvelteKit gebaut, und ihre Wörter kommen aus den Übersetzungsdateien."
-
-#. 0: generation; 1: alive
-#: src/routes/[lang]/+page.svelte
-msgid "Generation {0}. Squares alive: {1}"
-msgstr "Generation {0}. Lebende Felder: {1}"
+msgid "There is always a next generation."
+msgstr "Es gibt immer eine nächste Generation."

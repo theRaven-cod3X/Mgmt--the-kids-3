@@ -1,8 +1,9 @@
 <script lang="ts">
 	// A first page that proves the parts work together: words in each language, Tailwind,
-	// Bits UI and the game's own rules. The real screens move here one at a time.
+	// Bits UI and the game's own rules. Its sentences are ones the game already says, so every
+	// translation comes over from public/i18n.js. The real screens move here one at a time.
 	import Action from '#lib/ui/Action.svelte';
-	import { LANGUAGE_NAMES, address, locales } from '#lib/i18n/languages.ts';
+	import { address, languageName, locales } from '#lib/i18n/languages.ts';
 	import { population, step } from '#lib/game/life.ts';
 	import type { PageProps } from './$types';
 
@@ -24,27 +25,26 @@
 	}
 </script>
 
-<svelte:head><title>PIP the Bot</title></svelte:head>
+<svelte:head><title>Pip the Bot</title></svelte:head>
 
 <main class="mx-auto flex min-h-dvh max-w-md flex-col gap-6 p-4">
-	<h1 class="text-2xl font-bold">The new build works</h1>
-	<p>This page is made with SvelteKit, and its words come from the translation files.</p>
+	<h1 class="text-2xl font-bold">Pip the Bot</h1>
+	<p>There is always a next generation.</p>
 
-	<section id="game" class="flex flex-col items-center gap-3" aria-labelledby="life">
-		<h2 id="life" class="text-lg font-semibold">A small world</h2>
-		<div class="grid grid-cols-5 gap-1" data-testid="board">
+	<section id="game" class="flex flex-col items-center gap-3">
+		<div class="grid grid-cols-5 gap-1" dir="ltr" data-testid="board">
 			{#each board as cell, i (i)}
 				<span class="size-8 rounded {cell ? 'bg-go' : 'bg-white/10'}"></span>
 			{/each}
 		</div>
-		<p aria-live="polite" data-testid="count">Generation {generation}. Squares alive: {alive}</p>
-		<Action kind="go" onclick={next}>Next generation</Action>
+		<p aria-live="polite" data-testid="count">Generation {generation}: {alive} cells alive.</p>
+		<Action kind="go" onclick={next}>Next</Action>
 	</section>
 
 	<nav class="flex flex-wrap gap-2" aria-label="Language">
 		{#each locales as locale (locale)}
 			<Action href={address(locale, 'game')} current={locale === data.locale}>
-				<span lang={locale}>{LANGUAGE_NAMES[locale]}</span>
+				<span lang={locale}>{languageName(locale)}</span>
 			</Action>
 		{/each}
 	</nav>
