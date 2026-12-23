@@ -44,9 +44,10 @@ The private inventory preserves names for retrieval. Never copy the staging dire
 ## Pip's age books
 
 *Pip Dreams* (3 to 5), *Pip and the Weather Inside* (6 to 8), *Pip's Map of Brave* (9 to 12), *Still Dreaming* (13 to 17) and
-*Pip for Grown-ups* take one road: dreams, emotions, feelings, brave. The books for ages 3 to 8 have nothing about death, and the
-goodbye pages are in the grown-ups' book. Every book also carries Greek myth, the honest
-dog of the Cynics, the Stoic question of what is up to me, and one voice for each person. Their words are in [age-books/books.mjs](age-books/books.mjs), their drawings in `art.mjs`.
+*Pip for Grown-ups* have 40 pages each and take one road: dreams, emotions, feelings, brave. On it they tell who Pip is: home on Mars,
+the star from the family, the bumpy landing and Bonnie the poodle. The books for ages 3 to 8 have nothing about death, and the
+goodbye pages are in the grown-ups' book. Each of the four stages starts with a page
+that explains it, and every book keeps emotions (the body's quick answer) apart from feelings (what we notice and name afterwards). Their words are in [age-books/books.mjs](age-books/books.mjs), their drawings in `art.mjs`.
 Make the PDFs on a workstation with Playwright. The build stops when something does not fit on its page:
 
 ```sh

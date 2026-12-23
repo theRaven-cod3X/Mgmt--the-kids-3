@@ -7,11 +7,11 @@ const byId = (/** @type {string} */ id) => globalThis.document?.getElementById(i
 /** @typedef {{ link: HTMLAnchorElement, name: string, lang: string, dir: string }} Edition */
 /** @type {Record<string, { list: string, about: string }>} */
 const SHELF = {
-  dreams: { list: '#age-books li:nth-child(1) .book', about: 'A bridge to the moon, hops, stomps and one brave little step. Read it on a lap. 26 pages.' },
-  weather: { list: '#age-books li:nth-child(2) .book', about: 'The weather inside, four ways to cool down, and brave steps. 31 pages.' },
-  map: { list: '#age-books li:nth-child(3) .book', about: 'A map to write in: dreams, storms, a quiet lake and a ladder for fears. 33 pages.' },
-  still: { list: '#age-books li:nth-child(4) .book', about: 'Dreams, loud emotions, and fears that don’t get to drive. With numbers to call. 32 pages.' },
-  grown: { list: '#age-books li:nth-child(5) .book', about: 'How to read with a child, and gentle pages for a goodbye. 25 pages.' },
+  dreams: { list: '#age-books li:nth-child(1) .book', about: 'A bridge to the moon, hops, stomps and one brave little step. Read it on a lap. 40 pages.' },
+  weather: { list: '#age-books li:nth-child(2) .book', about: 'The weather inside, four ways to cool down, and brave steps. 40 pages.' },
+  map: { list: '#age-books li:nth-child(3) .book', about: 'A map to write in: dreams, storms, a quiet lake and a ladder for fears. 40 pages.' },
+  still: { list: '#age-books li:nth-child(4) .book', about: 'Dreams, loud emotions, and fears that don’t get to drive. With numbers to call. 40 pages.' },
+  grown: { list: '#age-books li:nth-child(5) .book', about: 'How to read with a child, and gentle pages for a goodbye. 40 pages.' },
   little: { list: '#little-books .book', about: 'The whole first book. It also talks about death, so read it together. 66 pages.' },
   ai: { list: '#ai-books .book', about: 'A Christmas picture book: an AI is nothing to be afraid of. 19 pages.' },
   pets: { list: '#pet-books .book', about: 'A joke book to read to your pet in a silly voice. 65 pages.' },
