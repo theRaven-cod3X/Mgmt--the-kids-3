@@ -139,6 +139,11 @@ public books are kept in `/var/lib/game-library/books-before-<time>` and the gam
 `readers-before-<time>` beside it. To go back, put both back together with the earlier release. *Pip Omega* is not in
 the zip: copy its file by hand.
 
+The game can also hand over these three books in the 31 other published languages, to someone who answered the riddle or has
+a code (`server/pip-editions.js` lists each file and its fingerprint). It looks in `BOOKS_DIR` for `<key>.<language>.pdf`,
+for example `pip-little.de.pdf`, and offers a language only when that copy and the English one are both the approved files.
+The script does not copy these yet. Until it does, the game offers English alone.
+
 Keep the previous site available until upload, restore and local verification pass. After approval, install
 only the restored directory as `/var/lib/game-library/published/books` on Hostinger. Use root-owned directories
 with mode 0755, regular files with mode 0644 and no other entries. Never give the game or Caddy write access.
