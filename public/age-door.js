@@ -81,9 +81,14 @@ function answer(event) {
   if (says !== 'ok') { location.replace('./#pip'); return; }
   set(true);
   const aimed = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
-  const title = document.querySelector('main h1');
   if (aimed) aimed.scrollIntoView();
-  if (title instanceof HTMLElement) { title.tabIndex = -1; title.focus({ preventScroll: true }); }
+  // The keyboard goes on from the place a link aimed at, or from the page's title.
+  for (const place of [aimed, document.querySelector('main h1')]) {
+    if (!(place instanceof HTMLElement) || place === document.body) continue;
+    if (place.tabIndex < 0) { place.tabIndex = -1; place.dataset.yearFocus = ''; }
+    place.focus({ preventScroll: true });
+    if (document.activeElement === place) break; // a hidden place takes no focus
+  }
   answered = event;
   for (const listener of waiting) listener(event);
 }
