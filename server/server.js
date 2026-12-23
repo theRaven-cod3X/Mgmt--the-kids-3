@@ -621,7 +621,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
    * another chain's explorer after a network change. @param {DayLedger} day */
   const anchorOf = async (day) => {
     const a = await store.getAnchor(day.day);
-    if (!a) return null;
+    // A record still waiting for its block is not shown: the day is written only once a block holds it.
+    if (!a || a.height === null) return null;
     if (!day.closed || !day.root || a.day !== day.day || a.root !== day.root || a.games !== day.games ||
         typeof a.txHash !== 'string' || !/^[0-9a-f]{64}$/i.test(a.txHash) ||
         typeof a.chainId !== 'string' || !/^[a-zA-Z0-9_.-]{1,64}$/.test(a.chainId) ||
