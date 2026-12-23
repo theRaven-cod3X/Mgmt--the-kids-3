@@ -3,10 +3,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const read = (/** @type {string} */ file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
-const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: new URL('..', import.meta.url), encoding: 'utf8' }).split('\0');
+// The tracked files. On the server a release is a plain copy of one commit (git archive) with no .git, and the tests
+// run there before it goes live, so every file of the copy is tracked and is found by walking it.
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const SKIP = new Set(['.git', 'node_modules', 'data', 'target', 'gen']);
+/** @param {string} dir @returns {string[]} */
+const walk = (dir) => readdirSync(ROOT + dir, { withFileTypes: true }).flatMap((e) => SKIP.has(e.name) ? [] : e.isDirectory() ? walk(`${dir}${e.name}/`) : [`${dir}${e.name}`]);
+const tracked = existsSync(ROOT + '.git')
+  ? execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\0').filter(Boolean)
+  : walk('');
 const contracts = read('.github/workflows/contracts.yml');
 const tests = read('.github/workflows/test.yml');
 
