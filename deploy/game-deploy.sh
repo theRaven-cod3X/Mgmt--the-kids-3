@@ -52,7 +52,7 @@ NODE_BIN="${NODE_BIN:-/usr/bin/node}"               # the same Node the service 
 RUN_AS_TEST_USER="${RUN_AS_TEST_USER-runuser -u nobody --}"
 TEST_TIMEOUT="${TEST_TIMEOUT:-600}"                 # seconds the tests may take: 10 minutes
 NPM_BIN="${NPM_BIN:-/usr/bin/npm}"                  # downloads the packages of apps/web and starts its build
-WEB_TIMEOUT="${WEB_TIMEOUT:-300}"                   # seconds the packages, and then the build, may each take
+WEB_TIMEOUT="${WEB_TIMEOUT:-600}"                   # seconds the packages and the build may take together
 FETCH_TIMEOUT="${FETCH_TIMEOUT:-300}"               # seconds one download from GitHub may take
 HEALTH_SECONDS="${HEALTH_SECONDS:-30}"              # how long a restarted game gets to answer
 HEALTH_ANSWERS="${HEALTH_ANSWERS:-3}"               # good answers in a row that count as "well"
@@ -385,15 +385,18 @@ web_screens() {
 
 # Runs one command in the build's work directory as the test user: a time limit, no terminal, and an empty
 # environment, so no secrets. HOME is inside the work directory, which is deleted afterwards.
+# The live game shares this machine: the build waits for it, and goes first if the memory runs out.
 in_web_build() {
-  local work="$1" rc=0
+  local work="$1" rc=0 left=$((WEB_DEADLINE - SECONDS))
   shift
   local -a as_user=()
   read -r -a as_user <<< "$RUN_AS_TEST_USER"
   TEST_MARKER="$(short "$NEW")-web-$$-$RANDOM"
   (
     cd "$work/files/apps/web" || exit 1
-    exec timeout --foreground --kill-after=15 "$WEB_TIMEOUT" "${as_user[@]}" setsid --wait \
+    [ "$left" -gt 0 ] || exit 124
+    echo 900 2> /dev/null > /proc/self/oom_score_adj || true
+    exec nice -n 10 timeout --foreground --kill-after=15 "$left" "${as_user[@]}" setsid --wait \
       env -i "PATH=$(dirname "$NODE_BIN"):/usr/bin:/bin" "HOME=$work/files/.home" CI=1 npm_config_update_notifier=false \
       "GAME_DEPLOY_TEST_RUN=$TEST_MARKER" "$@"
   ) < /dev/null || rc=$?
@@ -407,19 +410,36 @@ in_web_build() {
 # plain files only, never a link, and only the listed screens and the scripts they share.
 # Returns 0 when done, 1 when the commit is at fault (WEB_WHY says why), and 2 when a later run may succeed.
 WEB_WHY=""
+WEB_DEADLINE=0
+# Did the last step fail because of this server (no space, no memory, stopped from outside) and not because of the commit?
+web_server_fault() {
+  [ "$SECONDS" -lt "$WEB_DEADLINE" ] || return 1
+  if [ "$1" -gt 128 ]; then WEB_WHY="the build was stopped from outside, perhaps because the memory ran out"; return 0; fi
+  if grep -qE 'ENOSPC|ENOMEM|EMFILE|[Nn]o space left on device|Cannot allocate memory' "$WEB_LOG"; then
+    WEB_WHY="this server ran out of disk space or memory"
+    return 0
+  fi
+  return 1
+}
 build_web() {
   local dir="$1" work out lang screen from rc=0 script
   shift
   local -a langs=()
+  WEB_WHY="the work directory could not be made"
   work="$RELEASES_DIR/.build-web-$NEW"
   out="$work/out"
   WEB_WORK="$work"
+  WEB_DEADLINE=$((SECONDS + WEB_TIMEOUT))
   mkdir -p "$work/files" "$out" || return 2
   : > "$WEB_LOG"
   # What the build reads: its own folder, the rules it shares with the server, and the package.json above them.
-  "$GIT" --git-dir="$REPO_DIR" archive --format=tar "$NEW" apps/web packages public package.json \
-    | tar -x -f - --no-same-owner --no-same-permissions -C "$work/files" \
-    || { WEB_WHY="it lists new screens but has no apps/web to build"; return 1; }
+  for script in apps/web/package-lock.json packages public package.json; do
+    "$GIT" --git-dir="$REPO_DIR" cat-file -e "$NEW:$script" 2>> "$WEB_LOG" \
+      || { WEB_WHY="it lists new screens but has no $script"; return 1; }
+  done
+  WEB_WHY="the work directory could not be filled"
+  "$GIT" --git-dir="$REPO_DIR" archive --format=tar "$NEW" apps/web packages public package.json 2>> "$WEB_LOG" \
+    | tar -x -f - --no-same-owner --no-same-permissions -C "$work/files" 2>> "$WEB_LOG" || return 2
   mkdir -p "$work/files/.home" || return 2
   if [ "$(id -u)" = 0 ]; then chown -R -h nobody "$work/files" || return 2; fi
 
@@ -440,8 +460,9 @@ build_web() {
   for script in build build:check; do
     in_web_build "$work" "$NPM_BIN" run "$script" >> "$WEB_LOG" 2>&1 || rc=$?
     if [ "$rc" -ne 0 ]; then
+      if web_server_fault "$rc"; then return 2; fi
       WEB_WHY="npm run $script failed"
-      if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then WEB_WHY="npm run $script did not finish in $WEB_TIMEOUT seconds"; fi
+      if [ "$SECONDS" -ge "$WEB_DEADLINE" ]; then WEB_WHY="it did not finish in $WEB_TIMEOUT seconds"; fi
       return 1
     fi
   done
@@ -449,6 +470,7 @@ build_web() {
   # "nobody" hands the files over as a stream, at most 256 MB. What root unpacks is out of the build's reach.
   if ! in_web_build "$work" tar -c -f - -C build . 2>> "$WEB_LOG" | head -c 268435456 \
     | tar -x -f - --no-same-owner --no-same-permissions -C "$out" 2>> "$WEB_LOG"; then
+    if web_server_fault 0; then return 2; fi
     WEB_WHY="its build could not be read"
     return 1
   fi
@@ -458,9 +480,10 @@ build_web() {
   fi
   WEB_WHY="the files could not be put in place"
   chmod -R u=rwX,go=rX "$out" || return 2
-  mapfile -t langs < <(find "$out" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | grep -xE '[a-z]{2,8}' | sort)
+  # The languages are the commit's own word lists. Other folders in the build (pictures, say) are not languages.
+  mapfile -t langs < <(find "$dir/apps/web/src/locales" -maxdepth 1 -type f -name '*.po' -printf '%f\n' 2>> "$WEB_LOG" | sed 's/\.po$//' | grep -xE '[a-z]{2,8}' | sort)
   if [ "${#langs[@]}" -eq 0 ] || [ ! -d "$out/_app" ]; then
-    WEB_WHY="its build has no languages or no scripts"
+    WEB_WHY="it has no languages (src/locales/*.po) or its build has no scripts"
     return 1
   fi
   mkdir "$dir/.web" || return 2
@@ -723,7 +746,7 @@ deploy() {
         fail "The new screens of $(short "$NEW") were not built: $WEB_WHY. It was NOT made live. The game is untouched. Push a fix and it is tried again."
       fi
       record_last "$NEW" "the new screens could not be built yet"
-      fail "The new screens of $(short "$NEW") could not be built yet: ${WEB_WHY:-the work directory could not be made}. Nothing was changed. The next run tries again."
+      fail "The new screens of $(short "$NEW") could not be built yet: $WEB_WHY. Nothing was changed. The next run tries again."
     fi
     say "The new screens are built."
   fi

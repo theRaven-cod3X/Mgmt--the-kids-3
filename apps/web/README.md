@@ -104,5 +104,6 @@ What a screen has to respect:
 - The page may load scripts, styles, pictures and data from its own site only. The start script inside the page
   is allowed by its checksum (`csp` in `vite.config.ts`). A screen that needs Google sign-in or the bot check needs
   a wider rule in `deploy/Caddyfile` and `deploy/vps-setup.sh` first.
+- Import pictures and other files from `src/`, so the build puts them in `_app/`. `static/` is not served.
 - All screens are in the shared scripts, so a link from a released screen to an unreleased one would open it.
   Give such a link `data-sveltekit-reload`: the server then answers with the plain page.

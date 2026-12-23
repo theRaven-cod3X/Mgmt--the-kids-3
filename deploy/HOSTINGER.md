@@ -695,17 +695,19 @@ visitors get; with none on the list a release works exactly as before. With one 
 
 1. copies `apps/web` and what it needs to a work directory of the user `nobody`;
 2. downloads the packages of `package-lock.json` from registry.npmjs.org, checked by checksum, with no install scripts;
-3. builds and checks the screens, still as `nobody`, at most 5 minutes for each step;
+3. builds and checks the screens, still as `nobody`; steps 2 and 3 together may take 10 minutes;
 4. keeps only plain files, and of those only the listed screens and their shared scripts, in `.web` inside the release.
 
 Caddy looks in `/opt/game/current/.web` first, on gameoflife.digital only. No file there: the plain page answers,
 as today. So `game-deploy --rollback` takes the new screens back together with everything else.
+Pages that were open during the switch still get their scripts, from the release before.
 
 Run `deploy/vps-setup.sh` once before the first screen is listed: it installs this `game-deploy`, npm and the
 Caddy rules. An older `game-deploy` ignores the list. The download needs about 200 MB of free disk, given back afterwards.
 
-If the packages cannot be downloaded, nothing changes and the next run tries again. If the build fails, the commit
-goes on hold. The output is in `/var/lib/game-deploy/last-web-build.log`.
+Until the finished release is switched on, the live site is untouched, also when the run is cut off half way.
+If the packages cannot be downloaded, or this server runs out of disk space or memory, the next run tries again.
+If the build itself fails or takes too long, the commit goes on hold. The output is in `/var/lib/game-deploy/last-web-build.log`.
 
 ### When a commit does not go live
 

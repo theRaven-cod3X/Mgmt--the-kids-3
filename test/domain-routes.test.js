@@ -64,6 +64,10 @@ test('age and shop links reach the right final page through real Caddy and Node'
     mkdirSync(join(temp, 'web', name, '..'), { recursive: true });
     writeFileSync(join(temp, 'web', name), body);
   }
+  for (const [name, body] of [['_app/immutable/old.js', 'old'], ['_app/immutable/start.js', 'not this one'], ['en/gone/index.html', 'old page']]) {
+    mkdirSync(join(temp, 'web-before', name, '..'), { recursive: true });
+    writeFileSync(join(temp, 'web-before', name), body);
+  }
   const community = run('bash', ['-c', [
     'source deploy/community-setup.sh',
     'render_forum_caddy forum.gameoflife.digital "$1" 1',
@@ -71,7 +75,7 @@ test('age and shop links reach the right final page through real Caddy and Node'
   ].join('; '), 'community', String(game.address().port), temp]);
   assert.equal(community.status,0,community.stderr);
   const config = () => generated.stdout.replace('\n{\n', '\n{\n\tadmin off\n\tauto_https off\n')
-    .replace('import /etc/caddy/community.d/*.caddy', community.stdout).replaceAll('/opt/game/current/.web', join(temp, 'web')).replaceAll('/opt/game/current', root)
+    .replace('import /etc/caddy/community.d/*.caddy', community.stdout).replaceAll('/opt/game/current/.web', join(temp, 'web')).replaceAll('/opt/game/previous/.web', join(temp, 'web-before')).replaceAll('/opt/game/current', root)
     .replaceAll('/var/lib/game-library/published', temp)
     .replace(/^([a-z0-9., -]+) \{$/gm, (_, names) =>
       names.split(', ').map(name => 'http://' + name + ':' + edge).join(', ') + ' {\n\tbind 127.0.0.1');
@@ -262,6 +266,11 @@ test('age and shop links reach the right final page through real Caddy and Node'
       }
       assert.match(file.headers['content-security-policy'], /^default-src 'self'; .*object-src 'none'; .*frame-ancestors 'none'$/);
     }
+    // A script of the release before is still there for pages that are open. Its pages are not.
+    const old = await send(new URL('https://' + host + '/_app/immutable/old.js'));
+    assert.equal(old.body.toString(), 'old');
+    assert.equal(old.headers['cache-control'], 'public, max-age=31536000, immutable');
+    assert.equal((await send(new URL('https://' + host + '/en/gone/'))).statusCode, 404);
     for (const bare of ['/en/trial', '/cat/trial']) {
       const slash = await send(new URL('https://' + host + bare));
       assert.equal(slash.statusCode, 302, bare);
