@@ -3,6 +3,7 @@
 // Without scripts the page stays open to read (age-door-open.css).
 import { preferredLanguages } from './boot.js';
 import { LANGUAGES, RTL_LANGUAGES } from './config.js';
+import { addressLanguage } from './flags.js';
 import { ageDestination } from './gate.js';
 import { BARS, DRAWN, sketch } from './scenes.js';
 import { baseLanguage, language, loadLanguage, plain, setLanguage } from './speak.js';
@@ -77,7 +78,7 @@ year.focus({ preventScroll: true });
 // The language the page's address asks for, or the browser's. A page such as books.js speaks its own language with the same
 // module, so the page's choice is put back as soon as the question has its words.
 const asked = new URLSearchParams(location.search).get('lang') ?? '';
-const chosen = Object.hasOwn(LANGUAGES, asked) ? asked : preferredLanguages(navigator.languages, navigator.language)[0];
+const chosen = Object.hasOwn(LANGUAGES, asked) ? asked : addressLanguage() || preferredLanguages(navigator.languages, navigator.language)[0];
 await loadLanguage(chosen).catch(() => false);
 const before = language();
 setLanguage(chosen);

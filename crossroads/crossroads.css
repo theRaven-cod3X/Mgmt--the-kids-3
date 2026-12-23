@@ -87,26 +87,19 @@ button { cursor: pointer; font: inherit; }
 .tools { margin-block: 0 clamp(12px,1.75dvh,20px); }
 #crew-panel { padding-bottom: .72rem; }
 #crew-title { margin-bottom:.36em; }
-#mode-label { display: inline-block; min-width: 10.1em; }
 #landing #message { color:var(--route-tint,#ffdea1); }
 #landing #skip::after { content: '→' / ''; }
 #landing #skip:focus-visible { outline-offset:4px; }
-.play[aria-pressed=false] { color:#ffe795; border-color:#ffe795; }
 .text-action { border:none; background:none; color:#E1EDFF; padding:4px; font-size:.94rem; min-height:44px; text-underline-offset:.2em; text-decoration:underline; }
 .text-action:hover { color:var(--gold); }
-.play, #landing :is(a, button) {
+#landing button {
   display:inline-flex; gap:9px; align-items:center; justify-content:center;
   font:800 1rem/1.16 Nunito, system-ui, sans-serif; background:#101748ED; color:#E3ECFF;
   padding:8px 18px; border:1.5px solid #7591C6; border-radius:28px; min-height:45px; text-decoration:none;
 }
-.play .switch { background:#60689B; width:34px; padding:3px; border-radius:1em; flex:none; }
-.play .switch::before { content:''; display:block; width:14px; height:14px; border-radius:50%; background:white; }
-.play[aria-pressed=true] { border-color:#79DFC1; color:#92F3CE; }
-.play[aria-pressed=true] .switch { background:#86EFC7; }
-.play[aria-pressed=true] .switch::before { translate:var(--toggle-distance,14px) 0; background:#131A45; }
-.play:hover, #landing :is(a,button):hover { background:#353F80; color:white; }
+#landing button:hover { background:#353F80; color:white; }
 #landing { padding:clamp(2rem,7vh,5rem) 0; text-align:center; }
-#landing a { color:var(--deep); background:var(--gold); border-color:#FFE49D; }
+#landing #skip { color:var(--deep); background:var(--gold); border-color:#FFE49D; }
 #message { width:100%; text-wrap:balance; font:500 clamp(1.25rem,2vw,1.6rem)/1.2 var(--display); }
 .sky [hidden], #arcade [hidden] { display: none; }
 .spoken { position: absolute; clip-path: inset(50%); height: 1px; width: 1px; overflow: hidden; white-space: nowrap; }
@@ -154,8 +147,7 @@ button { cursor: pointer; font: inherit; }
   .journey li { font-size:clamp(.74rem,3.4vw,.94rem); gap:.26em; }
   .journey li+li::before { width:clamp(8px,4.4vw,21px); margin-inline:.45em .2em; }
   #build button { padding:10px 5px; font-size:1.05rem; border-radius:16px; }
-  .play, .text-action { font-size:.875rem; }
-  .play { padding-inline:10px; gap:6px; }
+  .text-action { font-size:.875rem; }
   .path { min-height:72px; padding:8px; gap:0 7px; border-radius:16px; }
   .path-name { font-size:clamp(1rem,4.6vw,1.3rem); }
   .path-who { font-size:.86rem; }
@@ -204,8 +196,6 @@ button { cursor: pointer; font: inherit; }
 @media (max-width: 370px) {
   .crew .tools { gap:4px; flex-wrap:nowrap; }
   .tools button { padding:6px; font-size:.81rem; }
-  .play .switch { width:28px; --toggle-distance:11px; }
-  .play .switch::before { width:11px; height:11px; }
   .path { padding-inline:5px; gap:0 3px; }
   .path-who { font-size:.8rem; }
   .path-name { font-size:1rem; }
@@ -254,6 +244,29 @@ button { cursor: pointer; font: inherit; }
   .foot { justify-content:space-evenly; }
 }
 
+/* Pip's doorstep, the first screen: his house stands where the rocket will, and the languages lie below his hello. */
+#house { opacity:0; }
+.at-home #house { opacity:1; }
+.at-home :is(#rocket, #tracks, #tool, .pad, .board) { visibility:hidden; }
+.at-home .words :is(.hello, .journey) { display:none; }
+.doorstep .bubble { position:relative; width:fit-content; max-width:100%; margin:0 auto 14px; padding:.5em .95em; border-radius:24px; background:#FFF9E6; color:#131A45; text-shadow:none; }
+.doorstep .bubble::before { content:''; position:absolute; bottom:calc(100% - 1px); left:clamp(22px,18%,84px); width:26px; height:18px; background:inherit; clip-path:polygon(0 100%,100% 100%,18% 0); }
+.doorstep-line { margin:0 0 10px; color:var(--soft); font:600 1.05rem/1.25 var(--display); }
+.doorstep .vn-languages { text-align:start; hyphens:none; grid-template-columns:repeat(auto-fill,minmax(min(100%,8.4rem),1fr)); }
+@media (max-width:359px) { .doorstep .vn-languages button { padding-inline:9px; gap:7px; font-size:.95rem; } }
+/* On a wide screen Pip stands left of the middle, so his words do too. */
+@media (min-width:64rem) {
+  .doorstep .vn-languages { grid-template-columns:repeat(auto-fill,minmax(10.4rem,1fr)); }
+  .doorstep .bubble { margin-left:max(0px, min(23vw, 368px) - 46px - (100vw - min(72rem,100vw - var(--side)*2))/2); }
+}
+@media (min-width:540px) and (max-height:485px) {
+  .at-home .stage { align-self:start; height:calc(100dvh - 180px); }
+  .doorstep .bubble { margin-top:12px; }
+  .doorstep .bubble::before { bottom:auto; top:44%; left:-17px; width:18px; height:16px; clip-path:polygon(100% 0,100% 100%,0 80%); }
+}
+.doorstep .vn-languages [aria-current] { background:var(--pl-here); color:var(--pl-deep); }
+.doorstep .vn-languages button:focus-visible { outline-offset:-6px; }
+
 /* A small change of scene. Keep the sky and flight track in place as the
    builder gives way to the crew, then to the destination. */
 @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
@@ -261,7 +274,6 @@ button { cursor: pointer; font: inherit; }
   body:not(.vn-larger) .assembly i { transition: background-color .18s, border-color .18s; }
   body:not(.vn-larger) #build button:disabled::after { animation: fit-part .23s ease-out; }
   body:not(.vn-larger) .journey [aria-current] b { animation: fit-part .26s ease-out; }
-  body:not(.vn-larger) .play .switch::before { transition: translate .16s ease-out; }
 }
 @keyframes pad-arrive { from { opacity:.62; translate:0 6px; } }
 @keyframes fit-part { from { scale:.78; } 68% { scale:1.09; } }
@@ -270,13 +282,9 @@ button { cursor: pointer; font: inherit; }
   .tools button { padding-inline:.35rem; }
   #crew-panel .path-place { margin-top:.28rem; padding-top:.26rem; font-size:.84rem; }
   .vn-larger #crew-panel .path-place { font-size: 1.01rem; }
-  #mode-label { min-width:0; }
-  .tools .play { min-width:min(65%,14rem); }
 }
 @media (max-width: 359px), (min-width: 540px) and (max-height: 485px) {
   .tools button { font-size:.81rem; }
-  .play .switch { width:28px; --toggle-distance:11px; }
-  .play .switch::before { height:11px; width:11px; }
 }
 @media (min-width:540px) and (max-height:485px) {
   .path .path-who { padding-top:0; }

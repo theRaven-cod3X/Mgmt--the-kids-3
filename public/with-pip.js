@@ -3,6 +3,7 @@
 import { LANGUAGES, RTL_LANGUAGES } from './config.js';
 import { el } from './elements.js';
 import { clean } from './faq-match.js';
+import { addressLanguage } from './flags.js';
 import { adultVisit } from './gate.js';
 import { KIDS_CATEGORIES, KIDS_FAQ } from './pip-kids.js';
 import { kidsTagged, kidsTopic, localChildAnswer } from './pip-kids-local.js';
@@ -32,11 +33,11 @@ const loadWords = code => new Promise(resolve => {
   }, onerror: () => { script.remove(); resolve(false); } });
   document.head.append(script);
 });
-/** The language chosen in the game, else the browser's, else English. */
+/** The address's language, else the one chosen in the game, else the browser's, else English. */
 function firstLanguage() {
   let saved = '';
   try { saved = JSON.parse(localStorage.getItem('gol.lang') || '""'); } catch { /* the browser's language will do */ }
-  return [saved, navigator.language.slice(0, 2).toLowerCase()].find(code => Object.hasOwn(LANGUAGES, code) && !ANIMALS.has(code)) || 'en';
+  return [addressLanguage(), saved, navigator.language.slice(0, 2).toLowerCase()].find(code => Object.hasOwn(LANGUAGES, code) && !ANIMALS.has(code)) || 'en';
 }
 
 /** @param {string} path @param {unknown} [body] @param {AbortSignal} [signal] */

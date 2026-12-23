@@ -2,6 +2,7 @@
 import { preferredLanguages } from './boot.js';
 import { LANGUAGES, RTL_LANGUAGES } from './config.js';
 import { el } from './elements.js';
+import { addressLanguage, followLanguage } from './flags.js';
 import { adultVisit } from './gate.js';
 import { baseLanguage, isAnimal, loadLanguage, setLanguage, switchLanguage, translateMenus, plain } from './speak.js';
 import { supportRoom } from './support.js';
@@ -17,7 +18,7 @@ function node(id) {
 const selector = /** @type {HTMLSelectElement} */ (node('language'));
 const door = node('door'), enter = node('enter'), container = node('visit');
 const lang = new URLSearchParams(location.search).get('lang');
-const preferred = lang && Object.hasOwn(LANGUAGES, lang) ? lang : preferredLanguages(navigator.languages, navigator.language)[0];
+const preferred = lang && Object.hasOwn(LANGUAGES, lang) ? lang : addressLanguage() || preferredLanguages(navigator.languages, navigator.language)[0];
 for (const [code, label] of Object.entries(LANGUAGES)) {
   if (!isAnimal(code)) selector.append(el('option', { value: code, lang: code, text: label }));
 }
@@ -91,6 +92,7 @@ selector.addEventListener('change', async () => {
   const outcome = await switchLanguage(selector.value);
   if (outcome === 'replaced') return;
   if (outcome === 'failed') { selector.value = baseLanguage(); return; }
+  void followLanguage(baseLanguage());
   language();
   if (visit()) show();
 });

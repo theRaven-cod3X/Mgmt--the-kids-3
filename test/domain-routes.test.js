@@ -218,6 +218,33 @@ test('age and shop links reach the right final page through real Caddy and Node'
   const senior = await send(new URL('https://seniors.gameoflife.digital/?discard=1'));
   assert.equal(senior.statusCode, 302);
   assert.equal(senior.headers.location, 'https://gameoflife.digital/?slow=1');
+  // An address may start with a language. It is the same file, the short links still work and nothing else opens up.
+  for (const [host, folder, home] of [['malign.io', 'crossroads', 'index'], ['malign.me', 'playground', 'kids'], ['malign.tech', 'playground', 'teens'],
+    ['malign.shop', 'playground', 'shop'], ['shop.malign.me', 'playground', 'ideas'], ['shop.gameoflife.digital', 'playground', 'catalogue'],
+    ['gameoflife.digital', 'public', 'index']]) {
+    const base = 'https://' + host;
+    for (const file of ['/', '/wolf.svg']) {
+      const plain = await send(new URL(base + file)), german = await send(new URL(base + '/de' + file + '?slow=1'));
+      assert.equal(german.statusCode, 200, host + file);
+      assert.deepEqual(german.body, plain.body, host + file);
+      assert.equal(german.headers['content-security-policy'], plain.headers['content-security-policy']);
+    }
+    if (folder !== 'playground' || home !== 'catalogue') {
+      assert.deepEqual((await send(new URL(base + '/en/'))).body, readFileSync(join(root, folder, home + '.html')), host);
+    }
+    const bare = await send(new URL(base + '/sk'));
+    assert.equal(bare.statusCode, 302);
+    assert.equal(bare.headers.location, '/sk/');
+    for (const path of ['/xx/', '/dede/', '/de/de/', '/de/missing.html', '/de//example.org']) {
+      const refused = await send(new URL(base + path));
+      assert.equal(refused.statusCode, 404, base + path);
+      assert.equal(refused.headers.location, undefined, base + path);
+    }
+  }
+  assert.equal((await send(new URL('https://malign.me/de/dao.html'))).statusCode, 404);
+  assert.equal((await send(new URL('https://gameoflife.digital/de/api/pip/love-pool'))).statusCode, 200);
+  await check('malign.me', 'de/map', 'https://malign.io/map.html#kids');
+  await check('gameoflife.digital', 'sk/shop', 'https://shop.gameoflife.digital/');
   await check('shop.malign.me', 'raven', 'https://raven.malign.me/#ideas');
   await check('shop.malign.tech', 'raven', 'https://raven.malign.tech/#ideas');
   await check('shop.gameoflife.digital', 'raven', 'https://raven.gameoflife.digital/');

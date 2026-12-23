@@ -87,7 +87,7 @@ test('the shell respects native and scene-owned links, and a pending departure c
 
 test('credits keep their order and can be read, paused, replayed or closed without leaving the page', () => {
   const js = read('playground/shell.js'), css = read('playground/shell.css');
-  const roll = js.slice(js.indexOf('const ROLL'));
+  const roll = js.slice(js.indexOf('const ROLL'), js.indexOf('// ---------- the visitor\'s language'));
   assert.match(roll, /John Conway, 1970[\s\S]*SAUL[\s\S]*R\.P\.T\.P 🙏❤️[\s\S]*After the credits[\s\S]*Beep: …I bet the other way\./);
   assert.doesNotMatch(roll, /https?:|gameoflife|location\.assign|\.click\(/, 'no independent URLs or automatic departures in the credits');
   assert.match(css, /\.vn-roll-window \{[^}]*overflow-y: auto/);
@@ -103,7 +103,7 @@ test('the last credit invites readers to an existing Heroes stop and keeps youth
   const js = read('crossroads/shell.js'), css = read('crossroads/shell.css');
   assert.match(js, /const GALLERY = 'https:\/\/malign\.io\/heroes\.html'/);
   assert.match(js, /const heroStop = !native && links\.find\(a => a\.href === GALLERY\)/);
-  const roll = js.slice(js.indexOf('const ROLL'));
+  const roll = js.slice(js.indexOf('const ROLL'), js.indexOf('// ---------- the visitor\'s language'));
   assert.match(roll, /Beep: …I bet the other way\.[\s\S]*const invitation = heroStop && el\('a'/);
   assert.match(roll, /age === 'kids' \|\| age === 'teens'[\s\S]*invitation\.remove\(\)[\s\S]*else \{\s*invitation\.setAttribute\('href', heroStop\.href\)/);
   assert.match(roll, /addEventListener\('hashchange', syncMotion\)/);

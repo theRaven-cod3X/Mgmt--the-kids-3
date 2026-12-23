@@ -2,7 +2,7 @@
 // reports, API calls and unfamiliar URLs never use this worker's Cache Storage.
 /// <reference path="./types.d.ts" />
 const scope = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
-const CACHE = 'violet-night-v116';
+const CACHE = 'violet-night-v117';
 const SHELL = [
   // The real first screen of each game on the shelf cards.
   'game-stars.webp', 'game-rocket.webp', 'game-flight.webp', 'game-ai.webp', 'game-music.webp', 'game-family.webp', 'game-pairs.webp', 'game-falling.webp', 'game-beat.webp', 'game-mail.webp', 'game-comet.webp', 'game-seed.webp', 'game-flappy.webp', 'game-zodiac.webp',
@@ -47,6 +47,9 @@ const SHELL = [
 ];
 // One language is a big file, so only the ones a visitor has used are kept (public/speak.js and with-pip.js fetch them).
 const LANGUAGE = /^\/words-(?:talk-)?[a-z]{2}\.js$/;
+// The languages an address can start with, as in public/flags.js (test/flags.test.js compares them).
+const ADDRESS = /^\/(?:en|de|nl|da|sv|no|cs|sk|pl|uk|ru|es|fr|it|pt|ro|hu|fi|el|tr|ar|he|fa|ur|hi|bn|zh|ja|ko|vi|th|id|ms|tl|sw)(?=\/)/;
+const plainPath = (/** @type {string} */ path) => path.replace(ADDRESS, '');
 const files = new Set(SHELL.map(file => file === './' ? '/' : '/' + file));
 
 /** @param {Response} response */
@@ -81,15 +84,17 @@ scope.addEventListener('fetch', event => {
   const request = event.request, url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== scope.location.origin || request.cache === 'no-store' ||
       request.headers?.has('authorization') || request.headers?.has('range')) return;
-  const demo = url.pathname === '/forum.html' || url.pathname === '/wiki.html';
-  if (!demo && !files.has(url.pathname) && !LANGUAGE.test(url.pathname)) return;
+  // /de/books.html is the same file as /books.html, so both share one saved copy.
+  const path = plainPath(url.pathname);
+  const demo = path === '/forum.html' || path === '/wiki.html';
+  if (!demo && !files.has(path) && !LANGUAGE.test(path)) return;
   // Only the two script-free demos have separate HTML bytes for each reading mode.
-  const key = url.pathname + (demo && url.searchParams.get('slow') === '1' ? '?slow=1' : '');
+  const key = path + (demo && url.searchParams.get('slow') === '1' ? '?slow=1' : '');
   const canonical = request.url === url.origin + key;
   event.respondWith((async () => {
     let fresh;
     try {
-      fresh = await fetch(request, { cache: canonical ? 'no-cache' : 'no-store' });
+      fresh = await fetch(request, { cache: canonical || path !== url.pathname ? 'no-cache' : 'no-store' });
     } catch {
       const cache = await caches.open(CACHE);
       return (await cache.match(key)) || Response.error();

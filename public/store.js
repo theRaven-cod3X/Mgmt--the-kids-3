@@ -3,6 +3,7 @@
 import { isAdult } from './gate.js';
 import { checkPin } from './security.js';
 import { playerNumber, savedFriends } from './gallery-order.js';
+import { addressLanguage } from './flags.js';
 
 const KEY = 'gol.profiles';
 const LANG_KEY = 'gol.lang';
@@ -341,8 +342,8 @@ export const store = {
   reports: () => { const list = read(REPORTS_KEY, /** @type {ReportReceipt[]} */ ([])); return Array.isArray(list) ? list.filter((r) => r && typeof r.ref === 'string') : []; },
   /** @param {ReportReceipt} receipt */
   addReport(receipt) { write(REPORTS_KEY, [receipt, ...store.reports().filter((r) => r.ref !== receipt.ref)].slice(0, REPORTS_KEPT)); },
-  /** @returns {string | null} */
-  language: () => read(LANG_KEY, /** @type {string | null} */ (null)),
+  /** The address (/de/#games) speaks first, then the choice kept here. @returns {string | null} */
+  language: () => addressLanguage() || read(LANG_KEY, /** @type {string | null} */ (null)),
   /** @param {string} code */
   setLanguage(code) { write(LANG_KEY, code); },
 };

@@ -1,5 +1,6 @@
 // Public reading puzzles. Only the server can decide whether a particular edition is available.
 import { plain, setLanguage } from './speak.js';
+import { addressLanguage } from './flags.js';
 import { BOOK_WORDS } from './book-words.js';
 import { CURRENT_BOOKS, LANGUAGES, LANGUAGE_GROUPS, RTL_LANGUAGES } from './config.js';
 
@@ -9,7 +10,7 @@ export const readerLocale = code => typeof code === 'string' && readerLocales.in
 
 /** @param {string} [search] */
 export function readerLanguage(search = globalThis.location?.search ?? '') {
-  let pref = new URLSearchParams(search).get('lang');
+  let pref = new URLSearchParams(search).get('lang') || addressLanguage();
   if (!readerLocale(pref)) {
     pref = 'en';
     try {

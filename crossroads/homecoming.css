@@ -14,8 +14,8 @@ body.rv.rv.flying #landing { padding: 0 0 clamp(16px, 3dvh, 32px); }
 body.vn-cream.flying #landing #message { color: var(--pl-word); }
 #count-cells path { fill: #353E7C; stroke: #14173A; stroke-width: 2px; }
 #count-cells .on { fill: #FFCC73; }
-body.rv.rv #landing :is(a, button) { border: 0; border-radius: 0; clip-path: var(--pl-steps); min-height: 52px; padding: 10px 22px 14px; background: var(--pl-raise); color: var(--pl-word); box-shadow: inset 0 -5px 0 var(--pl-rule); }
-body.rv.rv #landing a { background: var(--pl-here); color: var(--pl-deep); box-shadow: inset 0 -5px 0 #C58D39; }
+body.rv.rv #landing button { border: 0; border-radius: 0; clip-path: var(--pl-steps); min-height: 52px; padding: 10px 22px 14px; background: var(--pl-raise); color: var(--pl-word); box-shadow: inset 0 -5px 0 var(--pl-rule); }
+body.rv.rv #landing #skip { background: var(--pl-here); color: var(--pl-deep); box-shadow: inset 0 -5px 0 #C58D39; }
 body.rv.rv #landing #message { font: 400 clamp(1.5rem, 3vw, 2.1rem)/1.15 'Berkshire Swash', Nunito, sans-serif; }
 
 /* ---------- the ages, cut like every card in Pip's lands ---------- */
@@ -105,7 +105,7 @@ body.rv.rv .home-doors .home-go { min-height: 76px; font-size: clamp(1.2rem, 2vw
   .has-shell.flying .sky { min-height: 0; }
   body.flying #sky { grid-template-rows: auto minmax(150px, 1fr) auto; }
   body.rv.rv.flying #landing { padding-bottom: 12px; gap: 8px; }
-  body.rv.rv.flying #landing :is(a, button) { min-height: 48px; padding: 8px 12px 12px; font-size: .95rem; }
+  body.rv.rv.flying #landing button { min-height: 48px; padding: 8px 12px 12px; font-size: .95rem; }
   #homecoming { padding-block: 8px 0; }
   #arcade.landed .home-picture { max-width: calc(23dvh * 16 / 9); }
   #arcade.landed .home-words { margin-top: 6px; }

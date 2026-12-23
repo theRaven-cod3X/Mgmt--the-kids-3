@@ -289,7 +289,7 @@ test('Pip has landed: every page that tells his story says so, as the opening sh
   assert.match(said, /My birthday is 1 January 2027/);
   assert.doesNotMatch(said, /don’t have birthdays/);
   assert.match(readFileSync(path.join(ROOT, 'crossroads/roadmap.html'), 'utf8'), /Pip can’t chat with children yet/);
-  assert.match(readFileSync(path.join(ROOT, 'crossroads/crossroads.js'), 'utf8'), /const NEAR = 0\.\d+/);
+  assert.match(readFileSync(path.join(ROOT, 'crossroads/arcade.js'), 'utf8'), /homecoming\(\{/, 'every flight ends in the landing');
   assert.match(readFileSync(path.join(ROOT, 'crossroads/index.html'), 'utf8'), /href="roadmap\.html"/);
 });
 

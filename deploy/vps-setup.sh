@@ -521,6 +521,16 @@ render_caddyfile() {
 	log {
 		exclude http.log.error
 	}
+	# The language comes off an address before anything else looks at it (the snippet below).
+	order uri before redir
+}
+
+# An address may start with a language: /de/, /en/#games. The page behind it is the same file, and it reads its language
+# from the address. The codes are those of public/flags.js (test/flags.test.js compares them).
+(languages) {
+	@language path_regexp ^/(?:en|de|nl|da|sv|no|cs|sk|pl|uk|ru|es|fr|it|pt|ro|hu|fi|el|tr|ar|he|fa|ur|hi|bn|zh|ja|ko|vi|th|id|ms|tl|sw)$
+	redir @language {path}/ 302
+	uri path_regexp ^/(?:en|de|nl|da|sv|no|cs|sk|pl|uk|ru|es|fr|it|pt|ro|hu|fi|el|tr|ar|he|fa|ur|hi|bn|zh|ja|ko|vi|th|id|ms|tl|sw)/+ /
 }
 
 # There is no "log" line on purpose: Caddy then keeps no access log, so no visitor's address is written down.
@@ -530,6 +540,7 @@ $names {
 	header Strict-Transport-Security "max-age=31536000"
 	# Do not tell the world which web server this is.
 	header -Server
+	import languages
 EOF
   if [ "$raven" = 1 ]; then render_raven_stop adults; fi
   if [ -n "$hub$catalogue" ]; then
@@ -562,6 +573,7 @@ $cross {
 	header Referrer-Policy no-referrer
 	header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
 	header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; style-src-attr 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+	import languages
 EOF
     if [ "$raven" = 1 ]; then render_raven_stop crossroads; fi
     if [ -n "$entrance" ]; then render_stop shop "https://$entrance/"; fi
@@ -627,6 +639,7 @@ $site {
 	header Referrer-Policy no-referrer
 	header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
 	header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+	import languages
 	@home path $home
 	rewrite @home /$file.html
 EOF

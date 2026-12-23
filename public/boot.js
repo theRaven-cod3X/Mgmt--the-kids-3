@@ -67,6 +67,8 @@ function start() {
       if (typeof language === 'string') code = language;
     } catch { /* storage unavailable */ }
   }
+  // An address that starts with a language (/de/) speaks first. An unknown one falls back to English below.
+  code = /^\/([a-z]{2})\//.exec(location.pathname)?.[1] ?? code;
   // Bigger and slower keeps the first frame still, just like the rest of the game.
   try { if (localStorage.getItem('gol.slow') === 'true') panel.classList.add('boot-calm'); } catch { /* storage unavailable */ }
   if (!Object.hasOwn(startup, code)) code = 'en';

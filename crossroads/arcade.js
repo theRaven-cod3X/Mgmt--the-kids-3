@@ -3,11 +3,12 @@ import { createRun } from './meteor-run.js';
 import { homecoming, openDoors } from './homecoming.js';
 import { openTour } from './tour.js';
 
-// The only way out of the round is the player's chosen link or Back to Mars.
+// The round is always played, and Skip flight goes straight to the landing on Earth. The only way out of it is a door
+// on the landing screen or Back to Mars.
 // It never consults a URL fragment, a profile, a score table or a remote service.
-/** @param {{index: number, place: string, href: string, still: boolean, back: () => void, markStage: (step: 3 | 4) => void,
+/** @param {{index: number, place: string, landing: boolean, still: boolean, back: () => void, markStage: (step: 3 | 4) => void,
  * age: string, doors: import('./homecoming.js').Doors, stops: Record<string, string>, topic: boolean, menu: () => void}} flight */
-export function playRound({index, place, href, still, back, markStage, age, doors, stops, topic, menu}) {
+export function playRound({index, place, landing, still, back, markStage, age, doors, stops, topic, menu}) {
   const box=/** @type {HTMLDialogElement} */ ($('arcade'));
   const controls=new AbortController(), options={signal:controls.signal};
   const sky=$('screen'), field=$('course'), rocks=$('rocks'), ship=$('runner'), hearts=$('lives');
@@ -15,8 +16,7 @@ export function playRound({index, place, href, still, back, markStage, age, door
   const night=$('sunset'), dust=$('stardust'), near=$('stardust-near'), home=$('homecoming');
   const pause=$('pause'), steady=$('steady'), lanes=$('lanes'), again=$('again'), onward=$('onward');
   const flap=$('flap'), callout=$('callout'), radio=$('radio');
-  const go=/** @type {HTMLAnchorElement} */ ($('open-stop'));
-  go.href=href;
+  const go=$('open-stop');
   // The sky takes the shape of the room it is given: tall on a phone, wide on a computer. The course stays the same.
   let width=720;
   function measure() {
@@ -150,6 +150,14 @@ export function playRound({index, place, href, still, back, markStage, age, door
     }
     dive(start);
   }
+  // Past the meteors, down to the same soft hill. The presents caught so far come along.
+  function skip() {
+    if (mode==='ending' || mode==='done') return;
+    cancelAnimationFrame(frame);
+    pause.hidden=steady.hidden=flap.hidden=lanes.hidden=callout.hidden=true;
+    won=false;
+    touchdown();
+  }
   // The rocket slides in from the launch and hovers until the pilot's first tap.
   function hover(/** @type {number} */ now) {
     if (mode!=='ready') return;
@@ -247,7 +255,6 @@ export function playRound({index, place, href, still, back, markStage, age, door
     lanes.hidden=!assisted;
     go.hidden=$('return').hidden=callout.hidden=false;
     callout.textContent='Tap to fly';
-    go.replaceChildren('Skip to ',place); // two pieces, so shell.js knows both in every language
     radio.textContent='Tap or press Space to fly between the meteors. Catch the presents for Bonnie and her family!';
     measure();
     run=createRun(index,width);
@@ -279,9 +286,11 @@ export function playRound({index, place, href, still, back, markStage, age, door
   again.addEventListener('click',restart,options);
   $('replay').addEventListener('click',touchdown,options);
   $('door-menu').addEventListener('click',()=>tour?.explore(),options);
+  go.addEventListener('click',skip,options);
   onward.addEventListener('click',()=>tour?.show('life'),options);
   box.showModal();
   restart();
+  if (landing) skip();
   return () => {
     cancelAnimationFrame(frame);
     controls.abort();
