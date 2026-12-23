@@ -150,3 +150,37 @@ test('a rehearsal: the secret is replaced and no account is lost', async (t) => 
   assert.equal(hashes().accounts.filter((h) => before.accounts.includes(h)).length, 0, 'now every account is under the new secret');
   await s.close();
 });
+
+test('the server reads the earlier secrets and the two lasting keys from its settings, as the renewal writes them', async (t) => {
+  const names = ['ACCOUNT_SECRET', 'ACCOUNT_SECRET_OLD', 'FORUM_ID_SECRET', 'CHAMBER_SECRET'];
+  const kept = Object.fromEntries(names.map((name) => [name, process.env[name]]));
+  t.after(() => { for (const name of names) if (kept[name] === undefined) delete process.env[name]; else process.env[name] = kept[name]; });
+  const dir = mkdtempSync(path.join(tmpdir(), 'keys-env-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const start = async () => {
+    const server = createServer({ store: createSqliteStore({ dbPath: path.join(dir, 'life.db') }), office: createOffice({ dbPath: path.join(dir, 'office.db') }), pipWriter: null, pipChat: null, requireAccount: true, officeDomain: 'gameoflife.digital' });
+    await new Promise((resolve) => server.listen(0, resolve));
+    const call = async (body) => { const r = await fetch(`http://localhost:${server.address().port}/api/account/password`, { method: 'POST', body: JSON.stringify(body) }); return { status: r.status, body: await r.json() }; };
+    return { call, close: () => new Promise((resolve) => server.close(resolve)) };
+  };
+  for (const name of names) delete process.env[name];
+  process.env.ACCOUNT_SECRET = FIRST;
+  let s = await start();
+  const made = await s.call({ name: 'kind.owl', password: 'a long password here', create: true });
+  assert.equal(made.status, 201);
+  await s.close();
+  // what "renew ACCOUNT_SECRET" leaves in the file: a new v2 secret, the one before it, and the two lasting keys
+  Object.assign(process.env, { ACCOUNT_SECRET: SECOND, ACCOUNT_SECRET_OLD: `${FIRST}`, FORUM_ID_SECRET: FIRST, CHAMBER_SECRET: FIRST });
+  s = await start();
+  const back = await s.call({ name: 'kind.owl', password: 'a long password here' });
+  assert.deepEqual([back.status, back.body.userId], [200, made.body.userId]);
+  await s.close();
+  // a second renewal: two earlier secrets, with a comma
+  Object.assign(process.env, { ACCOUNT_SECRET: THIRD, ACCOUNT_SECRET_OLD: `${SECOND},${FIRST}` });
+  s = await start();
+  assert.equal((await s.call({ name: 'kind.owl', password: 'a long password here' })).body.userId, made.body.userId);
+  await s.close();
+  // the current secret among the earlier ones is a mistake the game refuses to start with
+  process.env.ACCOUNT_SECRET_OLD = `${THIRD},${FIRST}`;
+  assert.throws(() => createServer({ store: createSqliteStore({ dbPath: ':memory:' }), pipWriter: null, pipChat: null }), /repeats the current one/);
+});

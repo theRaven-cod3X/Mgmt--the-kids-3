@@ -16,9 +16,8 @@
 // forum and the wiki know a player by, and the members' chamber. They keep the oldest secret in the list, or their
 // own lasting key, which must be set before the old secret is taken away.
 //
-// createServer takes these as options (accountSecretsBefore, forumIdSecret, chamberSecret). The settings in
-// /etc/game/game.env that would carry them on the live server are not read yet: they belong with the deploy
-// scripts and their guide, and are proposed there.
+// On a server these are ACCOUNT_SECRET, ACCOUNT_SECRET_OLD (with commas), FORUM_ID_SECRET and CHAMBER_SECRET in
+// /etc/game/game.env. They are written by "server-secrets.sh renew ACCOUNT_SECRET" (deploy/SECRETS.md), never by hand.
 import { hkdfSync } from 'node:crypto';
 
 /** @typedef {'accounts' | 'verdicts' | 'gallery' | 'tickets' | 'forum' | 'chamber'} Purpose */
