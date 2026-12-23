@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ageDestination, ageRoute, asksYear, isAdult, setupRoute, reusableSession } from '../public/gate.js';
 import { store } from '../public/store.js';
+import { SEATS } from '../public/governance.js';
 
 test('the 13th and 18th birthdays change destinations only after the day itself', () => {
   const today = new Date(2026, 6, 1);
@@ -48,7 +49,8 @@ test('the grown-up pages ask for the birth year in the same words, keep nothing,
   const read = (/** @type {string} */ name) => readFileSync(new URL('../public/' + name, import.meta.url), 'utf8');
   const question = (/** @type {string} */ page) => page.match(/<section class="age-door"[\s\S]*?<\/section>/)?.[0];
   for (const name of ['tokenomics.html', 'dao.html', 'books.html', 'codes.html', 'forum.html', 'project-guides.html',
-    'wiki.html', 'patrons.html', 'senate.html', 'chamber.html', 'office.html', 'community.html', 'support.html']) {
+    'wiki.html', 'patrons.html', 'senate.html', 'chamber.html', 'office.html', 'community.html', 'support.html',
+    ...SEATS.flatMap((seat) => [`senator-${seat.key}.html`, ...(seat.patron ? [`patron-${seat.key}.html`] : [])])]) {
     const page = read(name);
     assert.equal(question(page), question(read('forum.html')), name);
     assert.match(page, /<body [^>]*>\s*<section class="age-door"/, name + ': the question comes first');

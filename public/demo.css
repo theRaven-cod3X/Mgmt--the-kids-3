@@ -293,7 +293,6 @@ html:has(.patrons) { scroll-padding-bottom: calc(86px + env(safe-area-inset-bott
 .patrons .p-listen { margin: 0; padding-inline-start: 1.1em; line-height: 1.6; max-width: 68ch; }
 .patrons .p-listen li { margin-block: 6px; overflow-wrap: anywhere; }
 .patrons .p-listen a { display: inline-block; min-height: 24px; }
-.patrons #listening-links:focus { outline: none; }
 
 /* The places take the bottom of a phone, so the ages and the way back wait at the end of the page. */
 @media screen and (max-width: 720px) and (min-height: 481px) {

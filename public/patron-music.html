@@ -23,9 +23,27 @@
 <link rel="stylesheet" href="views.css">
 <link rel="stylesheet" href="demo.css">
 <link rel="stylesheet" href="lands.css">
+<link rel="stylesheet" href="age-door.css">
+<noscript><link rel="stylesheet" href="age-door-open.css"></noscript>
+<script type="module" src="age-door.js"></script>
 </head>
 <!-- Written by node scripts/community-demo.mjs from public/patrons.js and public/governance.js: do not edit by hand. -->
 <body class="demo-body" data-place="temple" data-page="patrons">
+<section class="age-door" id="age-door" aria-labelledby="age-door-title">
+  <div class="door-in">
+    <span class="door-cake" data-door="cake"></span>
+    <h2 id="age-door-title" data-say>What year were you born?</h2>
+    <p data-say>Only for players of 18 and over.</p>
+    <span class="door-year"><span class="door-row" data-door="boxes" aria-hidden="true"></span><input data-door="year" inputmode="numeric" maxlength="4" autocomplete="off" aria-labelledby="age-door-title" aria-describedby="age-door-error"></span>
+    <p class="door-error" id="age-door-error" data-door="error" role="alert" data-say hidden>Please type a year, like 1998.</p>
+    <fieldset data-door="birthday" hidden><legend data-say>Have you already had your birthday this year?</legend>
+      <label class="pick"><input type="radio" name="had" value="yes"><span data-say>Yes</span></label>
+      <label class="pick"><input type="radio" name="had" value="no"><span data-say>Not yet</span></label></fieldset>
+    <button type="button" data-door="next" data-say>Next</button>
+    <p data-say>Nothing is saved.</p>
+    <a href="./" data-say>Home</a>
+  </div>
+</section>
 <main class="demo patrons">
   <header class="demo-top">
     <a class="demo-brand" href="./"><img src="wolf.svg" alt="" width="40" height="40"> PIP the Bot LLM</a>
@@ -64,7 +82,6 @@
     <h2 id="listening-title">The maker’s shelves: official listening</h2>
     <p>The artists the maker keeps coming back to, by genre, with a song from each one’s own YouTube channel. These are plain links: they open YouTube, where YouTube’s own privacy policy applies. Nothing plays on this page.</p>
     <p class="soft">A dedication from the maker of the game. Nobody named here takes part in it or stands behind it.</p>
-    <p class="actions"><button class="btn" id="listening-adult" type="button" aria-controls="listening-links" aria-expanded="false" hidden>I’m 18 or older · Show the links</button></p>
     <noscript><p>Turn on JavaScript to confirm your age and show the links for this visit.</p></noscript>
     <template id="listening-shelves">
       <h3>Electronic</h3>
@@ -109,7 +126,7 @@
         <li><b>Wolfie’s Just Fine (Jon Lajoie)</b> <a href="https://www.youtube.com/@jonlajoie" rel="noreferrer noopener">Official channel</a> · <a href="https://www.youtube.com/watch?v=_lOrs5crSlo" rel="noreferrer noopener">Everyone Is Dead Except Us (official music video)</a></li>
       </ul>
     </template>
-    <div id="listening-links" tabindex="-1"></div>
+    <div id="listening-links"></div>
   </section>
   <section class="p-box" aria-labelledby="room-title">
     <h2 id="room-title">🎵 The room</h2>

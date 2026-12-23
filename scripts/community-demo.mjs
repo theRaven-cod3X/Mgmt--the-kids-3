@@ -140,7 +140,7 @@ ${AGES.map(([key, icon, name, who]) => {
 ${topics ? '</nav>' : '</details>'}`;
 };
 
-// The birth-year question (public/age-door.js) in front of the two index pages, word for word as on the forum's page.
+// The birth-year question (public/age-door.js) in front of every patron's and senator's page, word for word as on the forum's page.
 const DOOR_HEAD = `<link rel="stylesheet" href="age-door.css">
 <noscript><link rel="stylesheet" href="age-door-open.css"></noscript>
 <script type="module" src="age-door.js"></script>
@@ -166,10 +166,10 @@ ${preview(p)}
 <link rel="stylesheet" href="views.css">
 <link rel="stylesheet" href="demo.css">
 <link rel="stylesheet" href="lands.css">
-${p.crumbs ? '' : DOOR_HEAD}</head>
+${DOOR_HEAD}</head>
 <!-- Written by node scripts/community-demo.mjs from public/patrons.js and public/governance.js: do not edit by hand. -->
 <body class="demo-body" data-place="temple" data-page="patrons">
-${p.crumbs ? '' : DOOR}<main class="demo patrons">
+${DOOR}<main class="demo patrons">
   <header class="demo-top">
     <a class="demo-brand" href="./"><img src="wolf.svg" alt="" width="40" height="40"> PIP the Bot LLM</a>
     <details class="demo-more">
@@ -219,7 +219,7 @@ const youtube = (href) => {
   return esc(url.href);
 };
 // Euterpe's shelves: the maker's artists by genre (crossroads/artists.js) with their official YouTube links
-// (public/listening.js). The links sit in a <template> until a grown-up confirms their age for this visit
+// (public/listening.js). The links sit in a <template> until the birth-year question is answered for this visit
 // (listening-gate.js); nothing is embedded, played or remembered.
 const listening = () => {
   for (const shelf of SHELVES) for (const a of shelf.artists) if (!LISTENING[a.key]) throw new Error(`no listening links for ${a.key}`);
@@ -232,12 +232,11 @@ ${shelf.artists.map((a) => { const l = LISTENING[a.key]; return `        <li><b>
     <h2 id="listening-title">The maker’s shelves: official listening</h2>
     <p>The artists the maker keeps coming back to, by genre, with a song from each one’s own YouTube channel. These are plain links: they open YouTube, where YouTube’s own privacy policy applies. Nothing plays on this page.</p>
     <p class="soft">A dedication from the maker of the game. Nobody named here takes part in it or stands behind it.</p>
-    <p class="actions"><button class="btn" id="listening-adult" type="button" aria-controls="listening-links" aria-expanded="false" hidden>I’m 18 or older · Show the links</button></p>
     <noscript><p>Turn on JavaScript to confirm your age and show the links for this visit.</p></noscript>
     <template id="listening-shelves">
 ${shelves}
     </template>
-    <div id="listening-links" tabindex="-1"></div>
+    <div id="listening-links"></div>
   </section>`;
 };
 
@@ -301,10 +300,10 @@ ${preview(p)}
 <link rel="stylesheet" href="views.css">
 <link rel="stylesheet" href="demo.css">
 <link rel="stylesheet" href="lands.css">
-${p.seat ? '' : DOOR_HEAD}</head>
+${DOOR_HEAD}</head>
 <!-- Written by node scripts/community-demo.mjs from public/senate.js and public/governance.js: do not edit by hand. -->
 <body class="demo-body" data-place="temple" data-page="senate"${p.seat ? ` data-seat="${p.seat}"` : ''}>
-${p.seat ? '' : DOOR}<main class="demo patrons senate">
+${DOOR}<main class="demo patrons senate">
   <header class="demo-top">
     <a class="demo-brand" href="./"><img src="wolf.svg" alt="" width="40" height="40"> PIP the Bot LLM</a>
     <label class="s-language" hidden><span aria-hidden="true">🌐</span> <select id="senate-language" aria-label="Language"></select></label>

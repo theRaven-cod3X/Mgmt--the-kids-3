@@ -381,7 +381,7 @@ The game is for adults: players aged **18 and over**.
 
 A visitor who is under 18 sees Santa bringing Pip. The page offers **Pip's garden** (malign.me) for children under 13 or **Pip's workshop** (malign.tech) for ages 13 to 17. Only the chosen destination stays in memory. A direct visit or a refresh shows both choices. There is no countdown.
 
-The leaderboard and the gallery ask a guest for the birth year, and so do the grown-up pages around the game (`dao.html`, `tokenomics.html`, `books.html`, `codes.html`, `forum.html`, `project-guides.html`, `wiki.html`, `patrons.html`, `senate.html`, `chamber.html`, `office.html`, `community.html`, `support.html`; `age-door.js`). In the chamber, the back office and Pip’s Love Pool the same answer opens the rest of the page. It is one question in one look, only for players of 18 and over, and nothing is saved. Without scripts those pages stay open to read.
+The leaderboard and the gallery ask a guest for the birth year, and so do the grown-up pages around the game (`dao.html`, `tokenomics.html`, `books.html`, `codes.html`, `forum.html`, `project-guides.html`, `wiki.html`, `patrons.html` and each patron’s page, `senate.html` and each senator’s page, `chamber.html`, `office.html`, `community.html`, `support.html`; `age-door.js`). In the chamber, the back office and Pip’s Love Pool the same answer opens the rest of the page. It is one question in one look, only for players of 18 and over, and nothing is saved. Without scripts those pages stay open to read.
 
 Age is self-declared. A link or a view preference cannot prove age. The check creates no youth account or local profile. No birth year or youth answer goes to the server. Only an adult profile opens the game's chat, account and donation screens.
 

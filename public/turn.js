@@ -37,7 +37,8 @@ if (bar) {
   const list = document.querySelector('.pip-menu');
   let listed = false; // the whole list of places lies over the page: the arrows and swipes are its own
   list?.addEventListener('toggle', event => { listed = /** @type {ToggleEvent} */ (event).newState === 'open'; });
-  const reading = () => !listed && !document.querySelector('dialog[open], details[open]');
+  // Nor does a page turn while the birth-year question lies over it (age-door.js).
+  const reading = () => !listed && document.body.hasAttribute('data-year-told') && !document.querySelector('dialog[open], details[open]');
   /** @param {boolean} forward */
   const go = forward => {
     // Changing the Senate language replaces the bar. Follow the links the reader sees now.
