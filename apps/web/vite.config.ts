@@ -15,11 +15,10 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			// The start script stands in the page itself. Its checksum goes into the page, so no other inline script runs.
-			// The web server adds the rest of the policy (deploy/Caddyfile).
-			csp: { mode: 'hash', directives: { 'script-src': ['self'] } },
 			// Plain files that any web server (or Tauri) can serve: no Node needed to show a page.
-			adapter: adapter({ pages: 'build', assets: 'build', strict: true })
+			adapter: adapter({ pages: 'build', assets: 'build', strict: true }),
+			// Whole addresses (/_app/...), so a page's files are found from any folder and from a separate start file.
+			paths: { relative: false }
 		})
 	]
 });

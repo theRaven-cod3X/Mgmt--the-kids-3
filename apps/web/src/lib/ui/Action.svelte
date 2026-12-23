@@ -13,9 +13,9 @@
 	let { kind = 'wait', href, current = false, onclick, children }: Props = $props();
 
 	const colours = {
-		go: 'bg-go text-white font-bold',
-		wait: 'bg-wait text-night',
-		stop: 'bg-stop text-white border-2 border-red-900'
+		go: 'bg-go text-white font-extrabold border-[3px] border-go-edge',
+		wait: 'bg-wait text-night font-bold',
+		stop: 'bg-stop text-white font-extrabold border-[3px] border-stop-edge'
 	};
 </script>
 

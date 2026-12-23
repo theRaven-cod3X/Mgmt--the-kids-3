@@ -8,8 +8,8 @@
 	},
 	"scripts": {
 		"dev": "vite dev",
-		"build": "vite build",
-		"preview": "vite preview",
+		"build": "vite build && node scripts/strict-pages.mjs",
+		"preview": "node scripts/serve.mjs",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
@@ -23,6 +23,7 @@
 		"@sveltejs/kit": "^3.2.0",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
 		"@tailwindcss/vite": "^4.3.5",
+		"@types/node": "^22.20.8",
 		"@wuchale/svelte": "^0.21.4",
 		"bits-ui": "^2.24.3",
 		"pip-core": "file:../../packages/core",
@@ -35,5 +36,8 @@
 	},
 	"overrides": {
 		"@sveltejs/kit": "$@sveltejs/kit"
+	},
+	"engines": {
+		"node": ">=22.13"
 	}
 }

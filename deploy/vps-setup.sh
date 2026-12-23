@@ -778,9 +778,9 @@ $names {
 	import languages
 	handle @web_screen {
 		root * {vars.web_root}
-		# The same protection as the plain pages get from server/server.js. Each page names its own inline script by
-		# checksum in a second policy (apps/web/vite.config.ts), and a browser obeys both.
-		header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		# The same protection as the plain pages get from server/server.js. The build leaves no code inside a page
+		# (apps/web/scripts/strict-pages.mjs), so scripts come only from files.
+		header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 		header X-Content-Type-Options nosniff
 		header Referrer-Policy no-referrer
 		header X-Frame-Options DENY

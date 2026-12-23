@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '../app.css';
-	import favicon from '#lib/assets/favicon.svg';
+	// The game's own icon, from the plain site's folder.
+	import favicon from '../../../../public/icons/favicon-32.png';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();

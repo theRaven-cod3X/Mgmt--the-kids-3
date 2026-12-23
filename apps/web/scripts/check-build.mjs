@@ -1,5 +1,6 @@
 // Looks at what `npm run build` wrote, without a browser: every language has its page, the page says
-// which language and direction it is, its words are translated, and every file it asks for is there.
+// which language and direction it is, its words are translated, every file it asks for is there, and
+// no page carries code of its own (the game allows scripts only from its own files).
 import { access, readFile } from 'node:fs/promises';
 import { LANGUAGE_GROUPS, RTL_LANGUAGES } from 'pip-core/config';
 import { locales } from '../src/locales/data.js';
@@ -27,8 +28,10 @@ for (const code of locales) {
 	if (!html.includes(`<html lang="${lang}" dir="${dir}">`)) problems.push(`${code}: the page does not say lang="${lang}" dir="${dir}"`);
 	if (!html.includes('id="game"')) problems.push(`${code}: the #game place is missing`);
 	if (code !== 'en' && !animals.has(code) && sentence(html) === sentence(english)) problems.push(`${code}: the page is still in English`);
-	if (!/<meta http-equiv="content-security-policy" content="script-src 'self' 'sha256-/i.test(html)) problems.push(`${code}: the page does not name its start script by checksum`);
-	for (const [, file] of html.matchAll(/(?:href|src)="(?:\.\.?\/)*(_app\/[^"]+)"/g)) {
+	if (/<script(?![^>]*\bsrc=)[^>]*>/.test(html)) problems.push(`${code}: the page carries a script of its own`);
+	if (/<style[\s>]/.test(html)) problems.push(`${code}: the page carries a style sheet of its own`);
+	if (/\son[a-z]+="/.test(html)) problems.push(`${code}: the page carries code in an attribute`);
+	for (const [, file] of html.matchAll(/(?:href|src)="\/?(?:\.\.?\/)*(_app\/[^"]+)"/g)) {
 		await access(new URL(file, build)).catch(() => problems.push(`${code}: ${file} is missing`));
 	}
 }
