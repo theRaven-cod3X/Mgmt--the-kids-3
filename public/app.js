@@ -3042,7 +3042,9 @@ const pages = {
       // Without a session there is nothing of this player on the server to erase by tag (401): only registered players' games are kept.
       /** @param {Promise<unknown>} job */
       const goneOrNoAccount = (job) => job.then(() => true, (/** @type {import('./api.js').ApiError} */ error) => error.status === 404 || (error.status === 401 && !me.session));
-      const results = await Promise.all([goneOrNoAccount(api.erasePlayer(me.tag, me.session)), ...(me.session ? [gone(api.deleteAccount(me.session))] : []), ...me.games.filter((g) => g.deleteToken).map((g) => gone(api.deleteGame(g.id, /** @type {string} */ (g.deleteToken))))]);
+      const results = await Promise.all([goneOrNoAccount(api.erasePlayer(me.tag, me.session)), ...me.games.filter((g) => g.deleteToken).map((g) => gone(api.deleteGame(g.id, /** @type {string} */ (g.deleteToken))))]);
+      // The account goes last: its session is what allows the games to be erased.
+      if (me.session && results.every((ok) => ok)) results.push(await gone(api.deleteAccount(me.session)));
       const failed = results.filter((ok) => !ok).length;
       if (failed) { status.textContent = t('{n} games could not be erased from the gallery. Try again when you are online.', { n: failed }); return; }
       (inbox.clear(me.id), store.remove(me.id)); go('home');
