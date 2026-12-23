@@ -1,0 +1,9 @@
+# The screens of apps/web (the SvelteKit build) that visitors get. Everything else stays with the plain pages.
+#
+# One screen on each line: its address after the language, with a slash at both ends.
+#   /games/    releases /en/games/, /cs/games/ and the same screen in every other language
+#   /          releases the front page of every language: /en/, /cs/ ... (today these show the plain game)
+#
+# A screen goes on this list when it is finished and tested. Taking its line out gives its address back to the
+# plain pages. The change goes live with the next release, and game-deploy --rollback undoes it.
+# With no screen on the list nothing is built and nothing is downloaded. See deploy/HOSTINGER.md, "New screens".

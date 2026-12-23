@@ -57,6 +57,13 @@ test('age and shop links reach the right final page through real Caddy and Node'
   // Only test the stock community redirects. No installation, PHP, Docker or live service.
   mkdirSync(join(temp,'current'));
   writeFileSync(join(temp,'current','index.html'), '<title>Wiki test</title>');
+  // Two released screens of the new build. The front page (/en/) is not released, so it stays the plain one.
+  const web = { 'en/trial/index.html': '<title>New</title>', 'de/trial/index.html': '<title>Neu</title>', 'cat/trial/index.html': '<title>Meow</title>',
+    '_app/immutable/start.js': 'export {};', '_app/version.json': '{}' };
+  for (const [name, body] of Object.entries(web)) {
+    mkdirSync(join(temp, 'web', name, '..'), { recursive: true });
+    writeFileSync(join(temp, 'web', name), body);
+  }
   const community = run('bash', ['-c', [
     'source deploy/community-setup.sh',
     'render_forum_caddy forum.gameoflife.digital "$1" 1',
@@ -64,7 +71,7 @@ test('age and shop links reach the right final page through real Caddy and Node'
   ].join('; '), 'community', String(game.address().port), temp]);
   assert.equal(community.status,0,community.stderr);
   const config = () => generated.stdout.replace('\n{\n', '\n{\n\tadmin off\n\tauto_https off\n')
-    .replace('import /etc/caddy/community.d/*.caddy', community.stdout).replaceAll('/opt/game/current', root)
+    .replace('import /etc/caddy/community.d/*.caddy', community.stdout).replaceAll('/opt/game/current/.web', join(temp, 'web')).replaceAll('/opt/game/current', root)
     .replaceAll('/var/lib/game-library/published', temp)
     .replace(/^([a-z0-9., -]+) \{$/gm, (_, names) =>
       names.split(', ').map(name => 'http://' + name + ':' + edge).join(', ') + ' {\n\tbind 127.0.0.1');
@@ -242,6 +249,33 @@ test('age and shop links reach the right final page through real Caddy and Node'
     }
   }
   assert.equal((await send(new URL('https://malign.me/de/dao.html'))).statusCode, 404);
+  // The new screens stand beside the plain pages, on the game's own addresses only.
+  for (const host of ['gameoflife.digital', 'www.gameoflife.digital']) {
+    const plain = await send(new URL('https://' + host + '/en/'));
+    for (const [name, body] of Object.entries(web)) {
+      const file = await send(new URL('https://' + host + '/' + name.replace('index.html', '') + '?slow=1'));
+      assert.equal(file.statusCode, 200, name);
+      assert.equal(file.body.toString(), body, name);
+      assert.equal(file.headers['cache-control'], name.includes('immutable') ? 'public, max-age=31536000, immutable' : 'no-cache', name);
+      for (const rule of ['x-content-type-options', 'referrer-policy', 'x-frame-options', 'cross-origin-opener-policy', 'cross-origin-resource-policy', 'permissions-policy']) {
+        assert.equal(file.headers[rule], plain.headers[rule].split(', no-')[0], rule);
+      }
+      assert.match(file.headers['content-security-policy'], /^default-src 'self'; .*object-src 'none'; .*frame-ancestors 'none'$/);
+    }
+    for (const bare of ['/en/trial', '/cat/trial']) {
+      const slash = await send(new URL('https://' + host + bare));
+      assert.equal(slash.statusCode, 302, bare);
+      assert.equal(slash.headers.location, bare + '/', bare);
+    }
+    for (const path of ['/trial/', '/fr/trial/', '/de/en/trial/', '/en/_app/version.json', '/_app/', '/_app/missing.js', '/cat/', '/web/en/trial/', '/.web/en/trial/']) {
+      const refused = await send(new URL('https://' + host + path));
+      assert.equal(refused.statusCode, 404, host + path);
+      assert.equal(refused.headers.location, undefined, host + path);
+    }
+  }
+  for (const host of ['malign.io', 'malign.me', 'malign.tech', 'malign.shop', 'shop.gameoflife.digital']) {
+    for (const path of ['/en/trial/', '/_app/version.json']) assert.equal((await send(new URL('https://' + host + path))).statusCode, 404, host + path);
+  }
   assert.equal((await send(new URL('https://gameoflife.digital/de/api/pip/love-pool'))).statusCode, 200);
   await check('malign.me', 'de/map', 'https://malign.io/map.html#kids');
   await check('gameoflife.digital', 'sk/shop', 'https://shop.gameoflife.digital/');
