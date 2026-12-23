@@ -60,6 +60,9 @@ nav.office-home { min-width: 0; gap: 4px 18px; }
 .app-steps li.now { color: var(--ink); }
 .app-steps li.now::before, .app-steps li.done::before { background: var(--go-fill, #1F7A45); border-color: var(--go-edge, #145A32); color: #fff; }
 .app-steps li.done::before { content: '✓'; }
+#app-sign-in h3 { margin: 6px 0 -12px; }
+#app-sign-in .google-box { min-height: 48px; }
+#app-sign-in .office-note:empty { position: absolute; }
 #app-sign-in .mono.big { font-size: 24px; letter-spacing: 0.06em; }
 #app-sign-in .account-password input { min-height: 48px; padding: 0 12px; font: inherit; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper, #fff); color: var(--ink); }
 

@@ -57,7 +57,9 @@ const visit = adultVisit(adult,signal=>{
     firebase = config.firebaseAuth === true;
     const b = document.querySelector('#firebase-login');
     if (b instanceof HTMLButtonElement) b.disabled = !firebase;
-    if (firebase) document.querySelector('.firebase-off')?.remove();
+    if (!firebase) return;
+    document.querySelector('.firebase-off')?.remove();
+    document.querySelector('.firebase-on')?.removeAttribute('hidden');
   }).catch(()=>{});
 },()=>{ reset(); firebase = false; render(); });
 
@@ -205,8 +207,13 @@ function login() {
   const fire = button(t('Sign in with Firebase'),()=>void send({type:'view'},'',()=>auth.login('firebase',slow)),'wallet','star');
   fire.id = 'firebase-login';
   fire.disabled = !firebase;
+  // The page is drawn before the server says which sign-ins are on.
+  const apart = hint('Firebase opens a separate account. It does not show games saved with the original Google sign-in.');
+  apart.classList.add('firebase-on');
+  apart.hidden = !firebase;
   return panel(title('Sign in','account'),hint('Sign here to prove control of your wallet. No payment is requested.'),
     el('div','stack',meta,fire),
+    apart,
     meta.disabled && el('small','muted','MetaMask · '+t('Sign-in unavailable')),
     !firebase && el('small','muted firebase-off','Firebase · '+t('Sign-in unavailable')),go('senate','View as a guest','bare'));
 }

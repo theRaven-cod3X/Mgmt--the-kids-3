@@ -10,7 +10,8 @@
 .share-review p { color: var(--soft); margin: .55em 0; }
 .share-review strong { color: var(--sea); display: block; }
 .share-review .share-actions { display: flex; gap: .6em; flex-wrap: wrap; margin-top: 1.15em; position: sticky; bottom: 0; background: var(--paper); padding: 6px 0; }
-.share-review .share-actions .btn { flex: 1 1 7rem; padding: 8px; overflow-wrap: anywhere; }
+.share-review .share-actions .btn { flex: 1 1 7rem; padding: 8px; overflow-wrap: anywhere; text-align: center; }
+.share-review .share-actions { --pl-btn: var(--pl-ground); } /* a plain button in the window's own colour would have no edge */
 .slow .share-review { font-size: 1.3rem; }
 #view .result-share { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
 #view .result-share .btn { min-height: 46px; padding: 8px 18px; font-size: 1rem; }

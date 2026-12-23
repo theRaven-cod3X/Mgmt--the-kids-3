@@ -86,8 +86,6 @@ async function run(message, action) {
       : code === 'auth/popup-blocked' ? 'Allow a pop-up for Google sign-in and try again.'
       : code === 'auth/weak-password' || code === 'auth/password-does-not-meet-requirements' ? 'Choose a longer, stronger password.'
       : code === 'auth/too-many-requests' ? 'Please wait before trying again.'
-      : code === 'auth/invalid-verification-code' ? 'Check the six digits and try again.'
-      : code === 'auth/code-expired' ? 'This code has expired. Request a new code.'
       : 'Could not finish this step. Check your details and connection, or try another method.';
   } finally {
     controls.disabled = false;
@@ -97,7 +95,6 @@ async function run(message, action) {
 /** @typedef {{ emailVerified: boolean, getIdToken: () => Promise<string> }} User */
 /** @typedef {Promise<{ user: User }>} Result */
 /** @typedef {{ useDeviceLanguage: () => void }} Auth */
-/** @typedef {{ clear: () => void }} Captcha */
 /**
  * Only the modular Auth APIs needed here. Keep this boundary typed without bundling an SDK with the game.
  * @typedef {{
@@ -109,8 +106,6 @@ async function run(message, action) {
  *   signInWithEmailAndPassword: (auth: Auth, email: string, password: string) => Result,
  *   sendEmailVerification: (user: User) => Promise<void>,
  *   sendPasswordResetEmail: (auth: Auth, email: string) => Promise<void>,
- *   RecaptchaVerifier: new (auth: Auth, box: HTMLElement, options: {size: string}) => Captcha,
- *   signInWithPhoneNumber: (auth: Auth, phone: string, verifier: Captcha) => Promise<{confirm: (code: string) => Result}>,
  *   signOut: (auth: Auth) => Promise<void>
  * }} Provider
  */
@@ -132,7 +127,7 @@ async function start() {
   });
   auth.useDeviceLanguage();
   cleanup = () => { void provider.signOut(auth).catch(() => {}); };
-  let removing = eraseOnly, nextMessage = 0;
+  let removing = eraseOnly;
 
   /** @param {User} user */
   async function complete(user) {
@@ -172,15 +167,14 @@ async function start() {
   const back = () => button('Other methods', methods, 'quiet');
   function methods() {
     show(removing ? 'Verify the sign-in to delete' : 'Choose how to sign in',
-      paragraph(removing ? 'Choose your original method. Google or phone can create a sign-in if you use a new account. You will confirm deletion separately.'
-        : 'Google and phone can create a Firebase account. If you played with the original Google button, go back and use it to keep your old games.'),
+      paragraph(removing ? 'Choose your original method. Google can create a sign-in if you use a new account. You will confirm deletion separately.'
+        : 'This opens a separate account, even with a Google address you used before. If you saved games with the original Google button, close this window and use that button to find them.'),
       button('Continue with Google', () => run('Waiting for Google…', async () => {
         const google = new provider.GoogleAuthProvider();
         google.setCustomParameters({ prompt: 'select_account' });
         await complete((await provider.signInWithPopup(auth, google)).user);
-      })),
+      }), 'primary'),
       button('Email and password', () => email(false)),
-      button('Phone number', phone),
       ...(eraseOnly ? [] : [button(removing ? 'Back to sign-in' : 'Delete a Firebase sign-in', () => {
         removing = !removing;
         methods();
@@ -209,7 +203,7 @@ async function start() {
           button('Sign in with email', () => email(false), 'primary'), back());
       });
     }, 'primary');
-    password.input.onkeydown = event => { if (event.key === 'Enter') submit.click(); };
+    address.input.onkeydown = password.input.onkeydown = event => { if (event.key === 'Enter') submit.click(); };
     const reset = button('Reset password', () => {
       if (!address.input.reportValidity()) return;
       void run('Requesting a reset link…', async () => {
@@ -225,47 +219,6 @@ async function start() {
       ...(!create ? [reset] : []), back());
   }
 
-  function phone() {
-    const number = field('Phone number with country code', 'tel', 'tel');
-    number.input.pattern = '\\+[1-9][0-9]{6,14}';
-    number.input.title = 'Enter +, the country code and your number, using digits only.';
-    const box = document.createElement('div');
-    box.id = 'captcha';
-    const send = button('Send one text message', () => {
-      if (!number.input.reportValidity()) return;
-      if (Date.now() < nextMessage) {
-        status.textContent = 'Please wait a minute before requesting another text.';
-        return;
-      }
-      void run('Complete the security check to receive a code.', async () => {
-        const verifier = new provider.RecaptchaVerifier(auth, box, { size: 'compact' });
-        try {
-          nextMessage = Date.now() + 60000;
-          const sms = await provider.signInWithPhoneNumber(auth, number.input.value, verifier);
-          if (!active()) return closeAccess();
-          const code = field('Six-digit code', 'text', 'one-time-code');
-          code.input.inputMode = 'numeric';
-          code.input.pattern = '[0-9]{6}';
-          code.input.maxLength = 6;
-          const confirm = button('Check code', () => {
-            if (!code.input.reportValidity()) return;
-            void run('Checking your code…', async () => {
-              const request = sms.confirm(code.input.value);
-              code.input.value = '';
-              await complete((await request).user);
-            });
-          }, 'primary');
-          code.input.onkeydown = event => { if (event.key === 'Enter') confirm.click(); };
-          show('Check your messages', code.label, confirm, button('Request another code', phone), back());
-        } finally {
-          verifier.clear();
-          box.replaceChildren();
-        }
-      });
-    }, 'primary');
-    show('Sign in by text', paragraph('By choosing Send, you agree to receive a verification text. Message and data rates may apply. Google stores your number for spam and abuse prevention and uses reCAPTCHA for a security check.'),
-      number.label, send, box, back());
-  }
   methods();
 }
 
@@ -279,9 +232,10 @@ function openFromGame(event) {
 }
 
 function welcome() {
-  show(eraseOnly ? 'Delete a Firebase sign-in' : 'Sign in or manage access',
-    paragraph(eraseOnly ? 'Erase the game account first. Verify the Firebase sign-in before deleting it.' : 'Online sign-in is optional. You can play locally without an account.'),
-    paragraph('Continuing connects to Google’s Firebase Authentication. Google stores your sign-in details. The SDK may store technical and date information in this browser. The proof sent to the game can contain your email or phone number. The game keeps a coded identifier instead.'),
+  show(eraseOnly ? 'Delete a Firebase sign-in' : 'Sign in with email or Google',
+    paragraph(eraseOnly ? 'Erase the game account first. Verify the Firebase sign-in before deleting it.' : 'You can also play without an account.'),
+    paragraph('Google runs this sign-in, with a service called Firebase. It keeps your email address and sign-in details, and may store technical details and dates in this browser.'),
+    paragraph('Your email address can pass through the game when you sign in. The game does not keep it. It keeps a code made from your sign-in instead.'),
     button('I am 18 or older', () => run('Connecting to Firebase…', start), 'primary'));
 }
 

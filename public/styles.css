@@ -1759,7 +1759,7 @@ html.calm *, html.calm *::before, html.calm *::after { animation-duration: 0.01m
 .level.done { color: var(--ink); } .level.done .level-art { border-color: var(--sea); box-shadow: 0 0 0 3px var(--marble), 0 0 0 5px var(--sea); }
 .level.next .level-art { border-style: dashed; border-color: var(--busy-line, #E39B1C); }
 .level-count { grid-column: 1 / -1; text-align: center; font-family: 'Fredoka', sans-serif; font-size: 15px; color: var(--soft); }
-.key-title { font-family: var(--title, 'Fredoka', Nunito, sans-serif); font-size: 18px; margin: 2px 0 0; }
+.key-title { font-family: var(--title, 'Fredoka', Nunito, sans-serif); font-size: 1em; margin: 2px 0 0; }
 .key-ring { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .key { font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; min-height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   border: 2px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); transition: transform 0.15s ease; }
@@ -1767,6 +1767,10 @@ html.calm *, html.calm *::before, html.calm *::after { animation-duration: 0.01m
 .key[aria-pressed="true"] { border-color: var(--ink); transform: translateY(-3px) rotate(-3deg); box-shadow: 0 4px 0 var(--ink); }
 .key:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .key-panel { display: flex; flex-direction: column; gap: 10px; }
+.key-panel .google-box { min-height: 48px; }
+.key-panel [role="status"]:empty { position: absolute; } /* still there for a screen reader, without a gap */
+html.slow .key:not(.door) { font-size: 17px; }
+[data-account-focus] { scroll-margin-block: 9rem; }
 .unlocked { display: flex; align-items: center; gap: 10px; margin: 0; }
 .unlocked .key-art svg { width: 64px; height: 32px; animation: key-turn 0.6s ease-out 1; }
 .unlocked .stamp { font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 700; color: var(--sea); border: 3px solid var(--sea); border-radius: 10px; padding: 2px 12px; transform: rotate(-6deg); }
@@ -2022,13 +2026,28 @@ html.slow :is(.game-links a,.game-links button,.gallery-tools button,.gallery-so
 .wallet-layout .level-track { grid-template-columns:repeat(3,minmax(0,1fr)); margin:0; padding:1.1rem .5rem .7rem; }
 .wallet-layout .level-track::before { top:calc(1.1rem + 30px); }
 .wallet-layout .level-name { hyphens:auto; }
-.wallet-layout .keep-body { container-type:inline-size; }
-.wallet-layout .key-ring { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.wallet-layout .keep-body { container-type:inline-size; --pl-btn:var(--pl-ground); }
+.wallet-layout .key-ring:not(.doors) { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .wallet-layout .actions .btn { flex:1 1 auto; }
 .wallet-layout .account-password summary { padding-block:.7rem; min-height:44px; }
 .wallet-layout .keep-body input { min-width:0; }
+/* Two doors: when two keys can mean Google, each is a wide row that says whose games it holds. The other keys sit below. */
+.key-ring.doors { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.key.door { grid-column:1 / -1; flex-direction:row; justify-content:flex-start; gap:.9rem; padding:.8rem .9rem; font-size:inherit; text-align:start; }
+.key.door .key-art { flex:none; }
+.key-ring > .key-panel, .key-ring > .apart { grid-column:1 / -1; min-width:0; }
+.key-ring > .key-panel { padding-block:.4rem .6rem; }
+.key-ring > .apart { margin:.1rem 0 .5rem; }
+.door-words { display:grid; gap:.15rem; min-width:0; overflow-wrap:anywhere; }
+.door-name { font-size:1em; line-height:1.25; }
+.door-line { font-size:.85em; font-weight:600; line-height:1.4; color:var(--soft); }
+.door-last { font-size:.79em; font-weight:800; line-height:1.35; color:var(--sea); }
+.key.door[aria-pressed="true"] { transform:none; box-shadow:inset 6px 0 var(--sea); }
+[dir="rtl"] .key.door[aria-pressed="true"] { box-shadow:inset -6px 0 var(--sea); }
+.key-new { border-inline-start:6px solid var(--gold); padding-inline-start:.8rem; margin:0; font-weight:700; }
 @container (width < 18.5rem) {
   .wallet-layout .key-ring { grid-template-columns:minmax(0,1fr); }
+  .key.door .key-art { display:none; }
   .wallet-layout .wallet-help:not(:empty) { padding: .5rem .55rem; }
   .wallet-layout .key { flex-direction:row; min-height:50px; gap:.75rem; }
   .wallet-layout .key[aria-pressed=true] { transform:none; box-shadow:inset 4px 0 var(--ink); }
