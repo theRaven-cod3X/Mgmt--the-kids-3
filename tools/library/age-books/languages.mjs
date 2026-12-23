@@ -1,0 +1,59 @@
+// Pip's age books in other languages. Each language is one file in words/: the English sentence, then its translation.
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { AGE_BOOKS } from './books.mjs';
+
+/** Sentences outside books.mjs: the frame of every book. */
+const FRAME = ['Free for everyone.', 'This certificate says that', 'Pip'];
+/** The English edition names British and Irish numbers. The others name one number for children and one for danger. */
+const SWAPS = new Map([
+  ['Tell a parent, a teacher, a grandparent. Nobody near? Children can call **116 111** in most of Europe, **0800 1111** in the UK or **1800 66 66 66** in Ireland. In danger right now? Call **112**.',
+    'Tell a parent, a teacher, a grandparent. Nobody near? Children can call **{child}**. In danger right now? Call **{danger}**.'],
+  ['Call **112**, or your own emergency number. Nobody will be cross if it was nothing.', 'Call **{danger}**. Nobody will be cross if it was nothing.'],
+  ['Somewhere else? **findahelpline.com** lists free helplines by country. Or ask your doctor who is near you.', '**findahelpline.com** lists free helplines by country. Or ask your doctor who is near you.'],
+]);
+const CHILD = ['{child}', 'Children and teenagers. Free.'];
+const FIND = ['findahelpline.com', 'Free helplines, country by country.'];
+const DANGER = ['{danger}', 'In danger right now: the emergency number.'];
+
+/** Every text of a book, its pictures' words included, through one function.
+ * @param {any} value @param {(text: string) => string} say @param {string} [name] @returns {any} */
+function through(value, say, name = '') {
+  if (typeof value === 'string') {
+    if (['key', 'file', 'size', 'tone'].includes(name) || !/\p{L}/u.test(value)) return value;
+    if (value.startsWith('<svg')) return value.replace(/(<text[^>]*>)([^<]*\p{L}[^<]*)(?=<\/text>)/gu, (_all, open, text) => open + say(text));
+    return say(value);
+  }
+  if (Array.isArray(value)) return value.map((item) => through(item, say, name));
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, through(item, say, key)]));
+  return value;
+}
+/** The books as the other languages start from them. */
+const start = AGE_BOOKS.map((book) => ({ ...through(book, (text) => SWAPS.get(text) ?? text),
+  pages: book.pages.map((page) => ({ ...through(page, (text) => SWAPS.get(text) ?? text),
+    ...(page.help ? { help: book.key === 'heart' ? [DANGER] : book.key === 'map' ? [CHILD, FIND, DANGER] : [CHILD, DANGER] } : {}) })) }));
+
+/** Each sentence once, by the book that says it first. @returns {Map<string, string>} */
+export function sentences() {
+  const found = new Map(FRAME.map((text) => [text, 'frame']));
+  for (const book of start) through(book, (text) => { if (!found.has(text) && !/^\{\w+\}$|^findahelpline\.com$/.test(text)) found.set(text, book.key); return text; });
+  return found;
+}
+
+const file = (/** @type {string} */ code) => new URL(`words/${code}.json`, import.meta.url);
+/** The languages that have words. @returns {string[]} */
+export const codes = () => readdirSync(new URL('words/', import.meta.url)).filter((name) => name.endsWith('.json')).map((name) => name.slice(0, -5)).sort();
+/** The books of one language. @param {string} code */
+export function booksIn(code) {
+  if (code === 'en') return { books: AGE_BOOKS, say: (/** @type {string} */ text) => text };
+  if (!existsSync(file(code))) throw new Error(`No words for ${code}.`);
+  const { numbers, words } = JSON.parse(readFileSync(file(code), 'utf8'));
+  const say = (/** @type {string} */ text) => {
+    if (/^\{\w+\}$|^findahelpline\.com$/.test(text)) return text;
+    if (!(text in words)) throw new Error(`${code} has no words for: ${text}`);
+    // Thai repeats a word with ๆ, which never starts a line.
+    return words[text].replaceAll(' ๆ', '\u00a0ๆ').replaceAll('{child}', numbers.child).replaceAll('{danger}', numbers.danger);
+  };
+  const place = (/** @type {string[]} */ [number, text]) => [number.replace('{child}', numbers.child).replace('{danger}', numbers.danger), text === FIND[1] ? say(text) : `${say(text)} (${numbers.country})`];
+  return { say, books: start.map((book) => ({ ...through(book, say), key: book.key, size: book.size, file: book.file.replace('-EN.pdf', `-${code.toUpperCase()}.pdf`),
+    pages: book.pages.map((page) => ({ ...through(page, say), ...(page.help ? { help: page.help.filter((row) => row !== CHILD || page.help?.length !== 3 || numbers.child !== FIND[0]).map(place) } : {}) })) })) };
+}

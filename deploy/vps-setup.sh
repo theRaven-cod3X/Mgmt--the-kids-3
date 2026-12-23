@@ -217,11 +217,75 @@ render_library_route() {
     O-Pip-kai-i-ochi-kai-toso-tromaktiki-TN-EL
     O-livrinho-do-Pip-PT
     O-pequeno-livro-do-Pip-para-gatos-e-caes-PT
+    Pip-Dreams-3-to-5-AR
+    Pip-Dreams-3-to-5-BN
+    Pip-Dreams-3-to-5-CS
+    Pip-Dreams-3-to-5-DE
+    Pip-Dreams-3-to-5-EL
+    Pip-Dreams-3-to-5-EN
+    Pip-Dreams-3-to-5-ES
+    Pip-Dreams-3-to-5-FA
+    Pip-Dreams-3-to-5-FI
+    Pip-Dreams-3-to-5-FR
+    Pip-Dreams-3-to-5-HE
+    Pip-Dreams-3-to-5-HI
+    Pip-Dreams-3-to-5-HU
+    Pip-Dreams-3-to-5-ID
+    Pip-Dreams-3-to-5-IT
+    Pip-Dreams-3-to-5-JA
+    Pip-Dreams-3-to-5-KO
+    Pip-Dreams-3-to-5-LT
+    Pip-Dreams-3-to-5-NL
+    Pip-Dreams-3-to-5-PL
+    Pip-Dreams-3-to-5-PT
+    Pip-Dreams-3-to-5-RO
+    Pip-Dreams-3-to-5-RU
+    Pip-Dreams-3-to-5-SK
+    Pip-Dreams-3-to-5-SV
+    Pip-Dreams-3-to-5-SW
+    Pip-Dreams-3-to-5-TA
+    Pip-Dreams-3-to-5-TH
+    Pip-Dreams-3-to-5-TR
+    Pip-Dreams-3-to-5-UK
+    Pip-Dreams-3-to-5-VI
+    Pip-Dreams-3-to-5-ZH
     Pip-a-ne-tak-strasidelna-AI-CS
     Pip-a-nie-az-taka-strasidelna-AI-SK
     Pip-and-the-Not-So-Scary-AI-CAT
     Pip-and-the-Not-So-Scary-AI-DOG
     Pip-and-the-Not-So-Scary-AI-EN
+    Pip-and-the-Weather-Inside-6-to-8-AR
+    Pip-and-the-Weather-Inside-6-to-8-BN
+    Pip-and-the-Weather-Inside-6-to-8-CS
+    Pip-and-the-Weather-Inside-6-to-8-DE
+    Pip-and-the-Weather-Inside-6-to-8-EL
+    Pip-and-the-Weather-Inside-6-to-8-EN
+    Pip-and-the-Weather-Inside-6-to-8-ES
+    Pip-and-the-Weather-Inside-6-to-8-FA
+    Pip-and-the-Weather-Inside-6-to-8-FI
+    Pip-and-the-Weather-Inside-6-to-8-FR
+    Pip-and-the-Weather-Inside-6-to-8-HE
+    Pip-and-the-Weather-Inside-6-to-8-HI
+    Pip-and-the-Weather-Inside-6-to-8-HU
+    Pip-and-the-Weather-Inside-6-to-8-ID
+    Pip-and-the-Weather-Inside-6-to-8-IT
+    Pip-and-the-Weather-Inside-6-to-8-JA
+    Pip-and-the-Weather-Inside-6-to-8-KO
+    Pip-and-the-Weather-Inside-6-to-8-LT
+    Pip-and-the-Weather-Inside-6-to-8-NL
+    Pip-and-the-Weather-Inside-6-to-8-PL
+    Pip-and-the-Weather-Inside-6-to-8-PT
+    Pip-and-the-Weather-Inside-6-to-8-RO
+    Pip-and-the-Weather-Inside-6-to-8-RU
+    Pip-and-the-Weather-Inside-6-to-8-SK
+    Pip-and-the-Weather-Inside-6-to-8-SV
+    Pip-and-the-Weather-Inside-6-to-8-SW
+    Pip-and-the-Weather-Inside-6-to-8-TA
+    Pip-and-the-Weather-Inside-6-to-8-TH
+    Pip-and-the-Weather-Inside-6-to-8-TR
+    Pip-and-the-Weather-Inside-6-to-8-UK
+    Pip-and-the-Weather-Inside-6-to-8-VI
+    Pip-and-the-Weather-Inside-6-to-8-ZH
     Pip-ar-Toto-Bhoyer-Noy-Emon-AI-BN
     Pip-aur-AI-jo-Utna-Daravna-Nahin-HI
     Pip-dan-AI-yang-Tidak-Terlalu-Menakutkan-ID
@@ -230,6 +294,70 @@ render_library_route() {
     Pip-es-a-nem-is-olyan-ijeszto-MI-HU
     Pip-et-l-IA-qui-ne-fait-pas-si-peur-FR
     Pip-for-Cats-and-Dogs-EN
+    Pip-for-Grown-ups-AR
+    Pip-for-Grown-ups-BN
+    Pip-for-Grown-ups-CS
+    Pip-for-Grown-ups-DE
+    Pip-for-Grown-ups-EL
+    Pip-for-Grown-ups-EN
+    Pip-for-Grown-ups-ES
+    Pip-for-Grown-ups-FA
+    Pip-for-Grown-ups-FI
+    Pip-for-Grown-ups-FR
+    Pip-for-Grown-ups-HE
+    Pip-for-Grown-ups-HI
+    Pip-for-Grown-ups-HU
+    Pip-for-Grown-ups-ID
+    Pip-for-Grown-ups-IT
+    Pip-for-Grown-ups-JA
+    Pip-for-Grown-ups-KO
+    Pip-for-Grown-ups-LT
+    Pip-for-Grown-ups-NL
+    Pip-for-Grown-ups-PL
+    Pip-for-Grown-ups-PT
+    Pip-for-Grown-ups-RO
+    Pip-for-Grown-ups-RU
+    Pip-for-Grown-ups-SK
+    Pip-for-Grown-ups-SV
+    Pip-for-Grown-ups-SW
+    Pip-for-Grown-ups-TA
+    Pip-for-Grown-ups-TH
+    Pip-for-Grown-ups-TR
+    Pip-for-Grown-ups-UK
+    Pip-for-Grown-ups-VI
+    Pip-for-Grown-ups-ZH
+    Pip-for-Kids-at-Heart-AR
+    Pip-for-Kids-at-Heart-BN
+    Pip-for-Kids-at-Heart-CS
+    Pip-for-Kids-at-Heart-DE
+    Pip-for-Kids-at-Heart-EL
+    Pip-for-Kids-at-Heart-EN
+    Pip-for-Kids-at-Heart-ES
+    Pip-for-Kids-at-Heart-FA
+    Pip-for-Kids-at-Heart-FI
+    Pip-for-Kids-at-Heart-FR
+    Pip-for-Kids-at-Heart-HE
+    Pip-for-Kids-at-Heart-HI
+    Pip-for-Kids-at-Heart-HU
+    Pip-for-Kids-at-Heart-ID
+    Pip-for-Kids-at-Heart-IT
+    Pip-for-Kids-at-Heart-JA
+    Pip-for-Kids-at-Heart-KO
+    Pip-for-Kids-at-Heart-LT
+    Pip-for-Kids-at-Heart-NL
+    Pip-for-Kids-at-Heart-PL
+    Pip-for-Kids-at-Heart-PT
+    Pip-for-Kids-at-Heart-RO
+    Pip-for-Kids-at-Heart-RU
+    Pip-for-Kids-at-Heart-SK
+    Pip-for-Kids-at-Heart-SV
+    Pip-for-Kids-at-Heart-SW
+    Pip-for-Kids-at-Heart-TA
+    Pip-for-Kids-at-Heart-TH
+    Pip-for-Kids-at-Heart-TR
+    Pip-for-Kids-at-Heart-UK
+    Pip-for-Kids-at-Heart-VI
+    Pip-for-Kids-at-Heart-ZH
     Pip-gwa-Geureoke-Museopji-Aneun-Ingongjineung-KO
     Pip-i-ne-takoy-uzh-strashny-II-RU
     Pip-i-ne-takyi-uzhe-i-strashnyi-ShI-UK
@@ -259,10 +387,74 @@ render_library_route() {
     Pippu-no-chiisana-hon-JA
     Pippu-to-Sonnani-Kowakunai-AI-JA
     Pippum-Avvalavu-Bayamillatha-AI-yum-TA
+    Pips-Map-of-Brave-9-to-12-AR
+    Pips-Map-of-Brave-9-to-12-BN
+    Pips-Map-of-Brave-9-to-12-CS
+    Pips-Map-of-Brave-9-to-12-DE
+    Pips-Map-of-Brave-9-to-12-EL
+    Pips-Map-of-Brave-9-to-12-EN
+    Pips-Map-of-Brave-9-to-12-ES
+    Pips-Map-of-Brave-9-to-12-FA
+    Pips-Map-of-Brave-9-to-12-FI
+    Pips-Map-of-Brave-9-to-12-FR
+    Pips-Map-of-Brave-9-to-12-HE
+    Pips-Map-of-Brave-9-to-12-HI
+    Pips-Map-of-Brave-9-to-12-HU
+    Pips-Map-of-Brave-9-to-12-ID
+    Pips-Map-of-Brave-9-to-12-IT
+    Pips-Map-of-Brave-9-to-12-JA
+    Pips-Map-of-Brave-9-to-12-KO
+    Pips-Map-of-Brave-9-to-12-LT
+    Pips-Map-of-Brave-9-to-12-NL
+    Pips-Map-of-Brave-9-to-12-PL
+    Pips-Map-of-Brave-9-to-12-PT
+    Pips-Map-of-Brave-9-to-12-RO
+    Pips-Map-of-Brave-9-to-12-RU
+    Pips-Map-of-Brave-9-to-12-SK
+    Pips-Map-of-Brave-9-to-12-SV
+    Pips-Map-of-Brave-9-to-12-SW
+    Pips-Map-of-Brave-9-to-12-TA
+    Pips-Map-of-Brave-9-to-12-TH
+    Pips-Map-of-Brave-9-to-12-TR
+    Pips-Map-of-Brave-9-to-12-UK
+    Pips-Map-of-Brave-9-to-12-VI
+    Pips-Map-of-Brave-9-to-12-ZH
     Pipu-de-Xiaoshu-Maogou-Ban-ZH
     Pipu-de-xiao-shu-ZH
     Pipu-he-Mei-Name-Kepa-de-Rengong-Zhineng-ZH
     Poonaigalukkum-Naaigalukkum-Pippin-Kuttip-Puthagam-TA
+    Still-Dreaming-13-to-17-AR
+    Still-Dreaming-13-to-17-BN
+    Still-Dreaming-13-to-17-CS
+    Still-Dreaming-13-to-17-DE
+    Still-Dreaming-13-to-17-EL
+    Still-Dreaming-13-to-17-EN
+    Still-Dreaming-13-to-17-ES
+    Still-Dreaming-13-to-17-FA
+    Still-Dreaming-13-to-17-FI
+    Still-Dreaming-13-to-17-FR
+    Still-Dreaming-13-to-17-HE
+    Still-Dreaming-13-to-17-HI
+    Still-Dreaming-13-to-17-HU
+    Still-Dreaming-13-to-17-ID
+    Still-Dreaming-13-to-17-IT
+    Still-Dreaming-13-to-17-JA
+    Still-Dreaming-13-to-17-KO
+    Still-Dreaming-13-to-17-LT
+    Still-Dreaming-13-to-17-NL
+    Still-Dreaming-13-to-17-PL
+    Still-Dreaming-13-to-17-PT
+    Still-Dreaming-13-to-17-RO
+    Still-Dreaming-13-to-17-RU
+    Still-Dreaming-13-to-17-SK
+    Still-Dreaming-13-to-17-SV
+    Still-Dreaming-13-to-17-SW
+    Still-Dreaming-13-to-17-TA
+    Still-Dreaming-13-to-17-TH
+    Still-Dreaming-13-to-17-TR
+    Still-Dreaming-13-to-17-UK
+    Still-Dreaming-13-to-17-VI
+    Still-Dreaming-13-to-17-ZH
     The-Little-Book-of-Pip-CAT
     The-Little-Book-of-Pip-DOG
     The-Little-Book-of-Pip-EN
