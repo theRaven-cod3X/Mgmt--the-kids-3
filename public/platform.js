@@ -3,6 +3,7 @@
 // get the one line that tells how (Share, then Add to Home Screen). Nothing here is sent anywhere.
 /// <reference path="./types.d.ts" />
 import { IN_APP } from './config.js';
+import { addressLanguage } from './flags.js';
 import { baseLanguage, t } from './speak.js';
 
 export { IN_APP };
@@ -33,17 +34,19 @@ export function startPlatform() {
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; changed(); });
   addEventListener('appinstalled', () => { deferred = null; changed(); });
   // Offline play for the web version. The app carries its files inside, so it needs none.
+  // On /de/ too, the worker is the whole site's.
+  const root = addressLanguage() ? '/' : '';
   if (!IN_APP && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     // The game can finish its dynamic import after the browser's load event.
     const register = async () => {
       if (location.hash === '#pip' || document.querySelector('.view-pip')) return;
-      try { await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); }
+      try { await navigator.serviceWorker.register(root + 'sw.js', { updateViaCache: 'none' }); }
       catch { /* blocked or full storage does not prevent this visit */ }
     };
     // The worker keeps a language once it has passed through it. The first visit fetched its language before the
     // worker was there, so ask once more when it takes over (the browser answers from its own cache).
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (baseLanguage() !== 'en') fetch('words-' + baseLanguage() + '.js').catch(() => {});
+      if (baseLanguage() !== 'en') fetch(root + 'words-' + baseLanguage() + '.js').catch(() => {});
     });
     if (document.readyState === 'complete') register();
     else addEventListener('load', register, { once: true });

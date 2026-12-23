@@ -286,7 +286,7 @@ test('Pip has landed: the pages for kids and teenagers say so, as the opening sh
   const said = ['crossroads/journey.js', 'crossroads/shell.js', 'crossroads/muses.js', 'playground/index.html', 'playground/kids.html', 'playground/teens.html', 'playground/kids-talk.html', 'playground/teens-talk.html'].map((f) => readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
   assert.match(said, /has landed on Earth/);
   assert.doesNotMatch(said, /on (my|his) way to Earth|nearly on Earth|(can’t|cannot) land|helps? (him|Pip) land|coming to Earth/i);
-  assert.match(readFileSync(path.join(ROOT, 'crossroads/crossroads.js'), 'utf8'), /const NEAR = 0\.\d+/);
+  assert.match(readFileSync(path.join(ROOT, 'crossroads/arcade.js'), 'utf8'), /homecoming\(\{/, 'every flight ends in the landing');
   assert.match(readFileSync(path.join(ROOT, 'crossroads/index.html'), 'utf8'), /href="roadmap\.html"/);
 });
 

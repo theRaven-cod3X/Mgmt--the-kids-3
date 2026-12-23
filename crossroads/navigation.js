@@ -1,5 +1,7 @@
 // One set of destinations for the header, drawer, crumbs and footer. Shared pages always offer the
 // same safe content. A fragment only changes the highlighted route and suggested return path.
+import { plainPath } from './flags.js';
+
 export const AGES = [
   { key: 'kids', icon: '🌱', name: 'Kids', who: 'under 13' },
   { key: 'teens', icon: '🔧', name: 'Teens', who: '13 to 17' },
@@ -17,6 +19,7 @@ export function siteView(host, classes) {
 /** @param {string} native @param {string} page @param {string} hash */
 export function viewFor(native, page, hash) {
   if (native) return native;
+  page = plainPath(page);
   const carried = /^#(?:landed(?:-\d+)?-|view-)(kids|teens|adults|seniors)$/.exec(hash);
   if (carried) return carried[1];
   if (page === '/roadmap.html' && hash === '#kids-title') return 'kids';
@@ -123,18 +126,19 @@ export function destination(to) {
   if (to.protocol !== 'https:') return '';
   const ravenLabel = ravenFlight(to);
   if (ravenLabel) return ravenLabel;
+  const at = plainPath(to.pathname);
   const host = to.hostname.replace(/^www\./, '');
   if (to.port || to.username || to.password || to.search || !/^(?:malign\.(?:io|me|tech|shop)|shop\.malign\.(?:me|tech))$/.test(host)) return '';
-  if (/^\/(?:index\.html)?$/.test(to.pathname)) {
+  if (/^\/(?:index\.html)?$/.test(at)) {
     if (host === 'malign.io') return 'Pip on Mars';
     if (host === 'malign.me') return 'Pip’s garden';
     if (host === 'malign.tech') return 'Pip’s workshop';
     return host === 'malign.shop' ? 'Pip’s shop' : 'Pip’s idea box';
   }
-  if (/^\/hero(?:es|-[a-z-]+)\.html$/.test(to.pathname)) return 'Unsung Heroes';
-  if (/^\/muse(?:s|-[a-z-]+)\.html$/.test(to.pathname)) return 'The muses';
-  if (/^\/(?:kids|teens)-talk\.html$/.test(to.pathname)) return 'Pip’s talk corner';
-  switch (to.pathname) {
+  if (/^\/hero(?:es|-[a-z-]+)\.html$/.test(at)) return 'Unsung Heroes';
+  if (/^\/muse(?:s|-[a-z-]+)\.html$/.test(at)) return 'The muses';
+  if (/^\/(?:kids|teens)-talk\.html$/.test(at)) return 'Pip’s talk corner';
+  switch (at) {
     case '/family.html': return 'Balanced Family';
     case '/music.html': return 'Heart and Soul';
     case '/artists.html': return 'To the artists';
@@ -201,7 +205,8 @@ export function stopPicture(title) {
 // A change of book or site, or a trip to a different stop, is a flight.
 /** @param {URL} from @param {URL} to */
 export function sameBook(from, to) {
-  if (from.origin !== to.origin || from.pathname === to.pathname || to.search || to.username || to.password) return false;
+  const here = plainPath(from.pathname), there = plainPath(to.pathname);
+  if (from.origin !== to.origin || here === there || to.search || to.username || to.password) return false;
   const collections = [/^\/hero(?:es|-[a-z-]+)\.html$/, /^\/muse(?:s|-[a-z-]+)\.html$/, /^\/(?:music|artists)\.html$/];
-  return collections.some(book => book.test(from.pathname) && book.test(to.pathname));
+  return collections.some(book => book.test(here) && book.test(there));
 }

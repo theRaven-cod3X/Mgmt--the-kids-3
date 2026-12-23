@@ -3,6 +3,8 @@ import { byId as $, launchpad } from './launchpad.js';
 import { beforeFlight } from './alignment.js';
 import { playRound } from './arcade.js';
 import { MATCH, marsTopic, viewFor } from './navigation.js';
+import { addressLanguage, inLanguage } from './flags.js';
+import { doorstep } from './doorstep.js';
 
 // Keep real addresses on every age link. A presentation preference never starts a flight.
 /** @type {{ key: string, name: string, who: string, colour: string, to: string, place: string }[]} */
@@ -37,9 +39,8 @@ export const DOORS = {
 const aim = Object.fromEntries(PATHS.map((p) => [p.key, [p.to, p.place]]));
 const reduced = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
 const COUNT = 5; // Pip counts down from five.
-const NEAR = 0.91; // Pip hovers just off Earth until a visitor helps him.
 const paths=$('paths'), landing=$('landing'), ask=$('crew-title');
-const play=$('play'), skip=/** @type {HTMLAnchorElement} */ ($('skip'));
+const skip=$('skip'), atHome=$('doorstep');
 const pad=launchpad(PATHS,()=>{ built=true; chooseCrew(); });
 const calm=() => reduced.matches || document.body.classList.contains('vn-larger');
 $('season').textContent = seasonLine();
@@ -58,17 +59,11 @@ const icons = [
   '<path d="M22 15Q8 10 5 35Q0 60 22 43H38Q60 60 55 35Q52 10 38 15Z" fill="#F9F4DB"/><path d="M13 29H25M19 23V35" stroke-width="4"/><circle cx="38" cy="32" r="3.8" fill="#FD976A"/><circle cx="46" cy="25" r="3.8" fill="#75DEAD"/>',
   '<path d="M8 23H44Q44 48 30 48H23Q8 46 8 23Z" fill="#FFF6E5"/><path d="M44 25Q59 21 54 33Q51 38 41 37M7 51H49" fill="none"/><path d="M20 17Q12 11 21 5M32 17Q24 11 33 5" stroke="#FFF1DA"/><path fill="#EC7A72" stroke="none" d="M26 40Q13 30 22 29L26 31 30 29Q39 30 26 40Z"/>',
 ];
-let current=-1, waiting=-1, playing=true, built=false, frame=0, timer=0, generation=0;
-// A presentation choice lasts through Change crew, until a fresh arrival or another topic.
-function flightMode(/** @type {boolean} */ withGame) {
-  playing = withGame;
-  play.setAttribute('aria-pressed',String(playing));
-  $('mode-label').textContent = playing ? 'Play Flappy Rocket Bird' : 'Fly straight there';
-  $('hint').textContent = playing ? 'Turn off to go directly to your destination. Choose your age to take off.'
-    : 'Turn on to play on the way. Choose your age to take off.';
-}
+let current=-1, waiting=-1, built=false, frame=0, timer=0, generation=0;
 /** @type {(() => void) | undefined} */
 let stopRound;
+/** Quiets Pip's greeting. @type {(() => void) | undefined} */
+let closeDoor;
 /** Pip's questions before the flight, while they are open. @type {AbortController | undefined} */
 let asking;
 // Not read from the page: the shell may have translated the heading before this script runs.
@@ -92,6 +87,9 @@ function markStage(/** @type {number} */ n) {
 }
 function stage(/** @type {number} */ n) {
   if (n===1) built=false;
+  atHome.hidden=n!==0;
+  document.body.classList.toggle('at-home',n===0);
+  if (n) closeDoor?.();
   $('workshop').hidden=n!==1;
   $('crew-panel').hidden=n!==2;
   landing.hidden=n!==3;
@@ -118,23 +116,20 @@ function stop() {
   stopRound?.();
   stopRound=undefined;
 }
-function reset(build=false, withGame=!marsTopic(location.hash)) {
+function reset(build=false) {
   stop();
   current=-1;
-  skip.removeAttribute('href');
-  $('open-stop').removeAttribute('href');
   stage(build?1:2);
   $('message').textContent='';
   document.body.classList.remove('flying');
   for(const a of paths.children) a.classList.remove('chosen');
   pad.reset(calm(),build);
   pad.light(waiting);
-  flightMode(withGame);
   prompt();
 }
 function cancel() {
   const origin=paths.children[current];
-  reset(false,playing);
+  reset();
   if (origin instanceof HTMLElement) origin.focus();
 }
 /** @param {number} index */
@@ -142,13 +137,13 @@ function destination(index) {
   const url = new URL(aim[PATHS[index].key][0],location.href);
   if (!url.hash && (url.hostname==='malign.me' || url.hostname==='malign.tech' ||
       url.hostname==='shop.malign.me' || url.hostname==='shop.malign.tech')) url.hash='landed-0';
-  return url.href;
+  return inLanguage(url.href);
 }
-function game() {
+function game(landing=false) {
   stop();
   const i=current;
   const p=PATHS[i], topic=Boolean(marsTopic(location.hash));
-  stopRound=playRound({index:i, place:aim[p.key][1], href:destination(i), still:calm() || p.key==='seniors', back:cancel, markStage,
+  stopRound=playRound({index:i, place:aim[p.key][1], landing, still:calm() || p.key==='seniors', back:cancel, markStage,
     age:p.key, stops:Object.fromEntries(['community','talk','shop','books'].map(t=>[t,(AIMS[t][p.key] ?? MATCH[t][p.key])[0]])),
     doors:topic ? {...DOORS[p.key],game:destination(i)} : DOORS[p.key], topic, menu:()=>openMenu(p.key)});
 }
@@ -169,63 +164,53 @@ function fly(index) {
   if (current>=0) return;
   stop();
   current=index;
-  const p=PATHS[index], href=destination(index);
-  const still=calm() || p.key==='seniors';
-  if (still && !playing) { location.assign(href); return; }
+  const p=PATHS[index];
   document.body.classList.add('flying');
   [...paths.children].forEach((a,i)=>a.classList.toggle('chosen',index===i));
-  skip.href=href;
   stage(3);
   landing.style.setProperty('--route-tint',p.colour);
   $('message').replaceChildren('Flying to ',aim[p.key][1]);
-  if (!playing) { launch(index); return; }
   asking=new AbortController();
   beforeFlight(p.key,{signal:asking.signal, back:cancel, done:()=>{ asking=undefined; launch(index); }});
 }
 /** @param {number} index */
 function launch(index) {
-  const id=generation, p=PATHS[index], href=destination(index);
+  const id=generation, p=PATHS[index];
   pad.start(index);
   if (calm() || p.key==='seniors') { game(); return; }
   // The launch happens at the top of the page: keep the rocket and its countdown in view.
   skip.focus({preventScroll:true});
   scrollTo({top:0,behavior:'instant'});
-  // Even if animation frames stop, a normal trip has a real destination and
-  // a bounded wait. An optional game, unlike the crossing, waits for input.
+  // Even if animation frames stop, the game opens after a bounded wait.
   let lifted=false;
-  const begin=performance.now(), beat=800, countdown=playing?COUNT*beat:0, trip=playing?1150:600;
-  pad.count(playing?COUNT:0);
+  const begin=performance.now(), beat=800, countdown=COUNT*beat, trip=1150;
+  pad.count(COUNT);
   function step(/** @type {number} */ now) {
     if (generation!==id) return;
     const elapsed=Math.max(0,now-begin);
     const left=Math.max(0,(countdown-elapsed)/beat);
     pad.count(left);
-    if (playing && !left && !lifted) { lifted=true; $('message').textContent='Lift-off!'; }
+    if (!left && !lifted) { lifted=true; $('message').textContent='Lift-off!'; }
     const t=Math.max(0,Math.min(1,(elapsed-countdown)/trip));
     if (left) pad.rumble(1-left/COUNT,elapsed);
-    else pad.fly(index,playing?.2+t*.62:t*NEAR);
+    else pad.fly(index,.2+t*.62);
     if (t<1) frame=requestAnimationFrame(step);
   }
   frame=requestAnimationFrame(step);
   timer=window.setTimeout(() => {
     if (id!==generation) return;
-    if (playing) game();
-    else location.assign(href);
+    game();
   }, countdown+trip);
 }
-play.addEventListener('click', () => {
-  flightMode(!playing);
-  prompt();
-});
 $('cancel').addEventListener('click',cancel);
-skip.addEventListener('click',e=>{ if (!e.metaKey && !e.shiftKey && !e.ctrlKey && !e.altKey) stop(); });
+skip.addEventListener('click',()=>game(true));
 addEventListener('keydown',e=>{ if (e.key==='Escape' && current>=0 && !stopRound) cancel(); });
 addEventListener('pagehide',stop);
 addEventListener('pageshow',e=>{ if(e.persisted) waitOn(); });
-reduced.addEventListener('change',()=>reset(!$('workshop').hidden));
+reduced.addEventListener('change',()=>{ if (atHome.hidden) reset(!$('workshop').hidden); });
 // An explicit change of destination or opening a menu supersedes a pending launch.
 document.addEventListener('click',e=>{
-  if (current<0 || !(e.target instanceof Element) || e.target.closest('#paths, #play, #landing, #arcade')) return;
+  if (current<0 || !(e.target instanceof Element) || e.target.closest('#paths, #landing, #arcade')) return;
   if (e.target.closest('button,a')) reset();
 }, true);
 PATHS.forEach((p,i)=>{
@@ -253,7 +238,8 @@ PATHS.forEach((p,i)=>{
 function waitOn(/** @type {Event | undefined} */ change=undefined) {
   const key=viewFor('',location.pathname,location.hash);
   const topic=marsTopic(location.hash);
-  // Build the rocket first; only then Pip asks the age. Then fly and land. A link that names an age, a topic or #crew starts at the ages.
+  // Pip's doorstep comes first, where the visitor chooses a language. An address that names one (/de/) starts at the
+  // rocket. Only then Pip asks the age. Then fly and land. A link that names an age, a topic or #crew starts at the ages.
   const build=!key && !topic && (!location.hash || location.hash==='#build');
   reset(build);
   const stops=topic ? {...MATCH[topic],...AIMS[topic]} : null;
@@ -274,6 +260,12 @@ function waitOn(/** @type {Event | undefined} */ change=undefined) {
       aimAt(j, ['#' + p.key, 'the '+p.key+' path on Mars']);
     } else aimAt(j,stops?.[p.key] || [p.to,p.place]);
   });
+  if (build && !location.hash && !addressLanguage()) {
+    stage(0);
+    closeDoor=doorstep({ question:$('how-are-you'), list:$('doorstep-languages'), now:document.documentElement.lang, still:calm });
+    if (change) $('how-are-you').focus();
+    return;
+  }
   pad.light(waiting);
   prompt();
   const a=paths.children[waiting];

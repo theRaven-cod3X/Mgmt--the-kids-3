@@ -4,6 +4,7 @@ import { preferredLanguages } from './boot.js';
 import { pageTurns } from './page-turn.js';
 import { journey } from './journey.js';
 import { languagePicker, languageMark } from './language-picker.js';
+import { followLanguage } from './flags.js';
 import { PIECES, sharedWorld } from './shared-world.js';
 import { carryPiece, pieceArt, pieceSquares, stepsBack, toolRow } from './board-tools.js';
 import { checkGame } from './fair-play.js';
@@ -1863,6 +1864,7 @@ async function chooseLanguage(code) {
     settings = null;
   }
   store.setLanguage(code);
+  void followLanguage(code);
   if (!firstRun) {
     shutMenus();
     // A standalone language bookmark has no underlying screen to reveal.
@@ -4668,7 +4670,7 @@ function playBoard(board) {
 
 // ---------- routing ----------
 /** @type {Record<string, string>} */
-const OLD_ROUTES = { privacy: 'about', licence: 'about', roadmap: 'manual', handbook: 'manual', howto: 'manual' }; // addresses that used to exist, or open the little book at a page
+const OLD_ROUTES = { privacy: 'about', licence: 'about', roadmap: 'manual', handbook: 'manual', howto: 'manual', game: 'play' }; // addresses that used to exist, or open the little book at a page
 /** @type {Record<string, string>} */
 const BOOK_AT = { roadmap: 'road', handbook: 'guide-top', howto: 'play' };
 /** The menu's address of one game (#game-stars): the games page, with that game open on it. */

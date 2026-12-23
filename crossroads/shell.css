@@ -882,6 +882,6 @@ body.rv.rv.vn-xmas .toy-stops > .toy-stop:not([aria-pressed="true"], [aria-curre
 /* A narrow top bar has no room for the picture and the whole name: the name stays, in two lines on the smallest phones. */
 @media (max-width: 430px) { body.rv.rv .vn-brand img { display: none; } body.rv.rv .vn-brand .vn-name { display: block; white-space: normal; overflow: visible; text-wrap: balance; line-height: 1.05; } }
 /* Mars asks for the age only once the rocket stands, so the age button waits for that too. */
-body.rv.rv.vn-mars-home:has(#workshop:not([hidden])) .vn-top .vn-choose { display: none; }
+body.rv.rv.vn-mars-home:has(:is(#doorstep, #workshop):not([hidden])) .vn-top .vn-choose { display: none; }
 /* Kids and teenagers never see a shared page's parts about the DAO, NFTs or the dukát (shell.js showView). */
 body.vn-no-grown [data-grown] { display: none !important; }

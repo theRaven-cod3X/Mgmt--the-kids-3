@@ -3,6 +3,7 @@
 import { LANGUAGES, RTL_LANGUAGES } from './config.js';
 import { t, loadLanguage, setLanguage, switchLanguage, language, isAnimal, translateMenus } from './speak.js';
 import { adultVisit } from './gate.js';
+import { addressLanguage, followLanguage } from './flags.js';
 import { roadmapUrl, seniorLink } from './views.js';
 import { SEATS, RULES } from './governance.js';
 import { api } from './api.js';
@@ -136,6 +137,7 @@ function chrome() {
     const outcome = await switchLanguage(menu.value);
     if (outcome === 'replaced') return;
     if (outcome === 'failed') { menu.value = language(); say('That did not work. Try again.'); return; }
+    void followLanguage(menu.value);
     say('');
     render();
     mast.querySelector('select')?.focus();
@@ -328,6 +330,6 @@ window.addEventListener('hashchange',()=>{
   window.scrollTo(0,0);
   main.focus({preventScroll:true});
 });
-const code = navigator.language.toLowerCase().split('-')[0];
+const code = addressLanguage() || navigator.language.toLowerCase().split('-')[0];
 if (Object.hasOwn(LANGUAGES,code) && !isAnimal(code) && await loadLanguage(code).catch(() => false)) setLanguage(code);
 render();

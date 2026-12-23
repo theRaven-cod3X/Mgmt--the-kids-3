@@ -3,6 +3,7 @@
 // Without scripts the page stays open to read (age-door-open.css).
 import { preferredLanguages } from './boot.js';
 import { RTL_LANGUAGES } from './config.js';
+import { addressLanguage } from './flags.js';
 import { ageDestination } from './gate.js';
 import { baseLanguage, loadLanguage, plain, setLanguage } from './speak.js';
 
@@ -58,7 +59,7 @@ addEventListener('pagehide', () => set(false));
 
 set(false);
 year.focus({ preventScroll: true });
-const language = preferredLanguages(navigator.languages, navigator.language)[0];
+const language = addressLanguage() || preferredLanguages(navigator.languages, navigator.language)[0];
 await loadLanguage(language).catch(() => false);
 setLanguage(language);
 door.lang = baseLanguage();

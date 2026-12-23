@@ -652,12 +652,6 @@
   "crossroads/navigation.js",
   "playground/navigation.js"
  ],
- "Fly straight there": [
-  "crossroads/crossroads.js"
- ],
- "Turn on to play on the way. Choose your age to take off.": [
-  "crossroads/crossroads.js"
- ],
  "Choose {0} for {1}.": [
   "crossroads/crossroads.js"
  ],
@@ -1417,14 +1411,6 @@
  "Rocket ready! How old are you?": [
   "crossroads/crossroads.js"
  ],
- "Play Flappy Rocket Bird": [
-  "crossroads/crossroads.js",
-  "crossroads/index.html"
- ],
- "Turn off to go directly to your destination. Choose your age to take off.": [
-  "crossroads/crossroads.js",
-  "crossroads/index.html"
- ],
  "Build the rocket": [
   "crossroads/crossroads.js",
   "crossroads/index.html"
@@ -1565,12 +1551,6 @@
   "crossroads/tour.js"
  ],
  "Choose a rocket part": [
-  "crossroads/index.html"
- ],
- "Play Flappy Rocket Bird or fly straight there": [
-  "crossroads/index.html"
- ],
- "Go back and put Pip’s rocket together. The flight stays optional.": [
   "crossroads/index.html"
  ],
  "Flight paths to Earth": [

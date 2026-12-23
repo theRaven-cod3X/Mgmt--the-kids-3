@@ -2,6 +2,8 @@
 // alone, so its own name always stands beside the flag in a list and is what a screen reader reads.
 // Drawn here as plain vectors, because Windows shows no flag emoji. Copied as it is into crossroads/ and playground/
 // (scripts/shared-world.mjs). It keeps nothing and sends nothing.
+// The language can also stand first in an address: /de/, /en/#games. The web server takes it off again before it looks
+// for the file (deploy/vps-setup.sh), so every page is one file and its own links stay in that language.
 
 /** Every language a person speaks here, by its own name. The four animals have no flag. @type {Readonly<Record<string, string>>} */
 export const FLAG_NAMES = Object.freeze({
@@ -84,4 +86,57 @@ const FLAGS = Object.freeze({
 export function languageFlag(code) {
   if (!Object.hasOwn(FLAGS, code)) return '';
   return `<svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true" focusable="false" pointer-events="none">${FLAGS[code]}</svg>`;
+}
+
+const ADDRESS = new RegExp(`^/(${Object.keys(FLAG_NAMES).join('|')})(?=/)`);
+const OURS = /^(?:(?:www\.)?(?:malign\.(?:io|me|tech|shop)|gameoflife\.digital)|shop\.(?:malign\.(?:me|tech)|gameoflife\.digital))$/;
+
+/** The language an address names, or nothing. @param {string} [path] */
+export const addressLanguage = (path = globalThis.location?.pathname ?? '') => ADDRESS.exec(path)?.[1] ?? '';
+
+/** An address without its language: /de/map.html is the page /map.html. @param {string} path */
+export const plainPath = path => path.replace(ADDRESS, '');
+
+/** The same address in a language, on Pip's own sites only. Anything else comes back as it is.
+ * @param {string} href Absolute address @param {string} [code] */
+export function inLanguage(href, code = addressLanguage()) {
+  if (!code || !URL.canParse(href)) return href;
+  const to = new URL(href);
+  if (to.protocol !== 'https:' || to.port || !OURS.test(to.hostname) || addressLanguage(to.pathname)) return href;
+  to.pathname = '/' + code + to.pathname;
+  return to.href;
+}
+
+/** Whether this server knows addresses with a language in them. An older setup does not: then only the kept choice
+ * counts. A picture answers, because these pages may not fetch. @param {string} code @returns {Promise<boolean>} */
+export const languageServed = code => new Promise(resolve => {
+  const probe = new Image();
+  probe.onload = () => resolve(true);
+  probe.onerror = () => resolve(false);
+  setTimeout(resolve, 3000, false);
+  probe.src = `/${code}/wolf.svg`;
+});
+
+/** The page's own address in a language; the four animals have none. @param {string} code */
+export const addressIn = code => (Object.hasOwn(FLAG_NAMES, code) ? '/' + code : '') + plainPath(location.pathname) + location.search + location.hash;
+
+/** After a change of language in place, the address follows. @param {string} code */
+export async function followLanguage(code) {
+  if (addressLanguage() || (Object.hasOwn(FLAG_NAMES, code) && await languageServed(code))) {
+    history.replaceState(history.state, '', addressIn(code));
+  }
+}
+
+let carrying = false;
+/** Links to Pip's other sites keep the language of this page's address. Set as the link is used, so its first address
+ * stays the one the page compares. @param {(link: HTMLAnchorElement) => boolean} [leave] links that go their own way */
+export function carryLanguage(leave = () => false) {
+  if (carrying) return;
+  carrying = true;
+  for (const type of ['click', 'auxclick', 'contextmenu']) document.addEventListener(type, event => {
+    const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+    if (!(link instanceof HTMLAnchorElement) || link.hasAttribute('download') || leave(link)) return;
+    const to = inLanguage(link.href);
+    if (to !== link.href) link.href = to;
+  }, true);
 }

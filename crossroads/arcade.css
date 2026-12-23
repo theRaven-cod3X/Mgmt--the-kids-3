@@ -1,4 +1,4 @@
-/* A flight is entirely optional. Keep the chosen destination visible even during a rescue. */
+/* The flight is always played. Skip flight, straight to the landing, stays in view the whole way. */
 #arcade {
   margin: auto; padding: 0; width: min(94vw, 880px); max-width: 100%; max-height: 98dvh;
   background: #101742; color: var(--ink); border: 2px solid #7693CD; border-radius: 25px;
@@ -37,8 +37,8 @@
   text-decoration: none; min-height: 45px; display: inline-flex; align-items: center; justify-content: center;
 }
 .flight-actions :is(a,button):hover { background: #374184; }
-.landed #open-stop, #lanes button { color: #131A45; background: #FFCE63; border: 2px solid #FFE19A; }
-.landed #open-stop:hover, #lanes button:hover { background: #FFE5A8; }
+#lanes button { color: #131A45; background: #FFCE63; border: 2px solid #FFE19A; }
+#lanes button:hover { background: #FFE5A8; }
 @media (max-width: 950px) {
   #lanes { max-width:none; }
 }
@@ -71,22 +71,19 @@
 .flight-stage { margin-right:auto; }
 #mission { color:#FFD879; font-size:.86rem; }
 .landed #mission { color:#8BEBBD; }
-.landed #open-stop { font-weight:900; box-shadow:0 3px #B98645; }
 @media (max-width:620px) {
-  .landed #open-stop { flex-basis:100%; }
   .flight-stage h2 { font-size:1rem; }
 }
 
 /* The same little flight log through guiding and landing. */
 #mission { font-weight: 850; font-variant-numeric: tabular-nums; }
-#lanes button, .landed #open-stop { gap: .38em; line-height: 1.2; }
+#lanes button { gap: .38em; line-height: 1.2; }
 #lanes button::before { font: 900 1.12em/1 system-ui,sans-serif; }
 #up::before { content: "↑" / ""; }
 #down::before { content: "↓" / ""; }
-.landed #open-stop::after { content: "→" / ""; }
 @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
   #arcade:not(.flight-still)[open] { animation: flight-rise .18s ease-out; }
-  #arcade:not(.flight-still) :is(.quiz-reply, .quiz-options:not([hidden])), #arcade.landed:not(.flight-still) #open-stop { animation: flight-rise .18s ease-out; }
+  #arcade:not(.flight-still) :is(.quiz-reply, .quiz-options:not([hidden])) { animation: flight-rise .18s ease-out; }
   #arcade:not(.flight-still) #lives i { transition: background-color .18s; }
   @keyframes flight-rise { from { opacity:.64; translate:0 6px; } }
 }
