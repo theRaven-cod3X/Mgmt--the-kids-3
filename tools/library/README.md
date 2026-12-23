@@ -6,8 +6,8 @@ For the three numbered books and the adult English Pip copy, use the separate
 Keep originals, drafts and the inventory private. The game database and the Android app do not change.
 The site requests only its existing same-origin URLs. No Firebase client, download token, public bucket,
 redirect or visitor request to Google is involved. Only the exact bytes in [published.json](published.json)
-may reach the kids' site. The list pins 102 downloads: *The Little Book of Pip*, *Pip and the Not-So-Scary AI* and *Pip for Cats and
-Dogs*, each in 32 languages, in cat and in dog. They replace the 33 downloads before them, 33 of the names unchanged. Other books,
+may reach the kids' site. The list pins 107 downloads: *The Little Book of Pip*, *Pip and the Not-So-Scary AI* and *Pip for Cats and
+Dogs*, each in 32 languages, in cat and in dog, and Pip’s five age books in English. They replace the 33 downloads before them, 33 of the names unchanged. Other books,
 including sketches and translations awaiting review, stay private even if their directory says Pip.
 
 ## Prepare offline
@@ -18,7 +18,7 @@ The importer checks ZIP entries, reads PDFs without executing them, and merges b
 It does not certify content safety. Review translations, contact details, embedded data and rights before
 adding any edition to the public list.
 
-The 102 PDFs come as 34 archives, `books-<number>-<CODE>.zip`, each with one folder `<number>-<CODE>/Pip/`. `CODE` is the language in
+The first 102 PDFs come as 34 archives, `books-<number>-<CODE>.zip`, each with one folder `<number>-<CODE>/Pip/`. `CODE` is the language in
 capitals, or `CAT` or `DOG`.
 
 ```sh
@@ -40,6 +40,22 @@ git archive 14a3b36dd2f768b2ae795b19138f90071f159a80 playground/books | tar -x -
 
 The archive notes and non-PDF folders are excluded.
 The private inventory preserves names for retrieval. Never copy the staging directory to a web root.
+
+## Pip's age books
+
+*Pip Dreams* (3 to 5), *Pip and the Weather Inside* (6 to 8), *Pip's Map of Brave* (9 to 12), *Still Dreaming* (13 to 17) and
+*Pip for Grown-ups* take one road: dreams, emotions, feelings, brave. The books for ages 3 to 8 have nothing about death, and the
+goodbye pages are in the grown-ups' book. Every book also carries Greek myth, the honest
+dog of the Cynics, the Stoic question of what is up to me, and one voice for each person. Their words are in [age-books/books.mjs](age-books/books.mjs), their drawings in `art.mjs`.
+Make the PDFs on a workstation with Playwright. The build stops when something does not fit on its page:
+
+```sh
+node tools/library/age-books/build.mjs "$FRESH_BOOKS"
+```
+
+With the same Chromium the files come out the same, byte for byte. After any change the owner reads the book again, and the
+new fingerprint goes into `published.json`. Put the approved files into the zip for `install-books.sh`: a zip with only the
+first 102 files is refused.
 
 ## The bucket
 
@@ -109,7 +125,7 @@ PIP_DOWNLOADS="$RESTORED_BOOKS" node --test test/library.test.js
 ## Test the book routes locally
 
 Use a development checkout with Node, Caddy, Python and Bash. Set the directory to a
-verified copy of the 102 approved PDFs. The check copies only the verified books into
+verified copy of the 107 approved PDFs. The check copies only the verified books into
 a temporary site, renders the project Caddy configuration (with the Raven editions and
 the DAO shortcut switched on, so every planned host answers) and uses loopback HTTP.
 
@@ -117,7 +133,7 @@ the DAO shortcut switched on, so every planned host answers) and uses loopback H
 PIP_DOWNLOADS="$RESTORED_BOOKS" node --test scripts/check-library-routes.mjs
 ```
 
-Expect 204 matching downloads across the two garden hosts. Every other planned host must
+Expect 214 matching downloads across the two garden hosts. Every other planned host must
 return a missing page or a redirect. The check does not follow redirects or cover
 separate forum and wiki installations. Verify public TLS, the private restore and
 the real site configuration separately before switching production.
@@ -148,6 +164,6 @@ Keep the previous site available until upload, restore and local verification pa
 only the restored directory as `/var/lib/game-library/published/books` on Hostinger. Use root-owned directories
 with mode 0755, regular files with mode 0644 and no other entries. Never give the game or Caddy write access.
 Check the directory again with `PIP_DOWNLOADS` on the VPS. Coordinate the reviewed Caddy configuration and
-release. Check all 102 downloads and verify the other hosts refuse the files. Preserve the previous public
+release. Check all 107 downloads and verify the other hosts refuse the files. Preserve the previous public
 cache and site configuration together for rollback. Removing an asset from the current Git tree does not
 remove historical copies. Do not force-push or rewrite public history.

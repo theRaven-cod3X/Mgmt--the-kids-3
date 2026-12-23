@@ -15,7 +15,7 @@ test('the whole shelf works without scripts, and what needs one stays hidden unt
     return page.slice(from, page.indexOf('</ul>', from)).match(/class="book[^"]*" href="books\/[^"]+\.pdf"/g);
   };
   for (const id of ['little-books', 'ai-books', 'pet-books']) assert.equal(list(id).length, 34, id);
-  for (const [book, id] of [['little', 'book-shelf'], ['ai', 'ai-books'], ['pets', 'pet-books']]) {
+  for (const [book, id] of [['little', 'whole-book'], ['ai', 'ai-books'], ['pets', 'pet-books'], ['dreams', 'age-books']]) {
     assert.ok(page.includes(`href="#${id}" data-book="${book}"`), 'a cover leads to its list without a script');
   }
 });
@@ -33,6 +33,36 @@ test('two short pages from each chapter for young children, none about death', (
       assert.doesNotMatch(text, /\b(wrong!|lost|score|points|died?|death|coins?|wallets?|money|buy)\b/i, text);
     }
   }
+});
+
+test('every age has its own book first, and the pages about death only where a grown-up looks', () => {
+  assert.deepEqual([...page.matchAll(/<a href="#age-(\d+)" data-age="\1"/g)].map((m) => m[1]), ['3', '6', '9', '13', '18']);
+  const shelf = page.slice(page.indexOf('class="book-trio"'), page.indexOf('</ul>', page.indexOf('class="book-trio"')));
+  const books = [...shelf.matchAll(/data-ages="([\d ]+)"><a href="#[\w-]+" data-book="(\w+)"/g)].map((m) => ({ ages: m[1].split(' '), book: m[2] }));
+  const at = (age) => books.filter((b) => b.ages.includes(age)).map((b) => b.book);
+  assert.deepEqual(at('3'), ['dreams', 'ai']);
+  assert.deepEqual(at('6'), ['weather', 'ai', 'pets']);
+  assert.deepEqual(at('9'), ['map', 'pets']);
+  assert.deepEqual(at('13'), ['still']);
+  assert.deepEqual(at('18'), ['grown', 'little']);
+});
+
+test('the age books take one road, and the two for young children say nothing about death', async () => {
+  const { AGE_BOOKS } = await import('../tools/library/age-books/books.mjs');
+  const words = (book, pages = book.pages) => pages.map(({ art, scene, ...said }) => JSON.stringify(said).replace(/<svg.*?<\/svg>/g, '')).join('\n');
+  for (const [i, book] of AGE_BOOKS.entries()) {
+    assert.ok(page.includes(`href="books/${book.file}" data-tip="Download the EN book (PDF, ${book.pages.length + 1} pages)"`), book.file);
+    assert.match(script, new RegExp(`nth-child\\(${i + 1}\\) \\.book', about: '[^']* ${book.pages.length + 1} pages\\.'`), book.key);
+    const road = book.pages.map((p) => p.part).filter(Boolean);
+    assert.deepEqual(road, [...road].sort((a, b) => a - b), 'the parts come in order');
+    assert.equal(new Set(road).size, 4);
+    assert.doesNotMatch(words(book), /\b(coins?|wallets?|tokens?|NFTs?|buy)\b/i, book.key);
+  }
+  for (const book of AGE_BOOKS.slice(0, 2)) {
+    // The first page is for the grown-up, and says where that question is answered.
+    assert.doesNotMatch(words(book, book.pages.slice(1)), /\b(die[sd]?|dead|death|dying|funeral)\b/i, book.key);
+  }
+  for (const key of ['map', 'still', 'grown']) assert.match(words(AGE_BOOKS.find((b) => b.key === key)), /116 111.*112/s, key);
 });
 
 test('the counted pictures show what the answers say', () => {

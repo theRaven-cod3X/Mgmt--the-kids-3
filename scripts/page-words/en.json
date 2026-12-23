@@ -4834,6 +4834,7 @@
   "shop-adults/catalogue.html"
  ],
  "All the books": [
+  "playground/pip-books.html",
   "shop-adults/catalogue.html"
  ],
  "The game’s own manual: how to play Conway’s Game of Life the way this game does, and the idea behind it.": [
@@ -5462,9 +5463,6 @@
   "shop-adults/catalogue.js"
  ],
  "Which sign fits?": [
-  "playground/pip-books.html"
- ],
- "All 32 languages": [
   "playground/pip-books.html"
  ],
  "Choose a language to open the PDF.": [
@@ -7813,13 +7811,47 @@
  "“Here is my guess”": [
   "crossroads/questions.js"
  ],
- "Three books to read, play, sing and laugh with!": [
+ "A book for every age. Who is reading today?": [
+  "playground/pip-books.html"
+ ],
+ "Pick an age": [
+  "playground/pip-books.html"
+ ],
+ "Ages {0} to {1}": [
+  "playground/pip-books.html"
+ ],
+ "Grown-ups": [
+  "playground/pip-books.html"
+ ],
+ "A bridge to the moon, hops, stomps and one brave little step. Read it on a lap. 26 pages.": [
+  "playground/pip-books.html",
+  "playground/pip-riddle.js"
+ ],
+ "The weather inside, four ways to cool down, and brave steps. 31 pages.": [
+  "playground/pip-riddle.js"
+ ],
+ "A map to write in: dreams, storms, a quiet lake and a ladder for fears. 33 pages.": [
+  "playground/pip-riddle.js"
+ ],
+ "Dreams, loud emotions, and fears that don’t get to drive. With numbers to call. 32 pages.": [
+  "playground/pip-riddle.js"
+ ],
+ "How to read with a child, and gentle pages for a goodbye. 25 pages.": [
+  "playground/pip-riddle.js"
+ ],
+ "The whole first book. It also talks about death, so read it together. 66 pages.": [
+  "playground/pip-riddle.js"
+ ],
+ "In English for now.": [
+  "playground/pip-books.html"
+ ],
+ "The books for ages 3 to 8 have nothing about death. The pages for a goodbye are in the book for grown-ups.": [
   "playground/pip-books.html"
  ],
  "Play a page with Pip": [
   "playground/pip-books.html"
  ],
- "Ask a grown-up before downloading a PDF (2–3 MB). If a book doesn’t open, it is still on its way.": [
+ "Ask a grown-up before downloading a PDF (1–3 MB). If a book doesn’t open, it is still on its way.": [
   "playground/pip-books.html"
  ],
  "Back": [
@@ -7827,9 +7859,6 @@
  ],
  "Chapters": [
   "playground/pip-books.html"
- ],
- "Stories, games, songs and colouring, for ages 3 and up. 66 pages.": [
-  "playground/pip-riddle.js"
  ],
  "A Christmas picture book: an AI is nothing to be afraid of. 19 pages.": [
   "playground/pip-riddle.js"

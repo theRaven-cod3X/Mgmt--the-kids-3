@@ -217,11 +217,13 @@ render_library_route() {
     O-Pip-kai-i-ochi-kai-toso-tromaktiki-TN-EL
     O-livrinho-do-Pip-PT
     O-pequeno-livro-do-Pip-para-gatos-e-caes-PT
+    Pip-Dreams-3-to-5-EN
     Pip-a-ne-tak-strasidelna-AI-CS
     Pip-a-nie-az-taka-strasidelna-AI-SK
     Pip-and-the-Not-So-Scary-AI-CAT
     Pip-and-the-Not-So-Scary-AI-DOG
     Pip-and-the-Not-So-Scary-AI-EN
+    Pip-and-the-Weather-Inside-6-to-8-EN
     Pip-ar-Toto-Bhoyer-Noy-Emon-AI-BN
     Pip-aur-AI-jo-Utna-Daravna-Nahin-HI
     Pip-dan-AI-yang-Tidak-Terlalu-Menakutkan-ID
@@ -230,6 +232,7 @@ render_library_route() {
     Pip-es-a-nem-is-olyan-ijeszto-MI-HU
     Pip-et-l-IA-qui-ne-fait-pas-si-peur-FR
     Pip-for-Cats-and-Dogs-EN
+    Pip-for-Grown-ups-EN
     Pip-gwa-Geureoke-Museopji-Aneun-Ingongjineung-KO
     Pip-i-ne-takoy-uzh-strashny-II-RU
     Pip-i-ne-takyi-uzhe-i-strashnyi-ShI-UK
@@ -259,10 +262,12 @@ render_library_route() {
     Pippu-no-chiisana-hon-JA
     Pippu-to-Sonnani-Kowakunai-AI-JA
     Pippum-Avvalavu-Bayamillatha-AI-yum-TA
+    Pips-Map-of-Brave-9-to-12-EN
     Pipu-de-Xiaoshu-Maogou-Ban-ZH
     Pipu-de-xiao-shu-ZH
     Pipu-he-Mei-Name-Kepa-de-Rengong-Zhineng-ZH
     Poonaigalukkum-Naaigalukkum-Pippin-Kuttip-Puthagam-TA
+    Still-Dreaming-13-to-17-EN
     The-Little-Book-of-Pip-CAT
     The-Little-Book-of-Pip-DOG
     The-Little-Book-of-Pip-EN

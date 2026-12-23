@@ -1,13 +1,18 @@
-// Pip's little books: choose one of the three books and its language, then play some pages of the first one here.
+// Pip's little books: choose an age, one of its books and a language. Young children can also play some pages here.
 // The lists of links on the page need no script. Nothing is counted, kept or sent, and every page can be skipped.
 
 const byId = (/** @type {string} */ id) => globalThis.document?.getElementById(id) ?? null;
 
-// ---------- One picker for the three books ----------
+// ---------- One picker for every age and book ----------
 /** @typedef {{ link: HTMLAnchorElement, name: string, lang: string, dir: string }} Edition */
 /** @type {Record<string, { list: string, about: string }>} */
 const SHELF = {
-  little: { list: '#little-books .book', about: 'Stories, games, songs and colouring, for ages 3 and up. 66 pages.' },
+  dreams: { list: '#age-books li:nth-child(1) .book', about: 'A bridge to the moon, hops, stomps and one brave little step. Read it on a lap. 26 pages.' },
+  weather: { list: '#age-books li:nth-child(2) .book', about: 'The weather inside, four ways to cool down, and brave steps. 31 pages.' },
+  map: { list: '#age-books li:nth-child(3) .book', about: 'A map to write in: dreams, storms, a quiet lake and a ladder for fears. 33 pages.' },
+  still: { list: '#age-books li:nth-child(4) .book', about: 'Dreams, loud emotions, and fears that don’t get to drive. With numbers to call. 32 pages.' },
+  grown: { list: '#age-books li:nth-child(5) .book', about: 'How to read with a child, and gentle pages for a goodbye. 25 pages.' },
+  little: { list: '#little-books .book', about: 'The whole first book. It also talks about death, so read it together. 66 pages.' },
   ai: { list: '#ai-books .book', about: 'A Christmas picture book: an AI is nothing to be afraid of. 19 pages.' },
   pets: { list: '#pet-books .book', about: 'A joke book to read to your pet in a silly voice. 65 pages.' },
 };
@@ -20,7 +25,7 @@ function editionsOf(list) {
     const code = link.querySelector('b')?.textContent?.toLowerCase();
     if (!(link instanceof HTMLAnchorElement) || !(label instanceof HTMLElement) || !code) continue;
     const pet = code === 'cat' ? '🐱 Meow' : code === 'dog' ? '🐶 Woof' : '';
-    editions.set(code, { link, name: pet || label.firstChild?.textContent?.trim() || code, lang: pet ? 'en' : label.lang, dir: label.dir || 'ltr' });
+    editions.set(code, { link, name: pet || (link.closest('#age-books') ? 'English' : label.firstChild?.textContent?.trim()) || code, lang: pet ? 'en' : label.lang, dir: label.dir || 'ltr' });
   }
   return editions;
 }
@@ -31,9 +36,13 @@ const download = picker?.querySelector('a');
 if (picker && language && download) {
   const about = byId('book-about');
   const cover = byId('book-cover');
+  const onlyEnglish = byId('book-english');
+  const ages = [...document.querySelectorAll('#age-pick a')].filter((a) => a instanceof HTMLAnchorElement);
   const covers = [...document.querySelectorAll('.book-trio a')].filter((a) => a instanceof HTMLAnchorElement);
   /** @type {Map<string, Edition>} */
   let editions = new Map();
+  /** The language last chosen by hand, kept while a book has no copy in it. */
+  let wanted = '';
 
   const showEdition = () => {
     const edition = editions.get(language.value);
@@ -44,11 +53,11 @@ if (picker && language && download) {
     download.dataset.tip = edition.link.dataset.tip || '';
     download.setAttribute('aria-label', 'Get PDF · ' + edition.name);
     // Only the Little Book has a picture of its first page in every language.
-    if (cover) cover.className = 'cover cover-' + language.value.toUpperCase();
+    if (cover && editions.size > 5 && byId('little-books')?.contains(edition.link)) cover.className = 'cover cover-' + language.value.toUpperCase();
   };
   /** @param {string} key */
   const showBook = (key) => {
-    const kept = language.value || document.documentElement.lang;
+    const kept = wanted || document.documentElement.lang;
     editions = editionsOf(SHELF[key].list);
     const inOrder = [...editions].sort(([a, x], [b, y]) => Number(a.length > 2) - Number(b.length > 2) || x.name.localeCompare(y.name, 'en'));
     language.replaceChildren(...inOrder.map(([code, { name, lang, dir }]) => Object.assign(new Option(name, code), { lang, dir, translate: false })));
@@ -58,18 +67,45 @@ if (picker && language && download) {
       if (a.dataset.book === key) a.setAttribute('aria-current', 'true');
       else a.removeAttribute('aria-current');
     }
+    // The age books are in one language so far: a sentence says so, and there is nothing to pick.
+    if (onlyEnglish) onlyEnglish.hidden = editions.size > 1;
+    for (const choice of picker.querySelectorAll('label, select')) if (choice instanceof HTMLElement) choice.hidden = editions.size === 1;
     showEdition();
   };
+  /** Shows one age's books, its own book first. @param {string} age */
+  const showAge = (age) => {
+    for (const a of ages) {
+      if (a.dataset.age === age) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    }
+    for (const a of covers) {
+      const shelf = a.closest('li');
+      if (shelf) shelf.hidden = !shelf.dataset.ages?.split(' ').includes(age);
+    }
+    // The pages to play are for young children.
+    document.body.classList.toggle('no-play', !['3', '6'].includes(age));
+    showBook(covers.find((a) => a.closest('li')?.id === 'age-' + age)?.dataset.book || 'dreams');
+  };
+  const ageAsked = () => ages.find((a) => a.hash === location.hash)?.dataset.age;
+  for (const a of ages) {
+    a.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      showAge(a.dataset.age || '3');
+    });
+  }
+  // A link such as pip-books.html#age-9 opens at that age.
+  addEventListener('hashchange', () => { const age = ageAsked(); if (age) showAge(age); });
   for (const a of covers) {
     a.addEventListener('click', (event) => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      showBook(a.dataset.book || 'little');
+      showBook(a.dataset.book || 'dreams');
     });
   }
-  language.addEventListener('change', showEdition);
+  language.addEventListener('change', () => { wanted = language.value; showEdition(); });
   // The shell sets the page's language from its own script, a moment later or earlier than this one.
-  showBook('little');
+  showAge(ageAsked() || '3');
   picker.hidden = false;
 }
 
@@ -80,7 +116,7 @@ if (picker && language && download) {
 /** @param {string} pic @param {string} label @param {string} say @param {boolean} [right] @param {string} [mood] @returns {Answer} */
 const answer = (pic, label, say, right = false, mood = '') => ({ pic, label, say, right, mood });
 
-/** The chapters of The Little Book of Pip for children under six. The later ones are for reading with a grown-up, never for play. */
+/** Chapters for children under six, from The Little Book of Pip. The later ones are for reading with a grown-up, never for play. */
 export const CHAPTERS = [
   { name: 'Hello, Pip', age: '3+' }, { name: 'Being brave', age: '3+' }, { name: 'Let’s play', age: '4+' },
   { name: 'Safe and strong', age: '4+' }, { name: 'Music, colours and dreams', age: '4+' }, { name: 'Everything changes', age: '5+' },

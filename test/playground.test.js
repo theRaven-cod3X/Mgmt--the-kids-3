@@ -243,7 +243,7 @@ test('the books live on gameoflife.digital: one page each, and the shop’s grow
 test('Pip’s little books: every language and the cats-and-dogs book, files on this site, never the adults’ game', () => {
   const page = readFileSync(path.join(ROOT, 'playground', 'pip-books.html'), 'utf8');
   const links = [...page.matchAll(/<a class="book[^"]*" href="([^"]+)" data-tip="[^"]+">/g)].map((m) => m[1]);
-  assert.equal(links.length, 102, 'three books in 32 languages, and in cat and in dog');
+  assert.equal(links.length, 107, 'three books in 32 languages, in cat and in dog, and five age books');
   const published = JSON.parse(readFileSync(path.join(ROOT, 'tools/library/published.json'), 'utf8'));
   assert.deepEqual(links.sort(), Object.keys(published).map((name) => 'books/' + name).sort(),
     'every link is pinned and every approved download has a link');
