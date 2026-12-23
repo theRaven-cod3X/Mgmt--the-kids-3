@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { applyChanges, changesMade } from '../server/storage/changes.js';
@@ -51,7 +51,7 @@ function firstLifeDb(file) {
   db.exec(`CREATE TABLE mosaics (id TEXT PRIMARY KEY, small TEXT NOT NULL, big TEXT NOT NULL, guess TEXT NOT NULL, alive INTEGER NOT NULL, right INTEGER NOT NULL,
     generations INTEGER NOT NULL, levels TEXT NOT NULL, age_group TEXT, gender TEXT, country TEXT, wallet TEXT, delete_hash TEXT NOT NULL, created_at TEXT NOT NULL)`);
   db.prepare('INSERT INTO mosaics VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run('L-OLD001', '1'.repeat(4) + '0'.repeat(60), '0'.repeat(256), 'lives', 1, 1, 7, '0'.repeat(1024),
-    '25-34', null, null, null, 'h'.repeat(64), '2026-12-10T09:00:00.000Z');
+    '25-34', 'an-old-answer', 'XQ-old-country', null, 'h'.repeat(64), '2026-12-10T09:00:00.000Z');
   db.close();
 }
 
@@ -68,8 +68,16 @@ test('a copy of the first life.db opens with its game, gets every later table an
 
   let db = new DatabaseSync(file);
   const first = changesMade(db, 'life');
-  assert.deepEqual(first.map((c) => c.number), [1]);
+  assert.deepEqual(first.map((c) => c.number), [1, 2]);
+  // Change 2: the answers that are no longer asked are gone, with their columns, and not left readable in the file.
+  const columns = db.prepare('PRAGMA table_info(mosaics)').all().map((c) => c.name);
+  assert.ok(!columns.includes('gender') && !columns.includes('country') && columns.includes('age_group'));
+  db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
   db.close();
+  for (const name of readdirSync(path.dirname(file))) {
+    const bytes = readFileSync(path.join(path.dirname(file), name)).toString('latin1');
+    assert.ok(!bytes.includes('an-old-answer') && !bytes.includes('XQ-old-country'), name + ' holds no old answer');
+  }
   store = createSqliteStore({ dbPath: file }); // a second start
   assert.equal((await store.getGame('L-OLD001')).proof, game.proof);
   assert.equal((await store.getAnchor('2026-12-10')).height, null);
@@ -128,7 +136,7 @@ test('a restore, rehearsed: a backup copy opens as the database it was taken fro
   office.close();
   for (const [copy, part] of [[backup, 'life'], [officeBackup, 'office']]) {
     const db = new DatabaseSync(copy);
-    assert.deepEqual(changesMade(db, part).map((c) => c.number), part === 'office' ? [1, 2] : [1], `${part}: the copy knows what it already has`);
+    assert.deepEqual(changesMade(db, part).map((c) => c.number), [1, 2], `${part}: the copy knows what it already has`);
     assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check, 'ok');
     db.close();
   }

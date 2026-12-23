@@ -39,8 +39,6 @@ export const DATA_MAP = {
         guess: ['person', 'the prophecy'], alive: ['none', 'whether the world lived'], right: ['none', 'whether the prophecy was right'],
         generations: ['none', 'how long it ran'], levels: ['none', 'the mosaic of the run'],
         age_group: ['person', 'an adult\'s optional age band, for the totals only, never shown', { erase: WITH_GAME + ' Withdrawing the details of shared games clears it.' }],
-        gender: ['person', 'no longer asked or written; old answers may remain', { purpose: 'None any more.', keptFor: 'Should not be kept: see the open decision on removing it.', erase: WITH_GAME + ' Withdrawing the details clears it.' }],
-        country: ['person', 'no longer asked or written; old answers may remain', { purpose: 'None any more.', keptFor: 'Should not be kept: see the open decision on removing it.', erase: WITH_GAME + ' Withdrawing the details clears it.' }],
         wallet: ['link', 'the wallet an adult attached to the game, never shown', { erase: WITH_GAME + ' Withdrawing the details, or leaving the DAO, clears it.' }],
         delete_hash: ['link', 'a hash of the code that lets its maker erase the game'],
         created_at: ['none', 'when it was shared'],
