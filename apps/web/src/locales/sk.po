@@ -1,0 +1,39 @@
+msgid ""
+msgstr ""
+"Source-Language: en\n"
+"Language: sk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4\n"
+"X-Plurals-Order: one, few, many, other\n"
+
+#: src/routes/+page.svelte
+#: src/routes/[lang]/+page.svelte
+msgid "PIP the Bot"
+msgstr "PIP the Bot"
+
+#: src/routes/[lang]/+page.svelte
+msgid "A small world"
+msgstr "Malý svet"
+
+#: src/routes/[lang]/+page.svelte
+msgid "Next generation"
+msgstr "Ďalšia generácia"
+
+#: src/routes/[lang]/+page.svelte
+msgid "Language"
+msgstr "Jazyk"
+
+#: src/routes/[lang]/+page.svelte
+msgid "The new build works"
+msgstr "Nové zostavenie funguje"
+
+#: src/routes/[lang]/+page.svelte
+msgid "This page is made with SvelteKit, and its words come from the translation files."
+msgstr "Táto stránka je vytvorená v SvelteKite a jej slová pochádzajú z prekladových súborov."
+
+#. 0: generation; 1: alive
+#: src/routes/[lang]/+page.svelte
+msgid "Generation {0}. Squares alive: {1}"
+msgstr "Generácia {0}. Živých štvorčekov: {1}"

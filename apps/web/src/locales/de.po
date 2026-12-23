@@ -1,0 +1,39 @@
+msgid ""
+msgstr ""
+"Source-Language: en\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2\n"
+"X-Plurals-Order: one, other\n"
+
+#: src/routes/+page.svelte
+#: src/routes/[lang]/+page.svelte
+msgid "PIP the Bot"
+msgstr "PIP the Bot"
+
+#: src/routes/[lang]/+page.svelte
+msgid "A small world"
+msgstr "Eine kleine Welt"
+
+#: src/routes/[lang]/+page.svelte
+msgid "Next generation"
+msgstr "Nächste Generation"
+
+#: src/routes/[lang]/+page.svelte
+msgid "Language"
+msgstr "Sprache"
+
+#: src/routes/[lang]/+page.svelte
+msgid "The new build works"
+msgstr "Der neue Build funktioniert"
+
+#: src/routes/[lang]/+page.svelte
+msgid "This page is made with SvelteKit, and its words come from the translation files."
+msgstr "Diese Seite ist mit SvelteKit gebaut, und ihre Wörter kommen aus den Übersetzungsdateien."
+
+#. 0: generation; 1: alive
+#: src/routes/[lang]/+page.svelte
+msgid "Generation {0}. Squares alive: {1}"
+msgstr "Generation {0}. Lebende Felder: {1}"
