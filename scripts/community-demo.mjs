@@ -140,6 +140,14 @@ ${AGES.map(([key, icon, name, who]) => {
 ${topics ? '</nav>' : '</details>'}`;
 };
 
+// The birth-year question (public/age-door.js) in front of the two index pages, word for word as on the forum's page.
+const DOOR_HEAD = `<link rel="stylesheet" href="age-door.css">
+<noscript><link rel="stylesheet" href="age-door-open.css"></noscript>
+<script type="module" src="age-door.js"></script>
+`;
+const DOOR = readFileSync(new URL('../public/forum.html', import.meta.url), 'utf8').match(/<section class="age-door"[\s\S]*?<\/section>\n/)?.[0] || '';
+if (!DOOR) throw new Error('public/forum.html has no birth-year question.');
+
 // The patrons' pages: one for each seat that has a patron, and one page with all of them.
 const withPatron = SEATS.filter((seat) => seat.patron);
 /** @param {{ file: string, title: string, description: string, body: string, crumbs?: string, script?: string }} p */
@@ -158,10 +166,10 @@ ${preview(p)}
 <link rel="stylesheet" href="views.css">
 <link rel="stylesheet" href="demo.css">
 <link rel="stylesheet" href="lands.css">
-</head>
+${p.crumbs ? '' : DOOR_HEAD}</head>
 <!-- Written by node scripts/community-demo.mjs from public/patrons.js and public/governance.js: do not edit by hand. -->
 <body class="demo-body" data-place="temple" data-page="patrons">
-<main class="demo patrons">
+${p.crumbs ? '' : DOOR}<main class="demo patrons">
   <header class="demo-top">
     <a class="demo-brand" href="./"><img src="wolf.svg" alt="" width="40" height="40"> PIP the Bot LLM</a>
     <details class="demo-more">
@@ -293,10 +301,10 @@ ${preview(p)}
 <link rel="stylesheet" href="views.css">
 <link rel="stylesheet" href="demo.css">
 <link rel="stylesheet" href="lands.css">
-</head>
+${p.seat ? '' : DOOR_HEAD}</head>
 <!-- Written by node scripts/community-demo.mjs from public/senate.js and public/governance.js: do not edit by hand. -->
 <body class="demo-body" data-place="temple" data-page="senate"${p.seat ? ` data-seat="${p.seat}"` : ''}>
-<main class="demo patrons senate">
+${p.seat ? '' : DOOR}<main class="demo patrons senate">
   <header class="demo-top">
     <a class="demo-brand" href="./"><img src="wolf.svg" alt="" width="40" height="40"> PIP the Bot LLM</a>
     <label class="s-language" hidden><span aria-hidden="true">🌐</span> <select id="senate-language" aria-label="Language"></select></label>

@@ -24,8 +24,26 @@
 <link rel="stylesheet" href="ask-pip.css">
 <link rel="stylesheet" href="support.css">
 <link rel="stylesheet" href="lands.css">
+<link rel="stylesheet" href="age-door.css">
+<noscript><link rel="stylesheet" href="age-door-open.css"></noscript>
+<script type="module" src="age-door.js"></script>
 </head>
 <body class="support-site" data-place="music" data-page="support">
+<section class="age-door" id="age-door" aria-labelledby="age-door-title">
+  <div class="door-in">
+    <span class="door-cake" data-door="cake"></span>
+    <h2 id="age-door-title" data-say>What year were you born?</h2>
+    <p data-say>Only for players of 18 and over.</p>
+    <span class="door-year"><span class="door-row" data-door="boxes" aria-hidden="true"></span><input data-door="year" inputmode="numeric" maxlength="4" autocomplete="off" aria-labelledby="age-door-title" aria-describedby="age-door-error"></span>
+    <p class="door-error" id="age-door-error" data-door="error" role="alert" data-say hidden>Please type a year, like 1998.</p>
+    <fieldset data-door="birthday" hidden><legend data-say>Have you already had your birthday this year?</legend>
+      <label class="pick"><input type="radio" name="had" value="yes"><span data-say>Yes</span></label>
+      <label class="pick"><input type="radio" name="had" value="no"><span data-say>Not yet</span></label></fieldset>
+    <button type="button" data-door="next" data-say>Next</button>
+    <p data-say>Nothing is saved.</p>
+    <a href="./" data-say>Home</a>
+  </div>
+</section>
 <nav class="cup-nav" aria-label="PIP the Bot LLM">
   <a href="./" id="cup-home">PIP the Bot LLM</a>
   <a href="community.html" id="cup-community">Community</a>
@@ -54,7 +72,6 @@
       <h1 id="cup-title">Pip’s Love Pool</h1>
       <div class="pl-land" aria-hidden="true"></div>
       <p id="cup-age">Only for players of 18 and over.</p>
-      <button type="button" id="cup-enter" hidden>I am 18 or older</button>
       <noscript><p>JavaScript is needed to check the current monthly pool. <a href="community.html">Back to the community</a></p></noscript>
     </div>
     <img class="cup-pip" src="coffee.svg" alt="" width="408" height="298">

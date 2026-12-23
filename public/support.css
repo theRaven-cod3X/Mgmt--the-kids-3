@@ -59,11 +59,6 @@ body.support-site { height: auto; overflow-y: visible; }
 .cup-heading p { max-width: 49ch; line-height: 1.45; color: #282D4D; font-weight: 550; }
 .cup-pip { width: 100%; max-width: 23rem; justify-self: center; height: auto; }
 #cup-door { margin-top: clamp(1.25rem,10dvh,7rem); }
-#cup-enter {
-  cursor: pointer; min-height: 52px; border: 2px solid #152f30; border-radius: 16px;
-  font: inherit; font-weight: 850; padding: 10px 24px; background: #186c40; color: white; margin-top: .5rem;
-  box-shadow: 0 3px 0 #152f30;
-}
 .cup-beans { grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(10px,1.5vw,16px); }
 .cup-bean {
   display: flex; align-items: center; gap: .75rem; min-width: 0; border: 2px solid var(--ink);
@@ -178,7 +173,7 @@ body.support-site { height: auto; overflow-y: visible; }
 }
 @media (forced-colors:active) {
   .cup-cover::after, .pool-hearts { display: none; }
-  .cup-bean, #cup-enter, .cup-panels > section, .cup-cost-card { border: 2px solid CanvasText; }
+  .cup-bean, .cup-panels > section, .cup-cost-card { border: 2px solid CanvasText; }
 }
 
 /* Age and language are neighbours. Neither floats above a price or a control. */
@@ -211,13 +206,11 @@ body.support-site { height: auto; overflow-y: visible; }
 .cup-qr svg { display: block; width: 100%; height: auto; border-radius: .4rem; }
 .cup-gifts-counted { margin: 0 0 .5rem; }
 
-/* The door stands in the land of music, as the pages of songs do: title, land, then the one question. */
+/* The door stands in the land of music, as the pages of songs do: title, then land. The birth-year question (age-door.js) lies over it. */
 body[data-place] #cup-door.cup-cover { isolation: auto; position: static; display: block; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--pl-word); text-align: center; overflow: visible; }
 body[data-place] #cup-door::before, body[data-place] #cup-door::after { content: none; }
 body[data-place] #cup-door .cup-heading { justify-items: center; width: 100%; max-width: none; }
 body[data-place] #cup-door .cup-eyebrow { color: color-mix(in srgb, var(--pl-hue) 75%, var(--pl-word)); }
 body[data-place] #cup-door #cup-age { margin: 20px auto 16px; color: var(--pl-quiet); }
-body[data-place] #cup-enter { min-height: 56px; padding: 10px 26px 14px; border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-go); color: var(--pl-deep); box-shadow: inset 0 -5px 0 var(--pl-go-edge); font: 850 1.08rem/1.2 Nunito, system-ui, sans-serif; }
-body[data-place] #cup-enter:focus-visible { outline: 3px solid currentColor; outline-offset: -7px; }
 body[data-place] #cup-door .cup-pip { display: block; width: min(56%, 230px); height: auto; margin: 26px auto 0; }
 #cup-community { font-size: min(1em, 4.6vw); }

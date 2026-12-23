@@ -8,6 +8,7 @@ import { SITES } from '../public/config.js';
 import { inEveryLanguage } from '../public/i18n.js';
 import { SENATE_WORDS, english, h, senateLinks, senateParts, senatorFile, senatorParts, toHtml } from '../public/senate.js';
 import { demos } from '../scripts/community-demo.mjs';
+import { behindDoor } from './support/age-door.js';
 
 const read = (/** @type {string} */ f) => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8');
 
@@ -77,7 +78,7 @@ test('the pages are text only: escaped, no forms, nothing kept or sent, adults o
   assert.doesNotMatch(script, /innerHTML|localStorage|sessionStorage|document\.cookie|fetch\(|sendBeacon|XMLHttpRequest/);
   for (const file of ['senate.html', senatorFile('future')]) {
     const page = read(file);
-    assert.doesNotMatch(page, /<form|<input|<textarea|<iframe/);
+    assert.doesNotMatch(behindDoor(page), /<form|<input|<textarea|<iframe/);
     assert.match(page, /These pages are for adults, 18 and over/);
     assert.match(page, /R\.P\.T\.P 🙏❤️/);
     for (const never of ['Olympic', 'Olympiad', 'torch', 'flame', 'rings']) assert.equal(page.includes(never), false, never);

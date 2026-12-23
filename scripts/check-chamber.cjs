@@ -2,6 +2,7 @@
 // The game uses real session, signature and membership checks on loopback.
 // Only the two wallet extensions and Firebase provider are simulated.
 const assert = require('node:assert/strict');
+const tellYear = require('./tell-year.cjs');
 const crypto = require('node:crypto');
 const { existsSync } = require('node:fs');
 const { chromium } = require('playwright');
@@ -51,10 +52,10 @@ async function run() {
       await page.setViewportSize({width,height:820});
       const before = calls;
       await page.goto(origin+'/chamber.html'+(width<390?'?slow=1':'')+'#senate');
-      await page.locator('.hero h1 + .pl-land').waitFor();
-      await page.selectOption('.language',lang);
+      await page.locator('.hero h1 + .pl-land').waitFor({state:'attached'});
       assert.equal(calls,before);
-      await page.locator('.hero .primary').click();
+      await tellYear(page);
+      await page.selectOption('.language',lang);
       const seats = page.locator('.chamber-seat');
       await seats.first().waitFor();
       assert.equal(await seats.count(),27);
@@ -71,7 +72,7 @@ async function run() {
       await page.goBack();
       await page.locator('.tab[href="#account"][aria-current]').waitFor();
       await page.reload();
-      await page.locator('.hero .primary').waitFor();
+      await page.locator('#age-door').waitFor();
       assert.equal(await page.locator('.tab').count(),0);
     }
     await page.exposeFunction('metaSign',msg=>'0x'+signHash(personalHash(Buffer.from(msg.slice(2),'hex').toString('utf8')),eth).toString('hex'));
@@ -91,7 +92,7 @@ async function run() {
     };
     await page.goto('about:blank');
     await page.goto(origin+'/chamber.html#account');
-    await btn('I am 18 or older').click();
+    await tellYear(page);
     await btn('Sign in with MetaMask').click();
     await btn('Join the community').click();
     await page.keyboard.press('Escape');

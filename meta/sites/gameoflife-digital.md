@@ -6,7 +6,7 @@
 
 ## Who it is for
 
-- **Adults, 18 and over.** The game sits beside a wallet, a coin and a DAO, so it is adults only (`MIN_AGE = 18` in `public/config.js`). Age is self-declared by birth year; the year is used once and not kept. The pages that speak of the coin or the NFT books ask the same question first (`age-door.js`).
+- **Adults, 18 and over.** The game sits beside a wallet, a coin and a DAO, so it is adults only (`MIN_AGE = 18` in `public/config.js`). Age is self-declared by birth year; the year is used once and not kept. The grown-up pages around the game (coin, DAO, Senate, patrons, books, forum, wiki, community, office, support) ask the same question first (`age-door.js`).
 - **Seniors.** The crossroads sends seniors here with *Bigger and slower* switched on (`?slow=1`): see [seniors.md](seniors.md).
 - **The crypto community.** Adults can explore the books, NFT information and the DAO here.
 - **People who are too young** land on a Christmas page (Santa brings Pip) with a door to Pip's garden (malign.me) under 13 or Pip's workshop (malign.tech) from 13 to 17, worked out once from the year and kept in memory for that page only. Nothing sends them away by itself (`CHILD_SITE_URL` stays `null`).

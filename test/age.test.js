@@ -44,14 +44,23 @@ test('a guest says the birth year before the leaderboard and the gallery, once i
   for (const route of ['home', 'games', 'who', 'learn', 'about', 'pip']) assert.equal(asksYear(route, null, false), false, route);
 });
 
-test('the pages about the coin and the NFT books ask for the birth year, keep nothing, and can be read without scripts', () => {
+test('the grown-up pages ask for the birth year in the same words, keep nothing, and can be read without scripts', () => {
   const read = (/** @type {string} */ name) => readFileSync(new URL('../public/' + name, import.meta.url), 'utf8');
-  for (const name of ['tokenomics.html', 'dao.html', 'books.html', 'codes.html', 'forum.html', 'project-guides.html']) {
+  const question = (/** @type {string} */ page) => page.match(/<section class="age-door"[\s\S]*?<\/section>/)?.[0];
+  for (const name of ['tokenomics.html', 'dao.html', 'books.html', 'codes.html', 'forum.html', 'project-guides.html',
+    'wiki.html', 'patrons.html', 'senate.html', 'chamber.html', 'office.html', 'community.html', 'support.html']) {
     const page = read(name);
+    assert.equal(question(page), question(read('forum.html')), name);
     assert.match(page, /<body [^>]*>\s*<section class="age-door"/, name + ': the question comes first');
     assert.match(page, /<script type="module" src="age-door\.js"><\/script>/);
     assert.match(page, /<noscript><link rel="stylesheet" href="age-door-open\.css"><\/noscript>/);
   }
+  // The chamber, the office and Pip's pool open with this one answer and never ask a second time.
+  for (const name of ['chamber', 'office', 'support-page']) {
+    assert.match(read(name + '.js'), /adultVisit\(adultAnswer,/, name);
+    assert.doesNotMatch(read(name + '.js'), /I am 18 or older/, name);
+  }
+  assert.match(read('age-door.js'), /if \(!event\.isTrusted\) return;/, 'a script cannot answer');
   assert.doesNotMatch(read('age-door.js'), /localStorage|sessionStorage|document\.cookie|fetch\(|\.\/store\.js|\.\/api\.js/);
   for (const file of ['age-door.js', 'age-door.css', 'age-door-open.css']) assert.ok(read('sw.js').includes(`'${file}'`), file);
 });

@@ -1,4 +1,5 @@
-// A shared link has no knowledge of the last player. Confirm each visit.
+// A shared link has no knowledge of the last player. Each visit starts at the birth-year question.
+import { adultAnswer } from './age-door.js';
 import { preferredLanguages } from './boot.js';
 import { LANGUAGES, RTL_LANGUAGES } from './config.js';
 import { el } from './elements.js';
@@ -16,7 +17,7 @@ function node(id) {
   return part;
 }
 const selector = /** @type {HTMLSelectElement} */ (node('language'));
-const door = node('door'), enter = node('enter'), container = node('visit');
+const door = node('door'), container = node('visit');
 const lang = new URLSearchParams(location.search).get('lang');
 const preferred = lang && Object.hasOwn(LANGUAGES, lang) ? lang : addressLanguage() || preferredLanguages(navigator.languages, navigator.language)[0];
 for (const [code, label] of Object.entries(LANGUAGES)) {
@@ -27,7 +28,6 @@ function theme() { document.documentElement.dataset.theme = night.matches ? 'nig
 theme();
 night.addEventListener('change', theme);
 selector.hidden = false;
-enter.hidden = false;
 
 // Reuse the game's language catalogue. The generated view picker remains
 // usable in English when scripts are disabled.
@@ -59,7 +59,6 @@ function language() {
   node('roadmap').replaceChildren(el('span', { 'aria-hidden': 'true', text: '✦' }), ' Raven · ' + plain('Roadmap'));
   node('title').textContent = plain(words.pool);
   node('age').textContent = plain('Only for players of 18 and over.');
-  enter.textContent = plain('I am 18 or older');
   translateMenus('.pip-sites');
   for (const link of document.querySelectorAll('a[data-slow]')) {
     if (link instanceof HTMLAnchorElement) link.href = '?slow=' + link.dataset.slow + '&lang=' + baseLanguage();
@@ -79,7 +78,7 @@ const show = () => {
   container.replaceChildren(supportRoom(panel.signal, true));
   applyReadingView();
 };
-const visit = adultVisit(enter, () => {
+const visit = adultVisit(adultAnswer, () => {
   door.hidden = true;
   show();
   container.querySelector('h1')?.focus({ preventScroll: true });

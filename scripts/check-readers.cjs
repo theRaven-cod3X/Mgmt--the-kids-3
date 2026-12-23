@@ -68,6 +68,7 @@ async function make(page, start) {
 async function read(page, start, slow) {
   await page.goto(start);
   const el = selector => page.locator(selector);
+  await openDoor(page);
   const cards = await el('.p-card').evaluateAll(nodes => nodes.map(node => node.pathname));
   assert.equal(new Set(cards).size, 17);
   await fits(page, '.p-card, .p-grid');

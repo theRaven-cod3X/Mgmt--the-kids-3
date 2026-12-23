@@ -158,7 +158,8 @@ async function run() {
       // The public support page can open offline. It must not replay old
       // availability, recipient information or the last visitor's age choice.
       await page.goto(base + '/support.html?lang=en&slow=1');
-      await page.locator('html.slow #cup-enter').click();
+      await openDoor(page);
+      await page.locator('html.slow .cup-room').waitFor();
       await page.locator('.pool-refresh').getByText('Try again').waitFor();
       assert.equal(await page.locator('.pool-status, .cup-methods code').count(), 0);
       await page.locator('.cup-pool .ask-title').click();
@@ -166,7 +167,7 @@ async function run() {
       await page.locator('.ask-read[data-topic=pool] summary').click();
       await page.locator('.ask-read[data-topic=pool] p:visible').waitFor();
       await page.reload();
-      await page.locator('#cup-enter').waitFor();
+      await page.locator('#age-door').waitFor();
       assert.equal(await page.locator('.cup-room').count(), 0);
       await page.goto(base + '/forum.html?slow=1#seniors');
       await page.locator('html.slow.calm').waitFor({ state: 'attached' });
@@ -193,6 +194,8 @@ async function run() {
       await page.locator('html.slow .codes-links').waitFor();
       await page.locator('.pip-menu-open').click();
       await page.locator('.pip-menu').getByRole('link', { name: 'Community', exact: true }).click();
+      await page.waitForURL('**/community.html?slow=1');
+      await openDoor(page);
       await page.locator('html.slow .codes-links').waitFor();
       assert.equal(page.url(), base + '/community.html?slow=1');
       await page.getByRole('link', { name: 'PIP the Bot LLM home' }).click();

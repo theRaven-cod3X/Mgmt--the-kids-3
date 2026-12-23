@@ -1,4 +1,4 @@
-// The pages for adults that speak of the coin or the NFT books ask for the birth year before they open, like the leaderboard and the gallery.
+// The pages for adults that speak of the coin, the DAO, the community or the NFT books ask for the birth year before they open, like the leaderboard and the gallery.
 // The answer opens this one page view. It is never stored or sent, and leaving the page closes the door again.
 // Without scripts the page stays open to read (age-door-open.css).
 import { preferredLanguages } from './boot.js';
@@ -33,8 +33,23 @@ function paint() {
   });
 }
 
+// Pages that open more than reading (a wallet, a session, the pool) wait for the same answer instead of asking again:
+// adultVisit(adultAnswer, …) in gate.js. It passes on the visitor's own click or key, also when the page's script is ready later.
+/** @type {Event | null} */
+let answered = null;
+/** @type {((event: Event) => void)[]} */
+const waiting = [];
+export const adultAnswer = {
+  /** @param {'click'} _type @param {(event: Event) => void} listener */
+  addEventListener(_type, listener) {
+    waiting.push(listener);
+    queueMicrotask(() => { if (answered) listener(answered); });
+  },
+};
+
 /** @param {boolean} open */
 function set(open) {
+  if (!open) answered = null;
   document.body.toggleAttribute('data-year-told', open);
   for (const child of rest) child.toggleAttribute('inert', !open);
   year.value = '';
@@ -49,25 +64,32 @@ function told() {
   return ageDestination(born, picked instanceof HTMLInputElement ? picked.value : null);
 }
 
-next.addEventListener('click', () => {
-  const answer = told();
-  error.hidden = answer !== 'wrong';
-  if (answer === 'wrong') { year.focus(); return; }
-  if (answer === 'ask-birthday') {
+/** Only the visitor's own click or key answers, never a script. @param {Event} event */
+function answer(event) {
+  if (!event.isTrusted) return;
+  const says = told();
+  error.hidden = says !== 'wrong';
+  if (says === 'wrong') { year.focus(); return; }
+  if (says === 'ask-birthday') {
     birthday.hidden = false;
     birthday.querySelector('input')?.focus();
     return;
   }
   // The game's own page for the young shows the doors to the garden and the workshop.
-  if (answer !== 'ok') { location.replace('./#pip'); return; }
+  if (says !== 'ok') { location.replace('./#pip'); return; }
   set(true);
   const aimed = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
   const title = document.querySelector('main h1');
   if (aimed) aimed.scrollIntoView();
   if (title instanceof HTMLElement) { title.tabIndex = -1; title.focus({ preventScroll: true }); }
-});
+  answered = event;
+  for (const listener of waiting) listener(event);
+}
+next.addEventListener('click', answer);
 door.addEventListener('keydown', (event) => {
-  if (event.key === 'Enter' && event.target instanceof HTMLInputElement) next.click();
+  if (event.key !== 'Enter' || !(event.target instanceof HTMLInputElement)) return;
+  event.preventDefault(); // or the same press would also reach the button that takes the focus on the page behind
+  answer(event);
 });
 year.addEventListener('input', () => { paint(); error.hidden = birthday.hidden = true; });
 // Also on the way into the browser's back/forward cache: the next person is asked again.

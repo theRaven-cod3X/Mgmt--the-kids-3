@@ -226,7 +226,7 @@ transcript, so add a frequent question to the reviewed FAQ instead.
 
 ## Adult support
 
-`/support.html` asks for a fresh adult declaration on each visit. The unlocked game has the
+`/support.html` asks for the birth year on each visit (`age-door.js`). The unlocked game has the
 same screen at `#donate`. A read of `/api/pip/love-pool` exposes only the UTC month, availability,
 a broad remaining band, USD limits and the public inventory. Check the no-store response and
 verify the two pages with the AI disabled as well. A gift never changes credits, gameplay,

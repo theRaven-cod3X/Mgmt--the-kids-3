@@ -330,6 +330,8 @@ dialog::backdrop{background:#050318c9;backdrop-filter:blur(4px)}
 body { --dim: var(--pl-quiet); --violet: var(--pl-hue); --line: var(--pl-rule); --panel: var(--pl-raise); }
 
 /* ---------- The chamber (Pip's lands, lands.css) ---------- */
+/* The birth-year question stands on the same night as on the other pages. */
+body[data-page="chamber"] > .age-door { --paper: var(--pl-raise); }
 body[data-page="chamber"][data-place] .hero { border: 0; border-radius: 0; box-shadow: none; background: none; width: auto; margin-inline: 0; overflow: visible; }
 body[data-page="chamber"][data-place] #mast { border: 0; position: relative; z-index: 5; background: none; }
 /* The places every page shares stand under the header, or at the foot of the screen on a phone. */

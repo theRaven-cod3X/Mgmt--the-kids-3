@@ -28,6 +28,7 @@ async function check(browser, width, height, large) {
   const view = large ? '1' : '0';
   const inspect = async (path, lang, size = view) => {
     await page.waitForURL(u => u.pathname === '/' + path + '.html');
+    if (path === 'senate') { await el('#age-door').waitFor(); await tellYear(page); } // the pages of the seats open at once
     await pick.waitFor();
     assert.equal(await pick.inputValue(), lang);
     assert.equal(await el('html').getAttribute('lang'), lang);

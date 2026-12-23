@@ -13,8 +13,26 @@
 <link rel="stylesheet" href="views.css">
 <link rel="stylesheet" href="office.css">
 <link rel="stylesheet" href="lands.css">
+<link rel="stylesheet" href="age-door.css">
+<noscript><link rel="stylesheet" href="age-door-open.css"></noscript>
+<script type="module" src="age-door.js"></script>
 </head>
 <body class="office-body" data-place="temple" data-page="office">
+<section class="age-door" id="age-door" aria-labelledby="age-door-title">
+  <div class="door-in">
+    <span class="door-cake" data-door="cake"></span>
+    <h2 id="age-door-title" data-say>What year were you born?</h2>
+    <p data-say>Only for players of 18 and over.</p>
+    <span class="door-year"><span class="door-row" data-door="boxes" aria-hidden="true"></span><input data-door="year" inputmode="numeric" maxlength="4" autocomplete="off" aria-labelledby="age-door-title" aria-describedby="age-door-error"></span>
+    <p class="door-error" id="age-door-error" data-door="error" role="alert" data-say hidden>Please type a year, like 1998.</p>
+    <fieldset data-door="birthday" hidden><legend data-say>Have you already had your birthday this year?</legend>
+      <label class="pick"><input type="radio" name="had" value="yes"><span data-say>Yes</span></label>
+      <label class="pick"><input type="radio" name="had" value="no"><span data-say>Not yet</span></label></fieldset>
+    <button type="button" data-door="next" data-say>Next</button>
+    <p data-say>Nothing is saved.</p>
+    <a href="./" data-say>Home</a>
+  </div>
+</section>
 <noscript><main class="office"><h1>Back office</h1><p>This page needs JavaScript and a wallet (MetaMask, Keplr or Leap).</p></main></noscript>
 <main class="office" id="office">
   <div class="adult-mast tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2">
@@ -31,12 +49,6 @@
 <div class="pl-land" aria-hidden="true"></div>
       <p class="soft">Review your role and choose whether to share your badges. Signing in with a wallet costs nothing and moves no funds.</p>
     </header>
-
-    <section class="card office-signin" id="access">
-      <h2>For adults only</h2>
-      <p class="soft">Confirm your age to see wallet options or resume a session on this tab.</p>
-      <button class="btn go" type="button" id="office-adult">I am 18 or older</button>
-    </section>
 
     <section class="card office-signin" id="signin" hidden>
       <h2>Sign in with your wallet</h2>

@@ -1,6 +1,7 @@
 // The back office page (office.html): sign in with a wallet, then see what the role allows. Everything comes from
 // /api/office, which checks the role again on every request; this page only shows what the server sends.
 import { applyReadingView, setupFlights } from './views.js';
+import { adultAnswer } from './age-door.js';
 import { adultVisit } from './gate.js';
 import { officeView, officeCounts, dkt, reserveCoverage, endorsementCount } from './office-view.js';
 import { connectWallet, signMessage, availableWallets } from './wallet.js';
@@ -514,9 +515,8 @@ function signIn() {
 
 applyReadingView();
 setupFlights(true);
-// Never inspect a stored office session or ask a wallet before this visit's explicit choice.
-const currentVisit = adultVisit(byId('office-adult'), (signal) => {
-  byId('access').hidden = true;
+// Never inspect a stored office session or ask a wallet before this visit's answer to the birth-year question.
+const currentVisit = adultVisit(adultAnswer, (signal) => {
   byId('metamask').addEventListener('click', () => withMetaMask(signal), { signal });
   byId('keplr').addEventListener('click', () => withCosmos(signal), { signal });
   byId('signout').addEventListener('click', async () => {
@@ -526,10 +526,9 @@ const currentVisit = adultVisit(byId('office-adult'), (signal) => {
   }, { signal });
   try { token = sessionStorage.getItem(KEY) || ''; } catch { /* memory only */ }
   if (token) show().catch((error) => { if (!signal.aborted) alertIn(byId('me'), error); });
-  else signIn();
+  else byId('signin').hidden = false; // the page starts at its title, where the birth-year question leaves the focus
 }, () => {
   token = '';
-  byId('access').hidden = false;
   byId('signin').hidden = true;
   byId('desk').hidden = true;
   for (const id of ['me', 'summary', 'money', 'calls', 'practice', 'contracts', 'postcards', 'wallets']) byId(id).replaceChildren();
