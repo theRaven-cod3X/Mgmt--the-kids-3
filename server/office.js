@@ -498,8 +498,9 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
   /** @param {unknown} row @returns {Review} */
   const toReview = (row) => { const r = /** @type {Record<string, string | number | null>} */ (row); return { id: String(r.id), at: String(r.at), book: String(r.book), language: String(r.language),
     stars: Number(r.stars), words: String(r.words), status: r.status === 'shown' ? 'shown' : 'waiting', decidedAt: r.decided_at === null ? null : String(r.decided_at) }; };
-  // A review nobody looked at in WAITING_DAYS is erased, so the list never holds old words unseen.
-  const dropOldReviews = () => db.prepare("DELETE FROM book_reviews WHERE status = 'waiting' AND at < ?").run(new Date(now().getTime() - WAITING_DAYS * 86_400_000).toISOString());
+  // A review nobody looked at in WAITING_DAYS is erased, so the list never holds old words unseen. One the owner hid
+  // waits that long again from the day he hid it.
+  const dropOldReviews = () => db.prepare("DELETE FROM book_reviews WHERE status = 'waiting' AND COALESCE(decided_at, at) < ?").run(new Date(now().getTime() - WAITING_DAYS * 86_400_000).toISOString());
   const reviews = {
     /** A new review waits for the owner. false: too many wait already. @param {{ book: string, language: string, stars: number, words: string }} r @returns {Review | false} */
     add(r) {

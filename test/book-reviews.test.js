@@ -40,6 +40,10 @@ async function reviewServer() {
 test('a review is plain text with one to five stars, and carries no link, address or phone number', () => {
   assert.deepEqual(cleanReview({ stars: 5, words: '  We read it\n twice.\u202E  ', language: 'sk' }), { stars: 5, words: 'We read it twice.', language: 'sk' });
   assert.deepEqual(cleanReview({ stars: 1, words: 'Too short for us', language: 'CAT' }), { stars: 1, words: 'Too short for us', language: 'en' });
+  assert.equal(/** @type {{ language?: string }} */ (cleanReview({ stars: 3, words: 'Good', language: 'xx' })).language, 'en', 'only a language the game or a book has');
+  assert.equal(/** @type {{ language?: string }} */ (cleanReview({ stars: 3, words: 'Good', language: 'ta' })).language, 'ta', 'a language only the books have');
+  assert.equal(/** @type {{ words?: string }} */ (cleanReview({ stars: 5, words: '\u200Cمی\u200Cخواهم 👨\u200D👩\u200D👧\u200D' })).words, 'می\u200Cخواهم 👨\u200D👩\u200D👧', 'the joiners inside words and emoji stay');
+  assert.equal(/** @type {{ reason?: string }} */ (cleanReview({ stars: 3, words: '\u200C\u200D\u202E' })).reason, 'words', 'invisible signs alone are no words');
   for (const stars of [0, 6, 2.5, '5', null, undefined]) assert.equal(/** @type {{ reason?: string }} */ (cleanReview({ stars, words: 'Good' })).reason, 'stars', String(stars));
   for (const words of ['', '   ', 7, null, 'x'.repeat(REVIEW_WORDS + 1)]) assert.equal(/** @type {{ reason?: string }} */ (cleanReview({ stars: 3, words })).reason, 'words', String(words).slice(0, 12));
   assert.equal('words' in cleanReview({ stars: 3, words: 'ž'.repeat(REVIEW_WORDS) }), true, 'letters count, not bytes');
@@ -59,6 +63,7 @@ test('written after the riddle by a grown-up, a review waits; the owner shows, h
     assert.equal((await t.call('POST', '/books/reviews', { ...review, book: 'tayo' })).status, 403, 'the riddle opens Pip’s books only');
     assert.equal((await t.call('POST', '/books/reviews', { ...review, pass: FAMILY, book: undefined })).status, 400, 'a code for every book needs a book chosen');
     assert.equal((await t.call('POST', '/books/reviews', { ...review, pass: FAMILY, book: 'gaia' })).status, 400, 'a book nobody can choose any more');
+    assert.equal((await t.call('POST', '/books/reviews', { ...review, book: 'pip-sketches' })).status, 404, 'a book with nothing to read yet');
     assert.equal((await t.call('POST', '/books/reviews', { ...review, stars: 9 })).body.reason, 'stars');
     assert.equal((await t.call('POST', '/books/reviews', { ...review, words: 'visit www.example.org' })).body.reason, 'contact');
     assert.deepEqual(t.office.reviews.counts(), { waiting: 0, shown: 0 }, 'nothing refused is kept');
@@ -110,7 +115,11 @@ test('only so many reviews wait at once, and one that waited too long is erased 
     for (let i = 0; i < WAITING_MOST; i++) assert.ok(office.reviews.add(review), String(i));
     assert.equal(office.reviews.add(review), false, 'the owner’s list is full');
     assert.deepEqual(office.reviews.counts(), { waiting: WAITING_MOST, shown: 1 });
-    at = new Date(at.getTime() + (WAITING_DAYS + 1) * 86_400_000);
+    at = new Date(at.getTime() + (WAITING_DAYS - 1) * 86_400_000);
+    office.reviews.decide(first.id, 'waiting');
+    at = new Date(at.getTime() + 2 * 86_400_000);
+    assert.deepEqual(office.reviews.list('waiting').map((r) => r.id), [first.id], 'one the owner hid waits again from that day');
+    office.reviews.decide(first.id, 'shown');
     assert.deepEqual(office.reviews.list('waiting'), []);
     assert.deepEqual(office.reviews.counts(), { waiting: 0, shown: 1 }, 'a shown review stays');
     assert.ok(office.reviews.add(review));

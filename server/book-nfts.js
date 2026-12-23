@@ -37,7 +37,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { PIP_EDITIONS } from './pip-editions.js';
-import { cleanReview } from './book-reviews.js';
+import { cleanReview, reviewable } from './book-reviews.js';
 import { createBookShelf, needsEdition, PIP_BOOKS, PIP_PUZZLE, readerAnswer } from './book-shelf.js';
 import { checksumAddress, siweMessage, verifyEthSignature } from './eth.js';
 import { BRANCH_DEPTH } from './office.js';
@@ -356,6 +356,7 @@ export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, 
       if (!book) return send(res, 400, { error: 'This code opens several books. Choose one from the list.', reason: 'choose' });
       if ((needsEdition(book.key) && known.book !== book.key) ||
           (known.quiz && body.book && body.book !== book.key)) return send(res, 403, otherBook);
+      if (!reviewable(book, needsEdition(book.key))) return send(res, 404, { error: book.title + ' is not here to read yet.', reason: 'missing' });
       const text = cleanReview(body);
       if ('error' in text) return send(res, 400, text);
       const day = now().toISOString().slice(0, 10);

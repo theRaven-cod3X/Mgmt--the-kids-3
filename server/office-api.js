@@ -10,7 +10,6 @@
 //   member  any other DAO member, or a wallet with tags: self-service only.
 // Every role can read its own tags, change its own badge visibility and sign out.
 // The role is worked out again on every request, so taking a tag away takes effect at once.
-import { REVIEW_ID } from './book-reviews.js';
 import { randomBytes } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { mkdir, unlink, writeFile } from 'node:fs/promises';
@@ -19,6 +18,7 @@ import { checksumAddress, siweMessage, verifyEthSignature } from './eth.js';
 import { verifyWalletSignature, whereAndWhen } from './dao.js';
 import { MINT_KEEP_DAYS, TAGS, TAG_NAMES, WALLET } from './office.js';
 import { POSTCARD } from './guardian.js';
+import { REVIEW_ID } from './book-reviews.js';
 import { buildAnalytics, shown } from './analytics.js';
 
 /** @typedef {import('node:http').IncomingMessage} ServerRequest */
