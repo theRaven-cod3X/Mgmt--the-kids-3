@@ -5,6 +5,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { randomInt } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
+import { applyChanges } from './changes.js';
 import { changeTotals, readTotals } from '../gaming-profile.js';
 import { addressFromPublicKey, dayProof, gameProof } from '../dao.js';
 import { isScoreGame, validScore } from '../../public/game-scores.js';
@@ -128,6 +129,9 @@ export function createSqliteStore({ dbPath }) {
   // What is erased (a game, an account, a session) is overwritten with zeros in the file, not only marked free: else it
   // stays readable in the file and in every nightly copy of it, after the player was told it was gone (GDPR Art. 17).
   db.exec('PRAGMA secure_delete = ON;');
+  // The tables, as numbered changes (see changes.js). Change 1 is everything this file made at start until 23 Dec 2026:
+  // it only adds what is missing, so a database of any earlier day comes out the same. New changes go after it.
+  applyChanges(db, 'life', [{ title: 'the tables and columns as they stood on 23 December 2026', run: () => {
   db.exec(`CREATE TABLE IF NOT EXISTS mosaics (
     id TEXT PRIMARY KEY,
     small TEXT NOT NULL, big TEXT NOT NULL,          -- the two drawings
@@ -201,6 +205,7 @@ export function createSqliteStore({ dbPath }) {
     db.prepare('UPDATE mosaics SET proof = ? WHERE id = ?').run(proof, r.id);
     db.prepare('INSERT OR IGNORE INTO ledger (id, day, proof) VALUES (?, ?, ?)').run(r.id, r.created_at.slice(0, 10), proof);
   }
+  } }]);
 
   const insert = db.prepare(`INSERT INTO mosaics (id, small, big, guess, alive, right, generations, levels, age_group, gender, country, wallet, delete_hash, created_at,
     player_tag, value, is_crypto, is_public, public_name, proof, parent_id, level, size, team, user_id, end_state, world_facts, profile_version)
@@ -486,6 +491,7 @@ export function createSqliteStore({ dbPath }) {
         .run(a.id, a.subHash, a.tag, a.userId ?? null, a.human, a.humanAt ?? null, a.mfa, a.createdAt, a.lastAt, a.team ?? null, a.wallet ?? null);
       if (!saved.changes) throw new Error('Account identity changed.');
     },
+    async rekeyAccount(id, from, to) { return Number(db.prepare('UPDATE accounts SET sub_hash = ? WHERE id = ? AND sub_hash = ?').run(to, id, from).changes) > 0; },
     async accountBySub(subHash) { return toAccount(/** @type {AccountRow | undefined} */ (db.prepare('SELECT * FROM accounts WHERE sub_hash = ?').get(subHash))); },
     async getAccount(id) { return toAccount(/** @type {AccountRow | undefined} */ (db.prepare('SELECT * FROM accounts WHERE id = ?').get(id))); },
     async deleteAccount(id) {

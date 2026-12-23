@@ -8,7 +8,7 @@ The sites already run on the server and do not move. Only the chain does. `dukat
 
 | | Moves? | How |
 | --- | --- | --- |
-| Worlds and licences, and whatever else `carry` writes | Yes | In one file. The new chain checks it again before its first block |
+| Worlds, licences, members, their voted rules and the verdicts of juries | Yes | In one file. The new chain checks it again before its first block |
 | Your wallet | It never was in the chain | The same wallet and the same address go on. Nothing is copied |
 | The program | Built again on the server | From the same commit, with the same checksum |
 | Test coins, stake, open votes, old blocks | No | They stay with the old chain. The new one starts with its own test coins |
@@ -19,7 +19,7 @@ So the server gets a **new chain** with a new name, and the laptop's chain ends.
 
 | | Laptop | Server |
 | --- | --- | --- |
-| Chain | `dukat-workshop-laptop-1` | `dukat-workshop-1` |
+| Chain | `dukat-workshop-laptop-1`, or a later number | `dukat-workshop-1` |
 | Command | `dukat-laptop` | `bash deploy/dukat-node.sh` |
 | Service | `dukat-laptop.service`, yours | `dukat-node.service`, its own user |
 | Folder | `~/.local/share/dukat-laptop/chain` | `/var/lib/dukat` |
@@ -116,7 +116,7 @@ Close the tunnel's window before `dukat-laptop start`: both use the same port. G
 
 - The next morning: `bash deploy/dukat-node.sh status`. The block number has grown by up to 17,000.
 - After a week without trouble: `dukat-laptop remove` on the laptop. Keep `dukat-carry.json`.
-- The laptop stays the place for trying new versions. Each new version is again a new chain: `carry`, `build`, `install`, `start`, as in [the validator's guide](../docs/FIRST-VALIDATOR.md#when-the-program-changes).
+- The laptop stays the place for trying new versions. Each new version is again a new chain with a name no chain had before. The steps are in [the validator's guide](../docs/FIRST-VALIDATOR.md#when-the-program-changes).
 
 ## What this move is not
 

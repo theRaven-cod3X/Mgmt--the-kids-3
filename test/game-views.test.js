@@ -5,6 +5,7 @@ import { runInNewContext } from 'node:vm';
 import { createServer } from '../server/server.js';
 import { waysFor } from '../public/pip-help.js';
 import { adultHelpLinks, seniorLink, youthDestination } from '../public/views.js';
+import { behindDoor } from './support/age-door.js';
 
 const read = (file) => readFileSync(new URL('../public/' + file, import.meta.url), 'utf8');
 
@@ -50,7 +51,7 @@ test('larger view links preserve the destination on both game hosts and never re
       const demo = read(path.slice(1));
       assert.match(demo, /id="seniors"/);
       assert.match(demo, /href="\.\/\?slow=1"/);
-      assert.doesNotMatch(demo, /<script/);
+      assert.doesNotMatch(behindDoor(demo), /<script/);
     }
     for (const href of ['/dao/the-dao-book.pdf', '/api/chain', '/dao.html?slow=0#senate-law', '/office.html?slow=0', '/project-guides.html?slow=0#community', 'https://malign.me', 'https://malign.tech']) {
       assert.equal(link(href), new URL(href, origin).href);
@@ -80,7 +81,7 @@ test('only forum and wiki select a larger script-free response with its own ETag
     }
     const html = await large.text();
     assert.match(html, /<html lang="en" class="slow calm" data-theme="night">/);
-    assert.doesNotMatch(html, /<script|sample-value/);
+    assert.doesNotMatch(behindDoor(html), /<script|sample-value/);
     assert.match(html, /href="\?slow=0" data-slow="0"/);
     assert.match(html, /href="\?slow=1#seniors" data-slow="1"/);
     if (file === 'forum.html') {

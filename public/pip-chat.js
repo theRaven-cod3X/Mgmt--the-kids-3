@@ -5,7 +5,7 @@ import { inEveryLanguage } from './spoken.js';
 export { SIMILAR_WORDS_MAX } from './faq-match.js';
 
 export const PIP_FAQ = Object.freeze([
-  { id: 'name', question: 'What’s your name?', answer: 'I’m Pip the Bot, an AI from Mars. I’m on my way to Earth!', next: 'beep' },
+  { id: 'name', question: 'What’s your name?', answer: 'I’m Pip the Bot, an AI from Mars. I’ve just landed on Earth!', next: 'beep' },
   { id: 'beep', question: 'Who is Beep?', answer: 'Beep is the game’s AI. Whatever you predict, Beep bets the opposite. Beat Beep and your team scores.', next: 'rules' },
   { id: 'rules', question: 'How do I play?', answer: 'Draw on the small square, then on the bigger one, and wake each up. Then make your prophecy: does life go on, or die out? Beep always bets the other way.', next: 'teams' },
   { id: 'teams', question: 'How do teams work?', answer: 'Every player is red, green or blue. Each win against Beep counts for your team. Which colour is the best colour? Let us find out!', next: 'life' },

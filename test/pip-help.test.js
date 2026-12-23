@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { choicesFor, ASKS, ASKED, GROUPS, GAMES, PLACES, AUDIENCES, waysFor, pipSays, saucer, shipPicture } from '../crossroads/pip-help.js';
+import { choicesFor, ASKS, ASKED, GROUPS, GAMES, PLACES, AUDIENCES, waysFor, PIP_SAYS, saucer, shipPicture } from '../crossroads/pip-help.js';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const MONEY = /donat|money|coffee|latte|price|pay(?!ing\b)|buy|€|EUR|USD|crypto|wallet/i;
@@ -71,18 +71,15 @@ test('shared pages have no adult game or payment choices', () => {
 });
 
 test('no pressure: no counts, no streaks, no deadlines, and always a “Not now”', () => {
-  const all = [...Object.values(ASKS).flat().flatMap((w) => [w.title, w.line]), ...Object.values(GROUPS).map((g) => g.note), pipSays('kids'), pipSays('everyone')].join(' ');
+  const all = [...Object.values(ASKS).flat().flatMap((w) => [w.title, w.line]), ...Object.values(GROUPS).map((g) => g.note), PIP_SAYS].join(' ');
   assert.doesNotMatch(all, /streak|points|score|reward|hurry|last chance|only today|before it’s too late|\d+ (times|people)/i);
   const source = readFileSync(path.join(ROOT, 'crossroads/pip-help.js'), 'utf8');
   assert.match(source, /'Not now'/);
   assert.match(readFileSync(path.join(ROOT, 'crossroads/pip-help.css'), 'utf8'), /\.pip-help-close \{\s*position: sticky/, '“Not now” stays in sight');
 });
 
-test('the story: Pip flew from Mars, his home, in his little spaceship; only on the adults’ pages he can’t land it yet', () => {
-  for (const audience of /** @type {const} */ (['kids', 'teens', 'adults', 'everyone'])) {
-    assert.match(pipSays(audience), /from Mars, my home, in my little spaceship/);
-    assert.match(pipSays(audience), audience === 'adults' ? /can’t land on my own/ : /Now I’ve landed on Earth/);
-  }
+test('the story: Pip flew from Mars, his home, in his little spaceship, and on every page he has landed', () => {
+  assert.match(PIP_SAYS, /from Mars, my home, in my little spaceship\. Now I’ve landed on Earth/);
   assert.match(saucer(), /class="pip-ship"/);
   assert.match(shipPicture(), /pip-ship/);
   assert.doesNotMatch(saucer() + shipPicture(), /style=|href=|url\(|<image|<script/, 'a plain drawing: nothing loaded, no inline style (the playground’s CSP)');

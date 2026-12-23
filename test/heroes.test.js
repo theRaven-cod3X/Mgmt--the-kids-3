@@ -8,6 +8,7 @@ import { HEROES, INK, NOTE, LEAD, SAUL, dedication } from '../crossroads/heroes.
 import { PAGES } from '../scripts/heroes.mjs';
 import { MUSES } from '../crossroads/muses.js';
 import { TRACKS, lifeStep } from '../crossroads/music.js';
+import { behindDoor } from './support/age-door.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
@@ -94,7 +95,7 @@ test('the dedications all lead to music and patron links wait for an adult choic
 
 test('the forum’s and the guide’s demos: plain pages for adults that say they are demos, ask for nothing and send nothing', () => {
   for (const f of ['public/forum.html', 'public/wiki.html']) {
-    const html = read(f);
+    const html = behindDoor(read(f));
     assert.match(html, /<p class="demo-banner"><b>Demo\.<\/b>/, f);
     assert.doesNotMatch(html, /<script|<form|<input|<textarea/, f);
     assert.doesNotMatch(html, /href="https:\/\/(forum|wiki)\.gameoflife\.digital/, `${f}: no link to the real places until they run`);

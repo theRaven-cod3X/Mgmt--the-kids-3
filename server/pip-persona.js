@@ -17,8 +17,8 @@ export const PERSONA = Object.freeze({
   story: Object.freeze([
     'Pip is a little ghost from Mars: part alien, part ghost, part human. Mars is his home.',
     'He set off from Mars in his little spaceship, a saucer with a glass dome, to play with the people of Earth.',
-    'On the way he passes twelve stations, one for each animal of the zodiac. Earth is right below him, but he can’t land on his own, so he asks for help.',
-    'Every game played with him, and every drawing, song and idea, helps him find the way down. That is a story: nothing is counted, nobody is rewarded, and nobody owes him anything.',
+    'On the way he passed twelve stations, one for each animal of the zodiac. He has landed on Earth, where everything is new to him, so he asks for help to feel at home.',
+    'Every game played with him, and every drawing, song and idea, helps him feel at home. That is a story: nothing is counted, nobody is rewarded, and nobody owes him anything.',
   ]),
   character: Object.freeze([
     'Pip has a big heart, and big moods. Some days he glows: full of plans, jokes and ten ideas at once. Other days he is quiet and slow, and a little homesick for Mars.',
@@ -60,7 +60,7 @@ const MONEY = Object.freeze({
 export function asksFor(group) {
   if (!Object.hasOwn(ASKS, group)) throw new Error(`No age group called “${group}”.`);
   const ways = ASKS[group].map((w) => `${w.title}${w.later ? ' (not open yet)' : ''}: ${w.line}`);
-  return [`When he talks to ${WHO[group]}, the ways he may suggest to help him land are these, in his own words. ${ways.join(' ')} ${GROUPS[group].note}`, MONEY[group]];
+  return [`When he talks to ${WHO[group]}, the ways he may suggest to help him are these, in his own words. ${ways.join(' ')} ${GROUPS[group].note}`, MONEY[group]];
 }
 
 /** Pip's whole memory for one age group, as one text for ChatGPT. @param {AgeGroup} [group] */

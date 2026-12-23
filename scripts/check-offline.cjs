@@ -4,6 +4,13 @@ const assert = require('node:assert/strict');
 const { existsSync } = require('node:fs');
 const { chromium } = require('playwright');
 
+// The adults' pages ask for the birth year first (public/age-door.js).
+async function openDoor(page) {
+  await page.locator('[data-door="year"]').fill('1980');
+  await page.locator('[data-door="next"]').click();
+  await page.locator('body[data-year-told]').waitFor({ state: 'attached' });
+}
+
 async function run() {
   const { createServer } = await import('../server/server.js');
   const game = createServer({ dbPath: ':memory:', pipWriter: null });
@@ -170,14 +177,19 @@ async function run() {
       await page.locator('.gear').press('Enter');
       assert.equal(await drawer.getByRole('link', { name: 'Map', exact: true }).getAttribute('href'), 'https://malign.io/map.html#seniors');
       await drawer.getByRole('link', { name: 'Books', exact: true }).press('Enter');
+      await openDoor(page);
       await page.locator('html.slow .codes-links').waitFor();
       assert.equal(page.url(), base + '/books.html?slow=1');
       await page.locator('main a:not(.pip-menu a)[href$="/codes.html?slow=1"]').first().click();
+      await page.waitForURL('**/codes.html?slow=1');
+      await openDoor(page);
       await page.locator('html.slow .codes-links').waitFor();
       assert.equal(page.url(), base + '/codes.html?slow=1');
       assert.equal(await page.locator('.codes-links').getByRole('link', { name: 'Roadmap', exact: true }).getAttribute('href'),
         'https://crypto.gameoflife.digital/roadmap.html');
       await page.goBack();
+      await page.waitForURL('**/books.html?slow=1');
+      await openDoor(page); // leaving a page closes its door again
       await page.locator('html.slow .codes-links').waitFor();
       await page.locator('.pip-menu-open').click();
       await page.locator('.pip-menu').getByRole('link', { name: 'Community', exact: true }).click();

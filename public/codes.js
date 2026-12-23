@@ -179,5 +179,5 @@ const larger = applyReadingView();
 addEventListener('hashchange', showRead);
 showRead();
 setupFlights(!location.hash);
-// Pip, nearly on Earth, asks for help here too: the adults' list, with the game on this very site.
+// Pip, new on Earth, asks for help here too: the adults' list, with the game on this very site.
 mountHelp({ audience: 'adults', links: adultHelpLinks(larger) });

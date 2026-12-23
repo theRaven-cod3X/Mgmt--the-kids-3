@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { flightDestination, setupFlights } from '../public/views.js';
+import { behindDoor } from './support/age-door.js';
 
 const read = file => readFileSync(new URL('../public/' + file, import.meta.url), 'utf8');
 const from = new URL('https://gameoflife.digital/?invite=sample#home');
@@ -71,6 +72,6 @@ test('the offline ship decorates the script-free guide and forum without blockin
   assert.match(css, /\.demo-body#seniors:not\(:target\)\)::after\s*\{[^}]*pointer-events: none/);
   for (const file of ['forum.html', 'wiki.html']) {
     assert.match(read(file), /class="demo-body" id="seniors"/);
-    assert.doesNotMatch(read(file), /<script/);
+    assert.doesNotMatch(behindDoor(read(file)), /<script/);
   }
 });

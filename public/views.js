@@ -1,5 +1,6 @@
 // Only presentation travels with a link. Never copy player IDs, invites or a fragment into another origin.
 import { SITES } from './config.js';
+import { carryLanguage, plainPath } from './flags.js';
 
 // The books, authenticity guide and community are public adult pages. A
 // visitor following their support link may have no unlocked game profile.
@@ -24,21 +25,21 @@ export function youthDestination(route, age) {
  * @param {URL} to @param {string} origin */
 export function seniorLink(to, origin) {
   if (to.origin === SITES.crossroads && !to.hash) {
-    to.hash = ['/', '/map.html'].includes(to.pathname) ? 'seniors' : 'view-seniors';
+    to.hash = ['/', '/map.html'].includes(plainPath(to.pathname)) ? 'seniors' : 'view-seniors';
   } else if (to.origin === SITES.raven && !to.search && !to.username && !to.password &&
-             ['/', '/author.html', '/roadmap.html'].includes(to.pathname)) {
+             ['/', '/author.html', '/roadmap.html'].includes(plainPath(to.pathname))) {
     to.hostname = new URL(SITES.ravenLarge).hostname;
   } else if (to.href === 'https://shop.gameoflife.digital/') {
     to.search = '?slow=1';
   } else if (to.origin === origin) {
     // Change the reading link, never a printed code, existing query or signed destination.
-    if (to.pathname === '/codes.html' && !to.search && !to.hash) to.search = '?slow=1';
-    if (/^\/(dao|support|office|project-guides)\.html$/.test(to.pathname) && !to.search) to.search = '?slow=1';
-    if (/^\/(forum|wiki)\.html$/.test(to.pathname)) {
+    if (plainPath(to.pathname) === '/codes.html' && !to.search && !to.hash) to.search = '?slow=1';
+    if (/^\/(dao|support|office|project-guides)\.html$/.test(plainPath(to.pathname)) && !to.search) to.search = '?slow=1';
+    if (/^\/(forum|wiki)\.html$/.test(plainPath(to.pathname))) {
       to.searchParams.set('slow', '1');
       if (!to.hash) to.hash = 'seniors';
     }
-    if (/^\/(?:index\.html|books\.html|community\.html|chamber\.html|patrons?(-[a-z]+)?\.html|senate\.html|senator-[a-z]+\.html)?$/.test(to.pathname)) to.searchParams.set('slow', '1');
+    if (/^\/(?:index\.html|books\.html|community\.html|chamber\.html|patrons?(-[a-z]+)?\.html|senate\.html|senator-[a-z]+\.html)?$/.test(plainPath(to.pathname))) to.searchParams.set('slow', '1');
   }
   return to.href;
 }
@@ -55,13 +56,13 @@ export function flightDestination(from, to) {
   if (to.username || to.password || to.search || /^(?:#seniors|#view-seniors)$/.test(to.hash)) return false;
   // Consecutive letters are pages in the same book.
   const patron = /^\/patron-[a-z-]+\.html$/;
-  if (to.origin === from.origin && patron.test(from.pathname) && patron.test(to.pathname)) return false;
+  if (to.origin === from.origin && patron.test(plainPath(from.pathname)) && patron.test(plainPath(to.pathname))) return false;
   if (to.origin === from.origin || to.origin === SITES.crypto || to.origin === 'https://www.gameoflife.digital') {
-    return (from.origin !== to.origin || from.pathname !== to.pathname) &&
-      /^\/(?:(?:index|books|codes|community|dao|support|forum|wiki|patrons|patron-[a-z-]+|project-guides)\.html)?$/.test(to.pathname);
+    return (from.origin !== to.origin || plainPath(from.pathname) !== plainPath(to.pathname)) &&
+      /^\/(?:(?:index|books|codes|community|dao|support|forum|wiki|patrons|patron-[a-z-]+|project-guides)\.html)?$/.test(plainPath(to.pathname));
   }
   if (to.origin === SITES.wiki || to.origin === SITES.forum) return to.pathname === '/' || (to.origin === SITES.wiki && to.pathname === '/wiki/Charter');
-  return flightSites.has(to.origin) && /^\/(?:[a-z0-9-]+\.html)?$/.test(to.pathname);
+  return flightSites.has(to.origin) && /^\/(?:[a-z0-9-]+\.html)?$/.test(plainPath(to.pathname));
 }
 
 /** Leave native navigation and the game's own pagehide lock untouched, even on a slow connection.
@@ -72,6 +73,7 @@ export function setupFlights(arriving = false) {
     new URLSearchParams(location.search).get('slow') === '1' ||
     matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches;
   body.classList.add('flight-ready');
+  carryLanguage();
   if (arriving && !calm()) {
     const entry = /** @type {PerformanceNavigationTiming | undefined} */ (performance.getEntriesByType('navigation')[0]);
     if (!entry || entry.type === 'navigate') body.classList.add('flight-in');
@@ -99,6 +101,7 @@ export function setupFlights(arriving = false) {
 // The books, community and standalone tools use the same presentation preference.
 export function applyReadingView() {
   const slow = new URLSearchParams(location.search).get('slow') === '1';
+  carryLanguage();
   if (slow) {
     document.documentElement.classList.add('slow', 'calm');
     for (const link of document.querySelectorAll('a[href]')) {
@@ -119,7 +122,7 @@ export function setupViews(arriving = true) {
   const mark = () => {
     for (const link of drawer.querySelectorAll('a[data-slow]')) {
       if (!(link instanceof HTMLAnchorElement)) continue;
-      if (location.pathname !== '/support.html') link.hash = location.hash;
+      if (plainPath(location.pathname) !== '/support.html') link.hash = location.hash;
       if (link.dataset.slow === (slow ? '1' : '0')) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }

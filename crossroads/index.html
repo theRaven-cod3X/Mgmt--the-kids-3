@@ -134,7 +134,7 @@
           <g id="board"></g>
         </g>
         <ellipse cx="0" cy="14" rx="75" ry="10" fill="#542648" opacity=".55"/>
-        <g stroke="#101D3F" stroke-width="4" stroke-linejoin="round">
+        <g class="pad" stroke="#101D3F" stroke-width="4" stroke-linejoin="round">
           <path d="M-65 14L-57 0H57L65 14Z" fill="#536191"/>
           <rect x="-66" y="-4" width="132" height="10" rx="5" fill="#B7D6E8"/>
           <path d="M-50 10h12m11 0h12m11 0h12m11 0h12m11 0h12" stroke="#FFD075"/>
@@ -144,6 +144,19 @@
           <circle cx="-26" cy="-7" r="11"/><circle cx="21" cy="-8" r="11"/>
           <circle cx="-11" cy="-10" r="15"/><circle cx="5" cy="-6" r="16"/>
         </g>
+      </g>
+      <g id="house" stroke="#101D3F" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M66 12V-6q0-9 11-9h17v27Z" fill="#8FB4D6"/>
+        <path d="M-66 14V-34Q-66-100 0-100T66-34V14Z" fill="#EAF1FB"/>
+        <path d="M20-97Q66-86 66-34V14H36V-34Q38-74 20-97Z" fill="#B9CDEA" stroke="none"/>
+        <path d="M-66-34Q-66-100 0-100T66-34Q33-46 0-46T-66-34Z" fill="#D5516B"/>
+        <path d="M-60-60q15-19 34-26" stroke="#FFC0C4" fill="none"/>
+        <path d="M34-88v-23M26-113h16" fill="none"/><circle cx="34" cy="-118" r="6" fill="#FFCE63"/>
+        <path d="M-22 14V-12a20 20 0 0 1 40 0V14Z" fill="#4A3B86"/>
+        <path d="M-14 14V-11a12 12 0 0 1 24 0V14Z" fill="#FFDC88"/>
+        <g fill="#FFDC88"><circle cx="-43" cy="-14" r="11"/><circle cx="42" cy="-14" r="11"/></g>
+        <path d="M-43-25v22M-54-14h22M42-25v22M31-14h22" stroke-width="2.6"/>
+        <path d="M-28 15h52" stroke="#FFD075" stroke-width="6"/>
       </g>
       <g id="rocket" fill="none">
         <g transform="translate(-60 -77)">
@@ -179,8 +192,13 @@
       </g>
     </svg>
   </div>
+  <section class="crew doorstep tw:relative tw:justify-self-center tw:min-w-0" id="doorstep" aria-labelledby="how-are-you" hidden>
+    <h2 class="ask bubble" id="how-are-you" tabindex="-1" translate="no">Hello! How are you?</h2>
+    <p class="doorstep-line" id="doorstep-line">Choose your language</p>
+    <ul class="vn-languages" id="doorstep-languages" translate="no" aria-labelledby="doorstep-line"></ul>
+  </section>
   <section class="workshop tw:relative tw:justify-self-center tw:min-w-0" id="workshop" aria-labelledby="plan" hidden>
-    <h2 class="ask" id="plan" tabindex="-1">Help Pip build the <strong>Nikolai Tesla</strong></h2>
+    <h2 class="ask" id="plan" tabindex="-1">Help Pip build the <strong>Nikola Tesla</strong></h2>
     <div class="work-order">
       <span class="assembly" aria-hidden="true"><i></i><i></i><i></i></span>
       <p id="built" role="status"></p>
@@ -200,18 +218,14 @@
   <section class="crew tw:relative tw:justify-self-center tw:min-w-0" id="crew-panel" aria-labelledby="crew-title" hidden>
     <h2 class="ask" id="crew-title" tabindex="-1">How old are you?</h2>
     <div class="tools tw:flex tw:flex-wrap tw:items-center tw:justify-center tw:gap-2 tw:sm:gap-4">
-      <button type="button" class="play" id="play" aria-pressed="true" aria-label="Play Flappy Rocket Bird or fly straight there" aria-describedby="hint">
-        <span class="switch" aria-hidden="true"></span><span id="mode-label">Play Flappy Rocket Bird</span>
-      </button>
-      <span class="spoken" id="hint">Turn off to go directly to your destination. Choose your age to take off.</span>
-      <button class="text-action" id="rebuild" type="button" data-tip="Go back and put Pip’s rocket together. The flight stays optional.">Build the rocket</button>
+      <button class="text-action" id="rebuild" type="button">Build the rocket</button>
     </div>
     <nav class="paths tw:grid tw:grid-cols-2 tw:lg:grid-cols-4 tw:gap-3 tw:sm:gap-4 tw:lg:gap-5" id="paths" aria-label="Flight paths to Earth"></nav>
   </section>
   <div id="landing" class="tw:justify-self-center tw:flex tw:flex-wrap tw:items-center tw:justify-center tw:gap-3 tw:sm:gap-4" hidden>
     <span id="message" role="status"></span>
     <button type="button" id="cancel">Change age</button>
-    <a id="skip">Skip flight</a>
+    <button type="button" id="skip">Skip flight</button>
   </div>
   <a class="now-strip" id="now" href="roadmap.html">
     <p class="season" id="season"></p>
@@ -338,7 +352,7 @@
     <button type="button" id="replay">Watch it again</button>
     <button type="button" id="onward">Explore further</button>
     <button type="button" id="return">Back to Mars</button>
-    <a id="open-stop">Skip flight</a>
+    <button type="button" id="open-stop">Skip flight</button>
   </footer>
   </div>
   <div id="tour" hidden></div>

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 200" fill="none">
-  <title>Nikolai Tesla · Pip’s rocket</title>
+  <title>Nikola Tesla · Pip’s rocket</title>
   <g id="jet" transform="translate(0 60) scale(1 .7)">
     <path d="M43 146Q33 165 60 198Q87 165 77 146Z" fill="#FF8745"/>
     <path d="M47 148Q43 165 60 188Q77 165 73 148Z" fill="#FFCE54"/>
@@ -28,7 +28,7 @@
       <path d="M52 108l4-3 5 .4-1 3-3 1-1 3-3-1zm5 6 5 1-1 3-3 4-1-4-2-2zm7-8 4 4 1 4-3 3-3-5-2-2z" fill="#8AF191"/>
       <path d="M50 113C39 123 71 117 72 109" stroke="#F0A329" stroke-width="2.1" stroke-linecap="round"/>
     </g>
-    <text x="60" y="133.5" text-anchor="middle" fill="#0F1B3D" stroke="none" font-family="sans-serif" font-weight="bold" font-size="8.5" textLength="51" lengthAdjust="spacingAndGlyphs">Nikolai Tesla</text>
+    <text x="60" y="133.5" text-anchor="middle" fill="#0F1B3D" stroke="none" font-family="sans-serif" font-weight="bold" font-size="8.5" textLength="51" lengthAdjust="spacingAndGlyphs">Nikola Tesla</text>
   </g>
   <g id="nose" stroke-linejoin="round">
     <path d="M31 45Q39 20 57 5Q60 2 63 5Q81 20 89 45Q60 52 31 45Z" fill="#FD6455" stroke="#111C3D" stroke-width="4"/>

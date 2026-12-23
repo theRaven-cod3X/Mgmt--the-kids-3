@@ -12,6 +12,16 @@
 	log {
 		exclude http.log.error
 	}
+	# The language comes off an address before anything else looks at it (the snippet below).
+	order uri before redir
+}
+
+# An address may start with a language: /de/, /en/#games. The page behind it is the same file, and it reads its language
+# from the address. The codes are those of public/flags.js (test/flags.test.js compares them).
+(languages) {
+	@language path_regexp ^/(?:en|de|nl|da|sv|no|cs|sk|pl|uk|ru|es|fr|it|pt|ro|hu|fi|el|tr|ar|he|fa|ur|hi|bn|zh|ja|ko|vi|th|id|ms|tl|sw)$
+	redir @language {path}/ 302
+	uri path_regexp ^/(?:en|de|nl|da|sv|no|cs|sk|pl|uk|ru|es|fr|it|pt|ro|hu|fi|el|tr|ar|he|fa|ur|hi|bn|zh|ja|ko|vi|th|id|ms|tl|sw)/+ /
 }
 
 # There is no "log" line on purpose: Caddy then keeps no access log, so no visitor's address is written down.
@@ -21,6 +31,7 @@ gameoflife.digital, www.gameoflife.digital {
 	header Strict-Transport-Security "max-age=31536000"
 	# Do not tell the world which web server this is.
 	header -Server
+	import languages
 	# The game listens on this machine only. While it restarts after a deploy (about a second), Caddy holds
 	# the request and tries again for up to 5 seconds, instead of showing the visitor an error.
 	reverse_proxy 127.0.0.1:8080 {

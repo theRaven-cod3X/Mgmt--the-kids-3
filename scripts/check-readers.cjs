@@ -16,8 +16,16 @@ async function fits(page, selector) {
   assert.deepEqual(clipped, [], new URL(page.url()).pathname + ' has clipped controls');
 }
 
+// The adults' pages ask for the birth year first (public/age-door.js).
+async function openDoor(page) {
+  await page.locator('[data-door="year"]').fill('1980');
+  await page.locator('[data-door="next"]').click();
+  await page.locator('body[data-year-told]').waitFor({ state: 'attached' });
+}
+
 async function make(page, start) {
   await page.goto(start);
+  await openDoor(page);
   const el = selector => page.locator(selector);
   await el('#tag-books input').first().waitFor({ state: 'attached' });
   assert.equal(await el('#tag-books input').count(), 10);

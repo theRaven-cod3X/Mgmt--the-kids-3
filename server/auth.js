@@ -45,10 +45,10 @@ export function createTurnstile({ secret = process.env.TURNSTILE_SECRET_KEY, sit
 }
 
 // A verdict the server signed, so the browser can hand it back at registration: "verdict.time.signature".
-/** @param {string} secret */
-export function verdictSigner(secret) {
-  /** @type {(verdict: string, at: number) => string} */
-  const sign = (verdict, at) => createHmac('sha256', secret).update(`human:v1:${verdict}:${at}`).digest('base64url');
+/** @param {string} secret @param {string[]} [earlier] keys of secrets that were replaced: their verdicts stand until they run out */
+export function verdictSigner(secret, earlier = []) {
+  /** @type {(verdict: string, at: number, key?: string) => string} */
+  const sign = (verdict, at, key = secret) => createHmac('sha256', key).update(`human:v1:${verdict}:${at}`).digest('base64url');
   return {
     /** @param {string} verdict @param {number} [at] */
     seal(verdict, at = Date.now()) { return `${verdict}.${at}.${sign(verdict, at)}`; },
@@ -59,7 +59,7 @@ export function verdictSigner(secret) {
       if (typeof proof !== 'string' || proof.length > 96) return null;
       const [verdict, at, mac, extra] = proof.split('.');
       if (extra !== undefined || !VERDICTS.includes(verdict) || !/^[1-9]\d{9,14}$/.test(at || '') || !mac) return null;
-      if (!sameText(mac, sign(verdict, Number(at))) || now - Number(at) > VERDICT_MS || Number(at) > now + 60_000) return null;
+      if (![secret, ...earlier].some((key) => sameText(mac, sign(verdict, Number(at), key))) || now - Number(at) > VERDICT_MS || Number(at) > now + 60_000) return null;
       return { verdict, at: new Date(Number(at)).toISOString() };
     },
   };
@@ -128,12 +128,14 @@ export function createGoogleVerifier({ clientId = process.env.GOOGLE_CLIENT_ID, 
 }
 
 // ---------- accounts and sessions ----------
-/** @param {{ store: Store, secret: string, now?: () => Date }} options */
-export function createAccounts({ store, secret, now = () => new Date() }) {
+/** @param {{ store: Store, secret: string, earlier?: string[], now?: () => Date }} options */
+export function createAccounts({ store, secret, earlier = [], now = () => new Date() }) {
   /** @type {(sub: string) => string} */
   const subHash = (sub) => createHmac('sha256', secret).update(`google-sub:v1:${sub}`).digest('hex');
   return {
     subHash,
+    /** The same hash as earlier secrets made it, newest first: where an account not yet written again is found. @param {string} sub */
+    earlierSubHashes: (sub) => earlier.map((key) => createHmac('sha256', key).update(`google-sub:v1:${sub}`).digest('hex')),
     /** @param {string} accountId */
     async startSession(accountId) {
       const token = randomBytes(32).toString('base64url');

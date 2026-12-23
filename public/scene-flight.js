@@ -1,4 +1,4 @@
-// The same Nikolai Tesla flies on Mars and in the film. Here one choice advances
+// The same Nikola Tesla flies on Mars and in the film. Here one choice advances
 // one turn, so a pause to read or use a keyboard never costs a heart.
 import { t } from './speak.js';
 

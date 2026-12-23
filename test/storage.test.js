@@ -107,6 +107,13 @@ async function scenario(store) {
   assert.deepEqual(await store.getAnchor('2026-12-12'), anchor('2026-12-12'));
   assert.equal(await store.getAnchor('2026-12-13'), null);
   assert.deepEqual((await store.listAnchors(5)).map((a) => a.day), ['2026-12-12', '2026-12-11']);
+  // A record whose transaction no block has shown yet is kept as waiting, and becomes confirmed in place.
+  const waiting = { ...anchor('2026-12-10'), height: null };
+  await store.saveAnchor(waiting);
+  assert.deepEqual(await store.getAnchor('2026-12-10'), waiting);
+  assert.equal((await store.listAnchors(4000)).at(-1).day, '2026-12-10', 'the oldest record is where catching up starts');
+  await store.saveAnchor({ ...waiting, height: 77 });
+  assert.equal((await store.getAnchor('2026-12-10')).height, 77);
 
   // DAO profiles, and leavers kept only while the chain still lists them.
   const p1 = { address: WALLET, handle: 'Brave Owl 01', name: null, publicKey: 'AtQaCqFnshaZQp6rIkvAPyzThvCvXSDO+9AzbxVErqJP', joinedAt: '2026-12-12T10:00:00.000Z' };

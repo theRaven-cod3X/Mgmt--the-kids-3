@@ -6,6 +6,7 @@ const { join } = require('node:path');
 const { chromium } = require('playwright');
 
 const mars = 'https://malign.io/';
+const rocket = mars + '#build'; // past Pip's doorstep, where a language is chosen first
 const stops = ['https://malign.me/', 'https://malign.tech/', 'https://gameoflife.digital/#games', 'https://gameoflife.digital/?slow=1#games'];
 const path = (page, age) => page.locator('#paths a[data-key="' + age + '"]');
 const LAUNCH = 5400; // five beats of the countdown and the trip out of sight
@@ -35,9 +36,8 @@ async function questions(page, skip = true) {
   }
   assert.equal(await panel.isVisible(), false);
 }
-async function play(page, age, destination) {
+async function play(page, age) {
   await page.locator('#paths').waitFor();
-  assert.equal(await page.locator('#play').getAttribute('aria-pressed'), 'true');
   assert.equal(await page.locator('#arcade').isVisible(), false, 'still waiting for an age choice');
   await path(page, age).press('Enter');
   await questions(page, age !== 'kids');
@@ -52,7 +52,6 @@ async function play(page, age, destination) {
     await page.clock.runFor(1250);
   } else await page.clock.runFor(LAUNCH);
   await page.locator('#arcade[open]').waitFor();
-  assert.equal(await href(page.locator('#open-stop')), destination);
   assert.match(await page.locator('#mission').textContent(), /3 of 4/);
   assert.equal(await page.locator('#lives i:not(.lost)').count(), 3);
 }
@@ -148,7 +147,7 @@ async function run() {
     args: ['--disable-background-networking', '--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND'],
   });
   const errors = [];
-  async function check(options, task) {
+  async function check({ start, languages, ...options }, task) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true,
       locale: 'en', serviceWorkers: 'block', ...options });
     page.setDefaultTimeout(5000);
@@ -156,6 +155,10 @@ async function run() {
     await page.route('**/*', route => {
       const request = route.request(), url = new URL(request.url());
       const main = url.origin === 'https://malign.io';
+      // The web server takes a language off an address before it looks for the file; an older one answers 404.
+      const spoken = /^\/(?:en|de|sk|ar)(?=\/)/;
+      if (spoken.test(url.pathname) && languages === false) return route.fulfill({ status: 404, body: '' });
+      if (languages) url.pathname = url.pathname.replace(spoken, '');
       const youth = url.origin === 'https://malign.me' || url.origin === 'https://malign.tech';
       if ((main || youth) && request.method() === 'GET' && /^\/(?:[\w.-]+\.(?:html|css|js|woff2|svg))?$/.test(url.pathname)) {
         const home = main ? 'index.html' : url.hostname === 'malign.me' ? 'kids.html' : 'teens.html';
@@ -177,12 +180,12 @@ async function run() {
         await page.clock.install({ time: new Date('2026-12-17T12:00:00Z') });
         await page.clock.pauseAt(new Date('2026-12-17T12:01:00Z'));
       }
-      await page.goto(mars);
+      await page.goto(start ?? rocket);
       await task(page);
     } finally { await page.close(); }
   }
   try {
-    await check({ javaScriptEnabled: false }, async page => {
+    await check({ javaScriptEnabled: false, start: mars }, async page => {
       const plain = page.locator('noscript .plain');
       assert.deepEqual(await plain.locator('a').evaluateAll(links => links.map(a => a.href)), stops);
       assert.equal(await plain.locator('a:visible').count(), 2);
@@ -207,7 +210,7 @@ async function run() {
       await page.locator('#crew-title:focus').waitFor();
       assert.equal(await page.locator('#crew-title').textContent(), 'Rocket ready! How old are you?');
       assert.equal(await page.locator('.journey [aria-current=step] b').textContent(), '2');
-      await play(page, 'kids', stops[0] + '#landed-0');
+      await play(page, 'kids');
       await page.locator('#flap').tap();
       await page.clock.runFor(240);
       await page.locator('#pause').tap();
@@ -248,7 +251,7 @@ async function run() {
 
     await check({ viewport: { width: 1280, height: 820 } }, async page => {
       await assemble(page);
-      await play(page, 'seniors', stops[3]);
+      await play(page, 'seniors');
       await calmWin(page, 'seniors');
       assert.equal(await href(page.locator('#door-second')), 'https://gameoflife.digital/?slow=1#leaderboard');
       await page.locator('#door-games').press('Enter');
@@ -263,7 +266,7 @@ async function run() {
       await page.locator('#plan:focus').waitFor();
       assert.equal(await page.locator('#build button:disabled').count(), 0);
       await assemble(page);
-      await play(page, 'teens', stops[1] + '#landed-0');
+      await play(page, 'teens');
       await calmWin(page, 'teens');
       await page.keyboard.press('Escape');
       await page.locator('#arcade').waitFor({ state: 'hidden' });
@@ -274,8 +277,12 @@ async function run() {
       await path(page, 'adults').press('Enter');
       await page.waitForURL(mars + '#adults');
       assert.equal(await page.locator('#arcade').isVisible(), false);
-      await play(page, 'adults', stops[2]);
+      await play(page, 'adults');
       await page.locator('#open-stop').press('Enter');
+      assert.equal(await page.locator('#home-title').textContent(), 'Crash landing!', 'Skip flight leads to the landing');
+      assert.equal(await page.locator('#open-stop').isVisible(), false);
+      await page.locator('#home-skip').press('Enter');
+      await page.locator('#door-games').press('Enter');
       await page.waitForURL(stops[2]);
     });
     await check({}, async page => {
@@ -294,7 +301,6 @@ async function run() {
       assert.equal(await page.locator('#paths').isVisible(), true);
       await path(page, 'teens').click();
       await questions(page);
-      assert.equal(await href(page.locator('#skip')), stops[1] + '#landed-0');
       await page.clock.runFor(LAUNCH);
       await page.locator('#steady').click();
       await calmWin(page, 'teens');
@@ -307,11 +313,18 @@ async function run() {
       await page.clock.runFor(200);
       assert.equal(page.url(), mars + '#teens');
       await page.locator('.vn-more[aria-expanded=true], .vn-explore[aria-expanded=true]').first().waitFor();
-      await page.goto(mars);
+      await page.goto(rocket);
+      await page.reload(); // only the part after # changed
       await assemble(page);
       await path(page, 'teens').click();
       await questions(page);
+      await page.clock.runFor(1600);
       await page.locator('#skip').click();
+      assert.equal(await page.locator('#home-title').textContent(), 'Crash landing!', 'skipping the countdown leads to the landing');
+      await page.clock.runFor(6000);
+      assert.equal(await page.locator('#mission').textContent(), '4 of 4 · Landed', 'the cancelled launch opens no game later');
+      await page.locator('#home-skip').click();
+      await page.locator('#door-game').click();
       await page.locator('body.teens.has-shell').waitFor();
       assert.equal(page.url(), stops[1]);
     });
@@ -322,29 +335,17 @@ async function run() {
       assert.equal(page.url(), mars + '#adults-shop', 'a preferred path never starts a flight');
       assert.equal(await href(path(page, 'teens')), 'https://shop.malign.tech/');
       assert.equal(await href(path(page, 'seniors')), 'https://shop.gameoflife.digital/?slow=1');
-      assert.equal(await page.locator('#play').getAttribute('aria-pressed'),'false');
-      await page.locator('#play').click();
-      await play(page, 'kids', 'https://shop.malign.me/#landed-0');
+      await play(page, 'kids'); // a visit with a destination is played too
+      await page.locator('#open-stop').click();
+      await page.locator('#home-skip').click();
+      assert.equal(await href(page.locator('#door-game')), 'https://shop.malign.me/#landed-0');
       await page.locator('#return').click();
-      await page.goto(mars);
+      await page.goto(rocket);
+      await page.reload(); // only the part after # changed
       await assemble(page);
       await page.locator('#paths').waitFor();
       assert.equal(await path(page, 'kids').locator('.path-place').isVisible(), true);
       assert.match(await path(page, 'kids').locator('.path-place').textContent(), /Pip’s garden/);
-      await page.locator('#play').click();
-      assert.equal(await page.locator('#mode-label').textContent(), 'Fly straight there');
-      await path(page, 'kids').click();
-      assert.equal(await page.locator('#countdown').evaluate(el => el.style.opacity), '0');
-      await page.locator('#cancel').click();
-      assert.equal(await page.locator('#play').getAttribute('aria-pressed'), 'false');
-      await path(page, 'kids').click();
-      await page.clock.runFor(660);
-      await page.locator('body.kids.has-shell').waitFor();
-      await page.goBack();
-      await page.locator('#paths .path').first().waitFor();
-      assert.equal(await page.locator('#landing').isVisible(), false);
-      assert.equal(await page.locator('#play').getAttribute('aria-pressed'), 'true');
-      assert.equal(await page.locator('#crew-panel').isVisible(), true, 'back from a landing returns to the ages');
     });
     // Small screens, upright and sideways: the way past the countdown is clear of the bottom bar and the number clear of
     // the ship, and every button of the landing screen is in sight without a scroll.
@@ -368,6 +369,47 @@ async function run() {
       await page.locator('#home-skip').click();
       await page.locator('#home-doors').waitFor();
       assert.ok(await page.locator('#arcade').evaluate(() => (document.getElementById('deck')?.lastElementChild?.getBoundingClientRect().bottom ?? 0) <= innerHeight + 1), 'the landing screen fits ' + viewport.width + ' by ' + viewport.height);
+    });
+    // Pip's doorstep: hello first, then the language. Its address keeps the language on the whole journey.
+    await check({ start: mars, languages: true, locale: 'sk' }, async page => {
+      const hello = page.locator('#how-are-you');
+      assert.equal(await hello.textContent(), 'Ahoj! Ako sa máš?');
+      assert.equal(await page.locator('#workshop').isVisible(), false);
+      assert.equal(await page.locator('#doorstep-languages button').count(), 35);
+      assert.deepEqual(await page.locator('#doorstep-languages button').evaluateAll(all => all.slice(0, 2).map(b => b.dataset.language)), ['sk', 'en']);
+      await page.clock.runFor(1500);
+      assert.equal(await hello.textContent(), 'Hello! How are you?', 'Pip greets in a few languages');
+      await page.clock.runFor(5000);
+      assert.equal(await hello.textContent(), 'Ahoj! Ako sa máš?', 'and rests on the visitor’s own');
+      await page.locator('[data-language=ar]').focus();
+      assert.equal(await hello.getAttribute('dir'), 'rtl');
+      assert.equal(await page.evaluate(() => localStorage.length), 0, 'nothing is kept before a choice');
+      await page.locator('[data-language=de]').tap();
+      await page.waitForURL(mars + 'de/');
+      await page.locator('html[lang=de]').waitFor({ state: 'attached' });
+      await page.locator('#workshop').waitFor();
+      assert.equal(await page.locator('#doorstep').isVisible(), false);
+      await assemble(page);
+      assert.equal(page.url(), mars + 'de/#crew');
+      await path(page, 'kids').press('Enter');
+      await page.locator('#skip-check').press('Enter');
+      await page.locator('#skip').press('Enter');
+      await page.locator('#home-skip').press('Enter');
+      await page.locator('#door-game').press('Enter');
+      await page.waitForURL('https://malign.me/de/');
+      await page.locator('html[lang=de]').waitFor({ state: 'attached' });
+      await page.goto(mars + 'en/#game');
+      await page.locator('#paths').waitFor();
+      assert.equal(await page.locator('html').getAttribute('lang'), 'en', 'the address speaks before the kept choice');
+      await page.locator('.vn-flag').click();
+      await page.locator('.vn-language-dialog [lang=sk]').click();
+      await page.waitForURL(mars + 'sk/#game');
+    });
+    await check({ start: mars, languages: false }, async page => {
+      await page.locator('[data-language=sk]').tap();
+      await page.waitForURL(rocket);
+      await page.locator('html[lang=sk]').waitFor({ state: 'attached' });
+      await page.locator('#workshop').waitFor(); // an older server keeps plain addresses
     });
     await check({ reducedMotion: 'reduce' }, async page => {
       await page.goto(mars + '#kids');

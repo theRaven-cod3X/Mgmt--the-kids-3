@@ -606,7 +606,7 @@ function destination() {
 }
 destination();
 window.addEventListener('hashchange', destination);
-// Pip, nearly on Earth, asks for help here too: the adults' list, with the game on this very site.
+// Pip, new on Earth, asks for help here too: the adults' list, with the game on this very site.
 setupViews();
 for (const link of document.querySelectorAll('a[data-slow]')) {
   if (link instanceof HTMLAnchorElement && new URLSearchParams(location.search).has('lang')) {

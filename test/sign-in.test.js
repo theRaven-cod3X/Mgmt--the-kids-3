@@ -2,14 +2,14 @@
 // wiki's sign-in (OpenID Connect). No outside service is called.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash, createHmac, createPublicKey, generateKeyPairSync, randomBytes, verify } from 'node:crypto';
+import { createHash, createHmac, createPublicKey, generateKeyPairSync, randomBytes, scryptSync, verify } from 'node:crypto';
 import { createServer } from '../server/server.js';
 import { createSqliteStore } from '../server/storage/sqlite.js';
 import { addressOf, personalHash, publicKeyFor, signHash } from '../server/eth.js';
 import { clientsFrom } from '../server/oidc.js';
 import { createOffice } from '../server/office.js';
 import { retryForumErasures, FORUM_ERASE_DAYS } from '../server/forum-erase.js';
-import { hashSecret, secretMatches, nameKey, newRecoveryCode } from '../server/sign-in.js';
+import { hashSecret, secretMatches, hashIsOld, nameKey, newRecoveryCode, SCRYPT } from '../server/sign-in.js';
 import { SHAPES } from '../public/api.js';
 
 const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
@@ -32,7 +32,9 @@ async function start(options = {}) {
 
 test('scrypt for passwords and recovery codes; sign-in names are private and compared kindly', async () => {
   const stored = await hashSecret('correct horse battery');
-  assert.match(stored, /^scrypt\$16384\$8\$1\$/);
+  assert.match(stored, /^scrypt\$16384\$8\$5\$/, 'N = 2^14, r = 8, p = 5: a minimum setting in the OWASP Password Storage Cheat Sheet');
+  assert.deepEqual({ ...SCRYPT }, { N: 16384, r: 8, p: 5 });
+  assert.ok(!hashIsOld(stored));
   assert.ok(await secretMatches('correct horse battery', stored));
   assert.ok(!(await secretMatches('correct horse batterY', stored)));
   assert.equal(nameKey('Kind.Owl'), 'kind.owl');
@@ -346,4 +348,90 @@ test('only a few password checks run at once, and a full line is told to wait', 
   /** @type {() => void} */ (b)(); /** @type {() => void} */ (third)();
   const again = await gate.enter();
   assert.ok(again);
+});
+
+// A hash as this game made them until December 2026: scrypt with p = 1.
+const firstHash = (secret) => { const salt = randomBytes(16); return `scrypt$16384$8$1$${salt.toString('base64url')}$${scryptSync(secret.normalize('NFKC'), salt, 32, { N: 16384, r: 8, p: 1 }).toString('base64url')}`; };
+const nameHash = (name) => createHmac('sha256', 'a'.repeat(64)).update(`google-sub:v1:name:${name}`).digest('hex');
+
+test('an old password hash still opens the account and is made again with the settings of today at that sign-in', async () => {
+  const office = createOffice({ dbPath: ':memory:' });
+  const t = await start({ office });
+  try {
+    const made = await t.call('POST', '/account/password', { name: 'Kind.Owl', password: 'a long password here', create: true });
+    assert.equal(made.status, 201);
+    const hash = nameHash('kind.owl');
+    assert.ok(!hashIsOld(office.credentials.get(hash).password), 'a new account starts with the settings of today');
+    // as an account made before the change: both hashes with p = 1
+    const old = { password: firstHash('a long password here'), recovery: firstHash(made.body.recoveryCode.replace(/-/g, '')) };
+    office.credentials.change(hash, old.password, old.recovery);
+    assert.ok(hashIsOld(old.password));
+
+    assert.equal((await t.call('POST', '/account/password', { name: 'kind.owl', password: 'not the password' })).status, 401);
+    assert.deepEqual(office.credentials.get(hash), old, 'a wrong password changes nothing');
+    const back = await t.call('POST', '/account/password', { name: 'kind.owl', password: 'a long password here' });
+    assert.deepEqual([back.status, back.body.userId], [200, made.body.userId]);
+    const now = office.credentials.get(hash);
+    assert.match(now.password, /^scrypt\$16384\$8\$5\$/);
+    assert.ok(await secretMatches('a long password here', now.password));
+    assert.equal(now.recovery, old.recovery, 'the recovery code is not known at sign-in, so its hash waits');
+    assert.equal((await t.call('POST', '/account/password', { name: 'kind.owl', password: 'a long password here' })).status, 200);
+    assert.equal(office.credentials.get(hash).password, now.password, 'made again once, not at every sign-in');
+
+    // the old recovery code still works, and using it brings both hashes up to date
+    const recovered = await t.call('POST', '/account/password/recover', { name: 'kind.owl', recoveryCode: made.body.recoveryCode, password: 'another long password' });
+    assert.equal(recovered.status, 200);
+    const after = office.credentials.get(hash);
+    assert.ok(!hashIsOld(after.password) && !hashIsOld(after.recovery));
+  } finally { await t.close(); }
+});
+
+test('a hash is made again only over the one that was checked, so a password changed meanwhile is not undone', () => {
+  const office = createOffice({ dbPath: ':memory:' });
+  try {
+    office.credentials.add('h'.repeat(64), 'old', 'recovery');
+    office.credentials.change('h'.repeat(64), 'changed meanwhile', 'recovery 2');
+    office.credentials.upgrade('h'.repeat(64), 'old', 'old, made again');
+    assert.deepEqual(office.credentials.get('h'.repeat(64)), { password: 'changed meanwhile', recovery: 'recovery 2' });
+    office.credentials.upgrade('h'.repeat(64), 'changed meanwhile', 'made again');
+    assert.deepEqual(office.credentials.get('h'.repeat(64)), { password: 'made again', recovery: 'recovery 2' });
+  } finally { office.close(); }
+});
+
+test('a wrong password costs the same work against an old hash as against a new one or a name nobody has', async () => {
+  // Processor time of the whole process, not the clock, so a busy machine does not decide the test. The smallest of
+  // several tries is the work itself.
+  const cost = async (stored) => {
+    let least = Infinity;
+    for (let i = 0; i < 5; i++) {
+      const before = process.cpuUsage();
+      assert.equal(await secretMatches('a wrong password', stored), false);
+      const used = process.cpuUsage(before);
+      least = Math.min(least, used.user + used.system);
+    }
+    return least;
+  };
+  const fresh = await cost(await hashSecret('x'.repeat(20))); // also what the stand-in for an unknown name costs
+  const old = await cost(firstHash('x'.repeat(20)));
+  const ratio = old / fresh;
+  assert.ok(ratio > 0.7 && ratio < 1.4, `an old hash took ${ratio.toFixed(2)} of the work of a new one`);
+});
+
+test('a flood of sign-ins on an old hash is held by the same gate, and the hash comes out whole', async () => {
+  const office = createOffice({ dbPath: ':memory:' });
+  const t = await start({ office });
+  try {
+    const made = await t.call('POST', '/account/password', { name: 'kind.owl', password: 'a long password here', create: true });
+    const hash = nameHash('kind.owl');
+    office.credentials.change(hash, firstHash('a long password here'), office.credentials.get(hash).recovery);
+    const answers = await Promise.all(Array.from({ length: 120 }, () => t.call('POST', '/account/password', { name: 'kind.owl', password: 'a long password here' })));
+    const count = (status) => answers.filter((a) => a.status === status).length;
+    assert.equal(count(200) + count(429) + count(503), 120, 'signed in, asked to slow down, or told the line is full: nothing else');
+    assert.ok(count(200) >= 1 && count(200) <= 30, 'the usual 30 changes a minute still hold');
+    assert.ok(count(503) >= 1, 'past 4 at once and 64 waiting the rest are sent away at once');
+    assert.ok(answers.filter((a) => a.status === 503).every((a) => a.body.reason === 'busy'));
+    assert.ok(answers.filter((a) => a.status === 200).every((a) => a.body.userId === made.body.userId));
+    const now = office.credentials.get(hash).password;
+    assert.ok(!hashIsOld(now) && await secretMatches('a long password here', now));
+  } finally { await t.close(); }
 });

@@ -1,20 +1,34 @@
-/* The birth-year question in front of the coin's pages (age-door.js). It covers the page until
+/* The birth-year question in front of the adults' pages (age-door.js), drawn like the game's own question. It covers the page until
  * the answer. Where scripts are off, age-door-open.css (in a noscript) takes it away, so the page can still be read. */
 body[data-year-told]>.age-door{display:none}
 html:has(body:not([data-year-told])>.age-door){overflow:hidden}
 body:not([data-year-told])>:not(.age-door){visibility:hidden}
-body:not([data-year-told])>.age-door{position:fixed;inset:0;z-index:1000;display:grid;overflow:auto;padding:24px 18px;background:var(--pl-floor,var(--paper,#1A0F0B));color:var(--pl-word,#FFF1D2);font:650 1.08rem/1.45 Nunito,system-ui,sans-serif}
-.age-door .door-in{width:min(100%,430px);margin:auto;display:grid;gap:16px;justify-items:center;text-align:center}
+body:not([data-year-told])>.age-door{position:fixed;inset:0;z-index:1000;display:grid;overflow:auto;padding:24px 18px;background:var(--pl-floor,var(--paper,#1A0F0B));color:var(--pl-word,#FFF1D2);--door-line:color-mix(in srgb,currentColor 26%,transparent);font:650 1.08rem/1.45 Nunito,system-ui,sans-serif}
+.age-door .door-in{box-sizing:border-box;width:min(100%,38rem);margin:auto;padding:clamp(18px,5vw,34px);display:grid;gap:16px;justify-items:start;text-align:start;border:2px solid var(--door-line);border-bottom-width:6px;border-radius:22px;background:color-mix(in srgb,currentColor 7%,transparent)}
+.age-door .door-cake{display:block;width:76px}
+.age-door .door-cake svg{display:block;width:100%;height:auto}
 .age-door h2{margin:0;font:400 clamp(1.8rem,8vw,2.5rem)/1.12 'Berkshire Swash',Nunito,serif;color:inherit;text-wrap:balance}
 .age-door p{margin:0;max-width:34ch}
-.age-door [data-door="year"]{width:7.2em;min-height:60px;padding:6px 12px;border:3px solid currentColor;border-radius:0;background:transparent;color:inherit;font:800 1.7rem/1.2 Nunito,system-ui,sans-serif;letter-spacing:.14em;text-align:center}
-.age-door fieldset{margin:0;padding:0;border:0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.age-door .door-year{position:relative;display:block;margin:6px 6px 10px;direction:ltr}
+.age-door .door-row{display:flex;gap:10px}
+.age-door .door-box{position:relative;box-sizing:border-box;width:min(70px,16vw);height:min(112px,25.6vw);border:3px solid currentColor;border-radius:16px}
+.age-door .door-box.now{border-color:var(--pl-here,#E9AE3C);box-shadow:0 0 0 4px var(--door-line)}
+.age-door .door-box i{position:absolute;border-radius:6px;background:var(--door-line)}
+.age-door .door-box i.on{background:currentColor}
+.age-door :is(.on-a,.on-g,.on-d){left:22%;right:22%;height:9px}
+.age-door .on-a{top:8%}.age-door .on-g{top:calc(50% - 4.5px)}.age-door .on-d{bottom:8%}
+.age-door :is(.on-f,.on-b,.on-e,.on-c){width:9px;height:31%}
+.age-door :is(.on-f,.on-b){top:14%}.age-door :is(.on-e,.on-c){bottom:14%}
+.age-door :is(.on-f,.on-e){left:10%}.age-door :is(.on-b,.on-c){right:10%}
+.age-door [data-door="year"]{position:absolute;inset:0;box-sizing:border-box;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;opacity:0;font-size:16px;cursor:text}
+.age-door .door-year:focus-within{outline:3px solid currentColor;outline-offset:6px;border-radius:20px}
+.age-door fieldset{margin:0;padding:0;border:0;display:flex;flex-wrap:wrap;gap:10px}
 .age-door legend{padding:0 0 10px;font-weight:800}
 .age-door label.pick{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:6px 20px;border:2px solid currentColor;font-weight:800;cursor:pointer}
 .age-door label.pick input{width:22px;height:22px;margin:0;accent-color:#E9AE3C}
 .age-door button,.age-door a{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:8px 30px;font:800 1.1rem/1.2 Nunito,system-ui,sans-serif}
 .age-door button{border:0;background:var(--pl-here,#E9AE3C);color:#24130A;clip-path:var(--pl-steps,none);cursor:pointer}
-.age-door a{color:inherit}
+.age-door a{color:inherit;padding-inline:0}
 .age-door :is(input,button,a):focus-visible{outline:3px solid currentColor;outline-offset:3px}
 .age-door button:focus-visible{outline-offset:-7px;outline-color:#24130A}
 .age-door .door-error{font-weight:800;text-decoration:underline wavy #C8102E 2px;text-underline-offset:.3em}

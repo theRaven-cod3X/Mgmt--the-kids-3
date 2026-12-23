@@ -3,13 +3,13 @@
 import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from 'node:crypto';
 import { pagePosition } from './game-pages.js';
 
-/** @param {string} secret @param {() => number} [clock] */
-export function galleryCursor(secret, clock = Date.now) {
+/** @param {string} secret @param {() => number} [clock] @param {string[]} [earlier] keys of replaced secrets: their page links still open */
+export function galleryCursor(secret, clock = Date.now, earlier = []) {
   // Older installed clients reject a whole page if next exceeds 40 characters.
   // Limit compatibility handles by count and lifetime. Keep no visitor details.
   /** @type {Map<string, { token: string, expires: number }>} */
   const handles = new Map();
-  const key = Buffer.from(hkdfSync('sha256', secret, '', 'violet-night/gallery-cursor/v1', 32));
+  const [key, ...before] = [secret, ...earlier].map((text) => Buffer.from(hkdfSync('sha256', text, '', 'violet-night/gallery-cursor/v1', 32)));
   // 12-byte nonce, 14-byte ciphertext (six bytes of epoch milliseconds and
   // eight ASCII game ID characters), 16-byte tag = 56 URL-safe characters.
   /** @param {string | null} position @param {boolean} [legacy] */
@@ -43,13 +43,16 @@ export function galleryCursor(secret, clock = Date.now) {
     }
     if (!/^[\w-]{56}$/.test(value)) return null;
     const bytes = Buffer.from(value, 'base64url');
-    try {
-      const decipher = createDecipheriv('aes-256-gcm', key, bytes.subarray(0, 12));
-      decipher.setAuthTag(bytes.subarray(26));
-      const payload = Buffer.concat([decipher.update(bytes.subarray(12, 26)), decipher.final()]);
-      const createdAt = new Date(payload.readUIntBE(0, 6)).toISOString();
-      return pagePosition(createdAt + '~' + payload.toString('ascii', 6));
-    } catch { return null; }
+    for (const k of [key, ...before]) {
+      try {
+        const decipher = createDecipheriv('aes-256-gcm', k, bytes.subarray(0, 12));
+        decipher.setAuthTag(bytes.subarray(26));
+        const payload = Buffer.concat([decipher.update(bytes.subarray(12, 26)), decipher.final()]);
+        const createdAt = new Date(payload.readUIntBE(0, 6)).toISOString();
+        return pagePosition(createdAt + '~' + payload.toString('ascii', 6));
+      } catch { /* not this key */ }
+    }
+    return null;
   }
   return { seal, open };
 }

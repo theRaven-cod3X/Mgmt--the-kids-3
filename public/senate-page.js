@@ -4,6 +4,7 @@
 import { preferredLanguages } from './boot.js';
 import { LANGUAGES, RTL_LANGUAGES } from './config.js';
 import { el } from './elements.js';
+import { addressLanguage, followLanguage, plainPath } from './flags.js';
 import { baseLanguage, isAnimal, loadLanguage, plain, setLanguage, switchLanguage, translateMenus } from './speak.js';
 import { SENATE_WORDS, senateParts, senatorParts } from './senate.js';
 import { applyReadingView } from './views.js';
@@ -22,7 +23,7 @@ const picker = document.getElementById('senate-language');
 const seat = document.body.dataset.seat || null;
 if (main && picker instanceof HTMLSelectElement) {
   const asked = new URLSearchParams(location.search).get('lang');
-  const first = asked && Object.hasOwn(LANGUAGES, asked) ? asked : preferredLanguages(navigator.languages, navigator.language)[0];
+  const first = asked && Object.hasOwn(LANGUAGES, asked) ? asked : addressLanguage() || preferredLanguages(navigator.languages, navigator.language)[0];
   for (const [code, label] of Object.entries(LANGUAGES)) {
     if (!isAnimal(code)) picker.append(el('option', { value: code, lang: code, text: label }));
   }
@@ -46,7 +47,7 @@ if (main && picker instanceof HTMLSelectElement) {
     // Keep an explicit choice, including English, on seat links, the header and the text-size switch.
     // Start from each link's own URL so no other query parameters travel to another page.
     for (const link of document.querySelectorAll('a[href]')) {
-      if (!(link instanceof HTMLAnchorElement) || link.origin !== location.origin || !/^\/(senate|senator-[a-z]+)\.html$/.test(link.pathname)) continue;
+      if (!(link instanceof HTMLAnchorElement) || link.origin !== location.origin || !/^\/(senate|senator-[a-z]+)\.html$/.test(plainPath(link.pathname))) continue;
       if (lang === 'en' && !redraw && asked !== 'en') continue;
       const to = new URL(link.href);
       to.searchParams.set('lang', lang);
@@ -67,5 +68,6 @@ if (main && picker instanceof HTMLSelectElement) {
     const here = new URL(location.href);
     here.searchParams.set('lang', baseLanguage());
     history.replaceState(history.state, '', here);
+    void followLanguage(baseLanguage());
   });
 }

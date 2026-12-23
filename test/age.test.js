@@ -44,9 +44,9 @@ test('a guest says the birth year before the leaderboard and the gallery, once i
   for (const route of ['home', 'games', 'who', 'learn', 'about', 'pip']) assert.equal(asksYear(route, null, false), false, route);
 });
 
-test('the coin’s pages ask for the birth year, keep nothing, and can be read without scripts', () => {
+test('the pages about the coin and the NFT books ask for the birth year, keep nothing, and can be read without scripts', () => {
   const read = (/** @type {string} */ name) => readFileSync(new URL('../public/' + name, import.meta.url), 'utf8');
-  for (const name of ['tokenomics.html', 'dao.html']) {
+  for (const name of ['tokenomics.html', 'dao.html', 'books.html', 'codes.html', 'forum.html', 'project-guides.html']) {
     const page = read(name);
     assert.match(page, /<body [^>]*>\s*<section class="age-door"/, name + ': the question comes first');
     assert.match(page, /<script type="module" src="age-door\.js"><\/script>/);

@@ -70,6 +70,7 @@ export function launchpad(paths, onReady) {
     const r = Math.min(105,w*.156), ex = w-Math.max(r*1.5,w*.22), ey = Math.max(r+11,w<640?86:129);
     move(byId('earth'), `translate(${ex} ${ey}) scale(${r/95})`);
     move(byId('base'), `translate(${x} ${y}) scale(${k})`);
+    move(byId('house'), `translate(${x} ${y}) scale(${k})`);
     const from = y-91*k, dx=ex-x, narrow=clamp((790-w)/365);
     routes.forEach(({path,beacon},i) => {
       const t=i/3;
@@ -143,7 +144,7 @@ export function launchpad(paths, onReady) {
     byId('tool').removeAttribute('transform');
     byId('pip').removeAttribute('transform');
     sparks.style.opacity='0';
-    byId('built').textContent = n<3 ? (n+1)+' of 3 · '+clues[n] : 'Nikolai Tesla is ready for takeoff!';
+    byId('built').textContent = n<3 ? (n+1)+' of 3 · '+clues[n] : 'Nikola Tesla is ready for takeoff!';
   }
   // Choose and fit one piece at a time. Never advance on a timer or penalise a guess.
   function fit(/** @type {number} */ partNumber) {

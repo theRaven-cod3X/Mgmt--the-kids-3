@@ -14,7 +14,7 @@ if (front) {
 // An older Caddy configuration also rewrites both youth shop roots to the entrance.
 // Use the idea box on those hosts while the operator installs the new routes.
 if (location.hostname === 'shop.malign.me' || location.hostname === 'shop.malign.tech') {
-  location.replace('/ideas.html');
+  location.replace('ideas.html');
 } else if (document.getElementById('book-list')) {
   // Only the separately served bookshop includes a book list.
   mountHelp({ audience: 'adults' });

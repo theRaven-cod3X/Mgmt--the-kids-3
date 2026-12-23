@@ -8,7 +8,7 @@
 import { leave } from './screens.js';
 import { saucer } from './pip-help.js';
 import { WORDS } from './site-words.js';
-import { FLAG_NAMES, languageFlag } from './flags.js';
+import { FLAG_NAMES, addressIn, addressLanguage, carryLanguage, languageFlag, languageServed, plainPath } from './flags.js';
 import { AGES, MATCH, marsTopic, siteView, topicFor, viewFor, viewLink, returnStop, ravenMap, ravenFlight, destination, stopPicture, sameBook, GAME_PICTURES, LITTLE_GAMES } from './navigation.js';
 
 const FAMILY = 'https://malign.io/family.html';
@@ -24,7 +24,7 @@ const PLACES = [
   [GALLERY, '⭐', SHORT['⭐']], ['https://malign.io/muses.html', '✨', SHORT['✨']],
 ];
 const cls = document.body.classList;
-const page = location.pathname;
+const page = plainPath(location.pathname);
 const native = siteView(location.hostname, cls);
 const home = !!document.querySelector('.sky');
 // The separately served catalogue provides its own adult links. Preferences only adjust its layout.
@@ -432,7 +432,7 @@ back?.addEventListener('click', (e) => {
   const from = window.navigation?.activation?.from?.url;
   if (!from || !window.navigation?.canGoBack) return;
   const was = new URL(from), to = new URL(back.href);
-  if (was.origin !== to.origin || was.pathname.replace(/\/index\.html$/, '/') !== to.pathname.replace(/\/index\.html$/, '/')) return;
+  if (was.origin !== to.origin || plainPath(was.pathname).replace(/\/index\.html$/, '/') !== plainPath(to.pathname).replace(/\/index\.html$/, '/')) return;
   e.preventDefault();
   history.back();
 });
@@ -442,7 +442,7 @@ const returned = () => {
   const from = activation?.navigationType === 'traverse' && activation.from?.url;
   if (!from || !main) return;
   const was = new URL(from);
-  const link = [...main.querySelectorAll('a[href]')].find((a) => a instanceof HTMLAnchorElement && a.origin === was.origin && a.pathname === was.pathname);
+  const link = [...main.querySelectorAll('a[href]')].find((a) => a instanceof HTMLAnchorElement && a.origin === was.origin && plainPath(a.pathname) === plainPath(was.pathname));
   if (link instanceof HTMLElement && !main.contains(document.activeElement)) link.focus({ preventScroll: true });
 };
 addEventListener('pageshow', returned);
@@ -467,7 +467,7 @@ if (turn) {
     const source = previous && new URL(previous);
     const visited = (/** @type {string} */ selector) => {
       const link = turn.querySelector(selector);
-      return link instanceof HTMLAnchorElement && source && source.origin === location.origin && source.pathname === link.pathname;
+      return link instanceof HTMLAnchorElement && source && source.origin === location.origin && plainPath(source.pathname) === plainPath(link.pathname);
     };
     if (visited('.h-prev')) cls.add('vn-read-next');
     else if (visited('.h-next')) cls.add('vn-read-prev');
@@ -543,6 +543,8 @@ document.addEventListener('pointerdown', cancelDeparture, true);
 document.addEventListener('click', cancelDeparture, true);
 /** @param {HTMLAnchorElement} a */
 const canFly = a => !a.target && !a.hasAttribute('download') && !a.relList.contains('external') && !a.closest('.sky, .paths');
+// A page read at /de/ leads to the other sites in German too. Mars compares its age links itself (crossroads.js).
+carryLanguage(link => home && (!!link.dataset.age || !!link.closest('.paths')));
 addEventListener('click', e => {
   if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0 || !(e.target instanceof Element)) return;
   const a = e.target.closest('a[href]');
@@ -550,7 +552,7 @@ addEventListener('click', e => {
   if (a.closest('.vn-top, .vn-hud') && (a.href === location.href || a.getAttribute('aria-current') === 'page')) { e.preventDefault(); return; }
   if (a.protocol !== 'https:' || !a.hostname) return;
   const to = new URL(a.href);
-  if (to.origin === location.origin && to.pathname === location.pathname && to.search === location.search) return;
+  if (to.origin === location.origin && plainPath(to.pathname) === page && to.search === location.search) return;
   // The Mars scene owns the launch. The age switch may call the same youth path, never a different stop.
   if (home && a.dataset.age) {
     if (a.dataset.age === 'kids' || a.dataset.age === 'teens') {
@@ -567,7 +569,7 @@ addEventListener('click', e => {
   // Carry only a known display preference. Real anchors (including islands and a pending path on Mars) stay intact.
   if (!ravenFlight(to) && (!to.hash || /^#view-(kids|teens|adults|seniors)$/.test(to.hash))) {
     const view = /(^|\.)malign\.(me|tech)$/.test(to.hostname) ? '' : targetView || age;
-    to.hash = to.hostname === 'malign.io' && to.pathname === '/' && view ? view
+    to.hash = to.hostname === 'malign.io' && plainPath(to.pathname) === '/' && view ? view
       : `landed-${Math.max(0, FROM.indexOf(where[2]))}${view ? `-${view}` : ''}`;
   }
   e.preventDefault();
@@ -595,11 +597,9 @@ const shared = [...document.links]
   .filter((a) => (a.hostname === 'malign.io' || a.hostname === 'malign.shop') && (!a.hash || /^#adults-(earth|music)$/.test(a.hash)) && a.getAttribute('aria-current') !== 'page')
   .map((a) => ({ a, href: a.href }));
 // The parts of a shared page that speak of the DAO, NFTs or the dukát carry data-grown, and shell.css hides them from
-// kids and teenagers. Where nobody has said an age yet they stay hidden too, except on the roadmap, whose part for
-// grown-ups stands under its own heading; a visitor who arrives at one of its stops for kids sees that part alone.
+// kids and teenagers. Where nobody has said an age yet they stay hidden too, on every page.
 // A step inside the page (#zodiac) says nothing about age, so it changes nothing.
-const roadmap = page === '/roadmap.html';
-let hideGrown = !roadmap || ['#zodiac', '#next-title', '#kids-help-title'].includes(location.hash);
+let hideGrown = true;
 function showView() {
   // On Mars a change of view keeps the pending stop. Recompute it after Back and fragment changes.
   const topic = (home && marsTopic(location.hash)) || pageTopic;
@@ -636,7 +636,7 @@ function showView() {
   cls.toggle('vn-larger', age === 'seniors');
   const young = age === 'kids' || age === 'teens';
   if (age) hideGrown = young;
-  else if (!location.hash) hideGrown = !roadmap;
+  else if (!location.hash) hideGrown = true;
   cls.toggle('vn-no-grown', hideGrown);
   const shop = route.querySelector('.vn-shop-label');
   if (shop) shop.textContent = young ? 'Idea box' : 'Shop';
@@ -885,7 +885,8 @@ creditsButton.addEventListener('click', () => {
 
 // ---------- the visitor's language ----------
 // The whole page follows the browser's language when the game speaks it, until the visitor picks another one with the
-// flag in the top bar. Only that choice is kept, on this device. Nothing is sent: the menu words come with the shell (site-words.js), and the page's own words come from words-<code>.js on this same
+// flag in the top bar or on Pip's doorstep on Mars. An address that starts with a language (/de/) says it first, and
+// then its links stay in it. Only that choice is kept, on this device. Nothing is sent: the menu words come with the shell (site-words.js), and the page's own words come from words-<code>.js on this same
 // site, which the page loads as a plain script. Both are generated by scripts/site-words.mjs and
 // scripts/page-words.mjs. A sentence the files lack stays in English. Composed labels and sentences with numbers or
 // names in them are put together from translated parts ({0}, {1} in the English key mark the parts).
@@ -902,18 +903,27 @@ const visitorLanguage = (/** @type {readonly string[]} */ asked) => {
 };
 const LANGUAGE = 'pip.language';
 const chosenLanguage = saved(LANGUAGE);
-const siteLanguage = visitorLanguage(chosenLanguage && Object.hasOwn(FLAG_NAMES, chosenLanguage) ? [chosenLanguage]
+const siteLanguage = visitorLanguage(addressLanguage() ? [addressLanguage()] : chosenLanguage && Object.hasOwn(FLAG_NAMES, chosenLanguage) ? [chosenLanguage]
   : navigator.languages?.length ? navigator.languages : [navigator.language]);
 /** @param {string} code */
 const flagOf = (code) => { const box = el('span', { class: 'vn-flag-picture', 'aria-hidden': 'true' }); box.innerHTML = languageFlag(code); return box; };
 flagButton.append(flagOf(siteLanguage || 'en'));
+/** The words of one language are loaded with the page, so another language loads the page again: at its own address,
+ * or here when the server does not know those addresses yet. @param {string} code */
+const speak = async (code) => {
+  keep(code, LANGUAGE);
+  if (await languageServed(code)) { location.assign(addressIn(code)); return; }
+  // Without an address of its own, Pip's doorstep would open again. The choice is made: go on to the rocket.
+  if (home && !location.hash) history.replaceState(history.state, '', '#build');
+  location.reload();
+};
+document.addEventListener('pip-language', (e) => { void speak(/** @type {CustomEvent<string>} */ (e).detail); });
 flagButton.addEventListener('click', () => {
   document.dispatchEvent(new Event('pip-overlay-open')); // a round on the page can stop itself
   const now = siteLanguage || 'en';
   const list = el('ul', { class: 'vn-languages', translate: 'no' }, Object.entries(FLAG_NAMES).map(([code, name]) => {
     const pick = el('button', { type: 'button', lang: code, 'aria-pressed': String(code === now) }, [flagOf(code), el('bdi', {}, [name])]);
-    // The words of one language are loaded with the page, so another language loads the page again.
-    pick.addEventListener('click', () => { if (code === now) { dialog.close(); return; } keep(code, LANGUAGE); location.reload(); });
+    pick.addEventListener('click', () => { if (code === now) { dialog.close(); return; } dialog.close(); void speak(code); });
     return el('li', {}, [pick]);
   }));
   const close = el('button', { class: 'vn-view-close', type: 'button', 'aria-label': 'Close' }, [symbol('M6 6l12 12M18 6L6 18')]);

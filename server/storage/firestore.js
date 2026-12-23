@@ -605,6 +605,16 @@ export function createFirestoreStore({ client }) {
           { path: `accounts/${a.id}`, set: doc, exists: false });
       });
     },
+    async rekeyAccount(id, from, to) {
+      // The account, its old binding and its new one change together, or not at all.
+      return transaction(async (tx, out) => {
+        const [account, link] = [await client.get(`accounts/${id}`, { tx }), await client.get(`account_subs/${from}`, { tx })];
+        if (!account || account.data.sub_hash !== from || link?.data.account_id !== id) return false;
+        out.push({ path: `account_subs/${to}`, set: { account_id: id }, exists: false }, { path: `accounts/${id}`, set: { sub_hash: to }, merge: true, exists: true },
+          { path: `account_subs/${from}`, delete: true });
+        return true;
+      });
+    },
     async accountBySub(subHash) {
       const link = await client.get(`account_subs/${subHash}`);
       if (!link) return null;

@@ -15,6 +15,11 @@ export async function startFakeChain({ chainId = 'provider', prefix = 'cosmos', 
   let height = 100, nextNumber = 7;
   const chain = {
     accounts, txs, contracts, grants, broadcasts: 0,
+    // What happens to the next accepted transactions: 'include' puts each in a block at once; 'hold' keeps them out of
+    // sight until release(); 'lose' accepts them and forgets them, as a node that drops its waiting list does.
+    mode: 'include', held: new Map(),
+    /** Puts the held transactions into blocks; with a code, they fail there. */
+    release(code = 0) { for (const [hash, tx] of chain.held) txs.set(hash, { ...tx, height: ++height, code }); chain.held.clear(); },
     // a ContractExecutionAuthorization: granter lets grantee call these message keys on this contract
     grant(granter, grantee, contract, keys = ['update_members']) { grants.set(`${granter}|${grantee}|${contract}`, new Set(keys)); },
     revoke(granter, grantee, contract) { grants.delete(`${granter}|${grantee}|${contract}`); },
@@ -83,12 +88,13 @@ export async function startFakeChain({ chainId = 'provider', prefix = 'cosmos', 
         } else return refuse(6, 'unknown message');
       }
       account.sequence++;
-      txs.set(hash, { height: ++height, memo: tx.memo, messages: tx.messages, fee: tx.fee });
+      if (chain.mode === 'hold') chain.held.set(hash, { memo: tx.memo, messages: tx.messages, fee: tx.fee });
+      else if (chain.mode === 'include') txs.set(hash, { height: ++height, code: 0, memo: tx.memo, messages: tx.messages, fee: tx.fee });
       return json(200, { tx_response: { txhash: hash, code: 0, raw_log: '', height: '0' } });
     }
     if ((m = url.pathname.match(/^\/cosmos\/tx\/v1beta1\/txs\/(\w+)$/))) {
       const t = txs.get(m[1]);
-      return t ? json(200, { tx_response: { txhash: m[1], height: String(t.height), code: 0, raw_log: '' } }) : json(404, { code: 5, message: 'tx not found' });
+      return t ? json(200, { tx_response: { txhash: m[1], height: String(t.height), code: t.code || 0, raw_log: t.code ? 'out of gas' : '' } }) : json(404, { code: 5, message: 'tx not found' });
     }
     if (url.pathname === '/cosmos/authz/v1beta1/grants') {
       const granter = url.searchParams.get('granter'), grantee = url.searchParams.get('grantee');

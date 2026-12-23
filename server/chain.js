@@ -2,7 +2,8 @@
 // Off unless CHAIN_ENABLED=1. It does two jobs, with one operator account whose key file lives outside the repository:
 //
 // 1. Anchoring. After each UTC day closes, the day's ledger root is written into the memo of a tiny transaction
-//    (one micro-token from the operator to itself). Anyone can then find the root on a block explorer, so even we
+//    (one micro-token from the operator to itself). A record counts only once a block holds it; days missed while
+//    the chain or the server was away are written afterwards, oldest first. Anyone can then find the root on a block explorer, so even we
 //    could not change a past day without everyone seeing.
 // 2. DAO members. When a cw4-group contract is set (DAO_CW4_CONTRACT), DAO members are kept in it: players who join
 //    are added, players who leave are removed. Members added by the DAO itself, on the chain, are never touched.
@@ -29,7 +30,9 @@ import { privateKeyFromSecret } from './cosmos/keys.js';
  * @property {string | null} [founder] the Founder's address: the contract's admin during the founding term
  * @property {string} [network]
  * @property {string | null} [explorerTx] a block explorer link with {hash} in it
- * @property {number} [anchorDays]
+ * @property {number} [anchorDays] how far back a game that has no record yet starts
+ * @property {number} [anchorsPerRound] the most records sent in one round; the rest follow in the next rounds
+ * @property {number} [resendSeconds] how long a sent record may stay unseen in a block before it is sent again
  * @property {number} [syncSeconds]
  * @property {boolean} [anchor]
  * @property {number} [maxJoinsPerDay] the most new members written to the chain in a UTC day; the rest wait for tomorrow
@@ -37,7 +40,7 @@ import { privateKeyFromSecret } from './cosmos/keys.js';
 /**
  * @typedef {object} ChainWorkerOptions
  * @property {Store} store
- * @property {Pick<import('./cosmos/client.js').ChainClient, 'smart' | 'grants'>} client
+ * @property {Pick<import('./cosmos/client.js').ChainClient, 'smart' | 'grants' | 'tx'>} client
  * @property {Pick<import('./cosmos/client.js').Signer, 'address' | 'send'>} signer
  * @property {ChainConfig} config
  * @property {() => Date} [now]
@@ -74,14 +77,15 @@ export function grantProblem(grants, contract) {
   return null;
 }
 const BATCH = 50; // member changes per transaction
+const ANCHOR_HISTORY = 4000; // the most records read to find the oldest one, once after a start
 
 /** @param {ChainWorkerOptions} options */
 export function createChainWorker({ store, client, signer, config, now = () => new Date(), log = () => {} }) {
-  const { chainId, prefix = 'cosmos', denom, contract = null, founder = null, network = 'testnet', explorerTx = null, anchorDays = 7, syncSeconds = 300, anchor = true, maxJoinsPerDay = 200 } = config;
+  const { chainId, prefix = 'cosmos', denom, contract = null, founder = null, network = 'testnet', explorerTx = null, anchorDays = 7, anchorsPerRound = 10, resendSeconds = 3600, syncSeconds = 300, anchor = true, maxJoinsPerDay = 200 } = config;
   /**
-   * @type {{ lastAnchor: Anchor | null, lastSync: string | null, members: number | null, admin: string | null, error: string | null, busy: boolean }}
+   * @type {{ lastAnchor: Anchor | null, waitingAnchors: number, lastSync: string | null, members: number | null, admin: string | null, error: string | null, busy: boolean }}
    */
-  const state = { lastAnchor: null, lastSync: null, members: null, admin: null, error: null, busy: false };
+  const state = { lastAnchor: null, waitingAnchors: 0, lastSync: null, members: null, admin: null, error: null, busy: false };
   /** @type {NodeJS.Timeout | null} */
   let timer = null, soon = /** @type {NodeJS.Timeout | null} */ (null);
   /** @type {(hash: string | null | undefined) => string | null} */
@@ -92,20 +96,65 @@ export function createChainWorker({ store, client, signer, config, now = () => n
   /** @param {string} text */
   const shownError = (text) => text.replace(/https?:\/\/\S+/g, '[address]').replace(/\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b/g, '[address]').slice(0, 300);
 
+  // The newest record a block has confirmed, the days still waiting for one, and the last day up to which every
+  // closed day is confirmed or had no games (so a round only looks at the days after it).
+  let settled = '';
+  /** @param {string} day @param {number} [days] */
+  const dayAfter = (day, days = 1) => new Date(Date.parse(day) + days * DAY_MS).toISOString().slice(0, 10);
+
+  // Where a round starts. The first round after a start goes back to the oldest record this game ever wrote, so
+  // a day missed in a long outage is still written; a game that never wrote one starts anchorDays back.
+  /** @param {string} today */
+  async function firstOpenDay(today) {
+    if (settled) return dayAfter(settled);
+    const floor = dayAfter(today, -anchorDays);
+    const oldest = (await store.listAnchors(ANCHOR_HISTORY)).at(-1);
+    return oldest && oldest.day < floor ? oldest.day : floor;
+  }
+
+  // A record counts as written only once its transaction is seen in a block. Until then it is kept as waiting
+  // (height null) and looked up again each round; one that failed in its block, or was not seen for resendSeconds,
+  // is sent again. Oldest day first, and at most anchorsPerRound transactions a round: each one costs a fee.
   async function anchorClosedDays() {
     const today = now().toISOString().slice(0, 10);
-    for (let back = anchorDays; back >= 1; back--) {
-      const day = new Date(Date.parse(today) - back * DAY_MS).toISOString().slice(0, 10);
-      if (await store.getAnchor(day)) continue;
-      const { entries, root } = dayLedger(await store.ledgerDay(day));
-      if (!entries.length) continue;
-      const sent = await signer.send([msgSend({ from: signer.address, to: signer.address, amount: [{ denom, amount: '1' }] })], anchorMemo(day, root, entries.length));
-      /** @type {Anchor} */
-      const record = { day, root: /** @type {string} */ (root), games: entries.length, chainId, txHash: sent.txHash, height: sent.height, at: now().toISOString() };
-      await store.saveAnchor(record);
-      state.lastAnchor = record;
-      log(`anchored ${day} in ${sent.txHash}`);
+    let sent = 0, waiting = 0, unbroken = true;
+    for (let day = await firstOpenDay(today); day < today; day = dayAfter(day)) {
+      let done = false;
+      const kept = await store.getAnchor(day);
+      // A confirmed record stands. One from another chain cannot be checked on this one, and is left as it is.
+      if (kept && (kept.height !== null || kept.chainId !== chainId)) done = true;
+      else {
+        const { entries, root } = dayLedger(await store.ledgerDay(day));
+        if (!entries.length) done = true;
+        else {
+          let send = !kept;
+          if (kept) {
+            const found = await client.tx(kept.txHash);
+            if (found && !found.code) {
+              const record = { ...kept, height: found.height };
+              await store.saveAnchor(record);
+              if (!state.lastAnchor || state.lastAnchor.day < day) state.lastAnchor = record;
+              log(`anchored ${day} in ${kept.txHash}`);
+              done = true;
+            } else if (found) { log(`the record of ${day} failed in block ${found.height} (code ${found.code}); sending it again`); send = true; }
+            else send = kept.root !== root || kept.games !== entries.length || now().getTime() - Date.parse(kept.at) >= resendSeconds * 1000;
+          }
+          if (send) {
+            if (sent >= anchorsPerRound) { waiting++; break; }
+            sent++;
+            const answer = await signer.send([msgSend({ from: signer.address, to: signer.address, amount: [{ denom, amount: '1' }] })], anchorMemo(day, /** @type {string} */ (root), entries.length));
+            /** @type {Anchor} */
+            const record = { day, root: /** @type {string} */ (root), games: entries.length, chainId, txHash: answer.txHash, height: answer.height, at: now().toISOString() };
+            await store.saveAnchor(record);
+            if (answer.height === null) log(`the record of ${day} was sent in ${answer.txHash} and waits for a block`);
+            else { if (!state.lastAnchor || state.lastAnchor.day < day) state.lastAnchor = record; log(`anchored ${day} in ${answer.txHash}`); done = true; }
+          }
+        }
+      }
+      if (done && unbroken) settled = day;
+      else if (!done) { unbroken = false; waiting++; }
     }
+    state.waitingAnchors = waiting;
   }
 
   // Called only once syncMembers has found a contract.
@@ -158,11 +207,18 @@ export function createChainWorker({ store, client, signer, config, now = () => n
   async function tick() {
     if (state.busy) return;
     state.busy = true;
+    // The two jobs do not depend on each other: a record that cannot be written must not stop the member list.
+    /** @type {string[]} */
+    const problems = [];
+    /** @param {unknown} error */
+    const failed = (error) => { problems.push(shownError(/** @type {Error} */ (error).message)); log(`chain: ${/** @type {Error} */ (error).message}`); };
     try {
       state.error = null;
-      if (anchor) await anchorClosedDays();
-      await syncMembers();
-    } catch (error) { state.error = shownError(/** @type {Error} */ (error).message); log(`chain: ${/** @type {Error} */ (error).message}`); }
+      if (anchor) await anchorClosedDays().catch(failed);
+      await syncMembers().catch(failed);
+      if (state.error) problems.push(state.error);
+      state.error = problems.length ? problems.join(' ').slice(0, 600) : null;
+    }
     finally { state.busy = false; }
   }
 
@@ -176,7 +232,7 @@ export function createChainWorker({ store, client, signer, config, now = () => n
     explorer,
     status() {
       return { enabled: true, network, chainId, prefix, operator: signer.address, contract, founder, admin: state.admin, members: state.members,
-        lastAnchor: state.lastAnchor && { ...state.lastAnchor, url: explorer(state.lastAnchor.txHash) }, lastSync: state.lastSync, error: state.error };
+        lastAnchor: state.lastAnchor && { ...state.lastAnchor, url: explorer(state.lastAnchor.txHash) }, waitingAnchors: state.waitingAnchors, lastSync: state.lastSync, error: state.error };
     },
   };
 }
