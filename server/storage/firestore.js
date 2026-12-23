@@ -512,7 +512,8 @@ export function createFirestoreStore({ client }) {
       const s = ((await client.get('world/stats')) || { data: /** @type {Record<string, number>} */ ({}) }).data;
       return {
         games: s.games || 0,
-        ageGroup: [...AGE_GROUPS, null].map((value) => ({ value, games: s[key('age', value)] || 0 })),
+        // Games shared before December 2026 were counted under two older bands, 45-64 and 65+.
+        ageGroup: [...AGE_GROUPS, null].map((value) => ({ value, games: (s[key('age', value)] || 0) + (value === '45+' ? (s[key('age', '45-64')] || 0) + (s[key('age', '65+')] || 0) : 0) })),
         value: [...VALUES, null].map((value) => ({ value, games: s[key('value', value)] || 0 })),
       };
     },

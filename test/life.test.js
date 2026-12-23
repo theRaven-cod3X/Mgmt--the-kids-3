@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { N, step, place, population, createRun, createPreview, mosaic } from '../public/life.js';
 import { pipPrompt, createPipWriter } from '../server/pip.js';
-import { checkYear, ageGroupFor } from '../public/gate.js';
+import { ageBand, checkYear, ageGroupFor } from '../public/gate.js';
 
 const board = (cells) => { const g = new Uint8Array(N * N); cells.forEach(([x, y]) => (g[y * N + x] = 1)); return g; };
 
@@ -46,7 +46,9 @@ test('the age gate decides by birth year and asks only in the borderline year', 
   assert.equal(ageGroupFor(2008, today), '18-24'); // the gate lets in adults only, so the youngest group starts at 18
   assert.equal(ageGroupFor(2007, today), '18-24');
   assert.equal(ageGroupFor(1990, today), '25-44');
-  assert.equal(ageGroupFor(1950, today), '65+');
+  assert.equal(ageGroupFor(1975, today), '45+');
+  assert.equal(ageGroupFor(1950, today), '45+'); // no group of their own for seniors
+  assert.deepEqual(['45-64', '65+', '45+', '25-44', null, undefined].map(ageBand), ['45+', '45+', '45+', '25-44', null, null]);
 });
 
 test('a run reports how it ended', () => {

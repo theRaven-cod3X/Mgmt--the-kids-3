@@ -169,14 +169,14 @@ async function run() {
       await page.reload();
       await page.locator('#age-door').waitFor();
       assert.equal(await page.locator('.cup-room').count(), 0);
-      await page.goto(base + '/forum.html?slow=1#seniors');
+      await page.goto(base + '/forum.html?slow=1#larger');
       await page.locator('html.slow.calm').waitFor({ state: 'attached' });
       await page.goto(base + '/?slow=1#home');
       await page.locator('.view-home').waitFor();
       await page.locator('html.slow.device-offline').waitFor({ state: 'attached' });
       await page.locator('.tour-row .quiet').click();
       await page.locator('.gear').press('Enter');
-      assert.equal(await drawer.getByRole('link', { name: 'Map', exact: true }).getAttribute('href'), 'https://malign.io/map.html#seniors');
+      assert.equal(await drawer.getByRole('link', { name: 'Map', exact: true }).getAttribute('href'), 'https://malign.io/map.html?slow=1#adults');
       await drawer.getByRole('link', { name: 'Books', exact: true }).press('Enter');
       await openDoor(page);
       await page.locator('html.slow .codes-links').waitFor();

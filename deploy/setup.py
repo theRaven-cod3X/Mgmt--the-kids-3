@@ -229,17 +229,18 @@ def first(names):
 
 def age_subdomains(domains, a):
     """Each age on its own domain, with the subdomains that lead there. Kids: the kids' domain (malign.me); teenagers:
-    the teenagers' (malign.tech); adults and seniors: the game's (gameoflife.digital). The crossroads (malign.io) and
+    the teenagers' (malign.tech); adults: the game's (gameoflife.digital). The crossroads (malign.io) and
     the shop (malign.shop) get kids., teens., adults. and seniors. names that only forward. A forward never sends a
-    kid's name to the adults' site."""
+    kid's name to the adults' site. The seniors. names are from before December 2026, when seniors were an age of
+    their own: they still open the adults' site, so no old address is lost."""
     game, kids, teens = first(domains), first(a.kids), first(a.teens)
     cross, shop = first(a.crossroads), first(a.shop)
     out = {'SHOP_KIDS': f'shop.{kids}' if kids else '', 'SHOP_TEENS': f'shop.{teens}' if teens else '', 'SHOP_ADULTS': f'shop.{game}'}
     targets = {'kids': f'https://{kids}' if kids else '', 'teens': f'https://{teens}' if teens else '',
-               'adults': f'https://{game}', 'seniors': f'https://{game}/?slow=1'}
+               'adults': f'https://{game}', 'seniors': f'https://{game}'}
     shops = {'kids': out['SHOP_KIDS'], 'teens': out['SHOP_TEENS'], 'adults': out['SHOP_ADULTS'],
-             'seniors': out['SHOP_ADULTS'] + '/?slow=1'}
-    links = [f'seniors.{game}>https://{game}/?slow=1']
+             'seniors': out['SHOP_ADULTS']}
+    links = [f'seniors.{game}>https://{game}']
     for base, where in ((cross, targets), (shop, {k: f'https://{v}' if v else '' for k, v in shops.items()})):
         if base:
             links += [f'{age}.{base}>{to}' for age, to in where.items() if to]

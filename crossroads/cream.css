@@ -230,9 +230,8 @@ body.vn-cream :is([href="#everyone"], #everyone) { --c: #FFD46A; }
 body.vn-cream :is([href="#kids"], #kids) { --c: #FFB970; }
 body.vn-cream :is([href="#teens"], #teens) { --c: #7DE5BE; }
 body.vn-cream :is([href="#adults"], #adults) { --c: #94CDFF; }
-body.vn-cream :is([href="#seniors"], #seniors) { --c: #35173F; }
 body.vn-cream .m-pick { background: radial-gradient(ellipse, #AFA9D150, transparent 70%); }
-body.vn-cream .m-pick:has([href="#kids"][aria-current="true"]) .m-kids, body.vn-cream .m-pick:has([href="#teens"][aria-current="true"]) .m-teens, body.vn-cream .m-pick:has([href="#adults"][aria-current="true"]) .m-adults, body.vn-cream .m-pick:has([href="#seniors"][aria-current="true"]) .m-seniors { stroke: #634803; }
+body.vn-cream .m-pick:has([href="#kids"][aria-current="true"]) .m-kids, body.vn-cream .m-pick:has([href="#teens"][aria-current="true"]) .m-teens, body.vn-cream .m-pick:has([href="#adults"][aria-current="true"]) .m-adults { stroke: #634803; }
 body.vn-cream .m-label { background: #FFFCF4; }
 body.vn-cream .m-stops a { background: #FBF8F4DE; }
 body.vn-cream .m-stops li:first-child a { background: linear-gradient(115deg, #F3E7D8, #FFFCF4); }
@@ -318,7 +317,6 @@ body.vn-cream :is([href="#everyone"], #everyone) { --c: #8F5E00; }
 body.vn-cream :is([href="#kids"], #kids) { --c: #B5530F; }
 body.vn-cream :is([href="#teens"], #teens) { --c: #12795A; }
 body.vn-cream :is([href="#adults"], #adults) { --c: #8A2F5C; }
-body.vn-cream :is([href="#seniors"], #seniors) { --c: #6A4FB0; }
 body.vn-cream .m-pick [aria-current="true"] .m-label { color: #FFFFFF; }
 body.vn-cream .m-label { color: #35173F; }
 body.vn-cream :is(.path-place, .path .arrow) { color: color-mix(in srgb, var(--c) 40%, #35173F); }

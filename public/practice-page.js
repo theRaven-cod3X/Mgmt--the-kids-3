@@ -2,7 +2,7 @@
 // Order: the short film, How to play (open), Try it now, Play for real, Scared of AI or aligned?, all of
 // Pip's games (each with its own How to play), then Pip's other places. Nothing on it is kept or sent.
 import { t } from './speak.js';
-import { SITES } from './config.js';
+import { marsPage } from './views.js';
 import { mountExplainer } from './explainer.js';
 import { sceneGames, gameBadge, openSceneGame } from './scene-games.js';
 import { sketch } from './scenes.js';
@@ -87,11 +87,11 @@ function section(id, kicker, heading, cls = '') {
  *   create: () => void,
  *   choose: () => void,
  *   hasPlayers: boolean,
- *   adults: string,
+ *   larger: boolean,
  * }} o
  * @returns {{ page: HTMLElement, dispose: () => void }}
  */
-export function practicePage({ calm, tip, tryArea, create, choose, hasPlayers, adults }) {
+export function practicePage({ calm, tip, tryArea, create, choose, hasPlayers, larger }) {
   const page = part('div', 'pp');
   let closeGame = () => {};
   const games = sceneGames(), rules = gameRules();
@@ -156,7 +156,7 @@ export function practicePage({ calm, tip, tryArea, create, choose, hasPlayers, a
     featured.append(card);
   }
   const land = /** @type {HTMLAnchorElement} */ (part('a', 'pp-feature pp-door'));
-  land.href = SITES.crossroads + '/#' + adults;
+  land.href = marsPage('', larger);
   land.rel = 'noreferrer';
   land.dataset.tip = tip('practice.land');
   const landTop = part('div', 'pp-feature-top');
@@ -197,8 +197,8 @@ export function practicePage({ calm, tip, tryArea, create, choose, hasPlayers, a
   };
   place('#stations', '🐀 ' + t('Pip’s twelve stations'));
   place('#games', '🎮 ' + t('Pip’s games'));
-  place(SITES.crossroads + '/family.html#view-' + adults, '♥ 2+1 · ' + t('Family'), true);
-  place(SITES.crossroads + '/roadmap.html#view-' + adults, '🚀 ' + t('See Pip’s journey'), true);
+  place(marsPage('family.html', larger), '♥ 2+1 · ' + t('Family'), true);
+  place(marsPage('roadmap.html', larger), '🚀 ' + t('See Pip’s journey'), true);
   all.append(places);
 
   page.append(top, hero, howTo, trying, real, aligned, all);

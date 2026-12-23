@@ -123,15 +123,14 @@ test('these pages keep nothing and send nothing', () => {
   }
 });
 
-test('every path of the crossroads lands: kids on malign.me, teenagers on malign.tech, adults on gameoflife.digital, seniors in its slow play', () => {
+test('every path of the crossroads lands: kids on malign.me, teenagers on malign.tech, adults on gameoflife.digital', () => {
   const source = readFileSync(path.join(ROOT, 'crossroads', 'crossroads.js'), 'utf8');
   const paths = [...source.matchAll(/\{ key: '(\w+)', name: '[^']+', who: '[^']+', colour: '#[0-9A-F]{6}', to: (null|'[^']+'), place: '[^']+' \}/g)].map((m) => [m[1], m[2].replace(/'/g, '')]);
-  assert.deepEqual(paths, [['kids', 'https://malign.me'], ['teens', 'https://malign.tech'], ['adults', 'https://gameoflife.digital/#games'], ['seniors', 'https://gameoflife.digital/?slow=1#games']]);
-  assert.match(source, /to: 'https:\/\/gameoflife\.digital\/\?slow=1#games', place: 'Pip’s games, slow and big' \}/);
-  // and with scripts off, the same four places are plain links
+  assert.deepEqual(paths, [['kids', 'https://malign.me'], ['teens', 'https://malign.tech'], ['adults', 'https://gameoflife.digital/#games']]);
+  // and with scripts off, the same three places are plain links
   const page = readFileSync(path.join(ROOT, 'crossroads', 'index.html'), 'utf8');
   const plain = page.slice(page.indexOf('<noscript>'), page.indexOf('</noscript>'));
-  for (const address of ['https://malign.me', 'https://malign.tech', 'https://gameoflife.digital/#games', 'https://gameoflife.digital/?slow=1#games']) assert.ok(plain.includes(`href="${address}"`), address);
+  for (const address of ['https://malign.me', 'https://malign.tech', 'https://gameoflife.digital/#games']) assert.ok(plain.includes(`href="${address}"`), address);
   // a page that comes back from the browser's memory puts Pip back on Mars
   assert.match(source, /addEventListener\('pageshow'/);
 });
@@ -150,9 +149,10 @@ test('the kids’ page is small and plain: few words, big buttons, nothing to bu
 test('the shop has an entrance, a separate idea box and a separate adult catalogue, even before scripts run', () => {
   const page = (file) => readFileSync(path.join(ROOT, 'playground', file), 'utf8');
   const door = page('shop.html');
-  for (const dest of ['https://shop.malign.me/ideas.html', 'https://shop.malign.tech/ideas.html', 'https://malign.io/#adults-shop', 'https://malign.io/#seniors-shop']) {
+  for (const dest of ['https://shop.malign.me/ideas.html', 'https://shop.malign.tech/ideas.html', 'https://malign.io/#adults-shop']) {
     assert.ok(door.includes(`href="${dest}"`), dest);
   }
+  assert.doesNotMatch(door, /seniors/i);
   for (const file of ['shop.html', 'shop.js', 'ideas.html', 'ideas.js']) {
     assert.doesNotMatch(page(file), /gameoflife\.digital|github\.com|grown-shelf|catalogue\.|\b(?:EUR|USD|price|cost|buy|pay|wallet|coin|dukát)\b/i, file);
   }

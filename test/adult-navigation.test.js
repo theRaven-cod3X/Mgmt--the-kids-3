@@ -1,14 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { seniorLink, roadmapUrl } from '../public/views.js';
+import { largerLink, roadmapUrl } from '../public/views.js';
 import { GAMES, siteMenu } from '../scripts/site-menu.mjs';
 import { allGames } from '../public/scene-games.js';
 
 const read = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const bookshop = 'https://shop.gameoflife.digital/';
 const project = slow => 'https://' + (slow ? 'crypto.' : 'raven.') + 'gameoflife.digital/';
-const island = slow => 'https://malign.io/map.html#' + (slow ? 'seniors' : 'adults');
+const island = slow => 'https://malign.io/map.html' + (slow ? '?slow=1' : '') + '#adults';
 
 test('Books and Community link both ways, with a return from the adult bookshop and the right map island', () => {
   const catalogue = read('shop-adults/catalogue.html');
@@ -26,7 +26,7 @@ test('Books and Community link both ways, with a return from the adult bookshop 
         const visible = links.filter(([tag]) => !tag.includes(slow ? 'views-regular' : 'views-large'));
         const destinations = visible.map(([, href]) => {
           const to = new URL(href, base);
-          return slow ? seniorLink(to, origin) : to.href;
+          return slow ? largerLink(to, origin) : to.href;
         });
         const query = slow ? '?slow=1' : '';
         assert.deepEqual(destinations, [origin + '/' + query, origin + '/' + other + '.html' + query,
@@ -41,12 +41,12 @@ test('Books and Community link both ways, with a return from the adult bookshop 
 test('the larger view leaves explicit shop choices, other shop paths and youth shops alone', () => {
   for (const href of [bookshop + '?slow=0', bookshop + '#books', bookshop + 'cover.png',
     'https://shop.malign.me/', 'https://shop.malign.tech/', 'https://shop.gameoflife.digital.example/']) {
-    assert.equal(seniorLink(new URL(href), 'https://gameoflife.digital'), href);
+    assert.equal(largerLink(new URL(href), 'https://gameoflife.digital'), href);
   }
 });
 
-test('the game sends only a reading preference to the senior map, letter and roadmap', () => {
-  const view = (href) => seniorLink(new URL(href), 'https://gameoflife.digital');
+test('the game sends only a reading preference to the large-print map, letter and roadmap', () => {
+  const view = (href) => largerLink(new URL(href), 'https://gameoflife.digital');
   for (const page of ['','#community','author.html#listen','roadmap.html#stage-03']) {
     assert.equal(view('https://raven.gameoflife.digital/' + page), 'https://crypto.gameoflife.digital/' + page);
   }
@@ -126,12 +126,12 @@ test('Codes, Office and all generated patron menus separate both maps from the r
 test('larger print follows the Books link through Codes and on to Raven without changing QR data', () => {
   for (const host of ['https://gameoflife.digital', 'https://www.gameoflife.digital']) {
     const book = host + '/books.html?slow=1#title';
-    const to = path => seniorLink(new URL(path, book), host);
+    const to = path => largerLink(new URL(path, book), host);
     assert.equal(to('codes.html'), host + '/codes.html?slow=1');
     assert.equal(to('codes.html?slow=0'), host + '/codes.html?slow=0');
     assert.equal(to('codes.html#sample'), host + '/codes.html#sample');
     assert.equal(to('https://malign.me/codes.html'), 'https://malign.me/codes.html');
-    assert.equal(seniorLink(new URL('./', to('codes.html')), host), host + '/?slow=1');
+    assert.equal(largerLink(new URL('./', to('codes.html')), host), host + '/?slow=1');
     assert.equal(to(roadmapUrl(false)), roadmapUrl(true));
   }
 });
@@ -169,12 +169,12 @@ test('five public shortcuts and the whole menu stay in order and retain only the
       const all = anchors.map(([, href, attrs]) => {
         const to = new URL(href, origin);
         if (to.origin !== host) assert.match(attrs, /rel="noreferrer"/);
-        return slow && !printed ? seniorLink(to, host) : to.href;
+        return slow && !printed ? largerLink(to, host) : to.href;
       });
       const urls = all.slice(0, button), dao = host + '/dao.html' + query;
       assert.deepEqual(urls, [
         host + '/index.html' + query + '#games', dao + (page === 'dao' ? '#overview' : ''), dao + '#wallet',
-        ...['forum', 'wiki'].map(name => host + '/' + name + '.html' + query + (slow ? '#seniors' : '')),
+        ...['forum', 'wiki'].map(name => host + '/' + name + '.html' + query + (slow ? '#larger' : '')),
       ], origin);
       const whole = all.slice(button);
       for (const [id] of GAMES) assert.ok(whole.includes(host + '/index.html' + query + '#game-' + id), id);

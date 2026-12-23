@@ -5,6 +5,7 @@ import { boardMetadata, growBoard, newBoard } from '../public/governance.js';
 import { MAX_LEVEL, replayCap, sizes } from '../public/life.js';
 import { TAG } from '../public/handle.js';
 import { measureWorld } from './world-measurements.js';
+import { isAdult } from '../public/gate.js';
 import { validGameProof } from './dao.js';
 
 /** @typedef {import('./types.js').Game} Game */
@@ -13,7 +14,7 @@ const gameId = /^L-[A-Z2-9]{6}$/;
 /** @param {Game} g @param {string} wallet */
 function eligible(g, wallet) {
   if (g.worldFacts?.schema !== 1 || g.wallet !== wallet || g.crypto !== true ||
-      (g.ageGroup !== null && !['18-24', '25-44', '45-64', '65+'].includes(g.ageGroup))) return false;
+      (g.ageGroup !== null && !isAdult({ gate: 'ok', ageGroup: g.ageGroup }))) return false;
   if (typeof g.id !== 'string' || !gameId.test(g.id) || !Number.isInteger(g.level) || g.level < 0 || g.level > MAX_LEVEL ||
       (g.level === 0 ? g.parentId !== null : typeof g.parentId !== 'string' || !gameId.test(g.parentId))) return false;
   if (typeof g.createdAt !== 'string' || !Number.isInteger(g.generations)) return false;

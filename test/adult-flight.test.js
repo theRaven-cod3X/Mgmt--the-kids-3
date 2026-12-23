@@ -19,7 +19,7 @@ test('only presentation pages get a flight, and the original links are untouched
     assert.equal(link.href, original);
   }
   for (const href of ['#play', 'app-sign-in.html', 'firebase-access.html', '/sso.html', '/api/config', 'https://www.gameoflife.digital/sso.html',
-    'books.html?slow=1', 'dao.html?slow=1#senate-music', 'office.html', 'https://malign.io/#seniors', 'https://malign.io/music.html#view-seniors',
+    'books.html?slow=1', 'dao.html?slow=1#senate-music', 'office.html', 'https://malign.io/?slow=1#adults', 'https://malign.io/music.html?slow=1#view-adults',
     'https://malign.io.example/', 'https://outside.example/', 'http://malign.io/', 'https://malign.io:8000/',
     'https://visitor@malign.io/', 'https://malign.me/book.pdf', 'https://malign.io/?invite=sample']) {
     assert.equal(flightDestination(from, new URL(href, from)), false, href);
@@ -69,9 +69,9 @@ test('the offline ship decorates the script-free guide and forum without blockin
   const css = read('styles.css');
   assert.match(read('sw.js'), /'flight\.svg'/);
   assert.match(css, /prefers-reduced-motion: no-preference[^{]*forced-colors: none/);
-  assert.match(css, /\.demo-body#seniors:not\(:target\)\)::after\s*\{[^}]*pointer-events: none/);
+  assert.match(css, /\.demo-body#larger:not\(:target\)\)::after\s*\{[^}]*pointer-events: none/);
   for (const file of ['forum.html', 'wiki.html']) {
-    assert.match(read(file), /class="demo-body" id="seniors"/);
+    assert.match(read(file), /class="demo-body" id="larger"/);
     assert.doesNotMatch(behindDoor(read(file)), /<script/);
   }
 });

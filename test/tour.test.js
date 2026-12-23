@@ -12,7 +12,7 @@ const { GAMES } = await import('../crossroads/tour-games.js');
 const { TOYS } = await import('../crossroads/tour-toys.js');
 
 const read = (/** @type {string} */ file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
-const AGES = ['kids', 'teens', 'adults', 'seniors'];
+const AGES = ['kids', 'teens', 'adults'];
 const young = (/** @type {string} */ age) => age === 'kids' || age === 'teens';
 const visit = (/** @type {string} */ age) => ({ age, stops: { community: 'a', talk: 'b', shop: 'c', books: 'd' },
   doors: { game: young(age) ? 'https://malign.me/#landed-0' : 'https://gameoflife.digital/#play', second: /** @type {[string, string]} */ (['Second', young(age) ? 'family.html' : 'https://gameoflife.digital/#leaderboard']), games: young(age) ? 'https://malign.me/#games-title' : 'https://gameoflife.digital/#games' } });

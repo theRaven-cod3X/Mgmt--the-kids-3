@@ -190,7 +190,7 @@ export const RTL_LANGUAGES = ['ar', 'he', 'fa', 'ur'];
 export const PLAYER_KINDS = ['human', 'cat', 'dog', 'snake', 'mouse'];
 // The one question the game asks: what matters to you most?
 export const VALUES = ['parents', 'family', 'friends', 'love', 'animals', 'earth', 'peace', 'health', 'freedom', 'knowledge', 'fun', 'money'];
-export const AGE_GROUPS = ['16-17', '18-24', '25-44', '45-64', '65+'];
+export const AGE_GROUPS = ['16-17', '18-24', '25-44', '45+'];
 
 // The preset world: the family's own games, shown to every visitor as a living board to play.
 // Fill in one entry per player once their boards are recorded. Names and boards are never invented here.

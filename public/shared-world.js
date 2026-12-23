@@ -1,5 +1,5 @@
 // The one shared world on the page: draw the Seed and the Patch, guess what happens in the Meadow against Pip, then
-// grow the world to the Island, the Continent and the Planet. Children, teenagers, adults and seniors all get this same
+// grow the world to the Island, the Continent and the Planet. Children, teenagers and adults all get this same
 // game, with the words and the pace that suit them. The rules are in world-rules.js, life.js and duel.js.
 //
 // The page that shows it gives the words (`t`) and may offer a search or ask for the finished match. Here nothing is
@@ -8,7 +8,7 @@ import { boardHand, carryPiece, pieceArt, pieceSquares, stepsBack, toolButton, t
 import { createWorld, step } from './life.js';
 import { PIP_CELL, held, matchResult, newFoe, pipDraws, pipProphecy, placeMatch } from './duel.js';
 import { LAST_STEP, LONGER, MATCH_STEP, STEPS, animalOf, drawingsOf, grownBoard, oldWorld, pipSeed, stampRows, tryNumber, weekOf, weekPuzzle, weekStart } from './world-rules.js';
-/** @typedef {'kids' | 'teens' | 'adults' | 'seniors'} View */
+/** @typedef {'kids' | 'teens' | 'adults'} View */
 /** @typedef {import('./duel.js').Foe} Foe */
 /** @typedef {import('./duel.js').Guess} Guess */
 /** @typedef {import('./duel.js').Match} Match */
@@ -42,6 +42,7 @@ import { LAST_STEP, LONGER, MATCH_STEP, STEPS, animalOf, drawingsOf, grownBoard,
  * @property {(text: string, values?: Record<string, string | number>) => string} [t] the page's words
  * @property {string} [you] the player's colour
  * @property {number} [color] the player's colour as a cell, 1 to 3 (life.js)
+ * @property {boolean} [larger] bigger squares and words
  * @property {boolean} [calm] no motion: a run shows only its end
  * @property {SharedState | null} [state]
  * @property {(state: SharedState) => void} [onState]
@@ -67,8 +68,8 @@ export const freshWorld = (week, mark = 0) => ({ week, step: 0, mode: 'draw', sm
   board: null, old: new Uint8Array(0), gen: 0, total: 0, lived: 0, guess: null, end: null, match: null, bags: [0, 1, 2], bag: 0, ok: false, tries: 0 });
 
 /** @param {SharedOptions} options @returns {{ el: HTMLElement, stop: () => void }} */
-export function sharedWorld({ view, t = english, you, color = 1, calm = false, state = null, onState = () => {}, onMatch = () => {}, search, announce, bar }) {
-  const kids = view === 'kids', slow = view === 'seniors', thisWeek = weekOf(Date.now());
+export function sharedWorld({ view, larger = false, t = english, you, color = 1, calm = false, state = null, onState = () => {}, onMatch = () => {}, search, announce, bar }) {
+  const kids = view === 'kids', slow = larger, thisWeek = weekOf(Date.now());
   let w = state || freshWorld(thisWeek);
   let timer = 0, at = 0, framed = false;
   /** @type {(() => void) | null} */
@@ -81,6 +82,7 @@ export function sharedWorld({ view, t = english, you, color = 1, calm = false, s
 
   const root = make('section', 'shared-world');
   root.dataset.view = view;
+  root.classList.toggle('sw-larger', larger);
   if (you) root.style.setProperty('--sw-you', you);
   const title = make('h2', 'sw-title', [t('One shared world')]), about = make('p', 'sw-about');
   const ladder = make('ol', 'sw-ladder');

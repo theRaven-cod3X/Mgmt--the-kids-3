@@ -24,7 +24,8 @@ import { accessPolicy, firebaseAccess } from './firebase-access.js';
 import { APP_ORIGINS, adultOrigin, adultSurface, separatePipSite } from './adult-origin.js';
 import { accountMethodAllowed, refusedDeclaration } from './adult-access.js';
 import { AGE_GROUPS, VALUES, LANGUAGES, MILESTONE, PRIVACY_CONTACT, SITES } from '../public/config.js';
-import { seniorLink } from '../public/views.js';
+import { ageBand } from '../public/gate.js';
+import { largerLink as largerHref } from '../public/views.js';
 import { createPipWriter, createPipChat } from './pip.js';
 import { createPipChild, CHILD_CHECK_MODEL, CHILD_MODEL, CHILD_QUESTION_MAX } from './pip-child.js';
 import { createSharedQuestions, shareTickets } from './shared-questions.js';
@@ -157,7 +158,7 @@ function largerDemo(html) {
     const local = href === './' || /^[a-z-]+\.html(?:#[a-z-]+)?$/.test(href);
     const crossroads = href.startsWith(SITES.crossroads + '/') && !href.includes('?') && href.endsWith('.html');
     if (!local && !crossroads) return original;
-    const to = seniorLink(new URL(href, base), SITES.crypto);
+    const to = largerHref(new URL(href, base), SITES.crypto);
     return anchor + (local ? to.replace(base, href === './' ? './' : '') : to) + '"';
   }
   return html.replace('<html lang="en"', '<html lang="en" class="slow calm"')
@@ -716,7 +717,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       if (!body) return;
       const answers = /** @type {Body} */ (body.answers && typeof body.answers === 'object' ? body.answers : {});
       const site = adultOrigin(req.headers.host);
-      const ageGroup = oneOf(AGE_GROUPS, answers.ageGroup);
+      const ageGroup = oneOf(AGE_GROUPS, ageBand(typeof answers.ageGroup === 'string' ? answers.ageGroup : null));
       // Only registered players' games are kept (requireAccount). Their tag, number and team come from the account, not the browser.
       const signedIn = await accounts.fromRequest(req);
       if (requireAccount && !signedIn) return send(res, 401, { error: 'Sign in to share your games. Without an account they stay on your device.' });
@@ -1468,7 +1469,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     if (!full_.startsWith(PUBLIC + path.sep) && !full_.startsWith(path.join(ROOT, 'playground', 'words-talk-'))) { res.writeHead(403); return res.end(); }
     let data;
     try { data = await readFile(full_); } catch { res.writeHead(404, { 'content-type': 'text/plain', 'cache-control': 'no-cache' }); return res.end('Not found'); }
-    // Keep the larger reading style when a section replaces #seniors. The ETag covers the final bytes.
+    // Keep the larger reading style when a section replaces #larger. The ETag covers the final bytes.
     if ((url.pathname === '/forum.html' || url.pathname === '/wiki.html') && url.searchParams.get('slow') === '1') {
       data = Buffer.from(largerDemo(data.toString('utf8')));
     }

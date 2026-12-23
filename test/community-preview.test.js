@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { seniorLink } from '../public/views.js';
+import { largerLink } from '../public/views.js';
 import { step } from '../public/life.js';
 import { SEATS } from '../public/governance.js';
 import { behindDoor } from './support/age-door.js';
@@ -34,7 +34,7 @@ test('only named sections can appear in the no-script reading switch', () => {
       }
     }
     const current = [...html.matchAll(/<a href="([^"]+)" aria-current="page"/g)].map(m => m[1]);
-    assert.deepEqual(current, [file, file + '?slow=1#seniors']);
+    assert.deepEqual(current, [file, file + '?slow=1#larger']);
   }
   for (const seat of SEATS) {
     assert.ok(sections.has('room-' + seat.key));
@@ -62,8 +62,8 @@ test('the music example, the room and the rule make a round trip without a submi
     assert.ok(lesson.includes('href="' + file + '#' + section + '"'));
     assert.ok(preview.includes('id="' + section + '"'));
     assert.match(preview, /href="community\.html#proposal"/);
-    assert.equal(seniorLink(new URL(file + '#' + section, origin), origin), origin + '/' + file + '?slow=1#' + section);
-    assert.equal(seniorLink(new URL('community.html#proposal', origin), origin), origin + '/community.html?slow=1#proposal');
+    assert.equal(largerLink(new URL(file + '#' + section, origin), origin), origin + '/' + file + '?slow=1#' + section);
+    assert.equal(largerLink(new URL('community.html#proposal', origin), origin), origin + '/community.html?slow=1#proposal');
   }
   const guide = read('wiki.html');
   assert.match(guide, /<nav class="w-tabs(?: tw:[a-z0-9:-]+)*"[^>]+>.*href="forum\.html#rooms"/);

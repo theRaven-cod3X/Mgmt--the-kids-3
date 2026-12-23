@@ -115,7 +115,7 @@ $('help').addEventListener('click', () => openHelp('everyone'));
 mountHelp({ audience: 'everyone', hideWhileSeen: /** @type {HTMLElement} */ (map.closest('.j-mapside') ?? $('ask')) });
 
 // ---------- the shortcuts ----------
-// An adult or senior view, carried in the address, puts the grown-ups' shortcuts first. The page itself keeps its order.
+// An adult view, carried in the address, puts the grown-ups' shortcuts first. The page itself keeps its order.
 const contents = /** @type {HTMLElement} */ (document.querySelector('.j-contents'));
 const shortcuts = [...contents.children];
 const forKids = shortcuts.filter((a) => /^#(kids-title|zodiac|next-title)$/.test(a.getAttribute('href') || ''));
@@ -123,7 +123,7 @@ function orderShortcuts() {
   const view = viewFor('', '/roadmap.html', location.hash);
   // Following a shortcut changes the address too. That is not a change of view, so the order stays.
   if (!view && location.hash) return;
-  const grown = view === 'adults' || view === 'seniors';
+  const grown = view === 'adults';
   const order = grown ? [...shortcuts.filter((a) => !forKids.includes(a)), ...forKids] : shortcuts;
   if (order.some((a, i) => a !== contents.children[i])) contents.append(...order);
 }

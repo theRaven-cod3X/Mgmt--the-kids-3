@@ -384,7 +384,7 @@ body.rv.rv.has-shell #arcade#arcade.landed { padding-block-start: 0; padding-inl
 #arcade .tour-sheet > header { box-sizing: border-box; min-height: var(--bar); padding-top: calc(6px + env(safe-area-inset-top)); }
 .tour-screen:not(.tour-end) { --clear: max(env(safe-area-inset-left), env(safe-area-inset-right)); }
 @media (max-width: 340px) { .tour-bar .tour-pip { display: none; } } /* no room beside four long words */
-/* Bigger letters for seniors and calm mode. */
+/* Bigger letters for Bigger and slower. */
 .vn-larger #tour { font-size: 1.15rem; }
 
 /* ---------- movement, only where it is welcome ---------- */

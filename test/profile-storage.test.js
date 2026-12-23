@@ -165,7 +165,7 @@ for (const kind of ['sqlite', 'firestore-rest']) {
     assert.deepEqual((await store.world()).values, [{ value: 'love', players: 1 }]);
     const stats = await store.stats();
     assert.deepEqual(counts(stats.value), { null: 2, love: 1 });
-    assert.deepEqual(counts(stats.ageGroup), { null: 2, '65+': 1 });
+    assert.deepEqual(counts(stats.ageGroup), { null: 2, '45+': 1 });
     assert.equal((await store.ledgerEntry(a.id)).proof, a.proof);
     await store.deleteGame(b.id);
     assert.equal((await store.leaderboard()).find(r => r.tag === tag).publicName, null);

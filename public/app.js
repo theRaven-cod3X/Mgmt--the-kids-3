@@ -20,7 +20,7 @@ import { startPlatform, installKind, install, onInstallChange } from './platform
 import { checkNickname, suggestNickname } from './nickname.js';
 import { snakeRing } from './snakes.js';
 import { ageDestination, ageGroupFor, ageRoute, asksYear, isAdult, reusableSession, setupRoute } from './gate.js';
-import { setupFlights, roadmapUrl, youthDestination } from './views.js';
+import { marsPage, setupFlights, roadmapUrl, youthDestination } from './views.js';
 import { store } from './store.js';
 import { gameShelf, allGames, openSceneGame } from './scene-games.js';
 import { zodiacLauncher } from './scene-extra.js';
@@ -129,7 +129,7 @@ const WIN = ['#EFE6D2', '#BFD6EE', '#7FAEDD', '#1F5FA8', '#12305C'];
 const LOSE = ['#EFE6D2', '#F1C9B8', '#E08E6F', '#C8553D', '#6E2415'];
 const SPEED = 20; // generations per second while the result plays out
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
-// Bigger and slower (for seniors, and anyone who likes it calm): bigger words and squares, worlds that run slower, and
+// Bigger and slower (for anyone who sees better with it, or likes it calm): bigger words and squares, worlds that run slower, and
 // calm mode on. A setting kept on this device; https://gameoflife.digital/?slow=1 switches it on (and ?slow=0 off).
 {
   const asked = new URLSearchParams(location.search).get('slow');
@@ -1572,21 +1572,20 @@ function chrome(route) {
   nav.classList.remove('open');
   navOpener = null;
   nav.setAttribute('aria-label', t('Menu'));
-  // Who is playing? The same four ages as the switch on Pip's other sites. Kids and teenagers have their own sites
-  // (the game never links the other way); adults and seniors are both here, and Seniors is Bigger and slower.
+  // Who is playing? The same three ages as the switch on Pip's other sites. Kids and teenagers have their own sites
+  // (the game never links the other way); adults are here. Bigger and slower is a setting, not an age.
   const slowNow = store.slow();
   const community = nav.querySelector('a[href="community.html"]');
   if (slowNow) community?.setAttribute('href', 'community.html?slow=1');
-  const music = el('a', { rel: 'noreferrer', href: SITES.crossroads + '/music.html#view-' + (slowNow ? 'seniors' : 'adults') },
+  const music = el('a', { rel: 'noreferrer', href: marsPage('music.html', slowNow) },
     [t('Music')]);
   nav.insertBefore(music, community);
   if (unlockedPlayer()) nav.insertBefore(el('a', { href: 'dao.html' + (slowNow ? '?slow=1' : ''), 'data-tip': t(handbookText('nav.dao')) },
     ['DAO']), community);
   /** @param {string} icon @param {string} label */
   const ageFace = (icon, label) => [el('span', { class: 'nav-age-icon', 'aria-hidden': 'true', text: icon }), el('span', { text: label })];
-  /** @param {boolean} wantSlow */
-  const setAge = (wantSlow) => {
-    if (store.slow() !== wantSlow) toggleSlow(); else shutMenus();
+  const stay = () => {
+    shutMenus();
     const menuButton = /** @type {HTMLElement | null} */ (document.querySelector('.theme.gear'));
     menuButton?.focus({ preventScroll: true });
   };
@@ -1594,8 +1593,7 @@ function chrome(route) {
     el('span', { class: 'nav-ages-ask', 'aria-hidden': 'true', text: t('Who is playing?') }),
     el('a', { class: 'nav-age', href: youthDestination(route, 'kids'), rel: 'noreferrer' }, ageFace('🌱', t('Kids'))),
     el('a', { class: 'nav-age', href: youthDestination(route, 'teens'), rel: 'noreferrer' }, ageFace('🔧', t('Teens'))),
-    el('button', { class: 'nav-age', type: 'button', 'aria-pressed': String(!slowNow), onclick: () => setAge(false) }, ageFace('🎮', t('Adults'))),
-    el('button', { class: 'nav-age', type: 'button', 'aria-pressed': String(slowNow), onclick: () => setAge(true) }, ageFace('🫖', t('Seniors'))),
+    el('button', { class: 'nav-age', type: 'button', 'aria-pressed': 'true', onclick: stay }, ageFace('🎮', t('Adults'))),
   ]);
   nav.append(ages, el('div', { class: 'nav-tools' }, [soundButton, treeButton, themeButton, help, tune]));
   // Both Menu buttons open the same drawer. Stop the original click before the outside-click listener.
@@ -1676,7 +1674,7 @@ function chrome(route) {
   const dock = $('dock'), docked = !['credits', 'finale'].includes(route) && !(route === 'language' && firstRun);
   dock.hidden = !docked;
   $('hud').classList.toggle('with-dock', docked);
-  if (docked) drawDock(dock, { route, playRoute, adults: slowNow ? 'seniors' : 'adults', tip: (key) => t(handbookText(key)),
+  if (docked) drawDock(dock, { route, playRoute, larger: slowNow, tip: (key) => t(handbookText(key)),
     openMenu: toggleMenu, seat: dockSeat });
   tipHud(); drawFab();
   document.documentElement.lang = baseLanguage();
@@ -2125,7 +2123,7 @@ const pages = {
     stepBar({ back: () => go(me ? 'play' : 'home'), next: newGame, nextLabel: t('New game'), nextIcon: 'play' });
     const { shelf, dispose } = playerShelf();
     disposePage = dispose;
-    const mode = store.slow() ? 'seniors' : 'adults';
+    const large = store.slow();
     return column([
       el('section', { class: 'games-sky', 'aria-labelledby': 'games-title' }, [
         el('div', { class: 'games-heading' }, [
@@ -2151,10 +2149,10 @@ const pages = {
           me && me.gate === 'ok' && !playsOnline(me) ? el('div', { class: 'actions' }, link(t('Keep your player'), '#wallet')) : null),
         card(sketch('earth'), '', t('Pip’s other games'), t('Small games Pip made on the side, each on its own site. They keep nothing and send nothing.'),
           el('div', { class: 'actions' }, [
-            door(SITES.crossroads + '/#' + mode, t('Help Pip land on Earth')),
-            door(SITES.crossroads + '/family.html#view-' + mode, '2+1 · ' + t('Family')),
+            door(marsPage('', large), t('Help Pip land on Earth')),
+            door(marsPage('family.html', large), '2+1 · ' + t('Family')),
             door(SITES.kids, t('Pip’s garden, for kids')), door(SITES.teens, t('Pip’s workshop, for teenagers')),
-            door(SITES.shop, t('Pip’s idea box')), door(SITES.crossroads + '/roadmap.html#view-' + mode, t('See Pip’s journey')),
+            door(SITES.shop, t('Pip’s idea box')), door(marsPage('roadmap.html', large), t('See Pip’s journey')),
           ])),
         // The community home, for adults only: the forum and the wiki, where the Charter lives.
         COMMUNITY_OPEN && me && isAdult(me) ? card(sketch('share'), '', t('The community'), t('The forum and the wiki, for adults: talk about the game, and read the Charter of the DAO.'),
@@ -2290,7 +2288,7 @@ const pages = {
   // to try, so it asks nothing and leaves the player alone.
   learn() {
     const { page, dispose } = practicePage({ calm, tip: (key) => t(handbookText(key)), create: () => go('new'), choose: choosePlayer,
-      hasPlayers: store.list().length > 0, adults: store.slow() ? 'seniors' : 'adults' });
+      hasPlayers: store.list().length > 0, larger: store.slow() });
     disposePage = dispose;
     return page;
   },
@@ -2317,7 +2315,7 @@ const pages = {
       ]));
     }
     const { page, dispose } = practicePage({ calm, tip: (key) => t(handbookText(key)), tryArea, create: () => go('new'), choose: choosePlayer,
-      hasPlayers: store.list().length > 0, adults: store.slow() ? 'seniors' : 'adults' });
+      hasPlayers: store.list().length > 0, larger: store.slow() });
     disposePage = () => { stopBoard(); dispose(); };
     page.append(freeQuestions().shelf);
     const at = practiceAt;
@@ -3420,7 +3418,7 @@ const pages = {
       const person = people[at];
       position.textContent = (at + 1) + ' / ' + total;
       [...counter.children].forEach((item, i) => item.classList.toggle('lit', i === at));
-      more.setAttribute('href', SITES.crossroads + '/hero-' + person.key + '.html#view-' + (store.slow() ? 'seniors' : 'adults'));
+      more.setAttribute('href', marsPage('hero-' + person.key + '.html', store.slow()));
       more.setAttribute('aria-label', person.name + ' · malign.io');
       const mark = el('span', { class: 'hero-mark', html: person.mark, 'aria-hidden': 'true' });
       sheet.replaceChildren(
@@ -3471,7 +3469,7 @@ const pages = {
       el('ol', { class: 'hero-list' }, rows),
       el('div', { class: 'heroes-links' }, [
         link(t('Credits'), '#credits'), el('span', { text: t('Reached: {n} of {m}', { n: reached, m: living.length }) }),
-        link(t('Pip’s music'), SITES.crossroads + '/music.html#view-' + (store.slow() ? 'seniors' : 'adults')),
+        link(t('Pip’s music'), marsPage('music.html', store.slow())),
       ]),
       el('small', { class: 'heroes-note', text: note + ' R.P.T.P 🙏❤️' }), reader,
     ], 'heroes');
@@ -4095,7 +4093,7 @@ function playShared() {
   const me = /** @type {Player} */ (store.current()), slow = store.slow();
   let placed = false; // the first bar goes up with the page itself
   const shared = sharedWorld({
-    view: slow ? 'seniors' : 'adults', t, calm, announce, you: SHARED_COLORS[teamOf(me) || 'blue'], color: colorOf(teamOf(me)),
+    view: 'adults', larger: slow, t, calm, announce, you: SHARED_COLORS[teamOf(me) || 'blue'], color: colorOf(teamOf(me)),
     state: sharedPlace?.player === me.id ? sharedPlace.state : null,
     onState: (state) => { sharedPlace = { player: me.id, state }; },
     onMatch: ({ small, big, foe, guess, run }) => {

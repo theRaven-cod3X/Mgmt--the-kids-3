@@ -6,7 +6,6 @@ export const AGES = [
   { key: 'kids', icon: '🌱', name: 'Kids', who: 'under 13' },
   { key: 'teens', icon: '🔧', name: 'Teens', who: '13 to 17' },
   { key: 'adults', icon: '🎮', name: 'Adults', who: '18 and over' },
-  { key: 'seniors', icon: '🫖', name: 'Seniors', who: 'bigger and slower' },
 ];
 
 /** @param {string} host @param {DOMTokenList} classes */
@@ -16,15 +15,19 @@ export function siteView(host, classes) {
   return classes.contains('kids') ? 'kids' : classes.contains('teens') ? 'teens' : '';
 }
 
+// Seniors were an age of their own until December 2026. Their old addresses open the same page for adults.
+/** @param {string | undefined} key */
+const ageNow = key => key === 'seniors' ? 'adults' : key || '';
+
 /** @param {string} native @param {string} page @param {string} hash */
 export function viewFor(native, page, hash) {
   if (native) return native;
   page = plainPath(page);
   const carried = /^#(?:landed(?:-\d+)?-|view-)(kids|teens|adults|seniors)$/.exec(hash);
-  if (carried) return carried[1];
+  if (carried) return ageNow(carried[1]);
   if (page === '/roadmap.html' && hash === '#kids-title') return 'kids';
-  if (page === '/map.html') return /^#(kids|teens|adults|seniors)$/.exec(hash)?.[1] || '';
-  if (page === '/' || page === '/index.html') return /^#(kids|teens|adults|seniors)(?:-\w+)?$/.exec(hash)?.[1] || '';
+  if (page === '/map.html') return ageNow(/^#(kids|teens|adults|seniors)$/.exec(hash)?.[1]);
+  if (page === '/' || page === '/index.html') return ageNow(/^#(kids|teens|adults|seniors)(?:-\w+)?$/.exec(hash)?.[1]);
   return '';
 }
 
@@ -48,23 +51,23 @@ export function marsTopic(hash) {
 /** @type {Record<string, Record<string, [string, string]>>} */
 export const MATCH = {
   community: { kids: ['https://malign.me/community.html', 'the garden community'], teens: ['https://malign.tech/community.html', 'the workshop community'],
-    adults: ['https://malign.io/#adults-community', 'the community through Mars'], seniors: ['https://malign.io/#seniors-community', 'the community through Mars'] },
+    adults: ['https://malign.io/#adults-community', 'the community through Mars'] },
   talk: { kids: ['https://malign.me/kids-talk.html', 'their talk corner'], teens: ['https://malign.tech/teens-talk.html', 'their talk corner'],
-    adults: ['https://malign.io/#adults-talk', 'the forum through Mars'], seniors: ['https://malign.io/#seniors-talk', 'the forum through Mars'] },
+    adults: ['https://malign.io/#adults-talk', 'the forum through Mars'] },
   shop: { kids: ['https://shop.malign.me', 'the kids’ idea box'], teens: ['https://shop.malign.tech', 'the teens’ idea box'],
-    adults: ['https://malign.io/#adults-shop', 'the grown-ups’ shop through Mars'], seniors: ['https://malign.io/#seniors-shop', 'the grown-ups’ shop through Mars'] },
+    adults: ['https://malign.io/#adults-shop', 'the grown-ups’ shop through Mars'] },
   books: { kids: ['https://malign.me/pip-books.html', 'Pip’s little books'], teens: ['https://malign.tech', 'Pip’s workshop'],
-    adults: ['https://malign.io/#adults-books', 'the books through Mars'], seniors: ['https://malign.io/#seniors-books', 'the books through Mars'] },
+    adults: ['https://malign.io/#adults-books', 'the books through Mars'] },
   guide: { kids: ['https://malign.io/map.html#kids', 'the garden map'], teens: ['https://malign.io/map.html#teens', 'the workshop map'],
-    adults: ['https://malign.io/#adults-guide', 'the guide through Mars'], seniors: ['https://malign.io/#seniors-guide', 'the guide through Mars'] },
+    adults: ['https://malign.io/#adults-guide', 'the guide through Mars'] },
   music: { kids: ['https://malign.io/music.html#view-kids', 'Pip’s music'], teens: ['https://malign.io/music.html#view-teens', 'Pip’s music'],
-    adults: ['https://malign.io/#adults-music', 'the patron of music through Mars'], seniors: ['https://malign.io/#seniors-music', 'the patron of music through Mars'] },
+    adults: ['https://malign.io/#adults-music', 'the patron of music through Mars'] },
   earth: { kids: ['https://malign.io/muse-gaia.html#view-kids', 'Gaia’s story'], teens: ['https://malign.io/muse-gaia.html#view-teens', 'Gaia’s story'],
-    adults: ['https://malign.io/#adults-earth', 'the patron of Earth through Mars'], seniors: ['https://malign.io/#seniors-earth', 'the patron of Earth through Mars'] },
+    adults: ['https://malign.io/#adults-earth', 'the patron of Earth through Mars'] },
   map: { kids: ['https://malign.io/map.html#kids', 'their island'], teens: ['https://malign.io/map.html#teens', 'their island'],
-    adults: ['https://malign.io/map.html#adults', 'their island'], seniors: ['https://malign.io/map.html#seniors', 'their island'] },
+    adults: ['https://malign.io/map.html#adults', 'their island'] },
   home: { kids: ['https://malign.me', 'Pip’s garden'], teens: ['https://malign.tech', 'Pip’s workshop'],
-    adults: ['https://malign.io/#adults', 'Mars for adults'], seniors: ['https://malign.io/#seniors', 'Mars for seniors'] },
+    adults: ['https://malign.io/#adults', 'Mars for adults'] },
 };
 
 /** Make the actual link carry the view, so Copy Link, a new tab and the keyboard all agree.
@@ -73,16 +76,22 @@ export const MATCH = {
 export function viewLink(href, view) {
   if (!Object.hasOwn(MATCH.home, view)) return href;
   const to = new URL(href);
-  if (view === 'seniors' && to.origin === 'https://malign.io' && to.pathname === '/' && /^#adults-(earth|music)$/.test(to.hash)) {
-    to.hash = to.hash.replace('adults', 'seniors');
-    return to.href;
-  }
   if (to.hash || to.protocol !== 'https:') return href;
   const young = view === 'kids' || view === 'teens';
   if (to.hostname === 'malign.shop' && to.pathname === '/') return MATCH.shop[view][0];
   if (to.hostname !== 'malign.io') return href;
   if (young && to.pathname === '/community.html') return MATCH.community[view][0];
   to.hash = to.pathname === '/' || to.pathname === '/map.html' ? view : `view-${view}`;
+  return to.href;
+}
+
+/** Bigger and slower is a setting of the game, not an age. The game's links carry it as ?slow=1, and the shared pages
+ * hand it on to each other and back to the game. The children's and teenagers' own sites never receive it.
+ * @param {string} href Absolute address */
+export function largerLink(href) {
+  const to = new URL(href);
+  if (!/^https:\/\/(?:malign\.io|(?:shop\.)?gameoflife\.digital)$/.test(to.origin)) return href;
+  to.searchParams.set('slow', '1');
   return to.href;
 }
 

@@ -1,6 +1,7 @@
 // Public copy only. None of the private vault, reader or training kit is an input.
 // Every site gets a fixed set of destinations before it is served. Never dispatch by URL fragments.
 /** @typedef {{key: string, host: string, name: string, home: string, view: string, stops: string[], welcome: {title: string, text: string, first: string}}} Site */
+// The folder and key 'seniors' are the large-print edition's old name; the server's addresses still use it.
 const grown = ['wallets', 'testnet', 'bridge', 'dao', 'review', 'community', 'pip', 'guide'];
 /** @type {Site[]} */
 export const sites = [
@@ -18,7 +19,7 @@ export const sites = [
     welcome: { title: 'What shall we make first?', text: 'Find an idea for something to draw, read or share together.', first: 'ideas' } },
   { key: 'adults', host: 'raven.gameoflife.digital', name: 'Game', home: 'https://gameoflife.digital/', view: 'adults', stops: grown,
     welcome: { title: 'How it all fits together', text: 'Explore how the game, its community and the DAO fit together.', first: 'guide' } },
-  { key: 'seniors', host: 'crypto.gameoflife.digital', name: 'Large print', home: 'https://gameoflife.digital/?slow=1', view: 'seniors', stops: grown,
+  { key: 'seniors', host: 'crypto.gameoflife.digital', name: 'Large print', home: 'https://gameoflife.digital/?slow=1', view: 'adults', stops: grown,
     welcome: { title: 'One stop at a time', text: 'Read the same guide in larger type, one stop at a time.', first: 'guide' } }
 ];
 
@@ -40,7 +41,7 @@ export function shelvesFor(site) {
 }
 
 /** @param {Site} site @param {string} page */
-export const mars = (site, page) => 'https://malign.io/' + page + '.html' + (site.view ? '#view-' + site.view : '');
+export const mars = (site, page) => 'https://malign.io/' + page + '.html' + (site.key === 'seniors' ? '?slow=1' : '') + (site.view ? '#view-' + site.view : '');
 /** @param {Site} site */
 export function otherMaps(site) {
   // A young visitor can always return to the shared, all-ages map.

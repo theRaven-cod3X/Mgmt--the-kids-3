@@ -2,7 +2,7 @@
 /** @type {ReadonlySet<string>} */
 export const APP_ORIGINS = new Set(['tauri://localhost', 'http://tauri.localhost', 'https://tauri.localhost']);
 
-// Adult web origins only. The senior entrance redirects to the accessible adult game.
+// Adult web origins only. The old seniors name redirects to the same game.
 /** @param {string | undefined} host */
 export function adultOrigin(host) {
   if (!host) return null;

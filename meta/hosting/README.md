@@ -17,7 +17,7 @@ everything else behind it on the same machine.
 | --- | --- | --- |
 | gameoflife.digital, www. | adults (18+): the game, the DAO | the Node game server (`server/server.js`) |
 | dao.gameoflife.digital | adults (18+) | Caddy redirects to gameoflife.digital/dao.html, preserving only `?slow=1` |
-| seniors.gameoflife.digital | seniors | forwards to gameoflife.digital/?slow=1 (Bigger and slower) |
+| seniors.gameoflife.digital | old name | forwards to gameoflife.digital |
 | shop.gameoflife.digital | adults | the adult bookshop (`shop-adults/catalogue.html`) |
 | forum.gameoflife.digital | adults | Discourse (Docker), sign-in through the game |
 | wiki.gameoflife.digital | adults | MediaWiki, sign-in through the game |
@@ -27,7 +27,7 @@ everything else behind it on the same machine.
 | malign.tech, www. | teenagers 13 to 17 | plain files (`playground/teens.html`) |
 | shop.malign.tech | teenagers | the idea box only (`playground/ideas.html`), no link to adults |
 | malign.shop, www. | the shop's door | an entrance for each age, with adult destinations through Mars |
-| kids. / teens. / adults. / seniors. on malign.io and malign.shop | short names | forward to that age's own site; no kid's or teen's name ever forwards to the adults' site |
+| kids. / teens. / adults. / seniors. on malign.io and malign.shop | short names | forward to that age's own site; the old `seniors.` names open the adults' sites; no kid's or teen's name ever forwards to the adults' site |
 | raven. on the five domains | Public project maps, roadmap and author | Three static pages per host and nine shared assets, no proxy |
 | crypto.gameoflife.digital | Adults, large-print edition of the map, roadmap and author | `raven/seniors/` and the same nine shared assets, no proxy |
 
@@ -43,7 +43,7 @@ Check `dao` in the `gameoflife.digital` zone separately. This adult-only shortcu
 
 For the public map, check `raven` in each of `malign.io`, `malign.me`, `malign.tech`,
 `malign.shop` and `gameoflife.digital`. Check `crypto` in `gameoflife.digital` for the
-large-print map. Keep the separate `seniors` game shortcut in place. Follow the
+large-print map. Keep the old `seniors` shortcuts in place. Follow the
 [Raven activation guide](../../deploy/HOSTINGER.md#raven-project-map-and-author).
 Caddy issues individual certificates. No DNS API credential is needed.
 

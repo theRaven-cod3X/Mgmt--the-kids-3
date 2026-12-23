@@ -259,7 +259,7 @@ test('the shop: a sticker for the postcard, still nothing to buy for kids, and o
 
 test('Mars’ map: no two stops of an island share a picture', () => {
   const islands = read('crossroads/map.html').split('<ol class="m-stops').slice(1).map((list) => [...list.split('</ol>')[0].matchAll(/<span class="(pl-thumb[^"]*)" data-place="(\w+)"/g)].map((m) => m[1] + ' ' + m[2])).filter((list) => list.length);
-  assert.equal(islands.length, 5);
+  assert.equal(islands.length, 4);
   for (const pictures of islands) assert.deepEqual([...new Set(pictures)], pictures);
 });
 

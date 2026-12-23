@@ -52,16 +52,16 @@ export function siteMenu(page, large = false, here = page + '.html') {
   const away = page === 'raven';
   const base = away ? 'https://gameoflife.digital/' : '';
   const query = large ? '?slow=1' : '';
-  const reading = large ? '?slow=1#seniors' : '';
+  const reading = large ? '?slow=1#larger' : '';
   const section = { forum: 'community', wiki: 'guide', guides: 'guide', office: 'wallets', dao: 'dao', community: 'community', books: 'guide', chamber: 'dao', tokenomics: 'dao', raven: '' }[page];
   const raven = large ? 'https://crypto.gameoflife.digital/' : 'https://raven.gameoflife.digital/';
   /** @param {string} name @param {string} [hash] */
   const at = (name, hash = '') => base + name + '.html' + query + hash;
   /** @param {string} id A section of the DAO page */
   const dao = id => page === 'dao' ? '#' + id : at('dao', '#' + id);
-  const view = large ? 'seniors' : 'adults';
+  const view = query + '#view-adults', place = query + '#adults';
   /** @param {string} file A page on Mars, in this reading view */
-  const mars = file => 'https://malign.io/' + file + '.html#view-' + view;
+  const mars = file => 'https://malign.io/' + file + '.html' + view;
   /** @type {Array<[keyof typeof paths, string, string]>} */
   const links = [
     ['games', 'Games', at('index', '#games')],
@@ -74,7 +74,7 @@ export function siteMenu(page, large = false, here = page + '.html') {
   const shelves = [
     { name: 'Play', links: [['Home', at('index', '#home')], ['Pip’s games', at('index', '#games')], ['Gallery', at('index', '#gallery')], ['Leaderboard', at('index', '#leaderboard')], ['How to play', at('index', '#howto')]] },
     { name: 'All of Pip’s games', links: GAMES.map(([id, name]) => [name, at('index', '#game-' + id), id]) },
-    { name: 'Discover', links: [['Mars', 'https://malign.io/#' + view], ['Map', 'https://malign.io/map.html#' + view], ['Family', mars('family')],
+    { name: 'Discover', links: [['Mars', 'https://malign.io/' + place], ['Map', 'https://malign.io/map.html' + place], ['Family', mars('family')],
       ['Books', at('books')], ['Bookshop', 'https://shop.gameoflife.digital/' + query], ['Book codes', at('codes')], ['Project guides', at('project-guides')]] },
     { name: 'Community', links: [['Community', at('community')], ['Forum', base + 'forum.html' + reading], ['Wiki', base + 'wiki.html' + reading],
       ['Unsung Heroes', mars('heroes')], ['The muses', mars('muses')], ['Support', at('support')]] },

@@ -15,7 +15,7 @@ This folder holds the business and product analysis of PIP THE BOT LLM and its s
 | [sites/malign-tech.md](sites/malign-tech.md) | Pip's workshop, for teenagers. |
 | [sites/malign-shop.md](sites/malign-shop.md) | Pip’s shop entrance, two youth idea boxes and the separate adult catalogue. |
 | [sites/community.md](sites/community.md) | The forum and the wiki, and the Community pages that lead to them. |
-| [sites/seniors.md](sites/seniors.md) | The Seniors audience, which has no site of its own yet. |
+| [sites/seniors.md](sites/seniors.md) | Record: the Seniors age, part of Adults since 23 December 2026. |
 | [analysis/SWOT.md](analysis/SWOT.md) | Strengths, weaknesses, opportunities and threats, for the whole and for each audience. |
 | [analysis/GAP.md](analysis/GAP.md) | Where we are against each milestone, by area, with owner and priority. |
 | [analysis/BUSINESS.md](analysis/BUSINESS.md) | Value, positioning, revenue and cost lines, launch plan, KPIs, risks, the legal map. |

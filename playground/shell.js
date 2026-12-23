@@ -9,7 +9,7 @@ import { leave } from './screens.js';
 import { saucer } from './pip-help.js';
 import { WORDS } from './site-words.js';
 import { FLAG_NAMES, addressIn, addressLanguage, carryLanguage, languageFlag, languageServed, plainPath } from './flags.js';
-import { AGES, MATCH, marsTopic, siteView, topicFor, viewFor, viewLink, returnStop, ravenMap, ravenFlight, destination, stopPicture, sameBook, GAME_PICTURES, LITTLE_GAMES } from './navigation.js';
+import { AGES, MATCH, marsTopic, siteView, topicFor, viewFor, viewLink, largerLink, returnStop, ravenMap, ravenFlight, destination, stopPicture, sameBook, GAME_PICTURES, LITTLE_GAMES } from './navigation.js';
 
 const FAMILY = 'https://malign.io/family.html';
 const MUSIC = 'https://malign.io/music.html';
@@ -29,7 +29,10 @@ const native = siteView(location.hostname, cls);
 const home = !!document.querySelector('.sky');
 // The separately served catalogue provides its own adult links. Preferences only adjust its layout.
 const bookshop = !native && cls.contains('bookshop');
-const shopView = bookshop ? (new URLSearchParams(location.search).get('slow') === '1' ? 'seniors' : 'adults') : '';
+const shopView = bookshop ? 'adults' : '';
+// Bigger and slower, the game's own setting, arrives as ?slow=1 on the shared pages and in the bookshop.
+const larger = !native && new URLSearchParams(location.search).get('slow') === '1';
+const sized = (/** @type {string} */ href) => larger ? largerLink(href) : href;
 const family = page === '/family.html';
 function currentStop() {
   if (home) return ['Pip on Mars', 'https://malign.io', '🪐'];
@@ -58,15 +61,15 @@ const drawing = (viewBox, inner, className) => { const box = document.createElem
 const ship = (/** @type {string} */ className) => drawing('-52 -42 104 78', saucer(), className);
 
 // ---------- who's flying? the age switch ----------
-// Four ages, the crossroads' four flight paths. Kids and teenagers have their own sites and go straight there. The
-// adults' and seniors' game is never linked from here: those two lead to Mars, where Pip waits on that flight path
-// and a grown-up taps it. On a kids' or a teenagers' page they wear a padlock and say so.
+// Three ages, the crossroads' three flight paths. Kids and teenagers have their own sites and go straight there. The
+// adults' game is never linked from here: that one leads to Mars, where Pip waits on that flight path
+// and a grown-up taps it. On a kids' or a teenagers' page it wears a padlock and says so.
 const pageTopic = topicFor(page, cls.contains('shop'));
-// Mars itself asks who is flying with its four flight cards, so the top bar shows only the answer there.
+// Mars itself asks who is flying with its three flight cards, so the top bar shows only the answer there.
 if (document.getElementById('sky') && !native) document.body.classList.add('vn-mars-home');
 const reading = family || cls.contains('journey') && pageTopic === 'home';
 let age = viewFor(native || shopView, page, location.hash);
-const calm = () => reduced.matches || age === 'seniors';
+const calm = () => reduced.matches || larger;
 const ages = el('nav', { class: 'vn-ages', 'aria-label': 'Who’s flying? Choose an age' }, [
   el('span', { class: 'vn-ages-ask', 'aria-hidden': 'true' }, ['Who’s flying?']),
   ...AGES.map((a) => el('a', { class: 'vn-age', 'data-age': a.key }, [
@@ -299,13 +302,13 @@ function placeBar(foot) {
 }
 // ---------- the view drawer ----------
 // The age switch again, at the bottom of every page, always in reach: a button that says whose view this is, and a
-// drawer with the four ages, each saying where it leads from here.
-const viewButton = el('button', { class: 'vn-view-open', type: 'button', 'data-tip': 'Change the age view', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'vn-view', title: 'Switch the view: kids, teens, adults or seniors' }, [
+// drawer with the three ages, each saying where it leads from here.
+const viewButton = el('button', { class: 'vn-view-open', type: 'button', 'data-tip': 'Change the age view', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'vn-view', title: 'Switch the view: kids, teens or adults' }, [
   symbol('M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21v-1a8 6 0 0 1 16 0v1z'), el('span', { class: 'vn-view-word' }, ['Age'])]);
 // The drawer is Lovable's design (its port file public/port/view-drawer.html, 16 Dec 2026): a sheet that rises from
 // the bottom over a dimmed page, a modal dialog (the page behind is inert, Tab stays inside, Escape, Close or a tap
-// outside closes it and the focus goes back to the button), four cards that each say where they lead, and on a kids'
-// or teens' page one line that says why two of them wear a padlock.
+// outside closes it and the focus goes back to the button), three cards that each say where they lead, and on a kids'
+// or teens' page one line that says why one of them wears a padlock.
 const why = el('p', { class: 'vn-view-why', id: 'vn-view-why' }, [el('span', { 'aria-hidden': 'true' }, ['🔒']), ' Grown-ups go through Mars first.']);
 const agePanel = el('div', { class: 'vn-age-panel' }, [
   el('ul', { class: 'vn-view-list tw:grid tw:grid-cols-2 tw:gap-3 tw:sm:gap-4' }, AGES.map((a) => el('li', {}, [
@@ -565,7 +568,7 @@ addEventListener('click', e => {
   const label = destination(to);
   const targetView = viewFor('', to.pathname, to.hash);
   if (sameBook(new URL(location.href), to)) return;
-  if (!label || calm() || targetView === 'seniors' || document.hidden || cls.contains('flying')) return;
+  if (!label || calm() || document.hidden || cls.contains('flying')) return;
   // Carry only a known display preference. Real anchors (including islands and a pending path on Mars) stay intact.
   if (!ravenFlight(to) && (!to.hash || /^#view-(kids|teens|adults|seniors)$/.test(to.hash))) {
     const view = /(^|\.)malign\.(me|tech)$/.test(to.hostname) ? '' : targetView || age;
@@ -611,7 +614,7 @@ function showView() {
   } else if (extraBooks && !extraBooks.parentElement) booksGroup?.append(extraBooks);
   if (extraTalk) {
     if (age) {
-      extraTalk.setAttribute('href', MATCH.talk[age][0]);
+      extraTalk.setAttribute('href', sized(MATCH.talk[age][0]));
       if (!extraTalk.parentElement) talkGroup?.append(extraTalk);
     } else {
       if (document.activeElement === extraTalk) drawer.querySelector('button')?.focus();
@@ -633,7 +636,7 @@ function showView() {
   for (const link of document.querySelectorAll('a[data-raven-map]')) {
     if (link instanceof HTMLAnchorElement) link.href = mapURL;
   }
-  cls.toggle('vn-larger', age === 'seniors');
+  cls.toggle('vn-larger', larger);
   const young = age === 'kids' || age === 'teens';
   if (age) hideGrown = young;
   else if (!location.hash) hideGrown = true;
@@ -649,14 +652,14 @@ function showView() {
   }
   /** @type {HTMLElement} */ (viewButton.querySelector('.vn-view-word')).textContent = now?.name || 'Age';
   for (const a of AGES) {
-    const mine = a.key === age && !(pageTopic === 'shop' && !native && !bookshop);
-    const resizeShop = bookshop && (a.key === 'adults' || a.key === 'seniors');
-    const locked = !why.hidden && (a.key === 'adults' || a.key === 'seniors');
-    const [href, to] = MATCH[topic][a.key];
-    const note = mine ? 'You are here' : resizeShop ? 'Keep browsing the books' : reading ? 'Stay on this page' : `To ${to}`;
+    const resizeShop = bookshop && larger && a.key === 'adults'; // the way back to the ordinary size
+    const mine = a.key === age && !resizeShop && !(pageTopic === 'shop' && !native && !bookshop);
+    const locked = !why.hidden && a.key === 'adults';
+    const [to, name] = MATCH[topic][a.key], href = sized(to);
+    const note = mine ? 'You are here' : resizeShop ? 'Keep browsing the books' : reading ? 'Stay on this page' : `To ${name}`;
     for (const container of [ages, drawer]) {
       const link = /** @type {HTMLAnchorElement} */ (container.querySelector(`[data-age="${a.key}"]`));
-      link.href = mine ? location.href : resizeShop ? (a.key === 'seniors' ? '/?slow=1' : '/') : reading ? `#view-${a.key}` : href;
+      link.href = mine ? location.href : resizeShop ? '/' : reading ? `#view-${a.key}` : href;
       if (mine) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
       if (locked) link.setAttribute('aria-describedby', 'vn-view-why'); else link.removeAttribute('aria-describedby');
       link.classList.toggle('locked', locked);
@@ -670,12 +673,12 @@ function showView() {
     }
   }
   for (const { a, href } of shared) {
-    const target = viewLink(href, age);
+    const target = sized(viewLink(href, age));
     if (target !== a.href) a.href = target;
   }
   // The first crumb and Back stay in sync after a change of view, refresh or browser history.
   if (!native && trail[0]?.[1] === 'https://malign.io') {
-    const [label, href] = returnStop(age);
+    const [label, to] = returnStop(age), href = sized(to);
     const first = document.querySelector('.vn-crumbs a');
     if (first instanceof HTMLAnchorElement) { first.href = href; first.textContent = label; }
     if (backButton && up === trail[0]) {

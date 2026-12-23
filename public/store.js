@@ -1,6 +1,6 @@
 // Player profiles live on this device only. Nothing in here is sent anywhere by this file.
 // Several people can share one device: nobody is signed in when the page opens.
-import { isAdult } from './gate.js';
+import { ageBand, isAdult } from './gate.js';
 import { checkPin } from './security.js';
 import { playerNumber, savedFriends } from './gallery-order.js';
 import { addressLanguage } from './flags.js';
@@ -199,7 +199,8 @@ function save() {
 if (refresh()) {
   let migrated = false;
   for (const p of profiles) {
-    const ageGroup = p.ageGroup === undefined ? p.answers?.ageGroup || null : p.ageGroup;
+    if (p.ageGroup && ageBand(p.ageGroup) !== p.ageGroup) { p.ageGroup = ageBand(p.ageGroup); migrated = true; } // a senior is an adult now
+    const ageGroup = p.ageGroup === undefined ? ageBand(p.answers?.ageGroup) : p.ageGroup;
     if (!isAdult({ gate: p.gate, ageGroup }) || (p.tag && p.ageGroup !== undefined)) continue;
     p.ageGroup = ageGroup; p.tag ||= randomId(); migrated = true;
   }

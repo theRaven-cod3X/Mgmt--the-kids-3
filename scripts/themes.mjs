@@ -257,7 +257,6 @@ body.vn-cream :is([href="#everyone"], #everyone) { --c: #8F5E00; }
 body.vn-cream :is([href="#kids"], #kids) { --c: #B5530F; }
 body.vn-cream :is([href="#teens"], #teens) { --c: #12795A; }
 body.vn-cream :is([href="#adults"], #adults) { --c: #8A2F5C; }
-body.vn-cream :is([href="#seniors"], #seniors) { --c: #6A4FB0; }
 body.vn-cream .m-pick [aria-current="true"] .m-label { color: #FFFFFF; }
 body.vn-cream .m-label { color: #35173F; }
 body.vn-cream :is(.path-place, .path .arrow) { color: color-mix(in srgb, var(--c) 40%, #35173F); }

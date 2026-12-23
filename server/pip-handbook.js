@@ -28,7 +28,7 @@ const words = text => text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{M}
 // These are search terms only. The answer always comes from the current handbook.
 /** @type {Record<string, string[]>} */
 const terms = {
-  'corner.slow': ['slower', 'bigger text', 'larger', 'senior', 'seniors', 'calm mode'],
+  'corner.slow': ['slower', 'bigger text', 'larger', 'calm mode'],
   'corner.music': ['volume', 'music', 'mute', 'sound'],
   'corner.theme': ['dark', 'theme', 'light mode'],
   'corner.ages': ['age', 'ages', 'kids', 'teens', 'garden', 'workshop'],

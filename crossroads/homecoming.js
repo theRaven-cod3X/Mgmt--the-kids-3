@@ -110,7 +110,7 @@ export function openDoors(doors, place, age, topic) {
   $('home-line').textContent='Where shall we go first?';
   main.href=doors.game;
   main.children[0].textContent=topic?place[0].toUpperCase()+place.slice(1):'Play the Game of Life';
-  main.children[1].textContent=topic || age==='adults' || age==='seniors'?'':place;
+  main.children[1].textContent=topic || age==='adults'?'':place;
   second.href=doors.second[1];
   second.children[0].textContent=doors.second[0];
   second.dataset.door=age==='kids'?'family':age==='teens'?'puzzles':'scores';

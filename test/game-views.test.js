@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { createServer } from '../server/server.js';
 import { waysFor } from '../public/pip-help.js';
-import { adultHelpLinks, seniorLink, youthDestination } from '../public/views.js';
+import { adultHelpLinks, largerLink, youthDestination } from '../public/views.js';
 import { behindDoor } from './support/age-door.js';
 
 const read = (file) => readFileSync(new URL('../public/' + file, import.meta.url), 'utf8');
@@ -41,23 +41,23 @@ test('adult help opens the shareable Love Pool in the current view and every you
 
 test('larger view links preserve the destination on both game hosts and never rewrite downloads', () => {
   for (const origin of ['https://gameoflife.digital', 'https://www.gameoflife.digital']) {
-    const link = (href) => seniorLink(new URL(href, origin), origin);
+    const link = (href) => largerLink(new URL(href, origin), origin);
     for (const path of ['/', '/community.html', '/support.html', '/dao.html', '/office.html', '/project-guides.html', '/books.html', '/patrons.html', '/patron-music.html']) {
       assert.equal(link(path + '#part'), origin + path + '?slow=1#part');
     }
     for (const path of ['/forum.html', '/wiki.html']) {
-      assert.equal(link(path), origin + path + '?slow=1#seniors');
+      assert.equal(link(path), origin + path + '?slow=1#larger');
       assert.equal(link(path + '#part'), origin + path + '?slow=1#part');
       const demo = read(path.slice(1));
-      assert.match(demo, /id="seniors"/);
+      assert.match(demo, /id="larger"/);
       assert.match(demo, /href="\.\/\?slow=1"/);
       assert.doesNotMatch(behindDoor(demo), /<script/);
     }
     for (const href of ['/dao/the-dao-book.pdf', '/api/chain', '/dao.html?slow=0#senate-law', '/office.html?slow=0', '/project-guides.html?slow=0#community', 'https://malign.me', 'https://malign.tech']) {
       assert.equal(link(href), new URL(href, origin).href);
     }
-    assert.equal(link('https://malign.io/music.html'), 'https://malign.io/music.html#view-seniors');
-    assert.equal(link('https://malign.io/map.html'), 'https://malign.io/map.html#seniors');
+    assert.equal(link('https://malign.io/music.html'), 'https://malign.io/music.html?slow=1#view-adults');
+    assert.equal(link('https://malign.io/map.html'), 'https://malign.io/map.html?slow=1#adults');
   }
   assert.match(read('sw.js'), /'views\.js'/);
 });
@@ -83,7 +83,7 @@ test('only forum and wiki select a larger script-free response with its own ETag
     assert.match(html, /<html lang="en" class="slow calm" data-theme="night">/);
     assert.doesNotMatch(behindDoor(html), /<script|sample-value/);
     assert.match(html, /href="\?slow=0" data-slow="0"/);
-    assert.match(html, /href="\?slow=1#seniors" data-slow="1"/);
+    assert.match(html, /href="\?slow=1#larger" data-slow="1"/);
     if (file === 'forum.html') {
       assert.match(html, /id="room-games"[\s\S]*?href="index\.html\?slow=1#games"[\s\S]*?href="index\.html\?slow=1#gallery"/);
     }
@@ -112,10 +112,10 @@ test('links inside a larger demo keep their topic, room and reading mode without
     for (const [index, href] of regular.entries()) {
       let expected = href;
       if (href === './' || /^(?:books|community|dao|chamber|office|codes|support|project-guides|patrons|patron-[a-z]+|senate|senator-[a-z]+)\.html$/.test(href)) expected += '?slow=1';
-      if (/^(forum|wiki)\.html$/.test(href)) expected += '?slow=1#seniors';
+      if (/^(forum|wiki)\.html$/.test(href)) expected += '?slow=1#larger';
       if (/^(?:forum\.html#room-|wiki\.html#field-|dao\.html#senate-)/.test(href) || ['forum.html#rooms', 'wiki.html#seats', 'community.html#proposal', 'dao.html#wallet', 'dao.html#overview', 'dao.html#treasury'].includes(href) || href.startsWith('index.html#')) expected = href.replace('#', '?slow=1#');
-      if (href === 'https://malign.io/map.html') expected += '#seniors';
-      if (/^https:\/\/malign\.io\/(?:heroes|hero-[a-z]+|muse-[a-z]+|music|roadmap)\.html$/.test(href)) expected += '#view-seniors';
+      if (href === 'https://malign.io/map.html') expected += '?slow=1#adults';
+      if (/^https:\/\/malign\.io\/(?:heroes|hero-[a-z]+|muse-[a-z]+|music|roadmap)\.html$/.test(href)) expected += '?slow=1#view-adults';
       assert.equal(large[index], expected, file + ' → ' + href);
     }
     assert.ok(large.includes('patron-law.html?slow=1'));

@@ -2,7 +2,8 @@
 // same way on a shared device, including a return from a handoff.
 import { el } from './elements.js';
 import { t } from './speak.js';
-import { AI_NAME, SITES } from './config.js';
+import { AI_NAME } from './config.js';
+import { marsPage } from './views.js';
 import { PIP_NAME } from './duel.js';
 import { sketch } from './scenes.js';
 import { handbookText } from './handbook.js';
@@ -80,7 +81,7 @@ export function homePanel(actions) {
     ]),
     group('home-learn', t('Learn'), [
       link('#learn', 'film', t('How to play')),
-      el('a', { class: 'how', href: SITES.crossroads + '/music.html#view-' + (large ? 'seniors' : 'adults'), rel: 'noreferrer' }, [mark(icon('note')), t('Music')]),
+      el('a', { class: 'how', href: marsPage('music.html', large), rel: 'noreferrer' }, [mark(icon('note')), t('Music')]),
       link('#credits', 'film', t('Credits')),
       link('#friends', 'heart', t('Unsung Heroes')),
       road,

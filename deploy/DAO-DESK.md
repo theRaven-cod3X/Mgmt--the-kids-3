@@ -39,4 +39,4 @@ node scripts/untranslated.mjs
 node scripts/check-chamber.cjs
 ```
 
-Before release verify the actual browser extensions, the approved Firebase provider and canonical domain, the senior redirects, youth host rejection, network failures, logout and accessibility with a screen reader. Verify backup restoration, the approved book migration and the signed DAO release gate against the exact release commit. Keep production unchanged until those checks pass.
+Before release verify the actual browser extensions, the approved Firebase provider and canonical domain, the old `seniors.` redirects, youth host rejection, network failures, logout and accessibility with a screen reader. Verify backup restoration, the approved book migration and the signed DAO release gate against the exact release commit. Keep production unchanged until those checks pass.

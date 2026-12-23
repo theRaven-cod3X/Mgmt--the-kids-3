@@ -2,7 +2,8 @@
 // This reader accepts navigation callbacks. It never writes history itself.
 import { el } from './elements.js';
 import { BOOK } from './book.js';
-import { MILESTONE, SITES } from './config.js';
+import { MILESTONE } from './config.js';
+import { marsPage } from './views.js';
 import { plain, t } from './speak.js';
 import { icon, roadmapLink } from './stage.js';
 
@@ -19,7 +20,7 @@ function chapterBody(page, large) {
       ]),
     ]));
     stops.push(el('li', { class: 'road-journey' }, [roadmapLink(), el('a', {
-      href: SITES.crossroads + '/roadmap.html#view-' + (large ? 'seniors' : 'adults'), rel: 'noreferrer',
+      href: marsPage('roadmap.html', large), rel: 'noreferrer',
       text: plain('Pip’s journey: the twelve stations of the roadmap, one for each animal of the zodiac'),
     })]));
     return el('ol', { class: 'road' }, stops);

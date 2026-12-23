@@ -2,7 +2,7 @@
 // every one of Pip's games. Inside a question or a round the bar's own arrows take its place (styles: dock.css).
 import { leave } from './screens.js';
 import { t } from './speak.js';
-import { SITES } from './config.js';
+import { marsPage } from './views.js';
 import { allGames, gameBadge, openSceneGame } from './scene-games.js';
 import { arcadeRules, isArcade } from './scene-arcade.js';
 import { gameRules } from './practice-page.js';
@@ -31,9 +31,9 @@ function part(tag, cls, text) {
 /**
  * Draws the bottom menu into its bar.
  * @param {HTMLElement} dock
- * @param {{ route: string, playRoute: string, openMenu: (event: Event) => void, tip: (key: string) => string, adults: string, seat?: () => GameSeat }} o
+ * @param {{ route: string, playRoute: string, openMenu: (event: Event) => void, tip: (key: string) => string, larger: boolean, seat?: () => GameSeat }} o
  */
-export function drawDock(dock, { route, playRoute, openMenu, tip, adults, seat }) {
+export function drawDock(dock, { route, playRoute, openMenu, tip, larger, seat }) {
   dock.setAttribute('aria-label', t('Quick menu'));
   /** @param {keyof typeof ICONS} name @param {string} label @param {string} key */
   const face = (name, label, key) => {
@@ -61,7 +61,7 @@ export function drawDock(dock, { route, playRoute, openMenu, tip, adults, seat }
     b.append(face(name, label, name));
     return b;
   };
-  const games = action('games', t('Games'), () => openGamesSheet({ tip, playRoute, adults, seat, opener: games }));
+  const games = action('games', t('Games'), () => openGamesSheet({ tip, playRoute, larger, seat, opener: games }));
   games.setAttribute('aria-haspopup', 'dialog');
   if (route === 'games') games.setAttribute('aria-current', 'page');
   const menu = action('menu', t('Menu'), openMenu);
@@ -78,9 +78,9 @@ export function drawDock(dock, { route, playRoute, openMenu, tip, adults, seat }
 
 /**
  * Every game in one sheet that rises from the bottom. Esc, the back gesture or a tap outside closes it.
- * @param {{ tip: (key: string) => string, playRoute: string, adults: string, seat?: () => GameSeat, opener?: HTMLElement }} o
+ * @param {{ tip: (key: string) => string, playRoute: string, larger: boolean, seat?: () => GameSeat, opener?: HTMLElement }} o
  */
-export function openGamesSheet({ tip, playRoute, adults, seat, opener }) {
+export function openGamesSheet({ tip, playRoute, larger, seat, opener }) {
   const scoring = seat?.(); // whoever is playing now: their best scores, and where a new one goes
   document.querySelector('dialog.games-sheet')?.remove();
   const sheet = /** @type {HTMLDialogElement} */ (part('dialog', 'games-sheet'));
@@ -141,7 +141,7 @@ export function openGamesSheet({ tip, playRoute, adults, seat, opener }) {
     target.dataset.tip = t('Play game {n}', { n: game.n }); // a player's score is kept, so not the visitor's "Nothing is saved"
   }
   const earth = part('span', 'scene-badge gs-emoji', '🌍');
-  row(earth, t('Help Pip land on Earth'), t('Fly with Pip to Earth and answer his last questions on the way.'), 'practice.land', SITES.crossroads + '/#' + adults, true);
+  row(earth, t('Help Pip land on Earth'), t('Fly with Pip to Earth and answer his last questions on the way.'), 'practice.land', marsPage('', larger), true);
   const stations = part('span', 'scene-badge gs-emoji', '🐀');
   row(stations, t('Pip’s twelve stations'), t('The sticker book: worlds you make earn the stickers.'), 'dock.stations', '#stations');
   const inner = part('div', 'gs-inner');
