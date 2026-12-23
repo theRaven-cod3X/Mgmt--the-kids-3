@@ -46,8 +46,9 @@ test('the age gate decides by birth year and asks only in the borderline year', 
   assert.equal(ageGroupFor(2008, today), '18-24'); // the gate lets in adults only, so the youngest group starts at 18
   assert.equal(ageGroupFor(2007, today), '18-24');
   assert.equal(ageGroupFor(1990, today), '25-44');
-  assert.equal(ageGroupFor(1975, today), '45+');
-  assert.equal(ageGroupFor(1950, today), '45+'); // no group of their own for seniors
+  // An older release must know these names. What is shown and sent is one group: no group of their own for seniors.
+  assert.equal(ageGroupFor(1975, today), '45-64');
+  assert.equal(ageGroupFor(1950, today), '65+');
   assert.deepEqual(['45-64', '65+', '45+', '25-44', null, undefined].map(ageBand), ['45+', '45+', '45+', '25-44', null, null]);
 });
 

@@ -675,15 +675,15 @@ body.rv.rv .cover { box-shadow: 0 5px 0 var(--rv-shade); }
 .section-head p { color: var(--rv-muted); }
 .activity-icon { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 18px; background: var(--rv-well); color: var(--tone); }
 .activity-icon .rv-i { width: 28px; height: 28px; }
-.activity-cards { --tone: var(--rv-mint); list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.activity-cards > :nth-child(2) { --tone: var(--rv-blue); } .activity-cards > :nth-child(3) { --tone: var(--rv-gold); } .activity-cards > :nth-child(4) { --tone: var(--rv-violet); }
+.activity-cards { --tone: var(--rv-mint); list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.activity-cards > :nth-child(2) { --tone: var(--rv-blue); } .activity-cards > :nth-child(3) { --tone: var(--rv-gold); }
 .shop .activity-card { display: flex; flex-direction: column; align-items: stretch; gap: 0; height: 100%; padding: 22px 20px 18px; border: 1px solid var(--rv-line); border-radius: 24px; background: var(--rv-card); box-shadow: inset 0 1px var(--rv-rim); color: var(--rv-paper); }
 .shop .activity-card::after { content: none; }
 .shop .activity-card:hover { border-color: var(--tone); background: var(--rv-raise); }
 .shop .activity-card b { margin: 16px 0 6px; font: 850 1.5rem/1.12 var(--rv-title); font-synthesis: var(--rv-title-thick); letter-spacing: 0; }
 .shop .activity-card small { font-size: 1rem; font-weight: 500; line-height: 1.45; color: var(--rv-muted); }
 .activity-who { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 18px; color: var(--tone); font-weight: 800; }
-@media (max-width: 1000px) { .activity-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1000px) { .activity-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .activity-cards > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
 @media (max-width: 760px) {
   .shop-front { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 8px; padding-top: 10px; }
   .shop-hello .shop-lead { font-size: 1.04rem; }

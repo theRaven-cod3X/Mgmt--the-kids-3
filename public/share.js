@@ -1,7 +1,7 @@
 // A result is private until this player reviews it and presses Share. Keep both the
 // consent and the in-flight request out of the stored game and out of the next round.
 import { leave } from './screens.js';
-import { reusableSession } from './gate.js';
+import { ageBand, reusableSession } from './gate.js';
 import { handleFor } from './handle.js';
 import { VALUES } from './config.js';
 import { t } from './speak.js';
@@ -26,7 +26,7 @@ export function publicIdentity(player) {
  * @param {Player} player @param {GameRecord} game @param {string} language */
 export function review(player, game, language) {
   const { nickname, handle } = publicIdentity(player);
-  const answers = player.shareValue === true && player.value && VALUES.includes(player.value) ? { value: player.value, ageGroup: player.ageGroup } : undefined;
+  const answers = player.shareValue === true && player.value && VALUES.includes(player.value) ? { value: player.value, ageGroup: ageBand(player.ageGroup) } : undefined;
   const wallet = player.dao?.address && player.dao.address === player.wallet ? player.dao.address : undefined;
   const body = {
     small: game.small, big: game.big, guess: game.guess, language,

@@ -232,7 +232,7 @@ body[data-place] .views-age:focus-visible { outline: 3px solid currentColor; out
   body[data-place] .views-panel h2 { min-height: 48px; padding-inline-end: 9.5rem; }
   body[data-place] .views-panel ul { flex: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; }
   body[data-place] .views-panel .views-age { box-sizing: border-box; align-content: center; justify-items: center; text-align: center; background: var(--pl-raise); }
-  body[data-place] .views-panel :is(.views-age[aria-current="page"], .views-age[data-slow="0"]) { background: var(--v-gold); }
+  body[data-place] .views-panel .views-age[aria-current="page"] { background: var(--v-gold); }
   .views-panel .views-age > span:first-child { font-size: clamp(40px, 9dvh, 72px); }
   body[data-place] .views[open] > summary:is(summary, #ages) { position: fixed; z-index: 61; top: max(14px, env(safe-area-inset-top)); inset-inline-end: max(14px, env(safe-area-inset-right)); bottom: auto; }
   .views-close { position: absolute; top: max(14px, env(safe-area-inset-top)); inset-inline-end: 14px; display: grid; place-items: center; width: 52px; height: 48px; border: 0; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); font: 800 1.1rem/1 Nunito, system-ui, sans-serif; cursor: pointer; }
