@@ -1,9 +1,10 @@
 // Carries the game's existing translations into the new build.
 // For every sentence in src/locales/<language>.po that has no translation yet, this looks the same
 // English sentence up in public/i18n.js and writes its translation in. Nothing already translated is
-// touched. Run it after `npm run words`; with --check it changes nothing and fails if work is left.
+// touched. The four animal languages have no list: the game's own speak.js turns English into their
+// talk, and that is what is written for them. Run it after `npm run words`; with --check it changes nothing and fails if work is left.
 import { readFile, readdir, writeFile } from 'node:fs/promises';
-import { wordsOf } from '../../../public/i18n.js';
+import { isAnimal, setLanguage, t, wordsOf } from '../../../public/i18n.js';
 
 const dir = new URL('../src/locales/', import.meta.url);
 const check = process.argv.includes('--check');
@@ -21,11 +22,25 @@ const numbered = (/** @type {string} */ sentence) => {
 
 const quote = (/** @type {string} */ text) => JSON.stringify(text);
 
+// wuchale writes a file for a new language only when a new sentence arrives. Start it from the
+// English one, with nothing translated yet.
+const { locales } = await import('../src/locales/data.js');
+const english = await readFile(new URL('en.po', dir), 'utf8');
+for (const code of locales) {
+	const path = new URL(code + '.po', dir);
+	if (check || (await readFile(path, 'utf8').catch(() => null)) !== null) continue;
+	const [header, ...sentences] = english.split('\n\n');
+	const empty = sentences.map((entry) => entry.replace(/^msgstr ".*"$/m, 'msgstr ""'));
+	await writeFile(path, [header.replace('"Language: en\\n"', `"Language: ${code}\\n"`), ...empty].join('\n\n'));
+}
+
 let carried = 0;
 let waiting = 0;
 for (const file of (await readdir(dir)).filter((name) => name.endsWith('.po')).sort()) {
 	const code = file.slice(0, -3);
-	const words = wordsOf(code) ?? {};
+	const animal = isAnimal(code);
+	// Animals speak from the English sentences; any full language lists them all.
+	const words = wordsOf(animal ? 'de' : code) ?? {};
 	// The same sentence, as wuchale writes it, and how its blanks were named.
 	const known = new Map(
 		Object.keys(words).map((english) => {
@@ -44,7 +59,8 @@ for (const file of (await readdir(dir)).filter((name) => name.endsWith('.po')).s
 			console.log(`${code}: no translation yet for ${id}`);
 			return whole;
 		}
-		const translated = words[match.english].replace(/\{(\w+)\}/g, (blank, name) =>
+		const spoken = animal ? (setLanguage(code), t(match.english, Object.fromEntries(match.names.map((name) => [name, '{' + name + '}'])))) : words[match.english];
+		const translated = spoken.replace(/\{(\w+)\}/g, (blank, name) =>
 			match.names.includes(name) ? '{' + match.names.indexOf(name) + '}' : blank
 		);
 		carried += 1;

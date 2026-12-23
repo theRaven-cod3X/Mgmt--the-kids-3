@@ -32,10 +32,17 @@ Write the words in English straight in the component. `npm run words` puts each 
 from `public/i18n.js`, in all languages; what it reports as waiting is translated by hand in the
 `.po` files. Nothing is sent to a translation service (`ai: null` in `wuchale.config.js`).
 
-The build speaks the game's 35 languages. Their names and the right-to-left ones (Arabic, Hebrew,
-Persian, Urdu) come from `LANGUAGES` and `RTL_LANGUAGES` in `public/config.js`. To add a language: add
-it there and to `locales` in `wuchale.config.js`, then run the two commands. The four animal
-languages are not in the new build yet.
+The build speaks all 39 languages of the game. Their names and the right-to-left ones (Arabic,
+Hebrew, Persian, Urdu) come from `LANGUAGES` and `RTL_LANGUAGES` in `public/config.js`. To add a
+language: add it there and to `locales` in `wuchale.config.js`, then run the two commands.
+
+The four animal languages (Meow, Woof, Hiss, Squeak) are English that the game's own `speak.js`
+turns into animal talk; `npm run words:carry` writes their files the same way. Their pages say
+`lang="en"`. wuchale's own reports call `cat` Catalan, which changes nothing a visitor sees.
+
+A page's loading code may run before the page is opened, so it must never be the only thing that
+sets the language: `src/lib/i18n/speak.ts` keeps the screen and its language together, and links
+between languages do not fetch ahead.
 
 ## Layout
 
@@ -55,7 +62,7 @@ apps/web/scripts/    carry-words.mjs, behind `npm run words:carry`
 Each step is its own draft and can be done without the others, except where it says so.
 
 1. **Done:** the build itself, with one proof page.
-2. **Done:** all 35 languages, and `npm run words:carry`, which brings a sentence's translations over
+2. **Done:** all 39 languages, and `npm run words:carry`, which brings a sentence's translations over
    from `public/i18n.js` the moment a screen here says it. The words of the plain pages in
    `scripts/page-words/` come over with their pages in step 5.
 3. **`packages/core`:** the code both sides share (`life.js`, `traits.js`, `config.js`, `bech32.js`
