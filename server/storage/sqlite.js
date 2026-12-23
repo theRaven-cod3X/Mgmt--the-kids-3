@@ -205,11 +205,16 @@ export function createSqliteStore({ dbPath }) {
     db.prepare('UPDATE mosaics SET proof = ? WHERE id = ?').run(proof, r.id);
     db.prepare('INSERT OR IGNORE INTO ledger (id, day, proof) VALUES (?, ?, ?)').run(r.id, r.created_at.slice(0, 10), proof);
   }
+  } }, { title: 'the gender and country answers, no longer asked, are erased and their columns removed', run: () => {
+    // The owner's decision of 23 Dec 2026. Nothing read or wrote these columns any more. secure_delete is on, so the
+    // old answers are overwritten in the file, not only unlinked.
+    const have = db.prepare('PRAGMA table_info(mosaics)').all().map((c) => c.name);
+    for (const name of ['gender', 'country']) if (have.includes(name)) db.exec(`ALTER TABLE mosaics DROP COLUMN ${name}`);
   } }]);
 
-  const insert = db.prepare(`INSERT INTO mosaics (id, small, big, guess, alive, right, generations, levels, age_group, gender, country, wallet, delete_hash, created_at,
+  const insert = db.prepare(`INSERT INTO mosaics (id, small, big, guess, alive, right, generations, levels, age_group, wallet, delete_hash, created_at,
     player_tag, value, is_crypto, is_public, public_name, proof, parent_id, level, size, team, user_id, end_state, world_facts, profile_version)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
   /** @type {(kinds?: string[]) => string} */
   const kindFilter = (kinds = []) => {
     const parts = [kinds.includes('crypto') ? 'is_crypto = 1' : null, kinds.includes('public') ? 'is_public = 1' : null].filter(Boolean);
@@ -333,9 +338,9 @@ export function createSqliteStore({ dbPath }) {
         if (!owner) throw new Error('The sharing account is unavailable.');
         // The leaderboard and survey totals are computed from these rows. Leave the ledger intact.
         const changed = db.prepare(`UPDATE mosaics SET public_name = NULL, is_public = 0, age_group = NULL,
-            gender = NULL, country = NULL, value = NULL, wallet = NULL, is_crypto = 0
+            value = NULL, wallet = NULL, is_crypto = 0
           WHERE player_tag = ? AND (public_name IS NOT NULL OR is_public <> 0 OR age_group IS NOT NULL
-            OR gender IS NOT NULL OR country IS NOT NULL OR value IS NOT NULL OR wallet IS NOT NULL OR is_crypto <> 0)`).run(tag);
+            OR value IS NOT NULL OR wallet IS NOT NULL OR is_crypto <> 0)`).run(tag);
         if (owner.gamingTotals?.linkedGames) db.prepare('UPDATE accounts SET gaming_profile = ? WHERE id = ?')
           .run(JSON.stringify({ ...owner.gamingTotals, linkedGames: 0 }), accountId);
         return Number(changed.changes);

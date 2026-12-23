@@ -11,7 +11,7 @@ import { publicKeyFor, addressOf, personalHash, signHash } from '../server/eth.j
 import { createOffice } from '../server/office.js';
 import { createServer } from '../server/server.js';
 import { createSqliteStore } from '../server/storage/sqlite.js';
-import { lineageWeight, loadBookPasses, newPass, passHash, plainPass, RECORD_FORMAT, recordOf } from '../server/book-nfts.js';
+import { lineageWeight, loadBookPasses, METADATA_FORMAT, newPass, NUMBERS_FORMAT, passHash, plainPass, RECORD_FORMAT, recordOf } from '../server/book-nfts.js';
 import { BOOKS, CURRENT_BOOKS, editionContent } from '../public/config.js';
 import { BOOK_WORDS } from '../public/book-words.js';
 import { createBookShelf, PIP_BOOKS, PIP_PUZZLE, readerAnswer } from '../server/book-shelf.js';
@@ -212,7 +212,10 @@ test('branches raise the lineage weight of what they grew from, the original mos
     assert.equal((await t.call('GET', `/books/nft/${B.token}`)).body.weight, 2);
     assert.equal(lineageWeight([]), 1);
     const meta = (await t.call('GET', `/books/nft/${A}/metadata`)).body;
-    assert.equal(meta.attributes.find((/** @type {{ trait_type: string }} */ x) => x.trait_type === 'Lineage weight').value, 3.5);
+    assert.ok(!meta.attributes.some((/** @type {{ trait_type: string }} */ x) => /weight|branches|descendants/i.test(x.trait_type)), 'the fixed data holds no number that changes');
+    assert.equal(meta.numbers, `https://gameoflife.digital/api/books/nft/${A}/numbers`);
+    const numbers = (await t.call('GET', `/books/nft/${A}/numbers`)).body;
+    assert.deepEqual([numbers.branches, numbers.descendants, numbers.weight, numbers.status], [2, 3, 3.5, 'waiting']);
     assert.equal(meta.image, `https://gameoflife.digital/api/books/nft/${A}/plate.svg`);
   } finally { await t.close(); }
 });
@@ -723,5 +726,67 @@ test('the first Tayo edition keeps its original bookplate alongside the numbered
     assert.equal(record.title, 'Tayo’s book');
     assert.equal(record.content, null);
     assert.equal(record.edition, '1');
+  } finally { await t.close(); }
+});
+
+test('an NFT\'s description and picture are fixed: branches, a changed catalogue and a restart leave every byte as it was', async () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'fixed-nft-'));
+  const office = createOffice({ dbPath: path.join(dir, 'office.db') });
+  const t = await bookServer({ office });
+  let token = '', metaText = '', plateText = '';
+  const sha = (/** @type {string} */ text) => createHash('sha256').update(text, 'utf8').digest('hex');
+  const w = ethWallet();
+  try {
+    const nft = (await t.generate(w)).body.nft;
+    const meta = await t.call('GET', `/books/nft/${nft.token}/metadata`), plate = await t.call('GET', `/books/nft/${nft.token}/plate.svg`);
+    [token, metaText, plateText] = [nft.token, meta.text, plate.text];
+    assert.equal(meta.body.format, METADATA_FORMAT);
+    assert.match(meta.type, /^application\/json/);
+    // The fingerprints: the record names both, the metadata names its picture's, and both match the bytes served.
+    assert.equal(nft.fixed.metadataSha256, sha(meta.text));
+    assert.equal(nft.fixed.imageSha256, sha(plate.text));
+    assert.equal(meta.body.image_sha256, sha(plate.text));
+    assert.equal(office.mints.list()[0].metadataSha256, sha(meta.text), 'the back office list, which the mint plan reads, names it too');
+    assert.doesNotMatch(plate.text, /weight|branch(es)? *</i, 'the picture shows no number that changes');
+    // The line grows and the NFT is minted: the numbers move, the fixed data does not.
+    const before = (await t.call('GET', `/books/nft/${nft.token}/numbers`)).body;
+    await t.generate(ethWallet(), { parent: nft.token });
+    assert.ok(office.mints.mintedToken(nft.token, 'b'.repeat(64)));
+    const after = (await t.call('GET', `/books/nft/${nft.token}/numbers`)).body;
+    assert.equal(after.format, NUMBERS_FORMAT);
+    assert.deepEqual([before.branches, before.weight, before.status], [0, 1, 'waiting']);
+    assert.deepEqual([after.branches, after.weight, after.status, after.chain.tx], [1, 2, 'minted', 'b'.repeat(64)]);
+    assert.equal((await t.call('GET', `/books/nft/${nft.token}/metadata`)).text, meta.text);
+    assert.equal((await t.call('GET', `/books/nft/${nft.token}/plate.svg`)).text, plate.text);
+    // Nothing fixed or changing names the wallet.
+    for (const part of ['metadata', 'plate.svg', 'numbers']) {
+      assert.ok(!(await t.call('GET', `/books/nft/${nft.token}/${part}`)).text.toLowerCase().includes(w.address.toLowerCase().slice(2)), part + ' names no wallet');
+    }
+    // What is kept is served, not worked out again: a second fix is ignored, and a new server on the same office
+    // (a restart, or a later release that words or draws things differently) answers the same bytes.
+    const kept = office.mints.fixed(nft.token);
+    assert.deepEqual(office.mints.fix(nft.token, { metadata: '{}', image: '<svg/>', metadataSha256: '0'.repeat(64), imageSha256: '0'.repeat(64) }), kept);
+    assert.equal(office.mints.fix('f'.repeat(32), { metadata: '{}', image: '', metadataSha256: '', imageSha256: '' }), null, 'nothing is kept for an NFT that does not exist');
+  } finally { await t.close(); }
+  const again = await bookServer({ office: createOffice({ dbPath: path.join(dir, 'office.db') }) });
+  try {
+    assert.equal((await again.call('GET', `/books/nft/${token}/metadata`)).text, metaText);
+    assert.equal((await again.call('GET', `/books/nft/${token}/plate.svg`)).text, plateText);
+  } finally { await again.close(); rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('an NFT generated before its data was fixed gets it when the server starts, and a request that expires takes its data with it', async () => {
+  const office = createOffice({ dbPath: ':memory:' });
+  const old = office.mints.generate({ book: 'pip-omega', edition: '1', address: ethWallet().address.toLowerCase(), kind: 'eth', parent: null, pass: { hash: passHash(newPass()), uses: 1 } });
+  assert.ok('mint' in old);
+  assert.equal(office.mints.fixed(old.mint.token), null);
+  assert.equal(office.mints.list()[0].metadataSha256, null);
+  const t = await bookServer({ office });
+  try {
+    const kept = office.mints.fixed(old.mint.token);
+    assert.match(kept?.metadataSha256 || '', /^[0-9a-f]{64}$/);
+    assert.equal(office.mints.list()[0].metadataSha256, kept?.metadataSha256);
+    assert.equal(office.mints.prune('2999-01-01T00:00:00.000Z'), 1);
+    assert.equal(office.mints.fixed(old.mint.token), null);
   } finally { await t.close(); }
 });

@@ -48,6 +48,10 @@ import { qrSvg } from '../public/qr.js';
 /** @typedef {{ edition: string, date: string, file: string, sha256: string, pages: number }} BookEdition */
 
 export const RECORD_FORMAT = 'violent-night-book-nft/v1';
+export const METADATA_FORMAT = 'violent-night-book-nft-metadata/v2';
+export const NUMBERS_FORMAT = 'violent-night-book-nft-numbers/v1';
+/** @param {string} text */
+export const sha256Hex = (text) => createHash('sha256').update(text, 'utf8').digest('hex');
 export const TOKEN = /^[0-9a-f]{32}$/;
 const CHALLENGE_MS = 5 * 60_000;
 const PASS_LETTERS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // the tags' 32 signs: no I, L, O or U
@@ -104,8 +108,8 @@ export function loadBookPasses(file) {
 /**
  * The lineage weight: 1 for the NFT itself, plus 1 for each direct branch, ½ for each branch of a branch, ¼ for the
  * next generation, and so on. Everything that grows from a book adds to it, the nearest most, so the first minted NFT
- * of a line carries the most. A number in the NFT's attributes, worked out again on every read: never stored, never
- * money, and nothing on the chain depends on it.
+ * of a line carries the most. Worked out again on every read and served at the NFT's numbers address, apart from its
+ * fixed metadata: never stored, never money, and nothing on the chain depends on it.
  * @param {{ depth: number }[]} below
  */
 export const lineageWeight = (below) => Math.round((1 + below.reduce((sum, b) => sum + 2 ** (1 - b.depth), 0)) * 1000) / 1000;
@@ -118,7 +122,8 @@ const xml = (text) => text.replace(/[&<>"']/g, (c) => /** @type {Record<string, 
 
 /**
  * The bookplate: the NFT's picture, with its title, edition, line and the QR code to its page. Built from the record
- * only, so it holds no address.
+ * only, so it holds no address, and only from what never changes: the numbers that grow (branches, weight) are on
+ * the NFT's page and at its numbers address, not in the picture.
  * @param {ReturnType<typeof recordOf>} r @param {string} site
  */
 export function plateSvg(r, site) {
@@ -128,7 +133,6 @@ export function plateSvg(r, site) {
     + '<rect width="600" height="600" fill="#FFF8EC"/><rect x="18" y="18" width="564" height="564" fill="none" stroke="#1F5FA8" stroke-width="6"/>'
     + `<text x="300" y="90" text-anchor="middle" font-family="Georgia, serif" font-size="${Math.min(34, Math.floor(850 / r.title.length))}" fill="#12305C">${xml(r.title)}</text>`
     + `<text x="300" y="134" text-anchor="middle" font-family="Georgia, serif" font-size="20" fill="#12305C">Edition ${xml(r.edition)} · ${xml(line)}</text>`
-    + `<text x="300" y="168" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#3E9B5F">Lineage weight ${r.weight} · ${r.branches} branch${r.branches === 1 ? '' : 'es'}</text>`
     + `<text x="300" y="212" text-anchor="middle" font-family="monospace" font-size="15" fill="#12305C">${xml(r.token)}</text>`
     + qr
     + '<text x="300" y="480" text-anchor="middle" font-family="Georgia, serif" font-size="16" fill="#12305C">Scan to see the book record and minting status</text>'
@@ -161,21 +165,35 @@ export function recordOf(m, { lineage, below, contract, site }) {
     page: nftPage(site, m.token),
     metadata: `${site}/api/books/nft/${m.token}/metadata`,
     image: `${site}/api/books/nft/${m.token}/plate.svg`,
+    numbers: `${site}/api/books/nft/${m.token}/numbers`,
   };
 }
 
-/** The NFT's metadata, in the shape ERC-721 and cw721 read. @param {ReturnType<typeof recordOf>} r */
-export const metadataOf = (r) => ({
+/**
+ * The NFT's metadata, in the shape ERC-721 and cw721 read. Everything in it is fixed when the NFT is generated and
+ * kept word for word (office.mints.fix), so the text served never changes and its SHA-256 can be checked: the mint
+ * puts that fingerprint in the token's address on the chain (scripts/book-mint.mjs), and the metadata names the
+ * picture's. What changes (branches, descendants, lineage weight, minting status) has its own address, `numbers`.
+ * No wallet address.
+ * @param {ReturnType<typeof recordOf>} r @param {string} imageSha256
+ */
+export const metadataOf = (r, imageSha256) => ({
+  format: METADATA_FORMAT,
   name: `${r.title} · NFT ${r.token.slice(0, 8)}`,
-  description: `${r.title}, edition ${r.edition}, as an NFT of the Game of Life. ${r.generation === 0 ? 'An original.' : `A branch, ${r.generation} generation${r.generation === 1 ? '' : 's'} from its original.`} One NFT per wallet; every branch that grows from it raises its lineage weight. Its QR code leads to this NFT's record.`,
-  external_url: r.page, image: r.image,
+  description: `${r.title}, edition ${r.edition}, as an NFT of the Game of Life. ${r.generation === 0 ? 'An original.' : `A branch, ${r.generation} generation${r.generation === 1 ? '' : 's'} from its original.`} One NFT per wallet. Its QR code leads to this NFT's record.`,
+  external_url: r.page, image: r.image, image_sha256: imageSha256, numbers: r.numbers,
   attributes: [
     { trait_type: 'Book', value: r.title }, { trait_type: 'Book key', value: r.book }, { trait_type: 'Edition', value: r.edition },
     { trait_type: 'Generation', value: r.generation, display_type: 'number' }, { trait_type: 'Parent', value: r.parent || 'none (an original)' },
     ...(r.content ? [{ trait_type: 'Content SHA-256', value: r.content.sha256 }, { trait_type: 'Pages', value: r.content.pages, display_type: 'number' }] : []),
-    { trait_type: 'Original', value: r.original }, { trait_type: 'Branches', value: r.branches, display_type: 'number' },
-    { trait_type: 'Descendants', value: r.descendants, display_type: 'number' }, { trait_type: 'Lineage weight', value: r.weight, display_type: 'number' },
+    { trait_type: 'Original', value: r.original },
   ],
+});
+
+/** The numbers that change as a line grows, and the minting status. @param {ReturnType<typeof recordOf>} r */
+export const numbersOf = (r) => ({
+  format: NUMBERS_FORMAT, token: r.token, branches: r.branches, descendants: r.descendants, weight: r.weight,
+  status: r.status, chain: r.chain, metadata: r.metadata,
 });
 
 /**
@@ -206,7 +224,33 @@ export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, 
     return e ? e.edition : null;
   };
   /** @param {BookMint} m */
-  const record = (m) => recordOf(m, { lineage: office.mints.lineage(m.token), below: office.mints.below(m.token), contract, site });
+  const bare = (m) => recordOf(m, { lineage: office.mints.lineage(m.token), below: office.mints.below(m.token), contract, site });
+  /**
+   * The NFT's metadata and picture as they were fixed, fixing them now if nothing was kept yet. From then on the same
+   * texts are served, whatever the catalogue, this file or the drawing of the plate say later.
+   * @param {BookMint} m @param {ReturnType<typeof recordOf>} [r]
+   */
+  const fixedOf = (m, r = bare(m)) => {
+    const kept = office.mints.fixed(m.token);
+    if (kept) return kept;
+    const image = plateSvg(r, site), imageSha256 = sha256Hex(image);
+    const metadata = JSON.stringify(metadataOf(r, imageSha256));
+    const data = { metadata, image, metadataSha256: sha256Hex(metadata), imageSha256 };
+    // Without a site there are no addresses to fix, so nothing is kept (a server that is not set up for books).
+    return (site && office.mints.fix(m.token, data)) || { ...data, fixedAt: null };
+  };
+  /** @param {BookMint} m */
+  const record = (m) => {
+    const r = bare(m), f = fixedOf(m, r);
+    return { ...r, fixed: { metadataSha256: f.metadataSha256, imageSha256: f.imageSha256, at: f.fixedAt } };
+  };
+  // NFTs generated before the data was fixed get theirs now, so the back office's list names every fingerprint.
+  if (site) for (const m of office.mints.list()) if (!m.metadataSha256) fixedOf(m);
+  /** The kept text, byte for byte. @param {ServerReply} res @param {string} type @param {string} text @param {string} sha @param {string} [policy] */
+  const sendFixed = (res, type, text, sha, policy = "default-src 'none'") => {
+    res.writeHead(200, { 'content-type': type, 'cache-control': 'no-cache', etag: `"sha256-${sha}"`, 'x-content-type-options': 'nosniff', 'content-security-policy': policy });
+    res.end(text);
+  };
   const shelf = createBookShelf(booksDir);
   /** Only strong, title-specific invitations open protected editions. No user-controlled title or filename.
    * @param {unknown} code @param {boolean} forMint @param {unknown} [asked] the book chosen on the page */
@@ -290,12 +334,10 @@ export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, 
       if (!m) return send(res, 404, { error: 'No NFT has that number.' });
       const r = record(m);
       if (parts.length === 4) return send(res, 200, r);
-      if (parts[4] === 'metadata') return send(res, 200, metadataOf(r));
-      if (parts[4] === 'plate.svg') {
-        res.writeHead(200, { 'content-type': 'image/svg+xml; charset=utf-8', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'" });
-        res.end(plateSvg(r, site));
-        return;
-      }
+      if (parts[4] === 'numbers') return send(res, 200, numbersOf(r));
+      const fixed = fixedOf(m);
+      if (parts[4] === 'metadata') return sendFixed(res, 'application/json', fixed.metadata, fixed.metadataSha256);
+      if (parts[4] === 'plate.svg') return sendFixed(res, 'image/svg+xml; charset=utf-8', fixed.image, fixed.imageSha256, "default-src 'none'; style-src 'unsafe-inline'");
       return send(res, 404, { error: 'Not found.' });
     }
     if ((parts[2] === 'challenge' || parts[2] === 'generate') && parts.length === 3 && req.method === 'POST') {

@@ -34,7 +34,7 @@ export function chainAddress(text) {
   return parsed && bytes && (bytes.length === 20 || bytes.length === 32) ? { prefix: parsed.hrp } : null;
 }
 
-/** @typedef {{ token: string, book: string, edition: string, parent: string | null, address: string, kind: string, status: string }} Mint */
+/** @typedef {{ token: string, book: string, edition: string, parent: string | null, address: string, kind: string, status: string, metadataSha256?: string | null }} Mint */
 
 /**
  * The mints to do now, parents first, and what has to wait. A branch is minted only after its parent: in an earlier
@@ -75,7 +75,10 @@ export function mintMsg(m, { site, prefix }) {
   const book = BOOKS.find((b) => b.key === m.book);
   const to = m.kind === 'eth' ? { owner: null, eth_owner: m.address } : { owner: withPrefix(m.address, prefix), eth_owner: null };
   if (m.kind !== 'eth' && !to.owner) throw new Error(`${m.token}: its wallet is not a Cosmos address`);
-  return { mint: { token_id: m.token, ...to, token_uri: `${site}/api/books/nft/${m.token}/metadata`, book: m.book, edition: m.edition,
+  // The fingerprint of the fixed metadata goes on the chain with the address, so anyone can check that what the
+  // server answers there is still what was minted. A list without it (an older server) is refused.
+  if (!/^[0-9a-f]{64}$/.test(m.metadataSha256 || '')) throw new Error(`${m.token}: the list names no fingerprint of its metadata. Take the list from the current server.`);
+  return { mint: { token_id: m.token, ...to, token_uri: `${site}/api/books/nft/${m.token}/metadata#sha256=${m.metadataSha256}`, book: m.book, edition: m.edition,
     parent: m.parent || null, content_sha256: editionContent(book, m.edition)?.sha256 || null } };
 }
 

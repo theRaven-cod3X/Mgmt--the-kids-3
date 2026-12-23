@@ -16,6 +16,7 @@ data/
 firebase/.firebaserc
 firebase/.firebase/
 firebase-debug.log
+firestore-debug.log
 # Tauri: build output, files the CLI generates, and Android signing secrets
 src-tauri/target/
 src-tauri/gen/

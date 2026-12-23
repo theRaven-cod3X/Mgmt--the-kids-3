@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { applyChanges, changesMade } from '../server/storage/changes.js';
@@ -51,7 +51,7 @@ function firstLifeDb(file) {
   db.exec(`CREATE TABLE mosaics (id TEXT PRIMARY KEY, small TEXT NOT NULL, big TEXT NOT NULL, guess TEXT NOT NULL, alive INTEGER NOT NULL, right INTEGER NOT NULL,
     generations INTEGER NOT NULL, levels TEXT NOT NULL, age_group TEXT, gender TEXT, country TEXT, wallet TEXT, delete_hash TEXT NOT NULL, created_at TEXT NOT NULL)`);
   db.prepare('INSERT INTO mosaics VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run('L-OLD001', '1'.repeat(4) + '0'.repeat(60), '0'.repeat(256), 'lives', 1, 1, 7, '0'.repeat(1024),
-    '25-34', null, null, null, 'h'.repeat(64), '2026-12-10T09:00:00.000Z');
+    '25-34', 'an-old-answer', 'XQ-old-country', null, 'h'.repeat(64), '2026-12-10T09:00:00.000Z');
   db.close();
 }
 
@@ -68,8 +68,16 @@ test('a copy of the first life.db opens with its game, gets every later table an
 
   let db = new DatabaseSync(file);
   const first = changesMade(db, 'life');
-  assert.deepEqual(first.map((c) => c.number), [1]);
+  assert.deepEqual(first.map((c) => c.number), [1, 2]);
+  // Change 2: the answers that are no longer asked are gone, with their columns, and not left readable in the file.
+  const columns = db.prepare('PRAGMA table_info(mosaics)').all().map((c) => c.name);
+  assert.ok(!columns.includes('gender') && !columns.includes('country') && columns.includes('age_group'));
+  db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
   db.close();
+  for (const name of readdirSync(path.dirname(file))) {
+    const bytes = readFileSync(path.join(path.dirname(file), name)).toString('latin1');
+    assert.ok(!bytes.includes('an-old-answer') && !bytes.includes('XQ-old-country'), name + ' holds no old answer');
+  }
   store = createSqliteStore({ dbPath: file }); // a second start
   assert.equal((await store.getGame('L-OLD001')).proof, game.proof);
   assert.equal((await store.getAnchor('2026-12-10')).height, null);
@@ -95,13 +103,13 @@ test('a copy of an older office.db opens with its sign-ins and NFT requests, and
   const mint = db.prepare('SELECT * FROM book_mints').get();
   assert.deepEqual([mint.edition, mint.kind, mint.asked_at, mint.status, mint.book, mint.parent], ['2026-12', 'reader', '2026-12-16T10:00:00.000Z', 'waiting', 'dao', null]);
   assert.ok(mint.token, 'the old request got its token');
-  assert.deepEqual(changesMade(db, 'office').map((c) => [c.number, c.appliedAt]), [[1, '2026-12-23T10:00:00.000Z']]);
+  assert.deepEqual(changesMade(db, 'office').map((c) => [c.number, c.appliedAt]), [[1, '2026-12-23T10:00:00.000Z'], [2, '2026-12-23T10:00:00.000Z']]);
   db.close();
   office = createOffice({ dbPath: file, now: () => new Date('2026-12-24T10:00:00.000Z') }); // the next day's start
   office.close();
   db = new DatabaseSync(file);
   assert.equal(db.prepare('SELECT token FROM book_mints').get().token, mint.token);
-  assert.deepEqual(changesMade(db, 'office').map((c) => [c.number, c.appliedAt]), [[1, '2026-12-23T10:00:00.000Z']], 'not run again');
+  assert.deepEqual(changesMade(db, 'office').map((c) => [c.number, c.appliedAt]), [[1, '2026-12-23T10:00:00.000Z'], [2, '2026-12-23T10:00:00.000Z']], 'not run again');
   db.close();
 });
 
@@ -128,7 +136,7 @@ test('a restore, rehearsed: a backup copy opens as the database it was taken fro
   office.close();
   for (const [copy, part] of [[backup, 'life'], [officeBackup, 'office']]) {
     const db = new DatabaseSync(copy);
-    assert.deepEqual(changesMade(db, part).map((c) => c.number), [1], `${part}: the copy knows what it already has`);
+    assert.deepEqual(changesMade(db, part).map((c) => c.number), [1, 2], `${part}: the copy knows what it already has`);
     assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check, 'ok');
     db.close();
   }

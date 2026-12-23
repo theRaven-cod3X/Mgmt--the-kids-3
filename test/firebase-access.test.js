@@ -136,3 +136,49 @@ test('Firebase deletion fails safely if the provider is unavailable and releases
   assert.equal((await post('account/firebase/delete', { ...payload, confirm: true })).status, 502);
   assert.equal((await exchange(payload)).status, 201);
 });
+
+test('the sign-in window and its content rules name the same kit version, and no other', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { accessPolicy, SDK_VERSION } = await import('../server/firebase-access.js');
+  assert.match(SDK_VERSION, /^\d+\.\d+\.\d+$/);
+  const [major, minor] = SDK_VERSION.split('.').map(Number);
+  assert.ok(major > 12 || (major === 12 && minor >= 15), 'from 12.15.0 the kit sends the page origin, which a key limited to this website needs');
+  const folder = `https://www.gstatic.com/firebasejs/${SDK_VERSION}/`;
+  const page = readFileSync(new URL('../public/firebase-access.js', import.meta.url), 'utf8');
+  assert.deepEqual([...page.matchAll(/https:\/\/www\.gstatic\.com\/firebasejs\/[^'"\s]*/g)].map((m) => m[0]), [folder], 'the window loads the kit from this folder only');
+  assert.deepEqual([...accessPolicy.matchAll(/https:\/\/www\.gstatic\.com\/firebasejs\/\S*/g)].map((m) => m[0]), [folder], 'and the rules allow scripts from this folder only');
+  // every address the window itself names is one the rules allow
+  for (const file of ['firebase-app.js', 'firebase-auth.js']) assert.ok(page.includes(`sdk + '${file}'`), file);
+  assert.match(accessPolicy, /connect-src 'self' https:\/\/identitytoolkit\.googleapis\.com https:\/\/securetoken\.googleapis\.com/);
+  assert.match(accessPolicy, /frame-src https:\/\/pip-the-bot-dbd88\.firebaseapp\.com$/);
+  assert.doesNotMatch(accessPolicy, /recaptcha/i, 'no phone sign-in, so no reCAPTCHA hosts');
+  assert.doesNotMatch(accessPolicy, /unsafe-eval|script-src[^;]*'unsafe-inline'|\*/);
+});
+
+test('erasing a Firebase player says the sign-in is still kept and where to delete it; other players get no such line', async t => {
+  const { base, post, exchange } = await game(t, provider);
+  const account = await (await exchange({ adult: true, credential: accepted })).json();
+  const erased = await (await fetch(base + '/api/account', { method: 'DELETE', headers: headers(account.session) })).json();
+  assert.deepEqual(erased.signIn, { kept: 'firebase', deleteAt: '/firebase-access.html#delete' });
+  assert.equal((await fetch(base + erased.signIn.deleteAt)).status, 200, 'the way it names is there');
+  assert.deepEqual(await (await post('account/firebase/delete', { adult: true, confirm: true, credential: accepted })).json(), { deleted: true });
+  const legacy = await (await post('account/google', { credential: proof() })).json();
+  const other = await (await fetch(base + '/api/account', { method: 'DELETE', headers: headers(legacy.session) })).json();
+  assert.equal(other.signIn, undefined);
+});
+
+test('no page for children or teenagers, and no page of the crossroads, can reach Firebase or Google sign-in', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const path = await import('node:path');
+  const root = new URL('../', import.meta.url).pathname;
+  const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
+  const reach = /firebase|gstatic\.com|googleapis\.com|identitytoolkit|securetoken|recaptcha|accounts\.google\.com/i;
+  let read = 0;
+  for (const place of ['playground', 'crossroads']) {
+    for (const file of walk(path.join(root, place)).filter((f) => /\.(html|js|mjs|css|json|webmanifest|svg|txt)$/.test(f))) {
+      read++;
+      assert.doesNotMatch(readFileSync(file, 'utf8'), reach, path.relative(root, file));
+    }
+  }
+  assert.ok(read > 100, 'the pages were really read');
+});

@@ -995,7 +995,10 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
           const subject = eraseOnForum && oidcApi ? oidcApi.subjectFor('forum', a.id) : '';
           const forum = subject && eraseOnForum ? await eraseOnForum(subject) : 'off';
           if (forum === 'failed') office.forumErasures.add(subject);
-          return send(res, 200, { erased, dao, forum });
+          // The game account is gone; the sign-in Firebase keeps (an email address or phone number) is not, and only
+          // its owner can delete it, with a fresh proof. Say so, with the way there, so the game leads straight on.
+          const signIn = a.mfa === 'firebase' && firebase ? { signIn: { kept: 'firebase', deleteAt: '/firebase-access.html#delete' } } : {};
+          return send(res, 200, { erased, dao, forum, ...signIn });
         } finally { changing.delete(a.subHash); }
       }
     }

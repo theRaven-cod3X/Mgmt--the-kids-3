@@ -7,7 +7,7 @@ const CERTS = 'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@sys
 const LOOKUP = 'https://identitytoolkit.googleapis.com/v1/accounts:lookup';
 
 /** @typedef {{sub: string, aud: string, iss: string, auth_time: number, iat: number, exp: number,
- *   user_id?: string, tenant_id?: string, email_verified?: boolean, phone_number?: string,
+ *   user_id?: string, tenant_id?: string, email_verified?: boolean,
  *   firebase: { sign_in_provider: string, tenant?: string }}} Claims */
 /** @typedef {{ localId?: string, disabled?: boolean, validSince?: string, tenantId?: string }} Account */
 
@@ -28,7 +28,6 @@ function allowed(c, removing) {
     case 'google.com': return c.email_verified === true;
     // A user can remove an unverified registration, but cannot open a game account with it.
     case 'password': return removing || c.email_verified === true;
-    case 'phone': return typeof c.phone_number === 'string' && /^\+[1-9]\d{6,14}$/.test(c.phone_number);
     default: return false;
   }
 }
@@ -116,7 +115,7 @@ export function createFirebaseAuth({ projectId, apiKey, appId, fetchFn = fetch, 
         const user = users[0];
         if (user.localId !== claims.sub || user.tenantId !== undefined ||
             (user.disabled !== undefined && user.disabled !== false)) return null;
-        // First-time Google and SMS accounts can have no revocation timestamp.
+        // First-time Google accounts can have no revocation timestamp.
         if (user.validSince !== undefined || claims.firebase.sign_in_provider === 'password') {
           if (typeof user.validSince !== 'string' || !/^\d{1,12}$/.test(user.validSince) ||
               Number(user.validSince) > claims.auth_time) return null;

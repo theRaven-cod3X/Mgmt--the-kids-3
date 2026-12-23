@@ -17,7 +17,8 @@ import { createPipCredits } from './pip-credits.js';
 import { createChamber } from './chamber.js';
 
 /** @typedef {'voice' | 'guardian'} Purse */
-/** One book NFT as the office keeps it. @typedef {{ token: string, book: string, edition: string, parent: string | null, address: string, kind: string, askedAt: string, status: string, tx: string | null, mintedAt: string | null }} BookMint */
+/** One book NFT as the office keeps it. @typedef {{ token: string, book: string, edition: string, parent: string | null, address: string, kind: string, askedAt: string, status: string, tx: string | null, mintedAt: string | null, metadataSha256?: string | null }} BookMint */
+/** A book NFT's data as it was fixed: the exact texts that are served from then on. @typedef {{ metadata: string, image: string, metadataSha256: string, imageSha256: string, fixedAt: string }} FixedBookData */
 export const PURSES = /** @type {const} */ (['voice', 'guardian']);
 // What each purse pays for. Money is counted in nano-dollars (a billionth of a US dollar), so every sum is exact.
 export const NANO = 1_000_000_000;
@@ -188,6 +189,9 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
     const give = db.prepare('UPDATE book_mints SET token = ? WHERE rowid = ?');
     for (const r of bare) give.run(newToken(), Number(/** @type {{ rowid: unknown }} */ (r).rowid));
   }
+  } }, { title: 'the fixed data of each book NFT: its metadata and picture, kept word for word', run: () => {
+    db.exec(`CREATE TABLE book_nft_data (token TEXT PRIMARY KEY, metadata TEXT NOT NULL, image TEXT NOT NULL,
+      metadata_sha256 TEXT NOT NULL, image_sha256 TEXT NOT NULL, fixed_at TEXT NOT NULL) WITHOUT ROWID`);
   } }], now);
   const capOf = /** @param {Purse} p */ (p) => {
     const usd = caps[p] === undefined ? DEFAULT_CAPS[p] : caps[p];
@@ -514,8 +518,9 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
 
   // ---------- the book NFTs (the DAO book and every other book of the catalogue) ----------
   /** @param {any} r @returns {BookMint} */
-  const toMint = (r) => ({ token: r.token, book: r.book, edition: r.edition, parent: r.parent ?? null, address: r.address, kind: r.kind, askedAt: r.asked_at, status: r.status, tx: r.tx ?? null, mintedAt: r.minted_at ?? null });
-  const byToken = db.prepare('SELECT * FROM book_mints WHERE token = ?');
+  const toMint = (r) => ({ token: r.token, book: r.book, edition: r.edition, parent: r.parent ?? null, address: r.address, kind: r.kind, askedAt: r.asked_at, status: r.status, tx: r.tx ?? null, mintedAt: r.minted_at ?? null, metadataSha256: r.metadata_sha256 ?? null });
+  const byToken = db.prepare('SELECT *, (SELECT metadata_sha256 FROM book_nft_data d WHERE d.token = book_mints.token) AS metadata_sha256 FROM book_mints WHERE token = ?');
+  const fixedOf = db.prepare('SELECT * FROM book_nft_data WHERE token = ?');
   const ofWallet = db.prepare('SELECT * FROM book_mints WHERE address = ? ORDER BY asked_at LIMIT 1');
   const mints = {
     /** The DAO book's old request: one per wallet and edition, asking again changes nothing. Kept for the records made before
@@ -573,13 +578,32 @@ export function createOffice({ dbPath, caps = {}, prices = PRICES, now = () => n
         SELECT token, depth FROM tree LIMIT 100000`).all(token).map((r) => ({ token: String(/** @type {any} */ (r).token), depth: Number(/** @type {any} */ (r).depth) }));
     },
     /** @param {string} [status] @returns {BookMint[]} */
-    list(status) { return (status ? db.prepare('SELECT * FROM book_mints WHERE status = ? ORDER BY asked_at LIMIT 5000').all(status) : db.prepare('SELECT * FROM book_mints ORDER BY asked_at LIMIT 5000').all()).map(toMint); },
+    list(status) { return (status ? db.prepare('SELECT *, (SELECT metadata_sha256 FROM book_nft_data d WHERE d.token = book_mints.token) AS metadata_sha256 FROM book_mints WHERE status = ? ORDER BY asked_at LIMIT 5000').all(status) : db.prepare('SELECT *, (SELECT metadata_sha256 FROM book_nft_data d WHERE d.token = book_mints.token) AS metadata_sha256 FROM book_mints ORDER BY asked_at LIMIT 5000').all()).map(toMint); },
     /** The owner's chain minted it. @param {string} edition @param {string} address @param {string} tx */
     minted(edition, address, tx) { return Number(db.prepare("UPDATE book_mints SET status = 'minted', tx = ?, minted_at = ? WHERE edition = ? AND address = ?").run(tx, iso(), edition, address).changes) > 0; },
     /** The same, by the NFT's token. @param {string} token @param {string} tx */
     mintedToken(token, tx) { return Number(db.prepare("UPDATE book_mints SET status = 'minted', tx = ?, minted_at = ? WHERE token = ?").run(tx, iso(), token).changes) > 0; },
     /** Requests the chain has not minted within MINT_KEEP_DAYS are erased, unless another NFT branches from them. @param {string} before ISO time @returns {number} how many */
-    prune(before) { return Number(db.prepare("DELETE FROM book_mints WHERE status = 'waiting' AND asked_at < ? AND token NOT IN (SELECT parent FROM book_mints WHERE parent IS NOT NULL)").run(before).changes); },
+    prune(before) {
+      const n = Number(db.prepare("DELETE FROM book_mints WHERE status = 'waiting' AND asked_at < ? AND token NOT IN (SELECT parent FROM book_mints WHERE parent IS NOT NULL)").run(before).changes);
+      if (n) db.exec('DELETE FROM book_nft_data WHERE token NOT IN (SELECT token FROM book_mints)');
+      return n;
+    },
+    /** The NFT's fixed data, or null when nothing was fixed yet. @param {string} token @returns {FixedBookData | null} */
+    fixed(token) {
+      const r = /** @type {any} */ (fixedOf.get(token));
+      return r ? { metadata: r.metadata, image: r.image, metadataSha256: r.metadata_sha256, imageSha256: r.image_sha256, fixedAt: r.fixed_at } : null;
+    },
+    /**
+     * Fixes the NFT's data, once: a second call changes nothing and answers what was kept the first time.
+     * @param {string} token @param {{ metadata: string, image: string, metadataSha256: string, imageSha256: string }} data @returns {FixedBookData | null}
+     */
+    fix(token, data) {
+      if (!byToken.get(token)) return null;
+      db.prepare('INSERT OR IGNORE INTO book_nft_data (token, metadata, image, metadata_sha256, image_sha256, fixed_at) VALUES (?, ?, ?, ?, ?, ?)')
+        .run(token, data.metadata, data.image, data.metadataSha256, data.imageSha256, iso());
+      return mints.fixed(token);
+    },
     /** @param {string} edition */
     count(edition) { return Number(/** @type {{ n: number }} */ (/** @type {unknown} */ (db.prepare("SELECT COUNT(*) AS n FROM book_mints WHERE edition = ? AND book = 'dao'").get(edition))).n); },
     /** NFTs per book. @returns {Record<string, number>} */

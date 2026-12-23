@@ -51,6 +51,28 @@ jobs:
         run: sudo apt-get install -y -qq caddy && sudo systemctl disable --now caddy && caddy version
       - name: Test the game
         run: npm test
+  rules:
+    # The database rules against Google's own Firestore emulator, started with firebase/firestore.rules: a browser
+    # is refused, the server is not, and the storage tests run against it too. EMULATOR_REQUIRED makes a missing
+    # emulator a failure, not a skip. The tools are pinned and only used here: nothing is added to the game.
+    name: Database rules (Firestore emulator)
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release-candidate/')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: Test the rules and the storage on the emulator
+        working-directory: firebase
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64" PATH="$JAVA_HOME_21_X64/bin:$PATH"
+          java -version
+          npx -y firebase-tools@14.27.0 emulators:exec --only firestore --project demo-cursor \
+            "cd .. && EMULATOR_REQUIRED=1 node --test test/firestore-rules.test.js test/storage.test.js"
   types:
     # Strict TypeScript over every JavaScript file of the game, the server and the scripts: types are written as
     # comments (JSDoc), so nothing is compiled and players download the same files. Tooling only: no runtime

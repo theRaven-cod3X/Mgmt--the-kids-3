@@ -54,18 +54,21 @@ test('the mint plan: originals before branches, a branch waits for its parent, b
 
 test('a mint message: MetaMask wallets wait in the contract, Cosmos wallets get the chain\'s own prefix', () => {
   const eth = `0x${'cd'.repeat(20)}`;
-  const forEth = mintMsg({ token: tok(1), book: 'pip-omega', edition: '1', parent: null, address: eth, kind: 'eth', status: 'waiting' }, { site: 'https://gameoflife.digital', prefix: 'neutron' });
-  assert.deepEqual(forEth.mint, { token_id: tok(1), owner: null, eth_owner: eth, token_uri: `https://gameoflife.digital/api/books/nft/${tok(1)}/metadata`,
+  const forEth = mintMsg({ token: tok(1), book: 'pip-omega', edition: '1', parent: null, address: eth, kind: 'eth', status: 'waiting', metadataSha256: 'ab'.repeat(32) }, { site: 'https://gameoflife.digital', prefix: 'neutron' });
+  assert.deepEqual(forEth.mint, { token_id: tok(1), owner: null, eth_owner: eth, token_uri: `https://gameoflife.digital/api/books/nft/${tok(1)}/metadata#sha256=${'ab'.repeat(32)}`,
     book: 'pip-omega', edition: '1', parent: null, content_sha256: 'c92855ec0ea8b934b947b7c8d3191973734b6ca8e320cefcebd7c4488279c511' });
   // Escrow's address lookup hash cannot conceal the transaction payload.
   const tx = unsignedTx({ minter: FOUNDER, contract: CONTRACT, msgs: [forEth], gas: 350000, fee: '8750', denom: 'untrn' });
   const published = JSON.parse(JSON.stringify(tx.body.messages[0].msg)).mint;
   assert.equal(published.eth_owner, eth);
   assert.equal(published.content_sha256, forEth.mint.content_sha256);
-  const forCosmos = mintMsg({ token: tok(2), book: 'dao', edition: '6f3b714a39aa', parent: tok(1), address: PLAYER, kind: 'cosmos', status: 'waiting' }, { site: 'https://gameoflife.digital', prefix: 'neutron' });
+  const forCosmos = mintMsg({ token: tok(2), book: 'dao', edition: '6f3b714a39aa', parent: tok(1), address: PLAYER, kind: 'cosmos', status: 'waiting', metadataSha256: 'cd'.repeat(32) }, { site: 'https://gameoflife.digital', prefix: 'neutron' });
   assert.equal(forCosmos.mint.owner, address('neutron', 20));
   assert.equal(forCosmos.mint.eth_owner, null);
   assert.equal(forCosmos.mint.parent, tok(1));
+  assert.ok(forCosmos.mint.token_uri.length <= 256 && !/[\s"<>]/.test(forCosmos.mint.token_uri), 'the contract takes this address');
+  assert.throws(() => mintMsg({ token: tok(3), book: 'pip-omega', edition: '1', parent: null, address: eth, kind: 'eth', status: 'waiting' }, { site: 'https://gameoflife.digital', prefix: 'neutron' }),
+    /no fingerprint/, 'a list from before the data was fixed is refused');
 });
 
 test('an unsigned transaction holds only the Founder\'s mint messages, and no signature', () => {

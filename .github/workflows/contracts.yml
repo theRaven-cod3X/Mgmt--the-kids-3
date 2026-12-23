@@ -28,10 +28,14 @@ jobs:
         run: rustup toolchain install 1.81 --profile minimal --target wasm32-unknown-unknown && rustup default 1.81
       - name: Test the contracts
         run: cargo test --locked
+      # Every package in Cargo.lock against the RustSec list of known flaws. It runs on the runner's own newer Rust,
+      # because the scanner does not build with 1.81; the contracts themselves stay on 1.81.
+      - name: Scan the Rust packages
+        run: cargo +stable install cargo-audit --version 0.23.0 --locked && cargo +stable audit --file Cargo.lock
       - name: Build the wasm
         if: github.event_name == 'workflow_dispatch'
         run: |
-          for p in book-nft dao-timelock dao-members dao-assembly dukat-vesting dukat-token; do
+          for p in book-nft dao-timelock dao-members dao-assembly dao-jury dukat-vesting dukat-token dukat-rewards; do
             RUSTFLAGS='-C link-arg=-s' cargo build --release --locked --lib -p $p --target wasm32-unknown-unknown
           done
           mkdir -p artifacts && cp target/wasm32-unknown-unknown/release/*.wasm artifacts/
