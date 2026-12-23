@@ -669,6 +669,10 @@ EOF_SENIORS
 		root * /opt/game/current/raven/common
 		file_server
 	}
+EOF_RAVEN
+    render_lost_files
+    render_lost "raven-$edition" '\t'
+    cat << 'EOF_RAVEN'
 	handle {
 		respond 404
 	}
@@ -689,6 +693,47 @@ render_raven_stop() {
     shop-kids) render_stop raven 'https://raven.malign.me/#ideas' ;;
     shop-teens) render_stop raven 'https://raven.malign.tech/#ideas' ;;
   esac
+}
+
+# The page behind an address that leads nowhere (not-found/, written by scripts/not-found.mjs), with status 404. Only an
+# address that looks like a page gets it. A missing script, picture or API answer keeps its short plain 404.
+# $1 is the page, $2 the tabs in front of each line. The page's style and words need render_lost_files on the same host.
+render_lost() {
+  local protection=''
+  # The game sends its protection itself, on its own 404. The other sites set theirs in Caddy.
+  if [ "$1" = game ]; then
+    protection=$'\n\tcopy_response_headers {\n\t\texclude Content-Type Content-Length Content-Encoding Cache-Control Etag\n\t}'
+  fi
+  sed "s/^/${2:-}/" << EOF_LOST
+@lost {
+	method GET HEAD
+	path_regexp (?:^|/)[^/.]*(?:[.]html?)?$
+	not path /api/* /_app/* /.well-known/*
+}
+handle @lost {
+	root * /opt/game/current/not-found
+	rewrite * /$1.html
+	# Asked for again on every visit and always whole: the page behind this address may appear any day.
+	request_header -If-None-Match
+	request_header -If-Modified-Since
+	request_header -Range$protection
+	header Cache-Control no-cache
+	file_server {
+		status 404
+	}
+}
+EOF_LOST
+}
+render_lost_files() {
+  cat << 'EOF_LOST'
+	@lost_files path /not-found.css /not-found.js
+	handle @lost_files {
+		root * /opt/game/current/not-found
+		header X-Content-Type-Options nosniff
+		header Cache-Control no-cache
+		file_server
+	}
+EOF_LOST
 }
 
 # Prints the Caddy configuration for the given names ("a.example www.a.example") and the game's port.
@@ -803,12 +848,23 @@ EOF
       render_stop shop "https://$catalogue/" "https://$catalogue/?slow=1"
     fi
   fi
+  render_lost_files
   cat << EOF
 	# The game listens on this machine only. While it restarts after a deploy (about a second), Caddy holds
 	# the request and tries again for up to 5 seconds, instead of showing the visitor an error.
 	reverse_proxy 127.0.0.1:$2 {
 		lb_try_duration 5s
 		lb_try_interval 250ms
+		# The game says that a page is not there. The visitor gets a page that says so, under the game's own protection.
+		@missing status 404
+		handle_response @missing {
+EOF
+  render_lost game '\t\t\t'
+  cat << 'EOF'
+			handle {
+				copy_response
+			}
+		}
 	}
 }
 EOF
@@ -833,9 +889,19 @@ EOF
     render_stop books "https://$hub/#books"
     render_stop forum "https://$hub/community.html"
     render_stop wiki "https://$hub/map.html"
+    render_lost_files
     cat << EOF
 	root * /opt/game/current/crossroads
-	file_server
+	route {
+		# A file that is not there goes on to the next lines.
+		file_server {
+			pass_thru
+		}
+EOF
+    render_lost crossroads '\t\t'
+    cat << 'EOF'
+		respond 404
+	}
 }
 EOF
     if [ -n "${4:-}" ]; then
@@ -961,6 +1027,8 @@ EOF
       # Old bookmarks on a child's site stay on the corresponding idea box.
       render_stop shop "https://${shop_target%% *}"
     fi
+    render_lost_files
+    render_lost "$page" '\t'
     cat << 'EOF'
 	handle {
 		respond 404

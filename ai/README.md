@@ -42,6 +42,7 @@ Then `../docs/MANUAL.md` (the human manual). Its section 5 is the privacy promis
 | [Library guide](../tools/library/README.md) | Private Firebase Storage proposal, approved downloads by fingerprint and release checks | Only the garden serves the public cache |
 | `docs/CHARTER.md`, `docs/CHAIN.md` | The DAO's constitution; the app-chain and validator design | |
 | `docs/MANUAL.md`, `docs/HANDBOOK.md` | The grown-up manual; the in-game help (regenerate HANDBOOK with `node scripts/handbook.mjs`) | |
+| `not-found/` | The page behind an address that leads nowhere, one for each site, with status 404 (`scripts/not-found.mjs` writes the pages, `render_lost` in `deploy/vps-setup.sh` serves them; the words are in `not-found.js`) | |
 | `deploy/` | The VPS: `vps-setup.sh` (one command for all five domains), `HOSTINGER.md` (the guide), deploy and backup tools, `game.env.example` | |
 | `scripts/` | `sign-tags.mjs` (signed books: prepare and record on the server, sign offline), `tags.mjs` (batch codes), `site.mjs` (move the site address), `handbook.mjs`, `untranslated.mjs` | |
 | `brand/raven/` | The Raven's profile picture, Odin's notes, a ready GitHub profile page | |

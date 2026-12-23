@@ -96,11 +96,45 @@ gameoflife.digital, www.gameoflife.digital {
 		header @web_fresh Cache-Control no-cache
 		file_server
 	}
+	@lost_files path /not-found.css /not-found.js
+	handle @lost_files {
+		root * /opt/game/current/not-found
+		header X-Content-Type-Options nosniff
+		header Cache-Control no-cache
+		file_server
+	}
 	# The game listens on this machine only. While it restarts after a deploy (about a second), Caddy holds
 	# the request and tries again for up to 5 seconds, instead of showing the visitor an error.
 	reverse_proxy 127.0.0.1:8080 {
 		lb_try_duration 5s
 		lb_try_interval 250ms
+		# The game says that a page is not there. The visitor gets a page that says so, under the game's own protection.
+		@missing status 404
+		handle_response @missing {
+			@lost {
+				method GET HEAD
+				path_regexp (?:^|/)[^/.]*(?:[.]html?)?$
+				not path /api/* /_app/* /.well-known/*
+			}
+			handle @lost {
+				root * /opt/game/current/not-found
+				rewrite * /game.html
+				# Asked for again on every visit and always whole: the page behind this address may appear any day.
+				request_header -If-None-Match
+				request_header -If-Modified-Since
+				request_header -Range
+				copy_response_headers {
+					exclude Content-Type Content-Length Content-Encoding Cache-Control Etag
+				}
+				header Cache-Control no-cache
+				file_server {
+					status 404
+				}
+			}
+			handle {
+				copy_response
+			}
+		}
 	}
 }
 
