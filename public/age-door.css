@@ -61,3 +61,7 @@ body[data-year-told] h1[tabindex="-1"]:focus{outline:none}
   .age-door button~p{grid-column:1;align-self:center}
   .age-door button~a{grid-column:2}
 }
+/* On a page of Pip's lands the card and the four numbers are cut from the page's own squares. */
+body[data-place] .age-door .door-in{border:0;border-radius:0;clip-path:var(--pl-steps);background:color-mix(in srgb,currentColor 8%,var(--pl-raise))}
+body[data-place] .age-door :is(.door-box,.door-box i,label.pick,.door-year:focus-within){border-radius:0}
+@media (forced-colors:active){body[data-place] .age-door .door-in{clip-path:none;border:2px solid CanvasText}}

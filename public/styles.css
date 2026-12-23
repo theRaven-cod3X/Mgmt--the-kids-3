@@ -2117,6 +2117,12 @@ body[data-place]:has(#view:is(.view-gallery, .view-stations, .view-friends)) { -
 @media (min-width: 900px) { body[data-place]:has(#view:is(.view-gallery, .view-stations, .view-friends)) { --pl-sq: 4px; } }
 body[data-place] .gallery-head:has(.pl-land) { display: grid; grid-template-columns: minmax(0, 1fr); }
 body[data-place] :is(.gallery-sources, .gallery-add, .hero-row, .station-track, .book-page, .book-index, #view .station) { border: 0; border-radius: 0; clip-path: var(--pl-steps); box-shadow: none; }
+body[data-place] .game-gallery .gallery-tools { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); }
+body[data-place] .game-gallery :is(.gallery-tools button, .gallery-sort) { border: 0; border-radius: 0; clip-path: var(--pl-steps); }
+body[data-place] .game-gallery :is(.gallery-sources button, .gallery-sort) { background: var(--pl-ground); color: var(--pl-word); }
+body[data-place] .gallery-add span { border-radius: 0; clip-path: var(--pl-steps); }
+body[data-place] .game-gallery .gallery-sources button[aria-pressed="true"] { background: var(--pl-here); color: var(--pl-deep); }
+body[data-place] .game-gallery :is(.gallery-tools button, .gallery-sort):focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
 body[data-place] :is(.gallery-add, .gallery-add:only-child) { background: var(--pl-raise); color: var(--pl-word); }
 body[data-place] :is(.gallery-add, .hero-row, .station):focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
 body[data-place] main#view.view-friends { background: none; color: var(--pl-word); }

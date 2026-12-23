@@ -133,3 +133,21 @@
 .rank-stamp[aria-pressed=true] { outline: 3px solid #79e8be; outline-offset: 2px; }
 .rank-stamp-score { min-height: 1.2em; font-size: .78rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #ffe3a2; }
 .rank-stamp:focus-visible { outline: 3px solid var(--gold, #ffcc73); outline-offset: 3px; }
+
+/* The board's own buttons and cards in the steps of Pip's lands (lands.css). */
+body[data-place] #view.view-leaderboard .tabs .person, body[data-place] .rank-hub :is(.rank-cycle, .rank-play, .rank-picker, .rank-scopes, .rank-scopes button, .rank-hero, .rank-empty), body[data-place] .rank-confirm { border: 0; border-radius: 0; clip-path: var(--pl-steps); box-shadow: none; }
+body[data-place] .rank-hub :is(.rank-cycle, .rank-picker, .rank-empty) { background: var(--pl-raise); color: var(--pl-word); }
+body[data-place] .rank-hub .rank-scopes { padding: 0; gap: 8px; background: none; clip-path: none; }
+body[data-place] .rank-hub .rank-scopes button { background: var(--pl-raise); color: var(--pl-word); }
+body[data-place] .rank-hub .rank-scopes button[aria-pressed="true"] { background: var(--pl-here); color: var(--pl-deep); }
+body[data-place] .rank-hub .rank-play { min-height: 52px; background: var(--pl-go); color: var(--pl-deep); box-shadow: inset 0 -5px 0 var(--pl-go-edge); }
+body[data-place] .rank-hub .rank-scroll { border: 0; border-radius: 0; }
+body[data-place] #view.view-leaderboard .tabs .person:not([aria-pressed="true"]) { background: var(--pl-raise); color: var(--pl-word); }
+body[data-place] #view.view-leaderboard .tabs .person[aria-pressed="true"] { background: var(--pl-here); color: var(--pl-deep); }
+/* Five boards: one row where there is room, and no half-empty row on a phone. */
+#view.view-leaderboard .people.tabs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.4rem), 1fr)); }
+@media (max-width: 480px) { #view.view-leaderboard .people.tabs > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
+body[data-place] .rank-stamp { border-radius: 0; }
+body[data-place] .rank-stamp:not(.is-stamped) > :first-child { filter: grayscale(.7) opacity(.75); }
+body[data-place] #view.view-leaderboard .tabs .person:focus-visible, body[data-place] .rank-hub :is(button, select):focus-visible { outline: 3px solid currentColor; outline-offset: -7px; box-shadow: none; }
+@media (forced-colors: active) { body[data-place] .rank-hub :is(button, select), body[data-place] #view.view-leaderboard .tabs .person { clip-path: none; border: 1px solid ButtonText; } }

@@ -107,3 +107,15 @@
 }
 #view.view-inbox h1 { font-size: clamp(1.8rem, 3.2vw, 2.6rem); line-height: 1.15; text-wrap: balance; }
 .slow #view .chat-page :is(.chat-note,.chat-balance,.chat-all), .slow .ticket .btn { font-size: 1.1em; }
+
+/* The ticket is cut from the same squares as every other card (Pip's lands, lands.css). */
+body[data-place] #view .ticket :is(.ticket-message, .ticket-scan, .ticket-modes, .ticket-mode, .ticket-board-art, .ticket-game select, .ticket-link input, .ticket-private input, .ticket-join-body > input, .invite-qr, details) { border-radius: 0; }
+body[data-place] #view .ticket :is(.ticket-message, .ticket-scan, details) { border: 0; clip-path: var(--pl-steps); box-shadow: none; }
+body[data-place] #view .ticket :is(.ticket-message, details) { background: var(--pl-raise); color: var(--pl-word); }
+body[data-place] #view .ticket .kicker { display: flex; align-items: center; gap: .6em; }
+body[data-place] #view .ticket .kicker svg { display: block; }
+body[data-place] #view .ticket .ticket-modes { padding: 0; gap: 8px; background: none; }
+body[data-place] #view .ticket .ticket-mode { min-height: 48px; border: 0; clip-path: var(--pl-steps); background: var(--pl-ground); color: var(--pl-word); box-shadow: none; }
+body[data-place] #view .ticket .ticket-mode[aria-pressed="true"] { background: var(--pl-here); color: var(--pl-deep); }
+body[data-place] #view .ticket :is(.ticket-mode, summary):focus-visible { outline: 3px solid currentColor; outline-offset: -7px; }
+@media (forced-colors: active) { body[data-place] #view .ticket :is(.ticket-message, .ticket-scan, details, .ticket-mode) { clip-path: none; border: 1px solid CanvasText; } }

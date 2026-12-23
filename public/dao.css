@@ -488,3 +488,16 @@ body[data-place] #neighbors a { color: var(--pl-word); }
 body[data-place][data-room] { --pl-sq: 2.4px; }
 @media (min-width: 900px) { body[data-place][data-room] { --pl-sq: 4px; } }
 body[data-page="dao"][data-place] .panel { border: 0; border-radius: 0; clip-path: var(--pl-steps); }
+
+/* What stands inside a panel is square-cut too: the choices, the ballots and the two pictures of the treasury. */
+body[data-page="dao"][data-place] main :is(fieldset, #ballot label, #signers label, select, input:not([type="checkbox"], [type="radio"]), .council-ballot .council-check, .charter-list details, .choice > span, blockquote, .council-note, output, canvas, li) { border-radius: 0; }
+body[data-page="dao"][data-place] main :is(.allocation, .allocation-model, .world-stage) { border: 0; border-radius: 0; clip-path: var(--pl-steps); }
+body[data-page="dao"][data-place] main :is(.council-panel button, .panel button:not(.action, .outline)) { min-height: 48px; border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-btn, var(--pl-ground)); color: var(--pl-word); }
+body[data-page="dao"][data-place] main .council-panel > .row > button:first-child { background: var(--pl-go); color: var(--pl-deep); box-shadow: inset 0 -5px 0 var(--pl-go-edge); }
+body[data-page="dao"][data-place] main :is(.council-panel, .panel) button:focus-visible { outline: 3px solid currentColor; outline-offset: -7px; }
+body[data-page="dao"][data-place] #browse:not([hidden]) { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); }
+body[data-page="dao"][data-place] #neighbors a { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); }
+body[data-page="dao"][data-place] :is(#browse, #neighbors a):focus-visible { outline: 3px solid currentColor; outline-offset: -7px; }
+/* Four links under every room: two and two on a phone, not three and one. */
+@media (max-width: 720px) { body[data-page="dao"] footer { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem .6rem; } }
+@media (forced-colors: active) { body[data-page="dao"][data-place] main button { clip-path: none; border: 1px solid ButtonText; } }
