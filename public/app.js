@@ -731,7 +731,10 @@ function signedIn(me, r, how) {
   const back = sessionStorage.getItem('sso.return');
   if (back && back.startsWith(location.origin + '/sso.html')) { sessionStorage.removeItem('sso.return'); location.href = back; return; }
   render();
+  focusAccount();
 }
+/** The key that was just used is gone from the page: the keyboard and the reader go on where the account now stands. */
+const focusAccount = () => /** @type {HTMLElement | null} */ (document.querySelector('[data-account-focus]'))?.focus();
 // Tie the private summary and history to the player who opened them.
 /** @param {Player} me */
 function sharedWorlds(me) {
@@ -927,11 +930,11 @@ function accountOptions(me) {
   if (me.session) {
     const google = !me.signedInWith || me.signedInWith === 'google';
     return [el('p', { class: 'unlocked', 'aria-hidden': 'true' }, [el('span', { class: 'key-art', html: keyArt(KEY_COLOURS[me.signedInWith || 'google']) }), el('span', { class: 'stamp', text: t('Unlocked!') })]),
-      el('p', { class: 'hint', text: google ? t('Signed in with Google. Your shared games are kept as player {id}.', { id: me.userId || '…' }) : t('Signed in. Your shared games are kept as player {id}.', { id: me.userId || '…' }) }),
+      el('p', { class: 'hint', 'data-account-focus': true, tabindex: '-1', text: google ? t('Signed in with Google. Your shared games are kept as player {id}.', { id: me.userId || '…' }) : t('Signed in. Your shared games are kept as player {id}.', { id: me.userId || '…' }) }),
       el('p', { class: 'soft', text: t('Bot check: {v}.', { v: VERDICT_TEXT()[(me.humanCheck && me.humanCheck.verdict) || 'unchecked'] }) }),
       serverFacts?.firebaseAuth && newAccount === me.session ? el('p', { class: 'key-new', role: 'status', text: t('This is a new account, so it has no games yet. If you expected your earlier games, sign out and use the other key.') }) : null,
       sharedWorlds(me),
-      el('div', { class: 'actions' }, button(google ? t('Sign out of Google') : t('Sign out'), async () => { try { await api.signOut(/** @type {string} */ (me.session)); } catch {} lockAccount(me); store.save(); render(); }, 'clay'))];
+      el('div', { class: 'actions' }, button(google ? t('Sign out of Google') : t('Sign out'), async () => { try { await api.signOut(/** @type {string} */ (me.session)); } catch {} lockAccount(me); store.save(); render(); focusAccount(); }, 'clay'))];
   }
   const human = () => me.humanCheck && me.humanCheck.proof;
   /** @param {unknown} error */
@@ -1086,14 +1089,14 @@ function accountOptions(me) {
   // Nothing is opened for the player until the server has said which keys there are.
   hang(serverFacts);
   if (!serverFacts) remoteConfig().then((c) => { if (keyRing.isConnected) hang(c); });
-  return [el('h3', { class: 'key-title', text: t('Pick a key') }), keyRing];
+  return [el('h3', { class: 'key-title', 'data-account-focus': true, tabindex: '-1', text: t('Pick a key') }), keyRing];
 }
 // The keys, each its own colour; a small drawn key in the game's sticker style.
 /** How a sign-in through the phone's browser was made, for the key it shows. @param {import('./api.js').SignIn & { method?: unknown }} r */
 const howSignedIn = (r) => (r.method === 'firebase' || r.method === 'metamask' || r.method === 'password' ? r.method : 'google');
 const KEY_COLOURS = /** @type {Record<string, string>} */ ({ google: '#1F5FA8', firebase: '#674193', metamask: '#E2761B', password: '#1F7A45' });
 /** @param {string} colour */
-const keyArt = (colour) => `<svg viewBox="0 0 64 32" aria-hidden="true"><circle cx="14" cy="16" r="11" fill="${colour}" stroke="#1E2A44" stroke-width="3"/><circle cx="14" cy="16" r="4" fill="#FBF6EA" stroke="#1E2A44" stroke-width="2"/><path d="M25 16h33M48 16v8M56 16v6" fill="none" stroke="#1E2A44" stroke-width="5" stroke-linecap="round"/><path d="M25 16h33M48 16v8M56 16v6" fill="none" stroke="${colour}" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+const keyArt = (colour) => `<svg viewBox="0 0 64 32" aria-hidden="true"><circle cx="14" cy="16" r="11" fill="${colour}" stroke="currentColor" stroke-width="3"/><circle cx="14" cy="16" r="4" fill="#FBF6EA" stroke="#1E2A44" stroke-width="2"/><path d="M25 16h33M48 16v8M56 16v6" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M25 16h33M48 16v8M56 16v6" fill="none" stroke="${colour}" stroke-width="2.5" stroke-linecap="round"/></svg>`;
 /** @returns {Record<string, string>} */
 const VERDICT_TEXT = () => ({ 'possibly-human': t('Possibly human'), unverified: t('Not verified'), ai: t('An AI, by its own word'), unchecked: t('Not checked') });
 function drawFab() {

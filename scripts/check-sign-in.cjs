@@ -57,7 +57,7 @@ async function visit(browser, base, { width = 390, height = 844, language = 'en'
     const { store } = await import('/store.js'), { makePin } = await import('/security.js');
     store.setLanguage(language); store.markCreditsSeen();
     localStorage.setItem('gol.toured', '1'); localStorage.setItem('gol.introduced', '["games","gallery","leaderboard","friends","stations"]');
-    if (theme) localStorage.setItem('gol.theme', theme);
+    if (theme) localStorage.setItem('gol.theme', JSON.stringify(theme));
     const owner = store.create('AmberFern', 'ok', 'human', '25-44');
     Object.assign(owner, { pin: await makePin(pin), team: 'green', value: 'family', profileTypes: ['anonymous'], valueAsked: true, walletSkipped: true,
       humanCheck: { verdict: 'unchecked', proof: null, at: new Date().toISOString() } });
@@ -133,12 +133,15 @@ async function journey(browser, base) {
   await page.locator('.key-new').waitFor(); await v.fits('new account');
   await page.locator('details.keep').first().evaluate(n => n.scrollIntoView());
   await v.picture('4-phone-new-account');
+  const focused = () => page.evaluate(() => document.activeElement?.className);
+  assert.equal(await focused(), 'hint', 'after signing in, focus is on the line about the account');
   const number = async () => page.evaluate(async () => (await import('/store.js')).store.current().userId);
   const mine = await number();
   await page.locator('.keep-body .btn.clay').first().click();
   await key('firebase').waitFor();
   assert.equal(await key('firebase').getAttribute('aria-pressed'), 'true', 'the last key is chosen again');
   assert.equal(await page.locator('.door-last').count(), 1);
+  assert.equal(await focused(), 'key-title', 'after signing out, focus is on the keys');
   await page.locator('details.keep').first().evaluate(n => n.scrollIntoView());
   await v.picture('5-phone-last-time');
   // The other key opens another account, and coming back opens the first one, without the note.
@@ -202,11 +205,22 @@ async function appPage(browser, base) {
   await v.context.close();
 }
 
+// The chamber is drawn before the server says that Firebase is on: the warning still has to come.
+async function chamber(browser, base) {
+  const v = await visit(browser, base);
+  await v.page.goto(base + '/chamber.html#account');
+  await v.page.getByRole('button', { name: /I am 18/ }).first().click();
+  await v.page.getByText('Firebase opens a separate account.').waitFor();
+  assert.ok(await v.page.locator('#firebase-login').isEnabled());
+  assert.deepEqual(v.errors, []);
+  await v.context.close();
+}
+
 (async () => {
   const browser = await chromium.launch(), { server, base } = await start(true);
   try {
     const wide = { width: 1280, height: 900 };
-    const jobs = await Promise.allSettled([journey(browser, base), off(browser), appPage(browser, base)]);
+    const jobs = await Promise.allSettled([journey(browser, base), off(browser), appPage(browser, base), chamber(browser, base)]);
     jobs.push(...await Promise.allSettled([sizes(browser, base, [
       ['desktop', wide], ['320', { width: 320, height: 640 }], ['landscape-large', { width: 568, height: 320, slow: true }], ['arabic', { language: 'ar' }],
     ]), sizes(browser, base, [['german-320', { width: 320, height: 640, language: 'de' }], ['large-320', { width: 320, height: 640, slow: true }]])]));

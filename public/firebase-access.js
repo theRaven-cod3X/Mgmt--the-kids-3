@@ -173,7 +173,7 @@ async function start() {
         const google = new provider.GoogleAuthProvider();
         google.setCustomParameters({ prompt: 'select_account' });
         await complete((await provider.signInWithPopup(auth, google)).user);
-      })),
+      }), 'primary'),
       button('Email and password', () => email(false)),
       ...(eraseOnly ? [] : [button(removing ? 'Back to sign-in' : 'Delete a Firebase sign-in', () => {
         removing = !removing;
@@ -203,7 +203,7 @@ async function start() {
           button('Sign in with email', () => email(false), 'primary'), back());
       });
     }, 'primary');
-    password.input.onkeydown = event => { if (event.key === 'Enter') submit.click(); };
+    address.input.onkeydown = password.input.onkeydown = event => { if (event.key === 'Enter') submit.click(); };
     const reset = button('Reset password', () => {
       if (!address.input.reportValidity()) return;
       void run('Requesting a reset link…', async () => {
@@ -232,9 +232,10 @@ function openFromGame(event) {
 }
 
 function welcome() {
-  show(eraseOnly ? 'Delete a Firebase sign-in' : 'Sign in or manage access',
-    paragraph(eraseOnly ? 'Erase the game account first. Verify the Firebase sign-in before deleting it.' : 'Online sign-in is optional. You can play locally without an account.'),
-    paragraph('Continuing connects to Google’s Firebase Authentication. Google stores your sign-in details. The SDK may store technical and date information in this browser. The proof sent to the game can contain your email address. The game keeps a coded identifier instead.'),
+  show(eraseOnly ? 'Delete a Firebase sign-in' : 'Sign in with email or Google',
+    paragraph(eraseOnly ? 'Erase the game account first. Verify the Firebase sign-in before deleting it.' : 'You can also play without an account.'),
+    paragraph('Google runs this sign-in, with a service called Firebase. It keeps your email address and sign-in details, and may store technical details and dates in this browser.'),
+    paragraph('Your email address can pass through the game when you sign in. The game does not keep it. It keeps a code made from your sign-in instead.'),
     button('I am 18 or older', () => run('Connecting to Firebase…', start), 'primary'));
 }
 
