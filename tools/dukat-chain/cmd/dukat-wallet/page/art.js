@@ -34,16 +34,16 @@ export const ART = {
   Owl: ['.b....b.', '.bbbbbb.', '.ykyyky.', '.yyooyy.', '.bBBBBb.', '.bBBBBb.', '..bbbb..', '..o..o..'],
   Raven: ['........', '..uuu...', '.uuwku..', 'ooouuuu.', '..uuuuuu', '...uuuSu', '....o.o.', '........'],
   hind: ['.y..y...', '.yy.y...', '..yyy...', '.ykyy...', '.yyyy...', '...yyyyy', '...yyyyw', '...o...o'],
+  lion: ['.bbbb...', 'bbyybb..', 'bykykb..', 'byyyyb.b', 'bbwwbbyb', '.byyyyy.', '..yyyyy.', '..y.y.y.'],
+  hydra: ['.G..G..G', 'GkGGkGGk', 'gg.gg.gg', '.g..g..g', '.gg.g.gg', '..ggggg.', '.gGgGgG.', 'gggggggg'],
+  boar: ['........', '..kkkk..', '.bbbbbbk', 'bkbbbbbb', 'bbbbbbbb', 'wrbbbbb.', '.wb.b.b.', '..k.k.k.'],
+  bird: ['...oo...', 's.oook.s', 'ss.oo.ss', 'sSsoosSs', 'SsSooSsS', 's.SooS.s', '...SS...', '..y..y..'],
+  bull: ['y......y', 'yy.ww.yy', '.wwwwww.', '.wkwwkw.', '..wwww..', '..pkkp..', '.wwwwww.', '.ww..ww.'],
+  cerberus: ['u..uu..u', 'ruuruuru', 'uuuuuuuu', 'w.uwwu.w', '.uuuuuu.', '.uuuuuu.', '.uu..uu.', '.u....u.'],
+  lair: ['........', '...ss...', '..ssss..', '.sskkss.', '.skkkks.', 'sskkkkSs', 'sSkkkkSs', 'SSkkkkSS'],
 };
-// The great monsters, in the chain's order. The Godot frame does not have them yet.
+// The great monsters among them, in the chain's order.
 export const BEASTS = ['lion', 'hydra', 'boar', 'bird', 'bull', 'cerberus'];
-ART.lion = ['.bbbb...', 'bbyybb..', 'bykykb..', 'byyyyb.b', 'bbwwbbyb', '.byyyyy.', '..yyyyy.', '..y.y.y.'];
-ART.hydra = ['.G..G..G', 'GkGGkGGk', 'gg.gg.gg', '.g..g..g', '.gg.g.gg', '..ggggg.', '.gGgGgG.', 'gggggggg'];
-ART.boar = ['........', '..kkkk..', '.bbbbbbk', 'bkbbbbbb', 'bbbbbbbb', 'wrbbbbb.', '.wb.b.b.', '..k.k.k.'];
-ART.bird = ['...oo...', 's.oook.s', 'ss.oo.ss', 'sSsoosSs', 'SsSooSsS', 's.SooS.s', '...SS...', '..y..y..'];
-ART.bull = ['y......y', 'yy.ww.yy', '.wwwwww.', '.wkwwkw.', '..wwww..', '..pkkp..', '.wwwwww.', '.ww..ww.'];
-ART.cerberus = ['u..uu..u', 'ruuruuru', 'uuuuuuuu', 'w.uwwu.w', '.uuuuuu.', '.uuuuuu.', '.uu..uu.', '.u....u.'];
-ART.lair = ['........', '...ss...', '..ssss..', '.sskkss.', '.skkkks.', 'sskkkkSs', 'sSkkkkSs', 'SSkkkkSS'];
 const pictures = new Map();
 export function art(name) {
   if (!pictures.has(name)) {

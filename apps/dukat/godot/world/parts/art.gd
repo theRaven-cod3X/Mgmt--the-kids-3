@@ -52,7 +52,17 @@ const ROWS := {
 	"Owl": ".b....b./.bbbbbb./.ykyyky./.yyooyy./.bBBBBb./.bBBBBb./..bbbb../..o..o..",
 	"Raven": "......../..uuu.../.uuwku../ooouuuu./..uuuuuu/...uuuSu/....o.o./........",
 	"hind": ".y..y.../.yy.y.../..yyy.../.ykyy.../.yyyy.../...yyyyy/...yyyyw/...o...o",
+	"lion": ".bbbb.../bbyybb../bykykb../byyyyb.b/bbwwbbyb/.byyyyy./..yyyyy./..y.y.y.",
+	"hydra": ".G..G..G/GkGGkGGk/gg.gg.gg/.g..g..g/.gg.g.gg/..ggggg./.gGgGgG./gggggggg",
+	"boar": "......../..kkkk../.bbbbbbk/bkbbbbbb/bbbbbbbb/wrbbbbb./.wb.b.b./..k.k.k.",
+	"bird": "...oo.../s.oook.s/ss.oo.ss/sSsoosSs/SsSooSsS/s.SooS.s/...SS.../..y..y..",
+	"bull": "y......y/yy.ww.yy/.wwwwww./.wkwwkw./..wwww../..pkkp../.wwwwww./.ww..ww.",
+	"cerberus": "u..uu..u/ruuruuru/uuuuuuuu/w.uwwu.w/.uuuuuu./.uuuuuu./.uu..uu./.u....u.",
+	"lair": "......../...ss.../..ssss../.sskkss./.skkkks./sskkkkSs/sSkkkkSs/SSkkkkSS",
 }
+
+## The great monsters among them, in the chain's order.
+const BEASTS: Array[String] = ["lion", "hydra", "boar", "bird", "bull", "cerberus"]
 
 ## All of them lie side by side in one picture, so a whole forest is drawn in one go.
 static var sheet: ImageTexture
