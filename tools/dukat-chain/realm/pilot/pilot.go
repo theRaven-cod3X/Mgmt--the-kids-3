@@ -107,10 +107,13 @@ func (p *Pilot) Go(right func(x, y int) bool) error {
 }
 
 func (p *Pilot) fight() (bool, error) {
-	if p.Start.Raid != nil && !p.Bold {
+	firm := func(e realm.Enemy) bool { return e.Kind == realm.Monster && far(e.X, e.Y, p.X, p.Y) <= 8 }
+	if !p.Bold && (p.Start.Raid != nil || slices.ContainsFunc(p.Enemies(), firm)) {
 		return p.duel()
 	}
-	for _, e := range p.Enemies() {
+	all := p.Enemies()
+	slices.SortStableFunc(all, func(a, b realm.Enemy) int { return far(a.X, a.Y, p.X, p.Y) - far(b.X, b.Y, p.X, p.Y) })
+	for _, e := range all {
 		if d := far(e.X, e.Y, p.X, p.Y); d > 1 {
 			if e.Awake && d <= 3 {
 				return true, p.Act(realm.Stay) // let it come

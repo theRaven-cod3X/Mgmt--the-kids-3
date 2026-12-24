@@ -14,7 +14,7 @@ import (
 const (
 	// MaxTicks is about a quarter of an hour. MaxLands is how many lands one trip may wake, since each costs work.
 	MaxTicks  = 6000
-	MaxLands  = 16
+	MaxLands  = 24
 	MaxFinds  = 3
 	WoodNeeds = 8
 	StoneNeed = 4
@@ -56,8 +56,10 @@ type Enemy struct {
 	Hearts int
 	Awake  bool // it has noticed the player
 	Raised int  // ticks until its blow falls, while it is above 0
+	Which  int  // for a monster, its place in Beasts
 
 	homeX, homeY, way, rest int
+	struck                  int // the tick of the last strike it took
 }
 
 type awake struct {
@@ -68,7 +70,10 @@ type awake struct {
 }
 
 // stays says whether an enemy guards a place, and does not go far from it.
-func (e *Enemy) stays() bool { return e.Kind == Guard || e.Kind == Hoplite }
+func (e *Enemy) stays() bool { return e.Kind != Wanderer }
+
+// firm says whether it holds its place when it is struck, and its blow still falls.
+func (e *Enemy) firm() bool { return e.Kind == Hoplite || e.Kind == Monster }
 
 // guards says how many guards still stand on a land.
 func (l *awake) guards() (n int) {
@@ -114,6 +119,8 @@ type Start struct {
 	// Raid is the rival's camp this trip attacks, and its defence. Nil is none.
 	Raid    *Raid
 	Blessed int
+	// Patron is the place of the player's god in Patrons and one, or 0 (labour.go).
+	Patron int
 }
 
 func (s Start) owns(land int) bool { return s.Owns != nil && s.Owns(land) }
@@ -130,6 +137,8 @@ type Trip struct {
 	Fell        bool
 	Conquered   bool
 	Beaten      int
+	// Slain are the monsters beaten, one bit each, in the order of Beasts.
+	Slain uint32
 	// Farthest is how many lands the player was away from the start.
 	Farthest int
 	// Said is what happened in the last tick, for the page.
@@ -183,10 +192,14 @@ func (s Start) has(species int) bool { return s.Friend == species }
 
 // Most is how many hearts the player can have.
 func (t *Trip) Most() int {
+	most := hearts + t.Blessed
 	if t.has(tortoise) {
-		return hearts + t.Blessed + 1
+		most++
 	}
-	return hearts + t.Blessed
+	if t.Patron == asclepius {
+		most++
+	}
+	return most
 }
 
 func (t *Trip) say(format string, a ...any) { t.Said = append(t.Said, fmt.Sprintf(format, a...)) }
@@ -209,6 +222,7 @@ func (t *Trip) wake() {
 			if attacked { // its wild guards were beaten when it was freed
 				t.man(l)
 			}
+			t.monster(l)
 			for _, h := range l.Habitats {
 				if h.Kind == Animal || h.Drowned || home || attacked {
 					continue
@@ -315,6 +329,8 @@ func (t *Trip) Claim() error {
 		return errors.New("this land is mostly water, so nobody can own it")
 	case slices.ContainsFunc(Gates(t.Seed), func(g Gate) bool { return landAt(g.X, g.Y) == landAt(t.X, t.Y) }):
 		return errors.New("a temple stands on this land. It belongs to everyone")
+	case slices.ContainsFunc(Lairs(t.Seed), func(lair Lair) bool { return lair.Land() == landAt(t.X, t.Y) }):
+		return errors.New("a monster has its lair on this land. Nobody can own it")
 	case l.freed:
 		return errors.New("you built a camp here already")
 	case !t.owns(landAt(t.X, t.Y)) && t.newLands() >= t.Room:
@@ -322,7 +338,7 @@ func (t *Trip) Claim() error {
 	case l.guards() > 0:
 		return fmt.Errorf("%d of its guards still stand", l.guards())
 	}
-	if wood, stone := CampCost(tile); t.Wood < wood || t.Stone < stone {
+	if wood, stone := t.campCost(tile); t.Wood < wood || t.Stone < stone {
 		return fmt.Errorf("a camp takes %d wood and %d stone here", wood, stone)
 	}
 	return nil
@@ -343,6 +359,30 @@ func CampCost(tile byte) (wood, stone int) {
 		return WoodNeeds * uphill, StoneNeed * uphill
 	}
 	return WoodNeeds, StoneNeed
+}
+
+func (t *Trip) campCost(tile byte) (wood, stone int) {
+	wood, stone = CampCost(tile)
+	if t.Patron == demeter {
+		return wood * 3 / 4, stone * 3 / 4
+	}
+	return wood, stone
+}
+
+// mostFinds is how many animals the player can lead home.
+func (t *Trip) mostFinds() int {
+	if t.Patron == pan {
+		return MaxFinds + 1
+	}
+	return MaxFinds
+}
+
+// load is how much the player carries without getting slower.
+func (t *Trip) load() int {
+	if t.Patron == hermes {
+		return light + 6
+	}
+	return light
 }
 
 // Ownable says whether a land has enough dry ground: a quarter.
@@ -388,7 +428,7 @@ func (t *Trip) Do(act byte, added [][2]int) error {
 			return err
 		}
 		tile, l := t.tile(t.X, t.Y)
-		wood, stone := CampCost(tile)
+		wood, stone := t.campCost(tile)
 		l.freed = true
 		t.Wood, t.Stone = t.Wood-wood, t.Stone-stone
 		t.Camps = append(t.Camps, CampAt{Land: landAt(t.X, t.Y), X: t.X, Y: t.Y, Own: t.owns(landAt(t.X, t.Y))})
@@ -398,8 +438,8 @@ func (t *Trip) Do(act byte, added [][2]int) error {
 		if !ok {
 			return errors.New("no animal is close enough")
 		}
-		if len(t.Finds) >= MaxFinds {
-			return fmt.Errorf("you can lead %d animals home at once", MaxFinds)
+		if len(t.Finds) >= t.mostFinds() {
+			return fmt.Errorf("you can lead %d animals home at once", t.mostFinds())
 		}
 		if !PuzzleOf(t.Seed, l, i).Solved(added) {
 			return errors.New("its shape does not come about that way")
@@ -433,7 +473,7 @@ func (t *Trip) walk(way [2]int) {
 		}
 		t.X, t.Y = x, y
 		tile, _ := t.tile(x, y)
-		if tile == Sea || tile == Snow || tile == Swamp && !t.has(frog) || tile == Rock && !t.has(goat) || t.Wood+t.Stone > light {
+		if tile == Sea || tile == Snow || tile == Swamp && !t.has(frog) || tile == Rock && !t.has(goat) || t.Wood+t.Stone > t.load() {
 			t.busy = 2 // this tick and the next
 		}
 		t.Farthest = max(t.Farthest, abs(x/LandSide-t.Start.X/LandSide), abs(y/LandSide-t.Start.Y/LandSide))
@@ -443,7 +483,9 @@ func (t *Trip) walk(way [2]int) {
 }
 
 func (t *Trip) strike() {
-	t.rest = strikeRest + 1
+	if t.rest = strikeRest + 1; t.Patron == athena {
+		t.rest--
+	}
 	reach := 1
 	if t.has(owl) {
 		reach = 2
@@ -452,10 +494,10 @@ func (t *Trip) strike() {
 	for _, l := range t.order {
 		for _, e := range l.enemies {
 			if e.Hearts > 0 && max(abs(e.X-t.X), abs(e.Y-t.Y)) <= reach {
-				e.Awake = true
+				e.Awake, e.struck = true, t.Tick
 				if e.Hearts--; e.Hearts > 0 {
 					t.say("hit")
-					if e.Kind == Hoplite { // behind its shield it holds its place, and its blow still falls
+					if e.firm() {
 						continue
 					}
 					e.Raised = 0
@@ -467,7 +509,11 @@ func (t *Trip) strike() {
 				}
 				t.Beaten++
 				t.say("beaten")
-				if e.stays() && l.guards() == 0 {
+				if e.Kind == Monster {
+					t.Slain |= 1 << e.Which
+					t.say("slain")
+				}
+				if e.stays() && e.Kind != Monster && l.guards() == 0 {
 					t.say("unguarded")
 				}
 			}
@@ -522,7 +568,7 @@ func (t *Trip) pass() {
 	}
 	if t.Hearts <= 0 {
 		t.Over, t.Fell, t.Hearts = true, true, 0
-		t.Camps, t.Conquered = nil, false
+		t.Camps, t.Conquered, t.Slain = nil, false, 0
 		if t.has(raven) && len(t.Finds) > 0 {
 			t.Finds = t.Finds[:1]
 		} else {
@@ -531,7 +577,7 @@ func (t *Trip) pass() {
 		t.say("fell")
 	} else if t.Tick >= MaxTicks {
 		t.Over, t.Fell = true, true
-		t.Finds, t.Camps, t.Conquered = nil, nil, false
+		t.Finds, t.Camps, t.Conquered, t.Slain = nil, nil, false, 0
 		t.say("late")
 	}
 }
@@ -542,11 +588,18 @@ func (t *Trip) pass() {
 func (t *Trip) move(l *awake, e *Enemy) {
 	dx, dy := t.X-e.X, t.Y-e.Y
 	far := max(abs(dx), abs(dy))
+	b := Beast{raise: 3, rest: 3, reach: 1, harm: 1}
+	if e.Kind == Monster {
+		b = Beasts[e.Which]
+	}
+	if b.regrow > 0 && e.Hearts < b.Heads && t.Tick-e.struck >= b.regrow {
+		e.Hearts, e.struck = e.Hearts+1, t.Tick
+	}
 	if e.Raised > 0 {
 		if e.Raised--; e.Raised == 0 {
-			e.rest = 3
-			if far <= 1 {
-				t.Hearts--
+			e.rest = b.rest
+			if far <= b.reach {
+				t.Hearts -= b.harm
 				t.say("hurt")
 			}
 		}
@@ -562,14 +615,19 @@ func (t *Trip) move(l *awake, e *Enemy) {
 		notice = 9
 	case Hoplite:
 		notice = hopliteNotice
+	case Monster:
+		notice = b.notice
 	}
 	if t.has(rabbit) {
 		notice -= 3
 	}
+	if t.Patron == artemis {
+		notice--
+	}
 	notice = max(2, notice-t.Quiet)
 	if !e.Awake && far <= notice {
 		e.Awake = true
-		if l.level >= 1 || e.Kind == Hoplite {
+		if (l.level >= 1 || e.Kind == Hoplite) && e.Kind != Monster {
 			for _, other := range l.enemies {
 				if max(abs(other.X-e.X), abs(other.Y-e.Y)) <= 10 {
 					other.Awake = true
@@ -578,11 +636,15 @@ func (t *Trip) move(l *awake, e *Enemy) {
 		}
 	}
 	home := max(abs(e.X-e.homeX), abs(e.Y-e.homeY))
-	if e.Awake && (far > notice+8 || e.stays() && home > 18) {
+	most := 18
+	if e.Kind == Monster {
+		most = leash
+	}
+	if e.Awake && (far > notice+8 || e.stays() && home > most) {
 		e.Awake = false
 	}
-	if e.Awake && far <= 1 {
-		e.Raised = 3
+	if e.Awake && far <= b.reach {
+		e.Raised = b.raise
 		return
 	}
 	// Slower than the player: two ticks of three, or three of four when quicker.
@@ -590,7 +652,10 @@ func (t *Trip) move(l *awake, e *Enemy) {
 	if l.level >= 2 || e.Kind == Hoplite {
 		pace = 4
 	}
-	if t.Tick%pace == 0 {
+	if e.Kind == Monster {
+		pace = b.pace
+	}
+	if pace > 0 && t.Tick%pace == 0 {
 		return
 	}
 	switch {
@@ -757,7 +822,6 @@ func Gates(seed string) []Gate {
 
 // gateNear looks around a land, further and further out, for high ground, so that the gate stays dry as long as it can.
 func gateNear(seed string, cx, cy int) (Gate, bool) {
-	const step = 16
 	for age := len(AgeNames) - 2; age >= 0; age-- {
 		w := World{Seed: seed, Tide: age * TidesEach}
 		for ring := range Lands / gateRows / 2 {
@@ -766,20 +830,8 @@ func gateNear(seed string, cx, cy int) (Gate, bool) {
 					if max(abs(x-cx), abs(y-cy)) != ring {
 						continue
 					}
-					good := 0
-					for _, tile := range w.Look(x*LandSide, y*LandSide, LandSide/step, step).Tiles {
-						if tile >= Sand && tile <= Forest {
-							good++
-						}
-					}
-					if good*2 < LandSide/step*LandSide/step {
-						continue
-					}
-					l := w.Look(x*LandSide, y*LandSide, LandSide, 1)
-					for r := range LandSide / 4 { // to the right of the middle
-						if at := (LandSide/2)*LandSide + LandSide/2 + r; l.Tiles[at] == Grass || l.Tiles[at] == Forest {
-							return Gate{X: x*LandSide + LandSide/2 + r, Y: y*LandSide + LandSide/2}, true
-						}
+					if g, ok := w.clearing(x, y); ok {
+						return g, true
 					}
 				}
 			}
@@ -788,13 +840,38 @@ func gateNear(seed string, cx, cy int) (Gate, bool) {
 	return Gate{}, false
 }
 
+// clearing is a place near the middle of a land where something can stand, if the land is mostly good ground.
+func (w World) clearing(x, y int) (Gate, bool) {
+	const step = 16
+	good := 0
+	for _, tile := range w.Look(x*LandSide, y*LandSide, LandSide/step, step).Tiles {
+		if tile >= Sand && tile <= Forest {
+			good++
+		}
+	}
+	if good*2 < LandSide/step*LandSide/step {
+		return Gate{}, false
+	}
+	at := Gate{X: x*LandSide + LandSide/2, Y: y*LandSide + LandSide/2}
+	for _, tile := range w.Look(at.X, at.Y, LandSide/4, 1).Tiles[:LandSide/4] { // to the right of the middle
+		if tile == Grass || tile == Forest {
+			return at, true
+		}
+		at.X++
+	}
+	return Gate{}, false
+}
+
 // Level is how much the enemies of a land know, 0 to 3: more the further it lies from the nearest gate.
-func Level(seed string, x, y int) int {
+func Level(seed string, x, y int) int { return min(3, templeFar(seed, x, y)/2) }
+
+// templeFar is how many lands away the nearest temple is.
+func templeFar(seed string, x, y int) int {
 	least := Lands
 	for _, g := range Gates(seed) {
 		least = min(least, max(abs(g.X/LandSide-x), abs(g.Y/LandSide-y)))
 	}
-	return min(3, least/2)
+	return least
 }
 
 // Home is where an enemy came from.

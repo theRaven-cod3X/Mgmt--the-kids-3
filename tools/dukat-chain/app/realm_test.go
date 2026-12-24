@@ -128,7 +128,7 @@ func TestATripBringsALandAndAnAnimalHome(t *testing.T) {
 	require.Equal(t, to, w.animals()[0].Owner)
 	var who realm.QueryPlayerResponse
 	w.ask("Player", &realm.QueryPlayerRequest{Address: begin.Player}, &who)
-	require.Equal(t, realm.Player{Trips: 2, Freed: 1}, who.Player)
+	require.Equal(t, realm.Player{Trips: 2, Freed: 1, Kinds: 1 << animals[0].Species}, who.Player)
 	w.ask("Player", &realm.QueryPlayerRequest{Address: to}, &who)
 	require.Equal(t, uint32(1), who.Player.Lands)
 
@@ -191,8 +191,25 @@ func TestAHarvestPaysForBuildings(t *testing.T) {
 	w.must(player, build(realm.Shrine))
 	require.Equal(t, before.Grain+daily.Grain*5/4*14-40, store().Grain, "two weeks wait, and building collects them")
 	require.Equal(t, []uint32{1, 0, 0, 0, 1}, w.lands()[0].Buildings)
+
+	// The stables of Augeas are done with a building as big as it gets, and the apples with a harvest of 500 goods.
+	did := func(labour int) bool {
+		var who realm.QueryPlayerResponse
+		w.ask("Player", &realm.QueryPlayerRequest{Address: me}, &who)
+		return who.Player.Did(labour)
+	}
+	require.False(t, did(4))
+	for range 3 {
+		w.block(14*24*time.Hour, nil)
+		w.must(player, collect)
+	}
+	require.True(t, did(10))
+	w.must(player, build(realm.Farm))
+	require.False(t, did(4))
+	w.must(player, build(realm.Farm))
+	require.True(t, did(4))
 	w.must(player, &realm.MsgGiveLand{Owner: me, Number: number, To: account(rival).String()})
-	require.Equal(t, []uint32{1, 0, 0, 0, 1}, w.lands()[0].Buildings, "a building stays with its land")
+	require.Equal(t, []uint32{3, 0, 0, 0, 1}, w.lands()[0].Buildings, "a building stays with its land")
 	require.NotZero(t, w.send(player, collect).Code)
 }
 
@@ -270,6 +287,7 @@ func TestARivalConquersAHarvest(t *testing.T) {
 	t.Log("an attack took", res.GasUsed, "gas")
 	l := w.lands()[0]
 	require.Equal(t, other, l.Conqueror)
+	require.True(t, who(other).Did(7), "the mares of Diomedes")
 	require.Equal(t, me, l.Owner, "the land stays")
 	require.Zero(t, l.Hoplites)
 	require.Equal(t, []uint32{0}, l.Buildings)
@@ -330,4 +348,45 @@ func TestNeighboursHelpInADefence(t *testing.T) {
 		w.must(rival, &realm.MsgTrip{Player: s.Player, Number: s.Number, Start: landOf(gate.X, gate.Y), Tide: uint32(s.Tide), Log: p.Log, Raid: &r})
 	}
 	require.Equal(t, account(rival).String(), land(number).Conqueror)
+}
+
+func TestAGodAndALabour(t *testing.T) {
+	player := secp256k1.GenPrivKey()
+	w := walkers{miners{newChain(t, 1, func(state map[string]json.RawMessage, a *App) { give(account(player), 50)(state, a) }), t}}
+	me := account(player).String()
+	now := func() realm.Player {
+		var who realm.QueryPlayerResponse
+		w.ask("Player", &realm.QueryPlayerRequest{Address: me}, &who)
+		return who.Player
+	}
+	choose := func(god uint32) *realm.MsgPatron { return &realm.MsgPatron{Player: me, God: god} }
+	require.Contains(t, w.send(player, choose(5)).Log, "after your first trip")
+
+	gate := realm.Gates("Pip")[2]
+	s := realm.Start{World: realm.World{Seed: "Pip"}, Player: me, Number: 1, X: gate.X, Y: gate.Y, Friend: -1, Room: realm.LandsEach}
+	p, err := pilot.New(s)
+	require.NoError(t, err)
+	require.NoError(t, p.Act(realm.Home))
+	w.must(player, &realm.MsgTrip{Player: me, Number: 1, Start: landOf(gate.X, gate.Y), Log: p.Log})
+
+	require.NotZero(t, w.send(player, choose(0)).Code)
+	require.NotZero(t, w.send(player, choose(uint32(len(realm.Patrons)+1))).Code)
+	w.must(player, choose(5)) // Asclepius: one more heart
+	require.Contains(t, w.send(player, choose(1)).Log, "stays")
+	require.Equal(t, uint32(5), now().Patron)
+
+	s.Number = 2
+	plain, err := pilot.Hunt(s, 0)
+	require.NoError(t, err)
+	s.Patron = 5
+	p, err = pilot.Hunt(s, 0)
+	require.NoError(t, err)
+	require.Equal(t, plain.Hearts+1, p.Hearts)
+	res := w.must(player, &realm.MsgTrip{Player: me, Number: 2, Start: landOf(p.Start.X, p.Start.Y), Log: p.Log})
+	t.Logf("a hunt of %d ticks took %d gas", p.Tick, res.GasUsed)
+	for i := range realm.Labours {
+		require.Equal(t, i == 0, now().Did(i), realm.Labours[i].Name)
+	}
+	require.Empty(t, w.lands())
+	require.Empty(t, w.animals())
 }

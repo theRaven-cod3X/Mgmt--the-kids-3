@@ -83,3 +83,12 @@ figure{display:grid;gap:6px;max-width:160px}figure canvas{width:96px;height:96px
 .days .block{display:grid;gap:10px;justify-items:start;line-height:1.45}.days .block[hidden]{display:none}
 #tasks{list-style:none;padding:0;display:grid;gap:8px;width:100%}#tasks li{display:flex;gap:10px;justify-content:space-between;line-height:1.3}#tasks b{flex:1;font-weight:700}#tasks span{color:var(--quiet);text-align:right;max-width:9ch}
 #tasks li::before{content:"";flex:none;width:18px;height:18px;margin-top:2px;background:var(--well);box-shadow:inset 0 0 0 3px var(--rule)}#tasks .done::before{background:var(--go)}
+/* The patron and the labours. */
+#choose{display:grid;gap:14px}#choose[hidden]{display:none}#labours-count{margin-top:6px}
+.gods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}
+.gods label{display:flex;gap:12px;align-items:center;padding:10px 12px;background:var(--well);cursor:pointer;min-height:48px}.gods input{flex:none;width:22px;height:22px;min-height:0;margin:0;padding:0}
+.gods span,.gods b,.gods small{display:block}.gods small{font-weight:600;line-height:1.3}.gods label:has(:checked){background:var(--here);color:var(--ink)}.gods label:has(:checked) small{color:var(--ink)}
+.gods label:has(:focus-visible){outline:3px solid var(--word);outline-offset:-3px}
+#labours{list-style:none;display:grid;gap:14px;margin-top:12px}#labours li{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;line-height:1.35}
+#labours li::before{content:"";flex:none;width:18px;height:18px;background:var(--well);box-shadow:inset 0 0 0 3px var(--rule)}#labours .done::before{background:var(--go)}
+#labours li>div{flex:1 1 13ch;min-width:0}

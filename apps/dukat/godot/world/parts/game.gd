@@ -662,7 +662,7 @@ func _try(board: Puzzle, left: Label) -> void:
 
 func _worth() -> bool:
 	var t := view.trip
-	return not t.is_empty() and t.over and (t.finds or t.camps or t.get("conquered") or (int(t.friend) >= 0 and not t.fell))
+	return not t.is_empty() and t.over and (t.finds or t.camps or t.get("conquered") or t.get("slain") or (int(t.friend) >= 0 and not t.fell))
 
 
 func ended() -> void:

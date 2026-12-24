@@ -30,7 +30,20 @@ service Msg {
   // Sail hands in a voyage to another planet. Every validator plays it again.
   rpc Sail(MsgSail) returns (MsgSailResponse);
   rpc GiveShip(MsgGiveShip) returns (MsgGiveShipResponse);
+  // Patron chooses the player's god on a planet, once.
+  rpc Patron(MsgPatron) returns (MsgPatronResponse);
 }
+
+message MsgPatron {
+  option (cosmos.msg.v1.signer) = "player";
+  option (amino.name) = "pip/Patron";
+  string player = 1;
+  uint32 planet = 2;
+  // Its place in Patrons (realm/labour.go), from 1.
+  uint32 god = 3;
+}
+
+message MsgPatronResponse {}
 
 message MsgLaunch {
   option (cosmos.msg.v1.signer) = "owner";
@@ -408,6 +421,11 @@ message Player {
   int64 holds_until = 5;
   // Whether they have come to this planet over the ocean, or opened it. The first planet needs neither.
   bool landed = 6;
+  // Their god on this planet, from 1, or 0.
+  uint32 patron = 7;
+  // The labours done here, one bit each, and the kinds of animals led home (realm/labour.go).
+  uint32 labours = 8;
+  uint32 kinds = 9;
 }
 
 message GenesisState {

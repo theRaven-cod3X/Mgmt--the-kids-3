@@ -5,7 +5,7 @@ Big worlds for everybody on the practice chain. Each is a planet of 16,384 × 16
 The page is **World** in `dukat-wallet page` ([guide](PRACTICE-WALLET.md)). The rules are in [`tools/dukat-chain/realm`](../tools/dukat-chain/realm).
 Other clients, such as one made with Godot, use [the same doors](WORLD-DOORS.md).
 
-Four parts are built: **one full trip**, **the map room** with harvests and buildings, **rivals and defence**, and **planets from finished games**. What comes later is [at the end](#not-there-yet).
+These parts are built: **one full trip**, **the map room** with harvests and buildings, **rivals and defence**, **planets from finished games**, **voyages**, and **monsters, patrons and labours**. What comes later is [at the end](#not-there-yet).
 
 ## The world
 
@@ -90,7 +90,7 @@ An animal is won by a puzzle. Its shape has lost one or two squares, and with th
 ## A trip
 
 - It begins at one of the 16 temples or at an own camp, with at most one own animal.
-- It lasts up to 6,000 ticks, about a quarter of an hour, and wakes up to 16 lands.
+- It lasts up to 6,000 ticks, about a quarter of an hour, and wakes up to 24 lands.
 - You have five hearts. A strike reaches the squares around you. An enemy raises its arm for three ticks before it hits. A guard takes two strikes, a harpy one, and near the cyclopes each takes one more.
 - A camp takes 8 wood and 4 stone, on rock and snow three times as much. All guards of the land have to be beaten first.
 - You go home from where you began, from any temple or from a camp you built. If you fall or the time is over, you lose what this trip found and nothing else.
@@ -123,6 +123,52 @@ A land gives its harvest by its ground: wood from forest, ore from rock and snow
 Each has three sizes. Size 2 costs four times as much as size 1, and size 3 nine times. On rock and snow everything costs three times as much. Buildings are part of the land's NFT and go with it when it is given away.
 
 A wall keeps the camp awake, but the squares outside it are flooded all the same. No trip can begin there any more.
+
+## Monsters, patrons and labours
+
+### Great monsters
+
+Six monsters live in lairs, at least four lands from every temple. Where follows from the seed, and the map shows it. A walk there and back from the nearest temple takes about six minutes without a stop. A lair belongs to everyone, as a temple does, so nobody can own its land, and the monster is there again on every trip. A strike does not stop its blow. The page paints the squares red where that blow will fall.
+
+| Monster | Hearts | How it fights |
+| --- | --- | --- |
+| Lion of Nemea | 6 | Almost as quick as the player |
+| Hydra of Lerna | 8 | Slow, reaches two squares, and a head grows back after 30 ticks without a strike |
+| Boar of Erymanthos | 5 | As quick as the player, takes two hearts, then rests for 14 ticks |
+| Birds of Stymphalos | 4 | See the player from 16 squares, and their feathers reach two |
+| Bull of Crete | 8 | Takes two hearts |
+| Cerberus | 10 | Hardly rests between its bites |
+
+Each lair lies on ground that stays dry for long, but the sea takes one after another. Then its monster is gone.
+
+### Patron gods
+
+After the first trip on a planet a player chooses one god as patron there, once and for good. It costs the network's fee.
+
+| God | Gift on this planet |
+| --- | --- |
+| Athena | The arm rests one tick less after a strike |
+| Artemis | Enemies notice the player one square later |
+| Hermes | Six pieces more before the load slows the player down |
+| Demeter | A camp takes a quarter less wood and stone |
+| Asclepius | One more heart on every trip |
+| Poseidon | Ships have one plank more when they leave from here |
+| Hephaestus | Buildings take a tenth less |
+| Pan | Four animals can come home at once |
+
+### Twelve labours
+
+Each follows one of Heracles and gives a title. The chain marks it for the player and the planet. A labour is no coin and no NFT, and the page shows a player only their own.
+
+| Labour | Deed |
+| --- | --- |
+| Lion, hydra, boar, birds, bull, Cerberus | Beat the monster and come home |
+| Hind of Ceryneia | Lead animals of five kinds home |
+| Stables of Augeas | Make a building as big as it gets |
+| Mares of Diomedes | Conquer a rival's camp |
+| Belt of Hippolyta | Free a land where cyclopes live |
+| Cattle of Geryon | Reach this planet on an own ship |
+| Apples of the Hesperides | Bring in 500 goods with one harvest |
 
 ### Pip's tasks, the golden hind and the Oracle
 
@@ -176,6 +222,7 @@ A trip says which defence it met, and the chain plays it against that. The conqu
 | `MsgCollect` | Brings the harvest of own and conquered lands into the store |
 | `MsgBuild` | Builds on an own land, or makes a building one size bigger |
 | `MsgDrill` | Adds hoplites to an own land, or changes how they stand |
+| `MsgPatron` | Chooses the player's god on a planet, once |
 | `MsgGiveLand`, `MsgGiveAnimal` | Give an NFT to somebody else |
 | `MsgAskPlanet` | Sets a fee aside for whoever finds a finished game's planet |
 | `MsgDropPlanet` | Stops that and gives the fee back |
@@ -193,8 +240,8 @@ A usual trip takes about 1.4 million gas and 40 to 60 milliseconds to play again
 
 ```sh
 cd tools/dukat-chain
-go test ./realm                          # the world, the ages, the puzzles, false logs, a fall
-go test ./app -run 'ATrip|AHarvest|ARival|Neighbours' # NFTs, fees, limits, giving, a sea that rises, attacks
+go test ./realm                          # the world, the ages, the puzzles, the monsters, false logs, a fall
+go test ./app -run 'ATrip|AHarvest|ARival|Neighbours|AGod' # NFTs, fees, limits, giving, a sea that rises, attacks, gods and labours
 go test ./app -run ItsPlanet              # a finished game, the search, the first land, the founder's part
 go test ./rehearse -run TheBigWorld      # a real node and the page, from a temple to the NFT
 go test ./rehearse -run ItsPlanet        # the same, from a finished game to a trip on its planet
@@ -212,10 +259,13 @@ go test ./rehearse -run CrossesTheOcean  # a ship, there and back, on a dukatd w
 - A trip lives in the memory of `dukat-wallet`. If that program stops, the trip is gone.
 - The sea may rise by one step during a trip. The chain still takes that trip until the sea rises again.
 - A founder with two wallets can play on the own planet and get a quarter of the fees back. Half is always burned, so it never pays.
+- The first trip on a planet after a node starts takes up to a second longer, because the node looks for the lairs once.
+- The monsters were beaten by a program. Nobody knows yet how hard they are for a person.
+- The frame made with Godot draws a monster as a cyclops and has no page for patrons and labours.
 - Every planet stays on the chain for good. It takes about 8 kilobytes for the board, and 0.01 dukát at least.
 - It needs a new chain. A chain that already runs does not have this module.
 - Tried with a stand-in for Keplr, not with the real extension.
 
 ## Not there yet
 
-Chosen, and not built: a market, a patron god for each player, great monsters in lairs far from the temples, twelve labours with titles, seasons, and laying a grown world on a land of one's choice.
+Chosen, and not built: a market, seasons, and laying a grown world on a land of one's choice.

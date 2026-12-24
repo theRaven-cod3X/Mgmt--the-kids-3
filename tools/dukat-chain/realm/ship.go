@@ -95,7 +95,12 @@ func (s server) Sail(ctx context.Context, msg *MsgSail) (*MsgSailResponse, error
 		return nil, err
 	}
 	now := sdk.UnwrapSDKContext(ctx)
-	v, err := ReplayVoyage(Passage{From: from.Seed, To: to.Seed, Length: SeaLong(from.Id, to.Id), Player: who.String(), Ship: one.Id, Number: msg.Number}, msg.Log,
+	leaves, err := from.player(ctx, who)
+	if err != nil {
+		return nil, err
+	}
+	planks := leaves.Planks()
+	v, err := ReplayVoyage(Passage{Planks: planks, From: from.Seed, To: to.Seed, Length: SeaLong(from.Id, to.Id), Player: who.String(), Ship: one.Id, Number: msg.Number}, msg.Log,
 		func(work uint64) { now.GasMeter().ConsumeGas(work/workPerGas, "replay a voyage") })
 	if err != nil {
 		return nil, sdkerrors.ErrInvalidRequest.Wrap(err.Error())
@@ -105,12 +110,12 @@ func (s server) Sail(ctx context.Context, msg *MsgSail) (*MsgSailResponse, error
 		return nil, err
 	}
 	res := &MsgSailResponse{First: !player.Reached(msg.To)}
-	if player.Landed = true; msg.To > 0 {
-		if err := to.savePlayer(ctx, who, &player); err != nil {
-			return nil, err
-		}
+	player.Landed = true
+	player.does(ctx, cattleLabour)
+	if err := to.savePlayer(ctx, who, &player); err != nil {
+		return nil, err
 	}
-	one.Planet, one.Voyages, one.Hits, one.Longest = msg.To, one.Voyages+1, one.Hits+uint64(Planks-v.Planks), max(one.Longest, uint32(v.Length))
+	one.Planet, one.Voyages, one.Hits, one.Longest = msg.To, one.Voyages+1, one.Hits+uint64(planks-v.Left), max(one.Longest, uint32(v.Length))
 	now.EventManager().EmitEvent(sdk.NewEvent("voyage", sdk.NewAttribute("player", one.Owner), sdk.NewAttribute("ship", fmt.Sprint(one.Id)), sdk.NewAttribute("to", fmt.Sprint(msg.To))))
 	return res, s.save(ctx, numbered(shipPrefix, one.Id), &one)
 }

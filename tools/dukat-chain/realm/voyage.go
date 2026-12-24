@@ -42,6 +42,8 @@ type Passage struct {
 	Player   string
 	Ship     uint32
 	Number   uint64
+	// Planks is how often a storm can hit the ship before it breaks. 0 is the usual number.
+	Planks int
 }
 
 // SeaLong is how long the way between two planets is.
@@ -53,9 +55,9 @@ func SeaLong(from, to uint32) int {
 // Voyage is a ship under way. It begins at the bottom of the sea, and the other coast is at the top.
 type Voyage struct {
 	Passage
-	Tick   int
-	X, Y   int
-	Planks int
+	Tick int
+	X, Y int
+	Left int // planks
 	// Wind is the way it blows to, 1 to 8 as in a trip.
 	Wind    int
 	Arrived bool
@@ -74,8 +76,11 @@ func Sail(s Passage, spend func(uint64)) *Voyage {
 	if spend == nil {
 		spend = func(uint64) {}
 	}
-	v := &Voyage{Passage: s, X: SeaWide / 2, Y: s.Length - 4, Planks: Planks, spend: spend, storms: newField(SeaWide, s.Length),
+	v := &Voyage{Passage: s, X: SeaWide / 2, Y: s.Length - 4, Left: s.Planks, spend: spend, storms: newField(SeaWide, s.Length),
 		dice: chance(chanceOf(s.From+"\x00"+s.To, fmt.Sprintf("voyage %s %d", s.Player, s.Ship)).at(int(s.Number), 0))}
+	if v.Left == 0 {
+		v.Left = Planks
+	}
 	v.Wind = 1 + v.dice.next(8)
 	const cloud = 9
 	for top := coast + 2; top < s.Length-harbour-cloud; top += 16 {
@@ -139,7 +144,7 @@ func (v *Voyage) Steer(way byte) error {
 	case v.calm == 0 && v.Storm(v.X, v.Y):
 		v.calm = calmFor
 		v.Said = append(v.Said, "hit")
-		if v.Planks--; v.Planks == 0 {
+		if v.Left--; v.Left == 0 {
 			v.Over = true
 			v.Said = append(v.Said, "broken")
 		}

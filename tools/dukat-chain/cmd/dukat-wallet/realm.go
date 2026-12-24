@@ -57,6 +57,8 @@ func realmMessage(from sdk.AccAddress, in intent) (sdk.Msg, bool, error) {
 		return &realm.MsgBuild{Planet: in.Planet, Owner: from.String(), Number: in.Land, Building: in.Building}, true, nil
 	case "drill":
 		return &realm.MsgDrill{Planet: in.Planet, Owner: from.String(), Number: in.Land, Hoplites: in.Hoplites, Formation: in.Formation}, true, nil
+	case "patron":
+		return &realm.MsgPatron{Planet: in.Planet, Player: from.String(), God: in.God}, true, nil
 	case "ask_planet":
 		name, err := realm.PlanetName(in.Name)
 		if err != nil {
@@ -173,7 +175,24 @@ type realmView struct {
 	Trips        uint64      `json:"trips"`
 	Reached      bool        `json:"reached"` // the player may walk here. Otherwise a ship has to come first
 	ShipCost     realm.Goods `json:"shipCost"`
-	Trip         *tripView   `json:"trip"`
+
+	// The gods to choose from, and the player's, from 1, or 0 (../../realm/labour.go).
+	Patrons any    `json:"patrons"`
+	Patron  uint32 `json:"patron"`
+	// The great monsters, and where each has its lair on this planet, in the same order.
+	Beasts any        `json:"beasts"`
+	Lairs  []lairView `json:"lairs"`
+	// The twelve labours, and whether each is done here.
+	Labours any    `json:"labours"`
+	Did     []bool `json:"did"`
+
+	Trip *tripView `json:"trip"`
+}
+
+type lairView struct {
+	realm.Lair
+	Land   int  `json:"land"`
+	Asleep bool `json:"asleep"` // the sea is there, and the monster is gone
 }
 
 // everything the chain keeps about the big world
@@ -319,11 +338,23 @@ func (all *walks) look(ctx context.Context, c *chain, number uint32, who sdk.Acc
 		MintFee: inWhole(g.MintFee), LandsEach: realm.LandsEach, Side: realm.Side, Gates: realm.Gates(g.Seed), Temples: realm.Temples[:], Species: realm.AllSpecies,
 		NextAge: nextAge(now, status.SyncInfo.LatestBlockTime), Lands: []realmLand{}, Animals: []realmAnimal{}, Won: len(animals), Room: realm.LandsEach, Buildings: realm.Buildings,
 		Formations: realm.Formations, HopliteCost: realm.HopliteCost, MostHoplites: realm.MostHoplites, Watch: realm.Watch,
-		Planet: number, Name: planetName(now.Planet), Founded: who != nil && now.Planet.Founder == who.String(), Reached: number == 0, ShipCost: realm.ShipCost}
+		Planet: number, Name: planetName(now.Planet), Founded: who != nil && now.Planet.Founder == who.String(), Reached: number == 0, ShipCost: realm.ShipCost,
+		Patrons: realm.Patrons, Beasts: realm.Beasts, Lairs: []lairView{}, Labours: realm.Labours, Did: make([]bool, len(realm.Labours))}
+	for _, l := range realm.Lairs(g.Seed) {
+		v.Lairs = append(v.Lairs, lairView{l, l.Land(), !realm.Dry(w.Look(l.X, l.Y, 1, 1).Tiles[0])})
+	}
 	if number > 0 {
 		v.First = &now.Planet.First
 	}
 	me := who.String()
+	var player realm.Player
+	if who != nil {
+		p, err := realm.NewQueryClient(c).Player(ctx, &realm.QueryPlayerRequest{Planet: number, Address: me})
+		if err != nil {
+			return nil, plain(err)
+		}
+		player = p.Player
+	}
 	for _, l := range lands {
 		at := status.SyncInfo.LatestBlockTime.Unix()
 		one := realmLand{Number: l.Number, X: l.X, Y: l.Y, Mine: who != nil && l.Owner == me, Height: l.Height, Trips: l.Trips, Asleep: w.Asleep(l)}
@@ -339,7 +370,7 @@ func (all *walks) look(ctx context.Context, c *chain, number uint32, who sdk.Acc
 			one.Held, one.Prize = l.HeldUntil-at, who != nil && l.Conqueror == me
 		}
 		if one.Mine {
-			one.own(w, g, l, at)
+			one.own(w, g, l, player, at)
 		} else if one.Prize {
 			daily, waiting := w.Harvest(l, at)
 			one.Daily, one.Waiting = &daily, &waiting
@@ -361,17 +392,16 @@ func (all *walks) look(ctx context.Context, c *chain, number uint32, who sdk.Acc
 	if who == nil {
 		return v, nil
 	}
-	p, err := realm.NewQueryClient(c).Player(ctx, &realm.QueryPlayerRequest{Planet: number, Address: me})
-	if err != nil {
-		return nil, plain(err)
+	v.Room, v.Trips, v.Goods, v.Patron = player.Room(), player.Trips, player.Goods, player.Patron
+	for i := range v.Did {
+		v.Did[i] = player.Did(i)
 	}
-	v.Room, v.Trips, v.Goods = p.Player.Room(), p.Player.Trips, p.Player.Goods
-	v.Reached = p.Player.Reached(number)
-	v.Holds = max(0, p.Player.HoldsUntil-status.SyncInfo.LatestBlockTime.Unix())
+	v.Reached = player.Reached(number)
+	v.Holds = max(0, player.HoldsUntil-status.SyncInfo.LatestBlockTime.Unix())
 	if t := all.all[me]; t != nil {
 		if t.chain == c.ChainID && t.planet != number {
 			v.Away = &t.planet
-		} else if t.chain != c.ChainID || t.Number != p.Player.Trips+1 { // the chain has it, or it was another chain's
+		} else if t.chain != c.ChainID || t.Number != player.Trips+1 { // the chain has it, or it was another chain's
 			delete(all.all, me)
 		} else {
 			v.Trip = t.view()
@@ -381,12 +411,13 @@ func (all *walks) look(ctx context.Context, c *chain, number uint32, who sdk.Acc
 }
 
 // own fills in what only the owner of a land needs.
-func (v *realmLand) own(w realm.World, g realm.GenesisState, l realm.LandNFT, now int64) {
+func (v *realmLand) own(w realm.World, g realm.GenesisState, l realm.LandNFT, p realm.Player, now int64) {
 	v.Wet = !realm.Dry(w.Look(int(l.X), int(l.Y), 1, 1).Tiles[0])
 	for i := range realm.Buildings {
 		v.Buildings = append(v.Buildings, l.Built(i))
 		var next *realm.Goods
 		if cost, err := w.Cost(l, i); err == nil {
+			cost = p.Pays(cost)
 			next = &cost
 		}
 		v.Costs = append(v.Costs, next)
@@ -529,7 +560,7 @@ func (all *walks) begin(r *http.Request, c *chain) (any, error) {
 		return nil, errors.New("this planet lies across the ocean. Sail there first")
 	}
 	t := &walk{planet: ask.Planet, chain: c.ChainID, start: ask.Start, friend: ask.Friend, owned: map[int]bool{}, animals: map[uint32]bool{}}
-	s := realm.Start{World: worldOf(now), Player: who.String(), Number: p.Player.Trips + 1, Friend: -1, Room: p.Player.Room()}
+	s := realm.Start{World: worldOf(now), Player: who.String(), Number: p.Player.Trips + 1, Friend: -1, Room: p.Player.Room(), Patron: int(p.Player.Patron)}
 	mine := map[int]bool{}
 	s.Owns = func(land int) bool { return mine[land] }
 	found := false
@@ -665,6 +696,8 @@ type enemyView struct {
 	Awake  bool       `json:"awake"`
 	Raised int        `json:"raised"`
 	Level  int        `json:"level"` // of the land it comes from
+	Beast  int        `json:"beast"` // a monster's place among the beasts
+	Reach  int        `json:"reach"` // how many squares away its blow still hits
 }
 
 type findView struct {
@@ -694,6 +727,7 @@ type tripView struct {
 	Raid      *realm.Raid    `json:"raid"`  // the rival's camp it attacks
 	Seize     string         `json:"seize"` // why that camp cannot be conquered now, or nothing
 	Conquered bool           `json:"conquered"`
+	Slain     []int          `json:"slain"` // the places of the monsters beaten on this trip
 	Land      int            `json:"land"`
 	Level     int            `json:"level"`
 	Guards    int            `json:"guards"`
@@ -715,7 +749,13 @@ func (t *walk) view() *tripView {
 		Beaten: t.Beaten, Friend: t.Friend, Enemies: []enemyView{}, Finds: []findView{}, Camps: append([]realm.CampAt{}, t.Camps...), Safe: t.Safe(), Over: t.Over, Fell: t.Fell, New: len(t.Finds)}
 	for _, e := range t.Enemies() {
 		if max(e.X-t.X, t.X-e.X, e.Y-t.Y, t.Y-e.Y) <= seen {
-			v.Enemies = append(v.Enemies, enemyView{e.Kind, e.X, e.Y, e.Hearts, e.Awake, e.Raised, e.Kin(t.Seed)})
+			v.Enemies = append(v.Enemies, enemyView{e.Kind, e.X, e.Y, e.Hearts, e.Awake, e.Raised, e.Kin(t.Seed), e.Which, e.Reach()})
+		}
+	}
+	v.Slain = []int{}
+	for i := range realm.Beasts {
+		if t.Slain>>i&1 == 1 {
+			v.Slain = append(v.Slain, i)
 		}
 	}
 	for _, f := range t.Finds {
@@ -757,6 +797,23 @@ func (all *walks) puzzle(r *http.Request) (any, error) {
 	}
 	p := realm.PuzzleOf(t.Seed, l, i)
 	return object{"species": l.Habitats[i].Species, "side": realm.PuzzleSide, "cells": p.Cells, "missing": p.Missing, "target": p.Target, "steps": realm.PuzzleFor}, nil
+}
+
+// gained says whether a trip has something to hand in.
+func (t *walk) gained() bool { return len(t.Finds)+len(t.Camps) > 0 || t.Conquered || t.Slain > 0 }
+
+// idle is an error while a trip or a voyage of this wallet waits, because a new patron would change what the chain
+// makes of it.
+func (all *walks) idle(address, chain string, planet uint32) error {
+	all.mutex.Lock()
+	defer all.mutex.Unlock()
+	if t := all.all[address]; t != nil && t.chain == chain && t.planet == planet && (!t.Over || t.gained()) {
+		return errors.New("you have a trip on this planet. Go home and hand it in first")
+	}
+	if v := all.sails[address]; v != nil && v.chain == chain && v.from == planet && (v.Arrived || !v.Over) {
+		return errors.New("your ship is under way. Finish that voyage first")
+	}
+	return nil
 }
 
 // message is what the chain gets of a trip that has ended well.

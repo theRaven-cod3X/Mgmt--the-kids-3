@@ -2,6 +2,7 @@ package pilot
 
 import (
 	"errors"
+	"slices"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm"
 )
@@ -48,6 +49,103 @@ func (p *Pilot) Raid() error {
 	return p.Act(realm.Home)
 }
 
+// route is a way over the map to a place: a square every few steps, from the temple that lies nearest on foot.
+func route(w realm.World, x, y int) (from realm.Gate, way []realm.Gate, ok bool) {
+	const step, wide = 8, 600
+	left, top := max(0, x/step-wide/2), max(0, y/step-wide/2)
+	g := w.Look(left*step, top*step, wide, step)
+	before := make([]int, wide*wide)
+	goal := (y/step-top)*wide + x/step - left
+	before[goal] = goal + 1
+	for next := []int{goal}; len(next) > 0; next = next[1:] {
+		at := next[0]
+		for _, t := range realm.Gates(w.Seed) {
+			if t.X/step-left == at%wide && t.Y/step-top == at/wide {
+				for ; at != goal; at = before[at] - 1 {
+					way = append(way, realm.Gate{X: (left + at%wide) * step, Y: (top + at/wide) * step})
+				}
+				return t, append(way, realm.Gate{X: x, Y: y}), true
+			}
+		}
+		for _, s := range steps[1:] {
+			nx, ny := at%wide+s[0], at/wide+s[1]
+			if nx < 0 || ny < 0 || nx >= wide || ny >= wide {
+				continue
+			}
+			if to := ny*wide + nx; before[to] == 0 && g.Tiles[to] >= realm.Sand && g.Tiles[to] != realm.Snow {
+				before[to] = at + 1
+				next = append(next, to)
+			}
+		}
+	}
+	return from, nil, false
+}
+
+// follow walks along a route.
+func (p *Pilot) follow(way []realm.Gate) error {
+	for i := 0; i < len(way); i += 5 {
+		if err := p.Go(func(a, b int) bool { return far(a, b, way[i].X, way[i].Y) <= 5 }); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Hunt walks to a monster's lair from the nearest temple, beats it and goes back.
+func Hunt(s realm.Start, beast int) (*Pilot, error) {
+	lair := realm.Lairs(s.Seed)[beast]
+	from, way, ok := route(s.World, lair.X, lair.Y)
+	if !ok {
+		return nil, errors.New("no temple lies on this continent")
+	}
+	s.X, s.Y = from.X, from.Y
+	p, err := New(s)
+	if err != nil {
+		return nil, err
+	}
+	return p, p.hunt(beast, way)
+}
+
+func (p *Pilot) hunt(beast int, way []realm.Gate) error {
+	if err := p.follow(way); err != nil {
+		return err
+	}
+	for p.Slain>>beast&1 == 0 {
+		if p.Over {
+			return errors.New("the monster won")
+		}
+		var it *realm.Enemy
+		for _, e := range p.Enemies() {
+			if e.Kind == realm.Monster && e.Which == beast {
+				it = &e
+			}
+		}
+		if it == nil {
+			return errors.New("the lair is empty")
+		}
+		if fought, err := p.fight(); err != nil {
+			return err
+		} else if fought {
+			continue
+		}
+		if err := p.Go(func(a, b int) bool { return far(a, b, it.X, it.Y) <= 3 }); err != nil {
+			return err
+		}
+		if err := p.Act(realm.Stay); err != nil {
+			return err
+		}
+	}
+	slices.Reverse(way)
+	if err := p.follow(way); err != nil {
+		return err
+	}
+	hx, hy := p.Start.X, p.Start.Y
+	if err := p.Go(func(a, b int) bool { return far(a, b, hx, hy) <= 2 }); err != nil {
+		return err
+	}
+	return p.Act(realm.Home)
+}
+
 // duel fights as hoplites have to be fought: strike whoever is beside you, step back before the blow falls, and come again.
 func (p *Pilot) duel() (bool, error) {
 	var close []realm.Enemy
@@ -58,7 +156,7 @@ func (p *Pilot) duel() (bool, error) {
 			close = append(close, e)
 		}
 		beside = beside || d <= 1
-		falling = falling || d <= 1 && e.Raised == 1
+		falling = falling || d <= e.Reach() && e.Raised > 0 && e.Raised <= e.Reach()-d+1
 	}
 	if beside && !falling && p.Act(realm.Strike) == nil {
 		p.struck = p.Tick
@@ -94,8 +192,8 @@ func (p *Pilot) duel() (bool, error) {
 			if d == 0 {
 				score -= 1 << 20
 			}
-			if e.Raised == 1 && d <= 1 {
-				score -= 1000
+			if e.Raised > 0 && e.Raised <= e.Reach() && d <= e.Reach() {
+				score -= 1000 * (e.Reach() - d + 1)
 			}
 			least = min(least, d)
 			score += d
