@@ -15,7 +15,7 @@
 <nav class="rooms" aria-label="Pages"><a href="/">Wallet</a><a href="game.html">Game</a><a href="realm.html" aria-current="page">World</a></nav>
 <main>
   <h1>Deucalion’s world</h1>
-  <p class="lead" id="age"></p>
+  <p class="lead">Walk through a world of Greek myths. Win animals over, free a land and build your camp, while the sea slowly rises.</p>
   <p class="wrong stamp" id="trouble" role="alert" hidden></p>
 
   <section id="stage" aria-label="The world">
@@ -25,6 +25,7 @@
       <div class="zoom"><button type="button" id="closer" aria-label="Closer">+</button><button type="button" id="further" aria-label="Further away">−</button></div>
     </div>
     <p class="under" id="under"></p>
+    <div class="goal" id="goal" hidden><p><b>Next: </b><span id="goal-words"></span></p><button type="button" id="goal-off" aria-label="Hide the tips">×</button></div>
     <p class="news" id="news" role="status"></p>
     <div class="play" id="play" hidden>
       <div class="pad" role="group" aria-label="Walk"></div>
@@ -37,7 +38,6 @@
         <button type="button" id="pause"><b>Pause</b><small>P</small></button>
       </div>
     </div>
-    <label class="ahead" id="ahead">See this world in a later age<select id="when"></select></label>
     <p class="quiet small" id="keys">Arrow keys or W A S D walk, and move the map when it is far away. Plus and minus change the distance. You can also hold the map in the direction you want to go.</p>
   </section>
 
@@ -49,6 +49,11 @@
 
   <form id="begin" class="block" hidden>
     <h2>Begin a trip</h2>
+    <ol class="first" id="first" hidden>
+      <li><b>Find an animal.</b> It lives in a cyan shape that stands still. Solve its puzzle, and it comes with you.</li>
+      <li><b>Free a land.</b> Beat its guards, gather wood and stone, and build a camp.</li>
+      <li><b>Go home.</b> Only then is it yours. You can stop after the first step too.</li>
+    </ol>
     <label>Where<select name="start" id="start"></select></label>
     <label>Who comes along<select name="friend" id="along"></select></label>
     <p class="wrong" role="alert" hidden></p>
@@ -69,9 +74,18 @@
     <ul class="list" id="animals"></ul>
   </section>
 
+  <section id="sea" class="block">
+    <h2>The rising sea</h2>
+    <p id="age"></p>
+    <label class="ahead">See this world in a later age<select id="when"></select></label>
+  </section>
+
   <section id="how">
     <h2>How the world works</h2>
     <ul class="list how">
+      <li class="block"><details><summary>The map</summary>
+        <p>A white temple is a place where trips begin. A land with a golden frame is yours, and one with a white frame belongs to somebody else. Cyan shapes are where animals and enemies live.</p>
+        <p>Drag the map to move it, and use + and − to come closer. Touch a land to hear who guards it and what it would give.</p></details></li>
       <li class="block"><details><summary>A trip</summary>
         <p>You walk in from a temple or from your own camp. Explore, win animals over, beat the guards and build a camp. Then go home: from where you began, from any temple or from a camp you built.</p>
         <p>If your hearts run out, or a quarter of an hour of walking is over, you lose what this one trip found, and nothing else.</p>
@@ -92,7 +106,7 @@
         <p>A land gives a harvest every day, by its ground: wood from forests, ore from rock, fish from shallow water and swamps, grain from grass. It waits for two weeks. After that no more comes in until you collect it, and nothing is lost.</p>
         <p>The harvest pays for five buildings, each in three sizes. Size 2 costs four times as much as size 1, and size 3 nine times. In the mountains everything costs three times as much. Harvests are for building only. Nobody can turn them into coins.</p>
         <p>Collecting and building change an NFT, so each costs the network’s fee.</p></details></li>
-      <li class="block"><details><summary>The rising sea</summary>
+      <li class="block"><details><summary>Why the sea rises</summary>
         <p>In the old story Zeus drowned the world. Deucalion and Pyrrha landed on the last peak, threw stones behind them, and the stones became people. This world is flooding too. It goes through six ages, about three months each: <span id="ages"></span>. The mountains stay dry the longest and are the hardest place to settle.</p>
         <p>When the sea reaches your camp, it sleeps under water. The land stays yours. Walk in from a temple and build a new camp higher up on it, and it wakes. Collect the harvest before the sea comes, because a sleeping land gives none.</p></details></li>
     </ul>
