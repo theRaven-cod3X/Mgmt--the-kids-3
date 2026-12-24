@@ -11,19 +11,23 @@ import { doorstep } from './doorstep.js';
 export const PATHS = [
   { key: 'kids', name: 'Kids', who: 'Under 13', colour: '#FFC85F', to: 'https://malign.me', place: 'Pip’s garden' },
   { key: 'teens', name: 'Teenagers', who: '13 to 17', colour: '#73E3B2', to: 'https://malign.tech', place: 'Pip’s workshop' },
-  { key: 'adults', name: 'Adults', who: '18 and over', colour: '#86CEFF', to: 'https://gameoflife.digital/#games', place: 'Pip’s games' },
+  { key: 'youngadults', name: 'Young adults', who: '18 to 24', colour: '#FF9DB4', to: 'https://gameoflife.digital/#games', place: 'Pip’s games' },
+  { key: 'adults', name: 'Adults', who: '25 and over', colour: '#86CEFF', to: 'https://gameoflife.digital/#games', place: 'Pip’s games' },
 ];
 // Where the grown-ups' paths lead when the view switch on another page asked for a matching page (#adults-talk, ...):
 // the forum instead of the game, or the grown-ups' shop. Pip still only waits on the path; a grown-up taps it.
+// Young adults are adults: both paths lead to the same places.
+/** @param {string} to @param {string} name @returns {Record<string, [string, string]>} */
+const grownUps = (to, name) => ({ youngadults: [to, name], adults: [to, name] });
 /** @type {Record<string, Record<string, [string, string]>>} */
 export const AIMS = {
-  talk: { adults: ['https://gameoflife.digital/forum.html#adults', 'the forum'] },
-  guide: { adults: ['https://gameoflife.digital/wiki.html', 'the guide preview'] },
-  books: { adults: ['https://gameoflife.digital/books.html', 'the books'] },
-  community: { adults: ['https://gameoflife.digital/community.html', 'the community'] },
-  music: { adults: ['https://gameoflife.digital/patron-music.html', 'the patron of music'] },
-  earth: { adults: ['https://gameoflife.digital/patron-earth.html', 'the patron of Earth'] },
-  shop: { adults: ['https://shop.gameoflife.digital', 'the bookshop'] },
+  talk: grownUps('https://gameoflife.digital/forum.html#adults', 'the forum'),
+  guide: grownUps('https://gameoflife.digital/wiki.html', 'the guide preview'),
+  books: grownUps('https://gameoflife.digital/books.html', 'the books'),
+  community: grownUps('https://gameoflife.digital/community.html', 'the community'),
+  music: grownUps('https://gameoflife.digital/patron-music.html', 'the patron of music'),
+  earth: grownUps('https://gameoflife.digital/patron-earth.html', 'the patron of Earth'),
+  shop: grownUps('https://shop.gameoflife.digital', 'the bookshop'),
 };
 // Where each age can go after the landing: Conway's game first, then one more stop and the little games.
 // Children's and teenagers' doors stay on their own sites, which have no leaderboard; only the grown-ups' lead to the game's.
@@ -31,7 +35,8 @@ export const AIMS = {
 export const DOORS = {
   kids: { game: 'https://malign.me/#landed-0', second: ['Balanced Family', 'family.html#view-kids'], games: 'https://malign.me/#games-title' },
   teens: { game: 'https://malign.tech/#landed-0', second: ['Twelve challenges', 'https://malign.tech/#stations-title'], games: 'https://malign.tech/#games-title' },
-  adults: { game: 'https://gameoflife.digital/#play', second: ['Leaderboard', 'https://gameoflife.digital/#leaderboard'], games: 'https://gameoflife.digital/#games' },
+  youngadults: { game: 'https://gameoflife.digital/#play', second: ['Pip’s rooftop', 'https://malign.io/rooftop.html'], games: 'https://gameoflife.digital/#games', scores: 'https://gameoflife.digital/#leaderboard' },
+  adults: { game: 'https://gameoflife.digital/#play', second: ['Leaderboard', 'https://gameoflife.digital/#leaderboard'], games: 'https://gameoflife.digital/#games', scores: 'https://gameoflife.digital/#leaderboard' },
 };
 /** where each path leads now: its own place, or the page the view switch asked for @type {Record<string, [string, string]>} */
 const aim = Object.fromEntries(PATHS.map((p) => [p.key, [p.to, p.place]]));
@@ -57,6 +62,7 @@ if (hello) $('hello').textContent = hello;
 const icons = [
   '<path fill="#78D883" d="M29 32Q8 32 6 12Q26 10 29 32ZM31 26Q30 5 54 5Q52 25 31 26Z"/><path d="M31 49Q32 26 17 21M31 34Q30 24 43 15" fill="none"/><path d="M9 49Q13 37 29 40Q47 37 52 49Z" fill="#F09A5E"/>',
   '<path d="M29 23Q24 6 42 5L35 14 43 21 52 12Q56 28 40 33L20 53Q10 59 6 48Q5 43 10 39Z" fill="#B5D9EF"/><path d="M16 43L36 24" stroke="white"/><circle cx="14" cy="47" r="3" fill="#23416A"/>',
+  '<path fill="#FFD27A" d="M41 6a9 9 0 1 0 10 13A11 11 0 0 1 41 6Z"/><path fill="#B9C6FF" d="M7 54V27H24V54M24 54V16H37V54M37 54V33H53V54"/><path d="M3 54H57"/><path d="M13 35H18M13 44H18M30 25V26M30 35V36M30 45V46M43 41H47" stroke-width="4"/>',
   '<path d="M22 15Q8 10 5 35Q0 60 22 43H38Q60 60 55 35Q52 10 38 15Z" fill="#F9F4DB"/><path d="M13 29H25M19 23V35" stroke-width="4"/><circle cx="38" cy="32" r="3.8" fill="#FD976A"/><circle cx="46" cy="25" r="3.8" fill="#75DEAD"/>',
 ];
 let current=-1, waiting=-1, built=false, frame=0, timer=0, generation=0;
@@ -144,7 +150,7 @@ function game(landing=false) {
   const i=current;
   const p=PATHS[i], topic=Boolean(marsTopic(location.hash)), own=DOORS[p.key];
   /** @type {import('./homecoming.js').Doors} */
-  const doors={game:sized(own.game), second:[own.second[0], own.second[1].startsWith('https:') ? sized(own.second[1]) : own.second[1]], games:sized(own.games)};
+  const doors={game:sized(own.game), second:[own.second[0], own.second[1].startsWith('https:') ? sized(own.second[1]) : own.second[1]], games:sized(own.games), ...(own.scores ? {scores:sized(own.scores)} : {})};
   stopRound=playRound({index:i, place:aim[p.key][1], landing, still:calm(), larger, back:cancel, markStage,
     age:p.key, stops:Object.fromEntries(['community','talk','shop','books'].map(t=>[t,sized((AIMS[t][p.key] ?? MATCH[t][p.key])[0])])),
     doors:topic ? {...doors,game:destination(i)} : doors, topic, menu:()=>openMenu(p.key)});
@@ -258,8 +264,8 @@ function waitOn(/** @type {Event | undefined} */ change=undefined) {
     place.children[1].textContent=local ? 'Choose on Mars' : where[1];
   };
   PATHS.forEach((p,j)=>{
-    if ((key==='kids'||key==='teens') && p.key==='adults') {
-      aimAt(j, ['#adults', 'the adults path on Mars']);
+    if ((key==='kids'||key==='teens') && (p.key==='youngadults' || p.key==='adults')) {
+      aimAt(j, p.key==='adults' ? ['#adults', 'the adults path on Mars'] : ['#youngadults', 'the young adults path on Mars']);
     } else aimAt(j,stops?.[p.key] || [p.to,p.place]);
   });
   if (build && !location.hash && !addressLanguage()) {

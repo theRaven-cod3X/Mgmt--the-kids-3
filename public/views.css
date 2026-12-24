@@ -136,7 +136,7 @@ nav.pip-sites > .pip-menu-open.pip-menu-open { min-width: 0 !important; padding:
 /* End Tailwind layout */
 
 /* The view switch on the game site's community pages and the books: a button at the bottom-left
-   corner that opens the three ages, each leading to the matching page. A <details>, so it needs no script.
+   corner that opens the four ages, each leading to the matching page. A <details>, so it needs no script.
    The look is Lovable's (its port file public/port/views-details.html, 16 Dec 2026), the same as the drawer on Pip's
    sites: a gold pill, a panel with four sand age cards with a hard shadow, the age you are on in gold. Only logical
    properties, so dir="rtl" mirrors it. */
@@ -218,7 +218,7 @@ body[data-place] .views-age { border: 0; border-radius: 0; clip-path: var(--pl-s
 body[data-place] .views-age:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
 .views-close { display: none; }
 
-/* On a phone the three ages are the next screen, as on Mars, not a small window that could open under the bar. The button that
+/* On a phone the four ages are the next screen, as on Mars, not a small window that could open under the bar. The button that
    opened them stays in the corner to close them; the forum's popover lies over its button, so it brings a cross of its own. */
 @media screen and (max-width: 720px) and (min-height: 481px) {
   body[data-place]:has(.views[open], .views-panel:popover-open) { overflow: hidden; }

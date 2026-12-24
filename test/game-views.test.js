@@ -115,6 +115,7 @@ test('links inside a larger demo keep their topic, room and reading mode without
       if (/^(forum|wiki)\.html$/.test(href)) expected += '?slow=1#larger';
       if (/^(?:forum\.html#room-|wiki\.html#field-|dao\.html#senate-)/.test(href) || ['forum.html#rooms', 'wiki.html#seats', 'community.html#proposal', 'dao.html#wallet', 'dao.html#overview', 'dao.html#treasury'].includes(href) || href.startsWith('index.html#')) expected = href.replace('#', '?slow=1#');
       if (href === 'https://malign.io/map.html') expected += '?slow=1#adults';
+      if (href === 'https://malign.io/rooftop.html') expected += '?slow=1';
       if (/^https:\/\/malign\.io\/(?:heroes|hero-[a-z]+|muse-[a-z]+|music|roadmap)\.html$/.test(href)) expected += '?slow=1#view-adults';
       assert.equal(large[index], expected, file + ' → ' + href);
     }

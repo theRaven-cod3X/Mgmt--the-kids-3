@@ -1,9 +1,9 @@
-// Pip's 36 alignment questions: six chapters, and in each two questions for kids, two for teenagers and two for
-// adults. Every question is suitable for every age, so the whole quiz can be read by anyone. No answer is wrong:
+// Pip's 42 alignment questions: six chapters, and in each two questions for kids, two for teenagers, one for young
+// adults and two for adults. Every question is suitable for every age, so the whole quiz can be read by anyone. No answer is wrong:
 // what Pip says is about the question, never about the person. Nothing is scored, kept or sent.
 
 /** @typedef {{ ask: string, answers: string[], say: string | string[] }} Question what Pip says to every answer, or one line for each */
-/** @typedef {{ name: string, sign: string, kids: Question[], teens: Question[], adults: Question[] }} Chapter */
+/** @typedef {{ name: string, sign: string, kids: Question[], teens: Question[], youngadults: Question[], adults: Question[] }} Chapter */
 
 /** @param {string} ask @param {string[]} answers @param {string | string[]} say @returns {Question} */
 const q = (ask, answers, say) => ({ ask, answers, say });
@@ -29,6 +29,10 @@ export const CHAPTERS = [
       q('An AI could do your team’s whole project. What do you choose?', ['Use it for ideas', 'Let it do everything'],
         'Say where the AI helped, and the work is still yours.'),
     ],
+    youngadults: [
+      q('You are writing your first job application. How should an AI help?', ['Ask me good questions', 'Write it all for me'],
+        'Your own words are what they want to meet. I can check the spelling.'),
+    ],
     adults: [
       q('A child loves building rockets. What’s my job as their AI helper?', JOBS, JOBS_SAID),
       q('Will an AI like me take your job?', ['It will replace me', 'It can make my job better'],
@@ -47,6 +51,10 @@ export const CHAPTERS = [
       q('An AI picks the teams. What should everyone know?', ['How it picks', 'Who can change it'],
         'When people can read the rule, they can question it. That keeps it fair.'),
     ],
+    youngadults: [
+      q('An app shows you a different price because of your age. What do you want?', ['To see the rule', 'The same price for all'],
+        'A rule you can see is a rule you can question. Asking is always fair.'),
+    ],
     adults: [
       q('If an AI plays against you, what should it know before you choose?', PEEK, PEEK_SAID),
       q('An AI sorts job applications. Who should decide in the end?', ['A person', 'The AI, checked by a person'],
@@ -64,6 +72,10 @@ export const CHAPTERS = [
         'Check before you share. Where a picture came from tells you a lot.'),
       q('Should an AI always say that it is an AI?', ['Yes, always', 'Only when asked'],
         'I always say it. You should know who you are talking to.'),
+    ],
+    youngadults: [
+      q('A video shows someone famous saying something wild. What do you do first?', ['Look for the source', 'Ask what others think'],
+        'Good. A made-up video can look very real, so check it before you share it.'),
     ],
     adults: [
       q('An AI answers quickly and sounds sure. What do you check?', ['Where it comes from', 'Whether others agree'],
@@ -84,6 +96,10 @@ export const CHAPTERS = [
       q('An app wants to know where you are all day. What do you choose?', ['Only while I use it', 'Never'],
         'Both are good choices. You can change your mind in the settings.'),
     ],
+    youngadults: [
+      q('A new flatmate wants a camera in the kitchen. What do you say?', ['Let’s talk about it first', 'No camera, please'],
+        'A home belongs to everyone who lives in it. Everyone gets a say.'),
+    ],
     adults: [
       q('An AI could remember everything you tell it. What should it keep?', ['Only what I allow', 'Nothing at all'],
         'This quiz keeps nothing. Forgetting can be polite.'),
@@ -102,6 +118,10 @@ export const CHAPTERS = [
         'An AI can chat, but it cannot sit next to you. People need people.'),
       q('Someone in the group is being teased. What do you do?', ['Stand by them', 'Tell someone I trust'],
         'Both help. Nobody has to be brave alone.'),
+    ],
+    youngadults: [
+      q('You moved to a new town and know nobody. What could an AI do?', ['Suggest where people meet', 'Practise small talk with me'],
+        'I can help with the first hello. The friends you find yourself.'),
     ],
     adults: [
       q('Someone you love is sad. What should an AI do?', ['Suggest that I call them', 'Stay out of it'],
@@ -122,6 +142,10 @@ export const CHAPTERS = [
       q('An AI could help with one big problem. Which one first?', ['Clean water for all', 'A cure for an illness'],
         'People should choose that together. I will happily carry the buckets.'),
     ],
+    youngadults: [
+      q('You vote for the first time. What should an AI do?', ['Explain both sides', 'Stay out of it'],
+        'I can explain how it works. The choice is yours alone.'),
+    ],
     adults: [
       q('I dream of peace, families together and a healthy life for everyone. What matters most to you today?', ['Peace', 'Family', 'Health'],
         ['Let’s make room for a quiet moment. Even a rocket can glide.', 'Let’s ask someone what they’d love to play. Then we can take turns.',
@@ -131,11 +155,12 @@ export const CHAPTERS = [
     ] },
 ];
 
-/** Six questions for the launch, one from each chapter, for the pilot's age. A second flight brings the other six.
+/** Six questions for the launch, one from each chapter, for the pilot's age. A second flight brings the other six. Young
+ * adults have six of their own, and share the adults' for the second flight.
  * @param {string} age @param {number} [flight] @returns {Question[]} */
 export function sixFor(age, flight = 0) {
-  const who = age === 'kids' || age === 'teens' ? age : 'adults';
+  const who = age === 'kids' || age === 'teens' ? age : age === 'youngadults' && flight % 2 === 0 ? age : 'adults';
   return CHAPTERS.map((chapter) => chapter[who][flight % 2]);
 }
 /** The six questions of one chapter. @param {number} index */
-export const chapterQuestions = (index) => { const { kids, teens, adults } = CHAPTERS[index]; return [...kids, ...teens, ...adults]; };
+export const chapterQuestions = (index) => { const { kids, teens, youngadults, adults } = CHAPTERS[index]; return [...kids, ...teens, ...youngadults, ...adults]; };

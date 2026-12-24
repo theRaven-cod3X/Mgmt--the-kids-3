@@ -217,6 +217,7 @@ Grown-ups play the prediction game. Kids and teenagers have places of their own.
 | 🪐 **Mars** · malign.io | everyone | Pick your flight path to Earth. Then follow **Pip’s journey** and play *Which animal comes next?* |
 | 🌻 **Pip's garden** · malign.me | kids under 13 | Plant the twelve animals of the zodiac as seeds made of squares, press play, and collect their stickers on the garden's sheet. |
 | 🔧 **Pip's workshop** · malign.tech | 13 to 17 | Twelve stations, one puzzle each: make a shape that freezes, one that flips, one that flies. |
+| 🌇 **Pip's rooftop** · malign.io/rooftop.html | 18 to 24 | The games, six first times that Pip talks about, a shelf of books, and the community. |
 | 🛍️ **Pip's shop** · malign.shop | everyone | The shop's door. Each age has its own shop: **shop.malign.me** (kids) and **shop.malign.tech** (teenagers), where nobody pays and you turn an idea into a postcard, and **shop.gameoflife.digital** (grown-ups), with the books. |
 | 🐢 **Bigger and slower** · [gameoflife.digital/?slow=1](https://gameoflife.digital/?slow=1) | anyone, in Settings | The game with bigger words and squares and slower worlds. |
 

@@ -1782,8 +1782,8 @@ html.slow .key:not(.door) { font-size: 17px; }
 .digits-type:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
 .pin-card .digits-type { justify-self: center; }
 
-/* Who is playing? The three ages in the menu, as on Pip's other sites (their shell.js): kids and teenagers open their own
-   sites, adults stay in the game. The age in use is filled. */
+/* Who is playing? The four ages in the menu, as on Pip's other sites (their shell.js): kids and teenagers open their own
+   sites, young adults Pip's rooftop, adults stay in the game. The age in use is filled. */
 .nav-ages { flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); align-items: center; gap: 6px; margin-top: 8px; padding-top: 12px; border-top: 2px solid var(--line); }
 .nav-ages-ask { grid-column: 1 / -1; font-weight: 800; font-size: 14px; color: var(--soft); }
 #nav .nav-age { min-height: 48px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper); color: var(--ink); font: inherit; font-size: 16px; font-weight: 800; text-decoration: none; cursor: pointer; }

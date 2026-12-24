@@ -37,7 +37,7 @@ test('two short pages from each chapter for young children, none about death', (
 });
 
 test('the older the reader, the more books, and the pages about death only where a grown-up looks', () => {
-  assert.deepEqual([...page.matchAll(/<a href="#age-(\d+)" data-age="\1"/g)].map((m) => m[1]), ['3', '6', '9', '13', '18', '65']);
+  assert.deepEqual([...page.matchAll(/<a href="#age-(\d+)" data-age="\1"/g)].map((m) => m[1]), ['3', '6', '9', '13', '18', '25', '65']);
   const shelf = page.slice(page.indexOf('class="book-trio"'), page.indexOf('</ul>', page.indexOf('class="book-trio"')));
   const books = [...shelf.matchAll(/data-from="(\d+)"><a href="#[\w-]+" data-book="(\w+)"/g)].map((m) => ({ from: Number(m[1]), book: m[2] })).sort((a, b) => b.from - a.from);
   const at = (age) => books.filter((b) => b.from <= age).map((b) => b.book);
@@ -46,6 +46,8 @@ test('the older the reader, the more books, and the pages about death only where
   assert.deepEqual(at(9), ['map', ...at(6)]);
   assert.deepEqual(at(13), ['still', ...at(9)]);
   assert.deepEqual(at(18), ['grown', 'little', ...at(13)]);
+  assert.deepEqual(at(25), at(18), 'young adults are grown-ups: they may read all that Adults read');
+  assert.match(page, /data-age="18" data-opens="still"/, 'their shelf opens at Still Dreaming');
   assert.deepEqual(at(65), ['heart', ...at(18)]);
 });
 

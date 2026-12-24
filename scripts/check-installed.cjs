@@ -19,6 +19,8 @@ async function run() {
     locale: 'en', viewport: null, reducedMotion: 'reduce',
     args: ['--disable-background-networking', '--no-proxy-server', '--host-resolver-rules=MAP localhost 127.0.0.1, MAP * ~NOTFOUND'],
   });
+  // The introductions have their own check (check-intros.cjs). Here they would lie over the games.
+  await context.addInitScript(() => localStorage.setItem('gol.introduced', '["games","gallery","leaderboard","friends","stations"]'));
   try {
     await new Promise((resolve, reject) => game.once('error', reject).listen(0, '127.0.0.1', resolve));
     const manifestId = 'http://localhost:' + game.address().port + '/';
@@ -53,7 +55,7 @@ async function run() {
       await offline.locator('.scene-back').click();
     }
     await offline.locator('.brand').click();
-    await offline.locator('.guides-more a[href="#credits"]').click();
+    await offline.locator('.guides a[href="#credits"]').click();
     await offline.locator('.film-game').click();
     await offline.locator('.lm-star').first().click();
     await offline.locator('.scene-back').click();
@@ -62,7 +64,7 @@ async function run() {
     await offline.locator('.hero-reader[open] .hero-symbol').waitFor();
     await offline.locator('.hero-all').click();
     await offline.locator('.brand').click();
-    await offline.locator('.start .btn.go').click();
+    await offline.evaluate(() => { location.hash = '#practice'; });
     await offline.locator('.view-practice').waitFor();
     await offline.reload();
     await offline.locator('.view-practice .pp-howto[open]').waitFor();

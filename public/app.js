@@ -20,7 +20,7 @@ import { startPlatform, installKind, install, onInstallChange } from './platform
 import { checkNickname, suggestNickname } from './nickname.js';
 import { snakeRing } from './snakes.js';
 import { ageDestination, ageGroupFor, ageRoute, asksYear, isAdult, reusableSession, setupRoute } from './gate.js';
-import { marsPage, setupFlights, roadmapUrl, youthDestination } from './views.js';
+import { marsPage, rooftopPage, setupFlights, roadmapUrl, youthDestination } from './views.js';
 import { store } from './store.js';
 import { gameShelf, allGames, gameBadge, openSceneGame } from './scene-games.js';
 import { zodiacLauncher } from './scene-extra.js';
@@ -1573,8 +1573,8 @@ function chrome(route) {
   nav.classList.remove('open');
   navOpener = null;
   nav.setAttribute('aria-label', t('Menu'));
-  // Who is playing? The same three ages as the switch on Pip's other sites. Kids and teenagers have their own sites
-  // (the game never links the other way); adults are here. Bigger and slower is a setting, not an age.
+  // Who is playing? The same four ages as the switch on Pip's other sites. Kids and teenagers have their own sites
+  // (the game never links the other way). Young adults and adults play here; young adults also have Pip's rooftop. Bigger and slower is a setting, not an age.
   const slowNow = store.slow();
   const community = nav.querySelector('a[href="community.html"]');
   if (slowNow) community?.setAttribute('href', 'community.html?slow=1');
@@ -1594,6 +1594,7 @@ function chrome(route) {
     el('span', { class: 'nav-ages-ask', 'aria-hidden': 'true', text: t('Who is playing?') }),
     el('a', { class: 'nav-age', href: youthDestination(route, 'kids'), rel: 'noreferrer' }, ageFace('🌱', t('Kids'))),
     el('a', { class: 'nav-age', href: youthDestination(route, 'teens'), rel: 'noreferrer' }, ageFace('🔧', t('Teens'))),
+    el('a', { class: 'nav-age', href: rooftopPage(slowNow), rel: 'noreferrer' }, ageFace('🌇', t('Young adults'))),
     el('button', { class: 'nav-age', type: 'button', 'aria-pressed': 'true', onclick: stay }, ageFace('🎮', t('Adults'))),
   ]);
   nav.append(ages, el('div', { class: 'nav-tools' }, [soundButton, treeButton, themeButton, help, tune]));

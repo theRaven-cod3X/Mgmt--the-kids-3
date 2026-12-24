@@ -54,7 +54,7 @@ test('an empty board is empty, one seed dies, and a board at the cap is still al
 const files = (dir) => readdirSync(path.join(ROOT, dir), { withFileTypes: true }).filter((e) => e.isFile()).map((e) => e.name).map((f) => [`${dir}/${f}`, readFileSync(path.join(ROOT, dir, f), 'utf8')]);
 // The adult bookshop's whole menu, the same rooms as the game's own.
 const BOOKSHOP = ['#leaderboard', 'forum.html', 'wiki.html', 'chamber.html', 'senate.html', 'patrons.html', 'dao.html#treasury', 'tokenomics.html', 'dao.html#wallet', 'office.html'].map(path => 'https://gameoflife.digital/' + path);
-const ALLOWED = [...BOOKSHOP, 'https://malign.io/music.html', 'https://gameoflife.digital/#games', 'https://gameoflife.digital/?slow=1#games', 'https://malign.io', 'https://malign.io/#adults-shop', 'https://malign.io/#seniors-shop', 'https://malign.me', 'https://malign.tech', 'https://malign.shop', 'https://gameoflife.digital', 'https://gameoflife.digital/?slow=1', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/discussions/categories/ideas', 'https://gameoflife.digital/books.html', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3',
+const ALLOWED = [...BOOKSHOP, 'https://malign.io/rooftop.html', 'https://malign.io/music.html', 'https://gameoflife.digital/#games', 'https://gameoflife.digital/?slow=1#games', 'https://malign.io', 'https://malign.io/#adults-shop', 'https://malign.io/#seniors-shop', 'https://malign.me', 'https://malign.tech', 'https://malign.shop', 'https://gameoflife.digital', 'https://gameoflife.digital/?slow=1', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/discussions/categories/ideas', 'https://gameoflife.digital/books.html', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3',
   'https://malign.me/pip-books.html', 'https://shop.malign.me', 'https://shop.malign.tech', 'https://shop.malign.me/ideas.html', 'https://shop.malign.tech/ideas.html', 'https://shop.gameoflife.digital', 'https://gameoflife.digital/community.html', 'https://gameoflife.digital/dao.html', 'https://malign.me/kids-talk.html', 'https://malign.tech/teens-talk.html', 'https://gameoflife.digital/patron-earth.html', 'https://gameoflife.digital/patron-music.html', // Pip's map: each age's own shop
   'https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ROADMAP.md', 'https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ZODIAC_PRESETS.md'];
 
@@ -80,6 +80,8 @@ const mapLinks = {
   'crossroads/heroes.html': [sharedRoad, 'https://raven.malign.io/author.html#dedications'],
   'crossroads/music.html': [sharedRoad, 'https://raven.malign.io/author.html#listen'],
   'crossroads/artists.html': [sharedRoad, 'https://raven.malign.io/author.html#listen'],
+  // the young adults' own page: grown-ups' places, and the bookshelf on malign.me
+  'crossroads/rooftop.html': [sharedRoad, 'https://gameoflife.digital/#play', 'https://gameoflife.digital/#games', 'https://malign.me/pip-books.html#age-18', 'https://gameoflife.digital/books.html', 'https://shop.gameoflife.digital', 'https://gameoflife.digital/community.html', 'https://gameoflife.digital/forum.html#adults', 'https://gameoflife.digital/wiki.html'],
   'crossroads/roadmap.html': [sharedRoad, 'https://raven.malign.io/author.html']
 };
 
@@ -123,14 +125,14 @@ test('these pages keep nothing and send nothing', () => {
   }
 });
 
-test('every path of the crossroads lands: kids on malign.me, teenagers on malign.tech, adults on gameoflife.digital', () => {
+test('every path of the crossroads lands: kids on malign.me, teenagers on malign.tech, young adults and adults on gameoflife.digital', () => {
   const source = readFileSync(path.join(ROOT, 'crossroads', 'crossroads.js'), 'utf8');
   const paths = [...source.matchAll(/\{ key: '(\w+)', name: '[^']+', who: '[^']+', colour: '#[0-9A-F]{6}', to: (null|'[^']+'), place: '[^']+' \}/g)].map((m) => [m[1], m[2].replace(/'/g, '')]);
-  assert.deepEqual(paths, [['kids', 'https://malign.me'], ['teens', 'https://malign.tech'], ['adults', 'https://gameoflife.digital/#games']]);
-  // and with scripts off, the same three places are plain links
+  assert.deepEqual(paths, [['kids', 'https://malign.me'], ['teens', 'https://malign.tech'], ['youngadults', 'https://gameoflife.digital/#games'], ['adults', 'https://gameoflife.digital/#games']]);
+  // and with scripts off, the same places are plain links
   const page = readFileSync(path.join(ROOT, 'crossroads', 'index.html'), 'utf8');
   const plain = page.slice(page.indexOf('<noscript>'), page.indexOf('</noscript>'));
-  for (const address of ['https://malign.me', 'https://malign.tech', 'https://gameoflife.digital/#games']) assert.ok(plain.includes(`href="${address}"`), address);
+  for (const address of ['https://malign.me', 'https://malign.tech', 'https://malign.io/rooftop.html', 'https://gameoflife.digital/#games']) assert.ok(plain.includes(`href="${address}"`), address);
   // a page that comes back from the browser's memory puts Pip back on Mars
   assert.match(source, /addEventListener\('pageshow'/);
 });

@@ -50,7 +50,7 @@ async function support(page, base, requests) {
   assert.deepEqual(requests, []);
   assert.equal(await part('body[data-year-told]').count(), 0);
   assert.deepEqual(await part('.views-age:not([data-slow])').evaluateAll(nodes => nodes.map(n => n.href)),
-    ['https://shop.malign.me/', 'https://shop.malign.tech/']);
+    ['https://shop.malign.me/', 'https://shop.malign.tech/', 'https://malign.io/rooftop.html']);
   await tellYear(page);
   await part('.cup-heading h1:focus').waitFor();
   await part('.pool-status[data-state=offline]').waitFor();

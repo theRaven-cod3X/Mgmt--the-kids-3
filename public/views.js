@@ -26,7 +26,8 @@ export function youthDestination(route, age) {
 export function largerLink(to, origin) {
   if (to.origin === SITES.crossroads && /^(?:#(?:view-)?adults)?$/.test(to.hash)) {
     to.searchParams.set('slow', '1');
-    to.hash = ['/', '/map.html'].includes(plainPath(to.pathname)) ? 'adults' : 'view-adults';
+    // The rooftop is the young adults' page: it stays theirs in larger print.
+    if (plainPath(to.pathname) !== '/rooftop.html') to.hash = ['/', '/map.html'].includes(plainPath(to.pathname)) ? 'adults' : 'view-adults';
   } else if (to.origin === SITES.raven && !to.search && !to.username && !to.password &&
              ['/', '/author.html', '/roadmap.html'].includes(plainPath(to.pathname))) {
     to.hostname = new URL(SITES.ravenLarge).hostname;
@@ -50,6 +51,9 @@ export function largerLink(to, origin) {
 export function marsPage(page, large) {
   return SITES.crossroads + '/' + page + (large ? '?slow=1' : '') + (['', 'map.html'].includes(page) ? '#adults' : '#view-adults');
 }
+
+/** Pip's page for young adults, 18 to 24. @param {boolean} large */
+export const rooftopPage = large => SITES.crossroads + '/rooftop.html' + (large ? '?slow=1' : '');
 
 /** A dedicated public path, independent of the current game URL, invitation or section.
  * @param {boolean} large */

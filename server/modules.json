@@ -165,8 +165,9 @@
       ]
     },
     "books": {
-      "about": "The book catalogue, shelves, reviews and book NFTs",
+      "about": "The book catalogue, shelves, reviews, book NFTs and the books for readers of 18 and over",
       "files": [
+        "adult-books.js",
         "book-chain.js",
         "book-nfts.js",
         "book-reviews.js",
