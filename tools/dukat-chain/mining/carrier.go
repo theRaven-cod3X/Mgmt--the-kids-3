@@ -98,9 +98,12 @@ func (k Keeper) OpenFor(ctx context.Context, id string, payer sdk.AccAddress, he
 	return k.save(ctx, key(worldPrefix, id), &w)
 }
 
-// WalkWork is what Walk costs every validator, in cells, for a board of this revision.
-func WalkWork(revision uint32, generations uint64) uint64 {
-	n := uint64(max(side(revision), 64))
+// Size counts how often a board has become wider: 0 for 32 by 32, 1 for 64 by 64, and so on. It ends with the widest one.
+func Size(revision uint32) uint32 { return min(revision, topRevision) }
+
+// WalkWork is what Walk costs every validator, in cells, for a board of this size.
+func WalkWork(size uint32, generations uint64) uint64 {
+	n := uint64(max(Side(size), 64))
 	return (generations + checkSides*n) * n * n
 }
 
@@ -119,18 +122,16 @@ func (k Keeper) Walk(ctx context.Context, id string, generations uint64) (alive 
 	if err != nil {
 		return false, err
 	}
-	n := side(w.Revision)
+	n := Side(w.Revision)
 	if len(packed) != n*n/8 {
 		return false, sdkerrors.ErrLogic.Wrap("this world has no board")
 	}
-	now := unpack(n, packed)
-	next := newBoard(now.n)
+	r := newRun(unpack(n, packed))
 	for range generations {
-		now.step(next)
-		now, next = next, now
+		r.step()
 	}
-	end := now.packed(n)
-	if !developing(now, next) {
+	end := r.now.packed(n)
+	if !r.developing() {
 		return false, nil
 	}
 	if err := kv.Set(key(boardPrefix, id), end); err != nil {

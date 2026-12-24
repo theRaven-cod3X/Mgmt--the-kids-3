@@ -62,26 +62,32 @@ tally();
 $('random').onclick = () => { for (const g of [small, big]) g.fill(() => Math.random() < 0.3); tally(); };
 $('clear').onclick = () => { for (const g of [small, big]) g.fill(() => false); tally(); };
 
+const sheet = document.createElement('canvas'); // one dot a cell, before it is drawn large
+
 /** Draws a board on a canvas. "at" says which colour a cell has, or 0, and "strong" how strong it is, from 0 to 1. The board can fill a part of the canvas, from its corner. */
 function paint(canvas, n, at, part = 1, strong = null) {
   const style = getComputedStyle(document.documentElement);
-  const colours = [1, 2, 3, 4, 5].map((c) => style.getPropertyValue('--c' + c));
-  const ctx = canvas.getContext('2d'), size = (canvas.width * part) / n;
-  ctx.globalAlpha = 1;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const colours = [1, 2, 3, 4, 5].map((c) => parseInt(style.getPropertyValue('--c' + c).trim().slice(1), 16));
+  sheet.width = sheet.height = n;
+  const small = sheet.getContext('2d'), dots = small.createImageData(n, n);
   for (let i = 0; i < n * n; i++) {
     const c = at(i);
     if (!c) continue;
-    if (strong) ctx.globalAlpha = strong(i);
-    ctx.fillStyle = colours[c - 1];
-    ctx.fillRect((i % n) * size, Math.floor(i / n) * size, size, size);
+    const colour = colours[c - 1];
+    dots.data.set([colour >> 16, (colour >> 8) & 255, colour & 255, strong ? strong(i) * 255 : 255], i * 4);
   }
+  small.putImageData(dots, 0, 0);
+  const ctx = canvas.getContext('2d'), size = canvas.width * part;
+  ctx.imageSmoothingEnabled = n > canvas.width; // a wide board on a small picture fades, and loses nothing
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(sheet, 0, 0, size, size);
 }
 
 // ---------- watching a world ----------
 
 const says = { lives: 'Life goes on', dies: 'It dies out' };
 const alive = (cells, i) => (cells[i >> 3] >> (i & 7)) & 1;
+const WIDER = 4; // so often a world gets wider. Every later round stays on that board
 const PIP = 4, SOLVERS = 5; // colours. 1 to 3 are the player's to choose from
 let stages = []; // every board the open world had: its side, the generations there are pictures of, and those pictures
 let moments = []; // what the replay shows, one after the other
@@ -90,41 +96,44 @@ let place = { stage: 0, generation: 0 }; // what the canvas shows. Between two p
 let worked = null; // the last board that was
 let held = null; // how often each side held each square, for the heat map
 let clock = 0; // runs while the replay does
+let open = null; // the open world, and which part of its life is shown
 
 /** One generation more. A new square takes the colour of most of its three parents, or of the first when all differ, as in the game (public/life.js). */
 function step(cells, n) {
-  const next = new Uint8Array(cells.length), near = new Uint8Array(3);
-  for (let y = 0; y < n; y++) {
-    const rows = [((y + n - 1) % n) * n, y * n, ((y + 1) % n) * n];
-    for (let x = 0; x < n; x++) {
-      const l = (x + n - 1) % n, r = (x + 1) % n, i = rows[1] + x;
-      let count = 0;
-      for (const j of [rows[0] + l, rows[0] + x, rows[0] + r, rows[1] + l, rows[1] + r, rows[2] + l, rows[2] + x, rows[2] + r]) {
-        if (cells[j]) { if (count < 3) near[count] = cells[j]; count++; }
-      }
-      if (cells[i] && (count === 2 || count === 3)) next[i] = cells[i];
-      else if (count === 3) next[i] = near[1] === near[2] ? near[1] : near[0];
-    }
+  const next = new Uint8Array(cells.length), count = new Uint8Array(cells.length);
+  const around = (i) => {
+    const x = i % n, up = (i - x + n * (n - 1)) % (n * n), row = i - x, down = (row + n) % (n * n), l = (x + n - 1) % n, r = (x + 1) % n;
+    return [up + l, up + x, up + r, row + l, row + r, down + l, down + x, down + r];
+  };
+  const near = new Set(); // most of a wide board is empty, so only what lies beside life is looked at
+  for (let i = 0; i < cells.length; i++) if (cells[i]) for (const j of around(i)) if (++count[j] === 3) near.add(j);
+  for (let i = 0; i < cells.length; i++) if (cells[i] && (count[i] === 2 || count[i] === 3)) next[i] = cells[i];
+  for (const i of near) {
+    if (cells[i] || count[i] !== 3) continue;
+    const [first, second, third] = around(i).map((j) => cells[j]).filter(Boolean);
+    next[i] = second === third ? second : first;
   }
   return next;
 }
 
-/** The boards of a world: the game it began with, and every bigger one after it. */
-function lifeOf(world) {
+/** The boards in one part of a world's life. The first part is the game it began with and every wider board. After that each round is a part. */
+function lifeOf(world, part) {
   const first = world.boards.map((b) => Uint8Array.from(b, Number));
   const mine = world.match?.color || first[0].find((c) => c) || 3;
-  return [{ side: 32, generations: first.map((_, t) => t), picture: (k) => first[k] }, ...world.grown.map(({ side, generations, boards, pip, solvers, own }) => ({
-    side, generations, own, picture: (k) => {
-      const all = fromBase64(boards[k]), his = fromBase64(pip[k]), theirs = fromBase64(solvers[k]);
-      return Uint8Array.from({ length: side * side }, (_, i) => (!alive(all, i) ? 0 : alive(his, i) ? PIP : alive(theirs, i) ? SOLVERS : mine));
-    } }))];
+  const grown = world.grown.map(({ number, side, generations, boards, pip, solvers, own }) => ({
+    side, generations, own, round: number - WIDER + 1, picture: (k) => {
+      const all = fromBase64(boards[k]), his = fromBase64(pip[k]), theirs = fromBase64(solvers[k]), out = new Uint8Array(side * side);
+      for (let i = 0; i < out.length; i++) if (alive(all, i)) out[i] = alive(his, i) ? PIP : alive(theirs, i) ? SOLVERS : mine;
+      return out;
+    } }));
+  return part ? grown : [{ side: 32, generations: first.map((_, t) => t), picture: (k) => first[k] }, ...grown];
 }
 
 /** The replay: every picture, and between two boards the old one moves into a corner of the new. */
 function replay() {
   return stages.flatMap(({ generations }, stage) => {
     const all = generations.map((generation, k) => ({ stage, generation,
-      stay: k === generations.length - 1 ? 1200 : stage ? (k ? 50 : 2500) : 220 }));
+      stay: k === generations.length - 1 ? 1200 : stages[stage].side > 32 ? (k ? 50 : 2500) : 220 }));
     if (stage < stages.length - 1) for (let i = 1; i <= 10; i++) all.push({ stage, generation: generations.at(-1), part: 1 - i / 20, stay: 60 });
     return all;
   });
@@ -167,8 +176,8 @@ function draw(part = 1) {
   const { stage, generation } = place, { side } = stages[stage], heat = asHeat() && heatAt(place), cells = heat ? heat.who : boardAt(place);
   paint($('film'), side, (i) => cells[i], part, heat && ((i) => heat.strong[i]));
   const words = part < 1 ? 'The board grows to ' + square(side * 2) + '.'
-    : stage && !generation ? 'The board grows to ' + square(side) + (stages[stage].own ? '. The player solved it, so the new squares have the player’s colour.' : '. The solver’s new squares are grey.')
-      : square(side) + ' board · generation ' + count(generation) + ' of ' + count(lastOf(stage));
+    : side > 32 && !generation ? (stages[stage].round > 1 ? 'Round ' + count(stages[stage].round) + ' begins on the ' + square(side) + ' board' : 'The board grows to ' + square(side)) + (stages[stage].own ? '. The player solved it, so the new squares have the player’s colour.' : '. The solver’s new squares are grey.')
+      : square(side) + ' board · ' + (stages[stage].round > 1 ? 'round ' + count(stages[stage].round) + ' · ' : '') + 'generation ' + count(generation) + ' of ' + count(lastOf(stage));
   $('generation').textContent = words;
   $('moment').setAttribute('aria-valuetext', words);
   const has = [0, 0, 0, 0, 0, 0];
@@ -239,7 +248,9 @@ function play() {
   $('back').disabled = $('next').disabled = false;
   clock = setTimeout(() => {
     if (at < moments.length - 1) moment(at + 1);
-    if (at < moments.length - 1) play(); else pause();
+    if (at < moments.length - 1) play();
+    else if (open.part < lastPart()) openPart(open.part + 1, true).catch(lost);
+    else pause();
   }, moments[at].stay);
 }
 
@@ -253,7 +264,34 @@ for (const [id, steps] of [['back', -1], ['next', 1]]) {
 }
 $('moment').oninput = () => { moment(Number($('moment').value)); pause(); };
 for (const input of $('match').querySelectorAll('[name=view]')) input.onchange = () => draw(clock ? moments[at].part : 1);
-$('match').addEventListener('close', () => { clearTimeout(clock); clock = 0; });
+$('match').addEventListener('close', () => { clearTimeout(clock); clock = 0; open = null; });
+
+const lastPart = () => Math.max(0, open.world.revision - WIDER);
+
+/** Shows one part of the open world's life. Where the history is long, the program may first have to play what came before. */
+async function openPart(part, playing) {
+  const here = open;
+  clearTimeout(clock);
+  clock = 0;
+  $('part').disabled = true;
+  try {
+    if (part !== here.part) {
+      $('generation').textContent = 'Working out this round.';
+      const world = await ask('film?id=' + here.world.id + '&round=' + (part ? part + WIDER : 0));
+      if (open !== here) return; // closed meanwhile
+      Object.assign(here, { world, part });
+    }
+  } finally { $('part').disabled = false; }
+  stages = lifeOf(here.world, part);
+  worked = held = null;
+  moments = replay();
+  $('part').value = part;
+  $('moment').max = moments.length - 1;
+  if (playing) { moment(0); play(); } else { moment(moments.length - 1); pause(); }
+}
+
+const lost = (e) => { if (open) { pause(); $('generation').textContent = whyNot(e); } };
+$('part').onchange = () => openPart(Number($('part').value), !matchMedia('(prefers-reduced-motion: reduce)').matches).catch(lost);
 
 async function watch(id) {
   const world = await ask('film?id=' + id);
@@ -272,22 +310,21 @@ async function watch(id) {
       + (m.winner === 'pip' ? 'Pip takes nothing else: no coins move, and the world is still ' + theirs + (world.next || world.asked ? ' and can still grow.' : '.') : 'Points are not coins, and the world is ' + theirs + ' whoever wins.');
   }
   if (world.grown.length) $('match-words').textContent += ' The match ended on the first board. On the bigger ones the chain keeps which squares live, not whose they are. Their colours follow the game’s own rule: a new square takes the colour of most of its parents.';
-  stages = lifeOf(world);
-  worked = held = null;
-  moments = replay();
-  const colour = world.match?.color || stages[0].picture(0).find((c) => c) || 3;
-  $('sides').replaceChildren(...[[colour, m ? you : 'The player', true], [PIP, 'Pip', m], [SOLVERS, 'Solvers', world.grown.some((g) => !g.own)]].filter((side) => side[2]).map(([c, who]) => {
+  const colour = world.match?.color || Number([...world.boards[0]].find(Number)) || 3;
+  $('sides').replaceChildren(...[[colour, m ? you : 'The player', true], [PIP, 'Pip', m], [SOLVERS, 'Solvers', world.grown.some((g) => !g.own) || world.revision > WIDER]].filter((side) => side[2]).map(([c, who]) => {
     const li = el('li', {}, el('span', { textContent: who }), ' ', el('b'));
     li.dataset.color = c;
     li.style.setProperty('--c', 'var(--c' + c + ')');
     return li;
   }));
   $('match').querySelector('[name=view][value=squares]').checked = true;
-  $('moment').max = moments.length - 1;
+  open = { world, part: 0 };
+  $('part').replaceChildren(...Array.from({ length: lastPart() + 1 }, (_, i) => el('option', { value: i, textContent: i ? 'Round ' + count(i + 1) : 'From the match to ' + square(512) })));
+  $('part-box').hidden = !lastPart();
   $('match').showModal();
   $('match-title').focus();
   // Who asked for less motion sees the end, and can start the replay.
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { moment(moments.length - 1); pause(); } else { moment(0); play(); }
+  await openPart(0, !matchMedia('(prefers-reduced-motion: reduce)').matches);
 }
 
 /** Pip's squares come out of the block after the player's, so this waits for that one. */
@@ -322,7 +359,12 @@ function form(id, world) {
 }
 
 function askToGrow(w) {
-  $('grow-words').textContent = 'The new board is ' + square(w.next.side) + '. Life on it has to develop for ' + count(w.next.target) + ' generations, '
+  const { round } = w.next;
+  $('grow-title').textContent = round > 1 ? 'Ask for round ' + count(round) : 'Ask for a bigger board';
+  $('grow-words').textContent = round > 1 ? 'The board stays ' + square(w.next.side) + '. New squares join a quarter of it, and life has to develop for ' + count(w.next.target)
+    + ' more generations. The more rounds, the longer the search and the higher the fee. You set ' + nice(w.next.fee) + ' DUKT aside.'
+    : round ? 'The new board is ' + square(w.next.side) + ', the widest there is. Life on it has to develop for ' + count(w.next.target) + ' generations. You set ' + nice(w.next.fee) + ' DUKT aside.'
+    : 'The new board is ' + square(w.next.side) + '. Life on it has to develop for ' + count(w.next.target) + ' generations, '
     + seen.times + ' times as many as now. You set ' + nice(w.next.fee) + ' DUKT aside.';
   form('grow', w);
 }
@@ -420,7 +462,7 @@ function work(w) {
 
 /** A world's picture, in the colours of who holds the squares. The board changes only when the world grows. */
 function picture(w) {
-  const canvas = el('canvas', { width: 256, height: 256 });
+  const canvas = el('canvas', { width: Math.max(256, w.side), height: Math.max(256, w.side) });
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', 'The board now');
   if (!w.settled) return canvas;
@@ -459,18 +501,17 @@ function card(w) {
     line('Pip answers in the next block.');
     return el('li', { className: 'block world' }, picture(w), text);
   }
-  line(square(w.side) + ' board · ' + plural(w.generations, 'generation', 'generations'));
+  line(square(w.side) + ' board · ' + (w.revision > WIDER ? 'round ' + count(w.revision - WIDER + 1) + ' · ' : '') + plural(w.generations, 'generation', 'generations'));
   if (m) line((m.player === page.me?.address ? 'You ' : 'Player ') + (m.points || 0) + ', Pip ' + (m.pip_points || 0));
   if (w.asked) {
-    line('Wants a ' + square(w.asked.side) + ' board that develops for ' + count(w.asked.target) + ' generations.', '');
+    line(w.asked.round > 1 ? 'Wants round ' + count(w.asked.round) + ': new squares that keep it developing for ' + count(w.asked.target) + ' more generations.'
+      : 'Wants a ' + square(w.asked.side) + ' board that develops for ' + count(w.asked.target) + ' generations.', '');
     line((mine ? 'You set ' : 'Pays ') + nice(w.asked.fee) + ' DUKT' + (mine ? ' aside' : '') + ' · ' + plural(w.players, 'player has', 'players have') + ' a stake here');
-  } else if (mine && !w.next) {
-    line(w.generations ? 'This is the biggest board there is.' : 'Nothing lived here, so it cannot grow.');
-  }
+  } else if (mine && !w.next) line('Nothing lived here, so it cannot grow.');
   if (w.stake) line('Your stake: ' + nice(w.stake) + ' DUKT');
   if (mine && w.carries) text.append(carrying(w.carries));
   if (w.asked) text.append(work(w) || '');
-  if (mine && w.next) button('Ask for a bigger board', () => askToGrow(w), 'go');
+  if (mine && w.next) button(w.next.round > 1 ? 'Ask for round ' + count(w.next.round) : 'Ask for a bigger board', () => askToGrow(w), 'go');
   if (page.me && w.asked && !w.stake) button('Join with a stake', () => stake(w), mine ? '' : 'go');
   button(w.side > 32 ? 'Watch it grow' : m ? 'Watch the match' : 'Watch it live', async () => { try { await watch(w.id); } catch (e) { tell('Not done', whyNot(e)); } });
   if (w.stake) button('Take your stake back', press({ do: 'leave_world', world: w.id }, 'Your stake is back'));
@@ -493,7 +534,7 @@ function show() {
   if (me) $('purse').textContent = 'You have ' + nice(seen.balance) + ' test DUKT.' + (number(seen.balance) === '0' ? ' A match costs a little, so someone with test coins has to send you some first.' : '');
   $('cost').textContent = 'A match costs ' + nice(seen.mintFee) + ' DUKT, which is burned, and the network’s fee. You win points, never coins.';
   for (const span of document.querySelectorAll('[data-rule]')) span.textContent = nice(String(seen[span.dataset.rule]));
-  $('rule').textContent = 'A bigger board has to develop for ' + seen.times + ' times as many generations as the world has lived. Whoever finds one is paid the owner’s fee.';
+  $('rule').textContent = 'A bigger board has to develop for ' + seen.times + ' times as many generations as the world has lived. From ' + square(512) + ' on, a world keeps its width and lives on, round after round. Whoever finds one is paid the owner’s fee.';
   // The biggest first. A match that waits for Pip comes before them.
   const worlds = seen.worlds.toSorted((a, b) => Number(a.settled) - Number(b.settled) || b.generations - a.generations || (a.id < b.id ? -1 : 1));
   const own = worlds.filter((w) => w.owner === me?.address);

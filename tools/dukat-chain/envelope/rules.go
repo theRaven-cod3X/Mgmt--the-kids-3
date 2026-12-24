@@ -41,8 +41,8 @@ func number(text string) (math.Int, bool) {
 
 func (r Rules) Validate() error {
 	bad := sdkerrors.ErrInvalidRequest.Wrap
-	if len(r.Groups) < 1 || len(r.Groups) > 8 {
-		return bad("there are 1 to 8 groups of amounts")
+	if len(r.Groups) < 1 || len(r.Groups) > 5 {
+		return bad("there are 1 to 5 groups of amounts, one for each width of a board")
 	}
 	last := math.ZeroInt()
 	for i, g := range r.Groups {

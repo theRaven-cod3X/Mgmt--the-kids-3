@@ -1,8 +1,10 @@
 <script lang="ts">
 	// A world's whole life, from its first game through every bigger board.
 	import { onMount } from 'svelte';
-	import { life } from '#lib/board.ts';
+	import { wallet, whyNot } from '#lib/api.ts';
+	import { life, WIDER } from '#lib/board.ts';
 	import type { Film } from '#lib/types.ts';
+	import { count, square } from '#lib/words.ts';
 	import Dialog from './Dialog.svelte';
 
 	let { world, me, onclose }: { world: Film; me?: string; onclose: () => void } = $props();
@@ -10,7 +12,32 @@
 	const mine = $derived(m?.player === me);
 	const says: Record<string, string> = { lives: 'Life goes on', dies: 'It dies out' };
 	const title = $derived(!m ? 'World ' + world.id.slice(0, 6) : m.winner === 'draw' ? 'A draw' : m.winner === 'pip' ? 'Pip wins' : mine ? 'You win' : 'The player wins');
-	const moments = $derived(life(world));
+	// The first part runs to the widest board. After that each round is a part, asked for when it is wanted.
+	const parts = $derived(Math.max(0, world.revision - WIDER));
+	let shown = $state.raw<{ film: Film; part: number } | null>(null);
+	const part = $derived(shown?.part ?? 0);
+	const moments = $derived(life(shown?.film ?? world, part));
+	let trouble = $state('');
+	let asking = $state(false);
+	async function openPart(next: number, run: boolean) {
+		pause();
+		asking = true;
+		trouble = '';
+		try {
+			const film = next ? await wallet<Film>('film', { world: world.id, round: next + WIDER }) : world;
+			at = 0;
+			shown = { film, part: next };
+			if (closed) return;
+			if (run) play();
+			else at = moments.length - 1;
+		} catch (e) {
+			trouble = whyNot(e);
+		} finally {
+			asking = false;
+		}
+	}
+	const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+	let closed = false;
 
 	let canvas: HTMLCanvasElement;
 	let at = $state(0);
@@ -23,6 +50,7 @@
 		clock = setTimeout(() => {
 			if (at < moments.length - 1) at++;
 			if (at < moments.length - 1) play();
+			else if (part < parts) openPart(part + 1, true);
 			else playing = false;
 		}, moments[at].stay);
 	}
@@ -37,16 +65,25 @@
 	}
 	// Who asked for less motion sees the end, and can start it.
 	onMount(() => {
-		if (matchMedia('(prefers-reduced-motion: reduce)').matches) at = moments.length - 1;
+		if (still()) at = moments.length - 1;
 		else play();
-		return pause;
+		return () => {
+			closed = true;
+			pause();
+		};
 	});
 </script>
 
 <Dialog {title} {onclose}>
+	{#if parts}
+		<label>Part of its life<select value={part} disabled={asking} onchange={(e) => openPart(Number(e.currentTarget.value), !still())}>
+			{#each { length: parts + 1 } as _, i (i)}<option value={i}>{i ? `Round ${count(i + 1)}` : `From the match to ${square(512)}`}</option>{/each}
+		</select></label>
+	{/if}
 	<!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
 	<canvas class="film" width="512" height="512" bind:this={canvas} role="img" aria-label="The life of world {world.id.slice(0, 6)}"></canvas>
-	<p class="quiet generation">{moments[at].words}</p>
+	<p class="quiet generation">{asking ? 'Working out this round.' : moments[at].words}</p>
+	{#if trouble}<p class="wrong" role="alert">{trouble}</p>{/if}
 	<input type="range" min="0" max={moments.length - 1} value={at} oninput={(e) => { pause(); at = Number(e.currentTarget.value); }} aria-label="Moment in the life of this world" aria-valuetext={moments[at].words} />
 	{#if m}
 		<div class="score">

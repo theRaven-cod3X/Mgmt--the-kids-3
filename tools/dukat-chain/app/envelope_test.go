@@ -105,7 +105,7 @@ func (p *post) books() {
 			waiting += l.Payments
 		}
 		w := p.world(id).World
-		require.Equal(p.t, w.Revision, c.Level)
+		require.Equal(p.t, mining.Size(w.Revision), c.Level)
 	}
 	t := p.totals()
 	require.Equal(p.t, owed, p.balance(authtypes.NewModuleAddress(envelope.ModuleName)), "every coin held belongs to someone")
@@ -378,7 +378,7 @@ func TestAWorldGrowsByItselfWhenItsLineCoversTheCost(t *testing.T) {
 	full := p.world(id)
 	require.NotNil(t, full.World.Match)
 	boards := full.World.Match.Boards()
-	grown, err := full.World.Growths("dukat-workshop-test", boards[len(boards)-1], full.Revisions, 50)
+	grown, err := full.World.Growths(t.Context(), "dukat-workshop-test", boards[len(boards)-1], full.Revisions, 50, 1, 1, &mining.Known{})
 	require.NoError(t, err)
 	require.Equal(t, full.Board, grown[0].Boards[len(grown[0].Boards)-1])
 }

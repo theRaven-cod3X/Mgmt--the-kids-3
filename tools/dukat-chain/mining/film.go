@@ -1,14 +1,17 @@
 package mining
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"sync"
 )
 
 // Growth is one time a world grew, as pictures to watch. All of them are packed as in QueryWorldResponse.
 type Growth struct {
+	Number      uint32   `json:"number"`
 	Side        int      `json:"side"`
 	Generations []uint64 `json:"generations"` // which generation each picture shows; the first is 0
 	Boards      [][]byte `json:"boards"`      // every living cell
@@ -18,81 +21,128 @@ type Growth struct {
 	Own         bool     `json:"own"`         // the player solved this one, so its new cells are the player's too
 }
 
-// Growths replays every time a world grew, from the board it began with, in colours. It takes at most "most" steps of
-// the same length on each board, for a big one lives far too long to show every generation. Which cells live is the
-// history the chain has checked: the hashes of all of it have to lead to the world's own. Whose they are the chain does
-// not keep. That follows from the game's rule of colours, with everyone else who solved a board as a third side. A world
-// that was brought does not say who played it, so there the owner counts as the player.
-func (w World) Growths(chain string, first []byte, revisions []Revision, most uint64) ([]Growth, error) {
-	head, board, player := w.Id, pack(first), w.Owner
-	if w.Match != nil {
-		player = w.Match.Player
-		head = matchHead(w.Id, w.Match.Seed, board)
+// Known keeps the boards a replay has checked, so that the next one need not begin at the beginning. A world on the
+// widest board goes on for ever, and its history with it.
+type Known struct {
+	mu     sync.Mutex
+	boards map[string][3][]byte // by the head after each growth: every living cell, Pip's and the solvers'
+}
+
+const mostKnown = 512 // boards, at most 96 KB each
+
+func (k *Known) get(head string) (b [3][]byte, ok bool) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	b, ok = k.boards[head]
+	return b, ok
+}
+
+func (k *Known) add(head string, b [3][]byte) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	if k.boards == nil || len(k.boards) >= mostKnown {
+		k.boards = map[string][3][]byte{}
 	}
+	k.boards[head] = b
+}
+
+// Growths replays the growths "from" to "to" of a world, in colours. "first" is the last board of the game it began
+// with. It takes about "most" steps of the same length on each board, and half as many on the widest, for a big one
+// lives far too long to show every generation. Which cells live is the history the chain has checked: the hashes of all of it
+// have to lead to the world's own. Whose they are the chain does not keep. That follows from the game's rule of
+// colours, with everyone else who solved a board as a third side. A world that was brought does not say who played it,
+// so there the owner counts as the player.
+func (w World) Growths(ctx context.Context, chain string, first []byte, revisions []Revision, most uint64, from, to int, known *Known) ([]Growth, error) {
 	pip := make([]byte, len(first))
 	for i, c := range first {
 		if c == pipCell {
 			pip[i] = 1
 		}
 	}
-	whose := [2][]byte{pack(pip), make([]byte, len(board))}
-	all := make([]Growth, 0, len(revisions)) // a list even when nothing has grown: the page counts it
-	if len(revisions) > 0 {
-		board, whose = walkColored(firstSide, board, whose, revisions[0].Walked)
+	now := [3][]byte{pack(first), pack(pip), make([]byte, len(first)/8)}
+	heads, player := []string{w.Id}, w.Owner
+	if w.Match != nil {
+		heads[0], player = matchHead(w.Id, w.Match.Seed, now[0]), w.Match.Player
 	}
 	for i, r := range revisions {
+		if r.Number != uint32(i+1) {
+			return nil, errHistory
+		}
+		heads = append(heads, grownHead(heads[i], r))
+	}
+	if heads[len(revisions)] != w.Head {
+		return nil, errHistory
+	}
+	from, to = max(from, 1), min(to, len(revisions))
+	begin := 0
+	for i := from - 1; i > 0 && i <= len(revisions); i-- {
+		if b, ok := known.get(heads[i]); ok {
+			begin, now = i, b
+			break
+		}
+	}
+	all := []Growth{} // a list even when nothing has grown: the page counts it
+	for i := begin; i < to; i++ {
+		r := revisions[i]
+		now = walkColored(Side(r.Number-1), now, r.Walked)
 		walked := w.Walked // how far this board went on, until the next one or until now
 		if i+1 < len(revisions) {
 			walked = revisions[i+1].Walked
 		}
-		p := Puzzle{Chain: chain, World: w.Id, Head: head, Solver: r.Solver, Revision: r.Number, Target: r.Generations, Board: board}
+		if r.Number < uint32(from) {
+			walked = 0 // nobody watches this one
+		}
+		p := Puzzle{Chain: chain, World: w.Id, Head: heads[i], Solver: r.Solver, Revision: r.Number, Target: r.Generations, Board: now[0]}
 		if err := p.check(); err != nil {
 			return nil, err
 		}
-		g := Growth{Side: side(r.Number), Target: p.Target, Own: r.Solver == player}
+		g := Growth{Number: r.Number, Side: Side(r.Number), Target: p.Target, Own: r.Solver == player}
+		most := most
+		if r.Number >= topRevision {
+			most = (most + 1) / 2
+		}
 		every := (p.Target + most - 1) / most
-		now := p.colored(r.Nonce, whose, g.Own)
-		next := colored{newBoard(g.Side), newBoard(g.Side), newBoard(g.Side)}
-		hash := ""
+		b := p.colored(r.Nonce, now, g.Own)
 		for t := uint64(0); ; t++ {
 			if t == p.Target {
-				hash = now.all.hash()
+				if b.now.all.hash() != r.BoardHash {
+					return nil, errors.New("this replay does not end as the chain says")
+				}
+				// Kept without the generations after it, because those go on while the world carries payments.
+				now = [3][]byte{b.now.all.bytes(), b.now.pip.bytes(), b.now.solver.bytes()}
+				known.add(heads[i+1], now)
 			}
-			if t%every == 0 || t == p.Target || t == p.Target+walked {
-				g.Generations, g.Boards = append(g.Generations, t), append(g.Boards, now.all.bytes())
-				g.Pip, g.Solvers = append(g.Pip, now.pip.bytes()), append(g.Solvers, now.solver.bytes())
+			if r.Number >= uint32(from) && (t%every == 0 || t == p.Target || t == p.Target+walked) {
+				g.Generations, g.Boards = append(g.Generations, t), append(g.Boards, b.now.all.bytes())
+				g.Pip, g.Solvers = append(g.Pip, b.now.pip.bytes()), append(g.Solvers, b.now.solver.bytes())
 			}
 			if t == p.Target+walked {
 				break
 			}
-			now.step(next)
-			now, next = next, now
+			b.step()
 		}
-		if hash != r.BoardHash {
-			return nil, errors.New("this replay does not end as the chain says")
+		if r.Number >= uint32(from) {
+			all = append(all, g)
 		}
-		all, board = append(all, g), now.all.bytes()
-		whose = [2][]byte{now.pip.bytes(), now.solver.bytes()}
-		head = grownHead(head, r)
-	}
-	if head != w.Head {
-		return nil, errors.New("this is not the world's whole history")
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 	}
 	return all, nil
 }
 
-// walkColored moves a packed board of any side on by n generations, with its colours.
-func walkColored(n int, packed []byte, whose [2][]byte, generations uint64) ([]byte, [2][]byte) {
+var errHistory = errors.New("this is not the world's whole history")
+
+// walkColored moves a board of any side on by n generations, with its colours.
+func walkColored(n int, before [3][]byte, generations uint64) [3][]byte {
 	if generations == 0 {
-		return packed, whose
+		return before
 	}
-	now := colored{unpack(n, packed), unpack(n, whose[0]), unpack(n, whose[1])}
-	next := colored{newBoard(now.all.n), newBoard(now.all.n), newBoard(now.all.n)}
+	r := newColoredRun(colored{unpack(n, before[0]), unpack(n, before[1]), unpack(n, before[2])})
 	for range generations {
-		now.step(next)
-		now, next = next, now
+		r.step()
 	}
-	return now.all.packed(n), [2][]byte{now.pip.packed(n), now.solver.packed(n)}
+	return [3][]byte{r.now.all.packed(n), r.now.pip.packed(n), r.now.solver.packed(n)}
 }
 
 // WalkFirst moves a world's first board on, in the numbers of Match.Boards. Nobody has solved it, so it has no third side.
@@ -105,12 +155,12 @@ func WalkFirst(first []byte, generations uint64) []byte {
 			own = c
 		}
 	}
-	board, whose := walkColored(firstSide, pack(first), [2][]byte{pack(pip), make([]byte, len(first)/8)}, generations)
+	now := walkColored(firstSide, [3][]byte{pack(first), pack(pip), make([]byte, len(first)/8)}, generations)
 	out := make([]byte, len(first))
 	for i := range out {
-		if whose[0][i/8]>>(i%8)&1 == 1 {
+		if now[1][i/8]>>(i%8)&1 == 1 {
 			out[i] = pipCell
-		} else if board[i/8]>>(i%8)&1 == 1 {
+		} else if now[0][i/8]>>(i%8)&1 == 1 {
 			out[i] = own
 		}
 	}
@@ -120,11 +170,23 @@ func WalkFirst(first []byte, generations uint64) []byte {
 // colored is a board that also knows whose its living cells are. A cell in neither of the last two is the player's.
 type colored struct{ all, pip, solver *board }
 
-// colored is start with the colours of the world so far. Everything outside the old world is the solver's, or the
-// player's own.
-func (p Puzzle) colored(nonce uint64, whose [2][]byte, own bool) colored {
+func newColored(n int) colored { return colored{newBoard(n), newBoard(n), newBoard(n)} }
+
+// coloredRun plays a coloured board on, and leaves out what stands still as run does.
+type coloredRun struct {
+	now, next    colored
+	moved, moves []bool
+}
+
+func newColoredRun(b colored) *coloredRun {
+	r := &coloredRun{now: b, next: newColored(b.all.n), moved: everyTile(b.all), moves: everyTile(b.all)}
+	return r
+}
+
+// colored is start with the colours of the world so far. New cells are the solver's, or the player's own.
+func (p Puzzle) colored(nonce uint64, before [3][]byte, own bool) *coloredRun {
 	b := colored{all: p.start(nonce)}
-	old := b.all.n / 2
+	old := Side(p.Revision - 1)
 	lay := func(packed []byte) *board {
 		on := newBoard(b.all.n)
 		for i := range old * old {
@@ -134,61 +196,70 @@ func (p Puzzle) colored(nonce uint64, whose [2][]byte, own bool) colored {
 		}
 		return on
 	}
-	b.pip, b.solver = lay(whose[0]), lay(whose[1])
-	if before := lay(p.Board); !own {
-		for i := range before.cells {
-			b.solver.cells[i] |= b.all.cells[i] &^ before.cells[i]
+	b.pip, b.solver = lay(before[1]), lay(before[2])
+	if theirs := lay(before[0]); !own {
+		for i := range theirs.cells {
+			b.solver.cells[i] |= b.all.cells[i] &^ theirs.cells[i]
 		}
 	}
-	return b
+	return newColoredRun(b)
 }
 
-// step plays one generation, 64 cells at a time. A survivor keeps its colour. A new cell takes the colour of most of
-// its three parents, or of the first in reading order when all three differ, as in the game (public/life.js).
-func (b colored) step(next colored) {
-	b.all.step(next.all)
+func (r *coloredRun) step() {
+	r.now.all.tiles(r.moved, r.moves, func(x, left, right, top int) bool {
+		differs := r.now.all.stepTile(r.next.all, x, left, right, top)
+		return r.now.stepTile(r.next, x, left, right, top) || differs
+	})
+	r.now, r.next = r.next, r.now
+	r.moved, r.moves = r.moves, r.moved
+}
+
+// stepTile colours the next generation of one tile, 64 cells at a time, and says whether that differs from what stood
+// there. A survivor keeps its colour. A new cell takes the colour of most of its three parents, or of the first in reading
+// order when all three differ, as in the game (public/life.js).
+func (b colored) stepTile(next colored, x, l, r, top int) bool {
 	n, w := b.all.n, b.all.w
-	for y := range n {
+	var differs uint64
+	for y := top; y < top+tileRows; y++ {
 		rows := [3]int{(y + n - 1) % n * w, y * w, (y + 1) % n * w}
-		for x := range w {
-			at := rows[1] + x
-			born := next.all.cells[at] &^ b.all.cells[at]
-			stays := next.all.cells[at] & b.all.cells[at]
-			var pips, solvers uint64
-			if born != 0 {
-				l, r := (x+w-1)%w, (x+1)%w
-				var seen, firstPip, firstSolver uint64
-				var onePip, twoPip, oneSolver, twoSolver uint64 // at least so many parents
-				for i := range 9 {
-					if i == 4 {
-						continue
-					}
-					near := func(cells []uint64) uint64 {
-						row := cells[rows[i/3]:][:w]
-						switch i % 3 {
-						case 0:
-							return row[x]<<1 | row[l]>>63
-						case 1:
-							return row[x]
-						}
-						return row[x]>>1 | row[r]<<63
-					}
-					alive, pip, solver := near(b.all.cells), near(b.pip.cells), near(b.solver.cells)
-					firstPip |= pip &^ seen
-					firstSolver |= solver &^ seen
-					seen |= alive
-					twoPip |= onePip & pip
-					onePip |= pip
-					twoSolver |= oneSolver & solver
-					oneSolver |= solver
+		at := rows[1] + x
+		born := next.all.cells[at] &^ b.all.cells[at]
+		stays := next.all.cells[at] & b.all.cells[at]
+		var pips, solvers uint64
+		if born != 0 {
+			var seen, firstPip, firstSolver uint64
+			var onePip, twoPip, oneSolver, twoSolver uint64 // at least so many parents
+			for i := range 9 {
+				if i == 4 {
+					continue
 				}
-				differ := onePip &^ twoPip & (oneSolver &^ twoSolver)
-				pips, solvers = twoPip|differ&firstPip, twoSolver|differ&firstSolver
+				near := func(cells []uint64) uint64 {
+					row := cells[rows[i/3]:][:w]
+					switch i % 3 {
+					case 0:
+						return row[x]<<1 | row[l]>>63
+					case 1:
+						return row[x]
+					}
+					return row[x]>>1 | row[r]<<63
+				}
+				alive, pip, solver := near(b.all.cells), near(b.pip.cells), near(b.solver.cells)
+				firstPip |= pip &^ seen
+				firstSolver |= solver &^ seen
+				seen |= alive
+				twoPip |= onePip & pip
+				onePip |= pip
+				twoSolver |= oneSolver & solver
+				oneSolver |= solver
 			}
-			next.pip.cells[at] = stays&b.pip.cells[at] | born&pips
-			next.solver.cells[at] = stays&b.solver.cells[at] | born&solvers
+			differ := onePip &^ twoPip & (oneSolver &^ twoSolver)
+			pips, solvers = twoPip|differ&firstPip, twoSolver|differ&firstSolver
 		}
+		pips, solvers = stays&b.pip.cells[at]|born&pips, stays&b.solver.cells[at]|born&solvers
+		differs |= next.pip.cells[at] ^ pips | next.solver.cells[at] ^ solvers
+		next.pip.cells[at], next.solver.cells[at] = pips, solvers
 	}
+	return differs != 0
 }
 
 // matchHead commits to a match and the board it ended with.

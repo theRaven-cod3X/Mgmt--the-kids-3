@@ -283,7 +283,7 @@ func (k Keeper) place(ctx context.Context, r Rules, c *Carrier) error {
 	if err != nil {
 		return err
 	}
-	most, level := uint64(0), c.Level+1
+	most, level := uint64(0), mining.Size(w.Revision+1)
 	if can {
 		most = r.mostWaiting(*c, next)
 	}
@@ -509,7 +509,7 @@ func (k Keeper) Checked(ctx context.Context, w mining.World, generations uint64)
 	if err := k.leave(ctx, &c); err != nil {
 		return err
 	}
-	c.Level, c.Settled = w.Revision, false
+	c.Level, c.Settled = mining.Size(w.Revision), false
 	c.Room += generations
 	if err := k.clearLine(ctx, r, &c); err != nil {
 		return err
@@ -680,7 +680,7 @@ func (k Keeper) walk(ctx context.Context, r Rules) error {
 }
 
 // walkFar is how many generations a living world of this size moves on at a time.
-func walkFar(level uint32) uint64 { return uint64(walkSides * max(32<<level, 64)) }
+func walkFar(level uint32) uint64 { return uint64(walkSides * max(mining.Side(level), 64)) }
 
 // release gives the fees of one day to the common world.
 func (k Keeper) release(ctx context.Context, r Rules, id string, w Waiting) error {

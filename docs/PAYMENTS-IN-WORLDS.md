@@ -14,7 +14,7 @@
 | up to 10 dukáty | 32 × 32 | 0.0001 dukát |
 | up to 100 | 64 × 64 | 0.0002 |
 | up to 1,000 | 128 × 128 | 0.0004 |
-| more | 256 × 256 | 0.0008 |
+| more | 256 × 256 or 512 × 512 | 0.0008 |
 
 The carrying fee comes on top of the network's fee for the computing, which is still burned. It is a part of the fee your wallet shows, so a payment never takes more than you signed.
 
@@ -37,7 +37,7 @@ What is left is burned. In the common world the owner's part is burned too. No n
 
 - **It lives on.** When its checked generations are used up, the validators play its board on, some at a time, as long as something new still happens there.
 - **It rests.** When its life settles, it carries nothing more. Up to three fees for each payment it has carried may wait, but never more than the next board has room for.
-- **Growing wakes it.** A solved board brings all its generations as new room, and the waiting fees are paid out.
+- **Growing wakes it.** A solved board brings all its generations as new room, and the waiting fees are paid out. After 512 × 512 the board gets no wider, but its rounds go on without end, and each brings new room.
 - **Fees wait for up to 30 days.** Then they go to the common world.
 
 While somebody is asked to solve a bigger board, the world stands still, so the question cannot change.
@@ -74,6 +74,7 @@ Taking part in decisions stays free: coins to or from the Assembly's four contra
 
 - **A new chain.** A chain that already runs does not have this part. It has to start again from a new genesis.
 - **Few payments, little income.** In a simulation with about 200 worlds, 16% of them were in profit at 1,000 payments a day and 97% at 10,000. These are results of a model, not a promise.
+- **Very many payments.** On the widest board each round costs more than the one before. In the same simulation with 300,000 payments a day, the waiting fees no longer covered that. Worlds stopped growing by themselves, and 40% to 51% of the payments went to the common world.
 - **Fewer payments in a block.** Finding a world adds 20,000 gas to a payment, about a fifth more than an ordinary one takes.
 - **Keplr's own Send button.** The wallet page works out the right fee. In Keplr itself, "low" covers payments up to 10 dukáty, "average" up to 1,000 and "high" any amount. A fee that is too small is refused before anything is paid.
 - **Moving.** `workshop carry` does not take earnings, deposits or waiting fees to a new chain yet. Collect and pause first.

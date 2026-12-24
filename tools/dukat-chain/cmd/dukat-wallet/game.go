@@ -189,6 +189,7 @@ func (c *chain) puzzle(ctx context.Context, who sdk.AccAddress, id string) (p mi
 type growth struct {
 	Side   uint32 `json:"side"`
 	Target uint64 `json:"target"`
+	Round  uint64 `json:"round"` // on the widest board, where the generations come on top of the world's; 0 before
 	Fee    string `json:"fee"`
 	MaxFee string `json:"maxFee"` // the same in millionths, for "open_world"
 }
@@ -197,6 +198,7 @@ type worldView struct {
 	ID          string        `json:"id"`
 	Owner       string        `json:"owner"`
 	Side        int           `json:"side"`
+	Revision    uint32        `json:"revision"` // how often it has grown
 	Generations uint64        `json:"generations"`
 	Walked      uint64        `json:"walked"` // how far its board went on after those, to carry payments
 	Players     uint32        `json:"players"`
@@ -258,6 +260,14 @@ type gameView struct {
 	Search   *searchView `json:"search,omitempty"`
 }
 
+// task says what a board has to do.
+func (g growth) task() string {
+	if g.Round > 1 {
+		return fmt.Sprintf("new squares on its %d by %d board, round %d, that keep it developing for %d more generations", g.Side, g.Side, g.Round, g.Target)
+	}
+	return fmt.Sprintf("a %d by %d board that develops for %d generations", g.Side, g.Side, g.Target)
+}
+
 func inWhole(text string) string {
 	n, ok := math.NewIntFromString(text)
 	if !ok {
@@ -267,10 +277,10 @@ func inWhole(text string) string {
 }
 
 func viewOf(w mining.World, r mining.Rules) worldView {
-	v := worldView{ID: w.Id, Owner: w.Owner, Side: 32 << w.Revision, Generations: w.Generations, Walked: w.Walked, Players: w.Players, Match: w.Match,
+	v := worldView{ID: w.Id, Owner: w.Owner, Side: mining.Side(w.Revision), Revision: w.Revision, Generations: w.Generations, Walked: w.Walked, Players: w.Players, Match: w.Match,
 		Settled: w.Match == nil || w.Match.Winner != ""}
 	grow := func(n mining.Round) *growth {
-		return &growth{Side: n.Side, Target: n.Target, Fee: inWhole(n.Fee), MaxFee: n.Fee}
+		return &growth{Side: n.Side, Target: n.Target, Round: mining.Rounds(n.Revision), Fee: inWhole(n.Fee), MaxFee: n.Fee}
 	}
 	if w.Round != nil {
 		v.Asked = grow(*w.Round)
@@ -359,8 +369,8 @@ func (c *chain) oneWorld(ctx context.Context, id string) (*oneWorld, error) {
 	return out, nil
 }
 
-// picture is a world as it looks now, in colours. The chain keeps only which cells of a grown board live, so its life
-// is played again to see whose they are.
+// picture is a world as it looks now, in colours. The chain keeps only which cells of a grown board live, so the
+// last board's life is played again to see whose they are.
 func (c *chain) picture(ctx context.Context, id string) (*oneWorld, error) {
 	w, err := c.oneWorld(ctx, id)
 	if err != nil || !w.Settled {
@@ -370,7 +380,7 @@ func (c *chain) picture(ctx context.Context, id string) (*oneWorld, error) {
 		w.Now = walked(w.Boards[len(w.Boards)-1], w.Walked)
 		return w, nil
 	}
-	f, err := c.life(ctx, w, 1)
+	f, err := c.life(ctx, w, 1, int(w.Revision), int(w.Revision))
 	if err != nil {
 		return nil, err
 	}
@@ -422,13 +432,19 @@ func (f *film) now() string {
 // mostSteps is how many steps the page shows of a bigger board: each generation of 64 by 64, fewer of a later one.
 const mostSteps = 240
 
-// film is a world's whole life, to watch: every generation of its first game, then each time it grew.
+// firstPart is how often a world grows until it is as wide as it gets. Every later round is watched on its own.
+const firstPart = 4
+
+// played keeps what the page has replayed, so that a long history is worked out once.
+var played mining.Known
+
+// film is a part of a world's life, to watch. The first part is every generation of its first game and each wider board.
 type film struct {
 	oneWorld
 	Grown []mining.Growth `json:"grown"`
 }
 
-func (c *chain) film(ctx context.Context, id string) (*film, error) {
+func (c *chain) film(ctx context.Context, id string, round int) (*film, error) {
 	w, err := c.oneWorld(ctx, id)
 	if err != nil {
 		return nil, err
@@ -436,11 +452,14 @@ func (c *chain) film(ctx context.Context, id string) (*film, error) {
 	if !w.Settled {
 		return nil, errors.New("Pip answers in the next block. There is nothing to watch before that")
 	}
-	return c.life(ctx, w, mostSteps)
+	if round > firstPart {
+		return c.life(ctx, w, mostSteps, round, round)
+	}
+	return c.life(ctx, w, mostSteps, 1, firstPart)
 }
 
-// life plays a settled world again, with at most "most" steps of each bigger board.
-func (c *chain) life(ctx context.Context, w *oneWorld, most uint64) (*film, error) {
+// life plays the growths "from" to "to" of a settled world again, with at most "most" steps of each board.
+func (c *chain) life(ctx context.Context, w *oneWorld, most uint64, from, to int) (*film, error) {
 	id := w.ID
 	got, err := mining.NewQueryClient(c).World(ctx, &mining.QueryWorldRequest{Id: id})
 	if err != nil {
@@ -461,7 +480,7 @@ func (c *chain) life(ctx context.Context, w *oneWorld, most uint64) (*film, erro
 	for i := range first {
 		first[i] -= '0'
 	}
-	grown, err := got.World.Growths(c.ChainID, first, got.Revisions, most)
+	grown, err := got.World.Growths(ctx, c.ChainID, first, got.Revisions, most, from, to, &played)
 	if err != nil {
 		return nil, err
 	}
@@ -650,7 +669,7 @@ func (p *program) addWorlds(root *cobra.Command) {
 			return errors.New("this world cannot grow")
 		}
 		return p.do(ctx, a[0], intent{Do: "open_world", World: w.ID, MaxFee: w.Next.MaxFee},
-			fmt.Sprintf("Ask for a %d by %d board that develops for %d generations, and set %s aside for whoever finds it", w.Next.Side, w.Next.Side, w.Next.Target, w.Next.Fee))
+			fmt.Sprintf("Ask for %s, and set %s aside for whoever finds it", w.Next.task(), w.Next.Fee))
 	})
 	about("close WALLET WORLD", "Stop asking, and take the fee back", two, func(ctx context.Context, _ *gameView, w worldView, a []string) error {
 		return p.do(ctx, a[0], intent{Do: "close_world", World: w.ID}, "Close the request of world "+w.ID+" and take the fee back")
@@ -739,7 +758,7 @@ func (p *program) worlds(ctx context.Context, a []string) error {
 			fmt.Printf("   The match: player %d, Pip %d\n", m.Points, m.PipPoints)
 		}
 		if w.Asked != nil {
-			fmt.Printf("   Wants a %d by %d board that develops for %d generations. Pays %s. Players with a stake: %d\n", w.Asked.Side, w.Asked.Side, w.Asked.Target, w.Asked.Fee, w.Players)
+			fmt.Printf("   Wants %s. Pays %s. Players with a stake: %d\n", w.Asked.task(), w.Asked.Fee, w.Players)
 		}
 		if w.Stake != "" {
 			fmt.Println("   Your stake:", w.Stake)
@@ -909,7 +928,7 @@ func (p *program) mine(ctx context.Context, g *gameView, w worldView, a []string
 	if err != nil {
 		return err
 	}
-	fmt.Printf("Looking for a %d by %d board that develops for %d generations. Ctrl+C stops it.\n", w.Asked.Side, w.Asked.Side, w.Asked.Target)
+	fmt.Printf("Looking for %s. Ctrl+C stops it.\n", w.Asked.task())
 	var tries atomic.Uint64
 	began := time.Now()
 	nonce, err := question.Search(ctx, max(1, runtime.NumCPU()-1), &tries)

@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { wallet, whyNot } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
-	import { paint } from '#lib/board.ts';
+	import { paint, WIDER } from '#lib/board.ts';
 	import type { Film, Game, OneWorld, World } from '#lib/types.ts';
 	import { count, nice, nothing, number, plural, square } from '#lib/words.ts';
 	import Copy from '#lib/ui/Copy.svelte';
@@ -149,13 +149,13 @@
 		<div>
 			<h3>World {w.id.slice(0, 6)}</h3>
 			{#if !w.settled}<p class="quiet">Pip answers in the next block.</p>{:else}
-				<p class="quiet">{square(w.side)} board · {plural(w.generations, 'generation', 'generations')}</p>
+				<p class="quiet">{square(w.side)} board · {w.revision > WIDER ? `round ${count(w.revision - WIDER + 1)} · ` : ''}{plural(w.generations, 'generation', 'generations')}</p>
 				{#if w.match}<p class="quiet">{w.match.player === me ? 'You' : 'Player'} {w.match.points ?? 0}, Pip {w.match.pip_points ?? 0}</p>{/if}
 				{#if w.asked}
-					<p>Wants a {square(w.asked.side)} board that develops for {count(w.asked.target)} generations.</p>
+					<p>{w.asked.round > 1 ? `Wants round ${count(w.asked.round)}: new squares that keep it developing for ${count(w.asked.target)} more generations.` : `Wants a ${square(w.asked.side)} board that develops for ${count(w.asked.target)} generations.`}</p>
 					<p class="quiet">{mine ? 'You set' : 'Pays'} {nice(w.asked.fee)} DUKT{mine ? ' aside' : ''} · {plural(w.players, 'player has', 'players have')} a stake here</p>
 				{:else if mine && !w.next}
-					<p class="quiet">{w.generations ? 'This is the biggest board there is.' : 'Nothing lived here, so it cannot grow.'}</p>
+					<p class="quiet">Nothing lived here, so it cannot grow.</p>
 				{/if}
 				{#if w.stake}<p class="quiet">Your stake: {nice(w.stake)} DUKT</p>{/if}
 				{#if w.asked && w.stake && me}
@@ -166,7 +166,7 @@
 					</div>
 				{/if}
 				<div class="acts">
-					{#if mine && w.next}<button class="go" onclick={() => open('grow', w)}>Ask for a bigger board</button>{/if}
+					{#if mine && w.next}<button class="go" onclick={() => open('grow', w)}>{w.next.round > 1 ? `Ask for round ${count(w.next.round)}` : 'Ask for a bigger board'}</button>{/if}
 					{#if me && w.asked && !w.stake}<button class={mine ? '' : 'go'} onclick={() => open('join', w)}>Join with a stake</button>{/if}
 					<button onclick={() => watch(w.id)}>{w.side > 32 ? 'Watch it grow' : w.match ? 'Watch the match' : 'Watch it live'}</button>
 					{#if w.stake}<button onclick={act({ do: 'leave_world', world: w.id }, 'Your stake is back')}>Take your stake back</button>{/if}
@@ -211,7 +211,7 @@
 	{/if}
 	<section>
 		<h2>Worlds that want to grow</h2>
-		<p class="quiet">A bigger board has to develop for {game.times} times as many generations as the world has lived. Whoever finds one is paid the owner’s fee.</p>
+		<p class="quiet">A bigger board has to develop for {game.times} times as many generations as the world has lived. From {square(512)} on, a world keeps its width and lives on, round after round. Whoever finds one is paid the owner’s fee.</p>
 		<ul class="list" style="margin-top:12px">{#each others as w (w.id)}{@render card(w)}{:else}<li class="block quiet">Nobody else asks for a bigger board now.</li>{/each}</ul>
 	</section>
 {/if}
@@ -222,8 +222,8 @@
 {#if film}<Watch world={film} {me} onclose={() => (film = null)} />{/if}
 {#if form?.is === 'grow' && form.world?.next && game}
 	{const w = $derived(form.world)}
-	<Form title="Ask for a bigger board" go="Go on" act={act({ do: 'open_world', world: w.id, maxFee: w.next?.maxFee }, 'Your world wants to grow')} onclose={() => (form = null)}>
-		<p>The new board is {square(form.world.next.side)}. Life on it has to develop for {count(form.world.next.target)} generations, {game.times} times as many as now. You set {nice(form.world.next.fee)} DUKT aside.</p>
+	<Form title={(w.next?.round ?? 0) > 1 ? `Ask for round ${count(w.next?.round ?? 0)}` : 'Ask for a bigger board'} go="Go on" act={act({ do: 'open_world', world: w.id, maxFee: w.next?.maxFee }, 'Your world wants to grow')} onclose={() => (form = null)}>
+		<p>{form.world.next.round > 1 ? `The board stays ${square(form.world.next.side)}. New squares join a quarter of it, and life has to develop for ${count(form.world.next.target)} more generations. The more rounds, the longer the search and the higher the fee.` : form.world.next.round ? `The new board is ${square(form.world.next.side)}, the widest there is. Life on it has to develop for ${count(form.world.next.target)} generations.` : `The new board is ${square(form.world.next.side)}. Life on it has to develop for ${count(form.world.next.target)} generations, ${game.times} times as many as now.`} You set {nice(form.world.next.fee)} DUKT aside.</p>
 		<p class="quiet">The fee waits on the chain and goes to whoever finds the board. You can close the request and take the fee back until then.</p>
 	</Form>
 {:else if form?.is === 'join' && form.world && game}

@@ -20,7 +20,7 @@ func TestASmallBoardGoesOnAsItWouldAlone(t *testing.T) {
 	if !bytes.Equal(now.packed(n), pack(cells)) {
 		t.Fatal("unpack and packed are no pair")
 	}
-	next := newBoard(now.n)
+	r := newRun(now)
 	for range 200 {
 		after := make([]byte, n*n)
 		for i := range cells {
@@ -37,10 +37,9 @@ func TestASmallBoardGoesOnAsItWouldAlone(t *testing.T) {
 			}
 		}
 		cells = after
-		now.step(next)
-		now, next = next, now
+		r.step()
 	}
-	if !bytes.Equal(now.packed(n), pack(cells)) {
+	if !bytes.Equal(r.now.packed(n), pack(cells)) {
 		t.Fatal("the copies went another way")
 	}
 }
