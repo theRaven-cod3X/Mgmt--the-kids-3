@@ -47,6 +47,16 @@ test('modules import only the modules they say they use', () => {
   }
 });
 
+test('the table in server/README.md says what modules.json says', () => {
+  const readme = readFileSync(path.join(SERVER, 'README.md'), 'utf8');
+  for (const [name, module] of modules) {
+    const row = new RegExp('^\\| `' + name + '` \\|[^|]*\\| ([^|]*) \\|$', 'm').exec(readme);
+    assert.ok(row, `server/README.md has no row for ${name}`);
+    const says = row[1].split(', ').sort();
+    assert.deepEqual(says, [...module.uses].sort(), `server/README.md: the row for ${name} lists other modules than modules.json`);
+  }
+});
+
 test('the rules of a game, the chain and the records never reach back into the routes', () => {
   for (const name of ['accounts', 'worlds', 'chain', 'storage', 'dao', 'books', 'pip', 'office']) {
     assert.ok(!map.modules[name].uses.includes('http'), `${name} must not import the routes`);

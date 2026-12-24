@@ -2532,14 +2532,14 @@ const pages = {
 
   // The three ways a player can be remembered, in plain words, for anyone who is not sure. Opened by the ?*! button.
   profiles() {
-    /** @param {string} art @param {string} title @param {string} body */
-    const option = (art, title, body) => el('div', { class: 'option with-art' }, [el('span', { class: 'pick-art', html: sketch(art) }), el('div', {}, [el('h2', { text: t(title) }), el('p', { class: 'soft', text: t(body) })])]);
+    /** @param {string} art @param {string} title @param {string[]} body */
+    const option = (art, title, ...body) => el('div', { class: 'option with-art' }, [el('span', { class: 'pick-art', html: sketch(art) }), el('div', {}, [el('h2', { text: t(title) }), el('p', { class: 'soft', text: body.map((s) => t(s)).join(' ') })])]);
     stepBar({ back: () => go(draft ? 'new' : store.current() ? 'players' : 'home') });
     return question({ kicker: t('Help'), title: t('Three ways to be remembered'), help: t('You choose this for each player. You can change it later.') + ' ' + t('You can pick more than one.'), body: [
       el('div', { class: 'profile-options tw:grid tw:gap-3 tw:lg:grid-cols-3' }, [
-        option('anonymous', 'Anonymous profile', 'Only a random number on this device. No name, no wallet, no account. If you share your games, they carry no name.'),
-        option('public', 'Public profile', 'Your nickname is shown with your shared games. You choose it, and you can change it.'),
-        option('crypto', 'Crypto profile', 'Connect a Cosmos wallet. Your wallet address is public, so your games can be linked to it. We never ask for your secret words.'),
+        option('anonymous', 'Anonymous profile', 'No name. Only a random number on this device.'),
+        option('public', 'Public profile', 'Your nickname is shown with the games you share.'),
+        option('crypto', 'Crypto profile', 'Crypto is for players of 18 and over.', 'A wallet address is public. To stay private, use one you don\'t use anywhere else.', 'We never ask for your secret words.'),
       ]),
       el('p', { class: 'soft', text: t('Four buttons, three profiles, and one guide: the ?*! button.') }),
     ] });
@@ -3190,7 +3190,7 @@ const pages = {
             ]),
             kindPicker(kindsOf(me), (picks) => { me.profileTypes = picks; me.profileType = picks[0] || null; store.save(); }, { allowCrypto: isAdult(me) }),
             el('a', { class: 'profile-help tw:flex tw:items-center', href: '#profiles', text: t('Three ways to be remembered') }),
-            el('p', { class: 'soft' }, [t('What matters to you most?') + ' ' + (me.value ? valueLabel(me.value) : '…') + '. ', el('a', { href: '#matters', text: t('Change my answer') })]),
+            el('p', { class: 'soft' }, me.value ? [t('What matters to you most?') + ' ' + valueLabel(me.value) + '. ', el('a', { href: '#matters', text: t('Change my answer') })] : [el('a', { href: '#matters', text: t('What matters to you most?') })]),
           ]),
           el('section', { class: 'player-card tw:grid tw:gap-3' }, [
             el('h2', { text: t('My data') }),

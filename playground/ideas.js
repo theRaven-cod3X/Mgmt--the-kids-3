@@ -158,7 +158,13 @@ function makeCard() {
   });
   place.scrollIntoView({ block: 'nearest' });
 }
-make.addEventListener('click', makeCard);
+// The page's words are in Nunito, so Fredoka would load only once the postcard is drawn, too late for the first one.
+// A canvas doesn't wait for its letters: they load now, and a press waits for them, but never longer than a moment.
+const letters = Promise.all(['600 54px Fredoka', '800 38px Nunito'].map((font) => document.fonts.load(font))).catch(() => {});
+make.addEventListener('click', async () => {
+  await Promise.race([letters, new Promise((done) => setTimeout(done, 1200))]);
+  makeCard();
+});
 function countCharacters() {
   $('word-count').textContent = `${words.value.length} / ${words.maxLength}`;
 }

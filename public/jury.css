@@ -330,3 +330,21 @@
   /* A long translated title keeps to two lines, so the practice warning stays in view. */
   .jury.revealed.appeal h1 span:first-child { font-size: 1rem; }
 }
+
+/* The jury's table is cut from the same squares as the rest of the game (Pip's lands, lands.css): gold is what you chose. */
+body[data-place] #view .jury :is(.jury-card, .jury-tally, .jury-choices label, .jury-answer > div, .jury-history, .jury-souvenir, .jury-covers label, .appeal-invite, .appeal-effect, .jury-stars) { border: 0; border-radius: 0; clip-path: var(--pl-steps); box-shadow: none; }
+body[data-place] #view .jury .jury-card { background: var(--pl-well); color: var(--pl-word); }
+:root[data-theme="day"] body[data-place] #view .jury .jury-card { background: linear-gradient(130deg, #252E66, #121841); color: #FFEFD2; }
+body[data-place] #view .jury :is(.jury-tally, .jury-choices label, .jury-answer > div:not(.jury-decision), .jury-history, .jury-souvenir, .jury-covers label, .appeal-invite) { background: var(--pl-raise); color: var(--pl-word); }
+body[data-place] #view .jury :is(.jury-choices label, .jury-covers label):has(input:checked) { background: var(--pl-here); color: var(--pl-deep); }
+body[data-place] #view .jury :is(.jury-picture, .jury-covers img, .jury-print-preview, .jury-thumb, .jury-seats span, .jury-tally dt span, .jury-seats::after) { border-radius: 0; }
+body[data-place] #view .jury :is(.jury-choices, .jury-covers) label:has(:focus-visible) { outline: 3px solid currentColor; outline-offset: -6px; }
+@media (forced-colors: active) { body[data-place] #view .jury :is(.jury-card, .jury-tally, .jury-choices label, .jury-answer > div, .jury-covers label) { clip-path: none; border: 1px solid CanvasText; } body[data-place] #view .jury :is(.jury-choices, .jury-covers) label:has(input:checked) { border: 3px double Highlight; } }
+/* The smallest phone with bigger words: the score stays above the buttons in the longest languages too. */
+@media (max-width: 365px) and (max-height: 600px) {
+  .jury.revealed { gap: .25rem; }
+  .slow .jury.revealed .jury-private, .jury.revealed .jury-private { font-size: 1rem; line-height: 1.12; }
+  .slow .jury.revealed .jury-answer dt { font-size: 1.04rem; }
+  .jury.revealed .jury-answer > div { padding: .2rem .5rem; }
+}
+@media (min-width: 450px) and (max-width: 560px) and (max-height: 360px) { .slow .jury.revealed .jury-private, .jury.revealed .jury-private { font-size: 1rem; line-height: 1.1; } }

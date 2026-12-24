@@ -13,7 +13,7 @@ screens listed in `deploy/web-screens.txt`.
 | `npm run build` | Writes the finished site into `build/`: plain files, one folder for each language, with no code inside a page |
 | `npm run build:check` | Reads `build/` and fails if a language's page is missing, untranslated, broken or carries code of its own |
 | `npm run preview` | Serves `build/` on http://localhost:4173 with the game server's own rule for scripts and styles |
-| `npm run check` | Type check of every component and script (0 errors expected) |
+| `npm run check` | Type check of every component and script (0 errors expected). Works on a fresh copy, before any build |
 | `npm run words` | Collects the words from the components into `src/locales/*.po` |
 | `npm run words:carry` | Fills in translations the game already has, from `public/i18n.js` |
 | `npm run words:check` | Fails when a translation file is broken |
@@ -40,7 +40,7 @@ and `npm run build:check` fails if a page carries a script, a style sheet or cod
 `build/404.html` is the page for an address under a language folder that has nothing behind it: it reads
 the language from the address (`/cs/anything` speaks Czech) and offers the way home. A web server
 must send it with the status 404 for such addresses; `npm run preview` does. It comes from
-`src/routes/+error.svelte`. The release does not copy or serve it yet (see below).
+`src/routes/+error.svelte`. The live site does not use it: see "Release on the server".
 
 ## Translations (wuchale)
 
@@ -121,8 +121,10 @@ What a screen has to respect:
 - The page may load scripts, styles, pictures and data from its own site only, and carries no code of its own
   (see "Scripts only from the game's own files"). A screen that needs Google sign-in or the bot check needs
   a wider rule in `deploy/Caddyfile` and `deploy/vps-setup.sh` first.
-- `build/404.html` is not copied into `.web` yet. Until `deploy/game-deploy.sh` and `deploy/Caddyfile` send it,
-  an unknown address under a language folder falls through to the plain site's answer.
+- `build/404.html` is not copied into `.web`. On the live site an unknown address under a language folder gets
+  the plain site's not-found page from `not-found/`, which Caddy sends for every missing page.
+- `src/routes/[lang]/+page.svelte` is still the proof page. A test refuses `/` on the list until a real front page
+  has replaced it.
 - Import pictures and other files from `src/`, so the build puts them in `_app/`. `static/` is not served.
 - All screens are in the shared scripts, so a link from a released screen to an unreleased one would open it.
   Give such a link `data-sveltekit-reload`: the server then answers with the plain page.

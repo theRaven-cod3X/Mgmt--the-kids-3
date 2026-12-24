@@ -324,3 +324,13 @@ body[data-place] .p-bar :is(.p-prev, .p-next):focus-visible { outline: 3px solid
 body[data-place] .s-language select { border: 0; border-radius: 0; background: var(--pl-raise); color: var(--pl-word); }
 @media (forced-colors: active) { body[data-place] .p-bar :is(.p-prev, .p-next) { clip-path: none; border: 1px solid LinkText; } }
 body[data-place] .views > summary { border-radius: 0; clip-path: var(--pl-steps); }
+body[data-place] .demo-back { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word); }
+body[data-place] .demo-back:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; border-radius: 0; }
+/* A table of the guide keeps its words whole on a phone: it scrolls sideways in its own frame if it must. */
+@media (max-width: 720px) {
+  .w-article .w-table table:not(.w-seats) { width: 100%; font-size: .92rem; line-height: 1.35; hyphens: none; }
+  .w-article .w-table table:not(.w-seats) :is(th, td) { padding: 6px 7px; vertical-align: top; overflow-wrap: break-word; }
+}
+/* The first step stands on its own line under the sentence, and no drawn line crosses the page above the dock. */
+@media (max-width: 720px) { .entrance-go { display: flex; width: max-content; max-width: 100%; box-sizing: border-box; margin: 12px 0 0; } }
+body[data-place].demo-body::before, body[data-place].demo-body .patrons::after { border-top: 0; }

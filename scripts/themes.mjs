@@ -261,6 +261,8 @@ body.vn-cream .m-pick [aria-current="true"] .m-label { color: #FFFFFF; }
 body.vn-cream .m-label { color: #35173F; }
 body.vn-cream :is(.path-place, .path .arrow) { color: color-mix(in srgb, var(--c) 40%, #35173F); }
 body.vn-cream .path:is(:hover, :focus-visible, .waiting, .chosen) :is(.path-name, .path-who, .path-place, .arrow) { color: #35173F; }
+body.vn-cream.rv.rv[data-page="music"] .m-actions :is(button, #tap-start).busy { background: #A8324A; color: #FFFFFF; }
+body.vn-cream.rv.rv.vn-cream[data-page="roadmap"] .z-game .z-error { color: #9C2340; }
 `;
 const NIGHT_HAND = `
 /* By hand: the brief's Night tokens on Mars' sky. */

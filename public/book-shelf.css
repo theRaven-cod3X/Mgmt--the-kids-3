@@ -225,3 +225,5 @@ body[data-page="game-books"][data-place] .codes-links { border: 0; }
 #books .review-average svg { width: 26px; height: 26px; }
 #books .review-from { font-size: .92em; }
 @media (forced-colors: active) { #books :is(.review-stars, .review-pick) { color: GrayText; } #books :is(.review-stars, .review-pick) .lit { color: Highlight; } }
+body[data-place] #books .reader-cover { border: 0; border-radius: 0; clip-path: var(--pl-steps); }
+body[data-place] #books .reader-clue { border-radius: 0; }

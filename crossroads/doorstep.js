@@ -62,7 +62,7 @@ export function doorstep({ question, line, list, play, now, still }) {
     write(play, PLAY[code], code);
   };
   list.replaceChildren(...order.map(code => {
-    const item = document.createElement('li'), label = document.createElement('label'), pick = document.createElement('input');
+    const item = Object.assign(document.createElement('li'), { role: 'none' }), label = document.createElement('label'), pick = document.createElement('input');
     const flag = document.createElement('span'), name = document.createElement('bdi');
     pick.type = 'radio';
     pick.name = 'doorstep-language';

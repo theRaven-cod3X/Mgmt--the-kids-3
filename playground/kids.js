@@ -434,7 +434,10 @@ opener.addEventListener('change', async () => {
 
 // ---------- a picture of the garden ----------
 // Drawn on the device, like the postcard in Pip's shop, and saved where the child saves it. Nothing is sent.
-$('save-picture').addEventListener('click', () => {
+$('save-picture').addEventListener('click', async () => {
+  // A canvas doesn't wait for its letters, so the first picture would be written in the device's own font.
+  const letters = Promise.all(['600 56px Fredoka', '700 26px Nunito'].map((font) => document.fonts.load(font))).catch(() => {});
+  await Promise.race([letters, new Promise((done) => setTimeout(done, 1200))]);
   const canvas = Object.assign(document.createElement('canvas'), { width: 1000, height: 640 });
   const g = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
   // The picture keeps its left-to-right layout when the page is in Arabic, Hebrew, Persian or Urdu.

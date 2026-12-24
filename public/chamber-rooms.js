@@ -117,7 +117,7 @@ export function chairRoom(data, ask) {
   const before = data.at < data.genesis;
   return el('div','split',el('div','stack',panel(el('div','row',icon('imperator'),pill('Proposed office','gold')),
     el('h2','display',t('A four-year term')),hint('The author serves first. Members shortlist up to three candidates. The Senate makes the final choice.'),
-    el('div','candidate between',el('strong','',t(before?'Founding term':'Current holder')),el('bdi','mint',before?'RTPP':chair.holder||t('Vacant'))),
+    el('div','candidate between',el('strong','',t(before?'Founding term':'Current holder')),el('bdi','mint',before?'R.P.T.P':chair.holder||t('Vacant'))),
     el('p','',date(chair.start)+' – '+date(chair.end)),
     hint('This proposal gives no extra vote, veto or control of funds.')),candidates(data,ask)),
     el('div','stack',calendar(data,true),panel(hint('The first Senate takes office after three years. The proposed chair has a separate term.'),go('senate','The Senate'))));

@@ -1,4 +1,5 @@
 <script lang="ts">
+	// PROOF PAGE, not a screen of the game: test/web-words.test.js refuses a release that lists it.
 	// A first page that proves the parts work together: words in each language, Tailwind,
 	// Bits UI and the game's own rules. Its sentences are ones the game already says, so every
 	// translation comes over from public/i18n.js. The real screens move here one at a time.
