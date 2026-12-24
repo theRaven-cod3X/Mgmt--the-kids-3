@@ -8,7 +8,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { extname, join, normalize } from 'node:path';
 import { FONTS, stylesOf } from './fonts.mjs';
-import { booksIn, codes } from './languages.mjs';
+import { AGE_BOOKS } from './books.mjs';
+import { booksIn, codes, PETS } from './languages.mjs';
 
 const here = (/** @type {string} */ file) => new URL(file, import.meta.url);
 const font = (/** @type {string} */ file) => `url(data:font/woff2;base64,${readFileSync(here(file)).toString('base64')}) format("woff2")`;
@@ -25,7 +26,7 @@ const each = (/** @type {any[] | undefined} */ list, /** @type {(item: any, i: n
 /** @param {import('./books.mjs').Book} book @param {(text: string) => string} [say] @param {string} [lang] */
 export function html(book, say = (text) => text, lang = 'en') {
   const style = stylesOf(lang), count = (/** @type {number} */ n) => String(n).replace(/\d/g, (d) => style.digits[Number(d)] || d);
-  const help = count(book.pages.findIndex((p) => p.title === say('When it’s too much')) + 2);
+  const help = count((AGE_BOOKS.find((b) => b.key === book.key)?.pages.findIndex((p) => p.title === 'When it’s too much') ?? -1) + 2);
   /** The steps of a ladder carry numbers too. */
   const numbered = (/** @type {string} */ art) => art.replace(/(<text[^>]*>)(\d+)(?=<\/text>)/g, (_all, open, n) => open + count(Number(n)));
   const page = (/** @type {import('./books.mjs').Page} */ p, /** @type {number} */ i) => {
@@ -33,7 +34,7 @@ export function html(book, say = (text) => text, lang = 'en') {
       + (p.list ? `<ol>${each(p.list, (t) => `<li>${words(t)}</li>`)}</ol>` : '')
       + (p.chips ? `<div class="chips">${each(p.chips, (t) => `<span>${words(t)}</span>`)}</div>` : '')
       + (p.cards ? `<div class="cards n${p.cards.length}">${each(p.cards, ([icon, name, text]) => `<div class="card">${icon}<strong>${words(name)}</strong>${text ? `<span>${words(text)}</span>` : ''}</div>`)}</div>` : '')
-      + (p.columns ? `<div class="columns n${p.columns.length}">${each(p.columns, ([name, ...rows]) => `<div class="card"><strong>${words(name)}</strong>${each(rows, (t) => `<span${t ? '' : ' class="blank"'}>${words(t)}</span>`)}</div>`)}</div>` : '')
+      + (p.columns ? `<div class="columns n${p.columns.length}">${each(p.columns, ([name, ...rows]) => `<div class="card"><strong>${words(name)}</strong>${each(rows, (t) => `<span${t ? (/[:：]$/.test(t) ? ' class="fill"' : '') : ' class="blank"'}>${words(t)}</span>`)}</div>`)}</div>` : '')
       + (p.boxes ? `<div class="boxes">${each(p.boxes, (t) => `<div><span>${words(t)}</span></div>`)}</div>` : '')
       + (p.lines ? `<div class="lines">${each(p.lines, (t) => `<div><span>${words(t)}</span></div>`)}</div>` : '')
       + numbered(p.scene || '')
@@ -118,22 +119,22 @@ if (process.argv[1]?.endsWith('build.mjs')) {
   const out = process.argv[2], option = (/** @type {string} */ name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : '');
   if (!out || out.startsWith('--')) throw new Error('Give a folder outside the repository.');
   const only = option('--only'), lang = option('--lang') || 'en', fonts = option('--fonts');
-  const langs = lang === 'all' ? ['en', ...codes()] : lang.split(',');
-  if (!fonts && langs.some((code) => code !== 'en')) throw new Error(`Give --fonts with the node_modules that holds ${FONTS.join(' ')}`);
+  const langs = lang === 'all' ? ['en', ...codes(), ...Object.keys(PETS)] : lang.split(',');
+  if (!fonts && langs.some((code) => code !== 'en' && !(code in PETS))) throw new Error(`Give --fonts with the node_modules that holds ${FONTS.join(' ')}`);
   mkdirSync(out, { recursive: true });
   const { chromium } = createRequire(import.meta.url)('playwright');
   const browser = await chromium.launch();
   let bad = 0;
-  const jobs = langs.flatMap((code) => { const { books, say } = booksIn(code); return books.filter((b) => !only || b.key === only).map((book) => ({ code, say, book })); });
+  const jobs = langs.flatMap((code) => { const { books, say, lang } = booksIn(code); return books.filter((b) => !only || b.key === only).map((book) => ({ lang, say, book })); });
   const work = async () => {
     for (let job = jobs.shift(); job; job = jobs.shift()) {
-      const { code, say, book } = job, tab = await browser.newPage({ viewport: { width: 906, height: 642 } });
+      const { lang, say, book } = job, tab = await browser.newPage({ viewport: { width: 906, height: 642 } });
       /** @type {string[]} */ const lost = [];
       await tab.route('http://fonts.local/**', async (/** @type {any} */ route) => {
         const path = normalize(new URL(route.request().url()).pathname);
         try { await route.fulfill({ body: readFileSync(join(fonts, path)), contentType: extname(path) === '.css' ? 'text/css' : 'font/woff2', headers: { 'access-control-allow-origin': '*' } }); } catch { lost.push(path); await route.abort(); }
       });
-      await tab.setContent(html(book, say, code));
+      await tab.setContent(html(book, say, lang));
       await tab.evaluate(async () => { await document.fonts.ready; });
       const { full, shrunk, tight } = await tab.evaluate(fit);
       // A page whose words or drawings reach past its paper stops the build, and so does a missing font.

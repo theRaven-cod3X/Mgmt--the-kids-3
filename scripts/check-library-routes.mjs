@@ -25,7 +25,7 @@ async function port(server) {
   return address.port;
 }
 
-test('only the two garden hosts directly serve all 294 approved PDFs', {
+test('only the two garden hosts directly serve all 306 approved PDFs', {
   timeout: 75000,
 }, async t => {
   assert.ok(available, 'Install Caddy, Python and Bash for the local test');
@@ -43,7 +43,7 @@ test('only the two garden hosts directly serve all 294 approved PDFs', {
   const { createHash } = await import('node:crypto');
   const { readFileSync, mkdirSync, readdirSync, lstatSync } = await import('node:fs');
   const manifest = Object.entries(JSON.parse(readFileSync(join(root, 'tools/library/published.json'), 'utf8')));
-  assert.equal(manifest.length, 294);
+  assert.equal(manifest.length, 306);
   assert.deepEqual(readdirSync(cache).sort(), manifest.map(([file]) => file).sort());
   mkdirSync(join(temp, 'books'), { mode: 0o700 });
   for (const [file, digest] of manifest) {
@@ -123,7 +123,7 @@ test('only the two garden hosts directly serve all 294 approved PDFs', {
       }
     }
   }
-  assert.equal(good, 588);
+  assert.equal(good, 2 * manifest.length);
   assert.equal(missing + redirects, others.length * manifest.length);
   t.diagnostic(good + ' matching files, ' + missing + ' missing paths, ' + redirects + ' redirects. No redirects followed.');
 });

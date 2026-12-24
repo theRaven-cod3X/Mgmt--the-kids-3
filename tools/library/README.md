@@ -6,8 +6,8 @@ For the three numbered books and the adult English Pip copy, use the separate
 Keep originals, drafts and the inventory private. The game database and the Android app do not change.
 The site requests only its existing same-origin URLs. No Firebase client, download token, public bucket,
 redirect or visitor request to Google is involved. Only the exact bytes in [published.json](published.json)
-may reach the kids' site. The list pins 294 downloads: *The Little Book of Pip*, *Pip and the Not-So-Scary AI* and *Pip for Cats and
-Dogs*, each in 32 languages, in cat and in dog, and Pip’s six age books in 32 languages. They replace the 33 downloads before them, 33 of the names unchanged. Other books,
+may reach the kids' site. The list pins 306 downloads: *The Little Book of Pip*, *Pip and the Not-So-Scary AI* and *Pip for Cats and
+Dogs*, each in 32 languages, in cat and in dog, and Pip’s six age books, also in 32 languages, in cat and in dog. They replace the 33 downloads before them, 33 of the names unchanged. Other books,
 including sketches and translations awaiting review, stay private even if their directory says Pip.
 
 ## Prepare offline
@@ -56,7 +56,7 @@ node tools/library/age-books/build.mjs "$FRESH_BOOKS"
 ```
 
 The other languages are in `age-books/words/<code>.json`: each English sentence with its translation, one number for children and one for
-danger. The helpline numbers were looked up on 23 December 2026; check them again before each new edition. Where no free line for children
+danger. The helpline numbers were looked up on 23 December 2026, the British and Irish ones again on 24 December; check them again before each new edition. Where no free line for children
 could be confirmed (Turkish and Indonesian), the book names findahelpline.com. Their fonts come from npm, in a folder outside the repository:
 
 ```sh
@@ -66,6 +66,8 @@ node tools/library/age-books/build.mjs "$FRESH_BOOKS" --lang all --fonts "$FONTS
 
 A page with too many words gets smaller letters, and the build stops when even those do not fit. No native speaker has read the translations yet.
 A sentence that changes in `books.mjs` needs its translation in every file, or the build of that language stops.
+The cat and dog editions need no file: every word becomes a meow or a woof. The first page and every page with an emergency number stay
+in English there, so that people can still read them.
 
 With the same Chromium the files come out the same, byte for byte. After any change the owner reads the book again, and the
 new fingerprint goes into `published.json`. Put the approved files into the zip for `install-books.sh`: a zip with only the
@@ -139,7 +141,7 @@ PIP_DOWNLOADS="$RESTORED_BOOKS" node --test test/library.test.js
 ## Test the book routes locally
 
 Use a development checkout with Node, Caddy, Python and Bash. Set the directory to a
-verified copy of the 294 approved PDFs. The check copies only the verified books into
+verified copy of the 306 approved PDFs. The check copies only the verified books into
 a temporary site, renders the project Caddy configuration (with the Raven editions and
 the DAO shortcut switched on, so every planned host answers) and uses loopback HTTP.
 
@@ -178,6 +180,6 @@ Keep the previous site available until upload, restore and local verification pa
 only the restored directory as `/var/lib/game-library/published/books` on Hostinger. Use root-owned directories
 with mode 0755, regular files with mode 0644 and no other entries. Never give the game or Caddy write access.
 Check the directory again with `PIP_DOWNLOADS` on the VPS. Coordinate the reviewed Caddy configuration and
-release. Check all 294 downloads and verify the other hosts refuse the files. Preserve the previous public
+release. Check all 306 downloads and verify the other hosts refuse the files. Preserve the previous public
 cache and site configuration together for rollback. Removing an asset from the current Git tree does not
 remove historical copies. Do not force-push or rewrite public history.

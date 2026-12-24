@@ -15,7 +15,7 @@ test('the whole shelf works without scripts, and what needs one stays hidden unt
     return page.slice(from, page.indexOf('</ul>', from)).match(/class="book[^"]*" href="books\/[^"]+\.pdf"/g);
   };
   for (const id of ['little-books', 'ai-books', 'pet-books']) assert.equal(list(id).length, 34, id);
-  for (const book of ['dreams', 'weather', 'map', 'still', 'grown', 'heart']) assert.equal(list('book-' + book).length, 32, book);
+  for (const book of ['dreams', 'weather', 'map', 'still', 'grown', 'heart']) assert.equal(list('book-' + book).length, 34, book);
   for (const [book, id] of [['little', 'whole-book'], ['ai', 'ai-books'], ['pets', 'pet-books'], ['dreams', 'book-dreams'], ['heart', 'book-heart']]) {
     assert.ok(page.includes(`href="#${id}" data-book="${book}"`), 'a cover leads to its list without a script');
   }
@@ -66,6 +66,24 @@ test('every age book has an edition in each of the 32 languages, with nothing le
     }
     assert.match(numbers.danger, /^[\d۰-۹]{3}( \/ \d{3})?$/, code);
     assert.match(numbers.child, /^([\d۰-۹][\d۰-۹ -]+|findahelpline\.com)$/, code);
+  }
+});
+
+test('the cat and dog editions meow and woof, but help stays readable', async () => {
+  const { booksIn, forPeople } = await import('../tools/library/age-books/languages.mjs');
+  const { AGE_BOOKS } = await import('../tools/library/age-books/books.mjs');
+  for (const [code, sound] of [['cat', 'meow'], ['dog', 'woof']]) {
+    const { books } = booksIn(code);
+    assert.equal(books.length, 6);
+    books.forEach((book, b) => {
+      assert.ok(page.includes(`href="books/${book.file}" data-tip="Download the ${code.toUpperCase()} book (PDF, ${book.pages.length + 1} pages)"`) && page.includes(`<small>${book.title}</small>`), book.file);
+      book.pages.forEach((p, i) => {
+        const english = AGE_BOOKS[b].pages[i];
+        if (forPeople(english, i)) assert.deepEqual(p, english);
+        else for (const word of `${p.title ?? ''} ${(p.text ?? []).join(' ')}`.match(/\p{L}+/gu) ?? []) assert.ok(word.toLowerCase() === sound || word === 'help', `${book.file}: ${word}`);
+      });
+      if (book.key !== 'dreams') assert.ok(book.pages.some((p, i) => i && forPeople(p, i)), `${book.file} keeps its help page`);
+    });
   }
 });
 
