@@ -18,7 +18,7 @@ The first and the last need WebKitGTK 4.1, which Ubuntu 24.04 and newer desktops
 
 | Room | What you do there |
 | --- | --- |
-| Wallet | Make a wallet or bring one back from its 24 words, send, receive, collect, see what happened, lock, forget |
+| Wallet | Make a wallet or bring one back from its 24 words, send (also to your other wallets and to validators by name), receive, collect, see what happened, lock, forget |
 | Staking | Stake with a validator, take it back, move it to another one, collect |
 | Assembly | Propose, support, vote, hand a decision on, carry it out, ask a jury to stop one |
 | Juries | Bring a case, draw the jury, answer, close, appeal, sit on a citizens' panel |
@@ -42,7 +42,7 @@ Every transaction is shown in words, with its fee and its chain, before you sign
 - XP is not a coin. It is worth nothing, is kept on this computer (in the window's own storage), and is sent nowhere.
 - No quest pays for an amount of coins or for a way to vote, and none asks for a button that could cost a stake or a chain. A test checks the last two.
 - Nothing is lost by staying away. There are no streaks, and the seven duels can be on any seven days.
-- Pip, the seasons and the flying squares can be switched off at the end of the quests. Nothing flies, falls or moves by itself for somebody who asked their system for less motion.
+- Pip, the seasons and the flying squares can be switched off under *Settings*. Nothing flies, falls or moves by itself for somebody who asked their system for less motion.
 
 Five quests need a chain whose worlds carry payments. On an older chain the app says so and does not suggest them.
 
@@ -68,6 +68,11 @@ The app brings a `dukatd` of its own, but a running chain keeps the program it b
 ```sh
 bash scripts/keep-chain.sh dukat-desktop-NEW.tar.gz dukat-desktop-OLD.tar.gz
 ```
+
+## Updates and messages
+
+- **A new version.** Installing does not touch a window that is open, so it goes on with the old version. It notices within seconds and offers *Open the new version* above the rooms. The version is written below them. Nothing is downloaded: the app does not look for updates.
+- **A message on the desktop** says that the node stands still, that the chain no longer counts the validator, or that no block comes, once it has lasted for 45 seconds and only while you look at another window. The app has to be open. It uses `notify-send`, which most Linux desktops have. *Settings*, below the rooms, turns it off.
 
 ## Join somebody's chain as a validator
 

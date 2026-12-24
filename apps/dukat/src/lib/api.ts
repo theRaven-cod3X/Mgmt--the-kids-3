@@ -1,6 +1,6 @@
 // The one door to the Rust side (src-tauri/src/lib.rs).
 import { invoke } from '@tauri-apps/api/core';
-import type { Backup, Block, Land, Made, Node, Piece, Recipe, Task } from './types.ts';
+import type { Alarm, Backup, Block, Land, Made, Node, Piece, Recipe, Task } from './types.ts';
 
 export const sentence = (text: string) =>
 	text ? text[0].toUpperCase() + text.slice(1) + (/[.!?]$/.test(text) ? '' : '.') : 'Something went wrong.';
@@ -24,6 +24,11 @@ export const nodeMade = (after: number) => call<Made>('node_made', { after });
 export const worldOpen = (room: 'all' | 'drawn' | 'harbour', planet = 0) => call<void>('world_open', { room, planet });
 /** Whether this package brings the world drawn with Godot. */
 export const worldDrawn = () => call<boolean>('world_drawn');
+/** Which version this window is, and whether another one was installed meanwhile. */
+export const version = () => call<{ is: string; replaced: boolean }>('version');
+export const versionOpen = () => call<void>('version_open');
+/** A message on the desktop, for somebody who does not look at the window. */
+export const alarm = (about: Alarm) => call<void>('alarm', { about });
 export const addresses = () => call<string[]>('addresses');
 
 // The Game of Life and the lands. A board travels as bytes, one for each square.

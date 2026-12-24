@@ -148,6 +148,9 @@ async function run() {
       await page.route('**/api/books/reviews/pip-pets', (route) => route.fulfill({ status: 503, json: {} }), { times: 1 });
       const box = page.locator('#pip-pets .reviews');
       await page.locator('.view-row a[href="#shelf-children"]').press('Enter');
+      // The page moves the keyboard to the screen's own link a frame after the turn. Wait for that, then go on.
+      await box.locator('summary').waitFor();
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 50)))));
       await box.locator('summary').focus();
       await page.keyboard.press('Enter');
       await box.locator('.bad').waitFor();

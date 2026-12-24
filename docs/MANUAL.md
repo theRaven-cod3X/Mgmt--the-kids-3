@@ -857,7 +857,7 @@ The delete token itself is only ever held by the player's device; storage keeps 
 
 ### Reports: notice and action
 
-What players see is in section 3 (*Reporting*); what is kept is in section 5. For the owner, the review takes two calls with `ADMIN_TOKEN` from `/etc/game/game.env`:
+What players see is in section 3 (*Reporting*); what is kept is in section 5. The owner decides in the back office (`office.html`, *Reports*): each reported world with its drawing and its mosaic, or the nickname, what people said about it, and *Keep it* or *Remove it* with a reason. A decision can be changed later under *Decided*. `node scripts/check-reports.cjs [folder]` walks through it in a browser. Without a wallet, the same review takes two calls with `ADMIN_TOKEN` from `/etc/game/game.env`:
 
 ```bash
 # what was reported, the most reported first
@@ -1075,7 +1075,7 @@ The game's licence is the **AI GPL**, a first draft written for this project and
 - Pip the Bot's own words (when ChatGPT is off), his notes in the inbox and his three looks' descriptions are English in most languages until the translation pass; the chat's safety lines are translated. Nobody has tested the chat against the real OpenAI service.
 - The team race counts wins against Beep. It does not yet weigh how hard a call was.
 - Wallets connect only through the Keplr or Leap browser extension. Phones need WalletConnect, which is not built.
-- Reports hide a world or a nickname after three different people, and the owner decides with two API calls; there is no page for him yet. Three reports on three days from one person count as three people (the reporters' codes change at midnight so they cannot be linked). The player whose world or nickname was hidden is not told why (the DSA's statement of reasons, Art. 17): registered players have no contact the game keeps, so it needs a note in the game, which is not built.
+- Reports hide a world or a nickname after three different people, and the owner decides in the back office. Nothing tells the owner that a report came in, so the page needs a look every day. Three reports on three days from one person count as three people (the reporters' codes change at midnight so they cannot be linked). The player whose world or nickname was hidden is not told why (the DSA's statement of reasons, Art. 17): registered players have no contact the game keeps, so it needs a note in the game, which is not built.
 - The leaderboard trusts whatever is sent. Anyone can send games straight to the API, so it is a toy, not a competition.
 - Messages between players are not built.
 - Playing a human means playing against a board they finished earlier. Two people playing at the same time is not built, and boards cannot yet be picked by leaderboard name.
@@ -1117,7 +1117,7 @@ Pip the Bot speaks through ChatGPT for now, says so, and every reply is checked 
 
 **gameoflife.digital/office.html**, opened by signing a message with a wallet (MetaMask: Sign-In with Ethereum; Keplr or Leap: the same kind of message the DAO uses). It costs nothing and moves no funds. What it shows depends on the wallet:
 
-- **The owner** (the wallets in `OFFICE_OWNER_WALLETS`): everything. The month's money for Pip's voice and the guardian, day by day and month by month, every call to OpenAI (what for, which model, tokens, cost, never what was said), the kids' postcards waiting to be seen, the wallets with their roles and tags, the log of every tag given or taken, and the DAO export.
+- **The owner** (the wallets in `OFFICE_OWNER_WALLETS`): everything. The month's money for Pip's voice and the guardian, day by day and month by month, every call to OpenAI (what for, which model, tokens, cost, never what was said), the reported worlds and nicknames, the kids' postcards waiting to be seen, the wallets with their roles and tags, the log of every tag given or taken, and the DAO export.
 - **Viewers** (the wallets in `OFFICE_VIEWER_WALLETS`) and the owner can select **Show counts**. The desk calls `GET /api/office/analytics/summary`. Its only fields are games and DAO profile count. Zero is visible. A small positive membership count below the server threshold is `null` and appears as “Small group”. The server counts profiles in the database without reading the directory. The profile count cannot establish how many members may vote.
 - **The full read-only report** at `GET /api/office/analytics?days=30` is separate. Its authorized readers are the owner and viewers. It includes game and ledger totals, grouped counts, DAO wallets published by the project, addresses of holders who have made badges public, modelled supply and vesting, book and postcard counts, chain status and monthly costs. The two-count desk never requests that report. Viewers cannot open the owner directory, download the DAO export, give tags or read individual calls.
 - **Funders** with the corresponding membership can open spending and usage. **Members** have their own badge controls. Each request checks the current role.

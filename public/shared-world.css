@@ -74,7 +74,7 @@
 .shared-world .sw-shapes .btn { position: relative; }
 .shared-world .sw-shapes small { color: inherit; opacity: .85; }
 .sw-cost { font-size: .92em; font-weight: 700; font-variant-numeric: tabular-nums; }
-.shared-world .sw-shapes .is-dear { opacity: .5; }
+.shared-world .sw-shapes .is-dear { opacity: .75; }
 .shared-world .sw-prize.btn { opacity: .85; overflow-wrap: normal; background: none; border: 2px dashed currentColor; clip-path: none; color: inherit; }
 .sw-new { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 /* All the drawing tools of a large board stay on one line. */

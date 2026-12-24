@@ -1,9 +1,11 @@
 // What every screen shares: the wallets, the last look at the chain and at the node, and the road of a transaction.
-import { nodeStatus, wallet, whyNot } from './api.ts';
-import type { Draft, Intent, Landed, Look, Network, Node, Purses } from './types.ts';
+import { nodeStatus, version, wallet, whyNot } from './api.ts';
+import type { Alarm, Draft, Intent, Landed, Look, Network, Node, Purses } from './types.ts';
 
 const KEEP = 'dukat-wallet-chosen';
 const EVERY = 5000;
+/** Behind other windows every sixth look is enough. */
+const HIDDEN = 6;
 
 export type Signing = {
 	intent: Intent;
@@ -22,6 +24,7 @@ class App {
 	look = $state<Look | null>(null);
 	network = $state<Network | null>(null);
 	node = $state<Node | null>(null);
+	version = $state({ is: '', replaced: false });
 	/** Why there is nothing to see of the chain. */
 	trouble = $state('');
 	ready = $state(false);
@@ -38,6 +41,11 @@ class App {
 	/** The validator that this computer's own node signs for. */
 	here = $derived(this.network?.seats.find((s) => s.signer === this.node?.card?.signer) ?? null);
 
+	/** No block for a while, although the node answers. */
+	late = $derived(Boolean(this.node?.answers && this.node.blockTime && this.now - Date.parse(this.node.blockTime) / 1000 > 60));
+	/** What the validator of this computer needs somebody for. */
+	alarm = $derived<Alarm | null>(!this.node?.chain ? null : !this.node.running ? 'asleep' : this.here?.jailed ? 'jailed' : this.late ? 'late' : null);
+
 	choose(name: string) {
 		this.chosen = name;
 		localStorage.setItem(KEEP, name);
@@ -50,6 +58,7 @@ class App {
 	}
 
 	async refresh() {
+		version().then((v) => (this.version = v), () => {});
 		try {
 			this.node = await nodeStatus();
 		} catch (e) {
@@ -83,9 +92,11 @@ class App {
 			.then(() => this.refresh())
 			.then(() => (this.ready = true));
 		let looking = false;
+		let hidden = 0;
 		this.#timers = [
 			setInterval(async () => {
-				if (looking || document.hidden || this.signing?.stage === 'sending') return;
+				hidden = document.hidden ? hidden + 1 : 0;
+				if (looking || hidden % HIDDEN || this.signing?.stage === 'sending') return;
 				looking = true;
 				await this.refresh();
 				looking = false;

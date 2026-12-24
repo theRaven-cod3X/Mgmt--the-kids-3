@@ -47,6 +47,12 @@
 	const mail = $derived(play.game?.mail);
 	const group = $derived(mail && Number(amount.replace(',', '.')) > 0 ? groupOf(mail, Number(amount.replace(',', '.'))) : null);
 
+	/** One's own other wallets, and the validators by the names they gave themselves. */
+	const known = $derived([
+		...app.purses.wallets.filter((w) => w.address !== app.me?.address).map((w) => ({ address: w.address, name: `${w.name}, your own` })),
+		...(app.network?.seats ?? []).filter((s) => s.name && s.account !== app.me?.address && !app.purses.wallets.some((w) => w.address === s.account)).map((s) => ({ address: s.account, name: `${s.name}, a validator (…${s.account.slice(-6)})` }))
+	]);
+
 	async function send() {
 		close();
 		await app.sign({ do: 'send', to, amount }, 'Sent', (l) => l.rides?.map((r) => rode(r) + '.').join(' '));
@@ -144,6 +150,7 @@
 	<Form title="Send" go="Go on" act={send} onclose={close}>
 		<!-- svelte-ignore a11y_autofocus -->
 		<label>To<small>An address that starts with dukat1 or cosmos1</small><input bind:value={to} required autofocus autocomplete="off" spellcheck="false" autocapitalize="none" /></label>
+		{#if known.length}<label>Or somebody this app knows<select value={known.some((k) => k.address === to) ? to : ''} onchange={(e) => (to = e.currentTarget.value)}><option value="">Choose</option>{#each known as k (k.address)}<option value={k.address}>{k.name}</option>{/each}</select></label>{/if}
 		<label>How many DUKT<small>You have {nice(look?.balance)}</small><input bind:value={amount} required inputmode="decimal" autocomplete="off" /></label>
 		{#if group}<p class="quiet small" role="status">It travels in a world of at least {group.side} × {group.side} squares. {nice(group.fee)} DUKT of the fee you see next are for that.</p>{/if}
 	</Form>

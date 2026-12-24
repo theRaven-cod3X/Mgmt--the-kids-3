@@ -38,6 +38,7 @@ import { projectTransfer } from './project-transfer.js';
 import { createPipGrant } from './pip-grant.js';
 import { createOffice, DEFAULT_CAPS } from './office.js';
 import { createOfficeApi } from './office-api.js';
+import { createReportDesk } from './report-desk.js';
 import { createBookNftApi, loadBookPasses } from './book-nfts.js';
 import { createAdultBooks } from './adult-books.js';
 import { createSignIn } from './sign-in.js';
@@ -46,7 +47,7 @@ import { createForumEraser, retryForumErasures } from './forum-erase.js';
 import { createAppLink } from './app-link.js';
 import { createOtherVoice } from './other-voice.js';
 import { suggestNickname } from '../public/nickname.js';
-import { REPORT_KINDS, REPORT_REASONS, REPORT_REF, REPORT_STATUSES, REPORTS_TO_HIDE, REPORT_KEEP_DAYS, REPORT_STATEMENT_MAX, cleanWords, nameKey } from '../public/reports.js';
+import { REPORT_KINDS, REPORT_REASONS, REPORT_REF, REPORT_STATUSES, REPORTS_TO_HIDE, REPORT_KEEP_DAYS, cleanWords, nameKey } from '../public/reports.js';
 import { handleFor, TAG } from '../public/handle.js';
 import { isScoreGame, scoreFromEntry, validScore } from '../public/game-scores.js';
 import { addressBytes, withPrefix } from '../public/bech32.js';
@@ -467,6 +468,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   };
   /** @param {Moderation} m */
   const moderate = async (m) => { await store.saveModeration(m); remember(await hiddenNow(), m); };
+  const reportDesk = createReportDesk({ store: theStore, hiddenNow, moderate, now });
   // Two reports of the same thing on the same day are told apart by a one-way code of the sender's network address and
   // the item, made with a key that lives in memory and is replaced at midnight UTC. The address itself is never kept, the
   // code cannot be turned back into it once the key is gone, and codes of one sender on two items do not match.
@@ -522,7 +524,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
   const officeApi = createOfficeApi({ office, store: theStore, guardian, send, bodyOf: adultBody, tooMany, postcardsFromVisitor: daily(postcardVisitorCap), visitor,
     owners: owners.map((o) => o.toLowerCase().startsWith('0x') ? o.toLowerCase() : account(o) || '').filter(Boolean),
     viewers: viewers.map((o) => o.toLowerCase().startsWith('0x') ? o.toLowerCase() : account(o) || '').filter(Boolean), chain, domain: officeDomain, minGroup, now,
-    cosmosAccount: account, postcardDir, postcardsOpen, wallets, bookEditions: readBookEditions(), site: officeDomain ? `https://${officeDomain}` : '', mintCheck, contracts: daoContracts, practice: practiceChain });
+    cosmosAccount: account, postcardDir, postcardsOpen, wallets, bookEditions: readBookEditions(), site: officeDomain ? `https://${officeDomain}` : '', mintCheck, contracts: daoContracts, practice: practiceChain, reports: reportDesk });
   // Pip's books for readers of 18 and over, for a signed-in adult only: server/adult-books.js.
   const adultBooks = createAdultBooks({ dir: booksDir ? path.join(booksDir, 'adult') : null, accounts, send, bodyOf: adultBody, tooMany, adultSite: (host) => !!adultOrigin(host) });
   // The books as NFTs, for grown-ups with a pass code and MetaMask, one per wallet: server/book-nfts.js.
@@ -1193,30 +1195,14 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
       if (parts.length === 2 && req.method === 'GET') {
         const status = oneOf(REPORT_STATUSES, url.searchParams.get('status') || 'open');
         if (!status) return send(res, 400, { error: 'status is open, kept or removed.' });
-        const h = await hiddenNow();
-        /** @type {Map<string, { kind: string, target: string, state: string, statement: string | null, reporters: Set<string>, reports: object[] }>} */
-        const items = new Map();
-        for (const r of await store.listReports({ status, limit: 1000 })) {
-          const key = `${r.kind}:${r.target}`, m = h.all.get(key);
-          if (!items.has(key)) items.set(key, { kind: r.kind, target: r.target, state: m ? m.state : 'shown', statement: m ? m.statement : null, reporters: new Set(), reports: [] });
-          const item = /** @type {{ reporters: Set<string>, reports: object[] }} */ (items.get(key));
-          item.reporters.add(r.reporter);
-          item.reports.push({ ref: r.id, reason: r.reason, note: r.note, receivedAt: r.createdAt, decidedAt: r.decidedAt });
-        }
-        const list = [...items.values()].map(({ reporters, ...item }) => ({ ...item, reporters: reporters.size })).sort((a, b) => b.reporters - a.reporters);
-        return send(res, 200, { status, items: list });
+        return send(res, 200, { status, items: await reportDesk.items(status) });
       }
       // The owner's decision about one item: keep it (shown again) or remove it (hidden for good). Its open reports are
       // closed with the same decision, which their senders see when they ask by number. He may also decide unasked.
       const body = await bodyOf(req, res);
       if (!body) return;
-      const kind = oneOf(REPORT_KINDS, body.kind), decision = oneOf(['keep', 'remove'], body.decision), statement = cleanWords(body.statement, REPORT_STATEMENT_MAX);
-      const target = typeof body.target === 'string' && (kind === 'world' ? GAME_ID.test(body.target) : body.target.length >= 1 && body.target.length <= 40) ? body.target : null;
-      if (!kind || !decision || !target || statement === null) return send(res, 400, { error: 'A decision needs kind, target, decision (keep or remove) and at most 500 characters of reasons.' });
-      const at = now().toISOString(), state = decision === 'keep' ? 'kept' : 'removed';
-      const decided = await store.decideReports(kind, target, state, at);
-      await moderate({ kind, target, state, since: at, statement: statement || null });
-      return send(res, 200, { kind, target, state, decidedAt: at, reports: decided });
+      const decided = await reportDesk.decide(body);
+      return decided ? send(res, 200, decided) : send(res, 400, { error: 'A decision needs kind, target, decision (keep or remove) and at most 500 characters of reasons.' });
     }
 
     // Totals for the site owner: who plays, in groups, never per person.

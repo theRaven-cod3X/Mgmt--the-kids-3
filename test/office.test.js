@@ -559,3 +559,40 @@ test('the back office: the practice chain is read-only, for the owner and viewer
     assert.deepEqual((await bare.call('GET', '/office/practice', undefined, b)).body, { configured: false });
   } finally { await t.close(); await bare.close(); }
 });
+
+test('the back office: only the owner sees the reports, with each world’s picture, and keeps or removes what was reported', async () => {
+  const owner = ethWallet(), viewer = ethWallet(), funder = ethWallet();
+  const office = createOffice({ dbPath: ':memory:' });
+  const t = await officeServer({ owners: [owner.address], viewers: [viewer.address], office });
+  try {
+    const small = '11000000' + '11000000' + '0'.repeat(48);
+    const share = async () => (await t.call('POST', '/mosaics', { small, big: '0'.repeat(256), guess: 'dies', tag: 'a'.repeat(16) })).body;
+    const world = await share(), erased = await share();
+    for (const id of [world.id, erased.id]) assert.equal((await t.call('POST', '/reports', { kind: 'world', id, reason: 'hateful', note: 'words in cells', goodFaith: true })).status, 201);
+    await t.store.deleteGame(erased.id);
+    const o = (await t.signIn(owner)).body.token, v = (await t.signIn(viewer)).body.token;
+    office.wallets.grant(funder.address.toLowerCase(), 'funder', 'owner');
+    const f = (await t.signIn(funder)).body.token;
+    const decision = { kind: 'world', target: world.id, decision: 'remove', statement: 'Hateful words.' };
+    for (const token of [undefined, v, f]) {
+      for (const [method, body] of [['GET', undefined], ['POST', decision]]) assert.equal((await t.call(method, '/office/reports', body, token)).status, token ? 403 : 401);
+    }
+    const desk = (await t.call('GET', '/office/reports', undefined, o)).body;
+    assert.deepEqual(desk.counts, { open: 2, decided: 0 });
+    assert.doesNotMatch(JSON.stringify(desk), /reporter"|"tag"|deleteHash|127\.0\.0/, 'nothing about who reported or who drew');
+    const item = desk.open.find((i) => i.target === world.id);
+    assert.deepEqual([item.state, item.reporters, item.reports[0].note, item.world.big.length, item.world.levels.length], ['shown', 1, 'words in cells', 256, 1024]);
+    assert.equal(desk.open.find((i) => i.target === erased.id).world, null, 'an erased world has no picture');
+    assert.equal((await t.call('POST', '/office/reports', { ...decision, decision: 'maybe' }, o)).status, 400);
+    assert.equal((await t.call('POST', '/office/reports', decision, o)).body.state, 'removed');
+    assert.equal((await t.call('GET', '/mosaics/' + world.id)).status, 451, 'it applies at once');
+    const after = (await t.call('GET', '/office/reports', undefined, o)).body;
+    assert.deepEqual([after.counts, after.decided[0].target, after.decided[0].statement], [{ open: 1, decided: 1 }, world.id, 'Hateful words.']);
+    // A decision can be taken back, and a new report on something kept brings it to the waiting list again.
+    assert.equal((await t.call('POST', '/office/reports', { ...decision, decision: 'keep' }, o)).body.state, 'kept');
+    assert.equal((await t.call('GET', '/mosaics/' + world.id)).status, 200);
+    assert.equal((await t.call('POST', '/reports', { kind: 'world', id: world.id, reason: 'spam', goodFaith: true })).status, 201);
+    const again = (await t.call('GET', '/office/reports', undefined, o)).body;
+    assert.deepEqual([again.counts, again.open.find((i) => i.target === world.id).state], [{ open: 2, decided: 0 }, 'kept']);
+  } finally { await t.close(); }
+});

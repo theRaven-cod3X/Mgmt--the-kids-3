@@ -24,6 +24,8 @@ window.doors = {
   say: (words) => { $('words').textContent = words; },
   rooms: (planet) => { location.href = '/realm.html' + (planet ? '#planet=' + planet : ''); },
   harbour: (planet) => { location.href = '/sail.html#to=' + planet; },
+  sound: (on) => { try { localStorage.setItem('dukat-sound', on ? 'on' : 'off'); } catch { /* this browser keeps nothing */ } },
+  silent: () => { try { return localStorage.getItem('dukat-sound') === 'off'; } catch { return false; } },
   sky: () => { location.href = '/sky.html'; },
   today: () => JSON.stringify(day ? day.today() : {}),
   planet: () => Number(new URLSearchParams(location.hash.slice(1)).get('planet')) || 0,

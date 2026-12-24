@@ -375,3 +375,6 @@ export type Civic = {
 	watching: boolean;
 	may_watch: boolean;
 };
+
+/** What the desktop is told about. The words are in src-tauri/src/program.rs. */
+export type Alarm = 'asleep' | 'jailed' | 'late';
