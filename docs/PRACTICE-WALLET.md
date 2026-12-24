@@ -52,6 +52,8 @@ The page's second room, **Game**, plays matches against Pip on the chain, where 
 
 The third room, **World**, is Deucalion's world: you walk in from a temple, win animals over and free a land, and the chain makes them NFTs. It also needs a chain made with a `dukatd` that has it. [How it works](REALM.md).
 
+The page's **Senate** has the elections, letters to the Senate, the Games of Life, grants and honours. [How it works](#elect-the-senate). A sealed ballot is remembered in this browser, so open it in the browser where you sealed it.
+
 ## In the terminal
 
 ```sh
@@ -112,6 +114,27 @@ Up to 25 members, drawn by lot, answer one question. [The program's guide](../to
 - **To draw a jury, your computer needs the internet for a moment.** `dukat-wallet` asks the League of Entropy's public servers for one number. They see its round and your computer's address, nothing about your wallet. The chain checks the number itself, so it does not matter who brings it.
 - An answer is final, and everyone can see it. Never write about a person's private life in a case.
 - A chain that began before there were juries has none. It needs a new chain.
+
+## Elect the Senate
+
+A quick chain elects its first Senate two hours after it began. [The program's guide](../tools/dukat-chain/README.md#the-senate) has the rules.
+
+| Step | In the terminal | Minutes after the first block |
+| --- | --- | --- |
+| Stand for a seat | `dukat-wallet senate stand ana 1 17 "Ana" "Words for everyone."` | 10 to 70 |
+| Back a candidate | `dukat-wallet senate back founder 1 ana` | 10 to 70 |
+| Hand in a sealed ballot | `dukat-wallet senate vote founder 1 "17=1"` | 70 to 91 |
+| **Open it, or it does not count** | `dukat-wallet senate open founder 1` | 91 to 98 |
+| Count | `dukat-wallet senate count founder 1` | once the outcome is certain |
+| The winners sit down | nothing to do | 130 |
+
+The `1` is the number of the election, and `"3=1,4;14=7"` approves candidates 1 and 4 for seat 3 and candidate 7 for seat 14. `dukat-wallet senate election 1` shows them all. Another ballot replaces yours while the vote is open.
+
+- `dukat-wallet senate list` shows the seats, the letters and the papers, and `senate petition` writes a letter. Whoever speaks for the Senate has `answer`, `publish`, `position`, `suggest` and `pause`.
+- `dukat-wallet honours list WALLET` shows your honours and what you could take. `honours grants` and `honours games` show the rest of the common life.
+- A recall is voted in secret too: `dukat-wallet vote` seals the ballot, and `dukat-wallet open-vote` opens it after the vote.
+- **All of this is free for members.** The treasury pays the fee. A wallet that became a member later must have received a coin once.
+- A chain that began before there was a Senate has none. It needs a new chain.
 
 ## Keep it, move it, lose it
 

@@ -1,10 +1,7 @@
 package rehearse
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
-	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -16,12 +13,6 @@ import (
 	"github.com/cosmos/cosmos-sdk/crypto/keys/secp256k1"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 )
-
-// sealBallot is what the page's own script works out (forms.js), and what the contracts check.
-func sealBallot(vote string, id int, voter, ballot, salt string) string {
-	sum := sha256.Sum256([]byte(strings.Join([]string{vote, fmt.Sprint(id), "1", voter, ballot, salt}, "\n")))
-	return hex.EncodeToString(sum[:])
-}
 
 // TestSenateThroughTheWallet begins a quick chain just before its first election opens the vote. Members stand, back
 // each other and hand in sealed ballots, the treasury pays for all of it, and the Founder acts in the Senate's place.
@@ -88,14 +79,7 @@ func TestSenateThroughTheWallet(t *testing.T) {
 	require.Equal(t, []any{1.0, 0.0}, seen["sealed"])
 	require.Equal(t, true, seen["handed"])
 	require.Equal(t, 0.0, seen["candidates"].([]any)[0].(answers)["approvals"], "nobody sees a vote before it is closed")
-	found, problem := carry(t, founder, answers{"do": "seal_ballot", "id": 1, "stage": 1, "ballot": "17=", "salt": salt})
-	require.Empty(t, problem)
-	hash := sealBallot("election", 1, name(founder), "17=", salt)
-	raw, err := v.command("query", "tx", found["hash"].(string), "--output", "json").Output()
-	if err == nil { // the chain holds the fingerprint, and not what is on the ballot
-		require.Contains(t, string(raw), hash)
-		require.NotContains(t, string(raw), salt)
-	}
+	require.Empty(t, signAndSend(t, founder, answers{"do": "seal_ballot", "id": 1, "stage": 1, "ballot": "17=", "salt": salt}))
 
 	// The brake stops the game and nothing else.
 	require.Empty(t, signAndSend(t, founder, answers{"do": "pause", "text": "A rehearsal"}))

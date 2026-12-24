@@ -211,7 +211,7 @@
 			<div class="block row">
 				<div>
 					<h3>{senate.pause.paused ? 'The game’s writes are paused' : 'The brake'}</h3>
-					<p class="quiet">{senate.founding ? 'The Founder' : `${plural(senate.pause.needed, 'senator', 'senators')} together`} can stop new worlds, growth and matches for three days. Votes, payments and staking always go on. Only the Assembly makes it longer.</p>
+					<p class="quiet">{senate.founding ? 'The Founder' : `${plural(senate.pause.needed, 'senator', 'senators')} together`} can stop new worlds, growth and matches for up to seven days. Votes, payments and staking always go on. Only the Assembly makes it longer.</p>
 					{#if senate.pause.asked.length}<p>{plural(senate.pause.asked.length, 'senator asks', 'senators ask')} for a pause: {senate.pause.asked_reason}</p>{/if}
 				</div>
 				{#if senate.steers}
@@ -238,7 +238,7 @@
 {#if paper}<Ballot e={paper.e} open={paper.open} onclose={() => (paper = null)} />{/if}
 {#if writing}
 	<Form title={titles[writing]} go="Go on" act={write} onclose={() => (writing = null)}>
-		<p class="quiet">{writing === 'petition' ? 'You can have one letter waiting at a time. Everyone can read it, so write nothing private.' : writing === 'pause' ? (senate?.founding ? 'New worlds, growth and matches stop for three days.' : `It begins once ${senate?.pause.needed} senators ask for it.`) : 'Everyone can read it, and it stays on the chain.'}</p>
+		<p class="quiet">{writing === 'petition' ? 'You can have one letter waiting at a time. Everyone can read it, so write nothing private.' : writing === 'pause' ? (senate?.founding ? 'New worlds, growth and matches stop for seven days, or until you end the pause.' : `It begins once ${senate?.pause.needed} senators ask for it.`) : 'Everyone can read it, and it stays on the chain.'}</p>
 		<!-- svelte-ignore a11y_autofocus -->
 		<label>{writing === 'pause' ? 'What is the danger?' : writing === 'petition' ? 'What do you ask?' : 'What does it say?'}<textarea bind:value={w.text} required maxlength={writing === 'pause' ? 500 : writing === 'petition' ? 2000 : 4000} autofocus></textarea></label>
 		{#if writing !== 'pause'}<label>A link to more<small>You can leave this empty</small><input bind:value={w.link} autocomplete="off" spellcheck="false" autocapitalize="none" /></label>{/if}

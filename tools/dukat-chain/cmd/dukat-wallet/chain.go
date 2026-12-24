@@ -252,7 +252,7 @@ func (c *chain) write(ctx context.Context, pub *secp256k1.PubKey, free bool, msg
 	number, sequence, err := c.AccountRetriever.GetAccountNumberSequence(c.WithCmdContext(ctx), from)
 	if err != nil {
 		if strings.Contains(err.Error(), "not found") {
-			return nil, errors.New("this wallet has no test coins yet, so it cannot pay a fee")
+			return nil, errors.New("this wallet has no test coins yet, so it cannot pay a fee. Members vote for free once their wallet has received its first coin")
 		}
 		return nil, plain(err)
 	}

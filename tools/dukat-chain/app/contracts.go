@@ -492,5 +492,26 @@ func (a *App) startAssembly(ctx sdk.Context, state map[string]json.RawMessage) e
 			return fmt.Errorf("%s has an unexpected address", label)
 		}
 	}
+	return a.openAccounts(ctx, &f)
+}
+
+// openAccounts lets members with no coins sign too: the treasury pays for their votes, but the chain checks a
+// signature only for an account it knows. Carried members come without their coins.
+func (a *App) openAccounts(ctx sdk.Context, f *Founding) error {
+	members := slices.Clone(f.Members)
+	if f.Carried != nil {
+		for _, m := range f.Carried.Members {
+			members = append(members, m.Addr)
+		}
+	}
+	for _, member := range members {
+		who, err := sdk.AccAddressFromBech32(member)
+		if err != nil {
+			return err
+		}
+		if !a.Accounts.HasAccount(ctx, who) {
+			a.Accounts.SetAccount(ctx, a.Accounts.NewAccountWithAddress(ctx, who))
+		}
+	}
 	return nil
 }

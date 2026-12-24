@@ -159,10 +159,10 @@ function showWork(s) {
     ...(s.papers.length ? s.papers.map((p) => card(small((p.paper === 'agenda' ? 'Agenda' : 'Report') + ' · ' + name(p.by) + ' · ' + time(p.at)), el('p', { textContent: p.text }), p.link ? small(p.link) : null)) : [none('Nothing is published yet.')])]);
   const early = s.pause.next_from > now();
   replace($('danger'), [card(el('h3', { textContent: s.pause.paused ? 'The game’s writes are paused' : 'The brake' }),
-    quiet((s.founding ? 'The Founder' : plural(s.pause.needed, 'senator', 'senators') + ' together') + ' can stop new worlds, growth and matches for three days. Votes, payments and staking always go on. Only the Assembly makes it longer.'),
+    quiet((s.founding ? 'The Founder' : plural(s.pause.needed, 'senator', 'senators') + ' together') + ' can stop new worlds, growth and matches for up to seven days. Votes, payments and staking always go on. Only the Assembly makes it longer.'),
     s.pause.asked.length ? el('p', { textContent: plural(s.pause.asked.length, 'senator asks', 'senators ask') + ' for a pause: ' + s.pause.asked_reason }) : null,
     s.steers ? acts(s.pause.paused ? button('End the pause', press({ do: 'lift' }, 'Your word is in'), 'go')
-      : !early && button('Pause the game', () => form({ title: 'Pause the game’s writes?', words: 'New worlds, growth and matches stop for three days.', fields: [{ name: 'text', label: 'What is the danger?', kind: 'long', most: 500 }], write: (f) => [{ do: 'pause', text: f.text }, 'Your word for a pause is in'] }), 'cancel')) : null)]);
+      : !early && button('Pause the game', () => form({ title: 'Pause the game’s writes?', words: 'New worlds, growth and matches stop for seven days, or until you end the pause.', fields: [{ name: 'text', label: 'What is the danger?', kind: 'long', most: 500 }], write: (f) => [{ do: 'pause', text: f.text }, 'Your word for a pause is in'] }), 'cancel')) : null)]);
   $('paused').hidden = !s.pause.paused;
   $('paused').textContent = s.pause.paused ? 'The game’s writes are paused for ' + until(s.pause.until) + ' more. ' + s.pause.reason : '';
 }
