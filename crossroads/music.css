@@ -94,6 +94,7 @@
 .m-also { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .m-also a { min-height: 48px; display: inline-flex; align-items: center; padding: 6px 12px; border: 2px solid #434F94; border-radius: 14px; color: var(--ink); font-weight: 800; text-decoration: none; }
 .m-also a:hover { border-color: var(--gold); }
+@media (max-width: 639px) { .m-also { display: grid; grid-template-columns: 1fr 1fr; } .m-also a:last-child { grid-column: 1 / -1; } }
 @media (min-width: 800px) {
   .m-player:not([hidden]) { grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr); gap: 26px; }
 }

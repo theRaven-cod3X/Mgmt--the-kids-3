@@ -879,9 +879,10 @@ body.rv.rv[data-page="ideas"] .idea-kind, body.rv.rv[data-page="ideas"] .sticker
 body.rv.rv[data-page="ideas"] .sticker-choice:has(input:checked) { background: var(--pl-here); box-shadow: none; }
 body.rv.rv[data-page="ideas"] .sticker-choice:has(input:checked) .seed-cells { fill: var(--pl-deep); }
 body.rv.rv[data-page="ideas"] .window-read .book-open { min-height: 52px; box-sizing: border-box; padding: 8px 18px 12px; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-go); box-shadow: inset 0 -5px 0 var(--pl-go-edge); }
-/* By day the squares and the board behind them are nearly the same pink: a deeper line keeps the grid in sight. */
+/* By day the squares and the board behind them are nearly the same colour: a deeper line keeps the grid in sight. */
 body.rv.rv.vn-cream[data-page="ideas"] .board.board { background: color-mix(in srgb, var(--pl-rule) 70%, var(--pl-hue)); }
-body.rv.rv.vn-cream[data-page="ideas"] .board .square:not(.on) { background: var(--pl-press); }
+body.rv.rv.vn-cream[data-page="workshop"] .board.board { background: var(--pl-rule); }
+body.rv.rv.vn-cream:is([data-page="ideas"], [data-page="workshop"]) .board .square:not(.on) { background: var(--pl-press); }
 
 /* ---------- The talk corners: questions as things Pip says (Pip's lands, shell.css) ---------- */
 body.rv.rv[data-page="talk"] :is(.pip-questions, .talk-room) { border: 0; border-radius: 0; box-shadow: none; background: var(--pl-raise); clip-path: var(--pl-steps); }
@@ -1049,3 +1050,13 @@ body.rv.rv[data-page="bookshop"] .library-head .quiet-link { margin-top: 14px; }
 body.rv.rv:is([data-page="garden"], [data-page="workshop"]) .toy-stops:not([hidden], .vn-away) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-inline: 0; padding-inline: 0; overflow: visible; }
 .kept-worlds { max-width: 760px; margin-inline: auto; }
 .no-play .vn-tabs a[href="#pip-play"] { display: none; }
+/* The row of views leads back to the board: only the board's own view keeps the short way up. */
+.vn-viewed :is(.pip-games, .kept-worlds) .toy-stop[data-jump="board"] { display: none; }
+body.rv.rv:is([data-page="garden"], [data-page="workshop"]) .toy-stop[data-jump="board"] { padding-inline: 14px; }
+/* One green button on the idea box: the first step. */
+body.rv.rv[data-page="ideas"] .window-read .book-open { background: var(--pl-press); color: var(--pl-word); box-shadow: inset 0 -4px 0 var(--pl-rule); }
+/* The words under a centred title stand in the middle too, and a room that shows alone takes the whole row. */
+body.rv.rv[data-page="talk"] main > .pl-land + .soft { margin-inline: auto; text-align: center; text-wrap: balance; }
+body.rv.rv[data-page="ideas"] .play-page .says { text-align: center; text-wrap: balance; }
+body.rv.rv.teens[data-page="talk"] .talk-rooms:has(> .vn-away) { grid-template-columns: minmax(0, 1fr); }
+body.rv.rv.teens[data-page="talk"] .talk-rooms:has(> .vn-away) > li { width: min(100%, 760px); box-sizing: border-box; margin-inline: auto; }

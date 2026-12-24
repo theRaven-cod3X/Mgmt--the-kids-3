@@ -921,6 +921,16 @@ body.rv.rv .vn-onward:not([hidden]) { display: flex; align-items: center; justif
 .vn-stops > a[aria-current="true"] { box-shadow: inset 0 -4px 0 var(--pl-here); }
 @media (min-width: 640px) { body.rv.rv .vn-tabs a { grid-auto-flow: column; justify-content: center; align-items: center; gap: 8px; min-height: 48px; font-size: .95rem; } }
 @media (max-width: 359px) { .vn-viewed .vn-tabs { grid-template-columns: repeat(auto-fit, minmax(50px, 1fr)); gap: 4px; margin-block: 2px 6px; } body.rv.rv .vn-tabs a { min-height: 48px; padding-block: 3px; } }
-@media (max-width: 639px) { .vn-viewed .vn-tabs:has(> :nth-child(7)) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Many views stand in even rows: nine as three by three, or four by two beside the journey's map, and eleven with a wide last one. */
+@media (max-width: 639px) {
+  .vn-viewed .vn-tabs:has(> :nth-child(7)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .vn-viewed:not(.vn-no-grown) .vn-tabs:has(> [data-grown]:nth-child(9):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 640px) {
+  .vn-viewed:not(.vn-no-grown) .vn-tabs:has(> [data-grown]:nth-child(9):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .vn-viewed .vn-tabs:has(> :nth-child(11):last-child) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@media (min-width: 960px) { .vn-viewed:not(.vn-no-grown) .vn-tabs:has(> [data-grown]:nth-child(9):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.vn-tabs > :nth-child(11):last-child { grid-column: span 2; }
 @media (max-height: 480px) { .vn-viewed .vn-tabs { margin-block: 8px 10px; } body.rv.rv .vn-tabs a { min-height: 44px; } }
 @media (forced-colors: active) { body.rv.rv .vn-tabs a[aria-current] { outline: 3px solid Highlight; outline-offset: -3px; } }

@@ -374,6 +374,14 @@ body.rv.rv[data-page="io"] .universe .pl-land::after { content: none; }
 body.rv.rv[data-page="io"] .universe h2 { font: 400 2rem/1 'Berkshire Swash', Nunito; color: var(--pl-word); margin: 10px 0 6px; }
 body.rv.rv[data-page="io"] .universe a { color: var(--pl-word); text-decoration: none; padding-block: 12px; border: 0; background: var(--pl-dots) 0 100% / 100% 4px no-repeat; font-size: 1.06rem; font-weight: 800; }
 body.rv.rv[data-page="io"] .universe a::after { color: var(--pl-quiet); }
+/* On a phone or a tablet the five places stand side by side, and the next one looks in from the edge. */
+@media (max-width: 899px) {
+  body.rv.rv[data-page="io"] .universe { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(82%, 340px); gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--pl-pad); scrollbar-width: thin; scrollbar-color: var(--pl-rule) transparent; }
+  body.rv.rv[data-page="io"] .universe section { scroll-snap-align: center; }
+  body.rv.rv[data-page="io"] .universe .pl-land { height: 170px; }
+  body.rv.rv[data-page="io"] .foot { grid-template-columns: 1fr auto; justify-content: space-between; } /* display stays with the countdown, which hides it */
+  body.rv.rv[data-page="io"] .foot .sign { grid-column: auto; justify-self: start; }
+}
 @media (min-width: 900px) {
   body.rv.rv[data-page="io"] .universe { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; margin-top: 60px; }
   body.rv.rv[data-page="io"] .universe section { padding-inline: 24px; }
