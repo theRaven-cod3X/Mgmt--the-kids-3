@@ -180,9 +180,10 @@ func rootCommand() *cobra.Command {
 	})
 	p.addJury(root)
 	p.addWorlds(root)
+	var game string
 	add("page", "Open the page where Keplr uses the practice chain", cobra.NoArgs, func(ctx context.Context, _ []string) error {
-		return servePage(ctx, p.node)
-	})
+		return servePage(ctx, p.node, game)
+	}).Flags().StringVar(&game, "game", "", "also serve the web build in this folder, for example of Godot, at /shell/ (docs/WORLD-DOORS.md)")
 	desk := add("desktop", "Answer the desktop app (apps/dukat) over this program's own input and output", cobra.NoArgs, func(ctx context.Context, _ []string) error {
 		return serveDesktop(ctx, p.dir, p.node, os.Stdin, os.Stdout)
 	})
