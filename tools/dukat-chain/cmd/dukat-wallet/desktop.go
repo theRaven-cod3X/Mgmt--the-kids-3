@@ -90,6 +90,7 @@ type ask struct {
 	Intent     intent   `json:"intent"`
 	Draft      uint64   `json:"draft"`
 	World      string   `json:"world"`
+	Round      int      `json:"round"`
 }
 
 func serveDesktop(ctx context.Context, dir, node string, in io.Reader, out io.Writer) error {
@@ -191,7 +192,7 @@ func (d *desk) answer(ctx context.Context, do string, a ask) (any, error) {
 	case "world":
 		return c.picture(ctx, a.World)
 	case "film":
-		return c.film(ctx, a.World)
+		return c.film(ctx, a.World, a.Round)
 	case "search":
 		p, err := c.puzzle(ctx, who, a.World)
 		if err != nil {

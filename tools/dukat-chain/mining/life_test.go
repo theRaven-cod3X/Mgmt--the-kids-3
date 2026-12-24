@@ -2,10 +2,13 @@ package mining
 
 import (
 	"bytes"
+	"encoding/binary"
 	"encoding/json"
 	"fmt"
+	"math/bits"
 	"math/rand"
 	"os/exec"
+	"slices"
 	"strings"
 	"testing"
 
@@ -41,7 +44,7 @@ func (b *board) text(left, top, size int) string {
 
 func puzzle(revision uint32, target uint64) Puzzle {
 	r := rand.New(rand.NewSource(int64(revision)))
-	old := make([]byte, side(revision-1)*side(revision-1)/8)
+	old := make([]byte, Side(revision-1)*Side(revision-1)/8)
 	r.Read(old)
 	for i := range old {
 		old[i] &= byte(r.Intn(256))
@@ -83,7 +86,7 @@ func TestColoursFollowTheGame(t *testing.T) {
 	t.Parallel()
 	const n = 128
 	r := rand.New(rand.NewSource(5))
-	now, next := colored{newBoard(n), newBoard(n), newBoard(n)}, colored{newBoard(n), newBoard(n), newBoard(n)}
+	now := newColored(n)
 	cells := make([]byte, n*n)
 	for i := range cells {
 		if r.Intn(3) > 0 {
@@ -97,7 +100,9 @@ func TestColoursFollowTheGame(t *testing.T) {
 			now.solver.set(i%n, i/n)
 		}
 	}
-	for generation := range 300 {
+	run := newColoredRun(now)
+	for generation := range 1500 {
+		now := run.now
 		all, pip, solver := now.all.text(0, 0, n), now.pip.text(0, 0, n), now.solver.text(0, 0, n)
 		for i, c := range cells {
 			got := [3]byte{all[i] - '0', pip[i] - '0', solver[i] - '0'}
@@ -106,8 +111,136 @@ func TestColoursFollowTheGame(t *testing.T) {
 		after := make([]byte, n*n)
 		worldchain.Step(cells, after, n)
 		cells = after
+		run.step()
+	}
+}
+
+// step is the plain rule, without leaving anything out. The faster ones are compared with it.
+func (b *board) step(next *board) {
+	n, w := b.n, b.w
+	for y := range n {
+		up := b.cells[((y+n-1)%n)*w:][:w]
+		row := b.cells[y*w:][:w]
+		down := b.cells[((y+1)%n)*w:][:w]
+		out := next.cells[y*w:][:w]
+		for x := range w {
+			l, r := x-1, x+1
+			if l < 0 {
+				l = w - 1
+			}
+			if r == w {
+				r = 0
+			}
+			u, m, d := up[x], row[x], down[x]
+			ul, ur := u<<1|up[l]>>63, u>>1|up[r]<<63
+			ml, mr := m<<1|row[l]>>63, m>>1|row[r]<<63
+			dl, dr := d<<1|down[l]>>63, d>>1|down[r]<<63
+			// Add the eight neighbours: ones is the lowest bit, and four carries are worth two each.
+			s1, c1 := ul^u^ur, ul&u|ur&(ul^u)
+			s2, c2 := dl^d^dr, dl&d|dr&(dl^d)
+			s3, c3 := ml^mr, ml&mr
+			ones, c4 := s1^s2^s3, s1&s2|s3&(s1^s2)
+			// Two or three neighbours is exactly one carry.
+			one := (c1 ^ c2 ^ c3 ^ c4) &^ (c1&c2 | c3&c4)
+			out[x] = one & (ones | m)
+		}
+	}
+}
+
+// developingPlainly keeps every generation of every cell and compares them all.
+func developingPlainly(now, next *board) bool {
+	n, words := now.n, len(now.cells)
+	compared, length := window*n, (longLags+window)*n
+	history := make([]uint64, words*length) // the generations of one word lie side by side
+	for t := range length {
+		for i, word := range now.cells {
+			history[i*length+t] = word
+		}
 		now.step(next)
 		now, next = next, now
+	}
+	lags := make([]int, 0, shortLag+longLags)
+	for lag := 1; lag <= shortLag; lag++ {
+		lags = append(lags, lag)
+	}
+	for k := 1; k <= longLags; k++ {
+		lags = append(lags, k*n)
+	}
+	for i := range words {
+		h := history[i*length:][:length]
+		wild := ^uint64(0) // cells for which no rhythm has been found
+		for _, lag := range lags {
+			same := wild
+			for t := 0; t < compared && same != 0; t++ {
+				same &^= h[t] ^ h[t+lag]
+			}
+			if wild &^= same; wild == 0 {
+				break
+			}
+		}
+		if wild != 0 {
+			return true
+		}
+	}
+	return false
+}
+
+func TestLeavingOutWhatStandsStillChangesNothing(t *testing.T) {
+	t.Parallel()
+	for revision := uint32(1); revision <= 5; revision++ {
+		now := puzzle(revision, 1).start(3)
+		r, next := newRun(&board{now.n, now.w, slices.Clone(now.cells)}), newBoard(now.n)
+		for generation := range 6_000 {
+			if !slices.Equal(now.cells, r.now.cells) {
+				t.Fatalf("%d by %d, generation %d", now.n, now.n, generation)
+			}
+			now.step(next)
+			now, next = next, now
+			r.step()
+		}
+	}
+	found := map[bool]int{}
+	for nonce := range uint64(40) {
+		for revision, generations := range map[uint32]int{1: 1_500, 2: 3_000} {
+			r := newRun(puzzle(revision, 1).start(nonce))
+			for range generations {
+				r.step()
+			}
+			plain := developingPlainly(&board{r.now.n, r.now.w, slices.Clone(r.now.cells)}, newBoard(r.now.n))
+			require.Equal(t, plain, r.developing(), "revision %d, nonce %d", revision, nonce)
+			found[plain]++
+		}
+	}
+	require.Greater(t, found[true], 5)
+	require.Greater(t, found[false], 5)
+}
+
+// On the widest board the world stays where it is, and one quarter after the other gets new cells.
+func TestRoundsWithoutEnd(t *testing.T) {
+	t.Parallel()
+	require.Equal(t, uint64(216), Target(1, 24, 9))
+	require.Equal(t, uint64(17_496), Target(3, 1_944, 9))
+	for revision, want := range map[uint32]uint64{4: 18_000, 5: 19_200, 6: 19_800, 7: 20_400, 13: 18_000 + 3*1_200 + 300, 1_027: 30_000, 5_000_000: 30_000} {
+		require.Equal(t, want, Target(revision, 1, 9), "revision %d", revision)
+		work, err := Work(revision, want)
+		require.NoError(t, err)
+		require.Equal(t, 512, Side(revision))
+		require.Less(t, Round{Work: work, Side: 512}.ReplayGas()*13/10+20_000, uint64(40_000_000), "a wallet's gas limit fits in a block")
+	}
+	for revision := uint32(5); revision < 9; revision++ {
+		p := puzzle(revision, 1)
+		now := p.start(1)
+		quarter := int(revision - 5)
+		var added [4]int
+		for i, word := range now.cells {
+			before := binary.LittleEndian.Uint64(p.Board[i*8:])
+			require.Zero(t, before&^word, "nothing of the world is taken away")
+			added[i/8/256*2+i%8/4] += bits.OnesCount64(word &^ before)
+		}
+		for i, n := range added {
+			require.Equal(t, i == quarter, n > 10_000, "revision %d, quarter %d has %d new cells", revision, i, n)
+			require.True(t, i == quarter || n == 0)
+		}
 	}
 }
 
@@ -149,7 +282,7 @@ func TestRepeatingWorldsAreNoAnswer(t *testing.T) {
 		"spaceship":                   drawn(128, "3,3 "+ship),
 		"two gliders that never meet": drawn(64, "3,3 "+glider, "33,3 "+glider),
 	} {
-		require.False(t, developing(b, newBoard(b.n)), name)
+		require.False(t, newRun(b).developing(), name)
 	}
 
 	// All of these together take 128 * 4 * 3 * 5 = 7,680 generations to come round.
@@ -170,13 +303,13 @@ func TestRepeatingWorldsAreNoAnswer(t *testing.T) {
 		}
 	}
 	require.Equal(t, 7_680, came, "comparing whole boards would have called this alive for so long")
-	require.False(t, developing(trick, next))
+	require.False(t, newRun(trick).developing())
 
 	// The r-pentomino develops for a long time and then settles. It never starts again.
 	b, next := drawn(128, "60,60 .OO/OO./.O."), newBoard(128)
 	settled := 0
 	for g := 0; g <= 6_000; g += 100 {
-		alive := developing(&board{b.n, b.w, append([]uint64{}, b.cells...)}, next)
+		alive := newRun(&board{b.n, b.w, append([]uint64{}, b.cells...)}).developing()
 		if !alive && settled == 0 {
 			settled = g
 		}
@@ -216,7 +349,7 @@ func TestTheSolverAndTheValidatorsAgree(t *testing.T) {
 	require.Error(t, err)
 	_, err = Work(3, 1<<62)
 	require.Error(t, err)
-	_, err = Work(3, 32_000)
+	_, err = Work(3, 200_000)
 	require.Error(t, err)
 }
 
@@ -227,7 +360,7 @@ func TestHowHardItIs(t *testing.T) {
 		revision uint32
 		target   uint64
 		tries    uint64
-	}{{1, 216, 100}, {2, 1_944, 100}, {3, 17_496, 60}} {
+	}{{1, 216, 100}, {2, 1_944, 100}, {3, 17_496, 60}, {4, 18_000, 20}, {5, 19_200, 20}, {1_027, 30_000, 5}} {
 		p := puzzle(step.revision, step.target)
 		good := 0
 		for nonce := range step.tries {
@@ -242,7 +375,7 @@ func TestHowHardItIs(t *testing.T) {
 				_, _, _, _ = p.Replay(1)
 			}
 		})
-		t.Logf("%d by %d, %d generations: %d of %d tries work, one check takes %.1f ms, %d gas", side(step.revision), side(step.revision),
+		t.Logf("%d by %d, %d generations: %d of %d tries work, one check takes %.1f ms, %d gas", Side(step.revision), Side(step.revision),
 			step.target, good, step.tries, float64(took.NsPerOp())/1e6, work/stepsPerGas)
 	}
 }

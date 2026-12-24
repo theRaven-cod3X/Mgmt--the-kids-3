@@ -146,7 +146,7 @@ func mineCommand() *cobra.Command {
 			}
 			fmt.Fprintf(os.Stderr, "Found %d after %d tries in %s.\n", nonce, tries.Load(), time.Since(begin).Round(time.Millisecond))
 			// 600,000 covers storing the biggest board.
-			return printUnsigned(ctx, &mining.MsgSolveWorld{Solver: p.Solver, Id: w.Id, Revision: p.Revision, Target: p.Target, Nonce: nonce}, w.Round.Work/100+600_000)
+			return printUnsigned(ctx, &mining.MsgSolveWorld{Solver: p.Solver, Id: w.Id, Revision: p.Revision, Target: p.Target, Nonce: nonce}, w.Round.ReplayGas())
 		},
 	}
 	cmd.Flags().IntVar(&cpus, "cpus", max(1, runtime.NumCPU()-1), "how many processors to use")

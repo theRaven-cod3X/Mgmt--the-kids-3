@@ -1318,7 +1318,7 @@ func (m *QueryRulesResponse) GetRules() Rules {
 type World struct {
 	Id    string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	Owner string `protobuf:"bytes,2,opt,name=owner,proto3" json:"owner,omitempty"`
-	// How often it has grown: the board is 32 shifted left by this.
+	// How often it has grown: the board is 32 shifted left by this, and 512 from the fourth time on.
 	Revision uint32 `protobuf:"varint,3,opt,name=revision,proto3" json:"revision,omitempty"`
 	// How many generations it has been shown to live.
 	Generations uint64 `protobuf:"varint,4,opt,name=generations,proto3" json:"generations,omitempty"`
@@ -1568,7 +1568,7 @@ func (m *Match) GetWinner() string {
 type Round struct {
 	Revision uint32 `protobuf:"varint,1,opt,name=revision,proto3" json:"revision,omitempty"`
 	Side     uint32 `protobuf:"varint,2,opt,name=side,proto3" json:"side,omitempty"`
-	// The new board has to be still developing after this many generations.
+	// The next board has to be still developing after this many generations.
 	Target uint64 `protobuf:"varint,3,opt,name=target,proto3" json:"target,omitempty"`
 	// Cells times generations every validator replays.
 	Work uint64 `protobuf:"varint,4,opt,name=work,proto3" json:"work,omitempty"`
@@ -1739,7 +1739,7 @@ func (m *Revision) GetHead() string {
 }
 
 type Rules struct {
-	// A bigger board has to live this many times as long as the world has lived so far.
+	// Up to 256 by 256, a bigger board has to live this many times as long as the world has lived so far.
 	Times uint32 `protobuf:"varint,1,opt,name=times,proto3" json:"times,omitempty"`
 	// Micro-dukáty for a million cells replayed.
 	Price string `protobuf:"bytes,2,opt,name=price,proto3" json:"price,omitempty"`

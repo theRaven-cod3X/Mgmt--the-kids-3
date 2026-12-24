@@ -67,7 +67,8 @@
         <p>You lose no coins and no world. The world is your NFT whether you win or lose, and it can grow either way. Only the result and the points are written on it, in the block after yours, and they stay.</p>
         <p>Points are a score. Nobody can spend, stake or lose them.</p></details></li>
       <li class="block"><details><summary>How your world grows</summary>
-        <p>You ask for a board twice as wide and set a fee aside. Other players’ computers then look for new squares that keep it developing for <span data-rule="times">9</span> times as many generations. The biggest board is 256 × 256.</p>
+        <p>You ask for a board twice as wide and set a fee aside. Other players’ computers then look for new squares that keep it developing for <span data-rule="times">9</span> times as many generations.</p>
+        <p>A world gets wider until it is 512 × 512. From there it can live on for ever: each round puts new squares on a quarter of the board, and life has to go on for at least 18,000 more generations. Each round is harder to find than the last, so its fee is higher.</p>
         <p>The first right answer makes your NFT grow, and whoever found it gets the whole fee. The world stays yours. If you close the request before that, the fee comes back to you.</p></details></li>
       <li class="block"><details><summary>What a stake is for</summary>
         <p>Whoever wants to hand in answers first puts at least <span data-rule="minStake">1</span> DUKT behind the world. Only coins are staked, never the NFT or points. The coins come back whenever the player takes them.</p>
@@ -87,6 +88,7 @@
 
 <dialog id="match" aria-labelledby="match-title"><div class="sheet">
   <h2 id="match-title" tabindex="-1"></h2>
+  <label id="part-box" hidden>Part of its life<select id="part"></select></label>
   <canvas id="film" width="512" height="512" role="img"></canvas>
   <p class="quiet" id="generation"></p>
   <input type="range" id="moment" min="0" value="0" aria-label="Moment in the life of this world">

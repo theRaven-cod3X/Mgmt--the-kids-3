@@ -183,7 +183,7 @@ message QueryRulesResponse {
 message World {
   string id = 1;
   string owner = 2;
-  // How often it has grown: the board is 32 shifted left by this.
+  // How often it has grown: the board is 32 shifted left by this, and 512 from the fourth time on.
   uint32 revision = 3;
   // How many generations it has been shown to live.
   uint64 generations = 4;
@@ -220,7 +220,7 @@ message Match {
 message Round {
   uint32 revision = 1;
   uint32 side = 2;
-  // The new board has to be still developing after this many generations.
+  // The next board has to be still developing after this many generations.
   uint64 target = 3;
   // Cells times generations every validator replays.
   uint64 work = 4;
@@ -241,7 +241,7 @@ message Revision {
 }
 
 message Rules {
-  // A bigger board has to live this many times as long as the world has lived so far.
+  // Up to 256 by 256, a bigger board has to live this many times as long as the world has lived so far.
   uint32 times = 1;
   // Micro-dukáty for a million cells replayed.
   string price = 2;
