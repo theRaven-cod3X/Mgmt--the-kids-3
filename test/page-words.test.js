@@ -63,3 +63,17 @@ test('the five games on the garden and the workshop ask only for words these sit
     }
   }
 });
+
+test('the Acorn pattern never carries a name that is also a rude word', async () => {
+  // In these languages the word for an acorn is also a word for a body part, and children read these pages.
+  const rude = /žaluď|žalud(?!o)|żołądź|eichel|\beikel|\bgland\b|\bmakk\b/iu;
+  const { translation } = await import('../scripts/page-words.mjs');
+  const { wordsOf } = await import('../public/i18n.js');
+  for (const code of ['sk', 'cs', 'pl', 'de', 'nl', 'fr', 'hu']) {
+    const said = translation(code);
+    for (const name of [said.Acorn, said['The acorn, slow and low'], wordsOf(code)?.Acorn]) {
+      assert.ok(name, `${code} has a name for the pattern`);
+      assert.doesNotMatch(name, rude, code);
+    }
+  }
+});

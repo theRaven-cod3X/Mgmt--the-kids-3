@@ -1882,7 +1882,7 @@ export const words = {
  "You won the round": "Megnyerted a kört",
  "Pip won the round": "Pip nyerte a kört",
  "Then the board becomes twice as wide, up to the Planet. If life survived, your world stays in the middle. If not, the next board starts empty.": "Aztán a tábla kétszer olyan széles lesz, egészen a Bolygóig. Ha az élet túlélte, a világod középen marad. Ha nem, a következő tábla üresen indul.",
- "Acorn": "Makk",
+ "Acorn": "Oroszlán",
  "Beacon": "Jelzőfény",
  "Big spaceship": "Nagy űrhajó",
  "Glider gun": "Siklóágyú",
