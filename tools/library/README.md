@@ -9,7 +9,7 @@ redirect or visitor request to Google is involved. Only the exact bytes in [publ
 may reach the kids' site. The list pins 204 open downloads: *Pip and the Not-So-Scary AI* and *Pip for Cats and
 Dogs*, each in 32 languages, in cat and in dog, and the four age books for readers under 18, also in 32 languages, in cat and in dog. They replace the 33 downloads before them, 33 of the names unchanged.
 
-Pip’s books for readers of 18 and over are on a second list, [server/adult-books.json](../../server/adult-books.json) (102 files). They never
+Pip’s books for readers of 18 and over are on a second list, [server/adult-books.json](../../server/adult-books.json) (136 files). They never
 reach the kids' site: the game hands them to a signed-in adult only (`server/adult-books.js`). Other books,
 including sketches and translations awaiting review, stay private even if their directory says Pip.
 
@@ -47,7 +47,7 @@ The private inventory preserves names for retrieval. Never copy the staging dire
 ## Pip's age books
 
 *Pip Dreams* (3 to 5), *Pip and the Weather Inside* (6 to 8), *Pip's Map of Brave* (9 to 12), *Still Dreaming* (13 to 17),
-*Pip for Grown-ups* and *Pip for Kids at Heart* (seniors, in large print) have 50 pages each and take one road: dreams, emotions, feelings, brave. On it they tell who Pip is: home on Mars,
+*Pip on the Rooftop* (18 to 24), *Pip for Grown-ups* and *Pip for Kids at Heart* (seniors, in large print) have 50 pages each and take one road: dreams, emotions, feelings, brave. On it they tell who Pip is: home on Mars,
 the star from the family, the bumpy landing and Bonnie the poodle. Pip is
 black and white for the reader to colour, and the older the reader, the more Greek myths there are. The books for ages 3 to 8 have nothing about death, and the
 goodbye pages are in the grown-ups' book. Each of the four stages starts with a page
@@ -57,8 +57,8 @@ are in [age-books/books.mjs](age-books/books.mjs), the drawings in `art.mjs`.
 **The words of the books for readers of 18 and over are not in this repository**, because anyone can read it without signing in. The owner decided this on
 24 December 2026. They are in a private folder of the owner: `adult-books.mjs` (the English books) and `words/<code>.json` (the sentences that only
 those books say). `ADULT_BOOKS_SOURCE` names that folder, for the build and for `npm test`. Without it the build makes the open books only, and the tests check
-those. Never commit that folder, and never put a sentence from it into an issue, a pull request or a log. Older versions of this repository still hold the words of the
-first two books.
+those. Never commit that folder, and never put a sentence from it into an issue, a pull request or a log. Older versions of this repository still hold the words of
+*Pip for Grown-ups* and *Pip for Kids at Heart*.
 
 Make the PDFs on a workstation with Playwright. The build stops when something does not fit on its page:
 
@@ -161,13 +161,13 @@ PIP_DOWNLOADS="$RESTORED_BOOKS" node --test scripts/check-library-routes.mjs
 ```
 
 Expect 408 matching downloads across the two garden hosts. Every other planned host must
-return a missing page or a redirect, and so must the garden for each of the 102 books for 18 and over. The check does not follow redirects or cover
+return a missing page or a redirect, and so must the garden for each of the 136 books for 18 and over. The check does not follow redirects or cover
 separate forum and wiki installations. Verify public TLS, the private restore and
 the real site configuration separately before switching production.
 
 ## Cutover and rollback
 
-On the server, `deploy/install-books.sh` does the copying. Give it one zip with exactly the PDFs of both lists (306) and no folders. It checks
+On the server, `deploy/install-books.sh` does the copying. Give it one zip with exactly the PDFs of both lists (340) and no folders. It checks
 every fingerprint first, changes nothing if one file is wrong, missing or extra, and keeps the books from before. Run it as root
 from the verified checkout of the release that lists the books, right after that release's setup:
 

@@ -19,7 +19,7 @@ async function garden(browser, origin) {
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(origin + '/pip-books.html#age-65');
     const get = page.locator('.book-actions a').first();
-    for (const book of ['heart', 'grown']) {
+    for (const book of ['heart', 'grown', 'roof', 'little']) {
       await page.locator(`.book-trio [data-book="${book}"]`).click();
       assert.equal(await get.getAttribute('href'), 'https://malign.io/#adults-books', book);
       assert.match(await get.textContent(), /through Mars/);
@@ -32,7 +32,7 @@ async function garden(browser, origin) {
     assert.match(await get.getAttribute('href'), /books\/Still-Dreaming-13-to-17-EN\.pdf$/, 'an open book opens again');
     assert.equal(await get.textContent(), 'Get PDF');
     assert.equal(await page.locator('#book-language').isVisible(), true);
-    assert.equal(await page.locator('a[href*="Grown-ups-"], a[href*="Kids-at-Heart-"]').count(), 0);
+    assert.equal(await page.locator('a[href*="Grown-ups-"], a[href*="Kids-at-Heart-"], a[href*="Rooftop-"], a[href*="Little-Book-of-Pip-EN"]').count(), 0);
     assert.deepEqual(errors, []);
     await page.close();
   }
