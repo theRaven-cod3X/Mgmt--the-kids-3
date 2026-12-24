@@ -75,7 +75,7 @@ async function check(browser, base, width) {
       await button('Choose player').click();
       await view.locator('.faces .pick').filter({ hasText: name }).click();
       await page.locator('#unlock-pin').fill(pin);
-      await view.locator('.picks.wide').waitFor();
+      await view.locator('.sw-board').waitFor();
     };
     const tile = row => view.locator('.tile-open[aria-label*="' + row.id + '"]');
     // Keep an actual response in flight until the keyboard is on a tile. The

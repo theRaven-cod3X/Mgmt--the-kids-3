@@ -81,10 +81,15 @@ async function check(browser) {
       await button('Choose player').click();
       await page.locator('.faces .pick').filter({ hasText: name }).click();
       await page.locator('#unlock-pin').fill(pin);
-      await view.locator('.picks.wide').waitFor();
+      await view.locator('.sw-board').waitFor();
     };
     const next = () => page.locator('#hud .arrow.next').click();
     const choose = async rival => {
+      await view.locator('.sw-menu-key, .picks.wide').first().waitFor();
+      if (await view.locator('.sw-menu-key').isVisible()) { // the other opponents are in the main game's own menu
+        await view.locator('.sw-menu-key').click();
+        await page.getByRole('button', { name: 'Other ways to play', exact: true }).click();
+      }
       await view.locator('.picks.wide .pick').filter({ hasText: rival }).click();
       await next();
       await view.locator('.gallery').waitFor();
@@ -199,7 +204,7 @@ async function check(browser) {
     release.resolve();
     await (await received).finished();
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    assert.equal(await view.locator('.picks.wide').isVisible(), true, 'stale world crossed a player switch');
+    assert.equal(await view.locator('.sw-board').isVisible(), true, 'stale world crossed a player switch');
     await visit('gallery');
     // A previous player's device-only filter does not follow them across a lock.
     await tile(remote.id).waitFor();

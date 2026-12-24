@@ -72,7 +72,7 @@ async function visit(browser, base, { width = 390, height = 844, language = 'en'
   await page.locator('#view').getByRole('button', { name: choose, exact: true }).first().click();
   await page.locator('.faces .pick').first().click();
   await page.locator('#unlock-pin').fill(pin);
-  await page.locator('#view .picks.wide').waitFor();
+  await page.locator('#view .sw-board').waitFor();
   const account = async () => {
     await go('wallet');
     const box = page.locator('details.keep').first();

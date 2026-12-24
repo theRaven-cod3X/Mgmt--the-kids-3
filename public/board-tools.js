@@ -3,7 +3,7 @@
 // and a piece can also be tapped, so nothing here needs dragging.
 //
 // It keeps nothing and sends nothing. Copied as it is into playground/ (scripts/shared-world.mjs).
-/** @typedef {'pencil' | 'eraser' | 'move'} Tool */
+/** @typedef {'pencil' | 'eraser' | 'move' | 'piece'} Tool */
 /** @typedef {{ x: number, y: number }} Place */
 /** @typedef {(text: string, values?: Record<string, string | number>) => string} Say */
 
@@ -67,6 +67,8 @@ export function stepsBack(look, put) {
  * @property {() => void} takeBack undoes the stroke that a second finger interrupted
  * @property {(i: number) => void} [touched] the last square under the hand
  * @property {() => void} [refused] a press while nothing may be drawn
+ * @property {(i: number) => void} [stamp] puts the chosen piece on a square, with the tool 'piece'
+ * @property {(i: number) => void} [aim] the square the chosen piece would land on, or -1
  */
 /**
  * Gives a square canvas a hand: one finger or the mouse draws, two fingers zoom and move, the right mouse button
@@ -80,7 +82,7 @@ export function boardHand(canvas, o) {
   let tool = 'pencil';
   /** @type {Map<number, Place>} */
   const fingers = new Map();
-  /** @type {{ kind: 'press', at: number, from: Place, off: boolean } | { kind: 'draw', last: number, on: boolean } | { kind: 'move', last: Place } | { kind: 'pinch', apart: number, mid: Place } | null} */
+  /** @type {{ kind: 'press', at: number, from: Place, off: boolean } | { kind: 'draw', last: number, on: boolean } | { kind: 'move', last: Place } | { kind: 'aim' } | { kind: 'pinch', apart: number, mid: Place } | null} */
   let doing = null;
   const most = () => Math.max(1, o.size() / 8); // never larger than eight squares across
   const keepIn = () => {
@@ -116,6 +118,7 @@ export function boardHand(canvas, o) {
     fingers.set(e.pointerId, p);
     if (fingers.size === 2) {
       if (doing?.kind === 'draw') o.takeBack(); // the first finger only began a pinch
+      o.aim?.(-1);
       doing = { kind: 'pinch', ...pinchNow() };
       return;
     }
@@ -123,10 +126,11 @@ export function boardHand(canvas, o) {
     const at = squareOf(p);
     if (tool === 'move' || e.button === 1) { doing = { kind: 'move', last: p }; return; }
     if (!o.open()) { o.refused?.(); doing = null; return; }
+    if (tool === 'piece' && e.button !== 2) { doing = { kind: 'aim' }; o.aim?.(at); return; }
     doing = at < 0 ? null : { kind: 'press', at, from: { x: e.clientX, y: e.clientY }, off: tool === 'eraser' || e.button === 2 };
   });
   canvas.addEventListener('pointermove', (e) => {
-    if (!fingers.has(e.pointerId)) return;
+    if (!fingers.has(e.pointerId)) { if (tool === 'piece' && o.open()) o.aim?.(squareOf(placeOf(e))); return; } // the mouse, before a click
     const p = placeOf(e);
     fingers.set(e.pointerId, p);
     if (!doing) return;
@@ -140,6 +144,7 @@ export function boardHand(canvas, o) {
     }
     if (doing.kind === 'move') { moveBy(p.x - doing.last.x, p.y - doing.last.y); doing.last = p; return; }
     const at = squareOf(p);
+    if (doing.kind === 'aim') { o.aim?.(at); return; }
     if (doing.kind === 'press') {
       // A stroke begins on the next square, or after a small slide inside a large one.
       if (at === doing.at && Math.hypot(e.clientX - doing.from.x, e.clientY - doing.from.y) < 10) return;
@@ -154,6 +159,13 @@ export function boardHand(canvas, o) {
   /** @param {PointerEvent} e */
   const lift = (e) => {
     if (!fingers.delete(e.pointerId)) return;
+    if (doing?.kind === 'aim') {
+      const at = e.type === 'pointerup' ? squareOf(placeOf(e)) : -1;
+      o.aim?.(-1);
+      if (at >= 0) o.stamp?.(at);
+      doing = null;
+      return;
+    }
     if (doing?.kind === 'press' && e.type === 'pointerup') { // a tap
       const on = !doing.off && !o.alive(doing.at);
       if (on || o.alive(doing.at)) o.remember();
@@ -164,6 +176,7 @@ export function boardHand(canvas, o) {
   };
   canvas.addEventListener('pointerup', lift);
   canvas.addEventListener('pointercancel', lift);
+  canvas.addEventListener('pointerleave', () => { if (tool === 'piece' && !fingers.size) o.aim?.(-1); });
   canvas.addEventListener('contextmenu', (e) => { if (o.open()) e.preventDefault(); });
   canvas.addEventListener('wheel', (e) => {
     if (!e.ctrlKey && !e.metaKey || o.size() <= 8) return;
@@ -207,7 +220,7 @@ export function toolButton(name, label, press, words = false) {
 }
 /**
  * The row of tools under a board: pencil, eraser and undo; on a larger board also move and zoom.
- * @param {{ t: Say, take: (tool: Tool) => void, undo: () => void, zoom?: ((times: number) => void) | null, fit?: () => void }} o
+ * A chosen piece is the tool 'piece', which has no button here. @param {{ t: Say, take: (tool: Tool) => void, undo: () => void, zoom?: ((times: number) => void) | null, fit?: () => void }} o
  */
 export function toolRow({ t, take, undo, zoom = null, fit = () => {} }) {
   const row = document.createElement('div');

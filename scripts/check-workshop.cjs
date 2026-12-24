@@ -60,14 +60,24 @@ async function checkPostcard(browser, width, height, origin) {
   await page.close();
 }
 
+// The page's own board waits behind the game's menu.
+async function openOwnBoard(page, kids) {
+  assert.equal(await page.locator('.own-board').isVisible(), false, 'the shared world stands alone at first');
+  await page.locator('.sw-menu-key').press('Enter');
+  await page.getByRole('link', { name: kids ? 'Your own garden' : 'Practice board', exact: true }).press('Enter');
+  await page.locator('.toy-stops').waitFor();
+}
+
 async function openToy(browser, width, height, kids = false) {
   const { page, phone, errors } = await openLocal(browser, width, height,
     kids ? 'https://malign.me' : 'https://malign.tech', kids ? 'kids.html' : 'teens.html');
-  await page.locator('.toy-stops').waitFor();
+  await page.locator('.sw-board').waitFor();
+  const world = await page.locator('.sw-board').boundingBox();
+  await openOwnBoard(page, kids);
   if (width <= height) {
-    // The shared world's board comes first, right under the land: its top rows sit above the bottom bar. The page's own board follows.
-    const bottom = await page.locator('.vn-hud').boundingBox(), board = await page.locator('.sw-board').boundingBox();
-    assert.ok(board.y + 64 < bottom.y, `the board starts above the bar on ${width}×${height} at ${page.url()} (${board.y} vs ${bottom.y})`);
+    // The shared world's board comes first: all of it stands above the bottom bar. The page's own board opens from the menu.
+    const bottom = await page.locator('.vn-hud').boundingBox();
+    assert.ok(world.y + world.height <= bottom.y + 1, `the whole board stands above the bar on ${width}×${height} at ${page.url()} (${world.y + world.height} vs ${bottom.y})`);
     await page.locator('.own-board').evaluate(el => scrollTo(0, el.getBoundingClientRect().top + scrollY - 80));
     const first = page.locator(kids ? '.toy-stops .toy-stop' : '.toy-stops .toy-stop:first-child');
     for (const box of await first.evaluateAll(list => list.map(b => b.getBoundingClientRect().toJSON()))) {
@@ -126,6 +136,7 @@ async function checkGarden(browser, width, height) {
   await page.locator('[data-jump="kept-title"]').press('Enter');
   await page.locator('#keep').press('Enter');
   await page.reload();
+  await openOwnBoard(page, true);
   await page.locator('#kept .btn.go').press('Enter');
   assert.equal(await page.locator('#board:focus').count(), 1);
   assert.match(await page.locator('#progress').innerText(), /Step 2\/5/);
