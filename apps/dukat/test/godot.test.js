@@ -15,6 +15,8 @@ test('its pictures are those of the page version', () => {
 	const theirs = Object.fromEntries([...art.matchAll(/^ {2}(\w+): \[(.*)\],$/gm)].map((m) => [m[1], m[2].replace(/'/g, '').split(', ').join('/')]));
 	assert.ok(Object.keys(theirs).length > 20);
 	assert.deepEqual(rows, theirs);
+	const beasts = (text, start) => text.slice(text.indexOf(start) + start.length).match(/\[([^\]]*)\]/)[1].replace(/["' ]/g, '').split(',');
+	assert.deepEqual(beasts(read('parts/art.gd'), 'const BEASTS: Array[String] = '), beasts(page, 'const BEASTS = '));
 });
 
 test('its page fits what dukat-wallet allows', () => {
@@ -58,11 +60,13 @@ test('it keeps the same day as the page version', async (t) => {
 	day.begin(at(5000, 5000));
 	assert.deepEqual(day.step(at(5001, 5000, { said: ['wood', 'wood'], enemies: [{ kind: 2, level: 0, x: 5002, y: 5000 }] })), { news: [], glad: '' });
 	day.step(at(5001, 5000, { said: ['beaten'], beaten: 1 }));
+	day.step(at(5001, 5000, { beaten: 1, enemies: [{ kind: 4, beast: 1, level: 0, x: 5003, y: 5000 }] }));
+	day.step(at(5001, 5000, { said: ['beaten', 'slain'], beaten: 2 }));
 	day.step(at(hind.x + 9, hind.y, { beaten: 1 })); // the land is asked for
 	await new Promise((r) => setTimeout(r, 5));
 	assert.deepEqual(day.step(at(hind.x + 1, hind.y, { beaten: 1 })).news, ['The golden hind looks at you and does not run. This is a line in your story now.', 'A new star in your sky: Block.']);
 	const did = JSON.parse(kept.get('dukat-trip')).did;
-	assert.deepEqual({ ...did, from: 0 }, { ...nothingYet(), beaten: 1, foes: ['harpy'], wood: 2, hind: true, stars: 1, far: 1, from: 0 });
+	assert.deepEqual({ ...did, from: 0 }, { ...nothingYet(), beaten: 1, foes: ['harpy', 'hydra'], wood: 2, hind: true, stars: 1, far: 1, from: 0 });
 
 	// Somebody who changes to the page version and comes back goes on where they were.
 	const again = follow(ask), last = at(5000, 5000, { beaten: 1, over: true });
@@ -75,6 +79,7 @@ test('it keeps the same day as the page version', async (t) => {
 	assert.equal(Boolean(glad), done.length > 0);
 	assert.equal(book.vases().length, 1);
 	assert.equal(book.vases()[0].hind, true);
+	assert.deepEqual(book.vases()[0].foes, ['hydra', 'harpy']); // the monster first
 	assert.equal(follow(ask).look({ ...seen, trip: last }, 'dukat1x'), ''); // told once
 	assert.equal(book.vases().length, 1);
 	assert.doesNotMatch([...kept.values()].join(), /dukat1x/); // no address

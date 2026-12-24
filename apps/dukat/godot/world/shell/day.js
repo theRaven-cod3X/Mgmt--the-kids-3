@@ -1,12 +1,12 @@
 // Pip's tasks, the golden hind, the Oracle's riddles, the stars, the story and the vases, for the game drawn with Godot.
 // The rules are in /today.js, and /sky-book.js remembers, as for the page version. So both show the same day, and a
 // player can change from one to the other during a trip. Nothing here is sent, and nothing is on the chain.
+import { BEASTS } from '/art.js';
 import { dayNumber, hindAt, hourNumber, isDone, nothingYet, openTasks, riddleOf, VERSES } from '/today.js';
 import { deeds, finish, keepDeeds, keepVase, light, remember, riddles, solve, tasksDone } from '/sky-book.js';
 
 const LAND = 256, LANDS = 64;
 const KIN = ['satyr', 'centaur', 'minotaur', 'cyclops'];
-const BEASTS = ['lion', 'hydra', 'boar', 'bird', 'bull', 'cerberus']; // as in /art.js
 const foe = (e) => (e.kind === 1 ? KIN[e.level] : e.kind === 3 ? 'hoplite' : e.kind === 4 ? BEASTS[e.beast] : 'harpy');
 const far = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 const small = (words) => words[0].toLowerCase() + words.slice(1);
@@ -93,9 +93,9 @@ export function follow(ask) {
   /** The end of a trip: the tasks that it did, in words, and its vase. A second time changes nothing. */
   function end() {
     const t = trip, finds = t.finds || [], camps = t.camps || [];
-    did.foes.sort((a, b) => BEASTS.includes(b) - BEASTS.includes(a)); // the monster comes first on the vase
     const done = t.fell ? [] : openTasks().filter((one) => !tasksDone().includes(one.day) && isDone(one, did));
     for (const one of done) { finish(one.day); remember('task,' + one.day, seen.name, 'You did a task for Pip: ' + small(one.words) + '.'); }
+    did.foes.sort((a, b) => BEASTS.includes(b) - BEASTS.includes(a)); // the monster comes first on the vase
     if (t.beaten || finds.length || camps.length || did.hind) keepVase(key(), { planet: seen.name, home: !t.fell, beaten: t.beaten, hind: did.hind, foes: did.foes.slice(0, 2), animals: finds.map((f) => seen.species[f.species].name), camps: camps.length, won: Boolean(t.conquered) });
     return done.length ? 'Pip is glad. Done: ' + new Intl.ListFormat('en-GB').format(done.map((one) => small(one.words))) + '.' : '';
   }

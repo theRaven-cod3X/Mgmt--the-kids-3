@@ -100,6 +100,8 @@ func step(now: Dictionary) -> void:
 	var said: Array = now.get("said", []) if now.get("said") else []
 	if "strike" in said:
 		_struck = 0.12
+	if "slain" in said:
+		burst(Vector2(now.x, now.y), GOLD, 60)
 	if "beaten" in said and not was.is_empty():
 		for one: Dictionary in was.enemies:
 			if maxi(absi(int(one.x) - int(now.x)), absi(int(one.y) - int(now.y))) <= 3:
@@ -274,8 +276,8 @@ func _draw_over() -> void:
 	var end := corner + size / one
 	var place := func(at: Vector2) -> Vector2: return ((at - corner) * one).round()
 	# A picture on a square, or bigger when the square is small.
-	var stamp := func(name_: String, at: Vector2, least: float, flip := false, lift := 0.0) -> void:
-		var s := maxf(one * 1.5, least)
+	var stamp := func(name_: String, at: Vector2, least: float, flip := false, lift := 0.0, wide := 1.5) -> void:
+		var s := maxf(one * wide, least)
 		var mid: Vector2 = place.call(at + Vector2(0.5, 0.5))
 		if at.x < corner.x - 40 / one - 2 or at.y < corner.y - 40 / one - 2 or at.x > end.x + 40 / one or at.y > end.y + 40 / one:
 			return
@@ -312,6 +314,11 @@ func _draw_over() -> void:
 			for i in BUILT.size():
 				if int(l.buildings[i]):
 					stamp.call(BUILT[i], at + Vector2(AROUND[i]), 14)
+	var lairs: Array = seen.get("lairs", [])
+	for i in lairs.size():
+		var l: Dictionary = lairs[i]
+		if not l.asleep: # on a trip its monster is among the enemies
+			stamp.call("lair" if walking() else Art.BEASTS[i], Vector2(l.x, l.y - (1 if walking() else 0)), 20, false, 0.0, 3.0)
 	if hind:
 		stamp.call("hind", Vector2(hind.x, hind.y), 22)
 	if near():
@@ -329,7 +336,8 @@ func _draw_over() -> void:
 		var enemies: Array = trip.enemies if trip.enemies else []
 		for e: Dictionary in enemies:
 			if int(e.raised): # where its blow falls
-				_over.draw_rect(Rect2(place.call(Vector2(int(e.x) - 1, int(e.y) - 1)), Vector2(3, 3) * one), Color(1, 0.25, 0.25, 0.4))
+				var far := int(e.get("reach", 1))
+				_over.draw_rect(Rect2(place.call(Vector2(int(e.x) - far, int(e.y) - far)), Vector2(2 * far + 1, 2 * far + 1) * one), Color(1, 0.25, 0.25, 0.4))
 		for i in enemies.size():
 			var e: Dictionary = enemies[i]
 			var at := Vector2(e.x, e.y)
@@ -340,7 +348,12 @@ func _draw_over() -> void:
 				if maxf(absf(was.x - at.x), absf(was.y - at.y)) <= 2.0:
 					at = was.lerp(at, part)
 			shade.call(at)
-			stamp.call(foe(e), at, 12, flip, 0.2 if int(e.raised) else 0.0)
+			var great := int(e.kind) == 4
+			stamp.call(foe(e), at, 20 if great else 12, flip, 0.2 if int(e.raised) else 0.0, 2.6 if great else 1.5)
+			if great:
+				var over: Vector2 = place.call(at + Vector2(0.5, -1.1))
+				for h in int(e.hearts):
+					_over.draw_rect(Rect2(over + Vector2((h - int(e.hearts) / 2.0) * 8, -6), Vector2(6, 6)), Color("FF7A83"))
 	if not walking():
 		return
 	var me := _me()
@@ -354,7 +367,7 @@ func _draw_over() -> void:
 
 
 static func foe(e: Dictionary) -> String:
-	return KIN[int(e.level)] if int(e.kind) == 1 else "hoplite" if int(e.kind) == 3 else "cyclops" if int(e.kind) == 4 else "harpy"
+	return KIN[int(e.level)] if int(e.kind) == 1 else "hoplite" if int(e.kind) == 3 else Art.BEASTS[int(e.beast)] if int(e.kind) == 4 else "harpy"
 
 
 func _found(at: Vector2) -> bool:

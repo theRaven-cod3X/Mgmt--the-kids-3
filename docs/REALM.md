@@ -261,7 +261,6 @@ go test ./rehearse -run CrossesTheOcean  # a ship, there and back, on a dukatd w
 - A founder with two wallets can play on the own planet and get a quarter of the fees back. Half is always burned, so it never pays.
 - The first trip on a planet after a node starts takes up to a second longer, because the node looks for the lairs once.
 - The monsters were beaten by a program. Nobody knows yet how hard they are for a person.
-- The frame made with Godot draws a monster as a cyclops and has no page for patrons and labours.
 - Every planet stays on the chain for good. It takes about 8 kilobytes for the board, and 0.01 dukát at least.
 - It needs a new chain. A chain that already runs does not have this module.
 - Tried with a stand-in for Keplr, not with the real extension.

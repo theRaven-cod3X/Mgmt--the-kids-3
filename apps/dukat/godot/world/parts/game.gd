@@ -10,7 +10,7 @@ const WAYS := {
 const LEVELS: Array[String] = ["Satyrs live here", "Centaurs live here and call each other", "Minotaurs live here, and they are quick", "Cyclopes live here, and they are strong"]
 const KINS: Array[String] = ["satyrs", "centaurs", "minotaurs", "cyclopes"]
 const TELLS := {
-	"friend": "The animal comes with you.", "beaten": "Beaten.", "unguarded": "No guard is left on this land.", "wood": "One more piece of wood.",
+	"friend": "The animal comes with you.", "beaten": "Beaten.", "slain": "The monster is beaten. The labour counts once you are home.", "unguarded": "No guard is left on this land.", "wood": "One more piece of wood.",
 	"stone": "One more stone.", "hurt": "You were hit.", "heart": "A heart came back.", "free": "Your camp stands.",
 	"conquered": "The camp is conquered. It counts once you are home.",
 }
@@ -164,6 +164,7 @@ func _furnish() -> void:
 	all.add_child(news)
 	all.add_child(acts)
 	_press(acts, "begin", "Begin a trip (B)", begin)
+	_press(acts, "gods", "Gods and labours (O)", labours)
 	_press(acts, "strike", "Strike (Space)", func() -> void: next = Act.STRIKE)
 	_press(acts, "gather", "Gather (hold G)", func() -> void: pass)
 	buttons.gather.button_down.connect(func() -> void: gathering = true)
@@ -377,6 +378,119 @@ func _head(text: String) -> Label:
 	l.add_theme_font_size_override("font_size", 22)
 	l.add_theme_color_override("font_color", View.GOLD)
 	return l
+
+
+# ---------- the patron and the twelve labours ----------
+
+func labours() -> void:
+	if view.seen.is_empty() or view.walking():
+		return
+	var all: Array = view.seen.get("labours", [])
+	if all.is_empty():
+		tell("This chain has no gods and labours yet.")
+		return
+	var did: Array = view.seen.did
+	var lairs: Array = view.seen.lairs
+	var god := int(view.seen.patron)
+	var may := not god and int(view.seen.trips) > 0
+	var more: Array[Control] = []
+	if god:
+		var p: Dictionary = view.seen.patrons[god - 1]
+		more.append(_text("%s is your patron on this planet. %s." % [p.god, p.gift]))
+	else:
+		more.append(_text("Choose a god as your patron. The gift is small, and the choice is for good on this planet." if may else "After your first trip on this planet you can choose a god as your patron."))
+	var done := did.count(true)
+	more.append(_head("Twelve labours"))
+	more.append(_text("All twelve are done. Even Heracles needed twelve years." if done == all.size() else "%d of %d done on this planet. Each gives you a title. They are no coins and no NFTs." % [done, all.size()]))
+	for i in all.size():
+		var l: Dictionary = all[i]
+		var at := int(l.beast) - 1
+		var words_: String = l.name + ". "
+		if did[i]:
+			words_ += "Done. Your title: " + l.title + "."
+		else:
+			words_ += l.deed + "."
+			if at >= lairs.size():
+				words_ += " It has no lair on this planet."
+			elif at >= 0 and lairs[at].asleep:
+				words_ += " The sea has taken its lair."
+		var line := _text(words_)
+		if did[i]:
+			line.add_theme_color_override("font_color", View.CYAN)
+		more.append(line)
+		if at >= 0 and at < lairs.size() and not lairs[at].asleep:
+			var show_it := _choice("Show the lair: " + view.seen.beasts[at].name, func() -> void:
+				view.show_at(Vector2(lairs[at].x, lairs[at].y), 512)
+				close()
+				tell("Here is the lair: %s. %s." % [view.seen.beasts[at].name, view.seen.beasts[at].does]))
+			show_it.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			more.append(show_it)
+	open("Gods and labours", "", more, ([["Choose your patron", patrons]] if may else []) + [["Close", close]])
+	var heard := PackedStringArray()
+	for l in more:
+		if l is Label:
+			heard.append(l.text)
+	doors.say("Gods and labours. " + " ".join(heard))
+	(inside.get_parent() as ScrollContainer).set_deferred("scroll_vertical", 0)
+
+
+func _choice(text: String, does: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.custom_minimum_size = Vector2(minf(400, root.size.x - 90), 44)
+	b.pressed.connect(does)
+	return b
+
+
+func patrons() -> void:
+	var more: Array[Control] = []
+	for i in view.seen.patrons.size():
+		var p: Dictionary = view.seen.patrons[i]
+		more.append(_choice(p.god + ": " + p.gift, func() -> void: _choose_god(i)))
+	open("Who watches over you?", "Choose one god. You read it once more before Keplr opens.", more, [["Not now", close]])
+	doors.say("Who watches over you? Choose one god. " + " ".join(PackedStringArray(view.seen.patrons.map(func(p: Dictionary) -> String: return "%s: %s." % [p.god, p.gift]))))
+	(inside.get_parent() as ScrollContainer).set_deferred("scroll_vertical", 0)
+
+
+func _choose_god(i: int) -> void:
+	var p: Dictionary = view.seen.patrons[i]
+	open(p.god, p.gift + ". This is for good on this planet, and it costs only the network’s fee.", [], [
+		["Open Keplr", func() -> void: _swear(i)], ["Another god", patrons]])
+
+
+func _swear(i: int) -> void:
+	var p: Dictionary = view.seen.patrons[i]
+	var got := await _sign({"do": "patron", "planet": view.planet, "god": i + 1})
+	if got.has("error"):
+		open("Not chosen", got.error, [], [["Connect again", join] if got.get("other") else ["Try again", func() -> void: _swear(i)], ["Later", close]])
+		return
+	await look()
+	open(p.god + " watches over you", "%s, on this planet. It is in block %s. The network’s fee was at most %s." % [p.gift, Say.count(int(got.result.height)), got.fee], [], [
+		["Next trip", begin], ["Look at the map", close]])
+
+
+func _sign(intent: Dictionary) -> Dictionary:
+	open("Look at Keplr", "Read what it shows, then sign or say no.", [], [])
+	return await doors.sign(intent, func() -> void: open("On its way", "The next block will have it in a moment.", [], []))
+
+
+## The labours that are new since "had", in words.
+func _titled(had: Array) -> String:
+	var text := ""
+	for i in had.size():
+		if view.seen.did[i] and not had[i]:
+			text += "Labour done: %s. You are now called “%s”. " % [view.seen.labours[i].name, view.seen.labours[i].title]
+	return text
+
+
+## The great monster close by, or nothing.
+func _lurking() -> Dictionary:
+	var t := view.trip
+	for e: Dictionary in t.enemies if t.enemies else []:
+		if int(e.kind) == 4 and maxi(absi(int(e.x) - int(t.x)), absi(int(e.y) - int(t.y))) <= 40:
+			return e
+	return {}
 
 
 # ---------- planets ----------
@@ -683,6 +797,8 @@ func ended() -> void:
 		home.append(Say.land(int(c.land)))
 	if t.get("conquered"):
 		home.append("the harvest of %s for a week" % Say.land(int(t.raid.land)))
+	for i: float in t.get("slain", []):
+		text += "You beat a great monster in its lair: %s. " % view.seen.beasts[int(i)].name
 	if home:
 		text += "You bring home: " + ", ".join(home) + ". "
 	if not pays:
@@ -691,6 +807,8 @@ func ended() -> void:
 		text += "The chain plays your trip again and makes %s. Each costs %s: half is burned, and half goes to Pip’s purse. The network’s fee comes on top. If somebody was quicker, you get and pay for what is left." % [Say.plural(int(t.new), "NFT", "NFTs"), view.seen.mintFee]
 	elif t.get("conquered"):
 		text += "The chain plays your attack again. It counts if nobody was quicker and you met the true defence. It costs the network’s fee."
+	elif t.get("slain"):
+		text += "The chain plays your fight again and writes the labour down. It costs the network’s fee."
 	else:
 		text += "Handing it in writes the trip into the story of what you own. It costs the network’s fee."
 	var head := "You are home" if not t.fell else "Your time is over" if int(t.hearts) > 0 else "You fell"
@@ -700,8 +818,8 @@ func ended() -> void:
 
 
 func hand_in() -> void:
-	open("Look at Keplr", "Read what it shows, then sign or say no.", [], [])
-	var got := await doors.sign({"do": "trip"}, func() -> void: open("On its way", "The next block will have it in a moment.", [], []))
+	var had: Array = view.seen.get("did", [])
+	var got := await _sign({"do": "trip"})
 	if got.has("error"):
 		open("Not handed in", got.error, [], [["Connect again", join] if got.get("other") else ["Try again", hand_in], ["Later", close]])
 		return
@@ -722,10 +840,14 @@ func hand_in() -> void:
 			won += "The rival’s %s lost a size. " % str(view.seen.buildings[int(r.broken) - 1].name).to_lower()
 	elif raid:
 		won = "The attack does not count, because the land changed in the meantime. "
+	won += _titled(had)
+	var next_ := [["Next trip", begin], ["All rooms", func() -> void: doors.rooms(view.planet)], ["Look at the map", close]]
+	if view.seen.get("labours") and not int(view.seen.patron):
+		won += "You can now choose a god as your patron here. "
+		next_.insert(1, ["Choose your patron", patrons])
 	open("Conquered: " + Say.land(int(raid.land)) if raid and r.get("conquered") else "Yours now: " + " and ".join(home) if home else "It is written down",
 		won + ("Your camp has moved. " if r.get("moved") else "") + ("Somebody was quicker with %s. " % Say.plural(int(r.late), "thing", "things") if int(r.get("late", 0)) else "")
-		+ "It is in block %s. The network’s fee was at most %s. Harvests, buildings and defence are in all rooms." % [Say.count(int(r.height)), got.fee], [], [
-		["Next trip", begin], ["All rooms", func() -> void: doors.rooms(view.planet)], ["Look at the map", close]])
+		+ "It is in block %s. The network’s fee was at most %s. Harvests, buildings and defence are in all rooms." % [Say.count(int(r.height)), got.fee], [], next_)
 
 
 # ---------- what the player reads ----------
@@ -769,6 +891,9 @@ func _march() -> String:
 ## What a player could do next.
 func _goal() -> String:
 	var t := view.trip
+	var great := _lurking()
+	if great:
+		return "%s, %s. %s. Stay out of the red field, and strike while it rests." % [view.seen.beasts[int(great.beast)].name, Say.plural(int(great.hearts), "heart", "hearts"), view.seen.beasts[int(great.beast)].does]
 	if t.get("raid"):
 		return _march()
 	var at := Vector2i(int(t.x) / View.LAND, int(t.y) / View.LAND)
@@ -806,9 +931,10 @@ func show_all() -> void:
 	for name_: String in ["strike", "gather", "friend", "camp", "home", "pause"]:
 		buttons[name_].visible = on and free
 	var texts := {"begin": ["Begin a trip", "B"], "strike": ["Strike", "Space"], "gather": ["Gather", "hold G"], "friend": ["Meet the animal", "E"], "camp": ["Conquer" if on and _attacking() else "Build a camp", "C"],
-		"home": ["Go home", "H"], "pause": ["Go on" if paused else "Pause", "P"], "sound": ["Sound off" if sounds.on else "Sound on", "M"], "planets": ["Planets", "L"], "today": ["Today", "T"], "rooms": ["Rooms" if small else "All rooms", "R"]}
+		"home": ["Go home", "H"], "pause": ["Go on" if paused else "Pause", "P"], "sound": ["Sound off" if sounds.on else "Sound on", "M"], "planets": ["Planets", "L"], "today": ["Today", "T"], "gods": ["Gods and labours", "O"], "rooms": ["Rooms" if small else "All rooms", "R"]}
 	for name_: String in texts:
 		buttons[name_].text = texts[name_][0] + ("" if small else " (%s)" % texts[name_][1])
+	buttons.gods.visible = not on and free and not view.seen.is_empty() and view.seen.has("labours")
 	buttons.begin.visible = not on and free and not view.seen.is_empty()
 	buttons.closer.disabled = view.zoom == View.ZOOMS[0]
 	buttons.further.disabled = view.zoom == View.ZOOMS[-1]
@@ -851,6 +977,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_MINUS, KEY_KP_SUBTRACT: _zoom(1)
 		KEY_L: choose()
 		KEY_T: today()
+		KEY_O: labours()
 		KEY_M: _sound()
 		KEY_R: doors.rooms(view.planet)
 		KEY_B, KEY_ENTER: begin()
@@ -921,6 +1048,11 @@ func _touch(at: Vector2, on_screen: Vector2) -> void:
 				who += (" You hold" if o.get("prize") else " A rival holds") + " its harvest for " + Say.days(o.held) + "."
 			if o.get("peace"):
 				who += " Nobody can attack it for " + Say.days(o.peace) + "."
+	var lairs: Array = view.seen.get("lairs", [])
+	for i in lairs.size():
+		if int(lairs[i].land) == n and not lairs[i].asleep:
+			var b: Dictionary = view.seen.beasts[i]
+			who = "Here is the lair: %s. %s. %s. Nobody can own this land." % [b.name, b.does, b.myth]
 	if not who:
 		who = "Nobody owns it. %s on guard. Each day it would give %s." % [Say.plural(guards, View.KIN[int(l.level)], KINS[int(l.level)]), Say.goods(l.daily)] if l.ownable else "It is mostly water, so nobody can own it."
 	tell(Say.land(n) + ". " + who + (" " + Say.plural(animals, "animal lives", "animals live") + " here." if animals else ""))
