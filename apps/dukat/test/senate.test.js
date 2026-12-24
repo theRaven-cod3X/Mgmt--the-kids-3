@@ -1,7 +1,7 @@
 // The Senate and the common life in words, and what a ballot paper writes. Run with: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { COLOURS, election, grantRoad, INKS, nameOf, onPaper, readBallot, seatsOnPaper, writeBallot } from '../src/lib/senate.ts';
+import { COLOURS, election, goesOn, grantRoad, INKS, nameOf, onPaper, readBallot, seatsOnPaper, winner, writeBallot } from '../src/lib/senate.ts';
 
 const candidate = (number, seat, more = {}) => ({ number, seat, addr: 'dukat1candidate' + number, name: 'Candidate ' + number, statement: '', link: null, endorsements: 10, needed: 10, backed: false, stood_down: false, approvals: 0, runoff_votes: 0, ...more });
 const vote = (more = {}) => ({
@@ -32,6 +32,14 @@ test('every state of an election has a place on its road', () => {
 		}
 	assert.equal(election(vote({ state: 'opening' }), 250).stages.length, 4);
 	assert.equal(election(vote({ state: 'opening', vote: 2 }), 450).at, 4);
+});
+
+test('a counted election stays in view until its winners sit down', () => {
+	const counted = vote({ state: 'counted', results: [{ seat: 3, state: 'won', won: 2, ballots: 9, runoff: [], runoff_ballots: 0 }, { seat: 14, state: 'empty', ballots: 9, runoff: [], runoff_ballots: 0 }] });
+	assert.ok(goesOn(vote(), 5000) && goesOn(counted, 899) && !goesOn(counted, 900));
+	assert.equal(winner(counted, 3).number, 2);
+	assert.equal(winner(counted, 14), undefined);
+	assert.equal(winner(vote(), 3), undefined);
 });
 
 test('a grant tells who can do what next', () => {

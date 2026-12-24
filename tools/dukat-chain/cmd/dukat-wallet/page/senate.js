@@ -286,13 +286,15 @@ function show() {
   $('none').hidden = Boolean(s);
   $('all').hidden = !s;
   if (!s) return;
-  const live = s.elections.filter((e) => e.state !== 'counted');
-  const past = s.elections.filter((e) => e.state === 'counted');
+  const goesOn = (e) => e.state !== 'counted' || e.takes_seat > now(); // until its winners sit down
+  const live = s.elections.filter(goesOn);
+  const past = s.elections.filter((e) => !goesOn(e));
   $('term').textContent = s.founding ? 'The Founder steers until ' + time(s.term_ends) + '. Then the first Senate sits down.' : s.seated + ' of 27 seats are taken. This is ' + terms(s.term) + ', until ' + time(s.term_ends) + '.';
   replace($('seats'), s.seats.map((x) => {
-    const up = live.flatMap((e) => running(e, x.seat));
+    const won = live.flatMap((e) => (e.state === 'counted' ? running(e, x.seat).filter((c) => c.number === e.results.find((r) => r.seat === x.seat)?.won) : []))[0];
+    const up = won ? [won] : live.flatMap((e) => (e.state === 'counted' ? [] : running(e, x.seat)));
     return el('li', { value: x.seat, className: x.holder ? 'held' : up.length ? 'run' : '' }, el('b', { textContent: x.name }),
-      el('small', { textContent: x.holder ? x.holder.name + (x.holder.addr === page.me?.address ? ', that is you' : '') : up.length ? up.map((c) => c.name).join(', ') + (up.length === 1 ? ' stands' : ' stand') : 'Empty' }));
+      el('small', { textContent: x.holder ? x.holder.name + (x.holder.addr === page.me?.address ? ', that is you' : '') : up.length ? up.map((c) => c.name).join(', ') + (won ? ' won this seat' : up.length === 1 ? ' stands' : ' stand') : 'Empty' }));
   }));
   replace($('elections'), [...live.map(electionCard), ...(live.length ? [] : [none('There is no election now.')]),
     ...(s.seat && !s.founding ? [el('li', { className: 'block row' }, el('p', { textContent: 'You sit in seat ' + s.seat + '.' }), button('Give up my seat', () => form({ title: 'Give up your seat?', words: 'It becomes empty at once. If enough of the term is left, a new election fills it.', write: () => [{ do: 'resign' }, 'Your seat is free'] })))] : [])]);

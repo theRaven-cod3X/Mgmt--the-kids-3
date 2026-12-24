@@ -20,6 +20,14 @@ export const onPaper = (e: Election, seat: number) => {
 /** The seats that a ballot of the vote now, or of the one just closed, can name. */
 export const seatsOnPaper = (e: Election) => e.seats.filter((s) => onPaper(e, s).length > 0);
 
+/** An election goes on until its winners sit down. */
+export const goesOn = (e: Election, now: number) => e.state !== 'counted' || (e.takes_seat ?? 0) > now;
+/** Who won this seat, once the ballots are counted. */
+export const winner = (e: Election, seat: number) => {
+	const r = e.results.find((x) => x.seat === seat);
+	return e.state === 'counted' && r?.state === 'won' ? e.candidates.find((c) => c.number === r.won) : undefined;
+};
+
 export type Marks = Record<number, number[]>;
 /** "3=1,4;14=": seat 3 approves candidates 1 and 4, and seat 14 nobody. A seat that is not named is left out. */
 export const writeBallot = (marks: Marks) =>

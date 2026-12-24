@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { app } from '#lib/app.svelte.ts';
-	import { election, nameOf, OCCASIONS, onPaper, running, terms } from '#lib/senate.ts';
+	import { election, goesOn, nameOf, OCCASIONS, onPaper, running, terms, winner } from '#lib/senate.ts';
 	import type { Candidate, Election, Petition, Senate } from '#lib/types.ts';
 	import { count, day, moment, plural, short, until } from '#lib/words.ts';
 	import Ballot from '#lib/ui/Ballot.svelte';
@@ -16,8 +16,8 @@
 	let view = $state<'seats' | 'elections' | 'desk'>('seats');
 	let picked = $state(1);
 
-	const live = $derived(senate?.elections.filter((e) => e.state !== 'counted') ?? []);
-	const past = $derived(senate?.elections.filter((e) => e.state === 'counted') ?? []);
+	const live = $derived(senate?.elections.filter((e) => goesOn(e, app.now)) ?? []);
+	const past = $derived(senate?.elections.filter((e) => !goesOn(e, app.now)) ?? []);
 	const seat = $derived(senate?.seats[picked - 1]);
 	/** The elections in which this seat is filled now. */
 	const up = $derived(live.filter((e) => e.seats.includes(picked)));
@@ -147,10 +147,10 @@
 				<p class="quiet">{senate.founding ? `The Founder steers until ${time(senate.term_ends)}. Then the first Senate sits down.` : `${senate.seated} of 27 seats are taken. This is ${terms(senate.term)}, until ${time(senate.term_ends)}.`}</p>
 				<div class="benches" role="group" aria-label="The seats">
 					{#each senate.seats as x (x.seat)}
-						<button class={x.holder ? (x.holder.addr === me ? 'mine' : 'held') : live.some((e) => e.seats.includes(x.seat) && running(e, x.seat).length) ? 'run' : ''} aria-pressed={picked === x.seat} aria-label="Seat {x.seat}, {x.name}, {x.holder ? x.holder.name : 'empty'}" title={x.name} onclick={() => (picked = x.seat)}>{x.seat}</button>
+						<button class={x.holder ? (x.holder.addr === me ? 'mine' : 'held') : live.some((e) => (e.state === 'counted' ? winner(e, x.seat) : e.seats.includes(x.seat) && running(e, x.seat).length)) ? 'run' : ''} aria-pressed={picked === x.seat} aria-label="Seat {x.seat}, {x.name}, {x.holder ? x.holder.name : 'empty'}" title={x.name} onclick={() => (picked = x.seat)}>{x.seat}</button>
 					{/each}
 				</div>
-				<p class="legend small"><span><i class="held"></i>taken</span><span><i class="run"></i>has candidates</span><span><i></i>empty</span>{#if senate.seat}<span><i class="mine"></i>yours</span>{/if}</p>
+				<p class="legend small"><span><i class="held"></i>taken</span>{#if live.some((e) => e.state === 'counted')}<span><i class="run"></i>elected</span>{:else}<span><i class="run"></i>has candidates</span>{/if}<span><i></i>empty</span>{#if senate.seat}<span><i class="mine"></i>yours</span>{/if}</p>
 			</div>
 			{#if seat}
 				<div class="block seat" aria-live="polite">
@@ -161,7 +161,8 @@
 						<p class="quiet small">{short(seat.holder.addr)} · since {time(seat.holder.from)}</p>
 					{:else}<p class="quiet">Nobody sits here{senate.founding ? ' yet' : ''}.</p>{/if}
 					{#each up as e (e.id)}
-						<p>{running(e, seat.seat).length ? running(e, seat.seat).map((c) => c.name).join(', ') + (running(e, seat.seat).length === 1 ? ' stands for it.' : ' stand for it.') : 'Nobody stands for it yet.'}</p>
+						{#if e.state === 'counted'}<p>{winner(e, seat.seat) ? `${winner(e, seat.seat)?.name} won this seat.` : 'Nobody won this seat.'}</p>
+						{:else}<p>{running(e, seat.seat).length ? running(e, seat.seat).map((c) => c.name).join(', ') + (running(e, seat.seat).length === 1 ? ' stands for it.' : ' stand for it.') : 'Nobody stands for it yet.'}</p>{/if}
 						<p class="quiet">{election(e, app.now).says}</p>
 					{/each}
 					<div class="acts">
