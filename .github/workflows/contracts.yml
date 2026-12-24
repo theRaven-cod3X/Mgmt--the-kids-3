@@ -35,7 +35,7 @@ jobs:
       - name: Build the wasm
         if: github.event_name == 'workflow_dispatch'
         run: |
-          for p in book-nft dao-timelock dao-members dao-assembly dao-jury dukat-vesting dukat-token dukat-rewards; do
+          for p in book-nft dao-timelock dao-members dao-assembly dao-jury dao-senate dao-civic dukat-vesting dukat-token dukat-rewards; do
             RUSTFLAGS='-C link-arg=-s' cargo build --release --locked --lib -p $p --target wasm32-unknown-unknown
           done
           mkdir -p artifacts && cp target/wasm32-unknown-unknown/release/*.wasm artifacts/

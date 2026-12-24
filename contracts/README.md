@@ -81,7 +81,7 @@ pause, give a field's grants, give the translators' honour, and change their rul
 ```sh
 cd contracts
 cargo +1.81 test --locked                       # the contract's own tests
-for p in book-nft dao-timelock dao-members dao-assembly dukat-vesting dukat-token dukat-rewards; do   # one at a time: each its own features
+for p in book-nft dao-timelock dao-members dao-assembly dao-jury dao-senate dao-civic dukat-vesting dukat-token dukat-rewards; do   # one at a time: each its own features
   RUSTFLAGS='-C link-arg=-s' cargo +1.81 build --release --locked --lib -p $p --target wasm32-unknown-unknown
 done
 cosmwasm-check target/wasm32-unknown-unknown/release/*.wasm   # cargo +1.81 install cosmwasm-check --version 1.5.11 --locked
