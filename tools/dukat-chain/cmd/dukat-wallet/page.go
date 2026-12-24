@@ -155,6 +155,7 @@ func pageHandler(node string, files fs.FS) http.Handler {
 		return v, nil
 	})
 	answer("GET /api/world", func(r *http.Request, c *chain) (any, error) { return c.oneWorld(r.Context(), r.URL.Query().Get("id")) })
+	answer("GET /api/film", func(r *http.Request, c *chain) (any, error) { return c.film(r.Context(), r.URL.Query().Get("id")) })
 	answer("POST /api/search", func(r *http.Request, c *chain) (any, error) {
 		var ask struct {
 			Address string `json:"address"`

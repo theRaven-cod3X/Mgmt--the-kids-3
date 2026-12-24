@@ -159,7 +159,7 @@ func (m *Match) opening() []byte {
 }
 
 // Boards replays a settled match and gives every generation of it, the last one included. A cell is empty (0), the
-// player's colour (1 to 3) or Pip's (4).
+// player's colour (1 to 3) or Pip's (4). Without Pip's drawings it replays a game that was played without him.
 func (m *Match) Boards() [][]byte {
 	all := [][]byte{m.opening()}
 	for seen := map[string]bool{}; ; {
@@ -301,9 +301,7 @@ func (k Keeper) BeginBlock(ctx context.Context) error {
 		sum := sha256.Sum256(fmt.Appendf(nil, "pip-squares/1\n%s\n%x\n%x", id, now.HeaderHash(), now.BlockHeader().AppHash))
 		board, generations := w.Match.settle(binary.BigEndian.Uint32(sum[:]))
 		packed := pack(board)
-		end := sha256.Sum256(packed)
-		head := sha256.Sum256(fmt.Appendf(nil, "pip-match-end/1\n%s\n%d\n%x", id, w.Match.Seed, end))
-		w.Generations, w.Head = generations, hex.EncodeToString(head[:])
+		w.Generations, w.Head = generations, matchHead(id, w.Match.Seed, packed)
 		if err := kv.Set(key(boardPrefix, id), packed); err != nil {
 			return err
 		}

@@ -62,11 +62,11 @@ tally();
 $('random').onclick = () => { for (const g of [small, big]) g.fill(() => Math.random() < 0.3); tally(); };
 $('clear').onclick = () => { for (const g of [small, big]) g.fill(() => false); tally(); };
 
-/** Draws a board on a canvas. "at" says which colour a cell has, or 0. */
-function paint(canvas, n, at) {
+/** Draws a board on a canvas. "at" says which colour a cell has, or 0. The board can fill a part of the canvas, from its corner. */
+function paint(canvas, n, at, part = 1) {
   const style = getComputedStyle(document.documentElement);
-  const colours = [1, 2, 3, 4].map((c) => style.getPropertyValue('--c' + c));
-  const ctx = canvas.getContext('2d'), size = canvas.width / n;
+  const colours = [1, 2, 3, 4, 5].map((c) => style.getPropertyValue('--c' + c));
+  const ctx = canvas.getContext('2d'), size = (canvas.width * part) / n;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   for (let i = 0; i < n * n; i++) {
     const c = at(i);
@@ -76,40 +76,89 @@ function paint(canvas, n, at) {
   }
 }
 
-// ---------- the match ----------
+// ---------- watching a world ----------
 
 const says = { lives: 'Life goes on', dies: 'It dies out' };
-let film = 0; // the timer of the replay
+const alive = (cells, i) => (cells[i >> 3] >> (i & 7)) & 1;
+let moments = []; // of the open world: what to draw, what to say, and for how long
+let at = 0;
+let clock = 0; // runs while the replay does
 
-function watch(world) {
-  clearInterval(film);
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const last = world.boards.length - 1;
-  const show = (t) => {
-    paint($('film'), 32, (i) => Number(world.boards[t][i]));
-    $('generation').textContent = 'Generation ' + t + ' of ' + last;
-  };
-  let t = still ? last : 0;
-  show(t);
-  if (!still) film = setInterval(() => { if (t >= last) clearInterval(film); else show(++t); }, 220);
+/** The whole life of a world: the game it began with, and every bigger board after it. */
+function life(world) {
+  const film = $('film'), all = [], last = world.boards.length - 1;
+  world.boards.forEach((board, t) => all.push({
+    draw: () => paint(film, 32, (i) => Number(board[i])), stay: t === last ? 1200 : 220,
+    words: square(32) + ' board · generation ' + t + ' of ' + last }));
+  let before = (part) => paint(film, 32, (i) => Number(world.boards[last][i]), part);
+  for (const { side, generations, boards } of world.grown) {
+    const cells = boards.map(fromBase64), end = generations.at(-1), shrink = before;
+    // The world so far moves into a corner of the new board.
+    for (let step = 1; step <= 10; step++) all.push({ draw: () => shrink(1 - step / 20), stay: 60, words: 'The board grows to ' + square(side) + '.' });
+    const old = (i) => i % side < side / 2 && i < (side * side) / 2;
+    all.push({ draw: () => paint(film, side, (i) => (alive(cells[0], i) ? (old(i) ? 3 : 5) : 0)), stay: 2500,
+      words: 'The board grows to ' + square(side) + '. The solver’s new squares are pink.' });
+    generations.forEach((t, k) => all.push({
+      draw: () => paint(film, side, (i) => (alive(cells[k], i) ? 3 : 0)), stay: k === cells.length - 1 ? 1200 : 50,
+      words: square(side) + ' board · generation ' + count(t) + ' of ' + count(end) }));
+    before = (part) => paint(film, side, (i) => (alive(cells.at(-1), i) ? 3 : 0), part);
+  }
+  return all;
 }
 
-function openMatch(world) {
-  const m = world.match, mine = m.player === page.me?.address, points = m.points || 0, his = m.pip_points || 0;
+function moment(i) {
+  at = i;
+  moments[i].draw();
+  $('generation').textContent = moments[i].words;
+  $('moment').value = i;
+  $('moment').setAttribute('aria-valuetext', moments[i].words);
+}
+
+function pause() {
+  clearTimeout(clock);
+  clock = 0;
+  $('again').textContent = at === moments.length - 1 ? 'Watch again' : 'Play';
+}
+
+function play() {
+  $('again').textContent = 'Pause';
+  clock = setTimeout(() => {
+    if (at < moments.length - 1) moment(at + 1);
+    if (at < moments.length - 1) play(); else pause();
+  }, moments[at].stay);
+}
+
+$('again').onclick = () => {
+  if (clock) { pause(); return; }
+  if (at === moments.length - 1) moment(0);
+  play();
+};
+$('moment').oninput = () => { moment(Number($('moment').value)); pause(); };
+$('match').addEventListener('close', () => clearTimeout(clock));
+
+async function watch(id) {
+  const world = await ask('film?id=' + id);
+  const m = world.match, mine = m?.player === page.me?.address, points = m?.points || 0, his = m?.pip_points || 0;
   const you = mine ? 'You' : 'The player';
-  $('match-title').textContent = m.winner === 'draw' ? 'A draw' : m.winner === 'pip' ? 'Pip wins' : mine ? 'You win' : 'The player wins';
-  $('film').setAttribute('aria-label', m.lived ? 'The world, still alive at the end' : 'The world, empty at the end');
-  $('score').replaceChildren(
-    el('div', {}, el('b', { textContent: points }), you, el('p', { className: 'quiet small', textContent: '“' + says[m.guess] + '”' })),
-    el('div', {}, el('b', { textContent: his }), 'Pip', el('p', { className: 'quiet small', textContent: '“' + says[m.pip_guess] + '”' })));
-  $('match-words').textContent = (m.lived ? 'Life went on. ' : 'It died out. ') + 'A right prophecy is worth 10 points, and the squares left share 10 more. Up to 5 go to '
-    + (mine ? 'you' : 'the player') + ' for how much of ' + (mine ? 'your' : 'their') + ' own life survived. Points are not coins.';
-  $('again').onclick = () => watch(world);
+  $('match-title').textContent = !m ? name(world.id) : m.winner === 'draw' ? 'A draw' : m.winner === 'pip' ? 'Pip wins' : mine ? 'You win' : 'The player wins';
+  $('film').setAttribute('aria-label', 'The life of ' + name(world.id));
+  $('score').hidden = !m;
+  $('match-words').textContent = '';
+  if (m) {
+    $('score').replaceChildren(
+      el('div', {}, el('b', { textContent: points }), you, el('p', { className: 'quiet small', textContent: '“' + says[m.guess] + '”' })),
+      el('div', {}, el('b', { textContent: his }), 'Pip', el('p', { className: 'quiet small', textContent: '“' + says[m.pip_guess] + '”' })));
+    $('match-words').textContent = (m.lived ? 'Life went on. ' : 'It died out. ') + 'A right prophecy is worth 10 points, and the squares left share 10 more. Up to 5 go to '
+      + (mine ? 'you' : 'the player') + ' for how much of ' + (mine ? 'your' : 'their') + ' own life survived. Points are not coins.';
+  }
+  if (world.grown.length) $('match-words').textContent += ' On a bigger board the chain keeps which squares live, not whose they are, so all of them are blue.';
+  moments = life(world);
+  $('moment').max = moments.length - 1;
   $('match').showModal();
   $('match-title').focus();
-  watch(world);
+  // Who asked for less motion sees the end, and can start the replay.
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { moment(moments.length - 1); pause(); } else { moment(0); play(); }
 }
-$('match').addEventListener('close', () => clearInterval(film));
 
 /** Pip's squares come out of the block after the player's, so this waits for that one. */
 async function settled(id) {
@@ -119,7 +168,7 @@ async function settled(id) {
     if (world.settled) {
       await page.look();
       $('told').close();
-      openMatch(world);
+      await watch(id);
       return;
     }
     await new Promise((r) => setTimeout(r, 1000));
@@ -271,7 +320,7 @@ function card(w) {
   if (w.asked) text.append(work(w) || '');
   if (mine && w.next) button('Ask for a bigger board', () => askToGrow(w), 'go');
   if (page.me && w.asked && !w.stake) button('Join with a stake', () => stake(w), mine ? '' : 'go');
-  if (m) button('Watch the match', async () => { try { openMatch(await ask('world?id=' + w.id)); } catch (e) { tell('Not done', whyNot(e)); } });
+  button(w.side > 32 ? 'Watch it grow' : m ? 'Watch the match' : 'Watch it live', async () => { try { await watch(w.id); } catch (e) { tell('Not done', whyNot(e)); } });
   if (w.stake) button('Take your stake back', press({ do: 'leave_world', world: w.id }, 'Your stake is back'));
   if (mine && w.asked) button('Close the request', press({ do: 'close_world', world: w.id }, 'Closed. The fee is back'));
   if (mine && !w.asked) button('Give it away', () => form('give', w));
