@@ -13,6 +13,7 @@ import (
 	"strings"
 	"syscall"
 	"testing"
+	"testing/fstest"
 	"time"
 
 	"cosmossdk.io/math"
@@ -273,7 +274,7 @@ func TestNodes(t *testing.T) {
 func TestPageAnswersOnlyThisComputer(t *testing.T) {
 	files, err := fs.Sub(pageFiles, "page")
 	require.NoError(t, err)
-	page := pageHandler("http://127.0.0.1:1", files) // no node there
+	page := pageHandler("http://127.0.0.1:1", files, fstest.MapFS{"index.html": {Data: []byte("a game")}}) // no node there
 	get := func(host, path string, headers ...string) *httptest.ResponseRecorder {
 		r := httptest.NewRequest("GET", path, nil)
 		r.Host = host
@@ -290,6 +291,11 @@ func TestPageAnswersOnlyThisComputer(t *testing.T) {
 	require.Equal(t, 200, get("localhost:8119", "/page.js").Code)
 	require.Equal(t, 200, get(pageAt, "/game.html").Code)
 	require.Equal(t, 200, get(pageAt, "/realm.html").Code)
+	require.NotContains(t, first.Header().Get("Content-Security-Policy"), "wasm")
+	shell := get(pageAt, "/shell/")
+	require.Equal(t, "a game", shell.Body.String())
+	require.Contains(t, shell.Header().Get("Content-Security-Policy"), "'wasm-unsafe-eval'")
+	require.Equal(t, http.StatusNotFound, get(pageAt, "/shell/realm.html").Code)
 	require.Equal(t, 400, get(pageAt, "/api/realm/map?x=0&y=0&step=64&tide=0").Code, "no world before a chain was seen")
 	require.Equal(t, http.StatusNotFound, get(pageAt, "/api/realm/do").Code, "a link cannot walk")
 	require.Equal(t, http.StatusMisdirectedRequest, get("attacker.example:8119", "/").Code)

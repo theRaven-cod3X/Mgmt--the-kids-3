@@ -1,0 +1,111 @@
+# The world's doors
+
+How a game client talks to [Deucalion's world](REALM.md). The page **World** (`realm.html`) uses these doors. A Godot web build and the desktop app can use the same ones and show the same game.
+
+This is agreement **1**, the number `doors` in `GET /api/realm`. New fields may come at any time, so a client ignores what it does not know. If a question or an answer changes its meaning, the number goes up. A client that finds a higher number than it knows says so and opens `realm.html` instead.
+
+## Who does what
+
+| Part | Job |
+| --- | --- |
+| Every validator | Plays a trip again and makes the NFTs |
+| `dukat-wallet page`, next to the node | The live game: enemies, puzzles, harvests, prices, the log of a trip |
+| A client, also called a shell | Draws, plays sounds, and sends what the player does |
+| Keplr | Holds the keys and signs |
+
+A client keeps no rules of its own. It does not work out the ground, a hit, a price or who may build. It asks. It never sees a key or secret words, and has no field for them.
+
+A client says plainly that these are test coins, and never shows a harvest, an animal or a trip as money. It is for adults with a wallet only.
+
+## Where it runs
+
+`dukat-wallet page` answers at `http://127.0.0.1:8119`, on this computer only. The doors take questions from a page at that address and refuse all others. So a client's web build is served from there too:
+
+```sh
+dukat-wallet page --game path/to/build    # then open http://127.0.0.1:8119/shell/
+```
+
+The folder needs an `index.html`. The browser runs WebAssembly there, and nothing from another address. It also refuses scripts and styles written inside the HTML, so the build needs an HTML shell that keeps them in files.
+
+The desktop app opens `http://127.0.0.1:8119/realm.html` in the person's own browser, because that is where Keplr is.
+
+## Questions
+
+Answers are JSON. An error has status 400 and `{"error": "why, in plain words"}`, ready to show. `POST` needs a JSON body. Places count in squares of the whole world, from 0 to 16,383, `x` to the right and `y` down. A land's number is `row * 64 + column`. Bytes come as Base64.
+
+| Question | Answer |
+| --- | --- |
+| `GET /api/realm?address=` | The world, everyone's lands, and with an address the player's own things and the trip under way. Ask it first, and again every five seconds |
+| `GET /api/realm/map?x=&y=&step=&tide=` | 256 × 256 points in rows, each `step` squares apart: `tiles` and `heights`. `step` is 1, 2, 4 up to 64. `x` and `y` are multiples of `256 * step` |
+| `GET /api/realm/land?number=&tide=` | `habitats`, `ownable`, `daily` harvest, `level` from 0 to 3 |
+| `POST /api/realm/begin` `{address, start, friend}` | Begins a trip and forgets the last one. `start` is the number of a temple's land or of an own land. `friend` is an own animal's ID **plus one**, or 0 |
+| `POST /api/realm/do` `{address, act, times, added}` | The trip after 1 to 10 ticks of one act |
+| `GET /api/realm/puzzle?address=` | The puzzle of the animal that is close enough |
+
+The map never changes for the same `x`, `y`, `step` and `tide` of one `seed`, so a client keeps it. During a trip use the trip's `tide`.
+
+| Number | Ground (`tiles`) | | Number | Who (`kind`) |
+| --- | --- | --- | --- | --- |
+| 0 | Deep sea | | 0 | Animal |
+| 1 | Shallow sea | | 1 | Guard |
+| 2 | Beach | | 2 | Harpy |
+| 3 | Grass | | | |
+| 4 | Forest | | | |
+| 5 | Swamp | | | |
+| 6 | Rock | | | |
+| 7 | Snow | | | |
+
+### What the world tells
+
+- `tide`, `age`, `ages`, `nextAge` (seconds until it, 0 in the last one), `gates` with their `temples` in the same order, `species` with `name`, `gift` and `myth`, `buildings` with `name` and `does`, `mintFee`, `landsEach`.
+- `lands`: `number`, `x` and `y` of the camp, `mine`. Own ones also have `asleep`, `wet` (no trip can begin there), `buildings` (five sizes, 0 to 3), `costs` of each next size (`null` at size 3), `daily`, `waiting`, `full`, and `sleeps`, the seconds until the sea comes.
+- `animals` of the player: `id`, `species`, `land`, `trips`, `beaten`, `farthest`.
+- `room` (how many lands the player can still free), `trips`, `goods`, and `trip` or `null`.
+- Goods are `wood`, `ore`, `fish` and `grain`. One that is missing is 0.
+
+### A trip
+
+| `act` | What |
+| --- | --- |
+| 0 | Wait |
+| 1 to 8 | A step, clockwise from the top: up, up right, right, down right, down, down left, left, up left |
+| 9 | Strike |
+| 10 | Gather |
+| 11 | Build a camp |
+| 12 | Befriend. `added` holds the squares put back, as `[[x, y], …]` in the puzzle |
+| 13 | Go home |
+
+Time passes only when a client asks. `realm.html` sends one act every 150 milliseconds and draws in between. When the window is hidden, it stops, and so does the world. A client keeps that, so nobody needs to be faster than the page's players.
+
+An act that is not possible gives status 200, the unchanged trip, and `why`. `said` holds what happened, one word each. The trip has `x`, `y`, `hearts` of `most`, `wood`, `stone`, `tick` of `maxTicks`, `enemies` (with `raised`, the ticks until the blow falls, or 0), `finds`, `camps`, `near` (an animal in reach, `taken` if somebody has it), `guards` left on this land, `camp` (why no camp can be built here, or empty), `safe` (one can go home from here), `new` (NFTs it would make), `over` and `fell`.
+
+A trip lives in the memory of `dukat-wallet` until it is handed in or another one begins. After a reload it is in `trip` again.
+
+## Signing with Keplr
+
+A web client uses the file the page uses, `/sign.js`. It draws nothing.
+
+```js
+import { account, sign } from '/sign.js';
+
+const me = await account();          // Keplr asks the player; null when this browser has no Keplr
+const { result, fee } = await sign(me, { do: 'trip' }, () => showWaiting());
+```
+
+`result` has the block's `height` and what came of it. An error is ready to show. One named `OtherAccount` means that Keplr shows another account now.
+
+| `do` | With | What it does |
+| --- | --- | --- |
+| `trip` | | Hands in the trip that is over |
+| `harvest` | `lands: [805]` | Collects from own lands. `result.goods` |
+| `build` | `land`, `building` from 0 | One size more. `result.size` |
+| `give_land` | `land`, `to` | Gives the land's NFT away |
+| `give_animal` | `animal`, `to` | Gives the animal's NFT away |
+
+`dukat-wallet` writes the transaction and a sentence for it, and Keplr shows both before anybody signs. A client never writes one itself.
+
+In Godot, `JavaScriptBridge` reaches a small script file next to the build that imports `/sign.js`. That part has not been tried yet.
+
+## Everybody can play it
+
+A client works with the keyboard alone, tells a screen reader what happens, and fits 320 × 640 and 568 × 320. A canvas cannot do all of that by itself. What it leaves out stays reachable in `realm.html`, and the client links there.

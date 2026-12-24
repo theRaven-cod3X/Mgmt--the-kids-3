@@ -9,6 +9,8 @@ import (
 	"io/fs"
 	"net"
 	"net/http"
+	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -46,7 +48,8 @@ const (
 //go:embed page
 var pageFiles embed.FS
 
-func servePage(ctx context.Context, node string) error {
+// servePage serves the pages, and the web build of another shell for the world if "game" names its folder.
+func servePage(ctx context.Context, node, game string) error {
 	page, err := net.Listen("tcp", pageAt)
 	if err != nil {
 		return fmt.Errorf("%s is taken. Perhaps the page is already open: http://%s", pageAt, pageAt)
@@ -55,8 +58,23 @@ func servePage(ctx context.Context, node string) error {
 	if err != nil {
 		return err
 	}
-	servers := []*http.Server{serveOn(page, pageHandler(node, files))}
+	var shell fs.FS
+	if game != "" {
+		if _, err := os.Stat(filepath.Join(game, "index.html")); err != nil {
+			return fmt.Errorf("%s holds no web build: there is no index.html", game)
+		}
+		root, err := os.OpenRoot(game) // no link leads out of it
+		if err != nil {
+			return err
+		}
+		defer root.Close()
+		shell = root.FS()
+	}
+	servers := []*http.Server{serveOn(page, pageHandler(node, files, shell))}
 	fmt.Printf("The page is open. In the browser that has Keplr, go to\n\n  http://%s\n\n", pageAt)
+	if shell != nil {
+		fmt.Printf("The other game is at\n\n  http://%s/shell/\n\n", pageAt)
+	}
 	if rest, err := net.Listen("tcp", restAt); err != nil {
 		fmt.Printf("Something else answers on %s. Keplr shows balances only if that is this chain's node.\n", restAt)
 	} else {
@@ -96,19 +114,25 @@ func onlyHere(at string, next http.Handler) http.Handler {
 	})
 }
 
-func pageHandler(node string, files fs.FS) http.Handler {
+func pageHandler(node string, files, shell fs.FS) http.Handler {
 	mux := http.NewServeMux()
 	looking := &miner{}
 	out := &walks{all: map[string]*walk{}}
-	static := http.FileServerFS(files)
-	mux.Handle("GET /", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		h := w.Header()
-		h.Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
-		h.Set("X-Content-Type-Options", "nosniff")
-		h.Set("Referrer-Policy", "no-referrer")
-		h.Set("Cache-Control", "no-cache")
-		static.ServeHTTP(w, r)
-	}))
+	static := func(files fs.FS, more string) http.Handler {
+		serve := http.FileServerFS(files)
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			h := w.Header()
+			h.Set("Content-Security-Policy", "default-src 'none'; script-src 'self'"+more+"; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+			h.Set("X-Content-Type-Options", "nosniff")
+			h.Set("Referrer-Policy", "no-referrer")
+			h.Set("Cache-Control", "no-cache")
+			serve.ServeHTTP(w, r)
+		})
+	}
+	mux.Handle("GET /", static(files, ""))
+	if shell != nil { // a game engine's build runs WebAssembly
+		mux.Handle("GET /shell/", http.StripPrefix("/shell", static(shell, " 'wasm-unsafe-eval'")))
+	}
 	// here answers without the chain. A trip asks several times a second.
 	here := func(path string, do func(*http.Request) (any, error)) {
 		mux.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
