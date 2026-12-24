@@ -6,16 +6,20 @@ import { GENESIS, genesisPools, formatDukat } from './economy.js';
 import { ROOMS } from './rooms.js';
 import { COMMUNITY_OPEN, SITES } from './config.js';
 import { el } from './elements.js';
+import { showViews } from './page-views.js';
 import { applyReadingView, setupFlights } from './views.js';
 
 const music = SEATS.findIndex(s => s.key === 'music');
 const sections = ['overview', 'assembly', 'senate', 'founder', 'treasury', 'validators', 'constitution', 'identity', 'wallet', 'membership', 'office', 'directory'];
+/** The rooms whose exercises have screens of their own (page-views.js). @type {Record<string, string>} */
+const screens = { practice: 'assembly', election: 'senate', meeting: 'senate', change: 'constitution', training: 'validators', contribution: 'validators',
+  limits: 'treasury', team: 'treasury', simulator: 'treasury', milestone: 'treasury' };
 
 /** @param {string} fragment */
 export function pageFor(fragment) {
   const name = fragment.slice(1);
   const seat = SEATS.findIndex(s => name === 'senate-' + s.key);
-  return { section: seat >= 0 ? 'senate' : sections.includes(name) ? name : 'overview', index: seat < 0 ? music : seat };
+  return { section: seat >= 0 ? 'senate' : sections.includes(name) ? name : Object.hasOwn(screens, name) ? screens[name] : 'overview', index: seat < 0 ? music : seat };
 }
 
 /** @param {string} choice */
@@ -133,7 +137,8 @@ function guide() {
     const { section, index } = pageFor(location.hash);
     const focused = document.activeElement;
     const inside = section === 'senate' && (focused === picker || seats.contains(focused));
-    if (section === 'senate' && location.hash !== '#senate') selected = index;
+    const screen = Object.hasOwn(screens, location.hash.slice(1));
+    if (location.hash.startsWith('#senate-')) selected = index;
     const seat = SEATS[selected];
     const paths = fieldPaths(seat.key, large);
     collapse();
@@ -188,25 +193,27 @@ function guide() {
         el('div', { class: 'row' }, [el('a', { href: paths.forum, text: 'Field room', class: 'action' }),
           el('a', { href: paths.seat, text: 'Seat details' }),
           el('a', { href: paths.wiki, text: 'Field wiki' }),
-          seat.key === 'music' ? el('a', { href: '#assembly', text: 'Practice vote' }) : null]));
+          seat.key === 'music' ? el('a', { href: '#practice', text: 'Practice vote' }) : null]));
     }
+    if (!screen) showViews(section);
     if (inside) {
       if (focused !== picker) {
         desks[selected].focus({ preventScroll: true });
         desks[selected].scrollIntoView({ block: 'nearest' });
       }
     }
-    else focusHeading();
+    else if (!screen && !focused?.closest('.view-row')) focusHeading(); // a screen inside a room starts at its own row of links
   }
   window.addEventListener('hashchange', show);
   show();
   // Initial fragment scrolling can otherwise hide the mobile heading and controls.
   if (location.hash) window.addEventListener('load', () => {
     // Reaching the fragment also takes the focus from the heading, so the page itself can hold it here.
-    if (document.activeElement === head || document.activeElement === document.body) focusHeading();
+    if (!Object.hasOwn(screens, location.hash.slice(1)) && (document.activeElement === head || document.activeElement === document.body)) focusHeading();
   }, {once:true});
   setupCouncil();
   setupPilot();
+  showViews(Object.hasOwn(screens, location.hash.slice(1)) ? undefined : pageFor(location.hash).section);
 
   const ballot = node('ballot');
   ballot.hidden = false;

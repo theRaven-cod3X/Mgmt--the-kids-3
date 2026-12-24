@@ -76,8 +76,9 @@ async function arrival(page, base) {
     const target = await stamp.getAttribute('aria-controls');
     await stamp.press('Enter');
     const card = page.locator('#' + target);
-    assert.ok(await card.evaluate(node => document.activeElement === node && node.getBoundingClientRect().top < innerHeight));
-    await card.locator('.station-return').press('Enter');
+    assert.ok(await card.isVisible());
+    assert.equal(await page.locator('.station:visible').count(), 1, 'one station at a time');
+    assert.equal(await page.locator('.station-jump[aria-pressed="true"]').getAttribute('aria-controls'), target);
     assert.ok(await stamp.evaluate(node => document.activeElement === node));
   }
   await page.goto(base + '?slow=1#finale');

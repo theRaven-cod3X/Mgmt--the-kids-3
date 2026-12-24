@@ -10,7 +10,7 @@ test('all project sources, topic links and article anchors work without scripts'
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
   assert.equal(new Set(ids).size, ids.length);
   for (const [, target] of html.matchAll(/href="(?:\?slow=1)?#([^"]+)"/g)) assert.ok(ids.includes(target), target);
-  const sections = [...html.matchAll(/<section aria-labelledby="([^"]+)">([\s\S]*?)<\/section>/g)];
+  const sections = [...html.matchAll(/<section aria-labelledby="([^"]+)" data-view="\1">([\s\S]*?)<\/section>/g)];
   assert.equal(sections.length, new Set(ARTICLES.map(a => a.group)).size);
   assert.equal(ARTICLES.length, 18);
   assert.equal(html.match(/<article\b/g).length, ARTICLES.length);

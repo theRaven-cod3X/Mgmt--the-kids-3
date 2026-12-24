@@ -15,8 +15,8 @@ function node(id) {
 }
 /** @param {string} text */
 const p = text => el('p',{text});
-/** @param {string} title @param {string} tag */
-const card = (title,tag) => el('article',{class:'panel lab'},[el('div',{class:'eyebrow',text:tag}),el('h2',{text:title})]);
+/** @param {string} title @param {string} tag @param {string} screen The screen of its room that shows it */
+const card = (title,tag,screen) => el('article',{class:'panel lab',id:screen,'data-view':screen},[el('div',{class:'eyebrow',text:tag}),el('h2',{text:title})]);
 /** @param {string} text @param {HTMLElement} input */
 const field = (text,input) => el('label',{class:'entry'},[text,input]);
 // Native pickers clip long values on narrow screens. Let the visible value wrap
@@ -53,7 +53,7 @@ function save(name,data) {
 }
 
 function schedule() {
-  const panel=card('When does the team unlock?','Daily vesting · Example dates');
+  const panel=card('When does the team unlock?','Daily vesting · Example dates','team');
   const start=calendar(EXAMPLE), timeline=range(365,1096), out=el('div',{role:'status'});
   function refresh() {
     const genesis=start.valueAsNumber;
@@ -73,7 +73,7 @@ function schedule() {
 }
 
 function simulate() {
-  const panel=card('Can the treasury afford it?','Simulator · One budget year · Stays on this device');
+  const panel=card('Can the treasury afford it?','Simulator · One budget year · Stays on this device','simulator');
   const kind=/** @type {HTMLSelectElement} */(el('select',{}, [
     el('option',{value:'member',text:'Field grant · adult member'}),el('option',{value:'author',text:'Author milestone'}),
     el('option',{value:'senator',text:'Field grant · sitting senator'}),el('option',{value:'project',text:'General project expense'}),
@@ -109,7 +109,7 @@ function simulate() {
 }
 
 function grants() {
-  const panel=card('A music lesson for everyone','Milestone history · Example only');
+  const panel=card('A music lesson for everyone','Milestone history · Example only','milestone');
   const progress=/** @type {HTMLSelectElement} */ (el('select',{},[
     el('option',{value:0,text:'Motion proposed'}),el('option',{value:1,text:'Approved, waited and confirmed'}),
     el('option',{value:2,text:'Lesson published and reviewed'}),el('option',{value:3,text:'Delivery refused by jury'}),
@@ -187,15 +187,15 @@ function showAllocations(pilotTotal) {
 function treasury() {
   const s=pilotSnapshot(EXAMPLE,EXAMPLE);
   showAllocations(s.supplyAfterThreeYears);
-  const fields=card('The yearly envelope','Proposed limits · 27 equal fields');
+  const fields=card('The yearly envelope','Proposed limits · 27 equal fields','limits');
   fields.append(facts([['Yearly ceiling · 20%',dkt(s.annualLimit)],['All field grants · 5%',dkt(s.grantPool)],['One field',dkt(s.perField)],
     ['Largest field grant',dkt(s.perGrant)]]),p('Field grants count toward the yearly ceiling. Unallocated fractions stay in the treasury.'),
-    el('a',{href:'#constitution',text:'Review the amendment process →'}));
+    el('a',{href:'#change',text:'Review the amendment process →'}));
   node('treasury-work').append(el('div',{class:'lab-grid'},[fields,schedule(),simulate(),grants()]));
 }
 
 function work() {
-  const pilot=card('Four nodes, six people','Private training pool');
+  const pilot=card('Four nodes, six people','Private training pool','training');
   pilot.append(p('Two trainers work from the same starting model. Two coordinators replay the results. An external controller completes the three-person committee. An independent auditor checks the record.'),
     el('ol',{},[
       'Operators review licences separately. The signed plan fixes the tasks, dataset and expiry.',
@@ -205,7 +205,7 @@ function work() {
     ].map(text=>el('li',{text}))),
     el('details',{},[el('summary',{text:'What is the AI learning?'}),p('One experiment learns the next cells of generated worlds. A separate language exercise learns public answers and follow-up questions. Game resolution uses the exact Life rules, even if training stops.')]),
     el('details',{},[el('summary',{text:'Who secures the chain?'}),p('The chain design requires a licence, a personal bond of 1,000 DUKT and an eligible adult member outside the Senate. Stake secures consensus. Work earns no extra vote. A training receipt cannot prove physical GPU use.')]));
-  const panel=card('Estimate a contribution','Simulator · Test Beeps · No cash value');
+  const panel=card('Estimate a contribution','Simulator · Test Beeps · No cash value','contribution');
   const batches=range(1,Math.min(Math.floor(WORKER_CAP/2664),Math.floor(REVIEW_CAP/444)));
   const amount=money('100'), out=el('div',{role:'status'});
   function change() {
@@ -217,7 +217,7 @@ function work() {
   }
   panel.append(field('Hypothetical batches in one month',batches),field('Example monthly grant budget in DUKT',amount),out,
     el('small',{text:'The fixed lesson supports just two distinct runs. Higher counts illustrate possible future work. No automatic exchange. The monthly cap is 1,000,000 Beeps, including 857,142 for workers and 142,858 for review. Unused points stay unissued.'}),
-    el('a',{href:'#treasury',text:'Try the treasury simulator →'}));
+    el('a',{href:'#simulator',text:'Try the treasury simulator →'}));
   panel.addEventListener('input',change);
   change();
   node('validator-work').append(el('div',{class:'lab-grid'},[pilot,panel]));

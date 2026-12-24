@@ -172,7 +172,9 @@ export function guidePages(html, options = {}) {
   // Cut the article at its h2 headings: what comes before is the main page, each h2 its own page.
   /** @type {{ id: string, title: string, nodes: Node[] }[]} */
   const sections = [{ id: 'overview', title: MAIN_PAGE, nodes: [] }];
-  for (const n of article.kids) {
+  // The page shows the article as a few screens (public/page-views.js); here their sections follow one another.
+  const kids = article.kids.flatMap((k) => (typeof k !== 'string' && k.tag === 'div' && k.attrs['data-view'] ? k.kids : [k]));
+  for (const n of kids) {
     if (typeof n !== 'string' && n.tag === 'h2') sections.push({ id: n.attrs.id || '', title: `Guide/${textOf(n).trim()}`, nodes: [] });
     else if (typeof n === 'string' || !['h1'].includes(n.tag)) sections[sections.length - 1].nodes.push(n);
   }

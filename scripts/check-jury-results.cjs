@@ -81,8 +81,8 @@ async function roundTrip(browser, origin, width, height, lang) {
   await view.locator('.faces .pick').filter({ hasText: 'SampleDemo' }).click();
   await find('#unlock-pin').fill(pin);
   await view.locator('.sw-board').waitFor();
-  await page.evaluate(() => { location.hash = 'games'; });
-  const start = find('.view-games .jury-open').first(), appeal = find('.jury-appeal');
+  await page.evaluate(() => { location.hash = 'places'; });
+  const start = find('.view-places .jury-open').first(), appeal = find('.jury-appeal');
   await activate(start);
   async function play() {
     for (let i = 0; i < 3; i++) {
@@ -111,7 +111,7 @@ async function roundTrip(browser, origin, width, height, lang) {
   assert.equal(await find('.jury-end h2').innerText(), score);
   await activate(next);
   // The return page restores focus on its next animation frame.
-  await find('.view-games .jury-open:focus').waitFor();
+  await find('.view-places .jury-open:focus').waitFor();
   assert.ok(await focused(start));
   assert.deepEqual(errors, []);
   await page.close();

@@ -26,6 +26,8 @@
 <link rel="stylesheet" href="age-door.css">
 <noscript><link rel="stylesheet" href="age-door-open.css"></noscript>
 <script type="module" src="age-door.js"></script>
+<link rel="stylesheet" href="page-views.css">
+<script type="module" src="page-views.js"></script>
 <script type="module" src="tokenomics.js"></script>
 </head>
 <body data-place="mint" data-page="tokenomics">
@@ -50,13 +52,13 @@
   <p class="dk-kick">Adults, 18 and over</p>
   <h1>The dukát</h1>
   <div class="pl-land" aria-hidden="true"></div>
+  <nav class="view-row" data-views aria-label="On this page"><a href="#supply">Who holds it</a><a href="#use">What it is for</a><a href="#year">One year</a><a href="#lock">The lock</a><a href="#roads">Roadmaps to 2028</a><a href="#handover">Roadmaps to 2030</a><a href="#before">What comes first</a></nav>
   <section class="dk-intro">
     <p class="dk-stamp"><b>Draft</b> The coin does not exist yet. None can be bought, and it is worth nothing.</p>
-    <p class="dk-lead">The dukát is the planned coin of Pip’s DAO. This page shows who would hold it, what it would pay for, and which step of Pip’s journey each part waits for.</p>
-    <nav class="dk-jump" aria-label="On this page"><a href="#supply">Who holds it</a><a href="#use">What it is for</a><a href="#lock">The lock</a><a href="#roads">The two roadmaps</a><a href="#before">What comes first</a></nav>
+    <p class="dk-lead" data-view="supply">The dukát is the planned coin of Pip’s DAO. This page shows who would hold it, what it would pay for, and which step of Pip’s journey each part waits for.</p>
   </section>
 
-  <section id="supply" class="dk-supply">
+  <section id="supply" data-view="supply" class="dk-supply">
     <div class="dk-words">
       <h2>One supply, a thousand squares</h2>
       <p>There would be <b>11,666,667 dukáty</b>, and every square is one thousandth of them. The split changes once, on 25 April 2027.</p>
@@ -81,7 +83,7 @@
     <p class="dk-note">The Charter draft carries this plan. It takes effect on 25 April 2027, and until then the plan can still change.</p>
   </section>
 
-  <section id="use">
+  <section id="use" data-view="use">
     <h2>What a dukát is for</h2>
     <ul class="dk-uses" id="uses">
       <li><svg viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path class="r" d="M4 0h.9v.9h-.9zM3 1h.9v.9h-.9zM4 1h.9v.9h-.9zM3 2h.9v.9h-.9zM4 2h.9v.9h-.9zM5 2h.9v.9h-.9zM2 3h.9v.9h-.9zM3 3h.9v.9h-.9zM5 3h.9v.9h-.9zM6 3h.9v.9h-.9zM1 4h.9v.9h-.9zM2 4h.9v.9h-.9zM5 4h.9v.9h-.9zM6 4h.9v.9h-.9zM7 4h.9v.9h-.9zM1 5h.9v.9h-.9zM2 5h.9v.9h-.9zM7 5h.9v.9h-.9zM1 6h.9v.9h-.9zM2 6h.9v.9h-.9zM7 6h.9v.9h-.9zM2 7h.9v.9h-.9zM6 7h.9v.9h-.9zM7 7h.9v.9h-.9zM3 8h.9v.9h-.9zM4 8h.9v.9h-.9zM5 8h.9v.9h-.9zM6 8h.9v.9h-.9z"/><path class="o" d="M4 3h.9v.9h-.9zM3 4h.9v.9h-.9zM4 4h.9v.9h-.9zM3 5h.9v.9h-.9zM4 5h.9v.9h-.9zM5 5h.9v.9h-.9zM6 5h.9v.9h-.9zM3 6h.9v.9h-.9zM4 6h.9v.9h-.9zM5 6h.9v.9h-.9zM6 6h.9v.9h-.9zM3 7h.9v.9h-.9zM4 7h.9v.9h-.9zM5 7h.9v.9h-.9z"/></svg><h3>Pay the chain’s fees</h3><p>Every transaction would pay a small base fee, and that fee is burned. A tip goes to the validator. Children’s pages never send one.</p></li>
@@ -95,7 +97,7 @@
       <ul><li>Buy a vote. One member has one vote, whatever they hold.</li><li>Pay anyone for playing or winning.</li><li>Reach a child. Only adults with a wallet can receive any.</li><li>Be sold by the game. That is promise 9 of the Charter.</li></ul></div>
   </section>
 
-  <section id="year">
+  <section id="year" data-view="year">
     <h2>One year of the treasury</h2>
     <p>Nothing leaves the treasury without a vote. Even then, four fifths of it must still be there when the year ends.</p>
     <div class="dk-year" id="year-squares" role="img" aria-label="Of 100 squares: at most 3 for the validators’ reserve, 5 for the 27 fields, 12 for other voted spending, and 80 stay"><i style="--c:var(--blue)"></i><i style="--c:var(--blue)"></i><i style="--c:var(--blue)"></i><i style="--c:var(--green)"></i><i style="--c:var(--green)"></i><i style="--c:var(--green)"></i><i style="--c:var(--green)"></i><i style="--c:var(--green)"></i><i style="--c:var(--red)"></i><i style="--c:var(--red)"></i><i style="--c:var(--red)"></i><i style="--c:var(--red)"></i><i style="--c:var(--red)"></i><i style="--c:var(--red)"></i><i style="--c:var(--red)"></i><i style="--c:var(--red)"></i><i style="--c:var(--red)"></i><i style="--c:var(--red)"></i><i style="--c:var(--red)"></i><i style="--c:var(--red)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i><i style="--c:var(--gold)"></i></div>
@@ -107,14 +109,14 @@
     </ul>
   </section>
 
-  <section id="lock">
+  <section id="lock" data-view="lock">
     <div class="dk-words"><h2>The team’s 20% opens in two steps</h2>
     <p>First comes the seed, provided by the team, for the team and for keeping the project going. The rest is for the running costs of the project, and opens evenly over three years. The budget for those costs is not set yet. The Founder keeps the key offline, and none of it gives an extra vote.</p></div>
     <figure class="dk-stairs"><div id="stairs" role="img" aria-label="The team’s 20% opening month by month, from 25 December 2026 to 25 April 2030"></div><div class="dk-axis" aria-hidden="true"><span>Dec 2026</span><span>2028</span><span>2029</span><span>April 2030</span></div><figcaption id="stairs-out"><b>The seed, in red: 568,379 dukáty.</b> About 4,697 open each day for 121 days.<br><b>The rest: 1,764,955 dukáty.</b> About 1,610 open each day for 1,096 days.<br>Each row is a tenth of the 20%.</figcaption></figure>
     <p class="dk-note">No coin exists yet, so for now these dates are a promise on paper. Nobody can spend a dukát before the real chain starts, and that day has no date. The calendar does not wait for it: if the chain starts late, the days that have passed are open at once.</p>
   </section>
 
-  <section id="roads">
+  <section id="roads" data-view="roads">
     <h2>Two roadmaps, side by side</h2>
     <p>Pip’s journey is the roadmap of the sites and the game. The coin’s road follows it, and each step waits for the one before.</p>
     <div class="dk-heads" aria-hidden="true"><b>Pip’s journey</b><b>The dukát</b></div>
@@ -125,6 +127,13 @@
       <li style="--bg:var(--blue);--lc:var(--blue)"><span class="sq" aria-hidden="true">🐒</span><div class="a"><div class="when"><b>Beta 0.4</b>From 25 April 2027<small> may move</small></div><div class="app"><b>Pip’s journey</b>Members and votes are tried on a testnet. The Founder’s three-year term begins.</div></div><div class="c"><b>The dukát</b><strong>The split becomes 80 / 20.</strong> The seed ends, and the team’s part now pays the running costs. It is still on paper. The Charter takes effect with this split.</div></li>
       <li style="--bg:var(--blue);--lc:var(--blue)"><span class="sq" aria-hidden="true">🐒</span><div class="a"><div class="when"><b>Beta 0.5</b>2027 or 2028<small> may move</small></div><div class="app"><b>Pip’s journey</b>Worlds become NFTs that grow, and juries check their facts.</div></div><div class="c"><b>The dukát</b>Worlds are minted on the testnet. Paying the 0.01 dukát fee waits for the next step.</div></li>
       <li style="--bg:var(--blue);--lc:var(--blue)"><span class="sq" aria-hidden="true">🐒</span><div class="a"><div class="when"><b>Beta 0.6</b>In 2028<small> may move</small></div><div class="app"><b>Pip’s journey</b>Four validators run the project’s own test chain on four machines.</div></div><div class="c"><b>The dukát</b><strong>The first test dukáty.</strong> Pretend coins for trying fees, bonds and treasury spending. Worth nothing.</div></li>
+    </ol>
+  </section>
+
+  <section id="handover" data-view="handover">
+    <h2>Two roadmaps, up to the handover</h2>
+    <div class="dk-heads" aria-hidden="true"><b>Pip’s journey</b><b>The dukát</b></div>
+    <ol class="dk-roads">
       <li style="--bg:var(--green);--lc:var(--green)"><span class="sq" aria-hidden="true">🐓</span><div class="a"><div class="when"><b>Gamma 0.7</b>From January 2029<small> may move</small></div><div class="app"><b>Pip’s journey</b>The start of the new chain is rehearsed in public.</div></div><div class="c"><b>The dukát</b>The first block and its 80 / 20 split are rehearsed where everyone can check them.</div></li>
       <li style="--bg:var(--green);--lc:var(--green)"><span class="sq" aria-hidden="true">🐓</span><div class="a"><div class="when"><b>Gamma 0.8</b>By 25 December 2029<small> may move</small></div><div class="app"><b>Pip’s journey</b>Every manual exists in every language.</div></div><div class="c"><b>The dukát</b>Legal advice, the EU white paper and an outside audit. Nothing may have value before these.</div></li>
       <li class="gap" style="--bg:var(--pl-here);--lc:var(--pl-rule)"><span class="sq" aria-hidden="true">?</span><div class="in"><b>The first real dukát</b>No date is set. It has to wait for everything in the list below.</div></li>
@@ -135,7 +144,7 @@
     <p class="dk-note">Dates marked “may move” are provisional in the roadmap. <a href="https://raven.gameoflife.digital/roadmap.html" rel="noreferrer">See Pip’s whole journey</a></p>
   </section>
 
-  <section id="before">
+  <section id="before" data-view="before">
     <h2>What comes before the first real dukát</h2>
     <ul class="dk-gates" id="gates">
       <li class="ok"><svg viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true"><path class="g" d="M0 0h.9v.9h-.9zM1 0h.9v.9h-.9zM2 0h.9v.9h-.9zM3 0h.9v.9h-.9zM4 0h.9v.9h-.9zM0 1h.9v.9h-.9zM1 1h.9v.9h-.9zM2 1h.9v.9h-.9zM3 1h.9v.9h-.9zM4 1h.9v.9h-.9zM0 2h.9v.9h-.9zM1 2h.9v.9h-.9zM2 2h.9v.9h-.9zM3 2h.9v.9h-.9zM4 2h.9v.9h-.9zM0 3h.9v.9h-.9zM1 3h.9v.9h-.9zM2 3h.9v.9h-.9zM3 3h.9v.9h-.9zM4 3h.9v.9h-.9zM0 4h.9v.9h-.9zM1 4h.9v.9h-.9zM2 4h.9v.9h-.9zM3 4h.9v.9h-.9zM4 4h.9v.9h-.9z"/></svg><span><b>The rules</b> · <em>written</em></span><p>The split, the lock and the spending limits are a model anyone can run.</p></li>
@@ -151,7 +160,7 @@
     </ul>
   </section>
 
-  <section class="dk-check">
+  <section data-view="before" class="dk-check">
     <h2>Check it yourself</h2>
     <p>Every number here comes from the project’s open files. The test contracts carry the same split and the same dates.</p>
     <div class="dk-links"><a href="wiki.html#dukat">The Charter on the dukát</a><a href="https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/public/economy.js">The money model</a><a href="https://github.com/theRaven-cod3X/mgmt--the-kids-3/tree/main/contracts">The contracts</a><a href="https://github.com/theRaven-cod3X/mgmt--the-kids-3/tree/main/tools/dukat-chain">The chain’s program</a><a href="dao.html#treasury">The treasury rehearsal</a></div>

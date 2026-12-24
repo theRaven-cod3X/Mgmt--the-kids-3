@@ -106,25 +106,18 @@
 .station-track .now .station-jump { box-shadow: 0 0 0 3px var(--busy-line); }
 .station-track :is(.earned,.now) span, .station-jump:is(:hover,:focus-visible) span { opacity: 1; filter: none; }
 .station-jump:is(:hover,:focus-visible) { border-color: var(--sea); }
-#view .stations { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; }
+#view .stations { display: block; width: min(100%,46rem); }
 #view .station { padding: clamp(14px,1.8vw,22px); border-radius: 20px; scroll-margin-block: 18px; }
 #view .station:focus { outline: 3px solid var(--sea); outline-offset: 3px; }
 #view .station-challenge, #view .station-pip { line-height: 1.45; }
 #view .station-world { margin-top: .55em; font-weight: 650; color: var(--soft); }
 .station-foot { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: auto; }
 #view .station-here { align-self: center; }
-.station-return {
-  font: inherit; font-weight: 700; font-size: .94rem; display: flex; align-items: center; gap: .45em;
-  min-height: 44px; margin-inline-start: auto; background: transparent; padding: 4px 8px;
-  border: none; border-radius: 12px; color: var(--sea); cursor: pointer;
-}
-.station-return:hover { background: var(--sand); }
-@media (max-width: 1050px) { #view .stations { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+.station-track .station-jump[aria-pressed="true"] { background: var(--pl-here); box-shadow: 0 0 0 3px var(--pl-word); }
+.station-track .station-jump[aria-pressed="true"] span { opacity: 1; filter: none; }
 @media (max-width: 790px) {
-  #view .stations { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .station-track { grid-template-columns: repeat(6,minmax(0,1fr)); width: min(100%,24rem); }
 }
-@media (max-width: 550px) { #view .stations { grid-template-columns: minmax(0,1fr); } }
 @media (max-width: 379px) {
   .station-track { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px 4px; }
 }
@@ -176,4 +169,4 @@
 .view-about .actions .btn { padding: 8px 10px; white-space: normal; min-width: 0; }
 .view-about .privacy-contact a { overflow-wrap: anywhere; text-underline-offset: .17em; }
 
-.slow #view.view-leaderboard .tabs .person, .slow #view .station :is(.station-challenge,.station-pip,.station-world,.station-return) { font-size: 1.1rem; }
+.slow #view.view-leaderboard .tabs .person, .slow #view .station :is(.station-challenge,.station-pip,.station-world) { font-size: 1.1rem; }

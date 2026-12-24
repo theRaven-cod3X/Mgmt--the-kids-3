@@ -67,6 +67,18 @@ export function drawer(summary, body, { open = false, group = '', cls = '' } = {
   node.append(head, inner);
   return node;
 }
+/** The screens that belong together, each with its own address in the game. @param {[string, string][]} screens @param {string} here */
+export function screenRow(screens, here) {
+  const row = part('nav', 'view-row');
+  row.setAttribute('aria-label', t('Discover'));
+  for (const [route, name] of screens) {
+    const link = /** @type {HTMLAnchorElement} */ (part('a', '', name));
+    link.href = '#' + route;
+    if (route === here) link.setAttribute('aria-current', 'page');
+    row.append(link);
+  }
+  return row;
+}
 /** @param {string} id @param {string} kicker @param {string} heading @param {string} [cls] */
 function section(id, kicker, heading, cls = '') {
   const node = part('section', 'pp-section' + (cls ? ' ' + cls : ''));
@@ -88,10 +100,11 @@ function section(id, kicker, heading, cls = '') {
  *   choose: () => void,
  *   hasPlayers: boolean,
  *   larger: boolean,
- * }} o
+ *   screen?: 'film' | 'games',
+ * }} o One screen of two (the film and the steps, or the rules of every game); without it, everything on one page.
  * @returns {{ page: HTMLElement, dispose: () => void }}
  */
-export function practicePage({ calm, tip, tryArea, create, choose, hasPlayers, larger }) {
+export function practicePage({ calm, tip, tryArea, create, choose, hasPlayers, larger, screen }) {
   const page = part('div', 'pp');
   let closeGame = () => {};
   const games = sceneGames(), rules = gameRules();
@@ -107,11 +120,13 @@ export function practicePage({ calm, tip, tryArea, create, choose, hasPlayers, l
   // 1. The film.
   const top = part('header', 'pp-top'), scenery = part('div', 'pl-land');
   scenery.setAttribute('aria-hidden', 'true');
-  top.append(part('p', 'kicker', tryArea ? t('Practice') : t('How to play')), part('h1', '', t('Learn the Game of Life in one minute')), scenery);
+  top.append(part('p', 'kicker', tryArea ? t('Practice') : t('How to play')),
+    part('h1', '', screen === 'games' ? t('Pip’s games') : t('Learn the Game of Life in one minute')), scenery);
+  if (screen) top.append(screenRow([['learn', t('How to play')], ['rules', t('Pip’s games')]], screen === 'games' ? 'rules' : 'learn'));
   const hero = part('div', 'pp-hero');
   const filmHost = part('div', 'pp-film');
   hero.append(filmHost, part('p', 'pp-chip', t('Nothing is saved.')));
-  const stopFilm = mountExplainer(filmHost, { calm, tip });
+  const stopFilm = screen === 'games' ? () => {} : mountExplainer(filmHost, { calm, tip });
 
   // 2. How to play, open.
   const steps = part('ol', 'pp-steps');
@@ -170,8 +185,8 @@ export function practicePage({ calm, tip, tryArea, create, choose, hasPlayers, l
   aligned.append(featured);
 
   // 6. Every game, each with its own How to play.
-  const all = section('games', t('Pip’s games'), t('All of Pip’s games'), 'pp-all');
-  all.append(part('p', 'pp-lead', t('Seven small games. Each takes a minute. Nothing is saved.')));
+  const all = section('games', screen ? '' : t('Pip’s games'), t('All of Pip’s games'), 'pp-all');
+  all.append(part('p', 'pp-lead', screen ? t('Nothing is saved.') : t('Seven small games. Each takes a minute. Nothing is saved.')));
   const list = part('div', 'pp-list');
   for (const game of games) {
     const label = part('span', 'pp-number', t('Game {n}', { n: game.n }));
@@ -199,8 +214,10 @@ export function practicePage({ calm, tip, tryArea, create, choose, hasPlayers, l
   place('#games', '🎮 ' + t('Pip’s games'));
   place(marsPage('family.html', larger), '♥ 2+1 · ' + t('Family'), true);
   place(marsPage('roadmap.html', larger), '🚀 ' + t('See Pip’s journey'), true);
-  all.append(places);
+  if (!screen) all.append(places); // the menu and the games' own screens list the same places
 
-  page.append(top, hero, howTo, trying, real, aligned, all);
+  if (screen === 'film') page.append(top, hero, howTo, real);
+  else if (screen === 'games') page.append(top, all, aligned);
+  else page.append(top, hero, howTo, trying, real, aligned, all);
   return { page, dispose: () => { stopFilm(); closeGame(); } };
 }

@@ -75,7 +75,7 @@ async function check(browser, base, width, height, lang, games) {
   await view.locator('.faces .pick').filter({ hasText: 'SampleDemo' }).click();
   await page.locator('#unlock-pin').fill(pin);
   await view.locator('.sw-board').waitFor();
-  await page.evaluate(games => { location.hash = games ? 'games' : 'wallet'; }, games);
+  await page.evaluate(games => { location.hash = games ? 'places' : 'wallet'; }, games);
   if (games) {
     await choose(view.getByRole('link', { name: await label('Take the quiz'), exact: true }));
     await visible(question);

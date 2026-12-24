@@ -181,7 +181,8 @@ async function run() {
       await openDoor(page);
       await page.locator('html.slow .codes-links').waitFor();
       assert.equal(page.url(), base + '/books.html?slow=1');
-      await page.locator('main a:not(.pip-menu a)[href$="/codes.html?slow=1"]').first().click();
+      await page.locator('.view-row a[href="#print"]').click();
+      await page.locator('#print a[href$="/codes.html?slow=1"]').click();
       await page.waitForURL('**/codes.html?slow=1');
       await openDoor(page);
       await page.locator('html.slow .codes-links').waitFor();
@@ -189,7 +190,7 @@ async function run() {
       assert.equal(await page.locator('.codes-links').getByRole('link', { name: 'Roadmap', exact: true }).getAttribute('href'),
         'https://crypto.gameoflife.digital/roadmap.html');
       await page.goBack();
-      await page.waitForURL('**/books.html?slow=1');
+      await page.waitForURL('**/books.html?slow=1#print');
       await openDoor(page); // leaving a page closes its door again
       await page.locator('html.slow .codes-links').waitFor();
       await page.locator('.pip-menu-open').click();

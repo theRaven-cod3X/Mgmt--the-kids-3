@@ -225,10 +225,10 @@ const youtube = (href) => {
 // (listening-gate.js); nothing is embedded, played or remembered.
 const listening = () => {
   for (const shelf of SHELVES) for (const a of shelf.artists) if (!LISTENING[a.key]) throw new Error(`no listening links for ${a.key}`);
-  const shelves = SHELVES.map((shelf) => `      <h3>${esc(shelf.genre)}</h3>
+  const shelves = SHELVES.map((shelf) => `      <details class="p-shelf"><summary>${esc(shelf.genre)}<small>${shelf.artists.length} artists</small></summary>
       <ul class="p-listen">
 ${shelf.artists.map((a) => { const l = LISTENING[a.key]; return `        <li><b>${esc(a.name)}</b> <a href="${youtube(l.channel)}" rel="noreferrer noopener">Official channel</a>${l.songs.map((song) => ` · <a href="${youtube(song.url)}" rel="noreferrer noopener">${esc(song.title)}</a>`).join('')}</li>`; }).join('\n')}
-      </ul>`).join('\n');
+      </ul></details>`).join('\n');
   return `
   <section class="p-box" id="listening" aria-labelledby="listening-title">
     <h2 id="listening-title">The maker’s shelves: official listening</h2>

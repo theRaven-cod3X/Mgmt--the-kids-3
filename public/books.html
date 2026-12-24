@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="age-door.css">
 <noscript><link rel="stylesheet" href="age-door-open.css"></noscript>
 <script type="module" src="age-door.js"></script>
+<link rel="stylesheet" href="page-views.css">
 </head>
 <body class="codes-body" data-place="books" data-page="game-books">
 <section class="age-door" id="age-door" aria-labelledby="age-door-title">
@@ -81,9 +82,9 @@
       <p><strong>Book NFTs are optional and for adults only.</strong> Minting makes your MetaMask address and book choice permanently public. Anyone with an identical book file can match it to its published fingerprint.</p>
     </noscript>
   </header>
-  <div id="book-counter"></div>
+  <div id="book-counter" data-view="book-counter"></div>
   <div id="book-list" tabindex="-1"></div>
-  <section class="card">
+  <section class="card" id="print" data-view="print">
     <h2>Print qualities</h2>
     <ul id="level-list"></ul>
     <p class="soft" id="signed-line"></p>

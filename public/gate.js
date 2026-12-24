@@ -79,7 +79,7 @@ export function adultVisit(button, open, close) {
 // Only the two setup questions and exits that discard the active player are safe until then.
 /** @param {string} route @param {import('./store.js').Player | null} player */
 export function setupRoute(route, player) {
-  if (!player || player.pin || ['home', 'who', 'pip', 'practice', 'learn', 'new', 'human'].includes(route)) return route;
+  if (!player || player.pin || ['home', 'who', 'pip', 'practice', 'learn', 'rules', 'new', 'human'].includes(route)) return route;
   return player.humanCheck ? 'pin' : 'human';
 }
 
