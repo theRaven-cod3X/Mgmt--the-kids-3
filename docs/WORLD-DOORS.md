@@ -107,7 +107,29 @@ const { result, fee } = await sign(me, { do: 'trip' }, () => showWaiting());
 
 `dukat-wallet` writes the transaction and a sentence for it, and Keplr shows both before anybody signs. A client never writes one itself.
 
-In Godot, `JavaScriptBridge` reaches a small script file next to the build that imports `/sign.js`. That part has not been tried yet.
+In Godot, `JavaScriptBridge.get_interface` reaches a small script file next to the build that imports `/sign.js`. `JavaScriptBridge.eval` does not work here, because the page refuses it.
+
+## The frame made with Godot
+
+[`apps/dukat/godot/world`](../apps/dukat/godot/world) is a client for these doors, made with Godot 4.8 in GDScript. It has the map from the whole world down to 32 squares, a full trip with its fights, puzzles and camp, and can attack a rival's camp, and hands the trip in through Keplr. Harvests, buildings, drilling hoplites and gifts are in `realm.html`, one button away.
+
+```sh
+GODOT=path/to/godot apps/dukat/godot/world/export.sh build    # needs Godot 4.8 and its web export templates
+dukat-wallet page --game build
+```
+
+| File | What it does |
+| --- | --- |
+| `parts/game.gd` | What the player sees and presses, and the tick |
+| `parts/view.gd`, `ground.gdshader` | Draws the world |
+| `parts/puzzle.gd` | The board of an animal |
+| `parts/doors.gd`, `shell/shell.js` | The questions, Keplr, and words for a screen reader |
+| `parts/art.gd`, `sounds.gd`, `say.gd` | Small pictures, sounds and words |
+
+- **No threads.** They need headers that `dukat-wallet` does not send.
+- **Ask through the browser.** Godot's own `HTTPRequest` takes several frames for one answer, too slow for seven ticks a second. So `shell.js` asks.
+- In the Godot editor there is no Keplr. Run the scene with an address after `--` to look and to walk. Signing needs the browser.
+- The browser's console shows one refused picture at the start. It is the engine's own icon and changes nothing.
 
 ## Everybody can play it
 

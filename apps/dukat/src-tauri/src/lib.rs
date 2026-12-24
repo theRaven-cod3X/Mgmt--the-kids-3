@@ -79,8 +79,14 @@ async fn addresses(node: State<'_, Node>) -> Result<Vec<String>, String> {
 
 /// Opens the big world in the person's own browser, where Keplr is. The window itself goes nowhere.
 #[tauri::command]
-async fn world_open(page: State<'_, Page>) -> Result<(), String> {
-    page.world().await
+async fn world_open(page: State<'_, Page>, drawn: bool) -> Result<(), String> {
+    page.world(drawn).await
+}
+
+/// Whether this package brings the world drawn with Godot.
+#[tauri::command]
+fn world_drawn(page: State<'_, Page>) -> bool {
+    page.is_drawn()
 }
 
 /// The folder for downloads. The files the window can save go there and nowhere else.
@@ -159,7 +165,7 @@ pub fn run() {
             let home = app.path().home_dir()?;
             let downloads = app.path().download_dir().unwrap_or_else(|_| home.clone());
             app.manage(Wallet::new(parts.join(parts::WALLET)));
-            app.manage(Page::new(parts.join(parts::WALLET)));
+            app.manage(Page::new(parts.join(parts::WALLET), parts.join("world")));
             app.manage(Downloads(downloads.clone()));
             app.manage(Node::new(parts.join(parts::SCRIPT), home, downloads));
             Ok(())
@@ -182,6 +188,7 @@ pub fn run() {
             node_made,
             addresses,
             world_open,
+            world_drawn,
             life_step,
             life_save,
             life_open,
