@@ -204,7 +204,7 @@
 		<summary>More</summary>
 		<ul class="list">
 			<li class="block row"><div><h3>Change the signing key</h3><p class="quiet">If somebody else may have seen it. Your wallet, your stake and your licence stay.</p></div><button disabled={busy || !seat || seat.account !== me.address || swap} onclick={() => (open = 'key')}>Change it</button></li>
-			<li class="block row"><div><h3>Begin again with this version</h3><p class="quiet">{node.newer ? 'This app brings a newer program. It needs a new chain, which takes the worlds, the licences and the members along.' : 'You have the newest version already.'}</p></div><button disabled={busy || !node.newer} onclick={() => (open = 'renew')}>Begin again</button></li>
+			<li class="block row"><div><h3>Begin again with this version</h3><p class="quiet">{node.newer ? 'This app brings a newer program. It needs a new chain, which takes the worlds, the licences and the members along.' : 'Your chain began with the same program that this app brings.'}</p></div><button disabled={busy || !node.newer} onclick={() => (open = 'renew')}>Begin again</button></li>
 			<li class="block row"><div><h3>Put this chain away</h3><p class="quiet">To begin or join another. Nothing is deleted, but its key never signs again.</p></div><button disabled={busy} onclick={() => { sure = false; open = 'aside'; }}>Put it away</button></li>
 			<li class="block row"><div><h3>Take the node off this computer</h3><p class="quiet">The service and its program go. The chain, its key and the backups stay in their folder.</p></div><button disabled={busy} onclick={() => (open = 'remove')}>Take it off</button></li>
 		</ul>
@@ -248,6 +248,7 @@
 {:else if open === 'renew'}
 	<Form title="Begin again?" go="Begin again" danger act={async () => { close(); await run('Beginning again. The old chain is read and put away.', 'The new chain runs.', { do: 'renew' }, { do: 'start' }); }} onclose={close}>
 		<p>Worlds, licences and members come along. Balances and stakes begin anew, and the old chain’s key never signs again. If anything fails, the old chain comes back.</p>
+		{#if play.game?.mail}<p class="note">What worlds have earned, their deposits and the fees that wait stay behind. Collect and pause first, in Worlds.</p>{/if}
 		{#if node?.shared}<p class="note">Other computers have this chain too. Each of them needs a new invitation afterwards.</p>{/if}
 	</Form>
 {:else if open === 'key'}

@@ -15,4 +15,10 @@ export const PATTERNS: Pattern[] = [
 ];
 
 /** The same pattern, a quarter turn to the right. */
-export const turned = (rows: string[]) => Array.from(rows[0], (_, x) => rows.map((r) => r[x]).reverse().join(''));
+export const turned = (rows: readonly string[]) => Array.from(rows[0], (_, x) => rows.map((r) => r[x]).reverse().join(''));
+
+/** The squares a pattern covers when its middle is here. The board has no edges. */
+export function covered(rows: readonly string[], x: number, y: number, n: number) {
+	const [left, top] = [x - (rows[0].length >> 1), y - (rows.length >> 1)];
+	return rows.flatMap((r, dy) => Array.from(r).flatMap((c, dx) => (c === '#' ? [((top + dy + n) % n) * n + ((left + dx + n) % n)] : [])));
+}

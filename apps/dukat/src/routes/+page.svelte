@@ -3,7 +3,7 @@
 	import { app } from '#lib/app.svelte.ts';
 	import type { Happened } from '#lib/types.ts';
 	import { play } from '#lib/play.svelte.ts';
-	import { count, day, nice, nothing } from '#lib/words.ts';
+	import { count, day, groupOf, nice, nothing, plural, rode } from '#lib/words.ts';
 	import Copy from '#lib/ui/Copy.svelte';
 	import Form from '#lib/ui/Form.svelte';
 	import NewWallet from '#lib/ui/NewWallet.svelte';
@@ -38,9 +38,18 @@
 		);
 	});
 
+	// What the worlds of this wallet have earned changes with the blocks.
+	const block = $derived(look?.height);
+	$effect(() => {
+		if (block) void play.readGame();
+	});
+	const earned = $derived(play.game?.worlds.filter((w) => w.carries && !nothing(w.carries.earned)) ?? []);
+	const mail = $derived(play.game?.mail);
+	const group = $derived(mail && Number(amount.replace(',', '.')) > 0 ? groupOf(mail, Number(amount.replace(',', '.'))) : null);
+
 	async function send() {
 		close();
-		await app.sign({ do: 'send', to, amount }, 'Sent');
+		await app.sign({ do: 'send', to, amount }, 'Sent', (l) => l.rides?.map((r) => rode(r) + '.').join(' '));
 		to = amount = '';
 	}
 	async function forget() {
@@ -82,10 +91,13 @@
 			</div>
 		</div>
 		{#if nothing(look.balance)}<p class="note" style="margin-top:14px">This wallet is empty. Somebody with test coins has to send you some, to the address above.</p>{/if}
-		{#if rewards.length || look.leaving?.length}
+		{#if rewards.length || earned.length || look.leaving?.length}
 			<ul class="list" style="margin-top:14px">
 				{#each rewards as v (v.operator)}
 					<li class="block row"><div><p><b>{nice(v.rewards)} DUKT</b> in rewards wait at {v.name}.</p></div><button class="go" onclick={() => app.sign({ do: 'collect', validator: v.operator }, 'Collected')}>Collect</button></li>
+				{/each}
+				{#each earned as w (w.id)}
+					<li class="block row"><div><p><b>{nice(w.carries?.earned)} DUKT</b> earned by world {w.id.slice(0, 6)}, for {plural(w.carries?.carried ?? 0, 'payment', 'payments')} it carried.</p></div><button class="go" onclick={() => app.sign({ do: 'collect_world', world: w.id }, 'Collected')}>Collect</button></li>
 				{/each}
 				{#each look.leaving ?? [] as l, i (i)}<li class="quiet">{nice(l.amount)} DUKT come back to you on {day(l.until)}.</li>{/each}
 			</ul>
@@ -97,7 +109,7 @@
 			{:else if !past.length}<p class="quiet">Nothing yet.</p>
 			{:else}
 				<div>{#each past as x (x.hash)}
-					<div class="happened"><div>{#each x.does as d, i (i)}<p>{d}</p>{/each}{#if x.failed}<p class="wrong">The chain refused it.</p>{/if}</div><span class="quiet small">Block {count(x.height)}</span></div>
+					<div class="happened"><div>{#each x.does as d, i (i)}<p>{d}</p>{/each}{#each x.rides ?? [] as r, i (i)}<p class="quiet small">{rode(r)}.</p>{/each}{#if x.failed}<p class="wrong">The chain refused it.</p>{/if}</div><span class="quiet small">Block {count(x.height)}</span></div>
 				{/each}</div>
 			{/if}
 		</section>
@@ -133,6 +145,7 @@
 		<!-- svelte-ignore a11y_autofocus -->
 		<label>To<small>An address that starts with dukat1 or cosmos1</small><input bind:value={to} required autofocus autocomplete="off" spellcheck="false" autocapitalize="none" /></label>
 		<label>How many DUKT<small>You have {nice(look?.balance)}</small><input bind:value={amount} required inputmode="decimal" autocomplete="off" /></label>
+		{#if group}<p class="quiet small" role="status">It travels in a world of at least {group.side} × {group.side} squares. {nice(group.fee)} DUKT of the fee you see next are for that.</p>{/if}
 	</Form>
 {/if}
 {#if open === 'receive' && app.me}

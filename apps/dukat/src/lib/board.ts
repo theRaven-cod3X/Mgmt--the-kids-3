@@ -1,63 +1,137 @@
-// Drawing a board on a canvas, and the life of a world as a row of pictures.
+// Drawing a board on a canvas, and the life of a world: every picture of it, any generation between two pictures, and
+// who held which square. It shows the same as the wallet's game page (tools/dukat-chain/cmd/dukat-wallet/page/game.js).
+import { field, PIP_CELL } from './rules.ts';
 import type { Film } from './types.ts';
 import { count, square } from './words.ts';
 
 export const bytes = (text: string) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
-export const alive = (cells: Uint8Array, i: number) => (cells[i >> 3] >> (i & 7)) & 1;
+const alive = (cells: Uint8Array, i: number) => (cells[i >> 3] >> (i & 7)) & 1;
 
-/** "at" says which colour a cell has, or 0. The board can fill a part of the canvas, from its corner. */
-export function paint(canvas: HTMLCanvasElement, n: number, at: (i: number) => number, part = 1) {
+/** "at" says which colour a cell has, or 0, and "strong" how strong it is, from 0 to 1. The board can fill a part of the canvas, from its corner. */
+export function paint(canvas: HTMLCanvasElement, n: number, at: (i: number) => number, part = 1, strong?: (i: number) => number) {
 	const style = getComputedStyle(document.documentElement);
-	const colours = [1, 2, 3, 4, 5].map((c) => style.getPropertyValue('--c' + c));
+	const colours = [1, 2, 3, 4, 5].map((c) => parseInt(style.getPropertyValue('--c' + c).trim().slice(1), 16));
 	const ctx = canvas.getContext('2d');
-	if (!ctx) return;
-	const size = (canvas.width * part) / n;
-	ctx.clearRect(0, 0, canvas.width, canvas.height);
+	const small = new OffscreenCanvas(n, n); // one dot a cell, before it is drawn large
+	const dots = small.getContext('2d');
+	if (!ctx || !dots) return;
+	const image = dots.createImageData(n, n);
 	for (let i = 0; i < n * n; i++) {
 		const c = at(i);
 		if (!c) continue;
-		ctx.fillStyle = colours[c - 1];
-		ctx.fillRect((i % n) * size, Math.floor(i / n) * size, size, size);
+		const colour = colours[c - 1];
+		image.data.set([colour >> 16, (colour >> 8) & 255, colour & 255, strong ? strong(i) * 255 : 255], i * 4);
 	}
+	dots.putImageData(image, 0, 0);
+	const size = canvas.width * part;
+	ctx.imageSmoothingEnabled = n > canvas.width; // a wide board on a small picture fades, and loses nothing
+	ctx.clearRect(0, 0, canvas.width, canvas.height);
+	ctx.drawImage(small, 0, 0, size, size);
 }
 
 /** So often a world gets wider. Every later round stays on that board. */
 export const WIDER = 4;
+/** The colour of squares that other solvers drew. 1 to 3 are the player's to choose from. */
+export const SOLVERS = 5;
 
-export type Moment = { draw: (canvas: HTMLCanvasElement) => void; words: string; stay: number };
+/** One board of a world's life, with the generations there are pictures of. */
+export type Stage = { side: number; generations: number[]; round: number; own: boolean; picture: (k: number) => Uint8Array };
+export type Place = { stage: number; generation: number };
+/** What the replay shows, one after the other. Between two boards the old one moves into a corner of the new. */
+export type Moment = Place & { stay: number; part?: number };
 
-/** One part of a world's life, as on the wallet's game page: the game it began with and every wider board, or one later round. */
-export function life(world: Film, part = 0): Moment[] {
-	const all: Moment[] = [];
-	const last = world.boards.length - 1;
-	if (!part) world.boards.forEach((board, t) =>
-		all.push({ draw: (c) => paint(c, 32, (i) => Number(board[i])), stay: t === last ? 1200 : 220, words: `${square(32)} board · generation ${t} of ${last}` })
-	);
-	const player = Number([...world.boards[0]].find((d) => d >= '1' && d <= '3') ?? 3);
-	let before = (c: HTMLCanvasElement, part?: number) => paint(c, 32, (i) => Number(world.boards[last][i]), part);
-	for (const { number, side, generations, boards, pip, solvers, own } of world.grown ?? []) {
-		// Whose a square is: 1 to 3 the player, 4 Pip, 5 other solvers. Each picture is worked out when it is shown.
-		const at = (k: number) => {
+export const colourOf = (world: Film) => world.match?.color || Number([...world.boards[0]].find((d) => d >= '1' && d <= '3') ?? 3);
+
+/** The boards in one part of a world's life. The first part is the game it began with and every wider board. After that each round is a part. */
+export function stagesOf(world: Film, part = 0): Stage[] {
+	const first = world.boards.map((b) => Uint8Array.from(b, Number));
+	const player = colourOf(world);
+	const grown = (world.grown ?? []).map(({ number, side, generations, boards, pip, solvers, own }): Stage => ({
+		side,
+		generations,
+		own,
+		round: (number ?? 0) - WIDER + 1,
+		picture: (k) => {
 			const [all, his, theirs] = [boards[k], pip[k], solvers[k]].map(bytes);
-			return (i: number) => (!alive(all, i) ? 0 : alive(his, i) ? 4 : alive(theirs, i) ? 5 : player);
-		};
-		const end = generations[generations.length - 1];
-		const shrink = before;
-		// The world so far moves into a corner of the new board.
-		if (!part) for (let step = 1; step <= 10; step++) all.push({ draw: (c) => shrink(c, 1 - step / 20), stay: 60, words: `The board grows to ${square(side)}.` });
-		all.push({
-			draw: (c) => paint(c, side, at(0)),
-			stay: 2500,
-			words: `${part ? `Round ${count(number - WIDER + 1)} begins on the ${square(side)} board` : `The board grows to ${square(side)}`}. Pip drew ${part ? 'the left half of the new squares' : 'the small drawing'}, ${own ? 'the player the rest.' : 'the solver the rest, in pink.'}`
-		});
-		generations.forEach((t, k) =>
-			all.push({
-				draw: (c) => paint(c, side, at(k)),
-				stay: k === boards.length - 1 ? 1200 : 50,
-				words: `${square(side)} board · ${part ? `round ${count(number - WIDER + 1)} · ` : ''}generation ${count(t)} of ${count(end)}`
-			})
-		);
-		before = (c, part) => paint(c, side, at(boards.length - 1), part);
+			return Uint8Array.from({ length: side * side }, (_, i) => (!alive(all, i) ? 0 : alive(his, i) ? PIP_CELL : alive(theirs, i) ? SOLVERS : player));
+		}
+	}));
+	return part ? grown : [{ side: 32, generations: first.map((_, t) => t), round: 0, own: true, picture: (k) => first[k] }, ...grown];
+}
+
+export function replay(stages: Stage[]): Moment[] {
+	return stages.flatMap(({ side, generations }, stage) => {
+		const all: Moment[] = generations.map((generation, k) => ({ stage, generation, stay: k === generations.length - 1 ? 1200 : side > 32 ? (k ? 50 : 2500) : 220 }));
+		if (stage < stages.length - 1) for (let i = 1; i <= 10; i++) all.push({ stage, generation: generations[generations.length - 1], part: 1 - i / 20, stay: 60 });
+		return all;
+	});
+}
+
+/** Walks through the boards of a world, one generation at a time where somebody wants to. */
+export class Walk {
+	stages: Stage[];
+	#color: number;
+	#last: (Place & { cells: Uint8Array }) | null = null;
+	#held: { stage: number; k: number; times: Uint16Array } | null = null;
+	constructor(stages: Stage[], color: number) {
+		this.stages = stages;
+		this.#color = color;
 	}
-	return all;
+
+	last = (stage: number) => this.stages[stage].generations.at(-1) ?? 0;
+	/** The picture at this generation, or the one before it. */
+	picture = ({ stage, generation }: Place) => this.stages[stage].generations.findLastIndex((t) => t <= generation);
+
+	/** The board at any generation: the picture before it, and the steps from there. */
+	at(place: Place) {
+		const { stage, generation } = place;
+		const { generations, picture } = this.stages[stage];
+		const k = this.picture(place);
+		if (this.#last?.stage !== stage || this.#last.generation > generation || this.#last.generation < generations[k]) this.#last = { stage, generation: generations[k], cells: picture(k) };
+		const more = generation - this.#last.generation;
+		if (more) {
+			const run = field(this.#last.cells, this.#color);
+			run.run(more);
+			this.#last = { stage, generation, cells: run.board() };
+		}
+		return this.#last.cells;
+	}
+
+	/** Who held each square longest since this board began, and for how much of the time it was alive. */
+	heat(place: Place) {
+		const { side, picture } = this.stages[place.stage];
+		const [k, n] = [this.picture(place), side * side];
+		let held = this.#held;
+		if (held?.stage !== place.stage || held.k > k) held = this.#held = { stage: place.stage, k: -1, times: new Uint16Array(n * 6) };
+		const { times } = held;
+		while (held.k < k) picture(++held.k).forEach((c, i) => c && times[i * 6 + c]++);
+		const [who, strong] = [new Uint8Array(n), new Float32Array(n)];
+		for (let i = 0; i < n; i++) {
+			let [most, all] = [0, 0];
+			for (let c = 1; c <= 5; c++) {
+				const t = times[i * 6 + c];
+				all += t;
+				if (t > most) [most, who[i]] = [t, c];
+			}
+			strong[i] = 0.15 + 0.85 * Math.sqrt(all / (k + 1));
+		}
+		return { who, strong };
+	}
+
+	/** Where the walk is after one step. It crosses from one board to the next. */
+	onward({ stage, generation }: Place, step: 1 | -1): Place | null {
+		generation += step;
+		if (generation < 0) return stage ? { stage: stage - 1, generation: this.last(stage - 1) } : null;
+		if (generation > this.last(stage)) return stage < this.stages.length - 1 ? { stage: stage + 1, generation: 0 } : null;
+		return { stage, generation };
+	}
+
+	words({ stage, generation }: Place, growing = false) {
+		const { side, round, own } = this.stages[stage];
+		const later = round > 1;
+		if (growing) return `The board grows to ${square(side * 2)}.`;
+		if (side > 32 && !generation)
+			return `${later ? `Round ${count(round)} begins on the ${square(side)} board` : `The board grows to ${square(side)}`}. Pip drew ${later ? 'the left half of the new squares' : 'the small drawing'}, ${own ? 'the player the rest.' : 'the solver the rest, in pink.'}`;
+		return `${square(side)} board · ${later ? `round ${count(round)} · ` : ''}generation ${count(generation)} of ${count(this.last(stage))}`;
+	}
 }

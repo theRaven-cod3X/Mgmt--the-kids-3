@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	abci "github.com/cometbft/cometbft/abci/types"
 	"github.com/stretchr/testify/require"
 
 	"cosmossdk.io/math"
@@ -148,6 +149,14 @@ func TestOnlyTheDraftOnTheScreenIsSigned(t *testing.T) {
 	require.Nil(t, d.draft, "a wrong number throws the draft away")
 	_, err = d.send(context.Background(), offline(), 4)
 	require.ErrorContains(t, err, "not what you looked at last")
+}
+
+func TestHowAPaymentTravelled(t *testing.T) {
+	paid := func(world, how string) abci.Event {
+		return abci.Event{Type: "payment_carried", Attributes: []abci.EventAttribute{{Key: "world", Value: world}, {Key: "how", Value: how}, {Key: "fee", Value: "100"}}}
+	}
+	require.Equal(t, []ride{{"abab", "waits"}, {"", "common"}}, ridesOf([]abci.Event{{Type: "transfer"}, paid("abab", "waits"), paid("", "common")}))
+	require.Nil(t, ridesOf(nil), "a chain from before payments travelled in worlds")
 }
 
 func TestValidatorIntents(t *testing.T) {

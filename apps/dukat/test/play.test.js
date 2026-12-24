@@ -4,12 +4,13 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { alive, dice, place, step } from '../src/lib/tiny.ts';
 import { DUEL, pip, PUZZLES, today } from '../src/lib/puzzles.ts';
-import { CHAPTERS, hearts, isDone, levelOf, LEVELS, news, QUESTS, STAR_XP, xpOf } from '../src/lib/quests.ts';
+import { CHAPTERS, hearts, isDone, levelOf, LEVELS, news, offered, QUESTS, STAR_XP, xpOf } from '../src/lib/quests.ts';
 import { EXAM } from '../src/lib/exam.ts';
 import { ICONS } from '../src/lib/icons.ts';
-import { PATTERNS } from '../src/lib/patterns.ts';
+import { replay, stagesOf, Walk } from '../src/lib/board.ts';
+import { covered, PATTERNS, turned } from '../src/lib/patterns.ts';
 
-const nobody = { wallet: false, coins: false, staked: false, member: false, voted: false, answered: false, proposed: false, worlds: 0, side: 0, wins: 0, node: false, signs: false, height: 0, clean: false, company: 0, hearts: 0, stars: 0, allStars: PUZZLES.length * 3, counts: {} };
+const nobody = { wallet: false, coins: false, staked: false, member: false, voted: false, answered: false, proposed: false, worlds: 0, side: 0, round: 0, mail: false, carried: 0, wins: 0, node: false, signs: false, height: 0, clean: false, company: 0, hearts: 0, stars: 0, allStars: PUZZLES.length * 3, counts: {} };
 const all = Object.fromEntries(QUESTS.map((q) => [q.id, 1]));
 
 /** Runs a board as src/lib/life.svelte.ts does, until it repeats or the puzzle's time is over. */
@@ -106,18 +107,24 @@ test('no quest pays for a way to vote, for an amount or for a dangerous button',
 test('every level can be reached by one person with one computer', () => {
 	assert.ok(LEVELS.every((l, i) => !i || l.from > LEVELS[i - 1].from));
 	assert.deepEqual([0, 29, 30, 5000].map(levelOf), [0, 0, 1, LEVELS.length - 1]);
-	const others = ['company', 'four', 'answer', 'solve']; // these need more people, or luck
+	const others = ['company', 'four', 'answer', 'solve', 'widest', 'forever', 'carried', 'earned', 'round']; // these need more people, a newer chain, or luck
 	const alone = Object.fromEntries(Object.entries(all).filter(([id]) => !others.includes(id)));
 	assert.ok(xpOf(alone, PUZZLES.length * 3) >= LEVELS.at(-1).from);
 });
 
 test('the creatures come round again in as many steps as their film has', () => {
-	for (const l of LEVELS.slice(0, -1)) {
+	for (const l of LEVELS.filter((l) => l.name !== 'Glider gun')) {
 		const start = place(l.rows, l.side);
 		let cells = start;
 		for (let i = 0; i < l.every; i++) cells = step(cells, l.side);
 		assert.deepEqual(cells, start, l.name);
 	}
+});
+
+test('an older chain is not asked for what it cannot do', () => {
+	const newer = QUESTS.filter((q) => !offered(q, nobody)).map((q) => q.id);
+	assert.deepEqual(newer, ['widest', 'forever', 'carried', 'earned', 'round']);
+	assert.ok(QUESTS.every((q) => offered(q, { ...nobody, mail: true })));
 });
 
 test('hearts say what a validator needs', () => {
@@ -139,4 +146,40 @@ test('the exam has five questions with one right answer each', () => {
 
 test('every icon is a whole picture', () => {
 	for (const [name, rows] of Object.entries(ICONS)) assert.ok(rows.length === 9 && rows.every((r) => /^[.#]{11}$/.test(r)), name);
+});
+
+test('a pattern can be turned and goes on across the edges', () => {
+	assert.deepEqual(turned(['#..', '##.']), ['##', '#.', '..']);
+	assert.deepEqual(covered(['##', '##'], 0, 0, 8).sort((a, b) => a - b), [0, 7, 56, 63]);
+});
+
+test('a world can be walked one generation at a time, and its heat adds up', () => {
+	const glider = place(pattern('Glider'), 32);
+	const boards = [glider];
+	for (let i = 0; i < 4; i++) boards.push(step(boards[i], 32));
+	const pack = (cells) => {
+		const out = new Uint8Array(cells.length / 8);
+		cells.forEach((c, i) => c && (out[i >> 3] |= 1 << (i & 7)));
+		return Buffer.from(out).toString('base64');
+	};
+	// Pictures of generation 0 and 8 only: what lies between is worked out.
+	const big = place(pattern('R-pentomino'), 64);
+	let end = big;
+	for (let i = 0; i < 8; i++) end = step(end, 64);
+	const none = pack(new Uint8Array(4096));
+	const world = { boards: boards.map((b) => b.join('')), match: { color: 2 }, grown: [{ number: 1, side: 64, generations: [0, 8], boards: [pack(big), pack(end)], pip: [none, none], solvers: [pack(big), pack(end)], own: false }] };
+	const walk = new Walk(stagesOf(world), 2);
+	assert.equal(replay(walk.stages).length, 5 + 10 + 2);
+	assert.deepEqual(walk.at({ stage: 1, generation: 8 }), Uint8Array.from(end, (c) => c * 5));
+	let cells = big;
+	for (let g = 1; g < 8; g++) {
+		cells = step(cells, 64);
+		assert.deepEqual(walk.at({ stage: 1, generation: g }), Uint8Array.from(cells, (c) => c * 5), 'generation ' + g);
+	}
+	const { who, strong } = walk.heat({ stage: 0, generation: 4 });
+	assert.equal(alive(who.map((c) => (c ? 1 : 0))), new Set(boards.flatMap((b) => [...b.keys()].filter((i) => b[i]))).size);
+	assert.ok(Math.max(...strong) <= 1);
+	assert.deepEqual(walk.onward({ stage: 0, generation: 4 }, 1), { stage: 1, generation: 0 });
+	assert.deepEqual(walk.onward({ stage: 1, generation: 0 }, -1), { stage: 0, generation: 4 });
+	assert.equal(walk.onward({ stage: 1, generation: 8 }, 1), null);
 });

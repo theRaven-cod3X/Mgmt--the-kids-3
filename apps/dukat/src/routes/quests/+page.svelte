@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { play } from '#lib/play.svelte.ts';
-	import { CHAPTERS, isDone, LEVELS, QUESTS, STAR_XP } from '#lib/quests.ts';
+	import { CHAPTERS, isDone, LEVELS, offered, QUESTS, STAR_XP } from '#lib/quests.ts';
 	import { count, plural } from '#lib/words.ts';
 	import Creature from '#lib/ui/Creature.svelte';
 	import Next from '#lib/ui/Next.svelte';
@@ -52,10 +52,10 @@
 				{const [now, all] = $derived(q.far(f))}
 				<li class={['block', is && 'done']}>
 					<span class="medal" aria-hidden="true"><Pixels icon="star" size={24} /></span>
-					<div><h3>{q.name}</h3><p class="quiet">{q.how}</p>
+					<div><h3>{q.name}</h3><p class="quiet">{q.how}</p>{#if !is && !offered(q, f)}<p class="quiet small">Your chain began before worlds could do this.</p>{/if}
 						{#if !is && all > 1 && !isDone(q, f)}<div class="bar thin"><i style:--w="{(100 * Math.min(now, all)) / all}%"></i></div><p class="quiet small">{count(Math.min(now, all))} of {count(all)}</p>{/if}
 					</div>
-					{#if is}<span class="xp">Done<span class="hush">, </span><small>{q.xp} XP</small></span>{:else}<a class="xp" href={q.at} aria-label="Go to {q.name}">Go<small>{q.xp} XP</small></a>{/if}
+					{#if is}<span class="xp">Done<span class="hush">, </span><small>{q.xp} XP</small></span>{:else if offered(q, f)}<a class="xp" href={q.at} aria-label="Go to {q.name}">Go<small>{q.xp} XP</small></a>{:else}<span class="xp"><small>{q.xp} XP</small></span>{/if}
 				</li>
 			{/each}
 		</ul>

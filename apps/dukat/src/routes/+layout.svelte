@@ -49,7 +49,7 @@
 
 	// ---------- the quests ----------
 	/** What a transaction is counted as. Most quests look at the chain itself instead. */
-	const COUNTED: Record<string, string> = { send: 'send', collect: 'collect', vote: 'vote', propose: 'propose', answer: 'answer' };
+	const COUNTED: Record<string, string> = { send: 'send', collect: 'collect', vote: 'vote', propose: 'propose', answer: 'answer', collect_world: 'earned' };
 	app.landed = (intent, landed) => {
 		if (COUNTED[intent.do]) play.did(COUNTED[intent.do]);
 		if (intent.do === 'solve_world' && landed.accepted) play.did('solve');
@@ -75,7 +75,8 @@
 	function keys(e: KeyboardEvent) {
 		if (!e.ctrlKey || e.altKey || e.shiftKey || !/^[0-9]$/.test(e.key) || document.querySelector('dialog[open]')) return;
 		e.preventDefault();
-		void goto(e.key === '0' ? '/quests' : rooms[Number(e.key) - 1].at);
+		const at = e.key === '0' ? '/quests' : rooms[Number(e.key) - 1]?.at;
+		if (at) void goto(at);
 	}
 	const here = (at: string) => (page.url.pathname === at ? 'page' : undefined);
 	const beat = $derived(
@@ -103,7 +104,7 @@
 			{#each groups as g, i (i)}
 				{#if i}<hr />{/if}
 				{#each g as r (r.at)}
-					<a href={r.at} aria-current={here(r.at)} title="Ctrl+{rooms.indexOf(r) + 1}"><Pixels icon={r.icon} />{r.name}{#if r.n}<b aria-label="{r.n} waiting for you">{r.n}</b>{/if}</a>
+					<a href={r.at} aria-current={here(r.at)} title={rooms.indexOf(r) < 9 ? `Ctrl+${rooms.indexOf(r) + 1}` : undefined}><Pixels icon={r.icon} />{r.name}{#if r.n}<b aria-label="{r.n} waiting for you">{r.n}</b>{/if}</a>
 				{/each}
 			{/each}
 		</nav>
