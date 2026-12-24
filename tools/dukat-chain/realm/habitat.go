@@ -25,6 +25,8 @@ const (
 	Wanderer
 	// Hoplite is no habitat. It defends an owned camp (raid.go).
 	Hoplite
+	// Monster is no habitat either. It lives in a lair (lair.go).
+	Monster
 )
 
 // Habitat is one shape that lasts, and the square in its middle, counted within its land.

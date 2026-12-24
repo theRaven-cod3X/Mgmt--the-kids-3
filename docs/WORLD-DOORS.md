@@ -59,7 +59,7 @@ The map never changes for the same `x`, `y`, `step` and `tide` of one `seed`, so
 | 4 | Forest | | | |
 | 5 | Swamp | | | |
 | 6 | Rock | | | |
-| 7 | Snow | | | |
+| 7 | Snow | | 4 | A great monster, only among a trip's `enemies` |
 
 ### What the world tells
 
@@ -68,6 +68,7 @@ The map never changes for the same `x`, `y`, `step` and `tide` of one `seed`, so
 - `lands`: `number`, `x` and `y` of the camp, `mine`, `asleep`, and the defence: `defenders` in all, of them `hoplites` drilled and `helpers` from neighbours, and `formation`. `peace` is for how many seconds nobody can attack, `held` for how many a rival has the harvest, and `prize` says that this rival is the player. Then they have `daily` and `waiting` too. Own ones also have `rests` (seconds until the defence can be changed again), `wet` (no trip can begin there), `buildings` (five sizes, 0 to 3), `costs` of each next size (`null` at size 3), `daily`, `waiting`, `full`, and `sleeps`, the seconds until the sea comes.
 - `animals` of the player: `id`, `species`, `land`, `trips`, `beaten`, `farthest`.
 - `formations` with `name` and `does`, `hopliteCost`, `mostHoplites`, `watch` (hoplites every camp has), and `holds`, the seconds for which the player has a rival's harvest and attacks nobody.
+- `patrons` with `god` and `gift`, and `patron`, the player's, from 1, or 0. `beasts` with `name`, `does`, `myth` and `hearts`, and in the same order `lairs` with `x`, `y`, `land` and `asleep` when the sea is there. `labours` with `name`, `deed`, `title` and `beast` (its monster, from 1, or 0), and `did`, one true or false for each.
 - `room` (how many lands the player can still free), `trips`, `goods`, and `trip` or `null`.
 - Goods are `wood`, `ore`, `fish` and `grain`. One that is missing is 0.
 
@@ -86,7 +87,7 @@ The map never changes for the same `x`, `y`, `step` and `tide` of one `seed`, so
 
 Time passes only when a client asks. `realm.html` sends one act every 150 milliseconds and draws in between. When the window is hidden, it stops, and so does the world. A client keeps that, so nobody needs to be faster than the page's players.
 
-An act that is not possible gives status 200, the unchanged trip, and `why`. `said` holds what happened, one word each. The trip has `x`, `y`, `hearts` of `most`, `wood`, `stone`, `tick` of `maxTicks`, `enemies` (with `raised`, the ticks until the blow falls, or 0), `finds`, `camps`, `near` (an animal in reach, `taken` if somebody has it), `guards` left on this land, `camp` (why no camp can be built here, or empty), `raid` (the attacked `land`, its camp's `x` and `y`, and its defence, or null), `seize` (why it cannot be conquered now, or empty), `conquered`, `safe` (one can go home from here), `new` (NFTs it would make), `over` and `fell`.
+An act that is not possible gives status 200, the unchanged trip, and `why`. `said` holds what happened, one word each. The trip has `x`, `y`, `hearts` of `most`, `wood`, `stone`, `tick` of `maxTicks`, `enemies` (with `raised`, the ticks until the blow falls, or 0, `reach`, how many squares away it still hits, and `beast`, a monster's place among the `beasts`), `slain` (the monsters beaten on this trip), `finds`, `camps`, `near` (an animal in reach, `taken` if somebody has it), `guards` left on this land, `camp` (why no camp can be built here, or empty), `raid` (the attacked `land`, its camp's `x` and `y`, and its defence, or null), `seize` (why it cannot be conquered now, or empty), `conquered`, `safe` (one can go home from here), `new` (NFTs it would make), `over` and `fell`.
 
 A trip lives in the memory of `dukat-wallet` until it is handed in or another one begins. After a reload it is in `trip` again.
 
@@ -115,6 +116,7 @@ const { result, fee } = await sign(me, { do: 'trip' }, () => showWaiting());
 | `harvest` | `lands: [805]` | Collects from own and conquered lands. `result.goods` |
 | `build` | `land`, `building` from 0 | One size more. `result.size` |
 | `drill` | `land`, `hoplites` more, `formation` from 0 | Changes the defence. `result.hoplites` |
+| `patron` | `god` from 1 | Chooses the player's god on the planet, for good. Not while a trip or a voyage from there waits |
 | `give_land` | `land`, `to` | Gives the land's NFT away |
 | `give_animal` | `animal`, `to` | Gives the animal's NFT away |
 | `launch` | `planet`, `name` | Builds a ship from the goods there |

@@ -89,6 +89,18 @@
       </form>
     </div>
     <p class="block quiet" id="room-shut">The map room opens when your first trip is handed in.</p>
+    <h2 id="gods-title">Your patron</h2>
+    <p class="block" id="patron" hidden></p>
+    <p class="block quiet" id="gods-shut">After your first trip on this planet you can choose a god as your patron.</p>
+    <form id="choose" class="block" hidden>
+      <p>Choose one god. The gift is small, and the choice is for good on this planet.</p>
+      <div class="gods" id="gods" role="radiogroup" aria-labelledby="gods-title"></div>
+      <p class="wrong" role="alert" hidden></p>
+      <div class="acts one"><button class="go">Open Keplr</button></div>
+    </form>
+    <h2>Twelve labours</h2>
+    <p class="quiet" id="labours-count"></p>
+    <ul class="block" id="labours"></ul>
     <h2>Your animals</h2>
     <ul class="list" id="animals"></ul>
   </section>
@@ -138,6 +150,13 @@
       <li class="block"><details><summary>Fighting</summary>
         <p>A strike reaches every square around you. An enemy raises its arm before it hits: strike first or step away. A guard takes two strikes and a harpy one.</p>
         <p>Satyrs guard the lands around the temples. Further away live centaurs, who call each other, then minotaurs, who are quick, and last the cyclopes, who take one more strike.</p></details></li>
+      <li class="block"><details><summary>Great monsters</summary>
+        <p>Six monsters live in lairs far from the temples. The map shows where. A lair belongs to everyone, and the monster is there again on each trip.</p>
+        <p>A red field shows where its blow will fall. Be outside it in time, then strike while the monster rests. Your strike does not stop its blow. It counts when you come home and hand in the trip.</p>
+        <p>The way there and back takes about six to ten minutes. An own camp nearby makes it shorter. When the sea reaches a lair, its monster is gone.</p></details></li>
+      <li class="block"><details><summary>Patrons and labours</summary>
+        <p>After your first trip on a planet you choose one god as your patron there. Each gives one small gift, and the choice stays.</p>
+        <p>The twelve labours follow those of Heracles, and each gives you a title. The chain writes them down for each planet. They are no coins and no NFTs, and only you see them on this page.</p></details></li>
       <li class="block"><details><summary>Your own land</summary>
         <p>A land is 256 × 256 squares. Beat all its guards and build a camp from 8 wood and 4 stone. On rock and snow a camp takes three times as much. Wood is in the forest, and stone on rock and sand or, slower, under grass.</p>
         <p>A wallet has at most <span id="lands-each">4</span> lands in a world, and land that is mostly water belongs to nobody. A temple’s land belongs to everyone.</p></details></li>

@@ -350,7 +350,7 @@ func _draw_over() -> void:
 
 
 static func foe(e: Dictionary) -> String:
-	return KIN[int(e.level)] if int(e.kind) == 1 else "hoplite" if int(e.kind) == 3 else "harpy"
+	return KIN[int(e.level)] if int(e.kind) == 1 else "hoplite" if int(e.kind) == 3 else "cyclops" if int(e.kind) == 4 else "harpy"
 
 
 func _found(at: Vector2) -> bool:

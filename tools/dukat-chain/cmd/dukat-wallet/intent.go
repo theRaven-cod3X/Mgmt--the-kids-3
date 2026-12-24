@@ -66,6 +66,7 @@ type intent struct {
 	Hoplites  uint32         `json:"hoplites,omitempty"`  // drill: how many more
 	Formation uint32         `json:"formation,omitempty"` // drill: how they stand, from 0
 	Animal    uint32         `json:"animal,omitempty"`    // give_animal: its ID
+	God       uint32         `json:"god,omitempty"`       // patron: which one, from 1
 	trip      *realm.MsgTrip // trip: written by this program, never by the page
 	Ship      uint32         `json:"ship,omitempty"` // give_ship: its number
 	sail      *realm.MsgSail // sail: written by this program too

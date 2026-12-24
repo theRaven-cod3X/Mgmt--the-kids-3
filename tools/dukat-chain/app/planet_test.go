@@ -156,6 +156,11 @@ func TestAFinishedGameOpensItsPlanet(t *testing.T) {
 	w.must(player, there)
 	require.NotZero(t, w.send(player, there).Code, "each voyage counts once")
 	w.must(player, sail("Pip", p.Seed, 2, 1))
+	for planet := range uint32(2) {
+		var who realm.QueryPlayerResponse
+		w.ask("Player", &realm.QueryPlayerRequest{Address: friend, Planet: planet}, &who)
+		require.True(t, who.Player.Did(9), "the cattle of Geryon")
+	}
 	var ships realm.QueryShipsResponse
 	w.ask("Ships", &realm.QueryShipsRequest{}, &ships)
 	require.Len(t, ships.Ships, 1)

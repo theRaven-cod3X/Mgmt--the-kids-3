@@ -181,6 +181,10 @@ func gameWords(msgs []sdk.Msg) string {
 			if int(m.Formation) < len(realm.Formations) {
 				return fmt.Sprintf("Defend %s. More hoplites: %d. Formation: %s", landName(m.Number)+onPlanet(m.Planet), m.Hoplites, strings.ToLower(realm.Formations[m.Formation].Name))
 			}
+		case *realm.MsgPatron:
+			if m.God > 0 && int(m.God) <= len(realm.Patrons) {
+				return "Choose " + realm.Patrons[m.God-1].God + " as my patron" + onPlanet(m.Planet) + ", for good"
+			}
 		case *realm.MsgGiveLand:
 			return "Give " + landName(m.Number) + onPlanet(m.Planet) + " to " + m.To
 		case *realm.MsgGiveAnimal:

@@ -262,7 +262,7 @@ func (k *site) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Msg
 	if tide := k.rules.tide(ctx); int(msg.Tide) != tide && int(msg.Tide)+1 != tide {
 		return nil, sdkerrors.ErrInvalidRequest.Wrap("the sea has risen since this trip began")
 	}
-	s := Start{World: World{k.Seed, int(msg.Tide), grown}, Player: who.String(), Number: msg.Number, Friend: -1, Room: player.Room()}
+	s := Start{World: World{k.Seed, int(msg.Tide), grown}, Player: who.String(), Number: msg.Number, Friend: -1, Room: player.Room(), Patron: int(player.Patron)}
 	s.Owns = func(number int) bool {
 		l, found, err := k.land(ctx, uint32(number))
 		if err != nil {
@@ -330,6 +330,7 @@ func (k *site) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Msg
 			return nil, err
 		}
 		res.Animals = append(res.Animals, id)
+		player.met(ctx, f.Species)
 	}
 	for _, c := range t.Camps {
 		l, taken, err := k.land(ctx, uint32(c.Land))
@@ -357,6 +358,9 @@ func (k *site) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Msg
 			return nil, err
 		}
 		res.Lands = append(res.Lands, l.Number)
+		if Level(k.Seed, c.Land%Lands, c.Land/Lands) == 3 {
+			player.does(ctx, beltLabour)
+		}
 		player.Freed++
 		player.Lands++
 	}
@@ -367,6 +371,7 @@ func (k *site) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Msg
 		} else {
 			now.GasMeter().ConsumeGas(harvestWork/workPerGas, "work out a harvest")
 			_, res.Spoils = k.world(ctx).Harvest(attacked, at)
+			player.does(ctx, maresLabour)
 			res.Conquered, res.Broken = true, attacked.fall(s.Player, at)
 			player.Goods, player.HoldsUntil = player.Goods.plus(res.Spoils), attacked.HeldUntil
 			if err := k.saveLand(ctx, &attacked); err != nil {
@@ -394,6 +399,7 @@ func (k *site) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Msg
 			return nil, err
 		}
 	}
+	player.slew(ctx, t.Slain)
 	player.Trips++
 	now.EventManager().EmitEvent(sdk.NewEvent("trip", sdk.NewAttribute("player", s.Player), sdk.NewAttribute("number", fmt.Sprint(msg.Number)),
 		sdk.NewAttribute("lands", fmt.Sprint(len(res.Lands))), sdk.NewAttribute("animals", fmt.Sprint(len(res.Animals)))))
@@ -649,6 +655,9 @@ func (srv server) Collect(ctx context.Context, msg *MsgCollect) (*MsgCollectResp
 		return nil, err
 	}
 	p.Goods = p.Goods.plus(res.Goods)
+	if g := res.Goods; g.Wood+g.Ore+g.Fish+g.Grain >= applesWanted {
+		p.does(ctx, applesLabour)
+	}
 	return res, s.savePlayer(ctx, who, &p)
 }
 
@@ -676,6 +685,7 @@ func (srv server) Build(ctx context.Context, msg *MsgBuild) (*MsgBuildResponse, 
 	if err != nil {
 		return nil, err
 	}
+	cost = p.Pays(cost)
 	left, enough := p.Goods.plus(waiting).minus(cost)
 	if !enough {
 		return nil, sdkerrors.ErrInvalidRequest.Wrapf("it takes %d wood, %d ore, %d fish and %d grain", cost.Wood, cost.Ore, cost.Fish, cost.Grain)
@@ -684,7 +694,9 @@ func (srv server) Build(ctx context.Context, msg *MsgBuild) (*MsgBuildResponse, 
 	for len(l.Buildings) <= int(msg.Building) {
 		l.Buildings = append(l.Buildings, 0)
 	}
-	l.Buildings[msg.Building]++
+	if l.Buildings[msg.Building]++; l.Buildings[msg.Building] == MostSize {
+		p.does(ctx, stablesLabour)
+	}
 	if err := s.saveLand(ctx, &l); err != nil {
 		return nil, err
 	}

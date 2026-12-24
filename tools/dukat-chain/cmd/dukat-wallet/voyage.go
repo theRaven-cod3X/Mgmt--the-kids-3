@@ -57,7 +57,7 @@ type voyageView struct {
 
 func (v *crossing) view() *voyageView {
 	out := &voyageView{Ship: v.Ship, Name: v.name, Number: v.Number, From: v.from, To: v.to, Wide: realm.SeaWide, Length: v.Length, Tick: v.Tick, MaxTicks: realm.MaxSailing,
-		X: v.X, Y: v.Y, Planks: v.Planks, Most: realm.Planks, Wind: v.Wind, Storms: make([]byte, realm.SeaWide*v.Length/8), Arrived: v.Arrived, Over: v.Over, Said: []string{}}
+		X: v.X, Y: v.Y, Planks: v.Left, Most: v.Passage.Planks, Wind: v.Wind, Storms: make([]byte, realm.SeaWide*v.Length/8), Arrived: v.Arrived, Over: v.Over, Said: []string{}}
 	for way := 1; way <= 8; way++ {
 		out.Takes[way] = v.Takes(byte(way))
 	}
@@ -168,8 +168,12 @@ func (all *walks) sail(r *http.Request, c *chain) (any, error) {
 	case ask.To == s.Planet:
 		return nil, errors.New("the ship lies there already")
 	}
+	p, err := realm.NewQueryClient(c).Player(r.Context(), &realm.QueryPlayerRequest{Planet: s.Planet, Address: who.String()})
+	if err != nil {
+		return nil, plain(err)
+	}
 	v := &crossing{chain: c.ChainID, from: s.Planet, to: ask.To, name: s.Name, Voyage: realm.Sail(realm.Passage{From: seed(s.Planet), To: seed(ask.To),
-		Length: realm.SeaLong(s.Planet, ask.To), Player: who.String(), Ship: s.Id, Number: s.Voyages + 1}, nil)}
+		Length: realm.SeaLong(s.Planet, ask.To), Player: who.String(), Ship: s.Id, Number: s.Voyages + 1, Planks: p.Player.Planks()}, nil)}
 	all.mutex.Lock()
 	defer all.mutex.Unlock()
 	all.sails[who.String()] = v

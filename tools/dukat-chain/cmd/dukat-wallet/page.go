@@ -261,6 +261,11 @@ func pageHandler(node string, files, shell fs.FS) http.Handler {
 				return nil, err
 			}
 		}
+		if ask.Intent.Do == "patron" {
+			if err := out.idle(who.String(), c.ChainID, ask.Intent.Planet); err != nil {
+				return nil, err
+			}
+		}
 		if ask.Intent.Do == "sail" {
 			if ask.Intent.sail, err = out.voyage(who.String(), c.ChainID); err != nil {
 				return nil, err
