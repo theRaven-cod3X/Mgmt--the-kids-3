@@ -4,7 +4,6 @@ import { el } from './elements.js';
 import { t } from './speak.js';
 import { AI_NAME } from './config.js';
 import { marsPage } from './views.js';
-import { PIP_NAME } from './duel.js';
 import { sketch } from './scenes.js';
 import { handbookText } from './handbook.js';
 import { icon, roadmapLink } from './stage.js';
@@ -38,7 +37,7 @@ export function homePanel(actions) {
       el('h1', { class: 'title', text: t('PIP the Bot LLM') }),
       el('div', { class: 'pl-land', 'aria-hidden': 'true' }),
       el('p', { class: 'tagline', text: t('The Game of Life') }),
-      el('p', { class: 'home-hello', text: t('Draw a world. Predict its future. Can you outsmart {ai}?', { ai: PIP_NAME }) }),
+      el('p', { class: 'home-hello', text: t('Draw a world. Grow it into a planet. Can you outsmart {ai}?', { ai: AI_NAME }) }),
       start,
     ]),
     el('div', { class: 'home-caption tw:flex tw:flex-wrap tw:items-center' }, [

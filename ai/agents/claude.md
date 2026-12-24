@@ -271,7 +271,7 @@ three-step planting picture and four quick seeds (`playground/welcome.js`, share
 opens with the Blinker (guess, then step it yourself) and its stops are Experiment, Predict, Twelve challenges,
 Learn how it works (with a *Patterns and music* paragraph). The shop shows four illustrated activity cards; the
 adults' bookshop shows each title as a catalogue entry (`DETAILS` in `shop-adults/catalogue.js`, pages from
-`BOOKS`), buying still closed. gameoflife.digital's home says *Draw a world. Predict its future. Can you outsmart
+`BOOKS`), buying still closed. gameoflife.digital's home says *Draw a world. Grow it into a planet. Can you outsmart
 Beep?* and its guides are Play, Practice, Mini-games, My worlds, Community, DAO, Learn. The sound switch is
 *Game sound*. `music.html` is **Heart and Soul** (same address), in seven parts; *Music for SAUL* is its dedication.
 `artists.html` + `artists.js`: the journal, only `published: true` entries (SAUL only until the owner gives his
