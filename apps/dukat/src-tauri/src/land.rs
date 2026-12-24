@@ -29,6 +29,8 @@ pub enum Kind {
     Islands,
     Mainland,
     Highlands,
+    /// A piece of a planet: made by the window, not by `make`.
+    Planet,
 }
 
 /// What a land is made from. It is all a program needs to make the same land again.
@@ -58,6 +60,29 @@ pub struct Land {
     /// A dry square on the biggest land, for a player to begin on.
     start: [usize; 2],
     islands: usize,
+    /// Where the piece lies, if the land is a piece of a planet.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    planet: Option<Place>,
+}
+
+/// The corner of a piece on its planet, and how many squares of the planet lie between two of the piece.
+#[derive(Clone, Copy, Debug, Serialize)]
+struct Place {
+    side: usize,
+    x: usize,
+    y: usize,
+    step: usize,
+}
+
+/// A piece of a planet, as the window worked it out (src/lib/planet-map.js).
+#[derive(Debug, Deserialize)]
+pub struct Piece {
+    seed: String,
+    x: usize,
+    y: usize,
+    step: usize,
+    tiles: Vec<u8>,
+    heights: Vec<u8>,
 }
 
 /// Chance that is the same everywhere (splitmix64).
@@ -188,6 +213,76 @@ fn count_islands(tiles: &[u8], n: usize) -> (Vec<usize>, Vec<usize>) {
     (of, sizes)
 }
 
+/// A dry square on the biggest land, as near to the middle as can be, and how many lands there are.
+fn begin(tiles: &[u8], n: usize) -> Option<(usize, usize)> {
+    let (of, sizes) = count_islands(tiles, n);
+    let biggest = (1..sizes.len())
+        .max_by_key(|i| (sizes[*i], usize::MAX - i))
+        .unwrap_or(0);
+    let middle = (n / 2) as i64;
+    let begin = (0..n * n)
+        .filter(|i| of[*i] == biggest && (SAND..=FOREST).contains(&tiles[*i]))
+        .min_by_key(|i| ((i % n) as i64 - middle).pow(2) + ((i / n) as i64 - middle).pow(2))?;
+    Some((begin, sizes.len() - 1))
+}
+
+const PLANET: usize = 16_384;
+const PIECE: usize = 256;
+const WATER: u8 = 74;
+
+/// The land in a piece of a planet, and the name of its file. Nothing lives on it yet.
+pub fn cut(piece: Piece) -> Result<(String, Land), String> {
+    let Piece {
+        seed,
+        x,
+        y,
+        step,
+        tiles,
+        heights,
+    } = piece;
+    let fits = |at: usize| at % step == 0 && at <= PLANET - PIECE * step;
+    let whole = !seed.trim().is_empty()
+        && seed.chars().count() <= 100
+        && [1, 4, 16, 64].contains(&step)
+        && fits(x)
+        && fits(y)
+        && tiles.len() == PIECE * PIECE
+        && heights.len() == tiles.len()
+        && tiles
+            .iter()
+            .zip(&heights)
+            .all(|(t, h)| *t <= SNOW && (*t <= SEA) == (*h < WATER));
+    if !whole {
+        return Err("this is no piece of a planet".into());
+    }
+    let (begin, islands) =
+        begin(&tiles, PIECE).ok_or("there is only sea here. Move the map to some land")?;
+    let land = Land {
+        format: "dukat-land",
+        version: VERSION,
+        recipe: Recipe {
+            seed,
+            side: PIECE,
+            kind: Kind::Planet,
+        },
+        wraps: false,
+        sea_level: WATER,
+        tile_names: TILES,
+        tiles: STANDARD.encode(&tiles),
+        heights: STANDARD.encode(&heights),
+        life: STANDARD.encode(vec![0; tiles.len()]),
+        start: [begin % PIECE, begin / PIECE],
+        islands,
+        planet: Some(Place {
+            side: PLANET,
+            x,
+            y,
+            step,
+        }),
+    };
+    Ok((format!("{}-at-{x}-{y}-by-{step}", stem(&land)), land))
+}
+
 pub fn make(recipe: Recipe) -> Result<Land, String> {
     let Recipe {
         seed,
@@ -207,6 +302,7 @@ pub fn make(recipe: Recipe) -> Result<Land, String> {
         Kind::Islands => 160,
         Kind::Mainland => 108,
         Kind::Highlands => 56,
+        Kind::Planet => return Err("a planet is made on its map".into()),
     };
     let first = if matches!(kind, Kind::Islands) { 16 } else { 8 };
     let heights = layers(
@@ -247,15 +343,7 @@ pub fn make(recipe: Recipe) -> Result<Land, String> {
         *c &= u8::from((SAND..=SWAMP).contains(t));
     }
 
-    let (of, sizes) = count_islands(&tiles, n);
-    let biggest = (1..sizes.len())
-        .max_by_key(|i| (sizes[*i], usize::MAX - i))
-        .unwrap_or(0);
-    let middle = (n / 2) as i64;
-    let begin = (0..n * n)
-        .filter(|i| of[*i] == biggest && (SAND..=FOREST).contains(&tiles[*i]))
-        .min_by_key(|i| ((i % n) as i64 - middle).pow(2) + ((i / n) as i64 - middle).pow(2))
-        .ok_or("this seed gives no land. Try another")?;
+    let (begin, islands) = begin(&tiles, n).ok_or("this seed gives no land. Try another")?;
 
     Ok(Land {
         format: "dukat-land",
@@ -272,7 +360,8 @@ pub fn make(recipe: Recipe) -> Result<Land, String> {
         heights: STANDARD.encode(&heights),
         life: STANDARD.encode(&cells),
         start: [begin % n, begin / n],
-        islands: sizes.len() - 1,
+        islands,
+        planet: None,
     })
 }
 
@@ -360,6 +449,7 @@ mod tests {
                         Kind::Islands => 35..40,
                         Kind::Mainland => 55..60,
                         Kind::Highlands => 75..80,
+                        Kind::Planet => unreachable!(),
                     };
                     assert!(
                         wanted.contains(&dry),
@@ -391,6 +481,48 @@ mod tests {
                 .sum();
             assert!(far / (n * n) < 12, "{kind:?}: {}", far / (n * n));
         }
+    }
+
+    #[test]
+    fn a_piece_of_a_planet_becomes_a_land() {
+        let piece = |x, step, low: u8| Piece {
+            seed: "Pip".into(),
+            x,
+            y: 512,
+            step,
+            tiles: (0..PIECE * PIECE)
+                .map(|i| if i % PIECE < 100 { SEA } else { GRASS })
+                .collect(),
+            heights: (0..PIECE * PIECE)
+                .map(|i| if i % PIECE < 100 { low } else { 90 })
+                .collect(),
+        };
+        let (name, land) = cut(piece(1024, 4, 60)).unwrap();
+        assert_eq!(name, "land-pip-256-at-1024-512-by-4");
+        assert_eq!((land.start, land.islands), ([128, 128], 1));
+        let file = serde_json::to_value(&land).unwrap();
+        assert_eq!(file["kind"], "planet");
+        assert_eq!(file["wraps"], false);
+        assert_eq!(file["planet"]["side"], 16_384);
+        // Off the planet, between the points of the map, and dry land under water.
+        for wrong in [
+            piece(16_384, 4, 60),
+            piece(1023, 4, 60),
+            piece(1024, 5, 60),
+            piece(1024, 4, 80),
+        ] {
+            assert!(cut(wrong).is_err());
+        }
+        let mut sea = piece(1024, 4, 60);
+        sea.tiles.fill(SEA);
+        sea.heights.fill(60);
+        assert!(cut(sea).is_err());
+        assert!(make(Recipe {
+            seed: "Pip".into(),
+            side: 256,
+            kind: Kind::Planet
+        })
+        .is_err());
     }
 
     #[test]

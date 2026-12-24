@@ -14,6 +14,8 @@ import { bar, BEATS, pitch } from '../src/lib/music.ts';
 import { lines } from '../src/lib/guide.ts';
 import { seasonOf } from '../src/lib/season.ts';
 import { STORY } from '../src/lib/story.ts';
+import { farApart, shares } from '../src/lib/land.ts';
+import { continents } from '../src/lib/planet-map.js';
 import { covered, PATTERNS, turned } from '../src/lib/patterns.ts';
 
 const nobody = { wallet: false, coins: false, staked: false, member: false, voted: false, answered: false, proposed: false, worlds: 0, side: 0, round: 0, mail: false, carried: 0, wins: 0, node: false, signs: false, height: 0, clean: false, company: 0, hearts: 0, kinds: 0, stars: 0, allStars: PUZZLES.length * 3, counts: {} };
@@ -260,4 +262,13 @@ test('Pip names what needs a hand first, and never says how to vote or what to b
 		assert.equal(new Set(all.map((l) => l.id)).size, all.length);
 		for (const l of all) assert.doesNotMatch(l.text, /vote (yes|no|for|against)|\bbuy\b|\bprofit|\binvest|you should/i);
 	}
+});
+
+test('another planet has as many continents as the person asked for', () => {
+	for (const many of [true, false]) {
+		let n = 0;
+		const found = continents(farApart(() => `Planet ${n++}`, many)).length;
+		assert.ok(many ? found >= 6 : found <= 4, `${many}: ${found}`);
+	}
+	assert.deepEqual(shares(Uint8Array.from([0, 0, 1, 4])), [50, 25, 0, 0, 25, 0, 0, 0]);
 });

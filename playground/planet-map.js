@@ -5,7 +5,8 @@
 // age), so both look alike. It is only a map here: nothing is kept, nothing is sent, and it has no part in any coins.
 // Nobody stores a planet. Each piece of the map is worked out when it is looked at.
 //
-// Copied as it is into playground/ (scripts/shared-world.mjs).
+// The desktop app's world maker shows planets with it too, from any seed. Copied as it is into playground/ and
+// apps/dukat/src/lib/ (scripts/shared-world.mjs).
 
 export const PLANET = 16384, LAND = 256;
 const LANDS = PLANET / LAND;
@@ -13,6 +14,8 @@ const LANDS = PLANET / LAND;
 export const ZOOMS = Object.freeze([64, 16, 4, 1]);
 export const VIEW = 256; // so many points a map has each way
 
+/** Heights below this are under water. */
+export const WATER = 74;
 const DEEP = 0, SEA = 1, SAND = 2, GRASS = 3, FOREST = 4, SWAMP = 5, ROCK = 6, SNOW = 7;
 const COLOURS = [[24, 52, 98], [45, 104, 158], [232, 213, 158], [124, 172, 88], [58, 116, 66], [92, 122, 92], [139, 131, 119], [240, 243, 245]];
 
@@ -91,7 +94,7 @@ function* blend(seed, about, from, to, x0, y0, n, step) {
 }
 
 // ---------- continents and oceans ----------
-const WIDE = 1500, DEEPEST = 230, LOWEST = 5400, HIGHEST = 12600, WATER = 74;
+const WIDE = 1500, DEEPEST = 230, LOWEST = 5400, HIGHEST = 12600;
 /** The middles of the continents. @param {string} seed @returns {[number, number][]} */
 export function continents(seed) {
   let dice = mix(chanceOf(`${seed}\0continents`) ^ down(0));
@@ -123,6 +126,14 @@ export function* look(seed, x0, y0, n, step) {
 }
 
 // ---------- the planet of a board ----------
+/** How far apart the two nearest continents of a planet lie. @param {string} seed */
+export function apart(seed) {
+  const all = continents(seed);
+  let least = Infinity;
+  all.forEach(([x, y], i) => { for (const [u, v] of all.slice(i + 1)) least = Math.min(least, Math.hypot(x - u, y - v)); });
+  return least;
+}
+
 /** The seed of a finished board's planet. Of sixty-four that the board gives it is the one whose continents lie furthest apart, so that oceans split the
  * planet. @param {Uint8Array} board one byte a square, 0 where nothing lives @returns {string} */
 export function planetOf(board) {
@@ -131,10 +142,9 @@ export function planetOf(board) {
   const about = mix(text).toString(16).padStart(16, '0');
   let best = '', most = -1;
   for (let k = 0; k < 64; k++) {
-    const seed = `${about}-${k}`, all = continents(seed);
-    if (all.length < 6) continue;
-    let least = Infinity;
-    all.forEach(([x, y], i) => { for (const [u, v] of all.slice(i + 1)) least = Math.min(least, Math.hypot(x - u, y - v)); });
+    const seed = `${about}-${k}`;
+    if (continents(seed).length < 6) continue;
+    const least = apart(seed);
     if (least > most) { most = least; best = seed; }
   }
   return best || `${about}-0`;
@@ -165,15 +175,19 @@ export function painted({ tiles, heights }) {
 
 // ---------- the map on the page ----------
 /**
- * The map of a planet. A tap comes closer, down to the board itself as a land. Where there is no wish for less motion,
- * it begins on that land and moves out until the whole planet is in view.
- * @param {{ t: (text: string, values?: Record<string, string | number>) => string, board: Uint8Array, ink: (cell: number) => string, calm: boolean, label: string, button: (sign: string, press: () => void) => HTMLButtonElement }} options
+ * What a map shows: its corner on the planet, how far its points lie apart, and the ground.
+ * @typedef {{ seed: string, x: number, y: number, step: number, tiles: Uint8Array, heights: Uint8Array }} Shown
+ */
+/**
+ * The map of a planet, of a finished board or of any seed. A tap comes closer, down to single squares. With a board, and
+ * where there is no wish for less motion, it begins on that board and moves out until the whole planet is in view.
+ * @param {{ t: (text: string, values?: Record<string, string | number>) => string, board?: Uint8Array, seed?: string, ink?: (cell: number) => string, calm: boolean, label: string, button: (sign: string, press: () => void) => HTMLButtonElement, onShow?: (shown: Shown) => void }} options
  * @returns {{ el: HTMLElement, stop: () => void }}
  */
-export function planetView({ t, board, ink, calm, label, button }) {
+export function planetView({ t, board = new Uint8Array(0), seed = planetOf(board), ink = () => '', calm, label, button, onShow = () => {} }) {
   const canvas = document.createElement('canvas'), pen = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d')), side = VIEW * 3;
-  const seed = planetOf(board), last = ZOOMS.length - 1;
-  /** @type {Map<string, HTMLCanvasElement>} the pieces worked out so far */
+  const last = ZOOMS.length - 1;
+  /** @type {Map<string, { c: HTMLCanvasElement, tiles: Uint8Array, heights: Uint8Array }>} the pieces worked out so far */
   const pieces = new Map();
   let land = { x: PLANET / 2, y: PLANET / 2 }, level = 0, corner = { x: 0, y: 0 }, turn = 0, clock = 0, asked = 0;
   canvas.width = canvas.height = side;
@@ -181,7 +195,7 @@ export function planetView({ t, board, ink, calm, label, button }) {
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', label);
 
-  /** Works out a piece, a little at a time, so that the page never stands still. @param {number} step @param {number} x @param {number} y @param {(c: HTMLCanvasElement) => void} then */
+  /** Works out a piece, a little at a time, so that the page never stands still. @param {number} step @param {number} x @param {number} y @param {(known: { c: HTMLCanvasElement, tiles: Uint8Array, heights: Uint8Array }) => void} then */
   function piece(step, x, y, then) {
     const key = [step, x, y].join(), known = pieces.get(key), mine = ++asked;
     if (known) { then(known); return; }
@@ -194,8 +208,9 @@ export function planetView({ t, board, ink, calm, label, button }) {
       const c = document.createElement('canvas');
       c.width = c.height = VIEW;
       /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')).putImageData(painted(now.value), 0, 0);
-      pieces.set(key, c);
-      then(c);
+      const made = { c, ...now.value };
+      pieces.set(key, made);
+      then(made);
     };
     on();
   }
@@ -203,7 +218,7 @@ export function planetView({ t, board, ink, calm, label, button }) {
   function show(to, x, y, then) {
     const step = ZOOMS[to], wide = VIEW * step, fit = (/** @type {number} */ v) => Math.max(0, Math.min(PLANET - wide, Math.floor((v - wide / 2) / step) * step));
     const at = { x: fit(x), y: fit(y) };
-    piece(step, at.x, at.y, (c) => {
+    piece(step, at.x, at.y, ({ c, tiles, heights }) => {
       level = to; corner = at;
       const px = side / wide; // of one square of the planet
       pen.imageSmoothingEnabled = false;
@@ -212,10 +227,11 @@ export function planetView({ t, board, ink, calm, label, button }) {
       if (step <= 4) for (let i = 0; i < board.length; i++) if (board[i]) { pen.fillStyle = ink(board[i]); pen.fillRect(left + (i % LAND) * px, top + Math.floor(i / LAND) * px, Math.max(1, px), Math.max(1, px)); }
       // The frame is as thick on a phone as on a large screen.
       const thin = Math.max(1, side / (canvas.clientWidth || side)), room = LAND * px + thin * 5;
-      for (const [thick, colour] of /** @type {[number, string][]} */ ([[6, '#14173A'], [3, '#FFCC73']])) {
+      if (board.length) for (const [thick, colour] of /** @type {[number, string][]} */ ([[6, '#14173A'], [3, '#FFCC73']])) {
         pen.lineWidth = thick * thin; pen.strokeStyle = colour; pen.strokeRect(left - thin * 2.5, top - thin * 2.5, room, room);
       }
       closer.setAttribute('aria-disabled', String(level === last)); further.setAttribute('aria-disabled', String(!level)); // still there, so the focus stays on the key
+      onShow({ seed, x: at.x, y: at.y, step, tiles, heights });
       then?.();
     });
   }
@@ -236,7 +252,7 @@ export function planetView({ t, board, ink, calm, label, button }) {
   // The whole planet comes first, because it says where the land lies.
   piece(ZOOMS[0], 0, 0, () => {
     const out = (/** @type {number} */ to) => show(to, home().x, home().y, () => { if (to) turn = window.setTimeout(() => out(to - 1), to === last ? 1600 : 900); });
-    out(calm ? 0 : last);
+    out(calm || !board.length ? 0 : last);
   });
   return { el, stop: () => { halt(); clearTimeout(clock); asked++; } };
 }

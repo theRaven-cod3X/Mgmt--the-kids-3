@@ -1,6 +1,6 @@
 // The one door to the Rust side (src-tauri/src/lib.rs).
 import { invoke } from '@tauri-apps/api/core';
-import type { Backup, Block, Land, Made, Node, Recipe, Task } from './types.ts';
+import type { Backup, Block, Land, Made, Node, Piece, Recipe, Task } from './types.ts';
 
 export const sentence = (text: string) =>
 	text ? text[0].toUpperCase() + text.slice(1) + (/[.!?]$/.test(text) ? '' : '.') : 'Something went wrong.';
@@ -32,5 +32,6 @@ export const lifeSave = (cells: Uint8Array) => call<string>('life_save', cells);
 export const lifeOpen = async (text: string, least: number) => new Uint8Array(await call<ArrayBuffer>('life_open', { text, least }));
 export const landMake = (recipe: Recipe) => call<Land>('land_make', { recipe });
 export const landSave = (recipe: Recipe) => call<string>('land_save', { recipe });
+export const planetSave = (piece: Piece) => call<string>('planet_save', { piece });
 
 export const whyNot = (e: unknown) => sentence(e instanceof Error ? e.message : String(e));

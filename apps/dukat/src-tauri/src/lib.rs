@@ -158,6 +158,18 @@ fn land_save(recipe: land::Recipe, downloads: State<'_, Downloads>) -> Result<St
     )
 }
 
+/// Saves the piece of a planet that is on the map, as a land of its own.
+#[tauri::command(async)]
+fn planet_save(piece: land::Piece, downloads: State<'_, Downloads>) -> Result<String, String> {
+    let (stem, land) = land::cut(piece)?;
+    save(
+        &downloads.0,
+        &stem,
+        "json",
+        &serde_json::to_string_pretty(&land).map_err(|e| e.to_string())?,
+    )
+}
+
 pub fn run() {
     tauri::Builder::default()
         .setup(|app| {
@@ -193,7 +205,8 @@ pub fn run() {
             life_save,
             life_open,
             land_make,
-            land_save
+            land_save,
+            planet_save
         ])
         .run(tauri::generate_context!())
         .expect("the window could not open");

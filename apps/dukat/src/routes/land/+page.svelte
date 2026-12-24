@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { landMake, landSave, whyNot } from '#lib/api.ts';
-	import { draw, INKS, shares } from '#lib/land.ts';
+	import { landMake, landSave, planetSave, whyNot } from '#lib/api.ts';
+	import { bytes } from '#lib/board.ts';
+	import { draw, farApart, INKS, shares, TILES } from '#lib/land.ts';
+	import { continents, PLANET, planetView } from '#lib/planet-map.js';
 	import { play } from '#lib/play.svelte.ts';
 	import type { Land, Recipe } from '#lib/types.ts';
 	import { plural, square } from '#lib/words.ts';
@@ -19,6 +21,13 @@
 	const before = kept();
 	const recipe = $state<Recipe>({ seed: page.url.searchParams.get('seed') || before.seed || lot(), side: before.side ?? 128, kind: before.kind ?? 'islands' });
 
+	/** A planet has continents in place of a shape. */
+	let many = $state(true);
+	const isPlanet = $derived(recipe.side === PLANET);
+	let shown = $state.raw<import('#lib/planet-map.js').Shown | null>(null);
+	let globe = $state<HTMLElement>();
+	let planet = $state('');
+
 	let land = $state.raw<Land | null>(null);
 	let living = $state(true);
 	let said = $state('');
@@ -29,6 +38,11 @@
 	async function make() {
 		const mine = ++latest;
 		said = wrong = '';
+		if (isPlanet) {
+			planet = recipe.seed.trim();
+			localStorage.setItem(KEEP, JSON.stringify(recipe));
+			return;
+		}
 		try {
 			const made = await landMake($state.snapshot(recipe));
 			if (mine !== latest) return;
@@ -47,40 +61,82 @@
 	$effect(() => {
 		if (land && canvas) draw(canvas, land, living);
 	});
+	$effect(() => {
+		if (!isPlanet || !globe || !planet) return;
+		const map = planetView({
+			t: (text) => text,
+			seed: planet,
+			calm: true,
+			label: `The planet “${planet}”`,
+			button: (sign, press) => {
+				const key = document.createElement('button');
+				key.type = 'button';
+				key.textContent = sign;
+				key.addEventListener('click', press);
+				return key;
+			},
+			onShow: (now) => {
+				shown = now;
+				said = wrong = '';
+			}
+		});
+		globe.replaceChildren(map.el);
+		return () => {
+			map.stop();
+			shown = null;
+		};
+	});
+	function another() {
+		recipe.seed = isPlanet ? farApart(lot, many) : lot();
+		void make();
+	}
 	async function save() {
-		if (!land) return;
+		if (isPlanet ? !shown : !land) return;
 		said = wrong = '';
 		try {
-			said = 'Saved as ' + (await landSave({ seed: land.seed, side: land.side, kind: land.kind }));
+			if (isPlanet && shown) said = 'Saved as ' + (await planetSave({ ...shown, tiles: [...shown.tiles], heights: [...shown.heights] }));
+			else if (land) said = 'Saved as ' + (await landSave({ seed: land.seed, side: land.side, kind: land.kind }));
 			play.did('land');
 		} catch (e) {
 			wrong = whyNot(e);
 		}
 	}
-	const parts = $derived(land ? shares(land) : []);
+	const parts = $derived(isPlanet ? (shown ? shares(shown.tiles) : []) : land ? shares(bytes(land.tiles)) : []);
 </script>
 
 <div class="head"><h1>World maker</h1>
-	<p>Here the Game of Life makes the land: where there was much life, mountains rise. The same seed gives the same land on every computer. Nothing here goes to the chain.</p>
+	<p>Here the Game of Life makes the land: where there was much life, mountains rise. The biggest size is a whole planet, where oceans part the continents. The same seed gives the same land on every computer. Nothing here goes to the chain.</p>
 </div>
 
 <div class="life">
-	<!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
-	<div><canvas bind:this={canvas} width="128" height="128" role="img" aria-label={land ? `The land “${land.seed}”, with ${plural(land.islands, 'island', 'islands')}` : 'The land'}></canvas>
-		{#if land}<p class="generation" role="status" style="margin-top:8px">“{land.seed}” · {square(land.side)} · {plural(land.islands, 'piece of land', 'pieces of land')}</p>{/if}
-	</div>
+	{#if isPlanet}
+		<div><div class="globe" bind:this={globe}></div>
+			{#if shown}<p class="generation" role="status" style="margin-top:8px">“{shown.seed}” · {square(PLANET)} · {plural(continents(shown.seed).length, 'continent', 'continents')}<br /><small>{shown.step === 1 ? 'Each point is one square' : `Each point stands for ${square(shown.step)} squares`}, from {shown.x.toLocaleString('en')}, {shown.y.toLocaleString('en')}</small></p>{/if}
+		</div>
+	{:else}
+		<!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
+		<div><canvas bind:this={canvas} width="128" height="128" role="img" aria-label={land ? `The land “${land.seed}”, with ${plural(land.islands, 'island', 'islands')}` : 'The land'}></canvas>
+			{#if land}<p class="generation" role="status" style="margin-top:8px">“{land.seed}” · {square(land.side)} · {plural(land.islands, 'piece of land', 'pieces of land')}</p>{/if}
+		</div>
+	{/if}
 	<div class="tools">
 		<form onsubmit={(e) => { e.preventDefault(); void make(); }} style="display:grid;gap:12px">
 			<label>Seed<small>Any words or numbers</small><input bind:value={recipe.seed} required maxlength="100" autocomplete="off" spellcheck="false" /></label>
-			<div class="acts"><button class="go">Make it</button><button type="button" onclick={() => { recipe.seed = lot(); void make(); }}>Another one</button></div>
+			<div class="acts"><button class="go">Make it</button><button type="button" onclick={another}>Another one</button></div>
 		</form>
-		<fieldset class="pick three"><legend>Shape</legend>
-			{#each [['islands', 'Islands'], ['mainland', 'Mainland'], ['highlands', 'Highlands']] as [is, says] (is)}<label><input type="radio" name="kind" value={is} bind:group={recipe.kind} /><span>{says}</span></label>{/each}
-		</fieldset>
-		<label>Size<select bind:value={recipe.side}>{#each [64, 128, 256] as s (s)}<option value={s}>{square(s)}</option>{/each}</select></label>
-		<label class="tick"><input type="checkbox" bind:checked={living} /><span>Show who lives there<small style="display:block">What is still alive after 200 generations, in pink</small></span></label>
-		{#if land}<ul class="ground">{#each land.tile_names as name, i (name)}{#if parts[i]}<li><i style:background={INKS[i]}></i>{name[0].toUpperCase() + name.slice(1)}<b>{parts[i]}%</b></li>{/if}{/each}</ul>{/if}
-		<div class="acts"><button disabled={!land} onclick={save}>Save for Godot</button></div>
+		{#if isPlanet}
+			<fieldset class="pick"><legend>Another one has</legend>
+				{#each [[false, 'Few continents'], [true, 'Many']] as [is, says] (says)}<label><input type="radio" name="many" value={is} bind:group={many} /><span>{says}</span></label>{/each}
+			</fieldset>
+		{:else}
+			<fieldset class="pick three"><legend>Shape</legend>
+				{#each [['islands', 'Islands'], ['mainland', 'Mainland'], ['highlands', 'Highlands']] as [is, says] (is)}<label><input type="radio" name="kind" value={is} bind:group={recipe.kind} /><span>{says}</span></label>{/each}
+			</fieldset>
+		{/if}
+		<label>Size<select bind:value={recipe.side}>{#each [64, 128, 256] as s (s)}<option value={s}>{square(s)}</option>{/each}<option value={PLANET}>{square(PLANET)}, a planet</option></select></label>
+		{#if !isPlanet}<label class="tick"><input type="checkbox" bind:checked={living} /><span>Show who lives there<small style="display:block">What is still alive after 200 generations, in pink</small></span></label>{:else}<p class="quiet small">Press the map to look closer, down to single squares. The seed “Pip” gives the big world of a new chain.</p>{/if}
+		{#if parts.length}<ul class="ground">{#each TILES as name, i (name)}{#if parts[i]}<li><i style:background={INKS[i]}></i>{name}<b>{parts[i]}%</b></li>{/if}{/each}</ul>{/if}
+		<div class="acts"><button disabled={isPlanet ? !shown : !land} onclick={save}>{isPlanet ? 'Save this map for Godot' : 'Save for Godot'}</button></div>
 		{#if said}<p class="quiet small" role="status" style="overflow-wrap:anywhere">{said}</p>{/if}
 		{#if wrong}<p class="wrong" role="alert">{wrong}</p>{/if}
 	</div>
