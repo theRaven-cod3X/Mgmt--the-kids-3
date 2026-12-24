@@ -131,6 +131,15 @@ test('other hosts, other methods and a flood get nothing', async (t) => {
   assert.equal(post({ host: 'garden.malign.me', origin: 'https://garden.malign.me' }), false);
 });
 
+test('the page asks only for listed books and says plainly what is missing', async () => {
+  const { booksFrom, refusal } = await import('../public/adult-books.js');
+  assert.deepEqual(booksFrom({ books: [{ key: 'pip-grown-ups', title: 'Pip for Grown-ups', adult: true, languages: ['en', 'cat', '../x', 7] }, { key: 'pip-rooftop', title: 'Not ready', languages: [] }, { key: '../etc', title: 'No', languages: ['en'] }, null] }),
+    [{ key: 'pip-grown-ups', title: 'Pip for Grown-ups', languages: ['en', 'cat'] }]);
+  for (const wrong of [null, {}, { books: 'x' }]) assert.deepEqual(booksFrom(wrong), []);
+  assert.match(refusal(401, 'sign-in'), /Sign in/); assert.match(refusal(403, 'method'), /Google or with your e-mail/);
+  assert.match(refusal(403, 'confirm-adult'), /18 or older/); assert.match(refusal(404, 'missing'), /not here/); assert.match(refusal(429, undefined), /minute/);
+});
+
 test('the list is one place, pinned, and apart from the open shelves', () => {
   const pins = readAdultPins();
   assert.ok(pins.size > 0);

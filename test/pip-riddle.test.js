@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { isAdultBookFile } from '../server/adult-books.js';
 
 const page = readFileSync(new URL('../playground/pip-books.html', import.meta.url), 'utf8');
 const script = readFileSync(new URL('../playground/pip-riddle.js', import.meta.url), 'utf8');
@@ -15,10 +16,24 @@ test('the whole shelf works without scripts, and what needs one stays hidden unt
     return page.slice(from, page.indexOf('</ul>', from)).match(/class="book[^"]*" href="books\/[^"]+\.pdf"/g);
   };
   for (const id of ['little-books', 'ai-books', 'pet-books']) assert.equal(list(id).length, 34, id);
-  for (const book of ['dreams', 'weather', 'map', 'still', 'grown', 'heart']) assert.equal(list('book-' + book).length, 34, book);
+  for (const book of ['dreams', 'weather', 'map', 'still']) assert.equal(list('book-' + book).length, 34, book);
+  for (const book of ['grown', 'heart']) assert.equal(list('book-' + book), null, book + ' has no open file');
   for (const [book, id] of [['little', 'whole-book'], ['ai', 'ai-books'], ['pets', 'pet-books'], ['dreams', 'book-dreams'], ['heart', 'book-heart']]) {
     assert.ok(page.includes(`href="#${id}" data-book="${book}"`), 'a cover leads to its list without a script');
   }
+});
+
+test('a book for 18 and over has no file here: a grown-up is shown the way through Mars', () => {
+  assert.deepEqual([...page.matchAll(/data-book="(\w+)" data-adult>/g)].map((m) => m[1]), ['grown', 'heart']);
+  for (const name of page.matchAll(/books\/([^"]+\.pdf)/g)) assert.equal(isAdultBookFile(name[1]), false, name[1]);
+  const note = 'For readers aged 18 and over. A grown-up signs in to read this book. The way there is through Mars.';
+  for (const id of ['book-grown', 'book-heart']) {
+    const part = page.slice(page.indexOf(`id="${id}"`), page.indexOf('</details>', page.indexOf(`id="${id}"`)));
+    assert.ok(part.includes(note), id);
+    assert.deepEqual([...part.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['https://malign.io/#adults-books'], id);
+    assert.equal(part.match(/<a class="book edition"><b>/g).length, 34, id + ' still names its languages');
+  }
+  assert.ok(script.includes(note) && script.includes("const THROUGH_MARS = 'https://malign.io/#adults-books'"));
 });
 
 test('two short pages from each chapter for young children, none about death', () => {
@@ -58,7 +73,7 @@ test('every age book has an edition in each of the 32 languages, with nothing le
   for (const code of ['en', ...codes()]) {
     const { books } = booksIn(code);
     assert.equal(books.length, 6);
-    for (const book of books) assert.ok(page.includes(`href="books/${book.file}"`) && page.includes(`<small>${book.title}</small>`), book.file);
+    for (const book of books) assert.ok((isAdultBookFile(book.file) || page.includes(`href="books/${book.file}"`)) && page.includes(`<small>${book.title}</small>`), book.file);
     if (code === 'en') continue;
     const { words, numbers } = JSON.parse(readFileSync(new URL(`../tools/library/age-books/words/${code}.json`, import.meta.url), 'utf8'));
     assert.deepEqual(Object.keys(words).sort(), [...all].sort(), code + ' says what the English books say, no more and no less');
@@ -78,7 +93,7 @@ test('the cat and dog editions meow and woof, but help stays readable', async ()
     const { books } = booksIn(code);
     assert.equal(books.length, 6);
     books.forEach((book, b) => {
-      assert.ok(page.includes(`href="books/${book.file}" data-tip="Download the ${code.toUpperCase()} book (PDF, ${book.pages.length + 1} pages)"`) && page.includes(`<small>${book.title}</small>`), book.file);
+      assert.ok((isAdultBookFile(book.file) || page.includes(`href="books/${book.file}" data-tip="Download the ${code.toUpperCase()} book (PDF, ${book.pages.length + 1} pages)"`)) && page.includes(`<small>${book.title}</small>`), book.file);
       book.pages.forEach((p, i) => {
         const english = AGE_BOOKS[b].pages[i];
         if (forPeople(english, i)) assert.deepEqual(p, english);
@@ -93,7 +108,7 @@ test('the age books take one road, and the two for young children say nothing ab
   const { AGE_BOOKS } = await import('../tools/library/age-books/books.mjs');
   const words = (book, pages = book.pages) => pages.map(({ art, scene, ...said }) => JSON.stringify(said).replace(/<svg.*?<\/svg>/g, '')).join('\n');
   for (const book of AGE_BOOKS) {
-    assert.ok(page.includes(`href="books/${book.file}" data-tip="Download the EN book (PDF, ${book.pages.length + 1} pages)"`), book.file);
+    assert.ok(isAdultBookFile(book.file) || page.includes(`href="books/${book.file}" data-tip="Download the EN book (PDF, ${book.pages.length + 1} pages)"`), book.file);
     assert.match(script, new RegExp(`${book.key}: { list: '#book-${book.key} \\.book', about: '[^']* ${book.pages.length + 1} pages\\.'`), book.key);
     const road = book.pages.map((p) => p.part).filter(Boolean);
     assert.deepEqual(road, [...road].sort((a, b) => a - b), 'the parts come in order');

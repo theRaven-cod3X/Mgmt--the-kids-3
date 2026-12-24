@@ -162,6 +162,7 @@ read_setting() {
 
 # The installer also runs from a standalone copy of deploy/. The deploy tests compare these
 # exact, case-sensitive names with tools/library/published.json. Never infer them from the cache.
+# Pip's books for readers of 18 and over (server/adult-books.json) are never on this list: only the game hands them out.
 render_library_route() {
   local IFS='|'
   local -a books=(
@@ -295,74 +296,6 @@ render_library_route() {
     Pip-es-a-nem-is-olyan-ijeszto-MI-HU
     Pip-et-l-IA-qui-ne-fait-pas-si-peur-FR
     Pip-for-Cats-and-Dogs-EN
-    Pip-for-Grown-ups-AR
-    Pip-for-Grown-ups-BN
-    Pip-for-Grown-ups-CAT
-    Pip-for-Grown-ups-CS
-    Pip-for-Grown-ups-DE
-    Pip-for-Grown-ups-DOG
-    Pip-for-Grown-ups-EL
-    Pip-for-Grown-ups-EN
-    Pip-for-Grown-ups-ES
-    Pip-for-Grown-ups-FA
-    Pip-for-Grown-ups-FI
-    Pip-for-Grown-ups-FR
-    Pip-for-Grown-ups-HE
-    Pip-for-Grown-ups-HI
-    Pip-for-Grown-ups-HU
-    Pip-for-Grown-ups-ID
-    Pip-for-Grown-ups-IT
-    Pip-for-Grown-ups-JA
-    Pip-for-Grown-ups-KO
-    Pip-for-Grown-ups-LT
-    Pip-for-Grown-ups-NL
-    Pip-for-Grown-ups-PL
-    Pip-for-Grown-ups-PT
-    Pip-for-Grown-ups-RO
-    Pip-for-Grown-ups-RU
-    Pip-for-Grown-ups-SK
-    Pip-for-Grown-ups-SV
-    Pip-for-Grown-ups-SW
-    Pip-for-Grown-ups-TA
-    Pip-for-Grown-ups-TH
-    Pip-for-Grown-ups-TR
-    Pip-for-Grown-ups-UK
-    Pip-for-Grown-ups-VI
-    Pip-for-Grown-ups-ZH
-    Pip-for-Kids-at-Heart-AR
-    Pip-for-Kids-at-Heart-BN
-    Pip-for-Kids-at-Heart-CAT
-    Pip-for-Kids-at-Heart-CS
-    Pip-for-Kids-at-Heart-DE
-    Pip-for-Kids-at-Heart-DOG
-    Pip-for-Kids-at-Heart-EL
-    Pip-for-Kids-at-Heart-EN
-    Pip-for-Kids-at-Heart-ES
-    Pip-for-Kids-at-Heart-FA
-    Pip-for-Kids-at-Heart-FI
-    Pip-for-Kids-at-Heart-FR
-    Pip-for-Kids-at-Heart-HE
-    Pip-for-Kids-at-Heart-HI
-    Pip-for-Kids-at-Heart-HU
-    Pip-for-Kids-at-Heart-ID
-    Pip-for-Kids-at-Heart-IT
-    Pip-for-Kids-at-Heart-JA
-    Pip-for-Kids-at-Heart-KO
-    Pip-for-Kids-at-Heart-LT
-    Pip-for-Kids-at-Heart-NL
-    Pip-for-Kids-at-Heart-PL
-    Pip-for-Kids-at-Heart-PT
-    Pip-for-Kids-at-Heart-RO
-    Pip-for-Kids-at-Heart-RU
-    Pip-for-Kids-at-Heart-SK
-    Pip-for-Kids-at-Heart-SV
-    Pip-for-Kids-at-Heart-SW
-    Pip-for-Kids-at-Heart-TA
-    Pip-for-Kids-at-Heart-TH
-    Pip-for-Kids-at-Heart-TR
-    Pip-for-Kids-at-Heart-UK
-    Pip-for-Kids-at-Heart-VI
-    Pip-for-Kids-at-Heart-ZH
     Pip-gwa-Geureoke-Museopji-Aneun-Ingongjineung-KO
     Pip-i-ne-takoy-uzh-strashny-II-RU
     Pip-i-ne-takyi-uzhe-i-strashnyi-ShI-UK

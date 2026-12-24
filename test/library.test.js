@@ -5,6 +5,7 @@ import { readFileSync, readdirSync, lstatSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isAdultBookFile } from '../server/adult-books.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (file) => readFileSync(join(root, file), 'utf8');
@@ -20,7 +21,8 @@ test('library uses a dedicated storage target and denies all browser and app req
     assert.match(file, /^[a-zA-Z0-9_-]+\.pdf$/);
     assert.match(hash, /^[a-f0-9]{64}$/);
   }
-  assert.equal(new Set(Object.values(catalogue)).size, 306);
+  assert.equal(new Set(Object.values(catalogue)).size, 238);
+  for (const file of Object.keys(catalogue)) assert.equal(isAdultBookFile(file), false, file + ' is for readers of 18 and over, never an open download');
 });
 
 test('release includes no source archives, little books or private import data', () => {

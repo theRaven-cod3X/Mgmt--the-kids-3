@@ -471,7 +471,8 @@ the approved files in `/var/lib/game-library/published/books/` under the exact n
 Caddy needs read access to these files and search permission on their parent directories. Keep the published
 directory free of symlinks, archives and unpublished material. A missing PDF returns 404. The child’s browser
 only uses its own site's `/books/` addresses. Follow the [library migration and rollback guide](../tools/library/README.md).
-`deploy/install-books.sh` fills this folder and the game's own copies of Pip's English books.
+`deploy/install-books.sh` fills this folder and the game's own copies of Pip's English books. It puts the books for readers
+of 18 and over (`server/adult-books.json`) into `BOOKS_DIR/adult` only. No public address serves those.
 Check every download against its fingerprint before release. Install the external cache **before merging**
 where the server automatically follows main. The running deploy script may predate the new cache check.
 
