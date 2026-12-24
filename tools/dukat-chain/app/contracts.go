@@ -31,8 +31,8 @@ import (
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
 )
 
-// The program runs contracts with x/wasm. Four from ../../../contracts stand in the first block: the member
-// list, the Assembly, its timelock and the juries. The timelock is the chain's authority. It holds the treasury, and
+// The program runs contracts with x/wasm. Six from ../../../contracts stand in the first block: the member
+// list, the Assembly, its timelock, the juries, the Senate and the common life. The timelock is the chain's authority. It holds the treasury, and
 // it alone may send what the members decided. No person's key can.
 //
 // Code reaches the chain only after a vote on its checksum (MsgStoreContract in ../dukat), and only the timelock
@@ -41,12 +41,14 @@ type contracts struct{ wasm wasmkeeper.Keeper }
 
 type object = map[string]any
 
-// The four contracts, in the order they are made. The order gives them their addresses.
+// The six contracts, in the order they are made. The order gives them their addresses.
 const (
 	membersCode = iota + 1
 	assemblyCode
 	timelockCode
 	juryCode
+	senateCode
+	civicCode
 )
 
 func contractAddress(code uint64) sdk.AccAddress {
@@ -70,7 +72,7 @@ func (a *App) addContracts(options servertypes.AppOptions, keys map[string]*stor
 		wasmkeeper.BuiltInCapabilities(), assemblyAddress().String(),
 		wasmkeeper.WithMessageHandlerDecorator(func(next wasmkeeper.Messenger) wasmkeeper.Messenger { return onlyHere{next} }),
 		wasmkeeper.WithQueryHandlerDecorator(func(next wasmkeeper.WasmVMQueryHandler) wasmkeeper.WasmVMQueryHandler {
-			return askHere{next, a.Dukat.HasWorld}
+			return askHere{next, a.Dukat}
 		}))
 
 	a.assembly.IsMember = func(ctx context.Context, who sdk.AccAddress) (bool, error) {
@@ -83,15 +85,39 @@ func (a *App) addContracts(options servertypes.AppOptions, keys map[string]*stor
 	a.assembly.StoreCode = func(ctx context.Context, code []byte) (uint64, error) {
 		return a.storeCode(sdk.UnwrapSDKContext(ctx), code)
 	}
+	a.assembly.InSenate = func(ctx context.Context, who sdk.AccAddress) (bool, error) {
+		if !a.has(ctx, senateCode) {
+			return false, nil
+		}
+		var office struct{ Seat, Next *uint8 }
+		err := a.read(ctx, senateCode, object{"office": object{"addr": who.String()}}, &office)
+		return office.Seat != nil || office.Next != nil, err
+	}
+	a.assembly.Paused = func(ctx context.Context) (bool, error) {
+		if !a.has(ctx, senateCode) {
+			return false, nil
+		}
+		// Asked before every game, and the player does not pay for it.
+		free := sdk.UnwrapSDKContext(ctx).WithGasMeter(storetypes.NewInfiniteGasMeter())
+		var pause struct{ Paused bool }
+		return pause.Paused, a.read(free, senateCode, object{"pause": object{}}, &pause)
+	}
 	return []module.AppModule{wasm.NewAppModule(a.codec, &a.wasm, a.Staking, a.Accounts, a.Bank, a.MsgServiceRouter())}
 }
 
-// ask puts a yes or no question to one of the four contracts.
+// has tells whether this chain began with one of the contracts. On an older chain a vote may have started another
+// contract at the same address.
+func (a *App) has(ctx context.Context, code uint64) bool {
+	info := a.wasm.GetContractInfo(ctx, contractAddress(code))
+	return info != nil && info.Label == contractNames[code-1]
+}
+
+// ask puts a yes or no question to one of the six contracts.
 func (a *App) ask(ctx context.Context, code uint64, question any) (yes bool, err error) {
 	return yes, a.read(ctx, code, question, &yes)
 }
 
-// read puts any question to one of the four contracts.
+// read puts any question to one of the six contracts.
 func (a *App) read(ctx context.Context, code uint64, question, answer any) error {
 	data, err := json.Marshal(question)
 	if err != nil {
@@ -137,23 +163,17 @@ func (h onlyHere) DispatchMsg(ctx sdk.Context, contract sdk.AccAddress, port str
 	return h.next.DispatchMsg(ctx, contract, port, msg)
 }
 
-// askHere lets contracts ask about coins, about each other, and whether this chain has a world: {"world": ID}.
+// askHere lets contracts ask about coins, about each other, and about the chain's own record: its games, who played
+// them, and who keeps the chain. The questions are chain::Question in ../../../contracts/dao-common.
 type askHere struct {
-	next     wasmkeeper.WasmVMQueryHandler
-	hasWorld func(context.Context, string) (bool, error)
+	next   wasmkeeper.WasmVMQueryHandler
+	record dukat.Keeper
 }
 
 func (h askHere) HandleQuery(ctx sdk.Context, caller sdk.AccAddress, q wasmvmtypes.QueryRequest) ([]byte, error) {
 	if q.Custom != nil {
-		var about struct {
-			World string `json:"world"`
-		}
-		if json.Unmarshal(q.Custom, &about) == nil && about.World != "" {
-			found, err := h.hasWorld(ctx, about.World)
-			if err != nil {
-				return nil, err
-			}
-			return json.Marshal(found)
+		if answer, known, err := h.record.Answer(ctx, q.Custom); known || err != nil {
+			return answer, err
 		}
 	}
 	if q.Bank == nil && q.Wasm == nil {
@@ -172,9 +192,13 @@ const assemblyState = "assembly"
 var compiledContracts embed.FS
 
 // contractNames are in the order of the codes above.
-var contractNames = [4]string{"members", "assembly", "timelock", "jury"}
+var contractNames = [6]string{"members", "assembly", "timelock", "jury", "senate", "civic"}
 
-// Founding is what the four contracts are made from.
+// QuickFoundingDays is how long the founding term of a quick chain lasts unless told otherwise: the first Senate sits
+// down after two hours and ten minutes, and nominations for it open after ten.
+const QuickFoundingDays = 130
+
+// Founding is what the six contracts are made from.
 type Founding struct {
 	Founder string   `json:"founder"`
 	Members []string `json:"members"`
@@ -186,11 +210,15 @@ type Founding struct {
 	// Beacon takes the place of the public one, for tests without a network.
 	Beacon json.RawMessage `json:"beacon,omitempty"`
 	// Code is what each contract runs, in the order above.
-	Code [4][]byte `json:"code"`
+	Code [6][]byte `json:"code"`
+	// FoundingDays is the length of the founding term in Charter days, on a quick chain only. Elsewhere it ends on
+	// 25 April 2030. 0 goes on with the terms of the chain before, if there was one.
+	FoundingDays uint64 `json:"founding_days,omitempty"`
 }
 
 // CarriedAssembly is what an Assembly takes to a new chain: its members with the moment each joined, the rules they
-// voted, and what juries found. Open votes, open cases and approved code stay behind.
+// voted, what juries found, the terms with who sat in the Senate, and the honours. Open votes, elections, cases, grants
+// and approved code stay behind.
 type CarriedAssembly struct {
 	Founder       string            `json:"founder"`
 	Members       []CarriedMember   `json:"members"`
@@ -202,6 +230,11 @@ type CarriedAssembly struct {
 	JuryRules     json.RawMessage   `json:"jury_rules"`
 	FactKinds     []string          `json:"fact_kinds"`
 	Facts         []json.RawMessage `json:"facts"`
+	// The last four are empty for a chain that had no Senate.
+	Senate      json.RawMessage   `json:"senate,omitempty"`
+	SenateRules json.RawMessage   `json:"senate_rules,omitempty"`
+	CivicRules  json.RawMessage   `json:"civic_rules,omitempty"`
+	Honours     []json.RawMessage `json:"honours,omitempty"`
 }
 
 type CarriedMember struct {
@@ -235,9 +268,7 @@ func (a *App) carryAssembly(ctx sdk.Context) (*CarriedAssembly, error) {
 		Rules json.RawMessage `json:"rules"`
 		Kinds []string        `json:"kinds"`
 	}
-	// On an older chain a vote may have started another contract at this address.
-	jury := a.wasm.GetContractInfo(ctx, contractAddress(juryCode))
-	juries := jury != nil && jury.Label == contractNames[juryCode-1]
+	juries := a.has(ctx, juryCode)
 	from := map[uint64]*json.RawMessage{assemblyCode: &c.VoteRules, timelockCode: &c.TimelockRules}
 	if juries {
 		from[juryCode] = &c.JuryRules
@@ -273,7 +304,35 @@ func (a *App) carryAssembly(ctx sdk.Context) (*CarriedAssembly, error) {
 		}
 		c.Facts = append(c.Facts, page...)
 		if len(page) < carryPage {
-			return c, nil
+			return c, a.carrySenate(ctx, c)
+		}
+	}
+}
+
+func (a *App) carrySenate(ctx sdk.Context, c *CarriedAssembly) error {
+	if !a.has(ctx, senateCode) || !a.has(ctx, civicCode) {
+		return nil
+	}
+	if err := a.read(ctx, senateCode, object{"carry": object{}}, &c.Senate); err != nil {
+		return err
+	}
+	for code, to := range map[uint64]*json.RawMessage{senateCode: &c.SenateRules, civicCode: &c.CivicRules} {
+		var config struct {
+			Rules json.RawMessage `json:"rules"`
+		}
+		if err := a.read(ctx, code, object{"config": object{}}, &config); err != nil {
+			return err
+		}
+		*to = config.Rules
+	}
+	for {
+		var page []json.RawMessage
+		if err := a.read(ctx, civicCode, object{"honours": object{"after": len(c.Honours), "limit": carryPage}}, &page); err != nil {
+			return err
+		}
+		c.Honours = append(c.Honours, page...)
+		if len(page) < carryPage {
+			return nil
 		}
 	}
 }
@@ -358,7 +417,23 @@ func (a *App) moveTreasury(state map[string]json.RawMessage) error {
 	return err
 }
 
-// startAssembly makes the four contracts, as the timelock itself, so no person is ever their admin.
+// foundingUntil is when the founding term ends, or nothing for the Charter's own day.
+func (f *Founding) foundingUntil(start int64) (*uint64, error) {
+	if !f.QuickDays {
+		return nil, nil
+	}
+	if f.FoundingDays == 0 && f.Carried != nil && f.Carried.Senate != nil {
+		var terms struct {
+			FoundingUntil uint64 `json:"founding_until"`
+		}
+		err := json.Unmarshal(f.Carried.Senate, &terms)
+		return &terms.FoundingUntil, err
+	}
+	until := uint64(start) + cmp.Or(f.FoundingDays, QuickFoundingDays)*60
+	return &until, nil
+}
+
+// startAssembly makes the six contracts, as the timelock itself, so no person is ever their admin.
 func (a *App) startAssembly(ctx sdk.Context, state map[string]json.RawMessage) error {
 	raw, ok := state[assemblyState]
 	if !ok {
@@ -369,22 +444,36 @@ func (a *App) startAssembly(ctx sdk.Context, state map[string]json.RawMessage) e
 		return err
 	}
 	members, assembly, timelock, jury := contractAddress(membersCode).String(), contractAddress(assemblyCode).String(), assemblyAddress().String(), contractAddress(juryCode).String()
-	four := [4]object{
-		{"timelock": timelock, "jury": jury, "founder": f.Founder, "initial": f.Members, "daily_cap": 0},
-		{"members": members, "timelock": timelock, "jury": jury, "founder": f.Founder},
-		{"assembly": assembly, "members": members, "jury": jury},
-		{"assembly": assembly, "members": members, "timelock": timelock},
+	senate, civic := contractAddress(senateCode).String(), contractAddress(civicCode).String()
+	until, err := f.foundingUntil(ctx.BlockTime().Unix())
+	if err != nil {
+		return err
+	}
+	six := [6]object{
+		{"timelock": timelock, "jury": jury, "founder": f.Founder, "initial": f.Members, "daily_cap": 0, "founding_until": until,
+			"senate": senate, "chambers": []string{assembly, jury, senate, civic}},
+		{"members": members, "timelock": timelock, "jury": jury, "senate": senate, "civic": civic, "founder": f.Founder, "founding_until": until},
+		{"assembly": assembly, "members": members, "jury": jury, "senate": senate, "civic": civic},
+		{"assembly": assembly, "members": members, "timelock": timelock, "civic": civic},
+		{"assembly": assembly, "members": members, "timelock": timelock, "jury": jury, "founder": f.Founder, "founding_until": until},
+		{"assembly": assembly, "members": members, "timelock": timelock, "jury": jury, "senate": senate, "founder": f.Founder, "denom": dukat.Denom},
 	}
 	if f.Beacon != nil {
-		four[3]["beacon"] = f.Beacon
+		six[3]["beacon"] = f.Beacon
 	}
 	if c := f.Carried; c != nil {
-		four[0]["carried"], four[0]["registrar"], four[0]["daily_cap"], four[0]["maturity_days"] = c.Members, c.Registrar, c.DailyCap, c.MaturityDays
-		four[1]["rules"], four[2]["rules"], four[3]["rules"] = c.VoteRules, c.TimelockRules, c.JuryRules
-		four[3]["kinds"], four[3]["facts"] = c.FactKinds, c.Facts
+		six[0]["carried"], six[0]["registrar"], six[0]["daily_cap"], six[0]["maturity_days"] = c.Members, c.Registrar, c.DailyCap, c.MaturityDays
+		six[1]["rules"], six[2]["rules"], six[3]["rules"] = c.VoteRules, c.TimelockRules, c.JuryRules
+		six[3]["kinds"], six[3]["facts"] = c.FactKinds, c.Facts
+		if c.Senate != nil {
+			six[4]["rules"], six[5]["rules"], six[5]["honours"] = c.SenateRules, c.CivicRules, c.Honours
+			if f.FoundingDays == 0 {
+				six[4]["carried"] = c.Senate
+			}
+		}
 	}
 	keeper := wasmkeeper.NewGovPermissionKeeper(a.wasm)
-	for i, init := range four {
+	for i, init := range six {
 		label := contractNames[i]
 		init["rehearsal"] = f.QuickDays
 		id, err := a.storeCode(ctx, f.Code[i])

@@ -8,6 +8,8 @@
 //! - **Proof of time.** A new member's vote counts once they have been a member for `maturity_days` (30). The
 //!   Assembly asks `electorate` and `may_vote` for the moment a vote opened, so joining late cannot swing it. The
 //!   count is exact and cheap: joins are an append-only log in time order, and departures a Fenwick tree over it.
+//! - **Sleeping members** (Part II). Whoever has neither voted nor played for a year can be marked as asleep, by anyone.
+//!   They keep every right and still sit in the lot, and no quorum counts them. Voting or playing wakes them.
 //! - **Juries** (dao-jury) are drawn here, by a lot over the join log. Leaving moves nobody else's place in it. A jury
 //!   may end a membership that a person holds beside their own, and nothing else.
 //! - **A new chain** takes the members along with the moment each joined, so nobody waits twice or skips the wait.
@@ -20,7 +22,8 @@ use cosmwasm_std::{
 };
 use cw_storage_plus::{Bound, Item, Map};
 use dao_common::msg::members::*;
-use dao_common::{day_secs, maturity_ok, Lot, HANDOVER, MATURITY_DAYS, PAUSE_DAYS};
+use dao_common::msg::{chain, senate};
+use dao_common::{day_secs, maturity_ok, Lot, HANDOVER, MATURITY_DAYS, PAUSE_DAYS, SLEEP_DAYS};
 use serde::{Deserialize, Serialize};
 
 const CONTRACT: &str = "crates.io:dao-members";
@@ -35,6 +38,9 @@ struct Config {
     maturity_days: u64,
     day_secs: u64,
     founding_until: u64,
+    started: u64,
+    senate: Option<Addr>,
+    chambers: Vec<Addr>,
 }
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -54,6 +60,12 @@ const PLACES: Map<u64, Addr> = Map::new("places");
 const LOG_LEN: Item<u64> = Item::new("log_len");
 /// A Fenwick tree over the log: how many of the first n joins have left since.
 const GONE: Map<u64, u64> = Map::new("gone");
+/// The same for the members who sleep, and who they are.
+const SLEEPING: Map<u64, u64> = Map::new("sleeping");
+const ASLEEP: Map<&Addr, ()> = Map::new("asleep");
+const ASLEEP_COUNT: Item<u64> = Item::new("asleep_count");
+/// When a member last took part, as the DAO's contracts told.
+const ACTIVE: Map<&Addr, u64> = Map::new("active");
 const FENWICK_SIZE: u64 = 1 << 32;
 /// (day number, members the registrar added that day)
 const REGISTERED_TODAY: Item<(u64, u32)> = Item::new("registered_today");
@@ -79,12 +91,19 @@ pub fn instantiate(deps: DepsMut, env: Env, _info: MessageInfo, msg: Instantiate
         daily_cap: msg.daily_cap,
         maturity_days,
         day_secs: day,
-        // the founding term ends at the handover; in rehearsal it is as the clock runs
-        founding_until: HANDOVER,
+        founding_until: match msg.founding_until {
+            Some(t) if msg.rehearsal => t,
+            Some(t) if t != HANDOVER => return Err(refused("The founding term ends on 25 April 2030, as the Charter says.")),
+            _ => HANDOVER,
+        },
+        started: env.block.time.seconds(),
+        senate: msg.senate.map(|s| deps.api.addr_validate(&s)).transpose()?,
+        chambers: msg.chambers.iter().map(|c| deps.api.addr_validate(c)).collect::<StdResult<_>>()?,
     };
     CONFIG.save(deps.storage, &cfg)?;
     COUNT.save(deps.storage, &0)?;
     LOG_LEN.save(deps.storage, &0)?;
+    ASLEEP_COUNT.save(deps.storage, &0)?;
     PAUSED_UNTIL.save(deps.storage, &0)?;
     for a in &msg.initial {
         let a = deps.api.addr_validate(a)?;
@@ -114,24 +133,48 @@ fn add(store: &mut dyn Storage, a: &Addr, at: u64, by_registrar: bool) -> StdRes
     Ok(true)
 }
 
+/// Adds one place to a Fenwick tree over the log, or takes it out again.
+fn mark(store: &mut dyn Storage, tree: &Map<u64, u64>, seq: u64, on: bool) -> StdResult<()> {
+    let mut i = seq;
+    while i <= FENWICK_SIZE {
+        let v = tree.may_load(store, i)?.unwrap_or(0);
+        tree.save(store, i, &(if on { v + 1 } else { v - 1 }))?;
+        i += i & i.wrapping_neg();
+    }
+    Ok(())
+}
+
+fn wake(store: &mut dyn Storage, a: &Addr) -> StdResult<()> {
+    if !ASLEEP.has(store, a) {
+        return Ok(());
+    }
+    ASLEEP.remove(store, a);
+    ASLEEP_COUNT.update(store, |n| -> StdResult<u64> { Ok(n - 1) })?;
+    let seq = MEMBERS.load(store, a)?.seq;
+    mark(store, &SLEEPING, seq, false)
+}
+
+/// When this member last voted or played. A game reaches the chain without this contract, so it asks the chain.
+fn last_active(deps: Deps, env: &Env, cfg: &Config, a: &Addr, e: &Entry) -> StdResult<u64> {
+    let played: u64 = chain::ask(deps, env, &chain::Question::Played(a.to_string()))?.unwrap_or(0);
+    Ok(ACTIVE.may_load(deps.storage, a)?.unwrap_or(0).max(e.joined_at).max(cfg.started).max(played))
+}
+
 fn remove(store: &mut dyn Storage, a: &Addr) -> StdResult<bool> {
     let Some(e) = MEMBERS.may_load(store, a)? else { return Ok(false) };
+    wake(store, a)?;
+    ACTIVE.remove(store, a);
     MEMBERS.remove(store, a);
     PLACES.remove(store, e.seq);
     COUNT.update(store, |n| -> StdResult<u64> { Ok(n - 1) })?;
-    let mut i = e.seq;
-    while i <= FENWICK_SIZE {
-        let v = GONE.may_load(store, i)?.unwrap_or(0);
-        GONE.save(store, i, &(v + 1))?;
-        i += i & i.wrapping_neg();
-    }
+    mark(store, &GONE, e.seq, true)?;
     Ok(true)
 }
 
-fn gone_among_first(store: &dyn Storage, mut n: u64) -> StdResult<u64> {
+fn among_first(store: &dyn Storage, tree: &Map<u64, u64>, mut n: u64) -> StdResult<u64> {
     let mut sum = 0;
     while n > 0 {
-        sum += GONE.may_load(store, n)?.unwrap_or(0);
+        sum += tree.may_load(store, n)?.unwrap_or(0);
         n -= n & n.wrapping_neg();
     }
     Ok(sum)
@@ -205,6 +248,12 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             if PAUSED_UNTIL.load(deps.storage)? > now {
                 return Err(refused("The registrar is paused."));
             }
+            if let Some(senate) = &cfg.senate {
+                let p: senate::PauseResponse = deps.querier.query_wasm_smart(senate, &senate::QueryMsg::Pause {})?;
+                if p.paused {
+                    return Err(refused("The game's writes are paused."));
+                }
+            }
             let today = now / cfg.day_secs;
             let (day, mut done) = REGISTERED_TODAY.may_load(deps.storage)?.unwrap_or((today, 0));
             if day != today {
@@ -253,6 +302,40 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             }
             Ok(Response::new().add_attribute("action", "leave"))
         }
+        ExecuteMsg::Active { addr } => {
+            if !cfg.chambers.contains(&info.sender) {
+                return Err(refused("Only the DAO's contracts tell who took part."));
+            }
+            let a = deps.api.addr_validate(&addr)?;
+            if MEMBERS.has(deps.storage, &a) {
+                ACTIVE.save(deps.storage, &a, &now)?;
+                wake(deps.storage, &a)?;
+            }
+            Ok(Response::new())
+        }
+        ExecuteMsg::Wake {} => {
+            if !MEMBERS.has(deps.storage, &info.sender) {
+                return Err(refused("Not a member."));
+            }
+            ACTIVE.save(deps.storage, &info.sender, &now)?;
+            wake(deps.storage, &info.sender)?;
+            Ok(Response::new().add_attribute("action", "wake"))
+        }
+        ExecuteMsg::Sleep { addrs } => {
+            for a in addrs {
+                let a = deps.api.addr_validate(&a)?;
+                let e = MEMBERS.may_load(deps.storage, &a)?.ok_or_else(|| refused("Not a member."))?;
+                if now < last_active(deps.as_ref(), &env, &cfg, &a, &e)? + SLEEP_DAYS * cfg.day_secs {
+                    return Err(refused("This member voted or played less than a year ago."));
+                }
+                if !ASLEEP.has(deps.storage, &a) {
+                    ASLEEP.save(deps.storage, &a, &())?;
+                    ASLEEP_COUNT.update(deps.storage, |n| -> StdResult<u64> { Ok(n + 1) })?;
+                    mark(deps.storage, &SLEEPING, e.seq, true)?;
+                }
+            }
+            Ok(Response::new().add_attribute("action", "sleep"))
+        }
         ExecuteMsg::Pause {} => {
             if info.sender != cfg.founder || now >= cfg.founding_until {
                 return Err(refused("Only the Founder, in the founding term, may pause the registrar."));
@@ -285,6 +368,7 @@ pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
                 day_secs: cfg.day_secs,
                 paused_until: (until > env.block.time.seconds()).then_some(until),
                 members: COUNT.load(deps.storage)?,
+                asleep: ASLEEP_COUNT.load(deps.storage)?,
             })
         }
         QueryMsg::Member { addr, .. } => {
@@ -309,7 +393,13 @@ pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
         }
         QueryMsg::Electorate { at } => {
             let joined = joined_for(deps.storage, &cfg, at)?;
-            to_json_binary(&(joined - gone_among_first(deps.storage, joined)?))
+            to_json_binary(&(joined - among_first(deps.storage, &GONE, joined)? - among_first(deps.storage, &SLEEPING, joined)?))
+        }
+        QueryMsg::Activity { addr } => {
+            let a = deps.api.addr_validate(&addr)?;
+            let e = MEMBERS.may_load(deps.storage, &a)?.ok_or_else(|| refused("Not a member."))?;
+            let last = last_active(deps, &env, &cfg, &a, &e)?;
+            to_json_binary(&ActivityResponse { asleep: ASLEEP.has(deps.storage, &a), last, sleeps_from: last + SLEEP_DAYS * cfg.day_secs })
         }
         QueryMsg::JoinedFor { at } => to_json_binary(&joined_for(deps.storage, &cfg, at)?),
         QueryMsg::Lot { seed, among, seats, except } => {
@@ -373,6 +463,9 @@ mod tests {
             maturity_days: None,
             jury: Some("jury".into()),
             carried: vec![],
+            founding_until: None,
+            senate: None,
+            chambers: vec!["assembly".into()],
             rehearsal: false,
         };
         instantiate(deps.as_mut(), env.clone(), mock_info("deployer", &[]), msg).unwrap();
@@ -476,7 +569,7 @@ mod tests {
 
         let start = |carried: Vec<CarriedMember>, day: u64| {
             let mut next = mock_dependencies();
-            let msg = InstantiateMsg { timelock: "timelock".into(), founder: "founder".into(), initial: vec![], registrar: None, daily_cap: 0, maturity_days: None, jury: None, carried, rehearsal: false };
+            let msg = InstantiateMsg { timelock: "timelock".into(), founder: "founder".into(), initial: vec![], registrar: None, daily_cap: 0, maturity_days: None, jury: None, carried, founding_until: None, senate: None, chambers: vec![], rehearsal: false };
             instantiate(next.as_mut(), at(&env, day * DAY), mock_info("deployer", &[]), msg).map(|_| next)
         };
         let next = start(all.members.clone(), 20).unwrap();

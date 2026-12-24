@@ -8,6 +8,9 @@ use cosmwasm_schema::cw_serde;
 use cosmwasm_std::{Binary, Coin, Decimal, Uint128};
 use sha2::{Digest, Sha256};
 
+use life::{CivicRules, Grant, SenateRules};
+
+pub mod life;
 pub mod msg;
 pub mod proto;
 
@@ -201,7 +204,9 @@ pub const MATURITY_DAYS: u64 = 30;
 pub fn maturity_ok(days: u64) -> bool {
     days <= 90
 }
-/// An emergency pause of the registrar's writes ends by itself after 7 days (pauseDays).
+/// A member who has neither voted nor played for this many days is asleep, and no quorum counts them (sleepDays).
+pub const SLEEP_DAYS: u64 = 365;
+/// An emergency pause ends by itself after 7 days (pauseDays).
 pub const PAUSE_DAYS: u64 = 7;
 
 // ---------- juries (public/governance.js; the Charter, Parts II, IV and VIII) ----------
@@ -378,6 +383,22 @@ pub enum Action {
     SetFactKinds { kinds: Vec<String> },
     /// An appeal: the Assembly's own verdict on a fact. It goes on top, and the jury's stays in the record.
     SetVerdict { world: String, kind: String, value: String, verdict: Verdict },
+
+    // Only where the DAO has a Senate (dao-senate).
+    SetSenateRules { rules: SenateRules },
+    /// Only by a recall: two thirds, in a secret ballot, and at once. It names the senator, so nobody else is hit.
+    RecallSenator { seat: u8, senator: String },
+    /// The same for the whole Senate. A new one is elected within 60 days.
+    Censure {},
+    /// An emergency pause of the game's writes for so many days from now, at most 30 at a time. 0 lifts one.
+    RatifyPause { days: u64 },
+
+    // Only where the DAO has a common life (dao-civic).
+    SetCivicRules { rules: CivicRules },
+    /// One field's grants. Half of each is paid at once and half when the work is published. Counts as a spend.
+    Programme { seat: u8, grants: Vec<Grant> },
+    /// The bridge, for a translation taken into the game: the one honour that no record of the chain can show.
+    GiveHonour { to: String, fact: String },
 }
 
 #[cw_serde]
@@ -399,7 +420,7 @@ impl Action {
     /// Does it wait the seven days of a spend? Stake is not spent, but a validator who lies loses a part of it.
     pub fn is_spend(&self) -> bool {
         match self {
-            Action::Spend { .. } | Action::FundPool { .. } | Action::StakeTreasury { .. } => true,
+            Action::Spend { .. } | Action::FundPool { .. } | Action::StakeTreasury { .. } | Action::Programme { .. } => true,
             Action::Execute { funds, .. } => !funds.is_empty(),
             _ => false,
         }
@@ -407,6 +428,16 @@ impl Action {
     /// Does it need the contract of the juries?
     pub fn needs_juries(&self) -> bool {
         matches!(self, Action::SetJuryRules { .. } | Action::SetFactKinds { .. } | Action::SetVerdict { .. })
+    }
+    pub fn needs_senate(&self) -> bool {
+        matches!(self, Action::SetSenateRules { .. } | Action::RecallSenator { .. } | Action::Censure {} | Action::RatifyPause { .. })
+    }
+    pub fn needs_civic(&self) -> bool {
+        matches!(self, Action::SetCivicRules { .. } | Action::Programme { .. } | Action::GiveHonour { .. })
+    }
+    /// The three things a recall may do. None of them changes a contract or a setting.
+    pub fn is_recall(&self) -> bool {
+        matches!(self, Action::RevokeLicence { .. } | Action::RecallSenator { .. } | Action::Censure {})
     }
     /// Does it need our own chain?
     pub fn is_home_only(&self) -> bool {

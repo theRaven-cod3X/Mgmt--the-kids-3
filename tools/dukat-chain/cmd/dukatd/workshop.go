@@ -112,6 +112,7 @@ func genesisCommand(a *app.App) *cobra.Command {
 	var chainID, at, carryPath string
 	var extra []string
 	var quickDays bool
+	var foundingDays uint64
 	cmd := &cobra.Command{
 		Use:   "genesis CARD.json...",
 		Short: "Write this home's genesis from the validators' public cards",
@@ -168,6 +169,13 @@ func genesisCommand(a *app.App) *cobra.Command {
 			if with.Assembly, err = app.NewFounding(members, quickDays, moved); err != nil {
 				return err
 			}
+			if foundingDays != 0 && !quickDays {
+				return errors.New("--founding-days needs --quick-days; elsewhere the founding term ends on 25 April 2030")
+			}
+			if foundingDays != 0 && (foundingDays < app.QuickFoundingDays || foundingDays > 1_300) {
+				return fmt.Errorf("--founding-days is from %d, which the first election needs, to 1300", app.QuickFoundingDays)
+			}
+			with.Assembly.FoundingDays = foundingDays
 			genesis, err := a.WorkshopGenesis(chainID, when, cards, with)
 			if err != nil {
 				return err
@@ -193,7 +201,7 @@ func genesisCommand(a *app.App) *cobra.Command {
 			if with.Carried != nil {
 				cmd.Printf("carried from %s: %d worlds, %d licences\n", with.Carried.ChainID, len(with.Carried.Worlds), len(with.Carried.Licences))
 				if moved != nil {
-					cmd.Printf("and its Assembly: %d members, %d verdicts of juries\n", len(moved.Members), len(moved.Facts))
+					cmd.Printf("and its Assembly: %d members, %d verdicts of juries, %d honours\n", len(moved.Members), len(moved.Facts), len(moved.Honours))
 				}
 			}
 			cmd.Printf("sha256 %x\n", sha256.Sum256(data))
@@ -202,6 +210,7 @@ func genesisCommand(a *app.App) *cobra.Command {
 	}
 	cmd.Flags().StringVar(&chainID, "chain-id", "dukat-workshop-1", "the chain's name; every new genesis needs a new one")
 	cmd.Flags().BoolVar(&quickDays, "quick-days", false, "one of the Assembly's days lasts a minute, to practise votes")
+	cmd.Flags().Uint64Var(&foundingDays, "founding-days", 0, "with --quick-days: how many of these days pass before the first Senate sits down (130, or as on the chain before)")
 	cmd.Flags().StringVar(&carryPath, "carry", "", "what \"workshop carry\" wrote on the chain before")
 	cmd.Flags().StringSliceVar(&extra, "member", nil, "the public address of one more first member with 100 test dukáty; repeat it for more")
 	cmd.Flags().StringVar(&at, "time", "", "when the chain starts, in UTC")

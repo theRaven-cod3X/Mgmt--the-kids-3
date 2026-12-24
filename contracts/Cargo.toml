@@ -1,7 +1,7 @@
 # The game's CosmWasm contracts. Not part of the Node server (which keeps no dependencies and no build step): these are
 # built once, reproducibly, with the CosmWasm optimizer, and stored on a chain by the Founder's own key (see README.md).
 [workspace]
-members = ["book-nft", "dao-common", "dao-members", "dao-assembly", "dao-timelock", "dao-jury", "dukat-token", "dukat-vesting", "dukat-rewards", "dao-tests"]
+members = ["book-nft", "dao-common", "dao-members", "dao-assembly", "dao-timelock", "dao-jury", "dao-senate", "dao-civic", "dukat-token", "dukat-vesting", "dukat-rewards", "dao-tests"]
 resolver = "2"
 
 [workspace.dependencies]
@@ -30,4 +30,12 @@ overflow-checks = true
 [profile.release.package.bls12_381]
 opt-level = "z"
 [profile.release.package.drand-verify]
+opt-level = "z"
+
+# Three more for size: a chain takes at most 800 KiB, and no function with more than a hundred local variables.
+[profile.release.package.dao-timelock]
+opt-level = "z"
+[profile.release.package.dao-senate]
+opt-level = "z"
+[profile.release.package.dao-civic]
 opt-level = "z"

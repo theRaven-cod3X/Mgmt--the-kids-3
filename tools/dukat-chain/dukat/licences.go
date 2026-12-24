@@ -20,6 +20,8 @@ const (
 	maxLicenceYears = 4
 	// jailsBeforeRecall this many times in a year puts a recall to the vote.
 	jailsBeforeRecall = 3
+	// senateCheck is how many blocks pass between two looks for a senator who runs a validator.
+	senateCheck = 100
 )
 
 // held is how long a validator without a licence stays out: until it gets one again.
@@ -81,7 +83,23 @@ func (k Keeper) mayOperate(ctx context.Context, operator sdk.ValAddress) error {
 	if !l.valid(ctx) {
 		return errors.New("this validator licence is no longer valid")
 	}
+	senator, err := k.inSenate(ctx, operator)
+	if err != nil {
+		return err
+	}
+	if senator {
+		return errSenator
+	}
 	return nil
+}
+
+var errSenator = errors.New("a senator does not run a validator: those who propose do not also keep the chain")
+
+func (k Keeper) inSenate(ctx context.Context, operator sdk.ValAddress) (bool, error) {
+	if k.assembly.InSenate == nil {
+		return false, nil
+	}
+	return k.assembly.InSenate(ctx, sdk.AccAddress(operator))
 }
 
 // grant gives a licence, or confirms it for the next term.
@@ -98,6 +116,13 @@ func (k Keeper) grant(ctx context.Context, operator sdk.ValAddress, until int64)
 		if !member {
 			return sdkerrors.ErrInvalidRequest.Wrap("only a member runs a validator")
 		}
+	}
+	senator, err := k.inSenate(ctx, operator)
+	if err != nil {
+		return err
+	}
+	if senator {
+		return sdkerrors.ErrInvalidRequest.Wrap(errSenator.Error())
 	}
 	all, err := k.licences(ctx)
 	if err != nil {
@@ -140,6 +165,8 @@ func (k Keeper) revoke(ctx context.Context, operator sdk.ValAddress) error {
 // keepLicences runs at every block. It takes the licence of everyone caught signing two different blocks, and
 // removes validators whose licence was revoked or has run out.
 //
+// Now and then it also looks for a validator whose operator has come to sit in the Senate.
+//
 // A validator leaves only while at least MinValidators licensed ones stay at work. Without that floor, all
 // licences ending on the same day would stop the chain, and with it the vote that could confirm them.
 func (k Keeper) keepLicences(ctx context.Context) error {
@@ -147,6 +174,7 @@ func (k Keeper) keepLicences(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	look := sdk.UnwrapSDKContext(ctx).BlockHeight()%senateCheck == 0
 	var leaving []stakingtypes.Validator
 	atWork := 0
 	for _, l := range all {
@@ -170,8 +198,14 @@ func (k Keeper) keepLicences(ctx context.Context) error {
 				return err
 			}
 		}
+		senator := false
+		if look && !validator.Jailed {
+			if senator, err = k.inSenate(ctx, operator); err != nil {
+				return err
+			}
+		}
 		switch {
-		case !l.valid(ctx):
+		case !l.valid(ctx) || senator:
 			leaving = append(leaving, validator)
 		case validator.IsBonded() && !validator.Jailed:
 			atWork++

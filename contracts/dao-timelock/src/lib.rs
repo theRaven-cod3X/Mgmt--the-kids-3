@@ -10,8 +10,9 @@
 //! - Code: a contract is started from, or migrated to, only code whose checksum the Assembly approved by vote. There is no action that
 //!   gives an admin key to a person, and none that sets a member's weight.
 //! - A jury may review a decision while it waits. It is held until the verdict, and then goes on or is dropped.
-//! - Recalls and censures remove a person; they change no contract. One recall reaches the timelock: taking back a
-//!   validator's licence, by two thirds and without a wait. An ordinary vote cannot do it.
+//! - Recalls and censures remove a person; they change no contract. A recall takes back a validator's licence or a
+//!   senator's seat, and a censure ends the whole Senate, by two thirds and without a wait. An ordinary vote cannot.
+//! - A field's grants go to the common life's contract (dao-civic), which pays them in two halves. They count as a spend.
 //! - Licences, the validators' reserve, training tasks and the treasury's stake are messages to our own chain, refused
 //!   anywhere else. At most 3% of the treasury goes to the reserve in a year. Stake over 5% of the treasury needs the
 //!   Charter's majority; it is not spent, so the yearly ceiling does not count it.
@@ -22,7 +23,8 @@ use cosmwasm_std::{
 };
 use cw_storage_plus::{Bound, Item, Map};
 use dao_common::msg::timelock::*;
-use dao_common::msg::{assembly, jury, members, token};
+use dao_common::life::{seat_ok, text_problem};
+use dao_common::msg::{assembly, civic, jury, members, senate, token};
 use dao_common::proto::home;
 use dao_common::{checksum_ok, day_secs, inflation_ok, is_home, kinds_problem, maturity_ok, reserve_share, Action, Kind, Pool, TimelockRules, SUBDENOM};
 use serde::{Deserialize, Serialize};
@@ -36,6 +38,8 @@ struct Config {
     token: Option<Addr>,
     vesting: Option<Addr>,
     jury: Option<Addr>,
+    senate: Option<Addr>,
+    civic: Option<Addr>,
     rules: TimelockRules,
     day_secs: u64,
     started: u64,
@@ -87,6 +91,8 @@ pub fn instantiate(deps: DepsMut, env: Env, _info: MessageInfo, msg: Instantiate
         token: msg.token.map(|a| deps.api.addr_validate(&a)).transpose()?,
         vesting: msg.vesting.map(|a| deps.api.addr_validate(&a)).transpose()?,
         jury: msg.jury.map(|a| deps.api.addr_validate(&a)).transpose()?,
+        senate: msg.senate.map(|a| deps.api.addr_validate(&a)).transpose()?,
+        civic: msg.civic.map(|a| deps.api.addr_validate(&a)).transpose()?,
         rules,
         day_secs: day_secs(msg.rehearsal, &env.block.chain_id).map_err(refused)?,
         started: env.block.time.seconds(),
@@ -125,8 +131,17 @@ fn outflow(a: &Action) -> Vec<Coin> {
     match a {
         Action::Spend { amount, .. } | Action::FundPool { amount, .. } => vec![amount.clone()],
         Action::Execute { funds, .. } => funds.clone(),
+        Action::Programme { grants, .. } => {
+            let sum = grants.iter().fold(Uint128::zero(), |sum, g| sum.saturating_add(g.amount));
+            vec![Coin { denom: SUBDENOM.into(), amount: sum }]
+        }
         _ => vec![],
     }
+}
+
+fn ask<T: serde::de::DeserializeOwned>(deps: Deps, whom: &Option<Addr>, question: &impl Serialize) -> StdResult<T> {
+    let whom = whom.as_ref().ok_or_else(|| refused("There is no Senate here."))?;
+    deps.querier.query_wasm_smart(whom, question)
 }
 
 fn is_operator(address: &str) -> bool {
@@ -136,13 +151,16 @@ fn is_operator(address: &str) -> bool {
 
 /// What is wrong with these actions for a proposal of this kind, or None (actionProblem() in timelock.js).
 fn problem(deps: Deps, env: &Env, cfg: &Config, kind: Kind, actions: &[Action]) -> StdResult<Option<String>> {
-    if kind == Kind::Recall && (actions.is_empty() || actions.iter().any(|a| !matches!(a, Action::RevokeLicence { .. }))) {
-        return Ok(Some("A recall or a censure removes a person; it changes no contract and no setting. Only a validator's licence is taken back here.".into()));
+    if kind == Kind::Recall && (actions.is_empty() || !actions.iter().all(Action::is_recall)) {
+        return Ok(Some("A recall or a censure removes a person; it changes no contract and no setting.".into()));
+    }
+    if kind != Kind::Recall && actions.iter().any(Action::is_recall) {
+        return Ok(Some("A licence is taken back by a recall, with two thirds. So is a seat in the Senate.".into()));
     }
     if actions.is_empty() {
         return Ok(Some("A proposal with nothing to do needs no timelock.".into()));
     }
-    let core: Vec<&Addr> = [&cfg.assembly, &cfg.members, &env.contract.address].into_iter().chain(&cfg.token).chain(&cfg.vesting).chain(&cfg.jury).collect();
+    let core: Vec<&Addr> = [&cfg.assembly, &cfg.members, &env.contract.address].into_iter().chain(&cfg.token).chain(&cfg.vesting).chain(&cfg.jury).chain(&cfg.senate).chain(&cfg.civic).collect();
     let mut totals: Vec<Coin> = vec![];
     let mut to_reserve = Uint128::zero();
     for a in actions {
@@ -151,6 +169,9 @@ fn problem(deps: Deps, env: &Env, cfg: &Config, kind: Kind, actions: &[Action]) 
         }
         if a.needs_juries() && cfg.jury.is_none() {
             return Ok(Some("There are no juries here.".into()));
+        }
+        if (a.needs_senate() && cfg.senate.is_none()) || (a.needs_civic() && cfg.civic.is_none()) {
+            return Ok(Some("There is no Senate here.".into()));
         }
         let why = match a {
             Action::Spend { to, amount } => {
@@ -203,11 +224,7 @@ fn problem(deps: Deps, env: &Env, cfg: &Config, kind: Kind, actions: &[Action]) 
                 }
             }
             Action::RevokeLicence { operator } => {
-                if kind != Kind::Recall {
-                    Some("A licence is taken back by a recall, with two thirds.".to_string())
-                } else {
-                    (!is_operator(operator)).then(|| "A licence names a validator's operator address.".to_string())
-                }
+                (!is_operator(operator)).then(|| "A licence names a validator's operator address.".to_string())
             }
             Action::FundPool { pool, amount } => {
                 if *pool == Pool::Validators {
@@ -233,6 +250,30 @@ fn problem(deps: Deps, env: &Env, cfg: &Config, kind: Kind, actions: &[Action]) 
             Action::SetFactKinds { kinds } => kinds_problem(kinds),
             // The contract of the juries checks that a jury decided this fact.
             Action::SetVerdict { .. } => None,
+            Action::SetSenateRules { rules } => rules.problem(),
+            Action::RatifyPause { days } => (*days > 60).then(|| "The Assembly ratifies a pause for a month at a time.".to_string()),
+            Action::RecallSenator { seat, senator } => {
+                let seats: Vec<senate::SeatResponse> = ask(deps, &cfg.senate, &senate::QueryMsg::Seats { term: None })?;
+                let holds = |s: &senate::SeatResponse| s.seat == *seat && s.holder.as_ref().is_some_and(|h| h.left.is_none() && h.addr == *senator);
+                (!seats.iter().any(holds)).then(|| "This member does not hold that seat.".to_string())
+            }
+            Action::Censure {} => {
+                let c: senate::ConfigResponse = ask(deps, &cfg.senate, &senate::QueryMsg::Config {})?;
+                (c.seated == 0).then(|| "Nobody sits in the Senate.".to_string())
+            }
+            Action::SetCivicRules { rules } => rules.problem(),
+            Action::Programme { seat, grants } => {
+                if seat_ok(*seat) {
+                    let y = this_year(deps, env, cfg, SUBDENOM)?;
+                    ask(deps, &cfg.civic, &civic::QueryMsg::CheckProgramme { seat: *seat, year: y.year, treasury: y.start_balance, grants: grants.clone() })?
+                } else {
+                    Some("The Senate has seats 1 to 27.".to_string())
+                }
+            }
+            Action::GiveHonour { to, fact } => match deps.api.addr_validate(to) {
+                Err(_) => Some("An honour goes to a member's address.".to_string()),
+                Ok(_) => text_problem("The translation's name", fact, 100),
+            },
             // The chain shares it out and checks that the treasury holds it. Taking stake back is never a big spend.
             Action::StakeTreasury { amount } => {
                 let balance = deps.querier.query_balance(&env.contract.address, SUBDENOM)?.amount;
@@ -364,6 +405,10 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
                 let exec = |contract: &Addr, msg: Binary| -> CosmosMsg {
                     WasmMsg::Execute { contract_addr: contract.to_string(), msg, funds: vec![] }.into()
                 };
+                let to = |whom: &Option<Addr>, msg: Binary, funds: Vec<Coin>| -> StdResult<CosmosMsg> {
+                    let whom = whom.as_ref().ok_or_else(|| refused("There is no Senate here."))?;
+                    Ok(WasmMsg::Execute { contract_addr: whom.to_string(), msg, funds }.into())
+                };
                 match a.clone() {
                     Action::Spend { to, amount } => msgs.push(BankMsg::Send { to_address: to, amount: vec![amount] }.into()),
                     Action::UpdateMembers { add, remove } => {
@@ -420,6 +465,21 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
                     Action::SetVerdict { world, kind, value, verdict } => {
                         msgs.push(juries(jury::ExecuteMsg::SetVerdict { world, kind, value, verdict })?)
                     }
+                    Action::SetSenateRules { rules } => msgs.push(to(&cfg.senate, to_json_binary(&senate::ExecuteMsg::UpdateRules { rules })?, vec![])?),
+                    Action::RecallSenator { seat, senator } => {
+                        msgs.push(to(&cfg.senate, to_json_binary(&senate::ExecuteMsg::Recall { seat, senator })?, vec![])?)
+                    }
+                    Action::Censure {} => msgs.push(to(&cfg.senate, to_json_binary(&senate::ExecuteMsg::Censure {})?, vec![])?),
+                    Action::RatifyPause { days } => msgs.push(to(&cfg.senate, to_json_binary(&senate::ExecuteMsg::Ratify { days })?, vec![])?),
+                    Action::SetCivicRules { rules } => msgs.push(to(&cfg.civic, to_json_binary(&civic::ExecuteMsg::SetRules { rules })?, vec![])?),
+                    Action::Programme { seat, grants } => {
+                        let y = this_year(deps.as_ref(), &env, &cfg, SUBDENOM)?;
+                        let msg = civic::ExecuteMsg::Programme { seat, year: y.year, treasury: y.start_balance, grants };
+                        msgs.push(to(&cfg.civic, to_json_binary(&msg)?, outflow(a))?)
+                    }
+                    Action::GiveHonour { to: member, fact } => {
+                        msgs.push(to(&cfg.civic, to_json_binary(&civic::ExecuteMsg::GiveHonour { to: member, fact })?, vec![])?)
+                    }
                     Action::StakeTreasury { amount } => msgs.push(home::stake_treasury(me, amount.u128())),
                 }
             }
@@ -449,6 +509,8 @@ pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
             token: cfg.token.as_ref().map(Addr::to_string),
             vesting: cfg.vesting.as_ref().map(Addr::to_string),
             jury: cfg.jury.as_ref().map(Addr::to_string),
+            senate: cfg.senate.as_ref().map(Addr::to_string),
+            civic: cfg.civic.as_ref().map(Addr::to_string),
             rules: cfg.rules.clone(),
             approved_code: APPROVED.keys(deps.storage, None, None, Order::Ascending).collect::<StdResult<_>>()?,
             day_secs: cfg.day_secs,

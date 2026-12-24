@@ -108,6 +108,9 @@ func (s server) TransferWorld(ctx context.Context, msg *MsgTransferWorld) (*MsgT
 }
 
 func (s server) OpenWorld(ctx context.Context, msg *MsgOpenWorld) (*MsgOpenWorldResponse, error) {
+	if err := s.games.MayPlay(ctx); err != nil {
+		return nil, err
+	}
 	w, err := s.owned(ctx, msg.Id, msg.Owner)
 	if err != nil {
 		return nil, err
@@ -179,6 +182,9 @@ func (s server) JoinWorld(ctx context.Context, msg *MsgJoinWorld) (*MsgJoinWorld
 	if err != nil {
 		return nil, err
 	}
+	if err := s.games.MayPlay(ctx); err != nil {
+		return nil, err
+	}
 	w, err := s.world(ctx, msg.Id)
 	if err != nil {
 		return nil, err
@@ -244,6 +250,9 @@ func (s server) LeaveWorld(ctx context.Context, msg *MsgLeaveWorld) (*MsgLeaveWo
 func (s server) SolveWorld(ctx context.Context, msg *MsgSolveWorld) (*MsgSolveWorldResponse, error) {
 	solver, err := address("solver", msg.Solver)
 	if err != nil {
+		return nil, err
+	}
+	if err := s.games.MayPlay(ctx); err != nil {
 		return nil, err
 	}
 	return s.solve(ctx, msg, solver)

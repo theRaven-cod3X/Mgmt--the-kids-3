@@ -260,7 +260,7 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 		AccountKeeper:   a.Accounts,
 		BankKeeper:      a.Bank,
 		SignModeHandler: txConfig.SignModeHandler(),
-		FeegrantKeeper:  fees,
+		FeegrantKeeper:  treasuryPays{fees, a},
 		SigGasConsumer:  ante.DefaultSigVerificationGasConsumer,
 		TxFeeChecker:    a.checkFee,
 	})
@@ -294,6 +294,9 @@ func (a *App) burnBaseFee(next sdk.AnteHandler) sdk.AnteHandler {
 
 // checkFee refuses a transaction whose fee covers its gas but not the worlds that carry its payments.
 func (a *App) checkFee(ctx sdk.Context, tx sdk.Tx) (sdk.Coins, int64, error) {
+	if err := a.checkFree(ctx, tx); err != nil {
+		return nil, 0, err
+	}
 	fee, _, err := a.Dukat.CheckFee(ctx, tx, math.ZeroInt())
 	if err != nil {
 		return nil, 0, err
@@ -311,11 +314,11 @@ func (a *App) checkFee(ctx sdk.Context, tx sdk.Tx) (sdk.Coins, int64, error) {
 	return fee, priority, err
 }
 
-// neverPayments are the accounts whose coins no world has to carry: the chain's own, and the Assembly's four contracts,
+// neverPayments are the accounts whose coins no world has to carry: the chain's own, and the Assembly's six contracts,
 // because deciding together costs nothing here.
 func neverPayments() map[string]bool {
 	free := moduleAddresses()
-	for code := uint64(membersCode); code <= juryCode; code++ {
+	for code := uint64(membersCode); code <= civicCode; code++ {
 		free[contractAddress(code).String()] = true
 	}
 	return free
