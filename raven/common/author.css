@@ -197,3 +197,10 @@ body.author.author[data-place] {
 }
 @media (forced-colors:active) { .bookmark a { border: 1px solid LinkText; } }
 @media print { .author .bookmark, .to-chapters { display: none; } }
+
+/* One chapter at a time (raven.js): the row names it, and its foot leads to the next. */
+.author .away.away, .to-next[hidden] { display: none; }
+.author .bookmark { scroll-margin-top: 12px; }
+.author .bookmark a[aria-current] { background: var(--pl-here); color: var(--pl-deep); }
+.author .bookmark a[aria-current] span { color: inherit; }
+.author .to-next { display: flex; width: fit-content; margin: 24px auto; }

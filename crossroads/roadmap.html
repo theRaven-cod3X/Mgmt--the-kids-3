@@ -29,7 +29,7 @@
 <a class="skip" href="#stations" data-grown>Skip to the twelve stations</a>
 <noscript><main class="plain"><h1>Pip’s journey</h1><p>This page draws the roadmap with JavaScript. The same roadmap, as text: <a href="https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/docs/roadmap/ROADMAP.md">the roadmap on GitHub</a>.</p></main></noscript>
 <div class="j-page">
-  <aside class="j-mapside" aria-label="The map of the journey">
+  <aside class="j-mapside" data-screen="map" aria-label="The map of the journey">
     <p class="j-maptitle" aria-hidden="true">Pip’s journey <span>12 stations from Mars to Earth</span></p>
     <nav class="j-shortcuts" aria-label="Explore the journey">
       <a href="#next-title"><span aria-hidden="true">🐾</span> Play</a>
@@ -45,31 +45,32 @@
     <header class="j-top">
       <h1>Pip’s journey</h1>
       <div class="vn-note"><p class="season" id="season"></p></div>
-      <!-- A long page: where everything is, at a glance. -->
-      <nav class="j-contents" aria-label="On this page">
-        <a href="#kids-title"><span aria-hidden="true">🧒</span> For kids</a>
-        <a href="#zodiac"><span aria-hidden="true">🐾</span> Pip’s zodiac game</a>
-        <a href="#next-title"><span aria-hidden="true">❓</span> Which animal comes next?</a>
-        <a href="#now-title" data-grown><span aria-hidden="true">📍</span> Where we are</a>
-        <a href="#help-title" data-grown><span aria-hidden="true">🛸</span> How to help Pip</a>
-        <a href="#stations-title" data-grown><span aria-hidden="true">🐾</span> The twelve stations</a>
-        <a href="#versions-title" data-grown><span aria-hidden="true">🔢</span> The versions</a>
-        <a href="#calendar-title" data-grown><span aria-hidden="true">🏮</span> The calendar</a>
+      <!-- A long page, one view at a time (shell.js). -->
+      <nav class="vn-tabs" aria-label="On this page">
+        <a class="j-map-tab" href="#map"><span aria-hidden="true">🗺️</span><b>Map</b></a>
+        <a href="#for-kids"><span aria-hidden="true">🧒</span><b>For kids</b></a>
+        <a href="#zodiac"><span aria-hidden="true">🐾</span><b>Pip’s zodiac game</b></a>
+        <a href="#next-title"><span aria-hidden="true">❓</span><b>Which animal comes next?</b></a>
+        <a href="#now-title" data-grown><span aria-hidden="true">📍</span><b>Where we are</b></a>
+        <a href="#help-title" data-grown><span aria-hidden="true">🛸</span><b>How to help Pip</b></a>
+        <a href="#stations-title" data-grown><span aria-hidden="true">🚩</span><b>The twelve stations</b></a>
+        <a href="#versions-title" data-grown><span aria-hidden="true">🔢</span><b>The versions</b></a>
+        <a href="#calendar-title" data-grown><span aria-hidden="true">🏮</span><b>The calendar</b></a>
       </nav>
     </header>
-    <section class="j-kids" aria-labelledby="kids-title">
+    <section class="j-kids" data-screen="for-kids zodiac next-title" aria-labelledby="kids-title">
       <h2 class="j-part" id="kids-title">For kids</h2>
-      <p class="j-kids-say" id="kids-say"></p>
-      <p class="j-kids-say" id="kids-birthday">Pip’s birthday is 1 January 2027.</p>
-      <ol class="parade" id="parade" aria-label="The twelve animals, in their order"></ol>
-      <section id="zodiac" tabindex="-1" aria-labelledby="zodiac-title">
+      <p class="j-kids-say" data-screen="for-kids" id="kids-say"></p>
+      <p class="j-kids-say" data-screen="for-kids" id="kids-birthday">Pip’s birthday is 1 January 2027.</p>
+      <ol class="parade" data-screen="for-kids" id="parade" aria-label="The twelve animals, in their order"></ol>
+      <section id="zodiac" data-screen="zodiac" tabindex="-1" aria-labelledby="zodiac-title">
         <h3 id="zodiac-title">Pip’s zodiac game</h3>
         <p>Make up a date for Pip’s flight or pick a random year. Find your animal and try the quiz.</p>
       </section>
-      <h3 class="j-kids-help-title" id="kids-help-title">Help Pip feel at home on Earth</h3>
-      <p>Everything on Earth is new to him. Play with him in <a href="https://malign.me">Pip’s garden</a>, or make him something:</p>
-      <div class="j-help-ways" id="kids-help" aria-labelledby="kids-help-title"></div>
-      <div class="next-game">
+      <h3 class="j-kids-help-title" data-screen="for-kids" id="kids-help-title">Help Pip feel at home on Earth</h3>
+      <p data-screen="for-kids">Everything on Earth is new to him. Play with him in <a href="https://malign.me">Pip’s garden</a>, or make him something:</p>
+      <div class="j-help-ways" data-screen="for-kids" id="kids-help" aria-labelledby="kids-help-title"></div>
+      <div class="next-game" data-screen="next-title">
         <h3 id="next-title">Which animal comes next?</h3>
         <p class="next-row" id="next-row"></p>
         <div class="next-choices" id="next-choices" role="group" aria-labelledby="next-title"></div>
@@ -78,11 +79,11 @@
       </div>
       <p class="soft">This little game keeps nothing and counts nothing.</p>
     </section>
-    <section class="j-grown" aria-labelledby="grown-title" data-grown>
+    <section class="j-grown" data-screen="now-title help-title stations-title versions-title calendar-title" aria-labelledby="grown-title" data-grown>
       <h2 class="j-part" id="grown-title">For grown-ups</h2>
-      <p class="lead">Pip’s home is Mars. He flew his little spaceship to Earth and has landed. The project’s journey goes on. On the way there are twelve stations, one for each animal of the zodiac, and beside each animal walks a story from Greek myth. The animals make the journey fun to follow. The plan behind them is serious, and every station names the files that show where it stands.</p>
-      <p class="soft" id="read-more"></p>
-      <section class="j-now" aria-labelledby="now-title">
+      <p class="lead" data-screen="now-title">Pip’s home is Mars. He flew his little spaceship to Earth and has landed. The project’s journey goes on. On the way there are twelve stations, one for each animal of the zodiac, and beside each animal walks a story from Greek myth. The animals make the journey fun to follow. The plan behind them is serious, and every station names the files that show where it stands.</p>
+      <p class="soft" id="read-more" data-screen="now-title"></p>
+      <section class="j-now" data-screen="now-title" aria-labelledby="now-title">
         <h3 id="now-title">Where we are</h3>
         <p id="now"></p>
         <ul class="j-facts" id="facts"></ul>
@@ -95,7 +96,7 @@
           <ul class="j-blockers" id="blockers"></ul>
         </details>
       </section>
-      <section class="j-how" aria-labelledby="help-title">
+      <section class="j-how" data-screen="help-title" aria-labelledby="help-title">
         <h3 id="help-title">How to help Pip</h3>
         <p class="soft">What Pip asks for depends on who he is talking to. Kids and teenagers are never asked for money, and nobody is asked for a name. Nothing is counted, and saying no is always fine.</p>
         <div class="j-help-ways" id="grown-help"></div>
@@ -103,22 +104,22 @@
         <p>Pip is not an AI of his own yet. In the game’s chat he speaks through ChatGPT, and before anyone reads his reply, a second check reads it: is it right about the game, and safe for a child to read? The final goal of his journey, carried from the last station into the next cycle: a voice of his own, an open language model trained on the DAO’s hosting nodes, as the Assembly decides.</p>
         <p>Pip can’t chat with children yet. On their pages he has ready answers only.</p>
       </section>
-      <section id="stations" aria-labelledby="stations-title">
+      <section id="stations" data-screen="stations-title" aria-labelledby="stations-title">
         <h3 id="stations-title">The twelve stations</h3>
         <p class="soft" id="legend"></p>
         <ol class="j-stations" id="station-list"></ol>
       </section>
-      <section aria-labelledby="versions-title">
+      <section data-screen="versions-title" aria-labelledby="versions-title">
         <h3 id="versions-title">The versions</h3>
         <p class="soft">The Greek letters of the road ahead stay: Alpha, Beta, Gamma, Omega. The versions run inside them.</p>
         <ol class="j-versions" id="versions"></ol>
       </section>
-      <section aria-labelledby="calendar-title">
+      <section data-screen="calendar-title" aria-labelledby="calendar-title">
         <h3 id="calendar-title">The calendar, for reference</h3>
         <p class="soft">Cultural reference points, not deadlines and not predictions. The zodiac year changes at the Lunar New Year, not on 1 January. The red lanterns on the map mark the four dates the Founder set.</p>
         <ul class="j-calendar" id="calendar"></ul>
       </section>
-      <section aria-labelledby="decisions-title">
+      <section data-screen="now-title" aria-labelledby="decisions-title">
         <h3 id="decisions-title">Decisions only the Founder can make</h3>
         <ol class="j-decisions" id="decisions"></ol>
       </section>

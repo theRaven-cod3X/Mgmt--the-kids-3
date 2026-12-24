@@ -217,6 +217,22 @@ const guides = {
 };
 /** @param {string} name */
 const gamePicture = (name) => el('span', { class: 'vn-game', 'aria-hidden': 'true' }, [drawing('0 0 48 48', `<g fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${GAME_PICTURES[name]}</g>`, '')]);
+// A long page is cut into views (nav.vn-tabs, further down). The menu names the same views first.
+const tabs = document.querySelector('nav.vn-tabs');
+const tabLinks = /** @type {HTMLAnchorElement[]} */ (tabs ? [...tabs.querySelectorAll('a[href^="#"]')] : []);
+/** @type {HTMLAnchorElement[]} */
+const tabStops = [];
+if (tabLinks.length) {
+  const section = el('div', { class: 'vn-stops' }, [el('h3', {}, ['On this page'])]);
+  for (const tab of tabLinks) {
+    const stop = /** @type {HTMLAnchorElement} */ (el('a', { href: tab.hash, ...('grown' in tab.dataset ? { 'data-grown': '' } : {}) }, [
+      el('span', { class: 'vn-game', 'aria-hidden': 'true' }, [tab.querySelector('span')?.textContent || '']),
+      el('span', {}, [tab.querySelector('b')?.textContent || ''])]));
+    tabStops.push(stop);
+    section.append(stop);
+  }
+  route.append(section);
+}
 for (const [heading, labels] of groups) {
   const list = heading === 'All of Pip’s games';
   const section = el('div', { class: 'vn-stops' + (list ? ' vn-play' : '') }, [el('h3', {}, [heading])]);
@@ -264,6 +280,7 @@ if (page === '/music.html') {
   music.addEventListener('click', (e) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
+    document.getElementById('play')?.dispatchEvent(new Event('pip-show', { bubbles: true }));
     document.getElementById('play')?.focus();
   });
 }
@@ -606,7 +623,8 @@ let hideGrown = true;
 function showView() {
   // On Mars a change of view keeps the pending stop. Recompute it after Back and fragment changes.
   const topic = (home && marsTopic(location.hash)) || pageTopic;
-  age = viewFor(native || shopView, page, location.hash);
+  // A step to another view of the same page (#listen) names no age, so the one already chosen stays.
+  age = viewFor(native || shopView, page, location.hash) || (tabLinks.length && location.hash ? age : '');
   // Remove the shortcut from both the page and the tab order on a view change.
   if (extraBooks && age !== 'kids') {
     if (document.activeElement === extraBooks) drawer.querySelector('button')?.focus();
@@ -690,6 +708,98 @@ function showView() {
 addEventListener('hashchange', showView);
 addEventListener('pageshow', showView);
 showView();
+
+// ---------- views of a long page ----------
+// Each part of the page says in data-screen which views it belongs to; a part without one shows in all of them. The row
+// of links under the title, the menu and the address (#games) choose the view, so Back and a copied link work. Without
+// this script there is no row and the whole page shows.
+if (tabs instanceof HTMLElement && tabLinks.length && main) {
+  /** @param {Element} part */
+  const namesOf = (part) => (part.getAttribute('data-screen') || '').split(' ');
+  /** The parts around a node that belong to views, from the inside out. @param {Element | null} node */
+  const around = (node) => {
+    const parts = [];
+    for (let part = node?.closest('[data-screen]'); part; part = part.parentElement?.closest('[data-screen]')) parts.push(part);
+    return parts;
+  };
+  const offered = () => tabLinks.filter((tab) => tab.checkVisibility());
+  // Where a visit starts. A page for everyone starts an adult at the first grown-up view.
+  const first = () => { const row = offered(); return ((age === 'adults' && row.find((tab) => 'grown' in tab.dataset)) || row[0])?.hash.slice(1); };
+  const nameOf = (/** @type {HTMLAnchorElement} */ tab) => tab.hash.slice(1);
+  const onward = /** @type {HTMLAnchorElement} */ (el('a', { class: 'vn-onward' }));
+  let shown = '';
+  /** @param {string} name */
+  const open = (name) => {
+    if (name !== shown && shown) document.dispatchEvent(new Event('pip-overlay-open')); // a round in the view left behind can stop itself
+    shown = name;
+    for (const part of document.querySelectorAll('[data-screen]')) {
+      const away = !namesOf(part).includes(name);
+      part.classList.toggle('vn-away', away);
+      if (!away && part instanceof HTMLDetailsElement) part.open = true; // it is the whole view, so it is not folded
+    }
+    for (const link of [...tabLinks, ...tabStops]) {
+      if (nameOf(link) === name) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current');
+    }
+    const row = offered(), following = row[row.findIndex((tab) => nameOf(tab) === name) + 1];
+    onward.hidden = !following;
+    if (following) {
+      onward.href = following.hash;
+      onward.replaceChildren(...[...following.childNodes].map((n) => n.cloneNode(true)), symbol('M4 12h16m-7-7 7 7-7 7'));
+    }
+  };
+  /** The view that shows a node: this one if it does, else the first that holds every part around it. @param {Element | null} node */
+  const viewOf = (node) => {
+    const parts = around(node);
+    if (!parts.length || parts.every((part) => namesOf(part).includes(shown))) return shown;
+    return offered().map(nameOf).find((name) => parts.every((part) => namesOf(part).includes(name))) || shown;
+  };
+  // The row comes back under the bar when the reader has gone past it; otherwise the page stays where it is. A game that
+  // stands above the row (playground.css) comes first.
+  const toRow = (always = false) => {
+    const above = [...document.querySelectorAll('[data-screen]:not(.vn-away)')].find((part) => part.getBoundingClientRect().bottom <= tabs.getBoundingClientRect().top && part.clientHeight);
+    if (above || always || tabs.getBoundingClientRect().top < top.offsetHeight) (above || tabs).scrollIntoView({ block: 'start', behavior: 'instant' });
+  };
+  const follow = () => {
+    let asked = '';
+    try { asked = decodeURIComponent(location.hash.slice(1)); } catch { /* a broken address opens the first view */ }
+    const row = offered().map(nameOf);
+    if (row.includes(asked)) { const moved = asked !== shown; open(asked); if (moved) toRow(true); return; }
+    if (/^game-/.test(asked) && row.includes('games')) { open('games'); return; }
+    const part = asked ? document.getElementById(asked) : null;
+    const name = part && around(part).length && viewOf(part) ? viewOf(part) : asked && row.includes(shown) ? shown : first();
+    if (!name || name === shown) return;
+    open(name);
+    if (part && around(part).length) part.scrollIntoView({ block: 'start', behavior: 'instant' });
+  };
+  const end = [...main.querySelectorAll('[data-screen]')].filter((part) => !part.parentElement?.closest('[data-screen]')).pop();
+  end?.after(onward);
+  for (const link of [...tabLinks, ...tabStops, onward]) link.addEventListener('click', (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    if (tabStops.includes(link)) openView(false); // the menu leaves an answered click alone
+    const { hash } = link;
+    if (hash !== location.hash) {
+      history.pushState(history.state, '', hash);
+      dispatchEvent(new HashChangeEvent('hashchange'));
+    }
+    open(hash.slice(1));
+    toRow(link !== onward ? !tabLinks.includes(link) : true);
+    if (link === onward) tabLinks.find((tab) => tab.hash === hash)?.focus({ preventScroll: true });
+  });
+  // A button elsewhere on the page is about to lead to a part of another view: show that view first.
+  document.addEventListener('pip-show', (e) => {
+    if (!(e.target instanceof Element)) return;
+    const name = viewOf(e.target);
+    if (name === shown) return;
+    open(name);
+    if (location.hash !== '#' + e.target.id) history.pushState(history.state, '', '#' + name);
+  });
+  // A turned phone may offer other views.
+  addEventListener('resize', () => { if (!offered().some((tab) => nameOf(tab) === shown)) follow(); });
+  addEventListener('hashchange', follow);
+  cls.add('vn-viewed');
+  follow();
+}
 
 // The same little ship that marks the current stop flies from Mars towards a light in the window.
 // Only local artwork goes into this SVG. All the words, including the destination, are real text.

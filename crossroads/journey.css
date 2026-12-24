@@ -344,3 +344,15 @@ body.rv.rv[data-page="roadmap"] .z-game :is(.z-random, .z-restart):not(:hover) {
 body.rv.rv[data-page="roadmap"] .z-game .z-worn { color: var(--pl-hue); }
 body.rv.rv.vn-cream[data-page="roadmap"] .z-game .z-error { color: #9C2340; }
 @media (forced-colors: active) { body.rv.rv[data-page="roadmap"] .z-game :is(button, input, select) { border: 2px solid ButtonText; clip-path: none; } }
+
+/* The map is a view of its own on a phone or tablet. On a wide screen it stays beside every other view. */
+@media (max-width: 959px) {
+  body[data-page="roadmap"] .j-page { display: flex; flex-direction: column; }
+  body[data-page="roadmap"] .j-mapside { order: 1; margin-top: 12px; }
+  body[data-page="roadmap"] .j-maptitle { display: none; }
+  .j-page:has(> .j-mapside:not(.vn-away)) :is(.vn-onward, .j-foot) { display: none !important; }
+}
+@media (min-width: 960px) {
+  body.rv.rv .vn-tabs .j-map-tab, .vn-stops > a[href="#map"] { display: none; }
+  .j-mapside.vn-away { display: grid !important; }
+}

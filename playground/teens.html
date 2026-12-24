@@ -40,21 +40,25 @@
     </div>
   </div>
   <div class="pl-land" aria-hidden="true"></div>
+  <nav class="vn-tabs" aria-label="On this page">
+    <a href="#play-world"><span aria-hidden="true">🎲</span><b>Play</b></a>
+    <a href="#experiment"><span aria-hidden="true">🔮</span><b>Predict</b></a>
+    <a href="#puzzles"><span aria-hidden="true">🧩</span><b>Puzzles</b></a>
+    <a href="#games"><span aria-hidden="true">🎮</span><b>Games</b></a>
+    <a href="#how-to-play"><span aria-hidden="true">📖</span><b>How to play</b></a>
+  </nav>
   <noscript><p class="verdict">The workshop needs JavaScript to run the rules.</p></noscript>
   <!-- The one world every age plays (shared-world.js). The page's own board waits under it. -->
-  <div id="shared-world"></div>
-  <header class="own-board">
+  <div data-screen="play-world"><div id="shared-world"></div></div>
+  <header class="own-board" data-screen="experiment puzzles">
     <h2 id="own-title">Practice board</h2>
     <p class="soft">Try patterns and puzzles here before you play in the shared world.</p>
   </header>
-  <div class="play-pair tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:items-start tw:gap-6 tw:lg:gap-8">
+  <div data-screen="experiment puzzles" class="play-pair tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:items-start tw:gap-6 tw:lg:gap-8">
     <section class="toy-desk" aria-label="The board">
-      <div class="toy-stops four-stops five-stops tw:grid tw:grid-cols-2 tw:sm:grid-cols-5 tw:lg:grid-cols-2 tw:gap-2" role="group" aria-label="Around the workshop" hidden>
+      <div class="toy-stops tw:grid tw:grid-cols-2 tw:gap-2" data-screen="experiment" role="group" aria-label="Around the workshop" hidden>
         <button type="button" class="toy-stop" data-jump="patterns-title" data-tip="Try patterns on the board"><span aria-hidden="true">▦</span> Experiment</button>
         <button type="button" class="toy-stop" data-jump="predict-title" data-tip="Say how a pattern ends"><span aria-hidden="true">🔮</span> Predict</button>
-        <button type="button" class="toy-stop" data-jump="stations-title" data-tip="Twelve puzzles on Pip’s way"><span aria-hidden="true">🧩</span> Twelve challenges</button>
-        <button type="button" class="toy-stop" data-jump="workshop-guide" data-tip="The rules, and how patterns make music"><span aria-hidden="true">📖</span> Learn how it works</button>
-        <button type="button" class="toy-stop" data-jump="games-title" data-tip="Five quick games from Pip’s trip"><span aria-hidden="true">🎮</span> Pip’s games</button>
       </div>
       <button type="button" id="station-now" class="toy-stop" data-jump="goal-title" hidden>
         <b id="station-active"></b> <span id="station-task"></span>
@@ -87,7 +91,7 @@
         <button class="btn" id="rewind" type="button" data-tip="Go back to the board as you made it" hidden>Back to my start</button>
       </div>
     </section>
-    <section>
+    <section data-screen="experiment">
       <div class="toy-row">
         <h2 id="predict-title"><span aria-hidden="true">🔮</span> Predict: make a prophecy</h2>
         <button type="button" class="toy-stop" data-jump="board" hidden>↑ Board</button>
@@ -104,7 +108,7 @@
       </div>
       <div class="shapes tw:grid tw:grid-cols-2 tw:gap-3" id="shapes"></div>
     </section>
-    <section aria-labelledby="stations-title">
+    <section aria-labelledby="stations-title" data-screen="puzzles">
       <!-- The puzzles come right under the board: pick a station, read its riddle, make the shape, check it. -->
       <h2 id="stations-title"><span aria-hidden="true">🧩</span> Twelve challenges</h2>
       <p class="season" id="season"></p>
@@ -125,8 +129,29 @@
         <button class="btn go" id="next-puzzle" type="button" data-tip="Go to the next puzzle you have not solved" hidden>Next puzzle</button>
       </div>
     </section>
-    <section>
-      <details class="toy-guide" id="workshop-guide">
+  </div>
+  <!-- How to play: the short lesson, then the rules. -->
+  <section class="welcome workshop-welcome" data-screen="how-to-play" aria-labelledby="welcome-title">
+    <div class="welcome-demo">
+      <figure><span id="blinker"></span><figcaption id="blinker-gen" aria-live="polite">Generation 0</figcaption></figure>
+    </div>
+    <div class="welcome-words">
+      <h2 id="welcome-title">Can you predict what happens next?</h2>
+      <p>Build a pattern and discover the rules of life. Here is the Blinker: three squares in a row. What will they do?</p>
+      <div class="blinker-choices tw:grid tw:grid-cols-3 tw:gap-2" id="blinker-choices" role="group" aria-labelledby="welcome-title">
+        <button class="btn" type="button" data-guess="stays" data-tip="Guess that the row stays as it is">It stays</button>
+        <button class="btn" type="button" data-guess="turns" data-tip="Guess that the row turns">It turns</button>
+        <button class="btn" type="button" data-guess="fades" data-tip="Guess that the row fades away">It fades</button>
+      </div>
+      <p class="verdict" id="blinker-said" role="status"></p>
+      <div class="blinker-more tw:grid tw:grid-cols-2 tw:gap-2">
+        <button class="btn" type="button" id="blinker-step" data-tip="Show the next generation of the Blinker" hidden>Next generation</button>
+        <button class="btn go" type="button" data-jump="board" data-tip="Go to the big board and build your own pattern" hidden>Build your own</button>
+      </div>
+    </div>
+  </section>
+  <section data-screen="how-to-play">
+    <details class="toy-guide" id="workshop-guide" open>
         <summary>Learn how it works</summary>
         <p class="lead">The Game of Life has three rules and no players. You choose how it starts. The rules do the rest.</p>
         <h2>The three rules</h2>
@@ -149,29 +174,9 @@
         <p>The workshop is open source. <a href="life-toy.js">Read the code</a> that makes the squares come alive.</p>
         <button type="button" class="toy-stop" data-jump="board" hidden>↑ Back to the board</button>
       </details>
-    </section>
-  </div>
-  <!-- The board comes first; the short lesson waits under it. -->
-  <section class="welcome workshop-welcome" aria-labelledby="welcome-title">
-    <div class="welcome-demo">
-      <figure><span id="blinker"></span><figcaption id="blinker-gen" aria-live="polite">Generation 0</figcaption></figure>
-    </div>
-    <div class="welcome-words">
-      <h2 id="welcome-title">Can you predict what happens next?</h2>
-      <p>Build a pattern and discover the rules of life. Here is the Blinker: three squares in a row. What will they do?</p>
-      <div class="blinker-choices tw:grid tw:grid-cols-3 tw:gap-2" id="blinker-choices" role="group" aria-labelledby="welcome-title">
-        <button class="btn" type="button" data-guess="stays" data-tip="Guess that the row stays as it is">It stays</button>
-        <button class="btn" type="button" data-guess="turns" data-tip="Guess that the row turns">It turns</button>
-        <button class="btn" type="button" data-guess="fades" data-tip="Guess that the row fades away">It fades</button>
-      </div>
-      <p class="verdict" id="blinker-said" role="status"></p>
-      <div class="blinker-more tw:grid tw:grid-cols-2 tw:gap-2">
-        <button class="btn" type="button" id="blinker-step" data-tip="Show the next generation of the Blinker" hidden>Next generation</button>
-        <button class="btn go" type="button" data-jump="board" data-tip="Go to the big board and build your own pattern" hidden>Build your own</button>
-      </div>
-    </div>
   </section>
-  <section class="pip-games" aria-labelledby="games-title">
+
+  <section class="pip-games" data-screen="games" aria-labelledby="games-title">
     <div class="toy-row">
       <h2 id="games-title">Pip’s games</h2>
       <button type="button" class="toy-stop" data-jump="board" hidden>↑ Board</button>

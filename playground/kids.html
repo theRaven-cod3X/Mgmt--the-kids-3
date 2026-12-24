@@ -40,13 +40,20 @@
     </div>
   </div>
   <div class="pl-land" aria-hidden="true"></div>
+  <nav class="vn-tabs" aria-label="On this page">
+    <a href="#play-world"><span aria-hidden="true">🎲</span><b>Play</b></a>
+    <a href="#garden"><span aria-hidden="true">🌱</span><b>Garden</b></a>
+    <a href="#worlds"><span aria-hidden="true">🌍</span><b>Worlds</b></a>
+    <a href="#games"><span aria-hidden="true">🎮</span><b>Games</b></a>
+    <a href="#how-to-play"><span aria-hidden="true">📖</span><b>Help</b></a>
+  </nav>
   <!-- The one world every age plays (shared-world.js). The page's own board waits under it. -->
-  <div id="shared-world"></div>
-  <header class="own-board">
+  <div data-screen="play-world"><div id="shared-world"></div></div>
+  <header class="own-board" data-screen="garden">
     <h2 id="own-title">Your own garden</h2>
     <p class="soft">Plant freely here, with friends too. This garden is yours alone.</p>
   </header>
-  <section class="welcome welcome-back" id="welcome-back" aria-labelledby="back-title" hidden>
+  <section class="welcome welcome-back" data-screen="play-world garden worlds" id="welcome-back" aria-labelledby="back-title" hidden>
     <canvas class="kept-picture" id="back-picture" width="96" height="96" aria-hidden="true"></canvas>
     <div class="welcome-words">
       <h2 id="back-title">Play on with your world</h2>
@@ -55,13 +62,11 @@
     </div>
     <button class="btn go" id="play-on" type="button" aria-describedby="back-title">Play</button>
   </section>
-  <div class="play-pair tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:items-start tw:gap-6 tw:lg:gap-8">
+  <div data-screen="garden" class="play-pair tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:items-start tw:gap-6 tw:lg:gap-8">
     <section class="toy-desk tw:min-w-0" aria-label="Plant and grow">
-      <div class="toy-stops four-stops tw:grid tw:grid-cols-2 tw:sm:grid-cols-4 tw:gap-2" role="group" aria-label="Around the garden" hidden>
+      <div class="toy-stops tw:grid tw:grid-cols-2 tw:gap-2" role="group" aria-label="Around the garden" hidden>
         <button type="button" class="toy-stop" data-jump="seeds-title"><span aria-hidden="true">🌱</span> Seeds</button>
-        <button type="button" class="toy-stop" data-jump="kept-title"><span aria-hidden="true">🌍</span> Worlds</button>
-        <button type="button" class="toy-stop" data-jump="garden-guide"><span aria-hidden="true">📖</span> Help</button>
-        <button type="button" class="toy-stop" data-jump="games-title"><span aria-hidden="true">🎮</span> Games</button>
+        <button type="button" class="toy-stop" data-jump="shapes-title"><span aria-hidden="true">▦</span> Shapes to try</button>
       </div>
       <p class="says" id="says" role="status">Tap squares to plant seeds.</p>
       <noscript><p class="says">Pip's garden needs JavaScript to grow. Ask a grown-up to switch it on.</p></noscript>
@@ -89,14 +94,15 @@
       <p class="season" id="season"></p>
       <p class="soft" id="seed-hint">Plant an animal. Then wake it up and watch it grow.</p>
       <div class="seeds tw:grid tw:grid-cols-4 tw:sm:grid-cols-6 tw:gap-3" id="seeds" role="group" aria-labelledby="seeds-title"></div>
-      <h2 id="stickers-title">The garden’s stickers</h2>
-      <p class="soft">Every animal that grows here puts its sticker on the sheet. The stickers belong to this world.</p>
-      <p class="sticker-count" id="sticker-count"></p>
-      <ul class="stickers tw:grid tw:grid-cols-4 tw:sm:grid-cols-6 tw:gap-3" id="stickers" aria-labelledby="stickers-title"></ul>
+      <div class="toy-row">
+        <h2 id="shapes-title">Shapes to try</h2>
+        <button type="button" class="toy-stop" data-jump="board" hidden>↑ Garden</button>
+      </div>
+      <div class="shapes tw:grid tw:grid-cols-2 tw:gap-3" id="shapes"></div>
     </div>
   </div>
-  <!-- The board comes first; the short lesson waits under it. -->
-  <section class="welcome garden-welcome" aria-labelledby="welcome-title">
+  <!-- Help: the short lesson, then the rules. -->
+  <section class="welcome garden-welcome" data-screen="how-to-play" aria-labelledby="welcome-title">
     <div class="welcome-demo" id="welcome-demo" aria-hidden="true">
       <figure><span id="demo-plant"></span><figcaption>1 · Plant</figcaption></figure>
       <span class="welcome-arrow">→</span>
@@ -110,27 +116,7 @@
       <div class="quick-seeds" id="quick-seeds" role="group" aria-label="Plant an animal now"></div>
     </div>
   </section>
-  <div class="play-pair tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:items-start tw:gap-6 tw:lg:gap-8">
-    <div class="tw:min-w-0">
-      <div class="toy-row">
-        <h2 id="shapes-title">Shapes to try</h2>
-        <button type="button" class="toy-stop" data-jump="board" hidden>↑ Garden</button>
-      </div>
-      <div class="shapes tw:grid tw:grid-cols-2 tw:gap-3" id="shapes"></div>
-      <details class="toy-guide" id="garden-guide">
-        <summary>How to play</summary>
-        <h2>How the world grows</h2>
-        <ol class="rules" id="steps"></ol>
-        <p class="soft">After each step the world grows: twice as wide, with your garden in the middle. The light greens show everywhere life has been.</p>
-        <h2>How the garden grows</h2>
-        <ul class="rules">
-          <li>A seed with 2 or 3 neighbours stays.</li>
-          <li>An empty square with exactly 3 neighbours grows a new seed.</li>
-          <li>All the other seeds go to sleep.</li>
-        </ul>
-        <button type="button" class="toy-stop" data-jump="board" hidden>↑ Back to my garden</button>
-      </details>
-    </div>
+  <div data-screen="worlds" class="kept-worlds">
     <div class="tw:min-w-0">
       <div class="toy-row">
         <h2 id="kept-title">Your worlds on this device</h2>
@@ -141,6 +127,10 @@
         <button class="btn go has-icon" id="keep" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3 H20 V21 L12 16 L4 21 Z"/></svg>Keep this world on this device</button>
       </div>
       <ul class="kept" id="kept" aria-labelledby="kept-title"></ul>
+      <h2 id="stickers-title">The garden’s stickers</h2>
+      <p class="soft">Every animal that grows here puts its sticker on the sheet. The stickers belong to this world.</p>
+      <p class="sticker-count" id="sticker-count"></p>
+      <ul class="stickers tw:grid tw:grid-cols-4 tw:sm:grid-cols-6 tw:gap-3" id="stickers" aria-labelledby="stickers-title"></ul>
       <details class="toy-guide">
         <summary>A friend on another device</summary>
         <p class="soft">Save a world file, and a grown-up can give it to your friend. Your friend opens it here and plays on.</p>
@@ -154,7 +144,23 @@
       </details>
     </div>
   </div>
-  <section class="pip-games" aria-labelledby="games-title">
+  <section data-screen="how-to-play">
+      <details class="toy-guide" id="garden-guide" open>
+        <summary>How to play</summary>
+        <h2>How the world grows</h2>
+        <ol class="rules" id="steps"></ol>
+        <p class="soft">After each step the world grows: twice as wide, with your garden in the middle. The light greens show everywhere life has been.</p>
+        <h2>How the garden grows</h2>
+        <ul class="rules">
+          <li>A seed with 2 or 3 neighbours stays.</li>
+          <li>An empty square with exactly 3 neighbours grows a new seed.</li>
+          <li>All the other seeds go to sleep.</li>
+        </ul>
+        <button type="button" class="toy-stop" data-jump="board" hidden>↑ Back to my garden</button>
+      </details>
+  </section>
+
+  <section class="pip-games" data-screen="games" aria-labelledby="games-title">
     <div class="toy-row">
       <h2 id="games-title">Pip’s games</h2>
       <button type="button" class="toy-stop" data-jump="board" hidden>↑ Garden</button>

@@ -60,7 +60,9 @@ async function checkPostcard(browser, width, height, origin) {
   await page.close();
 }
 
-// The page's own board waits behind the game's menu.
+// The page is cut into views, one at a time (shell.js).
+const view = (page, name) => page.locator(`.vn-tabs a[href="#${name}"]`).press('Enter');
+// The page's own board is one of them. The game's menu leads there too.
 async function openOwnBoard(page, kids) {
   assert.equal(await page.locator('.own-board').isVisible(), false, 'the shared world stands alone at first');
   await page.locator('.sw-menu-key').press('Enter');
@@ -85,6 +87,7 @@ async function openToy(browser, width, height, kids = false) {
       assert.ok(box.right <= width, `Pip's first step fits ${width} wide`);
     }
     assert.equal(await first.evaluateAll(list => list.every(b => b.scrollWidth <= b.clientWidth + 1 && b.scrollHeight <= b.clientHeight + 1)), true, 'no cut-off words');
+    await view(page, 'how-to-play');
     assert.equal(await page.locator('.welcome:not([hidden])').evaluate(w => [...w.querySelectorAll('*')].every(e => e.getBoundingClientRect().right <= w.getBoundingClientRect().right + 1)), true, 'the welcome fits its card');
     if (kids) {
       // A quick seed brings the board and Wake it up into view together.
@@ -100,9 +103,9 @@ async function openToy(browser, width, height, kids = false) {
   }
   assert.equal(await page.locator('a[href*="support.html"],a[href*="#donate"],a[href*="/api/"]').count(), 0);
   const guide = kids ? '#garden-guide' : '#workshop-guide';
-  assert.equal(await page.locator(guide).evaluate(el => el.open), false);
-  await page.locator('.toy-stops [data-jump$="-guide"]').press('Enter');
-  assert.equal(await page.locator(guide + '[open] summary:focus').count(), 1);
+  await view(page, 'how-to-play');
+  assert.equal(await page.locator(guide + '[open]').isVisible(), true);
+  assert.equal(await page.locator('.vn-tabs a:focus[aria-current]').count(), 1);
   await page.locator(guide + ' [data-jump="board"]').press('Enter');
   assert.equal(await page.locator('#board:focus, #board :focus').count(), 1);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
@@ -115,7 +118,7 @@ async function checkGarden(browser, width, height) {
   assert.equal(await page.locator('#seeds-title:focus').count(), 1);
   await page.locator('#seeds .seed').first().press('Enter');
   assert.equal(await page.locator('#seeds .is-planted:focus').count(), 1);
-  await page.locator('.toy-tools [data-jump="board"]').press('Enter');
+  await page.locator('.toy-tools [data-jump="board"]').first().press('Enter');
   assert.equal(await page.locator('#board:focus').count(), 1);
   await page.locator('#clear').press('Enter');
   await page.locator('.player-add').press('Enter');
@@ -133,13 +136,14 @@ async function checkGarden(browser, width, height) {
   assert.match(await page.locator('#progress').innerText(), /Step 2\/5/);
   assert.deepEqual(await page.context().storageState(), { cookies: [], origins: [] });
   assert.equal(await page.evaluate(() => sessionStorage.length), 0);
-  await page.locator('[data-jump="kept-title"]').press('Enter');
+  await view(page, 'worlds');
   await page.locator('#keep').press('Enter');
   await page.reload();
-  await openOwnBoard(page, true);
+  assert.equal(await page.locator('.vn-tabs a[aria-current]').getAttribute('href'), '#worlds', 'a reload keeps the view');
   await page.locator('#kept .btn.go').press('Enter');
   assert.equal(await page.locator('#board:focus').count(), 1);
   assert.match(await page.locator('#progress').innerText(), /Step 2\/5/);
+  await view(page, 'worlds');
   const ask = page.locator('.kept-action summary');
   await ask.press('Enter');
   await page.locator('.kept-action button').first().press('Enter');
@@ -154,8 +158,7 @@ async function checkGarden(browser, width, height) {
 
 async function check(browser, width, height) {
   const { page, phone, errors } = await openToy(browser, width, height);
-  await page.locator('[data-jump="stations-title"]').press('Enter');
-  assert.equal(await page.locator('#stations-title:focus').count(), 1);
+  await view(page, 'puzzles');
   // Voice control finds a button by the words on it, so each station's spoken name is its visible one.
   assert.equal(await page.getByRole('button', { name: '01 Rat', exact: true }).count(), 1);
   assert.equal(await page.getByRole('button', { name: '06 Snake Pip is here', exact: true }).count(), 1);
@@ -166,6 +169,7 @@ async function check(browser, width, height) {
   assert.equal(await page.locator('#board :focus').count(), 1);
   await page.locator('#station-now').press('Enter');
   assert.equal(await page.locator('#goal-title:focus').count(), 1);
+  await view(page, 'experiment');
   await page.locator('[data-jump="patterns-title"]').press('Enter');
   assert.equal(await page.locator('#patterns-title:focus').count(), 1);
   const frame = page.locator('#board-window'), zoom = page.locator('#board-zoom');
@@ -244,11 +248,12 @@ async function check(browser, width, height) {
   assert.equal(await page.locator('#generation').textContent(), '0');
   assert.equal(await page.locator('.square.on').count(), 3);
   assert.equal(await fact.textContent(), '');
+  await view(page, 'puzzles');
   await page.locator('#pip-puzzle').press('Enter');
   assert.match(await page.locator('#goal-title:focus').innerText(), /^Station 06/);
   if (width >= 1024) {
-    const [goal, list] = [await page.locator('#goal').boundingBox(), await page.locator('#stations').boundingBox()];
-    assert.ok(goal.x >= list.x + list.width && goal.y < list.y + list.height, 'the puzzle stands beside its stations on a wide screen');
+    const [goal, board] = [await page.locator('#goal').boundingBox(), await page.locator('#board-window').boundingBox()];
+    assert.ok(goal.x >= board.x + board.width, 'the puzzle stands beside the board on a wide screen');
   }
   assert.ok(await page.locator('#next-puzzle').isHidden());
   await page.locator('#clear').press('Enter');

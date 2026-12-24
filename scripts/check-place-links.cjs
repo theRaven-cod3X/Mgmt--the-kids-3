@@ -109,9 +109,12 @@ async function readBook(page, book, first, second, age, slow = '') {
 
 async function checkJourney(page) {
   const way = 'https://malign.io/roadmap.html';
+  // On a phone or tablet the map is a view of its own. On a wide screen it stays beside every view.
+  const toMap = async () => { const tab = page.locator('.vn-tabs a[href="#map"]'); if (await tab.isVisible()) await tab.click(); };
   for (const [width, height] of [[320, 568], [1280, 960]]) {
     await page.setViewportSize({ width, height });
     await page.goto(way + '#view-adults');
+    await toMap();
     const marks = page.locator('#map .station');
     assert.equal(await marks.count(), 12);
     const areas = await marks.locator('.hit').evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect()));
@@ -144,6 +147,7 @@ async function checkJourney(page) {
     await page.reload();
     await page.locator('#stage-12').waitFor({ state: 'hidden' });
     await page.goto(way + '#view-adults');
+    await toMap();
     await page.locator('#stop-12').press('Enter');
     await page.locator('#stage-12 details[open] > summary:focus').waitFor();
 
@@ -193,7 +197,7 @@ async function checkRaven(page) {
       assert.equal(await page.locator('a[data-sibling]').evaluateAll(links => links.every(a => a.hash === location.hash)), true);
       assert.equal(await page.locator('.sound[aria-pressed=true]').count(), 0);
     }
-    await page.locator('.to-chapters').press('Enter');
+    await page.locator('.closing .to-chapters').press('Enter');
     await page.locator('#chapters:focus').waitFor();
     await page.goBack();
     assert.equal(page.url(), base + 'author.html#last-line');
@@ -302,6 +306,7 @@ async function run() {
 
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(music + '#view-teens');
+    await page.locator('.vn-tabs a[href="#explore"]').click();
     await fly(page, page.locator('main a[data-raven-letter]'), 'About the author', 'https://raven.malign.tech/author.html#listen');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('https://malign.shop/');

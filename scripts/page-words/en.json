@@ -3027,9 +3027,7 @@
  "The map: Mars at the top, Earth at the bottom, and twelve stations between them": [
   "crossroads/roadmap.html"
  ],
- "On this page": [
-  "crossroads/roadmap.html"
- ],
+ "On this page": ["crossroads/music.html", "crossroads/roadmap.html", "playground/kids.html", "playground/teens.html", "shop-adults/catalogue.html"],
  "The twelve animals, in their order": [
   "crossroads/roadmap.html"
  ],
