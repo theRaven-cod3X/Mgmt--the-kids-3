@@ -34,7 +34,7 @@ func (AppModule) RegisterLegacyAminoCodec(*codec.LegacyAmino)                   
 func (AppModule) RegisterGRPCGatewayRoutes(client.Context, *gwruntime.ServeMux) {}
 
 func (AppModule) RegisterInterfaces(r codectypes.InterfaceRegistry) {
-	r.RegisterImplementations((*sdk.Msg)(nil), &MsgTrip{}, &MsgGiveLand{}, &MsgGiveAnimal{}, &MsgCollect{}, &MsgBuild{}, &MsgDrill{}, &MsgAskPlanet{}, &MsgDropPlanet{}, &MsgFindPlanet{})
+	r.RegisterImplementations((*sdk.Msg)(nil), &MsgTrip{}, &MsgGiveLand{}, &MsgGiveAnimal{}, &MsgCollect{}, &MsgBuild{}, &MsgDrill{}, &MsgAskPlanet{}, &MsgDropPlanet{}, &MsgFindPlanet{}, &MsgLaunch{}, &MsgSail{}, &MsgGiveShip{})
 	msgservice.RegisterMsgServiceDesc(r, &_Msg_serviceDesc)
 }
 
@@ -88,6 +88,7 @@ func (AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 			{RpcMethod: "Realm", Use: "seed", Short: "Show what the world is made from, and what an NFT costs"},
 			{RpcMethod: "Lands", Use: "lands", Short: "List the lands that somebody owns"},
 			{RpcMethod: "Animals", Use: "animals", Short: "List the animals that somebody won over"},
+			{RpcMethod: "Ships", Use: "ships", Short: "List the ships that somebody built"},
 			{RpcMethod: "Player", Use: "player [address]", Short: "Show how many trips a player has made", PositionalArgs: arg("address")},
 		},
 	}}

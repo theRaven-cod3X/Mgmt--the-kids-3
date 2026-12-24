@@ -163,11 +163,11 @@ func (g *Grown) field() *field {
 func PlanetName(name string) (string, error) {
 	name = strings.Join(strings.Fields(name), " ")
 	if n := utf8.RuneCountInString(name); n < 2 || n > 24 {
-		return "", fmt.Errorf("a planet's name has 2 to 24 letters")
+		return "", fmt.Errorf("a name has 2 to 24 letters")
 	}
 	for _, r := range name {
 		if !unicode.IsLetter(r) && !unicode.IsDigit(r) && !strings.ContainsRune(" -'’", r) {
-			return "", fmt.Errorf("a planet's name has letters, digits, spaces, hyphens and apostrophes")
+			return "", fmt.Errorf("a name has letters, digits, spaces, hyphens and apostrophes")
 		}
 	}
 	return name, nil
