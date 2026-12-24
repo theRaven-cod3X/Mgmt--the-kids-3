@@ -9,7 +9,7 @@ export async function ask(path, body) {
   try {
     res = await fetch('/api/' + path, body && { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   } catch {
-    throw new Error('dukat-wallet no longer answers. Start "dukat-wallet page" again.');
+    throw Object.assign(new Error('dukat-wallet no longer answers. Start "dukat-wallet page" again.'), { away: true });
   }
   const out = await res.json();
   if (!res.ok) throw new Error(sentence(out.error));

@@ -220,6 +220,8 @@ A trip says which defence it met, and the chain plays it against that. The conqu
 
 `dukat-wallet`, next to the node, is the live game. It moves the enemies and writes a log of what the player did, usually 150 to 200 bytes. When the player hands it in with Keplr, every validator plays the log again and comes to the same end, or refuses it. Whoever is first gets a land or an animal.
 
+`dukat-wallet` also writes each wallet's newest trip and voyage into its own folder (`trips/`, `voyages/`), at most two seconds behind. When it stops and starts again, it plays that log and the player goes on from there. The files hold no secret. A walk without a wallet is not written down.
+
 | Message | What it does |
 | --- | --- |
 | `MsgTrip` | Plays a trip again and makes its NFTs |

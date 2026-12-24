@@ -48,8 +48,9 @@ const (
 //go:embed page
 var pageFiles embed.FS
 
-// servePage serves the pages, and the web build of another shell for the world if "game" names its folder.
-func servePage(ctx context.Context, node, game string) error {
+// servePage serves the pages, and the web build of another shell for the world if "game" names its folder. Trips are kept
+// in "dir".
+func servePage(ctx context.Context, node, dir, game string) error {
 	page, err := net.Listen("tcp", pageAt)
 	if err != nil {
 		return fmt.Errorf("%s is taken. Perhaps the page is already open: http://%s", pageAt, pageAt)
@@ -70,7 +71,7 @@ func servePage(ctx context.Context, node, game string) error {
 		defer root.Close()
 		shell = root.FS()
 	}
-	servers := []*http.Server{serveOn(page, pageHandler(node, files, shell))}
+	servers := []*http.Server{serveOn(page, pageHandler(node, dir, files, shell))}
 	fmt.Printf("The page is open. In the browser that has Keplr, go to\n\n  http://%s\n\n", pageAt)
 	if shell != nil {
 		fmt.Printf("The other game is at\n\n  http://%s/shell/\n\n", pageAt)
@@ -114,10 +115,10 @@ func onlyHere(at string, next http.Handler) http.Handler {
 	})
 }
 
-func pageHandler(node string, files, shell fs.FS) http.Handler {
+func pageHandler(node, dir string, files, shell fs.FS) http.Handler {
 	mux := http.NewServeMux()
 	looking := &miner{}
-	out := &walks{all: map[string]*walk{}, sails: map[string]*crossing{}, planets: map[uint32]planet{}}
+	out := &walks{all: map[string]*walk{}, sails: map[string]*crossing{}, planets: map[uint32]planet{}, guests: map[string]bool{}, dir: dir}
 	static := func(files fs.FS, more string) http.Handler {
 		serve := http.FileServerFS(files)
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -240,7 +241,7 @@ func pageHandler(node string, files, shell fs.FS) http.Handler {
 	here("GET /api/realm/map", out.ground)
 	here("GET /api/realm/land", out.land)
 	answer("POST /api/realm/begin", out.begin)
-	here("GET /api/realm/guest", func(*http.Request) (any, error) { return object{"address": guest()}, nil })
+	here("GET /api/realm/guest", func(*http.Request) (any, error) { return object{"address": out.guest()}, nil })
 	here("POST /api/realm/do", out.do)
 	here("GET /api/realm/puzzle", out.puzzle)
 	answer("GET /api/chain", func(_ *http.Request, c *chain) (any, error) { return keplrChain(c.ChainID, node), nil })

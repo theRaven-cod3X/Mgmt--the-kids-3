@@ -267,7 +267,7 @@ async function play(act, added) {
     if (now.over) ended();
     return now;
   } catch (e) {
-    say(whyNot(e));
+    say(whyNot(e) + (e.away && page.me ? ' Your trip is kept. Then press “Go on”.' : ''));
     paused = true;
     status();
     return null;
@@ -426,7 +426,7 @@ const does = {
   camp: () => { next = attacking() ? ACT.conquer : ACT.camp; },
   home: () => { next = ACT.home; },
   onward: () => goOn(!onward),
-  pause: () => { paused = !paused; status(); },
+  pause: () => { paused = !paused; if (!paused) say(''); status(); },
 };
 for (const [id, act] of Object.entries(does)) if ($(id)) $(id).onclick = () => { if (walking() && !document.querySelector('dialog[open]')) act(); };
 $('gather').addEventListener('pointerdown', (e) => { gathering = true; $('gather').setPointerCapture(e.pointerId); });

@@ -811,8 +811,15 @@ func Gates(seed string) []Gate {
 	}
 	var all []Gate
 	const apart = Lands / gateRows
-	for i := range gateRows * gateRows {
-		if g, ok := gateNear(seed, i%gateRows*apart+apart/2, i/gateRows*apart+apart/2); ok {
+	var near [gateRows * gateRows]Gate
+	var found [len(near)]bool
+	var work sync.WaitGroup
+	for i := range near { // each search stands by itself, so the order they end in changes nothing
+		work.Go(func() { near[i], found[i] = gateNear(seed, i%gateRows*apart+apart/2, i/gateRows*apart+apart/2) })
+	}
+	work.Wait()
+	for i, g := range near {
+		if found[i] {
 			all = append(all, g)
 		}
 	}
@@ -822,12 +829,21 @@ func Gates(seed string) []Gate {
 
 // gateNear looks around a land, further and further out, for high ground, so that the gate stays dry as long as it can.
 func gateNear(seed string, cx, cy int) (Gate, bool) {
+	heights := map[int][]byte{} // of the lands seen before: the ground never changes, only the sea does
 	for age := len(AgeNames) - 2; age >= 0; age-- {
 		w := World{Seed: seed, Tide: age * TidesEach}
 		for ring := range Lands / gateRows / 2 {
 			for y := cy - ring; y <= cy+ring; y++ {
 				for x := cx - ring; x <= cx+ring; x++ {
 					if max(abs(x-cx), abs(y-cy)) != ring {
+						continue
+					}
+					known, before := heights[y*Lands+x]
+					if !before {
+						known = w.Look(x*LandSide, y*LandSide, LandSide/clearStep, clearStep).Heights
+						heights[y*Lands+x] = known
+					}
+					if !w.mayClear(known) {
 						continue
 					}
 					if g, ok := w.clearing(x, y); ok {
@@ -840,9 +856,22 @@ func gateNear(seed string, cx, cy int) (Gate, bool) {
 	return Gate{}, false
 }
 
+const clearStep = 16
+
+// mayClear says whether enough of a land lies between the sea and the rocks. Without that, clearing finds nothing.
+func (w World) mayClear(heights []byte) bool {
+	n, sea := 0, w.Sea()
+	for _, h := range heights {
+		if int(h) >= sea && h < rocks {
+			n++
+		}
+	}
+	return n*2 >= len(heights)
+}
+
 // clearing is a place near the middle of a land where something can stand, if the land is mostly good ground.
 func (w World) clearing(x, y int) (Gate, bool) {
-	const step = 16
+	const step = clearStep
 	good := 0
 	for _, tile := range w.Look(x*LandSide, y*LandSide, LandSide/step, step).Tiles {
 		if tile >= Sand && tile <= Forest {

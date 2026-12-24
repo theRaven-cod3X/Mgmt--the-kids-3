@@ -208,7 +208,7 @@ func rootCommand() *cobra.Command {
 			}()
 			ctx = ends
 		}
-		return servePage(ctx, p.node, game)
+		return servePage(ctx, p.node, p.dir, game)
 	})
 	page.Flags().StringVar(&game, "game", "", "also serve the web build in this folder, for example of Godot, at /shell/ (docs/WORLD-DOORS.md)")
 	// The desktop app may stop in any way, and its page must not stay behind.
