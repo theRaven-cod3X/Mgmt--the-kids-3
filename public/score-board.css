@@ -112,18 +112,16 @@
 }
 
 /* Passport: every game as a stamp. Inked stamps carry the best score on this seat. */
-.rank-passport {
-  display: flex; gap: 8px; overflow-x: auto; padding: 8px 6px 6px; scroll-snap-type: x proximity; scrollbar-width: thin;
-}
+.rank-passport { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; padding: 6px 4px; } /* fourteen games: two whole rows */
 .rank-stamp {
-  position: relative; flex: 0 0 52px; display: grid; justify-items: center; align-content: center; gap: 1px;
-  min-height: 60px; padding: 5px 2px 3px; scroll-snap-align: start;
+  position: relative; display: grid; justify-items: center; align-content: center; gap: 1px;
+  min-height: 60px; padding: 5px 2px 3px;
   border: 2px dashed #6b81ac; border-radius: 16px; background: #1a2049; color: #fff9ef; cursor: pointer; font: inherit;
 }
 .rank-stamp > :first-child { width: 32px; height: 32px; max-width: 32px; max-height: 32px; filter: grayscale(1) opacity(.45); }
 .rank-stamp .rank-jet { width: 32px; height: 32px; }
 .rank-stamp .rank-zodiac { font-size: 22px; line-height: 32px; }
-@media (min-width: 900px) { .rank-passport { flex-wrap: wrap; overflow: visible; } }
+@media (min-width: 900px) { .rank-passport { grid-template-columns: repeat(14, minmax(0, 1fr)); } }
 .rank-stamp.is-stamped { border-style: solid; border-color: #ffe3a2; background: radial-gradient(circle at 50% 30%, #3B447D, #1a2049 70%); }
 .rank-stamp.is-stamped > :first-child { filter: none; }
 .rank-stamp.is-stamped::after {
@@ -145,9 +143,9 @@ body[data-place] .rank-hub .rank-scroll { border: 0; border-radius: 0; }
 body[data-place] #view.view-leaderboard .tabs .person:not([aria-pressed="true"]) { background: var(--pl-raise); color: var(--pl-word); }
 body[data-place] #view.view-leaderboard .tabs .person[aria-pressed="true"] { background: var(--pl-here); color: var(--pl-deep); }
 /* Five boards: one row where there is room, and no half-empty row on a phone. */
-#view.view-leaderboard .people.tabs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.4rem), 1fr)); }
+#view.view-leaderboard .people.tabs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
 @media (max-width: 480px) { #view.view-leaderboard .people.tabs > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
-body[data-place] .rank-stamp { border-radius: 0; }
+body[data-place] .rank-stamp { border-radius: 0; } body[data-place] .rank-stamp:not(.is-stamped) { border-color: transparent; }
 body[data-place] .rank-stamp:not(.is-stamped) > :first-child { filter: grayscale(.7) opacity(.75); }
 body[data-place] #view.view-leaderboard .tabs .person:focus-visible, body[data-place] .rank-hub :is(button, select):focus-visible { outline: 3px solid currentColor; outline-offset: -7px; box-shadow: none; }
 @media (forced-colors: active) { body[data-place] .rank-hub :is(button, select), body[data-place] #view.view-leaderboard .tabs .person { clip-path: none; border: 1px solid ButtonText; } }

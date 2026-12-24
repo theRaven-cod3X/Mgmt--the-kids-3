@@ -72,20 +72,38 @@ function pack(g, is) {
   for (let i = 0; i < g.length; i++) if (is(g[i])) out[i >> 5] |= 1 << (i & 31);
   return out;
 }
-/** One generation of who is alive. @param {Uint32Array} a @param {Uint32Array} out @param {number} n */
-function bitStep(a, out, n) {
-  const w = n / 32;
+/** One generation of who is alive. `out` still holds the generation before this one. Where nothing around a word differs
+ * from two generations ago, the next generation is that older one, so the word is left as it is: most of a large world
+ * only blinks or lies still. @param {Uint32Array} a @param {Uint32Array} out @param {number} n
+ * @param {Uint8Array} stir which words differed, and after them which rows @param {Uint8Array} next the same for now
+ * @returns {boolean} whether anything differs */
+function bitStep(a, out, n, stir, next) {
+  const w = n / 32, rows = n * w;
+  let any = 0;
   for (let y = 0; y < n; y++) {
-    const up = ((y + n - 1) % n) * w, here = y * w, down = ((y + 1) % n) * w;
+    const above = (y + n - 1) % n, below = (y + 1) % n, up = above * w, here = y * w, down = below * w;
+    if (!(stir[rows + above] | stir[rows + y] | stir[rows + below])) {
+      if (next[rows + y]) next.fill(0, here, here + w);
+      next[rows + y] = 0;
+      continue;
+    }
+    let row = 0;
     for (let x = 0; x < w; x++) {
-      const l = x ? x - 1 : w - 1, r = x === w - 1 ? 0 : x + 1, u = a[up + x], m = a[here + x], d = a[down + x];
+      const l = x ? x - 1 : w - 1, r = x === w - 1 ? 0 : x + 1;
+      if (!(stir[up + l] | stir[up + x] | stir[up + r] | stir[here + l] | stir[here + x] | stir[here + r] | stir[down + l] | stir[down + x] | stir[down + r])) { next[here + x] = 0; continue; }
+      const u = a[up + x], m = a[here + x], d = a[down + x];
       const ul = u << 1 | a[up + l] >>> 31, ur = u >>> 1 | a[up + r] << 31, ml = m << 1 | a[here + l] >>> 31, mr = m >>> 1 | a[here + r] << 31;
       const dl = d << 1 | a[down + l] >>> 31, dr = d >>> 1 | a[down + r] << 31;
       const s1 = ul ^ u ^ ur, c1 = ul & u | ur & (ul ^ u), s2 = dl ^ d ^ dr, c2 = dl & d | dr & (dl ^ d), s3 = ml ^ mr, c3 = ml & mr;
       const carry = s1 & s2 | s3 & (s1 ^ s2);
-      out[here + x] = (c1 ^ c2 ^ c3 ^ carry) & ~(c1 & c2 | c3 & carry) & ((s1 ^ s2 ^ s3) | m);
+      const v = ((c1 ^ c2 ^ c3 ^ carry) & ~(c1 & c2 | c3 & carry) & ((s1 ^ s2 ^ s3) | m)) >>> 0;
+      const differs = v === out[here + x] ? 0 : 1;
+      next[here + x] = differs; row |= differs;
+      out[here + x] = v;
     }
+    next[rows + y] = row; any |= row;
   }
+  return any > 0;
 }
 /** Which newborn squares are the player's: those with two or three of the player's among their three parents, as in
  * life.js. A living square keeps its colour. @param {Uint32Array} mine @param {Uint32Array} was who was alive @param {Uint32Array} now who is alive @param {Uint32Array} out @param {number} n */
@@ -124,6 +142,7 @@ export function field(start, color = 0) {
     return f;
   }
   const cycle = 12 * n; // everything that only blinks or glides round is back where it was after this many generations
+  let stir = new Uint8Array(start.length / 32 + n).fill(1), still = new Uint8Array(stir.length);
   let now = pack(start, (v) => v > 0), next = new Uint32Array(now.length), mine = pack(start, (v) => v > 0 && v !== PIP_CELL), other = new Uint32Array(now.length);
   /** @type {[Uint32Array, Uint32Array] | null} */
   let before = null;
@@ -136,10 +155,14 @@ export function field(start, color = 0) {
       const to = f.gen + k;
       while (f.gen < to) {
         if (round && to - f.gen >= cycle) { f.gen += Math.floor((to - f.gen) / cycle) * cycle; continue; }
-        bitStep(now, next, n);
+        const stirred = bitStep(now, next, n, stir, still);
+        [stir, still] = [still, stir];
+        if (!f.gen) stir.fill(1); // there is nothing two generations before the first one
         if (color) { colourStep(mine, now, next, other, n); [mine, other] = [other, mine]; }
         [now, next] = [next, now];
         f.gen++;
+        // Nothing but two generations that take turns: without colours to follow, the rest can be left out.
+        if (!stirred && !color && f.gen > 2) f.gen += Math.floor((to - f.gen) / 2) * 2;
         if (!round && f.gen % cycle === 0) {
           round = !!before && same(now, before[0]) && (!color || same(mine, before[1]));
           before = [now.slice(), mine.slice()];

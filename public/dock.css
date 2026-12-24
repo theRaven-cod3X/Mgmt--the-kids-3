@@ -73,9 +73,9 @@ html .page > #dock { grid-row: 4; }
 
 /* ---------- Pip's lands: the menus float over the ground, cut in steps, gold where you are ---------- */
 body[data-place] #dock:not([hidden]), body[data-place] #hud { margin: 0 8px calc(8px + env(safe-area-inset-bottom)); border: 0; clip-path: var(--pl-steps); }
-body[data-place] #dock { padding: 5px; background: var(--pl-dock); }
+body[data-place] #dock { --dock-bg: var(--pl-dock); padding: 5px; background: var(--pl-dock); }
 body[data-place] #dock .dock-item { color: var(--pl-dock-word); }
-body[data-place] #dock .dock-item[aria-current="page"] { border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-here); color: var(--pl-deep); }
+body[data-place] #dock .dock-item[aria-current="page"] { --dock-bg: var(--pl-here); border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-here); color: var(--pl-deep); }
 body[data-place] #dock .dock-item:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
 body[data-place] #hud { background: var(--pl-well); color: var(--pl-word); }
 body[data-place] header.top { border: 0; background: color-mix(in srgb, var(--pl-sky) 90%, transparent); }

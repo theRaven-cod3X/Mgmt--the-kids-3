@@ -1,6 +1,6 @@
 /* The game page, on top of page.css. The colours of the cells are the game's own (public/styles.css, public/duel.js). */
-:root{--c1:#E5484D;--c2:#3E9B5F;--c3:#5A6BF0;--c4:#F2A33A;--c5:#E86FB4;--mine:var(--c3)}
-@media(prefers-color-scheme:light){:root{--c3:#1F31A8;--c5:#C22F86}}
+:root{--c1:#E5484D;--c2:#3E9B5F;--c3:#5A6BF0;--c4:#F2A33A;--c5:#B9B3C4;--mine:var(--c3)}
+@media(prefers-color-scheme:light){:root{--c3:#1F31A8;--c5:#6F6A78}}
 #table{margin-top:20px;display:grid;gap:14px}
 #play{display:grid;gap:20px;margin-top:10px}
 #play:has([name=color][value="1"]:checked){--mine:var(--c1)}
@@ -30,6 +30,14 @@
 #film{width:min(100%,46dvh);aspect-ratio:1;margin-inline:auto;image-rendering:pixelated;background:var(--well)}
 #generation{min-height:3em;text-align:center;font-variant-numeric:tabular-nums}
 #moment{min-height:44px;padding:0;background:none;box-shadow:none;accent-color:var(--go-edge)}
+.walk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.walk button{padding-inline:4px;min-width:0;background:var(--raise)}
+.sides{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:4px 20px;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.sides li{display:flex;align-items:center;gap:8px;font-weight:750}
+.sides li::before{content:"";width:16px;height:16px;background:var(--c)}
+.screens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.screens button{min-width:0;overflow-wrap:anywhere;flex-direction:column;gap:6px;padding:8px 6px 10px;background:var(--raise);font-size:1rem;clip-path:none}
+.screens canvas{width:100%;aspect-ratio:1;image-rendering:pixelated;background:var(--well)}
+.how p+p{margin-top:10px}.how p{max-width:65ch}
 .score{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}
 .score div{background:var(--raise);clip-path:var(--steps);padding:12px 10px 14px}
 .score b{display:block;font:400 2.4rem/1.1 "Berkshire Swash",serif}

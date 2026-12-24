@@ -317,7 +317,7 @@ function render() {
       progress.setAttribute('aria-label',t('DAO chamber'));
       main.append(panel(title('DAO chamber','senate'),progress));
     }
-    else main.append(panel(title('Sign-in unavailable','account'),hint('The desk could not be reached. No results are shown.'),
+    else main.append(panel(title('Sign-in unavailable','account'), // the line above already says why
       el('div','row',button(t('Try again'),()=>void send(),'primary'),link(charter,'btn',t('View the charter')))),tour(null));
     return;
   }

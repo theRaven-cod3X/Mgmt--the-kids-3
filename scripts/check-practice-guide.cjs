@@ -77,6 +77,7 @@ async function phone(page) {
 async function practice(page) {
   const storage = () => page.evaluate(() => JSON.stringify([localStorage, sessionStorage]));
   const before = await storage();
+  await page.evaluate(() => { location.hash = '#rules'; });
   await page.locator('.pp-feature[data-game="ai"] button').press('Enter');
   const game = page.locator('dialog.scene-game[open]');
   for (let i = 0; i < 3; i++) {
@@ -90,6 +91,7 @@ async function practice(page) {
   assert.ok(marks[0].includes('✓') && marks[0] === marks[1], 'both copies show the result');
   assert.ok(await storage() === before, 'practice did not save answers');
   assert.equal(await page.locator('.practice-board, #year').count(), 0);
+  await page.locator('.view-row a[href="#practice"]').press('Enter');
   const attempt = page.locator('.pp-gate button');
   await attempt.press('Enter');
   await page.locator('#year').waitFor();
@@ -138,7 +140,7 @@ async function run() {
         localStorage.setItem('gol.toured', '1'); localStorage.setItem('gol.introduced', '["games","gallery","leaderboard","friends","stations"]');
         localStorage.setItem('gol.credits', 'true');
       }, lang);
-      await page.goto(base + (width === 320 ? '/?slow=1' : '/') + '#practice');
+      await page.goto(base + (width === 320 ? '/?slow=1' : '/') + '#learn');
       await page.locator('.pp-howto[open]').waitFor();
       assert.equal(await page.locator('html').getAttribute('lang'), lang);
       assert.ok(await page.locator('#view').evaluate(view => view.scrollWidth <= view.clientWidth + 1));

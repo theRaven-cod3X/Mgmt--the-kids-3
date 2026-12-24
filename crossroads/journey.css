@@ -130,7 +130,10 @@ a.wiki:hover { text-decoration-style: solid; }
   .st-body dd { margin-bottom: 8px; }
   .station-card summary { grid-template-columns: 44px minmax(0, 1fr); }
   .badge { width: 44px; height: 44px; font-size: 25px; }
-  .stamp { grid-column: 2; justify-self: start; }
+  .badge { grid-area: 1 / 1; }
+  .st-head { grid-area: 1 / 2; }
+  .stamp { grid-area: 1 / 2; place-self: start end; } /* beside the name, so a card is one line shorter */
+  .st-id { padding-inline-end: 6.5em; }
 }
 
 /* versions and the calendar */
@@ -356,3 +359,11 @@ body.rv.rv.vn-cream[data-page="roadmap"] .z-game .z-error { color: #9C2340; }
   body.rv.rv .vn-tabs .j-map-tab, .vn-stops > a[href="#map"] { display: none; }
   .j-mapside.vn-away { display: grid !important; }
 }
+
+/* One view at a time: the name of the whole part stands over its first view only. The others begin with their own title. */
+.j-kids:has(> #kids-say.vn-away) > .j-part, .j-grown:has(> .lead.vn-away) > .j-part { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+/* A short word at the foot stays on one line under the wolf and the credits, not squeezed between them. */
+body.rv.rv .j-foot > p.soft:first-of-type { order: 4; flex: 1 0 100%; }
+@media (max-width: 639px) { body.rv.rv .j-foot > p > a { flex: 0 0 calc(50% - 14px); } }
+/* The guardian's question keeps no empty line before there is an answer. */
+.gate-said:empty { min-height: 0; margin: 0; }

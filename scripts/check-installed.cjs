@@ -67,7 +67,7 @@ async function run() {
     await offline.evaluate(() => { location.hash = '#practice'; });
     await offline.locator('.view-practice').waitFor();
     await offline.reload();
-    await offline.locator('.view-practice .pp-howto[open]').waitFor();
+    await offline.locator('.view-practice .pp-gate button').waitFor();
     assert.equal(await offline.locator('.practice-board, #year').count(), 0);
     await offline.locator('.pp-gate button').click();
     await offline.locator('#year').fill('1990');

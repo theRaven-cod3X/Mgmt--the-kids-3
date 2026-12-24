@@ -83,18 +83,6 @@ func game() (small, big string) { // an r-pentomino in each drawing
 	return put(8), put(16)
 }
 
-// pack keeps which cells of a match's last board live, as the chain does.
-func pack(boards [][]byte) []byte {
-	last := boards[len(boards)-1]
-	out := make([]byte, len(last)/8)
-	for i, c := range last {
-		if c != 0 {
-			out[i/8] |= 1 << (i % 8)
-		}
-	}
-	return out
-}
-
 func TestAWorldIsPlayedMinedAndPaid(t *testing.T) {
 	owner, solver, rival := secp256k1.GenPrivKey(), secp256k1.GenPrivKey(), secp256k1.GenPrivKey()
 	m := miners{newChain(t, 1, func(state map[string]json.RawMessage, a *App) {
@@ -238,7 +226,8 @@ func TestAWorldIsPlayedMinedAndPaid(t *testing.T) {
 
 	// Its whole life can be watched again from what the chain keeps, and a changed history is not shown.
 	got = m.world(id)
-	first := pack(w.Match.Boards())
+	played := w.Match.Boards()
+	first := played[len(played)-1]
 	grown, err := got.World.Growths("dukat-workshop-test", first, got.Revisions, 50)
 	require.NoError(t, err)
 	require.Len(t, grown, 3)
@@ -247,9 +236,16 @@ func TestAWorldIsPlayedMinedAndPaid(t *testing.T) {
 		require.Len(t, g.Boards, len(g.Generations))
 		require.LessOrEqual(t, len(g.Boards), 51)
 		require.Zero(t, g.Generations[0])
+		require.False(t, g.Own)
+		require.NotZero(t, mining.Living(g.Solvers[0]), "the solver's squares have a colour of their own")
 		require.Equal(t, got.Revisions[i].Generations, g.Generations[len(g.Generations)-1])
 	}
 	require.Equal(t, got.Board, grown[2].Boards[len(grown[2].Boards)-1])
+	for i := range got.Board {
+		end := len(grown[2].Boards) - 1
+		require.Zero(t, grown[2].Pip[end][i]&grown[2].Solvers[end][i], "a cell has one owner")
+		require.Zero(t, (grown[2].Pip[end][i]|grown[2].Solvers[end][i])&^got.Board[i], "and is alive")
+	}
 	_, err = got.World.Growths("another-chain", first, got.Revisions, 50)
 	require.Error(t, err)
 	_, err = got.World.Growths("dukat-workshop-test", first, got.Revisions[:2], 50)

@@ -60,6 +60,21 @@ test('the fast world is life.js, square by square and colour by colour, also aft
   }
 });
 
+test('the fast world skips only squares that stand still: nearly empty, blinking, wandering and dying worlds', () => {
+  const n = 128, at = (...squares) => { const board = new Uint8Array(n * n); for (const [x, y, colour] of squares) board[y * n + x] = colour; return board; };
+  const glider = [[60, 60, 2], [61, 61, 2], [59, 62, 2], [60, 62, PIP_CELL], [61, 62, 2]];
+  const worlds = { empty: at(), dying: at([5, 5, 2], [6, 5, PIP_CELL]), block: at([0, 0, 2], [127, 0, 2], [0, 127, PIP_CELL], [127, 127, PIP_CELL]),
+    blinking: at([31, 9, 2], [32, 9, PIP_CELL], [33, 9, 2]), wandering: at(...glider, [90, 90, 2], [91, 90, 2], [92, 90, PIP_CELL]) };
+  for (const [name, start] of Object.entries(worlds)) {
+    let board = start;
+    const world = field(start, 2), leap = field(start, 2);
+    for (let g = 1; g <= 601; g++) { board = step(board, n); world.run(1); if (g < 9 || g % 50 === 0) assert.deepEqual(world.board(), board, `${name}, generation ${g}`); }
+    leap.run(601);
+    assert.deepEqual(leap.board(), board, name);
+    assert.equal(leap.count(), board.filter(Boolean).length, name);
+  }
+});
+
 test('the board grows to twice its width, with the old world in the middle', () => {
   const old = crowd(16, dice(4)), next = grownBoard(old);
   assert.equal(next.length, 32 * 32);
