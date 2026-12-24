@@ -216,8 +216,10 @@ render_library_route() {
     O-pequeno-livro-do-Pip-para-gatos-e-caes-PT
     Pip-Dreams-3-to-5-AR
     Pip-Dreams-3-to-5-BN
+    Pip-Dreams-3-to-5-CAT
     Pip-Dreams-3-to-5-CS
     Pip-Dreams-3-to-5-DE
+    Pip-Dreams-3-to-5-DOG
     Pip-Dreams-3-to-5-EL
     Pip-Dreams-3-to-5-EN
     Pip-Dreams-3-to-5-ES
@@ -253,8 +255,10 @@ render_library_route() {
     Pip-and-the-Not-So-Scary-AI-EN
     Pip-and-the-Weather-Inside-6-to-8-AR
     Pip-and-the-Weather-Inside-6-to-8-BN
+    Pip-and-the-Weather-Inside-6-to-8-CAT
     Pip-and-the-Weather-Inside-6-to-8-CS
     Pip-and-the-Weather-Inside-6-to-8-DE
+    Pip-and-the-Weather-Inside-6-to-8-DOG
     Pip-and-the-Weather-Inside-6-to-8-EL
     Pip-and-the-Weather-Inside-6-to-8-EN
     Pip-and-the-Weather-Inside-6-to-8-ES
@@ -293,8 +297,10 @@ render_library_route() {
     Pip-for-Cats-and-Dogs-EN
     Pip-for-Grown-ups-AR
     Pip-for-Grown-ups-BN
+    Pip-for-Grown-ups-CAT
     Pip-for-Grown-ups-CS
     Pip-for-Grown-ups-DE
+    Pip-for-Grown-ups-DOG
     Pip-for-Grown-ups-EL
     Pip-for-Grown-ups-EN
     Pip-for-Grown-ups-ES
@@ -325,8 +331,10 @@ render_library_route() {
     Pip-for-Grown-ups-ZH
     Pip-for-Kids-at-Heart-AR
     Pip-for-Kids-at-Heart-BN
+    Pip-for-Kids-at-Heart-CAT
     Pip-for-Kids-at-Heart-CS
     Pip-for-Kids-at-Heart-DE
+    Pip-for-Kids-at-Heart-DOG
     Pip-for-Kids-at-Heart-EL
     Pip-for-Kids-at-Heart-EN
     Pip-for-Kids-at-Heart-ES
@@ -386,8 +394,10 @@ render_library_route() {
     Pippum-Avvalavu-Bayamillatha-AI-yum-TA
     Pips-Map-of-Brave-9-to-12-AR
     Pips-Map-of-Brave-9-to-12-BN
+    Pips-Map-of-Brave-9-to-12-CAT
     Pips-Map-of-Brave-9-to-12-CS
     Pips-Map-of-Brave-9-to-12-DE
+    Pips-Map-of-Brave-9-to-12-DOG
     Pips-Map-of-Brave-9-to-12-EL
     Pips-Map-of-Brave-9-to-12-EN
     Pips-Map-of-Brave-9-to-12-ES
@@ -422,8 +432,10 @@ render_library_route() {
     Poonaigalukkum-Naaigalukkum-Pippin-Kuttip-Puthagam-TA
     Still-Dreaming-13-to-17-AR
     Still-Dreaming-13-to-17-BN
+    Still-Dreaming-13-to-17-CAT
     Still-Dreaming-13-to-17-CS
     Still-Dreaming-13-to-17-DE
+    Still-Dreaming-13-to-17-DOG
     Still-Dreaming-13-to-17-EL
     Still-Dreaming-13-to-17-EN
     Still-Dreaming-13-to-17-ES
