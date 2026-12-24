@@ -507,7 +507,7 @@ function card(w) {
     line(w.asked.round > 1 ? 'Wants round ' + count(w.asked.round) + ': new squares that keep it developing for ' + count(w.asked.target) + ' more generations.'
       : 'Wants a ' + square(w.asked.side) + ' board that develops for ' + count(w.asked.target) + ' generations.', '');
     line((mine ? 'You set ' : 'Pays ') + nice(w.asked.fee) + ' DUKT' + (mine ? ' aside' : '') + ' · ' + plural(w.players, 'player has', 'players have') + ' a stake here');
-  } else if (mine && !w.next) line('Nothing lived here, so it cannot grow.');
+  } else if (mine && !w.next) line(w.generations ? 'This is the biggest board on this chain.' : 'Nothing lived here, so it cannot grow.');
   if (w.stake) line('Your stake: ' + nice(w.stake) + ' DUKT');
   if (mine && w.carries) text.append(carrying(w.carries));
   if (w.asked) text.append(work(w) || '');

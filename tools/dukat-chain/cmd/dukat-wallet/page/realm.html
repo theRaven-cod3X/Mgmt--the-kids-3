@@ -57,9 +57,16 @@
   </form>
 
   <section id="own" hidden>
-    <h2>What is yours</h2>
-    <ul class="list worlds" id="lands"></ul>
-    <ul class="list worlds" id="animals"></ul>
+    <ul class="list" id="waits"></ul>
+    <div id="room" hidden>
+      <h2>The map room</h2>
+      <p class="quiet">Rule your lands from here. Touch any land on the map above to see who guards it and what it would give.</p>
+      <div class="store"><p id="store"></p><button type="button" class="go" id="collect">Collect the harvest</button></div>
+      <ul class="list" id="lands"></ul>
+    </div>
+    <p class="block quiet" id="room-shut">The map room opens when your first trip is handed in.</p>
+    <h2>Your animals</h2>
+    <ul class="list" id="animals"></ul>
   </section>
 
   <section id="how">
@@ -81,9 +88,13 @@
       <li class="block"><details><summary>Your own land</summary>
         <p>A land is 256 × 256 squares. Beat all its guards and build a camp from 8 wood and 4 stone. On rock and snow a camp takes three times as much. Wood is in the forest, and stone on rock and sand or, slower, under grass.</p>
         <p>A wallet has at most <span id="lands-each">4</span> lands in a world, and land that is mostly water belongs to nobody. A temple’s land belongs to everyone.</p></details></li>
+      <li class="block"><details><summary>Harvests and buildings</summary>
+        <p>A land gives a harvest every day, by its ground: wood from forests, ore from rock, fish from shallow water and swamps, grain from grass. It waits for two weeks. After that no more comes in until you collect it, and nothing is lost.</p>
+        <p>The harvest pays for five buildings, each in three sizes. Size 2 costs four times as much as size 1, and size 3 nine times. In the mountains everything costs three times as much. Harvests are for building only. Nobody can turn them into coins.</p>
+        <p>Collecting and building change an NFT, so each costs the network’s fee.</p></details></li>
       <li class="block"><details><summary>The rising sea</summary>
         <p>In the old story Zeus drowned the world. Deucalion and Pyrrha landed on the last peak, threw stones behind them, and the stones became people. This world is flooding too. It goes through six ages, about three months each: <span id="ages"></span>. The mountains stay dry the longest and are the hardest place to settle.</p>
-        <p>When the sea reaches your camp, it sleeps under water. The land stays yours. Walk in from a temple and build a new camp higher up on it, and it wakes.</p></details></li>
+        <p>When the sea reaches your camp, it sleeps under water. The land stays yours. Walk in from a temple and build a new camp higher up on it, and it wakes. Collect the harvest before the sea comes, because a sleeping land gives none.</p></details></li>
     </ul>
   </section>
   <p class="stamp">These are test coins and test NFTs. They are worth nothing, and nobody can buy or sell them.</p>

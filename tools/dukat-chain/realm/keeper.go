@@ -181,7 +181,8 @@ func (k Keeper) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Ms
 		if !found || l.Owner != s.Player {
 			return nil, sdkerrors.ErrUnauthorized.Wrap("a trip begins at a gate or at an own camp")
 		}
-		home, s.X, s.Y = l, int(l.X), int(l.Y)
+		home = l
+		s.From(l)
 	}
 	// The animal that came along.
 	var friend AnimalNFT
@@ -224,6 +225,9 @@ func (k Keeper) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Ms
 			return nil, err
 		}
 		if c.Own { // the camp moves, and the NFT stays as it is
+			if s.Asleep(l) { // it wakes, and nothing grew while it slept
+				l.Collected = now.BlockTime().Unix()
+			}
 			l.X, l.Y = uint32(c.X), uint32(c.Y)
 			if err := k.save(ctx, numbered(landPrefix, l.Number), &l); err != nil {
 				return nil, err
@@ -235,7 +239,7 @@ func (k Keeper) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Ms
 			res.Late++
 			continue
 		}
-		l = LandNFT{Number: uint32(c.Land), Owner: s.Player, FreedBy: s.Player, Height: now.BlockHeight(), X: uint32(c.X), Y: uint32(c.Y)}
+		l = LandNFT{Number: uint32(c.Land), Owner: s.Player, FreedBy: s.Player, Height: now.BlockHeight(), X: uint32(c.X), Y: uint32(c.Y), Collected: now.BlockTime().Unix()}
 		if err := k.save(ctx, numbered(landPrefix, l.Number), &l); err != nil {
 			return nil, err
 		}
@@ -409,4 +413,90 @@ func (s server) Player(ctx context.Context, req *QueryPlayerRequest) (*QueryPlay
 	res := &QueryPlayerResponse{}
 	_, err = s.load(ctx, playerKey(who), &res.Player)
 	return res, err
+}
+
+// harvest works out what waits on an own land, and marks it as collected. The caller keeps the land and the goods.
+func (s server) harvest(ctx context.Context, owner string, number uint32) (l LandNFT, w World, waiting Goods, err error) {
+	g, err := s.genesis(ctx)
+	if err != nil {
+		return l, w, waiting, err
+	}
+	l, found, err := s.land(ctx, number)
+	if err != nil {
+		return l, w, waiting, err
+	}
+	if !found || l.Owner != owner {
+		return l, w, waiting, sdkerrors.ErrUnauthorized.Wrap("this is not your land")
+	}
+	now := sdk.UnwrapSDKContext(ctx)
+	now.GasMeter().ConsumeGas(harvestWork/workPerGas, "work out a harvest")
+	w = World{g.Seed, g.tide(ctx)}
+	if w.Asleep(l) {
+		return l, w, waiting, sdkerrors.ErrInvalidRequest.Wrap("this camp sleeps under water. Build a new one higher up first")
+	}
+	_, waiting = w.Harvest(l, now.BlockTime().Unix())
+	l.Collected = now.BlockTime().Unix()
+	return l, w, waiting, nil
+}
+
+func (s server) Collect(ctx context.Context, msg *MsgCollect) (*MsgCollectResponse, error) {
+	who, err := address("owner", msg.Owner)
+	if err != nil {
+		return nil, err
+	}
+	if n := len(msg.Numbers); n < 1 || n > LandsEach {
+		return nil, sdkerrors.ErrInvalidRequest.Wrapf("name 1 to %d lands", LandsEach)
+	}
+	res := &MsgCollectResponse{}
+	for _, number := range msg.Numbers { // a land named twice gives nothing the second time
+		l, _, waiting, err := s.harvest(ctx, msg.Owner, number)
+		if err != nil {
+			return nil, err
+		}
+		res.Goods = res.Goods.plus(waiting)
+		if err := s.save(ctx, numbered(landPrefix, l.Number), &l); err != nil {
+			return nil, err
+		}
+	}
+	if res.Goods.none() {
+		return nil, sdkerrors.ErrInvalidRequest.Wrap("nothing is ripe yet")
+	}
+	var p Player
+	if _, err := s.load(ctx, playerKey(who), &p); err != nil {
+		return nil, err
+	}
+	p.Goods = p.Goods.plus(res.Goods)
+	return res, s.save(ctx, playerKey(who), &p)
+}
+
+func (s server) Build(ctx context.Context, msg *MsgBuild) (*MsgBuildResponse, error) {
+	who, err := address("owner", msg.Owner)
+	if err != nil {
+		return nil, err
+	}
+	l, w, waiting, err := s.harvest(ctx, msg.Owner, msg.Number)
+	if err != nil {
+		return nil, err
+	}
+	cost, err := w.Cost(l, int(msg.Building))
+	if err != nil {
+		return nil, sdkerrors.ErrInvalidRequest.Wrap(err.Error())
+	}
+	var p Player
+	if _, err := s.load(ctx, playerKey(who), &p); err != nil {
+		return nil, err
+	}
+	left, enough := p.Goods.plus(waiting).minus(cost)
+	if !enough {
+		return nil, sdkerrors.ErrInvalidRequest.Wrapf("it takes %d wood, %d ore, %d fish and %d grain", cost.Wood, cost.Ore, cost.Fish, cost.Grain)
+	}
+	p.Goods = left
+	for len(l.Buildings) <= int(msg.Building) {
+		l.Buildings = append(l.Buildings, 0)
+	}
+	l.Buildings[msg.Building]++
+	if err := s.save(ctx, numbered(landPrefix, l.Number), &l); err != nil {
+		return nil, err
+	}
+	return &MsgBuildResponse{Size_: l.Buildings[msg.Building]}, s.save(ctx, playerKey(who), &p)
 }

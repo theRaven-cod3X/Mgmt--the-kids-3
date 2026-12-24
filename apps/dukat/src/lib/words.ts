@@ -1,5 +1,5 @@
 // Numbers, times and stages in words. They match the wallet page's (tools/dukat-chain/cmd/dukat-wallet/page).
-import type { Case, Look, Proposal } from './types.ts';
+import type { Case, Look, Mail, Proposal, Ride } from './types.ts';
 
 export const number = (text = '0 DUKT') => text.replace(' DUKT', '');
 export const nice = (text?: string) => {
@@ -26,6 +26,12 @@ export function until(then: number, now: number) {
 
 /** From when any member may hand a passed proposal over in the Founder's place: 14 of the Charter's days after the count. */
 export const anyMemberFrom = (p: Proposal, look: Look) => (p.rounds.at(-1)?.closes ?? 0) + 14 * look.daySeconds;
+
+/** How a payment travelled (docs/PAYMENTS-IN-WORLDS.md). */
+export const rode = ({ world = '', how }: Ride) =>
+	how === 'common' ? 'The common world carried it' : how === 'waits' ? `Its fee waits for world ${world.slice(0, 6)} to grow. The coins arrived at once` : `World ${world.slice(0, 6)} carried it`;
+/** The group of payments that an amount belongs to. */
+export const groupOf = (mail: Mail, amount: number) => mail.groups.find((g) => !g.upTo || amount <= Number(number(g.upTo))) ?? mail.groups[mail.groups.length - 1];
 
 export type Road = { stages: string[]; at: number; says: string; over?: boolean };
 

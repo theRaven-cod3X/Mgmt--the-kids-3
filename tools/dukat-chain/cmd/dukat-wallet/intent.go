@@ -59,9 +59,11 @@ type intent struct {
 	File   string `json:"file,omitempty"`   // bring_world: what the website's game saved
 
 	// In the big world (realm.go).
-	Land   uint32         `json:"land,omitempty"`   // give_land: its number
-	Animal uint32         `json:"animal,omitempty"` // give_animal: its ID
-	trip   *realm.MsgTrip // trip: written by this program, never by the page
+	Land     uint32         `json:"land,omitempty"`     // give_land, build: its number
+	Lands    []uint32       `json:"lands,omitempty"`    // harvest
+	Building uint32         `json:"building,omitempty"` // build: which one, from 0
+	Animal   uint32         `json:"animal,omitempty"`   // give_animal: its ID
+	trip     *realm.MsgTrip // trip: written by this program, never by the page
 }
 
 type proposal struct {

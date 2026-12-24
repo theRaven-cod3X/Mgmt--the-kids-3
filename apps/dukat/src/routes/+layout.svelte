@@ -53,7 +53,7 @@
 
 	// ---------- the quests ----------
 	/** What a transaction is counted as. Most quests look at the chain itself instead. */
-	const COUNTED: Record<string, string> = { send: 'send', collect: 'collect', vote: 'vote', propose: 'propose', answer: 'answer', open_vote: 'vote', open_ballot: 'vote' };
+	const COUNTED: Record<string, string> = { send: 'send', collect: 'collect', vote: 'vote', propose: 'propose', answer: 'answer', collect_world: 'earned', open_vote: 'vote', open_ballot: 'vote' };
 	app.landed = (intent, landed) => {
 		if (COUNTED[intent.do]) play.did(COUNTED[intent.do]);
 		if (intent.do === 'solve_world' && landed.accepted) play.did('solve');
@@ -79,7 +79,8 @@
 	function keys(e: KeyboardEvent) {
 		if (!e.ctrlKey || e.altKey || e.shiftKey || !/^[0-9]$/.test(e.key) || document.querySelector('dialog[open]')) return;
 		e.preventDefault();
-		void goto(e.key === '0' ? '/quests' : rooms[Number(e.key) - 1]?.at ?? '/quests');
+		const at = e.key === '0' ? '/quests' : rooms[Number(e.key) - 1]?.at;
+		if (at) void goto(at);
 	}
 	const here = (at: string) => (page.url.pathname === at ? 'page' : undefined);
 	const beat = $derived(

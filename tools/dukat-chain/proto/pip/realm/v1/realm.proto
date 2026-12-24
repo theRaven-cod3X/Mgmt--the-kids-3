@@ -14,6 +14,10 @@ service Msg {
   rpc Trip(MsgTrip) returns (MsgTripResponse);
   rpc GiveLand(MsgGiveLand) returns (MsgGiveLandResponse);
   rpc GiveAnimal(MsgGiveAnimal) returns (MsgGiveAnimalResponse);
+  // Collect brings the harvest of own lands into the owner's store.
+  rpc Collect(MsgCollect) returns (MsgCollectResponse);
+  // Build makes a building of an own land one size bigger, and collects that land's harvest first.
+  rpc Build(MsgBuild) returns (MsgBuildResponse);
 }
 
 message MsgTrip {
@@ -60,6 +64,39 @@ message MsgGiveAnimal {
 }
 
 message MsgGiveAnimalResponse {}
+
+message MsgCollect {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "pip/Collect";
+  string owner = 1;
+  repeated uint32 numbers = 2;
+}
+
+message MsgCollectResponse {
+  Goods goods = 1 [(gogoproto.nullable) = false];
+}
+
+message MsgBuild {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "pip/Build";
+  string owner = 1;
+  uint32 number = 2;
+  // Its place in realm/build.go, from 0.
+  uint32 building = 3;
+}
+
+message MsgBuildResponse {
+  // How big it is now.
+  uint32 size = 1;
+}
+
+// Goods are what lands give and buildings take.
+message Goods {
+  uint64 wood = 1;
+  uint64 ore = 2;
+  uint64 fish = 3;
+  uint64 grain = 4;
+}
 
 service Query {
   rpc Realm(QueryRealmRequest) returns (QueryRealmResponse);
@@ -113,6 +150,10 @@ message LandNFT {
   uint32 y = 6;
   // How many trips have begun at the camp.
   uint64 trips = 7;
+  // The size of each building, in the order of realm/build.go. Those at the end can be missing.
+  repeated uint32 buildings = 8;
+  // When its harvest was last collected, in seconds since 1970.
+  int64 collected = 9;
 }
 
 // AnimalNFT is an animal that somebody won over.
@@ -135,6 +176,8 @@ message Player {
   uint32 freed = 2;
   // Lands owned now.
   uint32 lands = 3;
+  // The store, for buildings.
+  Goods goods = 4 [(gogoproto.nullable) = false];
 }
 
 message GenesisState {

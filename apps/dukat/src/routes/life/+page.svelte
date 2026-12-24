@@ -8,14 +8,17 @@
 	import { play } from '#lib/play.svelte.ts';
 	import { DUEL, pip, PUZZLES, today } from '#lib/puzzles.ts';
 	import { count, plural, square } from '#lib/words.ts';
+	import BigGame from '#lib/ui/BigGame.svelte';
+	import Board from '#lib/ui/Board.svelte';
 	import Stars from '#lib/ui/Stars.svelte';
 	import Views from '#lib/ui/Views.svelte';
 
 	// ---------- what is played ----------
-	type Mode = 'free' | 'puzzles' | 'duel';
-	const MODES: { is: Mode; name: string }[] = [{ is: 'free', name: 'Free board' }, { is: 'puzzles', name: 'Puzzles' }, { is: 'duel', name: 'Duel of the day' }];
-	const mode = $derived(MODES.find((m) => m.is === page.url.searchParams.get('play'))?.is ?? 'free');
+	type Mode = 'grow' | 'free' | 'puzzles' | 'duel';
+	const MODES: { is: Mode; name: string }[] = [{ is: 'grow', name: 'Main game' }, { is: 'free', name: 'Free board' }, { is: 'puzzles', name: 'Puzzles' }, { is: 'duel', name: 'Duel of the day' }];
+	const mode = $derived(MODES.find((m) => m.is === page.url.searchParams.get('play'))?.is ?? 'grow');
 	const board = $derived(mode === 'free' ? free : trial);
+	const judged = $derived(mode === 'puzzles' || mode === 'duel');
 	let puzzle = $state(PUZZLES.find((p) => !play.kept.stars[p.id]) ?? PUZZLES[0]);
 	const day = today();
 	const his = $derived(mode === 'duel' ? pip(day) : null);
@@ -33,7 +36,7 @@
 	}
 	$effect(() => {
 		void rule;
-		if (mode !== 'free') untrack(() => {
+		if (judged) untrack(() => {
 			piece = '';
 			rows = null;
 			trial.speed = 30;
@@ -45,7 +48,7 @@
 		if (board.over) untrack(judge);
 	});
 	function judge() {
-		if (mode === 'free' || watching || verdict) return;
+		if (!judged || watching || verdict) return;
 		const { begun: squares, generation, alive, every, settled } = trial;
 		if (his) {
 			play.dueled(day, alive, his.alive);
@@ -65,6 +68,7 @@
 	}
 	/** Puts squares down, as many as the rule allows. */
 	function put(squares: number[], to: 0 | 1) {
+		if (piece === 'Glider gun') gun = true;
 		if (mode === 'free') return free.set(squares, to);
 		if (watching) fresh();
 		if (trial.generation) trial.rewind();
@@ -88,38 +92,15 @@
 		board.play();
 	}
 
-	let canvas: HTMLCanvasElement;
 	let heat = $state(false);
 	let piece = $state('');
 	let rows = $state<string[] | null>(null);
-	/** The square under the mouse, or the one the arrow keys are on. */
-	let at = $state<{ x: number; y: number } | null>(null);
-	let line: 0 | 1 | null = null;
-	let last: { x: number; y: number } | null = null;
 	let said = $state('');
 	let wrong = $state('');
 	const n = $derived(board.side);
-
-	// Every square is the same whole number of the screen's own dots, so all of them look the same.
-	let wide = $state(0);
-	let high = $state(0);
-	let dots = $state(1);
-	const size = $derived(Math.max(1, Math.floor((Math.min(wide, Math.max(240, high - 306)) * dots) / n)));
-
 	const choose = () => (rows = PATTERNS.find((p) => p.name === piece)?.rows ?? null);
-	/** The squares a pattern covers when its middle is here. The board has no edges. */
-	const covered = (x: number, y: number) => {
-		if (!rows) return [];
-		const [left, top] = [x - (rows[0].length >> 1), y - (rows.length >> 1)];
-		return rows.flatMap((r, dy) => Array.from(r).flatMap((c, dx) => (c === '#' ? [((top + dy + n) % n) * n + ((left + dx + n) % n)] : [])));
-	};
 
-	$effect(() => {
-		const ctx = canvas.getContext('2d');
-		if (!ctx) return;
-		const style = getComputedStyle(document.documentElement);
-		const colour = (name: string) => style.getPropertyValue(name);
-		canvas.width = canvas.height = size * n;
+	function draw(ctx: CanvasRenderingContext2D, size: number, colour: (name: string) => string) {
 		const { cells, ages, heat: warm } = board;
 		if (heat) {
 			const most = Math.max(1, warm.reduce((a, b) => Math.max(a, b), 0));
@@ -130,71 +111,16 @@
 				ctx.fillRect((i % n) * size, Math.floor(i / n) * size, size, size);
 			}
 			ctx.globalAlpha = 1;
-		} else {
-			const inks = [colour('--life-new'), colour('--life'), colour('--life-old')];
-			for (let i = 0; i < cells.length; i++) {
-				if (!cells[i]) continue;
-				ctx.fillStyle = inks[ages[i] < 2 ? 0 : ages[i] < 12 ? 1 : 2];
-				ctx.fillRect((i % n) * size, Math.floor(i / n) * size, size, size);
-			}
+			return;
 		}
-		if (size > 5) {
-			ctx.fillStyle = colour('--raise');
-			for (let i = 1; i < n; i++) {
-				ctx.fillRect(i * size, 0, 1, canvas.height);
-				ctx.fillRect(0, i * size, canvas.width, 1);
-			}
+		const inks = [colour('--life-new'), colour('--life'), colour('--life-old')];
+		for (let i = 0; i < cells.length; i++) {
+			if (!cells[i]) continue;
+			ctx.fillStyle = inks[ages[i] < 2 ? 0 : ages[i] < 12 ? 1 : 2];
+			ctx.fillRect((i % n) * size, Math.floor(i / n) * size, size, size);
 		}
-		if (!at) return;
-		ctx.globalAlpha = 0.6;
-		ctx.fillStyle = colour('--word');
-		for (const i of rows ? covered(at.x, at.y) : [at.y * n + at.x]) ctx.fillRect((i % n) * size, Math.floor(i / n) * size, size, size);
-		ctx.globalAlpha = 1;
-	});
+	}
 	$effect(() => () => free.keep());
-
-	function under(e: PointerEvent) {
-		const box = canvas.getBoundingClientRect();
-		const [x, y] = [Math.floor(((e.clientX - box.left) / box.width) * n), Math.floor(((e.clientY - box.top) / box.height) * n)];
-		return x >= 0 && y >= 0 && x < n && y < n ? { x, y } : null;
-	}
-	function press(x: number, y: number) {
-		if (rows) {
-			if (piece === 'Glider gun') gun = true;
-			return put(covered(x, y), 1);
-		}
-		line = board.cells[y * n + x] ? 0 : 1;
-		last = { x, y };
-		put([y * n + x], line);
-	}
-	function down(e: PointerEvent) {
-		const p = under(e);
-		if (!p || e.button) return;
-		canvas.setPointerCapture(e.pointerId);
-		press(p.x, p.y);
-	}
-	function move(e: PointerEvent) {
-		const p = under(e);
-		if (p?.x !== at?.x || p?.y !== at?.y) at = p;
-		if (line === null || !p || !last) return;
-		// A fast hand skips squares, so all between the two are drawn.
-		const steps = Math.max(Math.abs(p.x - last.x), Math.abs(p.y - last.y));
-		if (!steps) return;
-		const from = last;
-		put(Array.from({ length: steps }, (_, i) => Math.round(from.y + ((p.y - from.y) * (i + 1)) / steps) * n + Math.round(from.x + ((p.x - from.x) * (i + 1)) / steps)), line);
-		last = p;
-	}
-	function key(e: KeyboardEvent) {
-		const go = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<string, number[]>)[e.key];
-		if (go) {
-			const from = at ?? { x: n >> 1, y: n >> 1 };
-			at = { x: (from.x + go[0] + n) % n, y: (from.y + go[1] + n) % n };
-		} else if (e.key === ' ' || e.key === 'Enter') {
-			if (at) press(at.x, at.y);
-			line = null;
-		} else return;
-		e.preventDefault();
-	}
 
 	async function open(e: Event & { currentTarget: HTMLInputElement }) {
 		const input = e.currentTarget;
@@ -224,12 +150,10 @@
 </div>
 <div style="margin-bottom:18px"><Views label="Way to play" all={MODES} now={mode} pick={(m) => goto('/life?play=' + m, { replace: true, reset: false })} /></div>
 
-<svelte:window bind:innerHeight={high} bind:devicePixelRatio={dots} />
+{#if mode === 'grow'}<BigGame />{:else}
 <div class="life">
-	<div bind:clientWidth={wide}>
-		<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions, a11y_no_interactive_element_to_noninteractive_role -->
-		<canvas bind:this={canvas} tabindex="0" role="application" aria-label="The board, {square(n)}. The arrow keys move, and the space bar draws." style="touch-action:none;cursor:crosshair;width:{(size * n) / dots}px"
-			onpointerdown={down} onpointermove={move} onpointerup={() => (line = null)} onpointercancel={() => (line = null)} onpointerleave={() => (at = null)} onblur={() => (at = null)} onkeydown={key}></canvas>
+	<div>
+		<Board {n} {draw} {rows} on={(i) => Boolean(board.cells[i])} {put} />
 		<p class="generation" style="margin-top:8px">Generation <b>{count(board.generation)}</b> · <b>{plural(board.alive, 'square', 'squares')}</b> alive</p>
 		<p class="generation quiet" role="status">{board.ending}</p>
 	</div>
@@ -267,3 +191,4 @@
 		{#if wrong || board.wrong}<p class="wrong" role="alert">{wrong || board.wrong}</p>{/if}
 	</div>
 </div>
+{/if}

@@ -168,8 +168,14 @@ func gameWords(msgs []sdk.Msg) string {
 			return "Hand in a board for world " + short(m.Id)
 		case *realm.MsgTrip:
 			return fmt.Sprintf("Hand in my trip %d through the big world, and make what I brought home mine", m.Number)
+		case *realm.MsgCollect:
+			return "Collect the harvest of my lands"
+		case *realm.MsgBuild:
+			if int(m.Building) < len(realm.Buildings) { // the chain refuses any other
+				return "Build or enlarge the " + strings.ToLower(realm.Buildings[m.Building].Name) + " on " + landName(m.Number)
+			}
 		case *realm.MsgGiveLand:
-			return fmt.Sprintf("Give land %d to %s", m.Number, m.To)
+			return "Give " + landName(m.Number) + " to " + m.To
 		case *realm.MsgGiveAnimal:
 			return fmt.Sprintf("Give animal %d to %s", m.Id, m.To)
 		}
@@ -234,7 +240,11 @@ type carries struct {
 	Holds       string `json:"holds,omitempty"` // why it does not grow by itself now
 }
 
-// carrying reads what a world carries. A chain that began before payments travelled in worlds has nothing to say.
+// oldTop is how often a world could grow at most, to 256 by 256, on a chain that began before payments travelled in worlds.
+// Endless growth came with the same program.
+const oldTop = 3
+
+// carrying reads what a world carries.
 func (c *chain) carrying(ctx context.Context, id string) *carries {
 	got, err := envelope.NewQueryClient(c).World(ctx, &envelope.QueryWorldRequest{Id: id})
 	if err != nil {
@@ -255,6 +265,62 @@ func (c *chain) carrying(ctx context.Context, id string) *carries {
 	return out
 }
 
+// mailView is what the worlds of this chain carry, and by which numbers.
+type mailView struct {
+	Carried    uint64      `json:"carried"` // payments that a world with an owner carried
+	Common     uint64      `json:"common"`  // those of the common world
+	Waiting    uint64      `json:"waiting"`
+	Purse      string      `json:"purse"` // Pip's. Nobody has a key to it
+	Groups     []mailGroup `json:"groups"`
+	Validators uint32      `json:"validators"` // percent of a carrying fee
+	Pip        uint32      `json:"pip"`
+	Steps      []mailStep  `json:"steps"`
+	WaitDays   uint32      `json:"waitDays"`
+}
+
+// mailStep is the owner's part of a fee, in percent, once a world has carried so many payments.
+type mailStep struct {
+	From  uint64 `json:"from"`
+	Share uint32 `json:"share"`
+}
+
+type mailGroup struct {
+	UpTo string `json:"upTo,omitempty"` // none in the last group
+	Side int    `json:"side"`
+	Fee  string `json:"fee"`
+}
+
+// mail says nothing about a chain that began before payments travelled in worlds.
+func (c *chain) mail(ctx context.Context) (*mailView, error) {
+	ask := envelope.NewQueryClient(c)
+	got, err := ask.Rules(ctx, &envelope.QueryRulesRequest{})
+	if err != nil {
+		// An older chain does not know the question. A node that is gone answers nothing at all.
+		if _, alive := c.Client.Status(ctx); alive != nil {
+			return nil, plain(err)
+		}
+		return nil, nil
+	}
+	sum, err := ask.Totals(ctx, &envelope.QueryTotalsRequest{})
+	if err != nil {
+		return nil, plain(err)
+	}
+	r := got.Rules
+	v := &mailView{Carried: sum.Totals.Carried, Common: sum.Totals.Common, Waiting: sum.Totals.Waiting, Purse: inWhole(sum.Purse), Groups: []mailGroup{},
+		Validators: r.Validators, Pip: r.Pip, WaitDays: r.WaitDays}
+	for _, x := range r.Steps {
+		v.Steps = append(v.Steps, mailStep{x.From, x.Share})
+	}
+	for i, g := range r.Groups {
+		x := mailGroup{Side: mining.Side(uint32(i)), Fee: inWhole(g.Fee)}
+		if g.UpTo != "" {
+			x.UpTo = inWhole(g.UpTo)
+		}
+		v.Groups = append(v.Groups, x)
+	}
+	return v, nil
+}
+
 type gameView struct {
 	ChainID  string      `json:"chainId"`
 	Height   int64       `json:"height"`
@@ -264,6 +330,7 @@ type gameView struct {
 	Times    uint32      `json:"times"`
 	Burned   string      `json:"burned"` // the percentage of a stake that a false answer costs
 	Worlds   []worldView `json:"worlds"`
+	Mail     *mailView   `json:"mail,omitempty"` // none on a chain from before payments travelled in worlds
 	Search   *searchView `json:"search,omitempty"`
 }
 
@@ -318,6 +385,9 @@ func (c *chain) game(ctx context.Context, who sdk.AccAddress) (*gameView, error)
 		}
 		v.Balance = inDukaty(has.Amount)
 	}
+	if v.Mail, err = c.mail(ctx); err != nil {
+		return nil, err
+	}
 	for after := ""; ; {
 		some, err := ask.Worlds(ctx, &mining.QueryWorldsRequest{After: after})
 		if err != nil {
@@ -329,6 +399,9 @@ func (c *chain) game(ctx context.Context, who sdk.AccAddress) (*gameView, error)
 		for _, w := range some.Worlds {
 			after = w.Id
 			x := viewOf(w, r)
+			if v.Mail == nil && x.Revision >= oldTop {
+				x.Next = nil
+			}
 			if who != nil && w.Players > 0 {
 				mine, err := ask.Stake(ctx, &mining.QueryStakeRequest{Id: w.Id, Player: who.String()})
 				if err != nil {
@@ -338,7 +411,7 @@ func (c *chain) game(ctx context.Context, who sdk.AccAddress) (*gameView, error)
 					x.Stake = inWhole(mine.Stake)
 				}
 			}
-			if who != nil && w.Owner == who.String() && x.Settled {
+			if v.Mail != nil && who != nil && w.Owner == who.String() && x.Settled {
 				x.Carries = c.carrying(ctx, w.Id)
 			}
 			v.Worlds = append(v.Worlds, x)
@@ -535,6 +608,18 @@ func (c *chain) answered(res *sdk.TxResponse, out object) error {
 				return err
 			}
 			out["accepted"], out["paid"] = x.Accepted, inWhole(x.Paid)
+		case sdk.MsgTypeURL(&realm.MsgCollectResponse{}):
+			var x realm.MsgCollectResponse
+			if err := x.Unmarshal(any.Value); err != nil {
+				return err
+			}
+			out["goods"] = x.Goods
+		case sdk.MsgTypeURL(&realm.MsgBuildResponse{}):
+			var x realm.MsgBuildResponse
+			if err := x.Unmarshal(any.Value); err != nil {
+				return err
+			}
+			out["size"] = x.Size_
 		case sdk.MsgTypeURL(&realm.MsgTripResponse{}):
 			var x realm.MsgTripResponse
 			if err := x.Unmarshal(any.Value); err != nil {
@@ -678,8 +763,11 @@ func (p *program) addWorlds(root *cobra.Command) {
 		if w.Asked != nil {
 			return errors.New("this world is asking already")
 		}
+		if w.Next == nil && w.Generations > 0 {
+			return errors.New("this world has the biggest board there is on this chain")
+		}
 		if w.Next == nil {
-			return errors.New("this world cannot grow")
+			return errors.New("nothing lived in this world, so it cannot grow")
 		}
 		return p.do(ctx, a[0], intent{Do: "open_world", World: w.ID, MaxFee: w.Next.MaxFee},
 			fmt.Sprintf("Ask for %s, and set %s aside for whoever finds it", w.Next.task(), w.Next.Fee))
