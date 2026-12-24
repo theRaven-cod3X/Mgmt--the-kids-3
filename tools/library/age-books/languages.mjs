@@ -6,10 +6,13 @@ import { AGE_BOOKS } from './books.mjs';
 const FRAME = ['Free for everyone.', 'This certificate says that', 'Pip'];
 /** The English edition names British and Irish numbers. The others name one number for children and one for danger. */
 const SWAPS = new Map([
-  ['Tell a parent, a teacher, a grandparent. Nobody near? Children can call **116 111** in most of Europe, **0800 1111** in the UK or **1800 66 66 66** in Ireland. In danger right now? Call **112**.',
+  ['Tell a parent, a teacher, a grandparent. Nobody near? Children can call **116 111** in most of Europe, **0800 1111** in the UK or **1800 66 66 66** in Ireland. In danger right now? Call **112**. Somewhere else? Ask a grown-up to help you find the free number for children in your country.',
     'Tell a parent, a teacher, a grandparent. Nobody near? Children can call **{child}**. In danger right now? Call **{danger}**.'],
   ['Call **112**, or your own emergency number. Nobody will be cross if it was nothing.', 'Call **{danger}**. Nobody will be cross if it was nothing.'],
   ['Somewhere else? **findahelpline.com** lists free helplines by country. Or ask your doctor who is near you.', '**findahelpline.com** lists free helplines by country. Or ask your doctor who is near you.'],
+  // English sentences polished on 24 December 2026. The other languages still say the earlier ones, until their own round.
+  ['Hands still. Mouth closed.', 'Hands still. Mouth shut.'],
+  ['“Everything that lives dies one day. For you that is a very, very long way off. Your life is only at its beginning.”', '“You are growing. Your life is only at its beginning.”'],
 ]);
 const CHILD = ['{child}', 'Children and teenagers. Free.'];
 const FIND = ['findahelpline.com', 'Free helplines, country by country.'];
