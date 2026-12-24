@@ -168,7 +168,7 @@ Pip is the opponent of the main game, and he draws on the same grid as you.
 
 In the gallery, a match opens with both colours at the start and at the end, the squares each side held and how much of your life survived.
 
-Matches against Pip stay on this device. They cannot be shared and do not count on the leaderboard.
+Matches against Pip stay on this device. They cannot be shared and do not count on the leaderboard. With each Meadow round of the main game, the device also keeps the board it started from, so the game can be replayed.
 
 ### You against Beep
 
