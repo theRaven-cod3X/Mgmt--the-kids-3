@@ -68,7 +68,7 @@
 @media (prefers-reduced-motion: reduce) { :root[data-xmas] .page > .top::after { animation: none; } }
 
 /* By hand: lights, a hat and snow. */
-:root[data-theme="night"][data-xmas] body .wave:not(.bottom) { height: 18px; margin-top: -4px; background:
+:root[data-theme="night"][data-xmas] body .wave:not(.bottom, svg) { height: 18px; margin-top: -4px; background:
   radial-gradient(ellipse 4px 6px at 12px 11px, #FF5A52 92%, transparent) 0 0 / 96px 18px repeat-x,
   radial-gradient(ellipse 4px 6px at 36px 11px, #FFD54A 92%, transparent) 0 0 / 96px 18px repeat-x,
   radial-gradient(ellipse 4px 6px at 60px 11px, #63E38F 92%, transparent) 0 0 / 96px 18px repeat-x,
@@ -83,10 +83,15 @@
 .xmas-flake { position: absolute; top: -24px; left: var(--x); color: #FFFFFF; opacity: var(--o); font-size: var(--s); line-height: 1; text-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
   animation: xmas-snowfall var(--d) linear var(--w) infinite; will-change: transform; }
 @keyframes xmas-snowfall { to { transform: translate3d(var(--drift), calc(100vh + 48px), 0) rotate(240deg); } }
-@media (prefers-reduced-motion: reduce) { .xmas-flake { top: var(--y); animation: none; } :root[data-theme="night"][data-xmas] body .wave:not(.bottom) { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .xmas-flake { top: var(--y); animation: none; } :root[data-theme="night"][data-xmas] body .wave:not(.bottom, svg) { animation: none; } }
 :root.calm .xmas-flake { top: var(--y); animation: none; }
-:root.calm body .wave:not(.bottom) { animation: none; }
+:root.calm body .wave:not(.bottom, svg) { animation: none; }
 
+/* On a game screen the brand is the word Home without the ring, so there is nothing to put the hat on. */
+:root[data-theme="night"][data-xmas] .top .brand:has(.status:not(:empty))::before { content: none; }
+/* Snow that stands still would sit on the words, so it is faint. */
+@media (prefers-reduced-motion: reduce) { .xmas-flake { opacity: 0.16; } }
+:root.calm .xmas-flake { opacity: 0.16; }
 /* Pip's lands at Christmas (scripts/lands.mjs): snow, a pine sky and Pip's hat. */
 :root {
   --land-garden-xmas: url("data:image/png;base64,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");

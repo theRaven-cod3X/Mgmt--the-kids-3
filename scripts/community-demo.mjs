@@ -88,7 +88,7 @@ const stations = () => `        <table class="w-stations"><tr><th>Station</th><t
 ${STAGES.map((s) => `          <tr><td>${s.id}</td><td>${labels[s.id].emoji} ${esc(labels[s.id].name)}</td><td>${esc(s.myth.name)}</td><td>${esc(s.versions.join(', '))}</td><td>${esc(s.status)}</td></tr>`).join('\n')}
         </table>`;
 
-const people = () => `        <h3>Pip's heroes</h3>
+const people = () => `        <h3>Pip’s heroes</h3>
         <ul class="w-people">${HEROES.map((h) => `<li><a href="${PIP}/hero-${h.key}.html">${h.icon} ${esc(h.who)}</a>, ${esc(h.title)}</li>`).join('')}</ul>
         <h3>The muses</h3>
         <ul class="w-people">${MUSES.map((m) => `<li><a href="${PIP}/${m.page || `muse-${m.key}.html`}">${m.icon} ${esc(m.who)}</a>, ${esc(m.title)}</li>`).join('')}</ul>`;

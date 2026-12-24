@@ -132,7 +132,7 @@ function daoCard() {
     el('span', {}, [el('bdi', { dir: 'ltr' }, ['PDF']), ' · ', languageLabel('en', language.lang)]),
   ]);
   const number = new Intl.NumberFormat(language.lang);
-  const date = new Intl.DateTimeFormat(language.lang, { dateStyle: 'medium', calendar: 'gregory', timeZone: 'UTC' });
+  const date = new Intl.DateTimeFormat(language.lang === 'en' ? 'en-GB' : language.lang, { dateStyle: 'medium', calendar: 'gregory', timeZone: 'UTC' });
   /** @param {import('./dao-book.js').Edition} row */
   const issued = row => el('time', { datetime: row.date }, [date.format(new Date(row.date))]);
   /** @param {number} total */

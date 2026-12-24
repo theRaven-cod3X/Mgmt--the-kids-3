@@ -234,9 +234,9 @@ function guide() {
   for (const [label, root] of [['Crossroads','malign.io'],['Garden · under 13','malign.me'],
     ['Workshop · ages 13–17','malign.tech'],['Shop entrance','malign.shop'],['Adult game · 18+','gameoflife.digital']]) {
     const hosts = [root, 'www.' + root, 'raven.' + root];
-    if (['malign.io','malign.shop'].includes(root)) hosts.push(...['kids','teens','adults','seniors'].map(prefix => prefix + '.' + root));
+    if (['malign.io','malign.shop'].includes(root)) hosts.push(...['kids','teens','adults'].map(prefix => prefix + '.' + root));
     else hosts.push('shop.' + root);
-    if (root === 'gameoflife.digital') hosts.push('seniors.' + root, 'crypto.' + root, 'dao.' + root);
+    if (root === 'gameoflife.digital') hosts.push('crypto.' + root, 'dao.' + root);
     node('sites').append(el('details', {}, [el('summary', { text: label }), ...hosts.map(host =>
       el('a', { href: 'https://' + host + '/', rel: 'noreferrer', text: host }))]));
   }

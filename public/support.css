@@ -227,3 +227,6 @@ body[data-place] .cup-room :is(.cup-cost-card, .gift-options) > summary::after {
 body[data-place] .cup-nav select { border: 0; border-radius: 0; background: var(--pl-raise); color: var(--pl-word); }
 body[data-place] .cup-room :is(button, a.cup-bean, summary):focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
 @media (forced-colors: active) { body[data-place] .cup-room :is(.cup-bean, .cup-panels > section, .cup-cost-card, button:not(.cup-bean)) { clip-path: none; border: 2px solid CanvasText; } }
+
+/* The language list is as wide as its words on a sideways phone. */
+@media (min-width: 480px) and (max-width: 760px) { #cup-language { inline-size: auto; max-inline-size: 14rem; flex: 0 1 auto; margin-inline-start: auto; } }

@@ -334,3 +334,18 @@ body[data-place] .demo-back:focus-visible { outline: 3px solid currentColor; out
 /* The first step stands on its own line under the sentence, and no drawn line crosses the page above the dock. */
 @media (max-width: 720px) { .entrance-go { display: flex; width: max-content; max-width: 100%; box-sizing: border-box; margin: 12px 0 0; } }
 body[data-place].demo-body::before, body[data-place].demo-body .patrons::after { border-top: 0; }
+
+/* On a phone each row of a guide's table is a small card: its first cell is the title, the others follow in full width. */
+@media (max-width: 560px) {
+  .w-article .w-table[data-cards] { overflow: visible; }
+  .w-article .w-table[data-cards] :is(table, tbody, tr, td) { display: block; width: auto; }
+  .w-article .w-table[data-cards] tr:has(th) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .w-article .w-table[data-cards] tr { padding: 10px 0; border-block-end: 1px solid var(--line); }
+  .w-article .w-table[data-cards] td { border: 0; padding: 1px 0; }
+  .w-article .w-table[data-cards] td:first-child { font-weight: 700; }
+}
+/* The Senate's places to read stand in one even stack on a phone. */
+@media (max-width: 560px) { .p-box .actions > .btn { flex: 1 1 100%; justify-content: center; text-align: center; } }
+.p-box .actions + p { margin-block-start: 14px; }
+/* On wide screens the title keeps clear of the bar above it. */
+@media (min-width: 761px) { :is(#guide, #forum).demo > h1 { margin-block-start: 22px; } }
