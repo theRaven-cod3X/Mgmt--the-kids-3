@@ -59,7 +59,7 @@ One endless ocean lies between the planets, and only a ship crosses it. Everybod
 - **The wind** blows one of eight ways and turns a little every 90 ticks. A square with the wind takes 1 tick, across it 2, against it 3.
 - **A ship has five planks.** A storm on its square breaks one, and then nothing can hit it for 12 ticks. When the last one breaks, or after 2,000 ticks (five minutes), the voyage is over. The ship is whole again in its old harbour, and nothing is lost.
 
-Sailing is free. When the ship arrives, the player signs once. The chain sails the voyage again from the log of the player's steering, which takes a few milliseconds and up to about 300,000 gas, and then the ship lies at the other planet. The storms follow from both planets, the player, the ship and the number of its voyage, so a second try at the same voyage meets the same storms, and practice helps.
+Sailing is free. When the ship arrives, the player signs once. The chain sails the voyage again from the log of the player's steering, which takes a few milliseconds and up to about 300,000 gas, and then the ship lies at the other planet. The storms follow from both planets, the player, the ship and the number of its voyage, so a second try begins in the same sea with the same winds, and practice helps.
 
 ## Who lives where
 

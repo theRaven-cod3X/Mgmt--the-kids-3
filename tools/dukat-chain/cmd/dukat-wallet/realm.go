@@ -33,7 +33,7 @@ type walk struct {
 
 type walks struct {
 	mutex   sync.Mutex
-	all     map[string]*walk  // by address
+	all     map[string]*walk // by address
 	sails   map[string]*crossing
 	planets map[uint32]planet // those the page has asked about, by number
 }
