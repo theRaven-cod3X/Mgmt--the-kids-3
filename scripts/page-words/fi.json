@@ -2050,5 +2050,6 @@
  "Glider gun": "Liitäjätykki",
  "Pip is drawing…": "Pip piirtää…",
  "Close": "Sulje",
- "Row {0}, column {1}": "Rivi {0}, sarake {1}"
+ "Row {0}, column {1}": "Rivi {0}, sarake {1}",
+ "You: {0}. Pip: {1}.": "Sinä: {0}. Pip: {1}."
 }

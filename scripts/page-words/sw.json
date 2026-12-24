@@ -2050,5 +2050,6 @@
  "Glider gun": "Mzinga wa vitelezi",
  "Pip is drawing…": "Pip anachora…",
  "Close": "Funga",
- "Row {0}, column {1}": "Safu {0}, safuwima {1}"
+ "Row {0}, column {1}": "Safu {0}, safuwima {1}",
+ "You: {0}. Pip: {1}.": "Wewe: {0}. Pip: {1}."
 }

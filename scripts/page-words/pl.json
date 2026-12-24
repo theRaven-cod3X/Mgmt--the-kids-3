@@ -2050,5 +2050,6 @@
  "Glider gun": "Działo szybowców",
  "Pip is drawing…": "Pip rysuje…",
  "Close": "Zamknij",
- "Row {0}, column {1}": "Wiersz {0}, kolumna {1}"
+ "Row {0}, column {1}": "Wiersz {0}, kolumna {1}",
+ "You: {0}. Pip: {1}.": "Ty: {0}. Pip: {1}."
 }

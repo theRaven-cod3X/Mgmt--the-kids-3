@@ -2050,5 +2050,6 @@
  "Glider gun": "Glijderkanon",
  "Pip is drawing…": "Pip tekent…",
  "Close": "Sluiten",
- "Row {0}, column {1}": "Rij {0}, kolom {1}"
+ "Row {0}, column {1}": "Rij {0}, kolom {1}",
+ "You: {0}. Pip: {1}.": "Jij: {0}. Pip: {1}."
 }

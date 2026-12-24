@@ -2050,5 +2050,6 @@
  "Glider gun": "Tun de planoare",
  "Pip is drawing…": "Pip desenează…",
  "Close": "Închide",
- "Row {0}, column {1}": "Rândul {0}, coloana {1}"
+ "Row {0}, column {1}": "Rândul {0}, coloana {1}",
+ "You: {0}. Pip: {1}.": "Tu: {0}. Pip: {1}."
 }

@@ -2050,5 +2050,6 @@
  "Glider gun": "Kanyon ng glider",
  "Pip is drawing…": "Gumuguhit si Pip…",
  "Close": "Isara",
- "Row {0}, column {1}": "Hanay {0}, column {1}"
+ "Row {0}, column {1}": "Hanay {0}, column {1}",
+ "You: {0}. Pip: {1}.": "Ikaw: {0}. Pip: {1}."
 }

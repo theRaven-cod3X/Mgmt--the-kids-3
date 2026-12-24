@@ -7385,7 +7385,9 @@
   "crossroads/tour-toys.js"
  ],
  "Acorn": [
-  "crossroads/tour-toys.js"
+  "crossroads/tour-toys.js",
+  "playground/kids.html",
+  "playground/teens.html"
  ],
  "The game. Tap or press Space to play.": [
   "crossroads/tour-toys.js",
@@ -7418,7 +7420,9 @@
   "crossroads/tour.js"
  ],
  "Pip": [
-  "crossroads/tour.js"
+  "crossroads/tour.js",
+  "playground/kids.html",
+  "playground/teens.html"
  ],
  "Beep": [
   "crossroads/tour.js",
@@ -8083,6 +8087,10 @@
   "playground/teens.html"
  ],
  "Row {0}, column {1}": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "You: {0}. Pip: {1}.": [
   "playground/kids.html",
   "playground/teens.html"
  ]

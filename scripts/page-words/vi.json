@@ -2050,5 +2050,6 @@
  "Glider gun": "Súng bắn tàu lượn",
  "Pip is drawing…": "Pip đang vẽ…",
  "Close": "Đóng",
- "Row {0}, column {1}": "Hàng {0}, cột {1}"
+ "Row {0}, column {1}": "Hàng {0}, cột {1}",
+ "You: {0}. Pip: {1}.": "Bạn: {0}. Pip: {1}."
 }
