@@ -28,7 +28,7 @@
   </div>
 
   <div id="table" hidden>
-    <p class="lead" id="purse"></p>
+    <p class="lead"><span id="purse"></span> <a href="#how">How the game works</a></p>
     <form id="play" class="block">
       <h2>Draw your squares</h2>
       <p class="quiet">Pip gets no more squares than you, and he sees yours only after you have sent them.</p>
@@ -56,6 +56,27 @@
       <ul class="list worlds" id="mine"></ul>
     </section>
   </div>
+  <section id="how">
+    <h2>How the game works</h2>
+    <ul class="list how">
+      <li class="block"><details><summary>A match against Pip</summary>
+        <p>You draw your squares, choose a colour and say whether life goes on or dies out. Pip is always orange. A match costs <span data-rule="mintFee">0.01</span> DUKT, which is burned, and the network’s fee. You pay it whether you win or lose.</p>
+        <p>In the next block Pip gets his squares and makes his own prophecy. He never sees yours. The world then lives for up to 24 generations, and the chain writes down who won.</p>
+        <p>A right prophecy is worth 10 points. The squares left share 10 more, by whose they are. You get up to 5 for how much of your own life survived. Most points win.</p></details></li>
+      <li class="block"><details><summary>When Pip wins</summary>
+        <p>You lose no coins and no world. The world is your NFT whether you win or lose, and it can grow either way. Only the result and the points are written on it, in the block after yours, and they stay.</p>
+        <p>Points are a score. Nobody can spend, stake or lose them.</p></details></li>
+      <li class="block"><details><summary>How your world grows</summary>
+        <p>You ask for a board twice as wide and set a fee aside. Other players’ computers then look for new squares that keep it developing for <span data-rule="times">9</span> times as many generations. The biggest board is 256 × 256.</p>
+        <p>The first right answer makes your NFT grow, and whoever found it gets the whole fee. The world stays yours. If you close the request before that, the fee comes back to you.</p></details></li>
+      <li class="block"><details><summary>What a stake is for</summary>
+        <p>Whoever wants to hand in answers first puts at least <span data-rule="minStake">1</span> DUKT behind the world. Only coins are staked, never the NFT or points. The coins come back whenever the player takes them.</p>
+        <p>A wrong answer burns <span data-rule="burned">5</span>% of the stake. Pip never touches it. A stake earns nothing by itself: only a right answer is paid.</p></details></li>
+      <li class="block"><details><summary>Walking through a world, and its heat map</summary>
+        <p>Open one of your worlds and press Pause. Previous and Next go one generation at a time, and the small screens show the ones that follow.</p>
+        <p>The heat map shows who held each square longest: you in your colour, Pip in orange and other solvers in grey. Squares you mined yourself have your colour. The stronger the colour, the longer the square was alive.</p></details></li>
+    </ul>
+  </section>
   <section>
     <h2>Worlds that want to grow</h2>
     <p class="quiet" id="rule"></p>
@@ -69,9 +90,16 @@
   <canvas id="film" width="512" height="512" role="img"></canvas>
   <p class="quiet" id="generation"></p>
   <input type="range" id="moment" min="0" value="0" aria-label="Moment in the life of this world">
+  <div class="walk"><button type="button" id="back">Previous</button><button type="button" id="again">Pause</button><button type="button" id="next">Next</button></div>
+  <fieldset class="pick"><legend>Show</legend>
+    <label><input type="radio" name="view" value="squares" checked><span>Squares</span></label>
+    <label><input type="radio" name="view" value="heat"><span>Heat map</span></label>
+  </fieldset>
+  <div><ul class="sides" id="sides"></ul><p class="quiet small" id="view-words"></p></div>
+  <div id="screens-box" hidden><h3>The next generations</h3><div class="screens" id="screens"></div></div>
   <div class="score" id="score"></div>
   <p class="quiet" id="match-words"></p>
-  <div class="acts"><button type="button" id="again">Pause</button><button class="go" type="button" data-close>Done</button></div>
+  <div class="acts one"><button class="go" type="button" data-close>Done</button></div>
 </div></dialog>
 
 <dialog id="bring" aria-labelledby="bring-title"><form method="dialog">
