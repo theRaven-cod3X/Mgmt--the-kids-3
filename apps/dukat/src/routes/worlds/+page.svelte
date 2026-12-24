@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { wallet, whyNot } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import { paint } from '#lib/board.ts';
@@ -170,6 +172,7 @@
 					{#if w.stake}<button onclick={act({ do: 'leave_world', world: w.id }, 'Your stake is back')}>Take your stake back</button>{/if}
 					{#if mine && w.asked}<button onclick={act({ do: 'close_world', world: w.id }, 'Closed. The fee is back')}>Close the request</button>{/if}
 					{#if mine && !w.asked}<button onclick={() => open('give', w)}>Give it away</button>{/if}
+					<button onclick={() => goto(resolve('/land') + '?seed=' + w.id)}>Make a land from it</button>
 					<Copy text={w.id} label="Copy its ID" />
 				</div>
 			{/if}

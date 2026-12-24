@@ -1,15 +1,26 @@
 //! The desktop app's own API. The window (SvelteKit) calls the commands below and nothing else. They reach two
 //! programs: `dukat-wallet`, which holds the keys and speaks to the chain, and `dukat-laptop`, which runs the node as a
 //! service of this user. Secret words and passphrases pass through on their way to `dukat-wallet`; nothing here keeps
-//! them, logs them or puts them in an error.
+//! them, logs them or puts them in an error. The Game of Life and the lands are worked out here and touch no chain.
 #![forbid(unsafe_code)]
 
+mod land;
+mod life;
 mod node;
 mod parts;
 mod wallet;
 
+use std::{
+    fs::OpenOptions,
+    io::{ErrorKind, Write},
+    path::{Path, PathBuf},
+};
+
 use serde_json::Value;
-use tauri::{Manager, State};
+use tauri::{
+    ipc::{InvokeBody, Request, Response},
+    Manager, State,
+};
 
 use node::{Backup, Node, Status, Task};
 use wallet::{Ask, Wallet};
@@ -17,7 +28,12 @@ use wallet::{Ask, Wallet};
 /// Asks `dukat-wallet`. `Ask` lists everything it can be asked.
 #[tauri::command]
 async fn wallet(ask: Ask, with: Option<Value>, wallet: State<'_, Wallet>) -> Result<Value, String> {
-    wallet.ask(ask, with.unwrap_or_else(|| Value::Object(Default::default()))).await
+    wallet
+        .ask(
+            ask,
+            with.unwrap_or_else(|| Value::Object(Default::default())),
+        )
+        .await
 }
 
 #[tauri::command]
@@ -47,6 +63,75 @@ async fn addresses(node: State<'_, Node>) -> Result<Vec<String>, String> {
     node.addresses().await
 }
 
+/// The folder for downloads. The files the window can save go there and nowhere else.
+struct Downloads(PathBuf);
+
+/// Writes a new file and never over another one: the second gets a number.
+fn save(folder: &Path, stem: &str, ending: &str, text: &str) -> Result<String, String> {
+    let failed = |e: std::io::Error| format!("the file could not be saved: {e}");
+    for n in 1..1000 {
+        let path = folder.join(if n == 1 {
+            format!("{stem}.{ending}")
+        } else {
+            format!("{stem}-{n}.{ending}")
+        });
+        match OpenOptions::new().write(true).create_new(true).open(&path) {
+            Ok(mut file) => {
+                return file
+                    .write_all(text.as_bytes())
+                    .map(|()| path.display().to_string())
+                    .map_err(failed)
+            }
+            Err(e) if e.kind() == ErrorKind::AlreadyExists => {}
+            Err(e) => return Err(failed(e)),
+        }
+    }
+    Err("there are too many files of this name already".into())
+}
+
+fn board<'a>(request: &'a Request<'_>) -> Result<(&'a [u8], usize), String> {
+    match request.body() {
+        InvokeBody::Raw(cells) => Ok((cells, life::side(cells)?)),
+        InvokeBody::Json(_) => Err("this is no board".into()),
+    }
+}
+
+/// A board one generation later. Boards go in and out as bytes, one for each square.
+#[tauri::command]
+fn life_step(request: Request<'_>) -> Result<Response, String> {
+    let (cells, side) = board(&request)?;
+    Ok(Response::new(life::step(cells, side)))
+}
+
+#[tauri::command]
+fn life_save(request: Request<'_>, downloads: State<'_, Downloads>) -> Result<String, String> {
+    let (cells, side) = board(&request)?;
+    save(&downloads.0, "life", "rle", &life::write(cells, side))
+}
+
+/// Opens a pattern that this or another Game of Life program saved.
+#[tauri::command]
+fn life_open(text: String, least: usize) -> Result<Response, String> {
+    life::read(&text, least).map(Response::new)
+}
+
+#[tauri::command(async)]
+fn land_make(recipe: land::Recipe) -> Result<land::Land, String> {
+    land::make(recipe)
+}
+
+/// Makes the land again and saves it, so the window never says what is in the file.
+#[tauri::command(async)]
+fn land_save(recipe: land::Recipe, downloads: State<'_, Downloads>) -> Result<String, String> {
+    let land = land::make(recipe)?;
+    save(
+        &downloads.0,
+        &land::stem(&land),
+        "json",
+        &serde_json::to_string_pretty(&land).map_err(|e| e.to_string())?,
+    )
+}
+
 pub fn run() {
     tauri::Builder::default()
         .setup(|app| {
@@ -54,6 +139,7 @@ pub fn run() {
             let home = app.path().home_dir()?;
             let downloads = app.path().download_dir().unwrap_or_else(|_| home.clone());
             app.manage(Wallet::new(parts.join(parts::WALLET)));
+            app.manage(Downloads(downloads.clone()));
             app.manage(Node::new(parts.join(parts::SCRIPT), home, downloads));
             Ok(())
         })
@@ -65,7 +151,32 @@ pub fn run() {
                 }
             }
         })
-        .invoke_handler(tauri::generate_handler![wallet, node_status, node_do, node_logs, node_backups, addresses])
+        .invoke_handler(tauri::generate_handler![
+            wallet,
+            node_status,
+            node_do,
+            node_logs,
+            node_backups,
+            addresses,
+            life_step,
+            life_save,
+            life_open,
+            land_make,
+            land_save
+        ])
         .run(tauri::generate_context!())
         .expect("the window could not open");
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_saved_file_never_replaces_another() {
+        let folder = tempfile::tempdir().unwrap();
+        let first = super::save(folder.path(), "life", "rle", "one").unwrap();
+        let second = super::save(folder.path(), "life", "rle", "two").unwrap();
+        assert!(first.ends_with("/life.rle") && second.ends_with("/life-2.rle"));
+        assert_eq!(std::fs::read_to_string(first).unwrap(), "one");
+        assert!(super::save(&folder.path().join("nowhere"), "life", "rle", "").is_err());
+    }
 }
