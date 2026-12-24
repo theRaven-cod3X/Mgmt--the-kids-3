@@ -1681,7 +1681,7 @@
  "Meadow": "چمنزار",
  "Island": "جزیره",
  "Continent": "قاره",
- "Planet": "سیاره",
+ "Forest": "جنگل",
  "World {0} · {1}": "دنیای {0} · {1}",
  "Row {0}, column {1}, {2}": "ردیف {0}، ستون {1}، {2}",
  "Pip won": "Pip برنده شد",
@@ -2117,12 +2117,16 @@
  "The world won the round": "دنیا این دور را برد",
  "Not enough life this time": "این بار زندگی کافی نبود",
  "New pattern: {0}": "شکل تازه: {0}",
- "Your world is a planet now. Rounds won: {0} of {1}.": "دنیای تو حالا یک سیاره است. دورهای برده: {0} از {1}.",
+ "Your world is a continent now. Rounds won: {0} of {1}.": "دنیای تو حالا یک قاره است. دورهای برده: {0} از {1}.",
  "Pick who you play, then draw with patterns or by hand. Every round has a set number of squares.": "انتخاب کن با چه کسی بازی می‌کنی، بعد با شکل‌ها یا با دست بکش. هر دور تعداد مشخصی مربع دارد.",
  "Pip helps life to last, and you both win. The world only waits to see if you can do it alone. Beep draws against you and wants more squares than you.": "Pip کمک می‌کند زندگی ادامه پیدا کند و هر دو می‌برید. دنیا فقط منتظر است ببیند بدون کمک از پسش برمی‌آیی یا نه. Beep در برابر تو می‌کشد و مربع‌های بیشتری از تو می‌خواهد.",
  "At half-time everyone may add one pattern. Then the board becomes twice as wide, whoever won, and everything alive moves on.": "در نیمهٔ بازی هر کس می‌تواند یک شکل اضافه کند. بعد، هر که ببرد، پهنای صفحه دو برابر می‌شود و هر چه زنده است جلو می‌رود.",
  "Every round you win brings a new pattern.": "هر دوری که ببری یک شکل تازه می‌آورد.",
  "Won {0} of {1}": "برد: {0} از {1}",
  "Beep is drawing…": "Beep دارد می‌کشد…",
- "Beep won the round": "Beep این دور را برد"
+ "Beep won the round": "Beep این دور را برد",
+ "See its planet": "سیاره‌اش را ببین",
+ "Your planet": "سیارهٔ تو",
+ "Your continent is the first land of a whole planet, {0} squares wide. The golden frame shows where it lies.": "قارهٔ تو نخستین سرزمین یک سیارهٔ کامل است که {0} خانه پهنا دارد. قاب طلایی جای آن را نشان می‌دهد.",
+ "Tap the map to look closer.": "برای دیدن از نزدیک، روی نقشه بزن."
 }

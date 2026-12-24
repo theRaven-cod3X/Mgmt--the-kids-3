@@ -20,8 +20,8 @@ export const BEEP_CELL = 5; // after the players' three and Pip's (life.js, duel
  * player who puts down any patterns at all reaches them in half to three quarters of the rounds, good ones more often. */
 export const STEPS = Object.freeze([
   { key: 'seed', name: 'Seed', size: 8, gens: 6, ink: 34, goals: { pip: 16, world: 16 } }, { key: 'patch', name: 'Patch', size: 16, gens: 12, ink: 36, goals: { pip: 60, world: 40 } },
-  { key: 'meadow', name: 'Meadow', size: 32, gens: 24, ink: 48, goals: { pip: 150, world: 100 } }, { key: 'island', name: 'Island', size: 64, gens: 216, ink: 96, goals: { pip: 250, world: 220 } },
-  { key: 'continent', name: 'Continent', size: 128, gens: 1944, ink: 192, goals: { pip: 490, world: 480 } }, { key: 'planet', name: 'Planet', size: 256, gens: 17496, ink: 384, goals: { pip: 1700, world: 1500 } },
+  { key: 'meadow', name: 'Meadow', size: 32, gens: 24, ink: 48, goals: { pip: 150, world: 100 } }, { key: 'forest', name: 'Forest', size: 64, gens: 216, ink: 96, goals: { pip: 250, world: 220 } },
+  { key: 'island', name: 'Island', size: 128, gens: 1944, ink: 192, goals: { pip: 490, world: 480 } }, { key: 'continent', name: 'Continent', size: 256, gens: 17496, ink: 384, goals: { pip: 1700, world: 1500 } },
 ]);
 export const LAST_STEP = STEPS.length - 1;
 

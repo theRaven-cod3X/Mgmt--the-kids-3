@@ -1681,7 +1681,7 @@
  "Meadow": "Eng",
  "Island": "Øy",
  "Continent": "Kontinent",
- "Planet": "Planet",
+ "Forest": "Skog",
  "World {0} · {1}": "Verden {0} · {1}",
  "Row {0}, column {1}, {2}": "Rad {0}, kolonne {1}, {2}",
  "Pip won": "Pip vant",
@@ -2117,12 +2117,16 @@
  "The world won the round": "Verden vant runden",
  "Not enough life this time": "Det ble for lite liv denne gangen",
  "New pattern: {0}": "Ny figur: {0}",
- "Your world is a planet now. Rounds won: {0} of {1}.": "Verdenen din er en planet nå. Runder vunnet: {0} av {1}.",
+ "Your world is a continent now. Rounds won: {0} of {1}.": "Verdenen din er et kontinent nå. Runder vunnet: {0} av {1}.",
  "Pick who you play, then draw with patterns or by hand. Every round has a set number of squares.": "Velg hvem du spiller med, og tegn med figurer eller for hånd. Hver runde har et bestemt antall ruter.",
  "Pip helps life to last, and you both win. The world only waits to see if you can do it alone. Beep draws against you and wants more squares than you.": "Pip hjelper livet å vare, og dere vinner begge. Verden venter bare på om du klarer det alene. Beep tegner mot deg og vil ha flere ruter enn deg.",
  "At half-time everyone may add one pattern. Then the board becomes twice as wide, whoever won, and everything alive moves on.": "Ved halvtid kan alle legge til én figur. Så blir brettet dobbelt så bredt, uansett hvem som vant, og alt levende blir med videre.",
  "Every round you win brings a new pattern.": "Hver runde du vinner, gir en ny figur.",
  "Won {0} of {1}": "Vant {0} av {1}",
  "Beep is drawing…": "Beep tegner…",
- "Beep won the round": "Beep vant runden"
+ "Beep won the round": "Beep vant runden",
+ "See its planet": "Se planeten dens",
+ "Your planet": "Planeten din",
+ "Your continent is the first land of a whole planet, {0} squares wide. The golden frame shows where it lies.": "Kontinentet ditt er det første landet på en hel planet som er {0} ruter bred. Den gylne rammen viser hvor det ligger.",
+ "Tap the map to look closer.": "Trykk på kartet for å se nærmere."
 }

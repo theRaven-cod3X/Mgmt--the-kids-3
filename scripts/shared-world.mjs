@@ -14,6 +14,7 @@ export const SHARED_FILES = {
   'life.js': ['playground'],
   'duel.js': ['playground'],
   'world-rules.js': ['playground'],
+  'planet-map.js': ['playground', 'apps/dukat/src/lib'],
   'shared-world.js': ['playground'],
   'shared-world.css': ['playground'],
 };

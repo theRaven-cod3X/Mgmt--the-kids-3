@@ -260,6 +260,8 @@ export type Task =
 
 /** What a land is made from (src-tauri/src/land.rs). */
 export type Recipe = { seed: string; side: number; kind: 'islands' | 'mainland' | 'highlands' };
+/** A piece of a planet as it stands on the map. */
+export type Piece = { seed: string; x: number; y: number; step: number; tiles: number[]; heights: number[] };
 export type Land = Recipe & { sea_level: number; tile_names: string[]; tiles: string; heights: string; life: string; start: [number, number]; islands: number };
 
 // ---------- the Senate (senate.go) ----------

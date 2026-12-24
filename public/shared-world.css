@@ -123,7 +123,7 @@
 @media (max-width: 350px), (max-height: 480px) and (min-width: 520px) {
   .sw-rivals { gap: 5px; } .shared-world .sw-rivals .btn { display: grid; justify-items: center; align-content: center; gap: 3px; padding: 5px 3px; font-size: .86em; } .sw-face { width: 18px; height: 18px; }
 }
-@media (max-width: 350px) { .sw-ladder li:not(.now) { display: none; } }
+@media (max-width: 350px) { .sw-ladder li:not(.now) { display: none; } .sw-top { flex-wrap: wrap; } .sw-ladder { flex: 1 0 auto; } }
 /* Lying down: the board on one side, everything else beside it. */
 @media (min-width: 800px) and (min-aspect-ratio: 1/1), (max-height: 480px) and (min-width: 520px) {
   .sw-play { display: grid; grid-template-columns: minmax(0, 1fr) clamp(250px, 32%, 430px); gap: 22px; align-items: start; }
@@ -166,3 +166,12 @@
 /* The garden's and the workshop's own board, under the shared world. */
 .own-board { margin: 0 auto 14px; padding-top: 22px; border-top: 2px dashed currentColor; text-align: center; }
 .own-board h2 { margin: 0; }
+
+/* The planet that a finished world opens. A tap on it comes closer, and so do the two keys in its corner. */
+.sw-globe { position: relative; width: min(100cqw, 100cqh); aspect-ratio: 1; }
+.sw-globe .sw-map { width: 100%; cursor: zoom-in; image-rendering: pixelated; }
+.sw-near { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; }
+.shared-world .sw-near .btn { width: 44px; min-width: 44px; min-height: 44px; padding: 0; font-size: 1.4rem; line-height: 1; }
+.sw-near .btn[aria-disabled="true"] { opacity: .5; cursor: default; }
+.shared-world[data-mode="planet"] .sw-frame { min-height: min(76vw, 300px); }
+@media (min-width: 800px) and (min-aspect-ratio: 1/1), (max-height: 480px) and (min-width: 520px) { .shared-world[data-mode="planet"] .sw-desk { grid-template-columns: minmax(0, 1fr); } .shared-world[data-mode="planet"] .sw-frame { min-height: 0; grid-column: 1; } }

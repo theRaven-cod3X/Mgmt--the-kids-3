@@ -1681,7 +1681,7 @@
  "Meadow": "草原",
  "Island": "島",
  "Continent": "大陸",
- "Planet": "惑星",
+ "Forest": "森",
  "World {0} · {1}": "世界 {0} · {1}",
  "Row {0}, column {1}, {2}": "{0} 行目、{1} 列目，{2}",
  "Pip won": "Pip の勝ち",
@@ -2117,12 +2117,16 @@
  "The world won the round": "世界がラウンドに勝ちました",
  "Not enough life this time": "今回は命が足りませんでした",
  "New pattern: {0}": "新しい図形：{0}",
- "Your world is a planet now. Rounds won: {0} of {1}.": "きみの世界は惑星になりました。勝ったラウンド：{1} 回中 {0} 回。",
+ "Your world is a continent now. Rounds won: {0} of {1}.": "きみの世界は大陸になりました。勝ったラウンド：{1} 回中 {0} 回。",
  "Pick who you play, then draw with patterns or by hand. Every round has a set number of squares.": "だれと遊ぶかを選び、図形や手描きで描きます。各ラウンドで使えるマスの数は決まっています。",
  "Pip helps life to last, and you both win. The world only waits to see if you can do it alone. Beep draws against you and wants more squares than you.": "Pip は命が続くように手伝い、ふたりとも勝ちます。世界は、きみがひとりでできるかを見ているだけです。Beep は対戦相手として描き、きみより多くのマスをほしがります。",
  "At half-time everyone may add one pattern. Then the board becomes twice as wide, whoever won, and everything alive moves on.": "ハーフタイムには、それぞれ図形を1つ足せます。そのあと、だれが勝っても盤の幅は2倍になり、生きているものはすべて先へ進みます。",
  "Every round you win brings a new pattern.": "ラウンドに勝つたびに、新しい図形がもらえます。",
  "Won {0} of {1}": "{1} 回中 {0} 勝",
  "Beep is drawing…": "Beep が描いています…",
- "Beep won the round": "Beep がラウンドに勝ちました"
+ "Beep won the round": "Beep がラウンドに勝ちました",
+ "See its planet": "惑星を見る",
+ "Your planet": "きみの惑星",
+ "Your continent is the first land of a whole planet, {0} squares wide. The golden frame shows where it lies.": "きみの大陸は、横幅 {0} マスの惑星の最初の土地です。金色の枠がその場所です。",
+ "Tap the map to look closer.": "地図をタップすると近くで見られます。"
 }

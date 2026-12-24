@@ -1681,7 +1681,7 @@
  "Meadow": "Parang",
  "Island": "Isla",
  "Continent": "Kontinente",
- "Planet": "Planeta",
+ "Forest": "Gubat",
  "World {0} · {1}": "Mundo {0} · {1}",
  "Row {0}, column {1}, {2}": "Hanay {0}, column {1}, {2}",
  "Pip won": "Nanalo si Pip",
@@ -2117,12 +2117,16 @@
  "The world won the round": "Ang mundo ang nanalo sa round",
  "Not enough life this time": "Kulang ang buhay ngayon",
  "New pattern: {0}": "Bagong pigura: {0}",
- "Your world is a planet now. Rounds won: {0} of {1}.": "Planeta na ang mundo mo. Napanalunang round: {0} sa {1}.",
+ "Your world is a continent now. Rounds won: {0} of {1}.": "Kontinente na ang mundo mo. Napanalunang round: {0} sa {1}.",
  "Pick who you play, then draw with patterns or by hand. Every round has a set number of squares.": "Piliin kung sino ang kalaro mo, saka gumuhit gamit ang mga pigura o kamay. May takdang bilang ng parisukat ang bawat round.",
  "Pip helps life to last, and you both win. The world only waits to see if you can do it alone. Beep draws against you and wants more squares than you.": "Tinutulungan ni Pip na magtagal ang buhay, at panalo kayong dalawa. Naghihintay lang ang mundo kung kaya mo itong mag-isa. Gumuguhit si Beep laban sa iyo at gusto niya ng mas maraming parisukat kaysa sa iyo.",
  "At half-time everyone may add one pattern. Then the board becomes twice as wide, whoever won, and everything alive moves on.": "Sa kalahati ng laro, puwedeng magdagdag ng isang pigura ang bawat isa. Pagkatapos, nagiging doble ang lapad ng tabla, sinuman ang manalo, at tumutuloy ang lahat ng buhay.",
  "Every round you win brings a new pattern.": "Bawat round na mapanalunan mo ay may dalang bagong pigura.",
  "Won {0} of {1}": "Panalo: {0} sa {1}",
  "Beep is drawing…": "Gumuguhit si Beep…",
- "Beep won the round": "Si Beep ang nanalo sa round"
+ "Beep won the round": "Si Beep ang nanalo sa round",
+ "See its planet": "Tingnan ang planeta nito",
+ "Your planet": "Ang planeta mo",
+ "Your continent is the first land of a whole planet, {0} squares wide. The golden frame shows where it lies.": "Ang kontinente mo ang unang lupa ng isang buong planeta na {0} parisukat ang lapad. Ipinapakita ng gintong balangkas kung nasaan ito.",
+ "Tap the map to look closer.": "I-tap ang mapa para makita nang mas malapit."
 }

@@ -1,7 +1,9 @@
 // Drawing a land. The tiles are numbered as in src-tauri/src/land.rs.
 import { bytes } from './board.ts';
+import { apart, continents } from './planet-map.js';
 import type { Land } from './types.ts';
 
+export const TILES = ['Deep sea', 'Sea', 'Sand', 'Grass', 'Forest', 'Swamp', 'Rock', 'Snow'];
 export const INKS = ['#1C346E', '#305CA0', '#ECD08C', '#6EB050', '#347842', '#5F7350', '#80746C', '#F4F4FA'];
 const rgb = INKS.map((ink) => [1, 3, 5].map((i) => parseInt(ink.slice(i, i + 2), 16)));
 const LIFE = [255, 122, 176];
@@ -23,10 +25,16 @@ export function draw(canvas: HTMLCanvasElement, land: Land, living: boolean) {
 	ctx.putImageData(picture, 0, 0);
 }
 
+/** Of many words drawn by lot, the one whose planet has so many continents, as far apart as can be. */
+export function farApart(lot: () => string, many: boolean) {
+	const fits = (seed: string) => (many ? continents(seed).length >= 6 : continents(seed).length <= 4);
+	const seeds = Array.from({ length: 80 }, lot).filter(fits);
+	return seeds.sort((a, b) => apart(b) - apart(a))[0] ?? lot();
+}
+
 /** How much of the land each kind of ground covers, in whole percent. */
-export function shares(land: Land) {
-	const tiles = bytes(land.tiles);
-	const sums = land.tile_names.map(() => 0);
+export function shares(tiles: Uint8Array) {
+	const sums = TILES.map(() => 0);
 	for (const t of tiles) sums[t]++;
 	return sums.map((s) => Math.round((s * 100) / tiles.length));
 }

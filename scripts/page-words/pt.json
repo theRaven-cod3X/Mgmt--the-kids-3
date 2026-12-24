@@ -1681,7 +1681,7 @@
  "Meadow": "Prado",
  "Island": "Ilha",
  "Continent": "Continente",
- "Planet": "Planeta",
+ "Forest": "Floresta",
  "World {0} · {1}": "Mundo {0} · {1}",
  "Row {0}, column {1}, {2}": "Linha {0}, coluna {1}, {2}",
  "Pip won": "O Pip ganhou",
@@ -2117,12 +2117,16 @@
  "The world won the round": "O mundo ganhou a ronda",
  "Not enough life this time": "Desta vez faltou vida",
  "New pattern: {0}": "Nova figura: {0}",
- "Your world is a planet now. Rounds won: {0} of {1}.": "O teu mundo agora é um planeta. Rondas ganhas: {0} de {1}.",
+ "Your world is a continent now. Rounds won: {0} of {1}.": "O teu mundo agora é um continente. Rondas ganhas: {0} de {1}.",
  "Pick who you play, then draw with patterns or by hand. Every round has a set number of squares.": "Escolhe com quem jogas e desenha com figuras ou à mão. Cada ronda tem um número certo de quadrados.",
  "Pip helps life to last, and you both win. The world only waits to see if you can do it alone. Beep draws against you and wants more squares than you.": "O Pip ajuda a vida a durar, e ganham os dois. O mundo só espera para ver se consegues sem ajuda. O Beep desenha contra ti e quer mais quadrados do que tu.",
  "At half-time everyone may add one pattern. Then the board becomes twice as wide, whoever won, and everything alive moves on.": "A meio do jogo todos podem juntar uma figura. Depois o tabuleiro fica duas vezes mais largo, ganhe quem ganhar, e tudo o que vive segue em frente.",
  "Every round you win brings a new pattern.": "Cada ronda que ganhas traz uma nova figura.",
  "Won {0} of {1}": "Ganhas: {0} de {1}",
  "Beep is drawing…": "O Beep está a desenhar…",
- "Beep won the round": "O Beep ganhou a ronda"
+ "Beep won the round": "O Beep ganhou a ronda",
+ "See its planet": "Ver o seu planeta",
+ "Your planet": "O teu planeta",
+ "Your continent is the first land of a whole planet, {0} squares wide. The golden frame shows where it lies.": "O teu continente é a primeira terra de um planeta inteiro, com {0} quadrados de largura. A moldura dourada mostra onde fica.",
+ "Tap the map to look closer.": "Toca no mapa para veres mais de perto."
 }

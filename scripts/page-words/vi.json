@@ -1681,7 +1681,7 @@
  "Meadow": "Đồng cỏ",
  "Island": "Đảo",
  "Continent": "Lục địa",
- "Planet": "Hành tinh",
+ "Forest": "Rừng",
  "World {0} · {1}": "Thế giới {0} · {1}",
  "Row {0}, column {1}, {2}": "Hàng {0}, cột {1}, {2}",
  "Pip won": "Pip đã thắng",
@@ -2117,12 +2117,16 @@
  "The world won the round": "Thế giới thắng vòng này",
  "Not enough life this time": "Lần này sự sống chưa đủ",
  "New pattern: {0}": "Hình mới: {0}",
- "Your world is a planet now. Rounds won: {0} of {1}.": "Thế giới của bạn giờ là một hành tinh. Số vòng thắng: {0} trên {1}.",
+ "Your world is a continent now. Rounds won: {0} of {1}.": "Thế giới của bạn giờ là một lục địa. Số vòng thắng: {0} trên {1}.",
  "Pick who you play, then draw with patterns or by hand. Every round has a set number of squares.": "Chọn người chơi cùng, rồi vẽ bằng hình mẫu hoặc bằng tay. Mỗi vòng có một số ô nhất định.",
  "Pip helps life to last, and you both win. The world only waits to see if you can do it alone. Beep draws against you and wants more squares than you.": "Pip giúp sự sống kéo dài, và cả hai cùng thắng. Thế giới chỉ chờ xem bạn có tự làm được không. Beep vẽ để đấu với bạn và muốn có nhiều ô hơn bạn.",
  "At half-time everyone may add one pattern. Then the board becomes twice as wide, whoever won, and everything alive moves on.": "Giữa trận, mỗi bên được thêm một hình. Sau đó bảng rộng gấp đôi, dù ai thắng, và mọi thứ còn sống đi tiếp.",
  "Every round you win brings a new pattern.": "Mỗi vòng thắng mang đến một hình mới.",
  "Won {0} of {1}": "Thắng {0} trên {1}",
  "Beep is drawing…": "Beep đang vẽ…",
- "Beep won the round": "Beep thắng vòng này"
+ "Beep won the round": "Beep thắng vòng này",
+ "See its planet": "Xem hành tinh của nó",
+ "Your planet": "Hành tinh của bạn",
+ "Your continent is the first land of a whole planet, {0} squares wide. The golden frame shows where it lies.": "Lục địa của bạn là vùng đất đầu tiên của cả một hành tinh rộng {0} ô. Khung vàng cho biết nó ở đâu.",
+ "Tap the map to look closer.": "Chạm vào bản đồ để nhìn gần hơn."
 }

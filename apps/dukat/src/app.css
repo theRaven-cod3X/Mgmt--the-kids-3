@@ -161,6 +161,8 @@ canvas{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated;backgro
 .life canvas{width:min(100%,max(240px,100dvh - 306px));margin-inline:auto}
 .life canvas:focus-visible{outline:3px solid var(--hue);outline-offset:3px}
 .life>*{min-width:0}
+.globe .sw-globe{position:relative;width:min(100%,max(240px,100dvh - 330px));margin-inline:auto}.globe canvas{width:100%;cursor:zoom-in}
+.globe .sw-near{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}.globe .sw-near button{width:44px;min-width:44px;min-height:44px;padding:0;font-size:1.4rem}.globe .sw-near [aria-disabled="true"]{opacity:.55}
 .tools{display:grid;gap:14px;min-width:0}.tools .wide{flex:1 0 100%;min-height:52px;font-size:1.15rem}.tools .acts button{flex:1 1 auto}
 .tools .pick.three{gap:4px}.tools .pick.three span{padding-inline:2px;font-size:.93rem}
 .ground{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;font-size:.95rem}

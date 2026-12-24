@@ -15,6 +15,12 @@ A land needs three things: a seed of 1 to 100 letters, a side of 64, 128 or 256 
 
 All of it is counted in whole numbers, so a seed gives the same land on every computer. A world on the chain has a land too: **Make a land from it** takes the world's ID as the seed.
 
+## A planet
+
+The biggest size, 16,384 squares wide, is a whole planet with 3 to 8 continents and oceans between them. It follows the rules of the chain's [big world](REALM.md) in its first age, so the seed `Pip` gives the first planet of a new chain. The window works it out with [`planet-map.js`](../public/planet-map.js), the same file that shows a planet on the website, and never holds more than the piece on the map. *Another one* looks for a seed with few or many continents that lie far apart.
+
+A planet does not go into one file. **Save this map for Godot** saves the piece that is on the map, 256 points wide. Look closer first, down to single squares, to save the ground of one land.
+
 ## The file
 
 `land-pip-128.json` is JSON:
@@ -23,14 +29,15 @@ All of it is counted in whole numbers, so a seed gives the same land on every co
 | --- | --- |
 | `format`, `version` | `dukat-land` and `1`. If the lands of old seeds change, the version goes up |
 | `seed`, `side`, `kind` | What the land is made from |
-| `wraps` | `true`: the left edge meets the right one, and the top meets the bottom |
+| `wraps` | `true`: the left edge meets the right one, and the top meets the bottom. `false` for a piece of a planet, which has edges |
 | `sea_level` | Heights below this are under water |
 | `tile_names` | The names of the tiles 0 to 7: deep sea, sea, sand, grass, forest, swamp, rock, snow |
 | `tiles` | The tile of each square |
 | `heights` | The height of each square, 0 to 255 |
-| `life` | 1 where something lives, otherwise 0 |
+| `life` | 1 where something lives, otherwise 0. A piece of a planet has only 0 |
 | `start` | `[x, y]`: a dry square on the biggest piece of land, near the middle |
 | `islands` | How many separate pieces of land there are |
+| `planet` | Only for a piece of a planet, whose `kind` is `planet`: `side` of the planet, the corner `x` and `y` of the piece, and `step`, how many squares lie between two of its points (64, 16, 4 or 1) |
 
 `tiles`, `heights` and `life` hold one byte for each square as base64, row by row from the top left. The square at x, y is byte `y * side + x`.
 

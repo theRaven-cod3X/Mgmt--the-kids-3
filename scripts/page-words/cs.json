@@ -1681,7 +1681,7 @@
  "Meadow": "Louka",
  "Island": "Ostrov",
  "Continent": "Kontinent",
- "Planet": "Planeta",
+ "Forest": "Les",
  "World {0} · {1}": "Svět {0} · {1}",
  "Row {0}, column {1}, {2}": "Řádek {0}, sloupec {1}, {2}",
  "Pip won": "Vyhrál Pip",
@@ -2117,12 +2117,16 @@
  "The world won the round": "Kolo vyhrál svět",
  "Not enough life this time": "Tentokrát bylo života málo",
  "New pattern: {0}": "Nová figura: {0}",
- "Your world is a planet now. Rounds won: {0} of {1}.": "Tvůj svět je teď planeta. Vyhraná kola: {0} z {1}.",
+ "Your world is a continent now. Rounds won: {0} of {1}.": "Tvůj svět je teď kontinent. Vyhraná kola: {0} z {1}.",
  "Pick who you play, then draw with patterns or by hand. Every round has a set number of squares.": "Vyber si, s kým hraješ, a kresli figurami nebo rukou. Každé kolo má daný počet čtverečků.",
  "Pip helps life to last, and you both win. The world only waits to see if you can do it alone. Beep draws against you and wants more squares than you.": "Pip pomáhá životu vydržet a vyhrajete oba. Svět jen čeká, jestli to zvládneš bez pomoci. Beep kreslí proti tobě a chce víc čtverečků než ty.",
  "At half-time everyone may add one pattern. Then the board becomes twice as wide, whoever won, and everything alive moves on.": "V poločase může každý přidat jednu figuru. Potom se deska zvětší na dvojnásobnou šířku, ať vyhraje kdokoli, a všechno živé jde dál.",
  "Every round you win brings a new pattern.": "Každé vyhrané kolo přinese novou figuru.",
  "Won {0} of {1}": "Výhry: {0} z {1}",
  "Beep is drawing…": "Beep kreslí…",
- "Beep won the round": "Kolo vyhrál Beep"
+ "Beep won the round": "Kolo vyhrál Beep",
+ "See its planet": "Ukázat jeho planetu",
+ "Your planet": "Tvoje planeta",
+ "Your continent is the first land of a whole planet, {0} squares wide. The golden frame shows where it lies.": "Tvůj kontinent je první země celé planety, široké {0} čtverečků. Zlatý rámeček ukazuje, kde leží.",
+ "Tap the map to look closer.": "Klepni na mapu a podívej se zblízka."
 }

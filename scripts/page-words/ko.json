@@ -1681,7 +1681,7 @@
  "Meadow": "초원",
  "Island": "섬",
  "Continent": "대륙",
- "Planet": "행성",
+ "Forest": "숲",
  "World {0} · {1}": "세계 {0} · {1}",
  "Row {0}, column {1}, {2}": "{0}행, {1}열, {2}",
  "Pip won": "Pip가 이겼습니다",
@@ -2117,12 +2117,16 @@
  "The world won the round": "세계가 라운드를 이겼어요",
  "Not enough life this time": "이번에는 생명이 모자랐어요",
  "New pattern: {0}": "새 도형: {0}",
- "Your world is a planet now. Rounds won: {0} of {1}.": "네 세계는 이제 행성이에요. 이긴 라운드: {1}번 중 {0}번.",
+ "Your world is a continent now. Rounds won: {0} of {1}.": "네 세계는 이제 대륙이에요. 이긴 라운드: {1}번 중 {0}번.",
  "Pick who you play, then draw with patterns or by hand. Every round has a set number of squares.": "누구와 할지 고른 다음 도형이나 손으로 그리세요. 라운드마다 쓸 수 있는 칸 수가 정해져 있어요.",
  "Pip helps life to last, and you both win. The world only waits to see if you can do it alone. Beep draws against you and wants more squares than you.": "Pip은 생명이 이어지도록 돕고, 둘 다 이겨요. 세계는 혼자서도 할 수 있는지 지켜볼 뿐이에요. Beep은 맞서서 그리고, 너보다 많은 칸을 갖고 싶어 해요.",
  "At half-time everyone may add one pattern. Then the board becomes twice as wide, whoever won, and everything alive moves on.": "중간 휴식 때는 모두 도형을 하나씩 놓을 수 있어요. 그다음 누가 이기든 판의 너비가 두 배가 되고, 살아 있는 것은 모두 앞으로 나아가요.",
  "Every round you win brings a new pattern.": "라운드를 이길 때마다 새 도형이 생겨요.",
  "Won {0} of {1}": "{1}번 중 {0}번 이김",
  "Beep is drawing…": "Beep이 그리는 중…",
- "Beep won the round": "Beep이 라운드를 이겼어요"
+ "Beep won the round": "Beep이 라운드를 이겼어요",
+ "See its planet": "행성 보기",
+ "Your planet": "네 행성",
+ "Your continent is the first land of a whole planet, {0} squares wide. The golden frame shows where it lies.": "네 대륙은 가로 {0}칸짜리 행성 전체의 첫 번째 땅이에요. 금색 테두리가 그 자리를 보여 줘요.",
+ "Tap the map to look closer.": "지도를 누르면 더 가까이 볼 수 있어요."
 }

@@ -1681,7 +1681,7 @@
  "Meadow": "草地",
  "Island": "岛屿",
  "Continent": "大陆",
- "Planet": "行星",
+ "Forest": "森林",
  "World {0} · {1}": "世界 {0} · {1}",
  "Row {0}, column {1}, {2}": "第 {0} 行，第 {1} 列，{2}",
  "Pip won": "Pip 赢了",
@@ -2117,12 +2117,16 @@
  "The world won the round": "世界赢了这一轮",
  "Not enough life this time": "这次活着的不够多",
  "New pattern: {0}": "新图形：{0}",
- "Your world is a planet now. Rounds won: {0} of {1}.": "你的世界现在是一颗行星了。赢了 {1} 轮中的 {0} 轮。",
+ "Your world is a continent now. Rounds won: {0} of {1}.": "你的世界现在是一片大陆了。赢了 {1} 轮中的 {0} 轮。",
  "Pick who you play, then draw with patterns or by hand. Every round has a set number of squares.": "选好和谁玩，再用图形或徒手画。每一轮的方格数量是固定的。",
  "Pip helps life to last, and you both win. The world only waits to see if you can do it alone. Beep draws against you and wants more squares than you.": "Pip 帮助生命延续，你们俩都赢。世界只是等着看你能不能独自做到。Beep 和你对着画，想要比你更多的方格。",
  "At half-time everyone may add one pattern. Then the board becomes twice as wide, whoever won, and everything alive moves on.": "到了中场，每一方都可以加一个图形。然后不管谁赢，棋盘都会变成两倍宽，活着的一切继续前进。",
  "Every round you win brings a new pattern.": "每赢一轮，就得到一个新图形。",
  "Won {0} of {1}": "赢了 {0}/{1}",
  "Beep is drawing…": "Beep 正在画……",
- "Beep won the round": "Beep 赢了这一轮"
+ "Beep won the round": "Beep 赢了这一轮",
+ "See its planet": "看看它的行星",
+ "Your planet": "你的行星",
+ "Your continent is the first land of a whole planet, {0} squares wide. The golden frame shows where it lies.": "你的大陆是一整颗行星上的第一块土地，这颗行星宽 {0} 格。金色方框标出了它的位置。",
+ "Tap the map to look closer.": "点一下地图，靠近看看。"
 }
