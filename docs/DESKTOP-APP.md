@@ -23,12 +23,25 @@ The first and the last need WebKitGTK 4.1, which Ubuntu 24.04 and newer desktops
 | Assembly | Propose, support, vote, hand a decision on, carry it out, ask a jury to stop one |
 | Juries | Bring a case, draw the jury, answer, close, appeal |
 | Worlds | Play Pip, watch a world's whole life, ask for a bigger board, search for one, give a world away, make a land from it, bring one from the game |
-| Game of Life | A free board: draw, run, go step by step, stamp known patterns, see where life was, save and open `.rle` files. It needs no chain |
+| Quests | Your level, what to try next, and everything you have done ([below](#quests-xp-and-levels)) |
+| Game of Life | A free board: draw, run, go step by step, stamp known patterns, see where life was, save and open `.rle` files. Seven puzzles with up to three stars each, and a duel with Pip that is new every day. It needs no chain |
 | World maker | Grow a land from a seed or from one of your worlds, and save it for a Godot game ([LANDS.md](LANDS.md)). It needs no chain |
-| My validator | Begin a chain or join one, start, stop, back up, put a backup back, read the log, return after an absence, change the signing key, begin again with a new version, put a chain away |
-| Network | See every validator and how well it works, open your computer to your network, let another computer in |
+| My validator | Three views. **Cockpit** shows the blocks as they come, who made and signed them, and five hearts for what a validator needs. **Details** has the numbers, the backups and the log. **How it works** explains a block step by step, lets you send validators to sleep, and ends in a short exam. Here you also begin a chain or join one, start, stop, back up, put a backup back, read the log, return after an absence, change the signing key, begin again with a new version, put a chain away |
+| Network | See every validator and how well it works, try what happens when one sleeps, open your computer to your network, let another computer in |
 
-Every transaction is shown in words, with its fee and its chain, before you sign it.
+Every transaction is shown in words, with its fee and its chain, before you sign it. Ctrl and a digit open a room, in the order of the list, and Ctrl+0 opens the quests.
+
+## Quests, XP and levels
+
+33 quests go through everything the app can do. Each level is a creature of the Game of Life, from the block to the glider gun, and it lives by the rule wherever it is shown. Beside the list of rooms it moves one generation with every block.
+
+- A quest is done when the thing really happened: the app looks at the chain, at the node and at the board. What you did before counts too.
+- XP is not a coin. It is worth nothing, is kept on this computer (in the window's own storage), and is sent nowhere.
+- No quest pays for an amount of coins or for a way to vote, and none asks for a button that could cost a stake or a chain. A test checks the last two.
+- Nothing is lost by staying away. There are no streaks, and the seven duels can be on any seven days.
+- The flying squares can be switched off at the end of the quests. They never fly for somebody who asked their system for less motion.
+
+The rules are in `src/lib/quests.ts`, `src/lib/puzzles.ts` and `src/lib/exam.ts`, and `npm test` checks them, for example that every puzzle can be solved with three stars.
 
 ## Join somebody's chain as a validator
 
@@ -74,7 +87,7 @@ npm ci
 npm run package        # the finished files are in src-tauri/target/release/bundle
 ```
 
-`npm run check` checks the types, and `cargo test` in `src-tauri` runs the Rust tests. The wallet's own tests are `go test ./cmd/dukat-wallet` in `tools/dukat-chain`.
+`npm run check` checks the types, `npm test` checks the quests and puzzles, and `cargo test` in `src-tauri` runs the Rust tests. The wallet's own tests are `go test ./cmd/dukat-wallet` in `tools/dukat-chain`.
 
 ## Not there yet
 

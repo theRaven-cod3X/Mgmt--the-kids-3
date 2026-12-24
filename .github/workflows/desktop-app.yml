@@ -20,7 +20,7 @@ jobs:
       - name: What the window is built with
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev
       - name: The window
-        run: npm ci && npm run check && npm run build
+        run: npm ci && npm run check && npm test && npm run build
       # The parts are made by scripts/parts.sh, which needs an hour here. The tests do not start them.
       - name: The Rust side
         run: mkdir -p src-tauri/parts && touch src-tauri/parts/dukatd src-tauri/parts/dukat-wallet && cd src-tauri && cargo test --locked

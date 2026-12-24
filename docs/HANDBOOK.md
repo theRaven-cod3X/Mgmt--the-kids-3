@@ -126,7 +126,7 @@ Tap squares to bring them to life. On big boards, drag to draw and pinch with tw
 | ⏭️ | **Skip to the end** | While the world runs: jump straight to how it ends. |
 | 🏁 | **Mosaic saved on this device** | Only on this device until you share it. |
 | ✖️ | **End game** | The small red button at the top of a level leaves the game and goes home. |
-| 🌍 | **One shared world** | A new world every Monday, the same start for every age. Beat Pip, then grow it to a planet. |
+| 🌍 | **One shared world** | A new world every Monday, the same start for every age. Beat Beep, then grow it to a planet. |
 | ✏️ | **Drawing tools** | Hold and drag to draw. Drag a piece onto the board, or tap it. |
 | 🎲 | **Random and Clear** | Under the board: Random fills the square by chance, Clear empties it. |
 | ⏯️ | **Play the film** | Plays or pauses the short film. In calm mode it turns to the next picture. |
