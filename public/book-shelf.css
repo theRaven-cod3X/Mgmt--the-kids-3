@@ -232,3 +232,10 @@ body[data-place] #books .reader-clue { border-radius: 0; }
 
 /* The line beside Open with a code starts where the button starts. */
 #books #shelf-free { text-align: start; }
+
+/* Pip's books for 18 and over (adult-books.js): the words stay on top, the choices below them. */
+#books #pip-18:not([hidden]) { grid-column: 1 / -1; display: block; }
+#pip-18 select { inline-size: min(100%, 26rem); min-height: 48px; font-size: max(1rem, 16px); }
+#pip-18 .reader-language-field { display: grid; gap: 4px; margin-block: 0 14px; }
+#pip-18 .pick { display: flex; align-items: center; gap: 10px; min-height: 48px; }
+#pip-18 .actions { display: flex; flex-wrap: wrap; gap: 10px; }

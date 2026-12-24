@@ -65,7 +65,7 @@ body.vn-night .window-read a:is(:hover, :focus-visible) { background: #28326E; }
 body.vn-night .window-card .activity-art { background: #28326E; }
 
 /* from pip-riddle.css */
-body.vn-night .books .book:hover, body.vn-night .books .book:focus-visible { background: #28326E; }
+body.vn-night .books .book[href]:hover, body.vn-night .books .book:focus-visible { background: #28326E; }
 
 /* from pip-help.css */
 body.vn-night .pip-help-ship:focus-visible { outline: 3px solid #4484D4; }

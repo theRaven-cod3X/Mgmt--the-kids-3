@@ -108,7 +108,11 @@ body.rv.rv .play-chapters button:focus-visible, body.rv.rv .play-end .btn:focus-
 /* ---------- The lists: ordinary links, with or without a script ---------- */
 .books .book span { overflow-wrap: anywhere; }
 .books .book::after { content: "↓" / ""; margin-inline-start: auto; color: var(--sea); }
-.books .book:hover, .books .book:focus-visible { background: #fff3c4; }
+.books .book[href]:hover, .books .book:focus-visible { background: #fff3c4; }
+/* A book for 18 and over: no file here, so its languages are only named, and its cover carries the age. */
+.books .book:not([href]) { cursor: default; }
+.books .book:not([href])::after { content: none; }
+.book-trio [data-adult] .cover::after { content: "18+"; position: absolute; inset: 8% 0 auto auto; padding: 1px 7px; background: hsl(222 56% 18%); color: hsl(0 0% 100%); font-size: .95rem; font-weight: 900; line-height: 1.4; }
 #book-shelf { scroll-margin-top: 76px; }
 .books .book:has(.cover) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-content: start; gap: 8px; padding: 8px 10px 10px; }
 .books .cover { grid-column: 1 / -1; }
