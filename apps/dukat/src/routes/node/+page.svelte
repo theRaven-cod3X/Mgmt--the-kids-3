@@ -48,6 +48,8 @@
 	let amount = $state('');
 	let keeps = $state('5');
 	let sure = $state(false);
+	let typed = $state('');
+	const mine = $derived(play.game?.worlds.filter((w) => w.owner === me?.address).length ?? 0);
 
 	// ---------- a chain of my own ----------
 	async function begin() {
@@ -204,7 +206,7 @@
 		<summary>More</summary>
 		<ul class="list">
 			<li class="block row"><div><h3>Change the signing key</h3><p class="quiet">If somebody else may have seen it. Your wallet, your stake and your licence stay.</p></div><button disabled={busy || !seat || seat.account !== me.address || swap} onclick={() => (open = 'key')}>Change it</button></li>
-			<li class="block row"><div><h3>Begin again with this version</h3><p class="quiet">{node.newer ? 'This app brings a newer program. It needs a new chain, which takes the worlds, the licences and the members along.' : 'Your chain began with the same program that this app brings.'}</p></div><button disabled={busy || !node.newer} onclick={() => (open = 'renew')}>Begin again</button></li>
+			<li class="block row"><div><h3>End this chain and begin a new one</h3><p class="quiet">{node.newer ? 'Your chain runs well as it is and does not need this. It began with another program than the one in this app, and that is fine. A new chain starts every balance, stake and world anew.' : 'Your chain began with the same program that this app brings, so there is nothing to gain.'}</p></div>{#if node.newer}<button disabled={busy} onclick={() => { typed = ''; open = 'renew'; }}>See what is lost</button>{/if}</li>
 			<li class="block row"><div><h3>Put this chain away</h3><p class="quiet">To begin or join another. Nothing is deleted, but its key never signs again.</p></div><button disabled={busy} onclick={() => { sure = false; open = 'aside'; }}>Put it away</button></li>
 			<li class="block row"><div><h3>Take the node off this computer</h3><p class="quiet">The service and its program go. The chain, its key and the backups stay in their folder.</p></div><button disabled={busy} onclick={() => (open = 'remove')}>Take it off</button></li>
 		</ul>
@@ -246,10 +248,18 @@
 		<p>The node stops and no longer starts by itself. “Put the program back” brings it back later.</p>
 	</Form>
 {:else if open === 'renew'}
-	<Form title="Begin again?" go="Begin again" danger act={async () => { close(); await run('Beginning again. The old chain is read and put away.', 'The new chain runs.', { do: 'renew' }, { do: 'start' }); }} onclose={close}>
-		<p>Worlds, licences and members come along. Balances and stakes begin anew, and the old chain’s key never signs again. If anything fails, the old chain comes back.</p>
-		{#if play.game?.mail}<p class="note">What worlds have earned, their deposits and the fees that wait stay behind. Collect and pause first, in Worlds.</p>{/if}
+	<Form title="End this chain?" go="End it and begin anew" danger disabled={typed.trim() !== node?.chainId} act={async () => { const chain = node!.chainId!; close(); await run('Beginning again. The old chain is read and put away.', 'The new chain runs.', { do: 'renew', chain }, { do: 'start' }); }} onclose={close}>
+		<p class="wrong">You cannot take this back. Your chain does not need it.</p>
+		<p><b>What is lost</b></p>
+		<ul class="plain">
+			<li>Every balance of every wallet{#if app.look?.balance && !nothing(app.look.balance)}, <b>{nice(app.look.balance)} DUKT</b> in “{me?.name}”{/if}. The new chain hands out new test coins.</li>
+			<li>Every stake{#if !nothing(app.look?.staked)}, <b>{nice(app.look?.staked)} DUKT</b> of yours{/if}, and the rewards you have not collected.</li>
+			<li>Every world of the Game of Life{#if mine}, <b>{mine === 1 ? 'one' : count(mine)} of them yours</b>{/if}, with all it has grown, carried and earned.</li>
+			<li>Every proposal and vote. The old chain’s key never signs again.</li>
+		</ul>
+		<p>Only the members and the licences come along. If anything fails, the old chain comes back.</p>
 		{#if node?.shared}<p class="note">Other computers have this chain too. Each of them needs a new invitation afterwards.</p>{/if}
+		<label>Type the name of your chain to go on<small>{node?.chainId}</small><input bind:value={typed} autocomplete="off" autocapitalize="none" spellcheck="false" /></label>
 	</Form>
 {:else if open === 'key'}
 	<Form title="Change the signing key?" go="Go on" act={newKey} onclose={close}>

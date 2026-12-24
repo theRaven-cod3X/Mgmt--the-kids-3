@@ -20,8 +20,14 @@ h1{font-size:clamp(2.2rem,8vw,3.6rem)}
 .play .acts button{flex-direction:column;padding:8px 6px 11px;background:var(--raise);user-select:none;touch-action:none}
 .play small{font-weight:600;color:var(--quiet)}
 .play .acts .ready{background:var(--go);color:var(--ink)}.play .ready small{color:var(--ink)}
-#stage .ahead{grid-template-columns:auto minmax(0,220px);align-items:center;gap:14px;margin:4px 0 12px}
-@media(max-width:620px){#stage .ahead{grid-template-columns:1fr}}
+#sea{margin-top:22px;display:grid;gap:10px}#sea .ahead{display:grid;grid-template-columns:auto minmax(0,220px);align-items:center;gap:14px}#sea .ahead[hidden]{display:none}#sea select{background:var(--well)}
+@media(max-width:620px){#sea .ahead{grid-template-columns:1fr}}
+.goal{display:flex;gap:4px 12px;align-items:center;margin-top:8px;line-height:1.35}.goal[hidden]{display:none}.goal b{color:var(--hue)}.goal p{flex:1}
+.goal button{width:44px;min-height:44px;padding:0 0 3px;background:var(--raise);font-size:1.3rem;flex:none}
+.first{display:grid;gap:8px;padding-left:1.4em;line-height:1.45}.first[hidden]{display:none}
+#end-title:focus-visible{outline:none}
+#own h2{margin-top:30px}#own .block+h2{margin-top:30px}
+@media(hover:none){#keys{display:none}}
 #begin{display:grid;gap:16px;margin-top:22px}#begin select{background:var(--well)}
 .how p+p{margin-top:10px}.how p{max-width:65ch}
 .guide{list-style:none;padding:0;display:grid;gap:12px;margin-top:14px}
@@ -47,16 +53,19 @@ figure{display:grid;gap:6px;max-width:160px}figure canvas{width:96px;height:96px
 @media(max-width:620px){
   .on .view{height:38dvh;min-height:200px}
   .hud{padding:5px 10px 6px;gap:0 12px;font-size:.95rem}#hearts{letter-spacing:0}
+  .on .goal{margin-top:4px;font-size:1rem}
   .on .under{margin-top:6px;font-size:1rem;line-height:1.3}.on .news{font-size:1rem;line-height:1.3}
   .play{grid-template-columns:1fr;justify-items:center;gap:8px;margin:4px 0}.play .acts{width:100%;gap:4px}
-  .pad{grid-template-columns:repeat(3,64px)}.pad button{min-height:44px}
+  .pad{grid-template-columns:repeat(3,64px)}.pad button{min-height:44px}#own{margin-top:26px}
   .play .acts button{min-height:46px;padding:4px 4px 7px;font-size:.95rem}.play small{display:none}
 }
+@media(max-width:340px){.hud{font-size:.82rem;gap:0 8px}.on .view{height:34dvh}.on .under,.on .goal,.on .news{font-size:.92rem;line-height:1.25}.on .news{min-height:1.25em}.play .acts button{font-size:.86rem}}
 @media(max-height:480px){.view{height:72dvh;min-height:200px}}
 @media(max-height:480px) and (min-width:540px){
+  .on .hud{font-size:.82rem;gap:0 8px}
   .on{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:0 12px;align-content:start}
   .on .view{grid-row:1/3;height:74dvh}.on .play{grid-area:1/2;grid-template-columns:1fr;gap:6px;margin:0;justify-items:center}
-  .on .under{grid-area:3/1/4/3;margin-top:4px;font-size:1rem}.on .news{grid-area:4/1/5/3;font-size:1rem}.on #keys{grid-column:1/3}
+  .on .under{grid-area:4/1/5/3;margin-top:4px;font-size:1rem}.on .goal{grid-area:3/1/4/3;margin-top:4px;font-size:1rem}.on .news{grid-area:5/1/6/3;font-size:1rem}.on #keys{grid-column:1/3}
   .pad{grid-template-columns:repeat(3,60px)}.pad button{min-height:40px}
   .play .acts{grid-template-columns:1fr 1fr;gap:4px;width:100%}.play .acts button{min-height:40px;padding:3px 4px 6px;font-size:.9rem}.play small{display:none}
 }

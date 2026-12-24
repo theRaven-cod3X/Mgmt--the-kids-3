@@ -95,7 +95,7 @@ function keep(map, key, most, load) {
   map.set(key, entry);
   if (map.size > most) map.delete(map.keys().next().value);
   asking++;
-  load().then((value) => { entry.value = value; }, () => { map.delete(key); }).finally(() => { asking--; again(); });
+  load().then((value) => { entry.value = value; }, () => { map.delete(key); }).finally(() => { asking--; again(); if (walking()) status(); });
   return null;
 }
 
@@ -273,15 +273,56 @@ async function play(act, added) {
   } finally { busy = false; }
 }
 
+const why0 = () => (paused ? 'Paused' : !wide() ? 'The trip waits while you look at the map' : later ? 'This is a later age. The trip waits' : '');
+
+// ---------- what to do next, for the first trips ----------
+
+const TIPS = 'dukat-world-tips';
+const tips = () => localStorage.getItem(TIPS) !== 'off' && Number(seen.trips) < 3;
+$('goal-off').onclick = () => { localStorage.setItem(TIPS, 'off'); status(); map.focus({ preventScroll: true }); };
+const ARROWS = ['right', 'down and right', 'down', 'down and left', 'left', 'up and left', 'up', 'up and right'];
+/** The nearest of some places: how to get there in words. */
+function nearest(places) {
+  const far = (p) => Math.max(Math.abs(p.x - trip.x), Math.abs(p.y - trip.y));
+  const one = places.sort((a, b) => far(a) - far(b))[0];
+  if (!one) return '';
+  const turn = Math.round(Math.atan2(one.y - trip.y, one.x - trip.x) / (Math.PI / 4));
+  return plural(far(one), 'square', 'squares') + ' ' + ARROWS[(turn + 8) % 8];
+}
+function goal() {
+  if (trip.near && !trip.taken) return seen.species[trip.near.species].name + ' is beside you. Press “Meet the animal”.';
+  const x = Math.floor(trip.x / LAND), y = Math.floor(trip.y / LAND);
+  if (!trip.finds.length && !trip.camps.length) {
+    const free = [];
+    for (let ly = Math.max(0, y - 1); ly <= Math.min(LANDS - 1, y + 1); ly++) for (let lx = Math.max(0, x - 1); lx <= Math.min(LANDS - 1, x + 1); lx++) {
+      for (const h of home(ly * LANDS + lx)?.habitats || []) if (h.kind === 0 && !h.taken) free.push({ x: lx * LAND + h.x, y: ly * LAND + h.y });
+    }
+    const where = nearest(free);
+    return where ? 'Find an animal. The nearest is ' + where + '.' : 'Walk on until you see a cyan shape that stands still.';
+  }
+  if (trip.camps.length) {
+    const where = nearest([...seen.gates, ...trip.camps]);
+    return trip.safe ? 'All of this is yours once you press “Go home”.' : 'Go home. The nearest safe place is ' + where + '.';
+  }
+  const guards = trip.enemies.filter((e) => e.kind === 1 && Math.floor(e.x / LAND) === x && Math.floor(e.y / LAND) === y);
+  if (trip.guards) return 'Beat the guards of this land' + (guards.length ? '. The nearest is ' + nearest(guards) : '') + '. Or go home with your animal.';
+  if (!trip.camp) return 'This land is free. Press “Build a camp”.';
+  return trip.camp[0].toUpperCase() + trip.camp.slice(1) + '.' + (trip.camp.startsWith('a camp takes') ? ' You have ' + trip.wood + ' and ' + trip.stone + '. Hold “Gather” in a forest, on rock or on sand.' : ' Try a land beside it, or go home.');
+}
+
 const say = (words) => { $('news').textContent = words; };
 
 function status() {
   const on = walking();
   $('hud').hidden = $('play').hidden = !on;
-  $('ahead').hidden = Boolean(on) || seen.age === seen.ages.length - 1;
+  $('sea').hidden = Boolean(on);
+  $('sea').querySelector('.ahead').hidden = seen.age === seen.ages.length - 1;
+  const next = on && wide() && !later && tips() ? goal() : '';
+  $('goal').hidden = !next;
+  if ($('goal-words').textContent !== next) $('goal-words').textContent = next;
   $('stage').classList.toggle('on', Boolean(on));
   map.classList.toggle('walks', Boolean(on && wide()));
-  const why = !on ? '' : paused ? 'Paused' : !wide() ? 'The trip waits while you look at the map' : later ? 'This is a later age. The trip waits' : '';
+  const why = on ? why0() : '';
   $('paused').hidden = !why;
   $('paused').textContent = why;
   if (on) {
@@ -296,7 +337,7 @@ function status() {
     ready('camp', !trip.camp);
     ready('home', trip.safe);
     $('pause').firstChild.textContent = paused ? 'Go on' : 'Pause';
-  } else $('under').textContent = 'The map is ' + count(view.zoom) + ' squares wide. The world is ' + count(SIDE) + ' × ' + count(SIDE) + '.';
+  } else $('under').textContent = view.zoom === SIDE ? 'This is the whole world: ' + count(SIDE) + ' × ' + count(SIDE) + ' squares.' : 'You see ' + count(view.zoom) + ' of the world’s ' + count(SIDE) + ' squares from side to side.';
   $('closer').disabled = view.zoom === ZOOMS[0];
   $('further').disabled = view.zoom === ZOOMS.at(-1);
 }
@@ -497,6 +538,7 @@ $('puzzle-try').onclick = async () => {
 const worth = () => trip && trip.over && (trip.finds.length || trip.camps.length || trip.friend >= 0 && !trip.fell);
 
 function ended() {
+  say('');
   const t = trip;
   $('end-title').textContent = !t.fell ? 'You are home' : t.hearts > 0 ? 'Your time is over' : 'You fell';
   $('end-words').textContent = (t.fell ? 'What this trip found is lost' + (t.finds.length ? ', but your raven brought one animal home. ' : '. All that you had before is safe. ') : '') + 'You beat ' + plural(t.beaten, 'enemy', 'enemies') + '.';
@@ -528,7 +570,7 @@ $('begin').onsubmit = async (e) => {
     later = 0; $('when').value = '0';
     paused = false; from = null;
     view = { x: trip.x, y: trip.y, zoom: 32 };
-    say('You leave the temple. Look for cyan squares.');
+    say(seen.gates.some((g) => Math.floor(g.y / LAND) * LANDS + Math.floor(g.x / LAND) === Number($('start').value)) ? 'You leave the temple.' : 'You leave your camp.');
     show();
     map.focus({ preventScroll: true });
     $('stage').scrollIntoView({ block: 'start' });
@@ -586,9 +628,10 @@ const days = (s) => (s > 172800 ? plural(Math.round(s / 86400), 'day', 'days') :
 function show() {
   const me = page.me;
   block(seen.height);
-  $('age').textContent = seen.ages[seen.age] + (seen.nextAge ? '. Zeus lets the sea rise, as in the days of Deucalion. The next age, ' + seen.ages[seen.age + 1] + ', begins in ' + days(seen.nextAge) + '.' : '. The sea stands at its highest.');
+  $('age').textContent = 'This is the age of the ' + seen.ages[seen.age].toLowerCase() + (seen.nextAge ? '. Zeus lets the sea rise, as in the days of Deucalion. The next age, the ' + seen.ages[seen.age + 1].toLowerCase() + ', begins in ' + days(seen.nextAge) + '.' : '. The sea stands at its highest.');
   $('closed').hidden = Boolean(me);
   $('begin').hidden = !me || walking();
+  $('first').hidden = Number(seen.trips) > 0;
   $('own').hidden = !me;
   $('lands-each').textContent = seen.landsEach;
   $('ages').textContent = seen.ages.join(', ').toLowerCase();

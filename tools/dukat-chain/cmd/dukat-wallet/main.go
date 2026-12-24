@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"maps"
 	"os"
 	"os/signal"
@@ -197,9 +198,22 @@ func rootCommand() *cobra.Command {
 	p.addJury(root)
 	p.addWorlds(root)
 	var game string
-	add("page", "Open the page where Keplr uses the practice chain", cobra.NoArgs, func(ctx context.Context, _ []string) error {
+	var piped bool
+	page := add("page", "Open the page where Keplr uses the practice chain", cobra.NoArgs, func(ctx context.Context, _ []string) error {
+		if piped {
+			ends, stop := context.WithCancel(ctx)
+			go func() {
+				_, _ = io.Copy(io.Discard, os.Stdin)
+				stop()
+			}()
+			ctx = ends
+		}
 		return servePage(ctx, p.node, game)
-	}).Flags().StringVar(&game, "game", "", "also serve the web build in this folder, for example of Godot, at /shell/ (docs/WORLD-DOORS.md)")
+	})
+	page.Flags().StringVar(&game, "game", "", "also serve the web build in this folder, for example of Godot, at /shell/ (docs/WORLD-DOORS.md)")
+	// The desktop app may stop in any way, and its page must not stay behind.
+	page.Flags().BoolVar(&piped, "with-app", false, "end when the input ends")
+	_ = page.Flags().MarkHidden("with-app")
 	desk := add("desktop", "Answer the desktop app (apps/dukat) over this program's own input and output", cobra.NoArgs, func(ctx context.Context, _ []string) error {
 		return serveDesktop(ctx, p.dir, p.node, os.Stdin, os.Stdout)
 	})

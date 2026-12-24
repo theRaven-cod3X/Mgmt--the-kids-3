@@ -28,6 +28,7 @@ The first and the last need WebKitGTK 4.1, which Ubuntu 24.04 and newer desktops
 | Quests | Your level, what to try next, and everything you have done ([below](#quests-xp-and-levels)) |
 | Game of Life | The main game of the website: six boards, each twice as wide, and in every round you play with Pip, against the world or against Beep. Beside it a free board: draw, run, go step by step, stamp known patterns, see where life was, save and open `.rle` files. Seven puzzles with up to three stars each, and a duel with Pip that is new every day. Nothing of it goes to the chain |
 | World maker | Grow a land from a seed or from one of your worlds, and save it for a Godot game ([LANDS.md](LANDS.md)). It needs no chain |
+| Big world | Opens [Deucalion’s world](REALM.md) in your own browser, where Keplr plays it. Needs a chain that has this world. The page answers on this computer only and ends with the app |
 | My validator | Three views. **Cockpit** shows the blocks as they come, who made and signed them, and five hearts for what a validator needs. **Details** has the numbers, the backups and the log. **How it works** explains a block step by step, lets you send validators to sleep, and ends in a short exam. Here you also begin a chain or join one, start, stop, back up, put a backup back, read the log, return after an absence, change the signing key, begin again with a new version, put a chain away |
 | Network | See every validator and how well it works, try what happens when one sleeps, open your computer to your network, let another computer in |
 
@@ -51,7 +52,7 @@ The rules are in `src/lib/quests.ts`, `src/lib/puzzles.ts` and `src/lib/exam.ts`
 
 The app works with older chains too. It asks the chain what it can do, and leaves out what is missing: on a chain from before 24 December 2026 no payments travel in worlds, boards end at 256 × 256, and there is no Senate.
 
-The app brings a `dukatd` of its own, but a running chain keeps the program it began with. If the two differ, *Begin again with this version* can be pressed under **My validator**, *More*. That is never necessary, and it starts balances and stakes anew. To have the new window without that offer, make a package that keeps the older programs:
+The app brings a `dukatd` of its own, but a running chain keeps the program it began with. If the two differ, **My validator**, *Details*, *More* can end the chain and begin a new one. That is never necessary, and it starts balances, stakes and worlds anew. So the app does not suggest it, names what is lost, and asks you to type the name of the chain. To have the new window without that button, make a package with the program that your chain began with:
 
 ```sh
 bash scripts/keep-chain.sh dukat-desktop-NEW.tar.gz dukat-desktop-OLD.tar.gz
