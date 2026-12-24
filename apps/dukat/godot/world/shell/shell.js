@@ -10,7 +10,10 @@ let me = null;
 window.doors = {
   calm: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
   say: (words) => { $('words').textContent = words; },
-  rooms: () => { location.href = '/realm.html'; },
+  rooms: (planet) => { location.href = '/realm.html' + (planet ? '#planet=' + planet : ''); },
+  planet: () => Number(new URLSearchParams(location.hash.slice(1)).get('planet')) || 0,
+  // A page that loads again, or that somebody keeps, shows the same planet.
+  visit: (planet) => { history.replaceState(null, '', planet ? '#planet=' + planet : location.pathname); },
   // Godot's own requests take several frames each, and a trip asks seven times a second.
   async ask(path, body, done) {
     try { done(JSON.stringify(await ask(path, body ? JSON.parse(body) : undefined))); } catch (e) { done(JSON.stringify({ error: why(e) })); }
@@ -28,6 +31,8 @@ window.doors = {
     } catch (e) { done(JSON.stringify({ error: why(e), other: e?.name === 'OtherAccount' })); }
   },
 };
+// Somebody typed or opened another planet's address. visit() above does not come here.
+addEventListener('hashchange', () => location.reload());
 // Another account in Keplr is another player.
 addEventListener('keplr_keystorechange', () => location.reload());
 

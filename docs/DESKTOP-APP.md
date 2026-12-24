@@ -24,7 +24,7 @@ The first and the last need WebKitGTK 4.1, which Ubuntu 24.04 and newer desktops
 | Juries | Bring a case, draw the jury, answer, close, appeal, sit on a citizens' panel |
 | Senate | The 27 seats. Stand for one, back others, seal your ballot and open it, and see the count. Write to the Senate. Senators answer, publish, take a position and can pause the game's writes ([rules](../tools/dukat-chain/README.md#the-senate)) |
 | Common life | The Games of Life with their mosaics, the grants, and your honours |
-| Worlds | Three views. **Your worlds**: play Pip, watch a world's whole life or walk it one generation at a time, see a heat map of who held which square, ask for a bigger board, and see [what the world carries and earns](PAYMENTS-IN-WORLDS.md), collect it, or let the world grow by itself. **Looking for a board**: search for somebody else's world. **Payments**: how many the chain has carried, Pip's purse and the fees. You can also give a world away, make a land from it, or bring one from the game |
+| Worlds | Three views. **Your worlds**: play Pip, watch a world's whole life or walk it one generation at a time, see a heat map of who held which square, ask for a bigger board, and see [what the world carries and earns](PAYMENTS-IN-WORLDS.md), collect it, or let the world grow by itself. A world of 256 × 256 can [open its planet](REALM.md#planets) in the big world. **Others want to grow**: search for somebody else's world or planet. **Payments**: how many the chain has carried, Pip's purse and the fees. You can also give a world away, make a land from it, or bring one from the game |
 | Quests | Your level, what to try next, and everything you have done ([below](#quests-xp-and-levels)). Next to it the **Museum**: your worlds as moving pictures, the fossils from your blocks, and your first times |
 | Game of Life | The main game of the website: six boards, each twice as wide, and in every round you play with Pip, against the world or against Beep. Beside it a free board: draw, run, go step by step, stamp known patterns, see where life was, save and open `.rle` files. Seven puzzles with up to three stars each, and a duel with Pip that is new every day. Nothing of it goes to the chain |
 | World maker | Grow a land from a seed or from one of your worlds, or a whole planet of 16,384 squares with continents and oceans, and save it for a Godot game ([LANDS.md](LANDS.md)). It needs no chain |
@@ -36,7 +36,7 @@ Every transaction is shown in words, with its fee and its chain, before you sign
 
 ## Quests, XP and levels
 
-44 quests go through everything the app can do. Each level is a creature of the Game of Life, from the block to the galaxy, and it lives by the rule wherever it is shown. Beside the list of rooms it moves one generation with every block.
+45 quests go through everything the app can do. Each level is a creature of the Game of Life, from the block to the galaxy, and it lives by the rule wherever it is shown. Beside the list of rooms it moves one generation with every block.
 
 - A quest is done when the thing really happened: the app looks at the chain, at the node and at the board. What you did before counts too.
 - XP is not a coin. It is worth nothing, is kept on this computer (in the window's own storage), and is sent nowhere.

@@ -18,6 +18,10 @@ export type Facts = {
 	round: number;
 	/** This chain's worlds carry payments and grow without end. */
 	mail: boolean;
+	/** Finished games open planets of the big world on this chain. */
+	planets: boolean;
+	/** Planets that one's own worlds have opened. */
+	opened: number;
 	/** Payments that one's own worlds have carried. */
 	carried: number;
 	/** Matches won against Pip. */
@@ -48,6 +52,8 @@ export type Quest = {
 	at: string;
 	/** Only a chain whose worlds carry payments can do it. */
 	mail?: true;
+	/** Only a chain with planets can do it. */
+	planets?: true;
 	/** How far it is, and how far it goes. Done when the first reaches the second. */
 	far: (f: Facts) => [number, number];
 };
@@ -86,7 +92,8 @@ export const CHAPTERS: Chapter[] = [
 			{ id: 'win', name: 'Better than Pip', how: 'Win a match on the chain.', xp: 25, at: '/worlds', far: (f) => [f.wins, 1] },
 			{ id: 'three', name: 'A small sky', how: 'Own three worlds.', xp: 25, at: '/worlds', far: (f) => [f.worlds, 3] },
 			{ id: 'grow', name: 'It grows', how: 'Get one of your worlds to 64 × 64.', xp: 30, at: '/worlds', far: yes((f) => f.side >= 64) },
-			{ id: 'planet', name: 'A whole planet', how: 'Get one of your worlds to 256 × 256.', xp: 60, at: '/worlds', far: yes((f) => f.side >= 256) },
+			{ id: 'planet', name: 'A continent', how: 'Get one of your worlds to 256 × 256.', xp: 60, at: '/worlds', far: yes((f) => f.side >= 256) },
+			{ id: 'opened', name: 'A planet of its own', how: 'Let one of your worlds open its planet in the big world.', xp: 70, at: '/worlds', planets: true, far: (f) => [f.opened, 1] },
 			{ id: 'widest', name: 'As wide as it gets', how: 'Get one of your worlds to 512 × 512.', xp: 70, at: '/worlds', mail: true, far: yes((f) => f.side >= 512) },
 			{ id: 'forever', name: 'And on, and on', how: 'Take a world to its second round on the widest board.', xp: 80, at: '/worlds', mail: true, far: (f) => [Math.max(0, f.round), 2] },
 			{ id: 'solve', name: 'The finder', how: 'Find a bigger board for a world and hand it in.', xp: 40, at: '/worlds', far: did('solve') }
@@ -165,7 +172,7 @@ export const LEVELS: Level[] = [
 ];
 export const levelOf = (xp: number) => LEVELS.findLastIndex((l) => xp >= l.from);
 
-export const offered = (q: Quest, f: Facts) => !q.mail || f.mail;
+export const offered = (q: Quest, f: Facts) => (!q.mail || f.mail) && (!q.planets || f.planets);
 export const isDone = (q: Quest, f: Facts) => {
 	const [now, all] = q.far(f);
 	return now >= all;

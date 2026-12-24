@@ -22,6 +22,8 @@ signal touched(at: Vector2)
 var doors: Doors
 var seen := {}
 var trip := {}
+## Which planet is shown.
+var planet := 0
 ## The middle of what is shown, in squares.
 var middle := Vector2(SIDE / 2.0, SIDE / 2.0)
 var zoom := SIDE
@@ -215,8 +217,9 @@ func _fetch(all: Dictionary, key: String, load_it: Callable) -> void:
 
 func piece(x: int, y: int, step_: int) -> Variant:
 	var sea := tide()
-	return _keep(_pieces, "%d,%d,%d,%d" % [sea, step_, x, y], 120, func() -> Variant:
-		var got := await doors.ask("realm/map?x=%d&y=%d&step=%d&tide=%d" % [x, y, step_, sea])
+	var on := planet
+	return _keep(_pieces, "%d,%d,%d,%d,%d" % [planet, sea, step_, x, y], 120, func() -> Variant:
+		var got := await doors.ask("realm/map?planet=%d&x=%d&y=%d&step=%d&tide=%d" % [on, x, y, step_, sea])
 		if got.has("error"):
 			return null
 		var dots := Marshalls.base64_to_raw(got.tiles)
@@ -227,8 +230,9 @@ func piece(x: int, y: int, step_: int) -> Variant:
 
 func home(n: int) -> Variant:
 	var sea := tide()
-	return _keep(_homes, "%d,%d" % [sea, n], 80, func() -> Variant:
-		var got := await doors.ask("realm/land?number=%d&tide=%d" % [n, sea])
+	var on := planet
+	return _keep(_homes, "%d,%d,%d" % [planet, sea, n], 80, func() -> Variant:
+		var got := await doors.ask("realm/land?planet=%d&number=%d&tide=%d" % [on, n, sea])
 		return null if got.has("error") else got)
 
 
@@ -361,7 +365,7 @@ func _plant() -> void:
 	var one := _one()
 	var corner := middle - size / 2 / one
 	var sees := Rect2i(Vector2i(corner.floor()), Vector2i((size / one).ceil()) + Vector2i.ONE)
-	var known := "%d %d" % [tide(), _pieces.values().filter(func(p: Variant) -> bool: return p != null).size()]
+	var known := "%d %d %d" % [planet, tide(), _pieces.values().filter(func(p: Variant) -> bool: return p != null).size()]
 	if not _planted.encloses(sees) or known != _planted_as or not is_equal_approx(one, _plant_size):
 		_planted = sees.grow(12)
 		_planted_as = known
@@ -376,7 +380,7 @@ func _grow() -> void:
 	var one := Vector2(_plant_size, _plant_size)
 	for y in range(here.position.y, here.end.y):
 		for x in range(here.position.x, here.end.x):
-			var p: Variant = _pieces.get("%d,1,%d,%d" % [tide(), x / LAND * LAND, y / LAND * LAND])
+			var p: Variant = _pieces.get("%d,%d,1,%d,%d" % [planet, tide(), x / LAND * LAND, y / LAND * LAND])
 			if not p:
 				continue
 			var luck := ((((x + 7) * 0x9E3779B1) ^ ((y + 13) * 0x85EBCA77)) & 0xFFFFFFFF) >> 8

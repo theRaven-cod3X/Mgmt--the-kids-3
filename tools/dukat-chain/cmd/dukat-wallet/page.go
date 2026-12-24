@@ -208,20 +208,7 @@ func pageHandler(node string, files, shell fs.FS) http.Handler {
 		if err != nil {
 			return nil, err
 		}
-		if ask.Planet {
-			q, err := c.planetQuestion(r.Context(), who, ask.World)
-			if err != nil {
-				return nil, err
-			}
-			looking.begin(q, &search{chain: q.Chain, world: q.World, solver: q.Solver, planet: true})
-			return object{}, nil
-		}
-		p, err := c.puzzle(r.Context(), who, ask.World)
-		if err != nil {
-			return nil, err
-		}
-		looking.start(p)
-		return object{}, nil
+		return object{}, looking.seek(r.Context(), c, who, ask.World, ask.Planet)
 	})
 	answer("GET /api/realm", func(r *http.Request, c *chain) (any, error) {
 		who, err := whose(r)

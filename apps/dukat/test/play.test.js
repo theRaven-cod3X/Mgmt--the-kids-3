@@ -18,7 +18,7 @@ import { farApart, shares } from '../src/lib/land.ts';
 import { continents } from '../src/lib/planet-map.js';
 import { covered, PATTERNS, turned } from '../src/lib/patterns.ts';
 
-const nobody = { wallet: false, coins: false, staked: false, member: false, voted: false, answered: false, proposed: false, worlds: 0, side: 0, round: 0, mail: false, carried: 0, wins: 0, node: false, signs: false, height: 0, clean: false, company: 0, hearts: 0, kinds: 0, stars: 0, allStars: PUZZLES.length * 3, counts: {} };
+const nobody = { wallet: false, coins: false, staked: false, member: false, voted: false, answered: false, proposed: false, worlds: 0, side: 0, round: 0, mail: false, planets: false, opened: 0, carried: 0, wins: 0, node: false, signs: false, height: 0, clean: false, company: 0, hearts: 0, kinds: 0, stars: 0, allStars: PUZZLES.length * 3, counts: {} };
 const all = Object.fromEntries(QUESTS.map((q) => [q.id, 1]));
 
 /** Runs a board as src/lib/life.svelte.ts does, until it repeats or the puzzle's time is over. */
@@ -131,8 +131,8 @@ test('the creatures come round again in as many steps as their film has', () => 
 
 test('an older chain is not asked for what it cannot do', () => {
 	const newer = QUESTS.filter((q) => !offered(q, nobody)).map((q) => q.id);
-	assert.deepEqual(newer, ['widest', 'forever', 'carried', 'earned', 'round']);
-	assert.ok(QUESTS.every((q) => offered(q, { ...nobody, mail: true })));
+	assert.deepEqual(newer, ['opened', 'widest', 'forever', 'carried', 'earned', 'round']);
+	assert.ok(QUESTS.every((q) => offered(q, { ...nobody, mail: true, planets: true })));
 });
 
 test('hearts say what a validator needs', () => {

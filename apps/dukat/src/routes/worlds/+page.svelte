@@ -2,7 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { wallet, whyNot } from '#lib/api.ts';
+	import { wallet, whyNot, worldDrawn, worldOpen } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import { paint, WIDER } from '#lib/board.ts';
 	import { play as player } from '#lib/play.svelte.ts';
@@ -19,21 +19,22 @@
 	import Watch from '#lib/ui/Watch.svelte';
 
 	type View = 'mine' | 'growing' | 'payments';
-	const VIEWS: { is: View; name: string }[] = [{ is: 'mine', name: 'Your worlds' }, { is: 'growing', name: 'Looking for a board' }, { is: 'payments', name: 'Payments' }];
+	const VIEWS: { is: View; name: string }[] = [{ is: 'mine', name: 'Your worlds' }, { is: 'growing', name: 'Others want to grow' }, { is: 'payments', name: 'Payments' }];
 	const view = $derived(VIEWS.find((v) => v.is === page.url.searchParams.get('view'))?.is ?? 'mine');
 
 	let game = $state<Game | null>(null);
-	let wrong = $state('');
+	let wrong = $state(''); // of the last thing somebody pressed
+	let unread = $state(''); // the chain does not answer
 	const me = $derived(app.me?.address);
 
 	async function look() {
 		const who = me;
 		try {
 			const next = await wallet<Game>('game', { address: who ?? '' });
-			if (who === me) [game, wrong] = [next, ''];
+			if (who === me) [game, unread] = [next, ''];
 			if (who && who === me) player.game = next;
 		} catch (e) {
-			wrong = whyNot(e);
+			unread = whyNot(e);
 		}
 	}
 	// With every new block, and every second while this computer looks for a board.
@@ -51,7 +52,7 @@
 
 	const worlds = $derived((game?.worlds ?? []).toSorted((a, b) => Number(a.settled) - Number(b.settled) || b.generations - a.generations || (a.id < b.id ? -1 : 1)));
 	const own = $derived(worlds.filter((w) => w.owner === me));
-	const others = $derived(worlds.filter((w) => w.owner !== me && (w.asked || w.stake)));
+	const others = $derived(worlds.filter((w) => w.owner !== me && (w.asked || w.stake || w.sought)));
 	const matches = $derived(worlds.filter((w) => w.match?.player === me && w.match?.winner));
 	const won = (who: string) => matches.filter((w) => w.match?.winner === who).length;
 	const time = (s: number) => (s < 1 ? 'less than a second' : s < 90 ? plural(s, 'second', 'seconds') : plural(Math.round(s / 60), 'minute', 'minutes'));
@@ -71,6 +72,7 @@
 		e.preventDefault();
 		if (drawn < 3) return void (wrong = 'Draw at least three squares.');
 		const landed = await app.sign({ do: 'play', small: small.join(''), big: big.join(''), color, guess }, 'Your drawing is on the chain', () => 'Pip draws in the next block.');
+		wrong = '';
 		if (!landed?.world) return;
 		playing = false;
 		[small, big] = empty();
@@ -93,6 +95,7 @@
 		await look();
 	}
 	async function watch(id: string) {
+		wrong = '';
 		try {
 			film = await wallet<Film>('film', { world: id });
 		} catch (e) {
@@ -101,13 +104,13 @@
 	}
 
 	// ---------- growing ----------
-	type Form = 'grow' | 'join' | 'give' | 'bring' | 'auto';
+	type Form = 'grow' | 'join' | 'give' | 'bring' | 'auto' | 'planet';
 	let form = $state<{ is: Form; world?: World } | null>(null);
 	let amount = $state('');
 	let to = $state('');
 	function open(is: Form, world?: World) {
 		amount = is === 'join' ? number(game?.minStake) : is === 'auto' ? wanting(world) : '';
-		to = '';
+		to = name = '';
 		saved = null;
 		form = { is, world };
 	}
@@ -119,9 +122,10 @@
 		return more > 0 ? String(Math.ceil(more * 1e4) / 1e4) : '0';
 	};
 	const HOLDS: Record<string, string> = { alive: 'It still has room.', growing: 'It is growing now.', waiting: 'The waiting fees do not cover the cost yet.', deposit: 'The deposit is too small. Add to it.' };
-	async function search(world: string) {
+	async function search(world: string, planet = false) {
+		wrong = '';
 		try {
-			await wallet('search', { address: me, world });
+			await wallet('search', { address: me, world, planet });
 			await look();
 		} catch (e) {
 			wrong = whyNot(e);
@@ -129,10 +133,28 @@
 	}
 	const act = (intent: Parameters<typeof app.sign>[0], title: string, done?: Parameters<typeof app.sign>[2]) => async () => {
 		form = null;
+		wrong = '';
 		if (await app.sign(intent, title, done)) await look();
 	};
 	const solve = (w: World, nonce: number) =>
 		act({ do: 'solve_world', world: w.id, nonce }, 'Handed in', (l) => (l.accepted ? `The world has grown, and you were paid ${nice(l.paid)} DUKT.` : 'That was no answer: the board settled too early. A part of your stake was burned.'));
+
+	// ---------- its planet in the big world ----------
+	let name = $state('');
+	const find = (w: World, nonce: number) =>
+		act({ do: 'find_planet', world: w.id, nonce }, 'A new planet', (l) => `It is planet ${count(l.planet ?? 0)} in the big world. You were paid ${nice(l.paid)} DUKT.`);
+	let opening = $state(false);
+	async function visit(planet: number) {
+		wrong = '';
+		opening = true;
+		try {
+			await worldOpen(await worldDrawn(), planet);
+		} catch (e) {
+			wrong = whyNot(e);
+		} finally {
+			opening = false;
+		}
+	}
 
 	// ---------- a world from the website's game ----------
 	let saved = $state<{ text: string; words: string; side: number; end: string } | null>(null);
@@ -176,9 +198,17 @@
 		</div>
 	</div>
 {/snippet}
+<!-- What this computer does for a world that wants a bigger board or its planet. -->
+{#snippet looking(w: World, planet: boolean)}
+	{const s = $derived(game?.search?.world === w.id && game.search.address === me && Boolean(game.search.planet) === planet ? game.search : null)}
+	<div class="search">
+		{#if !s}<p>{planet ? 'Your computer can look for the planet. It often takes less than a minute.' : 'You are in. Your computer can look for the board now.'}</p><div class="acts"><button class="go" onclick={() => search(w.id, planet)}>Start looking</button></div>
+		{:else if s.found}<p>Found after {plural(s.tries, 'try', 'tries')} in {time(s.seconds)}.</p><div class="acts"><button class="go" onclick={planet ? find(w, s.nonce) : solve(w, s.nonce)}>Hand it in</button></div>
+		{:else}<p>Looking. {plural(s.tries, 'try', 'tries')} in {time(s.seconds)}.</p><p class="quiet small">It goes on while this app is open.</p><div class="acts"><button class="cancel" onclick={() => wallet('search_end').then(look)}>Stop</button></div>{/if}
+	</div>
+{/snippet}
 {#snippet card(w: World)}
 	{const mine = $derived(w.owner === me)}
-	{const s = $derived(game?.search?.world === w.id && game.search.address === me ? game.search : null)}
 	<li class="block world">
 		<Picture world={w} />
 		<div>
@@ -194,19 +224,22 @@
 				{/if}
 				{#if mine && w.carries}{@render carries(w, w.carries)}{/if}
 				{#if w.stake}<p class="quiet">Your stake: {nice(w.stake)} DUKT</p>{/if}
-				{#if w.asked && w.stake && me}
-					<div class="search">
-						{#if !s}<p>You are in. Your computer can look for the board now.</p><div class="acts"><button class="go" onclick={() => search(w.id)}>Start looking</button></div>
-						{:else if s.found}<p>Found after {plural(s.tries, 'try', 'tries')} in {time(s.seconds)}.</p><div class="acts"><button class="go" onclick={solve(w, s.nonce)}>Hand it in</button></div>
-						{:else}<p>Looking. {plural(s.tries, 'try', 'tries')} in {time(s.seconds)}.</p><p class="quiet small">It goes on while this app is open.</p><div class="acts"><button class="cancel" onclick={() => wallet('search_end').then(look)}>Stop</button></div>{/if}
-					</div>
+				{#if w.asked && w.stake && me}{@render looking(w, false)}{/if}
+				{#if w.sought}
+					<p>Wants its planet “{w.sought.name}”, with at least six big continents.</p>
+					<p class="quiet">{w.sought.mine ? 'You set' : 'Pays'} {nice(w.sought.fee)} DUKT{w.sought.mine ? ' aside' : ''}</p>
+					{#if me}{@render looking(w, true)}{/if}
 				{/if}
+				{#if w.planet}<p>Its planet in the big world: <b>{w.planet.name}</b></p>{/if}
 				<div class="acts">
-					{#if mine && w.next}<button class="go" onclick={() => open('grow', w)}>{w.next.round > 1 ? `Ask for round ${count(w.next.round)}` : 'Ask for a bigger board'}</button>{/if}
+					{#if w.planet}{const id = $derived(w.planet.id)}<button class="go" disabled={opening} onclick={() => visit(id)}>{opening ? 'Opening…' : 'Go to its planet'}</button>{/if}
+					{#if mine && w.opens}<button class="go" onclick={() => open('planet', w)}>Open its planet</button>{/if}
+					{#if mine && w.next}<button class={w.opens ? '' : 'go'} onclick={() => open('grow', w)}>{w.next.round > 1 ? `Ask for round ${count(w.next.round)}` : 'Ask for a bigger board'}</button>{/if}
 					{#if me && w.asked && !w.stake}<button class={mine ? '' : 'go'} onclick={() => open('join', w)}>Join with a stake</button>{/if}
 					<button onclick={() => watch(w.id)}>{w.side > 32 ? 'Watch it grow' : w.match ? 'Watch the match' : 'Watch it live'}</button>
 					{#if w.stake}<button onclick={act({ do: 'leave_world', world: w.id }, 'Your stake is back')}>Take your stake back</button>{/if}
 					{#if mine && w.asked}<button onclick={act({ do: 'close_world', world: w.id }, 'Closed. The fee is back')}>Close the request</button>{/if}
+					{#if w.sought?.mine}<button onclick={act({ do: 'drop_planet', world: w.id }, 'Stopped. The fee is back')}>Stop looking for its planet</button>{/if}
 					{#if mine && !w.asked}<button onclick={() => open('give', w)}>Give it away</button>{/if}
 					<button onclick={() => goto(resolve('/land') + '?seed=' + w.id)}>Make a land from it</button>
 					<Copy text={w.id} label="Copy its ID" />
@@ -221,8 +254,8 @@
 	{#if me && game}<div class="acts"><button class="raised" onclick={() => open('bring')}>Bring a finished world</button><button class="go" onclick={() => (playing = !playing)}>{playing ? 'Close the drawing' : 'Play Pip'}</button></div>{/if}
 	<p>You draw, you say whether life goes on, and Pip answers in the next block. The world is then yours, and other computers can make it grow.</p>
 </div>
-{#if !app.look || !game}{#if app.look && !wrong}<p class="quiet">Looking…</p>{:else if wrong && app.look}<p class="wrong" role="alert">{wrong}</p>{:else}<NoChain />{/if}{:else}
-	{#if wrong}<p class="wrong" role="alert" style="margin-bottom:14px">{wrong}</p>{/if}
+{#if !app.look || !game}{#if app.look && !unread}<p class="quiet">Looking…</p>{:else if unread && app.look}<p class="wrong" role="alert">{unread}</p>{:else}<NoChain />{/if}{:else}
+	{#if wrong || unread}<p class="wrong" role="alert" style="margin-bottom:14px">{wrong || unread}</p>{/if}
 	{#if playing}
 		<form class="block" onsubmit={play} style="display:grid;gap:18px;margin-bottom:24px;--mine:var(--c{color})">
 			<p class="quiet">Pip gets no more squares than you, and he sees yours only after you have sent them.</p>
@@ -249,8 +282,8 @@
 	{:else}<p class="quiet">You need a wallet first.</p>{/if}
 	{:else}
 		<h2>Worlds that want to grow</h2>
-		<p class="quiet">A bigger board has to develop for {game.times} times as many generations as the world has lived. {game.mail ? `From ${square(512)} on, a world keeps its width and lives on, round after round. ` : ''}Whoever finds one is paid the owner’s fee.</p>
-		<ul class="list" style="margin-top:12px">{#each others as w (w.id)}{@render card(w)}{:else}<li class="block quiet">Nobody else asks for a bigger board now.</li>{/each}</ul>
+		<p class="quiet">A bigger board has to develop for {game.times} times as many generations as the world has lived. {game.mail ? `From ${square(512)} on, a world keeps its width and lives on, round after round. ` : ''}Whoever finds one is paid the owner’s fee.{game.planetFee ? ' So is whoever finds the planet of a finished game, and that needs no stake.' : ''}</p>
+		<ul class="list" style="margin-top:12px">{#each others as w (w.id)}{@render card(w)}{:else}<li class="block quiet">Nobody else asks for a bigger board or a planet now.</li>{/each}</ul>
 	{/if}
 {/if}
 
@@ -263,6 +296,13 @@
 	<Form title={(w.next?.round ?? 0) > 1 ? `Ask for round ${count(w.next?.round ?? 0)}` : 'Ask for a bigger board'} go="Go on" act={act({ do: 'open_world', world: w.id, maxFee: w.next?.maxFee }, 'Your world wants to grow')} onclose={() => (form = null)}>
 		<p>{form.world.next.round > 1 ? `The board stays ${square(form.world.next.side)}. New squares join a quarter of it, and life has to develop for ${count(form.world.next.target)} more generations. The more rounds, the longer the search and the higher the fee.` : form.world.next.round ? `The new board is ${square(form.world.next.side)}, the widest there is. Life on it has to develop for ${count(form.world.next.target)} generations.` : `The new board is ${square(form.world.next.side)}. Life on it has to develop for ${count(form.world.next.target)} generations, ${game.times} times as many as now.`} You set {nice(form.world.next.fee)} DUKT aside.</p>
 		<p class="quiet">The fee waits on the chain and goes to whoever finds the board. You can close the request and take the fee back until then.</p>
+	</Form>
+{:else if form?.is === 'planet' && form.world && game}
+	{const w = $derived(form.world)}
+	<Form title="Open its planet" go="Go on" act={async () => act({ do: 'ask_planet', world: w.id, name }, 'Your planet is wanted')()} onclose={() => (form = null)}>
+		<p>This world opens a planet of {square(16384)} in the big world, with continents and oceans. Its board becomes the first land there, and that land is yours.</p>
+		<p class="quiet">You set {nice(game.planetFee)} DUKT aside for whoever finds the planet, and can take it back until then. The NFT of the first land costs {nice(game.landFee)} DUKT, and the network’s fee comes on top. A world opens one planet, once, and lives on as before.</p>
+		<label>The planet’s name<small>2 to 24 letters. Everyone sees it, and it stays for good</small><input bind:value={name} required minlength="2" maxlength="24" autocomplete="off" /></label>
 	</Form>
 {:else if form?.is === 'auto' && form.world?.carries}
 	{const w = $derived(form.world)}

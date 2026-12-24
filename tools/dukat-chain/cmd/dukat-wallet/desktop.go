@@ -91,6 +91,7 @@ type ask struct {
 	Draft      uint64   `json:"draft"`
 	World      string   `json:"world"`
 	Round      int      `json:"round"`
+	Planet     bool     `json:"planet"` // search: for this game's planet, not for a bigger board
 }
 
 func serveDesktop(ctx context.Context, dir, node string, in io.Reader, out io.Writer) error {
@@ -198,12 +199,7 @@ func (d *desk) answer(ctx context.Context, do string, a ask) (any, error) {
 	case "film":
 		return c.film(ctx, a.World, a.Round)
 	case "search":
-		p, err := c.puzzle(ctx, who, a.World)
-		if err != nil {
-			return nil, err
-		}
-		d.looking.start(p)
-		return object{}, nil
+		return object{}, d.looking.seek(ctx, c, who, a.World, a.Planet)
 	case "prepare":
 		return d.prepare(ctx, c, a.Wallet, a.Intent)
 	case "send":

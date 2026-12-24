@@ -106,6 +106,8 @@ class Play {
 			side: Math.max(0, ...own.map((w) => w.side)),
 			round: Math.max(0, ...own.map((w) => (w.revision ?? 0) - WIDER + 1)),
 			mail: Boolean(this.game?.mail),
+			planets: Boolean(this.game?.planetFee),
+			opened: own.filter((w) => w.planet).length,
 			carried: own.reduce((n, w) => n + (w.carries?.carried ?? 0), 0),
 			wins: this.game?.worlds.filter((w) => w.match?.player === me?.address && w.match?.winner === 'player').length ?? 0,
 			node: Boolean(node?.running && node.answers),

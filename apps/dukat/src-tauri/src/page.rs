@@ -43,7 +43,7 @@ impl Page {
     }
 
     /// Opens the big world in the person's own browser: the page, or the one drawn with Godot.
-    pub async fn world(&self, drawn: bool) -> Result<(), String> {
+    pub async fn world(&self, drawn: bool, planet: u32) -> Result<(), String> {
         let mut child = self.child.lock().await;
         let mut heard = ask(AT).await;
         if heard == Heard::Nothing {
@@ -68,7 +68,7 @@ impl Page {
             Heard::World if drawn && !there(&format!("{AT}/shell/")).await => {
                 Err("the wallet’s page was already open without this game. End it and try again".into())
             }
-            Heard::World => browse(&format!("{AT}/{}", if drawn { "shell/" } else { "realm.html" })),
+            Heard::World => browse(&format!("{AT}/{}#planet={planet}", if drawn { "shell/" } else { "realm.html" })),
             Heard::Not(why) => Err(why),
             Heard::Nothing => Err("the game’s page does not answer".into()),
             Heard::Other => Err("another program, or an older wallet page, answers at 127.0.0.1:8119. End it and try again".into()),
@@ -76,9 +76,9 @@ impl Page {
     }
 }
 
-/// Straight to this computer, whatever proxy the desktop has set.
+/// Straight to this computer, whatever proxy the desktop has set. The first answer about the world can take ten seconds.
 fn agent() -> ureq::Agent {
-    ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(5))).http_status_as_error(false).proxy(None).build().into()
+    ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(30))).http_status_as_error(false).proxy(None).build().into()
 }
 
 async fn there(url: &str) -> bool {

@@ -108,8 +108,18 @@ func say(words: String) -> void:
 
 
 ## Everything that is not drawn here is on the page version.
-func rooms() -> void:
+func rooms(planet: int) -> void:
 	if _page:
-		_page.rooms()
+		_page.rooms(planet)
 	else:
-		OS.shell_open(base + "/realm.html")
+		OS.shell_open(base + "/realm.html#planet=%d" % planet)
+
+
+## The planet that the page's address names. 0 is the first.
+func planet() -> int:
+	return int(_page.planet()) if _page else 0
+
+
+func visit(planet_: int) -> void:
+	if _page:
+		_page.visit(planet_)

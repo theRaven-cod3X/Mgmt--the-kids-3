@@ -21,7 +21,7 @@ export const nodeBackups = () => call<Backup[]>('node_backups');
 export const nodeBlocks = (after: number) => call<Block[]>('node_blocks', { after });
 export const nodeMade = (after: number) => call<Made>('node_made', { after });
 /** Opens the big world in the person's own browser. */
-export const worldOpen = (drawn: boolean) => call<void>('world_open', { drawn });
+export const worldOpen = (drawn: boolean, planet = 0) => call<void>('world_open', { drawn, planet });
 /** Whether this package brings the world drawn with Godot. */
 export const worldDrawn = () => call<boolean>('world_drawn');
 export const addresses = () => call<string[]>('addresses');

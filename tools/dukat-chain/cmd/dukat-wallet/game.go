@@ -753,6 +753,24 @@ func (m *miner) start(p mining.Puzzle) {
 	m.begin(p, &search{chain: p.Chain, world: p.World, solver: p.Solver, target: p.Target})
 }
 
+// seek begins the search for a world's bigger board, or for its planet.
+func (m *miner) seek(ctx context.Context, c *chain, who sdk.AccAddress, world string, planet bool) error {
+	if planet {
+		q, err := c.planetQuestion(ctx, who, world)
+		if err != nil {
+			return err
+		}
+		m.begin(q, &search{chain: q.Chain, world: q.World, solver: q.Solver, planet: true})
+		return nil
+	}
+	p, err := c.puzzle(ctx, who, world)
+	if err != nil {
+		return err
+	}
+	m.start(p)
+	return nil
+}
+
 // question is something that has an answer among all numbers: a bigger board or a planet.
 type question interface {
 	Search(ctx context.Context, processors int, tries *atomic.Uint64) (uint64, error)
