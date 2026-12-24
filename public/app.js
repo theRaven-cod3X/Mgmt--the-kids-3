@@ -1319,6 +1319,8 @@ let practiceAllowed = false; // valid only while this practice page stays open
 let yearTold = false; // a guest's adult answer before the leaderboard or the gallery. Home forgets it, as it forgets the last player
 let introduceNext = ''; // the section whose first-visit card waits behind that question
 let askingAge = false; // the practice page is showing its one age question before the board
+/** @type {'games' | 'friends' | 'known' | 'data'} */
+let hubPart = 'games'; // the open part of the player's own page
 let practiceAt = ''; // a section of the practice page to open at (after the age question)
 /** @type {PracticeRound | null} Retain the drawing during presentation changes on the same page. */
 let practiceRound = null;
@@ -2031,6 +2033,7 @@ function yearFirst(route) {
 }
 
 function leavePlayer() {
+  hubPart = 'games';
   juryVisit = null;
   if (store.current()) { settleRun(); resetGame(); }
   store.signOut();
@@ -2333,7 +2336,7 @@ const pages = {
       ]));
     }
     const { page, dispose } = practicePage({ calm, tip: (key) => t(handbookText(key)), tryArea, create: () => go('new'), choose: choosePlayer,
-      hasPlayers: store.list().length > 0, larger: store.slow() });
+      hasPlayers: store.list().length > 0, larger: store.slow(), screen: 'try' });
     disposePage = () => { stopBoard(); dispose(); };
     page.append(freeQuestions().shelf);
     const at = practiceAt;
@@ -3152,6 +3155,66 @@ const pages = {
       const count = stationsLink.querySelector('bdi');
       if (count && stationsLink.isConnected && me === store.current()) count.textContent = stickers() + ' / ' + STATIONS.length;
     });
+    const mineCard = el('section', { class: 'player-card tw:grid tw:gap-3' }, [
+      el('h2', { text: t('My own games') }),
+      versusPip.games ? el('p', { text: t('Wins against {ai}: {w} of {n} games.', { ai: PIP_NAME, w: versusPip.wins, n: versusPip.games }) }) : null,
+      el('p', { text: t('Wins against {ai}: {w} of {n} games.', { ai: AI_NAME, w: mine.wins, n: mine.games }) + ' ' + t('On the board you appear as {handle}.', { handle: boardName(me) }) }),
+      el('p', { class: 'alignment align-' + alignment(mine.wins, mine.games) }, [faceEl(moodOf(mine.wins, mine.games), (n) => t('Mood: {m}', { m: t(n) })), ' ' + t('Your alignment against {ai}: {a}.', { ai: AI_NAME, a: { good: t('good'), neutral: t('neutral'), evil: t('evil') }[alignment(mine.wins, mine.games)] }) + ' ' + t('Beep is the opposite of you: {ai} is {b}.', { ai: AI_NAME, b: { good: t('evil'), neutral: t('neutral'), evil: t('good') }[alignment(mine.wins, mine.games)] })]),
+      el('div', { class: 'saved' }, [
+        el('button', { type:'button', class:'gallery-add', onclick:newGame }, [
+          el('span', { 'aria-hidden':'true', text:'+' }), t('New game'),
+        ]),
+        ...me.games.slice(0, 12).map((g) => {
+          // The world's own facts: how it ended, how long it ran and the day it was made.
+          const facts = [t('Game') + ' ' + g.id, g.versus && !g.foe ? t('A human') : outcomeLabel(g), t('Generations') + ' ' + g.generations, dayMade(g.at)].filter(Boolean).join(' · ');
+          const picture = mosaicCanvas(g.levels, g.right, facts);
+          picture.dataset.tip = facts;
+          return picture;
+        }),
+      ]),
+      el('nav', { class: 'profile-progress', 'aria-label': t('Passport') }, [
+        progress('#leaderboard', '🏆', t('Passport'), stamps, SCORE_GAMES.length),
+        stationsLink,
+      ]),
+      el('div', { class: 'profile-controls tw:grid tw:grid-cols-2 tw:gap-2' }, [
+        link(t('Community board'), '#leaderboard'), link(t('Share the game'), '#invite'),
+      ]),
+      juryEntry(me, 'players'),
+    ]);
+    const friendsCard = el('section', { class: 'player-card tw:grid tw:gap-3' }, [
+      el('h2', { text: t('Friends') }),
+      friendsPanel(me, choosePlayer, () => { keepOpen = 'google'; }),
+    ]);
+    const knownCard = el('section', { class: 'player-card tw:grid tw:gap-3' }, [
+      el('h2', { text: t('How you are remembered') }),
+      el('div', { class: 'profile-controls tw:grid tw:grid-cols-2 tw:gap-2' }, [
+        link(t('Nickname and colour'), '#you'), link(me.pin ? t('Change PIN') : t('Choose your PIN'), '#pin'),
+      ]),
+      kindPicker(kindsOf(me), (picks) => { me.profileTypes = picks; me.profileType = picks[0] || null; store.save(); }, { allowCrypto: isAdult(me) }),
+      el('a', { class: 'profile-help tw:flex tw:items-center', href: '#profiles', text: t('Three ways to be remembered') }),
+      el('p', { class: 'soft' }, me.value ? [t('What matters to you most?') + ' ' + valueLabel(me.value) + '. ', el('a', { href: '#matters', text: t('Change my answer') })] : [el('a', { href: '#matters', text: t('What matters to you most?') })]),
+    ]);
+    const dataCard = el('section', { class: 'player-card tw:grid tw:gap-3' }, [
+      el('h2', { text: t('My data') }),
+      el('label', { class: 'check' }, [shareBox, el('span', { text: t('Allow sharing') + ' · ' + t('Review each result before sharing it.') })]),
+      link(me.wallet ? t('Wallet') + ': ' + shortAddress(me.wallet) : t('Connect a wallet'), '#wallet'),
+      removeSharedDetails(me),
+      el('div', { class: 'player-erase tw:grid tw:gap-2' }, [
+        ...(me.signedInWith === 'firebase' ? [el('p', { class: 'soft', text: t('Firebase keeps the email address you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.') })] : []),
+        button(t('Erase this player and their games'), erase, 'clay'), status,
+      ]),
+    ]);
+    // Four short screens instead of one long page. The one last looked at stays open while the player is unlocked.
+    /** @type {[typeof hubPart, string, HTMLElement][]} */
+    const parts = [
+      ['games', t('My own games'), el('div', { class: 'tw:grid tw:min-w-0 tw:gap-4 tw:lg:grid-cols-2 tw:items-start' }, [mineCard, el('div', { class: 'tw:grid tw:min-w-0 tw:gap-4' }, [sharedWorlds(me), privateProfiles(me)])])],
+      ['friends', t('Friends'), friendsCard],
+      ['known', t('How you are remembered'), knownCard],
+      ['data', t('My data'), dataCard],
+    ];
+    const tabs = parts.map(([id, name]) => el('button', { type: 'button', onclick: () => { hubPart = id; openPart(); }, text: name }));
+    const openPart = () => parts.forEach(([id, , body], i) => { body.hidden = id !== hubPart; tabs[i].setAttribute('aria-pressed', String(id === hubPart)); });
+    openPart();
     return el('div', { class: 'player-hub tw:grid tw:gap-4 tw:min-w-0' }, [
       el('header', { class: 'tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3' }, [
         el('div', { class: 'tw:flex tw:min-w-0 tw:gap-3 tw:items-center' }, [
@@ -3163,64 +3226,9 @@ const pages = {
           button(t('Switch player'), choosePlayer), link(t('New player'), '#new', 'primary'),
         ]),
       ]),
+      el('div', { class: 'view-row', role: 'group', 'aria-label': t('Your player') }, tabs),
+      ...parts.map((part) => part[2]),
       profilePaths(me),
-      el('div', { class: 'tw:grid tw:lg:grid-cols-2 tw:gap-4 tw:items-start' }, [
-        el('div', { class: 'tw:grid tw:min-w-0 tw:gap-4' }, [
-          el('section', { class: 'player-card tw:grid tw:gap-3' }, [
-            el('h2', { text: t('My own games') }),
-            versusPip.games ? el('p', { text: t('Wins against {ai}: {w} of {n} games.', { ai: PIP_NAME, w: versusPip.wins, n: versusPip.games }) }) : null,
-            el('p', { text: t('Wins against {ai}: {w} of {n} games.', { ai: AI_NAME, w: mine.wins, n: mine.games }) + ' ' + t('On the board you appear as {handle}.', { handle: boardName(me) }) }),
-            el('p', { class: 'alignment align-' + alignment(mine.wins, mine.games) }, [faceEl(moodOf(mine.wins, mine.games), (n) => t('Mood: {m}', { m: t(n) })), ' ' + t('Your alignment against {ai}: {a}.', { ai: AI_NAME, a: { good: t('good'), neutral: t('neutral'), evil: t('evil') }[alignment(mine.wins, mine.games)] }) + ' ' + t('Beep is the opposite of you: {ai} is {b}.', { ai: AI_NAME, b: { good: t('evil'), neutral: t('neutral'), evil: t('good') }[alignment(mine.wins, mine.games)] })]),
-            el('div', { class: 'saved' }, [
-              el('button', { type:'button', class:'gallery-add', onclick:newGame }, [
-                el('span', { 'aria-hidden':'true', text:'+' }), t('New game'),
-              ]),
-              ...me.games.slice(0, 12).map((g) => {
-                // The world's own facts: how it ended, how long it ran and the day it was made.
-                const facts = [t('Game') + ' ' + g.id, g.versus && !g.foe ? t('A human') : outcomeLabel(g), t('Generations') + ' ' + g.generations, dayMade(g.at)].filter(Boolean).join(' · ');
-                const picture = mosaicCanvas(g.levels, g.right, facts);
-                picture.dataset.tip = facts;
-                return picture;
-              }),
-            ]),
-            el('nav', { class: 'profile-progress', 'aria-label': t('Passport') }, [
-              progress('#leaderboard', '🏆', t('Passport'), stamps, SCORE_GAMES.length),
-              stationsLink,
-            ]),
-            el('div', { class: 'profile-controls tw:grid tw:grid-cols-2 tw:gap-2' }, [
-              link(t('Community board'), '#leaderboard'), link(t('Share the game'), '#invite'),
-            ]),
-            juryEntry(me, 'players'),
-          ]),
-          sharedWorlds(me),
-          el('section', { class: 'player-card tw:grid tw:gap-3' }, [
-            el('h2', { text: t('Friends') }),
-            friendsPanel(me, choosePlayer, () => { keepOpen = 'google'; }),
-          ]),
-          privateProfiles(me),
-        ]),
-        el('div', { class: 'tw:grid tw:min-w-0 tw:gap-4' }, [
-          el('section', { class: 'player-card tw:grid tw:gap-3' }, [
-            el('h2', { text: t('How you are remembered') }),
-            el('div', { class: 'profile-controls tw:grid tw:grid-cols-2 tw:gap-2' }, [
-              link(t('Nickname and colour'), '#you'), link(me.pin ? t('Change PIN') : t('Choose your PIN'), '#pin'),
-            ]),
-            kindPicker(kindsOf(me), (picks) => { me.profileTypes = picks; me.profileType = picks[0] || null; store.save(); }, { allowCrypto: isAdult(me) }),
-            el('a', { class: 'profile-help tw:flex tw:items-center', href: '#profiles', text: t('Three ways to be remembered') }),
-            el('p', { class: 'soft' }, me.value ? [t('What matters to you most?') + ' ' + valueLabel(me.value) + '. ', el('a', { href: '#matters', text: t('Change my answer') })] : [el('a', { href: '#matters', text: t('What matters to you most?') })]),
-          ]),
-          el('section', { class: 'player-card tw:grid tw:gap-3' }, [
-            el('h2', { text: t('My data') }),
-            el('label', { class: 'check' }, [shareBox, el('span', { text: t('Allow sharing') + ' · ' + t('Review each result before sharing it.') })]),
-            link(me.wallet ? t('Wallet') + ': ' + shortAddress(me.wallet) : t('Connect a wallet'), '#wallet'),
-            removeSharedDetails(me),
-            el('div', { class: 'player-erase tw:grid tw:gap-2' }, [
-              ...(me.signedInWith === 'firebase' ? [el('p', { class: 'soft', text: t('Firebase keeps the email address you use to sign in. Delete your game account first, then delete the sign-in separately in Firebase.') })] : []),
-              button(t('Erase this player and their games'), erase, 'clay'), status,
-            ]),
-          ]),
-        ]),
-      ]),
     ]);
   },
 

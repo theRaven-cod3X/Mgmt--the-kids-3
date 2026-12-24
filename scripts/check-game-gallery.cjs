@@ -227,6 +227,7 @@ async function check(browser, base, width) {
     await unlock(first);
     assert.deepEqual(await friends(), [friend.userId]);
     await visit('players');
+    await view.getByRole('button', { name: 'Friends', exact: true }).click();
     await view.getByRole('button', { name: /Remove friend/ }).click();
     assert.deepEqual(await friends(), []);
 

@@ -1,6 +1,5 @@
-// The practice page: one long page that teaches the game, lets a visitor try it, and shows every game Pip has.
-// Order: the short film, How to play (open), Try it now, Play for real, Scared of AI or aligned?, all of
-// Pip's games (each with its own How to play), then Pip's other places. Nothing on it is kept or sent.
+// Three screens that teach the game: the short film with How to play, the practice board, and the rules of all of
+// Pip's games, each with its own How to play. Nothing on them is kept or sent.
 import { t } from './speak.js';
 import { marsPage } from './views.js';
 import { mountExplainer } from './explainer.js';
@@ -100,8 +99,8 @@ function section(id, kicker, heading, cls = '') {
  *   choose: () => void,
  *   hasPlayers: boolean,
  *   larger: boolean,
- *   screen?: 'film' | 'games',
- * }} o One screen of two (the film and the steps, or the rules of every game); without it, everything on one page.
+ *   screen: 'film' | 'try' | 'games',
+ * }} o One screen of three: the film and the steps, the practice board, or the rules of every game.
  * @returns {{ page: HTMLElement, dispose: () => void }}
  */
 export function practicePage({ calm, tip, tryArea, create, choose, hasPlayers, larger, screen }) {
@@ -120,13 +119,13 @@ export function practicePage({ calm, tip, tryArea, create, choose, hasPlayers, l
   // 1. The film.
   const top = part('header', 'pp-top'), scenery = part('div', 'pl-land');
   scenery.setAttribute('aria-hidden', 'true');
-  top.append(part('p', 'kicker', tryArea ? t('Practice') : t('How to play')),
-    part('h1', '', screen === 'games' ? t('Pip’s games') : t('Learn the Game of Life in one minute')), scenery);
-  if (screen) top.append(screenRow([['learn', t('How to play')], ['rules', t('Pip’s games')]], screen === 'games' ? 'rules' : 'learn'));
+  top.append(part('p', 'kicker', t('How to play')),
+    part('h1', '', screen === 'games' ? t('Pip’s games') : screen === 'try' ? t('Practice') : t('Learn the Game of Life in one minute')), scenery);
+  top.append(screenRow([['learn', t('How to play')], ['practice', t('Practice')], ['rules', t('Pip’s games')]], screen === 'games' ? 'rules' : screen === 'try' ? 'practice' : 'learn'));
   const hero = part('div', 'pp-hero');
   const filmHost = part('div', 'pp-film');
   hero.append(filmHost, part('p', 'pp-chip', t('Nothing is saved.')));
-  const stopFilm = screen === 'games' ? () => {} : mountExplainer(filmHost, { calm, tip });
+  const stopFilm = screen === 'film' ? mountExplainer(filmHost, { calm, tip }) : () => {};
 
   // 2. How to play, open.
   const steps = part('ol', 'pp-steps');
@@ -143,8 +142,8 @@ export function practicePage({ calm, tip, tryArea, create, choose, hasPlayers, l
     part('p', 'pp-note', t('The hints are honest but incomplete: on the big board the two drawings meet, and they can rescue or destroy each other.'))],
   { open: true, cls: 'pp-howto' });
 
-  // 3. Try it now: the small board, or the quick age check before it. The How to play page (#learn) has none.
-  const trying = tryArea ? section('try', t('Practice'), t('Try it now')) : '';
+  // 3. Try it now: the small board, or the quick age check before it.
+  const trying = tryArea ? section('try', '', t('Try it now')) : '';
   if (trying && tryArea) trying.append(tryArea);
 
   // 4. Play for real: a player on this device, against Beep.
@@ -185,8 +184,8 @@ export function practicePage({ calm, tip, tryArea, create, choose, hasPlayers, l
   aligned.append(featured);
 
   // 6. Every game, each with its own How to play.
-  const all = section('games', screen ? '' : t('Pip’s games'), t('All of Pip’s games'), 'pp-all');
-  all.append(part('p', 'pp-lead', screen ? t('Nothing is saved.') : t('Seven small games. Each takes a minute. Nothing is saved.')));
+  const all = section('games', '', t('All of Pip’s games'), 'pp-all');
+  all.append(part('p', 'pp-lead', t('Nothing is saved.')));
   const list = part('div', 'pp-list');
   for (const game of games) {
     const label = part('span', 'pp-number', t('Game {n}', { n: game.n }));
@@ -201,23 +200,9 @@ export function practicePage({ calm, tip, tryArea, create, choose, hasPlayers, l
     list.append(row);
   }
   all.append(list);
-  const places = part('nav', 'pp-places');
-  places.setAttribute('aria-label', t('Pip’s other games'));
-  /** @param {string} href @param {string} text @param {boolean} [away] */
-  const place = (href, text, away = false) => {
-    const a = /** @type {HTMLAnchorElement} */ (part('a', 'btn', text));
-    a.href = href;
-    if (away) a.rel = 'noreferrer';
-    places.append(a);
-  };
-  place('#stations', '🐀 ' + t('Pip’s twelve stations'));
-  place('#games', '🎮 ' + t('Pip’s games'));
-  place(marsPage('family.html', larger), '♥ 2+1 · ' + t('Family'), true);
-  place(marsPage('roadmap.html', larger), '🚀 ' + t('See Pip’s journey'), true);
-  if (!screen) all.append(places); // the menu and the games' own screens list the same places
 
   if (screen === 'film') page.append(top, hero, howTo, real);
   else if (screen === 'games') page.append(top, all, aligned);
-  else page.append(top, hero, howTo, trying, real, aligned, all);
+  else page.append(top, trying, real);
   return { page, dispose: () => { stopFilm(); closeGame(); } };
 }

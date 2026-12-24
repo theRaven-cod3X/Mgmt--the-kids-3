@@ -34,10 +34,11 @@
 .council-note p, .council-runoff p { max-width: 70ch; }
 .council-note > * + *, .council-runoff > * + * { margin-top: .55rem; }
 .charter-list { display: grid; gap: .5rem; }
-.charter-list details { border: 1px solid var(--edge); border-radius: .75rem; padding-inline: 1rem; }
+.charter-list details { padding-inline: 1rem; clip-path: var(--pl-steps); background: var(--pl-well, var(--paper)); }
 .charter-list summary { min-height: 48px; font-size: 1.04rem; color: var(--ink); }
 .charter-list summary:hover { color: var(--green); text-decoration: underline; text-underline-offset: .2em; }
-.charter-list details[open] { background: var(--paper); padding-bottom: .2rem; border-inline-start: 3px solid var(--gold); }
+.charter-list details[open] { padding-bottom: .2rem; }
+@media (forced-colors: active) { .charter-list details { border: 1px solid; clip-path: none; } }
 @container main (max-width: 38rem) {
   .council-panel .row button { flex: 1 1 10rem; }
   .council-ballot { padding: .65rem; }

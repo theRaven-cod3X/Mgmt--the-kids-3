@@ -2,14 +2,14 @@
 .view-row {
   display: flex; flex-wrap: wrap; gap: .45rem; margin-block: 1rem; padding: 0; scroll-margin-top: .75rem;
 }
-.view-row a {
+.view-row :is(a, button) {
   flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 46px; margin: 0; padding: .5rem .9rem;
   border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--pl-word);
-  font-weight: 800; font-size: .95rem; line-height: 1.2; text-align: center; text-decoration: none; scroll-margin-top: .75rem;
+  font-family: inherit; font-weight: 800; font-size: .95rem; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; scroll-margin-top: .75rem;
 }
-.view-row a:hover { background: var(--pl-well); }
-.view-row a[aria-current] { background: var(--pl-here); color: var(--pl-deep); }
-.view-row a:focus-visible, .views-next:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+.view-row :is(a, button):hover { background: var(--pl-well); }
+.view-row :is(a[aria-current], button[aria-pressed="true"]) { background: var(--pl-here); color: var(--pl-deep); }
+.view-row :is(a, button):focus-visible, .views-next:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
 /* A closed screen takes no room, yet the browser's own search can still look inside it. */
 [data-view][hidden="until-found"] {
   display: block !important; position: absolute; inset-inline: 0; height: 0; margin: 0 !important; padding: 0 !important; border: 0 !important;
@@ -28,19 +28,21 @@
 @keyframes view-in { from { opacity: 0; transform: translateX(14px); } }
 @media (max-width: 40rem) {
   .view-row { gap: .35rem; }
-  .view-row a { padding: .45rem .6rem; font-size: .88rem; }
+  .view-row :is(a, button) { padding: .45rem .6rem; font-size: .88rem; }
 }
 /* With one screen at a time, a second list of the same places only takes room. */
-.view-row a[aria-current] { cursor: default; }
+.view-row :is(a[aria-current], button[aria-pressed="true"]) { cursor: default; }
 [data-screen] :is(.f-jump, .back, .demo-back) { display: none; }
 .lab-grid:has(> [data-view][hidden]), .columns:has(> [data-view][hidden]) { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 64rem) { [data-screen] .w-side { display: none; } }
 
 @media (forced-colors: active) {
-  .view-row a, .views-next { border: 1px solid; clip-path: none; }
-  .view-row a[aria-current] { border-width: 3px; forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .view-row :is(a, button), .views-next { border: 1px solid; clip-path: none; }
+  .view-row :is(a[aria-current], button[aria-pressed="true"]) { border-width: 3px; forced-color-adjust: none; background: Highlight; color: HighlightText; }
 }
 @media print {
   .view-row, .views-next { display: none; }
   [data-view][hidden="until-found"] { position: static; height: auto; content-visibility: visible; }
 }
+/* On the smallest phones the word for home keeps to one line beside the four buttons ("Startseite"). */
+@media (max-width: 360px) { .page .top .brand .name { font-size: .88em; } }
