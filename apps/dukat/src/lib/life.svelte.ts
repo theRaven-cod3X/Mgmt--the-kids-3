@@ -29,13 +29,25 @@ class Life {
 	/** Generations in a second. */
 	speed = $state(12);
 	ending = $state('');
+	/** How often it repeats (1 stands still, 0 is not known yet), and since which generation. */
+	every = $state(0);
+	settled = $state(0);
+	/** Squares alive at the beginning. */
+	begun = $state(0);
 	wrong = $state('');
+	/** A run that is judged ends here, or as soon as it repeats. */
+	until = $state(0);
 	#start: Uint8Array = new Uint8Array(64 * 64);
 	#seen = new Map<string, number>();
 	#clock: ReturnType<typeof setTimeout> | undefined;
 	#run = 0;
 
-	constructor() {
+	#keeps: boolean;
+
+	/** Only one board is kept for the next time: the free one. */
+	constructor(keeps = false) {
+		this.#keeps = keeps;
+		if (!keeps) return;
 		try {
 			const kept = localStorage.getItem(KEEP) ?? '';
 			const side = Math.sqrt(kept.length * 4);
@@ -55,11 +67,14 @@ class Life {
 		this.heat = Uint32Array.from(cells);
 		this.generation = 0;
 		this.alive = cells.reduce((a, b) => a + b, 0);
+		this.begun = this.alive;
 		this.ending = this.wrong = '';
+		this.every = this.settled = 0;
 		this.#seen.clear();
 		this.#seen.set(mark(cells), 0);
 	}
 	keep() {
+		if (!this.#keeps) return;
 		let text = '';
 		for (let i = 0; i < this.#start.length; i += 4) text += (this.#start[i] | (this.#start[i + 1] << 1) | (this.#start[i + 2] << 2) | (this.#start[i + 3] << 3)).toString(16);
 		localStorage.setItem(KEEP, text);
@@ -92,6 +107,9 @@ class Life {
 		this.put(await lifeOpen(text, this.side));
 	}
 
+	/** A judged run is over. */
+	over = $derived(this.until > 0 && this.generation > 0 && (this.ending !== '' || this.generation >= this.until));
+
 	/** One generation. Gives false when there is nothing more to see. */
 	async step(): Promise<boolean> {
 		const before = this.cells;
@@ -116,11 +134,12 @@ class Life {
 		if (seen === undefined) {
 			this.#seen.set(now, this.generation);
 			if (this.#seen.size > REMEMBERS) this.#seen.delete(this.#seen.keys().next().value!);
-			return true;
+			return !this.until || this.generation < this.until;
 		}
 		const every = this.generation - seen;
+		if (!this.ending) [this.every, this.settled] = [every, seen];
 		if (!this.ending) this.ending = every === 1 ? 'It stands still now.' : `It repeats every ${plural(every, 'generation', 'generations')} now.`;
-		return every > 1;
+		return every > 1 && !this.until;
 	}
 	play() {
 		if (this.playing) return;
@@ -156,4 +175,6 @@ class Life {
 	}
 }
 
-export const free = new Life();
+export const free = new Life(true);
+/** The board for the puzzles and the duel. */
+export const trial = new Life();

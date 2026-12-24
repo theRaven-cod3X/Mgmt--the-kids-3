@@ -79,6 +79,23 @@ pub struct Backup {
     made: u64,
 }
 
+/// One finished block, as the window shows it.
+#[derive(Debug, PartialEq, Serialize)]
+pub struct Block {
+    height: i64,
+    time: String,
+    /// Transactions in it.
+    txs: i64,
+    /// How many validators signed it.
+    signers: usize,
+    /// This computer's key signed it.
+    signed: bool,
+    /// This computer's key proposed it.
+    ours: bool,
+}
+/// How many blocks the window asks for at once. The node gives no more than 20 in one answer.
+const BLOCKS: i64 = 20;
+
 pub struct Node {
     script: PathBuf,
     base: PathBuf,
@@ -188,6 +205,28 @@ impl Node {
             .collect();
         all.sort_by_key(|b| std::cmp::Reverse(b.made));
         all
+    }
+
+    /// The blocks after this one, oldest first, and no more than the newest few. The very last block is left out: its
+    /// signatures are complete only once the next one is made.
+    pub async fn blocks(&self, after: i64) -> Result<Vec<Block>, String> {
+        let silent = "the node does not answer";
+        let about = rpc("status").await.ok_or(silent)?;
+        let me = about["validator_info"]["address"].as_str().unwrap_or_default().to_string();
+        let sync = &about["sync_info"];
+        let last = number(&sync["latest_block_height"]) - 1;
+        let first = after.max(last - BLOCKS).max(number(&sync["earliest_block_height"]) - 1).max(0) + 1;
+        if first > last {
+            return Ok(vec![]);
+        }
+        let heads = rpc(format!("blockchain?minHeight={first}&maxHeight={last}")).await.ok_or(silent)?;
+        let commits: Vec<_> = (first..=last).map(|h| tokio::spawn(rpc(format!("commit?height={h}")))).collect();
+        let mut all = vec![];
+        for (height, commit) in (first..).zip(commits) {
+            let commit = commit.await.ok().flatten().ok_or(silent)?;
+            all.extend(block(height, &heads, &commit, &me));
+        }
+        Ok(all)
     }
 
     pub async fn addresses(&self) -> Result<Vec<String>, String> {
@@ -333,6 +372,26 @@ fn chain_id(genesis: &Path) -> Option<String> {
     after.split('"').nth(1).map(Into::into)
 }
 
+/// Puts one block together from the list of heads and from its own signatures.
+fn block(height: i64, heads: &Value, commit: &Value, me: &str) -> Option<Block> {
+    let head = heads["block_metas"].as_array()?.iter().find(|b| number(&b["header"]["height"]) == height)?;
+    // Flag 2 is a signature for this block. 1 is an absent validator, and 3 one that voted for no block.
+    let signed: Vec<&str> = commit["signed_header"]["commit"]["signatures"]
+        .as_array()?
+        .iter()
+        .filter(|s| number(&s["block_id_flag"]) == 2)
+        .filter_map(|s| s["validator_address"].as_str())
+        .collect();
+    Some(Block {
+        height,
+        time: head["header"]["time"].as_str()?.into(),
+        txs: number(&head["num_txs"]),
+        signers: signed.len(),
+        signed: signed.contains(&me),
+        ours: head["header"]["proposer_address"].as_str() == Some(me),
+    })
+}
+
 fn number(v: &Value) -> i64 {
     v.as_i64().or_else(|| v.as_str()?.parse().ok()).unwrap_or_default()
 }
@@ -343,7 +402,8 @@ async fn run(program: &str, args: &[&str]) -> Option<String> {
     out.status.success().then(|| String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
-async fn rpc(what: &'static str) -> Option<Value> {
+async fn rpc(what: impl Into<String>) -> Option<Value> {
+    let what = what.into();
     tokio::task::spawn_blocking(move || {
         // Straight to this computer, whatever proxy the desktop has set.
         let agent: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(3))).proxy(None).build().into();
@@ -400,6 +460,22 @@ mod tests {
     fn only_private_addresses_are_offered() {
         let listed = "1: lo    inet 127.0.0.1/8 scope host lo\n2: wlp1s0    inet 192.168.1.20/24 brd 192.168.1.255 scope global\n3: eth0    inet 203.0.113.7/24 scope global\n4: tailscale0    inet 100.101.2.3/32 scope global\n";
         assert_eq!(private_addresses(listed), ["192.168.1.20", "100.101.2.3"]);
+    }
+
+    #[test]
+    fn a_block_says_who_made_and_signed_it() {
+        let heads = serde_json::json!({ "block_metas": [
+            { "header": { "height": "8", "time": "t8", "proposer_address": "B" }, "num_txs": "0" },
+            { "header": { "height": "7", "time": "t7", "proposer_address": "A" }, "num_txs": "2" }
+        ] });
+        let commit = serde_json::json!({ "signed_header": { "commit": { "signatures": [
+            { "block_id_flag": 2, "validator_address": "A" },
+            { "block_id_flag": 1, "validator_address": "" },
+            { "block_id_flag": 3, "validator_address": "B" }
+        ] } } });
+        assert_eq!(block(7, &heads, &commit, "A"), Some(Block { height: 7, time: "t7".into(), txs: 2, signers: 1, signed: true, ours: true }));
+        assert_eq!(block(8, &heads, &commit, "B"), Some(Block { height: 8, time: "t8".into(), txs: 0, signers: 1, signed: false, ours: true }));
+        assert_eq!(block(9, &heads, &commit, "A"), None);
     }
 
     #[test]

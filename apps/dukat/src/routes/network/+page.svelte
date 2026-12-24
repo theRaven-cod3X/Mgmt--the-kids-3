@@ -8,6 +8,7 @@
 	import NoChain from '#lib/ui/NoChain.svelte';
 	import Propose from '#lib/ui/Propose.svelte';
 	import StakeForm from '#lib/ui/StakeForm.svelte';
+	import Table, { enough, type Chair } from '#lib/ui/Table.svelte';
 	import Work, { run, work } from '#lib/ui/Work.svelte';
 
 	const node = $derived(app.node);
@@ -15,6 +16,10 @@
 	const signing = $derived(seats.filter((s) => s.power > 0));
 	const all = $derived(signing.reduce((n, s) => n + s.power, 0));
 	const busy = $derived(Boolean(work.now));
+
+	// ---------- what if one sleeps ----------
+	let asleep = $state<string[]>([]);
+	const chairs = $derived(signing.map((s): Chair => ({ id: s.operator, name: s.name + (s.signer === node?.card?.signer ? ' · this computer' : ''), power: s.power, awake: !asleep.includes(s.operator) })));
 
 	let ips = $state<string[]>([]);
 	let at = $state('');
@@ -84,6 +89,13 @@
 			</li>
 		{/each}
 	</ul>
+	{#if chairs.length > 1}
+		<div class="block" style="margin-top:14px">
+			<h2>What if one sleeps?</h2>
+			<p class="quiet" style="margin:6px 0 14px">These are the validators of your chain. Send one to sleep and see what would happen. This is only a picture, and nobody notices.</p>
+			<Table {chairs} toggle={(id) => (asleep = asleep.includes(id) ? asleep.filter((a) => a !== id) : [...asleep, id])} middle={enough(chairs) ? 'Goes on' : 'Waits'} under={enough(chairs) ? 'new blocks come' : 'no new block'} />
+		</div>
+	{/if}
 
 	<section>
 		<h2>Let another computer in</h2>

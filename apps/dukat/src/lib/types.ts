@@ -149,6 +149,8 @@ export type Node = {
 	memoryMb?: number;
 	freeGb?: number;
 };
+/** A finished block, seen from this computer (Block in node.rs). */
+export type Block = { height: number; time: string; txs: number; signers: number; signed: boolean; ours: boolean };
 export type Backup = { file: string; mb: number; made: number };
 
 export type Intent = {
