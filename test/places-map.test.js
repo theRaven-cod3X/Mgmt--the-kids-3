@@ -8,8 +8,8 @@ const html = readFileSync(new URL('../crossroads/map.html', import.meta.url), 'u
 const parts = new Map(Array.from(html.matchAll(/<section class="m-island" id="(\w+)"([\s\S]*?)<\/section>/g), m => [m[1], m[2]]));
 const hrefs = fragment => Array.from(fragment.matchAll(/<a\b[^>]* href="([^"]+)"/g), m => m[1]);
 
-test('the four island selectors, destinations and return links work before the script runs', () => {
-  const keys = ['everyone', 'kids', 'teens', 'adults'];
+test('the five island selectors, destinations and return links work before the script runs', () => {
+  const keys = ['everyone', 'kids', 'teens', 'youngadults', 'adults'];
   assert.deepEqual([...parts.keys()], keys);
   assert.deepEqual(hrefs(html.match(/<nav [^>]+id="islands"[\s\S]*?<\/nav>/)[0]), keys.map(id => '#' + id));
   assert.match(html, /<meta name="referrer" content="no-referrer">/);

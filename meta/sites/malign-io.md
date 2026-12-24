@@ -12,7 +12,8 @@ Everyone, of any age, who arrives without knowing where to go. It is the signpos
 
 | Page | File | What it does |
 | --- | --- | --- |
-| **Mars** (the crossroads) | `crossroads/index.html`, `crossroads.js` | A night sky. Pip sits alone on Mars playing a tiny 6 by 6 Game of Life. Three dotted flight paths lead to Earth: **Kids** (under 13) to malign.me, **Teenagers** (13 to 17) to malign.tech, **Adults** (18 and over) to gameoflife.digital. Choosing a path flies Pip nearly all the way (86%); he asks for help and the place opens. Each path is a real link, so it works with the keyboard, in a new tab and without scripts. On a small phone (320 by 568) the words and paths get smaller, and a phone held sideways puts the three paths in one row. |
+| **Mars** (the crossroads) | `crossroads/index.html`, `crossroads.js` | A night sky. Pip sits alone on Mars playing a tiny 6 by 6 Game of Life. Four dotted flight paths lead to Earth: **Kids** (under 13) to malign.me, **Teenagers** (13 to 17) to malign.tech, **Young adults** (18 to 24) and **Adults** (25 and over) to gameoflife.digital. Choosing a path flies Pip nearly all the way (86%); he asks for help and the place opens. Each path is a real link, so it works with the keyboard, in a new tab and without scripts. On a small phone (320 by 568) the words and paths get smaller, and a phone held sideways puts the paths in one row. |
+| **Pip’s rooftop** | `crossroads/rooftop.html`, `rooftop.css` | The young adults’ own page, 18 to 24: the games, six first times that Pip talks about, their shelf of books, and the community. They are adults, so they may use everything Adults use; this page only gathers it for them. No coins, no question about age, nothing kept. |
 | **Pip's journey** (the roadmap) | `crossroads/roadmap.html`, `journey.js`, made from `roadmap.js` | The roadmap drawn as a map from Mars to Earth with twelve stations. Then **For kids**: Pip, the parade of the twelve animals with Pip at his station, a link to the garden, and *Which animal comes next?* (`next-animal.js`: three animals in the zodiac's order and three to choose from; no score, no timer; no money or chain words). Then **For grown-ups**: where we are, the next three actions, what blocks the way, a card per stage (goal, owner, window, test for done, evidence), the versions, the calendar, and the Founder's decisions. A *Help Pip land* button. |
 | **Community** | `crossroads/community.html`, `community.js` | Explains the forum and the guide (wiki) are for adults. The doors open only after a guardian's question in words (for example *What is seven times eight?*). The answer is checked on the page and forgotten. While `OPEN` is `false` (until the forum runs), the right answer says *opening soon*, with no link. |
 
@@ -28,7 +29,7 @@ Footer on Mars: *Pip's journey*, *Community*, *Pip's shop*, *The code* (GitHub),
 
 ## Current state
 
-- Built and tested (`test/playground.test.js` checks the three paths and their targets; `test/roadmap.test.js` checks the roadmap and the copies of the help card).
+- Built and tested (`test/playground.test.js` checks the four paths and their targets; `test/roadmap.test.js` checks the roadmap and the copies of the help card).
 - The roadmap page and documents are generated from one file, and a test fails when they differ.
 - English only: Pip's places have no translation system.
 - Seniors had a path of their own until 23 December 2026. Their old addresses (`#seniors`, `#view-seniors`) open the same page for adults.

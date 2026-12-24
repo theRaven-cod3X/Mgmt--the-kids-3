@@ -9,7 +9,7 @@ import { KEYS, LINES } from './site-words-new.mjs';
 // Every sentence the shell shows, in the shell's own English. Composed labels ("Kids, under 13. To Pip’s garden",
 // "Switch view, currently Kids") are put together from these in shell.js.
 export const SHARED = ['Kids', 'Teens', 'Adults', 'Music', 'Artists', 'Credits', 'Close', 'under 13', '13 to 17',
-  '18 and over', 'Discover', 'Mars', 'Map', 'Play', 'Game', 'Family', 'Books', 'Community',
+  '18 and over', 'Young adults', '18 to 24', '25 and over', 'Discover', 'Mars', 'Map', 'Play', 'Game', 'Family', 'Books', 'Community',
   'Author', 'Roadmap', 'You are here', 'Back', 'Menu', 'Pip’s games', 'Leaderboard', 'Forum', 'DAO chamber', 'Senate', 'Wallet',
   'Falling Garden', 'Bonnie’s Beat', 'Mars Mail', 'Comet Curling', 'One Seed of Life', 'Which animal comes next?', 'All of Pip’s games', 'Choose your language'];
 export const CODES = Object.keys(LANGUAGES).filter((code) => code !== 'en' && code in LINES);

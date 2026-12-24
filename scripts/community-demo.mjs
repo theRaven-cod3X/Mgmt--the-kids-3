@@ -93,7 +93,7 @@ const people = () => `        <h3>Pip’s heroes</h3>
         <h3>The muses</h3>
         <ul class="w-people">${MUSES.map((m) => `<li><a href="${PIP}/${m.page || `muse-${m.key}.html`}">${m.icon} ${esc(m.who)}</a>, ${esc(m.title)}</li>`).join('')}</ul>`;
 
-// The view switch at the bottom of the game site's community pages: the same three ages as on Pip's sites, each leading
+// The view switch at the bottom of the game site's community pages: the same four ages as on Pip's sites, each leading
 // to the matching page for that age. The script-free demos use a native popover with a footer fallback. Kids and
 // teenagers go to their own talk corners from the forum. The guide leads them to their island of
 // Pip's map. The forum and guide also use a CSS target for copies served without the game's server.
@@ -104,7 +104,8 @@ const VIEWS = {
   books: { kids: ['https://malign.me/pip-books.html', 'Pip’s little books'], teens: ['https://malign.tech', 'the workshop'] },
   guide: { kids: [`${PIP}/map.html#kids`, 'their island of Pip’s map'], teens: [`${PIP}/map.html#teens`, 'their island of Pip’s map'] },
 };
-const AGES = [['kids', '🌱', 'Kids', 'under 13'], ['teens', '🔧', 'Teens', '13 to 17'], ['adults', '🎮', 'Adults', '18 and over'],
+const AGES = [['kids', '🌱', 'Kids', 'under 13'], ['teens', '🔧', 'Teens', '13 to 17'],
+  ['youngadults', '🌇', 'Young adults', '18 to 24'], ['adults', '🎮', 'Adults', '25 and over'],
   // Not an age: the reading size anyone can choose.
   ['larger', '🔍', 'Bigger and slower', 'for anyone']];
 /** @param {'talk' | 'guide' | 'books' | 'support'} kind @param {string[]} [topics] */
@@ -124,7 +125,7 @@ const views = (kind, topics) => {
 ${AGES.map(([key, icon, name, who]) => {
     const slow = key === 'larger' ? '1' : '0';
     const same = '?slow=' + slow + (topics && slow === '1' ? '#larger' : '');
-    const [href, label] = VIEWS[kind][key] || [same, ''];
+    const [href, label] = VIEWS[kind][key] || (key === 'youngadults' ? [`${PIP}/rooftop.html`, 'Pip’s rooftop'] : null) || [same, ''];
     const action = label ? 'To ' + label : slow === '1' ? 'Larger text' : 'Standard text';
     if (topics && !label) {
       // Only a published section can be carried into a fresh tab. The URL fragment is

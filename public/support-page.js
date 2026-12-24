@@ -34,9 +34,9 @@ selector.hidden = false;
 function viewLabels() {
   const panel = document.querySelector('.cup-nav .views-panel');
   if (!panel) return;
-  const labels = ['Kids', 'Teens', 'Adults', 'Bigger and slower'];
-  const ages = ['< 13', '13–17', '18+', '18+'];
-  const destinations = ['Ideas', 'Ideas', words.pool, 'Larger text'];
+  const labels = ['Kids', 'Teens', 'Young adults', 'Adults', 'Bigger and slower'];
+  const ages = ['< 13', '13–17', '18–24', '25+', '18+'];
+  const destinations = ['Ideas', 'Ideas', 'Pip’s rooftop', words.pool, 'Larger text'];
   panel.querySelector('h2')?.replaceChildren(plain('Who is playing?'));
   panel.querySelector('p')?.replaceChildren(plain('Only for players of 18 and over.'));
   panel.querySelectorAll('.views-age').forEach((a, i) => {

@@ -197,9 +197,10 @@ body.vn-xmas .family-log details { border: 2px solid #649176; background: #274D3
 body.vn-xmas :is([href="#everyone"], #everyone) { --c: #FFD46A; }
 body.vn-xmas :is([href="#kids"], #kids) { --c: #FFB970; }
 body.vn-xmas :is([href="#teens"], #teens) { --c: #7DE5BE; }
+body.vn-xmas :is([href="#youngadults"], #youngadults) { --c: #FF9DB4; }
 body.vn-xmas :is([href="#adults"], #adults) { --c: #AFE4C4; }
 body.vn-xmas .m-pick { background: radial-gradient(ellipse, #618E7350, transparent 70%); }
-body.vn-xmas .m-pick:has([href="#kids"][aria-current="true"]) .m-kids, body.vn-xmas .m-pick:has([href="#teens"][aria-current="true"]) .m-teens, body.vn-xmas .m-pick:has([href="#adults"][aria-current="true"]) .m-adults { stroke: #FFE299; }
+body.vn-xmas .m-pick:has([href="#kids"][aria-current="true"]) .m-kids, body.vn-xmas .m-pick:has([href="#teens"][aria-current="true"]) .m-teens, body.vn-xmas .m-pick:has([href="#youngadults"][aria-current="true"]) .m-youngadults, body.vn-xmas .m-pick:has([href="#adults"][aria-current="true"]) .m-adults { stroke: #FFE299; }
 body.vn-xmas .m-label { background: #244732; }
 body.vn-xmas .m-stops a { background: #32584185; }
 body.vn-xmas .m-stops li:first-child a { background: linear-gradient(115deg, #3F6A50, #30503D); }

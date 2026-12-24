@@ -1,4 +1,4 @@
-// The landing tour and the 36 questions: what each age may meet, and that every sentence can be said in every language.
+// The landing tour and the 42 questions: what each age may meet, and that every sentence can be said in every language.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -12,15 +12,15 @@ const { GAMES } = await import('../crossroads/tour-games.js');
 const { TOYS } = await import('../crossroads/tour-toys.js');
 
 const read = (/** @type {string} */ file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
-const AGES = ['kids', 'teens', 'adults'];
+const AGES = ['kids', 'teens', 'youngadults', 'adults'];
 const young = (/** @type {string} */ age) => age === 'kids' || age === 'teens';
 const visit = (/** @type {string} */ age) => ({ age, stops: { community: 'a', talk: 'b', shop: 'c', books: 'd' },
-  doors: { game: young(age) ? 'https://malign.me/#landed-0' : 'https://gameoflife.digital/#play', second: /** @type {[string, string]} */ (['Second', young(age) ? 'family.html' : 'https://gameoflife.digital/#leaderboard']), games: young(age) ? 'https://malign.me/#games-title' : 'https://gameoflife.digital/#games' } });
+  doors: { game: young(age) ? 'https://malign.me/#landed-0' : 'https://gameoflife.digital/#play', second: /** @type {[string, string]} */ (['Second', young(age) ? 'family.html' : 'https://gameoflife.digital/#leaderboard']), games: young(age) ? 'https://malign.me/#games-title' : 'https://gameoflife.digital/#games', ...(young(age) ? {} : { scores: 'https://gameoflife.digital/#leaderboard' }) } });
 
-test('the quiz has 36 different questions in six chapters, and Pip answers every choice', () => {
+test('the quiz has 42 different questions in six chapters, and Pip answers every choice', () => {
   const all = CHAPTERS.flatMap((_, i) => chapterQuestions(i));
   assert.equal(CHAPTERS.length, 6);
-  assert.equal(new Set(all.map(({ ask }) => ask)).size, 36);
+  assert.equal(new Set(all.map(({ ask }) => ask)).size, 42);
   for (const { ask, answers, say } of all) {
     assert.ok(answers.length >= 2, ask);
     if (Array.isArray(say)) assert.equal(say.length, answers.length, ask);

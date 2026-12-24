@@ -5,7 +5,8 @@ import { plainPath } from './flags.js';
 export const AGES = [
   { key: 'kids', icon: '🌱', name: 'Kids', who: 'under 13' },
   { key: 'teens', icon: '🔧', name: 'Teens', who: '13 to 17' },
-  { key: 'adults', icon: '🎮', name: 'Adults', who: '18 and over' },
+  { key: 'youngadults', icon: '🌇', name: 'Young adults', who: '18 to 24' },
+  { key: 'adults', icon: '🎮', name: 'Adults', who: '25 and over' },
 ];
 
 /** @param {string} host @param {DOMTokenList} classes */
@@ -23,11 +24,12 @@ const ageNow = key => key === 'seniors' ? 'adults' : key || '';
 export function viewFor(native, page, hash) {
   if (native) return native;
   page = plainPath(page);
-  const carried = /^#(?:landed(?:-\d+)?-|view-)(kids|teens|adults|seniors)$/.exec(hash);
+  const carried = /^#(?:landed(?:-\d+)?-|view-)(kids|teens|youngadults|adults|seniors)$/.exec(hash);
   if (carried) return ageNow(carried[1]);
   if (page === '/roadmap.html' && hash === '#kids-title') return 'kids';
-  if (page === '/map.html') return ageNow(/^#(kids|teens|adults|seniors)$/.exec(hash)?.[1]);
-  if (page === '/' || page === '/index.html') return ageNow(/^#(kids|teens|adults|seniors)(?:-\w+)?$/.exec(hash)?.[1]);
+  if (page === '/rooftop.html') return 'youngadults'; // their own page
+  if (page === '/map.html') return ageNow(/^#(kids|teens|youngadults|adults|seniors)$/.exec(hash)?.[1]);
+  if (page === '/' || page === '/index.html') return ageNow(/^#(kids|teens|youngadults|adults|seniors)(?:-\w+)?$/.exec(hash)?.[1]);
   return '';
 }
 
@@ -44,30 +46,30 @@ export function topicFor(page, shop) {
 /** @param {string} hash */
 export function marsTopic(hash) {
   if (hash === '#books') return 'books'; // The general entrances have no preferred age.
-  return /^#(?:adults|seniors)-(shop|books|talk|guide|community|music|earth)$/.exec(hash)?.[1] || '';
+  return /^#(?:youngadults|adults|seniors)-(shop|books|talk|guide|community|music|earth)$/.exec(hash)?.[1] || '';
 }
 
 // A grown-up chooses a destination on Mars. No automatic navigation from a view change.
 /** @type {Record<string, Record<string, [string, string]>>} */
 export const MATCH = {
   community: { kids: ['https://malign.me/community.html', 'the garden community'], teens: ['https://malign.tech/community.html', 'the workshop community'],
-    adults: ['https://malign.io/#adults-community', 'the community through Mars'] },
+    youngadults: ['https://malign.io/#youngadults-community', 'the community through Mars'], adults: ['https://malign.io/#adults-community', 'the community through Mars'] },
   talk: { kids: ['https://malign.me/kids-talk.html', 'their talk corner'], teens: ['https://malign.tech/teens-talk.html', 'their talk corner'],
-    adults: ['https://malign.io/#adults-talk', 'the forum through Mars'] },
+    youngadults: ['https://malign.io/#youngadults-talk', 'the forum through Mars'], adults: ['https://malign.io/#adults-talk', 'the forum through Mars'] },
   shop: { kids: ['https://shop.malign.me', 'the kids’ idea box'], teens: ['https://shop.malign.tech', 'the teens’ idea box'],
-    adults: ['https://malign.io/#adults-shop', 'the grown-ups’ shop through Mars'] },
+    youngadults: ['https://malign.io/#youngadults-shop', 'the grown-ups’ shop through Mars'], adults: ['https://malign.io/#adults-shop', 'the grown-ups’ shop through Mars'] },
   books: { kids: ['https://malign.me/pip-books.html', 'Pip’s little books'], teens: ['https://malign.tech', 'Pip’s workshop'],
-    adults: ['https://malign.io/#adults-books', 'the books through Mars'] },
+    youngadults: ['https://malign.io/#youngadults-books', 'the books through Mars'], adults: ['https://malign.io/#adults-books', 'the books through Mars'] },
   guide: { kids: ['https://malign.io/map.html#kids', 'the garden map'], teens: ['https://malign.io/map.html#teens', 'the workshop map'],
-    adults: ['https://malign.io/#adults-guide', 'the guide through Mars'] },
+    youngadults: ['https://malign.io/#youngadults-guide', 'the guide through Mars'], adults: ['https://malign.io/#adults-guide', 'the guide through Mars'] },
   music: { kids: ['https://malign.io/music.html#view-kids', 'Pip’s music'], teens: ['https://malign.io/music.html#view-teens', 'Pip’s music'],
-    adults: ['https://malign.io/#adults-music', 'the patron of music through Mars'] },
+    youngadults: ['https://malign.io/#youngadults-music', 'the patron of music through Mars'], adults: ['https://malign.io/#adults-music', 'the patron of music through Mars'] },
   earth: { kids: ['https://malign.io/muse-gaia.html#view-kids', 'Gaia’s story'], teens: ['https://malign.io/muse-gaia.html#view-teens', 'Gaia’s story'],
-    adults: ['https://malign.io/#adults-earth', 'the patron of Earth through Mars'] },
+    youngadults: ['https://malign.io/#youngadults-earth', 'the patron of Earth through Mars'], adults: ['https://malign.io/#adults-earth', 'the patron of Earth through Mars'] },
   map: { kids: ['https://malign.io/map.html#kids', 'their island'], teens: ['https://malign.io/map.html#teens', 'their island'],
-    adults: ['https://malign.io/map.html#adults', 'their island'] },
+    youngadults: ['https://malign.io/map.html#youngadults', 'their island'], adults: ['https://malign.io/map.html#adults', 'their island'] },
   home: { kids: ['https://malign.me', 'Pip’s garden'], teens: ['https://malign.tech', 'Pip’s workshop'],
-    adults: ['https://malign.io/#adults', 'Mars for adults'] },
+    youngadults: ['https://malign.io/#youngadults', 'Mars for young adults'], adults: ['https://malign.io/#adults', 'Mars for adults'] },
 };
 
 /** Make the actual link carry the view, so Copy Link, a new tab and the keyboard all agree.
@@ -76,11 +78,17 @@ export const MATCH = {
 export function viewLink(href, view) {
   if (!Object.hasOwn(MATCH.home, view)) return href;
   const to = new URL(href);
+  // The patrons that a shared page links to stand on the adults' path. Young adults reach them on their own.
+  if (view === 'youngadults' && to.origin === 'https://malign.io' && to.pathname === '/' && /^#adults-(earth|music)$/.test(to.hash)) {
+    to.hash = to.hash.replace('adults', view);
+    return to.href;
+  }
   if (to.hash || to.protocol !== 'https:') return href;
   const young = view === 'kids' || view === 'teens';
   if (to.hostname === 'malign.shop' && to.pathname === '/') return MATCH.shop[view][0];
   if (to.hostname !== 'malign.io') return href;
   if (young && to.pathname === '/community.html') return MATCH.community[view][0];
+  if (to.pathname === '/rooftop.html') return href;
   to.hash = to.pathname === '/' || to.pathname === '/map.html' ? view : `view-${view}`;
   return to.href;
 }
@@ -148,6 +156,7 @@ export function destination(to) {
   if (/^\/muse(?:s|-[a-z-]+)\.html$/.test(at)) return 'The muses';
   if (/^\/(?:kids|teens)-talk\.html$/.test(at)) return 'Pip’s talk corner';
   switch (at) {
+    case '/rooftop.html': return 'Pip’s rooftop';
     case '/family.html': return 'Balanced Family';
     case '/music.html': return 'Heart and Soul';
     case '/artists.html': return 'To the artists';
@@ -197,7 +206,7 @@ export const LITTLE_GAMES = [
 // The painted stops on the flight path are a fixed legend. Keep the same symbol at both ends.
 /** @type {ReadonlyMap<string, string>} */
 const pictures = new Map([
-  ['Pip on Mars', '🪐'], ['Pip’s garden', '🌱'], ['Pip’s workshop', '🔧'],
+  ['Pip on Mars', '🪐'], ['Pip’s garden', '🌱'], ['Pip’s workshop', '🔧'], ['Pip’s rooftop', '🌇'],
   ['Pip’s shop', '🛍️'], ['Pip’s idea box', '🛍️'], ['Pip’s bookshop', '📚'],
   ['Pip’s journey', '🧭'], ['Pip’s map', '🗺️'], ['Pip’s community', '💬'],
   ['Pip’s talk corner', '💬'], ['Unsung Heroes', '⭐'], ['The muses', '✨'],
