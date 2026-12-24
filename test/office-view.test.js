@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { officeView, officeCounts, reserveCoverage, endorsementCount } from '../public/office-view.js';
 
 test('the adult desk only loads the panels appropriate to the current role', () => {
@@ -41,4 +42,13 @@ test('missing endorsements stay distinct from a measured zero', () => {
   for (const [endorsements, endorsementsNeeded, text] of [
     [null,null,'Unknown'], [0,10,'0 / 10'], [0,0,'0 / 0'], [null,10,'— / 10'], [4,null,'4 / —'], [12,10,'12 / 10'],
   ]) assert.equal(endorsementCount({ endorsements, endorsementsNeeded }), text);
+});
+
+test('a reported world is painted in the colours the gallery paints it', () => {
+  const read = (/** @type {string} */ file) => readFileSync(new URL('../public/' + file, import.meta.url), 'utf8');
+  const shades = (/** @type {string} */ text, /** @type {RegExp} */ where) => text.match(where)?.[1].replace(/\s/g, '');
+  const app = read('app.js'), office = read('office.js');
+  assert.ok(shades(app, /const WIN = \[([^\]]+)\]/));
+  assert.equal(shades(office, /won: \[([^\]]+)\]/), shades(app, /const WIN = \[([^\]]+)\]/));
+  assert.equal(shades(office, /lost: \[([^\]]+)\]/), shades(app, /const LOSE = \[([^\]]+)\]/));
 });

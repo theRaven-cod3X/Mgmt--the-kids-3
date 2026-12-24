@@ -419,3 +419,9 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - Rounds of the main game are not kept with an adult's games any more. Older records with a `start` board still open (`recordedStart`).
 - The search for a bag of seeds (`world-search.js`) is gone from the game. Mining on the practice chain (`tools/dukat-chain/mining`) is a different thing and stays.
 - `scripts/check-*.cjs` reach another opponent through *Game menu*, then *Other ways to play*.
+
+## Reports in the back office, and a second round of gaps (24 Dec 2026)
+- `server/report-desk.js` holds the list and the decision once, for `/api/reports` (ADMIN_TOKEN) and `/api/office/reports` (the owner's wallet). The desk never sends the reporters' codes, the player's tag or number.
+- Measured on a slow phone line: preloading all modules of the game made the first picture twice as late (1.8 to 4.4 seconds) for half a second gained at the end. Split `app.js` instead.
+- `page-views.js` moves the keyboard to the screen's link one frame after a turn. A browser check that presses something right after a turn must wait for it.
+- From 24 to 31 December the Christmas look covers the cream look, so automatic contrast checks do not see cream then.

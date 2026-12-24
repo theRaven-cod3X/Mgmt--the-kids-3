@@ -17,7 +17,7 @@ Codex with `npx skills add firebase/agent-skills --agent=codex`. Read [the activ
 before changing the existing project. Keep the youth sites account-free and offline for conversations.
 
 ## Commands
-- Tests: `node --test` (1,418 tests on 23 Dec 2026: 1,408 pass, 10 skipped where a program such as `sqlite3`, `ssh-keygen` or the Firestore emulator is missing). They also run on the server inside a release copy with no `.git`, an empty PATH, as user `nobody`, with `/etc/game` present: write tests that pass there.
+- Tests: `node --test` (1,539 tests on 24 Dec 2026: 1,530 pass, 9 skipped where a program such as `sqlite3`, `ssh-keygen` or the Firestore emulator is missing). They also run on the server inside a release copy with no `.git`, an empty PATH, as user `nobody`, with `/etc/game` present: write tests that pass there.
 - Type check: `npx tsc -p .` (or `npm run typecheck`): strict, 0 errors, no `any`, no `@ts-ignore`.
 - Translations: `node scripts/untranslated.mjs` must say 0 waiting; every `t()` sentence goes into all 34 other languages in `public/i18n.js`. Then run `node scripts/language-files.mjs`: browsers download one language at a time from the files it writes.
 - Run locally: `npm start`, then http://localhost:8080. Look at what you change at phone and desktop sizes.

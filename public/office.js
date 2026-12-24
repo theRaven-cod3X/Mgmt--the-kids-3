@@ -7,6 +7,7 @@ import { officeView, officeCounts, dkt, reserveCoverage, endorsementCount, revie
 import { BOOKS } from './config.js';
 import { languageLabel } from './book-quiz.js';
 import { starRow } from './book-reviews.js';
+import { REPORT_STATEMENT_MAX } from './reports.js';
 import { connectWallet, signMessage, availableWallets } from './wallet.js';
 
 /** @typedef {{ request: (args: { method: string, params?: unknown[] }) => Promise<unknown> }} EthereumProvider */
@@ -119,12 +120,13 @@ async function show() {
   byId('summary').hidden = !view.summary;
   if (view.summary) paintSummary();
   for (const id of ['money', 'calls']) byId(id).hidden = !view.spending;
-  for (const id of ['reviews', 'postcards', 'wallets']) byId(id).hidden = !view.directory;
+  for (const id of ['reports', 'reviews', 'postcards', 'wallets']) byId(id).hidden = !view.directory;
   byId('contracts').hidden = !view.contracts;
   byId('practice').hidden = true; // paintPractice shows it where a node is set
   byId('office-title').focus();
   await Promise.all([
     view.spending && spendingPanels(),
+    view.directory && panel('reports', 'Reports', paintReports),
     view.directory && panel('reviews', 'Book reviews', paintReviews),
     view.directory && panel('postcards', 'Postcards', paintPostcards),
     view.directory && panel('wallets', 'Wallet directory', () => paintWallets(me.tagInfo)),
@@ -316,6 +318,81 @@ async function paintCalls(month) {
       h('td', { class: 'num', text: c.inputTokens === null ? '—' : `${c.inputTokens} / ${c.outputTokens}` }), h('td', { class: 'num', text: usd(c.cost ?? c.reserved) }), h('td', { text: c.outcome })]))),
   ])])];
 }
+/** @typedef {{ kind: 'world' | 'name', target: string, state: 'shown' | 'hidden' | 'kept' | 'removed', statement: string | null, world: { size: number, right: boolean, levels: string, big: string } | null }} Moderated */
+/** @typedef {Moderated & { reporters: number, reports: { ref: string, reason: string, note: string | null, receivedAt: string }[] }} Reported */
+/** @typedef {Moderated & { since: string }} Decided */
+const REPORT_SAYS = /** @type {Record<string, string>} */ ({ illegal: 'illegal', hateful: 'hateful', sexual: 'sexual', 'personal-data': 'personal data', spam: 'spam', other: 'something else' });
+const STATE_SAYS = { shown: 'Still shown to everyone.', hidden: 'Hidden until you decide.', kept: 'You kept it earlier, so it is shown.', removed: 'Removed. Nobody sees it.' };
+// The mosaic's five shades, as the gallery paints them (WIN and LOSE in app.js; test/office-view.test.js compares them).
+const SHADES = { won: ['#EFE6D2', '#BFD6EE', '#7FAEDD', '#1F5FA8', '#12305C'], lost: ['#EFE6D2', '#F1C9B8', '#E08E6F', '#C8553D', '#6E2415'] };
+
+/** A square picture, one pixel for each cell. @param {string} cells @param {string[]} shades @param {string} label */
+function cellPicture(cells, shades, label) {
+  const canvas = /** @type {HTMLCanvasElement} */ (h('canvas', { role: 'img', 'aria-label': label })), side = Math.round(Math.sqrt(cells.length));
+  canvas.width = canvas.height = side;
+  const ctx = canvas.getContext('2d');
+  if (ctx) for (let i = 0; i < side * side; i++) { ctx.fillStyle = shades[Number(cells[i])]; ctx.fillRect(i % side, Math.floor(i / side), 1, 1); }
+  return h('figure', {}, [canvas, h('figcaption', { class: 'soft', text: label })]);
+}
+
+/** Reported worlds and nicknames. The server gives them to the owner only, and applies a decision at once. */
+async function paintReports() {
+  const r = await call('GET', '/office/reports');
+  const counts = /** @type {{ open: number, decided: number }} */ (r.counts), open = /** @type {Reported[]} */ (r.open), decided = /** @type {Decided[]} */ (r.decided);
+  const said = h('p', { class: 'office-note', role: 'status', id: 'reports-status' });
+  const head = h('h3', { tabindex: '-1', id: 'reports-waiting', text: counts.open ? `Waiting for you: ${counts.open}` : 'Nothing is waiting' });
+  /** @param {Moderated} item */
+  const nameOf = (item) => (item.kind === 'world' ? `World ${item.target}` : `Nickname “${item.target}”`);
+  /** @param {Reported | Decided} item */
+  function card(item) {
+    const name = nameOf(item), waiting = 'reports' in item;
+    const problem = h('p', { class: 'office-note bad', role: 'alert' });
+    const words = /** @type {HTMLTextAreaElement} */ (h('textarea', { rows: '2', maxlength: String(REPORT_STATEMENT_MAX) }));
+    const row = h('div', { class: 'office-row' });
+    /** @param {'keep' | 'remove'} decision */
+    const decide = (decision) => async () => {
+      if (row.hasAttribute('aria-busy')) return;
+      if (decision === 'remove' && !words.value.trim()) { problem.textContent = 'Write a reason first. It is kept with the decision.'; words.focus(); return; }
+      row.setAttribute('aria-busy', 'true');
+      problem.textContent = '';
+      try {
+        const now = await call('POST', '/office/reports', { kind: item.kind, target: item.target, decision, statement: words.value });
+        if (now.target !== item.target || now.state !== (decision === 'keep' ? 'kept' : 'removed')) throw new Error();
+        await panel('reports', 'Reports', paintReports);
+        byId('reports-status').textContent = `${name}: ${decision === 'keep' ? 'kept, and shown to everyone.' : 'removed. Nobody sees it now.'}`;
+        byId('reports-waiting').focus();
+      } catch {
+        if (!row.isConnected) return;
+        // The decision may have arrived although its answer was lost, so the list is read again before the next try.
+        problem.replaceChildren('Could not confirm this. ', h('button', { type: 'button', class: 'btn', text: 'Reload the reports', onclick: () => panel('reports', 'Reports', paintReports) }));
+        problem.querySelector('button')?.focus();
+      } finally { row.removeAttribute('aria-busy'); }
+    };
+    if (waiting || item.state === 'removed') row.append(h('button', { type: 'button', class: 'btn', text: waiting ? 'Keep it' : 'Show it again', 'aria-label': `${waiting ? 'Keep' : 'Show again'}: ${name}`, onclick: decide('keep') }));
+    if (waiting || item.state === 'kept') row.append(h('button', { type: 'button', class: 'btn clay', text: 'Remove it', 'aria-label': `Remove: ${name}`, onclick: decide('remove') }));
+    const world = item.world, shades = world && (world.right ? SHADES.won : SHADES.lost);
+    return h('article', { class: 'review-card' }, [
+      h('h4', { dir: 'auto', text: name }),
+      world && shades ? h('div', { class: 'report-pictures' }, [cellPicture(world.big, [shades[0], shades[4]], 'The drawing'), cellPicture(world.levels, shades, 'The mosaic')])
+        : item.kind === 'world' ? h('p', { class: 'soft', text: 'Its maker has erased this world.' }) : null,
+      h('p', { text: STATE_SAYS[item.state] }),
+      ...(waiting ? [h('p', { text: item.reporters === 1 ? 'Reported by one person:' : `Reported by ${item.reporters} people:` }),
+        h('ul', { class: 'report-notes' }, item.reports.map((n) => h('li', { dir: 'auto', text: `${n.receivedAt.slice(0, 10)} · ${REPORT_SAYS[n.reason] || n.reason}${n.note ? ` · ${n.note}` : ''}` })))]
+        : [h('p', { class: 'soft', dir: 'auto', text: `Decided on ${item.since.slice(0, 10)}${item.statement ? ` · ${item.statement}` : ''}` })]),
+      h('label', { class: 'report-reason' }, ['Your reason', words]),
+      row, problem,
+    ]);
+  }
+  /** @param {(Reported | Decided)[]} list @param {number} all */
+  const cards = (list, all) => h('div', { class: 'review-cards' }, [...list.map(card), all > list.length ? h('p', { class: 'soft', text: `The first ${list.length} are here.` }) : null]);
+  return [
+    h('h2', { text: 'Reports' }),
+    h('p', { class: 'soft', text: 'Worlds and nicknames that visitors reported. Three different people hide one until you decide. The sender can see your decision by the report’s number, not your reason.' }),
+    said, head, cards(open, counts.open),
+    counts.decided ? h('details', { class: 'review-shown' }, [h('summary', { text: `Decided: ${counts.decided}` }), cards(decided, counts.decided)]) : h('span'),
+  ];
+}
+
 /** @typedef {{ id: string, at: string, book: string, language: string, stars: number, words: string, status: 'waiting' | 'shown', decidedAt: string | null }} BookReview */
 /** Reviews of the books: the owner's list. The server gives it to the owner only, and checks every decision again. */
 async function paintReviews() {
@@ -618,6 +695,6 @@ const currentVisit = adultVisit(adultAnswer, (signal) => {
   token = '';
   byId('signin').hidden = true;
   byId('desk').hidden = true;
-  for (const id of ['me', 'summary', 'money', 'calls', 'practice', 'contracts', 'reviews', 'postcards', 'wallets']) byId(id).replaceChildren();
+  for (const id of ['me', 'summary', 'money', 'calls', 'practice', 'contracts', 'reports', 'reviews', 'postcards', 'wallets']) byId(id).replaceChildren();
   note('');
 });

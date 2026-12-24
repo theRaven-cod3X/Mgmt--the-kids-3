@@ -1,6 +1,6 @@
 # Gap analysis: where we are, where we must be
 
-*Last updated: 15 December 2026, afternoon (after the ToPublish work); the app-chain rows on 22 December. Paths in backticks are paths in theRaven-cod3X/mgmt--the-kids-3. Open worries are tracked in [future-project-x/README.md](../future-project-x/README.md); this file arranges them by area and milestone.*
+*Last updated: 24 December 2026. Paths in backticks are paths in theRaven-cod3X/mgmt--the-kids-3. Open worries are tracked in [future-project-x/README.md](../future-project-x/README.md); this file arranges them by area and milestone.*
 
 ## The milestones
 
@@ -39,29 +39,31 @@
 | Gap | Now | Target | Owner | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
 | Outside services untested | Google sign-in, Turnstile, OpenAI only against stand-ins | Each tried once on the live server | Founder (keys), agents | P0 | blocked |
-| Community links point at nothing | `COMMUNITY_OPEN = false` (`public/config.js`) and `OPEN = false` (both `community.js`): every Community page says *opening soon* | Set both to `true` once the forum and wiki answer | Agents (done), Founder (opening) | P0 | verified (`test/community-pages.test.js`, `test/places.test.js`) |
-| The owner's review of reports | Through the API only, with `x-admin-token`; off without an `ADMIN_TOKEN` of 24+ characters | The token on the server; later a small review page | Founder (token), agents (page) | P0 (token), P2 (page) | blocked (token, with the server); proposed (page) |
+| Community links point at nothing | `COMMUNITY_OPEN = false` (`public/config.js`) and `OPEN = false` (both `community.js`): every Community page says *opening soon* | Set both to `true` once the forum and wiki answer | Agents (done), Founder (opening) | P1 | verified (`test/community-pages.test.js`, `test/places.test.js`) |
+| The owner's review of reports | In the back office: each reported world with its picture, each nickname, the reports, *Keep* and *Remove* with a reason (`server/report-desk.js`). The API with `x-admin-token` stays | Somebody looks every day | Founder | P0 | verified (`test/office.test.js`, `scripts/check-reports.cjs`) |
 | Firestore index for reports | In `firebase/firestore.indexes.json`, not deployed | Deployed, if the server uses Firestore | Founder | P0 (only with Firestore) | blocked |
 | Erase key stored in plain text | Player tag is the erase key | Store a hash; raw tag only on the device | Agents | P1 | proposed |
 | Wallet address on shared games unproven | Kept only after DAO signature, still carried as given | Drop it or require a signature | Agents | P1 | proposed |
-| Daily chat limit per visitor | Built (`PIP_CHAT_VISITOR_CAP`, 100 a day), but `ai/SECURITY.md` still lists it as open | Confirm it live, and tidy the open list | Agents | P1 | verified (code); tidy the doc |
+| Daily chat limit per visitor | Built (`PIP_CHAT_VISITOR_CAP`, 100 a day) | Confirm it live | Agents | P1 | verified (code) |
 | Signed-books ledger location | Writable by the game's user | Root-only folder, backed up, with a lock | Agents | P1 (before the first signed copy) | proposed |
 | Chain anchoring live | Written and unit-tested, off | Seven days of fingerprints on the Hub | Founder (ATOM), agents | P1 | blocked |
 | Android app | The Android workflow checks the app label and original package ID | Verify the signed build on a phone and the PIP the Bot LLM listing in Play Console | Agents, Founder (signing key) | P2 | proposed (`.github/workflows/android.yml`) |
-| The app-chain and its contracts | The node program (`tools/dukat-chain`) runs a workshop with test coins and one validator, contracts included; the four-machine rehearsal is written; the back office shows its health (`DUKAT_RPC_URL`) | A network of four operators on four machines; an outside audit | Agents, four volunteer operators | P2 | verified (workshop, 22 December: `docs/FIRST-VALIDATOR.md`); proposed (network) |
-| Shared worlds on the app-chain | The chain can record a world, but the game sends it none: `server/chain.js` speaks REST, which the node keeps off | Shared worlds recorded on the workshop first, with test coins | Agents | P2 | proposed |
-| Randomness for lots | Model and tests only | A public randomness design | Agents | P2 | proposed |
+| The app-chain and its contracts | `dukatd` runs a practice chain with test coins as a service on one laptop: Assembly, Senate, juries, mining, payments in worlds and the big world game. A desktop app and a browser page go with it | A network of four operators on four machines; an outside audit | Agents, four volunteer operators | P2 | verified (practice, `docs/LAPTOP-CHAIN.md`); proposed (network) |
+| Shared worlds on the app-chain | A wallet brings a finished world to the practice chain with the desktop app or `dukat-wallet`. The website sends the chain nothing | Decide whether the website ever should | Founder | P2 | proposed |
+| A chain cannot take a new version | Every new rule of `dukatd` needs a new chain. Members, licences and recorded worlds come along; coins, stakes, open votes, mined worlds, lands and animals do not (`docs/LAPTOP-CHAIN.md`) | An upgrade by vote on the running chain, rehearsed | Founder (decision), agents | P1 | proposed |
+| First visit on a slow phone line | About 840 KB in 177 files, 6.5 to 8 seconds before the first screen answers (Chromium, 1.6 Mbit/s, 150 ms, processor slowed 4 times). Preloading every module made the first picture later, so that is not the way | `app.js` (340 KB) split by screen | Agents | P2 | proposed |
+| Randomness for lots | Juries and the Senate's ties use a round of the public drand beacon, named beforehand | Tried with the real beacon | Agents | P2 | verified (tests with a beacon of their own); proposed (real beacon) |
 | The DAO's own contract as admin | Founder's key is admin | cw3-style contract ready before the handover | Agents | P3 | proposed |
 
 ## Operations
 
 | Gap | Now | Target | Owner | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| Domain registration and DNS | gameoflife.digital registration not finished; no records | Five domains and www, plus forum and wiki, point at the VPS | Founder | P0 | blocked |
-| The server | Never run on a real VPS | `vps-setup.sh` run once; "What you should see" matches | Founder with an agent | P0 | blocked |
+| Domain registration and DNS | The five sites are live. The forum and the wiki have no address yet | Forum and wiki too | Founder | P1 | verified (sites); blocked (forum, wiki) |
+| The server | One VPS, live since 15 December 2026, releases by hand | The newest tested release installed | Founder with an agent | P0 | verified (`deploy/HOSTINGER.md`) |
 | Server size for the community | Smallest plan suggested for the game | 4 GB or more with swap for Discourse | Founder | P1 | blocked |
 | Monitoring | No alerts | A free outside uptime check that e-mails the owner | Founder, agents | P1 | proposed |
-| Backups off the server | Nightly copies stay on the VPS | A copy somewhere else, and the secrets file saved | Founder | P1 | proposed |
+| Backups off the server | Written: an encrypted copy every night, and one to the owner's computer (`deploy/offsite-backup.sh`, `deploy/fetch-backup.sh`) | Switched on, and one copy restored as a trial | Founder | P0 | verified (scripts); blocked (switching on) |
 | GitHub protection | Push to `main` goes live | Two-factor sign-in, a branch rule, nobody else with write access | Founder | P0 | proposed |
 | Node updates | Dependency-free, so no automatic CVE fixes | Keep Node on the current LTS line | Agents | P2 | proposed |
 
@@ -71,7 +73,7 @@
 | --- | --- | --- | --- | --- | --- |
 | Privacy notice contact (GDPR Art. 13) | R.P.T.P and privacy@gameoflife.digital named (`PRIVACY_CONTACT` in `public/config.js`, the About page) | The mailbox exists and is read; a lawyer confirms the pseudonym is enough | Founder | P0 | verified (text); blocked (mailbox) |
 | Processors named | Hostinger, Google, Cloudflare, OpenAI (with the EU's standard contractual clauses) and the forum's e-mail provider named, with keeping times and rights | OpenAI's DPA and SCCs accepted before `OPENAI_API_KEY` is set | Founder | P0 | verified (text); blocked (DPA) |
-| DSA notice and action | Report button for gallery worlds and public nicknames, receipts, hidden after 3 different reporters, the owner's decision with reasons (`public/reports.js`, `test/reports.test.js`) | The statement of reasons to the maker (Art. 17); a person who answers | Agents (after asking the owner), Founder | P0 (Art. 16), P1 (Art. 17) | verified (Art. 16); proposed (Art. 17) |
+| DSA notice and action | Report button for gallery worlds and public nicknames, receipts, hidden after 3 different reporters, the owner's decision with reasons in the back office (`public/reports.js`, `test/reports.test.js`) | A person who answers. Telling the maker why (Art. 17) asks for a way to reach them, and the game keeps none: a note in the game would do it | Agents (after asking the owner), Founder | P0 (Art. 16), P1 (Art. 17) | verified (Art. 16); proposed (Art. 17) |
 | Accessibility (EAA) | 7 / 10: keyboard and screen-reader play built, *Bigger and slower* | WCAG 2.1 AA as the working target; a real screen-reader pass | Agents | P1 | in progress |
 | Backups and erasure | Erased data stays in backups up to 14 days | Said in the privacy notice | Agents | P0 | verified (the About page: *Copies of the database: 14 days*) |
 | Forum and wiki legal settings | Empty | Name, place for disputes, wiki text licence, privacy notice for the forum | Founder | P1 | blocked |
@@ -96,11 +98,11 @@
 
 | Gap | Now | Target | Owner | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| The books' text | Not in the repository | Gaia's book and Tayo's book readable, titles confirmed | Founder | P1 | blocked |
+| The books' text | Pip's books for every age are readable. Gaia's book and Tayo's book are the owner's to give | Titles confirmed | Founder | P1 | blocked |
 | Prices and levels | Readings not confirmed | The ladder, the level names and what each level is, and the signed price confirmed | Founder | P1 | proposed |
 | Preset world | Mom, Dad and Doggy with no boards | Their recorded games, or the entries removed | Founder | P2 | blocked |
 | The owner's music | Synth tune | A supplied track configured through `MUSIC_TRACK_URL` | Founder | P3 | blocked |
-| The project's book as one PDF | Asked, not built | A script that rebuilds it from `docs/` | Agents | P2 | proposed |
+| The project's book as one PDF | Built: `scripts/dao-book.mjs` makes a new edition when the Charter, the coin or the chain document changes. The coin and chain documents still say that nothing runs on a chain, although a practice chain does | One new edition with corrected words, after the owner's word | Founder, agents | P1 | verified (script); blocked (words) |
 | Heroes reached | 0 of 6 | Set by hand on the day a hero has seen the game | Founder | P3 | proposed |
 
 ## Accessibility
@@ -109,7 +111,7 @@
 | --- | --- | --- | --- | --- | --- |
 | Keyboard play of the rounds | Arrow keys, Home, End and Space on every board; the keyboard stays on the same control when the page is drawn again | Done | Agents | P0 | verified (`public/app.js`, `public/zoomboard.js`; checks in `docs/MANUAL.md` section 1) |
 | Screen readers | Every square has a name; one polite live region reads the generation, living cells and the result; never tried with a real screen reader | A real screen-reader user plays the rounds, the questions, the gallery and the leaderboard | Agents, a real screen-reader user | P1 | verified (built); proposed (a real pass) |
-| Contrast and targets | Not fully checked | 4.5:1 text contrast by day and night; 44 by 44 px targets | Agents | P1 | proposed |
+| Contrast and targets | An automatic check (axe-core) of about 60 pages at 390 and 1280 px, English and Arabic, found no text under 4.5:1 after the fix of 24 December. The cream look was not covered, because Christmas covers it until 31 December | The same check in January in the cream look; 44 by 44 px targets | Agents | P1 | verified (night, Christmas); proposed (cream) |
 | Playing without sight | "Coming soon" on the language page | A described, audio-first way to play | Agents | P3 | proposed |
 | Seniors | *Bigger and slower*: large text and targets, slow worlds, calm mode | See [seniors.md](../sites/seniors.md) | Agents | P1 | verified |
 
@@ -117,8 +119,8 @@
 
 | Gap | Now | Target | Owner | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| Game sentences | 332 waiting; being translated into all 34 languages on 15 Dec | All 34 languages, with a test that fails on a missing key | Agents | P1 | in progress (merged before the commit) |
-| Small sites | Mars, garden, workshop, shop, journey, community, codes in English only; they have no translation system | At least the 34 game languages | Agents | P1 | proposed |
+| Game sentences | 1,557 sentences, none waiting, in all 35 languages (`scripts/untranslated.mjs`) | Stays so | Agents | P1 | verified |
+| Small sites | Translated, by the shell's page words. English only: the back office, the 18+ readers' window, the desktop app and the wallet page | The desktop app and the 18+ window in the big languages first | Agents | P2 | verified (sites); proposed (the rest) |
 | Native review | None; AI-written | Native speakers for the top languages first (Czech, Slovak, German, Polish, Ukrainian, Spanish) | Founder, translators | P2 | proposed |
 | Gendered address | Czech, Slovak and Spanish address the player in the masculine | Neutral forms | Translators | P2 | proposed |
 | Every language for the DAO | Required by the Charter | All proposals and results in every game language | Agents, translators | P3 | proposed |

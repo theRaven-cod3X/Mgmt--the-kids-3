@@ -68,9 +68,10 @@ export const officeMessage = (address, nonce, at = {}) => ['PIP the Bot LLM back
  * @param {import('./book-chain.js').MintCheck | null} [o.mintCheck] checks a mint against the chain first, once the contract exists
  * @param {{ snapshot(): Promise<Record<string, unknown>> } | null} [o.contracts] the DAO's contracts on the chain, read-only (DAO_ADDRESSES_FILE)
  * @param {{ snapshot(): Promise<Record<string, unknown>> } | null} [o.practice] the practice chain on this computer, read-only (DUKAT_RPC_URL)
+ * @param {ReturnType<typeof import('./report-desk.js').createReportDesk> | null} [o.reports] what visitors reported, and the owner's decisions
  */
 export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany, postcardsFromVisitor, visitor, owners, viewers = [], chain = null, domain, minGroup, now, cosmosAccount,
-  postcardDir, postcardsOpen, postcardsDailyCap = 300, wallets = null, bookEditions = null, site = '', mintCheck = null, contracts = null, practice = null }) {
+  postcardDir, postcardsOpen, postcardsDailyCap = 300, wallets = null, bookEditions = null, site = '', mintCheck = null, contracts = null, practice = null, reports = null }) {
   /** @type {Map<string, OfficeChallenge>} */
   const challenges = new Map();
   /** A wallet address as kept here, or null. @param {unknown} text @returns {{ address: string, kind: 'eth' | 'cosmos' } | null} */
@@ -381,6 +382,16 @@ export function createOfficeApi({ office, store, guardian, send, bodyOf, tooMany
         send(res, 200, office.postcards.get(p.id));
         return true;
       }
+    }
+    // Reported worlds and nicknames: the owner sees each with its picture, and keeps or removes it (server/report-desk.js).
+    if (reports && parts[2] === 'reports' && parts.length === 3 && req.method === 'GET') { send(res, 200, await reports.desk()); return true; }
+    if (reports && parts[2] === 'reports' && parts.length === 3 && req.method === 'POST') {
+      const body = await bodyOf(req, res);
+      if (!body) return true;
+      const decided = await reports.decide(body);
+      if (decided) send(res, 200, decided);
+      else send(res, 400, { error: 'A decision needs kind, target, decision (keep or remove) and at most 500 characters of reasons.' });
+      return true;
     }
     // Reviews of the books: the owner reads the waiting ones, and shows, hides or erases each (server/book-reviews.js).
     if (parts[2] === 'reviews' && parts.length === 3 && req.method === 'GET') {
