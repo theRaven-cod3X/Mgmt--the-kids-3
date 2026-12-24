@@ -4,7 +4,7 @@ One big world for everybody on the practice chain: 16,384 × 16,384 squares, gro
 
 The page is **World** in `dukat-wallet page` ([guide](PRACTICE-WALLET.md)). The rules are in [`tools/dukat-chain/realm`](../tools/dukat-chain/realm).
 
-This is the first part, **one full trip**. What comes later is [at the end](#not-there-yet).
+Two parts are built: **one full trip**, and **the map room** with harvests and buildings. What comes later is [at the end](#not-there-yet).
 
 ## The world
 
@@ -65,6 +65,33 @@ An animal is won by a puzzle. Its shape has lost one or two squares, and with th
 
 A wallet frees at most four lands in a world and never owns more than four. It brings up to three animals home from one trip.
 
+## The map room
+
+It opens on the page after the first trip that was handed in. There a player collects harvests and builds. A touch on any land of the map says who guards it and what it would give.
+
+### Harvests
+
+A land gives its harvest by its ground: wood from forest, ore from rock and snow, fish from shallow water and swamp, grain from grass. Beach and grass also hold a little ore. A land gives roughly 100 to 200 goods a day, and at least 4 of each. The sea changes the ground, so a harvest changes with the ages.
+
+- It waits for 14 days. Then no more comes in until the owner collects it. Nothing that waits is lost by being late.
+- A camp that sleeps under water gives nothing, and what waited there is gone. The page says how long the sea still needs.
+- One signature collects from all own lands. It costs the network's fee and nothing else.
+- Goods belong to the wallet, pay for buildings and cannot be sold, given away or turned into coins. What a player gathers on a trip stays on that trip, so a program that walks all day fills no store.
+
+### Buildings
+
+| Building | Size 1 costs | What each size does |
+| --- | --- | --- |
+| Farm | 40 wood, 40 grain | The land gives a quarter more |
+| Workshop | 60 wood, 30 ore | Trips from here begin with 4 wood and 2 stone more |
+| Wall | 20 wood, 80 ore | The camp stays awake about a month longer when the sea comes |
+| Watchtower | 60 wood, 40 ore | On trips from here enemies notice you one square later |
+| Shrine | 40 ore, 40 fish, 40 grain | Trips from here begin with one more heart |
+
+Each has three sizes. Size 2 costs four times as much as size 1, and size 3 nine times. On rock and snow everything costs three times as much. Buildings are part of the land's NFT and go with it when it is given away.
+
+A wall keeps the camp awake, but the squares outside it are flooded all the same. No trip can begin there any more.
+
 ## What the chain does
 
 `dukat-wallet`, next to the node, is the live game. It moves the enemies and writes a log of what the player did, usually 150 to 200 bytes. When the player hands it in with Keplr, every validator plays the log again and comes to the same end, or refuses it. Whoever is first gets a land or an animal.
@@ -72,6 +99,8 @@ A wallet frees at most four lands in a world and never owns more than four. It b
 | Message | What it does |
 | --- | --- |
 | `MsgTrip` | Plays a trip again and makes its NFTs |
+| `MsgCollect` | Brings the harvest of own lands into the store |
+| `MsgBuild` | Builds on an own land, or makes a building one size bigger |
 | `MsgGiveLand`, `MsgGiveAnimal` | Give an NFT to somebody else |
 
 An NFT keeps its story: who found it and when, how many trips it was on, how many enemies were beaten and how far it went.
@@ -85,7 +114,7 @@ A usual trip takes about 1.4 million gas and 40 to 60 milliseconds to play again
 ```sh
 cd tools/dukat-chain
 go test ./realm                          # the world, the ages, the puzzles, false logs, a fall
-go test ./app -run ATrip                 # NFTs, fees, limits, giving, a sea that rises
+go test ./app -run 'ATrip|AHarvest'                 # NFTs, fees, limits, giving, a sea that rises
 go test ./rehearse -run TheBigWorld      # a real node and the page, from a temple to the NFT
 ```
 
@@ -102,4 +131,4 @@ go test ./rehearse -run TheBigWorld      # a real node and the page, from a temp
 
 ## Not there yet
 
-Chosen, and not built: harvests that differ by ground, buildings, a map room to rule from, attacks on rivals' buildings, neighbours who help, a market, a patron god for each player, great monsters in lairs far from the temples, twelve labours with titles, ships, storms and worlds across the ocean, seasons, and laying a grown world on a land.
+Chosen, and not built: attacks on rivals' harvests and buildings, neighbours who help, a market, a patron god for each player, great monsters in lairs far from the temples, twelve labours with titles, ships, storms and worlds across the ocean, seasons, and laying a grown world on a land.

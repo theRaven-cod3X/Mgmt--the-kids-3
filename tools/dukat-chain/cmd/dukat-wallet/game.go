@@ -168,8 +168,14 @@ func gameWords(msgs []sdk.Msg) string {
 			return "Hand in a board for world " + short(m.Id)
 		case *realm.MsgTrip:
 			return fmt.Sprintf("Hand in my trip %d through the big world, and make what I brought home mine", m.Number)
+		case *realm.MsgCollect:
+			return "Collect the harvest of my lands"
+		case *realm.MsgBuild:
+			if int(m.Building) < len(realm.Buildings) { // the chain refuses any other
+				return "Build or enlarge the " + strings.ToLower(realm.Buildings[m.Building].Name) + " on " + landName(m.Number)
+			}
 		case *realm.MsgGiveLand:
-			return fmt.Sprintf("Give land %d to %s", m.Number, m.To)
+			return "Give " + landName(m.Number) + " to " + m.To
 		case *realm.MsgGiveAnimal:
 			return fmt.Sprintf("Give animal %d to %s", m.Id, m.To)
 		}
@@ -535,6 +541,18 @@ func (c *chain) answered(res *sdk.TxResponse, out object) error {
 				return err
 			}
 			out["accepted"], out["paid"] = x.Accepted, inWhole(x.Paid)
+		case sdk.MsgTypeURL(&realm.MsgCollectResponse{}):
+			var x realm.MsgCollectResponse
+			if err := x.Unmarshal(any.Value); err != nil {
+				return err
+			}
+			out["goods"] = x.Goods
+		case sdk.MsgTypeURL(&realm.MsgBuildResponse{}):
+			var x realm.MsgBuildResponse
+			if err := x.Unmarshal(any.Value); err != nil {
+				return err
+			}
+			out["size"] = x.Size_
 		case sdk.MsgTypeURL(&realm.MsgTripResponse{}):
 			var x realm.MsgTripResponse
 			if err := x.Unmarshal(any.Value); err != nil {

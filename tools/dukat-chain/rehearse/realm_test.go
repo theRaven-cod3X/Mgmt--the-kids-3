@@ -100,6 +100,12 @@ func TestTheBigWorld(t *testing.T) {
 	require.Equal(t, true, land["mine"])
 	require.Contains(t, signAndSend(t, key, answers{"do": "trip"}), "no trip")
 
+	// The map room knows the land. Its first harvest takes most of a day, so nothing can be collected or built yet.
+	require.Len(t, land["buildings"], 5)
+	require.NotZero(t, land["daily"].(answers)["grain"])
+	require.Contains(t, signAndSend(t, key, answers{"do": "harvest", "lands": []any{land["number"]}}), "ripe")
+	require.Contains(t, signAndSend(t, key, answers{"do": "build", "land": land["number"], "building": 0}), "it takes")
+
 	// The next one begins at the own camp, with the animal.
 	first, problem := visit(t, "/api/realm/begin", answers{"address": me, "start": land["number"], "friend": animal["id"].(float64) + 1})
 	require.Empty(t, problem)
