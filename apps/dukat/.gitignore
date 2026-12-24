@@ -1,0 +1,7 @@
+node_modules
+/build
+/.svelte-kit
+/src-tauri/target
+/src-tauri/gen
+# The two programs the app brings, made by scripts/parts.sh
+/src-tauri/parts

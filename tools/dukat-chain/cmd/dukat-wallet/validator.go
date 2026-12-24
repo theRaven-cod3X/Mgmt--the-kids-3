@@ -11,6 +11,8 @@ import (
 	"strings"
 	"time"
 
+	"cosmossdk.io/math"
+
 	edkey "github.com/cosmos/cosmos-sdk/crypto/keys/ed25519"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	slashingtypes "github.com/cosmos/cosmos-sdk/x/slashing/types"
@@ -134,3 +136,116 @@ func newKey(from sdk.AccAddress, signer string) (sdk.Msg, error) {
 	}
 	return stakingtypes.NewMsgRotateConsPubKey(sdk.ValAddress(from).String(), &edkey.PubKey{Key: key})
 }
+
+// ---------- joining, and moving between validators ----------
+
+const (
+	// bond is what the Charter asks of a validator's own stake. pocketMoney pays the newcomer's first fees.
+	bond        = 1_000
+	pocketMoney = 1
+	// most is the highest commission the chain accepts, in percent.
+	most = 10
+	// termYears is how long a licence runs if no other validator's licence says when the term ends.
+	termYears = 3
+)
+
+func move(from sdk.AccAddress, in intent) (sdk.Msg, error) {
+	n, err := amount(in.Amount)
+	if err != nil {
+		return nil, err
+	}
+	for _, v := range []string{in.From, in.Validator} {
+		if _, err := sdk.ValAddressFromBech32(v); err != nil {
+			return nil, errors.New("choose a validator")
+		}
+	}
+	if in.From == in.Validator {
+		return nil, errors.New("this is the same validator")
+	}
+	return stakingtypes.NewMsgBeginRedelegate(from.String(), in.From, in.Validator, n), nil
+}
+
+// createValidator makes this wallet the operator of a new validator. The chain checks the licence itself.
+func createValidator(from sdk.AccAddress, in intent) (sdk.Msg, error) {
+	key, err := base64.StdEncoding.DecodeString(in.Signer)
+	if err != nil || len(key) != ed25519.PublicKeySize {
+		return nil, errors.New("this is not the public half of a signing key")
+	}
+	n, err := amount(in.Amount)
+	if err != nil {
+		return nil, err
+	}
+	if n.Amount.LT(math.NewInt(bond * millionth)) {
+		return nil, fmt.Errorf("a validator stakes at least %d DUKT of its own", bond)
+	}
+	keeps, err := math.LegacyNewDecFromStr(strings.TrimSpace(in.Keeps))
+	if err != nil || keeps.IsNegative() || keeps.GT(math.LegacyNewDec(most)) {
+		return nil, fmt.Errorf("a validator keeps 0 to %d percent of the pay", most)
+	}
+	if strings.TrimSpace(in.Name) == "" {
+		return nil, errors.New("a validator needs a name")
+	}
+	limit := math.LegacyNewDecWithPrec(most, 2)
+	return stakingtypes.NewMsgCreateValidator(sdk.ValAddress(from).String(), &edkey.PubKey{Key: key}, n,
+		stakingtypes.Description{Moniker: strings.TrimSpace(in.Name)},
+		stakingtypes.NewCommissionRates(keeps.QuoInt64(100), limit, math.LegacyNewDecWithPrec(1, 2)), math.NewInt(bond*millionth))
+}
+
+// readyToLetIn asks the chain what a proposal has to do before somebody can run a validator.
+func (c *chain) readyToLetIn(ctx context.Context, p *proposal) error {
+	who, err := account(p.Who)
+	if err != nil {
+		return err
+	}
+	var is struct{ Weight *uint64 }
+	if err := c.ask(ctx, membersCode, object{"member": object{"addr": who.String()}}, &is); err != nil {
+		return err
+	}
+	p.member = is.Weight != nil
+	status, err := c.Client.Status(ctx)
+	if err != nil {
+		return errors.New("the node does not answer")
+	}
+	now := status.SyncInfo.LatestBlockTime
+	all, err := dukat.NewQueryClient(c).Licences(ctx, &dukat.QueryLicencesRequest{})
+	if err != nil {
+		return plain(err)
+	}
+	p.until = now.AddDate(termYears, 0, 0).Unix()
+	last := int64(0) // everybody's licence ends with the term
+	for _, l := range all.Licences {
+		if l.Operator == sdk.ValAddress(who).String() && !l.Revoked && l.Until > now.Unix() {
+			return errors.New("this wallet may run a validator already")
+		}
+		last = max(last, l.Until)
+	}
+	if last > now.AddDate(0, 1, 0).Unix() {
+		p.until = last
+	}
+	return nil
+}
+
+// letIn makes one decision of everything a new validator needs: to be a member, a licence, and if wanted the test
+// coins for the stake.
+func (p *proposal) letIn() ([]object, error) {
+	who, err := account(p.Who)
+	if err != nil {
+		return nil, err
+	}
+	var do []object
+	if !p.member {
+		do = append(do, object{"update_members": object{"add": []string{who.String()}, "remove": []string{}}})
+	}
+	do = append(do, object{"grant_licence": object{"operator": sdk.ValAddress(who).String(), "until": p.until}})
+	if p.Amount != "" {
+		n, err := amount(p.Amount)
+		if err != nil {
+			return nil, err
+		}
+		do = append(do, object{"spend": object{"to": who.String(), "amount": object{"denom": n.Denom, "amount": n.Amount.String()}}})
+	}
+	return do, nil
+}
+
+// publicText writes a public signing key the way it stands on a card.
+func publicText(key []byte) string { return base64.StdEncoding.EncodeToString(key) }

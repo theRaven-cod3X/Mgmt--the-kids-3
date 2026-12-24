@@ -1,0 +1,120 @@
+<script lang="ts">
+	// Makes a wallet, or brings one back from its 24 words. The words stay on this sheet: nothing here writes them to a
+	// file, a log or the clipboard, and they are gone when it closes.
+	import { onDestroy } from 'svelte';
+	import { wallet, whyNot } from '#lib/api.ts';
+	import { app } from '#lib/app.svelte.ts';
+	import coin from '$art/coin.png';
+	import Dialog from './Dialog.svelte';
+
+	let { how, onclose }: { how: 'new' | 'old'; onclose: () => void } = $props();
+
+	let step = $state<'name' | 'words' | 'test' | 'done'>('name');
+	let name = $state(app.purses.wallets.length ? '' : 'my-first');
+	let secret = $state<{ words: string[]; ask: number[] }>({ words: [], ask: [] });
+	let answers = $state(['', '', '']);
+	let phrase = $state('');
+	let passphrase = $state('');
+	let again = $state('');
+	let wrong = $state('');
+	let busy = $state(false);
+	const first = $derived(!app.purses.hasPassphrase);
+
+	function wipe() {
+		secret = { words: [], ask: [] };
+		answers = ['', '', ''];
+		phrase = passphrase = again = '';
+		void wallet('drop').catch(() => {});
+	}
+	onDestroy(wipe);
+
+	const attempt = (act: () => Promise<void>) => async (e: SubmitEvent) => {
+		e.preventDefault();
+		wrong = '';
+		busy = true;
+		try {
+			await act();
+		} catch (x) {
+			wrong = whyNot(x);
+		} finally {
+			busy = false;
+		}
+	};
+	const samePassphrase = () => {
+		if (first && passphrase !== again) throw new Error('The two passphrases are not the same.');
+	};
+	async function made() {
+		wipe();
+		await app.readPurses();
+		app.choose(name);
+		step = 'done';
+	}
+	const begin = attempt(async () => {
+		secret = await wallet('words', { name });
+		step = 'words';
+	});
+	const keep = attempt(async () => {
+		samePassphrase();
+		await wallet('keep', { answers: $state.snapshot(answers), passphrase });
+		await made();
+	});
+	const restore = attempt(async () => {
+		samePassphrase();
+		await wallet('restore', { name, words: phrase, passphrase });
+		await made();
+	});
+</script>
+
+{#snippet lock()}
+	<label>{first ? 'Choose a passphrase' : 'Passphrase'}<small>{first ? 'It locks all wallets on this computer. At least 8 characters. It cannot replace the 24 words.' : 'The one that locks the other wallets on this computer.'}</small>
+		<input type="password" bind:value={passphrase} required autocomplete="off" />
+	</label>
+	{#if first}<label>The same passphrase again<input type="password" bind:value={again} required autocomplete="off" /></label>{/if}
+{/snippet}
+{#snippet called()}
+	<label>What should this wallet be called?<small>Only you see this name. Up to 32 small letters, digits and dashes.</small>
+		<input bind:value={name} required maxlength="32" pattern="[a-z0-9][a-z0-9\-]*" autocomplete="off" spellcheck="false" />
+	</label>
+{/snippet}
+{#snippet ending(go: string)}
+	{#if wrong}<p class="wrong" role="alert">{wrong}</p>{/if}
+	<div class="acts two"><button type="button" class="cancel" onclick={onclose}>Cancel</button><button class="go" disabled={busy}>{go}</button></div>
+{/snippet}
+
+<Dialog title={step === 'done' ? 'Your wallet is ready' : how === 'old' ? 'Bring a wallet back' : step === 'words' ? 'Write down these 24 words' : step === 'test' ? 'Look at your paper' : 'A new wallet'} {onclose} stay={step === 'words' || step === 'test'}>
+	{#if step === 'done'}
+		<div class="told"><img src={coin} alt="" /><p>{app.me?.address}</p><p class="quiet">Keep the paper with the 24 words somewhere safe. It is the only way back if this computer breaks.</p></div>
+		<!-- svelte-ignore a11y_autofocus -->
+		<div class="acts"><button class="go" autofocus onclick={onclose}>Done</button></div>
+	{:else if how === 'old'}
+		<form onsubmit={restore}>
+			{@render called()}
+			<label>Its 24 words<small>In order, with a space between them. Type them only here, never into a website or a chat.</small>
+				<textarea bind:value={phrase} required autocomplete="off" spellcheck="false" autocapitalize="none"></textarea>
+			</label>
+			{@render lock()}
+			{@render ending('Bring it back')}
+		</form>
+	{:else if step === 'name'}
+		<form onsubmit={begin}>
+			{@render called()}
+			<p class="quiet">Next you see 24 secret words. Have paper and a pen ready, and make sure that nobody can see the screen.</p>
+			{@render ending('Show the words')}
+		</form>
+	{:else if step === 'words'}
+		<p>Whoever has these words has the wallet. Write them on paper, in this order. No photo, no file, no message.</p>
+		<ol class="words">{#each secret.words as word, i (i)}<li>{word}</li>{/each}</ol>
+		<div class="acts two"><button type="button" class="cancel" onclick={onclose}>Cancel</button><button class="go" onclick={() => (step = 'test')}>They are on my paper</button></div>
+	{:else}
+		<form onsubmit={keep}>
+			<div class="three-in">
+				{#each secret.ask as place, i (place)}
+					<label>Word {place + 1}<input bind:value={answers[i]} required autocomplete="off" spellcheck="false" autocapitalize="none" /></label>
+				{/each}
+			</div>
+			<p><button type="button" class="raised" onclick={() => (step = 'words')}>Show the words again</button></p>
+			{@render lock()}
+			{@render ending('Keep this wallet')}
+		</form>
+	{/if}
+</Dialog>

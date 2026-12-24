@@ -1,11 +1,13 @@
 # The practice chain on your own Linux computer
 
-This runs the dukát workshop chain with one validator on a Linux laptop or PC, in the background, so that you can practise with wallets. **Test coins only.** They are worth nothing, and nobody outside your computer can see the chain or join it. For the project's server there is [another guide](FIRST-VALIDATOR.md).
+This runs the dukát workshop chain with one validator on a Linux laptop or PC, in the background, so that you can practise with wallets. **Test coins only.** They are worth nothing, and nobody outside your computer can see the chain or join it, until you [let another computer in](DESKTOP-APP.md#join-somebodys-chain-as-a-validator). For the project's server there is [another guide](FIRST-VALIDATOR.md).
 
 **Mining makes no new DUKT.** All the coins of this chain are there from its first block, and nothing in the program can make more. Two kinds of work are paid, both with coins that exist already:
 
 - **Signing blocks.** A validator puts down a stake and runs `dukatd`, which this guide installs. The pay comes from a reserve set aside for validators.
 - **Growing a world of the Game of Life.** `dukat-wallet world mine` searches for a bigger board. Whoever finds one gets the fee that the world's owner set aside for it. The search needs a stake of at least 1 DUKT behind the world, and a false answer costs 5% of that stake. [How it works](LIFE-MINING.md).
+
+**Rather a window than commands?** The [desktop app](DESKTOP-APP.md) does all of this, needs nothing built, and works with the chain from this guide.
 
 ## What you need
 
@@ -52,6 +54,9 @@ An older program cannot do this. Then the command says so and makes nothing. Wit
 | `dukat-laptop restore FILE` | Puts a backup in the place of a stopped chain |
 | `dukat-laptop query ...` | Asks the chain, for example `dukat-laptop query bank balances dukat1...` |
 | `dukat-laptop carry FILE` | Writes a stopped chain's worlds and licences to a file, to begin a new chain with |
+| `dukat-laptop aside` | Stops this chain for good and puts it away, to join or begin another |
+| `dukat-laptop open`, `card`, `let-in`, `accept`, `close` | One chain [on several computers](DESKTOP-APP.md#join-somebodys-chain-as-a-validator) of one private network |
+| `dukat-laptop next-key`, `swap-key` | Another key to sign blocks with |
 | `dukat-laptop remove` | Takes the service and the program away. The chain, its key and the backups stay |
 
 After a crash the chain starts again by itself. It starts when you log in and stops when you log out. While the laptop sleeps, the chain sleeps too, and then goes on. [A short check](#check-restart-logout-and-sleep) shows that this works on your laptop.
@@ -102,7 +107,7 @@ dukat-laptop restore ~/.local/share/dukat-laptop/backups/dukat-....tar.gz
 dukat-laptop start
 ```
 
-Everything after the backup is undone, payments included. The record of what the validator signed last goes back too, so it signs some block numbers a second time. In a workshop of one that does no harm. **On a chain with other validators, never do this.** The replaced chain moves to `~/.local/share/dukat-laptop/old`, and its key is put away there, so it cannot sign again. A backup file always holds a working key, so never unpack one by hand to run it.
+Everything after the backup is undone, payments included. The record of what the validator signed last goes back too, so it signs some block numbers a second time. In a workshop of one that does no harm. **On a chain with other validators, never do this.** `restore` refuses it on a chain that was opened to other computers. The replaced chain moves to `~/.local/share/dukat-laptop/old`, and its key is put away there, so it cannot sign again. A backup file always holds a working key, so never unpack one by hand to run it.
 
 ## When the program changes
 

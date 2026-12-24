@@ -1,0 +1,79 @@
+# The dukát desktop app
+
+**Test coins only.** One window for everything `dukat-wallet` and `dukat-laptop` do on a practice chain: wallets, staking, the Assembly, juries, worlds, and a validator of your own. It also lets other computers in your private network join your chain as validators. Linux on x86_64 for now.
+
+It uses the same wallets (`~/.dukat-wallet`) and the same chain (`~/.local/share/dukat-laptop`) as the terminal. You can use both, and taking the app away touches neither.
+
+## Install it
+
+| File | How | Needs |
+| --- | --- | --- |
+| `dukat-desktop-….tar.gz` | Unpack it and run `bash install.sh`. `bash install.sh remove` takes it away | No administrator password |
+| `Dukat_…_amd64.AppImage` | Make it executable and open it | No administrator password |
+| `Dukat_…_amd64.deb` | `sudo apt install ./Dukat_…_amd64.deb` | The administrator password |
+
+The first and the last need WebKitGTK 4.1, which Ubuntu 24.04 and newer desktops have (`libwebkit2gtk-4.1-0`). The packages run on systems at least as new as the one they were built on. The app brings `dukatd` and checks it against the checksum of the tested one, so nothing has to be built.
+
+## The rooms
+
+| Room | What you do there |
+| --- | --- |
+| Wallet | Make a wallet or bring one back from its 24 words, send, receive, collect, see what happened, lock, forget |
+| Staking | Stake with a validator, take it back, move it to another one, collect |
+| Assembly | Propose, support, vote, hand a decision on, carry it out, ask a jury to stop one |
+| Juries | Bring a case, draw the jury, answer, close, appeal |
+| Worlds | Play Pip, watch a world's whole life, ask for a bigger board, search for one, give a world away, bring one from the game |
+| My validator | Begin a chain or join one, start, stop, back up, put a backup back, read the log, return after an absence, change the signing key, begin again with a new version, put a chain away |
+| Network | See every validator and how well it works, open your computer to your network, let another computer in |
+
+Every transaction is shown in words, with its fee and its chain, before you sign it.
+
+## Join somebody's chain as a validator
+
+Both computers have to be in one private network: the same home, or a network like Tailscale. The app refuses every other address, so the chain is never open to the internet, and a computer that was not let in is turned away.
+
+| | On the computer that has the chain (A) | On the new computer (B) |
+| --- | --- | --- |
+| 1 | **Network**, *Open it* | **Wallet**, *Make a wallet* |
+| 2 | | **My validator**, *Join one*. Send the card to A. It holds nothing secret |
+| 3 | **Network**: paste the card, *Write the invitation*. Send the file to B | |
+| 4 | *Propose a licence for them*, then vote in the **Assembly**, hand the decision on and carry it out | **My validator**: pick the invitation. The node fetches every block |
+| 5 | | *Begin my validator* with 1,000 DUKT. It signs from the next block but one |
+
+The proposal makes B's wallet a member if it is none, gives it a licence for three years, and sends it 1,001 test DUKT from the treasury. On a quick practice chain the talk takes 21 minutes, the vote 14 and the wait up to 7.
+
+**Two or three validators stop when one is away.** A block needs more than two thirds of the stake that counts. From four equal ones on, one may be missing.
+
+**One key, one computer.** Two computers that sign with the same key lose 5% of the stake and the licence, for good. That is why a chain that other computers know refuses to put a backup back.
+
+In the terminal the same steps are `dukat-laptop open`, `card`, `let-in` and `accept`, and `dukat-laptop` without anything lists them.
+
+## Where the secrets are
+
+The window is a SvelteKit page with no way to the internet. It can call only the commands in [`src-tauri/src/lib.rs`](../apps/dukat/src-tauri/src/lib.rs). Rust passes them to two programs:
+
+- `dukat-wallet desktop` holds the wallets and speaks to the node. The two talk over a pipe, so no port is open. The keys stay encrypted on the disk and never leave this program. The window gets back what a transaction does and a number, and only that one can then be signed. The wallets lock after ten minutes without a signature.
+- `dukat-laptop` runs the node as a service of your own user.
+
+The 24 words are on the screen once, when you make a wallet. They cannot be copied, and nothing writes them to a file or a log. The words you type to bring a wallet back, and your passphrase, go through the window and Rust to `dukat-wallet`, and are kept nowhere else.
+
+This is the one place outside the terminal where this project handles wallet keys. The owner chose it on 24 December 2026, for practice chains only: `dukat-wallet` refuses any chain whose name does not begin with `dukat-workshop-`.
+
+## Build it
+
+You need Node 22.13, Rust, Go 1.21, and on Debian or Ubuntu the packages `libwebkit2gtk-4.1-dev`, `patchelf` and `python3`.
+
+```sh
+cd apps/dukat
+npm ci
+npm run package        # the finished files are in src-tauri/target/release/bundle
+```
+
+`npm run check` checks the types, and `cargo test` in `src-tauri` runs the Rust tests. The wallet's own tests are `go test ./cmd/dukat-wallet` in `tools/dukat-chain`.
+
+## Not there yet
+
+- Windows and Mac. The node runs as a systemd service.
+- Nobody has pressed every button on two real laptops. The tests ran the finished app on computers with separate networks inside one machine.
+- The packages are not signed, and the app does not update itself.
+- English only.

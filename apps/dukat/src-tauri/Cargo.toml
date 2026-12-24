@@ -1,0 +1,28 @@
+[package]
+name = "dukat-desktop"
+version = "0.1.0"
+description = "Dukát: a wallet and a validator for the practice chain, in one window"
+authors = ["R.P.T.P"]
+license-file = "../../../LICENSING.md"
+repository = "https://github.com/theRaven-cod3X/mgmt--the-kids-3"
+edition = "2021"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = [] }
+tokio = { version = "1", features = ["fs", "io-util", "macros", "process", "rt", "sync", "time"] }
+ureq = { version = "3", default-features = false }
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

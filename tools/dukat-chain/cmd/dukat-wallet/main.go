@@ -80,6 +80,17 @@ func rootCommand() *cobra.Command {
 		return p.do(ctx, a[0], intent{Do: "send", To: to.String(), Amount: a[2]}, fmt.Sprintf("Send %s DUKT to %s", a[2], to))
 	})
 	add("validators", "Show who secures the chain", cobra.NoArgs, func(ctx context.Context, _ []string) error { return p.validators(ctx) })
+	add("move WALLET AMOUNT FROM TO", "Move stake to another validator at once", cobra.ExactArgs(4), func(ctx context.Context, a []string) error {
+		from, err := p.pick(ctx, a[2:3])
+		if err != nil {
+			return err
+		}
+		to, err := p.pick(ctx, a[3:])
+		if err != nil {
+			return err
+		}
+		return p.do(ctx, a[0], intent{Do: "move", Amount: a[1], From: from.Operator, Validator: to.Operator}, fmt.Sprintf("Move %s DUKT of stake from %s to %s", a[1], from.Name, to.Name))
+	})
 	for do, short := range map[string]string{"stake": "Stake test coins with a validator", "unstake": "Take stake back. It is free after 21 days"} {
 		add(do+" WALLET AMOUNT [VALIDATOR]", short, cobra.RangeArgs(2, 3), func(ctx context.Context, a []string) error {
 			v, err := p.pick(ctx, a[2:])
@@ -172,6 +183,10 @@ func rootCommand() *cobra.Command {
 	add("page", "Open the page where Keplr uses the practice chain", cobra.NoArgs, func(ctx context.Context, _ []string) error {
 		return servePage(ctx, p.node)
 	})
+	desk := add("desktop", "Answer the desktop app (apps/dukat) over this program's own input and output", cobra.NoArgs, func(ctx context.Context, _ []string) error {
+		return serveDesktop(ctx, p.dir, p.node, os.Stdin, os.Stdout)
+	})
+	desk.Hidden = true
 	return root
 }
 

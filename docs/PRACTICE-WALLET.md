@@ -2,7 +2,9 @@
 
 **Test coins only.** This guide makes a wallet, sends test dukáty, stakes them and votes in the Assembly, on a practice chain that runs on your own computer or behind a tunnel to it. The coins are worth nothing. Nobody may sell or buy them, and they end with the chain.
 
-There are two ways, and they can be used side by side:
+**Rather a window than commands?** The [desktop app](DESKTOP-APP.md) does everything in this guide, and runs the chain too. It uses the same wallets as the terminal.
+
+There are two more ways, and they can be used side by side:
 
 | | Keplr | The terminal |
 | --- | --- | --- |

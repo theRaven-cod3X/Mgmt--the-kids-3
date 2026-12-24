@@ -16,7 +16,18 @@
 #   dukat-laptop restore FILE              put a backup in the place of a stopped chain, which is put aside
 #   dukat-laptop carry FILE                write a stopped chain's worlds and licences to a file, for a new chain
 #   dukat-laptop query ...                 ask the running chain, for example: query bank balances ADDRESS
+#   dukat-laptop aside                     stop this chain for good and put it away, to join or begin another
+#   dukat-laptop next-key                  make the next signing key and print its card, for "dukat-wallet new-key"
+#   dukat-laptop swap-key                  sign with that key from now on, once the chain no longer counts the old one
 #   dukat-laptop remove                    take the service and the program away, keep the chain and its key
+#
+# To run one chain on several computers of one private network (docs/DESKTOP-APP.md):
+#
+#   dukat-laptop open IP                   let the computers you name reach this one at its private address
+#   dukat-laptop let-in CARD FILE          let the computer on this card in, and write an invitation for it
+#   dukat-laptop close                     let no other computer reach this one
+#   dukat-laptop card NAME ADDRESS IP      on the new computer: make the signing key and the public card
+#   dukat-laptop accept INVITATION         on the new computer: take the chain on the invitation, start nothing
 #
 # With CARRY=FILE in front, "install" begins the new chain with what "carry" wrote.
 # With MEMBERS="ADDRESS ADDRESS" in front, "install" and "renew" let more wallets vote from the first block, if this
@@ -34,6 +45,8 @@ PROGRAM="$BASE/bin/dukatd"
 NODE_HOME="$BASE/chain"
 BACKUPS="$BASE/backups"
 MADE_WITH="$NODE_HOME/program.sha256" # the program that wrote this chain's first block
+NEXT="$BASE/next" # the next signing key, until it takes the place of the old one
+SHARED="shared" # in a chain's folder: other computers have it too, so its blocks cannot be signed again
 USED="$BASE/used-names" # every chain name this computer has had, one a line
 COMMAND="$HOME/.local/bin/dukat-laptop"
 UNIT=dukat-laptop.service
@@ -98,17 +111,23 @@ find_go() {
 build() {
   local expected actual gobin cache="$HOME/.cache/dukat-tools"
   [ -f "$SOURCE/dukatd.sha256" ] || die "Run \"build\" from the repository: bash deploy/dukat-laptop.sh build"
+  # The same version is already here, so a running chain can go on.
+  if running && [ -f "$PROGRAM" ] && [ "$(sum "$PROGRAM")" = "$(cut -d ' ' -f 1 "$SOURCE/dukatd.sha256")" ]; then place_command; return; fi
   running && die "Stop the chain first: dukat-laptop stop"
   check
   expected="$(cut -d ' ' -f 1 "$SOURCE/dukatd.sha256")"
   [[ "$expected" =~ ^[0-9a-f]{64}$ ]] || die "tools/dukat-chain/dukatd.sha256 is not readable."
   same_program "$expected"
   if [ ! -f "$PROGRAM" ] || [ "$(sum "$PROGRAM")" != "$expected" ]; then
-    gobin="$(find_go)" || die "Go is missing. Get it from https://go.dev/dl/ and unpack it to ~/.local/opt/go"
-    say "Building. This takes a few minutes and downloads about 1 GB the first time."
     mkdir -p "$BASE/bin"
-    PATH="$gobin:$PATH" GOPATH="$cache/go" GOCACHE="$cache/gocache" TOOLS="$cache" \
-      GOPROXY=https://proxy.golang.org GOSUMDB=sum.golang.org nice -n 19 bash "$SOURCE/build.sh" "$PROGRAM.new"
+    if [ -f "$SOURCE/dukatd" ]; then # the desktop app brings a finished one. Its checksum is compared all the same
+      cp "$SOURCE/dukatd" "$PROGRAM.new"
+    else
+      gobin="$(find_go)" || die "Go is missing. Get it from https://go.dev/dl/ and unpack it to ~/.local/opt/go"
+      say "Building. This takes a few minutes and downloads about 1 GB the first time."
+      PATH="$gobin:$PATH" GOPATH="$cache/go" GOCACHE="$cache/gocache" TOOLS="$cache" \
+        GOPROXY=https://proxy.golang.org GOSUMDB=sum.golang.org nice -n 19 bash "$SOURCE/build.sh" "$PROGRAM.new"
+    fi
     actual="$(sum "$PROGRAM.new")"
     say "expected $expected"
     say "built    $actual"
@@ -116,6 +135,10 @@ build() {
     chmod 0755 "$PROGRAM.new"
     mv "$PROGRAM.new" "$PROGRAM"
   fi
+  place_command
+}
+
+place_command() {
   mkdir -p "$(dirname "$COMMAND")"
   if [ "$SELF" != "$COMMAND" ]; then install -m 0755 "$SELF" "$COMMAND"; fi
   say "The program is ready: $PROGRAM"
@@ -233,6 +256,10 @@ start() {
     if [ "$first" = 0 ]; then first="$now"; fi
     if [ "$first" -gt 0 ] && [ "$now" -ge $((first + 2)) ]; then status; return; fi
   done
+  if [ -f "$NODE_HOME/$SHARED" ] && running && [ "$(restarts)" -lt 2 ]; then
+    say "The node runs and waits. New blocks need more than two thirds of all the stake to be there. See: dukat-laptop status"
+    return
+  fi
   logs
   systemctl --user disable --quiet --now "$UNIT"
   die "The chain made no new blocks, so it is stopped again."
@@ -280,12 +307,17 @@ restore() {
   local new="$BASE/restoring" aside
   [ -f "$1" ] || die "There is no file $1."
   if running; then die "Stop the chain first: dukat-laptop stop"; fi
+  if [ -f "$NODE_HOME/$SHARED" ]; then die "Other computers have this chain too and still know the later blocks. A restored key would sign some of them twice, which costs 5% and the licence. Nothing was changed."; fi
   [ -x "$PROGRAM" ] || die "Build the program first: bash deploy/dukat-laptop.sh build"
   rm -rf "$new"
   mkdir -p "$new"
   if ! tar -C "$new" -xzf "$1" chain || [ ! -f "$new/chain/program.sha256" ] || [ ! -f "$new/chain/config/genesis.json" ]; then
     rm -rf "$new"
     die "$1 is not a whole backup. Nothing was changed."
+  fi
+  if [ -f "$new/chain/$SHARED" ]; then
+    rm -rf "$new"
+    die "This backup is from a chain that other computers have too. A restored key would sign blocks twice, which costs 5% and the licence. Nothing was changed."
   fi
   if [ "$(cat "$new/chain/program.sha256")" != "$(sum "$PROGRAM")" ]; then
     rm -rf "$new"
@@ -316,6 +348,229 @@ carry() {
   mv "$1.part" "$1"
   carried "$1"
   say "sha256 $(sum "$1")"
+}
+
+# ---------- one chain on several computers ----------
+
+# address_of checks that an address is this network's own. Nobody on the internet may reach a chain with test coins.
+address_of() { # IP or IP:PORT
+  python3 -I - "$1" << 'PY' || die "$1 is not a private address, such as 192.168.1.20. This chain is never opened to the internet."
+import ipaddress, sys
+text, port = sys.argv[1], 26656
+if text.count(":") == 1:
+    text, port = text.split(":")
+try:
+    ip, port = ipaddress.IPv4Address(text), int(port)
+except ValueError:
+    sys.exit(1)
+nets = ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10"] # the last one is what Tailscale gives
+if not any(ip in ipaddress.ip_network(n) for n in nets) or not 1024 <= port <= 65535:
+    sys.exit(1)
+print(f"{ip}:{port}")
+PY
+}
+
+here() { ip -4 -o addr show 2> /dev/null | grep -qF " ${1%%:*}/"; }
+
+# peers changes how this node meets others in config.toml: "open ADDRESS", "add NODE ADDRESS" or "close".
+peers() {
+  python3 -I - "$NODE_HOME/config/config.toml" "$@" << 'PY'
+import os, re, sys
+path, do, *rest = sys.argv[1:]
+text = open(path, encoding="utf-8").read()
+start = text.index("\n[p2p]\n")
+end = text.index("\n[", start + 6)
+part = text[start:end]
+def get(name):
+    return re.search(rf'^{name} = "?(.*?)"?$', part, re.M).group(1)
+def put(name, value):
+    global part
+    part, n = re.subn(rf"^{name} = .*$", lambda _: f"{name} = {value}", part, flags=re.M)
+    if n != 1:
+        sys.exit(f"{name} is not in {path}")
+def q(value):
+    return f'"{value}"'
+if do == "open":
+    put("laddr", q("tcp://" + rest[0]))
+    put("external_address", q(rest[0]))
+    put("addr_book_strict", "false") # private addresses are the only ones here
+    put("max_num_inbound_peers", 0)  # no seat for a stranger
+    put("max_num_outbound_peers", 0)
+elif do == "add":
+    node, address = rest
+    others = [p for p in get("persistent_peers").split(",") if p and not p.startswith(node + "@")] + [f"{node}@{address}"]
+    put("persistent_peers", q(",".join(others)))
+    put("unconditional_peer_ids", q(",".join(p.split("@")[0] for p in others)))
+else:
+    put("laddr", q("tcp://127.0.0.1:26656"))
+    for name in ("external_address", "persistent_peers", "unconditional_peer_ids"):
+        put(name, q(""))
+with open(path + ".new", "w", encoding="utf-8") as f:
+    f.write(text[:start] + part + text[end:])
+os.replace(path + ".new", path)
+PY
+}
+
+setting() { sed -n '/^\[p2p\]$/,/^\[/s/^'"$1"' = "\(.*\)"$/\1/p' "$NODE_HOME/config/config.toml"; }
+
+again() { if running; then systemctl --user restart "$UNIT"; say "The node started again with the new setting."; fi; }
+
+open_door() {
+  local at
+  [ -f "$MADE_WITH" ] || die "There is no chain here yet."
+  at="$(address_of "$1")" || exit 1
+  here "$at" || die "This computer does not have the address ${at%%:*}."
+  peers open "$at"
+  touch "$NODE_HOME/$SHARED"
+  again
+  say "Computers you let in reach this one at $at. A stranger is turned away."
+}
+
+close_door() {
+  [ -f "$MADE_WITH" ] || die "There is no chain here."
+  peers close
+  again
+  say "No other computer reaches this one now."
+}
+
+card() {
+  local at
+  [ -x "$PROGRAM" ] || die "Build the program first: bash deploy/dukat-laptop.sh build"
+  [ ! -e "$NODE_HOME" ] || die "There is already a chain on this computer. Put it aside first: dukat-laptop aside"
+  at="$(address_of "$3")" || exit 1
+  here "$at" || die "This computer does not have the address ${at%%:*}."
+  check
+  mkdir -p "$NODE_HOME"
+  if ! (cd "$NODE_HOME" && node workshop identity "$1" "$2" --address "$at" > card.json); then
+    rm -rf "$NODE_HOME" # made a moment ago, and never signed a block
+    die "No card was made. The line above says why."
+  fi
+  say "The public card of this computer. Give it to whoever lets you in:"
+  cat "$NODE_HOME/card.json"
+}
+
+# An invitation holds what every node of the chain knows: the first block, the program's checksum and where this node is.
+let_in() {
+  local own node address
+  [ -f "$MADE_WITH" ] || die "There is no chain here yet."
+  own="$(setting external_address)"
+  [ -n "$own" ] || die "Open this computer first: dukat-laptop open IP"
+  [ -f "$1" ] || die "There is no file $1."
+  [ ! -e "$2" ] || die "$2 is already there. It stays as it is."
+  read -r node address < <(python3 -I - "$1" << 'PY'
+import json, re, sys
+try:
+    c = json.load(open(sys.argv[1]))
+    if re.fullmatch("[0-9a-f]{40}", c["node"]) and re.fullmatch(r"[0-9.]+:[0-9]+", c["address"]):
+        print(c["node"], c["address"])
+except (ValueError, KeyError, TypeError):
+    pass
+PY
+  ) || true
+  [ -n "${node:-}" ] || die "$1 is not the card of a computer with an address."
+  address="$(address_of "$address")" || exit 1
+  [ "$address" != "$own" ] || die "This card names this computer's own address."
+  peers add "$node" "$address"
+  python3 -I - "$NODE_HOME/config/genesis.json" "$(cat "$MADE_WITH")" "$(node_id)@$own" > "$2.part" << 'PY'
+import json, sys
+genesis = open(sys.argv[1], encoding="utf-8").read()
+json.dump({"dukat_invitation": 1, "chain_id": json.loads(genesis)["chain_id"], "program_sha256": sys.argv[2], "peers": [sys.argv[3]], "genesis": genesis}, sys.stdout)
+PY
+  mv "$2.part" "$2"
+  again
+  say "Written: $2. It holds no secret. Give it to the owner of the card."
+}
+
+node_id() { node status 2> /dev/null | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["node_info"]["id"])' 2> /dev/null || python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["node"])' "$NODE_HOME/card.json"; }
+
+accept() {
+  local chain peer
+  [ -f "$NODE_HOME/card.json" ] && [ ! -e "$NODE_HOME/config/genesis.json" ] || die "Make this computer's card first: dukat-laptop card NAME ADDRESS IP"
+  [ -f "$1" ] || die "There is no file $1."
+  mapfile -t lines < <(python3 -I - "$1" "$(sum "$PROGRAM")" "$NODE_HOME/config/genesis.json.part" << 'PY'
+import json, re, sys
+path, program, out = sys.argv[1:]
+try:
+    i = json.load(open(path, encoding="utf-8"))
+    genesis = i["genesis"]
+    ok = i["dukat_invitation"] == 1 and json.loads(genesis)["chain_id"] == i["chain_id"] and re.fullmatch("dukat-workshop-[a-z0-9-]{1,30}", i["chain_id"])
+    ok = ok and i["peers"] and all(re.fullmatch(r"[0-9a-f]{40}@[0-9.]+:[0-9]+", p) for p in i["peers"])
+except (ValueError, KeyError, TypeError):
+    ok = False
+if not ok:
+    print("not an invitation")
+elif i["program_sha256"] != program:
+    print("another program")
+else:
+    open(out, "w", encoding="utf-8").write(genesis)
+    print("ok", i["chain_id"], *i["peers"], sep="\n")
+PY
+  )
+  case "${lines[0]:-}" in
+    ok) ;;
+    "another program") die "That chain runs another version of the program. Both computers need the same version. Nothing was changed." ;;
+    *) die "$1 is not an invitation to a practice chain. Nothing was changed." ;;
+  esac
+  chain="${lines[1]}"
+  if used "$chain"; then
+    rm -f "$NODE_HOME/config/genesis.json.part"
+    die "This computer already had another chain with the name $chain. A payment signed for one would be good on both, so it cannot join. The other chain needs a name of its own."
+  fi
+  for peer in "${lines[@]:2}"; do address_of "${peer#*@}" > /dev/null || exit 1; done
+  peers open "$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["address"])' "$NODE_HOME/card.json")"
+  for peer in "${lines[@]:2}"; do peers add "${peer%%@*}" "${peer#*@}"; done
+  touch "$NODE_HOME/$SHARED"
+  mv "$NODE_HOME/config/genesis.json.part" "$NODE_HOME/config/genesis.json"
+  printf '%s\n' "$chain" >> "$USED"
+  sum "$PROGRAM" > "$MADE_WITH"
+  say "This computer belongs to $chain now. To start: dukat-laptop start"
+}
+
+# Puts the chain away whole. Nothing is deleted, and its key cannot sign again.
+aside() {
+  local to
+  [ -e "$NODE_HOME" ] || die "There is no chain here."
+  stop
+  to="$BASE/old/aside-$(date -u +%Y%m%dT%H%M%SZ)"
+  mkdir -p "$BASE/old"
+  mv "$NODE_HOME" "$to"
+  if [ -f "$to/config/priv_validator_key.json" ]; then retire "$to"; fi
+  if [ -e "$NEXT" ]; then mv "$NEXT" "$to/next"; fi
+  say "The chain is in $to. Its key is put away, so it cannot sign again."
+}
+
+# ---------- another signing key ----------
+
+next_key() {
+  [ -f "$MADE_WITH" ] && [ -f "$NODE_HOME/card.json" ] || die "There is no validator here."
+  if [ ! -f "$NEXT/card.json" ]; then
+    rm -rf "$NEXT.part"
+    mkdir -p "$NEXT.part"
+    env -i PATH=/usr/bin:/bin HOME="$NEXT.part" "$PROGRAM" workshop identity "$(field name)" "$(field operator)" --home "$NEXT.part" > "$NEXT.part/card.json" || { rm -rf "$NEXT.part"; die "No key was made."; }
+    mv "$NEXT.part" "$NEXT"
+  fi
+  cat "$NEXT/card.json"
+}
+
+field() { python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]])' "$NODE_HOME/card.json" "$1"; }
+
+# The old key and the record of what it signed go away together, and the new ones come together. While the chain still
+# counts the old key, nothing is changed: a block could then lack its signature.
+swap_key() {
+  local power
+  [ -f "$NEXT/config/priv_validator_key.json" ] || die "Make the next key first: dukat-laptop next-key"
+  running || die "Start the chain first, to see which key it counts."
+  power="$(node status 2> /dev/null | python3 -I -c 'import json,sys; v=json.load(sys.stdin); print((v.get("validator_info") or v["ValidatorInfo"])["voting_power"])' 2> /dev/null || true)"
+  [ "$power" = 0 ] || die "The chain still counts the old key. Tell it about the new one with your wallet, and wait two blocks. Nothing was changed."
+  systemctl --user stop "$UNIT"
+  mv "$NODE_HOME/config/priv_validator_key.json" "$NODE_HOME/config/priv_validator_key.json.retired-$(date -u +%Y%m%dT%H%M%SZ)"
+  mv "$NODE_HOME/data/priv_validator_state.json" "$NODE_HOME/data/priv_validator_state.json.retired-$(date -u +%Y%m%dT%H%M%SZ)"
+  mv "$NEXT/config/priv_validator_key.json" "$NODE_HOME/config/"
+  mv "$NEXT/data/priv_validator_state.json" "$NODE_HOME/data/"
+  python3 -I -c 'import json,sys; own,new=[json.load(open(p)) for p in sys.argv[1:]]; own["signer"]=new["signer"]; json.dump(own,open(sys.argv[1],"w"),indent=2)' "$NODE_HOME/card.json" "$NEXT/card.json"
+  rm -rf "$NEXT" # its key has moved, and only copies of public settings are left
+  systemctl --user start "$UNIT"
+  say "The validator signs with the new key now."
 }
 
 # A newer program may know how to bring more along than the old one, such as the members. It reads a copy, so the old
@@ -380,6 +635,14 @@ case "${1:-}:$#" in
   install:3) install_chain "$2" "$3" ;;
   start:1) start ;;
   status:1) status ;;
+  open:2) open_door "$2" ;;
+  close:1) close_door ;;
+  card:4) card "$2" "$3" "$4" ;;
+  let-in:3) let_in "$2" "$3" ;;
+  accept:2) accept "$2" ;;
+  aside:1) aside ;;
+  next-key:1) next_key ;;
+  swap-key:1) swap_key ;;
   logs:1) logs ;;
   stop:1) stop ;;
   backup:1) backup ;;
@@ -387,5 +650,5 @@ case "${1:-}:$#" in
   carry:2) carry "$2" ;;
   renew:1) renew ;;
   remove:1) remove ;;
-  *) sed -n '2,25p' "$SELF" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,35p' "$SELF" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
