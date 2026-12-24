@@ -99,6 +99,7 @@ func onlyHere(at string, next http.Handler) http.Handler {
 func pageHandler(node string, files fs.FS) http.Handler {
 	mux := http.NewServeMux()
 	looking := &miner{}
+	out := &walks{all: map[string]*walk{}}
 	static := http.FileServerFS(files)
 	mux.Handle("GET /", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
@@ -108,7 +109,8 @@ func pageHandler(node string, files fs.FS) http.Handler {
 		h.Set("Cache-Control", "no-cache")
 		static.ServeHTTP(w, r)
 	}))
-	answer := func(path string, do func(*http.Request, *chain) (any, error)) {
+	// here answers without the chain. A trip asks several times a second.
+	here := func(path string, do func(*http.Request) (any, error)) {
 		mux.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "application/json")
 			w.Header().Set("Cache-Control", "no-store")
@@ -117,16 +119,21 @@ func pageHandler(node string, files fs.FS) http.Handler {
 				w.WriteHeader(http.StatusForbidden)
 				return
 			}
-			c, err := dial(r.Context(), node)
-			var out any
-			if err == nil {
-				out, err = do(r, c)
-			}
+			out, err := do(r)
 			if err != nil {
 				w.WriteHeader(http.StatusBadRequest)
 				out = object{"error": err.Error()}
 			}
 			_ = json.NewEncoder(w).Encode(out)
+		})
+	}
+	answer := func(path string, do func(*http.Request, *chain) (any, error)) {
+		here(path, func(r *http.Request) (any, error) {
+			c, err := dial(r.Context(), node)
+			if err != nil {
+				return nil, err
+			}
+			return do(r, c)
 		})
 	}
 	// whose is the wallet a question is about. There may be none.
@@ -183,6 +190,18 @@ func pageHandler(node string, files fs.FS) http.Handler {
 		looking.start(p)
 		return object{}, nil
 	})
+	answer("GET /api/realm", func(r *http.Request, c *chain) (any, error) {
+		who, err := whose(r)
+		if err != nil {
+			return nil, err
+		}
+		return out.look(r.Context(), c, who)
+	})
+	here("GET /api/realm/map", out.ground)
+	here("GET /api/realm/land", out.land)
+	answer("POST /api/realm/begin", out.begin)
+	here("POST /api/realm/do", out.do)
+	here("GET /api/realm/puzzle", out.puzzle)
 	answer("GET /api/chain", func(_ *http.Request, c *chain) (any, error) { return keplrChain(c.ChainID, node), nil })
 	answer("POST /api/prepare", func(r *http.Request, c *chain) (any, error) {
 		var ask struct {
@@ -196,6 +215,11 @@ func pageHandler(node string, files fs.FS) http.Handler {
 		who, err := account(ask.Address)
 		if err != nil {
 			return nil, err
+		}
+		if ask.Intent.Do == "trip" {
+			if ask.Intent.trip, err = out.message(who.String(), c.ChainID); err != nil {
+				return nil, err
+			}
 		}
 		msgs, err := c.messages(r.Context(), who, ask.Intent)
 		if err != nil {

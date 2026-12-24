@@ -1,0 +1,494 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"slices"
+	"strconv"
+	"sync"
+
+	sdk "github.com/cosmos/cosmos-sdk/types"
+
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm"
+)
+
+// The big world (../../realm, docs/REALM.md). This program runs next to the validator's node and is the live game: it
+// moves the enemies and writes the log. The chain believes none of it and plays the log again before it makes an NFT.
+
+// walk is one wallet's trip, from its beginning until the chain has it or another one begins.
+type walk struct {
+	*realm.Trip
+	log     realm.Log
+	chain   string
+	start   uint32
+	friend  uint32          // the animal's ID + 1, or 0
+	owned   map[int]bool    // lands that have an owner: nobody can free them again
+	animals map[uint32]bool // animals that somebody won over before
+}
+
+type walks struct {
+	mutex sync.Mutex
+	all   map[string]*walk // by address
+	world realm.World      // the one the page shows
+	won   map[uint32]bool  // the animals that somebody has
+}
+
+func realmMessage(from sdk.AccAddress, in intent) (sdk.Msg, bool, error) {
+	switch in.Do {
+	case "trip":
+		if in.trip == nil {
+			return nil, true, errors.New("a trip is walked on the page")
+		}
+		return in.trip, true, nil
+	case "give_land", "give_animal":
+		to, err := account(in.To)
+		if err != nil {
+			return nil, true, err
+		}
+		if to.Equals(from) {
+			return nil, true, errors.New("this is the same wallet")
+		}
+		if in.Do == "give_land" {
+			return &realm.MsgGiveLand{Owner: from.String(), Number: in.Land, To: to.String()}, true, nil
+		}
+		return &realm.MsgGiveAnimal{Owner: from.String(), Id: in.Animal, To: to.String()}, true, nil
+	}
+	return nil, false, nil
+}
+
+type realmLand struct {
+	Number uint32 `json:"number"`
+	X      uint32 `json:"x"`
+	Y      uint32 `json:"y"`
+	Mine   bool   `json:"mine"`
+	Height int64  `json:"height"`
+	Trips  uint64 `json:"trips"`
+	Asleep bool   `json:"asleep"` // the sea stands over its camp
+}
+
+type realmAnimal struct {
+	ID       uint32 `json:"id"`
+	Species  uint32 `json:"species"`
+	Land     uint32 `json:"land"`
+	Height   int64  `json:"height"`
+	Trips    uint64 `json:"trips"`
+	Beaten   uint64 `json:"beaten"`
+	Farthest uint32 `json:"farthest"`
+}
+
+type realmView struct {
+	ChainID   string          `json:"chainId"`
+	Height    int64           `json:"height"`
+	Seed      string          `json:"seed"`
+	Tide      int             `json:"tide"`
+	Age       int             `json:"age"`
+	Ages      []string        `json:"ages"`
+	NextAge   int64           `json:"nextAge"` // in seconds, or 0 in the last one
+	MintFee   string          `json:"mintFee"`
+	LandsEach int             `json:"landsEach"`
+	Side      int             `json:"side"`
+	Gates     []realm.Gate    `json:"gates"`
+	Temples   []string        `json:"temples"`
+	Species   []realm.Species `json:"species"`
+	Lands     []realmLand     `json:"lands"`
+	Animals   []realmAnimal   `json:"animals"` // the wallet's own
+	Won       int             `json:"won"`     // by everyone
+	Room      int             `json:"room"`
+	Trips     uint64          `json:"trips"`
+	Trip      *tripView       `json:"trip"`
+}
+
+// everything the chain keeps about the big world
+func (c *chain) realm(ctx context.Context) (now *realm.QueryRealmResponse, lands []realm.LandNFT, animals []realm.AnimalNFT, err error) {
+	q := realm.NewQueryClient(c)
+	if now, err = q.Realm(ctx, &realm.QueryRealmRequest{}); err != nil {
+		return nil, nil, nil, errors.New("this chain has no big world yet. It comes with a newer chain")
+	}
+	for from := uint32(0); ; {
+		res, err := q.Lands(ctx, &realm.QueryLandsRequest{From: from})
+		if err != nil {
+			return nil, nil, nil, plain(err)
+		}
+		if len(res.Lands) == 0 {
+			break
+		}
+		lands = append(lands, res.Lands...)
+		from = res.Lands[len(res.Lands)-1].Number + 1
+	}
+	for from := uint32(0); ; {
+		res, err := q.Animals(ctx, &realm.QueryAnimalsRequest{From: from})
+		if err != nil {
+			return nil, nil, nil, plain(err)
+		}
+		if len(res.Animals) == 0 {
+			break
+		}
+		animals = append(animals, res.Animals...)
+		from = res.Animals[len(res.Animals)-1].Id + 1
+	}
+	return now, lands, animals, nil
+}
+
+func (all *walks) look(ctx context.Context, c *chain, who sdk.AccAddress) (*realmView, error) {
+	now, lands, animals, err := c.realm(ctx)
+	if err != nil {
+		return nil, err
+	}
+	status, err := c.Client.Status(ctx)
+	if err != nil {
+		return nil, err
+	}
+	g, w := now.Realm, realm.World{Seed: now.Realm.Seed, Tide: int(now.Tide)}
+	v := &realmView{ChainID: c.ChainID, Height: status.SyncInfo.LatestBlockHeight, Seed: g.Seed, Tide: w.Tide, Age: w.Age(), Ages: realm.AgeNames[:],
+		MintFee: inWhole(g.MintFee), LandsEach: realm.LandsEach, Side: realm.Side, Gates: realm.Gates(g.Seed), Temples: realm.Temples[:], Species: realm.AllSpecies,
+		Lands: []realmLand{}, Animals: []realmAnimal{}, Won: len(animals), Room: realm.LandsEach}
+	if w.Tide < realm.LastTide {
+		next := g.Born + int64((w.Age()+1)*realm.TidesEach)*int64(g.TideSeconds)
+		v.NextAge = max(1, next-status.SyncInfo.LatestBlockTime.Unix())
+	}
+	me := who.String()
+	for _, l := range lands {
+		one := realmLand{l.Number, l.X, l.Y, who != nil && l.Owner == me, l.Height, l.Trips, false}
+		if one.Mine {
+			one.Asleep = !realm.Dry(w.Look(int(l.X), int(l.Y), 1, 1).Tiles[0])
+		}
+		v.Lands = append(v.Lands, one)
+	}
+	for _, a := range animals {
+		if who != nil && a.Owner == me {
+			v.Animals = append(v.Animals, realmAnimal{a.Id, a.Species, a.Id / realm.AnimalsPerLand, a.Height, a.Trips, a.Beaten, a.Farthest})
+		}
+	}
+	all.mutex.Lock()
+	defer all.mutex.Unlock()
+	all.world, all.won = w, map[uint32]bool{}
+	for _, a := range animals {
+		all.won[a.Id] = true
+	}
+	if who == nil {
+		return v, nil
+	}
+	p, err := realm.NewQueryClient(c).Player(ctx, &realm.QueryPlayerRequest{Address: me})
+	if err != nil {
+		return nil, plain(err)
+	}
+	v.Room, v.Trips = p.Player.Room(), p.Player.Trips
+	if t := all.all[me]; t != nil {
+		if t.chain != c.ChainID || t.Number != p.Player.Trips+1 { // the chain has it, or it was another chain's
+			delete(all.all, me)
+		} else {
+			v.Trip = t.view()
+		}
+	}
+	return v, nil
+}
+
+// ---------- The map ----------
+
+func (all *walks) shown() (realm.World, error) {
+	all.mutex.Lock()
+	defer all.mutex.Unlock()
+	if all.world.Seed == "" {
+		return all.world, errors.New("look at the world first")
+	}
+	return all.world, nil
+}
+
+// ground is a piece of the map: 256 by 256 squares, each "step" wide.
+func (all *walks) ground(r *http.Request) (any, error) {
+	w, err := all.shown()
+	if err != nil {
+		return nil, err
+	}
+	n := [4]int{}
+	for i, name := range []string{"x", "y", "step", "tide"} {
+		if n[i], err = strconv.Atoi(r.URL.Query().Get(name)); err != nil {
+			return nil, fmt.Errorf("%s is a whole number", name)
+		}
+	}
+	x, y, step := n[0], n[1], n[2]
+	wide := realm.LandSide * step
+	if step < 1 || step > realm.Side/realm.LandSide || step&(step-1) != 0 || x < 0 || y < 0 || x%wide != 0 || y%wide != 0 || x >= realm.Side || y >= realm.Side {
+		return nil, errors.New("there is no such piece of the map")
+	}
+	w.Tide = max(0, min(n[3], realm.LastTide)) // a trip keeps the sea it began with, and the page can show later ages
+	g := w.Look(x, y, realm.LandSide, step)
+	return object{"tiles": g.Tiles, "heights": g.Heights}, nil
+}
+
+type habitatView struct {
+	Kind    realm.Kind `json:"kind"`
+	X       int        `json:"x"`
+	Y       int        `json:"y"`
+	Species int        `json:"species"`
+	Cells   [][2]int   `json:"cells"`
+	Taken   bool       `json:"taken"` // an animal that somebody has
+}
+
+// land tells who lives on one land.
+func (all *walks) land(r *http.Request) (any, error) {
+	w, err := all.shown()
+	if err != nil {
+		return nil, err
+	}
+	number, err := strconv.Atoi(r.URL.Query().Get("number"))
+	if err != nil || number < 0 || number >= realm.Lands*realm.Lands {
+		return nil, errors.New("there is no such land")
+	}
+	if tide, err := strconv.Atoi(r.URL.Query().Get("tide")); err == nil {
+		w.Tide = max(0, min(tide, realm.LastTide))
+	}
+	l := w.MakeLand(number%realm.Lands, number/realm.Lands)
+	living := []habitatView{}
+	all.mutex.Lock()
+	defer all.mutex.Unlock()
+	for i, h := range l.Habitats {
+		if !h.Drowned {
+			living = append(living, habitatView{h.Kind, h.X, h.Y, h.Species, h.Cells, h.Kind == realm.Animal && all.won[realm.AnimalID(l, i)]})
+		}
+	}
+	return object{"habitats": living, "ownable": l.Ownable(), "level": realm.Level(w.Seed, l.X, l.Y)}, nil
+}
+
+// ---------- A trip ----------
+
+func (all *walks) begin(r *http.Request, c *chain) (any, error) {
+	var ask struct {
+		Address string `json:"address"`
+		Start   uint32 `json:"start"`
+		Friend  uint32 `json:"friend"` // the animal's ID + 1, or 0
+	}
+	if err := json.NewDecoder(r.Body).Decode(&ask); err != nil {
+		return nil, errors.New("this request cannot be read")
+	}
+	who, err := account(ask.Address)
+	if err != nil {
+		return nil, err
+	}
+	now, lands, animals, err := c.realm(r.Context())
+	if err != nil {
+		return nil, err
+	}
+	p, err := realm.NewQueryClient(c).Player(r.Context(), &realm.QueryPlayerRequest{Address: who.String()})
+	if err != nil {
+		return nil, plain(err)
+	}
+	t := &walk{chain: c.ChainID, start: ask.Start, friend: ask.Friend, owned: map[int]bool{}, animals: map[uint32]bool{}}
+	s := realm.Start{World: realm.World{Seed: now.Realm.Seed, Tide: int(now.Tide)}, Player: who.String(), Number: p.Player.Trips + 1, Friend: -1, Room: p.Player.Room()}
+	mine := map[int]bool{}
+	s.Owns = func(land int) bool { return mine[land] }
+	found := false
+	for _, g := range realm.Gates(s.Seed) {
+		if g.Land() == int(ask.Start) {
+			s.X, s.Y, found = g.X, g.Y, true
+		}
+	}
+	for _, l := range lands {
+		if l.Owner != s.Player {
+			t.owned[int(l.Number)] = true
+			continue
+		}
+		mine[int(l.Number)] = true
+		if l.Number == ask.Start {
+			s.X, s.Y, found = int(l.X), int(l.Y), true
+		}
+	}
+	if !found {
+		return nil, errors.New("a trip begins at a temple or at your own camp")
+	}
+	for _, a := range animals {
+		t.animals[a.Id] = true
+		if a.Id+1 == ask.Friend && a.Owner == s.Player {
+			s.Friend = int(a.Species)
+		}
+	}
+	if ask.Friend > 0 && s.Friend < 0 {
+		return nil, errors.New("only your own animal comes along")
+	}
+	if t.Trip, err = realm.Begin(s, nil, nil); err != nil {
+		return nil, err
+	}
+	all.mutex.Lock()
+	defer all.mutex.Unlock()
+	all.all[s.Player] = t
+	return t.view(), nil
+}
+
+// of finds the trip a request is about. The caller holds the lock.
+func (all *walks) of(address string) (*walk, error) {
+	if t := all.all[address]; t != nil {
+		return t, nil
+	}
+	return nil, errors.New("no trip is under way")
+}
+
+// do plays a few ticks. An act that is not possible is told in the answer, and time stands still for it.
+func (all *walks) do(r *http.Request) (any, error) {
+	var ask struct {
+		Address string   `json:"address"`
+		Act     byte     `json:"act"`
+		Times   int      `json:"times"`
+		Added   [][2]int `json:"added"` // befriend: the squares put back
+	}
+	if err := json.NewDecoder(r.Body).Decode(&ask); err != nil {
+		return nil, errors.New("this request cannot be read")
+	}
+	all.mutex.Lock()
+	defer all.mutex.Unlock()
+	t, err := all.of(ask.Address)
+	if err != nil {
+		return nil, err
+	}
+	var said []string
+	why := ""
+	for range max(1, min(ask.Times, 10)) {
+		if t.Over {
+			break
+		}
+		if err := t.act(ask.Act, ask.Added); err != nil {
+			why = err.Error()
+			break
+		}
+		said = append(said, t.Said...)
+	}
+	v := t.view()
+	v.Said, v.Why = said, why
+	return v, nil
+}
+
+func (t *walk) act(act byte, added [][2]int) error {
+	switch act {
+	case realm.Camp:
+		if err := t.taken(); err != nil {
+			return err
+		}
+	case realm.Befriend:
+		if l, i, ok := t.Nearest(); ok && t.animals[realm.AnimalID(l, i)] {
+			return errors.New("this animal was won over before")
+		}
+	}
+	if err := t.Do(act, added); err != nil {
+		return err
+	}
+	t.log.Add(act, added)
+	return nil
+}
+
+func (t *walk) taken() error {
+	if land, _, _, _ := t.Under(); t.owned[land] {
+		return errors.New("this land has an owner already")
+	}
+	return t.Claim()
+}
+
+type enemyView struct {
+	Kind   realm.Kind `json:"kind"`
+	X      int        `json:"x"`
+	Y      int        `json:"y"`
+	Hearts int        `json:"hearts"`
+	Awake  bool       `json:"awake"`
+	Raised int        `json:"raised"`
+	Level  int        `json:"level"` // of the land it comes from
+}
+
+type findView struct {
+	Land    int `json:"land"`
+	Species int `json:"species"`
+	X       int `json:"x"`
+	Y       int `json:"y"`
+}
+
+type tripView struct {
+	Number   uint64         `json:"number"`
+	Tide     int            `json:"tide"`
+	Tick     int            `json:"tick"`
+	MaxTicks int            `json:"maxTicks"`
+	X        int            `json:"x"`
+	Y        int            `json:"y"`
+	Hearts   int            `json:"hearts"`
+	Wood     int            `json:"wood"`
+	Stone    int            `json:"stone"`
+	Beaten   int            `json:"beaten"`
+	Friend   int            `json:"friend"` // the species that came along, or -1
+	Enemies  []enemyView    `json:"enemies"`
+	Finds    []findView     `json:"finds"`
+	Camps    []realm.CampAt `json:"camps"`
+	New      int            `json:"new"` // NFTs the chain would make, unless somebody was quicker
+	Land     int            `json:"land"`
+	Level    int            `json:"level"`
+	Guards   int            `json:"guards"`
+	Safe     bool           `json:"safe"`
+	Camp     string         `json:"camp"`  // why no camp can be built here, or nothing
+	Near     *findView      `json:"near"`  // the animal that is close enough
+	Taken    bool           `json:"taken"` // it is somebody's already
+	Over     bool           `json:"over"`
+	Fell     bool           `json:"fell"`
+	Said     []string       `json:"said"`
+	Why      string         `json:"why"`
+}
+
+// seen is how far around the player the page learns of enemies: a little more than its widest walking view.
+const seen = 260
+
+func (t *walk) view() *tripView {
+	v := &tripView{Number: t.Number, Tide: t.Tide, Tick: t.Tick, MaxTicks: realm.MaxTicks, X: t.X, Y: t.Y, Hearts: t.Hearts, Wood: t.Wood, Stone: t.Stone,
+		Beaten: t.Beaten, Friend: t.Friend, Enemies: []enemyView{}, Finds: []findView{}, Camps: append([]realm.CampAt{}, t.Camps...), Safe: t.Safe(), Over: t.Over, Fell: t.Fell, New: len(t.Finds)}
+	for _, e := range t.Enemies() {
+		if max(e.X-t.X, t.X-e.X, e.Y-t.Y, t.Y-e.Y) <= seen {
+			v.Enemies = append(v.Enemies, enemyView{e.Kind, e.X, e.Y, e.Hearts, e.Awake, e.Raised, e.Kin(t.Seed)})
+		}
+	}
+	for _, f := range t.Finds {
+		x, y := t.Place(f)
+		v.Finds = append(v.Finds, findView{f.Land, f.Species, x, y})
+	}
+	for _, c := range t.Camps {
+		if !c.Own {
+			v.New++
+		}
+	}
+	v.Land, v.Level, v.Guards, _ = t.Under()
+	if err := t.taken(); err != nil {
+		v.Camp = err.Error()
+	}
+	if l, i, ok := t.Nearest(); ok {
+		h := l.Habitats[i]
+		v.Near = &findView{l.Y*realm.Lands + l.X, h.Species, l.X*realm.LandSide + h.X, l.Y*realm.LandSide + h.Y}
+		v.Taken = t.animals[realm.AnimalID(l, i)]
+	}
+	return v
+}
+
+func (all *walks) puzzle(r *http.Request) (any, error) {
+	all.mutex.Lock()
+	defer all.mutex.Unlock()
+	t, err := all.of(r.URL.Query().Get("address"))
+	if err != nil {
+		return nil, err
+	}
+	l, i, ok := t.Nearest()
+	if !ok {
+		return nil, errors.New("no animal is close enough")
+	}
+	p := realm.PuzzleOf(t.Seed, l, i)
+	return object{"species": l.Habitats[i].Species, "side": realm.PuzzleSide, "cells": p.Cells, "missing": p.Missing, "target": p.Target, "steps": realm.PuzzleFor}, nil
+}
+
+// message is what the chain gets of a trip that has ended well.
+func (all *walks) message(address, chain string) (*realm.MsgTrip, error) {
+	all.mutex.Lock()
+	defer all.mutex.Unlock()
+	t, err := all.of(address)
+	switch {
+	case err != nil:
+		return nil, err
+	case t.chain != chain:
+		return nil, errors.New("this trip was on another chain")
+	case !t.Over:
+		return nil, errors.New("this trip is still under way. Go home first")
+	}
+	return &realm.MsgTrip{Player: t.Player, Number: t.Number, Start: t.start, Friend: t.friend, Tide: uint32(t.Tide), Log: slices.Clone(t.log)}, nil
+}

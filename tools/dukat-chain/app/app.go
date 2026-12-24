@@ -81,6 +81,7 @@ import (
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/envelope"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm"
 )
 
 // Name is the application's name and the start of every address on this chain.
@@ -96,6 +97,7 @@ var modulePermissions = map[string][]string{
 	dukat.ContributorsName:              nil,
 	dukat.TreasuryName:                  nil,
 	mining.ModuleName:                   {authtypes.Burner}, // for the mint fee and false answers
+	realm.ModuleName:                    {authtypes.Burner}, // for half of the mint fee
 	envelope.ModuleName:                 {authtypes.Burner}, // for the part of a carrying fee that nobody earns
 	envelope.PurseName:                  nil,
 }
@@ -131,6 +133,7 @@ type App struct {
 	Distr    distrkeeper.Keeper
 	Dukat    dukat.Keeper
 	Mining   mining.Keeper
+	Realm    realm.Keeper
 	Envelope envelope.Keeper
 
 	assembly dukat.Assembly
@@ -170,7 +173,7 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 	keys := storetypes.NewKVStoreKeys(append(contractStores(),
 		authtypes.StoreKey, banktypes.StoreKey, stakingtypes.StoreKey, distrtypes.StoreKey, slashingtypes.StoreKey,
 		consensustypes.StoreKey, feegrant.StoreKey, evidencetypes.StoreKey, authzkeeper.StoreKey,
-		dukat.StoreKey, dukat.WorldsKey, mining.StoreKey, envelope.StoreKey,
+		dukat.StoreKey, dukat.WorldsKey, mining.StoreKey, envelope.StoreKey, realm.StoreKey,
 	)...)
 	transient := storetypes.NewTransientStoreKeys(dukat.TransientKey)
 	must(b.RegisterStreamingServices(options, keys))
@@ -199,6 +202,7 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 	a.Envelope = envelope.NewKeeper(service(keys[envelope.StoreKey]), a.Bank, a.Mining, neverPayments(), authority)
 	a.Mining = a.Mining.WithCarrier(a.Envelope)
 	a.Bank.AppendSendRestriction(a.Envelope.OnSend)
+	a.Realm = realm.NewKeeper(service(keys[realm.StoreKey]), a.Bank)
 	a.Staking.SetHooks(stakingtypes.NewMultiStakingHooks(a.Dukat.Hooks(), a.Distr.Hooks(), a.Slashing.Hooks()))
 
 	fees := feegrantkeeper.NewKeeper(cdc, service(keys[feegrant.StoreKey]), a.Accounts)
@@ -220,6 +224,7 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 		consensus.NewAppModule(cdc, consensusParams),
 		dukat.NewAppModule(a.Dukat),
 		mining.NewAppModule(a.Mining),
+		realm.NewAppModule(a.Realm),
 		envelope.NewAppModule(a.Envelope),
 	)
 	a.modules = module.NewManager(modules...)
@@ -235,7 +240,7 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 		evidencetypes.ModuleName, stakingtypes.ModuleName, genutiltypes.ModuleName, authz.ModuleName, mining.ModuleName, envelope.ModuleName)
 	a.modules.SetOrderEndBlockers(dukat.ModuleName, banktypes.ModuleName, stakingtypes.ModuleName, genutiltypes.ModuleName, feegrant.ModuleName)
 	// Licences come before staking: a validator in the genesis needs one too.
-	order := []string{authtypes.ModuleName, banktypes.ModuleName, dukat.ModuleName, mining.ModuleName, envelope.ModuleName, distrtypes.ModuleName,
+	order := []string{authtypes.ModuleName, banktypes.ModuleName, dukat.ModuleName, mining.ModuleName, envelope.ModuleName, realm.ModuleName, distrtypes.ModuleName,
 		stakingtypes.ModuleName, slashingtypes.ModuleName, genutiltypes.ModuleName, evidencetypes.ModuleName,
 		authz.ModuleName, feegrant.ModuleName, vestingtypes.ModuleName, consensustypes.ModuleName}
 	order = append(order, contractStores()...)

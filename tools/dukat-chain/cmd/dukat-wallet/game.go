@@ -25,6 +25,7 @@ import (
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/envelope"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/worldchain"
 )
 
@@ -165,6 +166,12 @@ func gameWords(msgs []sdk.Msg) string {
 			return "Take my whole stake back from world " + short(m.Id)
 		case *mining.MsgSolveWorld:
 			return "Hand in a board for world " + short(m.Id)
+		case *realm.MsgTrip:
+			return fmt.Sprintf("Hand in my trip %d through the big world, and make what I brought home mine", m.Number)
+		case *realm.MsgGiveLand:
+			return fmt.Sprintf("Give land %d to %s", m.Number, m.To)
+		case *realm.MsgGiveAnimal:
+			return fmt.Sprintf("Give animal %d to %s", m.Id, m.To)
 		}
 	}
 	return ""
@@ -528,6 +535,12 @@ func (c *chain) answered(res *sdk.TxResponse, out object) error {
 				return err
 			}
 			out["accepted"], out["paid"] = x.Accepted, inWhole(x.Paid)
+		case sdk.MsgTypeURL(&realm.MsgTripResponse{}):
+			var x realm.MsgTripResponse
+			if err := x.Unmarshal(any.Value); err != nil {
+				return err
+			}
+			out["lands"], out["animals"], out["moved"], out["late"] = len(x.Lands), len(x.Animals), len(x.Moved), x.Late
 		}
 	}
 	return nil

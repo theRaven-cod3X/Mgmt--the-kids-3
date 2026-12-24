@@ -1327,7 +1327,7 @@ let practiceAt = ''; // a section of the practice page to open at (after the age
 let practiceRound = null;
 // The team colours on the shared world's dark board, each at least 3 to 1 against it.
 /** @type {Record<string, string>} */
-const SHARED_COLORS = { red: '#FF8F8F', green: '#7CEBBF', blue: '#93C8FF' };
+const SHARED_COLORS = { red: '#FF4D6D', green: '#7CEBBF', blue: '#93C8FF' };
 let disposePage = () => {};
 const returning = store.creditsSeen(); // completing the film does not make this a return visit
 let bookPage = 0; // the page open in the little book

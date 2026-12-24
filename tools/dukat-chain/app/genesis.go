@@ -32,6 +32,7 @@ import (
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/envelope"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm"
 )
 
 // Identity is what a validator tells the others about itself. Everything in it is public.
@@ -109,7 +110,7 @@ func OlderStores(b *baseapp.BaseApp) {
 }
 
 // newerStores came after the first workshops. Add the name of every new part's store here.
-var newerStores = []string{mining.StoreKey, envelope.StoreKey}
+var newerStores = []string{mining.StoreKey, envelope.StoreKey, realm.StoreKey}
 
 // Carry reads the last finished block of a stopped node.
 func (a *App) Carry(chainID string) (*Carried, error) {

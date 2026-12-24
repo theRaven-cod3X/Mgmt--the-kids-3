@@ -40,6 +40,7 @@ import (
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/envelope"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm"
 )
 
 const (
@@ -84,6 +85,7 @@ func language() (codec.Codec, client.TxConfig, types.InterfaceRegistry, error) {
 	dukat.AppModule{}.RegisterInterfaces(registry)
 	mining.AppModule{}.RegisterInterfaces(registry)
 	envelope.AppModule{}.RegisterInterfaces(registry)
+	realm.AppModule{}.RegisterInterfaces(registry)
 	c := codec.NewProtoCodec(registry)
 	return c, authtx.NewTxConfig(c, []signing.SignMode{signing.SignMode_SIGN_MODE_DIRECT, signing.SignMode_SIGN_MODE_LEGACY_AMINO_JSON}), registry, nil
 }

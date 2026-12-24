@@ -50,6 +50,8 @@ If you start another practice chain, press **Connect Keplr** again. Each chain h
 
 The page's second room, **Game**, plays matches against Pip on the chain, where your worlds can then grow. It needs a chain made with a `dukatd` that has the game. [How it works](LIFE-MINING.md). In the terminal, `dukat-wallet world` does the same.
 
+The third room, **World**, is Deucalion's world: you walk in from a temple, win animals over and free a land, and the chain makes them NFTs. It also needs a chain made with a `dukatd` that has it. [How it works](REALM.md).
+
 ## In the terminal
 
 ```sh
