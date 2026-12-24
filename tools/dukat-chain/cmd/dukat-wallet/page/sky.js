@@ -1,7 +1,7 @@
 // The stars and the vases that this browser remembers. It asks the chain nothing.
 import { $, el } from './keplr.js';
 import { vase } from './art.js';
-import { breakVase, sky, STARS, starOf, vases } from './sky-book.js';
+import { breakVase, sky, STARS, starOf, story, vases } from './sky-book.js';
 
 const SKIES = [ // each constellation: its story, and the lines between its stars
   ['The Lyre', 'Orpheus played it so well that trees walked after him.', [[4, 2], [2, 0], [0, 1], [1, 3], [3, 5], [4, 5]]],
@@ -41,7 +41,7 @@ function constellation([name, myth, lines]) {
 
 function words(v) {
   const list = new Intl.ListFormat('en-GB');
-  const did = [v.beaten && 'beat ' + plural(v.beaten, 'enemy', 'enemies'), v.animals.length && 'met ' + list.format(v.animals.map((a) => (/^[AO]/.test(a) ? 'an ' : 'a ') + a.toLowerCase())), v.camps && 'built ' + plural(v.camps, 'camp', 'camps'), v.won && 'conquered a rival’s camp'].filter(Boolean);
+  const did = [v.beaten && 'beat ' + plural(v.beaten, 'enemy', 'enemies'), v.animals.length && 'met ' + list.format(v.animals.map((a) => (/^[AO]/.test(a) ? 'an ' : 'a ') + a.toLowerCase())), v.camps && 'built ' + plural(v.camps, 'camp', 'camps'), v.won && 'conquered a rival’s camp', v.hind && 'saw the golden hind'].filter(Boolean);
   const all = list.format(did);
   return all[0].toUpperCase() + all.slice(1) + (v.home ? ', then came home.' : ', then fell.');
 }
@@ -61,6 +61,9 @@ function show() {
     c.setAttribute('aria-label', 'A shape of ' + cells.length + ' squares, found on ' + found[shape].planet);
     return el('li', {}, c);
   }));
+  const lines = story().toReversed();
+  $('story-words').textContent = lines.length ? 'The newest line comes first.' : 'It is still empty. Come close to the golden hind, solve a riddle of the Oracle or do a task for Pip, and it begins.';
+  $('story').replaceChildren(...lines.map((l) => el('li', {}, el('span', { className: 'quiet', textContent: day(l.day) + ', ' + l.planet }), el('p', { textContent: l.text }))));
   const all = vases().toReversed();
   $('vases-words').textContent = all.length ? 'One for each trip on which something happened, the newest first.' : 'After each trip on which you met, beat or built something, a vase is painted for it. The first one waits for you.';
   $('vases').replaceChildren(...all.map((v) => {

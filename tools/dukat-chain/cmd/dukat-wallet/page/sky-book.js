@@ -1,8 +1,9 @@
-// What this browser remembers of the world: the shapes a player came close to, as stars, and a vase for each trip. It
-// is not on the chain and is worth nothing. No address and no coin is written on it.
+// What this browser remembers of the world: the shapes a player came close to, as stars, a vase for each trip, and the
+// player's story. It is not on the chain and is worth nothing. No address and no coin is written on it.
 
-const SKY = 'dukat-sky', VASES = 'dukat-vases';
+const SKY = 'dukat-sky', VASES = 'dukat-vases', STORY = 'dukat-story', TASKS = 'dukat-tasks', RIDDLES = 'dukat-riddles', TRIP = 'dukat-trip';
 const MOST = 60; // vases. The oldest goes first
+const LINES = 300; // of the story
 
 /** The stars, by the shape's name. A shape that blinks or travels has one name for each of its forms. */
 export const STARS = [
@@ -63,12 +64,36 @@ export function light(cells, planet) {
   return star;
 }
 
-/** Keeps the vase of a trip once. The key only tells trips apart: a hash of it is kept, never an address. */
-export function keepVase(key, trip) {
+function hash(key) {
   let id = 0;
   for (const c of key) id = Math.imul(id, 31) + c.charCodeAt(0) | 0;
-  const all = vases();
+  return id;
+}
+/** Keeps the vase of a trip once. The key only tells trips apart: a hash of it is kept, never an address. */
+export function keepVase(key, trip) {
+  const id = hash(key), all = vases();
   if (all.some((v) => v.id === id)) return;
   write(VASES, [...all, { id, day: today(), ...trip }].slice(-MOST));
 }
 export function breakVase(id) { write(VASES, vases().filter((v) => v.id !== id)); }
+
+/** The player's story, line by line. A key tells the same line once. */
+export const story = () => read(STORY, []);
+export function remember(key, planet, text) {
+  const all = story();
+  if (all.some((l) => l.key === key)) return false;
+  write(STORY, [...all, { key, day: today(), planet, text }].slice(-LINES));
+  return true;
+}
+
+/** The days whose task is done. Only those of the last weeks are kept. */
+export const tasksDone = () => read(TASKS, []);
+export const finish = (day) => { if (!tasksDone().includes(day)) write(TASKS, [...tasksDone(), day].slice(-20)); };
+
+/** How many riddles were solved, by planet and player. The key is hashed, as for a vase. */
+export const riddles = (key) => read(RIDDLES, {})[hash(key)] || 0;
+export const solve = (key) => write(RIDDLES, { ...read(RIDDLES, {}), [hash(key)]: riddles(key) + 1 });
+
+/** What the trip under way has done, so that a reload does not forget it. */
+export const deeds = (key) => { const kept = read(TRIP, null); return kept?.id === hash(key) ? kept.did : null; };
+export const keepDeeds = (key, did) => write(TRIP, { id: hash(key), did });

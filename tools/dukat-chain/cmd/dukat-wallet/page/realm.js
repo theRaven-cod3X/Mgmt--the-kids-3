@@ -2,7 +2,8 @@
 // log again before it makes an NFT. This page draws, and says what the player wants to do.
 import { $, arrows, ask, begin, block, el, fromBase64, landed, NAMED, nice, number, page, press, replace, sends, tell, typing, WAYS, whyNot } from './keplr.js';
 import { art, portrait } from './art.js';
-import { keepVase, light } from './sky-book.js';
+import { deeds, finish, keepDeeds, keepVase, light, remember, riddles, solve, tasksDone } from './sky-book.js';
+import { dayNumber, hindAt, hourNumber, isDone, nothingYet, openTasks, riddleOf, VERSES } from './today.js';
 
 const SIDE = 16384, LAND = 256, LANDS = SIDE / LAND;
 const ZOOMS = [32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384]; // squares across the shorter side of the map
@@ -155,6 +156,7 @@ function draw(now) {
       else if (a.kind && !walking()) stamp(foe(a), a.x, a.y, 12);
     }
   }
+  if (hind) stamp('hind', hind.x, hind.y, 22);
   if (!trip) return;
   for (const c of trip.camps) stamp('camp', c.x, c.y, 18);
   if (wide()) for (const e of trip.enemies) {
@@ -217,13 +219,14 @@ async function play(act, added) {
     if (now.said?.includes('strike')) struck = performance.now() + 120;
     const words = (now.said || []).map((s) => TELLS[s]).filter(Boolean);
     if (now.why) { say(now.why[0].toUpperCase() + now.why.slice(1) + '.'); if (act === ACT.gather) gathering = false; } else if (words.length) say([...new Set(words)].join(' '));
+    noted(was, now);
     glance();
     status();
     again();
     if (now.said?.includes('beaten')) { // whoever stood near and is gone
       const far = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
       const gone = was.enemies.find((e) => far(e, now) <= 3 && !now.enemies.some((n) => n.kind === e.kind && far(n, e) <= 1));
-      if (gone) foes.push(foe(gone));
+      if (gone) did.foes.push(foe(gone));
     }
     if (now.over) ended();
     return now;
@@ -404,17 +407,85 @@ map.addEventListener('pointerup', (e) => {
 });
 map.addEventListener('pointercancel', () => { drag = null; push = null; });
 
-const foes = []; // whom this trip has beaten, for its vase
+let did = nothingYet(); // what this trip has done, for its vase and for Pip's tasks
+const tripKey = () => [seen.chainId, planet, page.me.address, trip.number].join();
+const gateOn = (n) => seen.gates.findIndex((g) => Math.floor(g.y / LAND) * LANDS + Math.floor(g.x / LAND) === n);
+function noted(was, now) {
+  const words = now.said || [], before = JSON.stringify(did);
+  for (const k of ['wood', 'stone']) did[k] += words.filter((s) => s === k).length;
+  did.hurt += words.filter((s) => s === 'hurt').length;
+  Object.assign(did, { beaten: now.beaten, animals: now.finds.length, camps: now.camps.length });
+  did.from ??= was.land;
+  did.far = Math.max(did.far, Math.abs(now.land % LANDS - did.from % LANDS), Math.abs(Math.floor(now.land / LANDS) - Math.floor(did.from / LANDS)));
+  if (now.land !== did.from && gateOn(now.land) >= 0 && !did.temples.includes(now.land)) did.temples.push(now.land);
+  if (JSON.stringify(did) !== before) keepDeeds(tripKey(), did);
+}
 /** A shape of the Game of Life that the player comes close to lights its star. */
 function glance() {
   if (!walking()) return;
+  const close = (at, far) => Math.max(Math.abs(at.x - trip.x), Math.abs(at.y - trip.y)) <= far;
+  if (hind && !did.hind && close(hind, 3)) {
+    did.hind = true;
+    keepDeeds(tripKey(), did);
+    remember('hind,' + dayNumber() + ',' + planet, seen.name, 'You stood beside the golden hind near the temple of ' + seen.temples[hind.gate] + '. She looked at you and did not run.');
+    say('The golden hind looks at you and does not run. This is a line in your story now.');
+  }
   const lx = Math.floor(trip.x / LAND), ly = Math.floor(trip.y / LAND);
   for (const h of home(ly * LANDS + lx)?.habitats || []) {
     if (Math.max(Math.abs(lx * LAND + h.x - trip.x), Math.abs(ly * LAND + h.y - trip.y)) > 6) continue;
+    if (riddle1 && trip.land === riddle1.land && h.kind === 0 && h.species === riddle1.species) solved();
     const star = light(h.cells, seen.name);
+    if (star) { did.stars++; keepDeeds(tripKey(), did); }
     if (star) say(star.name ? 'A new star in your sky: ' + star.name + '.' : 'A shape without a name. A new star joins the river of milk in your sky.');
   }
 }
+
+// ---------- today: Pip's tasks, the golden hind, the Oracle ----------
+
+let hind = null, riddle1 = null; // riddle1 is the Oracle's. "riddle" is an animal's
+const place = (n) => ask('realm/land?' + whole() + '&number=' + n + '&tide=' + seen.tide);
+const mineHere = () => [seen.chainId, planet, page.me.address].join();
+let asked = '';
+/** Looks up the hind and the riddle, when the hour, the planet or the player has changed. */
+async function today() {
+  $('today').hidden = Boolean(walking());
+  tasks();
+  const now = [hourNumber(), planet, seen.tide, page.me?.address, page.me && riddles(mineHere())].join();
+  if (asked === now || walking()) return; // a trip keeps the hour in which it began
+  asked = now;
+  hind = riddle1 = null;
+  $('hind').hidden = $('oracle').hidden = true;
+  try {
+    const h = await hindAt(seen, place);
+    if (asked !== now) return;
+    hind = h;
+    $('hind').hidden = !h;
+    if (h) $('hind-words').textContent = 'She grazes near the temple of ' + seen.temples[h.gate] + ' now, on ' + landName(h.land) + '. Within the next hour she moves on. Everybody sees her in the same place.';
+    again();
+    const r = page.me && await riddleOf(seen, page.me.address, riddles(mineHere()), place);
+    if (asked !== now) return;
+    riddle1 = r;
+    $('oracle').hidden = !r;
+    if (r) $('riddle-words').textContent = r.words;
+  } catch { if (asked === now) asked = ''; } // the next look at the chain tries again
+}
+function tasks() {
+  const done = tasksDone();
+  replace($('tasks'), openTasks().map((t) => el('li', { className: done.includes(t.day) ? 'done' : '' }, el('b', { textContent: t.words }),
+    el('span', { textContent: done.includes(t.day) ? 'Done' : t.left === 7 ? 'New today' : t.left === 1 ? 'Last day' : 'Open for ' + t.left + ' days' }))));
+}
+const small = (words) => words[0].toLowerCase() + words.slice(1);
+function solved() {
+  const n = riddle1.number;
+  riddle1 = null;
+  did.riddle = true;
+  keepDeeds(tripKey(), did);
+  solve(mineHere());
+  const verse = VERSES[n - 1];
+  remember('riddle,' + seen.chainId + ',' + planet + ',' + n, seen.name, 'You solved riddle ' + n + ' of the Oracle.' + (verse ? ' “' + verse + '”' : ''));
+  tell('You found it', verse ? 'The Oracle tells verse ' + n + ' of the old story: “' + verse + '”' : 'The old story is told, and the Oracle smiles. There is always another riddle.');
+}
+$('hind-show').onclick = () => { view = { x: hind.x, y: hind.y, zoom: 512 }; status(); again(); map.focus({ preventScroll: true }); $('stage').scrollIntoView({ block: 'start', behavior: 'instant' }); };
 
 /** Tells about a land that was touched on the map. */
 async function about(n) {
@@ -517,7 +588,11 @@ const worth = () => trip && trip.over && (trip.finds.length || trip.camps.length
 function ended() {
   say('');
   const t = trip;
-  if (t.beaten || t.finds.length || t.camps.length) keepVase([seen.chainId, planet, page.me.address, t.number].join(), { planet: seen.name, home: !t.fell, beaten: t.beaten, foes: foes.slice(0, 2), animals: t.finds.map((f) => seen.species[f.species].name), camps: t.camps.length, won: Boolean(t.conquered) });
+  const done = t.fell ? [] : openTasks().filter((one) => !tasksDone().includes(one.day) && isDone(one, did));
+  for (const one of done) { finish(one.day); remember('task,' + one.day, seen.name, 'You did a task for Pip: ' + small(one.words) + '.'); }
+  $('end-tasks').hidden = !done.length;
+  $('end-tasks').textContent = 'Pip is glad. Done: ' + new Intl.ListFormat('en-GB').format(done.map((one) => small(one.words))) + '.';
+  if (t.beaten || t.finds.length || t.camps.length || did.hind) keepVase(tripKey(), { planet: seen.name, home: !t.fell, beaten: t.beaten, hind: did.hind, foes: did.foes.slice(0, 2), animals: t.finds.map((f) => seen.species[f.species].name), camps: t.camps.length, won: Boolean(t.conquered) });
   $('end-title').textContent = !t.fell ? 'You are home' : t.hearts > 0 ? 'Your time is over' : 'You fell';
   $('end-words').textContent = (t.fell ? 'What this trip found is lost' + (t.finds.length ? ', but your raven brought one animal home. ' : '. All that you had before is safe. ') : '') + 'You beat ' + plural(t.beaten, 'enemy', 'enemies') + '.';
   $('end-finds').replaceChildren(...t.finds.map((f) => el('li', {}, portrait(seen.species[f.species].name, CYAN), el('span', { textContent: seen.species[f.species].name + ' from ' + landName(f.land) }))),
@@ -549,7 +624,8 @@ $('begin').onsubmit = async (e) => {
   try {
     trip = await ask('realm/begin', { planet, address: page.me.address, start: Number($('start').value), friend: Number($('along').value), attack: $('attacks').hidden ? 0 : Number($('attack').value) });
     later = 0; $('when').value = '0';
-    foes.length = 0;
+    did = nothingYet();
+    keepDeeds(tripKey(), did);
     paused = false; from = null;
     view = { x: trip.x, y: trip.y, zoom: 32 };
     say(seen.gates.some((g) => Math.floor(g.y / LAND) * LANDS + Math.floor(g.x / LAND) === Number($('start').value)) ? 'You leave the temple.' : 'You leave your camp.');
@@ -698,6 +774,7 @@ function show() {
       [seen.species[a.species].gift, plural(a.trips, 'trip', 'trips') + ' together, ' + plural(a.beaten, 'enemy', 'enemies') + ' beaten, ' + plural(a.farthest, 'land', 'lands') + ' from the start at most'],
       button('Give it away', () => give('the ' + seen.species[a.species].name.toLowerCase(), { do: 'give_animal', planet, animal: a.id })))) : nothing('No animal yet. Each lives in a cyan shape that stands still.')));
   }
+  today();
   glance();
   if (!$('guide').children.length) {
     $('guide').append(...seen.species.map((s) => el('li', {}, portrait(s.name, CYAN), el('span', { textContent: s.name + '. ' + s.gift + '. ' + s.myth + '.' }))));
@@ -767,7 +844,7 @@ async function look() {
   const first = !trip && got.trip;
   seen = got;
   if (!got.trip) trip = null;
-  else if (first) { trip = got.trip; if (walking()) { view = { x: trip.x, y: trip.y, zoom: 32 }; paused = true; say('Your trip waited for you.'); } }
+  else if (first) { trip = got.trip; did = deeds(tripKey()) || nothingYet(); if (walking()) { view = { x: trip.x, y: trip.y, zoom: 32 }; paused = true; say('Your trip waited for you.'); } }
   islands();
   show();
 }

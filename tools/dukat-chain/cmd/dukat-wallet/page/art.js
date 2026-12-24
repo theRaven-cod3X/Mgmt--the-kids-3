@@ -34,6 +34,7 @@ export const ART = {
   Owl: ['.b....b.', '.bbbbbb.', '.ykyyky.', '.yyooyy.', '.bBBBBb.', '.bBBBBb.', '..bbbb..', '..o..o..'],
   Raven: ['........', '..uuu...', '.uuwku..', 'ooouuuu.', '..uuuuuu', '...uuuSu', '....o.o.', '........'],
 };
+ART.hind = ['.y..y...', '.yy.y...', '..yyy...', '.ykyy...', '.yyyy...', '...yyyyy', '...yyyyw', '...o...o']; // the Godot frame does not have her yet
 const pictures = new Map();
 export function art(name) {
   if (!pictures.has(name)) {
@@ -78,7 +79,7 @@ export function vase(v) {
     if (on(x + a, y + b)) dot(x + a, y + b, 'wyVB'.includes(ink) ? LIGHT : DARK); // light lines are scratched into the black
   }));
   const row = (names, y) => names.forEach((name, i) => figure(name, Math.round(WIDE / 2 - names.length * 9 / 2 + i * 9), y, name === 'player' && !v.home));
-  row(['player', ...v.foes, ...(v.won ? ['hoplite'] : v.camps ? ['camp'] : [])].slice(0, 4), 25);
+  row(['player', ...(v.hind ? ['hind'] : []), ...v.foes, ...(v.won ? ['hoplite'] : v.camps ? ['camp'] : [])].slice(0, 4), 25);
   const below = v.animals.slice(0, 3);
   if (below.length) row(below, 38);
   else for (let x = 0; x < WIDE; x++) if (on(x, 42)) dot(x, 41 + (x % 6 < 3 ? x % 3 : 2 - x % 3), DARK); // waves
