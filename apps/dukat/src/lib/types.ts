@@ -114,9 +114,9 @@ export type World = {
 	next?: Growth;
 	asked?: Growth;
 };
-export type OneWorld = World & { board: string; boards?: string[] };
+export type OneWorld = World & { board: string; boards?: string[]; now?: string };
 /** A world's whole life: every generation of its first game, then each time it grew (mining/film.go). */
-export type Film = OneWorld & { boards: string[]; grown: { side: number; generations: number[]; boards: string[] }[] | null };
+export type Film = OneWorld & { boards: string[]; grown: { side: number; generations: number[]; boards: string[]; pip: string[]; solvers: string[]; own: boolean }[] | null };
 export type Game = {
 	chainId: string;
 	height: number;

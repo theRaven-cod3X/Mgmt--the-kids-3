@@ -189,7 +189,7 @@ func (d *desk) answer(ctx context.Context, do string, a ask) (any, error) {
 		v.Search = d.looking.look(v.ChainID, v.Worlds)
 		return v, nil
 	case "world":
-		return c.oneWorld(ctx, a.World)
+		return c.picture(ctx, a.World)
 	case "film":
 		return c.film(ctx, a.World)
 	case "search":

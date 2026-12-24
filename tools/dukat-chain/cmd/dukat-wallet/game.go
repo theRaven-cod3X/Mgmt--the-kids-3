@@ -276,6 +276,7 @@ type oneWorld struct {
 	worldView
 	Board  []byte   `json:"board"`            // one bit a cell, row by row, the lowest bit of each byte first
 	Boards []string `json:"boards,omitempty"` // 0 empty, 1 to 3 the player's colour, 4 Pip's
+	Now    string   `json:"now,omitempty"`    // the board in the same colours, with 5 for other solvers' squares
 }
 
 func (c *chain) oneWorld(ctx context.Context, id string) (*oneWorld, error) {
@@ -295,6 +296,54 @@ func (c *chain) oneWorld(ctx context.Context, id string) (*oneWorld, error) {
 	return out, nil
 }
 
+// picture is a world as it looks now, in colours. The chain keeps only which cells of a grown board live, so its life
+// is played again to see whose they are.
+func (c *chain) picture(ctx context.Context, id string) (*oneWorld, error) {
+	w, err := c.oneWorld(ctx, id)
+	if err != nil || !w.Settled {
+		return w, err
+	}
+	if w.Side == 32 && w.Boards != nil {
+		w.Now = w.Boards[len(w.Boards)-1]
+		return w, nil
+	}
+	f, err := c.life(ctx, w, 1)
+	if err != nil {
+		return nil, err
+	}
+	w.Now = f.now()
+	return w, nil
+}
+
+// now is the last board of a film in colours, one digit a cell.
+func (f *film) now() string {
+	first := f.Boards[len(f.Boards)-1]
+	if len(f.Grown) == 0 {
+		return first
+	}
+	color := byte('3')
+	if i := strings.IndexAny(f.Boards[0], "123"); i >= 0 {
+		color = f.Boards[0][i]
+	}
+	g := f.Grown[len(f.Grown)-1]
+	end := len(g.Boards) - 1
+	out := make([]byte, g.Side*g.Side)
+	for i := range out {
+		on := func(cells []byte) bool { return cells[i/8]>>(i%8)&1 == 1 }
+		switch {
+		case !on(g.Boards[end]):
+			out[i] = '0'
+		case on(g.Pip[end]):
+			out[i] = '4'
+		case on(g.Solvers[end]):
+			out[i] = '5'
+		default:
+			out[i] = color
+		}
+	}
+	return string(out)
+}
+
 // mostSteps is how many steps the page shows of a bigger board: each generation of 64 by 64, fewer of a later one.
 const mostSteps = 240
 
@@ -312,6 +361,12 @@ func (c *chain) film(ctx context.Context, id string) (*film, error) {
 	if !w.Settled {
 		return nil, errors.New("Pip answers in the next block. There is nothing to watch before that")
 	}
+	return c.life(ctx, w, mostSteps)
+}
+
+// life plays a settled world again, with at most "most" steps of each bigger board.
+func (c *chain) life(ctx context.Context, w *oneWorld, most uint64) (*film, error) {
+	id := w.ID
 	got, err := mining.NewQueryClient(c).World(ctx, &mining.QueryWorldRequest{Id: id})
 	if err != nil {
 		return nil, plain(err)
@@ -331,7 +386,7 @@ func (c *chain) film(ctx context.Context, id string) (*film, error) {
 	for i := range first {
 		first[i] -= '0'
 	}
-	grown, err := got.World.Growths(c.ChainID, first, got.Revisions, mostSteps)
+	grown, err := got.World.Growths(c.ChainID, first, got.Revisions, most)
 	if err != nil {
 		return nil, err
 	}

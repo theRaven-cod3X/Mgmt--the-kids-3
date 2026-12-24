@@ -55,6 +55,6 @@
 		</div>
 		<p class="quiet small">{m.lived ? 'Life went on.' : 'It died out.'} A right prophecy is worth 10 points, and the squares left share 10 more. Up to 5 go to {mine ? 'you' : 'the player'} for how much of {mine ? 'your' : 'their'} own life survived. Points are not coins.</p>
 	{/if}
-	{#if world.grown?.length}<p class="quiet small">On a bigger board the chain keeps which squares live, not whose they are, so all of them are blue.</p>{/if}
+	{#if world.grown?.length}<p class="quiet small">On a bigger board the chain keeps which squares live, not whose they are. Their colours follow the game’s own rule: a new square takes the colour of most of its parents.</p>{/if}
 	<div class="acts two"><button type="button" class="raised" onclick={toggle}>{playing ? 'Pause' : at === moments.length - 1 ? 'Watch again' : 'Play'}</button><button class="go" onclick={onclose}>Done</button></div>
 </Dialog>
