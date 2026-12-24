@@ -1681,7 +1681,7 @@
  "Meadow": "Prairie",
  "Island": "Île",
  "Continent": "Continent",
- "Planet": "Planète",
+ "Forest": "Forêt",
  "World {0} · {1}": "Monde {0} · {1}",
  "Row {0}, column {1}, {2}": "Ligne {0}, colonne {1}, {2}",
  "Pip won": "Pip a gagné",
@@ -2117,12 +2117,16 @@
  "The world won the round": "Le monde gagne la manche",
  "Not enough life this time": "Pas assez de vie cette fois",
  "New pattern: {0}": "Nouvelle figure : {0}",
- "Your world is a planet now. Rounds won: {0} of {1}.": "Ton monde est maintenant une planète. Manches gagnées : {0} sur {1}.",
+ "Your world is a continent now. Rounds won: {0} of {1}.": "Ton monde est maintenant un continent. Manches gagnées : {0} sur {1}.",
  "Pick who you play, then draw with patterns or by hand. Every round has a set number of squares.": "Choisis avec qui tu joues, puis dessine avec des figures ou à la main. Chaque manche a un nombre fixe de cases.",
  "Pip helps life to last, and you both win. The world only waits to see if you can do it alone. Beep draws against you and wants more squares than you.": "Pip aide la vie à durer, et vous gagnez tous les deux. Le monde attend seulement de voir si tu y arrives sans aide. Beep dessine contre toi et veut plus de cases que toi.",
  "At half-time everyone may add one pattern. Then the board becomes twice as wide, whoever won, and everything alive moves on.": "À la mi-temps, chacun peut ajouter une figure. Ensuite le plateau devient deux fois plus large, peu importe qui gagne, et tout ce qui vit continue.",
  "Every round you win brings a new pattern.": "Chaque manche gagnée apporte une nouvelle figure.",
  "Won {0} of {1}": "Gagné {0} sur {1}",
  "Beep is drawing…": "Beep dessine…",
- "Beep won the round": "Beep gagne la manche"
+ "Beep won the round": "Beep gagne la manche",
+ "See its planet": "Voir sa planète",
+ "Your planet": "Ta planète",
+ "Your continent is the first land of a whole planet, {0} squares wide. The golden frame shows where it lies.": "Ton continent est la première terre d’une planète entière, large de {0} cases. Le cadre doré montre où il se trouve.",
+ "Tap the map to look closer.": "Touche la carte pour regarder de plus près."
 }

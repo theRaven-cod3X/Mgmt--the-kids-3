@@ -1681,7 +1681,7 @@
  "Meadow": "چراگاہ",
  "Island": "جزیرہ",
  "Continent": "براعظم",
- "Planet": "سیارہ",
+ "Forest": "جنگل",
  "World {0} · {1}": "دنیا {0} · {1}",
  "Row {0}, column {1}, {2}": "قطار {0}، کالم {1}، {2}",
  "Pip won": "Pip جیت گیا",
@@ -2117,12 +2117,16 @@
  "The world won the round": "یہ دور دنیا نے جیت لیا",
  "Not enough life this time": "اس بار زندگی کم رہی",
  "New pattern: {0}": "نئی شکل: {0}",
- "Your world is a planet now. Rounds won: {0} of {1}.": "آپ کی دنیا اب ایک سیارہ ہے۔ جیتے ہوئے دور: {1} میں سے {0}۔",
+ "Your world is a continent now. Rounds won: {0} of {1}.": "آپ کی دنیا اب ایک براعظم ہے۔ جیتے ہوئے دور: {1} میں سے {0}۔",
  "Pick who you play, then draw with patterns or by hand. Every round has a set number of squares.": "چنیں کہ کس کے ساتھ کھیلنا ہے، پھر شکلوں سے یا ہاتھ سے بنائیں۔ ہر دور میں خانوں کی تعداد مقرر ہے۔",
  "Pip helps life to last, and you both win. The world only waits to see if you can do it alone. Beep draws against you and wants more squares than you.": "Pip زندگی کو جاری رکھنے میں مدد کرتا ہے اور آپ دونوں جیتتے ہیں۔ دنیا صرف یہ دیکھتی ہے کہ آپ بغیر مدد کے کر سکتے ہیں یا نہیں۔ Beep آپ کے مقابلے میں بناتا ہے اور آپ سے زیادہ خانے چاہتا ہے۔",
  "At half-time everyone may add one pattern. Then the board becomes twice as wide, whoever won, and everything alive moves on.": "آدھے کھیل پر ہر کوئی ایک شکل لگا سکتا ہے۔ پھر چاہے کوئی بھی جیتے، تختہ دگنا چوڑا ہو جاتا ہے اور جو زندہ ہے وہ آگے بڑھتا ہے۔",
  "Every round you win brings a new pattern.": "ہر جیتا ہوا دور ایک نئی شکل لاتا ہے۔",
  "Won {0} of {1}": "{1} میں سے {0} جیتے",
  "Beep is drawing…": "Beep بنا رہا ہے…",
- "Beep won the round": "Beep نے یہ دور جیت لیا"
+ "Beep won the round": "Beep نے یہ دور جیت لیا",
+ "See its planet": "اس کا سیارہ دیکھیں",
+ "Your planet": "آپ کا سیارہ",
+ "Your continent is the first land of a whole planet, {0} squares wide. The golden frame shows where it lies.": "آپ کا براعظم ایک پورے سیارے کی پہلی زمین ہے، جو {0} خانے چوڑا ہے۔ سنہری چوکھٹا اس کی جگہ دکھاتا ہے۔",
+ "Tap the map to look closer.": "قریب سے دیکھنے کے لیے نقشے کو چھوئیں۔"
 }

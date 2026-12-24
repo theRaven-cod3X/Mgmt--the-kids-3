@@ -1681,7 +1681,7 @@
  "Meadow": "Луг",
  "Island": "Остров",
  "Continent": "Континент",
- "Planet": "Планета",
+ "Forest": "Лес",
  "World {0} · {1}": "Мир {0} · {1}",
  "Row {0}, column {1}, {2}": "Строка {0}, столбец {1}, {2}",
  "Pip won": "Победил Pip",
@@ -2117,12 +2117,16 @@
  "The world won the round": "Раунд выиграл мир",
  "Not enough life this time": "В этот раз жизни не хватило",
  "New pattern: {0}": "Новая фигура: {0}",
- "Your world is a planet now. Rounds won: {0} of {1}.": "Твой мир теперь планета. Выиграно раундов: {0} из {1}.",
+ "Your world is a continent now. Rounds won: {0} of {1}.": "Твой мир теперь континент. Выиграно раундов: {0} из {1}.",
  "Pick who you play, then draw with patterns or by hand. Every round has a set number of squares.": "Выбери, с кем играешь, и рисуй фигурами или рукой. На каждый раунд есть определённое число квадратиков.",
  "Pip helps life to last, and you both win. The world only waits to see if you can do it alone. Beep draws against you and wants more squares than you.": "Pip помогает жизни продолжаться, и вы выигрываете оба. Мир просто ждёт, справишься ли ты без помощи. Beep рисует против тебя и хочет, чтобы у него было больше квадратиков.",
  "At half-time everyone may add one pattern. Then the board becomes twice as wide, whoever won, and everything alive moves on.": "В середине игры каждый может добавить одну фигуру. Потом доска становится вдвое шире, кто бы ни выиграл, и всё живое переходит дальше.",
  "Every round you win brings a new pattern.": "Каждый выигранный раунд приносит новую фигуру.",
  "Won {0} of {1}": "Выиграно {0} из {1}",
  "Beep is drawing…": "Beep рисует…",
- "Beep won the round": "Раунд выиграл Beep"
+ "Beep won the round": "Раунд выиграл Beep",
+ "See its planet": "Посмотреть его планету",
+ "Your planet": "Твоя планета",
+ "Your continent is the first land of a whole planet, {0} squares wide. The golden frame shows where it lies.": "Твой континент — первая земля целой планеты шириной {0} клеток. Золотая рамка показывает, где он находится.",
+ "Tap the map to look closer.": "Нажми на карту, чтобы посмотреть ближе."
 }

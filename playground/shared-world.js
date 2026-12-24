@@ -1,13 +1,14 @@
 // The one shared world on the page. Six rounds on one growing board: pick who to play, draw with a set number of
 // squares, let Pip or Beep draw, and watch it run. At half-time everybody may add one pattern. Then the board becomes
-// twice as wide, from the Seed to the Planet, and everything that lives moves on in its own colour. A round won brings
-// a new pattern. The same tools draw on every size. Children, teenagers and adults all get this same game, with the
+// twice as wide, from the Seed to the Continent, and everything that lives moves on in its own colour. A round won
+// brings a new pattern. At the end the world becomes the first land of a planet, to look at (planet-map.js). The same tools draw on every size. Children, teenagers and adults all get this same game, with the
 // words and the pace that suit them. The rules are in world-rules.js and life.js.
 //
 // The page that shows it gives the words (`t`). Here nothing is kept and nothing is sent. Copied as it is into
 // playground/ (scripts/shared-world.mjs).
 import { boardHand, carryPiece, pieceArt, pieceSquares, stepsBack, toolButton, toolRow, turned } from './board-tools.js';
 import { PIP_CELL, held } from './duel.js';
+import { PLANET, planetView } from './planet-map.js';
 import { BEEP_CELL, LAST_STEP, OWN_UNITS, PRIZES, RIVALS, STEPS, animalOf, cellOf, costOf, field, grownBoard, patternsOf, rivalAdds, rivalDraws, rivalSeed, unitOf, weekOf, weekStart } from './world-rules.js';
 /** @typedef {'kids' | 'teens' | 'adults'} View */
 /** @typedef {import('./world-rules.js').Rival} Rival */
@@ -17,7 +18,7 @@ import { BEEP_CELL, LAST_STEP, OWN_UNITS, PRIZES, RIVALS, STEPS, animalOf, cellO
  * @typedef {object} SharedState
  * @property {number} week
  * @property {number} step
- * @property {'draw' | 'think' | 'watch' | 'half' | 'result'} mode
+ * @property {'draw' | 'think' | 'watch' | 'half' | 'result' | 'planet'} mode
  * @property {Rival} who the round is played with Pip, against the world or against Beep
  * @property {Uint8Array} land the world from the round before, in the middle of this board
  * @property {Uint8Array} mine what the player draws in this round
@@ -70,6 +71,8 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   let barred = ''; // what the page's bar shows now
   let pressed = false; // the way on was pressed in the page's own bar
   let turns = 0; // how often the pieces were turned
+  /** @type {{ el: HTMLElement, stop: () => void } | null} the map of the planet, while it is open */
+  let globe = null;
   let short = 0; // the clock of the note that there are too few squares left
 
   const root = make('section', 'shared-world');
@@ -300,6 +303,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     at = (size() / 2) * size() + size() / 2; past.forget();
     show(); unfold();
   }
+  const visit = (/** @type {SharedState['mode']} */ mode) => () => { w.mode = mode; show(); };
   function again(/** @type {number} */ week) { pause(); stopThinking(); settle(); running = null; w = freshWorld(week, w.units); at = 0; past.forget(); show(); }
 
   /** Puts a piece where it was dropped. @param {readonly string[]} rows @param {number} spot */
@@ -342,7 +346,8 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   function ways() {
     if (w.mode === 'draw') return { back: null, next: { label: t('Next'), ready: w.mine.some(Boolean) || w.land.some(Boolean), press: think } };
     if (w.mode === 'half') return { back: null, next: { label: t('Go on'), ready: true, press: goOn } };
-    if (w.mode === 'result') return { back: null, next: w.step < LAST_STEP ? { label: t('Grow the world'), ready: true, press: bigger } : { label: t('New game'), ready: true, press: () => again(w.week) } };
+    if (w.mode === 'result') return { back: null, next: w.step < LAST_STEP ? { label: t('Grow the world'), ready: true, press: bigger } : { label: t('See its planet'), ready: true, press: visit('planet') } };
+    if (w.mode === 'planet') return { back: visit('result'), next: { label: t('New game'), ready: true, press: () => again(w.week) } };
     return { back: null, next: null };
   }
   /** Shows the way on: in the page's own bar, or under the words, always in reach at the bottom of a phone. */
@@ -454,11 +459,12 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
       return [make('h3', '', [t('Watching it play out')]), text(goalWords(), 'sw-goal'), line,
         row(hold, button(w.gen < halfway() ? t('Skip to half-time') : t('Skip to the end'), () => ahead(total())))];
     }
+    if (w.mode === 'planet') return [make('h3', '', [t('Your planet')]), text(t('Your continent is the first land of a whole planet, {n} squares wide. The golden frame shows where it lies.', { n: num(PLANET) })), text(t('Tap the map to look closer.'), 'sw-small'), ...steps()];
     const won = wins(), prize = w.won && w.step < LAST_STEP ? PRIZES[won - 1] : null;
     const title = w.won ? (w.who === 'pip' ? t('You and Pip both won') : t('You won the round')) : w.who === 'beep' ? t('Beep won the round') : w.who === 'world' ? t('The world won the round') : t('Not enough life this time');
     return [make('h3', w.won ? 'sw-yes' : 'sw-no', [title]), line,
       ...(prize ? [make('div', 'sw-new sw-verdict', [...prize.map((u) => picture(u.rows)), make('span', '', [t('New pattern: {name}', { name: t(prize[0].name) })])])] : []),
-      ...(w.step === LAST_STEP ? [text(t('Your world is a planet now. Rounds won: {a} of {b}.', { a: won, b: STEPS.length }), 'sw-verdict')] : []), ...steps()];
+      ...(w.step === LAST_STEP ? [text(t('Your world is a continent now. Rounds won: {a} of {b}.', { a: won, b: STEPS.length }), 'sw-verdict')] : []), ...steps()];
   }
 
   // ---------- the game menu ----------
@@ -514,6 +520,10 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     tools.large(size() > 8);
     settle(); hand.view.zoom = 1; hand.view.x = hand.view.y = 0; ghost = [];
     barred = '';
+    globe?.stop(); globe = null;
+    if (w.mode === 'planet' && w.board) globe = planetView({ t, board: w.board, calm, label: t('Your planet'), button: (label, press) => button(label, press),
+      ink: (v) => getComputedStyle(root).getPropertyValue(v === PIP_CELL ? '--sw-pip' : v === BEEP_CELL ? '--sw-beep' : '--sw-you').trim() });
+    play.replaceChildren(globe?.el || desk, side);
     side.replaceChildren(...panel());
     const head = /** @type {HTMLElement} */ (side.querySelector('h3'));
     head.tabIndex = -1;
@@ -527,5 +537,5 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   if (w.mode === 'watch') run();
   show();
   if (w.mode === 'half') chooseAgain();
-  return { el: root, stop: () => { pause(); stopThinking(); clearTimeout(short); cancelAnimationFrame(growing); growing = 0; resized.disconnect(); if (sheet.open) sheet.close(); } };
+  return { el: root, stop: () => { globe?.stop(); pause(); stopThinking(); clearTimeout(short); cancelAnimationFrame(growing); growing = 0; resized.disconnect(); if (sheet.open) sheet.close(); } };
 }

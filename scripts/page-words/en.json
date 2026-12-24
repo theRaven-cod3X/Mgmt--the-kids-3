@@ -6926,7 +6926,7 @@
   "playground/kids.html",
   "playground/teens.html"
  ],
- "Planet": [
+ "Forest": [
   "playground/kids.html",
   "playground/teens.html"
  ],
@@ -8309,7 +8309,7 @@
   "playground/kids.html",
   "playground/teens.html"
  ],
- "Your world is a planet now. Rounds won: {0} of {1}.": [
+ "Your world is a continent now. Rounds won: {0} of {1}.": [
   "playground/kids.html",
   "playground/teens.html"
  ],
@@ -8338,6 +8338,22 @@
   "playground/teens.html"
  ],
  "Beep won the round": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "See its planet": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Your planet": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Your continent is the first land of a whole planet, {0} squares wide. The golden frame shows where it lies.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Tap the map to look closer.": [
   "playground/kids.html",
   "playground/teens.html"
  ]

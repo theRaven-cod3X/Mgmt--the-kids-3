@@ -1681,7 +1681,7 @@
  "Meadow": "তৃণভূমি",
  "Island": "দ্বীপ",
  "Continent": "মহাদেশ",
- "Planet": "গ্রহ",
+ "Forest": "বন",
  "World {0} · {1}": "জগৎ {0} · {1}",
  "Row {0}, column {1}, {2}": "সারি {0}, কলাম {1}, {2}",
  "Pip won": "Pip জিতেছে",
@@ -2117,12 +2117,16 @@
  "The world won the round": "জগৎ রাউন্ড জিতেছে",
  "Not enough life this time": "এবার জীবন যথেষ্ট ছিল না",
  "New pattern: {0}": "নতুন আকার: {0}",
- "Your world is a planet now. Rounds won: {0} of {1}.": "তোমার জগৎ এখন একটি গ্রহ। জেতা রাউন্ড: {1}টির মধ্যে {0}টি।",
+ "Your world is a continent now. Rounds won: {0} of {1}.": "তোমার জগৎ এখন একটি মহাদেশ। জেতা রাউন্ড: {1}টির মধ্যে {0}টি।",
  "Pick who you play, then draw with patterns or by hand. Every round has a set number of squares.": "কার সঙ্গে খেলবে বেছে নাও, তারপর আকার দিয়ে বা হাতে আঁকো। প্রতি রাউন্ডে ঘরের সংখ্যা নির্দিষ্ট।",
  "Pip helps life to last, and you both win. The world only waits to see if you can do it alone. Beep draws against you and wants more squares than you.": "Pip জীবনকে টিকে থাকতে সাহায্য করে, আর তোমরা দুজনেই জেতো। জগৎ শুধু দেখে তুমি একা পারো কি না। Beep তোমার বিরুদ্ধে আঁকে আর তোমার চেয়ে বেশি ঘর চায়।",
  "At half-time everyone may add one pattern. Then the board becomes twice as wide, whoever won, and everything alive moves on.": "অর্ধেক খেলায় সবাই একটি করে আকার যোগ করতে পারে। তারপর যে-ই জিতুক, বোর্ড দ্বিগুণ চওড়া হয় আর যা জীবিত তা এগিয়ে যায়।",
  "Every round you win brings a new pattern.": "প্রতিটি জেতা রাউন্ড একটি নতুন আকার আনে।",
  "Won {0} of {1}": "{1}টির মধ্যে {0}টি জয়",
  "Beep is drawing…": "Beep আঁকছে…",
- "Beep won the round": "Beep রাউন্ড জিতেছে"
+ "Beep won the round": "Beep রাউন্ড জিতেছে",
+ "See its planet": "এর গ্রহটি দেখো",
+ "Your planet": "তোমার গ্রহ",
+ "Your continent is the first land of a whole planet, {0} squares wide. The golden frame shows where it lies.": "তোমার মহাদেশ একটা গোটা গ্রহের প্রথম ভূমি, যা {0} ঘর চওড়া। সোনালি চৌকো দেখায় সেটি কোথায়।",
+ "Tap the map to look closer.": "কাছ থেকে দেখতে মানচিত্রে ছোঁও।"
 }

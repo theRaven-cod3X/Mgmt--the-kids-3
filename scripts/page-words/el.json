@@ -1681,7 +1681,7 @@
  "Meadow": "Λιβάδι",
  "Island": "Νησί",
  "Continent": "Ήπειρος",
- "Planet": "Πλανήτης",
+ "Forest": "Δάσος",
  "World {0} · {1}": "Κόσμος {0} · {1}",
  "Row {0}, column {1}, {2}": "Γραμμή {0}, στήλη {1}, {2}",
  "Pip won": "Ο Pip κέρδισε",
@@ -2117,12 +2117,16 @@
  "The world won the round": "Ο κόσμος κέρδισε τον γύρο",
  "Not enough life this time": "Αυτή τη φορά η ζωή δεν έφτασε",
  "New pattern: {0}": "Νέο σχήμα: {0}",
- "Your world is a planet now. Rounds won: {0} of {1}.": "Ο κόσμος σου είναι πια πλανήτης. Γύροι που κέρδισες: {0} από {1}.",
+ "Your world is a continent now. Rounds won: {0} of {1}.": "Ο κόσμος σου είναι πια ήπειρος. Γύροι που κέρδισες: {0} από {1}.",
  "Pick who you play, then draw with patterns or by hand. Every round has a set number of squares.": "Διάλεξε με ποιον παίζεις και ζωγράφισε με σχήματα ή με το χέρι. Κάθε γύρος έχει ορισμένα τετράγωνα.",
  "Pip helps life to last, and you both win. The world only waits to see if you can do it alone. Beep draws against you and wants more squares than you.": "Ο Pip βοηθά τη ζωή να κρατήσει και κερδίζετε και οι δύο. Ο κόσμος απλώς περιμένει να δει αν τα καταφέρνεις χωρίς βοήθεια. Ο Beep ζωγραφίζει εναντίον σου και θέλει πιο πολλά τετράγωνα από εσένα.",
  "At half-time everyone may add one pattern. Then the board becomes twice as wide, whoever won, and everything alive moves on.": "Στο ημίχρονο όλοι μπορούν να προσθέσουν ένα σχήμα. Μετά ο πίνακας γίνεται διπλάσιος σε πλάτος, όποιος κι αν κερδίσει, και ό,τι ζει προχωρά.",
  "Every round you win brings a new pattern.": "Κάθε γύρος που κερδίζεις φέρνει ένα νέο σχήμα.",
  "Won {0} of {1}": "Νίκες: {0} από {1}",
  "Beep is drawing…": "Ο Beep ζωγραφίζει…",
- "Beep won the round": "Ο Beep κέρδισε τον γύρο"
+ "Beep won the round": "Ο Beep κέρδισε τον γύρο",
+ "See its planet": "Δες τον πλανήτη του",
+ "Your planet": "Ο πλανήτης σου",
+ "Your continent is the first land of a whole planet, {0} squares wide. The golden frame shows where it lies.": "Η ήπειρός σου είναι η πρώτη γη ενός ολόκληρου πλανήτη με πλάτος {0} τετράγωνα. Το χρυσό πλαίσιο δείχνει πού βρίσκεται.",
+ "Tap the map to look closer.": "Πάτησε τον χάρτη για να δεις από πιο κοντά."
 }

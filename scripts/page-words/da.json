@@ -1681,7 +1681,7 @@
  "Meadow": "Eng",
  "Island": "Ø",
  "Continent": "Kontinent",
- "Planet": "Planet",
+ "Forest": "Skov",
  "World {0} · {1}": "Verden {0} · {1}",
  "Row {0}, column {1}, {2}": "Række {0}, kolonne {1}, {2}",
  "Pip won": "Pip vandt",
@@ -2117,12 +2117,16 @@
  "The world won the round": "Verden vandt runden",
  "Not enough life this time": "Der var for lidt liv denne gang",
  "New pattern: {0}": "Ny figur: {0}",
- "Your world is a planet now. Rounds won: {0} of {1}.": "Din verden er nu en planet. Vundne runder: {0} af {1}.",
+ "Your world is a continent now. Rounds won: {0} of {1}.": "Din verden er nu et kontinent. Vundne runder: {0} af {1}.",
  "Pick who you play, then draw with patterns or by hand. Every round has a set number of squares.": "Vælg, hvem du spiller med, og tegn med figurer eller i hånden. Hver runde har et bestemt antal felter.",
  "Pip helps life to last, and you both win. The world only waits to see if you can do it alone. Beep draws against you and wants more squares than you.": "Pip hjælper livet med at vare ved, og I vinder begge. Verden venter bare på, om du kan klare det alene. Beep tegner mod dig og vil have flere felter end dig.",
  "At half-time everyone may add one pattern. Then the board becomes twice as wide, whoever won, and everything alive moves on.": "Ved halvleg må alle tilføje én figur. Så bliver brættet dobbelt så bredt, uanset hvem der vandt, og alt levende flytter med.",
  "Every round you win brings a new pattern.": "Hver runde, du vinder, giver en ny figur.",
  "Won {0} of {1}": "Vandt {0} af {1}",
  "Beep is drawing…": "Beep tegner…",
- "Beep won the round": "Beep vandt runden"
+ "Beep won the round": "Beep vandt runden",
+ "See its planet": "Se dens planet",
+ "Your planet": "Din planet",
+ "Your continent is the first land of a whole planet, {0} squares wide. The golden frame shows where it lies.": "Dit kontinent er det første land på en hel planet, der er {0} felter bred. Den gyldne ramme viser, hvor det ligger.",
+ "Tap the map to look closer.": "Tryk på kortet for at komme tættere på."
 }

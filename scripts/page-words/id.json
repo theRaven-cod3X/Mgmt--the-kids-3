@@ -1681,7 +1681,7 @@
  "Meadow": "Padang rumput",
  "Island": "Pulau",
  "Continent": "Benua",
- "Planet": "Planet",
+ "Forest": "Hutan",
  "World {0} · {1}": "Dunia {0} · {1}",
  "Row {0}, column {1}, {2}": "Baris {0}, kolom {1}, {2}",
  "Pip won": "Pip menang",
@@ -2117,12 +2117,16 @@
  "The world won the round": "Dunia memenangkan ronde",
  "Not enough life this time": "Kali ini kehidupannya kurang",
  "New pattern: {0}": "Bentuk baru: {0}",
- "Your world is a planet now. Rounds won: {0} of {1}.": "Duniamu sekarang sebuah planet. Ronde dimenangkan: {0} dari {1}.",
+ "Your world is a continent now. Rounds won: {0} of {1}.": "Duniamu sekarang sebuah benua. Ronde dimenangkan: {0} dari {1}.",
  "Pick who you play, then draw with patterns or by hand. Every round has a set number of squares.": "Pilih teman mainmu, lalu gambar dengan bentuk atau dengan tangan. Setiap ronde punya jumlah kotak tertentu.",
  "Pip helps life to last, and you both win. The world only waits to see if you can do it alone. Beep draws against you and wants more squares than you.": "Pip membantu kehidupan bertahan, dan kalian berdua menang. Dunia hanya menunggu apakah kamu bisa sendiri. Beep menggambar melawanmu dan ingin kotak lebih banyak darimu.",
  "At half-time everyone may add one pattern. Then the board becomes twice as wide, whoever won, and everything alive moves on.": "Di paruh waktu semua boleh menambah satu bentuk. Lalu papan menjadi dua kali lebih lebar, siapa pun yang menang, dan semua yang hidup terus berlanjut.",
  "Every round you win brings a new pattern.": "Setiap ronde yang kamu menangkan memberi bentuk baru.",
  "Won {0} of {1}": "Menang {0} dari {1}",
  "Beep is drawing…": "Beep sedang menggambar…",
- "Beep won the round": "Beep memenangkan ronde"
+ "Beep won the round": "Beep memenangkan ronde",
+ "See its planet": "Lihat planetnya",
+ "Your planet": "Planetmu",
+ "Your continent is the first land of a whole planet, {0} squares wide. The golden frame shows where it lies.": "Benuamu adalah tanah pertama di sebuah planet utuh selebar {0} kotak. Bingkai emas menunjukkan letaknya.",
+ "Tap the map to look closer.": "Ketuk peta untuk melihat lebih dekat."
 }
