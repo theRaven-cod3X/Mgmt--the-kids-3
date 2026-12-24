@@ -17,8 +17,10 @@ import (
 
 	simtestutil "github.com/cosmos/cosmos-sdk/testutil/sims"
 	sdk "github.com/cosmos/cosmos-sdk/types"
+	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/app"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
 )
 
 type minedWorld struct {
@@ -65,24 +67,49 @@ func (p *player) do(args ...string) {
 	tx, err := p.a.TxConfig().TxJSONDecoder()(unsigned)
 	require.NoError(p.t, err, string(unsigned))
 	fee := tx.(sdk.FeeTx)
-	signed, err := simtestutil.GenSignedMockTx(rand.New(rand.NewSource(1)), p.a.TxConfig(), tx.GetMsgs(), fee.GetFee(), fee.GetGas(),
+	p.landed(p.send(tx.GetMsgs(), fee.GetFee(), fee.GetGas()))
+}
+
+// pay sends n payments of one micro-dukát without waiting for each, and then waits for the last.
+func (p *player) pay(to string, n int) {
+	p.t.Helper()
+	msg := &banktypes.MsgSend{FromAddress: p.card.Operator, ToAddress: to, Amount: sdk.NewCoins(sdk.NewInt64Coin(dukat.Denom, 1))}
+	last := ""
+	for range n {
+		last = p.send([]sdk.Msg{msg}, sdk.NewCoins(sdk.NewInt64Coin(dukat.Denom, 400)), 200_000)
+	}
+	p.landed(last)
+}
+
+// send signs and sends messages, and gives the transaction's hash.
+func (p *player) send(msgs []sdk.Msg, fee sdk.Coins, gas uint64) string {
+	p.t.Helper()
+	signed, err := simtestutil.GenSignedMockTx(rand.New(rand.NewSource(1)), p.a.TxConfig(), msgs, fee, gas,
 		chainID, []uint64{p.number}, []uint64{p.sequence}, p.operator)
 	require.NoError(p.t, err)
 	data, err := p.a.TxConfig().TxJSONEncoder()(signed)
 	require.NoError(p.t, err)
 	path := filepath.Join(p.t.TempDir(), "signed.json")
 	require.NoError(p.t, os.WriteFile(path, data, 0o600))
-	var sent struct {
-		Code int    `json:"code"`
-		Hash string `json:"txhash"`
-		Log  string `json:"raw_log"`
-	}
+	var sent sentTx
 	out := p.run("broadcast", path, "--output", "json")
 	require.NoError(p.t, json.Unmarshal([]byte(out), &sent), out)
 	require.Zero(p.t, sent.Code, sent.Log)
 	p.sequence++
+	return sent.Hash
+}
+
+type sentTx struct {
+	Code int    `json:"code"`
+	Hash string `json:"txhash"`
+	Log  string `json:"raw_log"`
+}
+
+func (p *player) landed(hash string) {
+	p.t.Helper()
+	var sent sentTx
 	require.True(p.t, assertWithin(20*time.Second, func() bool {
-		out, err := p.command("query", "tx", sent.Hash, "--output", "json").Output()
+		out, err := p.command("query", "tx", hash, "--output", "json").Output()
 		if err != nil {
 			return false
 		}
@@ -145,6 +172,10 @@ func TestPlayAndMineAcrossFourNodes(t *testing.T) {
 	require.NotEmpty(t, m.Winner)
 	t.Logf("the player said %s and has %d points, Pip said %s and has %d: %s. The world ran %s generations", m.Guess, m.Points, m.PipGuess, m.PipPoints, m.Winner, w.World.Generations)
 
+	// More payments than the match made room for. The world lives on for them, or it settles and their fees wait.
+	owner.pay(solver.card.Operator, 60)
+	t.Logf("after 60 payments: %s", owner.run("query", "envelope", "world", id, "--output", "json"))
+
 	solver.do("join", id, "1000000")
 	for revision, side := range []int{64, 128} {
 		owner.do("open", id, "1000000")
@@ -153,9 +184,11 @@ func TestPlayAndMineAcrossFourNodes(t *testing.T) {
 		require.Equal(t, revision+1, solver.mined(id).World.Revision)
 	}
 	solver.do("leave", id)
+	owner.pay(solver.card.Operator, 20)
 
 	at := solver.height() + 2
 	var first minedWorld
+	var payments string
 	for i, v := range nodes {
 		v.reach(at + 1)
 		got := v.mined(id)
@@ -167,6 +200,12 @@ func TestPlayAndMineAcrossFourNodes(t *testing.T) {
 			first = got
 		}
 		require.Equal(t, first, got, "every node has the same world")
+		carried := v.run("query", "envelope", "world", id, "--output", "json") + v.run("query", "envelope", "totals", "--output", "json")
+		if i == 0 {
+			payments = carried
+			t.Log(payments)
+		}
+		require.Equal(t, payments, carried, "and carried the same payments in it")
 		require.Equal(t, nodes[0].appHash(at), v.appHash(at))
 	}
 	t.Logf("the world now has a 128 by 128 board and %s generations", first.World.Generations)

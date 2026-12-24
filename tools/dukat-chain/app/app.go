@@ -18,6 +18,7 @@ import (
 	"cosmossdk.io/client/v2/autocli"
 	"cosmossdk.io/core/appmodule"
 	"cosmossdk.io/log/v2"
+	"cosmossdk.io/math"
 
 	abci "github.com/cometbft/cometbft/abci/types"
 	dbm "github.com/cosmos/cosmos-db"
@@ -78,6 +79,7 @@ import (
 	"github.com/cosmos/cosmos-sdk/x/tx/signing"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/envelope"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm"
 )
@@ -96,7 +98,8 @@ var modulePermissions = map[string][]string{
 	dukat.TreasuryName:                  nil,
 	mining.ModuleName:                   {authtypes.Burner}, // for the mint fee and false answers
 	realm.ModuleName:                    {authtypes.Burner}, // for half of the mint fee
-	realm.PurseName:                     nil,
+	envelope.ModuleName:                 {authtypes.Burner}, // for the part of a carrying fee that nobody earns
+	envelope.PurseName:                  nil,
 }
 
 // DefaultHome is where a node keeps its files when --home is not given.
@@ -131,6 +134,7 @@ type App struct {
 	Dukat    dukat.Keeper
 	Mining   mining.Keeper
 	Realm    realm.Keeper
+	Envelope envelope.Keeper
 
 	assembly dukat.Assembly
 	contracts
@@ -169,7 +173,7 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 	keys := storetypes.NewKVStoreKeys(append(contractStores(),
 		authtypes.StoreKey, banktypes.StoreKey, stakingtypes.StoreKey, distrtypes.StoreKey, slashingtypes.StoreKey,
 		consensustypes.StoreKey, feegrant.StoreKey, evidencetypes.StoreKey, authzkeeper.StoreKey,
-		dukat.StoreKey, dukat.WorldsKey, mining.StoreKey, realm.StoreKey,
+		dukat.StoreKey, dukat.WorldsKey, mining.StoreKey, envelope.StoreKey, realm.StoreKey,
 	)...)
 	transient := storetypes.NewTransientStoreKeys(dukat.TransientKey)
 	must(b.RegisterStreamingServices(options, keys))
@@ -195,6 +199,9 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 	a.Dukat = dukat.NewKeeper(service(keys[dukat.StoreKey]), service(keys[dukat.WorldsKey]),
 		runtime.NewTransientStoreService(transient[dukat.TransientKey]), a.Staking, a.Slashing, a.Distr, a.Bank, a.Accounts, &a.assembly)
 	a.Mining = mining.NewKeeper(service(keys[mining.StoreKey]), a.Bank, a.Dukat, authority)
+	a.Envelope = envelope.NewKeeper(service(keys[envelope.StoreKey]), a.Bank, a.Mining, neverPayments(), authority)
+	a.Mining = a.Mining.WithCarrier(a.Envelope)
+	a.Bank.AppendSendRestriction(a.Envelope.OnSend)
 	a.Realm = realm.NewKeeper(service(keys[realm.StoreKey]), a.Bank)
 	a.Staking.SetHooks(stakingtypes.NewMultiStakingHooks(a.Dukat.Hooks(), a.Distr.Hooks(), a.Slashing.Hooks()))
 
@@ -218,6 +225,7 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 		dukat.NewAppModule(a.Dukat),
 		mining.NewAppModule(a.Mining),
 		realm.NewAppModule(a.Realm),
+		envelope.NewAppModule(a.Envelope),
 	)
 	a.modules = module.NewManager(modules...)
 	a.basics = module.NewBasicManagerFromManager(a.modules, map[string]module.AppModuleBasic{
@@ -229,10 +237,10 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 	a.modules.SetOrderPreBlockers(authtypes.ModuleName)
 	// The validators' pay reaches the fee collector first, then x/distribution shares it out.
 	a.modules.SetOrderBeginBlockers(dukat.ModuleName, distrtypes.ModuleName, slashingtypes.ModuleName,
-		evidencetypes.ModuleName, stakingtypes.ModuleName, genutiltypes.ModuleName, authz.ModuleName, mining.ModuleName)
+		evidencetypes.ModuleName, stakingtypes.ModuleName, genutiltypes.ModuleName, authz.ModuleName, mining.ModuleName, envelope.ModuleName)
 	a.modules.SetOrderEndBlockers(dukat.ModuleName, banktypes.ModuleName, stakingtypes.ModuleName, genutiltypes.ModuleName, feegrant.ModuleName)
 	// Licences come before staking: a validator in the genesis needs one too.
-	order := []string{authtypes.ModuleName, banktypes.ModuleName, dukat.ModuleName, mining.ModuleName, realm.ModuleName, distrtypes.ModuleName,
+	order := []string{authtypes.ModuleName, banktypes.ModuleName, dukat.ModuleName, mining.ModuleName, envelope.ModuleName, realm.ModuleName, distrtypes.ModuleName,
 		stakingtypes.ModuleName, slashingtypes.ModuleName, genutiltypes.ModuleName, evidencetypes.ModuleName,
 		authz.ModuleName, feegrant.ModuleName, vestingtypes.ModuleName, consensustypes.ModuleName}
 	order = append(order, contractStores()...)
@@ -259,7 +267,7 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 		SignModeHandler: txConfig.SignModeHandler(),
 		FeegrantKeeper:  fees,
 		SigGasConsumer:  ante.DefaultSigVerificationGasConsumer,
-		TxFeeChecker:    a.Dukat.CheckFee,
+		TxFeeChecker:    a.checkFee,
 	})
 	must(err)
 	b.SetAnteHandler(a.withContracts(a.burnBaseFee(handler), keys))
@@ -278,10 +286,44 @@ func (a *App) burnBaseFee(next sdk.AnteHandler) sdk.AnteHandler {
 	return func(ctx sdk.Context, tx sdk.Tx, simulate bool) (sdk.Context, error) {
 		ctx, err := next(ctx, tx, simulate)
 		if err != nil || simulate {
+			return envelope.WithOffer(ctx, math.ZeroInt(), true), err
+		}
+		free := ctx.WithGasMeter(storetypes.NewInfiniteGasMeter())
+		tip, err := a.Dukat.Tip(free, tx)
+		if err != nil {
 			return ctx, err
 		}
-		return ctx, a.Dukat.BurnBaseFee(ctx.WithGasMeter(storetypes.NewInfiniteGasMeter()), tx)
+		return envelope.WithOffer(ctx, tip, false), a.Dukat.BurnBaseFee(free, tx)
 	}
+}
+
+// checkFee refuses a transaction whose fee covers its gas but not the worlds that carry its payments.
+func (a *App) checkFee(ctx sdk.Context, tx sdk.Tx) (sdk.Coins, int64, error) {
+	fee, _, err := a.Dukat.CheckFee(ctx, tx, math.ZeroInt())
+	if err != nil {
+		return nil, 0, err
+	}
+	free := ctx.WithGasMeter(storetypes.NewInfiniteGasMeter())
+	tip, err := a.Dukat.Tip(free, tx)
+	if err != nil {
+		return nil, 0, err
+	}
+	carrying, err := a.Envelope.CheckOffer(free, tx.GetMsgs(), tip)
+	if err != nil {
+		return nil, 0, err
+	}
+	_, priority, err := a.Dukat.CheckFee(ctx, tx, carrying)
+	return fee, priority, err
+}
+
+// neverPayments are the accounts whose coins no world has to carry: the chain's own, and the Assembly's four contracts,
+// because deciding together costs nothing here.
+func neverPayments() map[string]bool {
+	free := moduleAddresses()
+	for code := uint64(membersCode); code <= juryCode; code++ {
+		free[contractAddress(code).String()] = true
+	}
+	return free
 }
 
 func must(err error) {

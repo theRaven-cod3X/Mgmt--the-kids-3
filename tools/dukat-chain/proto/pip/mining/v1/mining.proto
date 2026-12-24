@@ -183,7 +183,7 @@ message QueryRulesResponse {
 message World {
   string id = 1;
   string owner = 2;
-  // How often it has grown: the board is 32 shifted left by this.
+  // How often it has grown: the board is 32 shifted left by this, and 512 from the fourth time on.
   uint32 revision = 3;
   // How many generations it has been shown to live.
   uint64 generations = 4;
@@ -194,6 +194,8 @@ message World {
   Round round = 7;
   // The game against Pip this world began with, if it did.
   Match match = 8;
+  // Generations its board has moved on since the last answer, or since its first game, because it carried payments.
+  uint64 walked = 15;
 }
 
 // Match is a game against Pip. Anyone can replay it from what is written here.
@@ -220,13 +222,15 @@ message Match {
 message Round {
   uint32 revision = 1;
   uint32 side = 2;
-  // The new board has to be still developing after this many generations.
+  // The next board has to be still developing after this many generations.
   uint64 target = 3;
   // Cells times generations every validator replays.
   uint64 work = 4;
   // Micro-dukáty set aside, and who gets them back if the round is closed.
   string fee = 5;
   string payer = 6;
+  // The part of the fee that came out of Pip's purse. The payer gave the rest.
+  string helped = 15;
 }
 
 // Revision is one time a world grew. With the game it began with, anyone can replay it.
@@ -238,10 +242,12 @@ message Revision {
   // SHA-256 of the board at that generation, in lowercase hex.
   string board_hash = 5;
   string head = 6;
+  // Generations the board before it had moved on to carry payments.
+  uint64 walked = 15;
 }
 
 message Rules {
-  // A bigger board has to live this many times as long as the world has lived so far.
+  // Up to 256 by 256, a bigger board has to live this many times as long as the world has lived so far.
   uint32 times = 1;
   // Micro-dukáty for a million cells replayed.
   string price = 2;

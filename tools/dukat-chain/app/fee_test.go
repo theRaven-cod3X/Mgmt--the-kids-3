@@ -53,16 +53,16 @@ func TestTheBaseFeeIsBurnedAndTheTipIsNot(t *testing.T) {
 	require.Equal(t, before, supply())
 
 	pot := collected()
-	res = c.block(0, nil, c.payment(c.operators[0], 0, 200_000, 250))
+	res = c.block(0, nil, c.payment(c.operators[0], 0, 200_000, 350))
 	require.Zero(t, res.TxResults[0].Code, res.TxResults[0].Log)
-	require.Equal(t, had-250, purse())
-	require.Equal(t, before-200, supply(), "the base fee is gone")
-	require.Equal(t, int64(50), collected()-pot, "the tip waits for the validators")
+	require.Equal(t, had-350, purse())
+	require.Equal(t, before-250, supply(), "the base fee is gone, and half of the carrying fee: no world was there to earn it")
+	require.Equal(t, int64(80), collected()-pot, "the tip waits for the validators, with their part of the carrying fee")
 
 	// Asked for too little gas: the work fails, the fee is paid and burned all the same.
-	res = c.block(0, nil, c.payment(c.operators[0], 0, 60_000, 60))
+	res = c.block(0, nil, c.payment(c.operators[0], 0, 60_000, 160))
 	require.NotZero(t, res.TxResults[0].Code)
-	require.Equal(t, before-260, supply())
+	require.Equal(t, before-310, supply())
 }
 
 func TestThePriceFollowsTheBlocks(t *testing.T) {

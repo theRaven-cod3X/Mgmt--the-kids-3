@@ -56,8 +56,9 @@ func feeOf(tx sdk.Tx) (sdk.FeeTx, error) {
 }
 
 // CheckFee refuses a transaction that does not cover the base fee. It takes the place of the SDK's
-// minimum-gas-prices, which every validator could set differently. The priority is the tip per million gas.
-func (k Keeper) CheckFee(ctx sdk.Context, tx sdk.Tx) (sdk.Coins, int64, error) {
+// minimum-gas-prices, which every validator could set differently. The priority is the tip per million gas, without what
+// is spoken for: the carrying fees of its payments (../envelope).
+func (k Keeper) CheckFee(ctx sdk.Context, tx sdk.Tx, spoken math.Int) (sdk.Coins, int64, error) {
 	paid, err := feeOf(tx)
 	if err != nil {
 		return nil, 0, err
@@ -67,7 +68,7 @@ func (k Keeper) CheckFee(ctx sdk.Context, tx sdk.Tx) (sdk.Coins, int64, error) {
 	if err != nil {
 		return nil, 0, err
 	}
-	tip := fee.AmountOf(Denom).Sub(base)
+	tip := fee.AmountOf(Denom).Sub(base).Sub(spoken)
 	if tip.IsNegative() || len(fee) != 1 {
 		return nil, 0, sdkerrors.ErrInsufficientFee.Wrapf("%d gas costs %s%s now, and this offers %s", gas, base, Denom, fee)
 	}
@@ -76,6 +77,16 @@ func (k Keeper) CheckFee(ctx sdk.Context, tx sdk.Tx) (sdk.Coins, int64, error) {
 		priority = p.Int64()
 	}
 	return fee, priority, nil
+}
+
+// Tip is what a transaction offers above the base fee.
+func (k Keeper) Tip(ctx context.Context, tx sdk.Tx) (math.Int, error) {
+	paid, err := feeOf(tx)
+	if err != nil {
+		return math.Int{}, err
+	}
+	base, err := k.baseFee(ctx, paid.GetGas())
+	return paid.GetFee().AmountOf(Denom).Sub(base), err
 }
 
 // BurnBaseFee runs after a transaction has paid. It counts the transaction's gas towards the block.

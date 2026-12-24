@@ -311,6 +311,9 @@ func (k Keeper) BeginBlock(ctx context.Context) error {
 		if err := kv.Delete(key(pendingPrefix, id)); err != nil {
 			return err
 		}
+		if err := k.carrier.Checked(ctx, w, w.Generations); err != nil {
+			return err
+		}
 		now.EventManager().EmitEvent(sdk.NewEvent("match_settled", sdk.NewAttribute("world", id), sdk.NewAttribute("player", w.Match.Player),
 			sdk.NewAttribute("winner", w.Match.Winner), sdk.NewAttribute("points", fmt.Sprint(w.Match.Points)), sdk.NewAttribute("pip_points", fmt.Sprint(w.Match.PipPoints))))
 	}
