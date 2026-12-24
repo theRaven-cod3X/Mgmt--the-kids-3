@@ -203,3 +203,21 @@ body.rv.rv[data-page="music"] .m-signal summary:focus-visible { outline-offset: 
 body.rv.rv[data-page="music"] .m-tune-art { background: var(--pl-well); }
 body.rv.rv[data-page="music"] .m-tune-art i:not(.on) { background: var(--pl-raise); }
 body.rv.rv[data-page="music"] .m-dedication .m-shrine { padding: 8px; }
+
+/* Pip's signal and the tap round: the same stepped pieces as the player, and one green way on in each row. */
+body.rv.rv[data-page="music"] .m-round span { font-family: Nunito, ui-rounded, system-ui, sans-serif; border-radius: 0; clip-path: var(--pl-steps); }
+body.rv.rv[data-page="music"] :is(.m-choices label, .m-actions button, .m-track select) { min-height: 50px; border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-press); color: var(--pl-word); }
+body.rv.rv[data-page="music"] .m-track select { padding: 8px 14px; }
+body.rv.rv[data-page="music"] .m-choices label:has(:checked) { background: var(--pl-here); color: var(--pl-deep); }
+body.rv.rv[data-page="music"] .m-choices label:has(:checked) input { accent-color: var(--pl-deep); }
+body.rv.rv[data-page="music"] .m-choices label:hover:not(:has(:checked)) { color: var(--pl-word); background: color-mix(in srgb, var(--pl-press) 82%, var(--pl-hue)); }
+body.rv.rv[data-page="music"] :is(.m-choices label:has(:focus-visible), :is(.m-actions button, .m-track select):focus-visible) { outline: 3px solid currentColor; outline-offset: -6px; }
+body.rv.rv[data-page="music"] .m-signal fieldset:not(:disabled) + .m-actions #watch, body.rv.rv[data-page="music"] .m-tap #tap-start:not(.busy) { background: var(--pl-go); color: var(--pl-deep); box-shadow: inset 0 -5px 0 var(--pl-go-edge); }
+body.rv.rv[data-page="music"] .m-actions button.busy { background: #A8324A; color: #FFF; }
+body.rv.rv[data-page="music"] .m-tap .m-actions button[aria-pressed="true"]:not(#tap-start) { background: var(--pl-here); color: var(--pl-deep); }
+body.rv.rv[data-page="music"] .m-tap-heart:not(.glow) { border-color: var(--pl-rule); background: var(--pl-well); color: color-mix(in srgb, #FF5F7E 45%, var(--pl-well)); }
+body.rv.rv[data-page="music"] .m-tap-heart.counting:not(.glow) { border-color: var(--pl-here); }
+body.rv.rv[data-page="music"] .m-tap-beats li { border: 0; border-radius: 0; clip-path: var(--pl-steps); }
+body.rv.rv[data-page="music"] .m-tap-beats li:not(.hit) { background: var(--pl-well); color: var(--pl-quiet); }
+body.rv.rv[data-page="music"] .m-pair .m-grid { padding: clamp(6px, 1.2vw, 12px); }
+@media (forced-colors: active) { body.rv.rv[data-page="music"] :is(.m-choices label, .m-actions button, .m-track select) { border: 2px solid ButtonText; clip-path: none; } }

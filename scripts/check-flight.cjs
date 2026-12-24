@@ -197,6 +197,7 @@ async function run() {
       await page.clock.runFor(2600);
       // Build, choose an age, fly, land: the rocket comes first and no timer moves on without the builder.
       assert.equal(await page.locator('#workshop').isVisible(), true, 'the rocket first');
+      assert.equal(await page.evaluate(() => scrollY), 0, '#build is also the row of parts: the page still opens at its top');
       assert.equal(await page.locator('.journey [aria-current=step] b').textContent(), '1');
       assert.equal(await page.locator('#paths').isVisible(), false, 'wait for the builder');
       assert.equal(await page.locator('#build button:disabled').count(), 0);

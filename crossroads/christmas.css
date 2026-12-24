@@ -80,6 +80,7 @@ body.vn-xmas .j-talk a + a { background: #356147; border-color: #A8D9BB; }
 body.vn-xmas .j-talk small { color: #DCEFE4; }
 body.vn-xmas .j-talk a:hover, body.vn-xmas .j-shortcuts a:hover, body.vn-xmas .st-return:hover { border-color: #fff; }
 body.vn-xmas .j-talk a:focus-visible, body.vn-xmas .j-shortcuts a:focus-visible, body.vn-xmas .st-return:focus-visible, body.vn-xmas .station-card summary:focus-visible { outline: 3px solid #fff; }
+body.vn-xmas.rv.rv.vn-cream[data-page="roadmap"] .z-game .z-error { color: #9C2340; }
 
 /* from music.css */
 body.vn-xmas.music main :is(button, a, select, summary):focus-visible, body.vn-xmas .music main :is(button, a, select, summary):focus-visible { outline: 3px solid #C4ECD4; }
@@ -128,6 +129,8 @@ body.vn-xmas .m-recent-card { border: 2px solid #528566; }
 body.vn-xmas .m-tap .m-actions button:not(#tap-start) { border-color: #E39B1C; }
 body.vn-xmas .m-tap .m-actions button:not(#tap-start)[aria-pressed="true"] { background: #E39B1C; border-color: #FFD27A; color: #253D2F; }
 body.vn-xmas.rv.rv[data-page="music"] .m-grid span.on { background: #FF5F7E; }
+body.vn-xmas.rv.rv[data-page="music"] .m-actions button.busy { background: #A8324A; color: #FFF; }
+body.vn-xmas.rv.rv[data-page="music"] .m-tap-heart:not(.glow) { color: color-mix(in srgb, #FF5F7E 45%, var(--pl-well)); }
 
 /* from heroes.css */
 body.vn-xmas.heroes main a:focus-visible, body.vn-xmas .heroes main a:focus-visible { outline: 3px solid #C4ECD4; }
@@ -167,9 +170,9 @@ body.vn-xmas .family-game::before { background: radial-gradient(1.45px 1.45px at
 body.vn-xmas .family-game :focus-visible { outline: 3px solid #FFF2A5; }
 body.vn-xmas .family-title h1 span { color: #253D2F; border: 2px solid #183022; box-shadow: 0 3px #A86B1F; }
 body.vn-xmas .family-game #switch-group { border-color: #7A9D88; }
-body.vn-xmas .member.sun { --tone: #FFDA67; }
-body.vn-xmas .member.moon { --tone: #D4F1E0; }
-body.vn-xmas .member.little { --tone: #8CEFDA; }
+body.vn-xmas .member.sun { --seat-card: #FFDA67; }
+body.vn-xmas .member.moon { --seat-card: #D4F1E0; }
+body.vn-xmas .member.little { --seat-card: #8CEFDA; }
 body.vn-xmas .member svg { filter: drop-shadow(0 5px 0 #1B3B2899); }
 body.vn-xmas .member b { color: #FFFBEE; }
 body.vn-xmas .gift { filter: drop-shadow(0 3px 0 #1C2F2491); }
@@ -178,9 +181,9 @@ body.vn-xmas .share-heart { border: 3px solid #193625; background: #FBF6EA; box-
 body.vn-xmas .share-heart :focus-visible { outline-color: #398E5B; }
 body.vn-xmas .family-game .choice button { color: #3A5846; border-color: #B1B9B4; background: #FFFEFA; }
 body.vn-xmas .family-game .choice [aria-pressed=true] { border-color: #253D2F; color: #213A2B; box-shadow: 0 2px #253D2F; }
-body.vn-xmas .choice [data-seat="0"] { --tone: #FFDA67; }
-body.vn-xmas .choice [data-seat="1"] { --tone: #D4F1E0; }
-body.vn-xmas .choice [data-seat="2"] { --tone: #8CEFDA; }
+body.vn-xmas .choice [data-seat="0"] { --seat-card: #FFDA67; }
+body.vn-xmas .choice [data-seat="1"] { --seat-card: #D4F1E0; }
+body.vn-xmas .choice [data-seat="2"] { --seat-card: #8CEFDA; }
 body.vn-xmas #give-heart { background: #23734D; color: #FFFFFF; border: 2px solid #125036; box-shadow: 0 3px #0F4934; }
 body.vn-xmas .gift-note { color: #50695A; }
 body.vn-xmas .family-log details { border: 2px solid #649176; background: #274D36; }
