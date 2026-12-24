@@ -446,6 +446,8 @@ body:is(.vn-night, .vn-xmas) .player { --colour: var(--night); }
     max-width: clamp(200px, calc(100svh - var(--vn-top,70px) - var(--vn-hud,68px) - 270px), 520px);
     margin-inline: auto;
   }
+  /* The Christmas lights make the top bar 14px taller: the board gives them that room. */
+  body.vn-xmas .toy-desk .world { max-width: clamp(186px, calc(100svh - var(--vn-top,76px) - var(--vn-hud,68px) - 270px), 520px); }
   .toy-desk .world { margin-top: 7px; }
   .teens .board-tools { margin-bottom: 5px; }
   .teens .facts { margin-top: 4px; }
