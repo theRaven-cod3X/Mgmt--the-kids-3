@@ -36,8 +36,20 @@ h1{font-size:clamp(2.2rem,8vw,3.6rem)}
 .grid button:disabled{opacity:1}
 .grid button:focus-visible{outline:3px solid var(--word);outline-offset:-3px}
 figure{display:grid;gap:6px;max-width:160px}figure canvas{width:96px;height:96px;image-rendering:pixelated;background:var(--well)}
+/* On a phone the map, the pad and the acts fit on one screen while one walks. */
 @media(max-width:620px){
-  .play{grid-template-columns:1fr;justify-items:center}.play .acts{width:100%}
-  .play small{display:none}
+  .on .view{height:38dvh;min-height:200px}
+  .hud{padding:5px 10px 6px;gap:0 12px;font-size:.95rem}#hearts{letter-spacing:0}
+  .on .under{margin-top:6px;font-size:1rem;line-height:1.3}.on .news{font-size:1rem;line-height:1.3}
+  .play{grid-template-columns:1fr;justify-items:center;gap:8px;margin:4px 0}.play .acts{width:100%;gap:4px}
+  .pad{grid-template-columns:repeat(3,64px)}.pad button{min-height:44px}
+  .play .acts button{min-height:46px;padding:4px 4px 7px;font-size:.95rem}.play small{display:none}
 }
 @media(max-height:480px){.view{height:72dvh;min-height:200px}}
+@media(max-height:480px) and (min-width:540px){
+  .on{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:0 12px;align-content:start}
+  .on .view{grid-row:1/3;height:74dvh}.on .play{grid-area:1/2;grid-template-columns:1fr;gap:6px;margin:0;justify-items:center}
+  .on .under{grid-area:3/1/4/3;margin-top:4px;font-size:1rem}.on .news{grid-area:4/1/5/3;font-size:1rem}.on #keys{grid-column:1/3}
+  .pad{grid-template-columns:repeat(3,60px)}.pad button{min-height:40px}
+  .play .acts{grid-template-columns:1fr 1fr;gap:4px;width:100%}.play .acts button{min-height:40px;padding:3px 4px 6px;font-size:.9rem}.play small{display:none}
+}

@@ -267,6 +267,7 @@ function status() {
   const on = walking();
   $('hud').hidden = $('play').hidden = !on;
   $('ahead').hidden = Boolean(on) || seen.age === seen.ages.length - 1;
+  $('stage').classList.toggle('on', Boolean(on));
   map.classList.toggle('walks', Boolean(on && wide()));
   const why = !on ? '' : paused ? 'Paused' : !wide() ? 'The trip waits while you look at the map' : later ? 'This is a later age. The trip waits' : '';
   $('paused').hidden = !why;
