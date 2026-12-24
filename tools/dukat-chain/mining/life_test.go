@@ -10,6 +10,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/worldchain"
 )
 
 // js runs a small module next to the game's own code and reads what it prints.
@@ -73,6 +75,39 @@ func TestGrowingFollowsTheGame(t *testing.T) {
 			}
 		}
 		require.Equal(t, want[1], end.text(0, 0, n), "60 generations later")
+	}
+}
+
+// Whose cells are whose follows the game's own rule, also with three sides on the board.
+func TestColoursFollowTheGame(t *testing.T) {
+	t.Parallel()
+	const n = 128
+	r := rand.New(rand.NewSource(5))
+	now, next := colored{newBoard(n), newBoard(n), newBoard(n)}, colored{newBoard(n), newBoard(n), newBoard(n)}
+	cells := make([]byte, n*n)
+	for i := range cells {
+		if r.Intn(3) > 0 {
+			continue
+		}
+		cells[i] = byte(1 + r.Intn(3))
+		now.all.set(i%n, i/n)
+		if cells[i] == 2 {
+			now.pip.set(i%n, i/n)
+		} else if cells[i] == 3 {
+			now.solver.set(i%n, i/n)
+		}
+	}
+	for generation := range 300 {
+		all, pip, solver := now.all.text(0, 0, n), now.pip.text(0, 0, n), now.solver.text(0, 0, n)
+		for i, c := range cells {
+			got := [3]byte{all[i] - '0', pip[i] - '0', solver[i] - '0'}
+			require.Equal(t, [4][3]byte{{}, {1, 0, 0}, {1, 1, 0}, {1, 0, 1}}[c], got, "generation %d, cell %d", generation, i)
+		}
+		after := make([]byte, n*n)
+		worldchain.Step(cells, after, n)
+		cells = after
+		now.step(next)
+		now, next = next, now
 	}
 }
 

@@ -327,12 +327,9 @@ func (c *chain) film(ctx context.Context, id string) (*film, error) {
 		}
 		w.Boards = inDigits((&mining.Match{Small: b.Small, Big: b.Big, Color: uint32(b.Color)}).Boards())
 	}
-	last := w.Boards[len(w.Boards)-1]
-	first := make([]byte, len(last)/8)
-	for i := range last {
-		if last[i] != '0' {
-			first[i/8] |= 1 << (i % 8)
-		}
+	first := []byte(w.Boards[len(w.Boards)-1])
+	for i := range first {
+		first[i] -= '0'
 	}
 	grown, err := got.World.Growths(c.ChainID, first, got.Revisions, mostSteps)
 	if err != nil {

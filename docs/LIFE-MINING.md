@@ -10,7 +10,9 @@ You draw on the 8 × 8 and the 16 × 16 board and say whether life goes on or di
 
 **Why it is still a contest.** Anyone can work out a game of Life in advance, so something has to be unknown when you guess. That is Pip's squares: they follow the hash of the block after yours. Pip's prophecy follows from the board alone, and the program that makes it never reads yours. He does see his own squares, and he looks only four generations ahead.
 
-**What you win.** Points on the NFT, and no coins. Coins on a prophecy would be betting.
+**When Pip wins.** Nothing is taken. The world is the player's NFT either way, it can grow either way, and no stake is touched. Only the result and both sides' points are written on it.
+
+**What you win.** Points on the NFT, and no coins. They cannot be spent, staked or lost. Coins on a prophecy would be betting.
 
 A finished 32 × 32 game that was played without Pip can become an NFT too (`mint`). Either way it costs the Charter's fee of 0.01 dukát, which is burned.
 
@@ -47,7 +49,7 @@ The fee is 0.0001 dukát for every million cells the validators replay. The owne
 
 ## Try it
 
-**On a page, with Keplr.** Set up [the practice wallet](PRACTICE-WALLET.md), run `dukat-wallet page` and open <http://127.0.0.1:8119/game.html>. You draw, make your prophecy and watch the match. Below are your worlds and those that want to grow. *Watch it grow* plays a world's whole life again: the match, then each bigger board. This program works it out from the history on the chain and shows it only if every hash agrees. Your computer looks for an answer with all processors but one, checks it, and hands it in only when you approve it in Keplr.
+**On a page, with Keplr.** Set up [the practice wallet](PRACTICE-WALLET.md), run `dukat-wallet page` and open <http://127.0.0.1:8119/game.html>. You draw, make your prophecy and watch the match. Below are your worlds and those that want to grow. *Watch it grow* plays a world's whole life again: the match, then each bigger board. This program works it out from the history on the chain and shows it only if every hash agrees. Pause it to walk one generation at a time, with the next six beside it. The *heat map* shows who held each square longest, and for how much of the time it was alive: the player in the chosen colour, Pip in orange, other solvers in grey. On long boards it counts about 240 generations, evenly spaced. The chain keeps which cells live, not whose they are, so on bigger boards the colours follow from the game's own rule. Your computer looks for an answer with all processors but one, checks it, and hands it in only when you approve it in Keplr.
 
 **A world you already finished in the game.** On the website, open a finished world of your own and choose **Export world replay**. It needs an adult profile that answered the wallet questions. On the game page here press **Bring a finished world**, pick that file, look at the board and approve it in Keplr. The 32 × 32 board it began with becomes your NFT, and the bigger ones are kept as its history. The game's server never sends a world and holds no key for this chain: only you can, with your own wallet. **The drawings and your address then stay on the chain for good.** Erasing yourself in the game cannot take them back.
 
