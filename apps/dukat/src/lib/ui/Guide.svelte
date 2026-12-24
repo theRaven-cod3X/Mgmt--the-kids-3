@@ -6,6 +6,7 @@
 	import { play } from '#lib/play.svelte.ts';
 	import { LEVELS } from '#lib/quests.ts';
 	import { seasonOf } from '#lib/season.ts';
+	import { t } from '#lib/tongue.ts';
 	import Pip from './Pip.svelte';
 
 	let { toVote, toAnswer }: { toVote: number; toAnswer: number } = $props();
@@ -67,9 +68,9 @@
 		{#if now}
 			<div class={['says', now.care && 'care']}>
 				<p role="status">{now.text}</p>
-				<div class="acts">{#if now.at}<a href={now.at} onclick={() => (now = null)}>{now.go}</a>{/if}<button onclick={() => (now = null)}>Thanks</button><button onclick={() => { now = null; play.set('guide', false); }}>Be quiet</button></div>
+				<div class="acts">{#if now.at}<a href={now.at} onclick={() => (now = null)}>{now.go}</a>{/if}<button onclick={() => (now = null)}>{t('Thanks')}</button><button onclick={() => { now = null; play.set('guide', false); }}>{t('Be quiet')}</button></div>
 			</div>
 		{/if}
-		<button class="pip" onclick={ask} aria-label="Ask Pip" title="Ask Pip"><Pip size={52} worried={Boolean(care)} /></button>
+		<button class="pip" onclick={ask} aria-label={t('Ask Pip')} title={t('Ask Pip')}><Pip size={52} worried={Boolean(care)} /></button>
 	</div>
 {/if}

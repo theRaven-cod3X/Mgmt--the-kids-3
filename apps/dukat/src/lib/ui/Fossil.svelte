@@ -1,7 +1,8 @@
 <script lang="ts">
 	// A block's fingerprint grows on its board until it comes to rest, and what is left is named.
 	import { dig, FIELD, seed, SPECIES } from '#lib/fossils.ts';
-	import { count, plural } from '#lib/words.ts';
+	import { plural } from '#lib/words.ts';
+	import { t, tongue } from '#lib/tongue.ts';
 
 	type Props = { hash: string; height: number; /** Told when the board has come to rest. */ rests?: () => void };
 	let { hash, height, rests }: Props = $props();
@@ -54,12 +55,12 @@
 <div class="dig">
 	{#key hash}
 		<!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
-		<canvas width={FIELD} height={FIELD} {@attach grow} role="img" aria-label="The fingerprint of block {count(height)} grows"></canvas>
+		<canvas width={FIELD} height={FIELD} {@attach grow} role="img" aria-label={t('The fingerprint of block {0} grows', height)}></canvas>
 	{/key}
 	<div>
-		<p class="quiet">Block {count(height)}</p>
-		<h3>{over ? (kinds.length ? 'This is what it left' : 'Nothing with a name was left') : at < 1 ? 'Its fingerprint' : `Generation ${count(at)}`}</h3>
-		{#if over}<p class="finds">{#each kinds as s (s.id)}<span title={s.says}>{plural(finds[s.id], s.name.toLowerCase(), s.name.toLowerCase() + 's')}{#if s.one >= 20}<b>rare</b>{/if}</span>{/each}</p>
-		{:else}<p class="quiet small">256 bits make a board of 16 × 16. It grows by the rule of the Game of Life.</p>{/if}
+		<p class="quiet">{t('Block {0}', height)}</p>
+		<h3>{over ? (kinds.length ? t('This is what it left') : t('Nothing with a name was left')) : at < 1 ? t('Its fingerprint') : t('Generation {0}', at)}</h3>
+		{#if over}<p class="finds">{#each kinds as s (s.id)}<span title={t(s.says)}>{tongue === 'en' ? plural(finds[s.id], s.name.toLowerCase(), s.name.toLowerCase() + 's') : `${t(s.name)}: ${finds[s.id]}`}{#if s.one >= 20}<b>{t('rare')}</b>{/if}</span>{/each}</p>
+		{:else}<p class="quiet small">{t('256 bits make a board of 16 × 16. It grows by the rule of the Game of Life.')}</p>{/if}
 	</div>
 </div>

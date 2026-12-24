@@ -3,6 +3,7 @@
 	import type { Snippet } from 'svelte';
 	import { whyNot } from '#lib/api.ts';
 	import Dialog from './Dialog.svelte';
+	import { t } from '#lib/tongue.ts';
 
 	type Props = {
 		title: string;
@@ -15,7 +16,7 @@
 		act: () => Promise<unknown>;
 		children?: Snippet;
 	};
-	let { title, go, wait = 'One moment', danger = false, disabled = false, onclose, act, children }: Props = $props();
+	let { title, go, wait = t('One moment'), danger = false, disabled = false, onclose, act, children }: Props = $props();
 	let wrong = $state('');
 	let busy = $state(false);
 
@@ -39,7 +40,7 @@
 		{@render children?.()}
 		{#if wrong}<p class="wrong" role="alert">{wrong}</p>{/if}
 		<div class="acts two">
-			<button type="button" class={danger ? '' : 'cancel'} disabled={busy} onclick={onclose}>{danger ? 'Leave it as it is' : 'Cancel'}</button>
+			<button type="button" class={danger ? '' : 'cancel'} disabled={busy} onclick={onclose}>{danger ? t('Leave it as it is') : t('Cancel')}</button>
 			<button class={danger ? 'cancel' : 'go'} disabled={busy || disabled}>{busy ? wait : go}</button>
 		</div>
 	</form>

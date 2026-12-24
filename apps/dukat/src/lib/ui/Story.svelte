@@ -3,6 +3,7 @@
 	import { play } from '#lib/play.svelte.ts';
 	import { STORY } from '#lib/story.ts';
 	import { day } from '#lib/words.ts';
+	import { t } from '#lib/tongue.ts';
 
 	const open = $derived(STORY.filter((c) => c.id in play.kept.story));
 	const next = $derived(STORY.find((c) => !(c.id in play.kept.story)));
@@ -11,15 +12,15 @@
 </script>
 
 <section>
-	<div class="between"><h2>The keeper’s log</h2><b class="quiet">{open.length} of {STORY.length} chapters</b></div>
+	<div class="between"><h2>{t('The keeper’s log')}</h2><b class="quiet">{t('{0} of {1} chapters', open.length, STORY.length)}</b></div>
 	<div class="list story">
 		{#each open as c (c.id)}
 			<details class="block" open={c.id === newest} name="story">
-				<summary><h3>{c.name}</h3><span class="quiet small">{day(play.kept.story[c.id] / 1000)}</span></summary>
-				<p class="tale">{c.tells}</p>
-				<p class="quiet">{c.means}</p>
+				<summary><h3>{t(c.name)}</h3><span class="quiet small">{day(play.kept.story[c.id] / 1000)}</span></summary>
+				<p class="tale">{t(c.tells)}</p>
+				<p class="quiet">{t(c.means)}</p>
 			</details>
 		{/each}
-		{#if next}<div class="block shut"><h3>The next page is blank</h3><p class="quiet">{next.until}</p></div>{/if}
+		{#if next}<div class="block shut"><h3>{t('The next page is blank')}</h3><p class="quiet">{t(next.until)}</p></div>{/if}
 	</div>
 </section>

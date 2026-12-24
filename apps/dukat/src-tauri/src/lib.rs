@@ -27,7 +27,7 @@ use tauri::{
 
 use node::{Backup, Block, Made, Node, Status, Task};
 use page::Page;
-use program::{Alarm, Program};
+use program::{Alarm, Program, Tongue};
 use wallet::{Ask, Wallet};
 
 /// Asks `dukat-wallet`. `Ask` lists everything it can be asked.
@@ -124,8 +124,8 @@ fn version_open(
 
 /// Says on the desktop that the validator needs somebody.
 #[tauri::command]
-async fn alarm(about: Alarm) {
-    program::tell(about).await;
+async fn alarm(about: Alarm, tongue: Tongue) {
+    program::tell(about, tongue).await;
 }
 
 /// The folder for downloads. The files the window can save go there and nowhere else.

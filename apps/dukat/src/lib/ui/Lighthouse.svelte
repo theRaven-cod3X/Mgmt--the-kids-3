@@ -4,7 +4,7 @@
 	import { app } from '#lib/app.svelte.ts';
 	import { play } from '#lib/play.svelte.ts';
 	import { seasonOf } from '#lib/season.ts';
-	import { plural } from '#lib/words.ts';
+	import { t } from '#lib/tongue.ts';
 
 	const [W, H, SEA] = [300, 92, 66];
 	const node = $derived(app.node);
@@ -15,10 +15,10 @@
 	const others = $derived(Math.max(0, (app.network?.seats.filter((s) => s.power > 0).length ?? 0) - (signs ? 1 : 0)));
 	const ships = $derived(play.blocks.filter((b) => b.txs).map((b) => ({ at: b.height, n: b.txs })));
 	const words = $derived(
-		(signs ? 'The lamp burns: your validator signs.' : awake ? 'A small light in the window: your node follows the chain and signs nothing.' : 'The tower is dark: your node stands still.') +
-			(rough ? ' The sea is rough, because something needs your hand.' : '') +
-			(others ? ` ${plural(others, 'other light shines', 'other lights shine')} along the coast.` : '') +
-			(ships.length ? ` ${plural(ships.reduce((n, s) => n + s.n, 0), 'ship sails', 'ships sail')} by with payments and votes.` : '')
+		(signs ? t('The lamp burns: your validator signs.') : awake ? t('A small light in the window: your node follows the chain and signs nothing.') : t('The tower is dark: your node stands still.')) +
+			(rough ? ' ' + t('The sea is rough, because something needs your hand.') : '') +
+			(others ? ' ' + t('{0|other light shines|other lights shine} along the coast.', others) : '') +
+			(ships.length ? ' ' + t('{0|ship sails|ships sail} by with payments and votes.', ships.reduce((n, s) => n + s.n, 0)) : '')
 	);
 
 	function scene(canvas: HTMLCanvasElement) {

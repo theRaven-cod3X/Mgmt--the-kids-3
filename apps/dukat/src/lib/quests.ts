@@ -2,6 +2,8 @@
 // computer's node or on a board. XP is kept on this computer, is no coin, and never depends on how many coins are moved
 // or on which way somebody votes. No quest asks for anything that could cost a stake or a chain.
 
+import { t } from './tongue.ts';
+
 /** What the app knows about the player. A count is of things done in this app, by the names below. */
 export type Facts = {
 	wallet: boolean;
@@ -187,16 +189,16 @@ export type Heart = { id: string; name: string; full: boolean; says: string };
 export function hearts(c: Care): Heart[] {
 	const share = c.window ? c.missed / c.window : 0;
 	return [
-		{ id: 'awake', name: 'Awake', full: c.runs && c.signs, says: !c.runs ? 'The node stands still. Start it.' : c.signs ? 'It runs and signs.' : 'It runs, and signs nothing.' },
-		{ id: 'steady', name: 'Steady', full: c.signs && share <= 0.01, says: !c.signs ? 'It signs nothing now.' : c.missed ? `It missed ${c.missed.toLocaleString('en')} of the last ${c.window.toLocaleString('en')} blocks. One in a hundred is fine.` : 'It missed no block that counts.' },
+		{ id: 'awake', name: t('Awake'), full: c.runs && c.signs, says: !c.runs ? t('The node stands still. Start it.') : c.signs ? t('It runs and signs.') : t('It runs, and signs nothing.') },
+		{ id: 'steady', name: t('Steady'), full: c.signs && share <= 0.01, says: !c.signs ? t('It signs nothing now.') : c.missed ? t('It missed {0} of the last {1} blocks. One in a hundred is fine.', c.missed, c.window) : t('It missed no block that counts.') },
 		{
 			id: 'safe',
-			name: 'Backed up',
+			name: t('Backed up'),
 			// Of a chain others share a backup cannot be put back, so its age says nothing there.
 			full: c.shared || (c.backupAgeDays !== null && c.backupAgeDays <= 7),
-			says: c.shared ? 'Other computers have the whole chain too.' : c.backupAgeDays === null ? 'There is no backup yet.' : c.backupAgeDays <= 7 ? 'There is a backup from this week.' : `The last backup is ${Math.floor(c.backupAgeDays)} days old.`
+			says: c.shared ? t('Other computers have the whole chain too.') : c.backupAgeDays === null ? t('There is no backup yet.') : c.backupAgeDays <= 7 ? t('There is a backup from this week.') : t('The last backup is {0} days old.', Math.floor(c.backupAgeDays))
 		},
-		{ id: 'room', name: 'Room to grow', full: c.freeGb >= 20, says: `${c.freeGb} GB are free. A chain wants 20.` },
-		{ id: 'licence', name: 'Licensed', full: c.licenceDays >= 90, says: c.licenceDays > 0 ? `The licence lasts ${Math.floor(c.licenceDays).toLocaleString('en')} more days.${c.licenceDays < 90 ? ' Ask the Assembly for a new one.' : ''}` : 'There is no valid licence.' }
+		{ id: 'room', name: t('Room to grow'), full: c.freeGb >= 20, says: t('{0} GB are free. A chain wants 20.', c.freeGb) },
+		{ id: 'licence', name: t('Licensed'), full: c.licenceDays >= 90, says: c.licenceDays > 0 ? t('The licence lasts {0} more days.', Math.floor(c.licenceDays)) + (c.licenceDays < 90 ? ' ' + t('Ask the Assembly for a new one.') : '') : t('There is no valid licence.') }
 	];
 }

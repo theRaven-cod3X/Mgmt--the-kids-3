@@ -6,6 +6,7 @@
 	import { app } from '#lib/app.svelte.ts';
 	import coin from '$art/coin.png';
 	import Dialog from './Dialog.svelte';
+	import { t } from '#lib/tongue.ts';
 
 	let { how, onclose }: { how: 'new' | 'old'; onclose: () => void } = $props();
 
@@ -41,7 +42,7 @@
 		}
 	};
 	const samePassphrase = () => {
-		if (first && passphrase !== again) throw new Error('The two passphrases are not the same.');
+		if (first && passphrase !== again) throw new Error(t('The two passphrases are not the same.'));
 	};
 	async function made() {
 		wipe();
@@ -66,55 +67,55 @@
 </script>
 
 {#snippet lock()}
-	<label>{first ? 'Choose a passphrase' : 'Passphrase'}<small>{first ? 'It locks all wallets on this computer. At least 8 characters. It cannot replace the 24 words.' : 'The one that locks the other wallets on this computer.'}</small>
+	<label>{first ? t('Choose a passphrase') : t('Passphrase')}<small>{first ? t('It locks all wallets on this computer. At least 8 characters. It cannot replace the 24 words.') : t('The one that locks the other wallets on this computer.')}</small>
 		<input type="password" bind:value={passphrase} required autocomplete="off" />
 	</label>
-	{#if first}<label>The same passphrase again<input type="password" bind:value={again} required autocomplete="off" /></label>{/if}
+	{#if first}<label>{t('The same passphrase again')}<input type="password" bind:value={again} required autocomplete="off" /></label>{/if}
 {/snippet}
 {#snippet called()}
-	<label>What should this wallet be called?<small>Only you see this name. Up to 32 small letters, digits and dashes.</small>
+	<label>{t('What should this wallet be called?')}<small>{t('Only you see this name. Up to 32 small letters, digits and dashes.')}</small>
 		<input bind:value={name} required maxlength="32" pattern="[a-z0-9][a-z0-9\-]*" autocomplete="off" spellcheck="false" />
 	</label>
 {/snippet}
 {#snippet ending(go: string)}
 	{#if wrong}<p class="wrong" role="alert">{wrong}</p>{/if}
-	<div class="acts two"><button type="button" class="cancel" onclick={onclose}>Cancel</button><button class="go" disabled={busy}>{go}</button></div>
+	<div class="acts two"><button type="button" class="cancel" onclick={onclose}>{t('Cancel')}</button><button class="go" disabled={busy}>{go}</button></div>
 {/snippet}
 
-<Dialog title={step === 'done' ? 'Your wallet is ready' : how === 'old' ? 'Bring a wallet back' : step === 'words' ? 'Write down these 24 words' : step === 'test' ? 'Look at your paper' : 'A new wallet'} {onclose} stay={step === 'words' || step === 'test'}>
+<Dialog title={step === 'done' ? t('Your wallet is ready') : how === 'old' ? t('Bring a wallet back') : step === 'words' ? t('Write down these 24 words') : step === 'test' ? t('Look at your paper') : t('A new wallet')} {onclose} stay={step === 'words' || step === 'test'}>
 	{#if step === 'done'}
-		<div class="told"><img src={coin} alt="" /><p>{app.me?.address}</p><p class="quiet">Keep the paper with the 24 words somewhere safe. It is the only way back if this computer breaks.</p></div>
+		<div class="told"><img src={coin} alt="" /><p>{app.me?.address}</p><p class="quiet">{t('Keep the paper with the 24 words somewhere safe. It is the only way back if this computer breaks.')}</p></div>
 		<!-- svelte-ignore a11y_autofocus -->
-		<div class="acts"><button class="go" autofocus onclick={onclose}>Done</button></div>
+		<div class="acts"><button class="go" autofocus onclick={onclose}>{t('Done')}</button></div>
 	{:else if how === 'old'}
 		<form onsubmit={restore}>
 			{@render called()}
-			<label>Its 24 words<small>In order, with a space between them. Type them only here, never into a website or a chat.</small>
+			<label>{t('Its 24 words')}<small>{t('In order, with a space between them. Type them only here, never into a website or a chat.')}</small>
 				<textarea bind:value={phrase} required autocomplete="off" spellcheck="false" autocapitalize="none"></textarea>
 			</label>
 			{@render lock()}
-			{@render ending('Bring it back')}
+			{@render ending(t('Bring it back'))}
 		</form>
 	{:else if step === 'name'}
 		<form onsubmit={begin}>
 			{@render called()}
-			<p class="quiet">Next you see 24 secret words. Have paper and a pen ready, and make sure that nobody can see the screen.</p>
-			{@render ending('Show the words')}
+			<p class="quiet">{t('Next you see 24 secret words. Have paper and a pen ready, and make sure that nobody can see the screen.')}</p>
+			{@render ending(t('Show the words'))}
 		</form>
 	{:else if step === 'words'}
-		<p>Whoever has these words has the wallet. Write them on paper, in this order. No photo, no file, no message.</p>
+		<p>{t('Whoever has these words has the wallet. Write them on paper, in this order. No photo, no file, no message.')}</p>
 		<ol class="words">{#each secret.words as word, i (i)}<li>{word}</li>{/each}</ol>
-		<div class="acts two"><button type="button" class="cancel" onclick={onclose}>Cancel</button><button class="go" onclick={() => (step = 'test')}>They are on my paper</button></div>
+		<div class="acts two"><button type="button" class="cancel" onclick={onclose}>{t('Cancel')}</button><button class="go" onclick={() => (step = 'test')}>{t('They are on my paper')}</button></div>
 	{:else}
 		<form onsubmit={keep}>
 			<div class="three-in">
 				{#each secret.ask as place, i (place)}
-					<label>Word {place + 1}<input bind:value={answers[i]} required autocomplete="off" spellcheck="false" autocapitalize="none" /></label>
+					<label>{t('Word {0}', place + 1)}<input bind:value={answers[i]} required autocomplete="off" spellcheck="false" autocapitalize="none" /></label>
 				{/each}
 			</div>
-			<p><button type="button" class="raised" onclick={() => (step = 'words')}>Show the words again</button></p>
+			<p><button type="button" class="raised" onclick={() => (step = 'words')}>{t('Show the words again')}</button></p>
 			{@render lock()}
-			{@render ending('Keep this wallet')}
+			{@render ending(t('Keep this wallet'))}
 		</form>
 	{/if}
 </Dialog>

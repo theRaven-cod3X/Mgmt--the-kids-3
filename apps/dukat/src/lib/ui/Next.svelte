@@ -1,6 +1,7 @@
 <script lang="ts">
 	// The next few quests worth a try.
 	import { play } from '#lib/play.svelte.ts';
+	import { t } from '#lib/tongue.ts';
 	let { n = 3 }: { n?: number } = $props();
 	// One of each chapter first, so there is a choice of what to do.
 	const list = $derived.by(() => {
@@ -11,5 +12,5 @@
 </script>
 
 <ul class="next" style:--n={n}>
-	{#each list as q (q.id)}<li><a class="block" href={q.at}><b>{q.name}</b><span class="quiet">{q.how}</span><span class="xp">+{q.xp} XP</span></a></li>{/each}
+	{#each list as q (q.id)}<li><a class="block" href={q.at}><b>{t(q.name)}</b><span class="quiet">{t(q.how)}</span><span class="xp">+{q.xp} XP</span></a></li>{/each}
 </ul>

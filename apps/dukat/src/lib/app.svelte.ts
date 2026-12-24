@@ -1,5 +1,6 @@
 // What every screen shares: the wallets, the last look at the chain and at the node, and the road of a transaction.
 import { nodeStatus, version, wallet, whyNot } from './api.ts';
+import { typed } from './tongue.ts';
 import type { Alarm, Draft, Intent, Landed, Look, Network, Node, Purses } from './types.ts';
 
 const KEEP = 'dukat-wallet-chosen';
@@ -124,7 +125,7 @@ class App {
 		}
 		s.stage = 'writing';
 		try {
-			s.draft = await wallet<Draft>('prepare', { wallet: this.me.name, intent: s.intent });
+			s.draft = await wallet<Draft>('prepare', { wallet: this.me.name, intent: { ...s.intent, amount: typed(s.intent.amount), keeps: typed(s.intent.keeps) } });
 			s.stage = 'review';
 		} catch (e) {
 			s.words = whyNot(e);

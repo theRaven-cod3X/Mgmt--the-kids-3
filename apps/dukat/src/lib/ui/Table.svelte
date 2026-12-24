@@ -9,6 +9,7 @@
 </script>
 
 <script lang="ts">
+	import { nice, t } from '#lib/tongue.ts';
 	// The validators as a ring, each as wide as its weight. A click sends one to sleep or wakes it.
 	let { chairs, toggle, middle, under = '' }: { chairs: Chair[]; toggle?: (id: string) => void; middle: string; under?: string } = $props();
 	const all = $derived(chairs.reduce((n, c) => n + c.power, 0) || 1);
@@ -27,7 +28,7 @@
 </script>
 
 <div class="table">
-	<svg viewBox="0 0 220 220" role="img" aria-label="{((100 * awake) / all).toFixed(1)}% of the weight is awake">
+	<svg viewBox="0 0 220 220" role="img" aria-label={t('{0}% of the weight is awake', nice(((100 * awake) / all).toFixed(1)))}>
 		<g transform="rotate(-90 110 110)" fill="none">
 			{#each parts as c (c.id)}
 				{const gap = $derived(chairs.length > 1 ? Math.min(3, (c.size * ROUND) / 3) : 0)}
@@ -41,11 +42,11 @@
 		<text x="110" y="128" text-anchor="middle" class="under">{under}</text>
 	</svg>
 	<div>
-		<p class="quiet small">The mark on the inner ring is two thirds. A block needs more than that.</p>
+		<p class="quiet small">{t('The mark on the inner ring is two thirds. A block needs more than that.')}</p>
 		<ul class="chairs">
 			{#each chairs as c (c.id)}
-				<li>{#if toggle}<button aria-pressed={!c.awake} onclick={() => toggle(c.id)}><i style:background={colour(c)}></i><span>{c.name}<small>{((100 * c.power) / all).toFixed(1)}% · {c.awake ? 'awake' : 'asleep'}</small></span></button>
-					{:else}<div><i style:background={colour(c)}></i><span>{c.name}<small>{!c.awake ? 'asleep' : c.mark === 'makes' ? 'makes the block' : c.mark === 'votes' ? 'says it is right' : c.mark === 'signs' ? 'has signed' : 'waits'}</small></span></div>{/if}</li>
+				<li>{#if toggle}<button aria-pressed={!c.awake} onclick={() => toggle(c.id)}><i style:background={colour(c)}></i><span>{c.name}<small>{nice(((100 * c.power) / all).toFixed(1))}% · {c.awake ? t('awake') : t('asleep')}</small></span></button>
+					{:else}<div><i style:background={colour(c)}></i><span>{c.name}<small>{!c.awake ? t('asleep') : c.mark === 'makes' ? t('makes the block') : c.mark === 'votes' ? t('says it is right') : c.mark === 'signs' ? t('has signed') : t('waits')}</small></span></div>{/if}</li>
 			{/each}
 		</ul>
 	</div>
