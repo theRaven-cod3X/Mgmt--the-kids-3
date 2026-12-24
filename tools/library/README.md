@@ -6,10 +6,10 @@ For the three numbered books and the adult English Pip copy, use the separate
 Keep originals, drafts and the inventory private. The game database and the Android app do not change.
 The site requests only its existing same-origin URLs. No Firebase client, download token, public bucket,
 redirect or visitor request to Google is involved. Only the exact bytes in [published.json](published.json)
-may reach the kids' site. The list pins 238 open downloads: *The Little Book of Pip*, *Pip and the Not-So-Scary AI* and *Pip for Cats and
+may reach the kids' site. The list pins 204 open downloads: *Pip and the Not-So-Scary AI* and *Pip for Cats and
 Dogs*, each in 32 languages, in cat and in dog, and the four age books for readers under 18, also in 32 languages, in cat and in dog. They replace the 33 downloads before them, 33 of the names unchanged.
 
-Pip’s books for readers of 18 and over are on a second list, [server/adult-books.json](../../server/adult-books.json) (68 files). They never
+Pip’s books for readers of 18 and over are on a second list, [server/adult-books.json](../../server/adult-books.json) (136 files). They never
 reach the kids' site: the game hands them to a signed-in adult only (`server/adult-books.js`). Other books,
 including sketches and translations awaiting review, stay private even if their directory says Pip.
 
@@ -47,7 +47,7 @@ The private inventory preserves names for retrieval. Never copy the staging dire
 ## Pip's age books
 
 *Pip Dreams* (3 to 5), *Pip and the Weather Inside* (6 to 8), *Pip's Map of Brave* (9 to 12), *Still Dreaming* (13 to 17),
-*Pip for Grown-ups* and *Pip for Kids at Heart* (seniors, in large print) have 50 pages each and take one road: dreams, emotions, feelings, brave. On it they tell who Pip is: home on Mars,
+*Pip on the Rooftop* (18 to 24), *Pip for Grown-ups* and *Pip for Kids at Heart* (seniors, in large print) have 50 pages each and take one road: dreams, emotions, feelings, brave. On it they tell who Pip is: home on Mars,
 the star from the family, the bumpy landing and Bonnie the poodle. Pip is
 black and white for the reader to colour, and the older the reader, the more Greek myths there are. The books for ages 3 to 8 have nothing about death, and the
 goodbye pages are in the grown-ups' book. Each of the four stages starts with a page
@@ -57,8 +57,8 @@ are in [age-books/books.mjs](age-books/books.mjs), the drawings in `art.mjs`.
 **The words of the books for readers of 18 and over are not in this repository**, because anyone can read it without signing in. The owner decided this on
 24 December 2026. They are in a private folder of the owner: `adult-books.mjs` (the English books) and `words/<code>.json` (the sentences that only
 those books say). `ADULT_BOOKS_SOURCE` names that folder, for the build and for `npm test`. Without it the build makes the open books only, and the tests check
-those. Never commit that folder, and never put a sentence from it into an issue, a pull request or a log. Older versions of this repository still hold the words of the
-first two books.
+those. Never commit that folder, and never put a sentence from it into an issue, a pull request or a log. Older versions of this repository still hold the words of
+*Pip for Grown-ups* and *Pip for Kids at Heart*.
 
 Make the PDFs on a workstation with Playwright. The build stops when something does not fit on its page:
 
@@ -152,7 +152,7 @@ PIP_DOWNLOADS="$RESTORED_BOOKS" node --test test/library.test.js
 ## Test the book routes locally
 
 Use a development checkout with Node, Caddy, Python and Bash. Set the directory to a
-verified copy of the 238 open PDFs. The check copies only the verified books into
+verified copy of the 204 open PDFs. The check copies only the verified books into
 a temporary site, renders the project Caddy configuration (with the Raven editions and
 the DAO shortcut switched on, so every planned host answers) and uses loopback HTTP.
 
@@ -160,14 +160,14 @@ the DAO shortcut switched on, so every planned host answers) and uses loopback H
 PIP_DOWNLOADS="$RESTORED_BOOKS" node --test scripts/check-library-routes.mjs
 ```
 
-Expect 476 matching downloads across the two garden hosts. Every other planned host must
-return a missing page or a redirect, and so must the garden for each of the 68 books for 18 and over. The check does not follow redirects or cover
+Expect 408 matching downloads across the two garden hosts. Every other planned host must
+return a missing page or a redirect, and so must the garden for each of the 136 books for 18 and over. The check does not follow redirects or cover
 separate forum and wiki installations. Verify public TLS, the private restore and
 the real site configuration separately before switching production.
 
 ## Cutover and rollback
 
-On the server, `deploy/install-books.sh` does the copying. Give it one zip with exactly the PDFs of both lists (306) and no folders. It checks
+On the server, `deploy/install-books.sh` does the copying. Give it one zip with exactly the PDFs of both lists (340) and no folders. It checks
 every fingerprint first, changes nothing if one file is wrong, missing or extra, and keeps the books from before. Run it as root
 from the verified checkout of the release that lists the books, right after that release's setup:
 
@@ -192,6 +192,6 @@ Keep the previous site available until upload, restore and local verification pa
 only the restored directory as `/var/lib/game-library/published/books` on Hostinger. Use root-owned directories
 with mode 0755, regular files with mode 0644 and no other entries. Never give the game or Caddy write access.
 Check the directory again with `PIP_DOWNLOADS` on the VPS. Coordinate the reviewed Caddy configuration and
-release. Check all 238 open downloads and verify the other hosts refuse the files. Preserve the previous public
+release. Check all 204 open downloads and verify the other hosts refuse the files. Preserve the previous public
 cache and site configuration together for rollback. Removing an asset from the current Git tree does not
 remove historical copies. Do not force-push or rewrite public history.

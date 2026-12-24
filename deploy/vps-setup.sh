@@ -169,51 +169,30 @@ render_library_route() {
     Billiyon-aur-Kutton-ke-liye-Pip-ki-Chhoti-Kitab-HI
     Biral-ar-Kukurer-Jonno-Piper-Chhotto-Boi-BN
     Buku-Kecil-Pip-untuk-Kucing-dan-Anjing-ID
-    Buku-kecil-tentang-Pip-ID
-    Cartea-mica-a-lui-Pip-RO
     Carticica-lui-Pip-pentru-pisici-si-caini-RO
-    Cuon-sach-nho-cua-Pip-VI
     Cuon-sach-nho-cua-Pip-danh-cho-meo-va-cho-VI
-    Das-kleine-Buch-von-Pip-DE
     Das-kleine-Buch-von-Pip-fur-Katzen-und-Hunde-DE
     Den-lilla-boken-om-Pip-for-katter-och-hundar-SV
-    El-librito-de-Pip-ES
     El-pequeno-libro-de-Pip-para-gatos-y-perros-ES
     Goyangi-wa-Gangaji-reul-wihan-Pip-ui-Jageun-Chaek-KO
     HaSefer-HaKatan-shel-Pip-leChatulim-uliChlavim-HE
-    Hasefer-hakatan-shel-Pip-HE
-    Het-kleine-boek-van-Pip-NL
     Het-kleine-boek-van-Pip-voor-katten-en-honden-NL
-    Il-piccolo-libro-di-Pip-IT
     Il-piccolo-libro-di-Pip-per-gatti-e-cani-IT
     Kediler-ve-Kopekler-icin-Pipin-Kucuk-Kitabi-TR
     Ketab-e-Kuchak-e-Pip-baraye-Gorbeha-va-Sagha-FA
-    Ketab-e-kuchak-e-Pip-FA
     Kitab-Pip-al-Saghir-lil-Qitat-wal-Kilab-AR
-    Kitab-Pip-assaghir-AR
     Kitabu-Kidogo-cha-Pip-kwa-Paka-na-Mbwa-SW
-    Kitabu-kidogo-cha-Pip-SW
-    Le-petit-livre-de-Pip-FR
     Le-petit-livre-de-Pip-pour-les-chats-et-les-chiens-FR
-    Lilla-boken-om-Pip-SV
-    Mala-knizka-o-Pipovi-CS
-    Mala-knizka-o-Pipovi-SK
     Mala-knizka-o-Pipovi-pre-macky-a-psy-SK
     Mala-knizka-o-Pipovi-pro-kocky-a-psy-CS
-    Mala-ksiazeczka-o-Pipie-PL
     Mala-ksiazeczka-o-Pipie-dla-kotow-i-psow-PL
-    Malenka-knyzhka-pro-Pipa-UK
     Malenka-knyzhka-pro-Pipa-dlia-kotiv-i-sobak-UK
-    Malenkaya-knizhka-pro-Pipa-RU
     Malenkaya-knizhka-pro-Pipa-dlya-koshek-i-sobak-RU
-    Mazoji-Pipo-knygele-LT
     Mazoji-Pipo-knygele-katems-ir-sunims-LT
     Nangsue-Lem-Lek-khong-Pip-samrap-Maeo-lae-Ma-TH
-    Nangsue-lem-lek-khong-Pip-TH
     Neko-to-Inu-no-tame-no-Pippu-no-Chiisana-Hon-JA
     O-Pip-e-a-IA-que-nao-mete-tanto-medo-PT
     O-Pip-kai-i-ochi-kai-toso-tromaktiki-TN-EL
-    O-livrinho-do-Pip-PT
     O-pequeno-livro-do-Pip-para-gatos-e-caes-PT
     Pip-Dreams-3-to-5-AR
     Pip-Dreams-3-to-5-BN
@@ -302,13 +281,10 @@ render_library_route() {
     Pip-i-nie-taka-straszna-AI-PL
     Pip-ja-ei-niin-pelottava-tekoaly-FI
     Pip-kap-AI-thi-Mai-Na-Klua-Khanat-Nan-TH
-    Pip-ki-chhoti-kitab-HI
-    Pip-kis-konyve-HU
     Pip-kis-konyve-macskaknak-es-kutyaknak-HU
     Pip-na-AI-Isiyoogopesha-Sana-SW
     Pip-och-den-inte-sa-laskiga-AI-n-SV
     Pip-si-AI-ul-nu-chiar-asa-de-infricosator-RO
-    Pip-ui-jageun-chaek-KO
     Pip-und-die-gar-nicht-so-gruselige-KI-DE
     Pip-va-AI-khong-dang-so-lam-dau-VI
     Pip-va-Hush-e-Masnui-ye-Na-Chandan-Tarsnak-FA
@@ -317,12 +293,7 @@ render_library_route() {
     Pip-wal-Dhaka-al-Istinai-Ghayr-al-Mukhif-Jiddan-AR
     Pip-y-la-IA-que-no-da-tanto-miedo-ES
     Pipas-ir-ne-toks-jau-baisus-DI-LT
-    Piper-chhotto-boi-BN
-    Pipin-kucuk-kitabi-TR
-    Pipin-pieni-kirja-FI
     Pipin-pieni-kirja-kissoille-ja-koirille-FI
-    Pippin-chinna-puthagam-TA
-    Pippu-no-chiisana-hon-JA
     Pippu-to-Sonnani-Kowakunai-AI-JA
     Pippum-Avvalavu-Bayamillatha-AI-yum-TA
     Pips-Map-of-Brave-9-to-12-AR
@@ -360,7 +331,6 @@ render_library_route() {
     Pips-Map-of-Brave-9-to-12-VI
     Pips-Map-of-Brave-9-to-12-ZH
     Pipu-de-Xiaoshu-Maogou-Ban-ZH
-    Pipu-de-xiao-shu-ZH
     Pipu-he-Mei-Name-Kepa-de-Rengong-Zhineng-ZH
     Poonaigalukkum-Naaigalukkum-Pippin-Kuttip-Puthagam-TA
     Still-Dreaming-13-to-17-AR
@@ -397,12 +367,8 @@ render_library_route() {
     Still-Dreaming-13-to-17-UK
     Still-Dreaming-13-to-17-VI
     Still-Dreaming-13-to-17-ZH
-    The-Little-Book-of-Pip-CAT
-    The-Little-Book-of-Pip-DOG
-    The-Little-Book-of-Pip-EN
     The-Little-Book-of-Pip-for-Cats-and-Dogs-CAT
     The-Little-Book-of-Pip-for-Cats-and-Dogs-DOG
-    To-mikro-vivlio-tou-Pip-EL
     To-mikro-vivlio-tou-Pip-gia-gates-kai-skylous-EL
   )
   cat << EOF

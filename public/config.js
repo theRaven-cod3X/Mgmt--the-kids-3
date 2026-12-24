@@ -55,14 +55,15 @@ export const HOSTING_REFERRAL = null;
 // then Pip's five, for kids and grown-ups. `retired` titles are no longer shown, printed, opened or minted. Their
 // keys and fingerprints stay, so an old code or record still says what it is and a private file is still recognised.
 /** @typedef {'muses' | 'children' | 'project' | 'p'} Shelf */
-/** @typedef {{ key: string, title: string, shelf: Shelf, read?: string, sha256?: string, pages?: number, edition?: string, earlier?: readonly { edition: string, sha256: string, pages: number }[], retired?: true }} Book */
+/** @typedef {{ key: string, title: string, shelf: Shelf, read?: string, adult?: true, sha256?: string, pages?: number, edition?: string, earlier?: readonly { edition: string, sha256: string, pages: number }[], retired?: true }} Book */
 /** @type {readonly Book[]} */
 const ALL_BOOKS = [
   { key: 'maya', title: 'Maya - Crypto and Covenant', shelf: 'muses' },
   { key: 'maya-2', title: 'Maya - Technical Companion', shelf: 'muses' },
   { key: 'tayo', title: 'Tayo - Book III Handbook', shelf: 'muses' },
   // Keep the historical identifiers and the in-game 'little' manual distinct. Private editions have no public digest.
-  { key: 'pip-little', title: 'The Little Book of Pip', shelf: 'children', edition: '2', pages: 66, sha256: 'd222356ed933fdf9d0ba08c76d5da8e7fc7e37128620a08d6a07a41f1a265be4',
+  // `adult`: read only after a sign-in and the reader's own statement of being 18 or older (server/adult-books.js), never with a riddle or a code.
+  { key: 'pip-little', title: 'The Little Book of Pip', shelf: 'children', adult: true, edition: '2', pages: 66, sha256: 'd222356ed933fdf9d0ba08c76d5da8e7fc7e37128620a08d6a07a41f1a265be4',
     earlier: [{ edition: '1', pages: 65, sha256: '457e6df95e518c81ee3c652ade69bc841a913039729229cf5bc3dd6e3a6bf1dc' }] },
   { key: 'pip-christmas', title: 'Pip and the Not-So-Scary AI', shelf: 'children', edition: '2', pages: 19, sha256: 'df7771c60a0cb443472bb119dedfa2a1bf3a9c53f9ed1a53acaede0dbbc42789',
     earlier: [{ edition: '1', pages: 19, sha256: '690effe7bc7fd14ef415e679dd2d09e72c819c94031e00fce83af29a5ff89d13' }] },

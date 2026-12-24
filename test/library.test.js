@@ -21,7 +21,7 @@ test('library uses a dedicated storage target and denies all browser and app req
     assert.match(file, /^[a-zA-Z0-9_-]+\.pdf$/);
     assert.match(hash, /^[a-f0-9]{64}$/);
   }
-  assert.equal(new Set(Object.values(catalogue)).size, 238);
+  assert.equal(new Set(Object.values(catalogue)).size, 204);
   for (const file of Object.keys(catalogue)) assert.equal(isAdultBookFile(file), false, file + ' is for readers of 18 and over, never an open download');
 });
 

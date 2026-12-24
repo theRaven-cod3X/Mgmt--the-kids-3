@@ -14,7 +14,7 @@ import { createSqliteStore } from '../server/storage/sqlite.js';
 import { lineageWeight, loadBookPasses, METADATA_FORMAT, newPass, NUMBERS_FORMAT, passHash, plainPass, RECORD_FORMAT, recordOf } from '../server/book-nfts.js';
 import { BOOKS, CURRENT_BOOKS, editionContent } from '../public/config.js';
 import { BOOK_WORDS } from '../public/book-words.js';
-import { createBookShelf, PIP_BOOKS, PIP_PUZZLE, readerAnswer } from '../server/book-shelf.js';
+import { createBookShelf, PIP_BOOKS, PIP_PUZZLE, PIP_QUIZ_BOOK, readerAnswer } from '../server/book-shelf.js';
 
 const ROOT = path.join(import.meta.dirname, '..');
 function ethWallet() {
@@ -187,7 +187,9 @@ test('a revised book is a new edition, and an NFT of the first keeps its own fin
   }
   // The English files people download are the editions the catalogue names.
   const published = JSON.parse(readFileSync(path.join(ROOT, 'tools/library/published.json'), 'utf8'));
-  for (const [key, file] of [['pip-little', 'The-Little-Book-of-Pip-EN.pdf'], ['pip-christmas', 'Pip-and-the-Not-So-Scary-AI-EN.pdf'], ['pip-pets', 'Pip-for-Cats-and-Dogs-EN.pdf']])
+  const adult = JSON.parse(readFileSync(path.join(ROOT, 'server/adult-books.json'), 'utf8'));
+  assert.equal(adult['The-Little-Book-of-Pip-EN.pdf'], BOOKS.find((b) => b.key === 'pip-little').sha256);
+  for (const [key, file] of [['pip-christmas', 'Pip-and-the-Not-So-Scary-AI-EN.pdf'], ['pip-pets', 'Pip-for-Cats-and-Dogs-EN.pdf']])
     assert.equal(published[file], BOOKS.find((b) => b.key === key).sha256, file);
 });
 
@@ -354,15 +356,15 @@ test('an access code opens its own book as a PDF from the private folder; a copy
 });
 
 test('Pip’s riddle opens each of Pip’s own books, never another title and never an NFT of one', async () => {
-  const t = await bookServer({ passes: new Map([[passHash(PIP_PUZZLE), { uses: 5, book: 'pip-little' }]]) });
+  const t = await bookServer({ passes: new Map([[passHash(PIP_PUZZLE), { uses: 5, book: PIP_QUIZ_BOOK }]]) });
   try {
-    for (const book of PIP_BOOKS.filter((key) => key !== 'pip-little')) {
+    for (const book of PIP_BOOKS.filter((key) => key !== PIP_QUIZ_BOOK)) {
       const unlocked = await t.call('POST', '/books/unlock', { pass: PIP_PUZZLE, book });
       assert.deepEqual(unlocked.body, { book, readable: false, mintable: false }, 'no file on this server yet');
       assert.equal((await t.call('POST', '/books/read', { pass: PIP_PUZZLE, book })).status, 404);
       assert.equal((await t.generate(ethWallet(), { pass: PIP_PUZZLE, book })).status, 403);
     }
-    for (const book of ['maya', 'tayo', 'dao', 'gaia']) assert.equal((await t.call('POST', '/books/unlock', { pass: PIP_PUZZLE, book })).status, 403, book);
+    for (const book of ['maya', 'tayo', 'dao', 'gaia', 'pip-little']) assert.equal((await t.call('POST', '/books/unlock', { pass: PIP_PUZZLE, book })).status, 403, book);
   } finally { await t.close(); }
 });
 
@@ -664,29 +666,32 @@ test('unverified, linked, duplicate and world-readable private files stay off th
 test('the quiz invitation list rejects duplicates, unbounded use and mismatched books', (ctx) => {
   const { dir } = editions(ctx);
   const file = path.join(dir, 'invites');
-  for (const key of [...readers, 'pip-little']) {
-    const label = passHash(key === 'pip-little' ? PIP_PUZZLE : readerAnswer(key));
+  for (const key of [...readers, PIP_QUIZ_BOOK]) {
+    const label = passHash(key === PIP_QUIZ_BOOK ? PIP_PUZZLE : readerAnswer(key));
     for (const bad of [label, label + ' 1 pip-omega', label + ' 0 ' + key, label + ' 1001 ' + key,
       [label + ' 1 ' + key, label + ' 9 ' + key].join('\n')]) {
       writeFileSync(file, bad);
       assert.throws(() => loadBookPasses(file), /quiz|Duplicate/);
     }
   }
+  // A list from before The Little Book of Pip became a book for 18 and over still loads, without the riddle in it.
+  writeFileSync(file, passHash(PIP_PUZZLE) + ' 5 pip-little\n' + passHash('ABCDE-FGHJK-MNPQR-STVWX') + ' 1 maya');
+  assert.deepEqual([...loadBookPasses(file).values()], [{ uses: 1, book: 'maya' }]);
 });
 
 test('Pip’s comparison opens only the published book. Requesting a mint still needs a bounded invitation and an adult signature',
   { skip: !process.env.PIP_DOWNLOADS && 'requires the previously published PDF cache' }, async (ctx) => {
     const { dir } = editions(ctx);
-    const original = readFileSync(path.join(process.env.PIP_DOWNLOADS, 'The-Little-Book-of-Pip-EN.pdf'));
-    writeFileSync(path.join(dir, 'pip-little.pdf'), original);
-    const args = { pass: '6 < 7', book: 'pip-little' };
-    const expected = JSON.parse(readFileSync(path.join(ROOT, 'tools/library/published.json')))['The-Little-Book-of-Pip-EN.pdf'];
+    const original = readFileSync(path.join(process.env.PIP_DOWNLOADS, 'Pip-and-the-Not-So-Scary-AI-EN.pdf'));
+    writeFileSync(path.join(dir, 'pip-christmas.pdf'), original);
+    const args = { pass: '6 < 7', book: 'pip-christmas' };
+    const expected = JSON.parse(readFileSync(path.join(ROOT, 'tools/library/published.json')))['Pip-and-the-Not-So-Scary-AI-EN.pdf'];
     for (const mintable of [false, true]) {
-      const passes = mintable ? new Map([[passHash(PIP_PUZZLE), { uses: 1, book: 'pip-little' }]]) : null;
+      const passes = mintable ? new Map([[passHash(PIP_PUZZLE), { uses: 1, book: 'pip-christmas' }]]) : null;
       const t = await bookServer({ booksDir: dir, passes });
       try {
         const unlocked = await t.call('POST', '/books/unlock', args);
-        assert.deepEqual(unlocked.body, { book: 'pip-little', readable: true, mintable });
+        assert.deepEqual(unlocked.body, { book: 'pip-christmas', readable: true, mintable });
         assert.equal((await t.call('POST', '/books/read', args)).digest, expected);
         const result = await t.generate(ethWallet(), args);
         assert.equal(result.status, mintable ? 201 : 503);
@@ -694,6 +699,25 @@ test('Pip’s comparison opens only the published book. Requesting a mint still 
       } finally { await t.close(); }
     }
   });
+
+test('The Little Book of Pip is for 18 and over: no riddle and no code reads it, and a code of its own still asks an NFT', async (ctx) => {
+  const { dir } = editions(ctx);
+  // A copy left from before stays closed too.
+  writeFileSync(path.join(dir, 'pip-little.pdf'), '%PDF-1.4 left behind');
+  const own = newPass(), any = newPass();
+  const t = await bookServer({ booksDir: dir, passes: new Map([[passHash(own), { uses: 1, book: 'pip-little' }], [passHash(any), { uses: 1, book: null }]]) });
+  try {
+    const chosen = await t.call('POST', '/books/unlock', { pass: PIP_PUZZLE, book: 'pip-little' });
+    assert.equal(chosen.status, 403);
+    assert.equal(chosen.body.reason, 'other-book');
+    assert.equal((await t.call('POST', '/books/read', { pass: PIP_PUZZLE, book: 'pip-little' })).status, 403);
+    assert.equal((await t.call('POST', '/books/unlock', { pass: any, book: 'pip-little' })).status, 403);
+    assert.equal((await t.generate(ethWallet(), { pass: any, book: 'pip-little' })).status, 403);
+    assert.deepEqual((await t.call('POST', '/books/unlock', { pass: own })).body, { book: 'pip-little', readable: false, mintable: true });
+    assert.equal((await t.call('POST', '/books/read', { pass: own })).status, 404);
+    assert.equal((await t.generate(ethWallet(), { pass: own, book: 'pip-little' })).status, 201);
+  } finally { await t.close(); }
+});
 
 test('numbered quizzes need an adult declaration and per-title release. Invitations remain separate', async (ctx) => {
   const { dir, manifest, approved } = editions(ctx);

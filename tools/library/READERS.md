@@ -9,7 +9,7 @@ Never point a static file server at this directory.
 | Maya - Crypto and Covenant | `maya` | 259 pages | Multiply the three digits of the page count. |
 | Maya - Technical Companion | `maya-2` | 252 pages | Count the pages in one of nine equal parts. |
 | Tayo - Book III Handbook | `tayo` | 259 pages | Read the size of an Ed25519 signature on page 27. |
-| The Little Book of Pip | `pip-little` | 65 pages, English | Which sign belongs between six and seven? |
+| Pip and the Not-So-Scary AI | `pip-christmas` | 19 pages, English | Which sign belongs between six and seven? |
 
 **A quiz is public access.** Anyone can share a number. The protected mode needs a strong invitation.
 Start with that mode. Switch on a numbered quiz only for a separately cleared edition that may be
@@ -24,7 +24,7 @@ open a separately approved translation of a numbered book.
    Keep the signed approval and independent verification of each final fingerprint offline. An inventory
    match proves consistency only. Keep the two Maya keys separate and preserve all previous Gaia records.
 2. Place only approved reader PDFs at `1-EN/PRIVATE-READERS/<key>.pdf` inside a private source ZIP called `books-1-EN.zip`.
-   Include the unchanged English `1-EN/Pip/The-Little-Book-of-Pip-EN.pdf`. Use the
+   Include the unchanged English `1-EN/Pip/Pip-and-the-Not-So-Scary-AI-EN.pdf`. Use the
    [existing importer](README.md) in a fresh directory. If you already have this exact staged inventory,
    skip preparation. Reuse an existing verified public cache only under the documented import rules.
 3. Keep a separate owner file with mode 0600. It names only the selected keys. Each record contains
@@ -43,7 +43,7 @@ open a separately approved translation of a numbered book.
 umask 077
 python3 -I tools/library/editions.py "$STAGE" "$NEW_PIP"
 python3 -I tools/library/editions.py "$STAGE" "$NEW_SHELF" --include maya --approvals "$OWNER_FILE"
-node scripts/book-invites.mjs --books maya,pip-little --out "$NEW_BATCH"
+node scripts/book-invites.mjs --books maya,pip-christmas --out "$NEW_BATCH"
 ```
 
 For a cleared public quiz add `"quizRelease":true` to **each approved owner record** and pass the

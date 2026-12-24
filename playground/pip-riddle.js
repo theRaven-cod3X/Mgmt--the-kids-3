@@ -11,6 +11,7 @@ const SHELF = {
   weather: { list: '#book-weather .book', about: 'The weather inside, four ways to cool down, and brave steps. 50 pages.' },
   map: { list: '#book-map .book', about: 'A map to write in: dreams, storms, a quiet lake and a ladder for fears. 50 pages.' },
   still: { list: '#book-still .book', about: 'Dreams, loud emotions, and fears that don’t get to drive. With numbers to call. 50 pages.' },
+  roof: { list: '#book-roof .book', about: 'First times: a room, a job, a vote, a broken heart. With numbers to call. 50 pages.' },
   grown: { list: '#book-grown .book', about: 'How to read with a child, and gentle pages for a goodbye. 50 pages.' },
   heart: { list: '#book-heart .book', about: 'Old stories, new dreams and small brave steps, for everyone who has been young for a long time. Large print. 50 pages.' },
   little: { list: '#little-books .book', about: 'The whole first book. It also talks about death, so read it together. 66 pages.' },
@@ -61,14 +62,14 @@ if (picker && language && download) {
     if (!edition) return;
     language.lang = edition.lang;
     language.dir = edition.dir;
+    // Only the Little Book has a picture of its first page in every language.
+    if (cover && editions.size > 5 && byId('little-books')?.contains(edition.link)) cover.className = 'cover cover-' + language.value.toUpperCase();
     if (closed) return;
     download.href = edition.link.href;
     download.dataset.tip = edition.link.dataset.tip || '';
     download.setAttribute('aria-label', 'Get PDF · ' + edition.name);
     // The site speaks a few languages that the books do not speak yet.
     if (onlyEnglish) onlyEnglish.hidden = !!wanted || editions.has(document.documentElement.lang);
-    // Only the Little Book has a picture of its first page in every language.
-    if (cover && editions.size > 5 && byId('little-books')?.contains(edition.link)) cover.className = 'cover cover-' + language.value.toUpperCase();
   };
   /** The books with a title for every language carry it in the language of the reader. */
   const nameCovers = () => {
@@ -104,24 +105,23 @@ if (picker && language && download) {
     }
     showEdition();
   };
-  /** Shows one age's books: its own book first, then those for everyone younger. Young adults have no book of their own
-   * yet, so their shelf opens at the one named in data-opens. @param {string} age */
+  /** Shows one age's books: its own book first, then those for everyone younger. @param {string} age */
   const showAge = (age) => {
     for (const a of ages) {
       if (a.dataset.age === age) a.setAttribute('aria-current', 'true');
       else a.removeAttribute('aria-current');
     }
-    const opens = ages.find((a) => a.dataset.age === age)?.dataset.opens;
-    for (const a of opens ? [...covers.filter((a) => a.dataset.book === opens), ...covers.filter((a) => a.dataset.book !== opens)] : covers) {
+    const own = covers.find((a) => a.closest('li')?.id === 'age-' + age) || covers[0];
+    for (const a of [own, ...covers.filter((a) => a !== own)]) {
       const place = a.closest('li');
       if (!place) continue;
       place.hidden = from(a) > Number(age);
-      place.parentElement?.append(place); // the book the shelf opens at stands first
+      place.parentElement?.append(place);
     }
     // The pages to play are for young children.
     document.body.classList.toggle('no-play', !['3', '6'].includes(age));
     nameCovers();
-    showBook(covers.find((a) => a.closest('li')?.id === 'age-' + age)?.dataset.book || opens || 'dreams');
+    showBook(own.dataset.book || 'dreams');
   };
   const ageAsked = () => ages.find((a) => a.hash === location.hash)?.dataset.age;
   for (const a of ages) {
@@ -290,7 +290,7 @@ if (play && leaf && strip && chapters && back instanceof HTMLButtonElement && ne
     const again = el('button', { type: 'button', class: 'btn' }, ['Play again']);
     again.addEventListener('click', () => { lit.clear(); for (const part of strip.children) part.classList.remove('lit'); turnTo(0); });
     return [
-      el('h3', { class: 'play-ask', 'aria-live': 'polite' }, ['That was fun! The whole book is waiting for you.']), scene,
+      el('h3', { class: 'play-ask', 'aria-live': 'polite' }, ['That was fun! More books are waiting for you.']), scene,
       el('div', { class: 'play-end' }, [el('a', { class: 'btn go', href: '#book-picker' }, ['Choose a book']), again]),
     ];
   };

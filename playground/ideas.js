@@ -26,7 +26,7 @@ if (teens) {
   says.textContent = 'Make a pixel postcard. Add a message if you like, then save it here.';
   $('make-title').textContent = 'Design a postcard';
   $('make-line').textContent = 'Draw a pixel design, add a short message and save the card. It stays on this device.';
-  $('read-line').textContent = 'Stories, games and songs, with a chapter of big questions for teens. Free, in 32 languages.';
+  $('read-line').textContent = 'Stories, games and songs, with a book of big questions for teens. Free, in 32 languages.';
 }
 const firstStep = /** @type {HTMLButtonElement} */ ($('first-step'));
 firstStep.textContent = teens ? 'Start a design' : 'Pick an animal';

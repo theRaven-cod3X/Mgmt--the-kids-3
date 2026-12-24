@@ -20,7 +20,8 @@ const pdf = (/** @type {string} */ words) => Buffer.from(`%PDF-1.4\n% synthetic 
 function desk(t, { withFolder = true } = {}) {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'adult-books-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const files = { 'Pip-for-Grown-ups-EN.pdf': pdf('grown-ups en'), 'Pip-for-Grown-ups-SK.pdf': pdf('grown-ups sk'), 'Pip-for-Kids-at-Heart-EN.pdf': pdf('kids at heart en'), 'Pip-for-Kids-at-Heart-DE.pdf': pdf('changed after the pin') };
+  const files = { 'Pip-for-Grown-ups-EN.pdf': pdf('grown-ups en'), 'Pip-for-Grown-ups-SK.pdf': pdf('grown-ups sk'), 'Pip-for-Kids-at-Heart-EN.pdf': pdf('kids at heart en'),
+    'The-Little-Book-of-Pip-EN.pdf': pdf('little en'), 'Mala-knizka-o-Pipovi-SK.pdf': pdf('little sk'), 'Pip-for-Kids-at-Heart-DE.pdf': pdf('changed after the pin') };
   for (const [name, bytes] of Object.entries(files)) writeFileSync(path.join(dir, name), bytes);
   writeFileSync(path.join(dir, 'Pip-for-Grown-ups-FR.pdf'), pdf('never pinned'));
   writeFileSync(path.join(dir, 'outside.pdf'), pdf('outside'));
@@ -75,6 +76,23 @@ test('an 18+ book is sent only to a signed-in visitor who confirms being an adul
   }
   const slovak = await ask('POST', '/api/books/adult/read', { body: { ...read, language: 'sk' }, token: tokens.firebase });
   assert.deepEqual(slovak.bytes, files['Pip-for-Grown-ups-SK.pdf']);
+});
+
+test('The Little Book of Pip has a name of its own in each language, and each reader gets the right one', async (t) => {
+  const pins = readAdultPins();
+  const book = ADULT_BOOKS.find((b) => b.key === 'pip-little');
+  assert.equal(book.names.length, 34);
+  assert.equal(book.names.filter((name) => pins.has(name)).length, 34);
+  const { ask, tokens, files } = desk(t);
+  const list = (await ask('GET', '/api/books/adult')).body.books.find((b) => b.key === 'pip-little');
+  assert.deepEqual(list.languages, ['en', 'sk']);
+  for (const [language, name] of [['en', 'The-Little-Book-of-Pip-EN.pdf'], ['sk', 'Mala-knizka-o-Pipovi-SK.pdf']]) {
+    const ok = await ask('POST', '/api/books/adult/read', { body: { book: 'pip-little', language, adult: true }, token: tokens.google });
+    assert.equal(ok.status, 200, language);
+    assert.deepEqual(ok.bytes, files[name]);
+    assert.ok(ok.headers['content-disposition'].includes(name));
+  }
+  assert.equal((await ask('POST', '/api/books/adult/read', { body: { book: 'pip-little', language: 'cs', adult: true }, token: tokens.google })).status, 404);
 });
 
 test('only pinned files of listed books leave the folder', async (t) => {
@@ -150,7 +168,7 @@ test('the list is one place, pinned, and apart from the open shelves', () => {
     assert.ok(!Object.hasOwn(BOOKS, b.key), b.key + ' must not also be a catalogue key');
     assert.ok(!PIP_BOOKS.includes(b.key), b.key + ' must not open with the children\'s riddle');
   }
-  for (const open of ['Pip-Dreams-3-to-5-EN.pdf', 'Still-Dreaming-13-to-17-EN.pdf', 'The-Little-Book-of-Pip.pdf', 'Pip-for-Cats-and-Dogs.pdf', 'Pip-for-Grown-ups-EN.pdf.txt', 'x/Pip-for-Grown-ups-EN.pdf']) assert.equal(isAdultBookFile(open), false, open);
+  for (const open of ['Pip-Dreams-3-to-5-EN.pdf', 'Still-Dreaming-13-to-17-EN.pdf', 'The-Little-Book-of-Pip.pdf', 'The-Little-Book-of-Pip-for-Cats-and-Dogs-CAT.pdf', 'Mala-knizka-o-Pipovi-pre-macky-a-psy-SK.pdf', 'Pip-for-Cats-and-Dogs.pdf', 'Pip-for-Grown-ups-EN.pdf.txt', 'x/Pip-for-Grown-ups-EN.pdf']) assert.equal(isAdultBookFile(open), false, open);
   const dir = mkdtempSync(path.join(os.tmpdir(), 'adult-pins-'));
   try {
     mkdirSync(path.join(dir, 'a'));

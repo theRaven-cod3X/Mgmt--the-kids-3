@@ -10,12 +10,12 @@ import { PIP_PUZZLE, readerAnswer } from '../server/book-shelf.js';
 import { newPass, passHash } from '../server/book-nfts.js';
 
 const readerTitles = ['maya', 'maya-2', 'tayo'];
-const titles = [...readerTitles, 'pip-little'];
-const usage = 'node scripts/book-invites.mjs --books maya,maya-2,tayo,pip-little [--count 1] [--pip-puzzle N] [--reader-quiz N] --out /absolute/path/to/new-directory';
+const titles = [...readerTitles, 'pip-christmas'];
+const usage = 'node scripts/book-invites.mjs --books maya,maya-2,tayo,pip-christmas [--count 1] [--pip-puzzle N] [--reader-quiz N] --out /absolute/path/to/new-directory';
 const help = [
   usage,
   'Choose one or more listed titles, once each. Count is 1 to 1000 per title. Default 1.',
-  'Optional --pip-puzzle N adds the public riddle for pip-little only.',
+  'Optional --pip-puzzle N adds the public riddle for pip-christmas only.',
   'Optional --reader-quiz N adds a public quiz for each selected maya, maya-2 or tayo.',
   'Public downloads require separate clearance for each reader PDF and --quiz in tools/library/editions.py.',
   'Choose N from 1 to 1000 for NFT uses per title. This does not limit downloads.',
@@ -42,7 +42,7 @@ function options(args) {
   const books = values.books[0].split(',');
   const puzzle = amount(values['pip-puzzle']);
   const quiz = amount(values['reader-quiz']);
-  if ((puzzle && !books.includes('pip-little')) || (quiz && !books.some(key => readerTitles.includes(key)))) throw new Error();
+  if ((puzzle && !books.includes('pip-christmas')) || (quiz && !books.some(key => readerTitles.includes(key)))) throw new Error();
   if (new Set(books).size !== books.length ||
       books.some(key => !titles.includes(key) || !BOOKS.some(b => b.key === key))) throw new Error();
   return { books, count: amount(values.count) || 1, puzzle, quiz, out: values.out[0] };
@@ -103,7 +103,7 @@ function generate({ out, books, count, puzzle, quiz }) {
     // Reserve every public answer, even when omitted. Never save a batch
     // where two titles or a private invitation share an answer.
     for (const book of titles) {
-      const pip = book === 'pip-little';
+      const pip = book === 'pip-christmas';
       const answer = pip ? PIP_PUZZLE : readerAnswer(book);
       const hash = passHash(answer);
       if (!answer || seen.has(hash)) throw new Error();

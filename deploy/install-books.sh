@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Puts the 306 approved Pip books on the server. Run as root, from a verified checkout of the release that lists them,
+# Puts the 340 approved Pip books on the server. Run as root, from a verified checkout of the release that lists them,
 # right after deploy/vps-setup.sh of that release:
 #   cd /root/game-setup && bash deploy/install-books.sh /root/pip-books.zip
 # One zip holds every book. Two lists in the release say where each one goes:
 # - tools/library/published.json: the open books. They go to the public downloads, and the game gets its own copies
-#   (BOOKS_DIR) of Pip's three English books, which the riddle and the codes open.
+#   (BOOKS_DIR) of Pip's two English books that the riddle and the codes open.
 # - server/adult-books.json: the books for readers of 18 and over. They go to BOOKS_DIR/adult only, where the game
 #   hands them to a signed-in adult (server/adult-books.js). They are never put in the public downloads.
 # The game holds back a copy whose fingerprint is not its release's.
@@ -12,13 +12,12 @@
 # The books that were there before are kept, for a rollback. Nothing has to restart.
 set -euo pipefail
 umask 022
-zip="${1:?Give the zip with the 306 PDFs}"
+zip="${1:?Give the zip with the 340 PDFs}"
 base="${LIBRARY_DIR:-/var/lib/game-library}"
 live="$base/published/books"
 readers="${BOOKS_DIR:-/var/lib/game/books}"
 # The game's name for a book (its key in public/config.js) and the approved file it is.
 copies=(
-  pip-little:The-Little-Book-of-Pip-EN.pdf
   pip-christmas:Pip-and-the-Not-So-Scary-AI-EN.pdf
   pip-pets:Pip-for-Cats-and-Dogs-EN.pdf
 )
@@ -86,6 +85,12 @@ for copy in "${copies[@]}"; do
     cp -p -- "$readers/$key.pdf" "$kept/"
   fi
   mv -f -- "$staged/$key.pdf" "$readers/$key.pdf"
+done
+# The Little Book of Pip is for readers of 18 and over now. Copies that the riddle opened before go out of its reach.
+for file in "$readers"/pip-little.pdf "$readers"/pip-little.??.pdf; do
+  [ -e "$file" ] || continue
+  install -d -m 0700 "$kept"
+  mv -- "$file" "$kept/"
 done
 echo "Copies for the riddle and the codes: ${#copies[@]}"
 if [ -e "$readers/adult" ]; then

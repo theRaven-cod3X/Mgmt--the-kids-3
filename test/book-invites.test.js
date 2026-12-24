@@ -12,7 +12,7 @@ import { PIP_PUZZLE, readerAnswer } from '../server/book-shelf.js';
 import { loadBookPasses, newPass, passHash } from '../server/book-nfts.js';
 
 const cli = fileURLToPath(new URL('../scripts/book-invites.mjs', import.meta.url));
-const titles = ['maya', 'maya-2', 'tayo', 'pip-little'];
+const titles = ['maya', 'maya-2', 'tayo', 'pip-christmas'];
 const readers = ['maya', 'maya-2', 'tayo'];
 const posix = { skip: !process.geteuid && 'The offline tool requires POSIX file permissions.' };
 const code = /^[0-9A-HJKMNP-TV-Z]{5}(-[0-9A-HJKMNP-TV-Z]{5}){3}$/;
@@ -87,9 +87,9 @@ test('one title defaults to one new invitation and no printed codes', posix, t =
   assert.ok(book === 'tayo' && code.test(secret) && passes.get(passHash(secret))?.book === book);
 });
 
-test('the optional public puzzle adds one bounded entry for pip-little without entering the private list', posix, t => {
+test('the optional public puzzle adds one bounded entry for pip-christmas without entering the private list', posix, t => {
   const { out, run } = fixture(t);
-  const scope = ['--books', 'tayo,pip-little', '--out', out];
+  const scope = ['--books', 'tayo,pip-christmas', '--out', out];
   for (const flags of [['--pip-puzzle', '0'], ['--pip-puzzle', '1001'], ['--pip-puzzle', '1', '--pip-puzzle', '2']]) {
     assert.equal(run([...scope, ...flags]), 2);
     assert.equal(existsSync(out), false);
@@ -103,7 +103,7 @@ test('the optional public puzzle adds one bounded entry for pip-little without e
   const passes = loadBookPasses(file);
   const publicPass = passes.get(passHash(PIP_PUZZLE));
   assert.equal(passes.size, 3);
-  assert.ok(publicPass?.book === 'pip-little' && publicPass.uses === 1000);
+  assert.ok(publicPass?.book === 'pip-christmas' && publicPass.uses === 1000);
   const entries = readFileSync(file, 'utf8');
   assert.equal(entries.trim().split('\n').length, 3);
   assert.ok(!entries.includes(PIP_PUZZLE));
@@ -112,7 +112,7 @@ test('the optional public puzzle adds one bounded entry for pip-little without e
 test('reader quizzes need a selected reader title and a single bounded count', posix, t => {
   const { out, run } = fixture(t);
   for (const flags of [
-    ['--books', 'pip-little', '--pip-puzzle', '1', '--reader-quiz', '1'],
+    ['--books', 'pip-christmas', '--pip-puzzle', '1', '--reader-quiz', '1'],
     ['--books', 'maya', '--reader-quiz', '1', '--reader-quiz', '1'],
     ['--books', 'maya,maya', '--reader-quiz', '1'],
     ...['', '0', '-1', '1.5', '1001', '1e2'].map(n => ['--books', 'maya-2', '--reader-quiz', n]),
@@ -124,7 +124,7 @@ test('reader quizzes need a selected reader title and a single bounded count', p
 
 test('reader hashes are scoped to selected titles, independently of Pip and private invitations', posix, t => {
   const { out, run } = fixture(t);
-  const selected = ['tayo', 'pip-little', 'maya-2'];
+  const selected = ['tayo', 'pip-christmas', 'maya-2'];
   assert.equal(run(['--books', selected.join(','), '--count', '2', '--reader-quiz', '1000', '--out', out]), 0);
   const file = join(out, 'book_passes.append');
   const passes = loadBookPasses(file);
@@ -155,7 +155,7 @@ test('one quiz entry per reader and an independent Pip limit can coexist in one 
     assert.ok(pass?.book === book && pass.uses === 1);
   }
   const pip = passes.get(passHash(PIP_PUZZLE));
-  assert.ok(pip?.book === 'pip-little' && pip.uses === 7);
+  assert.ok(pip?.book === 'pip-christmas' && pip.uses === 7);
 });
 
 test('empty, duplicate, unknown or unbounded choices never create a batch', posix, t => {

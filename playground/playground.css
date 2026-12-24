@@ -749,7 +749,7 @@ body.rv.rv .jacket.is-real .cover { border-radius: 0; box-shadow: none; }
 .vn-cream .shelf-book button[aria-pressed="true"] .jacket { outline-color: var(--rv-violet); }
 .way-tag { display: inline-flex; align-items: baseline; gap: 6px; margin-top: 4px; font-size: .92rem; font-weight: 750; line-height: 1.3; color: var(--rv-muted); }
 .way-tag::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
-.way-tag.kind-free { color: var(--rv-mint); } .way-tag.kind-inside { color: var(--rv-blue); } .way-tag.kind-code { color: var(--rv-gold); }
+.way-tag.kind-free { color: var(--rv-mint); } .way-tag.kind-inside, .way-tag.kind-adult { color: var(--rv-blue); } .way-tag.kind-code { color: var(--rv-gold); }
 .open-book { position: sticky; top: calc(var(--vn-top) + 18px); max-height: calc(100dvh - var(--vn-top) - 36px); overflow-y: auto; padding: clamp(20px, 2.2vw, 30px); border: 1px solid var(--rv-line); border-radius: 28px; background: var(--rv-card); box-shadow: inset 0 1px var(--rv-rim), 0 24px 50px var(--rv-far); }
 .open-book-top { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 20px; align-items: center; margin-bottom: 18px; }
 body.rv.rv main .open-book h2, body.rv.rv .book-sheet h2 { margin: 8px 0 0; font-size: clamp(1.6rem, 2.2vw, 2.1rem); }

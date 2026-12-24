@@ -29,6 +29,18 @@ import path from 'node:path';
 export const ADULT_BOOKS = Object.freeze([
   Object.freeze({ key: 'pip-grown-ups', title: 'Pip for Grown-ups', file: 'Pip-for-Grown-ups' }),
   Object.freeze({ key: 'pip-kids-at-heart', title: 'Pip for Kids at Heart', file: 'Pip-for-Kids-at-Heart' }),
+  // The first book has a name of its own in each language. It speaks about death, so the owner put it here too (24 Dec 2026).
+  Object.freeze({ key: 'pip-little', title: 'The Little Book of Pip', file: 'The-Little-Book-of-Pip', names: Object.freeze([
+    'The-Little-Book-of-Pip-EN.pdf', 'Mala-knizka-o-Pipovi-SK.pdf', 'Mala-knizka-o-Pipovi-CS.pdf', 'Malenkaya-knizhka-pro-Pipa-RU.pdf',
+    'Malenka-knyzhka-pro-Pipa-UK.pdf', 'Das-kleine-Buch-von-Pip-DE.pdf', 'El-librito-de-Pip-ES.pdf', 'Le-petit-livre-de-Pip-FR.pdf',
+    'Il-piccolo-libro-di-Pip-IT.pdf', 'O-livrinho-do-Pip-PT.pdf', 'Mala-ksiazeczka-o-Pipie-PL.pdf', 'Het-kleine-boek-van-Pip-NL.pdf',
+    'Lilla-boken-om-Pip-SV.pdf', 'Cartea-mica-a-lui-Pip-RO.pdf', 'Pip-kis-konyve-HU.pdf', 'To-mikro-vivlio-tou-Pip-EL.pdf',
+    'Pipin-pieni-kirja-FI.pdf', 'Mazoji-Pipo-knygele-LT.pdf', 'Pipin-kucuk-kitabi-TR.pdf', 'Kitab-Pip-assaghir-AR.pdf',
+    'Hasefer-hakatan-shel-Pip-HE.pdf', 'Ketab-e-kuchak-e-Pip-FA.pdf', 'Pip-ki-chhoti-kitab-HI.pdf', 'Piper-chhotto-boi-BN.pdf',
+    'Pippin-chinna-puthagam-TA.pdf', 'Pipu-de-xiao-shu-ZH.pdf', 'Pippu-no-chiisana-hon-JA.pdf', 'Pip-ui-jageun-chaek-KO.pdf',
+    'Cuon-sach-nho-cua-Pip-VI.pdf', 'Nangsue-lem-lek-khong-Pip-TH.pdf', 'Buku-kecil-tentang-Pip-ID.pdf', 'Kitabu-kidogo-cha-Pip-SW.pdf',
+    'The-Little-Book-of-Pip-CAT.pdf', 'The-Little-Book-of-Pip-DOG.pdf',
+  ]) }),
   Object.freeze({ key: 'pip-rooftop', title: 'Pip on the Rooftop', file: 'Pip-on-the-Rooftop' }),
 ]);
 /** The sign-in methods that open these books: the original Google sign-in, and Firebase (Google or e-mail there). */
@@ -36,8 +48,14 @@ export const READER_METHODS = Object.freeze(['google', 'firebase']);
 const LANGUAGE = /^(?:[a-z]{2}|cat|dog)$/;
 const LIMIT = 32 * 1024 * 1024;
 
+/** A book's files are <file>-<LANGUAGE>.pdf, or the names listed with it, which end in the language too.
+ * @param {{ file: string, names?: readonly string[] }} book @param {string} name */
+const isFileOf = (book, name) => (book.names ? book.names.includes(name) : new RegExp(`^${book.file}-(?:[A-Z]{2}|CAT|DOG)\\.pdf$`).test(name));
+/** @param {string} name */
+const languageOf = (name) => name.slice(name.lastIndexOf('-') + 1, -4).toLowerCase();
+
 /** Is this file name one of an 18+ book, in any language? For lists that must not hold one. @param {string} name */
-export const isAdultBookFile = (name) => ADULT_BOOKS.some((b) => new RegExp(`^${b.file}-(?:[A-Z]{2}|CAT|DOG)\\.pdf$`).test(name));
+export const isAdultBookFile = (name) => ADULT_BOOKS.some((b) => isFileOf(b, name));
 
 /** The pinned files: name → SHA-256. A line that names no listed book, or is no fingerprint, refuses the whole list. */
 export function readAdultPins(file = new URL('./adult-books.json', import.meta.url)) {
@@ -60,10 +78,11 @@ export function readAdultPins(file = new URL('./adult-books.json', import.meta.u
  */
 export function createAdultBooks({ dir, accounts, send, bodyOf, tooMany, adultSite, pins = readAdultPins() }) {
   const root = dir && path.isAbsolute(dir) ? path.resolve(dir) : null;
-  /** @param {string} file @param {string} language */
-  const nameOf = (file, language) => `${file}-${language.toUpperCase()}.pdf`;
-  /** The languages a book is pinned in. @param {{ file: string }} book */
-  const languagesOf = (book) => [...pins.keys()].filter((name) => name.startsWith(book.file + '-')).map((name) => name.slice(book.file.length + 1, -4).toLowerCase()).sort();
+  /** @typedef {{ file: string, names?: readonly string[] }} Files */
+  /** The pinned file of a book in one language, or nothing. @param {Files} book @param {string} language */
+  const nameOf = (book, language) => [...pins.keys()].find((name) => isFileOf(book, name) && languageOf(name) === language) || '';
+  /** The languages a book is pinned in. @param {Files} book */
+  const languagesOf = (book) => [...pins.keys()].filter((name) => isFileOf(book, name)).map(languageOf).sort();
   const catalogue = () => ADULT_BOOKS.map((b) => ({ key: b.key, title: b.title, adult: true, languages: languagesOf(b) }));
 
   /** The pinned bytes of one file, or null. @param {string} name */
@@ -123,7 +142,7 @@ export function createAdultBooks({ dir, accounts, send, bodyOf, tooMany, adultSi
     if (!answer.mayRead) { const [status, error] = REFUSALS[answer.reason]; return send(res, status, { error, reason: answer.reason }); }
     const language = body.language === undefined ? 'en' : body.language;
     if (!book || typeof language !== 'string' || !LANGUAGE.test(language)) return send(res, 404, { error: 'No such book.' });
-    const name = nameOf(book.file, language);
+    const name = nameOf(book, language);
     const bytes = await bytesOf(name);
     if (!bytes) return send(res, 404, { error: book.title + ' is not here to read yet.', reason: 'missing' });
     res.writeHead(200, { 'content-type': 'application/pdf', 'content-length': bytes.length, 'content-disposition': `attachment; filename="${name}"`,
