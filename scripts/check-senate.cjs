@@ -33,6 +33,8 @@ async function check(browser, width, height, large) {
     await el('#age-door').waitFor();
     await tellYear(page);
     await pick.waitFor();
+    // The page is English until the words of its language have arrived.
+    await page.locator('html[lang="' + lang + '"]').waitFor();
     assert.equal(await pick.inputValue(), lang);
     assert.equal(await el('html').getAttribute('lang'), lang);
     assert.equal(await el('html').getAttribute('dir'), lang === 'ar' ? 'rtl' : 'ltr');
@@ -55,6 +57,8 @@ async function check(browser, width, height, large) {
   await el('.s-seats [href*="senator-law.html"]').press('Enter');
   await inspect('senator-law', 'en');
   await pick.selectOption('ar');
+  // The links change language once the Arabic words have arrived.
+  await page.locator('html[lang="ar"]').waitFor();
   await el('.views > summary').press('Enter');
   const opposite = large ? '0' : '1';
   await el('a[data-slow="' + opposite + '"]').press('Enter');

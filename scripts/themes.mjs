@@ -350,7 +350,12 @@ const PINE_HAND_GOL = `
   animation: xmas-twinkle 1.6s ease-in-out infinite alternate; }
 :root.calm[data-xmas] .page > .top::after { animation: none; }
 @media (prefers-reduced-motion: reduce) { :root[data-xmas] .page > .top::after { animation: none; } }
-${festive({ root: ':root[data-theme="night"][data-xmas]', wave: 'body .wave:not(.bottom)', brand: '.top .brand', calm: ':root.calm' })}
+${festive({ root: ':root[data-theme="night"][data-xmas]', wave: 'body .wave:not(.bottom, svg)', brand: '.top .brand', calm: ':root.calm' })}
+/* On a game screen the brand is the word Home without the ring, so there is nothing to put the hat on. */
+:root[data-theme="night"][data-xmas] .top .brand:has(.status:not(:empty))::before { content: none; }
+/* Snow that stands still would sit on the words, so it is faint. */
+@media (prefers-reduced-motion: reduce) { .xmas-flake { opacity: 0.16; } }
+:root.calm .xmas-flake { opacity: 0.16; }
 ${christmasLands([':root[data-theme="night"][data-xmas] {}'], true)}`;
 const GOL = readdirSync(fileURLToPath(new URL('../public', import.meta.url))).filter((f) => f.endsWith('.css') && f !== 'christmas.css').sort();
 

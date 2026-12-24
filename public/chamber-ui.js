@@ -1,5 +1,5 @@
 // Static line drawings and DOM helpers. A public alias is always rendered as text.
-import { t, language } from './speak.js';
+import { t, dateLanguage } from './speak.js';
 import { SEATS } from './governance.js';
 /** @typedef {import('./chamber-types.js').Desk} Desk */
 /** @typedef {(label:string, detail:string, action:Record<string,unknown>, note?:string)=>void} Ask */
@@ -63,7 +63,7 @@ export const title = (name, glyph = '') => el('h2','row',glyph && icon(glyph),t(
 /** @param {...Child} children */
 export const panel = (...children) => el('section','panel',...children);
 /** @param {number} at */
-export const date = at => new Date(at).toLocaleDateString(language(), {day:'numeric', month:'short',year:'numeric',timeZone:'UTC'});
+export const date = at => new Date(at).toLocaleDateString(dateLanguage(), {day:'numeric', month:'short',year:'numeric',timeZone:'UTC'});
 /** @param {string} seat */
 export const field = seat => seat === 'founder' ? 'R.P.T.P' : t(SEATS.find(s => s.key === seat)?.name || 'Seat');
 /** @param {string} name @param {Record<string,string>} values */

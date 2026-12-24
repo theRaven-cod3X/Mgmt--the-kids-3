@@ -146,7 +146,7 @@ export function senateParts(say = english, open = COMMUNITY_OPEN) {
         h('span', { class: 'p-medal', 'aria-hidden': 'true' }, ROOMS[seat.key].icon),
         h('b', {}, say(seat.name)),
         h('small', {}, say(W.seat, { n: i + 1, total: SEATS.length })),
-        h('span', { class: 'p-seat' }, seat.patron ? say(W.patron, { name: seat.patron }) : say(W.open)))))),
+        h('span', { class: 'p-seat' }, say(W.open), seat.patron ? ` · ${say(W.patron, { name: seat.patron })}` : ''))))),
     talk(say, null, open),
   ];
 }

@@ -1,7 +1,7 @@
 // The unlocked adult game and the shareable 18+ page render the same support room.
 import { CREDITS, FUNDING, REPO_URL, SITE_URL } from './config.js';
 import { el } from './elements.js';
-import { baseLanguage, plain } from './speak.js';
+import { baseLanguage, dateLanguage, plain } from './speak.js';
 import { pipTopic } from './pip-chat.js';
 import { freeQuestions } from './ask-pip.js';
 import { SUPPORT_WORDS as words } from './support-words.js';
@@ -31,7 +31,7 @@ function hearts(quarter) {
 /** @param {Pool} data */
 function capacity(data) {
   const { month, state, quarter } = data;
-  const stamp = new Intl.DateTimeFormat(baseLanguage(), { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(month + '-01'));
+  const stamp = new Intl.DateTimeFormat(dateLanguage(), { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(month + '-01'));
   const range = quarter ? `${25 * (quarter - 1)}–${25 * quarter}%` : '0%';
   const notice = state === 'day' ? words.day : state === 'month' ? words.month :
     state === 'offline' ? 'Live chat is unavailable. Try a prepared question.' : '';
@@ -52,14 +52,14 @@ function capacity(data) {
 
 /** @param {Pool | null} data */
 function breakdown(data) {
-  const date = data?.date && new Intl.DateTimeFormat(baseLanguage(), { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(data.date));
+  const date = data?.date && new Intl.DateTimeFormat(dateLanguage(), { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(data.date));
   const pending = plain(words.pending);
   /** @type {Record<string, string>} */
   const labels = { hostingerKvm: 'Hostinger KVM · EU', forumMail: plain(words.mail), vpsBackups: plain(words.backup) };
   const given = data?.gifts;
   const counted = given?.month && given.eurCents !== null
     ? plain(words.counted, {
-      month: new Intl.DateTimeFormat(baseLanguage(), { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(given.month + '-01')),
+      month: new Intl.DateTimeFormat(dateLanguage(), { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(given.month + '-01')),
       amount: '⁨' + money('EUR', given.eurCents / 100) + '⁩',
     }) : plain(words.uncounted);
   return [

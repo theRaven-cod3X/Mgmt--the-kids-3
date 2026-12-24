@@ -106,6 +106,8 @@ export const language = () => current;
 // The real language behind the current choice: Cat and Dog are spoken in English.
 /** @returns {string} */
 export const baseLanguage = () => (current in ANIMALS ? 'en' : current);
+/** The language for dates. English dates read day first, as in the project's own texts: 24 December 2026. */
+export const dateLanguage = () => (baseLanguage() === 'en' ? 'en-GB' : baseLanguage());
 /** @param {string} code @returns {boolean} */
 export const isAnimal = (code) => code in ANIMALS;
 // Speak a language that loadLanguage() has brought; anything else is English.

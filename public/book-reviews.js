@@ -2,7 +2,7 @@
 // writes one here, and everyone on the shelf reads the ones the owner has shown (server/book-reviews.js).
 // Nothing is kept on this device, and nothing about the writer is asked or sent.
 import { LANGUAGES } from './config.js';
-import { language, plain } from './speak.js';
+import { dateLanguage, language, plain } from './speak.js';
 import { languageLabel, readerLocale, readerLocales, readerProblem, word } from './book-quiz.js';
 import { handbookText } from './handbook.js';
 
@@ -67,7 +67,7 @@ export function reviewsOf(key) {
       if (!r.ok) throw new Error();
       const { count, average, reviews } = shownReviews(await r.json());
       const number = new Intl.NumberFormat(language(), { maximumFractionDigits: 1 });
-      const day = new Intl.DateTimeFormat(language(), { dateStyle: 'medium', calendar: 'gregory', timeZone: 'UTC' });
+      const day = new Intl.DateTimeFormat(dateLanguage(), { dateStyle: 'medium', calendar: 'gregory', timeZone: 'UTC' });
       /** @param {number} n */
       const said = (n) => plain('{n} of 5 stars', { n: number.format(n) });
       if (!count || average === null) body.replaceChildren(el('p', { class: 'soft', role: 'status' }, [word('reviewsNone')]));

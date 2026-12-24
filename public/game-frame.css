@@ -395,3 +395,19 @@ body[data-place] #view .medal { color: var(--pl-word); }
   .view-play .picks.wide:has(> :nth-child(5)):not(:has(> :nth-child(6))) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .view-play .picks.wide:has(> :nth-child(5)):not(:has(> :nth-child(6))) > .pick { padding-inline: 14px; }
 }
+
+/* Around the bottom bar and the small tiles, English round of 24 December 2026. */
+/* A way forward that is still locked is quiet, not invisible: its padlock and word can be read in every look. */
+:root body[data-place] #hud .btn.arrow.next.locked { background: var(--pl-well); color: var(--pl-quiet); box-shadow: none; }
+body[data-place] #hud .btn.skip { min-height: 66px; }
+/* What matters to you: the tiles are as tall as their picture and word, so more of them stand on one screen. */
+@media (max-width: 760px) {
+  #view.view-matters .column.step > .picks.tiles.values { flex: none; grid-auto-rows: auto; align-content: start; }
+  #view.view-matters .column.step .picks.tiles.values .pick { min-height: 104px; }
+}
+/* The gallery's title stands in the middle over the land, and so does the line above it. */
+body[data-place] #view .gallery-head:has(.pl-land) .kicker { justify-content: center; justify-self: center; margin-inline: auto; text-align: center; }
+/* Two equal buttons beside a player's name. */
+#view .profile-controls .btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 14px; font-size: 1.05rem; }
+/* My hero: the two fields stand in line with the question above them. */
+body[data-place] #view.view-hero .card.form { background: none; box-shadow: none; clip-path: none; padding-inline: 0; }

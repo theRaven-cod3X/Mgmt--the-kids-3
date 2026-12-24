@@ -1,6 +1,6 @@
 // Private, advisory only. No vote, receipt, consent or signing material is stored on the device.
 import { el } from './elements.js';
-import { baseLanguage, plain } from './speak.js';
+import { baseLanguage, dateLanguage, plain } from './speak.js';
 import { api } from './api.js';
 import { choices, proofMatches, voteRequest } from './ballot.js';
 import { countEvidence, reviewEndsAt } from './pilot-data.js';
@@ -187,7 +187,7 @@ export function ballotView({ address, session, provider, expires, signal, active
       return retry(status ? w.none : 'That did not work. Try again.');
     }
     const {proposal:p, phase, totals, receipt} = status;
-    const date = new Intl.DateTimeFormat(baseLanguage(), {dateStyle:'medium', timeStyle:'short', timeZone:'UTC'});
+    const date = new Intl.DateTimeFormat(dateLanguage(), {dateStyle:'medium', timeStyle:'short', timeZone:'UTC'});
     head.replaceChildren(el('strong', {dir:'auto', text:p.title}), line(p.summary, 'dao-brief'),
       el('bdi', {dir:'ltr', class:'small', text:p.id + ' · #' + p.round}),
       line(date.format(new Date(p.opensAt)) + ' – ' + date.format(new Date(p.closesAt)) + ' UTC', 'soft small'));
@@ -375,7 +375,7 @@ export function ballotView({ address, session, provider, expires, signal, active
       }, Math.min(2147483647, Math.max(0, until - Date.now())));
       visit.addEventListener('abort', () => clearTimeout(timer), {once:true});
     }
-    const date = new Intl.DateTimeFormat(baseLanguage(), {dateStyle:'long', timeStyle:'short', timeZone:'UTC', hourCycle:'h23'});
+    const date = new Intl.DateTimeFormat(dateLanguage(), {dateStyle:'long', timeStyle:'short', timeZone:'UTC', hourCycle:'h23'});
     if (Date.now() >= ends) ended(w.fileEnded, false); else { slot.append(download); deadline(ends); }
     main.append(line(plain(w.recorded), 'dao-member'), el('bdi', {dir:'ltr', class:'dao-address', text:receipt}),
       line(plain(w.private), 'soft small'),

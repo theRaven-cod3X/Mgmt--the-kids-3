@@ -63,7 +63,7 @@ import { supportRoom } from './support.js';
 import { SUPPORT_WORDS } from './support-words.js';
 import { freeQuestions, questionDoor } from './ask-pip.js';
 import { createPipClient } from './pip-the-bot.js';
-import { t, plain, setLanguage, loadLanguage, switchLanguage, language, baseLanguage, isAnimal } from './speak.js';
+import { t, plain, setLanguage, loadLanguage, switchLanguage, language, baseLanguage, dateLanguage, isAnimal } from './speak.js';
 import { PIP_NAME, PIP_CELL, PIP_COLOR, MARKS, newFoe, held, together, pipDraws, placeMatch, pipProphecy, survival, squarePoints, matchResult, decidedBy, recordedStart } from './duel.js';
 import { SITE_URL, REPO_URL, GAME_STARS, LANGUAGES, RTL_LANGUAGES, PLAYER_KINDS, VALUES, PRESET_WORLD, AI_NAME, AI_BOARDS, TEAM_COLORS, PIP_FRIENDS, MIN_AGE, SITES, COMMUNITY_OPEN, PRIVACY_CONTACT } from './config.js';
 import { REPORT_REASONS, REPORT_NOTE_MAX } from './reports.js';
@@ -76,7 +76,7 @@ const voiceless = { said: /** @type {string | null | undefined} */ (undefined), 
 /** The day Pip's voice comes back, in the player's language: "16 December". @param {string | null} day YYYY-MM-DD, or null (tomorrow) */
 function voiceDay(day) {
   const at = day ? Date.parse(day) : Date.now() + 86_400_000;
-  try { return new Intl.DateTimeFormat(baseLanguage(), { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(at); } catch { return new Date(at).toISOString().slice(0, 10); }
+  try { return new Intl.DateTimeFormat(dateLanguage(), { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(at); } catch { return new Date(at).toISOString().slice(0, 10); }
 }
 
 // The shapes this file works with. A player and the games they played are kept by store.js on this device; a game
@@ -1397,7 +1397,7 @@ function mosaicCanvas(levels, right, label, cls = '') {
 function dayMade(at) {
   const day = new Date(at ?? NaN);
   if (Number.isNaN(day.getTime())) return '';
-  try { return new Intl.DateTimeFormat(baseLanguage(), { day: 'numeric', month: 'short', year: 'numeric' }).format(day); } catch { return ''; }
+  try { return new Intl.DateTimeFormat(dateLanguage(), { day: 'numeric', month: 'short', year: 'numeric' }).format(day); } catch { return ''; }
 }
 /** @param {Pick<Mosaic, 'right' | 'foe'>} m */
 const outcomeLabel = (m) => (m.foe ? (m.foe.won === null ? t('It’s a draw') : m.foe.won ? t('The player won') : t('{ai} won', { ai: PIP_NAME })) : m.right ? t('The player won') : t('{ai} won', { ai: AI_NAME }));

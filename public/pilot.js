@@ -35,6 +35,8 @@ const money = value => /** @type {HTMLInputElement} */ (el('input',{type:'text',
 /** @param {number} at */
 const date = at => new Date(at).toISOString().slice(0,10);
 /** @param {number} at */
+const longDay = at => new Intl.DateTimeFormat('en-GB', {dateStyle:'long', timeZone:'UTC'}).format(at);
+/** @param {number} at */
 const calendar = at => /** @type {HTMLInputElement} */ (el('input',{type:'date',min:date(EXAMPLE),max:'2100-12-31',value:date(at)}));
 /** @param {number} value @param {number} max */
 const range = (value,max) => /** @type {HTMLInputElement} */ (el('input',{type:'range',min:0,max,value}));
@@ -58,10 +60,10 @@ function schedule() {
     if (!start.validity.valid || !Number.isFinite(genesis)) { out.textContent='Select a genesis date.';return; }
     const s = pilotSnapshot(genesis,genesis+timeline.valueAsNumber*DAY);
     timeline.max=String(s.totalDays);
-    const day = date(genesis+s.elapsedDays*DAY);
+    const day = longDay(genesis+s.elapsedDays*DAY);
     timeline.setAttribute('aria-valuetext',day);
-    out.replaceChildren(el('strong',{text:day+' · day '+s.elapsedDays+' of '+s.totalDays}),
-      facts([['Released',dkt(s.vested)],['Locked',dkt(s.locked)],['Fully vested',date(s.end)]]));
+    out.replaceChildren(el('strong',{text:day+' · day '+s.elapsedDays+' of '+s.totalDays.toLocaleString('en-GB')}),
+      facts([['Released',dkt(s.vested)],['Locked',dkt(s.locked)],['Fully vested',longDay(s.end)]]));
   }
   panel.append(field('Example genesis',start),field('Move through the three years',timeline),out,
     p('An Assembly-approved roster can include the author. The team pool cannot be staked. Its clock starts at actual genesis, even after a delay.'));
@@ -210,7 +212,7 @@ function work() {
     const sample=workPreview(batches.valueAsNumber,amount.value);
     if (!sample) { out.textContent='Enter a nonnegative amount inside the Computing field budget.';return; }
     const {points,total,reviewPoints,estimate,over}=sample;
-    out.replaceChildren(facts([['Approved batches',batches.value],['Per trainer',points+' Beeps'],['Per reviewer',reviewPoints+' Beeps'],['Total awarded',total+' Beeps']]),
+    out.replaceChildren(facts([['Approved batches',batches.value],['Per trainer',points.toLocaleString('en-GB')+' Beeps'],['Per reviewer',reviewPoints.toLocaleString('en-GB')+' Beeps'],['Total awarded',total.toLocaleString('en-GB')+' Beeps']]),
       el('output',{text:over?'This estimate exceeds the grant limit.':dkt(estimate)+' per trainer if every point is pledged and the Assembly approves.'}));
   }
   panel.append(field('Hypothetical batches in one month',batches),field('Example monthly grant budget in DUKT',amount),out,
