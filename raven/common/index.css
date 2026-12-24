@@ -93,3 +93,9 @@
   @keyframes float { 50% { transform: translateY(-4%); } }
 }
 @media print { .index main, .disk { display: block; } .orbit, .atlas { display: none; } }
+/* A tablet: the third shelf fills its own row, its doors side by side. */
+@media (min-width: 700px) and (max-width: 1000px) {
+  .shelves > :last-child:nth-child(3) { grid-column: 1 / -1; }
+  .shelves > :last-child:nth-child(3) ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .shelves > :last-child:nth-child(3) li + li { margin-top: 0; }
+}

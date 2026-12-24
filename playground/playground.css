@@ -1049,9 +1049,32 @@ body.rv.rv[data-place] .postcard-place canvas { border-radius: 0; }
 body.rv.rv[data-place] .idea-kinds + .season { margin-top: 14px; }
 body.rv.rv .book-sheet .book-shut { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--rv-raise); }
 body.rv.rv .book-sheet .book-shut:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
-@media (min-width: 900px) {
-  body.rv.rv[data-page="workshop"] .toy-stops { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 640px) {
+  body.rv.rv[data-page="workshop"] .toy-stops { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-inline: 0; padding-inline: 0; overflow: visible; }
   body.rv.rv[data-page="workshop"] .toy-stop { padding-inline: 8px; }
   body.rv.rv[data-page="workshop"] .toy-stop:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  body.rv.rv[data-place] .toy-guide .lead { margin-inline: 0; text-align: start; }
 }
+@media (min-width: 900px) { body.rv.rv[data-place] .toy-guide .lead { margin-inline: 0; text-align: start; } }
+
+/* A tablet, or a phone on its side: the own board and its buttons stand in the middle, and three doors fill one row. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  body.rv.rv:is([data-page="garden"], [data-page="workshop"]) .toy-desk { width: 100%; max-width: 520px; margin-inline: auto; justify-self: center; }
+  body.rv.rv[data-page="ideas"] #sketch { max-width: 520px; margin-inline: auto; }
+}
+@media (min-width: 700px) {
+  body.rv.rv[data-page="shop"] .activity-cards:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  body.rv.rv[data-page="shop"] .activity-cards:has(> :nth-child(3):last-child) > :last-child { grid-column: auto; }
+}
+/* The bookshop: two covers beside each other on a phone, four on a tablet, and air above the way to the collection. */
+@media (min-width: 640px) and (max-width: 1000px) { body.rv.rv[data-page="bookshop"] .library-shelf ul { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+body.rv.rv[data-page="bookshop"] .library-head .quiet-link { margin-top: 14px; }
+@media (min-width: 900px) { body.rv.rv[data-page="bookshop"] .library-head .quiet-link { display: flex; width: max-content; margin-inline: auto; } }
+/* On a phone held sideways the sheet's cover is too small for its title, which stands right below it. */
+@media (max-height: 480px) {
+  .book-sheet .open-book-top .jacket strong { display: none; }
+  .book-sheet .open-book-top .jacket:not(.is-real) { justify-content: center; }
+}
+/* The big title's low letters stay clear of the line below them. */
+@media (min-width: 640px) { body.rv.rv:is([data-page="garden"], [data-page="workshop"], [data-page="ideas"]) .play-intro .vn-note { margin-top: 14px; } }
+/* The smallest phones: "Wake it up" keeps to one line, as tall as the button beside it. */
+@media (max-width: 359px) { body.rv.rv:not(.vn-larger)[data-page="garden"] .toy-desk .controls .btn { padding-inline: 8px; gap: 6px; font-size: 1rem; } }

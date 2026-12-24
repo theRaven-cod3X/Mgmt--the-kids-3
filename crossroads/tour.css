@@ -23,7 +23,7 @@ body.rv.rv.has-shell #arcade.checking { background: linear-gradient(var(--pl-sky
 .quiz-track { --at: 0; position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; padding-top: clamp(76px, 18dvh, 150px); }
 .quiz-track i { height: 10px; background: var(--pl-here); transition: background-color .3s; }
 .quiz-track i.out { background: color-mix(in srgb, var(--pl-word) 18%, transparent); }
-.quiz-left { position: absolute; inset: 0 0 14px; display: grid; place-items: center; font: 400 clamp(4.2rem, 16dvh, 8rem)/1 'Berkshire Swash', Nunito, sans-serif; }
+.quiz-left { position: absolute; inset: 0 0 calc(14px + .16em); display: grid; place-items: center; font: 400 clamp(4.2rem, 16dvh, 8rem)/1 'Berkshire Swash', Nunito, sans-serif; }
 .quiz-ship { position: absolute; bottom: 14px; inset-inline-start: calc(var(--at) * (100% - 62px)); width: 62px; transition: inset-inline-start .7s cubic-bezier(.4, 0, .2, 1); }
 .quiz-ship svg { display: block; width: 100%; }
 [dir=rtl] .quiz-ship svg { scale: -1 1; }
