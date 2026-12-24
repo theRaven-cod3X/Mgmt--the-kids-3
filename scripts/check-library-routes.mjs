@@ -123,7 +123,7 @@ test('only the two garden hosts directly serve all 306 approved PDFs', {
       }
     }
   }
-  assert.equal(good, 588);
+  assert.equal(good, 2 * manifest.length);
   assert.equal(missing + redirects, others.length * manifest.length);
   t.diagnostic(good + ' matching files, ' + missing + ' missing paths, ' + redirects + ' redirects. No redirects followed.');
 });
