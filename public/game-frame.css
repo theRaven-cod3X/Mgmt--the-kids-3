@@ -315,3 +315,83 @@ body[data-place] .scene-game :is(.lm-controls button, .sf-controls button, .sq-c
 @media (forced-colors: active) {
   body[data-place] .scene-game :is(.arcade-score, .arcade-sound, .extra-play, .fg-flip, .pam-next, .pas-play, .comet-settings button, .beat-pads button, .lm-controls button, .lm-tile, .sf-controls button, .sq-choices button, .sq-next, .sq-for) { clip-path: none; border: 1px solid ButtonText !important; }
 }
+/* ---------- Every card, choice, field and message of the game is cut from the same squares (Pip's lands, lands.css) ----------
+   One surface for a card, gold for what is chosen, the pressed surface for what stands inside a card. */
+body[data-place] #view :is(.card, .pip-asks, .option, .option.main-game, .pick, .person, .keep, .player-card, .wallet-layout .level-track, .tile, .more, .ask-shelf, .chat-page, .msg, .chat-suggestion, .notice, .howto-steps li, .guide-group, .lingo-tile, .lingo-browse, .station-phase, .station-here, .scene-go, .profile-progress a, .shared-worlds, .pick-tag, .values .value-row, .table-scroll),
+body[data-place] :is(.usermenu, .usermenu a, .usermenu-out, #nav .nav-age, .quit) { border: 0; border-radius: 0; clip-path: var(--pl-steps); box-shadow: none; }
+body[data-place] #view :is(.pip-asks, .option, .pick, .person, .keep, .player-card, .wallet-layout .level-track, .tile, .more, .ask-shelf, .chat-page, .chat-suggestion, .howto-steps li, .lingo-tile, .lingo-browse) { background: var(--pl-raise); color: var(--pl-word); }
+body[data-place] #view :is(.player-card .person, .player-card .profile-progress a, .player-card .shared-worlds, .chat-page :is(.ask-shelf, .chat-suggestion, .msg.from-pip), .station-phase, .station-here) { background: var(--pl-press); color: var(--pl-word); }
+body[data-place] #view .msg.from-you { background: var(--pl-here); color: var(--pl-deep); }
+body[data-place] #view :is(.pick, .person, .tile, .chat-suggestion, .lingo-tile, .lingo-browse):hover { background: color-mix(in srgb, var(--pl-raise) 82%, var(--pl-hue)); }
+/* What is chosen turns gold as a whole, so it is seen without its old outline. */
+body[data-place] #view :is(.pick.picked, .person[aria-pressed="true"], .person:is(.pick-1, .pick-2, .pick-3), .lingo-tile[aria-pressed="true"], .usermenu a[aria-current]) { background: var(--pl-here); color: var(--pl-deep); }
+body[data-place] #view .pick.picked :is(.pick-title, .pick-text, .pick-note), body[data-place] #view .lingo-tile[aria-pressed="true"] * { color: var(--pl-deep); }
+body[data-place] #view .pick.picked .pick-mark { background: var(--pl-deep); color: var(--pl-here); }
+body[data-place] #view .person:is(.pick-1, .pick-2, .pick-3)::before { background: var(--pl-deep); color: var(--pl-here); }
+body[data-place] #view .keep.chosen { box-shadow: inset 6px 0 0 var(--pl-here); }
+[dir="rtl"] body[data-place] #view .keep.chosen { box-shadow: inset -6px 0 0 var(--pl-here); }
+body[data-place] #nav .nav-age { background: var(--pl-raise); color: var(--pl-word); }
+body[data-place] #nav .nav-age[aria-pressed="true"], body[data-place] .usermenu a[aria-current] { background: var(--pl-here); color: var(--pl-deep); }
+/* A field keeps a drawn edge, straight like the squares: it says where to write. */
+body[data-place] #view :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select, .digit-box, .digit-box .bar::before, .tile canvas, .tile-open, .saved canvas, .digits:focus-within .digit-row, canvas.large) { border-radius: 0; }
+body[data-place] #view :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select) { background: var(--pl-ground); color: var(--pl-word); border-color: var(--pl-quiet); }
+body[data-place] #view :is(.hero-badge, .pick-art.emoji) { border-radius: 0; clip-path: var(--pl-steps); --pl-step: 3px; }
+/* The stepped edge would cut an outer ring, so the ring sits inside. */
+body[data-place] #view :is(.pick, .person, .keep > summary, .tile, .tile-open, .chat-suggestion, .lingo-tile, .lingo-browse, .ask-shelf summary, .more summary, .profile-progress a):focus-visible,
+body[data-place] :is(.usermenu a, .usermenu-out, #nav .nav-age, .quit):focus-visible { outline: 3px solid currentColor; outline-offset: -6px; border-radius: 0; }
+@media (forced-colors: active) {
+  body[data-place] #view :is(.option, .pick, .person, .keep, .player-card, .tile, .more, .ask-shelf, .msg, .chat-suggestion, .lingo-tile, .lingo-browse), body[data-place] :is(.usermenu, .usermenu-out, #nav .nav-age, .quit) { clip-path: none; border: 1px solid ButtonText; }
+  body[data-place] #view :is(.pick.picked, .person[aria-pressed="true"], .lingo-tile[aria-pressed="true"]) { border: 4px solid Highlight; }
+}
+/* On a computer a question stands on one raised card, and its answers take the ground inside it. */
+@media (min-width: 720px) and (min-height: 530px) {
+  body[data-place] #view:is(.view-new, .view-who, .view-you, .view-hero, .view-human, .view-pin, .view-matters, .view-practice) > .column.narrow { border: 0; border-radius: 0; clip-path: var(--pl-steps); box-shadow: none; background: var(--pl-raise); }
+  body[data-place] #view:is(.view-new, .view-who, .view-you, .view-human, .view-pin, .view-matters, .view-practice) > .column.narrow :is(.pick:not(.picked), .person:not([aria-pressed="true"]), .pip-asks) { background: var(--pl-ground); }
+}
+body[data-place] .arrival .guides .how { border-radius: 0; }
+body[data-place] .arrival .guides .how.go { clip-path: var(--pl-steps); box-shadow: none; }
+:root[data-theme="day"] body[data-place] #view .alignment.align-good { color: #17693A; }
+/* What opens over a page (the PIN, the chat with Pip, the settings) and the board's rows and medals follow the same squares. */
+body[data-place] :is(.pin-card, .pipchat, .pipchat .ask-shelf, .pipchat .chat-suggestion, .pipchat .msg, .settings, .team-row, .medal, #tip) { border: 0; border-radius: 0; clip-path: var(--pl-steps); box-shadow: none; }
+body[data-place] :is(.pin-card, .pipchat, .team-row) { background: var(--pl-raise); color: var(--pl-word); }
+body[data-place] .pipchat :is(.ask-shelf, .chat-suggestion, .msg.from-pip) { background: var(--pl-press); color: var(--pl-word); }
+body[data-place] .pipchat .msg.from-you { background: var(--pl-here); color: var(--pl-deep); }
+body[data-place] .medal { padding: 10px 20px; background: var(--pl-raise); color: var(--pl-word); }
+body[data-place] :is(.pin-card, .pipchat) :is(input, .digit-box, .digit-box .bar::before, .digits:focus-within .digit-row) { border-radius: 0; }
+body[data-place] .pipchat input { background: var(--pl-ground); color: var(--pl-word); border-color: var(--pl-quiet); }
+body[data-place] .pipchat :is(.chat-suggestion, .ask-shelf summary):focus-visible { outline: 3px solid currentColor; outline-offset: -6px; border-radius: 0; }
+#tip { --pl-step: 2px; }
+@media (forced-colors: active) { body[data-place] :is(.pin-card, .pipchat, .settings, .team-row, .medal, #tip) { clip-path: none; border: 1px solid CanvasText; } }
+/* The question about the shared world, and its score, come with a smaller board on a phone: the two answers and the way on
+   stand above the bottom bar instead of behind it. */
+@media (max-width: 799px) and (orientation: portrait) {
+  body[data-place] #view .sw-play:has(.sw-choice, .sw-score) .sw-frame { width: min(100%, max(190px, 100dvh - 590px)); }
+  body[data-place] #view .sw-play:has(.sw-choice) .sw-choice { min-height: 64px; }
+}
+@media (max-width: 799px) and (max-height: 740px) and (orientation: portrait) { body[data-place] #view .shared-world:has(.sw-choice, .sw-score) .sw-ladder { display: none; } }
+/* The keys in the top bar: a pressed piece of the ground, with no edge for the steps to break. */
+body[data-place] #user .theme { border: 0; background: var(--pl-btn, var(--pl-raise)); }
+:root[data-theme="day"] body[data-place] #user .theme { background: var(--pl-ground); }
+body[data-place] #view .picks.tiles.faces .pick-art .sketch { clip-path: circle(50%); }
+/* The longest name a player can have still stands on one line of a narrow phone. */
+@media (max-width: 480px) { #view .player-hub h1 { font-size: clamp(1.3rem, 7.1vw, 2rem); } }
+/* A window on a computer is cut like the page behind it. On a phone it is a whole screen and has no corners (screens.css). */
+body[data-place] :is(.share-review, .lingo-dialog, .language-overlay, .hero-reader) { border: 0; border-radius: 0; }
+@media (min-width: 721px) and (min-height: 481px) { body[data-place] :is(.share-review, .lingo-dialog, .language-overlay) { clip-path: var(--pl-steps); } }
+body[data-place] .language-welcome { border-radius: 0; clip-path: var(--pl-steps); }
+/* The keys that open a player: gold for the one in the hand, as everywhere. */
+body[data-place] #view .key { border: 0; border-radius: 0; clip-path: var(--pl-steps); box-shadow: none; background: var(--pl-press); color: var(--pl-word); }
+body[data-place] #view .key[aria-pressed="true"] { transform: none; background: var(--pl-here); color: var(--pl-deep); }
+body[data-place] #view .key[aria-pressed="true"] :is(.door-line, .door-last) { color: var(--pl-deep); }
+body[data-place] #view .key:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+@media (forced-colors: active) { body[data-place] #view .key { clip-path: none; border: 1px solid ButtonText; } body[data-place] #view .key[aria-pressed="true"] { border: 4px solid Highlight; } }
+body[data-place] .lang-list { border: 2px solid var(--pl-word); border-radius: 0; } /* it lies over any page, so it keeps a drawn edge */
+body[data-place] .lang-list button { border: 0; border-radius: 0; clip-path: var(--pl-steps); }
+body[data-place] .lang-list button:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+body[data-place] #view .medal { color: var(--pl-word); }
+/* On a computer the three ways to be remembered and the five opponents each fill one row. */
+@media (min-width: 1000px) {
+  #view.view-profiles > .column.narrow { max-width: 62rem; }
+  .view-play .picks.wide:has(> :nth-child(5)):not(:has(> :nth-child(6))) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .view-play .picks.wide:has(> :nth-child(5)):not(:has(> :nth-child(6))) > .pick { padding-inline: 14px; }
+}

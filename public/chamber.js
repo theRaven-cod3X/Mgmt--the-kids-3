@@ -151,7 +151,7 @@ function chrome() {
     controls.append(refresh);
     if (data) controls.append(data.me ? button(t('Sign out'),()=>lock(false)) : link('#account','btn',t('Sign in')));
   }
-  mast.replaceChildren(el('div','frame between',link('./'+suffix,'brand',icon('senate'),'PIP THE BOT LLM',el('span','','DAO')),controls));
+  mast.replaceChildren(el('div','frame between',link('./'+suffix,'brand',icon('senate'),'PIP the Bot LLM',el('span','','DAO')),controls));
   translateMenus('.pip-sites');
   nav.hidden = !visit();
   if (!nav.hidden) {
@@ -163,7 +163,7 @@ function chrome() {
     })));
   } else nav.replaceChildren();
   foot.replaceChildren(link('./'+suffix,'',t('Home')),link('community.html'+suffix,'',t('Community')),
-    link(charter,'row',icon('charter'),t('View the charter')),roadmap(),el('span','','RTPP 🙏❤️'));
+    link(charter,'row',icon('charter'),t('View the charter')),roadmap(),el('span','','R.P.T.P 🙏❤️'));
 }
 function roadmap() {
   const a = link(roadmapUrl(slow),'',t('Roadmap'));

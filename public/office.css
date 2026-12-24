@@ -203,3 +203,5 @@ body[data-place] #office .office-signin { width: 100%; max-width: 40rem; margin-
 .review-stars .lit { color: var(--gold); }
 .review-stars svg { display: block; width: 22px; height: 22px; fill: currentColor; }
 @media (forced-colors: active) { .review-stars { color: GrayText; } .review-stars .lit { color: Highlight; } }
+body[data-place] .review-card { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); --pl-btn: var(--pl-press); }
+@media (forced-colors: active) { body[data-place] .review-card { clip-path: none; border: 1px solid CanvasText; } }

@@ -323,7 +323,7 @@ async function showNft(token) {
 const destinationKey = () => location.hash.slice(1);
 const branchToken = () => /^#branch=([0-9a-fA-F]{32})$/.exec(location.hash)?.[1].toLowerCase();
 const confirmAge = el('button', { type: 'button', class: 'btn primary', id: 'nft-adult', 'data-tip': word('adultHint') }, [word('adult')]);
-const back = el('button', { type: 'button', class: 'btn clay', id: 'nft-back', 'data-tip': word('edit') }, [word('edit')]);
+const back = el('button', { type: 'button', class: 'btn', id: 'nft-back', 'data-tip': word('edit') }, [word('edit')]);
 const walletBox = el('div', {}, [confirmAge]);
 const walletSection = el('section', { class: 'card book codes-form', id: 'nft-get', hidden: '', 'aria-labelledby': 'mint-title' }, [
   el('h2', { id: 'mint-title' }, [word('review')]),
@@ -343,7 +343,7 @@ function closeMint() {
 
 // A review is sent only after this visit's own answer to the birth-year question, and closing the form forgets the words.
 const reviewBox = el('div');
-const reviewBack = el('button', { type: 'button', class: 'btn clay', id: 'review-back', 'data-tip': word('edit') }, [word('edit')]);
+const reviewBack = el('button', { type: 'button', class: 'btn', id: 'review-back', 'data-tip': word('edit') }, [word('edit')]);
 const reviewSection = el('section', { class: 'card book codes-form', id: 'review-write', hidden: '', 'aria-labelledby': 'review-title', ...language }, [
   el('h2', { id: 'review-title' }, [word('reviewWrite')]), reviewBox, reviewBack,
 ]);

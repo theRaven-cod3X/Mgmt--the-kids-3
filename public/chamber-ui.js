@@ -65,7 +65,7 @@ export const panel = (...children) => el('section','panel',...children);
 /** @param {number} at */
 export const date = at => new Date(at).toLocaleDateString(language(), {day:'numeric', month:'short',year:'numeric',timeZone:'UTC'});
 /** @param {string} seat */
-export const field = seat => seat === 'founder' ? 'RTPP' : t(SEATS.find(s => s.key === seat)?.name || 'Seat');
+export const field = seat => seat === 'founder' ? 'R.P.T.P' : t(SEATS.find(s => s.key === seat)?.name || 'Seat');
 /** @param {string} name @param {Record<string,string>} values */
 export function choices(name, values) {
   const menu = el('select','menu');

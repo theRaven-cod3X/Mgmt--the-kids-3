@@ -201,3 +201,16 @@ body[data-place] .community-demo .actions .btn { background: var(--pl-well); }
   body[data-place] .codes-head p { text-align: center; margin-inline: auto; }
 }
 body[data-place] #neighbors a { color: var(--pl-word); }
+/* The code maker's own pieces and the community's two steps are square-cut like their cards (Pip's lands, lands.css). */
+body[data-place] #community .quiet-note details, body[data-place] :is(.tag-shelf, .codes-level, .community-tally div, .codes .book-index, .codes pre, .seal, .codes-qr) { border: 0; border-radius: 0; clip-path: var(--pl-steps); box-shadow: none; }
+body[data-place] #community .quiet-note details, body[data-place] :is(.tag-shelf, .codes-level, .community-tally div) { background: var(--pl-press); color: var(--pl-word); }
+body[data-place] .codes-level:has(input:checked) { background: var(--pl-here); color: var(--pl-deep); box-shadow: none; }
+body[data-place] .codes-level:has(input:checked) .codes-level-price { color: var(--pl-deep); }
+body[data-place] #codes .codes-level:has(input:checked) input { accent-color: var(--pl-deep); }
+body[data-place] :is(.codes-form input:not([type="radio"]), .codes-form select) { border-radius: 0; border-color: var(--pl-quiet); background: var(--pl-ground); color: var(--pl-word); }
+body[data-place] #codes .codes-level:has(:focus-visible), body[data-place] :is(#codes .tag-shelf summary, #community .quiet-note summary):focus-visible { outline: 3px solid currentColor; outline-offset: -7px; border-radius: 0; }
+/* Four doors are two and two on a phone, and one row where there is room. */
+#community .community-demo .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#community .community-demo .actions .btn { padding-inline: 1em .8em; }
+@media (min-width: 34rem) and (max-width: 63.9rem) { #community .community-demo .actions { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (forced-colors: active) { body[data-place] #community .quiet-note details, body[data-place] :is(.tag-shelf, .codes-level) { clip-path: none; border: 1px solid CanvasText; } body[data-place] .codes-level:has(input:checked) { border: 3px solid Highlight; } }
