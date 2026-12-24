@@ -9,6 +9,9 @@ async function check(page, width, height) {
   // The stations are for grown-ups, so the visit starts in their view, on a freshly loaded page.
   await page.goto('about:blank');
   await page.goto('https://malign.io/roadmap.html#view-adults');
+  // On a phone or tablet the map is a view of its own.
+  const toMap = async () => { const tab = page.locator('.vn-tabs a[href="#map"]'); if (await tab.isVisible()) await tab.click(); };
+  await toMap();
   const links = page.locator('#map').getByRole('link');
   assert.equal(await links.count(), 12);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no page overflow');
@@ -21,6 +24,7 @@ async function check(page, width, height) {
   for (const { size, centred } of sizes) assert.ok(centred && size >= 44, '44px hit circle centred on its animal');
   for (let n = 0; n < 12; n++) {
     const link = links.nth(n), id = String(n + 1).padStart(2, '0');
+    await toMap();
     assert.match(await link.getAttribute('aria-label'), new RegExp('^Station ' + id + ', .+'));
     const hit = link.locator('circle.hit');
     await hit.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
@@ -41,6 +45,7 @@ async function check(page, width, height) {
     // hashchange runs just after the URL changes.
     await page.waitForFunction(stage => document.querySelector('#stage-' + stage + ' details')?.open, id);
   }
+  await toMap();
   await links.first().focus();
   for (let n = 1; n < 12; n++) {
     await page.keyboard.press('Tab');

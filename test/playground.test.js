@@ -140,7 +140,7 @@ test('the kids’ page is small and plain: few words, big buttons, nothing to bu
   const words = page.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   for (const never of ['wallet', 'crypto', 'coin', 'dukát', 'DAO', 'sign in', 'price', 'pay ', 'gameoflife.digital', 'github']) assert.equal(words.toLowerCase().includes(never.toLowerCase()), false, never);
   // The child’s roadmap is the garden edition. Never link to the adults’ game.
-  const links = [...page.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]);
+  const links = [...page.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]).filter((href) => !href.startsWith('#'));
   assert.deepEqual(links, ['https://malign.io', 'https://malign.me', 'https://malign.tech', 'https://shop.malign.me', 'kids-talk.html', 'pip-books.html', 'community.html', gardenRoad]);
   assert.match(page, /this page sends nothing/);
   assert.match(page, /A world is kept only when your child taps “Keep this world”, and then only in this browser, on this device/);

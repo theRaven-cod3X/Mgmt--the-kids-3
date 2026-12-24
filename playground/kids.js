@@ -251,6 +251,7 @@ seeds.forEach((animal, i) => {
     quick.innerHTML = animalSvg(animal.rows, 'seed-cells');
     quick.append(Object.assign(document.createElement('span'), { className: 'seed-emoji', textContent: animal.emoji }));
     quick.addEventListener('click', () => {
+      $('play').dispatchEvent(new Event('pip-show', { bubbles: true }));
       b.click();
       // Bring the board and Wake it up into view together, above the bottom bar.
       $('play').scrollIntoView({ block: 'end', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -341,6 +342,7 @@ const worldWords = (w, here = false) => [`${w.players.map((k) => byKey(k).emoji)
 const worldFacts = (w) => `Stickers: ${w.stickers.length} of ${ANIMALS.length} · Generations: ${w.lived}`;
 /** @param {World} w @param {string} id */
 function playOn(w, id) {
+  $('board').dispatchEvent(new Event('pip-show', { bubbles: true })); // shell.js opens the garden's view
   if (timer) pause();
   load(w, id);
   says.textContent = `Here is your world again: step ${w.stage + 1}. Play on!`;

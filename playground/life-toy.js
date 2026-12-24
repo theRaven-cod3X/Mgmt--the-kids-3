@@ -161,6 +161,7 @@ export function createBoard({ mount, size, label, speed = 450, onChange = () => 
 export function visitToy(id) {
   const part = document.getElementById(id);
   if (!part) return;
+  part.dispatchEvent(new Event('pip-show', { bubbles: true })); // shell.js opens the view that holds it
   let focus = part;
   if (part instanceof HTMLDetailsElement) {
     part.open = true;

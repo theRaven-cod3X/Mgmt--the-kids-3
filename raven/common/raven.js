@@ -228,7 +228,44 @@ function letterLinks() {
   addEventListener('hashchange', keepChapter);
 }
 
+// The letter one chapter at a time. The opening belongs to the first. Without this script the letter reads as one page.
+function letterChapters() {
+  const row = document.getElementById('chapters');
+  const links = /** @type {HTMLAnchorElement[]} */ (row ? [...row.querySelectorAll('a[href^="#"]')] : []);
+  const chapters = links.map((a) => document.getElementById(a.hash.slice(1))?.closest('section'));
+  if (!row || !links.length || chapters.some((c) => !c)) return;
+  const opening = document.querySelector('.night');
+  const next = document.createElement('a');
+  next.className = 'to-chapters to-next';
+  row.closest('.letter')?.append(next);
+  let shown = -1;
+  const show = () => {
+    const asked = links.findIndex((a) => a.hash === location.hash);
+    const at = asked >= 0 ? asked : Math.max(0, shown);
+    if (at === shown) return false;
+    shown = at;
+    for (const [i, chapter] of chapters.entries()) {
+      chapter?.classList.toggle('away', i !== at);
+      if (i === at) links[i].setAttribute('aria-current', 'true'); else links[i].removeAttribute('aria-current');
+    }
+    opening?.classList.toggle('away', at !== 0);
+    const following = links[at + 1];
+    next.hidden = !following;
+    if (following) { next.href = following.hash; next.textContent = 'Next · ' + (following.lastChild?.textContent || '').trim() + ' →'; }
+    return true;
+  };
+  // The browser could not move to a chapter that was not there yet. Its heading takes the focus, below the row.
+  const arrive = () => {
+    if (!show() || links[shown].hash !== location.hash) return;
+    document.getElementById(location.hash.slice(1))?.focus({ preventScroll: true });
+    row.scrollIntoView({ block: 'start', behavior: 'instant' });
+  };
+  arrive();
+  addEventListener('hashchange', arrive);
+}
+
 itinerary();
 letterLinks();
+letterChapters();
 blinker();
 lullaby();

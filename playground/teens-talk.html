@@ -31,32 +31,45 @@
   </header>
   <div class="pl-land" aria-hidden="true"></div>
   <p class="soft">One room for each field, as the grown-ups have. Pip asks, and the other side answers back. Talk it over with friends, family or your class.</p>
-  <section class="pip-questions" aria-labelledby="ask-pip">
+  <nav class="vn-tabs" aria-label="On this page">
+    <a href="#ask"><span aria-hidden="true">👻</span><b>Ask Pip</b></a>
+    <a href="#room-maths"><span aria-hidden="true">➗</span><b>Maths</b></a>
+    <a href="#room-science-and-space"><span aria-hidden="true">🔭</span><b>Science and space</b></a>
+    <a href="#room-computers-and-ai"><span aria-hidden="true">🤖</span><b>Computers and AI</b></a>
+    <a href="#room-climate"><span aria-hidden="true">🌍</span><b>Climate</b></a>
+    <a href="#room-art-and-design"><span aria-hidden="true">🎨</span><b>Art and design</b></a>
+    <a href="#room-music"><span aria-hidden="true">🎵</span><b>Music</b></a>
+    <a href="#room-stories"><span aria-hidden="true">📖</span><b>Stories</b></a>
+    <a href="#room-games-and-sport"><span aria-hidden="true">🏅</span><b>Games and sport</b></a>
+    <a href="#room-history"><span aria-hidden="true">📜</span><b>History</b></a>
+    <a href="#room-fairness-and-voting"><span aria-hidden="true">🗳️</span><b>Fairness and voting</b></a>
+  </nav>
+  <section class="pip-questions" data-screen="ask" aria-labelledby="ask-pip">
     <h2 id="ask-pip">Ask Pip</h2>
     <p>These answers are here on this page. Nothing you choose is sent.</p>
     <details><summary>What’s your name?</summary><p>I’m Pip the Bot, an AI from Mars. I’ve just landed on Earth!</p></details>
     <details><summary>How does a cell come to life?</summary><p>In the Game of Life a square lives on with two or three neighbours, and a new one is born with exactly three. From that come gliders, flowers and whole worlds.</p></details>
   </section>
-  <ul class="talk-rooms">
-    <li class="talk-room"><h2><span aria-hidden="true">➗</span> Maths</h2>
+  <ul class="talk-rooms" data-screen="room-maths room-science-and-space room-computers-and-ai room-climate room-art-and-design room-music room-stories room-games-and-sport room-history room-fairness-and-voting">
+    <li class="talk-room" data-screen="room-maths"><h2><span aria-hidden="true">➗</span> Maths</h2>
       <p class="says">Which shape in the workshop surprised you most? Can you explain to a friend why it moves the way it does?</p><details class="talk-other"><summary>Try the other side</summary><p>Some people say maths is boring. Try to explain a glider without a single number.</p></details></li>
-    <li class="talk-room"><h2><span aria-hidden="true">🔭</span> Science and space</h2>
+    <li class="talk-room" data-screen="room-science-and-space"><h2><span aria-hidden="true">🔭</span> Science and space</h2>
       <p class="says">The three rules only look at neighbours, like the laws of nature. What does a world of squares get right about the real one?</p><details class="talk-other"><summary>Try the other side</summary><p>And where does it get the real world wrong?</p></details></li>
-    <li class="talk-room"><h2><span aria-hidden="true">🤖</span> Computers and AI</h2>
+    <li class="talk-room" data-screen="room-computers-and-ai"><h2><span aria-hidden="true">🤖</span> Computers and AI</h2>
       <p class="says">If a computer played against you, what should it be allowed to know before you choose?</p><details class="talk-other"><summary>Try the other side</summary><p>Would a game be better or worse with no computer players at all?</p></details></li>
-    <li class="talk-room"><h2><span aria-hidden="true">🌍</span> Climate</h2>
+    <li class="talk-room" data-screen="room-climate"><h2><span aria-hidden="true">🌍</span> Climate</h2>
       <p class="says">How could a game help people care about the planet, without telling them what to think?</p><details class="talk-other"><summary>Try the other side</summary><p>Games use electricity too. Should a game show how much?</p></details></li>
-    <li class="talk-room"><h2><span aria-hidden="true">🎨</span> Art and design</h2>
+    <li class="talk-room" data-screen="room-art-and-design"><h2><span aria-hidden="true">🎨</span> Art and design</h2>
       <p class="says">Every world is a moving picture. Which one would you hang on your wall?</p><details class="talk-other"><summary>Try the other side</summary><p>Is it art if the rules drew it and not you?</p></details></li>
-    <li class="talk-room"><h2><span aria-hidden="true">🎵</span> Music</h2>
+    <li class="talk-room" data-screen="room-music"><h2><span aria-hidden="true">🎵</span> Music</h2>
       <p class="says">What would your world sound like if every living square were a note?</p><details class="talk-other"><summary>Try the other side</summary><p>Can music made by rules ever feel as human as music made by people?</p></details></li>
-    <li class="talk-room"><h2><span aria-hidden="true">📖</span> Stories</h2>
+    <li class="talk-room" data-screen="room-stories"><h2><span aria-hidden="true">📖</span> Stories</h2>
       <p class="says">Tell a world as a story in three sentences: how it starts, what happens, how it ends.</p><details class="talk-other"><summary>Try the other side</summary><p>A story needs someone who wants something. Do squares want anything?</p></details></li>
-    <li class="talk-room"><h2><span aria-hidden="true">🏅</span> Games and sport</h2>
+    <li class="talk-room" data-screen="room-games-and-sport"><h2><span aria-hidden="true">🏅</span> Games and sport</h2>
       <p class="says">What makes a win feel earned: being fast, or being right?</p><details class="talk-other"><summary>Try the other side</summary><p>Would you still play a game that has no timer and no streak?</p></details></li>
-    <li class="talk-room"><h2><span aria-hidden="true">📜</span> History</h2>
+    <li class="talk-room" data-screen="room-history"><h2><span aria-hidden="true">📜</span> History</h2>
       <p class="says">The Game of Life was made in 1970. What would people back then have thought of it?</p><details class="talk-other"><summary>Try the other side</summary><p>Whose story about it has nobody told yet?</p></details></li>
-    <li class="talk-room"><h2><span aria-hidden="true">🗳️</span> Fairness and voting</h2>
+    <li class="talk-room" data-screen="room-fairness-and-voting"><h2><span aria-hidden="true">🗳️</span> Fairness and voting</h2>
       <p class="says">In a fair group, does everyone get one vote? What else makes a decision fair?</p><details class="talk-other"><summary>Try the other side</summary><p>A majority can still be unfair to a few. How would you protect them?</p></details></li>
   </ul>
   <p class="talk-next"><a class="btn" href="https://malign.tech">🔧 Pip’s workshop</a> <a class="btn" href="community.html">To the workshop community</a></p>

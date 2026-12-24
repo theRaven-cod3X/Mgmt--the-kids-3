@@ -6,7 +6,6 @@
 import { stagesOn, STATUS_MEANS, VERSIONS, nowOn, NEXT_ACTIONS, BLOCKERS, DECISIONS, NO_DECISIONS, CALENDAR, FOUNDING_TERM, WIKI, labelled, progress, dateWords, daysBetween, closesCycle } from './roadmap.js';
 import { openHelp, mountHelp, saucer, waysList } from './pip-help.js';
 import { seasonLine, today } from './season.js';
-import { viewFor } from './navigation.js';
 import { nextQuestion } from './next-animal.js';
 import { zodiacCard } from './zodiac-game.js';
 
@@ -113,22 +112,6 @@ $('bubble').textContent = `I flew from Mars to Earth. Our map is at station ${at
 $('help').addEventListener('click', () => openHelp('everyone'));
 // Keep the corner shortcut off the station links, even before the map's own Help button scrolls into view.
 mountHelp({ audience: 'everyone', hideWhileSeen: /** @type {HTMLElement} */ (map.closest('.j-mapside') ?? $('ask')) });
-
-// ---------- the shortcuts ----------
-// An adult view, carried in the address, puts the grown-ups' shortcuts first. The page itself keeps its order.
-const contents = /** @type {HTMLElement} */ (document.querySelector('.j-contents'));
-const shortcuts = [...contents.children];
-const forKids = shortcuts.filter((a) => /^#(kids-title|zodiac|next-title)$/.test(a.getAttribute('href') || ''));
-function orderShortcuts() {
-  const view = viewFor('', '/roadmap.html', location.hash);
-  // Following a shortcut changes the address too. That is not a change of view, so the order stays.
-  if (!view && location.hash) return;
-  const grown = view === 'adults';
-  const order = grown ? [...shortcuts.filter((a) => !forKids.includes(a)), ...forKids] : shortcuts;
-  if (order.some((a, i) => a !== contents.children[i])) contents.append(...order);
-}
-addEventListener('hashchange', orderShortcuts);
-orderShortcuts();
 
 // ---------- the season ----------
 $('season').textContent = seasonLine();
@@ -270,6 +253,7 @@ const openFromHash = () => {
   const link = marks.get(id);
   const card = document.querySelector(`#stage-${id} details`);
   if (!link || !(card instanceof HTMLDetailsElement)) return;
+  (place === 'stage' ? card.parentElement : link)?.dispatchEvent(new Event('pip-show', { bubbles: true })); // shell.js opens the view that holds it
   if (place === 'stage') {
     card.open = true;
     card.querySelector('summary')?.focus({ preventScroll: true });

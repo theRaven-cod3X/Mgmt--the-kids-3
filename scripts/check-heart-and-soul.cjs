@@ -83,22 +83,23 @@ async function run() {
 
     // The tune and the round never sound together, and a silent audio device gives the button back.
     const loud = await open({ viewport: { width: 1280, height: 800 } });
+    const view = name => loud.locator(`.vn-tabs a[href="#${name}"]`).click(); // the player and the round are two views of the page
     await loud.goto(music + '#signal');
-    await loud.locator('#play').click();
+    await view('listen'); await loud.locator('#play').click();
     await loud.locator('#play.busy').waitFor();
-    await loud.locator('#tap-start').click();
+    await view('signal'); await loud.locator('#tap-start').click();
     assert.equal(await loud.locator('#play.busy').count(), 0);
-    await loud.locator('#play').click();
-    assert.equal(await loud.locator('#tap-start').innerText(), 'Start');
-    await loud.locator('#play').click();
+    await view('listen'); await loud.locator('#play').click();
+    assert.equal(await loud.locator('#tap-start').textContent(), 'Start');
+    await view('listen'); await loud.locator('#play').click();
     await loud.evaluate(() => {
       globalThis.AudioContext = class { state = 'suspended'; resume() { return new Promise(() => {}); } close() { this.state = 'closed'; } };
     });
-    await loud.locator('#play').click();
-    await loud.locator('#tap-sound').click();
+    await view('listen'); await loud.locator('#play').click();
+    await view('signal'); await loud.locator('#tap-sound').click();
     await loud.getByText('Sound is unavailable. The round works without it.').waitFor();
     assert.equal(await loud.locator('#tap-sound').getAttribute('aria-pressed'), 'false');
-    await loud.locator('#play').click();
+    await view('listen'); await loud.locator('#play').click();
     await loud.getByText('Sound is unavailable. Try Play again.').first().waitFor();
     assert.equal(await loud.locator('#play.busy').count(), 0);
     assert.deepEqual(errors, []);

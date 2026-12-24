@@ -958,20 +958,16 @@ body.rv.rv[data-page="community"] .top { display: block; }
 body.rv.rv[data-page="community"] .top #pip { display: none; }
 body.rv.rv[data-place] :is(.toy-guide, .goal, .pip-topic) { border: 0; border-radius: 0; clip-path: var(--pl-steps); }
 
-/* The workshop on a wide screen: the twelve stations keep the whole row, with the chosen puzzle beside them, so
-   picking a station and reading it need no scroll. */
+/* The workshop's lesson on a wide screen keeps a line that is easy to read. */
 @media (min-width: 64rem) {
-  .teens .play-pair > [aria-labelledby="stations-title"] { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; align-items: start; }
-  .teens .play-pair > [aria-labelledby="stations-title"] > * { grid-column: 1; }
-  .teens .play-pair > [aria-labelledby="stations-title"] > .goal { grid-column: 2; grid-row: 1 / span 6; position: sticky; top: calc(var(--vn-top, 0px) + 14px); margin-top: 0; }
-  .teens .play-pair > section:has(> #workshop-guide) { grid-column: 1 / -1; }
   .teens #workshop-guide > :not(summary) { max-width: 70ch; }
 }
 
-/* The shared world comes first and fills the screen (shared-world.css). The page's own title and board follow it. */
-.play-page:has(> #shared-world) { display: flex; flex-direction: column; }
-.play-page > :is(#shared-world, #shared-world + .pip-games) { order: -1; }
-.play-page.practice-closed > :is(.own-board, .play-pair) { display: none; }
+/* In the first view the shared world fills the screen (shared-world.css), with the row of views right under it. The
+   page's title follows. */
+.play-page:has(> [data-screen="play-world"]:not(.vn-away)) { display: flex; flex-direction: column; }
+.play-page > [data-screen="play-world"] { order: -2; }
+.play-page:has(> [data-screen="play-world"]:not(.vn-away)) > .vn-tabs { order: -1; }
 @media (max-width: 639px) and (orientation: portrait) { body.rv.rv[data-place]:is([data-page="garden"], [data-page="workshop"]) { --pl-sq: 1.9px; } }
 
 /* Square corners for what was still rounded beside them: the cards of the community page, the animal seeds, the twelve
@@ -1024,7 +1020,7 @@ body.rv.rv .book-sheet .book-shut:focus-visible { outline: 3px solid currentColo
   body.rv.rv[data-page="workshop"] .toy-stop { padding-inline: 8px; }
   body.rv.rv[data-page="workshop"] .toy-stop:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
-@media (min-width: 900px) { body.rv.rv[data-place] .toy-guide .lead { margin-inline: 0; text-align: start; } }
+@media (min-width: 900px) { body.rv.rv[data-place]:has(.pl-land) .toy-guide .lead { margin-inline: 0; text-align: start; } }
 
 /* A tablet, or a phone on its side: the own board and its buttons stand in the middle, and three doors fill one row. */
 @media (min-width: 640px) and (max-width: 1023px) {
@@ -1048,3 +1044,8 @@ body.rv.rv[data-page="bookshop"] .library-head .quiet-link { margin-top: 14px; }
 @media (min-width: 640px) { body.rv.rv:is([data-page="garden"], [data-page="workshop"], [data-page="ideas"]) .play-intro .vn-note { margin-top: 14px; } }
 /* The smallest phones: "Wake it up" keeps to one line, as tall as the button beside it. */
 @media (max-width: 359px) { body.rv.rv:not(.vn-larger)[data-page="garden"] .toy-desk .controls .btn { padding-inline: 8px; gap: 6px; font-size: 1rem; } }
+
+/* The own board's two short ways down, and the kept worlds in a view of their own. */
+body.rv.rv:is([data-page="garden"], [data-page="workshop"]) .toy-stops:not([hidden], .vn-away) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-inline: 0; padding-inline: 0; overflow: visible; }
+.kept-worlds { max-width: 760px; margin-inline: auto; }
+.no-play .vn-tabs a[href="#pip-play"] { display: none; }
