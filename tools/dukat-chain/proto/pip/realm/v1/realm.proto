@@ -1,0 +1,138 @@
+syntax = "proto3";
+package pip.realm.v1;
+
+import "amino/amino.proto";
+import "cosmos/msg/v1/msg.proto";
+import "gogoproto/gogo.proto";
+
+option go_package = "github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm";
+
+// The big world, and the lands and animals people bring home from it as NFTs (docs/REALM.md).
+service Msg {
+  option (cosmos.msg.v1.service) = true;
+  // Trip hands in one walk through the world. Every validator plays it again, and what it brought home becomes NFTs.
+  rpc Trip(MsgTrip) returns (MsgTripResponse);
+  rpc GiveLand(MsgGiveLand) returns (MsgGiveLandResponse);
+  rpc GiveAnimal(MsgGiveAnimal) returns (MsgGiveAnimalResponse);
+}
+
+message MsgTrip {
+  option (cosmos.msg.v1.signer) = "player";
+  option (amino.name) = "pip/Trip";
+  string player = 1;
+  // The player's own count, from 1. Each trip is handed in once.
+  uint64 number = 2;
+  // The land the trip began on: one with a gate, or one of the player's own.
+  uint32 start = 3;
+  // The player's animal that came along. 0 is none, and otherwise its ID and one.
+  uint32 friend = 4;
+  // What the player did, tick by tick (Log in realm/trip.go).
+  bytes log = 5;
+}
+
+message MsgTripResponse {
+  repeated uint32 lands = 1;
+  repeated uint32 animals = 2;
+  // How many finds somebody else had brought home first.
+  uint32 late = 3;
+}
+
+message MsgGiveLand {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "pip/GiveLand";
+  string owner = 1;
+  uint32 number = 2;
+  string to = 3;
+}
+
+message MsgGiveLandResponse {}
+
+message MsgGiveAnimal {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "pip/GiveAnimal";
+  string owner = 1;
+  uint32 id = 2;
+  string to = 3;
+}
+
+message MsgGiveAnimalResponse {}
+
+service Query {
+  rpc Realm(QueryRealmRequest) returns (QueryRealmResponse);
+  // Lands and Animals list the NFTs by their numbers, some at a time.
+  rpc Lands(QueryLandsRequest) returns (QueryLandsResponse);
+  rpc Animals(QueryAnimalsRequest) returns (QueryAnimalsResponse);
+  rpc Player(QueryPlayerRequest) returns (QueryPlayerResponse);
+}
+
+message QueryRealmRequest {}
+
+message QueryRealmResponse {
+  GenesisState realm = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryLandsRequest {
+  // The first number to show.
+  uint32 from = 1;
+}
+
+message QueryLandsResponse {
+  repeated LandNFT lands = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryAnimalsRequest {
+  uint32 from = 1;
+}
+
+message QueryAnimalsResponse {
+  repeated AnimalNFT animals = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryPlayerRequest {
+  string address = 1;
+}
+
+message QueryPlayerResponse {
+  Player player = 1 [(gogoproto.nullable) = false];
+}
+
+// LandNFT is 256 by 256 squares of the world that somebody freed.
+message LandNFT {
+  // Its row times 64 and its column.
+  uint32 number = 1;
+  string owner = 2;
+  string freed_by = 3;
+  int64 height = 4;
+  // The square of the camp, counted in the whole world.
+  uint32 x = 5;
+  uint32 y = 6;
+  // How many trips have begun at the camp.
+  uint64 trips = 7;
+}
+
+// AnimalNFT is an animal that somebody won over.
+message AnimalNFT {
+  // The number of its land times 256, and its place among the land's habitats.
+  uint32 id = 1;
+  uint32 species = 2;
+  string owner = 3;
+  string found_by = 4;
+  int64 height = 5;
+  // Its story: the trips it has come along on, the enemies beaten on them, and how many lands away from the start.
+  uint64 trips = 6;
+  uint64 beaten = 7;
+  uint32 farthest = 8;
+}
+
+message Player {
+  uint64 trips = 1;
+  // Lands freed, also those given away since.
+  uint32 freed = 2;
+}
+
+message GenesisState {
+  // The whole world follows from these words.
+  string seed = 1;
+  // Micro-dukáty for each new NFT. Half is burned, and half goes to Pip's purse.
+  string mint_fee = 2;
+}
