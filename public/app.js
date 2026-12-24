@@ -5,7 +5,8 @@ import { pageTurns } from './page-turn.js';
 import { journey } from './journey.js';
 import { languagePicker, languageMark } from './language-picker.js';
 import { followLanguage } from './flags.js';
-import { PIECES, sharedWorld } from './shared-world.js';
+import { sharedWorld } from './shared-world.js';
+import { patternsOf } from './world-rules.js';
 import { carryPiece, pieceArt, pieceSquares, stepsBack, toolRow } from './board-tools.js';
 import { checkGame } from './fair-play.js';
 import { N, step, place, population, createWorld, createPreview, mosaic, newGameId, placeContinued, sizes, generationLimit, replayCap, MAX_LEVEL, colorOf, fromDigits, endState, shrinkLevels } from './life.js';
@@ -1157,7 +1158,7 @@ function runTour(route, { brief = false, intro = false } = {}) {
     games: [guide('.scene-card[data-game="stars"]', t('Pip’s games'), 'scene.play'), guide('.scene-card[data-game="life"]', t('The Game of Life'), 'start.practice')],
     friends: [guide('.hero-row', t('Unsung Heroes'), 'hero.row'), guide('.playpad', t('Show them again'), 'hero.pad')],
     who: [step('.picks', t('Who is playing?'), t('Pick your player, or make a new one. Several people can share one device.'))],
-    play: game.screen === 'shared' ? [step('.sw-board', t('One shared world'), t('You draw, then Pip draws. Then you say whether life survives.')), step('.sw-shapes', t('Units'), t('Tap a unit, then the board. You can also drag it.')), step('.sw-menu-key', t('Game menu'), t('How this game works') + ' · ' + t('Practice') + ' · ' + t('Other ways to play'))]
+    play: game.screen === 'shared' ? [step('.sw-board', t('One shared world'), t('Pick who you play, then draw with patterns or by hand. Every round has a set number of squares.')), step('.sw-shapes', t('Units'), t('Tap a unit, then the board. You can also drag it.')), step('.sw-menu-key', t('Game menu'), t('How this game works') + ' · ' + t('Practice') + ' · ' + t('Other ways to play'))]
       : game.screen === 'opponent' ? [step('.picks', t('Who do you play against?'), t('Pip draws on your board too, with no more squares than you, and makes his own prophecy.'))]
       : game.screen === 'predict' ? [step('.forecast-choices', t('Your prophecy'), t('Choose a prediction, then press Play.')), guide('.btn.arrow.prev', t('Previous level'), 'bar.prev'), guide('.quit', t('End game'), 'bar.end')]
         : game.screen === 'result' && game.run && !game.run.done ? [step('.playpad', t('Pause'), t('Stop the world for a moment, and let it run again.')), guide('.btn.arrow.next', t('Skip to the end'), 'bar.skip'), guide('.quit', t('End game'), 'bar.end')]
@@ -4112,7 +4113,7 @@ function pickBoard() {
 
 // ---------- the one shared world ----------
 // The same game as in Pip's garden and workshop (shared-world.js), with this player's colour. Where they are in it is
-// held for this visit only; the finished match is kept with their games like any match against Pip.
+// held for this visit only.
 /** @type {{ player: string, state: import('./shared-world.js').SharedState } | null} */
 let sharedPlace = null;
 function playShared() {
@@ -4122,14 +4123,6 @@ function playShared() {
     view: 'adults', larger: slow, t, calm, announce, you: SHARED_COLORS[teamOf(me) || 'blue'], color: colorOf(teamOf(me)),
     state: sharedPlace?.player === me.id ? sharedPlace.state : null,
     onState: (state) => { sharedPlace = { player: me.id, state }; },
-    onMatch: ({ small, big, foe, guess, run, start, won }) => {
-      if (store.current() !== me) return;
-      // Kept through the same steps as a match on the drawing board, which then starts empty again.
-      Object.assign(game, { small: small.slice(), big: big.slice(), foe: { ...foe, start, won }, guess, run, level: 0, parent: null, versus: null });
-      keepGame();
-      Object.assign(game, { run: null, last: null, guess: null });
-      freshWorld();
-    },
     menu: () => [
       el('nav', { class: 'sw-links', 'aria-label': t('Game menu') }, [
         button(t('Other ways to play'), () => screen('opponent')), link(t('How to play'), '#learn'), link(t('Practice'), '#practice'),
@@ -4342,7 +4335,7 @@ function drawingTools(cells, size, board) {
   row.movable(size > 16); row.pick('pencil');
   /** @param {readonly string[]} rows @param {number} at */
   const drop = (rows, at) => { steps.remember(); for (const i of pieceSquares(rows, at, size)) cells[i] = 1; game.hint[game.screen] = null; render(); };
-  const tray = el('div', { class: 'piece-tray', role: 'group', 'aria-label': t('Hold and drag to draw. Drag a piece onto the board, or tap it.') }, PIECES.map(({ name, rows }) => {
+  const tray = el('div', { class: 'piece-tray', role: 'group', 'aria-label': t('Hold and drag to draw. Drag a piece onto the board, or tap it.') }, patternsOf(2).map(({ name, rows }) => {
     const b = el('button', { class: 'btn', type: 'button', 'data-focus': 'piece-' + name, onclick: () => {
       // A tap finds free squares near the middle.
       const middle = (size >> 1) * size + (size >> 1);
@@ -4595,7 +4588,7 @@ function matchNow() {
 /** @param {Player} p */
 const pipMatches = (p) => { const all = p.games.filter((g) => g.foe); return { wins: all.filter((g) => g.foe?.won === true).length, games: all.length }; };
 // The world at its start: the player's two drawings in their colour, and for a continued world, the earlier world as it ended.
-const startBoard = () => (game.foe?.start ? game.foe.start : game.foe ? placeMatch(game.small, game.big, game.foe, colorOf(teamOf(store.current()))) : game.parent ? placeContinued(fromDigits(game.parent.end), game.small, game.big, game.level, colorOf(teamOf(store.current())))
+const startBoard = () => (game.foe ? placeMatch(game.small, game.big, game.foe, colorOf(teamOf(store.current()))) : game.parent ? placeContinued(fromDigits(game.parent.end), game.small, game.big, game.level, colorOf(teamOf(store.current())))
   : place(game.small, game.big, colorOf(teamOf(store.current()))));
 const pace = () => (1000 / (SPEED << game.level)) * slowFactor(); // bigger worlds run faster, so watching them takes about as long
 // Continue someone's world: it becomes a quarter of a board twice as wide, with twice the generations to live.
@@ -4663,17 +4656,17 @@ function finish() {
 /** Puts the finished game with the player's games on this device: its record, its facts and its stickers. */
 function keepGame() {
   const me = /** @type {Player} */ (store.current()), run = /** @type {World} */ (game.run); // a world finishes only for a player
-  const small = game.small.join(''), big = game.big.join(''), started = game.foe?.start; // a round of the shared world has a rule of its own
+  const small = game.small.join(''), big = game.big.join('');
   const levels = mosaic(run);
   // Big worlds are kept on the device shrunk to 32 x 32, so the device's storage does not fill up.
   /** @type {GameRecord} */
-  const record = { id: newGameId(), small, big, guess: /** @type {Guess} */ (game.guess), right: started ? !!game.foe?.won : (game.guess === 'lives') === run.alive, generations: run.gen, levels: run.size > N ? shrinkLevels(levels, run.size) : levels,
+  const record = { id: newGameId(), small, big, guess: /** @type {Guess} */ (game.guess), right: (game.guess === 'lives') === run.alive, generations: run.gen, levels: run.size > N ? shrinkLevels(levels, run.size) : levels,
     at: new Date().toISOString(), shared: false, deleteToken: null, level: game.level, size: run.size, parent: game.parent ? game.parent.id : null, ...(game.parent ? { parentPublic: game.parent.isPublic } : {}), team: teamOf(me) };
   if (game.versus) record.versus = true; // against a human: kept on the device, never sent
   const match = game.foe ? matchNow() : null;
   if (game.foe && match) { // against Pip: kept on the device too, with his side of the board
     record.versus = true;
-    record.foe = { small: game.foe.small.join(''), big: game.foe.big.join(''), guess: /** @type {Guess} */ (game.foe.guess), mark: game.foe.mark, won: started ? !!game.foe.won : match.won, ...(started ? { start: started.join('') } : {}) };
+    record.foe = { small: game.foe.small.join(''), big: game.foe.big.join(''), guess: /** @type {Guess} */ (game.foe.guess), mark: game.foe.mark, won: match.won };
   }
   const reply = { record, pip: null }; // The disclosure and pending request belong to this round only.
   // The world's facts, measured on this device: shown with the result and stored on the server only after Share.
