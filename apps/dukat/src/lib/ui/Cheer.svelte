@@ -1,14 +1,18 @@
 <script lang="ts">
-	// Tells about quests that were done. It never takes the keyboard away, and it waits while something is being signed.
+	// Tells about quests that were done. It never takes the keyboard away, and it waits while something is being signed or the film for a return runs.
 	import { app } from '#lib/app.svelte.ts';
 	import { play } from '#lib/play.svelte.ts';
 	import { LEVELS } from '#lib/quests.ts';
-	import { plural } from '#lib/words.ts';
+	import { SPECIES } from '#lib/fossils.ts';
+	import { count, plural } from '#lib/words.ts';
 	import Creature from './Creature.svelte';
 	import Pixels from './Pixels.svelte';
+	import Shape from './Shape.svelte';
 
-	const now = $derived(app.signing ? null : (play.cheers[0] ?? null));
+	const now = $derived(app.signing || play.away ? null : (play.cheers[0] ?? null));
 	const id = $derived(now?.id);
+	const fossil = $derived(SPECIES.find((s) => s.id === now?.fossil));
+	const at = $derived(now?.chapters ? '/node?view=cockpit' : fossil ? '/museum' : '/quests');
 	/** With others waiting, each one is shorter. */
 	const stay = $derived(play.cheers.length > 1 ? 2600 : now?.level === undefined ? 5500 : 8500);
 	const away = () => void play.cheers.shift();
@@ -64,15 +68,17 @@
 		{#if play.kept.party}<canvas class="burst" {@attach burst} aria-hidden="true"></canvas>{/if}
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div class={['cheer', now.level !== undefined && 'big']} onpointerenter={() => (held = true)} onpointerleave={() => (held = false)}>
-			<div class="face">{#if now.level !== undefined}<Creature level={LEVELS[now.level]} size={72} />{:else}<Pixels icon="star" size={34} />{/if}</div>
+			<div class="face">{#if now.level !== undefined}<Creature level={LEVELS[now.level]} size={72} />{:else if fossil}<Shape rows={fossil.rows} size={46} />{:else if now.chapters}<Pixels icon="tower" size={36} />{:else}<Pixels icon="star" size={34} />{/if}</div>
 			<div role="status">
 				{#if now.level !== undefined}<h3>You are a {LEVELS[now.level].name} now</h3><p>Level {now.level + 1}. {LEVELS[now.level].says}</p>{/if}
+				{#if now.chapters}<h3>{now.chapters[now.chapters.length - 1].name}</h3><p>{now.chapters.length > 1 ? `The keeper’s log begins with ${now.chapters.length} pages, for what you did before.` : 'A new page in the keeper’s log.'}</p>{/if}
+				{#if fossil}<h3>{fossil.name}</h3><p>A new kind of fossil, from a block you made.{fossil.one >= 20 ? ` Only one block in ${count(fossil.one)} has one.` : ''}</p>{/if}
 				{#if now.stars}<p><b>{now.stars.name}</b>: {plural(now.stars.n, 'new star', 'new stars')}</p>{/if}
 				{#if now.quests.length > 3}<p><b>{plural(now.quests.length, 'quest', 'quests')} done already</b>, for what you did before.</p>
 				{:else}{#each now.quests as q (q.id)}<p>Quest done: <b>{q.name}</b></p>{/each}{/if}
-				<p class="xp">+{now.xp} XP</p>
+				{#if now.xp}<p class="xp">+{now.xp} XP</p>{/if}
 			</div>
-			<div class="acts"><a href="/quests" onclick={away}>See it</a><button onclick={away}>Close</button></div>
+			<div class="acts"><a href={at} onclick={away}>See it</a><button onclick={away}>Close</button></div>
 		</div>
 	{/key}
 {/if}

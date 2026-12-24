@@ -30,6 +30,8 @@ export type Facts = {
 	/** Validators that sign on this chain, this one among them. */
 	company: number;
 	hearts: number;
+	/** Kinds of fossils found in own blocks (fossils.ts). */
+	kinds: number;
 	/** Stars from the puzzles, all together. */
 	stars: number;
 	allStars: number;
@@ -122,6 +124,7 @@ export const CHAPTERS: Chapter[] = [
 			{ id: 'hearts', name: 'Five hearts', how: 'Have all five hearts of your validator at once.', xp: 25, at: '/node?view=cockpit', far: (f) => [f.hearts, 5] },
 			{ id: 'thousand', name: 'A thousand blocks', how: 'Sign on a chain that has 1,000 blocks.', xp: 20, at: '/node', far: (f) => [f.signs ? f.height : 0, 1000] },
 			{ id: 'clean', name: 'Never away', how: 'Miss nothing in a whole window of blocks.', xp: 50, at: '/node', far: yes((f) => f.clean) },
+			{ id: 'fossil', name: 'Stone by stone', how: 'Find five kinds of fossils in the blocks you make.', xp: 20, at: '/museum', far: (f) => [f.kinds, 5] },
 			{ id: 'company', name: 'Not alone', how: 'Sign together with a second validator.', xp: 50, at: '/network', far: (f) => [f.signs ? f.company : 0, 2] },
 			{ id: 'four', name: 'One may sleep', how: 'Be one of four validators. Then the chain goes on without one.', xp: 80, at: '/network', far: (f) => [f.signs ? f.company : 0, 4] }
 		]

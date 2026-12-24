@@ -1,9 +1,12 @@
 // What the player has done. It is kept on this computer, for whoever uses it, and is sent nowhere.
-import { nodeBackups, nodeBlocks, wallet } from './api.ts';
+import { nodeBackups, nodeBlocks, nodeMade, wallet } from './api.ts';
 import { app } from './app.svelte.ts';
+import { coins, GONE, gone, news as since, type News, type Visit } from './away.ts';
 import { WIDER } from './board.ts';
+import { dig, SPECIES } from './fossils.ts';
 import { PUZZLES, today } from './puzzles.ts';
 import { CHAPTERS, hearts, levelOf, LEVELS, news, offered, QUESTS, STAR_XP, xpOf, type Facts, type Quest } from './quests.ts';
+import { STORY, type Chapter } from './story.ts';
 import type { Backup, Block, Game } from './types.ts';
 import { nothing } from './words.ts';
 
@@ -22,17 +25,36 @@ type Kept = {
 	/** The newest block whose maker was counted, on which chain. */
 	seen: { chain: string; height: number };
 	party: boolean;
+	/** Pip speaks. */
+	guide: boolean;
+	/** The looks follow the seasons. */
+	seasons: boolean;
+	/** The fossils found so far: how many of each kind, and the first block that had one. */
+	fossils: Record<string, { n: number; height: number; chain: string; hash: string; at: number }>;
+	/** The newest block that was dug through, on which chain, and how many there were. */
+	dug: { chain: string; height: number; n: number };
+	/** Chapters of the keeper's story that are open, and since when. */
+	story: Record<string, number>;
+	/** The last look before the app was closed. */
+	visit: Visit | null;
 };
-export type Cheer = { id: number; quests: Quest[]; stars?: { name: string; n: number }; xp: number; level?: number };
+/** What the app tells somebody who was away. */
+export type Away = { gone: string; news: News[] };
+export type Cheer = { id: number; quests: Quest[]; stars?: { name: string; n: number }; xp: number; level?: number; chapters?: Chapter[]; fossil?: string };
 
 class Play {
-	kept = $state<Kept>({ done: {}, counts: {}, stars: {}, duel: { day: '', best: 0, won: false }, seen: { chain: '', height: 0 }, party: true });
+	kept = $state<Kept>({ done: {}, counts: {}, stars: {}, duel: { day: '', best: 0, won: false }, seen: { chain: '', height: 0 }, party: true, guide: true, seasons: true, fossils: {}, dug: { chain: '', height: 0, n: 0 }, story: {}, visit: null });
 	/** What waits to be told, oldest first. */
 	cheers = $state<Cheer[]>([]);
 	blocks = $state.raw<Block[]>([]);
 	backups = $state.raw<Backup[] | null>(null);
 	game = $state.raw<Game | null>(null);
+	/** The newest block of one's own, for the eye. */
+	stone = $state.raw<{ height: number; hash: string } | null>(null);
+	away = $state.raw<Away | null>(null);
 	#next = 0;
+	#digging = false;
+	#greeted = false;
 	#asking = false;
 
 	constructor() {
@@ -92,6 +114,7 @@ class Play {
 			clean: Boolean(node && node.power > 0 && here && here.window > 0 && here.missed === 0 && node.height > here.window),
 			company: network?.seats.filter((s) => s.power > 0).length ?? 0,
 			hearts: this.hearts.filter((h) => h.full).length,
+			kinds: Object.keys(this.kept.fossils).length,
 			stars: this.stars,
 			allStars: PUZZLES.length * 3,
 			counts: { ...this.kept.counts, backup: this.backups?.length ? 1 : (this.kept.counts.backup ?? 0) }
@@ -109,6 +132,9 @@ class Play {
 		const before = gain.before ?? this.level;
 		const found = news(this.kept.done, this.facts);
 		for (const q of found) this.kept.done[q.id] = Date.now();
+		const pages = STORY.filter((c) => !(c.id in this.kept.story) && c.is(this.facts));
+		for (const c of pages) this.kept.story[c.id] = Date.now();
+		if (pages.length) this.cheers.push({ id: this.#next++, quests: [], xp: 0, chapters: pages });
 		this.#keep();
 		if (!found.length && !gain.stars) return;
 		const xp = found.reduce((n, q) => n + q.xp, 0) + (gain.stars?.n ?? 0) * STAR_XP;
@@ -135,8 +161,9 @@ class Play {
 	/** Today's duel, as far as it was played. */
 	duel = $derived(this.kept.duel.day === today() ? this.kept.duel : null);
 
-	party(on: boolean) {
-		this.kept.party = on;
+	/** Turns something on or off. */
+	set(what: 'party' | 'guide' | 'seasons', on: boolean) {
+		this.kept[what] = on;
 		this.#keep();
 	}
 
@@ -176,6 +203,87 @@ class Play {
 		} finally {
 			this.#asking = false;
 		}
+	}
+
+	/** Grows the fingerprint of every block this computer made since the last time, a few at a time so the window stays quick. */
+	async digUp() {
+		const node = app.node;
+		if (!node?.answers || !node.chainId || !node.height || this.#digging) return;
+		this.#digging = true;
+		try {
+			const chain = node.chainId;
+			if (this.kept.dug.chain !== chain) this.kept.dug = { chain, height: 0, n: this.kept.dug.n };
+			const before = this.kept.dug.height;
+			const made = await nodeMade(before);
+			if (made.blocks.length) this.stone = made.blocks[made.blocks.length - 1];
+			const known = Object.keys(this.kept.fossils).length;
+			const fresh: string[] = [];
+			const began = Date.now();
+			for (const b of made.blocks) {
+				for (const [id, n] of Object.entries(dig(b.hash)?.finds ?? {})) {
+					const old = this.kept.fossils[id];
+					if (!old) fresh.push(id);
+					this.kept.fossils[id] = old ? { ...old, n: old.n + n } : { n, height: b.height, chain, hash: b.hash, at: Date.now() };
+				}
+				this.kept.dug.n++;
+				this.kept.dug.height = b.height;
+				// Many blocks take a while, and who comes back should not wait for all of them.
+				if (Date.now() - began > 2000) this.#greet(made.blocks.length, made.more, fresh);
+				await new Promise((go) => setTimeout(go, 8));
+			}
+			this.kept.dug.height = made.to;
+			this.#keep();
+			this.#greet(made.blocks.length, made.more, fresh);
+			// The first ones come all at once, and a cheer for each would be too much.
+			if (known) for (const id of fresh) this.cheers.push({ id: this.#next++, quests: [], xp: 0, fossil: id });
+			if (fresh.length) this.look();
+		} catch {
+			// the next block asks again
+		} finally {
+			this.#digging = false;
+		}
+	}
+
+	/** This moment, to be held against the next visit. */
+	#visit(): Visit | null {
+		const { look, node, network, me } = app;
+		if (!look || !node?.answers || !me || !this.game) return null;
+		const f = this.facts;
+		return {
+			at: Date.now() / 1000,
+			chain: look.chainId,
+			height: look.height,
+			address: me.address,
+			balance: coins(look.balance),
+			staked: coins(look.staked),
+			members: look.members,
+			worlds: f.worlds,
+			side: f.side,
+			carried: f.carried,
+			signers: network?.seats.filter((s) => s.power > 0).length ?? 0,
+			proposals: look.proposals.map((p) => p.id)
+		};
+	}
+	/** Told once, when the app opens and somebody was away for a while. */
+	#greet(made: number, more: boolean, fresh: string[]) {
+		if (this.#greeted) return;
+		const now = this.#visit();
+		if (!now) return;
+		this.#greeted = true;
+		const was = this.kept.visit;
+		if (was && now.at - was.at >= GONE) {
+			const { here } = app;
+			const names = fresh.map((id) => SPECIES.find((s) => s.id === id)?.name.toLowerCase() ?? id);
+			const news = since(was, now, { made, more, signs: this.facts.signs, missed: here?.missed ?? 0, finds: names });
+			if (news.length) this.away = { gone: gone(now.at - was.at), news };
+		}
+		this.remember();
+	}
+	remember() {
+		const now = this.#greeted && this.#visit();
+		if (!now) return;
+		this.kept.visit = now;
+		this.#keep();
 	}
 }
 

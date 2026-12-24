@@ -23,28 +23,39 @@ The first and the last need WebKitGTK 4.1, which Ubuntu 24.04 and newer desktops
 | Assembly | Propose, support, vote, hand a decision on, carry it out, ask a jury to stop one |
 | Juries | Bring a case, draw the jury, answer, close, appeal |
 | Worlds | Three views. **Your worlds**: play Pip, watch a world's whole life or walk it one generation at a time, see a heat map of who held which square, ask for a bigger board, and see [what the world carries and earns](PAYMENTS-IN-WORLDS.md), collect it, or let the world grow by itself. **Looking for a board**: search for somebody else's world. **Payments**: how many the chain has carried, Pip's purse and the fees. You can also give a world away, make a land from it, or bring one from the game |
-| Quests | Your level, what to try next, and everything you have done ([below](#quests-xp-and-levels)) |
+| Quests | Your level, what to try next, and everything you have done ([below](#quests-xp-and-levels)). Next to it the **Museum**: your worlds as moving pictures, the fossils from your blocks, and your first times |
 | Game of Life | The main game of the website: six boards, each twice as wide, and in every round you play with Pip, against the world or against Beep. Beside it a free board: draw, run, go step by step, stamp known patterns, see where life was, save and open `.rle` files. Seven puzzles with up to three stars each, and a duel with Pip that is new every day. Nothing of it goes to the chain |
 | World maker | Grow a land from a seed or from one of your worlds, and save it for a Godot game ([LANDS.md](LANDS.md)). It needs no chain |
 | Big world | Opens [Deucalion’s world](REALM.md) in your own browser, where Keplr plays it. Needs a chain that has this world. The page answers on this computer only and ends with the app |
-| My validator | Three views. **Cockpit** shows the blocks as they come, who made and signed them, and five hearts for what a validator needs. **Details** has the numbers, the backups and the log. **How it works** explains a block step by step, lets you send validators to sleep, and ends in a short exam. Here you also begin a chain or join one, start, stop, back up, put a backup back, read the log, return after an absence, change the signing key, begin again with a new version, put a chain away |
+| My validator | Three views. **Cockpit** shows the lighthouse, the blocks as they come, who made and signed them, and five hearts for what a validator needs. **Details** has the numbers, the backups and the log. **How it works** explains a block step by step, lets you send validators to sleep, and ends in a short exam. Here you also begin a chain or join one, start, stop, back up, put a backup back, read the log, return after an absence, change the signing key, begin again with a new version, put a chain away |
 | Network | See every validator and how well it works, try what happens when one sleeps, open your computer to your network, let another computer in |
 
 Every transaction is shown in words, with its fee and its chain, before you sign it. Ctrl and a digit open one of the first nine rooms, in the order of the list, and Ctrl+0 opens the quests.
 
 ## Quests, XP and levels
 
-43 quests go through everything the app can do. Each level is a creature of the Game of Life, from the block to the galaxy, and it lives by the rule wherever it is shown. Beside the list of rooms it moves one generation with every block.
+44 quests go through everything the app can do. Each level is a creature of the Game of Life, from the block to the galaxy, and it lives by the rule wherever it is shown. Beside the list of rooms it moves one generation with every block.
 
 - A quest is done when the thing really happened: the app looks at the chain, at the node and at the board. What you did before counts too.
 - XP is not a coin. It is worth nothing, is kept on this computer (in the window's own storage), and is sent nowhere.
 - No quest pays for an amount of coins or for a way to vote, and none asks for a button that could cost a stake or a chain. A test checks the last two.
 - Nothing is lost by staying away. There are no streaks, and the seven duels can be on any seven days.
-- The flying squares can be switched off at the end of the quests. They never fly for somebody who asked their system for less motion.
+- Pip, the seasons and the flying squares can be switched off at the end of the quests. Nothing flies, falls or moves by itself for somebody who asked their system for less motion.
 
 Five quests need a chain whose worlds carry payments. On an older chain the app says so and does not suggest them.
 
 The rules are in `src/lib/quests.ts`, `src/lib/puzzles.ts` and `src/lib/exam.ts`, and `npm test` checks them, for example that every puzzle can be solved with three stars.
+
+## Pip, the lighthouse and the fossils
+
+- **Pip** sits in the corner. He says once what a room is for, and names first what needs a hand, such as a missing backup or a validator that sleeps. Press him to hear more, or *Be quiet* to send him away. He never says how to vote.
+- **The keeper's log** tells the life of a validator as a story about a lighthouse, in nine chapters. A chapter opens when the thing in it really happened. The lamp burns while your validator signs.
+- **While you were away** is a short film after three hours or more: blocks, coins, worlds, members and proposals that changed since the last visit. It invents nothing, and it stays away when nothing changed.
+- **Fossils.** The fingerprint of a block has 256 bits, which make a board of 16 × 16. The app lets each block that your own validator made grow for up to 400 generations and counts what is left: 16 known shapes. The same block gives the same fossils on every computer. How rare each is was measured on 20,000 fingerprints, from the block (nearly every one) to the pulsar (one in about 1,050). They are pictures on this computer, never a coin or an NFT.
+- **The seasons** fall behind the rooms by the date of this computer: snow, blossoms, leaves, and a party on Pip's birthday, 1 January.
+- **Music.** *Play its tune* beside a world's film turns the board into notes: a column is a moment, a high square a high note, and each side has its own voice. It is off until you press it.
+
+The code is in `src/lib/guide.ts`, `story.ts`, `away.ts`, `fossils.ts`, `season.ts` and `music.ts`.
 
 ## A chain that already runs
 

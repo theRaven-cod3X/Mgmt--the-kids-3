@@ -94,6 +94,22 @@ pub struct Block {
     /// This computer's key proposed it.
     ours: bool,
 }
+/// The blocks this computer's key made, by their fingerprints.
+#[derive(Debug, Default, PartialEq, Serialize)]
+pub struct Made {
+    /// The newest block that was looked at.
+    to: i64,
+    /// There were more blocks than one look goes through, so the oldest were left out.
+    more: bool,
+    blocks: Vec<Print>,
+}
+#[derive(Debug, PartialEq, Serialize)]
+pub struct Print {
+    height: i64,
+    hash: String,
+}
+/// How far back one look for one's own blocks goes.
+const LOOK_BACK: i64 = 1000;
 /// How many blocks the window asks for at once. The node gives no more than 20 in one answer.
 const BLOCKS: i64 = 20;
 
@@ -233,6 +249,25 @@ impl Node {
             all.extend(block(height, &heads, &commit, &me));
         }
         Ok(all)
+    }
+
+    pub async fn made(&self, after: i64) -> Result<Made, String> {
+        let silent = "the node does not answer";
+        let about = rpc("status").await.ok_or(silent)?;
+        let me = about["validator_info"]["address"].as_str().unwrap_or_default().to_string();
+        let sync = &about["sync_info"];
+        let to = number(&sync["latest_block_height"]);
+        let first = after.max(number(&sync["earliest_block_height"]) - 1).max(0) + 1;
+        let from = first.max(to - LOOK_BACK + 1);
+        let mut made = Made { to, more: from > first, blocks: vec![] };
+        let mut at = from;
+        while at <= to {
+            let end = (at + BLOCKS - 1).min(to);
+            let heads = rpc(format!("blockchain?minHeight={at}&maxHeight={end}")).await.ok_or(silent)?;
+            made.blocks.extend(prints(&heads, &me));
+            at = end + 1;
+        }
+        Ok(made)
     }
 
     pub async fn addresses(&self) -> Result<Vec<String>, String> {
@@ -379,6 +414,19 @@ fn chain_id(genesis: &Path) -> Option<String> {
 }
 
 /// Puts one block together from the list of heads and from its own signatures.
+/// The fingerprints of the blocks that this key made, oldest first.
+fn prints(heads: &Value, me: &str) -> Vec<Print> {
+    let mut all: Vec<Print> = heads["block_metas"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|b| !me.is_empty() && b["header"]["proposer_address"].as_str() == Some(me))
+        .filter_map(|b| Some(Print { height: number(&b["header"]["height"]), hash: b["block_id"]["hash"].as_str()?.into() }))
+        .collect();
+    all.sort_by_key(|p| p.height);
+    all
+}
+
 fn block(height: i64, heads: &Value, commit: &Value, me: &str) -> Option<Block> {
     let head = heads["block_metas"].as_array()?.iter().find(|b| number(&b["header"]["height"]) == height)?;
     // Flag 2 is a signature for this block. 1 is an absent validator, and 3 one that voted for no block.
@@ -483,6 +531,18 @@ mod tests {
     fn only_private_addresses_are_offered() {
         let listed = "1: lo    inet 127.0.0.1/8 scope host lo\n2: wlp1s0    inet 192.168.1.20/24 brd 192.168.1.255 scope global\n3: eth0    inet 203.0.113.7/24 scope global\n4: tailscale0    inet 100.101.2.3/32 scope global\n";
         assert_eq!(private_addresses(listed), ["192.168.1.20", "100.101.2.3"]);
+    }
+
+    #[test]
+    fn only_own_blocks_leave_a_fingerprint() {
+        let heads = serde_json::json!({ "block_metas": [
+            { "block_id": { "hash": "BB" }, "header": { "height": "9", "proposer_address": "A" } },
+            { "block_id": { "hash": "AA" }, "header": { "height": "8", "proposer_address": "B" } },
+            { "block_id": { "hash": "CC" }, "header": { "height": "7", "proposer_address": "A" } }
+        ] });
+        assert_eq!(prints(&heads, "A").iter().map(|p| (p.height, p.hash.as_str())).collect::<Vec<_>>(), [(7, "CC"), (9, "BB")]);
+        assert!(prints(&heads, "").is_empty());
+        assert!(prints(&Value::Null, "A").is_empty());
     }
 
     #[test]

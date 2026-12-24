@@ -1,10 +1,13 @@
 <script lang="ts">
 	import { play } from '#lib/play.svelte.ts';
 	import { CHAPTERS, isDone, LEVELS, offered, QUESTS, STAR_XP } from '#lib/quests.ts';
+	import { seasonOf } from '#lib/season.ts';
 	import { count, plural } from '#lib/words.ts';
+	import { goto } from '$app/navigation';
 	import Creature from '#lib/ui/Creature.svelte';
 	import Next from '#lib/ui/Next.svelte';
 	import Pixels from '#lib/ui/Pixels.svelte';
+	import Views from '#lib/ui/Views.svelte';
 
 	const f = $derived(play.facts);
 	const done = $derived(QUESTS.filter((q) => q.id in play.kept.done).length);
@@ -13,6 +16,8 @@
 </script>
 
 <div class="head"><h1>Quests</h1><p>You get XP for things you really did in this app or on the chain. XP is not a coin: it is worth nothing, and it stays on this computer.</p></div>
+
+<div style="margin-bottom:16px"><Views label="View" all={[{ is: 'quests', name: 'Quests' }, { is: 'museum', name: 'Museum' }]} now="quests" pick={(v) => void goto('/' + v)} /></div>
 
 <div class="block player">
 	<div class="tank"><Creature {level} size={132} /></div>
@@ -63,5 +68,10 @@
 {/each}
 
 <section>
-	<label class="tick"><input type="checkbox" checked={play.kept.party} onchange={(e) => play.party(e.currentTarget.checked)} /><span>Let squares fly when a quest is done</span></label>
+	<h2>The mood of the app</h2>
+	<div class="mood">
+	<label class="tick"><input type="checkbox" checked={play.kept.guide} onchange={(e) => play.set('guide', e.currentTarget.checked)} /><span>Pip helps from the corner</span></label>
+	<label class="tick"><input type="checkbox" checked={play.kept.seasons} onchange={(e) => play.set('seasons', e.currentTarget.checked)} /><span>The seasons are here too. Now it is {seasonOf(new Date()).name === 'Pip’s birthday' ? 'Pip’s birthday' : seasonOf(new Date()).name.toLowerCase().replace('christmas', 'Christmas')}</span></label>
+	<label class="tick"><input type="checkbox" checked={play.kept.party} onchange={(e) => play.set('party', e.currentTarget.checked)} /><span>Squares fly when a quest is done</span></label>
+	</div>
 </section>

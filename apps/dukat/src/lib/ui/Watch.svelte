@@ -3,6 +3,7 @@
 	import { onMount } from 'svelte';
 	import { wallet, whyNot } from '#lib/api.ts';
 	import { colourOf, paint, replay, SOLVERS, stagesOf, Walk, WIDER, type Place } from '#lib/board.ts';
+	import { Tune } from '#lib/music.ts';
 	import { PIP_CELL } from '#lib/rules.ts';
 	import type { Film } from '#lib/types.ts';
 	import { count, square } from '#lib/words.ts';
@@ -107,6 +108,21 @@
 		at = moments.findIndex((x) => x.stage === to.stage && x.generation === t);
 		off = to;
 	}
+	// ---------- its tune ----------
+	let tune = $state.raw<Tune | null>(null);
+	let mute = $state('');
+	function sing() {
+		if (tune) {
+			tune.end();
+			tune = null;
+			return;
+		}
+		try {
+			tune = new Tune(() => ({ cells, n: walk.stages[place.stage].side }));
+		} catch {
+			mute = 'This computer gives the app no sound.';
+		}
+	}
 	// Who asked for less motion sees the end, and can start it.
 	onMount(() => {
 		if (still()) show(moments.length - 1);
@@ -114,6 +130,7 @@
 		return () => {
 			closed = true;
 			pause();
+			tune?.end();
 		};
 	});
 </script>
@@ -144,5 +161,7 @@
 		<p class="quiet small">{m.lived ? 'Life went on.' : 'It died out.'} A right prophecy is worth 10 points, and the squares left share 10 more. Up to 5 go to {mine ? 'you' : 'the player'} for how much of {mine ? 'your' : 'their'} own life survived. Points are not coins.</p>
 	{/if}
 	{#if world.grown?.length}<p class="quiet small">On a bigger board the chain keeps which squares live, not whose they are. Their colours follow the game’s own rule: a new square takes the colour of most of its parents.</p>{/if}
-	<div class="acts two"><button type="button" class="raised" onclick={toggle}>{playing ? 'Pause' : atEnd ? 'Watch again' : 'Play'}</button><button class="go" onclick={onclose}>Done</button></div>
+	{#if tune}<p class="quiet small">From left to right, every column is a moment. A square high up is a high note, and every side has its own voice.</p>{/if}
+	{#if mute}<p class="wrong" role="alert">{mute}</p>{/if}
+	<div class="acts three"><button type="button" class="raised" aria-pressed={Boolean(tune)} onclick={sing}>{tune ? 'Stop the tune' : 'Play its tune'}</button><button type="button" class="raised" onclick={toggle}>{playing ? 'Pause' : atEnd ? 'Watch again' : 'Play'}</button><button class="go" onclick={onclose}>Done</button></div>
 </Dialog>
