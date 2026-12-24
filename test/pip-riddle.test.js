@@ -66,17 +66,28 @@ test('the older the reader, the more books, and the pages about death only where
   assert.deepEqual(at(65), ['heart', ...at(18)]);
 });
 
+/** The books for 18 and over are here too only where ADULT_BOOKS_SOURCE names the private folder with their words. */
+const { AGE_BOOKS, OPEN_BOOKS, PRIVATE } = await import('../tools/library/age-books/books.mjs');
+
+test('no word of a book for 18 and over is in this public repository', () => {
+  assert.deepEqual(OPEN_BOOKS.map((b) => b.key), ['dreams', 'weather', 'map', 'still']);
+  assert.equal(OPEN_BOOKS.some((b) => isAdultBookFile(b.file)), false);
+  if (!PRIVATE) assert.equal(AGE_BOOKS.length, 4);
+  else for (const book of AGE_BOOKS.slice(4)) assert.ok(isAdultBookFile(book.file), book.file);
+});
+
 test('every age book has an edition in each of the 32 languages, with nothing left in English', async () => {
   const { booksIn, codes, sentences } = await import('../tools/library/age-books/languages.mjs');
   assert.equal(codes().length, 31);
-  const all = [...sentences().keys()];
+  const open = new Set(OPEN_BOOKS.map((b) => b.key).concat('frame'));
+  const all = [...sentences()].filter(([, book]) => open.has(book)).map(([text]) => text);
   for (const code of ['en', ...codes()]) {
     const { books } = booksIn(code);
-    assert.equal(books.length, 6);
+    assert.equal(books.length, AGE_BOOKS.length);
     for (const book of books) assert.ok((isAdultBookFile(book.file) || page.includes(`href="books/${book.file}"`)) && page.includes(`<small>${book.title}</small>`), book.file);
     if (code === 'en') continue;
     const { words, numbers } = JSON.parse(readFileSync(new URL(`../tools/library/age-books/words/${code}.json`, import.meta.url), 'utf8'));
-    assert.deepEqual(Object.keys(words).sort(), [...all].sort(), code + ' says what the English books say, no more and no less');
+    assert.deepEqual(Object.keys(words).sort(), [...all].sort(), code + ' says what the open English books say, no more and no less');
     for (const [english, said] of Object.entries(words)) {
       for (const mark of ['{help}', '{child}', '{danger}', '**', 'findahelpline.com']) assert.equal(said.split(mark).length, english.split(mark).length, `${code}: ${english}`);
       assert.doesNotMatch(said, /[—<>]/, `${code}: ${english}`);
@@ -88,10 +99,9 @@ test('every age book has an edition in each of the 32 languages, with nothing le
 
 test('the cat and dog editions meow and woof, but help stays readable', async () => {
   const { booksIn, forPeople } = await import('../tools/library/age-books/languages.mjs');
-  const { AGE_BOOKS } = await import('../tools/library/age-books/books.mjs');
   for (const [code, sound] of [['cat', 'meow'], ['dog', 'woof']]) {
     const { books } = booksIn(code);
-    assert.equal(books.length, 6);
+    assert.equal(books.length, AGE_BOOKS.length);
     books.forEach((book, b) => {
       assert.ok((isAdultBookFile(book.file) || page.includes(`href="books/${book.file}" data-tip="Download the ${code.toUpperCase()} book (PDF, ${book.pages.length + 1} pages)"`)) && page.includes(`<small>${book.title}</small>`), book.file);
       book.pages.forEach((p, i) => {
@@ -105,7 +115,6 @@ test('the cat and dog editions meow and woof, but help stays readable', async ()
 });
 
 test('the age books take one road, and the two for young children say nothing about death', async () => {
-  const { AGE_BOOKS } = await import('../tools/library/age-books/books.mjs');
   const words = (book, pages = book.pages) => pages.map(({ art, scene, ...said }) => JSON.stringify(said).replace(/<svg.*?<\/svg>/g, '')).join('\n');
   for (const book of AGE_BOOKS) {
     assert.ok(isAdultBookFile(book.file) || page.includes(`href="books/${book.file}" data-tip="Download the EN book (PDF, ${book.pages.length + 1} pages)"`), book.file);
@@ -119,8 +128,8 @@ test('the age books take one road, and the two for young children say nothing ab
     // The first page is for the grown-up, and says where that question is answered.
     assert.doesNotMatch(words(book, book.pages.slice(1)), /\b(die[sd]?|dead|death|dying|funeral)\b/i, book.key);
   }
-  for (const key of ['map', 'still', 'grown']) assert.match(words(AGE_BOOKS.find((b) => b.key === key)), /116 111.*112/s, key);
-  assert.match(words(AGE_BOOKS.find((b) => b.key === 'heart')), /116 123.*112/s);
+  for (const key of ['map', 'still']) assert.match(words(AGE_BOOKS.find((b) => b.key === key)), /116 111.*112/s, key);
+  for (const book of AGE_BOOKS.filter((b) => isAdultBookFile(b.file))) assert.match(words(book), /116 1(11|23).*112/s, book.key);
 });
 
 test('the counted pictures show what the answers say', () => {

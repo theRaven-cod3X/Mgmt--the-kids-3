@@ -2,13 +2,14 @@
 //   node tools/library/age-books/build.mjs /path/outside/git [--only dreams] [--lang sk,cs or all] [--fonts /path/to/node_modules]
 // English uses the fonts of this repository. The other languages use free fonts (SIL Open Font License) from npm: `npm install`
 // the packages that fonts.mjs names, in a folder outside the repository, and give its node_modules with --fonts.
+// The books for readers of 18 and over are made only where ADULT_BOOKS_SOURCE names the private folder with their words (see books.mjs).
 // The PDFs never go into the repository. After the owner approves them, their fingerprints go into ../published.json.
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { extname, join, normalize } from 'node:path';
 import { FONTS, stylesOf } from './fonts.mjs';
-import { AGE_BOOKS } from './books.mjs';
+import { AGE_BOOKS, PRIVATE } from './books.mjs';
 import { booksIn, codes, PETS } from './languages.mjs';
 
 const here = (/** @type {string} */ file) => new URL(file, import.meta.url);
@@ -47,7 +48,7 @@ export function html(book, say = (text) => text, lang = 'en') {
       <main><div class="words">${body}</div>${side ? `<div class="side">${side}</div>` : ''}</main><footer><span>${words(book.title)}</span>${p.part ? `<i class="road">${book.parts.map((_, n) => `<u class="${n + 1 === p.part ? 'here' : ''}"></u>`).join('')}</i>` : ''}<span>${count(i + 2)}</span></footer></section>`;
   };
   return `<!doctype html><html lang="${style.lang}"${style.dir}><meta charset="utf-8"><title>${book.title}</title>${style.links}<style>${lang === 'en' ? OWN : ''}${CSS}${style.css}</style><body class="${book.size}${style.name}">
-    <section class="cover night beside"><main><div class="words"><em class="badge">${book.badge}</em><h1>${words(book.title)}</h1><p>${words(book.sub)}</p><p class="free">${words(say('Free for everyone.'))}</p></div><div class="side">${book.cover}</div></main></section>
+    <section class="cover night beside"><main><div class="words"><em class="badge">${book.badge}</em><h1>${words(book.title)}</h1><p>${words(book.sub)}</p><p class="free">${words(book.free ?? say('Free for everyone.'))}</p></div><div class="side">${book.cover}</div></main></section>
     ${book.pages.map(page).join('')}</body></html>`;
 }
 
@@ -121,6 +122,7 @@ if (process.argv[1]?.endsWith('build.mjs')) {
   const only = option('--only'), lang = option('--lang') || 'en', fonts = option('--fonts');
   const langs = lang === 'all' ? ['en', ...codes(), ...Object.keys(PETS)] : lang.split(',');
   if (!fonts && langs.some((code) => code !== 'en' && !(code in PETS))) throw new Error(`Give --fonts with the node_modules that holds ${FONTS.join(' ')}`);
+  if (!PRIVATE) console.error('Without ADULT_BOOKS_SOURCE: only the open books are made, not those for 18 and over.');
   mkdirSync(out, { recursive: true });
   const { chromium } = createRequire(import.meta.url)('playwright');
   const browser = await chromium.launch();
