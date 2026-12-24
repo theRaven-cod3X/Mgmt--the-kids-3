@@ -195,6 +195,13 @@ func TestJuryIntents(t *testing.T) {
 	require.JSONEq(t, `{"set_verdict":{"world":"ab","kind":"Myth","value":"Icarus","verdict":"contested"}}`, string(raw))
 	require.Equal(t, "Write down as contested: Myth, Icarus, of the world ab", inWords(raw))
 	require.Equal(t, "Give juries 9 seats and 5 days, with 60% needed to agree", inWords(json.RawMessage(`{"set_jury_rules":{"rules":{"seats":9,"days":5,"share":"0.6"}}}`)))
+	next := proposal{Action: "upgrade", Who: "second", Text: strings.Repeat("ab", 32)}
+	does, err := next.actions()
+	require.NoError(t, err)
+	raw, err = json.Marshal(does[0])
+	require.NoError(t, err)
+	require.JSONEq(t, `{"upgrade":{"name":"second","program":"`+strings.Repeat("ab", 32)+`"}}`, string(raw))
+	require.Contains(t, inWords(raw), "Go on with version second of the chain's program, SHA-256 abab")
 	require.Equal(t, "Let juries judge these kinds of facts: Myth, Colour", inWords(json.RawMessage(`{"set_fact_kinds":{"kinds":["Myth","Colour"]}}`)))
 }
 

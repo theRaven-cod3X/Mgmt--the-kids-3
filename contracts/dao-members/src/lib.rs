@@ -17,7 +17,7 @@
 //!   most, and only the Founder in the founding term may start it.
 
 use cosmwasm_std::{
-    to_json_binary, Addr, Binary, Deps, DepsMut, Env, MessageInfo, Order, Response, StdError, StdResult,
+    to_json_binary, Addr, Binary, Deps, DepsMut, Empty, Env, MessageInfo, Order, Response, StdError, StdResult,
     Storage,
 };
 use cw_storage_plus::{Bound, Item, Map};
@@ -351,6 +351,11 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             Ok(Response::new().add_attribute("action", "unpause"))
         }
     }
+}
+
+#[cfg_attr(not(feature = "library"), cosmwasm_std::entry_point)]
+pub fn migrate(deps: DepsMut, _env: Env, _msg: Empty) -> StdResult<Response> {
+    dao_common::migrate(deps.storage, CONTRACT, env!("CARGO_PKG_VERSION"))
 }
 
 #[cfg_attr(not(feature = "library"), cosmwasm_std::entry_point)]

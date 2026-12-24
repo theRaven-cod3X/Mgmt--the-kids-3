@@ -100,6 +100,17 @@ pub mod home {
         string_field(2, &amount.to_string(), &mut v);
         stargate("/pip.dukat.v1.MsgStakeTreasury", v)
     }
+    /// The Cosmos SDK's own message. The plan's note is the program's checksum.
+    pub fn upgrade(authority: &str, name: &str, height: u64, program: &str) -> CosmosMsg {
+        let mut plan = vec![];
+        string_field(1, name, &mut plan);
+        uint_field(3, height, &mut plan);
+        string_field(4, program, &mut plan);
+        let mut v = vec![];
+        string_field(1, authority, &mut v);
+        bytes_field(2, &plan, &mut v);
+        stargate("/cosmos.upgrade.v1beta1.MsgSoftwareUpgrade", v)
+    }
 }
 
 /// The coin's name, symbol and units, as wallets show them (cosmos.bank.v1beta1.Metadata).

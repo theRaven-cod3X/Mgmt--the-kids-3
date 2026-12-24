@@ -17,7 +17,7 @@
 //! - **One office.** Nobody who runs a validator sits down here, and the chain licenses no senator.
 
 use cosmwasm_std::{
-    to_json_binary, Addr, Binary, Deps, DepsMut, Env, MessageInfo, Order, Response, StdError, StdResult, Storage, WasmMsg,
+    to_json_binary, Addr, Binary, Deps, DepsMut, Empty, Env, MessageInfo, Order, Response, StdError, StdResult, Storage, WasmMsg,
 };
 use cw_storage_plus::{Bound, Item, Map};
 use dao_common::life::*;
@@ -887,6 +887,11 @@ fn view(deps: Deps, cfg: &Config, id: u32, now: u64) -> StdResult<ElectionRespon
         opened: [a.1, b.1],
         lots,
     })
+}
+
+#[cfg_attr(not(feature = "library"), cosmwasm_std::entry_point)]
+pub fn migrate(deps: DepsMut, _env: Env, _msg: Empty) -> StdResult<Response> {
+    dao_common::migrate(deps.storage, CONTRACT, env!("CARGO_PKG_VERSION"))
 }
 
 #[cfg_attr(not(feature = "library"), cosmwasm_std::entry_point)]
