@@ -101,7 +101,7 @@ func carry(t *testing.T, key *secp256k1.PrivKey, intent answers) (found answers,
 func openWallet(t *testing.T, v *node, settings ...string) {
 	t.Helper()
 	wallet := filepath.Join(t.TempDir(), "dukat-wallet")
-	build := exec.Command("go", "build", "-o", wallet, "../cmd/dukat-wallet")
+	build := exec.Command("go", append(append([]string{"build"}, quickly...), "-o", wallet, "../cmd/dukat-wallet")...)
 	build.Env = append(build.Environ(), "CGO_ENABLED=0")
 	out, err := build.CombinedOutput()
 	require.NoError(t, err, string(out))

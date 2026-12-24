@@ -67,6 +67,8 @@ type intent struct {
 	Formation uint32         `json:"formation,omitempty"` // drill: how they stand, from 0
 	Animal    uint32         `json:"animal,omitempty"`    // give_animal: its ID
 	trip      *realm.MsgTrip // trip: written by this program, never by the page
+	Ship      uint32         `json:"ship,omitempty"` // give_ship: its number
+	sail      *realm.MsgSail // sail: written by this program too
 }
 
 type proposal struct {

@@ -42,6 +42,9 @@ Answers are JSON. An error has status 400 and `{"error": "why, in plain words"}`
 | `POST /api/realm/begin` `{address, start, friend, attack}` | Begins a trip and forgets the last one. `start` is the number of a temple's land or of an own land. `friend` is an own animal's ID **plus one**, or 0. `attack` is the number of a rival's land **plus one**, or 0 for a peaceful trip |
 | `POST /api/realm/do` `{address, act, times, added}` | The trip after 1 to 10 ticks of one act |
 | `GET /api/realm/puzzle?address=` | The puzzle of the animal that is close enough |
+| `GET /api/ships?address=` | The harbour: `planets`, what a ship costs, and with an address the player's `ships` and `voyage`, or `null` |
+| `POST /api/ships/sail` `{address, ship, to}` | Begins a voyage of an own ship to the planet `to`, and forgets the last one |
+| `POST /api/ships/steer` `{address, way, times}` | The voyage after 1 to 10 ticks: `way` 0 waits, 1 to 8 steer as in a trip |
 
 **Planets.** `GET /api/realm`, `/map` and `/land` take `planet=`, a number from `/api/planets`, and `begin` takes `planet` in its body. So do the intents `harvest`, `build`, `drill`, `give_land` and `give_animal`. Without it they mean 0, Deucalion's world. Ask `/api/realm` or `/api/planets` before a planet's map. A wallet has one trip under way at a time, whatever the planet, so `do` and `puzzle` need no number.
 
@@ -87,6 +90,12 @@ An act that is not possible gives status 200, the unchanged trip, and `why`. `sa
 
 A trip lives in the memory of `dukat-wallet` until it is handed in or another one begins. After a reload it is in `trip` again.
 
+### A voyage
+
+A trip on a planet begins only when `reached` in `GET /api/realm` is true. Otherwise `begin` answers with an error, and the client sends the player to the harbour, `sail.html#to=` and the planet's number.
+
+A voyage has the `ship`, its `name`, `from` and `to`, the sea's size as `wide` and `length`, `x` and `y` with the other coast at the top, `planks` of `most`, `tick` of `maxTicks`, the `wind` (the way it blows to, 1 to 8), `takes` (the ticks a square takes, by the way), `arrived` and `over`. `storms` is one bit for each square, row by row, the lowest bit of a byte first. `said` holds `wind`, `storm` (new ones ahead), `hit`, `broken`, `late` and `arrived`. Its time passes as a trip's does, one tick every 150 milliseconds.
+
 ## Signing with Keplr
 
 A web client uses the file the page uses, `/sign.js`. It draws nothing.
@@ -108,6 +117,9 @@ const { result, fee } = await sign(me, { do: 'trip' }, () => showWaiting());
 | `drill` | `land`, `hoplites` more, `formation` from 0 | Changes the defence. `result.hoplites` |
 | `give_land` | `land`, `to` | Gives the land's NFT away |
 | `give_animal` | `animal`, `to` | Gives the animal's NFT away |
+| `launch` | `planet`, `name` | Builds a ship from the goods there |
+| `sail` | | Hands in the voyage that has arrived. `result.first` when the player can walk there from now on |
+| `give_ship` | `ship`, `to` | Gives the ship's NFT away |
 
 `dukat-wallet` writes the transaction and a sentence for it, and Keplr shows both before anybody signs. A client never writes one itself.
 

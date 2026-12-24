@@ -121,3 +121,23 @@ export async function begin(look) {
   setInterval(() => { if (!page.busy && !document.hidden) page.look(); }, 5000);
   if (localStorage.getItem(KEEP) && window.keplr) connect().catch(() => {});
 }
+
+// ---------- steering, on foot and at sea ----------
+
+export const WAYS = { '0,-1': 1, '1,-1': 2, '1,0': 3, '1,1': 4, '0,1': 5, '-1,1': 6, '-1,0': 7, '-1,-1': 8 };
+export const NAMED = { ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1], ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0] };
+export const typing = (e) => e.target.closest?.('input,select,textarea,dialog,summary,a') || e.ctrlKey || e.metaKey || e.altKey;
+
+/** Fills a pad with eight arrows. "hold" gets the direction while a finger is down, and then null. "tap" gets the way of one press from the keyboard. */
+export function arrows(pad, hold, tap) {
+  for (const [y, row] of ['↖↑↗', '← →', '↙↓↘'].entries()) for (const [x, arrow] of [...row].entries()) {
+    const to = [x - 1, y - 1];
+    if (arrow === ' ') { pad.append(el('span')); continue; }
+    const b = el('button', { type: 'button', textContent: arrow, value: WAYS[to] });
+    b.setAttribute('aria-label', [['up', '', 'down'][y], ['left', '', 'right'][x]].filter(Boolean).join(' and '));
+    b.addEventListener('pointerdown', (e) => { hold(to); b.setPointerCapture(e.pointerId); });
+    for (const end of ['pointerup', 'pointercancel']) b.addEventListener(end, () => hold(null));
+    b.addEventListener('click', (e) => { if (e.detail === 0) tap(WAYS[to]); });
+    pad.append(b);
+  }
+}

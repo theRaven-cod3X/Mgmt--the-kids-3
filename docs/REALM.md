@@ -43,9 +43,23 @@ About one number in 1,200 is an answer. An ordinary computer finds one in second
 
 What is alive on the board, and lasts, are the first land's habitats. The chain keeps the board as it was when the owner asked. If the game grows on to 512 × 512 before that, its middle 256 × 256 squares count. A game opens one planet, once, and lives on as before.
 
-Every planet is a world of its own, with its own lands, animals, stores and trips. Its sea begins to rise on the day it opens. Everyone can play on every planet. Nobody can sell or change a planet, and the founder has no say in its game.
+Every planet is a world of its own, with its own lands, animals, stores and trips. Its sea begins to rise on the day it opens. Everyone can play on every planet, once they have [sailed there](#voyages). Nobody can sell or change a planet, and the founder has no say in its game.
 
 On such a planet a new NFT costs the same 0.01 dukát. Half is burned, a quarter goes to Pip's purse, and a **quarter to the founder**. These are test coins without any worth. Before a public chain does this, a lawyer has to look at it.
+
+## Voyages
+
+One endless ocean lies between the planets, and only a ship crosses it. Everybody can walk on Deucalion's world. A trip on another planet begins only after a ship of the player's has arrived there once, or if the player opened the planet or owns a land on it.
+
+**A ship** takes 200 wood and 40 fish from the player's store on one planet, and the usual 0.01 dukát for a new NFT. It is built in the map room and lies at that planet. It keeps its name, who built it, its voyages, how often a storm hit it, and its longest way. Its owner can give it away, and it may lie anywhere. No goods and no NFTs travel with it.
+
+**The sea** is 64 squares wide. It is 256 squares long to the next planet by number, 64 longer for each planet between, and at most 512. The page **Harbour** (`sail.html`) shows it from above:
+
+- **The storms are alive.** Every third tick they follow the rules of the Game of Life. Every 60 ticks three fresh gliders come from ahead. The page draws pale the squares where a storm begins next.
+- **The wind** blows one of eight ways and turns a little every 90 ticks. A square with the wind takes 1 tick, across it 2, against it 3.
+- **A ship has five planks.** A storm on its square breaks one, and then nothing can hit it for 12 ticks. When the last one breaks, or after 2,000 ticks (five minutes), the voyage is over. The ship is whole again in its old harbour, and nothing is lost.
+
+Sailing is free. When the ship arrives, the player signs once. The chain sails the voyage again from the log of the player's steering, which takes a few milliseconds and up to about 300,000 gas, and then the ship lies at the other planet. The storms follow from both planets, the player, the ship and the number of its voyage, so a second try at the same voyage meets the same storms, and practice helps.
 
 ## Who lives where
 
@@ -168,6 +182,7 @@ go test ./app -run 'ATrip|AHarvest|ARival|Neighbours' # NFTs, fees, limits, givi
 go test ./app -run ItsPlanet              # a finished game, the search, the first land, the founder's part
 go test ./rehearse -run TheBigWorld      # a real node and the page, from a temple to the NFT
 go test ./rehearse -run ItsPlanet        # the same, from a finished game to a trip on its planet
+go test ./rehearse -run CrossesTheOcean  # a ship, there and back, on a dukatd whose harvest days last a second
 ```
 
 `TestTheWorldIsTheSameFromEverywhere` holds a sum of two lands. If it fails, the world that people know has changed. A running chain must never get that.
@@ -187,4 +202,4 @@ go test ./rehearse -run ItsPlanet        # the same, from a finished game to a t
 
 ## Not there yet
 
-Chosen, and not built: a market, a patron god for each player, great monsters in lairs far from the temples, twelve labours with titles, ships, storms and voyages from planet to planet, seasons, and laying a grown world on a land of one's choice.
+Chosen, and not built: a market, a patron god for each player, great monsters in lairs far from the temples, twelve labours with titles, seasons, and laying a grown world on a land of one's choice.

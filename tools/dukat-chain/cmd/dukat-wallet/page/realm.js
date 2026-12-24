@@ -1,13 +1,12 @@
 // The page of the big world. dukat-wallet, next to the node, moves the enemies and writes the trip's log. The chain plays the
 // log again before it makes an NFT. This page draws, and says what the player wants to do.
-import { $, ask, begin, block, el, fromBase64, landed, nice, number, page, press, replace, sends, tell, whyNot } from './keplr.js';
+import { $, arrows, ask, begin, block, el, fromBase64, landed, NAMED, nice, number, page, press, replace, sends, tell, typing, WAYS, whyNot } from './keplr.js';
 
 const SIDE = 16384, LAND = 256, LANDS = SIDE / LAND;
 const ZOOMS = [32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384]; // squares across the shorter side of the map
 const FARTHEST = 256; // beyond this one looks at a map, and the trip waits
 const TICK = 150; // milliseconds
 const ACT = { stay: 0, strike: 9, gather: 10, camp: 11, befriend: 12, home: 13, conquer: 14 };
-const WAYS = { '0,-1': 1, '1,-1': 2, '1,0': 3, '1,1': 4, '0,1': 5, '-1,1': 6, '-1,0': 7, '-1,-1': 8 };
 const LEVELS = ['Satyrs live here', 'Centaurs live here and call each other', 'Minotaurs live here, and they are quick', 'Cyclopes live here, and they are strong'];
 const GROUND = [[24, 52, 98], [45, 104, 158], [232, 213, 158], [124, 172, 88], [58, 116, 66], [92, 122, 92], [139, 131, 119], [240, 243, 245]];
 const KIN = ['satyr', 'centaur', 'minotaur', 'cyclops']; // who guards a land, by its level
@@ -238,7 +237,6 @@ const keys = new Set(); // the directions held down
 let push = null; // a direction from the pointer or the pad
 let gathering = false;
 let next = null; // an act that waits for the next tick
-const NAMED = { ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1], ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0] };
 const TELLS = { friend: 'The animal comes with you.', beaten: 'Beaten.', unguarded: 'No guard is left on this land.', wood: 'One more piece of wood.', stone: 'One more stone.', hurt: 'You were hit.', heart: 'A heart came back.', free: 'Your camp stands.', conquered: 'The camp is conquered. It counts once you are home.', fell: '', late: '' };
 
 function way() {
@@ -395,18 +393,8 @@ $('gather').addEventListener('pointerdown', (e) => { gathering = true; $('gather
 for (const end of ['pointerup', 'pointercancel']) $('gather').addEventListener(end, () => { gathering = false; });
 $('gather').addEventListener('click', (e) => { if (e.detail === 0) gathering = !gathering; }); // from the keyboard it goes on until pressed again
 
-for (const [y, row] of ['↖↑↗', '← →', '↙↓↘'].entries()) [...row].forEach((arrow, x) => {
-  const to = [x - 1, y - 1];
-  if (arrow === ' ') { $('stage').querySelector('.pad').append(el('span')); return; }
-  const b = el('button', { type: 'button', textContent: arrow });
-  b.setAttribute('aria-label', [['', 'up', 'down'].at(to[1] === 0 ? 0 : to[1] < 0 ? 1 : 2), ['', 'left', 'right'].at(to[0] === 0 ? 0 : to[0] < 0 ? 1 : 2)].filter(Boolean).join(' and '));
-  b.addEventListener('pointerdown', (e) => { push = to; b.setPointerCapture(e.pointerId); });
-  for (const end of ['pointerup', 'pointercancel']) b.addEventListener(end, () => { push = null; });
-  b.addEventListener('click', (e) => { if (e.detail === 0) next = WAYS[to]; });
-  $('stage').querySelector('.pad').append(b);
-});
+arrows($('stage').querySelector('.pad'), (to) => { push = to; }, (act) => { next = act; });
 
-const typing = (e) => e.target.closest?.('input,select,textarea,dialog,summary,a') || e.ctrlKey || e.metaKey || e.altKey;
 addEventListener('keydown', (e) => {
   if (typing(e)) return;
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
@@ -705,10 +693,13 @@ function show() {
   document.title = seen.name + ' on the practice chain';
   $('age').textContent = 'This is the age of the ' + seen.ages[seen.age].toLowerCase() + (seen.nextAge ? '. Zeus lets the sea rise, as in the days of Deucalion. The next age, the ' + seen.ages[seen.age + 1].toLowerCase() + ', begins in ' + days(seen.nextAge) + '.' : '. The sea stands at its highest.');
   $('closed').hidden = Boolean(me);
-  $('begin').hidden = !me || walking();
+  $('begin').hidden = !me || walking() || !seen.reached;
+  $('over').hidden = !me || seen.reached;
+  $('over-go').href = 'sail.html#to=' + planet;
   $('first').hidden = Number(seen.trips) > 0;
   $('own').hidden = !me;
   $('lands-each').textContent = seen.landsEach;
+  $('ship-cost').textContent = goods(seen.shipCost);
   $('ages').textContent = seen.ages.join(', ').toLowerCase();
   options($('when'), [[0, 'Now'], ...seen.ages.map((a, i) => [i * 14, a]).slice(seen.age + 1)]);
   if (me) {
@@ -724,6 +715,10 @@ function show() {
     $('room-shut').hidden = !$('room').hidden;
     $('store').textContent = 'In your store: ' + goods(seen.goods) + '.';
     const ripe = [...mine.filter((l) => !l.held), ...prizes].filter((l) => GOODS.some((k) => Number(l.waiting[k])));
+    $('launch').hidden = !mine.length && !Number(seen.goods.wood);
+    const able = GOODS.every((k) => Number(seen.goods[k] || 0) >= Number(seen.shipCost[k] || 0));
+    $('launch').querySelector('.go').disabled = !able;
+    $('launch-words').textContent = 'It carries you to other planets. It takes ' + goods(seen.shipCost) + ' from your store, and ' + nice(seen.mintFee) + ' DUKT, because each ship is an NFT.' + (able ? '' : ' Your store does not have that yet.');
     $('collect').hidden = !mine.length && !prizes.length;
     $('collect').disabled = !ripe.length;
     $('collect').onclick = press({ do: 'harvest', planet, lands: ripe.map((l) => l.number) }, (result, fee) => tell('Collected', goods(result.goods) + '. ' + landed(result, fee)));
@@ -745,6 +740,7 @@ function replace2(list, key, make) {
   list.dataset.key = key;
   list.replaceChildren(...make());
 }
+sends($('launch'), (f) => [{ do: 'launch', planet, name: f.name }, (result, fee) => { $('launch').reset(); tell(f.name + ' is built', 'It waits in the harbour. ' + landed(result, fee)); }]);
 $('when').onchange = () => { later = Number($('when').value); if (later) { view = { x: SIDE / 2, y: SIDE / 2, zoom: 16384 }; $('stage').scrollIntoView(); } show(); };
 
 // ---------- the sea of worlds ----------

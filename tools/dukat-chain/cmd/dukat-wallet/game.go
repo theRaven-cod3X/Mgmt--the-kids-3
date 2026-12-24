@@ -185,6 +185,12 @@ func gameWords(msgs []sdk.Msg) string {
 			return "Give " + landName(m.Number) + onPlanet(m.Planet) + " to " + m.To
 		case *realm.MsgGiveAnimal:
 			return fmt.Sprintf("Give animal %d%s to %s", m.Id, onPlanet(m.Planet), m.To)
+		case *realm.MsgLaunch:
+			return "Build the ship " + m.Name + onPlanet(m.Planet)
+		case *realm.MsgSail:
+			return fmt.Sprintf("Hand in voyage %d of ship %d, to %s", m.Number, m.Ship, toPlanet(m.To))
+		case *realm.MsgGiveShip:
+			return fmt.Sprintf("Give ship %d to %s", m.Id, m.To)
 		case *realm.MsgAskPlanet:
 			return "Set a fee aside for whoever finds the planet " + m.Name + " for world " + short(m.World)
 		case *realm.MsgDropPlanet:
@@ -703,6 +709,12 @@ func (c *chain) answered(res *sdk.TxResponse, out object) error {
 				return err
 			}
 			out["planet"], out["paid"] = x.Planet, inWhole(x.Paid)
+		case sdk.MsgTypeURL(&realm.MsgSailResponse{}):
+			var x realm.MsgSailResponse
+			if err := x.Unmarshal(any.Value); err != nil {
+				return err
+			}
+			out["first"] = x.First
 		case sdk.MsgTypeURL(&realm.MsgTripResponse{}):
 			var x realm.MsgTripResponse
 			if err := x.Unmarshal(any.Value); err != nil {
