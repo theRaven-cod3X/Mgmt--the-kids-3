@@ -91,7 +91,7 @@ Only members vote, one vote each. On a practice chain the validators' operators 
 | Wait | nothing to do | 7 minutes for a payment, 3 for a new member |
 | Carry it out | `dukat-wallet carry-out founder 1` | then |
 
-`dukat-wallet proposals` shows where each one stands and what comes next. The page shows the same steps with buttons. Others can be proposed too: `--add-member`, `--remove-member` and `--stake-treasury`, or a text that carries out nothing. A member who is not the Founder first needs other members to `endorse` the proposal. A new member's vote counts after 30 of the Charter's days.
+`dukat-wallet proposals` shows where each one stands and what comes next. The page shows the same steps with buttons. Others can be proposed too: `--add-member`, `--remove-member`, `--stake-treasury` and [`--upgrade`](LAPTOP-CHAIN.md#when-the-program-changes) with `--program`, or a text that carries out nothing. A member who is not the Founder first needs other members to `endorse` the proposal. A new member's vote counts after 30 of the Charter's days.
 
 A ballot is final, and everyone can see it.
 

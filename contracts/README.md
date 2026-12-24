@@ -69,9 +69,10 @@ checksum before a migration); Neutron has both.
 
 On our own chain ([tools/dukat-chain](../tools/dukat-chain/README.md#the-assembly)) six of them run: the members, the
 Assembly, the timelock, the juries, the Senate and the common life. There the coin, the validators and training pay are part of the chain itself, so `dukat-token`,
-`dukat-vesting` and `dukat-rewards` are not used, and the timelock has six more actions: grant a licence, take one back
+`dukat-vesting` and `dukat-rewards` are not used, and the timelock has seven more actions: grant a licence, take one back
 (only by a recall), fill the validators' reserve (at most 3% of the treasury a year) or the contributor pool, post a
-training task, cancel one, and stake a part of the treasury with the validators. On any other chain it refuses them.
+training task, cancel one, stake a part of the treasury with the validators, and go on with a new version of the
+chain's program, named by its checksum. On any other chain it refuses them.
 The juries bring three more: their rules, the kinds of facts, and the Assembly's own verdict after an appeal. The plan for
 Neutron starts no jury contract, and there the timelock refuses these three. The Senate and the common life run only on
 our own chain too, and so do the actions that belong to them: recall a senator, censure the Senate, extend or end a

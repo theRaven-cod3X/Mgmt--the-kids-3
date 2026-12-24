@@ -54,6 +54,7 @@ An older program cannot do this. Then the command says so and makes nothing. Wit
 | `dukat-laptop restore FILE` | Puts a backup in the place of a stopped chain |
 | `dukat-laptop query ...` | Asks the chain, for example `dukat-laptop query bank balances dukat1...` |
 | `dukat-laptop carry FILE` | Writes a stopped chain's worlds and licences to a file, to begin a new chain with |
+| `dukat-laptop keep-version` | Goes on without a new version that turned out to be broken |
 | `dukat-laptop aside` | Stops this chain for good and puts it away, to join or begin another |
 | `dukat-laptop open`, `card`, `let-in`, `accept`, `close` | One chain [on several computers](DESKTOP-APP.md#join-somebodys-chain-as-a-validator) of one private network |
 | `dukat-laptop next-key`, `swap-key` | Another key to sign blocks with |
@@ -111,7 +112,21 @@ Everything after the backup is undone, payments included. The record of what the
 
 ## When the program changes
 
-**A new version of `dukatd` means a new chain.** A chain goes on only with the version that began it, so `build` stops when the repository has a newer one, and your old chain keeps running. When you want the new version, for example for the juries, run this from the repository:
+A chain goes on only with the version it has, so `build` stops when the repository has another one, and your chain keeps running. There are two ways to a newer version.
+
+**The same chain goes on.** Coins, stake, votes, worlds and lands stay as they are. The members decide it by a vote, and nobody can skip that, because every rule of the chain is in the program. From the newer repository:
+
+```sh
+bash deploy/dukat-laptop.sh upgrade
+```
+
+1. The first time it builds the new program beside the old one, changes nothing, and prints the line that proposes it with your wallet.
+2. Vote, queue it and carry it out like any other decision ([how](PRACTICE-WALLET.md)). With quick days that takes about 40 minutes. `dukat-laptop status` then names the block at which the new version begins.
+3. At that block the chain stops and waits, also overnight. Run the same command again. It writes a backup, starts the new program and waits for new blocks.
+
+If the new version cannot make its first block, the old program comes back by itself and the chain still waits. `dukat-laptop keep-version` then goes on without the new version. On a chain with several computers each of them runs these commands, and more than two thirds of the stake must do the same. A backup from before belongs to the older program, which is kept in `~/.local/share/dukat-laptop/old`.
+
+**A new chain begins.** This is the only way for a chain that began with a program from before upgrades existed. Then `upgrade` says that the version cannot take over, or the members' vote is refused:
 
 ```sh
 bash deploy/dukat-laptop.sh renew

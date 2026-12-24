@@ -427,7 +427,7 @@ func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func
 	kinds := map[string]*string{"pay": new(string), "add-member": new(string), "remove-member": new(string)}
 	stake, appeal := new(string), new(uint64)
 	var recall, honour, grants, exactly string
-	var recallValidator string
+	var recallValidator, version, newProgram string
 	var pause int
 	var censure bool
 	c := add("propose WALLET", "Put a proposal before the Assembly", cobra.ExactArgs(1), func(ctx context.Context, a []string) error {
@@ -475,6 +475,8 @@ func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func
 				return err
 			}
 			draft.Action = "programme"
+		case version != "":
+			draft.Action, draft.Who, draft.Text = "upgrade", version, newProgram
 		case exactly != "":
 			data, err := os.ReadFile(exactly)
 			if err != nil {
@@ -532,9 +534,12 @@ func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func
 	f.StringVar(&honour, "give-honour", "", "give this wallet the translators' honour, with --for")
 	f.StringVar(&draft.Text, "for", "", "which translation, such as \"The game in Polish\"")
 	f.IntVar(&pause, "pause", -1, "pause the game's writes for so many days, up to 30. 0 ends a pause")
+	f.StringVar(&version, "upgrade", "", "go on with this version of the chain's program, with --program")
+	f.StringVar(&newProgram, "program", "", "the SHA-256 of the new program")
 	f.StringVar(&exactly, "exactly", "", "any other decision: a file with the actions as the contracts read them")
 	_ = c.MarkFlagRequired("title")
-	c.MarkFlagsMutuallyExclusive("pay", "add-member", "remove-member", "stake-treasury", "appeal", "recall-senator", "censure", "recall-validator", "grants", "give-honour", "pause", "exactly")
+	c.MarkFlagsMutuallyExclusive("pay", "add-member", "remove-member", "stake-treasury", "appeal", "recall-senator", "censure", "recall-validator", "grants", "give-honour", "pause", "upgrade", "exactly")
+	c.MarkFlagsRequiredTogether("upgrade", "program")
 	c.MarkFlagsRequiredTogether("give-honour", "for")
 	c.MarkFlagsRequiredTogether("pay", "amount")
 	c.MarkFlagsRequiredTogether("appeal", "verdict")

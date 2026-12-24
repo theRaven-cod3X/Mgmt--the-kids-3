@@ -425,3 +425,9 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - Measured on a slow phone line: preloading all modules of the game made the first picture twice as late (1.8 to 4.4 seconds) for half a second gained at the end. Split `app.js` instead.
 - `page-views.js` moves the keyboard to the screen's link one frame after a turn. A browser check that presses something right after a turn must wait for it.
 - From 24 to 31 December the Christmas look covers the cream look, so automatic contrast checks do not see cream then.
+
+## Upgrades of a running chain (24 Dec 2026)
+- `app/upgrades.go` is x/upgrade with a stricter door; `app/versions.go` is the list of versions. Every change to what a block does needs a new line there once a chain with upgrades runs, or two nodes disagree.
+- A node that reaches the planned block keeps its process open but makes nothing more. Its last block is stored and not yet carried out, so the height it shows is the plan's own. `data/upgrade-info.json` is how `dukat-laptop` knows.
+- The contracts' folder stays locked until a process ends. A test that opens the same data twice copies the home first.
+- A program built with plain `go build` needs `libwasmvm` from the Go folder. Only `build.sh` makes one that runs for another user.

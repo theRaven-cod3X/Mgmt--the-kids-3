@@ -13,7 +13,7 @@
 //! - The only coins here are the second halves of grants.
 
 use cosmwasm_std::{
-    to_json_binary, Addr, BankMsg, Binary, Coin, CosmosMsg, Deps, DepsMut, Env, MessageInfo, Order, Response, StdError, StdResult,
+    to_json_binary, Addr, BankMsg, Binary, Coin, CosmosMsg, Deps, DepsMut, Empty, Env, MessageInfo, Order, Response, StdError, StdResult,
     Storage, Uint128, WasmMsg,
 };
 use cw_storage_plus::{Bound, Item, Map};
@@ -675,6 +675,11 @@ fn held(deps: Deps, to: &str, honour: Honour, fact: &str) -> StdResult<(Addr, Ba
     let who = deps.api.addr_validate(to)?;
     let b = HONOURS.may_load(deps.storage, (&who, honour.key(), fact))?.filter(|b| b.ended.is_none()).ok_or_else(|| refused("Nobody holds this honour."))?;
     Ok((who, b))
+}
+
+#[cfg_attr(not(feature = "library"), cosmwasm_std::entry_point)]
+pub fn migrate(deps: DepsMut, _env: Env, _msg: Empty) -> StdResult<Response> {
+    dao_common::migrate(deps.storage, CONTRACT, env!("CARGO_PKG_VERSION"))
 }
 
 #[cfg_attr(not(feature = "library"), cosmwasm_std::entry_point)]

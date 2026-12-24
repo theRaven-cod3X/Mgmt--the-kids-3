@@ -10,7 +10,7 @@ Strengths and weaknesses are about the project as it is. Opportunities and threa
 | --- | --- |
 | A clear, original core: a Game of Life world that grows round by round, with Pip and Beep as opponents, and the same start for everyone. | The live site is older than the tested code, and few real people have played. No real phone, Safari or screen reader has been tried. |
 | Privacy by design that goes beyond the law: players on the device, no tracking, no fingerprinting, EU storage only. | One founder and coding agents: a small bus factor, and nobody else who looks at reports or runs a validator. |
-| Fair play anyone can check: the server decides every game, with fingerprints and a daily Merkle ledger. | A new version of the chain's program needs a new chain, and coins, stakes and mined worlds stay behind each time. |
+| Fair play anyone can check: the server decides every game, with fingerprints and a daily Merkle ledger. | The practice chain that runs now is older than upgrades by vote, so it has to begin again once more, without its coins, stakes and mined worlds. |
 | Strong safety design for children: their sites keep and send nothing (tested), never ask for money, never link to the adults' game. | The chain grew faster than it was tried: fights, voyages, payments and the Senate have only been played by tests. |
 | The governance is not only written: the Assembly, juries and a Senate elect, vote and pay on a practice chain. | The first visit to the game loads 177 files, slow on a weak phone line. |
 | No runtime packages, one server, strict types, over 1,500 tests, releases that can be taken back. | The documents fall behind: the coin and chain documents still say nothing runs. |

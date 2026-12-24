@@ -116,7 +116,7 @@ Close the tunnel's window before `dukat-laptop start`: both use the same port. G
 
 - The next morning: `bash deploy/dukat-node.sh status`. The block number has grown by up to 17,000.
 - After a week without trouble: `dukat-laptop remove` on the laptop. Keep `dukat-carry.json`.
-- The laptop stays the place for trying new versions. Each new version is again a new chain with a name no chain had before. The steps are in [the validator's guide](../docs/FIRST-VALIDATOR.md#when-the-program-changes).
+- The laptop stays the place for trying new versions. A chain that knows upgrades can go on with a newer version after a vote ([how](../docs/LAPTOP-CHAIN.md#when-the-program-changes)). The server's script does not have that command yet, so there a new version is still a new chain: [the validator's guide](../docs/FIRST-VALIDATOR.md#when-the-program-changes).
 
 ## What this move is not
 

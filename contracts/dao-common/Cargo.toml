@@ -11,4 +11,5 @@ publish = false
 sha2.workspace = true
 cosmwasm-schema.workspace = true
 cosmwasm-std.workspace = true
+cw2.workspace = true
 serde.workspace = true

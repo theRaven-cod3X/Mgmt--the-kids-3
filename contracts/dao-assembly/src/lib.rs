@@ -23,7 +23,7 @@
 //!   a lost key stops no decision. After the handover anyone may. The timelock waits and checks.
 
 use cosmwasm_std::{
-    to_json_binary, Addr, Binary, Deps, DepsMut, Env, MessageInfo, Order, Response, StdError, StdResult,
+    to_json_binary, Addr, Binary, Deps, DepsMut, Empty, Env, MessageInfo, Order, Response, StdError, StdResult,
     WasmMsg,
 };
 use cw_storage_plus::{Bound, Item, Map};
@@ -560,6 +560,11 @@ fn view(deps: Deps, cfg: &Config, id: u64, p: Proposal, now: u64) -> StdResult<P
         secret,
         original: p.original,
     })
+}
+
+#[cfg_attr(not(feature = "library"), cosmwasm_std::entry_point)]
+pub fn migrate(deps: DepsMut, _env: Env, _msg: Empty) -> StdResult<Response> {
+    dao_common::migrate(deps.storage, CONTRACT, env!("CARGO_PKG_VERSION"))
 }
 
 #[cfg_attr(not(feature = "library"), cosmwasm_std::entry_point)]
