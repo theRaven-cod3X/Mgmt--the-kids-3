@@ -15,6 +15,7 @@ import (
 
 	edkey "github.com/cosmos/cosmos-sdk/crypto/keys/ed25519"
 	sdk "github.com/cosmos/cosmos-sdk/types"
+	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
 	slashingtypes "github.com/cosmos/cosmos-sdk/x/slashing/types"
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 
@@ -37,6 +38,8 @@ func (j jail) String() string {
 		return "out for good: it signed two different blocks"
 	case !j.licensed():
 		return "out: it has no licence now"
+	case j.until.Unix() <= 0: // the chain sets no time when the bond is gone
+		return fmt.Sprintf("out: it needs %d DUKT of its operator's own, and has less. It may return as soon as they are there", bond)
 	}
 	return "out for staying away. It may return from " + j.until.Local().Format("2 January 2006, 15:04")
 }
@@ -97,16 +100,74 @@ func (c *chain) comeBack(ctx context.Context, from sdk.AccAddress) ([]sdk.Msg, e
 	}
 	var msgs []sdk.Msg
 	if missing := v.MinSelfDelegation.Sub(own.Amount); missing.IsPositive() {
+		free, err := banktypes.NewQueryClient(c).Balance(ctx, &banktypes.QueryBalanceRequest{Address: from.String(), Denom: dukat.Denom})
+		if err != nil {
+			return nil, plain(err)
+		}
+		if free.Balance.Amount.LTE(missing) {
+			return nil, fmt.Errorf("your validator lacks %s of your own stake, and this wallet has %s free", inDukaty(missing), inDukaty(free.Balance.Amount))
+		}
 		// One millionth more, because shares of a validator that lost stake are rounded down.
 		msgs = append(msgs, stakingtypes.NewMsgDelegate(from.String(), operator, sdk.NewCoin(dukat.Denom, missing.AddRaw(1))))
 	}
 	return append(msgs, slashingtypes.NewMsgUnjail(operator)), nil
 }
 
+// bondKept looks for a message that takes an operator's own stake below what the chain asks of its validator. The
+// chain puts such a validator out in the same block. The last one that signs may not do that, because no block would
+// ever follow. For the others it gives a warning.
+func (c *chain) bondKept(ctx context.Context, from sdk.AccAddress, msgs []sdk.Msg) (string, error) {
+	operator, leaves := sdk.ValAddress(from).String(), math.ZeroInt()
+	for _, msg := range msgs {
+		switch m := msg.(type) {
+		case *stakingtypes.MsgUndelegate:
+			if m.ValidatorAddress == operator {
+				leaves = leaves.Add(m.Amount.Amount)
+			}
+		case *stakingtypes.MsgBeginRedelegate:
+			if m.ValidatorSrcAddress == operator {
+				leaves = leaves.Add(m.Amount.Amount)
+			}
+		}
+	}
+	if !leaves.IsPositive() {
+		return "", nil
+	}
+	staking := stakingtypes.NewQueryClient(c)
+	all, err := staking.Validators(ctx, &stakingtypes.QueryValidatorsRequest{Status: stakingtypes.BondStatusBonded})
+	if err != nil {
+		return "", plain(err)
+	}
+	var mine *stakingtypes.Validator
+	for i := range all.Validators {
+		if all.Validators[i].OperatorAddress == operator {
+			mine = &all.Validators[i]
+		}
+	}
+	if mine == nil { // it signs nothing anyway
+		return "", nil
+	}
+	own, err := staking.Delegation(ctx, &stakingtypes.QueryDelegationRequest{DelegatorAddr: from.String(), ValidatorAddr: operator})
+	if err != nil {
+		return "", plain(err)
+	}
+	return bondWarning(own.DelegationResponse.Balance.Amount.Sub(leaves), mine.MinSelfDelegation, len(all.Validators) == 1)
+}
+
+func bondWarning(left, needed math.Int, last bool) (string, error) {
+	switch {
+	case !left.LT(needed):
+		return "", nil
+	case last:
+		return "", fmt.Errorf("your validator is the only one that signs, and it needs %s of your own. With less, the chain would stop for good", inDukaty(needed))
+	}
+	return fmt.Sprintf("This puts your validator out: it needs %s of your own, and signs nothing with less", inDukaty(needed)), nil
+}
+
 // comeBackWords says what comeBack does.
 func comeBackWords(msgs []sdk.Msg) string {
 	if d, ok := msgs[0].(*stakingtypes.MsgDelegate); ok {
-		return fmt.Sprintf("Stake the %s that your validator lost, and put it to work again", inDukaty(d.Amount.Amount))
+		return fmt.Sprintf("Stake the %s that your validator lacks, and put it to work again", inDukaty(d.Amount.Amount))
 	}
 	return "Put your validator to work again"
 }

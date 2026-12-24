@@ -88,7 +88,7 @@ export type Seat = {
 	window: number;
 	jailed?: string;
 };
-export type Network = { chainId: string; seats: Seat[]; reserve: string; bond: string; letInAmount: string };
+export type Network = { chainId: string; seats: Seat[]; signers: string[]; reserve: string; bond: string; letInAmount: string };
 export type Happened = { hash: string; height: number; does: string[]; failed?: boolean };
 
 export type Growth = { side: number; target: number; fee: string; maxFee: string };
@@ -173,7 +173,7 @@ export type Intent = {
 	nonce?: number;
 	file?: string;
 };
-export type Draft = { draft: number; does: string[]; fee: string; chainId: string; from: string };
+export type Draft = { draft: number; does: string[]; warning: string; fee: string; chainId: string; from: string };
 export type Landed = { height: number; hash: string; fee: string; world?: string; accepted?: boolean; paid?: string };
 
 /** One thing the node can have done (Task in node.rs). */

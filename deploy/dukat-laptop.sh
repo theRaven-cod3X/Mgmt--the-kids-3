@@ -554,6 +554,16 @@ next_key() {
 
 field() { python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]])' "$NODE_HOME/card.json" "$1"; }
 
+# counts asks the node whether the key on a card is among those that sign the next block.
+counts() {
+  python3 -I -c '
+import json, sys, urllib.request
+door = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+signer = json.load(open(sys.argv[1]))["signer"]
+answer = json.load(door.open("http://" + sys.argv[2] + "/validators?per_page=100", timeout=10))
+sys.exit(all(v["pub_key"]["value"] != signer for v in answer["result"]["validators"]))' "$1" "$RPC" 2> /dev/null
+}
+
 # The old key and the record of what it signed go away together, and the new ones come together. While the chain still
 # counts the old key, nothing is changed: a block could then lack its signature.
 swap_key() {
@@ -562,6 +572,7 @@ swap_key() {
   running || die "Start the chain first, to see which key it counts."
   power="$(node status 2> /dev/null | python3 -I -c 'import json,sys; v=json.load(sys.stdin); print((v.get("validator_info") or v["ValidatorInfo"])["voting_power"])' 2> /dev/null || true)"
   [ "$power" = 0 ] || die "The chain still counts the old key. Tell it about the new one with your wallet, and wait two blocks. Nothing was changed."
+  counts "$NEXT/card.json" || die "The chain does not count the new key yet. Tell it about the key with your wallet: dukat-wallet new-key. Nothing was changed."
   systemctl --user stop "$UNIT"
   mv "$NODE_HOME/config/priv_validator_key.json" "$NODE_HOME/config/priv_validator_key.json.retired-$(date -u +%Y%m%dT%H%M%SZ)"
   mv "$NODE_HOME/data/priv_validator_state.json" "$NODE_HOME/data/priv_validator_state.json.retired-$(date -u +%Y%m%dT%H%M%SZ)"

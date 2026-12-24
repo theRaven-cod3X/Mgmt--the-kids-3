@@ -41,6 +41,8 @@ Both computers have to be in one private network: the same home, or a network li
 | 5 | *Propose a licence*, and once more vote, hand on and carry out | |
 | 6 | | *Begin my validator* with 1,000 DUKT. It signs from the next block but one |
 
+A validator needs 1,000 DUKT of its operator's own stake, always. Taking or moving some of it away puts the validator out at once, so the app warns before you sign. It refuses this for the last validator of a chain, because no block would follow.
+
 The chain gives a licence only to somebody who has been a member for 30 of the Charter's days. The talk and the vote about it last longer than that, so the licence can be proposed as soon as they are a member. It runs for three years, and the treasury sends B 1,001 test DUKT with it. On a quick practice chain each decision takes about 42 minutes: 21 of talk, 14 of vote and 7 of waiting.
 
 **Two or three validators stop when one is away.** A block needs more than two thirds of the stake that counts. From four equal ones on, one may be missing.

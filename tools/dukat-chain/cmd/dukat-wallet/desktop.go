@@ -433,7 +433,7 @@ func (d *desk) prepare(ctx context.Context, c *chain, wallet string, in intent) 
 	defer d.mutex.Unlock()
 	d.drafts++
 	d.draft = &waitingDraft{d.drafts, wallet, who, written, time.Now()}
-	return object{"draft": d.drafts, "does": does, "fee": written.Fee, "chainId": c.ChainID, "from": who.String()}, nil
+	return object{"draft": d.drafts, "does": does, "fee": written.Fee, "warning": written.Warning, "chainId": c.ChainID, "from": who.String()}, nil
 }
 
 func (d *desk) signer(wallet string, who sdk.AccAddress) (*signer, error) {
@@ -706,5 +706,28 @@ func (c *chain) network(ctx context.Context) (any, error) {
 		}
 		return strings.Compare(a.Operator, b.Operator)
 	})
-	return object{"chainId": c.ChainID, "seats": list, "reserve": inWhole(reserve.Balance), "bond": fmt.Sprint(bond), "letInAmount": fmt.Sprint(bond + pocketMoney)}, nil
+	signers, err := c.signers(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return object{"chainId": c.ChainID, "seats": list, "signers": signers, "reserve": inWhole(reserve.Balance), "bond": fmt.Sprint(bond), "letInAmount": fmt.Sprint(bond + pocketMoney)}, nil
+}
+
+// signers lists the public keys that count for the next block. A replaced key is in this list a block before the
+// staking records name it, and a chain that cannot go on without that key stands still just there.
+func (c *chain) signers(ctx context.Context) ([]string, error) {
+	page, each, keys := 1, 100, []string{}
+	for {
+		set, err := c.Client.Validators(ctx, nil, &page, &each)
+		if err != nil {
+			return nil, plain(err)
+		}
+		for _, v := range set.Validators {
+			keys = append(keys, publicText(v.PubKey.Bytes()))
+		}
+		if len(set.Validators) == 0 || len(keys) >= set.Total {
+			return keys, nil
+		}
+		page++
+	}
 }

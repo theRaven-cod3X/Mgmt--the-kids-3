@@ -207,6 +207,8 @@ type draft struct {
 	Body          []byte `json:"body"`
 	AuthInfo      []byte `json:"authInfo"`
 	Fee           string `json:"fee"`
+	// Warning is what the owner of the wallet has to know before signing, if there is anything.
+	Warning string `json:"warning,omitempty"`
 	// Readable is the whole transaction as text, for messages a wallet such as Keplr has never heard of. The wallet
 	// shows and signs this text, so nobody has to approve bytes they cannot read.
 	Readable string `json:"readable,omitempty"`
@@ -225,6 +227,10 @@ func (c *chain) prepare(ctx context.Context, key []byte, msgs ...sdk.Msg) (*draf
 			return nil, errors.New("this wallet has no test coins yet, so it cannot pay a fee")
 		}
 		return nil, plain(err)
+	}
+	warning, err := c.bondKept(ctx, from, msgs)
+	if err != nil {
+		return nil, err
 	}
 	b, mode := c.TxConfig.NewTxBuilder(), signing.SignMode_SIGN_MODE_DIRECT
 	if err := b.SetMsgs(msgs...); err != nil {
@@ -263,7 +269,7 @@ func (c *chain) prepare(ctx context.Context, key []byte, msgs ...sdk.Msg) (*draf
 	if err := raw.Unmarshal(data); err != nil {
 		return nil, err
 	}
-	d := &draft{ChainID: c.ChainID, AccountNumber: number, Body: raw.BodyBytes, AuthInfo: raw.AuthInfoBytes, Fee: inDukaty(fee)}
+	d := &draft{ChainID: c.ChainID, AccountNumber: number, Body: raw.BodyBytes, AuthInfo: raw.AuthInfoBytes, Fee: inDukaty(fee), Warning: warning}
 	if words != "" {
 		text, err := authsigning.GetSignBytesAdapter(ctx, c.TxConfig.SignModeHandler(), mode,
 			authsigning.SignerData{Address: from.String(), ChainID: c.ChainID, AccountNumber: number, Sequence: sequence, PubKey: pub}, b.GetTx())

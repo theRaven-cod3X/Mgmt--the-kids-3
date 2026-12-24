@@ -606,6 +606,9 @@ func (p *program) carry(ctx context.Context, wallet string, in intent, words str
 		return nil, err
 	}
 	w.say("\n%s\n  from     %s (%s)\n  fee      %s\n  chain    %s, test coins", printable(words), wallet, who, d.Fee, c.ChainID)
+	if d.Warning != "" {
+		w.say("\n%s.", d.Warning)
+	}
 	if answer, err := w.read("\nSign and send it? Type yes: "); err != nil || !strings.EqualFold(answer, "yes") {
 		return nil, errors.New("nothing was sent")
 	}

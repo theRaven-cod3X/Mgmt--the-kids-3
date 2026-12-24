@@ -14,7 +14,7 @@
 	/** My licence, while no validator uses it. */
 	const waiting = $derived(app.seat && !app.seat.name && !app.seat.revoked ? app.seat : null);
 	/** The chain knows this wallet's validator by another key than this computer signs with. */
-	const elsewhere = $derived(app.seat?.name && node?.answers && !seat ? app.seat : null);
+	const elsewhere = $derived(app.seat?.name && node?.answers && !seat && !app.network?.signers.includes(node.card?.signer ?? '') ? app.seat : null);
 	const bond = $derived(app.network?.bond ?? '1000');
 
 	let backups = $state<Backup[]>([]);
@@ -67,7 +67,7 @@
 		await app.sign({ do: 'new_key', signer: app.node.nextCard.signer }, 'The chain knows the new key', () => 'In two blocks it no longer counts the old one. Then press “Sign with the new key”.');
 	}
 	/** The chain counts the new key, and this node still holds the old one. */
-	const swap = $derived(Boolean(node?.nextCard && app.network?.seats.some((s) => s.signer === node.nextCard?.signer)));
+	const swap = $derived(Boolean(node?.nextCard && app.network?.signers.includes(node.nextCard.signer)));
 
 	let logs = $state('');
 	async function readLogs() {

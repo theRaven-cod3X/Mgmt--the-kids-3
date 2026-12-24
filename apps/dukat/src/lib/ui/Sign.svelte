@@ -43,6 +43,7 @@
 			<p class="quiet" role="status">Working out what it costs…</p>
 		{:else if s.stage === 'review' && s.draft}
 			{#each s.draft.does as does, i (i)}<p class="does">{does}</p>{/each}
+			{#if s.draft.warning}<p class="wrong" role="alert">{s.draft.warning}.</p>{/if}
 			<dl class="facts">
 				<div><dt>From</dt><dd>{app.me?.name}<br /><span class="quiet small">{s.draft.from}</span></dd></div>
 				<div><dt>Fee, at most</dt><dd>{s.draft.fee}</dd></div>

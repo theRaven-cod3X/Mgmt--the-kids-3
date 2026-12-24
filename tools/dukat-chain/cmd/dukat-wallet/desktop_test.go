@@ -9,8 +9,11 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
+
+	"cosmossdk.io/math"
 
 	"github.com/cosmos/cosmos-sdk/crypto/keys/ed25519"
 	sdk "github.com/cosmos/cosmos-sdk/types"
@@ -197,4 +200,19 @@ func TestAStrangerIsAMemberFirst(t *testing.T) {
 	p.Amount = ""
 	require.JSONEq(t, `[`+licence+`]`, does())
 	require.Equal(t, "Let "+sdk.ValAddress(who).String()+" run a validator until 17 March 2030", inWords([]byte(licence)))
+}
+
+// Taking an operator's own stake below the bond puts the validator out, and the last one would stop the chain.
+func TestAnOperatorKeepsTheBond(t *testing.T) {
+	needed := math.NewInt(bond * millionth)
+	words, err := bondWarning(needed, needed, true)
+	require.NoError(t, err)
+	require.Empty(t, words)
+	words, err = bondWarning(needed.SubRaw(1), needed, false)
+	require.NoError(t, err)
+	require.Contains(t, words, "puts your validator out: it needs 1000 DUKT")
+	_, err = bondWarning(needed.SubRaw(1), needed, true)
+	require.ErrorContains(t, err, "the chain would stop for good")
+	require.Contains(t, jail{until: time.Unix(0, 0)}.String(), "it needs 1000 DUKT")
+	require.Contains(t, jail{until: time.Unix(1_900_000_000, 0)}.String(), "It may return from")
 }
