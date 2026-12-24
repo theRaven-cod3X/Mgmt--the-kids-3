@@ -168,23 +168,29 @@ func gameWords(msgs []sdk.Msg) string {
 			return "Hand in a board for world " + short(m.Id)
 		case *realm.MsgTrip:
 			if m.Raid != nil {
-				return fmt.Sprintf("Hand in my trip %d with its attack on %s, and make what I brought home mine", m.Number, landName(m.Raid.Land))
+				return fmt.Sprintf("Hand in my trip %d with its attack on %s, and make what I brought home mine", m.Number, landName(m.Raid.Land)+onPlanet(m.Planet))
 			}
-			return fmt.Sprintf("Hand in my trip %d through the big world, and make what I brought home mine", m.Number)
+			return fmt.Sprintf("Hand in my trip %d through the big world%s, and make what I brought home mine", m.Number, onPlanet(m.Planet))
 		case *realm.MsgCollect:
-			return "Collect the harvest of my lands"
+			return "Collect the harvest of my lands" + onPlanet(m.Planet)
 		case *realm.MsgBuild:
 			if int(m.Building) < len(realm.Buildings) { // the chain refuses any other
-				return "Build or enlarge the " + strings.ToLower(realm.Buildings[m.Building].Name) + " on " + landName(m.Number)
+				return "Build or enlarge the " + strings.ToLower(realm.Buildings[m.Building].Name) + " on " + landName(m.Number) + onPlanet(m.Planet)
 			}
 		case *realm.MsgDrill:
 			if int(m.Formation) < len(realm.Formations) {
-				return fmt.Sprintf("Defend %s. More hoplites: %d. Formation: %s", landName(m.Number), m.Hoplites, strings.ToLower(realm.Formations[m.Formation].Name))
+				return fmt.Sprintf("Defend %s. More hoplites: %d. Formation: %s", landName(m.Number)+onPlanet(m.Planet), m.Hoplites, strings.ToLower(realm.Formations[m.Formation].Name))
 			}
 		case *realm.MsgGiveLand:
-			return "Give " + landName(m.Number) + " to " + m.To
+			return "Give " + landName(m.Number) + onPlanet(m.Planet) + " to " + m.To
 		case *realm.MsgGiveAnimal:
-			return fmt.Sprintf("Give animal %d to %s", m.Id, m.To)
+			return fmt.Sprintf("Give animal %d%s to %s", m.Id, onPlanet(m.Planet), m.To)
+		case *realm.MsgAskPlanet:
+			return "Set a fee aside for whoever finds the planet " + m.Name + " for world " + short(m.World)
+		case *realm.MsgDropPlanet:
+			return "Stop looking for the planet of world " + short(m.World) + " and take the fee back"
+		case *realm.MsgFindPlanet:
+			return "Hand in a planet for world " + short(m.World)
 		}
 	}
 	return ""
@@ -228,6 +234,16 @@ type worldView struct {
 	Next        *growth       `json:"next,omitempty"`  // what a bigger board would take
 	Asked       *growth       `json:"asked,omitempty"` // what the owner asks for now
 	Carries     *carries      `json:"carries,omitempty"`
+	Opens       bool          `json:"opens,omitempty"`  // it is big enough to open a planet, and has not yet (realm.go)
+	Sought      *sought       `json:"sought,omitempty"` // its owner asks for one now
+	Planet      *planetView   `json:"planet,omitempty"` // the one it has opened
+}
+
+// sought is a planet that somebody asks for.
+type sought struct {
+	Name string `json:"name"`
+	Fee  string `json:"fee"`
+	Mine bool   `json:"mine"`
 }
 
 // carries is what a world does for payments (docs/PAYMENTS-IN-WORLDS.md).
@@ -340,6 +356,10 @@ type gameView struct {
 	Mail     *mailView   `json:"mail,omitempty"`  // none on a chain from before payments travelled in worlds
 	Realm    *realmNow   `json:"realm,omitempty"` // none on a chain without the big world
 	Search   *searchView `json:"search,omitempty"`
+
+	// What opening a planet costs: the fee for whoever finds it, and that for the NFT of its first land.
+	PlanetFee string `json:"planetFee,omitempty"`
+	LandFee   string `json:"landFee,omitempty"`
 }
 
 // task says what a board has to do.
@@ -403,7 +423,7 @@ func (c *chain) game(ctx context.Context, who sdk.AccAddress) (*gameView, error)
 			return nil, plain(err)
 		}
 		if len(some.Worlds) == 0 {
-			return v, nil
+			return v, c.openings(ctx, v, who)
 		}
 		for _, w := range some.Worlds {
 			after = w.Id
@@ -426,6 +446,48 @@ func (c *chain) game(ctx context.Context, who sdk.AccAddress) (*gameView, error)
 			v.Worlds = append(v.Worlds, x)
 		}
 	}
+}
+
+// openings fills in which worlds have a planet, ask for one or could. A chain without planets has nothing to say.
+func (c *chain) openings(ctx context.Context, v *gameView, who sdk.AccAddress) error {
+	now, err := realm.NewQueryClient(c).Realm(ctx, &realm.QueryRealmRequest{})
+	if err != nil || now.Realm.PlanetFee == "" {
+		return nil
+	}
+	planets, asks, err := c.planets(ctx)
+	if err != nil {
+		return err
+	}
+	v.PlanetFee, v.LandFee = inWhole(now.Realm.PlanetFee), inWhole(now.Realm.MintFee)
+	for i := range v.Worlds {
+		w := &v.Worlds[i]
+		for _, p := range planets {
+			if p.World == w.ID {
+				w.Planet = &planetView{ID: p.Id, Name: p.Name, Mine: who != nil && p.Founder == who.String()}
+			}
+		}
+		for _, a := range asks {
+			if a.World == w.ID {
+				w.Sought = &sought{a.Name, inWhole(a.Fee), who != nil && a.Owner == who.String()}
+			}
+		}
+		w.Opens = w.Planet == nil && w.Sought == nil && w.Settled && w.Side >= realm.PlanetBoard
+	}
+	return nil
+}
+
+// planetQuestion is what this wallet has to solve to find a planet.
+func (c *chain) planetQuestion(ctx context.Context, who sdk.AccAddress, id string) (q realm.PlanetQuestion, err error) {
+	_, asks, err := c.planets(ctx)
+	if err != nil {
+		return q, err
+	}
+	for _, a := range asks {
+		if a.World == id {
+			return realm.PlanetQuestion{Chain: c.ChainID, World: id, Board: a.Board, Solver: who.String()}, nil
+		}
+	}
+	return q, errors.New("nobody asks for this planet now")
 }
 
 // percent writes hundredths of a percent.
@@ -635,6 +697,12 @@ func (c *chain) answered(res *sdk.TxResponse, out object) error {
 				return err
 			}
 			out["hoplites"] = x.Hoplites
+		case sdk.MsgTypeURL(&realm.MsgFindPlanetResponse{}):
+			var x realm.MsgFindPlanetResponse
+			if err := x.Unmarshal(any.Value); err != nil {
+				return err
+			}
+			out["planet"], out["paid"] = x.Planet, inWhole(x.Paid)
 		case sdk.MsgTypeURL(&realm.MsgTripResponse{}):
 			var x realm.MsgTripResponse
 			if err := x.Unmarshal(any.Value); err != nil {
@@ -656,11 +724,14 @@ type miner struct {
 }
 
 type search struct {
-	puzzle mining.Puzzle
-	began  time.Time
-	tries  atomic.Uint64
-	stop   context.CancelFunc
-	done   chan struct{}
+	chain, world, solver string
+	target               uint64 // of a bigger board
+	planet               bool   // it looks for a planet
+
+	began time.Time
+	tries atomic.Uint64
+	stop  context.CancelFunc
+	done  chan struct{}
 	// Set before done closes.
 	nonce uint64
 	took  time.Duration
@@ -674,12 +745,22 @@ type searchView struct {
 	Seconds int64  `json:"seconds"`
 	Found   bool   `json:"found"`
 	Nonce   uint64 `json:"nonce"`
+	Planet  bool   `json:"planet,omitempty"`
 }
 
 // start begins a search and ends the one before. It goes on when the page is closed, and ends with the program.
 func (m *miner) start(p mining.Puzzle) {
+	m.begin(p, &search{chain: p.Chain, world: p.World, solver: p.Solver, target: p.Target})
+}
+
+// question is something that has an answer among all numbers: a bigger board or a planet.
+type question interface {
+	Search(ctx context.Context, processors int, tries *atomic.Uint64) (uint64, error)
+}
+
+func (m *miner) begin(q question, s *search) {
 	ctx, stop := context.WithCancel(context.Background())
-	s := &search{puzzle: p, began: time.Now(), stop: stop, done: make(chan struct{})}
+	s.began, s.stop, s.done = time.Now(), stop, make(chan struct{})
 	m.mutex.Lock()
 	defer m.mutex.Unlock()
 	if m.now != nil {
@@ -690,7 +771,7 @@ func (m *miner) start(p mining.Puzzle) {
 		defer close(s.done)
 		defer stop()
 		// One processor stays free for the node and the browser.
-		s.nonce, s.err = p.Search(ctx, max(1, runtime.NumCPU()-1), &s.tries)
+		s.nonce, s.err = q.Search(ctx, max(1, runtime.NumCPU()-1), &s.tries)
 		s.took = time.Since(s.began)
 	}()
 }
@@ -714,9 +795,11 @@ func (m *miner) look(chainID string, worlds []worldView) *searchView {
 	}
 	asked := false
 	for _, w := range worlds {
-		asked = asked || w.ID == s.puzzle.World && w.Asked != nil && w.Asked.Target == s.puzzle.Target && s.puzzle.Chain == chainID
+		if w.ID == s.world && s.chain == chainID {
+			asked = s.planet && w.Sought != nil || !s.planet && w.Asked != nil && w.Asked.Target == s.target
+		}
 	}
-	v := &searchView{World: s.puzzle.World, Address: s.puzzle.Solver, Tries: s.tries.Load(), Seconds: int64(time.Since(s.began).Seconds())}
+	v := &searchView{World: s.world, Address: s.solver, Planet: s.planet, Tries: s.tries.Load(), Seconds: int64(time.Since(s.began).Seconds())}
 	select {
 	case <-s.done:
 		v.Found, v.Nonce, v.Seconds = s.err == nil, s.nonce, int64(s.took.Seconds())

@@ -1,0 +1,144 @@
+package app
+
+import (
+	"encoding/json"
+	"os/exec"
+	"runtime"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"github.com/cosmos/cosmos-sdk/crypto/keys/secp256k1"
+	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
+	"github.com/stretchr/testify/require"
+
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/envelope"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm/pilot"
+)
+
+// A finished game of 256 by 256 squares opens a planet: its board is the first land there, and somebody's computer finds the rest.
+func TestAFinishedGameOpensItsPlanet(t *testing.T) {
+	data, err := exec.Command("node", "../../../scripts/world-chain.mjs", "--fixtures").Output()
+	require.NoError(t, err, "Node.js makes the synthetic worlds")
+	var games []json.RawMessage
+	require.NoError(t, json.Unmarshal(data, &games))
+	var game struct{ ID string }
+	require.NoError(t, json.Unmarshal(games[0], &game))
+	owner := secp256k1.GenPrivKeyFromSecret([]byte("an owner of worlds")) // so the answers of TestAWorldLivesOnWithoutEnd fit
+	solver, player := secp256k1.GenPrivKeyFromSecret([]byte("a solver")), secp256k1.GenPrivKeyFromSecret([]byte("a player"))
+	w := walkers{miners{newChain(t, 1, func(state map[string]json.RawMessage, a *App) {
+		for _, p := range []*secp256k1.PrivKey{owner, solver, player} {
+			give(account(p), 100)(state, a)
+		}
+	}), t}}
+	me := account(owner).String()
+	ask := &realm.MsgAskPlanet{Owner: me, World: game.ID, Name: " New  Ithaca "}
+	planets := func() (res realm.QueryPlanetsResponse) {
+		w.ask("Planets", &realm.QueryPlanetsRequest{}, &res)
+		return res
+	}
+	held := func() int64 { return w.balance(authtypes.NewModuleAddress(realm.ModuleName)) }
+	purse := func() int64 { return w.balance(authtypes.NewModuleAddress(envelope.PurseName)) }
+
+	w.must(owner, &mining.MsgMintWorld{Owner: me, World: string(games[0])})
+	w.must(owner, &mining.MsgJoinWorld{Player: me, Id: game.ID, Stake: "1000000"})
+	for i, nonce := range []uint64{3, 1, 1158} {
+		require.Contains(t, w.send(owner, ask).Log, "256 by 256", i)
+		w.must(owner, &mining.MsgOpenWorld{Owner: me, Id: game.ID, MaxFee: "20000000"})
+		round := w.world(game.ID).World.Round
+		w.must(owner, &mining.MsgSolveWorld{Solver: me, Id: game.ID, Revision: round.Revision, Target: round.Target, Nonce: nonce})
+	}
+
+	// The owner sets a fee aside, and can take it back.
+	require.NotZero(t, w.send(solver, &realm.MsgAskPlanet{Owner: account(solver).String(), World: game.ID, Name: "Mine"}).Code)
+	require.Contains(t, w.send(owner, &realm.MsgAskPlanet{Owner: me, World: game.ID, Name: "<i>"}).Log, "a planet's name")
+	had := w.balance(account(owner))
+	w.must(owner, ask)
+	require.Equal(t, int64(1_010_000+sendFee), had-w.balance(account(owner)), "one dukát, and a hundredth for the first land's NFT")
+	require.Equal(t, int64(1_000_000), held())
+	require.Contains(t, w.send(owner, ask).Log, "waits for its planet already")
+	require.NotZero(t, w.send(solver, &realm.MsgDropPlanet{Owner: account(solver).String(), World: game.ID}).Code)
+	w.must(owner, &realm.MsgDropPlanet{Owner: me, World: game.ID})
+	require.Zero(t, held())
+	require.Empty(t, planets().Asks)
+	w.must(owner, ask)
+
+	// Whoever finds a planet with enough continents gets the fee.
+	a := planets().Asks[0]
+	require.Equal(t, "New Ithaca", a.Name)
+	require.Equal(t, realm.BoardHash(w.world(game.ID).Board), a.Board)
+	question := realm.PlanetQuestion{Chain: "dukat-workshop-test", World: a.World, Board: a.Board, Solver: account(solver).String()}
+	var tries atomic.Uint64
+	began := time.Now()
+	nonce, err := question.Search(t.Context(), runtime.NumCPU(), &tries)
+	require.NoError(t, err)
+	t.Logf("found after %d tries in %s", tries.Load(), time.Since(began))
+	find := &realm.MsgFindPlanet{Solver: account(solver).String(), World: game.ID, Nonce: nonce}
+	require.Contains(t, w.send(player, &realm.MsgFindPlanet{Solver: account(player).String(), World: game.ID, Nonce: nonce}).Log, "gives no planet", "an answer is its solver's own")
+	had = w.balance(account(solver))
+	began = time.Now()
+	res := w.must(solver, find)
+	t.Logf("the check took %d gas and %s", res.GasUsed, time.Since(began))
+	require.Equal(t, int64(1_000_000-sendFee), w.balance(account(solver))-had)
+	require.Zero(t, held())
+	require.NotZero(t, w.send(solver, find).Code)
+	require.Contains(t, w.send(owner, ask).Log, "has its planet already")
+
+	all := planets()
+	require.Empty(t, all.Asks)
+	require.Len(t, all.Planets, 2)
+	require.Equal(t, "Pip", all.Planets[0].Seed)
+	p := all.Planets[1]
+	require.Equal(t, []any{uint32(1), "New Ithaca", me, game.ID, question.Seed(nonce)}, []any{p.Id, p.Name, p.Founder, p.World, p.Seed})
+	var lands realm.QueryLandsResponse
+	w.ask("Lands", &realm.QueryLandsRequest{Planet: 1}, &lands)
+	require.Len(t, lands.Lands, 1)
+	require.Equal(t, []any{p.First, me}, []any{lands.Lands[0].Number, lands.Lands[0].Owner})
+	require.Empty(t, w.lands(), "the first planet is another one")
+
+	// Everybody plays there. The founder gets a quarter of what new NFTs cost.
+	var here realm.QueryRealmResponse
+	w.ask("Realm", &realm.QueryRealmRequest{Planet: 1}, &here)
+	require.Equal(t, w.world(game.ID).Board, here.Board)
+	require.Zero(t, here.Tide, "a new planet has a sea of its own age")
+	grown := &realm.Grown{Land: int(p.First), Board: here.Board}
+	gate := realm.Gates(p.Seed)[2]
+	world := realm.World{Seed: p.Seed, Grown: grown}
+	trip, err := pilot.Trip(realm.Start{World: world, Player: account(player).String(), Number: 1, X: gate.X, Y: gate.Y, Friend: -1, Room: realm.LandsEach})
+	require.NoError(t, err)
+	before, saved := w.balance(account(owner)), purse()
+	msg := &realm.MsgTrip{Player: account(player).String(), Number: 1, Start: landOf(gate.X, gate.Y), Log: trip.Log}
+	require.NotZero(t, w.send(player, msg).Code, "on the first planet this trip never happened")
+	msg.Planet = 1
+	w.must(player, msg)
+	require.Equal(t, int64(5_000), w.balance(account(owner))-before)
+	require.Equal(t, int64(5_000), purse()-saved)
+	lands.Lands = nil
+	w.ask("Lands", &realm.QueryLandsRequest{Planet: 1}, &lands)
+	require.Len(t, lands.Lands, 2)
+
+	// The founder walks on the own board, and finds there what grew in the game.
+	first := lands.Lands[0]
+	if first.Number != p.First {
+		first = lands.Lands[1]
+	}
+	l := world.MakeLand(int(first.Number)%realm.Lands, int(first.Number)/realm.Lands)
+	t.Logf("the first land has %d habitats", len(l.Habitats))
+	home := realm.Start{World: world, Player: me, Number: 1, X: int(first.X), Y: int(first.Y), Friend: -1, Room: 3, Owns: func(n int) bool { return n == int(first.Number) }}
+	walk, err := pilot.New(home)
+	require.NoError(t, err)
+	require.NoError(t, walk.Gather(l))
+	require.NoError(t, walk.Go(func(x, y int) bool { return x == home.X && y == home.Y }))
+	require.NoError(t, walk.Act(realm.Home))
+	w.must(owner, &realm.MsgTrip{Player: me, Planet: 1, Number: 1, Start: first.Number, Log: walk.Log})
+	w.block(8*24*time.Hour, nil)
+	w.must(owner, &realm.MsgCollect{Owner: me, Planet: 1, Numbers: []uint32{first.Number}})
+	var who realm.QueryPlayerResponse
+	w.ask("Player", &realm.QueryPlayerRequest{Planet: 1, Address: me}, &who)
+	require.NotZero(t, who.Player.Goods.Wood+who.Player.Goods.Grain+who.Player.Goods.Fish)
+	who = realm.QueryPlayerResponse{}
+	w.ask("Player", &realm.QueryPlayerRequest{Address: me}, &who)
+	require.Equal(t, realm.Player{}, who.Player)
+}

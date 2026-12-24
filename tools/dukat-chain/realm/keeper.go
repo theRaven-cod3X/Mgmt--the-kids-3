@@ -37,24 +37,41 @@ var (
 	landPrefix   = []byte{0x02}
 	animalPrefix = []byte{0x03}
 	playerPrefix = []byte{0x04}
+	planetPrefix = []byte{0x05} // by number, from 1
+	boardPrefix  = []byte{0x06} // the finished board on a planet, by its number
+	askPrefix    = []byte{0x07} // by the game's ID
+	openedPrefix = []byte{0x08} // the planet a game has opened, by the game's ID
+	keptPrefix   = []byte{0x09} // the finished board of an ask, by the game's ID
 )
 
 func numbered(prefix []byte, n uint32) []byte {
 	return binary.BigEndian.AppendUint32(slices.Clone(prefix), n)
 }
 
+// Games are the finished games of Life that can open a planet (../mining).
+type Games interface {
+	// Finished is a world's owner and the middle of its board, so many squares wide. A smaller one is an error.
+	Finished(ctx context.Context, id string, side int) (owner string, board []byte, err error)
+	// MayPlay is an error while the game's writes are paused.
+	MayPlay(ctx context.Context) error
+}
+
 type Keeper struct {
 	store store.KVStoreService
 	bank  bankkeeper.Keeper
+	games Games
 }
 
-func NewKeeper(kv store.KVStoreService, bank bankkeeper.Keeper) Keeper { return Keeper{kv, bank} }
+func NewKeeper(kv store.KVStoreService, bank bankkeeper.Keeper, games Games) Keeper {
+	return Keeper{kv, bank, games}
+}
 
 func DefaultGenesis() GenesisState {
 	return GenesisState{
 		Seed:        "Pip",
-		MintFee:     "10000", // 0.01 dukát, the Charter's fee for an NFT
-		TideSeconds: 561_600, // six and a half days, so an age lasts 91 days
+		MintFee:     "10000",   // 0.01 dukát, the Charter's fee for an NFT
+		TideSeconds: 561_600,   // six and a half days, so an age lasts 91 days
+		PlanetFee:   "1000000", // one dukát
 	}
 }
 
@@ -64,6 +81,9 @@ func (g GenesisState) Validate() error {
 	}
 	if n, ok := math.NewIntFromString(g.MintFee); !ok || n.IsNegative() || n.GT(math.NewInt(10_000_000)) { // the Charter's most
 		return sdkerrors.ErrInvalidRequest.Wrap("mint_fee is a whole number of micro-dukáty, at most 10 dukáty")
+	}
+	if n, ok := math.NewIntFromString(g.PlanetFee); !ok || n.IsNegative() || n.GT(math.NewInt(1_000_000_000)) {
+		return sdkerrors.ErrInvalidRequest.Wrap("planet_fee is a whole number of micro-dukáty, at most 1,000 dukáty")
 	}
 	if g.TideSeconds < 60 || g.TideSeconds > 10*365*86_400 {
 		return sdkerrors.ErrInvalidRequest.Wrap("tide_seconds is between a minute and ten years")
@@ -76,8 +96,12 @@ func (g GenesisState) Validate() error {
 
 // tide is how far the sea has risen by now.
 func (g GenesisState) tide(ctx context.Context) int {
-	age := max(0, sdk.UnwrapSDKContext(ctx).BlockTime().Unix()-g.Born)
-	return int(min(uint64(age)/g.TideSeconds, uint64(LastTide)))
+	return g.TideOf(g.Born, sdk.UnwrapSDKContext(ctx).BlockTime().Unix())
+}
+
+// TideOf is how high the sea stands now on a planet that began at "born".
+func (g GenesisState) TideOf(born, now int64) int {
+	return int(min(uint64(max(0, now-born))/g.TideSeconds, uint64(LastTide)))
 }
 
 type record interface {
@@ -106,27 +130,84 @@ func (k Keeper) genesis(ctx context.Context) (g GenesisState, err error) {
 	return g, err
 }
 
-func (k Keeper) land(ctx context.Context, number uint32) (l LandNFT, found bool, err error) {
-	found, err = k.load(ctx, numbered(landPrefix, number), &l)
+// site is one planet: what the chain keeps about it, under its number.
+type site struct {
+	Keeper
+	Planet
+	// rules are those of all planets, with the seed and the beginning of this one.
+	rules GenesisState
+}
+
+func (k Keeper) on(ctx context.Context, planet uint32) (*site, error) {
+	g, err := k.genesis(ctx)
+	if err != nil {
+		return nil, err
+	}
+	p := &site{k, Planet{Seed: g.Seed, Born: g.Born}, g}
+	if planet == 0 {
+		return p, nil
+	}
+	found, err := k.load(ctx, numbered(planetPrefix, planet), &p.Planet)
+	if err != nil {
+		return nil, err
+	}
+	if !found {
+		return nil, sdkerrors.ErrNotFound.Wrap("there is no such planet")
+	}
+	p.rules.Seed, p.rules.Born = p.Seed, p.Born
+	return p, nil
+}
+
+func (p *site) key(prefix []byte, n uint32) []byte { return numbered(numbered(prefix, p.Id), n) }
+
+func (p *site) land(ctx context.Context, number uint32) (l LandNFT, found bool, err error) {
+	found, err = p.load(ctx, p.key(landPrefix, number), &l)
 	return l, found, err
 }
 
-func (k Keeper) animal(ctx context.Context, id uint32) (a AnimalNFT, found bool, err error) {
-	found, err = k.load(ctx, numbered(animalPrefix, id), &a)
+func (p *site) saveLand(ctx context.Context, l *LandNFT) error {
+	return p.save(ctx, p.key(landPrefix, l.Number), l)
+}
+
+func (p *site) animal(ctx context.Context, id uint32) (a AnimalNFT, found bool, err error) {
+	found, err = p.load(ctx, p.key(animalPrefix, id), &a)
 	return a, found, err
+}
+
+func (p *site) saveAnimal(ctx context.Context, a *AnimalNFT) error {
+	return p.save(ctx, p.key(animalPrefix, a.Id), a)
+}
+
+func (p *site) player(ctx context.Context, who sdk.AccAddress) (one Player, err error) {
+	_, err = p.load(ctx, append(numbered(playerPrefix, p.Id), who...), &one)
+	return one, err
+}
+
+func (p *site) savePlayer(ctx context.Context, who sdk.AccAddress, one *Player) error {
+	return p.save(ctx, append(numbered(playerPrefix, p.Id), who...), one)
+}
+
+// world is the planet as it is now, without the finished board on its first land.
+func (p *site) world(ctx context.Context) World { return World{Seed: p.Seed, Tide: p.rules.tide(ctx)} }
+
+// grown is that board, or nothing on the first planet.
+func (p *site) grown(ctx context.Context) (*Grown, error) {
+	if p.Id == 0 {
+		return nil, nil
+	}
+	board, err := p.store.OpenKVStore(ctx).Get(numbered(boardPrefix, p.Id))
+	return &Grown{int(p.First), board}, err
 }
 
 // Room is how many more lands a player may free.
 func (p Player) Room() int { return max(0, LandsEach-int(max(p.Freed, p.Lands))) }
 
-func playerKey(who sdk.AccAddress) []byte { return append(slices.Clone(playerPrefix), who...) }
-
 func coins(n math.Int) sdk.Coins { return sdk.NewCoins(sdk.NewCoin(dukat.Denom, n)) }
 
-// payFee takes the Charter's fee for some new NFTs: half is burned, and half goes to Pip's purse, which
-// nobody can empty (../envelope).
-func (k Keeper) payFee(ctx context.Context, who sdk.AccAddress, g GenesisState, nfts int) error {
-	each, ok := math.NewIntFromString(g.MintFee)
+// payFee takes the Charter's fee for some new NFTs. Half is burned, and half goes to Pip's purse, which nobody can empty
+// (../envelope). On a planet that somebody opened, half of the purse's part goes to its founder.
+func (p *site) payFee(ctx context.Context, who sdk.AccAddress, nfts int) error {
+	each, ok := math.NewIntFromString(p.rules.MintFee)
 	if !ok {
 		return sdkerrors.ErrLogic.Wrap("mint_fee")
 	}
@@ -134,34 +215,50 @@ func (k Keeper) payFee(ctx context.Context, who sdk.AccAddress, g GenesisState, 
 	if !fee.IsPositive() {
 		return nil
 	}
-	purse := fee.QuoRaw(2)
-	if err := k.bank.SendCoinsFromAccountToModule(ctx, who, ModuleName, coins(fee.Sub(purse))); err != nil {
+	if err := p.bank.SendCoinsFromAccountToModule(ctx, who, ModuleName, coins(fee)); err != nil {
 		return err
 	}
-	if err := k.bank.BurnCoins(ctx, ModuleName, coins(fee.Sub(purse))); err != nil || purse.IsZero() {
+	share := math.ZeroInt()
+	if p.Founder != "" {
+		share = fee.QuoRaw(4)
+	}
+	purse := fee.QuoRaw(2).Sub(share)
+	if err := p.bank.BurnCoins(ctx, ModuleName, coins(fee.Sub(purse).Sub(share))); err != nil {
 		return err
 	}
-	return k.bank.SendCoinsFromAccountToModule(ctx, who, envelope.PurseName, coins(purse))
+	if purse.IsPositive() {
+		if err := p.bank.SendCoinsFromModuleToModule(ctx, ModuleName, envelope.PurseName, coins(purse)); err != nil {
+			return err
+		}
+	}
+	if !share.IsPositive() {
+		return nil
+	}
+	founder, err := address("founder", p.Founder)
+	if err != nil {
+		return err
+	}
+	return p.bank.SendCoinsFromModuleToAccount(ctx, ModuleName, founder, coins(share))
 }
 
 // trip plays a trip again and keeps what it brought home.
-func (k Keeper) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*MsgTripResponse, error) {
-	g, err := k.genesis(ctx)
+func (k *site) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*MsgTripResponse, error) {
+	player, err := k.player(ctx, who)
 	if err != nil {
 		return nil, err
 	}
-	var player Player
-	if _, err := k.load(ctx, playerKey(who), &player); err != nil {
+	grown, err := k.grown(ctx)
+	if err != nil {
 		return nil, err
 	}
 	if msg.Number != player.Trips+1 {
 		return nil, sdkerrors.ErrInvalidRequest.Wrapf("this player's next trip is number %d", player.Trips+1)
 	}
 	// A trip may begin just before the sea rises and be handed in after.
-	if tide := g.tide(ctx); int(msg.Tide) != tide && int(msg.Tide)+1 != tide {
+	if tide := k.rules.tide(ctx); int(msg.Tide) != tide && int(msg.Tide)+1 != tide {
 		return nil, sdkerrors.ErrInvalidRequest.Wrap("the sea has risen since this trip began")
 	}
-	s := Start{World: World{g.Seed, int(msg.Tide)}, Player: who.String(), Number: msg.Number, Friend: -1, Room: player.Room()}
+	s := Start{World: World{k.Seed, int(msg.Tide), grown}, Player: who.String(), Number: msg.Number, Friend: -1, Room: player.Room()}
 	s.Owns = func(number int) bool {
 		l, found, err := k.land(ctx, uint32(number))
 		if err != nil {
@@ -171,10 +268,10 @@ func (k Keeper) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Ms
 	}
 
 	// The place it began.
-	from := slices.IndexFunc(Gates(g.Seed), func(gate Gate) bool { return landAt(gate.X, gate.Y) == int(msg.Start) })
+	from := slices.IndexFunc(Gates(k.Seed), func(gate Gate) bool { return landAt(gate.X, gate.Y) == int(msg.Start) })
 	var home LandNFT
 	if from >= 0 {
-		s.X, s.Y = Gates(g.Seed)[from].X, Gates(g.Seed)[from].Y
+		s.X, s.Y = Gates(k.Seed)[from].X, Gates(k.Seed)[from].Y
 	} else {
 		l, found, err := k.land(ctx, msg.Start)
 		if err != nil {
@@ -189,7 +286,7 @@ func (k Keeper) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Ms
 	var attacked LandNFT
 	helpers := 0
 	if msg.Raid != nil {
-		if attacked, helpers, err = k.attack(ctx, World{g.Seed, g.tide(ctx)}, msg.Raid.Land, s.Player); err != nil {
+		if attacked, helpers, err = k.attack(ctx, k.world(ctx), msg.Raid.Land, s.Player); err != nil {
 			return nil, err
 		}
 		raid := *msg.Raid
@@ -225,7 +322,7 @@ func (k Keeper) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Ms
 			continue
 		}
 		a := AnimalNFT{Id: id, Species: uint32(f.Species), Owner: s.Player, FoundBy: s.Player, Height: now.BlockHeight()}
-		if err := k.save(ctx, numbered(animalPrefix, id), &a); err != nil {
+		if err := k.saveAnimal(ctx, &a); err != nil {
 			return nil, err
 		}
 		res.Animals = append(res.Animals, id)
@@ -240,7 +337,7 @@ func (k Keeper) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Ms
 				l.Collected = now.BlockTime().Unix()
 			}
 			l.X, l.Y = uint32(c.X), uint32(c.Y)
-			if err := k.save(ctx, numbered(landPrefix, l.Number), &l); err != nil {
+			if err := k.saveLand(ctx, &l); err != nil {
 				return nil, err
 			}
 			res.Moved = append(res.Moved, l.Number)
@@ -252,7 +349,7 @@ func (k Keeper) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Ms
 		}
 		l = LandNFT{Number: uint32(c.Land), Owner: s.Player, FreedBy: s.Player, Height: now.BlockHeight(), X: uint32(c.X), Y: uint32(c.Y), Collected: now.BlockTime().Unix(),
 			PeaceUntil: now.BlockTime().Unix() + NewPeaceDays*Day}
-		if err := k.save(ctx, numbered(landPrefix, l.Number), &l); err != nil {
+		if err := k.saveLand(ctx, &l); err != nil {
 			return nil, err
 		}
 		res.Lands = append(res.Lands, l.Number)
@@ -261,19 +358,19 @@ func (k Keeper) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Ms
 	}
 	if t.Conquered {
 		at := now.BlockTime().Unix()
-		if attacked.PeaceUntil > at || player.HoldsUntil > at || !attacked.Met(*s.Raid, helpers, at) || (World{g.Seed, g.tide(ctx)}).Asleep(attacked) {
+		if attacked.PeaceUntil > at || player.HoldsUntil > at || !attacked.Met(*s.Raid, helpers, at) || k.world(ctx).Asleep(attacked) {
 			res.Late++ // somebody was quicker, or it was defended otherwise
 		} else {
 			now.GasMeter().ConsumeGas(harvestWork/workPerGas, "work out a harvest")
-			_, res.Spoils = World{g.Seed, g.tide(ctx)}.Harvest(attacked, at)
+			_, res.Spoils = k.world(ctx).Harvest(attacked, at)
 			res.Conquered, res.Broken = true, attacked.fall(s.Player, at)
 			player.Goods, player.HoldsUntil = player.Goods.plus(res.Spoils), attacked.HeldUntil
-			if err := k.save(ctx, numbered(landPrefix, attacked.Number), &attacked); err != nil {
+			if err := k.saveLand(ctx, &attacked); err != nil {
 				return nil, err
 			}
 		}
 	}
-	if err := k.payFee(ctx, who, g, len(res.Animals)+len(res.Lands)); err != nil {
+	if err := k.payFee(ctx, who, len(res.Animals)+len(res.Lands)); err != nil {
 		return nil, err
 	}
 	if from < 0 {
@@ -281,7 +378,7 @@ func (k Keeper) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Ms
 			return nil, err
 		}
 		home.Trips++
-		if err := k.save(ctx, numbered(landPrefix, home.Number), &home); err != nil {
+		if err := k.saveLand(ctx, &home); err != nil {
 			return nil, err
 		}
 	}
@@ -289,18 +386,18 @@ func (k Keeper) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Ms
 		friend.Trips++
 		friend.Beaten += uint64(t.Beaten)
 		friend.Farthest = max(friend.Farthest, uint32(t.Farthest))
-		if err := k.save(ctx, numbered(animalPrefix, friend.Id), &friend); err != nil {
+		if err := k.saveAnimal(ctx, &friend); err != nil {
 			return nil, err
 		}
 	}
 	player.Trips++
 	now.EventManager().EmitEvent(sdk.NewEvent("trip", sdk.NewAttribute("player", s.Player), sdk.NewAttribute("number", fmt.Sprint(msg.Number)),
 		sdk.NewAttribute("lands", fmt.Sprint(len(res.Lands))), sdk.NewAttribute("animals", fmt.Sprint(len(res.Animals)))))
-	return res, k.save(ctx, playerKey(who), &player)
+	return res, k.savePlayer(ctx, who, &player)
 }
 
 // attack looks up a land that is to be attacked, and how many neighbours help it.
-func (k Keeper) attack(ctx context.Context, w World, number uint32, attacker string) (l LandNFT, helpers int, err error) {
+func (k *site) attack(ctx context.Context, w World, number uint32, attacker string) (l LandNFT, helpers int, err error) {
 	l, found, err := k.land(ctx, number)
 	if err != nil {
 		return l, 0, err
@@ -337,12 +434,24 @@ func address(name, text string) (sdk.AccAddress, error) {
 	return who, nil
 }
 
+// open is a planet, for whatever stops while the game is paused.
+func (s server) open(ctx context.Context, planet uint32) (*site, error) {
+	if err := s.games.MayPlay(ctx); err != nil {
+		return nil, err
+	}
+	return s.on(ctx, planet)
+}
+
 func (s server) Trip(ctx context.Context, msg *MsgTrip) (*MsgTripResponse, error) {
 	who, err := address("player", msg.Player)
 	if err != nil {
 		return nil, err
 	}
-	return s.trip(ctx, msg, who)
+	p, err := s.open(ctx, msg.Planet)
+	if err != nil {
+		return nil, err
+	}
+	return p.trip(ctx, msg, who)
 }
 
 // newOwner checks an address that is to get an NFT.
@@ -358,23 +467,27 @@ func (s server) newOwner(text string) (string, error) {
 }
 
 // count changes how many lands a wallet owns. More than LandsEach it never gets, however they come.
-func (s server) count(ctx context.Context, owner string, change int) error {
+func (s *site) count(ctx context.Context, owner string, change int) error {
 	who, err := address("owner", owner)
 	if err != nil {
 		return err
 	}
-	var p Player
-	if _, err := s.load(ctx, playerKey(who), &p); err != nil {
+	p, err := s.player(ctx, who)
+	if err != nil {
 		return err
 	}
 	if change > 0 && p.Lands >= LandsEach {
 		return sdkerrors.ErrInvalidRequest.Wrapf("they have %d lands already, the most for one wallet", LandsEach)
 	}
 	p.Lands = uint32(int(p.Lands) + change)
-	return s.save(ctx, playerKey(who), &p)
+	return s.savePlayer(ctx, who, &p)
 }
 
-func (s server) GiveLand(ctx context.Context, msg *MsgGiveLand) (*MsgGiveLandResponse, error) {
+func (srv server) GiveLand(ctx context.Context, msg *MsgGiveLand) (*MsgGiveLandResponse, error) {
+	s, err := srv.on(ctx, msg.Planet)
+	if err != nil {
+		return nil, err
+	}
 	l, found, err := s.land(ctx, msg.Number)
 	if err != nil {
 		return nil, err
@@ -382,7 +495,7 @@ func (s server) GiveLand(ctx context.Context, msg *MsgGiveLand) (*MsgGiveLandRes
 	if !found || l.Owner != msg.Owner {
 		return nil, sdkerrors.ErrUnauthorized.Wrap("only a land's owner gives it away")
 	}
-	if l.Owner, err = s.newOwner(msg.To); err != nil {
+	if l.Owner, err = srv.newOwner(msg.To); err != nil {
 		return nil, err
 	}
 	if l.Owner == msg.Owner {
@@ -394,10 +507,14 @@ func (s server) GiveLand(ctx context.Context, msg *MsgGiveLand) (*MsgGiveLandRes
 	if err := s.count(ctx, l.Owner, 1); err != nil {
 		return nil, err
 	}
-	return &MsgGiveLandResponse{}, s.save(ctx, numbered(landPrefix, l.Number), &l)
+	return &MsgGiveLandResponse{}, s.saveLand(ctx, &l)
 }
 
-func (s server) GiveAnimal(ctx context.Context, msg *MsgGiveAnimal) (*MsgGiveAnimalResponse, error) {
+func (srv server) GiveAnimal(ctx context.Context, msg *MsgGiveAnimal) (*MsgGiveAnimalResponse, error) {
+	s, err := srv.on(ctx, msg.Planet)
+	if err != nil {
+		return nil, err
+	}
 	a, found, err := s.animal(ctx, msg.Id)
 	if err != nil {
 		return nil, err
@@ -405,15 +522,23 @@ func (s server) GiveAnimal(ctx context.Context, msg *MsgGiveAnimal) (*MsgGiveAni
 	if !found || a.Owner != msg.Owner {
 		return nil, sdkerrors.ErrUnauthorized.Wrap("only an animal's owner gives it away")
 	}
-	if a.Owner, err = s.newOwner(msg.To); err != nil {
+	if a.Owner, err = srv.newOwner(msg.To); err != nil {
 		return nil, err
 	}
-	return &MsgGiveAnimalResponse{}, s.save(ctx, numbered(animalPrefix, a.Id), &a)
+	return &MsgGiveAnimalResponse{}, s.saveAnimal(ctx, &a)
 }
 
-func (s server) Realm(ctx context.Context, _ *QueryRealmRequest) (*QueryRealmResponse, error) {
-	g, err := s.genesis(ctx)
-	return &QueryRealmResponse{Realm: g, Tide: uint32(g.tide(ctx))}, err
+func (s server) Realm(ctx context.Context, req *QueryRealmRequest) (*QueryRealmResponse, error) {
+	p, err := s.on(ctx, req.Planet)
+	if err != nil {
+		return nil, err
+	}
+	res := &QueryRealmResponse{Realm: p.rules, Tide: uint32(p.rules.tide(ctx)), Planet: p.Planet}
+	grown, err := p.grown(ctx)
+	if grown != nil {
+		res.Board = grown.Board
+	}
+	return res, err
 }
 
 // list reads up to pageOf records from a number on.
@@ -434,7 +559,7 @@ func (k Keeper) list(ctx context.Context, prefix []byte, from uint32, each func(
 
 func (s server) Lands(ctx context.Context, req *QueryLandsRequest) (*QueryLandsResponse, error) {
 	res := &QueryLandsResponse{}
-	return res, s.list(ctx, landPrefix, req.From, func(data []byte) error {
+	return res, s.list(ctx, numbered(landPrefix, req.Planet), req.From, func(data []byte) error {
 		var l LandNFT
 		err := l.Unmarshal(data)
 		res.Lands = append(res.Lands, l)
@@ -444,7 +569,7 @@ func (s server) Lands(ctx context.Context, req *QueryLandsRequest) (*QueryLandsR
 
 func (s server) Animals(ctx context.Context, req *QueryAnimalsRequest) (*QueryAnimalsResponse, error) {
 	res := &QueryAnimalsResponse{}
-	return res, s.list(ctx, animalPrefix, req.From, func(data []byte) error {
+	return res, s.list(ctx, numbered(animalPrefix, req.Planet), req.From, func(data []byte) error {
 		var a AnimalNFT
 		err := a.Unmarshal(data)
 		res.Animals = append(res.Animals, a)
@@ -457,17 +582,17 @@ func (s server) Player(ctx context.Context, req *QueryPlayerRequest) (*QueryPlay
 	if err != nil {
 		return nil, err
 	}
+	p, err := s.on(ctx, req.Planet)
+	if err != nil {
+		return nil, err
+	}
 	res := &QueryPlayerResponse{}
-	_, err = s.load(ctx, playerKey(who), &res.Player)
+	res.Player, err = p.player(ctx, who)
 	return res, err
 }
 
 // harvest works out what waits on an own land, and marks it as collected. The caller keeps the land and the goods.
-func (s server) harvest(ctx context.Context, owner string, number uint32) (l LandNFT, w World, waiting Goods, err error) {
-	g, err := s.genesis(ctx)
-	if err != nil {
-		return l, w, waiting, err
-	}
+func (s *site) harvest(ctx context.Context, owner string, number uint32) (l LandNFT, w World, waiting Goods, err error) {
 	l, found, err := s.land(ctx, number)
 	if err != nil {
 		return l, w, waiting, err
@@ -480,7 +605,7 @@ func (s server) harvest(ctx context.Context, owner string, number uint32) (l Lan
 		return l, w, waiting, sdkerrors.ErrUnauthorized.Wrap("this is not your land")
 	}
 	now.GasMeter().ConsumeGas(harvestWork/workPerGas, "work out a harvest")
-	w = World{g.Seed, g.tide(ctx)}
+	w = s.world(ctx)
 	if w.Asleep(l) {
 		return l, w, waiting, sdkerrors.ErrInvalidRequest.Wrap("this camp sleeps under water. Build a new one higher up first")
 	}
@@ -489,7 +614,11 @@ func (s server) harvest(ctx context.Context, owner string, number uint32) (l Lan
 	return l, w, waiting, nil
 }
 
-func (s server) Collect(ctx context.Context, msg *MsgCollect) (*MsgCollectResponse, error) {
+func (srv server) Collect(ctx context.Context, msg *MsgCollect) (*MsgCollectResponse, error) {
+	s, err := srv.open(ctx, msg.Planet)
+	if err != nil {
+		return nil, err
+	}
 	who, err := address("owner", msg.Owner)
 	if err != nil {
 		return nil, err
@@ -504,22 +633,26 @@ func (s server) Collect(ctx context.Context, msg *MsgCollect) (*MsgCollectRespon
 			return nil, err
 		}
 		res.Goods = res.Goods.plus(waiting)
-		if err := s.save(ctx, numbered(landPrefix, l.Number), &l); err != nil {
+		if err := s.saveLand(ctx, &l); err != nil {
 			return nil, err
 		}
 	}
 	if res.Goods.none() {
 		return nil, sdkerrors.ErrInvalidRequest.Wrap("nothing is ripe yet")
 	}
-	var p Player
-	if _, err := s.load(ctx, playerKey(who), &p); err != nil {
+	p, err := s.player(ctx, who)
+	if err != nil {
 		return nil, err
 	}
 	p.Goods = p.Goods.plus(res.Goods)
-	return res, s.save(ctx, playerKey(who), &p)
+	return res, s.savePlayer(ctx, who, &p)
 }
 
-func (s server) Build(ctx context.Context, msg *MsgBuild) (*MsgBuildResponse, error) {
+func (srv server) Build(ctx context.Context, msg *MsgBuild) (*MsgBuildResponse, error) {
+	s, err := srv.open(ctx, msg.Planet)
+	if err != nil {
+		return nil, err
+	}
 	who, err := address("owner", msg.Owner)
 	if err != nil {
 		return nil, err
@@ -535,8 +668,8 @@ func (s server) Build(ctx context.Context, msg *MsgBuild) (*MsgBuildResponse, er
 	if err != nil {
 		return nil, sdkerrors.ErrInvalidRequest.Wrap(err.Error())
 	}
-	var p Player
-	if _, err := s.load(ctx, playerKey(who), &p); err != nil {
+	p, err := s.player(ctx, who)
+	if err != nil {
 		return nil, err
 	}
 	left, enough := p.Goods.plus(waiting).minus(cost)
@@ -548,14 +681,18 @@ func (s server) Build(ctx context.Context, msg *MsgBuild) (*MsgBuildResponse, er
 		l.Buildings = append(l.Buildings, 0)
 	}
 	l.Buildings[msg.Building]++
-	if err := s.save(ctx, numbered(landPrefix, l.Number), &l); err != nil {
+	if err := s.saveLand(ctx, &l); err != nil {
 		return nil, err
 	}
-	return &MsgBuildResponse{Size_: l.Buildings[msg.Building]}, s.save(ctx, playerKey(who), &p)
+	return &MsgBuildResponse{Size_: l.Buildings[msg.Building]}, s.savePlayer(ctx, who, &p)
 }
 
 // Drill adds hoplites and says how they stand. It works while a rival holds the harvest too.
-func (s server) Drill(ctx context.Context, msg *MsgDrill) (*MsgDrillResponse, error) {
+func (srv server) Drill(ctx context.Context, msg *MsgDrill) (*MsgDrillResponse, error) {
+	s, err := srv.open(ctx, msg.Planet)
+	if err != nil {
+		return nil, err
+	}
 	who, err := address("owner", msg.Owner)
 	if err != nil {
 		return nil, err
@@ -577,8 +714,8 @@ func (s server) Drill(ctx context.Context, msg *MsgDrill) (*MsgDrillResponse, er
 	case now-l.Drilled < DrillRest:
 		return nil, sdkerrors.ErrInvalidRequest.Wrap("a defence can be changed once an hour")
 	}
-	var p Player
-	if _, err := s.load(ctx, playerKey(who), &p); err != nil {
+	p, err := s.player(ctx, who)
+	if err != nil {
 		return nil, err
 	}
 	cost := HopliteCost.each(func(n uint64) uint64 { return n * uint64(msg.Hoplites) })
@@ -589,8 +726,8 @@ func (s server) Drill(ctx context.Context, msg *MsgDrill) (*MsgDrillResponse, er
 	p.Goods = left
 	l.HoplitesBefore, l.FormationBefore, l.Drilled = l.Hoplites, l.Formation, now
 	l.Hoplites, l.Formation = l.Hoplites+msg.Hoplites, msg.Formation
-	if err := s.save(ctx, numbered(landPrefix, l.Number), &l); err != nil {
+	if err := s.saveLand(ctx, &l); err != nil {
 		return nil, err
 	}
-	return &MsgDrillResponse{Hoplites: l.Hoplites}, s.save(ctx, playerKey(who), &p)
+	return &MsgDrillResponse{Hoplites: l.Hoplites}, s.savePlayer(ctx, who, &p)
 }

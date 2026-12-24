@@ -92,7 +92,7 @@ func TestTheWorldIsTheSameFromEverywhere(t *testing.T) {
 		fmt.Fprint(sum, l.Habitats)
 	}
 	fmt.Fprint(sum, realm.Gates("Pip"))
-	require.Equal(t, "009448dcc5776f14", hex.EncodeToString(sum.Sum(nil))[:16])
+	require.Equal(t, "9032052190e51747", hex.EncodeToString(sum.Sum(nil))[:16])
 }
 
 func TestAFalseLogIsRefused(t *testing.T) {

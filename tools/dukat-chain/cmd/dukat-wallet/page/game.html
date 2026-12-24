@@ -70,6 +70,10 @@
         <p>You ask for a board twice as wide and set a fee aside. Other players’ computers then look for new squares that keep it developing for <span data-rule="times">9</span> times as many generations.</p>
         <p>A world gets wider until it is 512 × 512. From there it can live on for ever: each round puts new squares on a quarter of the board, and life has to go on for at least 18,000 more generations. Each round is harder to find than the last, so its fee is higher.</p>
         <p>The first right answer makes your NFT grow, and whoever found it gets the whole fee. The world stays yours. If you close the request before that, the fee comes back to you.</p></details></li>
+      <li class="block"><details><summary>How your world opens a planet</summary>
+        <p>A world of 256 × 256 is big enough to open a planet in the <a href="realm.html">big world</a>: 16,384 × 16,384 squares, with several continents and oceans between them. Your board is its first land, and that land is yours. What still lives on it lives there too.</p>
+        <p>You give the planet its name and set a fee aside. Other players’ computers then try planets until one has at least six big continents. Whoever finds one gets the fee. Your own computer can look too.</p>
+        <p>Everybody can play there. Each new NFT on your planet costs its small fee: half is burned, a quarter goes to Pip’s purse and a quarter to you. A game opens one planet, once, and it goes on living and growing as before.</p></details></li>
       <li class="block"><details><summary>How your world earns</summary>
         <p>Every payment on this chain travels in a world and uses up one generation that the validators have checked. It pays a small carrying fee. The longer your world has lived, the bigger your part of it: from 20% to 50%. Pip’s purse gets 20% and helps worlds to grow. The validators get 30%, and what is left is burned.</p>
         <p>When nothing new happens on the board any more, the world rests. Fees can then wait for it to grow, for up to 30 days. The coins themselves always arrive at once.</p>
@@ -83,7 +87,7 @@
     </ul>
   </section>
   <section>
-    <h2>Worlds that want to grow</h2>
+    <h2>Worlds that want something</h2>
     <p class="quiet" id="rule"></p>
     <ul class="list worlds" id="asked"></ul>
   </section>
@@ -123,6 +127,15 @@
   <h2 id="grow-title">Ask for a bigger board</h2>
   <p id="grow-words"></p>
   <p class="quiet">The fee waits on the chain and goes to whoever finds the board. You can close the request and take the fee back until then.</p>
+  <p class="wrong" role="alert" hidden></p>
+  <div class="acts"><button type="button" class="cancel" data-close>Cancel</button><button class="go">Open Keplr</button></div>
+</form></dialog>
+
+<dialog id="open" aria-labelledby="open-title"><form method="dialog">
+  <h2 id="open-title">Open its planet</h2>
+  <p>Your board becomes the first land of a planet of 16,384 × 16,384 squares. Somebody’s computer finds the rest: continents with oceans between them.</p>
+  <label>Its name<small>2 to 24 letters. Everyone sees it, and it stays</small><input name="name" required minlength="2" maxlength="24" autocomplete="off"></label>
+  <p class="quiet" id="open-words"></p>
   <p class="wrong" role="alert" hidden></p>
   <div class="acts"><button type="button" class="cancel" data-close>Cancel</button><button class="go">Open Keplr</button></div>
 </form></dialog>

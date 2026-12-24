@@ -70,7 +70,7 @@ func TestTheBigWorld(t *testing.T) {
 	}
 
 	all := look()
-	require.Len(t, all["gates"], 16)
+	require.Len(t, all["gates"], 15)
 	require.Nil(t, all["trip"])
 	piece, problem := visit(t, "/api/realm/map?x=0&y=0&step=64&tide=0", nil)
 	require.Empty(t, problem)

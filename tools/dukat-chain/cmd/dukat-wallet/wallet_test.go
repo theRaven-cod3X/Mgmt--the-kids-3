@@ -27,6 +27,7 @@ import (
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm"
 )
 
 func TestMain(m *testing.M) {
@@ -394,6 +395,14 @@ func TestSearchEndsWithItsQuestion(t *testing.T) {
 	m.end()
 	<-third.done
 	require.Nil(t, m.look(chainID, asked))
+
+	// A planet is found by its own search, which ends when nobody asks for it any more.
+	q := realm.PlanetQuestion{Chain: chainID, World: "a", Board: "b", Solver: someone().String()}
+	seek := func() { m.begin(q, &search{chain: q.Chain, world: q.World, solver: q.Solver, planet: true}) }
+	seek()
+	require.True(t, m.look(chainID, []worldView{{ID: "a", Sought: &sought{}}}).Planet)
+	seek()
+	require.Nil(t, m.look(chainID, asked), "a bigger board is another question")
 }
 
 // A saved world is a chain of boards, and only the first starts one. What is inside each is the chain's to check.

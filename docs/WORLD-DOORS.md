@@ -35,12 +35,15 @@ Answers are JSON. An error has status 400 and `{"error": "why, in plain words"}`
 
 | Question | Answer |
 | --- | --- |
+| `GET /api/planets?address=` | All `planets`: `id`, `name`, `tide`, `mine` when this wallet opened it, and `world`, the game it came from |
 | `GET /api/realm?address=` | The world, everyone's lands, and with an address the player's own things and the trip under way. Ask it first, and again every five seconds |
 | `GET /api/realm/map?x=&y=&step=&tide=` | 256 × 256 points in rows, each `step` squares apart: `tiles` and `heights`. `step` is 1, 2, 4 up to 64. `x` and `y` are multiples of `256 * step` |
 | `GET /api/realm/land?number=&tide=` | `habitats`, `ownable`, `daily` harvest, `level` from 0 to 3 |
 | `POST /api/realm/begin` `{address, start, friend, attack}` | Begins a trip and forgets the last one. `start` is the number of a temple's land or of an own land. `friend` is an own animal's ID **plus one**, or 0. `attack` is the number of a rival's land **plus one**, or 0 for a peaceful trip |
 | `POST /api/realm/do` `{address, act, times, added}` | The trip after 1 to 10 ticks of one act |
 | `GET /api/realm/puzzle?address=` | The puzzle of the animal that is close enough |
+
+**Planets.** `GET /api/realm`, `/map` and `/land` take `planet=`, a number from `/api/planets`, and `begin` takes `planet` in its body. So do the intents `harvest`, `build`, `drill`, `give_land` and `give_animal`. Without it they mean 0, Deucalion's world. Ask `/api/realm` or `/api/planets` before a planet's map. A wallet has one trip under way at a time, whatever the planet, so `do` and `puzzle` need no number.
 
 The map never changes for the same `x`, `y`, `step` and `tide` of one `seed`, so a client keeps it. During a trip use the trip's `tide`.
 
@@ -57,6 +60,7 @@ The map never changes for the same `x`, `y`, `step` and `tide` of one `seed`, so
 
 ### What the world tells
 
+- `planet` and its `name`, `founded` when this wallet opened it, `first`, the number of the land that came from the Game of Life (the first planet has none), and `away`, the planet on which this wallet has a trip, when it is another one.
 - `tide`, `age`, `ages`, `nextAge` (seconds until it, 0 in the last one), `gates` with their `temples` in the same order, `species` with `name`, `gift` and `myth`, `buildings` with `name` and `does`, `mintFee`, `landsEach`.
 - `lands`: `number`, `x` and `y` of the camp, `mine`, `asleep`, and the defence: `defenders` in all, of them `hoplites` drilled and `helpers` from neighbours, and `formation`. `peace` is for how many seconds nobody can attack, `held` for how many a rival has the harvest, and `prize` says that this rival is the player. Then they have `daily` and `waiting` too. Own ones also have `rests` (seconds until the defence can be changed again), `wet` (no trip can begin there), `buildings` (five sizes, 0 to 3), `costs` of each next size (`null` at size 3), `daily`, `waiting`, `full`, and `sleeps`, the seconds until the sea comes.
 - `animals` of the player: `id`, `species`, `land`, `trips`, `beaten`, `farthest`.

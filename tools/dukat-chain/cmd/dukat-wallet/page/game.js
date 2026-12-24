@@ -429,26 +429,38 @@ sends($('bring').querySelector('form'), () => {
   return [{ do: 'bring_world', file: saved }, 'Your world is on the chain'];
 });
 
-const search = async (world) => { await ask('search', { address: page.me.address, world }); await page.look(); };
+const search = async (world, planet = false) => { await ask('search', { address: page.me.address, world, planet }); await page.look(); };
 
 const solved = ({ accepted, paid, ...block }, fee) => (accepted
   ? tell('The world has grown', 'You were paid ' + nice(paid) + ' DUKT. ' + landed(block, fee))
   : tell('That was no answer', 'The board settled too early, and a part of your stake was burned. ' + landed(block, fee)));
+const opened = ({ planet, paid, ...block }, fee) => tell('A new planet', 'It is planet ' + count(planet) + ' in the big world. You were paid ' + nice(paid) + ' DUKT. ' + landed(block, fee));
 
-/** What this computer is doing for a world that wants to grow. */
-function work(w) {
-  if (!page.me || !w.stake) return null;
-  const s = seen.search?.world === w.id && seen.search.address === page.me.address ? seen.search : null;
+let naming = null; // the world whose planet the open form is about
+function openPlanet(w) {
+  naming = w;
+  const form = $('open').querySelector('form');
+  form.reset();
+  form.querySelector('.wrong').hidden = true;
+  $('open-words').textContent = 'You set ' + nice(seen.planetFee) + ' DUKT aside for whoever finds it, and can take it back until then. The NFT of the first land costs ' + nice(seen.landFee) + ' DUKT, and the network’s fee comes on top.';
+  $('open').showModal();
+}
+sends($('open').querySelector('form'), (f) => [{ do: 'ask_planet', world: naming.id, name: f.name }, 'Your planet is wanted']);
+
+/** What this computer is doing for a world that wants to grow, or to open its planet. */
+function work(w, planet = false) {
+  if (!page.me || !(planet ? w.sought : w.stake)) return null;
+  const s = seen.search?.world === w.id && seen.search.address === page.me.address && Boolean(seen.search.planet) === planet ? seen.search : null;
   const box = el('div', { className: 'search' });
   const acts = el('div', { className: 'acts' });
   const button = (text, className, act) => acts.append(el('button', { type: 'button', textContent: text, className, onclick: act }));
   const quietly = (act) => async () => { try { await act(); } catch (e) { tell('Not done', whyNot(e)); } };
   if (!s) {
-    box.append(el('p', { textContent: 'You are in. Your computer can look for the board now.' }));
-    button('Start looking', 'go', quietly(() => search(w.id)));
+    box.append(el('p', { textContent: planet ? 'Your computer can look for the planet. It often takes less than a minute.' : 'You are in. Your computer can look for the board now.' }));
+    button('Start looking', 'go', quietly(() => search(w.id, planet)));
   } else if (s.found) {
     box.append(el('p', { textContent: 'Found after ' + plural(s.tries, 'try', 'tries') + ' in ' + time(s.seconds) + '.' }));
-    button('Hand it in', 'go', press({ do: 'solve_world', world: w.id, nonce: s.nonce }, solved));
+    button('Hand it in', 'go', press({ do: planet ? 'find_planet' : 'solve_world', world: w.id, nonce: s.nonce }, planet ? opened : solved));
   } else {
     box.append(el('p', { textContent: 'Looking. ' + plural(s.tries, 'try', 'tries') + ' in ' + time(s.seconds) + '.' }),
       el('p', { className: 'quiet small', textContent: 'It goes on when you close this page, until you stop it or end dukat-wallet.' }));
@@ -511,10 +523,17 @@ function card(w) {
   if (w.stake) line('Your stake: ' + nice(w.stake) + ' DUKT');
   if (mine && w.carries) text.append(carrying(w.carries));
   if (w.asked) text.append(work(w) || '');
-  if (mine && w.next) button(w.next.round > 1 ? 'Ask for round ' + count(w.next.round) : 'Ask for a bigger board', () => askToGrow(w), 'go');
+  if (w.sought) {
+    line('Wants the planet “' + w.sought.name + '”, with at least six big continents. ' + (w.sought.mine ? 'You set ' : 'Pays ') + nice(w.sought.fee) + ' DUKT' + (w.sought.mine ? ' aside.' : '.'), '');
+    text.append(work(w, true) || '');
+  }
+  if (w.planet) text.append(el('p', {}, el('a', { href: 'realm.html#planet=' + w.planet.id, textContent: 'Its planet: ' + w.planet.name })));
+  if (mine && w.opens) button('Open its planet', () => openPlanet(w), 'go');
+  if (mine && w.next) button(w.next.round > 1 ? 'Ask for round ' + count(w.next.round) : 'Ask for a bigger board', () => askToGrow(w), w.opens ? '' : 'go');
   if (page.me && w.asked && !w.stake) button('Join with a stake', () => stake(w), mine ? '' : 'go');
   button(w.side > 32 ? 'Watch it grow' : m ? 'Watch the match' : 'Watch it live', async () => { try { await watch(w.id); } catch (e) { tell('Not done', whyNot(e)); } });
   if (w.stake) button('Take your stake back', press({ do: 'leave_world', world: w.id }, 'Your stake is back'));
+  if (w.sought?.mine) button('Stop looking for its planet', press({ do: 'drop_planet', world: w.id }, 'Stopped. The fee is back'));
   if (mine && w.asked) button('Close the request', press({ do: 'close_world', world: w.id }, 'Closed. The fee is back'));
   if (mine && w.carries && number(w.carries.earned) !== '0') button('Collect ' + nice(w.carries.earned) + ' DUKT', press({ do: 'collect_world', world: w.id }, 'Collected'));
   if (mine && w.carries?.cost) button(w.carries.automatic ? 'Add to the deposit' : 'Let it grow by itself', () => automate(w));
@@ -538,9 +557,9 @@ function show() {
   // The biggest first. A match that waits for Pip comes before them.
   const worlds = seen.worlds.toSorted((a, b) => Number(a.settled) - Number(b.settled) || b.generations - a.generations || (a.id < b.id ? -1 : 1));
   const own = worlds.filter((w) => w.owner === me?.address);
-  const others = worlds.filter((w) => w.owner !== me?.address && (w.asked || w.stake));
+  const others = worlds.filter((w) => w.owner !== me?.address && (w.asked || w.stake || w.sought));
   if (me) replace($('mine'), own.length ? own.map(card) : nothing('You have none yet. Your first match makes one.'));
-  replace($('asked'), others.length ? others.map(card) : nothing('Nobody else asks for a bigger board now.'));
+  replace($('asked'), others.length ? others.map(card) : nothing('Nobody else asks for a bigger board or a planet now.'));
 }
 
 async function look() {

@@ -14,9 +14,13 @@
   <span class="beat" id="beat"><i></i><span id="block">Looking for the chain</span></span></header>
 <nav class="rooms" aria-label="Pages"><a href="/">Wallet</a><a href="senate.html">Senate</a><a href="game.html">Game</a><a href="realm.html" aria-current="page">World</a></nav>
 <main>
-  <h1>Deucalion’s world</h1>
+  <h1 id="name">Deucalion’s world</h1>
   <p class="lead">Walk through a world of Greek myths. Win animals over, free a land and build your camp, while the sea slowly rises.</p>
   <p class="wrong stamp" id="trouble" role="alert" hidden></p>
+  <section id="planets" aria-labelledby="planets-title" hidden>
+    <h2 id="planets-title">The sea of worlds</h2>
+    <ul id="globes"></ul>
+  </section>
 
   <section id="stage" aria-label="The world">
     <div class="view"><canvas id="map" tabindex="0" role="application" aria-describedby="keys"></canvas>
@@ -88,6 +92,9 @@
       <li class="block"><details><summary>The map</summary>
         <p>A white temple is a place where trips begin. A land with a golden frame is yours, and one with a white frame belongs to somebody else. A red frame means that a rival holds the harvest. Cyan shapes are where animals and enemies live.</p>
         <p>Drag the map to move it, and use + and − to come closer. Touch a land to hear who guards it and what it would give.</p></details></li>
+      <li class="block"><details><summary>Planets</summary>
+        <p>Whoever has grown a <a href="game.html">game</a> to 256 × 256 squares can open a planet with it. The finished board is the planet’s first land, and the rest grows from the number that another player’s computer found. Each planet is 16,384 × 16,384 squares, with at least six big continents and oceans between them.</p>
+        <p>Every planet is a world of its own: its lands, animals, stores and rising sea belong only there. You can play on all of them. On a planet that a player opened, a quarter of the fee for each new NFT goes to that player.</p></details></li>
       <li class="block"><details><summary>A trip</summary>
         <p>You walk in from a temple or from your own camp. Explore, win animals over, beat the guards and build a camp. Then go home: from where you began, from any temple or from a camp you built.</p>
         <p>If your hearts run out, or a quarter of an hour of walking is over, you lose what this one trip found, and nothing else.</p>

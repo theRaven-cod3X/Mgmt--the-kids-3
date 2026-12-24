@@ -32,6 +32,8 @@ So the first two steps are quick and the third is real work. A world that lived 
 
 ### It lives on for ever
 
+A world of 256 × 256 can also [open a planet](REALM.md#planets) of 16,384 × 16,384 squares in the big world. That is another search with its own fee, and changes nothing here.
+
 After 256 × 256 a world gets one last wider board, 512 × 512, and then keeps that width. Its owner can ask for **round after round without end**. In each round a big hashed drawing joins one quarter of the board, another quarter each time, and nothing that lives there is taken away. The board then has to be still developing after so many **more** generations. They add up: the world's age only ever rises.
 
 | Round | More generations | Tries, estimated | Search on three processors | Fee |

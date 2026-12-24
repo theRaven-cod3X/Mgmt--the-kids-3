@@ -290,3 +290,29 @@ func (k Keeper) solve(ctx context.Context, msg *MsgSolveWorld, solver sdk.AccAdd
 
 // MayPlay is an error while the game's writes are paused.
 func (k Keeper) MayPlay(ctx context.Context) error { return k.games.MayPlay(ctx) }
+
+// Finished is a world's owner and the middle of its board, "side" squares wide. A world that is not so wide yet is an error.
+func (k Keeper) Finished(ctx context.Context, id string, side int) (owner string, board []byte, err error) {
+	w, err := k.world(ctx, id)
+	if err != nil {
+		return "", nil, err
+	}
+	n := Side(w.Revision)
+	if n < side {
+		return "", nil, sdkerrors.ErrInvalidRequest.Wrapf("this world has to grow to %d by %d squares first", side, side)
+	}
+	packed, err := k.store.OpenKVStore(ctx).Get(key(boardPrefix, id))
+	if err != nil {
+		return "", nil, err
+	}
+	if len(packed) != n*n/8 {
+		return "", nil, sdkerrors.ErrLogic.Wrap("this world has no board")
+	}
+	out, edge := make([]byte, side*side/8), (n-side)/2
+	for i := range side * side {
+		if at := (i/side+edge)*n + i%side + edge; packed[at/8]>>(at%8)&1 == 1 {
+			out[i/8] |= 1 << (i % 8)
+		}
+	}
+	return w.Owner, out, nil
+}

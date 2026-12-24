@@ -117,7 +117,7 @@ func onlyHere(at string, next http.Handler) http.Handler {
 func pageHandler(node string, files, shell fs.FS) http.Handler {
 	mux := http.NewServeMux()
 	looking := &miner{}
-	out := &walks{all: map[string]*walk{}}
+	out := &walks{all: map[string]*walk{}, planets: map[uint32]planet{}}
 	static := func(files fs.FS, more string) http.Handler {
 		serve := http.FileServerFS(files)
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -194,7 +194,8 @@ func pageHandler(node string, files, shell fs.FS) http.Handler {
 	answer("POST /api/search", func(r *http.Request, c *chain) (any, error) {
 		var ask struct {
 			Address string `json:"address"`
-			World   string `json:"world"` // none ends the search
+			World   string `json:"world"`  // none ends the search
+			Planet  bool   `json:"planet"` // look for this game's planet, not for a bigger board
 		}
 		if err := json.NewDecoder(r.Body).Decode(&ask); err != nil {
 			return nil, errors.New("this request cannot be read")
@@ -206,6 +207,14 @@ func pageHandler(node string, files, shell fs.FS) http.Handler {
 		who, err := account(ask.Address)
 		if err != nil {
 			return nil, err
+		}
+		if ask.Planet {
+			q, err := c.planetQuestion(r.Context(), who, ask.World)
+			if err != nil {
+				return nil, err
+			}
+			looking.begin(q, &search{chain: q.Chain, world: q.World, solver: q.Solver, planet: true})
+			return object{}, nil
 		}
 		p, err := c.puzzle(r.Context(), who, ask.World)
 		if err != nil {
@@ -219,7 +228,18 @@ func pageHandler(node string, files, shell fs.FS) http.Handler {
 		if err != nil {
 			return nil, err
 		}
-		return out.look(r.Context(), c, who)
+		number, err := planetIn(r)
+		if err != nil {
+			return nil, err
+		}
+		return out.look(r.Context(), c, number, who)
+	})
+	answer("GET /api/planets", func(r *http.Request, c *chain) (any, error) {
+		who, err := whose(r)
+		if err != nil {
+			return nil, err
+		}
+		return out.list(r.Context(), c, who)
 	})
 	here("GET /api/realm/map", out.ground)
 	here("GET /api/realm/land", out.land)
