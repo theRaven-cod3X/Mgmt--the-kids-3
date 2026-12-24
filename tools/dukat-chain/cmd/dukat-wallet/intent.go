@@ -35,6 +35,17 @@ type intent struct {
 	Name      string    `json:"name,omitempty"`   // create_validator
 	Keeps     string    `json:"keeps,omitempty"`  // create_validator: the commission, in percent
 
+	// In the Senate and the common life (senate.go), where ID is an election's, a proposal's, a petition's or a grant's.
+	Seat    uint32   `json:"seat,omitempty"`
+	Text    string   `json:"text,omitempty"` // a statement, reasons, a petition, a panel's advice
+	Link    string   `json:"link,omitempty"`
+	Ballot  string   `json:"ballot,omitempty"` // "3=1,4;14=": seats, and the numbers of the candidates approved
+	Stage   uint8    `json:"stage,omitempty"`  // of an election: 1, or 2 for the runoff
+	Salt    string   `json:"salt,omitempty"`   // of a sealed ballot. In the app and the terminal the key makes it
+	Honour  string   `json:"honour,omitempty"`
+	Fact    string   `json:"fact,omitempty"` // what an honour is for, such as jury:7
+	Entries []uint32 `json:"entries,omitempty"`
+
 	// In the game (game.go).
 	World  string `json:"world,omitempty"`  // the ID of a world
 	Small  string `json:"small,omitempty"`  // play: the 8 by 8 drawing, 0 or 1 for each square
@@ -47,19 +58,29 @@ type intent struct {
 }
 
 type proposal struct {
-	Kind    string `json:"kind"` // ordinary or charter
+	Kind    string `json:"kind"` // ordinary, charter or recall
 	Title   string `json:"title"`
 	Summary string `json:"summary"`
 	Link    string `json:"link,omitempty"`
 	// What the timelock does if the proposal passes. Without one it is a statement.
-	Action  string      `json:"action,omitempty"` // pay, add_member, remove_member, stake_treasury, set_verdict or let_in
+	Action  string      `json:"action,omitempty"` // one of those in actions below, or let_in
 	Who     string      `json:"who,omitempty"`
 	Amount  string      `json:"amount,omitempty"`
 	Fact    *factMatter `json:"fact,omitempty"` // set_verdict: an appeal against what a jury found
 	Verdict string      `json:"verdict,omitempty"`
+	Seat    uint32      `json:"seat,omitempty"`   // recall_senator, programme
+	Days    uint64      `json:"days,omitempty"`   // ratify_pause
+	Grants  []grant     `json:"grants,omitempty"` // programme
+	Text    string      `json:"text,omitempty"`   // give_honour: what for. exactly: the actions as the chain reads them
 	// let_in: what it takes for Who to run a validator (validator.go). The chain is asked for these.
 	member bool
 	until  int64
+}
+
+type grant struct {
+	To      string `json:"to"`
+	Amount  string `json:"amount"` // in dukáty
+	Purpose string `json:"purpose"`
 }
 
 type object = map[string]any
@@ -102,8 +123,49 @@ func (p *proposal) actions() ([]object, error) {
 		}
 		return []object{{"set_verdict": object{"world": p.Fact.World, "kind": p.Fact.Kind, "value": p.Fact.Value, "verdict": verdict}}}, nil
 	}
-	if p.Action == "let_in" {
+	switch p.Action {
+	case "let_in":
 		return p.letIn()
+	case "recall_senator", "give_honour", "recall_validator":
+		who, err := account(p.Who)
+		if err != nil {
+			return nil, err
+		}
+		switch p.Action {
+		case "recall_senator":
+			return []object{{"recall_senator": object{"seat": p.Seat, "senator": who.String()}}}, nil
+		case "recall_validator":
+			return []object{{"revoke_licence": object{"operator": sdk.ValAddress(who).String()}}}, nil
+		}
+		return []object{{"give_honour": object{"to": who.String(), "fact": strings.TrimSpace(p.Text)}}}, nil
+	case "censure":
+		return []object{{"censure": object{}}}, nil
+	case "ratify_pause":
+		return []object{{"ratify_pause": object{"days": p.Days}}}, nil
+	case "programme":
+		grants := []object{}
+		for _, g := range p.Grants {
+			to, err := account(g.To)
+			if err != nil {
+				return nil, err
+			}
+			n, err := amount(g.Amount)
+			if err != nil {
+				return nil, err
+			}
+			grants = append(grants, object{"to": to.String(), "amount": n.Amount.String(), "purpose": strings.TrimSpace(g.Purpose)})
+		}
+		return []object{{"programme": object{"seat": p.Seat, "grants": grants}}}, nil
+	case "exactly": // every other decision the Charter allows, such as a rule. The contract checks each word of it
+		var list []object
+		if json.Unmarshal([]byte(p.Text), &list) == nil {
+			return list, nil
+		}
+		var one object
+		if json.Unmarshal([]byte(p.Text), &one) != nil || len(one) == 0 {
+			return nil, errors.New("write the actions as the contracts read them, such as {\"set_maturity\":{\"days\":40}}")
+		}
+		return []object{one}, nil
 	}
 	return nil, fmt.Errorf("%q is not something a proposal here can do", p.Action)
 }
@@ -165,8 +227,8 @@ func (c *chain) message(ctx context.Context, from sdk.AccAddress, in intent) (sd
 		if p == nil || strings.TrimSpace(p.Title) == "" {
 			return nil, errors.New("a proposal needs a title")
 		}
-		if p.Kind != "ordinary" && p.Kind != "charter" {
-			return nil, errors.New("a proposal is an ordinary one, or a change to the Charter")
+		if p.Kind != "ordinary" && p.Kind != "charter" && p.Kind != "recall" {
+			return nil, errors.New("a proposal is an ordinary one, a change to the Charter or a recall")
 		}
 		if p.Action == "let_in" {
 			if err := c.readyToLetIn(ctx, p); err != nil {
@@ -195,6 +257,9 @@ func (c *chain) message(ctx context.Context, from sdk.AccAddress, in intent) (sd
 	switch in.Do {
 	case "open_case", "draw", "answer", "close_case":
 		return c.juryMessage(ctx, from, in)
+	}
+	if msg, err := c.daoMessage(ctx, from, in); msg != nil || err != nil {
+		return msg, err
 	}
 	return c.gameMessage(ctx, from, in)
 }
@@ -251,12 +316,23 @@ type proposalView struct {
 	Rounds             []round           `json:"rounds"`
 	SetAside           []round           `json:"set_aside,omitempty"` // a vote that a contested review set aside
 	RawStatus          json.RawMessage   `json:"status,omitempty"`
+	Secret             *struct {
+		Sealed uint64 `json:"sealed"`
+		Opened uint64 `json:"opened"`
+		Until  uint64 `json:"until"` // the last moment to open a ballot
+	} `json:"secret,omitempty"` // of a recall
+	Original *struct {
+		Title   string `json:"title"`
+		Summary string `json:"summary"`
+	} `json:"original,omitempty"` // before the proposer took a senator's wording
 
-	State string       `json:"state"` // the contract's word for where it stands
-	Round uint8        `json:"round,omitempty"`
-	Mine  string       `json:"mine,omitempty"` // this wallet's ballot in the round that is open
-	Does  []string     `json:"does"`           // the actions in words
-	Wait  *waitingView `json:"wait,omitempty"`
+	State string `json:"state"` // the contract's word for where it stands
+	Round uint8  `json:"round,omitempty"`
+	Mine  string `json:"mine,omitempty"` // this wallet's ballot in the round that is open
+	// Handed tells that this wallet's sealed ballot is in, and not opened yet.
+	Handed bool         `json:"handed,omitempty"`
+	Does   []string     `json:"does"` // the actions in words
+	Wait   *waitingView `json:"wait,omitempty"`
 }
 
 // waitingView is a decision in the timelock.
@@ -288,6 +364,11 @@ type view struct {
 	Validators []validatorView `json:"validators"`
 	Proposals  []proposalView  `json:"proposals"`
 	Juries     *juriesView     `json:"juries,omitempty"`
+	Senate     *senateView     `json:"senate,omitempty"`
+	Civic      *civicView      `json:"civic,omitempty"`
+	// Asleep: a member who did nothing for a year. The next thing they do wakes them, and until then they are not counted.
+	Asleep     bool   `json:"asleep,omitempty"`
+	SleepsFrom uint64 `json:"sleepsFrom,omitempty"`
 }
 
 const pageOf = 50 // the most the contracts give at once
@@ -310,7 +391,23 @@ func (c *chain) look(ctx context.Context, who sdk.AccAddress) (*view, error) {
 	if err := c.lookAtAssembly(ctx, who, v); err != nil {
 		return nil, err
 	}
-	return v, c.lookAtJuries(ctx, v)
+	if err := c.lookAtJuries(ctx, v); err != nil {
+		return nil, err
+	}
+	if err := c.lookAtSenate(ctx, v); err != nil {
+		return nil, err
+	}
+	if v.Senate != nil && v.Member {
+		var a struct {
+			Asleep     bool   `json:"asleep"`
+			SleepsFrom uint64 `json:"sleeps_from"`
+		}
+		if err := c.ask(ctx, membersCode, object{"activity": object{"addr": v.Address}}, &a); err != nil {
+			return nil, err
+		}
+		v.Asleep, v.SleepsFrom = a.Asleep, a.SleepsFrom
+	}
+	return v, c.lookAtCivic(ctx, v)
 }
 
 func (c *chain) balance(ctx context.Context, address string) (sdk.Coin, error) {
@@ -441,7 +538,17 @@ func (c *chain) lookAtAssembly(ctx context.Context, who sdk.AccAddress, v *view)
 			for _, a := range p.Actions {
 				p.Does = append(p.Does, inWords(a))
 			}
-			if who != nil && p.State == "voting" {
+			if who != nil && p.Secret != nil && (p.State == "voting" || p.State == "opening") {
+				var handedIn *string
+				if err := c.ask(ctx, assemblyCode, object{"sealed": object{"id": p.ID, "voter": v.Address}}, &handedIn); err != nil {
+					return err
+				}
+				p.Handed = handedIn != nil
+			}
+			if who != nil && (p.State == "voting" || p.State == "opening") {
+				if p.Round == 0 {
+					p.Round = 1
+				}
 				var ballot *string
 				if err := c.ask(ctx, assemblyCode, object{"ballot": object{"id": p.ID, "round": p.Round, "voter": v.Address}}, &ballot); err != nil {
 					return err
@@ -532,6 +639,9 @@ func inWords(raw json.RawMessage) string {
 			return fmt.Sprintf("Give juries %d seats and %d days, with %s%% needed to agree", r.Seats, r.Days,
 				strings.TrimSuffix(strings.TrimRight(r.Share.MulInt64(100).String(), "0"), "."))
 		}
+	}
+	if words := daoActionInWords(raw); words != "" {
+		return words
 	}
 	return "Do exactly this: " + string(raw)
 }

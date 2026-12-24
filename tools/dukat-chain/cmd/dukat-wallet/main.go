@@ -157,7 +157,21 @@ func rootCommand() *cobra.Command {
 		if err != nil {
 			return err
 		}
+		_, v, err := p.look(ctx, "")
+		if err != nil {
+			return err
+		}
+		if i := slices.IndexFunc(v.Proposals, func(x proposalView) bool { return x.ID == id }); i >= 0 && v.Proposals[i].Secret != nil {
+			return p.do(ctx, a[0], intent{Do: "seal_vote", ID: id, Choice: a[2]}, "")
+		}
 		return p.do(ctx, a[0], intent{Do: "vote", ID: id, Choice: a[2]}, fmt.Sprintf("Vote %s on number %d. A ballot is final and public", a[2], id))
+	})
+	add("open-vote WALLET PROPOSAL", "Open your sealed ballot on a recall, in the week after the vote", two, func(ctx context.Context, a []string) error {
+		id, err := number(a[1])
+		if err != nil {
+			return err
+		}
+		return p.do(ctx, a[0], intent{Do: "open_vote", ID: id}, "")
 	})
 	numbered("queue WALLET PROPOSAL", "Hand a passed proposal to the timelock. Until 2030 the Founder does, and after 14 days any member may", "queue", "Hand number %d to the timelock")
 	add("carry-out WALLET PROPOSAL", "Carry out a decision once its wait is over", two, func(ctx context.Context, a []string) error {
@@ -178,6 +192,8 @@ func rootCommand() *cobra.Command {
 		}
 		return p.do(ctx, a[0], intent{Do: "carry_out", ID: v.Proposals[i].Wait.ID}, fmt.Sprintf("Carry out number %d", id))
 	})
+	p.addSenate(root)
+	p.addCivic(root)
 	p.addJury(root)
 	p.addWorlds(root)
 	add("page", "Open the page where Keplr uses the practice chain", cobra.NoArgs, func(ctx context.Context, _ []string) error {
@@ -357,6 +373,10 @@ func standing(x proposalView, now time.Time) string {
 		if n := int(x.Round); n >= 1 && n <= len(x.Rounds) {
 			return "Open for votes until " + at(x.Rounds[n-1].Closes)
 		}
+	case "opening":
+		if x.Secret != nil {
+			return fmt.Sprintf("The vote is closed. Everyone opens their ballot (\"open-vote\") until %s. %d of %d are open", at(x.Secret.Until), x.Secret.Opened, x.Secret.Sealed)
+		}
 	case "gap":
 		if len(x.Rounds) > 1 {
 			return "Passed its first vote. The second opens on " + at(x.Rounds[1].Opens)
@@ -391,6 +411,10 @@ func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func
 	var charter bool
 	kinds := map[string]*string{"pay": new(string), "add-member": new(string), "remove-member": new(string)}
 	stake, appeal := new(string), new(uint64)
+	var recall, honour, grants, exactly string
+	var recallValidator string
+	var pause int
+	var censure bool
 	c := add("propose WALLET", "Put a proposal before the Assembly", cobra.ExactArgs(1), func(ctx context.Context, a []string) error {
 		draft.Kind = "ordinary"
 		if charter {
@@ -419,7 +443,47 @@ func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func
 			}
 			draft.Action, draft.Fact = "set_verdict", x.Matter.Fact
 		}
+		switch {
+		case recall != "":
+			draft.Action, draft.Who = "recall_senator", recall
+		case recallValidator != "":
+			draft.Action, draft.Who = "recall_validator", recallValidator
+		case honour != "":
+			draft.Action, draft.Who = "give_honour", honour
+		case censure:
+			draft.Action = "censure"
+		case pause >= 0:
+			draft.Action, draft.Days = "ratify_pause", uint64(pause)
+		case grants != "":
+			var err error
+			if draft.Grants, err = readGrants(p.dir, grants); err != nil {
+				return err
+			}
+			draft.Action = "programme"
+		case exactly != "":
+			data, err := os.ReadFile(exactly)
+			if err != nil {
+				return err
+			}
+			draft.Action, draft.Text = "exactly", string(data)
+		}
+		switch draft.Action {
+		case "recall_senator", "recall_validator", "censure":
+			draft.Kind = "recall"
+			fallthrough
+		case "give_honour":
+			if draft.Who != "" {
+				who, err := find(p.dir, draft.Who)
+				if err != nil {
+					return err
+				}
+				draft.Who = who.String()
+			}
+		}
 		words := "Propose: " + draft.Title
+		if draft.Kind == "recall" {
+			words = "Propose a recall, which is voted in secret: " + draft.Title
+		}
 		does, err := draft.actions()
 		if err != nil {
 			return err
@@ -445,8 +509,18 @@ func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func
 	f.StringVar(stake, "stake-treasury", "", "stake this many of the treasury's dukáty")
 	f.Uint64Var(appeal, "appeal", 0, "ask the members to change what a jury found in this case, with --verdict")
 	f.StringVar(&draft.Verdict, "verdict", "", "true, false or between")
+	f.StringVar(&recall, "recall-senator", "", "take this senator's seat away, with --seat")
+	f.Uint32Var(&draft.Seat, "seat", 0, "the number of a seat, for --recall-senator and --grants")
+	f.BoolVar(&censure, "censure", false, "send the whole Senate home")
+	f.StringVar(&recallValidator, "recall-validator", "", "take this wallet's validator licence away")
+	f.StringVar(&grants, "grants", "", "the grants of one field: a file with an address, dukáty and what for on each line, with --seat")
+	f.StringVar(&honour, "give-honour", "", "give this wallet the translators' honour, with --for")
+	f.StringVar(&draft.Text, "for", "", "which translation, such as \"The game in Polish\"")
+	f.IntVar(&pause, "pause", -1, "pause the game's writes for so many days, up to 30. 0 ends a pause")
+	f.StringVar(&exactly, "exactly", "", "any other decision: a file with the actions as the contracts read them")
 	_ = c.MarkFlagRequired("title")
-	c.MarkFlagsMutuallyExclusive("pay", "add-member", "remove-member", "stake-treasury", "appeal")
+	c.MarkFlagsMutuallyExclusive("pay", "add-member", "remove-member", "stake-treasury", "appeal", "recall-senator", "censure", "recall-validator", "grants", "give-honour", "pause", "exactly")
+	c.MarkFlagsRequiredTogether("give-honour", "for")
 	c.MarkFlagsRequiredTogether("pay", "amount")
 	c.MarkFlagsRequiredTogether("appeal", "verdict")
 }
@@ -488,6 +562,42 @@ func (p *program) addJury(root *cobra.Command) {
 			all[i] = who.String()
 		}
 		return open(ctx, a[0], matter{Double: &doubleMatter{Keep: all[0], Extra: all[1:]}})
+	})
+	about := func(use, short string, write func(n uint64) matter) {
+		add(use, short, cobra.ExactArgs(2), func(ctx context.Context, a []string) error {
+			id, err := number(a[1])
+			if err != nil {
+				return err
+			}
+			return open(ctx, a[0], write(id))
+		})
+	}
+	about("panel WALLET PROPOSAL", "Call the citizens' panel between the two votes on a change to the Charter", func(n uint64) matter { return matter{Panel: &panelMatter{n}} })
+	about("grant WALLET GRANT", "Ask if a grant's work was done and published", func(n uint64) matter { return matter{Grant: &grantMatter{n}} })
+	add("honour WALLET HOLDER HONOUR FACT", "Ask if what an honour was given for really happened", cobra.ExactArgs(4), func(ctx context.Context, a []string) error {
+		who, err := find(p.dir, a[1])
+		if err != nil {
+			return err
+		}
+		return open(ctx, a[0], matter{Honour: &honourMatter{To: who.String(), Honour: a[2], Fact: a[3]}})
+	})
+	add("mosaic WALLET TERM MOSAIC", "Ask if a mosaic keeps the rules", cobra.ExactArgs(3), func(ctx context.Context, a []string) error {
+		term, err := number(a[1])
+		if err != nil {
+			return err
+		}
+		id, err := number(a[2])
+		if err != nil {
+			return err
+		}
+		return open(ctx, a[0], matter{Mosaic: &mosaicMatter{uint32(term), uint32(id)}})
+	})
+	add("advise WALLET CASE true|false|between ADVICE", "Answer on a citizens' panel, with a sentence of advice", cobra.ExactArgs(4), func(ctx context.Context, a []string) error {
+		id, err := number(a[1])
+		if err != nil {
+			return err
+		}
+		return p.do(ctx, a[0], intent{Do: "answer", ID: id, Choice: a[2], Text: a[3]}, "")
 	})
 	numbered := func(use, short string, args int, write func(x *caseView, a []string) (intent, string)) {
 		add(use, short, cobra.ExactArgs(args), func(ctx context.Context, a []string) error {
@@ -556,6 +666,9 @@ func (p *program) cases(ctx context.Context) error {
 		if x.Seats > 0 {
 			fmt.Printf("   true %d, false %d, between %d, of %d jurors\n", x.Yes, x.No, x.Between, x.Seats)
 		}
+		for _, line := range x.Advice {
+			fmt.Println("   Advice:", printable(line))
+		}
 	}
 	return nil
 }
@@ -593,19 +706,48 @@ func (p *program) carry(ctx context.Context, wallet string, in intent, words str
 	if err != nil {
 		return nil, err
 	}
+	var s *signer
+	inside := ""
+	if isSecret(in.Do) { // only the key can seal and open
+		if s, err = w.unlock(wallet, who); err != nil {
+			return nil, err
+		}
+		if err := c.secret(ctx, s, p.dir, who, &in); err != nil {
+			return nil, err
+		}
+		if inside, err = c.inside(ctx, in); err != nil {
+			return nil, err
+		}
+	}
 	msgs, err := c.messages(ctx, who, in)
 	if err != nil {
 		return nil, err
 	}
-	s, err := w.unlock(wallet, who)
-	if err != nil {
-		return nil, err
+	if words == "" {
+		names, err := c.names(ctx)
+		if err != nil {
+			return nil, err
+		}
+		var say []string
+		for _, m := range msgs {
+			say = append(say, names.tell(m, who.String()))
+		}
+		words = strings.Join(append(say, inside), "\n")
+	}
+	if s == nil {
+		if s, err = w.unlock(wallet, who); err != nil {
+			return nil, err
+		}
 	}
 	d, err := c.prepare(ctx, s.public, msgs...)
 	if err != nil {
 		return nil, err
 	}
-	w.say("\n%s\n  from     %s (%s)\n  fee      %s\n  chain    %s, test coins", printable(words), wallet, who, d.Fee, c.ChainID)
+	fee := d.Fee
+	if d.Free {
+		fee = "none for you. The treasury pays " + d.Fee
+	}
+	w.say("\n%s\n  from     %s (%s)\n  fee      %s\n  chain    %s, test coins", printable(words), wallet, who, fee, c.ChainID)
 	if d.Warning != "" {
 		w.say("\n%s.", d.Warning)
 	}

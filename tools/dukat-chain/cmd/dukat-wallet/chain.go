@@ -209,6 +209,8 @@ type draft struct {
 	Body          []byte `json:"body"`
 	AuthInfo      []byte `json:"authInfo"`
 	Fee           string `json:"fee"`
+	// Free tells that the treasury pays this fee, because the transaction is a member's part in deciding.
+	Free bool `json:"free,omitempty"`
 	// Warning is what the owner of the wallet has to know before signing, if there is anything.
 	Warning string `json:"warning,omitempty"`
 	// Readable is the whole transaction as text, for messages a wallet such as Keplr has never heard of. The wallet
@@ -222,6 +224,28 @@ func (c *chain) prepare(ctx context.Context, key []byte, msgs ...sdk.Msg) (*draf
 		return nil, errors.New("this wallet's public key is not one the chain knows")
 	}
 	pub := &secp256k1.PubKey{Key: key}
+	from := sdk.AccAddress(pub.Address())
+	free, err := c.decides(ctx, msgs)
+	if err != nil {
+		return nil, err
+	}
+	if free {
+		var me struct{ Weight *uint64 }
+		if err := c.ask(ctx, membersCode, object{"member": object{"addr": from.String()}}, &me); err != nil {
+			return nil, err
+		}
+		if me.Weight != nil {
+			d, err := c.write(ctx, pub, true, msgs)
+			if err == nil || !strings.Contains(err.Error(), "the treasury pays") {
+				return d, err
+			}
+			// Over the limit of one day the member pays, as for anything else.
+		}
+	}
+	return c.write(ctx, pub, false, msgs)
+}
+
+func (c *chain) write(ctx context.Context, pub *secp256k1.PubKey, free bool, msgs []sdk.Msg) (*draft, error) {
 	from := sdk.AccAddress(pub.Address())
 	number, sequence, err := c.AccountRetriever.GetAccountNumberSequence(c.WithCmdContext(ctx), from)
 	if err != nil {
@@ -237,6 +261,17 @@ func (c *chain) prepare(ctx context.Context, key []byte, msgs ...sdk.Msg) (*draf
 	b, mode := c.TxConfig.NewTxBuilder(), signing.SignMode_SIGN_MODE_DIRECT
 	if err := b.SetMsgs(msgs...); err != nil {
 		return nil, err
+	}
+	if free {
+		at, err := c.contract(ctx, timelockCode)
+		if err != nil {
+			return nil, err
+		}
+		treasury, err := account(at)
+		if err != nil {
+			return nil, err
+		}
+		b.SetFeeGranter(treasury)
 	}
 	words := gameWords(msgs)
 	if words != "" {
@@ -272,7 +307,7 @@ func (c *chain) prepare(ctx context.Context, key []byte, msgs ...sdk.Msg) (*draf
 	if err := raw.Unmarshal(data); err != nil {
 		return nil, err
 	}
-	d := &draft{ChainID: c.ChainID, AccountNumber: number, Body: raw.BodyBytes, AuthInfo: raw.AuthInfoBytes, Fee: inDukaty(fee), Warning: warning}
+	d := &draft{ChainID: c.ChainID, AccountNumber: number, Body: raw.BodyBytes, AuthInfo: raw.AuthInfoBytes, Fee: inDukaty(fee), Free: free, Warning: warning}
 	if words != "" {
 		text, err := authsigning.GetSignBytesAdapter(ctx, c.TxConfig.SignModeHandler(), mode,
 			authsigning.SignerData{Address: from.String(), ChainID: c.ChainID, AccountNumber: number, Sequence: sequence, PubKey: pub}, b.GetTx())

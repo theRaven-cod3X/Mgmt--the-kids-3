@@ -13,8 +13,6 @@ import (
 	"strings"
 	"time"
 
-	wasmtypes "github.com/CosmWasm/wasmd/x/wasm/types"
-
 	sdk "github.com/cosmos/cosmos-sdk/types"
 )
 
@@ -39,6 +37,29 @@ type matter struct {
 	Fact   *factMatter   `json:"fact,omitempty"`
 	Review *reviewMatter `json:"review,omitempty"`
 	Double *doubleMatter `json:"double,omitempty"`
+	Panel  *panelMatter  `json:"panel,omitempty"`
+	Grant  *grantMatter  `json:"grant,omitempty"`
+	Honour *honourMatter `json:"honour,omitempty"`
+	Mosaic *mosaicMatter `json:"mosaic,omitempty"`
+}
+
+type panelMatter struct {
+	Proposal uint64 `json:"proposal"`
+}
+
+type grantMatter struct {
+	Grant uint64 `json:"grant"`
+}
+
+type honourMatter struct {
+	To     string `json:"to"`
+	Honour string `json:"honour"`
+	Fact   string `json:"fact"`
+}
+
+type mosaicMatter struct {
+	Term  uint32 `json:"term"`
+	Entry uint32 `json:"entry"`
 }
 
 type factMatter struct {
@@ -59,13 +80,25 @@ type doubleMatter struct {
 
 // checked gives the matter with every address in the chain's own form.
 func (m *matter) checked() (*matter, error) {
+	n := 0
+	if m != nil {
+		for _, there := range []bool{m.Fact != nil, m.Review != nil, m.Double != nil, m.Panel != nil, m.Grant != nil, m.Honour != nil, m.Mosaic != nil} {
+			if there {
+				n++
+			}
+		}
+	}
 	switch {
-	case m == nil:
-	case m.Fact != nil && m.Review == nil && m.Double == nil:
+	case n != 1:
+	case m.Fact != nil:
 		return &matter{Fact: &factMatter{World: strings.TrimSpace(m.Fact.World), Kind: m.Fact.Kind, Value: strings.TrimSpace(m.Fact.Value)}}, nil
-	case m.Review != nil && m.Fact == nil && m.Double == nil:
-		return m, nil
-	case m.Double != nil && m.Fact == nil && m.Review == nil:
+	case m.Honour != nil:
+		to, err := account(m.Honour.To)
+		if err != nil {
+			return nil, err
+		}
+		return &matter{Honour: &honourMatter{To: to.String(), Honour: m.Honour.Honour, Fact: m.Honour.Fact}}, nil
+	case m.Double != nil:
 		keep, err := account(m.Double.Keep)
 		if err != nil {
 			return nil, err
@@ -79,8 +112,10 @@ func (m *matter) checked() (*matter, error) {
 			out.Extra = append(out.Extra, who.String())
 		}
 		return &matter{Double: out}, nil
+	default:
+		return m, nil
 	}
-	return nil, errors.New("a case is about a fact, a proposal or a double membership")
+	return nil, errors.New("a case is about one thing: a fact, a proposal, a double membership, a grant, an honour or a mosaic")
 }
 
 // question puts the matter so that "true" answers it.
@@ -92,6 +127,15 @@ func (m matter) question() string {
 		return fmt.Sprintf("Would proposal %d break a promise of the Charter?", m.Review.Proposal)
 	case m.Double != nil:
 		return "Does one person hold all these memberships?"
+	case m.Panel != nil:
+		return fmt.Sprintf("Does the citizens' panel recommend proposal %d?", m.Panel.Proposal)
+	case m.Grant != nil:
+		return fmt.Sprintf("Was the work of grant %d done and published?", m.Grant.Grant)
+	case m.Honour != nil:
+		name, _ := honourWords(m.Honour.Honour, m.Honour.Fact)
+		return fmt.Sprintf("Did it really happen, what the honour %q was given for?", name)
+	case m.Mosaic != nil:
+		return fmt.Sprintf("Does mosaic %d keep the rules?", m.Mosaic.Entry)
 	}
 	return "A case this program does not know"
 }
@@ -105,6 +149,15 @@ func (m matter) about() []string {
 		return []string{m.Review.Reason}
 	case m.Double != nil:
 		return []string{"This one stays: " + m.Double.Keep, "These would end: " + strings.Join(m.Double.Extra, ", ")}
+	case m.Panel != nil:
+		return []string{"A panel advises between the two votes on a change to the Charter. It decides nothing"}
+	case m.Grant != nil:
+		return []string{"If not, the second half goes back to the treasury"}
+	case m.Honour != nil:
+		_, reason := honourWords(m.Honour.Honour, m.Honour.Fact)
+		return []string{reason, "Given to " + m.Honour.To}
+	case m.Mosaic != nil:
+		return []string{"If not, it leaves the Games. Its place in the record stays"}
 	}
 	return nil
 }
@@ -134,7 +187,11 @@ func (c *chain) juryMessage(ctx context.Context, from sdk.AccAddress, in intent)
 		if !ok {
 			return nil, errors.New("an answer is true, false or between")
 		}
-		msg = object{"answer": object{"case": in.ID, "answer": verdict}}
+		say := object{"case": in.ID, "answer": verdict}
+		if note := orNull(in.Text); note != nil { // only a panel's
+			say["note"] = note
+		}
+		msg = object{"answer": say}
 	case "close_case":
 		msg = object{"close": object{"case": in.ID}}
 	default:
@@ -221,14 +278,16 @@ type caseView struct {
 	Jurors   []struct {
 		Addr   string  `json:"addr"`
 		Answer *string `json:"answer"`
+		Note   *string `json:"note"`
 	} `json:"jurors,omitempty"`
 
 	Stage    string   `json:"state"`             // the contract's word for where it stands
 	Verdict  string   `json:"verdict,omitempty"` // of a jury that decided
 	Question string   `json:"question"`
 	About    []string `json:"about"`
-	Juror    bool     `json:"juror"`          // this wallet sits on the jury
-	Mine     string   `json:"mine,omitempty"` // and gave this answer
+	Juror    bool     `json:"juror"`            // this wallet sits on the jury
+	Mine     string   `json:"mine,omitempty"`   // and gave this answer
+	Advice   []string `json:"advice,omitempty"` // what a panel's members wrote
 }
 
 // stage reads "lot" or {"decided":{"verdict":"true"}}.
@@ -254,20 +313,8 @@ type juriesView struct {
 
 // lookAtJuries leaves the view without juries on a chain begun before there were any.
 func (c *chain) lookAtJuries(ctx context.Context, v *view) error {
-	at, err := c.contract(ctx, juryCode)
-	if errors.Is(err, errNoContract) {
-		return nil
-	}
-	if err != nil {
+	if ok, err := c.has(ctx, juryCode, juryLabel); err != nil || !ok {
 		return err
-	}
-	// There a vote may have started another contract as the fourth.
-	about, err := wasmtypes.NewQueryClient(c).ContractInfo(ctx, &wasmtypes.QueryContractInfoRequest{Address: at})
-	if err != nil {
-		return plain(err)
-	}
-	if about.Label != juryLabel {
-		return nil
 	}
 	var config struct {
 		Rules struct {
@@ -288,6 +335,9 @@ func (c *chain) lookAtJuries(ctx context.Context, v *view) error {
 		x.stage()
 		x.Question, x.About = x.Matter.question(), x.Matter.about()
 		for _, juror := range x.Jurors {
+			if juror.Note != nil {
+				x.Advice = append(x.Advice, *juror.Note)
+			}
 			if v.Address != "" && juror.Addr == v.Address {
 				x.Juror = true
 				if juror.Answer != nil {
