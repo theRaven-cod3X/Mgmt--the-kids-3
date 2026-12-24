@@ -40,6 +40,7 @@ Answers are JSON. An error has status 400 and `{"error": "why, in plain words"}`
 | `GET /api/realm/map?x=&y=&step=&tide=` | 256 × 256 points in rows, each `step` squares apart: `tiles` and `heights`. `step` is 1, 2, 4 up to 64. `x` and `y` are multiples of `256 * step` |
 | `GET /api/realm/land?number=&tide=` | `habitats`, `ownable`, `daily` harvest, `level` from 0 to 3 |
 | `POST /api/realm/begin` `{address, start, friend, attack}` | Begins a trip and forgets the last one. `start` is the number of a temple's land or of an own land. `friend` is an own animal's ID **plus one**, or 0. `attack` is the number of a rival's land **plus one**, or 0 for a peaceful trip |
+| `GET /api/realm/guest` | An `address` without a key, for a walk without a wallet. It works in all the questions about trips, and nobody can hand such a trip in |
 | `POST /api/realm/do` `{address, act, times, added}` | The trip after 1 to 10 ticks of one act |
 | `GET /api/realm/puzzle?address=` | The puzzle of the animal that is close enough |
 | `GET /api/ships?address=` | The harbour: `planets`, what a ship costs, and with an address the player's `ships` and `voyage`, or `null` |

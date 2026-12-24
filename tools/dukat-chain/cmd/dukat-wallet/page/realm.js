@@ -25,6 +25,9 @@ let later = 0; // the tide the map shows ahead of time, or 0
 let paused = false;
 let given = null; // what an open form gives away
 
+let guest = ''; // without a wallet: an address nobody has a key for, until this tab closes
+const walker = () => page.me?.address || guest;
+
 const count = (n) => Number(n).toLocaleString('en');
 const plural = (n, one, more) => count(n) + ' ' + (n === 1 ? one : more);
 const GOODS = ['wood', 'ore', 'fish', 'grain'];
@@ -166,6 +169,18 @@ function draw(now) {
     if (e.kind === 4) for (let i = 0; i < e.hearts; i++) { pen.fillStyle = '#FF8080'; pen.fillRect(X(e.x + 0.5) + (i - e.hearts / 2) * 5 * ratio, Y(e.y - 1) - 3 * ratio, 4 * ratio, 4 * ratio); }
   }
   if (walking() && struck > now) { pen.fillStyle = '#FFFFFF77'; const r = trip.friend === 7 ? 2 : 1; pen.fillRect(X(trip.x - r), Y(trip.y - r), size * (2 * r + 1), size * (2 * r + 1)); again(); }
+  const to = walking() && wide() && !trip.raid && aimed();
+  if (to && Math.hypot(to.x - me.x, to.y - me.y) * size > Math.min(w, h) * 0.4) { // the compass: an arrow around the player
+    const turn = Math.atan2(to.y - me.y, to.x - me.x), far = Math.min(w, h) * 0.36;
+    pen.save();
+    pen.translate(X(me.x + 0.5) + Math.cos(turn) * far, Y(me.y + 0.5) + Math.sin(turn) * far);
+    pen.rotate(turn);
+    pen.beginPath();
+    pen.moveTo(13 * ratio, 0); pen.lineTo(-9 * ratio, -10 * ratio); pen.lineTo(-4 * ratio, 0); pen.lineTo(-9 * ratio, 10 * ratio); pen.closePath();
+    pen.fillStyle = '#FFC857'; pen.strokeStyle = '#24130A'; pen.lineWidth = 3 * ratio;
+    pen.stroke(); pen.fill();
+    pen.restore();
+  }
   if (walking()) stamp('player', me.x, me.y, view.zoom > FARTHEST ? 26 : 16);
 }
 /** What grows and lies on the ground, seen from close by. It is only to look at. */
@@ -193,11 +208,29 @@ let gathering = false;
 let next = null; // an act that waits for the next tick
 const TELLS = { friend: 'The animal comes with you.', beaten: 'Beaten.', unguarded: 'No guard is left on this land.', slain: 'The monster is beaten. The labour counts once you are home.', wood: 'One more piece of wood.', stone: 'One more stone.', hurt: 'You were hit.', heart: 'A heart came back.', free: 'Your camp stands.', conquered: 'The camp is conquered. It counts once you are home.', fell: '', late: '' };
 
+let last = 0, onward = false, stuck = 0; // the last way walked, whether it goes on by itself, and for how long it has led nowhere
 function way() {
   const at = [0, 0];
   for (const k of keys) { at[0] += NAMED[k][0]; at[1] += NAMED[k][1]; }
   const [x, y] = keys.size ? at.map(Math.sign) : push || [0, 0];
-  return WAYS[x + ',' + y] || 0;
+  const now = WAYS[x + ',' + y] || 0;
+  if (now) last = now;
+  return now || (onward ? last : 0);
+}
+/** Walks on without a held key, until it is pressed again, somebody comes, or the way is blocked. */
+const middle = el('button', { type: 'button', textContent: '∞', title: 'Keep walking', ariaLabel: 'Keep walking', onclick: () => goOn(!onward) });
+function goOn(yes, words = yes ? 'You keep walking. Press again to stop.' : 'You stop.') {
+  if (yes && !last) { say('Walk a step first. Then you can keep walking that way.'); return; }
+  if (yes || onward) say(words);
+  onward = yes; stuck = 0;
+  middle.setAttribute('aria-pressed', String(yes));
+}
+function watch(was, now) {
+  if (!onward) return;
+  stuck = now.x === was.x && now.y === was.y ? stuck + 1 : 0;
+  if (now.over) goOn(false, '');
+  else if (now.said?.includes('hurt') || now.enemies.some((e) => e.awake && Math.max(Math.abs(e.x - now.x), Math.abs(e.y - now.y)) <= 14)) goOn(false, 'You stop, because somebody has noticed you.');
+  else if (stuck >= 4) goOn(false, 'You stop, because the way is blocked.');
 }
 
 let busy = false;
@@ -214,7 +247,7 @@ async function play(act, added) {
   busy = true;
   try {
     const was = trip;
-    const now = await ask('realm/do', { address: page.me.address, act, times: 1, added });
+    const now = await ask('realm/do', { address: walker(), act, times: 1, added });
     if (was !== trip) return null;
     if (!still.matches && (now.x !== was.x || now.y !== was.y)) from = { x: was.x, y: was.y, at: performance.now() };
     trip = now;
@@ -222,6 +255,7 @@ async function play(act, added) {
     const words = (now.said || []).map((s) => TELLS[s]).filter(Boolean);
     if (now.why) { say(now.why[0].toUpperCase() + now.why.slice(1) + '.'); if (act === ACT.gather) gathering = false; } else if (words.length) say([...new Set(words)].join(' '));
     noted(was, now);
+    watch(was, now);
     glance();
     status();
     again();
@@ -267,9 +301,8 @@ function march() {
   const men = trip.enemies.filter((e) => e.kind === 3);
   return men.length ? 'Beat the hoplites. The nearest is ' + nearest(men) + '.' : 'Its camp is ' + camp + '.';
 }
+const fight = () => seen.beasts[lurking().beast].does + '. Stay out of the red field, and strike while it rests.';
 function goal() {
-  const e = lurking();
-  if (e) return seen.beasts[e.beast].does + '. Stay out of the red field, and strike while it rests.';
   if (trip.near && !trip.taken) return seen.species[trip.near.species].name + ' is beside you. Press “Meet the animal”.';
   const x = Math.floor(trip.x / LAND), y = Math.floor(trip.y / LAND);
   if (!trip.finds.length && !trip.camps.length) {
@@ -290,6 +323,43 @@ function goal() {
   return trip.camp[0].toUpperCase() + trip.camp.slice(1) + '.' + (trip.camp.startsWith('a camp takes') ? ' You have ' + trip.wood + ' and ' + trip.stone + '. Hold “Gather” in a forest, on rock or on sand.' : ' Try a land beside it, or go home.');
 }
 
+// ---------- the compass ----------
+
+let aim = ''; // where it points: "lair" and a number, "hind", "camp" and a land, "home", or nothing
+function aims() {
+  return [['', 'Nowhere'], ...(hind ? [['hind', 'The golden hind']] : []), ...seen.lairs.flatMap((l, i) => (l.asleep ? [] : [['lair' + i, seen.beasts[i].name]])),
+    ...seen.lands.filter((l) => l.mine && !l.asleep).map((l) => ['camp' + l.number, 'My camp on ' + landName(l.number)]), ['home', 'The nearest safe place']];
+}
+const safe = () => [...seen.gates, ...trip.camps, ...seen.lands.filter((l) => l.mine && l.number === did.from)];
+/** The place the compass points to now, and its name. Once the player was there, it points home. */
+function aimed() {
+  if (aim.startsWith('lair') && trip.slain.includes(Number(aim.slice(4))) || aim === 'hind' && did.hind) aim = 'home';
+  if (aim === 'home') return { words: 'Home', ...closest(safe()) };
+  if (aim === 'hind' && hind) return { words: 'The golden hind', ...hind };
+  if (aim.startsWith('lair')) return { words: seen.beasts[aim.slice(4)].name, ...seen.lairs[aim.slice(4)] };
+  const camp = seen.lands.find((l) => 'camp' + l.number === aim);
+  return camp ? { words: 'Your camp', x: camp.x, y: camp.y } : null;
+}
+const closest = (places) => places.toSorted((a, b) => Math.max(Math.abs(a.x - trip.x), Math.abs(a.y - trip.y)) - Math.max(Math.abs(b.x - trip.x), Math.abs(b.y - trip.y)))[0];
+/** Before a trip: chooses the start that is nearest to the compass's goal, and says how far it is. */
+const TOO_FAR = 2600; // squares. A trip has 6,000 ticks for both ways
+function plan(choose) {
+  const to = $('aim').value, at = to === 'hind' ? hind : to.startsWith('lair') ? seen.lairs[to.slice(4)] : to.startsWith('camp') ? seen.lands.find((l) => 'camp' + l.number === to) : null;
+  $('aim-words').hidden = !at;
+  if (!at) return;
+  const far = (s) => Math.max(Math.abs(s.x - at.x), Math.abs(s.y - at.y)), all = spots();
+  const best = all.toSorted((a, b) => far(a) - far(b))[0];
+  if (choose) { $('start').value = best.land; targets(); }
+  const from = all.find((s) => s.land === Number($('start').value)) || best, n = far(from);
+  $('aim-words').textContent = 'It is ' + plural(n, 'square', 'squares') + ' from there, if nothing is in the way' + (n > TOO_FAR ? '. That is too far for one trip.' + (best.land !== from.land ? ' ' + best.words + ' is nearer.' : '') : ', about ' + plural(Math.max(1, Math.round(n * TICK / 60000)), 'minute', 'minutes') + ' on foot.');
+}
+function pointTo(what) { $('aim').value = what; plan(true); }
+
+function compass() {
+  const to = aimed();
+  return !to ? '' : Math.max(Math.abs(to.x - trip.x), Math.abs(to.y - trip.y)) < 3 ? to.words + ' is right here.' + (aim === 'home' ? ' Press “Go home”.' : '') : to.words + ' is ' + nearest([to]) + '.';
+}
+
 const say = (words) => { $('news').textContent = words; };
 
 /** The monster close by and its hearts, in words. */
@@ -303,8 +373,8 @@ function status() {
   $('hud').hidden = $('play').hidden = !on;
   $('sea').hidden = Boolean(on);
   $('sea').querySelector('.ahead').hidden = seen.age === seen.ages.length - 1;
-  const next = !on || !wide() || later ? '' : trip.raid ? march() : tips() ? goal() : '';
-  $('goal-off').hidden = Boolean(trip?.raid);
+  const next = !on || !wide() || later ? '' : trip.raid ? march() : lurking() ? fight() : compass() || (tips() ? goal() : '');
+  $('goal-off').hidden = !on || Boolean(trip.raid || aim || lurking());
   $('goal').hidden = !next;
   if ($('goal-words').textContent !== next) $('goal-words').textContent = next;
   $('stage').classList.toggle('on', Boolean(on));
@@ -355,14 +425,15 @@ const does = {
   friend: () => { if (trip.near) meet(); else say('No animal is close enough.'); },
   camp: () => { next = attacking() ? ACT.conquer : ACT.camp; },
   home: () => { next = ACT.home; },
+  onward: () => goOn(!onward),
   pause: () => { paused = !paused; status(); },
 };
-for (const [id, act] of Object.entries(does)) $(id).onclick = () => { if (walking() && !document.querySelector('dialog[open]')) act(); };
+for (const [id, act] of Object.entries(does)) if ($(id)) $(id).onclick = () => { if (walking() && !document.querySelector('dialog[open]')) act(); };
 $('gather').addEventListener('pointerdown', (e) => { gathering = true; $('gather').setPointerCapture(e.pointerId); });
 for (const end of ['pointerup', 'pointercancel']) $('gather').addEventListener(end, () => { gathering = false; });
 $('gather').addEventListener('click', (e) => { if (e.detail === 0) gathering = !gathering; }); // from the keyboard it goes on until pressed again
 
-arrows($('stage').querySelector('.pad'), (to) => { push = to; }, (act) => { next = act; });
+arrows($('stage').querySelector('.pad'), (to) => { push = to; }, (act) => { next = last = act; }, middle);
 
 addEventListener('keydown', (e) => {
   if (typing(e)) return;
@@ -379,7 +450,7 @@ addEventListener('keydown', (e) => {
   if (!walking() || e.repeat || document.querySelector('dialog[open]')) return;
   if (k === ' ' && e.target.tagName === 'BUTTON') return; // it presses that button
   if (k === 'g') gathering = true;
-  const act = { ' ': 'strike', e: 'friend', c: 'camp', h: 'home', p: 'pause' }[k];
+  const act = { ' ': 'strike', e: 'friend', c: 'camp', h: 'home', p: 'pause', r: 'onward' }[k];
   if (act) { e.preventDefault(); does[act](); }
 });
 addEventListener('keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys.delete(k); if (k === 'g') gathering = false; });
@@ -411,14 +482,14 @@ map.addEventListener('pointerup', (e) => {
     const scale = view.zoom / Math.min(map.clientWidth, map.clientHeight);
     const x = view.x + (e.offsetX - map.clientWidth / 2) * scale, y = view.y + (e.offsetY - map.clientHeight / 2) * scale;
     const spot = spots().map((s) => ({ ...s, far: Math.hypot(s.x - x, s.y - y) / scale })).sort((a, b) => a.far - b.far)[0];
-    if (spot?.far < 26) { $('start').value = spot.land; say(spot.words + ' is where you begin.'); } else if (Math.min(x, y) >= 0 && Math.max(x, y) < SIDE) about(Math.floor(y / LAND) * LANDS + Math.floor(x / LAND));
+    if (spot?.far < 26) { $('start').value = spot.land; targets(); plan(); say(spot.words + ' is where you begin.'); } else if (Math.min(x, y) >= 0 && Math.max(x, y) < SIDE) about(Math.floor(y / LAND) * LANDS + Math.floor(x / LAND));
   }
   drag = null; push = null;
 });
 map.addEventListener('pointercancel', () => { drag = null; push = null; });
 
 let did = nothingYet(); // what this trip has done, for its vase and for Pip's tasks
-const tripKey = () => [seen.chainId, planet, page.me.address, trip.number].join();
+const tripKey = () => [seen.chainId, planet, walker(), trip.number].join();
 const gateOn = (n) => seen.gates.findIndex((g) => Math.floor(g.y / LAND) * LANDS + Math.floor(g.x / LAND) === n);
 function noted(was, now) {
   const words = now.said || [], before = JSON.stringify(did);
@@ -495,7 +566,7 @@ function solved() {
   remember('riddle,' + seen.chainId + ',' + planet + ',' + n, seen.name, 'You solved riddle ' + n + ' of the Oracle.' + (verse ? ' “' + verse + '”' : ''));
   tell('You found it', verse ? 'The Oracle tells verse ' + n + ' of the old story: “' + verse + '”' : 'The old story is told, and the Oracle smiles. There is always another riddle.');
 }
-$('hind-show').onclick = () => goTo(hind, 512);
+$('hind-show').onclick = () => { pointTo('hind'); goTo(hind, 512); };
 
 // ---------- the patron and the twelve labours ----------
 
@@ -515,7 +586,7 @@ function gods() {
   replace2($('labours'), JSON.stringify([planet, seen.did, seen.lairs]), () => seen.labours.map((l, i) => {
     const lair = l.beast && seen.lairs[l.beast - 1];
     return el('li', { className: seen.did[i] ? 'done' : '' }, el('div', {}, el('b', { textContent: l.name }), el('p', { className: 'quiet', textContent: seen.did[i] ? 'Done. Your title: ' + l.title + '.' : l.deed + '.' + (l.beast && !lair ? ' It has no lair on this planet.' : lair?.asleep ? ' The sea has taken its lair.' : '') })),
-      lair && !lair.asleep ? Object.assign(button('Show its lair', () => goTo(lair, 512)), { ariaLabel: 'Show the lair: ' + seen.beasts[l.beast - 1].name }) : null);
+      lair && !lair.asleep ? Object.assign(button('Show its lair', () => { pointTo('lair' + (l.beast - 1)); goTo(lair, 512); }), { ariaLabel: 'Show the lair: ' + seen.beasts[l.beast - 1].name }) : null);
   }));
 }
 sends($('choose'), (f) => { const god = seen.patrons[f.god - 1]; return [{ do: 'patron', planet, god: Number(f.god) }, (result, fee) => tell(god.god + ' watches over you', god.gift + ', on every trip on this planet. ' + landed(result, fee))]; });
@@ -571,7 +642,7 @@ function put(i) {
 }
 async function meet() {
   try {
-    const p = await ask('realm/puzzle?address=' + page.me.address);
+    const p = await ask('realm/puzzle?address=' + walker());
     const s = seen.species[p.species];
     riddle = { cells: new Set(p.cells.map(([x, y]) => y * SIZE + x)), missing: p.missing, added: new Set(), steps: p.steps, runs: false };
     $('puzzle-title').textContent = 'Help the ' + s.name.toLowerCase();
@@ -630,13 +701,13 @@ function ended() {
   did.foes.sort((a, b) => BEASTS.includes(b) - BEASTS.includes(a)); // the monster comes first on the vase
   if (t.beaten || t.finds.length || t.camps.length || did.hind) keepVase(tripKey(), { planet: seen.name, home: !t.fell, beaten: t.beaten, hind: did.hind, foes: did.foes.slice(0, 2), animals: t.finds.map((f) => seen.species[f.species].name), camps: t.camps.length, won: Boolean(t.conquered) });
   $('end-title').textContent = !t.fell ? 'You are home' : t.hearts > 0 ? 'Your time is over' : 'You fell';
-  $('end-words').textContent = (t.fell ? 'What this trip found is lost' + (t.finds.length ? ', but your raven brought one animal home. ' : '. All that you had before is safe. ') : '') + 'You beat ' + plural(t.beaten, 'enemy', 'enemies') + '.';
+  $('end-words').textContent = (t.fell ? 'What this trip found is lost' + (t.finds.length ? ', but your raven brought one animal home. ' : '. All that you had before is safe. ') : '') + (t.beaten ? 'You beat ' + plural(t.beaten, 'enemy', 'enemies') + '.' : t.fell ? '' : 'It was a quiet walk.');
   $('end-finds').replaceChildren(...t.finds.map((f) => el('li', {}, portrait(seen.species[f.species].name, CYAN), el('span', { textContent: seen.species[f.species].name + ' from ' + landName(f.land) }))),
     ...t.camps.map((c) => el('li', {}, portrait('camp', '#7CAC58'), el('span', { textContent: landName(c.land) + (c.own ? ': its camp moves' : '') }))),
     ...t.slain.map((i) => el('li', {}, portrait(BEASTS[i], '#7CAC58'), el('span', { textContent: seen.beasts[i].name + ', beaten in its lair' }))),
     ...(t.conquered ? [el('li', {}, portrait('hoplite', '#7CAC58'), el('span', { textContent: 'The harvest of ' + landName(t.raid.land) + ' for a week' }))] : []));
-  const pays = worth();
-  $('end-cost').textContent = !pays ? 'There is nothing to hand in, so it costs nothing.'
+  const pays = page.me && worth();
+  $('end-cost').textContent = !page.me ? 'This was a walk to try it out. With a wallet you hand in what you bring home, and it is yours.' : !pays ? 'There is nothing to hand in, so it costs nothing.'
     : t.new ? 'The chain plays your trip again and makes ' + plural(t.new, 'NFT', 'NFTs') + '. Each costs ' + nice(seen.mintFee) + ' DUKT: half is burned, and half goes to Pip’s purse. The network’s fee comes on top. If somebody was quicker, you get and pay for what is left.'
       : t.conquered ? 'The chain plays your attack again. It counts if nobody was quicker and you met the true defence. It costs the network’s fee.'
       : t.slain.length ? 'The chain plays your fight again and writes the labour down. It costs the network’s fee.'
@@ -660,11 +731,12 @@ $('begin').onsubmit = async (e) => {
   const wrong = $('begin').querySelector('.wrong');
   wrong.hidden = true;
   try {
-    trip = await ask('realm/begin', { planet, address: page.me.address, start: Number($('start').value), friend: Number($('along').value), attack: $('attacks').hidden ? 0 : Number($('attack').value) });
+    trip = await ask('realm/begin', { planet, address: walker(), start: Number($('start').value), friend: Number($('along').value), attack: $('attacks').hidden ? 0 : Number($('attack').value) });
     later = 0; $('when').value = '0';
     did = nothingYet();
     keepDeeds(tripKey(), did);
     paused = false; from = null;
+    aim = $('aim').value; last = 0; onward = false; middle.setAttribute('aria-pressed', 'false');
     view = { x: trip.x, y: trip.y, zoom: 32 };
     say(seen.gates.some((g) => Math.floor(g.y / LAND) * LANDS + Math.floor(g.x / LAND) === Number($('start').value)) ? 'You leave the temple.' : 'You leave your camp.');
     show();
@@ -744,7 +816,9 @@ function targets() {
   $('attack-words').textContent = l ? defence(l) + ' If you win and come home, its harvest is yours for a week and its biggest building loses a size. The land stays with its owner.'
     : seen.holds ? 'You hold a rival’s harvest for ' + days(seen.holds) + '. After that you can attack again.' : '';
 }
-$('attack').onchange = $('start').onchange = targets;
+$('attack').onchange = targets;
+$('start').onchange = () => { targets(); plan(); };
+$('aim').onchange = () => plan(true);
 
 /** One of the player's lands, as the map room shows it. */
 function room(l) {
@@ -777,8 +851,10 @@ function show() {
   $('name').textContent = seen.name;
   document.title = seen.name + ' on the practice chain';
   $('age').textContent = 'This is the age of the ' + seen.ages[seen.age].toLowerCase() + (seen.nextAge ? '. Zeus lets the sea rise, as in the days of Deucalion. The next age, the ' + seen.ages[seen.age + 1].toLowerCase() + ', begins in ' + days(seen.nextAge) + '.' : '. The sea stands at its highest.');
-  $('closed').hidden = Boolean(me);
-  $('begin').hidden = !me || walking() || !seen.reached;
+  $('closed').hidden = Boolean(me) || walking();
+  $('begin').hidden = !walker() || walking() || !seen.reached;
+  $('try').hidden = Boolean(walker());
+  $('closed').querySelector('p').hidden = Boolean(guest);
   $('over').hidden = !me || seen.reached;
   $('over-go').href = 'sail.html#to=' + planet;
   $('first').hidden = Number(seen.trips) > 0;
@@ -787,14 +863,19 @@ function show() {
   $('ship-cost').textContent = goods(seen.shipCost);
   $('ages').textContent = seen.ages.join(', ').toLowerCase();
   options($('when'), [[0, 'Now'], ...seen.ages.map((a, i) => [i * 14, a]).slice(seen.age + 1)]);
-  if (me) {
+  if (walker()) {
+    options($('aim'), aims());
     options($('start'), spots().map((s) => [s.land, s.words]));
     options($('along'), [[0, 'Nobody'], ...seen.animals.map((a) => [a.id + 1, seen.species[a.species].name + ': ' + seen.species[a.species].gift.toLowerCase()])]);
     $('cost').textContent = 'Walking is free. Only making, changing or giving away an NFT costs a fee: ' + nice(seen.mintFee) + ' DUKT for each new one, and the network’s fee. You can still free ' + plural(seen.room, 'land', 'lands') + ' on this planet.' + (seen.founded ? ' You opened this planet, so a quarter of these fees comes to you.' : '');
+    targets();
+    plan();
+  }
+  steps();
+  if (me) {
     const waits = worth() && !document.querySelector('dialog[open]') ? [el('li', { className: 'block nft' }, el('div', {}, el('h3', { textContent: 'Your last trip waits' }), el('p', { className: 'quiet', textContent: 'Hand it in before you begin another one, or it is gone.' })), el('div', { className: 'acts' }, button('Look at it', ended)))] : [];
     const away = sea.find((p) => p.id === seen.away);
     if (away) waits.push(el('li', { className: 'block nft' }, el('div', {}, el('h3', { textContent: 'You have a trip on ' + away.name }), el('p', { className: 'quiet', textContent: 'If you begin another one here, it is gone.' })), el('div', { className: 'acts' }, button('Go there', () => visit(away.id)))));
-    targets();
     const mine = seen.lands.filter((l) => l.mine), prizes = seen.lands.filter((l) => l.prize);
     $('room').hidden = !Number(seen.trips) && !mine.length;
     $('room-shut').hidden = !$('room').hidden;
@@ -869,7 +950,7 @@ async function visit(id) {
 addEventListener('hashchange', () => visit(Number(new URLSearchParams(location.hash.slice(1)).get('planet')) || 0));
 
 async function look() {
-  const who = page.me?.address, here = planet;
+  const who = walker(), here = planet;
   const mine = who ? '&address=' + who : '';
   let got;
   try { got = await ask('realm?' + whole() + mine); } catch (e) {
@@ -878,7 +959,7 @@ async function look() {
     return look();
   }
   const all = await ask('planets?' + mine);
-  if (who !== page.me?.address || here !== planet) return;
+  if (who !== walker() || here !== planet) return;
   sea = all.planets;
   if (page.me && got.chainId !== page.me.chainId) { page.me = null; trip = null; return look(); } // another chain began: connect again
   if (seen && (seen.won !== got.won || seen.planet !== got.planet)) homes.clear();
@@ -889,5 +970,41 @@ async function look() {
   islands();
   show();
 }
+
+/** One step that is worth doing next, and quick ways to the parts of this long page. */
+function steps() {
+  const mine = seen.lands.filter((l) => l.mine), awake = mine.filter((l) => !l.asleep);
+  const able = (cost, have) => cost && GOODS.every((k) => Number(have[k] || 0) >= Number(cost[k] || 0));
+  const step = !page.me || !Number(seen.trips) ? ''
+    : !seen.patron ? 'Choose a god as your patron.'
+      : !mine.length ? 'Free a land. Its harvest pays for everything you build.'
+        : mine.length > awake.length ? 'One of your camps sleeps under water. Walk there and build a new one higher up.'
+          : awake.some((l) => l.full && !l.held) ? 'Collect the harvest. No more comes in until you do.'
+            : awake.some((l) => !l.held && l.costs.some((c) => able(c, seen.goods))) ? 'Your store has enough for a building.'
+              : !seen.did.some((d, i) => d && seen.labours[i].beast) ? 'Hunt a great monster. Choose it as the compass’s goal.'
+                : sea.length > 1 && !seen.did[9] && able(seen.shipCost, seen.goods) ? 'Build a ship and sail to another planet.' : '';
+  $('step').hidden = !step;
+  $('step-words').textContent = step;
+  $('jumps').hidden = !page.me || Boolean(walking());
+}
+for (const b of $('jumps').querySelectorAll('button')) b.onclick = () => {
+  const to = [...document.querySelectorAll('#' + b.value + ', #' + b.value + ' h2')].find((n) => n.tagName === 'H2' && n.offsetParent);
+  if (!to) return;
+  to.tabIndex = -1;
+  to.scrollIntoView({ block: 'start' });
+  to.focus({ preventScroll: true });
+};
+
+const GUEST = 'dukat-world-guest';
+try { guest = sessionStorage.getItem(GUEST) || ''; } catch { /* this browser keeps nothing */ }
+$('try').onclick = async () => {
+  try {
+    guest = (await ask('realm/guest')).address;
+    try { sessionStorage.setItem(GUEST, guest); } catch { /* then until the page is loaded again */ }
+    await page.look();
+    $('begin').scrollIntoView({ block: 'start' });
+    $('start').focus({ preventScroll: true });
+  } catch (e) { say(whyNot(e)); }
+};
 
 await begin(look);

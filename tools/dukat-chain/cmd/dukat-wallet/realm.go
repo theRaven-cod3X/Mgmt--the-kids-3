@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"crypto/rand"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -532,6 +533,14 @@ func (all *walks) land(r *http.Request) (any, error) {
 }
 
 // ---------- A trip ----------
+
+// guest is an address without a key, for somebody who tries a walk before they have a wallet. Nobody can sign for it, so
+// nothing of that walk ever reaches the chain.
+func guest() string {
+	who := make(sdk.AccAddress, 20)
+	_, _ = rand.Read(who) // it never fails
+	return who.String()
+}
 
 func (all *walks) begin(r *http.Request, c *chain) (any, error) {
 	var ask struct {

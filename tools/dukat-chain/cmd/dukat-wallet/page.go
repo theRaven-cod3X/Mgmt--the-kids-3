@@ -240,6 +240,7 @@ func pageHandler(node string, files, shell fs.FS) http.Handler {
 	here("GET /api/realm/map", out.ground)
 	here("GET /api/realm/land", out.land)
 	answer("POST /api/realm/begin", out.begin)
+	here("GET /api/realm/guest", func(*http.Request) (any, error) { return object{"address": guest()}, nil })
 	here("POST /api/realm/do", out.do)
 	here("GET /api/realm/puzzle", out.puzzle)
 	answer("GET /api/chain", func(_ *http.Request, c *chain) (any, error) { return keplrChain(c.ChainID, node), nil })
