@@ -16,7 +16,7 @@ import { menuWords } from './menu-words.js';
 /** @type {Record<string, Record<string, string>>} each language's sentences, keyed by the English sentence */
 const WORDS = {
  "cs": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "Nakresli svět. Předpověz jeho budoucnost. Dokážeš vyzrát na {ai}?",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "Nakresli svět. Nech ho vyrůst až v planetu. Dokážeš vyzrát na {ai}?",
   "Mini-games": "Minihry",
   "My worlds": "Moje světy",
   "Learn": "Učení",
@@ -1517,7 +1517,7 @@ const WORDS = {
   "Children and future generations": "Děti a budoucí generace"
  },
  "sk": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "Nakresli svet. Predpovedz jeho budúcnosť. Dokážeš prekabátiť {ai}?",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "Nakresli svet. Nechaj ho vyrásť až na planétu. Dokážeš prekabátiť {ai}?",
   "Mini-games": "Minihry",
   "My worlds": "Moje svety",
   "Learn": "Učenie",
@@ -3018,7 +3018,7 @@ const WORDS = {
   "Children and future generations": "Deti a budúce generácie"
  },
  "pl": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "Narysuj świat. Przewidź jego przyszłość. Przechytrzysz {ai}?",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "Narysuj świat. Wyhoduj z niego planetę. Przechytrzysz {ai}?",
   "Mini-games": "Minigry",
   "My worlds": "Moje światy",
   "Learn": "Nauka",
@@ -4519,7 +4519,7 @@ const WORDS = {
   "Children and future generations": "Dzieci i przyszłe pokolenia"
  },
  "uk": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "Намалюй світ. Передбач його майбутнє. Чи перехитриш {ai}?",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "Намалюй світ. Вирости його до планети. Чи перехитриш {ai}?",
   "Mini-games": "Мініігри",
   "My worlds": "Мої світи",
   "Learn": "Навчання",
@@ -6020,7 +6020,7 @@ const WORDS = {
   "Children and future generations": "Діти й майбутні покоління"
  },
  "ru": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "Нарисуй мир. Предскажи его будущее. Перехитришь {ai}?",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "Нарисуй мир. Вырасти его до планеты. Перехитришь {ai}?",
   "Mini-games": "Мини-игры",
   "My worlds": "Мои миры",
   "Learn": "Обучение",
@@ -7521,7 +7521,7 @@ const WORDS = {
   "Children and future generations": "Дети и будущие поколения"
  },
  "de": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "Zeichne eine Welt. Sag ihre Zukunft voraus. Kannst du {ai} überlisten?",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "Zeichne eine Welt. Lass sie zu einem Planeten wachsen. Kannst du {ai} überlisten?",
   "Mini-games": "Minispiele",
   "My worlds": "Meine Welten",
   "Learn": "Lernen",
@@ -9022,7 +9022,7 @@ const WORDS = {
   "Children and future generations": "Kinder und künftige Generationen"
  },
  "nl": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "Teken een wereld. Voorspel de toekomst ervan. Kun je {ai} te slim af zijn?",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "Teken een wereld. Laat haar groeien tot een planeet. Kun je {ai} te slim af zijn?",
   "Mini-games": "Minispellen",
   "My worlds": "Mijn werelden",
   "Learn": "Leren",
@@ -10523,7 +10523,7 @@ const WORDS = {
   "Children and future generations": "Kinderen en toekomstige generaties"
  },
  "da": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "Tegn en verden. Forudsig dens fremtid. Kan du overliste {ai}?",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "Tegn en verden. Lad den vokse til en planet. Kan du overliste {ai}?",
   "Mini-games": "Minispil",
   "My worlds": "Mine verdener",
   "Learn": "Lær",
@@ -12024,7 +12024,7 @@ const WORDS = {
   "Children and future generations": "Børn og fremtidige generationer"
  },
  "sv": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "Rita en värld. Förutsäg dess framtid. Kan du överlista {ai}?",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "Rita en värld. Låt den växa till en planet. Kan du överlista {ai}?",
   "Mini-games": "Minispel",
   "My worlds": "Mina världar",
   "Learn": "Lär dig",
@@ -13525,7 +13525,7 @@ const WORDS = {
   "Children and future generations": "Barn och kommande generationer"
  },
  "es": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "Dibuja un mundo. Predice su futuro. ¿Puedes ser más listo que {ai}?",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "Dibuja un mundo. Hazlo crecer hasta ser un planeta. ¿Puedes ser más listo que {ai}?",
   "Mini-games": "Minijuegos",
   "My worlds": "Mis mundos",
   "Learn": "Aprender",
@@ -15026,7 +15026,7 @@ const WORDS = {
   "Children and future generations": "Infancia y generaciones futuras"
  },
  "fr": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "Dessine un monde. Prédis son avenir. Sauras-tu déjouer {ai} ?",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "Dessine un monde. Fais-le grandir jusqu’à devenir une planète. Sauras-tu déjouer {ai} ?",
   "Mini-games": "Mini-jeux",
   "My worlds": "Mes mondes",
   "Learn": "Apprendre",
@@ -16527,7 +16527,7 @@ const WORDS = {
   "Children and future generations": "Enfants et générations futures"
  },
  "it": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "Disegna un mondo. Prevedi il suo futuro. Riesci a battere in astuzia {ai}?",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "Disegna un mondo. Fallo crescere fino a diventare un pianeta. Riesci a battere in astuzia {ai}?",
   "Mini-games": "Minigiochi",
   "My worlds": "I miei mondi",
   "Learn": "Impara",
@@ -18028,7 +18028,7 @@ const WORDS = {
   "Children and future generations": "Infanzia e generazioni future"
  },
  "pt": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "Desenhe um mundo. Preveja o futuro dele. Você consegue ser mais esperto que {ai}?",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "Desenhe um mundo. Faça-o crescer até virar um planeta. Você consegue ser mais esperto que {ai}?",
   "Mini-games": "Minijogos",
   "My worlds": "Meus mundos",
   "Learn": "Aprender",
@@ -19529,7 +19529,7 @@ const WORDS = {
   "Children and future generations": "Crianças e gerações futuras"
  },
  "zh": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "画一个世界。预测它的未来。你能智胜{ai}吗？",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "画一个世界。把它养成一颗行星。你能智胜{ai}吗？",
   "Mini-games": "小游戏",
   "My worlds": "我的世界",
   "Learn": "学习",
@@ -21030,7 +21030,7 @@ const WORDS = {
   "Children and future generations": "儿童与未来世代"
  },
  "ja": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "世界を描こう。その未来を予言しよう。{ai}の裏をかけるかな？",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "世界を描こう。惑星まで育てよう。{ai}の裏をかけるかな？",
   "Mini-games": "ミニゲーム",
   "My worlds": "わたしの世界",
   "Learn": "学ぶ",
@@ -22531,7 +22531,7 @@ const WORDS = {
   "Children and future generations": "子どもと未来の世代"
  },
  "ar": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "ارسم عالمًا. تنبّأ بمستقبله. هل تستطيع أن تكون أذكى من {ai}؟",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "ارسم عالمًا. اجعله ينمو حتى يصير كوكبًا. هل تستطيع أن تكون أذكى من {ai}؟",
   "Mini-games": "ألعاب صغيرة",
   "My worlds": "عوالمي",
   "Learn": "تعلّم",
@@ -24032,7 +24032,7 @@ const WORDS = {
   "Children and future generations": "الأطفال والأجيال القادمة"
  },
  "he": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "צייר עולם. חזה את עתידו. תצליח להערים על {ai}?",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "צייר עולם. גדל אותו עד שיהיה כוכב לכת. תצליח להערים על {ai}?",
   "Mini-games": "משחקונים",
   "My worlds": "העולמות שלי",
   "Learn": "ללמוד",
@@ -25533,7 +25533,7 @@ const WORDS = {
   "Children and future generations": "ילדים והדורות הבאים"
  },
  "vi": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "Vẽ một thế giới. Đoán trước tương lai của nó. Bạn có qua mặt được {ai} không?",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "Vẽ một thế giới. Nuôi nó lớn thành hành tinh. Bạn có qua mặt được {ai} không?",
   "Mini-games": "Trò chơi nhỏ",
   "My worlds": "Thế giới của tôi",
   "Learn": "Học",
@@ -27034,7 +27034,7 @@ const WORDS = {
   "Children and future generations": "Trẻ em và các thế hệ tương lai"
  },
  "id": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "Gambarlah sebuah dunia. Ramalkan masa depannya. Bisakah kamu mengakali {ai}?",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "Gambarlah sebuah dunia. Tumbuhkan sampai menjadi planet. Bisakah kamu mengakali {ai}?",
   "Mini-games": "Gim mini",
   "My worlds": "Dunia saya",
   "Learn": "Belajar",
@@ -28535,7 +28535,7 @@ const WORDS = {
   "Children and future generations": "Anak-anak dan generasi mendatang"
  },
  "tr": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "Bir dünya çiz. Geleceğini tahmin et. {ai} ile akıl oyununu kazanabilir misin?",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "Bir dünya çiz. Onu bir gezegene dönüştür. {ai} ile akıl oyununu kazanabilir misin?",
   "Mini-games": "Mini oyunlar",
   "My worlds": "Dünyalarım",
   "Learn": "Öğren",
@@ -30036,7 +30036,7 @@ const WORDS = {
   "Children and future generations": "Çocuklar ve gelecek kuşaklar"
  },
  "el": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "Ζωγράφισε έναν κόσμο. Πρόβλεψε το μέλλον του. Μπορείς να ξεγελάσεις τον {ai};",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "Ζωγράφισε έναν κόσμο. Μεγάλωσέ τον ώσπου να γίνει πλανήτης. Μπορείς να ξεγελάσεις τον {ai};",
   "Mini-games": "Μίνι παιχνίδια",
   "My worlds": "Οι κόσμοι μου",
   "Learn": "Μάθε",
@@ -31537,7 +31537,7 @@ const WORDS = {
   "Children and future generations": "Παιδιά και μελλοντικές γενιές"
  },
  "ro": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "Desenează o lume. Prezice-i viitorul. Îl poți păcăli pe {ai}?",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "Desenează o lume. Crește-o până devine planetă. Îl poți păcăli pe {ai}?",
   "Mini-games": "Minijocuri",
   "My worlds": "Lumile mele",
   "Learn": "Învață",
@@ -33038,7 +33038,7 @@ const WORDS = {
   "Children and future generations": "Copii și generațiile viitoare"
  },
  "hu": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "Rajzolj egy világot. Jósold meg a jövőjét. Túl tudsz járni {ai} eszén?",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "Rajzolj egy világot. Növeszd bolygóvá. Túl tudsz járni {ai} eszén?",
   "Mini-games": "Minijátékok",
   "My worlds": "Világaim",
   "Learn": "Tanulás",
@@ -34539,7 +34539,7 @@ const WORDS = {
   "Children and future generations": "Gyermekek és jövő nemzedékek"
  },
  "fi": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "Piirrä maailma. Ennusta sen tulevaisuus. Oletko ovelampi kuin {ai}?",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "Piirrä maailma. Kasvata siitä planeetta. Oletko ovelampi kuin {ai}?",
   "Mini-games": "Minipelit",
   "My worlds": "Omat maailmani",
   "Learn": "Opi",
@@ -36040,7 +36040,7 @@ const WORDS = {
   "Children and future generations": "Lapset ja tulevat sukupolvet"
  },
  "ko": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "세상을 그려 보세요. 그 미래를 예측해 보세요. {ai}보다 한 수 앞설 수 있을까요?",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "세상을 그려 보세요. 행성이 될 때까지 키워 보세요. {ai}보다 한 수 앞설 수 있을까요?",
   "Mini-games": "미니게임",
   "My worlds": "내 세계",
   "Learn": "배우기",
@@ -37541,7 +37541,7 @@ const WORDS = {
   "Children and future generations": "아이들과 미래 세대"
  },
  "hi": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "एक दुनिया बनाओ। उसके भविष्य की भविष्यवाणी करो। क्या तुम {ai} को मात दे सकते हो?",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "एक दुनिया बनाओ। इसे ग्रह बनने तक बढ़ाओ। क्या तुम {ai} को मात दे सकते हो?",
   "Mini-games": "छोटे खेल",
   "My worlds": "मेरी दुनियाएँ",
   "Learn": "सीखो",
@@ -39042,7 +39042,7 @@ const WORDS = {
   "Children and future generations": "बच्चे और भावी पीढ़ियाँ"
  },
  "bn": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "একটি পৃথিবী আঁকুন। তার ভবিষ্যৎ বলুন। আপনি কি {ai}-কে হারাতে পারবেন?",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "একটি পৃথিবী আঁকুন। একে গ্রহ হওয়া পর্যন্ত বাড়ান। আপনি কি {ai}-কে হারাতে পারবেন?",
   "Mini-games": "ছোট খেলা",
   "My worlds": "আমার পৃথিবীগুলো",
   "Learn": "শিখুন",
@@ -40543,7 +40543,7 @@ const WORDS = {
   "Children and future generations": "শিশু ও ভবিষ্যৎ প্রজন্ম"
  },
  "sw": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "Chora ulimwengu. Tabiri mustakabali wake. Unaweza kumzidi {ai} akili?",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "Chora ulimwengu. Uukuze hadi uwe sayari. Unaweza kumzidi {ai} akili?",
   "Mini-games": "Michezo midogo",
   "My worlds": "Ulimwengu wangu",
   "Learn": "Jifunze",
@@ -42044,7 +42044,7 @@ const WORDS = {
   "Children and future generations": "Watoto na vizazi vijavyo"
  },
  "no": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "Tegn en verden. Spå fremtiden dens. Klarer du å lure {ai}?",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "Tegn en verden. La den vokse til en planet. Klarer du å lure {ai}?",
   "Mini-games": "Minispill",
   "My worlds": "Mine verdener",
   "Learn": "Lær",
@@ -43545,7 +43545,7 @@ const WORDS = {
   "Children and future generations": "Barn og fremtidige generasjoner"
  },
  "tl": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "Gumuhit ng mundo. Hulaan ang hinaharap nito. Kaya mo bang lamangan si {ai}?",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "Gumuhit ng mundo. Palakihin ito hanggang maging planeta. Kaya mo bang lamangan si {ai}?",
   "Mini-games": "Mga mini-game",
   "My worlds": "Aking mga mundo",
   "Learn": "Matuto",
@@ -45046,7 +45046,7 @@ const WORDS = {
   "Children and future generations": "Mga bata at susunod na henerasyon"
  },
  "th": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "วาดโลกหนึ่งใบ ทำนายอนาคตของมัน คุณเอาชนะ {ai} ได้ไหม",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "วาดโลกหนึ่งใบ เลี้ยงให้โตเป็นดาวเคราะห์ คุณเอาชนะ {ai} ได้ไหม",
   "Mini-games": "มินิเกม",
   "My worlds": "โลกของฉัน",
   "Learn": "เรียนรู้",
@@ -46547,7 +46547,7 @@ const WORDS = {
   "Children and future generations": "เด็กและคนรุ่นต่อไป"
  },
  "fa": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "یک دنیا بکش. آینده‌اش را پیش‌بینی کن. می‌توانی از {ai} زرنگ‌تر باشی؟",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "یک دنیا بکش. آن را تا یک سیاره بزرگ کن. می‌توانی از {ai} زرنگ‌تر باشی؟",
   "Mini-games": "بازی‌های کوچک",
   "My worlds": "دنیاهای من",
   "Learn": "یاد بگیر",
@@ -48048,7 +48048,7 @@ const WORDS = {
   "Children and future generations": "کودکان و نسل‌های آینده"
  },
  "ur": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "ایک دنیا بناؤ۔ اس کے مستقبل کی پیش گوئی کرو۔ کیا تم {ai} کو مات دے سکتے ہو؟",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "ایک دنیا بناؤ۔ اسے سیارہ بننے تک بڑھاؤ۔ کیا تم {ai} کو مات دے سکتے ہو؟",
   "Mini-games": "چھوٹے کھیل",
   "My worlds": "میری دنیائیں",
   "Learn": "سیکھو",
@@ -49549,7 +49549,7 @@ const WORDS = {
   "Children and future generations": "بچے اور آنے والی نسلیں"
  },
  "ms": {
-  "Draw a world. Predict its future. Can you outsmart {ai}?": "Lukis sebuah dunia. Ramalkan masa depannya. Bolehkah anda mengakali {ai}?",
+  "Draw a world. Grow it into a planet. Can you outsmart {ai}?": "Lukis sebuah dunia. Besarkannya menjadi planet. Bolehkah anda mengakali {ai}?",
   "Mini-games": "Permainan mini",
   "My worlds": "Dunia saya",
   "Learn": "Belajar",
