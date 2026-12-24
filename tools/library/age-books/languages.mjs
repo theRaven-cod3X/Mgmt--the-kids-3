@@ -10,10 +10,11 @@ const SWAPS = new Map([
     'Tell a parent, a teacher, a grandparent. Nobody near? Children can call **{child}**. In danger right now? Call **{danger}**.'],
   ['Call **112**, or your own emergency number. Nobody will be cross if it was nothing.', 'Call **{danger}**. Nobody will be cross if it was nothing.'],
   ['Somewhere else? **findahelpline.com** lists free helplines by country. Or ask your doctor who is near you.', '**findahelpline.com** lists free helplines by country. Or ask your doctor who is near you.'],
-  // English sentences polished on 24 December 2026. The other languages still say the earlier ones, until their own round.
-  ['Hands still. Mouth closed.', 'Hands still. Mouth shut.'],
-  ['“Everything that lives dies one day. For you that is a very, very long way off. Your life is only at its beginning.”', '“You are growing. Your life is only at its beginning.”'],
 ]);
+/** English sentences that are newer than their translations, each with the one the translations still follow, or nothing for a new one.
+ * When every words file has the new sentence, its line goes. @type {Record<string, string>} */
+export const WAITING = JSON.parse(readFileSync(new URL('waiting.json', import.meta.url), 'utf8'));
+const before = (/** @type {string} */ text) => SWAPS.get(text) ?? WAITING[text] ?? text;
 const CHILD = ['{child}', 'Children and teenagers. Free.'];
 const FIND = ['findahelpline.com', 'Free helplines, country by country.'];
 const DANGER = ['{danger}', 'In danger right now: the emergency number.'];
@@ -31,8 +32,8 @@ function through(value, say, name = '') {
   return value;
 }
 /** The books as the other languages start from them. */
-const start = AGE_BOOKS.map((book) => ({ ...through(book, (text) => SWAPS.get(text) ?? text),
-  pages: book.pages.map((page) => ({ ...through(page, (text) => SWAPS.get(text) ?? text),
+const start = AGE_BOOKS.map((book) => ({ ...through(book, before),
+  pages: book.pages.map((page) => ({ ...through(page, before),
     ...(page.help ? { help: book.key === 'heart' ? [DANGER] : book.key === 'map' ? [CHILD, FIND, DANGER] : [CHILD, DANGER] } : {}) })) }));
 
 /** Each sentence once, by the book that says it first. @returns {Map<string, string>} */

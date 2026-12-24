@@ -69,6 +69,17 @@ test('every age book has an edition in each of the 32 languages, with nothing le
   }
 });
 
+test('an English sentence that waits for its translations is in the books, and the earlier one is not', async () => {
+  const { WAITING, sentences } = await import('../tools/library/age-books/languages.mjs');
+  const { AGE_BOOKS } = await import('../tools/library/age-books/books.mjs');
+  const now = JSON.stringify(AGE_BOOKS), all = sentences();
+  for (const [fresh, earlier] of Object.entries(WAITING)) {
+    assert.ok(now.includes(JSON.stringify(fresh)), fresh);
+    assert.ok(!all.has(fresh), fresh);
+    if (earlier) assert.ok(all.has(earlier) && !now.includes(JSON.stringify(earlier)), earlier);
+  }
+});
+
 test('the age books take one road, and the two for young children say nothing about death', async () => {
   const { AGE_BOOKS } = await import('../tools/library/age-books/books.mjs');
   const words = (book, pages = book.pages) => pages.map(({ art, scene, ...said }) => JSON.stringify(said).replace(/<svg.*?<\/svg>/g, '')).join('\n');

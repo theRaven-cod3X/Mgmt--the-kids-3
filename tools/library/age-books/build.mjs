@@ -33,7 +33,7 @@ export function html(book, say = (text) => text, lang = 'en') {
       + (p.list ? `<ol>${each(p.list, (t) => `<li>${words(t)}</li>`)}</ol>` : '')
       + (p.chips ? `<div class="chips">${each(p.chips, (t) => `<span>${words(t)}</span>`)}</div>` : '')
       + (p.cards ? `<div class="cards n${p.cards.length}">${each(p.cards, ([icon, name, text]) => `<div class="card">${icon}<strong>${words(name)}</strong>${text ? `<span>${words(text)}</span>` : ''}</div>`)}</div>` : '')
-      + (p.columns ? `<div class="columns n${p.columns.length}">${each(p.columns, ([name, ...rows]) => `<div class="card"><strong>${words(name)}</strong>${each(rows, (t) => `<span${t ? '' : ' class="blank"'}>${words(t)}</span>`)}</div>`)}</div>` : '')
+      + (p.columns ? `<div class="columns n${p.columns.length}">${each(p.columns, ([name, ...rows]) => `<div class="card"><strong>${words(name)}</strong>${each(rows, (t) => `<span${t ? (/[:：]$/.test(t) ? ' class="fill"' : '') : ' class="blank"'}>${words(t)}</span>`)}</div>`)}</div>` : '')
       + (p.boxes ? `<div class="boxes">${each(p.boxes, (t) => `<div><span>${words(t)}</span></div>`)}</div>` : '')
       + (p.lines ? `<div class="lines">${each(p.lines, (t) => `<div><span>${words(t)}</span></div>`)}</div>` : '')
       + numbered(p.scene || '')

@@ -56,7 +56,7 @@ node tools/library/age-books/build.mjs "$FRESH_BOOKS"
 ```
 
 The other languages are in `age-books/words/<code>.json`: each English sentence with its translation, one number for children and one for
-danger. The helpline numbers were looked up on 23 December 2026; check them again before each new edition. Where no free line for children
+danger. The helpline numbers were looked up on 23 December 2026, the British and Irish ones again on 24 December; check them again before each new edition. Where no free line for children
 could be confirmed (Turkish and Indonesian), the book names findahelpline.com. Their fonts come from npm, in a folder outside the repository:
 
 ```sh
@@ -65,7 +65,9 @@ node tools/library/age-books/build.mjs "$FRESH_BOOKS" --lang all --fonts "$FONTS
 ```
 
 A page with too many words gets smaller letters, and the build stops when even those do not fit. No native speaker has read the translations yet.
-A sentence that changes in `books.mjs` needs its translation in every file, or the build of that language stops.
+A sentence that changes in `books.mjs` needs its translation in every file, or a line in `age-books/waiting.json`: the new sentence, and the
+earlier one that the translations still follow (empty for a new one). Otherwise the build of that language stops. The English
+polish of 24 December 2026 waits there for its translations; remove each line once all the words files have the new sentence.
 
 With the same Chromium the files come out the same, byte for byte. After any change the owner reads the book again, and the
 new fingerprint goes into `published.json`. Put the approved files into the zip for `install-books.sh`: a zip with only the
