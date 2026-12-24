@@ -2,7 +2,7 @@
 	import '../app.css';
 	import { page } from '$app/state';
 	import { untrack } from 'svelte';
-	import { goto } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { app } from '#lib/app.svelte.ts';
 	import type { Icon } from '#lib/icons.ts';
 	import { play } from '#lib/play.svelte.ts';
@@ -17,6 +17,12 @@
 	let { children } = $props();
 
 	$effect(() => app.begin());
+
+	// The room scrolls and not the window, so a new room has to be sent to its top here.
+	let room: HTMLElement;
+	afterNavigate(({ from, to }) => {
+		if (from?.url.pathname !== to?.url.pathname) room.scrollTop = 0;
+	});
 
 	/** What waits for this wallet's word. */
 	const toVote = $derived(app.look?.votes ? app.look.proposals.filter((p) => p.state === 'voting' && !p.mine).length : 0);
@@ -107,7 +113,7 @@
 			<p>Test coins. They are worth nothing, and nobody can buy or sell them.</p>
 		</div>
 	</div>
-	<main class="room">
+	<main class="room" bind:this={room}>
 		{#if app.ready}
 			<svelte:boundary>
 				{@render children()}
