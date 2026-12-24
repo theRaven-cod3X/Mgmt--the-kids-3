@@ -7,6 +7,7 @@
 mod land;
 mod life;
 mod node;
+mod page;
 mod parts;
 mod wallet;
 
@@ -23,6 +24,7 @@ use tauri::{
 };
 
 use node::{Backup, Block, Node, Status, Task};
+use page::Page;
 use wallet::{Ask, Wallet};
 
 /// Asks `dukat-wallet`. `Ask` lists everything it can be asked.
@@ -67,6 +69,12 @@ async fn node_blocks(after: i64, node: State<'_, Node>) -> Result<Vec<Block>, St
 #[tauri::command]
 async fn addresses(node: State<'_, Node>) -> Result<Vec<String>, String> {
     node.addresses().await
+}
+
+/// Opens the big world in the person's own browser, where Keplr is. The window itself goes nowhere.
+#[tauri::command]
+async fn world_open(page: State<'_, Page>) -> Result<(), String> {
+    page.world().await
 }
 
 /// The folder for downloads. The files the window can save go there and nowhere else.
@@ -145,6 +153,7 @@ pub fn run() {
             let home = app.path().home_dir()?;
             let downloads = app.path().download_dir().unwrap_or_else(|_| home.clone());
             app.manage(Wallet::new(parts.join(parts::WALLET)));
+            app.manage(Page::new(parts.join(parts::WALLET)));
             app.manage(Downloads(downloads.clone()));
             app.manage(Node::new(parts.join(parts::SCRIPT), home, downloads));
             Ok(())
@@ -165,6 +174,7 @@ pub fn run() {
             node_backups,
             node_blocks,
             addresses,
+            world_open,
             life_step,
             life_save,
             life_open,

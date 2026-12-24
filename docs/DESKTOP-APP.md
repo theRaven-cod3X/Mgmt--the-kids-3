@@ -26,10 +26,11 @@ The first and the last need WebKitGTK 4.1, which Ubuntu 24.04 and newer desktops
 | Quests | Your level, what to try next, and everything you have done ([below](#quests-xp-and-levels)) |
 | Game of Life | The main game of the website: six boards, each twice as wide, and in every round you play with Pip, against the world or against Beep. Beside it a free board: draw, run, go step by step, stamp known patterns, see where life was, save and open `.rle` files. Seven puzzles with up to three stars each, and a duel with Pip that is new every day. Nothing of it goes to the chain |
 | World maker | Grow a land from a seed or from one of your worlds, and save it for a Godot game ([LANDS.md](LANDS.md)). It needs no chain |
+| Big world | Opens [Deucalion’s world](REALM.md) in your own browser, where Keplr plays it. Needs a chain that has this world. The page answers on this computer only and ends with the app |
 | My validator | Three views. **Cockpit** shows the blocks as they come, who made and signed them, and five hearts for what a validator needs. **Details** has the numbers, the backups and the log. **How it works** explains a block step by step, lets you send validators to sleep, and ends in a short exam. Here you also begin a chain or join one, start, stop, back up, put a backup back, read the log, return after an absence, change the signing key, begin again with a new version, put a chain away |
 | Network | See every validator and how well it works, try what happens when one sleeps, open your computer to your network, let another computer in |
 
-Every transaction is shown in words, with its fee and its chain, before you sign it. Ctrl and a digit open a room, in the order of the list, and Ctrl+0 opens the quests.
+Every transaction is shown in words, with its fee and its chain, before you sign it. Ctrl and a digit open one of the first nine rooms, in the order of the list, and Ctrl+0 opens the quests.
 
 ## Quests, XP and levels
 

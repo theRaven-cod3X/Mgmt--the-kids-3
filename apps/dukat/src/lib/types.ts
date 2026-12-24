@@ -165,6 +165,8 @@ export type Game = {
 	burned: string;
 	worlds: World[];
 	mail?: Mail;
+	/** The big world (docs/REALM.md), if this chain has one. nextAge is in seconds, or 0 in the last age. */
+	realm?: { age: string; nextAge: number };
 	search?: { world: string; address: string; tries: number; seconds: number; found: boolean; nonce: number };
 };
 
