@@ -38,7 +38,7 @@ Answers are JSON. An error has status 400 and `{"error": "why, in plain words"}`
 | `GET /api/realm?address=` | The world, everyone's lands, and with an address the player's own things and the trip under way. Ask it first, and again every five seconds |
 | `GET /api/realm/map?x=&y=&step=&tide=` | 256 × 256 points in rows, each `step` squares apart: `tiles` and `heights`. `step` is 1, 2, 4 up to 64. `x` and `y` are multiples of `256 * step` |
 | `GET /api/realm/land?number=&tide=` | `habitats`, `ownable`, `daily` harvest, `level` from 0 to 3 |
-| `POST /api/realm/begin` `{address, start, friend}` | Begins a trip and forgets the last one. `start` is the number of a temple's land or of an own land. `friend` is an own animal's ID **plus one**, or 0 |
+| `POST /api/realm/begin` `{address, start, friend, attack}` | Begins a trip and forgets the last one. `start` is the number of a temple's land or of an own land. `friend` is an own animal's ID **plus one**, or 0. `attack` is the number of a rival's land **plus one**, or 0 for a peaceful trip |
 | `POST /api/realm/do` `{address, act, times, added}` | The trip after 1 to 10 ticks of one act |
 | `GET /api/realm/puzzle?address=` | The puzzle of the animal that is close enough |
 
@@ -49,7 +49,7 @@ The map never changes for the same `x`, `y`, `step` and `tide` of one `seed`, so
 | 0 | Deep sea | | 0 | Animal |
 | 1 | Shallow sea | | 1 | Guard |
 | 2 | Beach | | 2 | Harpy |
-| 3 | Grass | | | |
+| 3 | Grass | | 3 | Hoplite, who defends a camp |
 | 4 | Forest | | | |
 | 5 | Swamp | | | |
 | 6 | Rock | | | |
@@ -58,8 +58,9 @@ The map never changes for the same `x`, `y`, `step` and `tide` of one `seed`, so
 ### What the world tells
 
 - `tide`, `age`, `ages`, `nextAge` (seconds until it, 0 in the last one), `gates` with their `temples` in the same order, `species` with `name`, `gift` and `myth`, `buildings` with `name` and `does`, `mintFee`, `landsEach`.
-- `lands`: `number`, `x` and `y` of the camp, `mine`. Own ones also have `asleep`, `wet` (no trip can begin there), `buildings` (five sizes, 0 to 3), `costs` of each next size (`null` at size 3), `daily`, `waiting`, `full`, and `sleeps`, the seconds until the sea comes.
+- `lands`: `number`, `x` and `y` of the camp, `mine`, `asleep`, and the defence: `defenders` in all, of them `hoplites` drilled and `helpers` from neighbours, and `formation`. `peace` is for how many seconds nobody can attack, `held` for how many a rival has the harvest, and `prize` says that this rival is the player. Then they have `daily` and `waiting` too. Own ones also have `rests` (seconds until the defence can be changed again), `wet` (no trip can begin there), `buildings` (five sizes, 0 to 3), `costs` of each next size (`null` at size 3), `daily`, `waiting`, `full`, and `sleeps`, the seconds until the sea comes.
 - `animals` of the player: `id`, `species`, `land`, `trips`, `beaten`, `farthest`.
+- `formations` with `name` and `does`, `hopliteCost`, `mostHoplites`, `watch` (hoplites every camp has), and `holds`, the seconds for which the player has a rival's harvest and attacks nobody.
 - `room` (how many lands the player can still free), `trips`, `goods`, and `trip` or `null`.
 - Goods are `wood`, `ore`, `fish` and `grain`. One that is missing is 0.
 
@@ -74,10 +75,11 @@ The map never changes for the same `x`, `y`, `step` and `tide` of one `seed`, so
 | 11 | Build a camp |
 | 12 | Befriend. `added` holds the squares put back, as `[[x, y], …]` in the puzzle |
 | 13 | Go home |
+| 14 | Conquer the camp this trip attacks |
 
 Time passes only when a client asks. `realm.html` sends one act every 150 milliseconds and draws in between. When the window is hidden, it stops, and so does the world. A client keeps that, so nobody needs to be faster than the page's players.
 
-An act that is not possible gives status 200, the unchanged trip, and `why`. `said` holds what happened, one word each. The trip has `x`, `y`, `hearts` of `most`, `wood`, `stone`, `tick` of `maxTicks`, `enemies` (with `raised`, the ticks until the blow falls, or 0), `finds`, `camps`, `near` (an animal in reach, `taken` if somebody has it), `guards` left on this land, `camp` (why no camp can be built here, or empty), `safe` (one can go home from here), `new` (NFTs it would make), `over` and `fell`.
+An act that is not possible gives status 200, the unchanged trip, and `why`. `said` holds what happened, one word each. The trip has `x`, `y`, `hearts` of `most`, `wood`, `stone`, `tick` of `maxTicks`, `enemies` (with `raised`, the ticks until the blow falls, or 0), `finds`, `camps`, `near` (an animal in reach, `taken` if somebody has it), `guards` left on this land, `camp` (why no camp can be built here, or empty), `raid` (the attacked `land`, its camp's `x` and `y`, and its defence, or null), `seize` (why it cannot be conquered now, or empty), `conquered`, `safe` (one can go home from here), `new` (NFTs it would make), `over` and `fell`.
 
 A trip lives in the memory of `dukat-wallet` until it is handed in or another one begins. After a reload it is in `trip` again.
 
@@ -96,9 +98,10 @@ const { result, fee } = await sign(me, { do: 'trip' }, () => showWaiting());
 
 | `do` | With | What it does |
 | --- | --- | --- |
-| `trip` | | Hands in the trip that is over |
-| `harvest` | `lands: [805]` | Collects from own lands. `result.goods` |
+| `trip` | | Hands in the trip that is over. After an attack `result.conquered`, `result.spoils`, and `result.broken`, the building that lost a size, from 1, or 0 |
+| `harvest` | `lands: [805]` | Collects from own and conquered lands. `result.goods` |
 | `build` | `land`, `building` from 0 | One size more. `result.size` |
+| `drill` | `land`, `hoplites` more, `formation` from 0 | Changes the defence. `result.hoplites` |
 | `give_land` | `land`, `to` | Gives the land's NFT away |
 | `give_animal` | `animal`, `to` | Gives the animal's NFT away |
 

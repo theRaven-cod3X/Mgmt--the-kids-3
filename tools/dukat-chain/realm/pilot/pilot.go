@@ -14,6 +14,11 @@ import (
 type Pilot struct {
 	*realm.Trip
 	Log realm.Log
+
+	// Bold pilots stand and trade blows with hoplites. The others step back in time.
+	Bold bool
+
+	struck int // the tick of the last blow
 }
 
 func New(s realm.Start) (*Pilot, error) {
@@ -102,6 +107,9 @@ func (p *Pilot) Go(right func(x, y int) bool) error {
 }
 
 func (p *Pilot) fight() (bool, error) {
+	if p.Start.Raid != nil && !p.Bold {
+		return p.duel()
+	}
 	for _, e := range p.Enemies() {
 		if d := far(e.X, e.Y, p.X, p.Y); d > 1 {
 			if e.Awake && d <= 3 {

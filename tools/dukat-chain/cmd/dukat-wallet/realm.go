@@ -48,6 +48,8 @@ func realmMessage(from sdk.AccAddress, in intent) (sdk.Msg, bool, error) {
 		return &realm.MsgCollect{Owner: from.String(), Numbers: in.Lands}, true, nil
 	case "build":
 		return &realm.MsgBuild{Owner: from.String(), Number: in.Land, Building: in.Building}, true, nil
+	case "drill":
+		return &realm.MsgDrill{Owner: from.String(), Number: in.Land, Hoplites: in.Hoplites, Formation: in.Formation}, true, nil
 	case "give_land", "give_animal":
 		to, err := account(in.To)
 		if err != nil {
@@ -77,6 +79,16 @@ type realmLand struct {
 	Height int64  `json:"height"`
 	Trips  uint64 `json:"trips"`
 	Asleep bool   `json:"asleep"` // the sea stands over its camp
+
+	// The defence. Everyone can see it from the hills.
+	Hoplites  uint32 `json:"hoplites"` // those the owner drilled
+	Helpers   int    `json:"helpers"`  // from neighbours
+	Defenders int    `json:"defenders"`
+	Formation uint32 `json:"formation"`
+	Held      int64  `json:"held,omitempty"`  // for how many seconds a rival still has its harvest
+	Prize     bool   `json:"prize,omitempty"` // that rival is this wallet
+	Peace     int64  `json:"peace,omitempty"` // for how many seconds nobody can attack it
+	Rests     int64  `json:"rests,omitempty"` // own: in how many seconds the defence can be changed again
 
 	// Only for an own land.
 	Wet       bool           `json:"wet,omitempty"`       // no trip can begin there, although a wall may keep the camp awake
@@ -122,8 +134,14 @@ type realmView struct {
 	Room      int             `json:"room"`
 	Buildings any             `json:"buildings"`
 	Goods     realm.Goods     `json:"goods"`
-	Trips     uint64          `json:"trips"`
-	Trip      *tripView       `json:"trip"`
+	Holds     int64           `json:"holds,omitempty"` // for how many seconds the player holds a rival's harvest, and attacks nobody
+
+	Formations   any         `json:"formations"`
+	HopliteCost  realm.Goods `json:"hopliteCost"`
+	MostHoplites int         `json:"mostHoplites"`
+	Watch        int         `json:"watch"` // the hoplites every camp has
+	Trips        uint64      `json:"trips"`
+	Trip         *tripView   `json:"trip"`
 }
 
 // everything the chain keeps about the big world
@@ -197,12 +215,28 @@ func (all *walks) look(ctx context.Context, c *chain, who sdk.AccAddress) (*real
 	g, w := now.Realm, realm.World{Seed: now.Realm.Seed, Tide: int(now.Tide)}
 	v := &realmView{Doors: realmDoors, ChainID: c.ChainID, Height: status.SyncInfo.LatestBlockHeight, Seed: g.Seed, Tide: w.Tide, Age: w.Age(), Ages: realm.AgeNames[:],
 		MintFee: inWhole(g.MintFee), LandsEach: realm.LandsEach, Side: realm.Side, Gates: realm.Gates(g.Seed), Temples: realm.Temples[:], Species: realm.AllSpecies,
-		NextAge: nextAge(now, status.SyncInfo.LatestBlockTime), Lands: []realmLand{}, Animals: []realmAnimal{}, Won: len(animals), Room: realm.LandsEach, Buildings: realm.Buildings}
+		NextAge: nextAge(now, status.SyncInfo.LatestBlockTime), Lands: []realmLand{}, Animals: []realmAnimal{}, Won: len(animals), Room: realm.LandsEach, Buildings: realm.Buildings,
+		Formations: realm.Formations, HopliteCost: realm.HopliteCost, MostHoplites: realm.MostHoplites, Watch: realm.Watch}
 	me := who.String()
 	for _, l := range lands {
-		one := realmLand{Number: l.Number, X: l.X, Y: l.Y, Mine: who != nil && l.Owner == me, Height: l.Height, Trips: l.Trips}
+		at := status.SyncInfo.LatestBlockTime.Unix()
+		one := realmLand{Number: l.Number, X: l.X, Y: l.Y, Mine: who != nil && l.Owner == me, Height: l.Height, Trips: l.Trips, Asleep: w.Asleep(l)}
+		// An own land is shown as a rival would find it, and any other as this wallet would.
+		attacker := me
 		if one.Mine {
-			one.own(w, g, l, status.SyncInfo.LatestBlockTime.Unix())
+			attacker = ""
+		}
+		d := l.Defence(helpers(w, lands, l.Number, attacker))
+		one.Hoplites, one.Helpers, one.Defenders, one.Formation = d.Hoplites, int(d.Helpers), d.Count(), d.Formation
+		one.Peace = max(0, l.PeaceUntil-at)
+		if l.Held(at) {
+			one.Held, one.Prize = l.HeldUntil-at, who != nil && l.Conqueror == me
+		}
+		if one.Mine {
+			one.own(w, g, l, at)
+		} else if one.Prize {
+			daily, waiting := w.Harvest(l, at)
+			one.Daily, one.Waiting = &daily, &waiting
 		}
 		v.Lands = append(v.Lands, one)
 	}
@@ -225,6 +259,7 @@ func (all *walks) look(ctx context.Context, c *chain, who sdk.AccAddress) (*real
 		return nil, plain(err)
 	}
 	v.Room, v.Trips, v.Goods = p.Player.Room(), p.Player.Trips, p.Player.Goods
+	v.Holds = max(0, p.Player.HoldsUntil-status.SyncInfo.LatestBlockTime.Unix())
 	if t := all.all[me]; t != nil {
 		if t.chain != c.ChainID || t.Number != p.Player.Trips+1 { // the chain has it, or it was another chain's
 			delete(all.all, me)
@@ -237,7 +272,7 @@ func (all *walks) look(ctx context.Context, c *chain, who sdk.AccAddress) (*real
 
 // own fills in what only the owner of a land needs.
 func (v *realmLand) own(w realm.World, g realm.GenesisState, l realm.LandNFT, now int64) {
-	v.Asleep, v.Wet = w.Asleep(l), !realm.Dry(w.Look(int(l.X), int(l.Y), 1, 1).Tiles[0])
+	v.Wet = !realm.Dry(w.Look(int(l.X), int(l.Y), 1, 1).Tiles[0])
 	for i := range realm.Buildings {
 		v.Buildings = append(v.Buildings, l.Built(i))
 		var next *realm.Goods
@@ -245,6 +280,9 @@ func (v *realmLand) own(w realm.World, g realm.GenesisState, l realm.LandNFT, no
 			next = &cost
 		}
 		v.Costs = append(v.Costs, next)
+	}
+	if l.Drilled > 0 {
+		v.Rests = max(0, l.Drilled+realm.DrillRest-now)
 	}
 	daily, waiting := w.Harvest(l, now)
 	v.Daily, v.Waiting, v.Full = &daily, &waiting, now-l.Collected >= realm.StoreDays*realm.Day
@@ -254,6 +292,17 @@ func (v *realmLand) own(w realm.World, g realm.GenesisState, l realm.LandNFT, no
 			break
 		}
 	}
+}
+
+// helpers is how many neighbours would send a hoplite against an attacker, as the chain counts them.
+func helpers(w realm.World, lands []realm.LandNFT, number uint32, attacker string) (n int) {
+	beside := realm.Around(number)
+	for _, l := range lands {
+		if slices.Contains(beside, l.Number) && w.Helps(l, attacker) {
+			n++
+		}
+	}
+	return n
 }
 
 // ---------- The map ----------
@@ -330,6 +379,7 @@ func (all *walks) begin(r *http.Request, c *chain) (any, error) {
 		Address string `json:"address"`
 		Start   uint32 `json:"start"`
 		Friend  uint32 `json:"friend"` // the animal's ID + 1, or 0
+		Attack  uint32 `json:"attack"` // the number of a rival's land + 1, or 0
 	}
 	if err := json.NewDecoder(r.Body).Decode(&ask); err != nil {
 		return nil, errors.New("this request cannot be read")
@@ -378,6 +428,26 @@ func (all *walks) begin(r *http.Request, c *chain) (any, error) {
 	}
 	if ask.Friend > 0 && s.Friend < 0 {
 		return nil, errors.New("only your own animal comes along")
+	}
+	if ask.Attack > 0 {
+		status, err := c.Client.Status(r.Context())
+		if err != nil {
+			return nil, err
+		}
+		at := status.SyncInfo.LatestBlockTime.Unix()
+		i := slices.IndexFunc(lands, func(l realm.LandNFT) bool { return l.Number+1 == ask.Attack && l.Owner != s.Player })
+		switch {
+		case i < 0:
+			return nil, errors.New("only a land of somebody else can be attacked")
+		case lands[i].PeaceUntil > at:
+			return nil, errors.New("there is peace on this land for now")
+		case p.Player.HoldsUntil > at:
+			return nil, errors.New("you hold a rival's harvest now. Attack again when that week is over")
+		case s.Asleep(lands[i]):
+			return nil, errors.New("this camp sleeps under water")
+		}
+		raid := lands[i].Defence(helpers(s.World, lands, lands[i].Number, s.Player))
+		s.Raid = &raid
 	}
 	if t.Trip, err = realm.Begin(s, nil, nil); err != nil {
 		return nil, err
@@ -473,33 +543,36 @@ type findView struct {
 }
 
 type tripView struct {
-	Number   uint64         `json:"number"`
-	Tide     int            `json:"tide"`
-	Tick     int            `json:"tick"`
-	MaxTicks int            `json:"maxTicks"`
-	X        int            `json:"x"`
-	Y        int            `json:"y"`
-	Hearts   int            `json:"hearts"`
-	Most     int            `json:"most"`
-	Wood     int            `json:"wood"`
-	Stone    int            `json:"stone"`
-	Beaten   int            `json:"beaten"`
-	Friend   int            `json:"friend"` // the species that came along, or -1
-	Enemies  []enemyView    `json:"enemies"`
-	Finds    []findView     `json:"finds"`
-	Camps    []realm.CampAt `json:"camps"`
-	New      int            `json:"new"` // NFTs the chain would make, unless somebody was quicker
-	Land     int            `json:"land"`
-	Level    int            `json:"level"`
-	Guards   int            `json:"guards"`
-	Safe     bool           `json:"safe"`
-	Camp     string         `json:"camp"`  // why no camp can be built here, or nothing
-	Near     *findView      `json:"near"`  // the animal that is close enough
-	Taken    bool           `json:"taken"` // it is somebody's already
-	Over     bool           `json:"over"`
-	Fell     bool           `json:"fell"`
-	Said     []string       `json:"said"`
-	Why      string         `json:"why"`
+	Number    uint64         `json:"number"`
+	Tide      int            `json:"tide"`
+	Tick      int            `json:"tick"`
+	MaxTicks  int            `json:"maxTicks"`
+	X         int            `json:"x"`
+	Y         int            `json:"y"`
+	Hearts    int            `json:"hearts"`
+	Most      int            `json:"most"`
+	Wood      int            `json:"wood"`
+	Stone     int            `json:"stone"`
+	Beaten    int            `json:"beaten"`
+	Friend    int            `json:"friend"` // the species that came along, or -1
+	Enemies   []enemyView    `json:"enemies"`
+	Finds     []findView     `json:"finds"`
+	Camps     []realm.CampAt `json:"camps"`
+	New       int            `json:"new"`   // NFTs the chain would make, unless somebody was quicker
+	Raid      *realm.Raid    `json:"raid"`  // the rival's camp it attacks
+	Seize     string         `json:"seize"` // why that camp cannot be conquered now, or nothing
+	Conquered bool           `json:"conquered"`
+	Land      int            `json:"land"`
+	Level     int            `json:"level"`
+	Guards    int            `json:"guards"`
+	Safe      bool           `json:"safe"`
+	Camp      string         `json:"camp"`  // why no camp can be built here, or nothing
+	Near      *findView      `json:"near"`  // the animal that is close enough
+	Taken     bool           `json:"taken"` // it is somebody's already
+	Over      bool           `json:"over"`
+	Fell      bool           `json:"fell"`
+	Said      []string       `json:"said"`
+	Why       string         `json:"why"`
 }
 
 // seen is how far around the player the page learns of enemies: a little more than its widest walking view.
@@ -523,6 +596,11 @@ func (t *walk) view() *tripView {
 		}
 	}
 	v.Land, v.Level, v.Guards, _ = t.Under()
+	if v.Raid, v.Conquered = t.Raid, t.Conquered; v.Raid != nil {
+		if err := t.Seize(); err != nil {
+			v.Seize = err.Error()
+		}
+	}
 	if err := t.taken(); err != nil {
 		v.Camp = err.Error()
 	}
@@ -562,5 +640,5 @@ func (all *walks) message(address, chain string) (*realm.MsgTrip, error) {
 	case !t.Over:
 		return nil, errors.New("this trip is still under way. Go home first")
 	}
-	return &realm.MsgTrip{Player: t.Player, Number: t.Number, Start: t.start, Friend: t.friend, Tide: uint32(t.Tide), Log: slices.Clone(t.log)}, nil
+	return &realm.MsgTrip{Player: t.Player, Number: t.Number, Start: t.start, Friend: t.friend, Tide: uint32(t.Tide), Log: slices.Clone(t.log), Raid: t.Raid}, nil
 }

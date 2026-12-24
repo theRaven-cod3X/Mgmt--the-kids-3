@@ -5,7 +5,7 @@ One big world for everybody on the practice chain: 16,384 × 16,384 squares, gro
 The page is **World** in `dukat-wallet page` ([guide](PRACTICE-WALLET.md)). The rules are in [`tools/dukat-chain/realm`](../tools/dukat-chain/realm).
 Other clients, such as one made with Godot, use [the same doors](WORLD-DOORS.md).
 
-Two parts are built: **one full trip**, and **the map room** with harvests and buildings. What comes later is [at the end](#not-there-yet).
+Three parts are built: **one full trip**, **the map room** with harvests and buildings, and **rivals and defence**. What comes later is [at the end](#not-there-yet).
 
 ## The world
 
@@ -93,6 +93,32 @@ Each has three sizes. Size 2 costs four times as much as size 1, and size 3 nine
 
 A wall keeps the camp awake, but the squares outside it are flooded all the same. No trip can begin there any more.
 
+## Rivals and defence
+
+A player can walk to somebody else's camp, beat its hoplites, conquer it and go home. The owner prepares the defence before and need not be there.
+
+**What a conquest does.** The harvest that waits there goes to the rival, and so does what the land gives for the next 7 days. The biggest building loses one size, and the drilled hoplites are gone. The land's NFT always stays with its owner, and so do the buildings that are left. The owner cannot build there until the 7 days are over, but can drill a new defence.
+
+**Who defends.**
+
+| Hoplites | How many |
+| --- | --- |
+| The watch, at every camp and for free | 2 |
+| Drilled by the owner, 5 ore, 10 fish and 10 grain each | Up to 10 |
+| Sent by neighbours: one for each land beside it that somebody owns and that is awake, but not the attacker's own | Up to 4 |
+
+A hoplite takes three strikes and holds his place. A strike does not stop his blow. The owner chooses how they stand: in a ring, as a phalanx close together, or in an ambush farther out. A defence can be changed once an hour.
+
+**What keeps it fair.**
+
+- A new land has peace for 7 days, and a conquered one for 14 days from the conquest.
+- A player holds one conquered harvest at a time and attacks nobody until it ends. So no program can take a whole world.
+- Whoever loses an attack loses what that trip found, and nothing else.
+- Everyone sees every defence, on the map and before an attack.
+- The page offers attacks after the first trip, on camps up to 6 lands from the start.
+
+A trip says which defence it met, and the chain plays it against that. The conquest counts if that was the true defence, or the one from before a change in the last hour. If a neighbour came or went in the meantime, the rest of the trip counts and the conquest does not.
+
 ## What the chain does
 
 `dukat-wallet`, next to the node, is the live game. It moves the enemies and writes a log of what the player did, usually 150 to 200 bytes. When the player hands it in with Keplr, every validator plays the log again and comes to the same end, or refuses it. Whoever is first gets a land or an animal.
@@ -100,8 +126,9 @@ A wall keeps the camp awake, but the squares outside it are flooded all the same
 | Message | What it does |
 | --- | --- |
 | `MsgTrip` | Plays a trip again and makes its NFTs |
-| `MsgCollect` | Brings the harvest of own lands into the store |
+| `MsgCollect` | Brings the harvest of own and conquered lands into the store |
 | `MsgBuild` | Builds on an own land, or makes a building one size bigger |
+| `MsgDrill` | Adds hoplites to an own land, or changes how they stand |
 | `MsgGiveLand`, `MsgGiveAnimal` | Give an NFT to somebody else |
 
 An NFT keeps its story: who found it and when, how many trips it was on, how many enemies were beaten and how far it went.
@@ -115,7 +142,7 @@ A usual trip takes about 1.4 million gas and 40 to 60 milliseconds to play again
 ```sh
 cd tools/dukat-chain
 go test ./realm                          # the world, the ages, the puzzles, false logs, a fall
-go test ./app -run 'ATrip|AHarvest'                 # NFTs, fees, limits, giving, a sea that rises
+go test ./app -run 'ATrip|AHarvest|ARival|Neighbours' # NFTs, fees, limits, giving, a sea that rises, attacks
 go test ./rehearse -run TheBigWorld      # a real node and the page, from a temple to the NFT
 ```
 
@@ -124,6 +151,8 @@ go test ./rehearse -run TheBigWorld      # a real node and the page, from a temp
 ## Known limits
 
 - A program can play instead of a person. The chain sees only that a trip was possible, not who walked it. The tests do exactly that. So a trip earns no coins, and the number of lands is small.
+- A program also fights better than a person. The tests beat a middling defence with one. The peace and the limit of one conquest hold it back.
+- One person with two wallets can attack themselves. It moves a harvest from one wallet to the other and buys two weeks of peace for a building's size.
 - The live game is on the player's own node. Players do not see each other yet, and nobody knows that a land is taken until the trip is handed in or the page is loaded again.
 - A trip lives in the memory of `dukat-wallet`. If that program stops, the trip is gone.
 - The sea may rise by one step during a trip. The chain still takes that trip until the sea rises again.
@@ -132,4 +161,4 @@ go test ./rehearse -run TheBigWorld      # a real node and the page, from a temp
 
 ## Not there yet
 
-Chosen, and not built: attacks on rivals' harvests and buildings, neighbours who help, a market, a patron god for each player, great monsters in lairs far from the temples, twelve labours with titles, ships, storms and worlds across the ocean, seasons, and laying a grown world on a land.
+Chosen, and not built: a market, a patron god for each player, great monsters in lairs far from the temples, twelve labours with titles, ships, storms and worlds across the ocean, seasons, and laying a grown world on a land.
