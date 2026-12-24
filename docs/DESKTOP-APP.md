@@ -26,7 +26,7 @@ The first and the last need WebKitGTK 4.1, which Ubuntu 24.04 and newer desktops
 | Quests | Your level, what to try next, and everything you have done ([below](#quests-xp-and-levels)). Next to it the **Museum**: your worlds as moving pictures, the fossils from your blocks, and your first times |
 | Game of Life | The main game of the website: six boards, each twice as wide, and in every round you play with Pip, against the world or against Beep. Beside it a free board: draw, run, go step by step, stamp known patterns, see where life was, save and open `.rle` files. Seven puzzles with up to three stars each, and a duel with Pip that is new every day. Nothing of it goes to the chain |
 | World maker | Grow a land from a seed or from one of your worlds, and save it for a Godot game ([LANDS.md](LANDS.md)). It needs no chain |
-| Big world | Opens [Deucalion’s world](REALM.md) in your own browser, where Keplr plays it. Needs a chain that has this world. The page answers on this computer only and ends with the app |
+| Big world | Opens [Deucalion’s world](REALM.md) in your own browser, where Keplr plays it. Needs a chain that has this world. If the package was made with Godot, it also opens the world [drawn with Godot](WORLD-DOORS.md#the-frame-made-with-godot). Both are the same world and the same trip. They answer on this computer only and end with the app |
 | My validator | Three views. **Cockpit** shows the lighthouse, the blocks as they come, who made and signed them, and five hearts for what a validator needs. **Details** has the numbers, the backups and the log. **How it works** explains a block step by step, lets you send validators to sleep, and ends in a short exam. Here you also begin a chain or join one, start, stop, back up, put a backup back, read the log, return after an absence, change the signing key, begin again with a new version, put a chain away |
 | Network | See every validator and how well it works, try what happens when one sleeps, open your computer to your network, let another computer in |
 
@@ -103,12 +103,13 @@ This is the one place outside the terminal where this project handles wallet key
 
 ## Build it
 
-You need Node 22.13, Rust, Go 1.21, and on Debian or Ubuntu the packages `libwebkit2gtk-4.1-dev`, `patchelf` and `python3`.
+You need Node 22.13, Rust, Go 1.21, for the drawn world Godot 4.8 with its web export templates, and on Debian or Ubuntu the packages `libwebkit2gtk-4.1-dev`, `patchelf` and `python3`.
 
 ```sh
 cd apps/dukat
 npm ci
 npm run package        # the finished files are in src-tauri/target/release/bundle
+GODOT=path/to/godot npm run package    # the same, with the big world drawn with Godot (about 9 MB more)
 ```
 
 `npm run check` checks the types, `npm test` checks the quests, puzzles, patterns and the walk through a world, and `cargo test` in `src-tauri` runs the Rust tests. The wallet's own tests are `go test ./cmd/dukat-wallet` in `tools/dukat-chain`.

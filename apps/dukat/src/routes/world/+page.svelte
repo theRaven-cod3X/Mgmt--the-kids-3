@@ -1,6 +1,6 @@
 <script lang="ts">
 	// The door to the big world (docs/REALM.md). The game is a page for the browser that has Keplr, so nothing of it is here.
-	import { whyNot, worldOpen } from '#lib/api.ts';
+	import { whyNot, worldDrawn, worldOpen } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import { play } from '#lib/play.svelte.ts';
 	import { until } from '#lib/words.ts';
@@ -13,11 +13,14 @@
 	const realm = $derived(play.game?.realm);
 	$effect(() => void play.readGame());
 
-	async function open() {
+	let drawn = $state(false);
+	worldDrawn().then((is) => (drawn = is), () => {});
+
+	async function open(godot: boolean) {
 		opening = true;
 		said = wrong = '';
 		try {
-			await worldOpen();
+			await worldOpen(godot);
 			said = 'It is open in your browser.';
 		} catch (e) {
 			wrong = whyNot(e);
@@ -34,11 +37,15 @@
 	<section class="block">
 		<h2><Pixels icon="temple" /> {realm.age}</h2>
 		<p class="quiet">{realm.nextAge ? `This age of the world lasts ${until(realm.nextAge, 0)} more. Then the sea is higher.` : 'This is the last age. The sea rises no further.'}</p>
-		<p style="margin:14px 0"><button class="go" disabled={opening} onclick={open}>{opening ? 'Opening…' : 'Play in the browser'}</button></p>
+		<div class="acts" style="margin:14px 0">
+			{#if drawn}<button class="go" disabled={opening} onclick={() => open(true)}>{opening ? 'Opening…' : 'Play it drawn with Godot'}</button>{/if}
+			<button class={drawn ? 'raised' : 'go'} disabled={opening} onclick={() => open(false)}>{drawn ? 'Open all rooms' : opening ? 'Opening…' : 'Play in the browser'}</button>
+		</div>
+		{#if drawn}<p class="quiet">Both are the same world and the same trip. Harvests, buildings, defence and gifts are in all rooms, and that page also works with a screen reader.</p>{/if}
 		<div aria-live="polite">
 			{#if wrong}<p class="wrong">{wrong}</p>{:else if said}<p><b>{said}</b></p>{/if}
 		</div>
-		<p class="quiet">The game is at <code>127.0.0.1:8119/realm.html</code>, on this computer only. If the wrong browser opens, type that address into the one that has Keplr.</p>
+		<p class="quiet">The game is at <code>127.0.0.1:8119/{drawn ? 'shell/' : 'realm.html'}</code>, on this computer only. If the wrong browser opens, type that address into the one that has Keplr.</p>
 	</section>
 	<section class="block">
 		<h2>Before you walk</h2>

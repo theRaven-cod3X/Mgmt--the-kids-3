@@ -1,7 +1,7 @@
 //! `dukat-wallet page`: the pages for the browser that has Keplr. The app starts it when somebody wants to play in the
 //! big world and ends it with the window. It answers on this computer only and holds no key; Keplr signs.
 
-use std::{path::PathBuf, process::Stdio, time::Duration};
+use std::{ffi::OsStr, path::PathBuf, process::Stdio, time::Duration};
 
 use tokio::{
     process::Child,
@@ -17,6 +17,8 @@ const PATIENCE: Duration = Duration::from_secs(15);
 
 pub struct Page {
     program: PathBuf,
+    /// The world drawn with Godot, if this package brings it.
+    drawn: Option<PathBuf>,
     child: Mutex<Option<Child>>,
 }
 
@@ -32,18 +34,23 @@ enum Heard {
 }
 
 impl Page {
-    pub fn new(program: PathBuf) -> Self {
-        Self { program, child: Mutex::new(None) }
+    pub fn new(program: PathBuf, drawn: PathBuf) -> Self {
+        Self { program, drawn: drawn.join("index.html").is_file().then_some(drawn), child: Mutex::new(None) }
     }
 
-    /// Opens the big world in the person's own browser.
-    pub async fn world(&self) -> Result<(), String> {
+    pub fn is_drawn(&self) -> bool {
+        self.drawn.is_some()
+    }
+
+    /// Opens the big world in the person's own browser: the page, or the one drawn with Godot.
+    pub async fn world(&self, drawn: bool) -> Result<(), String> {
         let mut child = self.child.lock().await;
         let mut heard = ask(AT).await;
         if heard == Heard::Nothing {
             *child = Some(
                 parts::command(&self.program)
                     .args(["page", "--with-app"])
+                    .args(self.drawn.iter().flat_map(|folder| [OsStr::new("--game"), folder.as_os_str()]))
                     .stdin(Stdio::piped()) // it ends when this closes, however the app stops
                     .stdout(Stdio::null())
                     .stderr(Stdio::null())
@@ -58,7 +65,10 @@ impl Page {
             }
         }
         match heard {
-            Heard::World => browse(&format!("{AT}/realm.html")),
+            Heard::World if drawn && !there(&format!("{AT}/shell/")).await => {
+                Err("the wallet’s page was already open without this game. End it and try again".into())
+            }
+            Heard::World => browse(&format!("{AT}/{}", if drawn { "shell/" } else { "realm.html" })),
             Heard::Not(why) => Err(why),
             Heard::Nothing => Err("the game’s page does not answer".into()),
             Heard::Other => Err("another program, or an older wallet page, answers at 127.0.0.1:8119. End it and try again".into()),
@@ -66,13 +76,20 @@ impl Page {
     }
 }
 
+/// Straight to this computer, whatever proxy the desktop has set.
+fn agent() -> ureq::Agent {
+    ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(5))).http_status_as_error(false).proxy(None).build().into()
+}
+
+async fn there(url: &str) -> bool {
+    let url = url.to_string();
+    tokio::task::spawn_blocking(move || agent().get(url).call().is_ok_and(|res| res.status() == 200)).await.unwrap_or(false)
+}
+
 async fn ask(at: &str) -> Heard {
     let url = format!("{at}/api/realm");
     tokio::task::spawn_blocking(move || {
-        // Straight to this computer, whatever proxy the desktop has set.
-        let agent: ureq::Agent =
-            ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(5))).http_status_as_error(false).proxy(None).build().into();
-        let mut res = match agent.get(url).call() {
+        let mut res = match agent().get(url).call() {
             Ok(res) => res,
             Err(ureq::Error::ConnectionFailed | ureq::Error::Io(_)) => return Heard::Nothing,
             Err(_) => return Heard::Other,
@@ -127,5 +144,15 @@ mod tests {
         assert_eq!(ask(&pretend("400 Bad Request", r#"{"error":"no big world"}"#)).await, Heard::Not("no big world".into()));
         assert_eq!(ask(&pretend("404 Not Found", "404 page not found")).await, Heard::Other);
         assert_eq!(ask("http://127.0.0.1:1").await, Heard::Nothing);
+        assert!(there(&pretend("200 OK", "")).await);
+        assert!(!there(&pretend("404 Not Found", "")).await);
+    }
+
+    #[test]
+    fn the_drawn_world_is_there_only_if_the_package_has_it() {
+        let folder = tempfile::tempdir().unwrap();
+        assert!(!Page::new("dukat-wallet".into(), folder.path().into()).is_drawn());
+        std::fs::write(folder.path().join("index.html"), "").unwrap();
+        assert!(Page::new("dukat-wallet".into(), folder.path().into()).is_drawn());
     }
 }

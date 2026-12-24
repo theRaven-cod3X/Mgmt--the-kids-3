@@ -1,0 +1,14 @@
+@font-face{font-family:"Berkshire Swash";src:url(/berkshire.woff2) format("woff2")}
+@font-face{font-family:Nunito;src:url(/nunito.woff2) format("woff2");font-weight:200 1000}
+html,body{margin:0;height:100%;overflow:hidden;background:#0E182D;color:#FFF6E3;font:600 1rem/1.5 Nunito,sans-serif}
+#canvas{display:block;touch-action:none}
+#canvas:focus{outline:0} /* the game shows the focus on its own buttons */
+#words{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#rooms{position:absolute;z-index:2;left:12px;top:-80px;padding:8px 16px 10px;background:#FFC857;color:#24130A;font-weight:800}
+#rooms:focus{top:12px}
+#loading{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;padding:20px;text-align:center;background:#0E182D}
+#loading[hidden]{display:none}
+#loading h1{margin:0;font:400 2.6rem/1.1 "Berkshire Swash",serif;color:#FFC857;text-wrap:balance}
+#loading p{margin:0}
+progress{width:min(280px,70vw);height:12px;accent-color:#19C6D8}
+a{color:#FFC857}

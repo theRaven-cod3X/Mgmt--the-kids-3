@@ -1,0 +1,797 @@
+extends Node
+## Deucalion's world: what the player sees and presses. dukat-wallet plays the game, and this shows it (docs/WORLD-DOORS.md).
+
+enum Act { WAIT = 0, STRIKE = 9, GATHER = 10, CAMP = 11, BEFRIEND = 12, HOME = 13, CONQUER = 14 }
+
+const WAYS := {
+	Vector2i(0, -1): 1, Vector2i(1, -1): 2, Vector2i(1, 0): 3, Vector2i(1, 1): 4,
+	Vector2i(0, 1): 5, Vector2i(-1, 1): 6, Vector2i(-1, 0): 7, Vector2i(-1, -1): 8,
+}
+const LEVELS: Array[String] = ["Satyrs live here", "Centaurs live here and call each other", "Minotaurs live here, and they are quick", "Cyclopes live here, and they are strong"]
+const KINS: Array[String] = ["satyrs", "centaurs", "minotaurs", "cyclopes"]
+const TELLS := {
+	"friend": "The animal comes with you.", "beaten": "Beaten.", "unguarded": "No guard is left on this land.", "wood": "One more piece of wood.",
+	"stone": "One more stone.", "hurt": "You were hit.", "heart": "A heart came back.", "free": "Your camp stands.",
+	"conquered": "The camp is conquered. It counts once you are home.",
+}
+const FAR := 6 # lands away, about as far as a trip can go and come back
+const INK := Color("24130A")
+const PAPER := Color("FFF6E3")
+
+var doors := Doors.new()
+var view: View
+var sounds := Sounds.new()
+var me := {}
+
+var paused := false
+var busy := false
+var next := -1 # an act that waits for the next tick
+var push := Vector2i.ZERO # a direction from the pointer
+var gathering := false
+var clock := 0.0
+var drag := {}
+
+var root := Control.new()
+var bar := HFlowContainer.new()
+var hearts := Label.new()
+var bag := Label.new()
+var words := Label.new()
+var under := Label.new()
+var acts := HFlowContainer.new()
+var sheet := PanelContainer.new()
+var inside := VBoxContainer.new()
+var title := Label.new()
+var buttons := {}
+var fonts := {}
+var small := false # little room: short words, and only what can be pressed now
+
+
+func _ready() -> void:
+	add_child(doors)
+	add_child(sounds)
+	view = View.new(doors)
+	get_window().content_scale_factor = maxf(1.0, DisplayServer.screen_get_scale())
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	layer.add_child(root)
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(view)
+	view.gui_input.connect(_on_map)
+	for name_: String in ["nunito", "berkshire"]:
+		var font := FontFile.new()
+		font.data = await doors.file(name_ + ".woff2")
+		if font.data.size():
+			fonts[name_] = font
+	_furnish()
+	root.resized.connect(_fit)
+	_fit()
+	await meet()
+	var timer := Timer.new()
+	add_child(timer)
+	timer.timeout.connect(look)
+	timer.start(5.0)
+
+
+# ---------- the furniture ----------
+
+func _box(colour: Color, pad := 10) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = colour
+	box.set_content_margin_all(pad)
+	box.content_margin_left = pad + 4
+	box.content_margin_right = pad + 4
+	box.set_corner_radius_all(4)
+	box.corner_detail = 1
+	return box
+
+
+func _furnish() -> void:
+	var look_ := Theme.new()
+	if fonts.has("nunito"):
+		var bold := FontVariation.new()
+		bold.base_font = fonts.nunito
+		bold.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 700}
+		look_.default_font = bold
+	look_.default_font_size = 17
+	look_.set_color("font_color", "Label", PAPER)
+	for state: String in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var box := _box({"normal": View.GOLD, "hover": Color("FFDB8F"), "pressed": Color("E0A63C"), "disabled": Color("6B5A45"), "focus": Color.TRANSPARENT}[state], 7)
+		if state == "focus":
+			box.border_color = Color.WHITE
+			box.set_border_width_all(3)
+			box.draw_center = false
+		for kind: String in ["Button", "OptionButton"]:
+			look_.set_stylebox(state, kind, box)
+	for kind: String in ["Button", "OptionButton"]:
+		for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+			look_.set_color(state, kind, INK)
+		look_.set_color("font_disabled_color", kind, Color("C9B798"))
+	look_.set_constant("modulate_arrow", "OptionButton", 1)
+	look_.set_stylebox("panel", "PopupMenu", _box(Color("33406B")))
+	look_.set_constant("h_separation", "HFlowContainer", 8)
+	look_.set_constant("v_separation", "HFlowContainer", 8)
+	look_.set_constant("separation", "VBoxContainer", 10)
+	root.theme = look_
+
+	var frame := MarginContainer.new()
+	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side: String in ["left", "right", "top", "bottom"]:
+		frame.add_theme_constant_override("margin_" + side, 12)
+	root.add_child(frame)
+	var all := VBoxContainer.new()
+	all.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(all)
+
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	all.add_child(bar)
+	var purse := PanelContainer.new()
+	purse.add_theme_stylebox_override("panel", _box(Color(INK, 0.86), 7))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	purse.add_child(row)
+	hearts.add_theme_color_override("font_color", Color("FF7A83"))
+	row.add_child(hearts)
+	row.add_child(bag)
+	bar.add_child(purse)
+	_press(bar, "closer", "+", func() -> void: _zoom(-1))
+	_press(bar, "further", "−", func() -> void: _zoom(1))
+	_press(bar, "sound", "Sound off (M)", _sound)
+	_press(bar, "rooms", "All rooms (R)", func() -> void: doors.rooms())
+
+	var gap := Control.new()
+	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	all.add_child(gap)
+
+	var news := PanelContainer.new()
+	news.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	news.add_theme_stylebox_override("panel", _box(Color(INK, 0.86), 8))
+	var lines := VBoxContainer.new()
+	lines.add_theme_constant_override("separation", 0)
+	news.add_child(lines)
+	for line: Label in [words, under]:
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lines.add_child(line)
+	under.add_theme_color_override("font_color", Color("DCC9A6"))
+	under.add_theme_font_size_override("font_size", 15)
+	all.add_child(news)
+	all.add_child(acts)
+	_press(acts, "begin", "Begin a trip (B)", begin)
+	_press(acts, "strike", "Strike (Space)", func() -> void: next = Act.STRIKE)
+	_press(acts, "gather", "Gather (hold G)", func() -> void: pass)
+	buttons.gather.button_down.connect(func() -> void: gathering = true)
+	buttons.gather.button_up.connect(func() -> void: gathering = false)
+	_press(acts, "friend", "Meet the animal (E)", riddle)
+	_press(acts, "camp", "Build a camp (C)", _settle)
+	_press(acts, "home", "Go home (H)", func() -> void: next = Act.HOME)
+	_press(acts, "pause", "Pause (P)", _pause)
+
+	sheet.add_theme_stylebox_override("panel", _box(Color("33406B"), 22))
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	sheet.add_child(scroll)
+	inside.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	inside.add_theme_constant_override("separation", 14)
+	inside.minimum_size_changed.connect(_fit)
+	scroll.add_child(inside)
+	root.add_child(sheet)
+	sheet.hide()
+
+
+func _press(where: Container, name_: String, text: String, does: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(44, 44)
+	b.focus_mode = Control.FOCUS_NONE # each of them has a key
+	b.pressed.connect(does)
+	where.add_child(b)
+	buttons[name_] = b
+	return b
+
+
+func _fit() -> void:
+	if small != (root.size.x < 760 or root.size.y < 440):
+		small = not small
+		show_all()
+	var most := root.size - Vector2(24, 24)
+	var wide := minf(500, most.x)
+	sheet.size = Vector2(wide, minf(inside.get_combined_minimum_size().y + 48, most.y))
+	sheet.position = ((root.size - sheet.size) / 2).round()
+
+
+## A sheet in the middle of the screen. Each choice is a text and what it does. The first one gets the keyboard.
+func open(head: String, text: String, more: Array[Control], choices: Array) -> void:
+	for old in inside.get_children():
+		inside.remove_child(old)
+		old.queue_free()
+	title = Label.new()
+	title.text = head
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.add_theme_font_size_override("font_size", 32)
+	title.add_theme_color_override("font_color", View.GOLD)
+	if fonts.has("berkshire"):
+		title.add_theme_font_override("font", fonts.berkshire)
+	inside.add_child(title)
+	if text:
+		inside.add_child(_text(text))
+	for one in more:
+		inside.add_child(one)
+	var row := HFlowContainer.new()
+	inside.add_child(row)
+	for c: Array in choices:
+		var b := Button.new()
+		b.text = c[0]
+		b.custom_minimum_size = Vector2(44, 46)
+		b.pressed.connect(c[1])
+		row.add_child(b)
+	sheet.show()
+	_fit()
+	doors.say(Say.sentence(head) + " " + text)
+	if row.get_child_count():
+		var first := row.get_child(0) as Button
+		first.grab_focus()
+		(inside.get_parent() as ScrollContainer).ensure_control_visible.call_deferred(first)
+	show_all()
+
+
+func _text(text: String) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l
+
+
+func close() -> void:
+	sheet.hide()
+	get_viewport().gui_release_focus()
+	show_all()
+
+
+func tell(text: String) -> void:
+	words.text = text
+	doors.say(text)
+
+
+# ---------- who plays ----------
+
+func meet() -> void:
+	open("Deucalion’s world", "One big world for everybody, slowly flooded by the sea. Win animals over, free a land and come home. For adults with a wallet. Test coins only, and they are worth no money.", [], [
+		["Connect Keplr", join], ["All rooms", func() -> void: doors.rooms()]])
+	await look()
+
+
+func join() -> void:
+	open("Look at Keplr", "It asks whether this page may see your address.", [], [])
+	var got := await doors.connect_wallet()
+	if got.has("error") or got.has("none"):
+		open("Not connected", got.get("error", "This browser has no Keplr yet. Get it from keplr.app, make a wallet there, then load this page again."), [], [
+			["Try again", join], ["Look at the map", close]])
+		return
+	me = got
+	await look()
+	if view.trip:
+		view.show_at(Vector2(view.trip.x, view.trip.y), 32)
+		if view.trip.over:
+			ended()
+		else:
+			paused = true
+			close()
+			tell("Your trip waited for you.")
+	elif view.seen:
+		begin()
+
+
+func look() -> void:
+	var who: String = me.get("address", "")
+	var got := await doors.ask("realm" + ("?address=" + who if who else ""))
+	if who != me.get("address", ""):
+		return
+	if got.has("error"):
+		if view.seen.is_empty() and title.text != "Not ready":
+			open("Not ready", got.error, [], [["Try again", meet], ["Open the page version", func() -> void: doors.rooms()]])
+		return
+	if int(got.get("doors", 1)) > Doors.KNOWN:
+		open("The world has grown", "This frame is older than the world. The page version knows everything.", [], [["Open the page version", func() -> void: doors.rooms()]])
+		return
+	if view.seen and view.seen.won != got.won:
+		view.forget()
+	view.seen = got
+	if not view.trip and got.trip:
+		view.trip = got.trip
+	elif not got.trip and view.trip and not busy:
+		view.trip = {}
+	show_all()
+	view.refresh()
+
+
+# ---------- a trip ----------
+
+func _spots() -> Array[Dictionary]:
+	var all: Array[Dictionary] = []
+	for i in view.seen.gates.size():
+		var g: Dictionary = view.seen.gates[i]
+		all.append({"land": int(g.y) / View.LAND * View.LANDS + int(g.x) / View.LAND, "at": Vector2(g.x, g.y), "words": "Temple of " + view.seen.temples[i]})
+	for l: Dictionary in view.seen.lands:
+		if l.mine and not l.get("wet", false):
+			all.append({"land": int(l.number), "at": Vector2(l.x, l.y), "words": "My camp on " + Say.land(int(l.number))})
+	return all
+
+
+## The camps that a trip from this land can attack, the nearest first.
+func _targets(from: int) -> Array[Dictionary]:
+	var all: Array[Dictionary] = []
+	if view.seen.get("holds") or not int(view.seen.get("trips", 0)) or not view.seen.get("formations"):
+		return all
+	var far := func(l: Dictionary) -> int:
+		var n := int(l.number)
+		return maxi(absi(n % View.LANDS - from % View.LANDS), absi(n / View.LANDS - from / View.LANDS))
+	for l: Dictionary in view.seen.lands:
+		if not l.mine and not l.asleep and not l.get("peace") and far.call(l) <= FAR:
+			all.append(l)
+	all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return far.call(a) < far.call(b))
+	return all
+
+
+func _defence(l: Dictionary) -> String:
+	if l.asleep:
+		return "Its camp sleeps under water."
+	if not view.seen.get("formations"):
+		return ""
+	return "%s it. Formation: %s." % [Say.plural(int(l.defenders), "hoplite defends", "hoplites defend"), str(view.seen.formations[int(l.formation)].name).to_lower()]
+
+
+func begin(from := -1) -> void:
+	if view.seen.is_empty() or view.walking():
+		return
+	if me.is_empty():
+		join()
+		return
+	if _worth():
+		ended()
+		return
+	var start := OptionButton.new()
+	for s in _spots():
+		start.add_item(s.words, s.land)
+	if from >= 0:
+		start.select(start.get_item_index(from))
+	var along := OptionButton.new()
+	along.add_item("Nobody", 0)
+	for a: Dictionary in view.seen.animals if view.seen.animals else []:
+		var s: Dictionary = view.seen.species[a.species]
+		along.add_item(s.name + ": " + s.gift.to_lower(), int(a.id) + 1)
+	var attack := OptionButton.new()
+	var rival := _text("")
+	var weigh := func() -> void:
+		var all := _targets(start.get_selected_id())
+		var l: Array[Dictionary] = all.filter(func(one: Dictionary) -> bool: return int(one.number) + 1 == attack.get_selected_id())
+		rival.visible = l.size() > 0
+		rival.text = _defence(l[0]) + " If you win and come home, its harvest is yours for a week and its biggest building loses a size. The land stays with its owner." if l else ""
+	var aim := func() -> void:
+		attack.clear()
+		attack.add_item("To explore", 0)
+		for l in _targets(start.get_selected_id()):
+			attack.add_item("To attack %s: %s" % [Say.land(int(l.number)), Say.plural(int(l.defenders), "hoplite", "hoplites")], int(l.number) + 1)
+		attack.visible = attack.item_count > 1
+		weigh.call()
+	start.item_selected.connect(func(_i: int) -> void: aim.call())
+	attack.item_selected.connect(func(_i: int) -> void: weigh.call())
+	aim.call()
+	for o: OptionButton in [start, along, attack]:
+		o.custom_minimum_size.y = 46
+		o.clip_text = true
+		o.fit_to_longest_item = false
+	open("Where do you begin?", "Walking is free. Only a new NFT, such as a land or an animal, costs %s and the network’s fee. You can still free %s." % [view.seen.mintFee, Say.plural(int(view.seen.room), "land", "lands")],
+		[start, _text("Who comes along?"), along, attack, rival], [
+		["Set out", func() -> void: _set_out(start.get_selected_id(), along.get_selected_id(), attack.get_selected_id())], ["Look at the map", close]])
+
+
+func _set_out(start: int, friend: int, attack: int) -> void:
+	var got := await doors.ask("realm/begin", {"address": me.address, "start": start, "friend": friend, "attack": attack})
+	if got.has("error"):
+		open("Not yet", got.error, [], [["Choose again", begin], ["Look at the map", close]])
+		return
+	view.trip = got
+	view.before = {}
+	paused = false
+	view.show_at(Vector2(got.x, got.y), 32)
+	close()
+	tell("You are on your way. Walk with the arrow keys, or press on the map and hold.")
+
+
+func _way() -> Vector2i:
+	var by := Vector2i.ZERO
+	by.x = int(Input.is_key_pressed(KEY_RIGHT) or Input.is_physical_key_pressed(KEY_D)) - int(Input.is_key_pressed(KEY_LEFT) or Input.is_physical_key_pressed(KEY_A))
+	by.y = int(Input.is_key_pressed(KEY_DOWN) or Input.is_physical_key_pressed(KEY_S)) - int(Input.is_key_pressed(KEY_UP) or Input.is_physical_key_pressed(KEY_W))
+	return by if by != Vector2i.ZERO else push
+
+
+func _process(delta: float) -> void:
+	if fonts.is_empty() and sheet.get_parent() == null:
+		return
+	if not view.walking():
+		if not sheet.visible and view.seen:
+			var by := _way() if drag.is_empty() else Vector2i.ZERO
+			if by != Vector2i.ZERO:
+				view.middle += Vector2(by) * view.zoom * delta * 0.7
+				view.hold()
+		return
+	clock += delta
+	if clock < View.TICK or busy or paused or sheet.visible or not view.near():
+		return
+	clock = 0.0
+	var act: int = next if next >= 0 else Act.GATHER if gathering or Input.is_key_pressed(KEY_G) else WAYS.get(_way(), Act.WAIT)
+	next = -1
+	await _play(act)
+
+
+func _play(act: int, added: Array = []) -> Dictionary:
+	busy = true
+	var got := await doors.ask("realm/do", {"address": me.address, "act": act, "times": 1, "added": added})
+	busy = false
+	if got.has("error"):
+		paused = true
+		tell(got.error)
+		show_all()
+		return got
+	var said: Array = got.said if got.get("said") else []
+	view.step(got)
+	sounds.play(said)
+	if got.get("why"):
+		tell(Say.sentence(got.why))
+		gathering = false
+	else:
+		var all := PackedStringArray()
+		for s: String in said:
+			if TELLS.has(s) and not TELLS[s] in all:
+				all.append(TELLS[s])
+		if all.size():
+			tell(" ".join(all))
+	show_all()
+	if got.over:
+		ended()
+	return got
+
+
+## Whether the player stands on the land that this trip attacks.
+func _attacking() -> bool:
+	var t := view.trip
+	return t.get("raid") and not t.get("conquered") and int(t.land) == int(t.raid.land)
+
+
+func _settle() -> void:
+	next = Act.CONQUER if _attacking() else Act.CAMP
+
+
+func _pause() -> void:
+	paused = not paused
+	show_all()
+
+
+func _sound() -> void:
+	sounds.on = not sounds.on
+	show_all()
+
+
+func _zoom(by: int) -> void:
+	view.closer(by)
+	show_all()
+
+
+# ---------- an animal ----------
+
+func riddle() -> void:
+	if not view.trip.get("near"):
+		tell("No animal is close enough.")
+		return
+	var got := await doors.ask("realm/puzzle?address=" + me.address)
+	if got.has("error"):
+		tell(got.error)
+		return
+	var board := Puzzle.new(got)
+	var left := _text(Say.plural(board.missing, "square", "squares") + " left to put back.")
+	board.changed.connect(func(n: int) -> void:
+		left.text = Say.plural(n, "square", "squares") + " left to put back."
+		doors.say(left.text))
+	var rows: PackedStringArray = got.target.split("/")
+	var image := Image.create_empty(rows[0].length() + 2, rows.size() + 2, false, Image.FORMAT_RGBA8)
+	image.fill(Color("0E182D"))
+	for y in rows.size():
+		for x in rows[y].length():
+			if rows[y][x] == "o":
+				image.set_pixel(x + 1, y + 1, View.CYAN)
+	var goal := TextureRect.new()
+	goal.texture = ImageTexture.create_from_image(image)
+	goal.custom_minimum_size = Vector2(0, image.get_height() * 14)
+	goal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	goal.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var who: String = view.seen.species[int(got.species)].name
+	open("Help the " + who.to_lower(), "Its home lost %s. Put %s back, and the Game of Life has to settle into this shape. You can try as often as you like." % [Say.plural(board.missing, "square", "squares"), "it" if board.missing == 1 else "them"],
+		[goal, board, left], [["Let it live", func() -> void: _try(board, left)], ["Leave it", close]])
+	board.grab_focus()
+
+
+func _try(board: Puzzle, left: Label) -> void:
+	if board.runs:
+		return
+	left.text = "Life goes on …"
+	await board.live(doors.calm)
+	if not is_instance_valid(board) or not board.is_inside_tree():
+		return
+	var added := []
+	for a in board.added:
+		added.append([a.x, a.y])
+	while busy:
+		await get_tree().process_frame
+	var got := await _play(Act.BEFRIEND, added)
+	if not got.has("error") and not got.get("why"):
+		paused = false
+		if not got.over:
+			close()
+		return
+	left.text = got.get("error", Say.sentence(got.get("why", "")) + " Try other squares.")
+	doors.say(left.text)
+	await get_tree().create_timer(0.9).timeout
+	if is_instance_valid(board):
+		board.again()
+
+
+# ---------- the end of a trip ----------
+
+func _worth() -> bool:
+	var t := view.trip
+	return not t.is_empty() and t.over and (t.finds or t.camps or t.get("conquered") or (int(t.friend) >= 0 and not t.fell))
+
+
+func ended() -> void:
+	var t := view.trip
+	var pays := _worth()
+	var text := ""
+	if t.fell:
+		text = "What this trip found is lost" + (", but your raven brought one animal home. " if t.finds else ". All that you had before is safe. ")
+	text += "You beat " + Say.plural(int(t.beaten), "enemy", "enemies") + ". "
+	var home := PackedStringArray()
+	for f: Dictionary in t.finds if t.finds else []:
+		home.append(view.seen.species[int(f.species)].name + " from " + Say.land(int(f.land)))
+	for c: Dictionary in t.camps if t.camps else []:
+		home.append(Say.land(int(c.land)))
+	if t.get("conquered"):
+		home.append("the harvest of %s for a week" % Say.land(int(t.raid.land)))
+	if home:
+		text += "You bring home: " + ", ".join(home) + ". "
+	if not pays:
+		text += "There is nothing to hand in, so it costs nothing."
+	elif int(t.new):
+		text += "The chain plays your trip again and makes %s. Each costs %s: half is burned, and half goes to Pip’s purse. The network’s fee comes on top. If somebody was quicker, you get and pay for what is left." % [Say.plural(int(t.new), "NFT", "NFTs"), view.seen.mintFee]
+	elif t.get("conquered"):
+		text += "The chain plays your attack again. It counts if nobody was quicker and you met the true defence. It costs the network’s fee."
+	else:
+		text += "Handing it in writes the trip into the story of what you own. It costs the network’s fee."
+	var head := "You are home" if not t.fell else "Your time is over" if int(t.hearts) > 0 else "You fell"
+	open(head, text, [], [["Open Keplr", hand_in], ["Later", close]] if pays else [["Done", func() -> void:
+		view.trip = {}
+		begin()]])
+
+
+func hand_in() -> void:
+	open("Look at Keplr", "Read what it shows, then sign or say no.", [], [])
+	var got := await doors.sign({"do": "trip"}, func() -> void: open("On its way", "The next block will have it in a moment.", [], []))
+	if got.has("error"):
+		open("Not handed in", got.error, [], [["Connect again", join] if got.get("other") else ["Try again", hand_in], ["Later", close]])
+		return
+	var r: Dictionary = got.result
+	var home := PackedStringArray()
+	if int(r.get("lands", 0)):
+		home.append(Say.plural(int(r.lands), "land", "lands"))
+	if int(r.get("animals", 0)):
+		home.append(Say.plural(int(r.animals), "animal", "animals"))
+	var raid: Variant = view.trip.get("raid") if view.trip.get("conquered") else null
+	view.trip = {}
+	view.forget()
+	await look()
+	var won := ""
+	if r.get("conquered"):
+		won = "You took %s. Its harvest is yours for a week. " % Say.goods(r.get("spoils", {}))
+		if int(r.get("broken", 0)):
+			won += "The rival’s %s lost a size. " % str(view.seen.buildings[int(r.broken) - 1].name).to_lower()
+	elif raid:
+		won = "The attack does not count, because the land changed in the meantime. "
+	open("Conquered: " + Say.land(int(raid.land)) if raid and r.get("conquered") else "Yours now: " + " and ".join(home) if home else "It is written down",
+		won + ("Your camp has moved. " if r.get("moved") else "") + ("Somebody was quicker with %s. " % Say.plural(int(r.late), "thing", "things") if int(r.get("late", 0)) else "")
+		+ "It is in block %s. The network’s fee was at most %s. Harvests, buildings and defence are in all rooms." % [Say.count(int(r.height)), got.fee], [], [
+		["Next trip", begin], ["All rooms", func() -> void: doors.rooms()], ["Look at the map", close]])
+
+
+# ---------- what the player reads ----------
+
+func _nearest(places: Array[Vector2i]) -> String:
+	var at := Vector2i(int(view.trip.x), int(view.trip.y))
+	var best := ""
+	var far := 1 << 20
+	for p in places:
+		var d := maxi(absi(p.x - at.x), absi(p.y - at.y))
+		if d < far:
+			far = d
+			best = Say.way(at, p)
+	return best
+
+
+func _back() -> String:
+	var safe: Array[Vector2i] = []
+	for s: Dictionary in view.seen.gates + (view.trip.camps if view.trip.camps else []):
+		safe.append(Vector2i(int(s.x), int(s.y)))
+	return "Go home. The nearest safe place is " + _nearest(safe) + "."
+
+
+## The way of an attack.
+func _march() -> String:
+	var t := view.trip
+	if t.get("conquered"):
+		return "The harvest is yours once you go home." if t.safe else _back()
+	var camp := _nearest([Vector2i(int(t.raid.x), int(t.raid.y))])
+	if not _attacking():
+		return "Walk to the rival’s camp on %s, %s." % [Say.land(int(t.raid.land)), camp]
+	if not int(t.guards):
+		return "No defender is left. The camp is " + camp + "." if t.get("seize") else "Conquer the camp."
+	var men: Array[Vector2i] = []
+	for e: Dictionary in t.enemies if t.enemies else []:
+		if int(e.kind) == 3:
+			men.append(Vector2i(int(e.x), int(e.y)))
+	return "Beat the hoplites. The nearest is " + _nearest(men) + "." if men else "Its camp is " + camp + "."
+
+
+## What a player could do next.
+func _goal() -> String:
+	var t := view.trip
+	if t.get("raid"):
+		return _march()
+	var at := Vector2i(int(t.x) / View.LAND, int(t.y) / View.LAND)
+	if t.near and not t.taken:
+		return view.seen.species[int(t.near.species)].name + " is beside you. Meet it."
+	if not t.finds and not t.camps:
+		var free: Array[Vector2i] = []
+		for y in range(maxi(0, at.y - 1), mini(View.LANDS, at.y + 2)):
+			for x in range(maxi(0, at.x - 1), mini(View.LANDS, at.x + 2)):
+				var who: Variant = view.home(y * View.LANDS + x)
+				if who and who.habitats:
+					for h: Dictionary in who.habitats:
+						if int(h.kind) == 0 and not h.get("taken"):
+							free.append(Vector2i(x * View.LAND + int(h.x), y * View.LAND + int(h.y)))
+		var where := _nearest(free)
+		return "The nearest animal is " + where + "." if where else "Walk on until you see a cyan shape that stands still."
+	if t.camps:
+		if t.safe:
+			return "All of this is yours once you go home."
+		return _back()
+	if int(t.guards):
+		var guards: Array[Vector2i] = []
+		for e: Dictionary in t.enemies if t.enemies else []:
+			if int(e.kind) == 1 and Vector2i(int(e.x) / View.LAND, int(e.y) / View.LAND) == at:
+				guards.append(Vector2i(int(e.x), int(e.y)))
+		return "Beat the guards of this land" + (". The nearest is " + _nearest(guards) if guards else "") + ". Or go home with your animal."
+	return Say.sentence(t.camp) if t.camp else "This land is free. Build a camp."
+
+
+func show_all() -> void:
+	if buttons.is_empty():
+		return
+	var on := view.walking()
+	var free := not sheet.visible
+	for name_: String in ["strike", "gather", "friend", "camp", "home", "pause"]:
+		buttons[name_].visible = on and free
+	var texts := {"begin": ["Begin a trip", "B"], "strike": ["Strike", "Space"], "gather": ["Gather", "hold G"], "friend": ["Meet the animal", "E"], "camp": ["Conquer" if on and _attacking() else "Build a camp", "C"],
+		"home": ["Go home", "H"], "pause": ["Go on" if paused else "Pause", "P"], "sound": ["Sound off" if sounds.on else "Sound on", "M"], "rooms": ["Rooms" if small else "All rooms", "R"]}
+	for name_: String in texts:
+		buttons[name_].text = texts[name_][0] + ("" if small else " (%s)" % texts[name_][1])
+	buttons.begin.visible = not on and free and not view.seen.is_empty()
+	buttons.closer.disabled = view.zoom == View.ZOOMS[0]
+	buttons.further.disabled = view.zoom == View.ZOOMS[-1]
+	hearts.visible = on
+	words.get_parent().get_parent().visible = free
+	bar.visible = free
+	if on:
+		var t := view.trip
+		buttons.friend.disabled = not t.near or t.taken
+		buttons.camp.disabled = not str(t.get("seize", "") if _attacking() else t.camp).is_empty()
+		buttons.home.disabled = not t.safe
+		for name_: String in ["friend", "camp", "home"]:
+			buttons[name_].visible = free and not (small and buttons[name_].disabled)
+		var left := ceili((int(t.maxTicks) - int(t.tick)) * View.TICK)
+		hearts.text = "%d of %d hearts" % [int(t.hearts), int(t.most)]
+		var time := "%d:%02d" % [left / 60, left % 60]
+		bag.text = "Wood %d   Stone %d   Animals %d" % [int(t.wood), int(t.stone), t.finds.size() if t.finds else 0]
+		if small:
+			hearts.text = "%d of %d\nhearts" % [int(t.hearts), int(t.most)]
+			bag.text = "%s   Wood %d\nStone %d   Animals %d" % [time, int(t.wood), int(t.stone), t.finds.size() if t.finds else 0]
+		else:
+			bag.text += "   " + time
+		under.text = "Paused" if paused else "The trip waits while you look at the map" if not view.near() else _goal() + ("" if small else "  " + Say.land(int(t.land)) + ". " + ("A rival’s camp, %s left." % Say.plural(int(t.guards), "hoplite", "hoplites") if t.get("raid") and int(t.raid.land) == int(t.land) else LEVELS[int(t.level)] + "."))
+	elif view.seen:
+		var ages: Array = view.seen.ages
+		bag.text = "Age of the " + str(ages[int(view.seen.age)]).to_lower()
+		under.text = "Drag the map, or press on a land to hear about it."
+	else:
+		bag.text = "Test coins only"
+
+
+# ---------- keys and fingers ----------
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not event.pressed or event.echo or sheet.visible or buttons.is_empty():
+		return
+	match event.keycode:
+		KEY_PLUS, KEY_EQUAL, KEY_KP_ADD: _zoom(-1)
+		KEY_MINUS, KEY_KP_SUBTRACT: _zoom(1)
+		KEY_M: _sound()
+		KEY_R: doors.rooms()
+		KEY_B, KEY_ENTER: begin()
+	if not view.walking():
+		return
+	match event.keycode:
+		KEY_SPACE: next = Act.STRIKE
+		KEY_E: riddle()
+		KEY_C: _settle()
+		KEY_H: next = Act.HOME
+		KEY_P: _pause()
+
+
+func _toward(at: Vector2) -> void:
+	var by := at - view.size / 2
+	push = Vector2i.ZERO if by.length() < 12 else Vector2i(Vector2.from_angle(roundf(by.angle() / (PI / 4)) * PI / 4).round())
+
+
+func _on_map(event: InputEvent) -> void:
+	if sheet.visible or view.seen.is_empty():
+		return
+	if event is InputEventMouseButton:
+		if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and event.pressed:
+			view.closer(-1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1, event.position)
+			show_all()
+		elif event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			drag = {"from": event.position, "middle": view.middle, "walks": view.walking() and view.near(), "moved": false}
+			if drag.walks:
+				_toward(event.position)
+		elif event.button_index == MOUSE_BUTTON_LEFT:
+			if drag and not drag.walks and not drag.moved and not view.walking():
+				_touch(view.square(event.position), event.position)
+			drag = {}
+			push = Vector2i.ZERO
+	elif event is InputEventMouseMotion and drag:
+		if drag.walks:
+			_toward(event.position)
+		elif drag.moved or event.position.distance_to(drag.from) > 6:
+			drag.moved = true
+			view.middle = drag.middle - (view.square(event.position) - view.square(drag.from))
+			view.hold()
+
+
+func _touch(at: Vector2, on_screen: Vector2) -> void:
+	for s in _spots():
+		if (view.size / 2 + (s.at - view.middle) * minf(view.size.x, view.size.y) / view.zoom).distance_to(on_screen) < 26:
+			begin(s.land)
+			return
+	if not Rect2(0, 0, View.SIDE, View.SIDE).has_point(at):
+		return
+	var n := int(at.y) / View.LAND * View.LANDS + int(at.x) / View.LAND
+	var l := await doors.ask("realm/land?number=%d&tide=%d" % [n, view.tide()])
+	if l.has("error"):
+		tell(l.error)
+		return
+	var guards := 0
+	var animals := 0
+	for h: Dictionary in l.habitats if l.habitats else []:
+		guards += int(int(h.kind) == 1)
+		animals += int(int(h.kind) == 0 and not h.get("taken"))
+	var who := ""
+	for o: Dictionary in view.seen.lands:
+		if int(o.number) == n:
+			who = "It is yours. " if o.mine else "It has an owner. "
+			who += _defence(o)
+			if o.get("held"):
+				who += (" You hold" if o.get("prize") else " A rival holds") + " its harvest for " + Say.days(o.held) + "."
+			if o.get("peace"):
+				who += " Nobody can attack it for " + Say.days(o.peace) + "."
+	if not who:
+		who = "Nobody owns it. %s on guard. Each day it would give %s." % [Say.plural(guards, View.KIN[int(l.level)], KINS[int(l.level)]), Say.goods(l.daily)] if l.ownable else "It is mostly water, so nobody can own it."
+	tell(Say.land(n) + ". " + who + (" " + Say.plural(animals, "animal lives", "animals live") + " here." if animals else ""))

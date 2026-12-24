@@ -1,0 +1,44 @@
+// Starts the game, and gives it what a canvas does not have: Keplr, a voice for screen readers, and the way to the page version.
+// The keys stay in Keplr. dukat-wallet writes every transaction (docs/WORLD-DOORS.md).
+import { account, ask, sign } from '/sign.js';
+
+const $ = (id) => document.getElementById(id);
+const why = (e) => (/reject|denied/i.test(e?.message) ? 'You said no in Keplr. Nothing was sent.' : e?.message || String(e) || 'Something went wrong.');
+let me = null;
+
+// Godot calls these. An answer goes to "done" as one JSON text.
+window.doors = {
+  calm: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
+  say: (words) => { $('words').textContent = words; },
+  rooms: () => { location.href = '/realm.html'; },
+  // Godot's own requests take several frames each, and a trip asks seven times a second.
+  async ask(path, body, done) {
+    try { done(JSON.stringify(await ask(path, body ? JSON.parse(body) : undefined))); } catch (e) { done(JSON.stringify({ error: why(e) })); }
+  },
+  async join(done) {
+    try {
+      me = await account();
+      done(JSON.stringify(me ? { address: me.address, name: me.name, chainId: me.chainId } : { none: true }));
+    } catch (e) { done(JSON.stringify({ error: why(e) })); }
+  },
+  async sign(intent, done, sent) {
+    try {
+      const { result, fee } = await sign(me, JSON.parse(intent), () => sent());
+      done(JSON.stringify({ result, fee }));
+    } catch (e) { done(JSON.stringify({ error: why(e), other: e?.name === 'OtherAccount' })); }
+  },
+};
+// Another account in Keplr is another player.
+addEventListener('keplr_keystorechange', () => location.reload());
+
+const stop = (words) => { $('news').textContent = words; $('part').hidden = true; };
+const missing = Engine.getMissingFeatures({ threads: false });
+if (missing.length) stop('This browser cannot show it: ' + missing.join(', ') + '. The page version works without that.');
+else {
+  try {
+    await new Engine(JSON.parse($('config').textContent)).startGame({
+      onProgress: (now, all) => { if (all > 0) { $('part').max = all; $('part').value = now; } },
+    });
+    $('loading').hidden = true;
+  } catch (e) { stop('It did not start: ' + why(e)); }
+}

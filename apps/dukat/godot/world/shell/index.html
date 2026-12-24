@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deucalion’s world</title>
+<link rel="icon" href="/coin.png">
+<link rel="stylesheet" href="shell.css">
+</head>
+<body>
+<a id="rooms" href="/realm.html">Open the page version, for a screen reader or without a game engine</a>
+<canvas id="canvas" aria-label="Deucalion’s world. The words below tell what happens." tabindex="0"></canvas>
+<p id="words" role="status"></p>
+<div id="loading">
+<h1>Deucalion’s world</h1>
+<p id="news">The world is loading …</p>
+<progress id="part"></progress>
+<p>Test coins only. They are worth no money.</p>
+<p><a href="/realm.html">Open the page version instead</a></p>
+</div>
+<noscript><p>This game needs JavaScript.</p></noscript>
+<script type="application/json" id="config">$GODOT_CONFIG</script>
+<script src="$GODOT_URL"></script>
+<script type="module" src="shell.js"></script>
+</body>
+</html>
