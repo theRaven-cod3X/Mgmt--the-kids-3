@@ -222,7 +222,8 @@ export type Landed = { height: number; hash: string; fee: string; world?: string
 
 /** One thing the node can have done (Task in node.rs). */
 export type Task =
-	| { do: 'prepare' | 'start' | 'stop' | 'backup' | 'renew' | 'aside' | 'remove' | 'close' | 'next_key' | 'swap_key' }
+	| { do: 'renew'; chain: string }
+	| { do: 'prepare' | 'start' | 'stop' | 'backup' | 'aside' | 'remove' | 'close' | 'next_key' | 'swap_key' }
 	| { do: 'install'; name: string; address: string }
 	| { do: 'restore'; file: string }
 	| { do: 'open'; address: string }

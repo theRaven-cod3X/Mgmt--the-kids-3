@@ -50,7 +50,7 @@ The rules are in `src/lib/quests.ts`, `src/lib/puzzles.ts` and `src/lib/exam.ts`
 
 The app works with older chains too. It asks the chain what it can do, and leaves out what is missing: on a chain from before 24 December 2026 no payments travel in worlds, and boards end at 256 × 256.
 
-The app brings a `dukatd` of its own, but a running chain keeps the program it began with. If the two differ, *Begin again with this version* can be pressed under **My validator**, *More*. That is never necessary, and it starts balances and stakes anew. To have the new window without that offer, make a package that keeps the older programs:
+The app brings a `dukatd` of its own, but a running chain keeps the program it began with. If the two differ, **My validator**, *Details*, *More* can end the chain and begin a new one. That is never necessary, and it starts balances, stakes and worlds anew. So the app does not suggest it, names what is lost, and asks you to type the name of the chain. To have the new window without that button, make a package with the program that your chain began with:
 
 ```sh
 bash scripts/keep-chain.sh dukat-desktop-NEW.tar.gz dukat-desktop-OLD.tar.gz

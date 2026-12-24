@@ -30,7 +30,8 @@ pub enum Task {
     Stop,
     Backup,
     Restore { file: String },
-    Renew,
+    /// Ends the chain for a new one. The person has typed its name.
+    Renew { chain: String },
     Aside,
     Remove,
     Open { address: String },
@@ -136,7 +137,12 @@ impl Node {
                 let at = self.base.join("backups").join(file);
                 self.script(&["restore", text(&at)?], &[]).await
             }
-            Task::Renew => self.script(&["renew"], &[]).await,
+            Task::Renew { chain } => {
+                if chain_id(&self.chain().join("config/genesis.json")).as_deref() != Some(chain.as_str()) {
+                    return Err("this is not the name of your chain. Nothing was changed".into());
+                }
+                self.script(&["renew"], &[]).await
+            }
             Task::Aside => self.script(&["aside"], &[]).await,
             Task::Remove => self.script(&["remove"], &[]).await,
             Task::Open { address } => self.script(&["open", ip(&address)?], &[]).await,
@@ -447,6 +453,23 @@ mod tests {
         for bad in ["../../secret.tar.gz", "/etc/passwd", "x"] {
             assert!(node.run(Task::Restore { file: bad.into() }).await.is_err(), "{bad}");
         }
+    }
+
+    #[tokio::test]
+    async fn only_who_names_the_chain_ends_it() {
+        let dir = tempfile::tempdir().unwrap();
+        let script = dir.path().join("script");
+        std::fs::write(&script, "true").unwrap();
+        let node = Node::new(script, dir.path().into(), dir.path().into());
+        let renew = |chain: &str| node.run(Task::Renew { chain: chain.into() });
+        assert!(renew("").await.is_err(), "there is no chain");
+        std::fs::create_dir_all(node.chain().join("config")).unwrap();
+        std::fs::write(node.chain().join("config/genesis.json"), r#"{"chain_id":"dukat-workshop-abc-1"}"#).unwrap();
+        for bad in ["", "dukat-workshop-abc-2", "dukat-workshop-abc-1 "] {
+            assert!(renew(bad).await.is_err(), "{bad}");
+        }
+        assert!(renew("dukat-workshop-abc-1").await.is_ok());
+        assert!(serde_json::from_str::<Task>(r#"{"do":"renew"}"#).is_err());
     }
 
     #[test]
