@@ -59,7 +59,7 @@ export async function sign(me, intent, sent = () => {}) {
   const { hash } = await ask('send', { body: toBase64(signed.bodyBytes), authInfo: toBase64(signed.authInfoBytes), signature: signature.signature });
   for (let tries = 0; tries <= 60; tries++) {
     const result = await ask('result?hash=' + hash);
-    if (result.height) return { result, fee: draft.fee };
+    if (result.height) return { result, fee: draft.fee, free: draft.free };
     await new Promise((r) => setTimeout(r, 1000));
   }
   throw new Error('No block has it after a minute. Look at your balance before you send it again.');

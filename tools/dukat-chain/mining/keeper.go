@@ -47,6 +47,11 @@ func key(prefix []byte, id string, rest ...byte) []byte {
 // Recorder replays a finished game and keeps it (dukat.Keeper).
 type Recorder interface {
 	Record(ctx context.Context, sender, world string) error
+	// MayPlay is an error while the game's writes are paused.
+	MayPlay(ctx context.Context) error
+	// Grew notes that somebody moved a world on by so many generations. Began notes a world that did not come through Record.
+	Grew(ctx context.Context, world, who string, generations uint64) error
+	Began(ctx context.Context, world, who string) error
 }
 
 type Keeper struct {
@@ -277,5 +282,11 @@ func (k Keeper) solve(ctx context.Context, msg *MsgSolveWorld, solver sdk.AccAdd
 	if err := k.save(ctx, key(worldPrefix, w.Id), &w); err != nil {
 		return nil, err
 	}
+	if err := k.games.Grew(ctx, w.Id, r.Solver, r.Generations); err != nil {
+		return nil, err
+	}
 	return &MsgSolveWorldResponse{Accepted: true, Paid: open.Fee}, k.carrier.Checked(ctx, w, open.Target)
 }
+
+// MayPlay is an error while the game's writes are paused.
+func (k Keeper) MayPlay(ctx context.Context) error { return k.games.MayPlay(ctx) }

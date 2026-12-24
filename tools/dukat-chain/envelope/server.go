@@ -30,6 +30,9 @@ func (s server) owned(ctx context.Context, id, owner string) (c Carrier, w minin
 }
 
 func (s server) Automate(ctx context.Context, msg *MsgAutomate) (*MsgAutomateResponse, error) {
+	if err := s.worlds.MayPlay(ctx); err != nil {
+		return nil, err
+	}
 	c, _, err := s.owned(ctx, msg.Id, msg.Owner)
 	if err != nil {
 		return nil, err

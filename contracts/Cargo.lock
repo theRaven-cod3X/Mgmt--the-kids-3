@@ -458,6 +458,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "dao-civic"
+version = "0.1.0"
+dependencies = [
+ "cosmwasm-schema",
+ "cosmwasm-std",
+ "cw-storage-plus 1.2.0",
+ "cw2 1.1.2",
+ "dao-common",
+ "serde",
+]
+
+[[package]]
 name = "dao-common"
 version = "0.1.0"
 dependencies = [
@@ -496,6 +508,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "dao-senate"
+version = "0.1.0"
+dependencies = [
+ "cosmwasm-schema",
+ "cosmwasm-std",
+ "cw-storage-plus 1.2.0",
+ "cw2 1.1.2",
+ "dao-common",
+ "serde",
+]
+
+[[package]]
 name = "dao-tests"
 version = "0.1.0"
 dependencies = [
@@ -504,12 +528,16 @@ dependencies = [
  "cosmwasm-std",
  "cw-multi-test",
  "dao-assembly",
+ "dao-civic",
  "dao-common",
  "dao-jury",
  "dao-members",
+ "dao-senate",
  "dao-timelock",
  "dukat-token",
  "dukat-vesting",
+ "schemars",
+ "serde",
  "serde_json",
  "sha2 0.9.9",
 ]

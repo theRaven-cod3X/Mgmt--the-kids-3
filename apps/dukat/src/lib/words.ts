@@ -39,7 +39,7 @@ export type Road = { stages: string[]; at: number; says: string; over?: boolean 
 export function road(p: Proposal, look: Look, now: number): Road {
 	const twice = p.rounds.length > 1;
 	const acts = p.actions.length > 0;
-	const stages = ['Talk', twice ? 'First vote' : 'Vote', ...(twice ? ['Pause', 'Second vote'] : []), ...(acts ? ['Wait', 'Done'] : ['Decided'])];
+	const stages = p.secret ? ['Talk', 'Sealed vote', 'Ballots open', ...(acts ? ['Wait', 'Done'] : ['Decided'])] : ['Talk', twice ? 'First vote' : 'Vote', ...(twice ? ['Pause', 'Second vote'] : []), ...(acts ? ['Wait', 'Done'] : ['Decided'])];
 	const last = stages.length - 1;
 	switch (p.state) {
 		case 'initiative':
@@ -48,6 +48,8 @@ export function road(p: Proposal, look: Look, now: number): Road {
 			return { stages, at: 0, says: `The vote opens in ${until(p.rounds[0].opens, now)}.` };
 		case 'voting':
 			return { stages, at: p.round === 2 ? 3 : 1, says: `The vote is open for ${until(p.rounds[(p.round || 1) - 1].closes, now)} more.` };
+		case 'opening':
+			return { stages, at: 2, says: `The vote is closed. Everyone opens their own ballot within ${until(p.secret?.until ?? now, now)}. One that stays closed does not count.` };
 		case 'gap':
 			return { stages, at: 2, says: `It passed once. The second vote opens in ${until(p.rounds[1].opens, now)}.` };
 		case 'passed': {
@@ -84,6 +86,10 @@ export function answers(x: Case): Verdicts {
 	if (x.matter.fact) return { true: 'It is true', false: 'It is false', contested: 'In between' };
 	if (x.matter.review) return { true: 'It breaks one', false: 'It breaks none', contested: 'In between' };
 	if (x.matter.double) return { true: 'One person', false: 'Several people', contested: 'In between' };
+	if (x.matter.panel) return { true: 'We recommend it', false: 'We advise against it', contested: 'In between' };
+	if (x.matter.grant) return { true: 'The work is done', false: 'It is not done', contested: 'In between' };
+	if (x.matter.honour) return { true: 'It happened', false: 'It did not', contested: 'In between' };
+	if (x.matter.mosaic) return { true: 'It keeps the rules', false: 'It breaks them', contested: 'In between' };
 	return { true: 'Yes', false: 'No', contested: 'In between' };
 }
 

@@ -10,6 +10,10 @@
 //! - **The verdict.** 25 members have 7 days from the draw. True and false each need 60% of the whole jury, and a
 //!   juror who says nothing counts for neither. Anything else is contested. If nobody can be drawn, or nobody brings
 //!   the beacon's round within those days, the case lapses without a verdict.
+//! - **The citizens' panel.** Between the two votes on a change to the Charter, 99 members drawn the same way study it
+//!   and publish what they recommend. It advises: most answers win, and the vote goes on whatever it says.
+//! - **The common life** (dao-civic): a jury says whether a grant's work was done, whether what an honour was given for
+//!   happened, and whether a mosaic keeps the rules.
 //! - **Facts are never erased.** The Assembly may put its own verdict on top after a members' initiative.
 //! - Answers are public as soon as they are given, like every ballot here so far.
 
@@ -18,7 +22,7 @@ use cosmwasm_std::{
 };
 use cw_storage_plus::{Bound, Item, Map};
 use dao_common::msg::jury::*;
-use dao_common::msg::{assembly, members};
+use dao_common::msg::{assembly, civic, members};
 use dao_common::{checksum_ok, day_secs, is_home, jury_threshold, kinds_problem, JuryRules, Verdict, FIRST_KINDS, MIN_JURY, REHEARSAL_DAY};
 use drand_verify::{derive_randomness, G2PubkeyRfc, Pubkey};
 use serde::{Deserialize, Serialize};
@@ -41,6 +45,7 @@ struct Config {
     members: Addr,
     assembly: Addr,
     timelock: Addr,
+    civic: Option<Addr>,
     rules: JuryRules,
     kinds: Vec<String>,
     beacon: Beacon,
@@ -78,6 +83,12 @@ const SEATS: Map<(u64, &Addr), Option<Verdict>> = Map::new("seats");
 const BROUGHT: Map<&Addr, u64> = Map::new("brought");
 /// Facts before a jury now, or decided. The key is `fact_key`.
 const ASKED: Map<&[u8], ()> = Map::new("asked");
+/// The panel of each change to the Charter, and what its members wrote.
+const PANELS: Map<u64, u64> = Map::new("panels");
+const NOTES: Map<(u64, &Addr), String> = Map::new("notes");
+/// Members on a citizens' panel (panelSize), and the days they have. The second vote opens 30 days after the first.
+const PANEL_SEATS: u32 = 99;
+const PANEL_DAYS: u64 = 21;
 const FACTS: Map<(&str, u64), Fact> = Map::new("facts");
 /// Which world each verdict is about, in the order they were made.
 const ORDER_OF_FACTS: Map<u64, String> = Map::new("order_of_facts");
@@ -106,6 +117,7 @@ pub fn instantiate(deps: DepsMut, env: Env, _info: MessageInfo, msg: Instantiate
         members: deps.api.addr_validate(&msg.members)?,
         assembly: deps.api.addr_validate(&msg.assembly)?,
         timelock: deps.api.addr_validate(&msg.timelock)?,
+        civic: msg.civic.map(|c| deps.api.addr_validate(&c)).transpose()?,
         rules,
         kinds,
         beacon,
@@ -149,13 +161,20 @@ fn fewest(cfg: &Config) -> u32 {
 fn concerned(deps: Deps, cfg: &Config, matter: &Matter) -> StdResult<Vec<String>> {
     Ok(match matter {
         Matter::Fact { .. } => vec![],
-        Matter::Review { proposal, .. } => {
+        Matter::Review { proposal, .. } | Matter::Panel { proposal } => {
             let p: assembly::ProposalResponse =
                 deps.querier.query_wasm_smart(&cfg.assembly, &assembly::QueryMsg::Proposal { id: *proposal })?;
             vec![p.proposer]
         }
         Matter::Double { keep, extra } => extra.iter().chain([keep]).cloned().collect(),
+        Matter::Grant { .. } | Matter::Honour { .. } | Matter::Mosaic { .. } => {
+            deps.querier.query_wasm_smart(common_life(cfg)?, &civic::QueryMsg::Concerned { matter: matter.clone() })?
+        }
     })
+}
+
+fn common_life(cfg: &Config) -> StdResult<&Addr> {
+    cfg.civic.as_ref().ok_or_else(|| refused("There are no grants, honours and Games here."))
 }
 
 fn world_exists(deps: Deps, env: &Env, world: &str) -> StdResult<bool> {
@@ -229,6 +248,21 @@ fn open(deps: DepsMut, env: Env, info: MessageInfo, cfg: Config, matter: Matter)
                 }
             }
         }
+        Matter::Panel { proposal } => {
+            let p: assembly::ProposalResponse =
+                deps.querier.query_wasm_smart(&cfg.assembly, &assembly::QueryMsg::Proposal { id: *proposal })?;
+            if p.status != assembly::Status::Gap {
+                return Err(refused("A citizens' panel sits between the two votes on a change to the Charter."));
+            }
+            if PANELS.has(deps.storage, *proposal) {
+                return Err(refused("This change already has its panel."));
+            }
+            PANELS.save(deps.storage, *proposal, &id)?;
+        }
+        // the common life refuses if there is nothing to judge
+        Matter::Grant { .. } | Matter::Honour { .. } | Matter::Mosaic { .. } => {
+            msgs.push(call(common_life(&cfg)?, &civic::ExecuteMsg::Ask { matter: matter.clone() })?)
+        }
     }
     let can_sit: u64 = deps.querier.query_wasm_smart(&cfg.members, &members::QueryMsg::Electorate { at: now })?;
     let mut out = concerned(deps.as_ref(), &cfg, &matter)?;
@@ -239,13 +273,17 @@ fn open(deps: DepsMut, env: Env, info: MessageInfo, cfg: Config, matter: Matter)
         return Err(refused(format!("Too few members can sit on this jury: it needs {}, without you and those it is about.", fewest(&cfg))));
     }
     let ahead = if cfg.day_secs == REHEARSAL_DAY { REHEARSAL_AHEAD } else { AHEAD };
+    let mut rules = cfg.rules.clone();
+    if let Matter::Panel { .. } = matter {
+        rules = JuryRules { seats: PANEL_SEATS, days: PANEL_DAYS, ..rules };
+    }
     let case = Case {
         matter,
         by: info.sender.clone(),
         opened: now,
         round: round_from(&cfg.beacon, now + ahead),
         among: deps.querier.query_wasm_smart(&cfg.members, &members::QueryMsg::JoinedFor { at: now })?,
-        rules: cfg.rules,
+        rules,
         closes: None,
         seats: 0,
         yes: 0,
@@ -261,6 +299,14 @@ fn open(deps: DepsMut, env: Env, info: MessageInfo, cfg: Config, matter: Matter)
         .add_attribute("action", "open")
         .add_attribute("case", id.to_string())
         .add_attribute("round", case.round.to_string()))
+}
+
+/// Tells the member list that this juror took part, where there is a common life to keep.
+fn took_part(cfg: &Config, who: &Addr) -> StdResult<Vec<WasmMsg>> {
+    if cfg.civic.is_none() {
+        return Ok(vec![]);
+    }
+    Ok(vec![call(&cfg.members, &members::ExecuteMsg::Active { addr: who.to_string() })?])
 }
 
 fn call<T: Serialize>(to: &Addr, msg: &T) -> StdResult<WasmMsg> {
@@ -279,6 +325,9 @@ fn stage(cfg: &Config, c: &Case, now: u64) -> Stage {
     };
     let need = jury_threshold(c.seats, c.rules.share);
     let left = c.seats - c.yes - c.no - c.between;
+    if let Matter::Panel { .. } = c.matter {
+        return if left == 0 || now >= closes { Stage::Ready } else { Stage::Open };
+    }
     let certain = c.yes >= need || c.no >= need || c.yes.max(c.no) + left < need;
     if certain || now >= closes {
         Stage::Ready
@@ -294,8 +343,10 @@ fn close(deps: DepsMut, cfg: &Config, id: u64, now: u64) -> StdResult<Response> 
         Stage::Lapsed | Stage::Decided { .. } => return Err(refused("This case is closed.")),
         _ => return Err(refused("The jury still has time.")),
     }
-    let verdict = c.closes.map(|_| {
-        let need = jury_threshold(c.seats, c.rules.share);
+    let panel = matches!(c.matter, Matter::Panel { .. });
+    let answered = c.yes + c.no + c.between > 0;
+    let verdict = c.closes.filter(|_| answered || !panel).map(|_| {
+        let need = if panel { (c.yes + c.no + c.between) / 2 + 1 } else { jury_threshold(c.seats, c.rules.share) };
         if c.yes >= need {
             Verdict::True
         } else if c.no >= need {
@@ -320,6 +371,9 @@ fn close(deps: DepsMut, cfg: &Config, id: u64, now: u64) -> StdResult<Response> 
             msgs.push(call(&cfg.members, &members::ExecuteMsg::End { addrs: extra.clone() })?)
         }
         (Matter::Double { .. }, _) => {}
+        (Matter::Panel { proposal }, None) => PANELS.remove(deps.storage, *proposal),
+        (Matter::Panel { .. }, _) => {}
+        (matter, verdict) => msgs.push(call(common_life(cfg)?, &civic::ExecuteMsg::Judged { matter: matter.clone(), verdict })?),
     }
     CASES.save(deps.storage, id, &c)?;
     let word = match verdict {
@@ -348,8 +402,7 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             if c.closes.is_some() || c.end.is_some() {
                 return Err(refused("This jury is already drawn."));
             }
-            let key = G2PubkeyRfc::from_variable(&cfg.beacon.public_key).map_err(|e| refused(e.to_string()))?;
-            if !key.verify(c.round, b"", &signature).unwrap_or(false) {
+            if !signed(&cfg, c.round, &signature)? {
                 return Err(refused(format!("This is not round {} of the beacon.", c.round)));
             }
             let mut seed = case.to_be_bytes().to_vec(); // two cases may share a round, and must not share a jury
@@ -369,7 +422,7 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             CASES.save(deps.storage, case, &c)?;
             Ok(Response::new().add_attribute("action", "draw").add_attribute("case", case.to_string()).add_attribute("seats", c.seats.to_string()))
         }
-        ExecuteMsg::Answer { case, answer } => {
+        ExecuteMsg::Answer { case, answer, note } => {
             let mut c = CASES.load(deps.storage, case)?;
             match SEATS.may_load(deps.storage, (case, &info.sender))? {
                 None => return Err(refused("The lot did not draw you for this jury.")),
@@ -379,6 +432,12 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             if c.end.is_some() || c.closes.map_or(true, |t| now >= t) {
                 return Err(refused("This jury's time is over."));
             }
+            if let Some(note) = note {
+                if !matches!(c.matter, Matter::Panel { .. }) || note.trim().is_empty() || note.chars().count() > 500 {
+                    return Err(refused("A panel's member may add up to 500 letters of advice."));
+                }
+                NOTES.save(deps.storage, (case, &info.sender), &note)?;
+            }
             SEATS.save(deps.storage, (case, &info.sender), &Some(answer))?;
             match answer {
                 Verdict::True => c.yes += 1,
@@ -386,7 +445,8 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
                 Verdict::Contested => c.between += 1,
             }
             CASES.save(deps.storage, case, &c)?;
-            Ok(Response::new().add_attribute("action", "answer").add_attribute("case", case.to_string()))
+            let msgs = took_part(&cfg, &info.sender)?;
+            Ok(Response::new().add_messages(msgs).add_attribute("action", "answer").add_attribute("case", case.to_string()))
         }
         ExecuteMsg::Close { case } => close(deps, &cfg, case, now),
         ExecuteMsg::SetRules { rules } => {
@@ -427,8 +487,14 @@ fn view(deps: Deps, cfg: &Config, id: u64, c: Case, now: u64) -> StdResult<CaseR
     let jurors = SEATS
         .prefix(id)
         .range(deps.storage, None, None, Order::Ascending)
-        .map(|s| s.map(|(addr, answer)| Juror { addr: addr.into(), answer }))
+        .map(|s| {
+            let (addr, answer) = s?;
+            let note = NOTES.may_load(deps.storage, (id, &addr))?;
+            Ok(Juror { addr: addr.into(), answer, note })
+        })
         .collect::<StdResult<_>>()?;
+    let answers = c.yes + c.no + c.between;
+    let needed = if let Matter::Panel { .. } = c.matter { answers / 2 + 1 } else { jury_threshold(c.seats, c.rules.share) };
     Ok(CaseResponse {
         id,
         stage: stage(cfg, &c, now),
@@ -440,7 +506,7 @@ fn view(deps: Deps, cfg: &Config, id: u64, c: Case, now: u64) -> StdResult<CaseR
         among: c.among,
         closes: c.closes,
         seats: c.seats,
-        needed: jury_threshold(c.seats, c.rules.share),
+        needed,
         yes: c.yes,
         no: c.no,
         between: c.between,
@@ -480,7 +546,22 @@ pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
                 .collect::<StdResult<Vec<_>>>()?;
             to_json_binary(&list)
         }
+        QueryMsg::RoundFrom { at } => {
+            let round = round_from(&cfg.beacon, at);
+            to_json_binary(&RoundResponse { round, at: round_at(&cfg.beacon, round) })
+        }
+        QueryMsg::Randomness { round, signature } => {
+            if !signed(&cfg, round, &signature)? {
+                return Err(refused(format!("This is not round {round} of the beacon.")));
+            }
+            to_json_binary(&Binary::from(derive_randomness(&signature).to_vec()))
+        }
     }
+}
+
+fn signed(cfg: &Config, round: u64, signature: &[u8]) -> StdResult<bool> {
+    let key = G2PubkeyRfc::from_variable(&cfg.beacon.public_key).map_err(|e| refused(e.to_string()))?;
+    Ok(key.verify(round, b"", signature).unwrap_or(false))
 }
 
 #[cfg(test)]

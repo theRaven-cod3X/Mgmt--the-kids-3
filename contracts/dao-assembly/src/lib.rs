@@ -13,6 +13,11 @@
 //!   and once in the wait after it. Everything stops until a jury (dao-jury) answers. True ends the proposal. False
 //!   lets it go on. Contested makes an ordinary proposal a change to the Charter, voted twice; an ordinary vote that
 //!   is already over is set aside.
+//! - **Secret ballots.** A recall of a senator or a validator, and a censure, are voted under seal: each member hands in
+//!   the fingerprint of their choice and a secret, and opens it in the seven days after the vote closed. A ballot
+//!   nobody opens does not count. (Only where there is a Senate, dao-senate.)
+//! - **After the handover** a senator's proposal goes straight to deliberation, except while the Games of Life are on.
+//!   A field's grants come from the senator of that field. The proposer may take a senator's wording.
 //! - **Carrying out.** An adopted proposal with actions goes to the timelock: in the founding term the Founder hands it
 //!   over (he carries out what the Assembly decided), and 14 days after the count any member whose vote counts may, so
 //!   a lost key stops no decision. After the handover anyone may. The timelock waits and checks.
@@ -23,8 +28,9 @@ use cosmwasm_std::{
 };
 use cw_storage_plus::{Bound, Item, Map};
 use dao_common::msg::assembly::*;
-use dao_common::msg::{members, timelock};
-use dao_common::{day_secs, initiative_threshold, passed, Action, Kind, TimelockRules, Verdict, VoteRules, HANDOVER};
+use dao_common::life::{salt_ok, seal, OPENING_DAYS};
+use dao_common::msg::{civic, members, senate, timelock};
+use dao_common::{checksum_ok, day_secs, initiative_threshold, passed, Action, Kind, TimelockRules, Verdict, VoteRules, HANDOVER};
 use serde::{Deserialize, Serialize};
 
 const CONTRACT: &str = "crates.io:dao-assembly";
@@ -41,6 +47,8 @@ struct Config {
     founding_until: u64,
     rules: VoteRules,
     day_secs: u64,
+    senate: Option<Addr>,
+    civic: Option<Addr>,
 }
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -60,6 +68,10 @@ struct Proposal {
     /// Rounds of a vote that a review set aside. Ballots are numbered on from them.
     set_aside: Vec<Round>,
     review: Review,
+    /// A secret vote: ballots sealed and opened.
+    sealed: u64,
+    opened: u64,
+    original: Option<Wording>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Default)]
@@ -81,6 +93,7 @@ const PROPOSALS: Map<u64, Proposal> = Map::new("proposals");
 const NEXT: Item<u64> = Item::new("next");
 const ENDORSED: Map<(u64, &Addr), ()> = Map::new("endorsed");
 const BALLOTS: Map<(u64, u8, &Addr), Choice> = Map::new("ballots");
+const SEALS: Map<(u64, &Addr), String> = Map::new("seals");
 
 fn refused(why: impl Into<String>) -> StdError {
     StdError::generic_err(why)
@@ -108,6 +121,8 @@ pub fn instantiate(deps: DepsMut, env: Env, _info: MessageInfo, msg: Instantiate
             founding_until,
             rules,
             day_secs: day_secs(msg.rehearsal, &env.block.chain_id).map_err(refused)?,
+            senate: msg.senate.map(|a| deps.api.addr_validate(&a)).transpose()?,
+            civic: msg.civic.map(|a| deps.api.addr_validate(&a)).transpose()?,
         },
     )?;
     NEXT.save(deps.storage, &1)?;
@@ -119,6 +134,35 @@ fn electorate(deps: Deps, cfg: &Config, at: u64) -> StdResult<u64> {
 }
 fn may_vote(deps: Deps, cfg: &Config, who: &Addr, at: u64) -> StdResult<bool> {
     deps.querier.query_wasm_smart(&cfg.members, &members::QueryMsg::MayVote { addr: who.to_string(), at })
+}
+
+/// Tells the member list that this member took part, and counts them in the round if they were asleep until now.
+fn took_part(deps: Deps, cfg: &Config, who: &Addr, round: Option<&mut Round>) -> StdResult<Vec<WasmMsg>> {
+    if cfg.senate.is_none() {
+        return Ok(vec![]);
+    }
+    let addr = who.to_string();
+    if let Some(Round { electorate: Some(n), .. }) = round {
+        let a: members::ActivityResponse = deps.querier.query_wasm_smart(&cfg.members, &members::QueryMsg::Activity { addr: addr.clone() })?;
+        *n += u64::from(a.asleep);
+    }
+    Ok(vec![WasmMsg::Execute { contract_addr: cfg.members.to_string(), msg: to_json_binary(&members::ExecuteMsg::Active { addr })?, funds: vec![] }])
+}
+
+/// Is this vote under seal?
+fn secret(cfg: &Config, p: &Proposal) -> bool {
+    p.kind == Kind::Recall && cfg.senate.is_some()
+}
+
+/// May this member's proposal go straight to deliberation? The Founder's in the founding term, a senator's after it;
+/// a senator proposes grants for their own field only.
+fn proposes(deps: Deps, cfg: &Config, now: u64, who: &Addr, actions: &[Action]) -> StdResult<bool> {
+    if now < cfg.founding_until {
+        return Ok(*who == cfg.founder);
+    }
+    let Some(senate) = &cfg.senate else { return Ok(false) };
+    let o: senate::OfficeResponse = deps.querier.query_wasm_smart(senate, &senate::QueryMsg::Office { addr: who.to_string() })?;
+    Ok(o.seat.is_some() && actions.iter().all(|a| !matches!(a, Action::Programme { seat, .. } if Some(*seat) != o.seat)))
 }
 
 /// Lays out the rounds once deliberation begins.
@@ -166,6 +210,9 @@ fn status(deps: Deps, cfg: &Config, p: &Proposal, now: u64) -> StdResult<Status>
         if now < r.closes {
             return Ok(Status::Voting { round: i as u8 + 1 });
         }
+        if secret(cfg, p) && p.opened < p.sealed && now < r.closes + OPENING_DAYS * cfg.day_secs {
+            return Ok(Status::Opening);
+        }
         if !round_passed(deps, cfg, p.kind, r)? {
             return Ok(Status::Rejected);
         }
@@ -204,15 +251,20 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
                     return Err(refused(why));
                 }
             }
-            let by_founder = founding && info.sender == cfg.founder;
-            if !by_founder && !may_vote(deps.as_ref(), &cfg, &info.sender, now)? {
+            let direct = proposes(deps.as_ref(), &cfg, now, &info.sender, &actions)?;
+            if let (true, Some(civic)) = (direct && kind != Kind::Recall, &cfg.civic) {
+                if deps.querier.query_wasm_smart(civic, &civic::QueryMsg::Truce {})? {
+                    return Err(refused("The Games of Life are on. Until they end, the Senate opens no new proposal."));
+                }
+            }
+            if !direct && !may_vote(deps.as_ref(), &cfg, &info.sender, now)? {
                 return Err(refused("Only a member whose vote counts may start an initiative."));
             }
             let id = NEXT.load(deps.storage)?;
             NEXT.save(deps.storage, &(id + 1))?;
             // Part II uses the entire membership for signatures. A new member
             // counts here even while waiting to endorse or vote.
-            let needed = if by_founder {
+            let needed = if direct {
                 0
             } else {
                 let count: members::TotalWeightResponse = deps.querier.query_wasm_smart(
@@ -236,8 +288,11 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
                 queued: false,
                 set_aside: vec![],
                 review: Review::default(),
+                sealed: 0,
+                opened: 0,
+                original: None,
             };
-            if by_founder {
+            if direct {
                 p.submitted = Some(now);
                 p.rounds = schedule(&cfg, kind, now);
             } else {
@@ -249,7 +304,8 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
                 }
             }
             PROPOSALS.save(deps.storage, id, &p)?;
-            Ok(Response::new().add_attribute("action", "propose").add_attribute("id", id.to_string()))
+            let msgs = took_part(deps.as_ref(), &cfg, &info.sender, None)?;
+            Ok(Response::new().add_messages(msgs).add_attribute("action", "propose").add_attribute("id", id.to_string()))
         }
         ExecuteMsg::Endorse { id } => {
             let mut p = PROPOSALS.load(deps.storage, id)?;
@@ -269,13 +325,17 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
                 p.rounds = schedule(&cfg, p.kind, now);
             }
             PROPOSALS.save(deps.storage, id, &p)?;
-            Ok(Response::new().add_attribute("action", "endorse").add_attribute("id", id.to_string()))
+            let msgs = took_part(deps.as_ref(), &cfg, &info.sender, None)?;
+            Ok(Response::new().add_messages(msgs).add_attribute("action", "endorse").add_attribute("id", id.to_string()))
         }
         ExecuteMsg::Vote { id, choice } => {
             let mut p = PROPOSALS.load(deps.storage, id)?;
             let Status::Voting { round } = status(deps.as_ref(), &cfg, &p, now)? else {
                 return Err(refused("This proposal is not open for voting now."));
             };
+            if secret(&cfg, &p) {
+                return Err(refused("This is a secret ballot: seal it, and open it when the vote has closed."));
+            }
             let i = (round - 1) as usize;
             let opens = p.rounds[i].opens;
             if !may_vote(deps.as_ref(), &cfg, &info.sender, opens)? {
@@ -290,13 +350,75 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
                 p.rounds[i].electorate = Some(electorate(deps.as_ref(), &cfg, opens)?);
             }
             let r = &mut p.rounds[i];
-            match choice {
-                Choice::Yes => r.yes += 1,
-                Choice::No => r.no += 1,
-                Choice::Abstain => r.abstain += 1,
-            }
+            count(r, choice);
+            let msgs = took_part(deps.as_ref(), &cfg, &info.sender, Some(r))?;
             PROPOSALS.save(deps.storage, id, &p)?;
-            Ok(Response::new().add_attribute("action", "vote").add_attribute("id", id.to_string()).add_attribute("round", round.to_string()))
+            Ok(Response::new().add_messages(msgs).add_attribute("action", "vote").add_attribute("id", id.to_string()).add_attribute("round", round.to_string()))
+        }
+        ExecuteMsg::Seal { id, hash } => {
+            let mut p = PROPOSALS.load(deps.storage, id)?;
+            if !secret(&cfg, &p) || !matches!(status(deps.as_ref(), &cfg, &p, now)?, Status::Voting { .. }) {
+                return Err(refused("No secret vote is open on this proposal."));
+            }
+            if !checksum_ok(&hash) {
+                return Err(refused("A seal is a SHA-256 fingerprint."));
+            }
+            let opens = p.rounds[0].opens;
+            if !may_vote(deps.as_ref(), &cfg, &info.sender, opens)? {
+                return Err(refused("Your vote counts in votes that open after you have been a member long enough."));
+            }
+            if p.rounds[0].electorate.is_none() {
+                p.rounds[0].electorate = Some(electorate(deps.as_ref(), &cfg, opens)?);
+            }
+            let first = !SEALS.has(deps.storage, (id, &info.sender));
+            SEALS.save(deps.storage, (id, &info.sender), &hash)?;
+            p.sealed += u64::from(first);
+            let msgs = took_part(deps.as_ref(), &cfg, &info.sender, Some(&mut p.rounds[0]))?;
+            PROPOSALS.save(deps.storage, id, &p)?;
+            Ok(Response::new().add_messages(msgs).add_attribute("action", "seal").add_attribute("id", id.to_string()))
+        }
+        ExecuteMsg::Open { id, choice, salt } => {
+            let mut p = PROPOSALS.load(deps.storage, id)?;
+            if status(deps.as_ref(), &cfg, &p, now)? != Status::Opening {
+                return Err(refused("Ballots are opened in the seven days after a secret vote has closed."));
+            }
+            let sealed = SEALS.may_load(deps.storage, (id, &info.sender))?.ok_or_else(|| refused("You have no sealed ballot here."))?;
+            let word = match choice {
+                Choice::Yes => "yes",
+                Choice::No => "no",
+                Choice::Abstain => "abstain",
+            };
+            if !salt_ok(&salt) || seal("proposal", id, 1, info.sender.as_str(), word, &salt) != sealed {
+                return Err(refused("This does not open your sealed ballot."));
+            }
+            SEALS.remove(deps.storage, (id, &info.sender));
+            let ballot = p.ballot(1);
+            BALLOTS.save(deps.storage, (id, ballot, &info.sender), &choice)?;
+            p.opened += 1;
+            count(&mut p.rounds[0], choice);
+            PROPOSALS.save(deps.storage, id, &p)?;
+            Ok(Response::new().add_attribute("action", "open").add_attribute("id", id.to_string()))
+        }
+        ExecuteMsg::Amend { id, by, title, summary, link } => {
+            if Some(&info.sender) != cfg.senate.as_ref() {
+                return Err(refused("Only the Senate's contract hands over a senator's wording."));
+            }
+            let mut p = PROPOSALS.load(deps.storage, id)?;
+            if status(deps.as_ref(), &cfg, &p, now)? != Status::Deliberation {
+                return Err(refused("The wording can change only before the vote opens."));
+            }
+            if p.proposer != by {
+                return Err(refused("Only the proposer takes another wording."));
+            }
+            text_ok(&title, &summary, &link).map_err(refused)?;
+            let old = Wording {
+                title: std::mem::replace(&mut p.title, title),
+                summary: std::mem::replace(&mut p.summary, summary),
+                link: std::mem::replace(&mut p.link, link),
+            };
+            p.original.get_or_insert(old);
+            PROPOSALS.save(deps.storage, id, &p)?;
+            Ok(Response::new().add_attribute("action", "amend").add_attribute("id", id.to_string()))
         }
         ExecuteMsg::Queue { id } => {
             let mut p = PROPOSALS.load(deps.storage, id)?;
@@ -395,6 +517,14 @@ fn to_timelock(cfg: &Config, msg: timelock::ExecuteMsg) -> StdResult<WasmMsg> {
     Ok(WasmMsg::Execute { contract_addr: cfg.timelock.to_string(), msg: to_json_binary(&msg)?, funds: vec![] })
 }
 
+fn count(r: &mut Round, choice: Choice) {
+    match choice {
+        Choice::Yes => r.yes += 1,
+        Choice::No => r.no += 1,
+        Choice::Abstain => r.abstain += 1,
+    }
+}
+
 fn last_close(p: &Proposal) -> u64 {
     p.rounds.last().map_or(0, |r| r.closes)
 }
@@ -410,6 +540,7 @@ fn wait_days(kind: Kind) -> u64 {
 
 fn view(deps: Deps, cfg: &Config, id: u64, p: Proposal, now: u64) -> StdResult<ProposalResponse> {
     let status = status(deps, cfg, &p, now)?;
+    let secret = (secret(cfg, &p) && !p.rounds.is_empty()).then(|| Secret { sealed: p.sealed, opened: p.opened, until: p.rounds[0].closes + OPENING_DAYS * cfg.day_secs });
     Ok(ProposalResponse {
         id,
         kind: p.kind,
@@ -426,6 +557,8 @@ fn view(deps: Deps, cfg: &Config, id: u64, p: Proposal, now: u64) -> StdResult<P
         status,
         queued: p.queued,
         set_aside: p.set_aside,
+        secret,
+        original: p.original,
     })
 }
 
@@ -442,6 +575,8 @@ pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
             founding: now < cfg.founding_until,
             rules: cfg.rules.clone(),
             day_secs: cfg.day_secs,
+            senate: cfg.senate.map(String::from),
+            civic: cfg.civic.map(String::from),
         }),
         QueryMsg::Proposal { id } => to_json_binary(&view(deps, &cfg, id, PROPOSALS.load(deps.storage, id)?, now)?),
         QueryMsg::Proposals { start_after, limit } => {
@@ -457,5 +592,6 @@ pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
             let ballot = PROPOSALS.load(deps.storage, id)?.ballot(round);
             to_json_binary(&BALLOTS.may_load(deps.storage, (id, ballot, &v))?)
         }
+        QueryMsg::Sealed { id, voter } => to_json_binary(&SEALS.may_load(deps.storage, (id, &deps.api.addr_validate(&voter)?))?),
     }
 }

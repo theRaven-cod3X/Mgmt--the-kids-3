@@ -174,7 +174,11 @@ func (d *desk) answer(ctx context.Context, do string, a ask) (any, error) {
 	}
 	switch do {
 	case "look":
-		return c.look(ctx, who)
+		v, err := c.look(ctx, who)
+		if err != nil {
+			return nil, err
+		}
+		return v, v.remember(d.dir)
 	case "network":
 		return c.network(ctx)
 	case "history":
@@ -414,6 +418,11 @@ func (d *desk) prepare(ctx context.Context, c *chain, wallet string, in intent) 
 	if err != nil {
 		return nil, err
 	}
+	if isSecret(in.Do) {
+		if err := c.secret(ctx, s, d.dir, who, &in); err != nil {
+			return nil, err
+		}
+	}
 	msgs, err := c.messages(ctx, who, in)
 	if err != nil {
 		return nil, err
@@ -430,11 +439,16 @@ func (d *desk) prepare(ctx context.Context, c *chain, wallet string, in intent) 
 	for _, m := range msgs {
 		does = append(does, names.tell(m, who.String()))
 	}
+	if inside, err := c.inside(ctx, in); err != nil {
+		return nil, err
+	} else if inside != "" {
+		does = append(does, inside)
+	}
 	d.mutex.Lock()
 	defer d.mutex.Unlock()
 	d.drafts++
 	d.draft = &waitingDraft{d.drafts, wallet, who, written, time.Now()}
-	return object{"draft": d.drafts, "does": does, "fee": written.Fee, "warning": written.Warning, "chainId": c.ChainID, "from": who.String()}, nil
+	return object{"draft": d.drafts, "does": does, "fee": written.Fee, "free": written.Free, "warning": written.Warning, "chainId": c.ChainID, "from": who.String()}, nil
 }
 
 func (d *desk) signer(wallet string, who sdk.AccAddress) (*signer, error) {
@@ -538,6 +552,9 @@ func (n validatorNames) tell(msg sdk.Msg, me string) string {
 
 // callInWords says what a call to one of the Assembly's contracts does.
 func callInWords(raw []byte) string {
+	if words := daoInWords(raw); words != "" {
+		return words
+	}
 	var m struct {
 		Propose *struct {
 			Kind, Title string
@@ -563,6 +580,9 @@ func callInWords(raw []byte) string {
 			words := "Propose: " + printable(m.Propose.Title)
 			if m.Propose.Kind == "charter" {
 				words = "Propose a change to the Charter: " + printable(m.Propose.Title)
+			}
+			if m.Propose.Kind == "recall" {
+				words = "Propose a recall, which is voted in secret: " + printable(m.Propose.Title)
 			}
 			for _, a := range m.Propose.Actions {
 				words += "\nIf it passes: " + inWords(a)

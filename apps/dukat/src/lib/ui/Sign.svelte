@@ -46,7 +46,7 @@
 			{#if s.draft.warning}<p class="wrong" role="alert">{s.draft.warning}.</p>{/if}
 			<dl class="facts">
 				<div><dt>From</dt><dd>{app.me?.name}<br /><span class="quiet small">{s.draft.from}</span></dd></div>
-				<div><dt>Fee, at most</dt><dd>{s.draft.fee}</dd></div>
+				<div><dt>Fee, at most</dt><dd>{s.draft.fee}{#if s.draft.free}<br /><span class="quiet small">The treasury pays it for you, because democracy is free here.</span>{/if}</dd></div>
 				<div><dt>Chain</dt><dd>{s.draft.chainId}, test coins</dd></div>
 			</dl>
 			<div class="acts two"><button type="button" class="cancel" onclick={() => app.endSigning()}>Do not sign</button><button class="go" onclick={() => app.send()}>Sign and send</button></div>
@@ -57,7 +57,7 @@
 				{#if s.stage === 'landed'}
 					<img src={coin} alt="" />
 					{#if s.words}<p>{s.words}</p>{/if}
-					<p class="quiet">It is in block {count(s.landed?.height ?? 0)}. The network’s fee was at most {s.landed?.fee}.</p>
+					<p class="quiet">It is in block {count(s.landed?.height ?? 0)}. The network’s fee was at most {s.landed?.fee}{s.draft?.free ? ', and the treasury paid it' : ''}.</p>
 				{:else}
 					<p role="alert">{s.words}</p>
 				{/if}

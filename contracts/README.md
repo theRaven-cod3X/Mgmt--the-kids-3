@@ -30,6 +30,8 @@ server keeps no dependencies and no build step, and never holds a key for any of
 | [`dao-assembly`](dao-assembly/) | Proposals, initiatives, deliberation, ballots, the Charter's two votes | Its rules: the timelock, inside the bounds no vote moves |
 | [`dao-timelock`](dao-timelock/) | The treasury and every admin key; carries out adopted proposals after the wait, inside the bounds | Itself, by vote |
 | [`dao-jury`](dao-jury/) | Juries drawn by lot from public randomness: facts about worlds, review of proposals, memberships held twice | Its rules and the kinds of facts: the timelock, inside the bounds. Nobody chooses a juror |
+| [`dao-senate`](dao-senate/) | The Senate's 27 seats: elections with sealed ballots, by-elections, opinions, petitions, papers, the pause of the game's writes | Its rules: the timelock, inside the bounds. It decides nothing itself |
+| [`dao-civic`](dao-civic/) | Honours nobody can pass on, the second halves of field grants, the Games of Life | Its rules: the timelock, inside the bounds. The coins in it are only grants that a vote gave |
 | [`dao-common`](dao-common/) | The Charter's numbers and bounds, the timelock's actions, every message (a library, not a contract) | |
 | [`dao-tests`](dao-tests/) | They work together on a simulated chain: a whole founding-term story, and the juries | |
 
@@ -65,19 +67,21 @@ One per wallet also means a marketplace contract can hold at most one book NFT a
 The DAO's contracts need the chain capabilities `stargate` (the token factory) and `cosmwasm_1_2` (reading a code's
 checksum before a migration); Neutron has both.
 
-On our own chain ([tools/dukat-chain](../tools/dukat-chain/README.md#the-assembly)) four of them run: the members, the
-Assembly, the timelock and the juries. There the coin, the validators and training pay are part of the chain itself, so `dukat-token`,
+On our own chain ([tools/dukat-chain](../tools/dukat-chain/README.md#the-assembly)) six of them run: the members, the
+Assembly, the timelock, the juries, the Senate and the common life. There the coin, the validators and training pay are part of the chain itself, so `dukat-token`,
 `dukat-vesting` and `dukat-rewards` are not used, and the timelock has six more actions: grant a licence, take one back
 (only by a recall), fill the validators' reserve (at most 3% of the treasury a year) or the contributor pool, post a
 training task, cancel one, and stake a part of the treasury with the validators. On any other chain it refuses them.
 The juries bring three more: their rules, the kinds of facts, and the Assembly's own verdict after an appeal. The plan for
-Neutron starts no jury contract, and there the timelock refuses these three.
+Neutron starts no jury contract, and there the timelock refuses these three. The Senate and the common life run only on
+our own chain too, and so do the actions that belong to them: recall a senator, censure the Senate, extend or end a
+pause, give a field's grants, give the translators' honour, and change their rules.
 
 
 ```sh
 cd contracts
 cargo +1.81 test --locked                       # the contract's own tests
-for p in book-nft dao-timelock dao-members dao-assembly dukat-vesting dukat-token dukat-rewards; do   # one at a time: each its own features
+for p in book-nft dao-timelock dao-members dao-assembly dao-jury dao-senate dao-civic dukat-vesting dukat-token dukat-rewards; do   # one at a time: each its own features
   RUSTFLAGS='-C link-arg=-s' cargo +1.81 build --release --locked --lib -p $p --target wasm32-unknown-unknown
 done
 cosmwasm-check target/wasm32-unknown-unknown/release/*.wasm   # cargo +1.81 install cosmwasm-check --version 1.5.11 --locked

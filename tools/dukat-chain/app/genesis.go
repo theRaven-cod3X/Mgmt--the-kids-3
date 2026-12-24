@@ -67,7 +67,7 @@ const (
 
 // Start is what a workshop may begin with, beside its validators.
 type Start struct {
-	// Assembly is nil for a chain without the four contracts, where nobody decides anything. Only tests do that.
+	// Assembly is nil for a chain without the six contracts, where nobody decides anything. Only tests do that.
 	Assembly *Founding
 	// Members are the public addresses of first members who run no validator. Each begins with a pocket of test coins.
 	Members []string

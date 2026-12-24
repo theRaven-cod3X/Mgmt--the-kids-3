@@ -56,7 +56,7 @@ impl Dao {
             }};
         }
         let jury = Some(JURY.to_string());
-        begin!(dao_timelock, timelock::InstantiateMsg { assembly: ASSEMBLY.into(), members: MEMBERS.into(), token: None, vesting: None, jury: jury.clone(), rules: None, rehearsal: false });
+        begin!(dao_timelock, timelock::InstantiateMsg { assembly: ASSEMBLY.into(), members: MEMBERS.into(), token: None, vesting: None, jury: jury.clone(), senate: None, civic: None, rules: None, rehearsal: false });
         begin!(dao_members, members::InstantiateMsg {
             timelock: TIMELOCK.into(),
             founder: "m00".into(),
@@ -66,14 +66,18 @@ impl Dao {
             maturity_days: None,
             jury: jury.clone(),
             carried: vec![],
+            founding_until: None,
+            senate: None,
+            chambers: vec![],
             rehearsal: false,
         });
-        begin!(dao_assembly, assembly::InstantiateMsg { members: MEMBERS.into(), timelock: TIMELOCK.into(), founder: "m00".into(), rules: None, founding_until: None, jury, rehearsal: false });
+        begin!(dao_assembly, assembly::InstantiateMsg { members: MEMBERS.into(), timelock: TIMELOCK.into(), founder: "m00".into(), rules: None, founding_until: None, jury, senate: None, civic: None, rehearsal: false });
         let key = G2Affine::from(G2Projective::generator() * secret()).to_compressed();
         let last = begin!(dao_jury, jury::InstantiateMsg {
             members: MEMBERS.into(),
             assembly: ASSEMBLY.into(),
             timelock: TIMELOCK.into(),
+            civic: None,
             rules: None,
             kinds: None,
             beacon: Some(Beacon { public_key: key.to_vec().into(), genesis: 1_700_000_000, period: 3 }),
@@ -112,7 +116,7 @@ impl Dao {
     }
     fn answer(&mut self, case: u64, jurors: &[String], answer: Verdict) {
         for j in jurors {
-            self.jury(j, jury::ExecuteMsg::Answer { case, answer }).unwrap();
+            self.jury(j, jury::ExecuteMsg::Answer { case, answer, note: None }).unwrap();
         }
     }
     /// A whole case: `yes` jurors say true, `no` say false, the others nothing.
@@ -206,11 +210,11 @@ fn the_lot_comes_from_a_round_nobody_knew() {
 
     assert!(why(d.jury("anyone", jury::ExecuteMsg::Draw { case: id, signature: sign(c.round).into() })).contains("already drawn"));
     let outside = (0..40).map(|n| format!("m{n:02}")).find(|m| !jurors.contains(m)).unwrap();
-    assert!(why(d.jury(&outside, jury::ExecuteMsg::Answer { case: id, answer: Verdict::True })).contains("did not draw you"));
+    assert!(why(d.jury(&outside, jury::ExecuteMsg::Answer { case: id, answer: Verdict::True, note: None })).contains("did not draw you"));
     d.answer(id, &jurors[..1], Verdict::True);
-    assert!(why(d.jury(&jurors[0], jury::ExecuteMsg::Answer { case: id, answer: Verdict::False })).contains("final"));
+    assert!(why(d.jury(&jurors[0], jury::ExecuteMsg::Answer { case: id, answer: Verdict::False, note: None })).contains("final"));
     d.wait(7 * DAY);
-    assert!(why(d.jury(&jurors[1], jury::ExecuteMsg::Answer { case: id, answer: Verdict::True })).contains("time is over"));
+    assert!(why(d.jury(&jurors[1], jury::ExecuteMsg::Answer { case: id, answer: Verdict::True, note: None })).contains("time is over"));
 
     // another case in the same second waits for the same round, and still gets another jury
     let mut d = Dao::new();

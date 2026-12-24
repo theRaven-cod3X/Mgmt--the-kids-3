@@ -37,6 +37,9 @@ func (s server) RecordWorld(ctx context.Context, msg *MsgRecordWorld) (*MsgRecor
 	if _, err := sdk.AccAddressFromBech32(msg.Sender); err != nil {
 		return nil, sdkerrors.ErrInvalidAddress.Wrap("sender")
 	}
+	if err := s.MayPlay(ctx); err != nil {
+		return nil, err
+	}
 	if len(msg.World) > maxWorldBytes {
 		return nil, sdkerrors.ErrInvalidRequest.Wrap("this world is too big")
 	}
@@ -54,7 +57,7 @@ func (s server) RecordWorld(ctx context.Context, msg *MsgRecordWorld) (*MsgRecor
 	if err != nil {
 		return nil, sdkerrors.ErrInvalidRequest.Wrap(err.Error())
 	}
-	return &MsgRecordWorldResponse{Work: work}, nil
+	return &MsgRecordWorldResponse{Work: work}, s.noteGame(ctx, msg.Sender, world)
 }
 
 // fromAssembly lets only what the members decided through. The message router has checked the signature.

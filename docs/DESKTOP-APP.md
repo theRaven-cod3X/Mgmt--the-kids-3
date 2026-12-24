@@ -21,7 +21,9 @@ The first and the last need WebKitGTK 4.1, which Ubuntu 24.04 and newer desktops
 | Wallet | Make a wallet or bring one back from its 24 words, send, receive, collect, see what happened, lock, forget |
 | Staking | Stake with a validator, take it back, move it to another one, collect |
 | Assembly | Propose, support, vote, hand a decision on, carry it out, ask a jury to stop one |
-| Juries | Bring a case, draw the jury, answer, close, appeal |
+| Juries | Bring a case, draw the jury, answer, close, appeal, sit on a citizens' panel |
+| Senate | The 27 seats. Stand for one, back others, seal your ballot and open it, and see the count. Write to the Senate. Senators answer, publish, take a position and can pause the game's writes ([rules](../tools/dukat-chain/README.md#the-senate)) |
+| Common life | The Games of Life with their mosaics, the grants, and your honours |
 | Worlds | Three views. **Your worlds**: play Pip, watch a world's whole life or walk it one generation at a time, see a heat map of who held which square, ask for a bigger board, and see [what the world carries and earns](PAYMENTS-IN-WORLDS.md), collect it, or let the world grow by itself. **Looking for a board**: search for somebody else's world. **Payments**: how many the chain has carried, Pip's purse and the fees. You can also give a world away, make a land from it, or bring one from the game |
 | Quests | Your level, what to try next, and everything you have done ([below](#quests-xp-and-levels)). Next to it the **Museum**: your worlds as moving pictures, the fossils from your blocks, and your first times |
 | Game of Life | The main game of the website: six boards, each twice as wide, and in every round you play with Pip, against the world or against Beep. Beside it a free board: draw, run, go step by step, stamp known patterns, see where life was, save and open `.rle` files. Seven puzzles with up to three stars each, and a duel with Pip that is new every day. Nothing of it goes to the chain |
@@ -59,7 +61,7 @@ The code is in `src/lib/guide.ts`, `story.ts`, `away.ts`, `fossils.ts`, `season.
 
 ## A chain that already runs
 
-The app works with older chains too. It asks the chain what it can do, and leaves out what is missing: on a chain from before 24 December 2026 no payments travel in worlds, and boards end at 256 × 256.
+The app works with older chains too. It asks the chain what it can do, and leaves out what is missing: on a chain from before 24 December 2026 no payments travel in worlds, boards end at 256 × 256, and there is no Senate.
 
 The app brings a `dukatd` of its own, but a running chain keeps the program it began with. If the two differ, **My validator**, *Details*, *More* can end the chain and begin a new one. That is never necessary, and it starts balances, stakes and worlds anew. So the app does not suggest it, names what is lost, and asks you to type the name of the chain. To have the new window without that button, make a package with the program that your chain began with:
 

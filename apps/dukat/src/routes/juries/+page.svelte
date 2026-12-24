@@ -22,6 +22,17 @@
 		await app.sign({ do: 'open_case', matter }, 'The case is open');
 	}
 
+	/** A panel studies a change to the Charter between its two votes, and may write why. */
+	let advising = $state<Case | null>(null);
+	let advice = $state('true');
+	let note = $state('');
+	async function advise() {
+		const id = advising!.id;
+		advising = null;
+		await app.sign({ do: 'answer', id, choice: advice, text: note }, 'Your advice is in');
+		note = '';
+	}
+
 	let appealing = $state<Case | null>(null);
 	const a = $state({ title: '', summary: '', verdict: 'true' });
 	async function appeal() {
@@ -41,12 +52,14 @@
 		{#if x.true + x.false + x.between}
 			<Count of={x.seats} rows={[{ name: say.true, n: x.true, look: 'yes' }, { name: say.false, n: x.false, look: 'no' }, { name: say.contested, n: x.between, look: 'abstain' }]} />
 		{/if}
+		{#each x.advice ?? [] as note, i (i)}<p class="does">{note}</p>{/each}
 		{#if x.mine}<p class="quiet">You answered “{say[(x.mine === 'between' ? 'contested' : x.mine) as keyof typeof say].toLowerCase()}”. An answer is final.</p>{/if}
 		{#if app.me}
 			{#if x.state === 'open' && x.juror && !x.mine}<p>The lot drew you for this jury. An answer is final, and everyone can see it.</p>{/if}
 			<div class="acts">
 				{#if x.state === 'lot' && x.round_at <= app.now}<button class="go" onclick={() => app.sign({ do: 'draw', id: x.id }, 'The jury is drawn')}>Draw the jury</button>{/if}
-				{#if x.state === 'open' && x.juror && !x.mine}
+				{#if x.state === 'open' && x.juror && !x.mine && x.matter.panel}<button class="go" onclick={() => ((advice = 'true'), (advising = x))}>Give your advice</button>
+				{:else if x.state === 'open' && x.juror && !x.mine}
 					<button onclick={() => app.sign({ do: 'answer', id: x.id, choice: 'true' }, 'You answered')}>{say.true}</button>
 					<button onclick={() => app.sign({ do: 'answer', id: x.id, choice: 'false' }, 'You answered')}>{say.false}</button>
 					<button onclick={() => app.sign({ do: 'answer', id: x.id, choice: 'between' }, 'You answered')}>{say.contested}</button>
@@ -85,6 +98,15 @@
 			<label>Which membership stays?<input bind:value={f.keep} required autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="dukat1…" /></label>
 			<label>Which ones would end?<small>Up to ten addresses, with spaces between them. Write no reason: it would be about a person</small><textarea bind:value={f.extra} required autocomplete="off" spellcheck="false" placeholder="dukat1…"></textarea></label>
 		{/if}
+	</Form>
+{/if}
+{#if advising}
+	<Form title="Your advice" go="Go on" act={advise} onclose={() => (advising = null)}>
+		<p class="quiet">{advising.question}</p>
+		<fieldset class="pick three"><legend>What do you advise the Assembly?</legend>
+			{#each [['true', 'For it'], ['false', 'Against it'], ['between', 'In between']] as [is, says] (is)}<label><input type="radio" name="advice" value={is} bind:group={advice} /><span>{says}</span></label>{/each}
+		</fieldset>
+		<label>Why?<small>Everyone can read it before the second vote. You can leave it empty</small><textarea bind:value={note} maxlength="500"></textarea></label>
 	</Form>
 {/if}
 {#if appealing}

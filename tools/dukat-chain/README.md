@@ -67,7 +67,7 @@ This is for Linux x86_64. The program holds a library in C and Rust that runs co
 
 `dukatd query dukat fee` shows what a million gas costs in the next block. A transaction pays for the gas it **asks for**, used or not, so ask for little more than it needs. One that offers less than the base fee is refused and costs nothing. A transaction that is let in and then fails has paid.
 
-The floor is a number in the program: the price of an ordinary payment is then about 0.0001 dukát. The Charter names no floor, so the Assembly should confirm it before a public chain. Free voting does not depend on it: the treasury can pay a member's fees with the SDK's `feegrant`.
+The floor is a number in the program: the price of an ordinary payment is then about 0.0001 dukát. The Charter names no floor, so the Assembly should confirm it before a public chain. Free voting does not depend on it: [the treasury pays for that](#democracy-is-free).
 
 ## A signing device
 
@@ -95,7 +95,7 @@ With a signing device, a server can burn down and nothing needed is gone. A new 
 
 ## The Assembly
 
-The program runs CosmWasm contracts (`wasmd` 0.80.0). Four from [contracts/](../../contracts/README.md) stand in the first block: the member list, the Assembly, its timelock and the juries. The timelock is the chain's authority and holds the treasury, so a decision needs a proposal, a vote and the wait, and no person's key can skip them. In a workshop the validators' operators are the first members, and the first card is the Founder's.
+The program runs CosmWasm contracts (`wasmd` 0.80.0). Six from [contracts/](../../contracts/README.md) stand in the first block: the member list, the Assembly, its timelock, the juries, the Senate and the common life. The timelock is the chain's authority and holds the treasury, so a decision needs a proposal, a vote and the wait, and no person's key can skip them. In a workshop the validators' operators are the first members, and the first card is the Founder's.
 
 - Code reaches the chain only through `MsgStoreContract`, and only if the Assembly approved its SHA-256. `x/wasm` itself lets nobody upload. Only the timelock may start or change a contract, again only from approved code.
 - Contracts can send coins, call each other and ask whether this chain has a world. Only the timelock speaks to the chain itself. Messages to other chains, and staking from a contract, are refused.
@@ -104,7 +104,7 @@ The program runs CosmWasm contracts (`wasmd` 0.80.0). Four from [contracts/](../
 - `workshop genesis --member ADDRESS` adds one more first member, who runs no validator, begins with 100 test dukáty and can vote at once. Repeat it for up to 50. So one person can try a vote with several wallets, and a member's initiative once ten of them endorse it. The coins come out of the treasury's part.
 
 ```sh
-dukatd query wasm list-contract-by-code 2                                   # 1 members, 2 Assembly, 3 timelock, 4 juries
+dukatd query wasm list-contract-by-code 2                                   # 1 members, 2 Assembly, 3 timelock, 4 juries, 5 Senate, 6 common life
 dukatd query wasm contract-state smart ADDRESS '{"proposals":{}}'
 ```
 
@@ -119,6 +119,9 @@ A member brings a case to the contract `dao-jury`, 25 members drawn by lot answe
 | A fact about a world this chain has replayed | Written down, for good | Written down as contested |
 | A proposal would break a promise of the Charter, claimed before its vote or while it waits afterwards. Everything about it stops until the verdict | It ends there | An ordinary proposal becomes a change to the Charter, with two votes. A vote that is over is set aside |
 | One person holds several memberships | The extra ones end | Nothing happens |
+| The work of a grant was done and published | The second half is paid | The second half is paid. Only a jury's no sends it back |
+| What an honour was given for really happened | It stays | It stays. A jury's no strikes it |
+| A mosaic in the Games keeps the rules | It stays | It stays. A jury's no takes it down |
 
 - **The lot.** When a case opens, the contract names a round of the [League of Entropy's beacon](https://docs.drand.love/) at least ten minutes ahead. Nobody knows that number yet. Once it is out, anyone brings it to the chain, and the contract checks its signature. So neither a validator nor the person who opened the case can choose the jury.
 - The member who opened the case, a proposal's author and the people a case is about never sit on its jury. Leaving the DAO after the number is out does not change who else is drawn.
@@ -134,6 +137,39 @@ curl https://api.drand.sh/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94
 The `signature` in the answer, turned from hex into base64, goes into `{"draw":{"case":1,"signature":"..."}}`. [`dukat-wallet jury draw`](../../docs/PRACTICE-WALLET.md#ask-a-jury) and its page do both steps.
 
 **For the Assembly to confirm**, because the Charter does not say it: silence counts for neither side, so a jury that stays away makes any reviewed proposal a change to the Charter; each proposal can be reviewed once before its vote and once after; the ten minutes; and the smallest jury of nine.
+
+**The citizens' panel.** Between the two votes on a change to the Charter, a member may call a panel: up to 99 members drawn by the same lot. Each says yes, no or in between, with a sentence. Their advice is published with the proposal and binds nobody.
+
+## The Senate
+
+`dao-senate` holds 27 seats, one for each field. It decides nothing: it proposes, says with reasons what it thinks of a proposal, suggests another wording, answers petitions and publishes papers. In the founding term the Founder does this in its place.
+
+| Before the term ends | On a quick chain, from the first block | What happens |
+|---|---|---|
+| 120 days | minute 10 | Any member may stand for one seat. Ten others have to back them |
+| 60 days | minute 70 | The vote opens, for 21 days. One paper approves any number of candidates for each seat |
+| 39 days | minute 91 | Everyone opens their own ballot, within seven days |
+| 32 days | minute 98 | A seat where nobody has more than half goes to a runoff between the first two: seven days, and seven more to open |
+| 0 | minute 130 | The new Senate sits down |
+
+- **A secret ballot.** A member hands in the fingerprint of the ballot and of a secret number, and opens it after the vote. Until then nobody sees more than how many came in. **A ballot nobody opens does not count.** A recall is voted the same way, with 14 days.
+- **An empty seat** with more than 180 days left gets a by-election, and a censured Senate is elected anew, both within 60 days. Nobody serves more than two terms in a row, and nobody who runs a validator can sit.
+- **The pause.** Two thirds of the senators, or the Founder in the founding term, stop the game's writes for up to seven days, and not again for 30. Only the Assembly makes it longer. Votes, payments, staking and leaving always go on.
+- `workshop genesis --founding-days N` gives a quick chain a longer founding term than 130 of its minutes, up to 1,300.
+
+A chain in rehearsal with fewer than eleven members asks for the backing of all the others instead of ten. A member's initiative still needs ten there.
+
+## The common life
+
+`dao-civic` holds what the Charter's Part XI promises. Nothing in it adds weight to a vote, and no prize is a coin.
+
+- **Honours.** Nine badges, for example for a juror whose jury gave its verdict, a senator's full term, or a validator's. A member takes an honour once the record shows what it is for. It cannot be sold or passed on. Its holder may give it back.
+- **Grants.** Each year every field has the same budget: together 5% of what the treasury held when the year began. The Senate's programme for a field goes to the Assembly as one proposal. Half of a grant is paid at once, half after the work is published and a week has passed without a jury's no. Senators, and the Founder while they steer, get none.
+- **The Games of Life** last 30 days in the middle of a term: the longest life, the world that most members grew together, and the best mosaic of 16 by 16 squares. While they are on, the Senate opens no new proposal.
+
+## Democracy is free
+
+The treasury pays the fee when a member votes, proposes, backs, sits on a jury or acts in the Senate. The transaction names the timelock as its fee granter, and the program (`app/free.go`) lets that pass only when every message goes to one of the six contracts and brings no coins, for a limited number a day. A founding or carried member needs no coin for this. A member who joined later needs an account first, so somebody has to have sent them a coin once.
 
 ## The treasury's stake
 
@@ -158,10 +194,13 @@ Coins, stake, open votes, open cases, approved code and open training tasks stay
 - An operator who bonded exactly 1,000 dukáty and was jailed for staying away first has to add the 0.01% it lost. Bonding a little more avoids this.
 - In a network of exactly four, a recalled validator stays until a fifth licensed one works.
 - Jurors get no pay yet. The Charter allows it and names no amount.
-- What a juror says is public at once, like every ballot here.
+- What a juror says is public at once. So is a ballot on a proposal. Elections and recalls are secret until the vote is over, and public after that.
 - If the beacon stops for good, no jury can be drawn until a vote moves `dao-jury` to new code. A case nobody draws within seven days lapses, and what it held goes on.
 - If the whole chain stood still for more than ten minutes, a case in its very first block could name a round that is already out.
-- Not on the chain: the Senate, the citizens' panel of 99, and juries over honours, grants and mosaics.
+- Not on the chain: new dukáty after 2030, and the Charter's rule that a new voter has played on seven different days.
+- A Senate's pause stops Pip's matches, new worlds and their growth. The world game (`realm`) does not ask for it yet.
+- The seal hides a ballot until it is opened, not for ever: once opened, everyone can read who chose what.
+- If the beacon stops for good, a tie in an election or in the Games cannot be broken, and that seat stays empty.
 - Stake is not counted as part of the treasury when the timelock works out its yearly limits, so while some is delegated those limits are lower.
 - A transaction with a false world takes a place in a block as a refused transaction. The world itself is never recorded.
 - Tips go to all validators by stake, not to the one that made the block.

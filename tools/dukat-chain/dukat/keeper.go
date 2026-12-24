@@ -62,6 +62,10 @@ var (
 	promisedKey   = []byte{0x07}
 	gasPriceKey   = []byte{0x08}
 	stakeKey      = []byte{0x09}
+	gamePrefix    = []byte{0x0a}
+	growPrefix    = []byte{0x0b}
+	playedPrefix  = []byte{0x0c}
+	freePrefix    = []byte{0x0d}
 )
 
 // In the transient store, where every other key is a validator's address of 20 bytes or more.
@@ -78,6 +82,10 @@ type Assembly struct {
 	// IsApproved tells whether the members voted for code with this SHA-256.
 	IsApproved func(ctx context.Context, checksum string) (bool, error)
 	StoreCode  func(ctx context.Context, wasm []byte) (codeID uint64, err error)
+	// InSenate tells whether an account holds a seat, or has won one for the next term. Who does keeps no chain.
+	InSenate func(ctx context.Context, who sdk.AccAddress) (bool, error)
+	// Paused tells whether the game's writes are stopped for now (the Charter, Part XII).
+	Paused func(ctx context.Context) (bool, error)
 }
 
 type Keeper struct {

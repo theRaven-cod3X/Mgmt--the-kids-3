@@ -62,6 +62,9 @@ func (d *dao) ok(res *abci.ExecTxResult) {
 
 func (d *dao) propose(kind string, actions ...object) *abci.ExecTxResult {
 	d.t.Helper()
+	if actions == nil {
+		actions = []object{}
+	}
 	res := d.call(d.founder, assemblyCode, object{"propose": object{"kind": kind, "title": "A decision", "summary": "What it does.", "actions": actions}})
 	if res.Code == 0 {
 		d.proposals++
@@ -73,10 +76,22 @@ func (d *dao) propose(kind string, actions ...object) *abci.ExecTxResult {
 func (d *dao) adopt() {
 	d.t.Helper()
 	d.block(21*day, nil)
-	for _, key := range []*secp256k1.PrivKey{d.founder, d.ana, d.ben} {
-		d.ok(d.call(key, assemblyCode, object{"vote": object{"id": d.proposals, "choice": "yes"}}))
+	var p struct{ Kind string }
+	require.NoError(d.t, d.read(d.ctx(), assemblyCode, object{"proposal": object{"id": d.proposals}}, &p))
+	voters := []*secp256k1.PrivKey{d.founder, d.ana, d.ben}
+	for _, key := range voters {
+		vote := object{"vote": object{"id": d.proposals, "choice": "yes"}}
+		if p.Kind == "recall" { // a secret ballot
+			vote = object{"seal": object{"id": d.proposals, "hash": testSeal("proposal", d.proposals, 1, account(key).String(), "yes")}}
+		}
+		d.ok(d.call(key, assemblyCode, vote))
 	}
 	d.block(14*day, nil)
+	if p.Kind == "recall" {
+		for _, key := range voters {
+			d.ok(d.call(key, assemblyCode, object{"open": object{"id": d.proposals, "choice": "yes", "salt": testSalt}}))
+		}
+	}
 	d.ok(d.call(d.founder, assemblyCode, object{"queue": object{"id": d.proposals}}))
 	d.queued++
 }
@@ -166,7 +181,7 @@ func TestCodeComesOnlyByVote(t *testing.T) {
 	require.Contains(t, store().Log, "has not approved this code")
 	d.decideByVote(3*day, "ordinary", object{"approve_code": object{"checksum": sum}})
 	d.ok(store())
-	info := d.wasm.GetCodeInfo(d.ctx(), 5)
+	info := d.wasm.GetCodeInfo(d.ctx(), civicCode+1)
 	require.NotNil(t, info)
 	require.Equal(t, sum, fmt.Sprintf("%x", info.CodeHash))
 
@@ -176,10 +191,10 @@ func TestCodeComesOnlyByVote(t *testing.T) {
 		require.NoError(t, err)
 		return object{"instantiate": object{"code_id": code, "label": label, "msg": init}}
 	}
-	require.Contains(t, d.propose("ordinary", begin(5, " ")).Log, "has a name")
-	d.decideByVote(3*day, "ordinary", begin(5, "guests"))
+	require.Contains(t, d.propose("ordinary", begin(civicCode+1, " ")).Log, "has a name")
+	d.decideByVote(3*day, "ordinary", begin(civicCode+1, "guests"))
 	var guests []string
-	d.wasm.IterateContractsByCode(d.ctx(), 5, func(at sdk.AccAddress) bool { guests = append(guests, at.String()); return false })
+	d.wasm.IterateContractsByCode(d.ctx(), civicCode+1, func(at sdk.AccAddress) bool { guests = append(guests, at.String()); return false })
 	require.Len(t, guests, 1)
 	made := d.wasm.GetContractInfo(d.ctx(), sdk.MustAccAddressFromBech32(guests[0]))
 	require.Equal(t, []string{"guests", assemblyAddress().String(), assemblyAddress().String()}, []string{made.Label, made.Admin, made.Creator})
@@ -190,10 +205,10 @@ func TestCodeComesOnlyByVote(t *testing.T) {
 
 	// Nobody else can, not even the Founder.
 	init := []byte(`{"timelock":"` + who + `","founder":"` + who + `","initial":[],"daily_cap":0}`)
-	require.NotZero(t, d.send(d.founder, &wasmtypes.MsgInstantiateContract{Sender: who, Admin: who, CodeID: 5, Label: "books", Msg: init}).Code)
+	require.NotZero(t, d.send(d.founder, &wasmtypes.MsgInstantiateContract{Sender: who, Admin: who, CodeID: civicCode + 1, Label: "books", Msg: init}).Code)
 	require.NotZero(t, d.send(d.founder, &wasmtypes.MsgInstantiateContract{Sender: who, Admin: who, CodeID: timelockCode, Label: "mine", Msg: init}).Code)
 	require.NotZero(t, d.send(d.founder, &wasmtypes.MsgUpdateAdmin{Sender: who, NewAdmin: who, Contract: contractAddress(membersCode).String()}).Code)
-	for code := uint64(1); code <= 4; code++ {
+	for code := uint64(membersCode); code <= civicCode; code++ {
 		require.Equal(t, assemblyAddress().String(), d.wasm.GetContractInfo(d.ctx(), contractAddress(code)).Admin)
 	}
 }

@@ -94,7 +94,7 @@ const me = await account();          // Keplr asks the player; null when this br
 const { result, fee } = await sign(me, { do: 'trip' }, () => showWaiting());
 ```
 
-`result` has the block's `height` and what came of it. An error is ready to show. One named `OtherAccount` means that Keplr shows another account now.
+`sign` also gives `free`, which is true when the treasury pays the fee. `result` has the block's `height` and what came of it. An error is ready to show. One named `OtherAccount` means that Keplr shows another account now.
 
 | `do` | With | What it does |
 | --- | --- | --- |

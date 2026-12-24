@@ -254,6 +254,9 @@ func (s server) PlayPip(ctx context.Context, msg *MsgPlayPip) (*MsgPlayPipRespon
 	if err := m.validate(); err != nil {
 		return nil, err
 	}
+	if err := s.games.MayPlay(ctx); err != nil {
+		return nil, err
+	}
 	if err := s.payMintFee(ctx, player); err != nil {
 		return nil, err
 	}
@@ -272,6 +275,9 @@ func (s server) PlayPip(ctx context.Context, msg *MsgPlayPip) (*MsgPlayPipRespon
 	sum := sha256.Sum256(fmt.Appendf(nil, "pip-match/1\n%s\n%d\n%s\n%s\n%s\n%d\n%s", now.ChainID(), count, m.Player, m.Small, m.Big, m.Color, m.Guess))
 	w := World{Id: hex.EncodeToString(sum[:]), Owner: m.Player, Match: &m}
 	if err := kv.Set(key(pendingPrefix, w.Id), []byte{1}); err != nil {
+		return nil, err
+	}
+	if err := s.games.Began(ctx, w.Id, w.Owner); err != nil {
 		return nil, err
 	}
 	return &MsgPlayPipResponse{Id: w.Id}, s.save(ctx, key(worldPrefix, w.Id), &w)

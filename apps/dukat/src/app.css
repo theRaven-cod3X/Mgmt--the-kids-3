@@ -166,6 +166,33 @@ canvas{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated;backgro
 .ground{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;font-size:.95rem}
 .ground li{display:flex;align-items:center;gap:8px}.ground i{flex:none;width:14px;height:14px}.ground b{margin-left:auto;font-variant-numeric:tabular-nums}
 
+/* The Senate and the common life. */
+h4{font-size:1.1rem;font-weight:850;line-height:1.25;overflow-wrap:anywhere}
+.stack{display:grid;gap:14px}.block>h3+.quiet,.block>h2+.quiet,.between+.quiet{margin-top:6px}
+.chamber{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+.benches{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin-top:16px}
+.benches button{min-height:0;padding:0 0 3px;aspect-ratio:1;--step:3px;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.benches .run{background:var(--here);color:var(--ink)}.benches .held{background:var(--go);color:var(--ink)}.benches .mine{background:var(--c5);color:var(--ink)}
+.benches [aria-pressed=true]{outline:3px solid var(--word);outline-offset:-5px;font-weight:950}.benches .run[aria-pressed=true],.benches .held[aria-pressed=true],.benches .mine[aria-pressed=true]{outline-color:var(--ink)}
+.benches :is(.run,.held,.mine):hover:not(:disabled){background:color-mix(in srgb,var(--here) 82%,#fff)}
+.legend .run{background:var(--here)}.legend .held{background:var(--go)}.legend .mine{background:var(--c5)}
+.seat p{margin-top:8px;overflow-wrap:anywhere}.seat .acts{margin-top:16px}
+.people{list-style:none;padding:0;display:grid;gap:16px;margin:6px 0 10px}.people li{padding-left:16px;background:linear-gradient(var(--rule),var(--rule)) 0 0/3px 100% no-repeat}
+.people p{margin-top:4px}.people .acts{margin-top:10px}.proposal .people .acts{margin-top:10px}
+.paper{gap:4px;padding:12px 16px 14px;background:var(--raise)}.paper legend{float:left;width:100%;padding:0 0 4px}.paper .tick{min-height:36px;align-items:center}.paper .tick input{box-shadow:none;background:none;padding:0}
+.ranks{padding:0 0 0 1.4em;margin-top:12px;display:grid;gap:4px;font-variant-numeric:tabular-nums}.ranks .none{list-style:none;margin-left:-1.4em}
+.contests .acts{margin-top:14px}
+.gallery{list-style:none;padding:0;margin-top:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px}
+.gallery li{display:grid;gap:6px;align-content:start}.gallery .none{grid-column:1/-1}.gallery button{min-height:38px;padding:4px 12px 7px}
+.mosaic{display:block;width:100%;aspect-ratio:1;background:var(--well)}.struck{display:grid;place-items:center;padding:12px;color:var(--quiet);text-align:center}
+.inks{display:flex;flex-wrap:wrap;gap:6px}.inks label{position:relative;display:block;width:44px;height:44px}.inks input{position:absolute;inset:0;height:100%;min-height:0;opacity:0;cursor:pointer}
+.inks span{display:block;height:100%;clip-path:var(--steps);--step:3px}.inks input:checked+span{box-shadow:inset 0 0 0 5px var(--ground),inset 0 0 0 8px currentColor}.inks input:focus-visible+span{outline:3px solid currentColor;outline-offset:-4px}
+.sheet .grid{width:min(100%,46dvh);margin-inline:auto}
+.honours{list-style:none;padding:0;margin-top:14px;display:grid;gap:10px}.honours li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 20px 16px}.honours .none{display:block}
+.honours .medal{width:58px;height:58px}
+.views+p{margin-top:0}
+@media(max-width:960px){.chamber{grid-template-columns:minmax(0,1fr)}}
+
 /* What a world carries, and the chain's mail. */
 .carries{display:grid;gap:8px;margin-block:12px;padding:12px 16px 14px;background:var(--well);font-variant-numeric:tabular-nums}.carries button{background:var(--raise)}.carries .go{background:var(--go)}
 .world .carries .acts{margin-top:4px}.world .carries .sum{font-size:1.9rem}

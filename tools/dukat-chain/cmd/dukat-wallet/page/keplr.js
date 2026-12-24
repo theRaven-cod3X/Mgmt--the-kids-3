@@ -35,10 +35,11 @@ export async function carry(intent, done) {
   if (page.busy) return;
   page.busy = true;
   try {
-    const { result, fee } = await sign(page.me, intent, () => {
+    const { result, fee: most, free } = await sign(page.me, intent, () => {
       for (const d of document.querySelectorAll('dialog[open]')) d.close();
       tell('On its way', 'The next block takes about five seconds.', true);
     });
+    const fee = most + (free ? ', and the treasury pays it' : '');
     await page.look();
     if (typeof done === 'function') await done(result, fee);
     else tell(done, landed(result, fee));
