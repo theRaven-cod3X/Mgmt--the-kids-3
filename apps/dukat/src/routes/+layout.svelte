@@ -9,9 +9,12 @@
 	import { onPaper } from '#lib/senate.ts';
 	import { LEVELS } from '#lib/quests.ts';
 	import { count } from '#lib/words.ts';
+	import Away from '#lib/ui/Away.svelte';
 	import Cheer from '#lib/ui/Cheer.svelte';
 	import Creature from '#lib/ui/Creature.svelte';
+	import Guide from '#lib/ui/Guide.svelte';
 	import Pixels from '#lib/ui/Pixels.svelte';
+	import Season from '#lib/ui/Season.svelte';
 	import Sign from '#lib/ui/Sign.svelte';
 	import coin from '$art/coin.png';
 
@@ -73,6 +76,12 @@
 		if (read) untrack(() => play.look());
 	});
 
+	// Each new block is dug through, whichever room is open, and this moment is kept for the next visit.
+	const height = $derived(read ? app.node?.height : 0);
+	$effect(() => {
+		if (height) untrack(() => play.digUp().then(() => play.remember()));
+	});
+
 	const level = $derived(LEVELS[play.level]);
 	const share = $derived(play.next ? (100 * (play.xp - level.from)) / (play.next.from - level.from) : 100);
 
@@ -101,7 +110,7 @@
 <div class="app">
 	<div class="side">
 		<div class="brand"><img src={coin} alt="" />Dukát</div>
-		<a class="me" href="/quests" aria-current={here('/quests')} title="Your quests (Ctrl+0)">
+		<a class="me" href="/quests" aria-current={here('/quests') ?? here('/museum')} title="Your quests (Ctrl+0)">
 			<span class="tank"><Creature {level} size={46} beat={app.look?.height ?? 0} /></span>
 			<span><b>{level.name}</b><small>Level {play.level + 1} · {count(play.xp)} XP</small><span class="bar thin"><i style:--w="{share}%"></i></span></span>
 		</a>
@@ -119,6 +128,7 @@
 			<p>Test coins. They are worth nothing, and nobody can buy or sell them.</p>
 		</div>
 	</div>
+	{#if play.kept.seasons}<Season />{/if}
 	<main class="room" bind:this={room}>
 		{#if app.ready}
 			<svelte:boundary>
@@ -131,4 +141,6 @@
 	</main>
 </div>
 <Sign />
+{#if play.away && !app.signing}<Away />{/if}
 <Cheer />
+<Guide {toVote} {toAnswer} />

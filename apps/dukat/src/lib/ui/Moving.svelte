@@ -1,0 +1,58 @@
+<script lang="ts">
+	// A world as a moving picture: its life from the first game to now, over and over, in at most half a minute.
+	import { wallet } from '#lib/api.ts';
+	import { colourOf, paint, replay, stagesOf } from '#lib/board.ts';
+	import type { Film, World } from '#lib/types.ts';
+	let { world }: { world: World } = $props();
+	let canvas: HTMLCanvasElement;
+	let film = $state.raw<Film | null>(null);
+	let seen = $state(false);
+	const { id, generations } = $derived(world);
+	const FRAMES = 240;
+
+	// Only what is in view is fetched and moves.
+	$effect(() => {
+		const eye = new IntersectionObserver((all) => (seen = all[all.length - 1].isIntersecting));
+		eye.observe(canvas);
+		return () => eye.disconnect();
+	});
+	$effect(() => {
+		if (!seen || film?.generations === generations) return;
+		let old = false;
+		wallet<Film>('film', { world: id }).then((got) => old || (film = got), () => {}); // the frame stays empty, and the words below it say the rest
+		return () => (old = true);
+	});
+	const stages = $derived(film ? stagesOf(film) : []);
+	const moments = $derived.by(() => {
+		const all = replay(stages);
+		const every = Math.ceil(all.length / FRAMES);
+		return all.filter((m, i) => m.part || i % every === 0 || i === all.length - 1);
+	});
+	let at = 0;
+	$effect(() => {
+		if (!seen || !moments.length) return;
+		const show = () => {
+			const m = moments[at];
+			const { side, generations: known, picture } = stages[m.stage];
+			const cells = picture(known.indexOf(m.generation));
+			paint(canvas, side, (i) => cells[i], m.part);
+		};
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			at = moments.length - 1;
+			return show();
+		}
+		let clock: ReturnType<typeof setTimeout>;
+		const go = () => {
+			show();
+			const last = at === moments.length - 1;
+			at = last ? 0 : at + 1;
+			clock = setTimeout(go, last ? 3000 : 110);
+		};
+		at %= moments.length;
+		go();
+		return () => clearTimeout(clock);
+	});
+</script>
+
+<!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
+<canvas width="256" height="256" bind:this={canvas} role="img" aria-label="The life of the world, from its first game to now"></canvas>
