@@ -67,9 +67,10 @@
 	</section>
 {/each}
 
-<section>
-	<h2>The mood of the app</h2>
+<section id="settings">
+	<h2>Settings</h2>
 	<div class="mood">
+	<label class="tick"><input type="checkbox" checked={play.kept.alarms} onchange={(e) => play.set('alarms', e.currentTarget.checked)} /><span>A message on the desktop when your validator stops or the blocks do, while this app is open behind other windows</span></label>
 	<label class="tick"><input type="checkbox" checked={play.kept.guide} onchange={(e) => play.set('guide', e.currentTarget.checked)} /><span>Pip helps from the corner</span></label>
 	<label class="tick"><input type="checkbox" checked={play.kept.seasons} onchange={(e) => play.set('seasons', e.currentTarget.checked)} /><span>The seasons are here too. Now it is {seasonOf(new Date()).name === 'Pip’s birthday' ? 'Pip’s birthday' : seasonOf(new Date()).name.toLowerCase().replace('christmas', 'Christmas')}</span></label>
 	<label class="tick"><input type="checkbox" checked={play.kept.party} onchange={(e) => play.set('party', e.currentTarget.checked)} /><span>Squares fly when a quest is done</span></label>
