@@ -199,11 +199,42 @@ type Ground struct {
 	Tiles, Heights []byte
 }
 
+// World is what everything follows from: the words the world was made from, and how far the sea has risen.
+type World struct {
+	Seed string
+	Tide int
+}
+
+// The ages of a world. The ground never changes, but the sea rises, so one map goes through all of them.
+var AgeNames = [...]string{"Highlands", "Mainland", "Wetlands", "Islands", "Atolls", "Last peaks"}
+
+// seas is how high the sea stands when each age begins.
+var seas = [len(AgeNames)]int{74, 102, 122, 142, 164, 186}
+
+const (
+	// TidesEach is in how many steps the sea rises during one age.
+	TidesEach = 14
+	// LastTide is when the last age begins. The sea rises no further.
+	LastTide = TidesEach * (len(AgeNames) - 1)
+	wetlands = 2
+)
+
+func (w World) Age() int { return max(0, min(w.Tide, LastTide)) / TidesEach }
+
+// Sea is the height below which the ground is under water.
+func (w World) Sea() int {
+	age, tide := w.Age(), max(0, min(w.Tide, LastTide))
+	if age == len(seas)-1 {
+		return seas[age]
+	}
+	return seas[age] + (seas[age+1]-seas[age])*(tide%TidesEach)/TidesEach
+}
+
 // Look works out n by n squares that lie step apart. With a step of 1 it is the world itself, and with a bigger one
 // the world from further away.
-func Look(seed string, x0, y0, n, step int) Ground {
-	high := blend(seed, "height", coarsest, finest, x0, y0, n, step)
-	rain := blend(seed, "rain", rainCoarsest, rainFinest, x0, y0, n, step)
+func (w World) Look(x0, y0, n, step int) Ground {
+	high := blend(w.Seed, "height", coarsest, finest, x0, y0, n, step)
+	rain := blend(w.Seed, "rain", rainCoarsest, rainFinest, x0, y0, n, step)
 	g := Ground{make([]byte, n*n), make([]byte, n*n)}
 	for i := range high {
 		x, y := x0+i%n*step, y0+i/n*step
@@ -212,29 +243,34 @@ func Look(seed string, x0, y0, n, step int) Ground {
 		dx, dy := x>>6-Side>>7, y>>6-Side>>7
 		h -= (dx*dx*dx*dx + dy*dy*dy*dy) * 220 >> 28
 		h = max(0, min(255, h))
-		g.Heights[i], g.Tiles[i] = byte(h), tile(h, rain[i])
+		g.Heights[i], g.Tiles[i] = byte(h), w.tile(h, rain[i])
 	}
 	return g
 }
 
 const (
 	lowest, highest = 5400, 12600
-	sea             = 112
+	rocks, snows    = 190, 214
 )
 
-func tile(h, rain int) byte {
+func (w World) tile(h, rain int) byte {
+	sea := w.Sea()
+	wet, rainy := 26, 10200
+	if w.Age() == wetlands {
+		wet, rainy = 44, 9000
+	}
 	switch {
 	case h < sea-34:
 		return Deep
 	case h < sea:
 		return Sea
+	case h >= snows:
+		return Snow
+	case h >= rocks:
+		return Rock
 	case h < sea+7:
 		return Sand
-	case h >= 214:
-		return Snow
-	case h >= 190:
-		return Rock
-	case h < sea+26 && rain > 10200:
+	case h < sea+wet && rain > rainy:
 		return Swamp
 	case rain > 8900:
 		return Forest

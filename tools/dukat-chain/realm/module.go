@@ -62,6 +62,9 @@ func (am AppModule) InitGenesis(ctx sdk.Context, cdc codec.JSONCodec, data json.
 	if err := g.Validate(); err != nil {
 		panic(err)
 	}
+	if g.Born == 0 {
+		g.Born = max(1, ctx.BlockTime().Unix())
+	}
 	if err := am.keeper.save(ctx, genesisKey, &g); err != nil {
 		panic(err)
 	}

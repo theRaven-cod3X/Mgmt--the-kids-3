@@ -28,6 +28,8 @@ message MsgTrip {
   uint32 friend = 4;
   // What the player did, tick by tick (Log in realm/trip.go).
   bytes log = 5;
+  // How far the sea had risen when the trip began: as now, or one step less.
+  uint32 tide = 6;
 }
 
 message MsgTripResponse {
@@ -35,6 +37,8 @@ message MsgTripResponse {
   repeated uint32 animals = 2;
   // How many finds somebody else had brought home first.
   uint32 late = 3;
+  // Own lands whose camp stands somewhere else now.
+  repeated uint32 moved = 4;
 }
 
 message MsgGiveLand {
@@ -69,6 +73,7 @@ message QueryRealmRequest {}
 
 message QueryRealmResponse {
   GenesisState realm = 1 [(gogoproto.nullable) = false];
+  uint32 tide = 2;
 }
 
 message QueryLandsRequest {
@@ -128,6 +133,8 @@ message Player {
   uint64 trips = 1;
   // Lands freed, also those given away since.
   uint32 freed = 2;
+  // Lands owned now.
+  uint32 lands = 3;
 }
 
 message GenesisState {
@@ -135,4 +142,8 @@ message GenesisState {
   string seed = 1;
   // Micro-dukáty for each new NFT. Half is burned, and half goes to Pip's purse.
   string mint_fee = 2;
+  // After how many seconds the sea rises by one step. An age has 14 (realm/land.go).
+  uint64 tide_seconds = 3;
+  // When this world began, in seconds since 1970. 0 is the start of the chain.
+  int64 born = 4;
 }

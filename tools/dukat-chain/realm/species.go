@@ -10,11 +10,11 @@ import (
 
 // Species is a kind of animal. How rare one is follows from the Game of Life: nobody sets it.
 type Species struct {
-	Name string
+	Name string `json:"name"`
 	// Shapes are the still shapes it lives in, written by name(). The last species has every other shape.
-	Shapes []string
+	Shapes []string `json:"shapes"`
 	// Gift is what it does for the player who takes it along.
-	Gift string
+	Gift string `json:"gift"`
 }
 
 const (
@@ -56,9 +56,9 @@ func speciesOf(shape [][2]int) int {
 // ---------- Winning an animal over ----------
 
 const (
-	// PuzzleSide is the board on which a player helps an animal, and puzzleFor how long it may take to settle.
+	// PuzzleSide is the board on which a player helps an animal, and PuzzleFor how long it may take to settle.
 	PuzzleSide = 12
-	puzzleFor  = 12
+	PuzzleFor  = 12
 )
 
 // Puzzle is an animal's shape that lost some squares before it could form. With the right ones put back it settles
@@ -132,7 +132,7 @@ func (p Puzzle) Solved(added [][2]int) bool {
 		}
 		f.set(c[0], c[1])
 	}
-	for range puzzleFor {
+	for range PuzzleFor {
 		if name(f.living()) == p.Target { // every shape here is still, so it stays
 			return true
 		}

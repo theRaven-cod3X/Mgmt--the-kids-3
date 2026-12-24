@@ -31,6 +31,8 @@ type Habitat struct {
 	X, Y    int
 	Species int // for an animal, its place in Species
 	Cells   [][2]int
+	// Drowned is set where nobody can live now: the sea is there, or the ground is bare rock.
+	Drowned bool
 }
 
 // Land is one piece of the world as a trip needs it.
@@ -41,12 +43,12 @@ type Land struct {
 }
 
 // MakeLand works out a land. x and y count lands from the top left, 0 to 63.
-func MakeLand(seed string, x, y int) *Land {
-	l := &Land{X: x, Y: y, Ground: Look(seed, x*LandSide, y*LandSide, LandSide, 1)}
+func (w World) MakeLand(x, y int) *Land {
+	l := &Land{X: x, Y: y, Ground: w.Look(x*LandSide, y*LandSide, LandSide, 1)}
 	if !slices.ContainsFunc(l.Tiles, Dry) {
 		return l
 	}
-	dice := chance(chanceOf(seed, "life").at(x, y))
+	dice := chance(chanceOf(w.Seed, "life").at(x, y))
 	f := newField(LandSide, LandSide)
 	for range spots {
 		left, top := 24+dice.next(LandSide-48-spot), 24+dice.next(LandSide-48-spot)
@@ -59,9 +61,13 @@ func MakeLand(seed string, x, y int) *Land {
 	for range lifeFor {
 		f.step()
 	}
+	// None is left out, because its place in the list is a part of the animal's ID, and the sea changes.
 	l.Habitats = f.habitats()
-	l.Habitats = slices.DeleteFunc(l.Habitats, func(h Habitat) bool { return !settles(l.Tiles[h.Y*LandSide+h.X]) })
-	l.Habitats = l.Habitats[:min(len(l.Habitats), animalsPerLand)]
+	l.Habitats = l.Habitats[:min(len(l.Habitats), AnimalsPerLand)]
+	for i := range l.Habitats {
+		h := &l.Habitats[i]
+		h.Drowned = !settles(l.Tiles[h.Y*LandSide+h.X])
+	}
 	return l
 }
 

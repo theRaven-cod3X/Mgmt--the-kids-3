@@ -18,11 +18,16 @@ const (
 	MaxFinds  = 3
 	WoodNeeds = 8
 	StoneNeed = 4
+	// uphill is how many times as much a camp takes on bare rock and snow, where nothing grows.
+	uphill = 3
+	// light is how many pieces a player carries without getting slower.
+	light = WoodNeeds + StoneNeed
 	// LandsEach is how many lands one wallet may free in a world.
 	LandsEach = 4
 
 	hearts     = 5
 	gatherFor  = 6
+	digFor     = 18 // under grass
 	strikeRest = 3
 	near       = 16 // a land wakes when the player is this close to it
 	sight      = 40 // enemies further away rest
@@ -78,14 +83,18 @@ type Find struct {
 	Species int
 }
 
-// CampAt is a land that was freed, and the square its camp stands on, counted in the whole world.
+// CampAt is a land that was freed, and the square its camp stands on, counted in the whole world. On an own land it is
+// where the camp moves to, for example from under water to higher ground.
 type CampAt struct {
-	Land, X, Y int
+	Land int  `json:"land"`
+	X    int  `json:"x"`
+	Y    int  `json:"y"`
+	Own  bool `json:"own"`
 }
 
 // Start is everything a trip depends on besides the player's moves.
 type Start struct {
-	Seed   string
+	World
 	Player string
 	Number uint64
 	X, Y   int
@@ -93,7 +102,11 @@ type Start struct {
 	Friend int
 	// Room is how many more lands this player may free.
 	Room int
+	// Owns says whether a land is the player's own. No enemies live there. Nil is none.
+	Owns func(land int) bool
 }
+
+func (s Start) owns(land int) bool { return s.Owns != nil && s.Owns(land) }
 
 type Trip struct {
 	Start
@@ -118,7 +131,7 @@ type Trip struct {
 	rest  int // ticks until the next strike
 	work  int // ticks of gathering so far
 	spend func(cells uint64)
-	make  func(seed string, x, y int) *Land
+	make  func(x, y int) *Land
 }
 
 // What a trip costs those who replay it, in cells of the Game of Life, the unit of ../mining.
@@ -129,13 +142,13 @@ const (
 )
 
 // Begin starts a trip. spend is told of the work before it is done, and may stop it by a panic, as a gas meter does.
-// remake works out a land; nil is MakeLand itself.
-func Begin(s Start, spend func(uint64), remake func(string, int, int) *Land) (*Trip, error) {
+// remake works out a land; nil is World.MakeLand itself.
+func Begin(s Start, spend func(uint64), remake func(x, y int) *Land) (*Trip, error) {
 	if spend == nil {
 		spend = func(uint64) {}
 	}
 	if remake == nil {
-		remake = MakeLand
+		remake = s.MakeLand
 	}
 	t := &Trip{Start: s, X: s.X, Y: s.Y, Hearts: hearts, lands: map[int]*awake{}, spend: spend, make: remake,
 		dice: chance(chanceOf(s.Seed, "trip "+s.Player).at(int(s.Number), 0))}
@@ -144,7 +157,7 @@ func Begin(s Start, spend func(uint64), remake func(string, int, int) *Land) (*T
 	}
 	t.wake()
 	if !t.ground(t.X, t.Y, true) {
-		return nil, errors.New("a trip begins on dry ground")
+		return nil, errors.New("the sea has reached this place. Begin somewhere else")
 	}
 	return t, nil
 }
@@ -171,10 +184,11 @@ func (t *Trip) wake() {
 				continue
 			}
 			t.spend(landWork)
-			l := &awake{Land: t.make(t.Seed, x/LandSide, y/LandSide)}
+			l := &awake{Land: t.make(x/LandSide, y/LandSide)}
 			l.level = Level(t.Seed, l.X, l.Y)
+			home := t.owns(landAt(x, y))
 			for _, h := range l.Habitats {
-				if h.Kind == Animal {
+				if h.Kind == Animal || h.Drowned || home {
 					continue
 				}
 				e := &Enemy{Kind: h.Kind, X: l.X*LandSide + h.X, Y: l.Y*LandSide + h.Y, Hearts: 2, way: 2 + 2*t.dice.next(4)}
@@ -253,7 +267,7 @@ func (t *Trip) Nearest() (*Land, int, bool) {
 	for _, l := range t.order {
 		for i, h := range l.Habitats {
 			far := max(abs(l.X*LandSide+h.X-t.X), abs(l.Y*LandSide+h.Y-t.Y))
-			if h.Kind == Animal && far < best && !slices.ContainsFunc(t.Finds, func(f Find) bool { return f.Land == l.Y*Lands+l.X && f.Habitat == i }) {
+			if h.Kind == Animal && !h.Drowned && far < best && !slices.ContainsFunc(t.Finds, func(f Find) bool { return f.Land == l.Y*Lands+l.X && f.Habitat == i }) {
 				best, where, which = far, l.Land, i
 			}
 		}
@@ -273,22 +287,40 @@ func (t *Trip) Safe() bool {
 func (t *Trip) Claim() error {
 	tile, l := t.tile(t.X, t.Y)
 	switch {
-	case l == nil || !settles(tile):
-		return errors.New("a camp stands on sand, grass, forest or swamp")
+	case l == nil || !Dry(tile):
+		return errors.New("a camp stands on dry ground")
 	case !l.Ownable():
 		return errors.New("this land is mostly water, so nobody can own it")
 	case slices.ContainsFunc(Gates(t.Seed), func(g Gate) bool { return landAt(g.X, g.Y) == landAt(t.X, t.Y) }):
 		return errors.New("a gate stands on this land. It belongs to everyone")
 	case l.freed:
-		return errors.New("you freed this land already")
-	case len(t.Camps) >= t.Room:
+		return errors.New("you built a camp here already")
+	case !t.owns(landAt(t.X, t.Y)) && t.newLands() >= t.Room:
 		return fmt.Errorf("one wallet frees at most %d lands in a world", LandsEach)
 	case l.guards() > 0:
 		return fmt.Errorf("%d of its guards still stand", l.guards())
-	case t.Wood < WoodNeeds || t.Stone < StoneNeed:
-		return fmt.Errorf("a camp takes %d wood and %d stone", WoodNeeds, StoneNeed)
+	}
+	if wood, stone := CampCost(tile); t.Wood < wood || t.Stone < stone {
+		return fmt.Errorf("a camp takes %d wood and %d stone here", wood, stone)
 	}
 	return nil
+}
+
+func (t *Trip) newLands() (n int) {
+	for _, c := range t.Camps {
+		if !c.Own {
+			n++
+		}
+	}
+	return n
+}
+
+// CampCost is what a camp takes. In the mountains it is much more, but the sea comes there last.
+func CampCost(tile byte) (wood, stone int) {
+	if tile == Rock || tile == Snow {
+		return WoodNeeds * uphill, StoneNeed * uphill
+	}
+	return WoodNeeds, StoneNeed
 }
 
 // Ownable says whether a land has enough dry ground: a quarter.
@@ -333,10 +365,11 @@ func (t *Trip) Do(act byte, added [][2]int) error {
 		if err := t.Claim(); err != nil {
 			return err
 		}
-		l := t.lands[landAt(t.X, t.Y)]
+		tile, l := t.tile(t.X, t.Y)
+		wood, stone := CampCost(tile)
 		l.freed = true
-		t.Wood, t.Stone = t.Wood-WoodNeeds, t.Stone-StoneNeed
-		t.Camps = append(t.Camps, CampAt{landAt(t.X, t.Y), t.X, t.Y})
+		t.Wood, t.Stone = t.Wood-wood, t.Stone-stone
+		t.Camps = append(t.Camps, CampAt{Land: landAt(t.X, t.Y), X: t.X, Y: t.Y, Own: t.owns(landAt(t.X, t.Y))})
 		t.say("free")
 	case act == Befriend:
 		l, i, ok := t.Nearest()
@@ -372,7 +405,7 @@ func (t *Trip) walk(way [2]int) {
 		}
 		t.X, t.Y = x, y
 		tile, _ := t.tile(x, y)
-		if tile == Sea || tile == Snow || tile == Swamp && !t.has(frog) || tile == Rock && !t.has(goat) {
+		if tile == Sea || tile == Snow || tile == Swamp && !t.has(frog) || tile == Rock && !t.has(goat) || t.Wood+t.Stone > light {
 			t.busy = 2 // this tick and the next
 		}
 		t.Farthest = max(t.Farthest, abs(x/LandSide-t.Start.X/LandSide), abs(y/LandSide-t.Start.Y/LandSide))
@@ -412,14 +445,19 @@ func (t *Trip) strike() {
 
 func (t *Trip) gather() error {
 	tile, _ := t.tile(t.X, t.Y)
-	if tile != Forest && tile != Rock && tile != Sand {
-		return errors.New("wood is in the forest, and stone on rock and sand")
+	takes := gatherFor
+	switch tile {
+	case Forest, Rock, Sand:
+	case Grass:
+		takes = digFor
+	default:
+		return errors.New("wood is in the forest, and stone on rock, on sand and, deeper, under grass")
 	}
 	t.work++
 	if t.has(beaver) {
 		t.work++
 	}
-	if t.work < gatherFor {
+	if t.work < takes {
 		return nil
 	}
 	t.work = 0
@@ -562,6 +600,17 @@ func (t *Trip) Under() (land, level, guards int, freed bool) {
 	return landAt(t.X, t.Y), l.level, l.guards(), l.freed
 }
 
+// Place is where the animal of a find lived.
+func (t *Trip) Place(f Find) (x, y int) {
+	l := t.lands[f.Land]
+	return l.X*LandSide + l.Habitats[f.Habitat].X, l.Y*LandSide + l.Habitats[f.Habitat].Y
+}
+
+// AnimalID names the animal of a habitat.
+func AnimalID(l *Land, habitat int) uint32 {
+	return uint32((l.Y*Lands+l.X)*AnimalsPerLand + habitat)
+}
+
 // Awake are the numbers of the lands this trip has woken.
 func (t *Trip) Awake() (all []int) {
 	for _, l := range t.order {
@@ -638,7 +687,13 @@ const puzzleWork = 1_000_000
 // ---------- Gates ----------
 
 // Gate is where trips begin. There are up to 16, spread over the world. The land around one belongs to everyone.
-type Gate struct{ X, Y int }
+type Gate struct {
+	X int `json:"x"`
+	Y int `json:"y"`
+}
+
+// Land is the number of the land a gate stands on.
+func (g Gate) Land() int { return landAt(g.X, g.Y) }
 
 var gates sync.Map // by seed: they follow from it alone
 
@@ -660,30 +715,31 @@ func Gates(seed string) []Gate {
 	return all
 }
 
-// gateNear looks around a land, further and further out, for one with much dry ground.
+// gateNear looks around a land, further and further out, for high ground, so that the gate stays dry as long as it can.
 func gateNear(seed string, cx, cy int) (Gate, bool) {
-	for ring := range Lands / gateRows / 2 {
-		for y := cy - ring; y <= cy+ring; y++ {
-			for x := cx - ring; x <= cx+ring; x++ {
-				if max(abs(x-cx), abs(y-cy)) != ring {
-					continue
-				}
-				const step = 16
-				far := Look(seed, x*LandSide, y*LandSide, LandSide/step, step)
-				good := 0
-				for _, tile := range far.Tiles {
-					if tile >= Sand && tile <= Forest {
-						good++
+	const step = 16
+	for age := len(AgeNames) - 2; age >= 0; age-- {
+		w := World{seed, age * TidesEach}
+		for ring := range Lands / gateRows / 2 {
+			for y := cy - ring; y <= cy+ring; y++ {
+				for x := cx - ring; x <= cx+ring; x++ {
+					if max(abs(x-cx), abs(y-cy)) != ring {
+						continue
 					}
-				}
-				if good*4 < len(far.Tiles)*3 {
-					continue
-				}
-				// The square nearest to the middle on which one can stand and walk away.
-				l := Look(seed, x*LandSide, y*LandSide, LandSide, 1)
-				for r := range LandSide / 4 {
-					if at := (LandSide/2)*LandSide + LandSide/2 + r; l.Tiles[at] == Grass || l.Tiles[at] == Forest {
-						return Gate{x*LandSide + LandSide/2 + r, y*LandSide + LandSide/2}, true
+					good := 0
+					for _, tile := range w.Look(x*LandSide, y*LandSide, LandSide/step, step).Tiles {
+						if tile >= Sand && tile <= Forest {
+							good++
+						}
+					}
+					if good*2 < LandSide/step*LandSide/step {
+						continue
+					}
+					l := w.Look(x*LandSide, y*LandSide, LandSide, 1)
+					for r := range LandSide / 4 { // to the right of the middle
+						if at := (LandSide/2)*LandSide + LandSide/2 + r; l.Tiles[at] == Grass || l.Tiles[at] == Forest {
+							return Gate{X: x*LandSide + LandSide/2 + r, Y: y*LandSide + LandSide/2}, true
+						}
 					}
 				}
 			}

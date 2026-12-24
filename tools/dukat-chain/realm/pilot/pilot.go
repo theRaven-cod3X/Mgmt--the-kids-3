@@ -46,7 +46,7 @@ func (p *Pilot) toward(right func(x, y int) bool) (way []byte, ok bool) {
 	type spot struct{ x, y int }
 	from := map[spot]byte{{p.X, p.Y}: 0}
 	next := []spot{{p.X, p.Y}}
-	for i := 0; i < len(next) && i < 200_000; i++ {
+	for i := 0; i < len(next) && i < 1_000_000; i++ {
 		at := next[i]
 		if right(at.x, at.y) {
 			for w := from[at]; w != 0; w = from[at] {
@@ -165,6 +165,15 @@ func (p *Pilot) Free(l *realm.Land) error {
 			return err
 		}
 	}
+	if err := p.Gather(l); err != nil {
+		return err
+	}
+	return p.Act(realm.Camp)
+}
+
+// Gather finds what a camp takes on a land.
+func (p *Pilot) Gather(l *realm.Land) error {
+	in := func(x, y int) bool { return x/realm.LandSide == l.X && y/realm.LandSide == l.Y }
 	tile := func(x, y int) byte { return l.Tiles[y%realm.LandSide*realm.LandSide+x%realm.LandSide] }
 	gather := func(good func(byte) bool, enough func() bool) error {
 		for !enough() {
@@ -177,13 +186,16 @@ func (p *Pilot) Free(l *realm.Land) error {
 		}
 		return nil
 	}
-	if err := gather(func(t byte) bool { return t == realm.Rock || t == realm.Sand }, func() bool { return p.Stone >= realm.StoneNeed }); err != nil {
+	stony := byte(realm.Grass)
+	for _, t := range l.Tiles {
+		if t == realm.Rock || t == realm.Sand {
+			stony = t
+		}
+	}
+	if err := gather(func(t byte) bool { return t == stony }, func() bool { return p.Stone >= realm.StoneNeed }); err != nil {
 		return err
 	}
-	if err := gather(func(t byte) bool { return t == realm.Forest }, func() bool { return p.Wood >= realm.WoodNeeds }); err != nil {
-		return err
-	}
-	return p.Act(realm.Camp)
+	return gather(func(t byte) bool { return t == realm.Forest }, func() bool { return p.Wood >= realm.WoodNeeds })
 }
 
 // Answer tries every way to put back at most two squares.
@@ -213,7 +225,7 @@ func Trip(s realm.Start) (*Pilot, error) {
 				if max(dx, -dx, dy, -dy) != ring {
 					continue
 				}
-				l := realm.MakeLand(s.Seed, s.X/realm.LandSide+dx, s.Y/realm.LandSide+dy)
+				l := s.MakeLand(s.X/realm.LandSide+dx, s.Y/realm.LandSide+dy)
 				p, err := try(s, l)
 				if err == nil {
 					return p, nil
@@ -234,13 +246,16 @@ func try(s realm.Start, l *realm.Land) (*Pilot, error) {
 	}
 	animal, guards := -1, 0
 	for i, h := range l.Habitats {
+		if h.Drowned {
+			continue
+		}
 		if h.Kind == realm.Guard {
 			guards++
 		} else if h.Kind == realm.Animal && animal < 0 && h.Species < 3 {
 			animal = i
 		}
 	}
-	if !l.Ownable() || guards == 0 || animal < 0 || ground[realm.Forest] == 0 || ground[realm.Rock]+ground[realm.Sand] == 0 {
+	if !l.Ownable() || guards == 0 || animal < 0 || ground[realm.Forest] == 0 {
 		return nil, errPoor
 	}
 	p, err := New(s)
