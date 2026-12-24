@@ -33,7 +33,7 @@
         <button type="button" id="strike"><b>Strike</b><small>Space</small></button>
         <button type="button" id="gather"><b>Gather</b><small>Hold G</small></button>
         <button type="button" id="friend"><b>Meet the animal</b><small>E</small></button>
-        <button type="button" id="camp"><b>Build a camp</b><small>C</small></button>
+        <button type="button" id="camp"><b id="camp-words">Build a camp</b><small>C</small></button>
         <button type="button" id="home"><b>Go home</b><small>H</small></button>
         <button type="button" id="pause"><b>Pause</b><small>P</small></button>
       </div>
@@ -56,6 +56,8 @@
     </ol>
     <label>Where<select name="start" id="start"></select></label>
     <label>Who comes along<select name="friend" id="along"></select></label>
+    <label id="attacks" hidden>What for<select name="attack" id="attack"></select></label>
+    <p class="quiet" id="attack-words" hidden></p>
     <p class="wrong" role="alert" hidden></p>
     <div class="acts"><button class="go">Walk</button></div>
     <p class="quiet small" id="cost"></p>
@@ -84,7 +86,7 @@
     <h2>How the world works</h2>
     <ul class="list how">
       <li class="block"><details><summary>The map</summary>
-        <p>A white temple is a place where trips begin. A land with a golden frame is yours, and one with a white frame belongs to somebody else. Cyan shapes are where animals and enemies live.</p>
+        <p>A white temple is a place where trips begin. A land with a golden frame is yours, and one with a white frame belongs to somebody else. A red frame means that a rival holds the harvest. Cyan shapes are where animals and enemies live.</p>
         <p>Drag the map to move it, and use + and − to come closer. Touch a land to hear who guards it and what it would give.</p></details></li>
       <li class="block"><details><summary>A trip</summary>
         <p>You walk in from a temple or from your own camp. Explore, win animals over, beat the guards and build a camp. Then go home: from where you began, from any temple or from a camp you built.</p>
@@ -106,6 +108,10 @@
         <p>A land gives a harvest every day, by its ground: wood from forests, ore from rock, fish from shallow water and swamps, grain from grass. It waits for two weeks. After that no more comes in until you collect it, and nothing is lost.</p>
         <p>The harvest pays for five buildings, each in three sizes. Size 2 costs four times as much as size 1, and size 3 nine times. In the mountains everything costs three times as much. Harvests are for building only. Nobody can turn them into coins.</p>
         <p>Collecting and building change an NFT, so each costs the network’s fee.</p></details></li>
+      <li class="block"><details><summary>Rivals and defence</summary>
+        <p>From your second trip on you can attack the camp of somebody else. Walk there, beat its hoplites, press “Conquer” and go home. For a week its harvest is yours, with all that waited there, and its biggest building loses a size. The land itself always stays with its owner. You hold one such harvest at a time.</p>
+        <p>A hoplite takes three strikes and holds his place behind his shield. Your strike does not stop his blow, so step back before it falls and come again.</p>
+        <p>Every camp has a watch of two hoplites. You can drill up to ten more and choose how they stand, once an hour. Each land beside yours that somebody else than the attacker owns sends one too, up to four. You need not be there when a rival comes. A new land has peace for a week, and a conquered one for two.</p></details></li>
       <li class="block"><details><summary>Why the sea rises</summary>
         <p>In the old story Zeus drowned the world. Deucalion and Pyrrha landed on the last peak, threw stones behind them, and the stones became people. This world is flooding too. It goes through six ages, about three months each: <span id="ages"></span>. The mountains stay dry the longest and are the hardest place to settle.</p>
         <p>When the sea reaches your camp, it sleeps under water. The land stays yours. Walk in from a temple and build a new camp higher up on it, and it wakes. Collect the harvest before the sea comes, because a sleeping land gives none.</p></details></li>
@@ -136,6 +142,16 @@
   <h2 id="give-title"></h2>
   <p class="quiet">It then belongs to them, and only they can give it back.</p>
   <label>To<small>An address that starts with dukat1 or cosmos1</small><input name="to" required autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+  <p class="wrong" role="alert" hidden></p>
+  <div class="acts"><button type="button" class="cancel" data-close>Cancel</button><button class="go">Open Keplr</button></div>
+</form></dialog>
+
+<dialog id="drill" aria-labelledby="drill-title"><form method="dialog">
+  <h2 id="drill-title"></h2>
+  <p id="drill-now"></p>
+  <label>More hoplites<select name="hoplites" id="drill-more"></select></label>
+  <label>How they stand<select name="formation" id="drill-how"></select></label>
+  <p class="quiet" id="drill-words" role="status"></p>
   <p class="wrong" role="alert" hidden></p>
   <div class="acts"><button type="button" class="cancel" data-close>Cancel</button><button class="go">Open Keplr</button></div>
 </form></dialog>

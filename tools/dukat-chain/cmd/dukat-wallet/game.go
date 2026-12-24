@@ -167,12 +167,19 @@ func gameWords(msgs []sdk.Msg) string {
 		case *mining.MsgSolveWorld:
 			return "Hand in a board for world " + short(m.Id)
 		case *realm.MsgTrip:
+			if m.Raid != nil {
+				return fmt.Sprintf("Hand in my trip %d with its attack on %s, and make what I brought home mine", m.Number, landName(m.Raid.Land))
+			}
 			return fmt.Sprintf("Hand in my trip %d through the big world, and make what I brought home mine", m.Number)
 		case *realm.MsgCollect:
 			return "Collect the harvest of my lands"
 		case *realm.MsgBuild:
 			if int(m.Building) < len(realm.Buildings) { // the chain refuses any other
 				return "Build or enlarge the " + strings.ToLower(realm.Buildings[m.Building].Name) + " on " + landName(m.Number)
+			}
+		case *realm.MsgDrill:
+			if int(m.Formation) < len(realm.Formations) {
+				return fmt.Sprintf("Defend %s. More hoplites: %d. Formation: %s", landName(m.Number), m.Hoplites, strings.ToLower(realm.Formations[m.Formation].Name))
 			}
 		case *realm.MsgGiveLand:
 			return "Give " + landName(m.Number) + " to " + m.To
@@ -622,12 +629,19 @@ func (c *chain) answered(res *sdk.TxResponse, out object) error {
 				return err
 			}
 			out["size"] = x.Size_
+		case sdk.MsgTypeURL(&realm.MsgDrillResponse{}):
+			var x realm.MsgDrillResponse
+			if err := x.Unmarshal(any.Value); err != nil {
+				return err
+			}
+			out["hoplites"] = x.Hoplites
 		case sdk.MsgTypeURL(&realm.MsgTripResponse{}):
 			var x realm.MsgTripResponse
 			if err := x.Unmarshal(any.Value); err != nil {
 				return err
 			}
 			out["lands"], out["animals"], out["moved"], out["late"] = len(x.Lands), len(x.Animals), len(x.Moved), x.Late
+			out["conquered"], out["spoils"], out["broken"] = x.Conquered, x.Spoils, x.Broken
 		}
 	}
 	return nil

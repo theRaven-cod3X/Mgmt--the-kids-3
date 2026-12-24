@@ -127,7 +127,11 @@ func (w World) Harvest(l LandNFT, now int64) (daily, waiting Goods) {
 	}
 	x, y := int(l.Number)%Lands*LandSide, int(l.Number)/Lands*LandSide
 	daily = Daily(w.Look(x, y, LandSide, 1).Tiles).each(func(n uint64) uint64 { return n * uint64(4+l.Built(Farm)) / 4 })
-	since := uint64(max(0, min(now-l.Collected, StoreDays*Day)))
+	from := l.Collected
+	if l.Conqueror != "" && !l.Held(now) { // what the conqueror left behind is gone
+		from = max(from, l.HeldUntil)
+	}
+	since := uint64(max(0, min(now-from, StoreDays*Day)))
 	return daily, daily.each(func(n uint64) uint64 { return n * since / Day })
 }
 

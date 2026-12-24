@@ -18,6 +18,8 @@ service Msg {
   rpc Collect(MsgCollect) returns (MsgCollectResponse);
   // Build makes a building of an own land one size bigger, and collects that land's harvest first.
   rpc Build(MsgBuild) returns (MsgBuildResponse);
+  // Drill prepares the defence of an own land.
+  rpc Drill(MsgDrill) returns (MsgDrillResponse);
 }
 
 message MsgTrip {
@@ -34,6 +36,21 @@ message MsgTrip {
   bytes log = 5;
   // How far the sea had risen when the trip began: as now, or one step less.
   uint32 tide = 6;
+  // The rival's camp it attacked, with the defence it met. None is a peaceful trip.
+  Raid raid = 7;
+}
+
+// Raid is an attack on a camp, and who defended it (realm/raid.go).
+message Raid {
+  option (gogoproto.equal) = true;
+  uint32 land = 1;
+  uint32 x = 2;
+  uint32 y = 3;
+  // Those the owner drilled, without the watch that every camp has.
+  uint32 hoplites = 4;
+  uint32 formation = 5;
+  // Those the neighbours sent.
+  uint32 helpers = 6;
 }
 
 message MsgTripResponse {
@@ -43,6 +60,10 @@ message MsgTripResponse {
   uint32 late = 3;
   // Own lands whose camp stands somewhere else now.
   repeated uint32 moved = 4;
+  // Whether the attack counted, what waited there, and the building that lost a size: its place and one, or 0.
+  bool conquered = 5;
+  Goods spoils = 6 [(gogoproto.nullable) = false];
+  uint32 broken = 7;
 }
 
 message MsgGiveLand {
@@ -88,6 +109,22 @@ message MsgBuild {
 message MsgBuildResponse {
   // How big it is now.
   uint32 size = 1;
+}
+
+message MsgDrill {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "pip/Drill";
+  string owner = 1;
+  uint32 number = 2;
+  // How many more. 0 only changes how they stand.
+  uint32 hoplites = 3;
+  // Its place in realm/raid.go, from 0.
+  uint32 formation = 4;
+}
+
+message MsgDrillResponse {
+  // How many there are now.
+  uint32 hoplites = 1;
 }
 
 // Goods are what lands give and buildings take.
@@ -154,6 +191,17 @@ message LandNFT {
   repeated uint32 buildings = 8;
   // When its harvest was last collected, in seconds since 1970.
   int64 collected = 9;
+  // The defence, and what it was before the owner last changed it, at "drilled" in seconds since 1970.
+  uint32 hoplites = 10;
+  uint32 formation = 11;
+  uint32 hoplites_before = 12;
+  uint32 formation_before = 13;
+  int64 drilled = 14;
+  // Who last conquered its harvest, and until when they have it.
+  string conqueror = 15;
+  int64 held_until = 16;
+  // Until when nobody can attack.
+  int64 peace_until = 17;
 }
 
 // AnimalNFT is an animal that somebody won over.
@@ -178,6 +226,8 @@ message Player {
   uint32 lands = 3;
   // The store, for buildings.
   Goods goods = 4 [(gogoproto.nullable) = false];
+  // Until when this player holds a conquered harvest, in seconds since 1970. Until then they attack nobody.
+  int64 holds_until = 5;
 }
 
 message GenesisState {

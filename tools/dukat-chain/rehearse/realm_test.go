@@ -105,6 +105,12 @@ func TestTheBigWorld(t *testing.T) {
 	require.NotZero(t, land["daily"].(answers)["grain"])
 	require.Contains(t, signAndSend(t, key, answers{"do": "harvest", "lands": []any{land["number"]}}), "ripe")
 	require.Contains(t, signAndSend(t, key, answers{"do": "build", "land": land["number"], "building": 0}), "it takes")
+	require.EqualValues(t, 2, land["defenders"])
+	require.NotZero(t, land["peace"])
+	require.Contains(t, signAndSend(t, key, answers{"do": "drill", "land": land["number"], "hoplites": 1}), "it takes")
+	require.Empty(t, signAndSend(t, key, answers{"do": "drill", "land": land["number"], "formation": 1}))
+	_, problem = visit(t, "/api/realm/begin", answers{"address": me, "start": start, "attack": land["number"].(float64) + 1})
+	require.Contains(t, problem, "somebody else")
 
 	// The next one begins at the own camp, with the animal.
 	first, problem := visit(t, "/api/realm/begin", answers{"address": me, "start": land["number"], "friend": animal["id"].(float64) + 1})
@@ -119,5 +125,8 @@ func TestTheBigWorld(t *testing.T) {
 	all = look()
 	require.Empty(t, all["animals"])
 	require.Equal(t, false, all["lands"].([]any)[0].(answers)["mine"])
+	require.EqualValues(t, 1, all["lands"].([]any)[0].(answers)["formation"], "the defence goes with the land")
+	_, problem = visit(t, "/api/realm/begin", answers{"address": me, "start": start, "attack": land["number"].(float64) + 1})
+	require.Contains(t, problem, "peace")
 	require.NotEmpty(t, signAndSend(t, key, answers{"do": "give_land", "land": land["number"], "to": other}))
 }

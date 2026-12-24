@@ -44,6 +44,7 @@ const (
 	Camp     = 11
 	Befriend = 12 // the next bytes are how many squares are added, and each of them: y * 16 + x
 	Home     = 13
+	Conquer  = 14 // a rival's camp (raid.go)
 )
 
 var ways = [9][2]int{{}, {0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}}
@@ -66,10 +67,13 @@ type awake struct {
 	freed   bool
 }
 
+// stays says whether an enemy guards a place, and does not go far from it.
+func (e *Enemy) stays() bool { return e.Kind == Guard || e.Kind == Hoplite }
+
 // guards says how many guards still stand on a land.
 func (l *awake) guards() (n int) {
 	for _, e := range l.enemies {
-		if e.Kind == Guard && e.Hearts > 0 {
+		if e.stays() && e.Hearts > 0 {
 			n++
 		}
 	}
@@ -105,8 +109,10 @@ type Start struct {
 	// Owns says whether a land is the player's own. No enemies live there. Nil is none.
 	Owns func(land int) bool
 	// What the buildings of an own camp give (build.go): wood and stone, how much later enemies notice, more hearts.
-	Bag     [2]int
-	Quiet   int
+	Bag   [2]int
+	Quiet int
+	// Raid is the rival's camp this trip attacks, and its defence. Nil is none.
+	Raid    *Raid
 	Blessed int
 }
 
@@ -122,6 +128,7 @@ type Trip struct {
 	Camps       []CampAt
 	Over        bool
 	Fell        bool
+	Conquered   bool
 	Beaten      int
 	// Farthest is how many lands the player was away from the start.
 	Farthest int
@@ -153,6 +160,14 @@ func Begin(s Start, spend func(uint64), remake func(x, y int) *Land) (*Trip, err
 	}
 	if remake == nil {
 		remake = s.MakeLand
+	}
+	if s.Raid != nil {
+		if err := s.Raid.valid(); err != nil {
+			return nil, err
+		}
+		if s.owns(int(s.Raid.Land)) {
+			return nil, errors.New("this land is your own")
+		}
 	}
 	t := &Trip{Start: s, X: s.X, Y: s.Y, Wood: s.Bag[0], Stone: s.Bag[1], lands: map[int]*awake{}, spend: spend, make: remake,
 		dice: chance(chanceOf(s.Seed, "trip "+s.Player).at(int(s.Number), 0))}
@@ -190,8 +205,12 @@ func (t *Trip) wake() {
 			l := &awake{Land: t.make(x/LandSide, y/LandSide)}
 			l.level = Level(t.Seed, l.X, l.Y)
 			home := t.owns(landAt(x, y))
+			attacked := t.Raid != nil && int(t.Raid.Land) == landAt(x, y)
+			if attacked { // its wild guards were beaten when it was freed
+				t.man(l)
+			}
 			for _, h := range l.Habitats {
-				if h.Kind == Animal || h.Drowned || home {
+				if h.Kind == Animal || h.Drowned || home || attacked {
 					continue
 				}
 				e := &Enemy{Kind: h.Kind, X: l.X*LandSide + h.X, Y: l.Y*LandSide + h.Y, Hearts: 2, way: 2 + 2*t.dice.next(4)}
@@ -387,6 +406,12 @@ func (t *Trip) Do(act byte, added [][2]int) error {
 		}
 		t.Finds = append(t.Finds, Find{l.Y*Lands + l.X, i, l.Habitats[i].Species})
 		t.say("friend")
+	case act == Conquer:
+		if err := t.Seize(); err != nil {
+			return err
+		}
+		t.Conquered = true
+		t.say("conquered")
 	case act == Home:
 		if !t.Safe() {
 			return errors.New("you can go home from a temple, from where you began, or from a camp you built")
@@ -427,9 +452,13 @@ func (t *Trip) strike() {
 	for _, l := range t.order {
 		for _, e := range l.enemies {
 			if e.Hearts > 0 && max(abs(e.X-t.X), abs(e.Y-t.Y)) <= reach {
-				e.Awake, e.Raised = true, 0
+				e.Awake = true
 				if e.Hearts--; e.Hearts > 0 {
 					t.say("hit")
+					if e.Kind == Hoplite { // behind its shield it holds its place, and its blow still falls
+						continue
+					}
+					e.Raised = 0
 					// It is pushed back a square.
 					if x, y := e.X+sign(e.X-t.X), e.Y+sign(e.Y-t.Y); t.ground(x, y, false) && t.enemyAt(x, y) == nil {
 						e.X, e.Y = x, y
@@ -438,7 +467,7 @@ func (t *Trip) strike() {
 				}
 				t.Beaten++
 				t.say("beaten")
-				if e.Kind == Guard && l.guards() == 0 {
+				if e.stays() && l.guards() == 0 {
 					t.say("unguarded")
 				}
 			}
@@ -493,7 +522,7 @@ func (t *Trip) pass() {
 	}
 	if t.Hearts <= 0 {
 		t.Over, t.Fell, t.Hearts = true, true, 0
-		t.Camps = nil
+		t.Camps, t.Conquered = nil, false
 		if t.has(raven) && len(t.Finds) > 0 {
 			t.Finds = t.Finds[:1]
 		} else {
@@ -502,7 +531,7 @@ func (t *Trip) pass() {
 		t.say("fell")
 	} else if t.Tick >= MaxTicks {
 		t.Over, t.Fell = true, true
-		t.Finds, t.Camps = nil, nil
+		t.Finds, t.Camps, t.Conquered = nil, nil, false
 		t.say("late")
 	}
 }
@@ -528,8 +557,11 @@ func (t *Trip) move(l *awake, e *Enemy) {
 		return
 	}
 	notice := 7
-	if e.Kind == Wanderer {
+	switch e.Kind {
+	case Wanderer:
 		notice = 9
+	case Hoplite:
+		notice = hopliteNotice
 	}
 	if t.has(rabbit) {
 		notice -= 3
@@ -537,7 +569,7 @@ func (t *Trip) move(l *awake, e *Enemy) {
 	notice = max(2, notice-t.Quiet)
 	if !e.Awake && far <= notice {
 		e.Awake = true
-		if l.level >= 1 {
+		if l.level >= 1 || e.Kind == Hoplite {
 			for _, other := range l.enemies {
 				if max(abs(other.X-e.X), abs(other.Y-e.Y)) <= 10 {
 					other.Awake = true
@@ -546,7 +578,7 @@ func (t *Trip) move(l *awake, e *Enemy) {
 		}
 	}
 	home := max(abs(e.X-e.homeX), abs(e.Y-e.homeY))
-	if e.Awake && (far > notice+8 || e.Kind == Guard && home > 18) {
+	if e.Awake && (far > notice+8 || e.stays() && home > 18) {
 		e.Awake = false
 	}
 	if e.Awake && far <= 1 {
@@ -555,7 +587,7 @@ func (t *Trip) move(l *awake, e *Enemy) {
 	}
 	// Slower than the player: two ticks of three, or three of four when quicker.
 	pace := 3
-	if l.level >= 2 {
+	if l.level >= 2 || e.Kind == Hoplite {
 		pace = 4
 	}
 	if t.Tick%pace == 0 {
@@ -564,7 +596,7 @@ func (t *Trip) move(l *awake, e *Enemy) {
 	switch {
 	case e.Awake:
 		t.shift(e, sign(dx), sign(dy))
-	case e.Kind == Guard && home > 0:
+	case e.stays() && home > 0:
 		t.shift(e, sign(e.homeX-e.X), sign(e.homeY-e.Y))
 	case e.Kind == Wanderer && t.Tick%2 == 0:
 		if !t.shift(e, ways[e.way][0], ways[e.way][1]) {

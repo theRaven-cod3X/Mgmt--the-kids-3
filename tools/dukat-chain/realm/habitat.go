@@ -23,6 +23,8 @@ const (
 	Animal Kind = iota
 	Guard
 	Wanderer
+	// Hoplite is no habitat. It defends an owned camp (raid.go).
+	Hoplite
 )
 
 // Habitat is one shape that lasts, and the square in its middle, counted within its land.
