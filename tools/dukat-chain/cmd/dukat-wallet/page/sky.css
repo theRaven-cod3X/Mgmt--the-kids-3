@@ -1,0 +1,15 @@
+/* The sky of shapes and the shelf of vases, on top of page.css. */
+.count{margin:18px auto 0;text-align:center;font-weight:800;color:var(--hue)}
+#skies{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:22px}
+.night{margin:0;background:#0E1430;color:#FBF6FF;clip-path:var(--steps);padding:18px 18px 22px}
+.night h2{font-size:1.7rem}.night .myth{margin-top:4px;color:#C9CDEB;line-height:1.4;min-height:2.8em}
+.night svg{display:block;width:100%;max-width:340px;margin:8px auto}
+.night ul{list-style:none;padding:0;display:grid;gap:6px}
+.night li{display:flex;justify-content:space-between;gap:12px;line-height:1.3;color:#C9CDEB}.night .lit{color:#fff;font-weight:800}
+.night .lit::before{content:"★";color:#FFC857;margin-right:-4px}.night li:not(.lit)::before{content:"☆";margin-right:-4px}
+.night li b{flex:1;font-weight:inherit}.night li span{text-align:right}
+.milk,.shelf{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.milk li{background:#0E1430;padding:10px}.milk canvas{display:block;width:72px;height:72px;image-rendering:pixelated}
+.shelf li{flex:1 1 200px;max-width:320px;display:grid;justify-items:center;align-content:start;gap:8px;background:var(--raise);clip-path:var(--steps);padding:18px 14px 20px;text-align:center}
+.shelf canvas{width:144px;height:192px;image-rendering:pixelated}.shelf p{line-height:1.4}.shelf .acts{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.actions{text-align:center;margin-top:34px}

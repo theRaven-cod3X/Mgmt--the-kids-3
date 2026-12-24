@@ -1,6 +1,8 @@
 // The page of the big world. dukat-wallet, next to the node, moves the enemies and writes the trip's log. The chain plays the
 // log again before it makes an NFT. This page draws, and says what the player wants to do.
 import { $, arrows, ask, begin, block, el, fromBase64, landed, NAMED, nice, number, page, press, replace, sends, tell, typing, WAYS, whyNot } from './keplr.js';
+import { art, portrait } from './art.js';
+import { keepVase, light } from './sky-book.js';
 
 const SIDE = 16384, LAND = 256, LANDS = SIDE / LAND;
 const ZOOMS = [32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384]; // squares across the shorter side of the map
@@ -32,58 +34,6 @@ const wide = () => view.zoom <= FARTHEST;
 const walking = () => trip && !trip.over;
 const landName = (n) => 'Land ' + (n % LANDS) + ' · ' + Math.floor(n / LANDS);
 const tide = () => later || (walking() ? trip.tide : seen?.tide || 0);
-
-// ---------- small pictures ----------
-
-const INK = { k: '#24130A', w: '#FFFFFF', g: '#3E9B5F', G: '#8FD07A', b: '#8A5A33', B: '#C98F55', y: '#FFC857', o: '#F2A33A', r: '#D9434A', R: '#7E1F2B', s: '#9AA3AD', S: '#5C6670', v: '#7B4FC9', V: '#B9C8F0', p: '#F0B7A4', t: '#1F8A96', u: '#2B2A3A' };
-const ART = {
-  player: ['..rrrr..', '.rykkyr.', '..kppk..', '..pppp..', '.wwwwww.', '.pwyywp.', '..wwww..', '..b..b..'],
-  satyr: ['.y....y.', '.bbbbbb.', '.bpkpkb.', '..pppp..', '.pppppp.', '.pppppp.', '..bbbb..', '..b..b..'],
-  centaur: ['.bbb....', '.pkp....', '.ppp....', '.rrr....', '.BBBBBBb', '.BBBBBB.', '.B.BB.B.', '.k.kk.k.'],
-  minotaur: ['w......w', 'ww.bb.ww', '.bbbbbb.', '.brbbrb.', '..bppb..', 'bbbkkbbb', '.bbbbbb.', '.bb..bb.'],
-  cyclops: ['..BBBB..', '.BBBBBB.', '.BwwwwB.', '.BwkkwB.', '.BBBBBB.', 'BBBrrBBB', 'B.bbbb.B', '..B..B..'],
-  harpy: ['...uu...', '..uppu..', 'v.pkkp.v', 'vv.pp.vv', 'VvvVVvvV', 'VVvVVvVV', '...VV...', '..y..y..'],
-  hoplite: ['..rrr...', '..yyy..y', '..ykk..y', '.rrpp..y', 'ryyyrppy', 'ryryr..y', 'ryyyr..y', '.rr.b..y'],
-  gate: ['...ww...', '..wwww..', '.wwyyww.', 'wwwwwwww', '.w.ww.w.', '.w.ww.w.', '.w.ww.w.', 'ssssssss'],
-  camp: ['....r...', '....rr..', '...ww...', '..wwww..', '.wwwwww.', '..w..w..', '..wyyw..', '.ssssss.'],
-  cypress: ['...g....', '..ggg...', '..gGg...', '.ggggg..', '.gGggg..', '.ggggg..', '...b....', '...b....'],
-  olive: ['..GGG...', '.GgGGG..', 'GGGGgGG.', 'GgGGGGg.', '.GGbGG..', '...b....', '..bb....', '........'],
-  ruin: ['........', '.www....', '..w.....', '..w..ww.', '..w...w.', '..w...w.', '.sss.sss', '........'],
-  stone: ['........', '........', '...ss...', '..ssSs..', '.sssSSs.', '.sSSSSS.', '........', '........'],
-  wave: ['........', '........', '.V......', 'V.V..V..', '...VV.V.', '........', '........', '........'],
-  reed: ['........', '.y...y..', '.g.y.g..', '.g.g.g..', '.ggg.g..', '..g.gg..', '..g.g...', '........'],
-  farm: ['........', 'y.y.y.y.', 'yyyyyyyy', '.g.g.g.g', 'y.y.y.y.', 'yyyyyyyy', '.g.g.g.g', '........'],
-  workshop: ['.....ss.', '.rrrrss.', 'rrrrrrr.', '.wwwwww.', '.wkkwyw.', '.wkkwyw.', '.wkkwww.', '........'],
-  wall: ['........', '........', 's.ss.ss.', 'ssssssss', 'sSssSssS', 'ssssssss', 'SssSssSs', '........'],
-  watchtower: ['..rrr...', '.rrrrr..', '..wkw...', '..www...', '..wsw...', '..www...', '..wsw...', '.sssss..'],
-  shrine: ['........', '...yy...', '..wwww..', '.wwwwww.', '..w..w..', '..w..w..', '.ssssss.', '........'],
-  asleep: ['........', '........', '...ss...', '..ssss..', '.ssSSss.', 'tttttttt', '.tttttt.', 'tttttttt'],
-  Tortoise: ['........', '..gggg..', '.gGgGgg.', 'ggGgGgGG', 'gGgGgGGk', '.BBBBBGG', '.B...B..', '........'],
-  Bee: ['..ss.ss.', '..sssss.', '...sss..', '.ykykyy.', 'kykykykk', '.ykykyy.', '..k.k...', '........'],
-  Hare: ['.w..w...', '.wp.wp..', '.ww.ww..', '.wwwww..', '.wkwkw..', '.wwpww..', '.wwwwwww', '.ww..ww.'],
-  Seal: ['........', '.ss.....', 'skss....', '.Ssss..S', '..sssssS', '.Sssss.S', 'SS..SS..', '........'],
-  Goat: ['s....s..', '.s..s...', '.wwww...', '.kwwk...', '.wwwwwww', '..wwwwww', '..w.w.ww', '..k.k.kk'],
-  Frog: ['........', '.G....G.', 'GkG..GkG', 'GGGGGGGG', 'GrrrrrrG', '.GGGGGG.', 'GG.GG.GG', '........'],
-  Ant: ['.k......', '..kk....', '.krrk...', '.rrrrkrr', '..rr.rrr', '.k.kk.rr', 'k..k.k..', '........'],
-  Owl: ['.b....b.', '.bbbbbb.', '.ykyyky.', '.yyooyy.', '.bBBBBb.', '.bBBBBb.', '..bbbb..', '..o..o..'],
-  Raven: ['........', '..uuu...', '.uuwku..', 'ooouuuu.', '..uuuuuu', '...uuuSu', '....o.o.', '........'],
-};
-const pictures = new Map();
-function art(name) {
-  if (!pictures.has(name)) {
-    const c = el('canvas', { width: 8, height: 8 }), ctx = c.getContext('2d');
-    ART[name].forEach((row, y) => [...row].forEach((ink, x) => { if (ink !== '.') { ctx.fillStyle = INK[ink]; ctx.fillRect(x, y, 1, 1); } }));
-    pictures.set(name, c);
-  }
-  return pictures.get(name);
-}
-function portrait(name, back) {
-  const c = el('canvas', { width: 10, height: 10 }), ctx = c.getContext('2d');
-  c.setAttribute('aria-hidden', 'true');
-  if (back) { ctx.fillStyle = back; ctx.fillRect(0, 0, 10, 10); }
-  ctx.drawImage(art(name), 1, 1);
-  return c;
-}
 
 // ---------- pieces of the map ----------
 
@@ -267,8 +217,14 @@ async function play(act, added) {
     if (now.said?.includes('strike')) struck = performance.now() + 120;
     const words = (now.said || []).map((s) => TELLS[s]).filter(Boolean);
     if (now.why) { say(now.why[0].toUpperCase() + now.why.slice(1) + '.'); if (act === ACT.gather) gathering = false; } else if (words.length) say([...new Set(words)].join(' '));
+    glance();
     status();
     again();
+    if (now.said?.includes('beaten')) { // whoever stood near and is gone
+      const far = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+      const gone = was.enemies.find((e) => far(e, now) <= 3 && !now.enemies.some((n) => n.kind === e.kind && far(n, e) <= 1));
+      if (gone) foes.push(foe(gone));
+    }
     if (now.over) ended();
     return now;
   } catch (e) {
@@ -448,6 +404,18 @@ map.addEventListener('pointerup', (e) => {
 });
 map.addEventListener('pointercancel', () => { drag = null; push = null; });
 
+const foes = []; // whom this trip has beaten, for its vase
+/** A shape of the Game of Life that the player comes close to lights its star. */
+function glance() {
+  if (!walking()) return;
+  const lx = Math.floor(trip.x / LAND), ly = Math.floor(trip.y / LAND);
+  for (const h of home(ly * LANDS + lx)?.habitats || []) {
+    if (Math.max(Math.abs(lx * LAND + h.x - trip.x), Math.abs(ly * LAND + h.y - trip.y)) > 6) continue;
+    const star = light(h.cells, seen.name);
+    if (star) say(star.name ? 'A new star in your sky: ' + star.name + '.' : 'A shape without a name. A new star joins the river of milk in your sky.');
+  }
+}
+
 /** Tells about a land that was touched on the map. */
 async function about(n) {
   try {
@@ -549,6 +517,7 @@ const worth = () => trip && trip.over && (trip.finds.length || trip.camps.length
 function ended() {
   say('');
   const t = trip;
+  if (t.beaten || t.finds.length || t.camps.length) keepVase([seen.chainId, planet, page.me.address, t.number].join(), { planet: seen.name, home: !t.fell, beaten: t.beaten, foes: foes.slice(0, 2), animals: t.finds.map((f) => seen.species[f.species].name), camps: t.camps.length, won: Boolean(t.conquered) });
   $('end-title').textContent = !t.fell ? 'You are home' : t.hearts > 0 ? 'Your time is over' : 'You fell';
   $('end-words').textContent = (t.fell ? 'What this trip found is lost' + (t.finds.length ? ', but your raven brought one animal home. ' : '. All that you had before is safe. ') : '') + 'You beat ' + plural(t.beaten, 'enemy', 'enemies') + '.';
   $('end-finds').replaceChildren(...t.finds.map((f) => el('li', {}, portrait(seen.species[f.species].name, CYAN), el('span', { textContent: seen.species[f.species].name + ' from ' + landName(f.land) }))),
@@ -580,6 +549,7 @@ $('begin').onsubmit = async (e) => {
   try {
     trip = await ask('realm/begin', { planet, address: page.me.address, start: Number($('start').value), friend: Number($('along').value), attack: $('attacks').hidden ? 0 : Number($('attack').value) });
     later = 0; $('when').value = '0';
+    foes.length = 0;
     paused = false; from = null;
     view = { x: trip.x, y: trip.y, zoom: 32 };
     say(seen.gates.some((g) => Math.floor(g.y / LAND) * LANDS + Math.floor(g.x / LAND) === Number($('start').value)) ? 'You leave the temple.' : 'You leave your camp.');
@@ -728,6 +698,7 @@ function show() {
       [seen.species[a.species].gift, plural(a.trips, 'trip', 'trips') + ' together, ' + plural(a.beaten, 'enemy', 'enemies') + ' beaten, ' + plural(a.farthest, 'land', 'lands') + ' from the start at most'],
       button('Give it away', () => give('the ' + seen.species[a.species].name.toLowerCase(), { do: 'give_animal', planet, animal: a.id })))) : nothing('No animal yet. Each lives in a cyan shape that stands still.')));
   }
+  glance();
   if (!$('guide').children.length) {
     $('guide').append(...seen.species.map((s) => el('li', {}, portrait(s.name, CYAN), el('span', { textContent: s.name + '. ' + s.gift + '. ' + s.myth + '.' }))));
   }

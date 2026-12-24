@@ -1,5 +1,5 @@
 class_name Art
-## The small pictures, eight by eight dots each. They are the same as on the page version (realm.js of dukat-wallet).
+## The small pictures, eight by eight dots each. They are the same as on the page version (art.js of dukat-wallet).
 
 const INK := {
 	"k": Color("#24130A"),
