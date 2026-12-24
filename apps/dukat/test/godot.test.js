@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const read = (path) => readFileSync(new URL('../godot/world/' + path, import.meta.url), 'utf8');
-const page = readFileSync(new URL('../../../tools/dukat-chain/cmd/dukat-wallet/page/realm.js', import.meta.url), 'utf8');
+const page = readFileSync(new URL('../../../tools/dukat-chain/cmd/dukat-wallet/page/art.js', import.meta.url), 'utf8');
 const scripts = readdirSync(new URL('../godot/world/parts', import.meta.url)).filter((f) => f.endsWith('.gd')).map((f) => read('parts/' + f)).join('\n');
 
 test('its pictures are those of the page version', () => {

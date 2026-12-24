@@ -78,3 +78,4 @@ figure{display:grid;gap:6px;max-width:160px}figure canvas{width:96px;height:96px
 #over,#launch{display:grid;gap:12px}#over{margin-top:22px}#over[hidden],#launch[hidden]{display:none}#launch{margin-bottom:34px}#launch input{background:var(--well)}
 #planks{letter-spacing:2px;color:#FFC857}
 .ocean .pad .go{background:var(--go)}.ocean .play .acts{grid-template-columns:1fr 1fr}.ocean .paused{inset:52px 0 auto}
+.sky-door{margin-top:22px}main:has(#stage.on) .sky-door{display:none}

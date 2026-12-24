@@ -124,6 +124,13 @@ Each has three sizes. Size 2 costs four times as much as size 1, and size 3 nine
 
 A wall keeps the camp awake, but the squares outside it are flooded all the same. No trip can begin there any more.
 
+### The sky and the vases
+
+Two things only the player's own browser remembers. They are not on the chain, are no NFTs and are worth nothing.
+
+- **The sky of shapes** (`sky.html`). Whoever walks within six squares of a shape of the Game of Life for the first time lights its star. Nineteen named shapes make four constellations: the Lyre, the Argo, the Chariot and the Star of Hermes. Everything rarer joins the river of milk, and there are hundreds of those. A star stays lit when the chain begins again.
+- **The painted vases.** Each trip on which the player met, beat or built something gets one, painted from what happened. It carries no address and no coin. The player can save its picture or break it. The browser keeps the last 60.
+
 ## Rivals and defence
 
 A player can walk to somebody else's camp, beat its hoplites, conquer it and go home. The owner prepares the defence before and need not be there.
