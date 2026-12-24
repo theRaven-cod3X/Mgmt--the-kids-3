@@ -36,27 +36,41 @@ body.family {
   font: 650 .56em/1 var(--display); letter-spacing: 0; color: #1E2344; background: var(--gold);
   border: 2px solid #111637; box-shadow: 0 3px #A86B1F; transform: rotate(-6deg);
 }
-.group-choice { display: flex; justify-content: center; align-items: center; gap: .75em; color: var(--faint); text-align: center; }
-.family-game #switch-group { font-size: .94em; color: var(--gold); border-color: #687FAE; padding: 4px 10px; }
-.family-game #switch-group[hidden] { display: none; }
 #family-play { width: min(100%, 990px); min-width: 0; }
 .family-table { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: clamp(18px, 4vw, 62px); }
-#family-board { width: 100%; aspect-ratio: 400/320; max-height: 48dvh; position: relative; }
-.orbits, .passing { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
-.passing { height: auto; width: 10%; z-index: 1; }
-.member { position: absolute; width: 37%; text-align: center; top: 50%; }
+#family-board { min-width: 0; }
+/* The seesaw: a beam on a stand. The parents sit at the ends, and the little one slides to the side with more hearts. */
+.swing { position: relative; height: clamp(150px, 34dvh, 300px); max-width: 520px; margin: auto; }
+.beam {
+  position: absolute; inset-inline: 2%; bottom: 23%; height: 14px; border-radius: 8px; background: var(--gold);
+  box-shadow: inset 0 -5px 0 #D98F35; transform: rotate(var(--tilt, 0deg));
+}
+.stand { position: absolute; left: 50%; bottom: 0; width: 22%; height: 23%; margin-left: -11%; background: #7E8FD6; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.member { position: absolute; bottom: 9px; width: min(24%, 17dvh); }
 .member.sun { left: 0; --seat-card: #FFDA67; }
 .member.moon { right: 0; --seat-card: #D5C6FF; }
-.member.little { left: 31.5%; top: .3%; --seat-card: #8CEFDA; }
-.member svg { display: block; width: min(65%, 14dvh); margin: auto; overflow: visible; filter: drop-shadow(0 5px 0 #11184599); }
-.member h2 { font: 550 clamp(1.2rem, 2.45vw, 1.59rem)/1.12 var(--display); margin-top: .13em; color: var(--seat-card); }
-.member p { white-space: nowrap; font-size: .9em; margin-top: .12em; color: var(--faint); font-variant-numeric: tabular-nums; }
-.member b { color: #FFFBEE; font-weight: 900; }
-.member p span { padding-inline: .12em; }
+.member.little { left: var(--slide, 50%); translate: -50%; width: min(20%, 14dvh); --seat-card: #8CEFDA; }
+.member > svg { display: block; width: 100%; overflow: visible; }
 .has-pet #star-child, #family-board:not(.has-pet) #pup { display: none; }
-.gift { position: absolute; width: 14%; top: 64%; left: 43%; filter: drop-shadow(0 3px 0 #17163591); }
-.balanced .gift { filter: drop-shadow(0 0 10px #FF9186AF); }
-.balanced .constellation { stroke: var(--gold); }
+.shapes { position: absolute; width: 0; height: 0; }
+.family-game .beam .bubble {
+  position: absolute; bottom: 82%; left: 62%; min-height: 40px; min-width: 44px; padding: .2em .35em; border: 0; border-radius: 1em 1em 1em .2em; clip-path: none;
+  background: #FFFBEE; color: #1E2344; font-size: clamp(1rem, 2.6dvh, 1.5rem); line-height: 1.15; white-space: nowrap;
+}
+.family-game .beam .moon .bubble { left: auto; right: 62%; border-radius: 1em 1em .2em; }
+.family-game .beam .bubble:disabled { opacity: .7; }
+.family-game .beam .bubble[hidden] { display: none; }
+.tags { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-width: 520px; margin: 8px auto 0; text-align: center; }
+.tag.sun { --seat-card: #FFDA67; }
+.tag.moon { --seat-card: #D5C6FF; }
+.tag.little { --seat-card: #8CEFDA; }
+.tag h2 { font: 550 clamp(1.1rem, 2.45vw, 1.5rem)/1.12 var(--display); color: var(--seat-card); }
+.tag p { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; min-height: 22px; margin-top: 3px; }
+.tag p svg { width: 20px; height: 20px; }
+#lean { margin-top: 6px; text-align: center; color: var(--faint); }
+.passing { position: absolute; top: 0; left: 0; width: 38px; pointer-events: none; z-index: 1; }
+.balanced .beam { box-shadow: inset 0 -5px 0 #D98F35, 0 0 22px #FFDF8F; }
+.balanced #lean { color: var(--gold); }
 .share-heart {
   min-width: 0; padding: clamp(16px, 2.8vh, 28px); border: 3px solid #10163F; border-radius: 30px;
   color: var(--ink); background: #FBF6EA; box-shadow: 0 6px 0 #0D1235;
@@ -71,6 +85,10 @@ body.family {
 .family-game button { background: transparent; border: 2px solid currentColor; padding: 6px 10px; }
 .family-game .choice button { color: #313761; font-size: .9em; line-height: 1.05; padding: 5px 2px; min-width: 0; border-color: #ADB1BD; background: #FFFEFA; }
 .family-game .choice [aria-pressed=true] { border-color: #1E2344; color: #191E42; background: var(--seat-card); box-shadow: 0 2px #1E2344; }
+.family-game .choice button:disabled { opacity: .42; }
+.family-game .choice.wish { grid-template-columns: 3em repeat(3, minmax(0, 1fr)); }
+.family-game .choice.wish button { flex-direction: column; gap: 3px; --seat-card: #FFB9C2; }
+.wish i, #wishes i { font-style: normal; font-size: 1.35em; line-height: 1; }
 .choice [data-seat="0"] { --seat-card: #FFDA67; }
 .choice [data-seat="1"] { --seat-card: #D5C6FF; }
 .choice [data-seat="2"] { --seat-card: #8CEFDA; }
@@ -78,85 +96,78 @@ body.family {
 .heart-actions svg { width: 20px; }
 #give-heart { flex: 1 1 auto; background: #23734D; color: white; border: 2px solid #125036; font: 550 1.3em/1.15 var(--display); min-height: 54px; box-shadow: 0 3px #0F4934; }
 #give-heart svg { width: 28px; }
+#next-round { flex: 1 1 auto; background: #23734D; color: white; border: 2px solid #125036; font: 550 1.3em/1.15 var(--display); min-height: 54px; box-shadow: 0 3px #0F4934; }
+.family-game .heart-actions [hidden] { display: none; }
 #undo-heart { padding-inline: 14px; }
-.gift-note { text-align: center; color: #494E70; font-size: .9em; }
-.share-heart .gift-note { margin-top: 16px; text-wrap: balance; }
-.family-log { display: grid; grid-template-columns: auto 1fr 1.6fr; gap: 12px; align-items: start; margin-top: 20px; }
-.family-log details { min-width: 0; border: 2px solid #56609F; background: #1C2558; border-radius: 16px; }
+.to-do { margin-top: 14px; }
+.to-do h3 { margin: 0; font-weight: 900; font-size: 1em; }
+#wishes { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; min-height: 48px; align-items: center; }
+#wishes li { display: flex; align-items: center; gap: 8px; line-height: 1.15; }
+#wishes li > span { flex: 1; min-width: 0; }
+#wishes small { display: flex; flex-wrap: wrap; gap: .35em; font-size: .85em; opacity: .8; }
+#wishes b { font-weight: inherit; }
+.family-game #wishes button { background: #FFDA67; color: #1E2344; border-color: #1E2344; }
+.family-game #wishes button:disabled { background: transparent; color: inherit; border-style: dashed; opacity: .8; font-size: .85em; max-width: 9em; }
+.gift-note { margin-top: 14px; text-align: center; color: var(--faint); font-size: .95em; text-wrap: balance; }
+.family-log { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; align-items: start; margin-top: 12px; }
+.family-game .family-log > button { color: var(--gold); border-color: #687FAE; padding: 4px 14px; }
+.family-log details { flex: 0 1 auto; max-width: 34em; border: 2px solid #56609F; background: #1C2558; border-radius: 16px; }
 .family-game summary { line-height: 1.3; padding: 11px 14px; }
 .family-game summary::marker, .family-log li::marker { color: var(--gold); }
 .family-log ol { padding-inline: 2em .85em; }
 #family-help ol { margin: 10px 0 .6em; }
 #family-help li + li { margin-top: .5em; }
 #family-help strong { color: var(--gold); }
-#family-help p { color: var(--faint); padding: 0 14px 14px; }
-#heart-count { display: inline-block; background: var(--gold); color: #10163F; border-radius: 20px; font-size: .91em; font-weight: 900; min-width: 1.8em; padding-inline: .45em; line-height: 1.62; text-align: center; }
-#last-gift { margin-left: .55em; color: var(--faint); }
-#heart-log[open] #last-gift, .vn-larger #last-gift { display: none; }
-#entries { margin: 10px 0; max-height: 10em; overflow-y: auto; line-height: 1.8; }
-#entries:empty::after { content: 'No hearts yet.'; color: var(--faint); }
-.family-game #clear-round { color: #FFD5DC; border-color: #9B536E; margin: 4px 14px 14px; }
+#family-help p { color: var(--faint); padding: 4px 14px 0; }
 .family-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
 .family-footer a { color: var(--gold); text-decoration: none; }
 .family-footer a { flex: none; }
-#forget { text-align: end; font-size: .92em; color: var(--faint); text-wrap: balance; }
 @media (hover: hover) {
   .family-game :is(button:enabled,a,summary):hover { text-decoration: underline; text-underline-offset: .2em; }
   .family-game .choice button:hover { border-color: var(--ink); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .family:not(.vn-larger) .balanced .gift { animation: family-beat .7s ease-out; }
+  .beam { transition: transform .7s cubic-bezier(.3, 1.6, .5, 1); }
+  .member.little { transition: left .7s ease-in-out; }
+  .family:not(.vn-larger) .balanced .tag svg { animation: family-beat .7s ease-out; }
   .family:not(.vn-larger) .family-game button:enabled:active { transform: translateY(2px); }
 }
 @keyframes family-beat { 35% { transform: scale(1.28); } 70% { transform: scale(.94); } }
 @media (max-width: 900px), (max-height: 680px) {
   .family-game { gap: 8px; padding: 10px max(12px, env(safe-area-inset-left), env(safe-area-inset-right)); }
   .family-title h1 { font-size: clamp(1.65rem, 7.8vw, 2.45rem); }
-  .group-choice { font-size: .92em; }
   .family-table { gap: 10px; }
-  .member h2 { font-size: 1.12rem; }
-  .member p { font-size: .84rem; }
   .prompt { gap: 10px; }
   .prompt svg { width: 43px; }
   .prompt h2 { font-size: 1.42rem; }
   .prompt p { font-size: .91em; }
   .share-heart { padding: 12px 14px; border-radius: 23px; }
-  .choice { margin-top: 8px; gap: 5px; grid-template-columns: 2.55em 1.15fr 1.15fr .8fr; font-size: .92em; }
+  .choice { margin-top: 8px; gap: 5px; grid-template-columns: minmax(2.55em, max-content) 1.15fr 1.15fr .8fr; font-size: .92em; }
+  .choice strong { font-size: .88em; }
+  .family-game .choice.wish { grid-template-columns: minmax(2.55em, max-content) repeat(3, minmax(0, 1fr)); }
   .heart-actions { margin-top: 12px; }
-  #give-heart { font-size: 1.15em; min-height: 48px; }
+  #give-heart, #next-round { font-size: 1.15em; min-height: 48px; }
   #undo-heart { padding-inline: 9px; font-size: .92em; }
-  .share-heart .gift-note { font-size: .83em; margin-top: 10px; }
   .family-footer { font-size: .94em; }
-  #forget { font-size: .87em; }
-}
-@media (min-width: 901px) {
-  .family-log:has(#family-help[open]) { grid-template-columns: auto 1.6fr 1fr; }
-  #family-help[open] + #heart-log #last-gift { display: none; }
-}
-@media (max-width: 900px) {
-  .family-log { margin-top: 12px; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .group-choice { grid-column: 1/-1; }
-  #last-gift { display: none; }
 }
 @media (max-width: 739px) and (min-height: 481px), (max-width: 649px) {
   .family-game { align-content: start; }
   #family-play { max-width: 500px; }
   .family-table { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  /* The names and scores sit below each drawing. With large text, the board grows so they stay above the card. */
-  #family-board { margin: auto; max-width: 360px; height: clamp(174px, 24dvh, 270px); max-height: none;
-    min-height: calc(2 * clamp(42px, calc(12dvh - 45px), 84px) + 5.6em); }
-  .member p { white-space: normal; }
-  .member svg { width: clamp(42px, calc(12dvh - 45px), 84px); }
-  .gift { width: 11%; left: 44.5%; }
+  body.rv.rv .family-title h1 { font-size: min(1.55rem, 6.6vw); }
+  .swing { height: clamp(104px, 18dvh, 200px); }
+  .member { width: min(22%, 13dvh); }
+  .member.little { width: min(18%, 11dvh); }
+  .tags { margin-top: 2px; }
+  .tag h2 { font-size: 1rem; }
+  /* The picture says it here; screen readers still hear it. */
+  #lean { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .prompt p { min-height: 2.5em; }
   .family-game summary { padding-inline: 8px; font-size: .94em; }
-  .family-log:has([open]) { grid-template-columns: 1fr; }
-  .family-footer { margin-top: 2px; }
 }
 @media (max-width: 365px) {
-  .group-choice { font-size: .85em; gap: 6px; }
-  .family-game #switch-group { padding-inline: 5px; }
-  .member p span { padding-inline: 0; }
   .family-game .choice button { font-size: .85em; }
+  .family-game .choice.wish button { font-size: .76em; overflow-wrap: anywhere; }
   .heart-actions { gap: 6px; }
   #undo-heart { padding: 5px 8px; }
 }
@@ -173,32 +184,19 @@ body.family {
 }
 @media (min-width: 650px) and (max-height: 480px) {
   .family-table { align-items: start; }
-  #family-board { margin-top: 12px; height: 210px; max-height: none; }
+  .swing { height: 130px; }
+}
 }
 .family.vn-larger .family-game { font-size: 1.25rem; }
 .vn-larger .family-game :is(button,a,summary) { min-height: 52px; }
-.vn-larger .member p { font-size: 1rem; }
 @media (forced-colors: active) {
   .family-game .choice [aria-pressed=true] { border: 3px double Highlight; text-decoration: underline; }
 }
 
-/* Keep both choices in reach on a small phone. */
-#new-circle {
-  width: min(390px, calc(100vw - 28px)); max-height: calc(100dvh - 28px);
-  padding: clamp(16px,5vw,25px); background: #fff8eb; color: var(--ink);
-  border: 3px solid var(--ink); border-radius: 24px; box-shadow: 0 5px 0 #070C29;
-}
-#new-circle::backdrop { background: #050A2Bc9; }
-#new-circle h2 { font: 600 1.65em/1.1 var(--display); }
-#new-circle p { margin-block: .8em 1.15em; }
-#new-circle div { display: flex; flex-wrap: wrap; gap: .75rem; }
-#new-circle button { flex: 1 1 7em; border: 2px solid var(--ink); padding: 8px; background: white; }
-#new-circle #keep-round { background: #196b46; color: white; }
-#new-circle #fresh-round { color: #7a1f3d; }
-#new-circle button:focus-visible { outline-color: #1F31A8; }
-@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
-  .family:not(.vn-larger) #new-circle[open] { animation: fresh-circle .17s ease-out; }
-  @keyframes fresh-circle { from { opacity: .7; transform: translateY(6px); } }
+/* Beside a tall card the seesaw stays in view. */
+@media (min-width: 740px), (min-width: 650px) and (max-height: 480px) {
+  #family-board { position: sticky; top: calc(var(--vn-top) + 8px); }
+  .family-table { align-items: start; }
 }
 
 /* The Raven look: this page's paper card keeps its own dark ink. */
@@ -206,25 +204,15 @@ body.rv.rv .family-game { background: none; min-height: calc(100dvh - var(--vn-t
 body.rv.rv .share-heart { --ink: var(--rv-paper); border: 1px solid var(--rv-line); color: var(--rv-paper); background: var(--rv-card); box-shadow: inset 0 1px var(--rv-rim), 0 24px 50px var(--rv-far); }
 body.rv.rv .family-game .choice button { border: 1px solid var(--rv-line); background: var(--rv-well); color: var(--rv-paper); }
 body.rv.rv .family-game .choice [aria-pressed=true] { border-color: var(--seat-card); background: var(--seat-card); color: var(--rv-ink); box-shadow: none; }
-body.rv.rv .gift-note { color: var(--rv-muted); }
-body.rv.rv .family-game #give-heart { background: var(--rv-go); border: 0; color: var(--rv-ink); box-shadow: 0 4px 0 var(--rv-go-edge); }
-body.vn-cream.rv .member h2 { color: var(--rv-paper); }
+body.rv.rv .family-game :is(#give-heart, #next-round) { background: var(--rv-go); border: 0; color: var(--rv-ink); box-shadow: 0 4px 0 var(--rv-go-edge); }
+body.rv.rv .gift-note { color: var(--rv-paper); }
+body.vn-cream.rv .tag h2 { color: var(--rv-paper); }
 
 /* ---------- Balanced Family (Pip's lands, shell.css) ---------- */
 body.rv.rv[data-page="family"] .share-heart { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); }
 body.rv.rv[data-page="family"] :is(button, details, summary) { border-radius: 0; clip-path: var(--pl-steps); border: 0; }
+body.rv.rv[data-page="family"] .beam .bubble { border-radius: 1em; clip-path: none; }
 body.rv.rv[data-page="family"] details { background: var(--pl-raise); }
-/* Long names for a guardian break inside the button instead of losing both ends. */
-.family-game .choice button:lang(de) { overflow-wrap: anywhere; }
-/* On a phone the names stay on one line, so the hearts given and received are never behind the card. */
-@media (max-width: 649px) {
-  body.rv.rv[data-page="family"] .member h2 { font-size: min(1.12rem, 5.6vw); }
-  body.rv.rv[data-page="family"] .member h2:lang(de) { font: 800 .8rem/1.15 Nunito, sans-serif; overflow-wrap: anywhere; }
-  body.rv.rv[data-page="family"] .member h2:is(:lang(el), :lang(tl), :lang(vi)) { font-size: .92rem; line-height: 1; }
-  #family-board { min-height: calc(2 * clamp(42px, calc(12dvh - 45px), 84px) + 7.6em); }
-}
-@media (max-width: 365px) { .family-game .choice button:lang(ru) { font-size: .76em; } }
-
 /* "From" and "To" are long words in some languages: Finnish has Keneltä and Kenelle. */
 .choice strong { min-width: 0; }
 .choice strong:lang(fi) { font-size: .72em; }

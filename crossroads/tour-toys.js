@@ -205,7 +205,7 @@ const FACES = [
   `<svg viewBox="536 180 136 128" aria-hidden="true">${sitter(false)}</svg>`,
   `<svg viewBox="-64 -50 136 128" aria-hidden="true"><g transform="translate(0 16)">${puppyHead}</g></svg>`,
 ];
-/** The same rule as the full game (family-round.js). @type {Toy} */
+/** The simple circle of hearts (family-round.js). The full page adds wishes and the seesaw (family-balance.js). @type {Toy} */
 function family(box, { say, still }) {
   const spots = [[24, 74], [76, 74], [50, 25]];
   let round = newRound('pet'), giver = -1;
