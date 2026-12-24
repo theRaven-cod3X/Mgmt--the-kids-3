@@ -731,7 +731,7 @@ $('begin').onsubmit = async (e) => {
   const wrong = $('begin').querySelector('.wrong');
   wrong.hidden = true;
   try {
-    trip = await ask('realm/begin', { planet, address: walker(), start: Number($('start').value), friend: Number($('along').value), attack: $('attacks').hidden ? 0 : Number($('attack').value) });
+    trip = await ask('realm/begin', { guest: !page.me, planet, address: walker(), start: Number($('start').value), friend: Number($('along').value), attack: $('attacks').hidden ? 0 : Number($('attack').value) });
     later = 0; $('when').value = '0';
     did = nothingYet();
     keepDeeds(tripKey(), did);

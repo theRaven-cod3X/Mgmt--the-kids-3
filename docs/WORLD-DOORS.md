@@ -39,7 +39,7 @@ Answers are JSON. An error has status 400 and `{"error": "why, in plain words"}`
 | `GET /api/realm?address=` | The world, everyone's lands, and with an address the player's own things and the trip under way. Ask it first, and again every five seconds |
 | `GET /api/realm/map?x=&y=&step=&tide=` | 256 × 256 points in rows, each `step` squares apart: `tiles` and `heights`. `step` is 1, 2, 4 up to 64. `x` and `y` are multiples of `256 * step` |
 | `GET /api/realm/land?number=&tide=` | `habitats`, `ownable`, `daily` harvest, `level` from 0 to 3 |
-| `POST /api/realm/begin` `{address, start, friend, attack}` | Begins a trip and forgets the last one. `start` is the number of a temple's land or of an own land. `friend` is an own animal's ID **plus one**, or 0. `attack` is the number of a rival's land **plus one**, or 0 for a peaceful trip |
+| `POST /api/realm/begin` `{address, start, friend, attack, guest}` | Begins a trip and forgets the last one. `start` is the number of a temple's land or of an own land. `friend` is an own animal's ID **plus one**, or 0. `attack` is the number of a rival's land **plus one**, or 0 for a peaceful trip. `guest` is true when the address came from `/api/realm/guest`: then nothing is written down |
 | `GET /api/realm/guest` | An `address` without a key, for a walk without a wallet. It works in all the questions about trips, and nobody can hand such a trip in |
 | `POST /api/realm/do` `{address, act, times, added}` | The trip after 1 to 10 ticks of one act |
 | `GET /api/realm/puzzle?address=` | The puzzle of the animal that is close enough |
@@ -90,7 +90,7 @@ Time passes only when a client asks. `realm.html` sends one act every 150 millis
 
 An act that is not possible gives status 200, the unchanged trip, and `why`. `said` holds what happened, one word each. The trip has `x`, `y`, `hearts` of `most`, `wood`, `stone`, `tick` of `maxTicks`, `enemies` (with `raised`, the ticks until the blow falls, or 0, `reach`, how many squares away it still hits, and `beast`, a monster's place among the `beasts`), `slain` (the monsters beaten on this trip), `finds`, `camps`, `near` (an animal in reach, `taken` if somebody has it), `guards` left on this land, `camp` (why no camp can be built here, or empty), `raid` (the attacked `land`, its camp's `x` and `y`, and its defence, or null), `seize` (why it cannot be conquered now, or empty), `conquered`, `safe` (one can go home from here), `new` (NFTs it would make), `over` and `fell`.
 
-A trip lives in the memory of `dukat-wallet` until it is handed in or another one begins. After a reload it is in `trip` again.
+`dukat-wallet` keeps a trip until it is handed in or another one begins, also when the program stops and starts again. After a reload it is in `trip` again. A guest's trip lives in memory only.
 
 ### A voyage
 
