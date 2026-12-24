@@ -1882,7 +1882,7 @@ export const words = {
  "You won the round": "Du gewinnst die Runde",
  "Pip won the round": "Pip gewinnt die Runde",
  "Then the board becomes twice as wide, up to the Planet. If life survived, your world stays in the middle. If not, the next board starts empty.": "Dann wird das Brett doppelt so breit, bis zum Planeten. Hat das Leben überlebt, bleibt deine Welt in der Mitte. Wenn nicht, beginnt das nächste Brett leer.",
- "Acorn": "Eichel",
+ "Acorn": "Löwe",
  "Beacon": "Leuchtfeuer",
  "Big spaceship": "Großes Raumschiff",
  "Glider gun": "Gleiterkanone",

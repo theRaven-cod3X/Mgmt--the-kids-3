@@ -1882,7 +1882,7 @@ export const words = {
  "You won the round": "Kolo vyhrávaš ty",
  "Pip won the round": "Kolo vyhral Pip",
  "Then the board becomes twice as wide, up to the Planet. If life survived, your world stays in the middle. If not, the next board starts empty.": "Potom sa doska zväčší na dvojnásobnú šírku, až po Planétu. Ak život prežil, tvoj svet zostane uprostred. Ak nie, ďalšia doska začína prázdna.",
- "Acorn": "Žaluď",
+ "Acorn": "Lev",
  "Beacon": "Maják",
  "Big spaceship": "Veľká loď",
  "Glider gun": "Delo na klzáky",
