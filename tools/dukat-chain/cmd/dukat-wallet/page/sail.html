@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The harbour on the practice chain</title>
+<link rel="icon" type="image/png" href="coin.png">
+<link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="realm.css">
+<script type="module" src="sail.js"></script>
+</head>
+<body>
+<header class="top"><span class="brand"><img src="wolf.svg" alt="" width="36" height="36">Pip’s DAO</span>
+  <span class="beat" id="beat"><i></i><span id="block">Looking for the chain</span></span></header>
+<nav class="rooms" aria-label="Pages"><a href="/">Wallet</a><a href="senate.html">Senate</a><a href="game.html">Game</a><a href="realm.html" aria-current="true">World</a></nav>
+<main>
+  <h1>The harbour</h1>
+  <p class="lead">One endless ocean lies between the planets, and its storms are alive. Steer your ship through them to walk on another planet.</p>
+  <p class="wrong stamp" id="trouble" role="alert" hidden></p>
+
+  <section id="stage" class="on ocean" aria-label="The ocean" hidden>
+    <div class="view"><canvas id="map" class="walks" tabindex="0" role="application" aria-describedby="keys"></canvas>
+      <div class="hud"><span id="planks" role="img"></span><span id="far"></span><span id="wind" aria-hidden="true"></span><span id="left"></span></div>
+      <p class="paused" id="paused" hidden>Paused</p>
+    </div>
+    <p class="under" id="under"></p>
+    <p class="news" id="news" role="status"></p>
+    <div class="play">
+      <div class="pad" role="group" aria-label="Steer"></div>
+      <div class="acts">
+        <button type="button" id="pause"><b>Pause</b><small>P</small></button>
+        <button type="button" id="turn"><b>Turn back</b></button>
+      </div>
+    </div>
+    <p class="quiet small" id="keys">Arrow keys or W A S D steer, and P pauses. You can also hold the sea in the direction you want to go. The green arrows are the ways the wind helps you.</p>
+  </section>
+
+  <div id="closed" class="start">
+    <p class="quiet">Connect your wallet to see your ships.</p>
+    <button class="go" id="connect">Connect Keplr</button>
+    <p class="quiet" id="missing" hidden>This browser has no Keplr yet. <a href="https://www.keplr.app/get" target="_blank" rel="noopener noreferrer">Get it from keplr.app</a>, make a wallet there, then reload this page.</p>
+  </div>
+
+  <form id="begin" class="block" hidden>
+    <h2>Set sail</h2>
+    <label>With<select name="ship" id="ship"></select></label>
+    <label>To<select name="to" id="to"></select></label>
+    <p class="quiet" id="way"></p>
+    <p class="wrong" role="alert" hidden></p>
+    <div class="acts"><button class="go">Set sail</button></div>
+    <p class="quiet small">Sailing is free, and a broken ship drifts home whole. Only handing in a voyage costs the network’s fee.</p>
+  </form>
+
+  <section id="own" hidden>
+    <ul class="list" id="waits"></ul>
+    <h2>Your ships</h2>
+    <ul class="list" id="ships"></ul>
+  </section>
+
+  <section id="how">
+    <h2>How the ocean works</h2>
+    <ul class="list how">
+      <li class="block"><details><summary>Why sail</summary>
+        <p>Everyone can walk on Deucalion’s world. On any other planet you walk once a ship of yours has reached it. From then on you begin your trips there like at home. Whoever opened a planet, or owns a land there, needs no ship.</p></details></li>
+      <li class="block"><details><summary>A ship</summary>
+        <p id="price"></p>
+        <p>Your ship is an NFT. It remembers its voyages, how often a storm hit it, and its longest way. You can give it away.</p></details></li>
+      <li class="block"><details><summary>The living storms</summary>
+        <p>Bright squares are storms. About twice a second they follow Conway’s Game of Life: a square stays stormy with two or three stormy neighbours, and a new one starts with exactly three. The pale squares show where a storm begins next.</p>
+        <p>A storm that hits you breaks a plank. For a moment after that you are safe, so sail on. When all planks are broken, the voyage is over, and you can try again.</p></details></li>
+      <li class="block"><details><summary>The wind</summary>
+        <p>With the wind you sail fastest. Across it takes twice as long, and against it three times. It turns a little now and then.</p></details></li>
+      <li class="block"><details><summary>When you arrive</summary>
+        <p>Hand in the voyage. The chain sails it again, move by move, and then your ship lies at the other planet.</p></details></li>
+    </ul>
+  </section>
+  <p class="stamp">These are test coins and test NFTs. They are worth nothing, and nobody can buy or sell them.</p>
+</main>
+<footer><p>Your crypto wallet, your funds, your fun.</p><p>For adults. The practice chain can be started again at any time, and its coins, lands, animals and ships are then gone.</p></footer>
+
+<dialog id="end" aria-labelledby="end-title"><form method="dialog">
+  <h2 id="end-title" tabindex="-1"></h2>
+  <p id="end-words"></p>
+  <p class="wrong" role="alert" hidden></p>
+  <div class="acts" id="end-acts"><button type="button" class="cancel" data-close>Later</button><button class="go">Open Keplr</button></div>
+</form></dialog>
+
+<dialog id="give" aria-labelledby="give-title"><form method="dialog">
+  <h2 id="give-title"></h2>
+  <p class="quiet">It then belongs to them, and only they can give it back.</p>
+  <label>To<small>An address that starts with dukat1 or cosmos1</small><input name="to" required autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+  <p class="wrong" role="alert" hidden></p>
+  <div class="acts"><button type="button" class="cancel" data-close>Cancel</button><button class="go">Open Keplr</button></div>
+</form></dialog>
+
+<dialog id="told" aria-labelledby="told-title"><div class="sheet">
+  <div class="told" id="told-box"><img src="coin.png" alt=""><h2 id="told-title" tabindex="-1"></h2><p class="quiet" id="told-words"></p></div>
+  <div class="acts one"><button id="told-close" class="go">Done</button></div>
+</div></dialog>
+</body>
+</html>

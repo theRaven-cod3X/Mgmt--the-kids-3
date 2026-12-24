@@ -42,6 +42,7 @@ var (
 	askPrefix    = []byte{0x07} // by the game's ID
 	openedPrefix = []byte{0x08} // the planet a game has opened, by the game's ID
 	keptPrefix   = []byte{0x09} // the finished board of an ask, by the game's ID
+	shipPrefix   = []byte{0x0a} // by number, from 1
 )
 
 func numbered(prefix []byte, n uint32) []byte {
@@ -246,6 +247,9 @@ func (k *site) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Msg
 	player, err := k.player(ctx, who)
 	if err != nil {
 		return nil, err
+	}
+	if !player.Reached(k.Id) {
+		return nil, sdkerrors.ErrUnauthorized.Wrap("this planet lies across the ocean. Sail there first")
 	}
 	grown, err := k.grown(ctx)
 	if err != nil {

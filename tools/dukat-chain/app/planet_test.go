@@ -53,7 +53,7 @@ func TestAFinishedGameOpensItsPlanet(t *testing.T) {
 
 	// The owner sets a fee aside, and can take it back.
 	require.NotZero(t, w.send(solver, &realm.MsgAskPlanet{Owner: account(solver).String(), World: game.ID, Name: "Mine"}).Code)
-	require.Contains(t, w.send(owner, &realm.MsgAskPlanet{Owner: me, World: game.ID, Name: "<i>"}).Log, "a planet's name")
+	require.Contains(t, w.send(owner, &realm.MsgAskPlanet{Owner: me, World: game.ID, Name: "<i>"}).Log, "a name has")
 	had := w.balance(account(owner))
 	w.must(owner, ask)
 	require.Equal(t, int64(1_010_000+sendFee), had-w.balance(account(owner)), "one dukát, and a hundredth for the first land's NFT")
@@ -98,32 +98,16 @@ func TestAFinishedGameOpensItsPlanet(t *testing.T) {
 	require.Equal(t, []any{p.First, me}, []any{lands.Lands[0].Number, lands.Lands[0].Owner})
 	require.Empty(t, w.lands(), "the first planet is another one")
 
-	// Everybody plays there. The founder gets a quarter of what new NFTs cost.
+	// It has a sea of its own, and the finished board.
 	var here realm.QueryRealmResponse
 	w.ask("Realm", &realm.QueryRealmRequest{Planet: 1}, &here)
 	require.Equal(t, w.world(game.ID).Board, here.Board)
 	require.Zero(t, here.Tide, "a new planet has a sea of its own age")
 	grown := &realm.Grown{Land: int(p.First), Board: here.Board}
-	gate := realm.Gates(p.Seed)[2]
 	world := realm.World{Seed: p.Seed, Grown: grown}
-	trip, err := pilot.Trip(realm.Start{World: world, Player: account(player).String(), Number: 1, X: gate.X, Y: gate.Y, Friend: -1, Room: realm.LandsEach})
-	require.NoError(t, err)
-	before, saved := w.balance(account(owner)), purse()
-	msg := &realm.MsgTrip{Player: account(player).String(), Number: 1, Start: landOf(gate.X, gate.Y), Log: trip.Log}
-	require.NotZero(t, w.send(player, msg).Code, "on the first planet this trip never happened")
-	msg.Planet = 1
-	w.must(player, msg)
-	require.Equal(t, int64(5_000), w.balance(account(owner))-before)
-	require.Equal(t, int64(5_000), purse()-saved)
-	lands.Lands = nil
-	w.ask("Lands", &realm.QueryLandsRequest{Planet: 1}, &lands)
-	require.Len(t, lands.Lands, 2)
 
 	// The founder walks on the own board, and finds there what grew in the game.
 	first := lands.Lands[0]
-	if first.Number != p.First {
-		first = lands.Lands[1]
-	}
 	l := world.MakeLand(int(first.Number)%realm.Lands, int(first.Number)/realm.Lands)
 	t.Logf("the first land has %d habitats", len(l.Habitats))
 	home := realm.Start{World: world, Player: me, Number: 1, X: int(first.X), Y: int(first.Y), Friend: -1, Room: 3, Owns: func(n int) bool { return n == int(first.Number) }}
@@ -133,7 +117,7 @@ func TestAFinishedGameOpensItsPlanet(t *testing.T) {
 	require.NoError(t, walk.Go(func(x, y int) bool { return x == home.X && y == home.Y }))
 	require.NoError(t, walk.Act(realm.Home))
 	w.must(owner, &realm.MsgTrip{Player: me, Planet: 1, Number: 1, Start: first.Number, Log: walk.Log})
-	w.block(8*24*time.Hour, nil)
+	w.block(14*24*time.Hour, nil)
 	w.must(owner, &realm.MsgCollect{Owner: me, Planet: 1, Numbers: []uint32{first.Number}})
 	var who realm.QueryPlayerResponse
 	w.ask("Player", &realm.QueryPlayerRequest{Planet: 1, Address: me}, &who)
@@ -141,4 +125,48 @@ func TestAFinishedGameOpensItsPlanet(t *testing.T) {
 	who = realm.QueryPlayerResponse{}
 	w.ask("Player", &realm.QueryPlayerRequest{Address: me}, &who)
 	require.Equal(t, realm.Player{}, who.Player)
+
+	gate := realm.Gates(p.Seed)[2]
+	w.ask("Realm", &realm.QueryRealmRequest{Planet: 1}, &here)
+	world.Tide = int(here.Tide)
+	trip, err := pilot.Trip(realm.Start{World: world, Player: account(player).String(), Number: 1, X: gate.X, Y: gate.Y, Friend: -1, Room: realm.LandsEach})
+	require.NoError(t, err)
+	var before, saved int64
+	msg := &realm.MsgTrip{Player: account(player).String(), Number: 1, Start: landOf(gate.X, gate.Y), Log: trip.Log, Tide: here.Tide}
+	require.NotZero(t, w.send(player, msg).Code, "on the first planet this trip never happened")
+	msg.Planet = 1
+	require.Contains(t, w.send(player, msg).Log, "Sail there first")
+
+	// Others come over the ocean. The founder builds a ship from the harvest, and gives it away.
+	friend := account(player).String()
+	launch := &realm.MsgLaunch{Owner: me, Planet: 1, Name: "Argo"}
+	require.Contains(t, w.send(player, &realm.MsgLaunch{Owner: friend, Name: "Argo"}).Log, "200 wood")
+	w.must(owner, launch)
+	require.Contains(t, w.send(player, &realm.MsgGiveShip{Owner: friend, Id: 1, To: friend}).Log, "not your ship")
+	w.must(owner, &realm.MsgGiveShip{Owner: me, Id: 1, To: friend})
+	sail := func(from, to string, number uint64, target uint32) *realm.MsgSail {
+		_, log, err := pilot.Cross(realm.Passage{From: from, To: to, Length: realm.SeaLong(0, 1), Player: friend, Ship: 1, Number: number})
+		require.NoError(t, err)
+		return &realm.MsgSail{Player: friend, Ship: 1, Number: number, To: target, Log: log}
+	}
+	there := sail(p.Seed, "Pip", 1, 0)
+	require.Contains(t, w.send(player, &realm.MsgSail{Player: friend, Ship: 1, Number: 1, To: 1, Log: there.Log}).Log, "lies there already")
+	require.Contains(t, w.send(player, &realm.MsgSail{Player: friend, Ship: 1, Number: 2, Log: there.Log}).Log, "next voyage is number 1")
+	require.Contains(t, w.send(player, &realm.MsgSail{Player: friend, Ship: 1, Number: 1, Log: there.Log[:9]}).Log, "other coast")
+	w.must(player, there)
+	require.NotZero(t, w.send(player, there).Code, "each voyage counts once")
+	w.must(player, sail("Pip", p.Seed, 2, 1))
+	var ships realm.QueryShipsResponse
+	w.ask("Ships", &realm.QueryShipsRequest{}, &ships)
+	require.Len(t, ships.Ships, 1)
+	require.Equal(t, []any{"Argo", friend, me, uint32(1), uint64(2), uint32(256)}, []any{ships.Ships[0].Name, ships.Ships[0].Owner, ships.Ships[0].BuiltBy, ships.Ships[0].Planet, ships.Ships[0].Voyages, ships.Ships[0].Longest})
+
+	// Everybody who came plays there. The founder gets a quarter of what new NFTs cost.
+	before, saved = w.balance(account(owner)), purse()
+	w.must(player, msg)
+	require.Equal(t, int64(5_000), w.balance(account(owner))-before)
+	require.Equal(t, int64(5_000), purse()-saved)
+	lands.Lands = nil
+	w.ask("Lands", &realm.QueryLandsRequest{Planet: 1}, &lands)
+	require.Len(t, lands.Lands, 2)
 }

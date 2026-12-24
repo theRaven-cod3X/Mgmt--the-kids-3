@@ -33,7 +33,8 @@ type walk struct {
 
 type walks struct {
 	mutex   sync.Mutex
-	all     map[string]*walk  // by address
+	all     map[string]*walk // by address
+	sails   map[string]*crossing
 	planets map[uint32]planet // those the page has asked about, by number
 }
 
@@ -79,7 +80,7 @@ func realmMessage(from sdk.AccAddress, in intent) (sdk.Msg, bool, error) {
 		}
 		return &realm.MsgGiveAnimal{Planet: in.Planet, Owner: from.String(), Id: in.Animal, To: to.String()}, true, nil
 	}
-	return nil, false, nil
+	return shipMessage(from, in)
 }
 
 // landName is the name the page shows: the land's column and its row.
@@ -170,6 +171,8 @@ type realmView struct {
 	MostHoplites int         `json:"mostHoplites"`
 	Watch        int         `json:"watch"` // the hoplites every camp has
 	Trips        uint64      `json:"trips"`
+	Reached      bool        `json:"reached"` // the player may walk here. Otherwise a ship has to come first
+	ShipCost     realm.Goods `json:"shipCost"`
 	Trip         *tripView   `json:"trip"`
 }
 
@@ -316,7 +319,7 @@ func (all *walks) look(ctx context.Context, c *chain, number uint32, who sdk.Acc
 		MintFee: inWhole(g.MintFee), LandsEach: realm.LandsEach, Side: realm.Side, Gates: realm.Gates(g.Seed), Temples: realm.Temples[:], Species: realm.AllSpecies,
 		NextAge: nextAge(now, status.SyncInfo.LatestBlockTime), Lands: []realmLand{}, Animals: []realmAnimal{}, Won: len(animals), Room: realm.LandsEach, Buildings: realm.Buildings,
 		Formations: realm.Formations, HopliteCost: realm.HopliteCost, MostHoplites: realm.MostHoplites, Watch: realm.Watch,
-		Planet: number, Name: planetName(now.Planet), Founded: who != nil && now.Planet.Founder == who.String()}
+		Planet: number, Name: planetName(now.Planet), Founded: who != nil && now.Planet.Founder == who.String(), Reached: number == 0, ShipCost: realm.ShipCost}
 	if number > 0 {
 		v.First = &now.Planet.First
 	}
@@ -363,6 +366,7 @@ func (all *walks) look(ctx context.Context, c *chain, number uint32, who sdk.Acc
 		return nil, plain(err)
 	}
 	v.Room, v.Trips, v.Goods = p.Player.Room(), p.Player.Trips, p.Player.Goods
+	v.Reached = p.Player.Reached(number)
 	v.Holds = max(0, p.Player.HoldsUntil-status.SyncInfo.LatestBlockTime.Unix())
 	if t := all.all[me]; t != nil {
 		if t.chain == c.ChainID && t.planet != number {
@@ -520,6 +524,9 @@ func (all *walks) begin(r *http.Request, c *chain) (any, error) {
 	p, err := realm.NewQueryClient(c).Player(r.Context(), &realm.QueryPlayerRequest{Planet: ask.Planet, Address: who.String()})
 	if err != nil {
 		return nil, plain(err)
+	}
+	if !p.Player.Reached(ask.Planet) {
+		return nil, errors.New("this planet lies across the ocean. Sail there first")
 	}
 	t := &walk{planet: ask.Planet, chain: c.ChainID, start: ask.Start, friend: ask.Friend, owned: map[int]bool{}, animals: map[uint32]bool{}}
 	s := realm.Start{World: worldOf(now), Player: who.String(), Number: p.Player.Trips + 1, Friend: -1, Room: p.Player.Room()}

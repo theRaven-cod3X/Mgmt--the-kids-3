@@ -13,14 +13,20 @@ import (
 
 // TestAGameOpensItsPlanet grows a finished game to 256 by 256 on the page, opens its planet and walks on it.
 func TestAGameOpensItsPlanet(t *testing.T) {
-	data, err := exec.Command("node", "../../../scripts/world-chain.mjs", "--fixtures").Output()
-	require.NoError(t, err, "Node.js makes the synthetic worlds")
-	var games []json.RawMessage
-	require.NoError(t, json.Unmarshal(data, &games))
 	v := network(t, 1)[0]
 	v.start()
 	v.reach(2)
 	openWallet(t, v)
+	opensPlanet(t, v)
+}
+
+// opensPlanet plays the operator's part of it. The planet is number 1, and the operator owns its first land.
+func opensPlanet(t *testing.T, v *node) {
+	t.Helper()
+	data, err := exec.Command("node", "../../../scripts/world-chain.mjs", "--fixtures").Output()
+	require.NoError(t, err, "Node.js makes the synthetic worlds")
+	var games []json.RawMessage
+	require.NoError(t, json.Unmarshal(data, &games))
 	key := v.operator
 	me := sdk.AccAddress(key.PubKey().Address()).String()
 	do := func(intent answers) answers {

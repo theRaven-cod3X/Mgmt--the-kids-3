@@ -25,6 +25,68 @@ service Msg {
   rpc DropPlanet(MsgDropPlanet) returns (MsgDropPlanetResponse);
   // FindPlanet hands in a number that gives a good planet. The planet opens, and the solver gets the fee.
   rpc FindPlanet(MsgFindPlanet) returns (MsgFindPlanetResponse);
+  // Launch builds a ship from the player's store on a planet.
+  rpc Launch(MsgLaunch) returns (MsgLaunchResponse);
+  // Sail hands in a voyage to another planet. Every validator plays it again.
+  rpc Sail(MsgSail) returns (MsgSailResponse);
+  rpc GiveShip(MsgGiveShip) returns (MsgGiveShipResponse);
+}
+
+message MsgLaunch {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "pip/Launch";
+  string owner = 1;
+  // Where it is built.
+  uint32 planet = 2;
+  string name = 3;
+}
+
+message MsgLaunchResponse {
+  uint32 id = 1;
+}
+
+message MsgSail {
+  option (cosmos.msg.v1.signer) = "player";
+  option (amino.name) = "pip/Sail";
+  string player = 1;
+  uint32 ship = 2;
+  // The ship's own count, from 1. Each voyage is handed in once.
+  uint64 number = 3;
+  // The planet it reached.
+  uint32 to = 4;
+  // What the player did, tick by tick (Steered in realm/voyage.go).
+  bytes log = 5;
+}
+
+message MsgSailResponse {
+  // Whether this player has never been there before.
+  bool first = 1;
+}
+
+message MsgGiveShip {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "pip/GiveShip";
+  string owner = 1;
+  uint32 id = 2;
+  string to = 3;
+}
+
+message MsgGiveShipResponse {}
+
+// ShipNFT is a ship that somebody built.
+message ShipNFT {
+  // From 1.
+  uint32 id = 1;
+  string name = 2;
+  string owner = 3;
+  string built_by = 4;
+  int64 height = 5;
+  // The planet on whose coast it lies.
+  uint32 planet = 6;
+  // Its story: the voyages it made, how often a storm hit it, and the longest way, in squares.
+  uint64 voyages = 7;
+  uint64 hits = 8;
+  uint32 longest = 9;
 }
 
 message MsgAskPlanet {
@@ -223,6 +285,16 @@ service Query {
   rpc Player(QueryPlayerRequest) returns (QueryPlayerResponse);
   // Planets lists the worlds that are open, and the finished games that wait for one.
   rpc Planets(QueryPlanetsRequest) returns (QueryPlanetsResponse);
+  rpc Ships(QueryShipsRequest) returns (QueryShipsResponse);
+}
+
+message QueryShipsRequest {
+  // The first number to show.
+  uint32 from = 1;
+}
+
+message QueryShipsResponse {
+  repeated ShipNFT ships = 1 [(gogoproto.nullable) = false];
 }
 
 message QueryPlanetsRequest {
@@ -334,6 +406,8 @@ message Player {
   Goods goods = 4 [(gogoproto.nullable) = false];
   // Until when this player holds a conquered harvest, in seconds since 1970. Until then they attack nobody.
   int64 holds_until = 5;
+  // Whether they have come to this planet over the ocean, or opened it. The first planet needs neither.
+  bool landed = 6;
 }
 
 message GenesisState {

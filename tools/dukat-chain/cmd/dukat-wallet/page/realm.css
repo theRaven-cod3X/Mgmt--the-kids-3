@@ -70,7 +70,11 @@ figure{display:grid;gap:6px;max-width:160px}figure canvas{width:96px;height:96px
   .on .hud{font-size:.82rem;gap:0 8px}
   .on{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:0 12px;align-content:start}
   .on .view{grid-row:1/3;height:74dvh}.on .play{grid-area:1/2;grid-template-columns:1fr;gap:6px;margin:0;justify-items:center}
-  .on .under{grid-area:4/1/5/3;margin-top:4px;font-size:1rem}.on .goal{grid-area:3/1/4/3;margin-top:4px;font-size:1rem}.on .news{grid-area:5/1/6/3;font-size:1rem}.on #keys{grid-column:1/3}
+  .on .under{grid-area:4/1/5/3;margin-top:4px;font-size:1rem}.on .goal{grid-area:3/1/4/3;margin-top:4px;font-size:1rem}.on .news{grid-area:5/1/6/3;font-size:1rem}.on #keys{grid-area:6/1/7/3}
   .pad{grid-template-columns:repeat(3,60px)}.pad button{min-height:40px}
   .play .acts{grid-template-columns:1fr 1fr;gap:4px;width:100%}.play .acts button{min-height:40px;padding:3px 4px 6px;font-size:.9rem}.play small{display:none}
 }
+/* The way over the ocean, and the harbour. */
+#over,#launch{display:grid;gap:12px}#over{margin-top:22px}#over[hidden],#launch[hidden]{display:none}#launch{margin-bottom:34px}#launch input{background:var(--well)}
+#planks{letter-spacing:2px;color:#FFC857}
+.ocean .pad .go{background:var(--go)}.ocean .play .acts{grid-template-columns:1fr 1fr}.ocean .paused{inset:52px 0 auto}

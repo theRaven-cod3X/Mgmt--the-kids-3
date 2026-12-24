@@ -51,6 +51,12 @@
     <p class="quiet" id="missing" hidden>This browser has no Keplr yet. <a href="https://www.keplr.app/get" target="_blank" rel="noopener noreferrer">Get it from keplr.app</a>, make a wallet there, then reload this page.</p>
   </div>
 
+  <div id="over" class="block" hidden>
+    <h2>Across the ocean</h2>
+    <p>You can look at this planet, but to walk on it you have to sail here first.</p>
+    <div class="acts one"><a class="button go" id="over-go" href="sail.html">Go to the harbour</a></div>
+  </div>
+
   <form id="begin" class="block" hidden>
     <h2>Begin a trip</h2>
     <ol class="first" id="first" hidden>
@@ -74,6 +80,13 @@
       <p class="quiet">Rule your lands from here. Touch any land on the map above to see who guards it and what it would give.</p>
       <div class="store"><p id="store"></p><button type="button" class="go" id="collect">Collect the harvest</button></div>
       <ul class="list" id="lands"></ul>
+      <form id="launch" class="block" hidden>
+        <h3>Build a ship</h3>
+        <p class="quiet" id="launch-words"></p>
+        <label>Its name<input name="name" required maxlength="24" autocomplete="off"></label>
+        <p class="wrong" role="alert" hidden></p>
+        <div class="acts"><button class="go">Open Keplr</button><a class="button" href="sail.html">Go to the harbour</a></div>
+      </form>
     </div>
     <p class="block quiet" id="room-shut">The map room opens when your first trip is handed in.</p>
     <h2>Your animals</h2>
@@ -94,7 +107,9 @@
         <p>Drag the map to move it, and use + and − to come closer. Touch a land to hear who guards it and what it would give.</p></details></li>
       <li class="block"><details><summary>Planets</summary>
         <p>Whoever has grown a <a href="game.html">game</a> to 256 × 256 squares can open a planet with it. The finished board is the planet’s first land, and the rest grows from the number that another player’s computer found. Each planet is 16,384 × 16,384 squares, with at least six big continents and oceans between them.</p>
-        <p>Every planet is a world of its own: its lands, animals, stores and rising sea belong only there. You can play on all of them. On a planet that a player opened, a quarter of the fee for each new NFT goes to that player.</p></details></li>
+        <p>Every planet is a world of its own: its lands, animals, stores and rising sea belong only there. You can play on every planet you have reached. On a planet that a player opened, a quarter of the fee for each new NFT goes to that player.</p></details></li>
+      <li class="block"><details><summary>Ships</summary>
+        <p>One endless ocean lies between the planets. To walk on a planet that somebody else opened, sail there once from the <a href="sail.html">harbour</a>. A ship takes <span id="ship-cost"></span> from the store of one planet.</p></details></li>
       <li class="block"><details><summary>A trip</summary>
         <p>You walk in from a temple or from your own camp. Explore, win animals over, beat the guards and build a camp. Then go home: from where you began, from any temple or from a camp you built.</p>
         <p>If your hearts run out, or a quarter of an hour of walking is over, you lose what this one trip found, and nothing else.</p>

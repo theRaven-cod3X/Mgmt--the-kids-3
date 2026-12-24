@@ -117,7 +117,7 @@ func onlyHere(at string, next http.Handler) http.Handler {
 func pageHandler(node string, files, shell fs.FS) http.Handler {
 	mux := http.NewServeMux()
 	looking := &miner{}
-	out := &walks{all: map[string]*walk{}, planets: map[uint32]planet{}}
+	out := &walks{all: map[string]*walk{}, sails: map[string]*crossing{}, planets: map[uint32]planet{}}
 	static := func(files fs.FS, more string) http.Handler {
 		serve := http.FileServerFS(files)
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -228,6 +228,15 @@ func pageHandler(node string, files, shell fs.FS) http.Handler {
 		}
 		return out.list(r.Context(), c, who)
 	})
+	answer("GET /api/ships", func(r *http.Request, c *chain) (any, error) {
+		who, err := whose(r)
+		if err != nil {
+			return nil, err
+		}
+		return out.harbour(r.Context(), c, who)
+	})
+	answer("POST /api/ships/sail", out.sail)
+	here("POST /api/ships/steer", out.steer)
 	here("GET /api/realm/map", out.ground)
 	here("GET /api/realm/land", out.land)
 	answer("POST /api/realm/begin", out.begin)
@@ -249,6 +258,11 @@ func pageHandler(node string, files, shell fs.FS) http.Handler {
 		}
 		if ask.Intent.Do == "trip" {
 			if ask.Intent.trip, err = out.message(who.String(), c.ChainID); err != nil {
+				return nil, err
+			}
+		}
+		if ask.Intent.Do == "sail" {
+			if ask.Intent.sail, err = out.voyage(who.String(), c.ChainID); err != nil {
 				return nil, err
 			}
 		}

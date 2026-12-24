@@ -146,13 +146,8 @@ func (s server) FindPlanet(ctx context.Context, msg *MsgFindPlanet) (*MsgFindPla
 		return nil, err
 	}
 
-	id := uint32(1)
-	if data, err := kv.Get(planetPrefix); err != nil { // how many there are, beside the planets themselves
-		return nil, err
-	} else if data != nil {
-		id = binary.BigEndian.Uint32(data) + 1
-	}
-	if err := kv.Set(planetPrefix, binary.BigEndian.AppendUint32(nil, id)); err != nil {
+	id, err := s.upNext(ctx, planetPrefix)
+	if err != nil {
 		return nil, err
 	}
 	first, _ := FirstLand(seed)
@@ -182,7 +177,7 @@ func (s server) FindPlanet(ctx context.Context, msg *MsgFindPlanet) (*MsgFindPla
 	}
 	now.EventManager().EmitEvent(sdk.NewEvent("planet_opened", sdk.NewAttribute("planet", fmt.Sprint(id)), sdk.NewAttribute("name", a.Name),
 		sdk.NewAttribute("world", a.World), sdk.NewAttribute("founder", a.Owner), sdk.NewAttribute("paid", a.Fee)))
-	return &MsgFindPlanetResponse{Planet: id, Paid: a.Fee}, p.savePlayer(ctx, founder, &Player{Freed: 1, Lands: 1})
+	return &MsgFindPlanetResponse{Planet: id, Paid: a.Fee}, p.savePlayer(ctx, founder, &Player{Freed: 1, Lands: 1, Landed: true})
 }
 
 func (s server) Planets(ctx context.Context, req *QueryPlanetsRequest) (*QueryPlanetsResponse, error) {
