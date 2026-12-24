@@ -49,14 +49,14 @@ export function matchReaderLocales(query, inLocale) {
 export const word = (key, values) => plain(BOOK_WORDS[key], values);
 
 export const quizzes = /** @type {const} */ ([
-  ['pip-little', '6 ◇ 7', 'hint'],
+  ['pip-christmas', '6 ◇ 7', 'hint'],
   ['maya', '2 × 5 × 9', 'clueOne'],
   ['maya-2', '252 ÷ 9', 'clueTwo'],
   ['tayo', '512 ÷ 8', 'clueThree'],
 ]);
 
-/** Pip's own books all open with the little book's riddle. @param {string} key */
-export const pipBook = key => CURRENT_BOOKS.some(b => b.key === key && b.shelf === 'children');
+/** Pip's own open books all open with one riddle. @param {string} key */
+export const pipBook = key => CURRENT_BOOKS.some(b => b.key === key && b.shelf === 'children' && !b.adult);
 
 // Phone keyboards may use local digits. Only convert digits, never other invitation characters.
 const zeros = Array.from('٠۰०০๐０', digit => digit.charCodeAt(0));

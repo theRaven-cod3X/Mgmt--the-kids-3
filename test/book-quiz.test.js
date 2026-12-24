@@ -9,9 +9,9 @@ import { PIP_BOOKS, PIP_PUZZLE, readerAnswer } from '../server/book-shelf.js';
 
 test('the numbered collection follows the attachment order and each clue fits its edition', () => {
   const keys = quizzes.map(([key]) => key);
-  assert.deepEqual(keys, ['pip-little', 'maya', 'maya-2', 'tayo']);
+  assert.deepEqual(keys, ['pip-christmas', 'maya', 'maya-2', 'tayo']);
   assert.deepEqual(keys.map(bookFilename), [
-    'pip-little.pdf',
+    'pip-christmas.pdf',
     'Maya - Crypto and Covenant.pdf',
     'Maya - Technical Companion.pdf',
     'Tayo - Book III Handbook.pdf',
@@ -26,8 +26,8 @@ test('the numbered collection follows the attachment order and each clue fits it
   }
   assert.equal(PIP_PUZZLE, '6<7');
   for (const key of PIP_BOOKS) assert.equal(numberedQuiz(key, PIP_PUZZLE), false);
-  assert.deepEqual(PIP_BOOKS, ['pip-little', 'pip-christmas', 'pip-omega', 'pip-sketches', 'pip-pets']);
-  assert.deepEqual([...PIP_BOOKS, 'maya', 'dao', 'gaia'].filter(pipBook), PIP_BOOKS, 'the page and the server agree');
+  assert.deepEqual(PIP_BOOKS, ['pip-christmas', 'pip-omega', 'pip-sketches', 'pip-pets']);
+  assert.deepEqual([...PIP_BOOKS, 'pip-little', 'maya', 'dao', 'gaia'].filter(pipBook), PIP_BOOKS, 'the page and the server agree');
   assert.equal(readerAnswer('gaia'), '');
 });
 

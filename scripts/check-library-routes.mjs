@@ -25,7 +25,7 @@ async function port(server) {
   return address.port;
 }
 
-test('only the two garden hosts directly serve the 238 open PDFs, and no host serves a book for 18 and over', {
+test('only the two garden hosts directly serve the 204 open PDFs, and no host serves a book for 18 and over', {
   timeout: 75000,
 }, async t => {
   assert.ok(available, 'Install Caddy, Python and Bash for the local test');
@@ -43,7 +43,7 @@ test('only the two garden hosts directly serve the 238 open PDFs, and no host se
   const { createHash } = await import('node:crypto');
   const { readFileSync, mkdirSync, readdirSync, lstatSync } = await import('node:fs');
   const manifest = Object.entries(JSON.parse(readFileSync(join(root, 'tools/library/published.json'), 'utf8')));
-  assert.equal(manifest.length, 238);
+  assert.equal(manifest.length, 204);
   const adult = Object.keys(JSON.parse(readFileSync(join(root, 'server/adult-books.json'), 'utf8')));
   assert.ok(adult.length > 0);
   assert.deepEqual(readdirSync(cache).sort(), manifest.map(([file]) => file).sort());

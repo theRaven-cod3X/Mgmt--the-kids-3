@@ -1,7 +1,7 @@
 """Stage an offline BOOKS_DIR candidate on a trusted POSIX workstation, Python 3.9+.
 
 Use library.py prepare to make STAGE. Include --existing unless a source in
-that inventory already has the published English Little Book fingerprint.
+that inventory already has the published English fingerprint of Pip and the Not-So-Scary AI.
 Choose a fresh destination outside Git, releases, web roots and shared folders.
 
   python3 -I tools/library/editions.py "$STAGE" "$FRESH_BOOKS_DIR"
@@ -50,7 +50,7 @@ try:
     CATALOGUE_PINS = set(re.findall(r"""['"]([0-9a-f]{64})['"]""", config))
 except (OSError, ValueError, RuntimeError):
     sys.exit("Cannot read the library tooling and public catalogue.")
-PIP = "The-Little-Book-of-Pip-EN.pdf"
+PIP = "Pip-and-the-Not-So-Scary-AI-EN.pdf"
 PRIVATE = ("maya", "maya-2", "tayo")
 JSON_LIMIT = 1024 * 1024
 DIRECTORY = os.O_DIRECTORY | os.O_NOFOLLOW
@@ -123,7 +123,7 @@ def select(index, include, approvals, quiz=()):
                   and isinstance(sha, str) and re.fullmatch("[0-9a-f]{64}", sha)
                   for name, sha in sources.items()), "Invalid library inventory.")
     check(index["downloads"].get(PIP) == published[PIP] or published[PIP] in sources.values(),
-          "The inventory must include the approved English Little Book.")
+          "The inventory must include the approved English Not-So-Scary AI book.")
     check(len(include) == len(set(include)) and set(include).issubset(PRIVATE)
           and bool(include) == bool(approvals), "Match each requested title to a separate approval.")
     check(len(quiz) == len(set(quiz)) and set(quiz).issubset(include),
@@ -174,7 +174,7 @@ def stage(source, destination, include=(), approvals=None, quiz=()):
 
         try:
             os.fchmod(out, 0o700)
-            for key, sha in {"pip-little": library["PUBLISHED"][PIP], **approved}.items():
+            for key, sha in {"pip-christmas": library["PUBLISHED"][PIP], **approved}.items():
                 data = read(folder, sha + ".pdf", library["LIMIT"])
                 check(len(data) >= 10 and data.startswith(b"%PDF-") and library["digest"](data) == sha,
                       "Edition differs from the verified PDF.")

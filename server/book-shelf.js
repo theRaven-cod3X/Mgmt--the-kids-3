@@ -17,13 +17,17 @@ export function readerAnswer(key) {
   if (key === 'tayo') return String(512 / 8);
   return '';
 }
-/** Pip's own books: for everyone, opened by the same small riddle as the little book. */
-export const PIP_BOOKS = Object.freeze(CURRENT_BOOKS.filter((b) => b.shelf === 'children').map((b) => b.key));
+/** Pip's own open books: for everyone, opened by one small riddle. A book for 18 and over is not among them. */
+export const PIP_BOOKS = Object.freeze(CURRENT_BOOKS.filter((b) => b.shelf === 'children' && !b.adult).map((b) => b.key));
+/** The one the riddle opens when nobody chose a book, and the only one it can ask an NFT of. */
+export const PIP_QUIZ_BOOK = 'pip-christmas';
 const privateTitles = new Set(['maya', 'maya-2', 'tayo']);
 // Only configured two-letter reading languages. The animal voices are presentation choices.
 const locales = new Set(Object.keys(LANGUAGES).filter(code => code !== 'en' && /^[a-z]{2}$/.test(code)));
 /** @param {string} key */
-export const needsEdition = (key) => key === 'pip-little' || privateTitles.has(key);
+export const needsEdition = (key) => privateTitles.has(key);
+/** These open only with a code of their own, never with one for any book. @param {string} key */
+export const needsOwnCode = (key) => needsEdition(key) || BOOKS.some((b) => b.key === key && b.adult);
 
 const flags = constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK;
 const limit = 32 * 1024 * 1024;
@@ -99,7 +103,8 @@ export function createBookShelf(folder, { books = CURRENT_BOOKS, editions = PIP_
    * @param {string} key @param {boolean} quiz @returns {Promise<Map<string, string> | null>} */
   async function permitted(key, quiz) {
     const book = books.find((b) => b.key === key);
-    if (!root || !book) return null;
+    // A code or a riddle never reads a book for 18 and over: that takes a sign-in (server/adult-books.js).
+    if (!root || !book || book.adult) return null;
     try {
       if (await realpath(root) !== root) return null;
       if (!privateTitles.has(key)) {

@@ -346,7 +346,7 @@ function books(box, { say, young, still }) {
   const face = (/** @type {string} */ art, /** @type {string} */ name) => `<button class="tour-face">${art}<b>${name}</b></button>`;
   /** @type {{ title: string, colour: string, left: string, right: string, ask: string, ready: () => void }[]} */
   const list = [
-    { title: 'The Little Book of Pip', colour: '#3F7FD8', left: starry(6), right: starry(7) + '<div class="tour-signs"><button>&gt;</button><button>&lt;</button><button>=</button></div>', ask: 'Open the wide end towards the bigger number.',
+    { title: 'Pip’s little books', colour: '#3F7FD8', left: starry(6), right: starry(7) + '<div class="tour-signs"><button>&gt;</button><button>&lt;</button><button>=</button></div>', ask: 'Open the wide end towards the bigger number.',
       ready() { all('.tour-signs button', box).forEach((sign, i) => sign.addEventListener('click', () => { if (i === 1) { cheer(); say('Yes, you’re right.'); } else { tone(200, .15); say('Open the wide end towards the bigger number.'); } })); } },
     { title: 'Pip for Cats and Dogs', colour: '#B94A1E', left: face(`<svg viewBox="-60 -50 135 100" aria-hidden="true">${puppyHead}</svg>`, 'Bonnie'), right: face(`<svg viewBox="0 0 88 80" aria-hidden="true">${squares(CAT, { o: '#8d7bd8', k: '#241433', p: '#ff8f87', w: '#fff' }, 8)}</svg>`, 'Cat'), ask: 'A joke book to read aloud to your pet. Tap a page.',
       ready() { all('.tour-face', box).forEach((page, i) => page.addEventListener('click', () => { tone(i ? 660 : 180, .25); say(i ? 'Meow. The cat pretends not to laugh.' : 'Woof! Bonnie got the joke.'); burst(box, ...middle(page, box), 6); })); } },

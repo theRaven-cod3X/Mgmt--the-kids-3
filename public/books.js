@@ -8,7 +8,7 @@ import { handbookText } from './handbook.js';
 import { adultVisit } from './gate.js';
 import { adultAnswer } from './age-door.js';
 import { adultHelpLinks, setupViews } from './views.js';
-import { BOOKS, CURRENT_BOOKS, LANGUAGES, bookFilename } from './config.js';
+import { ADULT_BOOKS_PLACE, BOOKS, CURRENT_BOOKS, LANGUAGES, bookFilename } from './config.js';
 import { loadLanguage, plain, setLanguage, translateMenus } from './speak.js';
 import { languageLabel, matchReaderLocales, numberedQuiz, pipBook, quizzes, readerLanguage, readerLanguageLink, readerLocale,
   readerLocales, readerProblem, typed, word } from './book-quiz.js';
@@ -94,6 +94,14 @@ for (const [shelf, name, short] of SHELVES) {
   $('book-list').append(place);
   for (const b of CURRENT_BOOKS.filter((x) => x.shelf === shelf)) {
     if (b.key === 'dao') { place.append(daoCard()); continue; }
+    if (b.adult) {
+      place.append(el('section', { class: 'card book', id: b.key }, [
+        el('h2', {}, [b.title]), el('p', { class: 'soft' }, ['For readers aged 18 and over. Sign in to read it.']),
+        el('p', { class: 'actions' }, [el('a', { class: 'btn primary', href: ADULT_BOOKS_PLACE.slice(ADULT_BOOKS_PLACE.indexOf('#')) }, ['Pip’s books, 18+'])]),
+        Object.assign(reviewsOf(b.key), language),
+      ]));
+      continue;
+    }
     place.append(el('section', { class: 'card book', id: b.key }, [
       el('h2', {}, [b.title]),
       b.read ? el('p', { class: 'actions' }, [el('a', { class: 'btn primary', href: b.read }, ['Read it'])])
@@ -474,7 +482,7 @@ function readCard() {
     const title = BOOKS.find(b => b.key === key)?.title || '';
     const button = el('button', { type: 'button', class: 'reader-cover', 'data-quiz': key, 'data-tip': word(question), 'aria-pressed': 'false' }, [
       el('span', { class: 'reader-math', dir: 'ltr' }, [math]),
-      el('b', { dir: 'auto', lang: key === 'pip-little' ? language.lang : 'en' }, [key === 'pip-little' ? word('puzzle') : title]),
+      el('b', { dir: 'auto', lang: key === 'pip-christmas' ? language.lang : 'en' }, [key === 'pip-christmas' ? word('puzzle') : title]),
     ]);
     button.addEventListener('click', () => choose(key, true));
     covers.append(button);

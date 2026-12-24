@@ -39,19 +39,19 @@ const ABOUT = {
 // How to read each title, one clear way each. Free books open straight away; the others open on the books page with
 // the title's own access code (server/book-nfts.js), and that page says whether a copy can be read yet.
 const LITTLE_BOOKS = 'https://malign.me/pip-books.html';
-/** @type {Record<string, { kind: 'free' | 'inside' | 'code', label: string, href: string, note: string }>} */
+/** @type {Record<string, { kind: 'free' | 'adult' | 'inside' | 'code', label: string, href: string, note: string }>} */
 const WAYS = {
-  'pip-little': { kind: 'free', label: 'Free PDF · 32 languages', href: LITTLE_BOOKS + '#book-shelf', note: 'Free for everyone, 2 to 3 MB a language. No account, no wallet.' },
+  'pip-little': { kind: 'adult', label: 'Sign in to read · 18+', href: 'https://gameoflife.digital/books.html#pip-18', note: 'For readers aged 18 and over.' },
   'pip-pets': { kind: 'free', label: 'Joke book · English PDF', href: 'https://malign.me/books/Pip-for-Cats-and-Dogs-EN.pdf', note: 'Free for everyone. No account, no wallet.' },
   dao: { kind: 'free', label: 'Free PDF', href: 'https://gameoflife.digital/dao/the-dao-book.pdf', note: 'Free for everyone. No account, no wallet.' },
   little: { kind: 'free', label: 'Read inside the game', href: 'https://gameoflife.digital/#manual', note: 'Opens the manual in the game. Nothing to download.' },
-  'pip-christmas': { kind: 'inside', label: 'Read it in The Little Book of Pip', href: LITTLE_BOOKS, note: 'The Little Book of Pip includes this one. Free, in 32 languages.' },
-  'pip-omega': { kind: 'inside', label: 'Read it in The Little Book of Pip', href: LITTLE_BOOKS, note: 'The Little Book of Pip includes this one. Free, in 32 languages.' },
+  'pip-christmas': { kind: 'free', label: 'Free PDF · 32 languages', href: LITTLE_BOOKS + '#ai-books', note: 'Free for everyone. No account, no wallet.' },
+  'pip-omega': { kind: 'inside', label: 'Read it in The Little Book of Pip', href: 'https://gameoflife.digital/books.html#pip-18', note: 'The Little Book of Pip includes this one. For readers aged 18 and over.' },
 };
 /** @param {string} key */
 const wayOf = key => WAYS[key] || { kind: /** @type {const} */ ('code'), label: 'Open with an access code', href: `https://gameoflife.digital/books.html#${key}`,
   note: ['maya', 'maya-2', 'tayo'].includes(key) ? 'Its own code, or the answer to its puzzle on the books page.' : 'A small riddle on the books page opens it. That page says whether a copy is ready.' };
-const KINDS = { free: 'Free to read', inside: 'Free inside another book', code: 'With an access code' };
+const KINDS = { free: 'Free to read', adult: 'Sign in to read · 18+', inside: 'Free inside another book', code: 'With an access code' };
 
 /** @param {string} tag @param {Record<string, string>} [attrs] @param {(Node | string)[]} [kids] */
 const el = (tag, attrs = {}, kids = []) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); n.append(...kids); return n; };

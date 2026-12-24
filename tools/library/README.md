@@ -6,10 +6,10 @@ For the three numbered books and the adult English Pip copy, use the separate
 Keep originals, drafts and the inventory private. The game database and the Android app do not change.
 The site requests only its existing same-origin URLs. No Firebase client, download token, public bucket,
 redirect or visitor request to Google is involved. Only the exact bytes in [published.json](published.json)
-may reach the kids' site. The list pins 238 open downloads: *The Little Book of Pip*, *Pip and the Not-So-Scary AI* and *Pip for Cats and
+may reach the kids' site. The list pins 204 open downloads: *Pip and the Not-So-Scary AI* and *Pip for Cats and
 Dogs*, each in 32 languages, in cat and in dog, and the four age books for readers under 18, also in 32 languages, in cat and in dog. They replace the 33 downloads before them, 33 of the names unchanged.
 
-Pip’s books for readers of 18 and over are on a second list, [server/adult-books.json](../../server/adult-books.json) (68 files). They never
+Pip’s books for readers of 18 and over are on a second list, [server/adult-books.json](../../server/adult-books.json) (102 files). They never
 reach the kids' site: the game hands them to a signed-in adult only (`server/adult-books.js`). Other books,
 including sketches and translations awaiting review, stay private even if their directory says Pip.
 
@@ -152,7 +152,7 @@ PIP_DOWNLOADS="$RESTORED_BOOKS" node --test test/library.test.js
 ## Test the book routes locally
 
 Use a development checkout with Node, Caddy, Python and Bash. Set the directory to a
-verified copy of the 238 open PDFs. The check copies only the verified books into
+verified copy of the 204 open PDFs. The check copies only the verified books into
 a temporary site, renders the project Caddy configuration (with the Raven editions and
 the DAO shortcut switched on, so every planned host answers) and uses loopback HTTP.
 
@@ -160,8 +160,8 @@ the DAO shortcut switched on, so every planned host answers) and uses loopback H
 PIP_DOWNLOADS="$RESTORED_BOOKS" node --test scripts/check-library-routes.mjs
 ```
 
-Expect 476 matching downloads across the two garden hosts. Every other planned host must
-return a missing page or a redirect, and so must the garden for each of the 68 books for 18 and over. The check does not follow redirects or cover
+Expect 408 matching downloads across the two garden hosts. Every other planned host must
+return a missing page or a redirect, and so must the garden for each of the 102 books for 18 and over. The check does not follow redirects or cover
 separate forum and wiki installations. Verify public TLS, the private restore and
 the real site configuration separately before switching production.
 
@@ -192,6 +192,6 @@ Keep the previous site available until upload, restore and local verification pa
 only the restored directory as `/var/lib/game-library/published/books` on Hostinger. Use root-owned directories
 with mode 0755, regular files with mode 0644 and no other entries. Never give the game or Caddy write access.
 Check the directory again with `PIP_DOWNLOADS` on the VPS. Coordinate the reviewed Caddy configuration and
-release. Check all 238 open downloads and verify the other hosts refuse the files. Preserve the previous public
+release. Check all 204 open downloads and verify the other hosts refuse the files. Preserve the previous public
 cache and site configuration together for rollback. Removing an asset from the current Git tree does not
 remove historical copies. Do not force-push or rewrite public history.

@@ -23,8 +23,8 @@
 // the code hands that book over; nothing is kept about who read it, and reading uses none of the code's NFT uses. A
 // file whose SHA-256 is not the book's fingerprint in BOOKS is not served, so a wrong or changed copy never goes out.
 // Maya and Tayo use separate server-only approvals. Public metadata never includes their private digests.
-// The public comparison opens Pip’s own books, whichever was chosen, or the little book. An adult can use it for an NFT
-// request for the little book only,
+// The public comparison opens Pip’s own books, whichever was chosen, or Pip and the Not-So-Scary AI. An adult can use it for
+// an NFT request for that book only,
 // with an explicit bounded entry in the operator’s list. The wallet signature and the age gate still apply.
 //
 // The QR code: every NFT carries one, on its bookplate (the NFT's picture). It holds the NFT's page,
@@ -38,7 +38,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { PIP_EDITIONS } from './pip-editions.js';
 import { cleanReview, reviewable } from './book-reviews.js';
-import { createBookShelf, needsEdition, PIP_BOOKS, PIP_PUZZLE, readerAnswer } from './book-shelf.js';
+import { createBookShelf, needsEdition, needsOwnCode, PIP_BOOKS, PIP_PUZZLE, PIP_QUIZ_BOOK, readerAnswer } from './book-shelf.js';
 import { checksumAddress, siweMessage, verifyEthSignature } from './eth.js';
 import { BRANCH_DEPTH } from './office.js';
 import { BOOKS, CURRENT_BOOKS, bookFilename, editionContent } from '../public/config.js';
@@ -64,8 +64,8 @@ export const plainPass = (text) => String(text ?? '').toUpperCase().replace(/[\s
 /** What the server keeps of a pass code. @param {unknown} text */
 export const passHash = (text) => createHash('sha256').update(`violent-night-book-pass:v1:${plainPass(text)}`).digest('hex');
 // Quiz hashes are public labels. They can never be broad or unlimited invitations.
-const quizKeys = new Map(BOOKS.filter(b => needsEdition(b.key)).map(b =>
-  [passHash(b.key === 'pip-little' ? PIP_PUZZLE : readerAnswer(b.key)), b.key]));
+const quizKeys = new Map([[passHash(PIP_PUZZLE), PIP_QUIZ_BOOK],
+  .../** @type {[string, string][]} */ (BOOKS.filter(b => needsEdition(b.key)).map(b => [passHash(readerAnswer(b.key)), b.key]))]);
 /** @param {string} hash @param {string | null} key @param {number} uses */
 const quizScope = (hash, key, uses) => quizKeys.get(hash) === key && Number.isInteger(uses) && uses > 0 && uses <= 1000;
 /** A new pass code: 100 random bits as four groups of five signs. For scripts/book-pass.mjs, on the owner's machine. */
@@ -99,6 +99,8 @@ export function loadBookPasses(file) {
     if (!m) throw new Error(`${file}: every line is an access code's SHA-256, how many wallets it serves and its book (node scripts/book-pass.mjs).`);
     if (m[3] && !BOOKS.some((b) => b.key === m[3])) throw new Error(`${file}: no book has the key ${m[3]} (BOOKS in public/config.js).`);
     if (passes.has(m[1])) throw new Error('Duplicate book invitation. Check the operator list.');
+    // The riddle opened The Little Book of Pip until it became a book for 18 and over. A list from before still loads.
+    if (m[1] === passHash(PIP_PUZZLE) && m[3] === 'pip-little') continue;
     if (quizKeys.has(m[1]) && !quizScope(m[1], m[3] || null, Number(m[2]))) {
       throw new Error('A public quiz can only open a limited run of its own book.');
     }
@@ -262,7 +264,7 @@ export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, 
     if (typeof code !== 'string' || code.length > 64 || !plainPass(code)) return { error: 'unknown' };
     const puzzle = code.replace(/\s+/g, '') === PIP_PUZZLE;
     const hash = passHash(code);
-    if (puzzle && !forMint) return { hash, uses: 0, book: PIP_BOOKS.find((key) => key === asked) || 'pip-little', quiz: true };
+    if (puzzle && !forMint) return { hash, uses: 0, book: PIP_BOOKS.find((key) => key === asked) || PIP_QUIZ_BOOK, quiz: true };
     if (!passes?.size) return { error: 'closed' };
     const known = passes.get(hash);
     const quiz = quizKeys.has(hash);
@@ -309,7 +311,7 @@ export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, 
       }
       const book = CURRENT_BOOKS.find((b) => b.key === (known.book || body.book));
       if (!book) return send(res, 400, { error: 'This code opens several books. Choose one from the list.', reason: 'choose' });
-      if ((needsEdition(book.key) && known.book !== book.key) ||
+      if ((needsOwnCode(book.key) && known.book !== book.key) ||
           (known.quiz && body.book && body.book !== book.key)) return send(res, 403, otherBook);
       if (known.quiz && !PIP_BOOKS.includes(book.key) && body.adult !== true) {
         return send(res, 403, { reason: 'adult-only', error: 'Reader quizzes are for adults.' });
@@ -354,7 +356,7 @@ export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, 
       }
       const book = CURRENT_BOOKS.find((b) => b.key === (known.book || body.book));
       if (!book) return send(res, 400, { error: 'This code opens several books. Choose one from the list.', reason: 'choose' });
-      if ((needsEdition(book.key) && known.book !== book.key) ||
+      if ((needsOwnCode(book.key) && known.book !== book.key) ||
           (known.quiz && body.book && body.book !== book.key)) return send(res, 403, otherBook);
       if (!reviewable(book, needsEdition(book.key))) return send(res, 404, { error: book.title + ' is not here to read yet.', reason: 'missing' });
       const text = cleanReview(body);
@@ -395,8 +397,8 @@ export function createBookNftApi({ office, send, bodyOf, tooMany, domain, site, 
         // An access code for one book opens that book, whichever was picked on the page.
         const book = CURRENT_BOOKS.find((b) => b.key === (pass.book || body.book));
         if (!book) return send(res, 400, { error: 'Choose a book from the list.' });
+        if ((needsOwnCode(book.key) && pass.book !== book.key) || (pass.quiz && body.book && body.book !== book.key)) return send(res, 403, otherBook);
         if (needsEdition(book.key)) {
-          if (pass.book !== book.key || (pass.quiz && body.book && body.book !== book.key)) return send(res, 403, otherBook);
           if (!await shelf.ready(book.key, pass.quiz)) return unavailable(res, book.title, 'missing');
         }
         const edition = editionFor(book.key, body.edition);

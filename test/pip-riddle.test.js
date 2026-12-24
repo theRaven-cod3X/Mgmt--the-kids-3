@@ -15,23 +15,23 @@ test('the whole shelf works without scripts, and what needs one stays hidden unt
     assert.ok(from > 0, id);
     return page.slice(from, page.indexOf('</ul>', from)).match(/class="book[^"]*" href="books\/[^"]+\.pdf"/g);
   };
-  for (const id of ['little-books', 'ai-books', 'pet-books']) assert.equal(list(id).length, 34, id);
+  for (const id of ['ai-books', 'pet-books']) assert.equal(list(id).length, 34, id);
   for (const book of ['dreams', 'weather', 'map', 'still']) assert.equal(list('book-' + book).length, 34, book);
-  for (const book of ['grown', 'heart']) assert.equal(list('book-' + book), null, book + ' has no open file');
+  for (const id of ['book-grown', 'book-heart', 'little-books']) assert.equal(list(id), null, id + ' has no open file');
   for (const [book, id] of [['little', 'whole-book'], ['ai', 'ai-books'], ['pets', 'pet-books'], ['dreams', 'book-dreams'], ['heart', 'book-heart']]) {
     assert.ok(page.includes(`href="#${id}" data-book="${book}"`), 'a cover leads to its list without a script');
   }
 });
 
 test('a book for 18 and over has no file here: a grown-up is shown the way through Mars', () => {
-  assert.deepEqual([...page.matchAll(/data-book="(\w+)" data-adult>/g)].map((m) => m[1]), ['grown', 'heart']);
+  assert.deepEqual([...page.matchAll(/data-book="(\w+)" data-adult>/g)].map((m) => m[1]), ['grown', 'heart', 'little']);
   for (const name of page.matchAll(/books\/([^"]+\.pdf)/g)) assert.equal(isAdultBookFile(name[1]), false, name[1]);
   const note = 'For readers aged 18 and over. A grown-up signs in to read this book. The way there is through Mars.';
-  for (const id of ['book-grown', 'book-heart']) {
+  for (const id of ['book-grown', 'book-heart', 'whole-book']) {
     const part = page.slice(page.indexOf(`id="${id}"`), page.indexOf('</details>', page.indexOf(`id="${id}"`)));
     assert.ok(part.includes(note), id);
     assert.deepEqual([...part.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['https://malign.io/#adults-books'], id);
-    assert.equal(part.match(/<a class="book edition"><b>/g).length, 34, id + ' still names its languages');
+    assert.equal(part.match(/<a class="book(?: edition)?">(?:<span class="cover [^>]+><\/span>)?<b>/g).length, 34, id + ' still names its languages');
   }
   assert.ok(script.includes(note) && script.includes("const THROUGH_MARS = 'https://malign.io/#adults-books'"));
 });

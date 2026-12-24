@@ -75,13 +75,13 @@ class EditionChecks(unittest.TestCase):
         self.assertFalse(self.destination.exists())
 
     def verify(self, *keys, quiz=()):
-        expected = {"pip-little.pdf", "book-editions.json"} | {key + ".pdf" for key in keys}
+        expected = {"pip-christmas.pdf", "book-editions.json"} | {key + ".pdf" for key in keys}
         self.assertEqual({p.name for p in self.destination.iterdir()}, expected)
         self.assertEqual(stat.S_IMODE(self.destination.stat().st_mode), 0o700)
         for path in self.destination.iterdir():
             self.assertTrue(stat.S_ISREG(path.lstat().st_mode))
             self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
-        self.assertEqual((self.destination / "pip-little.pdf").read_bytes(), PDF)
+        self.assertEqual((self.destination / "pip-christmas.pdf").read_bytes(), PDF)
         manifest = {"version": 1, "approved": {}}
         for key in keys:
             data = READERS[key][1] if key in quiz else BOOKS[key][1]
@@ -129,7 +129,7 @@ class EditionChecks(unittest.TestCase):
     def test_quiz_requires_matching_switch_selection_and_independent_owner_file(self):
         self.reject(quiz=["maya"])
         self.approve("maya", quiz=["maya"])
-        for selection in [[], ["maya", "maya"], ["maya-2"], ["maya", "tayo"], ["pip-little"], ["other"]]:
+        for selection in [[], ["maya", "maya"], ["maya-2"], ["maya", "tayo"], ["pip-christmas"], ["other"]]:
             self.reject("maya", quiz=selection)
         with self.assertRaises(editions["Stopped"]):
             stage(self.source, self.destination, ["maya"], quiz=["maya"])
@@ -185,7 +185,7 @@ class EditionChecks(unittest.TestCase):
 
     def test_wrong_title_or_selection_never_activates_an_edition(self):
         self.approve("maya")
-        for keys in [(), ("maya-2",), ("maya", "maya"), ("maya", "tayo"), ("pip-little",), ("other",)]:
+        for keys in [(), ("maya-2",), ("maya", "maya"), ("maya", "tayo"), ("pip-christmas",), ("other",)]:
             with self.assertRaises(editions["Stopped"]):
                 stage(self.source, self.destination, keys, self.approvals)
         with self.assertRaises(editions["Stopped"]):
@@ -266,7 +266,7 @@ class EditionChecks(unittest.TestCase):
 
     def test_no_existing_files_checkout_public_root_or_linked_parent(self):
         self.destination.mkdir()
-        marker = self.destination / "pip-little.pdf"
+        marker = self.destination / "pip-christmas.pdf"
         marker.write_bytes(b"untouched")
         with self.assertRaises(FileExistsError):
             stage(self.source, self.destination)

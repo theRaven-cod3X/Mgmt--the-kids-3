@@ -4804,7 +4804,7 @@
  "Draw a pixel design, add a short message and save the card. It stays on this device.": [
   "playground/ideas.js"
  ],
- "Stories, games and songs, with a chapter of big questions for teens. Free, in 32 languages.": [
+ "Stories, games and songs, with a book of big questions for teens. Free, in 32 languages.": [
   "playground/ideas.js"
  ],
  "Pip’s little books in 32 languages": [
@@ -4842,9 +4842,6 @@
  "Free PDF · 32 languages": [
   "shop-adults/catalogue.js"
  ],
- "Free for everyone, 2 to 3 MB a language. No account, no wallet.": [
-  "shop-adults/catalogue.js"
- ],
  "the book collection": [
   "shop-adults/catalogue.html"
  ],
@@ -4866,7 +4863,13 @@
  "Read it in The Little Book of Pip": [
   "shop-adults/catalogue.js"
  ],
- "The Little Book of Pip includes this one. Free, in 32 languages.": [
+ "The Little Book of Pip includes this one. For readers aged 18 and over.": [
+  "shop-adults/catalogue.js"
+ ],
+ "For readers aged 18 and over.": [
+  "shop-adults/catalogue.js"
+ ],
+ "Sign in to read · 18+": [
   "shop-adults/catalogue.js"
  ],
  "Maya’s third book: crypto, and the promises people keep to each other.": [
@@ -8013,7 +8016,7 @@
  "Read it to me": [
   "playground/pip-riddle.js"
  ],
- "That was fun! The whole book is waiting for you.": [
+ "That was fun! More books are waiting for you.": [
   "playground/pip-riddle.js"
  ],
  "Choose a book": [

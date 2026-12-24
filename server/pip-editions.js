@@ -1,43 +1,10 @@
-// Pip's three books in their published languages: the approved file of each, then its SHA-256, as
+// Pip's two open books beside the age books, in their published languages: the approved file of each, then its SHA-256, as
 // tools/library/published.json lists them (test/book-languages.test.js keeps the two alike). The game reads its own
 // copy of a translation from BOOKS_DIR as <key>.<language>.pdf, and hands it over only when the bytes have this
 // fingerprint. English is the catalogue's own edition (BOOKS in public/config.js). The cat and dog editions stay on
 // the children's page: here a reading language is always a human one.
 /** @type {Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>} */
 export const PIP_EDITIONS = Object.freeze({
-  'pip-little': Object.freeze({
-    ar: ['Kitab-Pip-assaghir-AR.pdf', 'fcd197d5201d290ce489c6afe00ae012c7933e9f41f4d285dd14b4997f625af8'],
-    bn: ['Piper-chhotto-boi-BN.pdf', '7618815b0226ac490b7930aaadb4a4df6b242225fb30366a0d079a6d9967253c'],
-    cs: ['Mala-knizka-o-Pipovi-CS.pdf', 'f08090a8f79081a8f1efa8f017b8ee71fa93e759e748d42bb65de980acb11c07'],
-    de: ['Das-kleine-Buch-von-Pip-DE.pdf', '650a6a768e394ab8599db228d1a3f0e1f553f509981a05120351bba4f3f0a167'],
-    el: ['To-mikro-vivlio-tou-Pip-EL.pdf', 'b13ab572971f6eebe26c81d51322aa471c864ee2867233be170b9bf040850a23'],
-    es: ['El-librito-de-Pip-ES.pdf', 'f841823944770923862e919c92f26cfe8dcb1abee75d59db9393d5699116d621'],
-    fa: ['Ketab-e-kuchak-e-Pip-FA.pdf', '23da64737414e13caa69df407181b6980b06edea99df8dc825e4036bb3516219'],
-    fi: ['Pipin-pieni-kirja-FI.pdf', 'f0c88a2595da1134ded09aaa343fb1a577f6f52adc6f9653b6ab994d26db6fbe'],
-    fr: ['Le-petit-livre-de-Pip-FR.pdf', '66ece28b228f30b1b018cda6c37640741d8971e29d2dce44063d6e8a4c0bfbbc'],
-    he: ['Hasefer-hakatan-shel-Pip-HE.pdf', '954c193745da57e6979533ad3fe6030f51648ca70f30638243e0ed7e82436bd2'],
-    hi: ['Pip-ki-chhoti-kitab-HI.pdf', '2fcd6b1bb998a46bb78bdee5fc38287824e03f6b1fc0f6f92f3b24c56a181169'],
-    hu: ['Pip-kis-konyve-HU.pdf', 'f8b7641fdd72d72a639aef209c8ea43a649a0e81f53998176fe5c86bbdefdd05'],
-    id: ['Buku-kecil-tentang-Pip-ID.pdf', 'f5dd6ac4c3419cdbcb972d536a4abe1c21e647654b109d2beaddae64b39b9697'],
-    it: ['Il-piccolo-libro-di-Pip-IT.pdf', '5e3052f8a398632d88aa97c868b07026f88c6c82853676aa3b7124f159d85d34'],
-    ja: ['Pippu-no-chiisana-hon-JA.pdf', 'dfb5bb59f5134c9e55763811821da6d6311bf7f32535f5b359ab0ff4fe350246'],
-    ko: ['Pip-ui-jageun-chaek-KO.pdf', '798bd8bbff4dba73412d41cc678b1689c287c3347c654d02b04674b762dbc19a'],
-    lt: ['Mazoji-Pipo-knygele-LT.pdf', '4f8c5ab737f132096ae5fd167c5cea8718de0a74a844c3003ae1bc01accb0768'],
-    nl: ['Het-kleine-boek-van-Pip-NL.pdf', '42d8b1b46b4eaa84f4f8fa8708cbe1e8f4214330670b429e65339801a406e7b5'],
-    pl: ['Mala-ksiazeczka-o-Pipie-PL.pdf', '1a60e86d07d37ec3efab87d306f53ab9cb70fafa3bea8bccac1f9b6aeb6a842d'],
-    pt: ['O-livrinho-do-Pip-PT.pdf', '75ee7f288f5a7fd101c3d0a818880cbc6e6346978f9a85c2be66cf7a2440c34d'],
-    ro: ['Cartea-mica-a-lui-Pip-RO.pdf', 'c9244fecb3813c4a9a7b9f4696dfbfe3460f6bb7978075fcc35a0265b952562c'],
-    ru: ['Malenkaya-knizhka-pro-Pipa-RU.pdf', '45e685b7f4e1ba2dd2429963120c3a430fea2b295f3ca53ddb8a2f0f86a151c7'],
-    sk: ['Mala-knizka-o-Pipovi-SK.pdf', '1bb9bb0e4c8aeceed35c47106309e4293928b051f1acf194ac86a40d29088ef8'],
-    sv: ['Lilla-boken-om-Pip-SV.pdf', 'fba6c39d1de85e4cea95720d612877796fe6e158a293a09b487e5d145764f9af'],
-    sw: ['Kitabu-kidogo-cha-Pip-SW.pdf', '3b6d799c0c72a6adfeadebf2e8b686e06a34d03f8dbf84c86d9c0baac5aa6942'],
-    ta: ['Pippin-chinna-puthagam-TA.pdf', 'be1eaf5bad4e6d5a44fccc58536b69ee2ec59782c3fbb810288a2b7837ac34d6'],
-    th: ['Nangsue-lem-lek-khong-Pip-TH.pdf', '23bd1cb4f1aeb9e30a30365983cf46f48934564ad5ac93890ae1c73ddc7f8ac0'],
-    tr: ['Pipin-kucuk-kitabi-TR.pdf', 'c96355a4258b83cc58e5d0552b762cb0f69d6b35e526df45e8d63454c077b705'],
-    uk: ['Malenka-knyzhka-pro-Pipa-UK.pdf', '84f454551df925e4944804fb0e098265c50e0bf6ab2b43d0e89bc1009d056463'],
-    vi: ['Cuon-sach-nho-cua-Pip-VI.pdf', '545113ba4eb7d16aa8536cb43c06817b1cf17588890c2083a2be233147f3fd57'],
-    zh: ['Pipu-de-xiao-shu-ZH.pdf', '494f4775076cf411b11db500fa8144047135ebfab19027e226a3db2720eed068'],
-  }),
   'pip-christmas': Object.freeze({
     ar: ['Pip-wal-Dhaka-al-Istinai-Ghayr-al-Mukhif-Jiddan-AR.pdf', 'fd1f0c04b779eeb4acdfcd2ad3e8688336ad24b6722e6f8f206c02156e8de459'],
     bn: ['Pip-ar-Toto-Bhoyer-Noy-Emon-AI-BN.pdf', '85d9d6771c4988dae666a40e84cc34db5792d36b143bb9700fb18c3b9b0e30a5'],

@@ -61,14 +61,14 @@ if (picker && language && download) {
     if (!edition) return;
     language.lang = edition.lang;
     language.dir = edition.dir;
+    // Only the Little Book has a picture of its first page in every language.
+    if (cover && editions.size > 5 && byId('little-books')?.contains(edition.link)) cover.className = 'cover cover-' + language.value.toUpperCase();
     if (closed) return;
     download.href = edition.link.href;
     download.dataset.tip = edition.link.dataset.tip || '';
     download.setAttribute('aria-label', 'Get PDF · ' + edition.name);
     // The site speaks a few languages that the books do not speak yet.
     if (onlyEnglish) onlyEnglish.hidden = !!wanted || editions.has(document.documentElement.lang);
-    // Only the Little Book has a picture of its first page in every language.
-    if (cover && editions.size > 5 && byId('little-books')?.contains(edition.link)) cover.className = 'cover cover-' + language.value.toUpperCase();
   };
   /** The books with a title for every language carry it in the language of the reader. */
   const nameCovers = () => {
@@ -290,7 +290,7 @@ if (play && leaf && strip && chapters && back instanceof HTMLButtonElement && ne
     const again = el('button', { type: 'button', class: 'btn' }, ['Play again']);
     again.addEventListener('click', () => { lit.clear(); for (const part of strip.children) part.classList.remove('lit'); turnTo(0); });
     return [
-      el('h3', { class: 'play-ask', 'aria-live': 'polite' }, ['That was fun! The whole book is waiting for you.']), scene,
+      el('h3', { class: 'play-ask', 'aria-live': 'polite' }, ['That was fun! More books are waiting for you.']), scene,
       el('div', { class: 'play-end' }, [el('a', { class: 'btn go', href: '#book-picker' }, ['Choose a book']), again]),
     ];
   };
