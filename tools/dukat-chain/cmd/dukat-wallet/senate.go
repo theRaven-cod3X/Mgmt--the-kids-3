@@ -203,7 +203,7 @@ func seal(vote string, id uint64, stage uint8, voter, ballot, salt string) strin
 
 func saltOK(salt string) bool {
 	data, err := hex.DecodeString(salt)
-	return err == nil && len(data) == 32
+	return err == nil && len(data) == 32 && hex.EncodeToString(data) == salt
 }
 
 // salt is the secret of one ballot. The wallet's own key makes it, and makes the same one again when the ballot is
