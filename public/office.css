@@ -139,7 +139,7 @@ nav.office-home { min-width: 0; gap: 4px 18px; }
   :is(#contracts,#practice) td:first-child { grid-template-columns:auto minmax(0,1fr); gap:.55em; }
 }
 #office .office-row :is(input[type=text],select) { width: auto; max-width: 100%; }
-#office :is(button,input,select,summary):focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
+#office :is(button,input,select,textarea,summary):focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
 @media (min-width: 64rem) {
   #office .office-entry { align-items: stretch; }
 }
@@ -188,7 +188,7 @@ body[data-place] #office .office-signin { width: 100%; max-width: 40rem; margin-
 @media (min-width: 900px) { body[data-place] #office .office-head .soft { max-width: 46ch; margin-inline: auto; text-align: center; } }
 
 /* Reviews of the books: each on its own slip, the words first. */
-#reviews h3 { margin: 0; }
+:is(#reviews, #reports) h3 { margin: 0; }
 .review-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 14px; align-items: start; }
 .review-card { display: grid; gap: 10px; min-width: 0; padding: 16px; border: 2px solid var(--edge); border-radius: 16px; background: var(--paper, #fff); overflow-wrap: anywhere; }
 .review-card :is(h4, p) { margin: 0; }
@@ -196,7 +196,7 @@ body[data-place] #office .office-signin { width: 100%; max-width: 40rem; margin-
 .review-card .review-words { padding-inline-start: 12px; border-inline-start: 4px solid var(--gold); }
 .review-card .office-row > p { flex-basis: 100%; font-weight: 700; }
 .review-card .office-note:empty { display: none; }
-#reviews .btn { min-height: 48px; }
+:is(#reviews, #reports) .btn { min-height: 48px; }
 .review-shown summary { min-height: 48px; padding-block: 10px; cursor: pointer; font-weight: 800; }
 .review-shown[open] summary { margin-bottom: 8px; }
 .review-stars { display: inline-flex; gap: 5px; color: var(--line); }
@@ -205,3 +205,11 @@ body[data-place] #office .office-signin { width: 100%; max-width: 40rem; margin-
 @media (forced-colors: active) { .review-stars { color: GrayText; } .review-stars .lit { color: Highlight; } }
 body[data-place] .review-card { border: 0; border-radius: 0; clip-path: var(--pl-steps); background: var(--pl-raise); --pl-btn: var(--pl-press); }
 @media (forced-colors: active) { body[data-place] .review-card { clip-path: none; border: 1px solid CanvasText; } }
+
+/* Reports: what was drawn beside what it became, then what people said about it. */
+.report-pictures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.report-pictures figure { display: grid; gap: 4px; margin: 0; }
+.report-pictures canvas { width: 100%; height: auto; aspect-ratio: 1; image-rendering: pixelated; }
+.report-notes { margin: 0; padding-inline-start: 20px; }
+.report-reason { display: grid; gap: 6px; font-weight: 700; }
+.report-reason textarea { width: 100%; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper, #fff); color: var(--ink); min-height: 64px; box-sizing: border-box; padding: 10px; font: inherit; font-weight: 400; resize: vertical; }

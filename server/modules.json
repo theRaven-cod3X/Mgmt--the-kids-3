@@ -151,6 +151,7 @@
       "files": [
         "office.js",
         "office-api.js",
+        "report-desk.js",
         "analytics.js",
         "running-costs.js",
         "love-pool.js",
