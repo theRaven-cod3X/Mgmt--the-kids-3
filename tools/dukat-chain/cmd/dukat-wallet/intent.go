@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 
 	"cosmossdk.io/math"
 
@@ -29,7 +30,10 @@ type intent struct {
 	Choice    string    `json:"choice,omitempty"`    // vote
 	Proposal  *proposal `json:"proposal,omitempty"`
 	Matter    *matter   `json:"matter,omitempty"` // open_case (jury.go), where ID and Choice are a case's and a juror's
-	Signer    string    `json:"signer,omitempty"` // new_key: the public half, as it stands on a card
+	Signer    string    `json:"signer,omitempty"` // new_key, create_validator: the public half, as it stands on a card
+	From      string    `json:"from,omitempty"`   // move: the validator the stake leaves
+	Name      string    `json:"name,omitempty"`   // create_validator
+	Keeps     string    `json:"keeps,omitempty"`  // create_validator: the commission, in percent
 
 	// In the game (game.go).
 	World  string `json:"world,omitempty"`  // the ID of a world
@@ -48,11 +52,14 @@ type proposal struct {
 	Summary string `json:"summary"`
 	Link    string `json:"link,omitempty"`
 	// What the timelock does if the proposal passes. Without one it is a statement.
-	Action  string      `json:"action,omitempty"` // pay, add_member, remove_member, stake_treasury or set_verdict
+	Action  string      `json:"action,omitempty"` // pay, add_member, remove_member, stake_treasury, set_verdict or let_in
 	Who     string      `json:"who,omitempty"`
 	Amount  string      `json:"amount,omitempty"`
 	Fact    *factMatter `json:"fact,omitempty"` // set_verdict: an appeal against what a jury found
 	Verdict string      `json:"verdict,omitempty"`
+	// let_in: what it takes for Who to run a validator (validator.go). The chain is asked for these.
+	member bool
+	until  int64
 }
 
 type object = map[string]any
@@ -94,6 +101,9 @@ func (p *proposal) actions() ([]object, error) {
 			return nil, errors.New("an appeal names a fact that a jury decided, and says true, false or between")
 		}
 		return []object{{"set_verdict": object{"world": p.Fact.World, "kind": p.Fact.Kind, "value": p.Fact.Value, "verdict": verdict}}}, nil
+	}
+	if p.Action == "let_in" {
+		return p.letIn()
 	}
 	return nil, fmt.Errorf("%q is not something a proposal here can do", p.Action)
 }
@@ -144,8 +154,12 @@ func (c *chain) message(ctx context.Context, from sdk.AccAddress, in intent) (sd
 			return nil, errors.New("choose a validator")
 		}
 		return distrtypes.NewMsgWithdrawDelegatorReward(from.String(), in.Validator), nil
+	case "move":
+		return move(from, in)
 	case "new_key":
 		return newKey(from, in.Signer)
+	case "create_validator":
+		return createValidator(from, in)
 	case "propose":
 		p := in.Proposal
 		if p == nil || strings.TrimSpace(p.Title) == "" {
@@ -153,6 +167,11 @@ func (c *chain) message(ctx context.Context, from sdk.AccAddress, in intent) (sd
 		}
 		if p.Kind != "ordinary" && p.Kind != "charter" {
 			return nil, errors.New("a proposal is an ordinary one, or a change to the Charter")
+		}
+		if p.Action == "let_in" {
+			if err := c.readyToLetIn(ctx, p); err != nil {
+				return nil, err
+			}
 		}
 		do, err := p.actions()
 		if err != nil {
@@ -466,7 +485,11 @@ func inWords(raw json.RawMessage) string {
 		}
 		UpdateMembers *struct{ Add, Remove []string } `json:"update_members"`
 		StakeTreasury *struct{ Amount string }        `json:"stake_treasury"`
-		SetVerdict    *struct {
+		GrantLicence  *struct {
+			Operator string
+			Until    int64
+		} `json:"grant_licence"`
+		SetVerdict *struct {
 			factMatter
 			Verdict string
 		} `json:"set_verdict"`
@@ -498,6 +521,8 @@ func inWords(raw json.RawMessage) string {
 			if n, err := sdk.ParseCoinNormalized(a.StakeTreasury.Amount + dukat.Denom); err == nil {
 				return fmt.Sprintf("Stake %s of the treasury, in equal parts with every validator", inDukaty(n.Amount))
 			}
+		case a.GrantLicence != nil:
+			return fmt.Sprintf("Let %s run a validator until %s", a.GrantLicence.Operator, time.Unix(a.GrantLicence.Until, 0).UTC().Format("2 January 2006"))
 		case a.SetVerdict != nil:
 			return fmt.Sprintf("Write down as %s: %s, %s, of the world %s", a.SetVerdict.Verdict, a.SetVerdict.Kind, a.SetVerdict.Value, a.SetVerdict.World)
 		case a.SetFactKinds != nil:

@@ -197,7 +197,11 @@ func pageHandler(node string, files fs.FS) http.Handler {
 		if err != nil {
 			return nil, err
 		}
-		return c.prepare(r.Context(), ask.PublicKey, msgs...)
+		d, err := c.prepare(r.Context(), ask.PublicKey, msgs...)
+		if err == nil && d.Warning != "" { // Keplr cannot show it
+			return nil, errors.New(d.Warning + ". If you want that, use dukat-wallet in the terminal")
+		}
+		return d, err
 	})
 	answer("POST /api/send", func(r *http.Request, c *chain) (any, error) {
 		var ask struct {

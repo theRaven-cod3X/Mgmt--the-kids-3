@@ -17,6 +17,7 @@ const tracked = existsSync(ROOT + '.git')
   ? execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\0').filter(Boolean)
   : walk('');
 const contracts = read('.github/workflows/contracts.yml');
+const desktop = read('.github/workflows/desktop-app.yml');
 const tests = read('.github/workflows/test.yml');
 
 test('the contracts build names every contract that becomes a wasm file', () => {
@@ -29,7 +30,10 @@ test('the contracts build names every contract that becomes a wasm file', () => 
 
 test('every Rust lock file in the repository is scanned for known flaws', () => {
   const locks = tracked.filter((file) => /(^|\/)Cargo\.lock$/.test(file));
-  assert.deepEqual(locks, ['contracts/Cargo.lock'], 'a new lock file needs its own scan step');
+  assert.deepEqual(locks, ['apps/dukat/src-tauri/Cargo.lock', 'contracts/Cargo.lock'], 'a new lock file needs its own scan step');
+  assert.match(desktop, /working-directory: apps\/dukat\n/);
+  assert.match(desktop, /run: cargo \+stable install cargo-audit --version \d+\.\d+\.\d+ --locked && cargo \+stable audit --file src-tauri\/Cargo\.lock\n/);
+  assert.doesNotMatch(desktop, /cargo[^\n]*audit[^\n]*(--ignore|\|\| true)|continue-on-error/);
   assert.match(contracts, /working-directory: contracts/);
   assert.match(contracts, /run: cargo \+stable install cargo-audit --version \d+\.\d+\.\d+ --locked && cargo \+stable audit --file Cargo\.lock\n/);
   assert.doesNotMatch(contracts, /cargo[^\n]*audit[^\n]*(--ignore|\|\| true)|continue-on-error/);

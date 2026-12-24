@@ -1,0 +1,251 @@
+<script lang="ts">
+	import { wallet, whyNot } from '#lib/api.ts';
+	import { app } from '#lib/app.svelte.ts';
+	import { paint } from '#lib/board.ts';
+	import type { Film, Game, OneWorld, World } from '#lib/types.ts';
+	import { count, nice, nothing, number, plural, square } from '#lib/words.ts';
+	import Copy from '#lib/ui/Copy.svelte';
+	import Dialog from '#lib/ui/Dialog.svelte';
+	import Draw from '#lib/ui/Draw.svelte';
+	import Form from '#lib/ui/Form.svelte';
+	import NoChain from '#lib/ui/NoChain.svelte';
+	import Picture from '#lib/ui/Picture.svelte';
+	import Watch from '#lib/ui/Watch.svelte';
+
+	let game = $state<Game | null>(null);
+	let wrong = $state('');
+	const me = $derived(app.me?.address);
+
+	async function look() {
+		const who = me;
+		try {
+			const next = await wallet<Game>('game', { address: who ?? '' });
+			if (who === me) [game, wrong] = [next, ''];
+		} catch (e) {
+			wrong = whyNot(e);
+		}
+	}
+	// With every new block, and every second while this computer looks for a board.
+	const block = $derived(app.look?.height);
+	$effect(() => {
+		void [block, me];
+		void look();
+	});
+	const searching = $derived(Boolean(game?.search && !game.search.found));
+	$effect(() => {
+		if (!searching) return;
+		const t = setInterval(look, 1000);
+		return () => clearInterval(t);
+	});
+
+	const worlds = $derived((game?.worlds ?? []).toSorted((a, b) => Number(a.settled) - Number(b.settled) || b.generations - a.generations || (a.id < b.id ? -1 : 1)));
+	const own = $derived(worlds.filter((w) => w.owner === me));
+	const others = $derived(worlds.filter((w) => w.owner !== me && (w.asked || w.stake)));
+	const time = (s: number) => (s < 1 ? 'less than a second' : s < 90 ? plural(s, 'second', 'seconds') : plural(Math.round(s / 60), 'minute', 'minutes'));
+
+	// ---------- a match ----------
+	const empty = () => [Array<number>(64).fill(0), Array<number>(256).fill(0)];
+	let [small, big] = $state(empty());
+	const drawn = $derived([...small, ...big].reduce((a, b) => a + b, 0));
+	let color = $state(3);
+	let guess = $state('');
+	let playing = $state(false);
+	let film = $state<Film | null>(null);
+	let waiting = $state('');
+
+	const chance = () => ([small, big] = empty().map((b) => b.map(() => (Math.random() < 0.3 ? 1 : 0))));
+	async function play(e: SubmitEvent) {
+		e.preventDefault();
+		if (drawn < 3) return void (wrong = 'Draw at least three squares.');
+		const landed = await app.sign({ do: 'play', small: small.join(''), big: big.join(''), color, guess }, 'Your drawing is on the chain', () => 'Pip draws in the next block.');
+		if (!landed?.world) return;
+		playing = false;
+		[small, big] = empty();
+		guess = '';
+		// Pip's squares come out of the block after the player's.
+		waiting = landed.world;
+		try {
+			for (let tries = 0; tries < 60 && waiting; tries++) {
+				const w = await wallet<OneWorld>('world', { world: waiting });
+				if (w.settled) {
+					await watch(w.id);
+					break;
+				}
+				await new Promise((r) => setTimeout(r, 1000));
+			}
+		} catch (x) {
+			wrong = whyNot(x);
+		}
+		waiting = '';
+		await look();
+	}
+	async function watch(id: string) {
+		try {
+			film = await wallet<Film>('film', { world: id });
+		} catch (e) {
+			wrong = whyNot(e);
+		}
+	}
+
+	// ---------- growing ----------
+	let form = $state<{ is: 'grow' | 'join' | 'give' | 'bring'; world?: World } | null>(null);
+	let amount = $state('');
+	let to = $state('');
+	function open(is: 'grow' | 'join' | 'give' | 'bring', world?: World) {
+		amount = is === 'join' ? number(game?.minStake) : '';
+		to = '';
+		saved = null;
+		form = { is, world };
+	}
+	async function search(world: string) {
+		try {
+			await wallet('search', { address: me, world });
+			await look();
+		} catch (e) {
+			wrong = whyNot(e);
+		}
+	}
+	const act = (intent: Parameters<typeof app.sign>[0], title: string, done?: Parameters<typeof app.sign>[2]) => async () => {
+		form = null;
+		if (await app.sign(intent, title, done)) await look();
+	};
+	const solve = (w: World, nonce: number) =>
+		act({ do: 'solve_world', world: w.id, nonce }, 'Handed in', (l) => (l.accepted ? `The world has grown, and you were paid ${nice(l.paid)} DUKT.` : 'That was no answer: the board settled too early. A part of your stake was burned.'));
+
+	// ---------- a world from the website's game ----------
+	let saved = $state<{ text: string; words: string; side: number; end: string } | null>(null);
+	let badFile = $state(false);
+	async function pick(e: Event & { currentTarget: HTMLInputElement }) {
+		saved = null;
+		badFile = false;
+		const file = e.currentTarget.files?.[0];
+		if (!file) return;
+		try {
+			// A real one is far smaller. dukat-wallet and the chain check what is in it.
+			const text = file.size < 200_000 ? await file.text() : '';
+			const list = JSON.parse(text);
+			const last = list.at(-1);
+			const side = 32 * 2 ** last.level;
+			if (last.end.length !== side * side) throw new Error('not a board');
+			saved = {
+				text,
+				side,
+				end: last.end,
+				words: `${square(side)} board · ${plural(last.generations, 'generation', 'generations')}${list.length > 1 ? `. The ${square(32)} board it began with becomes your NFT, and the bigger ones are kept as its history.` : ''}`
+			};
+		} catch {
+			badFile = true;
+		}
+	}
+</script>
+
+{#snippet card(w: World)}
+	{const mine = $derived(w.owner === me)}
+	{const s = $derived(game?.search?.world === w.id && game.search.address === me ? game.search : null)}
+	<li class="block world">
+		<Picture world={w} />
+		<div>
+			<h3>World {w.id.slice(0, 6)}</h3>
+			{#if !w.settled}<p class="quiet">Pip answers in the next block.</p>{:else}
+				<p class="quiet">{square(w.side)} board · {plural(w.generations, 'generation', 'generations')}</p>
+				{#if w.match}<p class="quiet">{w.match.player === me ? 'You' : 'Player'} {w.match.points ?? 0}, Pip {w.match.pip_points ?? 0}</p>{/if}
+				{#if w.asked}
+					<p>Wants a {square(w.asked.side)} board that develops for {count(w.asked.target)} generations.</p>
+					<p class="quiet">{mine ? 'You set' : 'Pays'} {nice(w.asked.fee)} DUKT{mine ? ' aside' : ''} · {plural(w.players, 'player has', 'players have')} a stake here</p>
+				{:else if mine && !w.next}
+					<p class="quiet">{w.generations ? 'This is the biggest board there is.' : 'Nothing lived here, so it cannot grow.'}</p>
+				{/if}
+				{#if w.stake}<p class="quiet">Your stake: {nice(w.stake)} DUKT</p>{/if}
+				{#if w.asked && w.stake && me}
+					<div class="search">
+						{#if !s}<p>You are in. Your computer can look for the board now.</p><div class="acts"><button class="go" onclick={() => search(w.id)}>Start looking</button></div>
+						{:else if s.found}<p>Found after {plural(s.tries, 'try', 'tries')} in {time(s.seconds)}.</p><div class="acts"><button class="go" onclick={solve(w, s.nonce)}>Hand it in</button></div>
+						{:else}<p>Looking. {plural(s.tries, 'try', 'tries')} in {time(s.seconds)}.</p><p class="quiet small">It goes on while this app is open.</p><div class="acts"><button class="cancel" onclick={() => wallet('search_end').then(look)}>Stop</button></div>{/if}
+					</div>
+				{/if}
+				<div class="acts">
+					{#if mine && w.next}<button class="go" onclick={() => open('grow', w)}>Ask for a bigger board</button>{/if}
+					{#if me && w.asked && !w.stake}<button class={mine ? '' : 'go'} onclick={() => open('join', w)}>Join with a stake</button>{/if}
+					<button onclick={() => watch(w.id)}>{w.side > 32 ? 'Watch it grow' : w.match ? 'Watch the match' : 'Watch it live'}</button>
+					{#if w.stake}<button onclick={act({ do: 'leave_world', world: w.id }, 'Your stake is back')}>Take your stake back</button>{/if}
+					{#if mine && w.asked}<button onclick={act({ do: 'close_world', world: w.id }, 'Closed. The fee is back')}>Close the request</button>{/if}
+					{#if mine && !w.asked}<button onclick={() => open('give', w)}>Give it away</button>{/if}
+					<Copy text={w.id} label="Copy its ID" />
+				</div>
+			{/if}
+		</div>
+	</li>
+{/snippet}
+
+<div class="head">
+	<h1>Worlds</h1>
+	{#if me && game}<div class="acts"><button class="raised" onclick={() => open('bring')}>Bring a finished world</button><button class="go" onclick={() => (playing = !playing)}>{playing ? 'Close the drawing' : 'Play Pip'}</button></div>{/if}
+	<p>You draw, you say whether life goes on, and Pip answers in the next block. The world is then yours, and other computers can make it grow.</p>
+</div>
+{#if !app.look || !game}{#if app.look && !wrong}<p class="quiet">Looking…</p>{:else if wrong && app.look}<p class="wrong" role="alert">{wrong}</p>{:else}<NoChain />{/if}{:else}
+	{#if wrong}<p class="wrong" role="alert" style="margin-bottom:14px">{wrong}</p>{/if}
+	{#if playing}
+		<form class="block" onsubmit={play} style="display:grid;gap:18px;margin-bottom:24px;--mine:var(--c{color})">
+			<p class="quiet">Pip gets no more squares than you, and he sees yours only after you have sent them.</p>
+			<div class="boards">
+				<div><h3>Small board</h3><Draw n={8} bind:cells={small} label="Small board" /></div>
+				<div><h3>Big board</h3><Draw n={16} bind:cells={big} label="Big board" /></div>
+			</div>
+			<div class="acts"><button type="button" onclick={chance}>Draw for me</button><button type="button" onclick={() => ([small, big] = empty())}>Clear</button><span class="quiet" role="status">{plural(drawn, 'square', 'squares')}</span></div>
+			<fieldset class="pick three"><legend>Your colour</legend>
+				{#each ['Red', 'Green', 'Blue'] as c, i (c)}<label><input type="radio" name="color" value={i + 1} bind:group={color} /><span class="dot" style:--dot="var(--c{i + 1})">{c}</span></label>{/each}
+			</fieldset>
+			<fieldset class="pick"><legend>Your prophecy: is anything alive after 24 generations?</legend>
+				<label><input type="radio" name="guess" value="lives" bind:group={guess} required /><span>Life goes on</span></label>
+				<label><input type="radio" name="guess" value="dies" bind:group={guess} required /><span>It dies out</span></label>
+			</fieldset>
+			<div class="acts"><button class="go">Play Pip</button><span class="quiet small">A match costs {nice(game.mintFee)} DUKT, which is burned, and the network’s fee. You win points, never coins.</span></div>
+		</form>
+	{/if}
+	{#if me}
+		<h2>Your worlds</h2>
+		<ul class="list" style="margin-top:12px">{#each own as w (w.id)}{@render card(w)}{:else}<li class="block quiet">You have none yet. Your first match makes one.{nothing(app.look.balance) ? ' A match costs a little, so somebody with test coins has to send you some first.' : ''}</li>{/each}</ul>
+	{/if}
+	<section>
+		<h2>Worlds that want to grow</h2>
+		<p class="quiet">A bigger board has to develop for {game.times} times as many generations as the world has lived. Whoever finds one is paid the owner’s fee.</p>
+		<ul class="list" style="margin-top:12px">{#each others as w (w.id)}{@render card(w)}{:else}<li class="block quiet">Nobody else asks for a bigger board now.</li>{/each}</ul>
+	</section>
+{/if}
+
+{#if waiting && !film}
+	<Dialog title="Pip is drawing" onclose={() => (waiting = '')}><p class="quiet" role="status">His squares come out of the next block.</p></Dialog>
+{/if}
+{#if film}<Watch world={film} {me} onclose={() => (film = null)} />{/if}
+{#if form?.is === 'grow' && form.world?.next && game}
+	{const w = $derived(form.world)}
+	<Form title="Ask for a bigger board" go="Go on" act={act({ do: 'open_world', world: w.id, maxFee: w.next?.maxFee }, 'Your world wants to grow')} onclose={() => (form = null)}>
+		<p>The new board is {square(form.world.next.side)}. Life on it has to develop for {count(form.world.next.target)} generations, {game.times} times as many as now. You set {nice(form.world.next.fee)} DUKT aside.</p>
+		<p class="quiet">The fee waits on the chain and goes to whoever finds the board. You can close the request and take the fee back until then.</p>
+	</Form>
+{:else if form?.is === 'join' && form.world && game}
+	{const w = $derived(form.world)}
+	<Form title="Stake behind this world" go="Go on" act={async () => act({ do: 'join_world', world: w.id, amount }, 'You are in')()} onclose={() => (form = null)}>
+		<p class="quiet">Only who stakes at least {nice(game.minStake)} DUKT can hand in an answer. You can take it back at any time. A false answer burns {game.burned}% of it, and this program checks each answer before you sign.</p>
+		<label>How many DUKT<input bind:value={amount} required inputmode="decimal" autocomplete="off" /></label>
+	</Form>
+{:else if form?.is === 'give' && form.world}
+	{const w = $derived(form.world)}
+	<Form title="Give this world away" go="Go on" act={async () => act({ do: 'give_world', world: w.id, to }, 'Given')()} onclose={() => (form = null)}>
+		<p class="quiet">It then belongs to them, and only they can give it back.</p>
+		<label>To<small>An address that starts with dukat1 or cosmos1</small><input bind:value={to} required autocomplete="off" spellcheck="false" autocapitalize="none" /></label>
+	</Form>
+{:else if form?.is === 'bring' && game}
+	<Form title="Bring a finished world" go="Go on" disabled={!saved} act={async () => act({ do: 'bring_world', file: saved?.text }, 'Your world is on the chain')()} onclose={() => (form = null)}>
+		<p class="quiet">In the game, open a finished world and choose “Export world replay”. Then pick the saved file here.</p>
+		<label>The saved world<input type="file" accept=".json,application/json" onchange={pick} /></label>
+		{#if badFile}<p class="wrong" role="alert">This is not a world the game saved.</p>{/if}
+		{#if saved}
+			{const s = $derived(saved)}
+			<!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
+			<canvas width="256" height="256" style="width:200px" {@attach (c: HTMLCanvasElement) => paint(c, s.side, (i) => Number(s.end[i]))} role="img" aria-label="How the world ended"></canvas>
+			<p role="status">{saved.words}</p>
+		{/if}
+		<p class="quiet"><b>Its drawings and your address stay on the chain for good, and everyone can see them.</b> The NFT costs {nice(game.mintFee)} DUKT, which is burned, and the network’s fee.</p>
+	</Form>
+{/if}

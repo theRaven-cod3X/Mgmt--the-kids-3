@@ -26,11 +26,11 @@ before changing the existing project. Keep the youth sites account-free and offl
 ## Never
 - Write, guess or ask for the owner's real name, e-mail, birth year, location, family or time zone, or copy the owner's messages verbatim into the repository. The owner signs as **R.P.T.P 🙏❤️**.
 - Put a private key, seed phrase, share, password or API key in the repository, a test, a log or a chat. Secrets live only in `/etc/game/*.env` on the server and on the owner's offline media. `test/no-secrets.test.js` enforces part of this.
-- Add a way to make, type or store a private key in the browser, the app or the server.
+- Add a way to make, type or store a private key in the browser, the app or the server. One exception (owner, 24 Dec 2026): `apps/dukat`, the desktop app for practice chains with test coins, over `dukat-wallet`, which refuses every other chain (`docs/DESKTOP-APP.md`). Never log or send what is typed there.
 - Track people: no fingerprinting, analytics, tracking cookies or access logs; no real-name fields. Only the optional 18+ Firebase sign-in window may ask for an e-mail address. Never store it in game records or logs.
 - Send anything from the kids' or teenagers' pages, ask them for money or details, or link them to the adults' game.
 - Use the words Olympic, Olympiad, torch, flame or rings.
-- Add runtime npm dependencies or a build step outside `apps/web`. The SvelteKit build lives there with its own packages (owner, 23 Dec 2026; see `apps/web/README.md`); `server/` and the plain pages stay dependency-free.
+- Add runtime npm dependencies or a build step outside `apps/web` and the desktop app `apps/dukat`. The SvelteKit builds live there with their own packages (owner, 23 and 24 Dec 2026; see `apps/web/README.md` and `docs/DESKTOP-APP.md`); `server/` and the plain pages stay dependency-free.
 
 ## Commits
 Author `Claude <noreply@anthropic.com>` for Claude; other agents use their own bot identity, never a person's. Commit with `TZ=UTC`. End

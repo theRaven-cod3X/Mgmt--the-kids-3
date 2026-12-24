@@ -163,7 +163,7 @@ Coins, stake, open votes, open cases, approved code and open training tasks stay
 - A transaction with a false world takes a place in a block as a refused transaction. The world itself is never recorded.
 - Tips go to all validators by stake, not to the one that made the block.
 - The rehearsals run on one computer, one of them with a separate network for each node. Four real machines still have to show the same.
-- The validators on the cards are the whole network. Letting in a fifth node, or one that only watches, means changing `config.toml` on the others.
+- The validators on the cards are the whole network. Letting in a fifth node, or one that only watches, means changing `config.toml` on the others. On a laptop's chain `dukat-laptop let-in` does that ([guide](../../docs/DESKTOP-APP.md)).
 - Nobody outside the project has reviewed this code.
 
 ## Known security flaws

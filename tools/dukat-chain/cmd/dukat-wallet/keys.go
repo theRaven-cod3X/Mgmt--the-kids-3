@@ -26,8 +26,8 @@ import (
 // The wallets live in one folder of the person's own computer. The keys are in the SDK's encrypted file keyring
 // behind one passphrase. addresses.json beside it holds only names and public addresses, so looking needs none.
 //
-// Secret words are shown and typed on a real terminal only, never in a pipe, a file, a command's arguments or the
-// page. Nothing here can export a key.
+// Secret words are shown and typed on a real terminal, or in the window of the desktop app (desktop.go), never in a
+// file, a command's arguments or the page for Keplr. Nothing here can export a key.
 
 const (
 	// path is the first account Keplr shows for the same words.
@@ -42,10 +42,17 @@ type wallets struct {
 	tty *os.File
 }
 
+func notOnServer() error {
+	if _, err := os.Stat("/etc/game"); err == nil {
+		return errors.New("this is the project's server. A wallet never belongs here: use your own computer")
+	}
+	return nil
+}
+
 // onTerminal readies the wallets for something that needs a key or secret words.
 func onTerminal(dir string) (*wallets, error) {
-	if _, err := os.Stat("/etc/game"); err == nil {
-		return nil, errors.New("this is the project's server. A wallet never belongs here: use your own computer")
+	if err := notOnServer(); err != nil {
+		return nil, err
 	}
 	tty, err := os.OpenFile("/dev/tty", os.O_RDWR, 0)
 	if err != nil || !term.IsTerminal(int(os.Stdin.Fd())) {
@@ -54,15 +61,18 @@ func onTerminal(dir string) (*wallets, error) {
 	return &wallets{dir, tty}, nil
 }
 
-func (w *wallets) open() (keyring.Keyring, error) {
-	if err := os.MkdirAll(w.dir, 0o700); err != nil {
+func (w *wallets) open() (keyring.Keyring, error) { return openRing(w.dir, os.Stdin) }
+
+// openRing opens the encrypted keys. The passphrase is read when a key is first needed.
+func openRing(dir string, passphrase io.Reader) (keyring.Keyring, error) {
+	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, err
 	}
 	c, _, _, err := language()
 	if err != nil {
 		return nil, err
 	}
-	return keyring.New(prefix, keyring.BackendFile, w.dir, os.Stdin, c)
+	return keyring.New(prefix, keyring.BackendFile, dir, passphrase, c)
 }
 
 func (w *wallets) say(format string, a ...any) { fmt.Fprintf(w.tty, format+"\n", a...) }
@@ -130,11 +140,13 @@ func find(dir, text string) (sdk.AccAddress, error) {
 
 // ---------- making and bringing back ----------
 
-func (w *wallets) free(name string) error {
+func (w *wallets) free(name string) error { return freeName(w.dir, name) }
+
+func freeName(dir, name string) error {
 	if !plainName.MatchString(name) {
 		return errors.New("a name has up to 32 small letters, digits or dashes")
 	}
-	list, err := readAddresses(w.dir)
+	list, err := readAddresses(dir)
 	if err != nil {
 		return err
 	}
@@ -148,15 +160,10 @@ func (w *wallets) create(name string) (sdk.AccAddress, error) {
 	if err := w.free(name); err != nil {
 		return nil, err
 	}
-	entropy, err := bip39.NewEntropy(256)
+	words, err := newWords()
 	if err != nil {
 		return nil, err
 	}
-	phrase, err := bip39.NewMnemonic(entropy)
-	if err != nil {
-		return nil, err
-	}
-	words := strings.Fields(phrase)
 	w.say("This makes a wallet for test coins. In a moment you see its %d secret words, once.\n", wordCount)
 	w.say("  Write them on paper, in order. Whoever has them has the wallet.")
 	w.say("  No photo, no file, no chat. Nobody from this project ever asks for them.")
@@ -181,7 +188,41 @@ func (w *wallets) create(name string) (sdk.AccAddress, error) {
 			}
 		}
 	}
-	return w.keep(name, phrase)
+	return w.keep(name, strings.Join(words, " "))
+}
+
+func newWords() ([]string, error) {
+	entropy, err := bip39.NewEntropy(256)
+	if err != nil {
+		return nil, err
+	}
+	phrase, err := bip39.NewMnemonic(entropy)
+	return strings.Fields(phrase), err
+}
+
+// someOf picks three different places in the list of words.
+func someOf(words []string) ([]int, error) {
+	var ask []int
+	for len(ask) < 3 {
+		n, err := rand.Int(rand.Reader, big.NewInt(int64(len(words))))
+		if err != nil {
+			return nil, err
+		}
+		if i := int(n.Int64()); !slices.Contains(ask, i) {
+			ask = append(ask, i)
+		}
+	}
+	slices.Sort(ask)
+	return ask, nil
+}
+
+// written reads secret words that a person typed.
+func written(text string) (string, error) {
+	phrase := strings.Join(strings.Fields(strings.ToLower(text)), " ")
+	if _, err := bip39.MnemonicToByteArray(phrase); err != nil { // this one looks at the checksum too
+		return "", errors.New("these are not the words of a wallet: one is missing, misspelt or in another place")
+	}
+	return phrase, nil
 }
 
 func (w *wallets) show(words []string) {
@@ -199,17 +240,10 @@ func (w *wallets) show(words []string) {
 
 // quiz asks for three of the words, so a mistake on the paper shows now and not in a year.
 func (w *wallets) quiz(words []string) (bool, error) {
-	var ask []int
-	for len(ask) < 3 {
-		n, err := rand.Int(rand.Reader, big.NewInt(int64(len(words))))
-		if err != nil {
-			return false, err
-		}
-		if i := int(n.Int64()); !slices.Contains(ask, i) {
-			ask = append(ask, i)
-		}
+	ask, err := someOf(words)
+	if err != nil {
+		return false, err
 	}
-	slices.Sort(ask)
 	w.say("Now from the paper:")
 	for _, i := range ask {
 		answer, err := w.readHidden(fmt.Sprintf("  Word number %d (it stays hidden while you type): ", i+1))
@@ -233,9 +267,9 @@ func (w *wallets) restore(name string) (sdk.AccAddress, error) {
 	if err != nil {
 		return nil, err
 	}
-	phrase := strings.Join(strings.Fields(strings.ToLower(text)), " ")
-	if _, err := bip39.MnemonicToByteArray(phrase); err != nil { // this one looks at the checksum too
-		return nil, errors.New("these are not the words of a wallet: one is missing, misspelt or in another place")
+	phrase, err := written(text)
+	if err != nil {
+		return nil, err
 	}
 	return w.keep(name, phrase)
 }
@@ -246,6 +280,11 @@ func (w *wallets) keep(name, phrase string) (sdk.AccAddress, error) {
 	if err != nil {
 		return nil, err
 	}
+	return store(w.dir, ring, name, phrase)
+}
+
+// store writes a wallet's key into the encrypted keys, and its name and public address beside them.
+func store(dir string, ring keyring.Keyring, name, phrase string) (sdk.AccAddress, error) {
 	record, err := ring.NewAccount(name, phrase, "", path, hd.Secp256k1)
 	if errors.Is(err, keyring.ErrDuplicatedAddress) {
 		return nil, errors.New("this wallet is already here, under another name")
@@ -257,12 +296,12 @@ func (w *wallets) keep(name, phrase string) (sdk.AccAddress, error) {
 	if err != nil {
 		return nil, err
 	}
-	list, err := readAddresses(w.dir)
+	list, err := readAddresses(dir)
 	if err != nil {
 		return nil, err
 	}
 	list[name] = who.String()
-	return who, writeAddresses(w.dir, list)
+	return who, writeAddresses(dir, list)
 }
 
 // forget takes a wallet off this computer. Its words bring it back.
@@ -303,6 +342,10 @@ func (w *wallets) unlock(name string, who sdk.AccAddress) (*signer, error) {
 	if err != nil {
 		return nil, err
 	}
+	return signerIn(ring, name, who)
+}
+
+func signerIn(ring keyring.Keyring, name string, who sdk.AccAddress) (*signer, error) {
 	record, err := ring.Key(name)
 	if err != nil {
 		return nil, err
