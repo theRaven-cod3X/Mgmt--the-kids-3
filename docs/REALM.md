@@ -124,11 +124,20 @@ Each has three sizes. Size 2 costs four times as much as size 1, and size 3 nine
 
 A wall keeps the camp awake, but the squares outside it are flooded all the same. No trip can begin there any more.
 
-### The sky and the vases
+### Pip's tasks, the golden hind and the Oracle
 
-Two things only the player's own browser remembers. They are not on the chain, are no NFTs and are worth nothing.
+`page/today.js` works these out from the calendar, the world and the player. Nothing is sent, nothing is on the chain, and none of it earns coins or NFTs.
+
+- **Pip's tasks.** One comes each day (UTC) and stays open for a week, so seven are open at a time. A task counts when the player comes home from the trip on which it was done. There are no streaks, and nothing is lost by staying away.
+- **The golden hind** visits one temple a day, and each hour another land beside it. Everybody sees her in the same place. Whoever comes within three squares has a line in their story and her picture on the vase. During a trip she stays where she was when it began.
+- **The Oracle of Delphi** gives each player riddles of their own, one after another: a temple, the way from there told by the homes of the four winds, and an animal told by its myth. Whoever stands beside that animal's home hears the next of twelve verses about Deucalion and Pyrrha. After those the riddles go on without verses.
+
+### The sky, the story and the vases
+
+Three things only the player's own browser remembers. They are not on the chain, are no NFTs and are worth nothing.
 
 - **The sky of shapes** (`sky.html`). Whoever walks within six squares of a shape of the Game of Life for the first time lights its star. Nineteen named shapes make four constellations: the Lyre, the Argo, the Chariot and the Star of Hermes. Everything rarer joins the river of milk, and there are hundreds of those. A star stays lit when the chain begins again.
+- **The story** has a line for each meeting with the golden hind, each riddle and each task. The browser keeps the last 300.
 - **The painted vases.** Each trip on which the player met, beat or built something gets one, painted from what happened. It carries no address and no coin. The player can save its picture or break it. The browser keeps the last 60.
 
 ## Rivals and defence

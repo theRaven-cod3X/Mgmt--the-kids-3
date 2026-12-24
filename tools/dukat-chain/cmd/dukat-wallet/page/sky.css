@@ -13,3 +13,5 @@
 .shelf li{flex:1 1 200px;max-width:320px;display:grid;justify-items:center;align-content:start;gap:8px;background:var(--raise);clip-path:var(--steps);padding:18px 14px 20px;text-align:center}
 .shelf canvas{width:144px;height:192px;image-rendering:pixelated}.shelf p{line-height:1.4}.shelf .acts{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .actions{text-align:center;margin-top:34px}
+.story{list-style:none;padding:0;margin-top:14px;display:grid;gap:14px;max-width:65ch}.story li{padding-left:14px;box-shadow:inset 4px 0 0 var(--rule)}
+main>.count{max-width:none}

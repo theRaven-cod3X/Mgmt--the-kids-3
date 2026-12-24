@@ -93,7 +93,15 @@
     <ul class="list" id="animals"></ul>
   </section>
 
-  <p class="sky-door"><a class="button" href="sky.html">Your sky of shapes and your vases</a></p>
+  <section id="today" aria-labelledby="today-title">
+    <h2 id="today-title">Today in the world</h2>
+    <div class="days">
+      <div class="block" id="hind" hidden><h3>The golden hind</h3><p id="hind-words"></p><button type="button" id="hind-show">Show her on the map</button></div>
+      <div class="block" id="oracle" hidden><h3>The Oracle of Delphi</h3><p id="riddle-words"></p><p class="quiet small">This riddle is yours alone. Find the place on a trip, and the Oracle tells you a verse of the old story.</p></div>
+      <div class="block"><h3>Pip’s tasks</h3><p class="quiet small">Each is open for a week and counts when you come home. Do the ones you like.</p><ul id="tasks"></ul></div>
+    </div>
+    <p class="sky-door"><a class="button" href="sky.html">Your sky, your story and your vases</a></p>
+  </section>
 
   <section id="sea" class="block">
     <h2>The rising sea</h2>
@@ -123,6 +131,10 @@
       <li class="block"><details><summary>The animals, their gifts and their myths</summary>
         <p>An animal’s shape has lost a few squares. Put them back so that it settles again, and the animal comes with you. On a later trip it helps you.</p>
         <ul class="guide" id="guide"></ul></details></li>
+      <li class="block"><details><summary>Riddles, winds and the golden hind</summary>
+        <p>The Oracle names a temple, the way to go from there, and an animal. The way is told by the homes of the four winds: Boreas lives in the north, Notos in the south, Zephyros in the west and Euros in the east. Which animal it means, you find among the myths above.</p>
+        <p>The golden hind belongs to Artemis. Each day she visits another temple, and each hour another land beside it. Come close, and you have one more line in your story. If you begin a trip, she waits for you until it is over.</p>
+        <p>None of this earns coins or NFTs, and nothing is lost if you stay away for a while.</p></details></li>
       <li class="block"><details><summary>Fighting</summary>
         <p>A strike reaches every square around you. An enemy raises its arm before it hits: strike first or step away. A guard takes two strikes and a harpy one.</p>
         <p>Satyrs guard the lands around the temples. Further away live centaurs, who call each other, then minotaurs, who are quick, and last the cyclopes, who take one more strike.</p></details></li>
@@ -158,6 +170,7 @@
   <h2 id="end-title" tabindex="-1"></h2>
   <p id="end-words"></p>
   <ul class="guide" id="end-finds"></ul>
+  <p id="end-tasks" hidden></p>
   <p class="quiet" id="end-cost"></p>
   <p class="wrong" role="alert" hidden></p>
   <div class="acts" id="end-acts"><button type="button" class="cancel" data-close>Later</button><button class="go">Open Keplr</button></div>
