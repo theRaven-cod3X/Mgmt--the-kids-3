@@ -1,6 +1,8 @@
 // Pip's age books in other languages. Each language is one file in words/: the English sentence, then its translation.
+// The sentences that only the books for 18 and over say are in the private folder, in files of the same names (see books.mjs).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { AGE_BOOKS } from './books.mjs';
+import { join } from 'node:path';
+import { AGE_BOOKS, PRIVATE } from './books.mjs';
 
 /** Sentences outside books.mjs: the frame of every book. */
 const FRAME = ['Free for everyone.', 'This certificate says that', 'Pip'];
@@ -11,7 +13,7 @@ const SWAPS = new Map([
   ['Call **112**, or your own emergency number. Nobody will be cross if it was nothing.', 'Call **{danger}**. Nobody will be cross if it was nothing.'],
   // Their help page names findahelpline.com beside the numbers.
   ['Somewhere else? **findahelpline.com** lists free helplines by country. Look with a grown-up.', ''],
-  ['Somewhere else? **findahelpline.com** lists free helplines by country. Or ask your doctor who is near you.', '**findahelpline.com** lists free helplines by country. Or ask your doctor who is near you.'],
+  ...AGE_BOOKS.flatMap((book) => book.swaps || []),
 ]);
 const before = (/** @type {string} */ text) => SWAPS.get(text) ?? text;
 const CHILD = ['{child}', 'Children and teenagers. Free.'];
@@ -22,7 +24,7 @@ const DANGER = ['{danger}', 'In danger right now: the emergency number.'];
  * @param {any} value @param {(text: string) => string} say @param {string} [name] @returns {any} */
 function through(value, say, name = '') {
   if (typeof value === 'string') {
-    if (['key', 'file', 'size', 'tone'].includes(name) || !/\p{L}/u.test(value)) return value;
+    if (['key', 'file', 'size', 'tone', 'swaps', 'numbers'].includes(name) || !/\p{L}/u.test(value)) return value;
     if (value.startsWith('<svg')) return value.replace(/(<text[^>]*>)([^<]*\p{L}[^<]*)(?=<\/text>)/gu, (_all, open, text) => open + say(text));
     return say(value);
   }
@@ -33,7 +35,7 @@ function through(value, say, name = '') {
 /** The books as the other languages start from them. */
 const start = AGE_BOOKS.map((book) => ({ ...through(book, before),
   pages: book.pages.map((page) => ({ ...through(page, before),
-    ...(page.help ? { help: book.key === 'heart' ? [DANGER] : book.key === 'map' ? [CHILD, FIND, DANGER] : [CHILD, DANGER] } : {}) })) }));
+    ...(page.help ? { help: (book.numbers || ['child', 'danger']).map((name) => ({ child: CHILD, find: FIND, danger: DANGER })[name]) } : {}) })) }));
 
 /** Each sentence once, by the book that says it first. @returns {Map<string, string>} */
 export function sentences() {
@@ -63,7 +65,8 @@ export function booksIn(code) {
   if (code === 'en') return { books: AGE_BOOKS, say: (/** @type {string} */ text) => text, lang: code };
   if (code === 'cat' || code === 'dog') return petBooks(code);
   if (!existsSync(file(code))) throw new Error(`No words for ${code}.`);
-  const { numbers, words } = JSON.parse(readFileSync(file(code), 'utf8'));
+  const { numbers, words: open } = JSON.parse(readFileSync(file(code), 'utf8'));
+  const words = PRIVATE ? { ...open, ...JSON.parse(readFileSync(join(PRIVATE, 'words', `${code}.json`), 'utf8')).words } : open;
   const say = (/** @type {string} */ text) => {
     if (/^\{\w+\}$|^findahelpline\.com$/.test(text)) return text;
     if (!(text in words)) throw new Error(`${code} has no words for: ${text}`);

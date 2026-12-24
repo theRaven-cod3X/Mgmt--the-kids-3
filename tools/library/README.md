@@ -51,11 +51,19 @@ The private inventory preserves names for retrieval. Never copy the staging dire
 the star from the family, the bumpy landing and Bonnie the poodle. Pip is
 black and white for the reader to colour, and the older the reader, the more Greek myths there are. The books for ages 3 to 8 have nothing about death, and the
 goodbye pages are in the grown-ups' book. Each of the four stages starts with a page
-that explains it, and every book keeps emotions (the body's quick answer) apart from feelings (what we notice and name afterwards). Their words are in [age-books/books.mjs](age-books/books.mjs), their drawings in `art.mjs`.
+that explains it, and every book keeps emotions (the body's quick answer) apart from feelings (what we notice and name afterwards). The words of the four open books
+are in [age-books/books.mjs](age-books/books.mjs), the drawings in `art.mjs`.
+
+**The words of the books for readers of 18 and over are not in this repository**, because anyone can read it without signing in. The owner decided this on
+24 December 2026. They are in a private folder of the owner: `adult-books.mjs` (the English books) and `words/<code>.json` (the sentences that only
+those books say). `ADULT_BOOKS_SOURCE` names that folder, for the build and for `npm test`. Without it the build makes the open books only, and the tests check
+those. Never commit that folder, and never put a sentence from it into an issue, a pull request or a log. Older versions of this repository still hold the words of the
+first two books.
+
 Make the PDFs on a workstation with Playwright. The build stops when something does not fit on its page:
 
 ```sh
-node tools/library/age-books/build.mjs "$FRESH_BOOKS"
+ADULT_BOOKS_SOURCE="$PRIVATE_WORDS" node tools/library/age-books/build.mjs "$FRESH_BOOKS"
 ```
 
 The other languages are in `age-books/words/<code>.json`: each English sentence with its translation, one number for children and one for
@@ -64,11 +72,11 @@ could be confirmed (Turkish and Indonesian), the book names findahelpline.com. T
 
 ```sh
 npm install --prefix "$FONTS" --no-save --ignore-scripts $(node -e "import('./tools/library/age-books/fonts.mjs').then((m) => console.log(m.FONTS.join(' ')))")
-node tools/library/age-books/build.mjs "$FRESH_BOOKS" --lang all --fonts "$FONTS/node_modules"
+ADULT_BOOKS_SOURCE="$PRIVATE_WORDS" node tools/library/age-books/build.mjs "$FRESH_BOOKS" --lang all --fonts "$FONTS/node_modules"
 ```
 
 A page with too many words gets smaller letters, and the build stops when even those do not fit. No native speaker has read the translations yet.
-A sentence that changes in `books.mjs` needs its translation in every file, or the build of that language stops.
+A sentence that changes in `books.mjs` or in the private folder needs its translation in every file there, or the build of that language stops.
 The cat and dog editions need no file: every word becomes a meow or a woof. The first page and every page with an emergency number stay
 in English there, so that people can still read them.
 
