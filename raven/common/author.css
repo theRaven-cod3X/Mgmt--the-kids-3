@@ -29,7 +29,7 @@ body.author.author[data-place] {
 .sound:hover, .wake:hover, .start .begin:hover { filter: brightness(1.07); }
 .sound .icon { fill: currentColor; width: 1.1em; }
 .sound[aria-pressed=false] svg:nth-child(2), .sound[aria-pressed=true] svg:first-child { display: none; }
-.sound[aria-pressed=true] { background: #a3f2dd; }
+.sound[aria-pressed=true] { background: #a3f2dd; box-shadow: inset 0 -5px 0 #2f9c79; }
 .sound-state { color: var(--muted); font-size: .89rem; margin-top: .9em; max-width: 33em; }
 .sound-state:empty { margin: 0; }
 .letter { max-width: 1160px; }

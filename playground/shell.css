@@ -907,3 +907,6 @@ body.rv.rv .vn-roll .vn-roll-role { font-family: Nunito, ui-rounded, system-ui, 
 body.rv.rv .vn-roll-big { font-family: 'Berkshire Swash', Nunito, ui-rounded, system-ui, sans-serif; font-weight: 400; }
 body.rv.rv .vn-roll-big:is(:lang(ar), :lang(bn), :lang(el), :lang(fa), :lang(he), :lang(hi), :lang(ja), :lang(ko), :lang(ro), :lang(ru), :lang(th), :lang(uk), :lang(ur), :lang(vi), :lang(zh)) { font-family: Nunito, ui-rounded, system-ui, sans-serif; font-weight: 800; }
 @media (forced-colors: active) { body.rv.rv :is(.vn-credits button, .vn-intro-skip) { border: 2px solid ButtonText; clip-path: none; } }
+
+/* The longest names of languages stay whole beside their flags. */
+@media (min-width: 640px) { body.rv.rv .vn-language-dialog .vn-languages { grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.8rem), 1fr)); } }

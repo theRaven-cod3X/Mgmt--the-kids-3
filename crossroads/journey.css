@@ -324,7 +324,7 @@ body.rv.rv[data-place] .j-maptitle { font: 400 1.9rem/1.1 'Berkshire Swash', Nun
 body.rv.rv[data-place] .j-maptitle span { font: 700 .95rem/1.4 Nunito, sans-serif; }
 
 /* The help cards stand three in a row where there is room, so no card is left alone. */
-@media (min-width: 900px) { .j-help-ways { max-width: none; } .j-help-ways .pip-help-way-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 700px) { .j-help-ways { max-width: none; } .j-help-ways .pip-help-way-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 body.rv.rv .j-help-ways .pip-help-group-title { font-family: Nunito, ui-rounded, system-ui, sans-serif; font-weight: 800; }
 @media (max-width: 599px) { .next-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .next-choice { flex-direction: column; justify-content: center; gap: 2px; padding: 10px 4px; overflow-wrap: anywhere; } }
 
