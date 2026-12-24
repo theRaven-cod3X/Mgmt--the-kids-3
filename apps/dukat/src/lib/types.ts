@@ -89,7 +89,7 @@ export type Seat = {
 	jailed?: string;
 };
 export type Network = { chainId: string; seats: Seat[]; signers: string[]; reserve: string; bond: string; letInAmount: string };
-export type Happened = { hash: string; height: number; does: string[]; failed?: boolean };
+export type Happened = { hash: string; height: number; does: string[]; rides?: Ride[]; failed?: boolean };
 
 /** What the next board has to do. "round" counts on the widest board, where the generations come on top of the world's; it is 0 before. */
 export type Growth = { side: number; target: number; round: number; fee: string; maxFee: string };
@@ -103,6 +103,42 @@ export type Match = {
 	pip_points?: number;
 	winner?: string;
 };
+/** What a world of one's own does for payments (docs/PAYMENTS-IN-WORLDS.md). */
+export type Carries = {
+	carried: number;
+	/** Checked generations that have carried nothing yet. */
+	room: number;
+	/** Its life has settled, and it carries nothing until it grows. */
+	rests: boolean;
+	waiting: number;
+	mostWaiting: number;
+	/** What the owner gets for those that wait. */
+	worth: string;
+	/** The owner's part of the next fee, in percent. */
+	share: number;
+	earned: string;
+	automatic: boolean;
+	deposit: string;
+	/** What growing costs now, and how much of it Pip's purse gives. */
+	cost?: string;
+	helps?: string;
+	/** Why it does not grow by itself now. */
+	holds?: string;
+};
+/** All payments of the chain. A chain that began before they travelled in worlds has none of this. */
+export type Mail = {
+	carried: number;
+	common: number;
+	waiting: number;
+	purse: string;
+	groups: { upTo?: string; side: number; fee: string }[];
+	validators: number;
+	pip: number;
+	steps: { from: number; share: number }[];
+	waitDays: number;
+};
+/** How one payment travelled. "waits" means that its fee does: the coins arrive at once. */
+export type Ride = { world?: string; how: 'carried' | 'common' | 'waits' };
 export type World = {
 	id: string;
 	owner: string;
@@ -115,6 +151,7 @@ export type World = {
 	settled: boolean;
 	next?: Growth;
 	asked?: Growth;
+	carries?: Carries;
 };
 export type OneWorld = World & { board: string; boards?: string[]; now?: string };
 /** A world's whole life: every generation of its first game, then each time it grew (mining/film.go). */
@@ -127,6 +164,7 @@ export type Game = {
 	times: number;
 	burned: string;
 	worlds: World[];
+	mail?: Mail;
 	search?: { world: string; address: string; tries: number; seconds: number; found: boolean; nonce: number };
 };
 
@@ -178,7 +216,7 @@ export type Intent = {
 	file?: string;
 };
 export type Draft = { draft: number; does: string[]; warning: string; fee: string; chainId: string; from: string };
-export type Landed = { height: number; hash: string; fee: string; world?: string; accepted?: boolean; paid?: string };
+export type Landed = { height: number; hash: string; fee: string; world?: string; accepted?: boolean; paid?: string; rides?: Ride[] };
 
 /** One thing the node can have done (Task in node.rs). */
 export type Task =

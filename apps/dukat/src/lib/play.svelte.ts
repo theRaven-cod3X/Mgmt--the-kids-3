@@ -1,8 +1,9 @@
 // What the player has done. It is kept on this computer, for whoever uses it, and is sent nowhere.
 import { nodeBackups, nodeBlocks, wallet } from './api.ts';
 import { app } from './app.svelte.ts';
+import { WIDER } from './board.ts';
 import { PUZZLES, today } from './puzzles.ts';
-import { CHAPTERS, hearts, levelOf, LEVELS, news, QUESTS, STAR_XP, xpOf, type Facts, type Quest } from './quests.ts';
+import { CHAPTERS, hearts, levelOf, LEVELS, news, offered, QUESTS, STAR_XP, xpOf, type Facts, type Quest } from './quests.ts';
 import type { Backup, Block, Game } from './types.ts';
 import { nothing } from './words.ts';
 
@@ -81,6 +82,9 @@ class Play {
 			proposed: Boolean(this.kept.counts.propose),
 			worlds: own.length,
 			side: Math.max(0, ...own.map((w) => w.side)),
+			round: Math.max(0, ...own.map((w) => (w.revision ?? 0) - WIDER + 1)),
+			mail: Boolean(this.game?.mail),
+			carried: own.reduce((n, w) => n + (w.carries?.carried ?? 0), 0),
 			wins: this.game?.worlds.filter((w) => w.match?.player === me?.address && w.match?.winner === 'player').length ?? 0,
 			node: Boolean(node?.running && node.answers),
 			signs: Boolean(node && node.power > 0),
@@ -136,9 +140,9 @@ class Play {
 		this.#keep();
 	}
 
-	open = $derived(QUESTS.filter((q) => !(q.id in this.kept.done)));
+	open = $derived(QUESTS.filter((q) => !(q.id in this.kept.done) && offered(q, this.facts)));
 	/** The open quests of each chapter that has some. */
-	chapters = $derived(CHAPTERS.map((c) => c.quests.filter((q) => !(q.id in this.kept.done))).filter((c) => c.length));
+	chapters = $derived(CHAPTERS.map((c) => c.quests.filter((q) => !(q.id in this.kept.done) && offered(q, this.facts))).filter((c) => c.length));
 
 	async readBackups() {
 		this.backups = await nodeBackups().catch(() => this.backups);

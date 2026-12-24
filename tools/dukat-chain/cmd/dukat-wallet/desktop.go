@@ -475,7 +475,7 @@ func (d *desk) send(ctx context.Context, c *chain, number uint64) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	out := object{"height": res.Height, "hash": hash, "fee": w.draft.Fee}
+	out := object{"height": res.Height, "hash": hash, "fee": w.draft.Fee, "rides": ridesOf(res.Events)}
 	return out, c.answered(res, out)
 }
 
@@ -595,7 +595,34 @@ type happened struct {
 	Hash   string   `json:"hash"`
 	Height int64    `json:"height"`
 	Does   []string `json:"does"`
+	Rides  []ride   `json:"rides,omitempty"`
 	Failed bool     `json:"failed,omitempty"`
+}
+
+// ride says how one payment travelled: carried by a world, by the common world, or in a world where its fee still "waits".
+type ride struct {
+	World string `json:"world,omitempty"`
+	How   string `json:"how"`
+}
+
+// ridesOf reads them from the events of a transaction (envelope/payment.go).
+func ridesOf(events []abci.Event) (all []ride) {
+	for _, e := range events {
+		if e.Type != "payment_carried" {
+			continue
+		}
+		var r ride
+		for _, a := range e.Attributes {
+			switch a.Key {
+			case "world":
+				r.World = a.Value
+			case "how":
+				r.How = a.Value
+			}
+		}
+		all = append(all, r)
+	}
+	return all
 }
 
 // history reads a wallet's last transactions: what it signed, and what it was sent.
@@ -616,7 +643,7 @@ func (c *chain) history(ctx context.Context, who sdk.AccAddress) (any, error) {
 			if err != nil {
 				return nil, err
 			}
-			h := happened{Hash: strings.ToUpper(hex.EncodeToString(x.Hash)), Height: x.Height, Does: []string{}, Failed: x.TxResult.Code != abci.CodeTypeOK}
+			h := happened{Hash: strings.ToUpper(hex.EncodeToString(x.Hash)), Height: x.Height, Does: []string{}, Rides: ridesOf(x.TxResult.Events), Failed: x.TxResult.Code != abci.CodeTypeOK}
 			for _, m := range tx.GetMsgs() {
 				h.Does = append(h.Does, names.tell(m, me))
 			}

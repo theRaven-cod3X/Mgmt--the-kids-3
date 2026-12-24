@@ -14,6 +14,12 @@ export type Facts = {
 	worlds: number;
 	/** The side of the biggest world of one's own. */
 	side: number;
+	/** The highest round of one's own worlds on the widest board, or less than 1. */
+	round: number;
+	/** This chain's worlds carry payments and grow without end. */
+	mail: boolean;
+	/** Payments that one's own worlds have carried. */
+	carried: number;
 	/** Matches won against Pip. */
 	wins: number;
 	node: boolean;
@@ -38,6 +44,8 @@ export type Quest = {
 	xp: number;
 	/** The room where it happens. */
 	at: string;
+	/** Only a chain whose worlds carry payments can do it. */
+	mail?: true;
 	/** How far it is, and how far it goes. Done when the first reaches the second. */
 	far: (f: Facts) => [number, number];
 };
@@ -77,7 +85,29 @@ export const CHAPTERS: Chapter[] = [
 			{ id: 'three', name: 'A small sky', how: 'Own three worlds.', xp: 25, at: '/worlds', far: (f) => [f.worlds, 3] },
 			{ id: 'grow', name: 'It grows', how: 'Get one of your worlds to 64 × 64.', xp: 30, at: '/worlds', far: yes((f) => f.side >= 64) },
 			{ id: 'planet', name: 'A whole planet', how: 'Get one of your worlds to 256 × 256.', xp: 60, at: '/worlds', far: yes((f) => f.side >= 256) },
+			{ id: 'widest', name: 'As wide as it gets', how: 'Get one of your worlds to 512 × 512.', xp: 70, at: '/worlds', mail: true, far: yes((f) => f.side >= 512) },
+			{ id: 'forever', name: 'And on, and on', how: 'Take a world to its second round on the widest board.', xp: 80, at: '/worlds', mail: true, far: (f) => [Math.max(0, f.round), 2] },
 			{ id: 'solve', name: 'The finder', how: 'Find a bigger board for a world and hand it in.', xp: 40, at: '/worlds', far: did('solve') }
+		]
+	},
+	{
+		name: 'The post',
+		says: 'Every payment travels in a world and uses up one generation that all validators have checked.',
+		quests: [
+			{ id: 'carried', name: 'The first letter', how: 'One of your worlds carries a payment.', xp: 20, at: '/worlds', mail: true, far: (f) => [f.carried, 1] },
+			{ id: 'earned', name: 'Postage paid', how: 'Collect what a world has earned.', xp: 20, at: '/worlds', mail: true, far: did('earned') },
+			{ id: 'round', name: 'A busy round', how: 'Your worlds carry 24 payments.', xp: 30, at: '/worlds?view=payments', mail: true, far: (f) => [f.carried, 24] }
+		]
+	},
+	{
+		name: 'The main game',
+		says: 'Six boards, each twice as wide, and you choose who you play in every round.',
+		quests: [
+			{ id: 'withpip', name: 'Side by side', how: 'Win a round together with Pip.', xp: 15, at: '/life?play=grow', far: did('round_pip') },
+			{ id: 'withworld', name: 'You and the world', how: 'Win a round against the world.', xp: 20, at: '/life?play=grow', far: did('round_world') },
+			{ id: 'withbeep', name: 'Beep beaten', how: 'Win a round against Beep.', xp: 20, at: '/life?play=grow', far: did('round_beep') },
+			{ id: 'sixth', name: 'From seed to planet', how: 'Play all six rounds of a game.', xp: 30, at: '/life?play=grow', far: did('planet_round') },
+			{ id: 'allsix', name: 'Six out of six', how: 'Win every round of one game.', xp: 60, at: '/life?play=grow', far: did('clean_game') }
 		]
 	},
 	{
@@ -100,8 +130,8 @@ export const CHAPTERS: Chapter[] = [
 		name: 'The laboratory',
 		says: 'The Game of Life, with nothing at stake.',
 		quests: [
-			{ id: 'hundred', name: 'Watch it live', how: 'Let a board run for 100 generations.', xp: 10, at: '/life', far: did('hundred') },
-			{ id: 'gun', name: 'Fire!', how: 'Put a glider gun on the board and run it.', xp: 15, at: '/life', far: did('gun') },
+			{ id: 'hundred', name: 'Watch it live', how: 'Let a board run for 100 generations.', xp: 10, at: '/life?play=free', far: did('hundred') },
+			{ id: 'gun', name: 'Fire!', how: 'Put a glider gun on the board and run it.', xp: 15, at: '/life?play=free', far: did('gun') },
 			{ id: 'solved', name: 'Puzzle head', how: 'Get a star in three puzzles.', xp: 20, at: '/life?play=puzzles', far: did('solved', 3) },
 			{ id: 'stars', name: 'Every star there is', how: 'Get three stars in every puzzle.', xp: 60, at: '/life?play=puzzles', far: (f) => [f.stars, f.allStars] },
 			{ id: 'duel', name: 'Duel at noon', how: 'Beat Pip in the duel of the day.', xp: 25, at: '/life?play=duel', far: did('duel') },
@@ -127,10 +157,12 @@ export const LEVELS: Level[] = [
 	{ name: 'Pulsar', from: 450, says: 'It beats like a star.', rows: ['..###...###..', '.............', '#....#.#....#', '#....#.#....#', '#....#.#....#', '..###...###..', '.............', '..###...###..', '#....#.#....#', '#....#.#....#', '#....#.#....#', '.............', '..###...###..'], side: 17, every: 3 },
 	{ name: 'Big spaceship', from: 560, says: 'Nothing holds it up.', rows: ['...##..', '.#....#', '#......', '#.....#', '######.'], side: 12, every: 24 },
 	{ name: 'Pentadecathlon', from: 690, says: 'Fifteen steps, and it begins again.', rows: ['..#....#..', '##.####.##', '..#....#..'], side: 18, every: 15 },
-	{ name: 'Glider gun', from: 820, says: 'It makes new life for ever.', rows: ['........................#...........', '......................#.#...........', '............##......##............##', '...........#...#....##............##', '##........#.....#...##..............', '##........#...#.##....#.#...........', '..........#.....#.......#...........', '...........#...#....................', '............##......................'], side: 38, every: 30 }
+	{ name: 'Glider gun', from: 820, says: 'It makes new life for ever.', rows: ['........................#...........', '......................#.#...........', '............##......##............##', '...........#...#....##............##', '##........#.....#...##..............', '##........#...#.##....#.#...........', '..........#.....#.......#...........', '...........#...#....................', '............##......................'], side: 38, every: 30 },
+	{ name: 'Galaxy', from: 950, says: 'It turns, and never comes to rest.', rows: ['######.##', '######.##', '.......##', '##.....##', '##.....##', '##.....##', '##.......', '##.######', '##.######'], side: 17, every: 8 }
 ];
 export const levelOf = (xp: number) => LEVELS.findLastIndex((l) => xp >= l.from);
 
+export const offered = (q: Quest, f: Facts) => !q.mail || f.mail;
 export const isDone = (q: Quest, f: Facts) => {
 	const [now, all] = q.far(f);
 	return now >= all;

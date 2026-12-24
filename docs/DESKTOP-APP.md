@@ -22,9 +22,9 @@ The first and the last need WebKitGTK 4.1, which Ubuntu 24.04 and newer desktops
 | Staking | Stake with a validator, take it back, move it to another one, collect |
 | Assembly | Propose, support, vote, hand a decision on, carry it out, ask a jury to stop one |
 | Juries | Bring a case, draw the jury, answer, close, appeal |
-| Worlds | Play Pip, watch a world's whole life, ask for a bigger board, search for one, give a world away, make a land from it, bring one from the game |
+| Worlds | Three views. **Your worlds**: play Pip, watch a world's whole life or walk it one generation at a time, see a heat map of who held which square, ask for a bigger board, and see [what the world carries and earns](PAYMENTS-IN-WORLDS.md), collect it, or let the world grow by itself. **Looking for a board**: search for somebody else's world. **Payments**: how many the chain has carried, Pip's purse and the fees. You can also give a world away, make a land from it, or bring one from the game |
 | Quests | Your level, what to try next, and everything you have done ([below](#quests-xp-and-levels)) |
-| Game of Life | A free board: draw, run, go step by step, stamp known patterns, see where life was, save and open `.rle` files. Seven puzzles with up to three stars each, and a duel with Pip that is new every day. It needs no chain |
+| Game of Life | The main game of the website: six boards, each twice as wide, and in every round you play with Pip, against the world or against Beep. Beside it a free board: draw, run, go step by step, stamp known patterns, see where life was, save and open `.rle` files. Seven puzzles with up to three stars each, and a duel with Pip that is new every day. Nothing of it goes to the chain |
 | World maker | Grow a land from a seed or from one of your worlds, and save it for a Godot game ([LANDS.md](LANDS.md)). It needs no chain |
 | My validator | Three views. **Cockpit** shows the blocks as they come, who made and signed them, and five hearts for what a validator needs. **Details** has the numbers, the backups and the log. **How it works** explains a block step by step, lets you send validators to sleep, and ends in a short exam. Here you also begin a chain or join one, start, stop, back up, put a backup back, read the log, return after an absence, change the signing key, begin again with a new version, put a chain away |
 | Network | See every validator and how well it works, try what happens when one sleeps, open your computer to your network, let another computer in |
@@ -33,7 +33,7 @@ Every transaction is shown in words, with its fee and its chain, before you sign
 
 ## Quests, XP and levels
 
-33 quests go through everything the app can do. Each level is a creature of the Game of Life, from the block to the glider gun, and it lives by the rule wherever it is shown. Beside the list of rooms it moves one generation with every block.
+43 quests go through everything the app can do. Each level is a creature of the Game of Life, from the block to the galaxy, and it lives by the rule wherever it is shown. Beside the list of rooms it moves one generation with every block.
 
 - A quest is done when the thing really happened: the app looks at the chain, at the node and at the board. What you did before counts too.
 - XP is not a coin. It is worth nothing, is kept on this computer (in the window's own storage), and is sent nowhere.
@@ -41,7 +41,19 @@ Every transaction is shown in words, with its fee and its chain, before you sign
 - Nothing is lost by staying away. There are no streaks, and the seven duels can be on any seven days.
 - The flying squares can be switched off at the end of the quests. They never fly for somebody who asked their system for less motion.
 
+Five quests need a chain whose worlds carry payments. On an older chain the app says so and does not suggest them.
+
 The rules are in `src/lib/quests.ts`, `src/lib/puzzles.ts` and `src/lib/exam.ts`, and `npm test` checks them, for example that every puzzle can be solved with three stars.
+
+## A chain that already runs
+
+The app works with older chains too. It asks the chain what it can do, and leaves out what is missing: on a chain from before 24 December 2026 no payments travel in worlds, and boards end at 256 × 256.
+
+The app brings a `dukatd` of its own, but a running chain keeps the program it began with. If the two differ, *Begin again with this version* can be pressed under **My validator**, *More*. That is never necessary, and it starts balances and stakes anew. To have the new window without that offer, make a package that keeps the older programs:
+
+```sh
+bash scripts/keep-chain.sh dukat-desktop-NEW.tar.gz dukat-desktop-OLD.tar.gz
+```
 
 ## Join somebody's chain as a validator
 
@@ -87,7 +99,7 @@ npm ci
 npm run package        # the finished files are in src-tauri/target/release/bundle
 ```
 
-`npm run check` checks the types, `npm test` checks the quests and puzzles, and `cargo test` in `src-tauri` runs the Rust tests. The wallet's own tests are `go test ./cmd/dukat-wallet` in `tools/dukat-chain`.
+`npm run check` checks the types, `npm test` checks the quests, puzzles, patterns and the walk through a world, and `cargo test` in `src-tauri` runs the Rust tests. The wallet's own tests are `go test ./cmd/dukat-wallet` in `tools/dukat-chain`.
 
 ## Not there yet
 
