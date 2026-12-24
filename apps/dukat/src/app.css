@@ -2,6 +2,8 @@
    laid out for a window: a list of rooms on the left, and one room at a time. Green goes on, wine red stops. */
 @font-face{font-family:"Berkshire Swash";src:url($art/berkshire.woff2) format("woff2");font-display:block}
 @font-face{font-family:Nunito;src:url($art/nunito.woff2) format("woff2");font-weight:200 1000;font-display:block}
+/* The letters of Slovak and Czech that the file above lacks, from the same font (crossroads/nunito-OFL.txt). */
+@font-face{font-family:Nunito;src:url(./lib/nunito-sk-cs.woff2) format("woff2");font-weight:200 1000;font-display:block;unicode-range:U+10C-10F,U+11A-11B,U+139-13A,U+13D-13E,U+147-148,U+154-155,U+158-159,U+160-161,U+164-165,U+16E-16F,U+17D-17E}
 :root{
   --sq:3px;--step:4px;
   --steps:polygon(0 calc(2*var(--step)), var(--step) calc(2*var(--step)), var(--step) var(--step), calc(2*var(--step)) var(--step), calc(2*var(--step)) 0, calc(100% - 2*var(--step)) 0, calc(100% - 2*var(--step)) var(--step), calc(100% - var(--step)) var(--step), calc(100% - var(--step)) calc(2*var(--step)), 100% calc(2*var(--step)), 100% calc(100% - 2*var(--step)), calc(100% - var(--step)) calc(100% - 2*var(--step)), calc(100% - var(--step)) calc(100% - var(--step)), calc(100% - 2*var(--step)) calc(100% - var(--step)), calc(100% - 2*var(--step)) 100%, calc(2*var(--step)) 100%, calc(2*var(--step)) calc(100% - var(--step)), var(--step) calc(100% - var(--step)), var(--step) calc(100% - 2*var(--step)), 0 calc(100% - 2*var(--step)));
@@ -217,6 +219,7 @@ h4{font-size:1.1rem;font-weight:850;line-height:1.25;overflow-wrap:anywhere}
 .me>span:last-child{display:grid;gap:3px;min-width:0}.me b{line-height:1.15}.me small{color:var(--quiet);font-size:.85rem;font-variant-numeric:tabular-nums}
 .me .bar{display:block}
 .rooms svg{flex:none;opacity:.85}.rooms [aria-current] svg{color:var(--hue);opacity:1}
+.tongues{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:14px}
 .views{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--raise);clip-path:var(--steps)}
 .views label{position:relative;display:block;cursor:pointer}
 .views input{position:absolute;inset:0;height:100%;min-height:0;opacity:0;cursor:pointer}

@@ -1,5 +1,6 @@
 <script lang="ts">
-	let { text, label = 'Copy' }: { text: string; label?: string } = $props();
+	import { t } from '#lib/tongue.ts';
+	let { text, label = t('Copy') }: { text: string; label?: string } = $props();
 	let done = $state(false);
 	let wrong = $state(false);
 	async function copy() {
@@ -13,4 +14,4 @@
 	}
 </script>
 
-<button type="button" onclick={copy}><span aria-live="polite">{done ? 'Copied' : wrong ? 'Select it and press Ctrl+C' : label}</span></button>
+<button type="button" onclick={copy}><span aria-live="polite">{done ? t('Copied') : wrong ? t('Select it and press Ctrl+C') : label}</span></button>

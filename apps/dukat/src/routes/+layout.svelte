@@ -20,6 +20,7 @@
 	import Sign from '#lib/ui/Sign.svelte';
 	import { work } from '#lib/ui/Work.svelte';
 	import coin from '$art/coin.png';
+	import { t, tongue } from '#lib/tongue.ts';
 
 	let { children } = $props();
 
@@ -95,11 +96,11 @@
 		const now = app.alarm;
 		if (!read || work.now || now === known) return;
 		if (!now || known === undefined) return void (known = now);
-		const t = setTimeout(() => {
+		const timer = setTimeout(() => {
 			known = now;
 			if (play.kept.alarms && !document.hasFocus()) void alarm(now);
 		}, LASTS);
-		return () => clearTimeout(t);
+		return () => clearTimeout(timer);
 	});
 	let renewing = $state(false);
 
@@ -113,15 +114,18 @@
 		const at = e.key === '0' ? '/quests' : rooms[Number(e.key) - 1]?.at;
 		if (at) void goto(at);
 	}
+	/** The rooms that speak the window's language. The others say that they do not yet. */
+	const TRANSLATED = ['/', '/stake', '/node', '/quests'];
+	const english = $derived(tongue !== 'en' && !TRANSLATED.includes(page.url.pathname));
 	const here = (at: string) => (page.url.pathname === at ? 'page' : undefined);
 	const beat = $derived(
 		app.look
-			? { look: 'on', says: 'Block ' + count(app.look.height) }
+			? { look: 'on', says: t('Block {0}', app.look.height) }
 			: !app.node?.chain
-				? { look: '', says: 'No chain here yet' }
+				? { look: '', says: t('No chain here yet') }
 				: app.node.running
-					? { look: '', says: app.node.catchingUp ? 'Catching up' : 'Starting' }
-					: { look: 'off', says: 'Your node stands still' }
+					? { look: '', says: app.node.catchingUp ? t('Catching up') : t('Starting') }
+					: { look: 'off', says: t('Your node stands still') }
 	);
 </script>
 
@@ -131,43 +135,44 @@
 <div class="app">
 	<div class="side">
 		<div class="brand"><img src={coin} alt="" />Dukát</div>
-		{#if app.version.replaced}<button class="go" onclick={() => (renewing = true)}>Open the new version</button>{/if}
-		<a class="me" href="/quests" aria-current={here('/quests') ?? here('/museum')} title="Your quests (Ctrl+0)">
+		{#if app.version.replaced}<button class="go" onclick={() => (renewing = true)}>{t('Open the new version')}</button>{/if}
+		<a class="me" href="/quests" aria-current={here('/quests') ?? here('/museum')} title="{t('Your quests')} (Ctrl+0)">
 			<span class="tank"><Creature {level} size={46} beat={app.look?.height ?? 0} /></span>
-			<span><b>{level.name}</b><small>Level {play.level + 1} · {count(play.xp)} XP</small><span class="bar thin"><i style:--w="{share}%"></i></span></span>
+			<span><b>{t(level.name)}</b><small>{t('Level {0}', play.level + 1)} · {count(play.xp)} XP</small><span class="bar thin"><i style:--w="{share}%"></i></span></span>
 		</a>
-		<nav class="rooms" aria-label="Rooms">
+		<nav class="rooms" aria-label={t('Rooms')}>
 			{#each groups as g, i (i)}
 				{#if i}<hr />{/if}
 				{#each g as r (r.at)}
-					<a href={r.at} aria-current={here(r.at)} title={rooms.indexOf(r) < 9 ? `Ctrl+${rooms.indexOf(r) + 1}` : undefined}><Pixels icon={r.icon} />{r.name}{#if r.n}<b aria-label="{r.n} waiting for you">{r.n}</b>{/if}</a>
+					<a href={r.at} aria-current={here(r.at)} title={rooms.indexOf(r) < 9 ? `Ctrl+${rooms.indexOf(r) + 1}` : undefined}><Pixels icon={r.icon} />{t(r.name)}{#if r.n}<b aria-label={t('{0} waiting for you', r.n)}>{r.n}</b>{/if}</a>
 				{/each}
 			{/each}
 		</nav>
 		<div class="foot">
 			<p class="beat {beat.look}"><i></i>{beat.says}</p>
 			{#if app.node?.chainId}<p>{app.node.chainId}</p>{/if}
-			<p>{#if app.version.is}Version {app.version.is} ·{' '}{/if}<a href="/quests#settings">Settings</a></p>
-			<p>Test coins. They are worth nothing, and nobody can buy or sell them.</p>
+			<p>{#if app.version.is}{t('Version {0}', app.version.is)} ·{' '}{/if}<a href="/quests#settings">{t('Settings')}</a></p>
+			<p>{t('Test coins. They are worth nothing, and nobody can buy or sell them.')}</p>
 		</div>
 	</div>
 	{#if play.kept.seasons}<Season />{/if}
-	<main class="room" bind:this={room}>
+	<main class="room" bind:this={room} lang={english ? 'en' : undefined}>
 		{#if app.ready}
 			<svelte:boundary>
+				{#if english}<p class="quiet small" lang={tongue}>{t('This room is still in English.')}</p>{/if}
 				{@render children()}
 				{#snippet failed(_, again)}
-					<div class="block" role="alert"><h2>This screen broke</h2><p class="quiet" style="margin:8px 0 14px">Your wallets and your chain are not touched by it.</p><button class="go" onclick={again}>Show it again</button></div>
+					<div class="block" role="alert"><h2>{t('This screen broke')}</h2><p class="quiet" style="margin:8px 0 14px">{t('Your wallets and your chain are not touched by it.')}</p><button class="go" onclick={again}>{t('Show it again')}</button></div>
 				{/snippet}
 			</svelte:boundary>
-		{:else}<p class="quiet" role="status">Looking for your wallets and your chain…</p>{/if}
+		{:else}<p class="quiet" role="status">{t('Looking for your wallets and your chain…')}</p>{/if}
 	</main>
 </div>
 <Sign />
 {#if renewing}
-	<Form title="Open the new version?" go="Open it" act={versionOpen} onclose={() => (renewing = false)}>
-		<p>Another version of this app was installed while this window was open. This window closes, and the new one opens.</p>
-		<p class="quiet">Your node goes on, and your wallets stay as they are. If you are on a trip in the big world, hand it in first, because it ends with this window.</p>
+	<Form title={t('Open the new version?')} go={t('Open it')} act={versionOpen} onclose={() => (renewing = false)}>
+		<p>{t('Another version of this app was installed while this window was open. This window closes, and the new one opens.')}</p>
+		<p class="quiet">{t('Your node goes on, and your wallets stay as they are. If you are on a trip in the big world, hand it in first, because it ends with this window.')}</p>
 	</Form>
 {/if}
 {#if play.away && !app.signing}<Away />{/if}

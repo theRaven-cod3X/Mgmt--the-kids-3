@@ -1,15 +1,16 @@
 // The one door to the Rust side (src-tauri/src/lib.rs).
 import { invoke } from '@tauri-apps/api/core';
+import { heard, t, tongue } from './tongue.ts';
 import type { Alarm, Backup, Block, Land, Made, Node, Piece, Recipe, Task } from './types.ts';
 
 export const sentence = (text: string) =>
-	text ? text[0].toUpperCase() + text.slice(1) + (/[.!?]$/.test(text) ? '' : '.') : 'Something went wrong.';
+	text ? text[0].toUpperCase() + text.slice(1) + (/[.!?]$/.test(text) ? '' : '.') : t('Something went wrong.');
 
 async function call<T>(command: string, args?: Record<string, unknown> | Uint8Array): Promise<T> {
 	try {
 		return await invoke<T>(command, args);
 	} catch (e) {
-		throw new Error(sentence(String(e)));
+		throw new Error(heard(sentence(String(e))));
 	}
 }
 
@@ -28,7 +29,7 @@ export const worldDrawn = () => call<boolean>('world_drawn');
 export const version = () => call<{ is: string; replaced: boolean }>('version');
 export const versionOpen = () => call<void>('version_open');
 /** A message on the desktop, for somebody who does not look at the window. */
-export const alarm = (about: Alarm) => call<void>('alarm', { about });
+export const alarm = (about: Alarm) => call<void>('alarm', { about, tongue });
 export const addresses = () => call<string[]>('addresses');
 
 // The Game of Life and the lands. A board travels as bytes, one for each square.

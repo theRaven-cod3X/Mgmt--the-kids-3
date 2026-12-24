@@ -1,27 +1,25 @@
 // Numbers, times and stages in words. They match the wallet page's (tools/dukat-chain/cmd/dukat-wallet/page).
+import { count, date, nice, t } from './tongue.ts';
 import type { Case, Look, Mail, Proposal, Ride } from './types.ts';
 
+export { count, nice };
+
 export const number = (text = '0 DUKT') => text.replace(' DUKT', '');
-export const nice = (text?: string) => {
-	const [whole, rest] = number(text).split('.');
-	return Number(whole).toLocaleString('en') + (rest ? '.' + rest : '');
-};
 export const nothing = (text?: string) => Number(number(text)) === 0;
-export const count = (n: number) => n.toLocaleString('en');
 export const plural = (n: number, one: string, more: string) => count(n) + ' ' + (n === 1 ? one : more);
 export const square = (n: number) => count(n) + ' × ' + count(n);
 export const day = (seconds: number) =>
-	new Date(seconds * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+	date(new Date(seconds * 1000), { day: 'numeric', month: 'long', year: 'numeric' });
 export const moment = (seconds: number) =>
-	new Date(seconds * 1000).toLocaleString('en-GB', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+	date(new Date(seconds * 1000), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 export const short = (address: string) => address.slice(0, 12) + '…' + address.slice(-6);
 
 export function until(then: number, now: number) {
 	const s = Math.max(0, Math.round(then - now));
-	if (s < 90) return s + ' seconds';
-	if (s < 5400) return Math.round(s / 60) + ' minutes';
-	if (s < 172800) return Math.round(s / 3600) + ' hours';
-	return Math.round(s / 86400) + ' days';
+	if (s < 90) return t('{0} seconds', s);
+	if (s < 5400) return t('{0} minutes', Math.round(s / 60));
+	if (s < 172800) return t('{0} hours', Math.round(s / 3600));
+	return t('{0} days', Math.round(s / 86400));
 }
 
 /** From when any member may hand a passed proposal over in the Founder's place: 14 of the Charter's days after the count. */
@@ -29,7 +27,7 @@ export const anyMemberFrom = (p: Proposal, look: Look) => (p.rounds.at(-1)?.clos
 
 /** How a payment travelled (docs/PAYMENTS-IN-WORLDS.md). */
 export const rode = ({ world = '', how }: Ride) =>
-	how === 'common' ? 'The common world carried it' : how === 'waits' ? `Its fee waits for world ${world.slice(0, 6)} to grow. The coins arrived at once` : `World ${world.slice(0, 6)} carried it`;
+	how === 'common' ? t('The common world carried it') : how === 'waits' ? t('Its fee waits for world {0} to grow. The coins arrived at once', world.slice(0, 6)) : t('World {0} carried it', world.slice(0, 6));
 /** The group of payments that an amount belongs to. */
 export const groupOf = (mail: Mail, amount: number) => mail.groups.find((g) => !g.upTo || amount <= Number(number(g.upTo))) ?? mail.groups[mail.groups.length - 1];
 

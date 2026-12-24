@@ -3,11 +3,12 @@
 	import { app } from '#lib/app.svelte.ts';
 	import { SPECIES } from '#lib/fossils.ts';
 	import { play } from '#lib/play.svelte.ts';
-	import { count, plural } from '#lib/words.ts';
+	import { count } from '#lib/words.ts';
 	import Fossil from './Fossil.svelte';
 	import Lighthouse from './Lighthouse.svelte';
 	import Pixels from './Pixels.svelte';
 	import Story from './Story.svelte';
+	import { nice, t } from '#lib/tongue.ts';
 
 	const node = $derived(app.node);
 	const seat = $derived(app.here);
@@ -39,31 +40,31 @@
 	const made = $derived(blocks.filter((b) => b.ours).length);
 	const signed = $derived(blocks.filter((b) => b.signed).length);
 	const full = $derived(play.hearts.filter((h) => h.full).length);
-	const what = (b: (typeof blocks)[number]) => `Block ${count(b.height)}: ${b.ours ? 'made here' : b.signed ? 'signed here' : 'without a signature from here'}, ${plural(b.txs, 'transaction', 'transactions')}, ${plural(b.signers, 'signature', 'signatures')}`;
+	const what = (b: (typeof blocks)[number]) => `${t('Block {0}', b.height)}: ${b.ours ? t('made here') : b.signed ? t('signed here') : t('without a signature from here')}, ${t('{0|transaction|transactions}', b.txs)}, ${t('{0|signature|signatures}', b.signers)}`;
 </script>
 
 <div class="block"><Lighthouse /></div>
 
 <div class="block">
-	<div class="between"><h2>{!node?.running ? 'Asleep' : !node.answers ? 'Waking up' : late ? 'Waiting for the others' : `Block ${count((node.height ?? 0) + 1)} is on its way`}</h2>
-		{#if node?.answers}<span class="quiet">{late ? `No block for ${plural(Math.round(since), 'second', 'seconds')}` : `One about every ${plural(Math.round(usual), 'second', 'seconds')}`}</span>{/if}</div>
+	<div class="between"><h2>{!node?.running ? t('Asleep') : !node.answers ? t('Waking up') : late ? t('Waiting for the others') : t('Block {0} is on its way', (node.height ?? 0) + 1)}</h2>
+		{#if node?.answers}<span class="quiet">{late ? t('No block for {0|second|seconds}', Math.round(since)) : t('One about every {0|second|seconds}', Math.round(usual))}</span>{/if}</div>
 	{#if node?.answers}<div class="bar" style="margin:12px 0 18px" aria-hidden="true"><i class="fill" style:--w="{late ? 100 : Math.min(100, (100 * since) / usual)}%" style:background={late ? 'var(--stop)' : null}></i></div>{/if}
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-	<ol class="train" aria-label="The newest blocks, the last one at the end">
-		{#each blocks as b (b.height)}<li class={b.ours ? 'ours' : b.signed ? 'signed' : ''} title={what(b)}><span class="hush">{what(b)}</span>{#if b.txs}<i aria-hidden="true">{b.txs}</i>{/if}</li>{:else}<li class="none">{node?.running ? 'The blocks come here.' : 'Start the node, and the blocks come here.'}</li>{/each}
+	<ol class="train" aria-label={t('The newest blocks, the last one at the end')}>
+		{#each blocks as b (b.height)}<li class={b.ours ? 'ours' : b.signed ? 'signed' : ''} title={what(b)}><span class="hush">{what(b)}</span>{#if b.txs}<i aria-hidden="true">{b.txs}</i>{/if}</li>{:else}<li class="none">{node?.running ? t('The blocks come here.') : t('Start the node, and the blocks come here.')}</li>{/each}
 	</ol>
-	<p class="legend quiet small"><span><i class="ours"></i>Made here</span><span><i class="signed"></i>Signed here</span><span><i></i>Without you</span><span>A number says how many transactions are in it</span></p>
+	<p class="legend quiet small"><span><i class="ours"></i>{t('Made here')}</span><span><i class="signed"></i>{t('Signed here')}</span><span><i></i>{t('Without you')}</span><span>{t('A number says how many transactions are in it')}</span></p>
 </div>
 
 <div class="gauges">
-	<div class="block"><p class="quiet">Your part of the weight</p><p class="big">{signing ? share.toFixed(share === 100 ? 0 : 1) + '%' : 'None'}</p><p class="quiet small">{signing ? `${count(seat?.power ?? node?.power ?? 0)} DUKT stand behind you.` : 'Only a validator has some.'}</p></div>
-	<div class="block"><p class="quiet">Of the newest {blocks.length || ''} blocks</p><p class="big">{made} <small>made</small></p><p class="quiet small">You signed {signed} of them.</p></div>
-	<div class="block"><p class="quiet">Made while you watched</p><p class="big">{count(play.kept.counts.made ?? 0)}</p><p class="quiet small">All the blocks of yours that this cockpit saw.</p></div>
+	<div class="block"><p class="quiet">{t('Your part of the weight')}</p><p class="big">{signing ? nice(share.toFixed(share === 100 ? 0 : 1)) + '%' : t('None')}</p><p class="quiet small">{signing ? t('{0} DUKT stand behind you.', seat?.power ?? node?.power ?? 0) : t('Only a validator has some.')}</p></div>
+	<div class="block"><p class="quiet">{t('Of the newest {0} blocks', blocks.length)}</p><p class="big">{made} <small>{t('made')}</small></p><p class="quiet small">{t('You signed {0} of them.', signed)}</p></div>
+	<div class="block"><p class="quiet">{t('Made while you watched')}</p><p class="big">{count(play.kept.counts.made ?? 0)}</p><p class="quiet small">{t('All the blocks of yours that this cockpit saw.')}</p></div>
 </div>
 
 {#if stone}
 	<section>
-		<div class="between"><h2>In your newest block</h2><a class="more" href="/museum">{play.facts.kinds} of {SPECIES.length} kinds found</a></div>
+		<div class="between"><h2>{t('In your newest block')}</h2><a class="more" href="/museum">{t('{0} of {1} kinds found', play.facts.kinds, SPECIES.length)}</a></div>
 		<div class="block"><Fossil hash={stone.hash} height={stone.height} {rests} /></div>
 	</section>
 {/if}
@@ -71,8 +72,8 @@
 <Story />
 
 <section>
-	<div class="between"><h2>{full === 5 ? 'It is in full health' : `${full} of 5 hearts`}</h2></div>
+	<div class="between"><h2>{full === 5 ? t('It is in full health') : t('{0} of 5 hearts', full)}</h2></div>
 	<ul class="hearts">
-		{#each play.hearts as h (h.id)}<li class={['block', h.full && 'full']}><Pixels icon="heart" size={38} /><div><h3>{h.name}<span class="hush">{h.full ? ', good' : ', needs you'}</span></h3><p class="quiet small">{h.says}</p></div></li>{/each}
+		{#each play.hearts as h (h.id)}<li class={['block', h.full && 'full']}><Pixels icon="heart" size={38} /><div><h3>{h.name}<span class="hush">, {h.full ? t('good') : t('needs you')}</span></h3><p class="quiet small">{h.says}</p></div></li>{/each}
 	</ul>
 </section>

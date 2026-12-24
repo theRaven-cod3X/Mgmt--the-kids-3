@@ -59,6 +59,14 @@ The rules are in `src/lib/quests.ts`, `src/lib/puzzles.ts` and `src/lib/exam.ts`
 
 The code is in `src/lib/guide.ts`, `story.ts`, `away.ts`, `fossils.ts`, `season.ts` and `music.ts`.
 
+## Language
+
+The app starts in English. **Settings**, at the end of the quests page, switches it to Slovak or Czech, and this computer keeps the choice.
+
+- The texts are in `src/lib/tongues.ts`, each English one with its Slovak and Czech one. `npm test` fails when one is missing, left over or without its blanks.
+- What the wallet program and the node say is translated by pattern. What no pattern knows is shown in English as it is, so nothing you sign is ever hidden.
+- In Slovak and Czech an amount may have a comma and spaces: `1 000,5`.
+
 ## A chain that already runs
 
 The app works with older chains too. It asks the chain what it can do, and leaves out what is missing: on a chain from before 24 December 2026 no payments travel in worlds, boards end at 256 × 256, and there is no Senate.
@@ -119,11 +127,12 @@ npm run package        # the finished files are in src-tauri/target/release/bund
 GODOT=path/to/godot npm run package    # the same, with the big world drawn with Godot (about 9 MB more)
 ```
 
-`npm run check` checks the types, `npm test` checks the quests, puzzles, patterns and the walk through a world, and `cargo test` in `src-tauri` runs the Rust tests. The wallet's own tests are `go test ./cmd/dukat-wallet` in `tools/dukat-chain`.
+`npm run check` checks the types, `npm test` checks the quests, puzzles, patterns, the translations and the walk through a world, and `cargo test` in `src-tauri` runs the Rust tests. The wallet's own tests are `go test ./cmd/dukat-wallet` in `tools/dukat-chain`.
 
 ## Not there yet
 
 - Windows and Mac. The node runs as a systemd service.
 - Nobody has pressed every button on two real laptops. The tests ran the finished app on computers with separate networks inside one machine.
 - The packages are not signed, and the app does not update itself.
-- English only.
+- Slovak and Czech reach the menu, Wallet, Staking, My validator, and Quests with the settings. The other rooms say that they are still in English. The big world's page and the node's log are English too.
+- No native speaker has read the Slovak and Czech texts yet.

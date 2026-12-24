@@ -4,10 +4,11 @@
 	import { play } from '#lib/play.svelte.ts';
 	import { LEVELS } from '#lib/quests.ts';
 	import { SPECIES } from '#lib/fossils.ts';
-	import { count, plural } from '#lib/words.ts';
 	import Creature from './Creature.svelte';
 	import Pixels from './Pixels.svelte';
+	import Rich from './Rich.svelte';
 	import Shape from './Shape.svelte';
+	import { t } from '#lib/tongue.ts';
 
 	const now = $derived(app.signing || play.away ? null : (play.cheers[0] ?? null));
 	const id = $derived(now?.id);
@@ -70,15 +71,15 @@
 		<div class={['cheer', now.level !== undefined && 'big']} onpointerenter={() => (held = true)} onpointerleave={() => (held = false)}>
 			<div class="face">{#if now.level !== undefined}<Creature level={LEVELS[now.level]} size={72} />{:else if fossil}<Shape rows={fossil.rows} size={46} />{:else if now.chapters}<Pixels icon="tower" size={36} />{:else}<Pixels icon="star" size={34} />{/if}</div>
 			<div role="status">
-				{#if now.level !== undefined}<h3>You are a {LEVELS[now.level].name} now</h3><p>Level {now.level + 1}. {LEVELS[now.level].says}</p>{/if}
-				{#if now.chapters}<h3>{now.chapters[now.chapters.length - 1].name}</h3><p>{now.chapters.length > 1 ? `The keeper’s log begins with ${now.chapters.length} pages, for what you did before.` : 'A new page in the keeper’s log.'}</p>{/if}
-				{#if fossil}<h3>{fossil.name}</h3><p>A new kind of fossil, from a block you made.{fossil.one >= 20 ? ` Only one block in ${count(fossil.one)} has one.` : ''}</p>{/if}
-				{#if now.stars}<p><b>{now.stars.name}</b>: {plural(now.stars.n, 'new star', 'new stars')}</p>{/if}
-				{#if now.quests.length > 3}<p><b>{plural(now.quests.length, 'quest', 'quests')} done already</b>, for what you did before.</p>
-				{:else}{#each now.quests as q (q.id)}<p>Quest done: <b>{q.name}</b></p>{/each}{/if}
+				{#if now.level !== undefined}<h3>{t('You are a {0} now', t(LEVELS[now.level].name))}</h3><p>{t('Level {0}', now.level + 1)}. {t(LEVELS[now.level].says)}</p>{/if}
+				{#if now.chapters}<h3>{t(now.chapters[now.chapters.length - 1].name)}</h3><p>{now.chapters.length > 1 ? t('The keeper’s log begins with {0|page|pages}, for what you did before.', now.chapters.length) : t('A new page in the keeper’s log.')}</p>{/if}
+				{#if fossil}<h3>{t(fossil.name)}</h3><p>{t('A new kind of fossil, from a block you made.')}{fossil.one >= 20 ? ' ' + t('Only one block in {0} has one.', fossil.one) : ''}</p>{/if}
+				{#if now.stars}<p><b>{now.stars.name}</b>: {t('{0|new star|new stars}', now.stars.n)}</p>{/if}
+				{#if now.quests.length > 3}<p><Rich text={t('**{0|quest|quests} done already**, for what you did before.', now.quests.length)} /></p>
+				{:else}{#each now.quests as q (q.id)}<p>{t('Quest done:')} <b>{t(q.name)}</b></p>{/each}{/if}
 				{#if now.xp}<p class="xp">+{now.xp} XP</p>{/if}
 			</div>
-			<div class="acts"><a href={at} onclick={away}>See it</a><button onclick={away}>Close</button></div>
+			<div class="acts"><a href={at} onclick={away}>{t('See it')}</a><button onclick={away}>{t('Close')}</button></div>
 		</div>
 	{/key}
 {/if}

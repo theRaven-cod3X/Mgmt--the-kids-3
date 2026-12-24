@@ -28,12 +28,37 @@ pub enum Alarm {
     Late,
 }
 
-impl Alarm {
-    fn words(self) -> &'static str {
+/// The language of the window.
+#[derive(Clone, Copy, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Tongue {
+    En,
+    Sk,
+    Cs,
+}
+
+impl Tongue {
+    fn title(self) -> &'static str {
         match self {
-            Self::Asleep => "Your node stands still. Open the app to start it again.",
-            Self::Jailed => "The chain counts without your validator now. Open the app to bring it back.",
-            Self::Late => "No new block for more than a minute. Perhaps another validator is away.",
+            Self::En => "Dukát · test coins",
+            Self::Sk => "Dukát · testovacie mince",
+            Self::Cs => "Dukát · testovací mince",
+        }
+    }
+}
+
+impl Alarm {
+    fn words(self, tongue: Tongue) -> &'static str {
+        match (self, tongue) {
+            (Self::Asleep, Tongue::En) => "Your node stands still. Open the app to start it again.",
+            (Self::Asleep, Tongue::Sk) => "Tvoj uzol stojí. Otvor aplikáciu a znova ho spusti.",
+            (Self::Asleep, Tongue::Cs) => "Tvůj uzel stojí. Otevři aplikaci a znovu ho spusť.",
+            (Self::Jailed, Tongue::En) => "The chain counts without your validator now. Open the app to bring it back.",
+            (Self::Jailed, Tongue::Sk) => "Reťazec teraz ráta bez tvojho validátora. Otvor aplikáciu a vráť ho.",
+            (Self::Jailed, Tongue::Cs) => "Řetězec teď počítá bez tvého validátoru. Otevři aplikaci a vrať ho.",
+            (Self::Late, Tongue::En) => "No new block for more than a minute. Perhaps another validator is away.",
+            (Self::Late, Tongue::Sk) => "Už viac ako minútu neprišiel nový blok. Možno je preč iný validátor.",
+            (Self::Late, Tongue::Cs) => "Už víc než minutu nepřišel nový blok. Možná je pryč jiný validátor.",
         }
     }
 }
@@ -70,9 +95,9 @@ impl Program {
 }
 
 /// Shows a message on the desktop. A desktop without `notify-send` shows none, and nothing else changes.
-pub async fn tell(alarm: Alarm) {
+pub async fn tell(alarm: Alarm, tongue: Tongue) {
     let _ = parts::command("notify-send")
-        .args(["--app-name=Dukát", "--icon=dialog-warning", "Dukát · test coins", alarm.words()])
+        .args(["--app-name=Dukát", "--icon=dialog-warning", tongue.title(), alarm.words(tongue)])
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
