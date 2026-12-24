@@ -20,6 +20,74 @@ service Msg {
   rpc Build(MsgBuild) returns (MsgBuildResponse);
   // Drill prepares the defence of an own land.
   rpc Drill(MsgDrill) returns (MsgDrillResponse);
+  // AskPlanet sets a fee aside for whoever finds a planet for a finished game, and DropPlanet takes it back.
+  rpc AskPlanet(MsgAskPlanet) returns (MsgAskPlanetResponse);
+  rpc DropPlanet(MsgDropPlanet) returns (MsgDropPlanetResponse);
+  // FindPlanet hands in a number that gives a good planet. The planet opens, and the solver gets the fee.
+  rpc FindPlanet(MsgFindPlanet) returns (MsgFindPlanetResponse);
+}
+
+message MsgAskPlanet {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "pip/AskPlanet";
+  string owner = 1;
+  // A grown game of Life (mining/mining.proto) of 256 by 256 squares or more.
+  string world = 2;
+  string name = 3;
+}
+
+message MsgAskPlanetResponse {}
+
+message MsgDropPlanet {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "pip/DropPlanet";
+  string owner = 1;
+  string world = 2;
+}
+
+message MsgDropPlanetResponse {}
+
+message MsgFindPlanet {
+  option (cosmos.msg.v1.signer) = "solver";
+  option (amino.name) = "pip/FindPlanet";
+  string solver = 1;
+  string world = 2;
+  uint64 nonce = 3;
+}
+
+message MsgFindPlanetResponse {
+  uint32 planet = 1;
+  string paid = 2;
+}
+
+// Planet is a world of 16,384 by 16,384 squares (realm/planet.go).
+message Planet {
+  // 0 is the one that came with the chain.
+  uint32 id = 1;
+  string name = 2;
+  string seed = 3;
+  // Who opened it, and with which game. A quarter of the fees for new NFTs on it goes to them.
+  string founder = 4;
+  string world = 5;
+  string solver = 6;
+  uint64 nonce = 7;
+  int64 height = 8;
+  // When its sea began to rise, in seconds since 1970.
+  int64 born = 9;
+  // The number of the land that the game's board became.
+  uint32 first = 10;
+}
+
+// PlanetAsk is a finished game that waits for its planet.
+message PlanetAsk {
+  string world = 1;
+  string owner = 2;
+  string name = 3;
+  // In micro-dukáty.
+  string fee = 4;
+  // The hash of the board as it was then.
+  string board = 5;
+  int64 height = 6;
 }
 
 message MsgTrip {
@@ -38,6 +106,8 @@ message MsgTrip {
   uint32 tide = 6;
   // The rival's camp it attacked, with the defence it met. None is a peaceful trip.
   Raid raid = 7;
+  // The planet it is about.
+  uint32 planet = 8;
 }
 
 // Raid is an attack on a camp, and who defended it (realm/raid.go).
@@ -72,6 +142,8 @@ message MsgGiveLand {
   string owner = 1;
   uint32 number = 2;
   string to = 3;
+  // The planet it is about.
+  uint32 planet = 4;
 }
 
 message MsgGiveLandResponse {}
@@ -82,6 +154,8 @@ message MsgGiveAnimal {
   string owner = 1;
   uint32 id = 2;
   string to = 3;
+  // The planet it is about.
+  uint32 planet = 4;
 }
 
 message MsgGiveAnimalResponse {}
@@ -91,6 +165,8 @@ message MsgCollect {
   option (amino.name) = "pip/Collect";
   string owner = 1;
   repeated uint32 numbers = 2;
+  // The planet it is about.
+  uint32 planet = 3;
 }
 
 message MsgCollectResponse {
@@ -104,6 +180,8 @@ message MsgBuild {
   uint32 number = 2;
   // Its place in realm/build.go, from 0.
   uint32 building = 3;
+  // The planet it is about.
+  uint32 planet = 4;
 }
 
 message MsgBuildResponse {
@@ -120,6 +198,8 @@ message MsgDrill {
   uint32 hoplites = 3;
   // Its place in realm/raid.go, from 0.
   uint32 formation = 4;
+  // The planet it is about.
+  uint32 planet = 5;
 }
 
 message MsgDrillResponse {
@@ -141,18 +221,40 @@ service Query {
   rpc Lands(QueryLandsRequest) returns (QueryLandsResponse);
   rpc Animals(QueryAnimalsRequest) returns (QueryAnimalsResponse);
   rpc Player(QueryPlayerRequest) returns (QueryPlayerResponse);
+  // Planets lists the worlds that are open, and the finished games that wait for one.
+  rpc Planets(QueryPlanetsRequest) returns (QueryPlanetsResponse);
 }
 
-message QueryRealmRequest {}
+message QueryPlanetsRequest {
+  // The first number to show.
+  uint32 from = 1;
+}
+
+message QueryPlanetsResponse {
+  repeated Planet planets = 1 [(gogoproto.nullable) = false];
+  // Only with "from" 0.
+  repeated PlanetAsk asks = 2 [(gogoproto.nullable) = false];
+}
+
+message QueryRealmRequest {
+  // The planet it is about.
+  uint32 planet = 1;
+}
 
 message QueryRealmResponse {
+  // With the seed and the beginning of the planet that was asked for.
   GenesisState realm = 1 [(gogoproto.nullable) = false];
   uint32 tide = 2;
+  Planet planet = 3 [(gogoproto.nullable) = false];
+  // The finished board on its first land, one bit a cell. None on planet 0.
+  bytes board = 4;
 }
 
 message QueryLandsRequest {
   // The first number to show.
   uint32 from = 1;
+  // The planet it is about.
+  uint32 planet = 2;
 }
 
 message QueryLandsResponse {
@@ -161,6 +263,8 @@ message QueryLandsResponse {
 
 message QueryAnimalsRequest {
   uint32 from = 1;
+  // The planet it is about.
+  uint32 planet = 2;
 }
 
 message QueryAnimalsResponse {
@@ -169,6 +273,8 @@ message QueryAnimalsResponse {
 
 message QueryPlayerRequest {
   string address = 1;
+  // The planet it is about.
+  uint32 planet = 2;
 }
 
 message QueryPlayerResponse {
@@ -239,4 +345,6 @@ message GenesisState {
   uint64 tide_seconds = 3;
   // When this world began, in seconds since 1970. 0 is the start of the chain.
   int64 born = 4;
+  // Micro-dukáty that the owner of a finished game sets aside for whoever finds its planet.
+  string planet_fee = 5;
 }

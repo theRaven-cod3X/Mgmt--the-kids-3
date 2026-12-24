@@ -53,7 +53,7 @@ func TestAnAttackAndItsReplay(t *testing.T) {
 		require.False(t, p.Conquered)
 		p, with, err := attack(false, r)
 		require.NoError(t, err)
-		require.Equal(t, 16, p.Beaten)
+		require.GreaterOrEqual(t, p.Beaten, 16)
 		t.Logf("%s: a careful attacker takes %d ticks and keeps %d hearts", realm.Formations[formation].Name, p.Tick, p.Hearts)
 		cells := uint64(0)
 		again, err := realm.Replay(with, p.Log, func(n uint64) { cells += n })

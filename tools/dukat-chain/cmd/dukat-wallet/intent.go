@@ -34,7 +34,7 @@ type intent struct {
 	Matter    *matter   `json:"matter,omitempty"` // open_case (jury.go), where ID and Choice are a case's and a juror's
 	Signer    string    `json:"signer,omitempty"` // new_key, create_validator: the public half, as it stands on a card
 	From      string    `json:"from,omitempty"`   // move: the validator the stake leaves
-	Name      string    `json:"name,omitempty"`   // create_validator
+	Name      string    `json:"name,omitempty"`   // create_validator, ask_planet
 	Keeps     string    `json:"keeps,omitempty"`  // create_validator: the commission, in percent
 
 	// In the Senate and the common life (senate.go), where ID is an election's, a proposal's, a petition's or a grant's.
@@ -55,10 +55,11 @@ type intent struct {
 	Color  uint32 `json:"color,omitempty"`  // play: 1 red, 2 green, 3 blue
 	Guess  string `json:"guess,omitempty"`  // play: lives or dies
 	MaxFee string `json:"maxFee,omitempty"` // open_world: the fee the player saw, in millionths
-	Nonce  uint64 `json:"nonce,omitempty"`  // solve_world: the answer
+	Nonce  uint64 `json:"nonce,omitempty"`  // solve_world, find_planet: the answer
 	File   string `json:"file,omitempty"`   // bring_world: what the website's game saved
 
 	// In the big world (realm.go).
+	Planet    uint32         `json:"planet,omitempty"`    // none is the first one
 	Land      uint32         `json:"land,omitempty"`      // give_land, build, drill: its number
 	Lands     []uint32       `json:"lands,omitempty"`     // harvest
 	Building  uint32         `json:"building,omitempty"`  // build: which one, from 0

@@ -1,17 +1,17 @@
 # Deucalion's world
 
-One big world for everybody on the practice chain: 16,384 × 16,384 squares, grown by Conway's Game of Life and slowly flooded by the sea. A player walks in from a temple, wins animals over, beats the guards of a land, builds a camp and goes home. The chain plays the whole trip again before it makes an NFT. Test coins only, and for adults only: it needs a wallet.
+Big worlds for everybody on the practice chain. Each is a planet of 16,384 × 16,384 squares with continents and oceans, grown by Conway's Game of Life and slowly flooded by the sea. The first is Deucalion's. A finished game of 256 × 256 squares [opens another one](#planets). A player walks in from a temple, wins animals over, beats the guards of a land, builds a camp and goes home. The chain plays the whole trip again before it makes an NFT. Test coins only, and for adults only: it needs a wallet.
 
 The page is **World** in `dukat-wallet page` ([guide](PRACTICE-WALLET.md)). The rules are in [`tools/dukat-chain/realm`](../tools/dukat-chain/realm).
 Other clients, such as one made with Godot, use [the same doors](WORLD-DOORS.md).
 
-Three parts are built: **one full trip**, **the map room** with harvests and buildings, and **rivals and defence**. What comes later is [at the end](#not-there-yet).
+Four parts are built: **one full trip**, **the map room** with harvests and buildings, **rivals and defence**, and **planets from finished games**. What comes later is [at the end](#not-there-yet).
 
 ## The world
 
-Nobody stores the world. It follows from a seed in the genesis, in whole numbers only, so every computer works out the same squares. The map shows from 32 to 16,384 squares. These are steps of one zoom into the same world.
+Nobody stores the world. It follows from a seed, that of the first planet in the genesis, in whole numbers only, so every computer works out the same squares. The map shows from 32 to 16,384 squares. These are steps of one zoom into the same world.
 
-The world has 64 × 64 lands of 256 × 256 squares. The sea is a part of that: in the first age of the world "Pip" about 2,700 of the 4,096 lands have dry ground, and about 2,500 have enough of it to be owned, which is a quarter.
+The world has 64 × 64 lands of 256 × 256 squares. Three to eight continents grow around as many middles, which the seed places, and straits part them. The sea is a part of the world: in the first age of the world "Pip" about 1,800 of the 4,096 lands have dry ground, and about 1,500 have enough of it to be owned, which is a quarter.
 
 ### The rising sea
 
@@ -19,16 +19,33 @@ Zeus floods the world, as he did in the days of Deucalion and Pyrrha. The ground
 
 | Age | Lands that can be owned in "Pip" | Temples still dry |
 | --- | --- | --- |
-| Highlands | 2,480 | 16 |
-| Mainland | 1,990 | 16 |
-| Wetlands | 1,588 | 15 |
-| Islands | 1,064 | 15 |
-| Atolls | 494 | 11 |
-| Last peaks | 142 | 4 |
+| Highlands | 1,493 | 15 |
+| Mainland | 1,101 | 13 |
+| Wetlands | 863 | 11 |
+| Islands | 595 | 10 |
+| Atolls | 281 | 8 |
+| Last peaks | 93 | 3 |
 
 The counts look at every 16th square. After the last age begins, the sea stands still.
 
 When the sea reaches a camp, the camp sleeps under water. The land stays with its owner. A new camp higher up on the same land wakes it.
+
+## Planets
+
+A world of the [game against Pip](LIFE-MINING.md) that has grown to 256 × 256 squares can open a planet. Its board becomes the planet's **first land**, and its seed grows the rest.
+
+1. The owner chooses "Open its planet" on the page **Game**, gives the planet a name and sets 1 dukát aside. The NFT of the first land costs its usual 0.01 dukát. Until somebody finds the planet, the owner can stop and take the dukát back, but not the 0.01.
+2. Other players' computers look for the planet. They try number after number. Each number, together with the chain, the game, its board and the solver's address, gives a seed, and that seed gives a planet. It is an answer when at least **six continents** have room for 150 lands each.
+3. Whoever hands in such a number first gets the dukát. The chain draws the planet's rough map once to check it, which takes about 10 milliseconds. The solver pays the gas for that also when the number is wrong, so no stake is needed.
+4. The planet opens in the same block. The owner of the game is its founder and owns the first land, with peace for a week.
+
+About one number in 1,200 is an answer. An ordinary computer finds one in seconds to a minute. A number belongs to its solver, so nobody can copy it from a transaction. The owner's own computer may look too, and then the dukát comes back.
+
+What is alive on the board, and lasts, are the first land's habitats. The chain keeps the board as it was when the owner asked. If the game grows on to 512 × 512 before that, its middle 256 × 256 squares count. A game opens one planet, once, and lives on as before.
+
+Every planet is a world of its own, with its own lands, animals, stores and trips. Its sea begins to rise on the day it opens. Everyone can play on every planet. Nobody can sell or change a planet, and the founder has no say in its game.
+
+On such a planet a new NFT costs the same 0.01 dukát. Half is burned, a quarter goes to Pip's purse, and a **quarter to the founder**. These are test coins without any worth. Before a public chain does this, a lawyer has to look at it.
 
 ## Who lives where
 
@@ -130,10 +147,15 @@ A trip says which defence it met, and the chain plays it against that. The conqu
 | `MsgBuild` | Builds on an own land, or makes a building one size bigger |
 | `MsgDrill` | Adds hoplites to an own land, or changes how they stand |
 | `MsgGiveLand`, `MsgGiveAnimal` | Give an NFT to somebody else |
+| `MsgAskPlanet` | Sets a fee aside for whoever finds a finished game's planet |
+| `MsgDropPlanet` | Stops that and gives the fee back |
+| `MsgFindPlanet` | Hands in a number. If it is an answer, the planet opens and the fee is paid |
+
+While the Senate or the Assembly has paused the game, trips, harvests, buildings, drills and planets wait. Giving an NFT away and taking a planet's fee back still work.
 
 An NFT keeps its story: who found it and when, how many trips it was on, how many enemies were beaten and how far it went.
 
-Walking is free. Each new NFT costs 0.01 dukát. Half is burned, and half goes to [Pip's purse](PAYMENTS-IN-WORLDS.md). The network's fee comes on top. Playing pays no coins, and there is nothing to bet on.
+Walking is free. Each new NFT costs 0.01 dukát. Half is burned, and half goes to [Pip's purse](PAYMENTS-IN-WORLDS.md), or a quarter and a quarter to the [founder](#planets) of the planet. The network's fee comes on top. Playing pays no coins, and there is nothing to bet on.
 
 A usual trip takes about 1.4 million gas and 40 to 60 milliseconds to play again. Gas is taken before the work, so nobody can make the validators work for nothing.
 
@@ -143,7 +165,9 @@ A usual trip takes about 1.4 million gas and 40 to 60 milliseconds to play again
 cd tools/dukat-chain
 go test ./realm                          # the world, the ages, the puzzles, false logs, a fall
 go test ./app -run 'ATrip|AHarvest|ARival|Neighbours' # NFTs, fees, limits, giving, a sea that rises, attacks
+go test ./app -run ItsPlanet              # a finished game, the search, the first land, the founder's part
 go test ./rehearse -run TheBigWorld      # a real node and the page, from a temple to the NFT
+go test ./rehearse -run ItsPlanet        # the same, from a finished game to a trip on its planet
 ```
 
 `TestTheWorldIsTheSameFromEverywhere` holds a sum of two lands. If it fails, the world that people know has changed. A running chain must never get that.
@@ -156,9 +180,11 @@ go test ./rehearse -run TheBigWorld      # a real node and the page, from a temp
 - The live game is on the player's own node. Players do not see each other yet, and nobody knows that a land is taken until the trip is handed in or the page is loaded again.
 - A trip lives in the memory of `dukat-wallet`. If that program stops, the trip is gone.
 - The sea may rise by one step during a trip. The chain still takes that trip until the sea rises again.
+- A founder with two wallets can play on the own planet and get a quarter of the fees back. Half is always burned, so it never pays.
+- Every planet stays on the chain for good. It takes about 8 kilobytes for the board, and 0.01 dukát at least.
 - It needs a new chain. A chain that already runs does not have this module.
 - Tried with a stand-in for Keplr, not with the real extension.
 
 ## Not there yet
 
-Chosen, and not built: a market, a patron god for each player, great monsters in lairs far from the temples, twelve labours with titles, ships, storms and worlds across the ocean, seasons, and laying a grown world on a land.
+Chosen, and not built: a market, a patron god for each player, great monsters in lairs far from the temples, twelve labours with titles, ships, storms and voyages from planet to planet, seasons, and laying a grown world on a land of one's choice.

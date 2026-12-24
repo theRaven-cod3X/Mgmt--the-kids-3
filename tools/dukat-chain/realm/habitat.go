@@ -50,6 +50,10 @@ func (w World) MakeLand(x, y int) *Land {
 	if !slices.ContainsFunc(l.Tiles, Dry) {
 		return l
 	}
+	if w.Grown != nil && w.Grown.Land == y*Lands+x {
+		l.settle(w.Grown.field())
+		return l
+	}
 	dice := chance(chanceOf(w.Seed, "life").at(x, y))
 	f := newField(LandSide, LandSide)
 	for range spots {
@@ -63,6 +67,12 @@ func (w World) MakeLand(x, y int) *Land {
 	for range lifeFor {
 		f.step()
 	}
+	l.settle(f)
+	return l
+}
+
+// settle makes habitats of the shapes that last on a board.
+func (l *Land) settle(f *field) {
 	// None is left out, because its place in the list is a part of the animal's ID, and the sea changes.
 	l.Habitats = f.habitats()
 	l.Habitats = l.Habitats[:min(len(l.Habitats), AnimalsPerLand)]
@@ -70,7 +80,6 @@ func (w World) MakeLand(x, y int) *Land {
 		h := &l.Habitats[i]
 		h.Drowned = !settles(l.Tiles[h.Y*LandSide+h.X])
 	}
-	return l
 }
 
 func settles(tile byte) bool { return tile >= Sand && tile <= Swamp }

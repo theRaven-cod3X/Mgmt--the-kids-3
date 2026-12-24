@@ -5,6 +5,7 @@
 package realm
 
 import (
+	"math"
 	"math/bits"
 )
 
@@ -203,6 +204,8 @@ type Ground struct {
 type World struct {
 	Seed string
 	Tide int
+	// Grown is the finished board that lies on one land, if the world is a planet that somebody opened (planet.go).
+	Grown *Grown
 }
 
 // The ages of a world. The ground never changes, but the sea rises, so one map goes through all of them.
@@ -235,6 +238,8 @@ func (w World) Sea() int {
 func (w World) Look(x0, y0, n, step int) Ground {
 	high := blend(w.Seed, "height", coarsest, finest, x0, y0, n, step)
 	rain := blend(w.Seed, "rain", rainCoarsest, rainFinest, x0, y0, n, step)
+	coast := blend(w.Seed, "coast", coastCoarsest, coastFinest, x0, y0, n, step)
+	middles := continents(w.Seed)
 	g := Ground{make([]byte, n*n), make([]byte, n*n)}
 	for i := range high {
 		x, y := x0+i%n*step, y0+i/n*step
@@ -242,10 +247,59 @@ func (w World) Look(x0, y0, n, step int) Ground {
 		// The ground sinks towards the edge, so the ocean always surrounds the world. dx and dy are -128 to 127.
 		dx, dy := x>>6-Side>>7, y>>6-Side>>7
 		h -= (dx*dx*dx*dx + dy*dy*dy*dy) * 220 >> 28
+		h -= strait(middles, x, y, coast[i])
 		h = max(0, min(255, h))
 		g.Heights[i], g.Tiles[i] = byte(h), w.tile(h, rain[i])
 	}
 	return g
+}
+
+// ---------- Continents ----------
+
+const (
+	coastCoarsest, coastFinest = 11, 7
+	// An ocean lies where two continents' middles are about equally far away: where the difference is less than wide.
+	// It is deepest in the middle, by so many heights.
+	wide, deepest = 1500, 230
+)
+
+// continents are the middles of the pieces that oceans split the world into, 3 to 8 of them.
+func continents(seed string) [][2]int {
+	dice := chance(chanceOf(seed, "continents").at(0, 0))
+	all := make([][2]int, 3+dice.next(6))
+	for i := range all {
+		all[i] = [2]int{Side/8 + dice.next(Side*3/4), Side/8 + dice.next(Side*3/4)}
+	}
+	return all
+}
+
+// strait is by how much the ground sinks at a place because an ocean splits two continents there. The coast moves with
+// "coast", so that no ocean is straight.
+func strait(middles [][2]int, x, y, coast int) int {
+	first, second := math.MaxInt, math.MaxInt
+	for _, m := range middles {
+		dx, dy := x-m[0], y-m[1]
+		if far := dx*dx + dy*dy; far < first {
+			first, second = far, first
+		} else if far < second {
+			second = far
+		}
+	}
+	gap := root(second) - root(first) + (coast-usual*256)/4
+	if gap >= wide {
+		return 0
+	}
+	return deepest * (wide - max(0, gap)) / wide
+}
+
+// root is the whole square root.
+func root(n int) (r int) {
+	for bit := 1 << ((bits.Len(uint(n)) + 1) / 2); bit > 0; bit >>= 1 {
+		if next := r | bit; next*next <= n {
+			r = next
+		}
+	}
+	return r
 }
 
 const (

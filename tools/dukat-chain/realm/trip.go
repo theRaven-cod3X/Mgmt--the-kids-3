@@ -759,7 +759,7 @@ func Gates(seed string) []Gate {
 func gateNear(seed string, cx, cy int) (Gate, bool) {
 	const step = 16
 	for age := len(AgeNames) - 2; age >= 0; age-- {
-		w := World{seed, age * TidesEach}
+		w := World{Seed: seed, Tide: age * TidesEach}
 		for ring := range Lands / gateRows / 2 {
 			for y := cy - ring; y <= cy+ring; y++ {
 				for x := cx - ring; x <= cx+ring; x++ {

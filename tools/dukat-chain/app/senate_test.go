@@ -29,6 +29,7 @@ import (
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm"
 )
 
 // quickDAO is a practice chain where a Charter day is a minute, with fourteen members. The first runs the validator.
@@ -190,6 +191,12 @@ func TestAPauseStopsTheGameAndNothingElse(t *testing.T) {
 	d.ok(d.call(d.founder, senateCode, object{"pause": object{"reason": "An attack."}}))
 	require.Contains(t, d.send(d.ana, record).Log, "paused for now")
 	require.Contains(t, d.send(d.ana, pip).Log, "paused for now")
+	for _, msg := range []sdk.Msg{&realm.MsgTrip{Player: account(d.ana).String()}, &realm.MsgCollect{Owner: account(d.ana).String()}, &realm.MsgBuild{Owner: account(d.ana).String()},
+		&realm.MsgDrill{Owner: account(d.ana).String()}, &realm.MsgAskPlanet{Owner: account(d.ana).String()}, &realm.MsgFindPlanet{Solver: account(d.ana).String()}} {
+		require.Contains(t, d.send(d.ana, msg).Log, "paused for now")
+	}
+	// What only gives something back goes on.
+	require.Contains(t, d.send(d.ana, &realm.MsgDropPlanet{Owner: account(d.ana).String()}).Log, "nobody looks")
 	d.ok(d.send(d.ana, &banktypes.MsgSend{FromAddress: account(d.ana).String(), ToAddress: account(d.ben).String(), Amount: sdk.NewCoins(coin(1))}))
 	d.ok(d.propose("ordinary"))
 

@@ -15,6 +15,8 @@ const KINS = ['satyrs', 'centaurs', 'minotaurs', 'cyclopes'];
 const CYAN = '#19C6D8';
 
 let seen = null; // the last answer to "realm"
+let planet = Number(new URLSearchParams(location.hash.slice(1)).get('planet')) || 0;
+let sea = []; // all planets
 let trip = null; // the trip under way, or one that waits to be handed in
 let view = { x: SIDE / 2, y: SIDE / 2, zoom: 16384 };
 let later = 0; // the tide the map shows ahead of time, or 0
@@ -26,6 +28,7 @@ const plural = (n, one, more) => count(n) + ' ' + (n === 1 ? one : more);
 const GOODS = ['wood', 'ore', 'fish', 'grain'];
 const goods = (g) => GOODS.filter((k) => Number(g[k])).map((k) => count(g[k]) + ' ' + k).join(', ') || 'nothing';
 const foe = (e) => (e.kind === 1 ? KIN[e.level] : e.kind === 3 ? 'hoplite' : 'harpy');
+const whole = () => 'planet=' + planet;
 const wide = () => view.zoom <= FARTHEST;
 const walking = () => trip && !trip.over;
 const landName = (n) => 'Land ' + (n % LANDS) + ' · ' + Math.floor(n / LANDS);
@@ -101,9 +104,7 @@ function keep(map, key, most, load) {
   return null;
 }
 
-const piece = (x, y, step) => keep(pieces, [tide(), step, x, y].join(), 160, async () => {
-  const got = await ask('realm/map?x=' + x + '&y=' + y + '&step=' + step + '&tide=' + tide());
-  const tiles = fromBase64(got.tiles), heights = fromBase64(got.heights);
+function picture({ tiles, heights }) {
   const c = el('canvas', { width: LAND, height: LAND }), ctx = c.getContext('2d'), dots = ctx.createImageData(LAND, LAND);
   for (let i = 0; i < tiles.length; i++) {
     const tile = tiles[i];
@@ -112,9 +113,14 @@ const piece = (x, y, step) => keep(pieces, [tide(), step, x, y].join(), 160, asy
     dots.data[i * 4 + 3] = 255;
   }
   ctx.putImageData(dots, 0, 0);
-  return { picture: c, tiles };
+  return c;
+}
+const piece = (x, y, step) => keep(pieces, [planet, tide(), step, x, y].join(), 160, async () => {
+  const got = await ask('realm/map?' + whole() + '&x=' + x + '&y=' + y + '&step=' + step + '&tide=' + tide());
+  const tiles = fromBase64(got.tiles);
+  return { picture: picture({ tiles, heights: fromBase64(got.heights) }), tiles };
 });
-const home = (n) => keep(homes, tide() + ',' + n, 80, () => ask('realm/land?number=' + n + '&tide=' + tide()));
+const home = (n) => keep(homes, planet + ',' + tide() + ',' + n, 80, () => ask('realm/land?' + whole() + '&number=' + n + '&tide=' + tide()));
 
 // ---------- drawing ----------
 
@@ -352,7 +358,7 @@ function status() {
     ready('camp', attacking() ? !trip.seize : !trip.camp);
     ready('home', trip.safe);
     $('pause').firstChild.textContent = paused ? 'Go on' : 'Pause';
-  } else $('under').textContent = view.zoom === SIDE ? 'This is the whole world: ' + count(SIDE) + ' × ' + count(SIDE) + ' squares.' : 'You see ' + count(view.zoom) + ' of the world’s ' + count(SIDE) + ' squares from side to side.';
+  } else $('under').textContent = view.zoom === SIDE ? 'This is the whole planet: ' + count(SIDE) + ' × ' + count(SIDE) + ' squares.' : 'You see ' + count(view.zoom) + ' of the planet’s ' + count(SIDE) + ' squares from side to side.';
   $('closer').disabled = view.zoom === ZOOMS[0];
   $('further').disabled = view.zoom === ZOOMS.at(-1);
 }
@@ -457,10 +463,10 @@ map.addEventListener('pointercancel', () => { drag = null; push = null; });
 /** Tells about a land that was touched on the map. */
 async function about(n) {
   try {
-    const l = await ask('realm/land?number=' + n + '&tide=' + tide());
+    const l = await ask('realm/land?' + whole() + '&number=' + n + '&tide=' + tide());
     const guards = l.habitats.filter((h) => h.kind === 1).length, animals = l.habitats.filter((h) => h.kind === 0 && !h.taken).length;
     const has = seen.lands.find((o) => o.number === n), gate = seen.gates.findIndex((g) => Math.floor(g.y / LAND) * LANDS + Math.floor(g.x / LAND) === n);
-    say(landName(n) + '. ' + (gate >= 0 ? 'The temple of ' + seen.temples[gate] + ' stands here, so it belongs to everyone.' : has ? (has.mine ? 'It is yours.' : 'It has an owner.') + ' ' + defence(has) + truce(has) : l.ownable ? 'Nobody owns it. ' + plural(guards, KIN[l.level], KINS[l.level]) + ' on guard. Each day it would give ' + goods(l.daily) + '.' : 'It is mostly water, so nobody can own it.')
+    say(landName(n) + '. ' + (gate >= 0 ? 'The temple of ' + seen.temples[gate] + ' stands here, so it belongs to everyone.' : has ? (n === seen.first ? 'It grew in the Game of Life and is the first land of this planet. ' : '') + (has.mine ? 'It is yours.' : 'It has an owner.') + ' ' + defence(has) + truce(has) : l.ownable ? 'Nobody owns it. ' + plural(guards, KIN[l.level], KINS[l.level]) + ' on guard. Each day it would give ' + goods(l.daily) + '.' : 'It is mostly water, so nobody can own it.')
       + (animals ? ' ' + plural(animals, 'animal lives', 'animals live') + ' here.' : ''));
   } catch (e) { say(whyNot(e)); }
 }
@@ -584,7 +590,7 @@ $('begin').onsubmit = async (e) => {
   const wrong = $('begin').querySelector('.wrong');
   wrong.hidden = true;
   try {
-    trip = await ask('realm/begin', { address: page.me.address, start: Number($('start').value), friend: Number($('along').value), attack: $('attacks').hidden ? 0 : Number($('attack').value) });
+    trip = await ask('realm/begin', { planet, address: page.me.address, start: Number($('start').value), friend: Number($('along').value), attack: $('attacks').hidden ? 0 : Number($('attack').value) });
     later = 0; $('when').value = '0';
     paused = false; from = null;
     view = { x: trip.x, y: trip.y, zoom: 32 };
@@ -652,7 +658,7 @@ function drilled() {
   $('drill').querySelector('.go').disabled = !enough || (!n && Number($('drill-how').value) === drills.formation);
 }
 $('drill-more').onchange = $('drill-how').onchange = drilled;
-sends($('drill').querySelector('form'), (f) => [{ do: 'drill', land: drills.number, hoplites: Number(f.hoplites), formation: Number(f.formation) }, 'The defence stands']);
+sends($('drill').querySelector('form'), (f) => [{ do: 'drill', planet, land: drills.number, hoplites: Number(f.hoplites), formation: Number(f.formation) }, 'The defence stands']);
 
 const FAR = 6; // lands away, about as far as a trip can go and come back
 /** The camps that a trip from the chosen place can attack, the nearest first. */
@@ -674,14 +680,14 @@ function room(l) {
     : ['Each day: ' + goods(l.daily), l.held ? 'A rival holds its harvest for ' + days(l.held) + '. Until then you cannot build here.' : 'Waiting: ' + goods(l.waiting) + (l.full ? '. No more comes in until you collect it.' : ''),
       l.sleeps ? 'The sea reaches its camp in about ' + days(l.sleeps) + '.' : 'The sea never reaches its camp.',
       defence(l) + (l.peace ? ' Nobody can attack it for ' + days(l.peace) + '.' : '') + (l.rests ? ' You can change the defence again in ' + days(l.rests) + '.' : '')];
-  const box = nft(l.asleep ? 'asleep' : 'camp', l.asleep ? '#2D689E' : '#7CAC58', landName(l.number), lines,
+  const box = nft(l.asleep ? 'asleep' : 'camp', l.asleep ? '#2D689E' : '#7CAC58', landName(l.number) + (l.number === seen.first ? ', the first land' : ''), lines,
     showing(l),
     ...(l.asleep ? [] : [Object.assign(button('Defend it', () => drill(l)), { disabled: Boolean(l.rests) })]),
-    button('Give it away', () => give(landName(l.number), { do: 'give_land', land: l.number })));
+    button('Give it away', () => give(landName(l.number), { do: 'give_land', planet, land: l.number })));
   if (!l.asleep) box.append(el('ul', { className: 'built' }, ...seen.buildings.map((b, i) => {
     const cost = l.costs[i];
     const enough = cost && !l.held && GOODS.every((k) => Number(seen.goods[k] || 0) + Number(l.waiting[k] || 0) >= Number(cost[k] || 0));
-    const go = cost && el('button', { type: 'button', disabled: !enough, onclick: press({ do: 'build', land: l.number, building: i }, (result, fee) => tell(b.name + ', size ' + result.size, landed(result, fee))) },
+    const go = cost && el('button', { type: 'button', disabled: !enough, onclick: press({ do: 'build', planet, land: l.number, building: i }, (result, fee) => tell(b.name + ', size ' + result.size, landed(result, fee))) },
       el('b', { textContent: l.buildings[i] ? 'Make it bigger' : 'Build it' }), el('small', { textContent: goods(cost) }));
     go?.setAttribute('aria-label', (l.buildings[i] ? 'Make the ' + b.name.toLowerCase() + ' bigger for ' : 'Build a ' + b.name.toLowerCase() + ' for ') + goods(cost));
     return el('li', {}, portrait(BUILT[i], l.buildings[i] ? '#7CAC58' : '#94693A55'), el('div', {}, el('h4', { textContent: b.name + (l.buildings[i] ? ', size ' + l.buildings[i] + ' of 3' : '') }), el('p', { className: 'quiet', textContent: b.does + (l.buildings[i] ? '' : ', for each size') + '.' })), go || el('span', { className: 'quiet', textContent: 'As big as it gets' }));
@@ -695,6 +701,8 @@ const days = (s) => (s > 172800 ? plural(Math.round(s / 86400), 'day', 'days') :
 function show() {
   const me = page.me;
   block(seen.height);
+  $('name').textContent = seen.name;
+  document.title = seen.name + ' on the practice chain';
   $('age').textContent = 'This is the age of the ' + seen.ages[seen.age].toLowerCase() + (seen.nextAge ? '. Zeus lets the sea rise, as in the days of Deucalion. The next age, the ' + seen.ages[seen.age + 1].toLowerCase() + ', begins in ' + days(seen.nextAge) + '.' : '. The sea stands at its highest.');
   $('closed').hidden = Boolean(me);
   $('begin').hidden = !me || walking();
@@ -706,8 +714,10 @@ function show() {
   if (me) {
     options($('start'), spots().map((s) => [s.land, s.words]));
     options($('along'), [[0, 'Nobody'], ...seen.animals.map((a) => [a.id + 1, seen.species[a.species].name + ': ' + seen.species[a.species].gift.toLowerCase()])]);
-    $('cost').textContent = 'Walking is free. Only making, changing or giving away an NFT costs a fee: ' + nice(seen.mintFee) + ' DUKT for each new one, and the network’s fee. You can still free ' + plural(seen.room, 'land', 'lands') + ' in this world.';
+    $('cost').textContent = 'Walking is free. Only making, changing or giving away an NFT costs a fee: ' + nice(seen.mintFee) + ' DUKT for each new one, and the network’s fee. You can still free ' + plural(seen.room, 'land', 'lands') + ' on this planet.' + (seen.founded ? ' You opened this planet, so a quarter of these fees comes to you.' : '');
     const waits = worth() && !document.querySelector('dialog[open]') ? [el('li', { className: 'block nft' }, el('div', {}, el('h3', { textContent: 'Your last trip waits' }), el('p', { className: 'quiet', textContent: 'Hand it in before you begin another one, or it is gone.' })), el('div', { className: 'acts' }, button('Look at it', ended)))] : [];
+    const away = sea.find((p) => p.id === seen.away);
+    if (away) waits.push(el('li', { className: 'block nft' }, el('div', {}, el('h3', { textContent: 'You have a trip on ' + away.name }), el('p', { className: 'quiet', textContent: 'If you begin another one here, it is gone.' })), el('div', { className: 'acts' }, button('Go there', () => visit(away.id)))));
     targets();
     const mine = seen.lands.filter((l) => l.mine), prizes = seen.lands.filter((l) => l.prize);
     $('room').hidden = !Number(seen.trips) && !mine.length;
@@ -716,12 +726,12 @@ function show() {
     const ripe = [...mine.filter((l) => !l.held), ...prizes].filter((l) => GOODS.some((k) => Number(l.waiting[k])));
     $('collect').hidden = !mine.length && !prizes.length;
     $('collect').disabled = !ripe.length;
-    $('collect').onclick = press({ do: 'harvest', lands: ripe.map((l) => l.number) }, (result, fee) => tell('Collected', goods(result.goods) + '. ' + landed(result, fee)));
+    $('collect').onclick = press({ do: 'harvest', planet, lands: ripe.map((l) => l.number) }, (result, fee) => tell('Collected', goods(result.goods) + '. ' + landed(result, fee)));
     replace($('waits'), waits);
     replace2($('lands'), JSON.stringify([seen.goods, [...mine, ...prizes].map((l) => ({ ...l, ...Object.fromEntries(['sleeps', 'held', 'peace', 'rests'].map((k) => [k, l[k] && days(l[k])])) }))]), () => (mine.length || prizes.length ? [...mine.map(room), ...prizes.map(prize)] : nothing('No land yet. Beat the guards of one and build a camp. Touch a land on the map to see what it would give.')));
     replace2($('animals'), 'animals' + JSON.stringify(seen.animals), () => (seen.animals.length ? seen.animals.map((a) => nft(seen.species[a.species].name, CYAN, seen.species[a.species].name + ' from ' + landName(a.land),
       [seen.species[a.species].gift, plural(a.trips, 'trip', 'trips') + ' together, ' + plural(a.beaten, 'enemy', 'enemies') + ' beaten, ' + plural(a.farthest, 'land', 'lands') + ' from the start at most'],
-      button('Give it away', () => give('the ' + seen.species[a.species].name.toLowerCase(), { do: 'give_animal', animal: a.id })))) : nothing('No animal yet. Each lives in a cyan shape that stands still.')));
+      button('Give it away', () => give('the ' + seen.species[a.species].name.toLowerCase(), { do: 'give_animal', planet, animal: a.id })))) : nothing('No animal yet. Each lives in a cyan shape that stands still.')));
   }
   if (!$('guide').children.length) {
     $('guide').append(...seen.species.map((s) => el('li', {}, portrait(s.name, CYAN), el('span', { textContent: s.name + '. ' + s.gift + '. ' + s.myth + '.' }))));
@@ -737,16 +747,61 @@ function replace2(list, key, make) {
 }
 $('when').onchange = () => { later = Number($('when').value); if (later) { view = { x: SIDE / 2, y: SIDE / 2, zoom: 16384 }; $('stage').scrollIntoView(); } show(); };
 
+// ---------- the sea of worlds ----------
+
+const globes = new Map(); // pictures of planets, by number and sea
+function globe(p) {
+  const key = p.id + ',' + p.tide;
+  if (!globes.has(key)) {
+    const c = el('canvas', { width: LAND, height: LAND });
+    c.setAttribute('aria-hidden', 'true');
+    globes.set(key, c);
+    ask('realm/map?planet=' + p.id + '&x=0&y=0&step=64&tide=' + p.tide)
+      .then((got) => c.getContext('2d').drawImage(picture({ tiles: fromBase64(got.tiles), heights: fromBase64(got.heights) }), 0, 0), () => globes.delete(key));
+  }
+  return globes.get(key);
+}
+function islands() {
+  $('planets').hidden = sea.length < 2;
+  // The own ones first, then the newest.
+  const all = sea.toSorted((a, b) => (b.id === 0) - (a.id === 0) || b.mine - a.mine || b.id - a.id);
+  replace2($('globes'), JSON.stringify([planet, all]), () => all.map((p) => {
+    const b = el('button', { type: 'button', onclick: () => visit(p.id) }, globe(p), el('b', { textContent: p.name }), p.mine ? el('small', { textContent: 'You opened it' }) : null);
+    b.setAttribute('aria-pressed', String(p.id === planet));
+    return el('li', {}, b);
+  }));
+}
+async function visit(id) {
+  if (id === planet || walking() && !paused) return;
+  planet = id;
+  history.replaceState(null, '', id ? '#planet=' + id : location.pathname);
+  trip = null; later = 0; $('when').value = '0';
+  view = { x: SIDE / 2, y: SIDE / 2, zoom: SIDE };
+  say('');
+  await page.look();
+  $('globes').querySelector('[aria-pressed=true]')?.focus();
+}
+addEventListener('hashchange', () => visit(Number(new URLSearchParams(location.hash.slice(1)).get('planet')) || 0));
+
 async function look() {
-  const who = page.me?.address;
-  const got = await ask('realm' + (who ? '?address=' + who : ''));
-  if (who !== page.me?.address) return;
+  const who = page.me?.address, here = planet;
+  const mine = who ? '&address=' + who : '';
+  let got;
+  try { got = await ask('realm?' + whole() + mine); } catch (e) {
+    if (!here || seen) throw e;
+    planet = 0; // the address names a planet that is not on this chain
+    return look();
+  }
+  const all = await ask('planets?' + mine);
+  if (who !== page.me?.address || here !== planet) return;
+  sea = all.planets;
   if (page.me && got.chainId !== page.me.chainId) { page.me = null; trip = null; return look(); } // another chain began: connect again
-  if (seen && seen.won !== got.won) homes.clear();
+  if (seen && (seen.won !== got.won || seen.planet !== got.planet)) homes.clear();
   const first = !trip && got.trip;
   seen = got;
   if (!got.trip) trip = null;
   else if (first) { trip = got.trip; if (walking()) { view = { x: trip.x, y: trip.y, zoom: 32 }; paused = true; say('Your trip waited for you.'); } }
+  islands();
   show();
 }
 
