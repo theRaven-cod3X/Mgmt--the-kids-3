@@ -72,6 +72,7 @@
 .h-also { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .h-also a { min-height: 48px; display: inline-flex; align-items: center; padding: 6px 14px; border: 2px solid #434F94; border-radius: 14px; color: var(--ink); font-weight: 800; text-decoration: none; }
 .h-also a:hover { border-color: var(--orange); }
+@media (max-width: 639px) { .h-also { display: grid; grid-template-columns: 1fr 1fr; } .h-also a:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 
 /* The seven stars connect the gallery to each dedication. Only the current star stays gold. */
 body.h-gallery, body.h-reader {

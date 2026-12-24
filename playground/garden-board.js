@@ -11,7 +11,7 @@ export const COLOURS = ['#1F7A45', '#1F5FA8', '#A84E0C', '#7D3C98'];
 export const NIGHT_COLOURS = ['#7CEBBF', '#93C8FF', '#FFB862', '#E0B6FF'];
 export const COLOUR_NAMES = ['green', 'blue', 'orange', 'purple'];
 // The mosaic under the living squares: sand where life never came, then deeper greens where it stayed longer.
-export const MOSAIC = ['#EFE6D2', '#E2EBD3', '#C8DFBC', '#A5CF9E'];
+export const MOSAIC = ['#F6F0DF', '#E2EBD3', '#C8DFBC', '#A5CF9E'];
 // At night (the shell's vn-night) the soil is the night sky's navy, greening the same way.
 export const NIGHT_MOSAIC = ['#164A3F', '#1A5546', '#20614F', '#276C57'];
 // At Christmas (vn-xmas) it is the pine sky's green, lighter where life stayed.
@@ -39,7 +39,7 @@ export function createGardenBoard({ canvas, status, open, onPut, onUndo, onRefus
     const css = canvas.clientWidth || 320, ratio = Math.min(3, window.devicePixelRatio || 1), px = Math.round(css * ratio);
     if (canvas.width !== px) { canvas.width = px; canvas.height = px; }
     const { zoom, x: vx, y: vy } = hand.view, cell = (px / size) * zoom, gap = cell >= 10 ? Math.max(1, Math.round(cell * 0.1)) : 0;
-    const dark = night(), xmas = pine(), ground = xmas ? '#0E2A1D' : dark ? '#08231F' : '#DDECD0', soil = xmas ? PINE_MOSAIC : dark ? NIGHT_MOSAIC : MOSAIC;
+    const dark = night(), xmas = pine(), ground = xmas ? '#0E2A1D' : dark ? '#08231F' : '#9CC79A', soil = xmas ? PINE_MOSAIC : dark ? NIGHT_MOSAIC : MOSAIC;
     const living = xmas || dark ? NIGHT_COLOURS : COLOURS, dot = xmas || dark ? '#0A2230' : '#FBF6EA';
     g.fillStyle = ground; g.fillRect(0, 0, px, px);
     for (let i = 0; i < size * size; i++) {
