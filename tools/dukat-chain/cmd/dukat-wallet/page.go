@@ -10,6 +10,7 @@ import (
 	"net"
 	"net/http"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -155,7 +156,10 @@ func pageHandler(node string, files fs.FS) http.Handler {
 		return v, nil
 	})
 	answer("GET /api/world", func(r *http.Request, c *chain) (any, error) { return c.picture(r.Context(), r.URL.Query().Get("id")) })
-	answer("GET /api/film", func(r *http.Request, c *chain) (any, error) { return c.film(r.Context(), r.URL.Query().Get("id")) })
+	answer("GET /api/film", func(r *http.Request, c *chain) (any, error) {
+		round, _ := strconv.Atoi(r.URL.Query().Get("round")) // none is the first part
+		return c.film(r.Context(), r.URL.Query().Get("id"), round)
+	})
 	answer("POST /api/search", func(r *http.Request, c *chain) (any, error) {
 		var ask struct {
 			Address string `json:"address"`
@@ -235,8 +239,9 @@ func keplrChain(id, node string) object {
 		}
 		return out
 	}
-	// A price for one gas, in millionths. The chain never asks less than 0.001.
-	fee := coin(object{"gasPriceStep": object{"low": 0.0015, "average": 0.002, "high": 0.005}})
+	// A price for one gas, in millionths. The chain never asks less than 0.001. A payment that Keplr makes by itself also has to
+	// cover the world that carries it: "low" does for up to 10 dukáty, "average" up to 1,000, "high" for any amount.
+	fee := coin(object{"gasPriceStep": object{"low": 0.0025, "average": 0.005, "high": 0.01}})
 	return object{
 		"chainId": id, "chainName": "Dukát practice (" + strings.TrimPrefix(id, practice) + ")",
 		"rpc": strings.TrimSuffix(node, "/"), "rest": "http://" + restAt,

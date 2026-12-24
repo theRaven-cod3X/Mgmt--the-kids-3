@@ -1,0 +1,183 @@
+syntax = "proto3";
+package pip.envelope.v1;
+
+import "amino/amino.proto";
+import "cosmos/msg/v1/msg.proto";
+import "gogoproto/gogo.proto";
+
+option go_package = "github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/envelope";
+
+// Every payment travels in a world of the Game of Life (docs/PAYMENTS-IN-WORLDS.md). One checked generation carries one.
+service Msg {
+  option (cosmos.msg.v1.service) = true;
+  // Automate lets a world grow by itself as soon as the fees waiting for its owner cover the cost, and adds to its deposit.
+  rpc Automate(MsgAutomate) returns (MsgAutomateResponse);
+  // Pause stops that and gives the unused deposit back. A round that is open already goes on.
+  rpc Pause(MsgPause) returns (MsgPauseResponse);
+  // Collect pays the owner what the world has earned.
+  rpc Collect(MsgCollect) returns (MsgCollectResponse);
+  // SetRules changes the numbers below. Only the Assembly's timelock may send it.
+  rpc SetRules(MsgSetRules) returns (MsgSetRulesResponse);
+}
+
+message MsgAutomate {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "pip/AutomateWorld";
+  string owner = 1;
+  string id = 2;
+  // Micro-dukáty to add to the deposit. "0" adds nothing.
+  string deposit = 3;
+}
+
+message MsgAutomateResponse {}
+
+message MsgPause {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "pip/PauseWorld";
+  string owner = 1;
+  string id = 2;
+}
+
+message MsgPauseResponse {
+  string returned = 1;
+}
+
+message MsgCollect {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "pip/CollectWorld";
+  string owner = 1;
+  string id = 2;
+}
+
+message MsgCollectResponse {
+  string paid = 1;
+}
+
+message MsgSetRules {
+  option (cosmos.msg.v1.signer) = "authority";
+  option (amino.name) = "pip/SetEnvelopeRules";
+  string authority = 1;
+  Rules rules = 2 [(gogoproto.nullable) = false];
+}
+
+message MsgSetRulesResponse {}
+
+service Query {
+  // World shows what a world carries, what waits for it, and what growing would cost.
+  rpc World(QueryWorldRequest) returns (QueryWorldResponse);
+  // Totals shows Pip's purse and how many payments were carried.
+  rpc Totals(QueryTotalsRequest) returns (QueryTotalsResponse);
+  rpc Rules(QueryRulesRequest) returns (QueryRulesResponse);
+}
+
+message QueryWorldRequest {
+  string id = 1;
+}
+
+message QueryWorldResponse {
+  Carrier carrier = 1 [(gogoproto.nullable) = false];
+  // The owner's part of the next payment's fee, in percent.
+  uint32 share = 2;
+  uint64 waiting = 3;
+  // How many payments may wait. 0 if the world cannot grow.
+  uint64 most_waiting = 4;
+  // Micro-dukáty the owner gets for those that wait, once the world has grown.
+  string waiting_worth = 5;
+  // Micro-dukáty the next growth costs, and the payments it makes room for. Empty and 0 if the world cannot grow.
+  string next_cost = 6;
+  uint64 next_room = 7;
+  // Of that cost, what Pip's purse would pay.
+  string purse_pays = 8;
+  // Why it does not grow by itself now: "off", "alive", "growing", "biggest", "waiting" for more fees, or "deposit".
+  string holds = 9;
+}
+
+message QueryTotalsRequest {}
+
+message QueryTotalsResponse {
+  Totals totals = 1 [(gogoproto.nullable) = false];
+  // Micro-dukáty in Pip's purse. Nobody has a key to it.
+  string purse = 2;
+}
+
+message QueryRulesRequest {}
+
+message QueryRulesResponse {
+  Rules rules = 1 [(gogoproto.nullable) = false];
+}
+
+// Carrier is what a world does for payments. The world itself is in ../../mining.
+message Carrier {
+  string id = 1;
+  // 0 for a board of 32 by 32, 1 for 64, and so on.
+  uint32 level = 2;
+  // How many payments it has carried. Its age, for the owner's share.
+  uint64 carried = 3;
+  // Generations that were checked and have carried nothing yet.
+  uint64 room = 4;
+  // Nothing new happens on its board any more. Growing wakes it.
+  bool settled = 5;
+  // Somebody is asked to grow it now, so its board stands still.
+  bool growing = 6;
+  // The payments that wait, by the day they came.
+  repeated Waiting line = 7 [(gogoproto.nullable) = false];
+  // Micro-dukáty the owner may collect.
+  string earned = 9;
+  bool automatic = 10;
+  string deposit = 11;
+  // What this world's payments have put into Pip's purse and growing it has not used. The purse pays no more for it.
+  string purse_credit = 12;
+  // Its places among the worlds with room, and among those where payments may wait. 0 for none.
+  uint64 free_turn = 13;
+  uint64 line_turn = 14;
+  // The board size that a payment waits for here: the next one, or this one if the world only waits to move on.
+  uint32 line_level = 15;
+}
+
+// Waiting is the payments of one day. Their coins have arrived. Only the fees wait.
+message Waiting {
+  // Days since 1970.
+  uint64 day = 1;
+  uint64 payments = 2;
+  // Micro-dukáty, all together.
+  string fees = 3;
+}
+
+message Totals {
+  // Payments carried by worlds with an owner, and by the common world.
+  uint64 carried = 1;
+  uint64 common = 2;
+  uint64 waiting = 3;
+}
+
+message Rules {
+  // The groups of amounts, smallest first. The first belongs to boards of 32 by 32, the next to 64 by 64, and so on.
+  repeated Group groups = 1 [(gogoproto.nullable) = false];
+  // Percent of the carrying fee.
+  uint32 validators = 2;
+  uint32 pip = 3;
+  // The owner's percentage, by how many payments the world has carried. What is left of 100 is burned.
+  repeated Step steps = 4 [(gogoproto.nullable) = false];
+  // At most this many payments wait for each generation the world has carried.
+  uint32 line_times = 5;
+  // Days a fee waits for a world to grow.
+  uint32 wait_days = 6;
+  // Percent of an automatic world's earnings that refills its deposit until the next growth is covered.
+  uint32 refill = 7;
+}
+
+message Group {
+  // The biggest amount in this group, in micro-dukáty. Empty in the last one.
+  string up_to = 1;
+  // Micro-dukáty: the carrying fee of one payment.
+  string fee = 2;
+}
+
+message Step {
+  uint64 from = 1;
+  uint32 share = 2;
+}
+
+message GenesisState {
+  Rules rules = 1 [(gogoproto.nullable) = false];
+}

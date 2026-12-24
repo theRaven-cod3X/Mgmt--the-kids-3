@@ -91,7 +91,8 @@ export type Seat = {
 export type Network = { chainId: string; seats: Seat[]; signers: string[]; reserve: string; bond: string; letInAmount: string };
 export type Happened = { hash: string; height: number; does: string[]; failed?: boolean };
 
-export type Growth = { side: number; target: number; fee: string; maxFee: string };
+/** What the next board has to do. "round" counts on the widest board, where the generations come on top of the world's; it is 0 before. */
+export type Growth = { side: number; target: number; round: number; fee: string; maxFee: string };
 export type Match = {
 	player: string;
 	color: number;
@@ -106,6 +107,7 @@ export type World = {
 	id: string;
 	owner: string;
 	side: number;
+	revision: number;
 	generations: number;
 	players: number;
 	stake?: string;
@@ -116,7 +118,7 @@ export type World = {
 };
 export type OneWorld = World & { board: string; boards?: string[]; now?: string };
 /** A world's whole life: every generation of its first game, then each time it grew (mining/film.go). */
-export type Film = OneWorld & { boards: string[]; grown: { side: number; generations: number[]; boards: string[]; pip: string[]; solvers: string[]; own: boolean }[] | null };
+export type Film = OneWorld & { boards: string[]; grown: { number: number; side: number; generations: number[]; boards: string[]; pip: string[]; solvers: string[]; own: boolean }[] | null };
 export type Game = {
 	chainId: string;
 	height: number;

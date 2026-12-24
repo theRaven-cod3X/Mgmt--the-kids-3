@@ -77,7 +77,10 @@ func (s server) MintWorld(ctx context.Context, msg *MsgMintWorld) (*MsgMintWorld
 		return nil, err
 	}
 	w := World{Id: game.ID, Owner: owner.String(), Generations: uint64(game.Generations), Head: game.ID}
-	return &MsgMintWorldResponse{Id: w.Id}, s.save(ctx, key(worldPrefix, w.Id), &w)
+	if err := s.save(ctx, key(worldPrefix, w.Id), &w); err != nil {
+		return nil, err
+	}
+	return &MsgMintWorldResponse{Id: w.Id}, s.carrier.Checked(ctx, w, w.Generations)
 }
 
 func (s server) TransferWorld(ctx context.Context, msg *MsgTransferWorld) (*MsgTransferWorldResponse, error) {
@@ -95,6 +98,10 @@ func (s server) TransferWorld(ctx context.Context, msg *MsgTransferWorld) (*MsgT
 	// The fee of an open round still belongs to whoever set it aside.
 	if w.Round != nil {
 		return nil, sdkerrors.ErrInvalidRequest.Wrap("close the round first")
+	}
+	// What the world earned until now belongs to whoever gives it away.
+	if err := s.carrier.Given(ctx, w); err != nil {
+		return nil, err
 	}
 	w.Owner = to.String()
 	return &MsgTransferWorldResponse{}, s.save(ctx, key(worldPrefix, w.Id), &w)
@@ -123,13 +130,21 @@ func (s server) OpenWorld(ctx context.Context, msg *MsgOpenWorld) (*MsgOpenWorld
 	if most, ok := math.NewIntFromString(msg.MaxFee); !ok || fee.GT(most) {
 		return nil, sdkerrors.ErrInsufficientFee.Wrapf("growing this world costs %s micro-dukáty now", round.Fee)
 	}
-	if fee.IsPositive() {
-		if err := s.bank.SendCoinsFromAccountToModule(ctx, sdk.MustAccAddressFromBech32(w.Owner), ModuleName, coins(fee)); err != nil {
+	helped, err := s.carrier.Help(ctx, w, fee)
+	if err != nil {
+		return nil, err
+	}
+	round.Helped = helped.String()
+	if own := fee.Sub(helped); own.IsPositive() {
+		if err := s.bank.SendCoinsFromAccountToModule(ctx, sdk.MustAccAddressFromBech32(w.Owner), ModuleName, coins(own)); err != nil {
 			return nil, err
 		}
 	}
 	w.Round = &round
-	return &MsgOpenWorldResponse{Round: round}, s.save(ctx, key(worldPrefix, w.Id), &w)
+	if err := s.save(ctx, key(worldPrefix, w.Id), &w); err != nil {
+		return nil, err
+	}
+	return &MsgOpenWorldResponse{Round: round}, s.carrier.Opened(ctx, w)
 }
 
 func (s server) CloseWorld(ctx context.Context, msg *MsgCloseWorld) (*MsgCloseWorldResponse, error) {
@@ -140,13 +155,23 @@ func (s server) CloseWorld(ctx context.Context, msg *MsgCloseWorld) (*MsgCloseWo
 	if w.Round == nil {
 		return nil, sdkerrors.ErrInvalidRequest.Wrap("this world is not open")
 	}
-	if fee, ok := math.NewIntFromString(w.Round.Fee); ok && fee.IsPositive() {
-		if err := s.bank.SendCoinsFromModuleToAccount(ctx, ModuleName, sdk.MustAccAddressFromBech32(w.Round.Payer), coins(fee)); err != nil {
+	round := *w.Round
+	own, helped, err := round.parts()
+	if err != nil {
+		return nil, err
+	}
+	// A round that the chain opened by itself was not paid from anyone's account. The carrier takes that back.
+	if payer := sdk.MustAccAddressFromBech32(round.Payer); own.IsPositive() && !s.bank.BlockedAddr(payer) {
+		if err := s.bank.SendCoinsFromModuleToAccount(ctx, ModuleName, payer, coins(own)); err != nil {
 			return nil, err
 		}
+		own = math.ZeroInt()
 	}
 	w.Round = nil
-	return &MsgCloseWorldResponse{}, s.save(ctx, key(worldPrefix, w.Id), &w)
+	if err := s.save(ctx, key(worldPrefix, w.Id), &w); err != nil {
+		return nil, err
+	}
+	return &MsgCloseWorldResponse{}, s.carrier.Closed(ctx, w, own, helped)
 }
 
 func (s server) JoinWorld(ctx context.Context, msg *MsgJoinWorld) (*MsgJoinWorldResponse, error) {
