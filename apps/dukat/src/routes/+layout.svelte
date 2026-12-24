@@ -38,7 +38,8 @@
 		],
 		[
 			{ at: '/life', name: 'Game of Life', icon: 'life' },
-			{ at: '/land', name: 'World maker', icon: 'land' }
+			{ at: '/land', name: 'World maker', icon: 'land' },
+			{ at: '/world', name: 'Big world', icon: 'temple' }
 		],
 		[
 			{ at: '/node', name: 'My validator', icon: 'node' },

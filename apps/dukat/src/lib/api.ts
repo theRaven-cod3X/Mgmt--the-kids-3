@@ -19,6 +19,8 @@ export const nodeDo = (task: Task) => call<string>('node_do', { task });
 export const nodeLogs = () => call<string>('node_logs');
 export const nodeBackups = () => call<Backup[]>('node_backups');
 export const nodeBlocks = (after: number) => call<Block[]>('node_blocks', { after });
+/** Opens the big world in the person's own browser. */
+export const worldOpen = () => call<void>('world_open');
 export const addresses = () => call<string[]>('addresses');
 
 // The Game of Life and the lands. A board travels as bytes, one for each square.

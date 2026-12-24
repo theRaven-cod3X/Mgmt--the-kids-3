@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strconv"
 	"sync"
+	"time"
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
@@ -156,6 +157,34 @@ func (c *chain) realm(ctx context.Context) (now *realm.QueryRealmResponse, lands
 	return now, lands, animals, nil
 }
 
+// realmNow is all that the desktop app shows of the big world. The game itself is on the page.
+type realmNow struct {
+	Age     string `json:"age"`
+	NextAge int64  `json:"nextAge"` // in seconds, or 0 in the last one
+}
+
+// realmNow is nothing on a chain without the big world.
+func (c *chain) realmNow(ctx context.Context) *realmNow {
+	now, err := realm.NewQueryClient(c).Realm(ctx, &realm.QueryRealmRequest{})
+	if err != nil {
+		return nil
+	}
+	status, err := c.Client.Status(ctx)
+	if err != nil {
+		return nil
+	}
+	return &realmNow{realm.AgeNames[realm.World{Tide: int(now.Tide)}.Age()], nextAge(now, status.SyncInfo.LatestBlockTime)}
+}
+
+// nextAge is how many seconds the sea still takes, or 0 in the last age.
+func nextAge(now *realm.QueryRealmResponse, block time.Time) int64 {
+	w := realm.World{Tide: int(now.Tide)}
+	if w.Tide >= realm.LastTide {
+		return 0
+	}
+	return max(1, now.Realm.Born+int64((w.Age()+1)*realm.TidesEach)*int64(now.Realm.TideSeconds)-block.Unix())
+}
+
 func (all *walks) look(ctx context.Context, c *chain, who sdk.AccAddress) (*realmView, error) {
 	now, lands, animals, err := c.realm(ctx)
 	if err != nil {
@@ -168,11 +197,7 @@ func (all *walks) look(ctx context.Context, c *chain, who sdk.AccAddress) (*real
 	g, w := now.Realm, realm.World{Seed: now.Realm.Seed, Tide: int(now.Tide)}
 	v := &realmView{Doors: realmDoors, ChainID: c.ChainID, Height: status.SyncInfo.LatestBlockHeight, Seed: g.Seed, Tide: w.Tide, Age: w.Age(), Ages: realm.AgeNames[:],
 		MintFee: inWhole(g.MintFee), LandsEach: realm.LandsEach, Side: realm.Side, Gates: realm.Gates(g.Seed), Temples: realm.Temples[:], Species: realm.AllSpecies,
-		Lands: []realmLand{}, Animals: []realmAnimal{}, Won: len(animals), Room: realm.LandsEach, Buildings: realm.Buildings}
-	if w.Tide < realm.LastTide {
-		next := g.Born + int64((w.Age()+1)*realm.TidesEach)*int64(g.TideSeconds)
-		v.NextAge = max(1, next-status.SyncInfo.LatestBlockTime.Unix())
-	}
+		NextAge: nextAge(now, status.SyncInfo.LatestBlockTime), Lands: []realmLand{}, Animals: []realmAnimal{}, Won: len(animals), Room: realm.LandsEach, Buildings: realm.Buildings}
 	me := who.String()
 	for _, l := range lands {
 		one := realmLand{Number: l.Number, X: l.X, Y: l.Y, Mine: who != nil && l.Owner == me, Height: l.Height, Trips: l.Trips}

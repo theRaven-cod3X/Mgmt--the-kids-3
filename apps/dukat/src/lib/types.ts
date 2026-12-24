@@ -165,6 +165,8 @@ export type Game = {
 	burned: string;
 	worlds: World[];
 	mail?: Mail;
+	/** The big world (docs/REALM.md), if this chain has one. nextAge is in seconds, or 0 in the last age. */
+	realm?: { age: string; nextAge: number };
 	search?: { world: string; address: string; tries: number; seconds: number; found: boolean; nonce: number };
 };
 
@@ -220,7 +222,8 @@ export type Landed = { height: number; hash: string; fee: string; world?: string
 
 /** One thing the node can have done (Task in node.rs). */
 export type Task =
-	| { do: 'prepare' | 'start' | 'stop' | 'backup' | 'renew' | 'aside' | 'remove' | 'close' | 'next_key' | 'swap_key' }
+	| { do: 'renew'; chain: string }
+	| { do: 'prepare' | 'start' | 'stop' | 'backup' | 'aside' | 'remove' | 'close' | 'next_key' | 'swap_key' }
 	| { do: 'install'; name: string; address: string }
 	| { do: 'restore'; file: string }
 	| { do: 'open'; address: string }

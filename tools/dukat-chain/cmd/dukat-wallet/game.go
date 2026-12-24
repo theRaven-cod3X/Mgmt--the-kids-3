@@ -330,7 +330,8 @@ type gameView struct {
 	Times    uint32      `json:"times"`
 	Burned   string      `json:"burned"` // the percentage of a stake that a false answer costs
 	Worlds   []worldView `json:"worlds"`
-	Mail     *mailView   `json:"mail,omitempty"` // none on a chain from before payments travelled in worlds
+	Mail     *mailView   `json:"mail,omitempty"`  // none on a chain from before payments travelled in worlds
+	Realm    *realmNow   `json:"realm,omitempty"` // none on a chain without the big world
 	Search   *searchView `json:"search,omitempty"`
 }
 
@@ -385,6 +386,7 @@ func (c *chain) game(ctx context.Context, who sdk.AccAddress) (*gameView, error)
 		}
 		v.Balance = inDukaty(has.Amount)
 	}
+	v.Realm = c.realmNow(ctx)
 	if v.Mail, err = c.mail(ctx); err != nil {
 		return nil, err
 	}
