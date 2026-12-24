@@ -39,7 +39,7 @@ func TestSenateThroughTheWallet(t *testing.T) {
 	require.NoError(t, err)
 	var genesis answers
 	require.NoError(t, json.Unmarshal(data, &genesis))
-	began := time.Now().UTC().Add(-69 * time.Minute).Truncate(time.Second)
+	began := time.Now().UTC().Add(-68 * time.Minute).Truncate(time.Second)
 	genesis["genesis_time"] = began.Format(time.RFC3339)
 	data, err = json.Marshal(genesis)
 	require.NoError(t, err)
@@ -57,7 +57,7 @@ func TestSenateThroughTheWallet(t *testing.T) {
 		return look(key)["senate"].(answers)["elections"].([]any)[0].(answers)
 	}
 	require.Len(t, look(ana)["senate"].(answers)["seats"], 27)
-	require.Equal(t, "nominations", election(ana)["state"], "%v, and the chain began at %d", election(ana), began.Unix())
+	require.Equal(t, "nominations", election(ana)["state"])
 
 	// Ana and Ben have no coins at all. The treasury pays for what they do as members, and for nothing else.
 	require.Empty(t, signAndSend(t, ana, answers{"do": "stand", "id": 1, "seat": 17, "name": "Ana", "text": "Words for everyone."}))

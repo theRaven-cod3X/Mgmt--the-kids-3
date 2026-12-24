@@ -1,28 +1,14 @@
-// What both pages share: Keplr, and the road of a transaction. A page asks dukat-wallet to write it, Keplr shows and
-// signs it, and dukat-wallet sends it. No key and no secret word ever comes here.
+// What the pages share: the account from Keplr, what a page says while a transaction is on its way, and small helpers.
+
+import { account, ask, sentence, sign } from './sign.js';
+
+export { ask, fromBase64 } from './sign.js';
 
 export const $ = (id) => document.getElementById(id);
 const KEEP = 'dukat-practice-connected';
 
 /** @type {{ me: null | { chainId: string, address: string, publicKey: string, name: string }, busy: boolean, look: () => Promise<void> }} */
 export const page = { me: null, busy: false, look: async () => {} }; // "look" reads the page's own data again
-
-const toBase64 = (bytes) => btoa(String.fromCharCode(...bytes));
-export const fromBase64 = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
-
-export async function ask(path, body) {
-  let res;
-  try {
-    res = await fetch('/api/' + path, body && { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-  } catch {
-    throw new Error('dukat-wallet no longer answers. Start "dukat-wallet page" again.');
-  }
-  const out = await res.json();
-  if (!res.ok) throw new Error(sentence(out.error));
-  return out;
-}
-
-const sentence = (text) => (text ? text[0].toUpperCase() + text.slice(1) + (/[.!?]$/.test(text) ? '' : '.') : 'Something went wrong.');
 
 /** Makes an element. Text always goes in as text: names and proposals are written by other people. */
 export function el(tag, props = {}, ...children) {
@@ -32,13 +18,9 @@ export function el(tag, props = {}, ...children) {
 }
 
 export async function connect() {
-  const keplr = window.keplr;
-  if (!keplr) { $('missing').hidden = false; return; }
-  const chain = await ask('chain');
-  await keplr.experimentalSuggestChain(chain);
-  await keplr.enable(chain.chainId);
-  const key = await keplr.getKey(chain.chainId);
-  page.me = { chainId: chain.chainId, address: key.bech32Address, publicKey: toBase64(key.pubKey), name: key.name };
+  const me = await account();
+  if (!me) { $('missing').hidden = false; return; }
+  page.me = me;
   localStorage.setItem(KEEP, '1');
   await page.look();
 }
@@ -48,50 +30,22 @@ export function whyNot(error) {
   return /reject|denied|closed/i.test(text) ? 'You said no in Keplr. Nothing was sent.' : sentence(text);
 }
 
-/** The same value always gives the same text, whatever order its fields are in. */
-const steady = (v) => (Array.isArray(v) ? '[' + v.map(steady).join() + ']'
-  : v && typeof v === 'object' ? '{' + Object.keys(v).sort().map((k) => JSON.stringify(k) + ':' + steady(v[k])).join() + '}' : JSON.stringify(v));
-
-/** For messages Keplr does not know. It shows them field by field, with a sentence in the memo, where it would show bytes. */
-async function signReadable(keplr, draft) {
-  const doc = JSON.parse(draft.readable);
-  const { signed, signature } = await keplr.signAmino(draft.chainId, page.me.address, doc, { preferNoSetFee: true, preferNoSetMemo: true });
-  if (steady(signed) !== steady(JSON.parse(draft.readable))) throw new Error('Keplr changed the fee or the memo. Leave both as they are, then try again.');
-  return { signed: { bodyBytes: fromBase64(draft.body), authInfoBytes: fromBase64(draft.authInfo) }, signature };
-}
-
-/** Writes, signs, sends, and waits for the block. "done" is the title at the end, or a function that shows the end itself. */
+/** Signs and sends. "done" is the title at the end, or a function that shows the end itself. */
 export async function carry(intent, done) {
   if (page.busy) return;
   page.busy = true;
   try {
-    const keplr = window.keplr;
-    const key = await keplr.getKey(page.me.chainId);
-    if (key.bech32Address !== page.me.address) {
-      await connect();
-      throw new Error('Keplr now shows another account. Look at the page again, then repeat this.');
-    }
-    const draft = await ask('prepare', { address: page.me.address, publicKey: page.me.publicKey, intent });
-    const fee = draft.fee + (draft.free ? ', and the treasury pays it' : '');
-    const { signed, signature } = draft.readable ? await signReadable(keplr, draft) : await keplr.signDirect(draft.chainId, page.me.address, {
-      bodyBytes: fromBase64(draft.body), authInfoBytes: fromBase64(draft.authInfo), chainId: draft.chainId,
-      // Keplr takes anything that can write itself as a number. A plain 0, the first account's, it would leave out.
-      accountNumber: { toString: () => draft.accountNumber },
-    }, { preferNoSetFee: true, preferNoSetMemo: true });
-    for (const d of document.querySelectorAll('dialog[open]')) d.close();
-    tell('On its way', 'The next block takes about five seconds.', true);
-    const { hash } = await ask('send', { body: toBase64(signed.bodyBytes), authInfo: toBase64(signed.authInfoBytes), signature: signature.signature });
-    for (let tries = 0; ; tries++) {
-      const result = await ask('result?hash=' + hash);
-      if (result.height) {
-        await page.look();
-        if (typeof done === 'function') await done(result, fee);
-        else tell(done, landed(result, fee));
-        return;
-      }
-      if (tries > 60) throw new Error('No block has it after a minute. Look at your balance before you send it again.');
-      await new Promise((r) => setTimeout(r, 1000));
-    }
+    const { result, fee: most, free } = await sign(page.me, intent, () => {
+      for (const d of document.querySelectorAll('dialog[open]')) d.close();
+      tell('On its way', 'The next block takes about five seconds.', true);
+    });
+    const fee = most + (free ? ', and the treasury pays it' : '');
+    await page.look();
+    if (typeof done === 'function') await done(result, fee);
+    else tell(done, landed(result, fee));
+  } catch (e) {
+    if (e.name === 'OtherAccount') await connect();
+    throw e;
   } finally { page.busy = false; }
 }
 
