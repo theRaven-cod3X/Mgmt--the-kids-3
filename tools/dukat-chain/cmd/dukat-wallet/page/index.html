@@ -11,7 +11,7 @@
 <body>
 <header class="top"><span class="brand"><img src="wolf.svg" alt="" width="36" height="36">Pip’s DAO</span>
   <span class="beat" id="beat"><i></i><span id="block">Looking for the chain</span></span></header>
-<nav class="rooms" aria-label="Pages"><a href="/" aria-current="page">Wallet</a><a href="game.html">Game</a><a href="realm.html">World</a></nav>
+<nav class="rooms" aria-label="Pages"><a href="/" aria-current="page">Wallet</a><a href="senate.html">Senate</a><a href="game.html">Game</a><a href="realm.html">World</a></nav>
 <main>
   <p class="kick">On this computer only</p>
   <h1>Practice dukáty</h1>
@@ -86,10 +86,23 @@
     <label><input type="radio" name="action" value="pay"><span>The treasury pays</span></label>
     <label><input type="radio" name="action" value="add_member"><span>Someone joins</span></label>
     <label><input type="radio" name="action" value="stake_treasury"><span>The treasury stakes</span></label>
+    <label data-senate><input type="radio" name="action" value="programme"><span>A grant for one field</span></label>
+    <label data-senate><input type="radio" name="action" value="give_honour"><span>An honour for a translation</span></label>
+    <label data-senate><input type="radio" name="action" value="recall_senator"><span>A senator loses the seat</span></label>
+    <label data-senate><input type="radio" name="action" value="recall_validator"><span>A validator loses the licence</span></label>
+    <label data-senate><input type="radio" name="action" value="censure"><span>The whole Senate goes home</span></label>
+    <label data-senate><input type="radio" name="action" value="ratify_pause"><span>A longer pause, or its end</span></label>
+    <label data-senate><input type="radio" name="action" value="exactly"><span>A rule changes</span></label>
   </fieldset>
-  <label data-for="pay add_member" hidden>Whose address?<input name="who" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="dukat1…"></label>
-  <label data-for="pay stake_treasury" hidden>How many DUKT<input name="amount" inputmode="decimal" autocomplete="off"></label>
-  <label>Which vote?<select name="kind"><option value="ordinary">Ordinary: more than half</option><option value="charter">Change to the Charter: two thirds, twice</option></select></label>
+  <p class="quiet" data-says="recall_senator recall_validator censure" hidden>A recall is voted in secret: ballots go in sealed, and everyone opens their own once the vote is closed.</p>
+  <label data-for="programme recall_senator" hidden>Which seat?<select name="seat"></select></label>
+  <label data-for="pay add_member programme give_honour recall_senator recall_validator" hidden>Whose address?<input name="who" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="dukat1…"></label>
+  <label data-for="programme" hidden>What will be made?<input name="purpose" maxlength="200" autocomplete="off"></label>
+  <label data-for="give_honour" hidden>Which translation?<input name="translation" maxlength="100" autocomplete="off" placeholder="The game in Polish"></label>
+  <label data-for="ratify_pause" hidden>For how many days?<small>Up to 30. With 0 the pause ends</small><input name="days" type="number" min="0" max="30"></label>
+  <label data-for="exactly" hidden>The change, as the contracts read it<small>For example after how many days a new member’s vote counts. The chain refuses what the Charter does not allow</small><textarea name="exact" spellcheck="false" autocapitalize="none" placeholder='{"set_maturity":{"days":40}}'></textarea></label>
+  <label data-for="pay stake_treasury programme" hidden>How many DUKT<input name="amount" inputmode="decimal" autocomplete="off"></label>
+  <label data-kind>Which vote?<select name="kind"><option value="ordinary">Ordinary: more than half</option><option value="charter">Change to the Charter: two thirds, twice</option></select></label>
   <p class="wrong" role="alert" hidden></p>
   <div class="acts"><button type="button" class="cancel" data-close>Cancel</button><button class="go">Open Keplr</button></div>
 </form></dialog>

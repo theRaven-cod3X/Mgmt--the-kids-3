@@ -1,11 +1,16 @@
 // The juries on the wallet's page: cases, the lot, a juror's answer, and the three forms that begin something.
 import { $, el, page, press, replace, sends } from './keplr.js';
+import { form } from './forms.js';
 
 /** What "true", "false" and "contested" mean for each kind of case. */
 const WORDS = {
   fact: { true: 'It is true', false: 'It is false', contested: 'In between' },
   review: { true: 'It breaks one', false: 'It breaks none', contested: 'In between' },
   double: { true: 'One person', false: 'Several people', contested: 'In between' },
+  panel: { true: 'We recommend it', false: 'We advise against it', contested: 'In between' },
+  grant: { true: 'The work is done', false: 'It is not done', contested: 'In between' },
+  honour: { true: 'It happened', false: 'It did not', contested: 'In between' },
+  mosaic: { true: 'It keeps the rules', false: 'It breaks them', contested: 'In between' },
 };
 const words = (x) => WORDS[Object.keys(x.matter)[0]] || { true: 'Yes', false: 'No', contested: 'In between' };
 
@@ -51,12 +56,18 @@ function caseCard(x, seen, now, until) {
     bar.style.setProperty('--w', (100 * x[k]) / x.seats + '%');
     return [el('span', { textContent: words(x)[k === 'between' ? 'contested' : k] }), bar, el('b', { textContent: x[k] })];
   })));
+  for (const note of x.advice || []) card.append(el('p', { className: 'does', textContent: note }));
   if (!page.me) return { card, over };
   const acts = el('div', { className: 'acts' });
   const button = (text, intent, done, className = '') => acts.append(el('button', { textContent: text, className, onclick: press(intent, done) }));
-  if (x.mine) card.append(el('p', { className: 'quiet', textContent: 'You answered “' + words(x)[x.mine].toLowerCase() + '”. An answer is final.' }));
+  if (x.mine) card.append(el('p', { className: 'quiet', textContent: 'You answered “' + words(x)[x.mine === 'between' ? 'contested' : x.mine].toLowerCase() + '”. An answer is final.' }));
   if (x.state === 'lot' && x.round_at <= now()) button('Draw the jury', { do: 'draw', id: x.id }, 'The jury is drawn', 'go');
-  if (x.state === 'open' && x.juror && !x.mine) {
+  if (x.state === 'open' && x.juror && !x.mine && x.matter.panel) {
+    acts.append(el('button', { textContent: 'Give your advice', className: 'go', onclick: () => form({ title: 'Your advice', words: x.question,
+      fields: [{ name: 'choice', label: 'What do you advise the Assembly?', kind: 'pick', options: [['true', 'For it'], ['false', 'Against it'], ['between', 'In between']] },
+        { name: 'text', label: 'Why?', small: 'Everyone can read it before the second vote. You can leave it empty', kind: 'long', most: 500, free: true }],
+      write: (f) => [{ do: 'answer', id: x.id, ...f }, 'Your advice is in'] }) }));
+  } else if (x.state === 'open' && x.juror && !x.mine) {
     card.append(el('p', { textContent: 'The lot drew you for this jury.' }), el('p', { className: 'quiet small', textContent: 'An answer is final, and everyone can see it.' }));
     button(words(x).true, { do: 'answer', id: x.id, choice: 'true' }, 'You answered');
     button(words(x).false, { do: 'answer', id: x.id, choice: 'false' }, 'You answered');

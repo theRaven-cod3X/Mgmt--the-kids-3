@@ -32,12 +32,22 @@ export type Proposal = {
 	mine?: string;
 	does: string[];
 	wait?: { id: number; ready_at: number; done: boolean };
+	/** Of a recall: sealed ballots in, opened ones, and until when they are opened. */
+	secret?: { sealed: number; opened: number; until: number };
+	/** The first wording, when the proposer took a senator's. */
+	original?: { title: string; summary: string };
+	/** This wallet handed in a sealed ballot. */
+	handed?: boolean;
 };
 export type Fact = { world: string; kind: string; value: string };
 export type Matter = {
 	fact?: Fact;
 	review?: { proposal: number; reason: string };
 	double?: { keep: string; extra: string[] };
+	panel?: { proposal: number };
+	grant?: { grant: number; reason?: string };
+	honour?: { to: string; honour: string; fact: string };
+	mosaic?: { term: number; entry: number };
 };
 export type Case = {
 	id: number;
@@ -55,6 +65,7 @@ export type Case = {
 	about: string[];
 	juror: boolean;
 	mine?: string;
+	advice?: string[];
 };
 export type Look = {
 	chainId: string;
@@ -74,6 +85,11 @@ export type Look = {
 	validators: Validator[];
 	proposals: Proposal[];
 	juries?: { seats: number; days: number; kinds: string[]; cases: Case[] };
+	senate?: Senate;
+	civic?: Civic;
+	/** The Senate sleeps, because the Assembly has not decided for long. */
+	asleep?: boolean;
+	sleepsFrom?: number;
 };
 
 export type Seat = {
@@ -166,7 +182,7 @@ export type Intent = {
 	signer?: string;
 	name?: string;
 	keeps?: string;
-	proposal?: { kind: string; title: string; summary: string; link?: string; action?: string; who?: string; amount?: string; fact?: Fact; verdict?: string };
+	proposal?: { kind: string; title: string; summary: string; link?: string; action?: string; who?: string; amount?: string; fact?: Fact; verdict?: string; seat?: number; days?: number; grants?: { to: string; amount: string; purpose: string }[]; text?: string };
 	matter?: Matter;
 	world?: string;
 	small?: string;
@@ -176,8 +192,17 @@ export type Intent = {
 	maxFee?: string;
 	nonce?: number;
 	file?: string;
+	// the Senate and the common life
+	seat?: number;
+	text?: string;
+	link?: string;
+	ballot?: string;
+	stage?: number;
+	honour?: string;
+	fact?: string;
+	entries?: number[];
 };
-export type Draft = { draft: number; does: string[]; warning: string; fee: string; chainId: string; from: string };
+export type Draft = { free?: boolean; draft: number; does: string[]; warning: string; fee: string; chainId: string; from: string };
 export type Landed = { height: number; hash: string; fee: string; world?: string; accepted?: boolean; paid?: string };
 
 /** One thing the node can have done (Task in node.rs). */
@@ -193,3 +218,108 @@ export type Task =
 /** What a land is made from (src-tauri/src/land.rs). */
 export type Recipe = { seed: string; side: number; kind: 'islands' | 'mainland' | 'highlands' };
 export type Land = Recipe & { sea_level: number; tile_names: string[]; tiles: string; heights: string; life: string; start: [number, number]; islands: number };
+
+// ---------- the Senate (senate.go) ----------
+export type Holder = { addr: string; name: string; from: number; left: number | null };
+export type SenateSeat = { seat: number; name: string; holder: Holder | null };
+export type Candidate = {
+	number: number;
+	addr: string;
+	seat: number;
+	name: string;
+	statement: string;
+	link: string | null;
+	endorsements: number;
+	needed: number;
+	stood_down: boolean;
+	approvals: number;
+	runoff_votes: number;
+	backed: boolean;
+};
+export type SeatResult = { seat: number; ballots: number; runoff_ballots: number; runoff: number[] | null; state: 'open' | 'tie' | 'empty' | 'won'; won?: number };
+export type Election = {
+	id: number;
+	occasion: string;
+	term: number;
+	seats: number[];
+	opens: number;
+	closes: number;
+	votes_end: number;
+	opened_by: number;
+	runoff_ends: number;
+	runoff_opened_by: number;
+	takes_seat: number;
+	candidates: Candidate[];
+	results: SeatResult[];
+	sealed: [number, number];
+	opened: [number, number];
+	lots: { stage: number; round_at: number; drawn: boolean }[];
+	state: 'soon' | 'nominations' | 'voting' | 'opening' | 'ready' | 'counted';
+	vote?: 1 | 2;
+	may: boolean;
+	handed: boolean;
+	shown: boolean;
+	kept?: string;
+};
+export type Stance = 'for' | 'against' | 'amended' | 'interest';
+export type Opinion = {
+	opinion: Stance | null;
+	positions: { by: string; seat: number | null; stance: Stance; reasons: string; at: number }[];
+	suggestions: { by: string; seat: number | null; title: string; summary: string; link: string | null; reasons: string; taken: boolean }[];
+};
+export type Petition = { id: number; by: string; text: string; link: string | null; at: number; due: number; answer: { by: string; seat: number | null; text: string; at: number } | null };
+export type Paper = { id: number; paper: 'agenda' | 'report'; term: number; by: string; seat: number | null; text: string; link: string | null; at: number };
+export type Senate = {
+	founder: string;
+	founding: boolean;
+	term: number;
+	term_starts: number;
+	term_ends: number;
+	seated: number;
+	seats: SenateSeat[];
+	elections: Election[];
+	opinions: Record<string, Opinion>;
+	petitions: Petition[];
+	papers: Paper[];
+	pause: { paused: boolean; until: number; reason: string; ratified: boolean; next_from: number; asked: number[]; asked_reason: string; needed: number };
+	/** The seat this wallet holds, the one it won, and whether it speaks for the Senate. */
+	seat: number | null;
+	next: number | null;
+	steers: boolean;
+};
+
+// ---------- the common life (senate.go) ----------
+export type Honour = { to: string; honour: string; fact: string; at: number; ended: string | null; name: string; for: string };
+export type Grant = {
+	id: number;
+	seat: number;
+	to: string;
+	amount: string;
+	purpose: string;
+	granted: number;
+	due: number;
+	link: string | null;
+	objections_until: number | null;
+	stage: string;
+};
+export type Games = {
+	term: number;
+	opens: number;
+	closes: number;
+	on: boolean;
+	long_life: { by: string; world: string; generations: number; cells: number; at: number }[];
+	shared_world: { world: string; members: string[]; generations: number; last: number }[];
+	mosaics: { id: number; by: string; title: string; squares: string; approvals: number; struck: boolean }[];
+	best_mosaic: number | null;
+	tie: number[] | null;
+	approved: number[] | null;
+};
+export type Civic = {
+	rules: { fields_share: string; max_grant_share: string; games_days: number };
+	games: Games[];
+	grants: Grant[];
+	honours: Honour[];
+	earned: Honour[];
+	watching: boolean;
+	may_watch: boolean;
+};

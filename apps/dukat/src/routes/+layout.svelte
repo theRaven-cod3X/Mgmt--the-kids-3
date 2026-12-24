@@ -6,6 +6,7 @@
 	import { app } from '#lib/app.svelte.ts';
 	import type { Icon } from '#lib/icons.ts';
 	import { play } from '#lib/play.svelte.ts';
+	import { onPaper } from '#lib/senate.ts';
 	import { LEVELS } from '#lib/quests.ts';
 	import { count } from '#lib/words.ts';
 	import Cheer from '#lib/ui/Cheer.svelte';
@@ -25,8 +26,9 @@
 	});
 
 	/** What waits for this wallet's word. */
-	const toVote = $derived(app.look?.votes ? app.look.proposals.filter((p) => p.state === 'voting' && !p.mine).length : 0);
+	const toVote = $derived(app.look?.votes ? app.look.proposals.filter((p) => p.secret ? (p.state === 'voting' && !p.handed) || (p.state === 'opening' && p.handed && !p.mine) : p.state === 'voting' && !p.mine).length : 0);
 	const toAnswer = $derived(app.look?.juries?.cases.filter((x) => x.state === 'open' && x.juror && !x.mine).length ?? 0);
+	const toBallot = $derived(app.look?.senate?.elections.filter((e) => (e.state === 'voting' && e.may && !e.handed && e.seats.some((s) => onPaper(e, s).length)) || (e.state === 'opening' && e.handed && !e.shown)).length ?? 0);
 	type Room = { at: string; name: string; icon: Icon; n?: number };
 	const groups = $derived<Room[][]>([
 		[
@@ -34,6 +36,8 @@
 			{ at: '/stake', name: 'Staking', icon: 'stake' },
 			{ at: '/assembly', name: 'Assembly', icon: 'assembly', n: toVote },
 			{ at: '/juries', name: 'Juries', icon: 'juries', n: toAnswer },
+			{ at: '/senate', name: 'Senate', icon: 'senate', n: toBallot },
+			{ at: '/common', name: 'Common life', icon: 'common', n: app.look?.civic?.earned.length },
 			{ at: '/worlds', name: 'Worlds', icon: 'worlds' }
 		],
 		[
@@ -49,7 +53,7 @@
 
 	// ---------- the quests ----------
 	/** What a transaction is counted as. Most quests look at the chain itself instead. */
-	const COUNTED: Record<string, string> = { send: 'send', collect: 'collect', vote: 'vote', propose: 'propose', answer: 'answer' };
+	const COUNTED: Record<string, string> = { send: 'send', collect: 'collect', vote: 'vote', propose: 'propose', answer: 'answer', open_vote: 'vote', open_ballot: 'vote' };
 	app.landed = (intent, landed) => {
 		if (COUNTED[intent.do]) play.did(COUNTED[intent.do]);
 		if (intent.do === 'solve_world' && landed.accepted) play.did('solve');
@@ -75,7 +79,7 @@
 	function keys(e: KeyboardEvent) {
 		if (!e.ctrlKey || e.altKey || e.shiftKey || !/^[0-9]$/.test(e.key) || document.querySelector('dialog[open]')) return;
 		e.preventDefault();
-		void goto(e.key === '0' ? '/quests' : rooms[Number(e.key) - 1].at);
+		void goto(e.key === '0' ? '/quests' : rooms[Number(e.key) - 1]?.at ?? '/quests');
 	}
 	const here = (at: string) => (page.url.pathname === at ? 'page' : undefined);
 	const beat = $derived(
@@ -103,7 +107,7 @@
 			{#each groups as g, i (i)}
 				{#if i}<hr />{/if}
 				{#each g as r (r.at)}
-					<a href={r.at} aria-current={here(r.at)} title="Ctrl+{rooms.indexOf(r) + 1}"><Pixels icon={r.icon} />{r.name}{#if r.n}<b aria-label="{r.n} waiting for you">{r.n}</b>{/if}</a>
+					<a href={r.at} aria-current={here(r.at)} title={rooms.indexOf(r) < 9 ? `Ctrl+${rooms.indexOf(r) + 1}` : undefined}><Pixels icon={r.icon} />{r.name}{#if r.n}<b aria-label="{r.n} waiting for you">{r.n}</b>{/if}</a>
 				{/each}
 			{/each}
 		</nav>

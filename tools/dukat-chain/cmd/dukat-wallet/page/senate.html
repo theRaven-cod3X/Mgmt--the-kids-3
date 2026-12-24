@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Senate · Practice dukáty</title>
+<link rel="icon" type="image/png" href="coin.png">
+<link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="senate.css">
+<script type="module" src="senate.js"></script>
+</head>
+<body>
+<header class="top"><span class="brand"><img src="wolf.svg" alt="" width="36" height="36">Pip’s DAO</span>
+  <span class="beat" id="beat"><i></i><span id="block">Looking for the chain</span></span></header>
+<nav class="rooms" aria-label="Pages"><a href="/">Wallet</a><a href="senate.html" aria-current="page">Senate</a><a href="game.html">Game</a><a href="realm.html">World</a></nav>
+<main>
+  <p class="kick">On this computer only</p>
+  <h1>The Senate</h1>
+  <p class="lead">Twenty-seven members, one for each field of life. The Senate advises, answers and may pause the game in danger. It never decides for the Assembly.</p>
+  <p class="wrong stamp" id="trouble" role="alert" hidden></p>
+  <p class="stamp" id="paused" hidden></p>
+  <div id="closed" class="start">
+    <button class="go" id="connect">Connect Keplr</button>
+    <p class="quiet" id="missing" hidden>This browser has no Keplr yet. <a href="https://www.keplr.app/get" target="_blank" rel="noopener noreferrer">Get it from keplr.app</a>, make a wallet there, then reload this page.</p>
+  </div>
+  <p class="block quiet" id="none" hidden>This chain began before there was a Senate. A new practice chain has one from its first block.</p>
+
+  <div id="all" hidden>
+    <section>
+      <h2>The 27 seats</h2>
+      <p class="quiet" id="term"></p>
+      <ol class="benches" id="seats"></ol>
+    </section>
+    <section>
+      <h2>Elections</h2>
+      <ul class="list" id="elections"></ul>
+      <details id="past-box" hidden><summary>Elections before</summary><ul class="list" id="past"></ul></details>
+    </section>
+    <section>
+      <h2>Letters to the Senate</h2>
+      <p class="quiet">Every letter gets an answer in public.</p>
+      <ul class="list" id="letters"></ul>
+      <div class="bring" id="write"></div>
+    </section>
+    <section>
+      <h2>Agendas and reports</h2>
+      <ul class="list" id="papers"></ul>
+    </section>
+    <section>
+      <h2>In danger</h2>
+      <ul class="list" id="danger"></ul>
+    </section>
+    <section>
+      <h2>The Games of Life</h2>
+      <p class="quiet" id="games-words"></p>
+      <ul class="list" id="contests"></ul>
+      <ul class="gallery" id="mosaics"></ul>
+    </section>
+    <section>
+      <h2>Grants</h2>
+      <p class="quiet">Each field has the same small part of the treasury for a year. Half of a grant is paid at once, and half when the work is published for everyone.</p>
+      <ul class="list" id="grants"></ul>
+    </section>
+    <section id="honours-box" hidden>
+      <h2>Your honours</h2>
+      <p class="quiet">An honour is worth no coins, gives no extra vote and cannot be passed on. Nobody has to take one.</p>
+      <ul class="list" id="honours"></ul>
+    </section>
+  </div>
+</main>
+<footer><p>For adults. The practice chain can be started again at any time, and its coins are then gone.</p></footer>
+
+<dialog id="told" aria-labelledby="told-title"><div class="sheet">
+  <div class="told" id="told-box"><img src="coin.png" alt=""><h2 id="told-title" tabindex="-1"></h2><p class="quiet" id="told-words"></p></div>
+  <div class="acts one"><button id="told-close" class="go">Done</button></div>
+</div></dialog>
+</body>
+</html>

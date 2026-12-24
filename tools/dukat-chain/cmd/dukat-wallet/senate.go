@@ -327,17 +327,24 @@ func keepBallot(dir, key, ballot string) error {
 	return os.Rename(at+".new", at)
 }
 
-// inside says what is on a ballot that is about to be sealed, which the message itself cannot show.
+// inside says what the message itself cannot show: what is on a ballot that is about to be sealed, and who a candidate is.
 func (c *chain) inside(ctx context.Context, in intent) (string, error) {
 	switch in.Do {
 	case "seal_vote":
 		return "Inside is: " + in.Choice, nil
-	case "seal_ballot":
+	case "seal_ballot", "endorse_candidate":
 		var e electionView
 		if err := c.ask(ctx, senateCode, object{"election": object{"id": in.ID}}, &e); err != nil {
 			return "", err
 		}
-		return "Inside is:\n" + e.read(in.Ballot), nil
+		if in.Do == "seal_ballot" {
+			return "Inside is:\n" + e.read(in.Ballot), nil
+		}
+		for _, x := range e.Candidates {
+			if x.Addr == strings.TrimSpace(in.To) {
+				return "This is " + printable(x.Name) + ", for " + seatName(x.Seat), nil
+			}
+		}
 	}
 	return "", nil
 }

@@ -72,6 +72,7 @@ export async function carry(intent, done) {
       throw new Error('Keplr now shows another account. Look at the page again, then repeat this.');
     }
     const draft = await ask('prepare', { address: page.me.address, publicKey: page.me.publicKey, intent });
+    const fee = draft.fee + (draft.free ? ', and the treasury pays it' : '');
     const { signed, signature } = draft.readable ? await signReadable(keplr, draft) : await keplr.signDirect(draft.chainId, page.me.address, {
       bodyBytes: fromBase64(draft.body), authInfoBytes: fromBase64(draft.authInfo), chainId: draft.chainId,
       // Keplr takes anything that can write itself as a number. A plain 0, the first account's, it would leave out.
@@ -84,8 +85,8 @@ export async function carry(intent, done) {
       const result = await ask('result?hash=' + hash);
       if (result.height) {
         await page.look();
-        if (typeof done === 'function') await done(result, draft.fee);
-        else tell(done, landed(result, draft.fee));
+        if (typeof done === 'function') await done(result, fee);
+        else tell(done, landed(result, fee));
         return;
       }
       if (tries > 60) throw new Error('No block has it after a minute. Look at your balance before you send it again.');
