@@ -178,17 +178,17 @@ func TestGifts(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, 6, p.Hearts)
 	require.Len(t, realm.AllSpecies, 9)
-	// An otter swims: somewhere there is a square it can stand on and others cannot.
+	// A seal swims: somewhere there is a square it can stand on and others cannot.
 	w := realm.World{Seed: "Pip", Tide: 40}
 	for _, g := range realm.Gates("Pip") {
 		plain, err1 := realm.Begin(realm.Start{World: w, X: g.X, Y: g.Y, Friend: -1}, nil, nil)
-		otter, err2 := realm.Begin(realm.Start{World: w, X: g.X, Y: g.Y, Friend: 3}, nil, nil)
+		seal, err2 := realm.Begin(realm.Start{World: w, X: g.X, Y: g.Y, Friend: 3}, nil, nil)
 		if err1 != nil || err2 != nil {
 			continue
 		}
 		for i := range realm.LandSide * realm.LandSide {
 			x, y := g.X/realm.LandSide*realm.LandSide+i%realm.LandSide, g.Y/realm.LandSide*realm.LandSide+i/realm.LandSide
-			if otter.Stand(x, y) && !plain.Stand(x, y) {
+			if seal.Stand(x, y) && !plain.Stand(x, y) {
 				return
 			}
 		}

@@ -15,16 +15,18 @@ type Species struct {
 	Shapes []string `json:"shapes"`
 	// Gift is what it does for the player who takes it along.
 	Gift string `json:"gift"`
+	// Myth is why the Greeks knew it.
+	Myth string `json:"myth"`
 }
 
 const (
 	tortoise = iota
 	bee
 	rabbit
-	otter
+	seal
 	goat
 	frog
-	beaver
+	ant
 	owl
 	raven
 )
@@ -32,15 +34,15 @@ const (
 // AllSpecies goes from the most common to the rarest, as docs/REALM.md counts them. The order is kept on the chain,
 // so a new species goes to the end.
 var AllSpecies = []Species{
-	tortoise: {"Tortoise", []string{"oo/oo"}, "One more heart"},
-	bee:      {"Bee", []string{".o/o.o/o.o/.o"}, "A heart comes back now and then"},
-	rabbit:   {"Rabbit", []string{"..o/.o.o/o..o/.oo"}, "Enemies notice you later"},
-	otter:    {"Otter", []string{".o/o.o/.oo"}, "You can swim in shallow water"},
-	goat:     {"Goat", []string{".oo/o.o/oo"}, "You can climb snow, and rock does not slow you"},
-	frog:     {"Frog", []string{".o/o.o/.o"}, "Swamp does not slow you"},
-	beaver:   {"Beaver", []string{".oo/o..o/o..o/.oo"}, "You gather wood and stone twice as fast"},
-	owl:      {"Owl", []string{"..o/.o.o/o.o/oo", "..o/.o.o/o.o/.o"}, "Your strike reaches two squares"},
-	raven:    {"Raven", nil, "If you fall, it still brings your first animal home"},
+	tortoise: {"Tortoise", []string{"oo/oo"}, "One more heart", "Hermes made the first lyre from its shell"},
+	bee:      {"Bee", []string{".o/o.o/o.o/.o"}, "A heart comes back now and then", "Bees fed the young Zeus with honey"},
+	rabbit:   {"Hare", []string{"..o/.o.o/o..o/.oo"}, "Enemies notice you later", "It runs with Artemis through the woods"},
+	seal:     {"Seal", []string{".o/o.o/.oo"}, "You can swim in shallow water", "Old Proteus herds the seals of Poseidon"},
+	goat:     {"Goat", []string{".oo/o.o/oo"}, "You can climb snow, and rock does not slow you", "Amalthea the goat raised Zeus in a mountain cave"},
+	frog:     {"Frog", []string{".o/o.o/.o"}, "Swamp does not slow you", "Leto turned unkind farmers into frogs"},
+	ant:      {"Ant", []string{".oo/o..o/o..o/.oo"}, "You gather wood and stone twice as fast", "Zeus made the hard-working Myrmidons out of ants"},
+	owl:      {"Owl", []string{"..o/.o.o/o.o/oo", "..o/.o.o/o.o/.o"}, "Your strike reaches two squares", "It sits on the shoulder of Athena"},
+	raven:    {"Raven", nil, "If you fall, it still brings your first animal home", "Apollo's messenger, once white"},
 }
 
 func speciesOf(shape [][2]int) int {

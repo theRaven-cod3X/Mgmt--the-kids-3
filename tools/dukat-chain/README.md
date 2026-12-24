@@ -1,17 +1,18 @@
 # dukatd · the node program of the dukát chain
 
-This is the program a validator runs. It uses the Cosmos SDK 0.55.2 and CometBFT 0.40.1 as ordinary dependencies, unchanged. Everything of ours is in `dukat/` and `mining/`. It is ready for a private workshop with test coins. [The guide for the first validator](../../docs/FIRST-VALIDATOR.md) says what is still missing for a public chain.
+This is the program a validator runs. It uses the Cosmos SDK 0.55.2 and CometBFT 0.40.1 as ordinary dependencies, unchanged. Everything of ours is in `dukat/`, `mining/`, `envelope/` and `realm/`. It is ready for a private workshop with test coins. [The guide for the first validator](../../docs/FIRST-VALIDATOR.md) says what is still missing for a public chain.
 
 | Folder | What is in it |
 | --- | --- |
 | `dukat/` | Our rules: licences, the stake cap, the validators' pay, training work, the replay of worlds |
 | `mining/` | Games against Pip as transactions, worlds as NFTs, and the work of growing them ([the guide](../../docs/LIFE-MINING.md)) |
 | `envelope/` | Payments that travel in worlds: which world carries one, what it earns, and what waits ([the guide](../../docs/PAYMENTS-IN-WORLDS.md)) |
+| `realm/` | The big world: land and habitats out of the Game of Life, the replay of trips, lands and animals as NFTs ([the guide](../../docs/REALM.md)) |
 | `app/` | How the modules fit together, the workshop's genesis and the Assembly's compiled contracts |
 | `cmd/dukatd/` | The commands |
 | `cmd/dukat-wallet/` | A second program, for a person's own computer: wallets in the terminal and a page for Keplr. [Its guide](../../docs/PRACTICE-WALLET.md) |
 | `rehearse/` | One validator, then four, one that lies and one that stays away, a replaced signing key, then a signing device, a lost server and a wallet, as real processes on 127.0.0.1 |
-| `proto/` | The messages. `generate.sh` turns them into `dukat/dukat.pb.go` and `mining/mining.pb.go` |
+| `proto/` | The messages. `generate.sh` turns them into the `.pb.go` file of each module |
 
 ## Where each rule lives
 

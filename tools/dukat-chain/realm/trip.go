@@ -243,7 +243,7 @@ func (t *Trip) ground(x, y int, player bool) bool {
 	case Deep:
 		return false
 	case Sea:
-		return player && t.has(otter)
+		return player && t.has(seal)
 	case Snow:
 		return player && t.has(goat)
 	}
@@ -292,7 +292,7 @@ func (t *Trip) Claim() error {
 	case !l.Ownable():
 		return errors.New("this land is mostly water, so nobody can own it")
 	case slices.ContainsFunc(Gates(t.Seed), func(g Gate) bool { return landAt(g.X, g.Y) == landAt(t.X, t.Y) }):
-		return errors.New("a gate stands on this land. It belongs to everyone")
+		return errors.New("a temple stands on this land. It belongs to everyone")
 	case l.freed:
 		return errors.New("you built a camp here already")
 	case !t.owns(landAt(t.X, t.Y)) && t.newLands() >= t.Room:
@@ -386,7 +386,7 @@ func (t *Trip) Do(act byte, added [][2]int) error {
 		t.say("friend")
 	case act == Home:
 		if !t.Safe() {
-			return errors.New("you can go home from a gate, from where you began, or from a camp you built")
+			return errors.New("you can go home from a temple, from where you began, or from a camp you built")
 		}
 		t.Over = true
 		return nil
@@ -454,7 +454,7 @@ func (t *Trip) gather() error {
 		return errors.New("wood is in the forest, and stone on rock, on sand and, deeper, under grass")
 	}
 	t.work++
-	if t.has(beaver) {
+	if t.has(ant) {
 		t.work++
 	}
 	if t.work < takes {
@@ -692,6 +692,10 @@ type Gate struct {
 	Y int `json:"y"`
 }
 
+// Temples are the gods whose temples stand at the gates, in the order of Gates.
+var Temples = [gateRows * gateRows]string{"Zeus", "Hera", "Poseidon", "Demeter", "Athena", "Apollo", "Artemis", "Ares",
+	"Aphrodite", "Hephaestus", "Hermes", "Dionysus", "Hestia", "Pan", "Asclepius", "Hades"}
+
 // Land is the number of the land a gate stands on.
 func (g Gate) Land() int { return landAt(g.X, g.Y) }
 
@@ -759,3 +763,6 @@ func Level(seed string, x, y int) int {
 
 // Home is where an enemy came from.
 func (e Enemy) Home() (x, y int) { return e.homeX, e.homeY }
+
+// Kin is the level of the land an enemy came from.
+func (e Enemy) Kin(seed string) int { return Level(seed, e.homeX/LandSide, e.homeY/LandSide) }

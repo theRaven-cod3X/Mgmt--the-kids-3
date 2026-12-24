@@ -1,0 +1,599 @@
+// The page of the big world. dukat-wallet, next to the node, moves the enemies and writes the trip's log. The chain plays the
+// log again before it makes an NFT. This page draws, and says what the player wants to do.
+import { $, ask, begin, block, el, fromBase64, landed, nice, number, page, press, replace, sends, tell, whyNot } from './keplr.js';
+
+const SIDE = 16384, LAND = 256, LANDS = SIDE / LAND;
+const ZOOMS = [32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384]; // squares across the shorter side of the map
+const FARTHEST = 256; // beyond this one looks at a map, and the trip waits
+const TICK = 150; // milliseconds
+const ACT = { stay: 0, strike: 9, gather: 10, camp: 11, befriend: 12, home: 13 };
+const WAYS = { '0,-1': 1, '1,-1': 2, '1,0': 3, '1,1': 4, '0,1': 5, '-1,1': 6, '-1,0': 7, '-1,-1': 8 };
+const LEVELS = ['Satyrs live here', 'Centaurs live here and call each other', 'Minotaurs live here, and they are quick', 'Cyclopes live here, and they are strong'];
+const GROUND = [[24, 52, 98], [45, 104, 158], [232, 213, 158], [124, 172, 88], [58, 116, 66], [92, 122, 92], [139, 131, 119], [240, 243, 245]];
+const KIN = ['satyr', 'centaur', 'minotaur', 'cyclops']; // who guards a land, by its level
+const CYAN = '#19C6D8';
+
+let seen = null; // the last answer to "realm"
+let trip = null; // the trip under way, or one that waits to be handed in
+let view = { x: SIDE / 2, y: SIDE / 2, zoom: 16384 };
+let later = 0; // the tide the map shows ahead of time, or 0
+let paused = false;
+let given = null; // what an open form gives away
+
+const count = (n) => Number(n).toLocaleString('en');
+const plural = (n, one, more) => count(n) + ' ' + (n === 1 ? one : more);
+const wide = () => view.zoom <= FARTHEST;
+const walking = () => trip && !trip.over;
+const landName = (n) => 'Land ' + (n % LANDS) + ' · ' + Math.floor(n / LANDS);
+const tide = () => later || (walking() ? trip.tide : seen?.tide || 0);
+
+// ---------- small pictures ----------
+
+const INK = { k: '#24130A', w: '#FFFFFF', g: '#3E9B5F', G: '#8FD07A', b: '#8A5A33', B: '#C98F55', y: '#FFC857', o: '#F2A33A', r: '#D9434A', R: '#7E1F2B', s: '#9AA3AD', S: '#5C6670', v: '#7B4FC9', V: '#B9C8F0', p: '#F0B7A4', t: '#1F8A96', u: '#2B2A3A' };
+const ART = {
+  player: ['..rrrr..', '.rykkyr.', '..kppk..', '..pppp..', '.wwwwww.', '.pwyywp.', '..wwww..', '..b..b..'],
+  satyr: ['.y....y.', '.bbbbbb.', '.bpkpkb.', '..pppp..', '.pppppp.', '.pppppp.', '..bbbb..', '..b..b..'],
+  centaur: ['.bbb....', '.pkp....', '.ppp....', '.rrr....', '.BBBBBBb', '.BBBBBB.', '.B.BB.B.', '.k.kk.k.'],
+  minotaur: ['w......w', 'ww.bb.ww', '.bbbbbb.', '.brbbrb.', '..bppb..', 'bbbkkbbb', '.bbbbbb.', '.bb..bb.'],
+  cyclops: ['..BBBB..', '.BBBBBB.', '.BwwwwB.', '.BwkkwB.', '.BBBBBB.', 'BBBrrBBB', 'B.bbbb.B', '..B..B..'],
+  harpy: ['...uu...', '..uppu..', 'v.pkkp.v', 'vv.pp.vv', 'VvvVVvvV', 'VVvVVvVV', '...VV...', '..y..y..'],
+  gate: ['...ww...', '..wwww..', '.wwyyww.', 'wwwwwwww', '.w.ww.w.', '.w.ww.w.', '.w.ww.w.', 'ssssssss'],
+  camp: ['....r...', '....rr..', '...ww...', '..wwww..', '.wwwwww.', '..w..w..', '..wyyw..', '.ssssss.'],
+  cypress: ['...g....', '..ggg...', '..gGg...', '.ggggg..', '.gGggg..', '.ggggg..', '...b....', '...b....'],
+  olive: ['..GGG...', '.GgGGG..', 'GGGGgGG.', 'GgGGGGg.', '.GGbGG..', '...b....', '..bb....', '........'],
+  ruin: ['........', '.www....', '..w.....', '..w..ww.', '..w...w.', '..w...w.', '.sss.sss', '........'],
+  stone: ['........', '........', '...ss...', '..ssSs..', '.sssSSs.', '.sSSSSS.', '........', '........'],
+  wave: ['........', '........', '.V......', 'V.V..V..', '...VV.V.', '........', '........', '........'],
+  reed: ['........', '.y...y..', '.g.y.g..', '.g.g.g..', '.ggg.g..', '..g.gg..', '..g.g...', '........'],
+  asleep: ['........', '........', '...ss...', '..ssss..', '.ssSSss.', 'tttttttt', '.tttttt.', 'tttttttt'],
+  Tortoise: ['........', '..gggg..', '.gGgGgg.', 'ggGgGgGG', 'gGgGgGGk', '.BBBBBGG', '.B...B..', '........'],
+  Bee: ['..ss.ss.', '..sssss.', '...sss..', '.ykykyy.', 'kykykykk', '.ykykyy.', '..k.k...', '........'],
+  Hare: ['.w..w...', '.wp.wp..', '.ww.ww..', '.wwwww..', '.wkwkw..', '.wwpww..', '.wwwwwww', '.ww..ww.'],
+  Seal: ['........', '.ss.....', 'skss....', '.Ssss..S', '..sssssS', '.Sssss.S', 'SS..SS..', '........'],
+  Goat: ['s....s..', '.s..s...', '.wwww...', '.kwwk...', '.wwwwwww', '..wwwwww', '..w.w.ww', '..k.k.kk'],
+  Frog: ['........', '.G....G.', 'GkG..GkG', 'GGGGGGGG', 'GrrrrrrG', '.GGGGGG.', 'GG.GG.GG', '........'],
+  Ant: ['.k......', '..kk....', '.krrk...', '.rrrrkrr', '..rr.rrr', '.k.kk.rr', 'k..k.k..', '........'],
+  Owl: ['.b....b.', '.bbbbbb.', '.ykyyky.', '.yyooyy.', '.bBBBBb.', '.bBBBBb.', '..bbbb..', '..o..o..'],
+  Raven: ['........', '..uuu...', '.uuwku..', 'ooouuuu.', '..uuuuuu', '...uuuSu', '....o.o.', '........'],
+};
+const pictures = new Map();
+function art(name) {
+  if (!pictures.has(name)) {
+    const c = el('canvas', { width: 8, height: 8 }), ctx = c.getContext('2d');
+    ART[name].forEach((row, y) => [...row].forEach((ink, x) => { if (ink !== '.') { ctx.fillStyle = INK[ink]; ctx.fillRect(x, y, 1, 1); } }));
+    pictures.set(name, c);
+  }
+  return pictures.get(name);
+}
+function portrait(name, back) {
+  const c = el('canvas', { width: 10, height: 10 }), ctx = c.getContext('2d');
+  c.setAttribute('aria-hidden', 'true');
+  if (back) { ctx.fillStyle = back; ctx.fillRect(0, 0, 10, 10); }
+  ctx.drawImage(art(name), 1, 1);
+  return c;
+}
+
+// ---------- pieces of the map ----------
+
+const pieces = new Map(); // by sea, distance and place
+const homes = new Map(); // who lives on a land, by sea and number
+let asking = 0;
+
+function keep(map, key, most, load) {
+  const have = map.get(key);
+  if (have) { map.delete(key); map.set(key, have); return have.value; } // the last used stay
+  if (asking >= 6) { again(); return null; }
+  const entry = { value: null };
+  map.set(key, entry);
+  if (map.size > most) map.delete(map.keys().next().value);
+  asking++;
+  load().then((value) => { entry.value = value; }, () => { map.delete(key); }).finally(() => { asking--; again(); });
+  return null;
+}
+
+const piece = (x, y, step) => keep(pieces, [tide(), step, x, y].join(), 160, async () => {
+  const got = await ask('realm/map?x=' + x + '&y=' + y + '&step=' + step + '&tide=' + tide());
+  const tiles = fromBase64(got.tiles), heights = fromBase64(got.heights);
+  const c = el('canvas', { width: LAND, height: LAND }), ctx = c.getContext('2d'), dots = ctx.createImageData(LAND, LAND);
+  for (let i = 0; i < tiles.length; i++) {
+    const tile = tiles[i];
+    const light = tile < 2 ? 0.78 + heights[i] / 420 : 0.9 + ((heights[i] >> 2) % 5) * 0.035;
+    for (let k = 0; k < 3; k++) dots.data[i * 4 + k] = GROUND[tile][k] * light;
+    dots.data[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(dots, 0, 0);
+  return { picture: c, tiles };
+});
+const home = (n) => keep(homes, tide() + ',' + n, 80, () => ask('realm/land?number=' + n + '&tide=' + tide()));
+
+// ---------- drawing ----------
+
+const map = $('map'), pen = map.getContext('2d', { alpha: false });
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+let from = null; // where the player was a tick ago, to walk smoothly
+let drawing = false;
+function again() { if (!drawing) { drawing = true; requestAnimationFrame(draw); } }
+new ResizeObserver(again).observe(map);
+
+function draw(now) {
+  drawing = false;
+  if (!seen) return;
+  const ratio = devicePixelRatio || 1;
+  const w = Math.round(map.clientWidth * ratio), h = Math.round(map.clientHeight * ratio);
+  if (map.width !== w || map.height !== h) { map.width = w; map.height = h; }
+  let me = trip && { x: trip.x, y: trip.y };
+  if (me && from) {
+    const part = Math.min(1, (now - from.at) / TICK);
+    me = { x: from.x + (trip.x - from.x) * part, y: from.y + (trip.y - from.y) * part };
+    if (part < 1) again(); else from = null;
+  }
+  if (walking() && wide()) { view.x = me.x + 0.5; view.y = me.y + 0.5; }
+  const size = Math.min(w, h) / view.zoom; // of one square
+  const across = w / size, high = h / size;
+  const left = view.x - across / 2, top = view.y - high / 2;
+  const X = (x) => Math.round((x - left) * size), Y = (y) => Math.round((y - top) * size);
+  pen.fillStyle = 'rgb(' + GROUND[0].map((c) => c * 0.78) + ')';
+  pen.fillRect(0, 0, w, h);
+  pen.imageSmoothingEnabled = false;
+  const step = Math.max(1, view.zoom / 256), span = LAND * step;
+  for (let y = Math.max(0, Math.floor(top / span) * span); y < Math.min(SIDE, top + high); y += span) {
+    for (let x = Math.max(0, Math.floor(left / span) * span); x < Math.min(SIDE, left + across); x += span) {
+      const p = piece(x, y, step);
+      if (p) pen.drawImage(p.picture, X(x), Y(y), X(x + span) - X(x), Y(y + span) - Y(y));
+    }
+  }
+  if (size >= 9 * ratio) { // the squares themselves
+    pen.fillStyle = '#0000001C';
+    for (let x = Math.ceil(left); x < left + across; x++) pen.fillRect(X(x), 0, ratio, h);
+    for (let y = Math.ceil(top); y < top + high; y++) pen.fillRect(0, Y(y), w, ratio);
+  }
+  if (view.zoom <= 64) grow(left, top, across, high, X, Y, size);
+  const box = (n, colour, thick) => {
+    pen.strokeStyle = colour;
+    pen.lineWidth = thick * ratio;
+    const x = n % LANDS * LAND, y = Math.floor(n / LANDS) * LAND;
+    pen.strokeRect(X(x), Y(y), LAND * size, LAND * size);
+  };
+  const stamp = (name, x, y, least) => { // a picture on a square, or bigger when the square is small
+    const s = Math.max(size * 1.5, least * ratio);
+    pen.drawImage(art(name), X(x + 0.5) - s / 2, Y(y + 0.5) - s / 2, s, s);
+  };
+  const near = [];
+  if (view.zoom <= 512) {
+    for (let y = Math.max(0, Math.floor(top / LAND)); y < Math.min(LANDS, (top + high) / LAND); y++) {
+      for (let x = Math.max(0, Math.floor(left / LAND)); x < Math.min(LANDS, (left + across) / LAND); x++) {
+        const n = y * LANDS + x, who = home(n);
+        pen.setLineDash([6 * ratio, 6 * ratio]);
+        box(n, '#FFFFFF55', 1);
+        pen.setLineDash([]);
+        for (const one of who?.habitats || []) {
+          pen.fillStyle = one.taken ? CYAN + '66' : CYAN;
+          for (const [cx, cy] of one.cells) pen.fillRect(X(x * LAND + cx), Y(y * LAND + cy), Math.max(ratio, X(x * LAND + cx + 1) - X(x * LAND + cx)), Math.max(ratio, Y(y * LAND + cy + 1) - Y(y * LAND + cy)));
+          near.push({ ...one, level: who.level, x: x * LAND + one.x, y: y * LAND + one.y });
+        }
+      }
+    }
+  }
+  for (const l of seen.lands) {
+    pen.fillStyle = l.mine ? '#FFC85744' : '#FFFFFF33';
+    const x = l.number % LANDS * LAND, y = Math.floor(l.number / LANDS) * LAND;
+    if (view.zoom > 512) pen.fillRect(X(x), Y(y), LAND * size, LAND * size);
+    box(l.number, l.mine ? '#FFC857' : '#FFFFFF', l.mine ? 3 : 2);
+  }
+  for (const g of seen.gates) stamp('gate', g.x, g.y, 22);
+  for (const l of seen.lands) if (l.mine || view.zoom <= 2048) stamp(l.asleep ? 'asleep' : 'camp', l.x, l.y, 20);
+  if (view.zoom <= 256) {
+    const gone = (a) => a.taken || trip?.finds.some((f) => f.x === a.x && f.y === a.y);
+    for (const a of near) {
+      if (a.kind === 0 && !gone(a)) stamp(seen.species[a.species].name, a.x, a.y, 12);
+      else if (a.kind && !walking()) stamp(a.kind === 1 ? KIN[a.level] : 'harpy', a.x, a.y, 12);
+    }
+  }
+  if (!trip) return;
+  for (const c of trip.camps) stamp('camp', c.x, c.y, 18);
+  if (wide()) for (const e of trip.enemies) {
+    if (e.raised) { pen.fillStyle = '#FF404066'; pen.fillRect(X(e.x - 1), Y(e.y - 1), size * 3, size * 3); } // where its blow falls
+    stamp(e.kind === 1 ? KIN[e.level] : 'harpy', e.x, e.y, 12);
+  }
+  if (walking() && struck > now) { pen.fillStyle = '#FFFFFF77'; const r = trip.friend === 7 ? 2 : 1; pen.fillRect(X(trip.x - r), Y(trip.y - r), size * (2 * r + 1), size * (2 * r + 1)); again(); }
+  if (walking()) stamp('player', me.x, me.y, view.zoom > FARTHEST ? 26 : 16);
+}
+/** What grows and lies on the ground, seen from close by. It is only to look at. */
+function grow(left, top, across, high, X, Y, size) {
+  for (let y = Math.max(0, Math.floor(top) - 1); y < Math.min(SIDE, top + high); y++) for (let x = Math.max(0, Math.floor(left) - 1); x < Math.min(SIDE, left + across); x++) {
+    const p = piece(Math.floor(x / LAND) * LAND, Math.floor(y / LAND) * LAND, 1);
+    if (!p) continue;
+    const tile = p.tiles[y % LAND * LAND + x % LAND];
+    const luck = (Math.imul(x + 7, 0x9E3779B1) ^ Math.imul(y + 13, 0x85EBCA77)) >>> 8;
+    const one = tile === 4 ? (luck % 5 < 2 ? 'cypress' : luck % 5 === 2 ? 'olive' : null) : tile === 3 ? (luck % 700 === 0 ? 'ruin' : luck % 90 === 1 ? 'olive' : null)
+      : tile === 6 ? (luck % 6 === 0 ? 'stone' : null) : tile === 2 ? (luck % 23 === 0 ? 'stone' : null) : tile < 2 ? (luck % 19 === 0 ? 'wave' : null) : tile === 5 ? (luck % 7 === 0 ? 'reed' : null) : null;
+    if (one) pen.drawImage(art(one), X(x), Y(y), size, size);
+  }
+}
+let struck = 0; // until when a strike is shown
+
+// ---------- walking ----------
+
+const keys = new Set(); // the directions held down
+let push = null; // a direction from the pointer or the pad
+let gathering = false;
+let next = null; // an act that waits for the next tick
+const NAMED = { ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1], ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0] };
+const TELLS = { friend: 'The animal comes with you.', beaten: 'Beaten.', unguarded: 'No guard is left on this land.', wood: 'One more piece of wood.', stone: 'One more stone.', hurt: 'You were hit.', heart: 'A heart came back.', free: 'Your camp stands.', fell: '', late: '' };
+
+function way() {
+  const at = [0, 0];
+  for (const k of keys) { at[0] += NAMED[k][0]; at[1] += NAMED[k][1]; }
+  const [x, y] = keys.size ? at.map(Math.sign) : push || [0, 0];
+  return WAYS[x + ',' + y] || 0;
+}
+
+let busy = false;
+const idle = () => paused || !wide() || later || document.hidden || page.busy || Boolean(document.querySelector('dialog[open]'));
+const tick = async () => {
+  if (!walking() || idle() || busy) return;
+  const act = next ?? (gathering ? ACT.gather : way());
+  next = null;
+  await play(act);
+};
+setInterval(tick, TICK);
+
+async function play(act, added) {
+  busy = true;
+  try {
+    const was = trip;
+    const now = await ask('realm/do', { address: page.me.address, act, times: 1, added });
+    if (was !== trip) return null;
+    if (!still.matches && (now.x !== was.x || now.y !== was.y)) from = { x: was.x, y: was.y, at: performance.now() };
+    trip = now;
+    if (now.said?.includes('strike')) struck = performance.now() + 120;
+    const words = (now.said || []).map((s) => TELLS[s]).filter(Boolean);
+    if (now.why) { say(now.why[0].toUpperCase() + now.why.slice(1) + '.'); if (act === ACT.gather) gathering = false; } else if (words.length) say([...new Set(words)].join(' '));
+    status();
+    again();
+    if (now.over) ended();
+    return now;
+  } catch (e) {
+    say(whyNot(e));
+    paused = true;
+    status();
+    return null;
+  } finally { busy = false; }
+}
+
+const say = (words) => { $('news').textContent = words; };
+
+function status() {
+  const on = walking();
+  $('hud').hidden = $('play').hidden = !on;
+  $('ahead').hidden = Boolean(on) || seen.age === seen.ages.length - 1;
+  map.classList.toggle('walks', Boolean(on && wide()));
+  const why = !on ? '' : paused ? 'Paused' : !wide() ? 'The trip waits while you look at the map' : later ? 'This is a later age. The trip waits' : '';
+  $('paused').hidden = !why;
+  $('paused').textContent = why;
+  if (on) {
+    const most = seen.friendHearts;
+    $('hearts').textContent = '♥'.repeat(trip.hearts) + '♡'.repeat(Math.max(0, most - trip.hearts));
+    $('hearts').setAttribute('aria-label', plural(trip.hearts, 'heart', 'hearts'));
+    $('bag').textContent = 'Wood ' + trip.wood + ' · Stone ' + trip.stone + ' · Animals ' + trip.finds.length;
+    const s = Math.ceil((trip.maxTicks - trip.tick) * TICK / 1000);
+    $('left').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    $('under').textContent = landName(trip.land) + ' · ' + LEVELS[trip.level] + ' · ' + (trip.guards ? plural(trip.guards, 'guard', 'guards') + ' left' : 'No guards') + (trip.near ? ' · ' + seen.species[trip.near.species].name + ' beside you' + (trip.taken ? ', but it has an owner' : '') : '');
+    ready('friend', trip.near && !trip.taken);
+    ready('camp', !trip.camp);
+    ready('home', trip.safe);
+    $('pause').firstChild.textContent = paused ? 'Go on' : 'Pause';
+  } else $('under').textContent = 'The map is ' + count(view.zoom) + ' squares wide. The world is ' + count(SIDE) + ' × ' + count(SIDE) + '.';
+  $('closer').disabled = view.zoom === ZOOMS[0];
+  $('further').disabled = view.zoom === ZOOMS.at(-1);
+}
+const ready = (id, yes) => $(id).classList.toggle('ready', Boolean(yes));
+
+function zoom(by, x = 0, y = 0) { // x and y, from the middle, stay where they are
+  const to = ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, ZOOMS.indexOf(view.zoom) + by))];
+  view.x = Math.max(0, Math.min(SIDE, view.x + x * (view.zoom - to)));
+  view.y = Math.max(0, Math.min(SIDE, view.y + y * (view.zoom - to)));
+  view.zoom = to;
+  status();
+  again();
+}
+$('closer').onclick = () => zoom(-1);
+$('further').onclick = () => zoom(1);
+let rolled = 0;
+map.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  if (performance.now() - rolled < 180) return;
+  rolled = performance.now();
+  const short = Math.min(map.clientWidth, map.clientHeight);
+  zoom(Math.sign(e.deltaY), (e.offsetX - map.clientWidth / 2) / short, (e.offsetY - map.clientHeight / 2) / short);
+}, { passive: false });
+
+const does = {
+  strike: () => { next = ACT.strike; },
+  friend: () => { if (trip.near) meet(); else say('No animal is close enough.'); },
+  camp: () => { next = ACT.camp; },
+  home: () => { next = ACT.home; },
+  pause: () => { paused = !paused; status(); },
+};
+for (const [id, act] of Object.entries(does)) $(id).onclick = () => { if (walking() && !document.querySelector('dialog[open]')) act(); };
+$('gather').addEventListener('pointerdown', (e) => { gathering = true; $('gather').setPointerCapture(e.pointerId); });
+for (const end of ['pointerup', 'pointercancel']) $('gather').addEventListener(end, () => { gathering = false; });
+$('gather').addEventListener('click', (e) => { if (e.detail === 0) gathering = !gathering; }); // from the keyboard it goes on until pressed again
+
+for (const [y, row] of ['↖↑↗', '← →', '↙↓↘'].entries()) [...row].forEach((arrow, x) => {
+  const to = [x - 1, y - 1];
+  if (arrow === ' ') { $('stage').querySelector('.pad').append(el('span')); return; }
+  const b = el('button', { type: 'button', textContent: arrow });
+  b.setAttribute('aria-label', [['', 'up', 'down'].at(to[1] === 0 ? 0 : to[1] < 0 ? 1 : 2), ['', 'left', 'right'].at(to[0] === 0 ? 0 : to[0] < 0 ? 1 : 2)].filter(Boolean).join(' and '));
+  b.addEventListener('pointerdown', (e) => { push = to; b.setPointerCapture(e.pointerId); });
+  for (const end of ['pointerup', 'pointercancel']) b.addEventListener(end, () => { push = null; });
+  b.addEventListener('click', (e) => { if (e.detail === 0) next = WAYS[to]; });
+  $('stage').querySelector('.pad').append(b);
+});
+
+const typing = (e) => e.target.closest?.('input,select,textarea,dialog,summary,a') || e.ctrlKey || e.metaKey || e.altKey;
+addEventListener('keydown', (e) => {
+  if (typing(e)) return;
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (k === '+' || k === '=') return zoom(-1);
+  if (k === '-') return zoom(1);
+  if (NAMED[k]) {
+    if (!walking() && document.activeElement !== map && k.startsWith('Arrow')) return; // the page scrolls
+    e.preventDefault();
+    if (walking() && wide()) keys.add(k);
+    else { view.x += NAMED[k][0] * view.zoom / 12; view.y += NAMED[k][1] * view.zoom / 12; hold(); }
+    return;
+  }
+  if (!walking() || e.repeat || document.querySelector('dialog[open]')) return;
+  if (k === ' ' && e.target.tagName === 'BUTTON') return; // it presses that button
+  if (k === 'g') gathering = true;
+  const act = { ' ': 'strike', e: 'friend', c: 'camp', h: 'home', p: 'pause' }[k];
+  if (act) { e.preventDefault(); does[act](); }
+});
+addEventListener('keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys.delete(k); if (k === 'g') gathering = false; });
+addEventListener('blur', () => { keys.clear(); push = null; gathering = false; });
+
+function hold() { view.x = Math.max(0, Math.min(SIDE, view.x)); view.y = Math.max(0, Math.min(SIDE, view.y)); again(); }
+let drag = null;
+const toward = (e) => {
+  const dx = e.offsetX - map.clientWidth / 2, dy = e.offsetY - map.clientHeight / 2;
+  const turn = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * Math.PI / 4;
+  push = Math.hypot(dx, dy) < 12 ? null : [Math.round(Math.cos(turn)), Math.round(Math.sin(turn))];
+};
+map.addEventListener('pointerdown', (e) => {
+  map.setPointerCapture(e.pointerId);
+  drag = { x: e.offsetX, y: e.offsetY, vx: view.x, vy: view.y, moved: false, walks: walking() && wide() };
+  if (drag.walks) toward(e);
+});
+map.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  if (drag.walks) return toward(e);
+  const scale = view.zoom / Math.min(map.clientWidth, map.clientHeight);
+  drag.moved ||= Math.hypot(e.offsetX - drag.x, e.offsetY - drag.y) > 6;
+  view.x = drag.vx - (e.offsetX - drag.x) * scale;
+  view.y = drag.vy - (e.offsetY - drag.y) * scale;
+  hold();
+});
+map.addEventListener('pointerup', (e) => {
+  if (drag && !drag.walks && !drag.moved && !walking()) { // a temple or an own camp close to the finger
+    const scale = view.zoom / Math.min(map.clientWidth, map.clientHeight);
+    const x = view.x + (e.offsetX - map.clientWidth / 2) * scale, y = view.y + (e.offsetY - map.clientHeight / 2) * scale;
+    const spot = spots().map((s) => ({ ...s, far: Math.hypot(s.x - x, s.y - y) / scale })).sort((a, b) => a.far - b.far)[0];
+    if (spot?.far < 26) { $('start').value = spot.land; say(spot.words + ' is where you begin.'); }
+  }
+  drag = null; push = null;
+});
+map.addEventListener('pointercancel', () => { drag = null; push = null; });
+
+// ---------- an animal and its missing squares ----------
+
+const SIZE = 12;
+const board = Array.from({ length: SIZE * SIZE }, (_, i) => {
+  const b = el('button', { type: 'button', tabIndex: i ? -1 : 0, onclick: () => put(i) });
+  b.addEventListener('keydown', (e) => {
+    const to = NAMED[e.key];
+    if (!to) return;
+    e.preventDefault();
+    const x = i % SIZE + to[0], y = Math.floor(i / SIZE) + to[1];
+    if (Math.min(x, y) < 0 || Math.max(x, y) >= SIZE) return;
+    b.tabIndex = -1;
+    board[y * SIZE + x].tabIndex = 0;
+    board[y * SIZE + x].focus();
+  });
+  return b;
+});
+$('puzzle-board').append(...board);
+let riddle = null; // { cells, missing, added }
+
+function show12(cells, marks) {
+  board.forEach((b, i) => {
+    b.className = marks ? (riddle.cells.has(i) ? 'given' : riddle.added.has(i) ? 'added' : '') : cells.has(i) ? 'lives' : '';
+    b.setAttribute('aria-label', 'Row ' + (Math.floor(i / SIZE) + 1) + ', column ' + (i % SIZE + 1) + (cells.has(i) ? ', alive' : ''));
+    b.setAttribute('aria-pressed', String(cells.has(i)));
+  });
+}
+function put(i) {
+  if (!riddle || riddle.runs || riddle.cells.has(i)) return;
+  if (!riddle.added.delete(i)) {
+    if (riddle.added.size >= riddle.missing) riddle.added.delete(riddle.added.values().next().value); // the oldest moves
+    riddle.added.add(i);
+  }
+  show12(new Set([...riddle.cells, ...riddle.added]), true);
+  $('puzzle-news').textContent = plural(riddle.missing - riddle.added.size, 'square', 'squares') + ' left to put back.';
+}
+async function meet() {
+  try {
+    const p = await ask('realm/puzzle?address=' + page.me.address);
+    const s = seen.species[p.species];
+    riddle = { cells: new Set(p.cells.map(([x, y]) => y * SIZE + x)), missing: p.missing, added: new Set(), steps: p.steps, runs: false };
+    $('puzzle-title').textContent = 'Help the ' + s.name.toLowerCase();
+    $('puzzle-words').textContent = 'Its home lost ' + plural(p.missing, 'square', 'squares') + '. Put ' + (p.missing === 1 ? 'it' : 'them') + ' back, and the Game of Life has to settle into its shape. You can try as often as you like.';
+    $('puzzle-news').textContent = plural(p.missing, 'square', 'squares') + ' left to put back.';
+    const rows = p.target.split('/'), n = Math.max(rows.length, ...rows.map((r) => r.length)) + 2, ctx = $('target').getContext('2d');
+    ctx.clearRect(0, 0, 96, 96);
+    ctx.fillStyle = CYAN;
+    rows.forEach((row, y) => [...row].forEach((c, x) => { if (c === 'o') ctx.fillRect((x + 1) * 96 / n + 1, (y + 1) * 96 / n + 1, 96 / n - 2, 96 / n - 2); }));
+    show12(riddle.cells, true);
+    $('puzzle').showModal();
+  } catch (e) { say(whyNot(e)); }
+}
+function live(cells) {
+  const near = new Map();
+  for (const i of cells) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+    const x = i % SIZE + dx, y = Math.floor(i / SIZE) + dy;
+    if ((dx || dy) && x >= 0 && y >= 0 && x < SIZE && y < SIZE) near.set(y * SIZE + x, (near.get(y * SIZE + x) || 0) + 1);
+  }
+  return new Set([...near].filter(([i, n]) => n === 3 || (n === 2 && cells.has(i))).map(([i]) => i));
+}
+$('puzzle-try').onclick = async () => {
+  if (riddle.runs) return;
+  const mine = riddle;
+  mine.runs = true;
+  $('puzzle-try').disabled = true;
+  $('puzzle-news').textContent = 'Life goes on …';
+  let cells = new Set([...mine.cells, ...mine.added]);
+  for (let t = 0; t < mine.steps && $('puzzle').open; t++) {
+    show12(cells);
+    await new Promise((r) => setTimeout(r, still.matches ? 0 : 130));
+    cells = live(cells);
+  }
+  show12(cells);
+  while (busy) await new Promise((r) => setTimeout(r, 20));
+  const now = $('puzzle').open ? await play(ACT.befriend, [...mine.added].map((i) => [i % SIZE, Math.floor(i / SIZE)])) : null;
+  $('puzzle-try').disabled = false;
+  mine.runs = false;
+  if (now && !now.why) { $('puzzle').close(); map.focus(); return; }
+  if (!$('puzzle').open) return;
+  $('puzzle-news').textContent = now?.why ? now.why[0].toUpperCase() + now.why.slice(1) + '. Try other squares.' : $('news').textContent;
+  setTimeout(() => { if (riddle === mine && !mine.runs) show12(new Set([...mine.cells, ...mine.added]), true); }, 900);
+};
+
+// ---------- the end of a trip ----------
+
+const worth = () => trip && trip.over && (trip.finds.length || trip.camps.length || trip.friend >= 0 && !trip.fell);
+
+function ended() {
+  const t = trip;
+  $('end-title').textContent = !t.fell ? 'You are home' : t.hearts > 0 ? 'Your time is over' : 'You fell';
+  $('end-words').textContent = (t.fell ? 'What this trip found is lost' + (t.finds.length ? ', but your raven brought one animal home. ' : '. All that you had before is safe. ') : '') + 'You beat ' + plural(t.beaten, 'enemy', 'enemies') + '.';
+  $('end-finds').replaceChildren(...t.finds.map((f) => el('li', {}, portrait(seen.species[f.species].name, CYAN), el('span', { textContent: seen.species[f.species].name + ' from ' + landName(f.land) }))),
+    ...t.camps.map((c) => el('li', {}, portrait('camp', '#7CAC58'), el('span', { textContent: landName(c.land) + (c.own ? ': its camp moves' : '') }))));
+  const pays = worth();
+  $('end-cost').textContent = !pays ? 'There is nothing to hand in, so it costs nothing.'
+    : t.new ? 'The chain plays your trip again and makes ' + plural(t.new, 'NFT', 'NFTs') + '. Each costs ' + nice(seen.mintFee) + ' DUKT: half is burned, and half goes to Pip’s purse. The network’s fee comes on top. If somebody was quicker, you get and pay for what is left.'
+      : 'Handing it in writes the trip into the story of what you own. It costs the network’s fee.';
+  $('end-acts').classList.toggle('one', !pays);
+  $('end-acts').querySelector('.go').hidden = !pays;
+  $('end-acts').querySelector('.cancel').textContent = pays ? 'Later' : 'Done';
+  $('end').querySelector('.wrong').hidden = true;
+  $('end').showModal();
+  $('end-title').focus();
+  show();
+}
+sends($('end').querySelector('form'), () => [{ do: 'trip' }, (result, fee) => {
+  const got = [result.lands && plural(result.lands, 'land', 'lands'), result.animals && plural(result.animals, 'animal', 'animals')].filter(Boolean).join(' and ');
+  tell(got ? 'Yours now: ' + got : 'It is written down', (result.moved ? 'Your camp has moved. ' : '') + (result.late ? 'Somebody was quicker with ' + plural(result.late, 'thing', 'things') + '. ' : '') + landed(result, fee));
+}]);
+
+$('begin').onsubmit = async (e) => {
+  e.preventDefault();
+  const wrong = $('begin').querySelector('.wrong');
+  wrong.hidden = true;
+  try {
+    trip = await ask('realm/begin', { address: page.me.address, start: Number($('start').value), friend: Number($('along').value) });
+    later = 0; $('when').value = '0';
+    paused = false; from = null;
+    view = { x: trip.x, y: trip.y, zoom: 32 };
+    seen.friendHearts = trip.hearts;
+    say('You leave the temple. Look for cyan squares.');
+    show();
+    map.focus({ preventScroll: true });
+    $('stage').scrollIntoView({ block: 'start' });
+  } catch (error) { wrong.textContent = whyNot(error); wrong.hidden = false; }
+};
+
+// ---------- the page ----------
+
+const spots = () => [...seen.gates.map((g, i) => ({ x: g.x, y: g.y, land: Math.floor(g.y / LAND) * LANDS + Math.floor(g.x / LAND), words: 'Temple of ' + seen.temples[i] })),
+  ...seen.lands.filter((l) => l.mine && !l.asleep).map((l) => ({ x: l.x, y: l.y, land: l.number, words: 'My camp on ' + landName(l.number) }))];
+
+function options(select, all) {
+  const was = select.value, key = JSON.stringify(all);
+  if (select.dataset.key === key) return;
+  select.dataset.key = key;
+  select.replaceChildren(...all.map(([value, words]) => el('option', { value, textContent: words })));
+  if (all.some(([v]) => String(v) === was)) select.value = was;
+}
+
+function give(what, intent) {
+  given = intent;
+  const form = $('give').querySelector('form');
+  form.reset();
+  form.querySelector('.wrong').hidden = true;
+  $('give-title').textContent = 'Give ' + what + ' away';
+  $('give').showModal();
+}
+sends($('give').querySelector('form'), (f) => [{ ...given, to: f.to }, 'Given']);
+
+function nft(picture, back, title, lines, ...acts) {
+  return el('li', { className: 'block nft' }, portrait(picture, back), el('div', {}, el('h3', { textContent: title }), ...lines.map((words) => el('p', { className: 'quiet', textContent: words }))), el('div', { className: 'acts' }, ...acts));
+}
+const button = (words, onclick) => el('button', { type: 'button', textContent: words, onclick });
+const nothing = (words) => [el('li', { className: 'block quiet', textContent: words })];
+const days = (s) => (s > 172800 ? plural(Math.round(s / 86400), 'day', 'days') : s > 7200 ? plural(Math.round(s / 3600), 'hour', 'hours') : plural(Math.max(1, Math.round(s / 60)), 'minute', 'minutes'));
+
+function show() {
+  const me = page.me;
+  block(seen.height);
+  $('age').textContent = seen.ages[seen.age] + (seen.nextAge ? '. Zeus lets the sea rise, as in the days of Deucalion. The next age, ' + seen.ages[seen.age + 1] + ', begins in ' + days(seen.nextAge) + '.' : '. The sea stands at its highest.');
+  $('closed').hidden = Boolean(me);
+  $('begin').hidden = !me || walking();
+  $('own').hidden = !me;
+  $('lands-each').textContent = seen.landsEach;
+  $('ages').textContent = seen.ages.join(', ').toLowerCase();
+  options($('when'), [[0, 'Now'], ...seen.ages.map((a, i) => [i * 14, a]).slice(seen.age + 1)]);
+  if (me) {
+    options($('start'), spots().map((s) => [s.land, s.words]));
+    options($('along'), [[0, 'Nobody'], ...seen.animals.map((a) => [a.id + 1, seen.species[a.species].name + ': ' + seen.species[a.species].gift.toLowerCase()])]);
+    $('cost').textContent = 'Walking is free. Only making, changing or giving away an NFT costs a fee: ' + nice(seen.mintFee) + ' DUKT for each new one, and the network’s fee. You can still free ' + plural(seen.room, 'land', 'lands') + ' in this world.';
+    const waits = worth() && !document.querySelector('dialog[open]') ? [el('li', { className: 'block nft' }, el('div', {}, el('h3', { textContent: 'Your last trip waits' }), el('p', { className: 'quiet', textContent: 'Hand it in before you begin another one, or it is gone.' })), el('div', { className: 'acts' }, button('Look at it', ended)))] : [];
+    replace2($('lands'), 'lands' + JSON.stringify([seen.lands, waits.length]), () => {
+      const mine = seen.lands.filter((l) => l.mine);
+      return [...waits, ...(mine.length ? mine.map((l) => nft(l.asleep ? 'asleep' : 'camp', l.asleep ? '#2D689E' : '#7CAC58', landName(l.number),
+        [l.asleep ? 'Its camp sleeps under water. Build a new one higher up.' : 'Freed in block ' + count(l.height), plural(l.trips, 'trip', 'trips') + ' began here'],
+        button('Show it', () => { view = { x: l.x, y: l.y, zoom: 512 }; status(); again(); $('stage').scrollIntoView(); }),
+        button('Give it away', () => give(landName(l.number), { do: 'give_land', land: l.number })))) : nothing('No land yet. Beat the guards of one and build a camp.'))];
+    });
+    replace2($('animals'), 'animals' + JSON.stringify(seen.animals), () => (seen.animals.length ? seen.animals.map((a) => nft(seen.species[a.species].name, CYAN, seen.species[a.species].name + ' from ' + landName(a.land),
+      [seen.species[a.species].gift, plural(a.trips, 'trip', 'trips') + ' together, ' + plural(a.beaten, 'enemy', 'enemies') + ' beaten, ' + plural(a.farthest, 'land', 'lands') + ' from the start at most'],
+      button('Give it away', () => give('the ' + seen.species[a.species].name.toLowerCase(), { do: 'give_animal', animal: a.id })))) : nothing('No animal yet. Each lives in a cyan shape that stands still.')));
+  }
+  if (!$('guide').children.length) {
+    $('guide').append(...seen.species.map((s) => el('li', {}, portrait(s.name, CYAN), el('span', { textContent: s.name + '. ' + s.gift + '. ' + s.myth + '.' }))));
+  }
+  status();
+  again();
+}
+/** A list is made anew only when what it shows has changed, so nobody loses a button under the finger. */
+function replace2(list, key, make) {
+  if (list.dataset.key === key) return;
+  list.dataset.key = key;
+  list.replaceChildren(...make());
+}
+$('when').onchange = () => { later = Number($('when').value); if (later) { view = { x: SIDE / 2, y: SIDE / 2, zoom: 16384 }; $('stage').scrollIntoView(); } show(); };
+
+async function look() {
+  const who = page.me?.address;
+  const got = await ask('realm' + (who ? '?address=' + who : ''));
+  if (who !== page.me?.address) return;
+  if (page.me && got.chainId !== page.me.chainId) { page.me = null; trip = null; return look(); } // another chain began: connect again
+  if (seen && seen.won !== got.won) homes.clear();
+  const first = !trip && got.trip;
+  got.friendHearts = seen?.friendHearts || Math.max(5, got.trip?.hearts || 0) + (got.trip?.friend === 0 && got.trip.hearts < 6 ? 1 : 0);
+  seen = got;
+  if (!got.trip) trip = null;
+  else if (first) { trip = got.trip; if (walking()) { view = { x: trip.x, y: trip.y, zoom: 32 }; paused = true; say('Your trip waited for you.'); } }
+  show();
+}
+
+await begin(look);

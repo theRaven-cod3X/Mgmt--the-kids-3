@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deucalion’s world on the practice chain</title>
+<link rel="icon" type="image/png" href="coin.png">
+<link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="realm.css">
+<script type="module" src="realm.js"></script>
+</head>
+<body>
+<header class="top"><span class="brand"><img src="wolf.svg" alt="" width="36" height="36">Pip’s DAO</span>
+  <span class="beat" id="beat"><i></i><span id="block">Looking for the chain</span></span></header>
+<nav class="rooms" aria-label="Pages"><a href="/">Wallet</a><a href="game.html">Game</a><a href="realm.html" aria-current="page">World</a></nav>
+<main>
+  <h1>Deucalion’s world</h1>
+  <p class="lead" id="age"></p>
+  <p class="wrong stamp" id="trouble" role="alert" hidden></p>
+
+  <section id="stage" aria-label="The world">
+    <div class="view"><canvas id="map" tabindex="0" role="application" aria-describedby="keys"></canvas>
+      <div class="hud" id="hud" hidden><span id="hearts" role="img"></span><span id="bag"></span><span id="left"></span></div>
+      <p class="paused" id="paused" hidden></p>
+      <div class="zoom"><button type="button" id="closer" aria-label="Closer">+</button><button type="button" id="further" aria-label="Further away">−</button></div>
+    </div>
+    <p class="under" id="under"></p>
+    <p class="news" id="news" role="status"></p>
+    <div class="play" id="play" hidden>
+      <div class="pad" role="group" aria-label="Walk"></div>
+      <div class="acts" id="acts">
+        <button type="button" id="strike"><b>Strike</b><small>Space</small></button>
+        <button type="button" id="gather"><b>Gather</b><small>Hold G</small></button>
+        <button type="button" id="friend"><b>Meet the animal</b><small>E</small></button>
+        <button type="button" id="camp"><b>Build a camp</b><small>C</small></button>
+        <button type="button" id="home"><b>Go home</b><small>H</small></button>
+        <button type="button" id="pause"><b>Pause</b><small>P</small></button>
+      </div>
+    </div>
+    <label class="ahead" id="ahead">See this world in a later age<select id="when"></select></label>
+    <p class="quiet small" id="keys">Arrow keys or W A S D walk, and move the map when it is far away. Plus and minus change the distance. You can also hold the map in the direction you want to go.</p>
+  </section>
+
+  <div id="closed" class="start">
+    <p class="quiet">Look around as you like. To walk, connect your wallet. Walking costs nothing.</p>
+    <button class="go" id="connect">Connect Keplr</button>
+    <p class="quiet" id="missing" hidden>This browser has no Keplr yet. <a href="https://www.keplr.app/get" target="_blank" rel="noopener noreferrer">Get it from keplr.app</a>, make a wallet there, then reload this page.</p>
+  </div>
+
+  <form id="begin" class="block" hidden>
+    <h2>Begin a trip</h2>
+    <label>Where<select name="start" id="start"></select></label>
+    <label>Who comes along<select name="friend" id="along"></select></label>
+    <p class="wrong" role="alert" hidden></p>
+    <div class="acts"><button class="go">Walk</button></div>
+    <p class="quiet small" id="cost"></p>
+  </form>
+
+  <section id="own" hidden>
+    <h2>What is yours</h2>
+    <ul class="list worlds" id="lands"></ul>
+    <ul class="list worlds" id="animals"></ul>
+  </section>
+
+  <section id="how">
+    <h2>How the world works</h2>
+    <ul class="list how">
+      <li class="block"><details><summary>A trip</summary>
+        <p>You walk in from a temple or from your own camp. Explore, win animals over, beat the guards and build a camp. Then go home: from where you began, from any temple or from a camp you built.</p>
+        <p>If your hearts run out, or a quarter of an hour of walking is over, you lose what this one trip found, and nothing else.</p>
+        <p>The chain then plays your trip again, move by move. If everything is right, each new land and animal becomes an NFT in your wallet.</p></details></li>
+      <li class="block"><details><summary>The cyan squares</summary>
+        <p>Each is a habitat, a shape that Conway’s Game of Life left behind. In a shape that stands still lives an animal, in one that blinks stands a guard, and from one that travels comes a harpy.</p>
+        <p>The rarer the shape, the rarer the animal. Nobody sets how many there are.</p></details></li>
+      <li class="block"><details><summary>The animals, their gifts and their myths</summary>
+        <p>An animal’s shape has lost a few squares. Put them back so that it settles again, and the animal comes with you. On a later trip it helps you.</p>
+        <ul class="guide" id="guide"></ul></details></li>
+      <li class="block"><details><summary>Fighting</summary>
+        <p>A strike reaches every square around you. An enemy raises its arm before it hits: strike first or step away. A guard takes two strikes and a harpy one.</p>
+        <p>Satyrs guard the lands around the temples. Further away live centaurs, who call each other, then minotaurs, who are quick, and last the cyclopes, who take one more strike.</p></details></li>
+      <li class="block"><details><summary>Your own land</summary>
+        <p>A land is 256 × 256 squares. Beat all its guards and build a camp from 8 wood and 4 stone. On rock and snow a camp takes three times as much. Wood is in the forest, and stone on rock and sand or, slower, under grass.</p>
+        <p>A wallet has at most <span id="lands-each">4</span> lands in a world, and land that is mostly water belongs to nobody. A temple’s land belongs to everyone.</p></details></li>
+      <li class="block"><details><summary>The rising sea</summary>
+        <p>In the old story Zeus drowned the world. Deucalion and Pyrrha landed on the last peak, threw stones behind them, and the stones became people. This world is flooding too. It goes through six ages, about three months each: <span id="ages"></span>. The mountains stay dry the longest and are the hardest place to settle.</p>
+        <p>When the sea reaches your camp, it sleeps under water. The land stays yours. Walk in from a temple and build a new camp higher up on it, and it wakes.</p></details></li>
+    </ul>
+  </section>
+  <p class="stamp">These are test coins and test NFTs. They are worth nothing, and nobody can buy or sell them.</p>
+</main>
+<footer><p>Your crypto wallet, your funds, your fun.</p><p>For adults. The practice chain can be started again at any time, and its coins, lands and animals are then gone.</p></footer>
+
+<dialog id="puzzle" aria-labelledby="puzzle-title"><div class="sheet">
+  <h2 id="puzzle-title"></h2>
+  <p id="puzzle-words"></p>
+  <div class="helped"><div class="grid" id="puzzle-board" role="group" aria-label="The animal’s squares"></div><figure><canvas id="target" width="96" height="96" role="img" aria-label="The shape it should settle into"></canvas><figcaption class="quiet">It should settle into this, turned any way</figcaption></figure></div>
+  <p class="quiet" id="puzzle-news" role="status"></p>
+  <div class="acts"><button type="button" class="cancel" data-close>Not now</button><button type="button" class="go" id="puzzle-try">Try it</button></div>
+</div></dialog>
+
+<dialog id="end" aria-labelledby="end-title"><form method="dialog">
+  <h2 id="end-title" tabindex="-1"></h2>
+  <p id="end-words"></p>
+  <ul class="guide" id="end-finds"></ul>
+  <p class="quiet" id="end-cost"></p>
+  <p class="wrong" role="alert" hidden></p>
+  <div class="acts" id="end-acts"><button type="button" class="cancel" data-close>Later</button><button class="go">Open Keplr</button></div>
+</form></dialog>
+
+<dialog id="give" aria-labelledby="give-title"><form method="dialog">
+  <h2 id="give-title"></h2>
+  <p class="quiet">It then belongs to them, and only they can give it back.</p>
+  <label>To<small>An address that starts with dukat1 or cosmos1</small><input name="to" required autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+  <p class="wrong" role="alert" hidden></p>
+  <div class="acts"><button type="button" class="cancel" data-close>Cancel</button><button class="go">Open Keplr</button></div>
+</form></dialog>
+
+<dialog id="told" aria-labelledby="told-title"><div class="sheet">
+  <div class="told" id="told-box"><img src="coin.png" alt=""><h2 id="told-title" tabindex="-1"></h2><p class="quiet" id="told-words"></p></div>
+  <div class="acts one"><button id="told-close" class="go">Done</button></div>
+</div></dialog>
+</body>
+</html>
