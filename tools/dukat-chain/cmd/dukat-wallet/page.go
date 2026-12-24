@@ -95,7 +95,8 @@ func servePage(ctx context.Context, node, dir, game string) error {
 }
 
 func serveOn(l net.Listener, h http.Handler) *http.Server {
-	s := &http.Server{Handler: h, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 30 * time.Second}
+	s := &http.Server{Handler: h, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 30 * time.Second,
+		IdleTimeout: 2 * time.Minute} // without it a connection closes after ReadTimeout, perhaps just as a request comes
 	go func() { _ = s.Serve(l) }()
 	return s
 }
