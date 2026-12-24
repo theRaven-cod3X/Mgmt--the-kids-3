@@ -275,7 +275,7 @@ func TestNodes(t *testing.T) {
 func TestPageAnswersOnlyThisComputer(t *testing.T) {
 	files, err := fs.Sub(pageFiles, "page")
 	require.NoError(t, err)
-	page := pageHandler("http://127.0.0.1:1", files, fstest.MapFS{"index.html": {Data: []byte("a game")}}) // no node there
+	page := pageHandler("http://127.0.0.1:1", "", files, fstest.MapFS{"index.html": {Data: []byte("a game")}}) // no node there
 	get := func(host, path string, headers ...string) *httptest.ResponseRecorder {
 		r := httptest.NewRequest("GET", path, nil)
 		r.Host = host

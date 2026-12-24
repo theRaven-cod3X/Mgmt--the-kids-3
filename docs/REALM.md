@@ -95,6 +95,10 @@ An animal is won by a puzzle. Its shape has lost one or two squares, and with th
 - A camp takes 8 wood and 4 stone, on rock and snow three times as much. All guards of the land have to be beaten first.
 - You go home from where you began, from any temple or from a camp you built. If you fall or the time is over, you lose what this trip found and nothing else.
 
+**Before a wallet.** Somebody without Keplr can try a walk too. `dukat-wallet` gives them an address without a key, so nobody can hand that trip in and the chain never hears of it.
+
+**The compass.** Before a trip the player chooses where it points: a monster, the golden hind, an own camp or the nearest safe place. The page picks the nearest start and says how far it is. On the way an arrow and a sentence show the direction, and once the player was there it points home. The ∞ in the middle of the pad, or R, keeps the player walking the same way until somebody notices them, a blow hits or the way is blocked.
+
 A wallet frees at most four lands in a world and never owns more than four. It brings up to three animals home from one trip.
 
 ## The map room
@@ -215,6 +219,8 @@ A trip says which defence it met, and the chain plays it against that. The conqu
 ## What the chain does
 
 `dukat-wallet`, next to the node, is the live game. It moves the enemies and writes a log of what the player did, usually 150 to 200 bytes. When the player hands it in with Keplr, every validator plays the log again and comes to the same end, or refuses it. Whoever is first gets a land or an animal.
+
+`dukat-wallet` also writes each wallet's newest trip and voyage into its own folder (`trips/`, `voyages/`), at most two seconds behind. When it stops and starts again, it plays that log and the player goes on from there. The files hold no secret. A walk without a wallet is not written down.
 
 | Message | What it does |
 | --- | --- |

@@ -134,11 +134,11 @@ setInterval(async () => {
     status();
     again();
     if (now.over) ended();
-  } catch (e) { say(whyNot(e)); paused = true; status(); } finally { busy = false; }
+  } catch (e) { say(whyNot(e) + (e.away ? ' Your voyage is kept. Then press “Go on”.' : '')); paused = true; status(); } finally { busy = false; }
 }, TICK);
 
 arrows($('stage').querySelector('.pad'), (to) => { push = to; }, (to) => { tap = to; });
-$('pause').onclick = () => { paused = !paused; status(); };
+$('pause').onclick = () => { paused = !paused; if (!paused) say(''); status(); };
 $('turn').onclick = () => { trip = null; seen.voyage = null; left = true; show(); $('ship').focus(); };
 let left = false; // the player gave this voyage up
 

@@ -42,12 +42,13 @@
         <button type="button" id="pause"><b>Pause</b><small>P</small></button>
       </div>
     </div>
-    <p class="quiet small" id="keys">Arrow keys or W A S D walk, and move the map when it is far away. Plus and minus change the distance. You can also hold the map in the direction you want to go.</p>
+    <p class="quiet small" id="keys">Arrow keys or W A S D walk, and move the map when it is far away. Plus and minus change the distance. R, or the middle of the pad, keeps you walking. You can also hold the map in the direction you want to go.</p>
   </section>
 
   <div id="closed" class="start">
     <p class="quiet">Look around as you like. To walk, connect your wallet. Walking costs nothing.</p>
     <button class="go" id="connect">Connect Keplr</button>
+    <button type="button" id="try">Try a walk without a wallet</button>
     <p class="quiet" id="missing" hidden>This browser has no Keplr yet. <a href="https://www.keplr.app/get" target="_blank" rel="noopener noreferrer">Get it from keplr.app</a>, make a wallet there, then reload this page.</p>
   </div>
 
@@ -66,12 +67,19 @@
     </ol>
     <label>Where<select name="start" id="start"></select></label>
     <label>Who comes along<select name="friend" id="along"></select></label>
+    <label>The compass points to<select id="aim"></select></label>
+    <p class="quiet" id="aim-words" role="status" hidden></p>
     <label id="attacks" hidden>What for<select name="attack" id="attack"></select></label>
     <p class="quiet" id="attack-words" hidden></p>
     <p class="wrong" role="alert" hidden></p>
     <div class="acts"><button class="go">Walk</button></div>
     <p class="quiet small" id="cost"></p>
   </form>
+
+  <p class="block step" id="step" hidden><b>Next for you: </b><span id="step-words"></span></p>
+  <div class="jumps" id="jumps" role="group" aria-label="Go to a part of this page" hidden>
+    <button type="button" value="begin">Trip</button><button type="button" value="room">Map room</button><button type="button" value="gods-title">Patron</button><button type="button" value="labours-title">Labours</button><button type="button" value="animals-title">Animals</button><button type="button" value="today">Today</button><button type="button" value="how">Help</button>
+  </div>
 
   <section id="own" hidden>
     <ul class="list" id="waits"></ul>
@@ -98,10 +106,10 @@
       <p class="wrong" role="alert" hidden></p>
       <div class="acts one"><button class="go">Open Keplr</button></div>
     </form>
-    <h2>Twelve labours</h2>
+    <h2 id="labours-title">Twelve labours</h2>
     <p class="quiet" id="labours-count"></p>
     <ul class="block" id="labours"></ul>
-    <h2>Your animals</h2>
+    <h2 id="animals-title">Your animals</h2>
     <ul class="list" id="animals"></ul>
   </section>
 
@@ -134,6 +142,8 @@
         <p>One endless ocean lies between the planets. To walk on a planet that somebody else opened, sail there once from the <a href="sail.html">harbour</a>. A ship takes <span id="ship-cost"></span> from the store of one planet.</p></details></li>
       <li class="block"><details><summary>A trip</summary>
         <p>You walk in from a temple or from your own camp. Explore, win animals over, beat the guards and build a camp. Then go home: from where you began, from any temple or from a camp you built.</p>
+        <p>Choose where the compass points before you set out. A golden arrow then shows the way, and once you were there it points home. The ∞ in the middle of the pad keeps you walking the same way until somebody notices you.</p>
+        <p>You can try a walk without a wallet too. It counts for nothing, and the chain never hears of it.</p>
         <p>If your hearts run out, or a quarter of an hour of walking is over, you lose what this one trip found, and nothing else.</p>
         <p>The chain then plays your trip again, move by move. If everything is right, each new land and animal becomes an NFT in your wallet.</p></details></li>
       <li class="block"><details><summary>The cyan squares</summary>

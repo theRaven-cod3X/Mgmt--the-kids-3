@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"time"
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
@@ -22,6 +23,7 @@ type crossing struct {
 	from, to uint32
 	name     string // the ship's
 	log      realm.Steered
+	saved    time.Time
 }
 
 type shipView struct {
@@ -116,11 +118,12 @@ func (all *walks) harbour(ctx context.Context, c *chain, who sdk.AccAddress) (an
 		}
 		all.mutex.Lock()
 		defer all.mutex.Unlock()
-		if v := all.sails[who.String()]; v != nil {
+		if v := all.crossing(who.String()); v != nil {
 			if v.chain == c.ChainID && slices.ContainsFunc(mine, func(s realm.ShipNFT) bool { return s.Id == v.Ship && s.Voyages+1 == v.Number }) {
 				out["voyage"] = v.view()
 			} else { // the chain has it, or the ship is somebody else's now
 				delete(all.sails, who.String())
+				all.forget("voyages", who.String())
 			}
 		}
 	}
@@ -177,6 +180,7 @@ func (all *walks) sail(r *http.Request, c *chain) (any, error) {
 	all.mutex.Lock()
 	defer all.mutex.Unlock()
 	all.sails[who.String()] = v
+	all.saveSail(v)
 	return v.view(), nil
 }
 
@@ -192,7 +196,7 @@ func (all *walks) steer(r *http.Request) (any, error) {
 	}
 	all.mutex.Lock()
 	defer all.mutex.Unlock()
-	v := all.sails[ask.Address]
+	v := all.crossing(ask.Address)
 	if v == nil {
 		return nil, errors.New("no voyage is under way")
 	}
@@ -207,6 +211,7 @@ func (all *walks) steer(r *http.Request) (any, error) {
 		v.log.Add(ask.Way)
 		said = append(said, v.Said...)
 	}
+	all.saveSail(v)
 	out := v.view()
 	out.Said = said
 	return out, nil
@@ -216,7 +221,7 @@ func (all *walks) steer(r *http.Request) (any, error) {
 func (all *walks) voyage(address, chain string) (*realm.MsgSail, error) {
 	all.mutex.Lock()
 	defer all.mutex.Unlock()
-	v := all.sails[address]
+	v := all.crossing(address)
 	switch {
 	case v == nil:
 		return nil, errors.New("no voyage is under way")

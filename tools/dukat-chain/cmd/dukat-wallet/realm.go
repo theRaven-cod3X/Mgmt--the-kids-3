@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"crypto/rand"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -27,8 +28,10 @@ type walk struct {
 	chain   string
 	start   uint32
 	friend  uint32          // the animal's ID + 1, or 0
+	mine    map[int]bool    // the player's own lands when the trip began
 	owned   map[int]bool    // lands that have an owner: nobody can free them again
 	animals map[uint32]bool // animals that somebody won over before
+	saved   time.Time       // when it was last written down (kept.go)
 }
 
 type walks struct {
@@ -36,6 +39,8 @@ type walks struct {
 	all     map[string]*walk // by address
 	sails   map[string]*crossing
 	planets map[uint32]planet // those the page has asked about, by number
+	guests  map[string]bool   // addresses without a key: their trips are not written down
+	dir     string            // where trips are written down, or nothing
 }
 
 // planet is what the map needs of one.
@@ -398,11 +403,12 @@ func (all *walks) look(ctx context.Context, c *chain, number uint32, who sdk.Acc
 	}
 	v.Reached = player.Reached(number)
 	v.Holds = max(0, player.HoldsUntil-status.SyncInfo.LatestBlockTime.Unix())
-	if t := all.all[me]; t != nil {
+	if t := all.trip(me); t != nil {
 		if t.chain == c.ChainID && t.planet != number {
 			v.Away = &t.planet
 		} else if t.chain != c.ChainID || t.Number != player.Trips+1 { // the chain has it, or it was another chain's
 			delete(all.all, me)
+			all.forget("trips", me)
 		} else {
 			v.Trip = t.view()
 		}
@@ -533,6 +539,17 @@ func (all *walks) land(r *http.Request) (any, error) {
 
 // ---------- A trip ----------
 
+// guest is an address without a key, for somebody who tries a walk before they have a wallet. Nobody can sign for it, so
+// nothing of that walk ever reaches the chain.
+func (all *walks) guest() string {
+	who := make(sdk.AccAddress, 20)
+	_, _ = rand.Read(who) // it never fails
+	all.mutex.Lock()
+	defer all.mutex.Unlock()
+	all.guests[who.String()] = true
+	return who.String()
+}
+
 func (all *walks) begin(r *http.Request, c *chain) (any, error) {
 	var ask struct {
 		Planet  uint32 `json:"planet"`
@@ -561,8 +578,8 @@ func (all *walks) begin(r *http.Request, c *chain) (any, error) {
 	}
 	t := &walk{planet: ask.Planet, chain: c.ChainID, start: ask.Start, friend: ask.Friend, owned: map[int]bool{}, animals: map[uint32]bool{}}
 	s := realm.Start{World: worldOf(now), Player: who.String(), Number: p.Player.Trips + 1, Friend: -1, Room: p.Player.Room(), Patron: int(p.Player.Patron)}
-	mine := map[int]bool{}
-	s.Owns = func(land int) bool { return mine[land] }
+	t.mine = map[int]bool{}
+	s.Owns = func(land int) bool { return t.mine[land] }
 	found := false
 	for _, g := range realm.Gates(s.Seed) {
 		if g.Land() == int(ask.Start) {
@@ -574,7 +591,7 @@ func (all *walks) begin(r *http.Request, c *chain) (any, error) {
 			t.owned[int(l.Number)] = true
 			continue
 		}
-		mine[int(l.Number)] = true
+		t.mine[int(l.Number)] = true
 		if l.Number == ask.Start {
 			found = true
 			s.From(l)
@@ -618,12 +635,13 @@ func (all *walks) begin(r *http.Request, c *chain) (any, error) {
 	all.mutex.Lock()
 	defer all.mutex.Unlock()
 	all.all[s.Player] = t
+	all.save(t)
 	return t.view(), nil
 }
 
 // of finds the trip a request is about. The caller holds the lock.
 func (all *walks) of(address string) (*walk, error) {
-	if t := all.all[address]; t != nil {
+	if t := all.trip(address); t != nil {
 		return t, nil
 	}
 	return nil, errors.New("no trip is under way")
@@ -658,6 +676,7 @@ func (all *walks) do(r *http.Request) (any, error) {
 		}
 		said = append(said, t.Said...)
 	}
+	all.save(t)
 	v := t.view()
 	v.Said, v.Why = said, why
 	return v, nil
@@ -807,10 +826,10 @@ func (t *walk) gained() bool { return len(t.Finds)+len(t.Camps) > 0 || t.Conquer
 func (all *walks) idle(address, chain string, planet uint32) error {
 	all.mutex.Lock()
 	defer all.mutex.Unlock()
-	if t := all.all[address]; t != nil && t.chain == chain && t.planet == planet && (!t.Over || t.gained()) {
+	if t := all.trip(address); t != nil && t.chain == chain && t.planet == planet && (!t.Over || t.gained()) {
 		return errors.New("you have a trip on this planet. Go home and hand it in first")
 	}
-	if v := all.sails[address]; v != nil && v.chain == chain && v.from == planet && (v.Arrived || !v.Over) {
+	if v := all.crossing(address); v != nil && v.chain == chain && v.from == planet && (v.Arrived || !v.Over) {
 		return errors.New("your ship is under way. Finish that voyage first")
 	}
 	return nil
