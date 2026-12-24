@@ -406,6 +406,10 @@ func begin(from := -1) -> void:
 	if _worth():
 		ended()
 		return
+	if not view.seen.get("reached", true):
+		open("Across the ocean", "You can look at this planet, but to walk on it you have to sail here first. A ship and the way are in the harbour.", [], [
+			["Go to the harbour", func() -> void: doors.harbour(view.planet)], ["Another planet", choose], ["Look at the map", close]])
+		return
 	var start := OptionButton.new()
 	for s in _spots():
 		start.add_item(s.words, s.land)

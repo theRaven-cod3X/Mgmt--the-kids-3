@@ -127,7 +127,7 @@ In Godot, `JavaScriptBridge.get_interface` reaches a small script file next to t
 
 ## The frame made with Godot
 
-[`apps/dukat/godot/world`](../apps/dukat/godot/world) is a client for these doors, made with Godot 4.8 in GDScript. It has all planets, the map from the whole planet down to 32 squares, a full trip with its fights, puzzles and camp, and can attack a rival's camp, and hands the trip in through Keplr. Harvests, buildings, drilling hoplites and gifts are in `realm.html`, one button away.
+[`apps/dukat/godot/world`](../apps/dukat/godot/world) is a client for these doors, made with Godot 4.8 in GDScript. It has all planets, the map from the whole planet down to 32 squares, a full trip with its fights, puzzles and camp, and can attack a rival's camp, and hands the trip in through Keplr. Harvests, buildings, drilling hoplites and gifts are in `realm.html`, one button away. For a planet that the player has not reached, it opens the harbour, `sail.html`.
 
 ```sh
 GODOT=path/to/godot apps/dukat/godot/world/export.sh build    # needs Godot 4.8 and its web export templates

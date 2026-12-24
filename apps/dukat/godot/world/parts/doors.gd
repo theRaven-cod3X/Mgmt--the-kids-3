@@ -115,6 +115,14 @@ func rooms(planet: int) -> void:
 		OS.shell_open(base + "/realm.html#planet=%d" % planet)
 
 
+## Where ships sail to a planet that this player has not reached yet.
+func harbour(planet_: int) -> void:
+	if _page:
+		_page.harbour(planet_)
+	else:
+		OS.shell_open(base + "/sail.html#to=%d" % planet_)
+
+
 ## The planet that the page's address names. 0 is the first.
 func planet() -> int:
 	return int(_page.planet()) if _page else 0
