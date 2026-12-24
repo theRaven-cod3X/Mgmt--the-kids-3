@@ -18,7 +18,7 @@
 			running: Boolean(app.node?.running),
 			answers: Boolean(app.node?.answers),
 			signs: play.facts.signs,
-			late: Boolean(app.node?.answers && app.node.blockTime && app.now - Date.parse(app.node.blockTime) / 1000 > 60),
+			late: app.late,
 			jailed: Boolean(app.here?.jailed),
 			noBackup: play.backups?.length === 0 && !app.node?.shared,
 			lowDisk: Boolean(app.node?.chain) && (app.node?.freeGb ?? 99) < 5,

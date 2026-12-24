@@ -9,6 +9,7 @@ mod life;
 mod node;
 mod page;
 mod parts;
+mod program;
 mod wallet;
 
 use std::{
@@ -17,14 +18,16 @@ use std::{
     path::{Path, PathBuf},
 };
 
+use serde::Serialize;
 use serde_json::Value;
 use tauri::{
     ipc::{InvokeBody, Request, Response},
-    Manager, State,
+    AppHandle, Manager, State,
 };
 
 use node::{Backup, Block, Made, Node, Status, Task};
 use page::Page;
+use program::{Alarm, Program};
 use wallet::{Ask, Wallet};
 
 /// Asks `dukat-wallet`. `Ask` lists everything it can be asked.
@@ -87,6 +90,42 @@ async fn world_open(page: State<'_, Page>, room: page::Room, planet: u32) -> Res
 #[tauri::command]
 fn world_drawn(page: State<'_, Page>) -> bool {
     page.is_drawn()
+}
+
+#[derive(Serialize)]
+struct Version {
+    is: String,
+    /// Another one was installed while this window was open.
+    replaced: bool,
+}
+
+#[tauri::command]
+fn version(app: AppHandle, program: State<'_, Program>) -> Version {
+    Version {
+        is: app.package_info().version.to_string(),
+        replaced: program.is_replaced(),
+    }
+}
+
+/// Opens the version that is installed now and closes this one.
+#[tauri::command]
+fn version_open(
+    app: AppHandle,
+    program: State<'_, Program>,
+    node: State<'_, Node>,
+) -> Result<(), String> {
+    if node.is_busy() {
+        return Err("the node is being changed. Wait until that is done".into());
+    }
+    program.open()?;
+    app.exit(0);
+    Ok(())
+}
+
+/// Says on the desktop that the validator needs somebody.
+#[tauri::command]
+async fn alarm(about: Alarm) {
+    program::tell(about).await;
 }
 
 /// The folder for downloads. The files the window can save go there and nowhere else.
@@ -178,6 +217,7 @@ pub fn run() {
             let downloads = app.path().download_dir().unwrap_or_else(|_| home.clone());
             app.manage(Wallet::new(parts.join(parts::WALLET)));
             app.manage(Page::new(parts.join(parts::WALLET), parts.join("world")));
+            app.manage(Program::here());
             app.manage(Downloads(downloads.clone()));
             app.manage(Node::new(parts.join(parts::SCRIPT), home, downloads));
             Ok(())
@@ -201,6 +241,9 @@ pub fn run() {
             addresses,
             world_open,
             world_drawn,
+            version,
+            version_open,
+            alarm,
             life_step,
             life_save,
             life_open,

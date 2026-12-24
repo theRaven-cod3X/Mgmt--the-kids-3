@@ -51,6 +51,7 @@ var small := false # little room: short words, and only what can be pressed now
 func _ready() -> void:
 	add_child(doors)
 	add_child(sounds)
+	sounds.on = not doors.silent()
 	view = View.new(doors)
 	view.planet = doors.planet()
 	get_window().content_scale_factor = maxf(1.0, DisplayServer.screen_get_scale())
@@ -592,6 +593,7 @@ func _pause() -> void:
 
 func _sound() -> void:
 	sounds.on = not sounds.on
+	doors.keep_sound(sounds.on)
 	show_all()
 
 

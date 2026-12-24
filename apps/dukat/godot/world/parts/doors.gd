@@ -128,6 +128,16 @@ func today() -> Dictionary:
 	return JSON.parse_string(_page.today()) if _page else {}
 
 
+## Whether the player wants sound is remembered by the browser.
+func silent() -> bool:
+	return _page.silent() if _page else false
+
+
+func keep_sound(on: bool) -> void:
+	if _page:
+		_page.sound(on)
+
+
 ## The player's stars, story and vases.
 func sky() -> void:
 	if _page:

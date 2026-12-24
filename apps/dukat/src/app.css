@@ -29,12 +29,13 @@ p{text-wrap:pretty}
 .brand{display:flex;align-items:center;gap:10px;padding-inline:8px;font:400 1.5rem/1 "Berkshire Swash",serif}
 .brand img{width:40px;height:40px;image-rendering:pixelated}
 .rooms{display:grid;gap:2px}
-.rooms a{display:flex;align-items:center;gap:10px;min-height:42px;padding:6px 12px 8px;color:var(--quiet);font-weight:800;text-decoration:none}
+.rooms a{display:flex;align-items:center;gap:10px;min-height:38px;padding:4px 12px 6px;color:var(--quiet);font-weight:800;text-decoration:none}
 .rooms a:hover{color:var(--word);background:color-mix(in srgb,var(--sky) 80%,var(--hue))}
 .rooms [aria-current]{color:var(--word);background:var(--raise);box-shadow:inset 5px 0 0 var(--hue)}
 .rooms b{margin-left:auto;min-width:24px;padding:0 7px;background:var(--here);color:var(--ink);font-size:.9rem;text-align:center;font-variant-numeric:tabular-nums}
 .rooms hr{border:0;height:1px;margin:8px 12px;background:var(--rule)}
 .foot{margin-top:auto;display:grid;gap:4px;padding-inline:12px;color:var(--quiet);font-size:.93rem;line-height:1.35;overflow-wrap:anywhere}
+.foot a{color:inherit;font-weight:800}
 .beat{display:flex;align-items:center;gap:8px;color:var(--word);font-weight:800;font-variant-numeric:tabular-nums}
 .beat i{flex:none;width:12px;height:12px;background:var(--rule)}.beat.on i{background:var(--go)}.beat.off i{background:var(--stop)}
 .room{overflow:hidden auto;padding:28px 34px 110px;scrollbar-gutter:stable}

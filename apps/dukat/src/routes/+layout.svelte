@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import { untrack } from 'svelte';
 	import { afterNavigate, goto } from '$app/navigation';
+	import { alarm, versionOpen } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import type { Icon } from '#lib/icons.ts';
 	import { play } from '#lib/play.svelte.ts';
@@ -12,10 +13,12 @@
 	import Away from '#lib/ui/Away.svelte';
 	import Cheer from '#lib/ui/Cheer.svelte';
 	import Creature from '#lib/ui/Creature.svelte';
+	import Form from '#lib/ui/Form.svelte';
 	import Guide from '#lib/ui/Guide.svelte';
 	import Pixels from '#lib/ui/Pixels.svelte';
 	import Season from '#lib/ui/Season.svelte';
 	import Sign from '#lib/ui/Sign.svelte';
+	import { work } from '#lib/ui/Work.svelte';
 	import coin from '$art/coin.png';
 
 	let { children } = $props();
@@ -25,7 +28,9 @@
 	// The room scrolls and not the window, so a new room has to be sent to its top here.
 	let room: HTMLElement;
 	afterNavigate(({ from, to }) => {
-		if (from?.url.pathname !== to?.url.pathname) room.scrollTop = 0;
+		const part = to?.url.hash && document.getElementById(to.url.hash.slice(1));
+		if (part) part.scrollIntoView();
+		else if (from?.url.pathname !== to?.url.pathname) room.scrollTop = 0;
 	});
 
 	/** What waits for this wallet's word. */
@@ -82,6 +87,22 @@
 		if (height) untrack(() => play.digUp().then(() => play.remember()));
 	});
 
+	// Who looks at another window hears of it on the desktop, once each time it happens. What was so from the start is no
+	// news, and neither is a node that rests for a backup or a computer that has just woken up.
+	const LASTS = 45_000;
+	let known: string | null | undefined;
+	$effect(() => {
+		const now = app.alarm;
+		if (!read || work.now || now === known) return;
+		if (!now || known === undefined) return void (known = now);
+		const t = setTimeout(() => {
+			known = now;
+			if (play.kept.alarms && !document.hasFocus()) void alarm(now);
+		}, LASTS);
+		return () => clearTimeout(t);
+	});
+	let renewing = $state(false);
+
 	const level = $derived(LEVELS[play.level]);
 	const share = $derived(play.next ? (100 * (play.xp - level.from)) / (play.next.from - level.from) : 100);
 
@@ -110,6 +131,7 @@
 <div class="app">
 	<div class="side">
 		<div class="brand"><img src={coin} alt="" />Dukát</div>
+		{#if app.version.replaced}<button class="go" onclick={() => (renewing = true)}>Open the new version</button>{/if}
 		<a class="me" href="/quests" aria-current={here('/quests') ?? here('/museum')} title="Your quests (Ctrl+0)">
 			<span class="tank"><Creature {level} size={46} beat={app.look?.height ?? 0} /></span>
 			<span><b>{level.name}</b><small>Level {play.level + 1} · {count(play.xp)} XP</small><span class="bar thin"><i style:--w="{share}%"></i></span></span>
@@ -125,6 +147,7 @@
 		<div class="foot">
 			<p class="beat {beat.look}"><i></i>{beat.says}</p>
 			{#if app.node?.chainId}<p>{app.node.chainId}</p>{/if}
+			<p>{#if app.version.is}Version {app.version.is} ·{' '}{/if}<a href="/quests#settings">Settings</a></p>
 			<p>Test coins. They are worth nothing, and nobody can buy or sell them.</p>
 		</div>
 	</div>
@@ -141,6 +164,12 @@
 	</main>
 </div>
 <Sign />
+{#if renewing}
+	<Form title="Open the new version?" go="Open it" act={versionOpen} onclose={() => (renewing = false)}>
+		<p>Another version of this app was installed while this window was open. This window closes, and the new one opens.</p>
+		<p class="quiet">Your node goes on, and your wallets stay as they are. If you are on a trip in the big world, hand it in first, because it ends with this window.</p>
+	</Form>
+{/if}
 {#if play.away && !app.signing}<Away />{/if}
 <Cheer />
 <Guide {toVote} {toAnswer} />
