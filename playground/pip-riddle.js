@@ -86,20 +86,24 @@ if (picker && language && download) {
     }
     showEdition();
   };
-  /** Shows one age's books: its own book first, then those for everyone younger. @param {string} age */
+  /** Shows one age's books: its own book first, then those for everyone younger. Young adults have no book of their own
+   * yet, so their shelf opens at the one named in data-opens. @param {string} age */
   const showAge = (age) => {
     for (const a of ages) {
       if (a.dataset.age === age) a.setAttribute('aria-current', 'true');
       else a.removeAttribute('aria-current');
     }
-    for (const a of covers) {
+    const opens = ages.find((a) => a.dataset.age === age)?.dataset.opens;
+    for (const a of opens ? [...covers.filter((a) => a.dataset.book === opens), ...covers.filter((a) => a.dataset.book !== opens)] : covers) {
       const place = a.closest('li');
-      if (place) place.hidden = from(a) > Number(age);
+      if (!place) continue;
+      place.hidden = from(a) > Number(age);
+      place.parentElement?.append(place); // the book the shelf opens at stands first
     }
     // The pages to play are for young children.
     document.body.classList.toggle('no-play', !['3', '6'].includes(age));
     nameCovers();
-    showBook(covers.find((a) => a.closest('li')?.id === 'age-' + age)?.dataset.book || 'dreams');
+    showBook(covers.find((a) => a.closest('li')?.id === 'age-' + age)?.dataset.book || opens || 'dreams');
   };
   const ageAsked = () => ages.find((a) => a.hash === location.hash)?.dataset.age;
   for (const a of ages) {

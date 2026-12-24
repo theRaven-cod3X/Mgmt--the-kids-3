@@ -78,7 +78,7 @@ export function beforeFlight(age, { signal, back, done }) {
   /** @type {HTMLElement | null} */ (box.querySelector('.quiz-question'))?.focus();
 }
 
-/** All 36 questions, one chapter of six at a time. A finished chapter stays lit until the page closes. @type {Set<number>} */
+/** All 42 questions, one chapter of seven at a time. A finished chapter stays lit until the page closes. @type {Set<number>} */
 const finished = new Set();
 /** @param {HTMLElement} box @param {(text: string) => void} say */
 export function allQuestions(box, say) {
@@ -93,7 +93,7 @@ export function allQuestions(box, say) {
       button.addEventListener('click', () => {
         askAll(box, chapterQuestions(i), { last: 'Back to the chapters', done: () => {
           finished.add(i);
-          say(finished.size === CHAPTERS.length ? 'All 36 questions! Thank you for thinking with me.' : 'Thank you! Another chapter?');
+          say(finished.size === CHAPTERS.length ? 'All 42 questions! Thank you for thinking with me.' : 'Thank you! Another chapter?');
           chapters(i);
         } });
         /** @type {HTMLElement | null} */ (box.querySelector('.quiz-question'))?.focus({ preventScroll: true });

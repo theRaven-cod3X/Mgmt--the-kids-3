@@ -77,7 +77,7 @@ pages, journeys and readiness.
 - **The shell** (`crossroads/shell.js`, copied byte for byte to `playground/shell.js`; a test checks they match) builds
   on every one of Pip's pages: the top bar (ring logo, *PIP the Bot LLM*, where you are, *Who's flying?*), the wave, and
   the bottom bar as a flight map with Pip's ship on your stop. It must **never contain "gameoflife.digital"**.
-- **The view drawer** in every bottom bar lists the three ages, each saying where it leads from here. `MATCH` sends
+- **The view drawer** in every bottom bar lists the four ages (kids, teens, young adults 18 to 24, adults 25 and over), each saying where it leads from here. `MATCH` sends
   each age to the matching page: talk corner to talk corner, shop to that age's shop, a map island to the other island,
   elsewhere that age's home.
 - **The view travels in the address only**: `#landed-<n>-<age>` after a flight, `#view-<age>` on a link, `map.html#kids`

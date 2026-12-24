@@ -90,8 +90,8 @@
   .tw\:lg\:grid-cols-2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .tw\:lg\:grid-cols-3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .tw\:lg\:grid-cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .tw\:lg\:gap-5 {
     gap: calc(var(--tw-spacing) * 5);
@@ -178,8 +178,8 @@
 @media (forced-colors: active) { .vn-hud, .vn-age, .vn-places a, .vn-hud > * { border-color: CanvasText; } }
 @media print { .vn-top, .vn-hud, .vn-intro, .vn-warp { display: none; } .has-shell { padding: 0; } }
 
-/* Who's flying? The age switch: three ages in one row, like the crossroads' three flight paths. The age you are in is
-   filled; adults wears a padlock on a kids' or teenagers' page, because a grown-up chooses it on Mars. */
+/* Who's flying? The age switch: four ages in one row, like the crossroads' four flight paths. The age you are in is
+   filled; young adults and adults wear a padlock on a kids' or teenagers' page, because a grown-up chooses them on Mars. */
 .vn-choose { display: none; }
 .vn-theme { flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 2px solid var(--vn-ink); border-radius: 14px; background: var(--vn-sand); color: var(--vn-ink); box-shadow: 0 3px 0 var(--vn-ink); font: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
 .vn-theme:focus-visible { outline: 3px solid var(--vn-sea); outline-offset: 2px; }
@@ -196,7 +196,7 @@
 .vn-lock { position: absolute; inset-inline-end: -3px; top: -5px; font-size: 13px; line-height: 1; }
 .vn-age.locked .vn-age-name { text-decoration: underline dotted; text-underline-offset: 3px; }
 @media (max-width: 860px) { .vn-ages-ask { display: none; } }
-/* On Mars the three flight cards ask who is flying, so the top bar only shows the answer. */
+/* On Mars the four flight cards ask who is flying, so the top bar only shows the answer. */
 .vn-mars-home .vn-ages { display: none; }
 .vn-mars-home .vn-choose { display: block; flex: none; min-height: 44px; padding: 6px 12px; border: 2px solid currentColor; border-radius: 14px; color: var(--vn-ink); background: var(--vn-sand); font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
 .vn-mars-home .vn-choose:focus-visible { outline: 3px solid var(--vn-sea); outline-offset: 2px; }
@@ -426,7 +426,7 @@ html { scroll-padding-block: calc(var(--vn-top) + 8px) calc(var(--vn-hud) + 8px)
 @media (prefers-reduced-motion: reduce) { .vn-warp { display: none; } .vn-age, .vn-places a { transition: none; } }
 
 /* The view drawer: the age switch at the bottom of every page. A button in the bar says whose view it is; the drawer
-   rises above the bar with the three ages, each saying where it leads from here. */
+   rises above the bar with the four ages, each saying where it leads from here. */
 .vn-view-age:focus-visible, .vn-view-close:focus-visible { outline: 3px solid var(--vn-sea); outline-offset: 2px; }
 /* The drawer itself, in Lovable's design (public/port/view-drawer.html in its studio, src/vn.css): a sheet that rises
    from the bottom over a dimmed page, 3 px ink edges, sand cards with a hard shadow, the age you are in in gold, a
@@ -454,7 +454,6 @@ html { scroll-padding-block: calc(var(--vn-top) + 8px) calc(var(--vn-hud) + 8px)
 @media (max-height: 280px) { .vn-view-head { position: static; } }
 .vn-view-list { list-style: none; margin: 0; padding: 0; }
 .vn-view-list li { min-width: 0; }
-.vn-view-list li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .vn-view-age { position: relative; height: 100%; min-height: 96px; display: grid; align-content: start; gap: 2px; padding: 12px; border: 3px solid var(--vn-ink); border-radius: 16px;
   background: var(--vn-sand); color: var(--vn-ink); text-decoration: none; box-shadow: 0 4px 0 var(--vn-ink); transition: transform 0.12s, box-shadow 0.12s; }
 .vn-view-age:active { transform: translateY(4px); box-shadow: none; }
@@ -806,6 +805,8 @@ body.rv.vn-larger .vn-brand { flex: 1 1 auto; }
   body.rv.rv .vn-top .vn-theme { width: 44px; margin-inline: -2px; } body.rv.rv .vn-top .vn-choose { padding-inline: 10px; }
 }
 @media (max-width: 400px) { body.rv.rv .vn-status { display: none; } }
+/* "Young adults" is long on a small phone, longer still in other languages: it takes two lines, and the name beside it stays whole. */
+@media (max-width: 480px) { body.rv.rv .vn-top .vn-choose { max-width: 7.6rem; padding-inline: 8px; font-size: .84rem; white-space: normal; text-align: center; } }
 @media (max-height: 480px) { .vn-hud .vn-stopbar > * { flex-direction: row; gap: 7px; min-height: 44px; } }
 /* The title and the dock already say where you are. */
 body.rv.rv .vn-crumbs { display: none; }

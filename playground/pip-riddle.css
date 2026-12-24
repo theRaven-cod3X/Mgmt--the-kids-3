@@ -1,9 +1,9 @@
 /* Pip's little books (pip-books.html): an age, its books, one picker, pages to play, then the plain lists of links. */
 .little-front .says { margin: 10px 0 4px; text-align: center; }
 .book-art { position: absolute; width: 0; height: 0; }
-.age-pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; max-width: 640px; margin: 12px auto 0; }
-.age-pick a { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 62px; padding: 6px 2px; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--ink); text-decoration: none; text-align: center; }
-.age-pick a:nth-child(n+5) { grid-column: span 2; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 10px; min-height: 48px; }
+.age-pick { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; max-width: 640px; margin: 12px auto 0; }
+.age-pick a { grid-column: span 2; display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 62px; padding: 6px 2px; clip-path: var(--pl-steps); background: var(--pl-raise); color: var(--ink); text-decoration: none; text-align: center; }
+.age-pick a:nth-child(n+6) { grid-column: span 5; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 10px; min-height: 48px; }
 .age-pick span { font-size: 1.5rem; line-height: 1.1; }
 .age-pick b { font-size: 1.1rem; line-height: 1.15; overflow-wrap: anywhere; }
 .age-pick a[aria-current] { background: var(--pl-here); color: var(--pl-deep); }
@@ -103,7 +103,7 @@ body.rv.rv .play-chapters button:focus-visible, body.rv.rv .play-end .btn:focus-
 }
 @media (max-width: 639px) and (max-height: 700px) { .play-leaf { gap: 6px; } .play-scene svg { max-height: 17svh; } .answers-2 .answer { min-height: 76px; } .answer-picture { height: 32px; font-size: 1.7rem; } .answer-picture svg { height: 32px; } }
 @media (max-width: 380px) { .book-trio { gap: 4px; } .age-pick b { font-size: 1rem; } .book-trio b { font-size: .88rem; } .answer { font-size: .95rem; } .answers-3 .answer { font-size: 1.05rem; } .answers-3 .answer b { padding-inline-end: 0; } }
-@media (min-width: 640px) { .age-pick { grid-template-columns: repeat(4, 1fr) 1.5fr 1.5fr; } .age-pick a:nth-child(n+5) { grid-column: auto; grid-template-columns: none; min-height: 62px; gap: 2px; } .book-trio { max-width: 860px; margin-inline: auto; gap: 24px; } .book-trio b { font-size: 1.15rem; } #book-picker { max-width: 640px; margin-inline: auto; } }
+@media (min-width: 640px) { .age-pick { grid-template-columns: repeat(5, 1fr) 1.5fr 1.5fr; } .age-pick a { grid-column: auto; } .age-pick a:nth-child(n+6) { grid-column: auto; grid-template-columns: none; min-height: 62px; gap: 2px; } .book-trio { max-width: 860px; margin-inline: auto; gap: 24px; } .book-trio b { font-size: 1.15rem; } #book-picker { max-width: 640px; margin-inline: auto; } }
 
 /* ---------- The lists: ordinary links, with or without a script ---------- */
 .books .book span { overflow-wrap: anywhere; }

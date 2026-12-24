@@ -1,7 +1,7 @@
 import { byId as $ } from './launchpad.js';
 import { homeArt } from './homecoming-art.js';
 
-/** Real addresses for the landing screen. @typedef {{game: string, second: [string, string], games: string}} Doors */
+/** Real addresses for the landing screen. @typedef {{game: string, second: [string, string], games: string, scores?: string}} Doors: scores is the leaderboard, for grown-ups only */
 /** @typedef {{shot: import('./homecoming-art.js').HomeShot, title: string, line: string, seconds: number}} Scene */
 /** @type {Scene[]} */
 export const SCENES = [
@@ -110,10 +110,10 @@ export function openDoors(doors, place, age, topic) {
   $('home-line').textContent='Where shall we go first?';
   main.href=doors.game;
   main.children[0].textContent=topic?place[0].toUpperCase()+place.slice(1):'Play the Game of Life';
-  main.children[1].textContent=topic || age==='adults'?'':place;
+  main.children[1].textContent=topic || age==='youngadults' || age==='adults'?'':place;
   second.href=doors.second[1];
   second.children[0].textContent=doors.second[0];
-  second.dataset.door=age==='kids'?'family':age==='teens'?'puzzles':'scores';
+  second.dataset.door=age==='kids'?'family':age==='teens'?'puzzles':age==='youngadults'?'rooftop':'scores';
   link('door-games').href=doors.games;
   link('door-map').href='map.html#'+age;
   $('home-doors').hidden=false;

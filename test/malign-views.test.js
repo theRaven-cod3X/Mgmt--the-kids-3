@@ -8,7 +8,7 @@ const pages = ['crossroads', 'playground', 'shop-adults'].flatMap((dir) => readd
   .filter((name) => name.endsWith('.html')).map((name) => `${dir}/${name}`)).filter((file) => read(file).includes('vn-tabs'));
 
 test('every view of a long page has a part to show, and every part belongs to a view', () => {
-  assert.deepEqual(pages.sort(), ['crossroads/music.html', 'crossroads/roadmap.html', 'playground/kids-talk.html', 'playground/kids.html',
+  assert.deepEqual(pages.sort(), ['crossroads/music.html', 'crossroads/roadmap.html', 'crossroads/rooftop.html', 'playground/kids-talk.html', 'playground/kids.html',
     'playground/pip-books.html', 'playground/teens-talk.html', 'playground/teens.html', 'shop-adults/catalogue.html']);
   for (const file of pages) {
     const page = read(file), rows = [...page.matchAll(/<nav class="vn-tabs" aria-label="On this page">([\s\S]*?)<\/nav>/g)];

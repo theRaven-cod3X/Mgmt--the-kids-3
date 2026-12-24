@@ -8,6 +8,8 @@ const { chromium } = require('playwright');
 const mars = 'https://malign.io/';
 const rocket = mars + '#build'; // past Pip's doorstep, where a language is chosen first
 const stops = ['https://malign.me/', 'https://malign.tech/', 'https://gameoflife.digital/#games'];
+const routes = [...stops, stops[2]]; // young adults and adults fly to the same games
+const rooftop = mars + 'rooftop.html';
 const path = (page, age) => page.locator('#paths a[data-key="' + age + '"]');
 const LAUNCH = 5400; // five beats of the countdown and the trip out of sight
 const href = link => link.evaluate(a => a.href);
@@ -91,9 +93,9 @@ async function tour(page, age) {
   assert.equal(await count.textContent(), '0/' + (ids.length - 1));
   await page.locator('#tour-family .tour-toy button').first().press('Enter');
   assert.equal(await count.textContent(), '1/' + (ids.length - 1));
-  // The whole quiz: a chapter of six, then back to the chapters.
+  // The whole quiz: a chapter of seven, then back to the chapters.
   await page.locator('#tour-quiz .quiz-chapters button').nth(2).press('Enter');
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 7; i++) {
     await page.locator('#tour-quiz .quiz-options button').first().press('Enter');
     await page.locator('#tour-quiz .quiz-next').press('Enter');
   }
@@ -187,13 +189,13 @@ async function run() {
   try {
     await check({ javaScriptEnabled: false, start: mars }, async page => {
       const plain = page.locator('noscript .plain');
-      assert.deepEqual(await plain.locator('a').evaluateAll(links => links.map(a => a.href)), stops);
+      assert.deepEqual(await plain.locator('a').evaluateAll(links => links.map(a => a.href)), [stops[0], stops[1], rooftop, stops[2]]);
       assert.equal(await plain.locator('a:visible').count(), 2);
       await plain.locator('summary').press('Enter');
-      assert.equal(await plain.locator('a:visible').count(), 3);
+      assert.equal(await plain.locator('a:visible').count(), 4);
     });
     await check({}, async page => {
-      assert.deepEqual(await page.locator('#paths a').evaluateAll(links => links.map(a => a.href)), stops);
+      assert.deepEqual(await page.locator('#paths a').evaluateAll(links => links.map(a => a.href)), routes);
       await page.clock.runFor(2600);
       // Build, choose an age, fly, land: the rocket comes first and no timer moves on without the builder.
       assert.equal(await page.locator('#workshop').isVisible(), true, 'the rocket first');
@@ -258,6 +260,22 @@ async function run() {
       assert.equal(await href(page.locator('#door-second')), 'https://gameoflife.digital/?slow=1#leaderboard');
       await page.locator('#door-games').press('Enter');
       await page.waitForURL('https://gameoflife.digital/?slow=1#games');
+    });
+    // Young adults fly like adults, and their second door is Pip's rooftop, with its first times.
+    await check({ reducedMotion: 'reduce' }, async page => {
+      await assemble(page);
+      await play(page, 'youngadults');
+      await calmWin(page, 'youngadults');
+      assert.equal(await href(page.locator('#door-second')), rooftop);
+      await page.goto(rooftop);
+      assert.equal(await page.locator('#play').isVisible(), true);
+      assert.equal(await page.locator('#first-times').isVisible(), false, 'one view at a time');
+      await page.locator('.vn-tabs a[href="#first-times"]').press('Enter');
+      const firsts = page.locator('#first-times details');
+      await firsts.nth(0).locator('summary').press('Enter');
+      await firsts.nth(1).locator('summary').press('Enter');
+      assert.equal(await page.locator('#first-times details[open]').count(), 1, 'one card open at a time');
+      assert.equal(await page.locator('a[href*="wallet"], a[href*="dao"]').count(), 0);
     });
     await check({ reducedMotion: 'reduce' }, async page => {
       await page.locator('#workshop').waitFor();

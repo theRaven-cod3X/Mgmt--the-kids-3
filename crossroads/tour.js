@@ -25,7 +25,7 @@ export function screensFor({ age, doors, stops, larger }) {
     { id: 'games', name: 'Pip’s games', place: 'workshop', title: 'Pip’s games', text: 'Try a game here, then play it in full.', say: GAMES.flappy.hint, ways: [['All games', doors.games]] },
     { id: 'beat', name: 'Bonnie’s Beat', place: 'village', title: 'Bonnie’s Beat', text: 'Follow the glowing paw and Bonnie dances.', say: GAMES.beat.hint, ways: [['Play full game', '!beat']] },
     { id: 'family', name: 'Balanced Family', place: 'garden', title: 'Balanced Family', text: 'Give hearts until everyone has given and received the same number.', say: 'Who gives the heart?', ways: [[FULL, 'family' + view]] },
-    { id: 'quiz', name: 'Pip’s AI alignment quiz', place: 'mars', title: 'Pip’s AI alignment quiz', text: 'All 36 questions, in six chapters. No answer is wrong.', say: 'Choose a chapter.', ways: [] },
+    { id: 'quiz', name: 'Pip’s AI alignment quiz', place: 'mars', title: 'Pip’s AI alignment quiz', text: 'All 42 questions, in six chapters. No answer is wrong.', say: 'Choose a chapter.', ways: [] },
     { id: 'journey', name: 'Pip’s journey', place: 'mars', title: 'Mars to Earth', text: 'Twelve stations, one little rocket. Fly along or tap a station.', say: 'Station 6 of 12.', ways: [[FULL, 'roadmap' + view], ['Pip’s map', 'map.html' + slow + '#' + age]] },
     { id: 'shop', name: 'Shop', place: 'shop', title: young ? 'Pip’s idea box' : 'Pip’s shop', text: 'Draw an idea for Pip', say: 'Draw your idea. Tap the squares.', ways: [[FULL, stops.shop]] },
     { id: 'books', name: 'Books', place: 'books', title: 'Books about Pip', text: 'Take a book off the shelf and play with the page inside.', say: 'Open the wide end towards the bigger number.', ways: age === 'teens' ? [] : [[FULL, stops.books]] },
@@ -44,10 +44,10 @@ export function waysFor({ age, doors, stops, larger }) {
   const preview = (/** @type {string[]} */ ...ids) => screens.filter(({ id }) => ids.includes(id)).map(({ id, name, place }) => ({ name, place, to: '#' + id }));
   /** @type {[string, Way[]][]} */
   const menu = [
-    ['Play', [...preview('life', 'games'), ...(young ? [] : [{ name: 'Leaderboard', to: doors.second[1], place: 'nightsky' }]), ...preview('beat', 'family', 'quiz'),
+    ['Play', [...preview('life', 'games'), ...(young ? [] : [{ name: 'Leaderboard', to: doors.scores || '', place: 'nightsky' }]), ...preview('beat', 'family', 'quiz'),
       ...(age === 'teens' ? [] : [{ name: 'Garden', to: 'https://malign.me/#landed-0', place: 'garden' }]),
       ...(age === 'kids' ? [] : [{ name: 'Workshop', to: 'https://malign.tech/#landed-0', place: 'workshop' }])]],
-    ['Discover', [...preview('journey'), { name: 'Map', to: 'map.html' + slow + '#' + age, place: 'mars' }, ...preview('shop', 'books')]],
+    ['Discover', [...(age === 'youngadults' ? [{ name: 'Pip’s rooftop', to: 'rooftop.html' + slow, place: 'village' }] : []), ...preview('journey'), { name: 'Map', to: 'map.html' + slow + '#' + age, place: 'mars' }, ...preview('shop', 'books')]],
     ['Community', [{ name: 'Community', to: stops.community, place: 'village' }, { name: 'Talk corner', to: stops.talk, place: 'garden' }, ...preview('heroes'), { name: 'Muses', to: 'muses' + view, place: 'heroes' }]],
     ['Music', preview('music')],
   ];
@@ -205,7 +205,7 @@ export function openTour(root, scroller, visit) {
       void host.offsetWidth;
       host.classList.add('hop');
     };
-    const step = TOYS[id](toy, { age, young, gentle, still, scores: doors.second[1], say: speak, play });
+    const step = TOYS[id](toy, { age, young, gentle, still, scores: doors.scores || '', say: speak, play });
     if (step) moving.set(section, { on: false, step });
     return { section, mark, name };
   });
@@ -343,7 +343,7 @@ export function openTour(root, scroller, visit) {
     inside.append(title, stars, sum, make('h3', '', young ? 'Points for each star' : 'Scores to beat'), list);
     if (!young) {
       inside.append(make('p', 'tour-note', 'Pip, Bonnie and Beep set these scores. Real players are on the leaderboard.'));
-      acts.append(Object.assign(make('a', 'tour-btn', 'Leaderboard'), { href: doors.second[1] }));
+      acts.append(Object.assign(make('a', 'tour-btn', 'Leaderboard'), { href: doors.scores || '' }));
     }
     inside.append(acts);
     over.replaceChildren(inside);

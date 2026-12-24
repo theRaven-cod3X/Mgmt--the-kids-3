@@ -90,6 +90,7 @@ body.rv.rv .home-doors .home-go { min-height: 76px; font-size: clamp(1.2rem, 2vw
 .home-go b::before { content: '▶' / ''; font-size: .8em; }
 [data-door=scores] b::before { content: '🏆' / ''; }
 [data-door=puzzles] b::before { content: '🧩' / ''; }
+[data-door=rooftop] b::before { content: '🌇' / ''; }
 [data-door=family] b::before { content: '♥' / ''; color: #FF8FA2; }
 #door-games b::before { content: '🎮' / ''; }
 #door-map b::before { content: '🗺️' / ''; }

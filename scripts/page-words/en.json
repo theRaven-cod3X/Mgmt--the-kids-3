@@ -557,7 +557,11 @@
   "crossroads/community.html",
   "playground/community.html"
  ],
- "Adults, 18 and over. To the community through Mars": [
+ "Young adults, 18 to 24. To the community through Mars": [
+  "crossroads/community.html",
+  "playground/community.html"
+ ],
+ "Adults, 25 and over. To the community through Mars": [
   "crossroads/community.html",
   "playground/community.html"
  ],
@@ -1744,7 +1748,7 @@
   "crossroads/shell.js",
   "playground/shell.js"
  ],
- "Pip alone on Mars, and three flight paths to Earth": [
+ "Pip alone on Mars, and four flight paths to Earth": [
   "crossroads/map.html"
  ],
  "Music for SAUL": [
@@ -1906,7 +1910,10 @@
  "See the story behind each station": [
   "crossroads/map.html"
  ],
- "18 and over · confirm your route on Mars": [
+ "18 to 24 · confirm your route on Mars": [
+  "crossroads/map.html"
+ ],
+ "25 and over · confirm your route on Mars": [
   "crossroads/map.html"
  ],
  "The Game of Life": [
@@ -1972,7 +1979,10 @@
  "Teens, 13 to 17. To their island": [
   "crossroads/map.html"
  ],
- "Adults, 18 and over. To their island": [
+ "Young adults, 18 to 24. To their island": [
+  "crossroads/map.html"
+ ],
+ "Adults, 25 and over. To their island": [
   "crossroads/map.html"
  ],
  "John Conway": [
@@ -3030,7 +3040,13 @@
  "The map: Mars at the top, Earth at the bottom, and twelve stations between them": [
   "crossroads/roadmap.html"
  ],
- "On this page": ["crossroads/music.html", "crossroads/roadmap.html", "playground/kids.html", "playground/teens.html", "shop-adults/catalogue.html"],
+ "On this page": [
+  "crossroads/music.html",
+  "crossroads/roadmap.html",
+  "playground/kids.html",
+  "playground/teens.html",
+  "shop-adults/catalogue.html"
+ ],
  "The twelve animals, in their order": [
   "crossroads/roadmap.html"
  ],
@@ -4944,7 +4960,11 @@
  "Teens, 13 to 17. To their talk corner": [
   "playground/kids-talk.html"
  ],
- "Adults, 18 and over. To the forum through Mars": [
+ "Young adults, 18 to 24. To the forum through Mars": [
+  "playground/kids-talk.html",
+  "playground/teens-talk.html"
+ ],
+ "Adults, 25 and over. To the forum through Mars": [
   "playground/kids-talk.html",
   "playground/teens-talk.html"
  ],
@@ -5492,7 +5512,10 @@
  "To the books through Mars": [
   "playground/pip-books.html"
  ],
- "Adults, 18 and over. To the books through Mars": [
+ "Young adults, 18 to 24. To the books through Mars": [
+  "playground/pip-books.html"
+ ],
+ "Adults, 25 and over. To the books through Mars": [
   "playground/pip-books.html"
  ],
  "Greater than": [
@@ -7532,7 +7555,7 @@
  "Give hearts until everyone has given and received the same number.": [
   "crossroads/tour.js"
  ],
- "All 36 questions, in six chapters. No answer is wrong.": [
+ "All 42 questions, in six chapters. No answer is wrong.": [
   "crossroads/tour.js"
  ],
  "Choose a chapter.": [
@@ -7621,7 +7644,7 @@
  "Back to the chapters": [
   "crossroads/alignment.js"
  ],
- "All 36 questions! Thank you for thinking with me.": [
+ "All 42 questions! Thank you for thinking with me.": [
   "crossroads/alignment.js"
  ],
  "Thank you! Another chapter?": [
@@ -8096,5 +8119,164 @@
  "You: {0}. Pip: {1}.": [
   "playground/kids.html",
   "playground/teens.html"
+ ],
+ "Pip’s rooftop": [
+  "crossroads/rooftop.html",
+  "crossroads/map.html",
+  "crossroads/tour.js",
+  "crossroads/crossroads.js"
+ ],
+ "the young adults path on Mars": [
+  "crossroads/crossroads.js"
+ ],
+ "the adults path on Mars": [
+  "crossroads/crossroads.js"
+ ],
+ "Your own place: games, first times, books and people": [
+  "crossroads/map.html"
+ ],
+ "You can see far from up here, and nobody has to know yet where they are going.": [
+  "crossroads/rooftop.html"
+ ],
+ "For young adults, 18 to 24. The big game asks for your birth year first.": [
+  "crossroads/rooftop.html"
+ ],
+ "First times": [
+  "crossroads/rooftop.html"
+ ],
+ "Together": [
+  "crossroads/rooftop.html"
+ ],
+ "Draw a world, say how it ends, and try to beat Pip": [
+  "crossroads/rooftop.html"
+ ],
+ "Short games for a short break": [
+  "crossroads/rooftop.html"
+ ],
+ "Some things happen for the first time now. Open one, and Pip tells you about his.": [
+  "crossroads/rooftop.html"
+ ],
+ "The first home of your own": [
+  "crossroads/rooftop.html"
+ ],
+ "My first night on Earth was loud and strange. On the third night it was mine.": [
+  "crossroads/rooftop.html"
+ ],
+ "The first job": [
+  "crossroads/rooftop.html"
+ ],
+ "On my first day I asked forty questions. That is how I found the kettle.": [
+  "crossroads/rooftop.html"
+ ],
+ "The first vote": [
+  "crossroads/rooftop.html"
+ ],
+ "One person, one vote. I read both sides first. Then I choose for myself.": [
+  "crossroads/rooftop.html"
+ ],
+ "The first big mistake": [
+  "crossroads/rooftop.html"
+ ],
+ "I landed on Earth upside down. It still counts as a landing.": [
+  "crossroads/rooftop.html"
+ ],
+ "The first broken heart": [
+  "crossroads/rooftop.html"
+ ],
+ "It hurts because it mattered. Bonnie sat next to me and said nothing. That helped.": [
+  "crossroads/rooftop.html"
+ ],
+ "The first evening with no plan": [
+  "crossroads/rooftop.html"
+ ],
+ "You don’t need a plan for life tonight. I look at Mars and have a cup of tea.": [
+  "crossroads/rooftop.html"
+ ],
+ "Is it getting too heavy?": [
+  "crossroads/rooftop.html"
+ ],
+ "You don’t have to carry it alone. Talk to a friend, someone in your family or a doctor. In danger right now? Call 112 or your local emergency number.": [
+  "crossroads/rooftop.html"
+ ],
+ "The shelf for 18 to 24": [
+  "crossroads/rooftop.html"
+ ],
+ "Free books from Pip. It opens with the one about dreams, loud emotions and fears": [
+  "crossroads/rooftop.html"
+ ],
+ "Your voice counts here as much as anyone’s. Look around first, and join only if you want to.": [
+  "crossroads/rooftop.html"
+ ],
+ "You are writing your first job application. How should an AI help?": [
+  "crossroads/questions.js"
+ ],
+ "Ask me good questions": [
+  "crossroads/questions.js"
+ ],
+ "Write it all for me": [
+  "crossroads/questions.js"
+ ],
+ "Your own words are what they want to meet. I can check the spelling.": [
+  "crossroads/questions.js"
+ ],
+ "An app shows you a different price because of your age. What do you want?": [
+  "crossroads/questions.js"
+ ],
+ "To see the rule": [
+  "crossroads/questions.js"
+ ],
+ "The same price for all": [
+  "crossroads/questions.js"
+ ],
+ "A rule you can see is a rule you can question. Asking is always fair.": [
+  "crossroads/questions.js"
+ ],
+ "A video shows someone famous saying something wild. What do you do first?": [
+  "crossroads/questions.js"
+ ],
+ "Look for the source": [
+  "crossroads/questions.js"
+ ],
+ "Ask what others think": [
+  "crossroads/questions.js"
+ ],
+ "Good. A made-up video can look very real, so check it before you share it.": [
+  "crossroads/questions.js"
+ ],
+ "A new flatmate wants a camera in the kitchen. What do you say?": [
+  "crossroads/questions.js"
+ ],
+ "Let’s talk about it first": [
+  "crossroads/questions.js"
+ ],
+ "No camera, please": [
+  "crossroads/questions.js"
+ ],
+ "A home belongs to everyone who lives in it. Everyone gets a say.": [
+  "crossroads/questions.js"
+ ],
+ "You moved to a new town and know nobody. What could an AI do?": [
+  "crossroads/questions.js"
+ ],
+ "Suggest where people meet": [
+  "crossroads/questions.js"
+ ],
+ "Practise small talk with me": [
+  "crossroads/questions.js"
+ ],
+ "I can help with the first hello. The friends you find yourself.": [
+  "crossroads/questions.js"
+ ],
+ "You vote for the first time. What should an AI do?": [
+  "crossroads/questions.js"
+ ],
+ "Explain both sides": [
+  "crossroads/questions.js"
+ ],
+ "I can explain how it works. The choice is yours alone.": [
+  "crossroads/questions.js"
+ ],
+ "Pip’s rooftop · PIP THE BOT LLM": [
+  "crossroads/rooftop.html"
  ]
 }

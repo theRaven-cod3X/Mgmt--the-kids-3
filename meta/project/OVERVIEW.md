@@ -37,7 +37,7 @@ The hosting plan uses one Hostinger VPS in the EU. Caddy selects files by hostna
 
 | Address | Name in the story | Who it is for | What it is | Keeps or sends data? | Folder |
 | --- | --- | --- | --- | --- | --- |
-| **malign.io** | Mars, the crossroads | Everyone | Pip on Mars and three flight paths: kids, teenagers, adults. Also *Pip's journey* (the roadmap) and a Community page. | No | `crossroads/` |
+| **malign.io** | Mars, the crossroads | Everyone | Pip on Mars and four flight paths: kids, teenagers, young adults, adults. Also *Pip's rooftop* for young adults, *Pip's journey* (the roadmap) and a Community page. | No | `crossroads/` |
 | **gameoflife.digital** | The Game of Life | Adults (18+) | The game itself, with its server: players, gallery, leaderboards, Pip the Bot, wallet and DAO, the books' home, the codes page, a Community page. | Accounts and optional sharing for adults. See `docs/MANUAL.md` §5. | `public/`, `server/` |
 | **malign.me** | Pip's garden | Kids (under 13) | A growing board, talk corner and book downloads. | Optional local world saves | `playground/kids.html` |
 | **malign.tech** | Pip's workshop | Teenagers (13 to 17) | A 16 by 16 board, patterns, the rules, a little history, and the prophecy judged on the device. | No | `playground/teens.html` |

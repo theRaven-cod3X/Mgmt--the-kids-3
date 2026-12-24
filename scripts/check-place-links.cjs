@@ -234,7 +234,8 @@ async function run() {
         await page.goto(source);
         await checkDrawer(page, edition, talk, shop ? '#ideas' : '');
         await noAdultLinks(page);
-        assert.equal(await page.locator('.vn-view-age').count(), 3);
+        assert.equal(await page.locator('.vn-view-age').count(), 4);
+        assert.equal(await href(page.locator('.vn-view-age[data-age="youngadults"]')), 'https://malign.io/#youngadults' + (shop ? '-shop' : ''));
         const choice = page.locator('.vn-view-age[data-age="adults"]');
         assert.equal(await href(choice), 'https://malign.io/#adults' + (shop ? '-shop' : ''));
         assert.equal(await choice.getAttribute('aria-describedby'), 'vn-view-why');
@@ -289,7 +290,7 @@ async function run() {
     const common = 'https://raven.malign.io/';
     await page.goto(music);
     await checkDrawer(page, common, '');
-    for (const [age, suffix] of [['kids', 'me'], ['teens', 'tech'], ['adults', 'io']]) {
+    for (const [age, suffix] of [['kids', 'me'], ['teens', 'tech'], ['youngadults', 'io'], ['adults', 'io']]) {
       await page.keyboard.press('Escape');
       await page.locator('.vn-choose').press('Enter');
       await page.locator('.vn-view-age[data-age="' + age + '"]').press('Enter');
