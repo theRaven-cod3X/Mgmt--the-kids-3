@@ -23,7 +23,7 @@ use tauri::{
     Manager, State,
 };
 
-use node::{Backup, Block, Node, Status, Task};
+use node::{Backup, Block, Made, Node, Status, Task};
 use page::Page;
 use wallet::{Ask, Wallet};
 
@@ -63,6 +63,12 @@ async fn node_backups(node: State<'_, Node>) -> Result<Vec<Backup>, String> {
 #[tauri::command]
 async fn node_blocks(after: i64, node: State<'_, Node>) -> Result<Vec<Block>, String> {
     node.blocks(after).await
+}
+
+/// The blocks this computer made after a known one. Their fingerprints become fossils (src/lib/fossils.ts).
+#[tauri::command]
+async fn node_made(after: i64, node: State<'_, Node>) -> Result<Made, String> {
+    node.made(after).await
 }
 
 /// The private addresses other computers of the same network could reach this one at.
@@ -173,6 +179,7 @@ pub fn run() {
             node_logs,
             node_backups,
             node_blocks,
+            node_made,
             addresses,
             world_open,
             life_step,

@@ -8,9 +8,15 @@ import { CHAPTERS, hearts, isDone, levelOf, LEVELS, news, offered, QUESTS, STAR_
 import { EXAM } from '../src/lib/exam.ts';
 import { ICONS } from '../src/lib/icons.ts';
 import { replay, stagesOf, Walk } from '../src/lib/board.ts';
+import { dig, FIELD, found, rarest, seed, SPECIES } from '../src/lib/fossils.ts';
+import { GONE, gone, news as since } from '../src/lib/away.ts';
+import { bar, BEATS, pitch } from '../src/lib/music.ts';
+import { lines } from '../src/lib/guide.ts';
+import { seasonOf } from '../src/lib/season.ts';
+import { STORY } from '../src/lib/story.ts';
 import { covered, PATTERNS, turned } from '../src/lib/patterns.ts';
 
-const nobody = { wallet: false, coins: false, staked: false, member: false, voted: false, answered: false, proposed: false, worlds: 0, side: 0, round: 0, mail: false, carried: 0, wins: 0, node: false, signs: false, height: 0, clean: false, company: 0, hearts: 0, stars: 0, allStars: PUZZLES.length * 3, counts: {} };
+const nobody = { wallet: false, coins: false, staked: false, member: false, voted: false, answered: false, proposed: false, worlds: 0, side: 0, round: 0, mail: false, carried: 0, wins: 0, node: false, signs: false, height: 0, clean: false, company: 0, hearts: 0, kinds: 0, stars: 0, allStars: PUZZLES.length * 3, counts: {} };
 const all = Object.fromEntries(QUESTS.map((q) => [q.id, 1]));
 
 /** Runs a board as src/lib/life.svelte.ts does, until it repeats or the puzzle's time is over. */
@@ -182,4 +188,76 @@ test('a world can be walked one generation at a time, and its heat adds up', () 
 	assert.deepEqual(walk.onward({ stage: 0, generation: 4 }, 1), { stage: 1, generation: 0 });
 	assert.deepEqual(walk.onward({ stage: 1, generation: 0 }, -1), { stage: 0, generation: 4 });
 	assert.equal(walk.onward({ stage: 1, generation: 8 }, 1), null);
+});
+
+test('every fossil is known in all its pictures, turned and near the edge', () => {
+	for (const s of SPECIES) {
+		let cells = place(s.rows, FIELD);
+		for (let i = 0; i < 4; i++) {
+			assert.deepEqual(found(cells), { [s.id]: 1 }, `${s.name}, picture ${i}`);
+			const turnedOne = Uint8Array.from(cells, (_, k) => cells[(k % FIELD) * FIELD + Math.floor(k / FIELD)]);
+			assert.deepEqual(found(turnedOne), { [s.id]: 1 }, s.name + ' turned');
+			const wrapped = Uint8Array.from(cells, (_, k) => cells[((Math.floor(k / FIELD) + FIELD / 2) % FIELD) * FIELD + ((k + FIELD / 2) % FIELD)]);
+			assert.deepEqual(found(wrapped), { [s.id]: 1 }, s.name + ' over the edge');
+			cells = step(cells, FIELD);
+		}
+	}
+});
+
+test('a block always gives the same fossils, and only a fingerprint can be dug', () => {
+	const hash = '3F'.repeat(8) + '0123456789ABCDEF'.repeat(3);
+	const boards = [];
+	const one = dig(hash, boards);
+	assert.deepEqual(dig(hash), one);
+	assert.equal(alive(seed('F'.repeat(64))), 256);
+	assert.equal(boards.length, one.generation + 1 + (one.generation < 400 ? 1 : 0));
+	for (const bad of ['', 'x'.repeat(64), 'AB']) assert.equal(dig(bad), null);
+	assert.equal(rarest({ block: 4, pulsar: 1 }).id, 'pulsar');
+	assert.equal(rarest({}), null);
+});
+
+test('the story opens page by page, by what really happened', () => {
+	assert.equal(new Set(STORY.map((c) => c.id)).size, STORY.length);
+	const facts = { ...nobody };
+	assert.equal(STORY.filter((c) => c.is(facts)).length, 0);
+	Object.assign(facts, { node: true, signs: true, height: 1000, clean: true, company: 4, kinds: 8, counts: { backup: 1, send: 1 } });
+	assert.equal(STORY.filter((c) => c.is(facts)).length, STORY.length);
+});
+
+test('who was away hears what changed, and nothing else', () => {
+	const was = { at: 0, chain: 'a', height: 100, address: 'd', balance: 10, staked: 5, members: 1, worlds: 1, side: 64, carried: 0, signers: 1, proposals: [1] };
+	const none = { made: 0, more: false, signs: true, missed: 0, finds: [] };
+	assert.deepEqual(since(was, { ...was, chain: 'b' }, none), []);
+	assert.deepEqual(since(was, was, none).map((n) => n.care), [true]);
+	const all = since(was, { ...was, height: 101, balance: 12.5, worlds: 2, side: 128, carried: 1, members: 2, signers: 2, proposals: [1, 2] }, { made: 1, more: false, signs: true, missed: 2, finds: ['toad'] }).map((n) => n.text);
+	assert.equal(all.length, 10);
+	assert.ok(all[0].includes('1 block') && all.some((t) => t.includes('2.5 DUKT more')));
+	assert.deepEqual([gone(GONE), gone(3 * 86400)], ['3 hours', '3 days']);
+});
+
+test('a world is a bar of music', () => {
+	const cells = new Uint8Array(32 * 32);
+	assert.ok(bar(cells, 32).every((b) => !b.length));
+	cells[0] = 2; // the corner at the top left: the first moment, and the highest note
+	const one = bar(cells, 32);
+	assert.equal(one.length, BEATS);
+	assert.deepEqual(one[0].map((n) => [n.step, n.who]), [[14, 2]]);
+	assert.ok(bar(new Uint8Array(512 * 512).fill(1), 512).every((b) => b.length === 4));
+	assert.ok(pitch(14) < 1100 && pitch(0) > 100);
+});
+
+test('the seasons, and the day that is Pip’s', () => {
+	const at = (m, d) => seasonOf(new Date(2027, m - 1, d)).id;
+	assert.deepEqual([at(1, 1), at(1, 2), at(4, 1), at(7, 1), at(10, 1), at(12, 23), at(12, 24), at(12, 27)], ['birthday', 'winter', 'spring', 'summer', 'autumn', 'winter', 'christmas', 'winter']);
+});
+
+test('Pip names what needs a hand first, and never says how to vote or what to buy', () => {
+	const calm = { room: '/', wallet: true, chain: true, running: true, answers: true, signs: true, late: false, jailed: false, noBackup: false, lowDisk: false, toVote: 1, toAnswer: 1, worlds: 1, fossils: 1, kinds: 1, level: 'Toad', birthday: true, christmas: true };
+	assert.equal(lines({ ...calm, running: false })[0].id, 'asleep');
+	assert.ok(lines({ ...calm, wallet: false, chain: false }).some((l) => l.id === 'hello'));
+	for (const room of ['/', '/life', '/worlds', '/land', '/world', '/network', '/stake', '/assembly', '/museum', '/node']) {
+		const all = lines({ ...calm, room, running: false, late: true, jailed: true, noBackup: true, lowDisk: true });
+		assert.equal(new Set(all.map((l) => l.id)).size, all.length);
+		for (const l of all) assert.doesNotMatch(l.text, /vote (yes|no|for|against)|\bbuy\b|\bprofit|\binvest|you should/i);
+	}
 });

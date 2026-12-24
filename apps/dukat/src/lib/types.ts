@@ -193,6 +193,8 @@ export type Node = {
 };
 /** A finished block, seen from this computer (Block in node.rs). */
 export type Block = { height: number; time: string; txs: number; signers: number; signed: boolean; ours: boolean };
+/** The blocks this computer made, up to the height "to". */
+export type Made = { to: number; more: boolean; blocks: { height: number; hash: string }[] };
 export type Backup = { file: string; mb: number; made: number };
 
 export type Intent = {

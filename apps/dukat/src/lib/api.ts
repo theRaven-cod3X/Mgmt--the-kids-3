@@ -1,6 +1,6 @@
 // The one door to the Rust side (src-tauri/src/lib.rs).
 import { invoke } from '@tauri-apps/api/core';
-import type { Backup, Block, Land, Node, Recipe, Task } from './types.ts';
+import type { Backup, Block, Land, Made, Node, Recipe, Task } from './types.ts';
 
 export const sentence = (text: string) =>
 	text ? text[0].toUpperCase() + text.slice(1) + (/[.!?]$/.test(text) ? '' : '.') : 'Something went wrong.';
@@ -19,6 +19,7 @@ export const nodeDo = (task: Task) => call<string>('node_do', { task });
 export const nodeLogs = () => call<string>('node_logs');
 export const nodeBackups = () => call<Backup[]>('node_backups');
 export const nodeBlocks = (after: number) => call<Block[]>('node_blocks', { after });
+export const nodeMade = (after: number) => call<Made>('node_made', { after });
 /** Opens the big world in the person's own browser. */
 export const worldOpen = () => call<void>('world_open');
 export const addresses = () => call<string[]>('addresses');
