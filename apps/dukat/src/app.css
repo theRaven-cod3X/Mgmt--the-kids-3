@@ -9,11 +9,12 @@
   --quiet:#E8D3B4;--hue:#FFC857;--word:#FBF6FF;--grid:#0000001C;--land:url($art/land-night.png);
   --go:#79E8BE;--go-edge:#2F9C79;--here:#FFCC73;--ink:#24130A;--stop:#A8324A;--bad:#FF9C9C;
   --c1:#E5484D;--c2:#3E9B5F;--c3:#5A6BF0;--c4:#F2A33A;--c5:#E86FB4;
+  --life-new:#FFC857;--life:#79E8BE;--life-old:#2F9C79;
   color-scheme:dark}
 @media(prefers-color-scheme:light){:root{
   --sky:#F9E6C2;--ground:#FFF6E4;--raise:#F8E3B9;--well:#F6E9CF;--rule:#CFA35A;
   --quiet:#5F4529;--hue:#8A4A08;--word:#2B1638;--grid:#FFFFFF40;--land:url($art/land-day.png);--bad:#A01830;
-  --c3:#1F31A8;--c5:#C22F86;color-scheme:light}}
+  --c3:#1F31A8;--c5:#C22F86;--life-new:#C77700;--life:#23946B;--life-old:#0F5C40;color-scheme:light}}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -36,7 +37,7 @@ p{text-wrap:pretty}
 .foot{margin-top:auto;display:grid;gap:4px;padding-inline:12px;color:var(--quiet);font-size:.93rem;line-height:1.35;overflow-wrap:anywhere}
 .beat{display:flex;align-items:center;gap:8px;color:var(--word);font-weight:800;font-variant-numeric:tabular-nums}
 .beat i{flex:none;width:12px;height:12px;background:var(--rule)}.beat.on i{background:var(--go)}.beat.off i{background:var(--stop)}
-.room{overflow-y:auto;padding:28px 34px 48px;scrollbar-gutter:stable}
+.room{overflow:hidden auto;padding:28px 34px 48px;scrollbar-gutter:stable}
 .room>*{max-width:980px;margin-inline:auto}
 .head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-bottom:20px}
 .head p{flex:1 0 100%;padding-right:max(0px,100% - 72ch);color:var(--quiet)}
@@ -154,7 +155,16 @@ canvas{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated;backgro
 .score{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}
 .score div{background:var(--raise);clip-path:var(--steps);padding:10px 10px 12px}.score b{display:block;font:400 2.1rem/1.1 "Berkshire Swash",serif}
 
-@media(max-width:860px){.app{grid-template-columns:186px minmax(0,1fr)}.room{padding:22px 20px 40px}.purse{grid-template-columns:1fr}.doors{grid-template-columns:repeat(3,1fr)}.doors button{min-height:50px}.boards{grid-template-columns:1fr 1.8fr;gap:18px}.world{grid-template-columns:120px minmax(0,1fr)}.sum{font-size:2.9rem}}
+/* The free board and the lands: the picture on the left, what you can do on the right. */
+.life{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:24px;align-items:start}
+.life canvas{width:min(100%,max(240px,100dvh - 236px));margin-inline:auto}
+.life canvas:focus-visible{outline:3px solid var(--hue);outline-offset:3px}
+.tools{display:grid;gap:14px;min-width:0}.tools .wide{flex:1 0 100%;min-height:52px;font-size:1.15rem}.tools .acts button{flex:1 1 auto}
+.tools .pick.three{gap:4px}.tools .pick.three span{padding-inline:2px;font-size:.93rem}
+.ground{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;font-size:.95rem}
+.ground li{display:flex;align-items:center;gap:8px}.ground i{flex:none;width:14px;height:14px}.ground b{margin-left:auto;font-variant-numeric:tabular-nums}
+
+@media(max-width:860px){.life{grid-template-columns:minmax(0,1fr) 230px;gap:16px}.app{grid-template-columns:186px minmax(0,1fr)}.room{padding:22px 20px 40px}.purse{grid-template-columns:1fr}.doors{grid-template-columns:repeat(3,1fr)}.doors button{min-height:50px}.boards{grid-template-columns:1fr 1.8fr;gap:18px}.world{grid-template-columns:120px minmax(0,1fr)}.sum{font-size:2.9rem}}
 @media(prefers-reduced-motion:no-preference){
   dialog[open]{animation:in .22s cubic-bezier(.2,.8,.2,1)}
   .waiting img{animation:turn 1.1s steps(6) infinite}

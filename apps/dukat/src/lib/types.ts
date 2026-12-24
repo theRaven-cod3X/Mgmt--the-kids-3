@@ -185,3 +185,7 @@ export type Task =
 	| { do: 'card'; name: string; wallet: string; address: string }
 	| { do: 'let_in'; card: string }
 	| { do: 'accept'; invitation: string };
+
+/** What a land is made from (src-tauri/src/land.rs). */
+export type Recipe = { seed: string; side: number; kind: 'islands' | 'mainland' | 'highlands' };
+export type Land = Recipe & { sea_level: number; tile_names: string[]; tiles: string; heights: string; life: string; start: [number, number]; islands: number };

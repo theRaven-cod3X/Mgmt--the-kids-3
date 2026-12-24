@@ -20,6 +20,10 @@
 		{ at: '/juries', name: 'Juries', n: toAnswer },
 		{ at: '/worlds', name: 'Worlds', n: 0 }
 	]);
+	const play = [
+		{ at: '/life', name: 'Game of Life' },
+		{ at: '/land', name: 'World maker' }
+	];
 	const machines = [
 		{ at: '/node', name: 'My validator' },
 		{ at: '/network', name: 'Network' }
@@ -46,6 +50,8 @@
 			{#each rooms as r (r.at)}
 				<a href={r.at} aria-current={here(r.at)}>{r.name}{#if r.n}<b aria-label="{r.n} waiting for you">{r.n}</b>{/if}</a>
 			{/each}
+			<hr />
+			{#each play as r (r.at)}<a href={r.at} aria-current={here(r.at)}>{r.name}</a>{/each}
 			<hr />
 			{#each machines as r (r.at)}<a href={r.at} aria-current={here(r.at)}>{r.name}</a>{/each}
 		</nav>

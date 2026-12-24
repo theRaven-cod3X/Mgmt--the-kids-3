@@ -22,7 +22,9 @@ The first and the last need WebKitGTK 4.1, which Ubuntu 24.04 and newer desktops
 | Staking | Stake with a validator, take it back, move it to another one, collect |
 | Assembly | Propose, support, vote, hand a decision on, carry it out, ask a jury to stop one |
 | Juries | Bring a case, draw the jury, answer, close, appeal |
-| Worlds | Play Pip, watch a world's whole life, ask for a bigger board, search for one, give a world away, bring one from the game |
+| Worlds | Play Pip, watch a world's whole life, ask for a bigger board, search for one, give a world away, make a land from it, bring one from the game |
+| Game of Life | A free board: draw, run, go step by step, stamp known patterns, see where life was, save and open `.rle` files. It needs no chain |
+| World maker | Grow a land from a seed or from one of your worlds, and save it for a Godot game ([LANDS.md](LANDS.md)). It needs no chain |
 | My validator | Begin a chain or join one, start, stop, back up, put a backup back, read the log, return after an absence, change the signing key, begin again with a new version, put a chain away |
 | Network | See every validator and how well it works, open your computer to your network, let another computer in |
 

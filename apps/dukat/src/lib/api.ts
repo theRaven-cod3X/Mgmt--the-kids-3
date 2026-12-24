@@ -1,11 +1,11 @@
 // The one door to the Rust side (src-tauri/src/lib.rs).
 import { invoke } from '@tauri-apps/api/core';
-import type { Backup, Node, Task } from './types.ts';
+import type { Backup, Land, Node, Recipe, Task } from './types.ts';
 
 export const sentence = (text: string) =>
 	text ? text[0].toUpperCase() + text.slice(1) + (/[.!?]$/.test(text) ? '' : '.') : 'Something went wrong.';
 
-async function call<T>(command: string, args?: Record<string, unknown>): Promise<T> {
+async function call<T>(command: string, args?: Record<string, unknown> | Uint8Array): Promise<T> {
 	try {
 		return await invoke<T>(command, args);
 	} catch (e) {
@@ -19,5 +19,12 @@ export const nodeDo = (task: Task) => call<string>('node_do', { task });
 export const nodeLogs = () => call<string>('node_logs');
 export const nodeBackups = () => call<Backup[]>('node_backups');
 export const addresses = () => call<string[]>('addresses');
+
+// The Game of Life and the lands. A board travels as bytes, one for each square.
+export const lifeStep = async (cells: Uint8Array) => new Uint8Array(await call<ArrayBuffer>('life_step', cells));
+export const lifeSave = (cells: Uint8Array) => call<string>('life_save', cells);
+export const lifeOpen = async (text: string, least: number) => new Uint8Array(await call<ArrayBuffer>('life_open', { text, least }));
+export const landMake = (recipe: Recipe) => call<Land>('land_make', { recipe });
+export const landSave = (recipe: Recipe) => call<string>('land_save', { recipe });
 
 export const whyNot = (e: unknown) => sentence(e instanceof Error ? e.message : String(e));
