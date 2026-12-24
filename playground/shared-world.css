@@ -20,7 +20,7 @@
 .sw-ladder li:nth-child(2) i { width: 11px; } .sw-ladder li:nth-child(3) i { width: 14px; } .sw-ladder li:nth-child(4) i { width: 17px; } .sw-ladder li:nth-child(5) i { width: 20px; } .sw-ladder li:nth-child(6) i { width: 24px; }
 .sw-ladder .past i { background: currentColor; }
 .sw-ladder .now i { background: var(--pl-here, #FFCC73); border-color: var(--pl-here, #FFCC73); opacity: 1; outline: 2px solid currentColor; outline-offset: 2px; }
-.sw-ladder .now { margin-inline: 4px; }
+.sw-ladder .now { margin-inline: 4px; } .sw-ladder .now b { white-space: nowrap; }
 .sw-ladder li:not(.now) b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .sw-rounds { display: flex; align-items: center; gap: 8px; font-size: .92rem; white-space: nowrap; }
 .sw-rounds[hidden] { display: none; }
@@ -73,10 +73,11 @@
   .shared-world.sw-larger .sw-shapes .btn { flex-basis: 112px; }
   .shared-world:not([data-mode="guess"]) .sw-steps { position: sticky; z-index: 5; bottom: calc(var(--vn-hud, 0px) + 4px); padding-block: 6px; background: var(--pl-ground, var(--marble, transparent)); }
   /* While drawing, the explaining lines come after the first screen, so the board keeps its size. */
-  .shared-world[data-mode="draw"] .sw-play { min-height: calc(var(--sw-room) + 90px); }
+  .shared-world[data-mode="draw"] .sw-play { min-height: calc(var(--sw-room) + 118px); }
 }
 @media (max-width: 520px) {
-  .sw-top { gap: 8px; } .sw-ladder { gap: 5px; } .sw-ladder .now b { font-size: .9rem; }
+  .sw-top { gap: 6px; } .sw-ladder { gap: 4px; } .sw-ladder .now { gap: 5px; } .sw-ladder .now b { font-size: .86rem; }
+  .sw-ladder li:not(.now) i { width: 9px; } .sw-ladder .now i { width: 14px !important; }
   .sw-rounds span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .sw-rounds { gap: 3px; }
   .shared-world .sw-menu-key.btn { padding-inline: 10px; }

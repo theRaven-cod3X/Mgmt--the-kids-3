@@ -155,6 +155,7 @@ async function journey(browser, base) {
 
   // Erasing leads on to the sign-in that Firebase keeps.
   await v.go('players');
+  await page.getByRole('button', { name: 'My data', exact: true }).click();
   await page.getByRole('button', { name: 'Erase this player and their games' }).click();
   const next = page.locator('dialog[open]');
   await next.waitFor(); await v.fits('one more step'); await v.picture('6-phone-one-more-step');

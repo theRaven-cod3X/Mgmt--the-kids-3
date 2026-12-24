@@ -141,7 +141,12 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     if (canvas.width !== px) canvas.width = canvas.height = px;
     const look = getComputedStyle(root), of = (/** @type {string} */ v) => look.getPropertyValue(v).trim();
     const mine = of('--sw-you'), his = of('--sw-pip'), soil = of('--sw-soil'), gap = c > 9 ? Math.max(1, c * 0.08) : 0;
-    g.fillStyle = of('--sw-well'); g.fillRect(0, 0, px, px);
+    g.fillStyle = gap ? of('--sw-well') : soil; g.fillRect(0, 0, px, px);
+    if (!gap) { // squares too small for lines of their own: the board keeps its colour, in eight by eight fields
+      const wide = (n / 8) * c;
+      g.fillStyle = of('--sw-well');
+      for (let k = 0; k <= 8; k++) { g.fillRect(k * wide - vx * c - 1, 0, 2, px); g.fillRect(0, k * wide - vy * c - 1, px, 2); }
+    }
     if (gap) {
       const y1 = Math.min(n, Math.ceil(vy + n / zoom)), x1 = Math.min(n, Math.ceil(vx + n / zoom));
       for (let row = Math.floor(vy); row < y1; row++) for (let col = Math.floor(vx); col < x1; col++) {
@@ -262,12 +267,12 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     /** @type {number | null} */
     let found = null;
     const work = () => {
-      const until = performance.now() + 12;
+      const busy = shownPart < 1 ? 12 : 30, until = performance.now() + busy; // once his squares stand still, the page has less to draw
       while (found === null && performance.now() < until) { const now = measure.next(); if (now.done) found = now.value; }
       const gone = performance.now() - from;
       if (found !== null && gone >= least) { thinking = 0; shownPart = 1; w.bar = found; w.mode = 'guess'; show(); return; }
       if (shownPart < 1) { shownPart = Math.min(1, gone / least); paint(); }
-      thinking = window.setTimeout(work, 16);
+      thinking = window.setTimeout(work, shownPart < 1 ? 16 : 0);
     };
     show();
     thinking = window.setTimeout(work, 0);

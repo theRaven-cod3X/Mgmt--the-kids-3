@@ -145,7 +145,7 @@ export function supportRoom(signal, standalone = false) {
     el('p', { class: 'cup-terms', text: plain(words.choice) }),
     giftOptions(signal),
   ]);
-  const ledger = el('details', { class: 'cup-cost-card', open: true }, [
+  const ledger = el('details', { class: 'cup-cost-card' }, [
     el('summary', {}, el('h2', { text: plain(words.costs) })), costs,
   ]);
   const link = 'support.html?lang=' + encodeURIComponent(baseLanguage()) +
