@@ -16,8 +16,8 @@ type Growth struct {
 	Generations []uint64 `json:"generations"` // which generation each picture shows; the first is 0, the last the target
 	Boards      [][]byte `json:"boards"`      // every living cell
 	Pip         [][]byte `json:"pip"`         // those of them that are Pip's
-	Solvers     [][]byte `json:"solvers"`     // and those that came with another solver's drawings. The rest are the player's
-	Own         bool     `json:"own"`         // the player solved this one, so its new cells are the player's too
+	Solvers     [][]byte `json:"solvers"`     // and those that came with another solver's drawing. The rest are the player's
+	Own         bool     `json:"own"`         // the player solved this one, so its new cells that are not Pip's are the player's
 }
 
 // Known keeps the boards a replay has checked, so that the next one need not begin at the beginning. A world on the
@@ -49,7 +49,7 @@ func (k *Known) add(head string, b [3][]byte) {
 // with. It takes about "most" steps of the same length on each board, and half as many on the widest, for a big one
 // lives far too long to show every generation. Which cells live is the history the chain has checked: the hashes of all of it
 // have to lead to the world's own. Whose they are the chain does not keep. That follows from the game's rule of
-// colours, with everyone else who solved a board as a third side. A world that was brought does not say who played it,
+// colours, with everyone else who solved a board as a third side. Pip draws a part of every new board (pipDraws). A world that was brought does not say who played it,
 // so there the owner counts as the player.
 func (w World) Growths(ctx context.Context, chain string, first []byte, revisions []Revision, most uint64, from, to int, known *Known) ([]Growth, error) {
 	pip := make([]byte, len(first))
@@ -137,7 +137,18 @@ func newColoredRun(b colored) *coloredRun {
 	return r
 }
 
-// colored is start with the colours of the world so far. New cells are the solver's, or the player's own.
+// pipDraws says which cells of a new drawing count as Pip's, 64 of them at a time: the small drawing while a world
+// gets wider, and the left half of the one drawing in every later round. So Pip stays in a world however long it lives.
+func (p Puzzle) pipDraws(b *board, word int) bool {
+	x, y, half := word%b.w, word/b.w, b.w/2
+	if Rounds(p.Revision) > 1 {
+		return x%half < half/2
+	}
+	return x >= half && y < b.n/2
+}
+
+// colored is start with the colours of the world so far. Pip has his part of the new cells, and the solver the rest.
+// They have the player's colour when the player solved it.
 func (p Puzzle) colored(nonce uint64, before [3][]byte, own bool) *coloredRun {
 	b := colored{all: p.start(nonce)}
 	old := Side(p.Revision - 1)
@@ -151,9 +162,12 @@ func (p Puzzle) colored(nonce uint64, before [3][]byte, own bool) *coloredRun {
 		return on
 	}
 	b.pip, b.solver = lay(before[1]), lay(before[2])
-	if theirs := lay(before[0]); !own {
-		for i := range theirs.cells {
-			b.solver.cells[i] |= b.all.cells[i] &^ theirs.cells[i]
+	for i, theirs := range lay(before[0]).cells {
+		added := b.all.cells[i] &^ theirs
+		if p.pipDraws(b.all, i) {
+			b.pip.cells[i] |= added
+		} else if !own {
+			b.solver.cells[i] |= added
 		}
 	}
 	return newColoredRun(b)

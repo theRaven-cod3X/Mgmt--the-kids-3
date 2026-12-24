@@ -176,7 +176,7 @@ function draw(part = 1) {
   const { stage, generation } = place, { side } = stages[stage], heat = asHeat() && heatAt(place), cells = heat ? heat.who : boardAt(place);
   paint($('film'), side, (i) => cells[i], part, heat && ((i) => heat.strong[i]));
   const words = part < 1 ? 'The board grows to ' + square(side * 2) + '.'
-    : side > 32 && !generation ? (stages[stage].round > 1 ? 'Round ' + count(stages[stage].round) + ' begins on the ' + square(side) + ' board' : 'The board grows to ' + square(side)) + (stages[stage].own ? '. The player solved it, so the new squares have the player’s colour.' : '. The solver’s new squares are grey.')
+    : side > 32 && !generation ? (stages[stage].round > 1 ? 'Round ' + count(stages[stage].round) + ' begins on the ' + square(side) + ' board' : 'The board grows to ' + square(side)) + '. Pip drew ' + (stages[stage].round > 1 ? 'the left half of the new squares, ' : 'the small drawing, ') + (stages[stage].own ? 'the player the rest.' : 'the solver the rest, in grey.')
       : square(side) + ' board · ' + (stages[stage].round > 1 ? 'round ' + count(stages[stage].round) + ' · ' : '') + 'generation ' + count(generation) + ' of ' + count(lastOf(stage));
   $('generation').textContent = words;
   $('moment').setAttribute('aria-valuetext', words);
@@ -311,7 +311,7 @@ async function watch(id) {
   }
   if (world.grown.length) $('match-words').textContent += ' The match ended on the first board. On the bigger ones the chain keeps which squares live, not whose they are. Their colours follow the game’s own rule: a new square takes the colour of most of its parents.';
   const colour = world.match?.color || Number([...world.boards[0]].find(Number)) || 3;
-  $('sides').replaceChildren(...[[colour, m ? you : 'The player', true], [PIP, 'Pip', m], [SOLVERS, 'Solvers', world.grown.some((g) => !g.own) || world.revision > WIDER]].filter((side) => side[2]).map(([c, who]) => {
+  $('sides').replaceChildren(...[[colour, m ? you : 'The player', true], [PIP, 'Pip', m || world.grown.length], [SOLVERS, 'Solvers', world.grown.some((g) => !g.own) || world.revision > WIDER]].filter((side) => side[2]).map(([c, who]) => {
     const li = el('li', {}, el('span', { textContent: who }), ' ', el('b'));
     li.dataset.color = c;
     li.style.setProperty('--c', 'var(--c' + c + ')');
