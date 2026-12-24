@@ -47,7 +47,7 @@ The fee is 0.0001 dukát for every million cells the validators replay. The owne
 
 ## Try it
 
-**On a page, with Keplr.** Set up [the practice wallet](PRACTICE-WALLET.md), run `dukat-wallet page` and open <http://127.0.0.1:8119/game.html>. You draw, make your prophecy and watch the match. Below are your worlds and those that want to grow. Your computer looks for an answer with all processors but one, checks it, and hands it in only when you approve it in Keplr.
+**On a page, with Keplr.** Set up [the practice wallet](PRACTICE-WALLET.md), run `dukat-wallet page` and open <http://127.0.0.1:8119/game.html>. You draw, make your prophecy and watch the match. Below are your worlds and those that want to grow. *Watch it grow* plays a world's whole life again: the match, then each bigger board. This program works it out from the history on the chain and shows it only if every hash agrees. Your computer looks for an answer with all processors but one, checks it, and hands it in only when you approve it in Keplr.
 
 **A world you already finished in the game.** On the website, open a finished world of your own and choose **Export world replay**. It needs an adult profile that answered the wallet questions. On the game page here press **Bring a finished world**, pick that file, look at the board and approve it in Keplr. The 32 × 32 board it began with becomes your NFT, and the bigger ones are kept as its history. The game's server never sends a world and holds no key for this chain: only you can, with your own wallet. **The drawings and your address then stay on the chain for good.** Erasing yourself in the game cannot take them back.
 
@@ -80,7 +80,7 @@ dukatd query mining world ID                    # its owner, its history and its
 
 - **A new chain.** A chain that already runs does not have this part. It has to start again from a new genesis.
 - **Moving.** `workshop carry` does not take these NFTs or stakes to a new chain yet. Take stakes back first.
-- **Signing.** Nobody has signed these transactions in the finished Keplr extension yet. The tests sign the same text with throwaway keys. Keplr does not know these messages, so the page hands them over as text it can show: a sentence in the memo, such as *Stake 1 DUKT behind world 89d262*, and every field by name. Amounts in the fields are in millionths. The sentence stays on the chain with the transaction. Leave Keplr's memo and fee as they are, or the page stops.
+- **Signing.** A match, a request for a bigger board, a stake and an answer have been signed in the finished Keplr extension (0.13.53, Chrome). The tests sign the same text with throwaway keys. Keplr does not know these messages, so the page hands them over as text it can show: a sentence in the memo, such as *Stake 1 DUKT behind world 89d262*, and every field by name. Amounts in the fields are in millionths. The sentence stays on the chain with the transaction. Leave Keplr's memo and fee as they are, or the page stops.
 - **A page on your own computer only.** The website's game does not send these transactions. You carry a finished world over yourself, as a file. A match against Pip on the website cannot be saved that way yet.
 - **The Assembly's vote.** The timelock contract has no action for these settings yet, so today they come from the genesis.
 - **The last word on a block.** The validator who makes the next block could try several blocks to give Pip worse squares. With only points to win that is harmless. It would not be if coins ever depended on a match.

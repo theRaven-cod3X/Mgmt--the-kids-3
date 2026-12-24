@@ -290,14 +290,66 @@ func (c *chain) oneWorld(ctx context.Context, id string) (*oneWorld, error) {
 	}
 	out := &oneWorld{worldView: viewOf(got.World, rules.Rules), Board: got.Board}
 	if m := got.World.Match; m != nil && out.Settled {
-		for _, board := range m.Boards() {
-			for i := range board {
-				board[i] += '0'
-			}
-			out.Boards = append(out.Boards, string(board))
-		}
+		out.Boards = inDigits(m.Boards())
 	}
 	return out, nil
+}
+
+// mostSteps is how many steps the page shows of a bigger board: each generation of 64 by 64, fewer of a later one.
+const mostSteps = 240
+
+// film is a world's whole life, to watch: every generation of its first game, then each time it grew.
+type film struct {
+	oneWorld
+	Grown []mining.Growth `json:"grown"`
+}
+
+func (c *chain) film(ctx context.Context, id string) (*film, error) {
+	w, err := c.oneWorld(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if !w.Settled {
+		return nil, errors.New("Pip answers in the next block. There is nothing to watch before that")
+	}
+	got, err := mining.NewQueryClient(c).World(ctx, &mining.QueryWorldRequest{Id: id})
+	if err != nil {
+		return nil, plain(err)
+	}
+	if w.Match == nil { // it came from the website, and the chain keeps the record of that game
+		record, err := dukat.NewQueryClient(c).World(ctx, &dukat.QueryWorldRequest{Id: id})
+		if err != nil {
+			return nil, plain(err)
+		}
+		var b worldchain.Block
+		if err := json.Unmarshal([]byte(record.World), &b); err != nil {
+			return nil, err
+		}
+		w.Boards = inDigits((&mining.Match{Small: b.Small, Big: b.Big, Color: uint32(b.Color)}).Boards())
+	}
+	last := w.Boards[len(w.Boards)-1]
+	first := make([]byte, len(last)/8)
+	for i := range last {
+		if last[i] != '0' {
+			first[i/8] |= 1 << (i % 8)
+		}
+	}
+	grown, err := got.World.Growths(c.ChainID, first, got.Revisions, mostSteps)
+	if err != nil {
+		return nil, err
+	}
+	return &film{*w, grown}, nil
+}
+
+// inDigits writes boards as text, one digit a cell.
+func inDigits(boards [][]byte) (all []string) {
+	for _, board := range boards {
+		for i := range board {
+			board[i] += '0'
+		}
+		all = append(all, string(board))
+	}
+	return all
 }
 
 // answered adds what the chain said to a player's transaction.

@@ -66,11 +66,12 @@
 
 <dialog id="match" aria-labelledby="match-title"><div class="sheet">
   <h2 id="match-title" tabindex="-1"></h2>
-  <canvas id="film" width="384" height="384" role="img"></canvas>
+  <canvas id="film" width="512" height="512" role="img"></canvas>
   <p class="quiet" id="generation"></p>
+  <input type="range" id="moment" min="0" value="0" aria-label="Moment in the life of this world">
   <div class="score" id="score"></div>
   <p class="quiet" id="match-words"></p>
-  <div class="acts"><button type="button" id="again">Watch again</button><button class="go" type="button" data-close>Done</button></div>
+  <div class="acts"><button type="button" id="again">Pause</button><button class="go" type="button" data-close>Done</button></div>
 </div></dialog>
 
 <dialog id="bring" aria-labelledby="bring-title"><form method="dialog">
