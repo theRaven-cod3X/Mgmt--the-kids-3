@@ -6,11 +6,14 @@ import { AGE_BOOKS } from './books.mjs';
 const FRAME = ['Free for everyone.', 'This certificate says that', 'Pip'];
 /** The English edition names British and Irish numbers. The others name one number for children and one for danger. */
 const SWAPS = new Map([
-  ['Tell a parent, a teacher, a grandparent. Nobody near? Children can call **116 111** in most of Europe, **0800 1111** in the UK or **1800 66 66 66** in Ireland. In danger right now? Call **112**.',
+  ['Tell a parent, a teacher, a grandparent. Nobody near? Children can call **116 111** in most of Europe, **0800 1111** in the UK or **1800 66 66 66** in Ireland. In danger right now? Call **112**. Somewhere else? Ask a grown-up to help you find the free number for children in your country.',
     'Tell a parent, a teacher, a grandparent. Nobody near? Children can call **{child}**. In danger right now? Call **{danger}**.'],
   ['Call **112**, or your own emergency number. Nobody will be cross if it was nothing.', 'Call **{danger}**. Nobody will be cross if it was nothing.'],
+  // Their help page names findahelpline.com beside the numbers.
+  ['Somewhere else? **findahelpline.com** lists free helplines by country. Look with a grown-up.', ''],
   ['Somewhere else? **findahelpline.com** lists free helplines by country. Or ask your doctor who is near you.', '**findahelpline.com** lists free helplines by country. Or ask your doctor who is near you.'],
 ]);
+const before = (/** @type {string} */ text) => SWAPS.get(text) ?? text;
 const CHILD = ['{child}', 'Children and teenagers. Free.'];
 const FIND = ['findahelpline.com', 'Free helplines, country by country.'];
 const DANGER = ['{danger}', 'In danger right now: the emergency number.'];
@@ -28,8 +31,8 @@ function through(value, say, name = '') {
   return value;
 }
 /** The books as the other languages start from them. */
-const start = AGE_BOOKS.map((book) => ({ ...through(book, (text) => SWAPS.get(text) ?? text),
-  pages: book.pages.map((page) => ({ ...through(page, (text) => SWAPS.get(text) ?? text),
+const start = AGE_BOOKS.map((book) => ({ ...through(book, before),
+  pages: book.pages.map((page) => ({ ...through(page, before),
     ...(page.help ? { help: book.key === 'heart' ? [DANGER] : book.key === 'map' ? [CHILD, FIND, DANGER] : [CHILD, DANGER] } : {}) })) }));
 
 /** Each sentence once, by the book that says it first. @returns {Map<string, string>} */
@@ -42,9 +45,23 @@ export function sentences() {
 const file = (/** @type {string} */ code) => new URL(`words/${code}.json`, import.meta.url);
 /** The languages that have words. @returns {string[]} */
 export const codes = () => readdirSync(new URL('words/', import.meta.url)).filter((name) => name.endsWith('.json')).map((name) => name.slice(0, -5)).sort();
+/** The two editions for pets: every word is a meow or a woof. */
+export const PETS = { cat: 'meow', dog: 'woof' };
+/** A page that people must be able to read in any edition: the first one, and every page with an emergency number.
+ * @param {import('./books.mjs').Page} page @param {number} index */
+export const forPeople = ({ art, scene, ...page }, index) => index === 0 || /\b112\b/.test(JSON.stringify(page));
+/** @param {'cat' | 'dog'} pet */
+function petBooks(pet) {
+  const sound = PETS[pet], loud = sound[0].toUpperCase() + sound.slice(1);
+  const say = (/** @type {string} */ text) => text.replace(/\{help\}|\p{L}[\p{L}’]*/gu, (word) => (word === '{help}' ? word : /^\p{Lu}/u.test(word) ? loud : sound));
+  return { say, lang: 'en', books: AGE_BOOKS.map((book) => ({ ...through({ ...book, pages: [] }, say), badge: book.badge, file: book.file.replace('-EN.pdf', `-${pet.toUpperCase()}.pdf`),
+    pages: book.pages.map((page, i) => (forPeople(page, i) ? page : through(page, say))) })) };
+}
+
 /** The books of one language. @param {string} code */
 export function booksIn(code) {
-  if (code === 'en') return { books: AGE_BOOKS, say: (/** @type {string} */ text) => text };
+  if (code === 'en') return { books: AGE_BOOKS, say: (/** @type {string} */ text) => text, lang: code };
+  if (code === 'cat' || code === 'dog') return petBooks(code);
   if (!existsSync(file(code))) throw new Error(`No words for ${code}.`);
   const { numbers, words } = JSON.parse(readFileSync(file(code), 'utf8'));
   const say = (/** @type {string} */ text) => {
@@ -54,6 +71,6 @@ export function booksIn(code) {
     return words[text].replaceAll(' ๆ', '\u00a0ๆ').replaceAll('{child}', numbers.child).replaceAll('{danger}', numbers.danger);
   };
   const place = (/** @type {string[]} */ [number, text]) => [number.replace('{child}', numbers.child).replace('{danger}', numbers.danger), text === FIND[1] ? say(text) : `${say(text)} (${numbers.country})`];
-  return { say, books: start.map((book) => ({ ...through(book, say), key: book.key, size: book.size, file: book.file.replace('-EN.pdf', `-${code.toUpperCase()}.pdf`),
+  return { say, lang: code, books: start.map((book) => ({ ...through(book, say), key: book.key, size: book.size, file: book.file.replace('-EN.pdf', `-${code.toUpperCase()}.pdf`),
     pages: book.pages.map((page) => ({ ...through(page, say), ...(page.help ? { help: page.help.filter((row) => row !== CHILD || page.help?.length !== 3 || numbers.child !== FIND[0]).map(place) } : {}) })) })) };
 }
