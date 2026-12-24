@@ -26,6 +26,8 @@ class App {
 	trouble = $state('');
 	ready = $state(false);
 	signing = $state<Signing | null>(null);
+	/** Told of every transaction that landed. The quests listen here (play.svelte.ts). */
+	landed: ((intent: Intent, landed: Landed) => void) | null = null;
 	/** The chain's clock. It goes on between two looks. */
 	now = $state(Date.now() / 1000);
 	#ahead = 0;
@@ -127,6 +129,7 @@ class App {
 			s.landed = await wallet<Landed>('send', { draft: s.draft.draft });
 			s.words = s.done?.(s.landed) ?? '';
 			s.stage = 'landed';
+			this.landed?.(s.intent, s.landed);
 			await this.refresh();
 		} catch (e) {
 			s.words = whyNot(e);

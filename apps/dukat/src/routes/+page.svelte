@@ -2,10 +2,12 @@
 	import { wallet, whyNot } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import type { Happened } from '#lib/types.ts';
+	import { play } from '#lib/play.svelte.ts';
 	import { count, day, nice, nothing } from '#lib/words.ts';
 	import Copy from '#lib/ui/Copy.svelte';
 	import Form from '#lib/ui/Form.svelte';
 	import NewWallet from '#lib/ui/NewWallet.svelte';
+	import Next from '#lib/ui/Next.svelte';
 	import NoChain from '#lib/ui/NoChain.svelte';
 	import StakeForm from '#lib/ui/StakeForm.svelte';
 
@@ -88,6 +90,7 @@
 				{#each look.leaving ?? [] as l, i (i)}<li class="quiet">{nice(l.amount)} DUKT come back to you on {day(l.until)}.</li>{/each}
 			</ul>
 		{/if}
+		{#if play.open.length}<section><div class="between"><h2>Try next</h2><a class="more" href="/quests">All quests</a></div><Next n={3} /></section>{/if}
 		<section>
 			<h2>What happened</h2>
 			{#if pastWrong}<p class="wrong" role="alert">{pastWrong}</p>

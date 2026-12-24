@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import { landMake, landSave, whyNot } from '#lib/api.ts';
 	import { draw, INKS, shares } from '#lib/land.ts';
+	import { play } from '#lib/play.svelte.ts';
 	import type { Land, Recipe } from '#lib/types.ts';
 	import { plural, square } from '#lib/words.ts';
 
@@ -32,6 +33,7 @@
 			const made = await landMake($state.snapshot(recipe));
 			if (mine !== latest) return;
 			land = made;
+			if (/^[0-9a-f]{64}$/.test(made.seed) && !play.kept.done.homeland) play.did('homeland');
 			localStorage.setItem(KEEP, JSON.stringify(recipe));
 		} catch (e) {
 			if (mine === latest) wrong = whyNot(e);
@@ -50,6 +52,7 @@
 		said = wrong = '';
 		try {
 			said = 'Saved as ' + (await landSave({ seed: land.seed, side: land.side, kind: land.kind }));
+			play.did('land');
 		} catch (e) {
 			wrong = whyNot(e);
 		}

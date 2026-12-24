@@ -1,10 +1,15 @@
 <script lang="ts">
-	import { addresses, nodeBackups, nodeLogs, whyNot } from '#lib/api.ts';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { addresses, nodeLogs, whyNot } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
-	import type { Backup } from '#lib/types.ts';
+	import { play } from '#lib/play.svelte.ts';
 	import { count, day, moment, nice, nothing, plural, until } from '#lib/words.ts';
+	import Cockpit from '#lib/ui/Cockpit.svelte';
 	import Copy from '#lib/ui/Copy.svelte';
 	import Form from '#lib/ui/Form.svelte';
+	import HowValidator from '#lib/ui/HowValidator.svelte';
+	import Views from '#lib/ui/Views.svelte';
 	import Work, { run, work } from '#lib/ui/Work.svelte';
 
 	const node = $derived(app.node);
@@ -17,11 +22,21 @@
 	const elsewhere = $derived(app.seat?.name && node?.answers && !seat && !app.network?.signers.includes(node.card?.signer ?? '') ? app.seat : null);
 	const bond = $derived(app.network?.bond ?? '1000');
 
-	let backups = $state<Backup[]>([]);
+	// ---------- the ways to look at it ----------
+	type View = 'cockpit' | 'details' | 'learn';
+	const KEEP = 'dukat-node-view';
+	const views = $derived<{ is: View; name: string }[]>(node?.chain ? [{ is: 'cockpit', name: 'Cockpit' }, { is: 'details', name: 'Details' }, { is: 'learn', name: 'How it works' }] : [{ is: 'details', name: 'Begin or join' }, { is: 'learn', name: 'How it works' }]);
+	const asked = $derived(page.url.searchParams.get('view') ?? localStorage.getItem(KEEP));
+	const view = $derived(views.find((v) => v.is === asked)?.is ?? views[0].is);
+	function look(to: View) {
+		localStorage.setItem(KEEP, to);
+		void goto('/node?view=' + to, { replace: true, reset: false });
+	}
+
+	const backups = $derived(play.backups ?? []);
 	let ips = $state<string[]>([]);
-	const readBackups = () => nodeBackups().then((b) => (backups = b), () => {});
 	$effect(() => {
-		void readBackups();
+		void play.readBackups();
 		void addresses().then((a) => (ips = a), () => {});
 	});
 
@@ -79,7 +94,7 @@
 	}
 	const backUp = async () => {
 		await run('Writing the backup. The node stands still for a moment.', 'The backup is written.', { do: 'backup' });
-		await readBackups();
+		await play.readBackups();
 	};
 	const others = $derived((app.network?.seats.filter((s) => s.power > 0).length ?? 1) - 1);
 	const standing = $derived(
@@ -90,10 +105,13 @@
 <div class="head"><h1>My validator</h1>
 	<p>{node?.chain ? 'The node on this computer. It runs in the background, also when this app is closed, and starts when you log in.' : 'A validator is a computer that signs the blocks of the chain. Yours can begin a chain of its own or join one of somebody you know.'}</p>
 </div>
+<div style="margin-bottom:16px"><Views label="View" all={views} now={view} pick={look} /></div>
 <Work />
 {#if work.now || work.wrong || work.done}<div style="height:14px"></div>{/if}
 
-{#if !me}
+{#if view === 'learn'}
+	<div class="list"><HowValidator /></div>
+{:else if !me}
 	<p class="block">A validator belongs to a wallet. <a href="/" style="color:var(--hue);font-weight:800">Make one first</a>.</p>
 {:else if !node?.chain}
 	{#if node?.card}
@@ -147,7 +165,7 @@
 				{:else}<button class="go" disabled={busy} onclick={() => run('Starting. The first new blocks take a moment.', 'It runs.', { do: 'start' })}>Start</button>{/if}
 			</div>
 		</div>
-		<dl class="facts" style="margin-top:18px">
+		{#if view === 'details'}<dl class="facts" style="margin-top:18px">
 			<div><dt>Chain</dt><dd>{node.chainId}</dd></div>
 			{#if node.answers}<div><dt>Newest block</dt><dd>{count(node.height)}{node.blockTime ? ', ' + until(app.now, Date.parse(node.blockTime) / 1000) + ' ago' : ''}</dd></div>{/if}
 			{#if seat}
@@ -158,12 +176,14 @@
 			{#if node.shared}<div><dt>Others</dt><dd>{node.openAt ? `Reach it at ${node.openAt}` : 'Cannot reach it'}, {plural(node.connected, 'computer is', 'computers are')} connected</dd></div>{/if}
 			{#if node.running}<div><dt>Memory</dt><dd>{count(node.memoryMb ?? 0)} MB of 2,048</dd></div>{/if}
 			<div><dt>Free disk</dt><dd>{node.freeGb} GB{(node.freeGb ?? 99) < 20 ? '. That is little: stop the node until there is more' : ''}</dd></div>
-		</dl>
+		</dl>{/if}
 	</div>
+	{#if view === 'cockpit'}<div class="cockpit"><Cockpit /></div>{/if}
 	{#if others > 0 && others < 3 && node.power > 0}
 		<p class="quiet small" style="margin-top:10px">This chain has {others + 1} validators. New blocks need more than two thirds of the stake, so it can stand still while one of them is away. From four equal ones on, one may be missing.</p>
 	{/if}
 
+	{#if view === 'details'}
 	<section>
 		<h2>Backups</h2>
 		<p class="quiet">A backup holds the whole chain and the key that signs blocks. Keep it private, and never run it on a second computer.</p>
@@ -189,6 +209,7 @@
 			<li class="block row"><div><h3>Take the node off this computer</h3><p class="quiet">The service and its program go. The chain, its key and the backups stay in their folder.</p></div><button disabled={busy} onclick={() => (open = 'remove')}>Take it off</button></li>
 		</ul>
 	</details>
+	{/if}
 {/if}
 
 {#if open === 'begin'}

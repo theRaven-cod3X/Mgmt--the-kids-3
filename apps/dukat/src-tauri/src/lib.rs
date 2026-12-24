@@ -22,7 +22,7 @@ use tauri::{
     Manager, State,
 };
 
-use node::{Backup, Node, Status, Task};
+use node::{Backup, Block, Node, Status, Task};
 use wallet::{Ask, Wallet};
 
 /// Asks `dukat-wallet`. `Ask` lists everything it can be asked.
@@ -55,6 +55,12 @@ async fn node_logs(node: State<'_, Node>) -> Result<String, String> {
 #[tauri::command]
 async fn node_backups(node: State<'_, Node>) -> Result<Vec<Backup>, String> {
     Ok(node.backups().await)
+}
+
+/// The newest finished blocks after a known one: who made them, and whether this computer signed them.
+#[tauri::command]
+async fn node_blocks(after: i64, node: State<'_, Node>) -> Result<Vec<Block>, String> {
+    node.blocks(after).await
 }
 
 /// The private addresses other computers of the same network could reach this one at.
@@ -157,6 +163,7 @@ pub fn run() {
             node_do,
             node_logs,
             node_backups,
+            node_blocks,
             addresses,
             life_step,
             life_save,

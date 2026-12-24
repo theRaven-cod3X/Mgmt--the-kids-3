@@ -4,6 +4,7 @@
 	import { wallet, whyNot } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import { paint } from '#lib/board.ts';
+	import { play as player } from '#lib/play.svelte.ts';
 	import type { Film, Game, OneWorld, World } from '#lib/types.ts';
 	import { count, nice, nothing, number, plural, square } from '#lib/words.ts';
 	import Copy from '#lib/ui/Copy.svelte';
@@ -23,6 +24,7 @@
 		try {
 			const next = await wallet<Game>('game', { address: who ?? '' });
 			if (who === me) [game, wrong] = [next, ''];
+			if (who && who === me) player.game = next;
 		} catch (e) {
 			wrong = whyNot(e);
 		}
@@ -43,6 +45,8 @@
 	const worlds = $derived((game?.worlds ?? []).toSorted((a, b) => Number(a.settled) - Number(b.settled) || b.generations - a.generations || (a.id < b.id ? -1 : 1)));
 	const own = $derived(worlds.filter((w) => w.owner === me));
 	const others = $derived(worlds.filter((w) => w.owner !== me && (w.asked || w.stake)));
+	const matches = $derived(worlds.filter((w) => w.match?.player === me && w.match?.winner));
+	const won = (who: string) => matches.filter((w) => w.match?.winner === who).length;
 	const time = (s: number) => (s < 1 ? 'less than a second' : s < 90 ? plural(s, 'second', 'seconds') : plural(Math.round(s / 60), 'minute', 'minutes'));
 
 	// ---------- a match ----------
@@ -205,6 +209,7 @@
 			<div class="acts"><button class="go">Play Pip</button><span class="quiet small">A match costs {nice(game.mintFee)} DUKT, which is burned, and the network’s fee. You win points, never coins.</span></div>
 		</form>
 	{/if}
+	{#if me && matches.length}<div class="score" style="margin-bottom:24px"><div><b>{won('player')}</b>You</div><div><b>{won('pip')}</b>Pip</div>{#if won('draw')}<p class="quiet small" style="grid-column:1/-1">{plural(won('draw'), 'match', 'matches')} ended in a draw.</p>{/if}</div>{/if}
 	{#if me}
 		<h2>Your worlds</h2>
 		<ul class="list" style="margin-top:12px">{#each own as w (w.id)}{@render card(w)}{:else}<li class="block quiet">You have none yet. Your first match makes one.{nothing(app.look.balance) ? ' A match costs a little, so somebody with test coins has to send you some first.' : ''}</li>{/each}</ul>

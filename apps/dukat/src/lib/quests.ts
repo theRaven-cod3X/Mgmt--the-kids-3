@@ -1,0 +1,160 @@
+// The game around the app: quests, XP and levels. A quest is done when something really happened, on the chain, on this
+// computer's node or on a board. XP is kept on this computer, is no coin, and never depends on how many coins are moved
+// or on which way somebody votes. No quest asks for anything that could cost a stake or a chain.
+
+/** What the app knows about the player. A count is of things done in this app, by the names below. */
+export type Facts = {
+	wallet: boolean;
+	coins: boolean;
+	staked: boolean;
+	member: boolean;
+	voted: boolean;
+	answered: boolean;
+	proposed: boolean;
+	worlds: number;
+	/** The side of the biggest world of one's own. */
+	side: number;
+	/** Matches won against Pip. */
+	wins: number;
+	node: boolean;
+	signs: boolean;
+	height: number;
+	/** Nothing was missed in a whole window of blocks. */
+	clean: boolean;
+	/** Validators that sign on this chain, this one among them. */
+	company: number;
+	hearts: number;
+	/** Stars from the puzzles, all together. */
+	stars: number;
+	allStars: number;
+	counts: Record<string, number>;
+};
+
+export type Quest = {
+	id: string;
+	name: string;
+	/** What to do, in one sentence. */
+	how: string;
+	xp: number;
+	/** The room where it happens. */
+	at: string;
+	/** How far it is, and how far it goes. Done when the first reaches the second. */
+	far: (f: Facts) => [number, number];
+};
+export type Chapter = { name: string; says: string; quests: Quest[] };
+
+const yes = (test: (f: Facts) => boolean) => (f: Facts): [number, number] => [test(f) ? 1 : 0, 1];
+const did = (what: string, times = 1) => (f: Facts): [number, number] => [f.counts[what] ?? 0, times];
+
+export const CHAPTERS: Chapter[] = [
+	{
+		name: 'First steps',
+		says: 'Your purse, and what it can do.',
+		quests: [
+			{ id: 'wallet', name: 'A purse of your own', how: 'Make a wallet, or bring one back.', xp: 10, at: '/', far: yes((f) => f.wallet) },
+			{ id: 'coins', name: 'Something in it', how: 'Hold a few test coins.', xp: 10, at: '/', far: yes((f) => f.coins || f.staked) },
+			{ id: 'send', name: 'A gift', how: 'Send test coins to somebody.', xp: 15, at: '/', far: did('send') },
+			{ id: 'stake', name: 'Stand behind someone', how: 'Stake with a validator.', xp: 20, at: '/stake', far: yes((f) => f.staked) },
+			{ id: 'collect', name: 'Pay day', how: 'Collect the rewards of your stake.', xp: 15, at: '/stake', far: did('collect') }
+		]
+	},
+	{
+		name: 'The Assembly',
+		says: 'Every member has one vote, however many coins they hold.',
+		quests: [
+			{ id: 'member', name: 'One of us', how: 'Become a member. The Assembly decides about it.', xp: 20, at: '/assembly', far: yes((f) => f.member) },
+			{ id: 'vote', name: 'Your word counts', how: 'Vote on a proposal. Yes, no and abstain are all worth the same here.', xp: 25, at: '/assembly', far: yes((f) => f.voted) },
+			{ id: 'propose', name: 'An idea', how: 'Put a proposal before the Assembly.', xp: 25, at: '/assembly', far: yes((f) => f.proposed) },
+			{ id: 'answer', name: 'On the jury', how: 'Answer a case when the lot falls on you.', xp: 30, at: '/juries', far: yes((f) => f.answered) }
+		]
+	},
+	{
+		name: 'Worlds',
+		says: 'Boards that live on the chain and belong to you.',
+		quests: [
+			{ id: 'world', name: 'Let there be life', how: 'Play Pip on the chain. The world is yours afterwards.', xp: 20, at: '/worlds', far: (f) => [f.worlds, 1] },
+			{ id: 'win', name: 'Better than Pip', how: 'Win a match on the chain.', xp: 25, at: '/worlds', far: (f) => [f.wins, 1] },
+			{ id: 'three', name: 'A small sky', how: 'Own three worlds.', xp: 25, at: '/worlds', far: (f) => [f.worlds, 3] },
+			{ id: 'grow', name: 'It grows', how: 'Get one of your worlds to 64 × 64.', xp: 30, at: '/worlds', far: yes((f) => f.side >= 64) },
+			{ id: 'planet', name: 'A whole planet', how: 'Get one of your worlds to 256 × 256.', xp: 60, at: '/worlds', far: yes((f) => f.side >= 256) },
+			{ id: 'solve', name: 'The finder', how: 'Find a bigger board for a world and hand it in.', xp: 40, at: '/worlds', far: did('solve') }
+		]
+	},
+	{
+		name: 'The validator',
+		says: 'Your computer helps to write the chain.',
+		quests: [
+			{ id: 'exam', name: 'The validator’s exam', how: 'Answer all five questions under “How it works”.', xp: 30, at: '/node?view=learn', far: did('exam') },
+			{ id: 'node', name: 'Switched on', how: 'Run a node on this computer.', xp: 20, at: '/node', far: yes((f) => f.node) },
+			{ id: 'signs', name: 'My name under it', how: 'Sign blocks as a validator.', xp: 40, at: '/node', far: yes((f) => f.signs) },
+			{ id: 'made', name: 'This one is mine', how: 'Watch your validator make ten blocks in the cockpit.', xp: 20, at: '/node?view=cockpit', far: did('made', 10) },
+			{ id: 'backup', name: 'Safe is safe', how: 'Write a backup.', xp: 20, at: '/node', far: did('backup') },
+			{ id: 'hearts', name: 'Five hearts', how: 'Have all five hearts of your validator at once.', xp: 25, at: '/node?view=cockpit', far: (f) => [f.hearts, 5] },
+			{ id: 'thousand', name: 'A thousand blocks', how: 'Sign on a chain that has 1,000 blocks.', xp: 20, at: '/node', far: (f) => [f.signs ? f.height : 0, 1000] },
+			{ id: 'clean', name: 'Never away', how: 'Miss nothing in a whole window of blocks.', xp: 50, at: '/node', far: yes((f) => f.clean) },
+			{ id: 'company', name: 'Not alone', how: 'Sign together with a second validator.', xp: 50, at: '/network', far: (f) => [f.signs ? f.company : 0, 2] },
+			{ id: 'four', name: 'One may sleep', how: 'Be one of four validators. Then the chain goes on without one.', xp: 80, at: '/network', far: (f) => [f.signs ? f.company : 0, 4] }
+		]
+	},
+	{
+		name: 'The laboratory',
+		says: 'The Game of Life, with nothing at stake.',
+		quests: [
+			{ id: 'hundred', name: 'Watch it live', how: 'Let a board run for 100 generations.', xp: 10, at: '/life', far: did('hundred') },
+			{ id: 'gun', name: 'Fire!', how: 'Put a glider gun on the board and run it.', xp: 15, at: '/life', far: did('gun') },
+			{ id: 'solved', name: 'Puzzle head', how: 'Get a star in three puzzles.', xp: 20, at: '/life?play=puzzles', far: did('solved', 3) },
+			{ id: 'stars', name: 'Every star there is', how: 'Get three stars in every puzzle.', xp: 60, at: '/life?play=puzzles', far: (f) => [f.stars, f.allStars] },
+			{ id: 'duel', name: 'Duel at noon', how: 'Beat Pip in the duel of the day.', xp: 25, at: '/life?play=duel', far: did('duel') },
+			{ id: 'duels', name: 'Seven duels', how: 'Beat Pip on seven different days, whenever you like.', xp: 50, at: '/life?play=duel', far: did('duel', 7) },
+			{ id: 'land', name: 'Land in sight', how: 'Save a land for Godot.', xp: 15, at: '/land', far: did('land') },
+			{ id: 'homeland', name: 'From chain to coast', how: 'Make a land from a world of the chain.', xp: 20, at: '/worlds', far: did('homeland') }
+		]
+	}
+];
+export const QUESTS = CHAPTERS.flatMap((c) => c.quests);
+/** Each star of a puzzle. */
+export const STAR_XP = 5;
+
+/** The levels are creatures of the Game of Life, from the simplest to the one that never ends. */
+export type Level = { name: string; from: number; says: string; rows: string[]; side: number; every: number };
+export const LEVELS: Level[] = [
+	{ name: 'Block', from: 0, says: 'It stands still, and it is hard to break.', rows: ['##', '##'], side: 6, every: 1 },
+	{ name: 'Blinker', from: 30, says: 'It moves for the first time.', rows: ['###'], side: 7, every: 2 },
+	{ name: 'Toad', from: 80, says: 'It breathes in and out.', rows: ['.###', '###.'], side: 8, every: 2 },
+	{ name: 'Beacon', from: 150, says: 'It gives light to others.', rows: ['##..', '##..', '..##', '..##'], side: 8, every: 2 },
+	{ name: 'Glider', from: 230, says: 'It leaves home.', rows: ['.#.', '..#', '###'], side: 8, every: 32 },
+	{ name: 'Spaceship', from: 330, says: 'It flies straight ahead.', rows: ['.#..#', '#....', '#...#', '####.'], side: 10, every: 20 },
+	{ name: 'Pulsar', from: 450, says: 'It beats like a star.', rows: ['..###...###..', '.............', '#....#.#....#', '#....#.#....#', '#....#.#....#', '..###...###..', '.............', '..###...###..', '#....#.#....#', '#....#.#....#', '#....#.#....#', '.............', '..###...###..'], side: 17, every: 3 },
+	{ name: 'Big spaceship', from: 560, says: 'Nothing holds it up.', rows: ['...##..', '.#....#', '#......', '#.....#', '######.'], side: 12, every: 24 },
+	{ name: 'Pentadecathlon', from: 690, says: 'Fifteen steps, and it begins again.', rows: ['..#....#..', '##.####.##', '..#....#..'], side: 18, every: 15 },
+	{ name: 'Glider gun', from: 820, says: 'It makes new life for ever.', rows: ['........................#...........', '......................#.#...........', '............##......##............##', '...........#...#....##............##', '##........#.....#...##..............', '##........#...#.##....#.#...........', '..........#.....#.......#...........', '...........#...#....................', '............##......................'], side: 38, every: 30 }
+];
+export const levelOf = (xp: number) => LEVELS.findLastIndex((l) => xp >= l.from);
+
+export const isDone = (q: Quest, f: Facts) => {
+	const [now, all] = q.far(f);
+	return now >= all;
+};
+/** Quests that are done now and were not known to be. */
+export const news = (known: Record<string, unknown>, f: Facts) => QUESTS.filter((q) => !(q.id in known) && isDone(q, f));
+export const xpOf = (known: Record<string, unknown>, stars: number) => QUESTS.reduce((sum, q) => sum + (q.id in known ? q.xp : 0), 0) + stars * STAR_XP;
+
+/** The hearts of a validator: five things that keep it well. */
+export type Care = { runs: boolean; signs: boolean; missed: number; window: number; backupAgeDays: number | null; shared: boolean; freeGb: number; licenceDays: number };
+export type Heart = { id: string; name: string; full: boolean; says: string };
+export function hearts(c: Care): Heart[] {
+	const share = c.window ? c.missed / c.window : 0;
+	return [
+		{ id: 'awake', name: 'Awake', full: c.runs && c.signs, says: !c.runs ? 'The node stands still. Start it.' : c.signs ? 'It runs and signs.' : 'It runs, and signs nothing.' },
+		{ id: 'steady', name: 'Steady', full: c.signs && share <= 0.01, says: !c.signs ? 'It signs nothing now.' : c.missed ? `It missed ${c.missed.toLocaleString('en')} of the last ${c.window.toLocaleString('en')} blocks. One in a hundred is fine.` : 'It missed no block that counts.' },
+		{
+			id: 'safe',
+			name: 'Backed up',
+			// Of a chain others share a backup cannot be put back, so its age says nothing there.
+			full: c.shared || (c.backupAgeDays !== null && c.backupAgeDays <= 7),
+			says: c.shared ? 'Other computers have the whole chain too.' : c.backupAgeDays === null ? 'There is no backup yet.' : c.backupAgeDays <= 7 ? 'There is a backup from this week.' : `The last backup is ${Math.floor(c.backupAgeDays)} days old.`
+		},
+		{ id: 'room', name: 'Room to grow', full: c.freeGb >= 20, says: `${c.freeGb} GB are free. A chain wants 20.` },
+		{ id: 'licence', name: 'Licensed', full: c.licenceDays >= 90, says: c.licenceDays > 0 ? `The licence lasts ${Math.floor(c.licenceDays).toLocaleString('en')} more days.${c.licenceDays < 90 ? ' Ask the Assembly for a new one.' : ''}` : 'There is no valid licence.' }
+	];
+}
