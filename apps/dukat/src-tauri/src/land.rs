@@ -240,7 +240,7 @@ pub fn cut(piece: Piece) -> Result<(String, Land), String> {
         tiles,
         heights,
     } = piece;
-    let fits = |at: usize| at % step == 0 && at <= PLANET - PIECE * step;
+    let fits = |at: usize| at.is_multiple_of(step) && at <= PLANET - PIECE * step;
     let whole = !seed.trim().is_empty()
         && seed.chars().count() <= 100
         && [1, 4, 16, 64].contains(&step)

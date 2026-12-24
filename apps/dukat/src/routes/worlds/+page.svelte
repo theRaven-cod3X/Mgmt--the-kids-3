@@ -148,7 +148,7 @@
 		wrong = '';
 		opening = true;
 		try {
-			await worldOpen(await worldDrawn(), planet);
+			await worldOpen((await worldDrawn()) ? 'drawn' : 'all', planet);
 		} catch (e) {
 			wrong = whyNot(e);
 		} finally {

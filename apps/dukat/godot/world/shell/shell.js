@@ -11,6 +11,7 @@ window.doors = {
   calm: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
   say: (words) => { $('words').textContent = words; },
   rooms: (planet) => { location.href = '/realm.html' + (planet ? '#planet=' + planet : ''); },
+  harbour: (planet) => { location.href = '/sail.html#to=' + planet; },
   planet: () => Number(new URLSearchParams(location.hash.slice(1)).get('planet')) || 0,
   // A page that loads again, or that somebody keeps, shows the same planet.
   visit: (planet) => { history.replaceState(null, '', planet ? '#planet=' + planet : location.pathname); },

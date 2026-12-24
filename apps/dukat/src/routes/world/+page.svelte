@@ -16,11 +16,11 @@
 	let drawn = $state(false);
 	worldDrawn().then((is) => (drawn = is), () => {});
 
-	async function open(godot: boolean) {
+	async function open(room: 'all' | 'drawn' | 'harbour') {
 		opening = true;
 		said = wrong = '';
 		try {
-			await worldOpen(godot);
+			await worldOpen(room);
 			said = 'It is open in your browser.';
 		} catch (e) {
 			wrong = whyNot(e);
@@ -38,8 +38,9 @@
 		<h2><Pixels icon="temple" /> {realm.age}</h2>
 		<p class="quiet">{realm.nextAge ? `This age of the world lasts ${until(realm.nextAge, 0)} more. Then the sea is higher.` : 'This is the last age. The sea rises no further.'}</p>
 		<div class="acts" style="margin:14px 0">
-			{#if drawn}<button class="go" disabled={opening} onclick={() => open(true)}>{opening ? 'Opening…' : 'Play it drawn with Godot'}</button>{/if}
-			<button class={drawn ? 'raised' : 'go'} disabled={opening} onclick={() => open(false)}>{drawn ? 'Open all rooms' : opening ? 'Opening…' : 'Play in the browser'}</button>
+			{#if drawn}<button class="go" disabled={opening} onclick={() => open('drawn')}>{opening ? 'Opening…' : 'Play it drawn with Godot'}</button>{/if}
+			<button class={drawn ? 'raised' : 'go'} disabled={opening} onclick={() => open('all')}>{drawn ? 'Open all rooms' : opening ? 'Opening…' : 'Play in the browser'}</button>
+			<button disabled={opening} onclick={() => open('harbour')}>Go to the harbour</button>
 		</div>
 		{#if drawn}<p class="quiet">Both are the same world and the same trip. Harvests, buildings, defence and gifts are in all rooms, and that page also works with a screen reader.</p>{/if}
 		<div aria-live="polite">
@@ -53,6 +54,7 @@
 			<li><b>Keplr plays.</b> Lands and animals go to the wallet that you connect there, which may be another one than in this app.</li>
 			<li><b>Keep this app open.</b> A trip that you have not handed in is lost when the app closes.</li>
 			<li><b>Then rule.</b> After your first trip the map room opens on the same page. There you collect the harvest of your lands and build on them.</li>
+			<li><b>Sail to other planets.</b> Everyone can walk on the first one. To walk on a planet that somebody else opened, build a ship and steer it there from the harbour.</li>
 			<li><b>Walking is free.</b> Each new land or animal costs a small fee in test coins. Nothing you find is worth money.</li>
 		</ul>
 	</section>

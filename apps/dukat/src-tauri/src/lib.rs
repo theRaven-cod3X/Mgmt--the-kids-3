@@ -79,8 +79,8 @@ async fn addresses(node: State<'_, Node>) -> Result<Vec<String>, String> {
 
 /// Opens the big world in the person's own browser, where Keplr is. The window itself goes nowhere.
 #[tauri::command]
-async fn world_open(page: State<'_, Page>, drawn: bool, planet: u32) -> Result<(), String> {
-    page.world(drawn, planet).await
+async fn world_open(page: State<'_, Page>, room: page::Room, planet: u32) -> Result<(), String> {
+    page.world(room, planet).await
 }
 
 /// Whether this package brings the world drawn with Godot.

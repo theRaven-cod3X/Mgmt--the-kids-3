@@ -15,6 +15,26 @@ const AT: &str = "http://127.0.0.1:8119";
 /// It may look for the node first.
 const PATIENCE: Duration = Duration::from_secs(15);
 
+/// What can be opened: every room on one page, the world drawn with Godot, or the harbour with its ships.
+#[derive(Clone, Copy, PartialEq, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Room {
+    All,
+    Drawn,
+    Harbour,
+}
+
+impl Room {
+    /// The planet's number comes after it.
+    fn address(self) -> &'static str {
+        match self {
+            Room::All => "realm.html#planet=",
+            Room::Drawn => "shell/#planet=",
+            Room::Harbour => "sail.html#to=",
+        }
+    }
+}
+
 pub struct Page {
     program: PathBuf,
     /// The world drawn with Godot, if this package brings it.
@@ -42,8 +62,8 @@ impl Page {
         self.drawn.is_some()
     }
 
-    /// Opens the big world in the person's own browser: the page, or the one drawn with Godot.
-    pub async fn world(&self, drawn: bool, planet: u32) -> Result<(), String> {
+    /// Opens a room of the big world in the person's own browser.
+    pub async fn world(&self, room: Room, planet: u32) -> Result<(), String> {
         let mut child = self.child.lock().await;
         let mut heard = ask(AT).await;
         if heard == Heard::Nothing {
@@ -65,10 +85,10 @@ impl Page {
             }
         }
         match heard {
-            Heard::World if drawn && !there(&format!("{AT}/shell/")).await => {
+            Heard::World if room == Room::Drawn && !there(&format!("{AT}/shell/")).await => {
                 Err("the wallet’s page was already open without this game. End it and try again".into())
             }
-            Heard::World => browse(&format!("{AT}/{}#planet={planet}", if drawn { "shell/" } else { "realm.html" })),
+            Heard::World => browse(&format!("{AT}/{}{planet}", room.address())),
             Heard::Not(why) => Err(why),
             Heard::Nothing => Err("the game’s page does not answer".into()),
             Heard::Other => Err("another program, or an older wallet page, answers at 127.0.0.1:8119. End it and try again".into()),
