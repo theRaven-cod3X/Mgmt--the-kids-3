@@ -5,6 +5,18 @@ import { account, ask, sign } from '/sign.js';
 const $ = (id) => document.getElementById(id);
 const why = (e) => (/reject|denied/i.test(e?.message) ? 'You said no in Keplr. Nothing was sent.' : e?.message || String(e) || 'Something went wrong.');
 let me = null;
+// Pip's tasks and the golden hind come from two more files of dukat-wallet. An older one has none, and the game goes on without.
+const day = await import('./day.js').then((d) => d.follow(ask), () => null);
+
+/** Tells the day what happened, and puts what it says about it into the answer. A fault there never stops a trip. */
+function follow(path, got) {
+  try {
+    if (path.startsWith('realm?')) Object.assign(got, { glad: day.look(got, new URLSearchParams(path.slice(6)).get('address') || ''), hind: day.today().hind });
+    if (path === 'realm/begin') day.begin(got);
+    if (path === 'realm/do') Object.assign(got, day.step(got));
+  } catch (e) { console.warn('The day is not kept: ' + why(e)); }
+  return got;
+}
 
 // Godot calls these. An answer goes to "done" as one JSON text.
 window.doors = {
@@ -12,12 +24,17 @@ window.doors = {
   say: (words) => { $('words').textContent = words; },
   rooms: (planet) => { location.href = '/realm.html' + (planet ? '#planet=' + planet : ''); },
   harbour: (planet) => { location.href = '/sail.html#to=' + planet; },
+  sky: () => { location.href = '/sky.html'; },
+  today: () => JSON.stringify(day ? day.today() : {}),
   planet: () => Number(new URLSearchParams(location.hash.slice(1)).get('planet')) || 0,
   // A page that loads again, or that somebody keeps, shows the same planet.
   visit: (planet) => { history.replaceState(null, '', planet ? '#planet=' + planet : location.pathname); },
   // Godot's own requests take several frames each, and a trip asks seven times a second.
   async ask(path, body, done) {
-    try { done(JSON.stringify(await ask(path, body ? JSON.parse(body) : undefined))); } catch (e) { done(JSON.stringify({ error: why(e) })); }
+    try {
+      const got = await ask(path, body ? JSON.parse(body) : undefined);
+      done(JSON.stringify(day ? follow(path, got) : got));
+    } catch (e) { done(JSON.stringify({ error: why(e) })); }
   },
   async join(done) {
     try {

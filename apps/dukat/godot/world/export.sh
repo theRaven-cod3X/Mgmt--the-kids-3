@@ -11,4 +11,4 @@ cd "$(dirname "$(realpath "$0")")"
 # Godot says that all is well even when a script does not run.
 if grep -q ERROR "$out/export.log"; then exit 1; fi
 rm "$out/export.log"
-cp shell/shell.js shell/shell.css "$out/"
+cp shell/shell.js shell/day.js shell/shell.css "$out/"

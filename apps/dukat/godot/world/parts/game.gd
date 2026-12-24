@@ -26,6 +26,7 @@ var me := {}
 var planets: Array = [] # all of them, the first one first
 var paused := false
 var busy := false
+var glad := "" # what Pip says at the end of this trip
 var next := -1 # an act that waits for the next tick
 var push := Vector2i.ZERO # a direction from the pointer
 var gathering := false
@@ -139,6 +140,7 @@ func _furnish() -> void:
 	_press(bar, "closer", "+", func() -> void: _zoom(-1))
 	_press(bar, "further", "−", func() -> void: _zoom(1))
 	_press(bar, "planets", "Planets (L)", choose)
+	_press(bar, "today", "Today (T)", today)
 	_press(bar, "sound", "Sound off (M)", _sound)
 	_press(bar, "rooms", "All rooms (R)", func() -> void: doors.rooms(view.planet))
 
@@ -313,12 +315,67 @@ func look() -> void:
 	if view.seen and view.seen.won != got.won:
 		view.forget()
 	view.seen = got
+	_day(got)
 	if not view.trip and got.trip:
 		view.trip = got.trip
 	elif not got.trip and view.trip and not busy:
 		view.trip = {}
 	show_all()
 	view.refresh()
+
+
+# ---------- today: Pip's tasks, the golden hind, the Oracle ----------
+
+## What an answer brings besides the world. shell/day.js puts it there.
+func _day(got: Dictionary) -> void:
+	if got.has("hind"):
+		view.hind = got.hind
+	if got.get("glad"):
+		glad = got.glad
+
+
+func today() -> void:
+	if view.seen.is_empty():
+		return
+	var day := doors.today()
+	var more: Array[Control] = []
+	var tasks := VBoxContainer.new()
+	tasks.add_theme_constant_override("separation", 2)
+	more.append(tasks)
+	var heard := PackedStringArray()
+	for t: Dictionary in day.get("tasks", []):
+		var left := int(t.left)
+		var line := _text(t.words + ". " + ("Done." if t.done else "New today." if left == 7 else "Last day." if left == 1 else "Open for %d days." % left))
+		if t.done:
+			line.add_theme_color_override("font_color", View.CYAN)
+		tasks.add_child(line)
+		heard.append(line.text)
+	var hind: Variant = day.get("hind")
+	if hind:
+		more.append(_head("The golden hind"))
+		more.append(_text("She grazes near the temple of %s, on %s. %s" % [hind.temple, Say.land(int(hind.land)), "She stays there until your trip ends." if view.walking() else "Within the next hour she moves on. Everybody sees her in the same place."]))
+	if day.get("riddle"):
+		more.append(_head("The Oracle of Delphi"))
+		more.append(_text(day.riddle))
+	var choices := [["Close", close], ["My sky and story", doors.sky]]
+	if hind and not view.walking():
+		choices.insert(1, ["Show the hind", func() -> void:
+			view.show_at(Vector2(hind.x, hind.y), 256)
+			close()])
+	open("Today", "Pip’s tasks count when you come home. They earn no coins, and nothing is lost by staying away.", more, choices)
+	for l in more:
+		if l is Label:
+			heard.append(l.text)
+	doors.say("Today. " + ". ".join(heard).replace("..", "."))
+	var scroll := inside.get_parent() as ScrollContainer
+	scroll.set_deferred("scroll_vertical", 0) # there is much to read, from the top
+
+
+func _head(text: String) -> Label:
+	var l := _text(text)
+	l.add_theme_font_size_override("font_size", 22)
+	l.add_theme_color_override("font_color", View.GOLD)
+	return l
 
 
 # ---------- planets ----------
@@ -451,6 +508,7 @@ func _set_out(start: int, friend: int, attack: int) -> void:
 	if got.has("error"):
 		open("Not yet", got.error, [], [["Choose again", begin], ["Look at the map", close]])
 		return
+	glad = ""
 	view.trip = got
 	view.before = {}
 	paused = false
@@ -495,18 +553,22 @@ func _play(act: int, added: Array = []) -> Dictionary:
 		show_all()
 		return got
 	var said: Array = got.said if got.get("said") else []
+	_day(got)
 	view.step(got)
 	sounds.play(said)
+	var all := PackedStringArray()
 	if got.get("why"):
-		tell(Say.sentence(got.why))
+		all.append(Say.sentence(got.why))
 		gathering = false
 	else:
-		var all := PackedStringArray()
 		for s: String in said:
 			if TELLS.has(s) and not TELLS[s] in all:
 				all.append(TELLS[s])
-		if all.size():
-			tell(" ".join(all))
+	if got.get("news"):
+		all.append_array(PackedStringArray(got.news))
+		sounds.play(["friend"])
+	if all.size():
+		tell(" ".join(all))
 	show_all()
 	if got.over:
 		ended()
@@ -610,6 +672,8 @@ func ended() -> void:
 	if t.fell:
 		text = "What this trip found is lost" + (", but your raven brought one animal home. " if t.finds else ". All that you had before is safe. ")
 	text += "You beat " + Say.plural(int(t.beaten), "enemy", "enemies") + ". "
+	if glad:
+		text += glad + " "
 	var home := PackedStringArray()
 	for f: Dictionary in t.finds if t.finds else []:
 		home.append(view.seen.species[int(f.species)].name + " from " + Say.land(int(f.land)))
@@ -740,7 +804,7 @@ func show_all() -> void:
 	for name_: String in ["strike", "gather", "friend", "camp", "home", "pause"]:
 		buttons[name_].visible = on and free
 	var texts := {"begin": ["Begin a trip", "B"], "strike": ["Strike", "Space"], "gather": ["Gather", "hold G"], "friend": ["Meet the animal", "E"], "camp": ["Conquer" if on and _attacking() else "Build a camp", "C"],
-		"home": ["Go home", "H"], "pause": ["Go on" if paused else "Pause", "P"], "sound": ["Sound off" if sounds.on else "Sound on", "M"], "planets": ["Planets", "L"], "rooms": ["Rooms" if small else "All rooms", "R"]}
+		"home": ["Go home", "H"], "pause": ["Go on" if paused else "Pause", "P"], "sound": ["Sound off" if sounds.on else "Sound on", "M"], "planets": ["Planets", "L"], "today": ["Today", "T"], "rooms": ["Rooms" if small else "All rooms", "R"]}
 	for name_: String in texts:
 		buttons[name_].text = texts[name_][0] + ("" if small else " (%s)" % texts[name_][1])
 	buttons.begin.visible = not on and free and not view.seen.is_empty()
@@ -784,6 +848,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_PLUS, KEY_EQUAL, KEY_KP_ADD: _zoom(-1)
 		KEY_MINUS, KEY_KP_SUBTRACT: _zoom(1)
 		KEY_L: choose()
+		KEY_T: today()
 		KEY_M: _sound()
 		KEY_R: doors.rooms(view.planet)
 		KEY_B, KEY_ENTER: begin()

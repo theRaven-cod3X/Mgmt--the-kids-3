@@ -33,8 +33,8 @@ export const ART = {
   Ant: ['.k......', '..kk....', '.krrk...', '.rrrrkrr', '..rr.rrr', '.k.kk.rr', 'k..k.k..', '........'],
   Owl: ['.b....b.', '.bbbbbb.', '.ykyyky.', '.yyooyy.', '.bBBBBb.', '.bBBBBb.', '..bbbb..', '..o..o..'],
   Raven: ['........', '..uuu...', '.uuwku..', 'ooouuuu.', '..uuuuuu', '...uuuSu', '....o.o.', '........'],
+  hind: ['.y..y...', '.yy.y...', '..yyy...', '.ykyy...', '.yyyy...', '...yyyyy', '...yyyyw', '...o...o'],
 };
-ART.hind = ['.y..y...', '.yy.y...', '..yyy...', '.ykyy...', '.yyyy...', '...yyyyy', '...yyyyw', '...o...o']; // the Godot frame does not have her yet
 const pictures = new Map();
 export function art(name) {
   if (!pictures.has(name)) {
