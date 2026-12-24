@@ -244,6 +244,40 @@ func TestRoundsWithoutEnd(t *testing.T) {
 	}
 }
 
+func TestPipDrawsAPartOfEveryNewBoard(t *testing.T) {
+	t.Parallel()
+	for revision := uint32(1); revision < 10; revision++ {
+		p := puzzle(revision, 1)
+		n, old := Side(revision), Side(revision-1)
+		none := make([]byte, old*old/8)
+		for _, own := range []bool{true, false} {
+			b := p.colored(1, [3][]byte{p.Board, none, none}, own).now
+			var pips, solvers, players int
+			for y := range n {
+				for x := range n {
+					at, bit := y*b.all.w+x/64, uint64(1)<<(x%64)
+					lives := b.all.cells[at]&bit != 0
+					isNew := lives && (x >= old || y >= old || p.Board[(y*old+x)/8]>>((y*old+x)%8)&1 == 0)
+					his, theirs := b.pip.cells[at]&bit != 0, b.solver.cells[at]&bit != 0
+					require.False(t, his && theirs)
+					require.True(t, isNew || !his && !theirs, "what lived keeps its colour")
+					if his {
+						pips++
+						require.True(t, revision > topRevision && x%(n/2) < n/4 || revision <= topRevision && x >= n/2 && y < n/2)
+					} else if theirs {
+						solvers++
+					} else if isNew {
+						players++
+					}
+				}
+			}
+			require.Greater(t, pips, n*n/16/4, "revision %d", revision)
+			require.Equal(t, own, solvers == 0)
+			require.Equal(t, !own, players == 0)
+		}
+	}
+}
+
 func drawn(n int, patterns ...string) *board {
 	b := newBoard(n)
 	for _, p := range patterns {

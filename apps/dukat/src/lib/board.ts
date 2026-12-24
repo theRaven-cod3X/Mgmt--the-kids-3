@@ -48,7 +48,7 @@ export function life(world: Film, part = 0): Moment[] {
 		all.push({
 			draw: (c) => paint(c, side, at(0)),
 			stay: 2500,
-			words: `${part ? `Round ${count(number - WIDER + 1)} begins on the ${square(side)} board` : `The board grows to ${square(side)}`}. ${own ? 'The player solved it, so the new squares have the player’s colour.' : 'The solver’s new squares are pink.'}`
+			words: `${part ? `Round ${count(number - WIDER + 1)} begins on the ${square(side)} board` : `The board grows to ${square(side)}`}. Pip drew ${part ? 'the left half of the new squares' : 'the small drawing'}, ${own ? 'the player the rest.' : 'the solver the rest, in pink.'}`
 		});
 		generations.forEach((t, k) =>
 			all.push({
