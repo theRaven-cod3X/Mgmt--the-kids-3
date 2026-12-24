@@ -2,6 +2,7 @@
 // address (books.html#maya), and the print qualities with the prices they set. Reading a book needs no wallet.
 // Every book is also an NFT (server/book-nfts.js): only for a grown-up with the book's access code and MetaMask, one per wallet,
 // as an original or as a branch of another NFT. An NFT's QR code opens this page at #nft=<token>, which shows its record.
+import { showViews } from './page-views.js';
 import { bookEditions } from './dao-book.js';
 import { handbookText } from './handbook.js';
 import { adultVisit } from './gate.js';
@@ -82,12 +83,17 @@ function languageChooser() {
   };
 }
 
-const SHELVES = /** @type {const} */ ([['muses', 'Maya and Tayo: the project’s idea and its cryptography'], ['children', 'Pip’s books, for kids and grown-ups'], ['project', 'The books of the Game of Life']]);
-for (const [shelf, name] of SHELVES) {
-  $('book-list').append(el('h2', { class: 'shelf' }, [name]));
+const SHELVES = /** @type {const} */ ([['muses', 'Maya and Tayo: the project’s idea and its cryptography', 'Maya and Tayo'], ['children', 'Pip’s books, for kids and grown-ups', 'Pip’s books'], ['project', 'The books of the Game of Life', 'The Game of Life']]);
+// Each shelf is a screen of its own (page-views.js), after the one that opens a book with a code.
+/** @type {[string, string][]} */
+const places = [['book-counter', word('start')]];
+for (const [shelf, name, short] of SHELVES) {
+  const place = el('div', { id: 'shelf-' + shelf, 'data-view': 'shelf-' + shelf }, [el('h2', { class: 'shelf' }, [name])]);
+  places.push([place.id, short]);
+  $('book-list').append(place);
   for (const b of CURRENT_BOOKS.filter((x) => x.shelf === shelf)) {
-    if (b.key === 'dao') { $('book-list').append(daoCard()); continue; }
-    $('book-list').append(el('section', { class: 'card book', id: b.key }, [
+    if (b.key === 'dao') { place.append(daoCard()); continue; }
+    place.append(el('section', { class: 'card book', id: b.key }, [
       el('h2', {}, [b.title]),
       b.read ? el('p', { class: 'actions' }, [el('a', { class: 'btn primary', href: b.read }, ['Read it'])])
         : el('p', { class: 'soft', ...language, 'data-edition': b.key },
@@ -100,6 +106,10 @@ for (const [shelf, name] of SHELVES) {
     ]));
   }
 }
+places.push(['print', 'Print qualities']);
+$('book-counter').before(el('nav', { class: 'view-row', 'data-views': '', 'aria-label': 'On this page' },
+  places.map(([id, name]) => el('a', { href: '#' + id }, [name]))));
+showViews();
 
 // Only check the shelf when the reader asks to browse. Offline visitors can still open the manual.
 let checkedCatalogue = false;
@@ -518,12 +528,14 @@ function readCard() {
   document.addEventListener('click', event => {
     const a = event.target instanceof Element ? event.target.closest('a[data-book]') : null;
     if (a instanceof HTMLAnchorElement && a.dataset.book && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      showViews('book-counter');
       choose(a.dataset.book, true);
     }
   });
   $('read-action').querySelector('a')?.addEventListener('click', () => { if (unlocked) choose('', true); });
   const routeChoice = () => {
     const key = destinationKey();
+    if (places.some(([id]) => id === key)) return; // looking at another shelf keeps the open book
     if (key !== 'read' && key !== 'nft-get') choose(quizzes.some(([id]) => id === key) ? key : '', false);
   };
   window.addEventListener('hashchange', routeChoice);
@@ -635,10 +647,11 @@ $('signed-line').textContent = `Each quality costs ten times the one before. The
 // Opened at a book's address: bring that book into view.
 function destination() {
   const at = location.hash.slice(1);
-  if (at === 'book-list') void checkCatalogue();
+  if (at === 'book-list' || at.startsWith('shelf-')) void checkCatalogue();
   const nft = /^nft=([0-9a-fA-F]{32})$/.exec(at), branch = branchToken();
   if (nft) { document.getElementById('nft-record')?.remove(); showNft(nft[1].toLowerCase()); }
   else if (branch || at === 'nft-get' || at === 'read' || quizzes.some(([key]) => key === at)) {
+    showViews('book-counter');
     $('read').scrollIntoView();
   } else if (CURRENT_BOOKS.some(b => b.key === at)) document.getElementById(at)?.scrollIntoView();
 }

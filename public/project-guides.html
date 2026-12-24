@@ -25,6 +25,8 @@
 <link rel="stylesheet" href="age-door.css">
 <noscript><link rel="stylesheet" href="age-door-open.css"></noscript>
 <script type="module" src="age-door.js"></script>
+<link rel="stylesheet" href="page-views.css">
+<script type="module" src="page-views.js"></script>
 </head>
 <body id="larger" data-place="books" data-page="guides">
 <section class="age-door" id="age-door" aria-labelledby="age-door-title">
@@ -54,7 +56,9 @@
 <main id="top" tabindex="-1">
   <h1>Project READMEs</h1>
   <div class="pl-land" aria-hidden="true"></div>
-  <div class="cover tw:flex tw:items-center tw:justify-between tw:gap-8">
+  <h2 id="contents" class="label" tabindex="-1">Browse by topic</h2>
+  <nav class="view-row" data-views aria-label="Browse by topic"><a href="#play">Play and participate</a><a href="#governance">Governance and wallets</a><a href="#art">Art and identity</a><a href="#development">Development and stewardship</a></nav>
+  <div data-view="play" class="cover tw:flex tw:items-center tw:justify-between tw:gap-8">
     <div>
       <p class="label">Project library · Adults 18+</p>
       <p>From your first game to a vote in the Assembly, find the guide you need and read the original on GitHub.</p>
@@ -76,13 +80,6 @@
   </div>
   <div class="library tw:grid tw:items-start">
     <aside class="tw:grid tw:gap-2 tw:lg:gap-4" aria-label="Library navigation">
-      <nav aria-labelledby="contents">
-        <h2 id="contents" class="label" tabindex="-1">Browse by topic</h2>
-        <a href="#play">Play and participate</a>
-        <a href="#governance">Governance and wallets</a>
-        <a href="#art">Art and identity</a>
-        <a href="#development">Development and stewardship</a>
-      </nav>
       <details>
         <summary>How to suggest an edit</summary>
         <p>To change a README, sign in to GitHub and propose a pull request for review. Your account name and contribution may be public.</p>
@@ -91,7 +88,7 @@
       <p id="wiki-status">You can read all 18 sources on GitHub.</p>
     </aside>
     <div class="shelves tw:min-w-0">
-    <section aria-labelledby="play">
+    <section aria-labelledby="play" data-view="play">
       <h2 id="play" tabindex="-1">Play and participate</h2>
       <div class="tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:gap-4">
         <article id="game" tabindex="-1">
@@ -113,7 +110,7 @@
       </div>
       <a class="back" href="#contents">Back to topics ↑</a>
     </section>
-    <section aria-labelledby="governance">
+    <section aria-labelledby="governance" data-view="governance">
       <h2 id="governance" tabindex="-1">Governance and wallets</h2>
       <div class="tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:gap-4">
         <article id="wallets" tabindex="-1">
@@ -139,7 +136,7 @@
       </div>
       <a class="back" href="#contents">Back to topics ↑</a>
     </section>
-    <section aria-labelledby="art">
+    <section aria-labelledby="art" data-view="art">
       <h2 id="art" tabindex="-1">Art and identity</h2>
       <div class="tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:gap-4">
         <article id="raven" tabindex="-1">
@@ -157,7 +154,7 @@
       </div>
       <a class="back" href="#contents">Back to topics ↑</a>
     </section>
-    <section aria-labelledby="development">
+    <section aria-labelledby="development" data-view="development">
       <h2 id="development" tabindex="-1">Development and stewardship</h2>
       <div class="tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:gap-4">
         <article id="project" tabindex="-1">

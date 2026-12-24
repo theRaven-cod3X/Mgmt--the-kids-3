@@ -349,3 +349,44 @@ body[data-place].demo-body::before, body[data-place].demo-body .patrons::after {
 .p-box .actions + p { margin-block-start: 14px; }
 /* On wide screens the title keeps clear of the bar above it. */
 @media (min-width: 761px) { :is(#guide, #forum).demo > h1 { margin-block-start: 22px; } }
+
+/* Each screen of the guide starts right under its row. */
+[data-screen] .w-article > [data-view] > h2:first-child { margin-top: .3rem; }
+[data-screen] .f-rooms { margin-top: 12px; }
+
+@media (min-width: 60rem) { #forum .f-rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+
+/* Long lists on a phone: one short row for each seat, patron, room and field. */
+@media (max-width: 40rem) {
+  .p-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .p-card { grid-template-columns: 44px minmax(0, 1fr); justify-items: start; align-content: center; gap: 0 12px; padding: 8px 12px; text-align: start; }
+  .p-card .p-medal { grid-row: 1 / 4; align-self: center; width: 44px; height: 44px; margin: 0; font-size: 22px; }
+  .p-card :is(b, small, .p-seat) { grid-column: 2; line-height: 1.25; }
+  .s-seats small { display: none; } /* the list is in the seats' own order, and each seat's page has its number */
+  [data-screen] .f-cats, [data-screen] h2:has(+ .f-cats) { display: none; } /* every topic below names its own category */
+  .f-topics { gap: 8px; }
+  .f-topic > summary { padding: 8px 14px; gap: 0 12px; }
+  .f-rooms .f-topic > summary .f-replies { display: none; } /* each room has one reply */
+  .w-article .w-table .w-seats, .w-seats tbody { display: block; width: auto; }
+  .w-seats tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; border-block-end: 1px solid var(--line); }
+  .w-seats tr:not([id]) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .w-article .w-seats :is(th, td) { width: auto; padding: 0; border: 0; background: none; }
+  .w-article .w-seats th[scope="row"] { display: grid; grid-template-columns: 1.6em minmax(0, 1fr); align-items: center; width: auto; line-height: 1.2; }
+  .w-seats td:last-child { display: none; } /* the patrons have a page of their own, linked above */
+}
+
+/* On the smallest phones a seat's links go under its field, so no name is cut. */
+@media (max-width: 22rem) {
+  .w-seats tr { grid-template-columns: minmax(0, 1fr); padding-block: 6px; }
+  .w-article .w-seats td { padding-inline-start: 1.6em; }
+}
+
+/* Euterpe's shelves: one fold for each genre. */
+.p-shelf { margin-block-start: 8px; background: var(--pl-well); clip-path: var(--pl-steps); }
+.p-shelf > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 16px; cursor: pointer; font-weight: 800; list-style: none; }
+.p-shelf > summary::-webkit-details-marker { display: none; }
+.p-shelf > summary::after { content: '▾'; color: var(--pl-hue); }
+.p-shelf[open] > summary::after { content: '▴'; }
+.p-shelf > summary small { flex: none; margin-inline-start: auto; color: var(--pl-quiet); font-weight: 600; }
+.p-shelf > summary:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+.p-shelf .p-listen { padding: 0 16px 12px 34px; }

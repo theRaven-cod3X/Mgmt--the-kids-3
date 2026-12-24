@@ -95,7 +95,8 @@ async function check(browser, width, base, report) {
   assert.equal(await page.evaluate(() => window.history.length), history);
   await page.keyboard.press('Tab');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'size');
-  for (const name of ['Purpose','Follow the decision']) {
+  for (const [name, screen] of [['Purpose','simulator'],['Follow the decision','milestone']]) {
+    await el('.view-row a[href="#'+screen+'"]').press('Enter');
     const picker = page.getByRole('combobox',{name,exact:true});
     assert.equal(await picker.locator('option').count(), 4);
     for (const index of [1,2,3,0]) {
@@ -107,6 +108,9 @@ async function check(browser, width, base, report) {
       }));
     }
   }
+  await el('#milestone').waitFor();
+  assert.equal(await el('#simulator').isVisible(), false);
+  await el('.view-row a[href="#treasury"]').press('Enter');
   const models = el('#allocations .allocation-model');
   assert.equal(await models.count(), 2);
   assert.deepEqual(await models.locator('b').allTextContents(),
@@ -120,10 +124,9 @@ async function check(browser, width, base, report) {
   // Test Beeps, hypothetical DUKT and real money are three separate things.
   assert.deepEqual(await el('.allocation .units dt').allTextContents(), ['Test Beeps','DUKT','Real money']);
   assert.match(await el('.allocation .units').innerText(), /No cash value[\s\S]*not a balance[\s\S]*held, paid or exchanged/);
-  assert.match(await el('#treasury-work').innerText(), /SIMULATOR · ONE BUDGET YEAR · STAYS ON THIS DEVICE/i);
+  assert.match(await el('#simulator .eyebrow').textContent(), /SIMULATOR · ONE BUDGET YEAR · STAYS ON THIS DEVICE/i);
   const [a,b] = await models.evaluateAll(items => items.map(e => e.getBoundingClientRect()));
   assert(width === 1440 ? a.y === b.y && a.right <= b.left : a.bottom <= b.top && b.top-a.bottom < 24);
-  assert(b.bottom <= (await el('#treasury-work').boundingBox()).y);
   assert.deepEqual(await models.locator('.allocation-rate').allTextContents(),
     ['0% yearly inflation at launch','2% yearly inflation in the pilot']);
   await el('#supply-rules summary').press('Enter');
@@ -165,7 +168,7 @@ async function check(browser, width, base, report) {
   assert(await input.evaluate(e => e === document.activeElement));
   assert.equal(reads.length, before);
   await input.fill(receipts[4]);
-  await visit('validators');
+  await visit('training');
   await visit('assembly');
   assert.equal(await input.count(), 0);
   assert.equal(await page.evaluate(hash => [localStorage,sessionStorage].some(s => JSON.stringify(s).includes(hash)) ||
@@ -182,7 +185,7 @@ async function check(browser, width, base, report) {
   }
 
   const snapshot = {...base, validators:{...base.validators, lastApprovedReport:report}};
-  await visit('validators');
+  await visit('training');
   await read('round', {json:snapshot}, /Reviewed operator/);
   assert.match(await el('#round-view').innerText(), /3108/);
   assert.equal(await el('#round-view .model-status').innerText(), 'Operator summary · Not your device');
@@ -205,7 +208,7 @@ async function check(browser, width, base, report) {
   }
 
   for (const [kind, section, data, heading] of [
-    ['count','assembly',count,/Advisory result/i], ['round','validators',snapshot,/Reviewed operator/],
+    ['count','assembly',count,/Advisory result/i], ['round','training',snapshot,/Reviewed operator/],
   ]) {
     await visit(section);
     // WebKit can reject Response.json() with a DOMException named SyntaxError.

@@ -27,6 +27,8 @@
 <link rel="stylesheet" href="age-door.css">
 <noscript><link rel="stylesheet" href="age-door-open.css"></noscript>
 <script type="module" src="age-door.js"></script>
+<link rel="stylesheet" href="page-views.css">
+<script type="module" src="page-views.js"></script>
 </head>
 <body class="demo-body" id="larger" data-place="village" data-page="forum">
 <section class="age-door" id="age-door" aria-labelledby="age-door-title">
@@ -78,14 +80,14 @@
 <!-- /header -->
   <h1>The forum</h1>
   <div class="pl-land" aria-hidden="true"></div>
-  <p class="demo-banner"><b>Demo.</b> Read-only for adults, 18 and over. Pip and Beep are fictional. No account or post is needed. <a href="community.html#proposal">Try a sample proposal</a>.</p>
-  <p class="entrance">Explore the discussion rooms. Posting is closed in this preview. <a class="entrance-go" href="#rooms">Browse rooms →</a></p>
-  <nav id="browse" class="f-ages tw:grid tw:grid-cols-2 tw:md:grid-cols-4 tw:gap-2" aria-label="Browse the forum" tabindex="-1">
+  <nav id="browse" class="view-row" data-views aria-label="Browse the forum" tabindex="-1">
     <a href="#adults">🎮 Adults, 18+</a><a href="#rooms">Field rooms</a><a href="#youngsters">🔧 Teenagers, 13 to 17</a><a href="#kids">🌱 Kids, under 13</a>
   </nav>
-  <p class="soft">Pick a room and compare Pip’s question with Beep’s reply. Which point would you check first?</p>
+  <div data-view="adults"><p class="demo-banner"><b>Demo.</b> Read-only for adults, 18 and over. Pip and Beep are fictional. No account or post is needed. <a href="community.html#proposal">Try a sample proposal</a>.</p></div>
+  <p class="entrance" data-view="adults">Explore the discussion rooms. Posting is closed in this preview. <a class="entrance-go" href="#rooms">Browse rooms →</a></p>
+  <p class="soft" data-view="rooms">Pick a room and compare Pip’s question with Beep’s reply. Which point would you check first?</p>
 
-  <section id="adults" aria-labelledby="adults-title">
+  <section id="adults" aria-labelledby="adults-title" data-view="adults">
   <h2 id="adults-title" class="f-age-title">🎮 Adults, 18 and over</h2>
   <p class="soft">These sample topics show how a discussion could begin. Posting is closed.</p>
 
@@ -226,6 +228,9 @@
     </details></li>
   </ol>
 
+  </section>
+
+  <section aria-labelledby="rooms" data-view="rooms">
   <h2 id="rooms">The field rooms</h2>
   <p class="soft">One room for each field of human life: the 27 seats of the DAO’s Senate. The people of a field find each other here, and the field’s senator listens. A room for one field still hears every side: Beep always brings the view not yet heard, and the forum’s other voice does the same for real posts.</p>
 <!-- rooms: written by node scripts/community-demo.mjs from public/rooms.js and the Charter's seats -->
@@ -576,13 +581,13 @@
 <!-- /rooms -->
   </section>
 
-  <section id="youngsters" aria-labelledby="youngsters-title">
+  <section id="youngsters" aria-labelledby="youngsters-title" data-view="youngsters">
   <h2 id="youngsters-title" class="f-age-title">🔧 Teenagers, 13 to 17</h2>
   <p>The forum is for adults, so teenagers do not post here. They have <b>Pip’s talk corner</b> in the workshop: the same fields as rooms, each with a question from Pip to talk about with friends, family or a class. It keeps nothing and sends nothing.</p>
   <p class="actions"><a class="btn" href="https://malign.tech/teens-talk.html">Open the teenagers’ talk corner</a></p>
   </section>
 
-  <section id="kids" aria-labelledby="kids-title">
+  <section id="kids" aria-labelledby="kids-title" data-view="kids">
   <h2 id="kids-title" class="f-age-title">🌱 Kids, under 13</h2>
   <p>Kids never post anywhere. In Pip’s garden they have a <b>talk corner</b> of their own: little questions about drawing, music, animals, numbers and stories, to talk about with a grown-up. It keeps nothing and sends nothing.</p>
   <p class="actions"><a class="btn" href="https://malign.me/kids-talk.html">Open the kids’ talk corner</a></p>

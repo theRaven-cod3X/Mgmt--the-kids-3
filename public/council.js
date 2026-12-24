@@ -1,6 +1,7 @@
 // Fictional exercises for the adult DAO guide. No player, account, wallet or remote ballot.
 import { el } from './elements.js';
 import { FOUNDING_START } from './economy.js';
+import { showViews } from './page-views.js';
 import {
   RULES, SEATS, mayStand, countSeat, countRunoff, proposalStage, charterAdopted, tally,
   handoverAt, founderRole, electionCalendar,
@@ -60,6 +61,12 @@ function panel(label, title, ...children) {
   return el('article', { class: 'panel council-panel' }, [
     el('p', { class: 'eyebrow', text: label }), el('h2', { text: title }), ...children,
   ]);
+}
+/** The screen of its room that shows an exercise (page-views.js). @param {string} name @param {HTMLElement} node @param {boolean} [own] */
+function screen(name, node, own = true) {
+  node.dataset.view = name;
+  if (own) node.id = name; // the room itself already has the name of its first screen
+  return node;
 }
 /** @param {...HTMLElement} controls */
 const controls = (...controls) => el('div', { class: 'council-controls' }, controls);
@@ -161,7 +168,7 @@ function opinion(field) {
     controls(attendance.label, view.label), consent.label, note,
     copy('The Senate publishes its reasons and each senator’s position. The Assembly vote opens after ' +
       votingOpens / DAY + ' days even if the Senate gives no opinion.'),
-    el('div', { class: 'row' }, [link('Try the Assembly vote', '#assembly'), link('Read the Charter', '#constitution')]));
+    el('div', { class: 'row' }, [link('Try the Assembly vote', '#practice'), link('Read the Charter', '#constitution')]));
 }
 
 // Topic guide, in the same order as docs/CHARTER.md. The complete original and
@@ -327,7 +334,7 @@ function founder() {
   return panel('Parts IV and XIV · Draft timetable', 'Who holds responsibility?',
     copy('Explore the planned transfer of control. These dates describe the draft and cannot confirm a live election or a transfer.'),
     date.label, result, copy('The 99 signed books are the Founder’s personal work. They give no extra vote or office.'),
-    el('div', { class: 'row' }, [link('Study the Charter', '#constitution'), link('Try a Senate election', '#senate')]));
+    el('div', { class: 'row' }, [link('Study the Charter', '#constitution'), link('Try a Senate election', '#election')]));
 }
 
 /** Install after the DAO router so the selected field is current on each hash change. */
@@ -339,10 +346,11 @@ export function setupCouncil() {
     const seat = SEATS.find(s => s.key === field?.value);
     if (!work || !seat || selected === seat.key) return;
     selected = seat.key;
-    work.replaceChildren(election(seat.name), opinion(seat.name));
+    work.replaceChildren(screen('election', election(seat.name)), screen('meeting', opinion(seat.name)));
+    showViews();
   }
   followSeat();
   window.addEventListener('hashchange', followSeat);
-  document.getElementById('charter-work')?.replaceChildren(constitution(), amendment());
+  document.getElementById('charter-work')?.replaceChildren(screen('constitution', constitution(), false), screen('change', amendment()));
   document.getElementById('founder-work')?.replaceChildren(founder());
 }

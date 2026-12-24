@@ -80,7 +80,9 @@ function answer(event) {
   // The game's own page for the young shows the doors to the garden and the workshop.
   if (says !== 'ok') { location.replace('./#pip'); return; }
   set(true);
-  const aimed = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+  // A screen of a long page (page-views.js) starts at its own link in the row.
+  const aimed = location.hash.length > 1 && ([...document.querySelectorAll('nav[data-views] a[aria-current]')].find((link) =>
+    link.getAttribute('href') === location.hash && !link.closest('[hidden]') && '#' + link.closest('[data-views-of]')?.id !== location.hash) ?? document.getElementById(location.hash.slice(1)));
   if (aimed) aimed.scrollIntoView();
   // The keyboard goes on from the place a link aimed at, or from the page's title.
   for (const place of [aimed, document.querySelector('main h1')]) {

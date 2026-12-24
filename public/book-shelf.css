@@ -80,7 +80,9 @@
 #books #nft-privacy { display: grid; gap: 9px; }
 #nft-get .mint-form .actions { margin-top: 12px; }
 #nft-get .mint-result { margin-block: 16px; }
-#books #book-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+#books #book-list { grid-template-columns: minmax(0,1fr); }
+#books :is(#book-list,#book-list > [data-view]:not([hidden])) { display: grid; gap: 18px; }
+#books #book-list > [data-view] { grid-template-columns: repeat(2,minmax(0,1fr)); }
 #books #book-list :is(.shelf,#dao,#nft-record) { grid-column: 1 / -1; }
 #books #book-list .book { min-width: 0; padding: 18px; gap: 10px; }
 #books #book-list .book .actions:last-child { margin-block-start: auto; }
@@ -111,7 +113,7 @@
   #books .reader-inputs { grid-template-columns: minmax(0,1fr); }
   #books .codes-head { grid-template-columns: minmax(0,1fr); }
   #books #read-action { grid-column: 1; grid-row: auto; }
-  #books #book-list { grid-template-columns: minmax(0,1fr); }
+  #books #book-list > [data-view] { grid-template-columns: minmax(0,1fr); }
   #books .kicker { margin-top: 4px; }
   #books .shelf-options { column-gap: 14px; }
   #books .reader-open .actions { display: grid; grid-template-columns: minmax(0,1fr); }

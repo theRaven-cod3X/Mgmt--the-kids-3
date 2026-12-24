@@ -26,6 +26,8 @@
   <link rel="stylesheet" href="age-door.css">
   <noscript><link rel="stylesheet" href="age-door-open.css"></noscript>
   <script type="module" src="age-door.js"></script>
+<link rel="stylesheet" href="page-views.css">
+<script type="module" src="page-views.js"></script>
   <script type="module" src="dao.js"></script>
 </head>
 <body data-place="temple" data-page="dao">
@@ -118,8 +120,9 @@
         <a href="#constitution">Constitution<small>Search the Charter</small></a>
       </div>
     </section>
-    <section id="assembly" aria-label="Assembly">
-      <article class="panel pilot-lead">
+    <section id="assembly" aria-label="Assembly" data-views-of>
+      <nav class="view-row" data-views aria-label="On this page"><a href="#assembly">The pilot</a><a href="#practice">Practise a vote</a></nav>
+      <article class="panel pilot-lead" data-view="assembly">
         <p class="eyebrow">Members · Advisory pilot</p><h2>One member, one vote</h2>
         <p>Open your adult game wallet to check the question, dates and eligibility. Signing with Keplr or Leap costs nothing and moves no funds. Once recorded, your vote is final.</p>
         <details><summary>Who can see my vote?</summary>
@@ -132,7 +135,7 @@
         <p class="check-hint">Totals and receipt hashes can be published after closing if at least five people voted. No wallet is needed to read a public count.</p>
         <div id="count-view" class="public-readout"><div id="count-status" role="status"></div><div id="count-detail"></div></div>
       </article>
-      <div class="columns tw:grid tw:gap-4 tw:lg:gap-6">
+      <div id="practice" data-view="practice" class="columns tw:grid tw:gap-4 tw:lg:gap-6">
         <article class="panel">
           <p class="eyebrow">Ordinary decision · Practice</p>
           <h2>Replay a caption</h2>
@@ -158,8 +161,9 @@
         </aside>
       </div>
     </section>
-    <section id="senate" aria-label="Senate">
-      <article class="panel chamber tw:grid tw:grid-cols-1 tw:md:grid-cols-2 tw:gap-4 tw:lg:gap-6 tw:items-center">
+    <section id="senate" aria-label="Senate" data-views-of>
+      <nav class="view-row" data-views aria-label="On this page"><a href="#senate">The seats</a><a href="#election">An election</a><a href="#meeting">A meeting</a></nav>
+      <article data-view="senate" class="panel chamber tw:grid tw:grid-cols-1 tw:md:grid-cols-2 tw:gap-4 tw:lg:gap-6 tw:items-center">
         <div>
           <nav id="seats" aria-label="Senate fields"><strong aria-hidden="true">✦<br><span>27<span> seats</span></span></strong></nav>
           <label class="picker" hidden>Find a field <select id="field"></select></label>
@@ -171,12 +175,13 @@
         </div>
       </article>
       <div id="council-work"></div>
-      <article class="panel"><h2>What senators do</h2>
+      <article class="panel" data-view="senate"><h2>What senators do</h2>
         <p>Prepare proposals, declare conflicts and explain the reasons for their opinions. The Assembly elects each seat for three years, with a limit of two consecutive terms. Ten endorsements are required to stand.</p>
-        <div class="row"><a href="senate.html">The Senate’s pages</a><a href="#assembly">Assembly practice</a><a href="#founder">Founding term</a><a href="wiki.html#seats">All seats</a></div>
+        <div class="row"><a href="senate.html">The Senate’s pages</a><a href="#practice">Assembly practice</a><a href="#founder">Founding term</a><a href="wiki.html#seats">All seats</a></div>
       </article>
     </section>
-    <section id="constitution" aria-label="Constitution">
+    <section id="constitution" aria-label="Constitution" data-views-of>
+      <nav class="view-row" data-views aria-label="On this page"><a href="#constitution">The Charter</a><a href="#change">Change the Charter</a></nav>
       <div id="charter-work"></div>
       <noscript><a href="books.html#dao">Read the draft Charter in the DAO book</a></noscript>
     </section>
@@ -191,8 +196,9 @@
       </article>
       <div id="founder-work"></div>
     </section>
-    <section id="treasury" aria-label="Treasury">
-      <article class="allocation" aria-labelledby="allocation-title">
+    <section id="treasury" aria-label="Treasury" data-views-of>
+      <nav class="view-row" data-views aria-label="On this page"><a href="#treasury">The supply</a><a href="#limits">Yearly limits</a><a href="#team">The team’s share</a><a href="#simulator">Can it afford it?</a><a href="#milestone">An example</a></nav>
+      <article data-view="treasury" class="allocation" aria-labelledby="allocation-title">
         <div class="supply tw:flex tw:items-center">
           <img src="dao-dukat.png" width="100" height="100" alt="">
           <div><p class="eyebrow">One supply · The earlier split and the plan</p>
@@ -228,14 +234,14 @@
       </article>
       <div id="treasury-work"></div>
       <div class="columns tw:grid tw:gap-4 tw:lg:gap-6">
-        <article class="panel"><p class="eyebrow">The plan · 80 / 20</p>
+        <article class="panel" data-view="team"><p class="eyebrow">The plan · 80 / 20</p>
           <h2>11,666,667 dukáty</h2>
           <div id="pools"></div>
           <p>The Assembly would control the treasury’s 80%. The team’s 20% would open day by day until 25 April 2030 and pay the running costs. It cannot be staked and carries no extra votes.</p>
           <p>Until 25 April 2027 comes the seed: what opens is shared 65 / 35. The seed is counted inside the 20%.</p>
           <a href="tokenomics.html">See the plan, square by square →</a>
         </article>
-        <article class="panel"><h2>Spending rules</h2>
+        <article class="panel" data-view="limits"><h2>Spending rules</h2>
           <p>Up to 5% requires an ordinary decision. Larger amounts require two votes at least 30 days apart, each with 20% turnout and two-thirds support. Wait at least seven days for ordinary spending and fourteen for a Charter change.</p>
           <h3>Three of five signers</h3>
           <p>Proposed extra approval for all spending, control changes and upgrades after the vote and waiting period. The design still needs review.</p>
@@ -245,8 +251,9 @@
         </article>
       </div>
     </section>
-    <section id="validators" aria-label="Validators">
-      <article class="world-stage tw:grid tw:items-center">
+    <section id="validators" aria-label="Validators" data-views-of>
+      <nav class="view-row" data-views aria-label="On this page"><a href="#validators">The board</a><a href="#training">The training pool</a><a href="#contribution">A contribution</a></nav>
+      <article data-view="validators" class="world-stage tw:grid tw:items-center">
         <div class="world-instructions tw:min-w-0"><p class="eyebrow">Proof of Game · Local rehearsal</p>
           <h2>A world becomes a block</h2>
           <p>Pip pairs your drawing with a second one. The next world grows from this one’s final board. Can you predict what survives?</p>
@@ -256,7 +263,7 @@
         <div class="board-wrap tw:min-w-0 tw:justify-self-center tw:text-center"><canvas id="life-proof" width="512" height="512" role="img" aria-label="Pip’s example world"></canvas><div id="world-stats" role="status"></div></div>
       </article>
       <div id="validator-work"></div>
-      <article class="panel">
+      <article class="panel" data-view="training">
         <p class="eyebrow">Operator publication · Optional</p><h2>Last reviewed training round</h2>
         <p>Check for an operator’s reviewed snapshot. Your local world and budget stay on this device. Test Beeps have no cash value.</p>
         <button class="outline" type="button" id="load-round" aria-controls="round-view" hidden>Check for a published report</button>

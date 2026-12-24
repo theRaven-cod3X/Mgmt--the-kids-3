@@ -32,7 +32,7 @@ import { HEROES, artSvg } from './hero-art.js';
 import { homePanel } from './arrival.js';
 import { icon, groupNavigation, roadmapLink, locationLabel, paintMusic, showPersistence, trapTab } from './stage.js';
 import { mountPractice, PracticeRound } from './practice.js';
-import { practicePage, gameRules } from './practice-page.js';
+import { practicePage, gameRules, screenRow } from './practice-page.js';
 import { arcadeRules } from './scene-arcade.js';
 import { extraRules } from './scene-extra.js';
 import { drawDock } from './dock.js';
@@ -1670,7 +1670,7 @@ function chrome(route) {
   const solo = left.length === 1 && !middle.length && !right.length;
   $('hud').className = 'hud' + (solo ? ' solo' : '');
   $('hud').replaceChildren(el('div', { class: 'hud-left' }, left), el('div', { class: 'hud-actions' }, middle), el('div', { class: 'hud-right' }, right));
-  $('hud').hidden = ['home', 'credits', 'finale', 'practice', 'learn'].includes(route) || (route === 'language' && firstRun);
+  $('hud').hidden = ['home', 'credits', 'finale', 'practice', 'learn', 'rules'].includes(route) || (route === 'language' && firstRun);
   // On a phone the bottom menu takes the place of a bar that only says New game (Play is in the menu).
   const dock = $('dock'), docked = !['credits', 'finale'].includes(route) && !(route === 'language' && firstRun);
   dock.hidden = !docked;
@@ -2047,7 +2047,7 @@ function choosePlayer() {
 
 // This exercise belongs to the current visit. No IDs, answers or selected
 // worlds in history entries, URLs, local preferences or requests.
-/** @typedef {'games' | 'wallet' | 'players' | 'play'} JuryDoor */
+/** @typedef {'places' | 'wallet' | 'players' | 'play'} JuryDoor */
 /** @type {{ owner: Player, backTo: JuryDoor, origin: number | null, match: ReturnType<typeof juryGame>,
  * appeal?: ReturnType<typeof appealGame> } | null} */
 let juryVisit = null;
@@ -2066,9 +2066,9 @@ function juryEntry(me, backTo, record) {
       go('jury');
     } }, [
     backTo === 'players' && record ? mosaicCanvas(record.levels, record.right, t('Your mosaic'), 'jury-thumb') : null,
-    backTo === 'games' ? t('Play') : record ? t('Practice with this world') : t('Pip’s world jury'),
+    backTo === 'places' ? t('Play') : record ? t('Practice with this world') : t('Pip’s world jury'),
   ]);
-  if (backTo === 'games') return control;
+  if (backTo === 'places') return control;
   return el('div', { class: 'jury-entry' }, [control, el('p', { class: 'soft', text: t(handbookText('world.jury')) })]);
 }
 
@@ -2097,6 +2097,15 @@ function playerShelf() {
 }
 
 // ---------- pages ----------
+/** @param {'film' | 'games'} screen */
+function howToPlay(screen) {
+  const { page, dispose } = practicePage({ calm, tip: (key) => t(handbookText(key)), create: () => go('new'), choose: choosePlayer,
+    hasPlayers: store.list().length > 0, larger: store.slow(), screen });
+  disposePage = dispose;
+  return page;
+}
+/** @returns {[string, string][]} */
+const gameScreens = () => [['games', t('Pip’s games')], ['places', t('Pip’s other games')], ['stations', t('Pip’s twelve stations')]];
 const pages = {
   // The first screen. Nobody is signed in when the page opens, so friends can share one device, and no player's
   // name is shown here. One green button starts everything; under it, the short guides.
@@ -2112,36 +2121,39 @@ const pages = {
     });
   },
 
-  // The same numbered activities as the film, plus the age-gated game and
-  // the existing doors to Pip's other sites. No unlocks; a player sees only their own best scores.
+  // The same numbered activities as the film, plus the age-gated game. No unlocks; a player sees only their own best scores.
   games() {
+    const me = store.current();
+    stepBar({ back: () => go(me ? 'play' : 'home'), next: newGame, nextLabel: t('New game'), nextIcon: 'play' });
+    const { shelf, dispose } = playerShelf();
+    disposePage = dispose;
+    return column([
+      el('section', { class: 'games-sky', 'aria-labelledby': 'games-title' }, [
+        el('div', { class: 'games-heading' }, [
+          el('h1', { id: 'games-title', text: t('Pip’s games') }),
+          el('div', { class: 'pl-land', 'aria-hidden': 'true' }),
+          screenRow(gameScreens(), 'games'),
+          gameLinks(unlockedPlayer(), 'games', choosePlayer, () => { keepOpen = 'google'; }),
+        ]),
+        shelf,
+      ]),
+      el('p', { class: 'season' }, seasonWords()),
+    ], 'games-hub');
+  },
+
+  // The main game, the world's players, the doors to Pip's other sites, the community and the wallet.
+  places() {
     const me = store.current();
     /** @param {string} picture the <svg> @param {string} tag @param {string} title @param {string} text @param {Child} [more] */
     const card = (picture, tag, title, text, more) => el('div', { class: 'option with-art' + (tag ? ' main-game' : '') }, [el('span', { class: 'pick-art', html: picture }),
       el('div', {}, [tag ? el('span', { class: 'pick-tag', text: tag }) : null, el('h2', { text: title }), el('p', { class: 'soft', text }), more])]);
     /** A door to one of Pip's other sites. @param {string} href @param {string} label */
     const door = (href, label) => el('a', { class: 'btn', href, rel: 'noreferrer', text: label });
-    stepBar({ back: () => go(me ? 'play' : 'home'), next: newGame, nextLabel: t('New game'), nextIcon: 'play' });
-    const { shelf, dispose } = playerShelf();
-    disposePage = dispose;
+    stepBar({ back: () => go('games'), next: newGame, nextLabel: t('New game'), nextIcon: 'play' });
     const large = store.slow();
     return column([
-      el('section', { class: 'games-sky', 'aria-labelledby': 'games-title' }, [
-        el('div', { class: 'games-heading' }, [
-          el('h1', { id: 'games-title', text: t('Pip’s games') }),
-          el('div', { class: 'pl-land', 'aria-hidden': 'true' }),
-          gameLinks(unlockedPlayer(), 'games', choosePlayer, () => { keepOpen = 'google'; }),
-        ]),
-        shelf,
-        el('nav', { class: 'games-films', 'aria-label': t('Discover') }, [
-          // Mars sends adults here (malign.io's "Pip’s games" card): a visible way to the game home, as well as the bar's arrow.
-          el('a', { href: '#home', text: t('Game home') }),
-          el('button', { type: 'button', text: t('Opening film'), 'data-tip': t(handbookText('start.film')), onclick: () => openFilm(false) }),
-          el('a', { href: '#credits', text: t('Credits') }),
-          el('a', { href: '#friends', text: t('Unsung Heroes') }),
-          roadmapLink(),
-        ]),
-      ]),
+      el('h1', { text: t('Pip’s other games') }), el('div', { class: 'pl-land', 'aria-hidden': 'true' }),
+      screenRow(gameScreens(), 'places'),
       el('div', { class: 'options games' }, [
         card(pipFace('', PIP_COLOR), t('The main game'), t('The Game of Life'), t('Draw two patterns, make your prophecy, and play against {ai}, the game’s own AI. Every player can play it, and it stays on this device.', { ai: PIP_NAME }),
           // Pip's twelve stations: the sticker book along his journey, filled by the worlds a player makes.
@@ -2159,24 +2171,31 @@ const pages = {
         COMMUNITY_OPEN && me && isAdult(me) ? card(sketch('share'), '', t('The community'), t('The forum and the wiki, for adults: talk about the game, and read the Charter of the DAO.'),
           el('div', { class: 'actions' }, [door(SITES.forum, t('Forum')), door(SITES.wiki + '/wiki/Charter', t('Wiki: the Charter'))])) : null,
         me && unlockedPlayer() === me ? (walletReady(me)
-          ? card(sketch('crypto'), '', t('Pip’s world jury'), t(handbookText('world.jury')), el('div', { class: 'actions' }, juryEntry(me, 'games')))
+          ? card(sketch('crypto'), '', t('Pip’s world jury'), t(handbookText('world.jury')), el('div', { class: 'actions' }, juryEntry(me, 'places')))
           : card(sketch('crypto'), '', t('The crypto quiz'), t('Four careful questions before a wallet, one a screen. For adults, in Keep your player.'),
             el('div', { class: 'actions' }, el('a', { class: 'btn', href: '#wallet', text: t('Take the quiz'),
               'data-tip': plain(handbookText('wallet.quiz')), onclick: showWalletPanel })))) : null,
       ]),
-      el('p', { class: 'season' }, seasonWords()),
+      el('nav', { class: 'games-films', 'aria-label': t('Discover') }, [
+        // Mars sends adults here (malign.io's "Pip’s games" card): a visible way to the game home, as well as the bar's arrow.
+        el('a', { href: '#home', text: t('Game home') }),
+        el('button', { type: 'button', text: t('Opening film'), 'data-tip': t(handbookText('start.film')), onclick: () => openFilm(false) }),
+        el('a', { href: '#credits', text: t('Credits') }),
+        el('a', { href: '#friends', text: t('Unsung Heroes') }),
+        roadmapLink(),
+      ]),
     ], 'games-hub');
   },
 
   jury() {
     const me = unlockedPlayer();
     if (!me || !walletReady(me) || youngDoor) return pages.games();
-    if (!juryVisit || juryVisit.owner !== me) juryVisit = { owner: me, backTo: 'games', origin: null, match: juryGame() };
+    if (!juryVisit || juryVisit.owner !== me) juryVisit = { owner: me, backTo: 'places', origin: null, match: juryGame() };
     const visit = juryVisit, { match, backTo, appeal } = visit;
     const scene = match.read(), games = me.games;
     const current = () => juryVisit === visit && visit.match === match && unlockedPlayer() === me && walletReady(me) &&
       !youngDoor && (scene.example || games === me.games);
-    const onChange = () => { if (!current() && currentRoute() === 'jury') { juryVisit = null; replacePage('games'); } };
+    const onChange = () => { if (!current() && currentRoute() === 'jury') { juryVisit = null; replacePage('places'); } };
     window.addEventListener('storage', onChange);
     disposePage = () => window.removeEventListener('storage', onChange);
     let leaving = false;
@@ -2275,6 +2294,7 @@ const pages = {
     });
     return column([
       kicker(t('Pip’s games')), el('h1', { text: t('Pip’s twelve stations') }), el('div', { class: 'pl-land', 'aria-hidden': 'true' }),
+      screenRow(gameScreens(), 'stations'),
       el('p', { class: 'season' }, seasonWords()),
       el('p', { text: t('Pip’s journey has twelve stations, one for each animal of the zodiac. Each station has a challenge for a world. The worlds you make earn the stickers.') }),
       track,
@@ -2287,12 +2307,9 @@ const pages = {
 
   // How to play: the short film in eight scenes, the steps, and the rules of each of Pip's games. It has no board
   // to try, so it asks nothing and leaves the player alone.
-  learn() {
-    const { page, dispose } = practicePage({ calm, tip: (key) => t(handbookText(key)), create: () => go('new'), choose: choosePlayer,
-      hasPlayers: store.list().length > 0, larger: store.slow() });
-    disposePage = dispose;
-    return page;
-  },
+  learn() { return howToPlay('film'); },
+  // The rules of every one of Pip's games, on a screen of their own.
+  rules() { return howToPlay('games'); },
 
   // One long page: the short film, How to play, the board to try, the way to a real player, the balance games
   // and every one of Pip's games. Only the board waits for the age question; the rest is open to read and play.
@@ -4773,7 +4790,7 @@ function replacePage(route) {
 // ---------- turning the page ----------
 // Every screen is one of two kinds. A scene is one screen: a question, a round of the game, the heroes. A long page
 // (the gallery, About, the lists) scrolls inside its own frame and remembers how far its reader was.
-const SCENES = new Set(['home', 'games', 'who', 'new', 'you', 'manual', 'profiles', 'human', 'pin', 'matters', 'pip', 'wallet', 'play', 'credits', 'finale', 'friends', 'hero']);
+const SCENES = new Set(['home', 'games', 'places', 'who', 'new', 'you', 'manual', 'profiles', 'human', 'pin', 'matters', 'pip', 'wallet', 'play', 'credits', 'finale', 'friends', 'hero']);
 // Direction comes from the controls or history. Keep setup, lock and routing
 // decisions here. The presenter sees route names and a single fresh DOM tree.
 const contrast = matchMedia('(forced-colors: active)');

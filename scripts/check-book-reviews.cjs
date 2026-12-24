@@ -85,8 +85,11 @@ async function run() {
       await page.locator('#review-back').click();
       assert.equal(await focus(page), 'reader-title');
       // Nobody reads a waiting review, and leaving the book forgets the form.
+      // Another shelf is another screen, and the open book waits on its own.
+      await page.locator('.view-row a[href="#shelf-children"]').click();
       await page.locator('#pip-pets .reviews summary').click();
       await page.locator('#pip-pets .review-body [role=status]').waitFor();
+      await page.locator('.view-row a[href="#book-counter"]').click();
       await page.locator('#read-review').click();
       await page.locator('#review-words').fill('Half a thought');
       await page.locator('#read-reset').click();
@@ -144,6 +147,7 @@ async function run() {
       await tellYear(page);
       await page.route('**/api/books/reviews/pip-pets', (route) => route.fulfill({ status: 503, json: {} }), { times: 1 });
       const box = page.locator('#pip-pets .reviews');
+      await page.locator('.view-row a[href="#shelf-children"]').press('Enter');
       await box.locator('summary').focus();
       await page.keyboard.press('Enter');
       await box.locator('.bad').waitFor();
