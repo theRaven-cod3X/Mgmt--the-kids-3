@@ -15,13 +15,11 @@ import { fromDigits, place, step } from './life.js';
  * @property {number} mark the player's block style in this match, 0 to MARKS - 1
  * @property {Uint8Array} small his squares on the 8 × 8 board
  * @property {Uint8Array} big his squares on the 16 × 16 board
- * @property {Guess | null} guess his prophecy, made before the player's; in the shared world he takes the other side
- * @property {Uint8Array} [start] a round of the shared world: the whole board it began with
- * @property {boolean} [won] and whether the player won it, by that world's own rule
+ * @property {Guess | null} guess his prophecy, made before the player's
  */
 /** @typedef {{ squares: number, prophecy: number, share: number, points: number }} Side points for the prophecy and for the squares, and their sum */
 /** @typedef {{ you: Side, pip: Side, survived: number, bonus: number, won: boolean | null }} Match won: true for the player, false for Pip, null for a draw */
-/** What a finished match keeps on the device. `start` is the whole board of a round in the one shared world, whose own rule decided `won`. @typedef {{ small: string, big: string, guess: Guess, mark: number, won: boolean | null, start?: string }} FoeRecord */
+/** What a finished match keeps on the device. `start` is the whole board of a round in the shared world of December 2026, whose own rule decided `won`; new rounds are not kept. @typedef {{ small: string, big: string, guess: Guess, mark: number, won: boolean | null, start?: string }} FoeRecord */
 
 export const PIP_NAME = 'Pip';
 export const PIP_CELL = 4; // after red, green and blue (life.js)
@@ -63,31 +61,31 @@ const SHAPES = [
 
 /**
  * Pip's squares for one drawing: on empty squares only, and never more than the player used.
- * @param {Cells} mine @param {number} size @param {number} seed @param {Cells | null} [land] a world that is already on the board @returns {Uint8Array}
+ * @param {Cells} mine @param {number} size @param {number} seed @returns {Uint8Array}
  */
-export function pipDraws(mine, size, seed, land = null) {
+export function pipDraws(mine, size, seed) {
   const used = held(Uint8Array.from(mine, (on) => (on ? 1 : 0)), 1);
-  const taken = land ? Uint8Array.from(mine, (on, i) => on || land[i]) : mine, free = taken.length - (land ? held(Uint8Array.from(taken, (on) => (on ? 1 : 0)), 1) : used);
+  const free = mine.length - used;
   let mix = seed;
   for (let i = 0; i < mine.length; i++) if (mine[i]) mix = Math.imul(mix ^ (i + 1), 16777619);
   const roll = dice(mix ^ size), pick = (/** @type {number} */ n) => Math.floor(roll() * n);
-  const budget = Math.min(land ? Math.ceil(free / 4) : free, used - pick(Math.floor(used / 4) + 1)); // on a shared world he leaves room to live
+  const budget = Math.min(free, used - pick(Math.floor(used / 4) + 1));
   let best = new Uint8Array(mine.length), bestLead = -Infinity;
   if (!budget) return best;
   for (let attempt = 0; attempt < TRIES; attempt++) {
     const his = new Uint8Array(mine.length);
     let left = budget;
-    for (let turn = land ? budget : 40; left && turn; turn--) {
+    for (let turn = 40; left && turn; turn--) {
       const shape = SHAPES[pick(SHAPES.length)], x = pick(size), y = pick(size);
       const spots = shape.map(([dx, dy]) => ((y + dy) % size) * size + (x + dx) % size);
-      if (shape.length > left || spots.some((i) => taken[i] || his[i])) continue;
+      if (shape.length > left || spots.some((i) => mine[i] || his[i])) continue;
       for (const i of spots) his[i] = 1;
       left -= shape.length;
     }
     // What is left over goes on single squares, so a crowded board still gets an answer.
-    const open = [...his.keys()].filter((i) => !taken[i] && !his[i]);
+    const open = [...his.keys()].filter((i) => !mine[i] && !his[i]);
     while (left) { his[open.splice(pick(open.length), 1)[0]] = 1; left--; }
-    let board = together(taken, his, 1);
+    let board = together(mine, his, 1);
     for (let g = 0; g < LOOK; g++) board = step(board, size);
     const lead = held(board, PIP_CELL) - held(board, 1);
     if (lead > bestLead) { best = his; bestLead = lead; }

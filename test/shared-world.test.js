@@ -4,10 +4,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ANIMALS } from '../playground/animals.js';
 import { pieceSquares, rowsOf, squaresBetween, stepsBack, turned } from '../public/board-tools.js';
-import { FEWEST, MATCH_STEP, STEPS, WEEK_ANIMALS, cousin, field, grownBoard, measureBar, weekOf, weekStart } from '../public/world-rules.js';
+import { BEEP_CELL, OWN_UNITS, PIECES, PRIZES, RIVALS, STEPS, WEEK_ANIMALS, cellOf, costOf, dice, field, grownBoard, patternsOf, rivalAdds, rivalDraws, rivalSeed, unitOf, weekOf, weekStart } from '../public/world-rules.js';
 import { createWorld, step } from '../public/life.js';
-import { PIP_CELL, held, pipDraws, recordedStart, together } from '../public/duel.js';
-import { LARGE_PIECES, PIECES, unitOf } from '../public/shared-world.js';
+import { PIP_CELL, held, recordedStart } from '../public/duel.js';
 import { SHARED_FILES } from '../scripts/shared-world.mjs';
 
 const read = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
@@ -21,7 +20,7 @@ test('every site carries the shared files, unchanged', () => {
 test('six steps, each twice as wide', () => {
   assert.deepEqual(STEPS.map((s) => s.size), [8, 16, 32, 64, 128, 256]);
   assert.deepEqual(STEPS.map((s) => s.gens), [6, 12, 24, 216, 1944, 17496]);
-  assert.equal(STEPS[MATCH_STEP].size, 32);
+  assert.equal(PRIZES.length, STEPS.length - 1); // a prize for every round that has another one after it
 });
 
 test('a new world begins every Monday at midnight UTC, the same for everybody', () => {
@@ -38,12 +37,9 @@ test('the week’s animals are the garden’s animals', () => {
   assert.deepEqual(WEEK_ANIMALS.map(({ name, rows }) => ({ name, rows: [...rows] })), ANIMALS.map(({ name, rows }) => ({ name, rows: [...rows] })));
 });
 
-/** A repeatable random source. @param {number} seed */
-const dice = (seed) => () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return ((seed ^ (seed >>> 15)) >>> 0) / 4294967296; };
+const SIDES = [2, PIP_CELL, BEEP_CELL];
 /** @param {number} n @param {() => number} roll @param {number} [part] */
-const crowd = (n, roll, part = 0.3) => Uint8Array.from({ length: n * n }, () => (roll() < part ? (roll() < 0.5 ? 2 : PIP_CELL) : 0));
-/** @param {Uint8Array} board @param {number} generations */
-const barOf = (board, generations) => { const work = measureBar(board, generations); for (;;) { const now = work.next(); if (now.done) return now.value; } };
+const crowd = (n, roll, part = 0.3) => Uint8Array.from({ length: n * n }, () => (roll() < part ? SIDES[Math.floor(roll() * SIDES.length)] : 0));
 
 test('the fast world is life.js, square by square and colour by colour, also after it has settled', () => {
   for (const n of [16, 32, 64]) {
@@ -63,8 +59,8 @@ test('the fast world is life.js, square by square and colour by colour, also aft
 test('the fast world skips only squares that stand still: nearly empty, blinking, wandering and dying worlds', () => {
   const n = 128, at = (...squares) => { const board = new Uint8Array(n * n); for (const [x, y, colour] of squares) board[y * n + x] = colour; return board; };
   const glider = [[60, 60, 2], [61, 61, 2], [59, 62, 2], [60, 62, PIP_CELL], [61, 62, 2]];
-  const worlds = { empty: at(), dying: at([5, 5, 2], [6, 5, PIP_CELL]), block: at([0, 0, 2], [127, 0, 2], [0, 127, PIP_CELL], [127, 127, PIP_CELL]),
-    blinking: at([31, 9, 2], [32, 9, PIP_CELL], [33, 9, 2]), wandering: at(...glider, [90, 90, 2], [91, 90, 2], [92, 90, PIP_CELL]) };
+  const worlds = { empty: at(), dying: at([5, 5, 2], [6, 5, PIP_CELL]), block: at([0, 0, 2], [127, 0, 2], [0, 127, BEEP_CELL], [127, 127, PIP_CELL]),
+    blinking: at([31, 9, 2], [32, 9, PIP_CELL], [33, 9, 2]), wandering: at(...glider, [90, 90, 2], [91, 90, BEEP_CELL], [92, 90, PIP_CELL]) };
   for (const [name, start] of Object.entries(worlds)) {
     let board = start;
     const world = field(start, 2), leap = field(start, 2);
@@ -82,41 +78,73 @@ test('the board grows to twice its width, with the old world in the middle', () 
   assert.equal(next.filter(Boolean).length, old.filter(Boolean).length);
 });
 
-test('the bar is the same for the same board, and never the answer itself', () => {
-  const board = crowd(32, dice(8));
-  assert.equal(barOf(board, 24), barOf(board, 24));
-  assert.equal(barOf(new Uint8Array(64), 6), FEWEST);
-  const near = cousin(board, dice(3));
-  assert.equal(near.filter(Boolean).length, board.filter(Boolean).length);
-  assert.notDeepEqual(near, board);
+/** @param {'pip' | 'beep'} who @param {Uint8Array} board @param {number} used @param {number} gens @param {number} seed */
+const drawingOf = (who, board, used, gens, seed) => { const work = rivalDraws(who, board, 2, used, gens, seed); for (;;) { const now = work.next(); if (now.done) return now.value; } };
+/** The player lays units anywhere on the free ground, without any plan. @param {Uint8Array} land @param {number} ink @param {readonly { rows: readonly string[] }[]} units @param {() => number} roll */
+function laysUnits(land, ink, units, roll) {
+  const n = Math.sqrt(land.length), mine = new Uint8Array(land.length);
+  for (let k = 0, left = ink; k < 200; k++) {
+    const { rows } = units[Math.floor(roll() * units.length)], squares = pieceSquares(rows, Math.floor(roll() * land.length), n);
+    if (squares.length > left || squares.some((i) => land[i] || mine[i])) continue;
+    for (const i of squares) mine[i] = 1;
+    left -= squares.length;
+  }
+  return mine;
+}
+
+test('Pip and Beep draw on free ground, with no more squares than the player, and the same again for the same board', () => {
+  for (const who of /** @type {const} */ (['pip', 'beep'])) for (let k = 1; k < 8; k++) {
+    const roll = dice(k), board = grownBoard(crowd(16, roll)).map((v) => v || (roll() < 0.1 ? 2 : 0)), used = 40;
+    const drawn = drawingOf(who, board, used, 24, k);
+    assert.ok(held(drawn, 1) > 0 && held(drawn, 1) <= used, `${who} drew ${held(drawn, 1)}`);
+    assert.ok(!drawn.some((v, i) => v && board[i]), `${who} drew on a square that was taken`);
+    assert.deepEqual(drawingOf(who, board, used, 24, k), drawn);
+  }
 });
 
-test('survive or die is a real question: both happen often, however much is drawn', () => {
-  for (const size of [8, 16, 32, 64]) for (const part of [0.1, 0.22, 0.4]) {
-    const roll = dice(size * 100 + part * 10), { gens } = /** @type {{ gens: number }} */ (STEPS.find((s) => s.size === size)), games = 60;
-    let lived = 0;
-    for (let k = 0; k < games; k++) {
-      const mine = Uint8Array.from({ length: size * size }, () => (roll() < part ? 1 : 0)), board = together(mine, pipDraws(mine, size, k, new Uint8Array(size * size)), 1);
-      const world = field(board); world.run(gens);
-      if (world.count() >= barOf(board, gens)) lived++;
+test('at half-time Pip and Beep each add at most one unit, on free ground', () => {
+  for (const who of /** @type {const} */ (['pip', 'beep'])) for (let k = 1; k < 8; k++) {
+    const board = crowd(32, dice(k), 0.12), added = [...rivalAdds(who, board, 2, 12, k)];
+    assert.ok(added.length > 0 && added.length <= 40 && added.every((i) => !board[i]), who);
+    assert.equal(new Set(added).size, added.length);
+  }
+});
+
+test('every opponent can be beaten and can be lost to, by somebody who lays units without a plan', () => {
+  const won = { pip: 0, world: 0, beep: 0 }, games = 24, steps = STEPS.slice(0, 4);
+  for (let k = 0; k < games; k++) for (const who of RIVALS) {
+    const roll = dice(k + 1);
+    let land = new Uint8Array(64);
+    for (const [level, { size, gens, ink, goals }] of steps.entries()) {
+      const mine = level ? laysUnits(land, ink, patternsOf(Math.ceil(level / 2)), roll) : weekStart(k + 1), board = land.map((v, i) => v || (mine[i] ? 2 : 0));
+      if (who !== 'world') drawingOf(who, board, held(mine, 1), gens, rivalSeed(k + 1)).forEach((v, i) => { if (v) board[i] = cellOf(who); });
+      const world = field(board, 2);
+      world.run(gens);
+      const end = world.board(), alive = end.filter(Boolean).length;
+      if (level && (who === 'beep' ? held(end, 2) > held(end, BEEP_CELL) : alive >= goals[who])) won[who]++;
+      assert.ok(who === 'pip' || !end.includes(PIP_CELL), `${size} wide: only the players of this round are on the board`);
+      land = grownBoard(end);
     }
-    assert.ok(lived > games * 0.25 && lived < games * 0.8, `${size} wide, ${part} drawn: ${lived} of ${games} survived`);
   }
+  const played = games * (steps.length - 1);
+  for (const who of RIVALS) assert.ok(won[who] > played * 0.2 && won[who] < played * 0.9, `${who}: ${won[who]} of ${played} rounds won`);
 });
 
-test('Pip draws around the world that is there, with no more squares than the player', () => {
-  for (let k = 1; k < 20; k++) {
-    const roll = dice(k), land = grownBoard(crowd(16, roll)), mine = land.map((v) => (!v && roll() < 0.1 ? 1 : 0)), his = pipDraws(mine, 32, k, land);
-    assert.ok(held(his, 1) > 0 && held(his, 1) <= held(mine, 1));
-    assert.ok(!his.some((v, i) => v && (mine[i] || land[i])));
-  }
+test('the week’s start fits the squares of the first round, and every unit the round it is won for', () => {
+  for (let week = 1; week <= 12; week++) assert.ok(held(weekStart(week), 1) <= STEPS[0].ink, `world ${week}`);
+  PRIZES.forEach((units, won) => { for (const u of units) assert.ok(costOf(u.rows) <= STEPS[won + 1].ink, u.name); });
+  assert.equal(patternsOf(0).length, PIECES.length);
+  assert.equal(patternsOf(PRIZES.length).length, PIECES.length + PRIZES.flat().length);
+  assert.equal(costOf(['.#.', '..#', '###']), 5);
+  assert.ok(OWN_UNITS > 0);
 });
 
+const ALL = patternsOf(PRIZES.length);
 test('the units do what their names say', () => {
-  const unit = (/** @type {string} */ name) => /** @type {{ rows: readonly string[] }} */ ([...PIECES, ...LARGE_PIECES].find((u) => u.name === name)).rows;
+  const unit = (/** @type {string} */ name) => /** @type {{ rows: readonly string[] }} */ (ALL.find((u) => u.name === name)).rows;
   /** @param {string} name @param {number} n */
   const alone = (name, n) => { const b = new Uint8Array(n * n); for (const i of pieceSquares(unit(name), (n / 2) * n + n / 2, n)) b[i] = 1; return b; };
-  for (const u of [...PIECES, ...LARGE_PIECES]) assert.ok(u.rows.every((r) => r.length === u.rows[0].length), u.name);
+  for (const u of ALL) assert.ok(u.rows.every((r) => r.length === u.rows[0].length), u.name);
   assert.deepEqual([createWorld(alone('Beacon', 32)).finish().period, createWorld(alone('Pulsar', 32)).finish().period], [2, 3]);
   for (const [name, wide] of /** @type {[string, number][]} */ ([['Spaceship', 5], ['Big spaceship', 7]])) { // two squares along in four generations
     const start = alone(name, 32); let now = start;
@@ -139,8 +167,8 @@ test('a drawing can be kept as a unit of its own', () => {
   assert.equal(unitOf(wide), null);
 });
 
-test('a kept Meadow comes back as the board it was, and a damaged one not at all', () => {
-  const board = crowd(32, dice(5)), record = { small: '', big: '', start: board.join('') };
+test('a Meadow kept before the rules changed comes back as the board it was, and a damaged one not at all', () => {
+  const board = crowd(32, dice(5)).map((v) => (v === BEEP_CELL ? 0 : v)), record = { small: '', big: '', start: board.join('') };
   assert.deepEqual(recordedStart('', '', record, 2), board);
   assert.equal(recordedStart('', '', { ...record, start: record.start.slice(1) }, 2), null);
 });

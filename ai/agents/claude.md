@@ -415,5 +415,7 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - `public/shared-world.js` is the whole game; `options.menu` adds a page's own entries to its *Game menu* and `options.bar` its bottom bar. Change it in `public/`, then run `node scripts/shared-world.mjs`.
 - `field()` in `world-rules.js` is a fast copy of `life.js` for big boards: it skips still land and leaps over a world that only repeats. The tests hold it to `life.js` square by square, colours included. Change both or neither.
 - On a young page the own board is hidden by `.practice-closed` (`our-world.js`). A link into it opens it first, so old addresses still work.
+- The opponents live in `world-rules.js` too: `rivalDraws` (squares before the round), `rivalAdds` (one pattern at half-time), `BEEP` (how strong Beep is on each board) and `goals` in `STEPS`. The patterns are `PIECES` and `PRIZES`. Beep's cell is 5; the players' are 1 to 3 and Pip's is 4.
+- Rounds of the main game are not kept with an adult's games any more. Older records with a `start` board still open (`recordedStart`).
 - The search for a bag of seeds (`world-search.js`) is gone from the game. Mining on the practice chain (`tools/dukat-chain/mining`) is a different thing and stays.
 - `scripts/check-*.cjs` reach another opponent through *Game menu*, then *Other ways to play*.

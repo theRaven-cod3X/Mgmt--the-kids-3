@@ -6136,6 +6136,7 @@
   "playground/teens.html"
  ],
  "Pulsar": [
+  "playground/kids.html",
   "playground/life-toy.js",
   "playground/teens.html"
  ],
@@ -6834,15 +6835,7 @@
   "playground/kids.html",
   "playground/teens.html"
  ],
- "It stays awake": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
  "Life continues": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "It falls asleep": [
   "playground/kids.html",
   "playground/teens.html"
  ],
@@ -6866,10 +6859,6 @@
   "playground/kids.html",
   "playground/teens.html"
  ],
- "What will happen?": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
  "Watching it play out": [
   "playground/kids.html",
   "playground/teens.html"
@@ -6879,14 +6868,6 @@
   "playground/teens.html"
  ],
  "Skip to the end": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "You guessed it!": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "What a surprise!": [
   "playground/kids.html",
   "playground/teens.html"
  ],
@@ -7716,7 +7697,9 @@
   "crossroads/questions.js"
  ],
  "The world": [
-  "crossroads/questions.js"
+  "crossroads/questions.js",
+  "playground/kids.html",
+  "playground/teens.html"
  ],
  "“I don’t know”": [
   "crossroads/questions.js"
@@ -8025,10 +8008,6 @@
  "Old stories, new dreams and small brave steps, for everyone who has been young for a long time. Large print. 50 pages.": [
   "playground/pip-riddle.js"
  ],
- "You draw, then Pip draws. Then you say whether life survives.": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
  "Units": [
   "playground/kids.html",
   "playground/teens.html"
@@ -8057,42 +8036,7 @@
   "playground/kids.html",
   "playground/teens.html"
  ],
- "The board grew. Draw again": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "Your world survived and waits in the middle. Draw around it.": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "That world died out, so the new land is empty. Draw a new one.": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "Will life survive?": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "Your world stays awake if at least {0} squares are awake after {1} days.": [
-  "playground/kids.html"
- ],
- "Life survives if at least {0} squares are alive after {1} generations.": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "Pip takes the other side. Whoever is right wins the round.": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
  "You won the round": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "Pip won the round": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "Then the board becomes twice as wide, up to the Planet. If life survived, your world stays in the middle. If not, the next board starts empty.": [
   "playground/kids.html",
   "playground/teens.html"
  ],
@@ -8282,5 +8226,113 @@
  ],
  "Pip’s rooftop · PIP THE BOT LLM": [
   "crossroads/rooftop.html"
+ ],
+ "Squares left: {0}": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Not enough squares left. Erase some first.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Half-time": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Add one pattern anywhere, or go on without.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Go on": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Win a round": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "With Pip": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Against Beep": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Pip helps. You both win with {0} living squares at the end.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "You draw alone. You win with {0} living squares at the end.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Beep draws against you. Win with more living squares than Beep at the end.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Who do you play this round?": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Everything that lived moved here in its own colour. Draw around it.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Nothing was left alive. Draw a new world.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Skip to half-time": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "You and Pip both won": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "The world won the round": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Not enough life this time": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "New pattern: {0}": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Your world is a planet now. Rounds won: {0} of {1}.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Pick who you play, then draw with patterns or by hand. Every round has a set number of squares.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Pip helps life to last, and you both win. The world only waits to see if you can do it alone. Beep draws against you and wants more squares than you.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "At half-time everyone may add one pattern. Then the board becomes twice as wide, whoever won, and everything alive moves on.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Every round you win brings a new pattern.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Won {0} of {1}": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Beep is drawing…": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Beep won the round": [
+  "playground/kids.html",
+  "playground/teens.html"
  ]
 }
