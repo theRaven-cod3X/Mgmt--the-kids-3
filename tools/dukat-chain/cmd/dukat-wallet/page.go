@@ -235,8 +235,9 @@ func keplrChain(id, node string) object {
 		}
 		return out
 	}
-	// A price for one gas, in millionths. The chain never asks less than 0.001.
-	fee := coin(object{"gasPriceStep": object{"low": 0.0015, "average": 0.002, "high": 0.005}})
+	// A price for one gas, in millionths. The chain never asks less than 0.001. A payment that Keplr makes by itself also has to
+	// cover the world that carries it: "low" does for up to 10 dukáty, "average" up to 1,000, "high" for any amount.
+	fee := coin(object{"gasPriceStep": object{"low": 0.0025, "average": 0.005, "high": 0.01}})
 	return object{
 		"chainId": id, "chainName": "Dukát practice (" + strings.TrimPrefix(id, practice) + ")",
 		"rpc": strings.TrimSuffix(node, "/"), "rest": "http://" + restAt,

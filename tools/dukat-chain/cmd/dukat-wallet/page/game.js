@@ -328,6 +328,13 @@ function askToGrow(w) {
 }
 sends($('grow').querySelector('form'), () => [{ do: 'open_world', world: chosen.id, maxFee: chosen.next.maxFee }, 'Your world wants to grow']);
 
+function automate(w) {
+  $('auto-words').textContent = 'When your part of the waiting fees covers what growing costs, the world asks for a bigger board by itself. Pip’s purse helps, and your deposit pays the rest. Growing costs '
+    + nice(w.carries.cost) + ' DUKT now.';
+  form('auto', w);
+}
+sends($('auto').querySelector('form'), (f) => [{ do: 'automate_world', world: chosen.id, amount: f.amount }, 'Your world grows by itself']);
+
 function stake(w) {
   $('join-words').textContent = 'Only who stakes at least ' + nice(seen.minStake) + ' DUKT can hand in an answer. You can take it back at any time. A false answer burns ' + seen.burned
     + '% of it, and this program checks each answer before you sign.';
@@ -417,12 +424,28 @@ function picture(w) {
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', 'The board now');
   if (!w.settled) return canvas;
-  const key = w.id + w.generations;
+  const key = w.id + w.generations + '+' + w.walked;
   if (!boards.has(key)) boards.set(key, ask('world?id=' + w.id).catch(() => { boards.delete(key); return null; }));
   boards.get(key).then((got) => {
     if (got?.now) paint(canvas, w.side, (i) => Number(got.now[i]));
   });
   return canvas;
+}
+
+const holds = { alive: 'It still has room.', growing: 'It is growing now.', waiting: 'The waiting fees do not cover the cost yet.', deposit: 'The deposit is too small. Add to it.', biggest: 'This is the biggest board there is.' };
+
+/** What a world does for payments, for its owner. */
+function carrying(k) {
+  const box = el('div', { className: 'search' });
+  const line = (words, className = 'quiet') => box.append(el('p', { className, textContent: words }));
+  line('Carried ' + plural(k.carried, 'payment', 'payments') + ' · ' + (k.rests ? 'It rests until it grows' : 'Room for ' + count(k.room) + ' more'), '');
+  line('You earn ' + k.share + '% of each carrying fee. Not collected yet: ' + nice(k.earned) + ' DUKT');
+  if (k.cost) {
+    line(plural(k.waiting, 'fee waits', 'fees wait') + ' for it to grow, of at most ' + count(k.mostWaiting) + '. They would bring you ' + nice(k.worth) + ' DUKT.');
+    line('Growing costs ' + nice(k.cost) + ' DUKT' + (number(k.helps) === '0' ? '.' : ', and Pip’s purse gives ' + nice(k.helps) + ' of it.'));
+  }
+  if (k.automatic) line('Grows by itself · Deposit ' + nice(k.deposit) + ' DUKT. ' + (holds[k.holds] || ''));
+  return box;
 }
 
 function card(w) {
@@ -445,12 +468,16 @@ function card(w) {
     line(w.generations ? 'This is the biggest board there is.' : 'Nothing lived here, so it cannot grow.');
   }
   if (w.stake) line('Your stake: ' + nice(w.stake) + ' DUKT');
+  if (mine && w.carries) text.append(carrying(w.carries));
   if (w.asked) text.append(work(w) || '');
   if (mine && w.next) button('Ask for a bigger board', () => askToGrow(w), 'go');
   if (page.me && w.asked && !w.stake) button('Join with a stake', () => stake(w), mine ? '' : 'go');
   button(w.side > 32 ? 'Watch it grow' : m ? 'Watch the match' : 'Watch it live', async () => { try { await watch(w.id); } catch (e) { tell('Not done', whyNot(e)); } });
   if (w.stake) button('Take your stake back', press({ do: 'leave_world', world: w.id }, 'Your stake is back'));
   if (mine && w.asked) button('Close the request', press({ do: 'close_world', world: w.id }, 'Closed. The fee is back'));
+  if (mine && w.carries && number(w.carries.earned) !== '0') button('Collect ' + nice(w.carries.earned) + ' DUKT', press({ do: 'collect_world', world: w.id }, 'Collected'));
+  if (mine && w.carries?.cost) button(w.carries.automatic ? 'Add to the deposit' : 'Let it grow by itself', () => automate(w));
+  if (mine && w.carries?.automatic) button('Pause growing by itself', press({ do: 'pause_world', world: w.id }, 'Paused. The unused deposit is back'));
   if (mine && !w.asked) button('Give it away', () => form('give', w));
   if (acts.childElementCount) text.append(acts);
   return el('li', { className: 'block world' }, picture(w), text);

@@ -53,10 +53,11 @@ type Keeper struct {
 	bank      bankkeeper.Keeper
 	games     Recorder
 	authority string
+	carrier   Carrier
 }
 
 func NewKeeper(kv store.KVStoreService, bank bankkeeper.Keeper, games Recorder, authority string) Keeper {
-	return Keeper{kv, bank, games, authority}
+	return Keeper{kv, bank, games, authority, nobody{}}
 }
 
 // ---------- Rules ----------
@@ -191,7 +192,7 @@ func NextRound(w World, r Rules) (Round, error) {
 
 // grownHead commits to the history before it, so no revision can be changed or reordered.
 func grownHead(before string, r Revision) string {
-	sum := sha256.Sum256(fmt.Appendf(nil, "pip-revision/1\n%s\n%d\n%s\n%d\n%d\n%s", before, r.Number, r.Solver, r.Nonce, r.Generations, r.BoardHash))
+	sum := sha256.Sum256(fmt.Appendf(nil, "pip-revision/2\n%s\n%d\n%d\n%s\n%d\n%d\n%s", before, r.Walked, r.Number, r.Solver, r.Nonce, r.Generations, r.BoardHash))
 	return hex.EncodeToString(sum[:])
 }
 
@@ -239,7 +240,7 @@ func (k Keeper) solve(ctx context.Context, msg *MsgSolveWorld, solver sdk.AccAdd
 			sdk.NewAttribute("solver", msg.Solver), sdk.NewAttribute("burned", lost.String())))
 		return &MsgSolveWorldResponse{Paid: "0"}, k.save(ctx, key(stakePrefix, w.Id, solver...), &left)
 	}
-	r := Revision{Number: round.Revision, Solver: solver.String(), Nonce: msg.Nonce, Generations: round.Target, BoardHash: boardHash}
+	r := Revision{Number: round.Revision, Solver: solver.String(), Nonce: msg.Nonce, Generations: round.Target, BoardHash: boardHash, Walked: w.Walked}
 	r.Head = grownHead(w.Head, r)
 	if err := k.save(ctx, key(revisionPrefix, w.Id, binary.BigEndian.AppendUint32(nil, r.Number)...), &r); err != nil {
 		return nil, err
@@ -257,8 +258,11 @@ func (k Keeper) solve(ctx context.Context, msg *MsgSolveWorld, solver sdk.AccAdd
 			return nil, err
 		}
 	}
-	w.Revision, w.Generations, w.Head, w.Round = r.Number, r.Generations, r.Head, nil
+	w.Revision, w.Generations, w.Head, w.Round, w.Walked = r.Number, r.Generations, r.Head, nil, 0
 	now.EventManager().EmitEvent(sdk.NewEvent("world_grew", sdk.NewAttribute("world", w.Id), sdk.NewAttribute("solver", msg.Solver),
 		sdk.NewAttribute("generations", fmt.Sprint(w.Generations)), sdk.NewAttribute("paid", round.Fee)))
-	return &MsgSolveWorldResponse{Accepted: true, Paid: round.Fee}, k.save(ctx, key(worldPrefix, w.Id), &w)
+	if err := k.save(ctx, key(worldPrefix, w.Id), &w); err != nil {
+		return nil, err
+	}
+	return &MsgSolveWorldResponse{Accepted: true, Paid: round.Fee}, k.carrier.Checked(ctx, w, round.Target)
 }

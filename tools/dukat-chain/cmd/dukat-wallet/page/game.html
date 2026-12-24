@@ -69,6 +69,10 @@
       <li class="block"><details><summary>How your world grows</summary>
         <p>You ask for a board twice as wide and set a fee aside. Other players’ computers then look for new squares that keep it developing for <span data-rule="times">9</span> times as many generations. The biggest board is 256 × 256.</p>
         <p>The first right answer makes your NFT grow, and whoever found it gets the whole fee. The world stays yours. If you close the request before that, the fee comes back to you.</p></details></li>
+      <li class="block"><details><summary>How your world earns</summary>
+        <p>Every payment on this chain travels in a world and uses up one generation that the validators have checked. It pays a small carrying fee. The longer your world has lived, the bigger your part of it: from 20% to 50%. Pip’s purse gets 20% and helps worlds to grow. The validators get 30%, and what is left is burned.</p>
+        <p>When nothing new happens on the board any more, the world rests. Fees can then wait for it to grow, for up to 30 days. The coins themselves always arrive at once.</p>
+        <p>You can let it grow by itself. When your part of the waiting fees covers the cost, it asks for a bigger board and pays from the deposit you gave it.</p></details></li>
       <li class="block"><details><summary>What a stake is for</summary>
         <p>Whoever wants to hand in answers first puts at least <span data-rule="minStake">1</span> DUKT behind the world. Only coins are staked, never the NFT or points. The coins come back whenever the player takes them.</p>
         <p>A wrong answer burns <span data-rule="burned">5</span>% of the stake. Pip never touches it. A stake earns nothing by itself: only a right answer is paid.</p></details></li>
@@ -117,6 +121,15 @@
   <h2 id="grow-title">Ask for a bigger board</h2>
   <p id="grow-words"></p>
   <p class="quiet">The fee waits on the chain and goes to whoever finds the board. You can close the request and take the fee back until then.</p>
+  <p class="wrong" role="alert" hidden></p>
+  <div class="acts"><button type="button" class="cancel" data-close>Cancel</button><button class="go">Open Keplr</button></div>
+</form></dialog>
+
+<dialog id="auto" aria-labelledby="auto-title"><form method="dialog">
+  <h2 id="auto-title">Let it grow by itself</h2>
+  <p id="auto-words"></p>
+  <p class="quiet">Half of what the world earns refills the deposit until the next growth is covered. You can pause at any time and take the unused deposit back. Somebody’s computer still has to find the board.</p>
+  <label>Add to the deposit, in DUKT<input name="amount" required inputmode="decimal" autocomplete="off" value="0"></label>
   <p class="wrong" role="alert" hidden></p>
   <div class="acts"><button type="button" class="cancel" data-close>Cancel</button><button class="go">Open Keplr</button></div>
 </form></dialog>

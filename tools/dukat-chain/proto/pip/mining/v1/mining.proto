@@ -194,6 +194,8 @@ message World {
   Round round = 7;
   // The game against Pip this world began with, if it did.
   Match match = 8;
+  // Generations its board has moved on since the last answer, or since its first game, because it carried payments.
+  uint64 walked = 15;
 }
 
 // Match is a game against Pip. Anyone can replay it from what is written here.
@@ -227,6 +229,8 @@ message Round {
   // Micro-dukáty set aside, and who gets them back if the round is closed.
   string fee = 5;
   string payer = 6;
+  // The part of the fee that came out of Pip's purse. The payer gave the rest.
+  string helped = 15;
 }
 
 // Revision is one time a world grew. With the game it began with, anyone can replay it.
@@ -238,6 +242,8 @@ message Revision {
   // SHA-256 of the board at that generation, in lowercase hex.
   string board_hash = 5;
   string head = 6;
+  // Generations the board before it had moved on to carry payments.
+  uint64 walked = 15;
 }
 
 message Rules {

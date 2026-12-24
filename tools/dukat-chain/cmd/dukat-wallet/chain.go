@@ -38,6 +38,7 @@ import (
 	"github.com/cosmos/gogoproto/proto"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/envelope"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
 )
 
@@ -82,6 +83,7 @@ func language() (codec.Codec, client.TxConfig, types.InterfaceRegistry, error) {
 	wasmtypes.RegisterInterfaces(registry)
 	dukat.AppModule{}.RegisterInterfaces(registry)
 	mining.AppModule{}.RegisterInterfaces(registry)
+	envelope.AppModule{}.RegisterInterfaces(registry)
 	c := codec.NewProtoCodec(registry)
 	return c, authtx.NewTxConfig(c, []signing.SignMode{signing.SignMode_SIGN_MODE_DIRECT, signing.SignMode_SIGN_MODE_LEGACY_AMINO_JSON}), registry, nil
 }
@@ -248,7 +250,7 @@ func (c *chain) prepare(ctx context.Context, key []byte, msgs ...sdk.Msg) (*draf
 	if err != nil {
 		return nil, err
 	}
-	used, _, err := c.simulate(ctx, trial)
+	used, result, err := c.simulate(ctx, trial)
 	if err != nil {
 		return nil, err
 	}
@@ -259,6 +261,7 @@ func (c *chain) prepare(ctx context.Context, key []byte, msgs ...sdk.Msg) (*draf
 	// The price can rise by an eighth in each block, so this offers room for a few. What is left over is a tip.
 	gas := used.GasUsed*13/10 + 20_000
 	fee := price.MulRaw(3).QuoRaw(2).Mul(math.NewIntFromUint64(gas)).QuoRaw(millionth).AddRaw(1)
+	fee = fee.Add(envelope.FeesIn(result)) // for the worlds that carry its payments
 	b.SetGasLimit(gas)
 	b.SetFeeAmount(sdk.NewCoins(sdk.NewCoin(dukat.Denom, fee)))
 	data, err := c.TxConfig.TxEncoder()(b.GetTx())

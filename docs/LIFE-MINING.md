@@ -2,7 +2,7 @@
 
 **For adults with a wallet, on a practice chain with test coins.** The game itself needs none of this: anyone can play it without a wallet. The children's and teenagers' pages never send a transaction.
 
-A game against Pip can become an NFT. Its owner can then ask for a bigger board, and other people's computers look for one that lives long enough. The rules are in [`tools/dukat-chain/mining`](../tools/dukat-chain/mining).
+A game against Pip can become an NFT. Its owner can then ask for a bigger board, and other people's computers look for one that lives long enough. The rules are in [`tools/dukat-chain/mining`](../tools/dukat-chain/mining). Worlds also [carry the chain's payments](PAYMENTS-IN-WORLDS.md) and earn from it.
 
 ## 1. Play Pip
 
@@ -30,7 +30,7 @@ A world that lived for all 24 generations grows like this:
 
 So the first two steps are quick and the third is real work. 256 × 256 is the last board. A world that lived for fewer generations is easier at every step.
 
-The fee is 0.0001 dukát for every million cells the validators replay. The owner gets it back by closing the world before somebody solves it.
+The fee is 0.0001 dukát for every million cells the validators replay. The owner gets it back by closing the world before somebody solves it. Pip's purse pays a part of it, if the world has [carried payments](PAYMENTS-IN-WORLDS.md).
 
 ## 3. Solve it
 
