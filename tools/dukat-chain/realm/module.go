@@ -34,7 +34,7 @@ func (AppModule) RegisterLegacyAminoCodec(*codec.LegacyAmino)                   
 func (AppModule) RegisterGRPCGatewayRoutes(client.Context, *gwruntime.ServeMux) {}
 
 func (AppModule) RegisterInterfaces(r codectypes.InterfaceRegistry) {
-	r.RegisterImplementations((*sdk.Msg)(nil), &MsgTrip{}, &MsgGiveLand{}, &MsgGiveAnimal{})
+	r.RegisterImplementations((*sdk.Msg)(nil), &MsgTrip{}, &MsgGiveLand{}, &MsgGiveAnimal{}, &MsgCollect{}, &MsgBuild{})
 	msgservice.RegisterMsgServiceDesc(r, &_Msg_serviceDesc)
 }
 

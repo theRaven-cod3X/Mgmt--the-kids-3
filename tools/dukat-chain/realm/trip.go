@@ -104,6 +104,10 @@ type Start struct {
 	Room int
 	// Owns says whether a land is the player's own. No enemies live there. Nil is none.
 	Owns func(land int) bool
+	// What the buildings of an own camp give (build.go): wood and stone, how much later enemies notice, more hearts.
+	Bag     [2]int
+	Quiet   int
+	Blessed int
 }
 
 func (s Start) owns(land int) bool { return s.Owns != nil && s.Owns(land) }
@@ -150,11 +154,9 @@ func Begin(s Start, spend func(uint64), remake func(x, y int) *Land) (*Trip, err
 	if remake == nil {
 		remake = s.MakeLand
 	}
-	t := &Trip{Start: s, X: s.X, Y: s.Y, Hearts: hearts, lands: map[int]*awake{}, spend: spend, make: remake,
+	t := &Trip{Start: s, X: s.X, Y: s.Y, Wood: s.Bag[0], Stone: s.Bag[1], lands: map[int]*awake{}, spend: spend, make: remake,
 		dice: chance(chanceOf(s.Seed, "trip "+s.Player).at(int(s.Number), 0))}
-	if s.has(tortoise) {
-		t.Hearts++
-	}
+	t.Hearts = t.Most()
 	t.wake()
 	if !t.ground(t.X, t.Y, true) {
 		return nil, errors.New("the sea has reached this place. Begin somewhere else")
@@ -164,11 +166,12 @@ func Begin(s Start, spend func(uint64), remake func(x, y int) *Land) (*Trip, err
 
 func (s Start) has(species int) bool { return s.Friend == species }
 
-func (t *Trip) most() int {
+// Most is how many hearts the player can have.
+func (t *Trip) Most() int {
 	if t.has(tortoise) {
-		return hearts + 1
+		return hearts + t.Blessed + 1
 	}
-	return hearts
+	return hearts + t.Blessed
 }
 
 func (t *Trip) say(format string, a ...any) { t.Said = append(t.Said, fmt.Sprintf(format, a...)) }
@@ -475,7 +478,7 @@ func (t *Trip) gather() error {
 func (t *Trip) pass() {
 	t.Tick++
 	t.busy, t.rest = max(0, t.busy-1), max(0, t.rest-1)
-	if t.has(bee) && t.Tick%beeEvery == 0 && t.Hearts < t.most() {
+	if t.has(bee) && t.Tick%beeEvery == 0 && t.Hearts < t.Most() {
 		t.Hearts++
 		t.say("heart")
 	}
@@ -531,6 +534,7 @@ func (t *Trip) move(l *awake, e *Enemy) {
 	if t.has(rabbit) {
 		notice -= 3
 	}
+	notice = max(2, notice-t.Quiet)
 	if !e.Awake && far <= notice {
 		e.Awake = true
 		if l.level >= 1 {

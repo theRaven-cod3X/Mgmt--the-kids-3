@@ -11,6 +11,7 @@ const WAYS = { '0,-1': 1, '1,-1': 2, '1,0': 3, '1,1': 4, '0,1': 5, '-1,1': 6, '-
 const LEVELS = ['Satyrs live here', 'Centaurs live here and call each other', 'Minotaurs live here, and they are quick', 'Cyclopes live here, and they are strong'];
 const GROUND = [[24, 52, 98], [45, 104, 158], [232, 213, 158], [124, 172, 88], [58, 116, 66], [92, 122, 92], [139, 131, 119], [240, 243, 245]];
 const KIN = ['satyr', 'centaur', 'minotaur', 'cyclops']; // who guards a land, by its level
+const KINS = ['satyrs', 'centaurs', 'minotaurs', 'cyclopes'];
 const CYAN = '#19C6D8';
 
 let seen = null; // the last answer to "realm"
@@ -22,6 +23,8 @@ let given = null; // what an open form gives away
 
 const count = (n) => Number(n).toLocaleString('en');
 const plural = (n, one, more) => count(n) + ' ' + (n === 1 ? one : more);
+const GOODS = ['wood', 'ore', 'fish', 'grain'];
+const goods = (g) => GOODS.filter((k) => Number(g[k])).map((k) => count(g[k]) + ' ' + k).join(', ') || 'nothing';
 const wide = () => view.zoom <= FARTHEST;
 const walking = () => trip && !trip.over;
 const landName = (n) => 'Land ' + (n % LANDS) + ' · ' + Math.floor(n / LANDS);
@@ -45,6 +48,11 @@ const ART = {
   stone: ['........', '........', '...ss...', '..ssSs..', '.sssSSs.', '.sSSSSS.', '........', '........'],
   wave: ['........', '........', '.V......', 'V.V..V..', '...VV.V.', '........', '........', '........'],
   reed: ['........', '.y...y..', '.g.y.g..', '.g.g.g..', '.ggg.g..', '..g.gg..', '..g.g...', '........'],
+  farm: ['........', 'y.y.y.y.', 'yyyyyyyy', '.g.g.g.g', 'y.y.y.y.', 'yyyyyyyy', '.g.g.g.g', '........'],
+  workshop: ['.....ss.', '.rrrrss.', 'rrrrrrr.', '.wwwwww.', '.wkkwyw.', '.wkkwyw.', '.wkkwww.', '........'],
+  wall: ['........', '........', 's.ss.ss.', 'ssssssss', 'sSssSssS', 'ssssssss', 'SssSssSs', '........'],
+  watchtower: ['..rrr...', '.rrrrr..', '..wkw...', '..www...', '..wsw...', '..www...', '..wsw...', '.sssss..'],
+  shrine: ['........', '...yy...', '..wwww..', '.wwwwww.', '..w..w..', '..w..w..', '.ssssss.', '........'],
   asleep: ['........', '........', '...ss...', '..ssss..', '.ssSSss.', 'tttttttt', '.tttttt.', 'tttttttt'],
   Tortoise: ['........', '..gggg..', '.gGgGgg.', 'ggGgGgGG', 'gGgGgGGk', '.BBBBBGG', '.B...B..', '........'],
   Bee: ['..ss.ss.', '..sssss.', '...sss..', '.ykykyy.', 'kykykykk', '.ykykyy.', '..k.k...', '........'],
@@ -182,6 +190,7 @@ function draw(now) {
   }
   for (const g of seen.gates) stamp('gate', g.x, g.y, 22);
   for (const l of seen.lands) if (l.mine || view.zoom <= 2048) stamp(l.asleep ? 'asleep' : 'camp', l.x, l.y, 20);
+  if (view.zoom <= 512) for (const l of seen.lands) if (l.mine) l.buildings.forEach((size, i) => { if (size) stamp(BUILT[i], l.x + AROUND[i][0], l.y + AROUND[i][1], 14); });
   if (view.zoom <= 256) {
     const gone = (a) => a.taken || trip?.finds.some((f) => f.x === a.x && f.y === a.y);
     for (const a of near) {
@@ -211,6 +220,9 @@ function grow(left, top, across, high, X, Y, size) {
   }
 }
 let struck = 0; // until when a strike is shown
+
+const BUILT = ['farm', 'workshop', 'wall', 'watchtower', 'shrine']; // pictures, in the chain's order
+const AROUND = [[-4, 0], [4, 0], [0, 4], [3, -4], [-3, -4]]; // where they stand around the camp
 
 // ---------- walking ----------
 
@@ -273,7 +285,7 @@ function status() {
   $('paused').hidden = !why;
   $('paused').textContent = why;
   if (on) {
-    const most = seen.friendHearts;
+    const most = trip.most;
     $('hearts').textContent = '♥'.repeat(trip.hearts) + '♡'.repeat(Math.max(0, most - trip.hearts));
     $('hearts').setAttribute('aria-label', plural(trip.hearts, 'heart', 'hearts'));
     $('bag').textContent = 'Wood ' + trip.wood + ' · Stone ' + trip.stone + ' · Animals ' + trip.finds.length;
@@ -380,11 +392,22 @@ map.addEventListener('pointerup', (e) => {
     const scale = view.zoom / Math.min(map.clientWidth, map.clientHeight);
     const x = view.x + (e.offsetX - map.clientWidth / 2) * scale, y = view.y + (e.offsetY - map.clientHeight / 2) * scale;
     const spot = spots().map((s) => ({ ...s, far: Math.hypot(s.x - x, s.y - y) / scale })).sort((a, b) => a.far - b.far)[0];
-    if (spot?.far < 26) { $('start').value = spot.land; say(spot.words + ' is where you begin.'); }
+    if (spot?.far < 26) { $('start').value = spot.land; say(spot.words + ' is where you begin.'); } else if (Math.min(x, y) >= 0 && Math.max(x, y) < SIDE) about(Math.floor(y / LAND) * LANDS + Math.floor(x / LAND));
   }
   drag = null; push = null;
 });
 map.addEventListener('pointercancel', () => { drag = null; push = null; });
+
+/** Tells about a land that was touched on the map. */
+async function about(n) {
+  try {
+    const l = await ask('realm/land?number=' + n + '&tide=' + tide());
+    const guards = l.habitats.filter((h) => h.kind === 1).length, animals = l.habitats.filter((h) => h.kind === 0 && !h.taken).length;
+    const has = seen.lands.find((o) => o.number === n), gate = seen.gates.findIndex((g) => Math.floor(g.y / LAND) * LANDS + Math.floor(g.x / LAND) === n);
+    say(landName(n) + '. ' + (gate >= 0 ? 'The temple of ' + seen.temples[gate] + ' stands here, so it belongs to everyone.' : has ? (has.mine ? 'It is yours.' : 'It has an owner.') : l.ownable ? 'Nobody owns it. ' + plural(guards, KIN[l.level], KINS[l.level]) + ' on guard. Each day it would give ' + goods(l.daily) + '.' : 'It is mostly water, so nobody can own it.')
+      + (animals ? ' ' + plural(animals, 'animal lives', 'animals live') + ' here.' : ''));
+  } catch (e) { say(whyNot(e)); }
+}
 
 // ---------- an animal and its missing squares ----------
 
@@ -505,7 +528,6 @@ $('begin').onsubmit = async (e) => {
     later = 0; $('when').value = '0';
     paused = false; from = null;
     view = { x: trip.x, y: trip.y, zoom: 32 };
-    seen.friendHearts = trip.hearts;
     say('You leave the temple. Look for cyan squares.');
     show();
     map.focus({ preventScroll: true });
@@ -516,7 +538,7 @@ $('begin').onsubmit = async (e) => {
 // ---------- the page ----------
 
 const spots = () => [...seen.gates.map((g, i) => ({ x: g.x, y: g.y, land: Math.floor(g.y / LAND) * LANDS + Math.floor(g.x / LAND), words: 'Temple of ' + seen.temples[i] })),
-  ...seen.lands.filter((l) => l.mine && !l.asleep).map((l) => ({ x: l.x, y: l.y, land: l.number, words: 'My camp on ' + landName(l.number) }))];
+  ...seen.lands.filter((l) => l.mine && !l.wet).map((l) => ({ x: l.x, y: l.y, land: l.number, words: 'My camp on ' + landName(l.number) }))];
 
 function options(select, all) {
   const was = select.value, key = JSON.stringify(all);
@@ -539,6 +561,24 @@ sends($('give').querySelector('form'), (f) => [{ ...given, to: f.to }, 'Given'])
 function nft(picture, back, title, lines, ...acts) {
   return el('li', { className: 'block nft' }, portrait(picture, back), el('div', {}, el('h3', { textContent: title }), ...lines.map((words) => el('p', { className: 'quiet', textContent: words }))), el('div', { className: 'acts' }, ...acts));
 }
+/** One of the player's lands, as the map room shows it. */
+function room(l) {
+  const lines = l.asleep ? ['Its camp sleeps under water and gives nothing. Build a new one higher up.']
+    : ['Each day: ' + goods(l.daily), 'Waiting: ' + goods(l.waiting) + (l.full ? '. No more comes in until you collect it.' : ''),
+      l.sleeps ? 'The sea reaches its camp in about ' + days(l.sleeps) + '.' : 'The sea never reaches its camp.'];
+  const box = nft(l.asleep ? 'asleep' : 'camp', l.asleep ? '#2D689E' : '#7CAC58', landName(l.number), lines,
+    button('Show it', () => { view = { x: l.x, y: l.y, zoom: 64 }; status(); again(); map.focus({ preventScroll: true }); $('stage').scrollIntoView({ block: 'start', behavior: 'instant' }); }),
+    button('Give it away', () => give(landName(l.number), { do: 'give_land', land: l.number })));
+  if (!l.asleep) box.append(el('ul', { className: 'built' }, ...seen.buildings.map((b, i) => {
+    const cost = l.costs[i];
+    const enough = cost && GOODS.every((k) => Number(seen.goods[k] || 0) + Number(l.waiting[k] || 0) >= Number(cost[k] || 0));
+    const go = cost && el('button', { type: 'button', disabled: !enough, onclick: press({ do: 'build', land: l.number, building: i }, (result, fee) => tell(b.name + ', size ' + result.size, landed(result, fee))) },
+      el('b', { textContent: l.buildings[i] ? 'Make it bigger' : 'Build it' }), el('small', { textContent: goods(cost) }));
+    go?.setAttribute('aria-label', (l.buildings[i] ? 'Make the ' + b.name.toLowerCase() + ' bigger for ' : 'Build a ' + b.name.toLowerCase() + ' for ') + goods(cost));
+    return el('li', {}, portrait(BUILT[i], l.buildings[i] ? '#7CAC58' : '#94693A55'), el('div', {}, el('h4', { textContent: b.name + (l.buildings[i] ? ', size ' + l.buildings[i] + ' of 3' : '') }), el('p', { className: 'quiet', textContent: b.does + (l.buildings[i] ? '' : ', for each size') + '.' })), go || el('span', { className: 'quiet', textContent: 'As big as it gets' }));
+  })));
+  return box;
+}
 const button = (words, onclick) => el('button', { type: 'button', textContent: words, onclick });
 const nothing = (words) => [el('li', { className: 'block quiet', textContent: words })];
 const days = (s) => (s > 172800 ? plural(Math.round(s / 86400), 'day', 'days') : s > 7200 ? plural(Math.round(s / 3600), 'hour', 'hours') : plural(Math.max(1, Math.round(s / 60)), 'minute', 'minutes'));
@@ -558,13 +598,16 @@ function show() {
     options($('along'), [[0, 'Nobody'], ...seen.animals.map((a) => [a.id + 1, seen.species[a.species].name + ': ' + seen.species[a.species].gift.toLowerCase()])]);
     $('cost').textContent = 'Walking is free. Only making, changing or giving away an NFT costs a fee: ' + nice(seen.mintFee) + ' DUKT for each new one, and the network’s fee. You can still free ' + plural(seen.room, 'land', 'lands') + ' in this world.';
     const waits = worth() && !document.querySelector('dialog[open]') ? [el('li', { className: 'block nft' }, el('div', {}, el('h3', { textContent: 'Your last trip waits' }), el('p', { className: 'quiet', textContent: 'Hand it in before you begin another one, or it is gone.' })), el('div', { className: 'acts' }, button('Look at it', ended)))] : [];
-    replace2($('lands'), 'lands' + JSON.stringify([seen.lands, waits.length]), () => {
-      const mine = seen.lands.filter((l) => l.mine);
-      return [...waits, ...(mine.length ? mine.map((l) => nft(l.asleep ? 'asleep' : 'camp', l.asleep ? '#2D689E' : '#7CAC58', landName(l.number),
-        [l.asleep ? 'Its camp sleeps under water. Build a new one higher up.' : 'Freed in block ' + count(l.height), plural(l.trips, 'trip', 'trips') + ' began here'],
-        button('Show it', () => { view = { x: l.x, y: l.y, zoom: 512 }; status(); again(); $('stage').scrollIntoView(); }),
-        button('Give it away', () => give(landName(l.number), { do: 'give_land', land: l.number })))) : nothing('No land yet. Beat the guards of one and build a camp.'))];
-    });
+    const mine = seen.lands.filter((l) => l.mine);
+    $('room').hidden = !Number(seen.trips) && !mine.length;
+    $('room-shut').hidden = !$('room').hidden;
+    $('store').textContent = 'In your store: ' + goods(seen.goods) + '.';
+    const ripe = mine.filter((l) => GOODS.some((k) => Number(l.waiting[k])));
+    $('collect').hidden = !mine.length;
+    $('collect').disabled = !ripe.length;
+    $('collect').onclick = press({ do: 'harvest', lands: ripe.map((l) => l.number) }, (result, fee) => tell('Collected', goods(result.goods) + '. ' + landed(result, fee)));
+    replace($('waits'), waits);
+    replace2($('lands'), JSON.stringify([seen.goods, mine.map((l) => ({ ...l, sleeps: l.sleeps && days(l.sleeps) }))]), () => (mine.length ? mine.map(room) : nothing('No land yet. Beat the guards of one and build a camp. Touch a land on the map to see what it would give.')));
     replace2($('animals'), 'animals' + JSON.stringify(seen.animals), () => (seen.animals.length ? seen.animals.map((a) => nft(seen.species[a.species].name, CYAN, seen.species[a.species].name + ' from ' + landName(a.land),
       [seen.species[a.species].gift, plural(a.trips, 'trip', 'trips') + ' together, ' + plural(a.beaten, 'enemy', 'enemies') + ' beaten, ' + plural(a.farthest, 'land', 'lands') + ' from the start at most'],
       button('Give it away', () => give('the ' + seen.species[a.species].name.toLowerCase(), { do: 'give_animal', animal: a.id })))) : nothing('No animal yet. Each lives in a cyan shape that stands still.')));
@@ -590,7 +633,6 @@ async function look() {
   if (page.me && got.chainId !== page.me.chainId) { page.me = null; trip = null; return look(); } // another chain began: connect again
   if (seen && seen.won !== got.won) homes.clear();
   const first = !trip && got.trip;
-  got.friendHearts = seen?.friendHearts || Math.max(5, got.trip?.hearts || 0) + (got.trip?.friend === 0 && got.trip.hearts < 6 ? 1 : 0);
   seen = got;
   if (!got.trip) trip = null;
   else if (first) { trip = got.trip; if (walking()) { view = { x: trip.x, y: trip.y, zoom: 32 }; paused = true; say('Your trip waited for you.'); } }
