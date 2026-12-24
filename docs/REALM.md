@@ -1,0 +1,105 @@
+# Deucalion's world
+
+One big world for everybody on the practice chain: 16,384 × 16,384 squares, grown by Conway's Game of Life and slowly flooded by the sea. A player walks in from a temple, wins animals over, beats the guards of a land, builds a camp and goes home. The chain plays the whole trip again before it makes an NFT. Test coins only, and for adults only: it needs a wallet.
+
+The page is **World** in `dukat-wallet page` ([guide](PRACTICE-WALLET.md)). The rules are in [`tools/dukat-chain/realm`](../tools/dukat-chain/realm).
+
+This is the first part, **one full trip**. What comes later is [at the end](#not-there-yet).
+
+## The world
+
+Nobody stores the world. It follows from a seed in the genesis, in whole numbers only, so every computer works out the same squares. The map shows from 32 to 16,384 squares. These are steps of one zoom into the same world.
+
+The world has 64 × 64 lands of 256 × 256 squares. The sea is a part of that: in the first age of the world "Pip" about 2,700 of the 4,096 lands have dry ground, and about 2,500 have enough of it to be owned, which is a quarter.
+
+### The rising sea
+
+Zeus floods the world, as he did in the days of Deucalion and Pyrrha. The ground never changes. The sea rises by one step every six and a half days, and 14 steps make an age of three months.
+
+| Age | Lands that can be owned in "Pip" | Temples still dry |
+| --- | --- | --- |
+| Highlands | 2,480 | 16 |
+| Mainland | 1,990 | 16 |
+| Wetlands | 1,588 | 15 |
+| Islands | 1,064 | 15 |
+| Atolls | 494 | 11 |
+| Last peaks | 142 | 4 |
+
+The counts look at every 16th square. After the last age begins, the sea stands still.
+
+When the sea reaches a camp, the camp sleeps under water. The land stays with its owner. A new camp higher up on the same land wakes it.
+
+## Who lives where
+
+Each land has its own small Game of Life, which lives for 600 generations. What is left are its habitats, the cyan shapes on the map. The shape decides who lives there:
+
+| Shape | Who |
+| --- | --- |
+| Stands still | An animal. The rarer the shape, the rarer the animal |
+| Blinks | A guard: satyrs near the temples, then centaurs, minotaurs and cyclopes |
+| Travels | A harpy |
+
+Nobody sets how many there are. Everybody can count them.
+
+| Animal | Its gift on a trip | Its myth |
+| --- | --- | --- |
+| Tortoise | One more heart | Hermes made the first lyre from its shell |
+| Bee | A heart comes back now and then | Bees fed the young Zeus with honey |
+| Hare | Enemies notice you later | It runs with Artemis |
+| Seal | Swims in shallow water | Old Proteus herds the seals of Poseidon |
+| Goat | Climbs snow, and rock is no slower | Amalthea the goat raised Zeus |
+| Frog | Swamp is no slower | Leto turned unkind farmers into frogs |
+| Ant | Gathers twice as fast | Zeus made the Myrmidons out of ants |
+| Owl | A strike reaches two squares | It belongs to Athena |
+| Raven | Brings the first animal home even if you fall | Apollo's messenger |
+
+An animal is won by a puzzle. Its shape has lost one or two squares, and with the right ones put back the Game of Life settles into the shape. There are 60 puzzles for each animal, turned eight ways. A test solves every one.
+
+## A trip
+
+- It begins at one of the 16 temples or at an own camp, with at most one own animal.
+- It lasts up to 6,000 ticks, about a quarter of an hour, and wakes up to 16 lands.
+- You have five hearts. A strike reaches the squares around you. An enemy raises its arm for three ticks before it hits. A guard takes two strikes, a harpy one, and near the cyclopes each takes one more.
+- A camp takes 8 wood and 4 stone, on rock and snow three times as much. All guards of the land have to be beaten first.
+- You go home from where you began, from any temple or from a camp you built. If you fall or the time is over, you lose what this trip found and nothing else.
+
+A wallet frees at most four lands in a world and never owns more than four. It brings up to three animals home from one trip.
+
+## What the chain does
+
+`dukat-wallet`, next to the node, is the live game. It moves the enemies and writes a log of what the player did, usually 150 to 200 bytes. When the player hands it in with Keplr, every validator plays the log again and comes to the same end, or refuses it. Whoever is first gets a land or an animal.
+
+| Message | What it does |
+| --- | --- |
+| `MsgTrip` | Plays a trip again and makes its NFTs |
+| `MsgGiveLand`, `MsgGiveAnimal` | Give an NFT to somebody else |
+
+An NFT keeps its story: who found it and when, how many trips it was on, how many enemies were beaten and how far it went.
+
+Walking is free. Each new NFT costs 0.01 dukát. Half is burned, and half goes to [Pip's purse](PAYMENTS-IN-WORLDS.md). The network's fee comes on top. Playing pays no coins, and there is nothing to bet on.
+
+A usual trip takes about 1.4 million gas and 40 to 60 milliseconds to play again. Gas is taken before the work, so nobody can make the validators work for nothing.
+
+## Test it
+
+```sh
+cd tools/dukat-chain
+go test ./realm                          # the world, the ages, the puzzles, false logs, a fall
+go test ./app -run ATrip                 # NFTs, fees, limits, giving, a sea that rises
+go test ./rehearse -run TheBigWorld      # a real node and the page, from a temple to the NFT
+```
+
+`TestTheWorldIsTheSameFromEverywhere` holds a sum of two lands. If it fails, the world that people know has changed. A running chain must never get that.
+
+## Known limits
+
+- A program can play instead of a person. The chain sees only that a trip was possible, not who walked it. The tests do exactly that. So a trip earns no coins, and the number of lands is small.
+- The live game is on the player's own node. Players do not see each other yet, and nobody knows that a land is taken until the trip is handed in or the page is loaded again.
+- A trip lives in the memory of `dukat-wallet`. If that program stops, the trip is gone.
+- The sea may rise by one step during a trip. The chain still takes that trip until the sea rises again.
+- It needs a new chain. A chain that already runs does not have this module.
+- Tried with a stand-in for Keplr, not with the real extension.
+
+## Not there yet
+
+Chosen, and not built: harvests that differ by ground, buildings, a map room to rule from, attacks on rivals' buildings, neighbours who help, a market, a patron god for each player, great monsters in lairs far from the temples, twelve labours with titles, ships, storms and worlds across the ocean, seasons, and laying a grown world on a land.

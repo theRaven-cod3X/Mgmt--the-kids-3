@@ -18,6 +18,7 @@ import (
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm"
 )
 
 // intent is one thing a person wants to do. The terminal and the page both write it, so both do exactly the same.
@@ -44,6 +45,11 @@ type intent struct {
 	MaxFee string `json:"maxFee,omitempty"` // open_world: the fee the player saw, in millionths
 	Nonce  uint64 `json:"nonce,omitempty"`  // solve_world: the answer
 	File   string `json:"file,omitempty"`   // bring_world: what the website's game saved
+
+	// In the big world (realm.go).
+	Land   uint32         `json:"land,omitempty"`   // give_land: its number
+	Animal uint32         `json:"animal,omitempty"` // give_animal: its ID
+	trip   *realm.MsgTrip // trip: written by this program, never by the page
 }
 
 type proposal struct {
@@ -195,6 +201,9 @@ func (c *chain) message(ctx context.Context, from sdk.AccAddress, in intent) (sd
 	switch in.Do {
 	case "open_case", "draw", "answer", "close_case":
 		return c.juryMessage(ctx, from, in)
+	}
+	if msg, ok, err := realmMessage(from, in); ok {
+		return msg, err
 	}
 	return c.gameMessage(ctx, from, in)
 }

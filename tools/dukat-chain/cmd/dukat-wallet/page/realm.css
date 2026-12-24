@@ -1,0 +1,55 @@
+/* The page of the big world, on top of page.css. */
+h1{font-size:clamp(2.2rem,8vw,3.6rem)}
+.lead{margin-top:8px}
+#stage{margin-top:16px}
+.view{position:relative;height:min(64dvh,640px);min-height:240px;background:var(--well);overflow:hidden}
+#map{display:block;width:100%;height:100%;touch-action:none;user-select:none;cursor:grab}
+#map.walks{cursor:crosshair}
+#map:focus-visible{outline:3px solid var(--hue);outline-offset:-3px}
+.hud{position:absolute;inset:0 0 auto;display:flex;flex-wrap:wrap;gap:4px 18px;padding:8px 12px 10px;background:#110A06CC;color:#FBF6FF;font-weight:800;font-variant-numeric:tabular-nums;pointer-events:none}
+#hearts{color:#FF8080;letter-spacing:2px}#left{margin-left:auto}
+.paused{position:absolute;inset:auto 0 12px;margin:auto;width:max-content;max-width:calc(100% - 140px);padding:8px 16px 10px;background:var(--here);color:var(--ink);clip-path:var(--steps);font-weight:800;text-align:center}
+.zoom{position:absolute;right:10px;bottom:10px;display:grid;gap:6px}
+.zoom button{width:48px;min-height:48px;padding:0 0 4px;font-size:1.6rem;background:var(--raise)}
+.under{margin-top:10px;font-weight:750;font-variant-numeric:tabular-nums}
+.news{min-height:1.6em;color:var(--hue);font-weight:800}
+.play{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin:8px 0}
+.pad{display:grid;grid-template-columns:repeat(3,52px);gap:4px;touch-action:none;user-select:none}
+.pad button{min-height:52px;padding:0;background:var(--raise);clip-path:none;font-size:1.3rem;touch-action:none}
+.play .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.play .acts button{flex-direction:column;padding:8px 6px 11px;background:var(--raise);user-select:none;touch-action:none}
+.play small{font-weight:600;color:var(--quiet)}
+.play .acts .ready{background:var(--go);color:var(--ink)}.play .ready small{color:var(--ink)}
+#stage .ahead{grid-template-columns:auto minmax(0,220px);align-items:center;gap:14px;margin:4px 0 12px}
+@media(max-width:620px){#stage .ahead{grid-template-columns:1fr}}
+#begin{display:grid;gap:16px;margin-top:22px}#begin select{background:var(--well)}
+.how p+p{margin-top:10px}.how p{max-width:65ch}
+.guide{list-style:none;padding:0;display:grid;gap:12px;margin-top:14px}
+.guide li{display:flex;gap:14px;align-items:center}
+.guide canvas,.nft canvas{flex:none;width:56px;height:56px;image-rendering:pixelated}
+.nft{display:flex;flex-wrap:wrap;gap:14px;align-items:center}.nft>div{flex:1 1 20ch;min-width:0}
+.nft canvas{width:88px;height:88px}
+.helped{display:flex;flex-wrap:wrap;gap:18px;align-items:start}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:1px;padding:1px;background:var(--rule);width:min(100%,310px,50dvh);aspect-ratio:1}
+.grid button{min-height:0;padding:0;clip-path:none;background:var(--well)}
+.grid .given{background:#19C6D8}.grid .added{background:var(--here)}.grid .lives{background:#19C6D8}
+.grid button:disabled{opacity:1}
+.grid button:focus-visible{outline:3px solid var(--word);outline-offset:-3px}
+figure{display:grid;gap:6px;max-width:160px}figure canvas{width:96px;height:96px;image-rendering:pixelated;background:var(--well)}
+/* On a phone the map, the pad and the acts fit on one screen while one walks. */
+@media(max-width:620px){
+  .on .view{height:38dvh;min-height:200px}
+  .hud{padding:5px 10px 6px;gap:0 12px;font-size:.95rem}#hearts{letter-spacing:0}
+  .on .under{margin-top:6px;font-size:1rem;line-height:1.3}.on .news{font-size:1rem;line-height:1.3}
+  .play{grid-template-columns:1fr;justify-items:center;gap:8px;margin:4px 0}.play .acts{width:100%;gap:4px}
+  .pad{grid-template-columns:repeat(3,64px)}.pad button{min-height:44px}
+  .play .acts button{min-height:46px;padding:4px 4px 7px;font-size:.95rem}.play small{display:none}
+}
+@media(max-height:480px){.view{height:72dvh;min-height:200px}}
+@media(max-height:480px) and (min-width:540px){
+  .on{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:0 12px;align-content:start}
+  .on .view{grid-row:1/3;height:74dvh}.on .play{grid-area:1/2;grid-template-columns:1fr;gap:6px;margin:0;justify-items:center}
+  .on .under{grid-area:3/1/4/3;margin-top:4px;font-size:1rem}.on .news{grid-area:4/1/5/3;font-size:1rem}.on #keys{grid-column:1/3}
+  .pad{grid-template-columns:repeat(3,60px)}.pad button{min-height:40px}
+  .play .acts{grid-template-columns:1fr 1fr;gap:4px;width:100%}.play .acts button{min-height:40px;padding:3px 4px 6px;font-size:.9rem}.play small{display:none}
+}

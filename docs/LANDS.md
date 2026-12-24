@@ -1,6 +1,6 @@
 # Lands
 
-The desktop app's **World maker** grows a land out of Conway's Game of Life and saves it as a file that a game can read. The engine is [`apps/dukat/src-tauri/src/land.rs`](../apps/dukat/src-tauri/src/land.rs). Nothing about it goes to the chain.
+The desktop app's **World maker** grows a land out of Conway's Game of Life and saves it as a file that a game can read. The engine is [`apps/dukat/src-tauri/src/land.rs`](../apps/dukat/src-tauri/src/land.rs). Nothing about it goes to the chain. The chain has a [big world](REALM.md) of its own, with the same kinds of ground.
 
 ## How a land is made
 
