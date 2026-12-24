@@ -98,7 +98,11 @@ type realmAnimal struct {
 	Farthest uint32 `json:"farthest"`
 }
 
+// realmDoors goes up when a question or an answer in docs/WORLD-DOORS.md changes its meaning. New fields do not count.
+const realmDoors = 1
+
 type realmView struct {
+	Doors     int             `json:"doors"`
 	ChainID   string          `json:"chainId"`
 	Height    int64           `json:"height"`
 	Seed      string          `json:"seed"`
@@ -191,7 +195,7 @@ func (all *walks) look(ctx context.Context, c *chain, who sdk.AccAddress) (*real
 		return nil, err
 	}
 	g, w := now.Realm, realm.World{Seed: now.Realm.Seed, Tide: int(now.Tide)}
-	v := &realmView{ChainID: c.ChainID, Height: status.SyncInfo.LatestBlockHeight, Seed: g.Seed, Tide: w.Tide, Age: w.Age(), Ages: realm.AgeNames[:],
+	v := &realmView{Doors: realmDoors, ChainID: c.ChainID, Height: status.SyncInfo.LatestBlockHeight, Seed: g.Seed, Tide: w.Tide, Age: w.Age(), Ages: realm.AgeNames[:],
 		MintFee: inWhole(g.MintFee), LandsEach: realm.LandsEach, Side: realm.Side, Gates: realm.Gates(g.Seed), Temples: realm.Temples[:], Species: realm.AllSpecies,
 		NextAge: nextAge(now, status.SyncInfo.LatestBlockTime), Lands: []realmLand{}, Animals: []realmAnimal{}, Won: len(animals), Room: realm.LandsEach, Buildings: realm.Buildings}
 	me := who.String()

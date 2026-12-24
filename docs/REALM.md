@@ -3,6 +3,7 @@
 One big world for everybody on the practice chain: 16,384 × 16,384 squares, grown by Conway's Game of Life and slowly flooded by the sea. A player walks in from a temple, wins animals over, beats the guards of a land, builds a camp and goes home. The chain plays the whole trip again before it makes an NFT. Test coins only, and for adults only: it needs a wallet.
 
 The page is **World** in `dukat-wallet page` ([guide](PRACTICE-WALLET.md)). The rules are in [`tools/dukat-chain/realm`](../tools/dukat-chain/realm).
+Other clients, such as one made with Godot, use [the same doors](WORLD-DOORS.md).
 
 Two parts are built: **one full trip**, and **the map room** with harvests and buildings. What comes later is [at the end](#not-there-yet).
 

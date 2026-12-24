@@ -45,6 +45,7 @@
 		<ul class="plain">
 			<li><b>Keplr plays.</b> Lands and animals go to the wallet that you connect there, which may be another one than in this app.</li>
 			<li><b>Keep this app open.</b> A trip that you have not handed in is lost when the app closes.</li>
+			<li><b>Then rule.</b> After your first trip the map room opens on the same page. There you collect the harvest of your lands and build on them.</li>
 			<li><b>Walking is free.</b> Each new land or animal costs a small fee in test coins. Nothing you find is worth money.</li>
 		</ul>
 	</section>

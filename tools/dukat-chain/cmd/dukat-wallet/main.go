@@ -181,6 +181,7 @@ func rootCommand() *cobra.Command {
 	})
 	p.addJury(root)
 	p.addWorlds(root)
+	var game string
 	var piped bool
 	page := add("page", "Open the page where Keplr uses the practice chain", cobra.NoArgs, func(ctx context.Context, _ []string) error {
 		if piped {
@@ -191,8 +192,9 @@ func rootCommand() *cobra.Command {
 			}()
 			ctx = ends
 		}
-		return servePage(ctx, p.node)
+		return servePage(ctx, p.node, game)
 	})
+	page.Flags().StringVar(&game, "game", "", "also serve the web build in this folder, for example of Godot, at /shell/ (docs/WORLD-DOORS.md)")
 	// The desktop app may stop in any way, and its page must not stay behind.
 	page.Flags().BoolVar(&piped, "with-app", false, "end when the input ends")
 	_ = page.Flags().MarkHidden("with-app")
