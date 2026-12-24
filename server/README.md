@@ -20,7 +20,7 @@ a new file must be given a module, and a module may import only the modules it s
 | `dao` | Membership, proofs and ledgers, ballots, the Chamber | accounts |
 | `pip` | Pip's voice: ChatGPT calls and their checks, the library, questions for children | accounts, dao, office, storage |
 | `office` | The back office: the purse for ChatGPT, costs, roles, totals | books, chain, dao, pip, storage |
-| `books` | The book catalogue, shelves, reviews and book NFTs | chain, office |
+| `books` | The book catalogue, shelves, reviews, book NFTs and the books for readers of 18 and over (`adult-books.js`) | chain, office |
 
 The table repeats `modules.json` for reading; the file is what the test checks.
 

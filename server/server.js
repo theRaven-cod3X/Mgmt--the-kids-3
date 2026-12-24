@@ -39,6 +39,7 @@ import { createPipGrant } from './pip-grant.js';
 import { createOffice, DEFAULT_CAPS } from './office.js';
 import { createOfficeApi } from './office-api.js';
 import { createBookNftApi, loadBookPasses } from './book-nfts.js';
+import { createAdultBooks } from './adult-books.js';
 import { createSignIn } from './sign-in.js';
 import { createOidc } from './oidc.js';
 import { createForumEraser, retryForumErasures } from './forum-erase.js';
@@ -522,6 +523,8 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     owners: owners.map((o) => o.toLowerCase().startsWith('0x') ? o.toLowerCase() : account(o) || '').filter(Boolean),
     viewers: viewers.map((o) => o.toLowerCase().startsWith('0x') ? o.toLowerCase() : account(o) || '').filter(Boolean), chain, domain: officeDomain, minGroup, now,
     cosmosAccount: account, postcardDir, postcardsOpen, wallets, bookEditions: readBookEditions(), site: officeDomain ? `https://${officeDomain}` : '', mintCheck, contracts: daoContracts, practice: practiceChain });
+  // Pip's books for readers of 18 and over, for a signed-in adult only: server/adult-books.js.
+  const adultBooks = createAdultBooks({ dir: booksDir ? path.join(booksDir, 'adult') : null, accounts, send, bodyOf: adultBody, tooMany, adultSite: (host) => !!adultOrigin(host) });
   // The books as NFTs, for grown-ups with a pass code and MetaMask, one per wallet: server/book-nfts.js.
   const bookNfts = createBookNftApi({ office, send, bodyOf: adultBody, tooMany, domain: officeDomain, site: officeDomain ? `https://${officeDomain}` : '', now,
     passes: bookPasses, daoEditions: readBookEditions(), contract: bookNftContract, dailyCap: mintsDailyCap, booksDir });
@@ -682,6 +685,7 @@ export function createServer({ store, dbPath = path.join(ROOT, 'data', 'life.db'
     if (parts[1] === 'invites') return invites(req, res, url);
     if (oidcApi && await oidcApi.handle(req, res, url)) return;
     if (otherVoice && await otherVoice.handle(req, res, parts)) return;
+    if (parts[1] === 'books' && parts[2] === 'adult') return adultBooks(req, res, parts);
     if (parts[1] === 'books') return bookNfts(req, res, parts);
     if (await officeApi.handle(req, res, url, parts)) return;
     if (!lastingSecret && parts[1] === 'account' && (parts[2] === 'wallet' || parts[2] === 'password')) {
