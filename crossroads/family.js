@@ -1,180 +1,218 @@
-import { newRound, familyStatus, giveHeart, undoHeart } from './family-round.js';
+import { ROUNDS, answers, balance, doWish, giveHeart, newRound, wishesFor } from './family-balance.js';
 
 const byId = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const button = (/** @type {string} */ id) => /** @type {HTMLButtonElement} */ (byId(id));
-const board = byId('family-board'), members = [...board.querySelectorAll('.member')];
-const path = /** @type {SVGPathElement} */ (board.querySelector('#heart-path'));
-const arrow = /** @type {SVGPathElement} */ (board.querySelector('#heart-arrow'));
-const log = /** @type {HTMLDetailsElement} */ (byId('heart-log'));
-// The fixed music and navigation bar leaves little room for an expanded guide on phones.
-for (const panel of document.querySelectorAll('.family-log details')) {
-  panel.addEventListener('toggle', () => {
-    if (panel.hasAttribute('open')) panel.scrollIntoView({ block: 'nearest' });
-  });
-}
+const board = byId('family-board'), swing = /** @type {HTMLElement} */ (board.querySelector('.swing'));
+const member = (/** @type {number} */ seat) => /** @type {HTMLElement} */ (board.querySelector(['.member.sun', '.member.moon', '.member.little'][seat]));
+const tag = (/** @type {number} */ seat) => /** @type {HTMLElement} */ (board.querySelector(['.tag.sun', '.tag.moon', '.tag.little'][seat]));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-const seats = [[74, 208], [326, 208], [200, 49]];
-// Each arc is identified by the seat opposite it, so it is the same in either direction.
-const bends = [[359, 55], [41, 55], [200, 151]];
+/** @type {Record<import('./family-balance.js').Kind, [string, string]>} */
+const WISHES = {
+  car: ['🚗', 'Help me fix the car'], dinner: ['🍲', 'Help me cook dinner'],
+  walk: ['🌳', 'Take a walk with me'], tidy: ['🧹', 'Help me tidy up'],
+  story: ['📖', 'Read me a story'], play: ['🎲', 'Play with me'],
+  ball: ['🎾', 'Bring me the ball'], paw: ['🐾', 'Give me your paw'],
+  throw: ['🎾', 'Throw the ball for me'], ears: ['🐶', 'Scratch my ears'],
+  back: ['❤️', 'A heart back'],
+};
+const heart = '<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#red-heart"/></svg>';
+
 let round = newRound();
-let pair = familyStatus(round).next;
-const roles = () => ['Guardian 1', 'Guardian 2', round.companion === 'pet' ? 'Pet' : 'Child'];
+/** Every round before this one, so that Undo also takes back a new start or another group. @type {{ round: typeof round, note: string }[]} */
+let before = [];
+let note = '';
+/** What the player has picked. @type {{ from: number, to: number, wish: number }} */
+const pick = { from: 0, to: 2, wish: 0 };
+const names = () => ['Dad', 'Mom', round.companion === 'pet' ? 'Pet' : 'Child'];
 
-/** Both ends are editable. Choosing the other seat reverses the direction without ever making a self-gift.
- * @param {string} id @param {'from' | 'to'} end */
-function choices(id, end) {
-  return seats.map((_, i) => {
-    const pick = document.createElement('button');
-    pick.type = 'button';
-    pick.dataset.seat = String(i);
-    pick.addEventListener('click', () => {
-      const other = end === 'from' ? 'to' : 'from';
-      if (pair[other] === i) pair[other] = pair[end];
-      pair[end] = i;
-      showPair();
-    });
-    pick.addEventListener('keydown', event => {
-      if (event.altKey || event.metaKey || event.ctrlKey) return;
-      const row = end === 'from' ? giving : getting;
-      let target;
-      switch (event.key) {
-        case 'ArrowLeft': target = (i + row.length - 1) % row.length; break;
-        case 'ArrowRight': target = (i + 1) % row.length; break;
-        case 'Home': target = 0; break;
-        case 'End': target = row.length - 1; break;
-        default: return;
-      }
-      event.preventDefault();
-      row[target].focus();
-    });
-    byId(id).append(pick);
-    return pick;
+/** A row of buttons that the arrow keys walk through. @param {string} id @param {(place: number) => void} choose */
+function choices(id, choose) {
+  const row = [0, 1, 2].map((place) => {
+    const one = document.createElement('button');
+    one.type = 'button';
+    one.addEventListener('click', () => { choose(place); showPick(); });
+    byId(id).append(one);
+    return one;
   });
+  byId(id).addEventListener('keydown', (event) => {
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+    const open = row.filter((one) => !one.disabled), at = open.indexOf(/** @type {HTMLButtonElement} */ (event.target));
+    const target = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: open.length - 1 }[event.key];
+    if (at < 0 || target === undefined) return;
+    event.preventDefault();
+    open[(target + open.length) % open.length].focus();
+  });
+  return row;
 }
-const giving = choices('giver', 'from'), getting = choices('receiver', 'to');
+/** Choosing the other seat turns the gift around, so nobody ever gives to themselves. @param {'from' | 'to'} end @param {number} seat */
+function choose(end, seat) {
+  const other = end === 'from' ? 'to' : 'from';
+  if (pick[other] === seat) pick[other] = pick[end];
+  pick[end] = seat;
+  // A seat with no heart cannot give: another one that has a heart gives instead.
+  if (!round.hearts[pick.from]) pick.from = [0, 1, 2].find((one) => one !== pick.to && round.hearts[one]) ?? pick.from;
+  pick.wish = 0;
+}
+const giving = choices('giver', (seat) => choose('from', seat)), getting = choices('receiver', (seat) => choose('to', seat));
+const wishing = choices('wish', (place) => { pick.wish = place; });
+[giving, getting].forEach((row) => row.forEach((one, seat) => { one.dataset.seat = String(seat); }));
 
-function showPair() {
-  const { from, to } = pair, names = roles();
-  names.forEach((label, i) => {
-    giving[i].textContent = getting[i].textContent = label;
-    giving[i].setAttribute('aria-pressed', String(i === from));
-    getting[i].setAttribute('aria-pressed', String(i === to));
+function showPick() {
+  const label = names(), over = balance(round).balanced;
+  giving.forEach((one, seat) => {
+    one.textContent = getting[seat].textContent = label[seat];
+    // The only heart in the family can only come from the seat that holds it.
+    one.disabled = over || !round.hearts[seat];
+    getting[seat].disabled = over || !round.hearts.some((count, other) => count && other !== seat);
+    one.setAttribute('aria-pressed', String(!over && seat === pick.from));
+    getting[seat].setAttribute('aria-pressed', String(!over && seat === pick.to));
   });
-  const control = bends[3 - from - to];
-  path.setAttribute('d', `M${seats[from]} Q${control} ${seats[to]}`);
-  const halfway = path.getTotalLength() / 2;
-  const a = path.getPointAtLength(halfway), b = path.getPointAtLength(halfway + 1);
-  arrow.setAttribute('transform', `translate(${a.x} ${a.y}) rotate(${Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI})`);
-  button('give-heart').setAttribute('aria-label', `Give a heart from ${names[from]} to ${names[to]}`);
+  // A heart that was asked back is the answer to a wish, so it carries no new one.
+  const back = answers(round, pick.from, pick.to) >= 0;
+  wishesFor(round.companion, pick.from, pick.to).forEach((kind, place) => {
+    const icon = document.createElement('i'), words = document.createElement('span');
+    icon.setAttribute('aria-hidden', 'true');
+    [icon.textContent, words.textContent] = WISHES[kind];
+    wishing[place].replaceChildren(icon, words);
+    wishing[place].disabled = over || back;
+    wishing[place].setAttribute('aria-pressed', String(!over && !back && place === pick.wish));
+  });
 }
 
 /** @type {Animation | null} */
 let flying = null;
 const stop = () => { flying?.cancel(); flying = null; };
 reduce.addEventListener('change', stop);
-addEventListener('hashchange', stop);
-function passHeart() {
+/** A heart flies in an arc from one seat to the other. @param {number} from @param {number} to */
+function passHeart(from, to) {
   stop();
-  if (reduce.matches || document.body.classList.contains('vn-larger') || !board.animate) return;
-  const heart = /** @type {SVGSVGElement} */ (button('give-heart').querySelector('svg')?.cloneNode(true));
-  heart.classList.add('passing');
-  board.append(heart);
-  const sx = board.clientWidth / 400, sy = board.clientHeight / 320;
-  const distance = path.getTotalLength();
+  if (reduce.matches || document.body.classList.contains('vn-larger') || !swing.animate) return;
+  const box = swing.getBoundingClientRect();
+  const [a, b] = [from, to].map((seat) => {
+    const at = member(seat).getBoundingClientRect();
+    return { x: at.x - box.x + at.width / 2, y: at.y - box.y + at.height / 2 };
+  });
+  const gift = document.createElement('div');
+  gift.className = 'passing';
+  gift.innerHTML = heart;
+  swing.append(gift);
   const frames = Array.from({ length: 21 }, (_, i) => {
-    const progress = i / 20, p = path.getPointAtLength(distance * progress);
-    return { transform: `translate(${p.x * sx}px, ${p.y * sy}px) translate(-50%, -50%) scale(${.55 + .7 * Math.sin(Math.PI * progress)})`,
+    const way = i / 20, lift = Math.sin(Math.PI * way);
+    return { transform: `translate(${a.x + (b.x - a.x) * way}px, ${a.y + (b.y - a.y) * way - 45 * lift}px) translate(-50%, -50%) scale(${.7 + .6 * lift})`,
       opacity: Math.min(1, i / 3, (20 - i) / 3) };
   });
-  flying = heart.animate(frames, { duration: 600, easing: 'ease-in-out' });
-  flying.onfinish = flying.oncancel = () => heart.remove();
-}
-
-/** @param {(typeof round.hearts)[number]} heart */
-function giftLine({ from, to }) {
-  const names = roles();
-  return `${names[from]} → ${names[to]}`;
+  flying = gift.animate(frames, { duration: 700, easing: 'ease-in-out' });
+  flying.onfinish = flying.oncancel = () => gift.remove();
 }
 
 function showRound() {
-  const { given, received, balanced, next } = familyStatus(round);
-  pair = next;
-  const names = roles(), pet = round.companion === 'pet';
+  const label = names(), { lean, balanced, next } = balance(round), pet = round.companion === 'pet';
   board.classList.toggle('has-pet', pet);
   board.classList.toggle('balanced', balanced);
-  byId('companion').textContent = pet ? 'a pet' : 'a child';
-  button('switch-group').textContent = pet ? 'New child group' : 'New pet group';
-  members.forEach((seat, i) => {
-    const counts = seat.querySelectorAll('b');
-    counts[0].textContent = String(given[i]);
-    counts[1].textContent = String(received[i]);
-    /** @type {HTMLElement} */ (seat.querySelector('h2')).textContent = names[i];
+  // More hearts are heavier: that end goes down, and the little one slides towards it.
+  swing.style.setProperty('--tilt', Math.max(-9, Math.min(9, lean * -3)) + 'deg');
+  swing.style.setProperty('--slide', 50 - Math.max(-22, Math.min(22, lean * 7.5)) + '%');
+  byId('lean').textContent = lean ? `The seesaw leans to ${label[lean > 0 ? 0 : 1]}.` : 'The seesaw is level.';
+  label.forEach((name, seat) => {
+    const count = round.hearts[seat], wishes = round.wishes.filter((wish) => wish.to === seat);
+    /** @type {HTMLElement} */ (tag(seat).querySelector('h2')).textContent = name;
+    const held = /** @type {HTMLElement} */ (tag(seat).querySelector('p'));
+    held.innerHTML = heart.repeat(count);
+    held.setAttribute('aria-label', `Hearts: ${count}`);
+    const bubble = /** @type {HTMLButtonElement} */ (member(seat).querySelector('.bubble'));
+    bubble.disabled = !count;
+    bubble.hidden = !wishes.length;
+    bubble.textContent = wishes.length ? WISHES[wishes[0].kind][0] + (wishes.length > 1 ? ' +' + (wishes.length - 1) : '') : '';
   });
-  const last = round.hearts.at(-1), total = round.hearts.length;
-  button('undo-heart').disabled = button('clear-round').disabled = !last;
-  byId('heart-count').textContent = String(total);
-  byId('last-gift').textContent = last ? giftLine(last) : '';
-  const lines = [...round.hearts].reverse().map(heart => {
-    const li = document.createElement('li');
-    li.textContent = giftLine(heart);
-    return li;
-  });
-  byId('entries').replaceChildren(...lines);
-  byId('entries').tabIndex = total > 5 ? 0 : -1;
-  if (!last) log.open = false;
 
-  byId('turn-title').textContent = balanced ? 'A circle of hearts!' : 'Share a heart';
-  const hints = ['A song counts.', 'A wave counts.', 'A smile counts.'];
-  const little = pet ? 'pet' : 'child';
-  const hint = pet && next.from === 2 ? 'A tail wag counts!' : hints[total % hints.length];
-  byId('turn-note').textContent = balanced
-    ? `Everyone gave and received ${given[0] === 1 ? 'one heart' : given[0] + ' hearts'}. Thank you!`
-    : last ? `${last.from === 2 ? 'The ' + little : names[last.from]} gave ${last.to === 2 ? 'the ' + little : names[last.to]} a heart. ${hint}`
-    : 'Who was kind? Pick a pair or try mine.';
-  showPair();
+  byId('wishes').replaceChildren(...round.wishes.map((wish, place) => {
+    const line = document.createElement('li'), icon = document.createElement('i'), words = document.createElement('span');
+    const who = document.createElement('small'), done = document.createElement('button');
+    icon.textContent = WISHES[wish.kind][0];
+    icon.setAttribute('aria-hidden', 'true');
+    words.id = 'wish-' + place;
+    who.dir = 'ltr';
+    who.append(...[label[wish.from], '→', label[wish.to]].map((part) => Object.assign(document.createElement('b'), { textContent: part })));
+    words.append(who, WISHES[wish.kind][1]);
+    done.type = 'button';
+    done.id = 'done-' + place;
+    done.disabled = !round.hearts[wish.to];
+    done.textContent = done.disabled ? 'Needs a heart first' : 'Done';
+    done.setAttribute('aria-labelledby', `${done.id} ${words.id}`);
+    done.addEventListener('click', () => finish(place));
+    line.append(icon, words, done);
+    return line;
+  }));
+  if (!round.wishes.length) byId('wishes').innerHTML = '<li><span>No wishes are waiting.</span></li>';
+
+  const stuck = round.wishes.find((wish) => !round.hearts[wish.to]);
+  byId('turn-title').textContent = balanced ? 'In perfect balance!' : `Round ${round.level + 1}`;
+  byId('turn-note').textContent = balanced ? 'The seesaw is level, everyone has a heart and every wish is done.'
+    : note || (stuck ? `${label[stuck.to]} has a wish to do but no heart. Who can give one?` : 'Make the seesaw level. Everyone needs a heart.');
+  button('give-heart').hidden = balanced;
+  button('next-round').hidden = !balanced;
+  button('undo-heart').disabled = !before.length;
+  button('switch-group').textContent = pet ? 'New child group' : 'New pet group';
+
+  // Pip picks a pair to begin with. The player can always choose another.
+  if (next && 'from' in next) Object.assign(pick, next);
+  else if (!round.hearts[pick.from]) pick.from = [0, 1, 2].find((seat) => seat !== pick.to && round.hearts[seat]) ?? pick.to;
+  if (pick.from === pick.to) pick.to = pick.from === 2 ? 0 : 2;
+  pick.wish = round.moves % 2;
+  showPick();
 }
 
-button('give-heart').addEventListener('click', () => {
-  passHeart();
-  round = giveHeart(round, pair.from, pair.to);
+/** @param {typeof round} after @param {string} [words] */
+function turn(after, words = '') {
+  before.push({ round, note });
+  round = after;
+  note = words;
   showRound();
+}
+/** When a child was left with a wish and no heart, that comes before anything else Pip says. @param {typeof round} after @param {string} words */
+const orStuck = (after, words) => after.wishes.some((wish) => wish.to === 2 && !after.hearts[2]) ? '' : words;
+
+button('give-heart').addEventListener('click', () => {
+  const { from, to } = pick, label = names(), back = answers(round, from, to) >= 0;
+  const kind = wishesFor(round.companion, from, to)[pick.wish], after = giveHeart(round, from, to, kind);
+  passHeart(from, to);
+  turn(after, orStuck(after, back ? `${label[from]} gave ${label[to]} a heart back.` : `${label[from]} gave ${label[to]} a heart. ${WISHES[kind].join(' ')}`));
+  if (balance(round).balanced) button('next-round').focus({ preventScroll: true });
+});
+/** @param {number} place */
+function finish(place) {
+  const wish = round.wishes[place], label = names(), after = doWish(round, place);
+  if (wish.kind === 'back') passHeart(wish.to, wish.from);
+  turn(after, orStuck(after, wish.kind === 'back' ? `${label[wish.to]} gave ${label[wish.from]} a heart back.` : `Thank you, ${label[wish.to]}!`));
+  // The button that was pressed is gone: go to the next wish that can be done, or on.
+  const next = byId('wishes').querySelector('button:enabled') || button(balance(round).balanced ? 'next-round' : 'give-heart');
+  /** @type {HTMLElement} */ (next).focus({ preventScroll: true });
+}
+// The thought beside a seat is a shortcut for eyes and fingers. The list below says the same to everyone.
+[0, 1, 2].forEach((seat) => member(seat).querySelector('.bubble')?.addEventListener('click', () => {
+  finish(round.wishes.findIndex((wish) => wish.to === seat));
+}));
+button('next-round').addEventListener('click', () => {
+  stop();
+  turn(newRound(round.companion, (round.level + 1) % ROUNDS));
+  button('give-heart').focus({ preventScroll: true });
 });
 button('undo-heart').addEventListener('click', () => {
   stop();
-  round = undoHeart(round);
+  const last = before.pop();
+  if (last) ({ round, note } = last);
   showRound();
-  if (!round.hearts.length) button('give-heart').focus({ preventScroll: true });
+  if (!before.length) button('give-heart').focus({ preventScroll: true });
 });
-
-function clear(companion = round.companion) {
-  stop();
-  round = newRound(companion);
-  showRound();
-}
-// A small hand can hit New group instead of the board. Only a deliberate
-// second choice clears a nonempty log. Leaving always clears it immediately.
-const reset = /** @type {HTMLDialogElement} */ (byId('new-circle'));
-const other = () => round.companion === 'pet' ? 'child' : 'pet';
-function askForNewRound(changeGroup = false) {
-  if (!round.hearts.length) { if (changeGroup) clear(other()); return; }
-  byId('fresh-question').textContent = changeGroup ? 'Start a new group?' : 'Clear the heart log?';
-  byId('fresh-note').textContent = changeGroup ? 'Changing groups clears this heart log.' :
-    'This round will go away. You can keep playing instead.';
-  button('fresh-round').textContent = changeGroup ? button('switch-group').textContent : 'Clear log';
-  button('fresh-round').onclick = () => {
-    reset.close();
-    clear(changeGroup ? other() : round.companion);
-    button(changeGroup ? 'switch-group' : 'give-heart').focus();
-  };
-  reset.showModal();
-}
-button('keep-round').addEventListener('click', () => reset.close());
-button('clear-round').addEventListener('click', () => askForNewRound());
-button('switch-group').addEventListener('click', () => askForNewRound(true));
+button('start-again').addEventListener('click', () => { stop(); turn(newRound(round.companion, round.level)); });
+button('switch-group').addEventListener('click', () => { stop(); turn(newRound(round.companion === 'pet' ? 'child' : 'pet', round.level)); });
+// Nothing stays for the next family on this device.
 addEventListener('pagehide', () => {
-  if (reset.open) reset.close();
-  clear('child');
+  stop();
+  before = [];
+  note = '';
+  round = newRound();
+  showRound();
 });
-button('switch-group').hidden = false;
 byId('family-play').hidden = false;
 showRound();

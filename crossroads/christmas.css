@@ -169,32 +169,29 @@ body.vn-xmas .family-game::before { background: radial-gradient(1.45px 1.45px at
     radial-gradient(1px 1px at 121px 29px, #EEF9F290, transparent); }
 body.vn-xmas .family-game :focus-visible { outline: 3px solid #FFF2A5; }
 body.vn-xmas .family-title h1 span { color: #253D2F; border: 2px solid #183022; box-shadow: 0 3px #A86B1F; }
-body.vn-xmas .family-game #switch-group { border-color: #7A9D88; }
+body.vn-xmas .beam { box-shadow: inset 0 -5px 0 #D98F35; }
+body.vn-xmas .stand { background: #94C0A6; }
 body.vn-xmas .member.sun { --seat-card: #FFDA67; }
 body.vn-xmas .member.moon { --seat-card: #D4F1E0; }
 body.vn-xmas .member.little { --seat-card: #8CEFDA; }
-body.vn-xmas .member svg { filter: drop-shadow(0 5px 0 #1B3B2899); }
-body.vn-xmas .member b { color: #FFFBEE; }
-body.vn-xmas .gift { filter: drop-shadow(0 3px 0 #1C2F2491); }
-body.vn-xmas .balanced .gift { filter: drop-shadow(0 0 10px #FF9186AF); }
+body.vn-xmas .family-game .beam .bubble { background: #FFFBEE; color: #253D2F; }
+body.vn-xmas .tag.sun { --seat-card: #FFDA67; }
+body.vn-xmas .tag.moon { --seat-card: #D4F1E0; }
+body.vn-xmas .tag.little { --seat-card: #8CEFDA; }
+body.vn-xmas .balanced .beam { box-shadow: inset 0 -5px 0 #D98F35, 0 0 22px #FFDF8F; }
 body.vn-xmas .share-heart { border: 3px solid #193625; background: #FBF6EA; box-shadow: 0 6px 0 #152D1F; }
 body.vn-xmas .share-heart :focus-visible { outline-color: #398E5B; }
 body.vn-xmas .family-game .choice button { color: #3A5846; border-color: #B1B9B4; background: #FFFEFA; }
 body.vn-xmas .family-game .choice [aria-pressed=true] { border-color: #253D2F; color: #213A2B; box-shadow: 0 2px #253D2F; }
+body.vn-xmas .family-game .choice.wish button { --seat-card: #FFB9C2; }
 body.vn-xmas .choice [data-seat="0"] { --seat-card: #FFDA67; }
 body.vn-xmas .choice [data-seat="1"] { --seat-card: #D4F1E0; }
 body.vn-xmas .choice [data-seat="2"] { --seat-card: #8CEFDA; }
 body.vn-xmas #give-heart { background: #23734D; color: #FFFFFF; border: 2px solid #125036; box-shadow: 0 3px #0F4934; }
-body.vn-xmas .gift-note { color: #50695A; }
+body.vn-xmas #next-round { background: #23734D; color: #FFFFFF; border: 2px solid #125036; box-shadow: 0 3px #0F4934; }
+body.vn-xmas .family-game #wishes button { background: #FFDA67; color: #253D2F; border-color: #253D2F; }
+body.vn-xmas .family-game .family-log > button { border-color: #7A9D88; }
 body.vn-xmas .family-log details { border: 2px solid #649176; background: #274D36; }
-body.vn-xmas #heart-count { color: #193625; }
-body.vn-xmas .family-game #clear-round { color: #FFD5DC; border-color: #9B536E; }
-body.vn-xmas #new-circle { background: #fff8eb; box-shadow: 0 5px 0 #0D2316; }
-body.vn-xmas #new-circle::backdrop { background: #0C2416C9; }
-body.vn-xmas #new-circle button { background: #FFFFFF; }
-body.vn-xmas #new-circle #keep-round { background: #196b46; color: #FFFFFF; }
-body.vn-xmas #new-circle #fresh-round { color: #7a1f3d; }
-body.vn-xmas #new-circle button:focus-visible { outline-color: #398E5B; }
 
 /* from map.css */
 body.vn-xmas :is([href="#everyone"], #everyone) { --c: #FFD46A; }

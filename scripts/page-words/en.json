@@ -680,11 +680,98 @@
   "playground/shell.js",
   "crossroads/tour.js"
  ],
- "Gave": [
+ "The seesaw leans to {0}.": [
+  "crossroads/family.js"
+ ],
+ "The seesaw is level.": [
+  "crossroads/family.js"
+ ],
+ "Hearts: {0}": [
+  "crossroads/family.js"
+ ],
+ "What would you like back?": [
   "crossroads/family.html"
  ],
- "Got": [
+ "Wish": [
   "crossroads/family.html"
+ ],
+ "Next round": [
+  "crossroads/family.html"
+ ],
+ "Wishes to do": [
+  "crossroads/family.html"
+ ],
+ "A wish is a kind request. You are loved with or without hearts.": [
+  "crossroads/family.html"
+ ],
+ "2 + 1: a heart and a wish go out, and something kind comes back.": [
+  "crossroads/family.html"
+ ],
+ "Pick who gives and who receives. A wish goes along with every heart.": [
+  "crossroads/family.html"
+ ],
+ "Whoever gets the heart does the wish. It takes a heart to do one.": [
+  "crossroads/family.html"
+ ],
+ "You win when the seesaw is level, everyone has a heart and no wish is waiting.": [
+  "crossroads/family.html"
+ ],
+ "Help me fix the car": [
+  "crossroads/family.js"
+ ],
+ "Help me cook dinner": [
+  "crossroads/family.js"
+ ],
+ "Take a walk with me": [
+  "crossroads/family.js"
+ ],
+ "Help me tidy up": [
+  "crossroads/family.js"
+ ],
+ "Read me a story": [
+  "crossroads/family.js"
+ ],
+ "Bring me the ball": [
+  "crossroads/family.js"
+ ],
+ "Give me your paw": [
+  "crossroads/family.js"
+ ],
+ "Throw the ball for me": [
+  "crossroads/family.js"
+ ],
+ "Scratch my ears": [
+  "crossroads/family.js"
+ ],
+ "A heart back": [
+  "crossroads/family.js"
+ ],
+ "Needs a heart first": [
+  "crossroads/family.js"
+ ],
+ "No wishes are waiting.": [
+  "crossroads/family.js"
+ ],
+ "In perfect balance!": [
+  "crossroads/family.js"
+ ],
+ "Round {0}": [
+  "crossroads/family.js"
+ ],
+ "The seesaw is level, everyone has a heart and every wish is done.": [
+  "crossroads/family.js"
+ ],
+ "{0} has a wish to do but no heart. Who can give one?": [
+  "crossroads/family.js"
+ ],
+ "Make the seesaw level. Everyone needs a heart.": [
+  "crossroads/family.js"
+ ],
+ "{0} gave {1} a heart back.": [
+  "crossroads/family.js"
+ ],
+ "Thank you, {0}!": [
+  "crossroads/family.js"
  ],
  "Child": [
   "crossroads/alignment.js",
@@ -701,10 +788,6 @@
   "playground/shell.js",
   "playground/teens.js",
   "playground/youth-arcade.js"
- ],
- "Share a heart": [
-  "crossroads/family.html",
-  "crossroads/family.js"
  ],
  "From": [
   "crossroads/family.html",
@@ -729,13 +812,8 @@
   "crossroads/family.html",
   "playground/kids.html",
   "playground/teens.html",
-  "crossroads/tour-toys.js"
- ],
- "Every heart is a gift. Nobody owes one back.": [
-  "crossroads/family.html"
- ],
- "Two guardians and": [
-  "crossroads/family.html"
+  "crossroads/tour-toys.js",
+  "crossroads/family.js"
  ],
  "a child": [
   "crossroads/family-round.js",
@@ -756,9 +834,6 @@
  "How to play": [
   "crossroads/family.html",
   "playground/kids.html"
- ],
- "Think of a kind moment. Who helped? Who felt it?": [
-  "crossroads/family.html"
  ],
  "Choose": [
   "crossroads/arcade.js",
@@ -785,39 +860,6 @@
   "crossroads/family.html",
   "crossroads/roadmap.html"
  ],
- ", or try Pip’s pair. Tap": [
-  "crossroads/family.html"
- ],
- "When everyone has given and received the same number of hearts, the circle glows.": [
-  "crossroads/family.html"
- ],
- "Play together on one screen. Nothing is saved. A new group starts with an empty log.": [
-  "crossroads/family.html"
- ],
- "Heart log": [
-  "crossroads/family.html"
- ],
- "Clear log": [
-  "crossroads/family.html",
-  "crossroads/family.js"
- ],
- "Leaving or switching groups clears the log.": [
-  "crossroads/family.html"
- ],
- "Clear the heart log?": [
-  "crossroads/family.html",
-  "crossroads/family.js"
- ],
- "This round will go away. You can keep playing instead.": [
-  "crossroads/family.html",
-  "crossroads/family.js"
- ],
- "Keep playing": [
-  "crossroads/family.html"
- ],
- "Hearts given and received": [
-  "crossroads/family.html"
- ],
  "Who gives the heart?": [
   "crossroads/family.html",
   "crossroads/tour-toys.js",
@@ -826,19 +868,6 @@
  "Who receives the heart?": [
   "crossroads/family.html",
   "crossroads/tour-toys.js"
- ],
- "Newest hearts first": [
-  "crossroads/family.html"
- ],
- "Who was kind? Pick a pair or try mine.": [
-  "crossroads/family.html",
-  "crossroads/family.js"
- ],
- "Give a heart from Guardian 1 to Child": [
-  "crossroads/family.html"
- ],
- "Guardian {0}": [
-  "crossroads/family.html"
  ],
  "Pet": [
   "crossroads/family.js"
@@ -850,37 +879,10 @@
  "End": [
   "crossroads/family.js"
  ],
- "Give a heart from {0} to {1}": [
-  "crossroads/family.js"
- ],
  "New child group": [
   "crossroads/family.js"
  ],
- "A circle of hearts!": [
-  "crossroads/family.js"
- ],
- "A song counts.": [
-  "crossroads/family.js"
- ],
- "A wave counts.": [
-  "crossroads/family.js"
- ],
- "A smile counts.": [
-  "crossroads/family.js"
- ],
- "A tail wag counts!": [
-  "crossroads/family.js"
- ],
- "Everyone gave and received {0}. Thank you!": [
-  "crossroads/family.js"
- ],
  "{0} gave {1} a heart. {2}": [
-  "crossroads/family.js"
- ],
- "Start a new group?": [
-  "crossroads/family.js"
- ],
- "Changing groups clears this heart log.": [
   "crossroads/family.js"
  ],
  "Unsung Heroes": [
@@ -2903,7 +2905,8 @@
  ],
  "Play with me": [
   "crossroads/pip-help.js",
-  "playground/pip-help.js"
+  "playground/pip-help.js",
+  "crossroads/family.js"
  ],
  "Or make something for me": [
   "crossroads/pip-help.js",
@@ -4579,7 +4582,8 @@
   "crossroads/roadmap.js",
   "crossroads/zodiac-game.js",
   "crossroads/tour.js",
-  "crossroads/alignment.js"
+  "crossroads/alignment.js",
+  "crossroads/family.js"
  ],
  "You won": [
   "crossroads/zodiac-game.js",
@@ -4678,7 +4682,8 @@
  ],
  "Start again": [
   "playground/ideas.html",
-  "crossroads/tour-toys.js"
+  "crossroads/tour-toys.js",
+  "crossroads/family.html"
  ],
  "My postcard": [
   "playground/ideas.html"
@@ -6584,10 +6589,6 @@
  "{0}, version {1}": [
   "crossroads/journey.js"
  ],
- "a pet": [
-  "crossroads/family.html",
-  "crossroads/family.js"
- ],
  "{0} of 3 · {1}": [
   "crossroads/launchpad.js"
  ],
@@ -7472,10 +7473,14 @@
   "crossroads/tour-toys.js"
  ],
  "Mom": [
-  "crossroads/tour-toys.js"
+  "crossroads/tour-toys.js",
+  "crossroads/family.html",
+  "crossroads/family.js"
  ],
  "Dad": [
-  "crossroads/tour-toys.js"
+  "crossroads/tour-toys.js",
+  "crossroads/family.html",
+  "crossroads/family.js"
  ],
  "Bonnie": [
   "crossroads/tour-toys.js",

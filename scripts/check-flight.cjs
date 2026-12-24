@@ -435,38 +435,36 @@ async function run() {
       await page.locator('#give-heart').waitFor();
       assert.equal(page.url(), mars + 'family.html#view-kids');
       assert.equal(await page.locator('a[href*="gameoflife.digital"]').count(), 0);
-      for (let i=0; i<3; i++) await page.locator('#give-heart').tap();
+      const hearts = () => page.locator('.tag p').evaluateAll(rows => rows.map(row => row.children.length)); // Dad, the little one, Mom
+      const waiting = page.locator('#wishes button');
+      assert.deepEqual(await hearts(), [2, 0, 1]);
+      // One heart and its wish: level, and won only when the wish is done.
+      await page.locator('#give-heart').tap();
+      assert.deepEqual(await hearts(), [1, 1, 1]);
+      assert.equal(await page.locator('#family-board.balanced').count(), 0);
+      await waiting.tap();
       await page.locator('#family-board.balanced').waitFor();
-      assert.equal(await page.locator('#entries li').count(), 3);
+      await page.locator('#next-round').tap();
+      // The second round: a wish to do and no heart, until a parent gives one.
+      assert.deepEqual(await hearts(), [1, 0, 2]);
+      assert.equal(await waiting.isDisabled(), true);
+      await page.locator('#give-heart').tap();
+      assert.equal(await waiting.first().isDisabled(), false);
       await page.locator('#undo-heart').tap();
-      assert.equal(await page.locator('#entries li').count(), 2);
-      // The heart log is folded away under the heart card; open it to reach Clear log.
-      const openLog = async () => { if (!await page.locator('#heart-log').evaluate(log => log.open)) await page.locator('#heart-log > summary').tap(); };
-      await openLog();
-      await page.locator('#clear-round').tap();
-      await page.locator('#keep-round:focus').waitFor();
-      await page.keyboard.press('Escape');
-      assert.equal(await page.locator('#entries li').count(), 2);
+      assert.deepEqual(await hearts(), [1, 0, 2]);
       await page.locator('#switch-group').tap();
-      await page.locator('#keep-round').tap();
-      assert.equal(await page.locator('#entries li').count(), 2);
-      await page.locator('#switch-group').tap();
-      await page.locator('#fresh-round').tap();
-      assert.equal(await page.locator('#entries li').count(), 0);
       assert.equal(await page.locator('#family-board.has-pet').count(), 1);
+      await page.locator('#undo-heart').tap();
+      assert.equal(await page.locator('#family-board.has-pet').count(), 0);
       await page.locator('#give-heart').tap();
-      await openLog();
-      await page.locator('#clear-round').tap();
-      await page.locator('#fresh-round').tap();
-      await page.locator('#give-heart:focus').waitFor();
-      assert.equal(await page.locator('#entries li').count(), 0);
-      await page.locator('#give-heart').tap();
+      await page.locator('#start-again').tap();
+      assert.deepEqual(await hearts(), [1, 0, 2]);
       assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
       await page.locator('#back-mars').tap();
       await page.waitForURL(mars + '#kids');
       await page.goBack();
       await page.locator('#give-heart').waitFor();
-      assert.equal(await page.locator('#entries li').count(), 0);
+      assert.equal(await page.locator('#undo-heart').isDisabled(), true);
     });
     assert.deepEqual(errors, []);
     console.log('Bigger and slower, reduced motion, step-by-step flight, age gate, cancel and skip passed.');
