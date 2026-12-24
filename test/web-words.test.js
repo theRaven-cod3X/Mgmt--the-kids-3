@@ -30,6 +30,13 @@ test('every language of the new build has all its sentences', () => {
   }
 });
 
+test('the proof page is never released as the front page', () => {
+  // deploy/web-screens.txt lists the screens visitors get; "/" is the front page of every language.
+  const listed = readFileSync(path.join(WEB, '..', '..', 'deploy', 'web-screens.txt'), 'utf8').split('\n').map((line) => line.trim()).filter((line) => line && !line.startsWith('#'));
+  const front = readFileSync(path.join(WEB, 'src', 'routes', '[lang]', '+page.svelte'), 'utf8');
+  assert.ok(!(listed.includes('/') && front.includes('PROOF PAGE')), 'deploy/web-screens.txt lists "/", but apps/web/src/routes/[lang]/+page.svelte is still the proof page');
+});
+
 test('every package of the new build comes from registry.npmjs.org', () => {
   const lock = JSON.parse(readFileSync(path.join(WEB, 'package-lock.json'), 'utf8'));
   for (const [name, entry] of Object.entries(/** @type {Record<string, { resolved?: string, link?: boolean }>} */ (lock.packages))) {

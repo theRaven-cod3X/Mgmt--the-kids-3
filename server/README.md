@@ -12,7 +12,7 @@ a new file must be given a module, and a module may import only the modules it s
 
 | Module | What it is for | May import |
 | --- | --- | --- |
-| `http` | Answering requests: the routes (`server.js`), the game's files (`static-files.js`), which site a request belongs to | everything below |
+| `http` | Answering requests: the routes (`server.js`), the game's files (`static-files.js`), which site a request belongs to | accounts, books, chain, dao, office, pip, storage |
 | `accounts` | Who a player is: sign-in, sessions, keys for secrets, erasing and exporting an account | chain, dao, office, pip, storage, worlds |
 | `storage` | Where records are kept: SQLite, Firestore, numbered database changes, pages of stored games | accounts, dao, worlds |
 | `worlds` | A world's file format, measured facts and preview | dao |
