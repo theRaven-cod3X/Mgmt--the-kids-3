@@ -279,8 +279,20 @@ func (c *chain) prepare(ctx context.Context, key []byte, msgs ...sdk.Msg) (*draf
 // oldest door for this, which is open when gRPC and REST are not.
 func (c *chain) simulate(ctx context.Context, tx []byte) (sdk.GasInfo, *sdk.Result, error) {
 	res, err := c.Client.ABCIQuery(ctx, "/app/simulate", tx)
+	// A node that has just started does not know the time before its next block, and the contracts need it.
+	for end := time.Now().Add(20 * time.Second); err == nil && noTimeYet(res.Response.Log) && time.Now().Before(end); {
+		select {
+		case <-ctx.Done():
+			return sdk.GasInfo{}, nil, ctx.Err()
+		case <-time.After(time.Second):
+		}
+		res, err = c.Client.ABCIQuery(ctx, "/app/simulate", tx)
+	}
 	if err != nil {
 		return sdk.GasInfo{}, nil, err
+	}
+	if noTimeYet(res.Response.Log) {
+		return sdk.GasInfo{}, nil, errors.New("the chain has just started and has made no block yet. Try again in a moment")
 	}
 	if res.Response.Code != abci.CodeTypeOK {
 		return sdk.GasInfo{}, nil, plain(errors.New(res.Response.Log))
@@ -290,6 +302,10 @@ func (c *chain) simulate(ctx context.Context, tx []byte) (sdk.GasInfo, *sdk.Resu
 		return sdk.GasInfo{}, nil, err
 	}
 	return out.GasInfo, out.Result, nil
+}
+
+func noTimeYet(log string) bool {
+	return strings.Contains(log, "Block (unix) time must never be empty")
 }
 
 // signBytes are what a wallet signs.
