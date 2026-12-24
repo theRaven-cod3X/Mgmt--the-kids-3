@@ -147,3 +147,51 @@ func TestATripBringsALandAndAnAnimalHome(t *testing.T) {
 	late.Number = 4
 	require.Contains(t, w.send(player, late).Log, "sea has risen")
 }
+
+func TestAHarvestPaysForBuildings(t *testing.T) {
+	player, rival := secp256k1.GenPrivKey(), secp256k1.GenPrivKey()
+	w := walkers{miners{newChain(t, 1, func(state map[string]json.RawMessage, a *App) {
+		for _, p := range []*secp256k1.PrivKey{player, rival} {
+			give(account(p), 50)(state, a)
+		}
+	}), t}}
+	gate := realm.Gates("Pip")[2]
+	me := account(player).String()
+	p, err := pilot.Trip(realm.Start{World: realm.World{Seed: "Pip"}, Player: me, Number: 1, X: gate.X, Y: gate.Y, Friend: -1, Room: realm.LandsEach})
+	require.NoError(t, err)
+	w.must(player, &realm.MsgTrip{Player: me, Number: 1, Start: landOf(gate.X, gate.Y), Log: p.Log})
+	number := w.lands()[0].Number
+	store := func() realm.Goods {
+		var who realm.QueryPlayerResponse
+		w.ask("Player", &realm.QueryPlayerRequest{Address: me}, &who)
+		return who.Player.Goods
+	}
+	collect := &realm.MsgCollect{Owner: me, Numbers: []uint32{number}}
+	build := func(what uint32) *realm.MsgBuild { return &realm.MsgBuild{Owner: me, Number: number, Building: what} }
+
+	require.Contains(t, w.send(player, collect).Log, "ripe")
+	require.Contains(t, w.send(player, build(realm.Farm)).Log, "it takes")
+	w.block(12*24*time.Hour, nil)
+	require.NotZero(t, w.send(rival, &realm.MsgCollect{Owner: account(rival).String(), Numbers: []uint32{number}}).Code)
+	require.NotZero(t, w.send(rival, &realm.MsgBuild{Owner: account(rival).String(), Number: number}).Code)
+	res := w.must(player, &realm.MsgCollect{Owner: me, Numbers: []uint32{number, number}})
+	t.Log("collecting took", res.GasUsed, "gas")
+	daily, _ := realm.World{Seed: "Pip"}.Harvest(w.lands()[0], 0)
+	require.InDelta(t, daily.Grain*12, store().Grain, 2, "a land named twice counts once")
+	before := store()
+	require.Greater(t, before.Grain, uint64(40))
+	require.Greater(t, before.Wood, uint64(40))
+	w.must(player, build(realm.Farm))
+	require.Equal(t, before.Grain-40, store().Grain)
+	require.Equal(t, []uint32{1}, w.lands()[0].Buildings)
+	require.Contains(t, w.send(player, build(9)).Log, "no such building")
+
+	w.block(100*24*time.Hour, nil)
+	before = store()
+	w.must(player, build(realm.Shrine))
+	require.Equal(t, before.Grain+daily.Grain*5/4*14-40, store().Grain, "two weeks wait, and building collects them")
+	require.Equal(t, []uint32{1, 0, 0, 0, 1}, w.lands()[0].Buildings)
+	w.must(player, &realm.MsgGiveLand{Owner: me, Number: number, To: account(rival).String()})
+	require.Equal(t, []uint32{1, 0, 0, 0, 1}, w.lands()[0].Buildings, "a building stays with its land")
+	require.NotZero(t, w.send(player, collect).Code)
+}

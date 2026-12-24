@@ -44,6 +44,10 @@ func realmMessage(from sdk.AccAddress, in intent) (sdk.Msg, bool, error) {
 			return nil, true, errors.New("a trip is walked on the page")
 		}
 		return in.trip, true, nil
+	case "harvest":
+		return &realm.MsgCollect{Owner: from.String(), Numbers: in.Lands}, true, nil
+	case "build":
+		return &realm.MsgBuild{Owner: from.String(), Number: in.Land, Building: in.Building}, true, nil
 	case "give_land", "give_animal":
 		to, err := account(in.To)
 		if err != nil {
@@ -60,6 +64,11 @@ func realmMessage(from sdk.AccAddress, in intent) (sdk.Msg, bool, error) {
 	return nil, false, nil
 }
 
+// landName is the name the page shows: the land's column and its row.
+func landName(number uint32) string {
+	return fmt.Sprintf("land %d · %d", number%realm.Lands, number/realm.Lands)
+}
+
 type realmLand struct {
 	Number uint32 `json:"number"`
 	X      uint32 `json:"x"`
@@ -68,6 +77,15 @@ type realmLand struct {
 	Height int64  `json:"height"`
 	Trips  uint64 `json:"trips"`
 	Asleep bool   `json:"asleep"` // the sea stands over its camp
+
+	// Only for an own land.
+	Wet       bool           `json:"wet,omitempty"`       // no trip can begin there, although a wall may keep the camp awake
+	Buildings []int          `json:"buildings,omitempty"` // the size of each
+	Costs     []*realm.Goods `json:"costs,omitempty"`     // of the next size, or nothing when it is as big as it gets
+	Daily     *realm.Goods   `json:"daily,omitempty"`
+	Waiting   *realm.Goods   `json:"waiting,omitempty"`
+	Full      bool           `json:"full,omitempty"`   // no more comes in
+	Sleeps    int64          `json:"sleeps,omitempty"` // in how many seconds the sea reaches it, or 0 for never
 }
 
 type realmAnimal struct {
@@ -98,6 +116,8 @@ type realmView struct {
 	Animals   []realmAnimal   `json:"animals"` // the wallet's own
 	Won       int             `json:"won"`     // by everyone
 	Room      int             `json:"room"`
+	Buildings any             `json:"buildings"`
+	Goods     realm.Goods     `json:"goods"`
 	Trips     uint64          `json:"trips"`
 	Trip      *tripView       `json:"trip"`
 }
@@ -173,12 +193,12 @@ func (all *walks) look(ctx context.Context, c *chain, who sdk.AccAddress) (*real
 	g, w := now.Realm, realm.World{Seed: now.Realm.Seed, Tide: int(now.Tide)}
 	v := &realmView{ChainID: c.ChainID, Height: status.SyncInfo.LatestBlockHeight, Seed: g.Seed, Tide: w.Tide, Age: w.Age(), Ages: realm.AgeNames[:],
 		MintFee: inWhole(g.MintFee), LandsEach: realm.LandsEach, Side: realm.Side, Gates: realm.Gates(g.Seed), Temples: realm.Temples[:], Species: realm.AllSpecies,
-		NextAge: nextAge(now, status.SyncInfo.LatestBlockTime), Lands: []realmLand{}, Animals: []realmAnimal{}, Won: len(animals), Room: realm.LandsEach}
+		NextAge: nextAge(now, status.SyncInfo.LatestBlockTime), Lands: []realmLand{}, Animals: []realmAnimal{}, Won: len(animals), Room: realm.LandsEach, Buildings: realm.Buildings}
 	me := who.String()
 	for _, l := range lands {
-		one := realmLand{l.Number, l.X, l.Y, who != nil && l.Owner == me, l.Height, l.Trips, false}
+		one := realmLand{Number: l.Number, X: l.X, Y: l.Y, Mine: who != nil && l.Owner == me, Height: l.Height, Trips: l.Trips}
 		if one.Mine {
-			one.Asleep = !realm.Dry(w.Look(int(l.X), int(l.Y), 1, 1).Tiles[0])
+			one.own(w, g, l, status.SyncInfo.LatestBlockTime.Unix())
 		}
 		v.Lands = append(v.Lands, one)
 	}
@@ -200,7 +220,7 @@ func (all *walks) look(ctx context.Context, c *chain, who sdk.AccAddress) (*real
 	if err != nil {
 		return nil, plain(err)
 	}
-	v.Room, v.Trips = p.Player.Room(), p.Player.Trips
+	v.Room, v.Trips, v.Goods = p.Player.Room(), p.Player.Trips, p.Player.Goods
 	if t := all.all[me]; t != nil {
 		if t.chain != c.ChainID || t.Number != p.Player.Trips+1 { // the chain has it, or it was another chain's
 			delete(all.all, me)
@@ -209,6 +229,27 @@ func (all *walks) look(ctx context.Context, c *chain, who sdk.AccAddress) (*real
 		}
 	}
 	return v, nil
+}
+
+// own fills in what only the owner of a land needs.
+func (v *realmLand) own(w realm.World, g realm.GenesisState, l realm.LandNFT, now int64) {
+	v.Asleep, v.Wet = w.Asleep(l), !realm.Dry(w.Look(int(l.X), int(l.Y), 1, 1).Tiles[0])
+	for i := range realm.Buildings {
+		v.Buildings = append(v.Buildings, l.Built(i))
+		var next *realm.Goods
+		if cost, err := w.Cost(l, i); err == nil {
+			next = &cost
+		}
+		v.Costs = append(v.Costs, next)
+	}
+	daily, waiting := w.Harvest(l, now)
+	v.Daily, v.Waiting, v.Full = &daily, &waiting, now-l.Collected >= realm.StoreDays*realm.Day
+	for tide := w.Tide + 1; tide <= realm.LastTide && !v.Asleep; tide++ {
+		if (realm.World{Seed: w.Seed, Tide: tide}).Asleep(l) {
+			v.Sleeps = max(1, g.Born+int64(tide)*int64(g.TideSeconds)-now)
+			break
+		}
+	}
 }
 
 // ---------- The map ----------
@@ -275,7 +316,7 @@ func (all *walks) land(r *http.Request) (any, error) {
 			living = append(living, habitatView{h.Kind, h.X, h.Y, h.Species, h.Cells, h.Kind == realm.Animal && all.won[realm.AnimalID(l, i)]})
 		}
 	}
-	return object{"habitats": living, "ownable": l.Ownable(), "level": realm.Level(w.Seed, l.X, l.Y)}, nil
+	return object{"habitats": living, "ownable": l.Ownable(), "daily": realm.Daily(l.Tiles), "level": realm.Level(w.Seed, l.X, l.Y)}, nil
 }
 
 // ---------- A trip ----------
@@ -318,7 +359,8 @@ func (all *walks) begin(r *http.Request, c *chain) (any, error) {
 		}
 		mine[int(l.Number)] = true
 		if l.Number == ask.Start {
-			s.X, s.Y, found = int(l.X), int(l.Y), true
+			found = true
+			s.From(l)
 		}
 	}
 	if !found {
@@ -434,6 +476,7 @@ type tripView struct {
 	X        int            `json:"x"`
 	Y        int            `json:"y"`
 	Hearts   int            `json:"hearts"`
+	Most     int            `json:"most"`
 	Wood     int            `json:"wood"`
 	Stone    int            `json:"stone"`
 	Beaten   int            `json:"beaten"`
@@ -459,7 +502,7 @@ type tripView struct {
 const seen = 260
 
 func (t *walk) view() *tripView {
-	v := &tripView{Number: t.Number, Tide: t.Tide, Tick: t.Tick, MaxTicks: realm.MaxTicks, X: t.X, Y: t.Y, Hearts: t.Hearts, Wood: t.Wood, Stone: t.Stone,
+	v := &tripView{Number: t.Number, Tide: t.Tide, Tick: t.Tick, MaxTicks: realm.MaxTicks, X: t.X, Y: t.Y, Hearts: t.Hearts, Most: t.Most(), Wood: t.Wood, Stone: t.Stone,
 		Beaten: t.Beaten, Friend: t.Friend, Enemies: []enemyView{}, Finds: []findView{}, Camps: append([]realm.CampAt{}, t.Camps...), Safe: t.Safe(), Over: t.Over, Fell: t.Fell, New: len(t.Finds)}
 	for _, e := range t.Enemies() {
 		if max(e.X-t.X, t.X-e.X, e.Y-t.Y, t.Y-e.Y) <= seen {

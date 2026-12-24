@@ -381,6 +381,277 @@ func (m *MsgGiveAnimalResponse) XXX_DiscardUnknown() {
 
 var xxx_messageInfo_MsgGiveAnimalResponse proto.InternalMessageInfo
 
+type MsgCollect struct {
+	Owner   string   `protobuf:"bytes,1,opt,name=owner,proto3" json:"owner,omitempty"`
+	Numbers []uint32 `protobuf:"varint,2,rep,packed,name=numbers,proto3" json:"numbers,omitempty"`
+}
+
+func (m *MsgCollect) Reset()         { *m = MsgCollect{} }
+func (m *MsgCollect) String() string { return proto.CompactTextString(m) }
+func (*MsgCollect) ProtoMessage()    {}
+func (*MsgCollect) Descriptor() ([]byte, []int) {
+	return fileDescriptor_2675c08bf3f5caf6, []int{6}
+}
+func (m *MsgCollect) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgCollect) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgCollect.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgCollect) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgCollect.Merge(m, src)
+}
+func (m *MsgCollect) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgCollect) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgCollect.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgCollect proto.InternalMessageInfo
+
+func (m *MsgCollect) GetOwner() string {
+	if m != nil {
+		return m.Owner
+	}
+	return ""
+}
+
+func (m *MsgCollect) GetNumbers() []uint32 {
+	if m != nil {
+		return m.Numbers
+	}
+	return nil
+}
+
+type MsgCollectResponse struct {
+	Goods Goods `protobuf:"bytes,1,opt,name=goods,proto3" json:"goods"`
+}
+
+func (m *MsgCollectResponse) Reset()         { *m = MsgCollectResponse{} }
+func (m *MsgCollectResponse) String() string { return proto.CompactTextString(m) }
+func (*MsgCollectResponse) ProtoMessage()    {}
+func (*MsgCollectResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_2675c08bf3f5caf6, []int{7}
+}
+func (m *MsgCollectResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgCollectResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgCollectResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgCollectResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgCollectResponse.Merge(m, src)
+}
+func (m *MsgCollectResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgCollectResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgCollectResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgCollectResponse proto.InternalMessageInfo
+
+func (m *MsgCollectResponse) GetGoods() Goods {
+	if m != nil {
+		return m.Goods
+	}
+	return Goods{}
+}
+
+type MsgBuild struct {
+	Owner  string `protobuf:"bytes,1,opt,name=owner,proto3" json:"owner,omitempty"`
+	Number uint32 `protobuf:"varint,2,opt,name=number,proto3" json:"number,omitempty"`
+	// Its place in realm/build.go, from 0.
+	Building uint32 `protobuf:"varint,3,opt,name=building,proto3" json:"building,omitempty"`
+}
+
+func (m *MsgBuild) Reset()         { *m = MsgBuild{} }
+func (m *MsgBuild) String() string { return proto.CompactTextString(m) }
+func (*MsgBuild) ProtoMessage()    {}
+func (*MsgBuild) Descriptor() ([]byte, []int) {
+	return fileDescriptor_2675c08bf3f5caf6, []int{8}
+}
+func (m *MsgBuild) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgBuild) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgBuild.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgBuild) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgBuild.Merge(m, src)
+}
+func (m *MsgBuild) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgBuild) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgBuild.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgBuild proto.InternalMessageInfo
+
+func (m *MsgBuild) GetOwner() string {
+	if m != nil {
+		return m.Owner
+	}
+	return ""
+}
+
+func (m *MsgBuild) GetNumber() uint32 {
+	if m != nil {
+		return m.Number
+	}
+	return 0
+}
+
+func (m *MsgBuild) GetBuilding() uint32 {
+	if m != nil {
+		return m.Building
+	}
+	return 0
+}
+
+type MsgBuildResponse struct {
+	// How big it is now.
+	Size_ uint32 `protobuf:"varint,1,opt,name=size,proto3" json:"size,omitempty"`
+}
+
+func (m *MsgBuildResponse) Reset()         { *m = MsgBuildResponse{} }
+func (m *MsgBuildResponse) String() string { return proto.CompactTextString(m) }
+func (*MsgBuildResponse) ProtoMessage()    {}
+func (*MsgBuildResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_2675c08bf3f5caf6, []int{9}
+}
+func (m *MsgBuildResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgBuildResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgBuildResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgBuildResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgBuildResponse.Merge(m, src)
+}
+func (m *MsgBuildResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgBuildResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgBuildResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgBuildResponse proto.InternalMessageInfo
+
+func (m *MsgBuildResponse) GetSize_() uint32 {
+	if m != nil {
+		return m.Size_
+	}
+	return 0
+}
+
+// Goods are what lands give and buildings take.
+type Goods struct {
+	Wood  uint64 `protobuf:"varint,1,opt,name=wood,proto3" json:"wood,omitempty"`
+	Ore   uint64 `protobuf:"varint,2,opt,name=ore,proto3" json:"ore,omitempty"`
+	Fish  uint64 `protobuf:"varint,3,opt,name=fish,proto3" json:"fish,omitempty"`
+	Grain uint64 `protobuf:"varint,4,opt,name=grain,proto3" json:"grain,omitempty"`
+}
+
+func (m *Goods) Reset()         { *m = Goods{} }
+func (m *Goods) String() string { return proto.CompactTextString(m) }
+func (*Goods) ProtoMessage()    {}
+func (*Goods) Descriptor() ([]byte, []int) {
+	return fileDescriptor_2675c08bf3f5caf6, []int{10}
+}
+func (m *Goods) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *Goods) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_Goods.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *Goods) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_Goods.Merge(m, src)
+}
+func (m *Goods) XXX_Size() int {
+	return m.Size()
+}
+func (m *Goods) XXX_DiscardUnknown() {
+	xxx_messageInfo_Goods.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_Goods proto.InternalMessageInfo
+
+func (m *Goods) GetWood() uint64 {
+	if m != nil {
+		return m.Wood
+	}
+	return 0
+}
+
+func (m *Goods) GetOre() uint64 {
+	if m != nil {
+		return m.Ore
+	}
+	return 0
+}
+
+func (m *Goods) GetFish() uint64 {
+	if m != nil {
+		return m.Fish
+	}
+	return 0
+}
+
+func (m *Goods) GetGrain() uint64 {
+	if m != nil {
+		return m.Grain
+	}
+	return 0
+}
+
 type QueryRealmRequest struct {
 }
 
@@ -388,7 +659,7 @@ func (m *QueryRealmRequest) Reset()         { *m = QueryRealmRequest{} }
 func (m *QueryRealmRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryRealmRequest) ProtoMessage()    {}
 func (*QueryRealmRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_2675c08bf3f5caf6, []int{6}
+	return fileDescriptor_2675c08bf3f5caf6, []int{11}
 }
 func (m *QueryRealmRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -426,7 +697,7 @@ func (m *QueryRealmResponse) Reset()         { *m = QueryRealmResponse{} }
 func (m *QueryRealmResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryRealmResponse) ProtoMessage()    {}
 func (*QueryRealmResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_2675c08bf3f5caf6, []int{7}
+	return fileDescriptor_2675c08bf3f5caf6, []int{12}
 }
 func (m *QueryRealmResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -478,7 +749,7 @@ func (m *QueryLandsRequest) Reset()         { *m = QueryLandsRequest{} }
 func (m *QueryLandsRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryLandsRequest) ProtoMessage()    {}
 func (*QueryLandsRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_2675c08bf3f5caf6, []int{8}
+	return fileDescriptor_2675c08bf3f5caf6, []int{13}
 }
 func (m *QueryLandsRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -522,7 +793,7 @@ func (m *QueryLandsResponse) Reset()         { *m = QueryLandsResponse{} }
 func (m *QueryLandsResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryLandsResponse) ProtoMessage()    {}
 func (*QueryLandsResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_2675c08bf3f5caf6, []int{9}
+	return fileDescriptor_2675c08bf3f5caf6, []int{14}
 }
 func (m *QueryLandsResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -566,7 +837,7 @@ func (m *QueryAnimalsRequest) Reset()         { *m = QueryAnimalsRequest{} }
 func (m *QueryAnimalsRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryAnimalsRequest) ProtoMessage()    {}
 func (*QueryAnimalsRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_2675c08bf3f5caf6, []int{10}
+	return fileDescriptor_2675c08bf3f5caf6, []int{15}
 }
 func (m *QueryAnimalsRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -610,7 +881,7 @@ func (m *QueryAnimalsResponse) Reset()         { *m = QueryAnimalsResponse{} }
 func (m *QueryAnimalsResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryAnimalsResponse) ProtoMessage()    {}
 func (*QueryAnimalsResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_2675c08bf3f5caf6, []int{11}
+	return fileDescriptor_2675c08bf3f5caf6, []int{16}
 }
 func (m *QueryAnimalsResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -654,7 +925,7 @@ func (m *QueryPlayerRequest) Reset()         { *m = QueryPlayerRequest{} }
 func (m *QueryPlayerRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryPlayerRequest) ProtoMessage()    {}
 func (*QueryPlayerRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_2675c08bf3f5caf6, []int{12}
+	return fileDescriptor_2675c08bf3f5caf6, []int{17}
 }
 func (m *QueryPlayerRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -698,7 +969,7 @@ func (m *QueryPlayerResponse) Reset()         { *m = QueryPlayerResponse{} }
 func (m *QueryPlayerResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryPlayerResponse) ProtoMessage()    {}
 func (*QueryPlayerResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_2675c08bf3f5caf6, []int{13}
+	return fileDescriptor_2675c08bf3f5caf6, []int{18}
 }
 func (m *QueryPlayerResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -746,13 +1017,17 @@ type LandNFT struct {
 	Y uint32 `protobuf:"varint,6,opt,name=y,proto3" json:"y,omitempty"`
 	// How many trips have begun at the camp.
 	Trips uint64 `protobuf:"varint,7,opt,name=trips,proto3" json:"trips,omitempty"`
+	// The size of each building, in the order of realm/build.go. Those at the end can be missing.
+	Buildings []uint32 `protobuf:"varint,8,rep,packed,name=buildings,proto3" json:"buildings,omitempty"`
+	// When its harvest was last collected, in seconds since 1970.
+	Collected int64 `protobuf:"varint,9,opt,name=collected,proto3" json:"collected,omitempty"`
 }
 
 func (m *LandNFT) Reset()         { *m = LandNFT{} }
 func (m *LandNFT) String() string { return proto.CompactTextString(m) }
 func (*LandNFT) ProtoMessage()    {}
 func (*LandNFT) Descriptor() ([]byte, []int) {
-	return fileDescriptor_2675c08bf3f5caf6, []int{14}
+	return fileDescriptor_2675c08bf3f5caf6, []int{19}
 }
 func (m *LandNFT) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -830,6 +1105,20 @@ func (m *LandNFT) GetTrips() uint64 {
 	return 0
 }
 
+func (m *LandNFT) GetBuildings() []uint32 {
+	if m != nil {
+		return m.Buildings
+	}
+	return nil
+}
+
+func (m *LandNFT) GetCollected() int64 {
+	if m != nil {
+		return m.Collected
+	}
+	return 0
+}
+
 // AnimalNFT is an animal that somebody won over.
 type AnimalNFT struct {
 	// The number of its land times 256, and its place among the land's habitats.
@@ -848,7 +1137,7 @@ func (m *AnimalNFT) Reset()         { *m = AnimalNFT{} }
 func (m *AnimalNFT) String() string { return proto.CompactTextString(m) }
 func (*AnimalNFT) ProtoMessage()    {}
 func (*AnimalNFT) Descriptor() ([]byte, []int) {
-	return fileDescriptor_2675c08bf3f5caf6, []int{15}
+	return fileDescriptor_2675c08bf3f5caf6, []int{20}
 }
 func (m *AnimalNFT) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -939,13 +1228,15 @@ type Player struct {
 	Freed uint32 `protobuf:"varint,2,opt,name=freed,proto3" json:"freed,omitempty"`
 	// Lands owned now.
 	Lands uint32 `protobuf:"varint,3,opt,name=lands,proto3" json:"lands,omitempty"`
+	// The store, for buildings.
+	Goods Goods `protobuf:"bytes,4,opt,name=goods,proto3" json:"goods"`
 }
 
 func (m *Player) Reset()         { *m = Player{} }
 func (m *Player) String() string { return proto.CompactTextString(m) }
 func (*Player) ProtoMessage()    {}
 func (*Player) Descriptor() ([]byte, []int) {
-	return fileDescriptor_2675c08bf3f5caf6, []int{16}
+	return fileDescriptor_2675c08bf3f5caf6, []int{21}
 }
 func (m *Player) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -995,6 +1286,13 @@ func (m *Player) GetLands() uint32 {
 	return 0
 }
 
+func (m *Player) GetGoods() Goods {
+	if m != nil {
+		return m.Goods
+	}
+	return Goods{}
+}
+
 type GenesisState struct {
 	// The whole world follows from these words.
 	Seed string `protobuf:"bytes,1,opt,name=seed,proto3" json:"seed,omitempty"`
@@ -1010,7 +1308,7 @@ func (m *GenesisState) Reset()         { *m = GenesisState{} }
 func (m *GenesisState) String() string { return proto.CompactTextString(m) }
 func (*GenesisState) ProtoMessage()    {}
 func (*GenesisState) Descriptor() ([]byte, []int) {
-	return fileDescriptor_2675c08bf3f5caf6, []int{17}
+	return fileDescriptor_2675c08bf3f5caf6, []int{22}
 }
 func (m *GenesisState) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1074,6 +1372,11 @@ func init() {
 	proto.RegisterType((*MsgGiveLandResponse)(nil), "pip.realm.v1.MsgGiveLandResponse")
 	proto.RegisterType((*MsgGiveAnimal)(nil), "pip.realm.v1.MsgGiveAnimal")
 	proto.RegisterType((*MsgGiveAnimalResponse)(nil), "pip.realm.v1.MsgGiveAnimalResponse")
+	proto.RegisterType((*MsgCollect)(nil), "pip.realm.v1.MsgCollect")
+	proto.RegisterType((*MsgCollectResponse)(nil), "pip.realm.v1.MsgCollectResponse")
+	proto.RegisterType((*MsgBuild)(nil), "pip.realm.v1.MsgBuild")
+	proto.RegisterType((*MsgBuildResponse)(nil), "pip.realm.v1.MsgBuildResponse")
+	proto.RegisterType((*Goods)(nil), "pip.realm.v1.Goods")
 	proto.RegisterType((*QueryRealmRequest)(nil), "pip.realm.v1.QueryRealmRequest")
 	proto.RegisterType((*QueryRealmResponse)(nil), "pip.realm.v1.QueryRealmResponse")
 	proto.RegisterType((*QueryLandsRequest)(nil), "pip.realm.v1.QueryLandsRequest")
@@ -1091,70 +1394,83 @@ func init() {
 func init() { proto.RegisterFile("pip/realm/v1/realm.proto", fileDescriptor_2675c08bf3f5caf6) }
 
 var fileDescriptor_2675c08bf3f5caf6 = []byte{
-	// 997 bytes of a gzipped FileDescriptorProto
-	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0x7c, 0x56, 0x4f, 0x6f, 0xe3, 0x44,
-	0x1c, 0xed, 0x24, 0x71, 0x92, 0xfe, 0x92, 0x14, 0xd6, 0x4d, 0xa9, 0xd7, 0xab, 0xcd, 0xa6, 0xe6,
-	0x40, 0xa9, 0x94, 0x58, 0x4d, 0x25, 0x90, 0x56, 0x5c, 0xe8, 0x61, 0x0b, 0x15, 0x59, 0x16, 0xef,
-	0x1e, 0x10, 0x42, 0x2a, 0x4e, 0x3c, 0x71, 0xac, 0xc6, 0x1e, 0xe3, 0x99, 0x84, 0xcd, 0x0d, 0x71,
-	0xe4, 0xc4, 0x07, 0xe0, 0xce, 0xb5, 0x1f, 0x81, 0x63, 0x8f, 0x7b, 0xe4, 0x84, 0x50, 0x8b, 0xd4,
-	0xaf, 0xb1, 0x9a, 0x3f, 0x76, 0xec, 0x36, 0xed, 0xa5, 0x9a, 0x37, 0x7e, 0xf3, 0x7b, 0x6f, 0x66,
-	0xde, 0xfc, 0x1a, 0x30, 0xe2, 0x20, 0xb6, 0x13, 0xec, 0xce, 0x42, 0x7b, 0x71, 0x28, 0x07, 0xfd,
-	0x38, 0x21, 0x8c, 0xe8, 0xcd, 0x38, 0x88, 0xfb, 0x72, 0x62, 0x71, 0x68, 0x3e, 0x72, 0xc3, 0x20,
-	0x22, 0xb6, 0xf8, 0x2b, 0x09, 0xe6, 0xee, 0x98, 0xd0, 0x90, 0x50, 0x3b, 0xa4, 0x3e, 0x5f, 0x1b,
-	0x52, 0x5f, 0x7d, 0x68, 0xfb, 0xc4, 0x27, 0x62, 0x68, 0xf3, 0x91, 0x9c, 0xb5, 0xfe, 0x42, 0x50,
-	0x1b, 0x52, 0xff, 0x4d, 0x12, 0xc4, 0xfa, 0x47, 0x50, 0x8d, 0x67, 0xee, 0x12, 0x27, 0x06, 0xea,
-	0xa2, 0xfd, 0x4d, 0x47, 0x21, 0x3e, 0x1f, 0xcd, 0xc3, 0x11, 0x4e, 0x8c, 0x52, 0x17, 0xed, 0x57,
-	0x1c, 0x85, 0xf4, 0x36, 0x68, 0x94, 0xb9, 0x09, 0x33, 0xca, 0x5d, 0xb4, 0xdf, 0x72, 0x24, 0xe0,
-	0xec, 0x49, 0x12, 0xe0, 0xc8, 0x33, 0x2a, 0x62, 0x5a, 0x21, 0xfd, 0x43, 0x28, 0xcf, 0x88, 0x6f,
-	0x68, 0x5d, 0xb4, 0xdf, 0x74, 0xf8, 0x50, 0xd7, 0xa1, 0xc2, 0x02, 0x0f, 0x1b, 0x55, 0xc1, 0x13,
-	0xe3, 0xe7, 0xc6, 0x6f, 0x37, 0x17, 0x07, 0x4a, 0xf8, 0xf7, 0x9b, 0x8b, 0x83, 0x3a, 0x3f, 0x09,
-	0xee, 0xce, 0x3a, 0x87, 0x0f, 0x94, 0x51, 0x07, 0xd3, 0x98, 0x44, 0x14, 0x73, 0x03, 0x33, 0x37,
-	0xf2, 0xa8, 0x81, 0xba, 0x65, 0x6e, 0x40, 0x00, 0xdd, 0x80, 0x9a, 0x1b, 0x05, 0xa1, 0x3b, 0xa3,
-	0x46, 0x49, 0xcc, 0xa7, 0x90, 0x0b, 0xce, 0x5c, 0x86, 0x95, 0x5f, 0x31, 0xe6, 0x35, 0x42, 0xb2,
-	0xc0, 0xdc, 0xad, 0xa8, 0x21, 0x80, 0x35, 0x85, 0xc6, 0x90, 0xfa, 0x27, 0xc1, 0x02, 0x7f, 0xe3,
-	0x46, 0x1e, 0x27, 0x91, 0x5f, 0xa2, 0xec, 0x60, 0x24, 0xb8, 0x75, 0x2e, 0xad, 0xec, 0x5c, 0xb6,
-	0xa0, 0xc4, 0x88, 0x10, 0xd9, 0x74, 0x4a, 0x8c, 0x3c, 0x7f, 0xc2, 0xf7, 0x24, 0xd7, 0xf0, 0x2d,
-	0xf1, 0x2b, 0xb4, 0xd3, 0xd2, 0xd6, 0x0e, 0x6c, 0xe7, 0x94, 0xd2, 0xad, 0x59, 0x1e, 0xb4, 0xd4,
-	0xf4, 0x97, 0xc2, 0xfc, 0x3d, 0x16, 0xb6, 0xa0, 0x14, 0x78, 0x4a, 0xbe, 0x14, 0x78, 0x77, 0xa4,
-	0x9f, 0x16, 0xa5, 0xb7, 0x52, 0x69, 0x59, 0xd4, 0xda, 0x85, 0x9d, 0x82, 0x4a, 0x26, 0xbf, 0x0d,
-	0x8f, 0xbe, 0x9b, 0xe3, 0x64, 0xe9, 0xf0, 0xa4, 0x39, 0xf8, 0xe7, 0x39, 0xa6, 0xcc, 0xfa, 0x09,
-	0xf4, 0xfc, 0xa4, 0xba, 0x84, 0xcf, 0x40, 0x13, 0x79, 0x14, 0xc6, 0x1a, 0x03, 0xb3, 0x9f, 0x4f,
-	0x68, 0xff, 0x04, 0x47, 0x98, 0x06, 0xf4, 0x35, 0x73, 0x19, 0x3e, 0xae, 0x5c, 0xfe, 0xfb, 0x6c,
-	0xc3, 0x91, 0xf4, 0xec, 0xf6, 0x4b, 0xab, 0xdb, 0xb7, 0x3e, 0x51, 0xb2, 0xfc, 0x28, 0xa8, 0x92,
-	0xe5, 0xc4, 0x49, 0x42, 0x64, 0xfd, 0x96, 0x23, 0xc6, 0xd6, 0x09, 0xe8, 0x79, 0xa2, 0xb2, 0x72,
-	0x98, 0xcf, 0x43, 0x63, 0xb0, 0x53, 0xb4, 0xc2, 0xb9, 0x2f, 0x5f, 0xbc, 0x49, 0x5d, 0x08, 0xa6,
-	0xf5, 0x29, 0x6c, 0x8b, 0x42, 0x72, 0xff, 0x0f, 0x6a, 0x7e, 0x0b, 0xed, 0x22, 0x55, 0xa9, 0x7e,
-	0xbe, 0xca, 0x9b, 0xd4, 0xdd, 0x2d, 0xea, 0x4a, 0xfe, 0x4a, 0x39, 0x65, 0x5b, 0x7d, 0xb5, 0x89,
-	0x57, 0x22, 0xed, 0xa9, 0x34, 0x8f, 0xaf, 0xe7, 0x25, 0x98, 0x52, 0x75, 0xd5, 0x29, 0xb4, 0xbe,
-	0x86, 0xed, 0x02, 0x5f, 0xe9, 0x0f, 0x0a, 0xcf, 0xb6, 0x31, 0x68, 0x17, 0xe5, 0x25, 0x5b, 0x69,
-	0x2b, 0xa6, 0xf5, 0x27, 0x82, 0x9a, 0x3a, 0x8f, 0x5c, 0x8c, 0x51, 0x21, 0xc6, 0x59, 0xe2, 0x4a,
-	0xf9, 0xc4, 0x3d, 0x86, 0xfa, 0x24, 0xc1, 0xd8, 0x3b, 0x1b, 0x2d, 0x55, 0xce, 0x6a, 0x02, 0x1f,
-	0x2f, 0x79, 0xa1, 0x29, 0x0e, 0xfc, 0x29, 0x13, 0x2f, 0xbf, 0xec, 0x28, 0xa4, 0x37, 0x01, 0xbd,
-	0x15, 0xef, 0xbe, 0xe5, 0xa0, 0xb7, 0x1c, 0x2d, 0xd5, 0x93, 0x47, 0x4b, 0x2e, 0xc2, 0x92, 0x20,
-	0xa6, 0x46, 0x4d, 0xb4, 0x16, 0x09, 0xac, 0x4b, 0x04, 0x9b, 0xd9, 0xb1, 0xa9, 0x90, 0xa3, 0x2c,
-	0xe4, 0x06, 0xd4, 0x68, 0x8c, 0xc7, 0x01, 0xa6, 0x2a, 0x3c, 0x29, 0x5c, 0x59, 0x2e, 0xdf, 0xb6,
-	0x4c, 0xe6, 0x91, 0xb0, 0x5c, 0x51, 0x96, 0x39, 0x2e, 0x58, 0xd6, 0x0a, 0x96, 0x33, 0x5b, 0xd5,
-	0x9c, 0x2d, 0xce, 0x1e, 0x61, 0x97, 0xe1, 0x48, 0xb9, 0x55, 0x48, 0x37, 0xa1, 0x3e, 0x71, 0x13,
-	0x36, 0xc5, 0x94, 0x19, 0x75, 0xe1, 0x28, 0xc3, 0xd6, 0x29, 0x54, 0xe5, 0x0d, 0xac, 0x6a, 0xa2,
-	0x7c, 0xcd, 0x36, 0x68, 0xe2, 0xfc, 0xd4, 0x56, 0x24, 0x58, 0x75, 0x36, 0xd5, 0x5a, 0x65, 0x58,
-	0x19, 0x34, 0xf3, 0xef, 0x89, 0xa7, 0x94, 0xf2, 0xa5, 0x32, 0x27, 0x62, 0xcc, 0x37, 0x1b, 0x06,
-	0x11, 0x3b, 0x9b, 0x60, 0xac, 0x2e, 0xae, 0xc6, 0xf1, 0x0b, 0x8c, 0xf5, 0x3d, 0x68, 0xf2, 0x57,
-	0x76, 0x46, 0xf1, 0x98, 0xa4, 0xb5, 0x2b, 0x4e, 0x83, 0xcf, 0xbd, 0x96, 0x53, 0xbc, 0xe2, 0x88,
-	0x24, 0x91, 0xba, 0x40, 0x31, 0x1e, 0xfc, 0x8f, 0xa0, 0x3c, 0xa4, 0xbe, 0xfe, 0x05, 0x54, 0xc4,
-	0xbf, 0x89, 0x5b, 0xcf, 0x4a, 0x35, 0x65, 0xf3, 0xe9, 0xda, 0xe9, 0x2c, 0xa5, 0x5f, 0x41, 0x3d,
-	0x6b, 0xa7, 0x8f, 0xef, 0x50, 0xd3, 0x4f, 0xe6, 0xde, 0xbd, 0x9f, 0xb2, 0x4a, 0x2f, 0x01, 0x72,
-	0x7d, 0xf1, 0xc9, 0xda, 0x05, 0xf2, 0xa3, 0xf9, 0xf1, 0x03, 0x1f, 0xd3, 0x7a, 0xa6, 0xf6, 0xeb,
-	0xcd, 0xc5, 0x01, 0x1a, 0xfc, 0x5d, 0x02, 0x4d, 0x3c, 0x2f, 0xfd, 0x14, 0x34, 0xd1, 0xe2, 0xf4,
-	0x67, 0xc5, 0xe5, 0x77, 0x3a, 0xa2, 0xd9, 0xbd, 0x9f, 0xa0, 0xcc, 0x9e, 0x82, 0x26, 0x7a, 0xd4,
-	0xda, 0x5a, 0xf9, 0x36, 0x67, 0x76, 0xef, 0x27, 0xa8, 0x5a, 0xaf, 0xa0, 0xa6, 0x7a, 0x8f, 0xbe,
-	0xb7, 0x86, 0x5c, 0x6c, 0x61, 0xa6, 0xf5, 0x10, 0x45, 0x55, 0x1c, 0x66, 0xe1, 0x5c, 0xa7, 0x5e,
-	0xe8, 0x4b, 0xe6, 0xde, 0x03, 0x0c, 0x59, 0xee, 0xf8, 0xc7, 0xcb, 0xab, 0x0e, 0x7a, 0x77, 0xd5,
-	0x41, 0xff, 0x5d, 0x75, 0xd0, 0x1f, 0xd7, 0x9d, 0x8d, 0x77, 0xd7, 0x9d, 0x8d, 0x7f, 0xae, 0x3b,
-	0x1b, 0x3f, 0x1c, 0xfb, 0x01, 0x9b, 0xce, 0x47, 0xfd, 0x31, 0x09, 0x6d, 0x36, 0xc5, 0x8e, 0xbb,
-	0xc0, 0x51, 0x6f, 0x4c, 0xbc, 0xa3, 0xef, 0xed, 0xa1, 0x1f, 0xb2, 0x5e, 0x8f, 0x4d, 0x71, 0xef,
-	0x3c, 0xf0, 0x68, 0xef, 0xc8, 0x66, 0x84, 0xcc, 0xa8, 0xed, 0xcd, 0xcf, 0x5d, 0xd6, 0x1b, 0x4f,
-	0xdd, 0x20, 0x92, 0x3f, 0x80, 0x46, 0x55, 0xf1, 0x8b, 0xe5, 0xe8, 0xfd, 0x00, 0x31, 0x4e, 0xce,
-	0xbe, 0x1d, 0x09, 0x00, 0x00,
+	// 1208 bytes of a gzipped FileDescriptorProto
+	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0x94, 0x56, 0x4f, 0x6f, 0x1b, 0x55,
+	0x10, 0xcf, 0xda, 0xbb, 0xfe, 0x33, 0x4e, 0x4a, 0xbb, 0x49, 0xdb, 0xed, 0x96, 0xba, 0xce, 0x22,
+	0x41, 0xa8, 0x64, 0x5b, 0x75, 0x24, 0x90, 0x22, 0x24, 0x44, 0x50, 0x1b, 0xa8, 0x70, 0x29, 0xdb,
+	0x4a, 0x54, 0x08, 0x29, 0xac, 0xbd, 0x2f, 0xeb, 0x55, 0xbc, 0xfb, 0xcc, 0xbe, 0xe7, 0xb4, 0x86,
+	0x0b, 0xe2, 0xc8, 0x89, 0x6f, 0xc1, 0x35, 0x1f, 0x81, 0x63, 0x8e, 0x3d, 0xf6, 0x84, 0x50, 0x72,
+	0xc8, 0x85, 0x0f, 0x81, 0xde, 0xbc, 0xb7, 0xeb, 0xdd, 0xc4, 0x8e, 0xe0, 0x62, 0xcd, 0xcc, 0xfb,
+	0xed, 0xfc, 0x66, 0xe6, 0xcd, 0xcc, 0x33, 0x58, 0x93, 0x70, 0xd2, 0x4d, 0x88, 0x37, 0x8e, 0xba,
+	0x47, 0x0f, 0xa5, 0xd0, 0x99, 0x24, 0x94, 0x53, 0x73, 0x75, 0x12, 0x4e, 0x3a, 0xd2, 0x70, 0xf4,
+	0xd0, 0xbe, 0xe1, 0x45, 0x61, 0x4c, 0xbb, 0xf8, 0x2b, 0x01, 0xf6, 0xed, 0x21, 0x65, 0x11, 0x65,
+	0xdd, 0x88, 0x05, 0xe2, 0xdb, 0x88, 0x05, 0xea, 0x60, 0x23, 0xa0, 0x01, 0x45, 0xb1, 0x2b, 0x24,
+	0x69, 0x75, 0xfe, 0xd0, 0xa0, 0xda, 0x67, 0xc1, 0x8b, 0x24, 0x9c, 0x98, 0xb7, 0xa0, 0x32, 0x19,
+	0x7b, 0x33, 0x92, 0x58, 0x5a, 0x4b, 0xdb, 0xaa, 0xbb, 0x4a, 0x13, 0xf6, 0x78, 0x1a, 0x0d, 0x48,
+	0x62, 0x95, 0x5a, 0xda, 0x96, 0xee, 0x2a, 0xcd, 0xdc, 0x00, 0x83, 0x71, 0x2f, 0xe1, 0x56, 0xb9,
+	0xa5, 0x6d, 0xad, 0xb9, 0x52, 0x11, 0xe8, 0x83, 0x24, 0x24, 0xb1, 0x6f, 0xe9, 0x68, 0x56, 0x9a,
+	0x79, 0x1d, 0xca, 0x63, 0x1a, 0x58, 0x46, 0x4b, 0xdb, 0x5a, 0x75, 0x85, 0x68, 0x9a, 0xa0, 0xf3,
+	0xd0, 0x27, 0x56, 0x05, 0x71, 0x28, 0xef, 0x58, 0xbf, 0x9e, 0x1f, 0x3f, 0x50, 0xc4, 0xbf, 0x9d,
+	0x1f, 0x3f, 0xa8, 0x89, 0x4a, 0x88, 0xe8, 0x9c, 0x43, 0x78, 0x47, 0x05, 0xea, 0x12, 0x36, 0xa1,
+	0x31, 0x23, 0x22, 0x80, 0xb1, 0x17, 0xfb, 0xcc, 0xd2, 0x5a, 0x65, 0x11, 0x00, 0x2a, 0xa6, 0x05,
+	0x55, 0x2f, 0x0e, 0x23, 0x6f, 0xcc, 0xac, 0x12, 0xda, 0x53, 0x55, 0x10, 0x8e, 0x3d, 0x4e, 0x54,
+	0xbc, 0x28, 0x0b, 0x1f, 0x11, 0x3d, 0x22, 0x22, 0x5a, 0xf4, 0x81, 0x8a, 0x33, 0x82, 0x46, 0x9f,
+	0x05, 0x7b, 0xe1, 0x11, 0xf9, 0xca, 0x8b, 0x7d, 0x01, 0xa2, 0xaf, 0xe2, 0xac, 0x30, 0x52, 0xb9,
+	0x50, 0x97, 0xb5, 0xac, 0x2e, 0xd7, 0xa0, 0xc4, 0x29, 0x92, 0xd4, 0xdd, 0x12, 0xa7, 0x3b, 0x77,
+	0x45, 0x4e, 0xf2, 0x1b, 0x91, 0x92, 0xb8, 0xc2, 0x6e, 0xea, 0xda, 0xb9, 0x09, 0xeb, 0x39, 0xa6,
+	0x34, 0x35, 0xc7, 0x87, 0x35, 0x65, 0xfe, 0x0c, 0x83, 0x5f, 0x12, 0xc2, 0x35, 0x28, 0x85, 0xbe,
+	0xa2, 0x2f, 0x85, 0xfe, 0x25, 0xea, 0x7b, 0x45, 0xea, 0x6b, 0x29, 0xb5, 0x74, 0xea, 0xdc, 0x86,
+	0x9b, 0x05, 0x96, 0x8c, 0xfe, 0x25, 0x40, 0x9f, 0x05, 0x9f, 0xd3, 0xf1, 0x98, 0x0c, 0xf9, 0x12,
+	0x6e, 0x0b, 0xaa, 0x32, 0xe1, 0xac, 0xce, 0x4a, 0xdd, 0xb1, 0x8b, 0xac, 0x0d, 0xc1, 0xaa, 0x7c,
+	0x39, 0x8f, 0xc0, 0x9c, 0x7b, 0xce, 0x6e, 0xb2, 0x0b, 0x46, 0x40, 0x29, 0xde, 0xa4, 0xb6, 0xd5,
+	0xe8, 0xad, 0x77, 0xf2, 0x6d, 0xde, 0xd9, 0x13, 0x47, 0xbb, 0xfa, 0xc9, 0x5f, 0xf7, 0x57, 0x5c,
+	0x89, 0x73, 0x62, 0xa8, 0xf5, 0x59, 0xb0, 0x3b, 0x0d, 0xc7, 0xff, 0xf7, 0x76, 0x6c, 0xa8, 0x0d,
+	0xc4, 0x67, 0x61, 0x1c, 0xa8, 0x46, 0xc8, 0x74, 0xd9, 0x7d, 0xf3, 0xc0, 0xeb, 0x22, 0x70, 0xe4,
+	0x70, 0xde, 0x87, 0xeb, 0x29, 0x5f, 0x16, 0xb4, 0x09, 0x3a, 0x0b, 0x7f, 0x22, 0x48, 0xbb, 0xe6,
+	0xa2, 0xec, 0x7c, 0x0b, 0x06, 0x46, 0x2b, 0x0e, 0x5f, 0x51, 0xea, 0xe3, 0xa1, 0xee, 0xa2, 0x2c,
+	0x46, 0x80, 0x26, 0x44, 0x4d, 0x91, 0x10, 0x05, 0xea, 0x20, 0x64, 0x23, 0x0c, 0x44, 0x77, 0x51,
+	0x16, 0xe9, 0x04, 0x89, 0x17, 0xc6, 0x38, 0x3f, 0xba, 0x2b, 0x15, 0x67, 0x1d, 0x6e, 0x7c, 0x33,
+	0x25, 0xc9, 0xcc, 0x15, 0x45, 0x71, 0xc9, 0x8f, 0x53, 0xc2, 0xb8, 0xf3, 0x03, 0x98, 0x79, 0xa3,
+	0x8a, 0xeb, 0x23, 0x30, 0xb0, 0x74, 0xaa, 0x98, 0xf6, 0x85, 0x62, 0x92, 0x98, 0xb0, 0x90, 0x3d,
+	0xe7, 0x1e, 0x27, 0x69, 0x4d, 0xf1, 0x30, 0x9b, 0xc7, 0xd2, 0x7c, 0x1e, 0x9d, 0x0f, 0x14, 0xad,
+	0x68, 0x4e, 0xa6, 0x68, 0x31, 0xea, 0x84, 0x46, 0x69, 0xe2, 0x42, 0x76, 0xf6, 0xc0, 0xcc, 0x03,
+	0x55, 0x28, 0x0f, 0xf3, 0x13, 0xda, 0xe8, 0xdd, 0x2c, 0x86, 0x22, 0xb0, 0x4f, 0x1f, 0xbf, 0x48,
+	0xa3, 0x40, 0xa4, 0xf3, 0x21, 0xac, 0xa3, 0x23, 0xd9, 0x91, 0x57, 0x72, 0x7e, 0x0d, 0x1b, 0x45,
+	0xa8, 0x62, 0xfd, 0x78, 0xbe, 0x01, 0x24, 0xef, 0xed, 0x22, 0xaf, 0xc4, 0xcf, 0x99, 0x53, 0xb4,
+	0xd3, 0x51, 0x49, 0x3c, 0xc3, 0xfd, 0x93, 0x52, 0x8b, 0x85, 0xe2, 0xfb, 0x09, 0x61, 0x4c, 0x75,
+	0x58, 0xaa, 0x3a, 0x5f, 0xc2, 0x7a, 0x01, 0xaf, 0xf8, 0x7b, 0x85, 0x45, 0xda, 0xe8, 0x6d, 0x14,
+	0xe9, 0x25, 0x5a, 0x71, 0x2b, 0xa4, 0xf3, 0x56, 0x83, 0xaa, 0xaa, 0x47, 0xae, 0x75, 0xb5, 0x42,
+	0xeb, 0x66, 0x8d, 0x5e, 0xca, 0x37, 0xfa, 0x1d, 0xa8, 0x1d, 0x24, 0x84, 0xf8, 0xfb, 0x83, 0x99,
+	0x9a, 0xfc, 0x2a, 0xea, 0xbb, 0x33, 0xe1, 0x68, 0x44, 0xc2, 0x60, 0xc4, 0xb1, 0x97, 0xca, 0xae,
+	0xd2, 0xcc, 0x55, 0xd0, 0x5e, 0xe3, 0x26, 0x5e, 0x73, 0xb5, 0xd7, 0x42, 0x9b, 0xa9, 0x25, 0xac,
+	0xcd, 0x04, 0x09, 0x4f, 0xc2, 0x09, 0xb3, 0xaa, 0xb2, 0xfd, 0x50, 0x31, 0xdf, 0x85, 0x7a, 0x3a,
+	0x25, 0xcc, 0xaa, 0xe1, 0xb8, 0xcf, 0x0d, 0xe2, 0x74, 0x28, 0x27, 0x9a, 0xf8, 0x56, 0x1d, 0xa9,
+	0xe6, 0x06, 0xe7, 0x44, 0x83, 0x7a, 0x56, 0x72, 0xb5, 0xb2, 0xb4, 0x6c, 0x65, 0x59, 0x50, 0x65,
+	0x13, 0x32, 0x0c, 0x09, 0x53, 0x8d, 0x97, 0xaa, 0xf3, 0x74, 0xcb, 0x17, 0xd3, 0xa5, 0xd3, 0x18,
+	0xd3, 0xd5, 0x55, 0xba, 0x42, 0x2f, 0xa4, 0x6b, 0x14, 0xd2, 0xcd, 0x52, 0xaa, 0xe4, 0x53, 0xba,
+	0x05, 0x95, 0x01, 0xf1, 0x38, 0x89, 0x55, 0xa6, 0x4a, 0x13, 0x0b, 0xe2, 0xc0, 0x4b, 0xf8, 0x88,
+	0x30, 0x6e, 0xd5, 0xe4, 0x82, 0x48, 0x75, 0xe7, 0x67, 0xa8, 0xc8, 0xdb, 0x9b, 0xfb, 0xd4, 0xf2,
+	0x3e, 0x37, 0xc0, 0xc0, 0xda, 0xab, 0x54, 0xa4, 0x32, 0x7f, 0xa7, 0xd4, 0x43, 0x89, 0xca, 0x7c,
+	0xe7, 0xe9, 0xff, 0x71, 0xe7, 0x71, 0x58, 0xcd, 0x0f, 0x2f, 0xee, 0x1f, 0xc1, 0x25, 0x9b, 0x12,
+	0x65, 0x51, 0x9d, 0x28, 0x8c, 0xf9, 0xfe, 0x01, 0x21, 0xaa, 0x4b, 0xaa, 0x42, 0x7f, 0x4c, 0x88,
+	0xb9, 0x09, 0xab, 0x62, 0xa4, 0xf7, 0x19, 0x19, 0xd2, 0x34, 0x18, 0xdd, 0x6d, 0x08, 0xdb, 0x73,
+	0x69, 0x12, 0x1e, 0x07, 0x34, 0x89, 0x55, 0xb7, 0xa0, 0xdc, 0xfb, 0xa7, 0x04, 0xe5, 0x3e, 0x0b,
+	0xcc, 0x4f, 0x40, 0xc7, 0x7f, 0x09, 0x17, 0x66, 0x58, 0xbd, 0xc9, 0xf6, 0xbd, 0x85, 0xe6, 0x6c,
+	0x24, 0xbe, 0x80, 0x5a, 0xf6, 0x9a, 0xde, 0xb9, 0x04, 0x4d, 0x8f, 0xec, 0xcd, 0xa5, 0x47, 0x99,
+	0xa7, 0xa7, 0x00, 0xb9, 0x67, 0xf1, 0xee, 0xc2, 0x0f, 0xe4, 0xa1, 0xfd, 0xde, 0x15, 0x87, 0x99,
+	0xbf, 0x47, 0x50, 0x4d, 0xdf, 0x39, 0xeb, 0x12, 0x5e, 0x9d, 0xd8, 0xad, 0x65, 0x27, 0x99, 0x9b,
+	0x4f, 0xc1, 0x90, 0xaf, 0xd1, 0xad, 0x4b, 0x50, 0xb4, 0xdb, 0xcd, 0xc5, 0xf6, 0xd4, 0x81, 0x6d,
+	0xfc, 0x72, 0x7e, 0xfc, 0x40, 0xeb, 0xfd, 0x59, 0x02, 0x03, 0x77, 0x8a, 0xf9, 0x04, 0x0c, 0xdc,
+	0xeb, 0xe6, 0xfd, 0xe2, 0x97, 0x97, 0x9e, 0x01, 0xbb, 0xb5, 0x1c, 0xa0, 0xa2, 0x7b, 0x02, 0x06,
+	0x2e, 0xe6, 0x85, 0xbe, 0xf2, 0xbb, 0xdd, 0x6e, 0x2d, 0x07, 0x28, 0x5f, 0xcf, 0xa0, 0xaa, 0x16,
+	0xae, 0xb9, 0xb9, 0x00, 0x5c, 0xdc, 0xdb, 0xb6, 0x73, 0x15, 0x44, 0x79, 0xec, 0x67, 0x53, 0xb5,
+	0x88, 0xbd, 0xb0, 0x8c, 0xed, 0xcd, 0x2b, 0x10, 0xd2, 0xdd, 0xee, 0xf7, 0x27, 0xa7, 0x4d, 0xed,
+	0xcd, 0x69, 0x53, 0xfb, 0xfb, 0xb4, 0xa9, 0xfd, 0x7e, 0xd6, 0x5c, 0x79, 0x73, 0xd6, 0x5c, 0x79,
+	0x7b, 0xd6, 0x5c, 0xf9, 0x6e, 0x37, 0x08, 0xf9, 0x68, 0x3a, 0xe8, 0x0c, 0x69, 0xd4, 0xe5, 0x23,
+	0xe2, 0x7a, 0x47, 0x24, 0x6e, 0x0f, 0xa9, 0xbf, 0xfd, 0xb2, 0xdb, 0x0f, 0x22, 0xde, 0x6e, 0xf3,
+	0x11, 0x69, 0x1f, 0x86, 0x3e, 0x6b, 0x6f, 0x77, 0x39, 0xa5, 0x63, 0xd6, 0xf5, 0xa7, 0x87, 0x1e,
+	0x6f, 0x0f, 0x47, 0x5e, 0x18, 0xcb, 0xff, 0xe1, 0x83, 0x0a, 0xfe, 0x71, 0xde, 0xfe, 0x77, 0x00,
+	0xad, 0x50, 0xc1, 0xe4, 0xa4, 0x0b, 0x00, 0x00,
 }
 
 // Reference imports to suppress errors if they are not otherwise used.
@@ -1173,6 +1489,10 @@ type MsgClient interface {
 	Trip(ctx context.Context, in *MsgTrip, opts ...grpc.CallOption) (*MsgTripResponse, error)
 	GiveLand(ctx context.Context, in *MsgGiveLand, opts ...grpc.CallOption) (*MsgGiveLandResponse, error)
 	GiveAnimal(ctx context.Context, in *MsgGiveAnimal, opts ...grpc.CallOption) (*MsgGiveAnimalResponse, error)
+	// Collect brings the harvest of own lands into the owner's store.
+	Collect(ctx context.Context, in *MsgCollect, opts ...grpc.CallOption) (*MsgCollectResponse, error)
+	// Build makes a building of an own land one size bigger, and collects that land's harvest first.
+	Build(ctx context.Context, in *MsgBuild, opts ...grpc.CallOption) (*MsgBuildResponse, error)
 }
 
 type msgClient struct {
@@ -1210,12 +1530,34 @@ func (c *msgClient) GiveAnimal(ctx context.Context, in *MsgGiveAnimal, opts ...g
 	return out, nil
 }
 
+func (c *msgClient) Collect(ctx context.Context, in *MsgCollect, opts ...grpc.CallOption) (*MsgCollectResponse, error) {
+	out := new(MsgCollectResponse)
+	err := c.cc.Invoke(ctx, "/pip.realm.v1.Msg/Collect", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *msgClient) Build(ctx context.Context, in *MsgBuild, opts ...grpc.CallOption) (*MsgBuildResponse, error) {
+	out := new(MsgBuildResponse)
+	err := c.cc.Invoke(ctx, "/pip.realm.v1.Msg/Build", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MsgServer is the server API for Msg service.
 type MsgServer interface {
 	// Trip hands in one walk through the world. Every validator plays it again, and what it brought home becomes NFTs.
 	Trip(context.Context, *MsgTrip) (*MsgTripResponse, error)
 	GiveLand(context.Context, *MsgGiveLand) (*MsgGiveLandResponse, error)
 	GiveAnimal(context.Context, *MsgGiveAnimal) (*MsgGiveAnimalResponse, error)
+	// Collect brings the harvest of own lands into the owner's store.
+	Collect(context.Context, *MsgCollect) (*MsgCollectResponse, error)
+	// Build makes a building of an own land one size bigger, and collects that land's harvest first.
+	Build(context.Context, *MsgBuild) (*MsgBuildResponse, error)
 }
 
 // UnimplementedMsgServer can be embedded to have forward compatible implementations.
@@ -1230,6 +1572,12 @@ func (*UnimplementedMsgServer) GiveLand(ctx context.Context, req *MsgGiveLand) (
 }
 func (*UnimplementedMsgServer) GiveAnimal(ctx context.Context, req *MsgGiveAnimal) (*MsgGiveAnimalResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GiveAnimal not implemented")
+}
+func (*UnimplementedMsgServer) Collect(ctx context.Context, req *MsgCollect) (*MsgCollectResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Collect not implemented")
+}
+func (*UnimplementedMsgServer) Build(ctx context.Context, req *MsgBuild) (*MsgBuildResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Build not implemented")
 }
 
 func RegisterMsgServer(s grpc1.Server, srv MsgServer) {
@@ -1290,6 +1638,42 @@ func _Msg_GiveAnimal_Handler(srv interface{}, ctx context.Context, dec func(inte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Msg_Collect_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgCollect)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).Collect(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/pip.realm.v1.Msg/Collect",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).Collect(ctx, req.(*MsgCollect))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Msg_Build_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgBuild)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).Build(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/pip.realm.v1.Msg/Build",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).Build(ctx, req.(*MsgBuild))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 var Msg_serviceDesc = _Msg_serviceDesc
 var _Msg_serviceDesc = grpc.ServiceDesc{
 	ServiceName: "pip.realm.v1.Msg",
@@ -1306,6 +1690,14 @@ var _Msg_serviceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GiveAnimal",
 			Handler:    _Msg_GiveAnimal_Handler,
+		},
+		{
+			MethodName: "Collect",
+			Handler:    _Msg_Collect_Handler,
+		},
+		{
+			MethodName: "Build",
+			Handler:    _Msg_Build_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
@@ -1764,6 +2156,198 @@ func (m *MsgGiveAnimalResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	return len(dAtA) - i, nil
 }
 
+func (m *MsgCollect) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgCollect) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgCollect) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.Numbers) > 0 {
+		dAtA8 := make([]byte, len(m.Numbers)*10)
+		var j7 int
+		for _, num := range m.Numbers {
+			for num >= 1<<7 {
+				dAtA8[j7] = uint8(uint64(num)&0x7f | 0x80)
+				num >>= 7
+				j7++
+			}
+			dAtA8[j7] = uint8(num)
+			j7++
+		}
+		i -= j7
+		copy(dAtA[i:], dAtA8[:j7])
+		i = encodeVarintRealm(dAtA, i, uint64(j7))
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.Owner) > 0 {
+		i -= len(m.Owner)
+		copy(dAtA[i:], m.Owner)
+		i = encodeVarintRealm(dAtA, i, uint64(len(m.Owner)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgCollectResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgCollectResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgCollectResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	{
+		size, err := m.Goods.MarshalToSizedBuffer(dAtA[:i])
+		if err != nil {
+			return 0, err
+		}
+		i -= size
+		i = encodeVarintRealm(dAtA, i, uint64(size))
+	}
+	i--
+	dAtA[i] = 0xa
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgBuild) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgBuild) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgBuild) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if m.Building != 0 {
+		i = encodeVarintRealm(dAtA, i, uint64(m.Building))
+		i--
+		dAtA[i] = 0x18
+	}
+	if m.Number != 0 {
+		i = encodeVarintRealm(dAtA, i, uint64(m.Number))
+		i--
+		dAtA[i] = 0x10
+	}
+	if len(m.Owner) > 0 {
+		i -= len(m.Owner)
+		copy(dAtA[i:], m.Owner)
+		i = encodeVarintRealm(dAtA, i, uint64(len(m.Owner)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgBuildResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgBuildResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgBuildResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if m.Size_ != 0 {
+		i = encodeVarintRealm(dAtA, i, uint64(m.Size_))
+		i--
+		dAtA[i] = 0x8
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *Goods) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *Goods) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *Goods) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if m.Grain != 0 {
+		i = encodeVarintRealm(dAtA, i, uint64(m.Grain))
+		i--
+		dAtA[i] = 0x20
+	}
+	if m.Fish != 0 {
+		i = encodeVarintRealm(dAtA, i, uint64(m.Fish))
+		i--
+		dAtA[i] = 0x18
+	}
+	if m.Ore != 0 {
+		i = encodeVarintRealm(dAtA, i, uint64(m.Ore))
+		i--
+		dAtA[i] = 0x10
+	}
+	if m.Wood != 0 {
+		i = encodeVarintRealm(dAtA, i, uint64(m.Wood))
+		i--
+		dAtA[i] = 0x8
+	}
+	return len(dAtA) - i, nil
+}
+
 func (m *QueryRealmRequest) Marshal() (dAtA []byte, err error) {
 	size := m.Size()
 	dAtA = make([]byte, size)
@@ -2038,6 +2622,29 @@ func (m *LandNFT) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	_ = i
 	var l int
 	_ = l
+	if m.Collected != 0 {
+		i = encodeVarintRealm(dAtA, i, uint64(m.Collected))
+		i--
+		dAtA[i] = 0x48
+	}
+	if len(m.Buildings) > 0 {
+		dAtA13 := make([]byte, len(m.Buildings)*10)
+		var j12 int
+		for _, num := range m.Buildings {
+			for num >= 1<<7 {
+				dAtA13[j12] = uint8(uint64(num)&0x7f | 0x80)
+				num >>= 7
+				j12++
+			}
+			dAtA13[j12] = uint8(num)
+			j12++
+		}
+		i -= j12
+		copy(dAtA[i:], dAtA13[:j12])
+		i = encodeVarintRealm(dAtA, i, uint64(j12))
+		i--
+		dAtA[i] = 0x42
+	}
 	if m.Trips != 0 {
 		i = encodeVarintRealm(dAtA, i, uint64(m.Trips))
 		i--
@@ -2167,6 +2774,16 @@ func (m *Player) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	_ = i
 	var l int
 	_ = l
+	{
+		size, err := m.Goods.MarshalToSizedBuffer(dAtA[:i])
+		if err != nil {
+			return 0, err
+		}
+		i -= size
+		i = encodeVarintRealm(dAtA, i, uint64(size))
+	}
+	i--
+	dAtA[i] = 0x22
 	if m.Lands != 0 {
 		i = encodeVarintRealm(dAtA, i, uint64(m.Lands))
 		i--
@@ -2363,6 +2980,89 @@ func (m *MsgGiveAnimalResponse) Size() (n int) {
 	return n
 }
 
+func (m *MsgCollect) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Owner)
+	if l > 0 {
+		n += 1 + l + sovRealm(uint64(l))
+	}
+	if len(m.Numbers) > 0 {
+		l = 0
+		for _, e := range m.Numbers {
+			l += sovRealm(uint64(e))
+		}
+		n += 1 + sovRealm(uint64(l)) + l
+	}
+	return n
+}
+
+func (m *MsgCollectResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = m.Goods.Size()
+	n += 1 + l + sovRealm(uint64(l))
+	return n
+}
+
+func (m *MsgBuild) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Owner)
+	if l > 0 {
+		n += 1 + l + sovRealm(uint64(l))
+	}
+	if m.Number != 0 {
+		n += 1 + sovRealm(uint64(m.Number))
+	}
+	if m.Building != 0 {
+		n += 1 + sovRealm(uint64(m.Building))
+	}
+	return n
+}
+
+func (m *MsgBuildResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	if m.Size_ != 0 {
+		n += 1 + sovRealm(uint64(m.Size_))
+	}
+	return n
+}
+
+func (m *Goods) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	if m.Wood != 0 {
+		n += 1 + sovRealm(uint64(m.Wood))
+	}
+	if m.Ore != 0 {
+		n += 1 + sovRealm(uint64(m.Ore))
+	}
+	if m.Fish != 0 {
+		n += 1 + sovRealm(uint64(m.Fish))
+	}
+	if m.Grain != 0 {
+		n += 1 + sovRealm(uint64(m.Grain))
+	}
+	return n
+}
+
 func (m *QueryRealmRequest) Size() (n int) {
 	if m == nil {
 		return 0
@@ -2493,6 +3193,16 @@ func (m *LandNFT) Size() (n int) {
 	if m.Trips != 0 {
 		n += 1 + sovRealm(uint64(m.Trips))
 	}
+	if len(m.Buildings) > 0 {
+		l = 0
+		for _, e := range m.Buildings {
+			l += sovRealm(uint64(e))
+		}
+		n += 1 + sovRealm(uint64(l)) + l
+	}
+	if m.Collected != 0 {
+		n += 1 + sovRealm(uint64(m.Collected))
+	}
 	return n
 }
 
@@ -2546,6 +3256,8 @@ func (m *Player) Size() (n int) {
 	if m.Lands != 0 {
 		n += 1 + sovRealm(uint64(m.Lands))
 	}
+	l = m.Goods.Size()
+	n += 1 + l + sovRealm(uint64(l))
 	return n
 }
 
@@ -3433,6 +4145,562 @@ func (m *MsgGiveAnimalResponse) Unmarshal(dAtA []byte) error {
 	}
 	return nil
 }
+func (m *MsgCollect) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowRealm
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgCollect: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgCollect: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Owner", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowRealm
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthRealm
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthRealm
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Owner = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType == 0 {
+				var v uint32
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return ErrIntOverflowRealm
+					}
+					if iNdEx >= l {
+						return io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					v |= uint32(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+				m.Numbers = append(m.Numbers, v)
+			} else if wireType == 2 {
+				var packedLen int
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return ErrIntOverflowRealm
+					}
+					if iNdEx >= l {
+						return io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					packedLen |= int(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+				if packedLen < 0 {
+					return ErrInvalidLengthRealm
+				}
+				postIndex := iNdEx + packedLen
+				if postIndex < 0 {
+					return ErrInvalidLengthRealm
+				}
+				if postIndex > l {
+					return io.ErrUnexpectedEOF
+				}
+				var elementCount int
+				var count int
+				for _, integer := range dAtA[iNdEx:postIndex] {
+					if integer < 128 {
+						count++
+					}
+				}
+				elementCount = count
+				if elementCount != 0 && len(m.Numbers) == 0 {
+					m.Numbers = make([]uint32, 0, elementCount)
+				}
+				for iNdEx < postIndex {
+					var v uint32
+					for shift := uint(0); ; shift += 7 {
+						if shift >= 64 {
+							return ErrIntOverflowRealm
+						}
+						if iNdEx >= l {
+							return io.ErrUnexpectedEOF
+						}
+						b := dAtA[iNdEx]
+						iNdEx++
+						v |= uint32(b&0x7F) << shift
+						if b < 0x80 {
+							break
+						}
+					}
+					m.Numbers = append(m.Numbers, v)
+				}
+			} else {
+				return fmt.Errorf("proto: wrong wireType = %d for field Numbers", wireType)
+			}
+		default:
+			iNdEx = preIndex
+			skippy, err := skipRealm(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthRealm
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgCollectResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowRealm
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgCollectResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgCollectResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Goods", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowRealm
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthRealm
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthRealm
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			if err := m.Goods.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipRealm(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthRealm
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgBuild) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowRealm
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgBuild: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgBuild: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Owner", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowRealm
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthRealm
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthRealm
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Owner = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Number", wireType)
+			}
+			m.Number = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowRealm
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Number |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 3:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Building", wireType)
+			}
+			m.Building = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowRealm
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Building |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		default:
+			iNdEx = preIndex
+			skippy, err := skipRealm(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthRealm
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgBuildResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowRealm
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgBuildResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgBuildResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Size_", wireType)
+			}
+			m.Size_ = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowRealm
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Size_ |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		default:
+			iNdEx = preIndex
+			skippy, err := skipRealm(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthRealm
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *Goods) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowRealm
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: Goods: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: Goods: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Wood", wireType)
+			}
+			m.Wood = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowRealm
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Wood |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 2:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Ore", wireType)
+			}
+			m.Ore = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowRealm
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Ore |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 3:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Fish", wireType)
+			}
+			m.Fish = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowRealm
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Fish |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 4:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Grain", wireType)
+			}
+			m.Grain = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowRealm
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Grain |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		default:
+			iNdEx = preIndex
+			skippy, err := skipRealm(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthRealm
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
 func (m *QueryRealmRequest) Unmarshal(dAtA []byte) error {
 	l := len(dAtA)
 	iNdEx := 0
@@ -4244,6 +5512,101 @@ func (m *LandNFT) Unmarshal(dAtA []byte) error {
 					break
 				}
 			}
+		case 8:
+			if wireType == 0 {
+				var v uint32
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return ErrIntOverflowRealm
+					}
+					if iNdEx >= l {
+						return io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					v |= uint32(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+				m.Buildings = append(m.Buildings, v)
+			} else if wireType == 2 {
+				var packedLen int
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return ErrIntOverflowRealm
+					}
+					if iNdEx >= l {
+						return io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					packedLen |= int(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+				if packedLen < 0 {
+					return ErrInvalidLengthRealm
+				}
+				postIndex := iNdEx + packedLen
+				if postIndex < 0 {
+					return ErrInvalidLengthRealm
+				}
+				if postIndex > l {
+					return io.ErrUnexpectedEOF
+				}
+				var elementCount int
+				var count int
+				for _, integer := range dAtA[iNdEx:postIndex] {
+					if integer < 128 {
+						count++
+					}
+				}
+				elementCount = count
+				if elementCount != 0 && len(m.Buildings) == 0 {
+					m.Buildings = make([]uint32, 0, elementCount)
+				}
+				for iNdEx < postIndex {
+					var v uint32
+					for shift := uint(0); ; shift += 7 {
+						if shift >= 64 {
+							return ErrIntOverflowRealm
+						}
+						if iNdEx >= l {
+							return io.ErrUnexpectedEOF
+						}
+						b := dAtA[iNdEx]
+						iNdEx++
+						v |= uint32(b&0x7F) << shift
+						if b < 0x80 {
+							break
+						}
+					}
+					m.Buildings = append(m.Buildings, v)
+				}
+			} else {
+				return fmt.Errorf("proto: wrong wireType = %d for field Buildings", wireType)
+			}
+		case 9:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Collected", wireType)
+			}
+			m.Collected = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowRealm
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Collected |= int64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
 		default:
 			iNdEx = preIndex
 			skippy, err := skipRealm(dAtA[iNdEx:])
@@ -4579,6 +5942,39 @@ func (m *Player) Unmarshal(dAtA []byte) error {
 					break
 				}
 			}
+		case 4:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Goods", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowRealm
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthRealm
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthRealm
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			if err := m.Goods.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
 		default:
 			iNdEx = preIndex
 			skippy, err := skipRealm(dAtA[iNdEx:])
