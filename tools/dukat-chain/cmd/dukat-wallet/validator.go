@@ -225,26 +225,26 @@ func (c *chain) readyToLetIn(ctx context.Context, p *proposal) error {
 	return nil
 }
 
-// letIn makes one decision of everything a new validator needs: to be a member, a licence, and if wanted the test
-// coins for the stake.
+// letIn writes the next decision that brings somebody closer to a validator. The chain gives a licence only to a
+// member of 30 days, so a stranger becomes a member first. The talk and the vote about the licence last longer than
+// that, so it can be proposed as soon as they are one. With it come the test coins for the stake, if wanted.
 func (p *proposal) letIn() ([]object, error) {
 	who, err := account(p.Who)
 	if err != nil {
 		return nil, err
 	}
-	var do []object
 	if !p.member {
-		do = append(do, object{"update_members": object{"add": []string{who.String()}, "remove": []string{}}})
+		return []object{{"update_members": object{"add": []string{who.String()}, "remove": []string{}}}}, nil
 	}
-	do = append(do, object{"grant_licence": object{"operator": sdk.ValAddress(who).String(), "until": p.until}})
-	if p.Amount != "" {
-		n, err := amount(p.Amount)
-		if err != nil {
-			return nil, err
-		}
-		do = append(do, object{"spend": object{"to": who.String(), "amount": object{"denom": n.Denom, "amount": n.Amount.String()}}})
+	do := []object{{"grant_licence": object{"operator": sdk.ValAddress(who).String(), "until": p.until}}}
+	if p.Amount == "" {
+		return do, nil
 	}
-	return do, nil
+	n, err := amount(p.Amount)
+	if err != nil {
+		return nil, err
+	}
+	return append(do, object{"spend": object{"to": who.String(), "amount": object{"denom": n.Denom, "amount": n.Amount.String()}}}), nil
 }
 
 // publicText writes a public signing key the way it stands on a card.

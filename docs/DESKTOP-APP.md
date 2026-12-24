@@ -37,10 +37,11 @@ Both computers have to be in one private network: the same home, or a network li
 | 1 | **Network**, *Open it* | **Wallet**, *Make a wallet* |
 | 2 | | **My validator**, *Join one*. Send the card to A. It holds nothing secret |
 | 3 | **Network**: paste the card, *Write the invitation*. Send the file to B | |
-| 4 | *Propose a licence for them*, then vote in the **Assembly**, hand the decision on and carry it out | **My validator**: pick the invitation. The node fetches every block |
-| 5 | | *Begin my validator* with 1,000 DUKT. It signs from the next block but one |
+| 4 | *Propose them as a member*, then vote in the **Assembly**, hand the decision on and carry it out | **My validator**: pick the invitation. The node fetches every block |
+| 5 | *Propose a licence*, and once more vote, hand on and carry out | |
+| 6 | | *Begin my validator* with 1,000 DUKT. It signs from the next block but one |
 
-The proposal makes B's wallet a member if it is none, gives it a licence for three years, and sends it 1,001 test DUKT from the treasury. On a quick practice chain the talk takes 21 minutes, the vote 14 and the wait up to 7.
+The chain gives a licence only to somebody who has been a member for 30 of the Charter's days. The talk and the vote about it last longer than that, so the licence can be proposed as soon as they are a member. It runs for three years, and the treasury sends B 1,001 test DUKT with it. On a quick practice chain each decision takes about 42 minutes: 21 of talk, 14 of vote and 7 of waiting.
 
 **Two or three validators stop when one is away.** A block needs more than two thirds of the stake that counts. From four equal ones on, one may be missing.
 

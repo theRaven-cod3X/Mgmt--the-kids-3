@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { addresses } from '#lib/api.ts';
+	import { addresses, wallet } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
-	import type { Card } from '#lib/types.ts';
-	import { count, day, nice, plural } from '#lib/words.ts';
+	import type { Card, Look } from '#lib/types.ts';
+	import { count, day, nice, plural, road } from '#lib/words.ts';
 	import Copy from '#lib/ui/Copy.svelte';
 	import Form from '#lib/ui/Form.svelte';
 	import NoChain from '#lib/ui/NoChain.svelte';
@@ -25,7 +25,7 @@
 
 	// ---------- letting a computer in ----------
 	let pasted = $state('');
-	let invited = $state<{ card: Card; file: string } | null>(null);
+	let invitation = $state('');
 	const card = $derived.by((): Card | null => {
 		try {
 			const c = JSON.parse(pasted);
@@ -34,16 +34,37 @@
 			return null;
 		}
 	});
-	let proposing = $state<Card | null>(null);
 	async function letIn() {
 		if (!card) return;
-		const given = card;
+		const { name, operator } = card;
 		const file = await run('Writing the invitation.', '', { do: 'let_in', card: pasted });
 		if (!file) return;
-		invited = { card: given, file };
+		invitation = file;
+		guests = [...guests.filter((g) => g.operator !== operator), { name, operator }];
+		localStorage.setItem(keep, JSON.stringify(guests));
 		pasted = '';
 	}
-	const seatOf = (c: Card) => seats.find((s) => s.operator === c.operator || s.account === c.operator);
+
+	// ---------- from a guest to a validator ----------
+	type Guest = { name: string; operator: string };
+	const keep = $derived('dukat-guests-' + node?.chainId);
+	let guests = $state<Guest[]>([]);
+	$effect(() => {
+		guests = JSON.parse(localStorage.getItem(keep) ?? '[]');
+	});
+	let members = $state<Record<string, boolean>>({});
+	const block = $derived(app.look?.height);
+	$effect(() => {
+		void block;
+		for (const { operator } of guests) {
+			if (!members[operator]) void wallet<Look>('look', { address: operator }).then((l) => (members[operator] = l.member), () => {});
+		}
+	});
+	let proposing = $state<{ guest: Guest; title: string } | null>(null);
+	/** An address and a validator's address differ in their beginning and their last six letters. */
+	const heart = (address: string) => address.slice(address.indexOf('1') + 1, -6);
+	const seatOf = (g: Guest) => seats.find((s) => s.account === g.operator && !s.revoked);
+	const openOn = (g: Guest) => app.look?.proposals.find((p) => !road(p, app.look!, app.now).over && JSON.stringify(p.actions).includes(heart(g.operator)));
 </script>
 
 <div class="head"><h1>Network</h1>
@@ -77,13 +98,26 @@
 					<label>Their card<textarea bind:value={pasted} disabled={!node?.openAt || busy} spellcheck="false" autocomplete="off" placeholder={'{ "name": … }'}></textarea></label>
 					{#if card}<p>“{card.name}”, at {card.address}</p>{:else if pasted.trim()}<p class="wrong">This is not a whole card.</p>{/if}
 					<button class="go" disabled={!card || busy} onclick={letIn}>Write the invitation</button></div></li>
-				<li class={invited ? 'now' : ''}><div><h3>Give them the invitation, and let the Assembly vote</h3>
-					{#if invited}<p>The invitation for “{invited.card.name}” is in <b>{invited.file}</b>. It holds no secret.</p><Copy text={invited.file} label="Copy where it is" />
-					{:else}<p class="quiet">With the invitation their computer follows the chain. To sign blocks it needs a licence, and the Assembly votes about that.</p>{/if}
-					<button class={invited ? 'go' : ''} disabled={!invited || Boolean(seatOf(invited.card)) || !(app.look.votes || app.look.founder)} onclick={() => (proposing = invited!.card)}>Propose a licence for them</button></div></li>
+				<li class={guests.length ? 'now' : ''}><div><h3>Give them the invitation, and let the Assembly vote</h3>
+					{#if invitation}<p>The invitation is in <b>{invitation}</b>. It holds no secret.</p><Copy text={invitation} label="Copy where it is" />{/if}
+					<p class="quiet">With the invitation their computer follows the chain. Two votes make it a validator: first they become a member, then they get a licence for three years and {nice(app.network.letInAmount)} test DUKT from the treasury, which is the bond and a little for fees.</p></div></li>
 			</ol>
 		</div>
-		<p class="quiet small" style="margin-top:10px">If the proposal passes, they get a licence for three years and {nice(app.network.letInAmount)} test DUKT from the treasury, which is their bond and a little for fees.</p>
+		{#if guests.length}
+			<ul class="list" style="margin-top:14px">
+				{#each guests as g (g.operator)}
+					{const seat = $derived(seatOf(g))}
+					{const vote = $derived(openOn(g))}
+					<li class="block row">
+						<div><h3>{g.name}</h3>
+							<p class="quiet">{seat?.name ? 'It is a validator.' : seat ? 'It has a licence. They begin their validator under “My validator”.' : vote ? 'The Assembly decides: ' + vote.title : members[g.operator] ? 'They are a member. Next is the licence.' : 'It may follow the chain. Next they become a member.'}</p></div>
+						{#if seat}<b>{seat.name ? 'Done' : 'Licensed'}</b>
+						{:else if vote}<a href="/assembly" style="color:var(--hue);font-weight:800">Open the Assembly</a>
+						{:else}<button class="go" disabled={!(app.look.votes || app.look.founder)} onclick={() => (proposing = { guest: g, title: members[g.operator] ? `Let ${g.name} run a validator` : `Make ${g.name} a member` })}>{members[g.operator] ? 'Propose a licence' : 'Propose them as a member'}</button>{/if}
+					</li>
+				{/each}
+			</ul>
+		{/if}
 	</section>
 {/if}
 
@@ -99,4 +133,4 @@
 	</Form>
 {/if}
 {#if stake}<StakeForm how="stake" at={stake} onclose={() => (stake = null)} />{/if}
-{#if proposing}<Propose action="let_in" who={proposing.operator} title="Let {proposing.name} run a validator" onclose={() => (proposing = null)} />{/if}
+{#if proposing}<Propose action="let_in" who={proposing.guest.operator} title={proposing.title} onclose={() => (proposing = null)} />{/if}

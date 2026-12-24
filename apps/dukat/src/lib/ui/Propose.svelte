@@ -38,7 +38,7 @@
 	<fieldset class="pick"><legend>What happens if it passes?</legend>
 		{#each can as c (c.is)}<label><input type="radio" name="action" value={c.is} bind:group={f.action} /><span>{c.says}</span></label>{/each}
 	</fieldset>
-	{#if f.action === 'let_in'}<p class="quiet">They become a member if they are none, get a licence for three years, and the treasury sends them {nice(letInAmount)} DUKT: the bond, and one for fees.</p>{/if}
+	{#if f.action === 'let_in'}<p class="quiet">This takes two decisions, because only a member can get a licence. The first one makes them a member. Then propose the same again: they get a licence for three years, and the treasury sends them {nice(letInAmount)} DUKT, which is the bond and one for fees.</p>{/if}
 	{#if named}<label>Whose address?<input bind:value={f.who} required autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="dukat1…" /></label>{/if}
 	{#if paid}<label>How many DUKT<input bind:value={f.amount} required inputmode="decimal" autocomplete="off" /></label>{/if}
 	<label>A link to more<small>You can leave this empty</small><input bind:value={f.link} autocomplete="off" spellcheck="false" autocapitalize="none" /></label>

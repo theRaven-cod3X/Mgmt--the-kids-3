@@ -179,17 +179,22 @@ func TestValidatorIntents(t *testing.T) {
 	}
 }
 
-func TestALicenceIsOneDecision(t *testing.T) {
+// The chain gives a licence only to a member of 30 days, so a stranger takes two decisions.
+func TestAStrangerIsAMemberFirst(t *testing.T) {
 	who := someone()
 	p := proposal{Who: who.String(), Amount: "1001", until: 1_900_000_000}
-	stranger, err := p.letIn()
-	require.NoError(t, err)
-	require.Len(t, stranger, 3) // a member, a licence and the coins
-	p.member, p.Amount = true, ""
-	member, err := p.letIn()
-	require.NoError(t, err)
-	raw, err := json.Marshal(member)
-	require.NoError(t, err)
-	require.JSONEq(t, `[{"grant_licence":{"operator":"`+sdk.ValAddress(who).String()+`","until":1900000000}}]`, string(raw))
-	require.Equal(t, "Let "+sdk.ValAddress(who).String()+" run a validator until 17 March 2030", inWords(raw[1:len(raw)-1]))
+	does := func() string {
+		do, err := p.letIn()
+		require.NoError(t, err)
+		raw, err := json.Marshal(do)
+		require.NoError(t, err)
+		return string(raw)
+	}
+	require.JSONEq(t, `[{"update_members":{"add":["`+who.String()+`"],"remove":[]}}]`, does())
+	p.member = true
+	licence := `{"grant_licence":{"operator":"` + sdk.ValAddress(who).String() + `","until":1900000000}}`
+	require.JSONEq(t, `[`+licence+`,{"spend":{"to":"`+who.String()+`","amount":{"denom":"udukat","amount":"1001000000"}}}]`, does())
+	p.Amount = ""
+	require.JSONEq(t, `[`+licence+`]`, does())
+	require.Equal(t, "Let "+sdk.ValAddress(who).String()+" run a validator until 17 March 2030", inWords([]byte(licence)))
 }
