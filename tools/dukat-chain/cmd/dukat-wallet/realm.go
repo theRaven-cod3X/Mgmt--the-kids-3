@@ -557,6 +557,7 @@ func (all *walks) begin(r *http.Request, c *chain) (any, error) {
 		Start   uint32 `json:"start"`
 		Friend  uint32 `json:"friend"` // the animal's ID + 1, or 0
 		Attack  uint32 `json:"attack"` // the number of a rival's land + 1, or 0
+		Guest   bool   `json:"guest"`  // the address came from guest, perhaps before this program started again
 	}
 	if err := json.NewDecoder(r.Body).Decode(&ask); err != nil {
 		return nil, errors.New("this request cannot be read")
@@ -634,6 +635,9 @@ func (all *walks) begin(r *http.Request, c *chain) (any, error) {
 	}
 	all.mutex.Lock()
 	defer all.mutex.Unlock()
+	if ask.Guest {
+		all.guests[s.Player] = true
+	}
 	all.all[s.Player] = t
 	all.save(t)
 	return t.view(), nil
