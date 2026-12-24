@@ -123,6 +123,19 @@ func harbour(planet_: int) -> void:
 		OS.shell_open(base + "/sail.html#to=%d" % planet_)
 
 
+## Pip's tasks, the golden hind and the Oracle's riddle: "tasks", "hind" and "riddle". Empty in the editor.
+func today() -> Dictionary:
+	return JSON.parse_string(_page.today()) if _page else {}
+
+
+## The player's stars, story and vases.
+func sky() -> void:
+	if _page:
+		_page.sky()
+	else:
+		OS.shell_open(base + "/sky.html")
+
+
 ## The planet that the page's address names. 0 is the first.
 func planet() -> int:
 	return int(_page.planet()) if _page else 0

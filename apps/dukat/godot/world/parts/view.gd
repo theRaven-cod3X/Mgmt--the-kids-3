@@ -22,6 +22,8 @@ signal touched(at: Vector2)
 var doors: Doors
 var seen := {}
 var trip := {}
+## Where the golden hind grazes in this hour, or nothing.
+var hind: Variant = null
 ## Which planet is shown.
 var planet := 0
 ## The middle of what is shown, in squares.
@@ -310,6 +312,8 @@ func _draw_over() -> void:
 			for i in BUILT.size():
 				if int(l.buildings[i]):
 					stamp.call(BUILT[i], at + Vector2(AROUND[i]), 14)
+	if hind:
+		stamp.call("hind", Vector2(hind.x, hind.y), 22)
 	if near():
 		for a in lives:
 			if a.kind == 0 and not a.taken and not _found(a.at):

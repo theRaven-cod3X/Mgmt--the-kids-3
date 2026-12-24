@@ -51,6 +51,7 @@ const ROWS := {
 	"Ant": ".k....../..kk..../.krrk.../.rrrrkrr/..rr.rrr/.k.kk.rr/k..k.k../........",
 	"Owl": ".b....b./.bbbbbb./.ykyyky./.yyooyy./.bBBBBb./.bBBBBb./..bbbb../..o..o..",
 	"Raven": "......../..uuu.../.uuwku../ooouuuu./..uuuuuu/...uuuSu/....o.o./........",
+	"hind": ".y..y.../.yy.y.../..yyy.../.ykyy.../.yyyy.../...yyyyy/...yyyyw/...o...o",
 }
 
 ## All of them lie side by side in one picture, so a whole forest is drawn in one go.
