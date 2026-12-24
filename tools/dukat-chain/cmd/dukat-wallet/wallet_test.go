@@ -451,3 +451,18 @@ func TestGameMessagesSayWhatTheyDo(t *testing.T) {
 	// An ID can come from a stranger, and a short one is no reason to fall over.
 	require.NotEmpty(t, gameWords([]sdk.Msg{&mining.MsgLeaveWorld{Id: "a"}}))
 }
+
+func TestAGrownWorldKeepsItsColours(t *testing.T) {
+	first := strings.Repeat("0", 1000) + "0012" + strings.Repeat("0", 20)
+	f := &film{oneWorld: oneWorld{Boards: []string{first, strings.Repeat("2", 1024)}}}
+	require.Equal(t, f.Boards[1], f.now(), "the first board as it ended")
+
+	f.Boards[0] = strings.Repeat("0", 1020) + "0042"
+	bits := func(b ...byte) []byte { return append(b, make([]byte, 64*64/8-len(b))...) }
+	begun, all := bits(255), bits(0b1111)
+	f.Grown = []mining.Growth{{Side: 64, Boards: [][]byte{begun, all}, Pip: [][]byte{begun, bits(0b0010)}, Solvers: [][]byte{bits(0), bits(0b0100)}}}
+	now := f.now()
+	require.Len(t, now, 64*64)
+	require.Equal(t, "24520000", now[:8], "the player, Pip, another solver, the player")
+	require.NotContains(t, now, "3", "nobody here plays in blue")
+}

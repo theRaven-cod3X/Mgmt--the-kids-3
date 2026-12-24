@@ -30,27 +30,31 @@ export function life(world: Film): Moment[] {
 	world.boards.forEach((board, t) =>
 		all.push({ draw: (c) => paint(c, 32, (i) => Number(board[i])), stay: t === last ? 1200 : 220, words: `${square(32)} board · generation ${t} of ${last}` })
 	);
+	const player = Number([...world.boards[0]].find((d) => d >= '1' && d <= '3') ?? 3);
 	let before = (c: HTMLCanvasElement, part?: number) => paint(c, 32, (i) => Number(world.boards[last][i]), part);
-	for (const { side, generations, boards } of world.grown ?? []) {
-		const cells = boards.map(bytes);
+	for (const { side, generations, boards, pip, solvers, own } of world.grown ?? []) {
+		// Whose a square is: 1 to 3 the player, 4 Pip, 5 other solvers. Each picture is worked out when it is shown.
+		const at = (k: number) => {
+			const [all, his, theirs] = [boards[k], pip[k], solvers[k]].map(bytes);
+			return (i: number) => (!alive(all, i) ? 0 : alive(his, i) ? 4 : alive(theirs, i) ? 5 : player);
+		};
 		const end = generations[generations.length - 1];
 		const shrink = before;
 		// The world so far moves into a corner of the new board.
 		for (let step = 1; step <= 10; step++) all.push({ draw: (c) => shrink(c, 1 - step / 20), stay: 60, words: `The board grows to ${square(side)}.` });
-		const old = (i: number) => i % side < side / 2 && i < (side * side) / 2;
 		all.push({
-			draw: (c) => paint(c, side, (i) => (alive(cells[0], i) ? (old(i) ? 3 : 5) : 0)),
+			draw: (c) => paint(c, side, at(0)),
 			stay: 2500,
-			words: `The board grows to ${square(side)}. The solver’s new squares are pink.`
+			words: `The board grows to ${square(side)}. ${own ? 'The player solved it, so the new squares have the player’s colour.' : 'The solver’s new squares are pink.'}`
 		});
 		generations.forEach((t, k) =>
 			all.push({
-				draw: (c) => paint(c, side, (i) => (alive(cells[k], i) ? 3 : 0)),
-				stay: k === cells.length - 1 ? 1200 : 50,
+				draw: (c) => paint(c, side, at(k)),
+				stay: k === boards.length - 1 ? 1200 : 50,
 				words: `${square(side)} board · generation ${count(t)} of ${count(end)}`
 			})
 		);
-		before = (c, part) => paint(c, side, (i) => (alive(cells[cells.length - 1], i) ? 3 : 0), part);
+		before = (c, part) => paint(c, side, at(boards.length - 1), part);
 	}
 	return all;
 }

@@ -411,7 +411,7 @@ function work(w) {
 
 // ---------- the worlds ----------
 
-/** A world's picture. The board changes only when the world grows. */
+/** A world's picture, in the colours of who holds the squares. The board changes only when the world grows. */
 function picture(w) {
   const canvas = el('canvas', { width: 256, height: 256 });
   canvas.setAttribute('role', 'img');
@@ -420,9 +420,7 @@ function picture(w) {
   const key = w.id + w.generations;
   if (!boards.has(key)) boards.set(key, ask('world?id=' + w.id).catch(() => { boards.delete(key); return null; }));
   boards.get(key).then((got) => {
-    if (!got) return;
-    const cells = fromBase64(got.board), last = w.side === 32 && got.boards?.at(-1);
-    paint(canvas, w.side, (i) => (last ? Number(last[i]) : (cells[i >> 3] >> (i & 7)) & 1 ? 3 : 0));
+    if (got?.now) paint(canvas, w.side, (i) => Number(got.now[i]));
   });
   return canvas;
 }

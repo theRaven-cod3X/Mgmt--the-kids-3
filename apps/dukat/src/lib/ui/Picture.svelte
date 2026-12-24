@@ -1,7 +1,7 @@
 <script lang="ts">
-	// A world as it looks now. The board changes only when the world grows, so it is asked for once.
+	// A world as it looks now, in the colours of who holds the squares. The board changes only when the world grows, so it is asked for once.
 	import { wallet } from '#lib/api.ts';
-	import { alive, bytes, paint } from '#lib/board.ts';
+	import { paint } from '#lib/board.ts';
 	import type { OneWorld, World } from '#lib/types.ts';
 	let { world }: { world: World } = $props();
 	let canvas: HTMLCanvasElement;
@@ -13,10 +13,8 @@
 		const n = side;
 		wallet<OneWorld>('world', { world: id }).then(
 			(got) => {
-				if (!canvas) return;
-				const cells = bytes(got.board);
-				const last = n === 32 ? got.boards?.at(-1) : undefined;
-				paint(canvas, n, (i) => (last ? Number(last[i]) : alive(cells, i) ? 3 : 0));
+				const now = got.now;
+				if (canvas && now) paint(canvas, n, (i) => Number(now[i]));
 			},
 			() => {} // the picture stays empty, and the words beside it say the rest
 		);
