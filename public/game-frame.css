@@ -362,13 +362,17 @@ body[data-place] .pipchat input { background: var(--pl-ground); color: var(--pl-
 body[data-place] .pipchat :is(.chat-suggestion, .ask-shelf summary):focus-visible { outline: 3px solid currentColor; outline-offset: -6px; border-radius: 0; }
 #tip { --pl-step: 2px; }
 @media (forced-colors: active) { body[data-place] :is(.pin-card, .pipchat, .settings, .team-row, .medal, #tip) { clip-path: none; border: 1px solid CanvasText; } }
-/* The question about the shared world, and its score, come with a smaller board on a phone: the two answers and the way on
-   stand above the bottom bar instead of behind it. */
-@media (max-width: 799px) and (orientation: portrait) {
-  body[data-place] #view .sw-play:has(.sw-choice, .sw-score) .sw-frame { width: min(100%, max(190px, 100dvh - 590px)); }
-  body[data-place] #view .sw-play:has(.sw-choice) .sw-choice { min-height: 64px; }
-}
-@media (max-width: 799px) and (max-height: 740px) and (orientation: portrait) { body[data-place] #view .shared-world:has(.sw-choice, .sw-score) .sw-ladder { display: none; } }
+/* The main game fills the screen (shared-world.css); the leaderboard and Pip's games come under it. */
+#view.view-play:has(> .shared-page) { padding-block-start: 8px; padding-inline: clamp(8px, 2vw, 28px); }
+#view > .column.shared-page { width: 100%; max-width: none; gap: 14px; padding-block-end: 24px; }
+.after-game { width: 100%; max-width: 1040px; margin-inline: auto; display: grid; gap: 16px; }
+.after-game h2 { margin: 0; font-size: 1.4rem; text-align: center; }
+.after-game h2 .btn { font: inherit; }
+.after-rank { justify-self: center; min-height: 44px; display: inline-flex; align-items: center; gap: 10px; padding: 6px 22px; font-weight: 800; font-size: 1.12rem; text-decoration: none; color: #14173A; background: var(--pl-here, #FFCC73); clip-path: var(--pl-steps); }
+.after-games { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
+.after-games a { height: 100%; min-height: 58px; display: flex; align-items: center; gap: 10px; padding: 8px 10px; color: inherit; background: var(--pl-raise); text-decoration: none; font-weight: 700; line-height: 1.15; clip-path: var(--pl-steps); }
+.after-games a:hover { background: var(--pl-press); }
+.after-games .scene-badge { flex: none; }
 /* The keys in the top bar: a pressed piece of the ground, with no edge for the steps to break. */
 body[data-place] #user .theme { border: 0; background: var(--pl-btn, var(--pl-raise)); }
 :root[data-theme="day"] body[data-place] #user .theme { background: var(--pl-ground); }

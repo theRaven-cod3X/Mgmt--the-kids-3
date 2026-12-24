@@ -14,6 +14,8 @@ const random = size => randomBytes(size).toString('hex');
 
 // Exercise both drawing rounds, the deliberate prediction and the actual local result.
 async function play(page) {
+  await page.locator('.sw-menu-key').click();
+  await page.getByRole('button', { name: 'Other ways to play', exact: true }).click();
   await page.locator('.pick[data-value="beep"]').click(); // only games against Beep can be shared
   await page.locator('#hud .arrow.next').click();
   for (const size of [8, 16]) {

@@ -55,7 +55,7 @@ export function nextSquare(at, size, key, whole = false) {
  * @param {number} [options.scale] how big the squares are at first, on a board you draw on (1 is CELL pixels)
  * @param {string} [options.keys] how the keys work, read out with the label (in the player's language)
  * @param {(x: number, y: number, alive: boolean) => void} [options.say] told where the keyboard's square is, and whether it is alive, after every key
- * @param {() => 'pencil' | 'eraser' | 'move'} [options.tool] what a finger does on a board you can draw on
+ * @param {() => import('./board-tools.js').Tool} [options.tool] what a finger does on a board you can draw on
  * @param {() => void} [options.remember] told before every stroke
  * @returns {ZoomBoard}
  */

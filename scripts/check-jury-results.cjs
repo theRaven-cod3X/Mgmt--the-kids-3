@@ -80,7 +80,7 @@ async function roundTrip(browser, origin, width, height, lang) {
   await view.getByRole('button', { name: label, exact: true }).click();
   await view.locator('.faces .pick').filter({ hasText: 'SampleDemo' }).click();
   await find('#unlock-pin').fill(pin);
-  await view.locator('.picks.wide').waitFor();
+  await view.locator('.sw-board').waitFor();
   await page.evaluate(() => { location.hash = 'games'; });
   const start = find('.view-games .jury-open').first(), appeal = find('.jury-appeal');
   await activate(start);

@@ -1,98 +1,133 @@
-/* The one shared world (shared-world.js), the same on the game's site, in the garden and in the workshop. The colours
-   come from the place it stands in; the board is always dark, so both players' squares stay easy to tell apart. */
-.shared-world { --sw-you: #7CEBBF; --sw-pip: #F2A33A; --sw-well: #071527; --sw-soil: #1B3A5C; display: grid; gap: 14px; max-width: 1040px; margin: 0 auto 36px; color: var(--pl-word, inherit); }
-.shared-world[data-view="kids"] { --sw-well: #08231F; --sw-soil: #164A3F; }
+/* The one shared world (shared-world.js), the same on the game's site, in the garden and in the workshop. It fills the
+   screen: a thin line on top, then the board, as large as the room allows, and the words and tools of this round. The
+   colours come from the place it stands in; the board is always dark, so both players' squares stay easy to tell apart.
+   --sw-room is the height between the page's two bars. */
+.shared-world { --sw-you: #7CEBBF; --sw-pip: #F2A33A; --sw-well: #071527; --sw-soil: #1B3A5C; --sw-edge: #8FA6D8;
+  --sw-room: calc(100dvh - var(--vn-top, 70px) - var(--vn-hud, 0px)); --sw-peek: 58px;
+  display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; width: 100%; max-width: 1500px; min-height: calc(var(--sw-room) - var(--sw-peek)); margin: 0 auto; color: var(--pl-word, inherit); scroll-margin-top: calc(var(--vn-top, 0px) + 10px); }
+.shared-world[data-view="kids"] { --sw-well: #08231F; --sw-soil: #164A3F; --sw-edge: #7FC4AF; }
 .shared-world[data-view="teens"] { --sw-you: #7FE9D8; }
 .shared-world[data-view="adults"] { --sw-well: #14173A; --sw-soil: #2C3163; }
 .shared-world.sw-larger { font-size: 1.15em; }
 .shared-world * { min-width: 0; box-sizing: border-box; }
-.shared-world :is(h2, h3, p, ol) { margin: 0; }
-.sw-title { text-align: center; font-size: clamp(1.7rem, 5vw, 2.3rem); line-height: 1.1; text-wrap: balance; }
-.sw-about { justify-self: center; max-width: 52ch; text-align: center; text-wrap: balance; }
-.sw-about, .sw-small { font-size: .94em; }
-.sw-ladder { list-style: none; width: min(100%, 720px); justify-self: center; margin-bottom: 8px !important; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; align-items: end; }
-.sw-ladder li { display: grid; justify-items: center; gap: 4px; font-size: min(.84rem, 3.2vw); line-height: 1.2; text-align: center; }
-.sw-ladder i { display: block; width: 14px; aspect-ratio: 1; border: 2px solid currentColor; opacity: .75; }
-.sw-ladder li:nth-child(2) i { width: 20px; } .sw-ladder li:nth-child(3) i { width: 27px; } .sw-ladder li:nth-child(4) i { width: 34px; } .sw-ladder li:nth-child(5) i { width: 41px; } .sw-ladder li:nth-child(6) i { width: 48px; }
+.shared-world :is(h2, h3, p, ol, ul) { margin: 0; }
+.sw-small { font-size: .94em; }
+/* The line on top: the six boards, the rounds won and the game menu. */
+.sw-top { display: flex; align-items: center; gap: 8px 18px; }
+.sw-ladder { list-style: none; flex: 1; padding: 0; display: flex; gap: 8px; align-items: center; }
+.sw-ladder li { display: flex; align-items: center; gap: 7px; font-size: .92rem; line-height: 1.1; }
+.sw-ladder i { flex: none; display: block; width: 8px; aspect-ratio: 1; border: 2px solid currentColor; opacity: .75; }
+.sw-ladder li:nth-child(2) i { width: 11px; } .sw-ladder li:nth-child(3) i { width: 14px; } .sw-ladder li:nth-child(4) i { width: 17px; } .sw-ladder li:nth-child(5) i { width: 20px; } .sw-ladder li:nth-child(6) i { width: 24px; }
 .sw-ladder .past i { background: currentColor; }
 .sw-ladder .now i { background: var(--pl-here, #FFCC73); border-color: var(--pl-here, #FFCC73); opacity: 1; outline: 2px solid currentColor; outline-offset: 2px; }
-.sw-ladder b { overflow-wrap: anywhere; }
-.sw-ladder small { font-size: min(.8rem, 3.2vw); }
-.sw-play { display: grid; gap: 20px; align-items: start; scroll-margin-top: calc(var(--vn-top, 70px) + 8px); }
-.sw-frame { width: min(100%, 520px); margin-inline: auto; padding: 8px; background: var(--sw-well); clip-path: var(--pl-steps); }
-.sw-board { display: block; width: 100%; aspect-ratio: 1; touch-action: manipulation; }
+.sw-ladder .now { margin-inline: 4px; }
+.sw-ladder li:not(.now) b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.sw-rounds { display: flex; align-items: center; gap: 8px; font-size: .92rem; white-space: nowrap; }
+.sw-rounds[hidden] { display: none; }
+.sw-rounds b { min-width: 1.7em; padding: 2px 6px; text-align: center; font-variant-numeric: tabular-nums; color: #14173A; background: var(--sw-you); }
+.sw-rounds b + b { background: var(--sw-pip); }
+.shared-world .sw-menu-key.btn { flex: none; min-height: 44px; padding: 6px 14px; font-size: .95rem; }
+/* The board takes all the room that the words leave. */
+.sw-play { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.sw-frame { flex: 1 1 0; min-height: 210px; container-type: size; display: grid; place-items: center; }
+.sw-board { display: block; width: min(100cqw, 100cqh); aspect-ratio: 1; background: var(--sw-well); border: 5px solid var(--sw-well); touch-action: manipulation; }
 .sw-board.is-drawing { cursor: crosshair; touch-action: none; }
 .sw-board[data-tool="move"].is-drawing { cursor: grab; }
-.sw-desk .bt-row { margin-top: 10px; }
-.sw-hint { display: flex; align-items: center; gap: 12px; }
-.sw-hint p { flex: 1; }
 .sw-board:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
-.sw-key { width: min(100%, 520px); margin-inline: auto !important; padding: 8px 4px 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.sw-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; }
 .sw-key span { display: inline-flex; align-items: center; gap: 6px; }
 .sw-key i { width: 14px; height: 14px; background: var(--sw-you); box-shadow: 0 0 0 1px #14173A; }
 .sw-his i { background: var(--sw-pip); }
-.sw-when { margin-inline-start: auto; }
 .sw-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.sw-side { display: grid; gap: 14px; width: min(100%, 520px); margin-inline: auto; }
-.sw-side h3 { font-size: clamp(1.35rem, 4vw, 1.7rem); line-height: 1.15; text-wrap: balance; }
+.sw-side h3 { font-size: clamp(1.25rem, 3.6vw, 1.7rem); line-height: 1.15; text-wrap: balance; }
 .sw-side h3:focus { outline: none; }
-.sw-calendar { margin-top: 10px; }
+.shared-world .btn { justify-content: center; text-align: center; }
+.sw-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.shared-world .sw-row > .btn { flex: 1 1 auto; padding-inline: 12px; overflow-wrap: normal; }
+.sw-hint { display: flex; align-items: center; gap: 12px; }
+.sw-hint p { flex: 1; }
+.sw-shapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.shared-world .sw-shapes .btn { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 76px; padding: 8px 4px; font-size: .88em; line-height: 1.12; overflow-wrap: anywhere; }
+.shared-world .sw-shapes .btn[aria-pressed="true"] { background: var(--pl-here, #FFCC73); color: #14173A; }
+.sw-shape { display: block; width: auto; max-width: 72px; max-height: 38px; padding: 3px; box-sizing: content-box; background: var(--sw-well); }
+.sw-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.shared-world .sw-choice.btn { min-height: 72px; padding: 10px; font-size: 1.1em; }
+.sw-steps { display: flex; gap: 10px; }
+.sw-steps > .btn { flex: none; min-width: 92px; } .sw-steps > .sw-go { flex: 1; min-width: 0; }
+.sw-go:disabled { opacity: .5; }
+.sw-verdict { font-weight: 800; font-size: 1.12em; }
+.sw-whole { display: flex; flex-wrap: wrap; gap: 0 10px; }
+/* How much is alive now, and the mark it has to reach. */
+.sw-life { position: relative; display: grid; align-items: center; padding: 4px 10px 15px; background: var(--sw-well); color: #fff; }
+.sw-life i { position: absolute; inset-block: auto 0; height: 9px; inset-inline-start: 0; width: var(--sw-now, 0%); background: #E0714F; }
+.sw-life.is-enough i { background: #3FC48D; }
+.sw-life::after { content: ""; position: absolute; inset-block: auto 0; height: 14px; inset-inline-start: 50%; width: 3px; margin-inline-start: -1px; background: #FFCC73; }
+.sw-life span { position: relative; z-index: 1; font-weight: 750; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px #0008; }
+/* Upright: the heading, the board, its tools and the units, then the rest. */
+@media (max-width: 799px), (max-aspect-ratio: 1/1) {
+  .sw-desk, .sw-side { display: contents; }
+  .sw-play > * > * { order: 5; }
+  .sw-side > h3 { order: 1; } .sw-desk > .sw-frame { order: 2; } .sw-desk > .sw-key { order: 3; } .sw-desk > .bt-row { order: 4; } .sw-side > .sw-shapes { order: 4; }
+  .sw-shapes { flex: none; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding-bottom: 5px; }
+  .shared-world .sw-shapes .btn { flex: 0 0 88px; min-height: 70px; }
+  .shared-world.sw-larger .sw-shapes .btn { flex-basis: 112px; }
+  .shared-world:not([data-mode="guess"]) .sw-steps { position: sticky; z-index: 5; bottom: calc(var(--vn-hud, 0px) + 4px); padding-block: 6px; background: var(--pl-ground, var(--marble, transparent)); }
+  /* While drawing, the explaining lines come after the first screen, so the board keeps its size. */
+  .shared-world[data-mode="draw"] .sw-play { min-height: calc(var(--sw-room) + 90px); }
+}
+@media (max-width: 520px) {
+  .sw-top { gap: 8px; } .sw-ladder { gap: 5px; } .sw-ladder .now b { font-size: .9rem; }
+  .sw-rounds span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sw-rounds { gap: 3px; }
+  .shared-world .sw-menu-key.btn { padding-inline: 10px; }
+}
+/* A short phone shows the question and both answers on one screen, with a smaller board. */
+@media (max-width: 520px) and (max-height: 720px) and (orientation: portrait) {
+  .shared-world:not([data-mode="draw"]) { --sw-peek: 0px; gap: 6px; } .shared-world:not([data-mode="draw"]) .sw-play { gap: 7px; }
+  .shared-world:not([data-mode="draw"]) .sw-frame { min-height: 132px; } .shared-world[data-mode="guess"] .sw-key { display: none; }
+  .shared-world .sw-choice.btn { min-height: 56px; padding: 6px; font-size: min(1.1em, 18px); line-height: 1.15; }
+}
+@media (max-width: 350px) { .sw-ladder li:not(.now) { display: none; } }
+/* Lying down: the board on one side, everything else beside it. */
+@media (min-width: 800px) and (min-aspect-ratio: 1/1), (max-height: 480px) and (min-width: 520px) {
+  .sw-play { display: grid; grid-template-columns: minmax(0, 1fr) clamp(250px, 32%, 430px); gap: 22px; align-items: start; }
+  .sw-desk { position: sticky; top: calc(var(--vn-top, 0px) + 4px); display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 8px; height: max(240px, calc(var(--sw-room) - var(--sw-peek) - 58px)); }
+  .sw-desk .sw-frame { min-height: 0; grid-column: 2; grid-row: 1; } .sw-desk .sw-key { grid-column: 1 / -1; grid-row: 2; }
+  .sw-desk .bt-row { grid-column: 1; grid-row: 1; align-self: center; flex-direction: column; flex-wrap: nowrap; width: auto; max-height: 100%; margin: 0; overflow-y: auto; }
+  .sw-desk .bt-row .bt-tool { flex: none; }
+  .sw-side { display: grid; gap: 12px; }
+  .sw-shapes { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+}
+@media (min-width: 1000px) { .sw-ladder { gap: 18px; } .sw-ladder li:not(.now) b { position: static; width: auto; height: auto; clip-path: none; font-weight: 600; } }
+@media (max-height: 480px) and (min-width: 520px) {
+  .shared-world { --sw-peek: 0px; }
+  .sw-play { gap: 14px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .sw-desk { height: max(150px, calc(var(--sw-room) - 60px)); gap: 6px; }
+  .sw-desk .bt-row { align-self: start; width: 46px; } .sw-desk .bt-row .bt-tool { padding: 4px; } .sw-desk .bt-tool span { display: none; }
+  .shared-world:not([data-mode="draw"]) .sw-key { display: none; }
+  .sw-side { gap: 8px; }
+  .sw-shapes { display: flex; overflow-x: auto; scrollbar-width: thin; } .shared-world .sw-shapes .btn { flex: 0 0 88px; min-height: 64px; }
+  .shared-world .sw-choice.btn { min-height: 54px; padding: 6px; font-size: min(1.1em, 18px); line-height: 1.15; }
+  .sw-side > * { order: 4; } .sw-side > h3 { order: 1; } .sw-side > .sw-two { order: 2; } .sw-side > .sw-life { order: 3; } .sw-side > .sw-shapes { order: 2; }
+  .sw-side > .sw-steps { order: 1; position: static !important; padding: 0; } .sw-side > .sw-steps:has(> :only-child:not(.sw-go)) { order: 5; }
+}
+/* The game menu: the rules, practice and everything that is not this round. */
+.sw-menu { width: min(94vw, 520px); max-height: 88dvh; padding: 20px; border: 0; color: var(--pl-word, #fff); background: var(--pl-ground, #14173A); overflow: auto; overscroll-behavior: contain; }
+.sw-menu[open] { display: grid; gap: 14px; align-content: start; }
+.sw-menu::backdrop { background: #0c0b25b8; }
+.sw-menu-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sw-menu-head h2 { font-size: 1.5rem; line-height: 1.15; }
+.sw-about { padding: 4px 14px; background: var(--pl-raise, #28326E); }
+.sw-about summary { min-height: 44px; display: flex; align-items: center; font-weight: 800; cursor: pointer; }
+.sw-about summary::before { content: "+"; width: 1.2em; } .sw-about[open] summary::before { content: "−"; }
+.sw-about p { margin-block-end: 10px; }
+.sw-about ul { padding: 0 0 12px; list-style: none; display: grid; gap: 4px; }
+.sw-about li { display: flex; justify-content: space-between; gap: 12px; }
+.sw-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 8px; }
 .sw-week { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .shared-world .sw-turn.btn { flex: none; width: 46px; min-height: 46px; padding: 0; }
 [dir="rtl"] .sw-turn span { scale: -1 1; }
-.shared-world .btn { justify-content: center; text-align: center; }
-.sw-row { display: flex; flex-wrap: wrap; gap: 10px; }
-.sw-row > .btn { flex: 1 1 130px; }
-.sw-shapes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.sw-steps { display: flex; gap: 10px; }
-.sw-steps > .btn { flex: none; min-width: 92px; } .sw-steps > .sw-go { flex: 1; min-width: 0; }
-.sw-bags { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.shared-world :is(.sw-shapes, .sw-bags) .btn { display: grid; justify-items: center; align-content: center; gap: 7px; min-height: 86px; padding: 10px 4px; font-size: .9em; line-height: 1.15; overflow-wrap: anywhere; }
-.sw-shape { display: block; max-width: 56px; max-height: 40px; padding: 3px; box-sizing: content-box; background: var(--sw-well); }
-.sw-bags .sw-shape { width: 74%; max-width: 88px; max-height: none; height: auto; image-rendering: pixelated; }
-.sw-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.shared-world .sw-choice.btn { min-height: 78px; padding: 10px; font-size: 1.08em; }
-.sw-score { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
-.sw-score div { display: grid; justify-items: center; padding: 10px; background: var(--pl-raise, #28326E); clip-path: var(--pl-steps); }
-.sw-score b { font-size: 2.1em; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.sw-side .sw-go { width: 100%; }
-.sw-go:disabled { opacity: .5; }
-@media (min-width: 800px) { .sw-play { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 34px; } }
-/* On a phone only the step you are on shows its name; the others keep theirs for screen readers. */
-@media (max-width: 480px) {
-  .sw-ladder { grid-template-columns: repeat(6, auto); justify-content: space-between; } /* the long numbers get the room of the short ones */
-  .sw-ladder li:not(.now) b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .sw-ladder small { white-space: nowrap; letter-spacing: -.03em; }
-  .sw-ladder .now b { white-space: nowrap; font-size: .95rem; }
-  .sw-ladder li:first-child { justify-items: start; } .sw-ladder li:last-child { justify-items: end; }
-  .sw-ladder li:nth-child(4) i { width: 30px; } .sw-ladder li:nth-child(5) i { width: 35px; } .sw-ladder li:nth-child(6) i { width: 40px; }
-}
-/* On an upright phone the pieces are one row to swipe, close to the board, and the way on stays above the bottom bar. */
-@media (max-width: 799px) and (orientation: portrait) {
-  .sw-shapes { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding-bottom: 6px; margin-inline: -4px; padding-inline: 4px; }
-  .shared-world .sw-shapes .btn { flex: 0 0 92px; min-height: 80px; }
-  .shared-world.sw-larger .sw-shapes .btn { flex-basis: 118px; }
-  /* The heading, the board, its tools and the pieces, then the rest: everything a drawing needs is on one screen. */
-  .sw-play { gap: 10px; }
-  .sw-desk, .sw-side { display: contents; }
-  .sw-play > * > * { order: 5; }
-  .sw-side > * { width: min(100%, 520px); margin-inline: auto; }
-  .sw-side > h3 { order: 1; } .sw-side > .sw-shapes { order: 4; }
-  .sw-desk > .sw-frame { order: 2; } .sw-desk > .sw-key { order: 3; padding-top: 0; } .sw-desk > .bt-row { order: 4; margin-top: 0; }
-}
-@media (max-width: 799px) and (min-height: 600px) and (orientation: portrait) { .sw-steps { position: sticky; z-index: 5; bottom: calc(var(--vn-hud, 0px) + 4px); padding-block: 6px; background: var(--pl-ground, var(--marble, transparent)); } }
-/* On its side a phone shows the board and the way on first: the week's title and the six steps come under them. */
-@media (max-height: 480px) and (min-width: 520px) {
-  .sw-title, .sw-ladder, .sw-calendar, .sw-about { order: 2; }
-  .sw-play { order: 1; grid-template-columns: auto minmax(0, 1fr); gap: 16px; }
-  .sw-frame { width: max(170px, calc(100dvh - var(--vn-top, 62px) - var(--vn-hud, 70px) - 14px)); }
-  .sw-desk { width: min-content; }
-  .sw-side { width: 100%; gap: 8px; }
-  .sw-side > * { order: 4; } .sw-side > h3 { order: 1; } .sw-side > .sw-steps { order: 2; } .sw-side > .sw-shapes { order: 3; }
-  .sw-shapes { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
-  .shared-world .sw-shapes .btn { flex: 0 0 92px; min-height: 66px; padding-block: 6px; }
-}
-@media (forced-colors: active) { .sw-ladder .now i { background: Highlight; } .sw-score div { border: 1px solid; } }
+@media (forced-colors: active) { .sw-ladder .now i, .sw-life i, .sw-life::after { background: Highlight; } .sw-menu, .sw-life, .sw-rounds b, .sw-board { border: 1px solid; } }
 /* The garden's and the workshop's own board, under the shared world. */
 .own-board { margin: 0 auto 14px; padding-top: 22px; border-top: 2px dashed currentColor; text-align: center; }
 .own-board h2 { margin: 0; }

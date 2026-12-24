@@ -410,3 +410,10 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - The form, the shown reviews and the star drawing are in `public/book-reviews.js`; the bookshelf and the back office both use its stars. The owner's list is `paintReviews()` in `public/office.js`, in English like the rest of the back office.
 - The review form asks no second age question: it opens only after this visit's birth-year answer (`adultHere` in `books.js`). Nothing on the youth sites links to it.
 - A decision whose answer was lost may have arrived, so the owner's list offers a reload instead of the same button again.
+
+## The main game in six rounds (24 Dec 2026)
+- `public/shared-world.js` is the whole game; `options.menu` adds a page's own entries to its *Game menu* and `options.bar` its bottom bar. Change it in `public/`, then run `node scripts/shared-world.mjs`.
+- `field()` in `world-rules.js` is a fast copy of `life.js` for big boards: it skips still land and leaps over a world that only repeats. The tests hold it to `life.js` square by square, colours included. Change both or neither.
+- On a young page the own board is hidden by `.practice-closed` (`our-world.js`). A link into it opens it first, so old addresses still work.
+- The search for a bag of seeds (`world-search.js`) is gone from the game. Mining on the practice chain (`tools/dukat-chain/mining`) is a different thing and stays.
+- `scripts/check-*.cjs` reach another opponent through *Game menu*, then *Other ways to play*.

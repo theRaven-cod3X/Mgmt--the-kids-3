@@ -6832,10 +6832,6 @@
   "playground/kids.html",
   "playground/teens.html"
  ],
- "Your first drawing waits beside it. Pip adds orange squares of his own, never more than you.": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
  "This week everyone gets the same start, at every age. Tap squares to change it.": [
   "playground/kids.html",
   "playground/teens.html"
@@ -6848,27 +6844,11 @@
   "playground/kids.html",
   "playground/teens.html"
  ],
- "Pip’s orange squares joined yours. Will anything still be awake after {0} days?": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "Pip’s orange squares joined yours. Will anything be alive after {0} generations?": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "Pip has already made his guess.": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
  "Watching it play out": [
   "playground/kids.html",
   "playground/teens.html"
  ],
  "A square lives on with two or three neighbours. An empty one with exactly three comes alive.": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "It must still be changing after {0} generations.": [
   "playground/kids.html",
   "playground/teens.html"
  ],
@@ -6888,55 +6868,11 @@
   "playground/kids.html",
   "playground/teens.html"
  ],
- "Your world is awake after {0} days.": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "Your world fell asleep. Draw more squares and try again.": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
  "10 points for a right prophecy. 10 shared out by the squares at the end. Up to 5 more for you alone: how much of your own life survived.": [
   "playground/kids.html",
   "playground/teens.html"
  ],
- "The whole planet is too big to grow by hand. Only one bag in thousands lasts that long.": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
  "New game": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "Pick a bag of seeds": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "Which bag keeps your world awake for {0} days? That is nine times as long.": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "Your world lived for {0} generations. On the bigger board it must still be changing after nine times as many: {1}.": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "Bag {0}": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "Your world is still changing after {0} generations.": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "It went quiet": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "Now it only repeats itself. Another bag may last longer.": [
-  "playground/kids.html",
-  "playground/teens.html"
- ],
- "Try another bag": [
   "playground/kids.html",
   "playground/teens.html"
  ],
@@ -8054,5 +7990,100 @@
  ],
  "Old stories, new dreams and small brave steps, for everyone who has been young for a long time. Large print. 50 pages.": [
   "playground/pip-riddle.js"
+ ],
+ "You draw, then Pip draws. Then you say whether life survives.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Units": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Tap a unit, then the board. You can also drag it.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Game menu": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "How this game works": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "{0} alive, {1} needed": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "My unit {0}": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Save as my unit": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "The board grew. Draw again": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Your world survived and waits in the middle. Draw around it.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "That world died out, so the new land is empty. Draw a new one.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Will life survive?": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Your world stays awake if at least {0} squares are awake after {1} days.": [
+  "playground/kids.html"
+ ],
+ "Life survives if at least {0} squares are alive after {1} generations.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Pip takes the other side. Whoever is right wins the round.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "You won the round": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Pip won the round": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Then the board becomes twice as wide, up to the Planet. If life survived, your world stays in the middle. If not, the next board starts empty.": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Beacon": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Big spaceship": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Glider gun": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Pip is drawing…": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Close": [
+  "playground/kids.html",
+  "playground/teens.html"
+ ],
+ "Row {0}, column {1}": [
+  "playground/kids.html",
+  "playground/teens.html"
  ]
 }
