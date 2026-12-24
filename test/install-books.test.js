@@ -15,13 +15,19 @@ const MAKE = `
 import hashlib, json, sys, zipfile
 books = {name + '.pdf': ('%PDF ' + name).encode() for name in
   ('The-Little-Book-of-Pip-EN', 'Pip-and-the-Not-So-Scary-AI-EN', 'Pip-for-Cats-and-Dogs-EN', 'Two')}
-json.dump({n: hashlib.sha256(b).hexdigest() for n, b in books.items()}, open('tools/library/published.json', 'w'))
+adult = {'Pip-for-Grown-ups-EN.pdf': b'%PDF for grown-ups'}
+pins = lambda files: {n: hashlib.sha256(b).hexdigest() for n, b in files.items()}
+json.dump(pins(books), open('tools/library/published.json', 'w'))
+json.dump(pins(adult), open('server/adult-books.json', 'w'))
+opened = books
+books = {**books, **adult}
 def pack(name, files):
     with zipfile.ZipFile(name, 'w') as z:
         for n, b in files.items(): z.writestr(n, b)
 pack('good.zip', books)
 pack('changed.zip', {**books, 'Two.pdf': b'other'})
 pack('extra.zip', {**books, '../outside.pdf': b'x'})
+pack('no-adult.zip', opened)
 pack('missing.zip', {n: b for n, b in books.items() if n != 'Pip-for-Cats-and-Dogs-EN.pdf'})
 `;
 
@@ -32,6 +38,7 @@ test('the book installer changes nothing unless every file is the approved one, 
       const library = join(dir, 'library');
       const live = join(library, 'published/books');
       mkdirSync(join(dir, 'tools/library'), { recursive: true });
+      mkdirSync(join(dir, 'server'));
       mkdirSync(live, { recursive: true });
       writeFileSync(join(live, 'Before.pdf'), 'before');
       const readers = join(dir, 'readers');
@@ -45,13 +52,19 @@ test('the book installer changes nothing unless every file is the approved one, 
       writeFileSync(join(readers, 'pip-little.pdf'), 'earlier');
       writeFileSync(join(readers, 'maya.pdf'), 'private');
 
-      for (const zip of ['changed.zip', 'extra.zip', 'missing.zip', 'not-there.zip']) {
+      for (const zip of ['changed.zip', 'extra.zip', 'missing.zip', 'no-adult.zip', 'not-there.zip']) {
         assert.notEqual(install(zip).status, 0, zip);
         assert.deepEqual(readdirSync(live), ['Before.pdf'], zip);
         assert.deepEqual(readdirSync(library), ['published'], zip);
         assert.deepEqual(readdirSync(readers).sort(), ['maya.pdf', 'pip-little.pdf'], zip);
         assert.equal(readFileSync(join(readers, 'pip-little.pdf'), 'utf8'), 'earlier', zip);
       }
+
+      const both = join(dir, 'server/adult-books.json'), right = readFileSync(both);
+      writeFileSync(both, readFileSync(join(dir, 'tools/library/published.json')));
+      assert.match(install('good.zip').stderr, /also on the open list/, 'an 18+ book is never an open one too');
+      assert.deepEqual(readdirSync(live), ['Before.pdf']);
+      writeFileSync(both, right);
 
       const good = install('good.zip');
       assert.equal(good.status, 0, good.stderr);
@@ -62,7 +75,10 @@ test('the book installer changes nothing unless every file is the approved one, 
       assert.equal(kept.length, 1);
       assert.equal(readFileSync(join(library, kept[0], 'Before.pdf'), 'utf8'), 'before');
 
-      assert.deepEqual(readdirSync(readers).sort(), ['maya.pdf', 'pip-christmas.pdf', 'pip-little.pdf', 'pip-pets.pdf']);
+      assert.deepEqual(readdirSync(readers).sort(), ['adult', 'maya.pdf', 'pip-christmas.pdf', 'pip-little.pdf', 'pip-pets.pdf']);
+      assert.deepEqual(readdirSync(join(readers, 'adult')), ['Pip-for-Grown-ups-EN.pdf'], 'the 18+ book is with the game, not in the downloads');
+      assert.equal(statSync(join(readers, 'adult')).mode & 0o777, 0o750);
+      assert.equal(statSync(join(readers, 'adult/Pip-for-Grown-ups-EN.pdf')).mode & 0o777, 0o640);
       assert.equal(readFileSync(join(readers, 'pip-little.pdf'), 'utf8'), '%PDF The-Little-Book-of-Pip-EN');
       assert.equal(readFileSync(join(readers, 'maya.pdf'), 'utf8'), 'private');
       assert.equal(statSync(join(readers, 'pip-pets.pdf')).mode & 0o777, 0o640);
@@ -70,6 +86,10 @@ test('the book installer changes nothing unless every file is the approved one, 
       assert.equal(earlier.length, 1);
       assert.deepEqual(readdirSync(join(library, earlier[0])), ['pip-little.pdf']);
       assert.equal(readFileSync(join(library, earlier[0], 'pip-little.pdf'), 'utf8'), 'earlier');
+
+      assert.equal(install('good.zip').status, 0, 'a second run replaces the 18+ folder too');
+      assert.deepEqual(readdirSync(join(readers, 'adult')), ['Pip-for-Grown-ups-EN.pdf']);
+      assert.deepEqual(readdirSync(readers).sort(), ['adult', 'maya.pdf', 'pip-christmas.pdf', 'pip-little.pdf', 'pip-pets.pdf']);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

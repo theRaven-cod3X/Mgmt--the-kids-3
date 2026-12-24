@@ -15,6 +15,7 @@ import { languageLabel, matchReaderLocales, numberedQuiz, pipBook, quizzes, read
 import { PRINT_LEVELS, SIGNED_EDITION, priceText } from './tags.js';
 import { mountHelp } from './pip-help.js';
 import { reviewForm, reviewsOf } from './book-reviews.js';
+import { adultBooks } from './adult-books.js';
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 /** @param {string} tag @param {Record<string, string>} [attrs] @param {(Node | string)[]} [children] */
@@ -106,6 +107,8 @@ for (const [shelf, name, short] of SHELVES) {
     ]));
   }
 }
+$('book-list').append(adultBooks(language.lang));
+places.push(['pip-18', 'Pip’s books, 18+']);
 places.push(['print', 'Print qualities']);
 $('book-counter').before(el('nav', { class: 'view-row', 'data-views': '', 'aria-label': 'On this page' },
   places.map(([id, name]) => el('a', { href: '#' + id }, [name]))));

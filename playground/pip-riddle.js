@@ -31,6 +31,11 @@ function editionsOf(list) {
   return editions;
 }
 
+// The books for readers of 18 and over (data-adult) have no file on this site: a grown-up signs in and reads them on the
+// adults' own site. Here they show what they are and the way there, which leads through Mars.
+const CLOSED = 'For readers aged 18 and over. A grown-up signs in to read this book. The way there is through Mars.';
+const THROUGH_MARS = 'https://malign.io/#adults-books';
+
 const picker = byId('book-picker');
 const language = picker?.querySelector('select');
 const download = picker?.querySelector('a');
@@ -38,6 +43,8 @@ if (picker && language && download) {
   const about = byId('book-about');
   const cover = byId('book-cover');
   const onlyEnglish = byId('book-english');
+  const size = byId('book-size'), openNote = size?.textContent || '', get = download.textContent || '';
+  let closed = false;
   const ages = [...document.querySelectorAll('#age-pick a')].filter((a) => a instanceof HTMLAnchorElement);
   const from = (/** @type {Element} */ a) => Number(a.closest('li')?.dataset.from);
   // Younger ages keep their place on every older shelf: the newest book first, back to the first one.
@@ -54,6 +61,7 @@ if (picker && language && download) {
     if (!edition) return;
     language.lang = edition.lang;
     language.dir = edition.dir;
+    if (closed) return;
     download.href = edition.link.href;
     download.dataset.tip = edition.link.dataset.tip || '';
     download.setAttribute('aria-label', 'Get PDF · ' + edition.name);
@@ -80,6 +88,16 @@ if (picker && language && download) {
     language.replaceChildren(...inOrder.map(([code, { name, lang, dir }]) => Object.assign(new Option(name, code), { lang, dir, translate: false })));
     language.value = editions.has(kept) ? kept : 'en';
     if (about) about.textContent = SHELF[key].about;
+    closed = covers.some((a) => a.dataset.book === key && a.dataset.adult !== undefined);
+    if (size) size.textContent = closed ? CLOSED : openNote;
+    download.textContent = closed ? 'To the books through Mars' : get;
+    for (const part of picker.querySelectorAll('.book-actions :is(label, select)')) if (part instanceof HTMLElement) part.hidden = closed;
+    if (onlyEnglish) onlyEnglish.hidden = true;
+    if (closed) {
+      download.href = THROUGH_MARS;
+      delete download.dataset.tip;
+      download.removeAttribute('aria-label');
+    }
     for (const a of covers) {
       if (a.dataset.book === key) a.setAttribute('aria-current', 'true');
       else a.removeAttribute('aria-current');

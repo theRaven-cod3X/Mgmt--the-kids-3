@@ -52,7 +52,7 @@ const PICTURES = {
   adults: '🎮', rooms: '🗣️', youngsters: '🔧', kids: '🌱',
   supply: '🪙', use: '🛠️', year: '📅', lock: '🔒', roads: '🛤️', handover: '🤝', before: '✅',
   play: '🎲', governance: '🏛️', art: '🎨', development: '🧰',
-  'book-counter': '🔑', 'shelf-muses': '📗', 'shelf-children': '📘', 'shelf-project': '📙', print: '🖨️',
+  'book-counter': '🔑', 'shelf-muses': '📗', 'shelf-children': '📘', 'shelf-project': '📙', 'pip-18': '🔞', print: '🖨️',
   assembly: '🗳️', practice: '✋', senate: '🏛️', election: '🗳️', meeting: '💬', constitution: '📜', change: '✏️',
   treasury: '💰', limits: '📏', team: '👥', simulator: '🧮', milestone: '🎵', validators: '🟩', training: '🧠', contribution: '🧮',
 };

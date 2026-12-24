@@ -86,6 +86,8 @@ const ALL_BOOKS = [
 /** Every title there ever was, for records and fingerprints. */
 export const BOOKS = Object.freeze(ALL_BOOKS.map((book) => Object.freeze(book)));
 /** The titles people see and can choose. */
+/** Where a signed-in adult reads Pip's books for 18 and over (adult-books.js). A sign-in begun there comes back there. */
+export const ADULT_BOOKS_PLACE = '/books.html#pip-18';
 export const CURRENT_BOOKS = Object.freeze(BOOKS.filter((book) => !book.retired));
 
 /** The fingerprint and page count of one edition of a book. A book without a named edition has only edition 1.

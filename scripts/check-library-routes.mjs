@@ -25,7 +25,7 @@ async function port(server) {
   return address.port;
 }
 
-test('only the two garden hosts directly serve all 306 approved PDFs', {
+test('only the two garden hosts directly serve the 238 open PDFs, and no host serves a book for 18 and over', {
   timeout: 75000,
 }, async t => {
   assert.ok(available, 'Install Caddy, Python and Bash for the local test');
@@ -43,7 +43,9 @@ test('only the two garden hosts directly serve all 306 approved PDFs', {
   const { createHash } = await import('node:crypto');
   const { readFileSync, mkdirSync, readdirSync, lstatSync } = await import('node:fs');
   const manifest = Object.entries(JSON.parse(readFileSync(join(root, 'tools/library/published.json'), 'utf8')));
-  assert.equal(manifest.length, 306);
+  assert.equal(manifest.length, 238);
+  const adult = Object.keys(JSON.parse(readFileSync(join(root, 'server/adult-books.json'), 'utf8')));
+  assert.ok(adult.length > 0);
   assert.deepEqual(readdirSync(cache).sort(), manifest.map(([file]) => file).sort());
   mkdirSync(join(temp, 'books'), { mode: 0o700 });
   for (const [file, digest] of manifest) {
@@ -54,6 +56,8 @@ test('only the two garden hosts directly serve all 306 approved PDFs', {
     assert.equal(createHash('sha256').update(bytes).digest('hex'), digest, file);
     writeFileSync(join(temp, 'books', file), bytes, { mode: 0o600 });
   }
+  // Even a copy left in the public folder by mistake must not be served.
+  for (const file of adult) writeFileSync(join(temp, 'books', file), '%PDF-for adults only', { mode: 0o600 });
   const plan = run('python3', ['deploy/setup.py', '--dry-run', '--config', 'deploy/hosting.json']);
   assert.equal(plan.status, 0, plan.stdout + plan.stderr);
   const c = Object.fromEntries([...plan.stdout.matchAll(/([A-Z_]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
@@ -121,6 +125,18 @@ test('only the two garden hosts directly serve all 306 approved PDFs', {
         if (result.code === 404) missing++;
         else redirects++;
       }
+    }
+  }
+  for (const host of [...others, 'malign.me', 'www.malign.me']) {
+    for (const file of adult) {
+      const answer = await new Promise((resolve, reject) => {
+        request({ host: '127.0.0.1', port: edge, path: '/books/' + file, headers: { Host: host } }, res => {
+          let text = '';
+          res.on('data', data => { text += data; }).on('error', reject).on('end', () => resolve({ code: res.statusCode, text }));
+        }).on('error', reject).end();
+      });
+      assert.ok(answer.code === 404 || answer.code === 302, `${host} answered ${answer.code} for ${file}`);
+      assert.ok(!answer.text.includes('adults only'), host + ' ' + file);
     }
   }
   assert.equal(good, 2 * manifest.length);

@@ -6,8 +6,11 @@ For the three numbered books and the adult English Pip copy, use the separate
 Keep originals, drafts and the inventory private. The game database and the Android app do not change.
 The site requests only its existing same-origin URLs. No Firebase client, download token, public bucket,
 redirect or visitor request to Google is involved. Only the exact bytes in [published.json](published.json)
-may reach the kids' site. The list pins 306 downloads: *The Little Book of Pip*, *Pip and the Not-So-Scary AI* and *Pip for Cats and
-Dogs*, each in 32 languages, in cat and in dog, and Pip’s six age books, also in 32 languages, in cat and in dog. They replace the 33 downloads before them, 33 of the names unchanged. Other books,
+may reach the kids' site. The list pins 238 open downloads: *The Little Book of Pip*, *Pip and the Not-So-Scary AI* and *Pip for Cats and
+Dogs*, each in 32 languages, in cat and in dog, and the four age books for readers under 18, also in 32 languages, in cat and in dog. They replace the 33 downloads before them, 33 of the names unchanged.
+
+Pip’s books for readers of 18 and over are on a second list, [server/adult-books.json](../../server/adult-books.json) (68 files). They never
+reach the kids' site: the game hands them to a signed-in adult only (`server/adult-books.js`). Other books,
 including sketches and translations awaiting review, stay private even if their directory says Pip.
 
 ## Prepare offline
@@ -70,7 +73,7 @@ The cat and dog editions need no file: every word becomes a meow or a woof. The 
 in English there, so that people can still read them.
 
 With the same Chromium the files come out the same, byte for byte. After any change the owner reads the book again, and the
-new fingerprint goes into `published.json`. Put the approved files into the zip for `install-books.sh`: a zip with only the
+new fingerprint goes into `published.json`, or into `server/adult-books.json` for a book for readers of 18 and over. Put the approved files into the zip for `install-books.sh`: a zip with only the
 first 102 files is refused.
 
 ## The bucket
@@ -141,7 +144,7 @@ PIP_DOWNLOADS="$RESTORED_BOOKS" node --test test/library.test.js
 ## Test the book routes locally
 
 Use a development checkout with Node, Caddy, Python and Bash. Set the directory to a
-verified copy of the 306 approved PDFs. The check copies only the verified books into
+verified copy of the 238 open PDFs. The check copies only the verified books into
 a temporary site, renders the project Caddy configuration (with the Raven editions and
 the DAO shortcut switched on, so every planned host answers) and uses loopback HTTP.
 
@@ -149,14 +152,14 @@ the DAO shortcut switched on, so every planned host answers) and uses loopback H
 PIP_DOWNLOADS="$RESTORED_BOOKS" node --test scripts/check-library-routes.mjs
 ```
 
-Expect 588 matching downloads across the two garden hosts. Every other planned host must
-return a missing page or a redirect. The check does not follow redirects or cover
+Expect 476 matching downloads across the two garden hosts. Every other planned host must
+return a missing page or a redirect, and so must the garden for each of the 68 books for 18 and over. The check does not follow redirects or cover
 separate forum and wiki installations. Verify public TLS, the private restore and
 the real site configuration separately before switching production.
 
 ## Cutover and rollback
 
-On the server, `deploy/install-books.sh` does the copying. Give it one zip with exactly the listed PDFs and no folders. It checks
+On the server, `deploy/install-books.sh` does the copying. Give it one zip with exactly the PDFs of both lists (306) and no folders. It checks
 every fingerprint first, changes nothing if one file is wrong, missing or extra, and keeps the books from before. Run it as root
 from the verified checkout of the release that lists the books, right after that release's setup:
 
@@ -166,7 +169,8 @@ cd /root/game-setup && bash deploy/install-books.sh /root/pip-books.zip
 
 It also puts Pip's three English books where the game reads them for the riddle and the codes: `BOOKS_DIR`
 (`/var/lib/game/books`), as `pip-little.pdf`, `pip-christmas.pdf` and `pip-pets.pdf`. The game holds back a copy that
-is not its release's edition, so until the script has run these three don't open. No restart is needed. The earlier
+is not its release's edition, so until the script has run these three don't open. No restart is needed. The books for
+readers of 18 and over go to `BOOKS_DIR/adult`, which only the game reads, and never to the public folder. The earlier
 public books are kept in `/var/lib/game-library/books-before-<time>` and the game's earlier copies in
 `readers-before-<time>` beside it. To go back, put both back together with the earlier release. *Pip Omega* is not in
 the zip: copy its file by hand.
@@ -180,6 +184,6 @@ Keep the previous site available until upload, restore and local verification pa
 only the restored directory as `/var/lib/game-library/published/books` on Hostinger. Use root-owned directories
 with mode 0755, regular files with mode 0644 and no other entries. Never give the game or Caddy write access.
 Check the directory again with `PIP_DOWNLOADS` on the VPS. Coordinate the reviewed Caddy configuration and
-release. Check all 306 downloads and verify the other hosts refuse the files. Preserve the previous public
+release. Check all 238 open downloads and verify the other hosts refuse the files. Preserve the previous public
 cache and site configuration together for rollback. Removing an asset from the current Git tree does not
 remove historical copies. Do not force-push or rewrite public history.
