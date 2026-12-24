@@ -30,7 +30,7 @@
 	}
 </script>
 
-<div class="head"><h1>Big world</h1><p>One world for everybody on this chain, 16,384 squares wide. Walk in from a temple, win animals over, free a land and go home before the sea takes it.</p></div>
+<div class="head"><h1>Big world</h1><p>Planets of 16,384 × 16,384 squares, for everybody on this chain. Walk in from a temple, win animals over, free a land and go home before the sea takes it.</p></div>
 
 {#if !app.look}<NoChain />
 {:else if realm}

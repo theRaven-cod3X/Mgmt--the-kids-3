@@ -23,6 +23,7 @@ var view: View
 var sounds := Sounds.new()
 var me := {}
 
+var planets: Array = [] # all of them, the first one first
 var paused := false
 var busy := false
 var next := -1 # an act that waits for the next tick
@@ -50,6 +51,7 @@ func _ready() -> void:
 	add_child(doors)
 	add_child(sounds)
 	view = View.new(doors)
+	view.planet = doors.planet()
 	get_window().content_scale_factor = maxf(1.0, DisplayServer.screen_get_scale())
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -136,8 +138,9 @@ func _furnish() -> void:
 	bar.add_child(purse)
 	_press(bar, "closer", "+", func() -> void: _zoom(-1))
 	_press(bar, "further", "−", func() -> void: _zoom(1))
+	_press(bar, "planets", "Planets (L)", choose)
 	_press(bar, "sound", "Sound off (M)", _sound)
-	_press(bar, "rooms", "All rooms (R)", func() -> void: doors.rooms())
+	_press(bar, "rooms", "All rooms (R)", func() -> void: doors.rooms(view.planet))
 
 	var gap := Control.new()
 	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -258,7 +261,7 @@ func tell(text: String) -> void:
 
 func meet() -> void:
 	open("Deucalion’s world", "One big world for everybody, slowly flooded by the sea. Win animals over, free a land and come home. For adults with a wallet. Test coins only, and they are worth no money.", [], [
-		["Connect Keplr", join], ["All rooms", func() -> void: doors.rooms()]])
+		["Connect Keplr", join], ["All rooms", func() -> void: doors.rooms(view.planet)]])
 	await look()
 
 
@@ -271,6 +274,9 @@ func join() -> void:
 		return
 	me = got
 	await look()
+	if view.seen.get("away") != null: # the trip is on another planet
+		_go_to(int(view.seen.away))
+		await look()
 	if view.trip:
 		view.show_at(Vector2(view.trip.x, view.trip.y), 32)
 		if view.trip.over:
@@ -285,16 +291,25 @@ func join() -> void:
 
 func look() -> void:
 	var who: String = me.get("address", "")
-	var got := await doors.ask("realm" + ("?address=" + who if who else ""))
-	if who != me.get("address", ""):
+	var here := view.planet
+	var got := await doors.ask("realm?planet=%d&address=%s" % [here, who])
+	if who != me.get("address", "") or here != view.planet:
+		return
+	if got.has("error") and here and view.seen.is_empty():
+		_go_to(0) # the address names a planet that is not on this chain
+		await look()
 		return
 	if got.has("error"):
 		if view.seen.is_empty() and title.text != "Not ready":
-			open("Not ready", got.error, [], [["Try again", meet], ["Open the page version", func() -> void: doors.rooms()]])
+			open("Not ready", got.error, [], [["Try again", meet], ["Open the page version", func() -> void: doors.rooms(view.planet)]])
 		return
 	if int(got.get("doors", 1)) > Doors.KNOWN:
-		open("The world has grown", "This frame is older than the world. The page version knows everything.", [], [["Open the page version", func() -> void: doors.rooms()]])
+		open("The world has grown", "This frame is older than the world. The page version knows everything.", [], [["Open the page version", func() -> void: doors.rooms(view.planet)]])
 		return
+	var all := await doors.ask("planets?address=" + who)
+	if here != view.planet:
+		return
+	planets = all.get("planets", [])
 	if view.seen and view.seen.won != got.won:
 		view.forget()
 	view.seen = got
@@ -304,6 +319,46 @@ func look() -> void:
 		view.trip = {}
 	show_all()
 	view.refresh()
+
+
+# ---------- planets ----------
+
+func _go_to(planet: int) -> void:
+	view.planet = planet
+	view.seen = {}
+	view.trip = {}
+	view.show_at(Vector2(View.SIDE, View.SIDE) / 2.0, View.SIDE)
+	doors.visit(planet)
+
+
+## The first planet, then the own ones, then the newest.
+func choose() -> void:
+	if planets.size() < 2 or view.walking():
+		return
+	if _worth():
+		ended()
+		return
+	var all := planets.duplicate()
+	all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if (int(a.id) == 0) != (int(b.id) == 0):
+			return int(a.id) == 0
+		return a.mine if a.mine != b.mine else int(a.id) > int(b.id))
+	var which := OptionButton.new()
+	which.custom_minimum_size.y = 46
+	which.clip_text = true
+	which.fit_to_longest_item = false
+	for p: Dictionary in all:
+		which.add_item(p.name + (" (yours)" if p.mine else ""), int(p.id))
+	which.select(which.get_item_index(view.planet))
+	open("Which planet?", "Each one is a world of its own, with its own lands, animals and sea. A finished game opens a new one.", [which], [
+		["Go there", func() -> void:
+			var to := which.get_selected_id()
+			if to != view.planet:
+				_go_to(to)
+				await look()
+			close()
+			if view.seen:
+				tell("This is %s." % view.seen.get("name", "the big world"))], ["Stay here", close]])
 
 
 # ---------- a trip ----------
@@ -382,13 +437,13 @@ func begin(from := -1) -> void:
 		o.custom_minimum_size.y = 46
 		o.clip_text = true
 		o.fit_to_longest_item = false
-	open("Where do you begin?", "Walking is free. Only a new NFT, such as a land or an animal, costs %s and the network’s fee. You can still free %s." % [view.seen.mintFee, Say.plural(int(view.seen.room), "land", "lands")],
+	open("Where do you begin?", "Walking is free. Only a new NFT, such as a land or an animal, costs %s and the network’s fee. You can still free %s." % [view.seen.mintFee, Say.plural(int(view.seen.room), "land", "lands")] + (" You have a trip on another planet. If you begin one here, it is gone." if view.seen.get("away") != null else ""),
 		[start, _text("Who comes along?"), along, attack, rival], [
 		["Set out", func() -> void: _set_out(start.get_selected_id(), along.get_selected_id(), attack.get_selected_id())], ["Look at the map", close]])
 
 
 func _set_out(start: int, friend: int, attack: int) -> void:
-	var got := await doors.ask("realm/begin", {"address": me.address, "start": start, "friend": friend, "attack": attack})
+	var got := await doors.ask("realm/begin", {"planet": view.planet, "address": me.address, "start": start, "friend": friend, "attack": attack})
 	if got.has("error"):
 		open("Not yet", got.error, [], [["Choose again", begin], ["Look at the map", close]])
 		return
@@ -600,7 +655,7 @@ func hand_in() -> void:
 	open("Conquered: " + Say.land(int(raid.land)) if raid and r.get("conquered") else "Yours now: " + " and ".join(home) if home else "It is written down",
 		won + ("Your camp has moved. " if r.get("moved") else "") + ("Somebody was quicker with %s. " % Say.plural(int(r.late), "thing", "things") if int(r.get("late", 0)) else "")
 		+ "It is in block %s. The network’s fee was at most %s. Harvests, buildings and defence are in all rooms." % [Say.count(int(r.height)), got.fee], [], [
-		["Next trip", begin], ["All rooms", func() -> void: doors.rooms()], ["Look at the map", close]])
+		["Next trip", begin], ["All rooms", func() -> void: doors.rooms(view.planet)], ["Look at the map", close]])
 
 
 # ---------- what the player reads ----------
@@ -681,12 +736,13 @@ func show_all() -> void:
 	for name_: String in ["strike", "gather", "friend", "camp", "home", "pause"]:
 		buttons[name_].visible = on and free
 	var texts := {"begin": ["Begin a trip", "B"], "strike": ["Strike", "Space"], "gather": ["Gather", "hold G"], "friend": ["Meet the animal", "E"], "camp": ["Conquer" if on and _attacking() else "Build a camp", "C"],
-		"home": ["Go home", "H"], "pause": ["Go on" if paused else "Pause", "P"], "sound": ["Sound off" if sounds.on else "Sound on", "M"], "rooms": ["Rooms" if small else "All rooms", "R"]}
+		"home": ["Go home", "H"], "pause": ["Go on" if paused else "Pause", "P"], "sound": ["Sound off" if sounds.on else "Sound on", "M"], "planets": ["Planets", "L"], "rooms": ["Rooms" if small else "All rooms", "R"]}
 	for name_: String in texts:
 		buttons[name_].text = texts[name_][0] + ("" if small else " (%s)" % texts[name_][1])
 	buttons.begin.visible = not on and free and not view.seen.is_empty()
 	buttons.closer.disabled = view.zoom == View.ZOOMS[0]
 	buttons.further.disabled = view.zoom == View.ZOOMS[-1]
+	buttons.planets.visible = planets.size() > 1 and not on
 	hearts.visible = on
 	words.get_parent().get_parent().visible = free
 	bar.visible = free
@@ -709,7 +765,7 @@ func show_all() -> void:
 		under.text = "Paused" if paused else "The trip waits while you look at the map" if not view.near() else _goal() + ("" if small else "  " + Say.land(int(t.land)) + ". " + ("A rival’s camp, %s left." % Say.plural(int(t.guards), "hoplite", "hoplites") if t.get("raid") and int(t.raid.land) == int(t.land) else LEVELS[int(t.level)] + "."))
 	elif view.seen:
 		var ages: Array = view.seen.ages
-		bag.text = "Age of the " + str(ages[int(view.seen.age)]).to_lower()
+		bag.text = (str(view.seen.name) + ", age" if planets.size() > 1 and not small else "Age") + " of the " + str(ages[int(view.seen.age)]).to_lower()
 		under.text = "Drag the map, or press on a land to hear about it."
 	else:
 		bag.text = "Test coins only"
@@ -723,8 +779,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	match event.keycode:
 		KEY_PLUS, KEY_EQUAL, KEY_KP_ADD: _zoom(-1)
 		KEY_MINUS, KEY_KP_SUBTRACT: _zoom(1)
+		KEY_L: choose()
 		KEY_M: _sound()
-		KEY_R: doors.rooms()
+		KEY_R: doors.rooms(view.planet)
 		KEY_B, KEY_ENTER: begin()
 	if not view.walking():
 		return
@@ -774,7 +831,7 @@ func _touch(at: Vector2, on_screen: Vector2) -> void:
 	if not Rect2(0, 0, View.SIDE, View.SIDE).has_point(at):
 		return
 	var n := int(at.y) / View.LAND * View.LANDS + int(at.x) / View.LAND
-	var l := await doors.ask("realm/land?number=%d&tide=%d" % [n, view.tide()])
+	var l := await doors.ask("realm/land?planet=%d&number=%d&tide=%d" % [view.planet, n, view.tide()])
 	if l.has("error"):
 		tell(l.error)
 		return
@@ -786,7 +843,8 @@ func _touch(at: Vector2, on_screen: Vector2) -> void:
 	var who := ""
 	for o: Dictionary in view.seen.lands:
 		if int(o.number) == n:
-			who = "It is yours. " if o.mine else "It has an owner. "
+			who = "It grew in the Game of Life and is the first land of this planet. " if view.seen.get("first") != null and int(view.seen.first) == n else ""
+			who += "It is yours. " if o.mine else "It has an owner. "
 			who += _defence(o)
 			if o.get("held"):
 				who += (" You hold" if o.get("prize") else " A rival holds") + " its harvest for " + Say.days(o.held) + "."

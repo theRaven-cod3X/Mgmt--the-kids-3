@@ -168,6 +168,10 @@ export type World = {
 	next?: Growth;
 	asked?: Growth;
 	carries?: Carries;
+	/** It can open a planet of the big world (docs/REALM.md), its owner asks for one, or it has opened one. */
+	opens?: boolean;
+	sought?: { name: string; fee: string; mine: boolean };
+	planet?: { id: number; name: string };
 };
 export type OneWorld = World & { board: string; boards?: string[]; now?: string };
 /** A world's whole life: every generation of its first game, then each time it grew (mining/film.go). */
@@ -183,7 +187,10 @@ export type Game = {
 	mail?: Mail;
 	/** The big world (docs/REALM.md), if this chain has one. nextAge is in seconds, or 0 in the last age. */
 	realm?: { age: string; nextAge: number };
-	search?: { world: string; address: string; tries: number; seconds: number; found: boolean; nonce: number };
+	search?: { world: string; address: string; tries: number; seconds: number; found: boolean; nonce: number; planet?: boolean };
+	/** What opening a planet costs: the fee for whoever finds it, and that for the first land. Empty on a chain without planets. */
+	planetFee?: string;
+	landFee?: string;
 };
 
 export type Card = { name: string; operator: string; signer: string; node: string; address?: string };
@@ -245,7 +252,7 @@ export type Intent = {
 	entries?: number[];
 };
 export type Draft = { free?: boolean; draft: number; does: string[]; warning: string; fee: string; chainId: string; from: string };
-export type Landed = { height: number; hash: string; fee: string; world?: string; accepted?: boolean; paid?: string; rides?: Ride[] };
+export type Landed = { height: number; hash: string; fee: string; world?: string; accepted?: boolean; paid?: string; planet?: number; rides?: Ride[] };
 
 /** One thing the node can have done (Task in node.rs). */
 export type Task =
