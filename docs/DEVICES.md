@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Linux, x86_64 | The whole app, with a node of its own | `scripts/package.sh` |
 | Windows 10 and 11, x86_64 | The app without a node | `scripts/package-windows.sh`. Not signed, so Windows warns about an unknown publisher |
-| Android | The app without a node | `scripts/package-android.sh`. Its programs compile, and the package is not built yet: it needs Google's build tools |
+| Android | The app without a node | `scripts/package-android.sh`, for Android 10 and newer. [What was tried](#android), and not yet on a real phone |
 | iPhone, iPad | [A page that signs with Keplr](#the-iphone) | Tried with a stand-in for Keplr, not on a real iPhone. Apple takes wallet apps only from organisations |
 | Mac | The app without a node | Its programs compile. No package yet |
 
@@ -28,7 +28,7 @@ The person with the chain prepares it once, in the room *Invitations*. The way i
 2. **Make the key that writes invitations.** *Trust credentials*, *Credential*, *OAuth*: Write for *Auth Keys* with the tag `tag:dukat-owner`, Read for *Policy File* and the Reads that go with it. This key can bring devices with the two guest tags into the network and read its rules. It can change nothing else.
 3. **Bring its ID and secret to the app.** They are kept as plain text in `~/.dukat-net/host.json`, which only this user can read. Whoever gets that file can bring devices into your network as guests. To withdraw the key, delete its entry at Tailscale under *Trust credentials*. *Close it to all guests* removes it from this computer only.
 
-**Invite nobody outside yet.** The Go packages in `tools/dukat-net` have not been checked against the list of known weaknesses, because the machines that built this cannot reach `vuln.go.dev`. Run `go run golang.org/x/vuln/cmd/govulncheck@latest ./...` in that folder first.
+**Before you invite somebody outside**, check the Go packages in `tools/dukat-net` against the list of known weaknesses: `go run golang.org/x/vuln/cmd/govulncheck@latest ./...` in that folder. On 25 December 2026 it found none for Linux, Windows, Mac and Android, after `golang.org/x/net` and Go itself were brought up to date. App packages made before that day hold the older ones, so make them again first.
 
 *Write an invitation* then gives a text that begins with `dukat-invite1:`. It is for one device, works once and is good for a day. Whoever has it first can use it, so it goes to one person over a way you trust. A guest who asks for first coins appears in your list, and *Send some* opens the usual payment, which you read and sign.
 
@@ -49,6 +49,15 @@ What to look for on a real iPhone, because nobody has tried it: whether Keplr th
 
 The page takes only devices that somebody signed in to with an account of the network. That is every person in the network, not only the owner: others can look, but not sign. A guest's device has a tag and no account, and the page refuses it. It closes with the app and keeps its address. Funnel stays off, because it opens a page to the whole internet.
 
+## Android
+
+`ANDROID_HOME=… NDK_HOME=… apps/dukat/scripts/package-android.sh` makes `apps/dukat/src-tauri/target/Dukat-VERSION-android-arm64.apk`. It was made with platform 37, build tools 37 and NDK 29. `PHONE=x86_64` makes the same for an emulator.
+
+- **Wallets stay on the phone.** Android would copy an app's files to the owner's Google account and to a new phone. The script switches both off, so the 24 words on paper are the only way back.
+- **The key it is signed with** is the building machine's test key, `~/.android/debug.keystore`. A package signed with another key replaces this one only after the app and its wallets are removed. Settle on one key, kept off GitHub, before anybody keeps a wallet on a phone.
+- **Tried in an emulator** with Android 14: the package installs and starts. As the app's own user, `dukat-wallet` made, locked and opened a wallet, and `dukat-net` went in with an invitation to a pretend network, asked for first coins and was refused what a guest may not ask. The started app came back into that network by itself.
+- **Not tried**: the screens on Android, because that emulator cannot draw any web page, and a real phone. In a desktop browser at a phone's size every room fits.
+
 ## How it works
 
 [tools/dukat-net](../tools/dukat-net) is a program and a Go module of its own with Tailscale built in (`tsnet`), so `dukatd` and its checksum know nothing of it. The app starts it and speaks JSON lines with it.
@@ -68,4 +77,4 @@ cd tools/dukat-net && go test ./...   # the whole way on a pretend network: open
 cd apps/dukat && npm run check && npm test && (cd src-tauri && cargo test --locked)
 ```
 
-The pretend network is Tailscale's own test server. A real Tailscale account, two real homes, a real Windows computer and a real iPhone are not tried yet.
+The pretend network is Tailscale's own test server. A real Tailscale account, two real homes, a real Windows computer, a real Android phone and a real iPhone are not tried yet.
