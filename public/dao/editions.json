@@ -1,6 +1,19 @@
 {
-  "latest": "73d03be083be",
+  "latest": "a30cf13d78c1",
   "editions": [
+    {
+      "edition": "a30cf13d78c1",
+      "date": "2026-12-25",
+      "file": "the-dao-book-a30cf13d78c1.pdf",
+      "sha256": "97bf721ccfc98ce8c79d9a0d517c14834ef38b78297f6474112ff72a49e065be",
+      "pages": 29,
+      "sources": [
+        "docs/CHARTER.md",
+        "docs/TOKENOMICS.md",
+        "docs/CHAIN.md"
+      ],
+      "changes": "The Charter (Part X): teaching Pip's model joins the daily jobs that a validator's computer may take. It is paid like the others: an equal share for those whose answers to the day's question agree."
+    },
     {
       "edition": "73d03be083be",
       "date": "2026-12-25",

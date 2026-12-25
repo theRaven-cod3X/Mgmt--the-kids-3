@@ -165,10 +165,33 @@ func TestAWatchdogAnswersForTheOthers(t *testing.T) {
 	require.Equal(t, []string{"332000", "132000", "132000", "200000"}, c.earned())
 }
 
+func TestTeachersAreComparedAndPaid(t *testing.T) {
+	c := newChain(t, 4, nil)
+	for _, k := range c.operators {
+		require.Zero(t, c.send(k, offer(k, "", "teach")).Code)
+	}
+	require.Zero(t, c.send(c.operators[0], &dukat.MsgFundPool{Sender: account(c.operators[0]).String(), Pool: "training", Amount: "30000000"}).Code)
+	c.hour(1)
+	require.Equal(t, []string{"teach", "teach", "teach", "teach"}, c.duties())
+	// Another processor comes out a little different. Who has not done the lesson does not know the levels.
+	diary := "yywyyxxxwyyxwyyywwyywyzyxyxxwzys"
+	said := []string{diary, "yywyyxxxwyyxwyyywwyywyzyxyxxvyxr", diary, strings.Repeat("y", 32)}
+	for i, k := range c.operators {
+		require.Empty(t, c.seal(k, map[string]string{"teach": said[i]}))
+	}
+	c.hour(13)
+	for i, k := range c.operators {
+		require.Empty(t, c.open(k, map[string]string{"teach": said[i]}))
+		c.reports(k)
+	}
+	c.hour(1)
+	require.Equal(t, []string{"100000", "100000", "100000", ""}, c.earned())
+}
+
 func TestTheRegisterIsOneList(t *testing.T) {
 	c := newChain(t, 1, nil)
 	k := c.operators[0]
-	for _, job := range []string{"train", "answer", "characters", "watch", "chronicle", "worlds", "gate", "weather", "story", "post"} {
+	for _, job := range []string{"train", "answer", "characters", "teach", "watch", "chronicle", "worlds", "gate", "weather", "story", "post"} {
 		require.Zero(t, c.send(k, offer(k, "", job)).Code, job)
 	}
 	require.Contains(t, c.send(k, offer(k, "", "mint")).Log, "the jobs are train, answer")

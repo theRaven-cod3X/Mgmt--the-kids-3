@@ -35,6 +35,7 @@ var jobs = []job{
 	{"watch", "check the answers of the other jobs it takes"},
 	{"chronicle", "keep every block since the first"},
 	{"story", "tell the day's news"},
+	{"teach", "teach Pip's model in the background"},
 	{"train", "teach Pip's model when the Assembly posts a task"},
 }
 
