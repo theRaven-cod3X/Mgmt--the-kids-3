@@ -62,15 +62,17 @@
         <p class="quiet">Now begins your world, and next joins it on the bigger board. Pip answers on both, never with more squares than you.</p>
       </div>
       <div class="draw">
-        <div><h3 id="small-name">Now <span class="quiet">8 × 8</span></h3><div class="grid" id="small" role="group" aria-labelledby="small-name"></div></div>
-        <div><h3 id="big-name">Next <span class="quiet">16 × 16</span></h3><div class="grid" id="big" role="group" aria-labelledby="big-name"></div></div>
-        <div class="say">
-          <div class="acts tools"><button type="button" id="random">Draw for me</button><button type="button" id="clear">Clear</button><span class="quiet" id="drawn" role="status"></span></div>
-          <fieldset class="pick three"><legend>Your colour</legend>
-            <label class="c1"><input type="radio" name="color" value="1"><span>Red</span></label>
-            <label class="c2"><input type="radio" name="color" value="2"><span>Green</span></label>
-            <label class="c3"><input type="radio" name="color" value="3" checked><span>Blue</span></label>
+        <div class="first"><h3 id="small-name">Now <span class="quiet">8 × 8</span></h3><div class="grid" id="small" role="group" aria-labelledby="small-name"></div></div>
+        <div class="tools">
+          <fieldset class="dots"><legend>Your colour</legend>
+            <label class="c1" title="Red"><input type="radio" name="color" value="1" aria-label="Red"><span></span></label>
+            <label class="c2" title="Green"><input type="radio" name="color" value="2" aria-label="Green"><span></span></label>
+            <label class="c3" title="Blue"><input type="radio" name="color" value="3" aria-label="Blue" checked><span></span></label>
           </fieldset>
+          <button type="button" id="random">Draw for me</button><button type="button" id="clear">Clear</button>
+        </div>
+        <div class="second"><div class="over"><h3 id="big-name">Next <span class="quiet">16 × 16</span></h3><p class="quiet" id="drawn" role="status"></p></div><div class="grid" id="big" role="group" aria-labelledby="big-name"></div></div>
+        <div class="say">
           <input type="hidden" name="guess" value="">
           <h3 id="ask">Will anything still live after 24 generations?</h3>
           <div class="ends" role="group" aria-labelledby="ask"><button data-go name="end" value="lives" title="Starts the match. You see the cost first and sign with your wallet.">Life goes on</button><button data-go name="end" value="dies" title="Starts the match. You see the cost first and sign with your wallet.">It dies out</button></div>
@@ -101,7 +103,7 @@
         <p>The first right answer makes your NFT grow, and whoever found it gets the whole fee. The world stays yours. If you take the request back before that, the fee comes back to you.</p></details></li>
       <li class="block"><details><summary>When Beep plays</summary>
         <p>You build your world with Pip. Once it is <span data-beep>8,192 × 8,192</span>, Beep comes as your opponent. He is a robot: the game’s own program, not a person.</p>
-        <p>You play on a copy of a small piece of your world. You draw up to 60 squares, and Beep answers with no more than you used. It runs for 216 generations, and whoever has more living squares wins. What lived there before counts for nobody.</p>
+        <p>You play on a copy of a small piece of your world. You draw on two boards: the piece now, and the same piece 24 generations later. Each time you have up to 10 squares for each board, and Beep answers with no more than you used. You both draw three times, and it lives for 72 generations after each draw. Then whoever has more living squares wins. What lived there before counts for nobody.</p>
         <p>Beep sees your drawing before he answers. He has no luck and no secrets: the same drawing on the same piece always ends the same way. Whoever wins, your world, its NFT and your coins stay as they are. The result is kept on this computer only.</p></details></li>
       <li class="block"><details><summary>How your world opens a planet</summary>
         <p>A world of 256 × 256 is big enough to open a planet in the <a href="realm.html">big world</a>: 16,384 × 16,384 squares, with several continents and oceans between them. Your board is its first land, and that land is yours. What still lives on it lives there too.</p>
@@ -234,7 +236,7 @@
     <div class="acts"><button type="button" id="beep-draw">Draw for me</button><button type="button" id="beep-undo">Undo</button><button type="button" id="beep-place">Another place</button></div>
   </div>
   <p class="quiet small" id="beep-where"></p>
-  <div class="acts"><button type="button" class="cancel" data-close id="beep-leave">Leave</button><button type="button" class="go" id="beep-go">Let it live</button><button type="button" id="beep-again">Play again</button><button type="button" class="go" data-close id="beep-done">Done</button></div>
+  <div class="acts"><button type="button" data-close id="beep-leave">Leave</button><button type="button" class="go" id="beep-go">Let it live</button><button type="button" id="beep-again">Play again</button><button type="button" class="go" data-close id="beep-done">Done</button></div>
 </div></dialog>
 
 <dialog id="told" aria-labelledby="told-title"><div class="sheet">

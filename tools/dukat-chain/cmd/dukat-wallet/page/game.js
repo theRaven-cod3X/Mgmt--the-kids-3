@@ -59,7 +59,7 @@ const big = grid($('big'), 16);
 
 function tally() {
   $('play').querySelector('.wrong').hidden = true;
-  $('drawn').textContent = plural(small.count() + big.count(), 'square', 'squares');
+  $('drawn').textContent = plural(small.count() + big.count(), 'square', 'squares') + ' drawn';
 }
 tally();
 $('random').onclick = () => { for (const g of [small, big]) g.fill(() => Math.random() < 0.3); tally(); };
@@ -67,6 +67,15 @@ for (const b of $('play').querySelectorAll('[data-go]')) b.addEventListener('cli
 $('clear').onclick = () => { for (const g of [small, big]) g.fill(() => false); tally(); };
 
 const sheet = document.createElement('canvas'); // one dot a cell, before it is drawn large
+
+/** A wide board made small is pale, since most of it is empty. This gives its fullest places their whole colour again. */
+function stronger(ctx, size) {
+  const all = ctx.getImageData(0, 0, size, size), seen = [];
+  for (let i = 3; i < all.data.length; i += 4) if (all.data[i]) seen.push(all.data[i]);
+  const full = seen.sort((a, b) => a - b)[Math.floor(seen.length * 0.9)] || 255;
+  for (let i = 3; i < all.data.length; i += 4) all.data[i] = Math.min(255, (all.data[i] / full) * 255);
+  ctx.putImageData(all, 0, 0);
+}
 
 /** Draws a board on a canvas. "at" says which colour a cell has, or 0, and "strong" how strong it is, from 0 to 1. The board can fill a part of the canvas, from its corner. */
 function paint(canvas, n, at, part = 1, strong = null) {
@@ -85,6 +94,7 @@ function paint(canvas, n, at, part = 1, strong = null) {
   ctx.imageSmoothingEnabled = n > canvas.width; // a wide board on a small picture fades, and loses nothing
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(sheet, 0, 0, size, size);
+  if (n > canvas.width) stronger(ctx, size);
 }
 
 // ---------- watching a world ----------
@@ -303,6 +313,7 @@ async function watch(id) {
   const you = mine ? 'You' : 'The player', theirs = world.owner === page.me?.address ? 'yours' : 'its owner’s';
   $('match-title').textContent = !m ? name(world.id) : m.winner === 'draw' ? 'A draw' : m.winner === 'pip' ? 'Pip wins' : mine ? 'You win' : 'The player wins';
   $('film').setAttribute('aria-label', 'The life of ' + name(world.id));
+  $('match').dataset.won = !m ? '' : m.winner === 'pip' ? 'pip' : m.winner === 'draw' ? '' : 'you';
   $('score').hidden = !m;
   $('match-words').textContent = '';
   if (m) {
@@ -603,11 +614,14 @@ function part(host, nodes) {
   if (at >= 0) (host.querySelectorAll('button')[at] || $('now-title')).focus();
 }
 
+const ROBOT = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v5M2.5 15v6M29.5 15v6"/><rect x="5" y="8" width="22" height="19" rx="5"/><path class="eyes" d="M10 14h4v5h-4zM18 14h4v5h-4z"/></svg>';
+const RING = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="9"/><path d="M8.5 21C3 24.5 1 26 2 27.5c2 2.5 27-15 27.5-19C30 6 26 7.500 23 9.300"/></svg>';
 function ladder(side) {
   part($('ladder'), WIDTHS.map((n) => {
     const li = el('li', { className: (n < side ? 'done' : n === side ? 'now' : '') + (n === BEEP_JOINS ? ' beep' : n === PLANET ? ' planet' : ''), title: square(n) });
     if (n === side) li.setAttribute('aria-current', 'step');
     li.append(el('span', { className: 'unseen', textContent: square(n) + (n === BEEP_JOINS ? ', Beep joins' : n === PLANET ? ', a planet' : '') }));
+    if (n === BEEP_JOINS || n === PLANET) li.insertAdjacentHTML('beforeend', n === PLANET ? RING : ROBOT);
     return li;
   }));
   $('way').textContent = side >= PLANET ? 'All the way: ' + square(PLANET) + '.' : (side ? 'Now ' + square(side) : 'It begins with ' + square(FIRST)) + ' · '

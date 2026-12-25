@@ -365,7 +365,7 @@
 	<div bind:this={room}><div style="margin-bottom:20px" {@attach view === 'play' && stopAt(t('Your worlds'), t('After the match you find your world here. You can make it bigger, and you see what it earns.'), true)}><Views label={t('View')} all={VIEWS} now={view} pick={show} /></div>
 	{#if view === 'payments'}<Payments mail={game.mail} />{:else if view === 'play' && me}
 	{const wide = $derived(world?.side ?? 0)}
-	<ol class="way" aria-label={t('A planet at {0}', square(PLANET))}>{#each WIDTHS as n (n)}<li class={[n < wide && 'done', n === wide && 'now', n === BEEP_JOINS && 'beep', n === PLANET && 'planet']} title={square(n)} aria-label={square(n)} aria-current={n === wide ? 'step' : undefined}></li>{/each}</ol>
+	<ol class="way" aria-label={t('A planet at {0}', square(PLANET))}>{#each WIDTHS as n (n)}<li class={[n < wide && 'done', n === wide && 'now', n === BEEP_JOINS && 'beep', n === PLANET && 'planet']} title={square(n)} aria-label={square(n)} aria-current={n === wide ? 'step' : undefined}>{#if n === BEEP_JOINS}<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v5M2.5 15v6M29.5 15v6" /><rect x="5" y="8" width="22" height="19" rx="5" /><path class="eyes" d="M10 14h4v5h-4zM18 14h4v5h-4z" /></svg>{:else if n === PLANET}<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="9" /><path d="M8.5 21C3 24.5 1 26 2 27.5c2 2.5 27-15 27.5-19C30 6 26 7.5 23 9.3" /></svg>{/if}</li>{/each}</ol>
 	<p class="quiet way-says">{t('Board: {0}', square(wide || WIDTHS[0]))}{wide < BEEP_JOINS ? ' · ' + t('Beep joins at {0}', square(BEEP_JOINS)) : ''}{wide < PLANET ? ' · ' + t('A planet at {0}', square(PLANET)) : ''}</p>
 	{#if world && now}
 		{const w = $derived(world)}
@@ -391,15 +391,16 @@
 				<p class="quiet">{t('Pip gets no more squares than you, and he sees yours only after you have sent them.')}</p>
 				<div class="boards">
 					<div><h3>{t('The board now')} <span class="quiet">{square(8)}</span></h3><Draw n={8} bind:cells={small} label={t('The board now')} /></div>
-					<div><h3>{t('The next board')} <span class="quiet">{square(16)}</span></h3><Draw n={16} bind:cells={big} label={t('The next board')} /></div>
+					<div class="tools-of">
+						<fieldset class="dots"><legend>{t('Your colour')}</legend>
+							{#each [t('Red'), t('Green'), t('Blue')] as c, i (c)}<label title={c}><input type="radio" name="color" value={i + 1} bind:group={color} aria-label={c} /><span style:--dot="var(--c{i + 1})"></span></label>{/each}
+						</fieldset>
+						<button type="button" onclick={chance}>{t('Draw for me')}</button><button type="button" onclick={() => ([small, big] = empty())}>{t('Clear')}</button>
+					</div>
+					<div class="second"><div class="over"><h3>{t('The next board')} <span class="quiet">{square(16)}</span></h3><p class="quiet" role="status">{t('{0|square|squares}', drawn)}</p></div><Draw n={16} bind:cells={big} label={t('The next board')} /></div>
 				</div>
 			</section>
 			<section {@attach stopAt(t('Say how it ends'), t('A right prophecy is worth 10 points. The squares that are left at the end bring more, and most points win.'))}>
-				<div class="acts"><button type="button" onclick={chance}>{t('Draw for me')}</button><button type="button" onclick={() => ([small, big] = empty())}>{t('Clear')}</button><span class="quiet" role="status">{t('{0|square|squares}', drawn)}</span></div>
-				<h3 id="colour">{t('Your colour')}</h3>
-				<fieldset class="pick three" aria-labelledby="colour">
-					{#each [t('Red'), t('Green'), t('Blue')] as c, i (c)}<label><input type="radio" name="color" value={i + 1} bind:group={color} /><span class="dot" style:--dot="var(--c{i + 1})">{c}</span></label>{/each}
-				</fieldset>
 				<h3 id="ask">{t('Your prophecy: is anything alive after 24 generations?')}</h3>
 				<div class="ends" role="group" aria-labelledby="ask">{#each [['lives', t('Life goes on')], ['dies', t('It dies out')]] as const as [is, name] (is)}<button type="button" onclick={() => play(is)} {@attach hint(t('You see the cost first and sign with your wallet. Pip answers in the next block, and then the match plays.'))}>{name}</button>{/each}</div>
 				<p class="quiet small">{t('A match costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.', nice(game.mintFee))}{nothing(app.look.balance) ? ' ' + t('A match costs a little, so somebody with test coins has to send you some first.') : ''}</p>
@@ -486,12 +487,20 @@
 {/if}
 
 <style>
-	.way { list-style: none; padding: 0; display: flex; align-items: center; gap: 5px; }
-	.way li { flex: 1; height: 14px; background: var(--raise); }
+	/* The way to a planet: a road of steps, with Beep and the planet standing on it. */
+	.way { list-style: none; padding: 5px 5px 0; display: flex; align-items: center; gap: 5px; }
+	.way li { flex: 1; display: grid; place-items: center; height: 12px; background: var(--raise); }
 	.way .done { background: var(--go-edge); }
-	.way .now { height: 24px; background: var(--here); }
-	.way .beep:not(.done, .now) { background: var(--beep); }
-	.way .planet { flex: 0 0 24px; height: 24px; border-radius: 50%; }
+	.way .now { height: 20px; background: var(--here); outline: 2px solid var(--hue); outline-offset: 2px; }
+	.way :is(.beep, .planet) { flex: 0 0 38px; height: 38px; }
+	.way .planet { border-radius: 50%; }
+	.way svg { width: 24px; height: 24px; fill: none; stroke: var(--quiet); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+	.way .beep svg { stroke: var(--beep); }
+	.way .beep :global(.eyes) { fill: var(--beep); stroke: none; }
+	.way .done svg { stroke: #fff; }
+	.way .done :global(.eyes) { fill: #fff; }
+	.way .now svg { stroke: var(--ink); }
+	.way .now :global(.eyes) { fill: var(--ink); }
 	.way-says { margin: 8px 0 18px; }
 	.stage, .draw { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 28px; margin-bottom: 28px; align-items: start; }
 	.draw { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
@@ -499,15 +508,40 @@
 	/* Now and next, always both. On the drawing boards a square is as large on one as on the other. */
 	.states { display: flex; gap: 12px; }
 	.states figure { margin: 0; flex: 1 1 0; min-width: 0; }
-	.states figcaption { display: grid; margin-bottom: 6px; }
+	.states figcaption { display: grid; justify-items: start; gap: 2px; margin-bottom: 6px; }
+	.states figcaption b { padding: 1px 10px 2px; background: var(--here); color: var(--ink); font-size: .92rem; }
+	.states figure + figure b { background: var(--well); color: var(--word); outline: 1px solid var(--rule); outline-offset: -1px; }
+	.states figure > :global(canvas), .ground { border: 2px solid var(--rule); }
 	.ground { direction: ltr; aspect-ratio: 1; background: repeating-linear-gradient(45deg, var(--well) 0 9px, var(--rule) 9px 10px); }
 	.ground :global(canvas) { width: 50%; }
-	.boards { display: flex; flex-wrap: wrap; gap: 16px; align-items: start; }
-	.boards > div:first-child { flex: 1 1 150px; max-width: 220px; }
-	.boards > div:last-child { flex: 2 1 280px; }
+	.boards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 14px 18px; align-items: start; max-width: 660px; }
 	.boards h3 { margin-bottom: 8px; }
-	.boards h3 span { display: block; }
-	.stage progress { width: 100%; }
+	.boards h3 span { display: block; white-space: nowrap; }
+	.second { grid-column: 2; grid-row: 1 / span 2; }
+	.over { display: flex; justify-content: space-between; align-items: end; gap: 12px; }
+	.over p { margin-bottom: 8px; }
+	.tools-of { display: grid; gap: 8px; }
+	.tools-of button { padding-inline: 8px; }
+	.dots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+	.dots label { position: relative; display: block; height: 44px; }
+	.dots input { position: absolute; inset: 0; height: 100%; min-height: 0; opacity: 0; cursor: pointer; }
+	.dots span { display: grid; place-items: center; height: 100%; background: var(--dot); border: 3px solid var(--raise); outline: 1px solid var(--rule); }
+	.dots input:checked + span { outline: 3px solid var(--hue); }
+	.dots input:checked + span::after { content: ''; width: 9px; height: 16px; margin-top: -5px; border: solid #fff; border-width: 0 4px 4px 0; rotate: 45deg; filter: drop-shadow(0 0 2px #0009); }
+	.dots input:focus-visible + span { outline: 3px solid var(--word); outline-offset: 2px; }
+	.draw :global(.grid) { padding: 0; border: 2px solid var(--rule); }
+	.draw :global(.grid [aria-pressed='true']) { box-shadow: inset 0 2px 0 #ffffff59, inset 0 -2px 0 #0000004d; }
+	/* A phone: a square stays as large on both boards, so the tools stand beside the first one. */
+	@media (max-width: 599px) {
+		.boards { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+		.boards h3 { font-size: 1.15rem; }
+		.tools-of { align-self: end; }
+		.second { grid-column: 1 / -1; grid-row: auto; }
+	}
+	.stage progress { appearance: none; width: 100%; height: 18px; border: 0; background: var(--well); outline: 1px solid var(--rule); }
+	.stage progress::-webkit-progress-bar { background: var(--well); }
+	.stage progress::-webkit-progress-value { background: var(--go-edge); }
+	.stage progress::-moz-progress-bar { background: var(--go-edge); }
 	.main { min-height: 58px; width: 100%; font-size: 1.15rem; }
 	.stage .acts:has(.main) { display: grid; }
 	.ends { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
