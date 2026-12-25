@@ -11,6 +11,7 @@ import { sitExam } from '../server/pip-node/exam.js';
 const PORT = 26680;
 const HOW = {
   prepared: 'a reviewed answer, found without the model', model: 'a reviewed answer, chosen by the local model',
+  unsure: 'the local model is not sure, so Pip asks back',
   nothing: 'the local model found no reviewed answer that fits', resting: 'the model rests, so this is a search by keyword',
   care: 'a fixed reply', unkind: 'a fixed reply',
 };
@@ -52,12 +53,9 @@ try {
     const words = { ready: 'ready', battery: 'resting, because this computer runs on battery', off: 'not there, so Pip answers by keyword' };
     console.log(`  model    ${words[/** @type {keyof typeof words} */ (got.model)] ?? 'unknown'}\n  name     ${printable(got.name)}\n  answers  ${Number(got.answers)} reviewed ones`);
   } else if (command === 'exam' && rest.length === 1) {
-    for (const twice of [false, true]) {
-      console.log(twice ? 'With a second look at each choice:' : 'With one look:');
-      for (const r of await sitExam(localModel(rest[0], { battery: () => false, twice }).pick)) {
-        console.log(`${r.language}: ${r.right} of ${r.asked} right, ${r.guessed} answered that should not be, ${r.seconds.toFixed(1)} s each`);
-        for (const w of r.wrong) console.log(`    ${w.question}  wanted ${w.want}, got ${w.got}`);
-      }
+    for (const r of await sitExam(localModel(rest[0], { battery: () => false }).pick)) {
+      console.log(`${r.language}: ${r.right} of ${r.asked} right, ${r.offered} more asked back rightly, ${r.guessed} answered that should not be, ${r.seconds.toFixed(1)} s each`);
+      for (const w of r.wrong) console.log(`    ${w.question}  wanted ${w.want}, got ${w.got}`);
     }
   } else {
     console.error('Use: serve SOCKET NAME [PORT] | ask LANGUAGE QUESTION | status | exam SOCKET');

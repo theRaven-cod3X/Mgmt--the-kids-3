@@ -31,7 +31,7 @@ export function pipServer(model, name) {
       const question = cleanQuestion(body?.question), language = typeof body?.language === 'string' ? body.language : 'en';
       if (!question || question.length > QUESTION_MAX) return reply(400, { error: `Ask in 1 to ${QUESTION_MAX} characters.` });
       const found = await answerFrom(question, language, model.pick);
-      reply(200, { ...found, model: found.by === 'model' || found.by === 'nothing' ? name : null });
+      reply(200, { ...found, model: ['model', 'nothing', 'unsure'].includes(found.by) ? name : null });
     } catch {
       if (!res.headersSent) reply(500, { error: 'Pip could not answer.' }); else res.destroy();
     }

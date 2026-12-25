@@ -13,12 +13,18 @@ export const NONE = 'none';
 const PIP_RESTING = pipAnswer('');
 
 /** by: how the answer was found. "prepared" is a match without the model, "model" its choice, "nothing" its choice that
- * nothing fits, "resting" the keyword search used while there is no model, "care" and "unkind" the two fixed replies.
- * @typedef {{ answer: string, topic: string | null, by: 'prepared' | 'model' | 'nothing' | 'resting' | 'care' | 'unkind' }} Answer */
-/** Picks a topic, or NONE. It throws when the model rests, is busy or is not there. @typedef {(question: string) => Promise<string>} Pick */
+ * nothing fits, "unsure" its choice that it took back when it looked again, "resting" the keyword search used while there is no model, "care" and "unkind" the two fixed replies.
+ * @typedef {{ answer: string, topic: string | null, by: 'prepared' | 'model' | 'nothing' | 'unsure' | 'resting' | 'care' | 'unkind' }} Answer */
+/** Picks a topic, or NONE, and says whether it still thinks so on a second look. It throws when the model rests, is busy
+ * or is not there. @typedef {(question: string) => Promise<{ id: string, sure: boolean }>} Pick */
 
 // The game's own list (nickname.js) lacks these Slovak and Czech words. A model must not answer them with a rule of the game.
 const CARE_TOO = /nechcem (?:u[zž] )?[zž]i[tť]|nechci u[zž] [zž][ií]t|ubl[ií][zž]i[tť] si|skonco(?:va[tť]|val|vala) so [zž]ivotom|skoncovat se [zž]ivotem|chcem (?:u[zž] )?(?:zo)?mrie[tť]|chci (?:u[zž] )?um[rř][ií]t/i;
+
+// An unsure choice is never given as an answer. Pip asks back with the reviewed question instead.
+const UNSURE = {
+  en: 'I’m not sure. Did you mean: “{question}”', sk: 'Nie som si istý. Myslíš toto: „{question}“', cs: 'Nejsem si jistý. Myslíš tohle: „{question}“',
+};
 
 /** @param {unknown} text */
 export const cleanQuestion = text => typeof text === 'string'
@@ -49,14 +55,19 @@ export async function answerFrom(question, language, pick) {
   if (near) return give(near.answer, 'prepared', near.id);
   const nearChain = chainSimilar(question);
   if (nearChain) return chain(nearChain, 'prepared');
-  let id;
-  try { id = await pick(question); } catch {
+  let id, sure;
+  try { ({ id, sure } = await pick(question)); } catch {
     // The keyword search may give a line with a gap that only the game can fill.
     const line = pipAnswer(question);
     return give(line.includes('{') ? PIP_RESTING : line, 'resting');
   }
   const found = chainTopic(id);
-  if (found) return chain(found, 'model');
   const topic = pipTopic(id);
+  if (!sure && (found || topic)) {
+    const spoken = /** @type {'en'} */ (Object.hasOwn(UNSURE, language) ? language : 'en');
+    const meant = found ? found.question[spoken] : say(/** @type {NonNullable<typeof topic>} */ (topic).question, spoken);
+    return { answer: UNSURE[spoken].replace('{question}', () => meant), topic: id, by: 'unsure' };
+  }
+  if (found) return chain(found, 'model');
   return topic ? give(topic.answer, 'model', topic.id) : give(PIP_RESTING, 'nothing');
 }

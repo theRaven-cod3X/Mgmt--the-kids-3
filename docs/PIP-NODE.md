@@ -7,7 +7,8 @@ A validator can run a small language model beside the chain, so that Pip can ans
 1. Words of distress get the fixed reply that points to people and to 112. Unkind words get the fixed kind one. The model sees neither.
 2. A reviewed question, in any of the game's languages, gets its reviewed answer at once.
 3. Anything else goes to the local model. A grammar lets it say the name of one of the 25 reviewed answers, or `none`. Pip looks that name up and gives the answer in your language.
-4. For `none` Pip says what he can be asked about. When the model is off, busy or resting on battery, he searches by keyword, as he does in the game.
+4. The model looks at its choice again. If it is no longer sure, Pip asks back with that reviewed question instead of answering.
+5. For `none` Pip says what he can be asked about. When the model is off, busy or resting on battery, he searches by keyword, as he does in the game.
 
 No question and no answer is written to a file, a log or the chain. The model has no network. Pip listens on this computer only, and refuses web pages that try to ask him.
 
@@ -48,7 +49,7 @@ The chain comes first. The model gets half of the processors at the lowest prior
 
 The Slovak and Czech questions, and the Czech answers about the chain, wait for a native speaker's look.
 
-It runs twice: once with the model's first choice, and once with a second look, in which the model checks its own choice and may only turn it into `none`. The service uses the first choice until the numbers show that the second look is worth it.
+The model looks at each choice a second time. When it takes a choice back, Pip does not answer: he asks "Did you mean …?" with the reviewed question. The exam counts those apart, as **asked back rightly**.
 
 The first real exam was on 25 December 2026, on a laptop with a Ryzen 5 4600H and 6 threads. It had the older 45 questions and 13 answers, and one look:
 
@@ -58,7 +59,16 @@ The first real exam was on 25 December 2026, on a laptop with a Ryzen 5 4600H an
 | Qwen3.5 0.8B | 10 of 45 | 15 of 15 | 991 MB |
 | EuroLLM 1.7B | 1 of 45 | 15 of 15 | 1,978 MB |
 
-A question took about 0.2 to 0.5 seconds. EuroLLM's result may be unfair: the chat template in its file seems to lack the marker that begins an answer.
+A question took about 0.2 to 0.5 seconds.
+
+The second exam had the 81 questions of today. Of these, 66 have an answer and 15 have none:
+
+| Gemma 4 E2B | Right | A wrong answer given | Answered that should not be |
+| --- | --- | --- | --- |
+| One look | 67 of 81 | 13 | 5 of 15 |
+| Second look | 51 of 81 | 0 | 0 of 15 |
+
+In the second look 21 choices were right and taken back. That is why Pip asks back instead of staying silent. Another chat template did not rescue EuroLLM: 4 of 81 with one look, 10 with two. Gemma took 2,088 MB this time, 697 MB of it file cache. Each exam ran once.
 
 ## What is tested, and what is not
 
