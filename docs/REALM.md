@@ -242,6 +242,7 @@ From close by, the page draws every square of the world as 9 by 9 fine ones: gra
 | On the land | Plots | Fine squares |
 | --- | --- | --- |
 | Road | 1 by 1 | 3 by 3 |
+| Stakes, wall, customs post, gate tower | Width set by the item or the rules | 3 fine squares per plot along each side |
 | Home, food market, watch house | 3 by 3 | 9 by 9 |
 | Workshops, granary, shrine, mines, quay | 4 by 4 | 12 by 12 |
 | Farm, vineyard, olive grove, pasture | 5 by 5 | 15 by 15 |
@@ -311,11 +312,17 @@ Every step up or down in height costs five minutes more on foot.
 
 **The year.** Spring, summer, autumn and winter each last seven days on the city clock. Winter days have less daylight. Trees, fields, roofs and the light change with the season. Switch off **Day and night** in Settings for steady daylight. The seasons affect only the picture. The seed and the site give a building its materials and details. As the camp grows, look for paved streets, shaded porches and busier yards.
 
+**At the border.** Each section has a square footprint. The drawing takes its side length in plots from the item (`wide` or `w`) when supplied, then from `wide(kind)` in the rules. Until a kind has either, it occupies one plot. The sample widths of 1, 2, 4 and 8 plots show how the pictures scale. The final widths are still open.
+
+A longer section adds stones or stakes. Each side meets every neighbouring section at the middle of the edge they share, so several short sections can meet a long one. In the drawing, sharpened stakes lean out along wooden rails. A stone wall turns at corners and meets the customs post and gate tower. Look for a blinker in the wall and a glider above the gate. The street runs under both gates. A raised bar or a chain hanging down one side leaves the way open. When the gate is shut, the bar or chain stretches across the street. Unfinished sections stand half high. Snow settles on the stone and wood in winter, and a lamp marks each finished gate at night.
+
 **In the streets.** A festival puts pennants above the market, flags on roofs and dancers on the roads. People can still be hungry or angry. Raised arms and an exclamation mark show anger, footprints follow a troublemaker and crossed boards mark a damaged work. The map and town hall give the counts in words. The signs stay legible after dark.
 
 **The view.** It turns to four sides, and the compass shows where north is. North is up at first, and a press on the compass goes back to it. There are five distances, three slants and a mini map. With the map in focus, use the arrows to move, Enter to build, Escape to put a building down and P to pause or resume. Reduced motion stops animation, including construction effects. The clock still runs until paused.
 
 **Checking the picture.** `page/city-view.js` reads the existing city for the light, street report and tips. No new fields are saved in the city. The renderer keeps terrain, models and the mini map between frames. Run `node --test test/city-view.test.js` for the display logic and paint counts. With Playwright and `CHROMIUM_PATH` set, run `node scripts/check-city.cjs pictures 390x844` for one size. The other sizes are `320x640`, `568x320` and `1280x800`. Omit the size for all four. Each process uses a free loopback port and sample cities. It checks both themes at a 20 px root size, reduced motion, keyboard placement, overflow, target sizes, idle drawing and frame time.
+
+The light theme shows the sample border from two directions. The overviews (`borders-0` and `borders-1`) show all sixteen wall joins and four building sites. Four pairs of close-ups (`borders-1plots` through `borders-8plots`) show the open and shut gates together at each width, with smaller neighbours along the larger sections. This sample goes straight to the renderer, independent of the building and save rules.
 
 ## What the chain does
 

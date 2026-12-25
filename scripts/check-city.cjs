@@ -81,7 +81,54 @@ async function examples() {
   save('winter');
   return { saves, quay: quay.id };
 }
-module.exports = { examples };
+
+// A drawing fixture, independent of placement and save versions. T and B are
+// the shut tower and bar, lower case is open. The digits mark building sites.
+function borders(width) {
+  // Close views of the same four kinds. Keep the two states side by side,
+  // with a smaller piece touching the end of each long section.
+  if (width) {
+    const items = [], short = Math.max(1, width / 2), gap = Math.max(3, short * 2);
+    // Flat ground with no trees between either camera and a gate.
+    const [cx, cy] = width === 8 ? [47, 49] : width === 1 ? [44, 47] : [43, 48];
+    const x = cx - Math.floor(1.5 * width), y = cy - width - Math.floor(gap / 2);
+    const put = (kind, a, b, wide, shut = false) => items.push({ id: items.length + 1, kind, x: x + a, y: y + b, wide, shut, left: 0 });
+    for (const [kind, b] of [['tower', 0], ['toll', width + gap]]) {
+      const wall = kind === 'tower';
+      for (const a of [0, 2 * width]) {
+        put(kind, a, b, width, a > 0);
+        for (const d of [-1, width]) put('road', a + Math.floor(width / 2), b + d, 1);
+      }
+      put(wall ? 'wall' : 'spikes', width, b, width);
+      put(wall ? 'wall' : 'spikes', wall ? width : 2 * width - short, wall ? width : b - short, short);
+    }
+    return { items, minutes: 720, best: 2, walkers: [], party: 0, centre: [x + width * 1.5, y + width + gap / 2], extent: (5 * width + gap + 2) / 2 };
+  }
+  const rows = [
+    '  .   1  .  ',
+    '  .  ^   .  ',
+    '##T# ^ ^#B##',
+    '# .2 ^ ^ . #',
+    '##.  ^^^ .##',
+    '  #   #  .  ',
+    '4 ###### #  ',
+    '  # # # ## 3',
+    ' ##   #  #  ',
+    '  .  ### .  ',
+    '##t##   #b##',
+    '  .  ^^  . #',
+    '  . # ^  .  ',
+  ];
+  const kinds = { '.': 'road', '^': 'spikes', '#': 'wall', t: 'tower', b: 'toll', 1: 'spikes', 2: 'wall', 3: 'toll', 4: 'tower' };
+  const items = [];
+  rows.forEach((row, y) => [...row].forEach((symbol, x) => {
+    if (symbol === ' ') return;
+    items.push({ id: items.length + 1, wide: 1, kind: kinds[symbol.toLowerCase()], x: 42 + x, y: 40 + y,
+      left: /[1-4]/.test(symbol) ? 1 : 0, shut: /[TB]/.test(symbol) });
+  }));
+  return { items, minutes: 720, best: 2, walkers: [], party: 0, centre: [48, 46.5], extent: 12.5 };
+}
+module.exports = { examples, borders };
 
 function serve(req, res) {
   const name = new URL(req.url, 'http://localhost').pathname.slice(1);
@@ -216,6 +263,37 @@ async function check(browser, origin, folder, size, { saves, quay }) {
       if (scene === 'festival') assert.match(await page.textContent('#street'), /Festival/);
       if (scene === 'winter') assert.match(await page.textContent('#stage-name'), /Winter/);
       await flush();
+    }
+    if (colorScheme === 'light') {
+      // Draw directly so the normal save reader never has to accept a sample
+      // with unregistered buildings. Use one camera and cache for both turns.
+      for (const width of [undefined, 1, 2, 4, 8]) {
+        const views = await page.evaluate(async city => {
+          const { Picture, ZOOMS } = await import('./city-draw.js');
+          const { PLOTS } = await import('./city-rules.js');
+          const canvas = document.createElement('canvas');
+          canvas.width = innerWidth; canvas.height = innerHeight;
+          const picture = new Picture(canvas);
+          const step = Math.min(innerWidth / (city.extent + 0.5), innerHeight / (city.extent / 2 + 2.2));
+          picture.dpr = step * PLOTS / ZOOMS.at(-1);
+          const [x, y] = city.centre, images = [];
+          for (const turn of [0, 1]) {
+            // Reserve space above the group for the watch rooms.
+            Object.assign(picture.view, { x: x - 0.8, y: y + (turn ? 0.8 : -0.8), turn, zoom: ZOOMS.length - 1 });
+            await new Promise((resolve, reject) => requestAnimationFrame(() => {
+              try { picture.draw(city); resolve(); } catch (error) { reject(error); }
+            }));
+            images.push(canvas.toDataURL().split(',')[1]);
+          }
+          return images;
+        }, borders(width));
+        views.forEach((data, turn) => {
+          const label = width ? `borders-${width}plots` : 'borders';
+          fs.writeFileSync(path.join(folder, `${size}-light-${label}-${turn}.png`), Buffer.from(data, 'base64'));
+          count++;
+        });
+        await flush();
+      }
     }
   }
   // Exercise several warm frames as well as the static scenes.
