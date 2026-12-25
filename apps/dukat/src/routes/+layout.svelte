@@ -20,7 +20,7 @@
 	import Sign from '#lib/ui/Sign.svelte';
 	import { work } from '#lib/ui/Work.svelte';
 	import coin from '$art/coin.png';
-	import { t, tongue } from '#lib/tongue.ts';
+	import { t, tongue, units } from '#lib/tongue.ts';
 
 	let { children } = $props();
 
@@ -140,7 +140,7 @@
 		{#if app.version.replaced}<button class="go" onclick={() => (renewing = true)}>{t('Open the new version')}</button>{/if}
 		<a class="me" href="/quests" aria-current={here('/quests') ?? here('/museum')} title="{t('Your quests')} (Ctrl+0)">
 			<span class="tank"><Creature {level} size={46} beat={app.look?.height ?? 0} /></span>
-			<span><b>{t(level.name)}</b><small>{t('Level {0}', play.level + 1)} · {count(play.xp)} XP</small><span class="bar thin"><i style:--w="{share}%"></i></span></span>
+			<span><b>{t(level.name)}</b><small>{t('Level {0}', play.level + 1)} · {units(count(play.xp) + ' XP')}</small><span class="bar thin"><i style:--w="{share}%"></i></span></span>
 		</a>
 		<nav class="rooms" aria-label={t('Rooms')}>
 			{#each groups as g, i (i)}

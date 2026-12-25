@@ -2,9 +2,11 @@
 //! one. It also says on the desktop when the validator needs somebody.
 
 use std::{
+    collections::HashMap,
     os::unix::fs::MetadataExt,
     path::{Path, PathBuf},
     process::Stdio,
+    sync::LazyLock,
 };
 
 use serde::Deserialize;
@@ -29,41 +31,30 @@ pub enum Alarm {
     Late,
 }
 
-/// The language of the window.
-#[derive(Clone, Copy, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Tongue {
-    En,
-    Sk,
-    Cs,
+/// The words of these messages in one language, as alarms.json has them.
+#[derive(Deserialize)]
+struct Says {
+    title: String,
+    asleep: String,
+    jailed: String,
+    waits: String,
+    late: String,
 }
 
-impl Tongue {
-    fn title(self) -> &'static str {
-        match self {
-            Self::En => "Dukát · test coins",
-            Self::Sk => "Dukát · testovacie mince",
-            Self::Cs => "Dukát · testovací mince",
-        }
-    }
-}
+static WORDS: LazyLock<HashMap<String, Says>> =
+    LazyLock::new(|| serde_json::from_str(include_str!("../alarms.json")).expect("alarms.json is part of this program"));
 
 impl Alarm {
-    fn words(self, tongue: Tongue) -> &'static str {
-        match (self, tongue) {
-            (Self::Asleep, Tongue::En) => "Your node stands still. Open the app to start it again.",
-            (Self::Asleep, Tongue::Sk) => "Tvoj uzol stojí. Otvor aplikáciu a znova ho spusti.",
-            (Self::Asleep, Tongue::Cs) => "Tvůj uzel stojí. Otevři aplikaci a znovu ho spusť.",
-            (Self::Jailed, Tongue::En) => "The chain counts without your validator now. Open the app to bring it back.",
-            (Self::Jailed, Tongue::Sk) => "Reťazec teraz ráta bez tvojho validátora. Otvor aplikáciu a vráť ho.",
-            (Self::Jailed, Tongue::Cs) => "Řetězec teď počítá bez tvého validátoru. Otevři aplikaci a vrať ho.",
-            (Self::Waits, Tongue::En) => "Your chain waits for its new version. Open the app to go on.",
-            (Self::Waits, Tongue::Sk) => "Tvoj reťazec čaká na novú verziu. Otvor aplikáciu a pokračuj.",
-            (Self::Waits, Tongue::Cs) => "Tvůj řetězec čeká na novou verzi. Otevři aplikaci a pokračuj.",
-            (Self::Late, Tongue::En) => "No new block for more than a minute. Perhaps another validator is away.",
-            (Self::Late, Tongue::Sk) => "Už viac ako minútu neprišiel nový blok. Možno je preč iný validátor.",
-            (Self::Late, Tongue::Cs) => "Už víc než minutu nepřišel nový blok. Možná je pryč jiný validátor.",
-        }
+    /// The title and the words. A language that is not there gets the English ones.
+    fn words(self, tongue: &str) -> (&'static str, &'static str) {
+        let says = WORDS.get(tongue).unwrap_or(&WORDS["en"]);
+        let words = match self {
+            Self::Asleep => &says.asleep,
+            Self::Jailed => &says.jailed,
+            Self::Waits => &says.waits,
+            Self::Late => &says.late,
+        };
+        (&says.title, words)
     }
 }
 
@@ -99,9 +90,10 @@ impl Program {
 }
 
 /// Shows a message on the desktop. A desktop without `notify-send` shows none, and nothing else changes.
-pub async fn tell(alarm: Alarm, tongue: Tongue) {
+pub async fn tell(alarm: Alarm, tongue: &str) {
+    let (title, words) = alarm.words(tongue);
     let _ = parts::command("notify-send")
-        .args(["--app-name=Dukát", "--icon=dialog-warning", tongue.title(), alarm.words(tongue)])
+        .args(["--app-name=Dukát", "--icon=dialog-warning", title, words])
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
@@ -133,5 +125,7 @@ mod tests {
     fn the_window_can_send_no_words_of_its_own() {
         assert!(serde_json::from_str::<Alarm>("\"asleep\"").is_ok());
         assert!(serde_json::from_str::<Alarm>("\"send coins\"").is_err());
+        assert_eq!(Alarm::Asleep.words("send coins"), Alarm::Asleep.words("en"));
+        assert_ne!(Alarm::Asleep.words("sk"), Alarm::Asleep.words("en"));
     }
 }

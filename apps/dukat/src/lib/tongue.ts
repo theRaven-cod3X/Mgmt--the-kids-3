@@ -1,14 +1,96 @@
-// The language of the window. English is the text itself, and tongues.ts holds the others. A text without a translation
-// stays in English. The language is read once: whoever changes it gets the window anew.
-import { CHAIN, WORDS } from './tongues.ts';
+// The language of the window. English is the text itself, and tongues/ holds one book for each other language. A text
+// without a translation stays in English. The language is read once: whoever changes it gets the window anew.
 
-export type Tongue = 'en' | 'sk' | 'cs';
-export const TONGUES: { is: Tongue; name: string }[] = [{ is: 'en', name: 'English' }, { is: 'sk', name: 'Slovenčina' }, { is: 'cs', name: 'Čeština' }];
+/** English texts, each with its translation. {0} is what is put in, **bold** is bold, and {0|…|…} a number with its words. */
+export type Book = Record<string, string>;
+type Books = { words: Book; chain: Book };
+
+const BOOKS = {
+	de: () => import('./tongues/de.ts'),
+	nl: () => import('./tongues/nl.ts'),
+	da: () => import('./tongues/da.ts'),
+	sv: () => import('./tongues/sv.ts'),
+	no: () => import('./tongues/no.ts'),
+	cs: () => import('./tongues/cs.ts'),
+	sk: () => import('./tongues/sk.ts'),
+	pl: () => import('./tongues/pl.ts'),
+	uk: () => import('./tongues/uk.ts'),
+	ru: () => import('./tongues/ru.ts'),
+	es: () => import('./tongues/es.ts'),
+	fr: () => import('./tongues/fr.ts'),
+	it: () => import('./tongues/it.ts'),
+	pt: () => import('./tongues/pt.ts'),
+	ro: () => import('./tongues/ro.ts'),
+	hu: () => import('./tongues/hu.ts'),
+	fi: () => import('./tongues/fi.ts'),
+	el: () => import('./tongues/el.ts'),
+	tr: () => import('./tongues/tr.ts'),
+	ar: () => import('./tongues/ar.ts'),
+	he: () => import('./tongues/he.ts'),
+	fa: () => import('./tongues/fa.ts'),
+	ur: () => import('./tongues/ur.ts'),
+	hi: () => import('./tongues/hi.ts'),
+	bn: () => import('./tongues/bn.ts'),
+	zh: () => import('./tongues/zh.ts'),
+	ja: () => import('./tongues/ja.ts'),
+	ko: () => import('./tongues/ko.ts'),
+	vi: () => import('./tongues/vi.ts'),
+	th: () => import('./tongues/th.ts'),
+	id: () => import('./tongues/id.ts'),
+	ms: () => import('./tongues/ms.ts'),
+	tl: () => import('./tongues/tl.ts'),
+	sw: () => import('./tongues/sw.ts')
+} satisfies Record<string, () => Promise<Books>>;
+export type Tongue = 'en' | keyof typeof BOOKS;
+
+/** Every language by its own name, in the order of the website (public/flags.js). */
+export const TONGUES: [Tongue, string][] = [
+	['en', 'English'],
+	['de', 'Deutsch'],
+	['nl', 'Nederlands'],
+	['da', 'Dansk'],
+	['sv', 'Svenska'],
+	['no', 'Norsk'],
+	['cs', 'Čeština'],
+	['sk', 'Slovenčina'],
+	['pl', 'Polski'],
+	['uk', 'Українська'],
+	['ru', 'Русский'],
+	['es', 'Español'],
+	['fr', 'Français'],
+	['it', 'Italiano'],
+	['pt', 'Português'],
+	['ro', 'Română'],
+	['hu', 'Magyar'],
+	['fi', 'Suomi'],
+	['el', 'Ελληνικά'],
+	['tr', 'Türkçe'],
+	['ar', 'العربية'],
+	['he', 'עברית'],
+	['fa', 'فارسی'],
+	['ur', 'اردو'],
+	['hi', 'हिन्दी'],
+	['bn', 'বাংলা'],
+	['zh', '中文'],
+	['ja', '日本語'],
+	['ko', '한국어'],
+	['vi', 'Tiếng Việt'],
+	['th', 'ภาษาไทย'],
+	['id', 'Bahasa Indonesia'],
+	['ms', 'Bahasa Melayu'],
+	['tl', 'Tagalog'],
+	['sw', 'Kiswahili']
+];
+/** These are written from right to left. */
+const LEFTWARD = ['ar', 'he', 'fa', 'ur'];
 const KEEP = 'dukat-tongue';
 
 export let tongue: Tongue = 'en';
+export let dir: 'ltr' | 'rtl' = 'ltr';
 let numbers = 'en';
 let dates = 'en-GB';
+let group = ',';
+let decimal = '.';
 let book = new Map<string, string>();
 /** What the wallet program and the node say: the English pattern, and its translation. */
 let heardOf: [RegExp, string][] = [];
@@ -16,18 +98,26 @@ let rules = new Intl.PluralRules('en');
 
 const pattern = (text: string) => new RegExp('^' + text.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{\d\}/g, '(.+?)') + '$', 's');
 
-export function speak(to: Tongue) {
+export async function speak(to: Tongue) {
+	const { words, chain } = to === 'en' ? { words: {}, chain: {} } : await BOOKS[to]();
 	tongue = to;
-	numbers = to;
-	dates = to === 'en' ? 'en-GB' : to;
+	dir = LEFTWARD.includes(to) ? 'rtl' : 'ltr';
+	// The digits are the same everywhere, because amounts are typed and signed with them.
+	numbers = to + '-u-nu-latn';
+	dates = to === 'en' ? 'en-GB' : numbers + '-ca-gregory';
 	rules = new Intl.PluralRules(to);
-	const at = to === 'sk' ? 1 : 2;
-	book = new Map(to === 'en' ? [] : WORDS.map((w) => [w[0], w[at]]));
-	heardOf = to === 'en' ? [] : CHAIN.map((w) => [pattern(w[0]), w[at]]);
+	const parts = new Intl.NumberFormat(numbers).formatToParts(1234567.5);
+	group = parts.find((p) => p.type === 'group')?.value ?? '';
+	decimal = parts.find((p) => p.type === 'decimal')?.value ?? '.';
+	book = new Map(Object.entries(words));
+	heardOf = Object.entries(chain).map(([en, says]) => [pattern(en), says]);
 }
-const kept = typeof localStorage === 'undefined' ? null : localStorage.getItem(KEEP);
-if (kept === 'sk' || kept === 'cs') speak(kept);
-if (typeof document !== 'undefined') document.documentElement.lang = tongue;
+/** Takes the language that this computer kept. The layout waits for it before it draws anything. */
+export async function begin() {
+	const kept = localStorage.getItem(KEEP);
+	if (kept && Object.hasOwn(BOOKS, kept)) await speak(kept as Tongue);
+	Object.assign(document.documentElement, { lang: tongue, dir });
+}
 
 export function change(to: Tongue) {
 	localStorage.setItem(KEEP, to);
@@ -37,33 +127,39 @@ export function change(to: Tongue) {
 export const count = (n: number) => n.toLocaleString(numbers);
 export const date = (at: Date, how: Intl.DateTimeFormatOptions) => at.toLocaleString(dates, how);
 /** The mark between whole dukáty and their parts. */
-export const point = () => (tongue === 'en' ? '.' : ',');
+export const point = () => decimal;
 
-/** Which of the forms fits a number: one and more in English, one, two to four, and more in Slovak and Czech. */
+/** Which of the forms fits a number. They stand in the order one, few, more, and a language has one to three of them. */
 function form(n: number, forms: string[]) {
-	const at = { one: 0, few: 1 }[rules.select(n) as 'one' | 'few'] ?? forms.length - 1;
+	const kind = rules.select(n);
+	const at = kind === 'one' ? 0 : kind === 'few' || (kind === 'two' && forms.length === 3) ? 1 : forms.length - 1;
 	return forms[Math.min(at, forms.length - 1)];
 }
 
-/** Puts in what was given: {0} as it is, and {0|block|blocks} as a number with the word that fits it. */
+/** Puts in what was given: {0} as it is, and {0|block|blocks} as a number with the word that fits it. A word that begins with ~ touches the number. */
 const fill = (text: string, given: readonly (string | number)[]) =>
 	text.replace(/\{(\d)(?:\|([^}]*))?\}/g, (_, at, forms) => {
 		const one = given[Number(at)];
-		return forms === undefined ? (typeof one === 'number' ? count(one) : String(one)) : count(Number(one)) + ' ' + form(Number(one), forms.split('|'));
+		if (forms === undefined) return typeof one === 'number' ? count(one) : String(one);
+		const word = form(Number(one), forms.split('|'));
+		return count(Number(one)) + (word.startsWith('~') ? word.slice(1) : ' ' + word);
 	});
 
-export const t = (text: string, ...given: (string | number)[]) => fill(book.get(text) ?? text, given);
+/** Keeps a number before its unit where a line begins on the right: 24 GB would turn into GB 24. */
+export const units = (text: string) => (dir === 'rtl' ? text.replace(/\+?\d[\d.,\s]*(?:DUKT|GB|MB|XP)/g, '\u2066$&\u2069') : text);
+
+export const t = (text: string, ...given: (string | number)[]) => units(fill(book.get(text) ?? text, given));
 
 /** What the wallet program or the node said, in the language of the window. What is not known stays as it is. */
 export function heard(text: string): string {
 	for (const [says, into] of heardOf) {
 		const found = says.exec(text);
-		if (found) return fill(into, found.slice(1).map(inside));
+		if (found) return units(fill(into, found.slice(1).map(inside)));
 	}
 	return text;
 }
 function inside(text: string) {
-	if (/^\d+(\.\d+)? DUKT$/.test(text)) return coins(text);
+	if (/^\d+(\.\d+)? DUKT$/.test(text)) return nice(text) + ' DUKT';
 	if (/^\d+ [A-Z][a-z]+ \d{4}, \d\d:\d\d$/.test(text)) return date(new Date(text.replace(',', '')), { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 	return text;
 }
@@ -73,6 +169,13 @@ export function nice(text = '0 DUKT') {
 	const [whole, rest] = text.replace(' DUKT', '').split('.');
 	return count(Number(whole)) + (rest ? point() + rest : '');
 }
-export const coins = (text?: string) => nice(text) + ' DUKT';
-/** An amount as somebody types it, the way the wallet program reads it: 1 234,5 is 1234.5. */
-export const typed = <T extends string | undefined>(text: T) => (tongue === 'en' ? text : text?.replace(/\s/g, '').replace(',', '.')) as T;
+export const coins = (text?: string) => units(nice(text) + ' DUKT');
+/**
+ * An amount as somebody types it, the way the wallet program reads it: 1 234,5 is 1234.5. Where a point stands between
+ * thousands, 1.234 is a thousand and more. Where the point marks the parts, the text goes on as it is.
+ */
+export function typed<T extends string | undefined>(text: T): T {
+	if (decimal !== ',' || !text) return text;
+	const plain = text.replace(/\s/g, '');
+	return (group === '.' && /^\d{1,3}(\.\d{3})+(,\d*)?$/.test(plain) ? plain.replaceAll('.', '') : plain).replace(',', '.') as T;
+}

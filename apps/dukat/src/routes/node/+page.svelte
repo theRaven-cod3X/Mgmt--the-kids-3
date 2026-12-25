@@ -4,7 +4,7 @@
 	import { addresses, nodeLogs, whyNot } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import { play } from '#lib/play.svelte.ts';
-	import { heard, t } from '#lib/tongue.ts';
+	import { heard, t, units } from '#lib/tongue.ts';
 	import { count, day, moment, nice, nothing, until } from '#lib/words.ts';
 	import Cockpit from '#lib/ui/Cockpit.svelte';
 	import Copy from '#lib/ui/Copy.svelte';
@@ -216,7 +216,7 @@
 			{/if}
 			{#if node.shared}<div><dt>{t('Others')}</dt><dd>{node.openAt ? t('Reach it at {0}', node.openAt) : t('Cannot reach it')}, {t('{0|computer is|computers are} connected', node.connected ?? 0)}</dd></div>{/if}
 			{#if node.running}<div><dt>{t('Memory')}</dt><dd>{t('{0} MB of {1}', node.memoryMb ?? 0, 2048)}</dd></div>{/if}
-			<div><dt>{t('Free disk')}</dt><dd>{node.freeGb} GB{(node.freeGb ?? 99) < 20 ? '. ' + t('That is little: stop the node until there is more') : ''}</dd></div>
+			<div><dt>{t('Free disk')}</dt><dd>{units(node.freeGb + ' GB')}{(node.freeGb ?? 99) < 20 ? '. ' + t('That is little: stop the node until there is more') : ''}</dd></div>
 		</dl>{/if}
 	</div>
 	{#if view === 'cockpit'}<div class="cockpit"><Cockpit /></div>{/if}
@@ -230,7 +230,7 @@
 		<p class="quiet">{t('A backup holds the whole chain and the key that signs blocks. Keep it private, and never run it on a second computer.')}</p>
 		<ul class="list" style="margin-top:12px">
 			{#each backups as b (b.file)}
-				<li class="row"><div><p><b>{moment(b.made)}</b> <span class="quiet">· {b.mb} MB</span></p><p class="quiet small">{b.file}</p></div>
+				<li class="row"><div><p><b>{moment(b.made)}</b> <span class="quiet">· {units(b.mb + ' MB')}</span></p><p class="quiet small">{b.file}</p></div>
 					<button class="raised" disabled={busy || node.running || node.shared} title={node.shared ? t('Other computers know the later blocks, so an old key would sign twice') : node.running ? t('Stop the node first') : undefined} onclick={() => (restoring = b.file)}>{t('Put back')}</button></li>
 			{:else}<li class="quiet">{t('There is none yet.')}</li>{/each}
 		</ul>

@@ -9,7 +9,7 @@
 	import Pixels from '#lib/ui/Pixels.svelte';
 	import { work } from '#lib/ui/Work.svelte';
 	import Views from '#lib/ui/Views.svelte';
-	import { change, t, tongue, TONGUES } from '#lib/tongue.ts';
+	import { change, t, tongue, TONGUES, type Tongue, units } from '#lib/tongue.ts';
 
 	const now = seasonOf(new Date());
 	const f = $derived(play.facts);
@@ -29,7 +29,7 @@
 		<h2>{t(level.name)}</h2>
 		<p class="quiet">{t(level.says)}</p>
 		<div class="bar" style="margin-top:14px" role="progressbar" aria-label={t('To the next level')} aria-valuenow={Math.round(share)} aria-valuemin="0" aria-valuemax="100"><i style:--w="{share}%"></i></div>
-		<p class="between"><b>{count(play.xp)} XP</b><span class="quiet">{play.next ? t('{0} more to {1}', play.next.from - play.xp, t(play.next.name)) : t('This is the last level')}</span></p>
+		<p class="between"><b>{units(count(play.xp) + ' XP')}</b><span class="quiet">{play.next ? t('{0} more to {1}', play.next.from - play.xp, t(play.next.name)) : t('This is the last level')}</span></p>
 		<p class="quiet small">{t('{0} of {1} quests · {2} of {3} puzzle stars, {4} XP each', done, QUESTS.length, play.stars, f.allStars, STAR_XP)}</p>
 	</div>
 </div>
@@ -43,7 +43,7 @@
 		{#each LEVELS as l, i (l.name)}
 			<li class={{ met: i <= play.level, now: i === play.level }}>
 				<div class="tank"><Creature level={l} size={64} still={i > play.level} /></div>
-				<b>{i <= play.level ? t(l.name) : '?'}</b><span class="quiet small">{l.from} XP</span>
+				<b>{i <= play.level ? t(l.name) : '?'}</b><span class="quiet small">{units(l.from + ' XP')}</span>
 			</li>
 		{/each}
 	</ol>
@@ -63,7 +63,7 @@
 					<div><h3>{t(q.name)}</h3><p class="quiet">{t(q.how)}</p>{#if !is && !offered(q, f)}<p class="quiet small">{t('Your chain began before worlds could do this.')}</p>{/if}
 						{#if !is && all > 1 && !isDone(q, f)}<div class="bar thin"><i style:--w="{(100 * Math.min(now, all)) / all}%"></i></div><p class="quiet small">{t('{0} of {1}', Math.min(now, all), all)}</p>{/if}
 					</div>
-					{#if is}<span class="xp">{t('Done')}<span class="hush">, </span><small>{q.xp} XP</small></span>{:else if offered(q, f)}<a class="xp" href={q.at} aria-label={t('Go to {0}', t(q.name))}>{t('Go')}<small>{q.xp} XP</small></a>{:else}<span class="xp"><small>{q.xp} XP</small></span>{/if}
+					{#if is}<span class="xp">{t('Done')}<span class="hush">, </span><small>{units(q.xp + ' XP')}</small></span>{:else if offered(q, f)}<a class="xp" href={q.at} aria-label={t('Go to {0}', t(q.name))}>{t('Go')}<small>{units(q.xp + ' XP')}</small></a>{:else}<span class="xp"><small>{units(q.xp + ' XP')}</small></span>{/if}
 				</li>
 			{/each}
 		</ul>
@@ -72,9 +72,11 @@
 
 <section id="settings">
 	<h2>{t('Settings')}</h2>
-	<div class="tongues"><b>{tongue === 'en' ? 'Language' : 'Language · Jazyk'}</b>
-		<Views label="Language" all={TONGUES} now={tongue} pick={(to) => work.now || change(to)} />
-	</div>
+	<label class="tongues"><b>{tongue === 'en' ? 'Language' : `Language · ${t('Language')}`}</b>
+		<select value={tongue} disabled={!!work.now} onchange={(e) => change(e.currentTarget.value as Tongue)}>
+			{#each TONGUES as [is, name] (is)}<option value={is} lang={is}>{name}</option>{/each}
+		</select>
+	</label>
 	{#if tongue !== 'en'}<p class="quiet small">{t('Wallet, Staking, My validator and this page are translated. The other rooms are still in English.')}</p>{/if}
 	<div class="mood">
 	<label class="tick"><input type="checkbox" checked={play.kept.alarms} onchange={(e) => play.set('alarms', e.currentTarget.checked)} /><span>{t('A message on the desktop when your validator stops or the blocks do, while this app is open behind other windows')}</span></label>
