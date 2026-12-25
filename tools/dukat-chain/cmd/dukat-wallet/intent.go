@@ -273,7 +273,7 @@ func (c *chain) message(ctx context.Context, from sdk.AccAddress, in intent) (sd
 		return c.call(ctx, from, timelockCode, object{"execute": object{"id": in.ID}})
 	}
 	switch in.Do {
-	case "open_case", "draw", "answer", "close_case":
+	case "open_case", "draw", "answer", "close_case", "claim_pay":
 		return c.juryMessage(ctx, from, in)
 	}
 	if msg, err := c.daoMessage(ctx, from, in); msg != nil || err != nil {
@@ -627,6 +627,7 @@ func inWords(raw json.RawMessage) string {
 				Seats uint32
 				Days  uint64
 				Share math.LegacyDec
+				Pay   *math.Int
 			}
 		} `json:"set_jury_rules"`
 	}
@@ -657,8 +658,14 @@ func inWords(raw json.RawMessage) string {
 			return "Let juries judge these kinds of facts: " + strings.Join(a.SetFactKinds.Kinds, ", ")
 		case a.SetJuryRules != nil && !a.SetJuryRules.Rules.Share.IsNil():
 			r := a.SetJuryRules.Rules
-			return fmt.Sprintf("Give juries %d seats and %d days, with %s%% needed to agree", r.Seats, r.Days,
+			words := fmt.Sprintf("Give juries %d seats and %d days, with %s%% needed to agree", r.Seats, r.Days,
 				strings.TrimSuffix(strings.TrimRight(r.Share.MulInt64(100).String(), "0"), "."))
+			if r.Pay != nil && r.Pay.IsPositive() {
+				words += ", and pay each juror who answers " + inDukaty(*r.Pay) + " for a case"
+			} else if r.Pay != nil {
+				words += ", and no pay"
+			}
+			return words
 		}
 	}
 	if words := daoActionInWords(raw); words != "" {

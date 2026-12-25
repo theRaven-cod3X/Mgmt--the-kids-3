@@ -4,10 +4,10 @@
 
 use bls12_381::hash_to_curve::{ExpandMsgXmd, HashToCurve};
 use bls12_381::{G1Affine, G1Projective, G2Affine, G2Projective, Scalar};
-use cosmwasm_std::{to_json_binary, Addr, Decimal, Timestamp};
+use cosmwasm_std::{coin, to_json_binary, Addr, Decimal, Timestamp, Uint128};
 use cw_multi_test::{App, AppResponse, ContractWrapper, Executor};
 use dao_common::msg::assembly::{self, Choice, ProposalResponse, Status};
-use dao_common::msg::jury::{self, Beacon, CaseResponse, Fact, Matter, Stage};
+use dao_common::msg::jury::{self, Beacon, CaseResponse, Fact, Matter, PayResponse, Stage};
 use dao_common::msg::{members, timelock};
 use dao_common::{Action, JuryRules, Kind, Verdict, FOUNDING_START};
 use sha2_old::{Digest, Sha256};
@@ -260,7 +260,7 @@ fn facts_are_asked_once_and_an_appeal_goes_on_top() {
     d.decide(Action::SetFactKinds { kinds: vec!["Myth".into(), "Colour".into()] }).unwrap();
     d.open("m01", colour()).unwrap();
     // new rules are for new juries
-    d.decide(Action::SetJuryRules { rules: JuryRules { seats: 9, days: 3, share: Decimal::percent(55) } }).unwrap();
+    d.decide(Action::SetJuryRules { rules: JuryRules { seats: 9, days: 3, share: Decimal::percent(55), ..JuryRules::charter() } }).unwrap();
     let id = d.open("m02", myth(&w, "Orpheus")).unwrap();
     assert_eq!(d.draw(id).len(), 9);
     assert_eq!(d.case(id).needed, 5);
@@ -432,4 +432,84 @@ fn a_small_dao_has_small_juries_but_never_fewer_than_nine() {
     assert_eq!(d.case(id).needed, 6);
     let mut d = Dao::with(9);
     assert!(why(d.open("m05", myth(&world(1), "Icarus"))).contains("Too few"));
+}
+
+/// One dukát, in the unit the chain counts in.
+const ONE: u128 = 1_000_000;
+
+#[test]
+fn jurors_who_answered_are_paid_from_a_purse_the_assembly_fills() {
+    let mut d = Dao::new();
+    d.app.init_modules(|router, _, storage| router.bank.init_balance(storage, &a(TIMELOCK), vec![coin(1_000 * ONE, "udukat")]).unwrap());
+    let w = world(1);
+    let holds = |d: &Dao, who: &str| d.app.wrap().query_balance(who, "udukat").unwrap().amount.u128();
+    let pay = |d: &Dao, who: &str| -> PayResponse { d.app.wrap().query_wasm_smart(JURY, &jury::QueryMsg::Pay { addr: who.into() }).unwrap() };
+    let claim = |d: &mut Dao, who: &str| d.jury(who, jury::ExecuteMsg::ClaimPay {});
+    let rules = |dukaty: u128| Action::SetJuryRules { rules: JuryRules { pay: Uint128::new(dukaty), ..JuryRules::charter() } };
+
+    // Until a vote names an amount, a verdict owes nobody anything.
+    let id = d.open("m01", myth(&w, "Icarus")).unwrap();
+    let jurors = d.draw(id);
+    d.answer(id, &jurors[..15], Verdict::True);
+    d.jury("anyone", jury::ExecuteMsg::Close { case: id }).unwrap();
+    assert_eq!((d.case(id).pay.u128(), pay(&d, &jurors[0]).owed_to_all.u128()), (0, 0));
+    assert!(why(claim(&mut d, &jurors[0])).contains("No pay"));
+
+    // No vote can name more than 10 dukáty, and only the timelock sets it.
+    let check = |d: &Dao, action: Action| -> Option<String> {
+        d.app.wrap().query_wasm_smart(TIMELOCK, &timelock::QueryMsg::CheckActions { kind: Kind::Ordinary, actions: vec![action] }).unwrap()
+    };
+    assert!(check(&d, rules(10 * ONE + 1)).unwrap().contains("at most 10"));
+    assert_eq!(check(&d, rules(10 * ONE)), None);
+    let two = JuryRules { pay: Uint128::new(2 * ONE), ..JuryRules::charter() };
+    assert!(d.jury("m00", jury::ExecuteMsg::SetRules { rules: two }).is_err());
+    d.decide(rules(2 * ONE)).unwrap();
+
+    // 15 say true, 3 say false and 7 say nothing: 18 are owed, whatever they answered.
+    let id = d.open("m01", myth(&w, "Orpheus")).unwrap();
+    let jurors = d.draw(id);
+    d.answer(id, &jurors[..3], Verdict::False);
+    d.answer(id, &jurors[3..18], Verdict::True);
+    assert_eq!(pay(&d, &jurors[0]).owed.u128(), 0, "nothing is owed before the verdict");
+    d.jury("anyone", jury::ExecuteMsg::Close { case: id }).unwrap();
+    assert_eq!(d.case(id).pay.u128(), 2 * ONE);
+    let p = pay(&d, &jurors[0]);
+    assert_eq!((p.owed.u128(), p.owed_to_all.u128(), p.purse.u128()), (2 * ONE, 36 * ONE, 0));
+    assert_eq!(pay(&d, &jurors[17]).owed.u128(), 2 * ONE);
+    assert_eq!(pay(&d, &jurors[18]).owed.u128(), 0, "a juror who said nothing is owed nothing");
+    assert_eq!(pay(&d, "m01").owed.u128(), 0, "nor is the member who brought the case");
+    assert!(why(claim(&mut d, &jurors[0])).contains("purse is empty"));
+
+    // The purse is filled by a spend like any other: a vote, and seven days of waiting.
+    let spend = d.propose(Kind::Ordinary, vec![Action::Spend { to: JURY.into(), amount: coin(5 * ONE, "udukat") }]);
+    d.adopt(spend);
+    d.wait(3 * DAY);
+    assert!(why(d.carry_out()).contains("Not before"));
+    d.wait(4 * DAY);
+    d.carry_out().unwrap();
+    assert_eq!((holds(&d, TIMELOCK), holds(&d, JURY)), (995 * ONE, 5 * ONE));
+
+    let before: Vec<u128> = jurors.iter().map(|j| holds(&d, j)).collect();
+    let got = |d: &Dao, n: usize| holds(d, &jurors[n]) - before[n];
+    claim(&mut d, &jurors[0]).unwrap();
+    claim(&mut d, &jurors[1]).unwrap();
+    claim(&mut d, &jurors[2]).unwrap(); // the purse holds one dukát more, and the other stays owed
+    assert_eq!([got(&d, 0), got(&d, 1), got(&d, 2)], [2 * ONE, 2 * ONE, ONE]);
+    assert!(why(claim(&mut d, &jurors[0])).contains("No pay"), "nobody is paid twice");
+    assert!(why(claim(&mut d, &jurors[2])).contains("purse is empty"));
+    assert!(why(claim(&mut d, &jurors[20])).contains("No pay"));
+    let p = pay(&d, &jurors[2]);
+    assert_eq!((p.owed.u128(), p.owed_to_all.u128(), p.purse.u128()), (ONE, 31 * ONE, 0));
+
+    // A new amount is for new juries, and a case without a verdict owes nobody.
+    d.decide(rules(0)).unwrap();
+    let id = d.open("m01", myth(&w, "Daedalus")).unwrap();
+    let jurors = d.draw(id);
+    d.answer(id, &jurors[..15], Verdict::True);
+    d.jury("anyone", jury::ExecuteMsg::Close { case: id }).unwrap();
+    d.decide(rules(2 * ONE)).unwrap();
+    let id = d.open("m01", myth(&w, "Ariadne")).unwrap();
+    d.wait(8 * DAY);
+    d.jury("anyone", jury::ExecuteMsg::Close { case: id }).unwrap();
+    assert_eq!((d.case(id).stage, pay(&d, "m02").owed_to_all.u128()), (Stage::Lapsed, 31 * ONE));
 }

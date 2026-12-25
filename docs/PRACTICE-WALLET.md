@@ -115,6 +115,16 @@ Up to 25 members, drawn by lot, answer one question. [The program's guide](../to
 - An answer is final, and everyone can see it. Never write about a person's private life in a case.
 - A chain that began before there were juries has none. It needs a new chain.
 
+**Pay for jury duty.** It is nothing until the members vote an amount. `dukat-wallet jury list` and the page say what a juror is paid and what the juries' purse holds.
+
+| Step | In the terminal |
+| --- | --- |
+| Name the pay, up to 10 dukáty for a case | `dukat-wallet propose founder --title "Pay jurors 2 dukáty" --jury-pay 2` |
+| Fill the purse from the treasury | `dukat-wallet propose founder --title "Fill the juries' purse" --fill-juries 200` |
+| Take what waits for you | `dukat-wallet jury claim second` |
+
+Both proposals go through the vote like any other. A juror who answered is owed the pay when the case closes with a verdict, and the page then shows **Take my pay**. A chain that began before there was pay does not have it.
+
 ## Elect the Senate
 
 A quick chain elects its first Senate two hours after it began. [The program's guide](../tools/dukat-chain/README.md#the-senate) has the rules.

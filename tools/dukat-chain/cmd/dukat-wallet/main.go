@@ -427,7 +427,7 @@ func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func
 	kinds := map[string]*string{"pay": new(string), "add-member": new(string), "remove-member": new(string)}
 	stake, appeal := new(string), new(uint64)
 	var recall, honour, grants, exactly string
-	var recallValidator string
+	var recallValidator, juryPay, fillJuries string
 	var pause int
 	var censure bool
 	c := add("propose WALLET", "Put a proposal before the Assembly", cobra.ExactArgs(1), func(ctx context.Context, a []string) error {
@@ -458,7 +458,24 @@ func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func
 			}
 			draft.Action, draft.Fact = "set_verdict", x.Matter.Fact
 		}
+		if juryPay != "" || fillJuries != "" {
+			j, err := p.juries(ctx)
+			if err != nil {
+				return err
+			}
+			if juryPay != "" {
+				draft.Action = "exactly"
+				if draft.Text, err = j.payRules(juryPay); err != nil {
+					return err
+				}
+			} else if j.address == "" {
+				return errors.New("this practice chain's juries know no pay. It came with a newer dukatd, and needs a new chain")
+			} else {
+				draft.Action, draft.Who, draft.Amount = "pay", j.address, fillJuries
+			}
+		}
 		switch {
+		case juryPay != "":
 		case recall != "":
 			draft.Action, draft.Who = "recall_senator", recall
 		case recallValidator != "":
@@ -533,8 +550,10 @@ func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func
 	f.StringVar(&draft.Text, "for", "", "which translation, such as \"The game in Polish\"")
 	f.IntVar(&pause, "pause", -1, "pause the game's writes for so many days, up to 30. 0 ends a pause")
 	f.StringVar(&exactly, "exactly", "", "any other decision: a file with the actions as the contracts read them")
+	f.StringVar(&juryPay, "jury-pay", "", "pay each juror who answers this many dukáty for a case, at most 10. 0 ends the pay")
+	f.StringVar(&fillJuries, "fill-juries", "", "move this many of the treasury's dukáty to the juries' purse, which pays the jurors")
 	_ = c.MarkFlagRequired("title")
-	c.MarkFlagsMutuallyExclusive("pay", "add-member", "remove-member", "stake-treasury", "appeal", "recall-senator", "censure", "recall-validator", "grants", "give-honour", "pause", "exactly")
+	c.MarkFlagsMutuallyExclusive("pay", "add-member", "remove-member", "stake-treasury", "appeal", "recall-senator", "censure", "recall-validator", "grants", "give-honour", "pause", "exactly", "jury-pay", "fill-juries")
 	c.MarkFlagsRequiredTogether("give-honour", "for")
 	c.MarkFlagsRequiredTogether("pay", "amount")
 	c.MarkFlagsRequiredTogether("appeal", "verdict")
@@ -638,6 +657,9 @@ func (p *program) addJury(root *cobra.Command) {
 	numbered("close WALLET CASE", "Close a case whose outcome is certain or whose time is over", 2, func(x *caseView, _ []string) (intent, string) {
 		return intent{Do: "close_case"}, fmt.Sprintf("Close case %d", x.ID)
 	})
+	add("claim WALLET", "Take the pay that waits for you as a juror", cobra.ExactArgs(1), func(ctx context.Context, a []string) error {
+		return p.do(ctx, a[0], intent{Do: "claim_pay"}, "Take your pay for jury duty, as far as the juries' purse holds it. The rest stays owed")
+	})
 }
 
 func (p *program) juries(ctx context.Context) (*juriesView, error) {
@@ -669,6 +691,7 @@ func (p *program) cases(ctx context.Context) error {
 		return err
 	}
 	fmt.Printf("A jury has up to %d members and %d of the Charter's days. Kinds of facts: %s.\n", j.Seats, j.Days, printable(strings.Join(j.Kinds, ", ")))
+	fmt.Println(j.payWords())
 	if len(j.Cases) == 0 {
 		fmt.Println("There is no case yet.")
 	}

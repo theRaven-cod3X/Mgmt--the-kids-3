@@ -228,13 +228,20 @@ pub struct JuryRules {
     pub days: u64,
     /// The share of the whole jury that must agree (verdictShare). Whoever says nothing agrees with nobody.
     pub share: Decimal,
+    /// What a juror who answered is paid for a case, in udukat (the Charter, Part IX: "pay for jury duty"). The
+    /// Charter names no amount, so it is nothing until the Assembly votes one. Rules from before there was pay have none.
+    #[serde(default)]
+    pub pay: Uint128,
 }
+/// The most a vote can pay a juror for one case: 10 dukáty, as much as the dearest NFT fee the Charter allows.
+pub const MAX_JURY_PAY: u128 = 10_000_000;
 impl JuryRules {
     pub fn charter() -> Self {
-        JuryRules { seats: 25, days: 7, share: Decimal::percent(60) }
+        JuryRules { seats: 25, days: 7, share: Decimal::percent(60), pay: Uint128::zero() }
     }
     pub fn problem(&self) -> Option<String> {
-        let checks: [(bool, &str); 3] = [
+        let checks: [(bool, &str); 4] = [
+            (self.pay.u128() <= MAX_JURY_PAY, "a juror is paid at most 10 dukáty for a case"),
             ((MIN_JURY..=501).contains(&self.seats), "a jury has 9 to 501 seats"),
             ((3..=21).contains(&self.days), "a jury has 3 to 21 days"),
             (self.share >= Decimal::percent(55) && self.share <= Decimal::percent(90), "a verdict needs between 55% and 90% of the jury"),
@@ -519,7 +526,11 @@ mod tests {
         assert_eq!(r.problem(), None);
         assert_eq!([25, 9, 10, 1].map(|n| jury_threshold(n, r.share)), [15, 6, 6, 1]);
         assert!(JuryRules { seats: 8, ..r.clone() }.problem().is_some());
-        assert!(JuryRules { share: Decimal::percent(50), ..r }.problem().is_some());
+        assert!(JuryRules { share: Decimal::percent(50), ..r.clone() }.problem().is_some());
+        assert!(JuryRules { pay: Uint128::new(MAX_JURY_PAY), ..r.clone() }.problem().is_none());
+        assert!(JuryRules { pay: Uint128::new(MAX_JURY_PAY + 1), ..r }.problem().is_some());
+        let old: JuryRules = cosmwasm_std::from_json(br#"{"seats":25,"days":7,"share":"0.6"}"#).unwrap();
+        assert_eq!(old, JuryRules::charter(), "rules written before there was pay still read, with none");
         let kinds = |names: &[&str]| kinds_problem(&names.iter().map(|k| k.to_string()).collect::<Vec<_>>());
         assert_eq!(kinds(&FIRST_KINDS), None);
         assert!(kinds(&[]).is_some() && kinds(&["Myth", "myth"]).is_some() && kinds(&[" Myth"]).is_some());

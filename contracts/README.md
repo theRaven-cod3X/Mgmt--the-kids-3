@@ -29,7 +29,7 @@ server keeps no dependencies and no build step, and never holds a key for any of
 | [`dao-members`](dao-members/) | The member list (cw4 queries): weight 1 each, a registrar that can only add, the right to leave, 30 days before a vote counts | The timelock, by vote |
 | [`dao-assembly`](dao-assembly/) | Proposals, initiatives, deliberation, ballots, the Charter's two votes | Its rules: the timelock, inside the bounds no vote moves |
 | [`dao-timelock`](dao-timelock/) | The treasury and every admin key; carries out adopted proposals after the wait, inside the bounds | Itself, by vote |
-| [`dao-jury`](dao-jury/) | Juries drawn by lot from public randomness: facts about worlds, review of proposals, memberships held twice | Its rules and the kinds of facts: the timelock, inside the bounds. Nobody chooses a juror |
+| [`dao-jury`](dao-jury/) | Juries drawn by lot from public randomness: facts about worlds, review of proposals, memberships held twice. Jurors who answered are paid from its purse | Its rules, the jurors' pay (at most 10 dukáty for a case) and the kinds of facts: the timelock, inside the bounds. Nobody chooses a juror. The coins in it are only what a vote sent there |
 | [`dao-senate`](dao-senate/) | The Senate's 27 seats: elections with sealed ballots, by-elections, opinions, petitions, papers, the pause of the game's writes | Its rules: the timelock, inside the bounds. It decides nothing itself |
 | [`dao-civic`](dao-civic/) | Honours nobody can pass on, the second halves of field grants, the Games of Life | Its rules: the timelock, inside the bounds. The coins in it are only grants that a vote gave |
 | [`dao-common`](dao-common/) | The Charter's numbers and bounds, the timelock's actions, every message (a library, not a contract) | |

@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"cosmossdk.io/math"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 )
 
@@ -194,6 +195,8 @@ func (c *chain) juryMessage(ctx context.Context, from sdk.AccAddress, in intent)
 		msg = object{"answer": say}
 	case "close_case":
 		msg = object{"close": object{"case": in.ID}}
+	case "claim_pay":
+		msg = object{"claim_pay": object{}}
 	default:
 		return nil, fmt.Errorf("%q is not something this program does", in.Do)
 	}
@@ -309,6 +312,32 @@ type juriesView struct {
 	Days  uint64     `json:"days"`
 	Kinds []string   `json:"kinds"`
 	Cases []caseView `json:"cases"` // the newest first
+	// Pay for jury duty, in dukáty. On a chain begun before there was pay, all of it is empty.
+	Pay   string `json:"pay,omitempty"`   // what a juror who answers gets for a new case. Nothing until a vote names it
+	Owed  string `json:"owed,omitempty"`  // what waits for this wallet
+	Purse string `json:"purse,omitempty"` // what the juries' contract holds to pay with
+	Short bool   `json:"short,omitempty"` // the purse holds less than the jurors are owed together
+
+	share   string // the rules a vote on the pay keeps as they are
+	address string // the contract's, for a vote that fills its purse
+}
+
+// payRules writes the juries' rules with a new pay, the way the timelock reads them.
+func (j *juriesView) payRules(dukaty string) (string, error) {
+	pay := math.ZeroInt()
+	if strings.TrimSpace(dukaty) != "0" {
+		n, err := amount(dukaty)
+		if err != nil {
+			return "", err
+		}
+		pay = n.Amount
+	}
+	if j.share == "" {
+		return "", errors.New("this practice chain's juries know no pay. It came with a newer dukatd, and needs a new chain")
+	}
+	rules := object{"seats": j.Seats, "days": j.Days, "share": j.share, "pay": pay.String()}
+	text, err := json.Marshal([]object{{"set_jury_rules": object{"rules": rules}}})
+	return string(text), err
 }
 
 // lookAtJuries leaves the view without juries on a chain begun before there were any.
@@ -318,8 +347,10 @@ func (c *chain) lookAtJuries(ctx context.Context, v *view) error {
 	}
 	var config struct {
 		Rules struct {
-			Seats uint32 `json:"seats"`
-			Days  uint64 `json:"days"`
+			Seats uint32    `json:"seats"`
+			Days  uint64    `json:"days"`
+			Share string    `json:"share"`
+			Pay   *math.Int `json:"pay"`
 		} `json:"rules"`
 		Kinds []string `json:"kinds"`
 	}
@@ -327,6 +358,30 @@ func (c *chain) lookAtJuries(ctx context.Context, v *view) error {
 		return err
 	}
 	j := &juriesView{Seats: config.Rules.Seats, Days: config.Rules.Days, Kinds: config.Kinds, Cases: []caseView{}}
+	if config.Rules.Pay != nil { // older juries have no pay, and no question about it
+		j.share, j.Pay = config.Rules.Share, inDukaty(*config.Rules.Pay)
+		at, err := c.contract(ctx, juryCode)
+		if err != nil {
+			return err
+		}
+		j.address = at
+		who := v.Address
+		if who == "" {
+			who = j.address // any address: without a wallet only the purse is shown
+		}
+		var pay struct {
+			Owed      math.Int `json:"owed"`
+			OwedToAll math.Int `json:"owed_to_all"`
+			Purse     math.Int `json:"purse"`
+		}
+		if err := c.ask(ctx, juryCode, object{"pay": object{"addr": who}}, &pay); err != nil {
+			return err
+		}
+		j.Purse, j.Short = inDukaty(pay.Purse), pay.Purse.LT(pay.OwedToAll)
+		if v.Address != "" && pay.Owed.IsPositive() {
+			j.Owed = inDukaty(pay.Owed)
+		}
+	}
 	if err := c.ask(ctx, juryCode, object{"cases": object{"limit": casesShown}}, &j.Cases); err != nil {
 		return err
 	}
@@ -379,4 +434,17 @@ func (x *caseView) sitting(now time.Time) string {
 		}
 	}
 	return "Its state is \"" + x.Stage + "\""
+}
+
+// payWords says what jury duty pays and whether the purse can pay it.
+func (j *juriesView) payWords() string {
+	switch {
+	case j.Pay == "":
+		return "This chain's juries know no pay."
+	case j.Pay == "0 DUKT":
+		return "Jury duty is not paid until the members vote an amount (\"propose --jury-pay\")."
+	case j.Short:
+		return fmt.Sprintf("A juror who answers is paid %s for a case. The juries' purse holds %s, less than the jurors are owed. The members fill it by vote (\"propose --fill-juries\").", j.Pay, j.Purse)
+	}
+	return fmt.Sprintf("A juror who answers is paid %s for a case. The juries' purse holds %s.", j.Pay, j.Purse)
 }
