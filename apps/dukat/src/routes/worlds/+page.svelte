@@ -6,8 +6,9 @@
 	import { app } from '#lib/app.svelte.ts';
 	import { paint, WIDER } from '#lib/board.ts';
 	import { play as player } from '#lib/play.svelte.ts';
+	import { t } from '#lib/tongue.ts';
 	import type { Carries, Film, Game, OneWorld, World } from '#lib/types.ts';
-	import { count, nice, nothing, number, plural, square } from '#lib/words.ts';
+	import { count, nice, nothing, number, square, until } from '#lib/words.ts';
 	import Copy from '#lib/ui/Copy.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
 	import Draw from '#lib/ui/Draw.svelte';
@@ -15,11 +16,12 @@
 	import NoChain from '#lib/ui/NoChain.svelte';
 	import Payments from '#lib/ui/Payments.svelte';
 	import Picture from '#lib/ui/Picture.svelte';
+	import Rich from '#lib/ui/Rich.svelte';
 	import Views from '#lib/ui/Views.svelte';
 	import Watch from '#lib/ui/Watch.svelte';
 
 	type View = 'mine' | 'growing' | 'payments';
-	const VIEWS: { is: View; name: string }[] = [{ is: 'mine', name: 'Your worlds' }, { is: 'growing', name: 'Others want to grow' }, { is: 'payments', name: 'Payments' }];
+	const VIEWS: { is: View; name: string }[] = [{ is: 'mine', name: t('Your worlds') }, { is: 'growing', name: t('Others want to grow') }, { is: 'payments', name: t('Payments') }];
 	const view = $derived(VIEWS.find((v) => v.is === page.url.searchParams.get('view'))?.is ?? 'mine');
 
 	let game = $state<Game | null>(null);
@@ -46,8 +48,8 @@
 	const searching = $derived(Boolean(game?.search && !game.search.found));
 	$effect(() => {
 		if (!searching) return;
-		const t = setInterval(look, 1000);
-		return () => clearInterval(t);
+		const clock = setInterval(look, 1000);
+		return () => clearInterval(clock);
 	});
 
 	const worlds = $derived((game?.worlds ?? []).toSorted((a, b) => Number(a.settled) - Number(b.settled) || b.generations - a.generations || (a.id < b.id ? -1 : 1)));
@@ -55,7 +57,7 @@
 	const others = $derived(worlds.filter((w) => w.owner !== me && (w.asked || w.stake)));
 	const matches = $derived(worlds.filter((w) => w.match?.player === me && w.match?.winner));
 	const won = (who: string) => matches.filter((w) => w.match?.winner === who).length;
-	const time = (s: number) => (s < 1 ? 'less than a second' : s < 90 ? plural(s, 'second', 'seconds') : plural(Math.round(s / 60), 'minute', 'minutes'));
+	const time = (s: number) => until(Math.max(2, s), 0);
 
 	// ---------- a match ----------
 	const empty = () => [Array<number>(64).fill(0), Array<number>(256).fill(0)];
@@ -70,8 +72,8 @@
 	const chance = () => ([small, big] = empty().map((b) => b.map(() => (Math.random() < 0.3 ? 1 : 0))));
 	async function play(e: SubmitEvent) {
 		e.preventDefault();
-		if (drawn < 3) return void (wrong = 'Draw at least three squares.');
-		const landed = await app.sign({ do: 'play', small: small.join(''), big: big.join(''), color, guess }, 'Your drawing is on the chain', () => 'Pip draws in the next block.');
+		if (drawn < 3) return void (wrong = t('Draw at least three squares.'));
+		const landed = await app.sign({ do: 'play', small: small.join(''), big: big.join(''), color, guess }, t('Your drawing is on the chain'), () => t('Pip answers in the next block.'));
 		wrong = '';
 		if (!landed?.world) return;
 		playing = false;
@@ -121,7 +123,7 @@
 		const more = Number(number(k.cost)) - Number(number(k.helps)) - Number(number(k.deposit));
 		return more > 0 ? String(Math.ceil(more * 1e4) / 1e4) : '0';
 	};
-	const HOLDS: Record<string, string> = { alive: 'It still has room.', growing: 'It is growing now.', waiting: 'The waiting fees do not cover the cost yet.', deposit: 'The deposit is too small. Add to it.' };
+	const HOLDS: Record<string, string> = { alive: t('It still has room.'), growing: t('It is growing now.'), waiting: t('The waiting fees do not cover the cost yet.'), deposit: t('The deposit is too small. Add to it.') };
 	async function search(world: string, planet = false) {
 		wrong = '';
 		try {
@@ -137,12 +139,12 @@
 		if (await app.sign(intent, title, done)) await look();
 	};
 	const solve = (w: World, nonce: number) =>
-		act({ do: 'solve_world', world: w.id, nonce }, 'Handed in', (l) => (l.accepted ? `The world has grown, and you were paid ${nice(l.paid)} DUKT.` : 'That was no answer: the board settled too early. A part of your stake was burned.'));
+		act({ do: 'solve_world', world: w.id, nonce }, t('Done'), (l) => (l.accepted ? t('The world has grown, and you were paid {0} DUKT.', nice(l.paid)) : t('That was no answer: the board settled too early. A part of your stake was burned.')));
 
 	// ---------- its planet in the big world ----------
 	let name = $state('');
 	const find = (w: World, nonce: number) =>
-		act({ do: 'find_planet', world: w.id, nonce }, 'A new planet', (l) => `It is planet ${count(l.planet ?? 0)} in the big world, and its first land is yours.`);
+		act({ do: 'find_planet', world: w.id, nonce }, t('Open its planet'), (l) => t('It is planet {0} in the big world, and its first land is yours.', l.planet ?? 0));
 	let opening = $state(false);
 	async function visit(planet: number) {
 		wrong = '';
@@ -175,7 +177,7 @@
 				text,
 				side,
 				end: last.end,
-				words: `${square(side)} board · ${plural(last.generations, 'generation', 'generations')}${list.length > 1 ? `. The ${square(32)} board it began with becomes your NFT, and the bigger ones are kept as its history.` : ''}`
+				words: t('Board: {0}', square(side)) + ' · ' + t('{0|generation|generations}', last.generations) + (list.length > 1 ? '. ' + t('Your NFT is the {0} board it began with. The bigger ones are kept as its history.', square(32)) : '')
 			};
 		} catch {
 			badFile = true;
@@ -185,16 +187,16 @@
 
 {#snippet carries(w: World, k: Carries)}
 	<div class="carries">
-		<p class="between"><span>{plural(k.carried, 'payment', 'payments')} carried</span><b>{k.rests ? 'It rests until it grows' : `Room for ${count(k.room)} more`}</b></p>
-		<p class="between"><span class="quiet">You get {k.share}% of each carrying fee</span><span>Earned <b>{nice(k.earned)} DUKT</b></span></p>
+		<p class="between"><span>{t('Payments carried: {0}', k.carried)}</span><b>{k.rests ? t('It rests until it grows') : t('Room for {0} more', k.room)}</b></p>
+		<p class="between"><span class="quiet">{t('You get {0}% of each carrying fee', k.share)}</span><span><Rich text={t('Earned: **{0} DUKT**', nice(k.earned))} /></span></p>
 		{#if k.cost}
-			<p class="quiet small">{k.waiting ? `The fees of ${plural(k.waiting, 'payment', 'payments')} wait here, worth ${nice(k.worth)} DUKT to you once it has grown.` : 'No fees wait here.'} Growing costs {nice(k.cost)} DUKT{nothing(k.helps) ? '' : `, and Pip’s purse gives ${nice(k.helps)} of it`}.</p>
-			{#if k.automatic}<p><b>Grows by itself.</b> Deposit: {nice(k.deposit)} DUKT. {HOLDS[k.holds ?? ''] ?? ''}</p>{/if}
+			<p class="quiet small">{k.waiting ? t('Fees that wait here: {0}. Once it has grown, they are worth {1} DUKT to you.', k.waiting, nice(k.worth)) : t('No fees wait here.')} {nothing(k.helps) ? t('Growing costs {0} DUKT.', nice(k.cost)) : t('Growing costs {0} DUKT, and Pip’s purse gives {1} of it.', nice(k.cost), nice(k.helps))}</p>
+			{#if k.automatic}<p><Rich text={t('**Grows by itself.** Deposit: {0} DUKT.', nice(k.deposit))} /> {HOLDS[k.holds ?? ''] ?? ''}</p>{/if}
 		{/if}
 		<div class="acts">
-			{#if !nothing(k.earned)}<button class="go" onclick={act({ do: 'collect_world', world: w.id }, 'Collected')}>Collect {nice(k.earned)} DUKT</button>{/if}
-			{#if k.cost}<button onclick={() => open('auto', w)}>{k.automatic ? 'Add to the deposit' : 'Let it grow by itself'}</button>{/if}
-			{#if k.automatic}<button onclick={act({ do: 'pause_world', world: w.id }, 'Paused. The unused deposit is back')}>Pause growing by itself</button>{/if}
+			{#if !nothing(k.earned)}<button class="go" onclick={act({ do: 'collect_world', world: w.id }, t('Collected'))}>{t('Collect')}</button>{/if}
+			{#if k.cost}<button onclick={() => open('auto', w)}>{k.automatic ? t('Add to the deposit') : t('Let it grow by itself')}</button>{/if}
+			{#if k.automatic}<button onclick={act({ do: 'pause_world', world: w.id }, t('Your coins are back'))}>{t('Pause growing by itself')}</button>{/if}
 		</div>
 	</div>
 {/snippet}
@@ -202,9 +204,9 @@
 {#snippet looking(w: World, planet: boolean)}
 	{const s = $derived(game?.search?.world === w.id && game.search.address === me && Boolean(game.search.planet) === planet ? game.search : null)}
 	<div class="search">
-		{#if !s}<p>{planet ? 'Your computer can look for the planet. It often takes less than a minute.' : 'You are in. Your computer can look for the board now.'}</p><div class="acts"><button class="go" onclick={() => search(w.id, planet)}>Start looking</button></div>
-		{:else if s.found}<p>Found after {plural(s.tries, 'try', 'tries')} in {time(s.seconds)}.</p><div class="acts"><button class="go" onclick={planet ? find(w, s.nonce) : solve(w, s.nonce)}>Hand it in</button></div>
-		{:else}<p>Looking. {plural(s.tries, 'try', 'tries')} in {time(s.seconds)}.</p><p class="quiet small">It goes on while this app is open.</p><div class="acts"><button class="cancel" onclick={() => wallet('search_end').then(look)}>Stop</button></div>{/if}
+		{#if !s}<p>{planet ? t('Your computer can look for the planet. It often takes less than a minute.') : t('You are in. Your computer can look for the board now.')}</p><div class="acts"><button class="go" onclick={() => search(w.id, planet)}>{t('Start looking')}</button></div>
+		{:else if s.found}<p>{t('Tries: {0}. Time: {1}.', s.tries, time(s.seconds))}</p><div class="acts"><button class="go" onclick={planet ? find(w, s.nonce) : solve(w, s.nonce)}>{t('Hand it in')}</button></div>
+		{:else}<p>{t('Tries: {0}. Time: {1}.', s.tries, time(s.seconds))}</p><p class="quiet small">{t('It goes on while this app is open.')}</p><div class="acts"><button class="cancel" onclick={() => wallet('search_end').then(look)}>{t('Stop')}</button></div>{/if}
 	</div>
 {/snippet}
 {#snippet card(w: World)}
@@ -212,36 +214,36 @@
 	<li class="block world">
 		<Picture world={w} />
 		<div>
-			<h3>World {w.id.slice(0, 6)}</h3>
-			{#if !w.settled}<p class="quiet">Pip answers in the next block.</p>{:else}
-				<p class="quiet">{square(w.side)} board · {w.revision > WIDER ? `round ${count(w.revision - WIDER + 1)} · ` : ''}{plural(w.generations, 'generation', 'generations')}</p>
-				{#if w.match}<p class="quiet">{w.match.player === me ? 'You' : 'Player'} {w.match.points ?? 0}, Pip {w.match.pip_points ?? 0}</p>{/if}
+			<h3>{t('World {0}', w.id.slice(0, 6))}</h3>
+			{#if !w.settled}<p class="quiet">{t('Pip answers in the next block.')}</p>{:else}
+				<p class="quiet">{t('Board: {0}', square(w.side))} · {w.revision > WIDER ? t('Round {0}', w.revision - WIDER + 1) + ' · ' : ''}{t('{0|generation|generations}', w.generations)}</p>
+				{#if w.match}<p class="quiet">{w.match.player === me ? t('You') : t('The player')} {w.match.points ?? 0} · {t('Pip')} {w.match.pip_points ?? 0}</p>{/if}
 				{#if w.asked}
-					<p>{w.asked.round > 1 ? `Wants round ${count(w.asked.round)}: new squares that keep it developing for ${count(w.asked.target)} more generations.` : `Wants a ${square(w.asked.side)} board that develops for ${count(w.asked.target)} generations.`}</p>
-					<p class="quiet">{mine ? 'You set' : 'Pays'} {nice(w.asked.fee)} DUKT{mine ? ' aside' : ''} · {plural(w.players, 'player has', 'players have')} a stake here</p>
+					<p>{w.asked.round > 1 ? t('Wants round {0}: new squares that keep it developing for {1|generation|generations} more.', w.asked.round, w.asked.target) : t('Wants a {0} board that develops for {1|generation|generations}.', square(w.asked.side), w.asked.target)}</p>
+					<p class="quiet">{mine ? t('You set {0} DUKT aside', nice(w.asked.fee)) : t('Pays {0} DUKT', nice(w.asked.fee))} · {t('Players with a stake here: {0}', w.players)}</p>
 				{:else if mine && !w.next}
-					<p class="quiet">{w.generations ? 'This is the biggest board on this chain.' : 'Nothing lived here, so it cannot grow.'}</p>
+					<p class="quiet">{w.generations ? t('This is the biggest board on this chain.') : t('Nothing lived here, so it cannot grow.')}</p>
 				{/if}
 				{#if mine && w.carries}{@render carries(w, w.carries)}{/if}
-				{#if w.stake}<p class="quiet">Your stake: {nice(w.stake)} DUKT</p>{/if}
+				{#if w.stake}<p class="quiet">{t('Your stake: {0} DUKT', nice(w.stake))}</p>{/if}
 				{#if w.asked && w.stake && me}{@render looking(w, false)}{/if}
 				{#if w.sought}
-					<p>Wants its planet “{w.sought.name}”, with at least six big continents.</p>
-					{#if w.sought.mine}<p class="quiet">You set {nice(w.sought.fee)} DUKT aside</p>{@render looking(w, true)}{/if}
+					<p>{t('Wants its planet “{0}”, with at least six big continents.', w.sought.name)}</p>
+					{#if w.sought.mine}<p class="quiet">{t('You set {0} DUKT aside', nice(w.sought.fee))}</p>{@render looking(w, true)}{/if}
 				{/if}
-				{#if w.planet}<p>Its planet in the big world: <b>{w.planet.name}</b></p>{/if}
+				{#if w.planet}<p><Rich text={t('Its planet in the big world: **{0}**', w.planet.name)} /></p>{/if}
 				<div class="acts">
-					{#if w.planet}{const id = $derived(w.planet.id)}<button class="go" disabled={opening} onclick={() => visit(id)}>{opening ? 'Opening…' : 'Go to its planet'}</button>{/if}
-					{#if mine && w.opens}<button class="go" onclick={() => open('planet', w)}>Open its planet</button>{/if}
-					{#if mine && w.next}<button class={w.opens ? '' : 'go'} onclick={() => open('grow', w)}>{w.next.round > 1 ? `Ask for round ${count(w.next.round)}` : 'Ask for a bigger board'}</button>{/if}
-					{#if me && w.asked && !w.stake}<button class={mine ? '' : 'go'} onclick={() => open('join', w)}>Join with a stake</button>{/if}
-					<button onclick={() => watch(w.id)}>{w.side > 32 ? 'Watch it grow' : w.match ? 'Watch the match' : 'Watch it live'}</button>
-					{#if w.stake}<button onclick={act({ do: 'leave_world', world: w.id }, 'Your stake is back')}>Take your stake back</button>{/if}
-					{#if mine && w.asked}<button onclick={act({ do: 'close_world', world: w.id }, 'Closed. The fee is back')}>Close the request</button>{/if}
-					{#if w.sought?.mine}<button onclick={act({ do: 'drop_planet', world: w.id }, 'Stopped. The fee is back')}>Stop looking for its planet</button>{/if}
-					{#if mine && !w.asked}<button onclick={() => open('give', w)}>Give it away</button>{/if}
-					<button onclick={() => goto(resolve('/land') + '?seed=' + w.id)}>Make a land from it</button>
-					<Copy text={w.id} label="Copy its ID" />
+					{#if w.planet}{const id = $derived(w.planet.id)}<button class="go" disabled={opening} onclick={() => visit(id)}>{opening ? t('Opening…') : t('Go there')}</button>{/if}
+					{#if mine && w.opens}<button class="go" onclick={() => open('planet', w)}>{t('Open its planet')}</button>{/if}
+					{#if mine && w.next}<button class={w.opens ? '' : 'go'} onclick={() => open('grow', w)}>{w.next.round > 1 ? t('Ask for round {0}', w.next.round) : t('Ask for a bigger board')}</button>{/if}
+					{#if me && w.asked && !w.stake}<button class={mine ? '' : 'go'} onclick={() => open('join', w)}>{t('Join with a stake')}</button>{/if}
+					<button onclick={() => watch(w.id)}>{t('Watch it live')}</button>
+					{#if w.stake}<button onclick={act({ do: 'leave_world', world: w.id }, t('Your coins are back'))}>{t('Take your stake back')}</button>{/if}
+					{#if mine && w.asked}<button onclick={act({ do: 'close_world', world: w.id }, t('Your coins are back'))}>{t('Close the request')}</button>{/if}
+					{#if w.sought?.mine}<button onclick={act({ do: 'drop_planet', world: w.id }, t('Your coins are back'))}>{t('Stop looking')}</button>{/if}
+					{#if mine && !w.asked}<button onclick={() => open('give', w)}>{t('Give it away')}</button>{/if}
+					<button onclick={() => goto(resolve('/land') + '?seed=' + w.id)}>{t('Make a land from it')}</button>
+					<Copy text={w.id} label={t('Copy its ID')} />
 				</div>
 			{/if}
 		</div>
@@ -249,91 +251,92 @@
 {/snippet}
 
 <div class="head">
-	<h1>Worlds</h1>
-	{#if me && game}<div class="acts"><button class="raised" onclick={() => open('bring')}>Bring a finished world</button><button class="go" onclick={() => (playing = !playing)}>{playing ? 'Close the drawing' : 'Play Pip'}</button></div>{/if}
-	<p>You draw, you say whether life goes on, and Pip answers in the next block. The world is then yours, and other computers can make it grow.</p>
+	<h1>{t('Worlds')}</h1>
+	{#if me && game}<div class="acts"><button class="raised" onclick={() => open('bring')}>{t('Bring a finished world')}</button><button class="go" onclick={() => (playing = !playing)}>{playing ? t('Close') : t('Play Pip')}</button></div>{/if}
+	<p>{t('You draw, you say whether life goes on, and Pip answers in the next block. The world is then yours, and other computers can make it grow.')}</p>
 </div>
-{#if !app.look || !game}{#if app.look && !unread}<p class="quiet">Looking…</p>{:else if unread && app.look}<p class="wrong" role="alert">{unread}</p>{:else}<NoChain />{/if}{:else}
+{#if !app.look || !game}{#if app.look && !unread}<p class="quiet">{t('Reading…')}</p>{:else if unread && app.look}<p class="wrong" role="alert">{unread}</p>{:else}<NoChain />{/if}{:else}
 	{#if wrong || unread}<p class="wrong" role="alert" style="margin-bottom:14px">{wrong || unread}</p>{/if}
 	{#if playing}
 		<form class="block" onsubmit={play} style="display:grid;gap:18px;margin-bottom:24px;--mine:var(--c{color})">
-			<p class="quiet">Pip gets no more squares than you, and he sees yours only after you have sent them.</p>
+			<p class="quiet">{t('Pip gets no more squares than you, and he sees yours only after you have sent them.')}</p>
 			<div class="boards">
-				<div><h3>Small board</h3><Draw n={8} bind:cells={small} label="Small board" /></div>
-				<div><h3>Big board</h3><Draw n={16} bind:cells={big} label="Big board" /></div>
+				<div><h3>{t('Small board')}</h3><Draw n={8} bind:cells={small} label={t('Small board')} /></div>
+				<div><h3>{t('Big board')}</h3><Draw n={16} bind:cells={big} label={t('Big board')} /></div>
 			</div>
-			<div class="acts"><button type="button" onclick={chance}>Draw for me</button><button type="button" onclick={() => ([small, big] = empty())}>Clear</button><span class="quiet" role="status">{plural(drawn, 'square', 'squares')}</span></div>
-			<fieldset class="pick three"><legend>Your colour</legend>
-				{#each ['Red', 'Green', 'Blue'] as c, i (c)}<label><input type="radio" name="color" value={i + 1} bind:group={color} /><span class="dot" style:--dot="var(--c{i + 1})">{c}</span></label>{/each}
+			<div class="acts"><button type="button" onclick={chance}>{t('Draw for me')}</button><button type="button" onclick={() => ([small, big] = empty())}>{t('Clear')}</button><span class="quiet" role="status">{t('{0|square|squares}', drawn)}</span></div>
+			<fieldset class="pick three"><legend>{t('Your colour')}</legend>
+				{#each [t('Red'), t('Green'), t('Blue')] as c, i (c)}<label><input type="radio" name="color" value={i + 1} bind:group={color} /><span class="dot" style:--dot="var(--c{i + 1})">{c}</span></label>{/each}
 			</fieldset>
-			<fieldset class="pick"><legend>Your prophecy: is anything alive after 24 generations?</legend>
-				<label><input type="radio" name="guess" value="lives" bind:group={guess} required /><span>Life goes on</span></label>
-				<label><input type="radio" name="guess" value="dies" bind:group={guess} required /><span>It dies out</span></label>
+			<fieldset class="pick"><legend>{t('Your prophecy: is anything alive after 24 generations?')}</legend>
+				<label><input type="radio" name="guess" value="lives" bind:group={guess} required /><span>{t('Life goes on')}</span></label>
+				<label><input type="radio" name="guess" value="dies" bind:group={guess} required /><span>{t('It dies out')}</span></label>
 			</fieldset>
-			<div class="acts"><button class="go">Play Pip</button><span class="quiet small">A match costs {nice(game.mintFee)} DUKT, which is burned, and the network’s fee. You win points, never coins.</span></div>
+			<div class="acts"><button class="go">{t('Play Pip')}</button><span class="quiet small">{t('A match costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.', nice(game.mintFee))}</span></div>
 		</form>
 	{/if}
-	<div style="margin-bottom:20px"><Views label="What to see" all={VIEWS} now={view} pick={(v) => goto('/worlds?view=' + v, { replace: true, reset: false })} /></div>
+	<div style="margin-bottom:20px"><Views label={t('View')} all={VIEWS} now={view} pick={(v) => goto('/worlds?view=' + v, { replace: true, reset: false })} /></div>
 	{#if view === 'payments'}<Payments mail={game.mail} />{:else if view === 'mine'}
-	{#if me && matches.length}<div class="score" style="margin-bottom:24px"><div><b>{won('player')}</b>You</div><div><b>{won('pip')}</b>Pip</div>{#if won('draw')}<p class="quiet small" style="grid-column:1/-1">{plural(won('draw'), 'match', 'matches')} ended in a draw.</p>{/if}</div>{/if}
+	{#if me && matches.length}<div class="score" style="margin-bottom:24px"><div><b>{won('player')}</b>{t('You')}</div><div><b>{won('pip')}</b>{t('Pip')}</div>{#if won('draw')}<p class="quiet small" style="grid-column:1/-1">{t('Draws: {0}', won('draw'))}</p>{/if}</div>{/if}
 	{#if me}
-		<ul class="list">{#each own as w (w.id)}{@render card(w)}{:else}<li class="block quiet">You have none yet. Your first match makes one.{nothing(app.look.balance) ? ' A match costs a little, so somebody with test coins has to send you some first.' : ''}</li>{/each}</ul>
-	{:else}<p class="quiet">You need a wallet first.</p>{/if}
+		<ul class="list">{#each own as w (w.id)}{@render card(w)}{:else}<li class="block quiet">{t('You have none yet. Your first match makes one.')}{nothing(app.look.balance) ? ' ' + t('A match costs a little, so somebody with test coins has to send you some first.') : ''}</li>{/each}</ul>
+	{:else}<p class="quiet">{t('You need a wallet first.')}</p>{/if}
 	{:else}
-		<h2>Worlds that want to grow</h2>
-		<p class="quiet">A bigger board has to develop for {game.times} times as many generations as the world has lived. {game.mail ? `From ${square(512)} on, a world keeps its width and lives on, round after round. ` : ''}Whoever finds one is paid the owner’s fee.</p>
-		<ul class="list" style="margin-top:12px">{#each others as w (w.id)}{@render card(w)}{:else}<li class="block quiet">Nobody else asks for a bigger board now.</li>{/each}</ul>
+		<h2>{t('Others want to grow')}</h2>
+		<p class="quiet">{t('A bigger board has to develop for {0} times as many generations as the world has lived.', game.times)} {game.mail ? t('From {0} on, a world keeps its width and lives on, round after round.', square(512)) + ' ' : ''}{t('Whoever finds one is paid the owner’s fee.')}</p>
+		<ul class="list" style="margin-top:12px">{#each others as w (w.id)}{@render card(w)}{:else}<li class="block quiet">{t('Nobody else asks for a bigger board now.')}</li>{/each}</ul>
 	{/if}
 {/if}
 
 {#if waiting && !film}
-	<Dialog title="Pip is drawing" onclose={() => (waiting = '')}><p class="quiet" role="status">His squares come out of the next block.</p></Dialog>
+	<Dialog title={t('Pip is drawing…')} onclose={() => (waiting = '')}><p class="quiet" role="status">{t('Pip answers in the next block.')}</p></Dialog>
 {/if}
 {#if film}<Watch world={film} {me} onclose={() => (film = null)} />{/if}
 {#if form?.is === 'grow' && form.world?.next && game}
 	{const w = $derived(form.world)}
-	<Form title={(w.next?.round ?? 0) > 1 ? `Ask for round ${count(w.next?.round ?? 0)}` : 'Ask for a bigger board'} go="Go on" act={act({ do: 'open_world', world: w.id, maxFee: w.next?.maxFee }, 'Your world wants to grow')} onclose={() => (form = null)}>
-		<p>{form.world.next.round > 1 ? `The board stays ${square(form.world.next.side)}. New squares join a quarter of it, and life has to develop for ${count(form.world.next.target)} more generations. The more rounds, the longer the search and the higher the fee.` : form.world.next.round ? `The new board is ${square(form.world.next.side)}, the widest there is. Life on it has to develop for ${count(form.world.next.target)} generations.` : `The new board is ${square(form.world.next.side)}. Life on it has to develop for ${count(form.world.next.target)} generations, ${game.times} times as many as now.`} You set {nice(form.world.next.fee)} DUKT aside.</p>
-		<p class="quiet">The fee waits on the chain and goes to whoever finds the board. You can close the request and take the fee back until then.</p>
+	<Form title={(w.next?.round ?? 0) > 1 ? t('Ask for round {0}', w.next?.round ?? 0) : t('Ask for a bigger board')} go={t('Go on')} act={act({ do: 'open_world', world: w.id, maxFee: w.next?.maxFee }, t('Your world wants to grow'))} onclose={() => (form = null)}>
+		<p>{form.world.next.round > 1 ? t('The board stays {0}. New squares join a quarter of it, and life has to develop for {1|generation|generations} more. The more rounds, the longer the search and the higher the fee.', square(form.world.next.side), form.world.next.target) : form.world.next.round ? t('The new board is {0}, the widest there is. Life on it has to develop for {1|generation|generations}.', square(form.world.next.side), form.world.next.target) : t('The new board is {0}. Life on it has to develop for {1|generation|generations}, {2} times as many as now.', square(form.world.next.side), form.world.next.target, game.times)}</p>
+		<p><b>{t('You set {0} DUKT aside', nice(form.world.next.fee))}</b></p>
+		<p class="quiet">{t('The fee waits on the chain and goes to whoever finds the board. You can close the request and take the fee back until then.')}</p>
 	</Form>
 {:else if form?.is === 'planet' && form.world && game}
 	{const w = $derived(form.world)}
-	<Form title="Open its planet" go="Go on" act={async () => act({ do: 'ask_planet', world: w.id, name }, 'Now look for your planet')()} onclose={() => (form = null)}>
-		<p>This world opens a planet of {square(16384)} in the big world, with continents and oceans. Its board becomes the first land there, and that land is yours.</p>
-		<p class="quiet">You set {nice(game.planetFee)} DUKT aside, and can take it back until the planet opens. Then half is burned, and half goes to Pip’s purse. Your computer looks for the planet. The NFT of the first land costs {nice(game.landFee)} DUKT, and the network’s fee comes on top. A world opens one planet, once, and lives on as before.</p>
-		<label>The planet’s name<small>2 to 24 letters. Everyone sees it, and it stays for good</small><input bind:value={name} required minlength="2" maxlength="24" autocomplete="off" /></label>
+	<Form title={t('Open its planet')} go={t('Go on')} act={async () => act({ do: 'ask_planet', world: w.id, name }, t('Now look for your planet'))()} onclose={() => (form = null)}>
+		<p>{t('This world opens a planet of {0} in the big world, with continents and oceans. Its board becomes the first land there, and that land is yours.', square(16384))}</p>
+		<p class="quiet">{t('You set {0} DUKT aside, and can take it back until the planet opens. Then half is burned, and half goes to Pip’s purse. Your computer looks for the planet. The NFT of the first land costs {1} DUKT, and the network’s fee comes on top. A world opens one planet, once, and lives on as before.', nice(game.planetFee), nice(game.landFee))}</p>
+		<label>{t('The planet’s name')}<small>{t('2 to 24 letters. Everyone sees it, and it stays for good')}</small><input bind:value={name} required minlength="2" maxlength="24" autocomplete="off" /></label>
 	</Form>
 {:else if form?.is === 'auto' && form.world?.carries}
 	{const w = $derived(form.world)}
 	{const k = $derived(form.world.carries)}
-	<Form title={k.automatic ? 'Add to the deposit' : 'Let it grow by itself'} go="Go on" act={async () => act({ do: 'automate_world', world: w.id, amount }, k.automatic ? 'Added' : 'It grows by itself now')()} onclose={() => (form = null)}>
-		<p>As soon as your part of the waiting fees covers what growing costs, this world asks for a bigger board. Growing costs {nice(k.cost)} DUKT now. {nothing(k.helps) ? 'Your deposit pays for it.' : `Pip’s purse gives ${nice(k.helps)} of it, and your deposit pays the rest.`}</p>
-		<p class="quiet">Half of what the world earns refills the deposit. You can pause at any time, and the unused deposit comes back at once. Somebody’s computer still has to find the board.</p>
-		<label>How many DUKT into the deposit<small>There are {nice(k.deposit)} in it</small><input bind:value={amount} required inputmode="decimal" autocomplete="off" /></label>
+	<Form title={k.automatic ? t('Add to the deposit') : t('Let it grow by itself')} go={t('Go on')} act={async () => act({ do: 'automate_world', world: w.id, amount }, k.automatic ? t('Done') : t('It grows by itself now'))()} onclose={() => (form = null)}>
+		<p>{t('As soon as your part of the waiting fees covers what growing costs, this world asks for a bigger board. Growing costs {0} DUKT now.', nice(k.cost))} {nothing(k.helps) ? t('Your deposit pays for it.') : t('Pip’s purse gives {0} DUKT of it, and your deposit pays the rest.', nice(k.helps))}</p>
+		<p class="quiet">{t('Half of what the world earns refills the deposit. You can pause at any time, and the unused deposit comes back at once. Somebody’s computer still has to find the board.')}</p>
+		<label>{t('How many DUKT into the deposit')}<small>{t('In it now: {0}', nice(k.deposit))}</small><input bind:value={amount} required inputmode="decimal" autocomplete="off" /></label>
 	</Form>
 {:else if form?.is === 'join' && form.world && game}
 	{const w = $derived(form.world)}
-	<Form title="Stake behind this world" go="Go on" act={async () => act({ do: 'join_world', world: w.id, amount }, 'You are in')()} onclose={() => (form = null)}>
-		<p class="quiet">Only who stakes at least {nice(game.minStake)} DUKT can hand in an answer. You can take it back at any time. A false answer burns {game.burned}% of it, and this program checks each answer before you sign.</p>
-		<label>How many DUKT<input bind:value={amount} required inputmode="decimal" autocomplete="off" /></label>
+	<Form title={t('Join with a stake')} go={t('Go on')} act={async () => act({ do: 'join_world', world: w.id, amount }, t('You are in'))()} onclose={() => (form = null)}>
+		<p class="quiet">{t('Only who stakes at least {0} DUKT can hand in an answer. You can take it back at any time. A false answer burns {1}% of it, and this program checks each answer before you sign.', nice(game.minStake), game.burned)}</p>
+		<label>{t('How many DUKT')}<input bind:value={amount} required inputmode="decimal" autocomplete="off" /></label>
 	</Form>
 {:else if form?.is === 'give' && form.world}
 	{const w = $derived(form.world)}
-	<Form title="Give this world away" go="Go on" act={async () => act({ do: 'give_world', world: w.id, to }, 'Given')()} onclose={() => (form = null)}>
-		<p class="quiet">It then belongs to them, and only they can give it back.</p>
-		<label>To<small>An address that starts with dukat1 or cosmos1</small><input bind:value={to} required autocomplete="off" spellcheck="false" autocapitalize="none" /></label>
+	<Form title={t('Give it away')} go={t('Go on')} act={async () => act({ do: 'give_world', world: w.id, to }, t('Done'))()} onclose={() => (form = null)}>
+		<p class="quiet">{t('It then belongs to them, and only they can give it back.')}</p>
+		<label>{t('To')}<small>{t('An address that starts with dukat1 or cosmos1')}</small><input bind:value={to} required autocomplete="off" spellcheck="false" autocapitalize="none" /></label>
 	</Form>
 {:else if form?.is === 'bring' && game}
-	<Form title="Bring a finished world" go="Go on" disabled={!saved} act={async () => act({ do: 'bring_world', file: saved?.text }, 'Your world is on the chain')()} onclose={() => (form = null)}>
-		<p class="quiet">In the game, open a finished world and choose “Export world replay”. Then pick the saved file here.</p>
-		<label>The saved world<input type="file" accept=".json,application/json" onchange={pick} /></label>
-		{#if badFile}<p class="wrong" role="alert">This is not a world the game saved.</p>{/if}
+	<Form title={t('Bring a finished world')} go={t('Go on')} disabled={!saved} act={async () => act({ do: 'bring_world', file: saved?.text }, t('Your world is on the chain'))()} onclose={() => (form = null)}>
+		<p class="quiet">{t('In the game, open a finished world and choose “{0}”. Then pick the saved file here.', t('Export world replay'))}</p>
+		<label>{t('The saved world')}<input type="file" accept=".json,application/json" onchange={pick} /></label>
+		{#if badFile}<p class="wrong" role="alert">{t('This is not a world the game saved.')}</p>{/if}
 		{#if saved}
 			{const s = $derived(saved)}
 			<!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
-			<canvas width="256" height="256" style="width:200px" {@attach (c: HTMLCanvasElement) => paint(c, s.side, (i) => Number(s.end[i]))} role="img" aria-label="How the world ended"></canvas>
+			<canvas width="256" height="256" style="width:200px" {@attach (c: HTMLCanvasElement) => paint(c, s.side, (i) => Number(s.end[i]))} role="img" aria-label={t('The board now')}></canvas>
 			<p role="status">{saved.words}</p>
 		{/if}
-		<p class="quiet"><b>Its drawings and your address stay on the chain for good, and everyone can see them.</b> The NFT costs {nice(game.mintFee)} DUKT, which is burned, and the network’s fee.</p>
+		<p class="quiet"><Rich text={t('**Its drawings and your address stay on the chain for good, and everyone can see them.** The NFT costs {0} DUKT, which is burned, and the network’s fee.', nice(game.mintFee))} /></p>
 	</Form>
 {/if}

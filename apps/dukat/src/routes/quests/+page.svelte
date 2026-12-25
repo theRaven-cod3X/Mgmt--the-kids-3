@@ -77,7 +77,6 @@
 			{#each TONGUES as [is, name] (is)}<option value={is} lang={is}>{name}</option>{/each}
 		</select>
 	</label>
-	{#if tongue !== 'en'}<p class="quiet small">{t('Some rooms are still in English. Each of them says so at the top.')}</p>{/if}
 	<div class="mood">
 	<label class="tick"><input type="checkbox" checked={play.kept.alarms} onchange={(e) => play.set('alarms', e.currentTarget.checked)} /><span>{t('A message on the desktop when your validator stops or the blocks do, while this app is open behind other windows')}</span></label>
 	<label class="tick"><input type="checkbox" checked={play.kept.guide} onchange={(e) => play.set('guide', e.currentTarget.checked)} /><span>{t('Pip helps from the corner')}</span></label>

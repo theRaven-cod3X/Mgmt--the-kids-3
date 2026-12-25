@@ -21,6 +21,8 @@
 
 ## Set it up
 
+The desktop app brings the script too: `~/.local/opt/dukat-desktop/lib/Dukat/deploy/dukat-machines.sh`, or `/usr/lib/Dukat/deploy/dukat-machines.sh` after the `.deb`.
+
 ```sh
 bash dukat-machines.sh check
 bash dukat-machines.sh up test-1 test-2 test-3

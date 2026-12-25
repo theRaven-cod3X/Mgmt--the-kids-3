@@ -2,7 +2,8 @@
 // who held which square. It shows the same as the wallet's game page (tools/dukat-chain/cmd/dukat-wallet/page/game.js).
 import { field, PIP_CELL } from './rules.ts';
 import type { Film } from './types.ts';
-import { count, square } from './words.ts';
+import { t } from './tongue.ts';
+import { square } from './words.ts';
 
 export const bytes = (text: string) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
 const alive = (cells: Uint8Array, i: number) => (cells[i >> 3] >> (i & 7)) & 1;
@@ -129,9 +130,13 @@ export class Walk {
 	words({ stage, generation }: Place, growing = false) {
 		const { side, round, own } = this.stages[stage];
 		const later = round > 1;
-		if (growing) return `The board grows to ${square(side * 2)}.`;
+		if (growing) return t('The board grows to {0}.', square(side * 2));
 		if (side > 32 && !generation)
-			return `${later ? `Round ${count(round)} begins on the ${square(side)} board` : `The board grows to ${square(side)}`}. Pip drew ${later ? 'the left half of the new squares' : 'the small drawing'}, ${own ? 'the player the rest.' : 'the solver the rest, in pink.'}`;
-		return `${square(side)} board · ${later ? `round ${count(round)} · ` : ''}generation ${count(generation)} of ${count(this.last(stage))}`;
+			return [
+				later ? t('Round {0} begins on the {1} board.', round, square(side)) : t('The board grows to {0}.', square(side)),
+				later ? t('Pip drew the left half of the new squares.') : t('Pip drew the small drawing.'),
+				own ? t('The player drew the rest.') : t('The solver drew the rest, in pink.')
+			].join(' ');
+		return [t('Board: {0}', square(side)), ...(later ? [t('Round {0}', round)] : []), t('Generation {0} of {1}', generation, this.last(stage))].join(' · ');
 	}
 }
