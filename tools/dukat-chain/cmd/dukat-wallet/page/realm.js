@@ -2,7 +2,8 @@
 // log again before it makes an NFT. This page draws, and says what the player wants to do.
 import { $, arrows, ask, begin, block, el, fromBase64, landed, NAMED, nice, number, page, press, replace, sends, tell, typing, WAYS, whyNot } from './keplr.js';
 import { art, BEASTS, portrait } from './art.js';
-import { deeds, finish, keepDeeds, keepVase, light, remember, riddles, solve, tasksDone } from './sky-book.js';
+import { afterTrip, answers, chapter, feeling, GODS, firstMeeting, movesOf, newTalk, pick, question, reply, speak, WISHES } from './patron.js';
+import { deeds, finish, keepDeeds, keepTalk, keepVase, light, remember, riddles, solve, talk, tasksDone } from './sky-book.js';
 import { dayNumber, hindAt, hourNumber, isDone, nothingYet, openTasks, riddleOf, VERSES } from './today.js';
 
 const SIDE = 16384, LAND = 256, LANDS = SIDE / LAND;
@@ -608,7 +609,7 @@ const titled = (had) => { const all = seen.labours.filter((l, i) => seen.did[i] 
 function gods() {
   const god = seen.patrons[seen.patron - 1];
   $('patron').hidden = !god;
-  if (god) $('patron').textContent = god.god + ' is your patron on this planet. ' + god.gift + '.';
+  if (god) hears();
   $('choose').hidden = Boolean(god) || !Number(seen.trips);
   $('gods-shut').hidden = Boolean(god) || Number(seen.trips) > 0;
   if (!$('gods').children.length) $('gods').append(...seen.patrons.map((p, i) => el('label', {}, el('input', { type: 'radio', name: 'god', value: i + 1, required: true }), el('span', {}, el('b', { textContent: p.god }), el('small', { textContent: p.gift })))));
@@ -621,6 +622,56 @@ function gods() {
   }));
 }
 sends($('choose'), (f) => { const god = seen.patrons[f.god - 1]; return [{ do: 'patron', planet, god: Number(f.god) }, (result, fee) => tell(god.god + ' watches over you', god.gift + ', on every trip on this planet. ' + landed(result, fee))]; });
+/** The god of this planet, as patron.js knows them. The chain keeps only which one it is. */
+const patronHere = () => GODS[seen.patron - 1];
+const seedHere = () => seen.seed + ',' + mineHere();
+/** Where a god may point to: a lair whose labour is not done, or the hind. */
+const secrets = () => [...seen.lairs.flatMap((l, i) => (l.asleep || seen.did[seen.labours.findIndex((one) => one.beast === i + 1)] ? [] : [{ id: 'lair' + i, words: 'the lair of the ' + seen.beasts[i].name }])),
+  ...(hind ? [{ id: 'hind', words: 'where the golden hind grazes now' }] : [])];
+let thinks = ''; // whose words are being looked for
+/** Shows what the god says, and lets them speak if something has happened. */
+function hears() {
+  const god = patronHere(), key = mineHere(), s = firstMeeting(talk(key) || newTalk()), n = s.now;
+  replace2($('god-face'), god.name, () => [portrait(god.name, '#7CAC58')]);
+  $('god-name').textContent = god.name + ' is ' + feeling(s.trust);
+  $('god-gift').textContent = 'Your patron on this planet. ' + seen.patrons[seen.patron - 1].gift + '.';
+  $('god-said').textContent = n ? n.words : god.name + ' looks up …';
+  $('god-end').hidden = !n?.end;
+  $('god-end').textContent = n?.end ? 'You: “' + n.say + '.” ' + god.name + ': “' + n.end + '”' : '';
+  const wish = n?.wish && !n.said ? n.wish : s.wish?.id;
+  $('god-wish').hidden = !wish;
+  if (wish) $('god-wish').replaceChildren(el('b', { textContent: n?.wish && !n.said ? 'The favour: ' : 'Your promise: ' }), WISHES[wish][0] + '. There is no hurry.');
+  $('god-whose').hidden = !n?.own;
+  $('god-whose').textContent = 'These words come from the language model on this computer. They can be wrong. What counts is written by the game.';
+  const can = answers(s);
+  $('god-acts').hidden = !can.length;
+  replace2($('god-acts'), JSON.stringify([key, s.met, can]), () => can.map((a) => button(a.say, () => {
+    const now = reply(talk(key), a.id, god);
+    keepTalk(key, now);
+    if (now.now.said === 'show') { pointTo(now.now.aim); const to = now.now.aim === 'hind' ? hind : seen.lairs[now.now.aim.slice(4)]; if (to) return void (gods(), steps(), goTo(to, 512)); }
+    gods();
+    steps();
+    $('god-name').tabIndex = -1;
+    $('god-name').focus({ preventScroll: true });
+  })));
+  if (s.waits && !walking() && thinks !== key) speaks(s, god, key);
+}
+/** The model picks a move and finds the words. If it can't, the fixed rule does. Either way the choice is kept. */
+async function speaks(s, god, key) {
+  thinks = key;
+  const moves = movesOf(s, god, secrets(), seedHere());
+  let said = {};
+  try { said = await ask('realm/scene', question(s, god, moves)); } catch { /* the fixed rule picks */ }
+  const now = firstMeeting(talk(key) || newTalk());
+  thinks = '';
+  if (now.waits?.id === s.waits.id) { // no other trip has ended in the meantime
+    const line = chapter(s, god), next = speak(now, moves.find((m) => m.id === said.move) || pick(s, moves, seedHere()), said.words);
+    keepTalk(key, next);
+    if (line) remember(['god', seen.chainId, planet, s.waits.id, 'kept'].join(), seen.name, line);
+    if (next.now.tale) remember(['god', seen.chainId, planet, s.waits.id].join(), seen.name, chapter(next, god));
+  }
+  if (page.me && mineHere() === key) { gods(); steps(); }
+}
 /** Moves the map to a place. */
 function goTo(at, zoom) { view = { x: at.x, y: at.y, zoom }; status(); again(); map.focus({ preventScroll: true }); $('stage').scrollIntoView({ block: 'start', behavior: 'instant' }); }
 
@@ -731,6 +782,7 @@ function ended() {
   $('end-tasks').textContent = 'Pip is glad. Done: ' + new Intl.ListFormat('en-GB').format(done.map((one) => small(one.words))) + '.';
   did.foes.sort((a, b) => BEASTS.includes(b) - BEASTS.includes(a)); // the monster comes first on the vase
   if (t.beaten || t.finds.length || t.camps.length || did.hind) keepVase(tripKey(), { planet: seen.name, home: !t.fell, beaten: t.beaten, hind: did.hind, foes: did.foes.slice(0, 2), animals: t.finds.map((f) => seen.species[f.species].name), camps: t.camps.length, won: Boolean(t.conquered) });
+  if (page.me && seen.patron) keepTalk(mineHere(), afterTrip(firstMeeting(talk(mineHere()) || newTalk()), { fell: t.fell, did, conquered: Boolean(t.conquered), beasts: t.slain.map((i) => seen.beasts[i].name), animals: t.finds.map((f) => seen.species[f.species].name) }));
   $('end-title').textContent = !t.fell ? 'You are home' : t.hearts > 0 ? 'Your time is over' : 'You fell';
   $('end-words').textContent = (t.fell ? 'What this trip found is lost' + (t.finds.length ? ', but your raven brought one animal home. ' : '. All that you had before is safe. ') : '') + (t.beaten ? 'You beat ' + plural(t.beaten, 'enemy', 'enemies') + '.' : t.fell ? '' : 'It was a quiet walk.');
   $('end-finds').replaceChildren(...t.finds.map((f) => el('li', {}, portrait(seen.species[f.species].name, CYAN), el('span', { textContent: seen.species[f.species].name + ' from ' + landName(f.land) }))),
@@ -1009,6 +1061,7 @@ function steps() {
   const able = (cost, have) => cost && GOODS.every((k) => Number(have[k] || 0) >= Number(cost[k] || 0));
   const step = !page.me || !Number(seen.trips) ? ''
     : !seen.patron ? 'Choose a god as your patron.'
+      : answers(talk(mineHere()) || newTalk()).length ? patronHere().name + ' has something to tell you. Touch “Patron”.'
       : !mine.length ? 'Free a land. Its harvest pays for everything you build.'
         : mine.length > awake.length ? 'One of your camps sleeps under water. Walk there and build a new one higher up.'
           : awake.some((l) => l.full && !l.held) ? 'Collect the harvest. No more comes in until you do.'

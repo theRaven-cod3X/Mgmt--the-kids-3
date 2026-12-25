@@ -98,7 +98,17 @@
     </div>
     <p class="block quiet" id="room-shut">The map room opens when your first trip is handed in.</p>
     <h2 id="gods-title">Your patron</h2>
-    <p class="block" id="patron" hidden></p>
+    <div class="block god" id="patron" hidden>
+      <div id="god-face"></div>
+      <div>
+        <h3 id="god-name"></h3>
+        <p class="quiet" id="god-gift"></p>
+        <div aria-live="polite"><p class="said" id="god-said"></p><p class="said" id="god-end" hidden></p></div>
+        <p id="god-wish" hidden></p>
+        <div class="acts" id="god-acts" role="group" aria-label="Your answer" hidden></div>
+        <p class="quiet small" id="god-whose" hidden></p>
+      </div>
+    </div>
     <p class="block quiet" id="gods-shut">After your first trip on this planet you can choose a god as your patron.</p>
     <form id="choose" class="block" hidden>
       <p>Choose one god. The gift is small, and the choice is for good on this planet.</p>

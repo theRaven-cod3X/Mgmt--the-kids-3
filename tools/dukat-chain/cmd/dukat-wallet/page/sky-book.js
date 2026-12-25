@@ -1,7 +1,7 @@
 // What this browser remembers of the world: the shapes a player came close to, as stars, a vase for each trip, and the
 // player's story. It is not on the chain and is worth nothing. No address and no coin is written on it.
 
-const SKY = 'dukat-sky', VASES = 'dukat-vases', STORY = 'dukat-story', TASKS = 'dukat-tasks', RIDDLES = 'dukat-riddles', TRIP = 'dukat-trip';
+const SKY = 'dukat-sky', VASES = 'dukat-vases', STORY = 'dukat-story', TASKS = 'dukat-tasks', RIDDLES = 'dukat-riddles', GODS = 'dukat-gods', TRIP = 'dukat-trip';
 const MOST = 60; // vases. The oldest goes first
 const LINES = 300; // of the story
 
@@ -93,6 +93,10 @@ export const finish = (day) => { if (!tasksDone().includes(day)) write(TASKS, [.
 /** How many riddles were solved, by planet and player. The key is hashed, as for a vase. */
 export const riddles = (key) => read(RIDDLES, {})[hash(key)] || 0;
 export const solve = (key) => write(RIDDLES, { ...read(RIDDLES, {}), [hash(key)]: riddles(key) + 1 });
+
+/** What was said between a player and their god (patron.js), by planet and player. The key is hashed. */
+export const talk = (key) => read(GODS, {})[hash(key)] || null;
+export const keepTalk = (key, said) => write(GODS, { ...read(GODS, {}), [hash(key)]: said });
 
 /** What the trip under way has done, so that a reload does not forget it. */
 export const deeds = (key) => { const kept = read(TRIP, null); return kept?.id === hash(key) ? kept.did : null; };

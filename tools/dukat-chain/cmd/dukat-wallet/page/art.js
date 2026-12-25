@@ -42,13 +42,24 @@ export const ART = {
   cerberus: ['u..uu..u', 'ruuruuru', 'uuuuuuuu', 'w.uwwu.w', '.uuuuuu.', '.uuuuuu.', '.uu..uu.', '.u....u.'],
   lair: ['........', '...ss...', '..ssss..', '.sskkss.', '.skkkks.', 'sskkkkSs', 'sSkkkkSs', 'SSkkkkSS'],
 };
+/** The faces of the patron gods. Only this page draws them, so they are not among the pictures that the Godot world shares. */
+const FACES = {
+  Athena: ['..rrr...', '.ryyyr..', '.yyyyyr.', '.ykppkr.', '.yppppy.', '..pppp..', '.wwwwww.', 'wwwwwwww'],
+  Artemis: ['..V..V..', '..bVVb..', '.bbbbbb.', '.bkppkb.', '.bppppb.', '.b.pp.b.', '.gggggg.', 'gggggggg'],
+  Hermes: ['w..yy..w', 'wwyyyyww', '.yyyyyy.', '..kppk..', '..pppp..', '...pp...', '.oooooo.', 'oooooooo'],
+  Demeter: ['.y.yy.y.', '.yyyyyy.', '.oooooo.', '.okppko.', '.oppppo.', '.o.pp.o.', '.GGGGGG.', 'GGGGGGGG'],
+  Asclepius: ['..ssss.g', '.ssssssg', '.skppks.', '.spppps.', '.ssrrss.', '..ssss.g', '.wwwwwwg', 'wwwwwwgg'],
+  Poseidon: ['.y.yy.y.', '.yyyyyy.', '.tttttt.', '.tkppkt.', '.tppppt.', '.tttttt.', '..tttt..', 'bbbbbbbb'],
+  Hephaestus: ['..SSSS..', '.SSSSSS.', '.rkppkr.', '.rppppr.', '.rrkkrr.', '..rrrr..', '.bbbbbb.', 'bbbbbbbb'],
+  Pan: ['y......y', 'yy.bb.yy', '.bbbbbb.', '.bkppkb.', 'bbppppbb', '..bkkb..', '..bbbb..', '.gggggg.'],
+};
 // The great monsters among them, in the chain's order.
 export const BEASTS = ['lion', 'hydra', 'boar', 'bird', 'bull', 'cerberus'];
 const pictures = new Map();
 export function art(name) {
   if (!pictures.has(name)) {
     const c = el('canvas', { width: 8, height: 8 }), ctx = c.getContext('2d');
-    ART[name].forEach((row, y) => [...row].forEach((ink, x) => { if (ink !== '.') { ctx.fillStyle = INK[ink]; ctx.fillRect(x, y, 1, 1); } }));
+    (ART[name] || FACES[name]).forEach((row, y) => [...row].forEach((ink, x) => { if (ink !== '.') { ctx.fillStyle = INK[ink]; ctx.fillRect(x, y, 1, 1); } }));
     pictures.set(name, c);
   }
   return pictures.get(name);
