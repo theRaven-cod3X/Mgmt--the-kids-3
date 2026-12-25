@@ -110,7 +110,7 @@ function shelves() {
   shelf($('known'), known);
   $('hold').hidden = !hand;
   $('forget').hidden = !hand?.own;
-  $('hand').textContent = hand ? 'Now click on the board, and it is there.' : 'Choose a shape, then click on the board. Or draw your own and keep it as a preset.';
+  $('hand').textContent = hand ? 'Now click on the board, and it is there.' : 'Choose a shape, then click on the board. Or draw your own and keep it as a template.';
 }
 function take(s) { hand = s && { name: s.name, own: s.own, rows: s.rows }; shelves(); draw(); }
 $('turn').onclick = () => { hand.rows = turned(hand.rows); shelves(); };
@@ -130,8 +130,8 @@ $('keep').onsubmit = (e) => {
   const name = $('title').value.trim(), rows = trimmed(cells, n), others = own.filter((p) => p.name !== name);
   if (!name) return;
   if (!rows) return wrong('The board is empty. Draw something first.');
-  if (Math.max(rows.length, rows[0].length) > WIDEST) return wrong(`A preset can be ${WIDEST} squares wide and high at most.`);
-  if (others.length >= MOST) return wrong(`There is room for ${MOST} presets. Forget one first.`);
+  if (Math.max(rows.length, rows[0].length) > WIDEST) return wrong(`A template can be ${WIDEST} squares wide and high at most.`);
+  if (others.length >= MOST) return wrong(`There is room for ${MOST} templates. Forget one first.`);
   if (!store([...others, { name, rows }])) return;
   $('title').value = '';
   shelves();

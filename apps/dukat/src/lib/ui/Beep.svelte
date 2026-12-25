@@ -4,7 +4,7 @@
 	import { wallet, whyNot } from '#lib/api.ts';
 	import { ahead, BEEP, drawFor, DRAWS, ground, GROUND, held, INK, join, keep, met, NEXT, onward, PIP, RUN, WILD, winner, YOU } from '#lib/beep.ts';
 	import { bytes } from '#lib/board.ts';
-	import { hand, type Table } from '#lib/hand.svelte.ts';
+	import { hand, lines, type Look, type Table } from '#lib/hand.svelte.ts';
 	import { trimmed } from '#lib/patterns.ts';
 	import { t } from '#lib/tongue.ts';
 	import type { World } from '#lib/types.ts';
@@ -12,6 +12,7 @@
 	import Dialog from './Dialog.svelte';
 	import Easel from './Easel.svelte';
 	import ShapeMenu from './ShapeMenu.svelte';
+	import Zoom from './Zoom.svelte';
 
 	let { world, onclose }: { world: World; onclose: () => void } = $props();
 	type Side = 'now' | 'next';
@@ -29,6 +30,7 @@
 	let told = $state(''); // beside the shapes
 	let joined = $state(true);
 	let front = $state<Side>('now'); // on a phone this board is large, and the other small beside the shapes
+	const looks = $state<{ now?: Look; next?: Look }>({});
 	const you = $derived(held(boards.now, YOU));
 	const drew = $derived(boards.left.now < INK || boards.left.next < INK);
 	const sides = $derived([{ who: t('You'), has: you, ink: hand.ink }, { who: t('Pip'), has: held(boards.now, PIP), ink: 'var(--c4)' }, { who: t('Beep'), has: held(boards.now, BEEP), ink: 'var(--beep)' }]);
@@ -41,6 +43,7 @@
 			g.fillStyle = ink;
 			board.forEach((v, i) => v === who && g.fillRect((i % GROUND) * c + 1, Math.floor(i / GROUND) * c + 1, c - 1, c - 1));
 		}
+		lines(g, GROUND, colour('--rule'));
 	};
 
 	/** The next draw, on the board as it is now. */
@@ -48,6 +51,8 @@
 		draw++;
 		[boards, undo, mode] = [{ now: board, next: ahead(board), later: none, left: { now: INK, next: INK } }, [], 'draw'];
 		front = 'now';
+		looks.now?.zoom(0);
+		looks.next?.zoom(0);
 		news = '';
 		told = t('Choose a shape, then press the board.');
 	}
@@ -102,6 +107,7 @@
 	};
 	const table: Table = {
 		most: INK,
+		zooms: true,
 		undo: () => {
 			const last = undo.at(-1);
 			if (last) [boards, undo] = [last, undo.slice(0, -1)];
@@ -160,8 +166,8 @@
 		<div class="pair">
 			{#each [['now', t('The board now')], ['next', t('The next board')]] as const as [side, name] (side)}
 				<figure class={[side === front && 'front']}>
-					<figcaption><b>{name}</b>{#if mode === 'draw'}<span>{leftOn(side)}</span>{/if}</figcaption>
-					<Easel n={GROUND} label={name} around open={mode === 'draw'} paint={paint(boards[side])} free={free(side)} put={put(side)} pen={pen(side)} says={(x) => (told = x)} onfront={() => (front = side)} />
+					<figcaption><b>{name}</b>{#if mode === 'draw'}<span>{leftOn(side)}</span><Zoom look={looks[side]} />{/if}</figcaption>
+					<Easel n={GROUND} label={name} around open={mode === 'draw'} paint={paint(boards[side])} free={free(side)} put={put(side)} pen={pen(side)} says={(x) => (told = x)} onfront={() => (front = side)} bind:look={looks[side]} />
 				</figure>
 			{/each}
 		</div>
@@ -185,7 +191,7 @@
 	.arena { display: grid; gap: 12px; }
 	.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
 	figure { margin: 0; display: grid; gap: 6px; align-content: start; justify-items: center; min-width: 0; }
-	figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; width: min(100%, 46dvh); font-variant-numeric: tabular-nums; }
+	figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; width: min(100%, 46dvh); font-variant-numeric: tabular-nums; }
 	figure :global(canvas) { width: min(100%, 46dvh); }
 	.tools { display: grid; gap: 8px; min-width: 0; }
 	.news { text-align: center; font-weight: 750; }
@@ -199,7 +205,7 @@
 		.tools { order: 3; }
 		.front figcaption, .front :global(canvas) { width: min(100%, 50dvh); }
 		figure:not(.front) :global(canvas) { --small: 1; cursor: pointer; border-color: var(--hue); }
-		figure:not(.front) figcaption span { display: none; }
+		figure:not(.front) figcaption :global(span) { display: none; }
 	}
 	.last { position: sticky; bottom: 0; padding-block: 10px 0; background: var(--ground); }
 </style>

@@ -175,6 +175,17 @@ figcaption .count { margin: 0 0 0 auto; padding: 0; min-height: 0; font-weight: 
 .hands button { flex: 1 1 auto; min-height: 44px; padding: 6px 10px 8px; font-size: .98rem; clip-path: none; border-radius: 10px; }
 .hands button[hidden] { display: none; }
 .says-hand:empty { display: none; }
+.zoom { display: flex; gap: 4px; margin-inline-start: 4px; }
+.zoom button { inline-size: 44px; min-height: 44px; padding: 0 0 3px; font-size: 1.4rem; line-height: 1; clip-path: none; border-radius: 10px; }
+.zoom button:disabled { opacity: .4; }
+.maker { display: grid; gap: 8px; }
+.maker .easel { max-inline-size: 46dvh; margin-inline: auto; }
+.maker-top { display: flex; align-items: center; gap: 0 8px; }
+.maker-top .count { margin-inline-start: auto; padding: 0; min-height: 0; font-weight: 800; }
+.maker-top .count { white-space: nowrap; }
+.maker label { margin: 0; }
+.off-colour { color: var(--bad); font-weight: 750; }
+:is(.zoom, .menu > div)[hidden], .plays .zoom { display: none; }
 @media (min-width: 760px) {
   .now { grid-template-columns: minmax(0, 260px) minmax(0, 440px) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; gap: 14px 26px; padding: 24px 26px 26px; }
   .now > .small-state { grid-area: 1 / 1; }
@@ -215,6 +226,7 @@ figcaption .count { margin: 0 0 0 auto; padding: 0; min-height: 0; font-weight: 
   .two :is(figcaption, canvas) { inline-size: 100%; }
   .two figure:not(.front) canvas { --small: 1; cursor: pointer; border-color: var(--hue); }
   .two figure:not(.front) .count { margin: 0; font-size: .84rem; }
+  .two figure:not(.front) .zoom { display: none; }
   .plays .two { grid-template-columns: 1fr; }
   .plays .two :is(figcaption, canvas) { inline-size: min(100%, 33dvh); }
 #beep .sheet > .acts button { flex: 1 1 auto; padding-inline: 8px; font-size: 1rem; }

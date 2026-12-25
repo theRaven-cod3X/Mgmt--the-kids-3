@@ -1,6 +1,7 @@
 // What a player draws with on the wallet's page and in the desktop app: the shapes, the colours, and the field at a growth.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { drawing, easel } from '../tools/dukat-chain/cmd/dukat-wallet/page/easel.js';
 import { HAND, handCells, handText, onNew } from '../tools/dukat-chain/cmd/dukat-wallet/page/hand.js';
 import { chanceSeed, COLOURS, costs, inside, KINDS, line, onChain, PEN, taken } from '../tools/dukat-chain/cmd/dukat-wallet/page/palette.js';
 import { SEEDS } from '../tools/dukat-chain/cmd/dukat-wallet/page/shapes.js';
@@ -61,4 +62,39 @@ test('the drawing at a growth goes to the chain and back, and the old board is n
   assert.equal(atob(handText(cells)).length, 512);
   assert.deepEqual(handCells(handText(cells)), cells);
   assert.ok(!onNew(0) && !onNew(31) && !onNew(64 * 31 + 31));
+});
+
+test('two fingers look closer and draw nothing, and then a finger presses the square that it sees', () => {
+  /** @type {Record<string, (e: object) => void>} */
+  const hears = {};
+  const pen2d = new Proxy({}, { get: () => () => {}, set: () => true });
+  const canvas = { width: 640, clientWidth: 640, clientHeight: 640, clientLeft: 0, clientTop: 0, getContext: () => pen2d, setPointerCapture() {}, hasPointerCapture: () => true,
+    getBoundingClientRect: () => ({ left: 0, top: 0 }), addEventListener: (/** @type {string} */ is, /** @type {(e: object) => void} */ act) => { hears[is] = act; } };
+  const cells = drawing([64], () => {});
+  let level = 1, shape = PEN;
+  const board = easel(/** @type {any} */ (canvas), { n: 64, hold: () => shape, ink: () => '#000000', paint: () => {}, free: () => true, put: (squares) => cells.put(0, squares),
+    pen: (squares, first) => cells.pen(0, squares, first), zoomed: (z) => { level = z; } });
+  const touch = (/** @type {string} */ is, /** @type {number} */ x, /** @type {number} */ y, id = 1) => hears['pointer' + is]({ pointerId: id, pointerType: 'touch', isPrimary: id === 1, button: 0, clientX: x, clientY: y });
+  const tap = (/** @type {number} */ x, /** @type {number} */ y) => { touch('down', x, y); touch('up', x, y); };
+  const lives = () => [...cells.of(0).keys()].filter((i) => cells.of(0)[i]);
+
+  tap(5, 5);
+  assert.deepEqual(lives(), [0]);
+  // Two fingers around the middle, from 80 to 320 apart: four times as close, and the middle stays where it is.
+  touch('down', 280, 320); touch('down', 360, 320, 2);
+  touch('move', 160, 320); touch('move', 480, 320, 2);
+  touch('up', 480, 320, 2); touch('move', 100, 100); touch('up', 100, 100);
+  assert.equal(level, 4);
+  assert.deepEqual(lives(), [0], 'a pinch draws nothing');
+  tap(325, 325); // 40 to a square now, and the square in the top left corner is 24, 24
+  assert.deepEqual(lives(), [0, 32 * 64 + 32]);
+  touch('down', 5, 5); touch('move', 85, 5); touch('up', 85, 5);
+  assert.deepEqual(lives().slice(1, 4), [24 * 64 + 24, 24 * 64 + 25, 24 * 64 + 26], 'a line goes on square by square');
+  shape = { name: 'Block', rows: ['##', '##'] };
+  tap(405, 5);
+  assert.equal(cells.count(0), 9);
+  board.zoom(100); assert.equal(level, 8, 'not closer than 8 squares');
+  board.zoom(0); assert.equal(level, 1);
+  cells.undo(); cells.undo(); cells.undo();
+  assert.deepEqual(lives(), [0]);
 });

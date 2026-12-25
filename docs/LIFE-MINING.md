@@ -98,7 +98,11 @@ Up to 8,192 × 8,192 you build your world with Pip alone. From there on Beep wan
 
 ## Try it
 
-**What you draw with.** One menu stands below the boards, at the start, at a growth and against Beep: single squares, the twelve zodiac animals, Conway's shapes, seeds (one of them made by chance, a new one with each press) and your own shapes, which are the presets of the testing grounds. A shape goes down where you press. Single squares also draw lines. You choose one of eight colours or mix your own, as long as it is not nearly Pip's or Beep's. The colour stays on your computer, and the chain gets the nearest of its three. The code is `palette.js`, `easel.js` and `shape-menu.js` in the [page](../tools/dukat-chain/cmd/dukat-wallet/page), and the app uses the first two as they are.
+**What you draw with.** One menu stands below the boards, at the start, at a growth and against Beep: single squares, the twelve zodiac animals, Conway's shapes, seeds (one of them made by chance, a new one with each press) and your own templates, which the testing grounds share. A shape goes down where you press. Single squares also draw lines. *Adjust* opens any shape on a small board, where you change it square by square, name it and save it as a template. *Save as template* does the same with what you drew.
+
+**Looking closer.** A board of 16 squares and more can be pinched with two fingers, up to 8 squares across, and moved with two fingers. The buttons + and −, the same keys, and the wheel with Ctrl do that too. A pinch never draws. The zoom changes nothing in the drawing. Somebody who only watches sees the whole board.
+
+**Colours.** You choose one of eight colours or mix your own, as long as it is not nearly Pip's or Beep's. The colour stays on your computer, and the chain gets the nearest of its three. The code is `palette.js`, `easel.js` and `shape-menu.js` in the [page](../tools/dukat-chain/cmd/dukat-wallet/page), and the app uses the first two as they are.
 
 **Drawing at a growth.** The page and the app can show the next board as a close-up of 64 × 64 squares around the corner where the old board ends, for up to 48 squares on the new ground. They offer it only when the chain says that it takes drawings (`hand` in the wallet's answer). No chain does yet: that rule needs a vote of the members.
 

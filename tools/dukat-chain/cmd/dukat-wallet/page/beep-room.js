@@ -1,9 +1,9 @@
 // The window of the match against Beep. The rules are in beep.js. It signs nothing and sends nothing.
 import { $, ask, el, fromBase64, whyNot } from './keplr.js';
 import { ahead, BEEP, drawFor, DRAWS, ground, GROUND, held, INK, join, LINES, NEXT, onward, PIP, RUN, WILD, winner, YOU } from './beep.js';
-import { easel } from './easel.js';
+import { easel, lines } from './easel.js';
 import { trimmed } from './testing.js';
-import { held as inHand, ink, serve, show as showMenu, tellHand } from './shape-menu.js';
+import { held as inHand, ink, serve, show as showMenu, tellHand, zoomBar } from './shape-menu.js';
 
 const KEEP = 'dukat-beep';
 /** The matches on this computer: for each world and width whether the last one was won, and how many were. */
@@ -19,7 +19,6 @@ function keep(id, side, won) {
 }
 
 const count = (n) => n.toLocaleString('en');
-const squares = (n) => n + (n === 1 ? ' square' : ' squares');
 let world = null, start = null, mode = 'wait', turn = 0, place = 0, draw = 0, ended = () => {};
 // The two boards. "after" is where the player drew on the next one, which otherwise follows from the first.
 let now = new Uint8Array(GROUND * GROUND), next = now, after = now, left = { now: INK, next: INK };
@@ -28,12 +27,14 @@ const boards = ['now', 'next'].map((id) => {
   const canvas = $('beep-' + id), board = () => (id === 'now' ? now : next);
   const room = easel(canvas, {
     n: GROUND, around: true, hold: inHand, ink, open: () => mode === 'draw' && !small(canvas),
+    zoomed: zoomBar(canvas.closest('figure').querySelector('figcaption'), (by) => room.zoom(by)),
     paint: (g, c) => {
       const colourOf = (at) => getComputedStyle(at).color;
       for (const [who, colour] of [[WILD, colourOf(canvas)], [YOU, ink()], [PIP, '#F2A33A'], [BEEP, colourOf($('beep-says'))]]) {
         g.fillStyle = colour;
         board().forEach((v, i) => { if (v === who) g.fillRect((i % GROUND) * c + 1, Math.floor(i / GROUND) * c + 1, c - 1, c - 1); });
       }
+      lines(g, GROUND, getComputedStyle(canvas).borderTopColor);
     },
     free: (squares) => squares.length <= left[id] && squares.every((i) => !board()[i]),
     put: (squares) => {
@@ -69,7 +70,7 @@ function show() {
   $('beep').classList.toggle('plays', mode === 'run' || mode === 'end');
   $('beep-go').hidden = mode !== 'draw'; $('beep-go').disabled = !drew();
   $('beep-again').hidden = $('beep-done').hidden = mode !== 'end'; $('beep-leave').hidden = mode === 'end';
-  for (const { id } of boards) $('beep-left-' + id).textContent = mode === 'draw' ? squares(left[id]) + ' left' : '';
+  for (const { id } of boards) $('beep-left-' + id).textContent = mode === 'draw' ? left[id] + ' left' : '';
   if (mode === 'draw') { $('beep-news').textContent = 'Draw ' + draw + ' of ' + DRAWS; serve($('beep-tools'), forBeep, paint); showMenu(); }
 }
 const keepLast = () => undo.push([now, next, after, { ...left }]);
@@ -85,7 +86,7 @@ function lay(id, squares) {
   next = join(plain, after, YOU);
 }
 function back() { const last = undo.pop(); if (last) [now, next, after, left] = last; show(); }
-const forBeep = { most: INK, undo: back, canUndo: () => undo.length > 0,
+const forBeep = { zooms: true, most: INK, undo: back, canUndo: () => undo.length > 0,
   forMe: () => {
     keepLast();
     for (const [id, board] of [['now', () => now], ['next', () => next]]) { const was = board(), b = was.slice(); drawFor(b, left[id]); lay(id, [...b.keys()].filter((i) => b[i] && !was[i])); }
@@ -96,7 +97,7 @@ const forBeep = { most: INK, undo: back, canUndo: () => undo.length > 0,
 const says = (line) => { $('beep-says').hidden = !LINES[line]; $('beep-says').textContent = LINES[line] ? '“' + LINES[line] + '”' : ''; };
 /** The next draw, on the board as it is now. */
 function again(board) {
-  draw++; mode = 'draw'; front('now'); undo.length = 0; left = { now: INK, next: INK };
+  draw++; mode = 'draw'; front('now'); for (const { room } of boards) room.zoom(0); undo.length = 0; left = { now: INK, next: INK };
   now = board; next = ahead(board); after = new Uint8Array(board.length);
   show();
 }
