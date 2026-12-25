@@ -1,5 +1,6 @@
 <script lang="ts">
 	// A world as a moving picture: its life from the first game to now, over and over, in at most half a minute.
+	// Where it is follows from the clock, so it goes on while another room is open.
 	import { wallet } from '#lib/api.ts';
 	import { colourOf, paint, replay, stagesOf } from '#lib/board.ts';
 	import { t } from '#lib/tongue.ts';
@@ -29,27 +30,26 @@
 		const every = Math.ceil(all.length / FRAMES);
 		return all.filter((m, i) => m.part || i % every === 0 || i === all.length - 1);
 	});
-	let at = 0;
 	$effect(() => {
 		if (!seen || !moments.length) return;
-		const show = () => {
+		const [PACE, STAY] = [110, 3000];
+		const last = moments.length - 1;
+		const show = (at: number) => {
 			const m = moments[at];
 			const { side, generations: known, picture } = stages[m.stage];
 			const cells = picture(known.indexOf(m.generation));
 			paint(canvas, side, (i) => cells[i], m.part);
 		};
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-			at = moments.length - 1;
-			return show();
+			return show(last);
 		}
 		let clock: ReturnType<typeof setTimeout>;
 		const go = () => {
-			show();
-			const last = at === moments.length - 1;
-			at = last ? 0 : at + 1;
-			clock = setTimeout(go, last ? 3000 : 110);
+			const now = Date.now() % (last * PACE + STAY);
+			const at = Math.min(last, Math.floor(now / PACE));
+			show(at);
+			clock = setTimeout(go, at === last ? last * PACE + STAY - now : PACE - (now % PACE));
 		};
-		at %= moments.length;
 		go();
 		return () => clearTimeout(clock);
 	});

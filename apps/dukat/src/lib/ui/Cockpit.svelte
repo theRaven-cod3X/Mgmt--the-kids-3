@@ -1,11 +1,10 @@
 <script lang="ts">
 	// The validator at a glance: the blocks as they come, and its five hearts.
 	import { goto } from '$app/navigation';
-	import { nodeMaking } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
-	import { SPECIES } from '#lib/fossils.ts';
+	import { dig, FIELD, SPECIES } from '#lib/fossils.ts';
 	import { play } from '#lib/play.svelte.ts';
-	import type { Making } from '#lib/types.ts';
+	import { path } from '#lib/tiny.ts';
 	import { count, moment, square, until } from '#lib/words.ts';
 	import Fossil from './Fossil.svelte';
 	import Lighthouse from './Lighthouse.svelte';
@@ -19,29 +18,25 @@
 	$effect(() => {
 		if (height) void play.readBlocks();
 	});
-	// One block after the other is dug up here. The next one waits until this one has been looked at.
-	let stone = $state.raw(play.stone);
-	let looked = $state(true);
+	// The block that grows here. Its picture follows the clock, so it goes on while another room is open.
+	const show = $derived(play.kept.show);
+	const before = $derived(show ? play.kept.stones.filter((s) => s.height < show.height).slice(-6).toReversed() : []);
+	const left = (hash: string) => {
+		const got = dig(hash);
+		return { rest: got?.rest, says: SPECIES.filter((s) => got?.finds[s.id]).map((s) => t(s.name)).join(', ') };
+	};
 	$effect(() => {
-		if (!play.stone || (stone && !looked) || play.stone.hash === stone?.hash) return;
-		stone = play.stone;
-		looked = false;
+		const clock = setInterval(() => play.turn(), 1000);
+		return () => clearInterval(clock);
 	});
-	let pause: ReturnType<typeof setTimeout>;
-	const rests = () => (pause = setTimeout(() => (looked = true), 5000));
-	$effect(() => () => clearTimeout(pause));
 
 	// The block in the making, twice a second: its steps are quick.
-	let making = $state<Making | null>(null);
+	const making = $derived(node?.answers ? play.making : null);
 	$effect(() => {
-		if (!node?.answers) return void (making = null);
-		let asking = false;
-		const clock = setInterval(async () => {
-			if (asking || document.hidden) return;
-			asking = true;
-			making = await nodeMaking().catch(() => null);
-			asking = false;
-		}, 500);
+		if (!node?.answers) return;
+		const ask = () => void (document.hidden || play.readMaking());
+		ask();
+		const clock = setInterval(ask, 500);
 		return () => clearInterval(clock);
 	});
 	const STEPS = [t('It collects payments and votes'), t('A validator proposes it'), t('The validators sign it')];
@@ -112,10 +107,15 @@
 	<div class="block"><p class="quiet">{t('Made in all')}</p><p class="big">{count(play.kept.dug.n)}</p><p class="quiet small">{t('All the blocks this computer has made.')}</p></div>
 </div>
 
-{#if stone}
+{#if show}
 	<section>
 		<div class="between"><h2>{t('In your newest block')}</h2><a class="more" href="/museum">{t('{0} of {1} kinds found', play.facts.kinds, SPECIES.length)}</a></div>
-		<div class="block"><Fossil hash={stone.hash} height={stone.height} {rests} /></div>
+		<div class="block"><Fossil hash={show.hash} height={show.height} since={show.since} />
+			{#if before.length}
+				<h3 style="margin-top:18px">{t('The blocks before it, and what they left')}</h3>
+				<ol class="left">{#each before as s (s.hash)}{const l = $derived(left(s.hash))}<li><svg viewBox="0 0 {FIELD} {FIELD}" aria-hidden="true"><path d={l.rest ? path(l.rest, FIELD) : ''} /></svg><b>{count(s.height)}</b><span class="quiet small">{l.says || t('Nothing with a name was left')}</span></li>{/each}</ol>
+			{/if}
+		</div>
 	</section>
 {/if}
 

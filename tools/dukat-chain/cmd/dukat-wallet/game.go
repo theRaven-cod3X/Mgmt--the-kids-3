@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"os"
-	"runtime"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -1059,7 +1058,7 @@ func (p *program) mine(ctx context.Context, g *gameView, w worldView, a []string
 	fmt.Printf("Looking for %s. Ctrl+C stops it.\n", w.Asked.task())
 	var tries atomic.Uint64
 	began := time.Now()
-	nonce, err := question.Search(ctx, max(1, runtime.NumCPU()-1), &tries)
+	nonce, err := seekCalmly(ctx, question, &tries)
 	if err != nil {
 		return err
 	}

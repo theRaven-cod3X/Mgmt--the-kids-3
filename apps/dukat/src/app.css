@@ -342,6 +342,7 @@ a.xp{min-width:58px;padding:7px 10px 9px;background:var(--well);clip-path:var(--
 .tale{margin:10px 0 8px;font-size:1.08rem;max-width:68ch}.shut{background:var(--well)}
 .dig{display:grid;grid-template-columns:168px minmax(0,1fr);gap:22px;align-items:center}
 .dig canvas{width:168px;height:168px;image-rendering:pixelated;background:var(--well);clip-path:var(--steps)}
+.left{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;margin:10px 0 0;padding:0;list-style:none}.left li{display:grid;align-content:start;gap:2px;overflow-wrap:anywhere}.left svg{width:72px;height:72px;margin-bottom:4px;background:var(--well);fill:var(--life);clip-path:var(--steps);--step:3px}
 .finds{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.finds span{padding:3px 12px 5px;background:var(--well);clip-path:var(--steps);--step:2px}.finds b{margin-inline-start:8px;color:var(--hue)}
 .wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px 20px;padding:26px 26px 22px;background:var(--raise);clip-path:var(--steps)}
 .wall figure{display:grid;gap:10px;align-content:start}.wall figcaption{display:grid;text-align:center;line-height:1.3}

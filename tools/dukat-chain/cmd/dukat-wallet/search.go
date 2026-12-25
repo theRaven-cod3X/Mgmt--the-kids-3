@@ -17,6 +17,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm"
 )
 
 // The search for a bigger board, or for a planet. It outlives this program: a file says what is searched, how far it came
@@ -85,6 +86,49 @@ type question interface {
 	Search(ctx context.Context, processors int, tries *atomic.Uint64) (uint64, error)
 }
 
+// seekCalmly tries one number after the other on half of the processors, behind everything else on this computer: a
+// validator, or several, that must sign in time run here too.
+func seekCalmly(ctx context.Context, q question, tries *atomic.Uint64) (uint64, error) {
+	var try func(uint64) bool
+	switch q := q.(type) {
+	case mining.Puzzle:
+		try = q.Try
+	case realm.PlanetQuestion:
+		try = func(n uint64) bool { return realm.Good(q.Seed(n)) }
+	default:
+		return q.Search(ctx, processors(), tries)
+	}
+	// A search that is over before it begins still says what is wrong with the question.
+	over, stop := context.WithCancel(ctx)
+	stop()
+	if _, err := q.Search(over, 1, new(atomic.Uint64)); err != nil && !errors.Is(err, context.Canceled) {
+		return 0, err
+	}
+	ctx, stop = context.WithCancel(ctx)
+	defer stop()
+	found := make(chan uint64, processors())
+	var all sync.WaitGroup
+	for range processors() {
+		all.Go(func() {
+			runtime.LockOSThread() // never unlocked: the thread ends here, and nobody else gets its low rank
+			calm()
+			for ctx.Err() == nil {
+				if n := tries.Add(1) - 1; try(n) {
+					found <- n
+					stop()
+				}
+			}
+		})
+	}
+	all.Wait()
+	select {
+	case n := <-found:
+		return n, nil
+	default:
+		return 0, ctx.Err()
+	}
+}
+
 func asHash(parts ...any) string {
 	return fmt.Sprintf("%x", sha256.Sum256(fmt.Appendf(nil, "%q", parts)))
 }
@@ -140,8 +184,7 @@ func (m *miner) begin(q question, n noted) {
 		return
 	}
 	go func() {
-		// One processor stays free for the node and the browser.
-		nonce, err := q.Search(ctx, processors(), &s.tries)
+		nonce, err := seekCalmly(ctx, q, &s.tries)
 		m.mutex.Lock()
 		defer m.mutex.Unlock()
 		defer stop()
@@ -180,7 +223,7 @@ func (m *miner) begin(q question, n noted) {
 	}()
 }
 
-func processors() int { return max(1, runtime.NumCPU()-1) }
+func processors() int { return max(1, runtime.NumCPU()/2) }
 
 // note is where the search stands. Numbers that are being tried now are tried again by whoever goes on.
 func (s *search) note() noted {

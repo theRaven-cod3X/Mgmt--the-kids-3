@@ -17,13 +17,14 @@ const AWAY: &str = "127.0.0.1:8122";
 /// It may look for the node first.
 const PATIENCE: Duration = Duration::from_secs(15);
 
-/// What can be opened: every room on one page, the world drawn with Godot, or the harbour with its ships.
+/// What can be opened: every room on one page, the world drawn with Godot, the harbour with its ships, or the city that belongs to no chain.
 #[derive(Clone, Copy, PartialEq, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Room {
     All,
     Drawn,
     Harbour,
+    City,
 }
 
 impl Room {
@@ -33,6 +34,7 @@ impl Room {
             Room::All => "realm.html#planet=",
             Room::Drawn => "shell/#planet=",
             Room::Harbour => "sail.html#to=",
+            Room::City => "city.html#",
         }
     }
 }
@@ -100,6 +102,8 @@ impl Page {
                 Err("the wallet’s page was already open without this game. End it and try again".into())
             }
             Heard::World => browse(&format!("{AT}/{}{planet}", room.address())),
+            // The city needs no world on the chain.
+            Heard::Not(_) if room == Room::City => browse(&format!("{AT}/{}", room.address())),
             Heard::Not(why) => Err(why),
             Heard::Nothing => Err("the game’s page does not answer".into()),
             Heard::Other => Err("another program, or an older wallet page, answers at 127.0.0.1:8119. End it and try again".into()),
