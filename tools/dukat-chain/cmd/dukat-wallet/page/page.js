@@ -129,6 +129,7 @@ function proposalCard(p) {
       return [el('span', { textContent: k[0].toUpperCase() + k.slice(1) }), bar, el('b', { textContent: votes[k] })];
     })));
   }
+  lantern(p, card);
   if (!page.me) return card;
   const acts = el('div', { className: 'acts' });
   const button = (text, intent, done, className = '') => acts.append(el('button', { textContent: text, className, onclick: press(intent, done) }));
@@ -152,12 +153,32 @@ function proposalCard(p) {
   if (p.state === 'passed' && p.actions.length && (seen.founder || !seen.founding || (seen.votes && anyMemberFrom(p) <= now()))) button('Hand it to the timelock', { do: 'queue', id: p.id }, 'It is in the timelock', 'go');
   if (p.state === 'queued' && p.wait && !p.wait.done && p.wait.ready_at <= now()) button('Carry it out', { do: 'carry_out', id: p.wait.id }, 'Carried out', 'go');
   advice(p, card, acts);
+  if (p.lantern) lanternButtons(p, acts, button);
   acts.append(...[reviewButton(p, seen, now), urgentButton(p, seen)].filter(Boolean));
   if (acts.childElementCount) card.append(acts);
   return card;
 }
 
 const STANCES = { for: 'For it', against: 'Against it', amended: 'For it with other words', interest: 'Has an interest and stays out' };
+
+/** The case against a proposal, by a member drawn by lot. It stops nothing. */
+function lantern(p, card) {
+  const l = p.lantern;
+  if (!l) return;
+  const who = page.me?.address === l.bearer ? 'you' : (l.bearer || '').slice(0, 12) + '…';
+  if (l.text) card.append(el('p', { className: 'does', textContent: 'The case against, by a member drawn by lot (' + who + '): ' + l.text }));
+  else if (l.bearer) card.append(el('p', { className: 'quiet', textContent: l.mine ? 'The lot gave you the lantern: you write the best case against this, whatever you think of it. The vote does not wait for you.' : 'The lot chose ' + who + ' to write the best case against this. Nothing is there yet.' }));
+  else if (l.open && l.round_at > now()) card.append(el('p', { className: 'quiet', textContent: 'In ' + until(l.round_at) + ' a lot can choose the member who writes the best case against this.' }));
+}
+
+function lanternButtons(p, acts, button) {
+  const l = p.lantern;
+  if (l.open && !l.bearer && l.round_at <= now()) button('Light the lantern', { do: 'light_lantern', id: p.id }, 'A member is drawn to write the case against it');
+  if (!l.mine || !(l.open || l.final_from > now())) return;
+  acts.append(el('button', { textContent: l.text ? 'Change the case against' : 'Write the case against', className: l.text ? '' : 'go', onclick: () => form({ title: 'The case against', words: 'Against “' + p.title + '”. Write the best reasons there are, whatever you think yourself. It decides nothing.',
+    fields: [{ name: 'text', label: 'Why should the members say no?', small: 'Everyone can read it. You can change it until the vote opens', kind: 'long', most: 2000, value: l.text }],
+    write: (f) => [{ do: 'write_against', id: p.id, ...f }, 'The case against is there'] }) }));
+}
 
 /** What senators say about a proposal, and the buttons to say it. In the founding term the Founder speaks. */
 function advice(p, card, acts) {

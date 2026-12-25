@@ -323,7 +323,7 @@ func (c *chain) message(ctx context.Context, from sdk.AccAddress, in intent) (sd
 		return c.call(ctx, from, timelockCode, object{"execute": object{"id": in.ID}})
 	}
 	switch in.Do {
-	case "open_case", "draw", "seal_answer", "open_answer", "answer", "close_case", "claim_pay":
+	case "open_case", "draw", "seal_answer", "open_answer", "answer", "close_case", "claim_pay", "light_lantern", "write_against":
 		return c.juryMessage(ctx, from, in)
 	case "leave_dao":
 		return c.call(ctx, from, membersCode, object{"leave": object{}})
@@ -405,6 +405,8 @@ type proposalView struct {
 	Rules json.RawMessage `json:"rules,omitempty"`
 	// Urgent: a jury found that this new code cannot wait, so one vote of seven days decides, by the Charter's majority.
 	Urgent bool `json:"urgent,omitempty"`
+	// Lantern is the case against it, by a member drawn by lot. Nothing on a chain that does not know it yet.
+	Lantern *lanternView `json:"lantern,omitempty"`
 
 	State string `json:"state"` // the contract's word for where it stands
 	Round uint8  `json:"round,omitempty"`

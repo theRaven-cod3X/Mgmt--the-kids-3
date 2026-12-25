@@ -10,6 +10,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 
@@ -217,6 +218,18 @@ func (c *chain) juryMessage(ctx context.Context, from sdk.AccAddress, in intent)
 		msg = object{"close": object{"case": in.ID}}
 	case "claim_pay":
 		msg = object{"claim_pay": object{}}
+	case "light_lantern":
+		var l *lanternView
+		if err := c.ask(ctx, juryCode, object{"lantern": object{"proposal": in.ID}}, &l); err != nil || l == nil {
+			return nil, fmt.Errorf("proposal %d has no lantern to light", in.ID)
+		}
+		signature, err := roundOut(ctx, l.Round, l.RoundAt)
+		if err != nil {
+			return nil, err
+		}
+		msg = object{"light": object{"proposal": in.ID, "signature": signature}}
+	case "write_against":
+		msg = object{"against": object{"proposal": in.ID, "text": strings.TrimSpace(in.Text)}}
 	default:
 		return nil, fmt.Errorf("%q is not something this program does", in.Do)
 	}
@@ -232,10 +245,15 @@ func (c *chain) lot(ctx context.Context, id uint64) ([]byte, error) {
 	if x.stage(); x.Stage != "lot" {
 		return nil, errors.New("this jury is already drawn, or the case is over")
 	}
-	if wait := time.Until(time.Unix(int64(x.RoundAt), 0)); wait > 0 {
+	return roundOut(ctx, x.Round, x.RoundAt)
+}
+
+// roundOut fetches a round of the beacon, if its time has come.
+func roundOut(ctx context.Context, round, at uint64) ([]byte, error) {
+	if wait := time.Until(time.Unix(int64(at), 0)); wait > 0 {
 		return nil, fmt.Errorf("the number for this lot comes in %d seconds. Nobody knows it before", int(wait.Seconds())+1)
 	}
-	return fetchRound(ctx, x.Round)
+	return fetchRound(ctx, round)
 }
 
 func fetchRound(ctx context.Context, round uint64) ([]byte, error) {
@@ -317,6 +335,56 @@ type caseView struct {
 	Handed   bool     `json:"handed,omitempty"` // and its sealed answer is in, not opened yet
 	Mine     string   `json:"mine,omitempty"`   // and gave this answer
 	Advice   []string `json:"advice,omitempty"` // what a panel's members wrote
+}
+
+// lanternView is the case against a proposal, and the member the lot gave it to.
+type lanternView struct {
+	Round     uint64 `json:"round"`
+	RoundAt   uint64 `json:"round_at"`
+	Bearer    string `json:"bearer,omitempty"`
+	Text      string `json:"text,omitempty"`
+	Written   uint64 `json:"written,omitempty"`
+	Open      bool   `json:"open"`       // somebody can still draw the member, or the member can still write a first text
+	FinalFrom uint64 `json:"final_from"` // the vote opens, and a text stays as it is
+	Mine      bool   `json:"mine,omitempty"`
+}
+
+// lookAtLanterns asks about the proposals whose vote is still to come or open. Juries from before the lantern do not
+// know the question.
+func (c *chain) lookAtLanterns(ctx context.Context, v *view) error {
+	for i := range v.Proposals {
+		p := &v.Proposals[i]
+		if !slices.Contains([]string{"deliberation", "voting", "gap", "review"}, p.State) {
+			continue
+		}
+		if err := c.ask(ctx, juryCode, object{"lantern": object{"proposal": p.ID}}, &p.Lantern); err != nil {
+			if strings.Contains(err.Error(), "unknown variant") {
+				return nil
+			}
+			return err
+		}
+		if l := p.Lantern; l != nil {
+			l.Mine = v.Address != "" && l.Bearer == v.Address
+		}
+	}
+	return nil
+}
+
+// words says who writes against the proposal, and what is there. now is the chain's clock.
+func (l *lanternView) words(id uint64, now int64) string {
+	switch {
+	case l.Text != "":
+		return "The case against, by a member drawn by lot (" + l.Bearer + "): " + printable(l.Text)
+	case l.Mine && l.Open:
+		return fmt.Sprintf("The lot gave you the lantern: write the best case against it with \"jury against WALLET %d TEXT\"", id)
+	case l.Bearer != "":
+		return "The lot chose " + l.Bearer + " to write the best case against it. Nothing is there yet, and the vote does not wait"
+	case l.Open && now >= int64(l.RoundAt):
+		return fmt.Sprintf("Anyone can now draw the member who writes the case against it: \"jury lantern WALLET %d\"", id)
+	case l.Open:
+		return "The lot will choose a member to write the best case against it"
+	}
+	return "Nobody wrote a case against it"
 }
 
 // stage reads "lot" or {"decided":{"verdict":"true"}}.
@@ -429,7 +497,7 @@ func (c *chain) lookAtJuries(ctx context.Context, v *view) error {
 		x.RawStage, x.Jurors = nil, nil
 	}
 	v.Juries = j
-	return nil
+	return c.lookAtLanterns(ctx, v)
 }
 
 // draw is which jury of the case answers now: the first, or the second after a silent one. A seal names it.

@@ -549,6 +549,12 @@ pub mod jury {
         Close { case: u64 },
         /// A juror takes the pay that waits for them, as far as the juries' purse holds it. The rest stays owed.
         ClaimPay {},
+        /// Anyone, once the proposal's round of the beacon is out: draws the member who carries its lantern. See `lantern`
+        /// in dao-jury.
+        Light { proposal: u64, signature: Binary },
+        /// The member with the lantern: the best case against the proposal, 1 to 2,000 letters. Another text may take its
+        /// place until the vote opens. After that the first one is final.
+        Against { proposal: u64, text: String },
         /// The timelock only.
         SetRules { rules: JuryRules },
         /// The timelock only.
@@ -582,6 +588,9 @@ pub mod jury {
         /// What waits for this juror, and what the juries' purse holds and owes.
         #[returns(PayResponse)]
         Pay { addr: String },
+        /// The case against a proposal, and who writes it. None before its deliberation begins.
+        #[returns(Option<LanternResponse>)]
+        Lantern { proposal: u64 },
         /// The public randomness of a round, for another contract's lot. An error if the signature is not that round's.
         #[returns(Binary)]
         Randomness { round: u64, signature: Binary },
@@ -612,6 +621,22 @@ pub mod jury {
     pub struct RoundResponse {
         pub round: u64,
         pub at: u64,
+    }
+
+    /// The lantern of a proposal: one member, drawn by lot, writes the best case against it. It stops nothing.
+    #[cw_serde]
+    pub struct LanternResponse {
+        /// The round of the beacon that draws the member. It is set by the moment deliberation began, so nobody chooses it.
+        pub round: u64,
+        pub round_at: u64,
+        /// The member who carries it. None until somebody brings the round.
+        pub bearer: Option<String>,
+        pub text: Option<String>,
+        pub written: Option<u64>,
+        /// The time to draw, or to write a first text, is not over.
+        pub open: bool,
+        /// Until when a text can still be replaced: the vote opens then.
+        pub final_from: u64,
     }
 
     #[cw_serde]

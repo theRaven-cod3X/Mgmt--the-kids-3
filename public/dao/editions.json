@@ -1,6 +1,19 @@
 {
-  "latest": "54b57b1816ef",
+  "latest": "1b59390140d1",
   "editions": [
+    {
+      "edition": "1b59390140d1",
+      "date": "2026-12-25",
+      "file": "the-dao-book-1b59390140d1.pdf",
+      "sha256": "fe3bcea452861c43914be0d4b523e1d84ed4c2497bc68169ab9528bf5c3db190",
+      "pages": 29,
+      "sources": [
+        "docs/CHARTER.md",
+        "docs/TOKENOMICS.md",
+        "docs/CHAIN.md"
+      ],
+      "changes": "New in Part V: the Lantern. For every proposal, one member drawn by lot writes the best case against it, beside the official opinion. It stops nothing. Part I is unchanged, and past editions stay as they are."
+    },
     {
       "edition": "54b57b1816ef",
       "date": "2026-12-25",

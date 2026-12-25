@@ -379,6 +379,9 @@ func (p *program) proposals(ctx context.Context) error {
 		for _, d := range x.Does {
 			fmt.Println("   If it passes:", printable(d))
 		}
+		if x.Lantern != nil {
+			fmt.Println("  ", x.Lantern.words(x.ID, v.Time))
+		}
 	}
 	return nil
 }
@@ -688,6 +691,20 @@ func (p *program) addJury(root *cobra.Command) {
 	})
 	numbered("close WALLET CASE", "Close a case whose outcome is certain or whose time is over", 2, func(x *caseView, _ []string) (intent, string) {
 		return intent{Do: "close_case"}, fmt.Sprintf("Close case %d", x.ID)
+	})
+	add("lantern WALLET PROPOSAL", "Bring the public number that draws the member who writes the case against a proposal", cobra.ExactArgs(2), func(ctx context.Context, a []string) error {
+		id, err := number(a[1])
+		if err != nil {
+			return err
+		}
+		return p.do(ctx, a[0], intent{Do: "light_lantern", ID: id}, "")
+	})
+	add("against WALLET PROPOSAL TEXT", "Write the best case against a proposal, if the lot gave you its lantern", cobra.ExactArgs(3), func(ctx context.Context, a []string) error {
+		id, err := number(a[1])
+		if err != nil {
+			return err
+		}
+		return p.do(ctx, a[0], intent{Do: "write_against", ID: id, Text: a[2]}, "")
 	})
 	add("claim WALLET", "Take the pay that waits for you as a juror", cobra.ExactArgs(1), func(ctx context.Context, a []string) error {
 		return p.do(ctx, a[0], intent{Do: "claim_pay"}, "Take your pay for jury duty, as far as the juries' purse holds it. The rest stays owed")

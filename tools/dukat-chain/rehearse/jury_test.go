@@ -146,6 +146,24 @@ func TestWalletAndJuries(t *testing.T) {
 	seen, _ = visit(t, "/api/look", nil)
 	require.Equal(t, []any{"Write down as false: Myth, Icarus, of the world " + world}, seen["proposals"].([]any)[2].(answers)["does"])
 
+	// The lot gives Ana or Ben the lantern of the last proposal. Nothing waits for them.
+	last := func(key *secp256k1.PrivKey) (int, answers) {
+		seen, _ := visit(t, "/api/look?address="+name(key), nil)
+		all := seen["proposals"].([]any)
+		return len(all), all[len(all)-1].(answers)["lantern"].(answers)
+	}
+	id, lantern := last(ana)
+	time.Sleep(time.Until(time.Unix(int64(lantern["round_at"].(float64)), 0)) + time.Second)
+	require.Empty(t, signAndSend(t, founder, answers{"do": "light_lantern", "id": id}))
+	bearer, other := ana, ben
+	if _, l := last(ana); l["mine"] != true {
+		bearer, other = ben, ana
+	}
+	require.Contains(t, signAndSend(t, other, answers{"do": "write_against", "id": id, "text": "No."}), "did not give you")
+	require.Empty(t, signAndSend(t, bearer, answers{"do": "write_against", "id": id, "text": "The world looks like wings to me."}))
+	_, lantern = last(founder)
+	require.Equal(t, []any{"The world looks like wings to me.", name(bearer)}, []any{lantern["text"], lantern["bearer"]})
+
 	// Ana leaves, and nothing but her membership goes.
 	require.Empty(t, signAndSend(t, ana, answers{"do": "leave_dao"}))
 	seen, _ = visit(t, "/api/look?address="+name(ana), nil)
