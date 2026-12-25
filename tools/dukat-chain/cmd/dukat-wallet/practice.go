@@ -426,6 +426,7 @@ type crowd struct {
 	say       func(string, ...any)
 	later     map[string]time.Time // what not to try again before then
 	told      string               // the last trouble, so that it is told once
+	only      func(step) bool      // if set, they do nothing else
 }
 
 func (w *crowd) trouble(err error) {
@@ -462,12 +463,12 @@ func (w *crowd) round(ctx context.Context) time.Duration {
 		here++
 		for _, s := range m.next(v, ours) {
 			key := c.ChainID + " " + m.Name + " " + s.key
-			if time.Now().Before(w.later[key]) {
+			if time.Now().Before(w.later[key]) || w.only != nil && !w.only(s) {
 				continue
 			}
 			// If it works, the next look shows it. Until then, and after a refusal, it is left alone for a while.
 			w.later[key] = time.Now().Add(max(time.Minute, min(time.Hour, 2*time.Duration(v.DaySeconds)*time.Second)))
-			if err := w.act(ctx, c, m, s.intent); err != nil {
+			if _, err := w.act(ctx, c, m, s.intent); err != nil {
 				if s.Do != "endorse" { // the view does not show whom a member backed, so after a restart they try again
 					w.say("%s could not: %s. The chain says: %s", m.Name, s.says, printable(plain(err).Error()))
 				}
@@ -509,44 +510,48 @@ func (c *chain) sees(ctx context.Context, dir, address string) (*view, error) {
 	return v, nil
 }
 
-func (w *crowd) act(ctx context.Context, c *chain, m *practiceMember, in intent) error {
+// act signs and sends one thing, and gives the hash of the transaction.
+func (w *crowd) act(ctx context.Context, c *chain, m *practiceMember, in intent) (string, error) {
 	who, err := account(m.Address)
 	if err != nil {
-		return err
+		return "", err
 	}
 	s, err := signerIn(w.ring, m.Name, who)
 	if err != nil {
-		return err
+		return "", err
 	}
 	if isSecret(in.Do) {
 		if err := c.secret(ctx, s, w.dir, who, &in); err != nil {
-			return err
+			return "", err
 		}
 	}
 	msgs, err := c.messages(ctx, who, in)
 	if err != nil {
-		return err
+		return "", err
 	}
 	d, err := c.prepare(ctx, s.public, msgs...)
 	if err != nil {
-		return err
+		return "", err
 	}
 	signature, err := s.sign(d)
 	if err != nil {
-		return err
+		return "", err
 	}
-	_, err = c.send(d.Body, d.AuthInfo, signature)
-	return err
+	return c.send(d.Body, d.AuthInfo, signature)
+}
+
+func practiceHome() string {
+	home, _ := os.UserHomeDir()
+	return filepath.Join(home, ".dukat-practice-members")
 }
 
 func (p *program) addPractice(root *cobra.Command) {
-	home, _ := os.UserHomeDir()
 	var dir string
 	add := group(root, "practice", "Ten made-up members who vote beside you on a practice chain",
 		"Ten made-up members for a practice chain, so one person can try votes, a Senate and juries. They are no people.\n"+
 			"They have keys of their own, apart from your wallets, and only ever act as members: they send no coins.")
 	parent, _, _ := root.Find([]string{"practice"})
-	parent.PersistentFlags().StringVar(&dir, "members-home", filepath.Join(home, ".dukat-practice-members"), "where the practice members' keys are kept")
+	parent.PersistentFlags().StringVar(&dir, "members-home", practiceHome(), "where the practice members' keys are kept")
 	add("make", "Make them once, and print their addresses for MEMBERS", cobra.NoArgs, func(context.Context, []string) error {
 		all, err := makePractice(dir)
 		if err != nil {

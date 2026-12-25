@@ -92,6 +92,8 @@ type ask struct {
 	Proposal   uint64   `json:"proposal"` // try
 	World      string   `json:"world"`
 	Round      int      `json:"round"`
+	Day        uint32   `json:"day"`    // today: an earlier one
+	Film       bool     `json:"film"`   // today: its pictures up to now too
 	Planet     bool     `json:"planet"` // search: for this game's planet, not for a bigger board
 }
 
@@ -199,6 +201,8 @@ func (d *desk) answer(ctx context.Context, do string, a ask) (any, error) {
 		return c.picture(ctx, a.World)
 	case "film":
 		return c.film(ctx, a.World, a.Round)
+	case "today": // the world of the day, or of the day with this number
+		return c.today(ctx, a.Day, a.Film, time.Now())
 	case "search":
 		return object{}, d.looking.seek(ctx, c, who, a.World, a.Planet)
 	case "try": // a proposal by its number, or the one in the intent. Nothing is signed or sent

@@ -81,6 +81,7 @@ import (
 	upgradekeeper "github.com/cosmos/cosmos-sdk/x/upgrade/keeper"
 	upgradetypes "github.com/cosmos/cosmos-sdk/x/upgrade/types"
 
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/daily"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/envelope"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
@@ -177,7 +178,7 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 	keys := storetypes.NewKVStoreKeys(append(contractStores(),
 		authtypes.StoreKey, banktypes.StoreKey, stakingtypes.StoreKey, distrtypes.StoreKey, slashingtypes.StoreKey,
 		consensustypes.StoreKey, feegrant.StoreKey, evidencetypes.StoreKey, authzkeeper.StoreKey,
-		dukat.StoreKey, dukat.WorldsKey, mining.StoreKey, envelope.StoreKey, realm.StoreKey, upgradetypes.StoreKey,
+		dukat.StoreKey, dukat.WorldsKey, mining.StoreKey, envelope.StoreKey, realm.StoreKey, daily.StoreKey, upgradetypes.StoreKey,
 	)...)
 	transient := storetypes.NewTransientStoreKeys(dukat.TransientKey)
 	must(b.RegisterStreamingServices(options, keys))
@@ -233,6 +234,7 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 		mining.NewAppModule(a.Mining),
 		realm.NewAppModule(a.Realm),
 		envelope.NewAppModule(a.Envelope),
+		daily.NewAppModule(daily.NewKeeper(service(keys[daily.StoreKey]))),
 	)
 	a.modules = module.NewManager(modules...)
 	a.basics = module.NewBasicManagerFromManager(a.modules, map[string]module.AppModuleBasic{
@@ -244,10 +246,10 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 	a.modules.SetOrderPreBlockers(upgradetypes.ModuleName, authtypes.ModuleName)
 	// The validators' pay reaches the fee collector first, then x/distribution shares it out.
 	a.modules.SetOrderBeginBlockers(dukat.ModuleName, distrtypes.ModuleName, slashingtypes.ModuleName,
-		evidencetypes.ModuleName, stakingtypes.ModuleName, genutiltypes.ModuleName, authz.ModuleName, mining.ModuleName, envelope.ModuleName, realm.ModuleName)
+		evidencetypes.ModuleName, stakingtypes.ModuleName, genutiltypes.ModuleName, authz.ModuleName, mining.ModuleName, envelope.ModuleName, daily.ModuleName, realm.ModuleName)
 	a.modules.SetOrderEndBlockers(dukat.ModuleName, banktypes.ModuleName, stakingtypes.ModuleName, genutiltypes.ModuleName, feegrant.ModuleName)
 	// Licences come before staking: a validator in the genesis needs one too.
-	order := []string{upgradetypes.ModuleName, authtypes.ModuleName, banktypes.ModuleName, dukat.ModuleName, mining.ModuleName, envelope.ModuleName, realm.ModuleName, distrtypes.ModuleName,
+	order := []string{upgradetypes.ModuleName, authtypes.ModuleName, banktypes.ModuleName, dukat.ModuleName, mining.ModuleName, envelope.ModuleName, realm.ModuleName, daily.ModuleName, distrtypes.ModuleName,
 		stakingtypes.ModuleName, slashingtypes.ModuleName, genutiltypes.ModuleName, evidencetypes.ModuleName,
 		authz.ModuleName, feegrant.ModuleName, vestingtypes.ModuleName, consensustypes.ModuleName}
 	order = append(order, contractStores()...)
@@ -397,7 +399,9 @@ func (a *App) InitChainer(ctx sdk.Context, req *abci.RequestInitChain) (*abci.Re
 		return nil, err
 	}
 	// What each module looks like in the first block, so a later version knows from where it migrates.
-	if err := a.Upgrade.SetModuleVersionMap(ctx, a.modules.GetVersionMap()); err != nil {
+	begins := a.modules.GetVersionMap()
+	begins[stepsKey] = uint64(len(versions))
+	if err := a.Upgrade.SetModuleVersionMap(ctx, begins); err != nil {
 		return nil, err
 	}
 	res, err := a.modules.InitGenesis(ctx, a.codec, state)

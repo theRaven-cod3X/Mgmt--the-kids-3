@@ -175,9 +175,25 @@ func (s server) ReportWaiting(ctx context.Context, msg *MsgReportWaiting) (*MsgR
 	return &MsgReportWaitingResponse{}, s.reportWaiting(ctx, msg)
 }
 
+func (s server) SealAnswers(ctx context.Context, msg *MsgSealAnswers) (*MsgSealAnswersResponse, error) {
+	return &MsgSealAnswersResponse{}, s.sealAnswers(ctx, msg)
+}
+
+func (s server) OpenAnswers(ctx context.Context, msg *MsgOpenAnswers) (*MsgOpenAnswersResponse, error) {
+	return &MsgOpenAnswersResponse{}, s.openAnswers(ctx, msg)
+}
+
 func (s server) Jobs(ctx context.Context, _ *QueryJobsRequest) (*QueryJobsResponse, error) {
 	all, err := s.workers(ctx)
-	return &QueryJobsResponse{Workers: all}, err
+	if err != nil {
+		return nil, err
+	}
+	agreed, err := s.agreements(ctx)
+	if err != nil {
+		return nil, err
+	}
+	day, height, number, err := s.seed(ctx)
+	return &QueryJobsResponse{Workers: all, Day: day, Seed: number, Agreed: agreed, Height: height}, err
 }
 
 // StoreContract is the only way code reaches the chain: x/wasm lets nobody upload.

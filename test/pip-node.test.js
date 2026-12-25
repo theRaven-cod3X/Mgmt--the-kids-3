@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { answerFrom, cleanQuestion, handsOverWords, NONE, TOPICS } from '../server/pip-node/answer.js';
 import { checkFor, localModel, onBattery, requestFor } from '../server/pip-node/model.js';
+import { sampleRequests, SAMPLE_JOBS } from '../server/pip-node/sample.js';
 import { pipServer } from '../server/pip-node/serve.js';
 import { EXAM, sitExam } from '../server/pip-node/exam.js';
 import { FRESH } from '../server/pip-node/exam-fresh.js';
@@ -157,6 +158,41 @@ test('one question at a time, and a long queue is turned away', async t => {
   assert.deepEqual(all.map(r => r.status), ['fulfilled', 'fulfilled', 'fulfilled', 'fulfilled', 'rejected', 'rejected']);
   assert.equal(most, 1);
   assert.equal((await pick('again')).id, 'life');
+});
+
+test('the question of the day is the same everywhere, new each day, and no list of answers fits it', async t => {
+  const seed = 'ab'.repeat(32), other = 'cd'.repeat(32);
+  for (const job of SAMPLE_JOBS) {
+    const asked = sampleRequests(job, seed);
+    assert.equal(asked.length, 32);
+    assert.deepEqual(sampleRequests(job, seed), asked);
+    const talks = new Set([...asked, ...sampleRequests(job, other)].map(({ messages }) => messages[1].content));
+    assert.equal(talks.size, 64, 'no choice comes twice');
+    for (const { messages, temperature, cache_prompt } of asked) {
+      const { choices } = JSON.parse(messages[1].content);
+      assert.equal(new Set(choices).size, 4);
+      assert.deepEqual([temperature, cache_prompt], [0, false]);
+    }
+  }
+  let place = 0;
+  const says = () => ({ choices: [{ message: { content: String(1 + place++ % 4) } }] });
+  const call = await pip(t, { ask: async () => says(), state: async () => 'ready' });
+  assert.deepEqual((await call('/sample', { body: { job: 'answer', seed } })).body, { answer: 'abcd'.repeat(8) });
+  for (const body of [{ job: 'mint', seed }, { job: 'answer', seed: 'x' }, { job: 'answer' }, null]) assert.equal((await call('/sample', { body: JSON.stringify(body) })).status, 400);
+  const off = await pip(t, { ask: async () => { throw new Error('off'); }, state: async () => 'off' });
+  assert.equal((await off('/sample', { body: { job: 'answer', seed } })).status, 503);
+});
+
+test('the storyteller only chooses who tells the news, and the order on the menu does not decide it', async t => {
+  const facts = 'ab'.repeat(32), menus = [1, 2, 3, 4].map(n => ['dog', 'cat', 'pip'].map(who => `${who} tells ${n}`));
+  const wants = (/** @type {string} */ who) => async (/** @type {any} */ body) => said(String(1 + JSON.parse(body.messages[1].content).choices.findIndex((/** @type {string} */ line) => line.includes(who))));
+  for (const [who, letters] of [['dog', 'aaaa'], ['cat', 'bbbb'], ['pip', 'cccc']]) {
+    const call = await pip(t, { ask: wants(who), state: async () => 'ready' });
+    assert.deepEqual((await call('/sample', { body: { job: 'story', seed: facts, menus } })).body, { answer: letters });
+  }
+  const call = await pip(t, { ask: async () => said('4'), state: async () => 'ready' });
+  assert.equal((await call('/sample', { body: { job: 'story', seed: facts, menus } })).status, 503);
+  for (const wrong of [undefined, [], [['a', 'b']], [['a', 'b', 3]], [['a', 'b', 'c\n']], Array(6).fill(menus[0])]) assert.equal((await call('/sample', { body: { job: 'story', seed: facts, menus: wrong } })).status, 400);
 });
 
 test('the battery is read from the chargers', t => {

@@ -1,0 +1,41 @@
+syntax = "proto3";
+package pip.daily.v1;
+
+option go_package = "github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/daily";
+
+// The world of the day: one board of the Game of Life for everybody, a new one each day (docs/WORLD-OF-THE-DAY.md).
+// The chain has no transaction for it.
+service Query {
+  // Day gives one day's world. Everyone can work out its board from the seed.
+  rpc Day(QueryDayRequest) returns (QueryDayResponse);
+}
+
+// Day is all that the chain keeps of one world.
+message Day {
+  // Days since 1 January 1970, in UTC.
+  uint32 number = 1;
+  bytes seed = 2;
+  // The block it began with.
+  int64 height = 3;
+  // The rest is written when the day is over.
+  bool finished = 4;
+  // The generation from which on it only repeated itself. None if it was still changing at midnight.
+  uint32 settled = 5;
+  uint32 red = 6;
+  uint32 green = 7;
+  uint32 blue = 8;
+  // SHA-256 of its last board.
+  bytes board_hash = 9;
+}
+
+message QueryDayRequest {
+  // None asks for the newest.
+  uint32 number = 1;
+}
+
+message QueryDayResponse {
+  Day day = 1;
+  // The first and the newest day this chain has a world for. A day on which the chain stood still has none.
+  uint32 first = 2;
+  uint32 newest = 3;
+}

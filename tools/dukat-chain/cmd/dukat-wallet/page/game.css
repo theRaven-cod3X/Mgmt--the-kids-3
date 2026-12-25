@@ -61,3 +61,7 @@
 @media (min-width: 760px) {
   #how .how { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 }
+.daily{display:grid;gap:20px}
+.daily canvas{width:100%;max-width:512px;aspect-ratio:1;image-rendering:pixelated;background:var(--well)}
+.daily .acts{margin-top:14px}
+@media(min-width:760px){.daily{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}}

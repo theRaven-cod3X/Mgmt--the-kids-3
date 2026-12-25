@@ -615,3 +615,55 @@ async function look() {
 await begin(look);
 // While this computer looks for a board, the page counts along.
 setInterval(() => { if (seen?.search && !seen.search.found && !page.busy && !document.hidden) page.look(); }, 1000);
+
+// ---------- the world of the day ----------
+
+let day = null; // the day on the screen
+let dayRuns = 0; // the film that plays, or 0
+
+function showDay(v) {
+  day = v;
+  $('daily').hidden = false;
+  paint($('daily-board'), v.side, (i) => Number(v.board[i]));
+  const alive = ['red', 'green', 'blue'].map((colour, i) => count(v.alive[i]) + ' ' + colour).join(', ');
+  $('daily-date').textContent = new Date(v.number * 86_400_000).toLocaleDateString('en', { dateStyle: 'long', timeZone: 'UTC' });
+  $('daily-words').textContent = 'Generation ' + count(v.generation) + ' of ' + count(v.generations) + '. Alive: ' + alive + '.' + (v.settled ? ' Since generation ' + count(v.settled) + ' it only repeats itself.' : '');
+  $('daily-board').setAttribute('aria-label', 'The board at generation ' + count(v.generation));
+  $('daily-back').disabled = v.number <= v.first;
+  $('daily-next').disabled = v.number >= v.newest;
+}
+
+/** Asks for a day and shows it. A step to a day on which the chain stood still goes on to the one after it. */
+async function askDay(number, step = 0) {
+  stopDay();
+  for (let n = number; ; n += step) {
+    try { return showDay(await ask('/api/today' + (n ? '?day=' + n : ''))); } catch { if (!step || n <= day.first || n >= day.newest) return; }
+  }
+}
+
+function stopDay() {
+  clearInterval(dayRuns);
+  dayRuns = 0;
+  $('daily-film').textContent = 'Watch it from midnight';
+}
+
+$('daily-back').addEventListener('click', () => askDay(day.number - 1, -1));
+$('daily-next').addEventListener('click', () => askDay(day.number + 1, 1));
+$('daily-film').addEventListener('click', async () => {
+  if (dayRuns) { stopDay(); showDay(day); return; }
+  const v = await ask('/api/today?film&day=' + day.number).catch(() => null);
+  if (!v) return;
+  stopDay();
+  $('daily-film').textContent = 'Stop';
+  let at = 0;
+  const next = () => {
+    if (at >= v.film.length) { stopDay(); showDay(v); return; }
+    const cells = v.film[at];
+    paint($('daily-board'), v.side, (i) => Number(cells[i]));
+    at++;
+  };
+  dayRuns = setInterval(next, 120);
+  next();
+});
+askDay(0);
+setInterval(() => { if (!document.hidden && !dayRuns && (!day || day.number === day.newest)) askDay(0); }, 60_000);

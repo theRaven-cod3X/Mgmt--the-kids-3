@@ -104,6 +104,7 @@
         "pip-node/chain-faq.js",
         "pip-node/exam-fresh.js", "pip-node/exam-third.js", "pip-node/exam.js",
         "pip-node/model.js",
+        "pip-node/sample.js",
         "pip-node/scene-exam.js",
         "pip-node/scene.js",
         "pip-node/serve.js",

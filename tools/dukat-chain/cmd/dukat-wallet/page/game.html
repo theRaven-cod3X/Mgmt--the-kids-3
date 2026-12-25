@@ -102,6 +102,16 @@
         <p>The heat map shows who held each square longest: you in your colour, Pip in orange and other solvers in grey. Each time a world grows, Pip draws some of the new squares. The rest go to whoever solved it, in your colour if that was you. The stronger the colour, the longer the square was alive.</p></details></li>
     </ul>
   </section>
+  <section id="daily" hidden>
+    <h2>The world of the day</h2>
+    <p class="quiet">The chain draws a new one each day, the same for everybody, and it lives one generation a minute until midnight in UTC. It costs nothing and belongs to nobody.</p>
+    <div class="block daily">
+      <canvas id="daily-board" width="512" height="512" role="img"></canvas>
+      <div><h3 id="daily-date"></h3><p id="daily-words" role="status"></p>
+        <div class="acts one"><button type="button" id="daily-film">Watch it from midnight</button></div>
+        <div class="acts"><button type="button" id="daily-back">Day before</button><button type="button" id="daily-next">Day after</button></div></div>
+    </div>
+  </section>
   <section>
     <h2>Help others grow</h2>
     <p class="quiet" id="rule"></p>
