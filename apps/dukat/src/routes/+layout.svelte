@@ -59,7 +59,7 @@
 	const groups = $derived<Room[][]>([
 		[
 			{ at: '/worlds', name: 'Play Pip', icon: 'worlds', main: true },
-			{ at: '/city', name: 'Slavic city', icon: 'city' },
+			{ at: '/city', name: 'Kocúrkovo', icon: 'city' },
 			{ at: '/world', name: 'Big world', icon: 'temple' }
 		],
 		[
