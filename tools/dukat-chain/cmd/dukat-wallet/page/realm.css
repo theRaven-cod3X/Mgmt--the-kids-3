@@ -148,3 +148,5 @@ figure{display:grid;gap:6px;max-width:160px}figure canvas{width:96px;height:96px
 @media(max-width:340px){.afoot .hud,.afoot .under,.afoot .play .acts button{font-size:min(.82rem,4.4vw)}}
 @media(max-height:420px){.afoot .hud,.afoot .under,.afoot .goal,.afoot .news,.afoot .play .acts button{font-size:min(.86rem,4.4vh)}.afoot #talk :is(p,.quiet){font-size:min(.86rem,4.7vh);line-height:1.2}.afoot #talk h2{font-size:min(1.05rem,5.6vh)}.afoot #talk .acts button{font-size:min(.9rem,4.8vh)}}
 .set-out{margin:0 0 14px}
+
+.born{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.5rem),1fr));gap:10px;margin-top:12px}.born label{display:grid;gap:4px;font-weight:700}.born select{width:100%;min-height:48px;font:inherit;padding:8px;color:var(--ink);background:var(--well);border:2px solid currentColor}.soul{display:block;width:160px;height:120px;margin:8px auto 0}.looks fieldset.mine{display:block}.looks .mine .soul{float:left;margin:0 12px 6px 0;width:112px;height:84px}.looks .mine button{display:block;width:100%;clear:both;margin-top:8px;padding:12px}.looks .mine p{font-weight:500;margin-bottom:8px}#soul-no:empty{display:none}

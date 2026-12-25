@@ -6,9 +6,9 @@ import type { Alarm, Backup, Block, Crowd, Land, Made, Making, Node, PhonePage, 
 export const sentence = (text: string) =>
 	text ? text[0].toUpperCase() + text.slice(1) + (/[.!?]$/.test(text) ? '' : '.') : t('Something went wrong.');
 
-async function call<T>(command: string, args?: Record<string, unknown> | Uint8Array): Promise<T> {
+async function call<T>(command: string, args?: Record<string, unknown> | Uint8Array, headers?: Record<string, string>): Promise<T> {
 	try {
-		return await invoke<T>(command, args);
+		return await invoke<T>(command, args, headers && { headers });
 	} catch (e) {
 		throw new Error(heard(sentence(String(e))));
 	}
@@ -23,6 +23,14 @@ export const practiceMake = () => call<string[]>('practice_make');
 export const phone = (turn?: 'open' | 'new_code' | 'close') => call<PhonePage>('phone', { turn });
 export const nodeStatus = () => call<Node>('node_status');
 export const nodeDo = (task: Task) => call<string>('node_do', { task });
+/** Hands an invitation over in pieces: after an upgrade it holds a copy of the chain's blocks. */
+export async function nodeInvitation(file: Blob, size = 4 << 20) {
+	let at = 0;
+	do {
+		await call<void>('node_invitation', new Uint8Array(await file.slice(at, at + size).arrayBuffer()), { at: String(at) });
+		at += size;
+	} while (at < file.size);
+}
 export const nodeLogs = () => call<string>('node_logs');
 export const nodeBackups = () => call<Backup[]>('node_backups');
 export const nodeBlocks = (after: number) => call<Block[]>('node_blocks', { after });

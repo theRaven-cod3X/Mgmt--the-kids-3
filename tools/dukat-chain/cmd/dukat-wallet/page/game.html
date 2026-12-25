@@ -44,42 +44,40 @@
     <ol class="ladder" id="ladder" aria-label="The way to a planet"></ol>
     <p class="quiet way" id="way"></p>
     <section class="now block" id="now" aria-labelledby="now-title" hidden>
-      <div class="states">
-        <figure><figcaption><b>Now</b> <span class="quiet" id="now-wide"></span></figcaption><canvas id="now-board" width="512" height="512" role="img" aria-label="Your world now"></canvas></figure>
-        <figure id="next-state"><figcaption><b>Next</b> <span class="quiet" id="next-wide"></span></figcaption><div class="next-board"><canvas id="next-board" width="512" height="512" role="img" aria-label="The next board: your world in its corner, and new ground around it"></canvas></div></figure>
-      </div>
-      <div>
+      <figure class="small-state"><figcaption><b>Now</b> <span class="quiet" id="now-wide"></span></figcaption><canvas id="now-board" width="512" height="512" role="img" aria-label="Your world now"></canvas></figure>
+      <div class="do">
         <h2 id="now-title"></h2>
         <p id="now-words" role="status"></p>
         <progress id="now-bar" hidden></progress>
+        <fieldset class="dots" id="now-colours" hidden><legend>Your colour</legend></fieldset>
+      </div>
+      <figure class="large-state" id="next-state"><figcaption><b>Next</b> <span class="quiet" id="next-wide"></span> <span class="count" id="next-left" role="status"></span></figcaption>
+        <div class="next-board" id="next-plain"><canvas id="next-board" width="512" height="512" role="img" aria-label="The next board: your world in its corner, and new ground around it"></canvas></div>
+        <canvas class="easel" id="next-draw" width="768" height="768" tabindex="0" role="application" aria-label="The next board. The arrow keys move, and Enter draws the shape." hidden></canvas>
+        <p class="quiet small" id="next-words"></p>
+      </figure>
+      <div class="menu-place" id="now-menu"></div>
+      <div class="after">
         <div class="acts one" id="now-go"></div>
         <details id="now-more"><summary>More about this world</summary><div id="now-facts"></div><div class="acts" id="now-acts"></div></details>
       </div>
     </section>
-    <form id="play" class="block" hidden>
-      <div>
-        <h2>Draw on both boards</h2>
-        <p class="quiet">Now begins your world, and next joins it on the bigger board. Pip answers on both, never with more squares than you.</p>
+    <form id="play" class="now block" hidden>
+      <figure class="small-state"><figcaption><b>Now</b> <span class="quiet">8 × 8</span></figcaption><canvas class="easel" id="small" width="512" height="512" tabindex="0" role="application" aria-label="Now, 8 × 8. The arrow keys move, and Enter draws the shape."></canvas></figure>
+      <div class="do">
+        <h2>Draw now and next</h2>
+        <fieldset class="dots" id="colours"><legend>Your colour</legend></fieldset>
       </div>
-      <div class="draw">
-        <div class="first"><h3 id="small-name">Now <span class="quiet">8 × 8</span></h3><div class="grid" id="small" role="group" aria-labelledby="small-name"></div></div>
-        <div class="tools">
-          <fieldset class="dots"><legend>Your colour</legend>
-            <label class="c1" title="Red"><input type="radio" name="color" value="1" aria-label="Red"><span></span></label>
-            <label class="c2" title="Green"><input type="radio" name="color" value="2" aria-label="Green"><span></span></label>
-            <label class="c3" title="Blue"><input type="radio" name="color" value="3" aria-label="Blue" checked><span></span></label>
-          </fieldset>
-          <button type="button" id="random">Draw for me</button><button type="button" id="clear">Clear</button>
-        </div>
-        <div class="second"><div class="over"><h3 id="big-name">Next <span class="quiet">16 × 16</span></h3><p class="quiet" id="drawn" role="status"></p></div><div class="grid" id="big" role="group" aria-labelledby="big-name"></div></div>
-        <div class="say">
+      <figure class="large-state"><figcaption><b>Next</b> <span class="quiet">16 × 16</span> <span class="count" id="drawn" role="status"></span></figcaption><canvas class="easel" id="big" width="768" height="768" tabindex="0" role="application" aria-label="Next, 16 × 16. The arrow keys move, and Enter draws the shape."></canvas>
+        <p class="quiet small" id="pip-words"></p></figure>
+      <div class="menu-place" id="play-menu"></div>
+      <div class="after">
           <input type="hidden" name="guess" value="">
           <h3 id="ask">How many squares live after 24 generations?</h3>
           <div class="ends" role="group" aria-labelledby="ask"><button data-go name="end" value="few" title="Starts the match. You see the cost first and sign with your wallet.">Far fewer</button><button data-go name="end" value="same" title="Starts the match. You see the cost first and sign with your wallet.">About as many</button><button data-go name="end" value="more" title="Starts the match. You see the cost first and sign with your wallet.">Clearly more</button></div>
           <p class="quiet small">Beside your squares and Pip’s at the start. Far fewer is less than two thirds, and clearly more is over a quarter more.</p>
           <p class="wrong" role="alert" hidden></p>
           <p class="quiet small" id="cost"></p>
-        </div>
       </div>
     </form>
     <div id="all-worlds" hidden><h2>Your worlds</h2><ul class="shelf" id="mine"></ul></div>
@@ -103,9 +101,9 @@
         <p>Asking is not enough: a computer has to look for the board, and on a small chain that is often your own. <b>Grow it</b> asks and starts your computer in one go. When it has found the board, press <b>Finish growing</b>.</p>
         <p>The first right answer makes your NFT grow, and whoever found it gets the whole fee. The world stays yours. If you take the request back before that, the fee comes back to you.</p></details></li>
       <li class="block"><details><summary>When Beep plays</summary>
-        <p>You build your world with Pip. Once it is <span data-beep>8,192 × 8,192</span>, Beep comes as your opponent. He is a robot: the game’s own program, not a person.</p>
-        <p>You play on a copy of a small piece of your world. You draw on two boards: the piece now, and the same piece 24 generations later. Each time you have up to 10 squares for each board, and Beep answers with no more than you used. You both draw three times, and it lives for 72 generations after each draw. Then whoever has more living squares wins. What lived there before counts for nobody.</p>
-        <p>Beep sees your drawing before he answers. He has no luck and no secrets: the same drawing on the same piece always ends the same way. Whoever wins, your world, its NFT and your coins stay as they are. The result is kept on this computer only.</p></details></li>
+        <p>You build your world with Pip. Once it is <span data-beep>8,192 × 8,192</span>, Beep comes as your opponent. He is a robot: the game’s own program, not a person. He likes chaos, in your squares and in Pip’s.</p>
+        <p>You play on a copy of a small piece of your world. You draw on two boards: the piece now, and the same piece 24 generations later. Each time you have up to 36 squares for each board. Pip and Beep draw only on the next board, each with as many squares as you used on both, or up to 5% fewer. You all draw three times, and it lives for 72 generations after each draw. Then whoever has the most living squares wins. What lived there before counts for nobody.</p>
+        <p>Beep draws last and sees what you and Pip drew. Most of all he troubles the one who leads. He has no luck and no secrets: the same drawing on the same piece always ends the same way. Whoever wins, your world, its NFT and your coins stay as they are. The result is kept on this computer only.</p></details></li>
       <li class="block"><details><summary>How your world opens a planet</summary>
         <p>A world of 256 × 256 is big enough to open a planet in the <a href="realm.html">big world</a>: 16,384 × 16,384 squares, with several continents and oceans between them. Your board is its first land, and that land is yours. What still lives on it lives there too.</p>
         <p>You give the planet its name and set a fee aside. Your computer then tries planets until one has at least six big continents, which often takes less than a minute. When the planet opens, half of the fee is burned, and half goes to Pip’s purse.</p>
@@ -223,20 +221,16 @@
 </form></dialog>
 
 <dialog id="beep" aria-labelledby="beep-title"><div class="sheet">
-  <div class="beep-head"><svg viewBox="0 0 32 32" width="52" height="52" aria-hidden="true"><path d="M16 3v5M11.5 22.5h9M2.5 15v6M29.5 15v6"/><circle cx="16" cy="3.5" r="2"/><rect x="5" y="8" width="22" height="19" rx="5"/><path class="eyes" d="M10 14h4v5h-4zM18 14h4v5h-4z"/></svg><h2 id="beep-title" tabindex="-1"></h2></div>
-  <p id="beep-says" class="says"></p>
-  <p id="beep-does">You draw on two boards: now, and next, which is 24 generations later. Beep answers on both, with no more squares than you. You both draw three times. Then more living squares win.</p>
-  <div class="beep-count"><span class="you">You <b id="beep-you"></b></span><meter id="beep-tug" min="0" aria-label="Your part of the living squares"></meter><span class="his">Beep <b id="beep-his"></b></span></div>
+  <div class="beep-head"><svg viewBox="0 0 32 32" width="52" height="52" aria-hidden="true"><path d="M16 3v5M11.5 22.5h9M2.5 15v6M29.5 15v6"/><circle cx="16" cy="3.5" r="2"/><rect x="5" y="8" width="22" height="19" rx="5"/><path class="eyes" d="M10 14h4v5h-4zM18 14h4v5h-4z"/></svg><div><h2 id="beep-title" tabindex="-1"></h2><p id="beep-says" class="says"></p></div></div>
+  <p id="beep-does">You draw on both boards. Next is 24 generations later, and only there Pip and Beep answer. After three draws the most living squares win.</p>
+  <ul class="beep-count" id="beep-count"><li class="you">You <b id="beep-you"></b></li><li class="pip">Pip <b id="beep-pip"></b></li><li class="his">Beep <b id="beep-his"></b></li></ul>
   <div class="two">
-    <figure><figcaption><b>Now</b> <span id="beep-left-now"></span></figcaption><canvas id="beep-now" width="768" height="768" tabindex="0" role="application" aria-label="Now: the piece of your world. The arrow keys move, and Enter draws the shape."></canvas></figure>
-    <figure><figcaption><b>Next</b> <span id="beep-left-next"></span></figcaption><canvas id="beep-next" width="768" height="768" tabindex="0" role="application" aria-label="Next: the same piece 24 generations later. The arrow keys move, and Enter draws the shape."></canvas></figure>
+    <figure><figcaption><b>Now</b> <span class="count" id="beep-left-now"></span></figcaption><canvas class="easel" id="beep-now" width="768" height="768" tabindex="0" role="application" aria-label="Now: the piece of your world. The arrow keys move, and Enter draws the shape."></canvas></figure>
+    <figure><figcaption><b>Next</b> <span class="count" id="beep-left-next"></span></figcaption><canvas class="easel" id="beep-next" width="768" height="768" tabindex="0" role="application" aria-label="Next: the same piece 24 generations later. The arrow keys move, and Enter draws the shape."></canvas></figure>
   </div>
   <p id="beep-news" role="status"></p>
-  <div id="beep-tools">
-    <div class="shapes" id="beep-shapes" role="group" aria-label="Shapes"></div>
-    <div class="acts"><button type="button" id="beep-draw">Draw for me</button><button type="button" id="beep-undo">Undo</button><button type="button" id="beep-place">Another place</button></div>
-  </div>
-  <p class="quiet small" id="beep-where"></p>
+  <div class="menu-place" id="beep-tools"></div>
+  <div class="where"><p class="quiet small" id="beep-where"></p><button type="button" id="beep-place">Another place</button></div>
   <div class="acts"><button type="button" data-close id="beep-leave">Leave</button><button type="button" class="go" id="beep-go">Let it live</button><button type="button" id="beep-again">Play again</button><button type="button" class="go" data-close id="beep-done">Done</button></div>
 </div></dialog>
 

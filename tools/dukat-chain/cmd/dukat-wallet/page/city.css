@@ -182,3 +182,5 @@ dialog h3{margin-top:20px}dialog p{margin-top:8px}
 .wrong{color:var(--bad);font-weight:750}.wrong:empty{margin:0}
 .flowers{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:8px}#visit-title:focus,#city-title:focus{outline:0}.folk .rest.acts{padding-top:6px}
 .voices li{padding:12px 14px;background:var(--raise);clip-path:var(--steps);font-size:1.1rem;font-weight:700}.town #speech,.town #fuss,.town #court{padding:8px 14px;font-weight:850}
+
+.born{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.5rem),1fr));gap:10px;margin-top:12px}.born label{display:grid;gap:4px;font-weight:700}.born select{width:100%;min-height:48px;font:inherit;padding:8px;color:var(--word);background:var(--raise);border:2px solid var(--rule)}#soul-box .sheet{padding-block:16px}.soul{display:block;width:160px;height:120px;margin:8px auto 0}.looks fieldset.mine{display:block}.looks .mine .soul{float:left;margin:0 12px 6px 0;width:112px;height:84px}.looks .mine button{display:block;width:100%;clear:both;margin-top:8px;padding:12px}.looks .mine p{font-weight:500;margin-bottom:8px}#soul-no:empty{display:none}

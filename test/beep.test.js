@@ -28,47 +28,59 @@ test('Beep joins at one of the widths that a world really has, before it is a pl
   assert.equal(B.BEEP_JOINS, 8192);
 });
 
-test('nobody draws over what lives, and Beep never uses more squares than the player, now and next', () => {
+const nextOf = (/** @type {Uint8Array} */ board, generations = B.NEXT) => B.later(board, generations);
+
+test('Pip and Beep draw on the next board only, on free squares, each with up to 5% fewer squares than the player', () => {
   for (let seed = 1; seed <= 12; seed++) {
     const { now, later, used, all } = drawTwice(B.ground(bits(seed)), byChance(seed + 1));
     assert.ok(used > 0 && used <= B.INK && B.held(later, 1) <= B.INK);
     assert.equal(all.length, B.RUN + 1);
-    const his = B.held(all[0], B.BEEP);
-    assert.ok(his <= used, his + ' of ' + used);
-    now.forEach((v, i) => { if (v) assert.equal(all[0][i], v); });
-    // What was there one generation before the second drawing, and what stands there with both drawings.
-    const before = B.life(all[0]).to(B.NEXT), after = all[B.NEXT];
+    assert.deepEqual(all[0], now, 'nobody answers on the first board');
+    // What was there without the second drawing, and what stands there with all three.
+    const before = nextOf(now), after = all[B.NEXT], more = (who) => B.held(after, who) - B.held(before, who);
     before.forEach((v, i) => { if (v) assert.equal(after[i], v); });
-    const mine = B.held(after, B.YOU) - B.held(before, B.YOU);
-    assert.ok(mine <= B.held(later, 1) && B.held(after, B.BEEP) - B.held(before, B.BEEP) <= mine);
+    const all2 = used + more(B.YOU);
+    assert.ok(more(B.YOU) <= B.held(later, 1));
+    for (const who of [B.PIP, B.BEEP]) assert.ok(more(who) <= all2 && more(who) >= 0.95 * all2, more(who) + ' of ' + all2);
   }
 });
 
 test('the next board is what the first one becomes', () => {
   const board = B.ground(bits(3));
-  assert.deepEqual(B.ahead(board), B.life(board).to(B.NEXT));
-  assert.deepEqual(B.onward(board, new Uint8Array(board.length), 0).at(-1), B.life(board).to(B.RUN), 'without a drawing it only lives on');
+  assert.deepEqual(B.ahead(board), nextOf(board));
+  assert.deepEqual(B.onward(board, new Uint8Array(board.length), 0).at(-1), nextOf(board, B.RUN), 'without a drawing it only lives on');
 });
 
 test('the same drawings on the same piece always end the same way', () => {
   assert.deepEqual(match(7, byChance(8)), match(7, byChance(8)));
 });
 
-test('both sides win some matches when the player draws by chance', () => {
-  const won = { you: 0, beep: 0, draw: 0 };
+test('all three win some matches when the player draws by chance', () => {
+  const won = { you: 0, pip: 0, beep: 0, draw: 0 };
   for (let seed = 1; seed <= 40; seed++) won[B.winner(match(seed, byChance(seed + 1)))]++;
-  assert.ok(won.you >= 5 && won.beep >= 5, JSON.stringify(won));
+  assert.ok(Math.min(won.you, won.pip, won.beep) >= 5, JSON.stringify(won));
 });
 
-test('no shape is a sure way to beat Beep', () => {
-  for (const [name, shape] of Object.entries({ threes: '###', blocks: '##|##', 'r-pentominoes': '.##|##.|.#.', 'a line': '#'.repeat(10), acorns: '.#.....|...#...|##..###' })) {
+test('Beep brings chaos: with him the two others have less than without him', () => {
+  let less = 0;
+  for (let seed = 1; seed <= 20; seed++) {
+    const { now, later, used } = drawTwice(B.ground(bits(seed)), byChance(seed + 1)), mine = B.join(nextOf(now), later, B.YOU);
+    const pip = B.answer(mine, B.PIP, B.fewer(used)), both = B.answer(pip, B.BEEP, B.fewer(used));
+    const left = (board) => { const then = nextOf(board); return B.held(then, B.YOU) + B.held(then, B.PIP); };
+    less += left(both) < left(pip) ? 1 : 0;
+  }
+  assert.ok(less >= 15, less + ' of 20');
+});
+
+test('no shape is a sure way to win', () => {
+  for (const [name, shape] of Object.entries({ threes: '###', blocks: '##|##', 'r-pentominoes': '.##|##.|.#.', 'a long line': '#'.repeat(36), acorns: '.#.....|...#...|##..###' })) {
     let won = 0;
     for (let seed = 1; seed <= 20; seed++) {
       const r = roll(seed + 99);
-      const how = (board, left) => { for (let i = 0; i < 5; i++) left -= B.put(board, shape.split('|'), Math.floor(r() * B.GROUND), Math.floor(r() * B.GROUND), left); return left; };
+      const how = (board, left) => { for (let i = 0; i < 12; i++) left -= B.put(board, shape.split('|'), Math.floor(r() * B.GROUND), Math.floor(r() * B.GROUND), left); return left; };
       won += B.winner(match(seed, how)) === 'you' ? 1 : 0;
     }
-    assert.ok(won <= 17, name + ' win ' + won + ' of 20');
+    assert.ok(won <= 15, name + ' win ' + won + ' of 20');
   }
 });
 
@@ -81,9 +93,9 @@ test('a shape needs free squares and enough of them, and the board has no edge',
   assert.equal(B.put(board, dot.rows, 0, 0, 9), 0, 'it is taken');
 });
 
-test('who won is who has more living squares, and wild ones count for nobody', () => {
-  const board = (you, beep) => Uint8Array.from({ length: 100 }, (_, i) => (i < you ? B.YOU : i < you + beep ? B.BEEP : B.WILD));
-  assert.deepEqual([board(3, 2), board(2, 3), board(2, 2)].map(B.winner), ['you', 'beep', 'draw']);
+test('who won is who has the most living squares, and wild ones count for nobody', () => {
+  const board = (you, pip, beep) => Uint8Array.from({ length: 100 }, (_, i) => (i < you ? B.YOU : i < you + pip ? B.PIP : i < you + pip + beep ? B.BEEP : B.WILD));
+  assert.deepEqual([board(3, 2, 1), board(2, 4, 3), board(1, 2, 3), board(3, 1, 3)].map(B.winner), ['you', 'pip', 'beep', 'draw']);
 });
 
 test('a world always has one next step', () => {

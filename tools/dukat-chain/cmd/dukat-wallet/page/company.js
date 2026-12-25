@@ -3,6 +3,7 @@
 import { $, el } from './keplr.js';
 import { figure, person } from './city-draw.js';
 import { faceOf, mayor } from './mayor.js';
+import { askSoul, soul } from './soul.js';
 import { dog as coat, look, wardrobe } from './looks.js';
 import { ROLES } from './roles.js';
 import { CAT, DOG } from './lines.js';
@@ -135,7 +136,7 @@ export function company(world) {
     /** What the two say when a trip is over. */
     home: (fell) => { here = null; hush(); $('end-pip').hidden = silent || fell; $('end-pip').replaceChildren(...said(luck(dayNumber(), life.towns.length, 5) < 0.5 ? DOG : CAT, 'home')); },
     /** The story is told once. */
-    begins() { if (read(STORY)) return; write(STORY, 'told'); $('story-box').showModal(); for (const e of [$('story-box'), ...$('story-box').querySelectorAll('*')]) e.scrollTop = 0; }, // from the beginning, although the button below has the focus
+    begins() { if (read(STORY)) { if (!soul) askSoul(); return; } if (!soul) $('story-box').addEventListener('close', () => askSoul(), { once: true }); write(STORY, 'told'); $('story-box').showModal(); for (const e of [$('story-box'), ...$('story-box').querySelectorAll('*')]) e.scrollTop = 0; }, // from the beginning, although the button below has the focus
     reset() { dog.x = null; dog.trail = []; here = null; cat = null; },
   };
 }

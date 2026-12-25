@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -23,6 +24,7 @@ import (
 	"github.com/cosmos/cosmos-sdk/crypto/keys/secp256k1"
 	"github.com/cosmos/cosmos-sdk/std"
 	sdk "github.com/cosmos/cosmos-sdk/types"
+	addresses "github.com/cosmos/cosmos-sdk/types/address"
 	"github.com/cosmos/cosmos-sdk/types/bech32"
 	txtypes "github.com/cosmos/cosmos-sdk/types/tx"
 	"github.com/cosmos/cosmos-sdk/types/tx/signing"
@@ -159,20 +161,27 @@ func inDukaty(n math.Int) string {
 
 var errNoContract = errors.New("this chain does not have that contract")
 
-// contract finds one of the first contracts by its code.
+// contract finds one of the first contracts. Its address follows from the number of its first code, and it stays when an
+// upgrade gives the contract a newer one.
 func (c *chain) contract(ctx context.Context, code uint64) (string, error) {
 	if at := c.contracts[code]; at != "" {
 		return at, nil
 	}
-	res, err := wasmtypes.NewQueryClient(c).ContractsByCode(ctx, &wasmtypes.QueryContractsByCodeRequest{CodeId: code})
-	if err != nil {
+	at := firstContract(code)
+	if _, err := wasmtypes.NewQueryClient(c).ContractInfo(ctx, &wasmtypes.QueryContractInfoRequest{Address: at}); err != nil {
+		if strings.Contains(err.Error(), "no such contract") {
+			return "", errNoContract
+		}
 		return "", plain(err)
 	}
-	if len(res.Contracts) == 0 {
-		return "", errNoContract
-	}
-	c.contracts[code] = res.Contracts[0]
-	return res.Contracts[0], nil
+	c.contracts[code] = at
+	return at, nil
+}
+
+// firstContract is the address that the first block gives the contract of this code (../../app/contracts.go).
+func firstContract(code uint64) string {
+	number := binary.BigEndian.AppendUint64(nil, code)
+	return sdk.AccAddress(addresses.Module(wasmtypes.ModuleName, append(number, number...))[:wasmtypes.ContractAddrLen]).String()
 }
 
 func (c *chain) ask(ctx context.Context, code uint64, question, answer any) error {

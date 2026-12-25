@@ -27,7 +27,8 @@
 #
 #   dukat-laptop open IP                   let the computers you name reach this one at its private address
 #   dukat-laptop open 127.0.0.1            let only containers on this computer in (docs/MACHINES.md)
-#   dukat-laptop let-in CARD FILE          let the computer on this card in, and write an invitation for it
+#   dukat-laptop let-in CARD FILE          let the computer on this card in, and write an invitation for it. On a chain
+#                                          that has gone on with a newer version, it holds a copy of the blocks
 #   dukat-laptop close                     let no other computer reach this one
 #   dukat-laptop card NAME ADDRESS IP      on the new computer: make the signing key and the public card
 #   dukat-laptop accept INVITATION         on the new computer: take the chain on the invitation, start nothing
@@ -512,13 +513,13 @@ card() {
 
 # An invitation holds what every node of the chain knows: the first block, the program's checksum and where this node is.
 let_in() {
-  local own node address
+  local own node address id copy="" was=0 with_copy=0
   [ -f "$MADE_WITH" ] || die "There is no chain here yet."
   own="$(setting external_address)"
   [ -n "$own" ] || die "Open this computer first: dukat-laptop open IP"
   [ -f "$1" ] || die "There is no file $1."
   [ ! -e "$2" ] || die "$2 is already there. It stays as it is."
-  if [ -f "$VERSIONS" ]; then die "This chain has gone on with a newer version since its first block. A new computer cannot follow it from the beginning yet. Nothing was changed."; fi
+  if [ -n "$(plan)" ]; then die "This chain waits for a new version. Go on with that first. Nothing was changed."; fi
   read -r node address < <(python3 -I - "$1" << 'PY'
 import json, re, sys
 try:
@@ -533,15 +534,141 @@ PY
   address="$(address_of "$address")" || exit 1
   [ "$address" != "$own" ] || die "This card names this computer's own address."
   if only_here "$own" && ! only_here "$address"; then die "This chain is open to containers on this computer only. For another computer, open your private address first: dukat-laptop open IP. Containers you let in before stay. Nothing was changed."; fi
+  id="$(node_id)"
+  if [ -f "$VERSIONS" ]; then with_copy=1; fi
+  if [ "$with_copy" = 1 ]; then
+    [ "$(gb_free)" -gt "$(($(du -sm "$NODE_HOME/data" | cut -f 1) / 512 + 1))" ] || die "There is too little free disk for the blocks of the chain. Nothing was changed."
+    copy="$BASE/copy-for-$$"
+    if running; then was=1; systemctl --user stop "$UNIT"; fi
+  fi
   peers add "$node" "$address"
-  python3 -I - "$NODE_HOME/config/genesis.json" "$(cat "$MADE_WITH")" "$(node_id)@$own" > "$2.part" << 'PY'
-import json, sys
-genesis = open(sys.argv[1], encoding="utf-8").read()
-json.dump({"dukat_invitation": 1, "chain_id": json.loads(genesis)["chain_id"], "program_sha256": sys.argv[2], "peers": [sys.argv[3]], "genesis": genesis}, sys.stdout)
-PY
+  if [ "$with_copy" = 1 ]; then
+    # Quick, because the node stands still. The big file is packed after it runs again.
+    if ! { mkdir -p "$copy" && cp -a --reflink=auto "$NODE_HOME/data" "$NODE_HOME/wasm" "$VERSIONS" "$copy/"; }; then
+      rm -rf "$copy"
+      if [ "$was" = 1 ]; then systemctl --user reset-failed "$UNIT" || true; systemctl --user start "$UNIT"; fi
+      die "The blocks could not be copied. No invitation was written."
+    fi
+    if [ "$was" = 1 ]; then systemctl --user reset-failed "$UNIT" || true; systemctl --user start "$UNIT"; say "The node stood still for a moment and runs again."; fi
+  fi
+  if ! invite "$NODE_HOME/config/genesis.json" "$(cat "$MADE_WITH")" "$id@$own" "$copy" "$2.part"; then
+    rm -rf "$2.part" "${copy:-$2.part}"
+    die "No invitation was written."
+  fi
   mv "$2.part" "$2"
-  again
-  say "Written: $2. It holds no secret. Give it to the owner of the card."
+  if [ "$with_copy" = 1 ]; then
+    rm -rf "$copy"
+    say "Written: $2 ($(du -m "$2" | cut -f 1) MB). It holds a copy of the chain's blocks, and no key. Give it to the owner of the card soon: the older it is, the longer the way to the newest block."
+  else
+    again
+    say "Written: $2. It holds no secret. Give it to the owner of the card."
+  fi
+}
+
+# invite writes an invitation. With a copy of the blocks it is an archive. The signing record stays out of it, and so do
+# the compiled contracts, which every node makes for itself, and the name of whoever packed it.
+invite() { # GENESIS PROGRAM PEER COPY FILE
+  python3 -I - "$@" << 'PY'
+import io, json, os, sys, tarfile
+genesis, program, peer, copy, out = sys.argv[1:]
+genesis = open(genesis, encoding="utf-8").read()
+text = json.dumps({"dukat_invitation": 1, "chain_id": json.loads(genesis)["chain_id"], "program_sha256": program, "peers": [peer], "genesis": genesis})
+if not copy:
+    open(out, "w", encoding="utf-8").write(text)
+    sys.exit()
+def plain(member):
+    member.uid = member.gid = member.mtime = 0
+    member.uname = member.gname = ""
+    leave = member.name in ("data/priv_validator_state.json", "data/cs.wal", "data/snapshots", "wasm/wasm/cache") or member.name.endswith((".lock", "/LOCK"))
+    return None if leave or not (member.isreg() or member.isdir()) else member
+with tarfile.open(out, "w:gz", compresslevel=3) as tar:
+    first = tarfile.TarInfo("invitation.json")
+    first.size = len(text.encode())
+    tar.addfile(first, io.BytesIO(text.encode()))
+    for name in ("versions", "data", "wasm"):
+        tar.add(os.path.join(copy, name), name, filter=plain)
+PY
+}
+
+# read_invitation checks an invitation and puts what it brings beside this chain's folder, not yet in its place. It
+# prints "ok", the chain's name and the computers to meet. The file comes from somebody else, so it names every path.
+read_invitation() { # FILE PROGRAM HOME
+  python3 -I - "$@" << 'PY'
+import json, os, re, shutil, sys, tarfile
+path, program, home = sys.argv[1:]
+part, copy = home + "/config/genesis.json.part", home + "/copy.part"
+def no(why):
+    shutil.rmtree(copy, ignore_errors=True)
+    if os.path.exists(part):
+        os.remove(part)
+    print(why)
+    sys.exit()
+shutil.rmtree(copy, ignore_errors=True)
+try:
+    with open(path, "rb") as f:
+        packed = f.read(2) == b"\x1f\x8b"
+    if packed:
+        tar = tarfile.open(path, "r|gz")
+        first = tar.next()
+        if first is None or first.name != "invitation.json" or not first.isreg() or first.size > 32 << 20:
+            no("not an invitation")
+        i = json.load(tar.extractfile(first))
+    else:
+        i = json.load(open(path, encoding="utf-8"))
+    genesis = i["genesis"]
+    ok = i["dukat_invitation"] == 1 and json.loads(genesis)["chain_id"] == i["chain_id"] and re.fullmatch("dukat-workshop-[a-z0-9-]{1,30}", i["chain_id"])
+    ok = ok and i["peers"] and all(re.fullmatch(r"[0-9a-f]{40}@[0-9.]+:[0-9]+", p) for p in i["peers"])
+except (OSError, EOFError, ValueError, KeyError, TypeError, AttributeError, tarfile.TarError):
+    ok = False
+if not ok:
+    no("not an invitation")
+if i["program_sha256"] != program:
+    no("another program")
+if packed:
+    names = re.compile(r"versions|data(/[A-Za-z0-9_][A-Za-z0-9_.-]*){0,3}|wasm(/(wasm|state|[0-9a-f]{64}(\.wasm)?)){0,4}")
+    free, size = shutil.disk_usage(home).free, 0
+    os.mkdir(copy, 0o700)
+    try:
+        while m := tar.next():
+            to = os.path.join(copy, m.name)
+            size += m.size
+            if not names.fullmatch(m.name) or m.name.startswith(("data/priv", "data/cs.wal", "wasm/wasm/cache")) or not (m.isreg() or m.isdir()):
+                no("not an invitation")
+            if size > free // 2:
+                no("no room")
+            if m.isdir():
+                os.mkdir(to, 0o700)
+                continue
+            with os.fdopen(os.open(to, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as f:
+                shutil.copyfileobj(tar.extractfile(m), f)
+        lines = open(copy + "/versions", encoding="utf-8").read()
+        if not re.fullmatch(r"([a-z0-9-]{1,30} [0-9]+\n)+", lines) or not os.path.isdir(copy + "/data/application.db") or not os.path.isdir(copy + "/wasm/wasm/state"):
+            no("not an invitation")
+    except (OSError, EOFError, ValueError, tarfile.TarError):
+        no("not an invitation")
+with open(part, "w", encoding="utf-8") as f:
+    f.write(genesis)
+print("ok", i["chain_id"], *i["peers"], sep="\n")
+PY
+}
+
+# move_in puts what read_invitation brought in its place. This computer's own signing record stays.
+move_in() { # HOME
+  if [ -d "$1/copy.part" ]; then
+    mv "$1/data/priv_validator_state.json" "$1/copy.part/data/"
+    rm -rf "${1:?}/data" "${1:?}/wasm" # made with the card, and empty
+    mv "$1/copy.part/data" "$1/copy.part/wasm" "$1/copy.part/versions" "$1/"
+    rmdir "$1/copy.part"
+  fi
+  mv "$1/config/genesis.json.part" "$1/config/genesis.json"
+}
+
+# take_in is for the machines in containers (deploy/dukat-machines.sh), which have a folder each.
+take_in() { # FILE HOME
+  local lines
+  mapfile -t lines < <(read_invitation "$1" "$(cat "$2/program.sha256")" "$2")
+  [ "${lines[0]:-}" = ok ] || die "The invitation in $2 does not fit: ${lines[0]:-it cannot be read}."
+  move_in "$2"
 }
 
 node_id() { node status 2> /dev/null | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["node_info"]["id"])' 2> /dev/null || python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["node"])' "$NODE_HOME/card.json"; }
@@ -550,33 +677,16 @@ accept() {
   local chain peer
   [ -f "$NODE_HOME/card.json" ] && [ ! -e "$NODE_HOME/config/genesis.json" ] || die "Make this computer's card first: dukat-laptop card NAME ADDRESS IP"
   [ -f "$1" ] || die "There is no file $1."
-  mapfile -t lines < <(python3 -I - "$1" "$(sum "$PROGRAM")" "$NODE_HOME/config/genesis.json.part" << 'PY'
-import json, re, sys
-path, program, out = sys.argv[1:]
-try:
-    i = json.load(open(path, encoding="utf-8"))
-    genesis = i["genesis"]
-    ok = i["dukat_invitation"] == 1 and json.loads(genesis)["chain_id"] == i["chain_id"] and re.fullmatch("dukat-workshop-[a-z0-9-]{1,30}", i["chain_id"])
-    ok = ok and i["peers"] and all(re.fullmatch(r"[0-9a-f]{40}@[0-9.]+:[0-9]+", p) for p in i["peers"])
-except (ValueError, KeyError, TypeError):
-    ok = False
-if not ok:
-    print("not an invitation")
-elif i["program_sha256"] != program:
-    print("another program")
-else:
-    open(out, "w", encoding="utf-8").write(genesis)
-    print("ok", i["chain_id"], *i["peers"], sep="\n")
-PY
-  )
+  mapfile -t lines < <(read_invitation "$1" "$(sum "$PROGRAM")" "$NODE_HOME")
   case "${lines[0]:-}" in
     ok) ;;
     "another program") die "That chain runs another version of the program. Both computers need the same version. Nothing was changed." ;;
+    "no room") die "There is too little free disk for the blocks of the chain. Nothing was changed." ;;
     *) die "$1 is not an invitation to a practice chain. Nothing was changed." ;;
   esac
   chain="${lines[1]}"
   if used "$chain"; then
-    rm -f "$NODE_HOME/config/genesis.json.part"
+    rm -rf "$NODE_HOME/config/genesis.json.part" "$NODE_HOME/copy.part"
     die "This computer already had another chain with the name $chain. A payment signed for one would be good on both, so it cannot join. The other chain needs a name of its own."
   fi
   for peer in "${lines[@]:2}"; do
@@ -586,7 +696,7 @@ PY
   peers open "$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["address"])' "$NODE_HOME/card.json")"
   for peer in "${lines[@]:2}"; do peers add "${peer%%@*}" "${peer#*@}"; done
   touch "$NODE_HOME/$SHARED"
-  mv "$NODE_HOME/config/genesis.json.part" "$NODE_HOME/config/genesis.json"
+  move_in "$NODE_HOME"
   printf '%s\n' "$chain" >> "$USED"
   sum "$PROGRAM" > "$MADE_WITH"
   say "This computer belongs to $chain now. To start: dukat-laptop start"
@@ -787,6 +897,7 @@ case "${1:-}:$#" in
   card:4) card "$2" "$3" "$4" ;;
   let-in:3) let_in "$2" "$3" ;;
   accept:2) accept "$2" ;;
+  take-in:3) take_in "$2" "$3" ;;
   aside:1) aside ;;
   next-key:1) next_key ;;
   swap-key:1) swap_key ;;
@@ -799,5 +910,5 @@ case "${1:-}:$#" in
   keep-version:1) keep_version ;;
   renew:1) renew ;;
   remove:1) remove ;;
-  *) sed -n '2,38p' "$SELF" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,39p' "$SELF" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

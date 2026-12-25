@@ -8,10 +8,10 @@ import { square } from './words.ts';
 export const bytes = (text: string) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
 const alive = (cells: Uint8Array, i: number) => (cells[i >> 3] >> (i & 7)) & 1;
 
-/** "at" says which colour a cell has, or 0, and "strong" how strong it is, from 0 to 1. The board can fill a part of the canvas, from its corner. */
-export function paint(canvas: HTMLCanvasElement, n: number, at: (i: number) => number, part = 1, strong?: (i: number) => number) {
+/** "at" says which colour a cell has, or 0, and "strong" how strong it is, from 0 to 1. The board can fill a part of the canvas, from its corner. "mine" is the colour to show for the player's. */
+export function paint(canvas: HTMLCanvasElement, n: number, at: (i: number) => number, part = 1, strong?: (i: number) => number, mine = '') {
 	const style = getComputedStyle(document.documentElement);
-	const colours = [1, 2, 3, 4, 5].map((c) => parseInt(style.getPropertyValue('--c' + c).trim().slice(1), 16));
+	const colours = [1, 2, 3, 4, 5].map((c) => parseInt((c < 4 && mine ? mine : style.getPropertyValue('--c' + c).trim()).slice(1), 16));
 	const ctx = canvas.getContext('2d');
 	const small = new OffscreenCanvas(n, n); // one dot a cell, before it is drawn large
 	const dots = small.getContext('2d');

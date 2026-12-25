@@ -1,6 +1,7 @@
 package mining
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/binary"
@@ -215,6 +216,9 @@ func grownHead(before string, r Revision) string {
 	if r.Side > 0 {
 		text = fmt.Appendf(text, "\nside %d\ntarget %d", r.Side, r.Target)
 	}
+	if len(r.Drawing) > 0 {
+		text = fmt.Appendf(text, "\ndrawn %x", sha256.Sum256(r.Drawing))
+	}
 	sum := sha256.Sum256(text)
 	return hex.EncodeToString(sum[:])
 }
@@ -230,7 +234,7 @@ func (k Keeper) solve(ctx context.Context, msg *MsgSolveWorld, solver sdk.AccAdd
 		return nil, err
 	}
 	open := w.Round
-	if open == nil || open.Playing() || open.Revision != msg.Revision || open.Target != msg.Target {
+	if open == nil || open.Playing() || open.Revision != msg.Revision || open.Target != msg.Target || !bytes.Equal(msg.Drawn, Drawn(open.Drawing)) {
 		return nil, sdkerrors.ErrInvalidRequest.Wrap("nobody is asking for this answer now")
 	}
 	rules, err := k.rules(ctx)
@@ -286,7 +290,7 @@ func (k Keeper) solve(ctx context.Context, msg *MsgSolveWorld, solver sdk.AccAdd
 		now.EventManager().EmitEvent(sdk.NewEvent("world_solved", sdk.NewAttribute("world", w.Id), sdk.NewAttribute("solver", msg.Solver), sdk.NewAttribute("paid", open.Fee)))
 		return &MsgSolveWorldResponse{Accepted: true, Paid: open.Fee}, k.save(ctx, key(worldPrefix, w.Id), &w)
 	}
-	r := Revision{Number: open.Revision, Solver: solver.String(), Nonce: msg.Nonce, Generations: open.Target, BoardHash: boardHash, Walked: w.Walked}
+	r := Revision{Number: open.Revision, Solver: solver.String(), Nonce: msg.Nonce, Generations: open.Target, BoardHash: boardHash, Walked: w.Walked, Drawing: open.Drawing}
 	r.Head = grownHead(w.Head, r)
 	if err := k.save(ctx, key(revisionPrefix, w.Id, binary.BigEndian.AppendUint32(nil, r.Number)...), &r); err != nil {
 		return nil, err

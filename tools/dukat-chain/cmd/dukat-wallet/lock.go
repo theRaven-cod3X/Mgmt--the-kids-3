@@ -207,6 +207,7 @@ func openRing(dir, passphrase string) (keyring.Keyring, error) {
 		if err := l.write(dir); err != nil {
 			return nil, err
 		}
+		bar(dir)
 		return l.ring(dir, passphrase)
 	}
 	ring, err := l.ring(dir, passphrase)
@@ -280,7 +281,17 @@ func renewLock(dir, passphrase, next string) (keyring.Keyring, error) {
 	if err := os.RemoveAll(was.folder(dir)); err != nil {
 		return after, fmt.Errorf("the new lock is on, but the old key files are still in %s: %w", was.folder(dir), err)
 	}
+	bar(dir)
 	return after, nil
+}
+
+// bar puts a note where programs from before lock.json would begin a folder of keys. They fail there instead of making
+// a wallet that this one does not find.
+func bar(dir string) {
+	if f, err := os.OpenFile(filepath.Join(dir, oldKeys), os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600); err == nil {
+		_, _ = f.WriteString("These wallets have a newer lock. Open them with the Dukát app 0.20.0 or its dukat-wallet, or later ones.\n")
+		_ = f.Close()
+	}
 }
 
 func carryKeys(from, to keyring.Keyring, names []string) error {

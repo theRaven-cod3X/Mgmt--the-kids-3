@@ -9,6 +9,7 @@ import { PATTERNS } from '../src/lib/patterns.ts';
 import { PUZZLES } from '../src/lib/puzzles.ts';
 import { CHAPTERS, LEVELS, QUESTS } from '../src/lib/quests.ts';
 import { PIECES, PRIZES, WEEK_ANIMALS } from '../src/lib/rules.ts';
+import { SEEDS } from '../../../tools/dukat-chain/cmd/dukat-wallet/page/shapes.js';
 import { STORY } from '../src/lib/story.ts';
 import { coins, count, dir, heard, nice, speak, t, TONGUES, typed } from '../src/lib/tongue.ts';
 
@@ -37,7 +38,7 @@ function texts() {
 	table(LEVELS, 'name', 'says');
 	table(SPECIES, 'name', 'says');
 	table(PATTERNS, 'name', 'does');
-	table([...PIECES, ...PRIZES.flat(), ...WEEK_ANIMALS], 'name');
+	table([...PIECES, ...PRIZES.flat(), ...WEEK_ANIMALS, ...SEEDS], 'name');
 	table(PUZZLES, 'name', 'goal', 'says');
 	TILES.forEach((name) => all.add(name));
 	table(EXAM, 'ask', 'answers', 'why');

@@ -34,6 +34,24 @@ func oldWallets(t *testing.T, names ...string) (dir string) {
 	return dir
 }
 
+// requireBar makes a wallet the way older programs do, which has to fail.
+func requireBar(t *testing.T, dir string) {
+	t.Helper()
+	c, _, _, err := language()
+	require.NoError(t, err)
+	older, err := keyring.New(prefix, keyring.BackendFile, dir, strings.NewReader(oldPass+"\n"+oldPass+"\n"), c)
+	if err == nil {
+		var words []string
+		words, err = newWords()
+		require.NoError(t, err)
+		_, err = store(dir, older, "stray", strings.Join(words, " "))
+	}
+	require.Error(t, err)
+	list, err := readAddresses(dir)
+	require.NoError(t, err)
+	require.NotContains(t, list, "stray")
+}
+
 func there(t *testing.T, dir string) (names []string) {
 	t.Helper()
 	all, err := os.ReadDir(dir)
@@ -68,7 +86,8 @@ func TestAnOldLockIsRenewedWithoutLoss(t *testing.T) {
 
 	_, err = renewLock(dir, oldPass, newPass)
 	require.NoError(t, err)
-	require.Equal(t, []string{"addresses.json", "keys-1", lockFile}, there(t, dir))
+	require.Equal(t, []string{"addresses.json", oldKeys, "keys-1", lockFile}, there(t, dir))
+	requireBar(t, dir)
 	_, old, err = lockState(dir)
 	require.NoError(t, err)
 	require.False(t, old)
@@ -90,7 +109,7 @@ func TestAnOldLockIsRenewedWithoutLoss(t *testing.T) {
 	require.NoError(t, err)
 	_, err = renewLock(dir, newPass, newPass+" again")
 	require.NoError(t, err)
-	require.Equal(t, []string{"addresses.json", "keys-2", lockFile}, there(t, dir))
+	require.Equal(t, []string{"addresses.json", oldKeys, "keys-2", lockFile}, there(t, dir))
 	ring, err = openRing(dir, newPass+" again")
 	require.NoError(t, err)
 	_, err = ring.Key("fourth")

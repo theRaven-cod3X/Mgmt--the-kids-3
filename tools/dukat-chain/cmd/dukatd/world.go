@@ -138,7 +138,7 @@ func mineCommand() *cobra.Command {
 				return err
 			}
 			p := mining.Puzzle{Chain: status.NodeInfo.Network, World: w.Id, Head: w.Head, Solver: who.String(),
-				Revision: w.Round.Revision, Side: w.Round.Side, Target: w.Round.Target, Board: got.Board}
+				Revision: w.Round.Revision, Side: w.Round.Side, Target: w.Round.Target, Board: got.Board, Drawing: w.Round.Drawing}
 			fmt.Fprintf(os.Stderr, "Looking for squares that still develop after %d generations, for a board of %d by %d and %s micro-dukáty.\n",
 				w.Round.Target, w.Round.Side, w.Round.Side, w.Round.Fee)
 			begin := time.Now()
@@ -149,7 +149,7 @@ func mineCommand() *cobra.Command {
 			}
 			fmt.Fprintf(os.Stderr, "Found %d after %d tries in %s.\n", nonce, tries.Load(), time.Since(begin).Round(time.Millisecond))
 			// 600,000 covers storing the biggest board.
-			return printUnsigned(ctx, &mining.MsgSolveWorld{Solver: p.Solver, Id: w.Id, Revision: p.Revision, Target: p.Target, Nonce: nonce}, w.Round.ReplayGas())
+			return printUnsigned(ctx, &mining.MsgSolveWorld{Solver: p.Solver, Id: w.Id, Revision: p.Revision, Target: p.Target, Nonce: nonce, Drawn: mining.Drawn(p.Drawing)}, w.Round.ReplayGas())
 		},
 	}
 	cmd.Flags().IntVar(&cpus, "cpus", max(1, runtime.NumCPU()-1), "how many processors to use")

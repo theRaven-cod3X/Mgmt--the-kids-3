@@ -91,7 +91,6 @@ check() { # HOW MANY
   fi
   if systemctl --user show-environment > /dev/null 2>&1; then yes "background services work for this user"; else no "systemd does not run services for this user"; fi
   if [ -f "$LAPTOP/chain/program.sha256" ] && [ -n "$(state 127.0.0.1)" ]; then yes "the chain runs on this computer"; else no "there is no running chain on this computer. Start it first: dukat-laptop start"; fi
-  if [ -f "$LAPTOP/chain/versions" ]; then no "the chain has gone on with a newer version since its first block, and a new machine cannot follow it from there yet"; fi
   if [ -f "$LAPTOP/chain/config/genesis.json" ] && ! grep -qE '"chain_id": ?"dukat-workshop-' "$LAPTOP/chain/config/genesis.json"; then no "this is not a practice chain"; fi
   free="$(gb_free)"
   if [ "$free" -ge "$LOW_DISK" ]; then yes "$free GB of disk free"; else no "$free GB of disk free, $LOW_DISK needed"; fi
@@ -232,16 +231,7 @@ join() {
   for name in $(machines); do
     if [ -f "$BASE/$name/config/genesis.json" ]; then continue; fi
     if [ ! -f "$BASE/$name/invitation.json" ]; then laptop let-in "$BASE/$name/card.json" "$BASE/$name/invitation.json" > /dev/null; fi
-    python3 -I - "$BASE/$name" << 'PY'
-import json, os, sys
-home = sys.argv[1]
-i = json.load(open(home + "/invitation.json", encoding="utf-8"))
-if i["program_sha256"] != open(home + "/program.sha256").read().strip():
-    sys.exit("the invitation names another program")
-with open(home + "/config/genesis.json.part", "w", encoding="utf-8") as f:
-    f.write(i["genesis"])
-os.replace(home + "/config/genesis.json.part", home + "/config/genesis.json")
-PY
+    laptop take-in "$BASE/$name/invitation.json" "$BASE/$name"
     say "$name was let in."
   done
   for name in $(wire); do

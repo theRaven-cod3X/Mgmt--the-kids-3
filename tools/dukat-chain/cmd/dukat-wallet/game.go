@@ -37,7 +37,7 @@ func (c *chain) gameMessage(ctx context.Context, from sdk.AccAddress, in intent)
 	case "play":
 		return &mining.MsgPlayPip{Player: me, Small: in.Small, Big: in.Big, Color: in.Color, Guess: in.Guess}, nil
 	case "open_world":
-		return &mining.MsgOpenWorld{Owner: me, Id: in.World, MaxFee: in.MaxFee}, nil
+		return &mining.MsgOpenWorld{Owner: me, Id: in.World, MaxFee: in.MaxFee, Drawing: in.Drawing}, nil
 	case "close_world":
 		return &mining.MsgCloseWorld{Owner: me, Id: in.World}, nil
 	case "automate_world":
@@ -79,7 +79,7 @@ func (c *chain) gameMessage(ctx context.Context, from sdk.AccAddress, in intent)
 		if !p.Try(in.Nonce) {
 			return nil, errors.New("this is no answer to what the owner asks for now. Look for a new one")
 		}
-		return &mining.MsgSolveWorld{Solver: me, Id: in.World, Revision: p.Revision, Target: p.Target, Nonce: in.Nonce}, nil
+		return &mining.MsgSolveWorld{Solver: me, Id: in.World, Revision: p.Revision, Target: p.Target, Nonce: in.Nonce, Drawn: mining.Drawn(p.Drawing)}, nil
 	}
 	return nil, fmt.Errorf("%q is not something this program does", in.Do)
 }
@@ -152,7 +152,11 @@ func gameWords(msgs []sdk.Msg) string {
 		case *mining.MsgMintWorld, *dukat.MsgRecordWorld:
 			return "Bring a finished world to the chain, for everyone to see"
 		case *mining.MsgOpenWorld:
-			return "Ask for a bigger board for world " + short(m.Id) + ", for at most " + inWhole(m.MaxFee)
+			drawn := ""
+			if n := mining.Living(m.Drawing); n > 0 {
+				drawn = fmt.Sprintf(", with my drawing of %d squares on it", n)
+			}
+			return "Ask for a bigger board for world " + short(m.Id) + drawn + ", for at most " + inWhole(m.MaxFee)
 		case *mining.MsgCloseWorld:
 			return "Close the request of world " + short(m.Id) + " and take the fee back"
 		case *envelope.MsgAutomate:
@@ -230,7 +234,7 @@ func (c *chain) puzzle(ctx context.Context, who sdk.AccAddress, id string) (p mi
 		return p, errors.New("the chain is playing this board now. Nobody has to look for anything")
 	}
 	return mining.Puzzle{Chain: c.ChainID, World: w.Id, Head: w.Head, Solver: who.String(),
-		Revision: w.Round.Revision, Side: w.Round.Side, Target: w.Round.Target, Board: got.Board}, nil
+		Revision: w.Round.Revision, Side: w.Round.Side, Target: w.Round.Target, Board: got.Board, Drawing: w.Round.Drawing}, nil
 }
 
 // ---------- what the page shows ----------
@@ -242,6 +246,8 @@ type growth struct {
 	Play   uint64 `json:"play"`  // how long the chain plays the whole board once it is found; 0 up to 512 by 512
 	Fee    string `json:"fee"`
 	MaxFee string `json:"maxFee"` // the same in millionths, for "open_world"
+	// What the owner drew on it (mining/hand.go).
+	Drawing []byte `json:"drawing,omitempty"`
 }
 
 type worldView struct {
@@ -384,7 +390,8 @@ type gameView struct {
 	MintFee  string      `json:"mintFee"`
 	MinStake string      `json:"minStake"`
 	Times    uint32      `json:"times"`
-	Burned   string      `json:"burned"` // the percentage of a stake that a false answer costs
+	Hand     uint32      `json:"hand,omitempty"` // how many squares an owner may draw on the next board; none on an older chain
+	Burned   string      `json:"burned"`         // the percentage of a stake that a false answer costs
 	Worlds   []worldView `json:"worlds"`
 	Mail     *mailView   `json:"mail,omitempty"`  // none on a chain from before payments travelled in worlds
 	Realm    *realmNow   `json:"realm,omitempty"` // none on a chain without the big world
@@ -421,7 +428,7 @@ func viewOf(w mining.World, r mining.Rules) worldView {
 	v := worldView{ID: w.Id, Owner: w.Owner, Side: w.Width(), Revision: w.Revision, Generations: w.Generations, Walked: w.Walked, Players: w.Players, Match: w.Match,
 		Settled: w.Match == nil || w.Match.Winner != ""}
 	grow := func(n mining.Round) *growth {
-		g := &growth{Side: n.Side, Target: n.Target, Play: n.Play, Fee: inWhole(n.Fee), MaxFee: n.Fee}
+		g := &growth{Side: n.Side, Target: n.Target, Play: n.Play, Fee: inWhole(n.Fee), MaxFee: n.Fee, Drawing: n.Drawing}
 		if n.Play == 0 {
 			g.Round = mining.Rounds(n.Revision)
 		}
@@ -453,7 +460,7 @@ func (c *chain) game(ctx context.Context, who sdk.AccAddress) (*gameView, error)
 	}
 	r := rules.Rules
 	v := &gameView{ChainID: c.ChainID, Height: node.SyncInfo.LatestBlockHeight, MintFee: inWhole(r.MintFee), MinStake: inWhole(r.MinStake),
-		Times: r.Times, Burned: percent(r.FalseAnswer), Worlds: []worldView{}}
+		Times: r.Times, Hand: rules.Hand, Burned: percent(r.FalseAnswer), Worlds: []worldView{}}
 	if who != nil {
 		has, err := c.balance(ctx, who.String())
 		if err != nil {
@@ -1085,7 +1092,7 @@ func draw(n int) string {
 	cells := make([]byte, n*n)
 	for i := range cells {
 		cells[i] = '0'
-		if rand.IntN(10) < 3 {
+		if rand.IntN(4) == 0 {
 			cells[i] = '1'
 		}
 	}

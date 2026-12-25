@@ -126,7 +126,8 @@ export type Happened = { hash: string; height: number; does: string[]; rides?: R
 
 /** What the next board has to do. "round" counts on the widest board, where the generations come on top of the world's; it is 0 before. */
 /** "play" is how long the chain plays the whole board once it is found, or 0 up to 512 by 512. */
-export type Growth = { side: number; target: number; round: number; play?: number; fee: string; maxFee: string };
+/** "drawing" is what the owner drew on the next board (hand.js on the wallet's page). */
+export type Growth = { drawing?: string; side: number; target: number; round: number; play?: number; fee: string; maxFee: string };
 export type Match = {
 	player: string;
 	color: number;
@@ -201,6 +202,8 @@ export type OneWorld = World & { board: string; boards?: string[]; now?: string;
 /** A world's whole life: every generation of its first game, then each time it grew (mining/film.go). */
 export type Film = OneWorld & { boards: string[]; grown: { number: number; side: number; generations: number[]; boards: string[]; pip: string[]; solvers: string[]; own: boolean }[] | null };
 export type Game = {
+	/** How many squares a player may draw on the next board at each growth, on a chain where Pip draws on the next board only. */
+	hand?: number;
 	chainId: string;
 	height: number;
 	mintFee: string;
@@ -273,6 +276,7 @@ export type Intent = {
 	color?: number;
 	guess?: string;
 	maxFee?: string;
+	drawing?: string;
 	nonce?: number;
 	file?: string;
 	// the Senate and the common life
@@ -307,7 +311,7 @@ export type Task =
 	| { do: 'open'; address: string }
 	| { do: 'card'; name: string; wallet: string; address: string }
 	| { do: 'let_in'; card: string }
-	| { do: 'accept'; invitation: string };
+	| { do: 'accept' };
 
 /** What a land is made from (src-tauri/src/land.rs). */
 export type Recipe = { seed: string; side: number; kind: 'islands' | 'mainland' | 'highlands' };

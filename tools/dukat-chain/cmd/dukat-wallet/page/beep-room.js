@@ -1,6 +1,9 @@
 // The window of the match against Beep. The rules are in beep.js. It signs nothing and sends nothing.
 import { $, ask, el, fromBase64, whyNot } from './keplr.js';
-import { ahead, BEEP, drawFor, DRAWS, ground, GROUND, held, INK, join, LINES, NEXT, onward, put, RUN, SHAPES, WILD, winner, YOU } from './beep.js';
+import { ahead, BEEP, drawFor, DRAWS, ground, GROUND, held, INK, join, LINES, NEXT, onward, PIP, RUN, WILD, winner, YOU } from './beep.js';
+import { easel } from './easel.js';
+import { trimmed } from './testing.js';
+import { held as inHand, ink, serve, show as showMenu, tellHand } from './shape-menu.js';
 
 const KEEP = 'dukat-beep';
 /** The matches on this computer: for each world and width whether the last one was won, and how many were. */
@@ -17,83 +20,84 @@ function keep(id, side, won) {
 
 const count = (n) => n.toLocaleString('en');
 const squares = (n) => n + (n === 1 ? ' square' : ' squares');
-let world = null, start = null, shape = 1, mode = 'wait', turn = 0, place = 0, draw = 0, ended = () => {};
-// The two boards. "later" is where the player drew on the next one, which otherwise follows from the first.
-let now = new Uint8Array(GROUND * GROUND), next = now, later = now, left = { now: INK, next: INK };
+let world = null, start = null, mode = 'wait', turn = 0, place = 0, draw = 0, ended = () => {};
+// The two boards. "after" is where the player drew on the next one, which otherwise follows from the first.
+let now = new Uint8Array(GROUND * GROUND), next = now, after = now, left = { now: INK, next: INK };
 const undo = [];
-const boards = ['now', 'next'].map((id) => ({ id, canvas: $('beep-' + id), at: { x: GROUND >> 1, y: GROUND >> 1 }, keys: false })); // "at" is the square the arrow keys are on
-
-/** On a phone one board is large and the other small beside the shapes. Pressing the small one makes it the large one. */
+const boards = ['now', 'next'].map((id) => {
+  const canvas = $('beep-' + id), board = () => (id === 'now' ? now : next);
+  const room = easel(canvas, {
+    n: GROUND, around: true, hold: inHand, ink, open: () => mode === 'draw' && !small(canvas),
+    paint: (g, c) => {
+      const colourOf = (at) => getComputedStyle(at).color;
+      for (const [who, colour] of [[WILD, colourOf(canvas)], [YOU, ink()], [PIP, '#F2A33A'], [BEEP, colourOf($('beep-says'))]]) {
+        g.fillStyle = colour;
+        board().forEach((v, i) => { if (v === who) g.fillRect((i % GROUND) * c + 1, Math.floor(i / GROUND) * c + 1, c - 1, c - 1); });
+      }
+    },
+    free: (squares) => squares.length <= left[id] && squares.every((i) => !board()[i]),
+    put: (squares) => {
+      if (squares.length > left[id]) return tellHand('Only ' + (left[id] === 1 ? '1 square' : left[id] + ' squares') + ' left on this board.');
+      if (squares.some((i) => board()[i])) return tellHand('Something lives there already. Press a free place.');
+      tellHand(''); keepLast(); lay(id, squares); show();
+    },
+    pen: (squares, begins) => {
+      const free = squares.filter((i) => !board()[i]).slice(0, left[id]);
+      if (!free.length) { if (begins) tellHand(left[id] ? 'Something lives there already. Press a free place.' : 'No squares left on this board.'); return; }
+      if (begins) { tellHand(''); keepLast(); }
+      lay(id, free); show();
+    },
+    tells: (x, y) => { front(id); tellHand('Row ' + (y + 1) + ', column ' + (x + 1)); },
+  });
+  canvas.addEventListener('pointerdown', () => { if (small(canvas)) { front(id); room.draw(); } });
+  return { id, canvas, room };
+});
+/** On a phone one board is large and the other small beside the counts. Pressing the small one makes it the large one. */
 function front(id) { for (const b of boards) b.canvas.closest('figure').classList.toggle('front', b.id === id); }
+function small(canvas) { return getComputedStyle(canvas).getPropertyValue('--small').trim() === '1'; }
 front('now');
-const isSmall = (canvas) => getComputedStyle(canvas).getPropertyValue('--small').trim() === '1';
 
 function paint() {
-  for (const { id, canvas, at, keys } of boards) {
-    const g = canvas.getContext('2d'), c = canvas.width / GROUND, of = getComputedStyle(canvas), board = id === 'now' ? now : next;
-    const ink = (word) => getComputedStyle($(word).parentElement).color; // the colours of the words beside the boards
-    g.fillStyle = of.backgroundColor; g.fillRect(0, 0, canvas.width, canvas.width);
-    for (const [who, colour] of [[WILD, of.color], [YOU, ink('beep-you')], [BEEP, ink('beep-his')]]) {
-      g.fillStyle = colour;
-      board.forEach((v, i) => { if (v === who) g.fillRect((i % GROUND) * c + 1, Math.floor(i / GROUND) * c + 1, c - 1, c - 1); });
-    }
-    if (keys && mode === 'draw') { g.strokeStyle = ink('beep-you'); g.lineWidth = 3; g.strokeRect(at.x * c - 2, at.y * c - 2, c + 4, c + 4); }
-  }
-  const you = held(now, YOU), his = held(now, BEEP);
-  $('beep-you').textContent = count(you); $('beep-his').textContent = count(his);
-  $('beep-tug').max = Math.max(1, you + his); $('beep-tug').value = you + his ? you : 0.5;
+  for (const { room } of boards) room.draw();
+  const all = [['you', YOU], ['pip', PIP], ['his', BEEP]].map(([is, who]) => [is, held(now, who)]), sum = all.reduce((n, [, k]) => n + k, 0);
+  for (const [is, k] of all) { $('beep-' + is).textContent = count(k); $('beep-' + is).parentElement.style.flexGrow = sum ? 1 + (6 * k) / sum : 1; }
 }
+const drew = () => left.now < INK || left.next < INK;
 function show() {
   paint();
-  $('beep-tools').hidden = mode !== 'draw';
+  $('beep-tools').hidden = $('beep-place').hidden = mode !== 'draw'; $('beep-place').hidden ||= drew() || draw > 1;
   $('beep').classList.toggle('plays', mode === 'run' || mode === 'end');
-  $('beep-go').hidden = mode !== 'draw'; $('beep-go').disabled = left.now === INK && left.next === INK;
+  $('beep-go').hidden = mode !== 'draw'; $('beep-go').disabled = !drew();
   $('beep-again').hidden = $('beep-done').hidden = mode !== 'end'; $('beep-leave').hidden = mode === 'end';
-  $('beep-undo').disabled = !undo.length;
   for (const { id } of boards) $('beep-left-' + id).textContent = mode === 'draw' ? squares(left[id]) + ' left' : '';
-  if (mode === 'draw') $('beep-news').textContent = 'Draw ' + draw + ' of ' + DRAWS + '. Choose a shape, then press either board.';
+  if (mode === 'draw') { $('beep-news').textContent = 'Draw ' + draw + ' of ' + DRAWS; serve($('beep-tools'), forBeep, paint); showMenu(); }
 }
-const keepLast = () => undo.push([now, next, later, { ...left }]);
-/** Draws on one of the boards with "how", which gives how many squares are left. */
-function drawOn(id, how) {
-  if (id === 'now') {
-    now = now.slice(); left.now = how(now, left.now);
-    const plain = ahead(now); // what the first board becomes has changed, and squares on the next one can lose their place
-    later = later.map((v, i) => (v && !plain[i] ? 1 : 0));
-    left.next = INK - held(later, 1);
-    next = join(plain, later, YOU);
-  } else {
-    const before = next;
-    next = next.slice(); left.next = how(next, left.next);
-    later = later.map((v, i) => (v || (next[i] && !before[i]) ? 1 : 0));
-  }
+const keepLast = () => undo.push([now, next, after, { ...left }]);
+/** Puts the player's squares on one of the boards. */
+function lay(id, squares) {
+  const put = (board) => { const b = board.slice(); for (const i of squares) b[i] = YOU; return b; };
+  left[id] -= squares.length;
+  if (id === 'next') { next = put(next); after = after.slice(); for (const i of squares) after[i] = 1; return; }
+  now = put(now);
+  const plain = ahead(now); // what the first board becomes has changed, and squares on the next one can lose their place
+  after = after.map((v, i) => (v && !plain[i] ? 1 : 0));
+  left.next = INK - held(after, 1);
+  next = join(plain, after, YOU);
 }
-function press(id, x, y) {
-  if (mode !== 'draw') return;
-  const { rows } = SHAPES[shape], cost = rows.join('').replaceAll('.', '').length;
-  if (!put((id === 'now' ? now : next).slice(), rows, x, y, left[id])) { $('beep-news').textContent = cost > left[id] ? 'You have only ' + squares(left[id]) + ' left on this board.' : 'Something lives there already. Press a free place.'; return; }
-  keepLast(); drawOn(id, (board, ink) => ink - put(board, rows, x, y, ink)); show();
-}
-for (const b of boards) {
-  b.canvas.addEventListener('pointerdown', (e) => {
-    if (isSmall(b.canvas)) { front(b.id); return; }
-    const r = b.canvas.getBoundingClientRect(), to = (v, from, size) => Math.max(0, Math.min(GROUND - 1, Math.floor(((v - from) / size) * GROUND)));
-    b.keys = false; b.at = { x: to(e.clientX, r.left, r.width), y: to(e.clientY, r.top, r.height) };
-    press(b.id, b.at.x, b.at.y);
-  });
-  b.canvas.addEventListener('keydown', (e) => {
-    const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-    if (!way && e.key !== 'Enter' && e.key !== ' ') return;
-    e.preventDefault(); b.keys = true; front(b.id);
-    if (way) { b.at = { x: (b.at.x + way[0] + GROUND) % GROUND, y: (b.at.y + way[1] + GROUND) % GROUND }; paint(); $('beep-news').textContent = 'Column ' + (b.at.x + 1) + ', row ' + (b.at.y + 1) + '. ' + squares(left[b.id]) + ' left.'; } else press(b.id, b.at.x, b.at.y);
-  });
-}
+function back() { const last = undo.pop(); if (last) [now, next, after, left] = last; show(); }
+const forBeep = { most: INK, undo: back, canUndo: () => undo.length > 0,
+  forMe: () => {
+    keepLast();
+    for (const [id, board] of [['now', () => now], ['next', () => next]]) { const was = board(), b = was.slice(); drawFor(b, left[id]); lay(id, [...b.keys()].filter((i) => b[i] && !was[i])); }
+    show();
+  },
+  keep: () => trimmed(now.map((v) => (v === YOU ? 1 : 0)), GROUND) };
 
 const says = (line) => { $('beep-says').hidden = !LINES[line]; $('beep-says').textContent = LINES[line] ? '“' + LINES[line] + '”' : ''; };
 /** The next draw, on the board as it is now. */
 function again(board) {
   draw++; mode = 'draw'; front('now'); undo.length = 0; left = { now: INK, next: INK };
-  now = board; next = ahead(board); later = new Uint8Array(board.length);
+  now = board; next = ahead(board); after = new Uint8Array(board.length);
   show();
 }
 function begin() {
@@ -115,13 +119,13 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rest = (ms) => new Promise((done) => { setTimeout(done, ms); });
 
 async function run() {
-  if (mode !== 'draw' || (left.now === INK && left.next === INK)) return;
-  const mine = ++turn, all = onward(now, later, INK - left.now);
+  if (mode !== 'draw' || !drew()) return;
+  const mine = ++turn, all = onward(now, after, INK - left.now);
   mode = 'run'; front('now'); $('beep-does').hidden = true; says('before');
   now = all[0]; next = all[NEXT];
-  $('beep-news').textContent = 'Beep has drawn on both boards.';
+  $('beep-news').textContent = 'Pip and Beep have drawn on the next board.';
   show(); $('beep-title').focus({ preventScroll: true }); $('beep-now').closest('.two').scrollIntoView({ block: 'nearest' });
-  await rest(calm() ? 0 : 1300);
+  await rest(calm() ? 0 : 1600);
   for (let t = calm() ? RUN : 1; t <= RUN; t++) {
     if (mine !== turn) return;
     now = all[t]; next = all[Math.min(RUN, t + NEXT)]; paint();
@@ -133,32 +137,22 @@ async function run() {
   mode = 'end';
   const won = winner(now);
   keep(world.id, world.side, won === 'you');
-  $('beep-title').textContent = { you: 'You win', beep: 'Beep wins', draw: 'A draw' }[won];
-  $('beep-news').textContent = 'You have ' + count(held(now, YOU)) + ' living squares, Beep has ' + count(held(now, BEEP)) + '. Your world stays as it was.';
+  $('beep-title').textContent = { you: 'You win', pip: 'Pip wins', beep: 'Beep wins', draw: 'A draw' }[won];
+  $('beep-news').textContent = 'You have ' + count(held(now, YOU)) + ' living squares, Pip ' + count(held(now, PIP)) + ' and Beep ' + count(held(now, BEEP)) + '. Your world stays as it was.';
   says(won);
   show(); $('beep-title').focus();
 }
 
-$('beep-shapes').append(...SHAPES.map((s, i) => {
-  const picture = el('span', { className: 'shape' }), wide = s.rows[0].length;
-  picture.classList.add('wide-' + wide);
-  picture.append(...s.rows.flatMap((row) => [...row].map((c) => el('i', { className: c === '#' ? 'on' : '' }))));
-  const b = el('button', { type: 'button', title: s.name, onclick: () => { shape = i; for (const [k, x] of [...$('beep-shapes').children].entries()) x.setAttribute('aria-pressed', String(k === i)); } }, picture);
-  b.setAttribute('aria-label', s.name); b.setAttribute('aria-pressed', String(i === shape));
-  return b;
-}));
-$('beep-undo').onclick = () => { const last = undo.pop(); if (last) [now, next, later, left] = last; show(); };
-$('beep-draw').onclick = () => { keepLast(); drawOn('now', drawFor); drawOn('next', drawFor); show(); };
 $('beep-place').onclick = () => { place++; load().catch(lost); };
 $('beep-go').onclick = run;
 $('beep-again').onclick = begin;
 $('beep').addEventListener('close', () => { turn++; world = null; ended(); });
 const lost = (e) => { $('beep-news').textContent = whyNot(e); };
 
-/** Opens the match on a piece of this world. "after" is called when the window closes. */
-export function playBeep(w, after) {
-  world = w; ended = after; place = 0; turn++;
-  start = now = next = later = new Uint8Array(GROUND * GROUND); undo.length = 0; mode = 'wait';
+/** Opens the match on a piece of this world. "whenDone" is called when the window closes. */
+export function playBeep(w, whenDone) {
+  world = w; ended = whenDone; place = 0; turn++;
+  start = now = next = after = new Uint8Array(GROUND * GROUND); undo.length = 0; mode = 'wait';
   show(); $('beep-title').textContent = 'Beep wants to play'; $('beep').showModal(); $('beep-title').focus();
   load().catch(lost);
 }

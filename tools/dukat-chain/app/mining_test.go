@@ -56,7 +56,7 @@ func (m miners) answers(id string, who sdk.AccAddress) (good, bad uint64) {
 	m.t.Helper()
 	w := m.world(id)
 	p := mining.Puzzle{Chain: "dukat-workshop-test", World: id, Head: w.World.Head, Solver: who.String(),
-		Revision: w.World.Round.Revision, Target: w.World.Round.Target, Board: w.Board}
+		Revision: w.World.Round.Revision, Target: w.World.Round.Target, Board: w.Board, Drawing: w.World.Round.Drawing}
 	var haveGood, haveBad bool
 	for n := uint64(0); n < 400 && !(haveGood && haveBad); n++ {
 		if p.Try(n) {
@@ -129,7 +129,8 @@ func TestAWorldIsPlayedMinedAndPaid(t *testing.T) {
 	m.block(5e9, nil)
 	w = m.world(id).World
 	require.NotZero(t, w.Generations)
-	require.Len(t, w.Match.PipSmall, 64)
+	require.Equal(t, strings.Repeat("0", 64), w.Match.PipSmall, "the board of the present is the player's alone")
+	require.Equal(t, 10, strings.Count(w.Match.PipBig, "1"), "Pip answers both drawings on the next one")
 	require.Contains(t, []string{"player", "pip", "draw"}, w.Match.Winner)
 	require.Equal(t, account(owner).String(), w.Owner)
 	require.Zero(t, m.held(), "no coin rides on a match")
@@ -192,7 +193,14 @@ func TestAWorldIsPlayedMinedAndPaid(t *testing.T) {
 	require.Contains(t, m.send(solver, solve).Log, "nobody is asking", "one answer is paid once")
 
 	// The next board is bigger, dearer and harder. A false answer costs a twentieth of the stake, and the round goes on.
-	m.must(owner, open)
+	// Its owner draws on it, on new ground and with few squares.
+	drawn := *open
+	drawn.Drawing = make([]byte, 512)
+	drawn.Drawing[0] = 1
+	require.Contains(t, m.send(owner, &drawn).Log, "where the world lives already")
+	drawn.Drawing[0], drawn.Drawing[4], drawn.Drawing[300] = 0, 7, 7
+	m.must(owner, &drawn)
+	drawing := mining.Drawn(drawn.Drawing)
 	next := m.world(id).World.Round
 	require.Equal(t, uint32(128), next.Side)
 	require.Equal(t, w.Generations*81, next.Target)
@@ -203,6 +211,8 @@ func TestAWorldIsPlayedMinedAndPaid(t *testing.T) {
 	if bad != 1<<63 {
 		held := m.held()
 		false_ := &mining.MsgSolveWorld{Solver: account(rival).String(), Id: id, Revision: 2, Target: next.Target, Nonce: bad}
+		require.Contains(t, m.send(rival, false_).Log, "nobody is asking", "an answer to another drawing costs nothing")
+		false_.Drawn = drawing
 		m.must(rival, false_)
 		require.Equal(t, held-50_000, m.held())
 		require.NotNil(t, m.world(id).World.Round)
@@ -210,8 +220,9 @@ func TestAWorldIsPlayedMinedAndPaid(t *testing.T) {
 		m.must(rival, &mining.MsgJoinWorld{Player: account(rival).String(), Id: id, Stake: "50000"})
 	}
 	// An answer belongs to who found it: the solver cannot hand in the rival's as their own and be sure of it.
-	m.must(rival, &mining.MsgSolveWorld{Solver: account(rival).String(), Id: id, Revision: 2, Target: next.Target, Nonce: good})
+	m.must(rival, &mining.MsgSolveWorld{Solver: account(rival).String(), Id: id, Revision: 2, Target: next.Target, Nonce: good, Drawn: drawing})
 	require.Equal(t, uint32(2), m.world(id).World.Revision)
+	require.Equal(t, drawn.Drawing, m.world(id).Revisions[1].Drawing, "the drawing is part of its history")
 
 	// The Assembly changes the numbers within bounds. Then the third board.
 	rules := mining.DefaultRules()

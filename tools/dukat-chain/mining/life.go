@@ -93,6 +93,8 @@ type Puzzle struct {
 	Target uint64
 	// Board is the world so far, packed as in QueryWorldResponse.
 	Board []byte
+	// Drawing is what the owner drew on the next board, or nothing (hand.go).
+	Drawing []byte
 }
 
 // start lays out the next board as the game does when a player continues a world (placeContinued in public/life.js):
@@ -128,11 +130,19 @@ func (p Puzzle) start(nonce uint64) *board {
 	}
 	draw('s', small, half+small/2, small/2)
 	draw('b', half, half, half)
+	if len(p.Drawing) > 0 {
+		b.draw(p.Drawing, old)
+		b.draw(p.answers(nonce), old)
+	}
 	return b
 }
 
 func (p Puzzle) seed(nonce uint64) [32]byte {
-	return sha256.Sum256(fmt.Appendf(nil, "pip-mining/1\n%s\n%s\n%s\n%s\n%d", p.Chain, p.World, p.Head, p.Solver, nonce))
+	text := fmt.Appendf(nil, "pip-mining/1\n%s\n%s\n%s\n%s\n%d", p.Chain, p.World, p.Head, p.Solver, nonce)
+	if len(p.Drawing) > 0 {
+		text = fmt.Appendf(text, "\ndrawn %x", Drawn(p.Drawing))
+	}
+	return sha256.Sum256(text)
 }
 
 // sides are how wide the board is that an answer is played on, and how wide the one it begins with.
@@ -149,6 +159,9 @@ func (p Puzzle) check() error {
 	}
 	if _, old := p.sides(); len(p.Board) != old*old/8 || p.Side > testSide && p.Revision <= topRevision {
 		return errors.New("a world grows from its last board")
+	}
+	if err := validDrawing(p.Drawing); err != nil {
+		return err
 	}
 	_, err := Work(p.Revision, p.Target)
 	return err

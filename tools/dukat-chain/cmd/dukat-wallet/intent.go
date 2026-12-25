@@ -58,8 +58,10 @@ type intent struct {
 	Color  uint32 `json:"color,omitempty"`  // play: 1 red, 2 green, 3 blue
 	Guess  string `json:"guess,omitempty"`  // play: few, same or more
 	MaxFee string `json:"maxFee,omitempty"` // open_world: the fee the player saw, in millionths
-	Nonce  uint64 `json:"nonce,omitempty"`  // solve_world, find_planet: the answer
-	File   string `json:"file,omitempty"`   // bring_world: what the website's game saved
+	// open_world: what the owner draws on the next board (mining/hand.go), or nothing
+	Drawing []byte `json:"drawing,omitempty"`
+	Nonce   uint64 `json:"nonce,omitempty"` // solve_world, find_planet: the answer
+	File    string `json:"file,omitempty"`  // bring_world: what the website's game saved
 
 	// In the big world (realm.go).
 	Planet    uint32         `json:"planet,omitempty"`    // none is the first one

@@ -37,7 +37,7 @@ message MsgPlayPip {
   // 1 red, 2 green, 3 blue.
   uint32 color = 4;
   // The player's prophecy, how many squares live at the end beside the start: "few" (less than two thirds), "same" or
-  // "more" (over a quarter more). At least half of each drawing stays empty.
+  // "more" (over a quarter more). At most 32 squares of the first drawing live, and 96 of the second.
   string guess = 5;
 }
 
@@ -74,6 +74,9 @@ message MsgOpenWorld {
   string id = 2;
   // The most the owner agrees to pay, in micro-dukáty, in case a vote changes the price first.
   string max_fee = 3;
+  // What the owner draws on the next board, or nothing: 64 by 64 squares around the corner where the old board ends, one
+  // bit a square, row by row, the lowest bit of each byte first. At most as many live as QueryRulesResponse says.
+  bytes drawing = 4;
 }
 
 message MsgOpenWorldResponse {
@@ -119,6 +122,9 @@ message MsgSolveWorld {
   // The round's target. If the round was opened again with another one, the answer is refused and costs no stake.
   uint64 target = 4;
   uint64 nonce = 5;
+  // The first 8 bytes of the SHA-256 of the round's drawing, or nothing without one. If the round was opened again with
+  // another drawing, the answer is refused and costs no stake.
+  bytes drawn = 6;
 }
 
 message MsgSolveWorldResponse {
@@ -213,6 +219,8 @@ message QueryRulesRequest {}
 
 message QueryRulesResponse {
   Rules rules = 1 [(gogoproto.nullable) = false];
+  // How many squares an owner may draw on the next board.
+  uint32 hand = 2;
 }
 
 // World is one NFT. Its ID is the ID of the 32 by 32 game it began with and never changes.
@@ -277,6 +285,8 @@ message Round {
   uint64 done = 19;
   // The last of them after which the chain has written the board down.
   uint64 kept = 20;
+  // The owner's drawing for this board (MsgOpenWorld).
+  bytes drawing = 21;
 }
 
 // Revision is one time a world grew. With the game it began with, anyone can replay it.
@@ -293,6 +303,8 @@ message Revision {
   // On a board wider than 512: how wide it became, and what the answer had to reach on its 512 by 512 cells.
   uint32 side = 16;
   uint64 target = 17;
+  // The owner's drawing, which is on this board.
+  bytes drawing = 18;
 }
 
 message Rules {
