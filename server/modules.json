@@ -99,7 +99,11 @@
         "compute/ledger.js",
         "compute/ollama.js",
         "compute/rewards.js",
-        "compute/training.js"
+        "compute/training.js",
+        "pip-node/answer.js",
+        "pip-node/exam.js",
+        "pip-node/model.js",
+        "pip-node/serve.js"
       ],
       "uses": [
         "dao"

@@ -9,6 +9,8 @@ This runs the dukát workshop chain with one validator on a Linux laptop or PC, 
 
 **Rather a window than commands?** The [desktop app](DESKTOP-APP.md) does all of this, needs nothing built, and works with the chain from this guide.
 
+**Pip beside the chain.** A validator's computer can also run [Pip with a small local model](PIP-NODE.md).
+
 ## What you need
 
 - Linux on x86_64 with systemd, 20 GB of free disk and 2 GB of free memory. No administrator password.

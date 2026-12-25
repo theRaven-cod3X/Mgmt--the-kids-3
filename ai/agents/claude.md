@@ -431,3 +431,9 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - A node that reaches the planned block keeps its process open but makes nothing more. Its last block is stored and not yet carried out, so the height it shows is the plan's own. `data/upgrade-info.json` is how `dukat-laptop` knows.
 - The contracts' folder stays locked until a process ends. A test that opens the same data twice copies the home first.
 - A program built with plain `go build` needs `libwasmvm` from the Go folder. Only `build.sh` makes one that runs for another user.
+
+## Pip on a validator's computer (25 Dec 2026)
+- `server/pip-node/` and `deploy/dukat-pip.sh`, guide `docs/PIP-NODE.md`. The owner chose: only reviewed answers at first, all adult members may ask later, and a second vote before a newly trained Pip takes over.
+- The model is held to 14 words by a grammar, and `answer.js` looks the word up. Never send its text on.
+- `llama-server` leaves its socket file behind after a crash and then cannot open it again, so the unit removes it before every start.
+- Training the same small model gave other bytes with another number of threads or other processor instructions. The chain's training tasks pay for equal checksums only, so a learning phase needs one fixed recipe.
