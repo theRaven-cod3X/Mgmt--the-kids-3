@@ -1,31 +1,31 @@
-// What this browser remembers of the world: the shapes a player came close to, as stars, a vase for each trip, and the
+// What this browser remembers of the world: the shapes a player came close to, as stars, a painted egg for each trip, and the
 // player's story. It is not on the chain and is worth nothing. No address and no coin is written on it.
 
 const SKY = 'dukat-sky', VASES = 'dukat-vases', STORY = 'dukat-story', TASKS = 'dukat-tasks', RIDDLES = 'dukat-riddles', GODS = 'dukat-gods', TRIP = 'dukat-trip';
-const MOST = 60; // vases. The oldest goes first
+const MOST = 60; // eggs. The oldest goes first
 const LINES = 300; // of the story
 
 /** The stars, by the shape's name. A shape that blinks or travels has one name for each of its forms. */
 export const STARS = [
-  { sky: 'The Lyre', name: 'Block', shapes: ['oo/oo'], at: [22, 74] },
-  { sky: 'The Lyre', name: 'Beehive', shapes: ['.o/o.o/o.o/.o'], at: [78, 74] },
-  { sky: 'The Lyre', name: 'Loaf', shapes: ['..o/.o.o/o..o/.oo'], at: [14, 40] },
-  { sky: 'The Lyre', name: 'Boat', shapes: ['.o/o.o/.oo'], at: [86, 40] },
-  { sky: 'The Lyre', name: 'Ship', shapes: ['.oo/o.o/oo'], at: [34, 14] },
-  { sky: 'The Lyre', name: 'Tub', shapes: ['.o/o.o/.o'], at: [66, 14] },
-  { sky: 'The Argo', name: 'Pond', shapes: ['.oo/o..o/o..o/.oo'], at: [12, 56] },
-  { sky: 'The Argo', name: 'Long boat', shapes: ['..o/.o.o/o.o/oo'], at: [30, 80] },
-  { sky: 'The Argo', name: 'Barge', shapes: ['..o/.o.o/o.o/.o'], at: [70, 80] },
-  { sky: 'The Argo', name: 'Two blocks', shapes: ['oo.oo/oo.oo'], at: [90, 54] },
-  { sky: 'The Argo', name: 'Two ships', shapes: ['....oo/...o.o/...oo/.oo/o.o/oo'], at: [50, 52] },
-  { sky: 'The Argo', name: 'Block and beehive', shapes: ['.....oo/.....oo/.oo/o..o/.oo'], at: [50, 14] },
-  { sky: 'The Chariot', name: 'Blinker', shapes: ['o/o/o'], at: [14, 26] },
-  { sky: 'The Chariot', name: 'Two blinkers', shapes: ['....o/....o/....o//ooo'], at: [38, 38] },
-  { sky: 'The Chariot', name: 'Three blinkers', shapes: ['....o/....o/....o//ooo...ooo', '..ooo//o.....o/o.....o/o.....o'], at: [60, 24] },
-  { sky: 'The Chariot', name: 'Four blinkers', shapes: ['....o/....o/....o//ooo...ooo//....o/....o/....o', '..ooo//o.....o/o.....o/o.....o//..ooo'], at: [88, 36] },
-  { sky: 'The Chariot', name: 'Toad', shapes: ['.o/oo/oo/o', '..o/o..o/o..o/.o'], at: [76, 74] },
-  { sky: 'The Chariot', name: 'Beacon', shapes: ['..oo/..oo/oo/oo', '..oo/...o/o/oo'], at: [42, 76] },
-  { sky: 'The Star of Hermes', name: 'Glider', shapes: ['..o/oo/.oo', '..o/o.o/.oo'], at: [50, 50] },
+  { sky: 'The Gusle', name: 'Block', shapes: ['oo/oo'], at: [22, 74] },
+  { sky: 'The Gusle', name: 'Beehive', shapes: ['.o/o.o/o.o/.o'], at: [78, 74] },
+  { sky: 'The Gusle', name: 'Loaf', shapes: ['..o/.o.o/o..o/.oo'], at: [14, 40] },
+  { sky: 'The Gusle', name: 'Boat', shapes: ['.o/o.o/.oo'], at: [86, 40] },
+  { sky: 'The Gusle', name: 'Ship', shapes: ['.oo/o.o/oo'], at: [34, 14] },
+  { sky: 'The Gusle', name: 'Tub', shapes: ['.o/o.o/.o'], at: [66, 14] },
+  { sky: 'The Boat', name: 'Pond', shapes: ['.oo/o..o/o..o/.oo'], at: [12, 56] },
+  { sky: 'The Boat', name: 'Long boat', shapes: ['..o/.o.o/o.o/oo'], at: [30, 80] },
+  { sky: 'The Boat', name: 'Barge', shapes: ['..o/.o.o/o.o/.o'], at: [70, 80] },
+  { sky: 'The Boat', name: 'Two blocks', shapes: ['oo.oo/oo.oo'], at: [90, 54] },
+  { sky: 'The Boat', name: 'Two ships', shapes: ['....oo/...o.o/...oo/.oo/o.o/oo'], at: [50, 52] },
+  { sky: 'The Boat', name: 'Block and beehive', shapes: ['.....oo/.....oo/.oo/o..o/.oo'], at: [50, 14] },
+  { sky: 'The Great Cart', name: 'Blinker', shapes: ['o/o/o'], at: [14, 26] },
+  { sky: 'The Great Cart', name: 'Two blinkers', shapes: ['....o/....o/....o//ooo'], at: [38, 38] },
+  { sky: 'The Great Cart', name: 'Three blinkers', shapes: ['....o/....o/....o//ooo...ooo', '..ooo//o.....o/o.....o/o.....o'], at: [60, 24] },
+  { sky: 'The Great Cart', name: 'Four blinkers', shapes: ['....o/....o/....o//ooo...ooo//....o/....o/....o', '..ooo//o.....o/o.....o/o.....o//..ooo'], at: [88, 36] },
+  { sky: 'The Great Cart', name: 'Toad', shapes: ['.o/oo/oo/o', '..o/o..o/o..o/.o'], at: [76, 74] },
+  { sky: 'The Great Cart', name: 'Beacon', shapes: ['..oo/..oo/oo/oo', '..oo/...o/o/oo'], at: [42, 76] },
+  { sky: 'The Star of Veles', name: 'Glider', shapes: ['..o/oo/.oo', '..o/o.o/.oo'], at: [50, 50] },
 ];
 
 /** Writes a shape in the same way however it is turned or mirrored, as realm/habitat.go does: the least of its eight forms. */
@@ -69,7 +69,7 @@ function hash(key) {
   for (const c of key) id = Math.imul(id, 31) + c.charCodeAt(0) | 0;
   return id;
 }
-/** Keeps the vase of a trip once. The key only tells trips apart: a hash of it is kept, never an address. */
+/** Keeps the egg of a trip once. They were vases first, so the browser still calls them that. The key only tells trips apart: a hash of it is kept, never an address. */
 export function keepVase(key, trip) {
   const id = hash(key), all = vases();
   if (all.some((v) => v.id === id)) return;
@@ -90,7 +90,7 @@ export function remember(key, planet, text) {
 export const tasksDone = () => read(TASKS, []);
 export const finish = (day) => { if (!tasksDone().includes(day)) write(TASKS, [...tasksDone(), day].slice(-20)); };
 
-/** How many riddles were solved, by planet and player. The key is hashed, as for a vase. */
+/** How many riddles were solved, by planet and player. The key is hashed, as for an egg. */
 export const riddles = (key) => read(RIDDLES, {})[hash(key)] || 0;
 export const solve = (key) => write(RIDDLES, { ...read(RIDDLES, {}), [hash(key)]: riddles(key) + 1 });
 

@@ -11,7 +11,7 @@ test('everything the world knows has a fine picture', async () => {
   assert.ok(names.length > 30);
   for (const n of names) assert.ok(DRAWN.includes(n), n);
   const { GODS } = await import(page + 'patron.js');
-  for (const g of Object.keys(GODS)) assert.ok(DRAWN.includes(g) || DRAWN.includes(GODS[g].name), g);
+  for (const g of GODS) assert.ok(DRAWN.includes(g.art), g.name);
   for (let tile = 0; tile < 8; tile++) for (let i = 0; i < 3000; i++) { const one = grows(tile, i * 7, i * 13); if (one) { assert.ok(DRAWN.includes(one)); assert.ok(measure(one, i, i) > 0.8 && measure(one, i, i) < 3); } }
 });
 

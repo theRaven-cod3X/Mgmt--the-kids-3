@@ -1,6 +1,6 @@
 # The world's doors
 
-How a game client talks to [Deucalion's world](REALM.md). The page **World** (`realm.html`) uses these doors. A Godot web build and the desktop app can use the same ones and show the same game.
+How a game client talks to [Slovjacko](REALM.md). The page **World** (`realm.html`) uses these doors. A Godot web build and the desktop app can use the same ones and show the same game.
 
 This is agreement **1**, the number `doors` in `GET /api/realm`. New fields may come at any time, so a client ignores what it does not know. If a question or an answer changes its meaning, the number goes up. A client that finds a higher number than it knows says so and opens `realm.html` instead.
 
@@ -49,7 +49,7 @@ Answers are JSON. An error has status 400 and `{"error": "why, in plain words"}`
 | `POST /api/ships/sail` `{address, ship, to}` | Begins a voyage of an own ship to the planet `to`, and forgets the last one. With `beyond` instead of `to` it sails past an edge of the planet: 1 north, 2 east, 3 south, 4 west. The voyage's `goal` is the name of the place |
 | `POST /api/ships/steer` `{address, way, times}` | The voyage after 1 to 10 ticks: `way` 0 waits, 1 to 8 steer as in a trip |
 
-**Planets.** `GET /api/realm`, `/map` and `/land` take `planet=`, a number from `/api/planets`, and `begin` takes `planet` in its body. So do the intents `harvest`, `build`, `drill`, `banner`, `challenge`, `give_land` and `give_animal`. Without it they mean 0, Deucalion's world. Ask `/api/realm` or `/api/planets` before a planet's map. A wallet has one trip under way at a time, whatever the planet, so `do` and `puzzle` need no number.
+**Planets.** `GET /api/realm`, `/map` and `/land` take `planet=`, a number from `/api/planets`, and `begin` takes `planet` in its body. So do the intents `harvest`, `build`, `drill`, `banner`, `challenge`, `give_land` and `give_animal`. Without it they mean 0, Slovjacko. Ask `/api/realm` or `/api/planets` before a planet's map. A wallet has one trip under way at a time, whatever the planet, so `do` and `puzzle` need no number.
 
 The map never changes for the same `x`, `y`, `step` and `tide` of one `seed`, so a client keeps it. During a trip use the trip's `tide`.
 
@@ -71,6 +71,7 @@ The map never changes for the same `x`, `y`, `step` and `tide` of one `seed`, so
 - `lands`: `number`, `x` and `y` of the camp, `mine`, `asleep`, and the defence: `defenders` in all, of them `hoplites` drilled and `helpers` from neighbours, and `formation`. `peace` is for how many seconds no banner can go up, `banner` for how many a red banner flies, and `open` says that the land can be challenged now. Then a rival's land has `stake`, how many goods a challenge sets aside. `dare` is for how many seconds the player's own challenge there is still open, and the defence is then the one to beat. `held` is for how many a rival has the harvest, and `prize` says that this rival is the player. Then they have `daily` and `waiting` too. Own ones also have `rival` (seconds for which a rival's challenge is open), `wet` (no trip can begin there), `buildings` (five sizes, 0 to 3), `costs` of each next size (`null` at size 3), `swaps`, what is paid instead with `swap`, `daily`, `waiting`, `full`, and `sleeps`, the seconds until the sea comes.
 - `animals` of the player: `id`, `species`, `land`, `trips`, `beaten`, `farthest`.
 - `formations` with `name` and `does`, `hopliteCost`, `mostHoplites`, `watch` (hoplites every camp has), and `holds`, the seconds for which the player has a challenge open or a rival's harvest, and challenges nobody.
+- **Names.** `temples`, `ages`, `species`, `patrons`, `beasts`, `labours` and `formations` come with the older Greek names that the chain still has. The page gives them their Slavic ones with `dress` in `/names.js`, in the same order, and keeps the first name as `art`, the name of the picture. A client should do the same, so that everybody hears the same story.
 - `patrons` with `god` and `gift`, and `patron`, the player's, from 1, or 0. `swears` says that the player may choose a god now. `beasts` with `name`, `does`, `myth` and `hearts`, and in the same order `lairs` with `x`, `y`, `land` and `asleep` when the sea is there. `labours` with `name`, `deed`, `title` and `beast` (its monster, from 1, or 0), and `did`, one true or false for each.
 - `room` (how many lands the player can still free), `trips`, `goods`, and `trip` or `null`.
 - Goods are `wood`, `ore`, `fish` and `grain`. One that is missing is 0.
@@ -147,7 +148,7 @@ dukat-wallet page --game build
 | `parts/view.gd`, `ground.gdshader` | Draws the world |
 | `parts/puzzle.gd` | The board of an animal |
 | `parts/doors.gd`, `shell/shell.js` | The questions, Keplr, and words for a screen reader |
-| `shell/day.js` | Pip's tasks, the golden hind, the riddles and the stars. It uses the page's own `/today.js` and `/sky-book.js`, and the game goes on without them if they are missing |
+| `shell/day.js` | Pip's tasks, the deer with golden antlers, the riddles and the stars. It uses the page's own `/today.js` and `/sky-book.js`, and the game goes on without them if they are missing |
 | `parts/art.gd`, `sounds.gd`, `say.gd` | Small pictures, sounds and words |
 
 - **No threads.** They need headers that `dukat-wallet` does not send.

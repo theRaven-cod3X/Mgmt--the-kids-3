@@ -1,4 +1,4 @@
-// What a day in the big world offers besides: Pip's tasks, the golden hind and the riddles of the Oracle. All of it
+// What a day in the big world offers besides: Pip's tasks, the deer with golden antlers and the riddles of Svetovit. All of it
 // follows from the calendar, the world and the player, so nothing is sent and nothing is on the chain. It earns no
 // coins and no NFTs. Nothing is lost by staying away.
 
@@ -31,10 +31,10 @@ export const TASKS = [
   ['Light a new star in your sky', (d) => d.stars > 0],
   ['Beat an enemy without being hit on the whole trip', (d) => d.beaten > 0 && !d.hurt],
   ['Build a camp', (d) => d.camps > 0],
-  ['Come close to the golden hind', (d) => d.hind],
+  ['Come close to the deer with golden antlers', (d) => d.hind],
   ['Gather three pieces of wood and three stones', (d) => d.wood >= 3 && d.stone >= 3],
-  ['Solve a riddle of the Oracle', (d) => d.riddle],
-  ['Beat a harpy', (d) => d.foes.includes('harpy')],
+  ['Solve a riddle of Svetovit', (d) => d.riddle],
+  ['Beat a Poludnica', (d) => d.foes.includes('harpy')],
 ];
 const WEEK = 7;
 /** The tasks that are open now, today's first. Each stays open for a week, and none comes twice in that time. */
@@ -58,16 +58,17 @@ async function near(gate, lands, reach, land, right, ...words) {
 }
 const animal = (habitats, luck) => { const all = habitats.filter((h) => h.kind === 0); return all[luck % all.length]; };
 
-/** Where the golden hind grazes in this hour: one temple a day, and another land around it each hour. */
+/** Where the deer with golden antlers grazes in this hour: one temple a day, and another land around it each hour. */
 export async function hindAt(world, land, hour = hourNumber()) {
   const gate = chance('hind', world.seed, Math.floor(hour / 24)) % world.gates.length;
   const at = await near(world.gates[gate], world.side / 256, 1, land, animal, 'hind', world.seed, hour);
   return at && { hour, gate, land: at.land, x: at.x + 2, y: at.y };
 }
 
-const BEASTS = ['the one whose house became the first lyre', 'the one who fed young Zeus with gold', 'the one who runs with Artemis and hears you first', 'the one whom Proteus counts at noon', 'the one who gave young Zeus her milk',
-  'those who were farmers until Leto was thirsty', 'those from whom Zeus made an army', 'the one who sits on Athena’s shoulder', 'Apollo’s messenger, once white'];
-const WINDS = { north: 'Boreas', south: 'Notos', west: 'Zephyros', east: 'Euros' };
+const BEASTS = ['the one who knows a herb for every lock', 'the one without whom there is no mead', 'the one who runs before Devana', 'the one who brings the Vodník his news', 'the one who dances with the masks at carnival',
+  'the one who may have been a princess', 'those who picked up the spilled grain', 'the one who calls “come, come” at night', 'the one who fetches the water of life'];
+// North, south, west and east, as the riddles and the page's help tell them.
+const WAYS = { north: 'the ice of Morana', south: 'the fields of the Poludnica', west: 'the gate where Dažbog comes home', east: 'the gate where Dažbog rides out' };
 const steps = (n) => (n === 1 ? 'one land' : ['', '', 'two', 'three'][n] + ' lands');
 
 /** The riddle a player has now. "solved" is how many they have solved on this planet. */
@@ -76,25 +77,25 @@ export async function riddleOf(world, player, solved, land) {
     const gate = chance('riddle', world.seed, player, solved, k) % world.gates.length;
     const at = await near(world.gates[gate], world.side / 256, 2, land, animal, 'riddle', world.seed, player, solved, k);
     if (!at) continue;
-    const ways = [at.dy < 0 && steps(-at.dy) + ' towards the home of ' + WINDS.north, at.dy > 0 && steps(at.dy) + ' towards the home of ' + WINDS.south,
-      at.dx < 0 && steps(-at.dx) + ' towards the home of ' + WINDS.west, at.dx > 0 && steps(at.dx) + ' towards the home of ' + WINDS.east].filter(Boolean).join(' and ');
+    const ways = [at.dy < 0 && steps(-at.dy) + ' towards ' + WAYS.north, at.dy > 0 && steps(at.dy) + ' towards ' + WAYS.south,
+      at.dx < 0 && steps(-at.dx) + ' towards ' + WAYS.west, at.dx > 0 && steps(at.dx) + ' towards ' + WAYS.east].filter(Boolean).join(' and ');
     return { number: solved + 1, land: at.land, species: at.habitat.species, words: 'Leave the temple of ' + world.temples[gate] + '. Go ' + ways + '. There lives ' + BEASTS[at.habitat.species] + '. Stand beside its home.' };
   }
   return null;
 }
 
-/** What the Oracle tells for each solved riddle: the old story, in twelve verses. */
+/** What Svetovit tells for each solved riddle: the old story, in twelve verses. It is the game's own, and older ones shine through. */
 export const VERSES = [
-  'Zeus looked down and saw no kindness left. He called the rain.',
-  'Prometheus heard it first, and whispered to his son: build.',
-  'Deucalion cut the trees. Pyrrha counted the bread.',
-  'The neighbours laughed, until the river stood in their doors.',
+  'Perun looked down on the great empire and heard only quarrels. He called the rain.',
+  'Veles heard it first, and whispered to a boatman: build.',
+  'The boatman cut the trees. His wife counted the bread.',
+  'The neighbours laughed, until the river stood in their painted doors.',
   'For nine days there was no land and no sky, only grey.',
-  'Dolphins swam between the oaks, and seals slept on the roofs.',
-  'On the tenth day the keel touched stone. It was the last peak.',
+  'Pike swam between the oaks, and otters slept on the roofs.',
+  'On the tenth day the keel touched stone. It was the last hill.',
   'Two people stood alone, and the whole world was quiet.',
-  'They asked the goddess: how do we fill it again?',
-  'Throw the bones of your mother behind you, she said.',
-  'Pyrrha was afraid. Then she understood: our mother is the earth, and her bones are stones.',
-  'They threw, and did not look back. Behind them somebody laughed. Then somebody sang.',
+  'They asked Mokoš: how do we begin again?',
+  'Fetch me a grain of sand from the halls below, she said, and carry it in your mouth.',
+  'They dived three times. The third time there was a grain under a tongue, and it began to grow.',
+  'It grew into a field. They sowed it and did not look back. Behind them somebody laughed. Then somebody sang.',
 ];

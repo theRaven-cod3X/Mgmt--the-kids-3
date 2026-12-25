@@ -64,7 +64,7 @@ test('it keeps the same day as the page version', async (t) => {
 	day.step(at(5001, 5000, { said: ['beaten', 'slain'], beaten: 2 }));
 	day.step(at(hind.x + 9, hind.y, { beaten: 1 })); // the land is asked for
 	await new Promise((r) => setTimeout(r, 5));
-	assert.deepEqual(day.step(at(hind.x + 1, hind.y, { beaten: 1 })).news, ['The golden hind looks at you and does not run. This is a line in your story now.', 'A new star in your sky: Block.']);
+	assert.deepEqual(day.step(at(hind.x + 1, hind.y, { beaten: 1 })).news, ['The deer with golden antlers looks at you and does not run. This is a line in your story now.', 'A new star in your sky: Block.']);
 	const did = JSON.parse(kept.get('dukat-trip')).did;
 	assert.deepEqual({ ...did, from: 0 }, { ...nothingYet(), beaten: 1, foes: ['harpy', 'hydra'], wood: 2, hind: true, stars: 1, far: 1, from: 0 });
 

@@ -27,7 +27,7 @@ test('a star lights once, in whatever form the shape is met', () => {
   assert.equal(Object.keys(sky()).length, 2);
 });
 
-test('a trip has one vase, which holds no address', () => {
+test('a trip has one painted egg, which holds no address', () => {
   const trip = { planet: 'Ithaca', home: true, beaten: 1, foes: ['satyr'], animals: [], camps: 0, won: false };
   keepVase('chain,0,dukat1secret,1', trip);
   keepVase('chain,0,dukat1secret,1', trip);

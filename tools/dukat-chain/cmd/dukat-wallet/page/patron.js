@@ -12,9 +12,9 @@ import { chance } from './today.js';
 export const WISHES = {
   unhurt: ['beat an enemy without being hit on the whole trip', (d) => d.beaten > 0 && !d.hurt],
   three: ['beat three enemies on one trip', (d) => d.beaten >= 3],
-  harpy: ['beat a harpy', (d) => d.foes.includes('harpy')],
-  riddle: ['solve a riddle of the Oracle', (d) => d.riddle],
-  hind: ['stand beside the golden hind', (d) => d.hind],
+  harpy: ['beat a Poludnica', (d) => d.foes.includes('harpy')],
+  riddle: ['solve a riddle of Svetovit', (d) => d.riddle],
+  hind: ['stand beside the deer with golden antlers', (d) => d.hind],
   animal: ['bring an animal home', (d) => d.animals > 0],
   far: ['go two lands away and come back', (d) => d.far >= 2],
   temple: ['visit a temple that is not the one you left', (d) => d.temples.length > 0],
@@ -25,127 +25,127 @@ export const WISHES = {
   safe: ['go to another land and come home without a scratch', (d) => d.far >= 1 && !d.hurt],
 };
 
-/** The gods in the order of the chain (realm/labour.go). "{deed}" is what the player has just done. */
+/** The gods in the order of the chain (realm/labour.go), with the names of names.js. "{deed}" is what the player has just done. */
 export const GODS = [
   {
-    name: 'Athena', rival: 'Poseidon', wishes: ['unhurt', 'riddle', 'three'],
-    who: 'You are Athena, goddess of wisdom and craft. You speak briefly and clearly, with dry humour. You respect a good plan more than a strong arm. Your owl listens to everything.',
+    name: 'Mokoš', art: 'Athena', rival: 'Vodník', wishes: ['unhurt', 'riddle', 'three'],
+    who: 'You are Mokoš, goddess of spinning, weaving and clever hands. You speak briefly and clearly, with dry humour. You respect a good plan more than a strong arm. Your spindle never stops while you listen.',
     lines: {
-      welcome: 'So it is you. My owl has spoken well of you, and she is hard to please.', test: 'Many people choose me and few of them think. Show me which kind you are.',
-      ask: 'I have been turning something over in my mind, and it needs your feet.', thank: 'You said it and you did it. That is rarer than courage.', boast: 'I told Ares about you. He pretended not to listen.',
-      patient: 'You have not done it yet. Good plans take time. Bad ones do too, so think.', release: 'Let us forget that favour. A wise person also knows what to leave.',
-      comfort: 'You fell. Now you know one way that doesn’t work.', scold: 'You ran at them with your head down. I gave you a head for other things.',
-      praise: 'You {deed}. I would have done it more quietly, but I would have done it.', envy: 'You {deed}. Poseidon heard of it, and the harbour is rough today. Let him sulk.',
-      point: 'I will tell you something that I don’t tell everybody. Look there.', grudge: 'You are back. I had not planned for that.', small: 'Nothing happened today? Then something was prevented. Sit down.',
-      glad: 'Good. I will remember this.', calm: 'As you like. I ask for reasons, not for obedience.', hurt: 'I see. The owl will write it down.',
+      welcome: 'So it is you. Come in, and mind the threads. They are longer than they look.', test: 'Many people choose me and few of them can sit still. Show me which kind you are.',
+      ask: 'I have been turning something over on my spindle, and it needs your feet.', thank: 'You said it and you did it. A thread like that holds.', boast: 'I told Jarovit about you. He pretended not to listen.',
+      patient: 'You have not done it yet. Good cloth takes time. Bad cloth does too, so look at what you weave.', release: 'Let us cut that thread. Clever hands also know when to stop.',
+      comfort: 'You fell. Now you know where the knot is.', scold: 'You ran at them with your head down. Your head is for other things.',
+      praise: 'You {deed}. I would have done it more quietly, but I would have done it.', envy: 'You {deed}. Vodník heard of it, and the river is muddy today. Let him sulk.',
+      point: 'I will tell you something that I don’t tell everybody. Look there.', grudge: 'You are back. I had not left a place in the pattern for that.', small: 'Nothing happened today? Then something was prevented. Sit down.',
+      glad: 'Good. I will weave that in.', calm: 'As you like. I ask for reasons, not for obedience.', hurt: 'I see. That thread is cut, then.',
     },
-    tales: ['Poseidon and I once wanted the same city. He gave it a salt spring. I gave it an olive tree. People can’t eat a salt spring.', 'Arachne wove better than I did. I was angry, and I have been sorry since. Now she weaves in every corner, and I leave her webs alone.',
-      'I was born with my armour on. Nobody ever asked me if I would have liked to be a child first.', 'Odysseus lied to me once without knowing who I was. It was such a good lie that I took him home.'],
+    tales: ['On my evenings people left me a tuft of wool by the stove. I never needed the wool. I needed to know that somebody thought of me.', 'Once a girl span all night so that her sisters could sleep. I finished the last spindle for her. She still thinks that she miscounted.',
+      'In Kyiv my figure stood on the hill among five men. They were all louder than I was. I am the one whom the women remembered.', 'Every shirt has one mistake in it. I put it there. Something without a mistake has nobody inside.'],
   },
   {
-    name: 'Artemis', rival: 'Apollo', wishes: ['hind', 'animal', 'harpy'],
-    who: 'You are Artemis, goddess of the wild and of the moon. You speak softly and in short sentences. You trust animals sooner than people. You notice tracks, wind and silence.',
+    name: 'Devana', art: 'Artemis', rival: 'Dažbog', wishes: ['hind', 'animal', 'harpy'],
+    who: 'You are Devana, goddess of the hunt and the forest. You speak softly and in short sentences. You trust animals sooner than people. You notice tracks, wind and silence.',
     lines: {
       welcome: 'Stand still. Good. You step more lightly than most.', test: 'The forest heard you coming from three valleys away. Let us see if you can learn.',
-      ask: 'Something moves out there, and I would like you to go.', thank: 'You kept your word. The deer did not run when you came back. Did you see that?', boast: 'I told my brother about you. He is making a song. I am sorry.',
+      ask: 'Something moves out there, and I would like you to go.', thank: 'You kept your word. The deer did not run when you came back. Did you see that?', boast: 'I told the wolves about you. They will let you pass. Mostly.',
       patient: 'Not yet, then. The moon also needs a month.', release: 'Let it go. That trail is cold.',
-      comfort: 'You fell. The grass there is soft. Rest until it stands up again.', scold: 'You were loud, and they heard you. That is the whole story.',
-      praise: 'You {deed}. I saw it from the ridge.', envy: 'You {deed}. Apollo says he saw it first, from above. He says that about everything.',
+      comfort: 'You fell. The moss there is soft. Rest until it stands up again.', scold: 'You were loud, and they heard you. That is the whole story.',
+      praise: 'You {deed}. I saw it from the ridge.', envy: 'You {deed}. Dažbog says he saw it first, from above. He says that about everything.',
       point: 'Come closer. I will show you a track that nobody else has seen.', grudge: 'Oh. I took you for the wind.', small: 'A quiet walk is the best kind. What did you hear?',
       glad: 'Good. The dogs like you.', calm: 'Then go your own way. I do it too.', hurt: 'The forest is large enough for both of us.',
     },
-    tales: ['My hind has golden horns, and she has never been caught, only followed. Heracles followed her for a year. At the end he said thank you.', 'I asked my father for one gift: that I may always go where there is no path. He laughed and gave me all the mountains.',
-      'Orion hunted beside me. Now he stands in the sky, and in winter I still walk under him.', 'A bear once came to my temple, and the children played with her. That is how I would like the world to be.'],
+    tales: ['There is a deer with golden antlers. It has never been caught, only followed. Lomidrevo followed it for a year. At the end he said thank you.', 'They made straw dolls of Morana and of me, and carried us to the water when spring came. She went under. I swam.',
+      'They write that I am only Diana in a Slavic coat. I have read it. It is a good coat, and it is warm.', 'A bear cub once slept against my back for a whole winter. That is how I would like the world to be.'],
   },
   {
-    name: 'Hermes', rival: 'Apollo', wishes: ['far', 'temple', 'star'],
-    who: 'You are Hermes, messenger of the gods, friend of travellers and thieves. You talk fast, joke often and never sit down. You know everybody’s news. You are kinder than you admit.',
+    name: 'Veles', art: 'Hermes', rival: 'Perun', wishes: ['far', 'temple', 'star'],
+    who: 'You are Veles, god of cattle, wealth and poets, who also knows the way to the dead. You talk fast, joke often and like to trade. You know everybody’s news. You are kinder than you admit.',
     lines: {
       welcome: 'You chose me? Wonderful. Terrible judgement, wonderful taste. Walk with me.', test: 'Everybody says they love the road. Then it rains. Let us see about you.',
       ask: 'Quick, before I forget. I need somebody with good shoes.', thank: 'Done already? I had a bet with a cloud that you would do it. The cloud owes me rain.', boast: 'I have told everybody. All of them. Even the ones who were asleep.',
       patient: 'Still on your list? Mine is longer. Take your time, but take it walking.', release: 'Forget that errand. I gave it to a swallow.',
-      comfort: 'You fell! So did I, on my first day with the wings. Into a lake. In front of my mother.', scold: 'Next time, run. It is a perfectly good word. I live by it.',
-      praise: 'You {deed}! I had to tell it three times today, and it got better each time.', envy: 'You {deed}! Apollo has gone all quiet. He is counting his own deeds again.',
+      comfort: 'You fell! So have I. From the top of an oak, with a thunderbolt behind me.', scold: 'Next time, run. It is a perfectly good word. I live by it.',
+      praise: 'You {deed}! I had to tell it three times today, and it got better each time.', envy: 'You {deed}! Perun has gone all quiet. With him that means thunder on Thursday.',
       point: 'You didn’t hear this from me. Go and look over there.', grudge: 'Ah, you. I was just leaving. I am always just leaving.', small: 'No news? Then I will make some up. What would you like to have done?',
       glad: 'Ha! I knew it.', calm: 'Fine, fine. There is always another road.', hurt: 'Ouch. And I had already told people.',
     },
-    tales: ['On the day I was born I stole Apollo’s cows and made them walk backwards. By evening I had built him a lyre to say sorry. That was one day.', 'I bring the dead down to the river. Nobody asks about it. I walk slowly then. It is the only time.',
-      'Pandora’s jar was my delivery. I would like to say that nobody told me what was in it.', 'There are heaps of stones beside the old roads. Each traveller adds one. They think it is for me. It is for the next traveller.'],
+    tales: ['People say that I once took Perun’s cattle and hid behind a tree, a stone and a cow. He threw lightning at all three. The cow was very surprised.', 'I show the dead the way over the river to the green meadow. Nobody asks about it. I walk slowly then. It is the only time.',
+      'A singer once called himself my grandson. I had never met him. But he sang so well that I did not correct him.', 'After the harvest they left the last ears standing and tied them into a beard for me. I have never had a better hat, and it was a beard.'],
   },
   {
-    name: 'Demeter', rival: 'Zeus', wishes: ['wood', 'camp', 'animal'],
-    who: 'You are Demeter, goddess of grain and of the seasons. You are warm and practical, like somebody with flour on their hands. You miss your daughter Persephone every winter. You always ask if people have eaten.',
+    name: 'Živa', art: 'Demeter', rival: 'Perun', wishes: ['wood', 'camp', 'animal'],
+    who: 'You are Živa, goddess of life and of everything that grows. You are warm and practical, like somebody with flour on their hands. You miss the green every winter, when Morana has the land. You always ask if people have eaten.',
     lines: {
       welcome: 'There you are. You look thin. Sit, and then we will talk.', test: 'Everybody likes bread. Fewer like the work before it. Which are you?',
-      ask: 'There is something to do, and I have only two hands.', thank: 'You did it, and nobody had to ask twice. My daughter would like you.', boast: 'I told the whole field about you. Barley is a good listener.',
+      ask: 'There is something to do, and I have only two hands.', thank: 'You did it, and nobody had to ask twice. Have a dumpling.', boast: 'I told the whole field about you. Barley is a good listener.',
       patient: 'It is not done, but nothing grows because one shouts at it.', release: 'Leave it. Some seeds don’t come up, and the field is still a field.',
       comfort: 'You fell. Come here. Everything I love has been under the earth once.', scold: 'You went out without breakfast, didn’t you? I can always tell.',
-      praise: 'You {deed}. That is honest work, and I know what I am talking about.', envy: 'You {deed}. Zeus says it was his weather. It is always his weather when something turns out well.',
-      point: 'I have walked over every field of this world, looking for my girl. So I know this place.', grudge: 'Hm. There is soup. You can take it with you.', small: 'A day on which nothing happens is a day on which something grows.',
+      praise: 'You {deed}. That is honest work, and I know what I am talking about.', envy: 'You {deed}. Perun says it was his rain. It is always his rain when something turns out well.',
+      point: 'I have walked over every field of this world with a bag of seed. So I know this place.', grudge: 'Hm. There is soup. You can take it with you.', small: 'A day on which nothing happens is a day on which something grows.',
       glad: 'That is good to hear. Now eat.', calm: 'Well. Every field has its own time.', hurt: 'It will be an early autumn, I think.',
     },
-    tales: ['When Persephone was gone I let everything wither. I am not proud of that winter. But she came back, and I invented spring that same morning.', 'I once worked as a nurse, in disguise, for a family in Eleusis. They were kind to an old woman. That is how people learned to plough.',
-      'My girl ate six seeds of a pomegranate down there. Six. I have counted every seed since.', 'The poppies between the grain are mine. They are for sleeping, when somebody is missing.'],
+    tales: ['Each winter Morana takes the land from me. Each spring the children carry her to the river and sing. I stand behind a willow and pretend that I have just arrived.', 'An old priest wrote down my name and nothing else about me. So I have been free to be whatever is needed.',
+      'I once hid a whole spring in a poppy seed, because the frost was looking for it. That is why one poppy makes so many.', 'The first bread was a mistake. Somebody forgot the porridge on a hot stone. I have never been so proud of a mistake.'],
   },
   {
-    name: 'Asclepius', rival: 'Hades', wishes: ['safe', 'animal', 'temple'],
-    who: 'You are Asclepius, the healer. You were a man once, and you remember it. You are calm, gentle and exact, and a little tired. You ask simple questions. Your snake is wiser than you, and you say so.',
+    name: 'Bohyňa', art: 'Asclepius', rival: 'Morana', wishes: ['safe', 'animal', 'temple'],
+    who: 'You are the Bohyňa, a healer from the hills who knows herbs. You are a woman and not a goddess, and you say so. You are calm, gentle and exact, and a little tired. You ask simple questions. Your grass snake is wiser than you, and you say that too.',
     lines: {
       welcome: 'Welcome. Show me your hands. Good. Now tell me what brings you here.', test: 'Most people come when something hurts. You came before. Let us see if you are careful or only curious.',
-      ask: 'I would like to prescribe something. It is not bitter.', thank: 'You did what we agreed on. You have no idea how seldom patients do that.', boast: 'I told my daughter Hygieia about you. She asked if you wash your hands.',
+      ask: 'I would like to prescribe something. It is not bitter.', thank: 'You did what we agreed on. You have no idea how seldom people do that.', boast: 'I told the grass snake about you. She asked if you wash your hands.',
       patient: 'It is not done yet. Healing is not quick either. We will wait together.', release: 'Let us stop this treatment. It was mine, and it was not the right one.',
       comfort: 'You fell. Breathe. Everything that matters came home.', scold: 'I can sew almost anything. That does not mean you should bring me everything.',
-      praise: 'You {deed}. And you are standing. I notice the second thing first.', envy: 'You {deed}. Hades was already looking at the door. He went away without a word.',
+      praise: 'You {deed}. And you are standing. I notice the second thing first.', envy: 'You {deed}. Morana was already looking at the door. She went away without a word.',
       point: 'The snake has been pointing at one place all day. I have learned to listen.', grudge: 'You are here. Then something must hurt.', small: 'Nothing broken, nothing burning. For me that is a feast day.',
       glad: 'That does me good. Yes, me too.', calm: 'It is your life. I only look after it.', hurt: 'I have had worse patients. Not many.',
     },
-    tales: ['A snake once brought a herb to another snake that was dead, and it lived. All that I know began with that. I only watched.', 'I brought a dead man back. Zeus struck me down for it. I have thought about it for a long time, and I would do it again.',
-      'Chiron the centaur taught me. He could heal everybody except himself. I learned the most from that part.', 'In my temples people slept, and in the morning they told me their dreams. Often that was enough.'],
+    tales: ['A snake once brought a herb to another snake that was dead, and it lived. All that I know began with that. I only watched.', 'I pour hot wax into water and look at the shape. People think that I see the future. I see how their hands shake while I pour.',
+      'A rich man once offered me gold if I made his neighbour ill. I gave him a tea. He slept for two days and forgot what he had wanted.', 'The house snake lives under the doorstep, and we give her milk. Nobody knows if she likes it. She stays, and that is an answer.'],
   },
   {
-    name: 'Poseidon', rival: 'Athena', wishes: ['far', 'temple', 'stone'],
-    who: 'You are Poseidon, lord of the sea and of earthquakes. You are proud, moody and generous. You speak in big pictures of waves and horses. You have not forgotten that Athena won a city from you.',
+    name: 'Vodník', art: 'Poseidon', rival: 'Mokoš', wishes: ['far', 'temple', 'stone'],
+    who: 'You are Vodník, master of the water. You wear a green coat, and its left tail always drips. You are proud, moody and generous. You speak in pictures of rivers, reeds and floods, and you collect pots with lids.',
     lines: {
-      welcome: 'The sea has washed up something useful for once. Welcome.', test: 'You stand on dry land and call yourself mine? Then show me some salt.',
-      ask: 'Listen. When I want something, the tide goes out to make room for it.', thank: 'You have kept your word to the sea. I will be flat as a plate for you, for one whole day.', boast: 'I told the whales. By tonight they know it on the other side of the world.',
-      patient: 'I have worn down mountains. I can wait for you.', release: 'Enough. The wave has turned, and I want something else now.',
-      comfort: 'You went under. Every wave does. Look what it does next.', scold: 'You fought like a man in a small boat, waving his arms.',
-      praise: 'You {deed}. I felt it out there, under the keel of the world.', envy: 'You {deed}. Tell Athena. No, let me tell her. Let me!',
-      point: 'When the tide is out one sees many things. Look there.', grudge: 'A drop. One of many.', small: 'You bring me silence? I have a whole ocean of it. Sit on the shore, then.',
-      glad: 'Hah! The horses are dancing.', calm: 'The sea takes what comes.', hurt: 'Do you hear the shutters? That is me.',
+      welcome: 'The water has washed up something useful for once. Welcome.', test: 'You stand there with dry feet and call yourself mine? Then show me some mud.',
+      ask: 'Listen. When I want something, the river stands still to make room for it.', thank: 'You have kept your word to the water. I will be flat as a plate for you, for one whole day.', boast: 'I told the catfish. By tonight they know it at the other end of the river.',
+      patient: 'I have worn down mountains. I can wait for you.', release: 'Enough. The river has turned, and I want something else now.',
+      comfort: 'You went under. Every wave does. Look what it does next.', scold: 'You fought like somebody in a small boat, waving their arms.',
+      praise: 'You {deed}. I felt it down there, between the reeds.', envy: 'You {deed}. Tell Mokoš. No, let me tell her. Let me!',
+      point: 'When the water is low one sees many things. Look there.', grudge: 'A drop. One of many.', small: 'You bring me silence? I have a whole pond of it. Sit on the bank, then.',
+      glad: 'Hah! The pike are dancing.', calm: 'The water takes what comes.', hurt: 'Do you hear the mill wheel? That is me.',
     },
-    tales: ['I made the first horse out of a wave that did not want to break. Look at one when it runs. You can still see it.', 'They preferred an olive tree to my spring. I have not spoken about it since. I am not speaking about it now.',
-      'Polyphemus was my son. He was a monster, and he was my son. Both of these are true.', 'This flood was not my idea. Zeus called it, and I brought it. Some nights I roll a stone back up the beach.'],
+    tales: ['As long as my coat drips I am strong. A farmer once hung it by the stove to be kind. It was the worst evening of my life, and the soup was very good.', 'I keep a shelf of little pots with lids. People say that there are souls inside. One day I lifted all the lids. I have never told anybody how pretty that was.',
+      'A miller and I played cards for his mill. I lost on purpose. What would I do with a mill? But now he greets me.', 'This flood was not my idea. Perun called it, and the rivers obeyed him and not me. Some nights I carry a stone back up the bank.'],
   },
   {
-    name: 'Hephaestus', rival: 'Ares', wishes: ['stone', 'wood', 'camp'],
-    who: 'You are Hephaestus, smith of the gods. You are blunt, shy and proud of good work. You limp, and you joke about it before others can. You like tools better than feasts, and people who finish things.',
+    name: 'Svarog', art: 'Hephaestus', rival: 'Jarovit', wishes: ['stone', 'wood', 'camp'],
+    who: 'You are Svarog, smith of the gods and keeper of the fire. You are blunt, shy and proud of good work. You like tools better than feasts, and people who finish things. The sun, Dažbog, is your son, and you worry about him.',
     lines: {
       welcome: 'Mind the sparks. So you chose the one with the hammer. Hm. Good.', test: 'Everybody wants a golden shield. Nobody wants to pump the bellows. We will see.',
-      ask: 'I am short of something. You have legs. Better ones than mine, at least.', thank: 'Done, and done properly. I looked at it from below. People never expect that.', boast: 'I made a small bronze of you. It walks. It bumps into things, but it walks.',
+      ask: 'I am short of something. You have legs, and I can’t leave the fire.', thank: 'Done, and done properly. I looked at it from below. People never expect that.', boast: 'I made a small iron one of you. It walks. It bumps into things, but it walks.',
       patient: 'Not finished? Then it is not finished. I hate it when people say it is.', release: 'Put it back in the fire. We will make something else out of it.',
-      comfort: 'You fell. I fell for a whole day once, all the way from the sky. One learns to land.', scold: 'You hit it from the wrong side. With metal one hears that at once.',
-      praise: 'You {deed}. That is solid work.', envy: 'You {deed}. Ares wanted to know who sharpened your blade. I said nothing, and I enjoyed it.',
+      comfort: 'You fell. So does the hammer, all day long. It is how the work gets done.', scold: 'You hit it from the wrong side. With iron one hears that at once.',
+      praise: 'You {deed}. That is solid work.', envy: 'You {deed}. Jarovit wanted to know who sharpened your blade. I said nothing, and I enjoyed it.',
       point: 'I have a map here. I made it, so it is right.', grudge: 'The door was open, was it?', small: 'Nothing to tell? Then hold this. No, by the cold end.',
       glad: 'Hm. Good. Very good. Hand me that.', calm: 'Fine. Iron doesn’t take offence.', hurt: 'I have work to do.',
     },
-    tales: ['I caught my wife and Ares in a net so fine that nobody saw it. Everybody laughed. It was the best net I ever made, and I wish I had never needed it.', 'They threw me out because I was not pretty. Two sea nymphs found me. I made them jewels for nine years, and those were good years.',
-      'I built girls out of gold who can talk and help me at the forge. They are the only ones who tell me when I am wrong.', 'I had to chain Prometheus to his rock. I made one link weak. I have never told anybody that.'],
+    tales: ['They say that a pair of tongs fell from the sky, and then people learned to work iron. They were my tongs. I had dropped them. I never asked for them back.', 'My son drives the sun over the sky each day. I made the cart. Every evening I listen if a wheel squeaks.',
+      'I once locked a Drak out of my smithy. He licked through the iron door, and I took him by the tongue with my tongs. We ploughed a long furrow with him. People still walk along it.', 'Jarovit has a golden shield that nobody may touch. I made it. It has a dent on the inside, where I tried it out. He doesn’t know.'],
   },
   {
-    name: 'Pan', rival: 'Apollo', wishes: ['animal', 'star', 'hind'],
-    who: 'You are Pan, god of shepherds and of wild places, half man and half goat. You are playful, a bit rude and easily moved. You love music, naps and echoes. You frighten people by accident.',
+    name: 'Leší', art: 'Pan', rival: 'Dažbog', wishes: ['animal', 'star', 'hind'],
+    who: 'You are Leší, lord of the forest and of its animals. You can be as tall as a pine or as small as a leaf. You are playful, a bit rude and easily moved. You love whistling, naps and echoes. You lead people astray, mostly by accident.',
     lines: {
-      welcome: 'You, me? Really? Most people scream first. I like you already.', test: 'Hm. You smell of cities. Let us get some grass on you.',
-      ask: 'I have an idea. Don’t make that face. It is a good one.', thank: 'You did it! You really did it! I jumped so high that a goat was impressed.', boast: 'I played it on my pipes for the whole valley. The valley played it back.',
+      welcome: 'You, me? Really? Most people run first. I like you already.', test: 'Hm. You smell of towns. Let us get some moss on you.',
+      ask: 'I have an idea. Don’t make that face. It is a good one.', thank: 'You did it! You really did it! I jumped so high that a squirrel was impressed.', boast: 'I whistled it to the whole valley. The valley whistled it back.',
       patient: 'Not done yet? I haven’t slept yet either, today. We both have plans.', release: 'Oh, forget it. I have forgotten it already. What was it?',
       comfort: 'You fell? Lie there a bit. It is nice down there. One sees the clouds.', scold: 'I shouted “Behind you!” That usually helps. All right, it usually doesn’t.',
-      praise: 'You {deed}! Even the goats stopped chewing, and they never stop.', envy: 'You {deed}! Apollo is making a slow, sad song about it. He does that when he is jealous.',
+      praise: 'You {deed}! Even the woodpeckers stopped, and they never stop.', envy: 'You {deed}! Dažbog has gone behind a cloud. He does that when he is jealous.',
       point: 'Psst. Under that hill. Or beside it. Come, I will show you.', grudge: 'Oh. It is you. I was going to nap anyway.', small: 'You did nothing at all? That is my best subject. Teach me your way.',
-      glad: 'Ha! Come, we need music now.', calm: 'No? No is fine. No is also a sound.', hurt: 'My pipes are out of tune now. That was you.',
+      glad: 'Ha! Come, now we whistle.', calm: 'No? No is fine. No is also a sound.', hurt: 'The echo doesn’t answer today. That was you.',
     },
-    tales: ['Syrinx ran from me and turned into reeds. I cut them, and then I heard what I had done. That is why my pipes sound like that.', 'I once shouted out of a cave, and a whole army ran away. They named it after me: panic. I had only stubbed my hoof.',
-      'My mother looked at me, saw the beard and the horns, and ran. My father wrapped me in a hare’s skin and showed me to everybody. He was so proud.', 'A sailor once heard a voice calling that I was dead. I heard it too. I was lying in the grass, and I decided not to be.'],
+    tales: ['My shoes are on the wrong feet. I put them on in the dark once, and then everybody made up a reason. Now it is too late to change them.', 'I lost all my hares at dice to the Leší of the next forest. If you ever see hundreds of them crossing a road at night, please look away. It is embarrassing.',
+      'A child was lost in my forest, and I led her in circles. Small circles, around a bush with berries, until her father came. They still say that I am wicked.', 'Whoever turns their coat inside out finds the way home. I invented that. It does nothing at all, but they stop and think, and then they find it.'],
   },
 ];
 
@@ -173,11 +173,11 @@ function learn(facts, text, great = false) {
 /** The deed of a trip that is most worth a word: the greatest first. "trip" holds only names of the game's own. */
 function deedOf(trip) {
   const { did } = trip;
-  return trip.beasts.length ? 'beat the ' + list.format(trip.beasts.map((b) => b.replace(/^The /, '')))
+  return trip.beasts.length ? 'beat the ' + list.format(trip.beasts.map((b) => b))
     : trip.fell ? ''
       : trip.conquered ? 'took a rival’s harvest'
-        : did.hind ? 'stood beside the golden hind'
-          : did.riddle ? 'solved a riddle of the Oracle'
+        : did.hind ? 'stood beside the deer with golden antlers'
+          : did.riddle ? 'solved a riddle of Svetovit'
             : did.camps ? 'built a camp'
               : trip.animals.length ? 'brought ' + list.format([...new Set(trip.animals)].map((a) => (/^[AEIOU]/.test(a) ? 'an ' : 'a ') + a.toLowerCase())) + ' home'
                 : did.beaten ? 'beat ' + (did.beaten === 1 ? 'an enemy' : did.beaten + ' enemies') : '';
@@ -228,14 +228,14 @@ export function movesOf(s, god, aims, seed) {
 }
 /** What each tale is about, for a model that tells it in its own words. */
 const TALES = {
-  Athena: ['how you won a city with an olive tree', 'how you were unjust to the weaver Arachne', 'how you were born grown up and in armour', 'how Odysseus lied to you and you liked it'],
-  Artemis: ['how Heracles followed your golden hind for a year', 'how Zeus gave you all the mountains', 'how you miss the hunter Orion, who is now a constellation', 'how a bear played with children at your temple'],
-  Hermes: ['how you stole Apollo’s cows on the day you were born', 'how you lead the dead to the river, slowly', 'how you delivered Pandora’s jar', 'why travellers pile stones beside the road'],
-  Demeter: ['how you let the world wither until your daughter came back', 'how a family in Eleusis was kind to you', 'how your daughter ate six pomegranate seeds', 'why poppies grow between the grain'],
-  Asclepius: ['how a snake taught you to heal', 'how Zeus struck you down for waking a dead man', 'how your teacher Chiron could not heal himself', 'how people slept in your temples and told you their dreams'],
-  Poseidon: ['how you made the first horse out of a wave', 'how Athena’s olive tree won against your spring', 'how the cyclops Polyphemus was your son', 'how you feel about the flood that Zeus ordered'],
-  Hephaestus: ['how you caught Ares in a fine net', 'how two sea nymphs raised you after your fall', 'how you built helpers out of gold', 'how you left one link of Prometheus’s chain weak'],
-  Pan: ['how Syrinx turned into the reeds of your pipes', 'how panic got its name from your shout', 'how your father was proud of your horns', 'how somebody called out that you were dead'],
+  Mokoš: ['how people left wool for you by the stove', 'how you finished a spinning girl’s work in secret', 'how your figure stood in Kyiv among five loud gods', 'why every shirt you make has one mistake'],
+  Devana: ['how Lomidrevo followed the golden deer for a year', 'how people carried straw dolls to the water in spring, and you swam', 'how scholars say you are Diana in another coat', 'how a bear cub slept at your back all winter'],
+  Veles: ['how you hid Perun’s cattle from his lightning', 'how you lead the dead to the green meadow, slowly', 'how a singer called himself your grandson', 'how farmers tied the last ears of grain into a beard for you'],
+  Živa: ['how you wait behind a willow until Morana is carried out', 'how only your name was written down', 'how you hid a spring in a poppy seed', 'how the first bread was forgotten porridge'],
+  Bohyňa: ['how a snake showed you your first herb', 'how you pour wax into water and watch the people', 'how you gave a rich man a tea instead of a curse', 'why you give milk to the snake under the doorstep'],
+  Vodník: ['how a kind farmer dried your coat', 'how you lifted the lids of your little pots', 'how you lost at cards to a miller on purpose', 'how you feel about the flood that Perun called'],
+  Svarog: ['how you dropped your tongs from the sky', 'how you listen each evening to your son’s sun cart', 'how you ploughed with a Drak held by the tongue', 'the dent in Jarovit’s golden shield'],
+  Leší: ['why your shoes are on the wrong feet', 'how you lost your hares at dice', 'how you kept a lost child safe in small circles', 'why people turn their coats inside out'],
 };
 
 /** What the fixed rule does when no model answers: the seed picks. */

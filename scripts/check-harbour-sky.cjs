@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '../tools/dukat-chain/cmd/dukat-wallet/page
 const sizes = [[320, 640], [390, 844], [568, 320], [1280, 800]];
 const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const policy = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
-const planets = ['Deucalion’s world', 'Ithaca', 'The garden of the Hesperides'].map((name, id) => ({ id, name, mine: false, world: id }));
+const planets = ['Slovjacko', 'Ithaca', 'The garden of the Hesperides'].map((name, id) => ({ id, name, mine: false, world: id }));
 const ships = ['Alcyone', 'The West Wind', 'Orion'].map((name, id) => ({ id, name, planet: id, voyages: 4 - id * 2, hits: 2 - id, longest: id === 2 ? 0 : 256 }));
 const address = 'dukat1mock', chainId = 'practice-mock';
 
@@ -81,8 +81,8 @@ function memories(points, state) {
   for (const shape of ['....ooo//ooo', 'oo...oo/oo...oo', 'o.o/.o//.o/o.o']) sky[shape] = { day, planet };
   const story = [
     { day: '2026-12-22', planet, key: 'task,1', text: 'You did a task for Pip. You gathered wood and came home.' },
-    { day, planet: planets[0].name, key: 'riddle,2', text: 'You solved the second riddle of the Oracle. “Two footsteps in the wet sand, then four.”' },
-    { day, planet, key: 'hind,3', text: 'You stood beside the golden hind near the temple of Artemis. She looked at you and did not run.' },
+    { day, planet: planets[0].name, key: 'riddle,2', text: 'You solved the second riddle of Svetovit. “Two footsteps in the wet sand, then four.”' },
+    { day, planet, key: 'hind,3', text: 'You stood beside the deer with golden antlers near the temple of Devana. He looked at you and did not run.' },
   ];
   const vases = [['Owl', 'Bee'], ['Raven'], ['Hare', 'Seal', 'Ant']].map((animals, id) => ({
     id, day, planet: planets[id].name, animals, home: id !== 1, hind: id === 2, beaten: id, foes: id ? ['hydra'] : [], camps: 1, won: false,
@@ -161,7 +161,7 @@ async function visit(browser, origin, folder, options, room, state, points, erro
         assert.equal(await page.locator('.lit').count(), points.length);
         const first = page.locator('#vases li').first();
         const [download] = await Promise.all([page.waitForEvent('download'), first.locator('button').first().press('Enter')]);
-        assert.equal(download.suggestedFilename(), 'vase-2026-12-24.png');
+        assert.equal(download.suggestedFilename(), 'egg-2026-12-24.png');
         const remove = first.locator('button').last();
         await remove.press('Enter');
         assert.equal(await page.locator('#vases li').count(), 3);

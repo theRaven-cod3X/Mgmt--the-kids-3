@@ -40,7 +40,7 @@ main>section>p{margin-top:8px}
 .shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:24px 16px;margin-top:24px}
 .shelf li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;line-height:1.4;padding:0 12px}
 .alcove{background:radial-gradient(ellipse at 50% 80%,#ffc26c 5%,#955038 51%,#311b34 85%);border-radius:50% 50% 0 0 / 45% 45% 0 0;box-shadow:0 5px #6d3d30,inset 0 0 0 5px #73402f,inset 0 0 0 7px #d59857;width:min(100%,300px);padding:30px 0 8px;border-bottom:10px solid #d29854;margin-bottom:14px}
-.shelf canvas{display:block;margin:auto;width:144px;height:192px;image-rendering:pixelated;filter:drop-shadow(6px 6px 3px #24122577)}
+.shelf canvas{display:block;margin:auto;width:144px;height:192px;filter:drop-shadow(6px 6px 3px #24122577)}
 .shelf p{max-width:36ch;margin-bottom:10px}
 .shelf .acts{margin-top:auto;justify-content:center}
 .shelf button{padding-inline:13px;font-size:1rem}

@@ -1,5 +1,6 @@
 // What the pages share: the account from Keplr, what a page says while a transaction is on its way, and small helpers.
 
+import { reword } from './names.js';
 import { account, ask, sentence, sign } from './sign.js';
 
 export { ask, fromBase64 } from './sign.js';
@@ -27,7 +28,7 @@ export async function connect() {
 
 export function whyNot(error) {
   const text = String(error?.message || error);
-  return /reject|denied|closed/i.test(text) ? 'You said no in Keplr. Nothing was sent.' : sentence(text);
+  return /reject|denied|closed/i.test(text) ? 'You said no in Keplr. Nothing was sent.' : sentence(reword(text));
 }
 
 /** Signs and sends. "done" is the title at the end, or a function that shows the end itself. */

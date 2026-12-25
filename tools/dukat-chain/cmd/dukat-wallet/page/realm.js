@@ -4,6 +4,7 @@ import { $, arrows, ask, begin, block, el, fromBase64, landed, NAMED, nice, numb
 import { BEASTS } from './art.js';
 import { FINE, ground, grows, measure, PATCH, portrait, sharp } from './fine.js';
 import { afterTrip, answers, chapter, feeling, GODS, firstMeeting, movesOf, newTalk, pick, question, reply, speak, WISHES } from './patron.js';
+import { dress, FOES, KIN } from './names.js';
 import { deeds, finish, keepDeeds, keepTalk, keepVase, light, remember, riddles, solve, talk, tasksDone } from './sky-book.js';
 import { dayNumber, hindAt, hourNumber, isDone, nothingYet, openTasks, riddleOf, VERSES } from './today.js';
 
@@ -13,10 +14,8 @@ const EDGES = [[0, -1, 'northern'], [1, 0, 'eastern'], [0, 1, 'southern'], [-1, 
 const FARTHEST = 256; // beyond this one looks at a map, and the trip waits
 const TICK = 150; // milliseconds
 const ACT = { stay: 0, strike: 9, gather: 10, camp: 11, befriend: 12, home: 13, conquer: 14 };
-const LEVELS = ['Satyrs live here', 'Centaurs live here and call each other', 'Minotaurs live here, and they are quick', 'Cyclopes live here, and they are strong'];
+const LEVELS = ['Škriatkovia live here', 'Polkans live here and call each other', 'Turoňs live here, and they are quick', 'Lichos live here, and they are strong'];
 const GROUND = [[24, 52, 98], [45, 104, 158], [232, 213, 158], [124, 172, 88], [58, 116, 66], [92, 122, 92], [139, 131, 119], [240, 243, 245]];
-const KIN = ['satyr', 'centaur', 'minotaur', 'cyclops']; // who guards a land, by its level
-const KINS = ['satyrs', 'centaurs', 'minotaurs', 'cyclopes'];
 const CYAN = '#19C6D8';
 
 let seen = null; // the last answer to "realm"
@@ -203,7 +202,7 @@ function draw(now) {
   if (view.zoom <= 256) {
     const gone = (a) => a.taken || trip?.finds.some((f) => f.x === a.x && f.y === a.y);
     for (const a of near) {
-      if (a.kind === 0 && !gone(a)) stamp(seen.species[a.species].name, a.x, a.y, 18);
+      if (a.kind === 0 && !gone(a)) stamp(seen.species[a.species].art, a.x, a.y, 18);
       else if (a.kind && !walking()) stamp(foe(a), a.x, a.y, 18);
     }
   }
@@ -400,7 +399,7 @@ function march() {
   if (!attacking()) return 'Walk to the rival’s camp on ' + landName(trip.raid.land) + ', ' + camp + '.';
   if (!trip.guards) return trip.seize ? 'No defender is left. The camp is ' + camp + '.' : 'Press “Conquer”.';
   const men = trip.enemies.filter((e) => e.kind === 3);
-  return men.length ? 'Beat the hoplites. The nearest is ' + nearest(men) + '.' : 'Its camp is ' + camp + '.';
+  return men.length ? 'Beat the sworn guards. The nearest is ' + nearest(men) + '.' : 'Its camp is ' + camp + '.';
 }
 const fight = () => seen.beasts[lurking().beast].does + '. Stay out of the red field, and strike while it rests.';
 function goal() {
@@ -428,7 +427,7 @@ function goal() {
 
 let aim = ''; // where it points: "lair" and a number, "hind", "camp" and a land, "home", or nothing
 function aims() {
-  return [['', 'Nowhere'], ...(hind ? [['hind', 'The golden hind']] : []), ...seen.lairs.flatMap((l, i) => (l.asleep ? [] : [['lair' + i, seen.beasts[i].name]])),
+  return [['', 'Nowhere'], ...(hind ? [['hind', 'The deer with golden antlers']] : []), ...seen.lairs.flatMap((l, i) => (l.asleep ? [] : [['lair' + i, seen.beasts[i].name]])),
     ...seen.lands.filter((l) => l.mine && !l.asleep).map((l) => ['camp' + l.number, 'My camp on ' + landName(l.number)]), ['home', 'The nearest safe place']];
 }
 const safe = () => [...seen.gates, ...trip.camps, ...seen.lands.filter((l) => l.mine && l.number === did.from)];
@@ -436,7 +435,7 @@ const safe = () => [...seen.gates, ...trip.camps, ...seen.lands.filter((l) => l.
 function aimed() {
   if (aim.startsWith('lair') && trip.slain.includes(Number(aim.slice(4))) || aim === 'hind' && did.hind) aim = 'home';
   if (aim === 'home') return { words: 'Home', ...closest(safe()) };
-  if (aim === 'hind' && hind) return { words: 'The golden hind', ...hind };
+  if (aim === 'hind' && hind) return { words: 'The deer with golden antlers', ...hind };
   if (aim.startsWith('lair')) return { words: seen.beasts[aim.slice(4)].name, ...seen.lairs[aim.slice(4)] };
   const camp = seen.lands.find((l) => 'camp' + l.number === aim);
   return camp ? { words: 'Your camp', x: camp.x, y: camp.y } : null;
@@ -490,7 +489,7 @@ function status() {
     $('bag').textContent = 'Wood ' + trip.wood + ' · Stone ' + trip.stone + ' · Animals ' + trip.finds.length;
     const s = Math.ceil((trip.maxTicks - trip.tick) * TICK / 1000);
     $('left').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-    $('under').textContent = landName(trip.land) + ' · ' + (lurks() || trip.raid?.land === trip.land ? lurks() || 'A rival’s camp · ' + (trip.guards ? plural(trip.guards, 'hoplite', 'hoplites') + ' left' : 'No defenders') : LEVELS[trip.level] + ' · ' + (trip.guards ? plural(trip.guards, 'guard', 'guards') + ' left' : 'No guards')) + (trip.near ? ' · ' + seen.species[trip.near.species].name + ' beside you' + (trip.taken ? ', but it has an owner' : '') : '');
+    $('under').textContent = landName(trip.land) + ' · ' + (lurks() || trip.raid?.land === trip.land ? lurks() || 'A rival’s camp · ' + (trip.guards ? plural(trip.guards, ...FOES.hoplite) + ' left' : 'No defenders') : LEVELS[trip.level] + ' · ' + (trip.guards ? plural(trip.guards, 'guard', 'guards') + ' left' : 'No guards')) + (trip.near ? ' · ' + seen.species[trip.near.species].name + ' beside you' + (trip.taken ? ', but it has an owner' : '') : '');
     ready('friend', trip.near && !trip.taken);
     $('camp-words').textContent = attacking() ? 'Conquer' : 'Build a camp';
     ready('camp', attacking() ? !trip.seize : !trip.camp);
@@ -590,7 +589,7 @@ map.addEventListener('pointerup', (e) => {
 });
 map.addEventListener('pointercancel', () => { drag = null; push = null; });
 
-let did = nothingYet(); // what this trip has done, for its vase and for Pip's tasks
+let did = nothingYet(); // what this trip has done, for its egg and for Pip's tasks
 const tripKey = () => [seen.chainId, planet, walker(), trip.number].join();
 const gateOn = (n) => seen.gates.findIndex((g) => Math.floor(g.y / LAND) * LANDS + Math.floor(g.x / LAND) === n);
 function noted(was, now) {
@@ -610,8 +609,8 @@ function glance() {
   if (hind && !did.hind && close(hind, 3)) {
     did.hind = true;
     keepDeeds(tripKey(), did);
-    remember('hind,' + dayNumber() + ',' + planet, seen.name, 'You stood beside the golden hind near the temple of ' + seen.temples[hind.gate] + '. She looked at you and did not run.');
-    say('The golden hind looks at you and does not run. This is a line in your story now.');
+    remember('hind,' + dayNumber() + ',' + planet, seen.name, 'You stood beside the deer with golden antlers near the temple of ' + seen.temples[hind.gate] + '. He looked at you and did not run.');
+    say('The deer with golden antlers looks at you and does not run. This is a line in your story now.');
   }
   const lx = Math.floor(trip.x / LAND), ly = Math.floor(trip.y / LAND);
   for (const h of home(ly * LANDS + lx)?.habitats || []) {
@@ -623,9 +622,9 @@ function glance() {
   }
 }
 
-// ---------- today: Pip's tasks, the golden hind, the Oracle ----------
+// ---------- today: Pip's tasks, the deer with golden antlers, Svetovit ----------
 
-let hind = null, riddle1 = null; // riddle1 is the Oracle's. "riddle" is an animal's
+let hind = null, riddle1 = null; // riddle1 is Svetovit's. "riddle" is an animal's
 const place = (n) => ask('realm/land?' + whole() + '&number=' + n + '&tide=' + seen.tide);
 const mineHere = () => [seen.chainId, planet, page.me.address].join();
 let asked = '';
@@ -643,7 +642,7 @@ async function today() {
     if (asked !== now) return;
     hind = h;
     $('hind').hidden = !h;
-    if (h) $('hind-words').textContent = 'She grazes near the temple of ' + seen.temples[h.gate] + ' now, on ' + landName(h.land) + '. Within the next hour she moves on. Everybody sees her in the same place.';
+    if (h) $('hind-words').textContent = 'He grazes near the temple of ' + seen.temples[h.gate] + ' now, on ' + landName(h.land) + '. Within the next hour he moves on. Everybody sees him in the same place.';
     again();
     const r = page.me && await riddleOf(seen, page.me.address, riddles(mineHere()), place);
     if (asked !== now) return;
@@ -665,8 +664,8 @@ function solved() {
   keepDeeds(tripKey(), did);
   solve(mineHere());
   const verse = VERSES[n - 1];
-  remember('riddle,' + seen.chainId + ',' + planet + ',' + n, seen.name, 'You solved riddle ' + n + ' of the Oracle.' + (verse ? ' “' + verse + '”' : ''));
-  tell('You found it', verse ? 'The Oracle tells verse ' + n + ' of the old story: “' + verse + '”' : 'The old story is told, and the Oracle smiles. There is always another riddle.');
+  remember('riddle,' + seen.chainId + ',' + planet + ',' + n, seen.name, 'You solved riddle ' + n + ' of Svetovit.' + (verse ? ' “' + verse + '”' : ''));
+  tell('You found it', verse ? 'Svetovit tells verse ' + n + ' of the old story: “' + verse + '”' : 'The old story is told, and Svetovit smiles. There is always another riddle.');
 }
 $('hind-show').onclick = () => { pointTo('hind'); goTo(hind, 512); };
 
@@ -685,7 +684,7 @@ function gods() {
   $('gods-shut').hidden = Boolean(god) || Number(seen.trips) > 0;
   if (!$('gods').children.length) $('gods').append(...seen.patrons.map((p, i) => el('label', {}, el('input', { type: 'radio', name: 'god', value: i + 1, required: true }), el('span', {}, el('b', { textContent: p.god }), el('small', { textContent: p.gift })))));
   const done = seen.did.filter(Boolean).length;
-  $('labours-count').textContent = done === seen.labours.length ? 'All twelve are done. Even Heracles needed twelve years.' : done + ' of ' + seen.labours.length + ' done on this planet.';
+  $('labours-count').textContent = done === seen.labours.length ? 'All twelve are done. Even Lomidrevo needed three brothers and a good deal of milk.' : done + ' of ' + seen.labours.length + ' done on this planet.';
   replace2($('labours'), JSON.stringify([planet, seen.did, seen.lairs]), () => seen.labours.map((l, i) => {
     const lair = l.beast && seen.lairs[l.beast - 1];
     return el('li', { className: seen.did[i] ? 'done' : '' }, el('div', {}, el('b', { textContent: l.name }), el('p', { className: 'quiet', textContent: seen.did[i] ? 'Done. Your title: ' + l.title + '.' : l.deed + '.' + (l.beast && !lair ? ' It has no lair on this planet.' : lair?.asleep ? ' The sea has taken its lair.' : '') })),
@@ -698,12 +697,12 @@ const patronHere = () => GODS[seen.patron - 1];
 const seedHere = () => seen.seed + ',' + mineHere();
 /** Where a god may point to: a lair whose labour is not done, or the hind. */
 const secrets = () => [...seen.lairs.flatMap((l, i) => (l.asleep || seen.did[seen.labours.findIndex((one) => one.beast === i + 1)] ? [] : [{ id: 'lair' + i, words: 'the lair of the ' + seen.beasts[i].name }])),
-  ...(hind ? [{ id: 'hind', words: 'where the golden hind grazes now' }] : [])];
+  ...(hind ? [{ id: 'hind', words: 'where the deer with golden antlers grazes now' }] : [])];
 let thinks = ''; // whose words are being looked for
 /** Shows what the god says, and lets them speak if something has happened. */
 function hears() {
   const god = patronHere(), key = mineHere(), s = firstMeeting(talk(key) || newTalk()), n = s.now;
-  replace2($('god-face'), god.name, () => [portrait(god.name, '#7CAC58')]);
+  replace2($('god-face'), god.name, () => [portrait(god.art, '#7CAC58')]);
   $('god-name').textContent = god.name + ' is ' + feeling(s.trust);
   $('god-gift').textContent = 'Your patron on this planet. ' + seen.patrons[seen.patron - 1].gift + '.';
   $('god-said').textContent = n ? n.words : god.name + ' looks up …';
@@ -752,7 +751,7 @@ async function about(n) {
     const l = await ask('realm/land?' + whole() + '&number=' + n + '&tide=' + tide());
     const guards = l.habitats.filter((h) => h.kind === 1).length, animals = l.habitats.filter((h) => h.kind === 0 && !h.taken).length;
     const has = seen.lands.find((o) => o.number === n), gate = seen.gates.findIndex((g) => Math.floor(g.y / LAND) * LANDS + Math.floor(g.x / LAND) === n);
-    say(landName(n) + '. ' + (gate >= 0 ? 'The temple of ' + seen.temples[gate] + ' stands here, so it belongs to everyone.' : beastOn(n) ? 'Here is the lair: ' + beastOn(n).name + '. ' + beastOn(n).does + '. ' + beastOn(n).myth + '. Nobody can own this land.' : has ? (n === seen.first ? 'It grew in the Game of Life and is the first land of this planet. ' : '') + (has.mine ? 'It is yours.' : 'It has an owner.') + ' ' + defence(has) + truce(has) : l.ownable ? 'Nobody owns it. ' + plural(guards, KIN[l.level], KINS[l.level]) + ' on guard. Each day it would give ' + goods(l.daily) + '.' : 'It is mostly water, so nobody can own it.')
+    say(landName(n) + '. ' + (gate >= 0 ? 'The temple of ' + seen.temples[gate] + ' stands here, so it belongs to everyone.' : beastOn(n) ? 'Here is the lair: ' + beastOn(n).name + '. ' + beastOn(n).does + '. ' + beastOn(n).myth + '. Nobody can own this land.' : has ? (n === seen.first ? 'It grew in the Game of Life and is the first land of this planet. ' : '') + (has.mine ? 'It is yours.' : 'It has an owner.') + ' ' + defence(has) + truce(has) : l.ownable ? 'Nobody owns it. ' + plural(guards, ...FOES[KIN[l.level]]) + ' on guard. Each day it would give ' + goods(l.daily) + '.' : 'It is mostly water, so nobody can own it.')
       + (animals ? ' ' + plural(animals, 'animal lives', 'animals live') + ' here.' : ''));
   } catch (e) { say(whyNot(e)); }
 }
@@ -851,12 +850,12 @@ function ended() {
   for (const one of done) { finish(one.day); remember('task,' + one.day, seen.name, 'You did a task for Pip: ' + small(one.words) + '.'); }
   $('end-tasks').hidden = !done.length;
   $('end-tasks').textContent = 'Pip is glad. Done: ' + new Intl.ListFormat('en-GB').format(done.map((one) => small(one.words))) + '.';
-  did.foes.sort((a, b) => BEASTS.includes(b) - BEASTS.includes(a)); // the monster comes first on the vase
-  if (t.beaten || t.finds.length || t.camps.length || did.hind) keepVase(tripKey(), { planet: seen.name, home: !t.fell, beaten: t.beaten, hind: did.hind, foes: did.foes.slice(0, 2), animals: t.finds.map((f) => seen.species[f.species].name), camps: t.camps.length, won: Boolean(t.conquered) });
+  did.foes.sort((a, b) => BEASTS.includes(b) - BEASTS.includes(a)); // the monster comes first on the egg
+  if (t.beaten || t.finds.length || t.camps.length || did.hind) keepVase(tripKey(), { planet: seen.name, home: !t.fell, beaten: t.beaten, hind: did.hind, foes: did.foes.slice(0, 2), animals: t.finds.map((f) => seen.species[f.species].art), camps: t.camps.length, won: Boolean(t.conquered) });
   if (page.me && seen.patron) keepTalk(mineHere(), afterTrip(firstMeeting(talk(mineHere()) || newTalk()), { fell: t.fell, did, conquered: Boolean(t.conquered), beasts: t.slain.map((i) => seen.beasts[i].name), animals: t.finds.map((f) => seen.species[f.species].name) }));
   $('end-title').textContent = !t.fell ? 'You are home' : t.hearts > 0 ? 'Your time is over' : 'You fell';
   $('end-words').textContent = (t.fell ? (t.finds.length > 1 ? 'Two animals found the way home, and the rest of this trip is lost. ' : t.finds.length ? 'One animal found the way home, and the rest of this trip is lost. ' : 'What this trip found is lost. ') + 'All that you had before is safe. ' : '') + (t.beaten ? 'You beat ' + plural(t.beaten, 'enemy', 'enemies') + '.' : t.fell ? '' : 'It was a quiet walk.');
-  $('end-finds').replaceChildren(...t.finds.map((f) => el('li', {}, portrait(seen.species[f.species].name, CYAN), el('span', { textContent: seen.species[f.species].name + ' from ' + landName(f.land) }))),
+  $('end-finds').replaceChildren(...t.finds.map((f) => el('li', {}, portrait(seen.species[f.species].art, CYAN), el('span', { textContent: seen.species[f.species].name + ' from ' + landName(f.land) }))),
     ...t.camps.map((c) => el('li', {}, portrait('camp', '#7CAC58'), el('span', { textContent: landName(c.land) + (c.own ? ': its camp moves' : '') }))),
     ...t.slain.map((i) => el('li', {}, portrait(BEASTS[i], '#7CAC58'), el('span', { textContent: seen.beasts[i].name + ', beaten in its lair' }))),
     ...(t.conquered ? [el('li', {}, portrait('hoplite', '#7CAC58'), el('span', { textContent: 'The harvest of ' + landName(t.raid.land) + ' for a week' }))] : []));
@@ -930,7 +929,7 @@ function nft(picture, back, title, lines, ...acts) {
 function defence(l) {
   if (l.asleep) return 'Its camp sleeps under water.';
   const from = [seen.watch + ' of the watch', l.hoplites && l.hoplites + ' drilled', l.helpers && plural(l.helpers, 'from a neighbour', 'from neighbours')].filter(Boolean);
-  return plural(l.defenders, 'hoplite defends', 'hoplites defend') + ' it' + (from.length > 1 ? ' (' + from.join(', ') + ')' : '') + '. Formation: ' + seen.formations[l.formation].name.toLowerCase() + '.';
+  return plural(l.defenders, 'sworn guard defends', 'sworn guards defend') + ' it' + (from.length > 1 ? ' (' + from.join(', ') + ')' : '') + '. Formation: ' + seen.formations[l.formation].name.toLowerCase() + '.';
 }
 const truce = (l) => (l.held ? (l.prize ? ' You hold' : ' A rival holds') + ' its harvest for ' + days(l.held) + '.' : '') + flag(l);
 /** Whether anybody can be challenged there, in words. */
@@ -966,7 +965,7 @@ const FAR = 6; // lands away, about as far as a trip can go and come back
 function targets() {
   const from = Number($('start').value), far = (n) => Math.max(Math.abs(n % LANDS - from % LANDS), Math.abs(Math.floor(n / LANDS) - Math.floor(from / LANDS)));
   const all = seen.lands.filter((l) => l.dare && !l.asleep);
-  options($('attack'), [[0, 'To explore'], ...all.map((l) => [l.number + 1, 'To attack ' + landName(l.number) + ': ' + plural(l.defenders, 'hoplite', 'hoplites') + ', ' + days(l.dare) + ' left'])]);
+  options($('attack'), [[0, 'To explore'], ...all.map((l) => [l.number + 1, 'To attack ' + landName(l.number) + ': ' + plural(l.defenders, ...FOES.hoplite) + ', ' + days(l.dare) + ' left'])]);
   if (all.length && $('attacks').hidden) $('attack').value = all[0].number + 1; // the hour runs
   $('attacks').hidden = !all.length;
   const l = all.find((one) => one.number + 1 === Number($('attack').value));
@@ -1023,7 +1022,7 @@ function show() {
   block(seen.height);
   $('name').textContent = seen.name;
   document.title = seen.name + ' on the practice chain';
-  $('age').textContent = 'This is the age of the ' + seen.ages[seen.age].toLowerCase() + (seen.nextAge ? '. Zeus lets the sea rise, as in the days of Deucalion. The next age, the ' + seen.ages[seen.age + 1].toLowerCase() + ', begins in ' + days(seen.nextAge) + '.' : '. The sea stands at its highest.');
+  $('age').textContent = 'This is the age of the ' + seen.ages[seen.age].toLowerCase() + (seen.nextAge ? '. Perun has called the rivers, and the sea rises. The next age, the ' + seen.ages[seen.age + 1].toLowerCase() + ', begins in ' + days(seen.nextAge) + '.' : '. The sea stands at its highest.');
   $('closed').hidden = Boolean(me) || walking();
   $('begin').hidden = !walker() || walking() || !seen.reached;
   $('try').hidden = Boolean(walker());
@@ -1064,7 +1063,7 @@ function show() {
     $('collect').onclick = press({ do: 'harvest', planet, lands: ripe.map((l) => l.number) }, (result, fee) => tell('Collected', goods(result.goods) + '.' + titled(had) + ' ' + landed(result, fee)));
     replace($('waits'), waits);
     replace2($('lands'), JSON.stringify([seen.goods, rivals().map((r) => [r.l.number, r.l.stake, r.l.defenders, r.base.number]), [...mine, ...prizes].map((l) => ({ ...l, ...Object.fromEntries(['sleeps', 'held', 'peace', 'banner', 'rival'].map((k) => [k, l[k] && days(l[k])])) }))]), () => (mine.length || prizes.length ? [...mine.map(room), ...prizes.map(prize), ...rivals().map(rival)] : nothing('No land yet. Beat the guards of one and build a camp. Touch a land on the map to see what it would give.')));
-    replace2($('animals'), 'animals' + JSON.stringify(seen.animals), () => (seen.animals.length ? seen.animals.map((a) => nft(seen.species[a.species].name, CYAN, seen.species[a.species].name + ' from ' + landName(a.land),
+    replace2($('animals'), 'animals' + JSON.stringify(seen.animals), () => (seen.animals.length ? seen.animals.map((a) => nft(seen.species[a.species].art, CYAN, seen.species[a.species].name + ' from ' + landName(a.land),
       [seen.species[a.species].gift, plural(a.trips, 'trip', 'trips') + ' together, ' + plural(a.beaten, 'enemy', 'enemies') + ' beaten, ' + plural(a.farthest, 'land', 'lands') + ' from the start at most'],
       button('Give it away', () => give('the ' + seen.species[a.species].name.toLowerCase(), { do: 'give_animal', planet, animal: a.id })))) : nothing('No animal yet. Each lives in a cyan shape that stands still.')));
   }
@@ -1072,7 +1071,7 @@ function show() {
   today();
   glance();
   if (!$('guide').children.length) {
-    $('guide').append(...seen.species.map((s) => el('li', {}, portrait(s.name, CYAN), el('span', { textContent: s.name + '. ' + s.gift + '. ' + s.myth + '.' }))));
+    $('guide').append(...seen.species.map((s) => el('li', {}, portrait(s.art, CYAN), el('span', { textContent: s.name + '. ' + s.gift + '. ' + s.myth + '.' }))));
   }
   status();
   again();
@@ -1138,7 +1137,7 @@ async function look() {
   if (page.me && got.chainId !== page.me.chainId) { page.me = null; trip = null; return look(); } // another chain began: connect again
   if (seen && (seen.won !== got.won || seen.planet !== got.planet)) homes.clear();
   const first = !trip && got.trip;
-  seen = got;
+  seen = dress(got);
   if (!got.trip) trip = null;
   else if (first) { trip = got.trip; did = deeds(tripKey()) || nothingYet(); if (walking()) { view = { x: trip.x, y: trip.y, zoom: 32 }; paused = true; say('Your trip waited for you.'); listen(trip.start); } }
   islands();

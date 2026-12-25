@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chance, hindAt, isDone, nothingYet, openTasks, riddleOf, TASKS, VERSES } from '../tools/dukat-chain/cmd/dukat-wallet/page/today.js';
 
-const world = { seed: 'Pip', side: 16384, temples: ['Zeus', 'Hera', 'Poseidon'], gates: [{ x: 300, y: 300 }, { x: 9000, y: 4000 }, { x: 16200, y: 16200 }] };
+const world = { seed: 'Pip', side: 16384, temples: ['Perun', 'the Rodjenice', 'Vodník'], gates: [{ x: 300, y: 300 }, { x: 9000, y: 4000 }, { x: 16200, y: 16200 }] };
 // Every third land is sea, and the others have one animal and one guard.
 const land = async (n) => ({ ownable: n % 3 > 0, habitats: [{ kind: 1, x: 9, y: 9 }, { kind: 0, species: n % 9, x: 40, y: 50 }] });
 
@@ -18,7 +18,7 @@ test('seven tasks are open, each for a week, and none twice', () => {
   for (const id of TASKS.keys()) assert.equal(isDone({ id }, all), true);
 });
 
-test('the golden hind is in the same place for everybody, on dry land beside a temple', async () => {
+test('the deer with golden antlers is in the same place for everybody, on dry land beside a temple', async () => {
   const seen = new Set();
   for (let hour = 480000; hour < 480048; hour++) {
     const at = await hindAt(world, land, hour);
@@ -32,14 +32,14 @@ test('the golden hind is in the same place for everybody, on dry land beside a t
 });
 
 test('a riddle leads to its land, and each player has their own', async () => {
-  const north = { Boreas: [0, -1], Notos: [0, 1], Zephyros: [-1, 0], Euros: [1, 0] };
+  const north = { 'the ice of Morana': [0, -1], 'the fields of the Poludnica': [0, 1], 'the gate where Dažbog comes home': [-1, 0], 'the gate where Dažbog rides out': [1, 0] };
   const texts = new Set();
   for (let n = 0; n < 30; n++) {
     const r = await riddleOf(world, 'player ' + n % 5, Math.floor(n / 5), land);
     texts.add(r.words);
-    const gate = world.gates[world.temples.indexOf(r.words.match(/temple of (\w+)/)[1])];
+    const gate = world.gates[world.temples.indexOf(r.words.match(/temple of (.+?)\. Go /)[1])];
     let [x, y] = [gate.x >> 8, gate.y >> 8];
-    for (const [, many, wind] of r.words.matchAll(/(one|two|three) lands? towards the home of (\w+)/g)) { const far = { one: 1, two: 2, three: 3 }[many]; x += north[wind][0] * far; y += north[wind][1] * far; }
+    for (const [, many, wind] of r.words.matchAll(/(one|two|three) lands? towards (the .+?)(?= and |[.,;])/g)) { const far = { one: 1, two: 2, three: 3 }[many]; x += north[wind][0] * far; y += north[wind][1] * far; }
     assert.equal(y * 64 + x, r.land, r.words);
     assert.equal(r.species, r.land % 9);
     assert.doesNotMatch(r.words, /undefined|player/);

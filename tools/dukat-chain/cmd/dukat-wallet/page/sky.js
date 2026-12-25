@@ -1,6 +1,7 @@
-// The stars and the vases that this browser remembers. It asks the chain nothing.
-import { $, el } from './keplr.js';
-import { vase } from './art.js';
+// The stars and the painted eggs that this browser remembers. It asks the chain nothing.
+import { $, el, fromBase64 } from './keplr.js';
+import { egg } from './egg.js';
+import { animalName } from './names.js';
 import { portrait } from './fine.js';
 import { breakVase, chapters, constellationOf, sky, STARS, starOf, story, vases } from './sky-book.js';
 import { bay, mural } from './harbour.js';
@@ -9,10 +10,10 @@ import { drawChart, glyph } from './constellations.js';
 mural($('dusk'), (p, width) => bay(p, width, true, { sky: true }));
 
 const SKIES = [ // each constellation: its story, and the lines between its stars
-  ['The Lyre', 'Orpheus played it so well that trees walked after him.', [[4, 2], [2, 0], [0, 1], [1, 3], [3, 5], [4, 5]]],
-  ['The Argo', 'Jason’s ship, whose bow could speak. Its stars are rare shapes.', [[0, 1], [1, 2], [2, 3], [0, 4], [4, 3], [4, 5]]],
-  ['The Chariot', 'Helios drives it over the sky each day. Its stars are shapes that blink.', [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 1]]],
-  ['The Star of Hermes', 'The messenger never rests, and neither does this shape. It travels.', []],
+  ['The Gusle', 'Whoever hears them has to dance, and the trees do too.', [[4, 2], [2, 0], [0, 1], [1, 3], [3, 5], [4, 5]]],
+  ['The Boat', 'The one that was ready when the rain began. Its stars are rare shapes.', [[0, 1], [1, 2], [2, 3], [0, 4], [4, 3], [4, 5]]],
+  ['The Great Cart', 'Svarog made it, and Dažbog drives it over the sky each day. Its stars are shapes that blink.', [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 1]]],
+  ['The Star of Veles', 'Veles is always just leaving, and so is this shape. It travels.', []],
 ];
 const count = (n) => Number(n).toLocaleString('en');
 const plural = (n, one, more) => count(n) + ' ' + (n === 1 ? one : more);
@@ -50,7 +51,7 @@ function journal(lines) {
 
 function words(v) {
   const list = new Intl.ListFormat('en-GB');
-  const did = [v.beaten && 'beat ' + plural(v.beaten, 'enemy', 'enemies'), v.animals.length && 'met ' + list.format(v.animals.map((a) => (/^[AO]/.test(a) ? 'an ' : 'a ') + a.toLowerCase())), v.camps && 'built ' + plural(v.camps, 'camp', 'camps'), v.won && 'conquered a rival’s camp', v.hind && 'saw the golden hind'].filter(Boolean);
+  const did = [v.beaten && 'beat ' + plural(v.beaten, 'enemy', 'enemies'), v.animals.length && 'met ' + list.format(v.animals.map(animalName).map((a) => (/^[AO]/.test(a) ? 'an ' : 'a ') + a.toLowerCase())), v.camps && 'built ' + plural(v.camps, 'camp', 'camps'), v.won && 'conquered a rival’s camp', v.hind && 'saw the deer with golden antlers'].filter(Boolean);
   const all = list.format(did);
   return all[0].toUpperCase() + all.slice(1) + (v.home ? ', then came home.' : ', then fell.');
 }
@@ -67,27 +68,22 @@ function show() {
     return el('li', {}, c, el('span', { textContent: plural(n, 'square', 'squares') }), el('b', { textContent: found[shape].planet }));
   }));
   const lines = story();
-  $('story-words').textContent = lines.length ? 'The newest line comes first.' : 'Meet the golden hind, solve a riddle of the Oracle or do a task for Pip to write the first line.';
+  $('story-words').textContent = lines.length ? 'The newest line comes first.' : 'Meet the deer with golden antlers, solve a riddle of Svetovit or do a task for Pip to write the first line.';
   $('story').replaceChildren(...journal(lines));
   const all = vases().toReversed();
-  $('vases-words').textContent = all.length ? 'One for each trip on which something happened, the newest first.' : 'After each trip on which you met, beat or built something, a vase is painted for it. The first one waits for you.';
+  $('vases-words').textContent = all.length ? 'One for each trip on which something happened, the newest first.' : 'After each trip on which you met, beat or built something, an egg is painted for it. The first one waits for you.';
   $('vases').replaceChildren(...all.map((v) => {
-    const c = vase(v), when = day(v.day);
+    const c = egg(v), when = day(v.day);
     c.setAttribute('aria-hidden', 'true'); // the words below say it all
     const save = el('button', { type: 'button', textContent: 'Save the picture', onclick: () => {
-      const big = el('canvas', { width: c.width * 12, height: c.height * 12 }), p = big.getContext('2d');
-      p.imageSmoothingEnabled = false;
-      p.drawImage(c, 0, 0, big.width, big.height);
-      big.toBlob((blob) => {
-        if (!blob) return;
-        const href = URL.createObjectURL(blob);
-        el('a', { href, download: 'vase-' + v.day + '.png' }).click();
-        setTimeout(() => URL.revokeObjectURL(href), 30000);
-      }, 'image/png');
+      // At once: toBlob waits until the browser is idle, which can take seconds.
+      const png = fromBase64(egg(v, 6).toDataURL('image/png').split(',')[1]), href = URL.createObjectURL(new Blob([png], { type: 'image/png' }));
+      el('a', { href, download: 'egg-' + v.day + '.png' }).click();
+      setTimeout(() => URL.revokeObjectURL(href), 30000);
     } });
-    save.setAttribute('aria-label', 'Save the picture of the vase of ' + when);
+    save.setAttribute('aria-label', 'Save the picture of the egg of ' + when);
     const gone = el('button', { className: 'cancel', type: 'button', textContent: 'Break it' });
-    gone.setAttribute('aria-label', 'Break the vase of ' + when);
+    gone.setAttribute('aria-label', 'Break the egg of ' + when);
     gone.onclick = () => { // twice, so that nobody breaks one by accident
       if (gone.dataset.sure) { breakVase(v.id); show(); $('vases-title').tabIndex = -1; $('vases-title').focus(); return; }
       gone.dataset.sure = 'yes';

@@ -40,24 +40,23 @@ export function stars(p, w, h, count) {
   }
 }
 
+/** A wooden temple on a stone footing: a steep roof with crossed beams at its top. */
 export function temple(p, x, y, scale, night) {
   p.save();
   p.translate(x, y);
   p.scale(scale, scale);
-  const stone = night ? '#a999a1' : '#fff1be', wall = night ? '#433956' : '#a66451';
-  path(p, 'M-48 0v-5h4v-5h88v5h5v5Z', stone);
-  path(p, 'M-37 -10v-34h74v34Z', wall);
-  for (let i = -36; i <= 36; i += 12) {
-    p.fillStyle = stone;
-    p.fillRect(i - 3.5, -42, 7, 33);
-    p.fillRect(i - 5, -42, 10, 4);
-    p.fillStyle = night ? '#655574' : '#dfaa75';
-    p.fillRect(i - 3.5, -38, 2, 28);
-  }
-  path(p, 'M-46 -41v-7L0 -65 46 -48v7Z', stone);
-  path(p, 'M-39 -48L0 -61 39 -48Z', night ? '#66445b' : '#c35036');
-  oval(p, 0, -53, 4, 4, '#ffd680');
-  path(p, 'M-47 -47L0 -65 47 -47M-45 -44H45M-43 -6H43', null, wall, 1.8);
+  const stone = night ? '#77708a' : '#d9cdb4', wood = night ? '#51405a' : '#b27a45', beam = night ? '#33283f' : '#7a4e2c', roof = night ? '#3a2b45' : '#8e3b26', edge = night ? '#8a6b7c' : '#e0a869';
+  path(p, 'M-48 0v-6h96v6Z', stone);
+  path(p, 'M-36 -6v-24h72v24Z', wood);
+  path(p, 'M-36 -12H36M-36 -18H36M-36 -24H36', null, beam, 1);
+  for (const post of [-36, -18, 14, 32]) { p.fillStyle = beam; p.fillRect(post, -31, 4, 25); }
+  path(p, 'M-7 -6v-13q7 -8 14 0v13Z', '#ffd680');
+  path(p, 'M-34 -29L0 -66L34 -29Z', wood);
+  path(p, 'M-22 -42H22M-12 -53H12M0 -29V-64', null, beam, 1);
+  path(p, 'M-52 -23L0 -76L52 -23L44 -21L0 -65L-44 -21Z', roof);
+  path(p, 'M-52 -23L0 -76L52 -23', null, edge, 1.6);
+  oval(p, 0, -42, 4.5, 4.5, '#ffd680');
+  path(p, 'M-10 -86L5 -70M10 -86L-5 -70', null, edge, 3.2);
   p.restore();
 }
 
