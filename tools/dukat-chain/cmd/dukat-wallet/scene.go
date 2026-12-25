@@ -26,6 +26,7 @@ const (
 type scene struct {
 	Who       string      `json:"who"`
 	Remembers []string    `json:"remembers"`
+	Says      []string    `json:"says,omitempty"` // lines of its own, as a model of its voice
 	Moves     []sceneMove `json:"moves"`
 	Language  string      `json:"language"`
 }

@@ -127,7 +127,7 @@ export function stir(city) {
     if (c.wish && WISHES[c.wish.id].done(city, home)) {
       const { id, promised } = c.wish;
       heart(c, promised ? 2 : 1); c.kept += promised ? 1 : 0; c.had = [...c.had, id]; c.wish = null; c.glad = id; c.now = null;
-      learn(c, `Your wish came true: ${WISHES[id].text}.${promised ? ' The ruler had promised it.' : ''}`);
+      learn(c, `The city now has what you had wished for: ${WISHES[id].text}.${promised ? ' The ruler had promised it.' : ''}`);
     }
     if (c.wish && !c.wish.promised && now - c.wish.at > GIVES_UP) { c.had = [...c.had, c.wish.id]; learn(c, `You gave up your wish: ${WISHES[c.wish.id].text}.`); c.wish = null; }
     if (c.sails && now >= c.sails) { c.away = now; c.sails = 0; c.now = null; c.wish = null; news.push(tell(city, `${nameOf(c)} has sailed away.`)); for (const o of here(city)) if (tie(city, c, o) > 0) { heart(o, -1); learn(o, `Your friend ${nameOf(c)} sailed away.`); } continue; }
@@ -154,13 +154,13 @@ export function stir(city) {
 /** Who wants to decide something now, or null. */
 export const due = (city) => { const f = city.folk; return f?.due ? f.all.find((c) => c.id === f.due.id) || null : null; };
 
-/** The fair moves of somebody, two to six, in an order that a seed shuffles. */
+/** The fair moves of somebody, three at most, in an order that a seed shuffles. */
 export function menu(city, c) {
   const p = OF[c.id], home = homeOf(city, c), all = [];
   const say = (id, does, more = {}) => all.push({ id, does, line: p.lines[id].replace('{other}', more.other ? OF[more.other].name : '').replace('{wish}', more.wish ? WISHES[more.wish].text : '').replace(/(^|[.!?…] )([a-z])/g, (_, a, b) => a + b.toUpperCase()), ...more });
   if (c.away) {
     const mood = city.items.filter((i) => i.kind === 'home' && i.people), content = mood.reduce((n, i) => n + i.mood, 0) / Math.max(1, mood.length);
-    if (content >= 50) say('back', 'Come back to the city, because you missed it.');
+    if (content >= 50) say('back', 'Say that you have come back to the city, because you missed it.');
     all.push({ id: 'stay-away', does: 'Stay where you are for now.', line: '' });
     return all;
   }
@@ -168,14 +168,14 @@ export function menu(city, c) {
   const others = here(city).filter((o) => o !== c && !o.sails), other = others[luck(city, c, 'other', others.length || 1)], bond = other && tie(city, c, other);
   const wishes = wishing(city, c, home), wish = wishes[luck(city, c, 'wish', wishes.length || 1)];
   const site = city.items.some((i) => i.left > 60 && i.kind !== 'road') || city.items.some((i) => i.hurt) || city.walkers.some((w) => w.kind === 'trouble');
-  if (c.glad) { say('thank', `Thank the ruler, because your wish came true: ${WISHES[c.glad].text}. Bring a gift.`); say('invite', `Say that friends of yours will move here, because your wish came true: ${WISHES[c.glad].text}.`); }
+  if (c.glad) { say('thank', `Thank the ruler to their face for the wish that you had made: ${WISHES[c.glad].text}. Say that you have brought them a gift.`); say('invite', `Say that friends of yours will move here, now that the city has what you had wished for: ${WISHES[c.glad].text}.`); }
   if (c.heart <= 1 && !c.glad) say('leave', 'Say that you will leave the city on the next ship.');
-  if (c.wish && !c.glad) { say('remind', `Remind the ruler of your wish: ${WISHES[c.wish.id].text}.`, { wish: c.wish.id }); if (c.heart < 3 || home.mood < 40) say('cross', 'Complain about the ruler to your neighbours.'); } else if (wish && !c.glad) say('ask', `Ask the ruler of the city for ${WISHES[wish].text}.`, { wish });
+  if (c.wish && !c.glad) { say('remind', `Remind the ruler that you still wish for this: ${WISHES[c.wish.id].text}.`, { wish: c.wish.id }); if (c.heart < 3 || home.mood < 40) say('cross', 'Tell the ruler that you and your neighbours are annoyed, without an insult.'); } else if (wish && !c.glad) say('ask', `Ask the ruler of the city for ${WISHES[wish].text}.`, { wish });
   if (site && !c.glad && c.heart >= 3) say('help', 'Tell how you lent a hand in the city today.');
   if (c.glad) return shuffled(city, c, all);
   if (other && bond < 0) say('peace', `Tell how you and ${OF[other.id].name} made peace.`, { other: other.id });
   if (other && (bond > 0 || (!bond && !clash(city, c, other))) && bond < 2) say('friend', `Tell how you and ${OF[other.id].name} became better friends.`, { other: other.id });
-  if (other && bond <= 0 && bond > -2 && (clash(city, c, other) || home.mood < 40)) say('quarrel', `Grumble about ${OF[other.id].name}, with whom you quarrelled.`, { other: other.id });
+  if (other && bond <= 0 && bond > -2 && (clash(city, c, other) || home.mood < 40)) say('quarrel', `Grumble to the ruler about ${OF[other.id].name}, with whom you quarrelled.`, { other: other.id });
   if (other?.wish && bond > 0) say('speak', `Ask the ruler to give ${OF[other.id].name} what they wish for: ${WISHES[other.wish.id].text}.`, { other: other.id, wish: other.wish.id });
   if (home.mood >= 60 && c.heart >= 3) say('party', 'Tell about the small feast in your street last night.');
   say('stroll', 'Tell what you saw on a walk through the city.');
@@ -183,12 +183,13 @@ export function menu(city, c) {
 }
 function shuffled(city, c, all) {
   const fresh = all.filter((m) => !c.past.includes(m.id)), fair = fresh.length ? fresh : all; // nobody does the same thing again and again
-  return fair.slice(0, 6).map((m) => [chance(city.folk.seed, c.id, city.folk.count, m.id), m]).sort((a, b) => a[0] - b[0]).map(([, m]) => m);
+  return fair.map((m) => [chance(city.folk.seed, c.id, city.folk.count, m.id), m]).sort((a, b) => a[0] - b[0]).map(([, m]) => m).slice(0, 3); // with more, a model takes the most obvious one each time
 }
 /** What the seed picks when no model answers. */
 export const pick = (city, c, moves) => moves[luck(city, c, 'pick', moves.length)];
 /** What goes to the model's door (server/pip-node). Only words of the game's own are in it. */
-export const question = (city, c, moves) => ({ who: `${OF[c.id].who} You are ${feels(c).replace('with you', 'with the ruler').replace('about you', 'about the ruler').replace('their mind', 'your mind')}.`, remembers: c.facts, moves: moves.map(({ id, does }) => ({ id, does })), language: 'en' });
+export const question = (city, c, moves) => ({ who: `${OF[c.id].who} You are ${feels(c).replace('with you', 'with the ruler').replace('about you', 'about the ruler').replace('their mind', 'your mind')}. You speak to the ruler of the city. Call the ruler you, never he or she.`,
+  says: [OF[c.id].lines.stroll, OF[c.id].lines.party, OF[c.id].lines.cross], remembers: c.facts, moves: moves.map(({ id, does }) => ({ id, does })), language: 'en' });
 
 /** Somebody does what they decided. `words` are the model's, if there are any. Returns news. */
 export function settle(city, c, move, words) {

@@ -229,6 +229,10 @@ A hoplite takes three strikes and holds his place. A strike does not stop his bl
 
 A trip says which defence it met, and the chain plays it against that. The conquest counts if that was the true defence, or the one from before a change in the last hour. If a neighbour came or went in the meantime, the rest of the trip counts and the conquest does not.
 
+## Nine times finer
+
+From close by, the page draws every square of the world as 9 by 9 fine ones: grass with flowers, sand, cracked rock, foam along the coast. The edges between two kinds of ground wander a little, so that a coast is no staircase, but the middle of every square always shows its own ground. Animals, enemies, monsters, gods, trees and buildings are pictures with smooth lines, sharp at every size, and the big map asks for up to sixteen pieces to a screen. All of it is in `page/fine.js` and changes only what one sees. The chain, the walk and the fights count in the big squares, and `ART` in `page/art.js` keeps the small pictures for the vases and for the world drawn with Godot.
+
 ## A city to try
 
 `city.html` is a first piece of the city game to come: a city on 32 by 32 squares of the world, drawn at a slant. It is there to find out if building is fun. The browser keeps the city. The chain knows nothing of it, it is worth nothing, and its goods are not the goods of the map room. All its numbers are proposals. They are in `page/city-rules.js`, and `page/city-draw.js` draws the picture.
