@@ -24,7 +24,6 @@ export const words: Book = {
 	'World maker': 'জগৎ নির্মাতা',
 	'Your dog comes along. Be mayor, ferryman, puzzle master, cat catcher or judge, and change whenever you like.': 'আপনার কুকুর সঙ্গে চলে। মেয়র, খেয়ামাঝি, ধাঁধার ওস্তাদ, বিড়াল ধরার লোক বা বিচারক হোন, আর যখন খুশি বদলান।',
 	'Kocúrkovo': 'Kocúrkovo',
-	'It opens in your browser, and that browser saves it by itself. You need no wallet for it, and the chain knows nothing of it.': 'এটি আপনার ব্রাউজারে খোলে, আর সেই ব্রাউজার নিজে থেকেই এটি সংরক্ষণ করে। এর জন্য ওয়ালেট লাগে না, আর চেইন এর কিছুই জানে না।',
 	'Press “Walk” to put your figure on the street. Later you can sail to three more lands and build a city on each.': 'আপনার চরিত্রকে রাস্তায় নামাতে “Walk” চাপুন। পরে আপনি আরও তিনটি দেশে পাল তুলে যেতে পারেন এবং প্রতিটিতে একটি শহর গড়তে পারেন।',
 	'My validator': 'আমার ভ্যালিডেটর',
 	'Network': 'নেটওয়ার্ক',
@@ -1805,7 +1804,6 @@ export const words: Book = {
 	'Both are the same world and the same trip. Harvests, buildings, defence and gifts are in “{0}”, and that page also works with a screen reader.': 'দুটোই একই জগৎ আর একই যাত্রা। ফসল, দালান, প্রতিরক্ষা আর উপহার আছে “{0}”-তে, আর সেই পাতা স্ক্রিন রিডারেও চলে।',
 	'The game is on this computer only. If the wrong browser opens, type this address into the one that has Keplr:': 'খেলাটি শুধু এই কম্পিউটারেই। ভুল ব্রাউজার খুললে এই ঠিকানা সেই ব্রাউজারে লিখুন যেখানে Keplr আছে:',
 	'Before you walk': 'হাঁটার আগে',
-	'**Keplr plays.** Lands and animals go to the wallet that you connect there, which may be another one than in this app.': '**খেলে Keplr।** ভূমি আর প্রাণী যায় সেই ওয়ালেটে যা আপনি সেখানে যুক্ত করেন, আর তা এই অ্যাপেরটি থেকে আলাদা হতে পারে।',
 	'**Keep this app open.** A trip that you have not handed in is lost when the app closes.': '**এই অ্যাপ খোলা রাখুন।** যে যাত্রা জমা দেননি, অ্যাপ বন্ধ হলে তা হারিয়ে যায়।',
 	'**Then rule.** After your first trip the map room opens on the same page. There you collect the harvest of your lands and build on them.': '**তারপর শাসন করুন।** প্রথম যাত্রার পর একই পাতায় মানচিত্রের কক্ষ খোলে। সেখানে আপনি নিজের ভূমির ফসল তোলেন আর তাতে দালান বানান।',
 	'**Sail to other planets.** Everyone can walk on the first one. To walk on a planet that somebody else opened, build a ship and steer it there from the harbour.': '**অন্য গ্রহে পাড়ি দিন।** প্রথমটিতে যে কেউ হাঁটতে পারে। অন্য কারও খোলা গ্রহে হাঁটতে একটি জাহাজ বানিয়ে বন্দর থেকে সেখানে নিয়ে যান।',
@@ -2044,6 +2042,13 @@ export const words: Book = {
 	'Older drawing, made with Godot': 'পুরোনো আঁকা, Godot দিয়ে তৈরি',
 	'You can also try a walk as a guest, without a wallet. What a guest finds is not kept.': 'ওয়ালেট ছাড়া, অতিথি হিসেবেও হাঁটা চেষ্টা করতে পারেন। অতিথি যা পান, তা রাখা হয় না।',
 	'Create the block world': 'ব্লকের জগৎ তৈরি করুন',
+	'Leave the game': 'খেলা ছেড়ে যান',
+	'Whole screen': 'পুরো পর্দা',
+	'Open it in the browser': 'ব্রাউজারে খুলুন',
+	'With Keplr, in your browser': 'Keplr দিয়ে, আপনার ব্রাউজারে',
+	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'এটি এখানেই, এই উইন্ডোতে চলে, আর আপনার ওয়ালেট “{0}” খেলে। কিছু স্বাক্ষর করার আগে অ্যাপ আপনাকে জিজ্ঞাসা করে।',
+	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'এই অ্যাপ আপনার শহর এই কম্পিউটারেই রাখে। এর জন্য ওয়ালেট লাগে না, আর চেইন এর কিছুই জানে না। ব্রাউজারে শুরু করা শহর সেখানেই থাকে।',
+	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**আপনার ওয়ালেট খেলে।** জমি ও প্রাণী সেই ওয়ালেটে যায় যা আপনি এই অ্যাপে বেছেছেন। ব্রাউজারে সেগুলো Keplr-এর ওয়ালেটে যায়।',
 };
 
 export const chain: Book = {

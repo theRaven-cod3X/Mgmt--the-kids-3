@@ -24,7 +24,6 @@ export const words: Book = {
 	'World maker': 'เครื่องสร้างโลก',
 	'Your dog comes along. Be mayor, ferryman, puzzle master, cat catcher or judge, and change whenever you like.': 'สุนัขของคุณไปด้วยกัน เป็นนายกเทศมนตรี คนแจวเรือ ยอดนักไขปริศนา คนจับแมว หรือผู้พิพากษา และเปลี่ยนได้ทุกเมื่อ',
 	'Kocúrkovo': 'Kocúrkovo',
-	'It opens in your browser, and that browser saves it by itself. You need no wallet for it, and the chain knows nothing of it.': 'เมืองเปิดในเบราว์เซอร์ของคุณ และเบราว์เซอร์นั้นบันทึกให้เอง ไม่ต้องใช้กระเป๋าเงิน และเชนไม่รู้เรื่องเมืองนี้เลย',
 	'Press “Walk” to put your figure on the street. Later you can sail to three more lands and build a city on each.': 'กด “Walk” เพื่อให้ตัวละครของคุณลงไปบนถนน ต่อมาคุณล่องเรือไปยังดินแดนอีกสามแห่งและสร้างเมืองในแต่ละแห่งได้',
 	'My validator': 'ผู้ตรวจสอบของฉัน',
 	'Network': 'เครือข่าย',
@@ -1805,7 +1804,6 @@ export const words: Book = {
 	'Both are the same world and the same trip. Harvests, buildings, defence and gifts are in “{0}”, and that page also works with a screen reader.': 'ทั้งสองเป็นโลกเดียวกันและการเดินทางเดียวกัน ผลผลิต สิ่งก่อสร้าง การป้องกัน และของขวัญอยู่ใน “{0}” และหน้านั้นใช้กับโปรแกรมอ่านหน้าจอได้ด้วย',
 	'The game is on this computer only. If the wrong browser opens, type this address into the one that has Keplr:': 'เกมอยู่บนคอมพิวเตอร์เครื่องนี้เท่านั้น ถ้าเปิดผิดเบราว์เซอร์ ให้พิมพ์ที่อยู่นี้ในเบราว์เซอร์ที่มี Keplr:',
 	'Before you walk': 'ก่อนออกเดิน',
-	'**Keplr plays.** Lands and animals go to the wallet that you connect there, which may be another one than in this app.': '**Keplr เป็นผู้เล่น** แผ่นดินและสัตว์จะไปที่กระเป๋าเงินที่คุณเชื่อมต่อที่นั่น ซึ่งอาจไม่ใช่ใบเดียวกับในแอปนี้',
 	'**Keep this app open.** A trip that you have not handed in is lost when the app closes.': '**เปิดแอปนี้ไว้** การเดินทางที่ยังไม่ได้ส่งจะหายไปเมื่อปิดแอป',
 	'**Then rule.** After your first trip the map room opens on the same page. There you collect the harvest of your lands and build on them.': '**แล้วจึงปกครอง** หลังการเดินทางครั้งแรก ห้องแผนที่จะเปิดในหน้าเดียวกัน ที่นั่นคุณเก็บผลผลิตจากแผ่นดินของคุณและสร้างสิ่งต่าง ๆ บนนั้น',
 	'**Sail to other planets.** Everyone can walk on the first one. To walk on a planet that somebody else opened, build a ship and steer it there from the harbour.': '**แล่นเรือไปดาวเคราะห์อื่น** ใครก็เดินบนดวงแรกได้ ถ้าจะเดินบนดวงที่คนอื่นเปิด ให้สร้างเรือแล้วนำเรือจากท่าเรือไปที่นั่น',
@@ -2044,6 +2042,13 @@ export const words: Book = {
 	'Older drawing, made with Godot': 'ภาพวาดแบบเก่า สร้างด้วย Godot',
 	'You can also try a walk as a guest, without a wallet. What a guest finds is not kept.': 'คุณลองเดินในฐานะแขกได้โดยไม่ต้องมีกระเป๋าเงิน สิ่งที่แขกพบจะไม่ถูกเก็บไว้',
 	'Create the block world': 'สร้างโลกแห่งบล็อก',
+	'Leave the game': 'ออกจากเกม',
+	'Whole screen': 'เต็มหน้าจอ',
+	'Open it in the browser': 'เปิดในเบราว์เซอร์',
+	'With Keplr, in your browser': 'ใช้ Keplr ในเบราว์เซอร์ของคุณ',
+	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'เกมทำงานในหน้าต่างนี้ และกระเป๋าเงิน “{0}” ของคุณเป็นผู้เล่น แอปจะถามคุณก่อนลงนามทุกครั้ง',
+	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'แอปนี้เก็บเมืองของคุณไว้ในคอมพิวเตอร์เครื่องนี้ ไม่ต้องใช้กระเป๋าเงิน และเชนไม่รู้อะไรเกี่ยวกับเมืองนี้ เมืองที่คุณเริ่มไว้ในเบราว์เซอร์จะยังอยู่ที่นั่น',
+	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**กระเป๋าเงินของคุณเป็นผู้เล่น** ดินแดนและสัตว์จะไปยังกระเป๋าเงินที่คุณเลือกในแอปนี้ ส่วนในเบราว์เซอร์จะไปยังกระเป๋าเงินใน Keplr',
 };
 
 export const chain: Book = {

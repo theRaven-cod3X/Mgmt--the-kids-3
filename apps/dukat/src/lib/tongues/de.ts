@@ -24,7 +24,6 @@ export const words: Book = {
 	'World maker': 'Weltenbauer',
 	'Your dog comes along. Be mayor, ferryman, puzzle master, cat catcher or judge, and change whenever you like.': 'Dein Hund kommt mit. Sei Bürgermeister, Fährmann, Rätselmeister, Katzenfänger oder Richter, und wechsle, wann du willst.',
 	'Kocúrkovo': 'Kocúrkovo',
-	'It opens in your browser, and that browser saves it by itself. You need no wallet for it, and the chain knows nothing of it.': 'Sie öffnet sich in deinem Browser, und der speichert sie von selbst. Du brauchst dafür keine Wallet, und die Kette weiß nichts davon.',
 	'Press “Walk” to put your figure on the street. Later you can sail to three more lands and build a city on each.': 'Drücke „Walk“, und deine Figur steht auf der Straße. Später kannst du zu drei weiteren Ländern segeln und in jedem eine Stadt bauen.',
 	'My validator': 'Mein Validator',
 	'Network': 'Netzwerk',
@@ -1805,7 +1804,6 @@ export const words: Book = {
 	'Both are the same world and the same trip. Harvests, buildings, defence and gifts are in “{0}”, and that page also works with a screen reader.': 'Beide sind dieselbe Welt und dieselbe Reise. Ernten, Gebäude, Verteidigung und Geschenke sind unter „{0}“, und diese Seite geht auch mit einem Bildschirmleser.',
 	'The game is on this computer only. If the wrong browser opens, type this address into the one that has Keplr:': 'Das Spiel läuft nur auf diesem Computer. Öffnet sich der falsche Browser, gib diese Adresse in dem ein, der Keplr hat:',
 	'Before you walk': 'Bevor du losgehst',
-	'**Keplr plays.** Lands and animals go to the wallet that you connect there, which may be another one than in this app.': '**Keplr spielt.** Länder und Tiere gehen an die Wallet, die du dort verbindest. Das kann eine andere sein als in dieser App.',
 	'**Keep this app open.** A trip that you have not handed in is lost when the app closes.': '**Lass diese App offen.** Eine Reise, die du nicht abgegeben hast, ist verloren, wenn die App schließt.',
 	'**Then rule.** After your first trip the map room opens on the same page. There you collect the harvest of your lands and build on them.': '**Dann regiere.** Nach deiner ersten Reise öffnet sich auf derselben Seite der Kartenraum. Dort holst du die Ernte deiner Länder und baust auf ihnen.',
 	'**Sail to other planets.** Everyone can walk on the first one. To walk on a planet that somebody else opened, build a ship and steer it there from the harbour.': '**Segle zu anderen Planeten.** Auf dem ersten darf jeder gehen. Um auf einem Planeten zu gehen, den jemand anders geöffnet hat, baue ein Schiff und steuere es vom Hafen dorthin.',
@@ -2044,6 +2042,13 @@ export const words: Book = {
 	'Older drawing, made with Godot': 'Ältere Zeichnung, mit Godot gemacht',
 	'You can also try a walk as a guest, without a wallet. What a guest finds is not kept.': 'Du kannst einen Gang auch als Gast probieren, ohne Wallet. Was ein Gast findet, wird nicht aufgehoben.',
 	'Create the block world': 'Die Blockwelt erschaffen',
+	'Leave the game': 'Spiel verlassen',
+	'Whole screen': 'Ganzer Bildschirm',
+	'Open it in the browser': 'Im Browser öffnen',
+	'With Keplr, in your browser': 'Mit Keplr, in deinem Browser',
+	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'Es läuft hier im Fenster, und deine Wallet „{0}“ spielt. Die App fragt dich, bevor sie etwas unterschreibt.',
+	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'Diese App bewahrt deine Stadt auf diesem Computer auf. Du brauchst dafür keine Wallet, und die Kette weiß nichts davon. Eine Stadt, die du im Browser begonnen hast, bleibt dort.',
+	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**Deine Wallet spielt.** Länder und Tiere gehen an die Wallet, die du in dieser App gewählt hast. Im Browser gehen sie an die in Keplr.',
 };
 
 export const chain: Book = {

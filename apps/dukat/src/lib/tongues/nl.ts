@@ -24,7 +24,6 @@ export const words: Book = {
 	'World maker': 'Wereldmaker',
 	'Your dog comes along. Be mayor, ferryman, puzzle master, cat catcher or judge, and change whenever you like.': 'Je hond gaat mee. Wees burgemeester, veerman, puzzelmeester, kattenvanger of rechter, en wissel wanneer je wilt.',
 	'Kocúrkovo': 'Kocúrkovo',
-	'It opens in your browser, and that browser saves it by itself. You need no wallet for it, and the chain knows nothing of it.': 'Ze opent in je browser, en die bewaart haar vanzelf. Je hebt er geen portemonnee voor nodig, en de keten weet er niets van.',
 	'Press “Walk” to put your figure on the street. Later you can sail to three more lands and build a city on each.': 'Druk op “Walk” om je figuur op straat te zetten. Later kun je naar drie andere landen varen en in elk een stad bouwen.',
 	'My validator': 'Mijn validator',
 	'Network': 'Netwerk',
@@ -1805,7 +1804,6 @@ export const words: Book = {
 	'Both are the same world and the same trip. Harvests, buildings, defence and gifts are in “{0}”, and that page also works with a screen reader.': 'Beide zijn dezelfde wereld en dezelfde reis. Oogsten, gebouwen, verdediging en geschenken staan onder “{0}”, en die pagina werkt ook met een schermlezer.',
 	'The game is on this computer only. If the wrong browser opens, type this address into the one that has Keplr:': 'Het spel draait alleen op deze computer. Opent de verkeerde browser, typ dit adres dan in de browser die Keplr heeft:',
 	'Before you walk': 'Voordat je loopt',
-	'**Keplr plays.** Lands and animals go to the wallet that you connect there, which may be another one than in this app.': '**Keplr speelt.** Landen en dieren gaan naar de wallet die je daar verbindt. Dat kan een andere zijn dan in deze app.',
 	'**Keep this app open.** A trip that you have not handed in is lost when the app closes.': '**Houd deze app open.** Een reis die je niet hebt ingeleverd, gaat verloren als de app sluit.',
 	'**Then rule.** After your first trip the map room opens on the same page. There you collect the harvest of your lands and build on them.': '**Regeer daarna.** Na je eerste reis gaat op dezelfde pagina de kaartenkamer open. Daar haal je de oogst van je landen op en bouw je erop.',
 	'**Sail to other planets.** Everyone can walk on the first one. To walk on a planet that somebody else opened, build a ship and steer it there from the harbour.': '**Zeil naar andere planeten.** Op de eerste mag iedereen lopen. Wil je lopen op een planeet die iemand anders opende, bouw dan een schip en stuur het er vanuit de haven heen.',
@@ -2044,6 +2042,13 @@ export const words: Book = {
 	'Older drawing, made with Godot': 'Oudere tekening, gemaakt met Godot',
 	'You can also try a walk as a guest, without a wallet. What a guest finds is not kept.': 'Je kunt een tocht ook als gast proberen, zonder wallet. Wat een gast vindt, wordt niet bewaard.',
 	'Create the block world': 'Maak de blokwereld',
+	'Leave the game': 'Verlaat het spel',
+	'Whole screen': 'Volledig scherm',
+	'Open it in the browser': 'Open in de browser',
+	'With Keplr, in your browser': 'Met Keplr, in je browser',
+	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'Het draait hier in het venster, en je wallet “{0}” speelt. De app vraagt het je voordat ze iets ondertekent.',
+	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'Deze app bewaart je stad op deze computer. Je hebt er geen wallet voor nodig, en de keten weet er niets van. Een stad die je in je browser begon, blijft daar.',
+	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**Je wallet speelt.** Landen en dieren gaan naar de wallet die je in deze app koos. In je browser gaan ze naar die in Keplr.',
 };
 
 export const chain: Book = {

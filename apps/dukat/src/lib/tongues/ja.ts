@@ -24,7 +24,6 @@ export const words: Book = {
 	'World maker': '世界づくり',
 	'Your dog comes along. Be mayor, ferryman, puzzle master, cat catcher or judge, and change whenever you like.': '犬もいっしょに歩きます。市長、渡し守、パズルの達人、猫をつかまえる係、裁判官になれて、いつでも変えられます。',
 	'Kocúrkovo': 'Kocúrkovo',
-	'It opens in your browser, and that browser saves it by itself. You need no wallet for it, and the chain knows nothing of it.': 'ブラウザーで開き、そのブラウザーが自動で保存します。ウォレットはいりません。チェーンはこの街のことを何も知りません。',
 	'Press “Walk” to put your figure on the street. Later you can sail to three more lands and build a city on each.': '「Walk」を押すと、自分の人物が通りに立ちます。あとで、さらに三つの土地へ船で渡り、それぞれに街をつくれます。',
 	'My validator': '私のバリデーター',
 	'Network': 'ネットワーク',
@@ -1805,7 +1804,6 @@ export const words: Book = {
 	'Both are the same world and the same trip. Harvests, buildings, defence and gifts are in “{0}”, and that page also works with a screen reader.': 'どちらも同じ世界、同じ旅です。収穫、建物、守り、贈り物は「{0}」にあり、そのページは画面読み上げでも使えます。',
 	'The game is on this computer only. If the wrong browser opens, type this address into the one that has Keplr:': 'ゲームはこのコンピューターだけにあります。違うブラウザーが開いたら、Keplr のあるブラウザーにこのアドレスを入れてください：',
 	'Before you walk': '歩く前に',
-	'**Keplr plays.** Lands and animals go to the wallet that you connect there, which may be another one than in this app.': '**遊ぶのは Keplr です。** 土地と動物は、そこでつなぐウォレットに入ります。このアプリのウォレットと違っていてもかまいません。',
 	'**Keep this app open.** A trip that you have not handed in is lost when the app closes.': '**このアプリを開いたままにしてください。** 提出していない旅は、アプリを閉じると失われます。',
 	'**Then rule.** After your first trip the map room opens on the same page. There you collect the harvest of your lands and build on them.': '**そのあと治めましょう。** 最初の旅のあと、同じページに地図の間が開きます。そこで土地の収穫をし、建物を建てます。',
 	'**Sail to other planets.** Everyone can walk on the first one. To walk on a planet that somebody else opened, build a ship and steer it there from the harbour.': '**ほかの惑星へ船で行きましょう。** 最初の惑星は誰でも歩けます。ほかの人が開いた惑星を歩くには、船を造り、港からそこまで導いてください。',
@@ -2044,6 +2042,13 @@ export const words: Book = {
 	'Older drawing, made with Godot': '以前の絵、Godot 製',
 	'You can also try a walk as a guest, without a wallet. What a guest finds is not kept.': 'ウォレットなしで、ゲストとして歩いてみることもできます。ゲストが見つけたものは残りません。',
 	'Create the block world': 'ブロックの世界をつくる',
+	'Leave the game': 'ゲームを出る',
+	'Whole screen': '全画面',
+	'Open it in the browser': 'ブラウザーで開く',
+	'With Keplr, in your browser': 'ブラウザーで、Keplr を使う',
+	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'このウィンドウの中で動き、あなたのウォレット「{0}」がプレイします。アプリは何かに署名する前に必ず確認します。',
+	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'このアプリは、あなたの街をこのコンピューターに保存します。ウォレットは不要で、チェーンは街のことを何も知りません。ブラウザーで始めた街はブラウザーに残ります。',
+	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**あなたのウォレットがプレイします。** 土地と動物は、このアプリで選んだウォレットに入ります。ブラウザーでは Keplr のウォレットに入ります。',
 };
 
 export const chain: Book = {

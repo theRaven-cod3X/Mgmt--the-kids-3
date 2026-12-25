@@ -24,7 +24,6 @@ export const words: Book = {
 	'World maker': '세계 만들기',
 	'Your dog comes along. Be mayor, ferryman, puzzle master, cat catcher or judge, and change whenever you like.': '내 개가 함께 다녀요. 시장, 뱃사공, 퍼즐의 달인, 고양이 잡는 사람, 재판관이 되어 보고 언제든 바꿔도 돼요.',
 	'Kocúrkovo': 'Kocúrkovo',
-	'It opens in your browser, and that browser saves it by itself. You need no wallet for it, and the chain knows nothing of it.': '브라우저에서 열리고, 그 브라우저가 저절로 저장해요. 지갑이 필요 없고, 체인은 이 도시를 전혀 몰라요.',
 	'Press “Walk” to put your figure on the street. Later you can sail to three more lands and build a city on each.': '“Walk”를 누르면 내 인물이 거리에 나타나요. 나중에 세 땅으로 더 항해해서 땅마다 도시를 지을 수 있어요.',
 	'My validator': '내 검증인',
 	'Network': '네트워크',
@@ -1805,7 +1804,6 @@ export const words: Book = {
 	'Both are the same world and the same trip. Harvests, buildings, defence and gifts are in “{0}”, and that page also works with a screen reader.': '둘은 같은 세계이고 같은 여행이에요. 수확, 건물, 방어, 선물은 “{0}”에 있고, 그 페이지는 화면 낭독기로도 쓸 수 있어요.',
 	'The game is on this computer only. If the wrong browser opens, type this address into the one that has Keplr:': '게임은 이 컴퓨터에만 있어요. 다른 브라우저가 열리면 Keplr가 있는 브라우저에 이 주소를 적으세요:',
 	'Before you walk': '걷기 전에',
-	'**Keplr plays.** Lands and animals go to the wallet that you connect there, which may be another one than in this app.': '**게임은 Keplr가 해요.** 땅과 동물은 그곳에서 연결한 지갑으로 가요. 이 앱의 지갑과 달라도 돼요.',
 	'**Keep this app open.** A trip that you have not handed in is lost when the app closes.': '**이 앱을 열어 두세요.** 제출하지 않은 여행은 앱을 닫으면 사라져요.',
 	'**Then rule.** After your first trip the map room opens on the same page. There you collect the harvest of your lands and build on them.': '**그다음엔 다스리세요.** 첫 여행 뒤에 같은 페이지에서 지도의 방이 열려요. 거기서 땅의 수확을 거두고 건물을 지어요.',
 	'**Sail to other planets.** Everyone can walk on the first one. To walk on a planet that somebody else opened, build a ship and steer it there from the harbour.': '**다른 행성으로 항해하세요.** 첫 행성은 누구나 걸을 수 있어요. 다른 사람이 연 행성을 걸으려면 배를 만들어 항구에서 그곳까지 이끌고 가세요.',
@@ -2044,6 +2042,13 @@ export const words: Book = {
 	'Older drawing, made with Godot': '이전 그림, Godot로 제작',
 	'You can also try a walk as a guest, without a wallet. What a guest finds is not kept.': '지갑 없이 손님으로 걸어 볼 수도 있습니다. 손님이 찾은 것은 보관되지 않습니다.',
 	'Create the block world': '블록 세계 만들기',
+	'Leave the game': '게임 나가기',
+	'Whole screen': '전체 화면',
+	'Open it in the browser': '브라우저에서 열기',
+	'With Keplr, in your browser': '브라우저에서 Keplr로',
+	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': '이 창 안에서 실행되고, 내 지갑 “{0}”이(가) 플레이합니다. 앱은 무엇이든 서명하기 전에 먼저 묻습니다.',
+	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': '이 앱은 도시를 이 컴퓨터에 보관합니다. 지갑이 필요 없고, 체인은 도시에 대해 아무것도 모릅니다. 브라우저에서 시작한 도시는 그곳에 남습니다.',
+	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**내 지갑이 플레이합니다.** 땅과 동물은 이 앱에서 고른 지갑으로 갑니다. 브라우저에서는 Keplr의 지갑으로 갑니다.',
 };
 
 export const chain: Book = {

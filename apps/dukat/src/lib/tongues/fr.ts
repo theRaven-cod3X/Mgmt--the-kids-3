@@ -24,7 +24,6 @@ export const words: Book = {
 	'World maker': 'Créateur de mondes',
 	'Your dog comes along. Be mayor, ferryman, puzzle master, cat catcher or judge, and change whenever you like.': 'Ton chien t’accompagne. Sois maire, passeur, maître des énigmes, attrapeur de chats ou juge, et change quand tu veux.',
 	'Kocúrkovo': 'Kocúrkovo',
-	'It opens in your browser, and that browser saves it by itself. You need no wallet for it, and the chain knows nothing of it.': 'Elle s’ouvre dans ton navigateur, qui l’enregistre tout seul. Tu n’as pas besoin de portefeuille, et la chaîne n’en sait rien.',
 	'Press “Walk” to put your figure on the street. Later you can sail to three more lands and build a city on each.': 'Appuie sur « Walk » pour mettre ton personnage dans la rue. Plus tard, tu peux naviguer vers trois autres terres et construire une ville sur chacune.',
 	'My validator': 'Mon validateur',
 	'Network': 'Réseau',
@@ -1805,7 +1804,6 @@ export const words: Book = {
 	'Both are the same world and the same trip. Harvests, buildings, defence and gifts are in “{0}”, and that page also works with a screen reader.': 'C’est le même monde et le même voyage. Les récoltes, les bâtiments, la défense et les cadeaux sont dans « {0} », et cette page marche aussi avec un lecteur d’écran.',
 	'The game is on this computer only. If the wrong browser opens, type this address into the one that has Keplr:': 'Le jeu est sur cet ordinateur seulement. Si le mauvais navigateur s’ouvre, tape cette adresse dans celui qui a Keplr :',
 	'Before you walk': 'Avant de marcher',
-	'**Keplr plays.** Lands and animals go to the wallet that you connect there, which may be another one than in this app.': '**C’est Keplr qui joue.** Les terres et les animaux vont au portefeuille que tu connectes là-bas, qui peut être un autre que dans cette application.',
 	'**Keep this app open.** A trip that you have not handed in is lost when the app closes.': '**Garde cette application ouverte.** Un voyage que tu n’as pas remis est perdu quand elle se ferme.',
 	'**Then rule.** After your first trip the map room opens on the same page. There you collect the harvest of your lands and build on them.': '**Ensuite, règne.** Après ton premier voyage, la salle des cartes s’ouvre sur la même page. Tu y récoltes tes terres et tu y construis.',
 	'**Sail to other planets.** Everyone can walk on the first one. To walk on a planet that somebody else opened, build a ship and steer it there from the harbour.': '**Navigue vers d’autres planètes.** Tout le monde peut marcher sur la première. Pour marcher sur une planète ouverte par quelqu’un d’autre, construis un bateau et mène-le là-bas depuis le port.',
@@ -2044,6 +2042,13 @@ export const words: Book = {
 	'Older drawing, made with Godot': 'Ancien dessin, fait avec Godot',
 	'You can also try a walk as a guest, without a wallet. What a guest finds is not kept.': 'Tu peux aussi essayer une promenade en invité, sans portefeuille. Ce que trouve un invité n’est pas gardé.',
 	'Create the block world': 'Créer le monde de blocs',
+	'Leave the game': 'Quitter le jeu',
+	'Whole screen': 'Plein écran',
+	'Open it in the browser': 'Ouvrir dans le navigateur',
+	'With Keplr, in your browser': 'Avec Keplr, dans ton navigateur',
+	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'Il tourne ici, dans la fenêtre, et c’est ton portefeuille « {0} » qui joue. L’application te demande avant de signer quoi que ce soit.',
+	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'Cette application garde ta ville sur cet ordinateur. Tu n’as pas besoin de portefeuille pour elle, et la chaîne n’en sait rien. Une ville commencée dans ton navigateur y reste.',
+	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**C’est ton portefeuille qui joue.** Les terres et les animaux vont au portefeuille choisi dans cette application. Dans ton navigateur, ils vont à celui de Keplr.',
 };
 
 export const chain: Book = {

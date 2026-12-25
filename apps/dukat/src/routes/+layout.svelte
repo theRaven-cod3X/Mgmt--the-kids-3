@@ -210,5 +210,5 @@
 {#if !intro}
 	{#if play.away && !app.signing}<Away />{/if}
 	<Cheer />
-	<Guide {toVote} {toAnswer} {toOpen} />
+	{#if !app.playing}<Guide {toVote} {toAnswer} {toOpen} />{/if}
 {/if}

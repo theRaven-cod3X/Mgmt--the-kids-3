@@ -24,7 +24,6 @@ export const words: Book = {
 	'World maker': 'Gawaan ng mundo',
 	'Your dog comes along. Be mayor, ferryman, puzzle master, cat catcher or judge, and change whenever you like.': 'Kasama mo ang aso mo. Maging alkalde, bangkero, dalubhasa sa palaisipan, tagahuli ng pusa o hukom, at magpalit kailan mo man gusto.',
 	'Kocúrkovo': 'Kocúrkovo',
-	'It opens in your browser, and that browser saves it by itself. You need no wallet for it, and the chain knows nothing of it.': 'Bumubukas ito sa browser mo, at kusa itong sine-save ng browser na iyon. Hindi mo kailangan ng wallet para rito, at walang alam ang chain tungkol dito.',
 	'Press “Walk” to put your figure on the street. Later you can sail to three more lands and build a city on each.': 'Pindutin ang “Walk” para ilagay ang tauhan mo sa kalye. Sa bandang huli, puwede kang maglayag sa tatlo pang lupain at magtayo ng lungsod sa bawat isa.',
 	'My validator': 'Ang aking validator',
 	'Network': 'Network',
@@ -1805,7 +1804,6 @@ export const words: Book = {
 	'Both are the same world and the same trip. Harvests, buildings, defence and gifts are in “{0}”, and that page also works with a screen reader.': 'Iisang mundo at iisang paglalakbay ang dalawa. Ang mga ani, gusali, depensa at regalo ay nasa “{0}”, at gumagana rin ang pahinang iyon sa screen reader.',
 	'The game is on this computer only. If the wrong browser opens, type this address into the one that has Keplr:': 'Nasa computer na ito lang ang laro. Kung maling browser ang bumukas, i-type ang address na ito sa browser na may Keplr:',
 	'Before you walk': 'Bago ka maglakad',
-	'**Keplr plays.** Lands and animals go to the wallet that you connect there, which may be another one than in this app.': '**Keplr ang naglalaro.** Mapupunta ang mga lupain at hayop sa wallet na ikinokonekta mo roon, na maaaring iba sa wallet ng app na ito.',
 	'**Keep this app open.** A trip that you have not handed in is lost when the app closes.': '**Panatilihing bukas ang app na ito.** Nawawala ang paglalakbay na hindi mo pa naisusumite kapag nagsara ito.',
 	'**Then rule.** After your first trip the map room opens on the same page. There you collect the harvest of your lands and build on them.': '**Pagkatapos, mamuno ka.** Pagkatapos ng una mong paglalakbay, bubukas sa parehong pahina ang silid ng mga mapa. Doon ka umaani mula sa mga lupain mo at nagtatayo sa mga ito.',
 	'**Sail to other planets.** Everyone can walk on the first one. To walk on a planet that somebody else opened, build a ship and steer it there from the harbour.': '**Maglayag sa ibang planeta.** Kahit sino ay puwedeng maglakad sa una. Para maglakad sa planetang binuksan ng iba, gumawa ng barko at gabayan ito papunta roon mula sa daungan.',
@@ -2044,6 +2042,13 @@ export const words: Book = {
 	'Older drawing, made with Godot': 'Mas lumang guhit, gawa sa Godot',
 	'You can also try a walk as a guest, without a wallet. What a guest finds is not kept.': 'Puwede mo ring subukan ang paglalakad bilang bisita, nang walang wallet. Hindi itinatago ang mahanap ng bisita.',
 	'Create the block world': 'Likhain ang mundo ng bloke',
+	'Leave the game': 'Umalis sa laro',
+	'Whole screen': 'Buong screen',
+	'Open it in the browser': 'Buksan sa browser',
+	'With Keplr, in your browser': 'Gamit ang Keplr, sa browser mo',
+	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'Tumatakbo ito dito sa window, at ang wallet mong “{0}” ang naglalaro. Nagtatanong muna ang app bago pumirma ng kahit ano.',
+	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'Itinatago ng app na ito ang lungsod mo sa computer na ito. Hindi mo kailangan ng wallet para dito, at walang alam ang chain tungkol dito. Ang lungsod na sinimulan mo sa browser ay mananatili roon.',
+	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**Ang wallet mo ang naglalaro.** Napupunta ang mga lupain at hayop sa wallet na pinili mo sa app na ito. Sa browser, napupunta ang mga ito sa nasa Keplr.',
 };
 
 export const chain: Book = {

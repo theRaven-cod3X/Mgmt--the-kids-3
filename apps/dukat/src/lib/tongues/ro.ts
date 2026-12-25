@@ -24,7 +24,6 @@ export const words: Book = {
 	'World maker': 'Creator de lumi',
 	'Your dog comes along. Be mayor, ferryman, puzzle master, cat catcher or judge, and change whenever you like.': 'Câinele tău vine cu tine. Fii primar, luntraș, maestru al ghicitorilor, prinzător de pisici sau judecător și schimbă când vrei.',
 	'Kocúrkovo': 'Kocúrkovo',
-	'It opens in your browser, and that browser saves it by itself. You need no wallet for it, and the chain knows nothing of it.': 'Se deschide în browserul tău, care îl salvează singur. Nu ai nevoie de portofel pentru el, iar lanțul nu știe nimic despre el.',
 	'Press “Walk” to put your figure on the street. Later you can sail to three more lands and build a city on each.': 'Apasă „Walk” ca să-ți pui personajul pe stradă. Mai târziu poți naviga spre alte trei ținuturi și poți construi câte un oraș în fiecare.',
 	'My validator': 'Validatorul meu',
 	'Network': 'Rețea',
@@ -1805,7 +1804,6 @@ export const words: Book = {
 	'Both are the same world and the same trip. Harvests, buildings, defence and gifts are in “{0}”, and that page also works with a screen reader.': 'Sunt aceeași lume și aceeași călătorie. Recoltele, clădirile, apărarea și darurile sunt la „{0}”, iar pagina aceea merge și cu un cititor de ecran.',
 	'The game is on this computer only. If the wrong browser opens, type this address into the one that has Keplr:': 'Jocul e doar pe acest computer. Dacă se deschide browserul greșit, scrie această adresă în cel care are Keplr:',
 	'Before you walk': 'Înainte să pornești',
-	'**Keplr plays.** Lands and animals go to the wallet that you connect there, which may be another one than in this app.': '**Joacă Keplr.** Ținuturile și animalele merg la portofelul pe care îl conectezi acolo, care poate fi altul decât în această aplicație.',
 	'**Keep this app open.** A trip that you have not handed in is lost when the app closes.': '**Ține aplicația deschisă.** O călătorie pe care nu ai predat-o se pierde când aplicația se închide.',
 	'**Then rule.** After your first trip the map room opens on the same page. There you collect the harvest of your lands and build on them.': '**Apoi condu.** După prima călătorie, pe aceeași pagină se deschide camera hărților. Acolo strângi recolta ținuturilor tale și construiești pe ele.',
 	'**Sail to other planets.** Everyone can walk on the first one. To walk on a planet that somebody else opened, build a ship and steer it there from the harbour.': '**Navighează spre alte planete.** Pe prima poate merge oricine. Ca să mergi pe o planetă deschisă de altcineva, construiește o corabie și condu-o acolo din port.',
@@ -2044,6 +2042,13 @@ export const words: Book = {
 	'Older drawing, made with Godot': 'Desen mai vechi, făcut cu Godot',
 	'You can also try a walk as a guest, without a wallet. What a guest finds is not kept.': 'Poți încerca o plimbare și ca oaspete, fără portofel. Ce găsește un oaspete nu se păstrează.',
 	'Create the block world': 'Creează lumea din blocuri',
+	'Leave the game': 'Ieși din joc',
+	'Whole screen': 'Tot ecranul',
+	'Open it in the browser': 'Deschide în browser',
+	'With Keplr, in your browser': 'Cu Keplr, în browserul tău',
+	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'Rulează aici, în fereastră, și joacă portofelul tău „{0}”. Aplicația te întreabă înainte să semneze ceva.',
+	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'Această aplicație îți păstrează orașul pe acest computer. Nu ai nevoie de portofel pentru el, iar lanțul nu știe nimic despre el. Un oraș început în browser rămâne acolo.',
+	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**Joacă portofelul tău.** Ținuturile și animalele merg la portofelul ales în această aplicație. În browser merg la cel din Keplr.',
 };
 
 export const chain: Book = {

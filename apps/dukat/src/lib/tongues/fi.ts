@@ -24,7 +24,6 @@ export const words: Book = {
 	'World maker': 'Maailmanluoja',
 	'Your dog comes along. Be mayor, ferryman, puzzle master, cat catcher or judge, and change whenever you like.': 'Koirasi tulee mukaan. Ole pormestari, lautturi, pulmamestari, kissanpyydystäjä tai tuomari, ja vaihda milloin haluat.',
 	'Kocúrkovo': 'Kocúrkovo',
-	'It opens in your browser, and that browser saves it by itself. You need no wallet for it, and the chain knows nothing of it.': 'Se avautuu selaimeesi, joka tallentaa sen itse. Et tarvitse siihen lompakkoa, eikä ketju tiedä siitä mitään.',
 	'Press “Walk” to put your figure on the street. Later you can sail to three more lands and build a city on each.': 'Paina ”Walk”, niin hahmosi astuu kadulle. Myöhemmin voit purjehtia kolmeen muuhun maahan ja rakentaa kaupungin jokaiseen.',
 	'My validator': 'Oma validaattori',
 	'Network': 'Verkko',
@@ -1805,7 +1804,6 @@ export const words: Book = {
 	'Both are the same world and the same trip. Harvests, buildings, defence and gifts are in “{0}”, and that page also works with a screen reader.': 'Molemmat ovat sama maailma ja sama matka. Sadot, rakennukset, puolustus ja lahjat ovat kohdassa ”{0}”, ja se sivu toimii myös ruudunlukijalla.',
 	'The game is on this computer only. If the wrong browser opens, type this address into the one that has Keplr:': 'Peli on vain tällä tietokoneella. Jos väärä selain avautuu, kirjoita tämä osoite siihen, jossa on Keplr:',
 	'Before you walk': 'Ennen kuin lähdet',
-	'**Keplr plays.** Lands and animals go to the wallet that you connect there, which may be another one than in this app.': '**Keplr pelaa.** Maat ja eläimet menevät lompakkoon, jonka yhdistät siellä. Se voi olla eri kuin tämän sovelluksen lompakko.',
 	'**Keep this app open.** A trip that you have not handed in is lost when the app closes.': '**Pidä tämä sovellus auki.** Matka, jota et ole luovuttanut, katoaa, kun sovellus sulkeutuu.',
 	'**Then rule.** After your first trip the map room opens on the same page. There you collect the harvest of your lands and build on them.': '**Hallitse sitten.** Ensimmäisen matkan jälkeen samalla sivulla avautuu karttahuone. Siellä korjaat maidesi sadon ja rakennat niille.',
 	'**Sail to other planets.** Everyone can walk on the first one. To walk on a planet that somebody else opened, build a ship and steer it there from the harbour.': '**Purjehdi muille planeetoille.** Ensimmäisellä saa kävellä kuka tahansa. Jos haluat kävellä jonkun toisen avaamalla planeetalla, rakenna laiva ja ohjaa se sinne satamasta.',
@@ -2044,6 +2042,13 @@ export const words: Book = {
 	'Older drawing, made with Godot': 'Vanhempi piirros, tehty Godotilla',
 	'You can also try a walk as a guest, without a wallet. What a guest finds is not kept.': 'Voit kokeilla retkeä myös vieraana, ilman lompakkoa. Vieraan löydöt eivät säily.',
 	'Create the block world': 'Luo palikkamaailma',
+	'Leave the game': 'Poistu pelistä',
+	'Whole screen': 'Koko näyttö',
+	'Open it in the browser': 'Avaa selaimessa',
+	'With Keplr, in your browser': 'Keplrillä, selaimessasi',
+	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'Se toimii tässä ikkunassa, ja lompakkosi ”{0}” pelaa. Sovellus kysyy sinulta ennen kuin se allekirjoittaa mitään.',
+	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'Tämä sovellus säilyttää kaupunkisi tällä tietokoneella. Et tarvitse siihen lompakkoa, eikä ketju tiedä siitä mitään. Selaimessa aloittamasi kaupunki pysyy siellä.',
+	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**Lompakkosi pelaa.** Maat ja eläimet menevät lompakkoon, jonka valitsit tässä sovelluksessa. Selaimessa ne menevät Keplrissä olevaan.',
 };
 
 export const chain: Book = {

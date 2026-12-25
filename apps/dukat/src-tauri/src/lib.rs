@@ -143,6 +143,12 @@ async fn world_open(page: State<'_, Page>, net: State<'_, Net>, room: page::Room
     page.world(room, planet, net.node().await).await
 }
 
+/// The address at which the window itself shows a room of the game.
+#[tauri::command]
+async fn world_here(page: State<'_, Page>, net: State<'_, Net>, room: page::Room, planet: u32) -> Result<String, String> {
+    page.within(room, planet, net.node().await).await
+}
+
 /// Whether this package brings the world drawn with Godot.
 #[tauri::command]
 fn world_drawn(page: State<'_, Page>) -> bool {
@@ -333,6 +339,7 @@ pub fn run() {
             node_making,
             addresses,
             world_open,
+            world_here,
             world_drawn,
             version,
             version_open,

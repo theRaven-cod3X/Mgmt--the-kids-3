@@ -24,7 +24,6 @@ export const words: Book = {
 	'World maker': 'Tvůrce světů',
 	'Your dog comes along. Be mayor, ferryman, puzzle master, cat catcher or judge, and change whenever you like.': 'Tvůj pes jde s tebou. Buď starosta, převozník, mistr hádanek, chytač koček nebo soudce a změň to, kdykoli chceš.',
 	'Kocúrkovo': 'Kocúrkovo',
-	'It opens in your browser, and that browser saves it by itself. You need no wallet for it, and the chain knows nothing of it.': 'Otevře se v tvém prohlížeči a ten ho sám ukládá. Nepotřebuješ k němu peněženku a řetěz o něm nic neví.',
 	'Press “Walk” to put your figure on the street. Later you can sail to three more lands and build a city on each.': 'Stiskni „Walk“ a tvoje postava vyjde na ulici. Později můžeš doplout do tří dalších zemí a v každé postavit město.',
 	'My validator': 'Můj validátor',
 	'Network': 'Síť',
@@ -1805,7 +1804,6 @@ export const words: Book = {
 	'Both are the same world and the same trip. Harvests, buildings, defence and gifts are in “{0}”, and that page also works with a screen reader.': 'Obojí je tentýž svět a tatáž cesta. Sklizně, stavby, obrana a dary jsou pod „{0}“ a ta stránka funguje i se čtečkou obrazovky.',
 	'The game is on this computer only. If the wrong browser opens, type this address into the one that has Keplr:': 'Hra běží jen na tomhle počítači. Když se otevře nesprávný prohlížeč, napiš tuhle adresu do toho, který má Keplr:',
 	'Before you walk': 'Než vyrazíš',
-	'**Keplr plays.** Lands and animals go to the wallet that you connect there, which may be another one than in this app.': '**Hraje Keplr.** Země a zvířata dostane peněženka, kterou tam připojíš. Může to být jiná než v téhle aplikaci.',
 	'**Keep this app open.** A trip that you have not handed in is lost when the app closes.': '**Nech tuhle aplikaci otevřenou.** Cesta, kterou neodevzdáš, se zavřením aplikace ztratí.',
 	'**Then rule.** After your first trip the map room opens on the same page. There you collect the harvest of your lands and build on them.': '**Potom vládni.** Po první cestě se na stejné stránce otevře mapová síň. Tam sklízíš úrodu svých zemí a stavíš na nich.',
 	'**Sail to other planets.** Everyone can walk on the first one. To walk on a planet that somebody else opened, build a ship and steer it there from the harbour.': '**Plav k jiným planetám.** Po první může chodit každý. Na planetu, kterou otevřel někdo jiný, si postav loď a doveď ji tam z přístavu.',
@@ -2044,6 +2042,13 @@ export const words: Book = {
 	'Older drawing, made with Godot': 'Starší kresba, vytvořená v Godotu',
 	'You can also try a walk as a guest, without a wallet. What a guest finds is not kept.': 'Procházku si můžeš vyzkoušet i jako host, bez peněženky. Co host najde, to se neuchová.',
 	'Create the block world': 'Vytvořit blokový svět',
+	'Leave the game': 'Opustit hru',
+	'Whole screen': 'Celá obrazovka',
+	'Open it in the browser': 'Otevřít v prohlížeči',
+	'With Keplr, in your browser': 'S Keplrem, v prohlížeči',
+	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'Běží tady v okně a hraje tvoje peněženka „{0}“. Aplikace se tě zeptá, než cokoli podepíše.',
+	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'Tato aplikace uchovává tvé město na tomto počítači. Peněženku k němu nepotřebuješ a řetězec o něm nic neví. Město, které začneš v prohlížeči, zůstává tam.',
+	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**Hraje tvoje peněženka.** Země a zvířata jdou do peněženky, kterou si vybereš v této aplikaci. V prohlížeči jdou do té v Keplru.',
 };
 
 export const chain: Book = {

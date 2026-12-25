@@ -35,6 +35,8 @@ class App {
 	trouble = $state('');
 	ready = $state(false);
 	signing = $state<Signing | null>(null);
+	/** The game fills the room, so nothing else speaks up in it. */
+	playing = $state(false);
 	/** Told of every transaction that landed. The quests listen here (play.svelte.ts). */
 	landed: ((intent: Intent, landed: Landed) => void) | null = null;
 	/** The chain's clock. It goes on between two looks. */
@@ -149,6 +151,7 @@ class App {
 			s.stage = 'landed';
 			this.landed?.(s.intent, s.landed);
 			await this.refresh();
+			if (s.intent.do === 'played') this.endSigning(); // the game itself says what came of it
 		} catch (e) {
 			s.words = whyNot(e);
 			s.stage = 'failed';

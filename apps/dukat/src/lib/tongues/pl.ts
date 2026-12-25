@@ -24,7 +24,6 @@ export const words: Book = {
 	'World maker': 'Kreator świata',
 	'Your dog comes along. Be mayor, ferryman, puzzle master, cat catcher or judge, and change whenever you like.': 'Twój pies idzie z tobą. Bądź burmistrzem, przewoźnikiem, mistrzem zagadek, łapaczem kotów albo sędzią i zmieniaj to, kiedy chcesz.',
 	'Kocúrkovo': 'Kocúrkovo',
-	'It opens in your browser, and that browser saves it by itself. You need no wallet for it, and the chain knows nothing of it.': 'Otwiera się w twojej przeglądarce, a ona sama je zapisuje. Nie potrzebujesz do niego portfela, a łańcuch nic o nim nie wie.',
 	'Press “Walk” to put your figure on the street. Later you can sail to three more lands and build a city on each.': 'Naciśnij „Walk”, a twoja postać stanie na ulicy. Później możesz popłynąć do trzech innych krain i w każdej zbudować miasto.',
 	'My validator': 'Mój walidator',
 	'Network': 'Sieć',
@@ -1805,7 +1804,6 @@ export const words: Book = {
 	'Both are the same world and the same trip. Harvests, buildings, defence and gifts are in “{0}”, and that page also works with a screen reader.': 'To ten sam świat i ta sama wyprawa. Zbiory, budowle, obrona i podarunki są pod „{0}”, a ta strona działa też z czytnikiem ekranu.',
 	'The game is on this computer only. If the wrong browser opens, type this address into the one that has Keplr:': 'Gra działa tylko na tym komputerze. Jeśli otworzy się niewłaściwa przeglądarka, wpisz ten adres w tej, która ma Keplr:',
 	'Before you walk': 'Zanim wyruszysz',
-	'**Keplr plays.** Lands and animals go to the wallet that you connect there, which may be another one than in this app.': '**Gra Keplr.** Krainy i zwierzęta trafiają do portfela, który tam podłączysz. Może to być inny niż w tej aplikacji.',
 	'**Keep this app open.** A trip that you have not handed in is lost when the app closes.': '**Zostaw tę aplikację otwartą.** Wyprawa, której nie oddasz, przepada po zamknięciu aplikacji.',
 	'**Then rule.** After your first trip the map room opens on the same page. There you collect the harvest of your lands and build on them.': '**Potem rządź.** Po pierwszej wyprawie na tej samej stronie otwiera się sala map. Tam zbierasz plony swoich krain i budujesz na nich.',
 	'**Sail to other planets.** Everyone can walk on the first one. To walk on a planet that somebody else opened, build a ship and steer it there from the harbour.': '**Płyń na inne planety.** Po pierwszej może chodzić każdy. Aby chodzić po planecie, którą otworzył ktoś inny, zbuduj statek i poprowadź go tam z portu.',
@@ -2044,6 +2042,13 @@ export const words: Book = {
 	'Older drawing, made with Godot': 'Starszy rysunek, zrobiony w Godot',
 	'You can also try a walk as a guest, without a wallet. What a guest finds is not kept.': 'Możesz też spróbować wyprawy jako gość, bez portfela. To, co znajdzie gość, nie zostaje zachowane.',
 	'Create the block world': 'Stwórz świat z klocków',
+	'Leave the game': 'Wyjdź z gry',
+	'Whole screen': 'Cały ekran',
+	'Open it in the browser': 'Otwórz w przeglądarce',
+	'With Keplr, in your browser': 'Z Keplrem, w przeglądarce',
+	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'Gra działa tutaj, w oknie, i gra twój portfel „{0}”. Aplikacja zapyta cię, zanim cokolwiek podpisze.',
+	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'Ta aplikacja przechowuje twoje miasto na tym komputerze. Nie potrzebujesz do niego portfela, a łańcuch nic o nim nie wie. Miasto zaczęte w przeglądarce zostaje tam.',
+	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**Gra twój portfel.** Krainy i zwierzęta trafiają do portfela wybranego w tej aplikacji. W przeglądarce trafiają do tego w Keplrze.',
 };
 
 export const chain: Book = {

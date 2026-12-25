@@ -24,7 +24,6 @@ export const words: Book = {
 	'World maker': '造世界',
 	'Your dog comes along. Be mayor, ferryman, puzzle master, cat catcher or judge, and change whenever you like.': '你的狗会跟着你。你可以当市长、摆渡人、解谜大师、捕猫人或法官，随时可以更换。',
 	'Kocúrkovo': 'Kocúrkovo',
-	'It opens in your browser, and that browser saves it by itself. You need no wallet for it, and the chain knows nothing of it.': '它在你的浏览器中打开，浏览器会自动保存它。你不需要钱包，链上也没有它的任何记录。',
 	'Press “Walk” to put your figure on the street. Later you can sail to three more lands and build a city on each.': '按“Walk”，让你的人物走上街道。以后你可以航行到另外三片土地，在每片土地上建一座城市。',
 	'My validator': '我的验证者',
 	'Network': '网络',
@@ -1805,7 +1804,6 @@ export const words: Book = {
 	'Both are the same world and the same trip. Harvests, buildings, defence and gifts are in “{0}”, and that page also works with a screen reader.': '两者是同一个世界、同一段旅程。收成、建筑、防守和礼物都在“{0}”里，那个页面也能配合屏幕阅读器使用。',
 	'The game is on this computer only. If the wrong browser opens, type this address into the one that has Keplr:': '游戏只在这台电脑上。如果打开了错误的浏览器，请把这个地址输入到装有 Keplr 的浏览器里：',
 	'Before you walk': '出发之前',
-	'**Keplr plays.** Lands and animals go to the wallet that you connect there, which may be another one than in this app.': '**玩的是 Keplr。** 陆地和动物归你在那里连接的钱包，它可以和这个应用里的不同。',
 	'**Keep this app open.** A trip that you have not handed in is lost when the app closes.': '**让这个应用开着。** 应用关闭时，没有提交的旅程就没了。',
 	'**Then rule.** After your first trip the map room opens on the same page. There you collect the harvest of your lands and build on them.': '**然后治理。** 第一次旅程之后，同一个页面上会打开地图室。你在那里收获陆地上的收成，并在上面建造。',
 	'**Sail to other planets.** Everyone can walk on the first one. To walk on a planet that somebody else opened, build a ship and steer it there from the harbour.': '**航向别的行星。** 第一颗谁都可以走。想走在别人打开的行星上，就造一艘船，从港口把它开过去。',
@@ -2044,6 +2042,13 @@ export const words: Book = {
 	'Older drawing, made with Godot': '较早的画面，用 Godot 制作',
 	'You can also try a walk as a guest, without a wallet. What a guest finds is not kept.': '你也可以不用钱包，以访客身份试走一趟。访客找到的东西不会保留。',
 	'Create the block world': '创造方块世界',
+	'Leave the game': '离开游戏',
+	'Whole screen': '全屏',
+	'Open it in the browser': '在浏览器中打开',
+	'With Keplr, in your browser': '在浏览器中使用 Keplr',
+	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': '游戏就在这个窗口里运行，由你的钱包“{0}”来玩。应用在签名之前都会先问你。',
+	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': '这个应用把你的城市保存在这台电脑上。它不需要钱包，链上也没有它的任何记录。你在浏览器中开始的城市仍留在那里。',
+	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**由你的钱包来玩。** 土地和动物归你在这个应用中选择的钱包。在浏览器中，则归 Keplr 里的钱包。',
 };
 
 export const chain: Book = {

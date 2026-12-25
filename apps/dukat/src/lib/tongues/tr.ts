@@ -24,7 +24,6 @@ export const words: Book = {
 	'World maker': 'Dünya yapıcı',
 	'Your dog comes along. Be mayor, ferryman, puzzle master, cat catcher or judge, and change whenever you like.': 'Köpeğin seninle gelir. Belediye başkanı, kayıkçı, bulmaca ustası, kedi yakalayıcısı ya da yargıç ol ve istediğin zaman değiştir.',
 	'Kocúrkovo': 'Kocúrkovo',
-	'It opens in your browser, and that browser saves it by itself. You need no wallet for it, and the chain knows nothing of it.': 'Tarayıcında açılır ve o tarayıcı onu kendiliğinden kaydeder. Bunun için cüzdana ihtiyacın yok ve zincir ondan hiç haberdar değil.',
 	'Press “Walk” to put your figure on the street. Later you can sail to three more lands and build a city on each.': 'Kahramanını sokağa koymak için “Walk” düğmesine bas. Daha sonra üç ülkeye daha yelken açıp her birinde bir şehir kurabilirsin.',
 	'My validator': 'Doğrulayıcım',
 	'Network': 'Ağ',
@@ -1805,7 +1804,6 @@ export const words: Book = {
 	'Both are the same world and the same trip. Harvests, buildings, defence and gifts are in “{0}”, and that page also works with a screen reader.': 'İkisi de aynı dünya ve aynı yolculuk. Hasatlar, yapılar, savunma ve hediyeler “{0}” içinde; o sayfa ekran okuyucuyla da çalışır.',
 	'The game is on this computer only. If the wrong browser opens, type this address into the one that has Keplr:': 'Oyun yalnızca bu bilgisayarda. Yanlış tarayıcı açılırsa bu adresi Keplr olan tarayıcıya yaz:',
 	'Before you walk': 'Yürümeden önce',
-	'**Keplr plays.** Lands and animals go to the wallet that you connect there, which may be another one than in this app.': '**Oynayan Keplr.** Ülkeler ve hayvanlar orada bağladığın cüzdana gider; bu, uygulamadakinden farklı olabilir.',
 	'**Keep this app open.** A trip that you have not handed in is lost when the app closes.': '**Bu uygulamayı açık tut.** Teslim etmediğin bir yolculuk, uygulama kapanınca kaybolur.',
 	'**Then rule.** After your first trip the map room opens on the same page. There you collect the harvest of your lands and build on them.': '**Sonra yönet.** İlk yolculuğundan sonra aynı sayfada harita odası açılır. Ülkelerinin hasadını orada toplar, üzerlerine orada yapı kurarsın.',
 	'**Sail to other planets.** Everyone can walk on the first one. To walk on a planet that somebody else opened, build a ship and steer it there from the harbour.': '**Başka gezegenlere yelken aç.** İlkinde herkes yürüyebilir. Başkasının açtığı bir gezegende yürümek için bir gemi yap ve onu limandan oraya götür.',
@@ -2044,6 +2042,13 @@ export const words: Book = {
 	'Older drawing, made with Godot': 'Eski çizim, Godot ile yapıldı',
 	'You can also try a walk as a guest, without a wallet. What a guest finds is not kept.': 'Cüzdan olmadan, misafir olarak da bir yürüyüş deneyebilirsin. Misafirin buldukları saklanmaz.',
 	'Create the block world': 'Blok dünyasını yarat',
+	'Leave the game': 'Oyundan çık',
+	'Whole screen': 'Tam ekran',
+	'Open it in the browser': 'Tarayıcıda aç',
+	'With Keplr, in your browser': 'Keplr ile, tarayıcında',
+	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'Burada, pencerede çalışır ve “{0}” cüzdanın oynar. Uygulama bir şey imzalamadan önce sana sorar.',
+	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'Bu uygulama şehrini bu bilgisayarda saklar. Bunun için cüzdana ihtiyacın yok ve zincir ondan habersizdir. Tarayıcında başladığın şehir orada kalır.',
+	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**Senin cüzdanın oynar.** Topraklar ve hayvanlar bu uygulamada seçtiğin cüzdana gider. Tarayıcıda ise Keplr’daki cüzdana.',
 };
 
 export const chain: Book = {

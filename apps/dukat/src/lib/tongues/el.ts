@@ -24,7 +24,6 @@ export const words: Book = {
 	'World maker': 'Πλάστης κόσμων',
 	'Your dog comes along. Be mayor, ferryman, puzzle master, cat catcher or judge, and change whenever you like.': 'Ο σκύλος σου έρχεται μαζί. Γίνε δήμαρχος, βαρκάρης, μάστορας των γρίφων, κυνηγός γατιών ή δικαστής, και άλλαζε όποτε θέλεις.',
 	'Kocúrkovo': 'Kocúrkovo',
-	'It opens in your browser, and that browser saves it by itself. You need no wallet for it, and the chain knows nothing of it.': 'Ανοίγει στον περιηγητή σου, που την αποθηκεύει μόνος του. Δεν χρειάζεσαι πορτοφόλι, και η αλυσίδα δεν ξέρει τίποτα γι’ αυτήν.',
 	'Press “Walk” to put your figure on the street. Later you can sail to three more lands and build a city on each.': 'Πάτησε «Walk» για να βγει η φιγούρα σου στον δρόμο. Αργότερα μπορείς να πλεύσεις σε τρεις ακόμη τόπους και να χτίσεις μια πόλη στον καθένα.',
 	'My validator': 'Ο επικυρωτής μου',
 	'Network': 'Δίκτυο',
@@ -1805,7 +1804,6 @@ export const words: Book = {
 	'Both are the same world and the same trip. Harvests, buildings, defence and gifts are in “{0}”, and that page also works with a screen reader.': 'Και τα δύο είναι ο ίδιος κόσμος και το ίδιο ταξίδι. Οι σοδειές, τα κτίρια, η άμυνα και τα δώρα είναι στο «{0}», και εκείνη η σελίδα λειτουργεί και με αναγνώστη οθόνης.',
 	'The game is on this computer only. If the wrong browser opens, type this address into the one that has Keplr:': 'Το παιχνίδι είναι μόνο σε αυτόν τον υπολογιστή. Αν ανοίξει λάθος περιηγητής, γράψε αυτή τη διεύθυνση σε εκείνον που έχει το Keplr:',
 	'Before you walk': 'Πριν περπατήσεις',
-	'**Keplr plays.** Lands and animals go to the wallet that you connect there, which may be another one than in this app.': '**Παίζει το Keplr.** Οι χώρες και τα ζώα πάνε στο πορτοφόλι που συνδέεις εκεί, που μπορεί να είναι άλλο από αυτό της εφαρμογής.',
 	'**Keep this app open.** A trip that you have not handed in is lost when the app closes.': '**Κράτα ανοιχτή την εφαρμογή.** Ένα ταξίδι που δεν έχεις παραδώσει χάνεται όταν κλείσει.',
 	'**Then rule.** After your first trip the map room opens on the same page. There you collect the harvest of your lands and build on them.': '**Μετά, κυβέρνησε.** Μετά το πρώτο σου ταξίδι ανοίγει στην ίδια σελίδα η αίθουσα των χαρτών. Εκεί μαζεύεις τη σοδειά από τις χώρες σου και χτίζεις πάνω τους.',
 	'**Sail to other planets.** Everyone can walk on the first one. To walk on a planet that somebody else opened, build a ship and steer it there from the harbour.': '**Σάλπαρε για άλλους πλανήτες.** Στον πρώτο μπορεί να περπατήσει ο καθένας. Για να περπατήσεις σε πλανήτη που άνοιξε κάποιος άλλος, φτιάξε ένα πλοίο και οδήγησέ το εκεί από το λιμάνι.',
@@ -2044,6 +2042,13 @@ export const words: Book = {
 	'Older drawing, made with Godot': 'Παλιότερο σχέδιο, φτιαγμένο με το Godot',
 	'You can also try a walk as a guest, without a wallet. What a guest finds is not kept.': 'Μπορείς να δοκιμάσεις έναν περίπατο και ως επισκέπτης, χωρίς πορτοφόλι. Ό,τι βρει ένας επισκέπτης δεν κρατιέται.',
 	'Create the block world': 'Φτιάξε τον κόσμο των κύβων',
+	'Leave the game': 'Έξοδος από το παιχνίδι',
+	'Whole screen': 'Πλήρης οθόνη',
+	'Open it in the browser': 'Άνοιγμα στον browser',
+	'With Keplr, in your browser': 'Με το Keplr, στον browser σου',
+	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'Τρέχει εδώ, στο παράθυρο, και παίζει το πορτοφόλι σου «{0}». Η εφαρμογή σε ρωτά πριν υπογράψει οτιδήποτε.',
+	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'Αυτή η εφαρμογή κρατά την πόλη σου σε αυτόν τον υπολογιστή. Δεν χρειάζεσαι πορτοφόλι γι’ αυτήν, και η αλυσίδα δεν ξέρει τίποτα γι’ αυτήν. Μια πόλη που άρχισες στον browser μένει εκεί.',
+	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**Παίζει το πορτοφόλι σου.** Οι γαίες και τα ζώα πάνε στο πορτοφόλι που διάλεξες σε αυτή την εφαρμογή. Στον browser πάνε σε εκείνο του Keplr.',
 };
 
 export const chain: Book = {

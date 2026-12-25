@@ -24,7 +24,6 @@ export const words: Book = {
 	'World maker': 'יוצר העולמות',
 	'Your dog comes along. Be mayor, ferryman, puzzle master, cat catcher or judge, and change whenever you like.': 'הכלב שלך בא איתך. אפשר להיות ראש העיר, מעבוראי, אמן חידות, לוכד חתולים או שופט, ולהחליף בכל עת.',
 	'Kocúrkovo': 'Kocúrkovo',
-	'It opens in your browser, and that browser saves it by itself. You need no wallet for it, and the chain knows nothing of it.': 'היא נפתחת בדפדפן שלך, והוא שומר אותה בעצמו. אין צורך בארנק, והשרשרת לא יודעת עליה דבר.',
 	'Press “Walk” to put your figure on the street. Later you can sail to three more lands and build a city on each.': 'לחיצה על “Walk” מציבה את הדמות שלך ברחוב. אחר כך אפשר להפליג לשלוש ארצות נוספות ולבנות עיר בכל אחת.',
 	'My validator': 'המאמת שלי',
 	'Network': 'רשת',
@@ -1805,7 +1804,6 @@ export const words: Book = {
 	'Both are the same world and the same trip. Harvests, buildings, defence and gifts are in “{0}”, and that page also works with a screen reader.': 'זה אותו עולם ואותו מסע. היבולים, המבנים, ההגנה והמתנות נמצאים ב״{0}״, והדף ההוא עובד גם עם קורא מסך.',
 	'The game is on this computer only. If the wrong browser opens, type this address into the one that has Keplr:': 'המשחק נמצא רק במחשב הזה. אם נפתח הדפדפן הלא נכון, צריך לכתוב את הכתובת הזאת בדפדפן שיש בו Keplr:',
 	'Before you walk': 'לפני שיוצאים לדרך',
-	'**Keplr plays.** Lands and animals go to the wallet that you connect there, which may be another one than in this app.': '**Keplr הוא שמשחק.** הארצות והחיות הולכות לארנק שמחברים שם, והוא יכול להיות אחר מזה שביישום.',
 	'**Keep this app open.** A trip that you have not handed in is lost when the app closes.': '**להשאיר את היישום פתוח.** מסע שלא נמסר הולך לאיבוד כשהוא נסגר.',
 	'**Then rule.** After your first trip the map room opens on the same page. There you collect the harvest of your lands and build on them.': '**אחר כך, למשול.** אחרי המסע הראשון נפתח באותו דף חדר המפות. שם אוספים את היבול של הארצות ובונים עליהן.',
 	'**Sail to other planets.** Everyone can walk on the first one. To walk on a planet that somebody else opened, build a ship and steer it there from the harbour.': '**להפליג לכוכבי לכת אחרים.** על הראשון כל אחד יכול ללכת. כדי ללכת על כוכב לכת שמישהו אחר פתח, צריך לבנות ספינה ולהוביל אותה לשם מהנמל.',
@@ -2044,6 +2042,13 @@ export const words: Book = {
 	'Older drawing, made with Godot': 'ציור ישן יותר, נעשה ב-Godot',
 	'You can also try a walk as a guest, without a wallet. What a guest finds is not kept.': 'אפשר גם לנסות סיור בתור אורח, בלי ארנק. מה שאורח מוצא לא נשמר.',
 	'Create the block world': 'יצירת עולם הקוביות',
+	'Leave the game': 'יציאה מהמשחק',
+	'Whole screen': 'מסך מלא',
+	'Open it in the browser': 'פתיחה בדפדפן',
+	'With Keplr, in your browser': 'עם Keplr, בדפדפן שלך',
+	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'המשחק רץ כאן בחלון, והארנק שלך “{0}” משחק. האפליקציה שואלת אותך לפני שהיא חותמת על משהו.',
+	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'האפליקציה הזאת שומרת את העיר שלך במחשב הזה. לא צריך בשבילה ארנק, והשרשרת לא יודעת עליה דבר. עיר שהתחלת בדפדפן נשארת שם.',
+	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**הארנק שלך משחק.** אדמות וחיות עוברות לארנק שבחרת באפליקציה הזאת. בדפדפן הן עוברות לארנק שב-Keplr.',
 };
 
 export const chain: Book = {

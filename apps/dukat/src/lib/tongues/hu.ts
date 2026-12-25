@@ -24,7 +24,6 @@ export const words: Book = {
 	'World maker': 'Világépítő',
 	'Your dog comes along. Be mayor, ferryman, puzzle master, cat catcher or judge, and change whenever you like.': 'A kutyád veled tart. Légy polgármester, révész, rejtvénymester, macskafogó vagy bíró, és válts, amikor csak akarsz.',
 	'Kocúrkovo': 'Kocúrkovo',
-	'It opens in your browser, and that browser saves it by itself. You need no wallet for it, and the chain knows nothing of it.': 'A böngésződben nyílik meg, és az magától menti. Nem kell hozzá tárca, és a lánc semmit sem tud róla.',
 	'Press “Walk” to put your figure on the street. Later you can sail to three more lands and build a city on each.': 'Nyomd meg a „Walk” gombot, és a figurád az utcán áll. Később három további földre hajózhatsz, és mindegyiken várost építhetsz.',
 	'My validator': 'A validátorom',
 	'Network': 'Hálózat',
@@ -1805,7 +1804,6 @@ export const words: Book = {
 	'Both are the same world and the same trip. Harvests, buildings, defence and gifts are in “{0}”, and that page also works with a screen reader.': 'Mindkettő ugyanaz a világ és ugyanaz az út. A termés, az épületek, a védelem és az ajándékok itt vannak: „{0}”, és az az oldal képernyőolvasóval is működik.',
 	'The game is on this computer only. If the wrong browser opens, type this address into the one that has Keplr:': 'A játék csak ezen a számítógépen van. Ha rossz böngésző nyílik meg, írd be ezt a címet abba, amelyikben a Keplr van:',
 	'Before you walk': 'Mielőtt elindulsz',
-	'**Keplr plays.** Lands and animals go to the wallet that you connect there, which may be another one than in this app.': '**A Keplr játszik.** A földek és az állatok az ott csatlakoztatott tárcába kerülnek, amely más is lehet, mint az ebben az alkalmazásban lévő.',
 	'**Keep this app open.** A trip that you have not handed in is lost when the app closes.': '**Tartsd nyitva ezt az alkalmazást.** A le nem adott út elvész, amikor az alkalmazás bezárul.',
 	'**Then rule.** After your first trip the map room opens on the same page. There you collect the harvest of your lands and build on them.': '**Aztán uralkodj.** Az első utad után ugyanazon az oldalon megnyílik a térképszoba. Ott takarítod be a földjeid termését, és ott építesz rájuk.',
 	'**Sail to other planets.** Everyone can walk on the first one. To walk on a planet that somebody else opened, build a ship and steer it there from the harbour.': '**Hajózz más bolygókra.** Az elsőn bárki járhat. Ha olyan bolygón járnál, amelyet más nyitott meg, építs hajót, és vezesd oda a kikötőből.',
@@ -2044,6 +2042,13 @@ export const words: Book = {
 	'Older drawing, made with Godot': 'Régebbi rajz, Godottal készült',
 	'You can also try a walk as a guest, without a wallet. What a guest finds is not kept.': 'Vendégként, tárca nélkül is kipróbálhatsz egy sétát. Amit a vendég talál, az nem marad meg.',
 	'Create the block world': 'A kockavilág megalkotása',
+	'Leave the game': 'Kilépés a játékból',
+	'Whole screen': 'Teljes képernyő',
+	'Open it in the browser': 'Megnyitás a böngészőben',
+	'With Keplr, in your browser': 'Keplrrel, a böngésződben',
+	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'Itt fut, az ablakban, és a(z) „{0}” tárcád játszik. Az alkalmazás megkérdez, mielőtt bármit aláírna.',
+	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'Ez az alkalmazás ezen a számítógépen őrzi a városodat. Tárca nem kell hozzá, és a lánc semmit sem tud róla. A böngészőben elkezdett város ott marad.',
+	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**A te tárcád játszik.** A földek és az állatok az ebben az alkalmazásban választott tárcához kerülnek. A böngészőben ahhoz, amelyik a Keplrben van.',
 };
 
 export const chain: Book = {

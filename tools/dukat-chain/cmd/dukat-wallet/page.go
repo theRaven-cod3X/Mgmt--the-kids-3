@@ -56,10 +56,11 @@ type place struct {
 	hosts     []string // the names it answers to
 	scheme    string
 	rpc, rest string
+	frame     string // the windows that may show the pages inside them, or nothing
 }
 
 func placeHere(node string) place {
-	return place{names(pageAt), "http", strings.TrimSuffix(node, "/"), "http://" + restAt}
+	return place{hosts: names(pageAt), scheme: "http", rpc: strings.TrimSuffix(node, "/"), rest: "http://" + restAt}
 }
 
 // placeAway is an https address inside the owner's private network. dukat-net answers there, asks who calls, sends the
@@ -69,7 +70,7 @@ func placeAway(at string) (place, error) {
 	if err != nil || u.Scheme != "https" || u.Host == "" || u.Port() != "" || u.Path != "" || !strings.HasSuffix(u.Host, ".ts.net") {
 		return place{}, fmt.Errorf("%q is not an https address inside a Tailscale network", at)
 	}
-	return place{[]string{u.Host}, "https", at + "/rpc", at + "/rest"}, nil
+	return place{hosts: []string{u.Host}, scheme: "https", rpc: at + "/rpc", rest: at + "/rest"}, nil
 }
 
 // serveAway serves the same pages for a phone, and Keplr's questions beside them. A phone cannot reach 127.0.0.1.
@@ -104,8 +105,8 @@ func awayHandler(node, dir string, files fs.FS, p place, looking *miner) http.Ha
 }
 
 // servePage serves the pages, and the web build of another shell for the world if "game" names its folder. Trips are kept
-// in "dir".
-func servePage(ctx context.Context, node, dir, game string) error {
+// in "dir". With "app", the desktop app's window may show them.
+func servePage(ctx context.Context, node, dir, game string, app bool) error {
 	page, err := net.Listen("tcp", pageAt)
 	if err != nil {
 		return fmt.Errorf("%s is taken. Perhaps the page is already open: http://%s", pageAt, pageAt)
@@ -128,7 +129,11 @@ func servePage(ctx context.Context, node, dir, game string) error {
 	}
 	looking := newMiner(dir)
 	defer looking.whileOpen(ctx, node)()
-	servers := []*http.Server{serveOn(page, pageHandler(node, dir, files, shell, placeHere(node), looking))}
+	here := placeHere(node)
+	if app {
+		here.frame = appWindow
+	}
+	servers := []*http.Server{serveOn(page, pageHandler(node, dir, files, shell, here, looking))}
 	fmt.Printf("The page is open. In the browser that has Keplr, go to\n\n  http://%s\n\n", pageAt)
 	if shell != nil {
 		fmt.Printf("The other game is at\n\n  http://%s/shell/\n\n", pageAt)
@@ -177,14 +182,21 @@ func onlyFor(hosts []string, next http.Handler) http.Handler {
 	})
 }
 
+// appWindow is what the desktop app's window calls itself, on Linux and macOS and on Windows.
+const appWindow = "tauri://localhost http://tauri.localhost"
+
 func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner) http.Handler {
 	mux := http.NewServeMux()
+	frame := "'none'"
+	if at.frame != "" {
+		frame = at.frame
+	}
 	out := &walks{all: map[string]*walk{}, sails: map[string]*crossing{}, planets: map[uint32]planet{}, guests: map[string]bool{}, heard: map[string]*echo{}, dir: dir}
 	static := func(files fs.FS, more string) http.Handler {
 		serve := http.FileServerFS(files)
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			h := w.Header()
-			h.Set("Content-Security-Policy", "default-src 'none'; script-src 'self'"+more+"; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+			h.Set("Content-Security-Policy", "default-src 'none'; script-src 'self'"+more+"; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors "+frame)
 			h.Set("X-Content-Type-Options", "nosniff")
 			h.Set("Referrer-Policy", "no-referrer")
 			h.Set("Cache-Control", "no-cache")
@@ -322,12 +334,28 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 	here("GET /api/realm/puzzle", out.puzzle)
 	here("POST /api/realm/scene", scenes(pipAt))
 	answer("GET /api/chain", func(_ *http.Request, c *chain) (any, error) { return keplrChain(c.ChainID, at), nil })
-	answer("POST /api/prepare", func(r *http.Request, c *chain) (any, error) {
-		var ask struct {
-			Address   string `json:"address"`
-			PublicKey []byte `json:"publicKey"`
-			Intent    intent `json:"intent"`
+	// written gives the messages of an intent. Those of a trip and a voyage come from what this program has seen.
+	written := func(r *http.Request, c *chain, who sdk.AccAddress, in intent) (msgs []sdk.Msg, err error) {
+		switch in.Do {
+		case "trip":
+			in.trip, err = out.message(who.String(), c.ChainID)
+		case "patron":
+			err = out.idle(who.String(), c.ChainID, in.Planet)
+		case "sail":
+			in.sail, err = out.voyage(who.String(), c.ChainID)
 		}
+		if err != nil {
+			return nil, err
+		}
+		return c.messages(r.Context(), who, in)
+	}
+	type wish struct {
+		Address   string `json:"address"`
+		PublicKey []byte `json:"publicKey"`
+		Intent    intent `json:"intent"`
+	}
+	answer("POST /api/prepare", func(r *http.Request, c *chain) (any, error) {
+		var ask wish
 		if err := json.NewDecoder(r.Body).Decode(&ask); err != nil {
 			return nil, errors.New("this request cannot be read")
 		}
@@ -335,22 +363,7 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 		if err != nil {
 			return nil, err
 		}
-		if ask.Intent.Do == "trip" {
-			if ask.Intent.trip, err = out.message(who.String(), c.ChainID); err != nil {
-				return nil, err
-			}
-		}
-		if ask.Intent.Do == "patron" {
-			if err := out.idle(who.String(), c.ChainID, ask.Intent.Planet); err != nil {
-				return nil, err
-			}
-		}
-		if ask.Intent.Do == "sail" {
-			if ask.Intent.sail, err = out.voyage(who.String(), c.ChainID); err != nil {
-				return nil, err
-			}
-		}
-		msgs, err := c.messages(r.Context(), who, ask.Intent)
+		msgs, err := written(r, c, who, ask.Intent)
 		if err != nil {
 			return nil, err
 		}
@@ -359,6 +372,23 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 			return nil, errors.New(d.Warning + ". If you want that, use dukat-wallet in the terminal")
 		}
 		return d, err
+	})
+	// The desktop app reads, prices and signs it itself (desktop.go).
+	answer("POST /api/write", func(r *http.Request, c *chain) (any, error) {
+		var ask wish
+		if err := json.NewDecoder(r.Body).Decode(&ask); err != nil {
+			return nil, errors.New("this request cannot be read")
+		}
+		who, err := account(ask.Address)
+		if err != nil {
+			return nil, err
+		}
+		msgs, err := written(r, c, who, ask.Intent)
+		if err != nil {
+			return nil, err
+		}
+		body, err := bodyOf(msgs)
+		return object{"body": body}, err
 	})
 	answer("POST /api/send", func(r *http.Request, c *chain) (any, error) {
 		var ask struct {

@@ -24,7 +24,6 @@ export const words: Book = {
 	'World maker': 'Kiunda ulimwengu',
 	'Your dog comes along. Be mayor, ferryman, puzzle master, cat catcher or judge, and change whenever you like.': 'Mbwa wako anaandamana nawe. Uwe meya, mvushaji, bingwa wa mafumbo, mkamata paka au hakimu, na ubadilishe wakati wowote.',
 	'Kocúrkovo': 'Kocúrkovo',
-	'It opens in your browser, and that browser saves it by itself. You need no wallet for it, and the chain knows nothing of it.': 'Unafunguka kwenye kivinjari chako, nacho huuhifadhi chenyewe. Huhitaji pochi kwa ajili yake, na mnyororo haujui lolote kuuhusu.',
 	'Press “Walk” to put your figure on the street. Later you can sail to three more lands and build a city on each.': 'Bonyeza “Walk” ili kumweka mhusika wako mtaani. Baadaye unaweza kusafiri kwa meli hadi nchi tatu zaidi na kujenga mji katika kila moja.',
 	'My validator': 'Mthibitishaji wangu',
 	'Network': 'Mtandao',
@@ -1805,7 +1804,6 @@ export const words: Book = {
 	'Both are the same world and the same trip. Harvests, buildings, defence and gifts are in “{0}”, and that page also works with a screen reader.': 'Yote mawili ni ulimwengu uleule na safari ileile. Mavuno, majengo, ulinzi na zawadi ziko kwenye “{0}”, na ukurasa huo unafanya kazi pia na kisoma skrini.',
 	'The game is on this computer only. If the wrong browser opens, type this address into the one that has Keplr:': 'Mchezo uko kwenye kompyuta hii tu. Kikifunguka kivinjari kisicho sahihi, andika anwani hii kwenye kile chenye Keplr:',
 	'Before you walk': 'Kabla hujatembea',
-	'**Keplr plays.** Lands and animals go to the wallet that you connect there, which may be another one than in this app.': '**Keplr ndiyo inayocheza.** Nchi na wanyama huenda kwenye pochi unayounganisha huko, ambayo inaweza kuwa tofauti na ya programu hii.',
 	'**Keep this app open.** A trip that you have not handed in is lost when the app closes.': '**Acha programu hii wazi.** Safari ambayo hujaikabidhi hupotea programu inapofungwa.',
 	'**Then rule.** After your first trip the map room opens on the same page. There you collect the harvest of your lands and build on them.': '**Kisha, tawala.** Baada ya safari yako ya kwanza, chumba cha ramani hufunguka kwenye ukurasa uleule. Huko unavuna mazao ya nchi zako na kujenga juu yake.',
 	'**Sail to other planets.** Everyone can walk on the first one. To walk on a planet that somebody else opened, build a ship and steer it there from the harbour.': '**Safiri kwa meli hadi sayari nyingine.** Yeyote anaweza kutembea kwenye ya kwanza. Ili kutembea kwenye sayari iliyofunguliwa na mtu mwingine, jenga meli na uiongoze hadi huko kutoka bandarini.',
@@ -2044,6 +2042,13 @@ export const words: Book = {
 	'Older drawing, made with Godot': 'Mchoro wa zamani, uliotengenezwa kwa Godot',
 	'You can also try a walk as a guest, without a wallet. What a guest finds is not kept.': 'Unaweza pia kujaribu matembezi kama mgeni, bila pochi. Anachopata mgeni hakihifadhiwi.',
 	'Create the block world': 'Unda dunia ya matofali',
+	'Leave the game': 'Ondoka kwenye mchezo',
+	'Whole screen': 'Skrini nzima',
+	'Open it in the browser': 'Fungua kwenye kivinjari',
+	'With Keplr, in your browser': 'Kwa Keplr, kwenye kivinjari chako',
+	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'Mchezo unaendeshwa hapa kwenye dirisha, na pochi yako “{0}” ndiyo inayocheza. Programu inakuuliza kabla ya kutia sahihi chochote.',
+	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'Programu hii inahifadhi mji wako kwenye kompyuta hii. Huhitaji pochi kwa ajili yake, na mnyororo haujui lolote kuuhusu. Mji ulioanza kwenye kivinjari unabaki huko.',
+	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**Pochi yako ndiyo inayocheza.** Ardhi na wanyama huenda kwenye pochi uliyochagua katika programu hii. Kwenye kivinjari, huenda kwenye ile ya Keplr.',
 };
 
 export const chain: Book = {

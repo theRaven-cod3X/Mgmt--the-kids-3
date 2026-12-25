@@ -29,7 +29,9 @@ export const nodeBlocks = (after: number) => call<Block[]>('node_blocks', { afte
 export const nodeMaking = () => call<Making>('node_making');
 export const nodeMade = (after: number) => call<Made>('node_made', { after });
 /** Opens the big world in the person's own browser. */
-export const worldOpen = (room: 'all' | 'drawn' | 'harbour' | 'city', planet = 0) => call<void>('world_open', { room, planet });
+export type GameRoom = 'all' | 'drawn' | 'harbour' | 'city';
+export const worldOpen = (room: GameRoom, planet = 0) => call<void>('world_open', { room, planet });
+export const worldHere = (room: GameRoom, planet = 0) => call<string>('world_here', { room, planet });
 /** Whether this package brings the world drawn with Godot. */
 export const worldDrawn = () => call<boolean>('world_drawn');
 /** Which version this window is, and whether another one was installed meanwhile. */

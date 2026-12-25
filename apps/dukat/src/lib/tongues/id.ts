@@ -24,7 +24,6 @@ export const words: Book = {
 	'World maker': 'Pembuat dunia',
 	'Your dog comes along. Be mayor, ferryman, puzzle master, cat catcher or judge, and change whenever you like.': 'Anjingmu ikut serta. Jadilah wali kota, tukang perahu, ahli teka-teki, penangkap kucing, atau hakim, dan gantilah kapan pun kamu mau.',
 	'Kocúrkovo': 'Kocúrkovo',
-	'It opens in your browser, and that browser saves it by itself. You need no wallet for it, and the chain knows nothing of it.': 'Kota ini terbuka di perambanmu, dan peramban itu menyimpannya sendiri. Kamu tidak perlu dompet, dan rantai tidak tahu apa-apa tentangnya.',
 	'Press “Walk” to put your figure on the street. Later you can sail to three more lands and build a city on each.': 'Tekan “Walk” untuk menaruh tokohmu di jalan. Nanti kamu bisa berlayar ke tiga negeri lagi dan membangun kota di masing-masing.',
 	'My validator': 'Validatorku',
 	'Network': 'Jaringan',
@@ -1805,7 +1804,6 @@ export const words: Book = {
 	'Both are the same world and the same trip. Harvests, buildings, defence and gifts are in “{0}”, and that page also works with a screen reader.': 'Keduanya adalah dunia yang sama dan perjalanan yang sama. Panen, bangunan, pertahanan, dan hadiah ada di “{0}”, dan halaman itu juga bekerja dengan pembaca layar.',
 	'The game is on this computer only. If the wrong browser opens, type this address into the one that has Keplr:': 'Permainannya hanya ada di komputer ini. Kalau peramban yang salah terbuka, ketik alamat ini di peramban yang punya Keplr:',
 	'Before you walk': 'Sebelum kamu berjalan',
-	'**Keplr plays.** Lands and animals go to the wallet that you connect there, which may be another one than in this app.': '**Keplr yang bermain.** Negeri dan hewan masuk ke dompet yang kamu hubungkan di sana, yang boleh berbeda dari dompet di aplikasi ini.',
 	'**Keep this app open.** A trip that you have not handed in is lost when the app closes.': '**Biarkan aplikasi ini terbuka.** Perjalanan yang belum kamu serahkan hilang saat aplikasi ditutup.',
 	'**Then rule.** After your first trip the map room opens on the same page. There you collect the harvest of your lands and build on them.': '**Lalu, memerintahlah.** Setelah perjalanan pertamamu, ruang peta terbuka di halaman yang sama. Di sana kamu memanen negerimu dan membangun di atasnya.',
 	'**Sail to other planets.** Everyone can walk on the first one. To walk on a planet that somebody else opened, build a ship and steer it there from the harbour.': '**Berlayarlah ke planet lain.** Siapa pun boleh berjalan di planet pertama. Untuk berjalan di planet yang dibuka orang lain, buat kapal dan bawa ke sana dari pelabuhan.',
@@ -2044,6 +2042,13 @@ export const words: Book = {
 	'Older drawing, made with Godot': 'Gambar lama, dibuat dengan Godot',
 	'You can also try a walk as a guest, without a wallet. What a guest finds is not kept.': 'Kamu juga bisa mencoba berjalan sebagai tamu, tanpa dompet. Yang ditemukan tamu tidak disimpan.',
 	'Create the block world': 'Ciptakan dunia balok',
+	'Leave the game': 'Tinggalkan permainan',
+	'Whole screen': 'Layar penuh',
+	'Open it in the browser': 'Buka di peramban',
+	'With Keplr, in your browser': 'Dengan Keplr, di perambanmu',
+	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'Permainan berjalan di jendela ini, dan dompetmu “{0}” yang bermain. Aplikasi bertanya kepadamu sebelum menandatangani apa pun.',
+	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'Aplikasi ini menyimpan kotamu di komputer ini. Kamu tidak perlu dompet untuk itu, dan rantai tidak tahu apa-apa tentangnya. Kota yang kamu mulai di peramban tetap di sana.',
+	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**Dompetmu yang bermain.** Tanah dan hewan masuk ke dompet yang kamu pilih di aplikasi ini. Di peramban, semuanya masuk ke dompet di Keplr.',
 };
 
 export const chain: Book = {

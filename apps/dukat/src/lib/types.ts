@@ -278,6 +278,8 @@ export type Intent = {
 	entries?: number[];
 	/** What this validator's computer does for Pip. None ends the offer. */
 	jobs?: string[];
+	/** played: what the game in this window wrote (ui/Game.svelte). dukat-wallet reads it and says what it is. */
+	body?: string;
 };
 export type Draft = { free?: boolean; draft: number; does: string[]; warning: string; fee: string; chainId: string; from: string };
 export type Landed = { height: number; hash: string; fee: string; world?: string; accepted?: boolean; paid?: string; planet?: number; rides?: Ride[] };

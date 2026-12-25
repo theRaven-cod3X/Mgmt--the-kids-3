@@ -437,7 +437,12 @@ func (d *desk) prepare(ctx context.Context, c *chain, wallet string, in intent) 
 			return nil, err
 		}
 	}
-	msgs, err := c.messages(ctx, who, in)
+	var msgs []sdk.Msg
+	if in.Do == "played" {
+		msgs, err = c.played(in.Body)
+	} else {
+		msgs, err = c.messages(ctx, who, in)
+	}
 	if err != nil {
 		return nil, err
 	}
