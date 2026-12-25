@@ -61,7 +61,7 @@ progress::-moz-progress-bar{background:var(--go-edge)}
 #mini{width:132px;height:132px;cursor:pointer;filter:drop-shadow(0 1px 2px #24130a)}
 .walk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:8px 12px max(8px,env(safe-area-inset-bottom));background:var(--ground);border-top:2px solid var(--rule);max-height:42dvh;overflow-y:auto}
 .walk[hidden],.walking :is(.dock,.guide,#show-tip,#go-walk){display:none}
-.walking .told{top:clamp(150px,24%,240px)}
+.told.high,.walking .told{top:clamp(150px,24%,240px)}
 .walk h2{font-size:1.35rem}.walk p{line-height:1.35;margin-top:2px;overflow-wrap:anywhere}.walk .words{min-height:4.4rem}
 .walk .acts{display:flex;flex-wrap:wrap;justify-content:end;gap:8px}.walk .acts button{min-height:46px;padding-inline:14px}
 #walk-look{padding:4px 4px 8px}#walk-look canvas{width:60px;height:60px;border-radius:8px}
