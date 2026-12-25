@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"slices"
 
+	"cosmossdk.io/math"
 	"github.com/spf13/cast"
 
 	wasmkeeper "github.com/CosmWasm/wasmd/x/wasm/keeper"
@@ -151,4 +152,14 @@ func (p planner) SoftwareUpgrade(ctx context.Context, msg *upgradetypes.MsgSoftw
 
 func isChecksum(text string) bool {
 	return len(text) == 64 && !slices.ContainsFunc([]byte(text), func(b byte) bool { return (b < '0' || b > '9') && (b < 'a' || b > 'f') })
+}
+
+// silenceIsFree ends the penalty for staying away. The validator only rests until it comes back (../dukat/ground.go).
+func silenceIsFree(ctx context.Context, a *App) error {
+	params, err := a.Slashing.GetParams(ctx)
+	if err != nil {
+		return err
+	}
+	params.SlashFractionDowntime = math.LegacyZeroDec()
+	return a.Slashing.SetParams(ctx, params)
 }

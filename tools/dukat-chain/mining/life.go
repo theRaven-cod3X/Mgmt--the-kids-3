@@ -6,7 +6,6 @@ package mining
 import (
 	"crypto/sha256"
 	"encoding/binary"
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"math/bits"
@@ -85,11 +84,6 @@ func (b *board) bytes() []byte {
 		out = binary.LittleEndian.AppendUint64(out, word)
 	}
 	return out
-}
-
-func (b *board) hash() string {
-	sum := sha256.Sum256(b.bytes())
-	return hex.EncodeToString(sum[:])
 }
 
 // Puzzle is everything that decides whether a number is an answer.
@@ -229,13 +223,16 @@ func (r *run) developing() bool {
 }
 
 // Try is Replay for a solver: it gives up early on a board that has settled, and says yes only when Replay does.
-func (p Puzzle) Try(nonce uint64) bool {
-	r := newRun(p.start(nonce))
+func (p Puzzle) Try(nonce uint64) bool { return p.start(nonce).develops(p.Target) }
+
+// develops says whether a board is still developing after so many generations.
+func (b *board) develops(target uint64) bool {
+	r := newRun(b)
 	// A board that looks as it did 12 sides ago has settled: that covers still lifes, gliders and the common oscillators
 	// with periods 2, 3 and 4. It is looked at once a side.
 	var before [12][]uint64
 	every := uint64(r.now.n)
-	for t := uint64(1); t <= p.Target; t++ {
+	for t := uint64(1); t <= target; t++ {
 		r.step()
 		if t%every == 0 {
 			at := t / every % 12

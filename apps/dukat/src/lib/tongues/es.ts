@@ -461,7 +461,7 @@ export const words: Book = {
 	'Your pay': 'Tu paga',
 	'5% a year on what is staked with you, in test coins, a little with every block. You keep up to 10% of what others earn with you.': 'Un 5 % al año sobre lo que hay en staking contigo, en monedas de prueba, un poco con cada bloque. Te quedas hasta el 10 % de lo que otros ganan contigo.',
 	'Your computer sleeps': 'Tu ordenador duerme',
-	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes and 0.01% of its stake. “Return to work” brings it back.': 'Nada, si es poco tiempo. Tras más de 9500 bloques perdidos de los últimos 10 000, la cadena saca tu validador durante diez minutos y le quita el 0,01 % de su participación. «Volver al trabajo» lo trae de vuelta.',
+	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes. It costs no stake. “Return to work” brings it back.': 'Nada, si es poco tiempo. Tras más de 9500 bloques perdidos de los últimos 10 000, la cadena saca tu validador durante diez minutos. No le quita nada de su participación. «Volver al trabajo» lo trae de vuelta.',
 	'Less than {0} DUKT of your own': 'Menos de {0} DUKT propios',
 	'Your validator is out at once. The app warns you before.': 'Tu validador queda fuera al momento. La aplicación te avisa antes.',
 	'Two different blocks signed': 'Dos bloques distintos firmados',

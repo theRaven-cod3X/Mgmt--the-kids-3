@@ -1,6 +1,19 @@
 {
-  "latest": "54b57b1816ef",
+  "latest": "89f28b02ca69",
   "editions": [
+    {
+      "edition": "89f28b02ca69",
+      "date": "2026-12-25",
+      "file": "the-dao-book-89f28b02ca69.pdf",
+      "sha256": "c9329b759a08815764e2d8d71e627cdd3aa9d729b58f3fabd4923ded6ebf1aa3",
+      "pages": 29,
+      "sources": [
+        "docs/CHARTER.md",
+        "docs/TOKENOMICS.md",
+        "docs/CHAIN.md"
+      ],
+      "changes": "A new edition."
+    },
     {
       "edition": "54b57b1816ef",
       "date": "2026-12-25",

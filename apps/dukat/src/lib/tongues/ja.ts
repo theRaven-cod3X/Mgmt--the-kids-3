@@ -461,7 +461,7 @@ export const words: Book = {
 	'Your pay': '報酬',
 	'5% a year on what is staked with you, in test coins, a little with every block. You keep up to 10% of what others earn with you.': 'あなたにステークされた分に対して年 5%、テストコインで、ブロックごとに少しずつ。ほかの人があなたのところで得る分からは、最大 10% を受け取ります。',
 	'Your computer sleeps': 'コンピューターが眠った',
-	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes and 0.01% of its stake. “Return to work” brings it back.': '短い間なら何もありません。最近の 10,000 ブロックのうち 9,500 より多く逃すと、チェーンがバリデーターを 10 分間外し、ステークの 0.01% を引きます。「仕事に戻す」で戻れます。',
+	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes. It costs no stake. “Return to work” brings it back.': '短い間なら何もありません。最近の 10,000 ブロックのうち 9,500 より多く逃すと、チェーンがバリデーターを 10 分間外します。ステークは減りません。「仕事に戻す」で戻れます。',
 	'Less than {0} DUKT of your own': '自分の分が {0} DUKT 未満',
 	'Your validator is out at once. The app warns you before.': 'バリデーターはすぐに外れます。その前にアプリが知らせます。',
 	'Two different blocks signed': '二つの違うブロックに署名した',

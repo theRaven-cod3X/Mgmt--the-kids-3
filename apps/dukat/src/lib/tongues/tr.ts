@@ -461,7 +461,7 @@ export const words: Book = {
 	'Your pay': 'Kazancın',
 	'5% a year on what is staked with you, in test coins, a little with every block. You keep up to 10% of what others earn with you.': 'Sende stakingde olanın yılda %5 kadarı, deneme parasıyla, her blokta biraz. Başkalarının sende kazandığının en çok %10 kadarını tutarsın.',
 	'Your computer sleeps': 'Bilgisayarın uyuyor',
-	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes and 0.01% of its stake. “Return to work” brings it back.': 'Kısa süreliyse hiçbir şey. Son 10.000 bloktan 9.500’den fazlası kaçarsa zincir doğrulayıcını on dakika dışarı alır ve payının %0,01 kadarını keser. “İşe dön” onu geri getirir.',
+	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes. It costs no stake. “Return to work” brings it back.': 'Kısa süreliyse hiçbir şey. Son 10.000 bloktan 9.500’den fazlası kaçarsa zincir doğrulayıcını on dakika dışarı alır. Payından hiçbir şey kesilmez. “İşe dön” onu geri getirir.',
 	'Less than {0} DUKT of your own': 'Kendine ait {0} DUKT altında',
 	'Your validator is out at once. The app warns you before.': 'Doğrulayıcın hemen dışarı çıkar. Uygulama seni önceden uyarır.',
 	'Two different blocks signed': 'İki farklı blok imzalandı',

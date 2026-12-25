@@ -461,7 +461,7 @@ export const words: Book = {
 	'Your pay': '你的报酬',
 	'5% a year on what is staked with you, in test coins, a little with every block. You keep up to 10% of what others earn with you.': '在你这里质押的部分每年 5%，以测试币支付，每个区块给一点。别人在你这里赚到的，你最多留 10%。',
 	'Your computer sleeps': '你的电脑睡着了',
-	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes and 0.01% of its stake. “Return to work” brings it back.': '时间短的话，没有损失。最近 10,000 个区块里错过超过 9,500 个，链会让你的验证者出局十分钟，并扣掉它质押的 0.01%。“回去工作”能让它回来。',
+	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes. It costs no stake. “Return to work” brings it back.': '时间短的话，没有损失。最近 10,000 个区块里错过超过 9,500 个，链会让你的验证者出局十分钟，质押不会减少。“回去工作”能让它回来。',
 	'Less than {0} DUKT of your own': '你自己的不到 {0} DUKT',
 	'Your validator is out at once. The app warns you before.': '你的验证者马上出局。应用会提前提醒你。',
 	'Two different blocks signed': '给两个不同的区块签了名',

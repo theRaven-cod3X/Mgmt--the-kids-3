@@ -40,13 +40,13 @@ export const KEEPING = Object.freeze({
   maxValidators: 99,
   selfBond: 1_000n * ONE,
   slashDoubleSign: 500, // 5%, as on the Cosmos Hub
-  slashDowntime: 1, // 0.01%, as on the Cosmos Hub
+  slashDowntime: 0, // silence costs no stake
   maxCommission: 0.1,
   jailsBeforeRecall: 3,
   blockWork: 100_000_000,
 });
 /** @type {Partial<Record<keyof Keeping, [number, number]>>} */
-const KEEPING_BOUNDS = { maxValidators: [4, 300], slashDoubleSign: [100, 2000], slashDowntime: [1, 100], maxCommission: [0, 0.2], jailsBeforeRecall: [1, 12], blockWork: [10_000_000, 1_000_000_000] };
+const KEEPING_BOUNDS = { maxValidators: [4, 300], slashDoubleSign: [100, 2000], slashDowntime: [0, 100], maxCommission: [0, 0.2], jailsBeforeRecall: [1, 12], blockWork: [10_000_000, 1_000_000_000] };
 
 /** A change by an ordinary vote, within bounds. Four validators is the floor no vote can lower. @param {Readonly<Keeping>} rules @param {Record<string, unknown>} changes @returns {Readonly<Keeping>} */
 export function changeKeeping(rules, changes) {
@@ -114,7 +114,8 @@ export function mayDelegate(stakes, to, amount, rules = KEEPING, { from = '', lo
 
 /**
  * What a fault costs. Signing two different blocks at one height is lying: 5% of the stake is taken, and the
- * licence is gone for good. Staying away costs a little and a spell in jail; the licence stays.
+ * licence is gone for good. Staying away costs no stake: the validator rests until it
+ * comes back, and the licence stays.
  * @param {'double-sign' | 'downtime'} fault @param {bigint} stake @param {Readonly<Keeping>} [rules]
  */
 export function slashFor(fault, stake, rules = KEEPING) {

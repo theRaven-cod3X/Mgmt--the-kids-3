@@ -461,7 +461,7 @@ export const words: Book = {
 	'Your pay': 'আপনার আয়',
 	'5% a year on what is staked with you, in test coins, a little with every block. You keep up to 10% of what others earn with you.': 'আপনার কাছে যা স্টেক করা তার উপর বছরে 5%, পরীক্ষার কয়েনে, প্রতি ব্লকে একটু একটু। অন্যরা আপনার কাছে যা আয় করে তার 10% পর্যন্ত আপনি রাখেন।',
 	'Your computer sleeps': 'আপনার কম্পিউটার ঘুমায়',
-	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes and 0.01% of its stake. “Return to work” brings it back.': 'কিছু না, যদি অল্প সময়ের জন্য হয়। শেষ 10,000 ব্লকের 9,500টির বেশি বাদ গেলে চেইন আপনার ভ্যালিডেটরকে দশ মিনিটের জন্য বের করে দেয় আর তার স্টেকের 0.01% নেয়। “কাজে ফেরান” তাকে ফিরিয়ে আনে।',
+	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes. It costs no stake. “Return to work” brings it back.': 'কিছু না, যদি অল্প সময়ের জন্য হয়। শেষ 10,000 ব্লকের 9,500টির বেশি বাদ গেলে চেইন আপনার ভ্যালিডেটরকে দশ মিনিটের জন্য বের করে দেয়। স্টেকের কিছুই কাটে না। “কাজে ফেরান” তাকে ফিরিয়ে আনে।',
 	'Less than {0} DUKT of your own': 'আপনার নিজের {0} DUKT-এর কম',
 	'Your validator is out at once. The app warns you before.': 'আপনার ভ্যালিডেটর সঙ্গে সঙ্গে বেরিয়ে যায়। অ্যাপ আগেই আপনাকে সাবধান করে।',
 	'Two different blocks signed': 'দুটি আলাদা ব্লকে সই',

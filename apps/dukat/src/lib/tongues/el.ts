@@ -461,7 +461,7 @@ export const words: Book = {
 	'Your pay': 'Η αμοιβή σου',
 	'5% a year on what is staked with you, in test coins, a little with every block. You keep up to 10% of what others earn with you.': '5% τον χρόνο σε όσα είναι σε staking σε σένα, σε δοκιμαστικά νομίσματα, λίγο με κάθε μπλοκ. Κρατάς έως 10% από όσα κερδίζουν άλλοι μαζί σου.',
 	'Your computer sleeps': 'Ο υπολογιστής σου κοιμάται',
-	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes and 0.01% of its stake. “Return to work” brings it back.': 'Τίποτα, αν είναι για λίγο. Μετά από πάνω από 9.500 χαμένα στα τελευταία 10.000 μπλοκ, η αλυσίδα βγάζει τον επικυρωτή σου για δέκα λεπτά, με 0,01% του μεριδίου του. Η «Επιστροφή στη δουλειά» τον φέρνει πίσω.',
+	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes. It costs no stake. “Return to work” brings it back.': 'Τίποτα, αν είναι για λίγο. Μετά από πάνω από 9.500 χαμένα στα τελευταία 10.000 μπλοκ, η αλυσίδα βγάζει τον επικυρωτή σου για δέκα λεπτά. Το μερίδιό του δεν χάνει τίποτα. Η «Επιστροφή στη δουλειά» τον φέρνει πίσω.',
 	'Less than {0} DUKT of your own': 'Λιγότερα από {0} δικά σου DUKT',
 	'Your validator is out at once. The app warns you before.': 'Ο επικυρωτής σου βγαίνει αμέσως. Η εφαρμογή σε προειδοποιεί πριν.',
 	'Two different blocks signed': 'Υπογράφηκαν δύο διαφορετικά μπλοκ',

@@ -461,7 +461,7 @@ export const words: Book = {
 	'Your pay': 'Tvoje odměna',
 	'5% a year on what is staked with you, in test coins, a little with every block. You keep up to 10% of what others earn with you.': '5 % ročně z toho, co je u tebe vložené, v testovacích mincích a po troškách s každým blokem. Z toho, co u tebe vydělají jiní, si necháš nejvýš 10 %.',
 	'Your computer sleeps': 'Tvůj počítač spí',
-	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes and 0.01% of its stake. “Return to work” brings it back.': 'Pokud nakrátko, nestane se nic. Když vynechá víc než 9 500 z posledních 10 000 bloků, řetězec tvůj validátor na deset minut vyřadí a vezme mu 0,01 % vkladu. Zpátky ho dostane „Vrátit do práce“.',
+	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes. It costs no stake. “Return to work” brings it back.': 'Pokud nakrátko, nestane se nic. Když vynechá víc než 9 500 z posledních 10 000 bloků, řetězec tvůj validátor na deset minut vyřadí. O vklad nepřijde. Zpátky ho dostane „Vrátit do práce“.',
 	'Less than {0} DUKT of your own': 'Méně než {0} vlastních DUKT',
 	'Your validator is out at once. The app warns you before.': 'Tvůj validátor je hned vyřazený. Aplikace tě předem varuje.',
 	'Two different blocks signed': 'Dva různé podepsané bloky',

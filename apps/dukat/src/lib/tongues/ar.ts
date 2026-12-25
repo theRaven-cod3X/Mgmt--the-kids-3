@@ -461,7 +461,7 @@ export const words: Book = {
 	'Your pay': 'أجرك',
 	'5% a year on what is staked with you, in test coins, a little with every block. You keep up to 10% of what others earn with you.': '5% في السنة على ما هو مودع لديك، بعملات تجريبية، قليل مع كل كتلة. وتحتفظ بما لا يزيد على 10% مما يكسبه الآخرون لديك.',
 	'Your computer sleeps': 'حاسوبك ينام',
-	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes and 0.01% of its stake. “Return to work” brings it back.': 'لا شيء إن كان لوقت قصير. بعد أكثر من 9,500 كتلة فائتة من آخر 10,000 تخرج السلسلة مدقّقك عشر دقائق مع 0.01% من وديعته. «العودة إلى العمل» تعيده.',
+	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes. It costs no stake. “Return to work” brings it back.': 'لا شيء إن كان لوقت قصير. بعد أكثر من 9,500 كتلة فائتة من آخر 10,000 تخرج السلسلة مدقّقك عشر دقائق، ولا تنقص وديعته شيئًا. «العودة إلى العمل» تعيده.',
 	'Less than {0} DUKT of your own': 'أقل من {0} DUKT من عندك',
 	'Your validator is out at once. The app warns you before.': 'يخرج مدقّقك فورًا. يحذّرك التطبيق قبل ذلك.',
 	'Two different blocks signed': 'توقيع كتلتين مختلفتين',

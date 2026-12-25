@@ -60,10 +60,13 @@ type Keeper struct {
 	games     Recorder
 	authority string
 	carrier   Carrier
+
+	validators Validators
+	ground     *ground
 }
 
-func NewKeeper(kv store.KVStoreService, bank bankkeeper.Keeper, games Recorder, authority string) Keeper {
-	return Keeper{kv, bank, games, authority, nobody{}}
+func NewKeeper(kv store.KVStoreService, bank bankkeeper.Keeper, games Recorder, validators Validators, authority string) Keeper {
+	return Keeper{kv, bank, games, authority, nobody{}, validators, &ground{times: planetTimes}}
 }
 
 // ---------- Rules ----------

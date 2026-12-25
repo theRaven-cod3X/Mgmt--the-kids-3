@@ -248,7 +248,7 @@ func (a *App) WorkshopGenesis(chainID string, at time.Time, validators []Identit
 	stakingParams.MaxValidators = dukat.MaxValidators
 	stakingParams.KeyRotationFee.Denom = dukat.Denom
 	slashingParams := slashingtypes.NewParams(10_000, math.LegacyNewDecWithPrec(5, 2), 10*time.Minute,
-		math.LegacyNewDecWithPrec(5, 2), math.LegacyNewDecWithPrec(1, 4))
+		math.LegacyNewDecWithPrec(5, 2), math.LegacyZeroDec())
 	distrState := distrtypes.DefaultGenesisState()
 	distrState.Params.CommunityTax = math.LegacyZeroDec()
 	metadata := []banktypes.Metadata{{

@@ -461,7 +461,7 @@ export const words: Book = {
 	'Your pay': 'A béred',
 	'5% a year on what is staked with you, in test coins, a little with every block. You keep up to 10% of what others earn with you.': 'Évi 5% a nálad lekötött összeg után, tesztérmében, minden blokkal egy kicsi. Abból, amit mások nálad keresnek, legfeljebb 10%-ot tartasz meg.',
 	'Your computer sleeps': 'A számítógéped alszik',
-	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes and 0.01% of its stake. “Return to work” brings it back.': 'Semmi, ha rövid ideig tart. Ha az utolsó 10 000 blokkból több mint 9500 kimarad, a lánc tíz percre kiveszi a validátorodat, a lekötése 0,01%-ával együtt. A „Vissza a munkához” visszahozza.',
+	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes. It costs no stake. “Return to work” brings it back.': 'Semmi, ha rövid ideig tart. Ha az utolsó 10 000 blokkból több mint 9500 kimarad, a lánc tíz percre kiveszi a validátorodat. A lekötéséből semmi sem vész el. A „Vissza a munkához” visszahozza.',
 	'Less than {0} DUKT of your own': 'Kevesebb mint {0} saját DUKT',
 	'Your validator is out at once. The app warns you before.': 'A validátorod azonnal kiesik. Az alkalmazás előtte figyelmeztet.',
 	'Two different blocks signed': 'Két különböző blokk aláírva',

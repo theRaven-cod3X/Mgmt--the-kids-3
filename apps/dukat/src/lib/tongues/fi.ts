@@ -461,7 +461,7 @@ export const words: Book = {
 	'Your pay': 'Palkkasi',
 	'5% a year on what is staked with you, in test coins, a little with every block. You keep up to 10% of what others earn with you.': '5 % vuodessa sinulla stakingissa olevasta määrästä, testikolikoina, vähän jokaisessa lohkossa. Pidät enintään 10 % siitä, mitä muut ansaitsevat sinulla.',
 	'Your computer sleeps': 'Tietokoneesi nukkuu',
-	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes and 0.01% of its stake. “Return to work” brings it back.': 'Ei mitään, jos aika on lyhyt. Kun viimeisistä 10 000 lohkosta yli 9 500 jää väliin, ketju poistaa validaattorisi kymmeneksi minuutiksi ja ottaa 0,01 % sen osuudesta. ”Palaa töihin” tuo sen takaisin.',
+	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes. It costs no stake. “Return to work” brings it back.': 'Ei mitään, jos aika on lyhyt. Kun viimeisistä 10 000 lohkosta yli 9 500 jää väliin, ketju poistaa validaattorisi kymmeneksi minuutiksi. Sen osuudesta ei lähde mitään. ”Palaa töihin” tuo sen takaisin.',
 	'Less than {0} DUKT of your own': 'Alle {0} omaa DUKT',
 	'Your validator is out at once. The app warns you before.': 'Validaattorisi on heti poissa. Sovellus varoittaa sinua ennen sitä.',
 	'Two different blocks signed': 'Kaksi eri lohkoa allekirjoitettu',

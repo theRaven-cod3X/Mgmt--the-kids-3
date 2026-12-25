@@ -48,7 +48,18 @@ func (am AppModule) RegisterServices(cfg module.Configurator) {
 	RegisterQueryServer(cfg.QueryServer(), server{am.keeper})
 }
 
-func (am AppModule) BeginBlock(ctx context.Context) error { return am.keeper.BeginBlock(ctx) }
+func (am AppModule) BeginBlock(ctx context.Context) error {
+	if err := am.keeper.BeginBlock(ctx); err != nil {
+		return err
+	}
+	if err := am.keeper.growPlanet(ctx); err != nil {
+		return err
+	}
+	if _, err := am.keeper.seek(ctx); err != nil { // this computer's own search is no part of the block
+		sdk.UnwrapSDKContext(ctx).Logger().Error("no search for new ground", "why", err)
+	}
+	return nil
+}
 
 func (AppModule) DefaultGenesis(cdc codec.JSONCodec) json.RawMessage {
 	return cdc.MustMarshalJSON(&GenesisState{Rules: DefaultRules()})
@@ -91,6 +102,10 @@ func (AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 			{RpcMethod: "World", Use: "world [id]", Short: "Show one world's NFT, its history and its board", PositionalArgs: arg("id")},
 			{RpcMethod: "Worlds", Use: "worlds", Short: "List the worlds, and what their owners ask for"},
 			{RpcMethod: "Stake", Use: "stake [id] [player]", Short: "Show what a player has behind a world", PositionalArgs: arg("id", "player")},
+			{RpcMethod: "Planet", Use: "planet", Short: "Show the planet that all validators grow, and how long it takes until it is ready"},
+			{RpcMethod: "PlanetPicture", Use: "planet-picture", Short: "Show the planet in 512 by 512 points"},
+			{RpcMethod: "PlanetPiece", Use: "planet-piece [x] [y]", Short: "Show one land of the planet", PositionalArgs: arg("x", "y")},
+			{RpcMethod: "Planted", Use: "planted", Short: "List whose worlds lie where on the planet"},
 			{RpcMethod: "Rules", Use: "rules", Short: "Show what growing a world takes"},
 		},
 	}}

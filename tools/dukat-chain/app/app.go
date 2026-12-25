@@ -40,6 +40,7 @@ import (
 	"github.com/cosmos/cosmos-sdk/std"
 	storetypes "github.com/cosmos/cosmos-sdk/store/v2/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"
+	"github.com/cosmos/cosmos-sdk/types/mempool"
 	"github.com/cosmos/cosmos-sdk/types/module"
 	"github.com/cosmos/cosmos-sdk/version"
 	"github.com/cosmos/cosmos-sdk/x/auth"
@@ -198,10 +199,12 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 	a.Bank = bankkeeper.NewBaseKeeper(cdc, service(keys[banktypes.StoreKey]), a.Accounts, moduleAddresses(), authority, logger)
 	a.Staking = stakingkeeper.NewKeeper(cdc, service(keys[stakingtypes.StoreKey]), a.Accounts, a.Bank, authority, operatorCodec, signerCodec)
 	a.Distr = distrkeeper.NewKeeper(cdc, service(keys[distrtypes.StoreKey]), a.Accounts, a.Bank, a.Staking, authtypes.FeeCollectorName, authority)
-	a.Slashing = slashingkeeper.NewKeeper(cdc, amino, service(keys[slashingtypes.StoreKey]), a.Staking, authority)
+	absences := &dukat.Absences{Keeper: a.Staking}
+	a.Slashing = slashingkeeper.NewKeeper(cdc, amino, service(keys[slashingtypes.StoreKey]), absences, authority)
 	a.Dukat = dukat.NewKeeper(service(keys[dukat.StoreKey]), service(keys[dukat.WorldsKey]),
 		runtime.NewTransientStoreService(transient[dukat.TransientKey]), a.Staking, a.Slashing, a.Distr, a.Bank, a.Accounts, &a.assembly)
-	a.Mining = mining.NewKeeper(service(keys[mining.StoreKey]), a.Bank, a.Dukat, authority)
+	absences.Watch(a.Dukat)
+	a.Mining = mining.NewKeeper(service(keys[mining.StoreKey]), a.Bank, a.Dukat, a.Dukat, authority)
 	a.Envelope = envelope.NewKeeper(service(keys[envelope.StoreKey]), a.Bank, a.Mining, neverPayments(), authority)
 	a.Mining = a.Mining.WithCarrier(a.Envelope)
 	a.Bank.AppendSendRestriction(a.Envelope.OnSend)
@@ -262,9 +265,8 @@ func New(logger log.Logger, db dbm.DB, loadLatest bool, options servertypes.AppO
 	b.MountKVStores(keys)
 	b.MountTransientStores(transient)
 	b.SetInitChainer(a.InitChainer)
-	b.SetPreBlocker(func(ctx sdk.Context, _ *abci.RequestFinalizeBlock) (*sdk.ResponsePreBlock, error) {
-		return a.modules.PreBlock(ctx)
-	})
+	b.SetPreBlocker(a.preBlock)
+	b.SetPrepareProposal(a.propose(baseapp.NewDefaultProposalHandler(mempool.NoOpMempool{}, b).PrepareProposalHandler()))
 	b.SetBeginBlocker(a.BeginBlocker)
 	b.SetEndBlocker(a.EndBlocker)
 	handler, err := ante.NewAnteHandler(ante.HandlerOptions{
@@ -348,6 +350,42 @@ func moduleAddresses() map[string]bool {
 		blocked[authtypes.NewModuleAddress(name).String()] = true
 	}
 	return blocked
+}
+
+// preBlock comes before everything else in a block. A drawing for the planet's new ground stands where the first
+// transaction would.
+func (a *App) preBlock(ctx sdk.Context, req *abci.RequestFinalizeBlock) (*sdk.ResponsePreBlock, error) {
+	res, err := a.modules.PreBlock(ctx)
+	if err != nil || len(req.Txs) == 0 {
+		return res, err
+	}
+	// Nothing that stands there may stop the chain. What went wrong has changed nothing, on every computer alike.
+	try, write := ctx.CacheContext()
+	if err := a.Mining.TakeGround(try, req.Txs[0], req.ProposerAddress); err != nil {
+		a.Logger().Error("the drawing for new ground was not judged", "why", err)
+	} else {
+		write()
+	}
+	return res, nil
+}
+
+// propose puts this node's drawing into the block it proposes, if it has found one that is still asked for.
+func (a *App) propose(next sdk.PrepareProposalHandler) sdk.PrepareProposalHandler {
+	return func(ctx sdk.Context, req *abci.RequestPrepareProposal) (*abci.ResponsePrepareProposal, error) {
+		found, err := a.Mining.Answer(ctx, req.ProposerAddress)
+		if err != nil {
+			a.Logger().Error("no drawing in this block", "why", err)
+		}
+		if err != nil || found == nil || req.MaxTxBytes <= 2*mining.AnswerSize {
+			return next(ctx, req)
+		}
+		req.MaxTxBytes -= 2 * mining.AnswerSize // with what the block writes around it
+		res, err := next(ctx, req)
+		if err == nil {
+			res.Txs = append([][]byte{found}, res.Txs...)
+		}
+		return res, err
+	}
 }
 
 func (a *App) BeginBlocker(ctx sdk.Context) (sdk.BeginBlock, error) { return a.modules.BeginBlock(ctx) }

@@ -1,5 +1,7 @@
 package mining
 
+import "sync"
+
 // run plays a board on and leaves out what stands still. Most of an old world is still lifes and blinkers, which look
 // as they did two generations ago. The board that is written next holds exactly that generation, so a tile whose
 // surroundings have not changed since then is already right.
@@ -23,6 +25,18 @@ func everyTile(b *board) []bool {
 func newRun(b *board) *run { return &run{b, newBoard(b.n), everyTile(b), everyTile(b)} }
 
 func (r *run) step() {
+	if r.now.n >= 2048 {
+		var all sync.WaitGroup
+		for part := range split(r.now.n) {
+			all.Go(func() {
+				r.now.tilesOf(part, r.moved, r.moves, func(x, left, right, top int) bool { return r.now.stepTile(r.next, x, left, right, top) })
+			})
+		}
+		all.Wait()
+		r.now, r.next = r.next, r.now
+		r.moved, r.moves = r.moves, r.moved
+		return
+	}
 	r.now.tiles(r.moved, r.moves, func(x, left, right, top int) bool { return r.now.stepTile(r.next, x, left, right, top) })
 	r.now, r.next = r.next, r.now
 	r.moved, r.moves = r.moves, r.moved
@@ -30,8 +44,12 @@ func (r *run) step() {
 
 // tiles steps every tile that has moved or lies beside one that has.
 func (b *board) tiles(moved, moves []bool, step func(x, left, right, top int) bool) {
+	b.tilesOf(rows{0, b.n}, moved, moves, step)
+}
+
+func (b *board) tilesOf(part rows, moved, moves []bool, step func(x, left, right, top int) bool) {
 	w, down := b.w, b.n/tileRows
-	for y := range down {
+	for y := part.from / tileRows; y < part.to/tileRows; y++ {
 		up, at, below := moved[(y+down-1)%down*w:][:w], moved[y*w:][:w], moved[(y+1)%down*w:][:w]
 		for x := range w {
 			l, r := x-1, x+1

@@ -8,7 +8,7 @@ Yes, the project can run its own validators for the dukát. And the three ideas 
 
 | Proof | The question it answers | How |
 |---|---|---|
-| **Stake** | Who loses something if they cheat? | Validators bond dukáty; the chain slashes a validator who lies or stays away. Standard Cosmos staking, unchanged. |
+| **Stake** | Who loses something if they cheat? | Validators bond dukáty; the chain slashes a validator who lies. Standard Cosmos staking. |
 | **NFT** | Who may be a validator at all? | A licence: a non-transferable NFT the Assembly grants by vote and can take back. |
 | **Game** | What does the chain check, and who is a real member? | Every validator replays every shared game by the rules of Life. Operators and voters are members who really play. |
 
@@ -48,7 +48,7 @@ The chain is its own blockchain built **on** the Cosmos SDK, used as an ordinary
 3. **The validator bonds** 1,000 dukáty of its own. What the Assembly delegates from the treasury to secure the chain goes to all validators in equal parts, so they start with equal weight.
 4. **It keeps the chain.** For every block it replays the shared games in it and refuses a block with a false result.
 5. **Members may delegate** their own dukáty. No validator may reach a third of all stake, nor more than twice an equal share.
-6. **Faults.** Two different blocks signed at one height: 5% of the stake is taken and the licence is gone for good. Staying away: 0.01% and jail. Three jails in a year: the Assembly votes on a recall.
+6. **Faults.** Two different blocks signed at one height: 5% of the stake is taken and the licence is gone for good. Staying away: no stake is taken, and the validator rests until it comes back. Three long absences in a year: the Assembly votes on a recall. False ground for the planet: a warning, then 5% of the stake each time, with 30 days to come back to 1,000 dukáty. The licence stays.
 7. **Every three years** the Assembly confirms each licence again, with the Senate's election.
 
 ## The numbers a validator set needs

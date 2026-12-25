@@ -68,6 +68,7 @@ var (
 	freePrefix    = []byte{0x0d}
 	workerPrefix  = []byte{0x0e}
 	jobsDayKey    = []byte{0x0f}
+	shortPrefix   = []byte{0x20}
 )
 
 // In the transient store, where every other key is a validator's address of 20 bytes or more.

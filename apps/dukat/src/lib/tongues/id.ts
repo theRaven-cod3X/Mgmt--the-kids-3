@@ -461,7 +461,7 @@ export const words: Book = {
 	'Your pay': 'Bayaranmu',
 	'5% a year on what is staked with you, in test coins, a little with every block. You keep up to 10% of what others earn with you.': '5% setahun dari yang dijaminkan padamu, dalam koin uji coba, sedikit di setiap blok. Kamu menyimpan paling banyak 10% dari yang diperoleh orang lain padamu.',
 	'Your computer sleeps': 'Komputermu tidur',
-	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes and 0.01% of its stake. “Return to work” brings it back.': 'Tidak apa-apa, kalau hanya sebentar. Setelah lebih dari 9.500 blok terlewat dari 10.000 terakhir, rantai mengeluarkan validatormu selama sepuluh menit, dan 0,01% jaminannya. “Kembali bekerja” membawanya kembali.',
+	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes. It costs no stake. “Return to work” brings it back.': 'Tidak apa-apa, kalau hanya sebentar. Setelah lebih dari 9.500 blok terlewat dari 10.000 terakhir, rantai mengeluarkan validatormu selama sepuluh menit. Jaminannya tidak berkurang. “Kembali bekerja” membawanya kembali.',
 	'Less than {0} DUKT of your own': 'Kurang dari {0} DUKT milikmu sendiri',
 	'Your validator is out at once. The app warns you before.': 'Validatormu langsung keluar. Aplikasi memperingatkanmu sebelumnya.',
 	'Two different blocks signed': 'Dua blok berbeda ditandatangani',

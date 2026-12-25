@@ -223,7 +223,7 @@ With four, the chain goes on when one stops. With two gone it waits, and continu
 
 ### When a validator was away
 
-A validator that misses more than 9,500 of the last 10,000 blocks is put in jail: it loses 0.01% of its stake and signs nothing for at least ten minutes. It does not come back by itself. `dukat-wallet validators` shows who is in jail and from when they may return.
+A validator that misses more than 9,500 of the last 10,000 blocks is put in jail: it loses no stake and signs nothing for at least ten minutes. It does not come back by itself. `dukat-wallet validators` shows who is in jail and from when they may return.
 
 1. Repair the machine, start the node, and wait until it has every block.
 2. The operator puts it back to work with the wallet whose address is on the card:

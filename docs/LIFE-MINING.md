@@ -2,7 +2,7 @@
 
 **For adults with a wallet, on a practice chain with test coins.** The game itself needs none of this: anyone can play it without a wallet. The children's and teenagers' pages never send a transaction.
 
-A game against Pip can become an NFT. Its owner can then ask for a bigger board, and other people's computers look for one that lives long enough. The rules are in [`tools/dukat-chain/mining`](../tools/dukat-chain/mining). Worlds also [carry the chain's payments](PAYMENTS-IN-WORLDS.md) and earn from it.
+A game against Pip can become an NFT. Its owner can then ask for a bigger board, and other people's computers look for one that lives long enough. All validators also grow [one shared planet](PLANET.md) from everybody's worlds. The rules are in [`tools/dukat-chain/mining`](../tools/dukat-chain/mining). Worlds also [carry the chain's payments](PAYMENTS-IN-WORLDS.md) and earn from it.
 
 ## 1. Play Pip
 

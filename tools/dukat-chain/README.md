@@ -5,7 +5,7 @@ This is the program a validator runs. It uses the Cosmos SDK 0.55.2 and CometBFT
 | Folder | What is in it |
 | --- | --- |
 | `dukat/` | Our rules: licences, the stake cap, the validators' pay, training work, the replay of worlds |
-| `mining/` | Games against Pip as transactions, worlds as NFTs, and the work of growing them ([the guide](../../docs/LIFE-MINING.md)) |
+| `mining/` | Games against Pip as transactions, worlds as NFTs, and the work of growing them ([the guide](../../docs/LIFE-MINING.md)), and the planet that all validators grow ([its rules](../../docs/PLANET.md)) |
 | `envelope/` | Payments that travel in worlds: which world carries one, what it earns, and what waits ([the guide](../../docs/PAYMENTS-IN-WORLDS.md)) |
 | `realm/` | The big world: land and habitats out of the Game of Life, the replay of trips, lands and animals as NFTs ([the guide](../../docs/REALM.md)) |
 | `app/` | How the modules fit together, the workshop's genesis and the Assembly's compiled contracts |
@@ -27,7 +27,9 @@ This is the program a validator runs. It uses the Cosmos SDK 0.55.2 and CometBFT
 | No validator with a third of all stake, or twice an equal share | Checked on every new delegation once there are four validators. Leaving is never refused |
 | The Founder's locked pools never stake | A list in the genesis. The workshop has no such pools |
 | Signing two blocks: 5% and the licence | The SDK's evidence and slashing modules, then our revocation |
-| Staying away: 0.01% and jail | The SDK's slashing module, with the Cosmos Hub's window of 10,000 blocks |
+| Staying away: jail, and no stake | The SDK's slashing module, with the Cosmos Hub's window of 10,000 blocks. `dukat/ground.go` counts it and takes nothing |
+| All validators grow one planet | One generation in each block, a race for new ground, a warning for the first false drawing and 5% for each one after it ([rules](../../docs/PLANET.md)) |
+| Below 1,000 dukáty through that penalty: 30 days to top up | Then the validator rests until it has them. This waits while fewer than four others would stay |
 | 5% a year from the reserve, the rest stays owed | Paid every block into the standard distribution module |
 | Every transaction pays a base fee, and the chain burns it | `dukat/fee.go`. The price rises after a block more than half full and falls after an emptier one, by at most 12.5%. It starts at 0.001 dukát for a million gas and never falls below that. What a transaction offers on top is a tip and goes out with the validators' pay |
 | Every payment travels in a world and pays a small fee for it | `envelope/`. It comes out of what the transaction offers above the base fee. Validators, Pip's purse and the world's owner share it, and the rest is burned |
@@ -256,7 +258,6 @@ Coins, stake, open votes, open cases, approved code and open training tasks stay
 ## Known limits
 
 - A workshop's first licences come from the genesis, not from a vote.
-- An operator who bonded exactly 1,000 dukáty and was jailed for staying away first has to add the 0.01% it lost. Bonding a little more avoids this.
 - In a network of exactly four, a recalled validator stays until a fifth licensed one works.
 - Jurors' pay is the same for every kind of case, and a member with several wallets on one jury is paid for each. Members who bring many cases empty the purse sooner, but never the treasury: the purse holds only what a vote put there.
 - A vote that fills the purse too generously cannot take the coins back. They stay there for later juries.

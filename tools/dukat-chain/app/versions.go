@@ -7,4 +7,6 @@ var versions = []step{
 	{name: "shared-jobs"},
 	{name: "endless-planets"}, // a ship that sails past the edge finds a new part of the planet (../realm/part.go)
 	{name: "red-banners"},     // rivalry only between those who raise a banner, a second way to pay, honour for founders
+	// All validators grow one planet, a generation in each block (../mining/planet.go), and silence costs no stake any more.
+	{name: "shared-planet", change: silenceIsFree},
 }

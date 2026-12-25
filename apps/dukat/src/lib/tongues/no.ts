@@ -461,7 +461,7 @@ export const words: Book = {
 	'Your pay': 'Lønnen din',
 	'5% a year on what is staked with you, in test coins, a little with every block. You keep up to 10% of what others earn with you.': '5 % i året på det som er staket hos deg, i testmynter, litt med hver blokk. Du beholder opptil 10 % av det andre tjener hos deg.',
 	'Your computer sleeps': 'Datamaskinen din sover',
-	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes and 0.01% of its stake. “Return to work” brings it back.': 'Ingenting, hvis det er en kort stund. Etter mer enn 9 500 tapte blokker av de siste 10 000 tar kjeden validatoren din ut i ti minutter og 0,01 % av innsatsen. «Tilbake til arbeidet» henter den tilbake.',
+	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes. It costs no stake. “Return to work” brings it back.': 'Ingenting, hvis det er en kort stund. Etter mer enn 9 500 tapte blokker av de siste 10 000 tar kjeden validatoren din ut i ti minutter. Det koster ingenting av innsatsen. «Tilbake til arbeidet» henter den tilbake.',
 	'Less than {0} DUKT of your own': 'Mindre enn {0} DUKT av dine egne',
 	'Your validator is out at once. The app warns you before.': 'Validatoren din er ute med en gang. Appen varsler deg før.',
 	'Two different blocks signed': 'To ulike blokker signert',

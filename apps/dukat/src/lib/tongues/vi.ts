@@ -461,7 +461,7 @@ export const words: Book = {
 	'Your pay': 'Tiền công của bạn',
 	'5% a year on what is staked with you, in test coins, a little with every block. You keep up to 10% of what others earn with you.': '5% mỗi năm trên số ký gửi ở chỗ bạn, bằng xu thử nghiệm, mỗi khối một ít. Bạn giữ tối đa 10% số người khác kiếm được ở chỗ bạn.',
 	'Your computer sleeps': 'Máy tính của bạn ngủ',
-	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes and 0.01% of its stake. “Return to work” brings it back.': 'Không sao, nếu chỉ trong thời gian ngắn. Sau khi bỏ lỡ hơn 9.500 trong 10.000 khối gần nhất, chuỗi đưa trình xác thực của bạn ra ngoài mười phút và lấy 0,01% khoản ký gửi. “Trở lại làm việc” đưa nó về.',
+	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes. It costs no stake. “Return to work” brings it back.': 'Không sao, nếu chỉ trong thời gian ngắn. Sau khi bỏ lỡ hơn 9.500 trong 10.000 khối gần nhất, chuỗi đưa trình xác thực của bạn ra ngoài mười phút. Khoản ký gửi không bị trừ. “Trở lại làm việc” đưa nó về.',
 	'Less than {0} DUKT of your own': 'Dưới {0} DUKT của chính bạn',
 	'Your validator is out at once. The app warns you before.': 'Trình xác thực của bạn ra ngoài ngay lập tức. Ứng dụng cảnh báo bạn trước.',
 	'Two different blocks signed': 'Ký hai khối khác nhau',

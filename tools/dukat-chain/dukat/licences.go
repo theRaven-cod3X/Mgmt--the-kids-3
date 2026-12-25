@@ -6,8 +6,6 @@ import (
 	"slices"
 	"time"
 
-	"cosmossdk.io/math"
-
 	storetypes "github.com/cosmos/cosmos-sdk/store/v2/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	sdkerrors "github.com/cosmos/cosmos-sdk/types/errors"
@@ -224,7 +222,7 @@ func (k Keeper) keepLicences(ctx context.Context) error {
 			return err
 		}
 	}
-	return nil
+	return k.restShort(ctx, atWork)
 }
 
 // hold jails a validator until its operator has a licence again. Its stake is not touched: whoever delegated
@@ -281,12 +279,8 @@ func (l Licence) recentJails(ctx context.Context) []int64 {
 	return slices.DeleteFunc(slices.Clone(l.Jails), func(at int64) bool { return at <= yearAgo })
 }
 
-// noteJail counts a jail for staying away. x/slashing slashes once for each, by its own small fraction.
-func (k Keeper) noteJail(ctx context.Context, operator sdk.ValAddress, fraction math.LegacyDec) error {
-	lie, err := k.slashing.SlashFractionDoubleSign(ctx)
-	if err != nil || fraction.GTE(lie) {
-		return err
-	}
+// noteAbsence counts a jail for staying away.
+func (k Keeper) noteAbsence(ctx context.Context, operator sdk.ValAddress) error {
 	l, found, err := k.licence(ctx, operator)
 	if err != nil || !found {
 		return err

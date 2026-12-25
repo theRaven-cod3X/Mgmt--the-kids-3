@@ -68,6 +68,7 @@ The Founder's choice of 20 December 2026 (docs/REWARDS-PROPOSAL.md, option A):
 - **Fees like Ethereum's (EIP-1559).** On our own chain (`tools/dukat-chain`, on the Cosmos SDK), every transaction pays a base fee in DUKT that rises and falls with demand, at most 12.5% a block; the base fee is **burned** and a tip goes to the validator. A busy chain can burn more than inflation makes.
 - **Training work** for Pip's model is paid per task from the contributor pool, only when at least two independent trainers reach the same result and the auditor accepts it. Never for playing.
 - **Other jobs for Pip's model** (answering, characters, worlds) share a hundredth of the contributor pool a day in equal parts. A daily proof must come before any public chain ([Charter, Part X](CHARTER.md#part-x-the-validators-and-the-three-proofs)).
+- **New ground for the planet** earns its finder a hundredth of what is free in the contributor pool.
 - On Neutron's testnet, `contracts/dukat-rewards` holds the reserve, the bonds, the 5% and the tasks.
 
 ## What does not change

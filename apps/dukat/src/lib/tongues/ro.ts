@@ -461,7 +461,7 @@ export const words: Book = {
 	'Your pay': 'Plata ta',
 	'5% a year on what is staked with you, in test coins, a little with every block. You keep up to 10% of what others earn with you.': '5% pe an din ce e în staking la tine, în monede de test, câte puțin la fiecare bloc. Păstrezi până la 10% din ce câștigă alții la tine.',
 	'Your computer sleeps': 'Computerul tău doarme',
-	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes and 0.01% of its stake. “Return to work” brings it back.': 'Nimic, dacă e pentru scurt timp. După peste 9.500 de blocuri ratate din ultimele 10.000, lanțul îți scoate validatorul zece minute și îi ia 0,01% din participare. „Înapoi la lucru” îl aduce înapoi.',
+	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes. It costs no stake. “Return to work” brings it back.': 'Nimic, dacă e pentru scurt timp. După peste 9.500 de blocuri ratate din ultimele 10.000, lanțul îți scoate validatorul zece minute. Participarea lui rămâne întreagă. „Înapoi la lucru” îl aduce înapoi.',
 	'Less than {0} DUKT of your own': 'Mai puțin de {0} DUKT ai tăi',
 	'Your validator is out at once. The app warns you before.': 'Validatorul tău e imediat afară. Aplicația te avertizează înainte.',
 	'Two different blocks signed': 'Două blocuri diferite semnate',

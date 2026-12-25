@@ -461,7 +461,7 @@ export const words: Book = {
 	'Your pay': '내 보수',
 	'5% a year on what is staked with you, in test coins, a little with every block. You keep up to 10% of what others earn with you.': '나에게 스테이킹된 것의 연 5%를, 테스트 코인으로, 블록마다 조금씩. 다른 사람이 나에게서 버는 것의 최대 10%를 가져요.',
 	'Your computer sleeps': '컴퓨터가 잠들었을 때',
-	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes and 0.01% of its stake. “Return to work” brings it back.': '잠깐이면 아무 일도 없어요. 최근 블록 10,000개 중 9,500개 넘게 놓치면 체인이 내 검증인을 10분 동안 내보내고 스테이킹의 0.01%를 떼어 가요. “일터로 돌아가기”로 되돌려요.',
+	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes. It costs no stake. “Return to work” brings it back.': '잠깐이면 아무 일도 없어요. 최근 블록 10,000개 중 9,500개 넘게 놓치면 체인이 내 검증인을 10분 동안 내보내요. 스테이킹은 줄지 않아요. “일터로 돌아가기”로 되돌려요.',
 	'Less than {0} DUKT of your own': '내 것이 {0} DUKT보다 적을 때',
 	'Your validator is out at once. The app warns you before.': '내 검증인이 바로 빠져요. 앱이 미리 알려 줘요.',
 	'Two different blocks signed': '서로 다른 두 블록에 서명했을 때',

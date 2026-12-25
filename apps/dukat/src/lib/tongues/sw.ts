@@ -461,7 +461,7 @@ export const words: Book = {
 	'Your pay': 'Malipo yako',
 	'5% a year on what is staked with you, in test coins, a little with every block. You keep up to 10% of what others earn with you.': '5% kwa mwaka ya dhamana iliyowekwa kwako, kwa sarafu za majaribio, kidogo kwa kila bloku. Unabaki na hadi 10% ya wanachopata wengine kwako.',
 	'Your computer sleeps': 'Kompyuta yako imelala',
-	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes and 0.01% of its stake. “Return to work” brings it back.': 'Hakuna shida, ikiwa ni kwa muda mfupi. Baada ya kukosa zaidi ya bloku 9,500 kati ya 10,000 za mwisho, mnyororo unamtoa mthibitishaji wako kwa dakika kumi, na 0.01% ya dhamana yake. “Rudi kazini” inamrudisha.',
+	'Nothing, if it is for a short time. After more than 9,500 missed blocks of the last 10,000 the chain takes your validator out for ten minutes. It costs no stake. “Return to work” brings it back.': 'Hakuna shida, ikiwa ni kwa muda mfupi. Baada ya kukosa zaidi ya bloku 9,500 kati ya 10,000 za mwisho, mnyororo unamtoa mthibitishaji wako kwa dakika kumi. Dhamana yake haipungui. “Rudi kazini” inamrudisha.',
 	'Less than {0} DUKT of your own': 'Chini ya {0} DUKT zako mwenyewe',
 	'Your validator is out at once. The app warns you before.': 'Mthibitishaji wako anatoka mara moja. Programu inakuonya kabla.',
 	'Two different blocks signed': 'Bloku mbili tofauti zimetiwa sahihi',

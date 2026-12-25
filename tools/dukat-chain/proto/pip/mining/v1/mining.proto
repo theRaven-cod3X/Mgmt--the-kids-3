@@ -142,6 +142,14 @@ service Query {
   rpc Worlds(QueryWorldsRequest) returns (QueryWorldsResponse);
   rpc Stake(QueryStakeRequest) returns (QueryStakeResponse);
   rpc Rules(QueryRulesRequest) returns (QueryRulesResponse);
+  // Planet is the one world that all validators grow together (docs/PLANET.md), and what it waits for.
+  rpc Planet(QueryPlanetRequest) returns (QueryPlanetResponse);
+  // PlanetPicture shrinks the planet to 512 by 512 points. It is what this node has computed last.
+  rpc PlanetPicture(QueryPlanetPictureRequest) returns (QueryPlanetPictureResponse);
+  // PlanetPiece is one land's part of the planet, 256 by 256 squares.
+  rpc PlanetPiece(QueryPlanetPieceRequest) returns (QueryPlanetPieceResponse);
+  // Planted lists whose worlds lie where.
+  rpc Planted(QueryPlantedRequest) returns (QueryPlantedResponse);
 }
 
 message QueryWorldRequest {
@@ -261,4 +269,117 @@ message Rules {
 
 message GenesisState {
   Rules rules = 1 [(gogoproto.nullable) = false];
+}
+
+message QueryPlanetRequest {}
+
+message QueryPlanetResponse {
+  // Without a number, this chain has no planet yet.
+  Planet planet = 1 [(gogoproto.nullable) = false];
+  // Generations until the planet can be played on, one in each block. 0: it is ready.
+  uint64 left = 2;
+  // The generation at which it is ready, and the one at which the next planet is due.
+  uint64 ready_at = 3;
+  uint64 next_at = 4;
+  // Empty while nobody looks for new ground.
+  Race race = 5;
+  repeated Fault faults = 6 [(gogoproto.nullable) = false];
+}
+
+message QueryPlanetPictureRequest {}
+
+message QueryPlanetPictureResponse {
+  uint64 generation = 1;
+  uint32 side = 2;
+  // One byte for each point, row by row: how much of it lives, from 0 to 255.
+  bytes points = 3;
+}
+
+message QueryPlanetPieceRequest {
+  // In lands of 256 squares, from the top left corner.
+  uint32 x = 1;
+  uint32 y = 2;
+}
+
+message QueryPlanetPieceResponse {
+  uint64 generation = 1;
+  // Packed as in QueryWorldResponse.
+  bytes board = 2;
+}
+
+message QueryPlantedRequest {
+  // At most 100 are returned, starting after this world's ID.
+  string after = 1;
+}
+
+message QueryPlantedResponse {
+  repeated Planted planted = 1 [(gogoproto.nullable) = false];
+}
+
+// Planet is a board without an owner. Every validator plays the same generation of it in every block.
+message Planet {
+  uint32 number = 1;
+  // The block of generation 0.
+  int64 began = 2;
+  uint64 generation = 3;
+  uint32 side = 4;
+  // SHA-256 of the board at this generation, in lowercase hex. A computer that made a mistake has another one, so it no
+  // longer agrees with the block after.
+  string board_hash = 5;
+  // What the drawings for the next ground follow. Nobody knew it before the race for them began.
+  string seed = 6;
+  // The generation whose board the chain has written down. The ones after it are played again when a node starts.
+  uint64 kept = 7;
+  // New ground, the oldest first.
+  repeated Ground grounds = 8 [(gogoproto.nullable) = false];
+}
+
+// Ground is what the planet gets when it becomes twice as wide.
+message Ground {
+  // How wide the planet is with it.
+  uint32 side = 1;
+  // The operator who found the drawing, and the address of the key that signed the block with it. Without them nobody
+  // found one in time, and the chain drew the ground itself.
+  string operator = 2;
+  string signer = 3;
+  uint64 nonce = 4;
+  int64 height = 5;
+  // Micro-dukáty out of the contributor pool.
+  string paid = 6;
+}
+
+// Race asks for a drawing that lives long enough.
+message Race {
+  // How wide the planet will be.
+  uint32 side = 1;
+  // How many generations a drawing has to go on developing.
+  uint64 target = 2;
+  // The generation at which the planet doubles, with or without an answer.
+  uint64 until = 3;
+  // Somebody has found one already.
+  bool won = 4;
+}
+
+// Fault counts the false drawings of one validator.
+message Fault {
+  string operator = 1;
+  uint32 count = 2;
+  // The ground it was for. The validator is out of that race.
+  uint32 side = 3;
+  int64 height = 4;
+  // Micro-dukáty of stake taken in all.
+  string burned = 5;
+  // Until when the operator has time to bring its own stake back to 1,000 dukáty, in Unix seconds. 0 if it has enough.
+  int64 top_up_by = 6;
+}
+
+// Planted is a player's world that became a part of the planet. The NFT stays as it is.
+message Planted {
+  string world = 1;
+  // Who owned it then.
+  string owner = 2;
+  uint32 x = 3;
+  uint32 y = 4;
+  uint32 side = 5;
+  uint64 generation = 6;
 }

@@ -322,3 +322,54 @@ func (s server) Rules(ctx context.Context, _ *QueryRulesRequest) (*QueryRulesRes
 	r, err := s.rules(ctx)
 	return &QueryRulesResponse{Rules: r}, err
 }
+
+func (s server) Planet(ctx context.Context, _ *QueryPlanetRequest) (*QueryPlanetResponse, error) {
+	p, found, err := s.planet(ctx)
+	if err != nil || !found {
+		return &QueryPlanetResponse{}, err
+	}
+	ready := s.ground.times.ready
+	res := &QueryPlanetResponse{Planet: p, ReadyAt: ready, NextAt: 2 * ready, Race: s.ground.race(p)}
+	if p.Generation < ready {
+		res.Left = ready - p.Generation
+	}
+	if res.Faults, err = s.faults(ctx); err != nil {
+		return nil, err
+	}
+	for i, f := range res.Faults {
+		if res.Faults[i].TopUpBy, err = s.validators.TopUpBy(ctx, f.Operator); err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (s server) PlanetPicture(ctx context.Context, _ *QueryPlanetPictureRequest) (*QueryPlanetPictureResponse, error) {
+	return s.planetPicture(ctx)
+}
+
+func (s server) PlanetPiece(ctx context.Context, req *QueryPlanetPieceRequest) (*QueryPlanetPieceResponse, error) {
+	at, data, err := s.Keeper.PlanetPiece(ctx, req.X, req.Y)
+	return &QueryPlanetPieceResponse{Generation: at, Board: data}, err
+}
+
+func (s server) Planted(ctx context.Context, req *QueryPlantedRequest) (*QueryPlantedResponse, error) {
+	from := plantedPrefix
+	if req.After != "" {
+		from = key(plantedPrefix, req.After, 0)
+	}
+	it, err := s.store.OpenKVStore(ctx).Iterator(from, storetypes.PrefixEndBytes(plantedPrefix))
+	if err != nil {
+		return nil, err
+	}
+	defer it.Close()
+	res := &QueryPlantedResponse{}
+	for ; it.Valid() && len(res.Planted) < pageOfPlanted; it.Next() {
+		var w Planted
+		if err := w.Unmarshal(it.Value()); err != nil {
+			return nil, err
+		}
+		res.Planted = append(res.Planted, w)
+	}
+	return res, nil
+}
