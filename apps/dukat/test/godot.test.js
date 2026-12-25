@@ -1,6 +1,7 @@
 // The world drawn with Godot (godot/world). Godot itself is not needed here.
 import assert from 'node:assert/strict';
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -10,11 +11,14 @@ const page = readFileSync(new URL('../../../tools/dukat-chain/cmd/dukat-wallet/p
 const scripts = readdirSync(new URL('../godot/world/parts', import.meta.url)).filter((f) => f.endsWith('.gd')).map((f) => read('parts/' + f)).join('\n');
 
 test('its pictures are those of the page version', () => {
-	const rows = Object.fromEntries([...read('parts/art.gd').matchAll(/^\t"(\w{2,})": "([^"]+)",$/gm)].map((m) => [m[1], m[2]]));
-	const art = page.match(/const ART = \{\n([\s\S]*?)\n\};/)[1];
-	const theirs = Object.fromEntries([...art.matchAll(/^ {2}(\w+): \[(.*)\],$/gm)].map((m) => [m[1], m[2].replace(/'/g, '').split(', ').join('/')]));
-	assert.ok(Object.keys(theirs).length > 20);
-	assert.deepEqual(rows, theirs);
+	const { mark, CELL, GAP, ACROSS } = createRequire(import.meta.url)('../../../scripts/godot-pictures.cjs'), gd = read('parts/art.gd');
+	const names = [...page.match(/const ART = \{\n([\s\S]*?)\n\};/)[1].matchAll(/^ {2}(\w+): /gm)].map((m) => m[1]);
+	assert.ok(names.length > 20);
+	assert.deepEqual(gd.match(/const NAMES[^\n]*\n([\s\S]*?)\n\]/)[1].match(/\w+/g), names);
+	assert.equal(gd.match(/const MADE_FROM := "(\w+)"/)[1], mark(), 'a picture has changed: run scripts/godot-pictures.cjs');
+	const sheet = readFileSync(new URL('../godot/world/parts/pictures.png', import.meta.url));
+	assert.deepEqual([sheet.readUInt32BE(16), sheet.readUInt32BE(20)], [ACROSS * (CELL + GAP), Math.ceil(names.length / ACROSS) * (CELL + GAP)]);
+	assert.match(read('parts/pictures.png.import'), /mipmaps\/generate=true/); // small ones would flicker without
 	const beasts = (text, start) => text.slice(text.indexOf(start) + start.length).match(/\[([^\]]*)\]/)[1].replace(/["' ]/g, '').split(',');
 	assert.deepEqual(beasts(read('parts/art.gd'), 'const BEASTS: Array[String] = '), beasts(page, 'const BEASTS = '));
 });

@@ -1,4 +1,4 @@
-// The small pictures of the world, 8 by 8 dots each. The world drawn with Godot has the same ones.
+// The small pictures of the world, 8 by 8 dots each, as they were first. The short film on the website still shows some.
 
 export const INK = { k: '#24130A', w: '#FFFFFF', g: '#3E9B5F', G: '#8FD07A', b: '#8A5A33', B: '#C98F55', y: '#FFC857', o: '#F2A33A', r: '#D9434A', R: '#7E1F2B', s: '#9AA3AD', S: '#5C6670', v: '#7B4FC9', V: '#B9C8F0', p: '#F0B7A4', t: '#1F8A96', u: '#2B2A3A' };
 export const ART = {

@@ -13,6 +13,8 @@ const TICK := 0.15
 const GROUND: Array[Color] = [Color("183462"), Color("2D689E"), Color("E8D59E"), Color("7CAC58"), Color("3A7442"), Color("5C7A5C"), Color("8B8377"), Color("F0F3F5")]
 const CYAN := Color("19C6D8")
 const GOLD := Color("FFC857")
+## How many squares wide the things on the ground are.
+const WIDE := {"cypress": 1.9, "olive": 1.75, "ruin": 2.4, "stone": 1.05, "reed": 1.2}
 const KIN: Array[String] = ["satyr", "centaur", "minotaur", "cyclops"]
 const BUILT: Array[String] = ["farm", "workshop", "wall", "watchtower", "shrine"]
 const AROUND: Array[Vector2i] = [Vector2i(-4, 0), Vector2i(4, 0), Vector2i(0, 4), Vector2i(3, -4), Vector2i(-3, -4)]
@@ -61,6 +63,8 @@ func _init(way: Doors) -> void:
 	_ground.draw.connect(_draw_ground)
 	_over.draw.connect(_draw_over)
 	_plants.draw.connect(_grow)
+	for layer: Control in [_plants, _over]: # the pictures have smooth lines, the ground has dots
+		layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	for layer: Control in [_ground, _plants, _over]:
 		layer.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 		layer.mouse_filter = MOUSE_FILTER_IGNORE
@@ -275,16 +279,13 @@ func _draw_over() -> void:
 		corner += Vector2(sin(_shake * 90.0), cos(_shake * 70.0)) * _shake * 0.5
 	var end := corner + size / one
 	var place := func(at: Vector2) -> Vector2: return ((at - corner) * one).round()
-	# A picture on a square, or bigger when the square is small.
-	var stamp := func(name_: String, at: Vector2, least: float, flip := false, lift := 0.0, wide := 1.5) -> void:
+	# A picture on a square, or bigger when the square is small. From close by, the feet stand on the square.
+	var stamp := func(name_: String, at: Vector2, least: float, flip := false, lift := 0.0, wide := 1.8) -> void:
 		var s := maxf(one * wide, least)
 		var mid: Vector2 = place.call(at + Vector2(0.5, 0.5))
 		if at.x < corner.x - 40 / one - 2 or at.y < corner.y - 40 / one - 2 or at.x > end.x + 40 / one or at.y > end.y + 40 / one:
 			return
-		Art.stamp(_over, name_, Rect2(mid - Vector2(s, s) / 2 - Vector2(0, lift * one), Vector2(-s if flip else s, s)))
-	var shade := func(at: Vector2) -> void:
-		var s := maxf(one * 1.5, 12.0)
-		_over.draw_rect(Rect2(place.call(at + Vector2(0.5, 0.5)) + Vector2(-s * 0.35, s * 0.4), Vector2(s * 0.7, s * 0.12)), Color(0, 0, 0, 0.3))
+		Art.stamp(_over, name_, Rect2(mid - Vector2(s, s) / 2 - Vector2(0, lift * one + (maxf(0.0, s - one) / 2 if s > least else 0.0)), Vector2(-s if flip else s, s)))
 	var lives: Array[Dictionary] = []
 	if zoom <= 512:
 		for y in range(maxi(0, floori(corner.y / LAND)), mini(LANDS, ceili(end.y / LAND))):
@@ -305,7 +306,7 @@ func _draw_over() -> void:
 			_over.draw_rect(box, Color(GOLD, 0.27) if l.mine else Color(1, 1, 1, 0.2))
 		_over.draw_rect(box, Color("FF5A5A") if l.get("held") else GOLD if l.mine else Color.WHITE, false, 3 if l.mine or l.get("prize") else 2)
 	for g: Dictionary in seen.gates:
-		stamp.call("gate", Vector2(g.x, g.y), 22)
+		stamp.call("gate", Vector2(g.x, g.y), 26, false, 0.0, 2.4)
 	for l: Dictionary in seen.lands:
 		var at := Vector2(l.x, l.y)
 		if l.mine or zoom <= 2048:
@@ -318,15 +319,15 @@ func _draw_over() -> void:
 	for i in lairs.size():
 		var l: Dictionary = lairs[i]
 		if not l.asleep: # on a trip its monster is among the enemies
-			stamp.call("lair" if walking() else Art.BEASTS[i], Vector2(l.x, l.y - (1 if walking() else 0)), 20, false, 0.0, 3.0)
+			stamp.call("lair" if walking() else Art.BEASTS[i], Vector2(l.x, l.y - (1 if walking() else 0)), 20, false, 0.0, 3.6)
 	if hind:
 		stamp.call("hind", Vector2(hind.x, hind.y), 22)
 	if near():
 		for a in lives:
 			if a.kind == 0 and not a.taken and not _found(a.at):
-				stamp.call(seen.species[a.species].get("art", seen.species[a.species].name), a.at, 12)
+				stamp.call(seen.species[a.species].get("art", seen.species[a.species].name), a.at, 18)
 			elif a.kind != 0 and not walking():
-				stamp.call(foe(a), a.at, 12)
+				stamp.call(foe(a), a.at, 18)
 	if trip.is_empty():
 		return
 	for c: Dictionary in trip.camps if trip.camps else []:
@@ -347,11 +348,10 @@ func _draw_over() -> void:
 				var was := Vector2(before.all[i].x, before.all[i].y)
 				if maxf(absf(was.x - at.x), absf(was.y - at.y)) <= 2.0:
 					at = was.lerp(at, part)
-			shade.call(at)
 			var great := int(e.kind) == 4
-			stamp.call(foe(e), at, 20 if great else 12, flip, 0.2 if int(e.raised) else 0.0, 2.6 if great else 1.5)
+			stamp.call(foe(e), at, 20 if great else 18, flip, 0.2 if int(e.raised) else 0.0, 3.4 if great else 1.8)
 			if great:
-				var over: Vector2 = place.call(at + Vector2(0.5, -1.1))
+				var over: Vector2 = place.call(at + Vector2(0.5, -2.5))
 				for h in int(e.hearts):
 					_over.draw_rect(Rect2(over + Vector2((h - int(e.hearts) / 2.0) * 8, -6), Vector2(6, 6)), Color("FF7A83"))
 	if not walking():
@@ -360,7 +360,6 @@ func _draw_over() -> void:
 	if _struck > 0.0:
 		var r := 2 if int(trip.friend) == 7 else 1
 		_over.draw_rect(Rect2(place.call(Vector2(int(trip.x) - r, int(trip.y) - r)), Vector2(2 * r + 1, 2 * r + 1) * one), Color(1, 1, 1, 0.45))
-	shade.call(me)
 	stamp.call("player", me, 26 if zoom > FARTHEST else 16, _left, bob if before.has("me") and before.me != Vector2(trip.x, trip.y) else 0.0)
 	for b in _bits:
 		_over.draw_rect(Rect2(place.call(b.at), Vector2(0.22, 0.22) * one), b.colour)
@@ -409,4 +408,7 @@ func _grow() -> void:
 				5: what = "reed" if luck % 7 == 0 else ""
 				2: what = "stone" if luck % 23 == 0 else ""
 			if what:
-				Art.stamp(_plants, what, Rect2(Vector2(Vector2i(x, y) - _planted.position) * one, one))
+				# Each has its own size, and stands with its foot on the square.
+				var s: float = _plant_size * WIDE[what] * (0.85 + (luck >> 7) % 4 * 0.1)
+				var foot := (Vector2(Vector2i(x, y) - _planted.position) + Vector2(0.5, 1.0)) * one
+				Art.stamp(_plants, what, Rect2(foot - Vector2(s / 2, s * 0.96), Vector2(s, s)))

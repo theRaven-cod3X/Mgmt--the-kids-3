@@ -263,7 +263,7 @@ A sworn guard takes three strikes and holds his place. A strike does not stop hi
 
 ## Nine times finer
 
-From close by, the page draws every square of the world as 9 by 9 fine ones: grass with flowers, sand, cracked rock, foam along the coast. The edges between two kinds of ground wander a little, so that a coast is no staircase, but the middle of every square always shows its own ground. Animals, enemies, monsters, gods, trees and buildings are pictures with smooth lines, sharp at every size, and the big map asks for up to sixteen pieces to a screen. All of it is in `page/fine.js` and changes only what one sees. The chain, the walk and the fights count in the big squares, and `ART` in `page/art.js` keeps the small pictures for the vases and for the world drawn with Godot.
+From close by, the page draws every square of the world as 9 by 9 fine ones: grass with flowers, sand, cracked rock, foam along the coast. The edges between two kinds of ground wander a little, so that a coast is no staircase, but the middle of every square always shows its own ground. Animals, enemies, monsters, gods, trees and buildings are pictures with smooth lines, sharp at every size, and the big map asks for up to sixteen pieces to a screen. All of it is in `page/fine.js` and changes only what one sees. The chain, the walk and the fights count in the big squares, and `ART` in `page/art.js` keeps the first small pictures. The world drawn with Godot shows the fine ones too, from one sheet.
 
 ## A city to try
 

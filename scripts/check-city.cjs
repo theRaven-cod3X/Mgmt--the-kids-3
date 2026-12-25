@@ -223,6 +223,12 @@ async function check(browser, origin, folder, size, { saves, quay }) {
         await click('#menu'); await click('[data-open="list-box"]'); await shot('list');
         await click(`[data-item="${quay}"]`); await shot('quay'); await click('#trade'); await shot('swaps'); await key('Escape');
         await click('#card-off'); await key('q'); await shot('turned'); await key('n');
+        // Beyond the last plot there is only open sea, in every direction of the view.
+        await page.evaluate(() => { const m = document.getElementById('mini'), r = m.getBoundingClientRect(); m.dispatchEvent(new MouseEvent('click', { clientX: r.left + r.width / 2, clientY: r.bottom - 1 })); });
+        await shot('sea');
+        const water = await page.evaluate(() => { const c = document.getElementById('stage'); return [...c.getContext('2d').getImageData(c.width / 2, c.height * 0.8, 1, 1).data]; });
+        assert.ok(water[2] > water[0] + 40 && water[3] === 255, 'no sea: ' + water);
+        await key('Escape'); await page.evaluate(() => { const m = document.getElementById('mini'), r = m.getBoundingClientRect(); m.dispatchEvent(new MouseEvent('click', { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 })); });
         await key('Escape'); await click('#go-walk'); await shot('walk');
         for (let k = 0; k < 6; k++) await key('ArrowDown');
         await shot('walk-on');

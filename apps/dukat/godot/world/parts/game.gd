@@ -62,11 +62,16 @@ func _ready() -> void:
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(view)
 	view.gui_input.connect(_on_map)
-	for name_: String in ["nunito", "berkshire"]:
+	for name_: String in ["nunito-latin-ext", "nunito", "berkshire"]:
 		var font := FontFile.new()
 		font.data = await doors.file(name_ + ".woff2")
 		if font.data.size():
 			fonts[name_] = font
+	# Letters such as the Š of Škriatok and the ň of Turoň lie in a file of their own.
+	for name_: String in ["nunito", "berkshire"]:
+		if fonts.has(name_) and fonts.has("nunito-latin-ext"):
+			var others: Array[Font] = [_bold(fonts["nunito-latin-ext"])]
+			fonts[name_].fallbacks = others
 	_furnish()
 	root.resized.connect(_fit)
 	_fit()
@@ -90,13 +95,17 @@ func _box(colour: Color, pad := 10) -> StyleBoxFlat:
 	return box
 
 
+func _bold(font: Font) -> FontVariation:
+	var bold := FontVariation.new()
+	bold.base_font = font
+	bold.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 700}
+	return bold
+
+
 func _furnish() -> void:
 	var look_ := Theme.new()
 	if fonts.has("nunito"):
-		var bold := FontVariation.new()
-		bold.base_font = fonts.nunito
-		bold.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 700}
-		look_.default_font = bold
+		look_.default_font = _bold(fonts.nunito)
 	look_.default_font_size = 17
 	look_.set_color("font_color", "Label", PAPER)
 	for state: String in ["normal", "hover", "pressed", "disabled", "focus"]:

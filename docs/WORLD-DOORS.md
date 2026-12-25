@@ -149,7 +149,8 @@ dukat-wallet page --game build
 | `parts/puzzle.gd` | The board of an animal |
 | `parts/doors.gd`, `shell/shell.js` | The questions, Keplr, and words for a screen reader |
 | `shell/day.js` | Pip's tasks, the deer with golden antlers, the riddles and the stars. It uses the page's own `/today.js` and `/sky-book.js`, and the game goes on without them if they are missing |
-| `parts/art.gd`, `sounds.gd`, `say.gd` | Small pictures, sounds and words |
+| `parts/art.gd`, `pictures.png` | The pictures of the page version on one sheet. `scripts/godot-pictures.cjs` paints it anew after a change in `page/fine.js` |
+| `parts/sounds.gd`, `say.gd` | Sounds and words |
 
 - **No threads.** They need headers that `dukat-wallet` does not send.
 - **Ask through the browser.** Godot's own `HTTPRequest` takes several frames for one answer, too slow for seven ticks a second. So `shell.js` asks.

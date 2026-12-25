@@ -1,6 +1,7 @@
 /* The practice page. Its land, colours and fonts are those of the dukát's own page (public/tokenomics.html). */
 @font-face{font-family:"Berkshire Swash";src:url(berkshire.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Nunito;src:url(nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+@font-face{font-family:Nunito;src:url(nunito-latin-ext.woff2) format("woff2");font-weight:200 1000;font-display:swap;unicode-range:U+100-130,U+132-151,U+154-2BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0}
 :root{
   --sq:5px;--step:4px;
   --steps:polygon(0 calc(2*var(--step)), var(--step) calc(2*var(--step)), var(--step) var(--step), calc(2*var(--step)) var(--step), calc(2*var(--step)) 0, calc(100% - 2*var(--step)) 0, calc(100% - 2*var(--step)) var(--step), calc(100% - var(--step)) var(--step), calc(100% - var(--step)) calc(2*var(--step)), 100% calc(2*var(--step)), 100% calc(100% - 2*var(--step)), calc(100% - var(--step)) calc(100% - 2*var(--step)), calc(100% - var(--step)) calc(100% - var(--step)), calc(100% - 2*var(--step)) calc(100% - var(--step)), calc(100% - 2*var(--step)) 100%, calc(2*var(--step)) 100%, calc(2*var(--step)) calc(100% - var(--step)), var(--step) calc(100% - var(--step)), var(--step) calc(100% - 2*var(--step)), 0 calc(100% - 2*var(--step)));

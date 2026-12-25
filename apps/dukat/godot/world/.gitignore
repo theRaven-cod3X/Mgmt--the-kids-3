@@ -1,3 +1,4 @@
 .godot/
 *.uid
 *.import
+!/parts/pictures.png.import
