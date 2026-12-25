@@ -216,3 +216,20 @@ body.rv.rv[data-page="family"] details { background: var(--pl-raise); }
 /* "From" and "To" are long words in some languages: Finnish has Keneltä and Kenelle. */
 .choice strong { min-width: 0; }
 .choice strong:lang(fi) { font-size: .72em; }
+
+/* Each move is a choice followed by the separate give action. */
+body.rv.has-shell[data-page="family"] .family-game .share-heart {
+  background: var(--vn-tile);
+  border-radius: var(--vn-radius);
+  box-shadow: inset 0 0 0 1px var(--vn-border), var(--vn-shadow);
+  clip-path: none;
+}
+body.rv.has-shell[data-page="family"] .family-game :is(.choice, .heart-actions, .to-do) button {
+  clip-path: none;
+  border-radius: var(--vn-button);
+  overflow-wrap: anywhere;
+}
+body.rv.has-shell[data-page="family"] .family-game .choice button[aria-pressed=true] {
+  box-shadow: inset 0 -3px 0 hsl(225 72% 9% / .2);
+}
+body.rv.has-shell[data-page="family"] .family-game button:focus-visible { outline: 3px solid currentColor; outline-offset: -5px; }

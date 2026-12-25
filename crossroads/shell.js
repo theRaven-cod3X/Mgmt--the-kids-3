@@ -660,6 +660,8 @@ function showView() {
   if (age) hideGrown = young;
   else if (!location.hash) hideGrown = true;
   cls.toggle('vn-no-grown', hideGrown);
+  // The chosen view supplies a palette on shared pages too. It is never used to open a route.
+  document.body.dataset.edition = age || 'shared';
   const shop = route.querySelector('.vn-shop-label');
   if (shop) shop.textContent = young ? 'Idea box' : 'Shop';
   const now = AGES.find((a) => a.key === age);

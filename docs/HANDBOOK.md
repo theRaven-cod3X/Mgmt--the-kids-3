@@ -17,6 +17,7 @@ Hold your finger on a button, or rest the mouse on it, and a little note says wh
 | | Button | What it does |
 |:-:|---|---|
 | ☰ | **Menu** | The menu opens at the bottom. Choose a page or close it with ×. |
+| ⇣ | **Menu** | Every page, the language, music, day and night, and help. |
 | ✕ | **Close** | Close menu |
 | ⌂ | **Home** | Back to Home |
 | ⇥ | **First Tab key** | Skip to content |
@@ -58,6 +59,10 @@ Scores stay on this device until you share one.
 | ➡️ | **Next scene** | Watch the film or read the credits at your own pace. |
 | ↩️ | **Back to scene** | Back |
 | ↻ | **Replay** | Try again |
+| ▦ | **All games** | Pip’s games |
+| 8–12 | **Daily challenge** | Play now or find these games later in Pip’s games. |
+| 1–7 | **Opening film** | Play now or find these games later in Pip’s games. |
+| 13–14 | **Pip’s games** | Play now or find these games later in Pip’s games. |
 | 1 | **Star trail** | Connect the stars in number order. |
 | 2 | **Rocket workshop** | Build the rocket from the bottom up. |
 | 3 | **Meteor flight** | Choose a clear path to Earth. |
@@ -65,6 +70,13 @@ Scores stay on this device until you share one.
 | 5 | **Window melody** | Watch the windows. Tap or press 1–4 to repeat the tune. |
 | 6 | **2+1 family alignment quiz** | Give and receive one heart each. |
 | 7 | **Matching pairs** | Find three matching pairs. |
+| 8 | **Falling Garden** | Match four seeds. Plant 24 pairs. |
+| 9 | **Bonnie’s Beat** | Tap the glowing paw |
+| 10 | **Mars Mail** | Turn the paths to connect Mars and Earth. |
+| 11 | **Comet Curling** | Pull back and release |
+| 12 | **One Seed of Life** | Plant one seed to keep life going. |
+| 13 | **Flappy Rocket** | Tap or press Space to fly up. |
+| 14 | **Chinese zodiac** | Try any year. Add a month and day for your star sign. |
 
 ## 🚪 Choose player
 
@@ -112,6 +124,7 @@ Tap squares to bring them to life. On big boards, drag to draw and pinch with tw
 | | Button | What it does |
 |:-:|---|---|
 | ＋ | **Zoom in** | Enlarge the board to edit small squares. |
+| ↻ | **Replay** | Show the drawing you started with. |
 | ▢ | **Fit board** | Zoom out |
 | ⌨️ | **The board** | Arrow keys move, Space switches a square, plus and minus zoom. |
 | 🤖 | **Pip the Bot** | Load this pattern in place of your drawing, then make a new prediction. |

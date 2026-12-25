@@ -121,6 +121,12 @@ async function check(browser, base, width) {
       await menu.press('Enter');
       const drawer = page.locator('#nav.open');
       await drawer.waitFor();
+      if (width <= 720) {
+        const shortcuts = drawer.locator('.drawer-jumps');
+        assert.equal(await shortcuts.getByRole('button', { name: 'DAO', exact: true }).count(), unlocked ? 1 : 0);
+        await shortcuts.getByRole('button', { name: 'Settings', exact: true }).press('Enter');
+        assert.equal(await drawer.locator('h2:focus').innerText(), 'Settings');
+      }
       for (const href of ['dao.html', 'forum.html#room-games', 'wiki.html#charter', 'https://shop.gameoflife.digital/', '#players']) {
         assert.equal(await drawer.locator('a[href="' + href + '"]').count(), unlocked ? 1 : 0, href);
       }
@@ -148,6 +154,28 @@ async function check(browser, base, width) {
     assert.equal(await page.locator('.practice-board, #year').count(), 0, 'a guest chooses a player first');
     await visit('home');
     await unlock(first);
+    // Review the first drawing without changing the saved result, or scoring the round twice.
+    await page.locator('#hud .arrow.next').click();
+    await view.locator('.shared-world[data-mode=half]').waitFor();
+    await view.locator('.sw-board').click();
+    await page.locator('#hud .arrow.next').click();
+    await view.locator('.shared-world[data-mode=result]').waitFor();
+    const round = async () => ({
+      board: await view.locator('.sw-board').evaluate(canvas => canvas.toDataURL()),
+      score: await view.locator('.sw-rounds, .sw-key, .sw-life').allTextContents(),
+    });
+    const finished = await round();
+    await view.locator('.sw-replay summary').click();
+    const review = view.locator('.sw-replay input');
+    await review.press('End');
+    await view.locator('.sw-replay span', { hasText: 'Generation 6 of 6' }).waitFor();
+    assert.deepEqual(await round(), finished);
+    await review.press('Home');
+    await view.locator('.sw-replay span', { hasText: 'Generation 0 of 6' }).waitFor();
+    await view.locator('.sw-replay summary').click();
+    await page.waitForFunction(() => !document.querySelector('.sw-replay').open);
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    assert.deepEqual(await round(), finished);
     // A previous sign-in can expire between unlocking the local player and opening Games.
     await page.evaluate(async session => {
       const { store } = await import('./store.js');

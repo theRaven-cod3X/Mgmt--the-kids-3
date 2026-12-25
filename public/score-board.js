@@ -88,6 +88,10 @@ export function scoreBoard({ book, me, life, playLife, zodiac, report }) {
   // The passport: one stamp per game, inked once this seat has a score for it.
   const passport = el('nav', 'rank-passport');
   passport.setAttribute('aria-label', t('Passport'));
+  const booklet = el('details', 'rank-booklet');
+  const caption = el('summary', 'rank-caption');
+  caption.dataset.tip = t('Passport');
+  booklet.append(caption, passport);
   const stamps = ids.filter(id => id !== 'life').map(id => {
     const stamp = button('', 'rank-stamp', () => { game = id; draw(); });
     stamp.dataset.game = id;
@@ -96,18 +100,21 @@ export function scoreBoard({ book, me, life, playLife, zodiac, report }) {
   });
   passport.append(...stamps);
   function ink() {
+    let collected = 0;
     for (const stamp of stamps) {
       const id = /** @type {ScoreGame} */ (stamp.dataset.game);
       const best = book.active() ? book.read(id).scores[0] : undefined;
       stamp.classList.toggle('is-stamped', best !== undefined);
+      if (best !== undefined) collected++;
       stamp.setAttribute('aria-pressed', String(id === game));
       /** @type {HTMLElement} */ (stamp.lastElementChild).textContent = best === undefined ? '' : String(best);
       stamp.setAttribute('aria-label', title(id) + ' · ' + (best === undefined ? t('No scores yet. Play a round to get started.') : t('Your best') + ' ' + best));
       stamp.dataset.tip = /** @type {string} */ (stamp.getAttribute('aria-label'));
       stamp.disabled = busy;
     }
+    caption.textContent = t('Passport') + ' · ' + collected + ' / ' + stamps.length;
   }
-  host.append(passport, head, scopes, notice, body);
+  host.append(booklet, head, scopes, notice, body);
   /** @param {number} offset */
   function select(offset) {
     game = ids[(ids.indexOf(game) + offset + ids.length) % ids.length];
@@ -183,7 +190,9 @@ export function scoreBoard({ book, me, life, playLife, zodiac, report }) {
     }
     const round = games.find(g => g.id === game);
     if (round) closeRound = openSceneGame(round, {
-      onScore: (id, value) => { book.onScore(id, value); refreshLocal(); },
+      best: id => book.read(id).scores[0],
+      onScore: (id, value, actions) => { book.onScore(id, value, actions); refreshLocal(); },
+      onFlight: moves => { book.finishFlight(moves); refreshLocal(); },
     });
   }
 
@@ -244,6 +253,8 @@ export function scoreBoard({ book, me, life, playLife, zodiac, report }) {
     globalButton.setAttribute('aria-pressed', String(global));
     previous.setAttribute('aria-label', t('Back') + ' · ' + title(ids[(ids.indexOf(id) + ids.length - 1) % ids.length]));
     next.setAttribute('aria-label', t('Next') + ' · ' + title(ids[(ids.indexOf(id) + 1) % ids.length]));
+    previous.dataset.tip = previous.getAttribute('aria-label') || '';
+    next.dataset.tip = next.getAttribute('aria-label') || '';
     for (const key of [previous, next, pick, localButton, globalButton]) key.disabled = busy;
     notice.textContent = busy ? '…' : message;
     ink();

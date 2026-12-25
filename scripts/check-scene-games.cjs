@@ -102,6 +102,14 @@ async function shelf(page, base) {
   await page.locator('#nav a[href="#games"]').click();
   await page.locator('.scene-card').first().waitFor();
   assert.deepEqual(await page.locator('.scene-card').evaluateAll(cards => cards.map(c => c.dataset.game)), ['life', ...shelfGames]);
+  // Changing categories must leave the same main game and restore all fourteen in their original order.
+  const filters = page.locator('.scene-filters button');
+  for (const [index, visible] of [[1, arcade], [2, games], [3, extra], [0, shelfGames]]) {
+    await filters.nth(index).click();
+    assert.equal(await filters.nth(index).getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('.scene-filter:visible').count(), 4);
+    assert.deepEqual(await page.locator('.scene-card:visible').evaluateAll(cards => cards.map(c => c.dataset.game)), ['life', ...visible]);
+  }
   const life = page.locator('.scene-card[data-game=life]');
   assert.equal(await life.locator('.scene-frame').count(), 5);
   assert.equal(await life.locator('.scene-go').textContent(), 'Play');
@@ -227,7 +235,7 @@ async function run() {
       await page.route('**/*', route => {
         const req = route.request(), url = new URL(req.url());
         // Chromium labels the SVG sprite and favicon as 'other'. No queries, APIs or data posts.
-        const asset = url.pathname === '/' || /\.(?:js|css|svg|png|webp|woff2|webmanifest)$/.test(url.pathname);
+        const asset = url.pathname === '/' || /\.(?:js|css|svg|png|webp|avif|woff2|webmanifest)$/.test(url.pathname);
         if (url.origin + '/' === base && asset && !url.search && req.method() === 'GET') return route.continue();
         errors.push('Unexpected request outside the local assets');
         return route.abort();

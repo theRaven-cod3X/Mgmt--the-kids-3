@@ -1060,3 +1060,100 @@ body.rv.rv[data-page="talk"] main > .pl-land + .soft { margin-inline: auto; text
 body.rv.rv[data-page="ideas"] .play-page .says { text-align: center; text-wrap: balance; }
 body.rv.rv.teens[data-page="talk"] .talk-rooms:has(> .vn-away) { grid-template-columns: minmax(0, 1fr); }
 body.rv.rv.teens[data-page="talk"] .talk-rooms:has(> .vn-away) > li { width: min(100%, 760px); box-sizing: border-box; margin-inline: auto; }
+
+/* The free garden and the workshop keep their own boards and tools outside the shared match. */
+body.rv.has-shell[data-page] .play-page {
+  --vn-glint: hsl(0 0% 100% / .09);
+  --vn-shine: hsl(0 0% 100% / .36);
+  --vn-lip: hsl(220 75% 9% / .16);
+}
+body.rv.has-shell[data-page] .play-page :is(.toy-desk, .toy-tools) { min-width: 0; }
+body.rv.has-shell[data-page] .play-page :is(.own-board, .world-fact, .goal, .toy-guide, .kept, .welcome-words) {
+  border-radius: var(--vn-radius);
+  clip-path: none;
+}
+body.rv.has-shell[data-page] .play-page :is(.own-board, .goal) {
+  border: 0;
+  padding: clamp(12px, 2vw, 18px);
+  background: var(--vn-tile);
+  box-shadow: inset 0 0 0 1px var(--vn-border);
+}
+body.rv.has-shell[data-page] .play-page .own-board p { margin-block: 5px 0; }
+body.rv.has-shell[data-page] .play-page :is(.board.board, canvas.world) {
+  clip-path: none;
+  border-radius: 12px;
+  box-shadow: 0 0 0 4px var(--pl-well), 0 0 0 5px var(--vn-border), var(--vn-shadow);
+}
+body.rv.has-shell[data-page] .play-page .board .square {
+  border-radius: 15%;
+  box-shadow: inset 0 1px 0 var(--vn-glint), inset 0 -2px 0 var(--vn-lip);
+}
+body.rv.has-shell[data-page] .play-page .board .square.on {
+  box-shadow: inset 0 2px 0 var(--vn-shine), inset 0 -3px 0 var(--vn-lip);
+}
+body.rv.has-shell[data-page] .play-page :is(.seed, .station, .toy-stop, .shape, .piece-tray canvas, .player, .seed svg, .btn.shape svg, .sticker) {
+  border-radius: var(--vn-button);
+  clip-path: none;
+}
+body.rv.has-shell[data-page] .play-page :is(.seed, .station, .shape, .toy-stop):not([aria-pressed="true"], [aria-current]) {
+  box-shadow: inset 0 0 0 1px var(--vn-border), inset 0 -3px 0 var(--vn-lip);
+}
+body.rv.has-shell[data-page] .play-page :is(.seed, .station, .shape, .toy-stop):hover { box-shadow: inset 0 0 0 2px currentColor; }
+body.rv.has-shell[data-page] .play-page .station[aria-pressed="true"] { box-shadow: inset 0 -4px 0 var(--vn-lip); }
+body.rv.has-shell[data-page] .play-page .toy-row { gap: 12px; }
+body.rv.has-shell[data-page] :is(.pip-ask, .pip-topic, .pip-pick, .talk-room, .talk-next, .activity-card, .idea-kind, .postcard-place, .window-card, .turn-18, .book-steps button, .book-sheet, .book-shut, .book-open, textarea) {
+  border-radius: var(--vn-button);
+  clip-path: none;
+}
+body.rv.has-shell[data-page] :is(.pip-ask, .talk-room, .postcard-place, .window-card, .activity-card, .book-sheet) {
+  border-radius: var(--vn-radius);
+  box-shadow: inset 0 0 0 1px var(--vn-border), var(--vn-shadow);
+}
+body.rv.has-shell[data-page] .pip-ask { background: var(--vn-tile); margin-block: 8px; padding-inline: 15px; }
+body.rv.has-shell[data-page] .pip-ask summary { min-height: 46px; }
+body.rv.has-shell[data-page] .pip-ask[open] { background: var(--pl-well); }
+body.rv.has-shell[data-page] .pip-ask[open] summary { color: var(--pl-hue); }
+body.rv.has-shell[data-page] .pip-ask p { color: var(--pl-word); padding-bottom: 14px; max-width: 58ch; }
+body.rv.has-shell[data-page] .postcard-place canvas { border-radius: 10px; }
+body.rv.has-shell[data-page] :is(.book-trio a, .book-actions a, .book-actions button, .play-turn .btn, .play-chapters button) {
+  border-radius: var(--vn-button);
+  clip-path: none;
+}
+body.rv.has-shell[data-page] .play-leaf {
+  clip-path: none;
+  border-radius: 10px var(--vn-radius) var(--vn-radius) 10px;
+  box-shadow: inset 5px 0 0 hsl(25 60% 21% / .12), 0 4px 0 hsl(38 60% 73%), 0 7px 0 hsl(26 39% 39%), var(--vn-shadow);
+}
+body.rv.has-shell[data-page] .play-leaf .answer { border-radius: var(--vn-button); }
+body.rv.has-shell[data-page] .play-leaf .play-ask { color: var(--page-ink); }
+body.rv.has-shell[data-page] .play-turn { margin-top: 21px; }
+/* The translated cover needs the same anchor for its 18+ badge as the illustrated editions. */
+.book-trio [data-adult] .cover { position: relative; }
+.book-trio [data-adult] .cover::after { direction: ltr; }
+body.rv.has-shell[data-page] .play-page .verdict,
+body.rv.has-shell[data-page] .pip-questions,
+body.rv.has-shell[data-page] :is(.age-pick, .book-trio, .book-actions) :is(button, a) {
+  clip-path: none;
+  border-radius: var(--vn-button);
+}
+body.rv.has-shell[data-page] :is(.pip-questions, .book-trio a) { border-radius: var(--vn-radius); }
+body.rv.has-shell[data-page] .pip-questions :is(summary, button):focus-visible {
+  outline: 3px solid currentColor; outline-offset: -5px;
+}
+body.rv.has-shell[data-page] .pip-questions {
+  background: var(--vn-tile);
+  box-shadow: inset 0 0 0 1px var(--vn-border);
+}
+body.rv.has-shell[data-page] .pip-questions .pip-topic {
+  border-radius: var(--vn-button);
+  background: var(--pl-well);
+}
+body.rv.has-shell[data-page] .pip-questions .pip-topic[open] > summary { color: var(--pl-hue); }
+@media (min-width: 860px) {
+  body.rv.has-shell[data-page] .play-page .own-board:not(.vn-away, [hidden]) {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    text-align: start;
+  }
+}

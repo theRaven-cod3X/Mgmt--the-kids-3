@@ -42,6 +42,7 @@ import { BEEP_CELL, LAST_STEP, OWN_UNITS, PRIZES, RIVALS, STEPS, animalOf, cellO
  * @property {number} [color] the player's colour as a cell, 1 to 3 (life.js)
  * @property {boolean} [larger] bigger squares and words
  * @property {boolean} [calm] no motion: a run shows only its end
+ * @property {{ title: string, tip: string }} [review] offer a local replay of a finished round
  * @property {SharedState | null} [state]
  * @property {(state: SharedState) => void} [onState]
  * @property {() => Node[]} [menu] what the page adds to the game menu
@@ -60,12 +61,15 @@ export const freshWorld = (week, units = []) => ({ week, step: 0, mode: 'draw', 
   board: null, half: null, extra: [], gen: 0, alive: 0, won: false, rounds: [], units, first: null, past: [] });
 
 /** @param {SharedOptions} options @returns {{ el: HTMLElement, stop: () => void }} */
-export function sharedWorld({ view, larger = false, t = english, you, color = 1, calm = false, state = null, onState = () => {}, menu = () => [], after = () => [], announce, bar }) {
+export function sharedWorld({ view, larger = false, t = english, you, color = 1, calm = false, state = null, onState = () => {}, menu = () => [], after = () => [], announce, bar, review }) {
   const kids = view === 'kids', slow = larger, thisWeek = weekOf(Date.now());
   let w = state || freshWorld(thisWeek);
   let timer = 0, thinking = 0, growing = 0, at = 0, framed = false;
   /** @type {import('./world-rules.js').Field | null} */
   let running = null;
+  /** @type {Uint8Array | null} */
+  let preview = null;
+  let reviewing = 0;
   let shownPart = 1; // how much of Pip's or Beep's drawing is on the board while he draws
   /** @type {readonly number[]} where a piece would land */
   let ghost = [];
@@ -114,7 +118,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
 
   // ---------- the board ----------
   function paint() {
-    const css = canvas.clientWidth || 320, px = Math.round(css * Math.min(2, window.devicePixelRatio || 1)), b = shown(), n = Math.sqrt(b.length), { zoom, x: vx, y: vy } = hand.view, c = (px / n) * zoom;
+    const css = canvas.clientWidth || 320, px = Math.round(css * Math.min(2, window.devicePixelRatio || 1)), b = preview || shown(), n = Math.sqrt(b.length), { zoom, x: vx, y: vy } = hand.view, c = (px / n) * zoom;
     if (canvas.width !== px) canvas.width = canvas.height = px;
     const look = getComputedStyle(root), of = (/** @type {string} */ v) => look.getPropertyValue(v).trim();
     const mine = of('--sw-you'), pips = of('--sw-pip'), beeps = of('--sw-beep'), soil = of('--sw-soil'), gap = c > 9 ? Math.max(1, c * 0.08) : 0;
@@ -129,7 +133,13 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
       for (let row = Math.floor(vy); row < y1; row++) for (let col = Math.floor(vx); col < x1; col++) {
         const v = b[row * n + col], x = (col - vx) * c, y = (row - vy) * c;
         g.fillStyle = !v ? soil : v === PIP_CELL ? pips : v === BEEP_CELL ? beeps : mine;
-        g.fillRect(x + gap / 2, y + gap / 2, c - gap, c - gap);
+        if (c >= 20 && g.roundRect) {
+          g.beginPath(); g.roundRect(x + gap / 2, y + gap / 2, c - gap, c - gap, c * .105); g.fill();
+          if (v) {
+            g.fillStyle = '#ffffff6b'; g.fillRect(x + c * .15, y + gap, c * .7, gap * .68);
+            g.fillStyle = '#07193652'; g.fillRect(x + c * .1, y + c - gap * 1.65, c * .8, gap);
+          }
+        } else g.fillRect(x + gap / 2, y + gap / 2, c - gap, c - gap);
         if (v === PIP_CELL) { // Pip's squares have his eyes, so nobody needs the colours
           g.fillStyle = '#14173A';
           g.fillRect(x + c * 0.28, y + c * 0.32, c * 0.14, c * 0.22); g.fillRect(x + c * 0.58, y + c * 0.32, c * 0.14, c * 0.22);
@@ -442,6 +452,51 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     }
     return [box, goal];
   }
+  // Scrubbing runs a separate field on demand and keeps at most 25 snapshots.
+  function replay() {
+    const history = w.past[w.step];
+    if (!review || !history) return [];
+    const summary = make('summary', '', [review.title]);
+    summary.dataset.tip = review.tip;
+    const range = document.createElement('input'), caption = make('span', '');
+    const last = Math.min(24, total()), spacing = total() / last;
+    Object.assign(range, { type: 'range', min: '0', max: String(last), value: '0' });
+    range.setAttribute('aria-label', review.title);
+    const box = /** @type {HTMLDetailsElement} */ (make('details', 'sw-replay', [summary, caption, range]));
+    const frames = [history.start];
+    let run = field(history.start, color);
+    const display = () => {
+      const index = range.valueAsNumber, generation = index * spacing;
+      const label = t('Generation {a} of {b}', { a: num(generation), b: num(total()) });
+      caption.textContent = label;
+      range.setAttribute('aria-valuetext', label);
+      if (frames[index]) { preview = frames[index]; paint(); }
+    };
+    const sample = () => {
+      const until = performance.now() + 8;
+      while (frames.length <= range.valueAsNumber && performance.now() < until) {
+        const gen = frames.length * spacing;
+        // The saved half includes both players’ extra patterns.
+        if (gen === halfway()) {
+          run = field(history.half, color);
+          frames.push(history.half);
+          continue;
+        }
+        const target = gen > halfway() ? gen - halfway() : gen;
+        run.run(Math.min(64, target - run.gen));
+        if (run.gen === target) frames.push(run.board().slice());
+      }
+      if (frames.length > range.valueAsNumber) { reviewing = 0; display(); }
+      else reviewing = requestAnimationFrame(sample);
+    };
+    range.addEventListener('input', () => { if (!reviewing) sample(); });
+    box.addEventListener('toggle', () => {
+      if (!side.contains(box)) return;
+      if (box.open) sample();
+      else { cancelAnimationFrame(reviewing); reviewing = 0; preview = null; paint(); }
+    });
+    return [box];
+  }
   function panel() {
     if (w.mode === 'draw') {
       const units = tray();
@@ -468,7 +523,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     const title = w.won ? (w.who === 'pip' ? t('You and Pip both won') : t('You won the round')) : w.who === 'beep' ? t('Beep won the round') : w.who === 'world' ? t('The world won the round') : t('Not enough life this time');
     return [make('h3', w.won ? 'sw-yes' : 'sw-no', [title]), line,
       ...(prize ? [make('div', 'sw-new sw-verdict', [...prize.map((u) => picture(u.rows)), make('span', '', [t('New pattern: {name}', { name: t(prize[0].name) })])])] : []),
-      ...(w.step === LAST_STEP ? [text(t('Your world is a continent now. Rounds won: {a} of {b}.', { a: won, b: STEPS.length }), 'sw-verdict')] : []), ...after(w), ...steps()];
+      ...(w.step === LAST_STEP ? [text(t('Your world is a continent now. Rounds won: {a} of {b}.', { a: won, b: STEPS.length }), 'sw-verdict')] : []), ...replay(), ...after(w), ...steps()];
   }
 
   // ---------- the game menu ----------
@@ -504,6 +559,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   root.append(make('header', 'sw-top', [ladder, score, opener]), play, sheet);
 
   function show() {
+    cancelAnimationFrame(reviewing); reviewing = 0; preview = null;
     // The pressed button goes away with its step, so the keyboard goes to the new heading.
     const kept = side.contains(document.activeElement) || pressed;
     pressed = false;
@@ -529,6 +585,10 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
       ink: (v) => getComputedStyle(root).getPropertyValue(v === PIP_CELL ? '--sw-pip' : v === BEEP_CELL ? '--sw-beep' : '--sw-you').trim() });
     play.replaceChildren(globe?.el || desk, side);
     side.replaceChildren(...panel());
+    if (view === 'adults' && w.mode !== 'planet') {
+      side.prepend(make('p', 'sw-stage', [`${t(STEPS[w.step].name)} · ${w.step + 1} / ${STEPS.length} · ${t(animalOf(w.week).name)}`]));
+      if (!tools.el.hidden) side.querySelector('.sw-shapes')?.before(tools.el);
+    }
     const head = /** @type {HTMLElement} */ (side.querySelector('h3'));
     head.tabIndex = -1;
     if (kept) {
@@ -541,5 +601,5 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
   if (w.mode === 'watch') run();
   show();
   if (w.mode === 'half') chooseAgain();
-  return { el: root, stop: () => { globe?.stop(); pause(); stopThinking(); clearTimeout(short); cancelAnimationFrame(growing); growing = 0; resized.disconnect(); if (sheet.open) sheet.close(); } };
+  return { el: root, stop: () => { globe?.stop(); pause(); stopThinking(); clearTimeout(short); cancelAnimationFrame(reviewing); cancelAnimationFrame(growing); growing = 0; resized.disconnect(); if (sheet.open) sheet.close(); } };
 }

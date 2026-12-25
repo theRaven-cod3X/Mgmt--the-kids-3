@@ -8,6 +8,7 @@ import { sketch } from './scenes.js';
 import { handbookText } from './handbook.js';
 import { icon, roadmapLink } from './stage.js';
 import { seasonWords } from './stations.js';
+import { weekOf, animalOf } from './world-rules.js';
 
 /** @param {string} picture */
 const mark = picture => el('span', { 'aria-hidden': 'true', html: picture });
@@ -17,30 +18,48 @@ const mark = picture => el('span', { 'aria-hidden': 'true', html: picture });
  * install: (() => void) | null}} actions */
 export function homePanel(actions) {
   const { returning, invited, large, play, choose, create, shelf, replay, tour, install } = actions;
+  const week = weekOf(Date.now());
   const start = el('div', { class: 'start tw:flex tw:flex-col' }, [
     invited ? el('p', { class: 'invited', text: t('A friend invited you to beat {ai}.', { ai: AI_NAME }) }) : null,
     el('button', { class: 'btn go big', type: 'button', 'data-tip': t(handbookText('start.practice')),
       'aria-describedby': 'home-practice-hint', onclick: play }, [mark(icon('play')), el('span', { text: t('Play') })]),
     el('small', { class: 'practice-hint', id: 'home-practice-hint', text: t('The game is for ages 18 and over.') }),
+  ]);
+  const doors = el('nav', { class: 'home-doors', 'aria-label': t('Discover') }, [
+    el('div', { class: 'home-players' }, el('button', { type: 'button', class: 'btn', 'data-tip': t('Choose player'),
+      'aria-describedby': 'home-storage-hint', onclick: choose },
+      [el('b', { text: t('Choose player') }), el('small', { text: t('This device'), 'aria-hidden': 'true' })])),
     el('a', { class: 'btn big games-go', href: '#home-games-title', 'data-tip': t('Pip’s games'),
-      onclick: (/** @type {Event} */ e) => { e.preventDefault(); document.getElementById('home-games')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } },
-      [el('span', { 'aria-hidden': 'true', text: '🎮' }), el('span', { text: t('Pip’s games') })]),
-    el('div', { class: 'home-players tw:grid tw:grid-cols-2 tw:gap-3' }, [
-      el('button', { type: 'button', class: 'btn', 'data-tip': t('Choose player'), onclick: choose }, [mark(sketch('human')), t('Choose player')]),
-      el('button', { type: 'button', class: 'btn', 'data-tip': t(handbookText('start.new')), onclick: create }, [mark(sketch('plus')), t('New player')]),
-    ]),
-    el('small', { class: 'storage-hint', text: t('Players are kept on this device only.') }),
+      onclick: (/** @type {Event} */ event) => {
+        event.preventDefault();
+        const heading = document.getElementById('home-games-title');
+        heading?.focus({ preventScroll: true });
+        heading?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      } },
+      [el('b', { text: t('Pip’s games') }), el('small', { text: t('All games'), 'aria-hidden': 'true' })]),
+    el('a', { href: '#gallery', 'data-tip': t('Gallery') },
+      [el('b', { text: t('Gallery') }), el('small', { text: t('My worlds'), 'aria-hidden': 'true' })]),
   ]);
   const sky = el('div', { class: 'home-sky' }, [
     el('div', { class: 'home-words' }, [
-      el('p', { class: returning ? 'home-again' : 'home-kicker', text: returning ? t('Welcome back') : t('Pip the Bot is coming.') }),
-      el('h1', { class: 'title', text: t('PIP the Bot LLM') }),
+      el('p', { class: returning ? 'home-again' : 'home-kicker' }, [
+        el('span', { class: 'week-animal', 'aria-hidden': 'true', 'data-animal': String((week - 1) % 12) }),
+        el('span', {}, [
+          el('span', { class: 'home-greeting', text: returning ? t('Welcome back') : t('Pip the Bot is coming.') }),
+          t('World {n}', { n: week }) + ' · ' + t(animalOf(week).name),
+        ]),
+      ]),
+      el('h1', { class: 'title tagline', text: t('The Game of Life') }),
       el('div', { class: 'pl-land', 'aria-hidden': 'true' }),
-      el('p', { class: 'tagline', text: t('The Game of Life') }),
       el('p', { class: 'home-hello', text: t('Draw a world. Grow it into a planet. Can you outsmart {ai}?', { ai: AI_NAME }) }),
       start,
     ]),
+    doors,
+    el('small', { class: 'storage-hint', id: 'home-storage-hint', text: t('Players are kept on this device only.') }),
     el('div', { class: 'home-caption tw:flex tw:flex-wrap tw:items-center' }, [
+      el('button', { type: 'button', class: 'btn home-create', 'data-tip': t(handbookText('start.new')),
+        'aria-describedby': 'home-storage-hint', onclick: create },
+        [mark(sketch('plus')), t('New player')]),
       el('button', { type: 'button', class: 'home-tour', 'data-tip': t(handbookText('start.tour')), onclick: tour },
         [mark(icon('compass')), t('Take a tour')]),
       el('button', { type: 'button', class: 'home-replay', 'data-tip': t(handbookText('start.film')), onclick: replay },
@@ -97,7 +116,7 @@ export function homePanel(actions) {
     ]))),
   ]);
   const games = el('section', { class: 'games-sky home-games', id: 'home-games', 'aria-labelledby': 'home-games-title' }, [
-    el('h2', { class: 'home-games-title', id: 'home-games-title', text: t('Pip’s games') }), shelf]);
+    el('h2', { class: 'home-games-title', id: 'home-games-title', tabindex: '-1', text: t('Pip’s games') }), shelf]);
   return el('div', { class: 'arrival' + (returning ? ' again' : '') }, [
     sky, games, howto,
     install ? el('button', { class: 'how install', type: 'button', text: t('Install the game'), onclick: install }) : null,

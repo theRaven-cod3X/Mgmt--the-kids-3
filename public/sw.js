@@ -2,8 +2,11 @@
 // reports, API calls and unfamiliar URLs never use this worker's Cache Storage.
 /// <reference path="./types.d.ts" />
 const scope = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
-const CACHE = 'violet-night-v143';
+const CACHE = 'violet-night-v144';
 const SHELL = [
+  'pip-theme.css', 'pip-evening.webp', 'pip-village.webp', 'pip-sky.webp', 'pip-doors.webp', 'pip-faces.webp', 'pip-animals.webp', 'pip-covers.avif', 'pip-worlds.webp',
+  'arcade-polish.css', 'arcade-places.avif', 'arcade-cast.webp', 'jury-reader-look.css',
+  'civic-look.css', 'civic-temple.avif', 'civic-chamber.avif', 'civic-library.avif', 'civic-village.avif', 'civic-myths.avif',
   // The real first screen of each game on the shelf cards.
   'game-stars.webp', 'game-rocket.webp', 'game-flight.webp', 'game-ai.webp', 'game-music.webp', 'game-family.webp', 'game-pairs.webp', 'game-falling.webp', 'game-beat.webp', 'game-mail.webp', 'game-comet.webp', 'game-seed.webp', 'game-flappy.webp', 'game-zodiac.webp',
   './', 'index.html', 'boot.css', 'boot.js', 'arrival.js', 'ask-pip.js', 'ask-pip.css', 'faq-match.js',

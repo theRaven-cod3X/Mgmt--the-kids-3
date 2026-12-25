@@ -47,3 +47,17 @@
   .world{grid-template-columns:180px 1fr;padding:24px 28px 26px}
   #film{width:min(100%,38dvh)}
 }
+
+/* Keep the rules beside one another on wide screens without separating their headings and text. */
+#how { margin-block-start: 2rem; }
+#how .how { gap: 10px; }
+#how .how > li { padding: .35rem 1rem; }
+#how .how details[open] { padding-block-end: .75rem; }
+#how .how details > p { padding-inline-start: 1.3rem; }
+#play .grid { border: 1px solid var(--rule); border-radius: 5px; }
+#play .grid button { border: 0; border-radius: 0; }
+#play .grid [aria-pressed="true"] { background: var(--mine); }
+#match :is(#film, canvas) { border-radius: 6px; }
+@media (min-width: 760px) {
+  #how .how { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}

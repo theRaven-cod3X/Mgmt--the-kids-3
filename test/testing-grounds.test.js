@@ -51,7 +51,7 @@ test('a drawing becomes a preset and comes back as it was', () => {
 test('every page has the same menu, and the game against Pip comes first', () => {
   const want = ['game.html Play Pip', 'realm.html World', '/ Wallet', 'senate.html Senate', 'life.html Testing grounds'];
   for (const name of readdirSync(base).filter((f) => f.endsWith('.html'))) {
-    const [, nav] = /<nav[^>]* aria-label="Pages">(.*?)<\/nav>/.exec(read(name));
+    const [, nav] = /<nav[^>]* aria-label="Pages">(.*?)<\/nav>/s.exec(read(name).replace(/<svg.*?<\/svg>/gs, ''));
     assert.deepEqual([...nav.matchAll(/href="([^"]+)"[^>]*>([^<]+)</g)].map(([, to, says]) => `${to} ${says}`), want, name);
   }
 });

@@ -93,6 +93,7 @@ export function mountLights(host, id, variant, done, signal) {
     const open = [];
     /** @param {HTMLButtonElement} tile */
     function hide(tile) {
+      delete tile.dataset.face;
       tile.textContent = '?';
       tile.setAttribute('aria-label', tile.dataset.tip = tile.value + ' · ?');
       tile.setAttribute('aria-pressed', 'false');
@@ -103,6 +104,7 @@ export function mountLights(host, id, variant, done, signal) {
         // Leave misses visible until another tap, so nobody has to race a timer.
         if (open.length === 2) open.splice(0).forEach(hide);
         if (open.includes(tile) || tile.getAttribute('aria-disabled')) return;
+        tile.dataset.face = String(face);
         tile.innerHTML = '<svg aria-hidden="true" viewBox="0 0 48 48">' + drawings[face] + '</svg>';
         tile.setAttribute('aria-label', tile.dataset.tip = tile.value + ' · ' + names[face]);
         tile.setAttribute('aria-pressed', 'true');

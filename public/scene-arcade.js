@@ -81,6 +81,7 @@ export function mountArcade(stage, id, variant, done, signal, seed) {
   bar.append(score, music);
   const board = Object.assign(document.createElement('div'), { className: 'arcade-board' });
   const summary = Object.assign(document.createElement('dl'), { className: 'arcade-summary' });
+  summary.setAttribute('aria-label', t('Score'));
   summary.hidden = true;
   // Four of the five games already print their own instruction above the board.
   rule.hidden = id !== 'falling';
@@ -138,12 +139,26 @@ export function mountArcade(stage, id, variant, done, signal, seed) {
       summary.append(pair);
     }
     summary.hidden = !summary.childElementCount;
+    // Leave the final pattern and results together, without a stale tap prompt.
+    if (id === 'beat') {
+      const call = board.querySelector('.beat-call');
+      if (call) call.textContent = '✓ ' + t('Done');
+    }
     // The moves count for the daily challenge only on the day they were played.
     const daily = seed === undefined && variant === 0 && challengeDay() === day;
     done({ score: state.score, ...(daily ? { actions: actions.slice() } : {}) });
   }
 
   const unmount = game.mount(board, { seed: round, relaxed: false, actions, act, note, t });
+  // Keep the original controls, keyboard handlers and SVG coordinate systems.
+  // The setting provides the scenery independently of each game's controls.
+  const field = board.querySelector('.fg-field, .beat-pads, .pam-board, .comet-rink, .pas-board');
+  if (field) {
+    const setting = document.createElement('div');
+    setting.className = 'arcade-setting';
+    field.before(setting);
+    setting.append(field);
+  }
   for (const button of board.querySelectorAll('button')) {
     button.dataset.tip ||= button.getAttribute('aria-label') || button.textContent || arcadeRules()[id];
   }
