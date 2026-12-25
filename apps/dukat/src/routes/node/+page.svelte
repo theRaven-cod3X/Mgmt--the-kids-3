@@ -263,6 +263,7 @@
 	<Form title={t('Begin a chain')} go={t('Begin')} act={begin} onclose={close}>
 		<label>{t('Your validator’s name')}<small>{t('Everybody on the chain sees it')}</small><input bind:value={name} required maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9 _\-]*" autocomplete="off" /></label>
 		<p class="quiet">{t('It belongs to the wallet “{0}”, which becomes the Founder and gets the first test coins.', me?.name ?? '')}</p>
+		<p class="quiet">{t('On this practice chain your term as Founder ends 2 hours and 10 minutes after the start. Then the elected Senate sits down. The date in the Charter stays 25 April 2030.')}</p>
 		{#if company.length}
 			<fieldset class="ticks"><legend>{t('Your other wallets that vote too')}<small>{t('Each is a member from the first block and gets 100 test DUKT')}</small></legend>
 				{#each company as w (w.name)}<label class="tick"><input type="checkbox" value={w.name} bind:group={along} /><span>{w.name}</span></label>{/each}

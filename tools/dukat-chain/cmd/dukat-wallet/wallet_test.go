@@ -73,7 +73,7 @@ func TestAddresses(t *testing.T) {
 
 // The contracts are not asked here, so a chain that already knows their addresses is enough.
 func offline() *chain {
-	return &chain{contracts: map[uint64]string{assemblyCode: someone().String(), timelockCode: someone().String()}}
+	return &chain{contracts: map[uint64]string{membersCode: someone().String(), assemblyCode: someone().String(), timelockCode: someone().String()}}
 }
 
 func TestIntentsBecomeMessages(t *testing.T) {
@@ -102,8 +102,10 @@ func TestIntentsBecomeMessages(t *testing.T) {
 		{intent{Do: "carry_out", ID: 2}, timelockCode, `{"execute":{"id":2}}`},
 		{intent{Do: "propose", Proposal: &proposal{Kind: "ordinary", Title: "Pay", Action: "pay", Who: other.String(), Amount: "50"}}, assemblyCode,
 			`{"propose":{"kind":"ordinary","title":"Pay","summary":"","link":null,"actions":[{"spend":{"to":"` + other.String() + `","amount":{"denom":"udukat","amount":"50000000"}}}]}}`},
-		{intent{Do: "propose", Proposal: &proposal{Kind: "charter", Title: "Goodbye", Action: "remove_member", Who: other.String()}}, assemblyCode,
-			`{"propose":{"kind":"charter","title":"Goodbye","summary":"","link":null,"actions":[{"update_members":{"add":[],"remove":["` + other.String() + `"]}}]}}`},
+		{intent{Do: "propose", Proposal: &proposal{Kind: "charter", Title: "Welcome", Action: "add_member", Who: other.String()}}, assemblyCode,
+			`{"propose":{"kind":"charter","title":"Welcome","summary":"","link":null,"actions":[{"update_members":{"add":["` + other.String() + `"],"remove":[]}}]}}`},
+		{intent{Do: "leave_dao"}, membersCode, `{"leave":{}}`},
+		{intent{Do: "stay"}, membersCode, `{"stay":{}}`},
 	} {
 		raw, err := json.Marshal(write(x.in))
 		require.NoError(t, err)
@@ -127,6 +129,7 @@ func TestIntentsBecomeMessages(t *testing.T) {
 		{Do: "propose"}, {Do: "propose", Proposal: &proposal{Kind: "ordinary", Title: " "}}, {Do: "propose", Proposal: &proposal{Kind: "recall", Title: "x"}},
 		{Do: "propose", Proposal: &proposal{Kind: "ordinary", Title: "x", Action: "pay", Who: other.String()}},
 		{Do: "propose", Proposal: &proposal{Kind: "ordinary", Title: "x", Action: "set_timelock"}},
+		{Do: "propose", Proposal: &proposal{Kind: "charter", Title: "x", Action: "remove_member", Who: other.String()}},
 	} {
 		_, err := c.message(context.Background(), me, in)
 		require.Error(t, err, "%+v", in)
@@ -171,6 +174,12 @@ func TestJuryIntents(t *testing.T) {
 		{intent{Do: "open_case", Matter: &matter{Double: &doubleMatter{Keep: other.String(), Extra: []string{same}}}},
 			`{"open":{"matter":{"double":{"keep":"` + other.String() + `","extra":["` + third.String() + `"]}}}}`},
 		{intent{Do: "answer", ID: 4, Choice: "between"}, `{"answer":{"case":4,"answer":"contested"}}`},
+		{intent{Do: "open_case", Matter: &matter{Urgent: &urgentMatter{Proposal: 3, Reason: "It stops the chain."}}},
+			`{"open":{"matter":{"urgent":{"proposal":3,"reason":"It stops the chain."}}}}`},
+		{intent{Do: "seal_answer", ID: 4, Stage: 1, Choice: "between", Salt: strings.Repeat("ab", 32)},
+			`{"seal":{"case":4,"hash":"` + seal("case", 4, 1, me.String(), "contested", strings.Repeat("ab", 32)) + `"}}`},
+		{intent{Do: "open_answer", ID: 4, Stage: 1, Choice: "between", Salt: strings.Repeat("ab", 32)},
+			`{"open_answer":{"case":4,"answer":"contested","salt":"` + strings.Repeat("ab", 32) + `"}}`},
 		{intent{Do: "close_case", ID: 4}, `{"close":{"case":4}}`},
 		{intent{Do: "claim_pay"}, `{"claim_pay":{}}`},
 	} {
@@ -182,6 +191,7 @@ func TestJuryIntents(t *testing.T) {
 	}
 	for _, in := range []intent{
 		{Do: "open_case"}, {Do: "open_case", Matter: &matter{}}, {Do: "answer", ID: 1, Choice: "yes"},
+		{Do: "seal_answer", ID: 1, Stage: 1, Choice: "yes", Salt: strings.Repeat("ab", 32)}, {Do: "seal_answer", ID: 1, Stage: 1, Choice: "true"},
 		{Do: "open_case", Matter: &matter{Fact: &factMatter{}, Review: &reviewMatter{}}},
 		{Do: "open_case", Matter: &matter{Double: &doubleMatter{Keep: other.String(), Extra: []string{"nobody"}}}},
 		{Do: "propose", Proposal: &proposal{Kind: "ordinary", Title: "x", Action: "set_verdict", Verdict: "true"}},

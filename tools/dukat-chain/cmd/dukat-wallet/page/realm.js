@@ -680,7 +680,8 @@ function gods() {
   const god = seen.patrons[seen.patron - 1];
   $('patron').hidden = !god;
   if (god) hears();
-  $('choose').hidden = Boolean(god) || !Number(seen.trips);
+  $('choose').hidden = !seen.swears;
+  $('choose-words').textContent = god ? 'A new age has begun. ' + god.god + ' stays with you, unless you choose another god for this age.' : 'Choose one god. The gift is small, and the choice holds until the next age of this planet.';
   $('gods-shut').hidden = Boolean(god) || Number(seen.trips) > 0;
   if (!$('gods').children.length) $('gods').append(...seen.patrons.map((p, i) => el('label', {}, el('input', { type: 'radio', name: 'god', value: i + 1, required: true }), el('span', {}, el('b', { textContent: p.god }), el('small', { textContent: p.gift })))));
   const done = seen.did.filter(Boolean).length;
@@ -691,7 +692,7 @@ function gods() {
       lair && !lair.asleep ? Object.assign(button('Show its lair', () => { pointTo('lair' + (l.beast - 1)); goTo(lair, 512); }), { ariaLabel: 'Show the lair: ' + seen.beasts[l.beast - 1].name }) : null);
   }));
 }
-sends($('choose'), (f) => { const god = seen.patrons[f.god - 1]; return [{ do: 'patron', planet, god: Number(f.god) }, (result, fee) => tell(god.god + ' watches over you', god.gift + ', on every trip on this planet. ' + landed(result, fee))]; });
+sends($('choose'), (f) => { const god = seen.patrons[f.god - 1]; return [{ do: 'patron', planet, god: Number(f.god) }, (result, fee) => { keepTalk(mineHere(), newTalk()); tell(god.god + ' watches over you', god.gift + ', on every trip on this planet. ' + landed(result, fee)); }]; });
 /** The god of this planet, as patron.js knows them. The chain keeps only which one it is. */
 const patronHere = () => GODS[seen.patron - 1];
 const seedHere = () => seen.seed + ',' + mineHere();
@@ -854,7 +855,7 @@ function ended() {
   if (t.beaten || t.finds.length || t.camps.length || did.hind) keepVase(tripKey(), { planet: seen.name, home: !t.fell, beaten: t.beaten, hind: did.hind, foes: did.foes.slice(0, 2), animals: t.finds.map((f) => seen.species[f.species].name), camps: t.camps.length, won: Boolean(t.conquered) });
   if (page.me && seen.patron) keepTalk(mineHere(), afterTrip(firstMeeting(talk(mineHere()) || newTalk()), { fell: t.fell, did, conquered: Boolean(t.conquered), beasts: t.slain.map((i) => seen.beasts[i].name), animals: t.finds.map((f) => seen.species[f.species].name) }));
   $('end-title').textContent = !t.fell ? 'You are home' : t.hearts > 0 ? 'Your time is over' : 'You fell';
-  $('end-words').textContent = (t.fell ? 'What this trip found is lost' + (t.finds.length ? ', but your raven brought one animal home. ' : '. All that you had before is safe. ') : '') + (t.beaten ? 'You beat ' + plural(t.beaten, 'enemy', 'enemies') + '.' : t.fell ? '' : 'It was a quiet walk.');
+  $('end-words').textContent = (t.fell ? (t.finds.length > 1 ? 'Two animals found the way home, and the rest of this trip is lost. ' : t.finds.length ? 'One animal found the way home, and the rest of this trip is lost. ' : 'What this trip found is lost. ') + 'All that you had before is safe. ' : '') + (t.beaten ? 'You beat ' + plural(t.beaten, 'enemy', 'enemies') + '.' : t.fell ? '' : 'It was a quiet walk.');
   $('end-finds').replaceChildren(...t.finds.map((f) => el('li', {}, portrait(seen.species[f.species].name, CYAN), el('span', { textContent: seen.species[f.species].name + ' from ' + landName(f.land) }))),
     ...t.camps.map((c) => el('li', {}, portrait('camp', '#7CAC58'), el('span', { textContent: landName(c.land) + (c.own ? ': its camp moves' : '') }))),
     ...t.slain.map((i) => el('li', {}, portrait(BEASTS[i], '#7CAC58'), el('span', { textContent: seen.beasts[i].name + ', beaten in its lair' }))),
@@ -862,7 +863,7 @@ function ended() {
   const pays = page.me && worth();
   $('end-cost').textContent = !page.me ? 'This was a walk to try it out. With a wallet you hand in what you bring home, and it is yours.' : !pays ? 'There is nothing to hand in, so it costs nothing.'
     : t.new ? 'The chain plays your trip again and makes ' + plural(t.new, 'NFT', 'NFTs') + '. Each costs ' + nice(seen.mintFee) + ' DUKT: half is burned, and half goes to Pip’s purse. The network’s fee comes on top. If somebody was quicker, you get and pay for what is left.'
-      : t.conquered ? 'The chain plays your attack again. It counts if nobody was quicker and you met the true defence. It costs the network’s fee.'
+      : t.conquered ? 'The chain plays your attack again. It counts if it comes in before your hour is over. It costs the network’s fee.'
       : t.slain.length ? 'The chain plays your fight again and writes the labour down. It costs the network’s fee.'
       : 'Handing it in writes the trip into the story of what you own. It costs the network’s fee.';
   $('end-acts').classList.toggle('one', !pays);
@@ -874,9 +875,9 @@ function ended() {
   show();
 }
 sends($('end').querySelector('form'), () => { const t = trip, had = seen.did; return [{ do: 'trip' }, (result, fee) => {
-  if (result.conquered) return tell('Conquered: ' + landName(t.raid.land), 'You took ' + goods(result.spoils) + '. Its harvest is yours for a week.' + (result.broken ? ' The rival’s ' + seen.buildings[result.broken - 1].name.toLowerCase() + ' lost a size.' : '') + titled(had) + ' ' + landed(result, fee));
+  if (result.conquered) return tell('Conquered: ' + landName(t.raid.land), 'Its harvest is yours for a week, and your stake is back.' + titled(had) + ' ' + landed(result, fee));
   const got = [result.lands && plural(result.lands, 'land', 'lands'), result.animals && plural(result.animals, 'animal', 'animals')].filter(Boolean).join(' and ');
-  tell(got ? 'Yours now: ' + got : 'It is written down', (result.moved ? 'Your camp has moved. ' : '') + (result.late ? 'Somebody was quicker with ' + plural(result.late, 'thing', 'things') + '. ' : '') + (t.conquered ? 'The attack does not count, because the land changed in the meantime. ' : '') + (titled(had) + ' ').trimStart() + landed(result, fee));
+  tell(got ? 'Yours now: ' + got : 'It is written down', (result.moved ? 'Your camp has moved. ' : '') + (result.late ? 'Somebody was quicker with ' + plural(result.late, 'thing', 'things') + '. ' : '') + (t.conquered ? 'The attack does not count, because the hour was over or the sea has taken the camp. ' : '') + (titled(had) + ' ').trimStart() + landed(result, fee));
 }]; });
 
 $('begin').onsubmit = async (e) => {
@@ -931,7 +932,9 @@ function defence(l) {
   const from = [seen.watch + ' of the watch', l.hoplites && l.hoplites + ' drilled', l.helpers && plural(l.helpers, 'from a neighbour', 'from neighbours')].filter(Boolean);
   return plural(l.defenders, 'hoplite defends', 'hoplites defend') + ' it' + (from.length > 1 ? ' (' + from.join(', ') + ')' : '') + '. Formation: ' + seen.formations[l.formation].name.toLowerCase() + '.';
 }
-const truce = (l) => (l.held ? (l.prize ? ' You hold' : ' A rival holds') + ' its harvest for ' + days(l.held) + '.' : '') + (l.peace ? ' Nobody can attack it for ' + days(l.peace) + '.' : '');
+const truce = (l) => (l.held ? (l.prize ? ' You hold' : ' A rival holds') + ' its harvest for ' + days(l.held) + '.' : '') + flag(l);
+/** Whether anybody can be challenged there, in words. */
+const flag = (l) => (l.rival ? ' A rival has challenged you. Until the attack comes or ' + days(l.rival) + ' are over, the defence stays as it was then.' : l.peace ? ' There is peace on it for ' + days(l.peace) + '.' : l.banner ? ' The red banner flies for ' + days(l.banner) + '.' : ' No banner flies, so nobody can attack it.');
 /** A rival's land whose harvest the player holds. */
 const prize = (l) => nft('hoplite', '#7CAC58', landName(l.number), ['A rival’s land. Its harvest is yours for ' + days(l.held) + '.', 'Each day: ' + goods(l.daily), 'Waiting: ' + goods(l.waiting)], showing(l));
 const showing = (l) => button('Show it', () => goTo(l, 64));
@@ -959,20 +962,34 @@ $('drill-more').onchange = $('drill-how').onchange = drilled;
 sends($('drill').querySelector('form'), (f) => [{ do: 'drill', planet, land: drills.number, hoplites: Number(f.hoplites), formation: Number(f.formation) }, 'The defence stands']);
 
 const FAR = 6; // lands away, about as far as a trip can go and come back
-/** The camps that a trip from the chosen place can attack, the nearest first. */
+/** The camp that the next trip can attack: the one whose owner this player has challenged. */
 function targets() {
   const from = Number($('start').value), far = (n) => Math.max(Math.abs(n % LANDS - from % LANDS), Math.abs(Math.floor(n / LANDS) - Math.floor(from / LANDS)));
-  const all = seen.holds || !Number(seen.trips) ? [] : seen.lands.filter((l) => !l.mine && !l.asleep && !l.peace && far(l.number) <= FAR).sort((a, b) => far(a.number) - far(b.number));
-  options($('attack'), [[0, 'To explore'], ...all.map((l) => [l.number + 1, 'To attack ' + landName(l.number) + ': ' + plural(l.defenders, 'hoplite', 'hoplites')])]);
+  const all = seen.lands.filter((l) => l.dare && !l.asleep);
+  options($('attack'), [[0, 'To explore'], ...all.map((l) => [l.number + 1, 'To attack ' + landName(l.number) + ': ' + plural(l.defenders, 'hoplite', 'hoplites') + ', ' + days(l.dare) + ' left'])]);
+  if (all.length && $('attacks').hidden) $('attack').value = all[0].number + 1; // the hour runs
   $('attacks').hidden = !all.length;
   const l = all.find((one) => one.number + 1 === Number($('attack').value));
   $('attack-words').hidden = !l && !seen.holds;
-  $('attack-words').textContent = l ? defence(l) + ' If you win and come home, its harvest is yours for a week and its biggest building loses a size. The land stays with its owner.'
-    : seen.holds ? 'You hold a rival’s harvest for ' + days(seen.holds) + '. After that you can attack again.' : '';
+  $('attack-words').textContent = l ? defence(l) + ' It is ' + plural(far(l.number), 'land', 'lands') + ' away from there. If you win and hand the trip in within ' + days(l.dare) + ', your stake comes back and its harvest is yours for a week. The land stays with its owner.'
+    : all.length ? 'Your challenge is open for ' + days(all[0].dare) + '. After that your stake belongs to the owner.' : seen.holds ? 'You hold a rival’s harvest for ' + days(seen.holds) + '. After that you can challenge again.' : '';
 }
 $('attack').onchange = targets;
 $('start').onchange = () => { targets(); plan(); };
 $('aim').onchange = () => plan(true);
+
+/** The rivals who fly a red banner close to an own one, the nearest first, each with the own land the challenge comes from. */
+function rivals() {
+  const bases = seen.lands.filter((l) => l.mine && l.open);
+  if (seen.holds || !bases.length) return [];
+  const far = (a, b) => Math.max(Math.abs(a.number % LANDS - b.number % LANDS), Math.abs(Math.floor(a.number / LANDS) - Math.floor(b.number / LANDS)));
+  return seen.lands.filter((l) => !l.mine && l.open).map((l) => { const base = bases.toSorted((a, b) => far(a, l) - far(b, l))[0]; return { l, base, far: far(base, l) }; })
+    .filter((r) => r.far <= FAR).sort((a, b) => a.far - b.far).slice(0, 5);
+}
+const total = () => GOODS.reduce((n, k) => n + Number(seen.goods[k] || 0), 0);
+const rival = ({ l, base, far }) => nft('hoplite', '#C8553D', landName(l.number) + ', a rival', ['The red banner flies here, ' + plural(far, 'land', 'lands') + ' from yours. ' + defence(l),
+  'A challenge sets ' + count(l.stake) + ' of your goods aside, as many as this land gives in a week. You have an hour to win there and hand the trip in. If you do, the stake comes back and the harvest is yours for a week. If not, the stake is the owner’s.' + (total() < l.stake ? ' Your store has only ' + count(total()) + '.' : '')],
+showing(l), Object.assign(button('Challenge the owner', press({ do: 'challenge', planet, land: l.number, base: base.number }, (result, fee) => tell('The challenge stands', 'You have an hour. Set out to attack ' + landName(l.number) + ' in the form for the next trip. ' + landed(result, fee)))), { disabled: total() < l.stake }));
 
 /** One of the player's lands, as the map room shows it. */
 function room(l) {
@@ -980,21 +997,23 @@ function room(l) {
   const lines = l.asleep ? ['Its camp sleeps under water and gives nothing. Build a new one higher up.']
     : ['Each day: ' + goods(l.daily), l.held ? 'A rival holds its harvest for ' + days(l.held) + '. Until then you cannot build here.' : 'Waiting: ' + goods(l.waiting) + (l.full ? '. No more comes in until you collect it.' : ''),
       l.sleeps ? 'The sea reaches its camp in about ' + days(l.sleeps) + '.' : 'The sea never reaches its camp.',
-      defence(l) + (l.peace ? ' Nobody can attack it for ' + days(l.peace) + '.' : '') + (l.rests ? ' You can change the defence again in ' + days(l.rests) + '.' : '')];
+      defence(l) + flag(l)];
   const box = nft(l.asleep ? 'asleep' : 'camp', l.asleep ? '#2D689E' : '#7CAC58', landName(l.number) + (l.number === seen.first ? ', the first land' : ''), lines,
     showing(l),
-    ...(l.asleep ? [] : [Object.assign(button('Defend it', () => drill(l)), { disabled: Boolean(l.rests) })]),
+    ...(l.asleep ? [] : [button('Defend it', () => drill(l)), ...(l.peace ? [] : [button(l.banner ? 'Raise the banner anew' : 'Raise the red banner', () => { hoists = l; $('banner-title').textContent = 'The red banner over ' + landName(l.number); $('banner').querySelector('.wrong').hidden = true; $('banner').showModal(); })])]),
     button('Give it away', () => give(landName(l.number), { do: 'give_land', planet, land: l.number })));
   if (!l.asleep) box.append(el('ul', { className: 'built' }, ...seen.buildings.map((b, i) => {
-    const cost = l.costs[i];
-    const enough = cost && !l.held && GOODS.every((k) => Number(seen.goods[k] || 0) + Number(l.waiting[k] || 0) >= Number(cost[k] || 0));
-    const go = cost && el('button', { type: 'button', disabled: !enough, onclick: press({ do: 'build', planet, land: l.number, building: i }, (result, fee) => tell(b.name + ', size ' + result.size, landed(result, fee) + titled(had))) },
+    const able = (cost) => cost && !l.held && GOODS.every((k) => Number(seen.goods[k] || 0) + Number(l.waiting[k] || 0) >= Number(cost[k] || 0));
+    const swap = !able(l.costs[i]) && Boolean(able(l.swaps[i])), cost = swap ? l.swaps[i] : l.costs[i], enough = able(cost);
+    const go = cost && el('button', { type: 'button', disabled: !enough, onclick: press({ do: 'build', planet, land: l.number, building: i, swap }, (result, fee) => tell(b.name + ', size ' + result.size, landed(result, fee) + titled(had))) },
       el('b', { textContent: l.buildings[i] ? 'Make it bigger' : 'Build it' }), el('small', { textContent: goods(cost) }));
     go?.setAttribute('aria-label', (l.buildings[i] ? 'Make the ' + b.name.toLowerCase() + ' bigger for ' : 'Build a ' + b.name.toLowerCase() + ' for ') + goods(cost));
     return el('li', {}, portrait(BUILT[i], l.buildings[i] ? '#7CAC58' : '#94693A55'), el('div', {}, el('h4', { textContent: b.name + (l.buildings[i] ? ', size ' + l.buildings[i] + ' of 3' : '') }), el('p', { className: 'quiet', textContent: b.does + (l.buildings[i] ? '' : ', for each size') + '.' })), go || el('span', { className: 'quiet', textContent: 'As big as it gets' }));
   })));
   return box;
 }
+let hoists = null; // the land over which the open form raises the banner
+sends($('banner').querySelector('form'), () => [{ do: 'banner', planet, land: hoists.number }, 'The red banner flies']);
 const button = (words, onclick) => el('button', { type: 'button', textContent: words, onclick });
 const nothing = (words) => [el('li', { className: 'block quiet', textContent: words })];
 const days = (s) => (s > 172800 ? plural(Math.round(s / 86400), 'day', 'days') : s > 7200 ? plural(Math.round(s / 3600), 'hour', 'hours') : plural(Math.max(1, Math.round(s / 60)), 'minute', 'minutes'));
@@ -1021,7 +1040,7 @@ function show() {
     options($('aim'), aims());
     options($('start'), spots().map((s) => [s.land, s.words]));
     options($('along'), [[0, 'Nobody'], ...seen.animals.map((a) => [a.id + 1, seen.species[a.species].name + ': ' + seen.species[a.species].gift.toLowerCase()])]);
-    $('cost').textContent = 'Walking is free. Only making, changing or giving away an NFT costs a fee: ' + nice(seen.mintFee) + ' DUKT for each new one, and the network’s fee. You can still free ' + plural(seen.room, 'land', 'lands') + ' on this planet.' + (seen.founded ? ' You opened this planet, so a quarter of these fees comes to you.' : '');
+    $('cost').textContent = 'Walking is free. Only making, changing or giving away an NFT costs a fee: ' + nice(seen.mintFee) + ' DUKT for each new one, and the network’s fee. You can still free ' + plural(seen.room, 'land', 'lands') + ' on this planet.';
     targets();
     plan();
   }
@@ -1044,7 +1063,7 @@ function show() {
     $('collect').disabled = !ripe.length;
     $('collect').onclick = press({ do: 'harvest', planet, lands: ripe.map((l) => l.number) }, (result, fee) => tell('Collected', goods(result.goods) + '.' + titled(had) + ' ' + landed(result, fee)));
     replace($('waits'), waits);
-    replace2($('lands'), JSON.stringify([seen.goods, [...mine, ...prizes].map((l) => ({ ...l, ...Object.fromEntries(['sleeps', 'held', 'peace', 'rests'].map((k) => [k, l[k] && days(l[k])])) }))]), () => (mine.length || prizes.length ? [...mine.map(room), ...prizes.map(prize)] : nothing('No land yet. Beat the guards of one and build a camp. Touch a land on the map to see what it would give.')));
+    replace2($('lands'), JSON.stringify([seen.goods, rivals().map((r) => [r.l.number, r.l.stake, r.l.defenders, r.base.number]), [...mine, ...prizes].map((l) => ({ ...l, ...Object.fromEntries(['sleeps', 'held', 'peace', 'banner', 'rival'].map((k) => [k, l[k] && days(l[k])])) }))]), () => (mine.length || prizes.length ? [...mine.map(room), ...prizes.map(prize), ...rivals().map(rival)] : nothing('No land yet. Beat the guards of one and build a camp. Touch a land on the map to see what it would give.')));
     replace2($('animals'), 'animals' + JSON.stringify(seen.animals), () => (seen.animals.length ? seen.animals.map((a) => nft(seen.species[a.species].name, CYAN, seen.species[a.species].name + ' from ' + landName(a.land),
       [seen.species[a.species].gift, plural(a.trips, 'trip', 'trips') + ' together, ' + plural(a.beaten, 'enemy', 'enemies') + ' beaten, ' + plural(a.farthest, 'land', 'lands') + ' from the start at most'],
       button('Give it away', () => give('the ' + seen.species[a.species].name.toLowerCase(), { do: 'give_animal', planet, animal: a.id })))) : nothing('No animal yet. Each lives in a cyan shape that stands still.')));

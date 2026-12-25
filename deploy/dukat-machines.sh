@@ -314,7 +314,7 @@ if p != open(sys.argv[2]).read().strip(): print(p)' "$1/data/upgrade-info.json" 
 }
 
 status() {
-  local name now memory signs total=0 there=0 line
+  local name now memory signs away=() line
   read -r -a now < <(state 127.0.0.1) || true
   if [ -z "${now[*]}" ]; then
     say "This computer's own node does not answer. See: dukat-laptop status"
@@ -323,26 +323,34 @@ status() {
   fi
   if [ -z "$(machines)" ]; then say "There are no machines yet."; return; fi
   for name in $(machines); do
-    if [ -n "$(stopped_for "$BASE/$name")" ]; then say "$name waits for the chain's new version: bash $0 upgrade"; continue; fi
+    if [ -n "$(stopped_for "$BASE/$name")" ]; then say "$name waits for the chain's new version: bash $0 upgrade"; away+=("$name"); continue; fi
     case "$(systemctl --user is-active "dukat-$name.service" || true)" in
-      activating | failed) say "$name stops again and again. See: bash $0 logs $name"; continue ;;
+      activating | failed) say "$name stops again and again. See: bash $0 logs $name"; away+=("$name"); continue ;;
     esac
-    if ! running "$name"; then say "$name stands still. To go on: bash $0 start $name"; continue; fi
+    if ! running "$name"; then say "$name stands still. To go on: bash $0 start $name"; away+=("$name"); continue; fi
     read -r -a now < <(state "$(ip_of "$name")") || true
-    if [ -z "${now[*]}" ]; then say "$name has started and does not answer yet"; continue; fi
+    if [ -z "${now[*]}" ]; then say "$name has started and does not answer yet"; away+=("$name"); continue; fi
     memory="$(systemctl --user show -p MemoryCurrent --value "dukat-$name.service")"
     [[ "$memory" =~ ^[0-9]{1,15}$ ]] && memory="$((memory / 1048576)) of $MEMORY MB" || memory="unknown"
-    if [ "${now[1]}" = true ] || [ "${now[0]}" = 0 ]; then signs="still fetches blocks"; elif [ "${now[2]}" != 0 ]; then signs="signs with ${now[2]} DUKT"; else signs="follows the chain and signs nothing"; fi
+    if [ "${now[1]}" = true ] || [ "${now[0]}" = 0 ]; then signs="still fetches blocks"; away+=("$name"); elif [ "${now[2]}" != 0 ]; then signs="signs with ${now[2]} DUKT"; else signs="follows the chain and signs nothing"; fi
     say "$name: block ${now[0]}, $signs, memory $memory, $(du -sm "$BASE/$name" | cut -f 1) MB on disk"
   done
-  line="$(ask 127.0.0.1 'validators?per_page=100' | python3 -I -c '
+  line="$(for name in "${away[@]}"; do field "$BASE/$name/card.json" signer; done | python3 -I -c '
 import json, sys
-p = sorted((int(v["voting_power"]) for v in json.load(sys.stdin)["result"]["validators"]), reverse=True)
-print(len(p), "may" if 3 * p[0] < sum(p) else "may not")' 2> /dev/null || true)"
-  read -r total there <<< "$line" || true
-  if [ -n "$line" ]; then
-    if [ "$there" = may ]; then say "$total validators sign. Any one of them may be missing, and the chain goes on."; else say "$total validator(s) sign. If the largest one is missing, the chain waits for it."; fi
-  fi
+away = set(sys.stdin.read().split())
+all = [(int(v["voting_power"]), v["pub_key"]["value"] in away) for v in json.loads(sys.argv[1])["result"]["validators"]]
+total, gone = sum(p for p, _ in all), sum(p for p, a in all if a)
+there = [p for p, a in all if not a]
+n = len(all) - len(there)
+who = f"{len(all)} validators, {n} of them away." if n else f"{len(all)} validator{chr(115) * (len(all) > 1)}, all there."
+if 3 * (total - gone) <= 2 * total:
+    print(who, "The chain waits until more than two thirds of the stake are back.")
+elif 3 * (total - gone - max(there)) > 2 * total:
+    print(who, "Any one more may be missing, and the chain goes on." if n else "Any one of them may be missing, and the chain goes on.")
+else:
+    print(who, "The chain goes on. If the largest one there is missing too, the chain waits for it." if n else "If the largest one is missing, the chain waits for it.")
+' "$(ask 127.0.0.1 'validators?per_page=100')" 2> /dev/null || true)"
+  [ -z "$line" ] || say "$line"
 }
 
 # next finds out from the chain what is missing, and lets dukat-wallet do it. Every signature is yours: dukat-wallet

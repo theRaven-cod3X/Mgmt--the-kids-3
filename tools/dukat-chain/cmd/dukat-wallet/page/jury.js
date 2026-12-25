@@ -1,6 +1,6 @@
 // The juries on the wallet's page: cases, the lot, a juror's answer, and the three forms that begin something.
 import { $, el, nice, page, press, replace, sends } from './keplr.js';
-import { form } from './forms.js';
+import { form, openSealed, remembers, sealed } from './forms.js';
 
 /** What "true", "false" and "contested" mean for each kind of case. */
 const WORDS = {
@@ -11,6 +11,7 @@ const WORDS = {
   grant: { true: 'The work is done', false: 'It is not done', contested: 'In between' },
   honour: { true: 'It happened', false: 'It did not', contested: 'In between' },
   mosaic: { true: 'It keeps the rules', false: 'It breaks them', contested: 'In between' },
+  urgent: { true: 'It cannot wait', false: 'It can wait', contested: 'In between' },
 };
 const words = (x) => WORDS[Object.keys(x.matter)[0]] || { true: 'Yes', false: 'No', contested: 'In between' };
 
@@ -29,10 +30,13 @@ function road(x, now, until) {
   switch (x.state) {
     case 'lot': return x.round_at > now() ? { at: 0, says: 'The number that draws the jury comes in ' + until(x.round_at) + '. Nobody knows it before.' }
       : { at: 0, says: 'The number is out. Anyone can draw the jury with it.' };
-    case 'open': return { at: 1, says: 'The jury answers for ' + until(x.closes) + ' more. ' + x.needed + ' of ' + x.seats + ' must agree.' };
-    case 'ready': return x.seats ? { at: 2, says: 'The outcome is certain or the time is over. Anyone can close the case.' }
+    case 'open': return { at: 1, says: (x.redrawn ? 'Too few of the first jury answered, so a second one was drawn. ' : '') + (x.seal_until
+      ? 'The jurors seal their answers for ' + until(x.seal_until) + ' more, so nobody knows what the others said. ' + (x.sealed || 0) + ' of ' + x.seats + ' are in, and ' + x.needed + ' must agree.'
+      : 'The jury answers for ' + until(x.closes) + ' more. ' + x.needed + ' of ' + x.seats + ' must agree.') };
+    case 'opening': return { at: 2, says: 'The jurors open their answers within ' + until(x.closes) + '. One that stays closed does not count. ' + x.needed + ' of ' + x.seats + ' must agree.' };
+    case 'ready': return x.seats ? { at: 3, says: 'Every answer is open or the time is over. Anyone can close the case.' }
       : { at: 0, says: 'Nobody drew the jury in time. Anyone can close the case.' };
-    case 'lapsed': return { over: true, says: 'It ended without a verdict, because no jury was drawn.' };
+    case 'lapsed': return { over: true, says: 'It ended without a verdict, because no jury was drawn or two of them stayed silent.' };
     case 'decided': return { over: true, says: x.verdict === 'contested' ? 'The jury did not agree.' : 'The jury says: ' + words(x)[x.verdict].toLowerCase() + '.' };
     default: return { at: -1, says: 'The chain calls its state “' + x.state + '”.' };
   }
@@ -44,7 +48,7 @@ function caseCard(x, seen, now, until) {
     el('p', { className: 'quiet small', textContent: 'Case ' + x.id }),
     el('h3', { textContent: x.question }),
     ...x.about.map((line) => el('p', { className: 'does', textContent: line })));
-  if (!over) card.append(el('ol', { className: 'stages' }, ...['Lot', 'Jury', 'Verdict'].map((name, i) => {
+  if (!over) card.append(el('ol', { className: 'stages' }, ...(x.matter.panel ? ['Lot', 'Panel', 'Advice'] : ['Lot', 'Sealed answers', 'Answers open', 'Verdict']).map((name, i) => {
     const li = el('li', { textContent: name, className: i < at ? 'done' : i === at ? 'now' : '' });
     if (i === at) li.setAttribute('aria-current', 'step');
     return li;
@@ -58,6 +62,7 @@ function caseCard(x, seen, now, until) {
   })));
   for (const note of x.advice || []) card.append(el('p', { className: 'does', textContent: note }));
   if (!page.me) return { card, over };
+  const mine = { vote: 'case', id: x.id, stage: x.redrawn ? 2 : 1 };
   const acts = el('div', { className: 'acts' });
   const button = (text, intent, done, className = '') => acts.append(el('button', { textContent: text, className, onclick: press(intent, done) }));
   if (x.mine) card.append(el('p', { className: 'quiet', textContent: 'You answered “' + words(x)[x.mine === 'between' ? 'contested' : x.mine].toLowerCase() + '”. An answer is final.' }));
@@ -68,10 +73,15 @@ function caseCard(x, seen, now, until) {
         { name: 'text', label: 'Why?', small: 'Everyone can read it before the second vote. You can leave it empty', kind: 'long', most: 500, free: true }],
       write: (f) => [{ do: 'answer', id: x.id, ...f }, 'Your advice is in'] }) }));
   } else if (x.state === 'open' && x.juror && !x.mine) {
-    card.append(el('p', { textContent: 'The lot drew you for this jury.' }), el('p', { className: 'quiet small', textContent: 'An answer is final, and everyone can see it.' }));
-    button(words(x).true, { do: 'answer', id: x.id, choice: 'true' }, 'You answered');
-    button(words(x).false, { do: 'answer', id: x.id, choice: 'false' }, 'You answered');
-    button(words(x).contested, { do: 'answer', id: x.id, choice: 'between' }, 'You answered');
+    card.append(el('p', { textContent: 'The lot drew you for this jury.' }), el('p', { className: 'quiet small', textContent: x.handed ? 'Your sealed answer is in. Another one takes its place.'
+      : 'Your answer goes in sealed. Come back with this browser and open it once the time to seal is over. Then everyone can see it.' }));
+    for (const choice of ['true', 'false', 'between']) {
+      acts.append(el('button', { textContent: words(x)[choice === 'between' ? 'contested' : choice], onclick: (e) => press(...sealed(mine, choice))(e) }));
+    }
+  }
+  if (x.state === 'opening' && x.handed) {
+    card.append(el('p', { className: 'quiet', textContent: remembers(mine) ? 'Your sealed answer is in. This browser knows what is in it.' : 'Your answer was sealed somewhere else, and only that browser or program can open it.' }));
+    acts.append(el('button', { textContent: 'Open my answer', className: 'go', onclick: openSealed(mine) }));
   }
   if (x.state === 'ready') button('Close the case', { do: 'close_case', id: x.id }, 'The case is closed', 'go');
   if (x.state === 'decided' && x.matter.fact && (seen.votes || seen.founder)) {
@@ -83,6 +93,16 @@ function caseCard(x, seen, now, until) {
   if (acts.childElementCount) card.append(acts);
   return { card, over };
 }
+
+/** The button on new code before its vote: a jury may say that it cannot wait for two votes. */
+export function urgentButton(p, seen) {
+  const code = p.actions.length > 0 && p.actions.every((a) => CODE.some((k) => k in a));
+  if (!seen.juries || !seen.votes || p.state !== 'deliberation' || p.kind !== 'charter' || !code || p.urgent || seen.juries.cases.some((x) => x.matter.urgent?.proposal === p.id)) return null;
+  return el('button', { textContent: 'Ask a jury to hurry it', onclick: () => form({ title: 'Can this not wait?', words: 'If a jury agrees, one vote of seven days decides on “' + p.title + '”, still by two thirds.',
+    fields: [{ name: 'reason', label: 'What would happen meanwhile?', small: 'Everyone can read this on the chain. Leave out what would help an attacker', kind: 'long', most: 500 }],
+    write: (f) => [{ do: 'open_case', matter: { urgent: { proposal: p.id, reason: f.reason } } }, 'The case is open'] }) });
+}
+const CODE = ['approve_code', 'migrate', 'upgrade'];
 
 /** What jury duty pays, what waits for this wallet, and whether the purse can pay it. Older juries know no pay. */
 function showPay() {

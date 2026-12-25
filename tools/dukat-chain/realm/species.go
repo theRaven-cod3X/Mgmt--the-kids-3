@@ -42,7 +42,7 @@ var AllSpecies = []Species{
 	frog:     {"Frog", []string{".o/o.o/.o"}, "Swamp does not slow you", "Leto turned unkind farmers into frogs"},
 	ant:      {"Ant", []string{".oo/o..o/o..o/.oo"}, "You gather wood and stone twice as fast", "Zeus made the hard-working Myrmidons out of ants"},
 	owl:      {"Owl", []string{"..o/.o.o/o.o/oo", "..o/.o.o/o.o/.o"}, "Your strike reaches two squares", "It sits on the shoulder of Athena"},
-	raven:    {"Raven", nil, "If you fall, it still brings your first animal home", "Apollo's messenger, once white"},
+	raven:    {"Raven", nil, "If you fall, it brings one more animal home", "Apollo's messenger, once white"},
 }
 
 func speciesOf(shape [][2]int) int {

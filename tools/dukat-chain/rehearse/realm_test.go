@@ -108,6 +108,7 @@ func TestTheBigWorld(t *testing.T) {
 	require.Contains(t, signAndSend(t, key, answers{"do": "build", "land": land["number"], "building": 0}), "it takes")
 	require.EqualValues(t, 2, land["defenders"])
 	require.NotZero(t, land["peace"])
+	require.Contains(t, signAndSend(t, key, answers{"do": "banner", "land": land["number"]}), "peace")
 	require.Contains(t, signAndSend(t, key, answers{"do": "drill", "land": land["number"], "hoplites": 1}), "it takes")
 	require.Empty(t, signAndSend(t, key, answers{"do": "drill", "land": land["number"], "formation": 1}))
 	_, problem = visit(t, "/api/realm/begin", answers{"address": me, "start": start, "attack": land["number"].(float64) + 1})
@@ -137,6 +138,7 @@ func TestTheBigWorld(t *testing.T) {
 	require.Equal(t, false, all["lands"].([]any)[0].(answers)["mine"])
 	require.EqualValues(t, 1, all["lands"].([]any)[0].(answers)["formation"], "the defence goes with the land")
 	_, problem = visit(t, "/api/realm/begin", answers{"address": me, "start": start, "attack": land["number"].(float64) + 1})
-	require.Contains(t, problem, "peace")
+	require.Contains(t, problem, "challenge the owner")
+	require.Contains(t, signAndSend(t, key, answers{"do": "challenge", "land": land["number"], "base": land["number"]}), "banner")
 	require.NotEmpty(t, signAndSend(t, key, answers{"do": "give_land", "land": land["number"], "to": other}))
 }

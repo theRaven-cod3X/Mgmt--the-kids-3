@@ -11,7 +11,7 @@
 //
 // Nothing here is sent anywhere or stored; every function is pure. Amounts are BigInt micro-dukáty.
 import { MONEY_BOUNDS, spendAllowed, spendKind } from './economy.js';
-import { changeRules, executionAt, MAJORITY_OF, reviewOutcome, RULES } from './governance.js';
+import { changeRules, executionAt, JOIN_TOGETHER, loosens, MAJORITY_OF, reviewOutcome, RULES } from './governance.js';
 import { KEEPING } from './consensus.js';
 
 const DAY = 86_400_000;
@@ -35,19 +35,38 @@ const RESERVE_PERCENT = 3n;
  *   | { type: 'cancel-task', id: string }
  *   | { type: 'stake-treasury', amount: bigint, treasury: bigint }
  *   | { type: 'jury-rules', jurySize: number, juryDays: number, verdictShare: number }
+ *   | { type: 'rules', changes: Record<string, unknown> }
  *   | { type: 'fact-kinds', kinds: readonly string[] }
  *   | { type: 'set-verdict', world: string, kind: string, value: string, verdict: import('./governance.js').Verdict }
  *   | { type: 'software-upgrade', name: string, height: number }} Action
  */
 
+/** New code, for a contract or for the chain. @param {Action} a */
+const isCode = (a) => a.type === 'store-code' || a.type === 'migrate' || a.type === 'software-upgrade';
+const CODE = 'New code for the DAO\'s contracts or for the chain is decided like a change to the Charter.';
+
+/**
+ * A changed rule: inside its bounds, and by the Charter's majority when it loosens the one in force.
+ * @param {Record<string, unknown>} changes @param {Readonly<import('./governance.js').Rules>} now
+ * @param {import('./governance.js').ProposalKind} kind
+ */
+function ruleProblem(changes, now, kind) {
+  let next;
+  try { next = changeRules(now, changes); } catch (e) { return /** @type {Error} */ (e).message; }
+  const what = MAJORITY_OF[kind] === 'charter' ? null : loosens(next, now);
+  return what && `This would mean ${what}. Loosening a rule that protects the members is decided like a change to the Charter.`;
+}
+
 /**
  * What is wrong with one action, or null when the Charter allows it. The chain's contract runs the same checks
  * before it dispatches anything.
  * @param {Action} action
- * @param {{ timelock: string, storedByVote: readonly string[], kind: import('./governance.js').ProposalKind }} context
+ * @param {{ timelock: string, storedByVote: readonly string[], kind: import('./governance.js').ProposalKind, rules?: Readonly<import('./governance.js').Rules> }} context
+ *   with the rules in force, since a new rule is compared with them
  * @returns {string | null}
  */
-export function actionProblem(action, { timelock, storedByVote, kind }) {
+export function actionProblem(action, { timelock, storedByVote, kind, rules = RULES }) {
+  if (isCode(action) && MAJORITY_OF[kind] === 'ordinary') return CODE;
   switch (action.type) {
     case 'mint-params': {
       // x/mint moves inflation between a floor and a ceiling on its own. The Charter fixes one number, so both are set to it.
@@ -71,7 +90,9 @@ export function actionProblem(action, { timelock, storedByVote, kind }) {
       if (action.newAdmin !== timelock) return 'A DAO contract\'s admin is the timelock and nothing else: no person\'s key, and never no admin at all.';
       return null;
     case 'update-members':
+      if (action.remove.length) return 'No vote ends a membership. A member leaves, and a jury ends one that a person holds twice.';
       if (action.add.some((m) => m.weight !== 1)) return 'One member, one vote: every member weighs 1.';
+      if (action.add.length > JOIN_TOGETHER && MAJORITY_OF[kind] === 'ordinary') return 'Adding this many members at once is decided like a change to the Charter.';
       return null;
     case 'spend': {
       if (!spendAllowed(action.amount, action.spentThisYear, action.treasuryAtYearStart)) return 'Over the treasury\'s yearly ceiling.';
@@ -97,8 +118,9 @@ export function actionProblem(action, { timelock, storedByVote, kind }) {
       if (action.amount > action.treasury) return 'The treasury does not hold that much.';
       return spendKind(action.amount, action.treasury) === 'charter' && MAJORITY_OF[kind] !== 'charter' ? 'Stake this big is decided like a change to the Charter.' : null;
     case 'jury-rules':
-      try { changeRules(RULES, { jurySize: action.jurySize, juryDays: action.juryDays, verdictShare: action.verdictShare }); } catch (e) { return /** @type {Error} */ (e).message; }
-      return null;
+      return ruleProblem({ jurySize: action.jurySize, juryDays: action.juryDays, verdictShare: action.verdictShare }, rules, kind);
+    case 'rules':
+      return ruleProblem(action.changes, rules, kind);
     case 'fact-kinds': {
       const names = new Set(action.kinds.map((k) => k.toLowerCase()));
       return names.size >= 1 && names.size <= 50 && names.size === action.kinds.length && action.kinds.every((k) => k && k.trim() === k && [...k].length <= 40) ? null : 'A world has 1 to 50 kinds of facts, each with its own name of up to 40 letters.';
@@ -141,11 +163,12 @@ export const mayPropose = (by, { founding, founder, assembly, members = [] }, wa
 /**
  * Queues an adopted proposal's actions. Each is checked now; the wait counts from the later of the count and the
  * queueing, so nobody can queue late and run early.
- * @param {{ proposal: string, kind: import('./governance.js').ProposalKind, passed: boolean, countedAt: number, actions: Action[], by: string, at: number }} q
- * @param {{ founding: boolean, founder: string, assembly: string, members?: readonly string[], timelock: string, storedByVote: readonly string[] }} context
+ * New code that a jury found urgent waits only as long as an ordinary decision.
+ * @param {{ proposal: string, kind: import('./governance.js').ProposalKind, passed: boolean, countedAt: number, actions: Action[], by: string, at: number, urgent?: boolean }} q
+ * @param {{ founding: boolean, founder: string, assembly: string, members?: readonly string[], timelock: string, storedByVote: readonly string[], rules?: Readonly<import('./governance.js').Rules> }} context
  * @returns {Queued}
  */
-export function queue({ proposal, kind, passed, countedAt, actions, by, at }, context) {
+export function queue({ proposal, kind, passed, countedAt, actions, by, at, urgent = false }, context) {
   if (!mayPropose(by, context, at - countedAt)) throw new Error(context.founding ? 'In the founding term only the Founder queues, and only what the Assembly decided. Any member may, 14 days after the vote.' : 'Only the Assembly\'s contract queues.');
   if (passed !== true) throw new Error('Only an adopted proposal is carried out.');
   if (MAJORITY_OF[kind] === 'recall' && actions.some((a) => a.type !== 'revoke-licence')) throw new Error('A recall or a censure removes a person; it changes no contract and no setting. Only a validator\'s licence is taken back here.');
@@ -154,7 +177,8 @@ export function queue({ proposal, kind, passed, countedAt, actions, by, at }, co
     const why = actionProblem(a, { ...context, kind });
     if (why) throw new Error(why);
   }
-  const ready = Math.max(executionAt(kind, countedAt), executionAt(kind, at));
+  if (urgent && (MAJORITY_OF[kind] !== 'charter' || !actions.every(isCode))) throw new Error('Only new code is ever urgent, by the Charter\'s majority.');
+  const ready = executionAt(urgent ? 'ordinary' : kind, Math.max(countedAt, at), context.rules);
   return Object.freeze({ proposal, kind, actions: Object.freeze([...actions]), queuedAt: at, readyAt: ready, done: false });
 }
 

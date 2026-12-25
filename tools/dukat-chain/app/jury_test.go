@@ -59,7 +59,7 @@ func (d *dao) jury(id int) (c juryCase) {
 	return c
 }
 
-// judge draws the jury of a case, lets everyone on it say the same, and closes it.
+// judge draws the jury of a case, lets everyone on it seal and open the same answer, and closes it.
 func (d *dao) judge(id int, answer string, members []*secp256k1.PrivKey) {
 	d.t.Helper()
 	d.block(time.Unix(d.jury(id).RoundAt, 0).Sub(d.now), nil)
@@ -68,7 +68,12 @@ func (d *dao) judge(id int, answer string, members []*secp256k1.PrivKey) {
 	require.Equal(d.t, 25, c.Seats)
 	for _, key := range members {
 		if slices.Contains(c.Jurors, juror{account(key).String()}) {
-			d.ok(d.call(key, juryCode, object{"answer": object{"case": id, "answer": answer}}))
+			d.ok(d.call(key, juryCode, object{"seal": object{"case": id, "hash": testSeal("case", id, 1, account(key).String(), answer)}}))
+		}
+	}
+	for _, key := range members {
+		if slices.Contains(c.Jurors, juror{account(key).String()}) {
+			d.ok(d.call(key, juryCode, object{"open_answer": object{"case": id, "answer": answer, "salt": testSalt}}))
 		}
 	}
 	d.ok(d.call(d.outsider, juryCode, object{"close": object{"case": id}}))
@@ -148,7 +153,7 @@ func TestJuriesJudgeAndTheAssemblyMoves(t *testing.T) {
 	// The members change a rule, one joins and one leaves. Then all of it moves to a new chain.
 	d.ok(d.propose("ordinary",
 		object{"set_maturity": object{"days": 40}},
-		object{"set_jury_rules": object{"rules": object{"seats": 9, "days": 5, "share": "0.6"}}},
+		object{"set_jury_rules": object{"rules": object{"seats": 27, "days": 9, "share": "0.65"}}},
 		object{"set_fact_kinds": object{"kinds": []string{"Myth", "Colour"}}},
 		object{"update_members": object{"add": []string{account(d.outsider).String()}, "remove": []string{}}}))
 	d.block(21*day, nil)
@@ -165,7 +170,7 @@ func TestJuriesJudgeAndTheAssemblyMoves(t *testing.T) {
 	require.Equal(t, uint64(40), moved.MaturityDays)
 	require.Equal(t, []string{"Myth", "Colour"}, moved.FactKinds)
 	require.Len(t, moved.Facts, 1)
-	require.Contains(t, string(moved.JuryRules), `"seats":9`)
+	require.Contains(t, string(moved.JuryRules), `"seats":27`)
 
 	// It goes through a file, as it does between two servers.
 	file, err := json.Marshal(carried)

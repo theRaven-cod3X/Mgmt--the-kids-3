@@ -130,7 +130,7 @@ dukatd query wasm contract-state smart ADDRESS '{"proposals":{}}'
 
 ## Juries
 
-A member brings a case to the contract `dao-jury`, 25 members drawn by lot answer true, false or in between, and 15 of the 25 must agree. Anything else is contested. The jury has seven days from the draw.
+A member brings a case to the contract `dao-jury`, 25 members drawn by lot answer true, false or in between, and 15 of the 25 must agree. Anything else is contested. The jury has seven days from the draw: four to hand in sealed answers and three to open them. If everyone has sealed, the opening begins at once.
 
 | A case | True | Contested |
 |---|---|---|
@@ -140,10 +140,13 @@ A member brings a case to the contract `dao-jury`, 25 members drawn by lot answe
 | The work of a grant was done and published | The second half is paid | The second half is paid. Only a jury's no sends it back |
 | What an honour was given for really happened | It stays | It stays. A jury's no strikes it |
 | A mosaic in the Games keeps the rules | It stays | It stays. A jury's no takes it down |
+| New code cannot wait for two votes | One vote of seven days, opened at once, by the Charter's quorum and two thirds. Then it waits three days | It is voted twice, as always |
 
 - **The lot.** When a case opens, the contract names a round of the [League of Entropy's beacon](https://docs.drand.love/) at least ten minutes ahead. Nobody knows that number yet. Once it is out, anyone brings it to the chain, and the contract checks its signature. So neither a validator nor the person who opened the case can choose the jury.
 - The member who opened the case, a proposal's author and the people a case is about never sit on its jury. Leaving the DAO after the number is out does not change who else is drawn.
 - While fewer than 25 can sit, all of them do, but never fewer than nine. A workshop with quick days makes do with one.
+- **The seal.** It is the SHA-256 of `case`, the case, the draw (1 or 2), the juror, the answer and 32 random bytes, each on its own line. A juror sends `{"seal":{"case":1,"hash":"..."}}` and later `{"open_answer":{"case":1,"answer":"true","salt":"..."}}`. An answer that stays closed does not count. A citizens' panel only advises, so it answers openly.
+- **Silence.** A jury is heard when more than half of its seats answered. If not, closing the case draws a second jury, once. If that one is silent too, the case lapses and what it held goes on.
 - An appeal is a proposal with the action `set_verdict`. It goes on top, and the jury's verdict stays in the record.
 - The Assembly sets the seats (9 to 501), the days (3 to 21), the share (55% to 90%) and the kinds of facts. The largest jury takes about a tenth of a block's gas.
 
@@ -168,7 +171,7 @@ dukat-wallet jury claim second
 dukatd query wasm contract-state smart JURY '{"pay":{"addr":"dukat1..."}}'
 ```
 
-**For the Assembly to confirm**, because the Charter does not say it: silence counts for neither side, so a jury that stays away makes any reviewed proposal a change to the Charter; each proposal can be reviewed once before its vote and once after; the ten minutes; the smallest jury of nine; and the most a juror may be paid for a case, 10 dukáty.
+**For the Assembly to confirm**, because the Charter does not say it: each proposal can be reviewed once before its vote and once after; the ten minutes; the smallest jury of nine; and the most a juror may be paid for a case, 10 dukáty.
 
 **The citizens' panel.** Between the two votes on a change to the Charter, a member may call a panel: up to 99 members drawn by the same lot. Each says yes, no or in between, with a sentence. Their advice is published with the proposal and binds nobody.
 
@@ -226,7 +229,7 @@ It does not run the blocks that would follow, so it shows no pay, no rewards and
 
 A chain can go on with a newer `dukatd` and keep everything on it: coins, stake, votes, worlds and lands. It is the Cosmos SDK's own `x/upgrade`.
 
-1. The members vote on the version's name and the SHA-256 of its program (the timelock's action `upgrade`). It is an ordinary decision, like approving a contract's code. **The Charter names no majority for this, so the Assembly should confirm it.** A jury can turn it into a change to the Charter, like every proposal.
+1. The members vote on the version's name and the SHA-256 of its program (the timelock's action `upgrade`). It takes two votes with two thirds each, like a contract's new code (the Charter, Part V). If it cannot wait, a jury can shorten that to one vote of seven days.
 2. Once it is carried out, the chain names the block: about a day ahead, or a minute on a chain with quick days. `dukatd query upgrade plan` shows it.
 3. At that block every node stops by itself, and the old program does not go past it. The new one does its first steps there. More than two thirds of the stake must run it before the next block.
 4. If the new version fails at its first step, nothing it did is kept, and the old program still opens the same data. All validators together can then go on without it (`--unsafe-skip-upgrades BLOCK`).

@@ -61,7 +61,11 @@ func realmMessage(from sdk.AccAddress, in intent) (sdk.Msg, bool, error) {
 	case "harvest":
 		return &realm.MsgCollect{Planet: in.Planet, Owner: from.String(), Numbers: in.Lands}, true, nil
 	case "build":
-		return &realm.MsgBuild{Planet: in.Planet, Owner: from.String(), Number: in.Land, Building: in.Building}, true, nil
+		return &realm.MsgBuild{Planet: in.Planet, Owner: from.String(), Number: in.Land, Building: in.Building, Swap: in.Swap}, true, nil
+	case "banner":
+		return &realm.MsgBanner{Planet: in.Planet, Owner: from.String(), Number: in.Land}, true, nil
+	case "challenge":
+		return &realm.MsgChallenge{Planet: in.Planet, Player: from.String(), Number: in.Land, From: in.Base}, true, nil
 	case "drill":
 		return &realm.MsgDrill{Planet: in.Planet, Owner: from.String(), Number: in.Land, Hoplites: in.Hoplites, Formation: in.Formation}, true, nil
 	case "patron":
@@ -119,15 +123,20 @@ type realmLand struct {
 	Helpers   int    `json:"helpers"`  // from neighbours
 	Defenders int    `json:"defenders"`
 	Formation uint32 `json:"formation"`
-	Held      int64  `json:"held,omitempty"`  // for how many seconds a rival still has its harvest
-	Prize     bool   `json:"prize,omitempty"` // that rival is this wallet
-	Peace     int64  `json:"peace,omitempty"` // for how many seconds nobody can attack it
-	Rests     int64  `json:"rests,omitempty"` // own: in how many seconds the defence can be changed again
+	Held      int64  `json:"held,omitempty"`   // for how many seconds a rival still has its harvest
+	Prize     bool   `json:"prize,omitempty"`  // that rival is this wallet
+	Peace     int64  `json:"peace,omitempty"`  // for how many seconds nobody can attack it
+	Banner    int64  `json:"banner,omitempty"` // for how many seconds its red banner flies
+	Open      bool   `json:"open,omitempty"`   // it can be challenged now, and its owner can challenge from it
+	Stake     uint64 `json:"stake,omitempty"`  // of others, while it is open: how many goods a rival sets aside
+	Rival     int64  `json:"rival,omitempty"`  // own: for how many seconds a rival's challenge is still open
+	Dare      int64  `json:"dare,omitempty"`   // of others: for how many seconds this wallet's challenge is still open
 
 	// Only for an own land.
 	Wet       bool           `json:"wet,omitempty"`       // no trip can begin there, although a wall may keep the camp awake
 	Buildings []int          `json:"buildings,omitempty"` // the size of each
 	Costs     []*realm.Goods `json:"costs,omitempty"`     // of the next size, or nothing when it is as big as it gets
+	Swaps     []*realm.Goods `json:"swaps,omitempty"`     // what the wallet pays if whatever it lacks is paid with what the land gives most of
 	Daily     *realm.Goods   `json:"daily,omitempty"`
 	Waiting   *realm.Goods   `json:"waiting,omitempty"`
 	Full      bool           `json:"full,omitempty"`   // no more comes in
@@ -173,7 +182,7 @@ type realmView struct {
 	Room      int             `json:"room"`
 	Buildings any             `json:"buildings"`
 	Goods     realm.Goods     `json:"goods"`
-	Holds     int64           `json:"holds,omitempty"` // for how many seconds the player holds a rival's harvest, and attacks nobody
+	Holds     int64           `json:"holds,omitempty"` // for how many seconds the player has a challenge open or holds a rival's harvest, and challenges nobody
 
 	Formations   any         `json:"formations"`
 	HopliteCost  realm.Goods `json:"hopliteCost"`
@@ -186,6 +195,7 @@ type realmView struct {
 	// The gods to choose from, and the player's, from 1, or 0 (../../realm/labour.go).
 	Patrons any    `json:"patrons"`
 	Patron  uint32 `json:"patron"`
+	Swears  bool   `json:"swears"` // the player may choose a god now
 	// The great monsters, and where each has its lair on this planet, in the same order.
 	Beasts any        `json:"beasts"`
 	Lairs  []lairView `json:"lairs"`
@@ -408,6 +418,19 @@ func (all *walks) look(ctx context.Context, c *chain, number uint32, who sdk.Acc
 		if l.Held(at) {
 			one.Held, one.Prize = l.HeldUntil-at, who != nil && l.Conqueror == me
 		}
+		one.Banner, one.Open = max(0, l.BannerUntil-at), l.Open(at) && !one.Asleep
+		if c := l.Challenge; c != nil && at < c.Until {
+			if one.Mine {
+				one.Rival = c.Until - at
+			} else if c.Player == me {
+				one.Dare = c.Until - at
+				one.Hoplites, one.Helpers, one.Defenders, one.Formation = c.Raid.Hoplites, int(c.Raid.Helpers), c.Raid.Count(), c.Raid.Formation
+			}
+		}
+		if one.Open && !one.Mine {
+			daily, _ := w.Harvest(l, at)
+			one.Stake = daily.Week()
+		}
 		if one.Mine {
 			one.own(w, g, l, player, at)
 		} else if one.Prize {
@@ -432,6 +455,7 @@ func (all *walks) look(ctx context.Context, c *chain, number uint32, who sdk.Acc
 		return v, nil
 	}
 	v.Room, v.Trips, v.Goods, v.Patron = player.Room(), player.Trips, player.Goods, player.Patron
+	v.Swears = player.Trips > 0 && (player.Patron == 0 || player.PatronAge != g.AgesSince(g.Born, status.SyncInfo.LatestBlockTime.Unix()))
 	for i := range v.Did {
 		v.Did[i] = player.Did(i)
 	}
@@ -462,10 +486,15 @@ func (v *realmLand) own(w realm.World, g realm.GenesisState, l realm.LandNFT, p 
 		}
 		v.Costs = append(v.Costs, next)
 	}
-	if l.Drilled > 0 {
-		v.Rests = max(0, l.Drilled+realm.DrillRest-now)
-	}
 	daily, waiting := w.Harvest(l, now)
+	waiting = waiting.Plus(l.Won(now))
+	for _, cost := range v.Costs {
+		if cost != nil {
+			pays := p.Goods.Plus(waiting).Swap(*cost, daily)
+			cost = &pays
+		}
+		v.Swaps = append(v.Swaps, cost)
+	}
 	v.Daily, v.Waiting, v.Full = &daily, &waiting, now-l.Collected >= realm.StoreDays*realm.Day
 	for tide := w.Tide + 1; tide <= realm.LastTide && !v.Asleep; tide++ {
 		if (realm.World{Seed: w.Seed, Tide: tide}).Asleep(l) {
@@ -654,15 +683,14 @@ func (all *walks) begin(r *http.Request, c *chain) (any, error) {
 		switch {
 		case i < 0:
 			return nil, errors.New("only a land of somebody else can be attacked")
-		case lands[i].PeaceUntil > at:
-			return nil, errors.New("there is peace on this land for now")
-		case p.Player.HoldsUntil > at:
-			return nil, errors.New("you hold a rival's harvest now. Attack again when that week is over")
 		case s.Asleep(lands[i]):
 			return nil, errors.New("this camp sleeps under water")
 		}
-		raid := lands[i].Defence(helpers(s.World, lands, lands[i].Number, s.Player))
-		s.Raid = &raid
+		c := lands[i].Challenged(s.Player, at)
+		if c == nil {
+			return nil, errors.New("challenge the owner of this land first")
+		}
+		s.Raid = &c.Raid
 	}
 	if t.Trip, err = realm.Begin(s, nil, nil); err != nil {
 		return nil, err

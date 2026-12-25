@@ -52,7 +52,7 @@
 
 	const worlds = $derived((game?.worlds ?? []).toSorted((a, b) => Number(a.settled) - Number(b.settled) || b.generations - a.generations || (a.id < b.id ? -1 : 1)));
 	const own = $derived(worlds.filter((w) => w.owner === me));
-	const others = $derived(worlds.filter((w) => w.owner !== me && (w.asked || w.stake || w.sought)));
+	const others = $derived(worlds.filter((w) => w.owner !== me && (w.asked || w.stake)));
 	const matches = $derived(worlds.filter((w) => w.match?.player === me && w.match?.winner));
 	const won = (who: string) => matches.filter((w) => w.match?.winner === who).length;
 	const time = (s: number) => (s < 1 ? 'less than a second' : s < 90 ? plural(s, 'second', 'seconds') : plural(Math.round(s / 60), 'minute', 'minutes'));
@@ -142,7 +142,7 @@
 	// ---------- its planet in the big world ----------
 	let name = $state('');
 	const find = (w: World, nonce: number) =>
-		act({ do: 'find_planet', world: w.id, nonce }, 'A new planet', (l) => `It is planet ${count(l.planet ?? 0)} in the big world. You were paid ${nice(l.paid)} DUKT.`);
+		act({ do: 'find_planet', world: w.id, nonce }, 'A new planet', (l) => `It is planet ${count(l.planet ?? 0)} in the big world, and its first land is yours.`);
 	let opening = $state(false);
 	async function visit(planet: number) {
 		wrong = '';
@@ -227,8 +227,7 @@
 				{#if w.asked && w.stake && me}{@render looking(w, false)}{/if}
 				{#if w.sought}
 					<p>Wants its planet “{w.sought.name}”, with at least six big continents.</p>
-					<p class="quiet">{w.sought.mine ? 'You set' : 'Pays'} {nice(w.sought.fee)} DUKT{w.sought.mine ? ' aside' : ''}</p>
-					{#if me}{@render looking(w, true)}{/if}
+					{#if w.sought.mine}<p class="quiet">You set {nice(w.sought.fee)} DUKT aside</p>{@render looking(w, true)}{/if}
 				{/if}
 				{#if w.planet}<p>Its planet in the big world: <b>{w.planet.name}</b></p>{/if}
 				<div class="acts">
@@ -282,8 +281,8 @@
 	{:else}<p class="quiet">You need a wallet first.</p>{/if}
 	{:else}
 		<h2>Worlds that want to grow</h2>
-		<p class="quiet">A bigger board has to develop for {game.times} times as many generations as the world has lived. {game.mail ? `From ${square(512)} on, a world keeps its width and lives on, round after round. ` : ''}Whoever finds one is paid the owner’s fee.{game.planetFee ? ' So is whoever finds the planet of a finished game, and that needs no stake.' : ''}</p>
-		<ul class="list" style="margin-top:12px">{#each others as w (w.id)}{@render card(w)}{:else}<li class="block quiet">Nobody else asks for a bigger board or a planet now.</li>{/each}</ul>
+		<p class="quiet">A bigger board has to develop for {game.times} times as many generations as the world has lived. {game.mail ? `From ${square(512)} on, a world keeps its width and lives on, round after round. ` : ''}Whoever finds one is paid the owner’s fee.</p>
+		<ul class="list" style="margin-top:12px">{#each others as w (w.id)}{@render card(w)}{:else}<li class="block quiet">Nobody else asks for a bigger board now.</li>{/each}</ul>
 	{/if}
 {/if}
 
@@ -299,9 +298,9 @@
 	</Form>
 {:else if form?.is === 'planet' && form.world && game}
 	{const w = $derived(form.world)}
-	<Form title="Open its planet" go="Go on" act={async () => act({ do: 'ask_planet', world: w.id, name }, 'Your planet is wanted')()} onclose={() => (form = null)}>
+	<Form title="Open its planet" go="Go on" act={async () => act({ do: 'ask_planet', world: w.id, name }, 'Now look for your planet')()} onclose={() => (form = null)}>
 		<p>This world opens a planet of {square(16384)} in the big world, with continents and oceans. Its board becomes the first land there, and that land is yours.</p>
-		<p class="quiet">You set {nice(game.planetFee)} DUKT aside for whoever finds the planet, and can take it back until then. The NFT of the first land costs {nice(game.landFee)} DUKT, and the network’s fee comes on top. A world opens one planet, once, and lives on as before.</p>
+		<p class="quiet">You set {nice(game.planetFee)} DUKT aside, and can take it back until the planet opens. Then half is burned, and half goes to Pip’s purse. Your computer looks for the planet. The NFT of the first land costs {nice(game.landFee)} DUKT, and the network’s fee comes on top. A world opens one planet, once, and lives on as before.</p>
 		<label>The planet’s name<small>2 to 24 letters. Everyone sees it, and it stays for good</small><input bind:value={name} required minlength="2" maxlength="24" autocomplete="off" /></label>
 	</Form>
 {:else if form?.is === 'auto' && form.world?.carries}

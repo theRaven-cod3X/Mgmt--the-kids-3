@@ -29,7 +29,7 @@ bash dukat-machines.sh next
 
 `up` makes the machines, lets them into your chain and starts them. Your own node restarts a few times for that. They then follow every block and sign nothing.
 
-`next` does the next step to a validator. When there is nothing to do yet, it says when to come back. Run it again until it says that four validators sign:
+`next` does the next step to a validator. When there is nothing to do yet, it says when to come back. Run it again until it says "4 validators, all there":
 
 | When (a quick chain) | What `next` does |
 | --- | --- |

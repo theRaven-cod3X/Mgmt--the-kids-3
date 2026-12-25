@@ -569,17 +569,23 @@ func (t *Trip) pass() {
 	if t.Hearts <= 0 {
 		t.Over, t.Fell, t.Hearts = true, true, 0
 		t.Camps, t.Conquered, t.Slain = nil, false, 0
-		if t.has(raven) && len(t.Finds) > 0 {
-			t.Finds = t.Finds[:1]
-		} else {
-			t.Finds = nil
-		}
+		t.keep()
 		t.say("fell")
 	} else if t.Tick >= MaxTicks {
 		t.Over, t.Fell = true, true
-		t.Finds, t.Camps, t.Conquered, t.Slain = nil, nil, false, 0
+		t.Camps, t.Conquered, t.Slain = nil, false, 0
+		t.keep()
 		t.say("late")
 	}
+}
+
+// keep leaves the first animal with a player who did not come home, and the second too if a raven came along.
+func (t *Trip) keep() {
+	kept := 1
+	if t.has(raven) {
+		kept++
+	}
+	t.Finds = t.Finds[:min(kept, len(t.Finds))]
 }
 
 // move is all an enemy knows. A guard stays by its place and a wanderer goes its way until they notice the player.

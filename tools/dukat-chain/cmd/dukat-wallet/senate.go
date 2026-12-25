@@ -217,12 +217,15 @@ func (s *signer) salt(chainID, vote string, id uint64, stage uint8, ballot strin
 }
 
 func isSecret(do string) bool {
-	return do == "seal_ballot" || do == "open_ballot" || do == "seal_vote" || do == "open_vote"
+	return slices.Contains([]string{"seal_ballot", "open_ballot", "seal_vote", "open_vote", "seal_answer", "open_answer"}, do)
 }
 
 // secret fills in what only the key can: the salt of a ballot, and on opening what was in it.
 func (c *chain) secret(ctx context.Context, s *signer, dir string, who sdk.AccAddress, in *intent) (err error) {
 	me := who.String()
+	if in.Do == "seal_answer" || in.Do == "open_answer" {
+		return c.secretAnswer(ctx, s, me, in)
+	}
 	if in.Do == "seal_vote" || in.Do == "open_vote" {
 		in.Stage = 1
 		if in.Do == "seal_vote" {
@@ -330,7 +333,7 @@ func keepBallot(dir, key, ballot string) error {
 // inside says what the message itself cannot show: what is on a ballot that is about to be sealed, and who a candidate is.
 func (c *chain) inside(ctx context.Context, in intent) (string, error) {
 	switch in.Do {
-	case "seal_vote":
+	case "seal_vote", "seal_answer":
 		return "Inside is: " + in.Choice, nil
 	case "seal_ballot", "endorse_candidate":
 		var e electionView
@@ -914,8 +917,14 @@ func daoInWords(raw []byte) string {
 			Election  *uint64
 			Candidate string
 		}
-		Seal *struct{ Election, ID *uint64 }
-		Open *struct {
+		Seal       *struct{ Election, ID, Case *uint64 }
+		OpenAnswer *struct {
+			Case   uint64
+			Answer string
+		} `json:"open_answer"`
+		Leave, Stay *struct{}
+		ClaimPay    *struct{} `json:"claim_pay"`
+		Open        *struct {
 			Election, ID   *uint64
 			Ballot, Choice string
 		}
@@ -977,6 +986,16 @@ func daoInWords(raw []byte) string {
 		return fmt.Sprintf("Hand in a sealed ballot in election %d. Nobody can read it before you open it, and you have to open it in the week after the vote, or it does not count", *m.Seal.Election)
 	case m.Seal != nil && m.Seal.ID != nil:
 		return fmt.Sprintf("Hand in a sealed ballot on proposal %d. Nobody can read it before you open it, and you have to open it in the week after the vote, or it does not count", *m.Seal.ID)
+	case m.Seal != nil && m.Seal.Case != nil:
+		return fmt.Sprintf("Hand in your sealed answer in case %d. Nobody can read it before you open it, and you have to open it once the time to seal is over, or it does not count", *m.Seal.Case)
+	case m.OpenAnswer != nil:
+		return fmt.Sprintf("Open your answer in case %d, so it counts. From then on it is final, and everyone can read it: %s", m.OpenAnswer.Case, printable(m.OpenAnswer.Answer))
+	case m.ClaimPay != nil:
+		return "Take your pay for jury duty, as far as the juries' purse holds it. The rest stays owed"
+	case m.Leave != nil:
+		return "Leave the DAO. You lose your vote at once. If you hold a seat in the Senate, anyone can then empty it, and a validator's licence runs to its end and is not renewed. Your coins, your stake and your worlds stay yours. To come back you join like anyone new"
+	case m.Stay != nil:
+		return "Say that you stay a member. The game's server can then no longer end your membership"
 	case m.Open != nil && m.Open.Election != nil:
 		return fmt.Sprintf("Open your ballot in election %d, so it counts. From then on everyone can read it: %s", *m.Open.Election, printable(m.Open.Ballot))
 	case m.Open != nil && m.Open.ID != nil:

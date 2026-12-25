@@ -7,6 +7,10 @@
 //!   count and the queueing, so nobody queues late to run early.
 //! - Spends: all spends of one coin in one year stay under a fifth of what the treasury held when the year began, and
 //!   a spend over 5% of the treasury needs the Charter's majority, twice.
+//! - Loosening a rule that protects the members, and new code for the contracts or the chain, need the Charter's majority,
+//!   twice. Making a rule stricter is an ordinary decision (dao-common, guard). An urgent repair that a jury agreed to
+//!   was voted once, and waits like an ordinary decision.
+//! - No vote ends a membership, and none adds more than 50 members at once without the Charter's majority.
 //! - Code: a contract is started from, or migrated to, only code whose checksum the Assembly approved by vote. There is no action that
 //!   gives an admin key to a person, and none that sets a member's weight.
 //! - A jury may review a decision while it waits. It is held until the verdict, and then goes on or is dropped.
@@ -28,7 +32,7 @@ use dao_common::msg::timelock::*;
 use dao_common::life::{seat_ok, text_problem};
 use dao_common::msg::{assembly, civic, jury, members, senate, token};
 use dao_common::proto::home;
-use dao_common::{checksum_ok, day_secs, inflation_ok, is_home, kinds_problem, maturity_ok, reserve_share, version_ok, Action, Kind, Pool, TimelockRules, SUBDENOM};
+use dao_common::{checksum_ok, day_secs, inflation_ok, is_home, kinds_problem, maturity_ok, reserve_share, version_ok, Action, Kind, Pool, TimelockRules, JOIN_TOGETHER, SUBDENOM};
 use serde::{Deserialize, Serialize};
 
 const CONTRACT: &str = "crates.io:dao-timelock";
@@ -153,6 +157,80 @@ fn is_operator(address: &str) -> bool {
     address.strip_prefix("dukatvaloper1").map_or(false, |rest| rest.len() == 38 && rest.bytes().all(sign))
 }
 
+/// Why these actions are decided like a change to the Charter, in one sentence for people. None if an ordinary vote is
+/// enough (charterReason() in timelock.js). Every rule is compared with the one in force now.
+fn charter_reason(deps: Deps, env: &Env, cfg: &Config, actions: &[Action]) -> StdResult<Option<String>> {
+    let rule = |what: &str| Some(format!("This would mean {what}. Loosening a rule that protects the members is decided like a change to the Charter."));
+    let mut joining = 0;
+    let mut totals: Vec<Coin> = vec![];
+    for a in actions {
+        let why = match a {
+            Action::SetVoteRules { rules } => {
+                let now: assembly::ConfigResponse = deps.querier.query_wasm_smart(&cfg.assembly, &assembly::QueryMsg::Config {})?;
+                rules.loosens(&now.rules).and_then(rule)
+            }
+            Action::SetTimelockRules { rules } => rules.loosens(&cfg.rules).and_then(rule),
+            Action::SetJuryRules { rules } => {
+                let now: jury::ConfigResponse = ask(deps, &cfg.jury, &jury::QueryMsg::Config {})?;
+                rules.loosens(&now.rules).and_then(rule)
+            }
+            Action::SetSenateRules { rules } => {
+                let now: senate::ConfigResponse = ask(deps, &cfg.senate, &senate::QueryMsg::Config {})?;
+                rules.loosens(&now.rules).and_then(rule)
+            }
+            Action::SetCivicRules { rules } => {
+                let now: civic::ConfigResponse = ask(deps, &cfg.civic, &civic::QueryMsg::Config {})?;
+                rules.loosens(&now.rules).and_then(rule)
+            }
+            Action::SetMaturity { days } => (*days < members_now(deps, cfg)?.maturity_days).then(|| rule("a shorter wait before a new member votes")).flatten(),
+            Action::SetRegistrar { registrar, daily_cap } => {
+                let now = members_now(deps, cfg)?;
+                let before = now.registrar.map_or(0, |_| now.daily_cap);
+                (registrar.is_some() && *daily_cap > before).then(|| rule("more new members a day from the game's server")).flatten()
+            }
+            a if a.is_code() => Some("New code for the DAO's contracts or for the chain is decided like a change to the Charter.".into()),
+            Action::UpdateMembers { add, .. } => {
+                joining += add.len();
+                let more = joining > JOIN_TOGETHER && {
+                    let now = members_now(deps, cfg)?;
+                    joining > now.registrar.map_or(0, |_| now.daily_cap) as usize
+                };
+                more.then(|| "Adding this many members at once is decided like a change to the Charter.".into())
+            }
+            // The chain shares it out and checks that the treasury holds it. Taking stake back is never a big spend.
+            Action::StakeTreasury { amount } => {
+                let balance = deps.querier.query_balance(&env.contract.address, SUBDENOM)?.amount;
+                (*amount > balance.mul_floor(cfg.rules.big_spend_share)).then(|| "Stake this big is decided like a change to the Charter.".into())
+            }
+            _ => None,
+        };
+        if why.is_some() {
+            return Ok(why);
+        }
+        sum_up(&mut totals, outflow(a));
+    }
+    for c in totals {
+        let balance = deps.querier.query_balance(&env.contract.address, &c.denom)?.amount;
+        if c.amount > balance.mul_floor(cfg.rules.big_spend_share) {
+            return Ok(Some("A spend this big is decided like a change to the Charter.".into()));
+        }
+    }
+    Ok(None)
+}
+
+fn members_now(deps: Deps, cfg: &Config) -> StdResult<members::ConfigResponse> {
+    deps.querier.query_wasm_smart(&cfg.members, &members::QueryMsg::Config {})
+}
+
+fn sum_up(totals: &mut Vec<Coin>, coins: Vec<Coin>) {
+    for c in coins {
+        match totals.iter_mut().find(|t| t.denom == c.denom) {
+            Some(t) => t.amount += c.amount,
+            None => totals.push(c),
+        }
+    }
+}
+
 /// What is wrong with these actions for a proposal of this kind, or None (actionProblem() in timelock.js).
 fn problem(deps: Deps, env: &Env, cfg: &Config, kind: Kind, actions: &[Action]) -> StdResult<Option<String>> {
     if kind == Kind::Recall && (actions.is_empty() || !actions.iter().all(Action::is_recall)) {
@@ -187,11 +265,12 @@ fn problem(deps: Deps, env: &Env, cfg: &Config, kind: Kind, actions: &[Action]) 
                     None
                 }
             }
-            Action::UpdateMembers { add, remove } => add
-                .iter()
-                .chain(remove)
-                .find(|a| deps.api.addr_validate(a).is_err())
-                .map(|a| format!("Not an address: {a}")),
+            Action::UpdateMembers { remove, .. } if !remove.is_empty() => {
+                Some("No vote ends a membership. A member leaves, or a jury finds that one person holds several.".to_string())
+            }
+            Action::UpdateMembers { add, .. } => {
+                add.iter().find(|a| deps.api.addr_validate(a).is_err()).map(|a| format!("Not an address: {a}"))
+            }
             Action::SetRegistrar { registrar, .. } => registrar
                 .as_ref()
                 .filter(|r| deps.api.addr_validate(r).is_err())
@@ -278,24 +357,14 @@ fn problem(deps: Deps, env: &Env, cfg: &Config, kind: Kind, actions: &[Action]) 
                 Err(_) => Some("An honour goes to a member's address.".to_string()),
                 Ok(_) => text_problem("The translation's name", fact, 100),
             },
-            // The chain shares it out and checks that the treasury holds it. Taking stake back is never a big spend.
-            Action::StakeTreasury { amount } => {
-                let balance = deps.querier.query_balance(&env.contract.address, SUBDENOM)?.amount;
-                (*amount > balance.mul_floor(cfg.rules.big_spend_share) && kind != Kind::Charter)
-                    .then(|| "Stake this big is decided like a change to the Charter.".to_string())
-            }
+            Action::StakeTreasury { .. } => None,
             Action::Upgrade { name, program } => (!version_ok(name) || !checksum_ok(program))
                 .then(|| "A version has a name of up to 30 small letters, digits and dashes, and the SHA-256 of its program.".to_string()),
         };
         if why.is_some() {
             return Ok(why);
         }
-        for c in outflow(a) {
-            match totals.iter_mut().find(|t| t.denom == c.denom) {
-                Some(t) => t.amount += c.amount,
-                None => totals.push(c),
-            }
-        }
+        sum_up(&mut totals, outflow(a));
     }
     if !to_reserve.is_zero() {
         let y = this_year(deps, env, cfg, SUBDENOM)?;
@@ -303,14 +372,18 @@ fn problem(deps: Deps, env: &Env, cfg: &Config, kind: Kind, actions: &[Action]) 
             return Ok(Some("At most 3% of the treasury goes to the validators' reserve in a year.".into()));
         }
     }
-    for c in totals {
+    for c in &totals {
         let balance = deps.querier.query_balance(&env.contract.address, &c.denom)?.amount;
         if c.amount > balance {
             return Ok(Some(format!("The treasury does not hold {} {}.", c.amount, c.denom)));
         }
-        if c.amount > balance.mul_floor(cfg.rules.big_spend_share) && kind != Kind::Charter {
-            return Ok(Some("A spend this big is decided like a change to the Charter.".into()));
+    }
+    if kind == Kind::Ordinary {
+        if let Some(why) = charter_reason(deps, env, cfg, actions)? {
+            return Ok(Some(why));
         }
+    }
+    for c in totals {
         let y = this_year(deps, env, cfg, &c.denom)?;
         if y.spent + c.amount > ceiling(cfg, &y) {
             return Ok(Some("Over the treasury's yearly ceiling.".into()));
@@ -324,14 +397,18 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
     let mut cfg = CONFIG.load(deps.storage)?;
     let now = env.block.time.seconds();
     match msg {
-        ExecuteMsg::Queue { proposal_id, kind, counted_at, actions } => {
+        ExecuteMsg::Queue { proposal_id, kind, counted_at, actions, urgent } => {
             if info.sender != cfg.assembly {
                 return Err(refused("Only the Assembly's contract queues, and only adopted proposals."));
             }
             if let Some(why) = problem(deps.as_ref(), &env, &cfg, kind, &actions)? {
                 return Err(refused(why));
             }
+            if urgent && !actions.iter().all(Action::is_code) {
+                return Err(refused("Only new code can be urgent."));
+            }
             let mut wait = match kind {
+                Kind::Charter if urgent => cfg.rules.delay_ordinary_days,
                 Kind::Charter => cfg.rules.delay_charter_days,
                 Kind::Recall => 0, // a recall takes effect at once
                 Kind::Ordinary => cfg.rules.delay_ordinary_days,
@@ -476,6 +553,7 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
                         msgs.push(to(&cfg.senate, to_json_binary(&senate::ExecuteMsg::Recall { seat, senator })?, vec![])?)
                     }
                     Action::Censure {} => msgs.push(to(&cfg.senate, to_json_binary(&senate::ExecuteMsg::Censure {})?, vec![])?),
+                    Action::RatifyPause { days: 0 } if cfg.senate.is_none() => msgs.push(exec(&cfg.members, to_json_binary(&members::ExecuteMsg::Unpause {})?)),
                     Action::RatifyPause { days } => msgs.push(to(&cfg.senate, to_json_binary(&senate::ExecuteMsg::Ratify { days })?, vec![])?),
                     Action::SetCivicRules { rules } => msgs.push(to(&cfg.civic, to_json_binary(&civic::ExecuteMsg::SetRules { rules })?, vec![])?),
                     Action::Programme { seat, grants } => {
@@ -540,6 +618,12 @@ pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
             to_json_binary(&list)
         }
         QueryMsg::CheckActions { kind, actions } => to_json_binary(&problem(deps, &env, &cfg, kind, &actions)?),
+        QueryMsg::Needs { actions } => to_json_binary(&if actions.iter().any(Action::is_recall) {
+            NeedsResponse { kind: Kind::Recall, why: Some("This removes a person, by a recall: two thirds, in one vote.".into()) }
+        } else {
+            let why = charter_reason(deps, &env, &cfg, &actions)?;
+            NeedsResponse { kind: if why.is_some() { Kind::Charter } else { Kind::Ordinary }, why }
+        }),
         QueryMsg::CodeApproved { checksum } => to_json_binary(&APPROVED.has(deps.storage, &checksum)),
         QueryMsg::Year { denom } => {
             let y = this_year(deps, &env, &cfg, &denom)?;

@@ -100,41 +100,41 @@ export function road(p: Proposal, look: Look, now: number): Road {
 type Verdicts = { true: string; false: string; contested: string };
 /** What the three answers mean for each kind of case. */
 export function answers(x: Case): Verdicts {
-	if (x.matter.fact) return { true: 'It is true', false: 'It is false', contested: 'In between' };
-	if (x.matter.review) return { true: 'It breaks one', false: 'It breaks none', contested: 'In between' };
-	if (x.matter.double) return { true: 'One person', false: 'Several people', contested: 'In between' };
-	if (x.matter.panel) return { true: 'We recommend it', false: 'We advise against it', contested: 'In between' };
-	if (x.matter.grant) return { true: 'The work is done', false: 'It is not done', contested: 'In between' };
-	if (x.matter.honour) return { true: 'It happened', false: 'It did not', contested: 'In between' };
-	if (x.matter.mosaic) return { true: 'It keeps the rules', false: 'It breaks them', contested: 'In between' };
-	return { true: 'Yes', false: 'No', contested: 'In between' };
+	if (x.matter.fact) return { true: t('It is true'), false: t('It is false'), contested: t('In between') };
+	if (x.matter.review) return { true: t('It breaks one'), false: t('It breaks none'), contested: t('In between') };
+	if (x.matter.double) return { true: t('One person'), false: t('Several people'), contested: t('In between') };
+	if (x.matter.panel) return { true: t('We recommend it'), false: t('We advise against it'), contested: t('In between') };
+	if (x.matter.grant) return { true: t('The work is done'), false: t('It is not done'), contested: t('In between') };
+	if (x.matter.honour) return { true: t('It happened'), false: t('It did not'), contested: t('In between') };
+	if (x.matter.mosaic) return { true: t('It keeps the rules'), false: t('It breaks them'), contested: t('In between') };
+	return { true: t('Yes'), false: t('No'), contested: t('In between') };
 }
 
 export function sitting(x: Case, now: number): Road {
-	const stages = ['Lot', 'Jury', 'Verdict'];
+	const stages = [t('Lot'), t('Jury'), t('Verdict')];
 	switch (x.state) {
 		case 'lot':
 			return {
 				stages,
 				at: 0,
-				says: x.round_at > now ? `The number that draws the jury comes in ${until(x.round_at, now)}. Nobody knows it before.` : 'The number is out. Anyone can draw the jury with it.'
+				says: x.round_at > now ? t('The number that draws the jury comes in {0}. Nobody knows it before.', until(x.round_at, now)) : t('The number is out. Anyone can draw the jury with it.')
 			};
 		case 'open':
-			return { stages, at: 1, says: `The jury answers for ${until(x.closes ?? now, now)} more. ${x.needed} of ${x.seats} must agree.` };
+			return { stages, at: 1, says: t('The jury answers for {0} more. {1} of {2} must agree.', until(x.closes ?? now, now), x.needed, x.seats) };
 		case 'ready':
 			return x.seats
-				? { stages, at: 2, says: 'The outcome is certain or the time is over. Anyone can close the case.' }
-				: { stages, at: 0, says: 'Nobody drew the jury in time. Anyone can close the case.' };
+				? { stages, at: 2, says: t('The outcome is certain or the time is over. Anyone can close the case.') }
+				: { stages, at: 0, says: t('Nobody drew the jury in time. Anyone can close the case.') };
 		case 'lapsed':
-			return { stages, at: -1, over: true, says: 'It ended without a verdict, because no jury was drawn.' };
+			return { stages, at: -1, over: true, says: t('It ended without a verdict, because no jury was drawn.') };
 		case 'decided':
 			return {
 				stages,
 				at: 2,
 				over: true,
-				says: x.verdict === 'contested' ? 'The jury did not agree.' : `The jury says: ${answers(x)[x.verdict as 'true' | 'false'].toLowerCase()}.`
+				says: x.verdict === 'contested' ? t('The jury did not agree.') : t('The jury’s answer: “{0}”.', answers(x)[x.verdict as 'true' | 'false'])
 			};
 		default:
-			return { stages, at: -1, says: `The chain calls its state “${x.state}”.` };
+			return { stages, at: -1, says: t('The chain calls its state “{0}”.', x.state) };
 	}
 }

@@ -9,7 +9,8 @@ and the checks that still need to be implemented on the chain.
    exact commit). The proposal follows the Charter like any other: deliberation, then the vote
    (`proposalStage()` in `public/governance.js`).
 2. **The Assembly votes.** One member, one vote. A change to how the game works is an *ordinary* decision; a change that
-   touches the Charter's rules is a *charter* change (two thirds, twice).
+   touches the Charter's rules, loosens a rule that protects the members, or brings new code to the DAO's contracts or
+   the chain is a *charter* change (two thirds, twice).
 3. **The approval is written.** Use the [separate SSH keys and public Git identity](../deploy/HOSTINGER.md#only-signed-commits-go-live).
    Set `sha` to the full ID of the signed commit that the Assembly approved. Use the actual proposal ID
    in the tag name and file. The approval file stays outside Git. Its contents and tagger details become public.
@@ -59,7 +60,8 @@ Both roles are required. Run `game-deploy --check-trust` to validate the two sep
 - **Before the DAO is live.** With `OWNER_RELEASES=1` in the server's `deploy.conf`, a signed commit that still says
   `DAO_LIVE = false` goes live without a vote or a wait (deploy/HOSTINGER.md, "Owner releases"). It ends by itself
   with the first commit that sets `DAO_LIVE = true`.
-- **Emergencies.** There is no way to skip the vote for a fix. What exists: `game-deploy --rollback` (back to the
+- **Emergencies.** There is no way to skip the vote for a fix. What exists: for the contracts and the chain's program, a
+  jury can find that new code cannot wait, and then one vote of seven days decides, still by two thirds; `game-deploy --rollback` (back to the
   release before, which was approved), and the Charter's emergency pause of the game's writes to the chain.
 - **The analytics** (`GET /api/office/analytics`) read only; nothing in them changes code, contracts or data.
 
@@ -68,7 +70,7 @@ Both roles are required. Run `game-deploy --check-trust` to validate the two sep
 The same approval rule must cover these contract operations.
 
 - **Upload** of new contract code: `upload_access` = only the timelock contract (promise 11; `mayUploadContract()`).
-- **Migrate** of an existing contract: every DAO contract's wasm admin is the timelock contract, never a person's key.
+- **Migrate** of an existing contract (charter change, or an urgent repair after a jury's yes): every DAO contract's wasm admin is the timelock contract, never a person's key.
 - **Chain upgrades and settings** (`MsgSoftwareUpgrade`, `MsgUpdateParams`): the governance authority is the timelock,
   which refuses any value outside the Charter's bounds (`MONEY_BOUNDS`, `VOTE_BOUNDS`, `ENTRENCHED`) before it
   dispatches anything.

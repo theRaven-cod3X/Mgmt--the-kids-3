@@ -198,12 +198,23 @@ func (m *practiceMember) next(v *view, ours map[string]bool) (all []step) {
 		for i := range v.Juries.Cases {
 			x := &v.Juries.Cases[i]
 			switch {
-			case x.Stage == "open" && x.Juror && x.Mine == "" && x.Closes != nil && waited(*x.Closes-min(*x.Closes, v.Juries.Days*v.DaySeconds), *x.Closes) && !forgot("jury", x.ID):
-				answer := intent{Do: "answer", ID: x.ID, Choice: m.verdict(v, x)}
-				if x.Matter.Panel != nil {
-					answer.Text = "I am a practice member who " + m.Character + "."
+			case x.Stage == "open" && x.Juror && x.Mine == "" && !x.Handed && x.Closes != nil && !forgot("jury", x.ID):
+				until := *x.Closes
+				if x.SealUntil != nil {
+					until = *x.SealUntil
 				}
-				add(fmt.Sprintf("answers %q in case %d", answer.Choice, x.ID), answer)
+				if !waited(*x.Closes-min(*x.Closes, v.Juries.Days*v.DaySeconds), until) {
+					continue
+				}
+				answer := intent{Do: "seal_answer", ID: x.ID, Choice: m.verdict(v, x), Stage: x.draw()}
+				if x.Matter.Panel != nil {
+					answer.Do, answer.Text = "answer", "I am a practice member who "+m.Character+"."
+					add(fmt.Sprintf("answers %q in case %d", answer.Choice, x.ID), answer)
+					continue
+				}
+				add(fmt.Sprintf("hands in a sealed answer in case %d", x.ID), answer)
+			case x.Stage == "opening" && x.Handed:
+				add(fmt.Sprintf("opens the answer in case %d", x.ID), intent{Do: "open_answer", ID: x.ID, Stage: x.draw()})
 			case m.tidies && x.Stage == "lot" && uint64(v.Time) >= x.RoundAt+v.DaySeconds:
 				add(fmt.Sprintf("draws the jury of case %d", x.ID), intent{Do: "draw", ID: x.ID})
 			case m.tidies && x.Stage == "ready":
