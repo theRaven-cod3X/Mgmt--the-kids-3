@@ -71,7 +71,7 @@ dukat-wallet validators                    # who secures the chain, and who is i
 dukat-wallet passphrase                    # a new passphrase for the wallets on this computer
 ```
 
-`dukat-wallet passphrase` also gives wallets from before version 0.20.0 the newer lock. The addresses and the 24 words stay the same. The old key files are deleted once every wallet opens with the new lock. After that an older `dukat-wallet` or an older app cannot open these wallets, and a copy you made earlier keeps its old lock.
+`dukat-wallet passphrase` also gives wallets from before version 0.20.0 the newer lock. The addresses and the 24 words stay the same. The old key files are deleted once every wallet opens with the new lock. After that an older `dukat-wallet` or an older app cannot open these wallets. It may say that there is no wallet yet: nothing is lost, use the newer one. A copy you made earlier keeps its old lock.
 
 Before anything is sent you see what it does and what it costs, and type `yes`. `dukat-wallet --help` lists every command. Some are only for who runs a validator: [`offer`, `jobs` and `report`](PIP-NODE.md#set-it-up-and-use-it) for work with Pip's model, `validator`, which begins one [with the key on its card](MACHINES.md), [`return`](FIRST-VALIDATOR.md#when-a-validator-was-away) and [`new-key`](FIRST-VALIDATOR.md#replace-the-signing-key).
 
