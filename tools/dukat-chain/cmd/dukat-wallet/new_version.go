@@ -20,13 +20,16 @@ import (
 	upgradetypes "github.com/cosmos/cosmos-sdk/x/upgrade/types"
 )
 
+// Two things go through their votes with one command: a new version, and coins for the pool that pays the validators' jobs.
+//
 // A new version of the chain's program is decided like a change to the Charter: two votes, with two thirds each time.
 // Between the first step and the last there are some short times in which each wallet has to act. This command stays
 // open, does each step when its time comes, and can be stopped and run again at any point.
 
 const (
 	// The Charter's days from a proposal to the end of the wait after its second vote.
-	charterVoteDays = 21 + 14 + 30 + 14 + 14
+	charterVoteDays  = 21 + 14 + 30 + 14 + 14
+	ordinaryVoteDays = 21 + 14 + 7
 	// A step further away than this is one to come back for.
 	staysFor = 2 * time.Hour
 )
@@ -47,13 +50,71 @@ func ofVersion(all []proposalView, name, program string) (now, failed *proposalV
 		}) {
 			continue
 		}
-		if p.State == "rejected" || p.State == "stopped" || p.Wait != nil && p.Wait.Dropped {
+		if over(p) {
 			failed = p
 		} else {
 			now = p
 		}
 	}
 	return now, failed
+}
+
+// errand is what this command takes through the Assembly: a proposal with one action, and how to know it again.
+type errand struct {
+	draft *proposal
+	says  string // "version x"
+	ends  string // what happens once it is carried out
+	find  func([]proposalView) (now, failed *proposalView)
+	// Of a new version: its name and its program. The chain then says at which block it stops.
+	name, sum string
+}
+
+func versionErrand(name, sum string) errand {
+	return errand{name: name, sum: sum, says: "version " + name, ends: "the chain stops for the new program",
+		draft: &proposal{Kind: "charter", Title: "Version " + name, Summary: newVersionReasons, Action: "upgrade", Who: name, Text: sum},
+		find:  func(all []proposalView) (*proposalView, *proposalView) { return ofVersion(all, name, sum) }}
+}
+
+// poolErrand moves coins of the treasury to the pool that pays the validators' jobs. One that is carried out is over:
+// the members may fill the pool with the same amount again.
+func poolErrand(dukaty string) (errand, error) {
+	n, err := amount(dukaty)
+	if err != nil {
+		return errand{}, err
+	}
+	raw, err := json.Marshal(object{"fund_pool": object{"pool": "training", "amount": object{"denom": n.Denom, "amount": n.Amount.String()}}})
+	if err != nil {
+		return errand{}, err
+	}
+	much := inDukaty(n.Amount)
+	return errand{says: "to move " + much + " to the contributor pool", ends: "the coins are in the pool",
+		draft: &proposal{Kind: "ordinary", Title: much + " for the validators' jobs", Action: "exactly", Text: "[" + string(raw) + "]",
+			Summary: "The treasury moves " + much + " to the contributor pool. Each day a hundredth of what is there pays the validators who did a job. It is a practice chain with test coins."},
+		find: func(all []proposalView) (now, failed *proposalView) {
+			for i := range all {
+				p := &all[i]
+				var does struct {
+					Fund *struct {
+						Pool   string
+						Amount struct{ Denom, Amount string }
+					} `json:"fund_pool"`
+				}
+				if len(p.Actions) != 1 || json.Unmarshal(p.Actions[0], &does) != nil || does.Fund == nil || does.Fund.Pool != "training" ||
+					does.Fund.Amount.Denom != n.Denom || does.Fund.Amount.Amount != n.Amount.String() || p.Wait != nil && p.Wait.Done {
+					continue
+				}
+				if over(p) {
+					failed = p
+				} else {
+					now = p
+				}
+			}
+			return now, failed
+		}}, nil
+}
+
+func over(p *proposalView) bool {
+	return p.State == "rejected" || p.State == "stopped" || p.Wait != nil && p.Wait.Dropped
 }
 
 // clock is a time of the chain on this computer's clock, rounded up so that it is never too early.
@@ -66,11 +127,11 @@ func clock(s uint64) string {
 }
 
 // schedule says what comes next for a proposal, when the next thing happens, and what follows after that.
-func schedule(p *proposalView, day uint64) (says string, next uint64, later []string) {
+func schedule(p *proposalView, day uint64, ends string) (says string, next uint64, later []string) {
 	opens := func(i int) uint64 { return p.Rounds[i].Opens }
 	closes := func(i int) uint64 { return p.Rounds[i].Closes }
 	stop := func(i int) string {
-		return "about " + clock(closes(i)+15*day) + "  the chain stops for the new program"
+		return "about " + clock(closes(i)+15*day) + "  " + ends
 	}
 	vote := func(i int, word string) string {
 		return fmt.Sprintf("%s to %s  the %s vote", clock(opens(i)), clock(closes(i)), word)
@@ -85,14 +146,14 @@ func schedule(p *proposalView, day uint64) (says string, next uint64, later []st
 	case p.State == "queued" && p.Wait != nil && p.Wait.Done:
 		return fmt.Sprintf("Proposal %d is carried out", p.ID), 0, nil
 	case p.State == "queued" && p.Wait != nil:
-		return fmt.Sprintf("Proposal %d has passed and waits until %s", p.ID, clock(p.Wait.ReadyAt)), p.Wait.ReadyAt, []string{"about " + clock(p.Wait.ReadyAt+day) + "  the chain stops for the new program"}
+		return fmt.Sprintf("Proposal %d has passed and waits until %s", p.ID, clock(p.Wait.ReadyAt)), p.Wait.ReadyAt, []string{"about " + clock(p.Wait.ReadyAt+day) + "  " + ends}
 	case len(p.Rounds) == 0:
 	case p.State == "deliberation":
-		says, next = fmt.Sprintf("The members talk about proposal %d. The first vote opens at %s", p.ID, clock(opens(0))), opens(0)
+		says, next = fmt.Sprintf("The members talk about proposal %d. The %s opens at %s", p.ID, map[bool]string{true: "first vote", false: "vote"}[len(p.Rounds) > 1], clock(opens(0))), opens(0)
 		if len(p.Rounds) > 1 {
 			return says, next, []string{vote(0, "first"), vote(1, "second"), stop(1)}
 		}
-		return says, next, []string{vote(0, "only"), "after it  a wait, and then the chain stops for the new program"}
+		return says, next, []string{vote(0, "only"), "after it  a wait, and then " + ends}
 	case p.State == "gap" && len(p.Rounds) > 1:
 		return fmt.Sprintf("Proposal %d has passed its first vote. The second opens at %s", p.ID, clock(opens(1))), opens(1), []string{vote(1, "second"), stop(1)}
 	case p.State == "voting" && p.Round >= 1 && int(p.Round) <= len(p.Rounds):
@@ -146,16 +207,16 @@ func first(w ownWallet) int {
 	return 0
 }
 
-// leader takes a new version through its two votes.
+// leader takes an errand through its votes.
 type leader struct {
 	*program
-	name, sum string
-	hands     *crowd              // signs for the person's own wallets
-	tried     map[string]struct{} // an endorsement does not show in what a wallet sees, so each is tried once
-	id        atomic.Uint64       // the proposal. The practice members ask for it too
-	next      uint64              // when the next thing happens, as far as it is known
-	began     time.Time
-	told      string
+	errand
+	hands *crowd              // signs for the person's own wallets
+	tried map[string]struct{} // an endorsement does not show in what a wallet sees, so each is tried once
+	id    atomic.Uint64       // the proposal. The practice members ask for it too
+	next  uint64              // when the next thing happens, as far as it is known
+	began time.Time
+	told  string
 }
 
 func (l *leader) say(format string, a ...any) {
@@ -192,7 +253,7 @@ func (l *leader) step(ctx context.Context) (wait time.Duration, done bool, err e
 		l.say("Waiting: %s", plain(err))
 		return soon, false, nil
 	}
-	if at := plan.Plan; at != nil {
+	if at := plan.Plan; at != nil && l.name != "" {
 		if at.Name != l.name || at.Info != l.sum {
 			return 0, false, fmt.Errorf("the members decided for another program, version %s, from block %d", at.Name, at.Height)
 		}
@@ -205,7 +266,11 @@ func (l *leader) step(ctx context.Context) (wait time.Duration, done bool, err e
 		return soon, false, nil
 	}
 	v := own[0].sees
-	p, failed := ofVersion(v.Proposals, l.name, l.sum)
+	p, failed := l.find(v.Proposals)
+	if i := slices.IndexFunc(v.Proposals, func(x proposalView) bool { return x.ID == l.id.Load() && x.Wait != nil && x.Wait.Done }); i >= 0 && l.name == "" {
+		l.say("Proposal %d is carried out: %s.", l.id.Load(), l.ends)
+		return 0, true, nil
+	}
 	if p == nil && l.id.Load() != 0 {
 		why := "The members did not agree"
 		if failed != nil && failed.State == "stopped" {
@@ -220,11 +285,10 @@ func (l *leader) step(ctx context.Context) (wait time.Duration, done bool, err e
 		return 0, false, fmt.Errorf("proposal %d is over. %s. Nothing has changed, and the chain goes on. Run this again to put it before the members once more", l.id.Load(), why)
 	}
 	if p == nil {
-		draft := &proposal{Kind: "charter", Title: "Version " + l.name, Summary: newVersionReasons, Action: "upgrade", Who: l.name, Text: l.sum}
-		return soon, false, l.sign(ctx, c, own[0], "proposes version "+l.name, intent{Do: "propose", Proposal: draft})
+		return soon, false, l.sign(ctx, c, own[0], "proposes "+l.says, intent{Do: "propose", Proposal: l.draft})
 	}
 	l.id.Store(p.ID)
-	says, next, _ := schedule(p, v.DaySeconds)
+	says, next, _ := schedule(p, v.DaySeconds, l.ends)
 	l.next = next
 	switch p.State {
 	case "initiative":
@@ -275,6 +339,11 @@ func (p *program) newVersion(ctx context.Context, name, sum, members string, loo
 	if !regexp.MustCompile(`^[0-9a-f]{64}$`).MatchString(sum) {
 		return errors.New("the program is named by its SHA-256, 64 signs from 0 to 9 and a to f")
 	}
+	return p.lead(ctx, versionErrand(name, sum), members, look)
+}
+
+// lead takes an errand to its end, and asks once before it signs.
+func (p *program) lead(ctx context.Context, e errand, members string, look bool) error {
 	c, err := dial(ctx, p.node)
 	if err != nil {
 		return err
@@ -284,11 +353,18 @@ func (p *program) newVersion(ctx context.Context, name, sum, members string, loo
 		return err
 	}
 	v := own[0].sees
-	at, failed := ofVersion(v.Proposals, name, sum)
-	fmt.Printf("Version %s on %s, %s now.\n", name, c.ChainID, time.Now().Format("15:04"))
-	fmt.Println("New code takes two votes, and two thirds of the votes each time.")
+	at, failed := e.find(v.Proposals)
+	days, votes := uint64(charterVoteDays+2), "in both votes"
+	if e.name != "" {
+		fmt.Printf("Version %s on %s, %s now.\n", e.name, c.ChainID, time.Now().Format("15:04"))
+		fmt.Println("New code takes two votes, and two thirds of the votes each time.")
+	} else {
+		days, votes = ordinaryVoteDays+1, "in the vote"
+		fmt.Printf("%s, on %s, %s now.\n", e.draft.Title, c.ChainID, time.Now().Format("15:04"))
+		fmt.Println("It takes one vote, and more than half of the votes.")
+	}
 	if at != nil {
-		says, _, later := schedule(at, v.DaySeconds)
+		says, _, later := schedule(at, v.DaySeconds, e.ends)
 		fmt.Println("\n" + says + ".")
 		for _, line := range later {
 			fmt.Println("  " + line)
@@ -297,7 +373,7 @@ func (p *program) newVersion(ctx context.Context, name, sum, members string, loo
 		if failed != nil {
 			fmt.Printf("\nAn earlier try, proposal %d, did not pass. This begins a new one.\n", failed.ID)
 		}
-		fmt.Printf("\nNobody has proposed it yet. If it begins now, the chain stops for it at about %s.\n", clock(uint64(time.Now().Unix())+(charterVoteDays+2)*v.DaySeconds))
+		fmt.Printf("\nNobody has proposed it yet. If it begins now, %s at about %s.\n", e.ends, clock(uint64(time.Now().Unix())+days*v.DaySeconds))
 	}
 	if look {
 		return nil
@@ -318,10 +394,13 @@ func (p *program) newVersion(ctx context.Context, name, sum, members string, loo
 		defer lock()
 	}
 	w.say("\nIf you say yes, this command signs these things for you and nothing else:")
-	w.say("  - propose this version, if nobody has")
-	w.say("  - back it and vote yes in both votes, with %s", strings.Join(names, ", "))
+	w.say("  - propose %s, if nobody has", strings.Replace(e.says, "version "+e.name, "this version", 1))
+	w.say("  - back it and vote yes %s, with %s", votes, strings.Join(names, ", "))
 	w.say("  - hand it on and carry it out, with %s", names[0])
-	w.say("A ballot is final and public. The program has the SHA-256 %s.", sum)
+	w.say("A ballot is final and public.")
+	if e.sum != "" {
+		w.say("The program has the SHA-256 %s.", e.sum)
+	}
 	if ten != nil {
 		w.say("Your ten practice members back it and vote too, each as they see it.")
 	}
@@ -339,7 +418,7 @@ func (p *program) newVersion(ctx context.Context, name, sum, members string, loo
 	if _, err := ring.Key(names[0]); err != nil {
 		return errPassphrase
 	}
-	l := &leader{program: p, began: time.Now(), name: name, sum: sum, tried: map[string]struct{}{}, hands: &crowd{dir: p.dir, node: p.node, ring: ring}}
+	l := &leader{program: p, began: time.Now(), errand: e, tried: map[string]struct{}{}, hands: &crowd{dir: p.dir, node: p.node, ring: ring}}
 	if at != nil {
 		l.id.Store(at.ID)
 	}
@@ -407,4 +486,18 @@ func (p *program) addNewVersion(root *cobra.Command) {
 	c.Flags().BoolVar(&look, "look", false, "sign nothing: only say what comes next and when")
 	c.Flags().StringVar(&members, "members-home", practiceHome(), "where the practice members' keys are kept")
 	root.AddCommand(c)
+
+	f := &cobra.Command{Use: "fill-pool DUKATY", Short: "Move coins of the treasury to the pool that pays the validators' jobs, through its vote", Args: cobra.ExactArgs(1),
+		Long: "Takes an ordinary proposal through its vote, with every wallet on this computer that may vote: the treasury moves so many\n" +
+			"dukáty to the contributor pool. Each day a hundredth of the pool pays the validators who did a job.\n" +
+			"It says what comes next and at what time, and does it when the time comes. Stop it and run it again as you like.",
+		RunE: func(c *cobra.Command, a []string) error {
+			e, err := poolErrand(a[0])
+			if err != nil {
+				return err
+			}
+			return p.lead(c.Context(), e, members, look)
+		}}
+	f.Flags().AddFlagSet(c.Flags())
+	root.AddCommand(f)
 }

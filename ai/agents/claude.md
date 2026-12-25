@@ -480,6 +480,7 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 ## A new version, from the proposal to the first block (25 Dec 2026)
 - `deploy/dukat-upgrade.sh` is the one command. It calls `dukat-wallet new-version` for the votes, then `dukat-laptop upgrade` and `dukat-machines.sh upgrade`. It keeps no state: every run asks the chain and the files where things stand.
 - `new-version` holds the opened keyring while it runs, so that a vote of 14 minutes is not missed for a passphrase. It signs only for the proposal with exactly this name and program. The practice members get a filter (`crowd.only`) and touch nothing else. With real days it does what can be done now and names the next time.
+- `fill-pool` is the second errand of the same command (`errand` in `new_version.go`). A third one needs a draft, a way to find its proposal again, and what happens at the end. It must leave every proposal with a second action alone.
 - New code is always `charter`, so `propose --upgrade` sets the kind by itself.
 - The app's “Propose it” sends `forVersion` in `apps/dukat/src/lib/version.ts`. `rehearse/testdata/propose-version.json` is that same object, and `TestWalletAndJuries` takes it through the wallet and the contracts.
 - The timelock's `LATELY` holds what ordinary votes decided, waiting or carried out, for 90 days. An entry that is carried out is compared only with those carried out before it, and spends with what the treasury held before them. It begins empty on a chain that takes the new contract.
