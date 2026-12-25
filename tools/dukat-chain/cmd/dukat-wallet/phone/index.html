@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My validator</title>
+<link rel="icon" href="coin.png">
+<link rel="stylesheet" href="phone.css">
+<script type="module" src="phone.js"></script>
+</head>
+<body>
+<header><img src="coin.png" alt="" width="40" height="40"><h1>My validator</h1></header>
+<main>
+<form id="door" hidden>
+  <label for="code">Type the code that your computer shows</label>
+  <input id="code" inputmode="numeric" autocomplete="off" maxlength="9" required>
+  <button>Look inside</button>
+  <p id="problem" role="alert"></p>
+</form>
+<div id="inside" hidden>
+  <section id="mine" class="card"><p class="state" id="state" role="status"></p><p id="why"></p></section>
+  <dl class="card" id="facts"></dl>
+  <section class="card" id="others-card" hidden><h2>Validators</h2><ul id="others"></ul></section>
+  <section class="card" id="proposals-card" hidden><h2>Open proposals</h2><ul id="proposals"></ul></section>
+</div>
+</main>
+<footer>This page only shows things. Test coins, a practice chain.</footer>
+</body>
+</html>

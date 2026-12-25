@@ -187,6 +187,20 @@ On a chain that already runs, each of them needs a vote of its own ("let in a me
 
 Their keys lie open in `~/.dukat-practice-members`, because nobody types a passphrase for them. So never send them anything you want to keep. Stop them before you copy that folder to another computer, or they act twice.
 
+## Look at your validator on your phone
+
+```sh
+dukat-wallet phone
+```
+
+This opens a page for your phone while the command runs. It shows whether your validator works, the newest block, how many blocks it signed, its stake, the other validators and the open proposals. **It only shows things:** it opens no wallet, reads no key and cannot sign, send or change anything.
+
+1. Install Tailscale on the computer and on the phone, with the same account. It joins them in a private network. Leave its *Funnel* off, because that opens a page to the whole internet.
+2. Run the command. It prints an address and a code of eight digits.
+3. Open the address on the phone and type the code. It works once, for ten minutes, and five wrong tries end it. Press Enter for a new one.
+
+The phone stays in for twelve hours, or until you press Ctrl+C. The address begins with `http`, and Tailscale encrypts what goes between the two. Everyone in your Tailscale network can open the address, but without a code they see only the question for it. With `--here` the page opens on the computer itself.
+
 ## Keep it, move it, lose it
 
 - **The words are the wallet.** Whoever has them has it, and without them and this computer it is gone. Paper only: no photo, no file, no chat. Nobody from this project ever asks for them.
