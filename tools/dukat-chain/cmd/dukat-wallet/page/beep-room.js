@@ -23,6 +23,11 @@ let now = new Uint8Array(GROUND * GROUND), next = now, later = now, left = { now
 const undo = [];
 const boards = ['now', 'next'].map((id) => ({ id, canvas: $('beep-' + id), at: { x: GROUND >> 1, y: GROUND >> 1 }, keys: false })); // "at" is the square the arrow keys are on
 
+/** On a phone one board is large and the other small beside the shapes. Pressing the small one makes it the large one. */
+function front(id) { for (const b of boards) b.canvas.closest('figure').classList.toggle('front', b.id === id); }
+front('now');
+const isSmall = (canvas) => getComputedStyle(canvas).getPropertyValue('--small').trim() === '1';
+
 function paint() {
   for (const { id, canvas, at, keys } of boards) {
     const g = canvas.getContext('2d'), c = canvas.width / GROUND, of = getComputedStyle(canvas), board = id === 'now' ? now : next;
@@ -36,7 +41,7 @@ function paint() {
   }
   const you = held(now, YOU), his = held(now, BEEP);
   $('beep-you').textContent = count(you); $('beep-his').textContent = count(his);
-  $('beep-tug').max = Math.max(1, you + his); $('beep-tug').value = you;
+  $('beep-tug').max = Math.max(1, you + his); $('beep-tug').value = you + his ? you : 0.5;
 }
 function show() {
   paint();
@@ -71,6 +76,7 @@ function press(id, x, y) {
 }
 for (const b of boards) {
   b.canvas.addEventListener('pointerdown', (e) => {
+    if (isSmall(b.canvas)) { front(b.id); return; }
     const r = b.canvas.getBoundingClientRect(), to = (v, from, size) => Math.max(0, Math.min(GROUND - 1, Math.floor(((v - from) / size) * GROUND)));
     b.keys = false; b.at = { x: to(e.clientX, r.left, r.width), y: to(e.clientY, r.top, r.height) };
     press(b.id, b.at.x, b.at.y);
@@ -78,7 +84,7 @@ for (const b of boards) {
   b.canvas.addEventListener('keydown', (e) => {
     const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (!way && e.key !== 'Enter' && e.key !== ' ') return;
-    e.preventDefault(); b.keys = true;
+    e.preventDefault(); b.keys = true; front(b.id);
     if (way) { b.at = { x: (b.at.x + way[0] + GROUND) % GROUND, y: (b.at.y + way[1] + GROUND) % GROUND }; paint(); $('beep-news').textContent = 'Column ' + (b.at.x + 1) + ', row ' + (b.at.y + 1) + '. ' + squares(left[b.id]) + ' left.'; } else press(b.id, b.at.x, b.at.y);
   });
 }
@@ -86,7 +92,7 @@ for (const b of boards) {
 const says = (line) => { $('beep-says').hidden = !LINES[line]; $('beep-says').textContent = LINES[line] ? '“' + LINES[line] + '”' : ''; };
 /** The next draw, on the board as it is now. */
 function again(board) {
-  draw++; mode = 'draw'; undo.length = 0; left = { now: INK, next: INK };
+  draw++; mode = 'draw'; front('now'); undo.length = 0; left = { now: INK, next: INK };
   now = board; next = ahead(board); later = new Uint8Array(board.length);
   show();
 }
@@ -111,7 +117,7 @@ const rest = (ms) => new Promise((done) => { setTimeout(done, ms); });
 async function run() {
   if (mode !== 'draw' || (left.now === INK && left.next === INK)) return;
   const mine = ++turn, all = onward(now, later, INK - left.now);
-  mode = 'run'; $('beep-does').hidden = true; says('before');
+  mode = 'run'; front('now'); $('beep-does').hidden = true; says('before');
   now = all[0]; next = all[NEXT];
   $('beep-news').textContent = 'Beep has drawn on both boards.';
   show(); $('beep-title').focus({ preventScroll: true }); $('beep-now').closest('.two').scrollIntoView({ block: 'nearest' });
