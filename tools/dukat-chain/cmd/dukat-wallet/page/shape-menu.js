@@ -21,8 +21,14 @@ export const ink = () => colour;
 const picture = ({ rows }) => {
   const wide = rows[0].length, high = rows.length, size = Math.max(wide, high, 5);
   const d = rows.flatMap((r, y) => [...r].flatMap((c, x) => (c === '#' ? ['M' + (x + (size - wide) / 2) + ' ' + (y + (size - high) / 2) + 'h.92v.92h-.92z'] : []))).join('');
-  const box = el('span', { className: 'pic' });
-  box.innerHTML = '<svg viewBox="0 0 ' + size + ' ' + size + '" aria-hidden="true"><path d="' + d + '"/></svg>';
+  const svg = (/** @type {string} */ name, /** @type {Record<string, string>} */ has) => {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', name);
+    for (const [key, value] of Object.entries(has)) node.setAttribute(key, value);
+    return node;
+  };
+  const box = el('span', { className: 'pic' }), all = svg('svg', { viewBox: '0 0 ' + size + ' ' + size, 'aria-hidden': 'true' });
+  all.append(svg('path', { d }));
+  box.append(all);
   return box;
 };
 const button = (words, act, props = {}) => el('button', { type: 'button', textContent: words, onclick: act, ...props });

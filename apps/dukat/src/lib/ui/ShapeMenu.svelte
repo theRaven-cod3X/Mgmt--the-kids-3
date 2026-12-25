@@ -39,7 +39,7 @@
 	<button type="button" aria-pressed={on} disabled={Boolean(table.most && costs(rows) > table.most)} onclick={() => press(s)} aria-label="{called(s)}, {t('{0|square|squares}', costs(rows))}"><small>{costs(rows)}</small><Shape {rows} size={44} /><span>{called(s)}</span></button>
 {/snippet}
 
-<div class="menu" style:--mine={hand.ink}>
+<div class="shape-menu" style:--mine={hand.ink}>
 	<div class="kinds" role="group" aria-label={t('What you draw')}>{#each Object.entries(NAMES) as [is, name] (is)}<button type="button" aria-pressed={is === hand.kind} onclick={() => (hand.kind = is as typeof hand.kind)}>{name}</button>{/each}</div>
 	<div class="tiles" role="group" aria-label={t('What you draw')}>{@render tile(PEN)}{#each list as s (s.name + (s.own ? ' own' : ''))}{@render tile(s)}{/each}</div>
 	<div class="hands">
@@ -53,8 +53,9 @@
 </div>
 
 <style>
-	.menu { display: grid; gap: 8px; min-width: 0; }
-	.kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(7rem, 48%), 1fr)); gap: 4px; }
+	.shape-menu { container-type: inline-size; display: grid; gap: 8px; min-width: 0; }
+	.kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+	@container (min-width: 30rem) { .kinds { grid-template-columns: repeat(4, 1fr); } }
 	button { min-height: 44px; padding: 6px 8px; background: var(--well); }
 	[aria-pressed='true'] { background: var(--here); color: var(--ink); }
 	.tiles { display: flex; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding: 3px 3px 8px; scrollbar-width: thin; }
@@ -65,5 +66,8 @@
 	.hands { display: flex; flex-wrap: wrap; gap: 6px; }
 	.hands button { flex: 1 1 auto; }
 	p:empty { display: none; }
-	@media (min-width: 760px) { .tiles { flex-wrap: wrap; overflow: visible; } }
+	@media (min-width: 760px) {
+		.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); overflow: visible; }
+		.tiles button { min-height: 80px; }
+	}
 </style>

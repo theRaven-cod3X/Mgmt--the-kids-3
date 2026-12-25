@@ -37,7 +37,7 @@
 	const says = $derived(won === 'you' ? t('You win. I counted twice.') : won === 'beep' ? t('My squares win. Try again?') : won || mode === 'run' ? '' : joined ? t('You draw first. I answer.') : t('Nice world. Now I play too.'));
 
 	const paint = (board: Uint8Array) => (g: CanvasRenderingContext2D, c: number, colour: (name: string) => string) => {
-		for (const [who, ink] of [[WILD, colour('--rule')], [YOU, hand.ink], [PIP, colour('--c4')], [BEEP, colour('--beep')]] as const) {
+		for (const [who, ink] of [[WILD, '#8C8791'], [YOU, hand.ink], [PIP, colour('--c4')], [BEEP, colour('--beep')]] as const) {
 			g.fillStyle = ink;
 			board.forEach((v, i) => v === who && g.fillRect((i % GROUND) * c + 1, Math.floor(i / GROUND) * c + 1, c - 1, c - 1));
 		}

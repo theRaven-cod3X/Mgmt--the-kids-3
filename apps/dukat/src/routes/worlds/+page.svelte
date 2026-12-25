@@ -634,6 +634,8 @@
 		.boards h3 { font-size: 1.15rem; }
 		.tools-of { align-self: end; }
 		.second { grid-column: 1 / -1; grid-row: auto; }
+		.states:has(:global(.open)) { grid-template-columns: 1fr; }
+		.states:has(:global(.open)) figure:first-child { width: 45%; }
 	}
 	.stage progress { appearance: none; width: 100%; height: 18px; border: 0; background: var(--well); outline: 1px solid var(--rule); }
 	.stage progress::-webkit-progress-bar { background: var(--well); }
