@@ -160,6 +160,17 @@ func TestWallet(t *testing.T) {
 	require.Contains(t, string(out), ", then 64.99")
 	require.NotContains(t, balanceOf(t, theirs), "64.")
 	lookFromThePhone(t, program, v)
+
+	count := answers{"answer": 7, "characters": 2}
+	require.Contains(t, signAndSend(t, me, answers{"do": "report_day", "waited": count}), "offers no jobs")
+	require.NotEmpty(t, signAndSend(t, other, answers{"do": "offer_jobs", "jobs": []string{"answer"}}), "only a validator's operator offers jobs")
+	require.Empty(t, signAndSend(t, me, answers{"do": "offer_jobs", "jobs": []string{"answer", "characters"}}))
+	before := balanceOf(t, mine)
+	require.Empty(t, signAndSend(t, me, answers{"do": "report_day", "waited": count}))
+	require.Equal(t, before, balanceOf(t, mine), "a report is free")
+	out, err = exec.Command(program, "jobs", "--node", "http://"+v.rpc, "--home", t.TempDir()).CombinedOutput()
+	require.NoError(t, err, string(out))
+	require.Regexp(t, `answer, characters +yes +0 DUKT`, string(out))
 	// The contract reads these and says that it is too early, 21 days before the vote.
 	require.NotEmpty(t, signAndSend(t, me, answers{"do": "vote", "id": 1, "choice": "yes"}))
 	require.NotEmpty(t, signAndSend(t, me, answers{"do": "queue", "id": 1}))

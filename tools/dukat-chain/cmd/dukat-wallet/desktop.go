@@ -542,6 +542,9 @@ func (n validatorNames) tell(msg sdk.Msg, me string) string {
 	case *wasmtypes.MsgExecuteContract:
 		return callInWords(m.Msg)
 	}
+	if words := jobWords(msg); words != "" {
+		return words
+	}
 	if words := gameWords([]sdk.Msg{msg}); words != "" {
 		return words
 	}

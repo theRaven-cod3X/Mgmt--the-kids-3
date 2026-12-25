@@ -37,6 +37,9 @@ type intent struct {
 	Name      string    `json:"name,omitempty"`   // create_validator, ask_planet
 	Keeps     string    `json:"keeps,omitempty"`  // create_validator: the commission, in percent
 
+	Jobs   []string `json:"jobs,omitempty"`   // offer_jobs. None ends the offer
+	Waited *waited  `json:"waited,omitempty"` // report_day: what Pip counted today
+
 	// In the Senate and the common life (senate.go), where ID is an election's, a proposal's, a petition's or a grant's.
 	Seat    uint32   `json:"seat,omitempty"`
 	Text    string   `json:"text,omitempty"` // a statement, reasons, a petition, a panel's advice
@@ -311,6 +314,10 @@ func (c *chain) message(ctx context.Context, from sdk.AccAddress, in intent) (sd
 		return newKey(from, in.Signer)
 	case "create_validator":
 		return createValidator(from, in)
+	case "offer_jobs":
+		return offerJobs(from, in)
+	case "report_day":
+		return reportDay(from, in.Waited)
 	case "propose":
 		p := in.Proposal
 		do, err := c.decision(ctx, p)
