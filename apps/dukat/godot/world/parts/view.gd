@@ -22,7 +22,7 @@ signal touched(at: Vector2)
 var doors: Doors
 var seen := {}
 var trip := {}
-## Where the golden hind grazes in this hour, or nothing.
+## Where the deer with golden antlers grazes in this hour, or nothing.
 var hind: Variant = null
 ## Which planet is shown.
 var planet := 0
@@ -324,7 +324,7 @@ func _draw_over() -> void:
 	if near():
 		for a in lives:
 			if a.kind == 0 and not a.taken and not _found(a.at):
-				stamp.call(seen.species[a.species].name, a.at, 12)
+				stamp.call(seen.species[a.species].get("art", seen.species[a.species].name), a.at, 12)
 			elif a.kind != 0 and not walking():
 				stamp.call(foe(a), a.at, 12)
 	if trip.is_empty():

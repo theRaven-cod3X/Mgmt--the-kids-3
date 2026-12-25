@@ -1,4 +1,4 @@
-// Pip's tasks, the golden hind, the Oracle's riddles, the stars, the story and the vases, for the game drawn with Godot.
+// Pip's tasks, the deer with golden antlers, Svetovit's riddles, the stars, the story and the painted eggs, for the game drawn with Godot.
 // The rules are in /today.js, and /sky-book.js remembers, as for the page version. So both show the same day, and a
 // player can change from one to the other during a trip. Nothing here is sent, and nothing is on the chain.
 import { BEASTS } from '/art.js';
@@ -53,8 +53,8 @@ export function follow(ask) {
     const news = [], at = { x: trip.x, y: trip.y }, land = trip.land;
     if (hind && !did.hind && far(hind, at) <= 3) {
       did.hind = true;
-      remember('hind,' + dayNumber() + ',' + seen.planet, seen.name, 'You stood beside the golden hind near the temple of ' + seen.temples[hind.gate] + '. She looked at you and did not run.');
-      news.push('The golden hind looks at you and does not run. This is a line in your story now.');
+      remember('hind,' + dayNumber() + ',' + seen.planet, seen.name, 'You stood beside the deer with golden antlers near the temple of ' + seen.temples[hind.gate] + '. He looked at you and did not run.');
+      news.push('The deer with golden antlers looks at you and does not run. This is a line in your story now.');
     }
     const here = home(land).now; // a step does not wait for it
     for (const h of here?.habitats || []) {
@@ -72,8 +72,8 @@ export function follow(ask) {
     riddle = null;
     did.riddle = true;
     solve(mine());
-    remember('riddle,' + seen.chainId + ',' + seen.planet + ',' + n, seen.name, 'You solved riddle ' + n + ' of the Oracle.' + (verse ? ' “' + verse + '”' : ''));
-    return verse ? 'You found it. The Oracle tells verse ' + n + ' of the old story: “' + verse + '”' : 'You found it. The old story is told, and the Oracle smiles. There is always another riddle.';
+    remember('riddle,' + seen.chainId + ',' + seen.planet + ',' + n, seen.name, 'You solved riddle ' + n + ' of Svetovit.' + (verse ? ' “' + verse + '”' : ''));
+    return verse ? 'You found it. Svetovit tells verse ' + n + ' of the old story: “' + verse + '”' : 'You found it. The old story is told, and Svetovit smiles. There is always another riddle.';
   }
 
   function count(was, now) {
@@ -90,13 +90,13 @@ export function follow(ask) {
     }
   }
 
-  /** The end of a trip: the tasks that it did, in words, and its vase. A second time changes nothing. */
+  /** The end of a trip: the tasks that it did, in words, and its painted egg. A second time changes nothing. */
   function end() {
     const t = trip, finds = t.finds || [], camps = t.camps || [];
     const done = t.fell ? [] : openTasks().filter((one) => !tasksDone().includes(one.day) && isDone(one, did));
     for (const one of done) { finish(one.day); remember('task,' + one.day, seen.name, 'You did a task for Pip: ' + small(one.words) + '.'); }
-    did.foes.sort((a, b) => BEASTS.includes(b) - BEASTS.includes(a)); // the monster comes first on the vase
-    if (t.beaten || finds.length || camps.length || did.hind) keepVase(key(), { planet: seen.name, home: !t.fell, beaten: t.beaten, hind: did.hind, foes: did.foes.slice(0, 2), animals: finds.map((f) => seen.species[f.species].name), camps: camps.length, won: Boolean(t.conquered) });
+    did.foes.sort((a, b) => BEASTS.includes(b) - BEASTS.includes(a)); // the monster comes first on the egg
+    if (t.beaten || finds.length || camps.length || did.hind) keepVase(key(), { planet: seen.name, home: !t.fell, beaten: t.beaten, hind: did.hind, foes: did.foes.slice(0, 2), animals: finds.map((f) => seen.species[f.species].art || seen.species[f.species].name), camps: camps.length, won: Boolean(t.conquered) });
     return done.length ? 'Pip is glad. Done: ' + new Intl.ListFormat('en-GB').format(done.map((one) => small(one.words))) + '.' : '';
   }
 

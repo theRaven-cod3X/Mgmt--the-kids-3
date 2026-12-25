@@ -1,5 +1,6 @@
 // What the pages share: the account from Keplr, what a page says while a transaction is on its way, and small helpers.
 
+import { reword } from './names.js';
 import { account, ask, sentence, sign } from './sign.js';
 
 export { ask, fromBase64 } from './sign.js';
@@ -17,9 +18,23 @@ export function el(tag, props = {}, ...children) {
   return node;
 }
 
+// On a phone the page has an https address in the owner's private network (docs/DEVICES.md), and Keplr is an app with a
+// browser of its own.
+const away = globalThis.location?.protocol === 'https:';
+if (away) for (const n of document.querySelectorAll('.kick')) if (n.textContent === 'On this computer only') n.textContent = 'In your private network only';
+
+function nowhere() {
+  const missing = $('missing');
+  if (away) missing.replaceChildren('This page has to be opened inside the Keplr app. ',
+    // Keplr's own scheme. Its https link would tell a server which address this is.
+    el('a', { href: 'keplrwallet://web-browser?url=' + encodeURIComponent(location.href), textContent: 'Open it in Keplr' }),
+    '. If nothing happens, copy the address and paste it into the browser that Keplr has.');
+  missing.hidden = false;
+}
+
 export async function connect() {
   const me = await account();
-  if (!me) { $('missing').hidden = false; return; }
+  if (!me) { nowhere(); return; }
   page.me = me;
   localStorage.setItem(KEEP, '1');
   await page.look();
@@ -27,7 +42,7 @@ export async function connect() {
 
 export function whyNot(error) {
   const text = String(error?.message || error);
-  return /reject|denied|closed/i.test(text) ? 'You said no in Keplr. Nothing was sent.' : sentence(text);
+  return /reject|denied|closed/i.test(text) ? 'You said no in Keplr. Nothing was sent.' : sentence(reword(text));
 }
 
 /** Signs and sends. "done" is the title at the end, or a function that shows the end itself. */

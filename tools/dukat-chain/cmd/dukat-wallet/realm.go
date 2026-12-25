@@ -292,7 +292,7 @@ func (c *chain) planets(ctx context.Context) (all []realm.Planet, asks []realm.P
 func planetName(p realm.Planet) string {
 	name := p.Name
 	if p.Root() == 0 {
-		name = "Deucalion’s world"
+		name = "Slovjacko"
 	}
 	return name + partName(p.East, p.South)
 }

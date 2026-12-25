@@ -183,11 +183,11 @@ func gameWords(msgs []sdk.Msg) string {
 			return "Challenge the owner of " + landName(m.Number) + onPlanet(m.Planet) + ", with goods of mine at stake"
 		case *realm.MsgDrill:
 			if int(m.Formation) < len(realm.Formations) {
-				return fmt.Sprintf("Defend %s. More hoplites: %d. Formation: %s", landName(m.Number)+onPlanet(m.Planet), m.Hoplites, strings.ToLower(realm.Formations[m.Formation].Name))
+				return fmt.Sprintf("Defend %s. More sworn guards: %d. Formation: %s", landName(m.Number)+onPlanet(m.Planet), m.Hoplites, strings.ToLower(formationName(realm.Formations[m.Formation].Name)))
 			}
 		case *realm.MsgPatron:
-			if m.God > 0 && int(m.God) <= len(realm.Patrons) {
-				return "Choose " + realm.Patrons[m.God-1].God + " as my patron" + onPlanet(m.Planet) + " for this age"
+			if m.God > 0 && int(m.God) <= len(patronNames) {
+				return "Choose " + patronNames[m.God-1] + " as my patron" + onPlanet(m.Planet) + " for this age"
 			}
 		case *realm.MsgGiveLand:
 			return "Give " + landName(m.Number) + onPlanet(m.Planet) + " to " + m.To

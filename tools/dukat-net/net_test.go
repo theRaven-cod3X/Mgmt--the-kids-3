@@ -385,3 +385,66 @@ func TestAGuestComesInWithAnInvitation(t *testing.T) {
 	away.stop()
 	home.stop()
 }
+
+func TestThePhonesPageIsForPeopleOfThisNetwork(t *testing.T) {
+	node, got := pretendNode(t)
+	h := &host{node: node}
+	on := httptest.NewUnstartedServer(nil).Listener
+	person := true
+	h.servePage(on, "lamp.example.ts.net", func(context.Context, string) error {
+		if !person {
+			return fmt.Errorf("no")
+		}
+		return nil
+	})
+	defer h.closePage()
+	ask := func(name, method, path, body string) (int, string) {
+		r, _ := http.NewRequest(method, "http://"+on.Addr().String()+path, strings.NewReader(body))
+		r.Host = name
+		res, err := http.DefaultClient.Do(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer res.Body.Close()
+		says, _ := io.ReadAll(res.Body)
+		return res.StatusCode, string(says)
+	}
+	const at = "lamp.example.ts.net"
+	for _, x := range []struct {
+		name, method, path, body string
+		code                     int
+		node                     bool
+	}{
+		{at, "GET", "/rpc/status", "", 200, true},
+		{at, "POST", "/rpc", `{"method":"abci_query","id":1}`, 200, true},
+		{at, "POST", "/rpc/", `{"method":"abci_query","id":1}`, 200, true},
+		{at, "POST", "/rpc", `{"method":"net_info","id":1}`, 403, false},
+		{at, "GET", "/rpc/net_info", "", 404, false},
+		{at, "GET", "/", "", 502, false}, // dukat-wallet is not there in this test
+		{"attacker.example", "GET", "/rpc/status", "", 421, false},
+	} {
+		code, says := ask(x.name, x.method, x.path, x.body)
+		if passed := got(); code != x.code || (passed != "") != x.node {
+			t.Errorf("%s %s %s: %d %s, the node heard %q", x.name, x.method, x.path, code, says, passed)
+		}
+	}
+	person = false
+	if code, _ := ask(at, "GET", "/rpc/status", ""); code != 403 {
+		t.Error("a device without a person came in:", code)
+	}
+}
+
+func TestAFolderThatCannotBeUsedIsNotAnotherWindow(t *testing.T) {
+	dir := t.TempDir()
+	one, err := lock(filepath.Join(dir, "lock"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer one.Close()
+	if _, err := lock(filepath.Join(dir, "lock")); err != errTaken {
+		t.Error("a second one:", err)
+	}
+	if _, err := lock(filepath.Join(dir, "nowhere", "lock")); err == nil || err == errTaken {
+		t.Error("no folder:", err)
+	}
+}

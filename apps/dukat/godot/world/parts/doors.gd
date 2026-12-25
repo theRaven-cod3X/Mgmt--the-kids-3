@@ -123,7 +123,7 @@ func harbour(planet_: int) -> void:
 		OS.shell_open(base + "/sail.html#to=%d" % planet_)
 
 
-## Pip's tasks, the golden hind and the Oracle's riddle: "tasks", "hind" and "riddle". Empty in the editor.
+## Pip's tasks, the deer with golden antlers and Svetovit's riddle: "tasks", "hind" and "riddle". Empty in the editor.
 func today() -> Dictionary:
 	return JSON.parse_string(_page.today()) if _page else {}
 
@@ -138,7 +138,7 @@ func keep_sound(on: bool) -> void:
 		_page.sound(on)
 
 
-## The player's stars, story and vases.
+## The player's stars, story and painted eggs.
 func sky() -> void:
 	if _page:
 		_page.sky()

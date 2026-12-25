@@ -103,7 +103,7 @@ impl Pipe {
             }
             who.lock().await.clear(); // whoever still waits hears that it is gone
         });
-        Ok(Live { child: child, input, waiting, last: 0, args: args.iter().map(|a| a.to_string()).collect() })
+        Ok(Live { child, input, waiting, last: 0, args: args.iter().map(|a| a.to_string()).collect() })
     }
 }
 

@@ -2,7 +2,8 @@
 //! programs: `dukat-wallet`, which holds the keys and speaks to the chain, and `dukat-laptop`, which runs the node as a
 //! service of this user. Secret words and passphrases pass through on their way to `dukat-wallet`; nothing here keeps
 //! them, logs them or puts them in an error. The Game of Life and the lands are worked out here and touch no chain.
-#![forbid(unsafe_code)]
+// The entry that Tauri writes for a phone is unsafe. Nothing written here is.
+#![cfg_attr(not(mobile), forbid(unsafe_code))]
 
 mod land;
 mod life;
@@ -53,6 +54,23 @@ async fn wallet(ask: Ask, with: Option<Value>, wallet: State<'_, Wallet>, net: S
 #[tauri::command]
 async fn net(ask: net::Do, with: Option<Value>, net: State<'_, Net>) -> Result<Value, String> {
     net.ask(ask, with.unwrap_or_else(|| Value::Object(Default::default()))).await
+}
+
+/// The pages for the owner's own phone, where Keplr signs. dukat-net gives them an address in the private network, and
+/// dukat-wallet the pages.
+#[tauri::command]
+async fn phone_page(open: bool, net: State<'_, Net>, page: State<'_, Page>) -> Result<Value, String> {
+    let nothing = || Value::Object(Default::default());
+    if !open {
+        page.away(None).await?;
+        return net.ask(net::Do::PageEnd, nothing()).await;
+    }
+    let is = net.ask(net::Do::Page, nothing()).await?;
+    if let Err(why) = page.away(is["page"].as_str()).await {
+        let _ = net.ask(net::Do::PageEnd, nothing()).await;
+        return Err(why);
+    }
+    Ok(is)
 }
 
 #[tauri::command]
@@ -241,11 +259,14 @@ fn planet_save(piece: land::Piece, downloads: State<'_, Downloads>) -> Result<St
     )
 }
 
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .setup(|app| {
             let parts = parts::find(app.path().resource_dir().ok())?;
-            let home = app.path().home_dir()?;
+            // On a phone only this app can look into its own folder.
+            let home = if cfg!(target_os = "android") { app.path().app_data_dir()? } else { app.path().home_dir()? };
+            parts::live_in(&home);
             let downloads = app.path().download_dir().unwrap_or_else(|_| home.clone());
             app.manage(Wallet::new(parts.join(parts::WALLET)));
             app.manage(Page::new(parts.join(parts::WALLET), parts.join("world")));
@@ -272,6 +293,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             wallet,
             net,
+            phone_page,
             node_status,
             practice,
             practice_make,
