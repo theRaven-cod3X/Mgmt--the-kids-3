@@ -4,6 +4,7 @@
 mod support;
 
 use cosmwasm_std::{coin, Decimal};
+use cw_multi_test::Executor;
 use dao_common::life::{seal, CivicRules, SenateRules};
 use dao_common::msg::assembly::{self, Choice, Status};
 use dao_common::msg::jury::{CaseResponse, Matter, Stage};
@@ -298,4 +299,84 @@ fn a_review_has_the_last_word_on_an_urgent_repair() {
     }
     let p = d.proposal(id);
     assert_eq!((p.urgent, p.status, p.rounds.len(), p.rounds[0].opens), (true, Status::Voting { round: 1 }, 1, d.now()));
+}
+
+/// Adopts ordinary proposals that run side by side.
+fn adopt_together(d: &mut Dao, all: Vec<Action>) -> Vec<u64> {
+    let ids: Vec<u64> = all.into_iter().map(|a| d.propose("m00", Kind::Ordinary, vec![a]).unwrap()).collect();
+    d.until(d.proposal(ids[0]).rounds[0].opens);
+    for id in &ids {
+        for n in 0..3 {
+            d.assembly(&format!("m{n:02}"), assembly::ExecuteMsg::Vote { id: *id, choice: Choice::Yes }).unwrap();
+        }
+    }
+    d.until(d.proposal(ids[0]).rounds[0].closes);
+    ids
+}
+fn days(d: &mut Dao, n: u64) {
+    d.wait(n * DAY);
+}
+
+#[test]
+fn members_who_join_within_30_days_count_together() {
+    let mut d = grown(20);
+    let group = |name: &str, n: usize| Action::UpdateMembers { add: (0..n).map(|i| format!("friend-{name}{i}")).collect(), remove: vec![] };
+    let ids = adopt_together(&mut d, vec![group("a", 30), group("b", 20), group("c", 1)]);
+    // the first two wait together, and already count
+    d.assembly("m00", assembly::ExecuteMsg::Queue { id: ids[1] }).unwrap();
+    d.carry_out(ids[0]).unwrap();
+    d.app.execute_contract(a("anyone"), a(TIMELOCK), &timelock::ExecuteMsg::Execute { id: 1 }, &[]).unwrap();
+    assert!(why(d.carry_out(ids[2])).contains("within 30 days counts"));
+    assert!(why(d.propose("m00", Kind::Ordinary, vec![group("d", 1)])).contains("within 30 days counts"));
+    assert_eq!(needs(&d, group("d", 1)).0, Kind::Charter);
+    assert_eq!(check(&d, Kind::Charter, vec![group("d", 200)]), None, "the Charter's majority may");
+    days(&mut d, 29);
+    assert_eq!(needs(&d, group("d", 1)).0, Kind::Charter);
+    days(&mut d, 1);
+    assert_eq!(needs(&d, group("d", 50)).0, Kind::Ordinary);
+    d.carry_out(ids[2]).unwrap();
+    assert_eq!((needs(&d, group("d", 49)).0, needs(&d, group("d", 50)).0), (Kind::Ordinary, Kind::Charter));
+}
+
+#[test]
+fn spends_within_90_days_count_together() {
+    let mut d = grown(20);
+    let percent = 90_000_000_000u128; // of the nine million dukáty in the treasury
+    let pay = |n: u128| Action::Spend { to: "friend".into(), amount: coin(n, DENOM) };
+    let ids = adopt_together(&mut d, vec![pay(2 * percent), pay(3 * percent), pay(percent)]);
+    d.assembly("m00", assembly::ExecuteMsg::Queue { id: ids[1] }).unwrap();
+    d.carry_out(ids[0]).unwrap();
+    // exactly 5% of what the treasury held before both
+    d.app.execute_contract(a("anyone"), a(TIMELOCK), &timelock::ExecuteMsg::Execute { id: 1 }, &[]).unwrap();
+    assert_eq!(d.balance("friend"), 5 * percent);
+    assert!(why(d.carry_out(ids[2])).contains("within 90 days counts"));
+    assert!(why(d.propose("m00", Kind::Ordinary, vec![pay(1)])).contains("within 90 days counts"));
+    assert!(needs(&d, Action::FundPool { pool: dao_common::Pool::Training, amount: coin(1, DENOM) }).1.unwrap().contains("within 90 days counts"));
+    assert_eq!(check(&d, Kind::Charter, vec![pay(percent)]), None);
+    days(&mut d, 89);
+    assert_eq!(needs(&d, pay(1)).0, Kind::Charter);
+    days(&mut d, 1);
+    assert_eq!(needs(&d, pay(4 * percent)).0, Kind::Ordinary);
+}
+
+#[test]
+fn a_spend_by_the_charters_majority_takes_nothing_from_ordinary_votes() {
+    let mut d = grown(20);
+    let pay = |n: u128| Action::Spend { to: "friend".into(), amount: coin(n, DENOM) };
+    let big = d.propose("m00", Kind::Charter, vec![pay(540_000_000_000)]).unwrap();
+    d.adopt(big, 5);
+    d.carry_out(big).unwrap();
+    assert_eq!(needs(&d, pay(400_000_000_000)).0, Kind::Ordinary);
+}
+
+#[test]
+fn a_decision_that_a_jury_stopped_no_longer_counts() {
+    let mut d = grown(30);
+    let pay = Action::Spend { to: "friend".into(), amount: coin(400_000_000_000, DENOM) };
+    let ids = adopt_together(&mut d, vec![pay.clone()]);
+    d.assembly("m00", assembly::ExecuteMsg::Queue { id: ids[0] }).unwrap();
+    assert_eq!(needs(&d, pay.clone()).0, Kind::Charter, "it waits, and counts");
+    d.judge("m01", Matter::Review { proposal: ids[0], reason: "It breaks a promise.".into() }, Verdict::True);
+    assert_eq!(d.proposal(ids[0]).status, Status::Stopped);
+    assert_eq!(needs(&d, pay).0, Kind::Ordinary);
 }

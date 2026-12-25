@@ -17,17 +17,21 @@ import { KEEPING } from './consensus.js';
 const DAY = 86_400_000;
 /** At most 3% of what the treasury held when the year began goes to the validators' reserve (the Charter, Part X). */
 const RESERVE_PERCENT = 3n;
+/** Members who join by ordinary votes within this many days count together, and so do spends within the next number. */
+export const JOIN_DAYS = 30;
+export const SPEND_DAYS = 90;
 
 /**
- * An action the timelock may carry out, in the chain's own terms.
+ * An action the timelock may carry out, in the chain's own terms. `joinedLately` and `spentLately` are what ordinary
+ * votes decided within JOIN_DAYS and SPEND_DAYS days before.
  * @typedef {{ type: 'mint-params', inflationMin: number, inflationMax: number }
  *   | { type: 'staking-params', maxValidators: number }
  *   | { type: 'store-code', checksum: string }
  *   | { type: 'migrate', contract: string, codeChecksum: string }
  *   | { type: 'instantiate', label: string, codeChecksum: string }
  *   | { type: 'update-admin', contract: string, newAdmin: string | null }
- *   | { type: 'update-members', add: { addr: string, weight: number }[], remove: string[] }
- *   | { type: 'spend', amount: bigint, treasury: bigint, spentThisYear: bigint, treasuryAtYearStart: bigint }
+ *   | { type: 'update-members', add: { addr: string, weight: number }[], remove: string[], joinedLately?: number }
+ *   | { type: 'spend', amount: bigint, treasury: bigint, spentLately?: bigint, spentThisYear: bigint, treasuryAtYearStart: bigint }
  *   | { type: 'grant-licence', operator: string, until: number, now: number }
  *   | { type: 'revoke-licence', operator: string }
  *   | { type: 'fund-reserve', amount: bigint, reservedThisYear: bigint, treasuryAtYearStart: bigint }
@@ -92,11 +96,14 @@ export function actionProblem(action, { timelock, storedByVote, kind, rules = RU
     case 'update-members':
       if (action.remove.length) return 'No vote ends a membership. A member leaves, and a jury ends one that a person holds twice.';
       if (action.add.some((m) => m.weight !== 1)) return 'One member, one vote: every member weighs 1.';
-      if (action.add.length > JOIN_TOGETHER && MAJORITY_OF[kind] === 'ordinary') return 'Adding this many members at once is decided like a change to the Charter.';
+      if (action.add.length + (action.joinedLately ?? 0) > JOIN_TOGETHER && MAJORITY_OF[kind] === 'ordinary') return `Adding this many members at once is decided like a change to the Charter. What ordinary votes decided within ${JOIN_DAYS} days counts together.`;
       return null;
     case 'spend': {
       if (!spendAllowed(action.amount, action.spentThisYear, action.treasuryAtYearStart)) return 'Over the treasury\'s yearly ceiling.';
-      if (spendKind(action.amount, action.treasury) === 'charter' && MAJORITY_OF[kind] !== 'charter') return 'A spend this big is decided like a change to the Charter.';
+      if (action.amount > action.treasury) return 'The treasury does not hold that much.';
+      const lately = action.spentLately ?? 0n;
+      // Compared with what the treasury held before those spends.
+      if (spendKind(action.amount + lately, action.treasury + lately) === 'charter' && MAJORITY_OF[kind] !== 'charter') return `A spend this big is decided like a change to the Charter. What ordinary votes decided within ${SPEND_DAYS} days counts together.`;
       return null;
     }
     // Licences, the reserve and training tasks belong to our own chain (tools/dukat-chain), which checks the rest:
