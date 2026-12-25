@@ -1913,5 +1913,14 @@ export const words = {
  "Pip’s office": "Pip’in ofisi",
  "Book codes": "Kitap kodları",
  "Project guides": "Proje rehberleri",
- "Support": "Destek"
+ "Support": "Destek",
+ "Make a film": "Film yap",
+ "A film of your world": "Dünyanın filmi",
+ "Making the film… {n}%": "Film hazırlanıyor… %{n}",
+ "It is made on this device and sent to nobody. You decide who sees it.": "Bu cihazda yapılır ve kimseye gönderilmez. Kimin göreceğine sen karar verirsin.",
+ "Save the film": "Filmi kaydet",
+ "Send the film": "Filmi gönder",
+ "The film did not work in this browser.": "Film bu tarayıcıda yapılamadı.",
+ "Rounds won: {a} of {b}": "Kazanılan turlar: {a}/{b}",
+ "Can you keep a world alive?": "Bir dünyayı hayatta tutabilir misin?"
 };

@@ -1913,5 +1913,14 @@ export const words = {
  "Pip’s office": "Ofisi ya Pip",
  "Book codes": "Misimbo ya vitabu",
  "Project guides": "Miongozo ya mradi",
- "Support": "Msaada"
+ "Support": "Msaada",
+ "Make a film": "Tengeneza filamu",
+ "A film of your world": "Filamu ya ulimwengu wako",
+ "Making the film… {n}%": "Filamu inatengenezwa… {n}%",
+ "It is made on this device and sent to nobody. You decide who sees it.": "Inatengenezwa kwenye kifaa hiki na haitumwi kwa mtu yeyote. Wewe unaamua nani aione.",
+ "Save the film": "Hifadhi filamu",
+ "Send the film": "Tuma filamu",
+ "The film did not work in this browser.": "Filamu haikufaulu katika kivinjari hiki.",
+ "Rounds won: {a} of {b}": "Raundi ulizoshinda: {a} kati ya {b}",
+ "Can you keep a world alive?": "Je, unaweza kuuweka ulimwengu hai?"
 };

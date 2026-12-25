@@ -1913,5 +1913,14 @@ export const words = {
  "Pip’s office": "Pip irodája",
  "Book codes": "Könyvkódok",
  "Project guides": "Projektútmutatók",
- "Support": "Támogatás"
+ "Support": "Támogatás",
+ "Make a film": "Film készítése",
+ "A film of your world": "Film a világodról",
+ "Making the film… {n}%": "Készül a film… {n}%",
+ "It is made on this device and sent to nobody. You decide who sees it.": "Ezen az eszközön készül, és senkinek sem küldjük el. Te döntöd el, ki látja.",
+ "Save the film": "Film mentése",
+ "Send the film": "Film küldése",
+ "The film did not work in this browser.": "A film nem sikerült ebben a böngészőben.",
+ "Rounds won: {a} of {b}": "Megnyert körök: {a}/{b}",
+ "Can you keep a world alive?": "Életben tudsz tartani egy világot?"
 };

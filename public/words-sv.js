@@ -1913,5 +1913,14 @@ export const words = {
  "Pip’s office": "Pips kontor",
  "Book codes": "Bokkoder",
  "Project guides": "Projektguider",
- "Support": "Stöd oss"
+ "Support": "Stöd oss",
+ "Make a film": "Gör en film",
+ "A film of your world": "En film om din värld",
+ "Making the film… {n}%": "Filmen görs… {n} %",
+ "It is made on this device and sent to nobody. You decide who sees it.": "Den görs på den här enheten och skickas inte till någon. Du bestämmer vem som ser den.",
+ "Save the film": "Spara filmen",
+ "Send the film": "Skicka filmen",
+ "The film did not work in this browser.": "Filmen fungerade inte i den här webbläsaren.",
+ "Rounds won: {a} of {b}": "Vunna rundor: {a} av {b}",
+ "Can you keep a world alive?": "Kan du hålla en värld vid liv?"
 };

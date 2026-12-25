@@ -1913,5 +1913,14 @@ export const words = {
  "Pip’s office": "Pip-এর অফিস",
  "Book codes": "বইয়ের কোড",
  "Project guides": "প্রকল্প নির্দেশিকা",
- "Support": "সহায়তা"
+ "Support": "সহায়তা",
+ "Make a film": "ফিল্ম বানাও",
+ "A film of your world": "তোমার জগতের ফিল্ম",
+ "Making the film… {n}%": "ফিল্ম তৈরি হচ্ছে… {n}%",
+ "It is made on this device and sent to nobody. You decide who sees it.": "এটি এই ডিভাইসেই তৈরি হয় এবং কাউকে পাঠানো হয় না। কে দেখবে তা তুমি ঠিক করো।",
+ "Save the film": "ফিল্ম সংরক্ষণ করো",
+ "Send the film": "ফিল্ম পাঠাও",
+ "The film did not work in this browser.": "এই ব্রাউজারে ফিল্ম তৈরি করা যায়নি।",
+ "Rounds won: {a} of {b}": "জেতা রাউন্ড: {b}টির মধ্যে {a}টি",
+ "Can you keep a world alive?": "তুমি কি একটি জগৎ বাঁচিয়ে রাখতে পারবে?"
 };

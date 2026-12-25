@@ -1913,5 +1913,14 @@ export const words = {
  "Pip’s office": "Opisina ni Pip",
  "Book codes": "Mga code ng aklat",
  "Project guides": "Mga gabay sa proyekto",
- "Support": "Suporta"
+ "Support": "Suporta",
+ "Make a film": "Gumawa ng pelikula",
+ "A film of your world": "Pelikula ng iyong mundo",
+ "Making the film… {n}%": "Ginagawa ang pelikula… {n}%",
+ "It is made on this device and sent to nobody. You decide who sees it.": "Ginagawa ito sa device na ito at hindi ipinapadala kaninuman. Ikaw ang magpapasya kung sino ang makakakita.",
+ "Save the film": "I-save ang pelikula",
+ "Send the film": "Ipadala ang pelikula",
+ "The film did not work in this browser.": "Hindi nagawa ang pelikula sa browser na ito.",
+ "Rounds won: {a} of {b}": "Mga napanalunang round: {a} sa {b}",
+ "Can you keep a world alive?": "Kaya mo bang panatilihing buhay ang isang mundo?"
 };

@@ -31,6 +31,8 @@ import { BEEP_CELL, LAST_STEP, OWN_UNITS, PRIZES, RIVALS, STEPS, animalOf, cellO
  * @property {boolean} won did the player win the last round?
  * @property {(Rival | 'you' | 'both')[]} rounds who won each round so far
  * @property {Unit[]} units the player's own patterns, for this visit
+ * @property {Uint8Array | null} first the board when this round began to run
+ * @property {{ start: Uint8Array, half: Uint8Array }[]} past every finished round, to show it again
  */
 /**
  * @typedef {object} SharedOptions
@@ -43,6 +45,7 @@ import { BEEP_CELL, LAST_STEP, OWN_UNITS, PRIZES, RIVALS, STEPS, animalOf, cellO
  * @property {SharedState | null} [state]
  * @property {(state: SharedState) => void} [onState]
  * @property {() => Node[]} [menu] what the page adds to the game menu
+ * @property {(state: SharedState) => Node[]} [after] what the page adds below the result of a round
  * @property {(message: string) => void} [announce]
  * @property {(way: { back: (() => void) | null, next: { label: string, ready: boolean, press: () => void } | null }) => void} [bar] a page with a bar of its own shows the way back and on there
  */
@@ -54,10 +57,10 @@ const make = (tag, name, kids = []) => { const n = document.createElement(tag); 
 
 /** @param {number} week @param {Unit[]} [units] @returns {SharedState} */
 export const freshWorld = (week, units = []) => ({ week, step: 0, mode: 'draw', who: RIVALS[0], land: new Uint8Array(64), mine: weekStart(week), his: new Uint8Array(64),
-  board: null, half: null, extra: [], gen: 0, alive: 0, won: false, rounds: [], units });
+  board: null, half: null, extra: [], gen: 0, alive: 0, won: false, rounds: [], units, first: null, past: [] });
 
 /** @param {SharedOptions} options @returns {{ el: HTMLElement, stop: () => void }} */
-export function sharedWorld({ view, larger = false, t = english, you, color = 1, calm = false, state = null, onState = () => {}, menu = () => [], announce, bar }) {
+export function sharedWorld({ view, larger = false, t = english, you, color = 1, calm = false, state = null, onState = () => {}, menu = () => [], after = () => [], announce, bar }) {
   const kids = view === 'kids', slow = larger, thisWeek = weekOf(Date.now());
   let w = state || freshWorld(thisWeek);
   let timer = 0, thinking = 0, growing = 0, at = 0, framed = false;
@@ -263,6 +266,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     const b = /** @type {Uint8Array} */ (w.board);
     w.alive = b.reduce((sum, v) => sum + (v ? 1 : 0), 0);
     w.won = w.who === 'beep' ? held(b, color) > held(b, BEEP_CELL) : w.alive >= goalNow();
+    w.past.push({ start: /** @type {Uint8Array} */ (w.first), half: /** @type {Uint8Array} */ (w.half) });
     w.rounds.push(!w.won ? w.who : w.who === 'pip' ? 'both' : 'you');
     w.mode = 'result';
     show();
@@ -290,7 +294,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     thinking = window.setTimeout(work, 0);
   }
   function begin() {
-    w.board = start(); w.mode = 'watch'; running = null;
+    w.first = w.board = start(); w.mode = 'watch'; running = null;
     if (calm) { ahead(total()); return; }
     run(); show();
   }
@@ -464,7 +468,7 @@ export function sharedWorld({ view, larger = false, t = english, you, color = 1,
     const title = w.won ? (w.who === 'pip' ? t('You and Pip both won') : t('You won the round')) : w.who === 'beep' ? t('Beep won the round') : w.who === 'world' ? t('The world won the round') : t('Not enough life this time');
     return [make('h3', w.won ? 'sw-yes' : 'sw-no', [title]), line,
       ...(prize ? [make('div', 'sw-new sw-verdict', [...prize.map((u) => picture(u.rows)), make('span', '', [t('New pattern: {name}', { name: t(prize[0].name) })])])] : []),
-      ...(w.step === LAST_STEP ? [text(t('Your world is a continent now. Rounds won: {a} of {b}.', { a: won, b: STEPS.length }), 'sw-verdict')] : []), ...steps()];
+      ...(w.step === LAST_STEP ? [text(t('Your world is a continent now. Rounds won: {a} of {b}.', { a: won, b: STEPS.length }), 'sw-verdict')] : []), ...after(w), ...steps()];
   }
 
   // ---------- the game menu ----------

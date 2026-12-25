@@ -4130,6 +4130,12 @@ function playShared() {
       ]),
       el('p', { class: 'soft small', text: t('Nothing is published automatically.') + ' ' + t('Only shared games count on the public leaderboard.') }),
     ],
+    after: (state) => [el('div', { class: 'sw-row' }, [button(t('Make a film'), async () => {
+      const { filmDialog } = await import('./world-film.js');
+      const colour = (/** @type {string} */ name) => getComputedStyle(shared.el).getPropertyValue('--sw-' + name).trim();
+      await filmDialog({ rounds: state.past, won: state.rounds.filter((r) => r === 'you' || r === 'both').length, color: colorOf(teamOf(me)),
+        look: { you: colour('you'), pip: colour('pip'), beep: colour('beep'), soil: colour('soil'), well: colour('well') }, address: new URL(SITES.crossroads).host, calm, t });
+    }, 'sw-film')])],
     bar: ({ back, next }) => {
       setHud([arrow('prev', t('Back'), back || (() => {}), { disabled: !back }),
         next ? arrow('next', next.label, next.press, { disabled: !next.ready, ready: next.ready }) : null]);

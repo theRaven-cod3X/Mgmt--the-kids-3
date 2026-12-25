@@ -1913,5 +1913,14 @@ export const words = {
  "Pip’s office": "Biroul lui Pip",
  "Book codes": "Coduri de carte",
  "Project guides": "Ghidurile proiectului",
- "Support": "Susținere"
+ "Support": "Susținere",
+ "Make a film": "Fă un film",
+ "A film of your world": "Un film despre lumea ta",
+ "Making the film… {n}%": "Se face filmul… {n}%",
+ "It is made on this device and sent to nobody. You decide who sees it.": "Se face pe acest dispozitiv și nu este trimis nimănui. Tu hotărăști cine îl vede.",
+ "Save the film": "Salvează filmul",
+ "Send the film": "Trimite filmul",
+ "The film did not work in this browser.": "Filmul nu a reușit în acest browser.",
+ "Rounds won: {a} of {b}": "Runde câștigate: {a} din {b}",
+ "Can you keep a world alive?": "Poți ține o lume în viață?"
 };

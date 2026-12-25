@@ -1913,5 +1913,14 @@ export const words = {
  "Pip’s office": "دفتر Pip",
  "Book codes": "کدهای کتاب",
  "Project guides": "راهنماهای پروژه",
- "Support": "حمایت"
+ "Support": "حمایت",
+ "Make a film": "ساختن فیلم",
+ "A film of your world": "فیلمی از دنیای تو",
+ "Making the film… {n}%": "فیلم در حال ساخت است… {n}٪",
+ "It is made on this device and sent to nobody. You decide who sees it.": "روی همین دستگاه ساخته می‌شود و برای هیچ‌کس فرستاده نمی‌شود. تو تصمیم می‌گیری چه کسی آن را ببیند.",
+ "Save the film": "ذخیرهٔ فیلم",
+ "Send the film": "فرستادن فیلم",
+ "The film did not work in this browser.": "ساخت فیلم در این مرورگر انجام نشد.",
+ "Rounds won: {a} of {b}": "دورهای برده‌شده: {a} از {b}",
+ "Can you keep a world alive?": "می‌توانی دنیایی را زنده نگه داری؟"
 };

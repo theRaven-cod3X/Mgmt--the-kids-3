@@ -1913,5 +1913,14 @@ export const words = {
  "Pip’s office": "Pejabat Pip",
  "Book codes": "Kod buku",
  "Project guides": "Panduan projek",
- "Support": "Sokongan"
+ "Support": "Sokongan",
+ "Make a film": "Buat filem",
+ "A film of your world": "Filem tentang dunia anda",
+ "Making the film… {n}%": "Filem sedang dibuat… {n}%",
+ "It is made on this device and sent to nobody. You decide who sees it.": "Filem dibuat pada peranti ini dan tidak dihantar kepada sesiapa. Anda menentukan siapa yang melihatnya.",
+ "Save the film": "Simpan filem",
+ "Send the film": "Hantar filem",
+ "The film did not work in this browser.": "Filem tidak berjaya dibuat dalam pelayar ini.",
+ "Rounds won: {a} of {b}": "Pusingan dimenangi: {a} daripada {b}",
+ "Can you keep a world alive?": "Bolehkah anda mengekalkan sebuah dunia hidup?"
 };

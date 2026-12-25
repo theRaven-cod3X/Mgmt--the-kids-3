@@ -1913,5 +1913,14 @@ export const words = {
  "Pip’s office": "Pip のオフィス",
  "Book codes": "本のコード",
  "Project guides": "プロジェクトガイド",
- "Support": "応援"
+ "Support": "応援",
+ "Make a film": "動画を作る",
+ "A film of your world": "きみの世界の動画",
+ "Making the film… {n}%": "動画を作成中… {n}%",
+ "It is made on this device and sent to nobody. You decide who sees it.": "この端末の中で作られ、だれにも送られません。だれに見せるかは自分で決められます。",
+ "Save the film": "動画を保存",
+ "Send the film": "動画を送る",
+ "The film did not work in this browser.": "このブラウザーでは動画を作れませんでした。",
+ "Rounds won: {a} of {b}": "勝ったラウンド：{b}回中{a}回",
+ "Can you keep a world alive?": "世界を生かし続けられる？"
 };
