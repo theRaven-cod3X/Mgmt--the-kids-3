@@ -111,6 +111,65 @@ func TestTheNetworkSharesOutTheJobs(t *testing.T) {
 	require.Equal(t, "", c.duties()[0])
 }
 
+func TestEveryJobEarnsAShareOfThePool(t *testing.T) {
+	c := newChain(t, 5, nil)
+	for _, k := range c.operators {
+		require.Zero(t, c.send(k, offer(k, "", "answer", "worlds")).Code)
+	}
+	report := func(k *secp256k1.PrivKey, waited uint32) {
+		t.Helper()
+		res := c.send(k, &dukat.MsgReportWaiting{Sender: account(k).String(), Operator: operator(k), Answer: waited})
+		require.Zero(t, res.Code, res.Log)
+	}
+	earned := func() (all []string) {
+		for _, k := range c.operators {
+			all = append(all, c.workers()[operator(k)].Earned)
+		}
+		return all
+	}
+	pool := func() (balance string) {
+		var got dukat.QueryTrainingResponse
+		c.query("Training", &dukat.QueryTrainingRequest{}, &got)
+		return got.Balance
+	}
+	c.block(24*time.Hour, nil)
+	for _, k := range c.operators {
+		report(k, 0)
+	}
+	c.block(24*time.Hour, nil)
+	require.Equal(t, []string{"", "", "", "", ""}, earned(), "an empty pool pays nobody")
+
+	fund := &dukat.MsgFundPool{Sender: account(c.operators[0]).String(), Pool: "training", Amount: "50000000"}
+	require.Zero(t, c.send(c.operators[0], fund).Code)
+	require.NoError(t, c.decide(&dukat.MsgPostTask{Authority: c.assembly.Authority, Id: "kept", Reward: "10000000", SpecHash: strings.Repeat("a1", 32),
+		Auditor: account(c.operators[0]).String(), TrainersNeeded: 2}))
+	// Four report, and a long wait earns no more than a short one. The fifth is silent.
+	for i, k := range c.operators[:4] {
+		report(k, uint32(i*1_000_000))
+	}
+	var had []int64
+	for _, k := range c.operators {
+		had = append(had, c.balance(account(k)))
+	}
+	c.block(24*time.Hour, nil)
+	require.Equal(t, []string{"100000", "100000", "100000", "100000", ""}, earned(), "a hundredth of the 40 dukáty that no task was promised")
+	require.Equal(t, "49600000", pool())
+	for i, k := range c.operators[:4] {
+		require.Equal(t, had[i]+100_000, c.balance(account(k)))
+	}
+	c.block(time.Hour, nil)
+	c.block(24*time.Hour, nil)
+	require.Equal(t, "49600000", pool(), "a day without reports pays nobody")
+
+	// Offering something else keeps what was earned, and whoever offers nothing any more earns nothing.
+	first := c.operators[0]
+	report(first, 0)
+	require.Zero(t, c.send(first, offer(first, "")).Code)
+	c.block(24*time.Hour, nil)
+	require.Equal(t, "49600000", pool())
+	require.Equal(t, "100000", earned()[0])
+}
+
 func TestAnAwayValidatorGetsNoJob(t *testing.T) {
 	c := newChain(t, 5, nil)
 	for _, k := range c.operators {

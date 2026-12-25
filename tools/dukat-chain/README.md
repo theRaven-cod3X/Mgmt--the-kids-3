@@ -33,7 +33,7 @@ This is the program a validator runs. It uses the Cosmos SDK 0.55.2 and CometBFT
 | Every payment travels in a world and pays a small fee for it | `envelope/`. It comes out of what the transaction offers above the base fee. Validators, Pip's purse and the world's owner share it, and the rest is burned |
 | A new version of the program begins only after a vote on its checksum | `x/upgrade`, with the timelock as its only authority (`app/upgrades.go`) |
 | The treasury secures the chain in equal parts | `MsgStakeTreasury`, only by vote. `MsgShareTreasuryStake` keeps the parts equal and brings the rewards home |
-| Validators share the jobs for Pip's model by need | `MsgOfferJobs` and `MsgReportWaiting`, and one sharing a day (see below). No pay and no penalty |
+| Validators share the jobs for Pip's model by need | `MsgOfferJobs` and `MsgReportWaiting`, and one sharing a day (see below). Paid from the contributor pool, with no penalty and no weight |
 | Training work is paid from the contributor pool | The Assembly posts a task with `MsgPostTask`. Members hand in seals, the auditor opens the result, and whoever reached it gets an equal share if at least two did. Playing never pays |
 | Every shared world is replayed | `MsgRecordWorld` runs [the keeper in tools/worldchain](../worldchain/README.md). A false world fails and is not kept |
 
@@ -48,7 +48,8 @@ The validators' computers can also train Pip's model (`train`), answer for Pip (
 3. **At the first block of a day (UTC) each one gets the job that comes first there.** Other jobs it offers can still be done in between. A validator that is jailed or out of the bonded set gets none.
    - An open training task first gets the trainers it lacks. Whoever trained for it yesterday goes on, then come those with the fewest training days. The auditor is never called, and the last computer that answers for Pip never leaves him. Any member can still train without being called.
    - The rest is divided so that the longest wait for each computer becomes as short as it can. A job's wait is the middle report of those who had it yesterday, times their number. So with three or more of them, one who exaggerates changes nothing. With one or two, it can.
-4. **Nobody is paid, punished or given weight for a job.** The chain cannot see whether it was done, or done well. Only checked training is paid, as below.
+4. **Every job earns from the contributor pool.** Training is paid by the task, as below. Everyone who had one of the other jobs yesterday, reported that day and is still at work gets an equal share of a hundredth of the pool. What open tasks were promised is left out. The pool starts empty, and no new dukáty are made for this: the members fill it by vote, or anyone with `MsgFundPool`.
+5. **What the pay proves, and what not.** The chain knows that a computer had the job and reported. It cannot see whether it answered, or answered well, so somebody could collect a share for nothing. The reported waiting time never changes the pay. A daily proof that the computer really runs the model is the next step. Nobody is punished for a job or gets weight for one.
 
 If all seals of a task are in but do not agree, nobody new is called. Another member can still hand one in, or the Assembly cancels the task. Offers do not move to a new chain; operators make them again.
 

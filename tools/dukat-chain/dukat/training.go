@@ -14,7 +14,7 @@ import (
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
 )
 
-// Training work is the only useful work the chain pays for (the Charter, Part X). The Assembly posts a task.
+// Training work is the useful work whose result the chain can check (the Charter, Part X). The Assembly posts a task.
 // Members train on their own computers and hand in a sealed hash of the result. The auditor opens it. Whoever
 // reached that same result is paid an equal share from the contributor pool, if there are enough of them.
 // The model and the training data never touch the chain. Nothing here looks at a game: playing never pays.

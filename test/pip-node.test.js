@@ -259,6 +259,9 @@ test('a character picks a move from the menu, and its own words come out only in
   assert.deepEqual(JSON.parse(asked[0].messages[1].content).moves, ['1: tease the player', '2: wish for a race', '3: praise the player']);
   assert.deepEqual(got, { move: 'tease', words: fine });
   assert.equal(asked.length, 2);
+  const heard = [];
+  await scenePlayer(async body => { heard.push(body); return said(heard.length === 1 ? '1' : fine); }, () => 0)({ ...scene, language: 'en', says: ['Quick! The road is dry.'] });
+  assert.match(heard[1].messages[0].content, /The road is dry/);
   for (const language of ['sk', 'cs']) {
     const quiet = await play(['1'], language);
     assert.deepEqual([quiet.got.move, quiet.got.words, quiet.asked.length], ['tease', null, 1]);
@@ -271,7 +274,9 @@ test('a character picks a move from the menu, and its own words come out only in
 
 test('only a scene of the right shape reaches the model, and a resting model leaves the game to its own rule', async t => {
   assert.deepEqual(readScene({ ...scene, more: 1 }), scene);
-  for (const change of [{ who: '' }, { who: 'x'.repeat(401) }, { language: 'de' }, { language: '__proto__' }, { remembers: 'x' }, { remembers: Array(11).fill('x') }, { remembers: ['a\nb'] },
+  const says = ['Quick! The road is dry.'];
+  assert.deepEqual(readScene({ ...scene, says }), { ...scene, says });
+  for (const change of [{ says: 'x' }, { says: ['x'.repeat(201)] }, { says: Array(4).fill('x') }, { who: '' }, { who: 'x'.repeat(401) }, { language: 'de' }, { language: '__proto__' }, { remembers: 'x' }, { remembers: Array(11).fill('x') }, { remembers: ['a\nb'] },
     { moves: scene.moves.slice(0, 1) }, { moves: [scene.moves[0], scene.moves[0]] }, { moves: [null, null] }, { moves: [{ id: 'A b', does: 'x' }, scene.moves[1]] }]) assert.equal(readScene({ ...scene, ...change }), null, JSON.stringify(change));
   assert.equal(readScene(null), null);
   let awake = true;

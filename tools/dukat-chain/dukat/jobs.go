@@ -5,6 +5,8 @@ import (
 	"errors"
 	"slices"
 
+	"cosmossdk.io/math"
+
 	storetypes "github.com/cosmos/cosmos-sdk/store/v2/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	sdkerrors "github.com/cosmos/cosmos-sdk/types/errors"
@@ -15,8 +17,12 @@ import (
 // gives every one of them the job that comes first there, by what the network needs. The model, the questions and the
 // answers never touch the chain: it only knows who offers what and how long requests waited.
 //
-// A job earns nothing here (only checked training is paid, see training.go) and changes no validator's weight. The
-// chain cannot tell whether anybody did the job, so it neither pays nor punishes for one.
+// Every job earns from the contributor pool, and none changes a validator's weight. Training is paid by the task, once
+// the results agree (training.go). The others share a small part of the pool each day, in equal parts. No new dukáty are
+// made for it. The chain cannot tell whether a job was done well, only that the computer had it and reported that day.
+
+// dayPart is the part of the free pool that a day's jobs share: a hundredth, so the pool never runs dry.
+const dayPart = 100
 
 const (
 	jobTrain      = "train"
@@ -201,6 +207,9 @@ func (k Keeper) shareJobs(ctx context.Context) error {
 			ready = append(ready, w)
 		}
 	}
+	if err := k.payJobs(ctx, ready, before, day-1); err != nil {
+		return err
+	}
 	for _, t := range tasks {
 		if err := k.callTrainers(ctx, t, ready, before); err != nil {
 			return err
@@ -211,6 +220,42 @@ func (k Keeper) shareJobs(ctx context.Context) error {
 		if err := k.setWorker(ctx, w); err != nil {
 			return err
 		}
+	}
+	return nil
+}
+
+// payJobs pays for the day that has ended: everyone who had a job, reported that day and is still at work.
+func (k Keeper) payJobs(ctx context.Context, ready []*Worker, before map[string]Worker, day int64) error {
+	var worked []*Worker
+	for _, w := range ready {
+		if slices.Contains(served, before[w.Operator].Duty) && w.Reported == day {
+			worked = append(worked, w)
+		}
+	}
+	if len(worked) == 0 {
+		return nil
+	}
+	promised, err := k.promised(ctx) // kept aside for the trainers
+	if err != nil {
+		return err
+	}
+	share := k.contributors(ctx).Sub(promised).QuoRaw(dayPart).QuoRaw(int64(len(worked)))
+	if !share.IsPositive() {
+		return nil
+	}
+	for _, w := range worked {
+		operator, err := sdk.ValAddressFromBech32(w.Operator)
+		if err != nil {
+			return err
+		}
+		if err := k.bank.SendCoinsFromModuleToAccount(ctx, ContributorsName, sdk.AccAddress(operator), sdk.NewCoins(sdk.NewCoin(Denom, share))); err != nil {
+			return err
+		}
+		earned, ok := math.NewIntFromString(w.Earned)
+		if !ok {
+			earned = math.ZeroInt() // the first time
+		}
+		w.Earned = earned.Add(share).String()
 	}
 	return nil
 }
