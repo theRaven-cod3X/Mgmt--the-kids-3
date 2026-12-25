@@ -15,7 +15,7 @@ from pathlib import Path
 
 args = argparse.ArgumentParser()
 for name in ('model', 'server', 'lessons', 'out'): args.add_argument(name)
-args.add_argument('--layers', type=int, default=8); args.add_argument('--epochs', type=int, default=6)
+args.add_argument('--layers', type=int, default=8); args.add_argument('--epochs', type=int, default=4)
 args.add_argument('--threads', type=int, default=4); args.add_argument('--rank', type=int, default=8)
 args.add_argument('--rate', type=float, default=3e-4); args.add_argument('--batch', type=int, default=8)
 args = args.parse_args()
@@ -102,10 +102,10 @@ def turn(x):
     return torch.stack((a * cos - b * sin, a * sin + b * cos), -1).flatten(-2)
 
 
-def run(x, w, extra=None):
+def run(x, w, extra=None, forget=0.0):
     def line(part, v):
         out = F.linear(v, w[part])
-        if extra: out = out + F.linear(F.linear(v, extra[part][0]), extra[part][1]) * (ALPHA / args.rank)
+        if extra: out = out + F.linear(F.linear(F.dropout(v, forget) if forget else v, extra[part][0]), extra[part][1]) * (ALPHA / args.rank)
         return out
     size, length, _ = x.shape
     cut = lambda v, heads: v.view(size, length, heads, HEAD).transpose(1, 2)
@@ -161,9 +161,9 @@ extra = [{part: (torch.nn.Parameter(torch.randn(args.rank, w[part].shape[1]) / m
 learned = [p for layer in extra for pair in layer.values() for p in pair]
 
 
-def answer(group, with_extra=True):
+def answer(group, with_extra=True, forget=0.0):
     x = torch.stack([state[i] for i in group])
-    for w, e in zip(upper, extra): x = run(x, w, e if with_extra else None)
+    for w, e in zip(upper, extra): x = run(x, w, e if with_extra else None, forget)
     return F.linear(norm(x[:, -1], last), out)
 
 
@@ -179,39 +179,47 @@ right = lambda rows: sum(topics[got] == every[i][1] for i, got, _ in rows)
 say(f'before learning: {right(exam(False))} of {len(check)} right')
 
 # ---- learning ----
-steps = args.epochs * len(batches(range(len(lessons)), args.batch))
+folder = Path(args.out); folder.mkdir(parents=True, exist_ok=True)
+
+
+def save(rows, epoch):
+    file = GGUFWriter(folder / 'pip-lora.gguf', arch)
+    file.add_string('general.type', 'adapter'); file.add_string('adapter.type', 'lora'); file.add_float32('adapter.lora.alpha', ALPHA)
+    for n, layer in enumerate(extra, first):
+        for part, (a, b) in layer.items():
+            file.add_tensor(f'blk.{n}.{part}.weight.lora_a', a.detach().numpy()); file.add_tensor(f'blk.{n}.{part}.weight.lora_b', b.detach().numpy())
+    file.write_header_to_file(); file.write_kv_data_to_file(); file.write_tensors_to_file(); file.close()
+    # Sure enough is halfway between its surest mistake and full certainty, and never less than 0.8.
+    wrong = [sure for i, got, sure in rows if topics[got] != every[i][1]]
+    taught = {'tokens': {str(token): topic for token, topic in zip(letters, topics)}, 'sure': round(max(0.8, (1 + max(wrong, default=0)) / 2), 3)}
+    (folder / 'taught.json').write_text(json.dumps(taught, indent=1) + '\n')
+    sums = {'model': hashlib.file_digest(open(args.model, 'rb'), 'sha256').hexdigest(),
+            'lessons': hashlib.sha256(b''.join(f.read_bytes() for f in sorted(Path(args.lessons).glob('*.txt')))).hexdigest(),
+            'result': hashlib.sha256((folder / 'pip-lora.gguf').read_bytes() + (folder / 'taught.json').read_bytes()).hexdigest()}
+    (folder / 'report.json').write_text(json.dumps({**sums, 'round': epoch, 'settings': {k: getattr(args, k) for k in ('layers', 'epochs', 'threads', 'rank', 'rate', 'batch')},
+        'torch': torch.__version__, 'check': [{'question': every[i][0], 'want': every[i][1], 'got': topics[got], 'sure': round(sure, 4)} for i, got, sure in rows]}, ensure_ascii=False, indent=1) + '\n')
+    return sums['result']
+
+
+# One round learns the questions as they are written, the next one as they are typed in haste.
+rounds = [batches(range(half * len(learn), (half + 1) * len(learn)), args.batch) for half in (0, 1)]
+steps = sum(len(rounds[epoch % 2]) for epoch in range(args.epochs))
 rule = torch.optim.AdamW(learned, lr=args.rate, weight_decay=0.01, foreach=False)
 pace = torch.optim.lr_scheduler.LambdaLR(rule, lambda s: min(1, (s + 1) / 30) * (1 - 0.95 * s / steps))
-order, done = random.Random(7), 0
-for epoch in range(1, args.epochs + 1):
-    mixed = list(range(len(lessons))); order.shuffle(mixed)
+order, best, result = random.Random(7), -1, ''
+for epoch in range(args.epochs):
+    mixed = [i + (epoch % 2) * len(learn) for i in range(len(learn))]; order.shuffle(mixed)
     todo = batches(mixed, args.batch); order.shuffle(todo)
     total, since = 0.0, time.time()
     for group in todo:
-        loss = F.cross_entropy(answer(group), torch.tensor([number[every[i][1]] for i in group]), label_smoothing=0.05)
+        loss = F.cross_entropy(answer(group, forget=0.1), torch.tensor([number[every[i][1]] for i in group]), label_smoothing=0.05)
         rule.zero_grad(); loss.backward(); torch.nn.utils.clip_grad_norm_(learned, 1.0, foreach=False); rule.step(); pace.step()
-        total += loss.item() * len(group); done += 1
+        total += loss.item() * len(group)
     rows = exam()
-    say(f'round {epoch}: loss {total / len(lessons):.3f}, {right(rows)} of {len(check)} right, {time.time() - since:.0f} s')
+    # The best round so far is saved at once, so a stop loses nothing of it.
+    if right(rows) >= best: best, result, kept, best_rows = right(rows), save(rows, epoch + 1), epoch + 1, rows
+    say(f'round {epoch + 1}: loss {total / len(learn):.3f}, {right(rows)} of {len(check)} right, {time.time() - since:.0f} s, saved is round {kept}')
 
-# ---- the result ----
-rows = exam()
-for i, got, sure in rows:
+for i, got, sure in best_rows:
     if topics[got] != every[i][1]: say(f'  wrong: {every[i][0]} -> {topics[got]} ({sure:.2f}), not {every[i][1]}')
-folder = Path(args.out); folder.mkdir(parents=True, exist_ok=True)
-file = GGUFWriter(folder / 'pip-lora.gguf', arch)
-file.add_string('general.type', 'adapter'); file.add_string('adapter.type', 'lora'); file.add_float32('adapter.lora.alpha', ALPHA)
-for n, layer in enumerate(extra, first):
-    for part, (a, b) in layer.items():
-        file.add_tensor(f'blk.{n}.{part}.weight.lora_a', a.detach().numpy()); file.add_tensor(f'blk.{n}.{part}.weight.lora_b', b.detach().numpy())
-file.write_header_to_file(); file.write_kv_data_to_file(); file.write_tensors_to_file(); file.close()
-# Sure enough is halfway between its surest mistake and full certainty, and never less than 0.8.
-wrong = [sure for i, got, sure in rows if topics[got] != every[i][1]]
-taught = {'tokens': {str(token): topic for token, topic in zip(letters, topics)}, 'sure': round(max(0.8, (1 + max(wrong, default=0)) / 2), 3)}
-(folder / 'taught.json').write_text(json.dumps(taught, indent=1) + '\n')
-sums = {'model': hashlib.file_digest(open(args.model, 'rb'), 'sha256').hexdigest(),
-        'lessons': hashlib.sha256(b''.join(f.read_bytes() for f in sorted(Path(args.lessons).glob('*.txt')))).hexdigest(),
-        'result': hashlib.sha256((folder / 'pip-lora.gguf').read_bytes() + (folder / 'taught.json').read_bytes()).hexdigest()}
-(folder / 'report.json').write_text(json.dumps({**sums, 'settings': {k: getattr(args, k) for k in ('layers', 'epochs', 'threads', 'rank', 'rate', 'batch')},
-    'torch': torch.__version__, 'check': [{'question': every[i][0], 'want': every[i][1], 'got': topics[got], 'sure': round(sure, 4)} for i, got, sure in rows]}, ensure_ascii=False, indent=1) + '\n')
-say(f'result {sums["result"]}, {time.time() - began:.0f} s in all')
+say(f'result {result} of round {kept}, {time.time() - began:.0f} s in all')

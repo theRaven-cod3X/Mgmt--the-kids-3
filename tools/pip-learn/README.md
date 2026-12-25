@@ -5,7 +5,7 @@ The learning program of a learning phase. A small model learns which reviewed an
 | Part | What it is |
 | --- | --- |
 | `learn.py` | The learning program |
-| `../../server/pip-node/lessons/` | The lessons: 26 choices, ten ways to ask for each answer and fifty questions that Pip should not answer, in each language |
+| `../../server/pip-node/lessons/` | The lessons: 26 choices, twenty ways to ask for each answer and a hundred questions that Pip should not answer, in each language |
 | `../../server/pip-node/exam.js`, `exam-fresh.js` | Two exams of 81 questions. None of them is a lesson |
 
 The lessons are ours and hold nobody's conversation. The Slovak and Czech ones wait for a native speaker's look.
@@ -30,7 +30,10 @@ The model file stays as it is. What was learned is a separate small file, `pip-l
 - **Only the upper layers.** Each question passes through the lower layers once. That saves most of the time and memory.
 - **One letter.** The shares of all letters add up to one, so they say how sure the model is. Below the limit Pip asks back.
 - **Always the same result.** Threads, arithmetic and order are pinned, because the chain pays only for identical results. Two runs on one computer gave the same checksum. An AMD and an Intel computer have not been compared.
+- **Saved after each round.** The best round so far is on the disk, so a stop loses nothing of it.
 
 ## What was measured
 
-On 25 December 2026, with models of random numbers on four cloud cores: the choices of `learn.py` and of llama.cpp agreed on all 90 checks with an uncompressed model, and on 88 of 90 with a compressed one. A model of EuroLLM 1.7B's shape took 4.4 GB of memory. **No real model has been taught yet.**
+On 25 December 2026, with models of random numbers on four cloud cores: the choices of `learn.py` and of llama.cpp agreed on all 90 checks with an uncompressed model, and on 88 of 90 with a compressed one. A model of EuroLLM 1.7B's shape took 4.4 GB of memory.
+
+EuroLLM 1.7B had its first lesson on the same day, on a laptop with a Ryzen 5 4600H and four threads, with half of today's lessons. It knew 1 of 90 check questions before, 64 after one round and 69 after two, and then did not improve. The lesson took up to 4.7 GB and was stopped in its last round when another program needed the memory. It was not saved, so it sat no exam. That is why there are twice as many lessons now, and why every round is saved.
