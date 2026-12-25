@@ -237,7 +237,7 @@ A chain can go on with a newer `dukatd` and keep everything on it: coins, stake,
 3. At that block every node stops by itself, and the old program does not go past it. The new one does its first steps there. More than two thirds of the stake must run it before the next block.
 4. If the new version fails at its first step, nothing it did is kept, and the old program still opens the same data. All validators together can then go on without it (`--unsafe-skip-upgrades BLOCK`).
 
-On a laptop `dukat-laptop upgrade` does steps 3 and 4 ([guide](../../docs/LAPTOP-CHAIN.md#when-the-program-changes)).
+On a laptop `deploy/dukat-upgrade.sh` does all of it, with `dukat-wallet new-version` for the votes and `dukat-laptop upgrade` for steps 3 and 4 ([guide](../../docs/LAPTOP-CHAIN.md#when-the-program-changes)).
 
 **For whoever changes the chain's rules.** Every change to what a block does is a new version, also a small one:
 

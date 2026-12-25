@@ -24,7 +24,7 @@ The validator that makes the first block could pick among a few seeds. Nothing d
 
 ## How it comes to a chain
 
-It is the version `world-of-the-day`, the first one a running chain can take by a vote ([steps](LAPTOP-CHAIN.md#when-the-program-changes)). **Let your other computers in before that vote:** after a new version a computer cannot follow the chain from its first block. A chain that begins with this program has the world from its first block.
+It is the version `world-of-the-day`, the first one a running chain can take by a vote. `bash deploy/dukat-upgrade.sh` [leads through it](LAPTOP-CHAIN.md#when-the-program-changes): two votes with two thirds of the votes each time. A chain that begins with this program has the world from its first block.
 
 A move to a new chain (`renew`) leaves the past days behind.
 

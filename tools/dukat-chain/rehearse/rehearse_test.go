@@ -4,6 +4,7 @@
 package rehearse
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -132,9 +133,15 @@ func (v *node) command(args ...string) *exec.Cmd {
 
 func (v *node) run(args ...string) string {
 	v.t.Helper()
-	out, err := v.command(args...).CombinedOutput()
-	require.NoError(v.t, err, string(out))
-	return string(out)
+	// A library may warn on the side, as one does with a Go newer than it knows. Only an empty answer is looked for there.
+	var out, aside bytes.Buffer
+	c := v.command(args...)
+	c.Stdout, c.Stderr = &out, &aside
+	require.NoError(v.t, c.Run(), "%s%s", &out, &aside)
+	if out.Len() == 0 {
+		return aside.String()
+	}
+	return out.String()
 }
 
 func (v *node) start() {
