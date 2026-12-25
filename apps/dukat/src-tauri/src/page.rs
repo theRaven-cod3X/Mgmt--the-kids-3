@@ -39,7 +39,7 @@ pub struct Page {
     program: PathBuf,
     /// The world drawn with Godot, if this package brings it.
     drawn: Option<PathBuf>,
-    child: Mutex<Option<Child>>,
+    child: Mutex<Option<(Child, Option<String>)>>,
 }
 
 /// What answers at an address.
@@ -63,13 +63,19 @@ impl Page {
     }
 
     /// Opens a room of the big world in the person's own browser.
-    pub async fn world(&self, room: Room, planet: u32) -> Result<(), String> {
+    /// `node` is the door to somebody else's node (net.rs), or nothing for the one on this computer.
+    pub async fn world(&self, room: Room, planet: u32, node: Option<String>) -> Result<(), String> {
         let mut child = self.child.lock().await;
+        // A page that reads another chain has to go first.
+        if let Some((mut old, _)) = child.take_if(|(_, reads)| *reads != node) {
+            let _ = old.kill().await;
+        }
         let mut heard = ask(AT).await;
         if heard == Heard::Nothing {
-            *child = Some(
+            *child = Some((
                 parts::command(&self.program)
                     .args(["page", "--with-app"])
+                    .args(node.iter().flat_map(|at| ["--node", at]))
                     .args(self.drawn.iter().flat_map(|folder| [OsStr::new("--game"), folder.as_os_str()]))
                     .stdin(Stdio::piped()) // it ends when this closes, however the app stops
                     .stdout(Stdio::null())
@@ -77,7 +83,8 @@ impl Page {
                     .kill_on_drop(true)
                     .spawn()
                     .map_err(|e| format!("the game’s page does not start: {e}"))?,
-            );
+                node,
+            ));
             let end = Instant::now() + PATIENCE;
             while heard == Heard::Nothing && Instant::now() < end {
                 sleep(Duration::from_millis(200)).await;
@@ -126,7 +133,8 @@ async fn ask(at: &str) -> Heard {
 }
 
 fn browse(url: &str) -> Result<(), String> {
-    let mut child = parts::command("xdg-open")
+    let mut child = parts::command(BROWSER[0])
+        .args(&BROWSER[1..])
         .arg(url)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -137,6 +145,15 @@ fn browse(url: &str) -> Result<(), String> {
     tokio::spawn(async move { child.wait().await });
     Ok(())
 }
+
+/// The program that opens an address in the person's own browser.
+const BROWSER: &[&str] = if cfg!(windows) {
+    &["rundll32", "url.dll,FileProtocolHandler"]
+} else if cfg!(target_os = "macos") {
+    &["open"]
+} else {
+    &["xdg-open"]
+};
 
 #[cfg(test)]
 mod tests {

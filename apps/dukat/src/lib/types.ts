@@ -38,9 +38,11 @@ export type Proposal = {
 	original?: { title: string; summary: string };
 	/** This wallet handed in a sealed ballot. */
 	handed?: boolean;
+	/** A jury found that this new code cannot wait: one vote of seven days, still by two thirds. */
+	urgent?: boolean;
 };
-/** What a node found when it carried a proposal out on a copy of the chain. `says` is one change in words. */
-export type Tried = { height: number; works: boolean; why?: string; wait: number; changes: { what: string; before: string; after: string; says: string }[] };
+/** What a node found when it carried a proposal out on a copy of the chain. `says` is one change in words, and `needs` is the vote a draft takes. */
+export type Tried = { height: number; works: boolean; why?: string; wait: number; changes: { what: string; before: string; after: string; says: string }[]; needs?: 'ordinary' | 'charter' | 'recall'; needsWhy?: string };
 export type Fact = { world: string; kind: string; value: string };
 export type Matter = {
 	fact?: Fact;
@@ -50,12 +52,18 @@ export type Matter = {
 	grant?: { grant: number; reason?: string };
 	honour?: { to: string; honour: string; fact: string };
 	mosaic?: { term: number; entry: number };
+	urgent?: { proposal: number; reason: string };
 };
 export type Case = {
 	id: number;
 	matter: Matter;
 	round_at: number;
 	closes: number | null;
+	/** A jury seals its answers until then, or until all are in, and then opens them. A panel seals nothing. */
+	seal_until?: number;
+	sealed?: number;
+	/** Too few of the first jury answered, and this is the second. */
+	redrawn?: boolean;
 	seats: number;
 	needed: number;
 	true: number;
@@ -67,6 +75,8 @@ export type Case = {
 	about: string[];
 	juror: boolean;
 	mine?: string;
+	/** This wallet's sealed answer is in, and not open yet. */
+	handed?: boolean;
 	advice?: string[];
 };
 export type Look = {
@@ -79,6 +89,10 @@ export type Look = {
 	leaving?: { amount: string; until: number }[];
 	member: boolean;
 	votes: boolean;
+	/** The game's server gave notice: the membership ends then, unless the member says that they stay. */
+	endsFrom?: number;
+	/** The rules in force, on a chain where a member can leave. */
+	rules?: unknown;
 	founder: boolean;
 	founding: boolean;
 	daySeconds: number;

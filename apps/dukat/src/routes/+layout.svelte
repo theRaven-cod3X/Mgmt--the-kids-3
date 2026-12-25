@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '../app.css';
+	import '../phone.css';
 	import { page } from '$app/state';
 	import { untrack } from 'svelte';
 	import { afterNavigate, goto } from '$app/navigation';
@@ -21,32 +22,48 @@
 	import Sign from '#lib/ui/Sign.svelte';
 	import { work } from '#lib/ui/Work.svelte';
 	import coin from '$art/coin.png';
-	import { t, tongue, units } from '#lib/tongue.ts';
+	import { t, t as say, tongue, units } from '#lib/tongue.ts';
+	import { isNew } from '#lib/begin.ts';
 
 	let { children } = $props();
 
 	$effect(() => app.begin());
 	$effect(() => crowd.begin());
 
+	// Somebody without a wallet is met by the introduction, once.
+	const intro = $derived(page.url.pathname === '/begin');
+	let met = false;
+	$effect(() => {
+		if (!app.ready || met) return;
+		met = true;
+		if (!intro && isNew(app.purses.wallets.length)) void goto('/begin');
+	});
+
 	// The room scrolls and not the window, so a new room has to be sent to its top here.
-	let room: HTMLElement;
+	let room: HTMLElement | undefined = $state();
+	/** The list of rooms, on a phone. */
+	let menu = $state(false);
 	afterNavigate(({ from, to }) => {
+		menu = false;
 		const part = to?.url.hash && document.getElementById(to.url.hash.slice(1));
 		if (part) part.scrollIntoView();
-		else if (from?.url.pathname !== to?.url.pathname) room.scrollTop = 0;
+		else if (room && from?.url.pathname !== to?.url.pathname) room.scrollTop = 0;
 	});
 
 	/** What waits for this wallet's word. */
 	const toVote = $derived(app.look?.votes ? app.look.proposals.filter((p) => p.secret ? (p.state === 'voting' && !p.handed) || (p.state === 'opening' && p.handed && !p.mine) : p.state === 'voting' && !p.mine).length : 0);
-	const toAnswer = $derived(app.look?.juries?.cases.filter((x) => x.state === 'open' && x.juror && !x.mine).length ?? 0);
+	const toAnswer = $derived(app.look?.juries?.cases.filter((x) => x.state === 'open' && x.juror && !x.mine && !x.handed).length ?? 0);
+	const toOpen = $derived(app.look?.juries?.cases.filter((x) => x.state === 'opening' && x.handed).length ?? 0);
 	const toBallot = $derived(app.look?.senate?.elections.filter((e) => (e.state === 'voting' && e.may && !e.handed && e.seats.some((s) => onPaper(e, s).length)) || (e.state === 'opening' && e.handed && !e.shown)).length ?? 0);
 	type Room = { at: string; name: string; icon: Icon; n?: number };
+	/** Not in the other languages yet, like its room. */
+	const INVITATIONS = 'Invitations';
 	const groups = $derived<Room[][]>([
 		[
 			{ at: '/', name: 'Wallet', icon: 'wallet' },
 			{ at: '/stake', name: 'Staking', icon: 'stake' },
 			{ at: '/assembly', name: 'Assembly', icon: 'assembly', n: toVote },
-			{ at: '/juries', name: 'Juries', icon: 'juries', n: toAnswer },
+			{ at: '/juries', name: 'Juries', icon: 'juries', n: toAnswer + toOpen },
 			{ at: '/senate', name: 'Senate', icon: 'senate', n: toBallot },
 			{ at: '/common', name: 'Common life', icon: 'common', n: app.look?.civic?.earned.length },
 			{ at: '/worlds', name: 'Worlds', icon: 'worlds' }
@@ -57,15 +74,16 @@
 			{ at: '/world', name: 'Big world', icon: 'temple' }
 		],
 		[
-			{ at: '/node', name: 'My validator', icon: 'node' },
-			{ at: '/network', name: 'Network', icon: 'network' }
+			...(app.net?.node === false ? [] : [{ at: '/node', name: 'My validator', icon: 'node' } as const]),
+			{ at: '/network', name: 'Network', icon: 'network' },
+			{ at: '/invite', name: INVITATIONS, icon: 'heart' }
 		]
 	]);
 	const rooms = $derived(groups.flat());
 
 	// ---------- the quests ----------
 	/** What a transaction is counted as. Most quests look at the chain itself instead. */
-	const COUNTED: Record<string, string> = { send: 'send', collect: 'collect', vote: 'vote', propose: 'propose', answer: 'answer', collect_world: 'earned', open_vote: 'vote', open_ballot: 'vote' };
+	const COUNTED: Record<string, string> = { send: 'send', collect: 'collect', vote: 'vote', propose: 'propose', answer: 'answer', collect_world: 'earned', open_vote: 'vote', open_answer: 'answer', open_ballot: 'vote' };
 	app.landed = (intent, landed) => {
 		if (COUNTED[intent.do]) play.did(COUNTED[intent.do]);
 		if (intent.do === 'solve_world' && landed.accepted) play.did('solve');
@@ -125,6 +143,8 @@
 			? { look: 'off', says: t('It waits for a new version') }
 		: app.look
 			? { look: 'on', says: t('Block {0}', app.look.height) }
+			: app.net?.way === 'joining' || app.net?.way === 'guest'
+				? { look: 'off', says: say('On the way to “{0}”', app.net.to) }
 			: !app.node?.chain
 				? { look: '', says: t('No chain here yet') }
 				: app.node.running
@@ -136,9 +156,13 @@
 <!-- The mouse's own menu offers to reload the window or to go back, which would lose what is half written. -->
 <svelte:window onkeydown={keys} oncontextmenu={(e) => { if (!(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) e.preventDefault(); }} />
 
+{#if intro}
+	{#if app.ready}{@render children()}{/if}
+{:else}
 <div class="app">
-	<div class="side">
+	<div class={['side', menu && 'open']}>
 		<div class="brand"><img src={coin} alt="" />Dukát</div>
+		<button class="menu" aria-expanded={menu} onclick={() => (menu = !menu)}>{menu ? t('Close') : t('Rooms')}</button>
 		{#if app.version.replaced}<button class="go" onclick={() => (renewing = true)}>{t('Open the new version')}</button>{/if}
 		<a class="me" href="/quests" aria-current={here('/quests') ?? here('/museum')} title="{t('Your quests')} (Ctrl+0)">
 			<span class="tank"><Creature {level} size={46} beat={app.look?.height ?? 0} /></span>
@@ -172,6 +196,7 @@
 		{:else}<p class="quiet" role="status">{t('Looking for your wallets and your chain…')}</p>{/if}
 	</main>
 </div>
+{/if}
 <Sign />
 {#if renewing}
 	<Form title={t('Open the new version?')} go={t('Open it')} act={versionOpen} onclose={() => (renewing = false)}>
@@ -179,6 +204,8 @@
 		<p class="quiet">{t('Your node goes on, and your wallets stay as they are. If you are on a trip in the big world, hand it in first, because it ends with this window.')}</p>
 	</Form>
 {/if}
-{#if play.away && !app.signing}<Away />{/if}
-<Cheer />
-<Guide {toVote} {toAnswer} />
+{#if !intro}
+	{#if play.away && !app.signing}<Away />{/if}
+	<Cheer />
+	<Guide {toVote} {toAnswer} {toOpen} />
+{/if}

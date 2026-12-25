@@ -3,7 +3,6 @@
 
 use std::{
     collections::HashMap,
-    os::unix::fs::MetadataExt,
     path::{Path, PathBuf},
     process::Stdio,
     sync::LazyLock,
@@ -14,7 +13,7 @@ use serde::Deserialize;
 use crate::parts;
 
 /// Which file it is: a new one in the same place has another number, or another time.
-type Mark = (u64, u64, i64, u64);
+type Mark = (u64, u64, u64, u64);
 
 pub struct Program {
     path: PathBuf,
@@ -60,7 +59,13 @@ impl Alarm {
 
 fn mark(path: &Path) -> Option<Mark> {
     let is = path.metadata().ok().filter(|m| m.is_file())?;
-    Some((is.dev(), is.ino(), is.mtime(), is.len()))
+    #[cfg(unix)]
+    let (dev, ino) = (std::os::unix::fs::MetadataExt::dev(&is), std::os::unix::fs::MetadataExt::ino(&is));
+    // Windows lets nobody replace a program that runs, so its installer closes this window first.
+    #[cfg(not(unix))]
+    let (dev, ino) = (0, 0);
+    let time = is.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?.as_secs();
+    Some((dev, ino, time, is.len()))
 }
 
 impl Program {
@@ -89,7 +94,8 @@ impl Program {
     }
 }
 
-/// Shows a message on the desktop. A desktop without `notify-send` shows none, and nothing else changes.
+/// Shows a message on the desktop. A desktop without `notify-send` shows none, and nothing else changes. Only Linux runs
+/// a validator, so the others have nothing to say.
 pub async fn tell(alarm: Alarm, tongue: &str) {
     let (title, words) = alarm.words(tongue);
     let _ = parts::command("notify-send")

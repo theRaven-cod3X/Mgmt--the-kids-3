@@ -17,6 +17,7 @@ export type Sees = {
 	lowDisk: boolean;
 	toVote: number;
 	toAnswer: number;
+	toOpen: number;
 	worlds: number;
 	fossils: number;
 	kinds: number;
@@ -36,6 +37,7 @@ export function lines(s: Sees): Line[] {
 		s.lowDisk && { id: 'disk', care: true, text: t('It is getting tight on this disk. A chain likes to have 20 GB of room.'), at: '/node?view=cockpit', go: t('Have a look') },
 		s.late && !s.waits && { id: 'late', care: true, text: t('No new block for a while. Perhaps another validator sleeps. Then the chain waits, and your coins are safe.'), at: '/network', go: t('Who is there') },
 		s.toAnswer > 0 && { id: 'jury' + s.toAnswer, text: t('The lot fell on you: a jury waits for your answer. Take your time to read the case.'), at: '/juries', go: t('To the jury') },
+		s.toOpen > 0 && { id: 'unseal' + s.toOpen, text: t('You sealed an answer as a juror, and now it can be opened. While it stays closed it does not count.'), at: '/juries', go: t('To the jury') },
 		s.toVote > 0 && { id: 'vote' + s.toVote, text: t('There is something to vote about. Read it, and decide for yourself. I won’t tell you what I think.'), at: '/assembly', go: t('Read it') },
 		s.signs && !s.waits && s.noBackup && { id: 'backup', text: t('You have no backup yet. It takes a moment, and then I sleep better.'), at: '/node?view=details', go: t('Make one') },
 		s.birthday && { id: 'birthday', text: t('It is my birthday! Thank you for being here. There is no cake in this wallet, I looked.') },

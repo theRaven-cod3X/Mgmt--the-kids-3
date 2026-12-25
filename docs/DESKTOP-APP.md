@@ -1,6 +1,6 @@
 # The dukát desktop app
 
-**Test coins only.** One window for everything `dukat-wallet` and `dukat-laptop` do on a practice chain: wallets, staking, the Assembly, juries, worlds, and a validator of your own. It also lets other computers in your private network join your chain as validators. Linux on x86_64 for now.
+**Test coins only.** One window for everything `dukat-wallet` and `dukat-laptop` do on a practice chain: wallets, staking, the Assembly, juries, worlds, and a validator of your own. It also lets other computers in your private network join your chain as validators. Linux on x86_64 for now. [Dukát on every device](DEVICES.md) is about Windows, phones, and going in with an invitation.
 
 It uses the same wallets (`~/.dukat-wallet`) and the same chain (`~/.local/share/dukat-laptop`) as the terminal. You can use both, and taking the app away touches neither.
 
@@ -20,8 +20,8 @@ The first and the last need WebKitGTK 4.1, which Ubuntu 24.04 and newer desktops
 | --- | --- |
 | Wallet | Make a wallet or bring one back from its 24 words, send (also to your other wallets and to validators by name), receive, collect, see what happened, lock, forget |
 | Staking | Stake with a validator, take it back, move it to another one, collect |
-| Assembly | Propose, support, vote, hand a decision on, carry it out, ask a jury to stop one. *Try it on a copy* shows what a proposal would change today, before it is sent or voted on: the node carries it out in its memory, and nothing is signed. The ten practice members are switched on and off here |
-| Juries | Bring a case, draw the jury, answer, close, appeal, sit on a citizens' panel |
+| Assembly | Propose, support, vote, hand a decision on, carry it out, ask a jury to stop one, or to hurry new code that cannot wait for two votes. Leave the DAO, or stay when the game's server gives notice. *Try it on a copy* shows what a proposal would change today, before it is sent or voted on: the node carries it out in its memory, and nothing is signed. The ten practice members are switched on and off here |
+| Juries | Bring a case, draw the jury, seal an answer, open it once the time to seal is over, close, appeal, sit on a citizens' panel. What was sealed is worked out again from the wallet's key, so any computer with that wallet can open it |
 | Senate | The 27 seats. Stand for one, back others, seal your ballot and open it, and see the count. Write to the Senate. Senators answer, publish, take a position and can pause the game's writes ([rules](../tools/dukat-chain/README.md#the-senate)) |
 | Common life | The Games of Life with their mosaics, the grants, and your honours |
 | Worlds | Three views. **Your worlds**: play Pip, watch a world's whole life or walk it one generation at a time, see a heat map of who held which square, ask for a bigger board, and see [what the world carries and earns](PAYMENTS-IN-WORLDS.md), collect it, or let the world grow by itself. A world of 256 × 256 can [open its planet](REALM.md#planets) in the big world. **Others want to grow**: search for somebody else's world or planet. **Payments**: how many the chain has carried, Pip's purse and the fees. You can also give a world away, make a land from it, or bring one from the game |
@@ -31,6 +31,7 @@ The first and the last need WebKitGTK 4.1, which Ubuntu 24.04 and newer desktops
 | Big world | Opens [Deucalion’s world](REALM.md) in your own browser, where Keplr plays it. Needs a chain that has this world. If the package was made with Godot, it also opens the world [drawn with Godot](WORLD-DOORS.md#the-frame-made-with-godot). Both are the same world and the same trip. A third button opens the [harbour](REALM.md), where ships sail to other planets. They answer on this computer only and end with the app |
 | My validator | Three views. **Cockpit** shows the lighthouse, the blocks as they come, who made and signed them, and five hearts for what a validator needs, and it [opens the page for your phone](#your-validator-on-your-phone). **Details** has the numbers, the backups and the log. **How it works** explains a block step by step, lets you send validators to sleep, and ends in a short exam. Here you also begin a chain or join one, start, stop, back up, put a backup back, read the log, return after an absence, change the signing key, go on with a new version of the chain, begin again, put a chain away |
 | Network | See every validator and how well it works, try what happens when one sleeps, open your computer to your network, let another computer in |
+| Invitations | Go to somebody else's chain with an invitation, or let guests use yours from their own devices, and send them their first coins ([guide](DEVICES.md)) |
 
 Every transaction is shown in words, with its fee and its chain, before you sign it. Ctrl and a digit open one of the first nine rooms, in the order of the list, and Ctrl+0 opens the quests.
 
@@ -72,7 +73,7 @@ The app starts in English. **Settings**, at the end of the quests page, switches
 
 ## A chain that already runs
 
-The app works with older chains too. It asks the chain what it can do, and leaves out what is missing: on a chain from before 24 December 2026 no payments travel in worlds, boards end at 256 × 256, and there is no Senate.
+The app works with older chains too. It asks the chain what it can do, and leaves out what is missing: on a chain from before 24 December 2026 no payments travel in worlds, boards end at 256 × 256, and there is no Senate. On a chain from before 25 December 2026 a jury answers in the open, and this app can no longer hand in such an answer.
 
 The app brings a `dukatd` of its own, but a running chain keeps the program it has. There are two ways to a newer one.
 

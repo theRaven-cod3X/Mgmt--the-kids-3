@@ -107,11 +107,13 @@ export function answers(x: Case): Verdicts {
 	if (x.matter.grant) return { true: t('The work is done'), false: t('It is not done'), contested: t('In between') };
 	if (x.matter.honour) return { true: t('It happened'), false: t('It did not'), contested: t('In between') };
 	if (x.matter.mosaic) return { true: t('It keeps the rules'), false: t('It breaks them'), contested: t('In between') };
+	if (x.matter.urgent) return { true: t('It cannot wait'), false: t('It can wait'), contested: t('In between') };
 	return { true: t('Yes'), false: t('No'), contested: t('In between') };
 }
 
 export function sitting(x: Case, now: number): Road {
-	const stages = [t('Lot'), t('Jury'), t('Verdict')];
+	const stages = x.matter.panel ? [t('Lot'), t('Panel'), t('Advice')] : [t('Lot'), t('Sealed answers'), t('Answers open'), t('Verdict')];
+	const last = stages.length - 1;
 	switch (x.state) {
 		case 'lot':
 			return {
@@ -120,17 +122,27 @@ export function sitting(x: Case, now: number): Road {
 				says: x.round_at > now ? t('The number that draws the jury comes in {0}. Nobody knows it before.', until(x.round_at, now)) : t('The number is out. Anyone can draw the jury with it.')
 			};
 		case 'open':
-			return { stages, at: 1, says: t('The jury answers for {0} more. {1} of {2} must agree.', until(x.closes ?? now, now), x.needed, x.seats) };
+			return {
+				stages,
+				at: 1,
+				says:
+					(x.redrawn ? t('Too few of the first jury answered, so a second one was drawn.') + ' ' : '') +
+					(x.seal_until
+						? t('The jurors seal their answers for {0} more, so nobody knows what the others said. {1} of {2} are in, and {3} must agree.', until(x.seal_until, now), x.sealed ?? 0, x.seats, x.needed)
+						: t('The jury answers for {0} more. {1} of {2} must agree.', until(x.closes ?? now, now), x.needed, x.seats))
+			};
+		case 'opening':
+			return { stages, at: 2, says: t('The jurors open their answers within {0}. One that stays closed does not count. {1} of {2} must agree.', until(x.closes ?? now, now), x.needed, x.seats) };
 		case 'ready':
 			return x.seats
-				? { stages, at: 2, says: t('The outcome is certain or the time is over. Anyone can close the case.') }
+				? { stages, at: last, says: t('Every answer is open or the time is over. Anyone can close the case.') }
 				: { stages, at: 0, says: t('Nobody drew the jury in time. Anyone can close the case.') };
 		case 'lapsed':
-			return { stages, at: -1, over: true, says: t('It ended without a verdict, because no jury was drawn.') };
+			return { stages, at: -1, over: true, says: t('It ended without a verdict, because no jury was drawn or two of them stayed silent.') };
 		case 'decided':
 			return {
 				stages,
-				at: 2,
+				at: last,
 				over: true,
 				says: x.verdict === 'contested' ? t('The jury did not agree.') : t('The jury’s answer: “{0}”.', answers(x)[x.verdict as 'true' | 'false'])
 			};

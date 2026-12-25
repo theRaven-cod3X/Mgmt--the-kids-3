@@ -84,7 +84,7 @@ button:disabled{opacity:.55;cursor:default}
 .proposal .acts{margin-top:16px}
 .acts:empty{display:none}
 input::file-selector-button{margin-inline-end:12px;padding:5px 12px 7px;border:0;background:var(--here);color:var(--ink);font:800 1rem/1.2 Nunito,sans-serif;cursor:pointer}
-.does{padding:2px 0 2px 16px;background:linear-gradient(var(--hue),var(--hue)) 0 0/5px 100% no-repeat;overflow-wrap:anywhere;white-space:pre-line}
+.does{padding-block:2px;padding-inline-start:16px;background:linear-gradient(var(--hue),var(--hue)) 0 0/5px 100% no-repeat;overflow-wrap:anywhere;white-space:pre-line}
 .stages{list-style:none;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin-top:16px;color:var(--quiet);font-size:.95rem;line-height:1.25}
 .stages li{padding-top:15px;background:linear-gradient(var(--well),var(--well)) 0 0/100% 9px no-repeat}
 .stages .done{background-image:linear-gradient(var(--go-edge),var(--go-edge))}
@@ -354,5 +354,5 @@ dialog .acts.three{grid-template-columns:repeat(3,minmax(0,1fr))}dialog .acts.th
 /* Written from right to left: the sides change places, but addresses, boards and what the programs wrote do not. */
 [dir=rtl] :is(code,.log,.words,.grid,input[type=password]){direction:ltr}
 [dir=rtl] select{background-position:14px 52%,22px 52%!important}
-[dir=rtl] .people li{background-position:100% 0}
+[dir=rtl] :is(.people li,.does){background-position:100% 0}
 [dir=rtl] :is(.rooms [aria-current],.me[aria-current]){box-shadow:inset -5px 0 0 var(--hue)}

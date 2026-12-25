@@ -1,0 +1,20 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "targets": ["nsis"],
+    "icon": ["icons/icon.ico", "icons/icon.png"],
+    "longDescription": "Make a wallet, go in with an invitation, stake, vote and play on somebody's dukát practice chain. Test coins only: they are worth nothing.",
+    "resources": {
+      "parts/dukat-wallet": null,
+      "parts/dukat-net": null,
+      "parts/dukatd": null,
+      "../../../tools/dukat-chain/dukatd.sha256": null,
+      "../../../deploy/dukat-laptop.sh": null,
+      "parts/dukat-wallet.exe": "bin/dukat-wallet.exe",
+      "parts/dukat-net.exe": "bin/dukat-net.exe"
+    },
+    "windows": {
+      "nsis": { "installMode": "currentUser", "installerIcon": "icons/icon.ico" }
+    }
+  }
+}
