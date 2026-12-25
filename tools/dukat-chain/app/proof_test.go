@@ -2,6 +2,7 @@ package app
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -163,6 +164,62 @@ func TestAWatchdogAnswersForTheOthers(t *testing.T) {
 	}
 	c.hour(1)
 	require.Equal(t, []string{"332000", "132000", "132000", "200000"}, c.earned())
+}
+
+// Every computer offers every job that has a question, and one of them lies. From four computers up the honest ones are paid.
+func TestOneWrongAnswerAmongFewAndMany(t *testing.T) {
+	jobs := []string{"answer", "characters", "watch", "teach", "chronicle", "worlds", "weather", "story"}
+	for _, n := range []int{1, 2, 3, 4, 6, 12} {
+		t.Run(fmt.Sprint(n), func(t *testing.T) {
+			c := newChain(t, n, nil)
+			for _, k := range c.operators {
+				require.Zero(t, c.send(k, offer(k, "", jobs...)).Code)
+			}
+			require.Zero(t, c.send(c.operators[0], &dukat.MsgFundPool{Sender: account(c.operators[0]).String(), Pool: "training", Amount: "10000000"}).Code)
+			c.hour(1)
+			duties, said := c.duties(), make([]map[string]string, n)
+			liar := slices.IndexFunc(duties, func(d string) bool { return d != "watch" })
+			var asked []string
+			for _, d := range duties {
+				if d != "watch" && !slices.Contains(asked, d) {
+					asked = append(asked, d)
+				}
+			}
+			for i, d := range duties {
+				of := []string{d}
+				if d == "watch" {
+					of = asked
+				}
+				said[i] = map[string]string{}
+				for _, job := range of {
+					said[i][job] = strings.Repeat("a", 32)
+					if i == liar {
+						said[i][job] = strings.Repeat("z", 32)
+					}
+				}
+				require.Empty(t, c.seal(c.operators[i], said[i]))
+			}
+			c.hour(13)
+			for i, k := range c.operators {
+				require.Empty(t, c.open(k, said[i]))
+				c.reports(k)
+			}
+			c.hour(1)
+			paid := 0
+			for i, e := range c.earned() {
+				if e != "" {
+					paid++
+				}
+				if n >= 4 {
+					require.Equal(t, i != liar, e != "", "%d is %s", i, duties[i])
+				}
+			}
+			// Who is alone is paid, as decided for the practice chain. Of two who differ nobody is. Of three only the one is
+			// whose answer the watchdog confirmed: the watchdog and the liar differ about the other question.
+			require.Equal(t, map[int]int{1: 1, 2: 0, 3: 1, 4: 3, 6: 5, 12: 11}[n], paid)
+			require.Equal(t, map[int]int{1: 0, 2: 1, 3: 1, 4: 2, 6: 2, 12: 2}[n], min(2, count(duties, "watch")))
+		})
+	}
 }
 
 func TestTeachersAreComparedAndPaid(t *testing.T) {
