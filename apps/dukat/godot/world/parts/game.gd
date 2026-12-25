@@ -356,7 +356,7 @@ func today() -> void:
 	var hind: Variant = day.get("hind")
 	if hind:
 		more.append(_head("The deer with golden antlers"))
-		more.append(_text("He grazes near the temple of %s, on %s. %s" % [hind.temple, Say.land(int(hind.land)), "He stays there until your trip ends." if view.walking() else "Within the next hour she moves on. Everybody sees her in the same place."]))
+		more.append(_text("He grazes near the temple of %s, on %s. %s" % [hind.temple, Say.land(int(hind.land)), "He stays there until your trip ends." if view.walking() else "Within the next hour he moves on. Everybody sees him in the same place."]))
 	if day.get("riddle"):
 		more.append(_head("Svetovit of Arkona"))
 		more.append(_text(day.riddle))

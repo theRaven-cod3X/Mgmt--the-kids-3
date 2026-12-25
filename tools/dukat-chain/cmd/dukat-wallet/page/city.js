@@ -3,6 +3,8 @@ import { FESTIVAL, GATES, GOALS, GOODS, GROUNDS, HOMES, KINDS, SIZE, STAGES, SWA
 import { ADVISERS, LAWS, LAW_STAGE, TOLLS, TROUBLES, answer, asks, borders, chain, counsel, decree, groups, letCome, listened, polisOf, surge } from './polis.js';
 import { daylight, nextStep, streets, suggestion, stillFrame } from './city-view.js';
 import { Picture, TILTS, ZOOMS, goodIcon, person } from './city-draw.js';
+import { beside, doorstep, faceOf, free, greeting, route, step } from './mayor.js';
+import { look, wardrobe } from './looks.js';
 import { WISHES, answers, decide, due, feels, folkOf, here as named, live, livesIn, menu, nameOf, personOf, question, reply, tie, waiting } from './folk.js';
 
 const $ = (id) => document.getElementById(id);
@@ -23,6 +25,7 @@ let spot = null; // the plot that is chosen
 let group = -1; // which buildings are shown
 let pace = 1, resume = 1, guided = false;
 let over = null; // the plot under the mouse
+const me = { on: false, x: null, y: null, way: [1, 0], path: [], keys: new Set() }; // the player's own figure, when it walks
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const picture = new Picture($('stage'));
 const { view } = picture;
@@ -127,7 +130,7 @@ let shown = '', dealt = '';
 function here() {
   const item = spot && what(city, spot.x, spot.y), g = spot && ground(spot.x, spot.y);
   $('stage').setAttribute('aria-label', spot ? `City, row ${spot.y + 1}, column ${spot.x + 1}, ${GROUNDS[g.ground]}` : 'The city, seen at a slant');
-  $('card').hidden = group >= 0 || (!spot && !tool);
+  $('card').hidden = me.on || group >= 0 || (!spot && !tool);
   if ($('card').hidden) return;
   const k = tool && !item ? tool : item?.kind;
   const site = tool && spot && !item ? fit(city, tool, spot.x, spot.y) : null;
@@ -197,6 +200,7 @@ function show() {
   $('needle').dataset.turn = String(view.turn);
   here();
   call();
+  if (me.on) stand();
   if ($('folk-box').open) meetings();
   if ($('list-box').open) list();
   if ($('hall-box').open) {
@@ -240,7 +244,7 @@ function council() {
     if (speak) $('says').replaceChildren(...(said && said.moment !== 'trouble' ? [el('p', '', said.text)] : []), ...['stoic', 'cynic'].map((k) => el('p', 'said', el('b', '', `${ADVISERS[k].name}, ${ADVISERS[k].about}: `), speak[k])), ...(said && said.moment !== 'trouble' ? [el('div', 'acts', button('I have heard you both', () => listened(city, said.moment)))] : []));
     $('asks').hidden = !p.asks.length;
     $('asks').replaceChildren(el('h3', '', 'Families ask you'), ...p.asks.map((a, k) => el('div', 'block ask', el('p', '', asks(a)), el('div', 'acts',
-      button('Show me the place', () => { shut(); picture.go(a.x + 1.5, a.y + 1.5); spot = { x: a.x + 1, y: a.y + 1 }; tool = null; $('stage').focus(); }), button('Yes', () => { const no = answer(city, k, true); tell(no || 'The family thanks you.'); if (!no) flash('done', a.x, a.y, 3); }), button('Not now', () => answer(city, k, false))))));
+      button('Show me the place', () => { shut(); if (me.on) rest(); picture.go(a.x + 1.5, a.y + 1.5); spot = { x: a.x + 1, y: a.y + 1 }; tool = null; $('stage').focus(); }), button('Yes', () => { const no = answer(city, k, true); tell(no || 'The family thanks you.'); if (!no) flash('done', a.x, a.y, 3); }), button('Not now', () => answer(city, k, false))))));
     $('years').replaceChildren(...(p.log.length ? p.log.slice(-12).reverse().map((l) => el('li', '', el('b', '', `Day ${l.day}: `), l.text)) : [el('li', 'quiet', 'Nothing yet.')]));
     if (at) $('hall-title').focus({ preventScroll: true });
   }
@@ -292,8 +296,8 @@ function list() {
   const at = document.activeElement?.dataset.item;
   $('list').replaceChildren(...city.items.filter((i) => i.kind !== 'road').map((i) => {
     const li = document.createElement('li'), p = document.createElement('p'), b = document.createElement('button');
-    li.className = 'row block'; p.textContent = state(i); b.type = 'button'; b.textContent = 'Go there'; b.dataset.item = i.id;
-    b.addEventListener('click', () => { shut(); guided = false; tool = null; group = -1; spot = { x: i.x, y: i.y }; picture.go(i.x + wide(i.kind) / 2, i.y + wide(i.kind) / 2); show(); $('stage').focus(); });
+    li.className = 'row block'; p.textContent = state(i); b.type = 'button'; b.textContent = me.on ? 'Walk there' : 'Go there'; b.dataset.item = i.id;
+    b.addEventListener('click', () => { shut(); if (me.on) { head(i.x, i.y); $('stage').focus(); return; } guided = false; tool = null; group = -1; spot = { x: i.x, y: i.y }; picture.go(i.x + wide(i.kind) / 2, i.y + wide(i.kind) / 2); show(); $('stage').focus(); });
     li.append(p, b); return li;
   }));
   if (at) $('list').querySelector(`[data-item="${at}"]`)?.focus();
@@ -320,14 +324,14 @@ function drop() {
   keep(); show();
   if (document.activeElement === document.body) $('stage').focus();
 }
-const off = () => { guided = false; over = null; tool = null; spot = null; group = -1; show(); $('stage').focus(); };
+const off = () => { if (me.on) { rest(); return; } guided = false; over = null; tool = null; spot = null; group = -1; show(); $('stage').focus(); };
 $('do').addEventListener('click', put); $('away').addEventListener('click', drop); $('gate').addEventListener('click', () => { const i = spot && what(city, spot.x, spot.y), no = chain(city, i); tell(no || (i.shut ? 'The gate is closed.' : 'The gate is open.')); keep(); show(); }); $('rest').addEventListener('click', () => { const i = spot && what(city, spot.x, spot.y); if (i) { i.rest = !i.rest; keep(); show(); } }); $('more').addEventListener('click', () => open(0)); $('card-off').addEventListener('click', off);
 $('pace').addEventListener('click', () => { pace = (pace + 1) % PACES.length; show(); });
 
 // ---------- the bar and its boxes ----------
 
 const shut = () => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); };
-const box = (id) => { shut(); $(id).showModal(); show(); $(id).scrollTop = 0; };
+const box = (id) => { shut(); me.keys.clear(); $(id).showModal(); show(); $(id).scrollTop = 0; };
 $('suggest').addEventListener('click', () => {
   const step = nextStep(city);
   if (step.dialog) { box(step.dialog); return; }
@@ -372,13 +376,14 @@ try { $('logout').hidden = !localStorage.getItem(JOINED); } catch { /* nobody is
 $('logout').addEventListener('click', () => { keep(); localStorage.removeItem(JOINED); $('logout').hidden = true; words($('menu-word'), 'Logged out. Your wallet stays safe in Keplr, and the city is saved.'); });
 $('again').addEventListener('click', () => box('reset-box'));
 $('replace-city').addEventListener('click', () => {
-  city = known(fresh()); walkers.length = effects.length = 0; places.clear(); before = null;
+  if (me.on) rest(); me.x = null; city = known(fresh()); walkers.length = effects.length = 0; places.clear(); before = null;
   picture.go(50, 46); shut(); off(); tell('A new camp', true); keep();
 });
 const turn = (by) => { view.turn = (view.turn + by + 4) % 4; tell(`North is ${['up', 'on the right', 'down', 'on the left'][view.turn]}.`); show(); };
 const zoom = (by) => { view.zoom = Math.max(0, Math.min(ZOOMS.length - 1, view.zoom + by)); $('closer').disabled = view.zoom === ZOOMS.length - 1; $('farther').disabled = !view.zoom; };
 const tilt = () => { view.tilt = (view.tilt + 1) % TILTS.length; tell(['Seen from low down.', 'Seen at a slant.', 'Seen from high up.'][view.tilt]); };
 const north = () => turn(-view.turn);
+const halt = () => { if (pace) { resume = pace; pace = 0; } else pace = resume; show(); };
 $('left').addEventListener('click', () => turn(-1)); $('right').addEventListener('click', () => turn(1)); $('north').addEventListener('click', north);
 $('closer').addEventListener('click', () => zoom(1)); $('farther').addEventListener('click', () => zoom(-1)); $('tilt').addEventListener('click', tilt);
 
@@ -423,6 +428,7 @@ const up = (e) => {
   if (drawing && moved > 6) { drawing = false; keep(); show(); return; }
   if (e.type !== 'pointerup' || moved > 6) return;
   const at = picture.pick(...point(e));
+  if (me.on) { if (at) head(...at); return; }
   if (!at) { off(); return; }
   const same = spot && at[0] === spot.x && at[1] === spot.y;
   spot = { x: at[0], y: at[1] }; group = -1;
@@ -435,6 +441,7 @@ let rolled = 0;
 stage.addEventListener('wheel', (e) => { e.preventDefault(); if (Date.now() - rolled > 180) { rolled = Date.now(); zoom(e.deltaY < 0 ? 1 : -1); } }, { passive: false });
 stage.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (me.on) { if (walkKey(e)) e.preventDefault(); return; }
   if (e.key.startsWith('Arrow') && !spot) spot = { x: Math.min(SIZE - 1, Math.floor(view.x)), y: Math.min(SIZE - 1, Math.floor(view.y)) };
   const way = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
   if (way) {
@@ -445,13 +452,101 @@ stage.addEventListener('keydown', (e) => {
     if (px < 90 || py < 90 || px > stage.width - 90 || py > stage.height - 90) picture.go(x, y);
     show();
   } else {
-    const act = { Enter: put, ' ': put, Delete: drop, Backspace: drop, q: () => turn(-1), e: () => turn(1), n: north, p: () => { if (pace) { resume = pace; pace = 0; } else pace = resume; show(); }, '+': () => zoom(1), '=': () => zoom(1), '-': () => zoom(-1), t: tilt, b: () => { open(0); $('tray').querySelector('button').focus(); }, Escape: off }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+    const act = { Enter: put, ' ': put, Delete: drop, Backspace: drop, q: () => turn(-1), e: () => turn(1), n: north, p: halt, '+': () => zoom(1), '=': () => zoom(1), '-': () => zoom(-1), t: tilt, w: walk, b: () => { open(0); $('tray').querySelector('button').focus(); }, Escape: off }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
     if (!act) return;
     act();
   }
   e.preventDefault();
 });
-$('mini').addEventListener('click', (e) => { const r = $('mini').getBoundingClientRect(), k = $('mini').width / r.width; picture.go(...picture.spot($('mini'), (e.clientX - r.left) * k, (e.clientY - r.top) * k)); });
+$('mini').addEventListener('click', (e) => { const r = $('mini').getBoundingClientRect(), k = $('mini').width / r.width; const at = picture.spot($('mini'), (e.clientX - r.left) * k, (e.clientY - r.top) * k); if (me.on) head(...at.map(Math.floor)); else picture.go(...at); });
+
+// ---------- the player's own figure ----------
+
+const WAYS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
+const glides = () => wishes.motion && !still.matches;
+const at = (i) => { const w = wide(i.kind) / 2; return [i.x + w, i.y + w]; };
+function dress() { for (const id of ['own-face', 'walk-face']) person($(id), faceOf(look)); snapshot = ''; if (me.on) stand(); }
+/** Begins a walk where the last one ended, or beside the market square. */
+function walk() {
+  guided = false; over = null; tool = null; group = -1;
+  const door = me.x === null || !free(city, Math.floor(me.x), Math.floor(me.y)) ? doorstep(city) : me;
+  Object.assign(me, { on: true, x: door.x, y: door.y, path: [], goal: null, wish: 0, far: view.zoom });
+  view.zoom = Math.max(view.zoom, 3); zoom(0); picture.go(me.x, me.y);
+  $('sight').classList.add('walking'); $('walk').hidden = false;
+  arrive(); show(); $('stage').focus({ preventScroll: true });
+  $('stage').setAttribute('aria-label', 'You walk through the city');
+}
+/** Ends the walk. The card of whatever stood beside the figure stays open. */
+function rest() {
+  me.on = false; me.keys.clear(); me.path = []; me.goal = null; me.walks = false;
+  $('sight').classList.remove('walking'); $('walk').hidden = true;
+  view.zoom = me.far; zoom(0); show(); $('stage').focus({ preventScroll: true });
+}
+/** Finds the way to a plot or a building. */
+function head(x, y) {
+  const i = what(city, x, y), w = i && wide(i.kind), far = i && picture.spin(i.x + w / 2, i.y + w / 2);
+  const path = route(city, me, x, y, i && ((a, b) => { const [u, v] = picture.spin(a + 0.5, b + 0.5); return u - far[0] > w / 2 || v - far[1] > w / 2; })); // before a building rather than behind it
+  if (!path) { tell(ground(x, y)?.ground === 'sea' ? 'You can’t walk on the sea.' : 'No way leads there.'); return; }
+  me.wish = i && !free(city, x, y) ? i.id : 0; me.path = path; me.goal = { x, y };
+  if (!glides() && path.length) { const from = path.at(-2); if (from) me.way = [path.at(-1)[0] - from[0], path.at(-1)[1] - from[1]]; [me.x, me.y] = path.at(-1).map((n) => n + 0.5); me.path = []; }
+  if (!me.path.length) arrive();
+}
+/** Looks who is here now. */
+function arrive() {
+  const i = city.items.find((i) => i.id === me.wish);
+  me.goal = null;
+  if (i && beside(city, me, i.id) === i) { const [x, y] = at(i), a = x - me.x, b = y - me.y; me.way = Math.abs(a) > Math.abs(b) ? [Math.sign(a), 0] : [0, Math.sign(b)]; }
+  stand();
+}
+/** What the bar below says about whatever stands beside the figure. */
+function stand() {
+  if (!free(city, Math.floor(me.x), Math.floor(me.y))) { Object.assign(me, doorstep(city), { path: [], goal: null }); } // a gate closed on it, or a family built its home there
+  const i = beside(city, me, me.wish), who = i && livesIn(city, i), said = i && greeting(city, i);
+  spot = i ? { x: i.x, y: i.y } : null;
+  me.by = i?.id;
+  words($('walk-name'), !i ? 'In the open' : i.kind === 'home' ? (i.left ? 'Home' : HOMES[doing(city, i).word].name) : i.kind === 'market' ? 'Market square' : KINDS[i.kind].name);
+  words($('walk-said'), !i ? 'Press a place or a building to walk there.' : said.said ? `“${said.text}”` : said.text);
+  $('walk-visit').hidden = !who; if (who) words($('walk-visit'), `Visit ${nameOf(who)}`);
+  $('walk-trade').hidden = i?.kind !== 'quay' || i.left > 0 || !joined(city).has(i.id);
+  $('walk-gate').hidden = i?.kind !== 'tower' || i.left > 0; words($('walk-gate'), i?.shut ? 'Open the gate' : 'Close the gate');
+}
+/** Where a key on the keyboard leads, seen from here. */
+const toward = ([a, b]) => { const [u, v] = picture.spin(me.x, me.y), [x, y] = picture.back(u + a, v + b); return [x - me.x, y - me.y]; };
+function walkKey(e) {
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (WAYS[k]) {
+    me.path = []; me.goal = null; me.wish = 0;
+    if (glides()) me.keys.add(k); else { me.way = toward(WAYS[k]); const to = step(city, me, ...me.way); if (to) Object.assign(me, to); arrive(); }
+    return true;
+  }
+  const act = { Enter: () => ['walk-visit', 'walk-trade', 'walk-gate'].map($).find((b) => !b.hidden)?.click(), Escape: rest, q: () => turn(-1), e: () => turn(1), n: north, p: halt, '+': () => zoom(1), '=': () => zoom(1), '-': () => zoom(-1), t: tilt }[k];
+  if (act) act();
+  return Boolean(act);
+}
+addEventListener('keyup', (e) => me.keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key));
+addEventListener('blur', () => me.keys.clear());
+/** Moves the figure for so many seconds, and the view with it. */
+function wander(seconds) {
+  let left = seconds * (what(city, Math.floor(me.x), Math.floor(me.y)) ? 5 : 3.2);
+  const was = [me.x, me.y];
+  if (me.keys.size) {
+    const [a, b] = [...me.keys].reduce(([a, b], k) => [a + WAYS[k][0], b + WAYS[k][1]], [0, 0]), long = Math.hypot(a, b);
+    if (long) { const [x, y] = toward([a, b]); me.way = [x, y]; const to = step(city, me, x / long * left, y / long * left); if (to) Object.assign(me, to); }
+  } else while (me.path.length && left > 0) {
+    const [x, y] = me.path[0], a = x + 0.5 - me.x, b = y + 0.5 - me.y, far = Math.hypot(a, b);
+    if (!free(city, x, y)) { me.path = []; break; } // somebody builds there now
+    if (far > 0.01) me.way = [a / far, b / far];
+    if (far <= left) { me.x = x + 0.5; me.y = y + 0.5; me.path.shift(); } else { me.x += a / far * left; me.y += b / far * left; }
+    left -= far;
+  }
+  const walks = me.x !== was[0] || me.y !== was[1];
+  if (me.walks && !walks) arrive(); else if (walks && beside(city, me, me.wish)?.id !== me.by) stand();
+  me.walks = walks;
+  const dx = me.x - view.x, dy = me.y - view.y;
+  if (walks || me.behind) { const k = glides() && Math.hypot(dx, dy) < 30 ? Math.min(1, seconds * 5) : 1; me.behind = Math.hypot(dx, dy) > 0.05; picture.go(view.x + dx * k, view.y + dy * k); }
+}
+$('go-walk').addEventListener('click', walk); $('walk-end').addEventListener('click', rest);
+for (const k of ['visit', 'trade', 'gate']) $('walk-' + k).addEventListener('click', () => $(k).click());
 
 // ---------- time ----------
 
@@ -558,15 +653,17 @@ function frame(now) {
   else { walkers.length = 0; effects.length = 0; }
   while (effects.length && elapsed - effects[0].at > 1.9) effects.shift();
 
+  if (me.on) wander(seconds);
+
   picture.fit();
-  const map = [stage.width, stage.height, picture.dpr, view.x, view.y, view.zoom, view.turn, view.tilt, city.items.length, city.next].join();
-  const at = (tool && !guided && over) || spot;
+  const map = [stage.width, stage.height, picture.dpr, view.x, view.y, view.zoom, view.turn, view.tilt, city.items.length, city.next, me.on].join();
+  const at = me.on ? me.goal || spot : (tool && !guided && over) || spot;
   const calls = waiting(city).map((c) => city.items.find((i) => i.id === c.home)).filter(Boolean);
   // A paused or reduced-motion city needs paint only after a visible change.
   if (!animate && !snapshot) snapshot = stillFrame(city, wishes.night);
   const water = sea();
   const canPay = tool && at && Object.entries(KINDS[tool].cost).every(([g, n]) => city.goods[g] >= n);
-  const scene = animate ? '' : [map, tool, at?.x, at?.y, spot?.x, spot?.y, wishes.signs, calls.map((i) => i.id), canPay, water?.key, picture.unfinished, snapshot].join('|');
+  const scene = animate ? '' : [map, tool, at?.x, at?.y, spot?.x, spot?.y, wishes.signs, calls.map((i) => i.id), canPay, water?.key, picture.unfinished, snapshot, me.on && [me.x, me.y, me.way, me.goal?.x, me.goal?.y]].join('|');
   if (scene && scene === lastScene && !picture.unfinished) return;
   lastScene = scene;
   const item = at && what(city, at.x, at.y);
@@ -574,9 +671,9 @@ function frame(now) {
   const mark = !at ? null : item ? { x: item.x, y: item.y, w: wide(item.kind) }
     : { x: place[0], y: place[1], w: tool ? wide(tool) : 1, good: tool ? !hinder(city, tool, ...place) : undefined };
   picture.draw(city, mark, [...walkers, ...busy(seconds, animate)],
-    { ...wishes, motion: animate, time: elapsed, ghost: tool, effects, calls, water, asks: city.polis.asks });
-  if (map !== lastMap) { lastMap = map; picture.map($('mini'), city); }
+    { ...wishes, motion: animate, time: elapsed, ghost: tool, effects, calls, water, asks: city.polis.asks, me: me.on && { ...me, look } });
+  if (map !== lastMap) { lastMap = map; picture.map($('mini'), city, me.on && me); }
 }
 addEventListener('pagehide', keep);
-show(); zoom(0);
+wardrobe(dress); dress(); show(); zoom(0);
 requestAnimationFrame(frame);

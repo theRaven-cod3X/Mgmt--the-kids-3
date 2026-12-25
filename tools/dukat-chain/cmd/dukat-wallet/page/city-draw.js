@@ -5,6 +5,7 @@ import { Blocks, luck } from './blocks.js';
 import * as S from './slavic.js';
 import * as W from './slavic-works.js';
 import { daylight } from './city-view.js';
+import { mayor } from './mayor.js';
 
 const shade = (c, k) => { const n = parseInt(c.slice(1), 16), f = (v) => Math.max(0, Math.min(255, Math.round(k < 1 ? v * k : v + (255 - v) * (k - 1)))); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
 const blend = (a, b, k) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('')}`;
@@ -101,6 +102,8 @@ export class Picture {
   }
   at(u, v, z = 0) { return [this.ox + (u - v) * this.step / 2, this.oy + (u + v) * this.step * this.q / 2 - z]; }
   level(x, y) { return x < 0 || y < 0 || x >= SIZE || y >= SIZE ? 0 : LAND[y * SIZE + x].height; }
+  /** Which of its sides somebody shows here who looks along `way`. */
+  side(x, y, way) { const [u, v] = this.spin(x, y), [u2, v2] = this.spin(x + way[0], y + way[1]); return Math.abs(u2 - u) > Math.abs(v2 - v) ? (u2 > u ? 0 : 2) : v2 > v ? 1 : 3; }
   /** The level of a plot given as the view sees it. */
   seen(u, v) { const [x, y] = this.back(u + 0.5, v + 0.5); return this.level(Math.floor(x), Math.floor(y)); }
   /** The plot under a point of the canvas, the one in front if several are. */
@@ -133,13 +136,13 @@ export class Picture {
   blob(px, py, rx, ry, c) { const p = this.pen; p.fillStyle = c; p.beginPath(); p.ellipse(px, py, rx, ry, 0, 0, 7); p.fill(); }
   /** A bubble above a home whose people have something to say. */
   bubble(u, v, z) {
-    const [x, y] = this.at(u, v, z), p = this.pen, r = Math.max(9 * this.dpr, 10 * this.s);
+    const [x, y] = this.at(u, v, z), p = this.pen, r = Math.min(15 * this.dpr, Math.max(9 * this.dpr, 10 * this.s));
     p.beginPath(); p.moveTo(x - r * 0.5, y + r * 0.6); p.lineTo(x - r * 0.2, y + r * 1.6); p.lineTo(x + r * 0.4, y + r * 0.7); p.closePath(); p.fillStyle = '#24130A'; p.fill();
     this.blob(x, y, r * 1.35, r, '#24130A'); this.blob(x, y, r * 1.16, r * 0.8, '#FFFFFF');
     for (const k of [-0.55, 0, 0.55]) this.blob(x + k * r, y, r * 0.17, r * 0.17, '#24130A');
   }
   sign(u, v, z, text, back, ink) {
-    const [x, y] = this.at(u, v, z), p = this.pen, r = Math.max(8 * this.dpr, 9 * this.s);
+    const [x, y] = this.at(u, v, z), p = this.pen, r = Math.min(13 * this.dpr, Math.max(8 * this.dpr, 9 * this.s));
     this.blob(x, y, r, r, back); p.fillStyle = ink; p.font = `800 ${r * 1.45}px Nunito, sans-serif`; p.textAlign = 'center'; p.textBaseline = 'middle'; p.fillText(text, x, y + r * 0.08);
   }
   /** Draws a model with the furthest corner of its floor at a plot. It is drawn once for this zoom and kept. Without time
@@ -206,15 +209,18 @@ export class Picture {
   ground(city, water) {
     const { canvas, view } = this, look = [view.zoom, view.tilt, this.dpr, this.light.season.name].join();
     let roads = 0; for (const i of city.items) if (i.kind === 'road' || i.over) roads = Math.imul(roads, 31) + (i.y * SIZE + i.x) * 2 + (i.left ? 1 : 0) | 0;
-    const key = [look, canvas.width, canvas.height, view.turn, roads, water?.key].join(), edge = Math.round(Math.max(canvas.width, canvas.height) * 0.22);
+    const key = [look, canvas.width, canvas.height, view.turn, roads, water?.key].join(), same = this.key === key, edge = Math.round(Math.max(canvas.width, canvas.height) * 0.22);
     // It is a bit larger than the window, so that it can be moved along for a while before it is drawn anew.
-    if (this.key === key && Math.abs(this.ox - this.from[0]) <= edge && Math.abs(this.oy - this.from[1]) <= edge) { this.uncover(); return; }
-    this.key = key; this.from = [this.ox, this.oy]; this.edge = edge;
-    const width = canvas.width + 2 * edge, height = canvas.height + 2 * edge, from = this.from;
+    if (same && Math.abs(this.ox - this.from[0]) <= edge && Math.abs(this.oy - this.from[1]) <= edge) { this.uncover(); return; }
+    const width = canvas.width + 2 * edge, height = canvas.height + 2 * edge;
+    // Whoever walks through the city moves the window all the time. What is drawn already then only slides along by whole pixels.
+    const dx = same ? Math.round(this.ox - this.from[0]) : 0, dy = same ? Math.round(this.oy - this.from[1]) : 0, slides = same && Math.abs(dx) <= 2 * edge && Math.abs(dy) <= 2 * edge;
+    this.key = key; this.from = slides ? [this.from[0] + dx, this.from[1] + dy] : [this.ox, this.oy]; this.edge = edge;
+    const from = this.from;
     if (this.look !== look) { this.look = look; this.terrain = { ...TOP, ...this.light.season }; for (const g of Object.keys(TOP)) this.terrain[`${g} wet`] = blend(this.terrain[g], '#2C62B4', 0.4); this.patches = new Map(); }
     if (this.floor.width !== width || this.floor.height !== height) { this.floor.width = width; this.floor.height = height; }
     const p = this.floor.getContext('2d'), k = 1 / FINE;
-    const deep = p.createLinearGradient(0, 0, 0, height); deep.addColorStop(0, '#3C8DBF'); deep.addColorStop(1, '#1D5788');
+    const top = from[1] + edge, deep = p.createLinearGradient(0, top, 0, top + SIZE * this.step * this.q); // the open sea belongs to the land, so it slides along too deep.addColorStop(0, '#3C8DBF'); deep.addColorStop(1, '#1D5788');
     const paved = new Map(); for (const i of city.items) { if (i.kind === 'road') paved.set(i.y * SIZE + i.x, i.left ? 2 : 1); for (const [x, y, kind] of i.over || []) if (kind === 'road') paved.set(y * SIZE + x, 1); }
     const fine = this.step / FINE > 2.2;
     const plot = (u, v, cx, cy) => {
@@ -260,9 +266,17 @@ export class Picture {
       p.restore(); this.pen = pen; [this.ox, this.oy] = was;
     };
     // What the window shows comes first. The strips around it follow piece by piece, when there is time or when they come into view.
-    this.lay([edge, edge, canvas.width, canvas.height]);
-    this.rest = [];
+    if (!slides) { this.lay([edge, edge, canvas.width, canvas.height]); this.rest = []; }
     const cut = (a, b, w, h) => { for (let y = 0; y < h; y += PIECE) for (let x = 0; x < w; x += PIECE) this.rest.push([a + x, b + y, Math.min(PIECE, w - x), Math.min(PIECE, h - y)]); };
+    if (slides) {
+      p.drawImage(this.floor, dx, dy);
+      const kept = this.rest.map(([a, b, w, h]) => { const x = Math.max(0, a + dx), y = Math.max(0, b + dy); return [x, y, Math.min(width, a + dx + w) - x, Math.min(height, b + dy + h) - y]; }).filter(([, , w, h]) => w > 0 && h > 0);
+      this.rest = [];
+      if (dx) cut(dx > 0 ? 0 : width + dx, 0, Math.abs(dx), height);
+      if (dy) cut(0, dy > 0 ? 0 : height + dy, width, Math.abs(dy));
+      this.rest.push(...kept); this.uncover();
+      return;
+    }
     cut(0, 0, width, edge); cut(0, height - edge, width, edge); cut(0, edge, edge, canvas.height); cut(width - edge, edge, edge, canvas.height);
   }
   /** Draws the pieces of the land that have come into the window. */
@@ -270,7 +284,7 @@ export class Picture {
     const { canvas } = this, x = this.edge - Math.round(this.ox - this.from[0]), y = this.edge - Math.round(this.oy - this.from[1]);
     this.rest = this.rest.filter((r) => { const seen = r[0] < x + canvas.width && r[0] + r[2] > x && r[1] < y + canvas.height && r[1] + r[3] > y; if (seen) this.lay(r); return !seen; });
   }
-  /** Draws everything. `look` is { time in seconds, night, motion, ghost: the kind to be built, effects, calls, water }. `mark` is the square that is chosen: { x, y, w, good }. `walkers` are people on the roads. */
+  /** Draws everything. `look` is { time in seconds, night, motion, ghost: the kind to be built, effects, calls, water, me }, where `me` is the player's own figure, { x, y, way, look }, or nothing. `mark` is the square that is chosen: { x, y, w, good }. `walkers` are people on the roads. */
   draw(city, mark, walkers = [], look = {}) {
     this.light = daylight(city.minutes, look.night);
     this.stage = city.best; this.unfinished = false; this.until = performance.now() + BUDGET;
@@ -304,14 +318,26 @@ export class Picture {
       small(`${kind} ${season}`, () => (places === BOULDERS ? S.boulder(Number(kind.slice(-1))) : kind === 'bush' ? S.bush(season) : S.wood(kind, season)), x + 0.3 + luck(x, y, 5) * 0.4, y + 0.3 + luck(x, y, 6) * 0.4, z, size);
     }
     for (const a of walkers) {
-      const [u, v] = this.spin(a.x, a.y), [u2, v2] = this.spin(a.x + a.way[0], a.y + a.way[1]), turn = Math.abs(u2 - u) > Math.abs(v2 - v) ? (u2 > u ? 0 : 2) : v2 > v ? 1 : 3;
       const hop = look.motion ? Math.abs(Math.sin(time * 9 + a.x * 3)) * this.cube * 0.8 : 0;
-      small(`walker ${a.cart ? 'cart' : a.coat + a.n % 16} ${a.load || ''}`, () => walker(a), a.x, a.y, this.level(Math.floor(a.x), Math.floor(a.y)) * this.lift + (a.cart ? 0 : hop), a.cart ? 7 : 3, a.cart ? 21 : 3, turn);
+      small(`walker ${a.cart ? 'cart' : a.coat + a.n % 16} ${a.load || ''}`, () => walker(a), a.x, a.y, this.level(Math.floor(a.x), Math.floor(a.y)) * this.lift + (a.cart ? 0 : hop), a.cart ? 7 : 3, a.cart ? 21 : 3, this.side(a.x, a.y, a.way));
+    }
+    const { me } = look;
+    if (me) {
+      const z = this.level(Math.floor(me.x), Math.floor(me.y)) * this.lift, hop = me.walks ? Math.abs(Math.sin((me.x + me.y) * 5)) * this.cube : 0;
+      small(`mayor ${Object.values(me.look)}`, () => mayor(me.look), me.x, me.y, z + hop, 7, 6, this.side(me.x, me.y, me.way));
+      const [x, y] = this.at(...this.spin(me.x, me.y), z + 2); // a ring on the ground
+      p.beginPath(); p.ellipse(x, y, this.step * 0.55, this.step * 0.55 * this.q, 0, 0, 7); p.fillStyle = '#FFD25C'; p.globalAlpha = 0.45; p.fill(); p.globalAlpha = 1; p.lineWidth = 2 * this.dpr; p.strokeStyle = '#24130A'; p.stroke();
     }
     if (mark) { const [u, v] = this.corner(mark.x, mark.y, mark.w), z = this.level(mark.x, mark.y) * this.lift + 2; p.globalAlpha = 0.4; this.flat(u, v, mark.w, z, mark.good === false ? '#FF7A6B' : mark.good ? '#79E8BE' : '#FFFFFF'); p.globalAlpha = 1; add(u, v, mark.w, () => { this.flat(u, v, mark.w, z, null, '#24130A', 5); if (look.ghost && look.ghost !== 'road' && mark.good) { p.globalAlpha = 0.72; this.item(city, { kind: look.ghost, x: mark.x, y: mark.y, left: 0 }, u, v, z, true); p.globalAlpha = 1; } }); }
     this.ship(look, add);
     this.inOrder(things);
     this.air(city, look);
+    if (me) { // the figure shines through a house that stands before it, and an arrow above shows where it is
+      const [u, v] = this.spin(me.x, me.y), side = this.side(me.x, me.y, me.way), [a, b] = side % 2 ? [7, 6] : [6, 7];
+      p.globalAlpha = 0.45; this.put(`mayor ${Object.values(me.look)}`, () => mayor(me.look), u - a / 18, v - b / 18, this.level(Math.floor(me.x), Math.floor(me.y)) * this.lift, { turn: side }); p.globalAlpha = 1;
+      const [x, y] = this.at(...this.spin(me.x, me.y), this.level(Math.floor(me.x), Math.floor(me.y)) * this.lift + this.cube * 25), r = Math.max(6 * this.dpr, 5 * this.s);
+      p.lineJoin = 'round'; this.poly([[x - r, y - r * 1.3], [x + r, y - r * 1.3], [x, y]], '#FFD25C', '#24130A', 2);
+    }
     if (mark) {
       const [u, v] = this.corner(mark.x, mark.y, mark.w), z = this.level(mark.x, mark.y) * this.lift + 2;
       this.flat(u, v, mark.w, z, null, mark.good === false ? '#FF9C9C' : '#FFFFFF', 2.5);
@@ -325,7 +351,7 @@ export class Picture {
       if (!say) continue;
       const w = wide(i.kind), [u, v] = this.corner(i.x, i.y, w), z = this.level(i.x, i.y) * this.lift + this.cube * 30;
       this.sign(u + w / 2, v + w / 2, z, say[0], say[1], '#FFFFFF');
-      if (!say[0]) { const [x, y] = this.at(u + w / 2, v + w / 2, z), r = Math.max(5 * this.dpr, 5.6 * this.s); p.beginPath(); p.arc(x, y - r * 0.25, r, 0, Math.PI); p.closePath(); p.fillStyle = '#FFFFFF'; p.fill(); } // an empty bowl
+      if (!say[0]) { const [x, y] = this.at(u + w / 2, v + w / 2, z), r = Math.min(8 * this.dpr, Math.max(5 * this.dpr, 5.6 * this.s)); p.beginPath(); p.arc(x, y - r * 0.25, r, 0, Math.PI); p.closePath(); p.fillStyle = '#FFFFFF'; p.fill(); } // an empty bowl
     }
     for (const i of look.calls || []) { const w = wide(i.kind), [u, v] = this.corner(i.x, i.y, w); this.bubble(u + w / 2, v + w / 2, this.level(i.x, i.y) * this.lift + this.cube * 44); }
     for (const a of look.asks || []) { // where a family wants to live
@@ -375,7 +401,7 @@ export class Picture {
     add(u - a / 2, v - b / 2, a, () => this.put('ship', S.ship, u - a / 2, v - b / 2, sea, { turn }), b);
   }
   /** Smoke, shadows of clouds, gulls, and the night with its lights. */
-  air(city, { time = 0, motion }) {
+  air(city, { time = 0, motion, me }) {
     const p = this.pen, w = this.canvas.width, h = this.canvas.height, { dark, warmth, west, hour } = this.light, lit = [];
     for (const i of city.items) {
       if (i.left || i.kind === 'road' || i.rest || i.hurt || KINDS[i.kind]?.line) continue;
@@ -384,6 +410,7 @@ export class Picture {
       if (motion && (cooks || forge || i.kind === 'brewery')) for (let k = 0; k < 3; k++) { const f = (time * 0.22 + k / 3 + luck(i.x, i.y)) % 1, [x, y] = this.at(cx, cy, z + this.cube * (26 + f * 26)); p.globalAlpha = (1 - f) * (forge ? 0.5 : 0.3); this.blob(x + f * 9 * this.s, y, (3 + f * 6) * this.s, (3 + f * 5) * this.s, forge ? '#5A5360' : '#F1ECE6'); }
       if (dark && ((i.kind === 'home' && i.people && ((hour < 23 && hour > 16) || luck(i.x, i.y, 8) < 0.48)) || ['market', 'tower', 'temple', 'shrine', 'bloomery', 'moot', 'masks'].includes(i.kind))) lit.push([cx, cy + size * 0.2, z + 5 * this.cube, Math.min(6, size)]);
     }
+    if (dark && me) { const [u, v] = this.spin(me.x, me.y), [u2, v2] = this.spin(me.x + me.way[0] * 0.35, me.y + me.way[1] * 0.35); lit.push([(u + u2) / 2, (v + v2) / 2, this.level(Math.floor(me.x), Math.floor(me.y)) * this.lift + 6 * this.cube, 7]); } // the lantern
     p.globalAlpha = 1;
     if (motion) {
       p.fillStyle = '#1B2A50';
@@ -441,7 +468,7 @@ export class Picture {
     shape.draw(this.pen, this.ox, this.oy, step / FINE, q, this.cube, this.light.season.name === 'Winter');
   }
   /** The mini map: north is always up. */
-  map(canvas, city) {
+  map(canvas, city, me) {
     const p = canvas.getContext('2d'), n = canvas.width, k = n / (SIZE * Math.SQRT2);
     p.reset();
     p.translate(n / 2, 0); p.rotate(Math.PI / 4); p.scale(k, k);
@@ -456,12 +483,19 @@ export class Picture {
     p.beginPath(); p.rect(0, 0, SIZE, SIZE); p.clip();
     p.beginPath(); corners.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y))); p.closePath();
     p.lineWidth = 5; p.strokeStyle = '#24130A'; p.stroke(); p.lineWidth = 2.4; p.strokeStyle = '#FFFFFF'; p.stroke();
+    if (me) { p.beginPath(); p.arc(me.x, me.y, 3.4, 0, 7); p.fillStyle = '#FFD25C'; p.fill(); p.lineWidth = 1.6; p.strokeStyle = '#24130A'; p.stroke(); }
   }
   /** The place on the land under a point of the mini map. */
   spot(canvas, px, py) { const n = canvas.width, k = n / (SIZE * Math.SQRT2), a = (px - n / 2) / k, b = py / k; return [(a + b) / Math.SQRT2, (b - a) / Math.SQRT2]; }
 }
 
-/** The face of a citizen: `[hair, clothes, skin, what the hair is like]`. */
+/** One model of cubes alone on a small canvas, seen from one of its sides. */
+export function figure(canvas, shape, turn = 1) {
+  const p = canvas.getContext('2d'), m = shape.turned(turn), q = 0.5, tall = Math.max(...m.tops()), size = m.wide + m.deep, f = Math.min(canvas.width * 0.92 / (size / 2), canvas.height * 0.92 / (size * q / 2 + tall * 0.44)), up = f * 0.44;
+  p.clearRect(0, 0, canvas.width, canvas.height);
+  m.draw(p, (canvas.width - size * f / 2) / 2 + m.deep * f / 2, (canvas.height + tall * up - size * f * q / 2) / 2, f, q, up);
+}
+/** The face of a citizen, or of the player: `[hair, clothes, skin, what the hair and the hat are like]`. */
 export function person(canvas, [hair, coat, skin, how]) {
   const p = canvas.getContext('2d'), k = canvas.width / 48, has = (word) => how.includes(word);
   p.reset(); p.scale(k, k); p.lineWidth = 1.8; p.strokeStyle = '#24130A'; p.lineJoin = p.lineCap = 'round';
@@ -474,10 +508,23 @@ export function person(canvas, [hair, coat, skin, how]) {
   p.fillStyle = skin; p.fillRect(20, 31, 8, 7);
   round(skin, 24, 22, 10.5, 12);
   if (has('beard')) { p.beginPath(); p.moveTo(13.6, 22); p.quadraticCurveTo(14, 38, 24, 38.5); p.quadraticCurveTo(34, 38, 34.4, 22); p.quadraticCurveTo(31, 28, 24, 26.5); p.quadraticCurveTo(17, 28, 13.6, 22); p.closePath(); p.fillStyle = hair; p.fill(); p.stroke(); }
-  p.beginPath(); p.moveTo(13, 21); p.quadraticCurveTo(12, 8, 24, 8); p.quadraticCurveTo(36, 8, 35, 21); p.quadraticCurveTo(32, 14.5, 24, 15); p.quadraticCurveTo(16, 14.5, 13, 21); p.closePath(); p.fillStyle = hair; p.fill(); p.stroke();
+  if (!has('bald')) { p.beginPath(); p.moveTo(13, 21); p.quadraticCurveTo(12, 8, 24, 8); p.quadraticCurveTo(36, 8, 35, 21); p.quadraticCurveTo(32, 14.5, 24, 15); p.quadraticCurveTo(16, 14.5, 13, 21); p.closePath(); p.fillStyle = hair; p.fill(); p.stroke(); }
   if (has('curls')) for (const [x, y] of [[13, 17], [16, 11], [24, 8.5], [32, 11], [35, 17]]) round(hair, x, y, 4);
   for (const x of [20, 28]) round('#24130A', x, 21.5, 1.4, 1.8, false);
   p.beginPath(); p.moveTo(24, 22); p.lineTo(23, 25.5); p.lineTo(25, 25.5); p.moveTo(20.5, 29.5); p.quadraticCurveTo(24, 32, 27.5, 29.5); p.stroke();
+  const shape = (c, draw) => { p.beginPath(); draw(); p.closePath(); p.fillStyle = c; p.fill(); p.stroke(); };
+  if (has('hat')) {
+    shape('#FFFFFF', () => { p.moveTo(33, 10); p.quadraticCurveTo(35, 1, 41, 1); p.quadraticCurveTo(41, 7, 35, 11); });
+    shape('#2F2A28', () => { p.moveTo(15, 12); p.quadraticCurveTo(15, 3, 24, 3); p.quadraticCurveTo(33, 3, 33, 12); });
+    shape('#C8352F', () => p.rect(15, 9, 18, 3.4)); round('#2F2A28', 24, 13.4, 15, 2.6);
+  }
+  if (has('wreath')) for (const [k, [x, y]] of [[12.6, 16], [15.5, 11.5], [19.6, 9], [24, 8], [28.4, 9], [32.5, 11.5], [35.4, 16]].entries()) { round(['#C8352F', '#FFFFFF', '#FFC857', '#7FA6DE'][k % 4], x, y, 3); round('#FFE9A8', x, y, 0.9, 0.9, false); }
+  if (has('scarf')) {
+    shape('#C8352F', () => { p.moveTo(11, 27); p.quadraticCurveTo(9, 5, 24, 5); p.quadraticCurveTo(39, 5, 37, 27); p.quadraticCurveTo(35, 34, 29, 36.5); p.quadraticCurveTo(35, 28, 34, 20); p.quadraticCurveTo(31, 12.5, 24, 12.5); p.quadraticCurveTo(17, 12.5, 14, 20); p.quadraticCurveTo(13, 28, 19, 36.5); p.quadraticCurveTo(13, 34, 11, 27); });
+    for (const [x, y] of [[14, 13], [19, 8.8], [24, 8], [29, 8.8], [34, 13]]) round('#FFC857', x, y, 1.1, 1.1, false);
+    round('#C8352F', 24, 37, 3, 2.2);
+  }
+  if (has('fur')) { shape(coat, () => { p.moveTo(14, 11); p.quadraticCurveTo(15, 2, 24, 2); p.quadraticCurveTo(33, 2, 34, 11); }); shape('#7A5B3A', () => p.roundRect(11, 9, 26, 6.6, 3.3)); }
 }
 
 /** A good as a small picture. */
