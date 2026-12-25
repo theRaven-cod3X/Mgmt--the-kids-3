@@ -40,7 +40,7 @@ export function play(land, days, law = 'mixed', test = null) {
     if (city.larder(c) <= 0) hungry++;
     for (const g of city.GOODS) if (c.goods[g] >= city.room(c) * 0.98) full[g] = (full[g] || 0) + 1;
     note('village', c.best >= 1); note('town', c.best >= 2); note('stronghold', c.best >= 3); note('temple', city.stands(c, 'temple'));
-    test?.(c, hour);
+    if (test) test(c, hour);
   }
   return { first, hungry, people: city.people(c), crafts: c.known?.length || 0, wishes: council.councilOf(c)?.won.length || 0, full: Object.fromEntries(Object.entries(full).map(([g, n]) => [g, Math.round(n / days / 24 * 100)]).filter(([, n]) => n)) };
 }
