@@ -3,7 +3,7 @@
 // nothing happens to a city while its player is away. Nothing here is on the chain, and all numbers are first proposals.
 import { fair, play } from './mischief.js';
 import { fits, hear } from './roles.js';
-import { GOODS, KINDS, SIZE, STAGES, build, doing, ground, hinder, network, people, room, stands, supply, tide, what, wide } from './city-rules.js';
+import { GOODS, KINDS, SIZE, STAGES, build, doing, fed, ground, hinder, network, people, room, stands, supply, tide, what, wide } from './city-rules.js';
 
 const DAY = 1440, DAWN = 360; // minutes
 export const today = (city) => Math.floor(city.minutes / DAY) + 1;
@@ -152,12 +152,12 @@ export const TROUBLES = {
     } },
   wolves: {
     name: 'Wolves', tell: 'Wolves come down from the mountains. They will be here tomorrow at dawn.',
-    keep: 'Spikes or walls all around the homes keep them out.', let: 'Leave them meat at the forest', does: 'It takes 20 fish, or 20 grain. The wolves eat and go.',
+    keep: 'Spikes or walls all around the homes keep them out.', let: 'Leave them meat at the forest', does: 'It takes 20 meat, fish or grain. The wolves eat and go.',
     stoic: 'The wolf is not your enemy. Fear is. Still, a sensible person closes the fence.', cynic: 'The wolf owns nothing and sleeps well. Give him supper.',
     come(city, yields) {
       const seen = open(city, true), homes = homesOf(city).filter((h) => reached(seen, h));
       if (!homes.length) return 'The wolves walked around the fence all night and went away.';
-      if (yields) { const g = city.goods.fish >= 20 ? 'fish' : 'grain'; city.goods[g] = Math.max(0, city.goods[g] - 20); return 'The wolves ate at the edge of the forest. In the morning they were gone.'; }
+      if (yields) { const g = ['meat', 'fish'].find((f) => city.goods[f] >= 20) || 'grain'; city.goods[g] = Math.max(0, city.goods[g] - 20); return 'The wolves ate at the edge of the forest. In the morning they were gone.'; }
       grieve(city, homes, 14, 'wolves at the door');
       return `Wolves howled between ${plural(homes.length, 'home')} all night. Nobody was hurt, and nobody slept.`;
     } },
@@ -283,7 +283,7 @@ export const listened = (city, moment) => { const { heard } = polisOf(city); if 
 /** What the people can say about their mayor: praise, or what they miss. */
 export const VOICES = {
   glad: 'We like to live here.', bread: 'Nobody goes to bed hungry.', open: 'Travellers find our door open.', dry: 'Our feet are dry.', word: 'You keep your word.',
-  sad: 'Too many of us are unhappy.', hunger: 'The grain is gone.', shut: 'The gate is closed too long.',
+  sad: 'Too many of us are unhappy.', hunger: 'There is nothing to eat.', shut: 'The gate is closed too long.',
 };
 /** Once when the city reaches a new size, its people say what they think of their mayor. It changes nothing but the story. */
 export function judge(city) {
@@ -291,7 +291,7 @@ export function judge(city) {
   if (!stage || p.judged.includes(stage)) return null;
   const homes = homesOf(city), mood = homes.reduce((n, h) => n + h.mood * h.people, 0) / (people(city) || 1), good = [], bad = [];
   if (mood >= 60) good.push('glad'); else if (mood < 45) bad.push('sad');
-  if (city.goods.grain > 0) good.push('bread'); else bad.push('hunger');
+  if (fed(city)) good.push('bread'); else bad.push('hunger');
   if (p.shut >= 3) bad.push('shut'); else if (borders(city).way) good.push('open');
   if (p.dry) good.push('dry');
   if ((city.folk?.all || []).some((c) => c.kept)) good.push('word');

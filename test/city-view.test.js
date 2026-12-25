@@ -71,7 +71,7 @@ test('the still picture ignores elapsed time in full daylight, and notices chang
   c.minutes = 0;
   assert.notEqual(stillFrame(c, true), start);
   assert.equal(stillFrame(c, false), start);
-  for (const change of [() => c.party++, () => c.items[1].mood = 8, () => c.goods.grain = 0, () => c.items[1].beast = true, () => c.items[5].shut = true]) {
+  for (const change of [() => c.party++, () => c.items[1].mood = 8, () => c.goods.grain = c.goods.bread = 0, () => c.items[1].beast = true, () => c.items[5].shut = true]) {
     const before = stillFrame(c, false);
     change();
     assert.notEqual(stillFrame(c, false), before);

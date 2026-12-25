@@ -1,7 +1,8 @@
 // The rules of a city, without any picture: what may stand where, what it costs, and what happens as time goes by.
 // The Game of Life runs through the streets: a home with two or three homes around it thrives, alone it stays small, and
 // crowded it grumbles. Homes take what they need from the store, by road. Borders, law, weekly troubles and what the
-// people ask for are in polis.js. This is for trying out. Nothing here is on the chain, and all numbers are first proposals.
+// people ask for are in polis.js, goods made in steps and the academy in craft.js. This is for trying out. Nothing here is on the chain, and all numbers are first proposals.
+import { TOOLED, closed, heardOf, open, recipe, schooled, serve, spare, uses } from './craft.js';
 import { carts, prank } from './mischief.js';
 import { hour, lawOf, sound, today } from './polis.js';
 
@@ -11,25 +12,34 @@ export const FINE = 9; // fine squares along a plot
 export const SIZE = 96; // plots each way
 const STEP = 5; // minutes that are worked out at once
 
-export const GOODS = ['grain', 'timber', 'stone', 'fish', 'flax', 'beer', 'iron', 'amber'];
+export const GOODS = ['grain', 'timber', 'stone', 'fish', 'flax', 'beer', 'iron', 'amber', 'meat', 'fruit', 'flour', 'bread', 'cakes', 'smoked food', 'boards', 'tools'];
+const FIRST = 8; // so many of them were there from the beginning, and every saved city names them
 export const STAGES = [{ name: 'Camp', from: 0, builders: 2 }, { name: 'Village', from: 30, builders: 3 }, { name: 'Town', from: 90, builders: 4 }, { name: 'Stronghold', from: 180, builders: 5 }];
 
 /** What can be built. `on` names the grounds, `time` is in minutes, `stage` is when it opens, `hands` are the people it
- * needs, `gives` is what it wins in an hour with all of them, `beast` is the animal that may come to help, and `line` says
- * that it is drawn plot by plot, like a road. */
+ * needs, `gives` is what it wins in an hour with all of them, `beast` is the animal that may come to help, `step` is what the
+ * academy has to learn first, `uses` is what it needs in a day, and `line` says that it is drawn plot by plot, like a road. */
 export const KINDS = {
   home: { name: 'Home', wide: 3, about: 'It changes with its neighbours. Two or three homes that touch it make it a painted house. It wants a road at most three plots away.', cost: { timber: 15, stone: 8 }, time: 45 },
   road: { name: 'Road', wide: 1, line: true, about: 'Joins homes and works to the market square. An ox cart on a road carries twice as much and goes three times as fast as a worker across the grass.', cost: { stone: 0.25 }, time: 5 },
   well: { name: 'Well', wide: 2, about: 'Water for homes and fields up to twelve plots away. A lonely home that touches it counts one neighbour more.', cost: { stone: 10 }, time: 30 },
-  orchard: { name: 'Orchard', wide: 2, about: 'Plums, apples and bees. Two more people like to live in a thriving home that touches it.', cost: { timber: 5 }, time: 20 },
+  orchard: { name: 'Orchard', wide: 2, about: 'Plums, apples and bees. Two more people like to live in a thriving home that touches it. After “Grafting” it gives fruit for cakes.', cost: { timber: 5 }, time: 20, hands: 1, gives: { fruit: 0.8 } },
   farm: { name: 'Field', wide: 5, about: 'Millet and barley. Dark, fertile soil gives twice as much as grass.', cost: { timber: 15 }, time: 45, on: ['soil', 'grass'], hands: 7, gives: { grain: 6 }, beast: 'ox' },
   flax: { name: 'Flax field', wide: 5, about: 'Blue flax, for linen and lamp oil. Homes like both.', cost: { timber: 20 }, time: 60, on: ['soil', 'grass', 'slope'], hands: 6, gives: { flax: 2 }, beast: 'hare' },
   camp: { name: 'Timber yard', wide: 4, about: 'Timber. It has to stand beside a forest.', cost: { timber: 10 }, time: 45, hands: 6, gives: { timber: 4 }, beast: 'horse' },
   quarry: { name: 'Quarry', wide: 4, about: 'Stone, from bare rock in the hills.', cost: { timber: 20 }, time: 60, on: ['rock', 'iron'], hands: 8, gives: { stone: 2.5 }, beast: 'goat' },
   fishery: { name: 'Fishing house', wide: 4, about: 'Fish from the bay. It stands on the beach.', cost: { timber: 20 }, time: 60, on: ['beach'], hands: 6, gives: { fish: 3 }, beast: 'otter' },
   brewery: { name: 'Brewhouse', wide: 4, about: 'Three grain and some hops make two beer. Homes and feasts want it.', cost: { timber: 30, stone: 15 }, time: 120, hands: 5, takes: { grain: 3 }, gives: { beer: 2 }, stage: 1, beast: 'goat' },
-  bloomery: { name: 'Iron works', wide: 4, about: 'Iron from the dark rock at the foot of the mountain. While there is iron in store, all work goes a quarter faster and wears some of it away.', cost: { timber: 60, stone: 30 }, time: 300, on: ['iron'], hands: 10, gives: { iron: 0.8 }, stage: 1, beast: 'horse' },
+  bloomery: { name: 'Iron works', wide: 4, about: 'Iron from the dark rock at the foot of the mountain. A smithy makes tools from it, and the great temple needs it too.', cost: { timber: 60, stone: 30 }, time: 300, on: ['iron'], hands: 10, gives: { iron: 0.8 }, stage: 1, beast: 'horse' },
   amber: { name: 'Amber beach', wide: 4, about: 'Amber, the gold of the sea. It is slow to find. After high water the beach is full of it.', cost: { timber: 30, stone: 10 }, time: 240, on: ['beach'], hands: 8, gives: { amber: 0.3 }, stage: 1, beast: 'raven' },
+  lodge: { name: 'Hunting lodge', wide: 4, about: 'Meat from wild game, never from a friend of the city. It has to stand beside a forest.', cost: { timber: 25 }, time: 90, hands: 5, gives: { meat: 2 }, stage: 1, beast: 'raven' },
+  mill: { name: 'Mill', wide: 4, about: 'Four grain make three flour. It leaves the last 30 grain to the homes.', cost: { timber: 30, stone: 25 }, time: 150, hands: 3, takes: { grain: 4 }, gives: { flour: 3 }, stage: 1, step: 'wheel', beast: 'owl' },
+  bakehouse: { name: 'Bakehouse', wide: 4, about: 'Three flour and a little timber make four bread. One bread feeds as much as one and a half grain. After “Grafting” it can bake cakes from flour and fruit instead.', cost: { timber: 25, stone: 25 }, time: 150, hands: 4, takes: { flour: 3, timber: 0.5 }, gives: { bread: 4 }, stage: 1, step: 'oven', beast: 'hare' },
+  smokehouse: { name: 'Smokehouse', wide: 4, about: 'Meat or fish and a little timber make smoked food, for the sports hall and for great feasts.', cost: { timber: 25, stone: 10 }, time: 120, hands: 3, takes: { meat: 2, timber: 0.5 }, gives: { 'smoked food': 2 }, stage: 1, beast: 'otter' },
+  sawmill: { name: 'Sawmill', wide: 4, about: 'Three timber make four boards. It leaves the last 100 timber to the builders.', cost: { timber: 30, stone: 10 }, time: 150, hands: 4, takes: { timber: 3 }, gives: { boards: 4 }, stage: 1, step: 'saw', beast: 'horse' },
+  smithy: { name: 'Smithy', wide: 4, about: 'Axes, picks and sickles from iron and boards. While there are tools in store, timber yards, quarries, iron works and fields go a quarter faster and wear them.', cost: { timber: 30, stone: 30, boards: 10 }, time: 240, hands: 4, takes: { iron: 0.5, boards: 1 }, gives: { tools: 0.5 }, stage: 1, step: 'smith', beast: 'goat' },
+  academy: { name: 'Academy', wide: 6, about: 'Here the city learns something new, one step at a time. While they learn, they eat 10 bread a day, or 15 grain if there is no bread. It needs a road to the market square.', cost: { timber: 40, stone: 30 }, time: 300, hands: 3, uses: { bread: 10 }, stage: 1 },
+  sports: { name: 'Sports hall', wide: 7, about: 'Wrestling and races to watch. With 12 bread and 6 smoked food a day, homes up to 18 plots away are more content, and builders work a tenth faster. It needs a road to the market square.', cost: { timber: 80, boards: 40, stone: 40 }, time: 600, hands: 4, uses: { bread: 12, 'smoked food': 6 }, stage: 1, step: 'games' },
   granary: { name: 'Granary', wide: 4, about: 'Room for 300 more of every good. Workers bring their goods here if it is closer than the market square.', cost: { timber: 40, stone: 20 }, time: 120, beast: 'owl' },
   shrine: { name: 'Shrine', wide: 4, about: 'A carved post under old trees. Homes up to nine plots away are more content.', cost: { timber: 20, stone: 30 }, time: 180 },
   quay: { name: 'Landing place', wide: 4, about: 'Travellers land here and swap goods for goods, three times a day at most. It stands on the beach and needs a road to the market square.', cost: { timber: 60, stone: 40 }, time: 240, on: ['beach'], hands: 4, stage: 1 },
@@ -48,13 +58,15 @@ const UNDER = ['road', 'wall', 'spikes', 'dike']; // a gate can be set into thes
 export const HOMES = { lone: { name: 'Hut under turf', people: 3, mood: 40 }, thrives: { name: 'Painted house', people: 8, mood: 62 }, crowded: { name: 'Crowded house', people: 5, mood: 34 } };
 /** What a person uses in an hour. Without grain people go. The others make them content. */
 const EATS = { grain: 0.07, fish: 0.022, beer: 0.018, flax: 0.012 };
+const LOAF = 1.5; // so much grain one bread stands for
+const CRUST = 30; // homes leave so much bread to the academy and the sports hall, as long as there is grain
 const PACE = 10; // minutes for three plots
 export const CART = 12, SACK = 6; // what a cart and a worker on foot can carry
-const WEAR = 0.02; // iron that a work uses up in an hour
+const WEAR = 0.05; // tools that a work uses up in an hour
 const ANGRY = 20; // below this the people of a home stop working
 const HELPS = 3 * 1440; // minutes of work until an animal comes to help
 const MARKET = { x: 44, y: 44, wide: 6 };
-const NEAR = { well: 12, shrine: 9, masks: 18, road: 3, foot: 12 }; // plots between, at most
+const NEAR = { well: 12, shrine: 9, masks: 18, sports: 18, road: 3, foot: 12 }; // plots between, at most
 export const GROUNDS = { sea: 'Sea', beach: 'Beach', grass: 'Grass', soil: 'Fertile soil', slope: 'Sunny slope', forest: 'Forest', rock: 'Bare rock', iron: 'Dark rock with iron' };
 
 const wave = (n, k) => Math.sin(n * 1.7 + k) * 0.6 + Math.sin(n * 0.6 + k * 2) * 0.7;
@@ -143,7 +155,7 @@ export function doing(city, home) {
 export const holds = (city, home) => { const { word } = doing(city, home); return HOMES[word].people + (word === 'thrives' && about(city, home, 'orchard') ? 2 : 0); };
 export const people = (city) => city.items.reduce((n, i) => n + (i.people || 0), 0);
 const hands = (city) => city.items.reduce((n, i) => n + (i.people && i.mood >= ANGRY ? i.people : 0), 0);
-export const needed = (city) => city.items.reduce((n, i) => n + (i.left || i.rest ? 0 : KINDS[i.kind]?.hands || 0), 0);
+export const needed = (city) => city.items.reduce((n, i) => n + (i.left || i.rest || (i.kind === 'orchard' && !recipe(city, i)) ? 0 : KINDS[i.kind]?.hands || 0), 0);
 export const room = (city) => Math.round((300 + 300 * city.items.filter((i) => i.kind === 'granary' && !i.left).length) * lawOf(city).room);
 export const angry = (home) => !home.left && home.people > 0 && home.mood < ANGRY;
 export const stands = (city, kind) => city.items.some((i) => i.kind === kind && !i.left);
@@ -173,13 +185,19 @@ export function supply(city, home) {
   for (let v = -far - 1; v < 4 + far; v++) for (let u = -far - 1; u < 4 + far; u++) if (inside(home.x + u, home.y + v) && roads[(home.y + v) * SIZE + home.x + u]) return 'road';
   return city.items.some((i) => (i.kind === 'market' || i.kind === 'granary') && !i.left && close(i, home, NEAR.foot)) ? 'foot' : null;
 }
+/** If there is anything to eat in the store. */
+export const fed = (city) => city.goods.grain > 0 || city.goods.bread > 0;
+/** If the homes eat bread now, and not grain. */
+const loaves = (city) => city.goods.bread > (city.goods.grain > 0 ? CRUST : 0);
 /** Everything that counts for the people of a home: `[what, how much]`. The mood goes to the sum, step by step. */
 export function feels(city, home) {
   const by = supply(city, home), word = city.party ? 'thrives' : doing(city, home).word, out = [[{ lone: 'few neighbours', thrives: 'good neighbours', crowded: 'too many neighbours' }[word], HOMES[word].mood]];
-  if (!by) out.push(['no way to the store', -45]); else if (city.goods.grain <= 0) out.push(['no grain', -45]);
+  if (!by) out.push(['no way to the store', -45]); else if (!fed(city)) out.push(['nothing to eat', -45]);
+  if (by === 'road' && loaves(city)) out.push(['fresh bread', 5]);
   for (const [g, much] of [['fish', 6], ['beer', 8], ['flax', 6]]) if (by === 'road' && city.goods[g] > 0) out.push([{ fish: 'fish', beer: 'beer', flax: 'linen' }[g], much]);
   for (const [kind, far, much] of [['well', NEAR.well, 6], ['shrine', NEAR.shrine, 6], ['masks', NEAR.masks, 6]]) if (city.items.some((i) => i.kind === kind && !i.left && close(i, home, far))) out.push([KINDS[kind].name.toLowerCase(), much]);
   if (stands(city, 'moot')) out.push(['the moot', 4]);
+  if (city.items.some((i) => i.kind === 'sports' && i.open && close(i, home, NEAR.sports))) out.push(['the sports hall', 8]);
   if (prank(city)?.on) out.push(prank(city).on);
   if (home.sad) out.push([home.why || 'a bad day', -home.sad]);
   return out;
@@ -188,28 +206,29 @@ export const aim = (city, home) => Math.max(0, Math.min(100, feels(city, home).r
 /** What all homes use up in an hour. */
 export function wants(city) {
   const out = Object.fromEntries(GOODS.map((g) => [g, 0])), { eats } = lawOf(city);
-  for (const h of city.items) if (h.kind === 'home' && h.people) { const by = supply(city, h); if (by) for (const [g, n] of Object.entries(EATS)) if (g === 'grain' || by === 'road') out[g] += h.people * n * eats; }
+  for (const h of city.items) if (h.kind === 'home' && h.people) { const by = supply(city, h); if (by) for (const [g, n] of Object.entries(EATS)) if (g === 'grain' && loaves(city)) out.bread += h.people * n * eats / LOAF; else if (g === 'grain' || by === 'road') out[g] += h.people * n * eats; }
   return out;
 }
 /** What a work has ready for a carrier, and what it still has to work with. */
 export const pile = (i) => i.pile || 0;
 export const stock = (i, g) => i.stock?.[g] || 0;
-const making = (city) => { const wanted = needed(city), share = (wanted ? Math.min(1, hands(city) / wanted) : 1) * lawOf(city).works, blessed = stands(city, 'temple'), drag = carts(city); return (i) => (i.left || i.hurt || i.rest ? 0 : share * (blessed && ['farm', 'flax'].includes(i.kind) ? 1.25 : 1) * (i.kind === 'farm' && ground(i.x + 2, i.y + 2).ground !== 'soil' ? 0.5 : 1) * (city.goods.iron > 0 && i.kind !== 'bloomery' ? 1.25 : 1) * (i.beast ? 1.2 : 1) * (i.cart ? drag : 1)); };
+const making = (city) => { const wanted = needed(city), share = (wanted ? Math.min(1, hands(city) / wanted) : 1) * lawOf(city).works, blessed = stands(city, 'temple'), drag = carts(city); return (i) => (i.left || i.hurt || i.rest || !recipe(city, i) ? 0 : share * (blessed && ['farm', 'flax'].includes(i.kind) ? 1.25 : 1) * (i.kind === 'farm' && ground(i.x + 2, i.y + 2).ground !== 'soil' ? 0.5 : 1) * (city.goods.tools > 0 && TOOLED.includes(i.kind) ? 1.25 : 1) * (i.beast ? 1.2 : 1) * (i.cart ? drag : 1)); };
 /** What every work brings to the store in an hour, and takes from it, as things are now. A slow way there makes it less. */
 export function flows(city) {
   const speed = making(city), out = Object.fromEntries(GOODS.map((g) => [g, 0]));
   let works = 0;
   for (const i of city.items) {
-    const k = KINDS[i.kind];
-    if (!k?.gives) continue;
-    let much = speed(i); if (much) works++;
+    for (const [g, n] of Object.entries(uses(city, i) || {})) if (i.open) out[g] -= n / 24;
+    const k = recipe(city, i);
+    if (!k) continue;
+    let much = speed(i); if (much && TOOLED.includes(i.kind)) works++;
     const [, most] = Object.entries(k.gives)[0];
     if (i.leg) much = Math.min(much, (i.cart ? CART : SACK) / Math.max(0.5, i.leg / 30) / most);
-    if (k.takes && Object.keys(k.takes).some((g) => city.goods[g] < 0.5 && stock(i, g) < 0.5)) much = 0;
+    if (k.takes && Object.keys(k.takes).some((g) => spare(city, g, i.kind) < 0.5 && stock(i, g) < 0.5)) much = 0;
     for (const [g, n] of Object.entries(k.takes || {})) out[g] -= n * much;
     for (const [g, n] of Object.entries(k.gives)) out[g] += n * much;
   }
-  if (city.goods.iron > 0) out.iron -= works * WEAR;
+  if (city.goods.tools > 0) out.tools -= works * WEAR;
   return out;
 }
 /** Minutes that a worker on foot needs for a square of the world, which are thirds of a minute for a plot, and for each step
@@ -238,7 +257,7 @@ export function way(city, from) {
 /** Why something can't be built here, as a sentence, or null if it can. `free` leaves out what it costs. */
 export function hinder(city, kind, x, y, free) {
   const k = KINDS[kind], w = k.wide, gate = GATES.includes(kind);
-  if ((k.stage || 0) > city.best) return `${k.name} opens when your camp has grown into a ${STAGES[k.stage].name.toLowerCase()}, with ${STAGES[k.stage].from} people.`;
+  const shut = closed(city, kind); if (shut) return shut.why;
   let right = 0, road = 0;
   for (let v = 0; v < w; v++) for (let u = 0; u < w; u++) {
     const g = ground(x + u, y + v), i = what(city, x + u, y + v);
@@ -251,7 +270,7 @@ export function hinder(city, kind, x, y, free) {
   }
   if (right < w * w / 2) return `${k.name} needs ${k.on.map((o) => GROUNDS[o].toLowerCase()).join(' or ')}.`;
   if (gate && road < 3) return `${k.name} stands across a finished road.`;
-  if (kind === 'camp') { let trees = 0; for (let v = -2; v < w + 2; v++) for (let u = -2; u < w + 2; u++) if (ground(x + u, y + v)?.ground === 'forest') trees++; if (!trees) return 'A timber yard has to stand beside a forest.'; }
+  if (kind === 'camp' || kind === 'lodge') { let trees = 0; for (let v = -2; v < w + 2; v++) for (let u = -2; u < w + 2; u++) if (ground(x + u, y + v)?.ground === 'forest') trees++; if (!trees) return `A ${k.name.toLowerCase()} has to stand beside a forest.`; }
   const short = free ? [] : Object.entries(k.cost).filter(([g, n]) => city.goods[g] < n);
   if (short.length) return `You need ${short.map(([g, n]) => `${Math.ceil(n - city.goods[g])} more ${g}`).join(' and ')}.`;
   return null;
@@ -295,11 +314,14 @@ export function clear(city, item) {
   return null;
 }
 export const FESTIVAL = 40; // beer
-export function feast(city) {
+export const BANQUET = { cakes: 60, beer: 40, 'smoked food': 30 };
+/** Begins a feast for a day, or a great one for three. Returns why not, or null. */
+export function feast(city, great = false) {
   if (city.party) return 'The feast is still going on.';
-  if (city.goods.beer < FESTIVAL) return `A feast needs ${FESTIVAL} beer.`;
-  city.goods.beer -= FESTIVAL;
-  city.party = 1440;
+  const cost = great ? BANQUET : { beer: FESTIVAL };
+  if (Object.entries(cost).some(([g, n]) => city.goods[g] < n)) return `A ${great ? 'great ' : ''}feast needs ${Object.entries(cost).map(([g, n]) => `${n} ${g}`).join(', ')}.`;
+  for (const [g, n] of Object.entries(cost)) city.goods[g] -= n;
+  city.party = great ? 3 * 1440 : 1440;
   return null;
 }
 /** Works make their goods, and their carriers bring them to the store and fetch what is needed. */
@@ -307,15 +329,15 @@ function toil(city, news) {
   const speed = making(city), most = room(city), out = new Set(city.walkers.map((w) => w.from));
   let works = 0, tame = city.items.some((i) => i.beast); // the first animal comes on the first day
   for (const i of city.items) {
-    const k = KINDS[i.kind]; if (!k?.gives || i.left) continue;
+    const { beast, name } = KINDS[i.kind] || {}, k = recipe(city, i); if (!k || i.left) continue;
     const [[good, n]] = Object.entries(k.gives), much = speed(i) * STEP / 60;
     if (much && pile(i) < 2 * CART && Object.entries(k.takes || {}).every(([g, m]) => stock(i, g) >= m * much)) {
       for (const [g, m] of Object.entries(k.takes || {})) i.stock[g] -= m * much;
-      i.pile = pile(i) + n * much; works++;
-      if (!i.beast && k.beast) { i.used = (i.used || 0) + STEP; if (i.used >= (tame ? HELPS : 480)) { tame = true;  i.beast = true; news.push(`${/^[aeiou]/.test(k.beast) ? 'An' : 'A'} ${k.beast} has made friends with the people of the ${k.name.toLowerCase()} and helps them now.`); } }
+      i.pile = pile(i) + n * much; if (TOOLED.includes(i.kind)) works++;
+      if (!i.beast && beast) { i.used = (i.used || 0) + STEP; if (i.used >= (tame ? HELPS : 480)) { tame = true;  i.beast = true; news.push(`${/^[aeiou]/.test(beast) ? 'An' : 'A'} ${beast} has made friends with the people of the ${name.toLowerCase()} and helps them now.`); } }
     }
     if (out.has(i.id) || i.hurt) continue;
-    const fetch = k.takes && !i.rest && Object.keys(k.takes).some((g) => stock(i, g) < 2 && city.goods[g] >= 1);
+    const fetch = k.takes && !i.rest && Object.keys(k.takes).some((g) => stock(i, g) < 2 && spare(city, g, i.kind) >= 1);
     if ((pile(i) < 4 || city.goods[good] >= most) && !fetch) continue;
     const road = way(city, i); if (!road) continue;
     i.leg = road.minutes; i.cart = road.cart;
@@ -323,7 +345,7 @@ function toil(city, news) {
     if (take) { load[good] = take; i.pile -= take; }
     city.walkers.push({ kind: 'carrier', from: i.id, trail: [road.path[0]], ahead: road.path.slice(1), wait: 15, cart: road.cart, load });
   }
-  if (city.goods.iron > 0) city.goods.iron = Math.max(0, city.goods.iron - works * WEAR * STEP / 60);
+  if (city.goods.tools > 0) city.goods.tools = Math.max(0, city.goods.tools - works * WEAR * STEP / 60);
   for (const w of [...city.walkers]) {
     w.wait -= 3 * STEP; // in thirds of a minute
     const home = city.items.find((i) => i.id === w.from);
@@ -338,8 +360,8 @@ function toil(city, news) {
       for (const [g, n] of Object.entries(w.load)) city.goods[g] = Math.max(city.goods[g], Math.min(most, city.goods[g] + n));
       w.load = {}; w.back = true; w.ahead = w.trail.slice(0, -1).reverse(); w.trail = [w.trail.at(-1)]; w.wait = 30;
       let space = w.cart ? CART : SACK;
-      const takes = Object.keys(KINDS[home.kind].takes || {});
-      for (const g of takes) { const n = Math.min(space / takes.length, city.goods[g], Math.max(0, CART - stock(home, g))); if (n > 0) { w.load[g] = n; city.goods[g] -= n; } }
+      const takes = Object.keys(recipe(city, home)?.takes || {});
+      for (const g of takes) { const n = Math.min(space / takes.length, spare(city, g, home.kind), Math.max(0, CART - stock(home, g))); if (n > 0) { w.load[g] = n; city.goods[g] -= n; } }
     } else {
       home.stock ||= {}; for (const [g, n] of Object.entries(w.load)) home.stock[g] = stock(home, g) + n;
       city.walkers = city.walkers.filter((o) => o !== w);
@@ -347,7 +369,7 @@ function toil(city, news) {
   }
 }
 /** What travellers think a good is worth, to swap goods for goods. Never for coins. */
-const WORTH = { grain: 1, timber: 1, stone: 1.2, fish: 1.2, flax: 2, beer: 2.2, iron: 4, amber: 8 };
+const WORTH = { grain: 1, timber: 1, stone: 1.2, fish: 1.2, flax: 2, beer: 2.2, iron: 4, amber: 8, meat: 1.8, fruit: 1.8, flour: 1.5, bread: 1.6, cakes: 3, 'smoked food': 2.2, boards: 1.2, tools: 7 };
 export const SWAPS = 3; // a day
 export const swapped = (city) => (city.swaps.day === today(city) ? city.swaps.gone : []);
 // ---------- several cities ----------
@@ -366,7 +388,7 @@ export function moored(city) {
 export function found(city, land) {
   if (moored(city) || land === landIn(city) || !LANDS[land]) return null;
   for (const [g, n] of Object.entries(SHIP)) city.goods[g] -= n;
-  return fresh(land);
+  return { ...fresh(land), ...(city.known ? { known: [...city.known] } : {}) }; // what one city has learned, its settlers know
 }
 /** Sends a boat with goods from one own city to another. The other one needs no landing place, because friends pull the boat up on the beach. Returns why not, or null. */
 export function send(from, to, good) {
@@ -382,8 +404,9 @@ export function send(from, to, good) {
 /** Six swaps that the travellers of the day like: `n` of `give` for `m` of `get`. A fifth stays with them. */
 export function offers(city) {
   const roll = (k, n) => { let h = Math.imul(today(city) * 31 + k, 0x9E3779B1); h ^= h >>> 15; h = Math.imul(h, 0x85EBCA77); return ((h ^ (h >>> 13)) >>> 0) % n; };
+  const goods = heardOf(city);
   return Array.from({ length: 6 }, (_, k) => {
-    const give = GOODS[roll(k, GOODS.length)], rest = GOODS.filter((g) => g !== give), get = rest[roll(k + 50, rest.length)], n = Math.max(5, Math.round(12 / WORTH[give]) * 5);
+    const give = goods[roll(k, goods.length)], rest = goods.filter((g) => g !== give), get = rest[roll(k + 50, rest.length)], n = Math.max(5, Math.round(12 / WORTH[give]) * 5);
     return { give, n, get, m: Math.max(1, Math.floor(n * WORTH[give] * 0.8 / WORTH[get])) };
   });
 }
@@ -404,15 +427,15 @@ export function pass(city, minutes) {
   const news = [];
   for (let gone = 0; gone < minutes; gone += STEP) {
     city.minutes += STEP;
-    let builders = STAGES[city.best].builders;
+    let builders = STAGES[city.best].builders; const eager = open(city, 'sports') ? 1.1 : 1;
     for (const i of city.items) {
       if (!i.left || builders <= 0) continue;
       const { line, name } = KINDS[i.kind];
       builders -= line ? 0.25 : 1; // four plots of road in the time of one house
-      i.left = Math.max(0, i.left - STEP * lawOf(city).builds);
+      i.left = Math.max(0, i.left - STEP * lawOf(city).builds * eager);
       if (!i.left && !line) news.push(i.kind === 'temple' ? 'The great temple is finished. They will tell of your city for a long time.' : `${name} finished.`);
     }
-    toil(city, news);
+    toil(city, news); serve(city, STEP, news);
     const use = wants(city), { endure } = lawOf(city);
     for (const [g, n] of Object.entries(use)) city.goods[g] = Math.max(0, city.goods[g] - n * STEP / 60);
     for (const i of city.items) {
@@ -422,9 +445,9 @@ export function pass(city, minutes) {
       const to = aim(city, i), up = to > i.mood;
       i.mood = up ? Math.min(to, i.mood + 2) : Math.max(to, i.mood - 1.5 * endure);
       if (city.minutes % 180) continue; // somebody moves in or out every three hours at most
-      const most = holds(city, i), fed = city.goods.grain > 0 && supply(city, i);
-      if (i.people < most && fed && (i.mood >= 45 || !i.people)) i.people++;
-      else if (i.people > most || (i.people && (!fed || i.mood < 15) && city.minutes % 720 === 0)) { i.people--; if (!i.people) news.push('A home stands empty. With grain and a road somebody will come back.'); }
+      const most = holds(city, i), full = fed(city) && supply(city, i);
+      if (i.people < most && full && (i.mood >= 45 || !i.people)) i.people++;
+      else if (i.people > most || (i.people && (!full || i.mood < 15) && city.minutes % 720 === 0)) { i.people--; if (!i.people) news.push('A home stands empty. With grain and a road somebody will come back.'); }
     }
     if (city.party) { city.party = Math.max(0, city.party - STEP); if (!city.party) news.push('The feast is over.'); }
     const now = STAGES.findLastIndex((s) => people(city) >= s.from);
@@ -446,11 +469,15 @@ export const GOALS = [
   { id: 'plum', name: 'Plums at the fence', text: 'Have 6 painted houses that touch an orchard.', need: 6, far: (c) => homes(c, (h) => holds(c, h) > HOMES.thrives.people), gift: { flax: 20 } },
   { id: 'brew', name: 'The first barrel', text: 'Have 30 beer in store.', need: 30, far: (c) => Math.floor(c.goods.beer), gift: { flax: 20 } },
   { id: 'beast', name: 'Four legs in the street', text: 'Have 3 animals that help at work.', need: 3, far: (c) => c.items.filter((i) => i.beast).length, gift: { fish: 30 } },
+  { id: 'learn', name: 'Chalk on the sleeve', text: 'Let your academy learn 2 steps.', need: 2, far: (c) => c.known?.length || 0, gift: { grain: 40 } },
+  { id: 'bread', name: 'The smell of bread', text: 'Have 40 bread in store.', need: 40, far: (c) => Math.floor(c.goods.bread), gift: { fish: 30 } },
   { id: 'law', name: 'A word that counts', text: 'Choose a law.', need: 1, far: (c) => (c.polis?.law ? 1 : 0), gift: { stone: 40 } },
   { id: 'dry', name: 'Dry feet', text: 'Keep high water away from every work and home.', need: 1, far: (c) => c.polis?.dry || 0, gift: { timber: 60 } },
   { id: 'swap', name: 'A fair swap', text: 'Finish a landing place and swap something with travellers.', need: 1, far: (c) => Math.min(1, c.swaps.gone.length), gift: { beer: 20 } },
   { id: 'glad', name: 'Songs in the streets', text: 'Have 10 homes that are 80 content or more.', need: 10, far: (c) => homes(c, (h) => h.mood >= 80), gift: { beer: 40 } },
   { id: 'toll', name: 'Bread and salt at the gate', text: 'Finish a toll place or a gate tower.', need: 1, far: (c) => Math.min(1, count(c, 'toll') + count(c, 'tower')), gift: { iron: 10 } },
+  { id: 'tools', name: 'Sharp and well oiled', text: 'Have 10 tools in store.', need: 10, far: (c) => Math.floor(c.goods.tools), gift: { boards: 30 } },
+  { id: 'sports', name: 'Best of three', text: 'Open a sports hall, with bread and smoked food for everybody.', need: 1, far: (c) => (open(c, 'sports') ? 1 : 0), gift: { cakes: 20 } },
   { id: 'amber', name: 'Gold of the sea', text: 'Have 30 amber in store.', need: 30, far: (c) => Math.floor(c.goods.amber), gift: { iron: 20 } },
   { id: 'masks', name: 'The bear dances', text: 'Finish a ring of masks.', need: 1, far: (c) => count(c, 'masks'), gift: { beer: 40 } },
   { id: 'city', name: 'A name on every map', text: 'Give 180 people a home.', need: 180, far: people, gift: { iron: 30 } },
@@ -470,11 +497,13 @@ export function read(text) {
   try {
     const c = JSON.parse(text), number = Number.isFinite, place = ([x, y]) => Number.isInteger(x) && Number.isInteger(y) && inside(x, y);
     const fine = c.v === 6 && (c.land === undefined || (Number.isInteger(c.land) && c.land > 0 && c.land < LANDS.length)) && (c.boat === undefined || number(c.boat)) && number(c.swaps?.day) && Array.isArray(c.swaps.gone) && c.swaps.gone.every(number) && Array.isArray(c.done) && c.done.every((d) => typeof d === 'string') && Number.isInteger(c.best) && c.best >= 0 && c.best < 4 && [c.minutes, c.party, c.next].every(number)
-      && Object.keys(c.goods).length === GOODS.length && GOODS.every((g) => number(c.goods[g]) && c.goods[g] >= 0) && c.items.length <= SIZE * SIZE
+      && GOODS.slice(0, FIRST).every((g) => Object.hasOwn(c.goods, g)) && Object.entries(c.goods).every(([g, n]) => GOODS.includes(g) && number(n) && n >= 0) && c.items.length <= SIZE * SIZE
       && c.items.filter((i) => i.kind === 'market').length === 1 && new Set(c.items.map((i) => i.id)).size === c.items.length
       && c.items.every((i) => (i.kind === 'market' || Object.hasOwn(KINDS, i.kind)) && place([i.x, i.y]) && [i.id, i.left].every(number) && [i.pile ?? 0, i.hurt ?? 0, i.used ?? 0, i.leg ?? 0, i.sad ?? 0].every(number) && Object.values(i.stock ?? {}).every(number) && (i.over ?? []).every((o) => place(o) && UNDER.includes(o[2])) && ['string', 'undefined'].includes(typeof i.why) && (i.kind !== 'home' || [i.mood, i.people].every((n) => number(n) && n >= 0)))
-      && c.walkers.every((w) => w.kind === 'carrier' && Array.isArray(w.ahead) && w.ahead.every(place) && w.trail.length && w.trail.every(place) && number(w.wait) && Object.entries(w.load).every(([g, n]) => GOODS.includes(g) && number(n))) && sound(c.polis);
-    return fine ? c : null;
+      && c.walkers.every((w) => w.kind === 'carrier' && Array.isArray(w.ahead) && w.ahead.every(place) && w.trail.length && w.trail.every(place) && number(w.wait) && Object.entries(w.load).every(([g, n]) => GOODS.includes(g) && number(n))) && sound(c.polis) && schooled(c);
+    if (!fine) return null;
+    for (const g of GOODS) c.goods[g] ??= 0; // a city from before a good was there
+    return c;
   } catch { return null; }
 }
 /** The saved city of this browser. Goods of an older one come along to a new camp, and a broken one begins anew. */

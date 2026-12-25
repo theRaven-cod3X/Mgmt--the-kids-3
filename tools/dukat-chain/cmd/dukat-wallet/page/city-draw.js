@@ -1,9 +1,10 @@
 // Draws the city at a slant, from any of four sides. Everything is made of small cubes, one on each fine square: the models
 // are in slavic.js and slavic-works.js, and here they get their place, their light and their weather.
-import { FINE, GATES, KINDS, LAND, SIZE, angry, doing, ground, landIn, supply, what, wide } from './city-rules.js';
+import { FINE, GATES, KINDS, LAND, SIZE, angry, doing, fed, ground, landIn, supply, what, wide } from './city-rules.js';
 import { Blocks, luck } from './blocks.js';
 import * as S from './slavic.js';
 import * as W from './slavic-works.js';
+import * as C from './slavic-crafts.js';
 import { daylight } from './city-view.js';
 import { mayor } from './mayor.js';
 import { keepsake } from './visit.js';
@@ -53,6 +54,7 @@ const joinsOf = (city, i) => SIDES.reduce((n, [a, b], k) => n | (JOIN[i.kind].in
 /** If the road through a gate runs along x or y. */
 const along = (city, i) => { const paved = (x, y) => what(city, x, y)?.kind === 'road'; let x = 0, y = 0; for (let k = 0; k < 3; k++) { x += paved(i.x - 1, i.y + k) + paved(i.x + 3, i.y + k); y += paved(i.x + k, i.y - 1) + paved(i.x + k, i.y + 3); } return x >= y ? 'x' : 'y'; };
 const WORKS = { camp: 'timber', quarry: 'quarry', fishery: 'fishing', brewery: 'brewhouse', bloomery: 'ironworks', amber: 'amber', granary: 'granary', shrine: 'shrine', quay: 'landing', moot: 'moot', masks: 'masks' };
+const CRAFTS = ['lodge', 'mill', 'bakehouse', 'smokehouse', 'sawmill', 'smithy', 'academy', 'sports'];
 /** The name of a model and how to make it. */
 function model(city, i, stage) {
   const some = variant(city, i), kind = i.kind;
@@ -61,6 +63,7 @@ function model(city, i, stage) {
   if (JOIN[kind]) { const j = joinsOf(city, i) || (i.id ? 0 : 5); return [`${kind} ${j}`, () => (kind === 'spikes' ? W : S)[kind](j)]; }
   if (GATES.includes(kind)) { const way = along(city, i); return [`${kind} ${way} ${!!i.shut}`, () => (kind === 'toll' ? W.toll(way) : S.tower(i.shut, way))]; }
   if (kind === 'farm' || kind === 'flax') { const ripe = i.id ? Math.min(3, Math.floor((i.pile || 0) / 6)) : 3; return [`${kind} ${ripe} ${some & 3}`, () => W.field(kind === 'farm' ? 'grain' : 'flax', ripe, some & 3)]; }
+  if (CRAFTS.includes(kind)) return [`${kind} ${some & 3}`, () => C[kind](some & 3)];
   if (WORKS[kind]) return [`${kind} ${some & 3}`, () => W[WORKS[kind]](some & 3)];
   return [kind, () => S[kind]()];
 }
@@ -73,7 +76,7 @@ function site(whole, part) {
   return m;
 }
 const HATS = ['#3A2A1E', '#C8352F', '#C99E48', '#F1E7D2'], SKIRTS = ['#F1E7D2', '#5A4632', '#B4412F', '#DAD1BE'];
-const CARGO = { grain: '#E9B23C', timber: '#B27A45', stone: '#B9B2A5', fish: '#8FB9CE', flax: '#7FA6DE', beer: '#8A5C34', iron: '#5D6068', amber: '#F0A63A' };
+const CARGO = { grain: '#E9B23C', timber: '#B27A45', stone: '#B9B2A5', fish: '#8FB9CE', flax: '#7FA6DE', beer: '#8A5C34', iron: '#5D6068', amber: '#F0A63A', meat: '#B4483A', fruit: '#B43A5A', flour: '#FFF6E4', bread: '#D98E3F', cakes: '#E8B9A0', 'smoked food': '#9A5A34', boards: '#DEA96A', tools: '#AEB9C1' };
 /** Somebody on the way, looking at +x: an ox with its cart, or a person with a sack. */
 export function walker(a) {
   const load = CARGO[a.load];
@@ -396,7 +399,7 @@ export class Picture {
     if (look.signs !== false) for (const i of city.items) {
       if (i.left || (i.kind !== 'home' && !i.hurt) || (i.kind === 'home' && !i.people)) continue;
       const word = city.party ? 'thrives' : i.kind === 'home' && doing(city, i).word;
-      const say = i.hurt ? ['z', '#2C62B4'] : angry(i) ? ['!', '#B3262B'] : i.kind === 'home' && (city.goods.grain <= 0 || !supply(city, i)) ? ['', '#8A4A08'] : word === 'lone' ? ['–', '#4E5870'] : word === 'crowded' ? ['+', '#B3262B'] : null;
+      const say = i.hurt ? ['z', '#2C62B4'] : angry(i) ? ['!', '#B3262B'] : i.kind === 'home' && (!fed(city) || !supply(city, i)) ? ['', '#8A4A08'] : word === 'lone' ? ['–', '#4E5870'] : word === 'crowded' ? ['+', '#B3262B'] : null;
       if (!say) continue;
       const w = wide(i.kind), [u, v] = this.corner(i.x, i.y, w), z = this.level(i.x, i.y) * this.lift + this.cube * 30;
       this.sign(u + w / 2, v + w / 2, z, say[0], say[1], '#FFFFFF');
@@ -455,9 +458,9 @@ export class Picture {
     for (const i of city.items) {
       if (i.left || i.kind === 'road' || i.rest || i.hurt || KINDS[i.kind]?.line) continue;
       const size = wide(i.kind), [u, v] = this.corner(i.x, i.y, size), z = this.level(i.x, i.y) * this.lift, cx = u + size / 2, cy = v + size / 2;
-      const cooks = i.kind === 'home' && i.people && hour > 16 && hour < 21 && luck(i.x, i.y, 6) < 0.5, forge = i.kind === 'bloomery';
-      if (motion && (cooks || forge || i.kind === 'brewery')) for (let k = 0; k < 3; k++) { const f = (time * 0.22 + k / 3 + luck(i.x, i.y)) % 1, [x, y] = this.at(cx, cy, z + this.cube * (26 + f * 26)); p.globalAlpha = (1 - f) * (forge ? 0.5 : 0.3); this.blob(x + f * 9 * this.s, y, (3 + f * 6) * this.s, (3 + f * 5) * this.s, forge ? '#5A5360' : '#F1ECE6'); }
-      if (dark && ((i.kind === 'home' && i.people && ((hour < 23 && hour > 16) || luck(i.x, i.y, 8) < 0.48)) || ['market', 'tower', 'temple', 'shrine', 'bloomery', 'moot', 'masks'].includes(i.kind))) lit.push([cx, cy + size * 0.2, z + 5 * this.cube, Math.min(6, size)]);
+      const cooks = i.kind === 'home' && i.people && hour > 16 && hour < 21 && luck(i.x, i.y, 6) < 0.5, forge = i.kind === 'bloomery' || i.kind === 'smithy';
+      if (motion && (cooks || forge || ['brewery', 'bakehouse', 'smokehouse'].includes(i.kind))) for (let k = 0; k < 3; k++) { const f = (time * 0.22 + k / 3 + luck(i.x, i.y)) % 1, [x, y] = this.at(cx, cy, z + this.cube * (26 + f * 26)); p.globalAlpha = (1 - f) * (forge ? 0.5 : 0.3); this.blob(x + f * 9 * this.s, y, (3 + f * 6) * this.s, (3 + f * 5) * this.s, forge ? '#5A5360' : '#F1ECE6'); }
+      if (dark && ((i.kind === 'home' && i.people && ((hour < 23 && hour > 16) || luck(i.x, i.y, 8) < 0.48)) || ['market', 'tower', 'temple', 'shrine', 'bloomery', 'smithy', 'bakehouse', 'moot', 'masks', 'academy', 'sports'].includes(i.kind))) lit.push([cx, cy + size * 0.2, z + 5 * this.cube, Math.min(6, size)]);
     }
     if (dark && me) { const [u, v] = this.spin(me.x, me.y), [u2, v2] = this.spin(me.x + me.way[0] * 0.35, me.y + me.way[1] * 0.35); lit.push([(u + u2) / 2, (v + v2) / 2, this.level(Math.floor(me.x), Math.floor(me.y)) * this.lift + 6 * this.cube, 7]); } // the lantern
     p.globalAlpha = 1;
@@ -583,6 +586,14 @@ export function goodIcon(canvas, good) {
     case 'flax': for (const [x, y] of [[8, 8], [15, 6], [12, 12]]) { p.beginPath(); p.moveTo(x, y); p.lineTo(12, 22); p.stroke(); round('#5C8BE0', x, y, 3.6); round('#FFE9A8', x, y, 1); } break;
     case 'beer': shape('#B27A45', [5, 7], [16, 7], [16, 21], [5, 21]); shape('#F0B63A', [7, 11], [14, 11], [14, 18], [7, 18]); round('#FFF9EC', 8, 6, 3); round('#FFF9EC', 13, 5.5, 3.2); p.beginPath(); p.moveTo(16, 10); p.quadraticCurveTo(21, 10, 21, 14); p.quadraticCurveTo(21, 18, 16, 18); p.stroke(); break;
     case 'amber': shape('#F0A63A', [5, 13], [9, 5], [16, 4], [20, 11], [17, 19], [9, 20]); shape('#FFD98A', [9, 8], [14, 7], [12, 12]); break;
+    case 'meat': round('#B4483A', 10, 10, 7, 6, 0.6); round('#E8A08C', 9, 9, 3.6, 3, 0.6); shape('#FFF3DD', [14, 14], [16, 12.5], [20, 17], [21, 20], [18, 20.5]); break;
+    case 'fruit': round('#C8352F', 8, 14, 5.4); round('#7C4FA0', 16, 15, 5); p.beginPath(); p.moveTo(8, 9); p.quadraticCurveTo(10, 4, 14, 4); p.moveTo(16, 10); p.lineTo(14, 4); p.stroke(); round('#5D9C3F', 18, 5, 3.4, 1.8, -0.4); break;
+    case 'flour': shape('#EAD9B8', [6, 8], [18, 8], [20, 21], [4, 21]); shape('#FFFFFF', [6, 8], [8, 3.5], [12, 5], [16, 3.5], [18, 8]); p.beginPath(); p.moveTo(9, 15); p.lineTo(15, 15); p.stroke(); break;
+    case 'bread': round('#D98E3F', 12, 13, 9.6, 6.4); p.beginPath(); for (const x of [7.5, 12, 16.5]) { p.moveTo(x - 1.4, 9.5); p.lineTo(x + 1.4, 14.5); } p.stroke(); break;
+    case 'cakes': shape('#E9B98F', [4, 12], [20, 12], [18.5, 20], [5.5, 20]); shape('#FFF6E4', [3, 12], [5, 7], [12, 5.5], [19, 7], [21, 12]); round('#C8352F', 12, 5, 2.4); break;
+    case 'smoked food': p.beginPath(); p.moveTo(12, 1); p.lineTo(12, 6); p.stroke(); round('#9A5A34', 12, 13, 5.4, 7.6); p.beginPath(); p.moveTo(7.5, 10); p.lineTo(16, 16); p.moveTo(16.5, 10); p.lineTo(8, 16); p.stroke(); break;
+    case 'boards': for (const y of [16, 11, 6]) shape(y === 11 ? '#C48B4E' : '#DEA96A', [2, y + 3], [6, y - 1], [22, y - 1], [18, y + 3]); break;
+    case 'tools': shape('#8A5C34', [5, 20], [15, 7], [17, 8.5], [7, 21.5]); shape('#C3CCD2', [11, 5], [15, 2], [21, 8], [19, 13], [16, 9]); break;
     case 'iron': bar('#B9C0CC', '#808896'); break;
     default: round('#E9B48F', 12, 7, 4); shape('#3F8F86', [5, 21], [8, 12.5], [16, 12.5], [19, 21]); // people
   }
