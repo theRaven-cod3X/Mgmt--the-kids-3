@@ -16,6 +16,8 @@ export type Net = {
 	wrong?: string;
 	/** Whoever came in through an invitation, newest first. For the one who runs the node. */
 	guests?: Guest[];
+	/** Where the owner's phone finds the pages that Keplr signs on, while they are open. */
+	page?: string;
 };
 /** `name` and `address` are there once the person has asked for their first coins. */
 export type Guest = { device: string; name?: string; address?: string; at: number; refused?: boolean };
@@ -39,6 +41,14 @@ export const netOpen = (name: string, client: string, secret: string) => ask('op
 export const netClose = () => ask('close');
 /** A new invitation for one device, good for a day. */
 export const netInvite = () => ask<string>('invite');
+/** Opens the pages for the owner's own phone, inside the private network only, or closes them. */
+export async function netPhone(open: boolean): Promise<Net> {
+	try {
+		return await invoke<Net>('phone_page', { open });
+	} catch (e) {
+		throw new Error(heard(sentence(String(e))));
+	}
+}
 export const netRefuse = (device: string, refused: boolean) => ask(refused ? 'refuse' : 'allow', { device });
 
 /** What the host's network has to say before a guest may come (tools/dukat-net/rules.go checks it each time): people reach

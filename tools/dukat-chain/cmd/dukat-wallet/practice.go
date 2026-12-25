@@ -583,7 +583,10 @@ func (p *program) addPractice(root *cobra.Command) {
 		}
 		lock, err := alone(filepath.Join(dir, "running"))
 		if err != nil {
-			return errors.New("the practice members are at work already")
+			if errors.Is(err, errTaken) {
+				return errors.New("the practice members are at work already")
+			}
+			return fmt.Errorf("the practice members cannot begin: %w", err)
 		}
 		defer lock.Close()
 		ring, err := practiceRing(dir)

@@ -61,6 +61,8 @@ type state struct {
 	Node   string    `json:"node,omitempty"`
 	Wrong  string    `json:"wrong,omitempty"`
 	Guests []visitor `json:"guests,omitempty"`
+	// Where the owner's phone finds the page, while it is open.
+	Page string `json:"page,omitempty"`
 }
 
 func (a *app) show(s state) {
@@ -82,6 +84,7 @@ func (a *app) look() state {
 	}
 	if h != nil {
 		s.Guests = h.visitors()
+		s.Page = h.pageURL()
 	}
 	return s
 }
@@ -130,6 +133,15 @@ func (a *app) answer(ctx context.Context, q *question) (any, error) {
 			return nil, errors.New("open your node to guests first")
 		}
 		return a.host.invite(ctx)
+	case "page", "page_end":
+		if a.host == nil {
+			return nil, errors.New("open your node to guests first")
+		}
+		if q.Do == "page_end" {
+			a.host.closePage()
+			return a.look(), nil
+		}
+		return a.look(), a.host.openPage(ctx)
 	case "refuse", "allow":
 		if a.host == nil {
 			return nil, errors.New("open your node to guests first")
@@ -149,6 +161,9 @@ func serve(ctx context.Context, a *app, in io.Reader, out io.Writer) error {
 	for n := 0; one == nil; n++ {
 		var err error
 		if one, err = lock(a.path("lock")); err != nil {
+			if !errors.Is(err, errTaken) {
+				return fmt.Errorf("the private network's folder cannot be used: %w", err)
+			}
 			if n == 20 {
 				return errors.New("another window of the app uses the private network")
 			}

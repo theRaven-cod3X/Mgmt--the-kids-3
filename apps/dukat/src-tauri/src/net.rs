@@ -26,6 +26,9 @@ pub enum Do {
     Invite,
     Refuse,
     Allow,
+    /// The page for the owner's own phone, where Keplr signs. The command `phone_page` opens it.
+    Page,
+    PageEnd,
 }
 
 pub struct Net {

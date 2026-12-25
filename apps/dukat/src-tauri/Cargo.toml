@@ -8,6 +8,10 @@ repository = "https://github.com/theRaven-cod3X/mgmt--the-kids-3"
 edition = "2021"
 publish = false
 
+[lib]
+# Android loads the app as a library.
+crate-type = ["cdylib", "rlib"]
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 

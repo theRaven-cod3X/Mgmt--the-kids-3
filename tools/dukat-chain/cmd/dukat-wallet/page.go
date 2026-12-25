@@ -9,6 +9,7 @@ import (
 	"io/fs"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"slices"
@@ -41,12 +42,64 @@ const (
 	pageAt = "127.0.0.1:8119"
 	// restAt is where Keplr reads balances. The node keeps its own REST door shut, so this program answers.
 	restAt = "127.0.0.1:1317"
+	// awayAt is where dukat-net (tools/dukat-net) finds the page for the owner's own phone.
+	awayAt = "127.0.0.1:8122"
 	// maxAsk is far more than any transaction this chain takes from a wallet.
 	maxAsk = 256 << 10
 )
 
 //go:embed page
 var pageFiles embed.FS
+
+// place is where the pages are, as the browser and Keplr see it.
+type place struct {
+	hosts     []string // the names it answers to
+	scheme    string
+	rpc, rest string
+}
+
+func placeHere(node string) place {
+	return place{names(pageAt), "http", strings.TrimSuffix(node, "/"), "http://" + restAt}
+}
+
+// placeAway is an https address inside the owner's private network. dukat-net answers there, asks who calls, sends the
+// questions for the node to it, and everything else here.
+func placeAway(at string) (place, error) {
+	u, err := url.Parse(at)
+	if err != nil || u.Scheme != "https" || u.Host == "" || u.Port() != "" || u.Path != "" || !strings.HasSuffix(u.Host, ".ts.net") {
+		return place{}, fmt.Errorf("%q is not an https address inside a Tailscale network", at)
+	}
+	return place{[]string{u.Host}, "https", at + "/rpc", at + "/rest"}, nil
+}
+
+// serveAway serves the same pages for a phone, and Keplr's questions beside them. A phone cannot reach 127.0.0.1.
+func serveAway(ctx context.Context, node, dir, at string) error {
+	p, err := placeAway(at)
+	if err != nil {
+		return err
+	}
+	l, err := net.Listen("tcp", awayAt)
+	if err != nil {
+		return fmt.Errorf("%s is taken. Perhaps the page for your phone is open already", awayAt)
+	}
+	files, err := fs.Sub(pageFiles, "page")
+	if err != nil {
+		return err
+	}
+	s := serveOn(l, awayHandler(node, dir, files, p))
+	fmt.Printf("The page for your phone waits for dukat-net at %s.\n", awayAt)
+	<-ctx.Done()
+	last, stop := context.WithTimeout(context.Background(), 3*time.Second)
+	defer stop()
+	return s.Shutdown(last)
+}
+
+func awayHandler(node, dir string, files fs.FS, p place) http.Handler {
+	mux := http.NewServeMux()
+	mux.Handle("GET /rest/", onlyFor(p.hosts, http.StripPrefix("/rest", (&restDoor{node: node}).answers())))
+	mux.Handle("/", pageHandler(node, dir, files, nil, p))
+	return mux
+}
 
 // servePage serves the pages, and the web build of another shell for the world if "game" names its folder. Trips are kept
 // in "dir".
@@ -71,7 +124,7 @@ func servePage(ctx context.Context, node, dir, game string) error {
 		defer root.Close()
 		shell = root.FS()
 	}
-	servers := []*http.Server{serveOn(page, pageHandler(node, dir, files, shell))}
+	servers := []*http.Server{serveOn(page, pageHandler(node, dir, files, shell, placeHere(node)))}
 	fmt.Printf("The page is open. In the browser that has Keplr, go to\n\n  http://%s\n\n", pageAt)
 	if shell != nil {
 		fmt.Printf("The other game is at\n\n  http://%s/shell/\n\n", pageAt)
@@ -101,14 +154,18 @@ func serveOn(l net.Listener, h http.Handler) *http.Server {
 	return s
 }
 
-// onlyHere refuses a request that reached this computer under another name. A website could otherwise point its own
-// name at 127.0.0.1 and read the answers.
-func onlyHere(at string, next http.Handler) http.Handler {
+// names are what this computer calls itself.
+func names(at string) []string {
 	_, port, _ := net.SplitHostPort(at)
-	names := []string{at, "localhost:" + port}
+	return []string{at, "localhost:" + port}
+}
+
+// onlyFor refuses a request that reached this computer under another name. A website could otherwise point its own
+// name at 127.0.0.1 and read the answers.
+func onlyFor(hosts []string, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if !slices.Contains(names, r.Host) {
-			http.Error(w, "This answers on 127.0.0.1 only.", http.StatusMisdirectedRequest)
+		if !slices.Contains(hosts, r.Host) {
+			http.Error(w, "This answers on "+hosts[0]+" only.", http.StatusMisdirectedRequest)
 			return
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, maxAsk)
@@ -116,7 +173,7 @@ func onlyHere(at string, next http.Handler) http.Handler {
 	})
 }
 
-func pageHandler(node, dir string, files, shell fs.FS) http.Handler {
+func pageHandler(node, dir string, files, shell fs.FS, at place) http.Handler {
 	mux := http.NewServeMux()
 	looking := &miner{}
 	out := &walks{all: map[string]*walk{}, sails: map[string]*crossing{}, planets: map[uint32]planet{}, guests: map[string]bool{}, heard: map[string]*echo{}, dir: dir}
@@ -141,7 +198,7 @@ func pageHandler(node, dir string, files, shell fs.FS) http.Handler {
 			w.Header().Set("Content-Type", "application/json")
 			w.Header().Set("Cache-Control", "no-store")
 			// A page elsewhere may not use this one's doors.
-			if from := r.Header.Get("Origin"); from != "" && from != "http://"+r.Host {
+			if from := r.Header.Get("Origin"); from != "" && from != at.scheme+"://"+r.Host {
 				w.WriteHeader(http.StatusForbidden)
 				return
 			}
@@ -257,7 +314,7 @@ func pageHandler(node, dir string, files, shell fs.FS) http.Handler {
 	here("POST /api/realm/do", out.do)
 	here("GET /api/realm/puzzle", out.puzzle)
 	here("POST /api/realm/scene", scenes(pipAt))
-	answer("GET /api/chain", func(_ *http.Request, c *chain) (any, error) { return keplrChain(c.ChainID, node), nil })
+	answer("GET /api/chain", func(_ *http.Request, c *chain) (any, error) { return keplrChain(c.ChainID, at), nil })
 	answer("POST /api/prepare", func(r *http.Request, c *chain) (any, error) {
 		var ask struct {
 			Address   string `json:"address"`
@@ -316,11 +373,11 @@ func pageHandler(node, dir string, files, shell fs.FS) http.Handler {
 		out := object{"height": res.Height}
 		return out, c.answered(res, out)
 	})
-	return onlyHere(pageAt, mux)
+	return onlyFor(at.hosts, mux)
 }
 
 // keplrChain is what Keplr needs to know to show this chain.
-func keplrChain(id, node string) object {
+func keplrChain(id string, at place) object {
 	coin := func(more object) object {
 		out := object{"coinDenom": "DUKT", "coinMinimalDenom": "udukat", "coinDecimals": 6}
 		for k, v := range more {
@@ -333,7 +390,7 @@ func keplrChain(id, node string) object {
 	fee := coin(object{"gasPriceStep": object{"low": 0.0025, "average": 0.005, "high": 0.01}})
 	return object{
 		"chainId": id, "chainName": "Dukát practice (" + strings.TrimPrefix(id, practice) + ")",
-		"rpc": strings.TrimSuffix(node, "/"), "rest": "http://" + restAt,
+		"rpc": at.rpc, "rest": at.rest,
 		"bip44": object{"coinType": 118},
 		"bech32Config": object{
 			"bech32PrefixAccAddr": prefix, "bech32PrefixAccPub": prefix + "pub",
@@ -354,7 +411,8 @@ type restDoor struct {
 }
 
 func (d *restDoor) handler() http.Handler {
-	return onlyHere(restAt, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	next := d.answers()
+	return onlyFor(names(restAt), http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// A browser lets an extension read this if its origin is named. A website gets no such permission.
 		if from := r.Header.Get("Origin"); strings.HasPrefix(from, "chrome-extension://") || strings.HasPrefix(from, "moz-extension://") {
 			w.Header().Set("Access-Control-Allow-Origin", from)
@@ -365,13 +423,19 @@ func (d *restDoor) handler() http.Handler {
 				return
 			}
 		}
+		next.ServeHTTP(w, r)
+	}))
+}
+
+func (d *restDoor) answers() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		mux, err := d.ready(r.Context())
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusServiceUnavailable)
 			return
 		}
 		mux.ServeHTTP(w, r)
-	}))
+	})
 }
 
 func (d *restDoor) ready(ctx context.Context) (*runtime.ServeMux, error) {

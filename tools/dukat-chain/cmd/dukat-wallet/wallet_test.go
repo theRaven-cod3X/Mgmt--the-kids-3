@@ -316,7 +316,7 @@ func TestNodes(t *testing.T) {
 func TestPageAnswersOnlyThisComputer(t *testing.T) {
 	files, err := fs.Sub(pageFiles, "page")
 	require.NoError(t, err)
-	page := pageHandler("http://127.0.0.1:1", "", files, fstest.MapFS{"index.html": {Data: []byte("a game")}}) // no node there
+	page := pageHandler("http://127.0.0.1:1", "", files, fstest.MapFS{"index.html": {Data: []byte("a game")}}, placeHere("")) // no node there
 	get := func(host, path string, headers ...string) *httptest.ResponseRecorder {
 		r := httptest.NewRequest("GET", path, nil)
 		r.Host = host
@@ -347,6 +347,39 @@ func TestPageAnswersOnlyThisComputer(t *testing.T) {
 	require.Contains(t, w.Body.String(), "no node answers")
 	require.Equal(t, http.StatusNotFound, get(pageAt, "/api/send").Code, "a link cannot send")
 	require.Equal(t, http.StatusNotFound, get(pageAt, "/api/search").Code, "a link cannot make this computer work")
+}
+
+func TestPageForAPhoneAnswersUnderItsOwnNameOnly(t *testing.T) {
+	const at = "https://dukat-node.lamp-post.ts.net"
+	p, err := placeAway(at)
+	require.NoError(t, err)
+	for _, wrong := range []string{"", "http://dukat-node.lamp-post.ts.net", "https://dukat-node.lamp-post.ts.net:8443", "https://example.org", at + "/x"} {
+		_, err := placeAway(wrong)
+		require.Error(t, err, wrong)
+	}
+	files, err := fs.Sub(pageFiles, "page")
+	require.NoError(t, err)
+	page := awayHandler("http://127.0.0.1:1", "", files, p)
+	get := func(host, path, origin string) int {
+		r := httptest.NewRequest("GET", path, nil)
+		r.Host = host
+		r.Header.Set("Origin", origin)
+		w := httptest.NewRecorder()
+		page.ServeHTTP(w, r)
+		return w.Code
+	}
+	name := p.hosts[0]
+	require.Equal(t, 200, get(name, "/", ""))
+	require.Equal(t, 400, get(name, "/api/look", at), "it asks the node, and there is none")
+	require.Equal(t, http.StatusForbidden, get(name, "/api/look", "https://attacker.example"))
+	require.Equal(t, http.StatusForbidden, get(name, "/api/look", "http://"+name))
+	require.Equal(t, http.StatusServiceUnavailable, get(name, "/rest/cosmos/base/tendermint/v1beta1/node_info", ""))
+	for _, path := range []string{"/", "/api/look", "/rest/cosmos/base/tendermint/v1beta1/node_info"} {
+		require.Equal(t, http.StatusMisdirectedRequest, get(pageAt, path, ""), path)
+	}
+	chain := keplrChain("dukat-workshop-lamp-1", p)
+	require.Equal(t, at+"/rpc", chain["rpc"])
+	require.Equal(t, at+"/rest", chain["rest"])
 }
 
 func TestKeplrMayReadBalances(t *testing.T) {

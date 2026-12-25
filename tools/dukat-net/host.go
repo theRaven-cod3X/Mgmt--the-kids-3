@@ -34,6 +34,7 @@ type host struct {
 
 	mu     sync.Mutex
 	guests map[string]*visitor // by the device's own number
+	page   *phonePage          // for the owner's own phone, or none
 }
 
 // hosting is what is kept in the user's own folder. The client's secret can make invitations and nothing else.
@@ -253,19 +254,8 @@ func (h *host) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.knocked(from.Device, plain(is.Name), is.Address)
 		say(http.StatusOK, struct{}{})
 	case "POST /":
-		// One question at a time, and the node gets it as it was understood here: nothing hides behind an allowed one.
-		var asks struct {
-			Version string          `json:"jsonrpc"`
-			ID      json.RawMessage `json:"id"`
-			Method  string          `json:"method"`
-			Params  json.RawMessage `json:"params,omitempty"`
-		}
-		if json.Unmarshal(body, &asks) != nil || !allowed[asks.Method] {
-			no(http.StatusForbidden, "the node does not answer this")
-			return
-		}
-		if body, err = json.Marshal(asks); err != nil {
-			no(http.StatusBadRequest, "this is not a question")
+		if body, err = understood(body); err != nil {
+			no(http.StatusForbidden, err.Error())
 			return
 		}
 		h.pass(w, r, body)
@@ -352,6 +342,7 @@ func (h *host) keepLocked() error {
 }
 
 func (h *host) close() {
+	h.closePage()
 	_ = h.server.Close()
 	_ = h.net.Close()
 }
