@@ -58,3 +58,14 @@ test('the database rules run on the emulator, pinned, and cannot be skipped', ()
   assert.match(rulesTest, /const skip = ready \|\| required \? false :/);
   assert.match(rulesTest, /assert\.ok\(ready,/);
 });
+
+test('no workflow starts by itself: GitHub runs a check only when a person asks for it', () => {
+  const workflows = tracked.filter((file) => /^\.github\/workflows\/[^/]+\.ya?ml$/.test(file));
+  assert.ok(workflows.length >= 5);
+  for (const file of workflows) {
+    const on = /^on:[^\n]*\n((?:[ #][^\n]*\n|\n)*)/m.exec(read(file));
+    assert.ok(on, file);
+    assert.match(on[0], /^on:\n/, file);
+    assert.deepEqual([...on[1].matchAll(/^ {2}([\w-]+):/gm)].map((m) => m[1]), ['workflow_dispatch'], file);
+  }
+});

@@ -1,9 +1,8 @@
 # Checks the desktop app for the practice chain (apps/dukat). The packages are made by hand: npm run package.
+# Started by hand only (Actions > Desktop app > Run workflow): run the same steps on your own machine first.
 name: Desktop app
 on:
   workflow_dispatch:
-  pull_request:
-    paths: ['apps/dukat/**', '.github/workflows/desktop-app.yml']
 permissions:
   contents: read
 jobs:

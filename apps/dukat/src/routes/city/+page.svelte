@@ -22,7 +22,7 @@
 	}
 </script>
 
-<div class="head"><h1>{t('Slavic city')}</h1><p>{t('Build a town of painted houses in old Slovjacko, and walk its streets yourself.')}</p></div>
+<div class="head"><h1>{t('Kocúrkovo')}</h1><p>{t('Build a town of painted houses in old Slovjacko, and walk its streets yourself.')}</p></div>
 
 <section class="block">
 	<img class="view" src={city} alt="" width="1200" height="520" />
@@ -31,6 +31,7 @@
 		{#if wrong}<p class="wrong">{wrong}</p>{:else if said}<p><b>{said}</b></p>{/if}
 	</div>
 	<p>{t('Press “Walk” to put your figure on the street. Later you can sail to three more lands and build a city on each.')}</p>
+	<p>{t('Your dog comes along. Be mayor, ferryman, puzzle master, cat catcher or judge, and change whenever you like.')}</p>
 	<p class="quiet">{t('It opens in your browser, and that browser saves it by itself. You need no wallet for it, and the chain knows nothing of it.')}</p>
 </section>
 

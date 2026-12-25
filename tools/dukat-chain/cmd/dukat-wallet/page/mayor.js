@@ -3,6 +3,7 @@
 import { KINDS, SIZE, angry, doing, ground, paved, supply, what, wide } from './city-rules.js';
 import { Blocks, luck } from './blocks.js';
 import { daylight } from './city-view.js';
+import { carry } from './roles.js';
 
 /** Each choice has a name and what it stands for: a colour, or a word for the shape. The first of each is the free figure that everybody starts with. */
 export const LOOKS = {
@@ -26,8 +27,8 @@ const of = (look, k) => LOOKS[k].all[look[k]][1];
 /** The figure in the words of `person` in city-draw.js: `[hair, clothes, skin, what the hair and the head are like]`. */
 export const faceOf = (look) => [of(look, 'shade'), of(look, 'coat'), of(look, 'skin'), [of(look, 'hair'), of(look, 'beard') === 'beard' && 'beard', of(look, 'head')].filter(Boolean).join(' ').replaceAll('none', of(look, 'hair') === 'none' ? 'bald' : '')];
 
-/** The figure in cubes, looking at +x. */
-export function mayor(look) {
+/** The figure in cubes, looking at +x, with what belongs to a role from roles.js, if it has one. */
+export function mayor(look, role) {
   const m = new Blocks(6, 7, 21), [skin, hair, shade, beard, coat, dress, head] = Object.keys(LOOKS).map((k) => of(look, k));
   const WHITE = '#FFFAEE', RED = '#C8352F', BOOT = '#3A2A1E';
   for (const y of [2, 4]) { m.box(1, y, 0, 3, 1, 1, BOOT); m.box(1, y, 1, 2, 1, 4, dress === 'skirt' ? BOOT : '#F1E7D2'); }
@@ -48,7 +49,7 @@ export function mayor(look) {
   if (head === 'wreath') for (const [k, [x, y]] of [[0, 1], [0, 3], [0, 5], [2, 0], [4, 0], [5, 2], [5, 4], [4, 6], [2, 6]].entries()) m.set(x, y, 15, [RED, '#FFFFFF', '#FFC857', '#7FA6DE'][k % 4]);
   if (head === 'scarf') { m.box(0, 0, 11, 4, 7, 5, RED); m.box(1, 1, 16, 3, 5, 1, RED); m.box(1, 1, 11, 4, 5, 4, skin); for (const y of [2, 4]) m.set(4, y, 13, '#24130A'); for (const y of [1, 3, 5]) m.set(3, y, 15, '#FFC857'); m.box(4, 1, 15, 1, 5, 1, RED); }
   if (head === 'fur') { m.box(0, 0, 15, 6, 7, 2, '#7A5B3A'); m.box(1, 1, 17, 4, 5, 2, coat); }
-  return m;
+  return carry(m, role);
 }
 
 // ---------- walking ----------

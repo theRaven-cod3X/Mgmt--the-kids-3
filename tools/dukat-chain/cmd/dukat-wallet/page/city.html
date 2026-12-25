@@ -34,6 +34,7 @@
     <button type="button" id="show-tip" data-tip="Show Pip’s advice" hidden>Tip</button>
     <button type="button" class="calls" id="calls" hidden><canvas id="caller" width="96" height="96" aria-hidden="true"></canvas><span id="calls-word"></span></button>
     <button type="button" class="calls" id="fuss" data-open="fuss-box" hidden></button>
+    <button type="button" class="calls" id="court" data-open="role-box" hidden>A quarrel waits for the judge</button>
     <button type="button" class="calls" id="speech" data-open="verdict-box" hidden>Your people speak about you</button>
   </div>
   <p class="told" id="told" role="status"></p>
@@ -57,6 +58,11 @@
         <div class="acts"><button type="button" class="go" id="do" hidden></button><button type="button" class="go" id="trade" hidden>Swap goods</button><button type="button" class="go" id="visit" hidden></button><button type="button" id="gate" hidden></button><button type="button" id="rest" hidden></button><button type="button" id="away" class="cancel" hidden>Take away</button><button type="button" id="more" hidden>Build here</button></div></div>
       <button type="button" class="shut-it" id="card-off" aria-label="Close">×</button>
     </section>
+    <section class="card" id="talk" aria-label="Pip in costume" hidden>
+      <canvas id="talk-face" width="184" height="184" aria-hidden="true"></canvas>
+      <div><p class="quiet small" id="talk-does"></p><h2 id="talk-name"></h2><p id="talk-line" aria-live="polite"></p>
+        <div class="acts"><button type="button" id="talk-more">Say more</button><button type="button" id="talk-off">Be quiet</button></div></div>
+    </section>
     <div class="tray" id="tray" role="group" aria-label="Buildings" hidden></div>
     <section class="walk" id="walk" aria-label="Your walk" hidden>
       <button type="button" id="walk-look" data-open="look-box" data-tip="Change your figure" aria-label="Change your figure"><canvas id="walk-face" width="128" height="128" aria-hidden="true"></canvas></button>
@@ -78,13 +84,27 @@
     <a class="button go" href="realm.html">Save and leave the city</a>
     <nav aria-label="Pages"><a class="button" href="game.html">Play Pip</a><a class="button" href="realm.html">World</a><a class="button" href="/">Wallet</a><a class="button" href="senate.html">Senate</a><a class="button" href="life.html">Testing grounds</a></nav>
   </div>
-  <div class="ways"><button type="button" data-open="look-box">Your figure</button><button type="button" data-open="city-box">Your cities</button><button type="button" data-open="visit-box">Visits</button><button type="button" data-open="folk-box">Citizens</button><button type="button" data-open="fuss-box">Dogs and cats</button><a class="button" href="puzzles.html">Puzzles by players</a><button type="button" data-open="set-box">Settings</button><button type="button" data-open="list-box">The city as a list</button><button type="button" data-open="help-box">How it works</button><button type="button" id="again" class="cancel">Begin a new city</button><button type="button" id="logout" hidden>Log out</button></div>
+  <div class="ways"><button type="button" data-open="look-box">Your figure</button><button type="button" data-open="role-box">Your role</button><button type="button" data-open="city-box">Your cities</button><button type="button" data-open="visit-box">Visits</button><button type="button" data-open="folk-box">Citizens</button><button type="button" data-open="fuss-box">Dogs and cats</button><button type="button" data-open="story-box">How it all began</button><a class="button" href="puzzles.html">Puzzles by players</a><button type="button" data-open="set-box">Settings</button><button type="button" data-open="list-box">The city as a list</button><button type="button" data-open="help-box">How it works</button><button type="button" id="again" class="cancel">Begin a new city</button><button type="button" id="logout" hidden>Log out</button></div>
   <p class="quiet small" id="menu-word" role="status">This browser saves the city by itself, every few seconds.</p>
   <p class="quiet small">This city is for practice. The chain knows nothing of it, and it is worth nothing.</p>
 </dialog>
+<dialog id="story-box" aria-labelledby="story-title">
+  <header><h2 id="story-title">How it all began</h2><button type="button" data-close>Skip</button></header>
+  <div id="story"></div>
+  <p class="quiet small">This story is made up for the game. It is not an old tale. Pip puts on a costume and plays the dog and the cat, and says written lines. If a Pip runs on this computer, his AI may choose which one.</p>
+  <button type="button" class="wide go" data-close>Into the city</button>
+</dialog>
+<dialog id="role-box" aria-labelledby="role-title">
+  <header><h2 id="role-title" tabindex="-1">Your role</h2><button type="button" data-close>Done</button></header>
+  <section id="case" hidden><h3>A quarrel</h3><p id="case-word"></p><p class="said" id="case-a"></p><p class="said" id="case-b"></p><div class="acts" id="case-say"></div><p class="quiet small">No answer is wrong, and nobody is punished. A quarrel can wait as long as you like.</p></section>
+  <p id="case-end" role="status"></p>
+  <p class="quiet" id="role-word"></p>
+  <ul class="roles" id="roles"></ul>
+  <p class="quiet small">Choose one and change it whenever you like. What you do counts in every role. A title belongs to this city, is worth nothing and makes nobody stronger.</p>
+</dialog>
 <dialog id="fuss-box" aria-labelledby="fuss-title">
   <header><h2 id="fuss-title" tabindex="-1">Dogs and cats</h2><button type="button" data-close>Done</button></header>
-  <section id="fuss-now" hidden><h3 id="fuss-name"></h3><p id="fuss-word"></p>
+  <section id="fuss-now" hidden><h3 id="fuss-name"></h3><p id="fuss-word"></p><p class="said" id="fuss-dog"></p><p class="said" id="fuss-cat"></p>
     <div class="acts"><button type="button" class="go" id="send-dog">Send your dog</button><button type="button" id="let-play">Let them play</button></div>
     <p class="quiet small">Your dog ends it at once and keeps the city quiet for a day. If you let them play, it ends by itself and a cat leaves something behind. Both are good answers.</p>
   </section>
@@ -112,6 +132,7 @@
   <label class="switch"><input type="checkbox" id="set-motion"><span>Movement of waves, clouds, smoke and people<span id="calm-note" hidden> · Off on this device</span></span></label>
   <label class="switch"><input type="checkbox" id="set-signs"><span>Signs above homes that lack something</span></label>
   <label class="switch"><input type="checkbox" id="set-guide"><span>Advice from Pip</span></label>
+  <label class="switch"><input type="checkbox" id="set-voices"><span>Pip speaks as the dog and as the cat</span></label>
 </dialog>
 <dialog id="look-box" aria-labelledby="look-title">
   <header><h2 id="look-title">Your figure</h2><button type="button" data-close>Done</button></header>
@@ -232,7 +253,8 @@
   <h3>Pip’s advice</h3><p>Press a tip to see a place. Press the goods above the map for your stores. Check the cost, then choose “Build here” or close the card. The × beside a tip puts it away. Press “Tip” to find it again.</p>
   <h3>On the map</h3><p id="keys">Choose a building below, then a place. It moves up snugly to what stands beside it. With a finger, press the place twice, or press “Build here”. Roads, dikes, spikes and walls are drawn by moving along. On the keyboard, the arrows move the mark, Enter builds, Delete takes away, Escape puts the building down, Q and E turn the view, N turns north up, plus and minus go closer or farther, T changes the slant, B opens the buildings and P pauses or resumes time.</p>
   <h3>Your own figure</h3><p>Press your face beside the small map to walk through the city yourself, or W on the keyboard. Press a place or a building and your figure finds the way, faster on roads. The arrow keys, or W, A, S and D, walk along the streets, two keys at once walk between them, Enter visits, and Escape ends the walk. Your dog comes along. You choose its colour under “Your figure” in the menu. Whoever lives or works beside you says something. At night you carry a lantern. Walls, spikes and closed gates stop you too. Your walk changes nothing in the city, and time goes on or stands still as you like. In the menu, under “Your figure”, you choose skin, hair, clothes and hat. All of it is free.</p>
-  <h3>Dogs and cats</h3><p>Stray dogs and stray cats live in your city and belong to nobody. The larger the city, the more there are, up to six of each. Press one to see what it is up to, or find them all under “Dogs and cats” in the menu.</p>
+  <h3>Your role</h3><p>You can be mayor, ferryman, puzzle master, cat catcher or judge, and change whenever you like. Each has something in the hand, a few tasks and a title. The judge hears quarrels, one a day at most. The cat catcher walks after the cat that took the fish. She runs away twice.</p>
+  <h3>Dogs and cats</h3><p>Stray dogs and stray cats live in your city and belong to nobody. The larger the city, the more there are, up to six of each. Press one to see what it is up to. Then Pip puts on a costume and speaks as the Dog, who stands for order, or as the Cat, who stands for chaos. “Be quiet” sends him away, and the settings turn it off. You find them all under “Dogs and cats” in the menu.</p>
   <p>From a village on they knock something over now and then: a market stall lies on its side, three fish are gone, or carts wait for a wild game in the street. It costs little and ends by itself, and then a cat leaves something behind. Or send your dog: it ends the mischief at once and keeps the city quiet for a day. A well for every 60 people and a moot make mischief rarer.</p>
   <h3>Your cities</h3><p>There are four lands, and you can found a city on each. A landing place with a road and enough in store send the first ship. Every land is good at something, and once a day a boat carries goods from one of your cities to another. No time goes by in a city while you are away.</p>
   <h3>Visits</h3><p>In the menu, under “Visits”, you give your city away as a code or a file. A friend who opens it walks through it as a guest, meets your figure at the market square and can leave one flower or one line. That is a code too. When you paste it under “Visits”, the gift stands in your city. A guest can change nothing, and your own city waits while you visit another.</p>

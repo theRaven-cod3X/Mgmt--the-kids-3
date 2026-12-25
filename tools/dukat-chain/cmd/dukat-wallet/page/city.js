@@ -3,11 +3,13 @@ import { CARGO, FESTIVAL, GATES, GOALS, GOODS, GROUNDS, HOMES, KINDS, LANDS, SHI
 import { ADVISERS, LAWS, LAW_STAGE, TOLLS, TROUBLES, VOICES, answer, asks, borders, chain, counsel, decree, groups, letCome, listened, polisOf, surge } from './polis.js';
 import { daylight, nextStep, streets, suggestion, stillFrame } from './city-view.js';
 import { Picture, TILTS, ZOOMS, figure, goodIcon, landscape, person } from './city-draw.js';
-import { beside, doorstep, faceOf, free, greeting, route, step } from './mayor.js';
+import { beside, doorstep, faceOf, free, greeting, mayor, route, step } from './mayor.js';
 import { dog as coat, look, wardrobe } from './looks.js';
 import { EXAMPLE, FLOWERS, WELCOME, accept, clean, give, giftsOf, hello, host, keepsake, open as openCode, seen, wrap } from './visit.js';
-import { fetch as sendDog, peace, prank } from './mischief.js';
-import { about, aside, heel, nameOf as strayName, ownDog, roam, strays } from './strays.js';
+import { caught, fetch as sendDog, peace, prank } from './mischief.js';
+import { CAT, DOG, EARTH, MOMENTS, STORY, SPEAKERS, costume, fitting, line, next as nextLine, question as choice } from './lines.js';
+import { ROLES, become, decide as rule, deed, quarrel, roleOf, titleOf } from './roles.js';
+import { about, aside, heel, nameOf as strayName, ownDog, roam, strays, thief } from './strays.js';
 import { WISHES, answers, decide, due, feels, folkOf, here as named, live, livesIn, menu, nameOf, personOf, question, reply, tie, waiting } from './folk.js';
 
 const $ = (id) => document.getElementById(id);
@@ -26,6 +28,7 @@ const store = (c) => { try { localStorage.setItem(slot(landIn(c)), JSON.stringif
 const keep = () => store(guest ? guest.own : city);
 
 const known = (c) => { folkOf(c, Math.floor(Math.random() * 2 ** 31)); polisOf(c); return c; };
+const first = LANDS.every((_, n) => !read(n)); // nobody has played here yet
 let city = null;
 try { city = cityOn(Number(localStorage.getItem(HERE))); } catch { /* then the first one */ }
 city = known(tread(city || restore(read(0) || '')));
@@ -47,7 +50,7 @@ if (city.moved) { delete city.moved; setTimeout(() => tell('This is a new land w
 if (innerWidth < 370 || innerHeight < 480) view.zoom = 1;
 
 const WISH = 'dukat-city-wishes';
-const wishes = { night: true, motion: true, signs: true, guide: true };
+const wishes = { night: true, motion: true, signs: true, guide: true, voices: true };
 try {
   const saved = JSON.parse(localStorage.getItem(WISH) || '{}');
   for (const k of Object.keys(wishes)) if (typeof saved[k] === 'boolean') wishes[k] = saved[k];
@@ -179,7 +182,8 @@ function bar(name, right, part, small, won) {
 }
 function show() {
   snapshot = '';
-  if (guest) { showGuest(); return; }
+  if (guest) { hush(); showGuest(); return; }
+  if (!me.on && (spot || tool || group >= 0)) hush(); // the card of a place needs the room
   const flow = flows(city), use = wants(city), most = room(city), folk = people(city);
   for (const g of GOODS) flow[g] -= use[g];
   for (const g of GOODS) {
@@ -223,6 +227,7 @@ function show() {
   if ($('folk-box').open) meetings();
   if ($('list-box').open) list();
   if ($('fuss-box').open) mischief();
+  if ($('role-box').open) roles();
   if ($('hall-box').open) {
     const all = city.items.filter((i) => i.kind === 'home' && !i.left);
     words($('almanac'), `${season.name} · ${date} · ${PACES[pace][0]}`);
@@ -241,7 +246,7 @@ function show() {
       $('swaps').replaceChildren(...list.map((o, k) => {
         const b = el('button', 'go', gone.includes(k) ? 'Done' : 'Swap'); b.type = 'button'; b.disabled = gone.includes(k) || gone.length >= SWAPS || city.goods[o.give] < o.n;
         b.setAttribute('aria-label', `Swap ${o.n} ${o.give} for ${o.m} ${o.get}`);
-        b.addEventListener('click', () => { const no = swap(city, k); tell(no || `${o.m} ${o.get} for ${o.n} ${o.give}. A fair swap.`); keep(); show(); });
+        b.addEventListener('click', () => { const no = swap(city, k); if (!no) deed(city, 'swap'); tell(no || `${o.m} ${o.get} for ${o.n} ${o.give}. A fair swap.`); keep(); show(); });
         return el('li', '', el('span', 'deal', icon(o.give), `${o.n} ${o.give}`, el('b', '', 'for'), icon(o.get), `${o.m} ${o.get}`), b);
       }));
     }
@@ -290,13 +295,13 @@ function verdict() {
     said('praise', v.good); said('misses', v.bad); $('misses-title').hidden = !v.bad.length;
   }
   $('speech').hidden = !v || v.read || Boolean(city.polis.trouble); // a warning comes first
-  const mess = city.polis.mess; $('fuss').hidden = !mess || mess.seen || !$('speech').hidden; if (mess) words($('fuss'), prank(city).name);
+  const mess = city.polis.mess; $('fuss').hidden = !mess || mess.seen || !$('speech').hidden; $('court').hidden = !quarrel(city) || !$('speech').hidden || !$('fuss').hidden; if (mess) words($('fuss'), prank(city).name);
 }
 /** The small sign that somebody wants to speak. */
 let caller = '';
 function call() {
   const all = waiting(city), c = all[0];
-  $('calls').hidden = !c || !$('speech').hidden || !$('fuss').hidden; // one voice at a time
+  $('calls').hidden = !c || !$('speech').hidden || !$('fuss').hidden || !$('court').hidden; // one voice at a time
   if (!c) return;
   words($('calls-word'), all.length > 1 ? `${nameOf(c)} and ${plural(all.length - 1, 'other')} want to speak` : `${nameOf(c)} wants to speak`);
   if (caller !== c.id) { caller = c.id; person($('caller'), personOf(c).look); }
@@ -346,18 +351,80 @@ function petRow(a, n) {
   b.addEventListener('click', () => { shut(); if (me.on) head(Math.floor(a.x), Math.floor(a.y)); else { guided = false; tool = spot = null; group = -1; picture.go(a.x, a.y); show(); greet(a); } $('stage').focus(); });
   return li;
 }
+// ---------- Pip in costume ----------
+
+const near = ['127.0.0.1', 'localhost'].includes(location.hostname); // where the wallet page and its Pip can be
+let rests = 0;
+const mask = new Image(); mask.src = 'wolf.svg';
+const spoken = {}; // the line that each said last, by moment
+let says = null; // who speaks now, and at which moment
+/** Lets Pip speak as the dog or the cat, after a line that says what has happened. A Pip on this computer may choose the line, else they come one after another. */
+async function speak(voice, moment, does = '') {
+  if (!wishes.voices || guest) return;
+  const mine = says = { voice, moment }, at = MOMENTS[moment], key = `${voice} ${at}`; let n = 0;
+  words($('talk-name'), SPEAKERS[voice].name); words($('talk-does'), does); $('talk-does').hidden = !does; $('talk').hidden = false;
+  mask.decode().then(() => costume($('talk-face'), mask, voice), () => {});
+  if (near && Date.now() > rests && fitting(voice, at, spoken[key]).length > 1) {
+    words($('talk-line'), '…');
+    try {
+      const { ask } = await import('./sign.js'), late = new Promise((done) => { setTimeout(done, 1500, {}); }), picked = await Promise.race([ask('realm/scene', choice(voice, at, spoken[key])), late]);
+      n = fitting(voice, at, spoken[key]).find((k) => String(k) === picked?.move) || 0;
+    } catch { rests = Date.now() + 300000; } // no Pip here
+    if (says !== mine) return;
+  }
+  n ||= nextLine(voice, at, spoken[key]); spoken[key] = n;
+  words($('talk-line'), line(voice, at, n));
+  $('talk-more').hidden = fitting(voice, at, n).length < 2 && moment !== 'sent' && moment !== 'played';
+}
+const hush = () => { says = null; $('talk').hidden = true; };
+$('talk-more').addEventListener('click', () => { if (says) speak(says.voice, 'press'); });
+$('talk-off').addEventListener('click', () => { hush(); $('stage').focus({ preventScroll: true }); });
+const said = (voice, moment) => [el('b', '', `${SPEAKERS[voice].name}: `), `“${line(voice, MOMENTS[moment], 1)}”`], saying = (...of) => el('p', 'said', ...said(...of));
+$('story').replaceChildren(...STORY.map((text) => el('p', '', text)), ...[EARTH, DOG, CAT].map((voice) => saying(voice, 'start')), ...[DOG, CAT].map((voice) => saying(voice, 'city')));
+
+/** What the player has done with puzzles, which are kept apart from the city. */
+function puzzled() {
+  try { const all = JSON.parse(localStorage.getItem('dukat-puzzles')); return { solved: all.filter((o) => o?.solved === true).length, mine: all.filter((o) => o?.mine === true).length }; } catch { return { solved: 0, mine: 0 }; }
+}
+const LEADS = { mayor: ['To the city hall', 'hall-box'], ferryman: ['To your cities', 'city-box'], puzzler: ['To the puzzles'], catcher: ['To the dogs and cats', 'fuss-box'] };
+/** The box in which the player chooses a role, and in which the judge hears a quarrel. */
+function roles() {
+  const now = roleOf(city), done = puzzled(), q = quarrel(city), at = document.activeElement?.dataset.role, key = JSON.stringify([now, q, Object.keys(ROLES).map((k) => ROLES[k].tasks.map((t) => Math.min(t.need, Math.floor(t.far(city, done)))))]);
+  if (key === $('roles').dataset.key) return;
+  $('roles').dataset.key = key;
+  words($('role-word'), now ? `In this city you are the ${titleOf(city, now, done) || ROLES[now].name.toLowerCase()}. In the picture you carry ${ROLES[now].holds}.` : 'You have not chosen a role in this city yet.');
+  $('case').hidden = !q;
+  if (q) {
+    words($('case-end'), ''); words($('case-word'), q.about);
+    for (const k of ['a', 'b']) $(`case-${k}`).replaceChildren(el('b', '', `${q[k].name}: `), `“${q[k].says}”`);
+    $('case-say').replaceChildren(...q.say.map(({ at, text }) => { const b = el('button', '', text); b.type = 'button'; b.addEventListener('click', () => { const end = rule(city, at); if (!end) return; keep(); show(); words($('case-end'), end); $('role-title').focus({ preventScroll: true }); $('role-box').scrollTop = 0; }); return b; }));
+  }
+  $('roles').replaceChildren(...Object.entries(ROLES).map(([k, r]) => {
+    const title = titleOf(city, k, done), b = el('button', k === now ? 'go' : '', k === now ? 'This is you' : `Become ${r.name.toLowerCase()}`), c = el('canvas'), li = el('li', 'block'); b.type = 'button'; b.dataset.role = k; b.setAttribute('aria-pressed', String(k === now));
+    b.addEventListener('click', () => { become(city, k); words($('case-end'), ''); keep(); show(); });
+    c.width = 160; c.height = 200; c.setAttribute('aria-hidden', 'true'); figure(c, mayor(look, k), 1);
+    li.append(c, el('div', '', el('h3', '', r.name), el('p', '', r.about), title ? el('p', 'said', `Title: ${title}`) : '', el('ul', '', ...r.tasks.map((t) => { const far = Math.min(t.need, Math.floor(t.far(city, done))); return bar(t.text, `${far}/${t.need}`, far / t.need, '', far >= t.need); })), el('div', 'acts', b)));
+    if (k === now && LEADS[k]) { const [word, to] = LEADS[k], a = to ? el('button', '', word) : el('a', 'button', word); if (to) { a.type = 'button'; a.addEventListener('click', () => box(to)); } else a.href = 'puzzles.html'; li.querySelector('.acts').append(a); }
+    return li;
+  }));
+  if (at) $('roles').querySelector(`[data-role="${at}"]`)?.focus({ preventScroll: true });
+}
+$('role-box').addEventListener('close', () => { words($('case-end'), ''); $('roles').dataset.key = ''; });
 /** The box about dogs and cats: what they have done now, how many there are, and what each is up to. */
 function mischief() {
   const now = prank(city), at = document.activeElement, kept = at?.closest('#strays') && at.dataset.item, lost = !now && at?.closest('#fuss-now');
   $('fuss-now').hidden = !now;
-  if (now) { words($('fuss-name'), now.name); words($('fuss-word'), now.tell); $('let-play').hidden = city.polis.mess.seen; }
+  if (now) {
+    words($('fuss-name'), now.name); words($('fuss-word'), now.tell);
+    for (const [id, voice] of [['fuss-dog', DOG], ['fuss-cat', CAT]]) { $(id).hidden = !wishes.voices; $(id).replaceChildren(...said(voice, city.polis.mess.kind)); }
+    $('let-play').hidden = city.polis.mess.seen; }
   words($('peace'), peace(city));
   $('strays').replaceChildren(...pets.map(petRow));
   if (kept) $('strays').querySelector(`[data-item="${kept}"]`)?.focus({ preventScroll: true });
   if (lost) $('fuss-title').focus({ preventScroll: true });
 }
-$('send-dog').addEventListener('click', () => { const did = sendDog(city); if (!did) return; $('fuss-title').focus({ preventScroll: true }); keep(); show(); shut(); tell(did, false, true); $('stage').focus({ preventScroll: true }); });
-$('let-play').addEventListener('click', () => { if (city.polis.mess) city.polis.mess.seen = true; keep(); show(); shut(); $('stage').focus({ preventScroll: true }); });
+$('send-dog').addEventListener('click', () => { const did = sendDog(city); if (!did) return; $('fuss-title').focus({ preventScroll: true }); keep(); show(); shut(); speak(DOG, 'sent', did); if (!wishes.voices) tell(did, false, true); $('stage').focus({ preventScroll: true }); });
+$('let-play').addEventListener('click', () => { if (city.polis.mess) city.polis.mess.seen = true; keep(); show(); shut(); speak(CAT, 'played'); $('stage').focus({ preventScroll: true }); });
 /** Where the things lie that they knocked over: at the market square, or on a road beside it. */
 function mess() {
   const now = city.polis?.mess; if (!now || guest) return null;
@@ -419,6 +486,7 @@ for (const d of document.querySelectorAll('dialog')) d.addEventListener('click',
 function preference(k, value) {
   wishes[k] = value; $(`set-${k}`).checked = value;
   try { localStorage.setItem(WISH, JSON.stringify(wishes)); } catch { /* until the page is closed */ }
+  if (k === 'voices' && !value) hush();
   show();
 }
 for (const k of Object.keys(wishes)) {
@@ -486,7 +554,7 @@ stage.addEventListener('pointermove', (e) => {
   if (drawing) { const at = picture.pick(...now); if (at && spot && (at[0] !== spot.x || at[1] !== spot.y)) pave(at); } else picture.drag(now[0] - was[0], now[1] - was[1]);
 });
 let met = null, until = 0; // the stray that was asked for last has a ring around it for a while
-const greet = (a) => { met = a; until = performance.now() + 4000; tell(`${strayName(a)}. ${about(a, true)}`, false, true); };
+const greet = (a) => { met = a; until = performance.now() + 4000; const does = `${strayName(a)}. ${about(a, true)}`; if (wishes.voices && !guest) speak(a.kind === 'dog' ? DOG : CAT, 'press', does); else tell(does, false, true); };
 /** If no building stands right in front of a plot, seen from here. */
 const unhidden = (x, y) => { const [u, v] = picture.spin(x + 0.5, y + 0.5); return [1, 2, 3].every((k) => { const [a, b] = picture.back(u + k, v + k), i = what(city, Math.floor(a), Math.floor(b)); return !i || KINDS[i.kind]?.line; }); };
 /** The stray under a finger, if there is one. */
@@ -499,7 +567,7 @@ const up = (e) => {
   if (e.type !== 'pointerup' || moved > 6) return;
   const at = picture.pick(...point(e));
   const pet = at && !tool && petAt(...point(e)); if (pet) { spot = null; group = -1; show(); greet(pet); }
-  if (me.on) { if (at) head(...at); return; }
+  if (me.on) { if (at && !pet?.own) head(...at); return; }
   if (pet) return;
   if (!at) { off(); return; }
   const same = spot && at[0] === spot.x && at[1] === spot.y;
@@ -655,14 +723,14 @@ function cities() {
     const c = all[n], pic = el('canvas'), button = (word, does, off) => { const b = el('button', 'go', word); b.type = 'button'; b.disabled = off; b.dataset.land = n; b.addEventListener('click', does); return b; };
     pic.width = pic.height = 144; pic.setAttribute('aria-hidden', 'true'); landscape(pic, landOf(n), c?.items);
     return el('li', '', pic, el('div', '', el('h3', '', land.name), el('p', 'quiet', c ? `${STAGES[c.best].name} · ${plural(people(c), 'person', 'people')}` : 'Nobody lives here yet')), el('div', 'rest', el('p', '', land.about),
-      n === here ? el('p', 'quiet', 'You are here.') : el('div', 'acts', c ? button(`Go to ${land.name}`, () => { const next = cityOn(n); if (next) travel(next); }, false) : button('Found a city', () => { if (!keep()) { words($('ship-word'), 'Saving is off in this browser, so a second city would be lost.'); return; } if (cityOn(n)) { counted = ''; cities(); return; } const next = found(city, n); if (next) travel(next); }, Boolean(no)))));
+      n === here ? el('p', 'quiet', 'You are here.') : el('div', 'acts', c ? button(`Go to ${land.name}`, () => { const next = cityOn(n); if (next) travel(next); }, false) : button('Found a city', () => { if (!keep()) { words($('ship-word'), 'Saving is off in this browser, so a second city would be lost.'); return; } if (cityOn(n)) { counted = ''; cities(); return; } const next = found(city, n); if (next) { deed(city, 'found'); travel(next); } }, Boolean(no)))));
   }));
   $('boats').hidden = founded < 2;
   $('boat-to').replaceChildren(...all.flatMap((c, n) => {
     if (!c || n === here) return [];
     const b = el('button', '', `Send to ${LANDS[n].name}`); b.type = 'button';
     b.addEventListener('click', () => {
-      const to = cityOn(n), good = $('cargo').value, why = to ? send(city, to, good) : 'That city can’t be read.';
+      const to = cityOn(n), good = $('cargo').value, why = to ? send(city, to, good) : 'That city can’t be read.'; if (!why) deed(city, 'boat');
       if (!why) { store(to); keep(); }
       words($('boat-word'), why || `The boat brings ${CARGO} ${good} to ${LANDS[n].name}.`); show();
     });
@@ -810,8 +878,7 @@ function busy(seconds, motion) {
   return out;
 }
 /** A Pip on this computer may decide for the citizens and find their words. The game's own rule does it where there is none. */
-const near = ['127.0.0.1', 'localhost'].includes(location.hostname);
-let rests = 0, thinks = false;
+let thinks = false;
 async function think() {
   const c = due(city), whose = city;
   if (thinks || !c) return;
@@ -882,6 +949,8 @@ function frame(now) {
   const wet = (x, y) => Boolean(flood?.now && flood.far[y * SIZE + x] > 0 && flood.far[y * SIZE + x] <= flood.most);
   if (animate) { const { hour, season } = daylight(city.minutes); roam(city, pets, seconds, { walkers, me: me.on ? me : null, hour, winter: season.name === 'Winter', wet, shown: unhidden }); } else aside(city, pets, wet);
 
+  if (thief(pets, !guest && city.polis?.mess?.kind === 'fish', me.on ? me : null, animate)) { const said = caught(city); pets[1].fish = pets[1].thief = false; keep(); show(); tell(said, false, true); }
+
   picture.fit();
   const map = [stage.width, stage.height, picture.dpr, view.x, view.y, view.zoom, view.turn, view.tilt, city.items.length, city.next, me.on].join();
   const at = me.on ? me.goal || spot : (tool && !guided && over) || spot;
@@ -898,9 +967,10 @@ function frame(now) {
   const mark = !at ? null : item ? { x: item.x, y: item.y, w: wide(item.kind) }
     : { x: place[0], y: place[1], w: tool ? wide(tool) : 1, good: tool ? !hinder(city, tool, ...place) : undefined };
   picture.draw(city, mark, [...walkers, ...busy(seconds, animate)],
-    { ...wishes, signs: wishes.signs && !guest, motion: animate, time: elapsed, ghost: tool, effects, calls, water, asks: city.polis.asks, gifts: seen(city), strays: animals(), mess: mess(), met: met && now < until ? met : null, host: guest?.host, me: me.on && { ...me, look } });
+    { ...wishes, signs: wishes.signs && !guest, motion: animate, time: elapsed, ghost: tool, effects, calls, water, asks: city.polis.asks, gifts: seen(city), strays: animals(), mess: mess(), met: met && now < until ? met : null, host: guest?.host, me: me.on && { ...me, look, role: guest ? null : roleOf(city) } });
   if (map !== lastMap) { lastMap = map; picture.map($('mini'), city, me.on && me); }
 }
 addEventListener('pagehide', keep);
 wardrobe(dress); dress(); show(); zoom(0);
+if (first) box('story-box');
 requestAnimationFrame(frame);
