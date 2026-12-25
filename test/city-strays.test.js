@@ -3,9 +3,10 @@ import { createRequire } from 'node:module';
 import test from 'node:test';
 
 const page = '../tools/dukat-chain/cmd/dukat-wallet/page/';
-const { build, hinder, restore } = await import(page + 'city-rules.js');
-const { free } = await import(page + 'mayor.js');
-const { about, aside, nameOf, poseOf, roam, stray, strays } = await import(page + 'strays.js');
+const { build, feels, hinder, pass, read, restore } = await import(page + 'city-rules.js');
+const { PRANKS, carts, chance, fetch, order, pairs, peace } = await import(page + 'mischief.js');
+const { free, route } = await import(page + 'mayor.js');
+const { DOGS, about, aside, heel, nameOf, ownDog, poseOf, readDog, roam, stray, strays } = await import(page + 'strays.js');
 const { examples } = createRequire(import.meta.url)('../scripts/check-city.cjs');
 const { saves } = await examples();
 const dice = (q = 1) => () => { q = Math.imul(q, 48271) >>> 0 || 1; return q % 2147483647 / 2147483647; };
@@ -16,13 +17,13 @@ function watch(city, see = {}, seconds = 1800, random = dice()) {
   const pets = strays(city), seen = new Set();
   for (let t = 0; t < seconds; t += 0.05) {
     see.move?.(t); roam(city, pets, 0.05, see, random);
-    assert.deepEqual(pets.map((a) => a.kind), ['dog', 'cat'], 'there is always one of each');
+    assert.deepEqual(pets.map((a) => a.kind), Array.from({ length: pairs(city) }, () => ['dog', 'cat']).flat(), 'always as many dogs as cats');
     for (const a of pets) { assert.ok(free(city, ...at(a)), `${a.kind} ${a.doing} at ${at(a)}`); assert.doesNotMatch(about(a), /undefined/); seen.add(`${a.kind} ${a.doing}`); }
   }
   return seen;
 }
 
-test('every city has a stray dog and a stray cat, and they change nothing in it', () => {
+test('every city has as many stray dogs as cats, more in a larger one, and they change nothing in it', () => {
   for (const [name, text] of Object.entries(saves)) {
     const city = restore(text), before = JSON.stringify(city), seen = watch(city, { hour: name === 'night' ? 23 : 12, winter: name === 'winter' }, 300);
     assert.equal(JSON.stringify(city), before, name);
@@ -56,4 +57,41 @@ test('the same city has the same two, and each pose is a different figure', () =
     for (let coat = 0; coat < 4; coat++) assert.ok(stray(kind, coat, 'stand', true).cubes.some(Boolean));
   }
   assert.equal(poseOf({ path: [], doing: 'sun' }), 'sleep'); assert.equal(poseOf({ path: [[1, 1]], doing: 'chase', runs: true }, 0.12), 'step');
+});
+
+test('the own dog walks behind the figure on free ground, waits, and falls asleep', () => {
+  const city = restore(saves.town), dog = ownDog(4), me = { x: 52.5, y: 48.5, way: [1, 0] };
+  heel(city, dog, me, 0.05); assert.ok(free(city, ...at(dog))); assert.ok(Math.hypot(dog.x - me.x, dog.y - me.y) < 1.6);
+  const path = route(city, me, 50, 90); let most = 0;
+  for (const [x, y] of path) for (let k = 0; k < 5; k++) { me.x += (x + 0.5 - me.x) / (5 - k); me.y += (y + 0.5 - me.y) / (5 - k); heel(city, dog, me, 0.05); most = Math.max(most, Math.hypot(dog.x - me.x, dog.y - me.y)); assert.ok(free(city, ...at(dog)), `${at(dog)}`); assert.equal(about(dog).includes('undefined'), false); }
+  assert.ok(most < 3, `it keeps up: ${most}`); assert.equal(dog.doing, 'heel');
+  for (let t = 0; t < 5; t += 0.05) heel(city, dog, me, 0.05); assert.equal(poseOf(dog), 'sit');
+  for (let t = 0; t < 15; t += 0.05) heel(city, dog, me, 0.05); assert.equal(poseOf(dog), 'sleep');
+  me.x = 60.5; me.y = 50.5; heel(city, dog, me, 0.05, true); assert.ok(Math.hypot(dog.x - 60.5, dog.y - 50.5) < 1.6, 'without movement it is simply there');
+  assert.equal(nameOf(dog), 'Your dog'); assert.equal(DOGS.length, 6);
+  for (const text of [null, '', '6', '-1', '1.5', 'x', '00']) assert.equal(readDog(text), 0); assert.equal(readDog('5'), 5);
+  assert.notDeepEqual(stray('dog', 1, 'sit', false, true).cubes, stray('dog', 1, 'sit').cubes);
+});
+
+test('mischief is mild, ends by itself with a gift, or at once with the own dog, and the same city always tells the same', () => {
+  const run = (days) => { const city = restore(saves.village), news = []; for (let d = 0; d < days * 24; d++) news.push(...pass(city, 60)); return { city, news }; };
+  assert.deepEqual(run(20), run(20));
+  const found = {}, city = restore(saves.village); assert.equal(pairs(city), 2);
+  for (let h = 0; h < 24 * 90 && Object.keys(found).length < 3; h++) { pass(city, 60); city.goods.fish = 50; const { mess } = city.polis; if (mess) found[mess.kind] ||= JSON.stringify(city); }
+  assert.deepEqual(Object.keys(found).sort(), Object.keys(PRANKS).sort());
+  for (const [kind, text] of Object.entries(found)) {
+    const mine = read(text), theirs = read(text), home = mine.items.find((i) => i.kind === 'home' && i.people), was = mine.goods.fish; assert.ok(mine, kind);
+    assert.equal(carts(mine), kind === 'street' ? 0.9 : 1); assert.equal(feels(mine, home).some(([t]) => t === 'a stall on its side'), kind === 'stall');
+    assert.ok(fetch(mine)); assert.equal(fetch(mine), null, 'a second press does nothing'); assert.equal(mine.goods.fish - was, kind === 'fish' ? 2 : 0); assert.equal(chance(mine), 0); assert.match(peace(mine), /quiet for now/);
+    for (let h = 0; h < 23; h++) { pass(mine, 60); assert.equal(mine.polis.mess, null); } assert.ok(read(JSON.stringify(mine)));
+    const news = []; while (theirs.polis.mess) news.push(...pass(theirs, 60)); assert.match(news.join(' '), /a cat has left (4 fish|4 flax|1 amber)/);
+  }
+});
+
+test('good order makes mischief rarer, a camp has none, and a strange save is refused', () => {
+  const camp = restore(saves.new), town = restore(saves.town); assert.equal(chance(camp), 0); assert.equal(pairs(camp), 1); assert.equal(pairs(town), 3);
+  assert.deepEqual(order(town), ['the moot under the linden']); assert.equal(chance(town), 40); town.items = town.items.filter((i) => i.kind !== 'moot'); assert.equal(chance(town), 60);
+  pass(town, 60); const text = (mess) => JSON.stringify({ ...town, polis: { ...town.polis, mess } }), good = { kind: 'stall', until: 90000, fish: 0, seen: false };
+  assert.ok(read(text(good))); assert.ok(read(text(undefined)), 'an older city'); for (const bad of [{ ...good, kind: 'toString' }, { ...good, until: '9' }, { ...good, fish: 0.5 }, { ...good, seen: 1 }, 7]) assert.equal(read(text(bad)), null);
+  const pets = strays(town); assert.equal(pets.length, 6); town.items.filter((i) => i.people).slice(1).forEach((i) => { i.people = 0; }); aside(town, pets); assert.equal(pets.length, 2);
 });

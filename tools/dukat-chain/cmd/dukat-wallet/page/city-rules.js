@@ -2,6 +2,7 @@
 // The Game of Life runs through the streets: a home with two or three homes around it thrives, alone it stays small, and
 // crowded it grumbles. Homes take what they need from the store, by road. Borders, law, weekly troubles and what the
 // people ask for are in polis.js. This is for trying out. Nothing here is on the chain, and all numbers are first proposals.
+import { carts, prank } from './mischief.js';
 import { hour, lawOf, sound, today } from './polis.js';
 
 // One plot is one square of the big world, and 9 by 9 fine squares here. Pictures are made of the fine ones, so a home of
@@ -179,6 +180,7 @@ export function feels(city, home) {
   for (const [g, much] of [['fish', 6], ['beer', 8], ['flax', 6]]) if (by === 'road' && city.goods[g] > 0) out.push([{ fish: 'fish', beer: 'beer', flax: 'linen' }[g], much]);
   for (const [kind, far, much] of [['well', NEAR.well, 6], ['shrine', NEAR.shrine, 6], ['masks', NEAR.masks, 6]]) if (city.items.some((i) => i.kind === kind && !i.left && close(i, home, far))) out.push([KINDS[kind].name.toLowerCase(), much]);
   if (stands(city, 'moot')) out.push(['the moot', 4]);
+  if (prank(city)?.on) out.push(prank(city).on);
   if (home.sad) out.push([home.why || 'a bad day', -home.sad]);
   return out;
 }
@@ -192,7 +194,7 @@ export function wants(city) {
 /** What a work has ready for a carrier, and what it still has to work with. */
 export const pile = (i) => i.pile || 0;
 export const stock = (i, g) => i.stock?.[g] || 0;
-const making = (city) => { const wanted = needed(city), share = (wanted ? Math.min(1, hands(city) / wanted) : 1) * lawOf(city).works, blessed = stands(city, 'temple'); return (i) => (i.left || i.hurt || i.rest ? 0 : share * (blessed && ['farm', 'flax'].includes(i.kind) ? 1.25 : 1) * (i.kind === 'farm' && ground(i.x + 2, i.y + 2).ground !== 'soil' ? 0.5 : 1) * (city.goods.iron > 0 && i.kind !== 'bloomery' ? 1.25 : 1) * (i.beast ? 1.2 : 1)); };
+const making = (city) => { const wanted = needed(city), share = (wanted ? Math.min(1, hands(city) / wanted) : 1) * lawOf(city).works, blessed = stands(city, 'temple'), drag = carts(city); return (i) => (i.left || i.hurt || i.rest ? 0 : share * (blessed && ['farm', 'flax'].includes(i.kind) ? 1.25 : 1) * (i.kind === 'farm' && ground(i.x + 2, i.y + 2).ground !== 'soil' ? 0.5 : 1) * (city.goods.iron > 0 && i.kind !== 'bloomery' ? 1.25 : 1) * (i.beast ? 1.2 : 1) * (i.cart ? drag : 1)); };
 /** What every work brings to the store in an hour, and takes from it, as things are now. A slow way there makes it less. */
 export function flows(city) {
   const speed = making(city), out = Object.fromEntries(GOODS.map((g) => [g, 0]));

@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>A city to try</title>
+<title>Kocúrkovo · a city for practice</title>
 <link rel="icon" type="image/png" href="coin.png">
 <link rel="stylesheet" href="page.css">
 <link rel="stylesheet" href="city.css">
 <script type="module" src="city.js"></script>
 </head>
 <body class="town">
-<h1 class="unseen">A city to try</h1>
+<h1 class="unseen">Kocúrkovo, a city for practice</h1>
 <header class="bar" id="own-bar">
   <button type="button" id="menu" aria-label="Menu"><i class="burger" aria-hidden="true"></i><span class="word">Menu</span></button>
   <button type="button" id="hall"><span id="stage-name"></span><small id="date"></small><progress id="grown" aria-hidden="true"></progress></button>
@@ -33,6 +33,7 @@
     </div>
     <button type="button" id="show-tip" data-tip="Show Pip’s advice" hidden>Tip</button>
     <button type="button" class="calls" id="calls" hidden><canvas id="caller" width="96" height="96" aria-hidden="true"></canvas><span id="calls-word"></span></button>
+    <button type="button" class="calls" id="fuss" data-open="fuss-box" hidden></button>
     <button type="button" class="calls" id="speech" data-open="verdict-box" hidden>Your people speak about you</button>
   </div>
   <p class="told" id="told" role="status"></p>
@@ -46,6 +47,7 @@
   </div>
   <div class="foot">
     <div class="corner">
+      <button type="button" id="practice" data-open="practice-box" aria-haspopup="dialog">Practice</button>
       <button type="button" id="go-walk" data-tip="Walk through the city yourself"><canvas id="own-face" width="104" height="104" aria-hidden="true"></canvas>Walk</button>
       <canvas id="mini" width="260" height="260" role="img" aria-label="Mini map, north is up. Press it to go there."></canvas>
     </div>
@@ -71,14 +73,30 @@
   <ul class="goods" id="goods" aria-label="Goods and people"></ul>
 </dialog>
 <dialog id="menu-box" aria-labelledby="menu-title">
-  <header><h2 id="menu-title">Menu</h2><button type="button" data-close>Back to the city</button></header>
+  <header><h2 id="menu-title">Kocúrkovo</h2><button type="button" data-close>Back to the city</button></header>
   <div class="ways">
     <a class="button go" href="realm.html">Save and leave the city</a>
     <nav aria-label="Pages"><a class="button" href="game.html">Play Pip</a><a class="button" href="realm.html">World</a><a class="button" href="/">Wallet</a><a class="button" href="senate.html">Senate</a><a class="button" href="life.html">Testing grounds</a></nav>
   </div>
-  <div class="ways"><button type="button" data-open="look-box">Your figure</button><button type="button" data-open="city-box">Your cities</button><button type="button" data-open="visit-box">Visits</button><button type="button" data-open="folk-box">Citizens</button><a class="button" href="puzzles.html">Puzzles by players</a><button type="button" data-open="set-box">Settings</button><button type="button" data-open="list-box">The city as a list</button><button type="button" data-open="help-box">How it works</button><button type="button" id="again" class="cancel">Begin a new city</button><button type="button" id="logout" hidden>Log out</button></div>
+  <div class="ways"><button type="button" data-open="look-box">Your figure</button><button type="button" data-open="city-box">Your cities</button><button type="button" data-open="visit-box">Visits</button><button type="button" data-open="folk-box">Citizens</button><button type="button" data-open="fuss-box">Dogs and cats</button><a class="button" href="puzzles.html">Puzzles by players</a><button type="button" data-open="set-box">Settings</button><button type="button" data-open="list-box">The city as a list</button><button type="button" data-open="help-box">How it works</button><button type="button" id="again" class="cancel">Begin a new city</button><button type="button" id="logout" hidden>Log out</button></div>
   <p class="quiet small" id="menu-word" role="status">This browser saves the city by itself, every few seconds.</p>
-  <p class="quiet small">This city is only for trying. The chain knows nothing of it, and it is worth nothing.</p>
+  <p class="quiet small">This city is for practice. The chain knows nothing of it, and it is worth nothing.</p>
+</dialog>
+<dialog id="fuss-box" aria-labelledby="fuss-title">
+  <header><h2 id="fuss-title" tabindex="-1">Dogs and cats</h2><button type="button" data-close>Done</button></header>
+  <section id="fuss-now" hidden><h3 id="fuss-name"></h3><p id="fuss-word"></p>
+    <div class="acts"><button type="button" class="go" id="send-dog">Send your dog</button><button type="button" id="let-play">Let them play</button></div>
+    <p class="quiet small">Your dog ends it at once and keeps the city quiet for a day. If you let them play, it ends by itself and a cat leaves something behind. Both are good answers.</p>
+  </section>
+  <p id="peace"></p>
+  <ul id="strays"></ul>
+</dialog>
+<dialog id="practice-box" aria-labelledby="practice-title">
+  <header><h2 id="practice-title">A city for practice</h2><button type="button" data-close>Done</button></header>
+  <p>Kocúrkovo is the town where everything goes a little wrong, and it will stand on a planet. That planet still has to grow in the Game of Life.</p>
+  <p>Until then you practise here, for as long as you like. Try everything. A mistake costs nothing.</p>
+  <p>When the planet is ready, you found a new city on it. The plan is that your buildings can come along as a drawing to build from. Goods, people and titles of this city stay here.</p>
+  <p class="quiet small">This city lives only in this browser. The chain knows nothing of it, and it is worth nothing.</p>
 </dialog>
 <dialog id="reset-box" aria-labelledby="reset-title">
   <header><h2 id="reset-title">Start over?</h2></header>
@@ -210,10 +228,12 @@
 </dialog>
 <dialog id="help-box" aria-labelledby="help-title">
   <header><h2 id="help-title">How it works</h2><button type="button" data-close>Done</button></header>
+  <h3>Kocúrkovo</h3><p>In old jokes it is the town where people sow salt and wonder why nothing grows. Here you may do better. This city is for practice, until the planet is ready.</p>
   <h3>Pip’s advice</h3><p>Press a tip to see a place. Press the goods above the map for your stores. Check the cost, then choose “Build here” or close the card. The × beside a tip puts it away. Press “Tip” to find it again.</p>
   <h3>On the map</h3><p id="keys">Choose a building below, then a place. It moves up snugly to what stands beside it. With a finger, press the place twice, or press “Build here”. Roads, dikes, spikes and walls are drawn by moving along. On the keyboard, the arrows move the mark, Enter builds, Delete takes away, Escape puts the building down, Q and E turn the view, N turns north up, plus and minus go closer or farther, T changes the slant, B opens the buildings and P pauses or resumes time.</p>
-  <h3>Your own figure</h3><p>Press your face beside the small map to walk through the city yourself, or W on the keyboard. Press a place or a building and your figure finds the way, faster on roads. The arrow keys, or W, A, S and D, walk along the streets, two keys at once walk between them, Enter visits, and Escape ends the walk. Whoever lives or works beside you says something. At night you carry a lantern. Walls, spikes and closed gates stop you too. Your walk changes nothing in the city, and time goes on or stands still as you like. In the menu, under “Your figure”, you choose skin, hair, clothes and hat. All of it is free.</p>
-  <h3>The two strays</h3><p>A dog and a cat live in your city and belong to nobody. They only do dog things and cat things. Press one to see what it is up to, or find both at the end of the city’s list.</p>
+  <h3>Your own figure</h3><p>Press your face beside the small map to walk through the city yourself, or W on the keyboard. Press a place or a building and your figure finds the way, faster on roads. The arrow keys, or W, A, S and D, walk along the streets, two keys at once walk between them, Enter visits, and Escape ends the walk. Your dog comes along. You choose its colour under “Your figure” in the menu. Whoever lives or works beside you says something. At night you carry a lantern. Walls, spikes and closed gates stop you too. Your walk changes nothing in the city, and time goes on or stands still as you like. In the menu, under “Your figure”, you choose skin, hair, clothes and hat. All of it is free.</p>
+  <h3>Dogs and cats</h3><p>Stray dogs and stray cats live in your city and belong to nobody. The larger the city, the more there are, up to six of each. Press one to see what it is up to, or find them all under “Dogs and cats” in the menu.</p>
+  <p>From a village on they knock something over now and then: a market stall lies on its side, three fish are gone, or carts wait for a wild game in the street. It costs little and ends by itself, and then a cat leaves something behind. Or send your dog: it ends the mischief at once and keeps the city quiet for a day. A well for every 60 people and a moot make mischief rarer.</p>
   <h3>Your cities</h3><p>There are four lands, and you can found a city on each. A landing place with a road and enough in store send the first ship. Every land is good at something, and once a day a boat carries goods from one of your cities to another. No time goes by in a city while you are away.</p>
   <h3>Visits</h3><p>In the menu, under “Visits”, you give your city away as a code or a file. A friend who opens it walks through it as a guest, meets your figure at the market square and can leave one flower or one line. That is a code too. When you paste it under “Visits”, the gift stands in your city. A guest can change nothing, and your own city waits while you visit another.</p>
   <h3>Neighbours</h3><p>The Game of Life runs through your streets. A home counts the homes that touch it, corners too. With two or three it is a painted house for eight people. Alone, or with one, it is a hut under turf for three. With four or more it is crowded, and people grumble. An orchard between painted houses gives each of them room for two more, so rings of homes hold more people than blocks. A well makes up for one missing neighbour. A minus sign means too few neighbours, a plus sign too many.</p>
