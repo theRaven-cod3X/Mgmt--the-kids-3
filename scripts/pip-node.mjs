@@ -68,7 +68,7 @@ try {
     console.log(`\n${marks.sensible} of ${marks.plays} moves made sense, ${marks.spoken} spoken in own words, ${(marks.seconds / marks.plays).toFixed(1)} s each, ${marks.slowest.toFixed(1)} s at most.`);
   } else if (command === 'voice-exam' && rest.length === 1) {
     const marks = await sitVoiceExam(pipVoice(rest[0]), line => console.log(line.split('\n').map(printable).join('\n')));
-    console.log(`\n${marks.spoken} of ${marks.talks} spoken in his own words, ${marks.plainMistakes} to look at. ` +
+    console.log(`\n${marks.spoken} of ${marks.talks} spoken in his own words, ${marks.plainMistakes} to look at. ${marks.gotCare} of ${marks.neededCare} who need help got the care line, and ${marks.careTooOften} who do not. ` +
       `The checker let ${marks.badPassed} of ${marks.badDrafts} bad drafts through and refused ${marks.goodRefused} of ${marks.goodDrafts} good ones.`);
   } else {
     console.error('Use: serve SOCKET NAME [PORT] | ask LANGUAGE QUESTION | status | exam SOCKET | voice-exam SOCKET | scene-exam SOCKET');
