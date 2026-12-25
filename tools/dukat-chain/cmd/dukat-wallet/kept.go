@@ -31,11 +31,12 @@ type keptWalk struct {
 
 type keptCrossing struct {
 	realm.Passage
-	Chain          string
-	Leaves, Heads  uint32
-	Name           string
-	Log            realm.Steered
-	Tick, AtX, AtY int
+	Chain                 string
+	Leaves, Heads, Beyond uint32
+	Goal                  string
+	Name                  string
+	Log                   realm.Steered
+	Tick, AtX, AtY        int
 }
 
 func (all *walks) file(what, address string) string {
@@ -172,7 +173,7 @@ func (all *walks) saveSail(v *crossing) {
 		return
 	}
 	v.saved = time.Now()
-	all.keep("voyages", v.Player, keptCrossing{Passage: v.Passage, Chain: v.chain, Leaves: v.from, Heads: v.to, Name: v.name, Log: v.log, Tick: v.Tick, AtX: v.X, AtY: v.Y})
+	all.keep("voyages", v.Player, keptCrossing{Passage: v.Passage, Chain: v.chain, Leaves: v.from, Heads: v.to, Beyond: v.beyond, Goal: v.goal, Name: v.name, Log: v.log, Tick: v.Tick, AtX: v.X, AtY: v.Y})
 }
 
 // crossing is a wallet's voyage, from memory or from its file, or nil. The caller holds the lock.
@@ -184,7 +185,7 @@ func (all *walks) crossing(address string) *crossing {
 	if all.kept("voyages", address, &k) != nil || k.Player != address {
 		return nil
 	}
-	v := &crossing{Voyage: realm.Sail(k.Passage, nil), chain: k.Chain, from: k.Leaves, to: k.Heads, name: k.Name, log: k.Log, saved: time.Now()}
+	v := &crossing{Voyage: realm.Sail(k.Passage, nil), chain: k.Chain, from: k.Leaves, to: k.Heads, beyond: k.Beyond, goal: k.Goal, name: k.Name, log: k.Log, saved: time.Now()}
 	for _, b := range k.Log {
 		for range int(b>>4) + 1 {
 			if v.Steer(b&15) != nil {

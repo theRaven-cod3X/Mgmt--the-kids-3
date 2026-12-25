@@ -42,6 +42,7 @@ var (
 	askPrefix    = []byte{0x07} // by the game's ID
 	openedPrefix = []byte{0x08} // the planet a game has opened, by the game's ID
 	keptPrefix   = []byte{0x09} // the finished board of an ask, by the game's ID
+	partPrefix   = []byte{0x0b} // the number of a planet's part, by the planet and the place
 	shipPrefix   = []byte{0x0a} // by number, from 1
 )
 
@@ -191,9 +192,9 @@ func (p *site) savePlayer(ctx context.Context, who sdk.AccAddress, one *Player) 
 // world is the planet as it is now, without the finished board on its first land.
 func (p *site) world(ctx context.Context) World { return World{Seed: p.Seed, Tide: p.rules.tide(ctx)} }
 
-// grown is that board, or nothing on the first planet.
+// grown is that board, or nothing on the first planet and on the parts that ships found.
 func (p *site) grown(ctx context.Context) (*Grown, error) {
-	if p.Id == 0 {
+	if p.Id == 0 || p.IsPart() {
 		return nil, nil
 	}
 	board, err := p.store.OpenKVStore(ctx).Get(numbered(boardPrefix, p.Id))
@@ -543,7 +544,7 @@ func (s server) Realm(ctx context.Context, req *QueryRealmRequest) (*QueryRealmR
 	if err != nil {
 		return nil, err
 	}
-	res := &QueryRealmResponse{Realm: p.rules, Tide: uint32(p.rules.tide(ctx)), Planet: p.Planet}
+	res := &QueryRealmResponse{Realm: p.rules, Tide: uint32(p.rules.tide(ctx)), Planet: p.Planet, Endless: true}
 	grown, err := p.grown(ctx)
 	if grown != nil {
 		res.Board = grown.Board

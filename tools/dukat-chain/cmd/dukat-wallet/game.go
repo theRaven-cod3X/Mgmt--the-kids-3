@@ -192,6 +192,9 @@ func gameWords(msgs []sdk.Msg) string {
 		case *realm.MsgLaunch:
 			return "Build the ship " + m.Name + onPlanet(m.Planet)
 		case *realm.MsgSail:
+			if m.Beyond > 0 && int(m.Beyond) < len(edges) {
+				return fmt.Sprintf("Hand in voyage %d of ship %d, past the %s edge", m.Number, m.Ship, edges[m.Beyond])
+			}
 			return fmt.Sprintf("Hand in voyage %d of ship %d, to %s", m.Number, m.Ship, toPlanet(m.To))
 		case *realm.MsgGiveShip:
 			return fmt.Sprintf("Give ship %d to %s", m.Id, m.To)
@@ -718,7 +721,7 @@ func (c *chain) answered(res *sdk.TxResponse, out object) error {
 			if err := x.Unmarshal(any.Value); err != nil {
 				return err
 			}
-			out["first"] = x.First
+			out["first"], out["planet"], out["found"] = x.First, x.Planet, x.Found
 		case sdk.MsgTypeURL(&realm.MsgTripResponse{}):
 			var x realm.MsgTripResponse
 			if err := x.Unmarshal(any.Value); err != nil {

@@ -123,4 +123,27 @@ func TestAShipCrossesTheOcean(t *testing.T) {
 	require.Equal(t, true, there(other)["reached"])
 	_, problem = visit(t, "/api/realm/begin", begin)
 	require.Empty(t, problem)
+
+	// Past the eastern edge lies a part that nobody has seen. The planet grows by it.
+	east, _ := realm.PartSeed(seeds[1], 1, 0)
+	_, problem = visit(t, "/api/ships/sail", answers{"address": other, "ship": 1, "beyond": 2})
+	require.Empty(t, problem)
+	_, log, err := pilot.Cross(realm.Passage{From: seeds[1], To: east, Length: 256, Player: other, Ship: 1, Number: 3})
+	require.NoError(t, err)
+	for _, b := range log {
+		for left := int(b>>4) + 1; left > 0; left -= 10 {
+			_, problem = visit(t, "/api/ships/steer", answers{"address": other, "way": b & 15, "times": min(left, 10)})
+			require.Empty(t, problem)
+		}
+	}
+	found := do(friend, answers{"do": "sail"})
+	require.Equal(t, []any{true, true, 2.0}, []any{found["first"], found["found"], found["planet"]})
+	planets, problem := visit(t, "/api/planets?address="+other, nil)
+	require.Empty(t, problem)
+	require.Equal(t, true, planets["endless"])
+	part := planets["planets"].([]any)[2].(answers)
+	require.Equal(t, []any{1.0, 1.0, 0.0, true, false}, []any{part["of"], part["east"], part["south"], part["found"], part["mine"]})
+	require.Contains(t, part["name"], ", 1 east")
+	_, problem = visit(t, "/api/realm/begin", answers{"address": other, "planet": 2, "start": realm.Gates(east)[0].Land()})
+	require.Empty(t, problem)
 }
