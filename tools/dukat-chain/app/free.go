@@ -16,7 +16,8 @@ import (
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
 )
 
-// Democracy is free (the Charter, Part I): voting, proposing, endorsing and serving cost a member nothing. A
+// Democracy is free (the Charter, Part I): voting, proposing, endorsing and serving cost a member nothing.
+// Neither does the daily report that shares out the validators' jobs. A
 // transaction that only does such things names the treasury as the one who pays its fee, and the treasury pays. It is
 // the SDK's own fee grant, except that nobody has to grant it.
 
@@ -34,6 +35,9 @@ func (t treasuryPays) UseGrantedFees(ctx context.Context, granter, grantee sdk.A
 		return t.FeegrantKeeper.UseGrantedFees(ctx, granter, grantee, fee, msgs)
 	}
 	for _, msg := range msgs {
+		if report, ok := msg.(*dukat.MsgReportWaiting); ok && len(msgs) == 1 && t.app.Dukat.MayReport(ctx, grantee, report.Operator) == nil {
+			return t.app.Dukat.CountFree(ctx, grantee)
+		}
 		if !decides(msg, grantee) {
 			return sdkerrors.ErrUnauthorized.Wrap("the treasury pays only for a member's votes, proposals and service")
 		}

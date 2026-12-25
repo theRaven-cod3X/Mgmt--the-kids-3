@@ -33,10 +33,26 @@ This is the program a validator runs. It uses the Cosmos SDK 0.55.2 and CometBFT
 | Every payment travels in a world and pays a small fee for it | `envelope/`. It comes out of what the transaction offers above the base fee. Validators, Pip's purse and the world's owner share it, and the rest is burned |
 | A new version of the program begins only after a vote on its checksum | `x/upgrade`, with the timelock as its only authority (`app/upgrades.go`) |
 | The treasury secures the chain in equal parts | `MsgStakeTreasury`, only by vote. `MsgShareTreasuryStake` keeps the parts equal and brings the rewards home |
+| Validators share the jobs for Pip's model by need | `MsgOfferJobs` and `MsgReportWaiting`, and one sharing a day (see below). No pay and no penalty |
 | Training work is paid from the contributor pool | The Assembly posts a task with `MsgPostTask`. Members hand in seals, the auditor opens the result, and whoever reached it gets an equal share if at least two did. Playing never pays |
 | Every shared world is replayed | `MsgRecordWorld` runs [the keeper in tools/worldchain](../worldchain/README.md). A false world fails and is not kept |
 
 Three things are left out on purpose. There is no `gov` module, because coins never vote. There is no `mint` module, so nothing can make new dukáty. There is no wallet command: `dukatd` cannot make, import or sign with a wallet key, and `broadcast` only sends what was signed elsewhere.
+
+## Jobs for Pip's model
+
+The validators' computers can also train Pip's model (`train`), answer for Pip (`answer`), play the world game's characters (`characters`) and suggest worlds (`worlds`). `dukat/jobs.go` shares this out. `dukatd query dukat jobs` shows the day's list.
+
+1. **An operator offers what it likes**, with `MsgOfferJobs`. No jobs ends the offer at once. Nothing is compulsory, and a weak laptop can stay a validator without any job.
+2. **Each computer reports once a day** how many seconds requests waited there, added up for each job, with `MsgReportWaiting`. Never what anybody asked. The operator can name a **helper**, an account that may only do this. So the operator's key stays off that computer. The helper needs no coins, because the treasury pays for its reports.
+3. **At the first block of a day (UTC) each one gets the job that comes first there.** Other jobs it offers can still be done in between. A validator that is jailed or out of the bonded set gets none.
+   - An open training task first gets the trainers it lacks. Whoever trained for it yesterday goes on, then come those with the fewest training days. The auditor is never called, and the last computer that answers for Pip never leaves him. Any member can still train without being called.
+   - The rest is divided so that the longest wait for each computer becomes as short as it can. A job's wait is the middle report of those who had it yesterday, times their number. So with three or more of them, one who exaggerates changes nothing. With one or two, it can.
+4. **Nobody is paid, punished or given weight for a job.** The chain cannot see whether it was done, or done well. Only checked training is paid, as below.
+
+If all seals of a task are in but do not agree, nobody new is called. Another member can still hand one in, or the Assembly cancels the task. Offers do not move to a new chain; operators make them again.
+
+**Not built yet:** the wallet's and `dukat-pip`'s commands for this, and the private connections on which a computer answers for others.
 
 ## Training work
 
