@@ -56,7 +56,8 @@ progress::-moz-progress-bar{background:var(--go-edge)}
 #needle[data-turn="1"]{rotate:90deg}#needle[data-turn="2"]{rotate:180deg}#needle[data-turn="3"]{rotate:270deg}
 #needle b{margin-top:-1px;color:var(--bad)}#needle::after{content:"";width:3px;height:11px;background:var(--word)}
 .foot{position:absolute;inset:auto 0 0;display:grid;grid-template-columns:minmax(0,1fr);pointer-events:none}.foot>*{pointer-events:auto}
-.corner{justify-self:end;display:flex;align-items:end;gap:8px;margin:0 10px 6px}.foot>.corner{pointer-events:none}.corner>*{pointer-events:auto}
+.corner{justify-self:stretch;justify-content:end;display:flex;align-items:end;gap:8px;margin:0 10px 6px}.foot>.corner{pointer-events:none}.corner>*{pointer-events:auto}
+#practice{white-space:nowrap;font-size:.85rem;margin-right:auto;margin-left:max(10px,env(safe-area-inset-left));min-height:44px;padding:5px 14px 8px;background:var(--here);color:var(--ink);filter:drop-shadow(0 1px 2px #24130a)}.guest #practice{display:none}
 #go-walk{display:grid;justify-items:center;gap:0;padding:4px 8px 7px;min-height:44px;line-height:1.1;background:var(--ground);filter:drop-shadow(0 1px 2px #24130a)}#go-walk canvas{width:44px;height:44px;border-radius:7px}
 #mini{width:132px;height:132px;cursor:pointer;filter:drop-shadow(0 1px 2px #24130a)}
 .walk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:8px 12px max(8px,env(safe-area-inset-bottom));background:var(--ground);border-top:2px solid var(--rule);max-height:42dvh;overflow-y:auto}

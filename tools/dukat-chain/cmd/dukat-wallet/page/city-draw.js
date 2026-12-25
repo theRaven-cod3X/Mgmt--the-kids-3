@@ -366,7 +366,7 @@ export class Picture {
     const ring = (a, z) => { const [x, y] = this.at(...this.spin(a.x, a.y), z + 2); p.beginPath(); p.ellipse(x, y, this.step * 0.55, this.step * 0.55 * this.q, 0, 0, 7); p.fillStyle = '#FFD25C'; p.globalAlpha = 0.45; p.fill(); p.globalAlpha = 1; p.lineWidth = 2 * this.dpr; p.strokeStyle = '#24130A'; p.stroke(); };
     for (const a of look.strays || []) {
       const pose = poseOf(a, time), fish = a.fish && pose !== 'sleep'; if (a === look.met) ring(a, this.level(Math.floor(a.x), Math.floor(a.y)) * this.lift);
-      small(`stray ${a.kind} ${a.coat} ${pose}${fish ? ' fish' : ''}`, () => stray(a.kind, a.coat, pose, fish), a.x, a.y, this.level(Math.floor(a.x), Math.floor(a.y)) * this.lift, 5, 12, this.side(a.x, a.y, a.way));
+      small(`stray ${a.kind} ${a.coat} ${pose}${fish ? ' fish' : ''}${a.own ? ' own' : ''}`, () => stray(a.kind, a.coat, pose, fish, a.own), a.x, a.y, this.level(Math.floor(a.x), Math.floor(a.y)) * this.lift, 5, 12, this.side(a.x, a.y, a.way));
     }
     for (const g of look.gifts || []) small(`gift ${g.flower ?? 'line'}`, () => keepsake(g), g.x + 0.5, g.y + 0.5, this.level(g.x, g.y) * this.lift, g.flower === undefined ? 5 : 9);
     const { me, host } = look;

@@ -1,18 +1,21 @@
-// A stray dog and a stray cat live in every city. They belong to nobody and do dog things and cat things. They are only
-// to look at: they take nothing from the store, stand in nobody's way, and no saved city knows of them.
+// A stray dog and a stray cat live in every city. They belong to nobody and do dog things and cat things. The player has a
+// dog too, with a red collar, which walks along with the figure. All three are only to look at: they take nothing from the store, stand in nobody's way, and no saved city knows of them.
 import { ground, what, wide } from './city-rules.js';
 import { Blocks } from './blocks.js';
 import { doorstep, free, route } from './mayor.js';
 
 const DARK = '#2B1D17', PINK = '#D98C8C', FISH = '#8FB9CE';
-const COATS = { dog: [['#B9793F', '#F3E3C3'], ['#4A3A33', '#C98A4A'], ['#E8DCC4', '#8A5A38'], ['#8C8378', '#EDE6DA']], cat: [['#D9822F', '#FFE9C9'], ['#33303A', '#F4F0EA'], ['#8D8A88', '#E9E6E0'], ['#F4EEE3', '#C9762F']] };
-/** A dog or a cat in cubes, looking at +x. `pose` is `stand`, `step`, `sit` or `sleep`, and `fish` is what a cat has in its mouth. */
-export function stray(kind, coat = 0, pose = 'stand', fish = false) {
+const COATS = { dog: [['#B9793F', '#F3E3C3'], ['#4A3A33', '#C98A4A'], ['#E8DCC4', '#8A5A38'], ['#8C8378', '#EDE6DA'], ['#D9AE62', '#F4E3BD'], ['#2F2C33', '#F4F0EA']], cat: [['#D9822F', '#FFE9C9'], ['#33303A', '#F4F0EA'], ['#8D8A88', '#E9E6E0'], ['#F4EEE3', '#C9762F']] };
+/** The dogs that a player can choose from, in words. */
+export const DOGS = ['Brown', 'Dark', 'White', 'Grey', 'Golden', 'Black'];
+const COLLAR = '#C8352F', TAG = '#FFC857';
+/** A dog or a cat in cubes, looking at +x. `pose` is `stand`, `step`, `sit` or `sleep`, `fish` is what a cat has in its mouth, and `own` puts a collar on. */
+export function stray(kind, coat = 0, pose = 'stand', fish = false, own = false) {
   const dog = kind === 'dog', [fur, light] = COATS[kind][coat], m = new Blocks(12, 5, 13), tall = dog ? 3 : 2, long = dog ? 6 : 5;
   if (pose === 'sleep') { // rolled up, with the nose on the tail
     m.box(2, 0, 0, long, 5, 2, fur); m.box(3, 1, 2, long - 2, 3, 1, fur); m.box(2, 0, 0, 1, 1, 2, null); m.box(2, 4, 0, 1, 1, 2, null);
     m.box(long, 0, 1, 3, 3, 2, fur); m.set(long + 2, 1, 1, dog ? DARK : PINK); for (const y of [0, 2]) m.set(long, y, 3, dog ? light : fur);
-    m.box(3, 4, 0, long, 1, 1, light); return m;
+    m.box(3, 4, 0, long, 1, 1, light); if (own) { m.box(long - 1, 0, 1, 1, 5, 2, COLLAR); m.set(long - 1, 0, 1, TAG); } return m;
   }
   const sits = pose === 'sit', neck = 2 + long - 1, high = sits ? 3 : tall;
   if (sits) { m.box(2, 1, 0, 3, 3, 3, fur); m.box(3, 1, 2, long - 2, 3, 3, fur); for (const y of [1, 3]) m.box(neck - 1, y, 0, 1, 1, 3, light); }
@@ -25,6 +28,7 @@ export function stray(kind, coat = 0, pose = 'stand', fish = false) {
   for (const y of [1, 3]) m.set(neck + 2, y, top + (dog ? 2 : 1), DARK);
   for (const y of [0, 4]) if (dog) m.box(neck, y, top + 1, 1, 1, 3, light); else m.set(neck + 1, y, top + 3, fur);
   if (sits) m.box(0, 2, 0, 2, 1, 1, fur); else if (dog) { m.box(1, 2, tall + 2, 1, 1, 2, fur); m.set(0, 2, tall + 4, light); } else { m.box(1, 2, tall + 1, 1, 1, 4, fur); m.set(0, 2, tall + 5, light); }
+  if (own) { m.box(neck - 1, 0, top - 1, 2, 5, 1, COLLAR); m.set(neck, 0, top - 1, TAG); m.set(neck + 1, 2, top - 1, TAG); }
   if (fish) m.box(neck + 3, 0, top, 1, 5, 1, FISH);
   return m;
 }
@@ -32,13 +36,13 @@ export function stray(kind, coat = 0, pose = 'stand', fish = false) {
 const WALK = 1.9, RUN = 4.8; // plots in a second
 /** What each of them can be doing, in words. */
 const TELL = {
-  dog: { sun: 'It sleeps in the sun.', bed: 'It sleeps against a warm wall.', walk: 'It trots along with a plan of its own.', sniff: 'It reads the news with its nose.', beg: 'It sits at a door and looks hungry. It has eaten twice.', follow: 'It follows somebody who does not know it yet.', mayor: 'It walks behind you, as if you were its mayor.', chase: 'It chases the cat. It has never caught her.', puzzled: 'It wonders where the cat went.' },
+  dog: { sun: 'It sleeps in the sun.', bed: 'It sleeps against a warm wall.', walk: 'It trots along with a plan of its own.', sniff: 'It reads the news with its nose.', beg: 'It sits at a door and looks hungry. It has eaten twice.', follow: 'It follows somebody who does not know it yet.', mayor: 'It walks behind you, as if you were its mayor.', chase: 'It chases the cat. It has never caught her.', puzzled: 'It wonders where the cat went.', heel: 'It walks where you walk.', waits: 'It waits until you go on.', naps: 'It has fallen asleep at your feet.' },
   cat: { sun: 'She sleeps in the sun.', bed: 'She sleeps against a warm wall.', walk: 'She goes where she likes.', wash: 'She washes a paw. Do not disturb.', mouse: 'She watches a hole in the wall.', steal: 'She looks at the fish. The fish is not looking back.', carry: 'She carries a fish. Nobody saw anything.', eat: 'She eats a fish that nobody will miss.', tease: 'She walks past the dog, slowly, on purpose.', flee: 'She runs from the dog. She could run faster.', smug: 'She looks down at the dog and yawns.' },
 };
-export const nameOf = (a) => `Stray ${a.kind}`;
+export const nameOf = (a) => (a.own ? 'Your dog' : `Stray ${a.kind}`);
 /** What one of them is up to, and `short` leaves out what is always so. */
 export const about = (a, short) => `${TELL[a.kind][a.doing]}${short ? '' : ` ${a.kind === 'dog' ? 'It belongs' : 'She belongs'} to nobody.`}`;
-const SLEEPS = ['sun', 'bed'], SITS = ['beg', 'wash', 'mouse', 'steal', 'eat', 'smug', 'puzzled'];
+const SLEEPS = ['sun', 'bed', 'naps'], SITS = ['waits', 'beg', 'wash', 'mouse', 'steal', 'eat', 'smug', 'puzzled'];
 export const poseOf = (a, time = 0) => (a.path.length ? (Math.floor(time * (a.runs ? 9 : 5)) % 2 ? 'step' : 'stand') : SLEEPS.includes(a.doing) ? 'sleep' : SITS.includes(a.doing) ? 'sit' : 'stand');
 
 const plot = (a) => [Math.floor(a.x), Math.floor(a.y)];
@@ -130,4 +134,30 @@ export function roam(city, all, seconds, see = {}, random = Math.random) {
     if (a.doing === 'steal') a.fish = true; else if (a.doing === 'eat') a.fish = false;
     decide(a);
   }
+}
+
+// ---------- the player's own dog ----------
+
+export const readDog = (text) => (/^[0-5]$/.test(text ?? '') ? Number(text) : 0);
+export const ownDog = (coat) => ({ kind: 'dog', own: true, coat, x: null, y: null, way: [1, 0], path: [], doing: 'waits', runs: false, idle: 0, trail: [] });
+/** Lets the dog walk behind the player's figure, on the same free ground. `jumps` puts it there at once, where nothing moves. */
+export function heel(city, dog, me, seconds, jumps = false) {
+  const ok = (x, y) => free(city, x, y), last = dog.trail.at(-1), far = dog.x === null ? Infinity : apart(dog, me);
+  if (jumps ? !last || last[0] !== me.x || last[1] !== me.y || !ok(...plot(dog)) : far > 8 || !ok(...plot(dog))) { // it appears beside the figure
+    const [x, y] = plot(me), [a, b] = me.way.map((n) => Math.sign(Math.round(n)));
+    const to = [[-a, -b], [b, a], [-b, -a], [1, 0], [0, 1], [-1, 0], [0, -1]].find(([u, v]) => (u || v) && ok(x + u, y + v)) || [0, 0];
+    Object.assign(dog, { x: x + to[0] + 0.5, y: y + to[1] + 0.5, way: [...me.way], trail: [[me.x, me.y]], path: [], doing: 'waits', idle: 0 });
+    return;
+  }
+  if (jumps) return;
+  if (Math.hypot(me.x - last[0], me.y - last[1]) > 0.3) dog.trail.push([me.x, me.y]);
+  let left = seconds * (far > 2.4 ? 6 : 4), went = false;
+  while (left > 0 && dog.trail.length && apart(dog, me) > 1.15) { // where the figure went, up to its heel
+    const [x, y] = dog.trail[0], a = x - dog.x, b = y - dog.y, way = Math.hypot(a, b);
+    if (way > 0.01) dog.way = [a / way, b / way];
+    if (way <= left) { dog.x = x; dog.y = y; left -= way; if (dog.trail.length > 1) dog.trail.shift(); else break; } else { dog.x += a / way * left; dog.y += b / way * left; left = 0; }
+    went = true;
+  }
+  dog.idle = went ? 0 : dog.idle + seconds; dog.runs = far > 2.4;
+  dog.path = dog.idle < 0.15 ? [plot(me)] : []; dog.doing = dog.idle < 1.2 ? 'heel' : dog.idle < 14 ? 'waits' : 'naps';
 }
