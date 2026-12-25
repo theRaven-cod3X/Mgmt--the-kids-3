@@ -41,6 +41,8 @@ On a new chain only the validator's owner is a member and can vote. If the progr
 MEMBERS="cosmos1... cosmos1..." dukat-laptop install "Laptop validator" cosmos1...
 ```
 
+`bash deploy/test-wallets.sh` makes three such wallets in the terminal. You see their secret words, and only their public addresses go to `dukat-members.txt` in your folder for downloads. In the desktop app, *Begin one* offers your other wallets to tick.
+
 An older program cannot do this. Then the command says so and makes nothing. With `renew`, the wallets in `MEMBERS` must already be members of the old chain, and get test dukáty on the new one.
 
 ## Use it

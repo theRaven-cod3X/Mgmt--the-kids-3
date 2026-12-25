@@ -45,7 +45,7 @@ class App {
 	/** No block for a while, although the node answers. */
 	late = $derived(Boolean(this.node?.answers && this.node.blockTime && this.now - Date.parse(this.node.blockTime) / 1000 > 60));
 	/** What the validator of this computer needs somebody for. */
-	alarm = $derived<Alarm | null>(!this.node?.chain ? null : !this.node.running ? 'asleep' : this.here?.jailed ? 'jailed' : this.late ? 'late' : null);
+	alarm = $derived<Alarm | null>(!this.node?.chain ? null : this.node.next?.waits ? 'waits' : !this.node.running ? 'asleep' : this.here?.jailed ? 'jailed' : this.late ? 'late' : null);
 
 	choose(name: string) {
 		this.chosen = name;

@@ -254,8 +254,9 @@ test('the seasons, and the day that is Pip’s', () => {
 });
 
 test('Pip names what needs a hand first, and never says how to vote or what to buy', () => {
-	const calm = { room: '/', wallet: true, chain: true, running: true, answers: true, signs: true, late: false, jailed: false, noBackup: false, lowDisk: false, toVote: 1, toAnswer: 1, worlds: 1, fossils: 1, kinds: 1, level: 'Toad', birthday: true, christmas: true };
+	const calm = { room: '/', wallet: true, chain: true, running: true, waits: false, answers: true, signs: true, late: false, jailed: false, noBackup: false, lowDisk: false, toVote: 1, toAnswer: 1, worlds: 1, fossils: 1, kinds: 1, level: 'Toad', birthday: true, christmas: true };
 	assert.equal(lines({ ...calm, running: false })[0].id, 'asleep');
+	assert.deepEqual(lines({ ...calm, running: false, late: true, waits: true }).filter((l) => l.care).map((l) => l.id), ['waits']);
 	assert.ok(lines({ ...calm, wallet: false, chain: false }).some((l) => l.id === 'hello'));
 	for (const room of ['/', '/life', '/worlds', '/land', '/world', '/network', '/stake', '/assembly', '/museum', '/node']) {
 		const all = lines({ ...calm, room, running: false, late: true, jailed: true, noBackup: true, lowDisk: true });

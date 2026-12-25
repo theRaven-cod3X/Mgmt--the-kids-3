@@ -119,7 +119,9 @@
 	const english = $derived(tongue !== 'en' && !TRANSLATED.includes(page.url.pathname));
 	const here = (at: string) => (page.url.pathname === at ? 'page' : undefined);
 	const beat = $derived(
-		app.look
+		app.node?.next?.waits
+			? { look: 'off', says: t('It waits for a new version') }
+		: app.look
 			? { look: 'on', says: t('Block {0}', app.look.height) }
 			: !app.node?.chain
 				? { look: '', says: t('No chain here yet') }
