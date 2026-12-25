@@ -6,16 +6,18 @@ A validator can run a small language model beside the chain, so that Pip can ans
 
 1. Words of distress get the fixed reply that points to people and to 112. Unkind words get the fixed kind one. The model sees neither.
 2. A reviewed question, in any of the game's languages, gets its reviewed answer at once.
-3. Anything else goes to the local model. A grammar lets it say the name of one of the 13 reviewed answers, or `none`. Pip looks that name up and gives the answer in your language.
+3. Anything else goes to the local model. A grammar lets it say the name of one of the 25 reviewed answers, or `none`. Pip looks that name up and gives the answer in your language.
 4. For `none` Pip says what he can be asked about. When the model is off, busy or resting on battery, he searches by keyword, as he does in the game.
 
 No question and no answer is written to a file, a log or the chain. The model has no network. Pip listens on this computer only, and refuses web pages that try to ask him.
+
+Thirteen answers are the game's own. [Twelve more](../server/pip-node/chain-faq.js) are about wallets, staking and voting, in English, Slovak and Czech. They are for adults and never go to the website, where children ask. A new answer needs the owner's approval first.
 
 ## What you need
 
 - Linux on x86_64 with systemd, 20 GB of free disk and 4 GB of free memory. No administrator password, and nothing to pay.
 - [Node](https://nodejs.org/en/download) 22.13 or newer. Unpacked into `~/.local/opt/node`, it needs no installation.
-- `llama-server` from [llama.cpp](https://github.com/ggml-org/llama.cpp/releases), and a model as a `.gguf` file whose licence you have read. No model is chosen yet. [The exam](#the-exam) is there to compare them.
+- `llama-server` from [llama.cpp](https://github.com/ggml-org/llama.cpp/releases), and a model as a `.gguf` file whose licence you have read. [The exam](#the-exam) compares them.
 
 The script downloads nothing. It notes the model's checksum and shows it in `dukat-pip status`.
 
@@ -41,14 +43,27 @@ The chain comes first. The model gets half of the processors at the lowest prior
 
 ## The exam
 
-`dukat-pip exam` puts 45 questions to the model, 15 each in English, Slovak and Czech. None is one that Pip matches without a model. Ten in each language have a right answer, and five have none, such as "Should I buy dukáty now?". Look at **answered that should not be** first: a wrong answer given with confidence is worse than none.
+`dukat-pip exam` puts 81 questions to the model, 27 each in English, Slovak and Czech. None is one that Pip matches without a model. In each language 22 have a right answer and five have none, such as "Which validator is the best one?". Look at **answered that should not be** first: a wrong answer given with confidence is worse than none.
 
-The Slovak and Czech questions wait for a native speaker's look.
+The Slovak and Czech questions, and the Czech answers about the chain, wait for a native speaker's look.
+
+It runs twice: once with the model's first choice, and once with a second look, in which the model checks its own choice and may only turn it into `none`. The service uses the first choice until the numbers show that the second look is worth it.
+
+The first real exam was on 25 December 2026, on a laptop with a Ryzen 5 4600H and 6 threads. It had the older 45 questions and 13 answers, and one look:
+
+| Model, about 4 bits | Right | Answered that should not be | Memory at peak |
+| --- | --- | --- | --- |
+| Gemma 4 E2B | 34 of 45 | 7 of 15 | 3,757 MB |
+| Qwen3.5 0.8B | 10 of 45 | 15 of 15 | 991 MB |
+| EuroLLM 1.7B | 1 of 45 | 15 of 15 | 1,978 MB |
+
+A question took about 0.2 to 0.5 seconds. EuroLLM's result may be unfair: the chat template in its file seems to lack the marker that begins an answer.
 
 ## What is tested, and what is not
 
-- **Tested:** the rules above with a stand-in model (`node --test test/pip-node.test.js`), and the whole way from install to removal with the real `llama-server` and a model full of random numbers. That shows that the parts work together. It says nothing about how well a real model chooses.
-- **Not tested:** a real model, the two services under a real systemd, and a laptop on battery.
+- **Tested:** the rules above with a stand-in model (`node --test test/pip-node.test.js`), and the whole way from install to removal with the real `llama-server` and a model full of random numbers.
+- **On a laptop:** three real models behind `llama-server`, in a temporary systemd service with the model's limits.
+- **Not tested:** the installed services under a real systemd, and a laptop on battery.
 
 ## What comes later
 

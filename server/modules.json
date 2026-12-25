@@ -101,6 +101,7 @@
         "compute/rewards.js",
         "compute/training.js",
         "pip-node/answer.js",
+        "pip-node/chain-faq.js",
         "pip-node/exam.js",
         "pip-node/model.js",
         "pip-node/serve.js"

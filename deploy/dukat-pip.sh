@@ -10,7 +10,7 @@
 #
 #   dukat-pip start | stop | status | logs
 #   dukat-pip ask "QUESTION" [LANGUAGE]    LANGUAGE is a short code, such as en, sk or cs
-#   dukat-pip exam                         let the model choose for 45 questions in English, Slovak and Czech, and count
+#   dukat-pip exam                         let the model choose for 81 questions in English, Slovak and Czech, and count
 #   dukat-pip remove                       take the service and its copies away. The files you installed from stay
 #
 # ENGINE is the program llama-server, or the unpacked folder it lies in. MODEL is a .gguf file. This script downloads nothing.

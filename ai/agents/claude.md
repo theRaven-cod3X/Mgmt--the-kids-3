@@ -439,7 +439,8 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - After all six rounds the film goes on for eight seconds (`public/world-film-planet.js`): the last board becomes the first land of its planet, seen whole and then close, and a player settles there. It uses `planet-map.js`, so it is the planet of *Open its planet*. The chain finds another planet for the same world. `ART` is a copy of rows in the wallet's `page/art.js`; a test compares them.
 - `node scripts/check-film.cjs [folder]` plays six rounds and makes both films. Real phones, Safari and Firefox have not been tried.
 ## Pip on a validator's computer (25 Dec 2026)
+- Answers about wallets, staking and voting live in `server/pip-node/chain-faq.js` only. Never move them to `public/`, where children ask.
 - `server/pip-node/` and `deploy/dukat-pip.sh`, guide `docs/PIP-NODE.md`. The owner chose: only reviewed answers at first, all adult members may ask later, and a second vote before a newly trained Pip takes over.
-- The model is held to 14 words by a grammar, and `answer.js` looks the word up. Never send its text on.
+- The model is held to the names of the reviewed answers by a grammar, and `answer.js` looks the word up. Never send its text on.
 - `llama-server` leaves its socket file behind after a crash and then cannot open it again, so the unit removes it before every start.
 - Training the same small model gave other bytes with another number of threads or other processor instructions. The chain's training tasks pay for equal checksums only, so a learning phase needs one fixed recipe.

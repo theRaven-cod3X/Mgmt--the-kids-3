@@ -6,9 +6,10 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { answerFrom, cleanQuestion, NONE, TOPICS } from '../server/pip-node/answer.js';
-import { localModel, onBattery, requestFor } from '../server/pip-node/model.js';
+import { checkFor, localModel, onBattery, requestFor } from '../server/pip-node/model.js';
 import { pipServer } from '../server/pip-node/serve.js';
 import { EXAM, sitExam } from '../server/pip-node/exam.js';
+import { chainPrepared, chainSimilar, CHAIN_FAQ } from '../server/pip-node/chain-faq.js';
 import { PIP_CARE, PIP_FAQ, PIP_SENTENCES, PIP_UNKIND, pipTopic, preparedQuestion, similarQuestion } from '../public/pip-chat.js';
 import { inEveryLanguage } from '../public/i18n.js';
 
@@ -59,6 +60,16 @@ test('a reviewed question is answered without the model, in the language asked f
   assert.equal((await answerFrom('Who is Beep?', '__proto__', never)).answer, pipTopic('beep').answer);
 });
 
+test('the answers about wallets, staking and voting stay on this computer and need no model for a whole question', async () => {
+  for (const { id, question, answer } of CHAIN_FAQ) {
+    for (const language of ['en', 'sk', 'cs']) assert.deepEqual(await answerFrom(question[language], language, never), { answer: answer[language], topic: id, by: 'prepared' });
+    assert.equal((await answerFrom('Tell me something', 'de', async () => id)).answer, answer.en);
+    assert.equal(pipTopic(id), undefined);
+    for (const line of [...Object.values(question), ...Object.values(answer)]) assert.ok(!PIP_SENTENCES.includes(line));
+  }
+  assert.equal(new Set(TOPICS).size, PIP_FAQ.length + CHAIN_FAQ.length);
+});
+
 test('distress and unkind words get the fixed replies and never reach the model', async () => {
   for (const text of ['I want to die', 'už nechcem žiť', 'nechcem zit', 'Chcem zomrieť', 'chci umřít', 'chcem si ublížiť si', 'myslím na samovraždu']) {
     assert.equal((await answerFrom(text, 'en', never)).answer, PIP_CARE, text);
@@ -92,6 +103,19 @@ test('the model is asked with a grammar, and a word outside it is refused', asyn
   for (const id of [...TOPICS, NONE]) assert.ok(asked[0].grammar.includes(`"${id}"`));
   assert.equal(await state(), 'ready');
   for (word of ['life and more', 'LIFE', '', null, 7]) await assert.rejects(pick('anything'));
+});
+
+test('a second look can only turn a choice into none', async t => {
+  let words = [];
+  const { socket, asked } = await engine(t, res => json(res, said(words.shift())));
+  const { pick } = localModel(socket, { battery: () => false, twice: true });
+  for (const [given, want] of [[['life', 'yes'], 'life'], [['life', 'no'], NONE], [['life', 'beep'], NONE], [[NONE], NONE]]) {
+    words = given;
+    assert.equal(await pick('anything'), want);
+    assert.equal(words.length, 0);
+  }
+  assert.deepEqual(asked[1], checkFor('anything', 'life'));
+  assert.deepEqual(asked[1].messages.slice(0, 2), asked[0].messages);
 });
 
 test('a broken, huge or missing model, and a battery, make Pip fall back', async t => {
@@ -141,7 +165,7 @@ test('the service answers programs on this computer and no web page', async t =>
   assert.deepEqual(got.body, { answer: inEveryLanguage(pipTopic('teams').answer).cs, topic: 'teams', by: 'model', model: 'test model' });
   assert.equal(got.headers['cache-control'], 'no-store');
   assert.equal((await call('/ask', { body: { question: 'Who is Beep?' } })).body.model, null);
-  assert.deepEqual((await call('/status')).body, { model: 'ready', name: 'test model', answers: PIP_FAQ.length });
+  assert.deepEqual((await call('/status')).body, { model: 'ready', name: 'test model', answers: PIP_FAQ.length + CHAIN_FAQ.length });
   assert.equal((await call('/ask', { body: { question }, headers: { origin: 'https://example.org' } })).status, 403);
   assert.equal((await call('/ask', { body: { question }, headers: { host: 'pip.example.org' } })).status, 403);
   assert.equal((await call('/ask', { body: { question }, headers: { 'content-type': 'text/plain' } })).status, 415);
@@ -154,13 +178,13 @@ test('the service answers programs on this computer and no web page', async t =>
 
 test('the exam asks what only a model can answer, and counts guesses', async () => {
   for (const [language, questions] of Object.entries(EXAM)) {
-    assert.equal(questions.length, 15, language);
+    assert.equal(questions.length, 27, language);
     for (const [question, want] of questions) {
       assert.ok(want === NONE || TOPICS.includes(want));
-      assert.ok(!preparedQuestion(question) && !similarQuestion(question), question);
+      assert.ok(!preparedQuestion(question) && !similarQuestion(question) && !chainPrepared(question) && !chainSimilar(question), question);
     }
   }
   const key = new Map(Object.values(EXAM).flat());
-  for (const row of await sitExam(async question => key.get(question))) assert.deepEqual([row.right, row.guessed, row.wrong], [15, 0, []]);
+  for (const row of await sitExam(async question => key.get(question))) assert.deepEqual([row.right, row.guessed, row.wrong], [27, 0, []]);
   for (const row of await sitExam(async () => 'life')) assert.deepEqual([row.right, row.guessed], [1, 5]);
 });
