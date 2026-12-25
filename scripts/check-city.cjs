@@ -116,6 +116,11 @@ async function examples() {
   c.goods.boards = 90; c.minutes = Math.floor(c.minutes / 1440) * 1440 + 13 * 60; const day = c.minutes / 1440 | 0;
   c.polis.council = { day, offer: ['bread', 'feast', 'calm'], pick: null, won: ['wells', 'lights', 'bridge', 'winter', 'cakes'].map((id, k) => ({ id, day: day - 9 + k })) };
   stir(c); save('wishes');
+  // The twelve animals of the zodiac: eleven are here in the year of the tiger, and the pig comes in the morning.
+  const { RACE, spot, yearOf } = await load('guests.js');
+  c.polis.council = undefined; c.minutes = (57 * 24 + 6) * 60 - 5; c.polis.guests = { here: RACE.slice(0, 11), next: 1 }; assert.equal(yearOf(c), 'tiger');
+  for (const a of [...RACE, 'ring']) assert.ok(spot(c, a), `a place for the ${a}`);
+  stir(c); save('zodiac');
   return { saves, quay: quay.id };
 }
 module.exports = { examples };
@@ -399,6 +404,15 @@ async function check(browser, origin, folder, size, { saves, quay }) {
         await click('#menu'); await click('#menu-box [data-open="list-box"]'); await click(`#list [data-item="${now.items.find(i => i.kind === 'market').id}"]`); await page.waitForTimeout(4400); await shot('thanks'); await pick('Great temple'); await shot('temple-foot'); await click('#go-on'); assert.match(await page.textContent('#told'), /boards/);
         await page.evaluate(() => { dispatchEvent(new Event('pagehide')); const c = JSON.parse(localStorage.getItem('dukat-city-to-try')); Object.assign(c.goods, { boards: 300, stone: 300, tools: 60 }); localStorage.setItem('dukat-city-to-try', JSON.stringify(c)); dispatchEvent(new StorageEvent('storage', { key: 'dukat-city-to-try' })); });
         await pick('Great temple'); await page.evaluate(() => { const b = document.getElementById('go-on'); b.click(); b.click(); }); await page.waitForTimeout(300); await shot('temple-walls'); assert.equal((await kept()).goods.boards, 300 - 160, 'a double press pays once');
+      }
+      if (scene === 'zodiac') {
+        const menu = async () => { await click('#menu'); await click('#menu-box [data-open="guests-box"]'); };
+        await menu(); assert.equal(await page.locator('#guests > li').count(), 12); assert.equal(await page.locator('#guests .away').count(), 1); assert.match(await page.textContent('#guests-year'), /Year of the tiger/); await shot('guests');
+        await page.locator('#race').scrollIntoViewIfNeeded(); await shot('guests-tale'); await key('Escape');
+        for (const animal of ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog']) {
+          await menu(); await click(`#guests [data-guest="${animal}"]`); await page.waitForTimeout(250); await shot('guest-' + animal);
+          assert.match(await page.textContent('#talk-does'), new RegExp('^' + animal, 'i')); assert.ok((await page.textContent('#talk-line')).length > 5); assert.ok(!(await page.textContent('#talk-does')).match(/undefined|NaN/));
+        }
       }
       if (scene === 'angry') assert.match(await page.textContent('#street'), /3 angry homes.*1 work rests/);
       if (scene === 'festival') assert.match(await page.textContent('#street'), /Feast/);

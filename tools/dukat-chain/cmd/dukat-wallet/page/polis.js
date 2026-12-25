@@ -2,6 +2,7 @@
 // proposes each morning. city-rules.js calls `hour` while time goes by. Time stands still while the page is closed, so
 // nothing happens to a city while its player is away. Nothing here is on the chain, and all numbers are first proposals.
 import { REPAIRS, WEIGHS } from './balance.js';
+import { arrive, gift, welcome } from './guests.js';
 import { counselled, gather, look } from './council.js';
 import { fair, play } from './mischief.js';
 import { ready } from './journey.js';
@@ -22,7 +23,7 @@ const plural = (n, one, many) => (n === 1 ? `one ${one}` : `${n} ${many || `${on
 /** If what a saved city says about its state can be used. A city that has none yet is fine too. */
 export function sound(p) {
   const number = Number.isFinite, text = (t) => typeof t === 'string';
-  return p === undefined || Boolean(p && [p.seed, p.shut, p.changed, p.dry, p.flood, p.tides].every(number) && fair(p) && fits(p) && counselled(p) && (p.law === null || Object.hasOwn(LAWS, p.law)) && Object.hasOwn(TOLLS, p.toll) && typeof p.worn === 'boolean' && ['boolean', 'undefined'].includes(typeof p.shabby) && number(p.proud ?? 0) && number(p.hauled ?? 0)
+  return p === undefined || Boolean(p && [p.seed, p.shut, p.changed, p.dry, p.flood, p.tides].every(number) && fair(p) && fits(p) && welcome(p) && counselled(p) && (p.law === null || Object.hasOwn(LAWS, p.law)) && Object.hasOwn(TOLLS, p.toll) && typeof p.worn === 'boolean' && ['boolean', 'undefined'].includes(typeof p.shabby) && number(p.proud ?? 0) && number(p.hauled ?? 0)
     && Array.isArray(p.asks) && p.asks.every((a) => ['born', 'move'].includes(a.kind) && [a.x, a.y].every(Number.isInteger)) && (p.trouble === null || (Object.hasOwn(TROUBLES, p.trouble.kind) && number(p.trouble.day) && typeof p.trouble.yield === 'boolean'))
     && Array.isArray(p.judged) && p.judged.every(number) && Array.isArray(p.heard) && p.heard.every(text) && Array.isArray(p.log) && p.log.every((l) => number(l?.day) && text(l.text)) && (p.last === '' || Object.hasOwn(TROUBLES, p.last))
     && (p.verdict === undefined || (STAGES[p.verdict?.stage] && number(p.verdict.day) && typeof p.verdict.read === 'boolean' && [p.verdict.good, p.verdict.bad].every((l) => Array.isArray(l) && l.every((v) => Object.hasOwn(VOICES, v))))));
@@ -210,9 +211,12 @@ export const TROUBLES = {
 };
 export const WEEK = 7;
 /** What could come next: only what this city can prepare for or feel. */
-const possible = (city) => Object.keys(TROUBLES).filter((k) => ({ raiders: city.best > 0, water: works(city, SHORE).length > 0 || wet(city, false).length > 0, drought: works(city, FIELDS).length > 0 }[k] ?? true));
+const possible = (city) => Object.keys(TROUBLES).filter((k) => ({ raiders: city.best > 0, water: works(city, SHORE).length > 0 || wet(city, false).length > 0, drought: works(city, FIELDS).length > 0 && !gift(city, 'dragon'), wolves: !gift(city, 'tiger') }[k] ?? true));
 /** Chooses to let the trouble come, or to take that back. */
 export function letCome(city, yes) { const { trouble } = polisOf(city); if (trouble) trouble.yield = Boolean(yes); }
+function choose(city, day) { const p = polisOf(city), all = possible(city), other = all.filter((k) => k !== p.last), can = other.length ? other : all; return can[hash(p.seed, 'week', day) % can.length]; }
+/** The trouble after this: in how many days it comes, and what it is if nothing changes. */
+export function foresee(city) { let n = 0; while ((today(city) + n) % WEEK !== 5) n++; return { days: (n || WEEK) + 1, kind: choose(city, today(city) + (n || WEEK)) }; }
 function week(city, news) {
   const p = polisOf(city), now = today(city);
   if (p.trouble && now >= p.trouble.day) {
@@ -220,8 +224,7 @@ function week(city, news) {
     news.push(note(city, TROUBLES[kind].come(city, yields)));
     if (kind === 'water') { p.tides++; p.flood = city.minutes + DAY / 2; } // so long the water lies there
   } else if (!p.trouble && now % WEEK === 5 && homesOf(city).length) { // a day ahead, and never in the first days
-    const all = possible(city), other = all.filter((k) => k !== p.last), can = other.length ? other : all;
-    const kind = can[hash(p.seed, 'week', now) % can.length];
+    const kind = choose(city, now);
     p.trouble = { kind, day: now + 1, yield: false }; p.heard = p.heard.filter((m) => m !== 'trouble');
     news.push(note(city, TROUBLES[kind].tell));
   }
@@ -316,5 +319,5 @@ export function hour(city, news) {
   play(city, polisOf(city), news); hear(city, news, today(city)); look(city, news);
   const said = judge(city); if (said) news.push(said);
   if (city.minutes % DAY !== DAWN) return;
-  morning(city, news); week(city, news); gather(city, news); propose(city, news);
+  morning(city, news); week(city, news); gather(city, news); arrive(city, news); propose(city, news);
 }

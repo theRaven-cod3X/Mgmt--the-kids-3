@@ -2,6 +2,7 @@
 // company has left it follows its own program, and nobody can call it back or steer it. Nobody dies, no animal is killed,
 // and what a goal holds is written there before anybody leaves. Nothing here is on the chain, and all numbers are first proposals.
 import { GATES, GOODS, KINDS, SIZE, ground, joined, paved, people, room, what, wide } from './city-rules.js';
+import { gift } from './guests.js';
 import { knows } from './craft.js';
 import { today } from './polis.js';
 
@@ -139,7 +140,7 @@ function stage(city, news) {
   }
   if (--t.at > 0) return;
   const most = room(city); for (const [k, n] of Object.entries(t.load)) city.goods[k] = Math.max(city.goods[k], Math.min(most, city.goods[k] + n));
-  t.units.forEach((kind, k) => (city.band ||= []).push({ kind, ...(k < t.hurt ? { rest: REST } : t.tired ? { rest: DAY } : {}) }));
+  const rested = gift(city, 'snake') ? 2 : 1; t.units.forEach((kind, k) => (city.band ||= []).push({ kind, ...(k < t.hurt ? { rest: REST / rested } : t.tired ? { rest: DAY / rested } : {}) }));
   tell('They are home again. The whole street came out to see them.');
   city.tale = { goal: t.goal, there: t.there, load: t.load, story: t.story.slice(-20), units: t.units, hurt: t.hurt, since: city.minutes };
   delete city.trip;

@@ -65,7 +65,7 @@
     <section class="card" id="talk" aria-label="Pip in costume" hidden>
       <canvas id="talk-face" width="184" height="184" aria-hidden="true"></canvas>
       <div><p class="quiet small" id="talk-does"></p><h2 id="talk-name"></h2><p id="talk-line" aria-live="polite"></p>
-        <div class="acts"><button type="button" id="talk-more">Say more</button><button type="button" id="talk-off">Be quiet</button></div></div>
+        <div class="acts"><button type="button" class="go" id="talk-go" hidden></button><a class="button go" id="talk-link" hidden></a><button type="button" id="talk-more">Say more</button><button type="button" id="talk-off">Be quiet</button></div></div>
     </section>
     <div class="tray" id="tray" role="group" aria-label="Buildings" hidden></div>
     <section class="walk" id="walk" aria-label="Your walk" hidden>
@@ -89,7 +89,7 @@
     <a class="button go" href="realm.html">Save, and out into the world</a>
     <nav aria-label="Pages"><a class="button" href="game.html">Create the block world</a><a class="button" href="realm.html">Block Worlds</a><a class="button" href="/">Wallet</a><a class="button" href="senate.html">Senate</a><a class="button" href="life.html">Testing grounds</a></nav>
   </div>
-  <div class="ways"><button type="button" data-open="look-box">Your figure</button><button type="button" data-open="role-box">Your role</button><button type="button" data-open="study-box">Research and tools</button><button type="button" data-open="trip-box">Expeditions</button><button type="button" data-open="city-box">Your cities</button><button type="button" data-open="visit-box">Visits</button><button type="button" data-open="folk-box">Citizens</button><button type="button" data-open="fuss-box">Dogs and cats</button><button type="button" data-open="story-box">How it all began</button><a class="button" href="puzzles.html">Puzzles by players</a><button type="button" data-open="set-box">Settings</button><button type="button" data-open="list-box">The city as a list</button><button type="button" data-open="help-box">How it works</button><button type="button" id="again" class="cancel">Begin a new city</button><button type="button" id="logout" hidden>Log out</button></div>
+  <div class="ways"><button type="button" data-open="look-box">Your figure</button><button type="button" data-open="role-box">Your role</button><button type="button" data-open="study-box">Research and tools</button><button type="button" data-open="trip-box">Expeditions</button><button type="button" data-open="city-box">Your cities</button><button type="button" data-open="guests-box">Twelve guests</button><button type="button" data-open="visit-box">Visits</button><button type="button" data-open="folk-box">Citizens</button><button type="button" data-open="fuss-box">Dogs and cats</button><button type="button" data-open="story-box">How it all began</button><a class="button" href="puzzles.html">Puzzles by players</a><button type="button" data-open="set-box">Settings</button><button type="button" data-open="list-box">The city as a list</button><button type="button" data-open="help-box">How it works</button><button type="button" id="again" class="cancel">Begin a new city</button><button type="button" id="logout" hidden>Log out</button></div>
   <p class="quiet small" id="menu-word" role="status">This browser saves the city by itself, every few seconds.</p>
   <p class="quiet small">This city is for practice. The chain knows nothing of it, and it is worth nothing.</p>
 </dialog>
@@ -106,6 +106,14 @@
   <p class="quiet" id="role-word"></p>
   <ul class="roles" id="roles"></ul>
   <p class="quiet small">Choose one and change it whenever you like. What you do counts in every role. A title belongs to this city, is worth nothing and makes nobody stronger.</p>
+</dialog>
+<dialog id="guests-box" aria-labelledby="guests-title">
+  <header><h2 id="guests-title" tabindex="-1">Twelve guests</h2><button type="button" data-close>Done</button></header>
+  <p id="guests-word"></p><p class="quiet" id="guests-year"></p>
+  <div id="guests-all" hidden></div>
+  <ul class="roles" id="guests"></ul>
+  <section><h3>How the twelve were chosen</h3><div id="race"></div></section>
+  <p class="quiet small">The race is an old Chinese tale. Where the animals live here and what they do is made up for this game. The gift of a year is the same for everybody. It says nothing about you or your luck.</p>
 </dialog>
 <dialog id="fuss-box" aria-labelledby="fuss-title">
   <header><h2 id="fuss-title" tabindex="-1">Dogs and cats</h2><button type="button" data-close>Done</button></header>

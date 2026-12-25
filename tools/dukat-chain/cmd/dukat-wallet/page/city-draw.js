@@ -11,6 +11,7 @@ import { daylight } from './city-view.js';
 import { mayor } from './mayor.js';
 import { keepsake } from './visit.js';
 import { litter, poseOf, stray } from './strays.js';
+import { ZODIAC, ring as statues } from './zodiac.js';
 
 export const shade = (c, k) => { const n = parseInt(c.slice(1), 16), f = (v) => Math.max(0, Math.min(255, Math.round(k < 1 ? v * k : v + (255 - v) * (k - 1)))); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
 export const blend = (a, b, k) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('')}`;
@@ -381,11 +382,17 @@ export class Picture {
       small(`walker ${a.cart ? 'cart' : a.unit || a.coat + a.n % 16} ${a.load || ''}`, () => walker(a), a.x, a.y, this.level(Math.floor(a.x), Math.floor(a.y)) * this.lift + (a.cart ? 0 : hop), a.cart ? 7 : a.unit ? 5 : 3, a.cart ? 21 : a.unit ? 9 : 3, this.side(a.x, a.y, a.way));
     }
     /** A ring on the ground around whoever the player looks for. */
-    const ring = (a, z) => { const [x, y] = this.at(...this.spin(a.x, a.y), z + 2); p.beginPath(); p.ellipse(x, y, this.step * 0.55, this.step * 0.55 * this.q, 0, 0, 7); p.fillStyle = '#FFD25C'; p.globalAlpha = 0.45; p.fill(); p.globalAlpha = 1; p.lineWidth = 2 * this.dpr; p.strokeStyle = '#24130A'; p.stroke(); };
+    const ring = (a, z, wide = 1) => { const [x, y] = this.at(...this.spin(a.x, a.y), z + 2); p.beginPath(); p.ellipse(x, y, this.step * 0.55 * wide, this.step * 0.55 * wide * this.q, 0, 0, 7); p.fillStyle = '#FFD25C'; p.globalAlpha = 0.45; p.fill(); p.globalAlpha = 1; p.lineWidth = 2 * this.dpr; p.strokeStyle = '#24130A'; p.stroke(); };
     for (const a of look.strays || []) {
       const pose = poseOf(a, time), fish = a.fish && pose !== 'sleep'; if (a === look.met) ring(a, this.level(Math.floor(a.x), Math.floor(a.y)) * this.lift);
       small(`stray ${a.kind} ${a.coat} ${pose}${fish ? ' fish' : ''}${a.own ? ' own' : ''}`, () => stray(a.kind, a.coat, pose, fish, a.own), a.x, a.y, this.level(Math.floor(a.x), Math.floor(a.y)) * this.lift, 5, 12, this.side(a.x, a.y, a.way));
     }
+    for (const g of look.guests || []) if (!g.over) {
+      if (g.animal === look.met?.animal) ring(g, this.level(Math.floor(g.x), Math.floor(g.y)) * this.lift, 1.7);
+      const { wide: a, deep: b } = this.like(`guest ${g.animal}`, ZODIAC[g.animal]);
+      small(`guest ${g.animal}`, ZODIAC[g.animal], g.x, g.y, this.level(Math.floor(g.x), Math.floor(g.y)) * this.lift + (Math.sin(time * 1.3 + g.x) > 0.96 ? this.cube : 0), b, a, this.side(g.x, g.y, [1, 0]));
+    }
+    if (look.ring) small('twelve', statues, look.ring.x, look.ring.y, this.level(Math.floor(look.ring.x), Math.floor(look.ring.y)) * this.lift, 27);
     if (look.mess) small(`litter ${look.mess.kind}`, () => litter(look.mess.kind), look.mess.x, look.mess.y, this.level(Math.floor(look.mess.x), Math.floor(look.mess.y)) * this.lift, 14, 18);
     for (const g of look.gifts || []) small(`gift ${g.flower ?? 'line'}`, () => keepsake(g), g.x + 0.5, g.y + 0.5, this.level(g.x, g.y) * this.lift, g.flower === undefined ? 5 : 9);
     const { me, host } = look;
@@ -399,6 +406,10 @@ export class Picture {
     if (mark) { const [u, v] = this.corner(mark.x, mark.y, mark.w), z = this.level(mark.x, mark.y) * this.lift + 2; p.globalAlpha = 0.4; this.flat(u, v, mark.w, z, mark.good === false ? '#FF7A6B' : mark.good ? '#79E8BE' : '#FFFFFF'); p.globalAlpha = 1; add(u, v, mark.w, () => { this.flat(u, v, mark.w, z, null, '#24130A', 5); if (look.ghost && look.ghost !== 'road' && mark.good) { p.globalAlpha = 0.72; this.item(city, { kind: look.ghost, x: mark.x, y: mark.y, left: 0 }, u, v, z, true); p.globalAlpha = 1; } }); }
     this.ship(look, add);
     this.inOrder(things);
+    for (const g of look.guests || []) if (g.over) { // on a roof or in the clouds, so nothing stands before it
+      const turn = this.side(g.x, g.y, [1, 0]), { wide: a, deep: b } = this.like(`guest ${g.animal}`, ZODIAC[g.animal]), [l, d] = turn % 2 ? [b, a] : [a, b], [u, v] = this.spin(g.x, g.y);
+      this.put(`guest ${g.animal}`, ZODIAC[g.animal], u - l / 18, v - d / 18, this.level(Math.floor(g.x), Math.floor(g.y)) * this.lift + (g.over + (g.animal === 'dragon' ? Math.sin(time * 1.2) * 2 : 0)) * this.cube, { turn });
+    }
     this.air(city, look);
     if (me) { // the figure shines through a house that stands before it, and an arrow above shows where it is
       const [u, v] = this.spin(me.x, me.y), side = this.side(me.x, me.y, me.way), [a, b] = side % 2 ? [7, 6] : [6, 7];
@@ -435,6 +446,8 @@ export class Picture {
     const w = wide(i.kind), [u, v] = this.corner(i.x, i.y, w), [x, y] = this.at(u + w / 2, v + w / 2, this.level(i.x, i.y) * this.lift + this.cube * 26), long = Math.max(20 * this.dpr, this.step * w * 0.4), high = 5 * this.dpr, p = this.pen;
     p.fillStyle = '#24130A'; p.fillRect(x - long / 2 - 1, y - 1, long + 2, high + 2); p.fillStyle = '#79E8BE'; p.fillRect(x - long / 2, y, long * (1 - i.left / KINDS[i.kind].time), high);
   }
+  /** How long and deep a model is. */
+  like(name, make) { this.sizes ||= new Map(); let s = this.sizes.get(name); if (!s) { const m = make(); this.sizes.set(name, s = { wide: m.wide, deep: m.deep }); } return s; }
   /** Draws things from the back to the front. Things of different size need more than a look at how far back their middle is. */
   inOrder(things) {
     const { width, height } = this.canvas, seen = things.filter((t) => { const [x, y] = this.at((t.u + t.u1) / 2, (t.v + t.v1) / 2), far = this.step * 11; return x > -far && y > -far && x < width + far && y < height + far * 2; });
