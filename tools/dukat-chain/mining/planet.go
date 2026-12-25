@@ -21,8 +21,8 @@ import (
 	sdkerrors "github.com/cosmos/cosmos-sdk/types/errors"
 )
 
-// The planet is one board that nobody owns. All validators grow it together, one generation in each block, and it is ready
-// after 16,000. The rules of Life leave no choice, so there is nothing to find in a generation: every validator computes
+// A planet is one board that nobody owns. All validators grow it together, one generation in each block, and it is ready
+// after 16,000. Then it changes no more, and the next one begins. The rules of Life leave no choice, so there is nothing to find in a generation: every validator computes
 // it, and the block after holds only where they agree. When the board doubles, there is something to find: a drawing that
 // goes on developing for long. That is a race (race.go). docs/PLANET.md has the rules and what was measured.
 //
@@ -41,10 +41,13 @@ const (
 )
 
 var (
-	planetKey     = []byte{0x08}
-	groundPrefix  = []byte{0x09} // the planet's board, in pieces
-	plantedPrefix = []byte{0x0a}
+	planetPrefix  = []byte{0x08} // by number. The last one is growing
+	groundPrefix  = []byte{0x09} // a planet's board in pieces, by its number
+	plantedPrefix = []byte{0x0a} // by the planet's number and the world
 	faultPrefix   = []byte{0x0b}
+	livedPrefix   = []byte{0x0c} // what a world had lived when it was planted last
+	picturePrefix = []byte{0x0d} // of a planet that is ready, by its number
+	growingKey    = []byte{0x0e} // the number of the last planet
 )
 
 // timetable says when the planet doubles. Tests have a shorter one.
@@ -87,32 +90,64 @@ type ground struct {
 	pictureOf string
 }
 
+func numbered(prefix []byte, n uint32) []byte {
+	return binary.BigEndian.AppendUint32(slices.Clone(prefix), n)
+}
+
+// planet is the one that grows now, or that is ready since this block.
 func (k Keeper) planet(ctx context.Context) (p Planet, found bool, err error) {
-	found, err = k.load(ctx, planetKey, &p)
+	return k.planetBy(ctx, 0)
+}
+
+// planetBy is a planet by its number. 0 is the one that grows now.
+func (k Keeper) planetBy(ctx context.Context, number uint32) (p Planet, found bool, err error) {
+	if number == 0 {
+		data, err := k.store.OpenKVStore(ctx).Get(growingKey)
+		if err != nil || len(data) != 4 {
+			return p, false, err
+		}
+		number = binary.BigEndian.Uint32(data)
+	}
+	found, err = k.load(ctx, numbered(planetPrefix, number), &p)
 	return p, found, err
 }
 
-// Ready says whether the planet can be played on.
-func (k Keeper) Ready(ctx context.Context) (bool, error) {
-	p, found, err := k.planet(ctx)
-	return found && p.Generation >= k.ground.times.ready, err
+// SharedBoard is the hash of a planet's finished board. Before it is ready there is none.
+func (k Keeper) SharedBoard(ctx context.Context, number uint32) (string, bool, error) {
+	p, found, err := k.planetBy(ctx, max(1, number))
+	if err != nil || !found || p.Generation < k.ground.times.ready {
+		return "", false, err
+	}
+	return p.BoardHash, true, nil
 }
 
-// growPlanet plays the planet's next generation. The first block that knows it begins it.
+// SharedPiece is one land of a finished board. It always comes from the store, so it costs the same on every node.
+func (k Keeper) SharedPiece(ctx context.Context, number uint32, x, y int) ([]byte, error) {
+	if _, ready, err := k.SharedBoard(ctx, number); err != nil {
+		return nil, err
+	} else if !ready || x < 0 || y < 0 || x >= planetSide/pieceSide || y >= planetSide/pieceSide {
+		return nil, sdkerrors.ErrInvalidRequest.Wrap("this shared planet has no such land yet")
+	}
+	data, err := k.store.OpenKVStore(ctx).Get(pieceKey(number, x, y))
+	if data == nil {
+		data = make([]byte, pieceSize)
+	}
+	return data, err
+}
+
+// growPlanet plays the planet's next generation. The block after a planet is ready begins the next one, and so does the first
+// block that knows of planets.
 func (k Keeper) growPlanet(ctx context.Context) error {
 	p, found, err := k.planet(ctx)
 	if err != nil {
 		return err
 	}
 	g := k.ground
-	if found && p.Generation >= g.times.ready {
-		return nil
-	}
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	now := sdk.UnwrapSDKContext(ctx)
-	if !found {
-		p = Planet{Number: 1, Began: now.BlockHeight(), Side: uint32(g.times.side)}
+	if !found || p.Generation >= g.times.ready {
+		p = Planet{Number: p.Number + 1, Began: now.BlockHeight(), Side: uint32(g.times.side)}
 		p.Seed = p.nextSeed(now)
 		b := newBoard(g.times.side)
 		b.sow(p.drawing(now.ChainID(), "", 0), 0)
@@ -121,6 +156,9 @@ func (k Keeper) growPlanet(ctx context.Context) error {
 		}
 		g.number, g.run = p.Number, newRun(b)
 		now.EventManager().EmitEvent(sdk.NewEvent("planet_began", sdk.NewAttribute("planet", fmt.Sprint(p.Number)), sdk.NewAttribute("side", fmt.Sprint(p.Side))))
+		if err := k.store.OpenKVStore(ctx).Set(growingKey, binary.BigEndian.AppendUint32(nil, p.Number)); err != nil {
+			return err
+		}
 		return k.keepPlanet(ctx, &p, true)
 	}
 	if err := k.remember(ctx, p); err != nil {
@@ -139,6 +177,9 @@ func (k Keeper) growPlanet(ctx context.Context) error {
 	}
 	if p.Generation == g.times.ready {
 		now.EventManager().EmitEvent(sdk.NewEvent("planet_ready", sdk.NewAttribute("planet", fmt.Sprint(p.Number)), sdk.NewAttribute("board", p.BoardHash)))
+		if err := k.store.OpenKVStore(ctx).Set(numbered(picturePrefix, p.Number), g.run.now.picture()); err != nil {
+			return err
+		}
 		g.run = nil // up to 64 MB
 	}
 	return nil
@@ -150,12 +191,12 @@ func (k Keeper) keepPlanet(ctx context.Context, p *Planet, whole bool) error {
 	p.BoardHash = g.run.now.hash()
 	g.at, g.hash = p.Generation, p.BoardHash
 	if whole {
-		if err := g.run.now.keep(k.store.OpenKVStore(ctx)); err != nil {
+		if err := g.run.now.keep(k.store.OpenKVStore(ctx), p.Number); err != nil {
 			return err
 		}
 		p.Kept = p.Generation
 	}
-	return k.save(ctx, planetKey, p)
+	return k.save(ctx, numbered(planetPrefix, p.Number), p)
 }
 
 // remember makes sure that the board in memory is the planet's. A node that has just started plays the generations since
@@ -165,7 +206,7 @@ func (k Keeper) remember(ctx context.Context, p Planet) error {
 	if g.run != nil && g.number == p.Number && g.at == p.Generation && g.hash == p.BoardHash {
 		return nil
 	}
-	b, err := openPlanet(k.store.OpenKVStore(ctx), int(p.Side))
+	b, err := openPlanet(k.store.OpenKVStore(ctx), p.Number, int(p.Side))
 	if err != nil {
 		return err
 	}
@@ -243,13 +284,15 @@ func (b *board) sow(d drawing, before int) {
 
 // ---------- The players' worlds ----------
 
-// plantWorlds puts the worlds that are not on the planet yet onto its new ground, the biggest first. At the beginning that
+// plantWorlds puts worlds onto the planet's new ground, the biggest first: those that were never planted, and those that
+// have lived on since they were planted on a planet before. At the beginning that
 // is the whole board, and later the quarters beside and below the old one. Who finds no room waits for the next doubling.
 func (k Keeper) plantWorlds(ctx context.Context, p *Planet, b *board, before int) error {
 	kv := k.store.OpenKVStore(ctx)
 	type one struct {
 		id, owner string
 		side      int
+		lived     uint64
 	}
 	var all []one
 	it, err := kv.Iterator(worldPrefix, storetypes.PrefixEndBytes(worldPrefix))
@@ -262,7 +305,7 @@ func (k Keeper) plantWorlds(ctx context.Context, p *Planet, b *board, before int
 			return errors.Join(err, it.Close())
 		}
 		if w.Generations > 0 { // a match that the next block settles has no board yet
-			all = append(all, one{w.Id, w.Owner, Side(w.Revision)})
+			all = append(all, one{w.Id, w.Owner, Side(w.Revision), w.Generations})
 		}
 	}
 	if err := it.Close(); err != nil {
@@ -278,11 +321,19 @@ func (k Keeper) plantWorlds(ctx context.Context, p *Planet, b *board, before int
 		if free+places > room {
 			continue // a smaller one may still fit
 		}
-		at := key(plantedPrefix, w.id)
+		at := append(numbered(plantedPrefix, p.Number), w.id...)
 		if there, err := kv.Has(at); err != nil {
 			return err
 		} else if there {
 			continue
+		}
+		if had, err := kv.Get(key(livedPrefix, w.id)); err != nil {
+			return err
+		} else if had != nil && binary.BigEndian.Uint64(had) >= w.lived {
+			continue
+		}
+		if err := kv.Set(key(livedPrefix, w.id), binary.BigEndian.AppendUint64(nil, w.lived)); err != nil {
+			return err
 		}
 		packed, err := kv.Get(key(boardPrefix, w.id))
 		if err != nil {
@@ -305,7 +356,7 @@ func (k Keeper) plantWorlds(ctx context.Context, p *Planet, b *board, before int
 		}
 		x, y, free = x*firstSide, y*firstSide, free+places
 		b.lay(packed, w.side, x, y)
-		if err := k.save(ctx, at, &Planted{World: w.id, Owner: w.owner, X: uint32(x), Y: uint32(y), Side: uint32(w.side), Generation: p.Generation}); err != nil {
+		if err := k.save(ctx, at, &Planted{World: w.id, Owner: w.owner, X: uint32(x), Y: uint32(y), Side: uint32(w.side), Generation: p.Generation, Planet: p.Number, Lived: w.lived}); err != nil {
 			return err
 		}
 		sdk.UnwrapSDKContext(ctx).EventManager().EmitEvent(sdk.NewEvent("world_planted", sdk.NewAttribute("world", w.id), sdk.NewAttribute("owner", w.owner),
@@ -325,8 +376,8 @@ func unfold(at int) (x, y int) {
 
 // ---------- The board in pieces ----------
 
-func pieceKey(x, y int) []byte {
-	return binary.BigEndian.AppendUint16(binary.BigEndian.AppendUint16(slices.Clone(groundPrefix), uint16(y)), uint16(x))
+func pieceKey(number uint32, x, y int) []byte {
+	return binary.BigEndian.AppendUint16(binary.BigEndian.AppendUint16(numbered(groundPrefix, number), uint16(y)), uint16(x))
 }
 
 // lay puts a packed board of side n on b, with its corner at left and top. All three are multiples of 64, or of 32 if n is 32.
@@ -357,10 +408,10 @@ func (b *board) cut(n, left, top int) []byte {
 }
 
 // keep writes the pieces that have changed. One without life takes no room.
-func (b *board) keep(kv store.KVStore) error {
+func (b *board) keep(kv store.KVStore, number uint32) error {
 	for y := range b.n / pieceSide {
 		for x := range b.n / pieceSide {
-			at, now := pieceKey(x, y), b.cut(pieceSide, x*pieceSide, y*pieceSide)
+			at, now := pieceKey(number, x, y), b.cut(pieceSide, x*pieceSide, y*pieceSide)
 			was, err := kv.Get(at)
 			if err != nil {
 				return err
@@ -381,15 +432,15 @@ func (b *board) keep(kv store.KVStore) error {
 	return nil
 }
 
-func openPlanet(kv store.KVStore, side int) (*board, error) {
-	b := newBoard(side)
-	it, err := kv.Iterator(groundPrefix, storetypes.PrefixEndBytes(groundPrefix))
+func openPlanet(kv store.KVStore, number uint32, side int) (*board, error) {
+	b, all := newBoard(side), numbered(groundPrefix, number)
+	it, err := kv.Iterator(all, storetypes.PrefixEndBytes(all))
 	if err != nil {
 		return nil, err
 	}
 	defer it.Close()
 	for ; it.Valid(); it.Next() {
-		at := it.Key()[len(groundPrefix):]
+		at := it.Key()[len(all):]
 		if len(at) != 4 || len(it.Value()) != pieceSize {
 			return nil, sdkerrors.ErrLogic.Wrap("a piece of the planet is damaged")
 		}
@@ -421,8 +472,8 @@ func split(n int) func(yield func(rows) bool) {
 const pictureSide = 512
 
 // PlanetPiece is one land's part of the planet, packed as in QueryWorldResponse, and its generation.
-func (k Keeper) PlanetPiece(ctx context.Context, x, y uint32) (uint64, []byte, error) {
-	p, found, err := k.planet(ctx)
+func (k Keeper) PlanetPiece(ctx context.Context, number, x, y uint32) (uint64, []byte, error) {
+	p, found, err := k.planetBy(ctx, number)
 	if err != nil {
 		return 0, nil, err
 	}
@@ -435,20 +486,24 @@ func (k Keeper) PlanetPiece(ctx context.Context, x, y uint32) (uint64, []byte, e
 	if g.run != nil && g.number == p.Number && int(max(x, y)) < g.run.now.n/pieceSide {
 		return g.at, g.run.now.cut(pieceSide, int(x)*pieceSide, int(y)*pieceSide), nil
 	}
-	data, err := k.store.OpenKVStore(ctx).Get(pieceKey(int(x), int(y)))
+	data, err := k.store.OpenKVStore(ctx).Get(pieceKey(p.Number, int(x), int(y)))
 	if data == nil {
 		data = make([]byte, pieceSize)
 	}
 	return p.Kept, data, err
 }
 
-func (k Keeper) planetPicture(ctx context.Context) (*QueryPlanetPictureResponse, error) {
-	p, found, err := k.planet(ctx)
+func (k Keeper) planetPicture(ctx context.Context, number uint32) (*QueryPlanetPictureResponse, error) {
+	p, found, err := k.planetBy(ctx, number)
 	if err != nil {
 		return nil, err
 	}
 	if !found {
-		return nil, sdkerrors.ErrNotFound.Wrap("this chain has no planet yet")
+		return nil, sdkerrors.ErrNotFound.Wrap("this chain has no such planet yet")
+	}
+	if p.Generation >= k.ground.times.ready {
+		points, err := k.store.OpenKVStore(ctx).Get(numbered(picturePrefix, p.Number))
+		return &QueryPlanetPictureResponse{Generation: p.Generation, Side: p.Side, Points: points}, err
 	}
 	g := k.ground
 	g.mu.Lock()
@@ -461,7 +516,7 @@ func (k Keeper) planetPicture(ctx context.Context) (*QueryPlanetPictureResponse,
 	}
 	if of != g.pictureOf {
 		if b == nil {
-			if b, err = openPlanet(k.store.OpenKVStore(ctx), int(p.Side)); err != nil {
+			if b, err = openPlanet(k.store.OpenKVStore(ctx), p.Number, int(p.Side)); err != nil {
 				return nil, err
 			}
 		}

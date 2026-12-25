@@ -142,7 +142,7 @@ service Query {
   rpc Worlds(QueryWorldsRequest) returns (QueryWorldsResponse);
   rpc Stake(QueryStakeRequest) returns (QueryStakeResponse);
   rpc Rules(QueryRulesRequest) returns (QueryRulesResponse);
-  // Planet is the one world that all validators grow together (docs/PLANET.md), and what it waits for.
+  // Planet is the world that all validators grow together (docs/PLANET.md), and what it waits for.
   rpc Planet(QueryPlanetRequest) returns (QueryPlanetResponse);
   // PlanetPicture shrinks the planet to 512 by 512 points. It is what this node has computed last.
   rpc PlanetPicture(QueryPlanetPictureRequest) returns (QueryPlanetPictureResponse);
@@ -271,7 +271,10 @@ message GenesisState {
   Rules rules = 1 [(gogoproto.nullable) = false];
 }
 
-message QueryPlanetRequest {}
+message QueryPlanetRequest {
+  // Which planet, from 1. 0 is the one that grows now.
+  uint32 number = 1;
+}
 
 message QueryPlanetResponse {
   // Without a number, this chain has no planet yet.
@@ -286,7 +289,10 @@ message QueryPlanetResponse {
   repeated Fault faults = 6 [(gogoproto.nullable) = false];
 }
 
-message QueryPlanetPictureRequest {}
+message QueryPlanetPictureRequest {
+  // 0 is the planet that grows now.
+  uint32 number = 1;
+}
 
 message QueryPlanetPictureResponse {
   uint64 generation = 1;
@@ -299,6 +305,8 @@ message QueryPlanetPieceRequest {
   // In lands of 256 squares, from the top left corner.
   uint32 x = 1;
   uint32 y = 2;
+  // 0 is the planet that grows now.
+  uint32 number = 3;
 }
 
 message QueryPlanetPieceResponse {
@@ -310,6 +318,8 @@ message QueryPlanetPieceResponse {
 message QueryPlantedRequest {
   // At most 100 are returned, starting after this world's ID.
   string after = 1;
+  // 0 is the planet that grows now.
+  uint32 number = 2;
 }
 
 message QueryPlantedResponse {
@@ -364,13 +374,14 @@ message Race {
 message Fault {
   string operator = 1;
   uint32 count = 2;
-  // The ground it was for. The validator is out of that race.
+  // The ground it was for, and on which planet. The validator is out of that race.
   uint32 side = 3;
   int64 height = 4;
   // Micro-dukáty of stake taken in all.
   string burned = 5;
   // Until when the operator has time to bring its own stake back to 1,000 dukáty, in Unix seconds. 0 if it has enough.
   int64 top_up_by = 6;
+  uint32 planet = 7;
 }
 
 // Planted is a player's world that became a part of the planet. The NFT stays as it is.
@@ -382,4 +393,7 @@ message Planted {
   uint32 y = 4;
   uint32 side = 5;
   uint64 generation = 6;
+  uint32 planet = 7;
+  // How many generations the world had lived then. It is planted on a later planet only if it has lived on since.
+  uint64 lived = 8;
 }

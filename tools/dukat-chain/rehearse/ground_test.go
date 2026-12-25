@@ -23,6 +23,7 @@ func times(t *testing.T, side, stage, keep, ready int, goal string, more ...[3]s
 
 type planet struct {
 	Planet struct {
+		Number     int    `json:"number"`
 		Generation string `json:"generation"`
 		Side       int    `json:"side"`
 		BoardHash  string `json:"board_hash"`
@@ -43,7 +44,7 @@ type planet struct {
 
 func (v *node) planet() (p planet) {
 	v.t.Helper()
-	require.NoError(v.t, json.Unmarshal([]byte(v.run("query", "mining", "planet", "--output", "json")), &p))
+	require.NoError(v.t, json.Unmarshal([]byte(v.run("query", "mining", "planet", "1", "--output", "json")), &p))
 	return p
 }
 
@@ -108,9 +109,38 @@ func TestFourValidatorsGrowThePlanet(t *testing.T) {
 	require.Equal(t, ready, p.generation(), "the ground stands still")
 	require.Equal(t, 16_384, p.Planet.Side)
 	for _, v := range nodes[1:] {
-		require.Equal(t, p, v.planet())
+		require.Equal(t, p.Planet, v.planet().Planet)
 		require.Equal(t, nodes[0].appHash(at+1), v.appHash(at+1))
 	}
+	// A few blocks later the same land is on all of them.
+	var drawn struct {
+		Planets []struct {
+			Seed  string `json:"seed"`
+			Board string `json:"board"`
+		} `json:"planets"`
+	}
+	planets := []string{"query", "realm", "planets", "--output", "json"}
+	require.True(t, assertWithin(4*time.Minute, func() bool {
+		require.NoError(t, json.Unmarshal([]byte(nodes[0].run(planets...)), &drawn))
+		return len(drawn.Planets) == 2
+	}), "the planet has no land")
+	require.Equal(t, p.Planet.BoardHash, drawn.Planets[1].Board)
+	at = nodes[0].height()
+	for _, v := range nodes {
+		v.reachWithin(time.Minute, at+2)
+		require.Equal(t, nodes[0].run(planets...), v.run(planets...))
+		require.Equal(t, nodes[0].appHash(at+1), v.appHash(at+1))
+	}
+	// The next planet has begun by itself.
+	next := func(v *node) (p planet) {
+		require.NoError(t, json.Unmarshal([]byte(v.run("query", "mining", "planet", "--output", "json")), &p))
+		return p
+	}
+	require.True(t, assertWithin(4*time.Minute, func() bool { return next(nodes[0]).generation() > 30 }))
+	require.Equal(t, 2, next(nodes[0]).Planet.Number)
+	require.Equal(t, 2048, next(nodes[0]).Planet.Side)
+	require.Equal(t, p.Planet, nodes[0].planet().Planet, "and the first one stands still")
+	t.Logf("%+v", drawn)
 	operator := func(i int) string { return sdk.ValAddress(nodes[i].operator.PubKey().Address()).String() }
 	won := 0
 	for _, g := range p.Planet.Grounds {

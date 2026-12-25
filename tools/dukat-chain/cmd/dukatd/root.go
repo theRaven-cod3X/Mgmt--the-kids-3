@@ -12,6 +12,7 @@ import (
 
 	wasmcli "github.com/CosmWasm/wasmd/x/wasm/client/cli"
 
+	"github.com/cosmos/cosmos-sdk/baseapp"
 	"github.com/cosmos/cosmos-sdk/client"
 	"github.com/cosmos/cosmos-sdk/client/config"
 	"github.com/cosmos/cosmos-sdk/server"
@@ -100,7 +101,10 @@ func rootCommand() (*cobra.Command, func()) {
 }
 
 func newApp(logger log.Logger, db dbm.DB, options servertypes.AppOptions) servertypes.Application {
-	return app.New(logger, db, true, options, server.DefaultBaseappOptions(options)...)
+	// The usual caches count entries, not bytes. With pieces of a planet in them a node grew past 2 GB in a day, so they
+	// are smaller here: the same day then needs about half a gigabyte, and no more time.
+	return app.New(logger, db, true, options, append(server.DefaultBaseappOptions(options),
+		baseapp.SetIAVLCacheSize(10_000), baseapp.SetIAVLDisableFastNode(true))...)
 }
 
 // appConfig keeps every extra door shut: no REST, no gRPC, nothing but the local RPC in cometConfig.

@@ -96,16 +96,19 @@ func (AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 		}
 		return out
 	}
+	optional := func(name string) []*autocliv1.PositionalArgDescriptor {
+		return []*autocliv1.PositionalArgDescriptor{{ProtoField: name, Optional: true}}
+	}
 	return &autocliv1.ModuleOptions{Query: &autocliv1.ServiceCommandDescriptor{
 		Service: _Query_serviceDesc.ServiceName,
 		RpcCommandOptions: []*autocliv1.RpcCommandOptions{
 			{RpcMethod: "World", Use: "world [id]", Short: "Show one world's NFT, its history and its board", PositionalArgs: arg("id")},
 			{RpcMethod: "Worlds", Use: "worlds", Short: "List the worlds, and what their owners ask for"},
 			{RpcMethod: "Stake", Use: "stake [id] [player]", Short: "Show what a player has behind a world", PositionalArgs: arg("id", "player")},
-			{RpcMethod: "Planet", Use: "planet", Short: "Show the planet that all validators grow, and how long it takes until it is ready"},
-			{RpcMethod: "PlanetPicture", Use: "planet-picture", Short: "Show the planet in 512 by 512 points"},
+			{RpcMethod: "Planet", Use: "planet [number]", PositionalArgs: optional("number"), Short: "Show the planet that all validators grow, and how long it takes until it is ready"},
+			{RpcMethod: "PlanetPicture", Use: "planet-picture [number]", PositionalArgs: optional("number"), Short: "Show the planet in 512 by 512 points"},
 			{RpcMethod: "PlanetPiece", Use: "planet-piece [x] [y]", Short: "Show one land of the planet", PositionalArgs: arg("x", "y")},
-			{RpcMethod: "Planted", Use: "planted", Short: "List whose worlds lie where on the planet"},
+			{RpcMethod: "Planted", Use: "planted [number]", PositionalArgs: optional("number"), Short: "List whose worlds lie where on the planet"},
 			{RpcMethod: "Rules", Use: "rules", Short: "Show what growing a world takes"},
 		},
 	}}

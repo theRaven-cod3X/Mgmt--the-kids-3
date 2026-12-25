@@ -3,6 +3,7 @@ package mining
 import (
 	"context"
 	"encoding/json"
+	"slices"
 
 	"cosmossdk.io/math"
 
@@ -323,13 +324,14 @@ func (s server) Rules(ctx context.Context, _ *QueryRulesRequest) (*QueryRulesRes
 	return &QueryRulesResponse{Rules: r}, err
 }
 
-func (s server) Planet(ctx context.Context, _ *QueryPlanetRequest) (*QueryPlanetResponse, error) {
-	p, found, err := s.planet(ctx)
+func (s server) Planet(ctx context.Context, req *QueryPlanetRequest) (*QueryPlanetResponse, error) {
+	p, found, err := s.planetBy(ctx, req.Number)
 	if err != nil || !found {
 		return &QueryPlanetResponse{}, err
 	}
+	// All planets together, one after the other: the first is ready at 16,000 and the second at 32,000.
 	ready := s.ground.times.ready
-	res := &QueryPlanetResponse{Planet: p, ReadyAt: ready, NextAt: 2 * ready, Race: s.ground.race(p)}
+	res := &QueryPlanetResponse{Planet: p, ReadyAt: uint64(p.Number) * ready, NextAt: uint64(p.Number+1) * ready, Race: s.ground.race(p)}
 	if p.Generation < ready {
 		res.Left = ready - p.Generation
 	}
@@ -344,21 +346,26 @@ func (s server) Planet(ctx context.Context, _ *QueryPlanetRequest) (*QueryPlanet
 	return res, nil
 }
 
-func (s server) PlanetPicture(ctx context.Context, _ *QueryPlanetPictureRequest) (*QueryPlanetPictureResponse, error) {
-	return s.planetPicture(ctx)
+func (s server) PlanetPicture(ctx context.Context, req *QueryPlanetPictureRequest) (*QueryPlanetPictureResponse, error) {
+	return s.planetPicture(ctx, req.Number)
 }
 
 func (s server) PlanetPiece(ctx context.Context, req *QueryPlanetPieceRequest) (*QueryPlanetPieceResponse, error) {
-	at, data, err := s.Keeper.PlanetPiece(ctx, req.X, req.Y)
+	at, data, err := s.Keeper.PlanetPiece(ctx, req.Number, req.X, req.Y)
 	return &QueryPlanetPieceResponse{Generation: at, Board: data}, err
 }
 
 func (s server) Planted(ctx context.Context, req *QueryPlantedRequest) (*QueryPlantedResponse, error) {
-	from := plantedPrefix
-	if req.After != "" {
-		from = key(plantedPrefix, req.After, 0)
+	p, _, err := s.planetBy(ctx, req.Number)
+	if err != nil {
+		return nil, err
 	}
-	it, err := s.store.OpenKVStore(ctx).Iterator(from, storetypes.PrefixEndBytes(plantedPrefix))
+	all := numbered(plantedPrefix, p.Number)
+	from := all
+	if req.After != "" {
+		from = append(append(slices.Clone(all), req.After...), 0)
+	}
+	it, err := s.store.OpenKVStore(ctx).Iterator(from, storetypes.PrefixEndBytes(all))
 	if err != nil {
 		return nil, err
 	}

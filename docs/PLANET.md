@@ -1,8 +1,8 @@
 # One planet that all validators grow
 
-**For adults with a wallet, on a practice chain with test coins.** The rules are in [`mining/planet.go`](../tools/dukat-chain/mining/planet.go), [`mining/race.go`](../tools/dukat-chain/mining/race.go) and [`dukat/ground.go`](../tools/dukat-chain/dukat/ground.go).
+**For adults with a wallet, on a practice chain with test coins.** The rules are in [`mining/planet.go`](../tools/dukat-chain/mining/planet.go), [`mining/race.go`](../tools/dukat-chain/mining/race.go) [`dukat/ground.go`](../tools/dukat-chain/dukat/ground.go) and [`realm/shared.go`](../tools/dukat-chain/realm/shared.go).
 
-The planet is one board of Conway's Game of Life. Nobody owns it, and no player's computer grows it: the validators do, **one generation in each block**. After 16,000 generations it is 16,384 squares wide and ready to be played on. From then on it is solid ground and changes no more. With a block about every five seconds that takes about 22 hours.
+The planet is one board of Conway's Game of Life. Nobody owns it, and no player's computer grows it: the validators do, **one generation in each block**. After 16,000 generations it is 16,384 squares wide and ready to be played on. From then on it is solid ground and changes no more, and the next planet begins. With a block about every five seconds that takes about 22 hours.
 
 A new version of the chain brings it, so the members vote on it first. The planet begins in the first block of that version.
 
@@ -17,7 +17,20 @@ A new version of the chain brings it, so the members vote on it first. The plane
 | 12,800 | 16,384 | 24,000 | 30,000 |
 | 16,000 | ready | | |
 
-The next planet would be due at 32,000. That is only a number so far: nothing begins by itself.
+## The finished board makes the land
+
+After 16,000 generations life lies evenly over the whole board. It has no sea and no shape of its own. So the chain draws the land from it, in the blocks right after the planet is ready:
+
+- **Land and sea.** The hash of the finished board, together with the chain's name, gives the seed for the same map maker that draws every [world of the game](REALM.md). The chain takes the first seed that gives enough big continents. Nobody can choose it, because nobody knows the board before it is finished.
+- **Who lives where.** Each land of 256 by 256 squares reads its own piece of the board. What is alive there and lasts are the places of its animals. A piece holds hundreds of them, so the chain keeps 28 to 52 for a land, about 40 on average. Animals in the sea are left out.
+
+Every computer works out the same land. It is then a world of the game like the others, called "Shared planet 1" until it gets a name. Everybody can walk on the first one. A later one is reached by ship.
+
+## The next planet
+
+The block after a planet is ready begins the next one, with the same timetable: the second is ready at 32,000, the third at 48,000, and so on. The finished ones stay as they are and can still be played on.
+
+On the next planet the chain plants the worlds that are new, and those that have lived on since they were last planted. A world that has not changed is not planted again. If there is none at all, the planet still grows, from the ground that the chain draws and the validators find.
 
 ## Every generation is checked
 
@@ -44,7 +57,7 @@ The program checks its own drawing before it sends it. So an honest validator ne
 
 ## Everybody's worlds
 
-Every world that was won against Pip and settled is planted, the biggest first. At the beginning the whole board is there for them, and at each doubling the quarters beside and below the old board. What finds no room waits for the next doubling. Each world is planted once, and `planted` says where. Its owner keeps the NFT as it is. On the planet it is only a beginning: it meets its neighbours and changes with them.
+Every world that was won against Pip and settled is planted, the biggest first. At the beginning the whole board is there for them, and at each doubling the quarters beside and below the old board. What finds no room waits for the next doubling. Each world is planted once on a planet, and `planted` says where. Its owner keeps the NFT as it is. On the planet it is only a beginning: it meets its neighbours and changes with them.
 
 ## When a laptop is switched off
 
@@ -56,12 +69,14 @@ The chain writes the whole board down every 400 generations. A computer that sta
 
 | Command | Answer |
 |---|---|
-| `dukatd query mining planet` | Generation, width, what is left, the race, who found which ground, and false drawings |
-| `dukatd query mining planet-picture` | The planet in 512 by 512 points |
+| `dukatd query mining planet [NUMBER]` | Generation, width, what is left, the race, who found which ground, and false drawings |
+| `dukatd query mining planet-picture [NUMBER]` | The planet in 512 by 512 points |
 | `dukatd query mining planet-piece X Y` | One land of 256 by 256 squares |
 | `dukatd query mining planted` | Whose world lies where |
 
-Events: `planet_began`, `world_planted`, `ground_found`, `false_ground`, `planet_grew`, `planet_ready`.
+Without a number the answer is about the planet that grows now.
+
+Events: `planet_began`, `world_planted`, `ground_found`, `false_ground`, `planet_grew`, `planet_ready`, and `planet_drawn` when the land is there.
 
 ## What was measured
 
@@ -70,6 +85,9 @@ On a cloud computer with four processors, 25 December 2026:
 - Four validators, one processor each, on a planet of 16,384 squares: a block every 5.0 to 5.3 seconds, also when it doubled. Each took about 0.1 seconds of processor time for a block and at most 700 MB of memory.
 - All 16,000 generations with this timetable, one after another without waiting for blocks: about three minutes.
 - Four validators on a much shorter timetable to the full width. One of them always sent false drawings and lost stake from the second one on. One was killed in the middle, and then all four were stopped. All ended with the same planet.
+- One chain in one process for 18,000 blocks, with its state on disk as a validator keeps it: a finished planet takes about 30 MB there, and up to 100 MB for a while during its last stage. The process never took more than 530 MB. With the usual caches it had passed 2.5 GB, so the program sets smaller ones.
+- So planets without end take about 30 MB for each validator every 22 hours, or about 12 GB in a year. Four validators on one laptop take four times that. The blocks themselves come on top.
+- The land of one full planet: eight continents, the biggest with 344 lands, and 40 animals in a land on average.
 - The upgrade from the version before, with four validators: coins, stakes, worlds and licences stayed as they were.
 
 Not tried: the real 22 hours, a real search for the last three steps, and four separate computers. The tries for those steps are estimates.

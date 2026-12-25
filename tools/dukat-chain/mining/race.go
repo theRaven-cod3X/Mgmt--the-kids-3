@@ -126,12 +126,12 @@ func (k Keeper) TakeGround(ctx context.Context, first []byte, signer sdk.ConsAdd
 		return err
 	}
 	f, err := k.fault(ctx, operator)
-	if err != nil || f.Side == side { // it has given a false one for this ground
+	if err != nil || f.Planet == p.Number && f.Side == side { // it has given a false one for this ground
 		return err
 	}
 	now := sdk.UnwrapSDKContext(ctx)
 	if !p.drawing(now.ChainID(), signer.String(), nonce).board().develops(race.Target) {
-		return k.falseGround(ctx, f, operator, signer, side)
+		return k.falseGround(ctx, f, operator, signer, p.Number, side)
 	}
 	paid, err := k.validators.PayGround(ctx, operator)
 	if err != nil {
@@ -140,11 +140,11 @@ func (k Keeper) TakeGround(ctx context.Context, first []byte, signer sdk.ConsAdd
 	p.Grounds = append(p.Grounds, Ground{Side: side, Operator: operator, Signer: signer.String(), Nonce: nonce, Height: now.BlockHeight(), Paid: paid.String()})
 	now.EventManager().EmitEvent(sdk.NewEvent("ground_found", sdk.NewAttribute("planet", fmt.Sprint(p.Number)), sdk.NewAttribute("side", fmt.Sprint(side)),
 		sdk.NewAttribute("operator", operator), sdk.NewAttribute("paid", paid.String())))
-	return k.save(ctx, planetKey, &p)
+	return k.save(ctx, numbered(planetPrefix, p.Number), &p)
 }
 
 // falseGround is a warning the first time. After that it takes a part of the stake.
-func (k Keeper) falseGround(ctx context.Context, f Fault, operator string, signer sdk.ConsAddress, side uint32) error {
+func (k Keeper) falseGround(ctx context.Context, f Fault, operator string, signer sdk.ConsAddress, planet, side uint32) error {
 	now := sdk.UnwrapSDKContext(ctx)
 	burned, ok := math.NewIntFromString(f.Burned)
 	if !ok {
@@ -157,7 +157,7 @@ func (k Keeper) falseGround(ctx context.Context, f Fault, operator string, signe
 			return err
 		}
 	}
-	f = Fault{Operator: operator, Count: f.Count + 1, Side: side, Height: now.BlockHeight(), Burned: burned.Add(lost).String()}
+	f = Fault{Operator: operator, Count: f.Count + 1, Planet: planet, Side: side, Height: now.BlockHeight(), Burned: burned.Add(lost).String()}
 	now.EventManager().EmitEvent(sdk.NewEvent("false_ground", sdk.NewAttribute("side", fmt.Sprint(side)), sdk.NewAttribute("operator", operator),
 		sdk.NewAttribute("count", fmt.Sprint(f.Count)), sdk.NewAttribute("burned", lost.String())))
 	return k.save(ctx, key(faultPrefix, operator), &f)
@@ -241,7 +241,7 @@ func (k Keeper) seek(ctx context.Context) (*Race, error) {
 		return nil, nil
 	} else if f, err := k.fault(ctx, operator); err != nil {
 		return nil, err
-	} else if f.Side == race.Side {
+	} else if f.Planet == p.Number && f.Side == race.Side {
 		end()
 		return nil, nil
 	}

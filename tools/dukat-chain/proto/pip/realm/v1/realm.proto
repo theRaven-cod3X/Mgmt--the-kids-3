@@ -207,6 +207,10 @@ message Planet {
   sint32 east = 12;
   sint32 south = 13;
   string finder = 14;
+  // Only for a shared planet: the hash of the board that all validators grew, and which of these boards it was, from 1.
+  // It has no founder and no first land. Everybody may walk on the first one. A ship sails to the later ones.
+  string board = 15;
+  uint32 shared = 16;
 }
 
 // PlanetAsk is a finished game that waits for its planet.

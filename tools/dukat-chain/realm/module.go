@@ -1,9 +1,11 @@
 package realm
 
 import (
+	"context"
 	"encoding/json"
 
 	autocliv1 "cosmossdk.io/api/cosmos/autocli/v1"
+	"cosmossdk.io/core/appmodule"
 
 	gwruntime "github.com/grpc-ecosystem/grpc-gateway/runtime"
 
@@ -21,6 +23,8 @@ var (
 	_ module.AppModuleBasic = AppModule{}
 	_ module.HasGenesis     = AppModule{}
 	_ module.HasServices    = AppModule{}
+
+	_ appmodule.HasBeginBlocker = AppModule{}
 )
 
 func NewAppModule(k Keeper) AppModule { return AppModule{k} }
@@ -37,6 +41,8 @@ func (AppModule) RegisterInterfaces(r codectypes.InterfaceRegistry) {
 	r.RegisterImplementations((*sdk.Msg)(nil), &MsgTrip{}, &MsgGiveLand{}, &MsgGiveAnimal{}, &MsgCollect{}, &MsgBuild{}, &MsgDrill{}, &MsgBanner{}, &MsgChallenge{}, &MsgAskPlanet{}, &MsgDropPlanet{}, &MsgFindPlanet{}, &MsgLaunch{}, &MsgSail{}, &MsgGiveShip{}, &MsgPatron{})
 	msgservice.RegisterMsgServiceDesc(r, &_Msg_serviceDesc)
 }
+
+func (am AppModule) BeginBlock(ctx context.Context) error { return am.keeper.drawShared(ctx) }
 
 func (am AppModule) RegisterServices(cfg module.Configurator) {
 	RegisterMsgServer(cfg.MsgServer(), server{am.keeper})

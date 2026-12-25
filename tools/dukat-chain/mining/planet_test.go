@@ -85,7 +85,7 @@ func grow(t *testing.T, k Keeper, ctx context.Context, to uint64) Planet {
 func TestThePlanetGrowsAndThenStands(t *testing.T) {
 	k, ctx, _ := planetKeeper(t, small)
 	ready := func() bool {
-		is, err := k.Ready(ctx)
+		_, is, err := k.SharedBoard(ctx, 1)
 		require.NoError(t, err)
 		return is
 	}
@@ -104,27 +104,46 @@ func TestThePlanetGrowsAndThenStands(t *testing.T) {
 	require.Len(t, p.Grounds, 3)
 	require.Empty(t, p.Grounds[0].Operator, "nobody looked, so the chain drew the ground")
 	require.EqualValues(t, 60, p.Kept)
-	for range 5 {
+	require.Nil(t, k.ground.run, "it takes no memory any more")
+	_, before, err := k.PlanetPiece(ctx, 1, 5, 5)
+	require.NoError(t, err)
+
+	// The next one begins by itself, on other ground, and the finished one stands still.
+	for range 20 {
 		require.NoError(t, k.growPlanet(ctx))
 	}
-	after, _, err := k.planet(ctx)
+	after, _, err := k.planetBy(ctx, 1)
 	require.NoError(t, err)
-	require.Equal(t, p, after, "the ground stands still")
-	require.Nil(t, k.ground.run, "and takes no memory")
+	require.Equal(t, p, after)
+	_, piece, err := k.PlanetPiece(ctx, 1, 5, 5)
+	require.NoError(t, err)
+	require.Equal(t, before, piece)
+	next, _, err := k.planet(ctx)
+	require.NoError(t, err)
+	require.Equal(t, []uint64{2, 19, 2048, 1}, []uint64{uint64(next.Number), next.Generation, uint64(next.Side), uint64(len(next.Grounds))})
+	now, err := server{k}.Planet(ctx, &QueryPlanetRequest{})
+	require.NoError(t, err)
+	require.Equal(t, []uint64{41, 120, 180}, []uint64{now.Left, now.ReadyAt, now.NextAt})
+	_, first, err := k.PlanetPiece(ctx, 2, 1, 1)
+	require.NoError(t, err)
+	require.NotEqual(t, before, first)
+	_, there, err := k.SharedBoard(ctx, 2)
+	require.NoError(t, err)
+	require.False(t, there)
 
-	res, err := server{k}.Planet(ctx, nil)
+	res, err := server{k}.Planet(ctx, &QueryPlanetRequest{Number: 1})
 	require.NoError(t, err)
 	require.Zero(t, res.Left)
 	require.Nil(t, res.Race)
 	require.EqualValues(t, 120, res.NextAt)
-	picture, err := k.planetPicture(ctx)
+	picture, err := k.planetPicture(ctx, 1)
 	require.NoError(t, err)
 	require.Len(t, picture.Points, 512*512)
 	require.EqualValues(t, 60, picture.Generation)
-	_, piece, err := k.PlanetPiece(ctx, 31, 31)
+	_, piece, err = k.PlanetPiece(ctx, 1, 31, 31)
 	require.NoError(t, err)
 	require.NotZero(t, Living(piece))
-	_, _, err = k.PlanetPiece(ctx, 32, 0)
+	_, _, err = k.PlanetPiece(ctx, 1, 32, 0)
 	require.Error(t, err)
 }
 
@@ -139,7 +158,7 @@ func TestANodeThatStartsAgainHasTheSamePlanet(t *testing.T) {
 	}
 	// Its memory or disk is damaged: it says so, and does not go on with another planet.
 	other = other.another()
-	piece := pieceKey(1, 1)
+	piece := pieceKey(1, 1, 1)
 	data, err := other.store.OpenKVStore(there).Get(piece)
 	require.NoError(t, err)
 	data = slices.Clone(data)
@@ -230,7 +249,7 @@ func TestTheFirstTrueDrawingWins(t *testing.T) {
 
 	// The first false one is a warning, and ends the race for this validator.
 	require.Empty(t, give(a, 2048, nonces(a, false)).Grounds)
-	require.Equal(t, Fault{Operator: "operator-a", Count: 1, Side: 2048, Height: ctx.BlockHeight(), Burned: "0"}, fault("operator-a"))
+	require.Equal(t, Fault{Operator: "operator-a", Count: 1, Planet: 1, Side: 2048, Height: ctx.BlockHeight(), Burned: "0"}, fault("operator-a"))
 	require.Empty(t, w.punished)
 	require.Empty(t, give(a, 2048, nonces(a, true)).Grounds, "out of this race, even with a true one")
 	require.Empty(t, give(a, 2048, nonces(a, false)).Grounds)
@@ -244,7 +263,7 @@ func TestTheFirstTrueDrawingWins(t *testing.T) {
 	require.Equal(t, []string{"operator-b"}, w.paid)
 	require.Equal(t, won, give(signer("c"), 2048, 5), "too late")
 	require.Zero(t, fault("operator-c").Count)
-	res, err := server{k}.Planet(ctx, nil)
+	res, err := server{k}.Planet(ctx, &QueryPlanetRequest{Number: 1})
 	require.NoError(t, err)
 	require.Equal(t, &Race{Side: 2048, Target: 3000, Until: 15, Won: true}, res.Race)
 
@@ -325,4 +344,31 @@ func TestTheTimetable(t *testing.T) {
 	require.Nil(t, g.race(p))
 	require.Zero(t, planetTimes.stage%planetTimes.keep)
 	require.Zero(t, planetTimes.keep%2, "a blinker looks the same in every board that is written down")
+}
+
+// On the next planet only those worlds are planted that are new or have lived on.
+func TestTheNextPlanetGetsNewAndGrownWorlds(t *testing.T) {
+	k, ctx, _ := planetKeeper(t, small)
+	k.someWorld(t, ctx, "a", "ann", 0, 0x11)
+	k.someWorld(t, ctx, "b", "bob", 1, 0x22)
+	grow(t, k, ctx, 1)
+	k.someWorld(t, ctx, "b", "bob", 2, 0x22)
+	w, err := k.world(ctx, strings.Repeat("b", 64))
+	require.NoError(t, err)
+	w.Generations = 5000
+	require.NoError(t, k.save(ctx, key(worldPrefix, w.Id), &w))
+	grow(t, k, ctx, 60)
+	k.someWorld(t, ctx, "c", "cid", 0, 0x44)
+	require.NoError(t, k.growPlanet(ctx))
+	owners := func(number uint32) (all []string) {
+		res, err := server{k}.Planted(ctx, &QueryPlantedRequest{Number: number})
+		require.NoError(t, err)
+		for _, w := range res.Planted {
+			require.Equal(t, number, w.Planet)
+			all = append(all, w.Owner)
+		}
+		return all
+	}
+	require.Equal(t, []string{"ann", "bob"}, owners(1))
+	require.Equal(t, []string{"bob", "cid"}, owners(2))
 }
