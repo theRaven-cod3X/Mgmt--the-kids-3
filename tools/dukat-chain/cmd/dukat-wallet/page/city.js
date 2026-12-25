@@ -1,6 +1,6 @@
 // The page of a city to try: what is chosen, how time goes by, and the view. The rules are in city-rules.js.
 import { CARGO, FESTIVAL, GATES, GOALS, GOODS, GROUNDS, HOMES, KINDS, LANDS, SHIP, SIZE, STAGES, SWAPS, aim, angry, build, clear, doing, feast, feels as moods, fit, flows, found, fresh, ground, hinder, joined, landIn, landOf, moored, needed, offers, people, pile, read as sound, stock, restore, room, send, supply, swap, swapped, tide, tread, wants, wide, what } from './city-rules.js';
-import { ADVISERS, LAWS, LAW_STAGE, TOLLS, TROUBLES, answer, asks, borders, chain, counsel, decree, groups, letCome, listened, polisOf, surge } from './polis.js';
+import { ADVISERS, LAWS, LAW_STAGE, TOLLS, TROUBLES, VOICES, answer, asks, borders, chain, counsel, decree, groups, letCome, listened, polisOf, surge } from './polis.js';
 import { daylight, nextStep, streets, suggestion, stillFrame } from './city-view.js';
 import { Picture, TILTS, ZOOMS, figure, goodIcon, landscape, person } from './city-draw.js';
 import { beside, doorstep, faceOf, free, greeting, route, step } from './mayor.js';
@@ -213,7 +213,7 @@ function show() {
   }
   $('needle').dataset.turn = String(view.turn);
   here();
-  call();
+  verdict(); call();
   if (me.on) stand();
   if ($('folk-box').open) meetings();
   if ($('list-box').open) list();
@@ -273,11 +273,23 @@ function council() {
   words($('border-word'), [b.homes && (b.wolves ? `Wolves can reach ${b.wolves} of ${b.homes} homes.` : 'No wolf can reach a home.'), b.homes && (b.people ? `Raiders can reach ${b.people}.` : 'No raider can.'), keepUp && `Repairs take ${keepUp} a day.`, b.worn && 'The borders are worn, because goods for repairs are missing.', b.toll ? `Every way in passes a toll place, and ${plural(groups(city), 'group')} of travellers come a day.` : b.way ? 'There is a way in without a toll, so travellers leave a small gift.' : 'No open road leads out of the land, so no travellers come.'].filter(Boolean).join(' '));
   $('tolls').hidden = !b.toll; tollButtons.forEach((e, i) => e.setAttribute('aria-pressed', String(i === p.toll)));
 }
+/** What the people think of their mayor, once for each size of the city. The sign stays until the player has looked. */
+function verdict() {
+  const v = city.polis.verdict, box = $('verdict-box');
+  $('heard').hidden = !v;
+  if (v && box.open) {
+    if (!v.read) { v.read = true; keep(); }
+    const said = (id, all) => { const text = all.map((k) => VOICES[k]); if ($(id).textContent !== text.map((t) => `“${t}”`).join('')) $(id).replaceChildren(...text.map((t) => el('li', '', `“${t}”`))); $(id).hidden = !all.length; };
+    words($('verdict-word'), `Day ${v.day}. The people of the new ${STAGES[v.stage].name.toLowerCase()} speak about their mayor.`);
+    said('praise', v.good); said('misses', v.bad); $('misses-title').hidden = !v.bad.length;
+  }
+  $('speech').hidden = !v || v.read || Boolean(city.polis.trouble); // a warning comes first
+}
 /** The small sign that somebody wants to speak. */
 let caller = '';
 function call() {
   const all = waiting(city), c = all[0];
-  $('calls').hidden = !c;
+  $('calls').hidden = !c || !$('speech').hidden; // one voice at a time
   if (!c) return;
   words($('calls-word'), all.length > 1 ? `${nameOf(c)} and ${plural(all.length - 1, 'other')} want to speak` : `${nameOf(c)} wants to speak`);
   if (caller !== c.id) { caller = c.id; person($('caller'), personOf(c).look); }
@@ -369,6 +381,7 @@ $('visit').addEventListener('click', () => { const c = livesIn(city, spot && wha
 $('trade').addEventListener('click', () => box('swap-box'));
 $('hall').addEventListener('click', () => box('hall-box')); $('goals').addEventListener('click', () => box('goal-box'));
 for (const b of document.querySelectorAll('[data-open]')) b.addEventListener('click', () => box(b.dataset.open));
+$('verdict-box').addEventListener('close', () => { if ($('speech').hidden) $('hall').focus(); }); // the sign is gone
 for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('click', shut);
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', (e) => { if (e.target !== d) return; const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); });
 function preference(k, value) {

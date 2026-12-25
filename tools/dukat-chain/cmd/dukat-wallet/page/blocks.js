@@ -56,12 +56,16 @@ export class Blocks {
   }
   /** Draws the model with the furthest corner of its floor at (ox, oy). `f` is how wide a fine square is, `q` how flat it
    * looks, and `up` how tall a cube is, in the points of the canvas. `snow` lies on everything that is open to the sky. */
-  draw(pen, ox, oy, f, q, up, snow = false) {
+  draw(pen, ox, oy, f, q, up, snow = false) { for (const _ of this.paint(pen, ox, oy, f, q, up, snow)); }
+  /** The same, but it rests after each row, so that a big model can be drawn over a few pictures. */
+  *paint(pen, ox, oy, f, q, up, snow = false) {
     const { wide: W, deep: D, high: H, cubes, palette } = this, floor = W * D, tops = this.tops(), a = f / 2, b = f * q / 2;
     const dark = (x, y, z) => { for (let k = 1; k < 70; k++) { const u = x - k, v = y + (k >> 1); if (u < 0 || v >= D) return false; if (tops[v * W + u] > z + k * 0.85) return true; } return false; }; // the sun stands on the left
-    const WHITE = [236, 243, 248], face = (c, k, p) => { const [r, g, e] = c < 0 ? WHITE : palette[c - 1], n = (v) => Math.min(255, v * k) | 0; pen.fillStyle = pen.strokeStyle = `rgb(${n(r)},${n(g)},${n(e)})`; pen.beginPath(); pen.moveTo(p[0], p[1]); pen.lineTo(p[2], p[3]); pen.lineTo(p[4], p[5]); pen.lineTo(p[6], p[7]); pen.closePath(); pen.fill(); pen.stroke(); };
+    const WHITE = [236, 243, 248], inks = new Map();
+    const ink = (c, k) => { const key = c * 2048 + Math.round(k * 1000); let s = inks.get(key); if (!s) { const [r, g, e] = c < 0 ? WHITE : palette[c - 1], n = (v) => Math.min(255, v * k) | 0; inks.set(key, s = `rgb(${n(r)},${n(g)},${n(e)})`); } return s; };
+    const face = (c, k, p) => { pen.fillStyle = pen.strokeStyle = ink(c, k); pen.beginPath(); pen.moveTo(p[0], p[1]); pen.lineTo(p[2], p[3]); pen.lineTo(p[4], p[5]); pen.lineTo(p[6], p[7]); pen.closePath(); pen.fill(); pen.stroke(); };
     pen.lineWidth = 0.6;
-    for (let s = 0; s < W + D - 1; s++) for (let x = Math.max(0, s - D + 1); x <= Math.min(s, W - 1); x++) {
+    for (let s = 0; s < W + D - 1; s++, yield) for (let x = Math.max(0, s - D + 1); x <= Math.min(s, W - 1); x++) {
       const y = s - x, i = y * W + x, sx = ox + (x - y) * a, sy = oy + (x + y) * b;
       for (let z = 0; z < tops[i]; z++) {
         const c = cubes[z * floor + i];
