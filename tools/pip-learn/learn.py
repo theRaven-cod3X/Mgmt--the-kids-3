@@ -5,6 +5,9 @@
 It learns in pieces of 32 steps and saves after each one, so it can stop at any moment and go on later from the last whole
 piece. In the background (--pieces, --room, --node) it does a few pieces and leaves by itself when the computer is needed.
 
+With --lesson NUMBER it learns only the small lesson that the chain drew for a day, prints the diary of it, and keeps
+nothing. That is how the chain sees that this computer can teach (../dukat-chain/dukat/proof.go).
+
 The model file is read as it is, compressed, and is never changed. Only a small addition to its upper layers is learned
 and saved as OUT/pip-lora.gguf, which llama.cpp loads with --lora. The model learns to reply with one letter, and
 OUT/taught.json says which reviewed answer each letter (by its token number) stands for, and how sure the model must be.
@@ -32,6 +35,7 @@ args.add_argument('--seed', type=int, default=7)
 args.add_argument('--pieces', type=int, default=0)  # leave after so many, 0 for the whole course
 args.add_argument('--room', type=int, default=0)  # MB of memory that must stay free for everything else
 args.add_argument('--node', default='')  # the validator's own node, such as http://127.0.0.1:26657. Late blocks stop the learning
+args.add_argument('--lesson', default='')  # the chain's number of the day
 args = args.parse_args()
 # Memory that is no longer used goes back at once. Otherwise the C library keeps a gigabyte of it.
 try: ctypes.CDLL('libc.so.6').mallopt(-3, 1 << 20)  # M_MMAP_THRESHOLD
@@ -49,7 +53,7 @@ torch.set_num_threads(args.threads); torch.use_deterministic_algorithms(True)
 NONE = 'none'
 LETTERS = string.ascii_uppercase + string.ascii_lowercase
 ALPHA = 2 * args.rank
-say = lambda text: print(text, flush=True)
+say = lambda text: print(text, flush=True, file=sys.stderr if args.lesson else sys.stdout)
 
 
 # ---- the computer comes first ----
@@ -173,7 +177,7 @@ def batches(items, size):
 # ---- before learning ----
 began = time.time()
 leave_if_needed(NEEDS)  # before the model file is read, which takes a while on battery too
-folder = Path(args.out); folder.mkdir(parents=True, exist_ok=True)
+folder = Path(args.out)
 file_sum = lambda path: hashlib.file_digest(open(path, 'rb'), 'sha256').hexdigest()
 settings = {k: getattr(args, k) for k in ('layers', 'epochs', 'threads', 'rank', 'rate', 'batch', 'soft', 'seed')}
 sums = {'model': file_sum(args.model), 'lessons': hashlib.sha256(b''.join(f.read_bytes() for f in sorted(Path(args.lessons).glob('*.txt')))).hexdigest()}
@@ -182,7 +186,7 @@ course = hashlib.sha256(json.dumps([sums, settings, torch.__version__], sort_key
 # "best" is the best round so far: how many it got right, its number and its checksum.
 now = {'course': course, 'piece': 0, 'pieces': 0, 'best': [-1, 0, ''], 'diaries': []}
 kept = folder / 'course.npz'
-old = np.load(kept, allow_pickle=False) if kept.exists() else None
+old = np.load(kept, allow_pickle=False) if kept.exists() and not args.lesson else None
 if old:
     now = json.loads(str(old['now']))
     if now['course'] != course: sys.exit(f'{folder} holds another course, with another model, other lessons or settings. Choose a new folder.')
@@ -227,7 +231,8 @@ out = rows_of('output.weight' if 'output.weight' in stored else 'token_embd.weig
 upper, last = [block(n) for n in range(first, DEEP)], weight('output_norm.weight')
 say(f'{first} of {DEEP} layers stay, the upper {DEEP - first} learn')
 
-torch.manual_seed(args.seed)
+drawn = f'dukat-lesson/1\n{args.lesson}'
+torch.manual_seed(int(hashlib.sha256(drawn.encode()).hexdigest()[:15], 16) if args.lesson else args.seed)
 extra = [{part: (torch.nn.Parameter(torch.randn(args.rank, w[part].shape[1]) / math.sqrt(w[part].shape[1])),
                  torch.nn.Parameter(torch.zeros(w[part].shape[0], args.rank))) for part in PARTS} for w in upper]
 learned = [p for layer in extra for pair in layer.values() for p in pair]
@@ -249,6 +254,31 @@ def exam(with_extra=True):
 
 
 right = lambda rows: sum(topics[got] == every[i][1] for i, got, _ in rows)
+
+def level(loss):
+    """How wrong the model was, in steps of a fifth, as one sign from 0 to z."""
+    return (string.digits + string.ascii_lowercase)[min(35, max(0, round(4 * math.log2(max(loss, 1e-9))) + 24))]
+
+
+def learn_step(group, forget=0.0, soft=0.0):
+    loss = F.cross_entropy(answer(group, forget=forget), torch.tensor([number[every[i][1]] for i in group]), label_smoothing=soft)
+    rule.zero_grad(); loss.backward(); torch.nn.utils.clip_grad_norm_(learned, 1.0, foreach=False); rule.step()
+    return loss.item()
+
+
+rule = torch.optim.AdamW(learned, lr=args.rate, weight_decay=0.01, foreach=False)
+
+# ---- the lesson of the day ----
+if args.lesson:
+    todo = [group for group in batches(range(len(learn)), 8) if len(group) == 8]
+    random.Random(drawn).shuffle(todo)
+    lower([i for group in todo[:PIECE] for i in group])
+    diary = ''
+    for step, group in enumerate(todo[:PIECE]):
+        diary += level(learn_step(group))
+        if step % 4 == 3: leave_if_needed()
+    print(diary)
+    sys.exit(0)
 
 # ---- the plan of the course ----
 # One round learns the questions as they are written, the next one as they are typed in haste.
@@ -286,7 +316,7 @@ def save(rows, epoch):
 
 
 # ---- learning ----
-rule = torch.optim.AdamW(learned, lr=args.rate, weight_decay=0.01, foreach=False)
+folder.mkdir(parents=True, exist_ok=True)
 pace = lambda step: args.rate * min(1, (step + 1) / 30) * (1 - 0.95 * step / len(steps))
 now['pieces'] = len(pieces)
 if old:
@@ -299,11 +329,6 @@ else:
     say(f'before learning: {right(exam(False))} of {len(check)} right')
 
 
-def level(loss):
-    """How wrong the model was, in steps of a fifth, as one sign from 0 to z."""
-    return (string.digits + string.ascii_lowercase)[min(35, max(0, round(4 * math.log2(max(loss, 1e-9))) + 24))]
-
-
 done = 0
 while now['piece'] < len(pieces) and not (args.pieces and done == args.pieces):
     piece, since, diary, total = pieces[now['piece']], time.time(), '', 0.0
@@ -312,9 +337,8 @@ while now['piece'] < len(pieces) and not (args.pieces and done == args.pieces):
     for step in piece:
         group = steps[step]
         for one in rule.param_groups: one['lr'] = pace(step)
-        loss = F.cross_entropy(answer(group, forget=0.1), torch.tensor([number[every[i][1]] for i in group]), label_smoothing=args.soft)
-        rule.zero_grad(); loss.backward(); torch.nn.utils.clip_grad_norm_(learned, 1.0, foreach=False); rule.step()
-        diary += level(loss.item()); total += loss.item()
+        loss = learn_step(group, 0.1, args.soft)
+        diary += level(loss); total += loss
         if step % 4 == 3: leave_if_needed()
         if step + 1 in ends:  # The best round so far is kept, so more learning never makes it worse.
             rows, epoch = exam(), ends.index(step + 1) + 1

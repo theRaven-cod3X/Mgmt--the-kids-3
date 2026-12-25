@@ -22,6 +22,7 @@ const publicGuides = new Set([
   'agents/README.md',
   'agents/claude-backend-review.md',
   'agents/claude-dao-audit.md',
+  'agents/claude-full-review.md',
   'agents/claude-review.md',
   'agents/claude.md',
   'agents/codex-ui-review.md',
