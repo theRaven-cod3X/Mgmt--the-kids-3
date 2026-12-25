@@ -5,11 +5,15 @@ import { account, ask, sign } from '/sign.js';
 const $ = (id) => document.getElementById(id);
 const why = (e) => (/reject|denied/i.test(e?.message) ? 'You said no in Keplr. Nothing was sent.' : e?.message || String(e) || 'Something went wrong.');
 let me = null;
-// Pip's tasks and the golden hind come from two more files of dukat-wallet. An older one has none, and the game goes on without.
+// Pip's tasks and the deer with golden antlers come from two more files of dukat-wallet. An older one has none, and the game goes on without.
 const day = await import('./day.js').then((d) => d.follow(ask), () => null);
+// The names and stories of the big world, as on the page version.
+const dress = await import('/names.js').then((n) => n.dress, () => null);
 
 /** Tells the day what happened, and puts what it says about it into the answer. A fault there never stops a trip. */
 function follow(path, got) {
+  if (dress && path.startsWith('realm?')) Object.assign(got, dress(got));
+  if (!day) return got;
   try {
     if (path.startsWith('realm?')) Object.assign(got, { glad: day.look(got, new URLSearchParams(path.slice(6)).get('address') || ''), hind: day.today().hind });
     if (path === 'realm/begin') day.begin(got);
@@ -35,7 +39,7 @@ window.doors = {
   async ask(path, body, done) {
     try {
       const got = await ask(path, body ? JSON.parse(body) : undefined);
-      done(JSON.stringify(day ? follow(path, got) : got));
+      done(JSON.stringify(follow(path, got)));
     } catch (e) { done(JSON.stringify({ error: why(e) })); }
   },
   async join(done) {

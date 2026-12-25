@@ -1,5 +1,5 @@
 extends Node
-## Deucalion's world: what the player sees and presses. dukat-wallet plays the game, and this shows it (docs/WORLD-DOORS.md).
+## Slovjacko: what the player sees and presses. dukat-wallet plays the game, and this shows it (docs/WORLD-DOORS.md).
 
 enum Act { WAIT = 0, STRIKE = 9, GATHER = 10, CAMP = 11, BEFRIEND = 12, HOME = 13, CONQUER = 14 }
 
@@ -7,8 +7,9 @@ const WAYS := {
 	Vector2i(0, -1): 1, Vector2i(1, -1): 2, Vector2i(1, 0): 3, Vector2i(1, 1): 4,
 	Vector2i(0, 1): 5, Vector2i(-1, 1): 6, Vector2i(-1, 0): 7, Vector2i(-1, -1): 8,
 }
-const LEVELS: Array[String] = ["Satyrs live here", "Centaurs live here and call each other", "Minotaurs live here, and they are quick", "Cyclopes live here, and they are strong"]
-const KINS: Array[String] = ["satyrs", "centaurs", "minotaurs", "cyclopes"]
+const LEVELS: Array[String] = ["Škriatkovia live here", "Polkans live here and call each other", "Turoňs live here, and they are quick", "Lichos live here, and they are strong"]
+const KINS: Array[String] = ["Škriatkovia", "Polkans", "Turoňs", "Lichos"]
+const GUARD: Array[String] = ["Škriatok", "Polkan", "Turoň", "Licho"]
 const TELLS := {
 	"friend": "The animal comes with you.", "beaten": "Beaten.", "slain": "The monster is beaten. The labour counts once you are home.", "unguarded": "No guard is left on this land.", "wood": "One more piece of wood.",
 	"stone": "One more stone.", "hurt": "You were hit.", "heart": "A heart came back.", "free": "Your camp stands.",
@@ -264,7 +265,7 @@ func tell(text: String) -> void:
 # ---------- who plays ----------
 
 func meet() -> void:
-	open("Deucalion’s world", "One big world for everybody, slowly flooded by the sea. Win animals over, free a land and come home. For adults with a wallet. Test coins only, and they are worth no money.", [], [
+	open("Slovjacko", "One big world for everybody, slowly flooded by the sea. Win animals over, free a land and come home. For adults with a wallet. Test coins only, and they are worth no money.", [], [
 		["Connect Keplr", join], ["All rooms", func() -> void: doors.rooms(view.planet)]])
 	await look()
 
@@ -326,7 +327,7 @@ func look() -> void:
 	view.refresh()
 
 
-# ---------- today: Pip's tasks, the golden hind, the Oracle ----------
+# ---------- today: Pip's tasks, the deer with golden antlers, Svetovit ----------
 
 ## What an answer brings besides the world. shell/day.js puts it there.
 func _day(got: Dictionary) -> void:
@@ -354,14 +355,14 @@ func today() -> void:
 		heard.append(line.text)
 	var hind: Variant = day.get("hind")
 	if hind:
-		more.append(_head("The golden hind"))
-		more.append(_text("She grazes near the temple of %s, on %s. %s" % [hind.temple, Say.land(int(hind.land)), "She stays there until your trip ends." if view.walking() else "Within the next hour she moves on. Everybody sees her in the same place."]))
+		more.append(_head("The deer with golden antlers"))
+		more.append(_text("He grazes near the temple of %s, on %s. %s" % [hind.temple, Say.land(int(hind.land)), "He stays there until your trip ends." if view.walking() else "Within the next hour she moves on. Everybody sees her in the same place."]))
 	if day.get("riddle"):
-		more.append(_head("The Oracle of Delphi"))
+		more.append(_head("Svetovit of Arkona"))
 		more.append(_text(day.riddle))
 	var choices := [["Close", close], ["My sky and story", doors.sky]]
 	if hind and not view.walking():
-		choices.insert(1, ["Show the hind", func() -> void:
+		choices.insert(1, ["Show the deer", func() -> void:
 			view.show_at(Vector2(hind.x, hind.y), 256)
 			close()])
 	open("Today", "Pip’s tasks count when you come home. They earn no coins, and nothing is lost by staying away.", more, choices)
@@ -401,7 +402,7 @@ func labours() -> void:
 		more.append(_text("Choose a god as your patron. The gift is small, and the choice holds until the next age of this planet." if may else "After your first trip on this planet you can choose a god as your patron."))
 	var done := did.count(true)
 	more.append(_head("Twelve labours"))
-	more.append(_text("All twelve are done. Even Heracles needed twelve years." if done == all.size() else "%d of %d done on this planet. Each gives you a title. They are no coins and no NFTs." % [done, all.size()]))
+	more.append(_text("All twelve are done. Even Lomidrevo needed three brothers and a good deal of milk." if done == all.size() else "%d of %d done on this planet. Each gives you a title. They are no coins and no NFTs." % [done, all.size()]))
 	for i in all.size():
 		var l: Dictionary = all[i]
 		var at := int(l.beast) - 1
@@ -566,7 +567,7 @@ func _defence(l: Dictionary) -> String:
 		return "Its camp sleeps under water."
 	if not view.seen.get("formations"):
 		return ""
-	return "%s it. Formation: %s." % [Say.plural(int(l.defenders), "hoplite defends", "hoplites defend"), str(view.seen.formations[int(l.formation)].name).to_lower()]
+	return "%s it. Formation: %s." % [Say.plural(int(l.defenders), "sworn guard defends", "sworn guards defend"), str(view.seen.formations[int(l.formation)].name).to_lower()]
 
 
 func begin(from := -1) -> void:
@@ -603,7 +604,7 @@ func begin(from := -1) -> void:
 		attack.clear()
 		attack.add_item("To explore", 0)
 		for l in _targets(start.get_selected_id()):
-			attack.add_item("To attack %s: %s" % [Say.land(int(l.number)), Say.plural(int(l.defenders), "hoplite", "hoplites")], int(l.number) + 1)
+			attack.add_item("To attack %s: %s" % [Say.land(int(l.number)), Say.plural(int(l.defenders), "sworn guard", "sworn guards")], int(l.number) + 1)
 		attack.visible = attack.item_count > 1
 		weigh.call()
 	start.item_selected.connect(func(_i: int) -> void: aim.call())
@@ -883,7 +884,7 @@ func _march() -> String:
 	for e: Dictionary in t.enemies if t.enemies else []:
 		if int(e.kind) == 3:
 			men.append(Vector2i(int(e.x), int(e.y)))
-	return "Beat the hoplites. The nearest is " + _nearest(men) + "." if men else "Its camp is " + camp + "."
+	return "Beat the sworn guards. The nearest is " + _nearest(men) + "." if men else "Its camp is " + camp + "."
 
 
 ## What a player could do next.
@@ -956,7 +957,7 @@ func show_all() -> void:
 			bag.text = "%s   Wood %d\nStone %d   Animals %d" % [time, int(t.wood), int(t.stone), t.finds.size() if t.finds else 0]
 		else:
 			bag.text += "   " + time
-		under.text = "Paused" if paused else "The trip waits while you look at the map" if not view.near() else _goal() + ("" if small else "  " + Say.land(int(t.land)) + ". " + ("A rival’s camp, %s left." % Say.plural(int(t.guards), "hoplite", "hoplites") if t.get("raid") and int(t.raid.land) == int(t.land) else LEVELS[int(t.level)] + "."))
+		under.text = "Paused" if paused else "The trip waits while you look at the map" if not view.near() else _goal() + ("" if small else "  " + Say.land(int(t.land)) + ". " + ("A rival’s camp, %s left." % Say.plural(int(t.guards), "sworn guard", "sworn guards") if t.get("raid") and int(t.raid.land) == int(t.land) else LEVELS[int(t.level)] + "."))
 	elif view.seen:
 		var ages: Array = view.seen.ages
 		bag.text = (str(view.seen.name) + ", age" if planets.size() > 1 and not small else "Age") + " of the " + str(ages[int(view.seen.age)]).to_lower()
@@ -1052,5 +1053,5 @@ func _touch(at: Vector2, on_screen: Vector2) -> void:
 			var b: Dictionary = view.seen.beasts[i]
 			who = "Here is the lair: %s. %s. %s. Nobody can own this land." % [b.name, b.does, b.myth]
 	if not who:
-		who = "Nobody owns it. %s on guard. Each day it would give %s." % [Say.plural(guards, View.KIN[int(l.level)], KINS[int(l.level)]), Say.goods(l.daily)] if l.ownable else "It is mostly water, so nobody can own it."
+		who = "Nobody owns it. %s on guard. Each day it would give %s." % [Say.plural(guards, GUARD[int(l.level)], KINS[int(l.level)]), Say.goods(l.daily)] if l.ownable else "It is mostly water, so nobody can own it."
 	tell(Say.land(n) + ". " + who + (" " + Say.plural(animals, "animal lives", "animals live") + " here." if animals else ""))

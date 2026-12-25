@@ -290,7 +290,7 @@ func shipMessage(from sdk.AccAddress, in intent) (sdk.Msg, bool, error) {
 // toPlanet names a planet by its number.
 func toPlanet(number uint32) string {
 	if number == 0 {
-		return "Deucalion’s world"
+		return "Slovjacko"
 	}
 	return strings.TrimPrefix(onPlanet(number), " on ")
 }

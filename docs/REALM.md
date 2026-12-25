@@ -1,11 +1,17 @@
-# Deucalion's world
+# Slovjacko, the big world
 
-Big worlds for everybody on the practice chain. Each is a planet of 16,384 × 16,384 squares with continents and oceans, grown by Conway's Game of Life and slowly flooded by the sea. The first is Deucalion's. A finished game of 256 × 256 squares [opens another one](#planets). A player walks in from a temple, wins animals over, beats the guards of a land, builds a camp and goes home. The chain plays the whole trip again before it makes an NFT. Test coins only, and for adults only: it needs a wallet.
+Big worlds for everybody on the practice chain. Each is a planet of 16,384 × 16,384 squares with continents and oceans, grown by Conway's Game of Life and slowly flooded by the sea. The first is Slovjacko, a lost empire under the sea. A finished game of 256 × 256 squares [opens another one](#planets). A player walks in from a temple, wins animals over, beats the guards of a land, builds a camp and goes home. The chain plays the whole trip again before it makes an NFT. Test coins only, and for adults only: it needs a wallet.
 
 The page is **World** in `dukat-wallet page` ([guide](PRACTICE-WALLET.md)). The rules are in [`tools/dukat-chain/realm`](../tools/dukat-chain/realm).
 Other clients, such as one made with Godot, use [the same doors](WORLD-DOORS.md).
 
 These parts are built: **one full trip**, **the map room** with harvests and buildings, **rivals and defence**, **planets from finished games**, **voyages**, and **monsters, patrons and labours**. What comes later is [at the end](#not-there-yet).
+
+## Names
+
+The surface is Slavic, and the bones are Greek: every god, monster, animal and labour does what its older Greek counterpart did, so no rule changed. The chain's own tables still have the Greek names, because they are a part of the chain program. The pages put the Slavic ones in their place, in the same order (`page/names.js`), and so does the world drawn with Godot. A direct question to the chain on the command line still answers with the old ones.
+
+How sure is this? Perun, Veles, Mokoš, Dažbog and Svarog are named in old chronicles, and so are Svetovit of Arkona, Jarovit, Živa and the boar of Retra. Lada, Kupala, Devana, Domovik, Leší, Vodník, Morana and the Poludnica come from later writers or from customs and tales. Lomidrevo, Ježibaba, the Čudo-Judo, Bujan and the Firebird are from folk tales of several Slavic peoples. The tales that the patrons tell are the game's own, with older ones showing through. Somebody who studies folklore should read all of it before anything is public.
 
 ## The world
 
@@ -15,7 +21,7 @@ The world has 64 × 64 lands of 256 × 256 squares. Three to eight continents gr
 
 ### The rising sea
 
-Zeus floods the world, as he did in the days of Deucalion and Pyrrha. The ground never changes. The sea rises by one step every six and a half days, and 14 steps make an age of three months.
+Perun has called the rivers, as on the day when the old empire drowned. The ground never changes. The sea rises by one step every six and a half days, and 14 steps make an age of three months.
 
 | Age | Lands that can be owned in "Pip" | Temples still dry |
 | --- | --- | --- |
@@ -61,7 +67,7 @@ On the map, zoom out past the whole part to see its neighbours. A question mark 
 
 ## Voyages
 
-One endless ocean lies between the planets, and only a ship crosses it. Everybody can walk on Deucalion's world. A trip on another planet begins only after a ship of the player's has arrived there once, or if the player opened the planet or owns a land on it.
+One endless ocean lies between the planets, and only a ship crosses it. Everybody can walk in Slovjacko. A trip on another planet begins only after a ship of the player's has arrived there once, or if the player opened the planet or owns a land on it.
 
 **A ship** takes 200 wood and 40 fish from the player's store on one planet, and the usual 0.01 dukát for a new NFT. It is built in the map room and lies at that planet. It keeps its name, who built it, its voyages, how often a storm hit it, and its longest way. Its owner can give it away, and it may lie anywhere. No goods and no NFTs travel with it.
 
@@ -80,22 +86,22 @@ Each land has its own small Game of Life, which lives for 600 generations. What 
 | Shape | Who |
 | --- | --- |
 | Stands still | An animal. The rarer the shape, the rarer the animal |
-| Blinks | A guard: satyrs near the temples, then centaurs, minotaurs and cyclopes |
-| Travels | A harpy |
+| Blinks | A guard: Škriatkovia near the temples, then Polkans, Turoňs and Lichos |
+| Travels | A Poludnica, the whirl of dust at noon |
 
 Nobody sets how many there are. Everybody can count them.
 
-| Animal | Its gift on a trip | Its myth |
+| Animal | Its gift on a trip | Its tale |
 | --- | --- | --- |
-| Tortoise | One more heart | Hermes made the first lyre from its shell |
-| Bee | A heart comes back now and then | Bees fed the young Zeus with honey |
-| Hare | Enemies notice you later | It runs with Artemis |
-| Seal | Swims in shallow water | Old Proteus herds the seals of Poseidon |
-| Goat | Climbs snow, and rock is no slower | Amalthea the goat raised Zeus |
-| Frog | Swamp is no slower | Leto turned unkind farmers into frogs |
-| Ant | Gathers twice as fast | Zeus made the Myrmidons out of ants |
-| Owl | A strike reaches two squares | It belongs to Athena |
-| Raven | Brings one more animal home if you fall | Apollo's messenger |
+| Hedgehog | One more heart | It knows the herb that opens every lock |
+| Bee | A heart comes back now and then | Its honey becomes mead |
+| Hare | Enemies notice you later | It runs before Devana |
+| Otter | Swims in shallow water | It swims with the Vodník |
+| Goat | Climbs snow, and rock is no slower | It dances with the masks at carnival |
+| Frog | Swamp is no slower | It may be an enchanted princess |
+| Ant | Gathers twice as fast | Ants picked up spilled grain for somebody kind |
+| Little owl | A strike reaches two squares | At night it calls “poď, poď”: come, come |
+| Raven | Brings one more animal home if you fall | It fetches the water of life |
 
 An animal is won by a puzzle. Its shape has lost one or two squares, and with the right ones put back the Game of Life settles into the shape. There are 60 puzzles for each animal, turned eight ways. A test solves every one.
 
@@ -103,13 +109,13 @@ An animal is won by a puzzle. Its shape has lost one or two squares, and with th
 
 - It begins at one of the 16 temples or at an own camp, with at most one own animal.
 - It lasts up to 6,000 ticks, about a quarter of an hour, and wakes up to 24 lands.
-- You have five hearts. A strike reaches the squares around you. An enemy raises its arm for three ticks before it hits. A guard takes two strikes, a harpy one, and near the cyclopes each takes one more.
+- You have five hearts. A strike reaches the squares around you. An enemy raises its arm for three ticks before it hits. A guard takes two strikes, a Poludnica one, and near the Lichos each takes one more.
 - A camp takes 8 wood and 4 stone, on rock and snow three times as much. All guards of the land have to be beaten first.
 - You go home from where you began, from any temple or from a camp you built. If you fall or the time is over, the first animal you won over still finds the way home. What else this trip found is lost, and nothing that you had before.
 
 **Before a wallet.** Somebody without Keplr can try a walk too. `dukat-wallet` gives them an address without a key, so nobody can hand that trip in and the chain never hears of it.
 
-**The compass.** Before a trip the player chooses where it points: a monster, the golden hind, an own camp or the nearest safe place. The page picks the nearest start and says how far it is. On the way an arrow and a sentence show the direction, and once the player was there it points home. The ∞ in the middle of the pad, or R, keeps the player walking the same way until somebody notices them, a blow hits or the way is blocked.
+**The compass.** Before a trip the player chooses where it points: a monster, the deer with golden antlers, an own camp or the nearest safe place. The page picks the nearest start and says how far it is. On the way an arrow and a sentence show the direction, and once the player was there it points home. The ∞ in the middle of the pad, or R, keeps the player walking the same way until somebody notices them, a blow hits or the way is blocked.
 
 **Echoes.** Players do not meet, but they see where others went: a see-through walker beside them repeats a trip that somebody handed in. `dukat-wallet` reads the newest 60 trips from the blocks and plays them again. An echo has no name, sees nobody and changes nothing. A trip whose beginning cannot be worked out any more is left out. Echoes set out with the player's first step.
 
@@ -152,12 +158,12 @@ Six monsters live in lairs, at least four lands from every temple. Where follows
 
 | Monster | Hearts | How it fights |
 | --- | --- | --- |
-| Lion of Nemea | 6 | Almost as quick as the player |
-| Hydra of Lerna | 8 | Slow, reaches two squares, and a head grows back after 30 ticks without a strike |
-| Boar of Erymanthos | 5 | As quick as the player, takes two hearts, then rests for 14 ticks |
-| Birds of Stymphalos | 4 | See the player from 16 squares, and their feathers reach two |
-| Bull of Crete | 8 | Takes two hearts |
-| Cerberus | 10 | Hardly rests between its bites |
+| Vlkolak | 6 | Almost as quick as the player |
+| Drak with nine heads | 8 | Slow, reaches two squares, and a head grows back after 30 ticks without a strike |
+| Boar of Retra | 5 | As quick as the player, takes two hearts, then rests for 14 ticks |
+| Raroh birds | 4 | See the player from 16 squares, and their feathers reach two |
+| Tur, the wild ox | 8 | Takes two hearts |
+| Čudo-Judo | 10 | Hardly rests between its bites |
 
 Each lair lies on ground that stays dry for long, but the sea takes one after another. Then its monster is gone.
 
@@ -167,14 +173,14 @@ After the first trip on a planet a player chooses one god as patron there. When 
 
 | God | Gift on this planet |
 | --- | --- |
-| Athena | The arm rests one tick less after a strike |
-| Artemis | Enemies notice the player one square later |
-| Hermes | Six pieces more before the load slows the player down |
-| Demeter | A camp takes a quarter less wood and stone |
-| Asclepius | One more heart on every trip |
-| Poseidon | Ships have one plank more when they leave from here |
-| Hephaestus | Buildings take a tenth less |
-| Pan | Four animals can come home at once |
+| Mokoš | The arm rests one tick less after a strike |
+| Devana | Enemies notice the player one square later |
+| Veles | Six pieces more before the load slows the player down |
+| Živa | A camp takes a quarter less wood and stone |
+| Bohyňa, a healer and no goddess | One more heart on every trip |
+| Vodník | Ships have one plank more when they leave from here |
+| Svarog | Buildings take a tenth less |
+| Leší | Four animals can come home at once |
 
 #### A patron with a will of their own
 
@@ -189,33 +195,33 @@ If a Pip runs on this computer, his language model picks the move and finds the 
 
 ### Twelve labours
 
-Each follows one of Heracles and gives a title. The chain marks it for the player and the planet. A labour is no coin and no NFT, and the page shows a player only their own.
+Each follows Lomidrevo, the boy who pulled up trees, and gives a title. Underneath are the twelve labours of Heracles. The chain marks it for the player and the planet. A labour is no coin and no NFT, and the page shows a player only their own.
 
 | Labour | Deed |
 | --- | --- |
-| Lion, hydra, boar, birds, bull, Cerberus | Beat the monster and come home |
-| Hind of Ceryneia | Lead animals of five kinds home |
-| Stables of Augeas | Make a building as big as it gets |
-| Mares of Diomedes | Give an animal one won over to somebody else, or conquer a rival's camp |
-| Belt of Hippolyta | Free a land where cyclopes live |
-| Cattle of Geryon | Reach this planet on an own ship |
-| Apples of the Hesperides | Bring in 500 goods with one harvest |
+| Vlkolak, Drak, boar, Raroh birds, Tur, Čudo-Judo | Beat the monster and come home |
+| The deer with golden antlers | Lead animals of five kinds home |
+| Ježibaba's yard | Make a building as big as it gets |
+| Ježibaba's mares | Give an animal one won over to somebody else, or conquer a rival's camp |
+| The belt of Vlasta | Free a land where Lichos live |
+| The herd beyond Bujan | Reach this planet on an own ship |
+| The golden apples of the Firebird | Bring in 500 goods with one harvest |
 
-### Pip's tasks, the golden hind and the Oracle
+### Pip's tasks, the deer with golden antlers and Svetovit
 
 `page/today.js` works these out from the calendar, the world and the player. Nothing is sent, nothing is on the chain, and none of it earns coins or NFTs.
 
 - **Pip's tasks.** One comes each day (UTC) and stays open for a week, so seven are open at a time. A task counts when the player comes home from the trip on which it was done. There are no streaks, and nothing is lost by staying away.
-- **The golden hind** visits one temple a day, and each hour another land beside it. Everybody sees her in the same place. Whoever comes within three squares has a line in their story and her picture on the vase. During a trip she stays where she was when it began.
-- **The Oracle of Delphi** gives each player riddles of their own, one after another: a temple, the way from there told by the homes of the four winds, and an animal told by its myth. Whoever stands beside that animal's home hears the next of twelve verses about Deucalion and Pyrrha. After those the riddles go on without verses.
+- **The deer with golden antlers** visits one temple a day, and each hour another land beside it. Everybody sees him in the same place. Whoever comes within three squares has a line in their story and his picture on the egg. During a trip he stays where he was when it began.
+- **Svetovit of Arkona** gives each player riddles of their own, one after another: a temple, the way from there told by who lives there (Morana's ice in the north, the Poludnica's fields in the south, the two gates of the sun in the east and west), and an animal told by its tale. Whoever stands beside that animal's home hears the next of twelve verses about the flood and the two people who were left. After those the riddles go on without verses.
 
-### The sky, the story and the vases
+### The sky, the story and the painted eggs
 
 Three things only the player's own browser remembers. They are not on the chain, are no NFTs and are worth nothing.
 
-- **The sky of shapes** (`sky.html`). Whoever walks within six squares of a shape of the Game of Life for the first time lights its star. Nineteen named shapes make four constellations: the Lyre, the Argo, the Chariot and the Star of Hermes. Everything rarer joins the river of milk, and there are hundreds of those. A star stays lit when the chain begins again.
-- **The story** has a line for each meeting with the golden hind, each riddle and each task. The browser keeps the last 300.
-- **The painted vases.** Each trip on which the player met, beat or built something gets one, painted from what happened. It carries no address and no coin. The player can save its picture or break it. The browser keeps the last 60.
+- **The sky of shapes** (`sky.html`). Whoever walks within six squares of a shape of the Game of Life for the first time lights its star. Nineteen named shapes make four constellations: the Gusle, the Boat, the Great Cart and the Star of Veles. Everything rarer joins the river of milk, and there are hundreds of those. A star stays lit when the chain begins again.
+- **The story** has a line for each meeting with the deer, each riddle and each task. The browser keeps the last 300.
+- **The painted eggs.** Each trip on which the player met, beat or built something gets a kraslica, painted from what happened (`page/egg.js`). It carries no address and no coin. The player can save its picture or break it. The browser keeps the last 60.
 
 ## Rivals and defence
 
@@ -227,11 +233,11 @@ Rivalry is only for those who want it. An owner can raise the **red banner** ove
 2. keeps the defence as it is at that moment, and
 3. gives the rival one hour.
 
-In that hour the rival walks there, beats the hoplites, conquers the camp, goes home and hands the trip in. The owner need not be there.
+In that hour the rival walks there, beats the sworn guards, conquers the camp, goes home and hands the trip in. The owner need not be there.
 
 | | The rival | The owner |
 | --- | --- | --- |
-| The attack succeeds | Has the stake back, and the harvest of the next 7 days | Loses the harvest of those 7 days and the drilled hoplites |
+| The attack succeeds | Has the stake back, and the harvest of the next 7 days | Loses the harvest of those 7 days and the drilled guards |
 | It fails, or the hour goes by | Loses the stake | Has the stake with the next harvest |
 
 So both risk the same. The land's NFT, its buildings and what waited to be collected always stay with the owner. The owner cannot build there until the 7 days are over, but can drill a new defence.
@@ -244,7 +250,7 @@ So both risk the same. The land's NFT, its buildings and what waited to be colle
 | Drilled by the owner, 5 ore, 10 fish and 10 grain each | Up to 10 |
 | Sent by neighbours: one for each land beside it that somebody owns and that is awake, but not the attacker's own | Up to 4 |
 
-A hoplite takes three strikes and holds his place. A strike does not stop his blow. The owner chooses how they stand: in a ring, as a phalanx close together, or in an ambush farther out. A change does not count for a challenge that is already open.
+A sworn guard takes three strikes and holds his place. A strike does not stop his blow. The owner chooses how they stand: in a ring, as a shield wall close together, or in an ambush farther out. A change does not count for a challenge that is already open.
 
 **What keeps it fair.**
 
@@ -345,7 +351,7 @@ Who picks the move? The seed of the city, so the same city has the same life. If
 | `MsgTrip` | Plays a trip again and makes its NFTs |
 | `MsgCollect` | Brings the harvest of own and conquered lands into the store |
 | `MsgBuild` | Builds on an own land, or makes a building one size bigger |
-| `MsgDrill` | Adds hoplites to an own land, or changes how they stand |
+| `MsgDrill` | Adds sworn guards to an own land, or changes how they stand |
 | `MsgBanner` | Raises the red banner over an own land for a week |
 | `MsgChallenge` | Sets a stake aside, fixes the defence and opens the hour for an attack |
 | `MsgPatron` | Chooses the player's god on a planet, once in each age |

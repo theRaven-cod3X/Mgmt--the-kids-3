@@ -44,7 +44,7 @@ test('the star in the book is drawn in the form found, with blank rows intact', 
     assert.equal(shapeName(cellsOf(seen[0].shape)), shape);
   }
   assert.deepEqual(cellsOf('o//.o'), [[0, 0], [1, 2]]);
-  assert.ok(constellationOf('The Lyre', {}).every((s) => !s.shape && !s.seen));
+  assert.ok(constellationOf('The Gusle', {}).every((s) => !s.shape && !s.seen));
 });
 
 test('journal days and lines run newest first without changing the saved order or words', () => {
