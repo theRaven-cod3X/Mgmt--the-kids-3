@@ -40,6 +40,10 @@ function texts() {
 	table(STORY, 'name', 'until', 'tells', 'means');
 	for (const file of ['routes/+layout.svelte', 'lib/ui/HowValidator.svelte'])
 		for (const [, says] of read(file).matchAll(/\b(?:name|says): '([^']+)'/g)) all.add(says);
+	for (const [, name] of /const OCCASIONS.*?};/s.exec(read('lib/senate.ts'))[0].matchAll(/: '([^']+)'/g)) all.add(name);
+	for (const [, name] of /const COLOURS.*?];/s.exec(read('lib/senate.ts'))[0].matchAll(/'([A-Z][^']+)'/g)) all.add(name);
+	for (const [, name] of /const KNOWN.*?};/s.exec(read('lib/tongue.ts'))[0].matchAll(/'([A-Z][^']+)'/g)) all.add(name);
+	for (const [, name] of /var seatNames[^}]*}/.exec(readFileSync(new URL('../../../tools/dukat-chain/cmd/dukat-wallet/senate.go', import.meta.url), 'utf8'))[0].matchAll(/"([^"]+)"/g)) all.add(name);
 	for (const [, name] of /const NAMES.*?\};/s.exec(read('lib/season.ts'))[0].matchAll(/: '([^']+)'/g)) all.add(name);
 	return all;
 }
@@ -137,7 +141,7 @@ test('the patterns are what the programs really say', () => {
 		return readdirSync(at).filter((f) => /\.(go|sh|rs)$/.test(f)).map((f) => readFileSync(new URL(f, at), 'utf8'));
 	}).join('\n').replace(/\\"/g, '"').toLowerCase();
 	for (const en of Object.keys(CHAIN)) {
-		const longest = en.split(/\{\d\}|"|\byes\b|\bno\b(?= on)|\babstain\b|goes on|dies out| \(/).map((x) => x.replace(/[.%]+$/, '').trim()).sort((a, b) => b.length - a.length)[0].toLowerCase();
+		const longest = en.split(/\{\d\}|"|\byes\b|\bno\b(?= on)|\babstain\b|goes on|dies out| \(|(?<=Senate's )(?:agenda|report)|(?<=winning the )(?:shared world|mosaic)/).map((x) => x.replace(/[.%]+$/, '').trim()).sort((a, b) => b.length - a.length)[0].toLowerCase();
 		assert.ok(programs.includes(longest.replace('% of', '%% of')) || programs.includes(longest) || programs.includes(longest.replace(/(\d)%/g, '$1%%')), en);
 	}
 });

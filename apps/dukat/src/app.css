@@ -354,3 +354,5 @@ dialog .acts.three{grid-template-columns:repeat(3,minmax(0,1fr))}dialog .acts.th
 /* Written from right to left: the sides change places, but addresses, boards and what the programs wrote do not. */
 [dir=rtl] :is(code,.log,.words,.grid,input[type=password]){direction:ltr}
 [dir=rtl] select{background-position:14px 52%,22px 52%!important}
+[dir=rtl] .people li{background-position:100% 0}
+[dir=rtl] :is(.rooms [aria-current],.me[aria-current]){box-shadow:inset -5px 0 0 var(--hue)}

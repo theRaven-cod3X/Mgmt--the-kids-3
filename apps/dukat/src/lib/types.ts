@@ -86,7 +86,8 @@ export type Look = {
 	treasury: string;
 	validators: Validator[];
 	proposals: Proposal[];
-	juries?: { seats: number; days: number; kinds: string[]; cases: Case[] };
+	/** "pay" is what a juror who answers gets for a case, and "owed" waits for this wallet. Older chains have neither. */
+	juries?: { seats: number; days: number; kinds: string[]; cases: Case[]; pay?: string; owed?: string; short?: boolean };
 	senate?: Senate;
 	civic?: Civic;
 	/** The Senate sleeps, because the Assembly has not decided for long. */
