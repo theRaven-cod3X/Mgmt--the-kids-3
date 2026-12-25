@@ -282,6 +282,23 @@ func TestGamePage(t *testing.T) {
 	_, problem = carry(t, owner, answers{"do": "pause_world", "world": id})
 	require.NotEmpty(t, problem)
 
+	// The owner asks and stakes in one transaction, so that the own computer can look at once.
+	do(owner, "open_world", answers{"world": id, "maxFee": world["next"].(answers)["maxFee"], "amount": "1"})
+	_, world = game(owner)
+	require.Equal(t, "1 DUKT", world["stake"])
+	require.NotNil(t, world["asked"])
+	_, problem = visit(t, "/api/search", answers{"address": address(owner), "world": id})
+	require.Empty(t, problem)
+	require.True(t, assertWithin(60*time.Second, func() bool {
+		all, _ := game(owner)
+		search, _ = all["search"].(answers)
+		return search["found"] == true
+	}), "no answer")
+	require.Equal(t, true, do(owner, "solve_world", answers{"world": id, "nonce": search["nonce"]})["accepted"])
+	_, world = game(owner)
+	require.EqualValues(t, 128, world["side"])
+	do(owner, "leave_world", answers{"world": id})
+
 	do(owner, "open_world", answers{"world": id, "maxFee": world["next"].(answers)["maxFee"]})
 	do(owner, "close_world", answers{"world": id})
 	do(owner, "give_world", answers{"world": id, "to": address(solver)})

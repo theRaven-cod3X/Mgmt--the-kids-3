@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { wallet, whyNot } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import type { Happened } from '#lib/types.ts';
@@ -99,6 +100,7 @@
 			</div>
 		</div>
 		{#if nothing(look.balance)}<p class="note" style="margin-top:14px">{t('This wallet is empty. Somebody with test coins has to send you some, to the address above.')}</p>{/if}
+		<div class="block row main-game" style="margin-top:14px"><div><h2>{t('The main game')}</h2><p class="quiet">{t('You draw, you say whether life goes on, and Pip answers in the next block. The world is then yours, and other computers can make it grow.')}</p></div><button class="go" onclick={() => goto('/worlds')}>{t('Play Pip')}</button></div>
 		{#if rewards.length || earned.length || look.leaving?.length}
 			<ul class="list" style="margin-top:14px">
 				{#each rewards as v (v.operator)}

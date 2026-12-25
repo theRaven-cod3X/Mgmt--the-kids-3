@@ -11,7 +11,6 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
-	"sync"
 	"sync/atomic"
 	"time"
 
@@ -142,7 +141,12 @@ func (c *chain) bring(ctx context.Context, from sdk.AccAddress, file string) ([]
 // themselves, so the words cannot differ from what is signed. For any other message it gives nothing.
 func gameWords(msgs []sdk.Msg) string {
 	short := func(id string) string { return id[:min(6, len(id))] }
-	for _, msg := range msgs { // only a brought world has more than one message, and the first speaks for all
+	if len(msgs) == 2 {
+		if _, ok := msgs[1].(*mining.MsgJoinWorld); ok { // the owner asks, and looks for the board too
+			return gameWords(msgs[:1]) + ". " + gameWords(msgs[1:])
+		}
+	}
+	for _, msg := range msgs { // of a brought world the first message speaks for all
 		switch m := msg.(type) {
 		case *mining.MsgPlayPip:
 			return "Play Pip. My prophecy: life " + map[string]string{"lives": "goes on", "dies": "dies out"}[m.Guess]
@@ -221,7 +225,7 @@ func (c *chain) puzzle(ctx context.Context, who sdk.AccAddress, id string) (p mi
 	}
 	w := got.World
 	if w.Round == nil {
-		return p, errors.New("nobody asks for this world to grow now")
+		return p, notAsked("nobody asks for this world to grow now")
 	}
 	return mining.Puzzle{Chain: c.ChainID, World: w.Id, Head: w.Head, Solver: who.String(),
 		Revision: w.Round.Revision, Target: w.Round.Target, Board: got.Board}, nil
@@ -504,7 +508,7 @@ func (c *chain) planetQuestion(ctx context.Context, who sdk.AccAddress, id strin
 			return realm.PlanetQuestion{Chain: c.ChainID, World: id, Board: a.Board, Solver: who.String()}, nil
 		}
 	}
-	return q, errors.New("nobody asks for this planet now")
+	return q, notAsked("nobody asks for this planet now")
 }
 
 // percent writes hundredths of a percent.
@@ -736,123 +740,6 @@ func (c *chain) answered(res *sdk.TxResponse, out object) error {
 		}
 	}
 	return nil
-}
-
-// ---------- the search ----------
-
-// miner looks for one answer at a time. It holds no key: what it finds waits for the wallet's signature.
-type miner struct {
-	mutex sync.Mutex
-	now   *search
-}
-
-type search struct {
-	chain, world, solver string
-	target               uint64 // of a bigger board
-	planet               bool   // it looks for a planet
-
-	began time.Time
-	tries atomic.Uint64
-	stop  context.CancelFunc
-	done  chan struct{}
-	// Set before done closes.
-	nonce uint64
-	took  time.Duration
-	err   error
-}
-
-type searchView struct {
-	World   string `json:"world"`
-	Address string `json:"address"`
-	Tries   uint64 `json:"tries"`
-	Seconds int64  `json:"seconds"`
-	Found   bool   `json:"found"`
-	Nonce   uint64 `json:"nonce"`
-	Planet  bool   `json:"planet,omitempty"`
-}
-
-// start begins a search and ends the one before. It goes on when the page is closed, and ends with the program.
-func (m *miner) start(p mining.Puzzle) {
-	m.begin(p, &search{chain: p.Chain, world: p.World, solver: p.Solver, target: p.Target})
-}
-
-// seek begins the search for a world's bigger board, or for its planet.
-func (m *miner) seek(ctx context.Context, c *chain, who sdk.AccAddress, world string, planet bool) error {
-	if planet {
-		q, err := c.planetQuestion(ctx, who, world)
-		if err != nil {
-			return err
-		}
-		m.begin(q, &search{chain: q.Chain, world: q.World, solver: q.Solver, planet: true})
-		return nil
-	}
-	p, err := c.puzzle(ctx, who, world)
-	if err != nil {
-		return err
-	}
-	m.start(p)
-	return nil
-}
-
-// question is something that has an answer among all numbers: a bigger board or a planet.
-type question interface {
-	Search(ctx context.Context, processors int, tries *atomic.Uint64) (uint64, error)
-}
-
-func (m *miner) begin(q question, s *search) {
-	ctx, stop := context.WithCancel(context.Background())
-	s.began, s.stop, s.done = time.Now(), stop, make(chan struct{})
-	m.mutex.Lock()
-	defer m.mutex.Unlock()
-	if m.now != nil {
-		m.now.stop()
-	}
-	m.now = s
-	go func() {
-		defer close(s.done)
-		defer stop()
-		// One processor stays free for the node and the browser.
-		s.nonce, s.err = q.Search(ctx, max(1, runtime.NumCPU()-1), &s.tries)
-		s.took = time.Since(s.began)
-	}()
-}
-
-func (m *miner) end() {
-	m.mutex.Lock()
-	defer m.mutex.Unlock()
-	if m.now != nil {
-		m.now.stop()
-		m.now = nil
-	}
-}
-
-// look shows the search. One whose question is no longer asked ends here.
-func (m *miner) look(chainID string, worlds []worldView) *searchView {
-	m.mutex.Lock()
-	defer m.mutex.Unlock()
-	s := m.now
-	if s == nil {
-		return nil
-	}
-	asked := false
-	for _, w := range worlds {
-		if w.ID == s.world && s.chain == chainID {
-			asked = s.planet && w.Sought != nil || !s.planet && w.Asked != nil && w.Asked.Target == s.target
-		}
-	}
-	v := &searchView{World: s.world, Address: s.solver, Planet: s.planet, Tries: s.tries.Load(), Seconds: int64(time.Since(s.began).Seconds())}
-	select {
-	case <-s.done:
-		v.Found, v.Nonce, v.Seconds = s.err == nil, s.nonce, int64(s.took.Seconds())
-		asked = asked && s.err == nil
-	default:
-	}
-	if !asked {
-		s.stop()
-		m.now = nil
-		return nil
-	}
-	return v
 }
 
 // ---------- in the terminal ----------

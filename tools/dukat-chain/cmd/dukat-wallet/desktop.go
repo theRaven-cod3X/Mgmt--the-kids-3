@@ -54,7 +54,7 @@ var (
 
 type desk struct {
 	dir, node string
-	looking   miner
+	looking   *miner
 
 	mutex  sync.Mutex // guards everything below
 	ring   keyring.Keyring
@@ -103,9 +103,9 @@ func serveDesktop(ctx context.Context, dir, node string, in io.Reader, out io.Wr
 	if null, err := os.OpenFile(os.DevNull, os.O_RDWR, 0); err == nil {
 		os.Stderr = null
 	}
-	d := &desk{dir: dir, node: node}
-	defer d.looking.end()
+	d := &desk{dir: dir, node: node, looking: newMiner(dir)}
 	ctx, stop := context.WithCancel(ctx)
+	defer d.looking.whileOpen(ctx, node)()
 	defer stop() // the app is gone, so nothing goes on
 	var writing sync.Mutex
 	lines := bufio.NewScanner(in)

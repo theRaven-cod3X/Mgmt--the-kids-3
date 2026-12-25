@@ -22,3 +22,34 @@ export function covered(rows: readonly string[], x: number, y: number, n: number
 	const [left, top] = [x - (rows[0].length >> 1), y - (rows.length >> 1)];
 	return rows.flatMap((r, dy) => Array.from(r).flatMap((c, dx) => (c === '#' ? [((top + dy + n) % n) * n + ((left + dx + n) % n)] : [])));
 }
+
+/** A drawing without the empty rows and columns around it, or null when the board is empty. */
+export function trimmed(cells: ArrayLike<number>, n: number): string[] | null {
+	let [left, right, top, bottom] = [n, -1, n, -1];
+	for (let i = 0; i < cells.length; i++) {
+		if (!cells[i]) continue;
+		const [x, y] = [i % n, Math.floor(i / n)];
+		[left, right, top, bottom] = [Math.min(left, x), Math.max(right, x), Math.min(top, y), y];
+	}
+	if (right < 0) return null;
+	return Array.from({ length: bottom - top + 1 }, (_, y) => Array.from({ length: right - left + 1 }, (_, x) => (cells[(top + y) * n + left + x] ? '#' : '.')).join(''));
+}
+
+// ---------- the player's own presets ----------
+/** How many squares wide and high one can be, and how many there can be. */
+export const WIDEST = 64;
+export const MOST = 24;
+export type Preset = { name: string; rows: string[] };
+
+const isPreset = (p: Partial<Preset> | null): p is Preset =>
+	typeof p?.name === 'string' && Array.isArray(p.rows) && p.rows.length > 0 && p.rows.length <= WIDEST && p.rows.every((r) => typeof r === 'string' && r.length === p.rows![0].length && r.length <= WIDEST && /^[.#]+$/.test(r));
+
+/** What was kept, without anything that is no preset. */
+export function readPresets(text: string | null): Preset[] {
+	try {
+		const list: unknown = JSON.parse(text ?? '[]');
+		return Array.isArray(list) ? list.filter(isPreset).slice(0, MOST) : [];
+	} catch {
+		return [];
+	}
+}

@@ -93,25 +93,25 @@ export const CHAPTERS: Chapter[] = [
 			{ id: 'world', name: 'Let there be life', how: 'Play Pip on the chain. The world is yours afterwards.', xp: 20, at: '/worlds', far: (f) => [f.worlds, 1] },
 			{ id: 'win', name: 'Better than Pip', how: 'Win a match on the chain.', xp: 25, at: '/worlds', far: (f) => [f.wins, 1] },
 			{ id: 'three', name: 'A small sky', how: 'Own three worlds.', xp: 25, at: '/worlds', far: (f) => [f.worlds, 3] },
-			{ id: 'grow', name: 'It grows', how: 'Get one of your worlds to 64 × 64.', xp: 30, at: '/worlds', far: yes((f) => f.side >= 64) },
-			{ id: 'planet', name: 'A continent', how: 'Get one of your worlds to 256 × 256.', xp: 60, at: '/worlds', far: yes((f) => f.side >= 256) },
-			{ id: 'opened', name: 'A planet of its own', how: 'Let one of your worlds open its planet in the big world.', xp: 70, at: '/worlds', planets: true, far: (f) => [f.opened, 1] },
-			{ id: 'widest', name: 'As wide as it gets', how: 'Get one of your worlds to 512 × 512.', xp: 70, at: '/worlds', mail: true, far: yes((f) => f.side >= 512) },
-			{ id: 'forever', name: 'And on, and on', how: 'Take a world to its second round on the widest board.', xp: 80, at: '/worlds', mail: true, far: (f) => [Math.max(0, f.round), 2] },
-			{ id: 'solve', name: 'The finder', how: 'Find a bigger board for a world and hand it in.', xp: 40, at: '/worlds', far: did('solve') }
+			{ id: 'grow', name: 'It grows', how: 'Get one of your worlds to 64 × 64.', xp: 30, at: '/worlds?view=mine', far: yes((f) => f.side >= 64) },
+			{ id: 'planet', name: 'A continent', how: 'Get one of your worlds to 256 × 256.', xp: 60, at: '/worlds?view=mine', far: yes((f) => f.side >= 256) },
+			{ id: 'opened', name: 'A planet of its own', how: 'Let one of your worlds open its planet in the big world.', xp: 70, at: '/worlds?view=mine', planets: true, far: (f) => [f.opened, 1] },
+			{ id: 'widest', name: 'As wide as it gets', how: 'Get one of your worlds to 512 × 512.', xp: 70, at: '/worlds?view=mine', mail: true, far: yes((f) => f.side >= 512) },
+			{ id: 'forever', name: 'And on, and on', how: 'Take a world to its second round on the widest board.', xp: 80, at: '/worlds?view=mine', mail: true, far: (f) => [Math.max(0, f.round), 2] },
+			{ id: 'solve', name: 'The finder', how: 'Find a bigger board for a world and hand it in.', xp: 40, at: '/worlds?view=growing', far: did('solve') }
 		]
 	},
 	{
 		name: 'The post',
 		says: 'Every payment travels in a world and uses up one generation that all validators have checked.',
 		quests: [
-			{ id: 'carried', name: 'The first letter', how: 'One of your worlds carries a payment.', xp: 20, at: '/worlds', mail: true, far: (f) => [f.carried, 1] },
-			{ id: 'earned', name: 'Postage paid', how: 'Collect what a world has earned.', xp: 20, at: '/worlds', mail: true, far: did('earned') },
+			{ id: 'carried', name: 'The first letter', how: 'One of your worlds carries a payment.', xp: 20, at: '/worlds?view=mine', mail: true, far: (f) => [f.carried, 1] },
+			{ id: 'earned', name: 'Postage paid', how: 'Collect what a world has earned.', xp: 20, at: '/worlds?view=mine', mail: true, far: did('earned') },
 			{ id: 'round', name: 'A busy round', how: 'Your worlds carry 24 payments.', xp: 30, at: '/worlds?view=payments', mail: true, far: (f) => [f.carried, 24] }
 		]
 	},
 	{
-		name: 'The main game',
+		name: 'The six boards',
 		says: 'Six boards, each twice as wide, and you choose who you play in every round.',
 		quests: [
 			{ id: 'withpip', name: 'Side by side', how: 'Win a round together with Pip.', xp: 15, at: '/life?play=grow', far: did('round_pip') },
@@ -149,7 +149,7 @@ export const CHAPTERS: Chapter[] = [
 			{ id: 'duel', name: 'Duel at noon', how: 'Beat Pip in the duel of the day.', xp: 25, at: '/life?play=duel', far: did('duel') },
 			{ id: 'duels', name: 'Seven duels', how: 'Beat Pip on seven different days, whenever you like.', xp: 50, at: '/life?play=duel', far: did('duel', 7) },
 			{ id: 'land', name: 'Land in sight', how: 'Save a land for Godot.', xp: 15, at: '/land', far: did('land') },
-			{ id: 'homeland', name: 'From chain to coast', how: 'Make a land from a world of the chain.', xp: 20, at: '/worlds', far: did('homeland') }
+			{ id: 'homeland', name: 'From chain to coast', how: 'Make a land from a world of the chain.', xp: 20, at: '/worlds?view=mine', far: did('homeland') }
 		]
 	}
 ];

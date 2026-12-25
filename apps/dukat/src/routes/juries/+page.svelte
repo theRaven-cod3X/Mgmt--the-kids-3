@@ -101,7 +101,7 @@
 			<label><input type="radio" name="about" value="double" bind:group={f.about} /><span>{t('One person, several memberships')}</span></label>
 		</fieldset>
 		{#if f.about === 'fact'}
-			<label>{t('Which world?')}<small>{t('Its ID on this chain, 64 letters and digits. “Worlds” has a button that copies it')}</small><input bind:value={f.world} required autocomplete="off" spellcheck="false" autocapitalize="none" /></label>
+			<label>{t('Which world?')}<small>{t('Its ID on this chain, 64 letters and digits. “Your worlds” has a button that copies it')}</small><input bind:value={f.world} required autocomplete="off" spellcheck="false" autocapitalize="none" /></label>
 			<label>{t('Kind of fact')}<select bind:value={f.kind}>{#each juries.kinds as k, i (k)}<option value={i ? k : ''}>{t(k)}</option>{/each}</select></label>
 			<label>{t('What is true of it?')}<input bind:value={f.value} required maxlength="80" autocomplete="off" placeholder={t('Icarus')} /></label>
 		{:else}

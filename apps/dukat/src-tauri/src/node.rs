@@ -87,6 +87,8 @@ pub struct Status {
     open_at: Option<String>,
     let_in: usize,
     running: bool,
+    /// Seconds since 1970, when the service last started.
+    since: Option<u64>,
     /// The node answers.
     answers: bool,
     height: i64,
@@ -104,6 +106,18 @@ pub struct Backup {
     mb: u64,
     /// Seconds since 1970.
     made: u64,
+}
+
+/// The block that is being made now.
+#[derive(Debug, PartialEq, Serialize)]
+pub struct Making {
+    height: i64,
+    /// 0 while it collects transactions, 1 while a validator proposes it, 2 while the validators sign it.
+    step: u8,
+    /// This computer proposes it.
+    ours: bool,
+    /// Transactions that wait to go in.
+    waiting: i64,
 }
 
 /// One finished block, as the window shows it.
@@ -287,6 +301,13 @@ impl Node {
         Ok(all)
     }
 
+    pub async fn making(&self) -> Result<Making, String> {
+        let silent = "the node does not answer";
+        let (state, about, pool) = tokio::join!(rpc("consensus_state"), rpc("status"), rpc("num_unconfirmed_txs"));
+        let (state, about) = (state.ok_or(silent)?, about.ok_or(silent)?);
+        making(&state["round_state"], &about["validator_info"]["address"], &pool.unwrap_or_default()).ok_or(silent.into())
+    }
+
     pub async fn made(&self, after: i64) -> Result<Made, String> {
         let silent = "the node does not answer";
         let about = rpc("status").await.ok_or(silent)?;
@@ -341,6 +362,7 @@ impl Node {
             return s;
         }
         s.memory_mb = run("systemctl", &["--user", "show", "-p", "MemoryCurrent", "--value", UNIT]).await.and_then(|m| m.trim().parse::<u64>().ok()).map(|b| b >> 20);
+        s.since = run("systemctl", &["--user", "show", "-p", "ActiveEnterTimestamp", "--value", "--timestamp=unix", UNIT]).await.and_then(|at| at.trim().strip_prefix('@')?.parse().ok());
         let (about, net, plan) = tokio::join!(rpc("status"), rpc("net_info"), rpc(PLAN));
         if let Some(about) = about {
             let sync = &about["sync_info"];
@@ -583,6 +605,22 @@ async fn run(program: &str, args: &[&str]) -> Option<String> {
     out.status.success().then(|| String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
+/// CometBFT counts eight steps: 1 and 2 wait for the block's time, 3 proposes, 4 to 7 vote, and 8 writes it down.
+fn making(state: &Value, me: &Value, pool: &Value) -> Option<Making> {
+    let mut at = state["height/round/step"].as_str()?.split('/').map(|n| n.parse::<i64>().ok());
+    let (height, _, step) = (at.next()??, at.next()??, at.next()??);
+    Some(Making {
+        height,
+        step: match step {
+            ..=2 => 0,
+            3 => 1,
+            _ => 2,
+        },
+        ours: me.as_str().is_some_and(|me| !me.is_empty() && state["proposer"]["address"].as_str() == Some(me)),
+        waiting: number(&pool["total"]),
+    })
+}
+
 async fn rpc(what: impl Into<String>) -> Option<Value> {
     let what = what.into();
     tokio::task::spawn_blocking(move || {
@@ -710,6 +748,16 @@ mod tests {
         assert_eq!(prints(&heads, "A").iter().map(|p| (p.height, p.hash.as_str())).collect::<Vec<_>>(), [(7, "CC"), (9, "BB")]);
         assert!(prints(&heads, "").is_empty());
         assert!(prints(&Value::Null, "A").is_empty());
+    }
+
+    #[test]
+    fn the_block_in_the_making_has_three_steps() {
+        let at = |step: &str| making(&serde_json::json!({ "height/round/step": step, "proposer": { "address": "A", "index": 0 } }), &"A".into(), &serde_json::json!({ "total": "3" }));
+        assert_eq!(at("482/0/1"), Some(Making { height: 482, step: 0, ours: true, waiting: 3 }));
+        assert_eq!([at("482/0/3").unwrap().step, at("482/1/4").unwrap().step, at("482/0/8").unwrap().step], [1, 2, 2]);
+        assert!(!making(&serde_json::json!({ "height/round/step": "7/0/1", "proposer": { "address": "B" } }), &"A".into(), &Value::Null).unwrap().ours);
+        assert_eq!(at("482/0"), None);
+        assert_eq!(at(""), None);
     }
 
     #[test]

@@ -1,0 +1,16 @@
+/* The testing grounds: a free board, and shapes to put on it. */
+:root{--life:#79E8BE}
+@media(prefers-color-scheme:light){:root{--life:#1F7A5C}}
+.grounds{display:grid;gap:22px;margin-top:26px}.grounds>*{min-width:0}
+#board{display:block;width:min(100%,72vh);min-width:min(100%,260px);aspect-ratio:1;margin-inline:auto;background:var(--well);image-rendering:pixelated;touch-action:none;cursor:crosshair}
+#board:focus-visible{outline:3px solid var(--word);outline-offset:3px}
+.now{margin-top:10px;text-align:center;font-weight:750;font-variant-numeric:tabular-nums}
+.tools{display:grid;gap:14px;align-content:start}.tools .acts{display:flex;flex-wrap:wrap;gap:8px;margin:0}.tools .acts button{flex:1 1 auto;min-height:46px;padding-inline:14px}.tools .acts[hidden]{display:none}
+.shelves{max-height:400px;overflow-y:auto;scrollbar-width:thin}.shelves h2{margin:14px 0 8px;font-size:1.15rem}.shelves section{margin:0}.shelves section:first-child h2,.shelves [hidden]+section h2{margin-top:0}
+.shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:5px}
+.shapes button{flex-direction:column;justify-content:flex-start;gap:4px;min-height:84px;padding:8px 4px 9px;--step:3px;font-size:.9rem;line-height:1.15;color:var(--quiet);overflow-wrap:anywhere}
+.shapes svg{color:var(--life)}.shapes small{display:block;font-weight:600}
+.shapes [aria-pressed=true]{background:var(--here);color:var(--ink)}.shapes [aria-pressed=true] svg{color:var(--ink)}
+.shapes button:disabled{opacity:.5}
+#keep{display:grid;gap:8px;padding:0;background:none}
+@media(min-width:860px){.grounds{grid-template-columns:minmax(0,1fr) 340px}}

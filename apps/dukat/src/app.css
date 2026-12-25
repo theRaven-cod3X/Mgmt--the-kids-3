@@ -36,6 +36,7 @@ p{text-wrap:pretty}
 .brand img{width:40px;height:40px;image-rendering:pixelated}
 .rooms{display:grid;gap:2px}
 .rooms a{display:flex;align-items:center;gap:10px;min-height:38px;padding:4px 12px 6px;color:var(--quiet);font-weight:800;text-decoration:none}
+.rooms .main{min-height:46px;color:var(--word);background:color-mix(in srgb,var(--go-edge) 34%,var(--ground));font-size:1.12rem}.rooms .main svg{color:var(--go);opacity:1}
 .rooms a:hover{color:var(--word);background:color-mix(in srgb,var(--sky) 80%,var(--hue))}
 .rooms [aria-current]{color:var(--word);background:var(--raise);box-shadow:inset 5px 0 0 var(--hue)}
 .rooms b{margin-inline-start:auto;min-width:24px;padding:0 7px;background:var(--here);color:var(--ink);font-size:.9rem;text-align:center;font-variant-numeric:tabular-nums}
@@ -210,6 +211,23 @@ h4{font-size:1.1rem;font-weight:850;line-height:1.25;overflow-wrap:anywhere}
 .post{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}.post .block{padding:18px 20px 20px}
 .fees{width:100%;margin-top:14px;border-collapse:collapse;font-variant-numeric:tabular-nums}.fees caption{padding-bottom:8px;text-align:start;font-weight:800}.fees :is(th,td){padding:7px 14px 7px 0;text-align:start;box-shadow:0 1px 0 color-mix(in srgb,var(--rule) 45%,transparent)}.fees th{color:var(--quiet);font-weight:600}
 
+/* The match in numbered steps. */
+.match{display:grid;gap:30px;margin-bottom:24px;counter-reset:step}.match section{display:grid;gap:12px;margin:0}
+.match h2{counter-increment:step;font-size:1.5rem}.match h2::before{content:counter(step) ". "}.match h2+*{margin-top:0}
+.carries summary{min-height:32px}.carries:not([open]){padding-block:4px 6px}.world .rest{margin-top:4px}.world .rest .acts{margin-top:4px}
+.ask{background:none;color:var(--hue);text-decoration:underline;text-underline-offset:4px}
+
+/* Hints beside a button, and the guided tour (src/lib/hint.ts). */
+.hint{position:fixed;inset:auto;margin:0;width:max-content;max-width:min(320px,calc(100vw - 16px));padding:10px 14px 12px;border:0;background:var(--here);color:var(--ink);font:700 .96rem/1.4 Nunito,sans-serif;clip-path:var(--steps);--step:3px;overflow-wrap:anywhere}
+.driver-popover.tour{width:min(360px,calc(100vw - 24px));max-width:none;padding:20px 22px;background:var(--here);color:var(--ink);border-radius:0;font-family:Nunito,sans-serif;overflow-wrap:anywhere}
+.tour .driver-popover-title{padding-inline-end:26px;font:400 1.4rem/1.15 "Berkshire Swash",Nunito,serif}:lang(vi) .tour .driver-popover-title{font-family:Nunito;font-weight:700}
+.tour .driver-popover-description{font-size:1rem;font-weight:600}
+.tour .driver-popover-progress-text{color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
+.tour .driver-popover-footer-btn{min-height:40px;padding:7px 16px 9px;border:0;border-radius:0;background:var(--ink);color:#FFF4DC;font:800 1rem/1.2 Nunito,sans-serif}
+.tour .driver-popover-footer-btn:is(:hover,:focus-visible){background:#4A2D18}.tour .driver-popover-footer-btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.tour .driver-popover-close-btn,.tour .driver-popover-close-btn:is(:hover,:focus-visible){width:44px;height:40px;color:var(--ink);font-size:24px}
+.tour .driver-popover-arrow{color:var(--here)}.tour .driver-popover-arrow-side-left{border-left-color:var(--here)}.tour .driver-popover-arrow-side-right{border-right-color:var(--here)}.tour .driver-popover-arrow-side-top{border-top-color:var(--here)}.tour .driver-popover-arrow-side-bottom{border-bottom-color:var(--here)}
+
 /* The quests, the ways to look at a room, and the validator's cockpit. */
 .hush{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .between{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 18px}
@@ -256,7 +274,11 @@ a.xp{min-width:58px;padding:7px 10px 9px;background:var(--well);clip-path:var(--
 .verdict{display:grid;gap:8px;justify-items:center;padding:14px 16px 16px;background:var(--well);clip-path:var(--steps);text-align:center}
 .verdict.won{background:color-mix(in srgb,var(--go-edge) 32%,var(--ground))}
 
-/* The main game: a ladder of six boards, and the patterns to draw with. */
+/* The testing grounds: shapes to put on the free board. */
+.shelves{max-height:380px;overflow-y:auto;scrollbar-width:thin}.shelves .units{max-height:none;overflow:visible;--mine:var(--life)}.shelves h3{margin:12px 0 6px;font-size:1rem}.shelves h3:first-child{margin-top:0}
+.keeper{display:grid;gap:8px}
+
+/* The six boards: a ladder of six boards, and the patterns to draw with. */
 .ladder{list-style:none;padding:0;margin-bottom:18px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .ladder li{display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 10px 8px;background:var(--raise);color:var(--quiet);clip-path:var(--steps);--step:3px;line-height:1.15}
 .ladder i{flex:none;width:var(--s);height:var(--s);background:var(--rule)}.ladder b,.ladder small{display:block}.ladder small{font-size:.85rem}

@@ -11,8 +11,6 @@ h4{font-size:1.12rem;font-weight:850;line-height:1.25;overflow-wrap:anywhere}
 .people p{margin-top:4px}.people .acts{margin-top:10px}
 .paper{gap:2px;padding:12px 16px 14px;background:var(--raise)}
 .paper legend{float:left;width:100%;padding:0 0 4px}
-.tick{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;min-height:44px;font-weight:700;overflow-wrap:anywhere}
-.tick input{appearance:auto;width:26px;height:26px;min-height:0;padding:0;background:none;box-shadow:none;accent-color:var(--go-edge)}
 .gallery{list-style:none;padding:0;margin-top:22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:20px}
 .gallery li{display:grid;gap:6px;align-content:start}
 .mosaic{display:block;width:100%;aspect-ratio:1;background:var(--well)}

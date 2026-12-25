@@ -194,6 +194,16 @@ func (c *chain) messages(ctx context.Context, from sdk.AccAddress, in intent) ([
 	if in.Do == "return" {
 		return c.comeBack(ctx, from)
 	}
+	if in.Do == "open_world" && in.Amount != "" { // the owner's own computer looks for the board, and that takes a stake
+		join := in
+		join.Do, in.Amount = "join_world", ""
+		open, err := c.gameMessage(ctx, from, in)
+		if err != nil {
+			return nil, err
+		}
+		stake, err := c.gameMessage(ctx, from, join)
+		return []sdk.Msg{open, stake}, err
+	}
 	msg, err := c.message(ctx, from, in)
 	if err == nil && in.Do == "propose" && in.Proposal.Kind == "ordinary" {
 		var do []object

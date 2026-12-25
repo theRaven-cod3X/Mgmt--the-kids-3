@@ -55,21 +55,23 @@
 	const toAnswer = $derived(app.look?.juries?.cases.filter((x) => x.state === 'open' && x.juror && !x.mine && !x.handed).length ?? 0);
 	const toOpen = $derived(app.look?.juries?.cases.filter((x) => x.state === 'opening' && x.handed).length ?? 0);
 	const toBallot = $derived(app.look?.senate?.elections.filter((e) => (e.state === 'voting' && e.may && !e.handed && e.seats.some((s) => onPaper(e, s).length)) || (e.state === 'opening' && e.handed && !e.shown)).length ?? 0);
-	type Room = { at: string; name: string; icon: Icon; n?: number };
+	type Room = { at: string; name: string; icon: Icon; n?: number; /** The game this app is about. */ main?: true };
 	const groups = $derived<Room[][]>([
+		[
+			{ at: '/worlds', name: 'Play Pip', icon: 'worlds', main: true },
+			{ at: '/world', name: 'Big world', icon: 'temple' }
+		],
 		[
 			{ at: '/', name: 'Wallet', icon: 'wallet' },
 			{ at: '/stake', name: 'Staking', icon: 'stake' },
 			{ at: '/assembly', name: 'Assembly', icon: 'assembly', n: toVote },
 			{ at: '/juries', name: 'Juries', icon: 'juries', n: toAnswer + toOpen },
 			{ at: '/senate', name: 'Senate', icon: 'senate', n: toBallot },
-			{ at: '/common', name: 'Common life', icon: 'common', n: app.look?.civic?.earned.length },
-			{ at: '/worlds', name: 'Worlds', icon: 'worlds' }
+			{ at: '/common', name: 'Common life', icon: 'common', n: app.look?.civic?.earned.length }
 		],
 		[
-			{ at: '/life', name: 'Game of Life', icon: 'life' },
-			{ at: '/land', name: 'World maker', icon: 'land' },
-			{ at: '/world', name: 'Big world', icon: 'temple' }
+			{ at: '/life', name: 'Testing grounds', icon: 'life' },
+			{ at: '/land', name: 'World maker', icon: 'land' }
 		],
 		[
 			...(app.net?.node === false ? [] : [{ at: '/node', name: 'My validator', icon: 'node' } as const]),
@@ -168,7 +170,7 @@
 			{#each groups as g, i (i)}
 				{#if i}<hr />{/if}
 				{#each g as r (r.at)}
-					<a href={r.at} aria-current={here(r.at)} title={rooms.indexOf(r) < 9 ? `Ctrl+${rooms.indexOf(r) + 1}` : undefined}><Pixels icon={r.icon} />{t(r.name)}{#if r.n}<b aria-label={t('{0} waiting for you', r.n)}>{r.n}</b>{/if}</a>
+					<a href={r.at} class={{ main: r.main }} aria-current={here(r.at)} title={rooms.indexOf(r) < 9 ? `Ctrl+${rooms.indexOf(r) + 1}` : undefined}><Pixels icon={r.icon} />{t(r.name)}{#if r.n}<b aria-label={t('{0} waiting for you', r.n)}>{r.n}</b>{/if}</a>
 				{/each}
 			{/each}
 		</nav>

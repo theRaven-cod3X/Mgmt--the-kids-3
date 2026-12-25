@@ -86,7 +86,9 @@ func serveAway(ctx context.Context, node, dir, at string) error {
 	if err != nil {
 		return err
 	}
-	s := serveOn(l, awayHandler(node, dir, files, p))
+	looking := newMiner(dir)
+	defer looking.whileOpen(ctx, node)()
+	s := serveOn(l, awayHandler(node, dir, files, p, looking))
 	fmt.Printf("The page for your phone waits for dukat-net at %s.\n", awayAt)
 	<-ctx.Done()
 	last, stop := context.WithTimeout(context.Background(), 3*time.Second)
@@ -94,10 +96,10 @@ func serveAway(ctx context.Context, node, dir, at string) error {
 	return s.Shutdown(last)
 }
 
-func awayHandler(node, dir string, files fs.FS, p place) http.Handler {
+func awayHandler(node, dir string, files fs.FS, p place, looking *miner) http.Handler {
 	mux := http.NewServeMux()
 	mux.Handle("GET /rest/", onlyFor(p.hosts, http.StripPrefix("/rest", (&restDoor{node: node}).answers())))
-	mux.Handle("/", pageHandler(node, dir, files, nil, p))
+	mux.Handle("/", pageHandler(node, dir, files, nil, p, looking))
 	return mux
 }
 
@@ -124,7 +126,9 @@ func servePage(ctx context.Context, node, dir, game string) error {
 		defer root.Close()
 		shell = root.FS()
 	}
-	servers := []*http.Server{serveOn(page, pageHandler(node, dir, files, shell, placeHere(node)))}
+	looking := newMiner(dir)
+	defer looking.whileOpen(ctx, node)()
+	servers := []*http.Server{serveOn(page, pageHandler(node, dir, files, shell, placeHere(node), looking))}
 	fmt.Printf("The page is open. In the browser that has Keplr, go to\n\n  http://%s\n\n", pageAt)
 	if shell != nil {
 		fmt.Printf("The other game is at\n\n  http://%s/shell/\n\n", pageAt)
@@ -173,9 +177,8 @@ func onlyFor(hosts []string, next http.Handler) http.Handler {
 	})
 }
 
-func pageHandler(node, dir string, files, shell fs.FS, at place) http.Handler {
+func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner) http.Handler {
 	mux := http.NewServeMux()
-	looking := &miner{}
 	out := &walks{all: map[string]*walk{}, sails: map[string]*crossing{}, planets: map[uint32]planet{}, guests: map[string]bool{}, heard: map[string]*echo{}, dir: dir}
 	static := func(files fs.FS, more string) http.Handler {
 		serve := http.FileServerFS(files)

@@ -31,7 +31,7 @@ use tauri::{
 };
 
 use net::Net;
-use node::{Backup, Block, Made, Node, Status, Task};
+use node::{Backup, Block, Made, Making, Node, Status, Task};
 use page::Page;
 use phone::Phone;
 use practice::{Crowd, Practice};
@@ -98,6 +98,12 @@ async fn node_backups(node: State<'_, Node>) -> Result<Vec<Backup>, String> {
 #[tauri::command]
 async fn node_blocks(after: i64, node: State<'_, Node>) -> Result<Vec<Block>, String> {
     node.blocks(after).await
+}
+
+/// The block that is being made now, and the step it is in.
+#[tauri::command]
+async fn node_making(node: State<'_, Node>) -> Result<Making, String> {
+    node.making().await
 }
 
 /// The blocks this computer made after a known one. Their fingerprints become fossils (src/lib/fossils.ts).
@@ -303,6 +309,7 @@ pub fn run() {
             node_backups,
             node_blocks,
             node_made,
+            node_making,
             addresses,
             world_open,
             world_drawn,
