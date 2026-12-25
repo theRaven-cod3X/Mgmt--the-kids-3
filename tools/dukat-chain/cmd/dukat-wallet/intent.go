@@ -200,6 +200,25 @@ func (c *chain) messages(ctx context.Context, from sdk.AccAddress, in intent) ([
 	return []sdk.Msg{msg}, err
 }
 
+// decision checks a proposal and writes what it does, the way the contracts read it.
+func (c *chain) decision(ctx context.Context, p *proposal) ([]object, error) {
+	if p == nil || strings.TrimSpace(p.Title) == "" {
+		return nil, errors.New("a proposal needs a title")
+	}
+	if p.Kind != "ordinary" && p.Kind != "charter" && p.Kind != "recall" {
+		return nil, errors.New("a proposal is an ordinary one, a change to the Charter or a recall")
+	}
+	if (p.Kind == "recall") != slices.Contains([]string{"recall_senator", "censure", "recall_validator"}, p.Action) && p.Action != "exactly" {
+		return nil, errors.New("a recall takes back a seat, the whole Senate or a validator's licence, and nothing else is voted that way")
+	}
+	if p.Action == "let_in" {
+		if err := c.readyToLetIn(ctx, p); err != nil {
+			return nil, err
+		}
+	}
+	return p.actions()
+}
+
 // message writes the chain's message for an intent.
 func (c *chain) message(ctx context.Context, from sdk.AccAddress, in intent) (sdk.Msg, error) {
 	switch in.Do {
@@ -241,21 +260,7 @@ func (c *chain) message(ctx context.Context, from sdk.AccAddress, in intent) (sd
 		return createValidator(from, in)
 	case "propose":
 		p := in.Proposal
-		if p == nil || strings.TrimSpace(p.Title) == "" {
-			return nil, errors.New("a proposal needs a title")
-		}
-		if p.Kind != "ordinary" && p.Kind != "charter" && p.Kind != "recall" {
-			return nil, errors.New("a proposal is an ordinary one, a change to the Charter or a recall")
-		}
-		if (p.Kind == "recall") != slices.Contains([]string{"recall_senator", "censure", "recall_validator"}, p.Action) && p.Action != "exactly" {
-			return nil, errors.New("a recall takes back a seat, the whole Senate or a validator's licence, and nothing else is voted that way")
-		}
-		if p.Action == "let_in" {
-			if err := c.readyToLetIn(ctx, p); err != nil {
-				return nil, err
-			}
-		}
-		do, err := p.actions()
+		do, err := c.decision(ctx, p)
 		if err != nil {
 			return nil, err
 		}

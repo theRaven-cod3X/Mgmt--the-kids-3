@@ -54,6 +54,7 @@ func TestPracticeMembers(t *testing.T) {
 	v.reach(3)
 	openWallet(t, v, "--beacon", at)
 
+	world := sendWorld(t, v) // the founder's first transaction
 	// She stands before they come. So late in the nominations they would not wait for anybody.
 	require.Empty(t, signAndSend(t, ana, answers{"do": "stand", "id": 1, "seat": 17, "name": "Ana", "text": "Words for everyone."}))
 
@@ -105,7 +106,6 @@ func TestPracticeMembers(t *testing.T) {
 	require.Empty(t, signAndSend(t, founder, answers{"do": "propose", "proposal": answers{"kind": "ordinary", "title": "Some coins", "summary": "", "action": "pay", "who": name(ana), "amount": "5"}}))
 	require.Empty(t, signAndSend(t, founder, answers{"do": "propose", "proposal": answers{"kind": "ordinary", "title": "A prize", "action": "pay", "who": name(ana), "amount": "5",
 		"summary": "Five dukáty for Ana, who wrote the guide that every new member of this chain reads first."}}))
-	world := sendWorld(t, v)
 	require.Empty(t, signAndSend(t, founder, answers{"do": "open_case", "matter": answers{"fact": answers{"world": world, "kind": "Myth", "value": "Icarus"}}}))
 	for time.Now().Before(began.Add(70 * time.Minute)) {
 		for _, c := range candidates() {

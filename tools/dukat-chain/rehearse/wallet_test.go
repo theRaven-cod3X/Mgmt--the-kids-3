@@ -98,7 +98,7 @@ func carry(t *testing.T, key *secp256k1.PrivKey, intent answers) (found answers,
 }
 
 // openWallet builds dukat-wallet and opens its page beside this node.
-func openWallet(t *testing.T, v *node, settings ...string) {
+func openWallet(t *testing.T, v *node, settings ...string) (program string) {
 	t.Helper()
 	wallet := filepath.Join(t.TempDir(), "dukat-wallet")
 	build := exec.Command("go", append(append([]string{"build"}, quickly...), "-o", wallet, "../cmd/dukat-wallet")...)
@@ -115,6 +115,14 @@ func openWallet(t *testing.T, v *node, settings ...string) {
 		}
 		return err == nil && res.StatusCode == http.StatusOK
 	}), "the page does not open")
+	return wallet
+}
+
+func balanceOf(t *testing.T, address string) string {
+	t.Helper()
+	seen, problem := visit(t, "/api/look?address="+address, nil)
+	require.Empty(t, problem)
+	return seen["balance"].(string)
 }
 
 // TestWallet drives dukat-wallet's page and Keplr's REST door against a real node.
@@ -122,7 +130,7 @@ func TestWallet(t *testing.T) {
 	v := network(t, 1)[0]
 	v.start()
 	v.reach(2)
-	openWallet(t, v)
+	program := openWallet(t, v)
 
 	about, _ := visit(t, "/api/chain", nil)
 	require.Equal(t, chainID, about["chainId"])
@@ -144,6 +152,13 @@ func TestWallet(t *testing.T) {
 	pay := answers{"kind": "ordinary", "title": "Pay a tester", "summary": "A rehearsal", "action": "pay", "who": theirs, "amount": "50"}
 	require.NotEmpty(t, signAndSend(t, other, answers{"do": "propose", "proposal": pay}), "only a member proposes")
 	require.Empty(t, signAndSend(t, me, answers{"do": "propose", "proposal": pay}))
+	// The node carries it out on a copy of the chain. The chain itself pays nothing.
+	out, err := exec.Command(program, "try", "1", "--node", "http://"+v.rpc, "--home", t.TempDir()).CombinedOutput()
+	require.NoError(t, err, string(out))
+	require.Contains(t, string(out), "it worked. After a won vote it waits 7 days")
+	require.Contains(t, string(out), theirs+": 14.99")
+	require.Contains(t, string(out), ", then 64.99")
+	require.NotContains(t, balanceOf(t, theirs), "64.")
 	// The contract reads these and says that it is too early, 21 days before the vote.
 	require.NotEmpty(t, signAndSend(t, me, answers{"do": "vote", "id": 1, "choice": "yes"}))
 	require.NotEmpty(t, signAndSend(t, me, answers{"do": "queue", "id": 1}))

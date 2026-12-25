@@ -89,6 +89,7 @@ type ask struct {
 	Passphrase string   `json:"passphrase"`
 	Intent     intent   `json:"intent"`
 	Draft      uint64   `json:"draft"`
+	Proposal   uint64   `json:"proposal"` // try
 	World      string   `json:"world"`
 	Round      int      `json:"round"`
 	Planet     bool     `json:"planet"` // search: for this game's planet, not for a bigger board
@@ -200,6 +201,8 @@ func (d *desk) answer(ctx context.Context, do string, a ask) (any, error) {
 		return c.film(ctx, a.World, a.Round)
 	case "search":
 		return object{}, d.looking.seek(ctx, c, who, a.World, a.Planet)
+	case "try": // a proposal by its number, or the one in the intent. Nothing is signed or sent
+		return c.try(ctx, a.Proposal, a.Intent.Proposal)
 	case "prepare":
 		return d.prepare(ctx, c, a.Wallet, a.Intent)
 	case "send":

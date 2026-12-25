@@ -196,6 +196,7 @@ func rootCommand() *cobra.Command {
 	p.addSenate(root)
 	p.addCivic(root)
 	p.addPractice(root)
+	p.addTry(root)
 	p.addJury(root)
 	p.addWorlds(root)
 	var game string
@@ -430,7 +431,7 @@ func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func
 	var recall, honour, grants, exactly string
 	var recallValidator, version, newProgram, juryPay, fillJuries string
 	var pause int
-	var censure bool
+	var censure, tryIt bool
 	c := add("propose WALLET", "Put a proposal before the Assembly", cobra.ExactArgs(1), func(ctx context.Context, a []string) error {
 		draft.Kind = "ordinary"
 		if charter {
@@ -530,6 +531,10 @@ func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func
 			}
 			words += ". If it passes: " + inWords(raw)
 		}
+		if tryIt {
+			fmt.Println(words)
+			return p.try(ctx, 0, &draft, false)
+		}
 		return p.do(ctx, a[0], intent{Do: "propose", Proposal: &draft}, words)
 	})
 	f := c.Flags()
@@ -557,6 +562,7 @@ func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func
 	f.StringVar(&exactly, "exactly", "", "any other decision: a file with the actions as the contracts read them")
 	f.StringVar(&juryPay, "jury-pay", "", "pay each juror who answers this many dukáty for a case, at most 10. 0 ends the pay")
 	f.StringVar(&fillJuries, "fill-juries", "", "move this many of the treasury's dukáty to the juries' purse, which pays the jurors")
+	f.BoolVar(&tryIt, "try", false, "send nothing: carry it out on a copy of the chain and see what it changes")
 	_ = c.MarkFlagRequired("title")
 	c.MarkFlagsMutuallyExclusive("pay", "add-member", "remove-member", "stake-treasury", "appeal", "recall-senator", "censure", "recall-validator", "grants", "give-honour", "pause", "upgrade", "exactly", "jury-pay", "fill-juries")
 	c.MarkFlagsRequiredTogether("upgrade", "program")

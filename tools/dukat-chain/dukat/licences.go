@@ -54,6 +54,11 @@ func (k Keeper) licence(ctx context.Context, operator sdk.ValAddress) (l Licence
 	return l, true, l.Unmarshal(data)
 }
 
+// Licence is an operator's licence, if there ever was one.
+func (k Keeper) Licence(ctx context.Context, operator sdk.ValAddress) (Licence, bool, error) {
+	return k.licence(ctx, operator)
+}
+
 func (k Keeper) licences(ctx context.Context) ([]Licence, error) {
 	it, err := k.store.OpenKVStore(ctx).Iterator(licencePrefix, storetypes.PrefixEndBytes(licencePrefix))
 	if err != nil {
