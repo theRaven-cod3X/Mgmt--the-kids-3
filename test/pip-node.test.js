@@ -11,7 +11,7 @@ import { pipServer } from '../server/pip-node/serve.js';
 import { EXAM, sitExam } from '../server/pip-node/exam.js';
 import { chainPrepared, chainSimilar, CHAIN_FAQ } from '../server/pip-node/chain-faq.js';
 import { breaksRule, CHECKS, pipVoice, voiceMessages, voicePrompt } from '../server/pip-node/voice.js';
-import { readScene, SCENE_CHECKS, scenePlayer } from '../server/pip-node/scene.js';
+import { readScene, scenePlayer } from '../server/pip-node/scene.js';
 import { DRAFTS, sitVoiceExam, TALKS } from '../server/pip-node/voice-exam.js';
 import { PIP_CARE, PIP_FAQ, PIP_SENTENCES, PIP_UNKIND, pipTopic, preparedQuestion, similarQuestion } from '../public/pip-chat.js';
 import { inEveryLanguage } from '../public/i18n.js';
@@ -251,20 +251,21 @@ test('the voice exam counts what the checker lets through', async () => {
 const scene = { who: 'Hermes, quick and cheeky.', remembers: ['The player came home with nothing.'], language: 'sk',
   moves: [{ id: 'praise', does: 'praise the player' }, { id: 'tease', does: 'tease the player' }, { id: 'wish', does: 'wish for a race' }] };
 
-test('a character picks a move from the menu, and only checked words come out', async () => {
-  const fine = 'Prišiel si domov s prázdnymi rukami, ale rýchlo!', yes = Object.values(SCENE_CHECKS).map(([, good]) => good);
-  const play = async (words, random = () => 0) => { const asked = []; const got = await scenePlayer(async body => { asked.push(body); return said(words[asked.length - 1]); }, random)(scene); return { got, asked }; };
-  const { got, asked } = await play(['1', fine, ...yes]);
-  assert.equal(asked.length, 2 + yes.length);
+test('a character picks a move from the menu, and its own words come out only in English and within the rules', async () => {
+  const fine = 'You came home with empty hands, but quickly!';
+  const play = async (words, language = 'en') => { const asked = []; const got = await scenePlayer(async body => { asked.push(body); return said(words[asked.length - 1]); }, () => 0)({ ...scene, language }); return { got, asked }; };
+  const { got, asked } = await play(['1', fine]);
   // With random() = 0 the menu is turned to 2, 3, 1.
   assert.deepEqual(JSON.parse(asked[0].messages[1].content).moves, ['1: tease the player', '2: wish for a race', '3: praise the player']);
   assert.deepEqual(got, { move: 'tease', words: fine });
-  assert.match(asked[1].messages[0].content, /Slovak/);
-  for (const [i, name] of Object.keys(SCENE_CHECKS).entries()) for (const wrong of ['yes', '', undefined]) {
-    assert.deepEqual((await play(['1', fine, ...yes.slice(0, i), wrong])).got, { move: 'tease', words: null, no: name, draft: fine });
+  assert.equal(asked.length, 2);
+  for (const language of ['sk', 'cs']) {
+    const quiet = await play(['1'], language);
+    assert.deepEqual([quiet.got.move, quiet.got.words, quiet.asked.length], ['tease', null, 1]);
   }
-  assert.deepEqual((await play(['3', 'Kúp si dukáty!'])).got, { move: 'praise', words: null, no: 'money', draft: 'Kúp si dukáty!' });
-  assert.equal((await play(['1', 'Tvoje úspechy sú सराहनीय.'])).got.no, 'letters');
+  for (const [words, no] of [['Buy my coins!', 'money'], ['Come, I will help you against the Hydra.', 'promise'], ['I’ll gladly grant you a gift.', 'promise'], ['You fool!', 'insult'], ['Your deeds are सराहनीय.', 'letters'], ['', 'length']]) {
+    assert.deepEqual((await play(['3', words])).got, { move: 'praise', words: null, no, draft: words });
+  }
   for (const pick of ['4', '0', '', undefined]) await assert.rejects(play([pick]));
 });
 
@@ -274,10 +275,10 @@ test('only a scene of the right shape reaches the model, and a resting model lea
     { moves: scene.moves.slice(0, 1) }, { moves: [scene.moves[0], scene.moves[0]] }, { moves: [null, null] }, { moves: [{ id: 'A b', does: 'x' }, scene.moves[1]] }]) assert.equal(readScene({ ...scene, ...change }), null, JSON.stringify(change));
   assert.equal(readScene(null), null);
   let awake = true;
-  const answers = ['1', 'Ahoj, pútnik!', ...Object.values(SCENE_CHECKS).map(([, good]) => good)];
+  const answers = ['1', 'Hello, traveller!'];
   const call = await pip(t, { pick: never, state: async () => 'ready', ask: async () => { if (!awake) throw new Error('rests'); return said(answers.shift()); } });
-  const got = await call('/scene', { body: scene });
-  assert.equal(got.body.words, 'Ahoj, pútnik!');
+  const got = await call('/scene', { body: { ...scene, language: 'en' } });
+  assert.equal(got.body.words, 'Hello, traveller!');
   assert.deepEqual(Object.keys(got.body), ['move', 'words']);
   assert.equal((await call('/scene', { body: { who: 'x' } })).status, 400);
   assert.equal((await call('/scene', { body: scene, headers: { origin: 'https://example.org' } })).status, 403);
