@@ -1,19 +1,22 @@
 // The page of a city to try: what is chosen, how time goes by, and the view. The rules are in city-rules.js.
-import { BREATH, TEMPLE } from './balance.js';
+import { BREATH, SPARE_GRAIN, TEMPLE } from './balance.js';
 import { SIGNS, WANTED, asked, away as cartBack, councilOf, give as handOver, meets, pause, pickWish, progress } from './council.js';
-import { banquet, bored, goOn, plenty, portion, repairs, waits, CARGO, GATES, GOALS, GOODS, GROUNDS, HOMES, KINDS, LANDS, SHIP, SIZE, STAGES, SWAPS, aim, angry, build, clear, doing, feast, feels as moods, fit, flows, found, fresh, ground, hinder, joined, landIn, landOf, moored, needed, offers, people, pile, read as sound, stock, restore, room, send, supply, swap, swapped, toolsOf, tide, tread, wants, wide, what } from './city-rules.js';
+import { banquet, bored, goOn, plenty, portion, repairs, waits, CARGO, GATES, GOALS, GOODS, GROUNDS, HOMES, KINDS, LANDS, SHIP, SIZE, STAGES, aim, angry, build, clear, doing, feast, feels as moods, fit, flows, found, fresh, ground, hinder, joined, landIn, landOf, moored, needed, offers, people, pile, read as sound, stock, restore, room, send, supply, swap, swapped, swapsOf, toolsOf, tide, tread, wants, wide, what } from './city-rules.js';
 import { asksFor, MEAL, STEPS, TOOLED, TOOLS, bake, closed, heardOf, hindered, knows, learn, recipe, spare } from './craft.js';
-import { CREW, ORDERS, PACK, PLACES, SPARE, UNITS, along, bandOf, depart, hold, marching, outfit, ready, shutGoal, train, units, untrained } from './journey.js';
+import { CREW, brimful, rations, spareGrain, ORDERS, PACK, PLACES, SPARE, UNITS, along, bandOf, depart, hold, marching, outfit, ready, shutGoal, train, units, untrained } from './journey.js';
 import { chart } from './journey-map.js';
-import { ADVISERS, LAWS, LAW_STAGE, TOLLS, TROUBLES, VOICES, answer, asks, borders, chain, counsel, decree, groups, letCome, listened, polisOf, surge } from './polis.js';
+import { ADVISERS, LAWS, LAW_STAGE, TOLLS, TROUBLES, VOICES, answer, asks, borders, chain, counsel, decree, groups, letCome, listened, polisOf, prepared, today, surge } from './polis.js';
 import { daylight, nextStep, streets, suggestion, stillFrame } from './city-view.js';
 import { soldier, Picture, TILTS, ZOOMS, figure, goodIcon, landscape, person } from './city-draw.js';
 import { beside, doorstep, faceOf, free, greeting, mayor, route, step } from './mayor.js';
 import { dog as coat, look, wardrobe } from './looks.js';
 import { EXAMPLE, FLOWERS, WELCOME, accept, clean, give, giftsOf, hello, host, keepsake, open as openCode, seen, wrap } from './visit.js';
 import { caught, fetch as sendDog, peace, prank } from './mischief.js';
-import { CAT, DOG } from './lines.js';
-import { said, speaker, story } from './speaker.js';
+import { CAT, DOG, VOICE } from './lines.js';
+import { ANIMALS, RACE, daysLeft, everybody, guestsOf, helpOf, ringOf, spot as spotOf, yearOf } from './guests.js';
+import { ZODIAC } from './zodiac.js';
+import { askSoul, costumed, soul, whenSoul } from './soul.js';
+import { said, speaker, story, tale } from './speaker.js';
 import { unload } from './haul.js';
 import { ROLES, become, decide as rule, deed, quarrel, roleOf, titleOf } from './roles.js';
 import { about, aside, heel, nameOf as strayName, ownDog, roam, strays, thief } from './strays.js';
@@ -220,6 +223,7 @@ function show() {
   }
   words(good.people.childNodes[2], String(folk)); words(good.people.childNodes[3], `work for ${needed(city)}`);
   words($('capacity'), `Room for ${most} of each good. Changes per hour are estimates.`);
+  { const n = spareGrain(city), full = brimful(city); $('spare').hidden = !full; if (full) { words($('spare-word'), knows(city, 'watch') ? `The grain store is full. ${n} grain are spare: a company can eat them on the way, ${SPARE_GRAIN.each} for one travel food.` : 'The grain store is full. Once your academy has learned “The watch”, a company can take spare grain along.'); words($('spare-go'), knows(city, 'watch') ? 'To the expeditions' : 'To the academy'); } }
   { const { made, worn, rest } = toolsOf(city), some = city.goods.tools > 0 || made > 0; $('wearing').hidden = !some; if (some) words($('wearing'), rest ? `Tools: enough in store, so the smithies rest. About ${few1(worn)} are worn a day.` : `Tools: about ${few1(made)} made and ${few1(worn)} worn a day. ${made < worn ? 'More are worn than made, so another smithy, iron or boards would help.' : 'The rest stays in store.'}`); }
   const mend = Object.entries(repairs(city)).filter(([, n]) => n > 0); $('mending').hidden = !mend.length; if (mend.length) words($('mending'), `Repairs take ${mend.map(([g, n]) => `${Math.round(n)} ${g}`).join(' and ')} each morning. ${city.polis.shabby ? 'Today something was missing, so everything looks worn and works do a tenth less.' : 'Nothing breaks if they are missing, but works then do a tenth less.'}`);
   for (const [g, total] of Object.entries(totals)) words(total, g === 'people' ? String(folk) : String(Math.floor(city.goods[g])));
@@ -238,7 +242,7 @@ function show() {
   if (wishes.guide) {
     const step = nextStep(city);
     words($('next'), step.text);
-    words($('hint'), step.kind ? `Find a place · ${KINDS[step.kind].name}` : step.walk ? 'Walk' : step.item ? (step.item.kind === 'home' ? 'Visit home' : `Go there · ${title(step.item)}`) : $(step.dialog).querySelector('h2').textContent);
+    words($('hint'), step.kind ? `Find a place · ${KINDS[step.kind].name}` : step.walk ? 'Walk' : step.guest ? 'Visit' : step.item ? (step.item.kind === 'home' ? 'Visit home' : `Go there · ${title(step.item)}`) : $(step.dialog).querySelector('h2').textContent);
   }
   $('tray').hidden = group < 0;
   [...$('dock').children].forEach((b, i) => { const [, , kinds] = GROUPS[i]; if (kinds.length > 1) b.setAttribute('aria-expanded', String(i === group)); b.setAttribute('aria-pressed', String(kinds.includes(tool))); });
@@ -255,6 +259,7 @@ function show() {
   if ($('folk-box').open) meetings();
   if ($('list-box').open) list();
   if ($('fuss-box').open) mischief();
+  if ($('guests-box').open) twelve();
   if ($('role-box').open) roles();
   if ($('hall-box').open) {
     const all = city.items.filter((i) => i.kind === 'home' && !i.left);
@@ -270,11 +275,11 @@ function show() {
   }
   if ($('swap-box').open) {
     const gone = swapped(city), list = offers(city), key = JSON.stringify([list, gone, list.map((o) => city.goods[o.give] >= o.n)]);
-    words($('swap-word'), gone.length < SWAPS ? `${plural(SWAPS - gone.length, 'swap')} left today. New merchants come at midnight.` : 'No swaps left today. New merchants come at midnight.');
+    words($('swap-word'), gone.length < swapsOf(city) ? `${plural(swapsOf(city) - gone.length, 'swap')} left today. New merchants come at midnight.` : 'No swaps left today. New merchants come at midnight.');
     if (key !== dealt) {
       dealt = key;
       $('swaps').replaceChildren(...list.map((o, k) => {
-        const b = el('button', 'go', gone.includes(k) ? 'Done' : 'Swap'); b.type = 'button'; b.disabled = gone.includes(k) || gone.length >= SWAPS || city.goods[o.give] < o.n;
+        const b = el('button', 'go', gone.includes(k) ? 'Done' : 'Swap'); b.type = 'button'; b.disabled = gone.includes(k) || gone.length >= swapsOf(city) || city.goods[o.give] < o.n;
         b.setAttribute('aria-label', `Swap ${o.n} ${o.give} for ${o.m} ${o.get}`);
         b.addEventListener('click', () => { const no = swap(city, k); if (!no) deed(city, 'swap'); tell(no || `${o.m} ${o.get} for ${o.n} ${o.give}. A fair swap.`); keep(); show(); });
         return el('li', '', el('span', 'deal', icon(o.give), `${o.n} ${o.give}`, el('b', '', 'for'), icon(o.get), `${o.m} ${o.get}`), b);
@@ -357,10 +362,12 @@ function away() {
   for (const b of $('orders').children) b.setAttribute('aria-pressed', String(plan.order === b.dataset.pick));
   counters.forEach((f) => f());
   const o = outfit(city, plan), g = PLACES[plan.goal], no = hold(city, plan), mark = (have, need) => (have >= need ? 'enough' : 'too little, so trouble can stop them');
-  const lines = o.who.length ? [`${plural(o.who.length * CREW, 'person', 'people')}, ${plural(o.days, 'day')} there and back.`, `Travel food: ${o.food}. You have ${Math.floor(city.goods['travel food'])}.`, `Finding the way: ${o.way} of ${g.way}, ${mark(o.way, g.way)}.`, `Holding against wolves and raiders: ${o.hold} of ${g.hold}, ${mark(o.hold, g.hold)}.`, `They can carry ${o.carry} pieces home, ${PACK} for each unit.`] : ['Choose at least one unit.'];
+  const fare = (food) => { const { packed, grain, lacks } = rations(city, plan.goal, food); return `Food: ${food}. ${[grain && `${grain} spare grain`, packed && `${packed} travel food`].filter(Boolean).join(' and ') || 'Nothing'} ${lacks ? `can go along, ${lacks} travel food ${lacks === 1 ? 'is' : 'are'} missing` : 'go along'}.`; };
+  const lines = o.who.length ? [`${plural(o.who.length * CREW, 'person', 'people')}, ${plural(o.days, 'day')} there and back.`, fare(o.food), `Finding the way: ${o.way} of ${g.way}, ${mark(o.way, g.way)}.`, `Holding against wolves and raiders: ${o.hold} of ${g.hold}, ${mark(o.hold, g.hold)}.`, `They can carry ${o.carry} pieces home, ${PACK} for each unit.`] : ['Choose at least one unit.'];
   if ($('sum').textContent !== lines.join('')) $('sum').replaceChildren(...lines.map((l) => el('p', '', l)));
   words($('why-not'), o.who.length && no ? no : ''); $('depart').disabled = Boolean(no);
 }
+$('spare-go').addEventListener('click', () => box(knows(city, 'watch') ? 'trip-box' : 'study-box'));
 $('depart').addEventListener('click', () => { const no = depart(city, plan); tell(no || 'They set out! From now on they follow their own program.'); if (!no) { plan.units = {}; shut(); $('stage').focus(); } keep(); show(); });
 /** The part of the council that waits for the player: the trouble of the week, the two advisers, the families, the law and the borders. */
 let sat = '';
@@ -372,7 +379,7 @@ function council() {
     sat = key;
     const at = $('hall-box').contains(document.activeElement) && document.activeElement.closest('#trouble,#says,#asks');
     $('trouble').hidden = !t;
-    if (t) $('trouble').replaceChildren(el('h3', '', `${t.name}, tomorrow at dawn`), el('p', '', t.tell), el('p', '', el('b', '', 'Prepare: '), t.keep), el('p', '', el('b', '', `${t.let}: `), t.does), el('div', 'acts', button(t.let, () => letCome(city, !p.trouble.yield), p.trouble.yield)), el('p', 'quiet small', 'Both are good answers. Nothing is ever destroyed, and nobody dies.'));
+    if (t) $('trouble').replaceChildren(el('h3', '', `${t.name}, tomorrow at dawn`), el('p', '', t.tell), el('p', '', el('b', '', 'Prepare: '), t.keep), el('p', '', el('b', '', `${t.let}: `), t.does), el('div', 'acts', button(t.let, () => letCome(city, !p.trouble.yield), p.trouble.yield), button('We have prepared', () => prepared(city), Boolean(p.trouble.ready))), el('p', 'quiet small', 'Both are good answers. Nothing is ever destroyed, and nobody dies.'));
     $('says').hidden = !said && !t;
     const speak = said || (t && { stoic: t.stoic, cynic: t.cynic });
     if (speak) $('says').replaceChildren(...(said && said.moment !== 'trouble' ? [el('p', '', said.text)] : []), ...['stoic', 'cynic'].map((k) => el('p', 'said', el('b', '', `${ADVISERS[k].name}, ${ADVISERS[k].about}: `), speak[k])), ...(said && said.moment !== 'trouble' ? [el('div', 'acts', button('I have heard you both', () => listened(city, said.moment)))] : []));
@@ -480,7 +487,7 @@ function petRow(a, n) {
 const near = ['127.0.0.1', 'localhost'].includes(location.hostname); // where the wallet page and its Pip can be
 let rests = 0; // until when nobody asks for a Pip that is not there
 const { speak, hush } = speaker(() => !wishes.voices || guest, () => $('stage').focus({ preventScroll: true }));
-$('story').replaceChildren(...story());
+$('story').replaceChildren(...story()); $('race').replaceChildren(...tale());
 
 /** What the player has done with puzzles, which are kept apart from the city. */
 function puzzled() {
@@ -572,6 +579,8 @@ const box = (id) => { shut(); me.keys.clear(); counted = ''; $(id).showModal(); 
 $('suggest').addEventListener('click', () => {
   const step = nextStep(city);
   if (step.small) { (city.polis.tried ||= []).push(step.small); city.polis.rest = city.minutes + BREATH; keep(); }
+  if (step.chore) { (city.polis.did ||= {})[step.chore] = today(city); keep(); }
+  if (step.guest) { see(step.guest); askGuest(step.guest); return; }
   if (step.walk) { walk(); return; }
   if (step.dialog) { box(step.dialog); if (step.at) { const at = $(step.at); at.scrollIntoView({ block: 'start' }); at.focus({ preventScroll: true }); } return; }
   if (!step.kind && !step.item) { tell(step.text); return; }
@@ -665,12 +674,55 @@ stage.addEventListener('pointermove', (e) => {
   if (drawing) { const at = picture.pick(...now); if (at && spot && (at[0] !== spot.x || at[1] !== spot.y)) pave(at); } else picture.drag(now[0] - was[0], now[1] - was[1]);
 });
 let met = null, until = 0; // the stray that was asked for last has a ring around it for a while
+/** The animals of the zodiac that are here now, each with its place. */
+const visitors = () => guestsOf(city).map((animal) => ({ animal, ...spotOf(city, animal) })).filter((g) => g.x !== undefined);
+const others = () => LANDS.map((land, n) => (n === landIn(city) ? null : cityOn(n))).filter(Boolean).map((c) => ({ name: LANDS[landIn(c)].name, goods: c.goods, room: room(c) }));
+/** What an animal can tell now, and the button that leads to it. */
+function hint(animal) {
+  const h = helpOf(city, animal, others()), where = h.item || h.at;
+  const go = () => { shut(); if (me.on) rest(); guided = false; over = null; group = -1; lane = h.path || null; tool = h.path ? 'road' : h.kind || null;
+    const at = h.path ? { x: h.path[h.path.length >> 1][0], y: h.path[h.path.length >> 1][1] } : Array.isArray(where) ? { x: where[0], y: where[1] } : { x: where.x, y: where.y }; spot = at; picture.go(at.x, at.y); show(); $('stage').focus(); };
+  return { text: h.text, act: h.link ? { word: 'To the puzzles', href: h.link } : h.dialog ? { word: 'Show me', go: () => { hush(); box(h.dialog); } } : where || h.path ? { word: 'Show me', go: () => { hush(); go(); } } : null };
+}
+/** Somebody presses an animal, or asks for it in the box. */
+function askGuest(animal, moment = 'helps', before = '') {
+  met = { animal, kind: animal }; until = performance.now() + 4000;
+  const { text, act } = hint(animal), does = `${before}${ANIMALS[animal].name}. ${text}`;
+  if (wishes.voices && !guest) speak(VOICE[animal], moment, does, act); else tell(does, false, true);
+}
+/** Lets a new guest, or the animal whose year begins, speak once, as soon as nothing else is open. */
+function announce() {
+  const g = city.polis?.guests, say = g?.say; if (!say || guest || document.querySelector('dialog[open]') || !$('talk').hidden) return;
+  delete g.say; const a = ANIMALS[say.who], open = (word) => ({ word, go: () => { hush(); box('guests-box'); if (word !== 'See all twelve') $('race').parentElement.scrollIntoView(); } });
+  if (!wishes.voices) return; // the news has already said it
+  if (say.what === 'year') speak(VOICE[say.who], 'year', `The year of the ${low(a.name)} begins. ${a.gives}`);
+  else if (everybody(city)) speak(DOG, 'twelve', 'All twelve animals of the zodiac are here.', open('See all twelve'));
+  else speak(VOICE[say.who], 'comes', `A guest has come: the ${low(a.name)}. You find it ${a.place}.`, g.here.length === 1 ? open('Hear their story') : { word: 'Show me', go: () => { hush(); see(say.who); } });
+}
+/** Moves the picture to an animal. */
+function see(animal) { const at = spotOf(city, animal); shut(); if (!at) return; if (me.on) { head(Math.floor(at.x), Math.floor(at.y)); $('stage').focus(); return; } guided = false; tool = spot = lane = null; group = -1; picture.go(at.x, at.y); show(); $('stage').focus(); }
+/** The box that lists all twelve. */
+function twelve() {
+  const here = guestsOf(city), year = yearOf(city), town = city.best >= 2, key = JSON.stringify([costumed(), here, year, daysLeft(city), town, me.on, here.map((a) => hint(a).text)]); if (key === $('guests').dataset.key) return;
+  const at = document.activeElement?.dataset.guest; $('guests').dataset.key = key;
+  words($('guests-word'), here.length === 12 ? 'All twelve animals of the zodiac live in your city.' : `${here.length} of 12 are here. ${town ? 'Each comes by itself once its place is there, at most one every two days.' : 'They like towns. Once your city is one, they come by themselves.'}`);
+  words($('guests-year'), `Year of the ${low(ANIMALS[year].name)}, ${plural(daysLeft(city), 'day')} left. ${town ? ANIMALS[year].gives : 'Its gift begins to count once your city is a town.'}${costumed() ? ` You play as the ${low(ANIMALS[costumed()].name)}, so its gift counts in every year.` : ''}`);
+  $('guests-all').hidden = here.length < 12 || !wishes.voices; if (!$('guests-all').hidden) $('guests-all').replaceChildren(...[DOG, CAT].map((v) => el('p', 'said', ...said(v, 'twelve'))));
+  $('guests').replaceChildren(...RACE.map((name) => {
+    const a = ANIMALS[name], there = here.includes(name), c = el('canvas'), b = el('button', '', me.on ? 'Walk there' : 'Go there'), h = there && hint(name), li = el('li', there ? 'block' : 'block away'); c.width = 160; c.height = 160; c.setAttribute('aria-hidden', 'true'); figure(c, ZODIAC[name](), 0);
+    b.type = 'button'; b.dataset.guest = name; b.addEventListener('click', () => { see(name); askGuest(name); });
+    li.append(c, el('div', '', el('h3', '', a.name), el('p', 'quiet', `${a.is}.`), el('p', '', there ? `Lives ${a.place}.` : `Not here yet. It likes to live ${a.place}.`), h ? el('p', 'said', h.text) : '', el('p', '', el('b', '', 'In its year: '), a.gives), there && spotOf(city, name) ? el('div', 'acts', b) : ''));
+    return li;
+  }));
+  if (at) $('guests').querySelector(`[data-guest="${at}"]`)?.focus({ preventScroll: true });
+}
 const greet = (a) => { met = a; until = performance.now() + 4000; const does = `${strayName(a)}. ${about(a, true)}`; if (wishes.voices && !guest) speak(a.kind === 'dog' ? DOG : CAT, 'press', does); else tell(does, false, true); };
 /** If no building stands right in front of a plot, seen from here. */
 const unhidden = (x, y) => { const [u, v] = picture.spin(x + 0.5, y + 0.5); return [1, 2, 3].every((k) => { const [a, b] = picture.back(u + k, v + k), i = what(city, Math.floor(a), Math.floor(b)); return !i || KINDS[i.kind]?.line; }); };
 /** The stray under a finger, if there is one. */
 /** The animal that somebody presses, if no house hides it. */
 const petAt = (px, py) => animals().find((a) => { if (!unhidden(Math.floor(a.x), Math.floor(a.y))) return false; const [x, y] = picture.at(...picture.spin(a.x, a.y), picture.level(Math.floor(a.x), Math.floor(a.y)) * picture.lift + picture.cube * 4); return Math.hypot(px - x, py - y) < Math.max(picture.step * 0.6, 14 * picture.dpr); });
+const guestAt = (px, py) => !guest && visitors().find((g) => { if (!g.over && !unhidden(Math.floor(g.x), Math.floor(g.y))) return false; const [x, y] = picture.at(...picture.spin(g.x, g.y), picture.level(Math.floor(g.x), Math.floor(g.y)) * picture.lift + picture.cube * ((g.over || 0) + 7)); return Math.hypot(px - x, py - y) < Math.max(picture.step * 1.1, 16 * picture.dpr); });
 const up = (e) => {
   if (!pointers.delete(e.pointerId)) return;
   mid = null;
@@ -678,6 +730,7 @@ const up = (e) => {
   if (e.type !== 'pointerup' || moved > 6) return;
   const at = picture.pick(...point(e));
   const pet = at && !tool && petAt(...point(e)); if (pet) { spot = null; group = -1; show(); greet(pet); }
+  const animal = at && !tool && !pet && guestAt(...point(e)); if (animal) { spot = null; group = -1; show(); askGuest(animal.animal); if (!me.on) return; }
   if (me.on) { if (at && !pet?.own) head(...at); return; }
   if (pet) return;
   if (!at) { off(); return; }
@@ -1060,6 +1113,7 @@ function frame(now) {
       tell(big || news.at(-1), big); fresher = 0;
     }
   }
+  announce();
   if (changed && now - fresher > 250) { fresher = now; changed = false; show(); }
   if (pace && now - saved > 5000) { saved = now; keep(); cartIn(); }
   const animate = wishes.motion && !still.matches && !!pace;
@@ -1081,7 +1135,7 @@ function frame(now) {
   if (!animate && !snapshot) snapshot = stillFrame(city, wishes.night);
   const water = guest ? null : sea();
   const canPay = tool && at && Object.entries(KINDS[tool].cost).every(([g, n]) => city.goods[g] >= n);
-  const scene = animate ? '' : [map, tool, lane?.length, city.trips, city.polis.council?.won.length, at?.x, at?.y, spot?.x, spot?.y, wishes.signs, !guest && city.gifts?.map((g) => [g.n, g.flower, g.x, g.y]), guest?.gift?.flower, guest?.gift?.x, guest?.gift?.y, calls.map((i) => i.id), canPay, water?.key, picture.unfinished, snapshot, animals().map((a) => [a.x, a.y, a.coat]), !guest && city.polis?.mess?.kind, met && now < until && met.kind, me.on && [me.x, me.y, me.way, me.goal?.x, me.goal?.y]].join('|');
+  const scene = animate ? '' : [map, tool, lane?.length, city.trips, city.polis.council?.won.length, at?.x, at?.y, spot?.x, spot?.y, wishes.signs, !guest && city.gifts?.map((g) => [g.n, g.flower, g.x, g.y]), guest?.gift?.flower, guest?.gift?.x, guest?.gift?.y, calls.map((i) => i.id), canPay, water?.key, picture.unfinished, snapshot, animals().map((a) => [a.x, a.y, a.coat]), !guest && visitors().map((g) => [g.x, g.y]), !guest && city.polis?.mess?.kind, met && now < until && met.kind, me.on && [me.x, me.y, me.way, me.goal?.x, me.goal?.y]].join('|');
   if (scene && scene === lastScene && !picture.unfinished) return;
   lastScene = scene;
   const item = at && what(city, at.x, at.y);
@@ -1089,13 +1143,14 @@ function frame(now) {
   const mark = lane || !at ? null : item ? { x: item.x, y: item.y, w: wide(item.kind) }
     : { x: place[0], y: place[1], w: tool ? wide(tool) : 1, good: tool ? !hinder(city, tool, ...place) : undefined };
   picture.draw(city, mark, [...walkers, ...busy(seconds, animate)],
-    { ...wishes, signs: wishes.signs && !guest, motion: animate, time: elapsed, ghost: tool, lane, effects, calls, water, asks: city.polis.asks, gifts: seen(city), strays: animals(), mess: mess(), met: met && now < until ? met : null, host: guest?.host, me: me.on && { ...me, look, role: guest ? null : roleOf(city) } });
+    { ...wishes, signs: wishes.signs && !guest, motion: animate, time: elapsed, ghost: tool, lane, effects, calls, water, asks: city.polis.asks, gifts: seen(city), strays: animals(), guests: guest ? [] : visitors(), ring: guest ? null : ringOf(city), mess: mess(), met: met && now < until ? met : null, host: guest?.host, me: me.on && { ...me, look, role: guest ? null : roleOf(city) } });
   if (map !== lastMap) { lastMap = map; picture.map($('mini'), city, me.on && me); }
 }
 addEventListener('pagehide', keep);
 wardrobe(dress); dress(); show(); zoom(0);
 if (first) { // told once, here or in the wide world
   let told = null; try { told = localStorage.getItem('dukat-world-story'); localStorage.setItem('dukat-world-story', 'told'); } catch { /* then it is told again */ }
-  if (!told) box('story-box');
-}
+  if (!told) { box('story-box'); if (!soul) $('story-box').addEventListener('close', () => askSoul(() => $('stage').focus({ preventScroll: true })), { once: true }); } else if (!soul) askSoul();
+} else if (!soul) askSoul(() => $('stage').focus({ preventScroll: true }));
+whenSoul(() => { counted = ''; show(); });
 requestAnimationFrame(frame);

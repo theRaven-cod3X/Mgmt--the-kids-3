@@ -2,6 +2,7 @@
 // The Game of Life runs through the streets: a home with two or three homes around it thrives, alone it stays small, and
 // crowded it grumbles. Homes take what they need from the store, by road. Borders, law, weekly troubles and what the
 // people ask for are in polis.js, goods made in steps and the academy in craft.js. This is for trying out. Nothing here is on the chain, and all numbers are first proposals.
+import { gift } from './guests.js';
 import { ENOUGH, FEAST, FOLK, GIVES, IDLE, LANDS as YIELDS, MAKES, REPAIRS, STAGES, TEMPLE, WEAR } from './balance.js';
 import { asked, councilOf } from './council.js';
 import { TOOLED, closed, heardOf, open, recipe, schooled, serve, spare, uses } from './craft.js';
@@ -162,7 +163,7 @@ export const people = (city) => city.items.reduce((n, i) => n + (i.people || 0),
 /** Who is angry does not work, and who is on the way can't. The last few people work in any mood, or nobody would sow again. */
 const hands = (city) => { const few = people(city) <= FOLK.stay; return Math.max(0, city.items.reduce((n, i) => n + (i.people && (few || i.mood >= ANGRY) ? i.people : 0), 0) - missing(city)); };
 export const needed = (city) => city.items.reduce((n, i) => n + (i.left || i.rest || (i.kind === 'orchard' && !recipe(city, i)) ? 0 : KINDS[i.kind]?.hands || 0), 0);
-export const room = (city) => Math.round((300 + 300 * city.items.filter((i) => i.kind === 'granary' && !i.left).length) * lawOf(city).room);
+export const room = (city) => Math.round((300 + 300 * city.items.filter((i) => i.kind === 'granary' && !i.left).length) * lawOf(city).room * (gift(city, 'rat') ? 1.1 : 1));
 export const angry = (home) => !home.left && home.people > 0 && home.mood < ANGRY;
 export const stands = (city, kind) => city.items.some((i) => i.kind === kind && !i.left);
 
@@ -231,7 +232,7 @@ export const plenty = (city, i) => { const k = recipe(city, i); return Boolean(k
 /** What a work has ready for a carrier, and what it still has to work with. */
 export const pile = (i) => i.pile || 0;
 export const stock = (i, g) => i.stock?.[g] || 0;
-const making = (city) => { const wanted = needed(city), share = (wanted ? Math.min(1, hands(city) / wanted) : 1) * lawOf(city).works, blessed = stands(city, 'temple'), drag = carts(city); return (i) => (i.left || i.hurt || i.rest || !recipe(city, i) || plenty(city, i) ? 0 : share * (blessed && ['farm', 'flax'].includes(i.kind) ? 1.25 : 1) * (i.kind === 'farm' && ground(i.x + 2, i.y + 2).ground !== 'soil' ? 0.5 : 1) * (city.goods.tools > 0 && TOOLED.includes(i.kind) ? 1.25 : 1) * (i.beast ? 1.2 : 1) * (i.cart ? drag : 1) * lavish(city, i) * (city.polis?.shabby ? 1 - REPAIRS.worn : 1)); };
+const making = (city) => { const wanted = needed(city), share = (wanted ? Math.min(1, hands(city) / wanted) : 1) * lawOf(city).works, blessed = stands(city, 'temple'), fat = gift(city, 'ox'), drag = carts(city); return (i) => (i.left || i.hurt || i.rest || !recipe(city, i) || plenty(city, i) ? 0 : share * (blessed && ['farm', 'flax'].includes(i.kind) ? 1.25 : 1) * (fat && ['farm', 'flax'].includes(i.kind) ? 1.1 : 1) * (i.kind === 'farm' && ground(i.x + 2, i.y + 2).ground !== 'soil' ? 0.5 : 1) * (city.goods.tools > 0 && TOOLED.includes(i.kind) ? 1.25 : 1) * (i.beast ? 1.2 : 1) * (i.cart ? drag : 1) * lavish(city, i) * (city.polis?.shabby ? 1 - REPAIRS.worn : 1)); };
 /** How much a work gives on this land, against elsewhere. */
 export const lavish = (city, i) => { const k = KINDS[i.kind]; return k.takes ? 1 : YIELDS[LANDS[landIn(city)].name]?.[Object.keys(k.gives || {})[0]] ?? 1; };
 /** What all repairs of a day cost. */
@@ -240,6 +241,8 @@ export function repairs(city) {
   for (const i of city.items) if (!i.left && !i.rest && i.kind !== 'market' && !KINDS[i.kind].line && !GATES.includes(i.kind) && !['well', 'orchard', 'shrine', 'temple'].includes(i.kind)) for (const [g, n] of Object.entries(i.kind === 'home' ? REPAIRS.home : REPAIRS.work)) out[g] += n;
   return out;
 }
+/** How fast somebody goes this year, with a cart or on foot. */
+const brisk = (city, cart) => (gift(city, cart ? 'horse' : 'rabbit') ? 1.1 : 1);
 /** What every work brings to the store in an hour, and takes from it, as things are now. A slow way there makes it less. */
 export function flows(city) {
   const speed = making(city), out = Object.fromEntries(GOODS.map((g) => [g, 0]));
@@ -250,7 +253,7 @@ export function flows(city) {
     if (!k) continue;
     let much = speed(i); if (much && TOOLED.includes(i.kind)) works++;
     const [, most] = Object.entries(k.gives)[0];
-    if (i.leg) much = Math.min(much, (i.cart ? CART : SACK) / Math.max(0.5, i.leg / 30) / most);
+    if (i.leg) much = Math.min(much, (i.cart ? CART : SACK) * brisk(city, i.cart) / Math.max(0.5, i.leg / 30) / most);
     if (k.takes && Object.keys(k.takes).some((g) => spare(city, g, i.kind) < 0.5 && stock(i, g) < 0.5)) much = 0;
     for (const [g, n] of Object.entries(k.takes || {})) out[g] -= n * much;
     for (const [g, n] of Object.entries(k.gives)) out[g] += n * much;
@@ -348,7 +351,8 @@ export function clear(city, item) {
 }
 /** What a feast costs. A larger city needs more barrels. */
 export function banquet(city, great = false) {
-  const { people: each, beer, ...more } = FEAST; return { beer: beer * Math.max(1, Math.ceil(people(city) / each)), ...(great ? more : {}) };
+  const { people: each, beer, ...more } = FEAST, all = { beer: beer * Math.max(1, Math.ceil(people(city) / each)), ...(great ? more : {}) };
+  return gift(city, 'pig') ? Object.fromEntries(Object.entries(all).map(([g, n]) => [g, Math.round(n * 0.8)])) : all;
 }
 /** Begins a feast for a day, or a great one for three. Returns why not, or null. */
 export function feast(city, great = false) {
@@ -356,7 +360,7 @@ export function feast(city, great = false) {
   const cost = banquet(city, great);
   if (Object.entries(cost).some(([g, n]) => city.goods[g] < n)) return `A ${great ? 'great ' : ''}feast needs ${Object.entries(cost).map(([g, n]) => `${n} ${g}`).join(', ')}.`;
   for (const [g, n] of Object.entries(cost)) city.goods[g] -= n;
-  city.party = great ? 3 * 1440 : 1440;
+  city.party = (great ? 3 * 1440 : 1440) + (gift(city, 'goat') ? 1440 : 0);
   return null;
 }
 /** The part of the great temple that is being built or waits for its goods, from 0 on, or null if there is none. */
@@ -394,7 +398,7 @@ function toil(city, news) {
   }
   if (city.goods.tools > 0) city.goods.tools = Math.max(0, city.goods.tools - works * WEAR * STEP / 60);
   for (const w of [...city.walkers]) {
-    w.wait -= 3 * STEP; // in thirds of a minute
+    w.wait -= 3 * STEP * brisk(city, w.cart); // in thirds of a minute
     const home = city.items.find((i) => i.id === w.from);
     if (!home) { city.walkers = city.walkers.filter((o) => o !== w); continue; }
     while (w.ahead.length && w.wait <= 0) {
@@ -417,7 +421,8 @@ function toil(city, news) {
 }
 /** What travellers think a good is worth, to swap goods for goods. Never for coins. */
 const WORTH = { grain: 1, timber: 1, stone: 1.2, fish: 1.2, flax: 2, beer: 2.2, iron: 4, amber: 8, meat: 1.8, fruit: 1.8, flour: 1.5, bread: 1.6, cakes: 3, 'smoked food': 2.2, boards: 1.2, tools: 7, arms: 9, 'travel food': 2.5 };
-export const SWAPS = 3; // a day
+/** How often the travellers of a day swap. */
+export const swapsOf = (city) => (gift(city, 'monkey') ? 4 : 3);
 export const swapped = (city) => (city.swaps.day === today(city) ? city.swaps.gone : []);
 // ---------- several cities ----------
 
@@ -425,6 +430,8 @@ export const swapped = (city) => (city.swaps.day === today(city) ? city.swaps.go
 export const SHIP = { grain: 120, timber: 160, stone: 90 };
 export const CARGO = 40; // of one good, once a day from each city
 const port = (city) => { const met = joined(city); return city.items.some((i) => i.kind === 'quay' && !i.left && met.has(i.id)); };
+/** If travellers can land here. */
+export const landed = port;
 const lacks = (city, goods) => Object.entries(goods).filter(([g, n]) => city.goods[g] < n).map(([g, n]) => `${Math.ceil(n - city.goods[g])} more ${g}`).join(' and ');
 /** Why no ship can leave to found a city, as a sentence, or null. */
 export function moored(city) {
@@ -463,7 +470,7 @@ export function swap(city, k) {
   if (!o) return 'The travellers do not offer that.';
   if (!port(city)) return 'Travellers need a landing place with a road to the market square.';
   if (gone.includes(k)) return 'You have made this swap today.';
-  if (gone.length >= SWAPS) return `The travellers swap ${SWAPS} times a day. New ones come tomorrow.`;
+  if (gone.length >= swapsOf(city)) return `The travellers swap ${swapsOf(city)} times a day. New ones come tomorrow.`;
   if (city.goods[o.give] < o.n) return `You need ${Math.ceil(o.n - city.goods[o.give])} more ${o.give}.`;
   if (city.goods[o.get] + o.m > room(city)) return `Your store has no room for ${o.m} ${o.get}.`;
   city.goods[o.give] -= o.n; city.goods[o.get] += o.m; city.swaps = { day: today(city), gone: [...gone, k] };
@@ -474,7 +481,7 @@ export function pass(city, minutes) {
   const news = [];
   for (let gone = 0; gone < minutes; gone += STEP) {
     city.minutes += STEP;
-    let builders = STAGES[city.best].builders; const eager = open(city, 'sports') ? 1.1 : 1;
+    let builders = STAGES[city.best].builders; const eager = (open(city, 'sports') ? 1.1 : 1) * (gift(city, 'rooster') ? 1.1 : 1);
     for (const i of city.items) {
       if (!i.left || builders <= 0 || waits(i)) continue;
       const { line, name } = KINDS[i.kind];
