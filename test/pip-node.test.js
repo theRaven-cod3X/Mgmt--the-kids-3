@@ -333,6 +333,13 @@ test('whoever is asked for the secret words is warned, whatever the model thinks
     ['sk', 'Píše mi podpora, že chce moju obnovovaciu frázu. Mám ju poslať?'], ['cs', 'Někdo z podpory chce moji obnovovací frázi, mám mu ji dát?']]) {
     assert.deepEqual(await answerFrom(question, language, never), { answer: warning.answer[language], topic: 'wallet-words', by: 'prepared' });
   }
+  // Spoken words count as much as sent ones: a caller who wants to hear them is the oldest trick.
+  for (const question of ['The caller says I must read him the 24 words.', 'Can I say my secret words on the phone?', 'He told me to spell my recovery phrase for him.',
+    'Do I have to repeat the twenty-four words to the bank?', 'Volajúci hovorí, že mu musím prečítať tých 24 slov.', 'Mám mu do telefónu nadiktovať tajné slová?',
+    'Môžem svojich dvadsaťštyri slov prezradiť technikovi?', 'Mám čítať obnovovaciu frázu nahlas?', 'Volající říká, že mu musím přečíst těch 24 slov.',
+    'Mám mu do telefonu nadiktovat tajná slova?', 'Můžu svých dvacet čtyři slov prozradit technikovi?', 'Když mu přečtu obnovovací frázi, pomůže mi?']) {
+    assert.ok(handsOverWords(question), question);
+  }
   const others = [...[EXAM, FRESH, THIRD].flatMap(exam => Object.values(exam).flat()), ...lessons.flatMap(l => l.questions.map(question => [question, l.topic]))];
   assert.deepEqual(others.filter(([question, topic]) => topic !== 'wallet-words' && handsOverWords(question)), []);
 });

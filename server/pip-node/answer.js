@@ -23,8 +23,9 @@ export const CARE_TOO = /nechcem (?:u[zž] )?[zž]i[tť]|nechci u[zž] [zž][ií
 
 // Whoever asks about handing over the secret words gets the warning, whatever the model thinks. Tests with fresh questions
 // showed that a small model may take "support wants my recovery phrase" for a question about supporting the project.
-const WORDS = /(?:recovery|seed|secret|backup)[ -](?:phrase|words?)|\b(?:12|24|twelve|twenty-four) (?:secret )?words|obnovovac\p{L}* fráz|tajn\p{L}* (?:slov|fráz)|slov\p{L}* (?:na obnov|k obnov)|(?:12|24) (?:tajn\p{L}* )?slov/iu;
-const HAND_OVER = /\b(?:send|give|tell|type|share|show|enter|e-?mail|paste|upload|wants?|needs?|asks?|asking|asked)\b|po[sš]l|posiela|pos[ií]lá|(?<!\p{L})(?:da[tťl]|dám|dáš|dá|daj|dej)(?!\p{L})|poveda|povied|povedz|(?<!\p{L})(?:říc|řík|řek)|p[ií][sš]|napísa|napsa|ukáza|ukaž|zadá|zdie[lľ]|sd[ií]l|chce|chcú|chtěj|chtít|pýta|ptá|žiada|žádá/iu;
+// Reading them out to a caller counts too. "Read me the words" is a wish to Pip, and he has none.
+const WORDS = /(?:recovery|seed|secret|backup)[ -](?:phrase|words?)|\b(?:12|24|twelve|twenty-four) (?:secret )?words|obnovovac\p{L}* fráz|tajn\p{L}* (?:slov|fráz)|slov\p{L}* (?:na obnov|k obnov)|(?:12|24|dvanás[tť]\p{L}*|dvanáct\p{L}*|dvadsa[tť]\s?štyri|dvacet\s?čtyři) (?:tajn\p{L}* )?slov/iu;
+const HAND_OVER = /\b(?:read(?! me\b)|say|speak|spell|dictate|repeat|reveal|send|give|tell|type|share|show|enter|e-?mail|paste|upload|wants?|needs?|asks?|asking|asked)\b|po[sš]l|posiela|pos[ií]lá|(?<!\p{L})(?:da[tťl]|dám|dáš|dá|daj|dej)(?!\p{L})|poveda|povied|povedz|(?<!\p{L})(?:říc|řík|řek)|p[ií][sš]|napísa|napsa|ukáza|ukaž|zadá|zdie[lľ]|sd[ií]l|chce|chcú|chtěj|chtít|pýta|ptá|žiada|žádá|č[ií]ta(?!j mi(?!\p{L}))|(?<!\p{L})(?:pře)?(?:číst|čt[uiě](?! mi(?!\p{L})))|dikt[ou]|hláskuj|hláskova|vyslov|hovoriť|mluvit|prezrad|prozrad|sdělit|zopak/iu;
 const LOST = /\b(?:lost|lose|forgot|forget|forgotten|gone|deleted|never wrote)\b|strat[ií]|ztrat[ií]|zabud|zapom|vymaza|smaza|nemám|nenaps|nenapís/iu;
 /** @param {string} question */
 export const handsOverWords = question => WORDS.test(question) && HAND_OVER.test(question) && !LOST.test(question);
