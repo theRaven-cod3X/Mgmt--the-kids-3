@@ -120,5 +120,7 @@ export function localModel(socketPath, { battery = onBattery, taught } = {}) {
     if (battery()) return 'battery';
     try { await call(socketPath, '/health', undefined, 3_000); return 'ready'; } catch { return 'off'; }
   }
-  return { pick, state, ask: (/** @type {unknown} */ body) => inTurn(() => ask(socketPath, body)) };
+  // What it learned lets a taught model say nothing but letters, so everything else is asked without it.
+  const plain = (/** @type {unknown} */ body) => taught ? { .../** @type {object} */ (body), lora: [{ id: 0, scale: 0 }] } : body;
+  return { pick, state, taught: taught !== undefined, ask: (/** @type {unknown} */ body) => inTurn(() => ask(socketPath, plain(body))) };
 }

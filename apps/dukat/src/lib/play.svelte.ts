@@ -3,7 +3,7 @@ import { nodeBackups, nodeBlocks, nodeMade, nodeMaking, wallet } from './api.ts'
 import { app } from './app.svelte.ts';
 import { coins, GONE, gone, news as since, type News, type Visit } from './away.ts';
 import { WIDER } from './board.ts';
-import { dig, SPECIES, turn, type Show, type Stone } from './fossils.ts';
+import { dig, newest, SPECIES, type Now } from './fossils.ts';
 import { PUZZLES, today } from './puzzles.ts';
 import { CHAPTERS, hearts, levelOf, LEVELS, news, offered, QUESTS, STAR_XP, xpOf, type Facts, type Quest } from './quests.ts';
 import { STORY, type Chapter } from './story.ts';
@@ -13,8 +13,6 @@ import { nothing } from './words.ts';
 const KEEP = 'dukat-play';
 /** Blocks shown in the cockpit. */
 const SHOWN = 24;
-/** Blocks of one's own that are kept beside the one on show. */
-const STONES = 7;
 
 type Kept = {
 	/** Quests that are done, and when. */
@@ -37,9 +35,6 @@ type Kept = {
 	fossils: Record<string, { n: number; height: number; chain: string; hash: string; at: number }>;
 	/** The newest block that was dug through, on which chain, and how many there were. */
 	dug: { chain: string; height: number; n: number };
-	/** The newest blocks this computer made, and the one that grows on the screen. */
-	stones: Stone[];
-	show: Show | null;
 	/** Chapters of the keeper's story that are open, and since when. */
 	story: Record<string, number>;
 	/** The last look before the app was closed. */
@@ -50,7 +45,7 @@ export type Away = { gone: string; news: News[] };
 export type Cheer = { id: number; quests: Quest[]; stars?: { name: string; n: number }; xp: number; level?: number; chapters?: Chapter[]; fossil?: string };
 
 class Play {
-	kept = $state<Kept>({ done: {}, counts: {}, stars: {}, duel: { day: '', best: 0, won: false }, seen: { chain: '', height: 0 }, party: true, guide: true, seasons: true, alarms: true, fossils: {}, dug: { chain: '', height: 0, n: 0 }, stones: [], show: null, story: {}, visit: null });
+	kept = $state<Kept>({ done: {}, counts: {}, stars: {}, duel: { day: '', best: 0, won: false }, seen: { chain: '', height: 0 }, party: true, guide: true, seasons: true, alarms: true, fossils: {}, dug: { chain: '', height: 0, n: 0 }, story: {}, visit: null });
 	/** What waits to be told, oldest first. */
 	cheers = $state<Cheer[]>([]);
 	blocks = $state.raw<Block[]>([]);
@@ -58,6 +53,8 @@ class Play {
 	game = $state.raw<Game | null>(null);
 	/** The block in the making. */
 	making = $state.raw<Making | null>(null);
+	/** The block that grows on the screen. */
+	now = $state.raw<Now | null>(null);
 	away = $state.raw<Away | null>(null);
 	#next = 0;
 	#digging = false;
@@ -66,7 +63,8 @@ class Play {
 
 	constructor() {
 		try {
-			const kept = JSON.parse(localStorage.getItem(KEEP) ?? '{}');
+			// "stones" and "show" are of an older version.
+			const { stones: _, show: __, ...kept } = JSON.parse(localStorage.getItem(KEEP) ?? '{}');
 			this.kept = { ...this.kept, ...kept };
 		} catch {
 			// then it begins anew
@@ -223,8 +221,6 @@ class Play {
 			const chain = node.chainId;
 			if (this.kept.dug.chain !== chain) {
 				this.kept.dug = { chain, height: 0, n: this.kept.dug.n };
-				this.kept.stones = [];
-				this.kept.show = null;
 			}
 			const before = this.kept.dug.height;
 			const made = await nodeMade(before);
@@ -232,13 +228,11 @@ class Play {
 			const fresh: string[] = [];
 			const began = Date.now();
 			for (const b of made.blocks) {
-				const boards: Uint8Array[] = [];
-				for (const [id, n] of Object.entries(dig(b.hash, boards)?.finds ?? {})) {
+				for (const [id, n] of Object.entries(dig(b.hash)?.finds ?? {})) {
 					const old = this.kept.fossils[id];
 					if (!old) fresh.push(id);
 					this.kept.fossils[id] = old ? { ...old, n: old.n + n } : { n, height: b.height, chain, hash: b.hash, at: Date.now() };
 				}
-				this.kept.stones = [...this.kept.stones, { height: b.height, hash: b.hash, ends: Math.max(0, boards.length - 1) }].slice(-STONES);
 				this.kept.dug.n++;
 				this.kept.dug.height = b.height;
 				// Many blocks take a while, and who comes back should not wait for all of them.
@@ -246,7 +240,6 @@ class Play {
 				await new Promise((go) => setTimeout(go, 8));
 			}
 			this.kept.dug.height = made.to;
-			this.turn();
 			this.#keep();
 			this.#greet(made.blocks.length, made.more, fresh);
 			// The first ones come all at once, and a cheer for each would be too much.
@@ -259,18 +252,14 @@ class Play {
 		}
 	}
 
-	/** Puts the next block on show, once the one before it has been looked at. */
-	turn() {
-		const next = turn(this.kept.show, this.kept.stones, Date.now());
-		if (next?.hash === this.kept.show?.hash) return;
-		this.kept.show = next;
-		this.#keep();
-	}
+	/** Seconds from one block to the next, on average over the blocks that are shown. */
+	usual = $derived(this.blocks.length > 2 ? Math.max(1, (Date.parse(this.blocks[this.blocks.length - 1].time) - Date.parse(this.blocks[0].time)) / 1000 / (this.blocks.length - 1)) : 5);
 	#makes = false;
 	async readMaking() {
 		if (this.#makes) return;
 		this.#makes = true;
 		this.making = await nodeMaking().catch(() => null);
+		this.now = this.making && newest(this.now, this.making, this.usual * 1000, Date.now());
 		this.#makes = false;
 	}
 

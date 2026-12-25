@@ -47,7 +47,7 @@ test('One wrong number, one more word or one house on another refuses the whole 
     'an unknown flower': { ...good, w: [[4, 5000]] }, 'too many flowers': { ...good, w: Array(25).fill([0, 50 * 96 + 60]) }, 'a list': [], 'nothing': 'null', 'no JSON': '{', 'a prototype': '{"__proto__":{"t":1}}',
   };
   for (const [name, value] of Object.entries(bad)) { const got = await open(seal('city', value)); assert.match(got.why || '', /broken/, name); assert.equal(got.city, undefined); }
-  for (const text of ['', '   ', 'hello', EXAMPLE.slice(0, -1), EXAMPLE.replace('city-1', 'city-2'), EXAMPLE.slice(0, 200) + 'AAAA' + EXAMPLE.slice(210), 'x'.repeat(70000), null]) assert.ok((await open(text)).why, String(text).slice(0, 30));
+  for (const text of ['', '   ', 'hello', EXAMPLE.slice(0, -1), EXAMPLE.replace('city-1', 'city-3'), EXAMPLE.slice(0, 200) + 'AAAA' + EXAMPLE.slice(210), 'x'.repeat(70000), null]) assert.ok((await open(text)).why, String(text).slice(0, 30));
   // A few thousand signs that would grow to a hundred megabytes stop at the limit.
   const bomb = seal('city', '[' + ' '.repeat(4e7) + ']'), before = performance.now();
   assert.ok(bomb.length < 60000); assert.match((await open(bomb)).why, /broken/); assert.ok(performance.now() - before < 1000, 'and soon');

@@ -159,10 +159,13 @@ export function heard(text: string): string {
 	return text;
 }
 /** Words of the program that stand inside its sentences. */
-const KNOWN: Book = { true: 'Yes', false: 'No', between: 'In between', contested: 'In between', Pattern: 'Pattern', Myth: 'Myth', Epoch: 'Epoch' };
+const KNOWN: Book = { true: 'Yes', false: 'No', between: 'In between', contested: 'In between', Pattern: 'Pattern', Myth: 'Myth', Epoch: 'Epoch',
+	'answer questions as Pip': 'Answer questions as Pip', 'play the characters of the world game': 'Play the characters of the world game', "teach Pip's model when the Assembly posts a task": 'Teach Pip’s model when the Assembly posts a task' };
 function inside(text: string): string {
 	if (text.includes('\n')) return text.split('\n').map(heard).join('\n');
 	if (Object.hasOwn(KNOWN, text)) return t(KNOWN[text]);
+	const jobs = text.split(', to ');
+	if (jobs.length > 1 && jobs.every((job) => Object.hasOwn(KNOWN, job))) return jobs.map(inside).join(' · ');
 	const seat = /^seat (\d+), (.+)$/.exec(text);
 	if (seat) return t('Seat {0}: {1}', seat[1], t(seat[2]));
 	const term = /^(?:the founding term|term (\d+))$/.exec(text);

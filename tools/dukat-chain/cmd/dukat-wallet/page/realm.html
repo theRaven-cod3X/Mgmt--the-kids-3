@@ -3,19 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Slovjacko on the practice chain</title>
+<title>The Block Worlds</title>
 <link rel="icon" type="image/png" href="coin.png">
 <link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="figure.css">
 <link rel="stylesheet" href="realm.css">
+<script type="module" src="in-app.js"></script>
 <script type="module" src="realm.js"></script>
 </head>
 <body>
 <header class="top"><span class="brand"><img src="wolf.svg" alt="" width="36" height="36">Pip’s DAO</span>
   <span class="beat" id="beat"><i></i><span id="block">Looking for the chain</span></span></header>
-<nav class="rooms" aria-label="Pages"><a href="game.html">Play Pip</a><a href="realm.html" aria-current="page">World</a><a href="/">Wallet</a><a href="senate.html">Senate</a><a href="life.html">Testing grounds</a></nav>
+<nav class="rooms" aria-label="Pages"><a href="game.html">Create the block world</a><a href="realm.html" aria-current="page">Block Worlds</a><a href="/">Wallet</a><a href="senate.html">Senate</a><a href="life.html">Testing grounds</a></nav>
 <main>
-  <h1 id="name">Slovjacko</h1>
-  <p class="lead">Walk through a world of Slavic tales, over a lost empire. Win animals over, free a land and build your camp, while the sea slowly rises.</p>
+  <h1>The Block Worlds</h1>
+  <p class="lead">You are in <b id="name">Slovjacko</b>. Walk with your dog through a world of Slavic tales, over a lost empire. Win animals over, free a land and build your camp, while the sea slowly rises.</p>
   <p class="wrong stamp" id="trouble" role="alert" hidden></p>
   <section id="planets" aria-labelledby="planets-title" hidden>
     <h2 id="planets-title">The sea of worlds</h2>
@@ -23,10 +25,20 @@
   </section>
 
   <section id="stage" aria-label="The world">
-    <div class="view"><canvas id="map" tabindex="0" role="application" aria-describedby="keys"></canvas>
+    <div class="set-out"><button type="button" class="go" id="set-out">Walk into the world</button><button type="button" class="go" id="back-in" hidden>Back to your walk</button><a class="button raised" href="city.html">Enter Kocúrkovo, your city</a></div>
+    <div class="view"><canvas id="map" tabindex="0" role="application" aria-label="The world" aria-describedby="keys"></canvas>
       <div class="hud" id="hud" hidden><span id="hearts" role="img"></span><span id="bag"></span><span id="left"></span></div>
       <p class="paused" id="paused" hidden></p>
-      <div class="zoom"><button type="button" id="closer" aria-label="Closer">+</button><button type="button" id="further" aria-label="Further away">−</button></div>
+      <div class="zoom" role="group" aria-label="View">
+        <button type="button" id="north" aria-label="Turn north back to the upper right"><span id="needle"><b>N</b></span></button>
+        <button type="button" id="left-turn" aria-label="Turn the view to the left">↺</button><button type="button" id="right-turn" aria-label="Turn the view to the right">↻</button>
+        <button type="button" id="closer" aria-label="Closer">+</button><button type="button" id="further" aria-label="Further away">−</button></div>
+      <button type="button" id="menu" aria-haspopup="dialog"><canvas id="own-face" width="104" height="104" aria-hidden="true"></canvas><span>Menu</span></button>
+      <section id="talk" aria-label="Pip in costume" hidden>
+        <canvas id="talk-face" width="184" height="184" aria-hidden="true"></canvas>
+        <div><p class="quiet small" id="talk-does"></p><h2 id="talk-name"></h2><p id="talk-line" aria-live="polite"></p></div>
+        <div class="acts"><button type="button" id="talk-more">Say more</button><button type="button" id="talk-off">Be quiet</button></div>
+      </section>
     </div>
     <p class="under" id="under"></p>
     <div class="goal" id="goal" hidden><p><b>Next: </b><span id="goal-words"></span></p><button type="button" id="goal-off" aria-label="Hide the tips">×</button></div>
@@ -40,9 +52,10 @@
         <button type="button" id="camp"><b id="camp-words">Build a camp</b><small>C</small></button>
         <button type="button" id="home"><b>Go home</b><small>H</small></button>
         <button type="button" id="pause"><b>Pause</b><small>P</small></button>
+        <button type="button" class="ready" id="town-act" hidden><b> </b><small>Enter</small></button>
       </div>
     </div>
-    <p class="quiet small" id="keys">Arrow keys or W A S D walk, and move the map when it is far away. Plus and minus change the distance. R, or the middle of the pad, keeps you walking. You can also hold the map in the direction you want to go.</p>
+    <p class="quiet small" id="keys">Arrow keys or W A S D walk, and move the map when it is far away. Plus and minus change the distance. Q and X turn the view, and N turns it back. R, or the middle of the pad, keeps you walking. You can also hold the map in the direction you want to go.</p>
   </section>
 
   <div id="closed" class="start">
@@ -131,7 +144,6 @@
       <div class="block"><h3>Pip’s tasks</h3><p class="quiet small">Each is open for a week and counts when you come home. Do the ones you like.</p><ul id="tasks"></ul></div>
     </div>
     <p class="sky-door"><a class="button" href="sky.html">Your sky, your story and your eggs</a></p>
-    <p class="sky-door"><a class="button" href="city.html">Kocúrkovo: build a practice city</a></p>
     <p class="sky-door"><a class="button" href="puzzles.html">Puzzles by players</a></p>
   </section>
 
@@ -147,6 +159,13 @@
       <li class="block"><details><summary>The map</summary>
         <p>A wooden temple is a place where trips begin. A land with a golden frame is yours, and one with a white frame belongs to somebody else. A red frame means that a rival holds the harvest. Cyan shapes are where animals and enemies live.</p>
         <p>Drag the map to move it, and use + and − to come closer. Touch a land to hear who guards it and what it would give.</p></details></li>
+      <li class="block"><details><summary>Towns, and your city Kocúrkovo</summary>
+        <p>A town stands around every temple. Its streets have people, stray dogs and stray cats. Go to the gate with the K in any town and enter Kocúrkovo, the city that you build yourself. When you leave it, you are back where you were.</p>
+        <p>Nobody walks through a house. The towns are part of the picture: the chain knows the temple, and a town gives nothing that it would count.</p></details></li>
+      <li class="block"><details><summary>Your figure, your dog and your role</summary>
+        <p>The figure and the dog are the same as in your city. You choose them in the menu, for free, and they change nothing but the picture.</p>
+        <p>You can be mayor, ferryman, puzzle master, cat catcher or judge, and change whenever you like. In some towns a cat has a stolen fish: walk after her, and the third time she lets you have it. A judge finds two people with a quarrel beside the temple, once a day in each town. A role is worth nothing and makes nobody stronger. This browser keeps it.</p>
+        <p>When you come into a town, Pip puts on a costume and speaks as the Dog, who stands for order, or as the Cat, who stands for chaos. You can turn that off in the menu.</p></details></li>
       <li class="block"><details><summary>Planets</summary>
         <p>Whoever has grown a <a href="game.html">game</a> to 256 × 256 squares can open a planet with it. The finished board is the planet’s first land, and the rest grows from a number that the owner’s computer found. Each planet is 16,384 × 16,384 squares, with at least six big continents and oceans between them.</p>
         <p>Every planet is a world of its own: its lands, animals, stores and rising sea belong only there. You can play on every planet you have reached. Whoever opened a planet gave it its name and has its first land. That is an honour and pays nothing.</p></details></li>
@@ -201,6 +220,51 @@
 </main>
 <footer><p>Your crypto wallet, your funds, your fun.</p><p>For adults. The practice chain can be started again at any time, and its coins, lands and animals are then gone.</p></footer>
 
+<dialog id="menu-box" aria-labelledby="menu-title"><div class="sheet">
+  <h2 id="menu-title">The Block Worlds</h2>
+  <nav class="choices" aria-label="Menu">
+    <a class="button go" href="city.html">Enter Kocúrkovo</a><button type="button" id="to-page">Lands, animals and labours</button>
+    <button type="button" data-open="look-box">Your figure and dog</button><button type="button" data-open="role-box">Your role</button>
+    <button type="button" data-open="story-box">How it all began</button><a class="button" href="puzzles.html">Puzzles by players</a>
+    <a class="button" href="sail.html">Harbour</a><a class="button" href="sky.html">Your sky and story</a>
+    <a class="button" href="game.html">Create the block world</a><a class="button" href="/">Wallet</a>
+  </nav>
+  <label class="check"><input type="checkbox" id="set-voices"><span>Pip speaks as the dog and as the cat</span></label>
+  <div class="acts one"><button type="button" class="go" data-close>Done</button></div>
+</div></dialog>
+
+<dialog id="look-box" aria-labelledby="look-title"><div class="sheet">
+  <h2 id="look-title">Your figure and dog</h2>
+  <div class="mirror" role="img" aria-label="Your figure from the front, from the back, and its face"><canvas id="look-front" width="240" height="280"></canvas><canvas id="look-back" width="240" height="280"></canvas><canvas id="look-face" width="192" height="192"></canvas></div>
+  <p class="quiet small">Everything here is free for everybody and only a look. Nothing can be bought or sold. The same figure walks in the world and in your cities.</p>
+  <button type="button" id="look-any">Surprise me</button>
+  <p class="quiet small" id="look-word" role="status"></p>
+  <div class="looks" id="looks"></div>
+  <div class="acts one"><button type="button" class="go" data-close>Done</button></div>
+</div></dialog>
+
+<dialog id="role-box" aria-labelledby="role-title"><div class="sheet">
+  <h2 id="role-title">Your role</h2>
+  <p class="quiet" id="role-word"></p>
+  <ul class="roles" id="roles"></ul>
+  <p class="quiet small">Choose one and change it whenever you like. What you do counts in every role. A title is worth nothing and makes nobody stronger. Your city keeps a role of its own.</p>
+  <div class="acts one"><button type="button" class="go" data-close>Done</button></div>
+</div></dialog>
+
+<dialog id="case-box" aria-labelledby="case-title"><div class="sheet">
+  <h2 id="case-title" tabindex="-1">A quarrel</h2>
+  <section id="case"><p id="case-word"></p><p class="said" id="case-a"></p><p class="said" id="case-b"></p><div class="choices" id="case-say"></div><p class="quiet small">No answer is wrong, and nobody is punished.</p></section>
+  <p id="case-end" role="status"></p>
+  <div class="acts one"><button type="button" class="go" data-close>Done</button></div>
+</div></dialog>
+
+<dialog id="story-box" aria-labelledby="story-title"><div class="sheet">
+  <h2 id="story-title">How it all began</h2>
+  <div id="story"></div>
+  <p class="quiet small">This story is made up for the game. It is not an old tale. Pip puts on a costume and plays the dog and the cat, and says written lines. If a Pip runs on this computer, his AI may choose which one.</p>
+  <div class="acts one"><button type="button" class="go" data-close>Into the world</button></div>
+</div></dialog>
+
 <dialog id="puzzle" aria-labelledby="puzzle-title"><div class="sheet">
   <h2 id="puzzle-title"></h2>
   <p id="puzzle-words"></p>
@@ -212,6 +276,7 @@
 <dialog id="end" aria-labelledby="end-title"><form method="dialog">
   <h2 id="end-title" tabindex="-1"></h2>
   <p id="end-words"></p>
+  <p class="said" id="end-pip" hidden></p>
   <ul class="guide" id="end-finds"></ul>
   <p id="end-tasks" hidden></p>
   <p class="quiet" id="end-cost"></p>

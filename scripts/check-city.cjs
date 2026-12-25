@@ -1,4 +1,4 @@
-// Optional local check. node scripts/check-city.cjs pictures [390x844]
+// Optional local check. node scripts/check-city.cjs pictures [390x844] [craft]
 // Each invocation uses a fresh loopback port and an isolated browser context.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -89,6 +89,16 @@ async function examples() {
   c.minutes = (21 * 24 + 9) * 60;
   c.polis.flood = c.minutes + 300;
   save('winter');
+  // The first set of crafts: everything stands, one step is being learned, one is open, one waits for another.
+  const { suggestion } = await load('city-view.js'), { fit } = await load('city-rules.js'), { STEPS, learn, serve: use } = await load('craft.js');
+  c.polis.flood = 0; c.minutes = (15 * 24 + 13) * 60; c.known = Object.keys(STEPS);
+  for (const kind of ['mill', 'bakehouse', 'sawmill', 'smithy', 'smokehouse', 'academy', 'sports', 'lodge']) { for (const g in c.goods) c.goods[g] = 300; const at = suggestion(c, kind); assert.ok(at, kind); put(kind, ...fit(c, kind, at.x, at.y)); }
+  c.known = ['wheel', 'oven', 'graft'];
+  for (const g in c.goods) c.goods[g] = 120;
+  c.goods.boards = c.goods.tools = 0; c.goods.cakes = 8;
+  assert.equal(learn(c, 'saw'), null); c.study.left = 200; use(c, 1, []); assert.ok(c.items.some(i => i.kind === 'academy' && i.open));
+  stir(c);
+  save('craft');
   return { saves, quay: quay.id };
 }
 module.exports = { examples };
@@ -329,6 +339,17 @@ async function check(browser, origin, folder, size, { saves, quay }) {
         await other.close();
       }
       if (scene === 'water') { await click('#hall'); await shot('council'); await page.locator('#show-water').scrollIntoViewIfNeeded(); await shot('council-low'); await key('Escape'); await click('#dock button:nth-child(5)'); await shot('borders'); await click('#dock button:nth-child(5)'); }
+      if (scene === 'craft') {
+        const pick = async name => { await click('#menu'); await click('#menu-box [data-open="list-box"]'); await page.locator('#list li', { hasText: new RegExp('^' + name) }).first().locator('button').click(); };
+        await pick('Academy'); await shot('academy'); assert.match(await page.textContent('#card'), /They learn “Saw”/);
+        await click('#research'); await shot('study'); assert.equal(await page.locator('#steps li').count(), 6); assert.equal(await page.locator('#steps .won').count(), 3);
+        assert.ok(await page.isDisabled('[data-step="games"] button')); await page.locator('#tools').scrollIntoViewIfNeeded(); await shot('study-low'); await key('Escape');
+        await pick('Bakehouse'); await shot('bakehouse'); await click('#bake'); await key('Enter'); await click('#bake'); assert.match(await page.textContent('#bake'), /Bake bread/); await shot('cakes');
+        await pick('Sports hall'); await shot('sports'); assert.match(await page.textContent('#card'), /It is closed|are on/);
+        await key('Escape'); await click('#hall'); await page.locator('#banquet').scrollIntoViewIfNeeded(); await shot('great-feast'); await key('Escape');
+        await click('#dock button:nth-child(3)'); await shot('food-all'); await click('#dock button:nth-child(4)'); await shot('work-all');
+        const old = await page.evaluate(() => { const c = JSON.parse(localStorage.getItem('dukat-city-to-try')); return c.items.find(i => i.kind === 'bakehouse').bakes; }); assert.equal(old, 'cakes');
+      }
       if (scene === 'angry') assert.match(await page.textContent('#street'), /3 angry homes.*1 work rests/);
       if (scene === 'festival') assert.match(await page.textContent('#street'), /Feast/);
       if (scene === 'winter') assert.match(await page.textContent('#stage-name'), /Winter/);
@@ -346,11 +367,12 @@ async function check(browser, origin, folder, size, { saves, quay }) {
   console.log(`${size} · ${count} pictures · ${frames.length} draws · peak warm ${peak(warm, 'ms')} ms / ${peak(warm, 'calls')} calls · first look ${peak(first, 'ms')} ms · cold ${peak(cold, 'ms')} ms / ${peak(cold, 'calls')} calls`);
 }
 async function run() {
-  const [folder, requested] = process.argv.slice(2);
+  const [folder, requested, only] = process.argv.slice(2);
   const size = requested?.replace('×', 'x');
   assert.ok(folder && (!size || sizes.includes(size)), 'check-city.cjs pictures [' + sizes.join('|') + ']');
   fs.mkdirSync(folder, { recursive: true });
   const fixture = await examples();
+  if (only) for (const scene of Object.keys(fixture.saves)) if (scene !== only) delete fixture.saves[scene];
   const server = http.createServer(serve);
   await new Promise((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve));
   let browser;

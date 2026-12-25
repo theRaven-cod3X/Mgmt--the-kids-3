@@ -245,9 +245,10 @@ export type Node = {
 	freeGb?: number;
 };
 /** A finished block, seen from this computer (Block in node.rs). */
-export type Block = { height: number; time: string; txs: number; signers: number; signed: boolean; ours: boolean };
-/** The block that is being made now (Making in node.rs): 0 collects, 1 is proposed, 2 is signed. */
-export type Making = { height: number; step: 0 | 1 | 2; ours: boolean; waiting: number };
+export type Block = { height: number; time: string; txs: number; hash: string; signers: number; signed: boolean; ours: boolean };
+/** The block that is being made now (Making in node.rs): 0 collects, 1 is proposed, 2 is signed.
+ * It has a seed from the moment it is proposed, at "start". "sealed" is the finished block just before it. */
+export type Making = { height: number; step: 0 | 1 | 2; ours: boolean; waiting: number; seed: string | null; start: string; sealed: { height: number; hash: string; ours: boolean } | null };
 /** The blocks this computer made, up to the height "to". */
 export type Made = { to: number; more: boolean; blocks: { height: number; hash: string }[] };
 export type Backup = { file: string; mb: number; made: number };
@@ -283,6 +284,10 @@ export type Intent = {
 	honour?: string;
 	fact?: string;
 	entries?: number[];
+	/** What this validator's computer does for Pip. None ends the offer. */
+	jobs?: string[];
+	/** played: what the game in this window wrote (ui/Game.svelte). dukat-wallet reads it and says what it is. */
+	body?: string;
 };
 export type Draft = { free?: boolean; draft: number; does: string[]; warning: string; fee: string; chainId: string; from: string };
 export type Landed = { height: number; hash: string; fee: string; world?: string; accepted?: boolean; paid?: string; planet?: number; rides?: Ride[] };
@@ -416,4 +421,17 @@ export type Civic = {
 };
 
 /** What the desktop is told about. The words are in src-tauri/src/program.rs. */
+/** The jobs for Pip (work.go). "pip" says why there is nothing to report from this computer now. */
+export type Jobs = { pool: string; pip?: string; mine?: { jobs: string[]; duty: string; reported: boolean; earned: string } };
+/** The planet that all validators grow (planet.go). Number 0: this chain has none yet. */
+export type Planet = {
+	number: number;
+	generation: number;
+	side: number;
+	left: number;
+	readyAt: number;
+	race?: { side: number; target: number; until: number; won: boolean };
+	grounds: { side: number; name?: string; paid?: string }[];
+	planted: { world: string; owner: string; side: number }[];
+};
 export type Alarm = 'asleep' | 'waits' | 'jailed' | 'late';

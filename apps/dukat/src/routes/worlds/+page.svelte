@@ -235,6 +235,10 @@
 		{/if}
 	</div>
 {/snippet}
+<!-- The chain itself says how wide the next board is. When it is no wider than this one, the chain knows no wider one yet. -->
+{#snippet widest(w: World)}
+	{#if w.side === 512 && !w.playing && (w.next ?? w.asked ?? w).side <= w.side}<p>{t('This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.', square(w.side), square(16384))}</p>{/if}
+{/snippet}
 <!-- How far a world has come on its way to a bigger board. -->
 {#snippet stages(w: World)}
 	{const found = $derived(game?.search?.world === w.id && !game.search.planet && game.search.found)}
@@ -264,6 +268,7 @@
 				{:else if mine && !w.next && !w.playing}
 					<p class="quiet">{w.generations ? t('This is the biggest board on this chain.') : t('Nothing lived here, so it cannot grow.')}</p>
 				{/if}
+				{#if mine}{@render widest(w)}{/if}
 				{#if mine && w.carries}{@render carries(w, w.carries)}{/if}
 				{#if w.stake}<p class="quiet">{t('Your stake: {0} DUKT', nice(w.stake))}</p>{/if}
 				{#if w.asked && w.stake && me}{@render looking(w, false)}{/if}
@@ -298,7 +303,7 @@
 {/snippet}
 
 <div class="head">
-	<h1>{t('Play Pip')}</h1>
+	<h1>{t('Create the block world')}</h1>
 	{#if me && game && view === 'mine'}<div class="acts"><button class="raised" onclick={() => open('bring')} {@attach hint(t('For a world you finished in the website’s game. You need the file it saved.'))}>{t('Bring a finished world')}</button></div>{/if}
 	{#if me && game && view === 'play'}<div class="acts"><button class={matches.length ? 'raised' : 'go'} onclick={() => tour(room!)}>{t('Show me how to play')}</button></div>{/if}
 	<p>{t('You draw, you say whether life goes on, and Pip answers in the next block. The world is then yours, and other computers can make it grow.')}</p>
@@ -356,6 +361,7 @@
 {#if form?.is === 'grow' && form.world?.next && game}
 	{const w = $derived(form.world)}
 	<Form title={t('Grow it')} go={t('Go on')} act={grow(w)} onclose={() => (form = null)}>
+		{@render widest(w)}
 		<p>{form.world.next.play ? t('The new board is {0}. Some computer has to find squares that go on developing for {1|generation|generations}. Each step is about four times as hard as the one before.', square(form.world.next.side), form.world.next.target) : form.world.next.round > 1 ? t('The board stays {0}. New squares join a quarter of it, and life has to develop for {1|generation|generations} more. The more rounds, the longer the search and the higher the fee.', square(form.world.next.side), form.world.next.target) : form.world.next.round ? t('The new board is {0}. Life on it has to develop for {1|generation|generations}.', square(form.world.next.side), form.world.next.target) : t('The new board is {0}. Life on it has to develop for {1|generation|generations}, {2} times as many as now.', square(form.world.next.side), form.world.next.target, game.times)}</p>
 		{#if form.world.next.play}
 			<p>{t('The chain then plays the whole board for {0|generation|generations}, a little in every block. The world is wider when that is done.', form.world.next.play)}</p>

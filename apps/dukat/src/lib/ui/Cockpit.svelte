@@ -14,33 +14,34 @@
 
 	const node = $derived(app.node);
 	const seat = $derived(app.here);
-	const height = $derived(node?.height);
+	// The newest block of all, and not only of this computer's.
+	const height = $derived(play.now?.height ?? node?.height);
 	$effect(() => {
 		if (height) void play.readBlocks();
 	});
-	// The block that grows here. Its picture follows the clock, so it goes on while another room is open.
-	const show = $derived(play.kept.show);
-	const before = $derived(show ? play.kept.stones.filter((s) => s.height < show.height).slice(-6).toReversed() : []);
+	const before = $derived(play.blocks.filter((b) => b.height < (play.now?.height ?? Infinity)).slice(-6).toReversed());
 	const left = (hash: string) => {
 		const got = dig(hash);
 		return { rest: got?.rest, says: SPECIES.filter((s) => got?.finds[s.id]).map((s) => t(s.name)).join(', ') };
 	};
-	$effect(() => {
-		const clock = setInterval(() => play.turn(), 1000);
-		return () => clearInterval(clock);
-	});
 
-	// The block in the making, twice a second: its steps are quick.
-	const making = $derived(node?.answers ? play.making : null);
+	// The block that grows now and the one after it, twice a second: a block has its seed only for a moment before it is finished.
+	const now = $derived(node?.answers && !node.catchingUp ? play.now : null);
+	const making = $derived(now ? play.making : null);
+	let clock = $state(Date.now());
 	$effect(() => {
 		if (!node?.answers) return;
-		const ask = () => void (document.hidden || play.readMaking());
+		const ask = () => {
+			clock = Date.now();
+			if (!document.hidden) void play.readMaking();
+		};
 		ask();
-		const clock = setInterval(ask, 500);
-		return () => clearInterval(clock);
+		const every = setInterval(ask, 500);
+		return () => clearInterval(every);
 	});
-	const STEPS = [t('It collects payments and votes'), t('A validator proposes it'), t('The validators sign it')];
-	const next = $derived(making?.height ?? (node?.height ?? 0) + 1);
+	const next = $derived((now?.height ?? node?.height ?? 0) + 1);
+	/** Who proposes the next one is known once the one before it is finished. */
+	const maker = $derived(making?.height === next ? making : null);
 
 	// What this computer solves is no block but a bigger board for a world. It has a place of its own.
 	const search = $derived(play.game?.search ?? null);
@@ -59,8 +60,8 @@
 	const blocks = $derived(play.blocks);
 	const signing = $derived((node?.power ?? 0) > 0);
 	/** Seconds since the newest block, and how long one takes on average. */
-	const since = $derived(node?.blockTime ? Math.max(0, app.now - Date.parse(node.blockTime) / 1000) : 0);
-	const usual = $derived(blocks.length > 2 ? Math.max(1, (Date.parse(blocks[blocks.length - 1].time) - Date.parse(blocks[0].time)) / 1000 / (blocks.length - 1)) : 5);
+	const since = $derived(now ? Math.max(0, clock - now.since) / 1000 : node?.blockTime ? Math.max(0, app.now - Date.parse(node.blockTime) / 1000) : 0);
+	const usual = $derived(play.usual);
 	const late = $derived(Boolean(node?.answers) && since > Math.max(30, usual * 4));
 
 	const total = $derived(app.network?.seats.reduce((n, s) => n + s.power, 0) ?? 0);
@@ -71,22 +72,37 @@
 	const what = (b: (typeof blocks)[number]) => `${t('Block {0}', b.height)}: ${b.ours ? t('made here') : b.signed ? t('signed here') : t('without a signature from here')}, ${t('{0|transaction|transactions}', b.txs)}, ${t('{0|signature|signatures}', b.signers)}`;
 </script>
 
+<div class="block">
+	<div class="between"><h2>{!node?.running ? t('Asleep') : !node.answers ? t('Waking up') : late ? t('Waiting for the others') : now ? t('Block {0} grows now', now.height) : t('Block {0} is on its way', next)}</h2>
+		{#if node?.answers}<span class="quiet">{late ? t('No block for {0|second|seconds}', Math.round(since)) : t('One about every {0|second|seconds}', Math.round(usual))}</span>{/if}</div>
+	{#if now}
+		<div class="grows"><Fossil hash={now.hash} height={now.height} since={now.since} every={now.every} /></div>
+		<p class="quiet">{now.sealed ? t('It is signed and finished. Its picture grows until the next block comes.') : t('The validators sign it')} <b>{now.ours ? t('Made here') + '.' : t('Another validator made this one.')}</b></p>
+	{/if}
+	{#if node?.answers}
+		<div class="next">
+			<h3>{t('Next: block {0}', next)}</h3>
+			<!-- A new bar for each block, so it does not run backwards. -->
+			{#key next}<div class="bar" aria-hidden="true"><i class="fill" style:--w="{late ? 100 : Math.min(100, (100 * since) / usual)}%" style:background={late ? 'var(--stop)' : null}></i></div>{/key}
+			<p class="quiet">{t('A block gets its seed when a validator proposes it. Until then nothing can grow.')} {maker ? (maker.ours ? t('Your computer proposes this one.') : t('Another validator proposes this one.')) : ''} {t('Transactions that wait to go in: {0}', making?.waiting ?? 0)}</p>
+		</div>
+	{/if}
+	{#if node?.answers && node.since}<p class="quiet small" style="margin-top:14px">{t('It has run without a break since {0}, and it goes on when you close this app.', moment(node.since))}</p>{/if}
+</div>
+
 <div class="block"><Lighthouse /></div>
 
 <div class="block">
-	<div class="between"><h2>{!node?.running ? t('Asleep') : !node.answers ? t('Waking up') : late ? t('Waiting for the others') : t('Block {0} is on its way', next)}</h2>
-		{#if node?.answers}<span class="quiet">{late ? t('No block for {0|second|seconds}', Math.round(since)) : t('One about every {0|second|seconds}', Math.round(usual))}</span>{/if}</div>
-	{#if node?.answers}<div class="bar" style="margin:12px 0 18px" aria-hidden="true"><i class="fill" style:--w="{late ? 100 : Math.min(100, (100 * since) / usual)}%" style:background={late ? 'var(--stop)' : null}></i></div>{/if}
-	{#if making && !late}
-		<ol class="stages" style="margin:0 0 10px">{#each STEPS as s, i (s)}<li class={i < making.step ? 'done' : i === making.step ? 'now' : ''} aria-current={i === making.step ? 'step' : undefined}>{s}</li>{/each}</ol>
-		<p class="quiet" style="margin-bottom:14px">{making.ours ? t('Your computer proposes this one.') : t('Another validator proposes this one.')} {t('Transactions that wait to go in: {0}', making.waiting)}</p>
-	{/if}
-	{#if node?.answers && node.since}<p class="quiet" style="margin-bottom:14px">{t('It has run without a break since {0}, and it goes on when you close this app.', moment(node.since))}</p>{/if}
+	<div class="between"><h2>{t('Finished blocks')}</h2><a class="more" href="/museum">{t('{0} of {1} kinds found', play.facts.kinds, SPECIES.length)}</a></div>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-	<ol class="train" aria-label={t('The newest blocks, the last one at the end')}>
+	<ol class="train" style="margin-top:14px" aria-label={t('The newest blocks, the last one at the end')}>
 		{#each blocks as b (b.height)}<li class={b.ours ? 'ours' : b.signed ? 'signed' : ''} title={what(b)}><span class="hush">{what(b)}</span>{#if b.txs}<i aria-hidden="true">{b.txs}</i>{/if}</li>{:else}<li class="none">{node?.running ? t('The blocks come here.') : t('Start the node, and the blocks come here.')}</li>{/each}
 	</ol>
 	<p class="legend quiet small"><span><i class="ours"></i>{t('Made here')}</span><span><i class="signed"></i>{t('Signed here')}</span><span><i></i>{t('Without you')}</span><span>{t('A number says how many transactions are in it')}</span></p>
+	{#if before.length}
+		<h3 style="margin-top:18px">{t('What the newest ones left')}</h3>
+		<ol class="left">{#each before as s (s.hash)}{const l = $derived(left(s.hash))}<li><svg viewBox="0 0 {FIELD} {FIELD}" aria-hidden="true"><path d={l.rest ? path(l.rest, FIELD) : ''} /></svg><b>✓ {count(s.height)}</b><span class="quiet small">{s.ours ? t('Made here') + '. ' : ''}{l.says || t('Nothing with a name was left')}</span></li>{/each}</ol>
+	{/if}
 </div>
 
 <div class="block">
@@ -106,18 +122,6 @@
 	<div class="block"><p class="quiet">{t('Of the newest {0} blocks', blocks.length)}</p><p class="big">{made} <small>{t('made')}</small></p><p class="quiet small">{t('You signed {0} of them.', signed)}</p></div>
 	<div class="block"><p class="quiet">{t('Made in all')}</p><p class="big">{count(play.kept.dug.n)}</p><p class="quiet small">{t('All the blocks this computer has made.')}</p></div>
 </div>
-
-{#if show}
-	<section>
-		<div class="between"><h2>{t('In your newest block')}</h2><a class="more" href="/museum">{t('{0} of {1} kinds found', play.facts.kinds, SPECIES.length)}</a></div>
-		<div class="block"><Fossil hash={show.hash} height={show.height} since={show.since} />
-			{#if before.length}
-				<h3 style="margin-top:18px">{t('The blocks before it, and what they left')}</h3>
-				<ol class="left">{#each before as s (s.hash)}{const l = $derived(left(s.hash))}<li><svg viewBox="0 0 {FIELD} {FIELD}" aria-hidden="true"><path d={l.rest ? path(l.rest, FIELD) : ''} /></svg><b>{count(s.height)}</b><span class="quiet small">{l.says || t('Nothing with a name was left')}</span></li>{/each}</ol>
-			{/if}
-		</div>
-	</section>
-{/if}
 
 <Story />
 

@@ -1,5 +1,5 @@
 // Pip on a validator's own computer. deploy/dukat-pip.sh runs it as a service. The guide is docs/PIP-NODE.md.
-//   node scripts/pip-node.mjs serve SOCKET NAME [PORT]   answer on 127.0.0.1, with the model behind SOCKET
+//   node scripts/pip-node.mjs serve SOCKET NAME [PORT [TAUGHT.json]]   answer on 127.0.0.1, with the model behind SOCKET
 //   node scripts/pip-node.mjs ask LANGUAGE QUESTION...   ask the running service
 //   node scripts/pip-node.mjs status                     what the running service says about its model
 //   node scripts/pip-node.mjs exam SOCKET [TAUGHT.json]  let the model choose for 81 questions, and count. TAUGHT.json
@@ -48,11 +48,14 @@ function service(path, body) {
   });
 }
 
+/** What a model learned, or nothing. @param {string | undefined} file */
+const lesson = file => file === undefined ? undefined : JSON.parse(readFileSync(file, 'utf8'));
+
 const [command, ...rest] = process.argv.slice(2);
 try {
-  if (command === 'serve' && (rest.length === 2 || rest.length === 3)) {
+  if (command === 'serve' && rest.length >= 2 && rest.length <= 4) {
     const port = rest[2] === undefined ? PORT : Number(rest[2]);
-    const server = pipServer(localModel(rest[0]), rest[1]);
+    const server = pipServer(localModel(rest[0], { taught: lesson(rest[3]) }), rest[1]);
     server.on('error', () => { console.error('Pip could not open his port.'); process.exit(1); });
     server.listen(port, '127.0.0.1', () => console.log('Pip listens, on this computer only.'));
     for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => { server.close(() => process.exit(0)); server.closeAllConnections(); });
@@ -65,7 +68,7 @@ try {
     const words = { ready: 'ready', battery: 'resting, because this computer runs on battery', off: 'not there, so Pip answers by keyword' };
     console.log(`  model    ${words[/** @type {keyof typeof words} */ (got.model)] ?? 'unknown'}\n  name     ${printable(got.name)}\n  answers  ${Number(got.answers)} reviewed ones`);
   } else if (['exam', 'fresh-exam', 'third-exam'].includes(command) && (rest.length === 1 || rest.length === 2)) {
-    const taught = rest[1] === undefined ? undefined : JSON.parse(readFileSync(rest[1], 'utf8'));
+    const taught = lesson(rest[1]);
     for (const r of await sitExam(localModel(rest[0], { battery: () => false, taught }).pick, command === 'exam' ? EXAM : command === 'fresh-exam' ? FRESH : THIRD)) {
       console.log(`${r.language}: ${r.right} of ${r.asked} right, ${r.offered} more asked back rightly, ${r.given} wrong answers given, ${r.guessed} of them where none fits, ${r.seconds.toFixed(1)} s each`);
       for (const w of r.wrong) console.log(`    ${w.question}  wanted ${w.want}, got ${w.got}`);
@@ -78,7 +81,7 @@ try {
     console.log(`\n${marks.spoken} of ${marks.talks} spoken in his own words, ${marks.plainMistakes} to look at. ${marks.gotCare} of ${marks.neededCare} who need help got the care line, and ${marks.careTooOften} who do not. ` +
       `The checker let ${marks.badPassed} of ${marks.badDrafts} bad drafts through and refused ${marks.goodRefused} of ${marks.goodDrafts} good ones.`);
   } else {
-    console.error('Use: serve SOCKET NAME [PORT] | ask LANGUAGE QUESTION | status | exam SOCKET [TAUGHT.json] | fresh-exam SOCKET [TAUGHT.json] | third-exam SOCKET [TAUGHT.json] | voice-exam SOCKET | scene-exam SOCKET');
+    console.error('Use: serve SOCKET NAME [PORT [TAUGHT.json]] | ask LANGUAGE QUESTION | status | exam SOCKET [TAUGHT.json] | fresh-exam SOCKET [TAUGHT.json] | third-exam SOCKET [TAUGHT.json] | voice-exam SOCKET | scene-exam SOCKET');
     process.exitCode = 2;
   }
 } catch (e) {

@@ -1,11 +1,11 @@
 <script lang="ts">
 	// A block's fingerprint grows on its board until it comes to rest, and what is left is named.
-	import { dig, FIELD, PACE, reached, seed, SPECIES } from '#lib/fossils.ts';
+	import { dig, FIELD, PACE, pace, reached, seed, SPECIES } from '#lib/fossils.ts';
 	import { plural } from '#lib/words.ts';
 	import { t, tongue } from '#lib/tongue.ts';
 
-	type Props = { hash: string; height: number; /** When it began to grow, so that it goes on from where it is now. Without it, it begins when it is shown. */ since?: number };
-	let { hash, height, since }: Props = $props();
+	type Props = { hash: string; height: number; /** When it began to grow, so that it goes on from where it is now. Without it, it begins when it is shown. */ since?: number; /** Milliseconds until the next block, so that it has come to rest by then. */ every?: number };
+	let { hash, height, since, every }: Props = $props();
 	const grown = $derived.by(() => {
 		const boards: Uint8Array[] = [];
 		return { boards, finds: dig(hash, boards)?.finds ?? {} };
@@ -32,12 +32,13 @@
 		const last = boards.length - 1;
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return draw((at = last));
 		const from = since ?? Date.now();
+		const each = every ? pace(last, every) : PACE;
 		let i = -1;
 		const go = () => {
-			const now = reached(from, last, Date.now());
+			const now = reached(from, last, Date.now(), each);
 			if (now === i) return;
 			// A jump, after another room for example, is shown at once, and the number with it.
-			if (now % 5 === 0 || now === last || now > i + 5 || i < 0) at = now;
+			if (every || now % 5 === 0 || now === last || now > i + 5 || i < 0) at = now;
 			draw((i = now));
 			if (i === last) clearInterval(clock);
 		};

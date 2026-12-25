@@ -29,7 +29,9 @@ export const nodeBlocks = (after: number) => call<Block[]>('node_blocks', { afte
 export const nodeMaking = () => call<Making>('node_making');
 export const nodeMade = (after: number) => call<Made>('node_made', { after });
 /** Opens the big world in the person's own browser. */
-export const worldOpen = (room: 'all' | 'drawn' | 'harbour' | 'city', planet = 0) => call<void>('world_open', { room, planet });
+export type GameRoom = 'all' | 'drawn' | 'harbour' | 'city';
+export const worldOpen = (room: GameRoom, planet = 0) => call<void>('world_open', { room, planet });
+export const worldHere = (room: GameRoom, planet = 0) => call<string>('world_here', { room, planet });
 /** Whether this package brings the world drawn with Godot. */
 export const worldDrawn = () => call<boolean>('world_drawn');
 /** Which version this window is, and whether another one was installed meanwhile. */
@@ -37,6 +39,8 @@ export const version = () => call<{ is: string; replaced: boolean }>('version');
 export const versionOpen = () => call<void>('version_open');
 /** A message on the desktop, for somebody who does not look at the window. */
 export const alarm = (about: Alarm) => call<void>('alarm', { about, tongue });
+/** Looks after the validator also while this app is closed (watch.rs), or no longer. */
+export const watch = (on: boolean) => call<void>('watch', { on, tongue });
 export const addresses = () => call<string[]>('addresses');
 
 // The Game of Life and the lands. A board travels as bytes, one for each square.

@@ -1,5 +1,6 @@
 // What the pages share: the account from Keplr, what a page says while a transaction is on its way, and small helpers.
 
+import { inApp } from './in-app.js';
 import { reword } from './names.js';
 import { account, ask, sentence, sign } from './sign.js';
 
@@ -25,7 +26,7 @@ if (away) for (const n of document.querySelectorAll('.kick')) if (n.textContent 
 
 function nowhere() {
   const missing = $('missing');
-  if (away) missing.replaceChildren('This page has to be opened inside the Keplr app. ',
+  if (away && !inApp) missing.replaceChildren('This page has to be opened inside the Keplr app. ',
     // Keplr's own scheme. Its https link would tell a server which address this is.
     el('a', { href: 'keplrwallet://web-browser?url=' + encodeURIComponent(location.href), textContent: 'Open it in Keplr' }),
     '. If nothing happens, copy the address and paste it into the browser that Keplr has.');
@@ -134,7 +135,7 @@ export async function begin(look) {
   window.addEventListener('keplr_keystorechange', () => { if (page.me && !page.busy) connect().catch(quietly); });
   await page.look();
   setInterval(() => { if (!page.busy && !document.hidden) page.look(); }, 5000);
-  if (localStorage.getItem(KEEP) && window.keplr) connect().catch(() => {});
+  if (inApp || (localStorage.getItem(KEEP) && window.keplr)) connect().catch(() => {});
 }
 
 // ---------- steering, on foot and at sea ----------

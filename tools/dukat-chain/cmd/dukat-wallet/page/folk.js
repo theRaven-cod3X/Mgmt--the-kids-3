@@ -2,7 +2,7 @@
 // next from a few fair moves. The rules here work without any model: the seed of the city picks, and a written line is said.
 // If a Pip runs on this computer, his model may pick the move and find the words instead (city.js asks for it).
 
-import { KINDS, STAGES, close, doing, holds, pass, people, room, supply } from './city-rules.js';
+import { KINDS, STAGES, close, doing, fed, holds, pass, people, room, supply } from './city-rules.js';
 import { chance } from './today.js';
 
 const DAY = 1440;
@@ -202,7 +202,7 @@ export function settle(city, c, move, words) {
     case 'ask': c.wish = { id: move.wish, at: city.minutes, promised: false }; say(`${name} wishes for ${WISHES[move.wish].text}.`); break;
     case 'remind': if (city.minutes - c.wish.at > 2 * DAY) heart(c, c.wish.promised ? -1 : -0.5); break;
     case 'thank': { const [good, n] = OF[c.id].gift, most = room(city); city.goods[good] = Math.max(city.goods[good], Math.min(most, city.goods[good] + n)); c.glad = ''; say(`${name} brought ${n} ${good} as a thank-you.`); break; }
-    case 'invite': { let came = 0; for (const h of city.items) if (came < 4 && h.kind === 'home' && !h.left && h.people < holds(city, h) && city.goods.grain > 0 && supply(city, h)) { h.people++; came++; } c.glad = ''; say(came ? `${came === 1 ? 'A friend' : `${came} friends`} of ${name} moved in.` : `Friends of ${name} came, but found no free home.`); break; }
+    case 'invite': { let came = 0; for (const h of city.items) if (came < 4 && h.kind === 'home' && !h.left && h.people < holds(city, h) && fed(city) && supply(city, h)) { h.people++; came++; } c.glad = ''; say(came ? `${came === 1 ? 'A friend' : `${came} friends`} of ${name} moved in.` : `Friends of ${name} came, but found no free home.`); break; }
     case 'help': {
       const hurt = city.items.find((i) => i.hurt), site = city.items.filter((i) => i.left > 60 && i.kind !== 'road').sort((a, b) => b.left - a.left)[0];
       if (hurt) { hurt.hurt = 0; say(`${name} lent a hand, and the ${KINDS[hurt.kind].name.toLowerCase()} works again.`); }

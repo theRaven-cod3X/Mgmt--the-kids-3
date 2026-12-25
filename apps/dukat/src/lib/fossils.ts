@@ -2,6 +2,7 @@
 // of the Game of Life until it comes to rest, and the shapes that are left are its fossils. Everybody who grows the same
 // block finds the same ones. They are pictures on this computer: no coins, no NFTs, and nothing on the chain.
 import { alive, place, step } from './tiny.ts';
+import type { Making } from './types.ts';
 
 /** The fingerprint lies in the middle of a wider board, so there is room to grow. */
 export const FIELD = 48;
@@ -115,22 +116,23 @@ export function dig(hash: string, boards?: Uint8Array[]) {
 /** Milliseconds from one generation to the next on the screen, and how long the fingerprint itself stays before the first. */
 export const PACE = 45;
 export const FIRST = 600;
-/** How long a block that has come to rest stays before the next one takes its place. */
-export const LOOK = 5000;
-/** A block that has been dug through: "ends" is the last generation of its picture. */
-export type Stone = { height: number; hash: string; ends: number };
-/** The block that is on show, and since when. The picture follows the clock, so it goes on whichever room is open. */
-export type Show = Stone & { since: number };
-
+/** How long a picture rests before the next block comes. */
+const REST = 1200;
+/** The pace at which a picture comes to its end before the next block does, when one comes about every "every" milliseconds. */
+export const pace = (ends: number, every: number) => Math.min(PACE, Math.max(5, (every - FIRST - REST) / Math.max(1, ends)));
 /** The generation that a picture has reached at a moment. */
-export const reached = (since: number, ends: number, now: number) => Math.min(ends, Math.max(0, Math.floor((now - since - FIRST) / PACE)));
-/** What is on show now. Every block has its turn. Only who falls far behind goes on with the newest one.
- * A turn that begins in the future is over: the clock was set back. */
-export function turn(show: Show | null, stones: Stone[], now: number): Show | null {
-	if (show && now >= show.since && now < show.since + FIRST + show.ends * PACE + LOOK) return show;
-	const later = stones.filter((s) => !show || s.height > show.height);
-	const next = show && later.length <= 3 ? later[0] : later.at(-1);
-	return next ? { ...next, since: now } : show;
+export const reached = (since: number, ends: number, now: number, each = PACE) => Math.min(ends, Math.max(0, Math.floor((now - since - FIRST) / each)));
+
+/** The block that grows now: the newest one that has a seed. "sealed": it is finished. "every" is the time one took when it began. */
+export type Now = { height: number; hash: string; ours: boolean; sealed: boolean; since: number; every: number };
+/** A block has a seed from the moment it is proposed. Until then the one before it is the newest. The start is the chain's, not
+ * that of the first look, so the picture is where it belongs after another room or a closed window. */
+export function newest(was: Now | null, m: Making, every: number, now: number): Now | null {
+	const start = Date.parse(m.start) || now;
+	const at = m.seed ? { height: m.height, hash: m.seed, ours: m.ours, sealed: m.sealed?.hash === m.seed } : m.sealed && { ...m.sealed, sealed: true };
+	if (!at) return null;
+	if (was?.hash === at.hash && was.since <= now) return was.sealed === at.sealed ? was : { ...was, sealed: at.sealed };
+	return { ...at, since: Math.min(now, at.height >= m.height ? start : start - every), every };
 }
 
 /** The rarest of some finds. */

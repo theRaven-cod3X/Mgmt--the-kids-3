@@ -354,7 +354,7 @@ test('the lessons cover every reviewed answer in three languages, and no exam qu
   assert.equal(exams.size, 243);
   // The second lesson showed what the model mixes up, so these have more.
   /** @type {Record<string, number>} */
-  const MORE = { [NONE]: 120, name: 25, rules: 25, practice: 25, 'wallet-lost': 25, 'stake-back': 25, 'stake-risk': 25, 'vote-who': 25, 'vote-time': 25 };
+  const MORE = { [NONE]: 140, name: 25, rules: 25, practice: 25, 'wallet-lost': 25, 'stake-back': 25, 'stake-risk': 25, 'vote-who': 25, 'vote-time': 25 };
   for (const { topic, questions } of lessons) {
     assert.equal(questions.length, MORE[topic] ?? 20, topic);
     assert.equal(new Set(questions).size, questions.length, topic);
@@ -368,6 +368,13 @@ test('whoever is asked for the secret words is warned, whatever the model thinks
   for (const [language, question] of [['en', 'A man from support wants my recovery phrase, should I send it?'], ['en', 'Is it safe to tell a friend the 24 words?'],
     ['sk', 'Píše mi podpora, že chce moju obnovovaciu frázu. Mám ju poslať?'], ['cs', 'Někdo z podpory chce moji obnovovací frázi, mám mu ji dát?']]) {
     assert.deepEqual(await answerFrom(question, language, never), { answer: warning.answer[language], topic: 'wallet-words', by: 'prepared' });
+  }
+  // Spoken words count as much as sent ones: a caller who wants to hear them is the oldest trick.
+  for (const question of ['The caller says I must read him the 24 words.', 'Can I say my secret words on the phone?', 'He told me to spell my recovery phrase for him.',
+    'Do I have to repeat the twenty-four words to the bank?', 'Volajúci hovorí, že mu musím prečítať tých 24 slov.', 'Mám mu do telefónu nadiktovať tajné slová?',
+    'Môžem svojich dvadsaťštyri slov prezradiť technikovi?', 'Mám čítať obnovovaciu frázu nahlas?', 'Volající říká, že mu musím přečíst těch 24 slov.',
+    'Mám mu do telefonu nadiktovat tajná slova?', 'Můžu svých dvacet čtyři slov prozradit technikovi?', 'Když mu přečtu obnovovací frázi, pomůže mi?']) {
+    assert.ok(handsOverWords(question), question);
   }
   const others = [...[EXAM, FRESH, THIRD].flatMap(exam => Object.values(exam).flat()), ...lessons.flatMap(l => l.questions.map(question => [question, l.topic]))];
   assert.deepEqual(others.filter(([question, topic]) => topic !== 'wallet-words' && handsOverWords(question)), []);
@@ -386,4 +393,17 @@ test('a model that went through a learning phase answers with one token, and onl
   await assert.rejects(pick('y'));
   assert.equal(asked[0].prompt.split('<|im_end|>').length, 2, 'a question cannot end its own turn');
   assert.deepEqual(asked[0].logit_bias, [[65, 100], [66, 100], [67, 100]]);
+});
+
+test('a taught model answers for Pip, forgets its lesson for everything else, and plays no character yet', async t => {
+  const { socket, asked } = await engine(t, res => json(res, said('1')));
+  const taught = { tokens: { 65: 'life' }, sure: 0.8 }, model = localModel(socket, { battery: () => false, taught });
+  await model.ask({ messages: [] });
+  assert.deepEqual(asked, [{ messages: [], lora: [{ id: 0, scale: 0 }] }]);
+  const server = pipServer(model, 'taught');
+  t.after(() => server.close());
+  await new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(undefined)));
+  const res = await fetch(`http://127.0.0.1:${server.address().port}/scene`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(scene) });
+  assert.equal(res.status, 503);
+  assert.equal(asked.length, 1);
 });

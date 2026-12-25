@@ -37,7 +37,9 @@ dukat-pip ask "Kto je Beep?" sk
 | `dukat-pip stop`, `start` | Stops Pip or starts him. The chain is never touched |
 | `dukat-pip ask "QUESTION" LANGUAGE` | Asks him. Under the answer stands how it was found |
 | `dukat-pip exam` | The exam below |
-| `dukat-pip model FILE.gguf` | Changes to another model. If it does not start, the one before comes back |
+| `dukat-pip model FILE.gguf [LESSON]` | Changes to another model. If it does not start, the one before comes back. LESSON is the folder that [the learning program](../tools/pip-learn/README.md) filled, for a model taught by it |
+| `dukat-pip back` | Changes back to the model before. Once more, and the newer one is there again |
+| `dukat-pip teach on PYTHON`, `teach off`, `teach status` | Lets the model learn Pip's answers in the background, only while nobody needs the computer ([how](../tools/pip-learn/README.md#in-the-background)). What it learns changes nothing by itself |
 | `dukat-pip logs` | Errors only, never a question |
 | `dukat-pip remove` | Takes the service and its copies away. The files you installed from stay |
 
@@ -50,6 +52,8 @@ dukat-wallet report WALLET                    # once a day, free. A later report
 ```
 
 A chain with the version `open-jobs` also asks a question every day that only a working model can answer: 32 small choices, made up anew from the day's number, with nothing in them that a person asked. `dukat-wallet offer WALLET answer characters watch --by-itself` and then `dukat-wallet work` do that part and the report. Without an answer the day is not paid.
+
+The [desktop app](DESKTOP-APP.md) does the same with buttons, in the cockpit of *My validator*.
 
 [How the chain shares out the jobs](../tools/dukat-chain/README.md#jobs-for-pips-model)
 
@@ -84,7 +88,7 @@ In the second look 21 choices were right and taken back. That is why Pip asks ba
 
 `node scripts/pip-node.mjs fresh-exam SOCKET` puts 81 other questions, written later. With two looks Gemma got 44 right and gave no wrong answer. It took "support wants my recovery phrase, should I send it?" for a question about supporting the project. So a fixed rule in `answer.js` now gives the warning about the secret words before any model is asked.
 
-A smaller model can learn these answers in a learning phase. [The learning program](../tools/pip-learn/README.md) says how.
+A smaller model can learn these answers in a learning phase. [The learning program](../tools/pip-learn/README.md) says how. Such a model is good at pointing to Pip's answers and has not shown yet that it can play a character, so the world game goes on by its own fixed rule while it is in use.
 
 ## Pip in his own words (closed)
 

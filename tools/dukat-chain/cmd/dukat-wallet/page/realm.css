@@ -1,4 +1,4 @@
-/* The page of the big world, on top of page.css. */
+/* The page of The Block Worlds, on top of page.css and figure.css. */
 h1{font-size:clamp(2.2rem,8vw,3.6rem)}
 .lead{margin-top:8px}
 #stage{margin-top:16px}
@@ -14,8 +14,17 @@ main:has(#stage.on) #planets{display:none}
 .hud{position:absolute;inset:0 0 auto;display:flex;flex-wrap:wrap;gap:4px 18px;padding:8px 12px 10px;background:#110A06CC;color:#FBF6FF;font-weight:800;font-variant-numeric:tabular-nums;pointer-events:none}
 #hearts{color:#FF8080;letter-spacing:2px}#left{margin-left:auto}
 .paused{position:absolute;inset:auto 0 12px;margin:auto;width:max-content;max-width:calc(100% - 140px);padding:8px 16px 10px;background:var(--here);color:var(--ink);clip-path:var(--steps);font-weight:800;text-align:center}
-.zoom{position:absolute;right:10px;bottom:10px;display:grid;gap:6px}
-.zoom button{width:48px;min-height:48px;padding:0 0 4px;font-size:1.6rem;background:var(--raise)}
+.zoom{position:absolute;right:10px;top:10px;display:grid;gap:6px;filter:drop-shadow(0 2px 1px #24130a55)}
+.zoom button{width:46px;min-height:46px;padding:0 0 4px;font-size:1.5rem;background:var(--ground)}
+#needle{display:grid;place-items:start center;width:32px;height:32px;border-radius:50%;border:2px solid var(--rule);rotate:45deg;font-size:.9rem;line-height:1}#needle b{margin-top:-1px;color:var(--bad)}#needle::after{content:"";width:3px;height:10px;background:var(--word)}
+#needle[data-turn="1"]{rotate:135deg}#needle[data-turn="2"]{rotate:225deg}#needle[data-turn="3"]{rotate:315deg}
+#menu{position:absolute;left:10px;bottom:10px;gap:8px;padding:5px 14px 9px 6px;background:var(--ground);filter:drop-shadow(0 1px 2px #24130a)}#menu canvas{width:40px;height:40px;border-radius:7px}
+.set-out{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}.set-out .go{min-height:58px;font-size:1.15rem;padding-inline:30px}.set-out .button{min-height:58px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}.choices :is(button,.button){background:var(--raise)}.choices .go{background:var(--go)}
+.check{display:flex;align-items:center;gap:14px;min-height:54px;cursor:pointer}.check input{flex:none;width:32px;height:32px;min-height:32px;box-shadow:none;accent-color:var(--go-edge)}
+.said{font-weight:700}#story{display:grid;gap:12px;font-size:1.1rem}#story b,.said b{color:var(--hue)}#case{display:grid;gap:14px;margin:0}#case[hidden]{display:none}#case-end:not(:empty){padding:12px 14px;background:var(--raise);clip-path:var(--steps);font-weight:700}#case-title:focus{outline:0}
+#talk{position:absolute;left:10px;top:52px;margin:0;width:min(420px,100% - 78px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;padding:10px 14px 12px;background:var(--ground);clip-path:var(--steps);border-top:4px solid var(--rule);z-index:2}
+#talk canvas{width:64px;height:64px;border-radius:14px}#talk h2{font-size:1.25rem}#talk p{line-height:1.3;font-weight:700}#talk .quiet{font-size:.9rem;font-weight:600}#talk .acts{grid-column:1/-1}#talk .acts button{min-height:44px;padding:6px 14px 9px;flex:1 1 auto}
 .under{margin-top:10px;font-weight:750;font-variant-numeric:tabular-nums}
 .news{min-height:1.6em;color:var(--hue);font-weight:800}
 .play{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin:8px 0}
@@ -54,7 +63,8 @@ main:has(#stage.on) #planets{display:none}
 .grid button:disabled{opacity:1}
 .grid button:focus-visible{outline:3px solid var(--word);outline-offset:-3px}
 figure{display:grid;gap:6px;max-width:160px}figure canvas{width:96px;height:96px;image-rendering:pixelated;background:var(--well)}
-/* On a phone the map, the pad and the acts fit on one screen while one walks. */
+@media(max-height:480px){.view{height:72dvh;min-height:200px}}
+/* At sea the map, the pad and the acts fit on one screen of a phone. */
 @media(max-width:620px){
   .on .view{height:38dvh;min-height:200px}
   .hud{padding:5px 10px 6px;gap:0 12px;font-size:.95rem}#hearts{letter-spacing:0}
@@ -65,7 +75,6 @@ figure{display:grid;gap:6px;max-width:160px}figure canvas{width:96px;height:96px
   .play .acts button{min-height:46px;padding:4px 4px 7px;font-size:.95rem}.play small{display:none}
 }
 @media(max-width:340px){.hud{font-size:.82rem;gap:0 8px}.on .view{height:34dvh}.on .under,.on .goal,.on .news{font-size:.92rem;line-height:1.25}.on .news{min-height:1.25em}.play .acts button{font-size:.86rem}}
-@media(max-height:480px){.view{height:72dvh;min-height:200px}}
 @media(max-height:480px) and (min-width:540px){
   .on .hud{font-size:.82rem;gap:0 8px}
   .on{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:0 12px;align-content:start}
@@ -73,6 +82,42 @@ figure{display:grid;gap:6px;max-width:160px}figure canvas{width:96px;height:96px
   .on .under{grid-area:4/1/5/3;margin-top:4px;font-size:1rem}.on .goal{grid-area:3/1/4/3;margin-top:4px;font-size:1rem}.on .news{grid-area:5/1/6/3;font-size:1rem}.on #keys{grid-area:6/1/7/3}
   .pad{grid-template-columns:repeat(3,60px)}.pad button{min-height:40px}
   .play .acts{grid-template-columns:1fr 1fr;gap:4px;width:100%}.play .acts button{min-height:40px;padding:3px 4px 6px;font-size:.9rem}.play small{display:none}
+}
+/* While one walks, the world fills the whole screen, as the city does. Everything else lies over the picture. */
+.walks{overflow:hidden}
+#stage.afoot{position:fixed;inset:0;z-index:5;margin:0;background:#1D5788;display:block;user-select:none;-webkit-user-select:none}
+.afoot .view{position:absolute;inset:0;height:100%;min-height:0}
+.afoot .hud{padding:7px max(12px,env(safe-area-inset-right)) 9px max(12px,env(safe-area-inset-left));background:#24130AEB}
+.afoot :is(.set-out,#keys){display:none}
+.afoot .zoom{top:52px;right:max(10px,env(safe-area-inset-right))}.afoot #menu{bottom:auto;top:52px;left:max(10px,env(safe-area-inset-left))}
+.afoot #talk{top:calc(66px + 3.4rem);z-index:4}.afoot:has(#talk:not([hidden])) .goal{display:none}
+.afoot .under,.afoot .goal,.afoot .news{position:absolute;margin:0;z-index:2;left:max(10px,env(safe-area-inset-left));max-width:min(400px,100% - 76px);line-height:1.3}
+.afoot .under{top:52px;left:calc(68px + 3.9rem);max-width:min(360px,100% - 200px);min-height:54px;padding:6px 12px 8px;background:var(--ground);clip-path:var(--steps);font-size:min(.95rem,20px);pointer-events:none}
+.afoot .goal{top:calc(60px + 3.4rem);padding:7px 8px 9px 12px;background:var(--ground);clip-path:var(--steps);font-size:1rem}
+.afoot .news{inset:auto 0 214px;margin-inline:auto;width:max-content;max-width:min(520px,100% - 24px);min-height:0;padding:8px 18px 10px;background:var(--here);color:var(--ink);clip-path:var(--steps);text-align:center;pointer-events:none}.afoot .news:empty{display:none}.afoot .news.past{opacity:0;transition:opacity .4s}
+.afoot .paused{inset:31% 0 auto;z-index:2}
+.afoot .play{position:absolute;inset:auto 0 0;z-index:3;margin:0;padding:0 max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:end;gap:12px;pointer-events:none}
+.afoot .play>*{pointer-events:auto;filter:drop-shadow(0 2px 1px #24130a66)}
+.afoot .pad button{background:var(--ground)}.afoot .play .acts{width:min(440px,60vw)}.afoot .play .acts button{background:var(--ground)}.afoot .play .acts .ready{background:var(--go)}
+.afoot #town-act{grid-column:1/-1}
+@media(max-width:620px){
+  .hud{padding:5px 10px 6px;gap:0 12px;font-size:.95rem}#hearts{letter-spacing:0}
+  .afoot .play{gap:8px;padding-inline:6px}.pad{grid-template-columns:repeat(3,46px);gap:3px}.pad button{min-height:46px}
+  .afoot .play .acts{grid-template-columns:1fr 1fr;gap:4px;width:auto;flex:1}.play .acts button{min-height:46px;padding:4px 4px 7px;font-size:.92rem;line-height:1.1}.play small{display:none}
+  .afoot .under{left:78px;max-width:calc(100% - 144px);font-size:.86rem;line-height:1.2}.afoot #menu span{position:absolute;opacity:0}.afoot #menu{padding:5px 8px 9px}
+  .afoot .goal{font-size:.92rem}.afoot .news{font-size:.95rem;padding:6px 12px 8px}
+  .zoom button{width:44px;min-height:44px}
+  .afoot #talk{top:114px;width:calc(100% - 68px);padding:7px 10px 9px;gap:5px 10px}#talk canvas{width:46px;height:46px}#talk h2{font-size:1.08rem}#talk p{font-size:.92rem;line-height:1.22}#talk .quiet{font-size:.82rem}#talk .acts button{min-height:44px;font-size:.92rem}
+}
+@media(max-width:340px){.hud{font-size:.82rem;gap:0 8px}.afoot .under{font-size:.8rem}#talk canvas{display:none}.afoot #talk{grid-template-columns:minmax(0,1fr)}.play .acts button{font-size:.84rem}}
+@media(max-height:480px) and (min-width:540px){
+  .hud{font-size:.88rem;padding-block:4px 5px}
+  .afoot .zoom{top:38px;grid-template-columns:repeat(3,44px);gap:4px}.afoot .zoom button{width:44px;min-height:42px}.afoot #menu{top:38px;padding:3px 7px 7px}.afoot #menu canvas{width:32px;height:32px}.afoot #menu span{position:absolute;opacity:0}
+  .afoot .under{top:38px;left:66px;max-width:calc(100% - 226px);min-height:42px;font-size:.82rem;line-height:1.2;padding:4px 10px 6px}.afoot .goal{top:84px;font-size:.86rem;max-width:44%;padding:4px 4px 6px 10px}.afoot .goal button{width:44px}
+  .pad{grid-template-columns:repeat(3,46px);gap:3px}.pad button{min-height:42px}
+  .afoot .play .acts{gap:4px;width:min(330px,56vw);grid-template-columns:repeat(3,minmax(0,1fr))}.play .acts button{min-height:42px;padding:3px 4px 6px;font-size:.86rem;line-height:1.1}.play small{display:none}
+  .afoot .news{inset:auto 0 144px;font-size:.88rem;padding:4px 12px 6px}
+  .afoot:has(#talk:not([hidden])) .under{display:none}.afoot #talk{top:38px;left:66px;width:calc(100% - 226px);padding:6px 10px 8px;grid-template-columns:auto minmax(0,1fr) auto}#talk canvas{width:44px;height:44px}#talk h2{font-size:1.05rem}#talk p{font-size:.88rem;line-height:1.2}#talk .quiet{font-size:.8rem}#talk .acts{grid-column:auto;display:grid;gap:4px}#talk .acts button{min-height:40px;font-size:.85rem;padding:4px 8px 7px}
 }
 /* The way over the ocean, and the harbour. */
 #over,#launch{display:grid;gap:12px}#over{margin-top:22px}#over[hidden],#launch[hidden]{display:none}#launch{margin-bottom:34px}#launch input{background:var(--well)}
@@ -98,3 +143,8 @@ figure{display:grid;gap:6px;max-width:160px}figure canvas{width:96px;height:96px
 .step{margin-top:22px}.step[hidden],.jumps[hidden]{display:none}.step b{color:var(--hue)}
 .jumps{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.jumps button{background:var(--raise);min-height:44px;padding:6px 14px 9px}
 .pad [aria-pressed=true]{background:var(--go);color:var(--ink)}
+/* Larger text on a small screen: what floats over the world grows only as far as there is room for it. */
+@media(max-width:620px){.afoot:has(#talk:not([hidden])) .under{display:none}.afoot .hud,.afoot .under,.afoot .goal,.afoot .news,.afoot .play .acts button{font-size:min(.88rem,4.6vw)}.afoot .hud{flex-wrap:nowrap;white-space:nowrap}.afoot #talk p{font-size:min(.92rem,4.8vw)}}
+@media(max-width:340px){.afoot .hud,.afoot .under,.afoot .play .acts button{font-size:min(.82rem,4.4vw)}}
+@media(max-height:420px){.afoot .hud,.afoot .under,.afoot .goal,.afoot .news,.afoot .play .acts button{font-size:min(.86rem,4.4vh)}.afoot #talk :is(p,.quiet){font-size:min(.86rem,4.7vh);line-height:1.2}.afoot #talk h2{font-size:min(1.05rem,5.6vh)}.afoot #talk .acts button{font-size:min(.9rem,4.8vh)}}
+.set-out{margin:0 0 14px}

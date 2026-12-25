@@ -1,6 +1,6 @@
 # The world's doors
 
-How a game client talks to [Slovjacko](REALM.md). The page **World** (`realm.html`) uses these doors. A Godot web build and the desktop app can use the same ones and show the same game.
+How a game client talks to [Slovjacko](REALM.md). The page **Block Worlds** (`realm.html`) uses these doors. A Godot web build and the desktop app can use the same ones and show the same game.
 
 This is agreement **1**, the number `doors` in `GET /api/realm`. New fields may come at any time, so a client ignores what it does not know. If a question or an answer changes its meaning, the number goes up. A client that finds a higher number than it knows says so and opens `realm.html` instead.
 

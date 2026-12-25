@@ -3,7 +3,7 @@
 // A code may come from anybody. So nothing in it is used as it is: a city is built anew from the few numbers that are allowed,
 // and one wrong number is enough to refuse it all. The only words that can get in are the line of a guest.
 import { plain } from './plain.js';
-import { GATES, KINDS, SIZE, LANDS, angry, doing, ground, landIn, landOf, what, wide } from './city-rules.js';
+import { GATES, GOODS, KINDS, SIZE, LANDS, angry, doing, fed, ground, landIn, landOf, what, wide } from './city-rules.js';
 import { FOLK } from './folk.js';
 import { polisOf } from './polis.js';
 import { LOOKS, doorstep, free, readLook } from './mayor.js';
@@ -41,10 +41,10 @@ async function drain(stream, most) {
   for (const p of parts) { all.set(p, at); at += p.length; }
   return all;
 }
-async function write(kind, value) {
+async function write(kind, value, form = 1) {
   const bytes = await drain(new Blob([JSON.stringify(value)]).stream().pipeThrough(new CompressionStream('deflate-raw')), Infinity);
   let raw = ''; for (const b of bytes) raw += String.fromCharCode(b);
-  return `dukat-${kind}-1.${btoa(raw).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')}.`;
+  return `dukat-${kind}-${form}.${btoa(raw).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')}.`;
 }
 /** Finds a code in a text and opens it: `{ city }` or `{ gift }`, or `{ why }`, a sentence that says what is wrong. */
 export async function open(text) {
@@ -52,7 +52,7 @@ export async function open(text) {
   if (text.length > LIMITS.code) return { why: 'This is too long for a code.' };
   const found = text.replace(/\s+/g, '').match(/dukat-(city|gift)-(\d+)\.([\w-]+)\./);
   if (!found) return { why: 'No whole code is in it. It begins with “dukat-” and ends with a full stop.' };
-  if (found[2] !== '1') return { why: 'This code is from a newer game. Ask your friend for one after you have both updated.' };
+  if (found[2] !== '1' && !(found[1] === 'city' && found[2] === '2')) return { why: 'This code is from a newer game. Ask your friend for one after you have both updated.' };
   let made = null;
   try {
     const raw = atob(found[3].replaceAll('-', '+').replaceAll('_', '/')), bytes = Uint8Array.from(raw, (c) => c.charCodeAt(0));
@@ -71,6 +71,8 @@ const signs = (i) => (i.left > 0 ? 1 : 0) + 2 * (i.kind === 'home' ? (angry(i) ?
 const most = (kind) => (kind === 'home' ? 1 + 2 * 21 : GATES.includes(kind) ? 1 + 2 * 1023 : KINDS[kind].line ? 1 : 15);
 export const tagOf = (city) => (whole(city.tag, 2 ** 32 - 1) ? city.tag : city.tag = crypto.getRandomValues(new Uint32Array(1))[0]);
 
+/** Buildings that came later. A code that holds one is marked with a 2, so an older game asks for an update and does not call it broken. */
+const NEWER = ['lodge', 'mill', 'bakehouse', 'smokehouse', 'sawmill', 'smithy', 'academy', 'sports'];
 /** The city as a code: buildings, citizens, the flowers of friends and the figure of the mayor. No goods, no talks, no lines and no names of anybody. */
 export function give(city, look) {
   const items = {};
@@ -78,7 +80,7 @@ export function give(city, look) {
   for (const l of Object.values(items)) l.sort((a, b) => a - b);
   const homes = city.items.filter((i) => i.kind === 'home').sort((a, b) => a.y * SIZE + a.x - b.y * SIZE - b.x), folk = [];
   for (const c of city.folk?.all || []) { const home = homes.findIndex((h) => h.id === c.home); if (!c.away && home >= 0) folk.push([FOLK.findIndex((f) => f.id === c.id), homes[home].y * SIZE + homes[home].x]); }
-  return write('city', { ...(landIn(city) ? { l: landIn(city) } : {}), t: tagOf(city), s: Math.abs(Math.floor(city.folk?.seed ?? 1)) % 2 ** 32, d: Math.min(LAST, daylight(city.minutes).day), b: city.best, p: city.party ? 1 : 0, h: city.goods.grain > 0 ? 0 : 1, m: numbers(look), i: items, f: folk, w: giftsOf(city).filter((g) => g.flower !== undefined).map((g) => [g.flower, g.y * SIZE + g.x]) });
+  return write('city', { ...(landIn(city) ? { l: landIn(city) } : {}), t: tagOf(city), s: Math.abs(Math.floor(city.folk?.seed ?? 1)) % 2 ** 32, d: Math.min(LAST, daylight(city.minutes).day), b: city.best, p: city.party ? 1 : 0, h: fed(city) ? 0 : 1, m: numbers(look), i: items, f: folk, w: giftsOf(city).filter((g) => g.flower !== undefined).map((g) => [g.flower, g.y * SIZE + g.x]) }, Object.keys(items).some((k) => NEWER.includes(k)) ? 2 : 1);
 }
 /** Builds the city of a code, or returns null. Everything in it is a number within its limits, stands on dry land, and nothing stands on something else. */
 function cityIn(v) {
@@ -112,7 +114,7 @@ function cityIn(v) {
       items.push(i);
     }
   }
-  const city = { v: 6, ...(v.l ? { land: v.l } : {}), tag: v.t, minutes: (v.d - 1) * 1440 + 480, best: v.b, party: v.p, next: items.length + 1, walkers: [], done: [], swaps: { day: 1, gone: [] }, goods: { grain: v.h ? 0 : 1, timber: 0, stone: 0, fish: 0, flax: 0, beer: 0, iron: 0, amber: 0 }, items };
+  const city = { v: 6, ...(v.l ? { land: v.l } : {}), tag: v.t, minutes: (v.d - 1) * 1440 + 480, best: v.b, party: v.p, next: items.length + 1, walkers: [], done: [], swaps: { day: 1, gone: [] }, goods: { ...Object.fromEntries(GOODS.map((g) => [g, 0])), grain: v.h ? 0 : 1 }, items };
   const all = [], at = (place) => [place % SIZE, Math.floor(place / SIZE)];
   for (const f of v.f) {
     if (!list(f, 2) || !whole(f[0], FOLK.length - 1) || !whole(f[1], PLOTS - 1)) return null;
@@ -198,6 +200,8 @@ const SAY = {
   camp: 'Stand over there. No, farther. The tree does not know you.', quarry: 'Take a small stone home. Everybody does, and still there are enough.', farm: 'Is your grain as tall as ours? You need not answer.', fishery: 'You smell of a long road. We smell of fish. We are even.',
   brewery: 'Guests taste first. That is an old rule. We made it this morning.', flax: 'If you had come in June, it would be blue here as far as you can see.', bloomery: 'Hot, isn’t it? You get used to it in ten years.', amber: 'Look, the sun is inside. We only wash off the sand.',
   granary: 'We have shown the mouse the way out. It has shown us the way back.', quay: 'Did you come by boat? Then you have seen our best side.', moot: 'Sit down under the linden. Guests may speak too.', masks: 'Don’t be afraid of the bear. In there is only my cousin.',
+  lodge: 'We saw a stag this morning. He saw us first.', mill: 'Listen to the stone. When it is quiet, the miller is asleep.', bakehouse: 'You followed your nose. Everybody does. Here, the end piece.', smokehouse: 'It smells good outside. Inside you only cry.',
+  sawmill: 'That was a crooked tree. Now it is ten straight boards.', smithy: 'Our axes are famous. Two villages have asked for them back.', academy: 'You may listen. If you know better, you have to stand in front.', sports: 'Our best wrestler is ninety. Nobody dares to throw him.',
   temple: 'Quiet, please. Or sing. Both are fitting.', tower: 'Friend? Then in you go.', toll: 'Guests of the mayor pay nothing. The ox pays nothing either.', market: 'A new face! What is the news from your city?',
 };
 const THINGS = { well: 'The water is cold. Somebody has left a cup for strangers.', orchard: 'One apple has fallen before your feet. It must be yours.', shrine: 'It is quiet here. The candle has just been lit.' };
