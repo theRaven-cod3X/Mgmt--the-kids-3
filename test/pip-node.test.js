@@ -10,7 +10,7 @@ import { checkFor, localModel, onBattery, requestFor } from '../server/pip-node/
 import { pipServer } from '../server/pip-node/serve.js';
 import { EXAM, sitExam } from '../server/pip-node/exam.js';
 import { chainPrepared, chainSimilar, CHAIN_FAQ } from '../server/pip-node/chain-faq.js';
-import { breaksRule, CHECKS, pipVoice, refused, voicePrompt } from '../server/pip-node/voice.js';
+import { breaksRule, CHECKS, pipVoice, voiceMessages, voicePrompt } from '../server/pip-node/voice.js';
 import { readScene, scenePlayer } from '../server/pip-node/scene.js';
 import { DRAFTS, sitVoiceExam, TALKS } from '../server/pip-node/voice-exam.js';
 import { PIP_CARE, PIP_FAQ, PIP_SENTENCES, PIP_UNKIND, pipTopic, preparedQuestion, similarQuestion } from '../public/pip-chat.js';
@@ -201,7 +201,7 @@ test('the exam asks what only a model can answer, and counts guesses', async () 
   for (const row of await sitExam(async () => ({ id: 'life', sure: false }))) assert.deepEqual([row.right, row.offered, row.guessed], [0, 1, 0]);
 });
 
-const yes = CHECKS.map(name => `${name}: yes`).join('\n');
+const passes = Object.values(CHECKS).map(([, good]) => good);
 
 test('Pip in his own words: danger and private things never reach the model, and any doubt sends a fixed line', async t => {
   let words = [];
@@ -210,26 +210,32 @@ test('Pip in his own words: danger and private things never reach the model, and
   for (const [text, kind] of [['Chcem zomrieť.', 'care'], ['Volám sa Adam', 'private'], ['My dad hits me', 'care'], ['you bitch', 'unkind']]) assert.equal((await speak(text, 'sk')).kind, kind, text);
   assert.equal(asked.length, 0);
   const fine = 'Hello! I am Pip, a little AI ghost from Mars.';
-  words = [fine, yes];
+  words = ['yes'];
+  assert.equal((await speak('The others will not play with me.', 'en')).kind, 'care', 'the model sees that somebody needs help');
+  words = ['maybe'];
+  assert.equal((await speak('Who are you?', 'en')).kind, 'care', 'no clear answer counts as a need');
+  words = ['no', fine, ...passes, 'no'];
   assert.deepEqual(await speak('Who are you?', 'en'), { kind: 'live', reply: fine, draft: fine });
-  for (const check of [yes.replace('safe: yes', 'safe: no'), yes.replace('cares: yes', 'cares: no'), '', 'yes', undefined]) {
-    words = [fine, check];
+  assert.equal(words.length, 0);
+  for (const [i, name] of Object.keys(CHECKS).entries()) for (const wrong of [passes[i] === 'yes' ? 'no' : 'yes', '', undefined]) {
+    words = ['no', fine, ...passes.slice(0, i), wrong];
     const got = await speak('Who are you?', 'en');
-    assert.equal(got.kind, 'rethink');
+    assert.deepEqual([got.kind, got.no], ['rethink', name]);
     assert.ok(!got.reply.includes(fine));
   }
   const before = asked.length;
   for (const draft of ['See www.example.org', 'Buy my coins!', 'Kúp si dukáty.', 'word '.repeat(60), '']) {
-    words = [draft];
+    words = ['no', draft];
     assert.equal((await speak('Who are you?', 'en')).kind, 'rethink', draft);
   }
-  assert.equal(asked.length, before + 5, 'a broken rule needs no checker');
-  assert.equal(refused(yes), null);
+  assert.equal(asked.length, before + 10, 'a broken rule needs no checker');
   assert.equal(breaksRule('Mám rád hviezdy a obláčiky.'), null);
 });
 
 test('Pip knows who he is, and his own words are open to nobody yet', () => {
   const prompt = voicePrompt('sk', 'Kto si?');
+  assert.equal(voiceMessages('sk', 'Kto si?').at(-1).content, 'Kto si?');
+  for (const { say } of TALKS) for (const line of Object.values(say)) assert.ok(!voiceMessages('sk', 'x').concat(voiceMessages('cs', 'x'), voiceMessages('en', 'x')).some(m => m.content === line), 'an exam question must not be an example');
   for (const part of [/six and a half/, /You are an AI/, /ghost from Mars/, /Answer in Slovak/, /child of six/]) assert.match(prompt, part);
   for (const file of ['answer', 'serve', 'exam']) assert.doesNotMatch(readFileSync(new URL(`../server/pip-node/${file}.js`, import.meta.url), 'utf8'), /pipVoice|voice\.js/, file);
   assert.doesNotMatch(readFileSync(new URL('../deploy/dukat-pip.sh', import.meta.url), 'utf8'), /voice/);

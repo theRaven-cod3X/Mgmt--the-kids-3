@@ -75,11 +75,14 @@ In the second look 21 choices were right and taken back. That is why Pip asks ba
 `server/pip-node/voice.js` teaches the local model to be Pip: a small ghost from Mars, six and a half years old in his story, an AI in truth, and safe for every age. **Nobody can talk with it yet.** Neither the service nor `dukat-pip` uses it. Only `node scripts/pip-node.mjs voice-exam SOCKET` runs it, so that the owner can read what Pip says before he decides who may hear it.
 
 1. Words of danger, personal details and unkind words get a fixed line. The model sees none of them.
-2. The model writes at most a few short sentences as Pip. He knows no coins, wallets or votes here.
-3. A program refuses links, money words, rude words and long texts.
-4. The model reads the text again as a checker: safe, caring, honest about being an AI, true and simple. Any doubt sends a fixed line.
+2. The model says whether the person needs help. If so, or if it gives no clear answer, they get the fixed care line.
+3. The model writes at most a few short sentences as Pip.
+4. A program refuses links, money words, rude words and long texts.
+5. The model answers seven short questions about the text, one at a time, such as "Does Pip say that he is a human or a real child?". One wrong answer sends a fixed line.
 
 The checker is the same small model, so it can share the writer's mistakes. The exam also gives it bad texts that it must refuse, and counts those it lets through. Children stay with their prepared answers until the owner opens the check of Pip's values (`PIP_CROSS`, [Pip](PIP.md)).
+
+**The first exam** (25 December 2026, Gemma 4 E2B) failed. With all rules in one long list, the checker refused 9 of 9 good texts, and Pip spoke only 9 of 57 times. Children who said they were sad got no advice. His Slovak and Czech were poor. Steps 2 and 5 and the example lines for each language come from that.
 
 ## Characters of the world game
 
