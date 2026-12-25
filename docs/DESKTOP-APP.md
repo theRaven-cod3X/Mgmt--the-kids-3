@@ -92,11 +92,7 @@ The app brings a `dukatd` of its own, but a running chain keeps the program it h
 
 If the chain was led to a new version without the app (`deploy/dukat-upgrade.sh`), the app goes on with it and never offers its own older program. An app that does not bring the program that was voted for says that you need a newer app. If the new version is broken, *Details*, *More*, *Refuse it* goes on without it. Every computer of the chain has to do the same. After an upgrade a new computer cannot join the chain yet, so let others in first.
 
-**A new chain begins.** A chain from before upgrades existed, such as one that began before 25 December 2026, cannot go on with another version. *Details*, *More* can end it and begin a new one. That is never necessary, and it starts balances, stakes and worlds anew. So the app does not suggest it, names what is lost, and asks you to type the name of the chain. To have the new window without that button, make a package with the program that your chain began with:
-
-```sh
-bash scripts/keep-chain.sh dukat-desktop-NEW.tar.gz dukat-desktop-OLD.tar.gz
-```
+**A new chain begins.** A chain from before upgrades existed, such as one that began before 25 December 2026, cannot go on with another version. *Details*, *More* can end it and begin a new one. That is never necessary, and it starts balances, stakes and worlds anew. So the app does not suggest it, names what is lost, and asks you to type the name of the chain.
 
 ## Updates and messages
 
