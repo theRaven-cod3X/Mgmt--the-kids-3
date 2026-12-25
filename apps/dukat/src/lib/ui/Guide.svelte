@@ -9,7 +9,7 @@
 	import { t } from '#lib/tongue.ts';
 	import Pip from './Pip.svelte';
 
-	let { toVote, toAnswer }: { toVote: number; toAnswer: number } = $props();
+	let { toVote, toAnswer, toOpen }: { toVote: number; toAnswer: number; toOpen: number } = $props();
 	const today = seasonOf(new Date()).id;
 	const all = $derived(
 		lines({
@@ -26,6 +26,7 @@
 			lowDisk: Boolean(app.node?.chain) && (app.node?.freeGb ?? 99) < 5,
 			toVote,
 			toAnswer,
+			toOpen,
 			worlds: play.facts.worlds,
 			fossils: play.kept.dug.n,
 			kinds: play.facts.kinds,

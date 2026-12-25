@@ -4,13 +4,15 @@
 	import { app } from '#lib/app.svelte.ts';
 	import type { Intent, Tried } from '#lib/types.ts';
 	import { called, sides, until } from '#lib/words.ts';
-	import { t } from '#lib/tongue.ts';
+	import { heard, t } from '#lib/tongue.ts';
 	import Dialog from './Dialog.svelte';
 
-	type Props = { title: string; of: { proposal: number } | { intent: Intent }; onclose: () => void };
-	let { title, of, onclose }: Props = $props();
+	type Props = { title: string; of: { proposal: number } | { intent: Intent }; /** Told when a draft takes the longer vote. */ needs?: (kind: 'charter') => void; onclose: () => void };
+	let { title, of, needs, onclose }: Props = $props();
 	// svelte-ignore state_referenced_locally
 	const trying = wallet<Tried>('try', of);
+	// svelte-ignore state_referenced_locally
+	if (needs) trying.then((it) => it.needs === 'charter' && needs('charter'), () => {});
 	/** What the node compares by a name of its own. */
 	const POTS: Record<string, string> = { treasury: 'The treasury', "treasury's stake": 'The treasury’s stake', "validators' reserve": 'The validators’ reserve', 'training pool': 'The pool for training work', supply: 'All dukáty there are' };
 	const said = (value: string) => (value === 'nothing' ? t('nothing') : called(value, names));
@@ -23,6 +25,7 @@
 	{#await trying}
 		<p role="status">{t('Your node carries it out on a copy of the chain…')}</p>
 	{:then it}
+		{#if needs && it.needs === 'charter'}<p class="note">{heard(it.needsWhy ?? '')} {t('It needs two votes, with two thirds each time. The form is set to that now.')}</p>{/if}
 		{#if it.works}
 			<p role="status"><b>{t('It works.')}</b> {it.wait ? t('After the vote is won it waits {0}, and then this changes:', until(it.wait, 0)) : t('Once the vote is won, this changes at once:')}</p>
 			{#if it.changes.length}

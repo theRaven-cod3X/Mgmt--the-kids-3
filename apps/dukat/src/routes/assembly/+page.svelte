@@ -9,6 +9,7 @@
 	import Crowd from '#lib/ui/Crowd.svelte';
 	import NoChain from '#lib/ui/NoChain.svelte';
 	import Propose from '#lib/ui/Propose.svelte';
+	import Stay from '#lib/ui/Stay.svelte';
 	import Stages from '#lib/ui/Stages.svelte';
 	import Trial from '#lib/ui/Trial.svelte';
 
@@ -54,6 +55,17 @@
 		s.reasons = '';
 	}
 
+	/** A jury may find that new code cannot wait for two votes. */
+	const canHurry = (p: Proposal, l: Look) =>
+		l.juries && l.rules && l.votes && p.state === 'deliberation' && p.kind === 'charter' && !p.urgent && p.actions.length > 0 &&
+		p.actions.every((a) => ['approve_code', 'migrate', 'upgrade'].some((k) => k in (a as object))) && !l.juries.cases.some((x) => x.matter.urgent?.proposal === p.id);
+	let hurrying = $state<Proposal | null>(null);
+	async function hurry() {
+		const id = hurrying!.id;
+		hurrying = null;
+		await app.sign({ do: 'open_case', matter: { urgent: { proposal: id, reason } } }, t('The case is open'));
+		reason = '';
+	}
 	async function stop() {
 		const id = stopping;
 		stopping = 0;
@@ -72,6 +84,7 @@
 		{#each p.does as d, i (i)}<p class="does">{heard(d)}</p>{/each}
 		<Stages road={way} />
 		{#if p.set_aside}<p class="quiet">{t('The jury did not agree about it. The vote before is set aside, and it is now voted twice, like a change to the Charter.')}</p>{/if}
+		{#if p.urgent}<p class="quiet">{t('A jury found that this cannot wait. One vote of seven days decides, by two thirds.')}</p>{/if}
 		{#if votes}
 			<Count of={votes.yes + votes.no + votes.abstain} rows={[{ name: t('Yes'), n: votes.yes, look: 'yes' }, { name: t('No'), n: votes.no, look: 'no' }, { name: t('Abstain'), n: votes.abstain, look: 'abstain' }]} />
 		{/if}
@@ -100,6 +113,7 @@
 				{#if senate?.steers && early(p)}<button onclick={() => (speaking = p)}>{t('Give an opinion')}</button><button onclick={() => ((s.title = p.title), (s.summary = p.summary), (s.link = p.link ?? ''), (wording = p))}>{t('Suggest other words')}</button>{/if}
 				{#if senate && p.state === 'gap' && l.votes && !hasPanel(p)}<button onclick={() => app.sign({ do: 'open_case', matter: { panel: { proposal: p.id } } }, t('The panel will be drawn'))}>{t('Call a citizens’ panel')}</button>{/if}
 				{#if canStop(p, l)}<button onclick={() => (stopping = p.id)}>{t('Ask a jury to stop it')}</button>{/if}
+				{#if canHurry(p, l)}<button onclick={() => (hurrying = p)}>{t('Ask a jury to hurry it')}</button>{/if}
 			</div>
 		{/if}
 	</li>
@@ -133,6 +147,7 @@
 	{/if}
 </div>
 {#if !look}<NoChain />{:else}
+	<Stay />
 	{#if look.asleep}<p class="note" style="margin-bottom:14px">{t('Your membership is asleep, because you did nothing here for a year. You are not counted until you act again, and your next vote wakes you.')}</p>{/if}
 	<ul class="list">
 		{#each open as c (c.p.id)}{@render card(c, look)}{:else}<li class="block quiet">{t('There is nothing to decide now.')}</li>{/each}
@@ -141,6 +156,9 @@
 		<details style="margin-top:20px"><summary>{t('Decided before ({0})', past.length)}</summary><ul class="list">{#each past as c (c.p.id)}{@render card(c, look)}{/each}</ul></details>
 	{/if}
 	<Crowd />
+	{#if app.me && look.member && look.rules}
+		<div class="row" style="margin-top:20px"><p class="quiet small">{t('You can end your own membership at any time. No vote can end it for you.')}</p><button onclick={() => app.sign({ do: 'leave_dao' }, t('You left the DAO'))}>{t('Leave the DAO')}</button></div>
+	{/if}
 {/if}
 
 {#if proposing}<Propose onclose={() => (proposing = false)} />{/if}
@@ -167,5 +185,12 @@
 		<p class="quiet">{t('A jury decides whether it would break a promise of the Charter. Everything about the proposal waits for the verdict.')}</p>
 		<!-- svelte-ignore a11y_autofocus -->
 		<label>{t('Which promise, and how?')}<small>{t('Everyone can read this on the chain')}</small><textarea bind:value={reason} required maxlength="500" autofocus></textarea></label>
+	</Form>
+{/if}
+{#if hurrying}
+	<Form title={t('Can this not wait?')} go={t('Go on')} act={hurry} onclose={() => (hurrying = null)}>
+		<p class="quiet">{t('If a jury agrees, one vote of seven days decides on “{0}”, still by two thirds.', hurrying.title)}</p>
+		<!-- svelte-ignore a11y_autofocus -->
+		<label>{t('What would happen meanwhile?')}<small>{t('Everyone can read this on the chain. Leave out what would help an attacker')}</small><textarea bind:value={reason} required maxlength="500" autofocus></textarea></label>
 	</Form>
 {/if}

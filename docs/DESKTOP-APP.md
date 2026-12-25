@@ -20,8 +20,8 @@ The first and the last need WebKitGTK 4.1, which Ubuntu 24.04 and newer desktops
 | --- | --- |
 | Wallet | Make a wallet or bring one back from its 24 words, send (also to your other wallets and to validators by name), receive, collect, see what happened, lock, forget |
 | Staking | Stake with a validator, take it back, move it to another one, collect |
-| Assembly | Propose, support, vote, hand a decision on, carry it out, ask a jury to stop one. *Try it on a copy* shows what a proposal would change today, before it is sent or voted on: the node carries it out in its memory, and nothing is signed. The ten practice members are switched on and off here |
-| Juries | Bring a case, draw the jury, answer, close, appeal, sit on a citizens' panel |
+| Assembly | Propose, support, vote, hand a decision on, carry it out, ask a jury to stop one, or to hurry new code that cannot wait for two votes. Leave the DAO, or stay when the game's server gives notice. *Try it on a copy* shows what a proposal would change today, before it is sent or voted on: the node carries it out in its memory, and nothing is signed. The ten practice members are switched on and off here |
+| Juries | Bring a case, draw the jury, seal an answer, open it once the time to seal is over, close, appeal, sit on a citizens' panel. What was sealed is worked out again from the wallet's key, so any computer with that wallet can open it |
 | Senate | The 27 seats. Stand for one, back others, seal your ballot and open it, and see the count. Write to the Senate. Senators answer, publish, take a position and can pause the game's writes ([rules](../tools/dukat-chain/README.md#the-senate)) |
 | Common life | The Games of Life with their mosaics, the grants, and your honours |
 | Worlds | Three views. **Your worlds**: play Pip, watch a world's whole life or walk it one generation at a time, see a heat map of who held which square, ask for a bigger board, and see [what the world carries and earns](PAYMENTS-IN-WORLDS.md), collect it, or let the world grow by itself. A world of 256 × 256 can [open its planet](REALM.md#planets) in the big world. **Others want to grow**: search for somebody else's world or planet. **Payments**: how many the chain has carried, Pip's purse and the fees. You can also give a world away, make a land from it, or bring one from the game |
@@ -72,7 +72,7 @@ The app starts in English. **Settings**, at the end of the quests page, switches
 
 ## A chain that already runs
 
-The app works with older chains too. It asks the chain what it can do, and leaves out what is missing: on a chain from before 24 December 2026 no payments travel in worlds, boards end at 256 × 256, and there is no Senate.
+The app works with older chains too. It asks the chain what it can do, and leaves out what is missing: on a chain from before 24 December 2026 no payments travel in worlds, boards end at 256 × 256, and there is no Senate. On a chain from before 25 December 2026 a jury answers in the open, and this app can no longer hand in such an answer.
 
 The app brings a `dukatd` of its own, but a running chain keeps the program it has. There are two ways to a newer one.
 

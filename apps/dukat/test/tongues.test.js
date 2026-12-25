@@ -71,7 +71,9 @@ test('a translation keeps the blanks, the bold part and the names, and gives the
 		for (const [en, text] of Object.entries({ ...words, ...chain })) {
 			const where = to + ': ' + text;
 			assert.ok(text && text === text.trim() && !/"/.test(text.replace(/"\{\d\}"/g, '')), where);
-			if (!/^Every world|equal validators|^A validator keeps/.test(en)) assert.equal(blanks(text), blanks(en), where);
+			// The program names the rule in English. The translation speaks of a rule, and the trial below it lists the change.
+			if (en.startsWith('This would mean {0}.')) assert.equal(blanks(text), '', where);
+			else if (!/^Every world|equal validators|^A validator keeps/.test(en)) assert.equal(blanks(text), blanks(en), where);
 			else assert.deepEqual(new Set(blanks(text)), new Set(blanks(en)), where);
 			assert.equal(text.split('**').length, en.split('**').length, where);
 			for (const [, forms] of text.matchAll(/\{\d\|([^}]*)\}/g)) assert.equal(forms.split('|').length, FORMS[to] ?? 2, where);
@@ -136,7 +138,7 @@ test('what the wallet program says is translated whole, or stays as it is', asyn
 });
 
 test('the patterns are what the programs really say', () => {
-	const programs = ['../../tools/dukat-chain/cmd/dukat-wallet/', '../../deploy/', 'src-tauri/src/'].flatMap((folder) => {
+	const programs = ['../../tools/dukat-chain/cmd/dukat-wallet/', '../../deploy/', 'src-tauri/src/', '../../contracts/dao-common/src/', '../../contracts/dao-timelock/src/'].flatMap((folder) => {
 		const at = new URL('../' + folder, import.meta.url);
 		return readdirSync(at).filter((f) => /\.(go|sh|rs)$/.test(f)).map((f) => readFileSync(new URL(f, at), 'utf8'));
 	}).join('\n').replace(/\\"/g, '"').toLowerCase();
