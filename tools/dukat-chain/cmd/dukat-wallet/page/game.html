@@ -44,7 +44,10 @@
     <ol class="ladder" id="ladder" aria-label="The way to a planet"></ol>
     <p class="quiet way" id="way"></p>
     <section class="now block" id="now" aria-labelledby="now-title" hidden>
-      <canvas id="now-board" width="512" height="512" role="img" aria-label="Your world now"></canvas>
+      <div class="states">
+        <figure><figcaption><b>Now</b> <span class="quiet" id="now-wide"></span></figcaption><canvas id="now-board" width="512" height="512" role="img" aria-label="Your world now"></canvas></figure>
+        <figure id="next-state"><figcaption><b>Next</b> <span class="quiet" id="next-wide"></span></figcaption><div class="next-board"><canvas id="next-board" width="512" height="512" role="img" aria-label="The next board: your world in its corner, and new ground around it"></canvas></div></figure>
+      </div>
       <div>
         <h2 id="now-title"></h2>
         <p id="now-words" role="status"></p>
@@ -55,28 +58,24 @@
     </section>
     <form id="play" class="block" hidden>
       <div>
-        <h2>Draw something</h2>
-        <p class="quiet">Press squares, or draw a line. Pip then adds his own, never more than you.</p>
+        <h2>Draw on both boards</h2>
+        <p class="quiet">Now begins your world, and next joins it on the bigger board. Pip answers on both, never with more squares than you.</p>
       </div>
       <div class="draw">
-        <div class="grid" id="big" role="group" aria-label="Your drawing"></div>
-        <div>
+        <div><h3 id="small-name">Now <span class="quiet">8 × 8</span></h3><div class="grid" id="small" role="group" aria-labelledby="small-name"></div></div>
+        <div><h3 id="big-name">Next <span class="quiet">16 × 16</span></h3><div class="grid" id="big" role="group" aria-labelledby="big-name"></div></div>
+        <div class="say">
           <div class="acts tools"><button type="button" id="random">Draw for me</button><button type="button" id="clear">Clear</button><span class="quiet" id="drawn" role="status"></span></div>
+          <fieldset class="pick three"><legend>Your colour</legend>
+            <label class="c1"><input type="radio" name="color" value="1"><span>Red</span></label>
+            <label class="c2"><input type="radio" name="color" value="2"><span>Green</span></label>
+            <label class="c3"><input type="radio" name="color" value="3" checked><span>Blue</span></label>
+          </fieldset>
           <input type="hidden" name="guess" value="">
           <h3 id="ask">Will anything still live after 24 generations?</h3>
           <div class="ends" role="group" aria-labelledby="ask"><button data-go name="end" value="lives" title="Starts the match. You see the cost first and sign with your wallet.">Life goes on</button><button data-go name="end" value="dies" title="Starts the match. You see the cost first and sign with your wallet.">It dies out</button></div>
           <p class="wrong" role="alert" hidden></p>
           <p class="quiet small" id="cost"></p>
-          <details id="play-more"><summary>More for your drawing</summary>
-            <fieldset class="pick three"><legend>Your colour</legend>
-              <label class="c1"><input type="radio" name="color" value="1"><span>Red</span></label>
-              <label class="c2"><input type="radio" name="color" value="2"><span>Green</span></label>
-              <label class="c3"><input type="radio" name="color" value="3" checked><span>Blue</span></label>
-            </fieldset>
-            <h3 id="small-name">A second, small drawing</h3>
-            <p class="quiet">It joins the big one on the board. You can leave it empty.</p>
-            <div class="grid" id="small" role="group" aria-labelledby="small-name"></div>
-          </details>
         </div>
       </div>
     </form>
@@ -223,9 +222,12 @@
 <dialog id="beep" aria-labelledby="beep-title"><div class="sheet">
   <div class="beep-head"><svg viewBox="0 0 32 32" width="52" height="52" aria-hidden="true"><path d="M16 3v5M11.5 22.5h9M2.5 15v6M29.5 15v6"/><circle cx="16" cy="3.5" r="2"/><rect x="5" y="8" width="22" height="19" rx="5"/><path class="eyes" d="M10 14h4v5h-4zM18 14h4v5h-4z"/></svg><h2 id="beep-title" tabindex="-1"></h2></div>
   <p id="beep-says" class="says"></p>
-  <p id="beep-does">You draw first. Beep answers with no more squares than you. After 216 generations, more living squares win.</p>
+  <p id="beep-does">You draw on two boards: now, and next, which is 24 generations later. Beep answers on both, with no more squares than you. You both draw three times. Then more living squares win.</p>
   <div class="beep-count"><span class="you">You <b id="beep-you"></b></span><meter id="beep-tug" min="0" aria-label="Your part of the living squares"></meter><span class="his">Beep <b id="beep-his"></b></span></div>
-  <canvas id="beep-board" width="768" height="768" tabindex="0" role="application" aria-label="The piece of your world. The arrow keys move, and Enter draws the shape."></canvas>
+  <div class="two">
+    <figure><figcaption><b>Now</b> <span id="beep-left-now"></span></figcaption><canvas id="beep-now" width="768" height="768" tabindex="0" role="application" aria-label="Now: the piece of your world. The arrow keys move, and Enter draws the shape."></canvas></figure>
+    <figure><figcaption><b>Next</b> <span id="beep-left-next"></span></figcaption><canvas id="beep-next" width="768" height="768" tabindex="0" role="application" aria-label="Next: the same piece 24 generations later. The arrow keys move, and Enter draws the shape."></canvas></figure>
+  </div>
   <p id="beep-news" role="status"></p>
   <div id="beep-tools">
     <div class="shapes" id="beep-shapes" role="group" aria-label="Shapes"></div>

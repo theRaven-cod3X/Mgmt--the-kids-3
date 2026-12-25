@@ -6,7 +6,7 @@ A game against Pip can become an NFT. Its owner can then ask for a bigger board,
 
 ## 1. Play Pip
 
-You draw on the 16 × 16 board, and on a second one of 8 × 8 if you like (*More*), and press what you foretell: life goes on, or it dies out. That is one transaction. In the next block the chain gives Pip his squares, lets him make his own prophecy, runs the world for up to 24 generations and writes down who won. The points are the game's own: 10 for a right prophecy, 10 shared by the squares left, and up to 5 for how much of your life survived.
+You draw on two boards, *now* with 8 × 8 squares and *next* with 16 × 16, and press what you foretell: life goes on, or it dies out. That is one transaction. In the next block the chain gives Pip his squares, lets him make his own prophecy, runs the world for up to 24 generations and writes down who won. The points are the game's own: 10 for a right prophecy, 10 shared by the squares left, and up to 5 for how much of your life survived.
 
 **Why it is still a contest.** Anyone can work out a game of Life in advance, so something has to be unknown when you guess. That is Pip's squares: they follow the hash of the block after yours. Pip's prophecy follows from the board alone, and the program that makes it never reads yours. He does see his own squares, and he looks only four generations ahead.
 
@@ -89,10 +89,11 @@ The fee is 0.0001 dukát for every million squares the validators play, for the 
 Up to 8,192 × 8,192 you build your world with Pip alone. From there on Beep wants to play too, on the page and in the desktop app. The width is one number, `BEEP_JOINS` in [beep.js](../tools/dukat-chain/cmd/dukat-wallet/page/beep.js).
 
 - **The board** is a copy of a real piece of your world, 64 × 64 squares, with what lives there. The wallet looks for pieces with a little life on them, and you can ask for another one.
-- **The match.** You draw up to 60 squares. Beep answers with no more than you used. It runs for 216 generations, and whoever has more living squares wins. What lived there before counts for nobody.
+- **Two boards.** *Now* is the piece as it is. *Next* is what it becomes 24 generations later, and it changes while you draw on the first. You draw up to 10 squares on each, and Beep answers on both with no more than you used. A square of yours whose place is taken when its time comes is lost.
+- **Three draws.** After each one the piece lives for 72 generations before you draw again. After 216 generations whoever has more living squares wins. What lived there before counts for nobody.
 - **No luck.** The same drawing on the same piece always ends the same way. Beep draws by the rules of the website's game ([world-rules.js](../public/world-rules.js)).
 - **Nothing can be lost.** It is played on your computer. The world, its NFT and all coins stay as they are, and the result is kept only there. You can always leave, and the world grows on whether you play or not.
-- **No sure way to win.** In 600 matches each on real pieces, three in a row won 45%, blocks 29%, one line of 60 squares 22%, and the best shape found, twelve r-pentominoes, 67%. A test keeps it so.
+- **No sure way to win.** In 96 matches each on real pieces, three in a row won 27%, blocks 16%, a line of ten 42%, r-pentominoes 65%, and a player who tried six drawings each time and kept the best 72%. Drawing by chance won 24%. A test keeps every shape below 80%.
 
 ## Try it
 

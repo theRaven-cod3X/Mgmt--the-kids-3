@@ -81,15 +81,23 @@
 .way { font-size: .95rem; margin-top: -6px; font-variant-numeric: tabular-nums; }
 .now { display: grid; gap: 18px; margin: 0; }
 .now h2 { margin-bottom: 8px; }
-#now-board { inline-size: min(100%, 52dvh); aspect-ratio: 1; margin-inline: auto; image-rendering: pixelated; background: var(--well); border-radius: 8px; }
+.states { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: 12px; align-items: start; }
+.states figure { margin: 0; }
+.states figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; margin-bottom: 6px; }
+#now-board, .next-board { inline-size: 100%; aspect-ratio: 1; image-rendering: pixelated; background: var(--well); border-radius: 8px; overflow: hidden; }
+.next-board { background: repeating-linear-gradient(45deg, var(--well) 0 9px, var(--rule) 9px 10px); }
+#next-board { display: block; inline-size: 50%; aspect-ratio: 1; image-rendering: pixelated; background: var(--well); }
 .now progress { inline-size: 100%; block-size: 14px; margin-top: 12px; accent-color: var(--go); }
 .now-go, #now-go { margin-top: 16px; }
 #now-go .go { flex: 1; min-height: 62px; font-size: 1.2rem; }
-.now details, #play details { margin-top: 12px; }
+.now details { margin-top: 12px; }
 #now-facts { display: grid; gap: 4px; margin-bottom: 14px; color: var(--quiet); overflow-wrap: anywhere; }
 .draw { display: grid; gap: 18px; }
-.draw #big { max-width: 520px; }
-.draw h3 { margin: 18px 0 10px; }
+.draw #small { max-width: 230px; }
+.draw #big { max-width: 460px; }
+.draw h3 { margin: 0 0 8px; }
+.draw #ask { margin: 18px 0 10px; }
+#play .pick { max-width: 460px; }
 .ends { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .ends button { min-height: 66px; font-size: 1.15rem; background: var(--here); color: var(--ink); box-shadow: inset 0 -4px 0 #c9923a; }
 .ends button:hover { background: color-mix(in srgb, var(--here) 80%, #fff); }
@@ -114,8 +122,12 @@
 .beep-head { display: flex; align-items: center; gap: 14px; }
 .beep-head svg { flex: none; fill: none; stroke: var(--beep); stroke-width: 2.4; stroke-linecap: round; }
 .beep-head .eyes { fill: var(--beep); stroke: none; }
-#beep-board { inline-size: min(100%, 42dvh); aspect-ratio: 1; margin-inline: auto; border-radius: 8px; border: 1px solid var(--rule); cursor: crosshair; color: var(--wild); background: var(--soil); touch-action: manipulation; }
-#beep-board:focus-visible { outline: 3px solid var(--hue); outline-offset: 2px; }
+/* Now and next, always both: side by side, or one above the other on a narrow phone. */
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 12px 18px; }
+.two figure { margin: 0; display: grid; gap: 6px; justify-items: center; align-content: start; }
+.two figcaption { display: flex; gap: 10px; justify-content: space-between; inline-size: min(100%, 46dvh); font-variant-numeric: tabular-nums; }
+.two canvas { inline-size: min(100%, 46dvh); aspect-ratio: 1; border-radius: 8px; border: 1px solid var(--rule); cursor: crosshair; color: var(--wild); background: var(--soil); touch-action: manipulation; }
+.two canvas:focus-visible { outline: 3px solid var(--hue); outline-offset: 2px; }
 .beep-count { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; font-weight: 800; font-variant-numeric: tabular-nums; }
 .beep-count .you { color: var(--you); } .beep-count .his { color: var(--beep); }
 .beep-count b { display: inline-block; min-inline-size: 2.6ch; }
@@ -135,30 +147,28 @@
 .shape .on { background: var(--you); }
 .wide-2 { grid-template-columns: repeat(2, 7px); } .wide-3 { grid-template-columns: repeat(3, 7px); } .wide-5 { grid-template-columns: repeat(5, 7px); }
 @media (min-width: 760px) {
-  .now { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; padding: 28px; }
-  .draw { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
+  .now { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: center; padding: 28px; }
+  .draw { grid-template-columns: 230px minmax(0, 460px); gap: 18px 28px; }
+  .say { grid-column: 1 / -1; }
   #beep { width: min(620px, 92vw); }
 }
 #beep .sheet > .acts { position: sticky; bottom: 0; margin-inline: -18px; padding: 10px 18px calc(12px + env(safe-area-inset-bottom)); background: var(--ground); }
 #beep .sheet { padding-block-end: 0; }
 #closer > div { display: grid; gap: 14px; }
 @media (min-width: 720px) { #beep .sheet > .acts { margin-inline: -32px; padding-inline: 32px; } }
-/* A phone on its side: the board stands beside its tools. */
+@media (min-width: 1000px) {
+  .draw { grid-template-columns: 200px minmax(0, 400px) minmax(0, 1fr); }
+  .say { grid-column: auto; }
+}
+/* While it lives nobody has to press a square, so both boards fit beside each other on every screen. */
+.plays .two { grid-template-columns: 1fr 1fr; gap: 10px; }
+/* A phone on its side: the two boards fill the width. */
 @media (max-height: 480px) and (min-width: 520px) {
   #beep { width: 100%; max-height: 100dvh; height: 100dvh; }
-  #beep .sheet { display: grid; grid-template-columns: min(46vw, 92dvh) minmax(0, 1fr); align-content: start; gap: 8px 16px; padding: 10px 14px 0; }
-  #beep-board { grid-column: 1; grid-row: 1 / span 7; inline-size: 100%; position: sticky; top: 10px; }
-  #beep .sheet > :not(#beep-board) { grid-column: 2; }
+  #beep .sheet { padding: 10px 14px 0; }
+  .two figcaption, .two canvas { inline-size: min(100%, 74dvh); }
   .beep-head svg { inline-size: 34px; block-size: 34px; }
   .beep-head h2 { font-size: 1.4rem; }
-  #beep .sheet > .acts { margin: 0; padding-inline: 0; }
 }
-@media (min-width: 900px) and (min-height: 481px) {
-  #beep { width: min(1000px, 94vw); }
-  #beep .sheet { display: grid; grid-template-columns: min(66dvh, 50vw) minmax(0, 1fr); align-content: start; gap: 12px 28px; }
-  #beep-board { grid-column: 1; grid-row: 1 / span 8; inline-size: 100%; margin-block-end: 24px; }
-  #beep .sheet > :not(#beep-board) { grid-column: 2; }
-  #beep-news { text-align: start; min-height: 3em; }
-  #beep .sheet > .acts { margin: 0; padding-inline: 0; }
-}
+@media (min-width: 900px) and (min-height: 481px) { #beep { width: min(980px, 94vw); } }
 #beep .says { font-weight: 750; color: light-dark(#6b22a3, #dcb0ff); }

@@ -1,8 +1,10 @@
 // The match against Beep on a grown world. He joins once a world is BEEP_JOINS squares wide. Before that a player builds
 // it with Pip alone.
 //
-// The match takes a small piece of the world as it is. The player draws on it, Beep answers with no more squares than the
-// player used, and it runs. Whoever has more living squares at the end wins. What lived there before counts for nobody.
+// The match takes a small piece of the world as it is, and always shows two boards: now, and next, which is what now
+// becomes a little later. The player draws on both, with a few squares for each. Beep answers on both with no more squares
+// than the player used. Then it lives on until the next draw. After the last one, whoever has more living squares wins.
+// What lived there before counts for nobody.
 // Beep draws by the rules of the website's game (public/world-rules.js), and nothing in the match is left to chance: the
 // same drawing on the same piece always ends the same way.
 //
@@ -12,8 +14,10 @@ import { BEEP_CELL, costOf, field, PIECES, PRIZES, rivalDraws } from './rules/wo
 /** How wide a world has to be before Beep plays. Boards double, so this is one of 1,024, 2,048, 4,096, 8,192 and 16,384. */
 export const BEEP_JOINS = 8192;
 export const GROUND = 64; // the piece is so many squares wide
-export const INK = 60; // how many squares the player may draw
-export const RUN = 216; // how many generations it runs
+export const DRAWS = 3; // how often both draw
+export const INK = 10; // how many squares the player may draw on each of the two boards, each time
+export const NEXT = 24; // how many generations the next board lies ahead
+export const RUN = 72; // how many generations it runs from one draw to the next
 export const YOU = 1, WILD = 4, BEEP = BEEP_CELL; // whose square it is. Wild ones were there before
 /** What the player draws with. "Square" is a single one. @type {{ name: string, rows: readonly string[] }[]} */
 export const SHAPES = [{ name: 'Square', rows: ['#'] }, ...PIECES.slice(0, 3), ...PRIZES[0], PRIZES[1][0]];
@@ -56,18 +60,44 @@ export function drawFor(board, left, roll = Math.random) {
   return left;
 }
 
-/** Beep's answer to a drawing: a new board with his squares on it. @param {Uint8Array} board */
-export function answer(board) {
-  const draws = rivalDraws('beep', board, YOU, held(board, YOU), RUN, GROUND);
+/** The board with the player's or Beep's squares on it, where nothing lives. @param {Uint8Array} board @param {ArrayLike<number>} squares @param {number} who */
+export const join = (board, squares, who) => board.map((v, i) => v || (squares[i] ? who : 0));
+
+/** Beep's answer: a new board with his squares on it, no more than "used". @param {Uint8Array} board @param {number} used */
+export function answer(board, used) {
+  const draws = rivalDraws('beep', board, YOU, used, RUN, GROUND);
   let next = draws.next();
   while (!next.done) next = draws.next();
-  return board.map((v, i) => (next.value[i] ? BEEP : v));
+  return join(board, next.value, BEEP);
 }
 
 /** Runs a board from where it is. "to" gives the board at a later generation. @param {Uint8Array} board */
 export function life(board) {
   const world = field(board, YOU);
   return { to: (/** @type {number} */ generation) => { world.run(generation - world.gen); return world.board(); } };
+}
+
+/** The next board: what this one becomes if nobody draws any more. @param {Uint8Array} board */
+export const ahead = (board) => life(board).to(NEXT);
+
+/**
+ * Every board from one draw to the next one, RUN + 1 of them. "now" is the board with the player's squares, "later" says
+ * where the player drew on the next board. Those join when it is reached, and one that finds its place taken is lost.
+ * @param {Uint8Array} now @param {Uint8Array} later @param {number} used how many squares the player drew on the first board
+ */
+export function onward(now, later, used) {
+  const boards = [answer(now, used)];
+  let goes = life(boards[0]);
+  for (let t = 1; t <= RUN; t++) {
+    let board = goes.to(t > NEXT ? t - NEXT : t);
+    if (t === NEXT) {
+      const joined = join(board, later, YOU);
+      board = answer(joined, held(joined, YOU) - held(board, YOU));
+      goes = life(board);
+    }
+    boards.push(board.slice());
+  }
+  return boards;
 }
 
 /** @param {Uint8Array} board */
