@@ -18,6 +18,7 @@ for name in ('model', 'server', 'lessons', 'out'): args.add_argument(name)
 args.add_argument('--layers', type=int, default=8); args.add_argument('--epochs', type=int, default=4)
 args.add_argument('--threads', type=int, default=4); args.add_argument('--rank', type=int, default=8)
 args.add_argument('--rate', type=float, default=3e-4); args.add_argument('--batch', type=int, default=8)
+args.add_argument('--soft', type=float, default=0.0)  # a share of the certainty given to all other answers
 args = args.parse_args()
 # One pinned kind of arithmetic. It must be set before PyTorch is loaded.
 os.environ.update(ATEN_CPU_CAPABILITY='avx2', MKL_CBWR='AVX2,STRICT', ONEDNN_MAX_CPU_ISA='AVX2',
@@ -189,14 +190,15 @@ def save(rows, epoch):
         for part, (a, b) in layer.items():
             file.add_tensor(f'blk.{n}.{part}.weight.lora_a', a.detach().numpy()); file.add_tensor(f'blk.{n}.{part}.weight.lora_b', b.detach().numpy())
     file.write_header_to_file(); file.write_kv_data_to_file(); file.write_tensors_to_file(); file.close()
-    # Sure enough is halfway between its surest mistake and full certainty, and never less than 0.8.
-    wrong = [sure for i, got, sure in rows if topics[got] != every[i][1]]
+    # Sure enough is halfway between its surest wrong answer and full certainty, and never less than 0.8. To say that no
+    # answer fits, when one does, tells nobody anything wrong, so it does not count here.
+    wrong = [sure for i, got, sure in rows if topics[got] not in (every[i][1], NONE)]
     taught = {'tokens': {str(token): topic for token, topic in zip(letters, topics)}, 'sure': round(max(0.8, (1 + max(wrong, default=0)) / 2), 3)}
     (folder / 'taught.json').write_text(json.dumps(taught, indent=1) + '\n')
     sums = {'model': hashlib.file_digest(open(args.model, 'rb'), 'sha256').hexdigest(),
             'lessons': hashlib.sha256(b''.join(f.read_bytes() for f in sorted(Path(args.lessons).glob('*.txt')))).hexdigest(),
             'result': hashlib.sha256((folder / 'pip-lora.gguf').read_bytes() + (folder / 'taught.json').read_bytes()).hexdigest()}
-    (folder / 'report.json').write_text(json.dumps({**sums, 'round': epoch, 'settings': {k: getattr(args, k) for k in ('layers', 'epochs', 'threads', 'rank', 'rate', 'batch')},
+    (folder / 'report.json').write_text(json.dumps({**sums, 'round': epoch, 'settings': {k: getattr(args, k) for k in ('layers', 'epochs', 'threads', 'rank', 'rate', 'batch', 'soft')},
         'torch': torch.__version__, 'check': [{'question': every[i][0], 'want': every[i][1], 'got': topics[got], 'sure': round(sure, 4)} for i, got, sure in rows]}, ensure_ascii=False, indent=1) + '\n')
     return sums['result']
 
@@ -212,7 +214,7 @@ for epoch in range(args.epochs):
     todo = batches(mixed, args.batch); order.shuffle(todo)
     total, since = 0.0, time.time()
     for group in todo:
-        loss = F.cross_entropy(answer(group, forget=0.1), torch.tensor([number[every[i][1]] for i in group]), label_smoothing=0.05)
+        loss = F.cross_entropy(answer(group, forget=0.1), torch.tensor([number[every[i][1]] for i in group]), label_smoothing=args.soft)
         rule.zero_grad(); loss.backward(); torch.nn.utils.clip_grad_norm_(learned, 1.0, foreach=False); rule.step(); pace.step()
         total += loss.item() * len(group)
     rows = exam()
@@ -222,4 +224,7 @@ for epoch in range(args.epochs):
 
 for i, got, sure in best_rows:
     if topics[got] != every[i][1]: say(f'  wrong: {every[i][0]} -> {topics[got]} ({sure:.2f}), not {every[i][1]}')
+limit = json.loads((folder / 'taught.json').read_text())['sure']
+firm = [(got, i) for i, got, sure in best_rows if sure >= limit and topics[got] != NONE]
+say(f'sure from {limit}: {sum(topics[got] == every[i][1] for got, i in firm)} right answers given, {sum(topics[got] != every[i][1] for got, i in firm)} wrong ones')
 say(f'result {result} of round {kept}, {time.time() - began:.0f} s in all')

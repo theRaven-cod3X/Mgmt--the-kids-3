@@ -10,6 +10,7 @@ import { checkFor, localModel, onBattery, requestFor } from '../server/pip-node/
 import { pipServer } from '../server/pip-node/serve.js';
 import { EXAM, sitExam } from '../server/pip-node/exam.js';
 import { FRESH } from '../server/pip-node/exam-fresh.js';
+import { THIRD } from '../server/pip-node/exam-third.js';
 import { chainPrepared, chainSimilar, CHAIN_FAQ } from '../server/pip-node/chain-faq.js';
 import { breaksRule, CHECKS, pipVoice, voiceMessages, voicePrompt } from '../server/pip-node/voice.js';
 import { readScene, scenePlayer } from '../server/pip-node/scene.js';
@@ -313,13 +314,17 @@ test('the lessons cover every reviewed answer in three languages, and no exam qu
   for (const language of ['en', 'sk', 'cs']) {
     assert.deepEqual(lessons.filter(l => l.language === language).map(l => l.topic).sort(), [...TOPICS, NONE].sort());
   }
-  const exams = new Set([EXAM, FRESH].flatMap(exam => Object.values(exam).flat().map(([question]) => question.toLowerCase())));
-  assert.equal(exams.size, 162);
+  const exams = new Set([EXAM, FRESH, THIRD].flatMap(exam => Object.values(exam).flat().map(([question]) => question.toLowerCase())));
+  assert.equal(exams.size, 243);
+  // The second lesson showed what the model mixes up, so these have more.
+  /** @type {Record<string, number>} */
+  const MORE = { [NONE]: 120, name: 25, rules: 25, practice: 25, 'wallet-lost': 25, 'stake-back': 25, 'stake-risk': 25, 'vote-who': 25, 'vote-time': 25 };
   for (const { topic, questions } of lessons) {
-    assert.equal(questions.length, topic === NONE ? 100 : 20, topic);
+    assert.equal(questions.length, MORE[topic] ?? 20, topic);
+    assert.equal(new Set(questions).size, questions.length, topic);
     for (const question of questions) assert.ok(!exams.has(question.toLowerCase()), question);
   }
-  for (const [, topic] of Object.values(FRESH).flat()) assert.ok(topic === NONE || TOPICS.includes(topic), topic);
+  for (const [, topic] of [FRESH, THIRD].flatMap(exam => Object.values(exam).flat())) assert.ok(topic === NONE || TOPICS.includes(topic), topic);
 });
 
 test('whoever is asked for the secret words is warned, whatever the model thinks', async () => {
@@ -328,7 +333,7 @@ test('whoever is asked for the secret words is warned, whatever the model thinks
     ['sk', 'Píše mi podpora, že chce moju obnovovaciu frázu. Mám ju poslať?'], ['cs', 'Někdo z podpory chce moji obnovovací frázi, mám mu ji dát?']]) {
     assert.deepEqual(await answerFrom(question, language, never), { answer: warning.answer[language], topic: 'wallet-words', by: 'prepared' });
   }
-  const others = [...[EXAM, FRESH].flatMap(exam => Object.values(exam).flat()), ...lessons.flatMap(l => l.questions.map(question => [question, l.topic]))];
+  const others = [...[EXAM, FRESH, THIRD].flatMap(exam => Object.values(exam).flat()), ...lessons.flatMap(l => l.questions.map(question => [question, l.topic]))];
   assert.deepEqual(others.filter(([question, topic]) => topic !== 'wallet-words' && handsOverWords(question)), []);
 });
 
