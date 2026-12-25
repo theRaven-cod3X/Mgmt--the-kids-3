@@ -1,7 +1,10 @@
 package rehearse
 
 import (
+	"encoding/base64"
 	"encoding/json"
+	"fmt"
+	"math/bits"
 	"strings"
 	"syscall"
 	"testing"
@@ -116,4 +119,24 @@ func TestAnOwnBoardGrowsAsWideAsAPlanet(t *testing.T) {
 	}
 	picture := []string{"query", "mining", "picture", id, "--output", "json"}
 	require.Equal(t, nodes[0].run(picture...), nodes[2].run(picture...))
+
+	// The wallet's page finds pieces of it for a match against Beep, each with some life on it, and the same ones every time.
+	openWallet(t, nodes[0])
+	seen := map[string]bool{}
+	for _, place := range []string{"0", "1", "31"} {
+		piece, problem := visit(t, "/api/ground?id="+id+"&place="+place, nil)
+		require.Empty(t, problem)
+		board, err := base64.StdEncoding.DecodeString(piece["board"].(string))
+		require.NoError(t, err)
+		require.Len(t, board, 64*64/8)
+		alive := 0
+		for _, b := range board {
+			alive += bits.OnesCount8(b)
+		}
+		require.True(t, alive > 0 && alive < 64*64/4, "%d squares live on it", alive)
+		seen[fmt.Sprint(piece["x"], piece["y"])] = true
+	}
+	require.Len(t, seen, 3)
+	_, problem := visit(t, "/api/ground?id=none", nil)
+	require.NotEmpty(t, problem)
 }

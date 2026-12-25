@@ -207,6 +207,8 @@ func (d *desk) answer(ctx context.Context, do string, a ask) (any, error) {
 		return v, nil
 	case "world":
 		return c.picture(ctx, a.World)
+	case "ground": // a piece of a wide world, for the match against Beep
+		return c.ground(ctx, a.World, a.Round)
 	case "film":
 		return c.film(ctx, a.World, a.Round)
 	case "today": // the world of the day, or of the day with this number

@@ -261,6 +261,10 @@ func pageHandler(node, dir string, files, shell fs.FS, at place, looking *miner)
 		return v, nil
 	})
 	answer("GET /api/world", func(r *http.Request, c *chain) (any, error) { return c.picture(r.Context(), r.URL.Query().Get("id")) })
+	answer("GET /api/ground", func(r *http.Request, c *chain) (any, error) {
+		place, _ := strconv.Atoi(r.URL.Query().Get("place")) // none is the first
+		return c.ground(r.Context(), r.URL.Query().Get("id"), place)
+	})
 	answer("GET /api/film", func(r *http.Request, c *chain) (any, error) {
 		round, _ := strconv.Atoi(r.URL.Query().Get("round")) // none is the first part
 		return c.film(r.Context(), r.URL.Query().Get("id"), round)

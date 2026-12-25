@@ -87,15 +87,15 @@ export const press = (intent, done) => async (event) => {
 export function sends(form, write) {
   form.onsubmit = async (event) => {
     event.preventDefault();
-    const go = form.querySelector('.go');
+    const go = form.querySelectorAll('.go,[data-go]');
     const wrong = form.querySelector('.wrong');
     wrong.hidden = true;
-    go.disabled = true;
+    for (const b of go) b.disabled = true;
     try {
       await carry(...write(Object.fromEntries(new FormData(form))));
     } catch (e) {
       if (!$('told').open) { wrong.textContent = whyNot(e); wrong.hidden = false; } else tell('Not done', whyNot(e));
-    } finally { go.disabled = false; }
+    } finally { for (const b of go) b.disabled = false; }
   };
 }
 

@@ -8,10 +8,10 @@ import { square } from './words.ts';
 export const bytes = (text: string) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
 const alive = (cells: Uint8Array, i: number) => (cells[i >> 3] >> (i & 7)) & 1;
 
-/** "at" says which colour a cell has, or 0, and "strong" how strong it is, from 0 to 1. The board can fill a part of the canvas, from its corner. */
-export function paint(canvas: HTMLCanvasElement, n: number, at: (i: number) => number, part = 1, strong?: (i: number) => number) {
+/** "at" says which colour a cell has, or 0, and "strong" how strong it is, from 0 to 1. The board can fill a part of the canvas, from its corner. "mine" is the colour to show for the player's. */
+export function paint(canvas: HTMLCanvasElement, n: number, at: (i: number) => number, part = 1, strong?: (i: number) => number, mine = '') {
 	const style = getComputedStyle(document.documentElement);
-	const colours = [1, 2, 3, 4, 5].map((c) => parseInt(style.getPropertyValue('--c' + c).trim().slice(1), 16));
+	const colours = [1, 2, 3, 4, 5].map((c) => parseInt((c < 4 && mine ? mine : style.getPropertyValue('--c' + c).trim()).slice(1), 16));
 	const ctx = canvas.getContext('2d');
 	const small = new OffscreenCanvas(n, n); // one dot a cell, before it is drawn large
 	const dots = small.getContext('2d');
@@ -28,6 +28,17 @@ export function paint(canvas: HTMLCanvasElement, n: number, at: (i: number) => n
 	ctx.imageSmoothingEnabled = n > canvas.width; // a wide board on a small picture fades, and loses nothing
 	ctx.clearRect(0, 0, canvas.width, canvas.height);
 	ctx.drawImage(small, 0, 0, size, size);
+	if (n > canvas.width) stronger(ctx, size);
+}
+
+/** A wide board made small is pale, since most of it is empty. This gives its fullest places their whole colour again. */
+function stronger(ctx: CanvasRenderingContext2D, size: number) {
+	const all = ctx.getImageData(0, 0, size, size);
+	const seen: number[] = [];
+	for (let i = 3; i < all.data.length; i += 4) if (all.data[i]) seen.push(all.data[i]);
+	const full = seen.sort((a, b) => a - b)[Math.floor(seen.length * 0.9)] || 255;
+	for (let i = 3; i < all.data.length; i += 4) all.data[i] = Math.min(255, (all.data[i] / full) * 255);
+	ctx.putImageData(all, 0, 0);
 }
 
 /** So often a world gets wider. Every later round stays on that board. */

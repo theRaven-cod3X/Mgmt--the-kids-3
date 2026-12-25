@@ -123,8 +123,8 @@
 		said = wrong = '';
 		const drawing = trimmed(free.cells, free.side);
 		if (!drawing) return;
-		if (Math.max(drawing.length, drawing[0].length) > WIDEST) return void (wrong = t('A preset can be {0} squares wide and high at most.', WIDEST));
-		if (presets.all.length >= MOST && !presets.all.some((p) => p.name === title.trim())) return void (wrong = t('There is room for {0} presets. Forget one first.', MOST));
+		if (Math.max(drawing.length, drawing[0].length) > WIDEST) return void (wrong = t('A template can be {0} squares wide and high at most.', WIDEST));
+		if (presets.all.length >= MOST && !presets.all.some((p) => p.name === title.trim())) return void (wrong = t('There is room for {0} templates. Forget one first.', MOST));
 		try {
 			presets.keep(title.trim(), drawing);
 			title = '';
@@ -224,18 +224,18 @@
 		{#if mode !== 'free'}<label>{t('What you draw')}<select bind:value={piece} onchange={choose}><option value="">{t('Single squares')}</option>{#each PATTERNS.filter((p) => p.rows.join('').split('#').length - 1 <= rule.most) as p (p.name)}<option value={p.name}>{t(p.name)} · {t(p.does)}</option>{/each}</select></label>
 		{:else}
 			<div class="shelves">
-				{#if own.length}{@render shelf(t('Your presets'), own)}{/if}
+				{#if own.length}{@render shelf(t('Your templates'), own)}{/if}
 				{#each SHELVES as s (s.name)}{@render shelf(s.name, s.shapes)}{/each}
 			</div>
-			<p class="quiet small">{rows ? t('Now click on the board, and it is there.') : t('Choose a shape, then click on the board. Or draw your own and keep it as a preset.')}</p>
+			<p class="quiet small">{rows ? t('Now click on the board, and it is there.') : t('Choose a shape, then click on the board. Or draw your own and keep it as a template.')}</p>
 		{/if}
 		{#if rows}<div class="acts"><button onclick={() => (rows = rows && turned(rows))}>{t('Turn it')}</button>
-			{#if chosen}<button onclick={() => { presets.drop(chosen.name); take(null); }}>{t('Forget this preset')}</button>{/if}
+			{#if chosen}<button onclick={() => { presets.drop(chosen.name); take(null); }}>{t('Forget this template')}</button>{/if}
 			{#if mode === 'free'}<button onclick={() => take(null)}>{t('Single squares')}</button>{/if}</div>{/if}
 		{#if mode === 'free'}
 		<label>{t('Board')}<select value={n} onchange={(e) => board.resize(Number(e.currentTarget.value))}>{#each [32, 64, 128, 256] as s (s)}<option value={s}>{square(s)}</option>{/each}</select></label>
 		<div class="acts"><button onclick={() => board.chance()}>{t('Draw for me')}</button><button disabled={!board.alive} onclick={() => board.clear()}>{t('Clear')}</button><button disabled={!board.alive} onclick={save}>{t('Save')}</button></div>
-		<form class="keeper" onsubmit={keep}><label>{t('Name of your preset')}<input bind:value={title} required maxlength="24" autocomplete="off" /></label><button disabled={!board.alive}>{t('Keep the board as a preset')}</button></form>
+		<form class="keeper" onsubmit={keep}><label>{t('Name of your template')}<input bind:value={title} required maxlength="24" autocomplete="off" /></label><button disabled={!board.alive}>{t('Keep the board as a template')}</button></form>
 		<label>{t('Open a pattern')}<small>{t('A .rle file, as most Game of Life programs save them')}</small><input type="file" accept=".rle,.txt,text/plain" onchange={open} /></label>
 		{/if}
 		<label class="tick"><input type="checkbox" bind:checked={heat} /><span>{t('Show where life was')}<small style="display:block">{t('The brighter, the longer')}</small></span></label>
