@@ -53,7 +53,9 @@ The validators' computers can also train Pip's model (`train`), answer for Pip (
 
 If all seals of a task are in but do not agree, nobody new is called. Another member can still hand one in, or the Assembly cancels the task. Offers do not move to a new chain; operators make them again.
 
-**Not built yet:** the wallet's and `dukat-pip`'s commands for this, and the private connections on which a computer answers for others.
+In the wallet, `dukat-wallet jobs` shows the day's list, `offer WALLET answer characters train` makes the offer, `offer WALLET none` ends it, and `report WALLET` sends what `dukat-pip` counted on this computer that day. `worlds` cannot be offered there, because nothing serves it yet.
+
+**Not built yet:** a report that goes out by itself, and the private connections on which a computer answers for others.
 
 ## Training work
 

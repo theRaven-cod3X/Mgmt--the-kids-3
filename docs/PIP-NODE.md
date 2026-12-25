@@ -41,6 +41,16 @@ dukat-pip ask "Kto je Beep?" sk
 | `dukat-pip logs` | Errors only, never a question |
 | `dukat-pip remove` | Takes the service and its copies away. The files you installed from stay |
 
+Pip also counts how many seconds requests waited today (UTC), for the validator's daily report. The count is only in memory, begins again when he restarts, and says nothing about what was asked. A validator's operator can offer the work to the network and send that count:
+
+```sh
+dukat-wallet offer WALLET answer characters   # "none" ends the offer
+dukat-wallet jobs                             # who does what today, and what it earned
+dukat-wallet report WALLET                    # once a day, free. A later report on the same day replaces it
+```
+
+[How the chain shares out the jobs](../tools/dukat-chain/README.md#jobs-for-pips-model)
+
 The chain comes first. The model gets half of the processors at the lowest priority and at most 4 GB of memory, and works on one question at a time. It has its own service, so if it crashes, blocks go on. Both services see only their own folder, so they cannot read a wallet or the key that signs blocks.
 
 ## The exam

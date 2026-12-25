@@ -1,0 +1,192 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"slices"
+	"strings"
+	"time"
+
+	"cosmossdk.io/math"
+
+	"github.com/spf13/cobra"
+
+	sdk "github.com/cosmos/cosmos-sdk/types"
+
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
+)
+
+// A validator's computer can do more than keep blocks. Its operator says which jobs it takes, the chain gives it one of
+// them for the day, and a report at the end of the day earns a share of the contributor pool (../../dukat/jobs.go).
+
+const pipStatus = "http://127.0.0.1:26680/status"
+
+type job struct{ name, does string }
+
+// jobs are those that a computer can really do today. The chain knows one more, "worlds", which nothing serves yet.
+var jobs = []job{
+	{"answer", "answer questions as Pip"},
+	{"characters", "play the characters of the world game"},
+	{"train", "teach Pip's model when the Assembly posts a task"},
+}
+
+func jobInWords(name string) string {
+	if i := slices.IndexFunc(jobs, func(j job) bool { return j.name == name }); i >= 0 {
+		return jobs[i].does
+	}
+	return name
+}
+
+// offerJobs says what this operator's computer takes. No jobs ends the offer.
+func offerJobs(from sdk.AccAddress, in intent) (sdk.Msg, error) {
+	for i, name := range in.Jobs {
+		if !slices.ContainsFunc(jobs, func(j job) bool { return j.name == name }) {
+			return nil, errors.New("the jobs are answer, characters and train")
+		}
+		if slices.Contains(in.Jobs[:i], name) {
+			return nil, errors.New("name each job once")
+		}
+	}
+	return &dukat.MsgOfferJobs{Sender: from.String(), Jobs: in.Jobs}, nil
+}
+
+// waited is what Pip on this computer counted today: the seconds that all requests of a job waited, added up. He never
+// keeps what anybody asked.
+type waited struct {
+	Day        int64  `json:"day"`
+	Answer     uint32 `json:"answer"`
+	Characters uint32 `json:"characters"`
+}
+
+func reportDay(from sdk.AccAddress, w *waited) (sdk.Msg, error) {
+	if w == nil {
+		return nil, errors.New("a report needs what Pip counted")
+	}
+	return &dukat.MsgReportWaiting{Sender: from.String(), Operator: sdk.ValAddress(from).String(), Answer: w.Answer, Characters: w.Characters}, nil
+}
+
+// askPip reads the count of today. Without a running Pip there is nothing to report.
+func askPip(ctx context.Context, at string) (*waited, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, at, nil)
+	if err != nil {
+		return nil, err
+	}
+	pip := &http.Client{Timeout: 10 * time.Second, Transport: &http.Transport{DisableKeepAlives: true},
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	res, err := pip.Do(req)
+	if err != nil {
+		return nil, errors.New("Pip does not run on this computer, so there is nothing to report. Start him with: dukat-pip start")
+	}
+	defer res.Body.Close()
+	var said struct {
+		Model  string
+		Waited *waited
+	}
+	if res.StatusCode != http.StatusOK || json.NewDecoder(io.LimitReader(res.Body, 16<<10)).Decode(&said) != nil || said.Waited == nil {
+		return nil, errors.New("the Pip on this computer is older than this program and counts nothing. Install him again")
+	}
+	if said.Model != "ready" {
+		return nil, errors.New("Pip's model rests, so this computer does no job for him now")
+	}
+	if said.Waited.Day != time.Now().Unix()/86_400 {
+		return nil, errors.New("Pip's count is of another day")
+	}
+	return said.Waited, nil
+}
+
+func jobWords(msg sdk.Msg) string {
+	switch m := msg.(type) {
+	case *dukat.MsgOfferJobs:
+		if len(m.Jobs) == 0 {
+			return "Your computer takes no more jobs. Your validator goes on as before"
+		}
+		var does []string
+		for _, name := range m.Jobs {
+			does = append(does, jobInWords(name))
+		}
+		words := "Your computer offers to " + strings.Join(does, ", to ") + ". The chain gives it one job at midnight UTC"
+		if m.Helper != "" {
+			words += ". " + m.Helper + " may report for it"
+		}
+		return words
+	case *dukat.MsgReportWaiting:
+		return fmt.Sprintf("Report today's work of your computer: questions waited %d seconds in all, the game's characters %d. Nobody sees what was asked", m.Answer, m.Characters)
+	}
+	return ""
+}
+
+func (p *program) addJobs(root *cobra.Command) {
+	add := func(use, short string, args cobra.PositionalArgs, run func(context.Context, []string) error) {
+		root.AddCommand(&cobra.Command{Use: use, Short: short, Args: args, RunE: func(c *cobra.Command, a []string) error { return run(c.Context(), a) }})
+	}
+	add("jobs", "Show the validators' jobs of today and what they have earned", cobra.NoArgs, func(ctx context.Context, _ []string) error { return p.jobs(ctx) })
+	add("offer WALLET JOB...|none", "Say which jobs your validator's computer takes: answer, characters, train", cobra.MinimumNArgs(2), func(ctx context.Context, a []string) error {
+		names := a[1:]
+		if len(names) == 1 && names[0] == "none" {
+			names = nil
+		}
+		return p.do(ctx, a[0], intent{Do: "offer_jobs", Jobs: names}, "")
+	})
+	add("report WALLET", "Report what your computer did for Pip today. A later report on the same day replaces it", cobra.ExactArgs(1), func(ctx context.Context, a []string) error {
+		w, err := askPip(ctx, pipStatus)
+		if err != nil {
+			return err
+		}
+		return p.do(ctx, a[0], intent{Do: "report_day", Waited: w}, "")
+	})
+}
+
+func (p *program) jobs(ctx context.Context) error {
+	c, err := dial(ctx, p.node)
+	if err != nil {
+		return err
+	}
+	chain := dukat.NewQueryClient(c)
+	got, err := chain.Jobs(ctx, &dukat.QueryJobsRequest{})
+	if err != nil {
+		return plain(err)
+	}
+	pool, err := chain.Training(ctx, &dukat.QueryTrainingRequest{})
+	if err != nil {
+		return plain(err)
+	}
+	names, err := c.names(ctx)
+	if err != nil {
+		return err
+	}
+	held, ok := math.NewIntFromString(pool.Balance)
+	if !ok {
+		return errors.New("the chain's answer cannot be read")
+	}
+	fmt.Printf("The contributor pool holds %s. It pays for the jobs, and no new coins are made for them.\n", inDukaty(held))
+	if !slices.ContainsFunc(got.Workers, func(w dukat.Worker) bool { return len(w.Jobs) > 0 }) {
+		fmt.Println("No validator offers a job yet. To begin: dukat-wallet offer WALLET answer characters")
+		return nil
+	}
+	fmt.Println()
+	day := time.Now().Unix() / 86_400
+	return table(func(row func(...string)) {
+		row("VALIDATOR", "TODAY", "TAKES", "REPORTED TODAY", "EARNED")
+		for _, w := range got.Workers {
+			if len(w.Jobs) == 0 {
+				continue
+			}
+			duty, reported := w.Duty, "no"
+			if duty == "" {
+				duty = "from midnight UTC"
+			}
+			if w.Reported == day {
+				reported = "yes"
+			}
+			earned, ok := math.NewIntFromString(w.Earned)
+			if !ok {
+				earned = math.ZeroInt() // the first time
+			}
+			row(names.of(w.Operator), duty, strings.Join(w.Jobs, ", "), reported, inDukaty(earned))
+		}
+	})
+}

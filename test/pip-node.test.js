@@ -177,7 +177,10 @@ test('the service answers programs on this computer and no web page', async t =>
   assert.deepEqual(got.body, { answer: inEveryLanguage(pipTopic('teams').answer).cs, topic: 'teams', by: 'model', model: 'test model' });
   assert.equal(got.headers['cache-control'], 'no-store');
   assert.equal((await call('/ask', { body: { question: 'Who is Beep?' } })).body.model, null);
-  assert.deepEqual((await call('/status')).body, { model: 'ready', name: 'test model', answers: PIP_FAQ.length + CHAIN_FAQ.length });
+  const { waited, ...status } = (await call('/status')).body;
+  assert.deepEqual(status, { model: 'ready', name: 'test model', answers: PIP_FAQ.length + CHAIN_FAQ.length });
+  // For the validator's daily report: seconds only, rounded up, and none for the job nobody asked for.
+  assert.deepEqual(waited, { day: Math.floor(Date.now() / 86_400_000), answer: 1, characters: 0 });
   assert.equal((await call('/ask', { body: { question }, headers: { origin: 'https://example.org' } })).status, 403);
   assert.equal((await call('/ask', { body: { question }, headers: { host: 'pip.example.org' } })).status, 403);
   assert.equal((await call('/ask', { body: { question }, headers: { 'content-type': 'text/plain' } })).status, 415);
