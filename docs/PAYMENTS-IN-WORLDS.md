@@ -79,5 +79,5 @@ Taking part in decisions stays free: coins to or from the Assembly's four contra
 - **Keplr's own Send button.** The wallet page works out the right fee. In Keplr itself, "low" covers payments up to 10 dukáty, "average" up to 1,000 and "high" any amount. A fee that is too small is refused before anything is paid.
 - **Moving.** `workshop carry` does not take earnings, deposits or waiting fees to a new chain yet. Collect and pause first.
 - **The Assembly's vote.** The timelock contract has no action for these numbers yet, so today they come from the genesis.
-- **The Charter.** It does not know this rule yet. It would have to say that a world's owner may be paid for carrying payments, before this runs anywhere but on a practice chain.
+- **The Charter.** Part X names the carrying fee and who shares it since 25 December 2026. The numbers above are the practice chain's, and the Assembly sets them.
 - **Before real money.** An NFT that brings income needs legal advice (MiCA and securities law) and an outside review. Nobody outside the project has looked at this code.
