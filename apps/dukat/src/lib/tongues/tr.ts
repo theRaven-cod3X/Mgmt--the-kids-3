@@ -2106,6 +2106,15 @@ export const words: Book = {
 	'The passphrase now': 'Şimdiki parola cümlesi',
 	'The new passphrase': 'Yeni parola cümlesi',
 	'The old key files are deleted once every wallet opens with the new lock. The addresses and the 24 words stay the same. Older versions of this app and of dukat-wallet cannot open them any more, and a copy that you made earlier keeps its old lock.': 'Eski anahtar dosyaları, her cüzdan yeni kilitle açıldıktan sonra silinir. Adresler ve 24 kelime aynı kalır. Bu uygulamanın ve dukat-wallet’ın eski sürümleri onları artık açamaz, daha önce aldığın bir kopya da eski kilidini korur.',
+	'Planet {0}': 'Gezegen {0}',
+	'Planet {0}, growing now': 'Gezegen {0}, şimdi büyüyor',
+	'The next planet begins by itself as soon as this one is ready.': 'Bu gezegen hazır olur olmaz sıradaki kendiliğinden başlar.',
+	'Its land is now a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'Toprağı artık Blok Dünyaları’nın bir parçası. İlk gezegende herkes yürüyebilir, sonrakilere ise bir gemi gider.',
+	'False drawings': 'Yanlış çizimler',
+	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'Her doğrulayıcı diğerlerinin çizimlerini denetler. İlk yanlış çizim bir uyarıdır. Sonraki her biri, onu gönderen doğrulayıcının payının %5’ine mal olur.',
+	'{0} false, the last one on planet {1}': '{0} yanlış, sonuncusu gezegen {1} üzerinde',
+	'It has lost {0}.': '{0} kaybetti.',
+	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'Kendi payı şu tarihe kadar yeniden 1.000 DUKT olmalı: {0}. Yoksa dinlenmesi gerekebilir.',
 };
 
 export const chain: Book = {

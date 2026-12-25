@@ -2106,6 +2106,15 @@ export const words: Book = {
 	'The passphrase now': 'عبارة المرور الحالية',
 	'The new passphrase': 'عبارة المرور الجديدة',
 	'The old key files are deleted once every wallet opens with the new lock. The addresses and the 24 words stay the same. Older versions of this app and of dukat-wallet cannot open them any more, and a copy that you made earlier keeps its old lock.': 'تُحذف ملفات المفاتيح القديمة بعد أن تُفتح كل محفظة بالقفل الجديد. تبقى العناوين والكلمات الـ24 كما هي. لا تستطيع النسخ الأقدم من هذا التطبيق ومن dukat-wallet فتحها بعد ذلك، والنسخة التي صنعتها من قبل تحتفظ بقفلها القديم.',
+	'Planet {0}': 'الكوكب {0}',
+	'Planet {0}, growing now': 'الكوكب {0}، ينمو الآن',
+	'The next planet begins by itself as soon as this one is ready.': 'يبدأ الكوكب التالي من تلقاء نفسه حالما يجهز هذا.',
+	'Its land is now a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'صارت أرضه الآن جزءًا من عوالم المكعبات. يستطيع الجميع المشي على الكوكب الأول، وإلى الكواكب التالية تذهب سفينة.',
+	'False drawings': 'رسمات خاطئة',
+	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'يفحص كل مدقّق رسمات الآخرين. الرسمة الخاطئة الأولى تحذير. وكل واحدة بعدها تكلّف المدقّق الذي أرسلها 5% من وديعته.',
+	'{0} false, the last one on planet {1}': 'الخاطئة: {0}، وآخرها على الكوكب {1}',
+	'It has lost {0}.': 'خسر {0}.',
+	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'يجب أن تعود وديعته الخاصة إلى 1,000 DUKT حتى {0}. وإلا فقد يضطر إلى التوقف.',
 };
 
 export const chain: Book = {

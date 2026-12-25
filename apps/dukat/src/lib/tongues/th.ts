@@ -2106,6 +2106,15 @@ export const words: Book = {
 	'The passphrase now': 'วลีรหัสผ่านตอนนี้',
 	'The new passphrase': 'วลีรหัสผ่านใหม่',
 	'The old key files are deleted once every wallet opens with the new lock. The addresses and the 24 words stay the same. Older versions of this app and of dukat-wallet cannot open them any more, and a copy that you made earlier keeps its old lock.': 'ไฟล์กุญแจเก่าจะถูกลบเมื่อกระเป๋าเงินทุกใบเปิดด้วยตัวล็อกใหม่ได้แล้ว ที่อยู่และคำ 24 คำยังเหมือนเดิม แอปนี้และ dukat-wallet เวอร์ชันเก่าจะเปิดไม่ได้อีก และสำเนาที่คุณทำไว้ก่อนหน้านี้ยังใช้ตัวล็อกเก่า',
+	'Planet {0}': 'ดาวเคราะห์ {0}',
+	'Planet {0}, growing now': 'ดาวเคราะห์ {0} กำลังเติบโต',
+	'The next planet begins by itself as soon as this one is ready.': 'ดาวเคราะห์ดวงถัดไปจะเริ่มเองทันทีที่ดวงนี้พร้อม',
+	'Its land is now a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'ผืนดินของมันเป็นส่วนหนึ่งของโลกแห่งบล็อกแล้ว ทุกคนเดินบนดาวเคราะห์ดวงแรกได้ และมีเรือไปยังดวงต่อ ๆ ไป',
+	'False drawings': 'ภาพวาดที่ผิด',
+	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'ผู้ตรวจสอบทุกรายตรวจภาพวาดของรายอื่น ภาพผิดครั้งแรกเป็นคำเตือน ครั้งต่อ ๆ ไปแต่ละครั้งทำให้ผู้ตรวจสอบที่ส่งมาเสียเหรียญค้ำ 5%',
+	'{0} false, the last one on planet {1}': 'ผิด {0} ภาพ ล่าสุดบนดาวเคราะห์ {1}',
+	'It has lost {0}.': 'เสียไปแล้ว {0}',
+	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'เหรียญค้ำของตัวเองต้องกลับมาเป็น 1,000 DUKT ภายใน {0} ไม่เช่นนั้นอาจต้องหยุดพัก',
 };
 
 export const chain: Book = {

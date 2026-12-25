@@ -97,6 +97,7 @@ type ask struct {
 	Day        uint32   `json:"day"`    // today: an earlier one
 	Film       bool     `json:"film"`   // today: its pictures up to now too
 	Planet     bool     `json:"planet"` // search: for this game's planet, not for a bigger board
+	Number     uint32   `json:"number"` // planet, planet_picture: which one, 0 for the one that grows
 }
 
 func serveDesktop(ctx context.Context, dir, node string, in io.Reader, out io.Writer) error {
@@ -218,9 +219,9 @@ func (d *desk) answer(ctx context.Context, do string, a ask) (any, error) {
 	case "jobs":
 		return c.jobsOf(ctx, who, pipStatus)
 	case "planet":
-		return c.planet(ctx)
+		return c.planet(ctx, who, a.Number)
 	case "planet_picture":
-		return c.planetPicture(ctx)
+		return c.planetPicture(ctx, a.Number)
 	case "try": // a proposal by its number, or the one in the intent. Nothing is signed or sent
 		return c.try(ctx, a.Proposal, a.Intent.Proposal)
 	case "prepare":

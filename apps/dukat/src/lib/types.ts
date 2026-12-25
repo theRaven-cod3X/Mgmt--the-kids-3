@@ -437,5 +437,7 @@ export type Planet = {
 	race?: { side: number; target: number; until: number; won: boolean };
 	grounds: { side: number; name?: string; paid?: string }[];
 	planted: { world: string; owner: string; side: number }[];
+	/** Validators that handed in false drawings, on all planets. */
+	faults: { name: string; mine: boolean; count: number; planet: number; burned?: string; topUpBy?: number }[];
 };
 export type Alarm = 'asleep' | 'waits' | 'jailed' | 'late';

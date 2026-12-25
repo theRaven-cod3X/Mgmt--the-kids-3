@@ -2106,6 +2106,15 @@ export const words: Book = {
 	'The passphrase now': 'Η τωρινή φράση πρόσβασης',
 	'The new passphrase': 'Η νέα φράση πρόσβασης',
 	'The old key files are deleted once every wallet opens with the new lock. The addresses and the 24 words stay the same. Older versions of this app and of dukat-wallet cannot open them any more, and a copy that you made earlier keeps its old lock.': 'Τα παλιά αρχεία κλειδιών διαγράφονται μόλις κάθε πορτοφόλι ανοίξει με τη νέα κλειδαριά. Οι διευθύνσεις και οι 24 λέξεις μένουν ίδιες. Παλιότερες εκδόσεις της εφαρμογής και του dukat-wallet δεν μπορούν πια να τα ανοίξουν, και ένα αντίγραφο που έκανες νωρίτερα κρατά την παλιά του κλειδαριά.',
+	'Planet {0}': 'Πλανήτης {0}',
+	'Planet {0}, growing now': 'Πλανήτης {0}, μεγαλώνει τώρα',
+	'The next planet begins by itself as soon as this one is ready.': 'Ο επόμενος πλανήτης αρχίζει μόνος του μόλις είναι έτοιμος αυτός.',
+	'Its land is now a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'Η γη του είναι τώρα μέρος των Κόσμων των Κύβων. Στον πρώτο πλανήτη μπορούν να περπατήσουν όλοι, και στους επόμενους πάει ένα πλοίο.',
+	'False drawings': 'Ψευδή σχέδια',
+	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'Κάθε επικυρωτής ελέγχει τα σχέδια των άλλων. Το πρώτο ψευδές είναι προειδοποίηση. Κάθε επόμενο κοστίζει στον επικυρωτή που το έστειλε το 5% του μεριδίου του.',
+	'{0} false, the last one on planet {1}': 'Ψευδή: {0}, το τελευταίο στον πλανήτη {1}',
+	'It has lost {0}.': 'Έχασε {0}.',
+	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'Το δικό του μερίδιο πρέπει να είναι ξανά στα 1.000 DUKT έως {0}. Αλλιώς ίσως χρειαστεί να ξεκουραστεί.',
 };
 
 export const chain: Book = {

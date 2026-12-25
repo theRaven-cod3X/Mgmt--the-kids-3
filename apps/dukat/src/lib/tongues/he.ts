@@ -2106,6 +2106,15 @@ export const words: Book = {
 	'The passphrase now': 'משפט הסיסמה הנוכחי',
 	'The new passphrase': 'משפט הסיסמה החדש',
 	'The old key files are deleted once every wallet opens with the new lock. The addresses and the 24 words stay the same. Older versions of this app and of dukat-wallet cannot open them any more, and a copy that you made earlier keeps its old lock.': 'קובצי המפתחות הישנים נמחקים ברגע שכל ארנק נפתח במנעול החדש. הכתובות ו-24 המילים נשארות אותו דבר. גרסאות ישנות יותר של האפליקציה הזאת ושל dukat-wallet כבר לא יכולות לפתוח אותם, ועותק מוקדם יותר נשאר עם המנעול הישן שלו.',
+	'Planet {0}': 'כוכב לכת {0}',
+	'Planet {0}, growing now': 'כוכב לכת {0}, גדל עכשיו',
+	'The next planet begins by itself as soon as this one is ready.': 'כוכב הלכת הבא מתחיל מעצמו ברגע שזה מוכן.',
+	'Its land is now a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'האדמה שלו היא עכשיו חלק מעולמות הקוביות. כולם יכולים ללכת על כוכב הלכת הראשון, ואל הבאים שטה ספינה.',
+	'False drawings': 'ציורים שגויים',
+	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'כל מאמת בודק את הציורים של האחרים. הציור השגוי הראשון הוא אזהרה. כל אחד אחריו עולה 5% מההפקדה של המאמת ששלח אותו.',
+	'{0} false, the last one on planet {1}': 'שגויים: {0}, האחרון בכוכב לכת {1}',
+	'It has lost {0}.': 'הוא הפסיד {0}.',
+	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'ההפקדה שלו עצמו צריכה לחזור ל-1,000 DUKT עד {0}. אחרת ייתכן שיצטרך לנוח.',
 };
 
 export const chain: Book = {

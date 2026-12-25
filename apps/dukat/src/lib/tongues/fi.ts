@@ -2106,6 +2106,15 @@ export const words: Book = {
 	'The passphrase now': 'Nykyinen tunnuslause',
 	'The new passphrase': 'Uusi tunnuslause',
 	'The old key files are deleted once every wallet opens with the new lock. The addresses and the 24 words stay the same. Older versions of this app and of dukat-wallet cannot open them any more, and a copy that you made earlier keeps its old lock.': 'Vanhat avaintiedostot poistetaan, kun jokainen lompakko aukeaa uudella lukolla. Osoitteet ja 24 sanaa pysyvät samoina. Tämän sovelluksen ja dukat-walletin vanhemmat versiot eivät enää avaa niitä, ja aiemmin tekemäsi kopio pitää vanhan lukkonsa.',
+	'Planet {0}': 'Planeetta {0}',
+	'Planet {0}, growing now': 'Planeetta {0}, kasvaa nyt',
+	'The next planet begins by itself as soon as this one is ready.': 'Seuraava planeetta alkaa itsestään heti, kun tämä on valmis.',
+	'Its land is now a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'Sen maa on nyt osa Palikkamaailmoja. Ensimmäisellä planeetalla voivat kävellä kaikki, ja myöhemmille pääsee laivalla.',
+	'False drawings': 'Väärät piirrokset',
+	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'Jokainen validaattori tarkistaa muiden piirrokset. Ensimmäinen väärä on varoitus. Jokainen seuraava maksaa sen lähettäneelle validaattorille 5 % osuudesta.',
+	'{0} false, the last one on planet {1}': 'Vääriä: {0}, viimeisin planeetalla {1}',
+	'It has lost {0}.': 'Se on menettänyt {0}.',
+	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'Sen oman osuuden on oltava taas 1 000 DUKT viimeistään {0}. Muuten se voi joutua lepäämään.',
 };
 
 export const chain: Book = {

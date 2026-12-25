@@ -2106,6 +2106,15 @@ export const words: Book = {
 	'The passphrase now': 'Kaulisiri ya sasa',
 	'The new passphrase': 'Kaulisiri mpya',
 	'The old key files are deleted once every wallet opens with the new lock. The addresses and the 24 words stay the same. Older versions of this app and of dukat-wallet cannot open them any more, and a copy that you made earlier keeps its old lock.': 'Faili za zamani za funguo hufutwa kila pochi ikishafunguka kwa kufuli mpya. Anwani na maneno 24 yanabaki yaleyale. Matoleo ya zamani ya programu hii na ya dukat-wallet hayawezi kuzifungua tena, na nakala uliyotengeneza mapema inabaki na kufuli yake ya zamani.',
+	'Planet {0}': 'Sayari {0}',
+	'Planet {0}, growing now': 'Sayari {0}, inakua sasa',
+	'The next planet begins by itself as soon as this one is ready.': 'Sayari inayofuata inaanza yenyewe mara tu hii ikiwa tayari.',
+	'Its land is now a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'Ardhi yake sasa ni sehemu ya Dunia za Matofali. Kila mtu anaweza kutembea kwenye sayari ya kwanza, na meli huenda kwenye zile za baadaye.',
+	'False drawings': 'Michoro isiyo sahihi',
+	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'Kila mthibitishaji hukagua michoro ya wengine. Mchoro wa kwanza usio sahihi ni onyo. Kila unaofuata unamgharimu mthibitishaji aliyeutuma 5% ya dhamana yake.',
+	'{0} false, the last one on planet {1}': 'Isiyo sahihi: {0}, wa mwisho kwenye sayari {1}',
+	'It has lost {0}.': 'Amepoteza {0}.',
+	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'Dhamana yake mwenyewe lazima irudi kuwa 1,000 DUKT kufikia {0}. La sivyo huenda akalazimika kupumzika.',
 };
 
 export const chain: Book = {
