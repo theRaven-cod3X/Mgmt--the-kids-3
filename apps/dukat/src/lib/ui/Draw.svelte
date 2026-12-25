@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/tongue.ts';
 	// A board of buttons. The arrow keys move, and a finger or a mouse draws a line.
 	let { n, cells = $bindable(), label }: { n: number; cells: number[]; label: string } = $props();
 	let host: HTMLElement;
@@ -35,6 +36,6 @@
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div class="grid" style:--n={n} role="group" aria-label={label} bind:this={host} onpointerdown={down} onpointermove={move} onpointerup={() => (line = null)} onpointercancel={() => (line = null)} onkeydown={key}>
 	{#each cells as on, i (i)}
-		<button type="button" tabindex={i === at ? 0 : -1} aria-pressed={Boolean(on)} aria-label="Row {Math.floor(i / n) + 1}, column {(i % n) + 1}" onclick={(e) => press(e, i)} onfocus={() => (at = i)}></button>
+		<button type="button" tabindex={i === at ? 0 : -1} aria-pressed={Boolean(on)} aria-label={t('Row {0}, column {1}', Math.floor(i / n) + 1, (i % n) + 1)} onclick={(e) => press(e, i)} onfocus={() => (at = i)}></button>
 	{/each}
 </div>

@@ -2,6 +2,7 @@
 	// A world as a moving picture: its life from the first game to now, over and over, in at most half a minute.
 	import { wallet } from '#lib/api.ts';
 	import { colourOf, paint, replay, stagesOf } from '#lib/board.ts';
+	import { t } from '#lib/tongue.ts';
 	import type { Film, World } from '#lib/types.ts';
 	let { world }: { world: World } = $props();
 	let canvas: HTMLCanvasElement;
@@ -55,4 +56,4 @@
 </script>
 
 <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
-<canvas width="256" height="256" bind:this={canvas} role="img" aria-label="The life of the world, from its first game to now"></canvas>
+<canvas width="256" height="256" bind:this={canvas} role="img" aria-label={t('The life of the world, from its first game to now')}></canvas>

@@ -4,6 +4,9 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { EXAM } from '../src/lib/exam.ts';
 import { SPECIES } from '../src/lib/fossils.ts';
+import { TILES } from '../src/lib/land.ts';
+import { PATTERNS } from '../src/lib/patterns.ts';
+import { PUZZLES } from '../src/lib/puzzles.ts';
 import { CHAPTERS, LEVELS, QUESTS } from '../src/lib/quests.ts';
 import { STORY } from '../src/lib/story.ts';
 import { coins, count, dir, heard, nice, speak, t, TONGUES, typed } from '../src/lib/tongue.ts';
@@ -22,7 +25,7 @@ const read = (file) => readFileSync(new URL(file, SOURCE), 'utf8');
 /** Every English text the window translates: what stands in t('…'), and the tables it draws from. */
 function texts() {
 	const all = new Set();
-	for (const file of readdirSync(SOURCE, { recursive: true }).filter((f) => /\.(ts|svelte)$/.test(f) && !/tongue\.ts$|tongues\//.test(f)))
+	for (const file of readdirSync(SOURCE, { recursive: true }).filter((f) => /\.(ts|svelte)$|planet-map\.js$/.test(f) && !/tongue\.ts$|tongues\//.test(f)))
 		for (const [, one, other] of read(file).matchAll(/\bt\((?:[^'()]*\? )?'([^']+)'(?: : '([^']+)')?/g)) {
 			all.add(one);
 			if (other) all.add(other);
@@ -32,6 +35,9 @@ function texts() {
 	table(CHAPTERS, 'name', 'says');
 	table(LEVELS, 'name', 'says');
 	table(SPECIES, 'name', 'says');
+	table(PATTERNS, 'name', 'does');
+	table(PUZZLES, 'name', 'goal', 'says');
+	TILES.forEach((name) => all.add(name));
 	table(EXAM, 'ask', 'answers', 'why');
 	for (const [file, name] of [['lib/senate.ts', 'STANCES'], ['lib/ui/Trial.svelte', 'POTS']])
 		for (const [, says] of new RegExp(`const ${name}\\b.*?};`, 's').exec(read(file))[0].matchAll(/: '([^']+)'/g)) all.add(says);

@@ -47,7 +47,7 @@ The host's own computer serves the pages of `dukat-wallet page` to its owner's p
 
 What to look for on a real iPhone, because nobody has tried it: whether Keplr there takes a chain that a page suggests. If it does, the balance appears and a payment asks for a signature. If it does not, the page shows Keplr's own words and nothing has changed.
 
-The page takes only devices that somebody signed in to with an account of the network. A guest's device has a tag and no account, and the page refuses it. It closes with the app and keeps its address. Funnel stays off, because it opens a page to the whole internet.
+The page takes only devices that somebody signed in to with an account of the network. That is every person in the network, not only the owner: others can look, but not sign. A guest's device has a tag and no account, and the page refuses it. It closes with the app and keeps its address. Funnel stays off, because it opens a page to the whole internet.
 
 ## How it works
 
