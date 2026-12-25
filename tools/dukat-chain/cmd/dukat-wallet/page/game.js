@@ -469,11 +469,13 @@ function work(w, planet = false) {
     box.append(el('p', { textContent: planet ? 'Your computer can look for the planet. It often takes less than a minute.' : 'You are in. Your computer can look for the board now.' }));
     button('Start looking', 'go', quietly(() => search(w.id, planet)));
   } else if (s.found) {
-    box.append(el('p', { textContent: 'Found after ' + plural(s.tries, 'try', 'tries') + ' in ' + time(s.seconds) + '.' }));
+    box.append(el('p', { textContent: (planet ? 'The planet is found.' : 'The board is found.') + ' It waits here until you hand it in.' }), el('p', { className: 'quiet', textContent: 'Found after ' + plural(s.tries, 'try', 'tries') + ' in ' + time(s.seconds) + '.' }));
     button('Hand it in', 'go', press({ do: planet ? 'find_planet' : 'solve_world', world: w.id, nonce: s.nonce }, planet ? opened : solved));
   } else {
-    box.append(el('p', { textContent: 'Looking. ' + plural(s.tries, 'try', 'tries') + ' in ' + time(s.seconds) + '.' }),
-      el('p', { className: 'quiet small', textContent: 'It goes on when you close this page, until you stop it or end dukat-wallet.' }));
+    box.append(el('p', { textContent: 'Looking. ' + plural(s.tries, 'try', 'tries') + ' in ' + time(s.seconds) + '.' }));
+    if (!planet) box.append(el('p', { textContent: 'Each try plays a new board, which has to live for ' + count(w.asked.target) + ' generations.' }));
+    if (s.usual && s.tries > 9 && s.seconds) box.append(el('p', { textContent: 'On average it takes about ' + count(s.usual) + ' tries: ' + time(Math.round(s.usual * s.seconds / s.tries)) + ' on this computer. Luck decides, so it can end at once or take several times longer.' }));
+    box.append(el('p', { className: 'quiet small', textContent: 'It goes on when you close this page, until you stop it or end dukat-wallet. When you open that again, it goes on from here.' }));
     button('Stop', 'cancel', quietly(() => search('')));
   }
   box.append(acts);
@@ -541,7 +543,7 @@ function card(w) {
   if (w.planet) text.append(el('p', {}, el('a', { href: 'realm.html#planet=' + w.planet.id, textContent: 'Its planet: ' + w.planet.name })));
   if (mine && w.opens) button('Open its planet', () => openPlanet(w), 'go');
   if (mine && w.next) button('Grow it', () => askToGrow(w), w.opens ? '' : 'go');
-  if (page.me && w.asked && !w.stake) button(mine ? 'Look for the board' : 'Join with a stake', () => stake(w), mine ? '' : 'go');
+  if (page.me && w.asked && !w.stake) button(mine ? 'Look for the board' : 'Join with a stake', () => stake(w), 'go');
   button(w.side > 32 ? 'Watch it grow' : m ? 'Watch the match' : 'Watch it live', async () => { try { await watch(w.id); } catch (e) { tell('Not done', whyNot(e)); } });
   if (w.stake) button('Take your stake back', press({ do: 'leave_world', world: w.id }, 'Your stake is back'));
   if (w.sought?.mine) button('Stop looking for its planet', press({ do: 'drop_planet', world: w.id }, 'Stopped. The fee is back'));

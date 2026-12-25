@@ -219,8 +219,14 @@
 	{const s = $derived(game?.search?.world === w.id && game.search.address === me && Boolean(game.search.planet) === planet ? game.search : null)}
 	<div class="search">
 		{#if !s}<p>{planet ? t('Your computer can look for the planet. It often takes less than a minute.') : t('You are in. Your computer can look for the board now.')}</p><div class="acts"><button class="go" onclick={() => search(w.id, planet)}>{t('Start looking')}</button></div>
-		{:else if s.found}<p>{t('Tries: {0}. Time: {1}.', s.tries, time(s.seconds))}</p><div class="acts"><button class="go" onclick={planet ? find(w, s.nonce) : solve(w, s.nonce)}>{t('Hand it in')}</button></div>
-		{:else}<p>{t('Tries: {0}. Time: {1}.', s.tries, time(s.seconds))}</p><p class="quiet small">{t('It goes on while this app is open.')}</p><div class="acts"><button class="cancel" onclick={() => wallet('search_end').then(look)}>{t('Stop')}</button></div>{/if}
+		{:else if s.found}<p>{t('Found. It waits here until you hand it in.')}</p><p class="quiet">{t('Tries: {0}. Time: {1}.', s.tries, time(s.seconds))}</p><div class="acts"><button class="go" onclick={planet ? find(w, s.nonce) : solve(w, s.nonce)}>{t('Hand it in')}</button></div>
+		{:else}
+			<p>{t('Tries: {0}. Time: {1}.', s.tries, time(s.seconds))}</p>
+			{#if !planet && w.asked}<p>{t('Each try plays a new board, which has to live for {0|generation|generations}.', w.asked.target)}</p>{/if}
+			{#if s.usual && s.tries > 9 && s.seconds}<p>{t('On average it takes about {0} tries: {1} on this computer. Luck decides, so it can end at once or take several times longer.', s.usual, time((s.usual * s.seconds) / s.tries))}</p>{/if}
+			<p class="quiet small">{t('It goes on while this app is open, and from here when you open the app again.')}</p>
+			<div class="acts"><button class="cancel" onclick={() => wallet('search_end').then(look)}>{t('Stop')}</button></div>
+		{/if}
 	</div>
 {/snippet}
 {#snippet card(w: World)}
@@ -251,7 +257,7 @@
 					{#if w.planet}{const id = $derived(w.planet.id)}<button class="go" disabled={opening} onclick={() => visit(id)}>{opening ? t('Opening…') : t('Go there')}</button>{/if}
 					{#if mine && w.opens}<button class="go" onclick={() => open('planet', w)}>{t('Open its planet')}</button>{/if}
 					{#if mine && w.next}<button class={w.opens ? '' : 'go'} onclick={() => open('grow', w)}>{t('Grow it')}</button>{/if}
-					{#if me && w.asked && !w.stake}<button class={mine ? '' : 'go'} onclick={() => open('join', w)}>{mine ? t('Look for the board') : t('Join with a stake')}</button>{/if}
+					{#if me && w.asked && !w.stake}<button class="go" onclick={() => open('join', w)}>{mine ? t('Look for the board') : t('Join with a stake')}</button>{/if}
 					<button onclick={() => watch(w.id)}>{t('Watch it live')}</button>
 					{#if w.stake}<button onclick={act({ do: 'leave_world', world: w.id }, t('Your coins are back'))}>{t('Take your stake back')}</button>{/if}
 					{#if mine && w.asked}<button onclick={act({ do: 'close_world', world: w.id }, t('Your coins are back'))}>{t('Close the request')}</button>{/if}

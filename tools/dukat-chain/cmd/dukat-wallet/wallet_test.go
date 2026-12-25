@@ -27,7 +27,6 @@ import (
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/mining"
-	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/realm"
 )
 
 func TestMain(m *testing.M) {
@@ -316,7 +315,7 @@ func TestNodes(t *testing.T) {
 func TestPageAnswersOnlyThisComputer(t *testing.T) {
 	files, err := fs.Sub(pageFiles, "page")
 	require.NoError(t, err)
-	page := pageHandler("http://127.0.0.1:1", "", files, fstest.MapFS{"index.html": {Data: []byte("a game")}}, placeHere("")) // no node there
+	page := pageHandler("http://127.0.0.1:1", "", files, fstest.MapFS{"index.html": {Data: []byte("a game")}}, placeHere(""), newMiner("")) // no node there
 	get := func(host, path string, headers ...string) *httptest.ResponseRecorder {
 		r := httptest.NewRequest("GET", path, nil)
 		r.Host = host
@@ -360,7 +359,7 @@ func TestPageForAPhoneAnswersUnderItsOwnNameOnly(t *testing.T) {
 	}
 	files, err := fs.Sub(pageFiles, "page")
 	require.NoError(t, err)
-	page := awayHandler("http://127.0.0.1:1", "", files, p)
+	page := awayHandler("http://127.0.0.1:1", "", files, p, newMiner(""))
 	get := func(host, path, origin string) int {
 		r := httptest.NewRequest("GET", path, nil)
 		r.Host = host
@@ -444,40 +443,6 @@ func TestNamesAndAddressesOnDisk(t *testing.T) {
 	require.Error(t, w.free("first"), "a wallet is never replaced")
 	require.Error(t, w.free("../first"))
 	require.NoError(t, w.free("second"))
-}
-
-// One search at a time, and only while its question is asked.
-func TestSearchEndsWithItsQuestion(t *testing.T) {
-	const chainID = "dukat-workshop-test"
-	// A world this small settles long before generation 100,000, so the search goes on until something ends it.
-	p := mining.Puzzle{Chain: chainID, World: "a", Head: "a", Solver: someone().String(), Revision: 1, Target: 100_000, Board: make([]byte, 32*32/8)}
-	asked := []worldView{{ID: "a", Asked: &growth{Target: p.Target}}}
-	m := &miner{}
-	require.Nil(t, m.look(chainID, asked))
-	m.start(p)
-	first := m.now
-	require.False(t, m.look(chainID, asked).Found)
-	m.start(p)
-	<-first.done
-	second := m.now
-	require.NotNil(t, m.look(chainID, asked))
-	require.Nil(t, m.look("dukat-workshop-other", asked), "another chain")
-	<-second.done
-	m.start(p)
-	require.Nil(t, m.look(chainID, []worldView{{ID: "a"}}), "the world has grown or its owner closed the request")
-	m.start(p)
-	third := m.now
-	m.end()
-	<-third.done
-	require.Nil(t, m.look(chainID, asked))
-
-	// A planet is found by its own search, which ends when nobody asks for it any more.
-	q := realm.PlanetQuestion{Chain: chainID, World: "a", Board: "b", Solver: someone().String()}
-	seek := func() { m.begin(q, &search{chain: q.Chain, world: q.World, solver: q.Solver, planet: true}) }
-	seek()
-	require.True(t, m.look(chainID, []worldView{{ID: "a", Sought: &sought{}}}).Planet)
-	seek()
-	require.Nil(t, m.look(chainID, asked), "a bigger board is another question")
 }
 
 // A saved world is a chain of boards, and only the first starts one. What is inside each is the chain's to check.

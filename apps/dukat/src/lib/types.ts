@@ -204,7 +204,7 @@ export type Game = {
 	mail?: Mail;
 	/** The big world (docs/REALM.md), if this chain has one. nextAge is in seconds, or 0 in the last age. */
 	realm?: { age: string; nextAge: number };
-	search?: { world: string; address: string; tries: number; seconds: number; found: boolean; nonce: number; planet?: boolean };
+	search?: { world: string; address: string; tries: number; usual?: number; seconds: number; found: boolean; nonce: number; planet?: boolean };
 	/** What opening a planet costs: the fee for whoever finds it, and that for the first land. Empty on a chain without planets. */
 	planetFee?: string;
 	landFee?: string;
