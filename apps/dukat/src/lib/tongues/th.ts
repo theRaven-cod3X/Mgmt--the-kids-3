@@ -192,7 +192,6 @@ export const words: Book = {
 	'Your chain runs.': 'เชนของคุณทำงานอยู่',
 	'Making the signing key and the card.': 'กำลังสร้างกุญแจลงนามและบัตร',
 	'The card is ready.': 'บัตรพร้อมแล้ว',
-	'This file is too big for an invitation.': 'ไฟล์นี้ใหญ่เกินกว่าจะเป็นคำเชิญ',
 	'Joining the chain. The node now fetches every block there is.': 'กำลังเข้าร่วมเชน ตอนนี้โหนดกำลังดึงทุกบล็อกที่มีอยู่',
 	'This computer belongs to the chain.': 'คอมพิวเตอร์เครื่องนี้เป็นส่วนหนึ่งของเชน',
 	'Your validator is in': 'ผู้ตรวจสอบของคุณเข้ามาแล้ว',
@@ -584,7 +583,6 @@ export const words: Book = {
 	'The new version does not need this: your chain can go on with it, and everything stays. A new chain starts every balance, stake and world anew.': 'เวอร์ชันใหม่ไม่จำเป็นต้องทำสิ่งนี้ เชนของคุณไปต่อด้วยเวอร์ชันใหม่ได้ และทุกอย่างยังอยู่ เชนใหม่เริ่มยอดเงิน เหรียญค้ำ และโลกทั้งหมดใหม่จากศูนย์',
 	'Propose version {0}?': 'เสนอเวอร์ชัน {0} ไหม',
 	'The members vote on exactly this program, by its fingerprint. When they agree, the chain stops at a block that it names, and every validator starts the new version there.': 'สมาชิกลงคะแนนให้โปรแกรมนี้โดยเฉพาะ ตามลายนิ้วมือของมัน เมื่อเห็นชอบ เชนจะหยุดที่บล็อกที่มันระบุ และผู้ตรวจสอบทุกรายเริ่มเวอร์ชันใหม่ที่นั่น',
-	'Afterwards a new computer cannot join this chain yet. If another one is to become a validator, let it in first.': 'หลังจากนั้นคอมพิวเตอร์เครื่องใหม่ยังเข้าร่วมเชนนี้ไม่ได้ ถ้าจะมีอีกเครื่องเป็นผู้ตรวจสอบ ให้เข้ามาก่อน',
 	'Fingerprint (SHA-256)': 'ลายนิ้วมือ (SHA-256)',
 	'Refuse the new version?': 'ปฏิเสธเวอร์ชันใหม่ไหม',
 	'Going on without the new version.': 'กำลังไปต่อโดยไม่ใช้เวอร์ชันใหม่',
@@ -2258,7 +2256,9 @@ export const chain: Book = {
 	'That chain runs another version of the program. Both computers need the same version. Nothing was changed.': 'เชนนั้นใช้โปรแกรมคนละเวอร์ชัน คอมพิวเตอร์ทั้งสองต้องใช้เวอร์ชันเดียวกัน ไม่มีอะไรเปลี่ยน',
 	'Version {0} could not make its first block, so the old program is back. The chain still waits at block {1}, and nothing is lost. To go on without the new version: dukat-laptop keep-version.': 'เวอร์ชัน {0} สร้างบล็อกแรกไม่ได้ โปรแกรมเก่าจึงกลับมา เชนยังรออยู่ที่บล็อก {1} และไม่มีอะไรสูญหาย ถ้าจะไปต่อโดยไม่ใช้เวอร์ชันใหม่: dukat-laptop keep-version',
 	'Version {0} made blocks and then stopped. The chain belongs to it now, so it stays. See the lines above, then: dukat-laptop start.': 'เวอร์ชัน {0} สร้างบล็อกแล้วหยุด ตอนนี้เชนเป็นของเวอร์ชันนี้ มันจึงอยู่ต่อ ดูบรรทัดด้านบน แล้วสั่ง: dukat-laptop start',
-	'This chain has gone on with a newer version since its first block. A new computer cannot follow it from the beginning yet. Nothing was changed.': 'เชนนี้เปลี่ยนไปใช้เวอร์ชันใหม่กว่าตั้งแต่หลังบล็อกแรก คอมพิวเตอร์เครื่องใหม่ยังตามตั้งแต่ต้นไม่ได้ ไม่มีอะไรเปลี่ยน',
+	'This chain waits for a new version. Go on with that first. Nothing was changed.': 'เชนนี้กำลังรอเวอร์ชันใหม่ ไปต่อด้วยเวอร์ชันนั้นก่อน ไม่มีอะไรเปลี่ยนแปลง',
+	'There is too little free disk for the blocks of the chain. Nothing was changed.': 'พื้นที่ว่างในดิสก์น้อยเกินไปสำหรับบล็อกของเชน ไม่มีอะไรเปลี่ยนแปลง',
+	'This file is too big for an invitation.': 'ไฟล์นี้ใหญ่เกินกว่าจะเป็นคำเชิญ',
 	'A part of the app is missing. Install it again.': 'ส่วนหนึ่งของแอปหายไป ติดตั้งใหม่อีกครั้ง',
 	'World {0}': 'โลก {0}'
 };

@@ -192,7 +192,6 @@ export const words: Book = {
 	'Your chain runs.': 'A láncod fut.',
 	'Making the signing key and the card.': 'Készül az aláírókulcs és a kártya.',
 	'The card is ready.': 'A kártya kész.',
-	'This file is too big for an invitation.': 'Ez a fájl túl nagy egy meghívóhoz.',
 	'Joining the chain. The node now fetches every block there is.': 'Csatlakozás a lánchoz. A csomópont most minden meglévő blokkot letölt.',
 	'This computer belongs to the chain.': 'Ez a számítógép a lánchoz tartozik.',
 	'Your validator is in': 'A validátorod bent van',
@@ -584,7 +583,6 @@ export const words: Book = {
 	'The new version does not need this: your chain can go on with it, and everything stays. A new chain starts every balance, stake and world anew.': 'Az új verzióhoz ez nem kell: a láncod folytathatja vele, és minden megmarad. Egy új lánc minden egyenleget, lekötést és világot elölről kezd.',
 	'Propose version {0}?': 'Javaslod a(z) {0} verziót?',
 	'The members vote on exactly this program, by its fingerprint. When they agree, the chain stops at a block that it names, and every validator starts the new version there.': 'A tagok pontosan erről a programról szavaznak, az ujjlenyomata alapján. Ha egyetértenek, a lánc egy általa megnevezett blokknál megáll, és ott minden validátor elindítja az új verziót.',
-	'Afterwards a new computer cannot join this chain yet. If another one is to become a validator, let it in first.': 'Utána új számítógép egyelőre nem csatlakozhat ehhez a lánchoz. Ha még egy validátort szeretnél, előbb engedd be.',
 	'Fingerprint (SHA-256)': 'Ujjlenyomat (SHA-256)',
 	'Refuse the new version?': 'Visszautasítod az új verziót?',
 	'Going on without the new version.': 'Folytatás az új verzió nélkül.',
@@ -2258,7 +2256,9 @@ export const chain: Book = {
 	'That chain runs another version of the program. Both computers need the same version. Nothing was changed.': 'Az a lánc a program másik verzióját használja. Mindkét számítógépen ugyanaz a verzió kell. Semmi sem változott.',
 	'Version {0} could not make its first block, so the old program is back. The chain still waits at block {1}, and nothing is lost. To go on without the new version: dukat-laptop keep-version.': 'A(z) {0} verzió nem tudta elkészíteni az első blokkját, ezért visszatért a régi program. A lánc továbbra is a(z) {1}. blokknál vár, és semmi sem veszett el. Az új verzió nélkül így mész tovább: dukat-laptop keep-version.',
 	'Version {0} made blocks and then stopped. The chain belongs to it now, so it stays. See the lines above, then: dukat-laptop start.': 'A(z) {0} verzió készített blokkokat, aztán leállt. A lánc most hozzá tartozik, ezért marad. Nézd meg a fenti sorokat, aztán: dukat-laptop start.',
-	'This chain has gone on with a newer version since its first block. A new computer cannot follow it from the beginning yet. Nothing was changed.': 'Ez a lánc az első blokkja óta újabb verzióra tért át. Új számítógép egyelőre nem tudja az elejétől követni. Semmi sem változott.',
+	'This chain waits for a new version. Go on with that first. Nothing was changed.': 'Ez a lánc új verzióra vár. Előbb azzal folytasd. Semmi sem változott.',
+	'There is too little free disk for the blocks of the chain. Nothing was changed.': 'Túl kevés a szabad hely a lemezen a lánc blokkjaihoz. Semmi sem változott.',
+	'This file is too big for an invitation.': 'Ez a fájl túl nagy egy meghívóhoz.',
 	'A part of the app is missing. Install it again.': 'Az alkalmazás egy része hiányzik. Telepítsd újra.',
 	'World {0}': 'Világ: {0}'
 };

@@ -121,6 +121,8 @@ The chain gives a licence only to somebody who has been a member for 30 of the C
 
 **One key, one computer.** Two computers that sign with the same key lose 5% of the stake and the licence, for good. That is why a chain that other computers know refuses to put a backup back.
 
+**After an upgrade the invitation is a bigger file**, `.tar.gz`. A new computer cannot read blocks that an older program made, so the file brings a copy of the chain as it is now, and the new node goes on from there. It holds no key. The node stands still for a few seconds while the copy is made, and both computers need the same version of the app. Send the file soon, because the way to the newest block grows with every day.
+
 **No second computer at hand?** Up to six more validators can run [in containers on this one](MACHINES.md).
 
 In the terminal the same steps are `dukat-laptop open`, `card`, `let-in` and `accept`, and `dukat-laptop` without anything lists them.

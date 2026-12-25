@@ -192,7 +192,6 @@ export const words: Book = {
 	'Your chain runs.': 'השרשרת שלך פועלת.',
 	'Making the signing key and the card.': 'מכינים את מפתח החתימה ואת הכרטיס.',
 	'The card is ready.': 'הכרטיס מוכן.',
-	'This file is too big for an invitation.': 'הקובץ הזה גדול מדי להזמנה.',
 	'Joining the chain. The node now fetches every block there is.': 'מצטרפים לשרשרת. הצומת מביא עכשיו את כל הבלוקים שיש.',
 	'This computer belongs to the chain.': 'המחשב הזה שייך לשרשרת.',
 	'Your validator is in': 'המאמת שלך בפנים',
@@ -584,7 +583,6 @@ export const words: Book = {
 	'The new version does not need this: your chain can go on with it, and everything stays. A new chain starts every balance, stake and world anew.': 'הגרסה החדשה לא צריכה את זה: השרשרת שלך יכולה להמשיך איתה, והכול נשאר. שרשרת חדשה מתחילה מאפס כל יתרה, הפקדה ועולם.',
 	'Propose version {0}?': 'להציע את גרסה {0}?',
 	'The members vote on exactly this program, by its fingerprint. When they agree, the chain stops at a block that it names, and every validator starts the new version there.': 'החברים מצביעים בדיוק על התוכנה הזאת, לפי טביעת האצבע שלה. אם הם מסכימים, השרשרת עוצרת בבלוק שהיא נוקבת בו, וכל מאמת מפעיל שם את הגרסה החדשה.',
-	'Afterwards a new computer cannot join this chain yet. If another one is to become a validator, let it in first.': 'אחר כך מחשב חדש עוד לא יכול להצטרף לשרשרת הזאת. אם רוצים עוד מאמת, מכניסים אותו קודם.',
 	'Fingerprint (SHA-256)': 'טביעת אצבע (SHA-256)',
 	'Refuse the new version?': 'לסרב לגרסה החדשה?',
 	'Going on without the new version.': 'ממשיכים בלי הגרסה החדשה.',
@@ -2258,7 +2256,9 @@ export const chain: Book = {
 	'That chain runs another version of the program. Both computers need the same version. Nothing was changed.': 'השרשרת ההיא משתמשת בגרסה אחרת של התוכנה. שני המחשבים צריכים אותה גרסה. שום דבר לא השתנה.',
 	'Version {0} could not make its first block, so the old program is back. The chain still waits at block {1}, and nothing is lost. To go on without the new version: dukat-laptop keep-version.': 'גרסה {0} לא הצליחה ליצור את הבלוק הראשון שלה, אז התוכנה הישנה חזרה. השרשרת עדיין מחכה בבלוק {1}, ושום דבר לא אבד. להמשך בלי הגרסה החדשה: dukat-laptop keep-version.',
 	'Version {0} made blocks and then stopped. The chain belongs to it now, so it stays. See the lines above, then: dukat-laptop start.': 'גרסה {0} יצרה בלוקים ואז נעצרה. השרשרת שייכת לה עכשיו, ולכן היא נשארת. כדאי להסתכל בשורות שלמעלה, ואז: dukat-laptop start.',
-	'This chain has gone on with a newer version since its first block. A new computer cannot follow it from the beginning yet. Nothing was changed.': 'השרשרת הזאת עברה לגרסה חדשה יותר מאז הבלוק הראשון שלה. מחשב חדש עוד לא יכול לעקוב אחריה מההתחלה. שום דבר לא השתנה.',
+	'This chain waits for a new version. Go on with that first. Nothing was changed.': 'השרשרת הזאת מחכה לגרסה חדשה. קודם יש להמשיך איתה. דבר לא השתנה.',
+	'There is too little free disk for the blocks of the chain. Nothing was changed.': 'אין די מקום פנוי בדיסק לבלוקים של השרשרת. דבר לא השתנה.',
+	'This file is too big for an invitation.': 'הקובץ הזה גדול מדי להזמנה.',
 	'A part of the app is missing. Install it again.': 'חסר חלק מהאפליקציה. צריך להתקין אותה שוב.',
 	'World {0}': 'עולם {0}'
 };

@@ -7,12 +7,15 @@
 	export const work = $state({ now: '', wrong: '', done: '' });
 
 	/** Does these one after another, says what it is at, and gives what the last one said, or null when one failed. */
-	export async function run(says: string, done: string, ...tasks: Task[]): Promise<string | null> {
+	export async function run(says: string, done: string, ...tasks: (Task | (() => Promise<void>))[]): Promise<string | null> {
 		work.now = says;
 		work.wrong = work.done = '';
 		let out = '';
 		try {
-			for (const task of tasks) out = await nodeDo(task);
+			for (const task of tasks) {
+				if (typeof task === 'function') await task();
+				else out = await nodeDo(task);
+			}
 			work.done = done;
 			return out;
 		} catch (e) {

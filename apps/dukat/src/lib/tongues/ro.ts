@@ -192,7 +192,6 @@ export const words: Book = {
 	'Your chain runs.': 'Lanțul tău merge.',
 	'Making the signing key and the card.': 'Fac cheia de semnare și cardul.',
 	'The card is ready.': 'Cardul e gata.',
-	'This file is too big for an invitation.': 'Fișierul e prea mare pentru o invitație.',
 	'Joining the chain. The node now fetches every block there is.': 'Intru în lanț. Nodul aduce acum toate blocurile care există.',
 	'This computer belongs to the chain.': 'Acest computer aparține lanțului.',
 	'Your validator is in': 'Validatorul tău e înăuntru',
@@ -584,7 +583,6 @@ export const words: Book = {
 	'The new version does not need this: your chain can go on with it, and everything stays. A new chain starts every balance, stake and world anew.': 'Noua versiune nu are nevoie de asta: lanțul tău poate merge mai departe cu ea și totul rămâne. Un lanț nou ia de la zero fiecare sold, participare și lume.',
 	'Propose version {0}?': 'Propui versiunea {0}?',
 	'The members vote on exactly this program, by its fingerprint. When they agree, the chain stops at a block that it names, and every validator starts the new version there.': 'Membrii votează exact acest program, după amprenta lui. Dacă sunt de acord, lanțul se oprește la un bloc pe care îl numește, iar fiecare validator pornește acolo noua versiune.',
-	'Afterwards a new computer cannot join this chain yet. If another one is to become a validator, let it in first.': 'După aceea un computer nou nu mai poate intra deocamdată în acest lanț. Dacă încă unul va fi validator, lasă-l să intre înainte.',
 	'Fingerprint (SHA-256)': 'Amprentă (SHA-256)',
 	'Refuse the new version?': 'Refuzi noua versiune?',
 	'Going on without the new version.': 'Merg mai departe fără noua versiune.',
@@ -2258,7 +2256,9 @@ export const chain: Book = {
 	'That chain runs another version of the program. Both computers need the same version. Nothing was changed.': 'Acel lanț folosește altă versiune a programului. Ambele computere au nevoie de aceeași versiune. Nu s-a schimbat nimic.',
 	'Version {0} could not make its first block, so the old program is back. The chain still waits at block {1}, and nothing is lost. To go on without the new version: dukat-laptop keep-version.': 'Versiunea {0} nu și-a putut face primul bloc, așa că s-a întors programul vechi. Lanțul așteaptă în continuare la blocul {1} și nu s-a pierdut nimic. Ca să mergi mai departe fără noua versiune: dukat-laptop keep-version.',
 	'Version {0} made blocks and then stopped. The chain belongs to it now, so it stays. See the lines above, then: dukat-laptop start.': 'Versiunea {0} a făcut blocuri și apoi s-a oprit. Lanțul îi aparține acum, așa că ea rămâne. Vezi rândurile de mai sus, apoi: dukat-laptop start.',
-	'This chain has gone on with a newer version since its first block. A new computer cannot follow it from the beginning yet. Nothing was changed.': 'Acest lanț a trecut la o versiune mai nouă de la primul lui bloc. Un computer nou încă nu îl poate urmări de la început. Nu s-a schimbat nimic.',
+	'This chain waits for a new version. Go on with that first. Nothing was changed.': 'Acest lanț așteaptă o versiune nouă. Continuă mai întâi cu ea. Nu s-a schimbat nimic.',
+	'There is too little free disk for the blocks of the chain. Nothing was changed.': 'Pe disc este prea puțin spațiu liber pentru blocurile lanțului. Nu s-a schimbat nimic.',
+	'This file is too big for an invitation.': 'Fișierul e prea mare pentru o invitație.',
 	'A part of the app is missing. Install it again.': 'Lipsește o parte din aplicație. Instaleaz-o din nou.',
 	'World {0}': 'Lumea {0}'
 };

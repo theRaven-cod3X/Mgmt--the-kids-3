@@ -192,7 +192,6 @@ export const words: Book = {
 	'Your chain runs.': 'Din kæde kører.',
 	'Making the signing key and the card.': 'Laver underskriftsnøglen og kortet.',
 	'The card is ready.': 'Kortet er klar.',
-	'This file is too big for an invitation.': 'Denne fil er for stor til en invitation.',
 	'Joining the chain. The node now fetches every block there is.': 'Slutter sig til kæden. Noden henter nu alle blokke, der findes.',
 	'This computer belongs to the chain.': 'Denne computer hører til kæden.',
 	'Your validator is in': 'Din validator er med',
@@ -584,7 +583,6 @@ export const words: Book = {
 	'The new version does not need this: your chain can go on with it, and everything stays. A new chain starts every balance, stake and world anew.': 'Den nye version behøver ikke dette: din kæde kan fortsætte med den, og alt bliver. En ny kæde begynder hver saldo, stake og verden forfra.',
 	'Propose version {0}?': 'Foreslå version {0}?',
 	'The members vote on exactly this program, by its fingerprint. When they agree, the chain stops at a block that it names, and every validator starts the new version there.': 'Medlemmerne stemmer om præcis dette program ud fra dets fingeraftryk. Når de er enige, stopper kæden ved en blok, som den nævner, og hver validator starter den nye version der.',
-	'Afterwards a new computer cannot join this chain yet. If another one is to become a validator, let it in first.': 'Bagefter kan en ny computer ikke slutte sig til denne kæde endnu. Skal en til blive validator, så luk den ind først.',
 	'Fingerprint (SHA-256)': 'Fingeraftryk (SHA-256)',
 	'Refuse the new version?': 'Afvis den nye version?',
 	'Going on without the new version.': 'Fortsætter uden den nye version.',
@@ -2258,7 +2256,9 @@ export const chain: Book = {
 	'That chain runs another version of the program. Both computers need the same version. Nothing was changed.': 'Den kæde kører en anden version af programmet. Begge computere skal have samme version. Intet blev ændret.',
 	'Version {0} could not make its first block, so the old program is back. The chain still waits at block {1}, and nothing is lost. To go on without the new version: dukat-laptop keep-version.': 'Version {0} kunne ikke lave sin første blok, så det gamle program er tilbage. Kæden venter stadig ved blok {1}, og intet er tabt. For at fortsætte uden den nye version: dukat-laptop keep-version.',
 	'Version {0} made blocks and then stopped. The chain belongs to it now, so it stays. See the lines above, then: dukat-laptop start.': 'Version {0} lavede blokke og stoppede så. Kæden hører til den nu, så den bliver. Se linjerne ovenfor, og så: dukat-laptop start.',
-	'This chain has gone on with a newer version since its first block. A new computer cannot follow it from the beginning yet. Nothing was changed.': 'Denne kæde er fortsat med en nyere version siden sin første blok. En ny computer kan ikke følge den fra begyndelsen endnu. Intet blev ændret.',
+	'This chain waits for a new version. Go on with that first. Nothing was changed.': 'Denne kæde venter på en ny version. Gå videre med den først. Intet blev ændret.',
+	'There is too little free disk for the blocks of the chain. Nothing was changed.': 'Der er for lidt ledig plads på disken til kædens blokke. Intet blev ændret.',
+	'This file is too big for an invitation.': 'Denne fil er for stor til en invitation.',
 	'A part of the app is missing. Install it again.': 'En del af appen mangler. Installér den igen.',
 	'World {0}': 'Verden {0}'
 };

@@ -192,7 +192,6 @@ export const words: Book = {
 	'Your chain runs.': 'Tumatakbo na ang iyong chain.',
 	'Making the signing key and the card.': 'Ginagawa ang susing pamirma at ang kard.',
 	'The card is ready.': 'Handa na ang kard.',
-	'This file is too big for an invitation.': 'Masyadong malaki ang file na ito para maging imbitasyon.',
 	'Joining the chain. The node now fetches every block there is.': 'Sumasali sa chain. Kinukuha na ng node ang lahat ng block na mayroon.',
 	'This computer belongs to the chain.': 'Bahagi ng chain ang computer na ito.',
 	'Your validator is in': 'Nakapasok na ang iyong validator',
@@ -584,7 +583,6 @@ export const words: Book = {
 	'The new version does not need this: your chain can go on with it, and everything stays. A new chain starts every balance, stake and world anew.': 'Hindi ito kailangan ng bagong bersyon: makapagpapatuloy dito ang iyong chain, at mananatili ang lahat. Sinisimulan ng bagong chain mula sa wala ang bawat balanse, stake at mundo.',
 	'Propose version {0}?': 'Ipanukala ang bersyon {0}?',
 	'The members vote on exactly this program, by its fingerprint. When they agree, the chain stops at a block that it names, and every validator starts the new version there.': 'Eksaktong program na ito ang pagbobotohan ng mga miyembro, ayon sa bakas ng daliri nito. Kapag pumayag sila, titigil ang chain sa block na pinangalanan nito, at doon sisimulan ng bawat validator ang bagong bersyon.',
-	'Afterwards a new computer cannot join this chain yet. If another one is to become a validator, let it in first.': 'Pagkatapos, hindi pa makakasali sa chain na ito ang bagong computer. Kung may isa pang magiging validator, papasukin muna ito.',
 	'Fingerprint (SHA-256)': 'Bakas ng daliri (SHA-256)',
 	'Refuse the new version?': 'Tanggihan ang bagong bersyon?',
 	'Going on without the new version.': 'Nagpapatuloy nang wala ang bagong bersyon.',
@@ -2258,7 +2256,9 @@ export const chain: Book = {
 	'That chain runs another version of the program. Both computers need the same version. Nothing was changed.': 'Ibang bersyon ng program ang tumatakbo sa chain na iyon. Kailangan ng dalawang computer ang parehong bersyon. Walang binago.',
 	'Version {0} could not make its first block, so the old program is back. The chain still waits at block {1}, and nothing is lost. To go on without the new version: dukat-laptop keep-version.': 'Hindi nagawa ng bersyon {0} ang una nitong block, kaya bumalik ang lumang program. Naghihintay pa ang chain sa block {1}, at walang nawala. Para magpatuloy nang wala ang bagong bersyon: dukat-laptop keep-version.',
 	'Version {0} made blocks and then stopped. The chain belongs to it now, so it stays. See the lines above, then: dukat-laptop start.': 'Gumawa ng mga block ang bersyon {0} at saka tumigil. Sa kanya na ang chain, kaya mananatili ito. Tingnan ang mga linya sa itaas, tapos: dukat-laptop start.',
-	'This chain has gone on with a newer version since its first block. A new computer cannot follow it from the beginning yet. Nothing was changed.': 'Nagpatuloy na ang chain na ito sa mas bagong bersyon mula noong unang block nito. Hindi pa ito masusundan ng bagong computer mula sa umpisa. Walang binago.',
+	'This chain waits for a new version. Go on with that first. Nothing was changed.': 'Naghihintay ang chain na ito ng bagong bersyon. Ituloy muna iyon. Walang nabago.',
+	'There is too little free disk for the blocks of the chain. Nothing was changed.': 'Kulang ang bakanteng espasyo sa disk para sa mga block ng chain. Walang nabago.',
+	'This file is too big for an invitation.': 'Masyadong malaki ang file na ito para maging imbitasyon.',
 	'A part of the app is missing. Install it again.': 'May kulang na bahagi ang app. I-install ito ulit.',
 	'World {0}': 'Mundo {0}'
 };

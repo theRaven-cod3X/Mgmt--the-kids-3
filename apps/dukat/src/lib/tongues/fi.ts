@@ -192,7 +192,6 @@ export const words: Book = {
 	'Your chain runs.': 'Ketjusi on käynnissä.',
 	'Making the signing key and the card.': 'Tehdään allekirjoitusavain ja kortti.',
 	'The card is ready.': 'Kortti on valmis.',
-	'This file is too big for an invitation.': 'Tämä tiedosto on liian suuri kutsuksi.',
 	'Joining the chain. The node now fetches every block there is.': 'Liitytään ketjuun. Solmu hakee nyt kaikki olemassa olevat lohkot.',
 	'This computer belongs to the chain.': 'Tämä tietokone kuuluu ketjuun.',
 	'Your validator is in': 'Validaattorisi on mukana',
@@ -584,7 +583,6 @@ export const words: Book = {
 	'The new version does not need this: your chain can go on with it, and everything stays. A new chain starts every balance, stake and world anew.': 'Uusi versio ei tarvitse tätä: ketjusi voi jatkaa sillä, ja kaikki säilyy. Uusi ketju aloittaa jokaisen saldon, osuuden ja maailman alusta.',
 	'Propose version {0}?': 'Ehdotetaanko versiota {0}?',
 	'The members vote on exactly this program, by its fingerprint. When they agree, the chain stops at a block that it names, and every validator starts the new version there.': 'Jäsenet äänestävät juuri tästä ohjelmasta, sen sormenjäljen mukaan. Jos he suostuvat, ketju pysähtyy nimeämäänsä lohkoon, ja jokainen validaattori käynnistää siinä uuden version.',
-	'Afterwards a new computer cannot join this chain yet. If another one is to become a validator, let it in first.': 'Sen jälkeen uusi tietokone ei voi toistaiseksi liittyä tähän ketjuun. Jos vielä yhdestä on tulossa validaattori, päästä se mukaan ensin.',
 	'Fingerprint (SHA-256)': 'Sormenjälki (SHA-256)',
 	'Refuse the new version?': 'Hylätäänkö uusi versio?',
 	'Going on without the new version.': 'Jatketaan ilman uutta versiota.',
@@ -2258,7 +2256,9 @@ export const chain: Book = {
 	'That chain runs another version of the program. Both computers need the same version. Nothing was changed.': 'Se ketju käyttää ohjelman toista versiota. Molemmat tietokoneet tarvitsevat saman version. Mitään ei muutettu.',
 	'Version {0} could not make its first block, so the old program is back. The chain still waits at block {1}, and nothing is lost. To go on without the new version: dukat-laptop keep-version.': 'Versio {0} ei pystynyt tekemään ensimmäistä lohkoaan, joten vanha ohjelma palasi. Ketju odottaa yhä lohkossa {1}, eikä mitään ole menetetty. Näin jatkat ilman uutta versiota: dukat-laptop keep-version.',
 	'Version {0} made blocks and then stopped. The chain belongs to it now, so it stays. See the lines above, then: dukat-laptop start.': 'Versio {0} teki lohkoja ja pysähtyi sitten. Ketju kuuluu nyt sille, joten se jää. Katso yllä olevia rivejä ja sitten: dukat-laptop start.',
-	'This chain has gone on with a newer version since its first block. A new computer cannot follow it from the beginning yet. Nothing was changed.': 'Tämä ketju on siirtynyt uudempaan versioon ensimmäisen lohkonsa jälkeen. Uusi tietokone ei vielä pysty seuraamaan sitä alusta. Mitään ei muutettu.',
+	'This chain waits for a new version. Go on with that first. Nothing was changed.': 'Tämä ketju odottaa uutta versiota. Jatka ensin sillä. Mitään ei muutettu.',
+	'There is too little free disk for the blocks of the chain. Nothing was changed.': 'Levyllä on liian vähän vapaata tilaa ketjun lohkoille. Mitään ei muutettu.',
+	'This file is too big for an invitation.': 'Tämä tiedosto on liian suuri kutsuksi.',
 	'A part of the app is missing. Install it again.': 'Sovelluksesta puuttuu osa. Asenna se uudelleen.',
 	'World {0}': 'Maailma {0}'
 };
