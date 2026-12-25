@@ -162,7 +162,7 @@
 			<button class="raised" onclick={() => (open = 'new')}>{t('Make another')}</button>
 			<button class="raised" onclick={() => (open = 'old')}>{t('Bring one back')}</button>
 			<button class="raised" onclick={lock} disabled={!app.purses.open}>{app.purses.open ? t('Lock now') : t('Locked')}</button>
-			{#if !app.purses.oldLock}<button class="raised" onclick={() => (open = 'lock')}>{t('Change the passphrase')}</button>{/if}
+			<button class="raised" onclick={() => (open = 'lock')}>{t('Change the passphrase')}</button>
 			<button class="raised" onclick={() => (open = 'forget')}>{t('Forget “{0}”', app.me.name)}</button>
 		</div>
 		<p class="quiet small" style="margin-top:12px">{t('They are the same wallets as in the terminal (dukat-wallet), encrypted on this computer with your passphrase.')}</p>
