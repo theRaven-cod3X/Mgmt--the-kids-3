@@ -919,3 +919,9 @@ handoff in the deployment sandbox, even though it passed locally. Copy
 the bounded archive to the private work directory before extracting it.
 The deployment test uses a smaller limit to exercise the oversized case.
 Keep the plain-file, language, rollback and cleanup checks in place.
+
+Go's default ten-minute limit expired during the ship test in the Chain
+workflow. Allow twenty minutes for the full rehearsal package within the
+existing 45-minute job. The four-machine test runs separately. For local
+checks, use an isolated network because the wallet fixtures listen on
+fixed ports 8119 and 1317.
