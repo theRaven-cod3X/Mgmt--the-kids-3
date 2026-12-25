@@ -81,6 +81,29 @@ In the second look 21 choices were right and taken back. That is why Pip asks ba
 
 The checker is the same small model, so it can share the writer's mistakes. The exam also gives it bad texts that it must refuse, and counts those it lets through. Children stay with their prepared answers until the owner opens the check of Pip's values (`PIP_CROSS`, [Pip](PIP.md)).
 
+## Characters of the world game
+
+A program on this computer can let a character of the adults' [world game](REALM.md) decide and speak. The owner chose the patron gods as the first ones, and that they speak in their own words. The game asks `POST http://127.0.0.1:26680/scene` with JSON:
+
+```json
+{
+  "who": "Hermes, messenger of the gods. Quick, cheeky and friendly.",
+  "remembers": ["The player chose you as patron.", "The player came home with nothing."],
+  "moves": [
+    { "id": "tease", "does": "tease the player about a mistake" },
+    { "id": "praise", "does": "praise the player for a deed" }
+  ],
+  "language": "en"
+}
+```
+
+The answer is `{ "move": "tease", "words": "..." }`. The limits are 400 characters for `who`, 10 remembered facts and 2 to 6 moves of 160 characters each, and `en`, `sk` or `cs`.
+
+- **The model picks one move** from a shuffled list, says it in its own words and checks them. When a check refuses them, `words` is `null`, and the game shows a line of its own.
+- **Status 503** means that the model rests or is busy. Then the game's own fixed rule picks the move. Nobody needs a model to play.
+- **Nothing of this may enter what the chain replays**, or give a coin, goods, an NFT or an advantage. Two computers can answer differently, and a player's own computer could cheat.
+- `node scripts/pip-node.mjs scene-exam SOCKET` shows what four stand-in gods do and say.
+
 ## What is tested, and what is not
 
 - **Tested:** the rules above with a stand-in model (`node --test test/pip-node.test.js`), and the whole way from install to removal with the real `llama-server` and a model full of random numbers.
