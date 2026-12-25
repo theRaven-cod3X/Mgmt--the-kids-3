@@ -1,6 +1,6 @@
 [package]
 name = "dukat-desktop"
-version = "0.17.1"
+version = "0.17.2"
 description = "Dukát: a wallet and a validator for the practice chain, in one window"
 authors = ["R.P.T.P"]
 license-file = "../../../LICENSING.md"

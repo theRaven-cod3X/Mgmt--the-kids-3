@@ -124,9 +124,10 @@ export type Show = Stone & { since: number };
 
 /** The generation that a picture has reached at a moment. */
 export const reached = (since: number, ends: number, now: number) => Math.min(ends, Math.max(0, Math.floor((now - since - FIRST) / PACE)));
-/** What is on show now. Every block has its turn. Only who falls far behind goes on with the newest one. */
+/** What is on show now. Every block has its turn. Only who falls far behind goes on with the newest one.
+ * A turn that begins in the future is over: the clock was set back. */
 export function turn(show: Show | null, stones: Stone[], now: number): Show | null {
-	if (show && now < show.since + FIRST + show.ends * PACE + LOOK) return show;
+	if (show && now >= show.since && now < show.since + FIRST + show.ends * PACE + LOOK) return show;
 	const later = stones.filter((s) => !show || s.height > show.height);
 	const next = show && later.length <= 3 ? later[0] : later.at(-1);
 	return next ? { ...next, since: now } : show;
