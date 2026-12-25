@@ -845,3 +845,15 @@ Run scripts/check-harbour-sky.cjs with CHROMIUM_PATH and a picture directory.
 It uses only fixtures; a size as second argument runs that size alone, so
 four can run side by side. In a sandbox without listening sockets three Go
 tests need a separate run.
+
+## 25 December 2026 · A city to try
+
+The display uses the existing citizen seed and city minutes. Four seven-day seasons are visual only.
+Keep all building previews on the same fit, hinder and build path as manual placement. Guide visibility
+uses the existing wishes setting. The map and models are cached separately. Refresh the still picture
+when visible state changes, including damage, citizen calls and the player's selection.
+
+The city and related page tests passed (58 including eight new view tests), as did the project type check.
+The local wallet suite passed 38 tests. Three require a loopback test server unavailable in the sandbox.
+scripts/check-city.cjs passed in Chrome at four sizes, light and dark. A first picture takes 110 to 240 ms,
+as before, and a later one under 45 ms. Not tried: a physical device, Safari and a screen reader.

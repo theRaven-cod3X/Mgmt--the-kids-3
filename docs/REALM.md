@@ -305,9 +305,17 @@ Every step up or down in height costs five minutes more on foot.
 
 **Growing.** Camp, village with 30 people, town with 80, city with 160. Each step opens buildings and adds a team of builders. A home takes 35 minutes, the great temple two days. On this page time can run faster. Eighteen goals bring a gift in goods, once each and in no hurry.
 
-**The screen.** The city fills it. The bar on top holds the menu, the town hall, the goals and the speed of time. The menu leaves the city, leads to the other pages, opens the settings and logs out, which means that the pages no longer open Keplr by themselves. Buildings are below in six groups. A road is drawn by moving along.
+**Getting started.** Pip suggests one thing at a time. Press the first tip to see a farm on fertile soil. The card shows the cost. Pick another place if you like, then press **Build here** or close the card to spend nothing. Next come lumber, stone and homes in squares of four. If a family goes hungry, the tip can take you to their door. Press × beside the tip to put it away and **Tip** to see it again. The city remembers this choice with the other settings.
 
-**The view.** It turns to four sides, and the compass shows where north is. North is up at first, and a press on the compass goes back to it. There are five distances, three slants and a mini map. Everything works by mouse, touch and keyboard, and the city is also there as a list in words.
+**The screen.** The picture fills the screen. The slim bar holds the menu, town hall, goals and speed of time. Press the goods just below it to open **Stores** for quantities, room and estimated hourly changes. Buildings are below in six groups. Draw a road by moving along. The menu leads to the other pages, settings, citizens and a list of buildings. Logging out stops the pages opening Keplr by themselves. Starting over asks before replacing the city.
+
+**The year.** Spring, summer, autumn and winter each last seven days on the city clock. Winter days have less daylight. Trees, fields, roofs and the light change with the season. Switch off **Day and night** in Settings for steady daylight. The seasons affect only the picture. The seed and the site give a building its materials and details. As the camp grows, look for paved streets, shaded porches and busier yards.
+
+**In the streets.** A festival puts pennants above the market, flags on roofs and dancers on the roads. People can still be hungry or angry. Raised arms and an exclamation mark show anger, footprints follow a troublemaker and crossed boards mark a damaged work. The map and town hall give the counts in words. The signs stay legible after dark.
+
+**The view.** It turns to four sides, and the compass shows where north is. North is up at first, and a press on the compass goes back to it. There are five distances, three slants and a mini map. With the map in focus, use the arrows to move, Enter to build, Escape to put a building down and P to pause or resume. Reduced motion stops animation, including construction effects. The clock still runs until paused.
+
+**Checking the picture.** `page/city-view.js` reads the existing city for the light, street report and tips. No new fields are saved in the city. The renderer keeps terrain, models and the mini map between frames. Run `node --test test/city-view.test.js` for the display logic and paint counts. With Playwright and `CHROMIUM_PATH` set, run `node scripts/check-city.cjs pictures 390x844` for one size. The other sizes are `320x640`, `568x320` and `1280x800`. Omit the size for all four. Each process uses a free loopback port and sample cities. It checks both themes at a 20 px root size, reduced motion, keyboard placement, overflow, target sizes, idle drawing and frame time.
 
 ## What the chain does
 
