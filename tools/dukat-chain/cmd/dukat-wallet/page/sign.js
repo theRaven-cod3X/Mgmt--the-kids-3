@@ -1,5 +1,8 @@
 // The road of a transaction, for every page and shell at this address (docs/WORLD-DOORS.md). dukat-wallet writes it,
 // Keplr shows and signs it, dukat-wallet sends it. This file draws nothing, and no key or secret word ever comes here.
+// Inside the desktop app's window the app does Keplr's part (in-app.js).
+
+import { askApp, inApp } from './in-app.js';
 
 const toBase64 = (bytes) => btoa(String.fromCharCode(...bytes));
 export const fromBase64 = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
@@ -20,6 +23,10 @@ export const sentence = (text) => (text ? text[0].toUpperCase() + text.slice(1) 
 
 /** Asks Keplr for the account. Nothing comes back when this browser has no Keplr. */
 export async function account() {
+  if (inApp) {
+    const me = await askApp({ do: 'account' });
+    return me && { ...me, chainId: (await ask('chain')).chainId };
+  }
   const keplr = window.keplr;
   if (!keplr) return null;
   const chain = await ask('chain');
@@ -46,6 +53,12 @@ async function signReadable(keplr, me, draft) {
  * An error named OtherAccount means that Keplr shows another account now: call account() again.
  */
 export async function sign(me, intent, sent = () => {}) {
+  if (inApp) {
+    const { body } = await ask('write', { address: me.address, intent });
+    const result = await askApp({ do: 'sign', address: me.address, body }); // comes back with its block
+    sent();
+    return { result, fee: result.fee, free: result.free };
+  }
   const keplr = window.keplr;
   const key = await keplr.getKey(me.chainId);
   if (key.bech32Address !== me.address) throw Object.assign(new Error('Keplr now shows another account. Look at the page again, then repeat this.'), { name: 'OtherAccount' });

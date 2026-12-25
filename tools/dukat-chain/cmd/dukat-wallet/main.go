@@ -237,7 +237,7 @@ func rootCommand() *cobra.Command {
 		if away != "" {
 			return serveAway(ctx, p.node, p.dir, away)
 		}
-		return servePage(ctx, p.node, p.dir, game)
+		return servePage(ctx, p.node, p.dir, game, piped)
 	})
 	page.Flags().StringVar(&away, "away", "", "serve them for your own phone instead, under this https address of your Tailscale network (docs/DEVICES.md)")
 	page.Flags().StringVar(&game, "game", "", "also serve the web build in this folder, for example of Godot, at /shell/ (docs/WORLD-DOORS.md)")

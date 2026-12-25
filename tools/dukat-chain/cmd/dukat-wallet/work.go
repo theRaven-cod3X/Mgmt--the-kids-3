@@ -119,6 +119,52 @@ func jobWords(msg sdk.Msg) string {
 	return ""
 }
 
+// jobsNow is what the app shows of the jobs. Amounts are in whole dukáty and their parts, as everywhere there.
+type jobsNow struct {
+	Pool string   `json:"pool"`           // what the contributor pool can pay from: without what training has been promised
+	Mine *jobMine `json:"mine,omitempty"` // of this wallet's own validator, once it has offered something
+	Pip  string   `json:"pip,omitempty"`  // why there is nothing to report from this computer now
+}
+type jobMine struct {
+	Jobs     []string `json:"jobs"`
+	Duty     string   `json:"duty"` // today's job, or none
+	Reported bool     `json:"reported"`
+	Earned   string   `json:"earned"`
+}
+
+// jobsOf reads the pool and what one operator offers.
+func (c *chain) jobsOf(ctx context.Context, who sdk.AccAddress, pip string) (*jobsNow, error) {
+	chain := dukat.NewQueryClient(c)
+	pool, err := chain.Training(ctx, &dukat.QueryTrainingRequest{})
+	if err != nil {
+		return nil, plain(err)
+	}
+	all, err := chain.Jobs(ctx, &dukat.QueryJobsRequest{})
+	if err != nil {
+		return nil, plain(err)
+	}
+	now := &jobsNow{Pool: inDukaty(micro(pool.Balance).Sub(micro(pool.Promised)))}
+	me := sdk.ValAddress(who).String()
+	if i := slices.IndexFunc(all.Workers, func(w dukat.Worker) bool { return who != nil && w.Operator == me }); i >= 0 {
+		w := all.Workers[i]
+		now.Mine = &jobMine{Jobs: append([]string{}, w.Jobs...), Duty: w.Duty, Reported: w.Reported == time.Now().Unix()/86_400, Earned: inDukaty(micro(w.Earned))}
+	}
+	if now.Mine != nil && len(now.Mine.Jobs) > 0 {
+		if _, err := askPip(ctx, pip); err != nil {
+			now.Pip = err.Error()
+		}
+	}
+	return now, nil
+}
+
+// micro reads millionths of a dukát. The chain leaves the text empty before the first one.
+func micro(text string) math.Int {
+	if n, ok := math.NewIntFromString(text); ok {
+		return n
+	}
+	return math.ZeroInt()
+}
+
 func (p *program) addJobs(root *cobra.Command) {
 	add := func(use, short string, args cobra.PositionalArgs, run func(context.Context, []string) error) {
 		root.AddCommand(&cobra.Command{Use: use, Short: short, Args: args, RunE: func(c *cobra.Command, a []string) error { return run(c.Context(), a) }})
@@ -158,11 +204,11 @@ func (p *program) jobs(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	held, ok := math.NewIntFromString(pool.Balance)
-	if !ok {
-		return errors.New("the chain's answer cannot be read")
+	if held := micro(pool.Balance); held.IsPositive() {
+		fmt.Printf("The contributor pool holds %s. It pays for the jobs, and no new coins are made for them.\n", inDukaty(held))
+	} else {
+		fmt.Println("The contributor pool is empty, so jobs pay nothing now. The Assembly can fill it by a vote.")
 	}
-	fmt.Printf("The contributor pool holds %s. It pays for the jobs, and no new coins are made for them.\n", inDukaty(held))
 	if !slices.ContainsFunc(got.Workers, func(w dukat.Worker) bool { return len(w.Jobs) > 0 }) {
 		fmt.Println("No validator offers a job yet. To begin: dukat-wallet offer WALLET answer characters")
 		return nil
@@ -182,11 +228,7 @@ func (p *program) jobs(ctx context.Context) error {
 			if w.Reported == day {
 				reported = "yes"
 			}
-			earned, ok := math.NewIntFromString(w.Earned)
-			if !ok {
-				earned = math.ZeroInt() // the first time
-			}
-			row(names.of(w.Operator), duty, strings.Join(w.Jobs, ", "), reported, inDukaty(earned))
+			row(names.of(w.Operator), duty, strings.Join(w.Jobs, ", "), reported, inDukaty(micro(w.Earned)))
 		}
 	})
 }
