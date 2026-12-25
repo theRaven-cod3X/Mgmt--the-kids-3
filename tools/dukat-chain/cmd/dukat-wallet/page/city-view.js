@@ -3,8 +3,8 @@ import { FOLK, REPAIRS, TEMPLE } from './balance.js';
 import { GOALS, KINDS, SIZE, STAGES, angry, bored, doing, fed, fit, flows, ground, hinder, holds, larder, needed, network, people, repairs, supply, waits, wants, what, wide } from './city-rules.js';
 import { WANTED, councilOf, progress } from './council.js';
 import { STEPS, closed, hindered, knows, spare } from './craft.js';
-import { ready, untrained } from './journey.js';
-import { TROUBLES } from './polis.js';
+import { PLACES, UNITS, brimful, rations, ready, shutGoal, untrained } from './journey.js';
+import { TROUBLES, today } from './polis.js';
 
 const seasons = [
   { name: 'Spring', rise: 6, grass: '#8CC05E', slope: '#A8BE68', forest: '#639551', leaves: ['#558B58', '#7CAD63', '#A1CA70'] },
@@ -97,8 +97,13 @@ export function nextStep(city) {
       return missing(`“${STEPS[next[0]].name}”`, STEPS[next[0]].cost);
     }
   }
-  if (!city.trips && !city.trip && ready(city).length && city.goods['travel food'] >= 15) return { text: 'Your first company can set out.', dialog: 'trip-box' };
-  if (!city.trips && !city.band?.length && !untrained(city, 'scouts')) return { text: 'Train your first unit.', dialog: 'trip-box' };
+  const trips = today(city) % 2 === 0; // every other day, so that Pip also has something for those who send nobody out
+  if (trips && !city.trips && !city.trip && ready(city).length && !rations(city, 'forest', 15).lacks) return { text: 'Your first company can set out.', dialog: 'trip-box' };
+  if (trips && !city.trips && !city.band?.length && !untrained(city, 'scouts')) return { text: 'Train your first unit.', dialog: 'trip-box' };
+  if (trips && !city.trip && brimful(city) && knows(city, 'watch') && Object.keys(PLACES).some((g) => !shutGoal(city, g))) {
+    if (ready(city).length) return { text: 'The grain store is full. Send a company out: spare grain feeds it.', dialog: 'trip-box' };
+    if (Object.keys(UNITS).some((u) => !untrained(city, u))) return { text: 'The grain store is full. Train a unit, and spare grain feeds it on the way.', dialog: 'trip-box' };
+  }
   const baker = city.items.find((i) => i.kind === 'bakehouse' && !i.left);
   if (baker?.bakes && knows(city, 'games') && (city.goods.cakes >= 60 || city.goods.fruit < 2)) return { text: 'Cakes enough. Tap the bakehouse and bake bread again.' };
   const temple = city.items.find((i) => i.kind === 'temple'), council = councilOf(city), wish = progress(city);

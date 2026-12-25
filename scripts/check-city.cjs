@@ -147,6 +147,7 @@ function instrument(saves) {
   if (refill) localStorage.setItem('dukat-city-to-try', refill);
   if (scene) { localStorage.clear(); localStorage.setItem('dukat-city-to-try', saves[scene]); }
   localStorage.setItem('dukat-city-wishes', JSON.stringify({ motion: true }));
+  if (!sessionStorage.getItem('ask')) localStorage.setItem('dukat-soul', '{"animal":null,"plays":false}'); // the question for the birth date has a check of its own
   window.framesDrawn = [];
   let calls = 0, stage = 0, terrain = 0;
   const proto = CanvasRenderingContext2D.prototype;
@@ -413,6 +414,15 @@ async function check(browser, origin, folder, size, { saves, quay }) {
           await menu(); await click(`#guests [data-guest="${animal}"]`); await page.waitForTimeout(250); await shot('guest-' + animal);
           assert.match(await page.textContent('#talk-does'), new RegExp('^' + animal, 'i')); assert.ok((await page.textContent('#talk-line')).length > 5); assert.ok(!(await page.textContent('#talk-does')).match(/undefined|NaN/));
         }
+        await page.evaluate(() => { sessionStorage.setItem('ask', 'yes'); localStorage.removeItem('dukat-soul'); }); await page.reload(); await page.waitForSelector('#soul-box[open]');
+        await key('Escape'); assert.ok(await page.isVisible('#soul-box'), 'the question waits for an answer'); await shot('soul-asks');
+        const born = async (d, m, y) => { for (const [k, v] of [['day', d], ['month', m], ['year', y]]) await page.selectOption('#soul-' + k, String(v)); await page.locator('#soul-box .go').click(); };
+        await born(30, 2, 1990); assert.match(await page.textContent('#soul-no'), /fit together/); await shot('soul-no');
+        await born(26, 1, 1990); assert.match(await page.textContent('#soul-title'), /snake/); await shot('soul-animal'); await page.locator('#soul-box .acts').scrollIntoViewIfNeeded(); await shot('soul-choice'); await page.locator('#soul-box .go').click();
+        assert.equal(await page.evaluate(() => localStorage.getItem('dukat-soul')), '{"animal":"snake","plays":true}'); assert.ok(!(await page.evaluate(() => JSON.stringify(localStorage))).includes('1990'), 'the date is nowhere');
+        await click('#menu'); await click('#menu-box [data-open="look-box"]'); await shot('soul-figure'); await page.locator('.mine').scrollIntoViewIfNeeded(); await shot('soul-look'); await page.locator('.mine button').first().click(); assert.equal(await page.getAttribute('.mine button', 'aria-pressed'), 'false');
+        await page.locator('.mine button').last().click(); const y = new Date().getFullYear() - 10; await born(5, 5, y); assert.match(await page.textContent('#soul-title'), /adults/); await shot('soul-young'); await key('Escape'); assert.ok(await page.isVisible('#soul-box'));
+        await page.evaluate(() => sessionStorage.removeItem('ask')); await page.goto(origin + '/city.html?scene=zodiac');
       }
       if (scene === 'angry') assert.match(await page.textContent('#street'), /3 angry homes.*1 work rests/);
       if (scene === 'festival') assert.match(await page.textContent('#street'), /Feast/);

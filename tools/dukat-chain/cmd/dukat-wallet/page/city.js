@@ -1,9 +1,9 @@
 // The page of a city to try: what is chosen, how time goes by, and the view. The rules are in city-rules.js.
-import { TEMPLE } from './balance.js';
+import { SPARE_GRAIN, TEMPLE } from './balance.js';
 import { SIGNS, WANTED, asked, councilOf, give as handOver, meets, pause, pickWish, progress } from './council.js';
 import { banquet, bored, goOn, plenty, portion, repairs, waits, CARGO, GATES, GOALS, GOODS, GROUNDS, HOMES, KINDS, LANDS, SHIP, SIZE, STAGES, aim, angry, build, clear, doing, feast, feels as moods, fit, flows, found, fresh, ground, hinder, joined, landIn, landOf, moored, needed, offers, people, pile, read as sound, stock, restore, room, send, supply, swap, swapped, swapsOf, tide, tread, wants, wide, what } from './city-rules.js';
 import { asksFor, MEAL, STEPS, TOOLED, TOOLS, bake, closed, heardOf, hindered, knows, learn, recipe, spare } from './craft.js';
-import { CREW, ORDERS, PACK, PLACES, SPARE, UNITS, along, bandOf, depart, hold, marching, outfit, ready, shutGoal, train, units, untrained } from './journey.js';
+import { CREW, brimful, rations, spareGrain, ORDERS, PACK, PLACES, SPARE, UNITS, along, bandOf, depart, hold, marching, outfit, ready, shutGoal, train, units, untrained } from './journey.js';
 import { chart } from './journey-map.js';
 import { ADVISERS, LAWS, LAW_STAGE, TOLLS, TROUBLES, VOICES, answer, asks, borders, chain, counsel, decree, groups, letCome, listened, polisOf, surge } from './polis.js';
 import { daylight, nextStep, streets, suggestion, stillFrame } from './city-view.js';
@@ -15,6 +15,7 @@ import { caught, fetch as sendDog, peace, prank } from './mischief.js';
 import { CAT, DOG, VOICE } from './lines.js';
 import { ANIMALS, RACE, daysLeft, everybody, guestsOf, helpOf, ringOf, spot as spotOf, yearOf } from './guests.js';
 import { ZODIAC } from './zodiac.js';
+import { askSoul, costumed, soul, whenSoul } from './soul.js';
 import { said, speaker, story, tale } from './speaker.js';
 import { unload } from './haul.js';
 import { ROLES, become, decide as rule, deed, quarrel, roleOf, titleOf } from './roles.js';
@@ -221,6 +222,7 @@ function show() {
   }
   words(good.people.childNodes[2], String(folk)); words(good.people.childNodes[3], `work for ${needed(city)}`);
   words($('capacity'), `Room for ${most} of each good. Changes per hour are estimates.`);
+  { const n = spareGrain(city), full = brimful(city); $('spare').hidden = !full; if (full) { words($('spare-word'), knows(city, 'watch') ? `The grain store is full. ${n} grain are spare: a company can eat them on the way, ${SPARE_GRAIN.each} for one travel food.` : 'The grain store is full. Once your academy has learned “The watch”, a company can take spare grain along.'); words($('spare-go'), knows(city, 'watch') ? 'To the expeditions' : 'To the academy'); } }
   const mend = Object.entries(repairs(city)).filter(([, n]) => n > 0); $('mending').hidden = !mend.length; if (mend.length) words($('mending'), `Repairs take ${mend.map(([g, n]) => `${Math.round(n)} ${g}`).join(' and ')} each morning. ${city.polis.shabby ? 'Today something was missing, so everything looks worn and works do a tenth less.' : 'Nothing breaks if they are missing, but works then do a tenth less.'}`);
   for (const [g, total] of Object.entries(totals)) words(total, g === 'people' ? String(folk) : String(Math.floor(city.goods[g])));
   $('stores').setAttribute('aria-label', `Stores. ${Object.entries(totals).map(([g, total]) => total.textContent + ' ' + g).join(', ')}`);
@@ -358,10 +360,12 @@ function away() {
   for (const b of $('orders').children) b.setAttribute('aria-pressed', String(plan.order === b.dataset.pick));
   counters.forEach((f) => f());
   const o = outfit(city, plan), g = PLACES[plan.goal], no = hold(city, plan), mark = (have, need) => (have >= need ? 'enough' : 'too little, so trouble can stop them');
-  const lines = o.who.length ? [`${plural(o.who.length * CREW, 'person', 'people')}, ${plural(o.days, 'day')} there and back.`, `Travel food: ${o.food}. You have ${Math.floor(city.goods['travel food'])}.`, `Finding the way: ${o.way} of ${g.way}, ${mark(o.way, g.way)}.`, `Holding against wolves and raiders: ${o.hold} of ${g.hold}, ${mark(o.hold, g.hold)}.`, `They can carry ${o.carry} pieces home, ${PACK} for each unit.`] : ['Choose at least one unit.'];
+  const fare = (food) => { const { packed, grain, lacks } = rations(city, plan.goal, food); return `Food: ${food}. ${[grain && `${grain} spare grain`, packed && `${packed} travel food`].filter(Boolean).join(' and ') || 'Nothing'} ${lacks ? `can go along, ${lacks} travel food ${lacks === 1 ? 'is' : 'are'} missing` : 'go along'}.`; };
+  const lines = o.who.length ? [`${plural(o.who.length * CREW, 'person', 'people')}, ${plural(o.days, 'day')} there and back.`, fare(o.food), `Finding the way: ${o.way} of ${g.way}, ${mark(o.way, g.way)}.`, `Holding against wolves and raiders: ${o.hold} of ${g.hold}, ${mark(o.hold, g.hold)}.`, `They can carry ${o.carry} pieces home, ${PACK} for each unit.`] : ['Choose at least one unit.'];
   if ($('sum').textContent !== lines.join('')) $('sum').replaceChildren(...lines.map((l) => el('p', '', l)));
   words($('why-not'), o.who.length && no ? no : ''); $('depart').disabled = Boolean(no);
 }
+$('spare-go').addEventListener('click', () => box(knows(city, 'watch') ? 'trip-box' : 'study-box'));
 $('depart').addEventListener('click', () => { const no = depart(city, plan); tell(no || 'They set out! From now on they follow their own program.'); if (!no) { plan.units = {}; shut(); $('stage').focus(); } keep(); show(); });
 /** The part of the council that waits for the player: the trouble of the week, the two advisers, the families, the law and the borders. */
 let sat = '';
@@ -693,10 +697,10 @@ function announce() {
 function see(animal) { const at = spotOf(city, animal); shut(); if (!at) return; if (me.on) { head(Math.floor(at.x), Math.floor(at.y)); $('stage').focus(); return; } guided = false; tool = spot = lane = null; group = -1; picture.go(at.x, at.y); show(); $('stage').focus(); }
 /** The box that lists all twelve. */
 function twelve() {
-  const here = guestsOf(city), year = yearOf(city), town = city.best >= 2, key = JSON.stringify([here, year, daysLeft(city), town, me.on, here.map((a) => hint(a).text)]); if (key === $('guests').dataset.key) return;
+  const here = guestsOf(city), year = yearOf(city), town = city.best >= 2, key = JSON.stringify([costumed(), here, year, daysLeft(city), town, me.on, here.map((a) => hint(a).text)]); if (key === $('guests').dataset.key) return;
   const at = document.activeElement?.dataset.guest; $('guests').dataset.key = key;
   words($('guests-word'), here.length === 12 ? 'All twelve animals of the zodiac live in your city.' : `${here.length} of 12 are here. ${town ? 'Each comes by itself once its place is there, at most one every two days.' : 'They like towns. Once your city is one, they come by themselves.'}`);
-  words($('guests-year'), `Year of the ${low(ANIMALS[year].name)}, ${plural(daysLeft(city), 'day')} left. ${town ? ANIMALS[year].gives : 'Its gift begins to count once your city is a town.'}`);
+  words($('guests-year'), `Year of the ${low(ANIMALS[year].name)}, ${plural(daysLeft(city), 'day')} left. ${town ? ANIMALS[year].gives : 'Its gift begins to count once your city is a town.'}${costumed() ? ` You play as the ${low(ANIMALS[costumed()].name)}, so its gift counts in every year.` : ''}`);
   $('guests-all').hidden = here.length < 12 || !wishes.voices; if (!$('guests-all').hidden) $('guests-all').replaceChildren(...[DOG, CAT].map((v) => el('p', 'said', ...said(v, 'twelve'))));
   $('guests').replaceChildren(...RACE.map((name) => {
     const a = ANIMALS[name], there = here.includes(name), c = el('canvas'), b = el('button', '', me.on ? 'Walk there' : 'Go there'), h = there && hint(name), li = el('li', there ? 'block' : 'block away'); c.width = 160; c.height = 160; c.setAttribute('aria-hidden', 'true'); figure(c, ZODIAC[name](), 0);
@@ -1140,6 +1144,7 @@ addEventListener('pagehide', keep);
 wardrobe(dress); dress(); show(); zoom(0);
 if (first) { // told once, here or in the wide world
   let told = null; try { told = localStorage.getItem('dukat-world-story'); localStorage.setItem('dukat-world-story', 'told'); } catch { /* then it is told again */ }
-  if (!told) box('story-box');
-}
+  if (!told) { box('story-box'); if (!soul) $('story-box').addEventListener('close', () => askSoul(() => $('stage').focus({ preventScroll: true })), { once: true }); } else if (!soul) askSoul();
+} else if (!soul) askSoul(() => $('stage').focus({ preventScroll: true }));
+whenSoul(() => { counted = ''; show(); });
 requestAnimationFrame(frame);

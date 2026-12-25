@@ -1,7 +1,7 @@
 // The twelve animals of the zodiac as guests of a city. From a town on they come by themselves, one after another, as soon
 // as the place that each of them likes is there. Nobody steers, catches, owns or buys them. Each tells one useful thing
 // when it is pressed, and each year of the city belongs to one of them and brings a small gift, the same for everybody.
-// There is no luck in it, no fortune telling and no question about a birthday. Where each lives and what it does is made up
+// There is no luck in it and no fortune telling. Who plays as the own soul animal (soul.js) has its gift in every year. Where each lives and what it does is made up
 // for this game; the order is the old one. Their models are in zodiac.js. Nothing here is on the chain.
 import { CARGO, KINDS, banquet, feels, flows, ground, room, wants, what, wide } from './city-rules.js';
 import { lane, suggestion } from './city-view.js';
@@ -35,8 +35,10 @@ export const RACE = Object.keys(ANIMALS);
 export const yearOf = (city) => RACE[Math.floor((today(city) - 1) / YEAR) % RACE.length];
 /** Days until the next year begins. */
 export const daysLeft = (city) => YEAR - ((today(city) - 1) % YEAR);
-/** If the gift of this animal counts now. */
-export const gift = (city, animal) => city.best >= TOWN && yearOf(city) === animal;
+let soul = null; // the animal as which somebody plays, or null. It belongs to the player and is in no city and no code (soul.js)
+export const playAs = (animal) => { soul = RACE.includes(animal) ? animal : null; };
+/** If the gift of this animal counts now: in its year, and always for those who play as it. */
+export const gift = (city, animal) => soul === animal || (city.best >= TOWN && yearOf(city) === animal);
 /** Who has come so far, in the order in which they came. */
 export const guestsOf = (city) => city.polis?.guests?.here || [];
 export const everybody = (city) => guestsOf(city).length === RACE.length;

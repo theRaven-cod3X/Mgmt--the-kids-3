@@ -41,5 +41,8 @@ export const TEMPLE = [
 ];
 /** What the city store takes from a finished trip in the world: so much of a good for each piece, up to a limit, once a day. */
 export const HAUL = { each: 10, most: 60 };
+/** Grain that a city doesn't need goes along on a trip: what lies above this part of the store counts as spare, `each` pieces
+ * make up for one travel food, and from `full` on Pip says so. */
+export const SPARE_GRAIN = { above: 0.5, each: 3, full: 0.9 };
 /** Days between two wishes of the council. */
 export const WISHES = 7;

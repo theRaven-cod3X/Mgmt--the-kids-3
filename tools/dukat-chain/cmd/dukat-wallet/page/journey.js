@@ -3,6 +3,7 @@
 // and what a goal holds is written there before anybody leaves. Nothing here is on the chain, and all numbers are first proposals.
 import { GATES, GOODS, KINDS, SIZE, ground, joined, paved, people, room, what, wide } from './city-rules.js';
 import { gift } from './guests.js';
+import { SPARE_GRAIN } from './balance.js';
 import { knows } from './craft.js';
 import { today } from './polis.js';
 
@@ -74,6 +75,15 @@ export function outfit(city, plan) {
   const quick = who.length > 0 && who.every((k) => k === 'riders'), legs = 2 * g.days;
   return { who, quick, days: quick ? g.days : legs, food: Math.ceil(who.length * FOOD * (legs + plan.spare) / (quick ? 2 : 1)), way: sum('way'), hold: sum('hold'), carry: who.length * PACK };
 }
+/** Grain that nobody in the city needs, after the gift for a goal. */
+export const spareGrain = (city, goal) => Math.max(0, Math.floor(city.goods.grain - (PLACES[goal]?.asks?.grain || 0) - room(city) * SPARE_GRAIN.above));
+/** If the grain store is so full that a company should take some of it along. */
+export const brimful = (city) => city.goods.grain >= room(city) * SPARE_GRAIN.full;
+/** What feeds a company of this size: spare grain first, because it would only lie there, and travel food for the rest. `lacks` is what is still missing then. */
+export function rations(city, goal, food) {
+  const baked = Math.min(food, Math.floor(spareGrain(city, goal) / SPARE_GRAIN.each)), packed = Math.min(food - baked, Math.floor(city.goods['travel food']));
+  return { packed, grain: baked * SPARE_GRAIN.each, lacks: food - packed - baked };
+}
 /** Why a goal is closed now, as a sentence, or null. */
 export function shutGoal(city, goal) {
   const g = Object.hasOwn(PLACES, goal) && PLACES[goal]; if (!g) return 'Nobody knows this place.';
@@ -89,14 +99,14 @@ export function hold(city, plan) {
   const { who, food } = outfit(city, plan), home = ready(city).map((u) => u.kind);
   if (!who.length) return home.length ? 'Choose who goes.' : 'No unit is ready. The training yard trains them.';
   for (const k of Object.keys(UNITS)) if ((plan.units[k] || 0) > home.filter((h) => h === k).length) return `So many ${UNITS[k].one} are not ready at home.`;
-  const wants = { 'travel food': food, ...(PLACES[plan.goal].asks || {}) }, short = Object.entries(wants).filter(([g, n]) => city.goods[g] < n);
-  return short.length ? `They need ${short.map(([g, n]) => `${Math.ceil(n - city.goods[g])} more ${g}`).join(' and ')}.` : null;
+  const { lacks } = rations(city, plan.goal, food), short = [...(lacks > 0 ? [['travel food', lacks]] : []), ...Object.entries(PLACES[plan.goal].asks || {}).map(([g, n]) => [g, Math.ceil(n - city.goods[g])]).filter(([, n]) => n > 0)];
+  return short.length ? `They need ${short.map(([g, n]) => `${n} more ${g}`).join(' and ')}.` : null;
 }
 /** Sends a company out. From now on it follows its own program. Returns why not, or null. */
 export function depart(city, plan) {
   const no = hold(city, plan); if (no) return no;
   const { who, food, quick } = outfit(city, plan);
-  city.goods['travel food'] -= food; for (const [g, n] of Object.entries(PLACES[plan.goal].asks || {})) city.goods[g] -= n;
+  const { packed, grain } = rations(city, plan.goal, food); city.goods['travel food'] -= packed; city.goods.grain -= grain; for (const [g, n] of Object.entries(PLACES[plan.goal].asks || {})) city.goods[g] -= n;
   for (const k of who) city.band.splice(city.band.findIndex((u) => u.kind === k && !u.rest), 1);
   city.trips = (city.trips || 0) + 1;
   city.trip = { goal: plan.goal, units: who, order: plan.order, food, quick, at: 0, step: 0, back: false, there: false, clock: 0, hurt: 0, load: {}, story: [{ day: today(city), text: 'They left through the fields, and the children ran along until the last house.' }] };

@@ -38,7 +38,7 @@ export const note = (city, text) => { const { log } = polisOf(city); log.push({ 
  * and `endure` how fast a bad day weighs on them. */
 export const LAWS = {
   stoic: { name: 'Law of the full store', about: 'Stores hold half as much again, and people bear bad days calmly. Building takes a fifth longer. Whoever prepared for a trouble is proud for a day.', room: 1.5, builds: 0.8, works: 1, eats: 1, endure: 0.6 },
-  cynic: { name: 'Law of the light bag', about: 'People use up a quarter less, and building goes a quarter faster. Stores hold a third less, and people work a tenth less. A home that is taken away gives everything back.', room: 0.67, builds: 1.25, works: 0.9, eats: 0.75, endure: 1 },
+  cynic: { name: 'Law of the light bag', about: 'People use up a quarter less, and building goes a quarter faster. Stores hold a third less, and people work a twentieth less. A home that is taken away gives everything back.', room: 0.67, builds: 1.25, works: 0.95, eats: 0.75, endure: 1 },
   mixed: { name: 'Law of the middle way', about: 'A little of both: stores hold a fifth more, people use up a tenth less, and the law can change after a week already.', room: 1.2, builds: 1, works: 1, eats: 0.9, endure: 0.85 },
 };
 const NONE = { room: 1, builds: 1, works: 1, eats: 1, endure: 1 };

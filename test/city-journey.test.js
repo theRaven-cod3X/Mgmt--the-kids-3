@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 const page = new URL('../tools/dukat-chain/cmd/dukat-wallet/page/', import.meta.url).href;
 test('expeditions', async (t) => {
-  const { GOODS, KINDS, SIZE, build, flows, fresh, pass, people, read, needed } = await import(page + 'city-rules.js');
+  const { GOODS, KINDS, SIZE, build, flows, fresh, pass, people, read, needed, room } = await import(page + 'city-rules.js');
   const { STEPS } = await import(page + 'craft.js'), { TROUBLES, polisOf } = await import(page + 'polis.js');
   const J = await import(page + 'journey.js'), { ORDERS, PLACES, UNITS } = J, DAY = 1440;
   const put = (c, kind, x, y) => { const keep = { ...c.goods }; for (const g of GOODS) c.goods[g] = 9999; assert.equal(build(c, kind, x, y), null, `${kind} ${x},${y}`); Object.assign(c.goods, keep); const i = c.items.at(-1); i.left = 0; return i; };
@@ -34,10 +34,16 @@ test('expeditions', async (t) => {
   await t.test('a company leaves only with units, food and one order, and nobody can steer it afterwards', () => {
     const c = band(town(), 'scouts', 'guards'); assert.match(J.depart(c, plan('forest', {})), /Choose who goes/); assert.match(J.depart(c, plan('forest', { scouts: 2 })), /not ready/); assert.match(J.depart(c, plan('nowhere', { scouts: 1 })), /Nobody knows/);
     assert.match(J.depart(c, { ...plan('forest', { scouts: 1 }), order: 'fly' }), /one clear order/); assert.match(J.depart(c, plan('forest', { scouts: 1 }, 'on', 9)), /one clear order/);
-    c.goods['travel food'] = 39; assert.match(J.depart(c, plan('forest', { scouts: 1, guards: 1 })), /1 more travel food/); c.goods['travel food'] = 50;
+    c.goods.grain = 100; c.goods['travel food'] = 39; assert.match(J.depart(c, plan('forest', { scouts: 1, guards: 1 })), /1 more travel food/); c.goods['travel food'] = 50;
     assert.equal(J.depart(c, plan('forest', { scouts: 1, guards: 1 })), null); assert.equal(c.goods['travel food'], 10); assert.deepEqual(c.band, []); assert.match(J.depart(c, plan('village', { scouts: 1 })), /on the way/);
     assert.equal(J.missing(c), 10); c.known = ['watch']; assert.match(J.shutGoal(c, 'pass'), /Maps/); assert.ok(!('recall' in J));
     const poor = band(town(), 'scouts'); poor.goods.grain = 10; assert.match(J.depart(poor, plan('village', { scouts: 1 })), /30 more grain/);
+  });
+  await t.test('spare grain feeds a company, and the city keeps half of its store', () => {
+    const c = band(town(), 'scouts', 'guards'), half = room(c) / 2, food = J.outfit(c, plan('forest', { scouts: 1, guards: 1 })).food; c.goods['travel food'] = 10;
+    c.goods.grain = half + (food - 10) * 3 - 1; assert.match(J.depart(c, plan('forest', { scouts: 1, guards: 1 })), /1 more travel food/); c.goods.grain++;
+    assert.equal(J.depart(c, plan('forest', { scouts: 1, guards: 1 })), null); assert.equal(c.goods.grain, half); assert.equal(c.goods['travel food'], 0); assert.equal(c.trip.food, food);
+    const v = band(town(), 'scouts'); v.goods['travel food'] = 0; v.goods.grain = room(v); assert.equal(J.spareGrain(v, 'village'), room(v) / 2 - 40, 'the gift for the village is not eaten'); assert.ok(J.brimful(v)); v.goods.grain = room(v) * 0.8; assert.ok(!J.brimful(v));
   });
 
   await t.test('people on the way do not work', () => {
