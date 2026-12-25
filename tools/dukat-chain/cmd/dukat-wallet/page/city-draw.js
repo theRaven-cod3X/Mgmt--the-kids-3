@@ -6,6 +6,7 @@ import * as S from './slavic.js';
 import * as W from './slavic-works.js';
 import { daylight } from './city-view.js';
 import { mayor } from './mayor.js';
+import { keepsake } from './visit.js';
 
 const shade = (c, k) => { const n = parseInt(c.slice(1), 16), f = (v) => Math.max(0, Math.min(255, Math.round(k < 1 ? v * k : v + (255 - v) * (k - 1)))); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
 const blend = (a, b, k) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('')}`;
@@ -285,7 +286,7 @@ export class Picture {
     const { canvas } = this, x = this.edge - Math.round(this.ox - this.from[0]), y = this.edge - Math.round(this.oy - this.from[1]);
     this.rest = this.rest.filter((r) => { const seen = r[0] < x + canvas.width && r[0] + r[2] > x && r[1] < y + canvas.height && r[1] + r[3] > y; if (seen) this.lay(r); return !seen; });
   }
-  /** Draws everything. `look` is { time in seconds, night, motion, ghost: the kind to be built, effects, calls, water, me }, where `me` is the player's own figure, { x, y, way, look }, or nothing. `mark` is the square that is chosen: { x, y, w, good }. `walkers` are people on the roads. */
+  /** Draws everything. `look` is { time in seconds, night, motion, ghost: the kind to be built, effects, calls, water, gifts, host, me }, where `gifts` are what guests left, `host` is the mayor of a city that somebody visits, and `me` is the player's own figure, { x, y, way, look }, or nothing. `mark` is the square that is chosen: { x, y, w, good }. `walkers` are people on the roads. */
   draw(city, mark, walkers = [], look = {}) {
     this.light = daylight(city.minutes, look.night);
     this.stage = city.best; this.unfinished = false; this.until = performance.now() + BUDGET;
@@ -322,7 +323,9 @@ export class Picture {
       const hop = look.motion ? Math.abs(Math.sin(time * 9 + a.x * 3)) * this.cube * 0.8 : 0;
       small(`walker ${a.cart ? 'cart' : a.coat + a.n % 16} ${a.load || ''}`, () => walker(a), a.x, a.y, this.level(Math.floor(a.x), Math.floor(a.y)) * this.lift + (a.cart ? 0 : hop), a.cart ? 7 : 3, a.cart ? 21 : 3, this.side(a.x, a.y, a.way));
     }
-    const { me } = look;
+    for (const g of look.gifts || []) small(`gift ${g.flower ?? 'line'}`, () => keepsake(g), g.x + 0.5, g.y + 0.5, this.level(g.x, g.y) * this.lift, g.flower === undefined ? 5 : 9);
+    const { me, host } = look;
+    if (host) small(`mayor ${Object.values(host.look)}`, () => mayor(host.look), host.x, host.y, this.level(Math.floor(host.x), Math.floor(host.y)) * this.lift, 7, 6, this.side(host.x, host.y, host.way));
     if (me) {
       const z = this.level(Math.floor(me.x), Math.floor(me.y)) * this.lift, hop = me.walks ? Math.abs(Math.sin((me.x + me.y) * 5)) * this.cube : 0;
       small(`mayor ${Object.values(me.look)}`, () => mayor(me.look), me.x, me.y, z + hop, 7, 6, this.side(me.x, me.y, me.way));
