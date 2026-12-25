@@ -129,6 +129,7 @@ const SAY = {
   moot: ['Under this linden everybody may speak. Even you.'], masks: ['Behind the mask I say what I think. Without it I am polite.'], temple: ['Walk softly. The beams are still listening.'], tower: ['Nobody gets past me. Except you, the ox, and my aunt.'], toll: ['Goods, please. Oh. Good day, mayor.'],
   lodge: ['Quiet. The deer are listening. So is my stomach.'], mill: ['The wheel turns, the stone turns, and I turn the sacks.'], bakehouse: ['Careful, hot! That one is for the academy. That one is for me.'],
   smokehouse: ['Come in, if you like to smell of dinner for a week.'], sawmill: ['Count your fingers before you go in. And after.'], smithy: ['Hold this for a moment. No, not at that end.'],
+  armoury: ['Shield on the left. The other left.'], provisions: ['It keeps for a month. Nobody has ever let it.'], drill: ['One, two, one, two! Mayor, you are out of step.'],
   academy: ['We know a lot of things here. Today we found out which of them are true.', 'Sit down, mayor. The last bench is still free, as always.'], sports: ['Two of three falls! Ears are not for pulling, and nobody bites.', 'He was faster yesterday. Yesterday there were dumplings at the finish.'],
   market: ['Fresh news! It is not all true, but it is all fresh.', 'Every road begins here. Some of them even end here.'],
 };

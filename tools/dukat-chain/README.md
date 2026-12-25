@@ -50,6 +50,7 @@ Every validator keeps the blocks. Its computer can do more, and `dukat/register.
 | --- | --- | --- |
 | `answer` | Answers questions as Pip | The day's question to the model |
 | `characters` | Speaks for the characters of the world game | The day's question to the model |
+| `teach` | Teaches Pip's model in the background ([how](../pip-learn/README.md)) | The diary of a small lesson drawn for the day: how wrong the model still was after each of 32 steps, in coarse levels |
 | `watch` | Answers the day's question of every other job it takes | Its answers stand beside theirs |
 | `chronicle` | Keeps every block since the first | The checksum of one old block |
 | `worlds` | Serves the world game to members without a node | The day's question. **No program yet** |
@@ -57,16 +58,16 @@ Every validator keeps the blocks. Its computer can do more, and `dukat/register.
 | `weather` | Makes the day's weather by a fixed rule | The weather itself. **No program yet**: it needs the planet that all validators grow ([its rules](../../docs/PLANET.md)) |
 | `story` | Tells the day's news in reviewed sentences | The checksum of what happened, and which sentences the model chose |
 | `post` | Carries letters between cities | More than half of the others reached it. **No program yet** |
-| `train` | Trains Pip's model for a task | The same result from at least two (below) |
+| `train` | Trains Pip's model for a task of the Assembly | The same result from at least two (below) |
 
 1. **An operator offers what it likes**, with `MsgOfferJobs`. No jobs ends the offer at once. Nothing is compulsory, and a weak laptop can stay a validator without any job.
 2. **At the first block of a day (UTC) each one gets the job that comes first there** (`dukat/jobs.go`). Other jobs it offers can still be done in between. A validator that is jailed or out of the bonded set gets none.
    - An open training task first gets the trainers it lacks. Whoever trained for it yesterday goes on, then come those with the fewest training days. The auditor is never called, and the last computer that answers for Pip never leaves him. Any member can still train without being called.
-   - No job gets a second computer while another has none. The rest goes where requests waited longest for each computer. A job's wait is the middle report of those who had it yesterday, times their number. So with three or more of them, one who exaggerates changes nothing. With one or two, it can.
-   - A watchdog comes only when somebody else has a job that it can check.
-3. **The same block draws a number, and the day's question follows from it** (`dukat/proof.go`). Before noon each computer hands in its answer under seal (`MsgSealAnswers`), after noon it opens it (`MsgOpenAnswers`). So nobody can copy. Two answers of a model may differ in 4 of 32 places, because two processors sometimes disagree about a close choice. For the news, one choice may differ. `dukat-wallet news` shows what the storyteller counts: all blocks of the last full day by UTC, and in them only what went through. It names nobody. All other answers must be equal.
+   - Apart from the watchdogs, no job gets a second computer while another has none. The rest goes where requests waited longest for each computer. A job's wait is the middle report of those who had it yesterday, times their number. So with three or more of them, one who exaggerates changes nothing. With one or two, it can.
+   - A watchdog comes only when somebody else has a job that it can check. If enough of them offer it, the second computer watches and the fourth does too. So two computers already compare, and from four on every question has three answers, and one wrong answer is outvoted. With two or three, two answers that differ leave nobody paid for that question, because nobody can tell which one is wrong.
+3. **The same block draws a number, and the day's question follows from it** (`dukat/proof.go`). Before noon each computer hands in its answer under seal (`MsgSealAnswers`), after noon it opens it (`MsgOpenAnswers`). So nobody can copy. Two answers of a model may differ in 4 of 32 places, because two processors sometimes disagree about a close choice. So may two diaries of a lesson. For the news, one choice may differ. `dukat-wallet news` shows what the storyteller counts: all blocks of the last full day by UTC, and in them only what went through. It names nobody. All other answers must be equal.
 4. **Each computer reports once a day** how many seconds requests waited there, added up for each job, and whose doors it reached (`MsgReportWaiting`). Never what anybody asked.
-5. **The next day the chain compares and pays.** Everyone who had a daily job, reported, answered like more than half and is still at work gets an equal share of a hundredth of the contributor pool. What open tasks were promised is left out. The pool starts empty, and no new dukáty are made for this: the members fill it by vote, or anyone with `MsgFundPool`. Training is paid by the task.
+5. **The next day the chain compares and pays.** Everyone who had a daily job, reported, answered like more than half and is still at work gets an equal share of a hundredth of the contributor pool. What open tasks were promised is left out. The pool starts empty, and no new dukáty are made for this: the members fill it by vote, or anyone with `MsgFundPool`. A training task (`train`) is paid by the task.
 
 **What the proof shows, and what not.** Nobody is punished for a different answer: it is not paid, and that is all, because a broken computer and a lazy one look the same from here. If only one computer had a job, there is nothing to compare, and it is paid (the Charter, Part X). Two who disagree are both unpaid. If most of them agree on a lie, it counts. The proof shows that a computer can do the job, not that it was kind to everybody who asked. What the computers agree on changes no coin, no land and no board.
 

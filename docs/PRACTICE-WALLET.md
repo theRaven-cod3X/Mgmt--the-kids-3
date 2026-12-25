@@ -60,7 +60,7 @@ The page's **Senate** has the elections, letters to the Senate, the Games of Lif
 dukat-wallet create my-first
 ```
 
-You see 24 secret words, once. Write them on paper. The program then asks for three of them, and for a passphrase that locks the wallet on this computer. At the end it prints your public address in both forms, `dukat1...` and `cosmos1...`. They are the same wallet.
+You see 24 secret words, once. Write them on paper. The program then asks for three of them, and for a passphrase of at least 12 characters that locks the wallets on this computer. Press Enter there without typing, and it gives you four random words to write down. At the end it prints your public address in both forms, `dukat1...` and `cosmos1...`. They are the same wallet.
 
 ```sh
 dukat-wallet balance my-first
@@ -68,7 +68,10 @@ dukat-wallet send my-first dukat1... 12.5
 dukat-wallet stake my-first 5              # "unstake" takes it back; it is free after 21 days
 dukat-wallet collect my-first              # the rewards of the stake
 dukat-wallet validators                    # who secures the chain, and who is in jail
+dukat-wallet passphrase                    # a new passphrase for the wallets on this computer
 ```
+
+`dukat-wallet passphrase` also gives wallets from before version 0.20.0 the newer lock. The addresses and the 24 words stay the same. The old key files are deleted once every wallet opens with the new lock. After that an older `dukat-wallet` or an older app cannot open these wallets, and a copy you made earlier keeps its old lock.
 
 Before anything is sent you see what it does and what it costs, and type `yes`. `dukat-wallet --help` lists every command. Some are only for who runs a validator: [`offer`, `jobs` and `report`](PIP-NODE.md#set-it-up-and-use-it) for work with Pip's model, `validator`, which begins one [with the key on its card](MACHINES.md), [`return`](FIRST-VALIDATOR.md#when-a-validator-was-away) and [`new-key`](FIRST-VALIDATOR.md#replace-the-signing-key).
 

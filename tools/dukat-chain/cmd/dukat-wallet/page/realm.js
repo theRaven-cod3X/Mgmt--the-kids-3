@@ -10,6 +10,7 @@ import { company } from './company.js';
 import { daylight } from './city-view.js';
 import { look as looks } from './looks.js';
 import { past, seaAt, town } from './towns.js';
+import { send as sendCart } from './haul.js';
 import { deeds, finish, keepDeeds, keepTalk, keepVase, light, remember, riddles, solve, talk, tasksDone } from './sky-book.js';
 import { dayNumber, hindAt, hourNumber, isDone, nothingYet, openTasks, riddleOf, VERSES } from './today.js';
 
@@ -968,6 +969,9 @@ function ended() {
     ...t.camps.map((c) => el('li', {}, portrait('camp', '#7CAC58'), el('span', { textContent: landName(c.land) + (c.own ? ': its camp moves' : '') }))),
     ...t.slain.map((i) => el('li', {}, portrait(BEASTS[i], '#7CAC58'), el('span', { textContent: seen.beasts[i].name + ', beaten in its lair' }))),
     ...(t.conquered ? [el('li', {}, portrait('hoplite', '#7CAC58'), el('span', { textContent: 'The harvest of ' + landName(t.raid.land) + ' for a week' }))] : []));
+  const cart = t.fell ? null : sendCart(tripKey(), t.wood, t.stone);
+  $('end-cart').hidden = !cart;
+  $('end-cart').textContent = cart ? 'What is left of your wood and stone goes to your city: ' + [cart.timber && cart.timber + ' timber', cart.stone && cart.stone + ' stone'].filter(Boolean).join(' and ') + ' to practise with. One cart is unloaded there each city day.' : '';
   const pays = page.me && worth();
   $('end-cost').textContent = !page.me ? 'This was a walk to try it out. With a wallet you hand in what you bring home, and it is yours.' : !pays ? 'There is nothing to hand in, so it costs nothing.'
     : t.new ? 'The chain plays your trip again and makes ' + plural(t.new, 'NFT', 'NFTs') + '. Each costs ' + nice(seen.mintFee) + ' DUKT: half is burned, and half goes to Pip’s purse. The network’s fee comes on top. If somebody was quicker, you get and pay for what is left.'

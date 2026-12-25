@@ -282,7 +282,7 @@
 {/snippet}
 <!-- The chain itself says how wide the next board is. When it is no wider than this one, the chain knows no wider one yet. -->
 {#snippet widest(w: World)}
-	{#if w.side >= 512 && (w.next ?? w.asked ?? w).side <= w.side}<p>{t('This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.', square(w.side), square(16384))}</p>{/if}
+	{#if w.side === 512 && !w.playing && (w.next ?? w.asked ?? w).side <= w.side}<p>{t('This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.', square(w.side), square(16384))}</p>{/if}
 {/snippet}
 <!-- How far a world has come on its way to a bigger board. -->
 {#snippet stages(w: World)}

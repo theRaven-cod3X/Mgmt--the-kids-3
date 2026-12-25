@@ -55,6 +55,9 @@ func (am AppModule) BeginBlock(ctx context.Context) error {
 	if err := am.keeper.growPlanet(ctx); err != nil {
 		return err
 	}
+	if err := am.keeper.playOn(ctx); err != nil {
+		return err
+	}
 	if _, err := am.keeper.seek(ctx); err != nil { // this computer's own search is no part of the block
 		sdk.UnwrapSDKContext(ctx).Logger().Error("no search for new ground", "why", err)
 	}

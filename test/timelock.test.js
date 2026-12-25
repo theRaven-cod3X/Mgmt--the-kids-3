@@ -33,9 +33,15 @@ test('D3: the bounds no vote may move are checked before the chain sees a messag
   const many = { type: /** @type {const} */ ('update-members'), add: Array.from({ length: 51 }, (_, i) => ({ addr: 'm' + i, weight: 1 })), remove: [] };
   assert.match(String(actionProblem(many, c)), /this many members/);
   assert.equal(actionProblem(many, { ...c, kind: 'charter' }), null);
+  const few = { ...many, add: many.add.slice(0, 10) };
+  assert.equal(actionProblem({ ...few, joinedLately: 40 }, c), null);
+  assert.match(String(actionProblem({ ...few, joinedLately: 41 }, c)), /within 30 days counts/);
   const treasury = 1_000_000n;
   assert.equal(actionProblem({ type: 'spend', amount: 10_000n, treasury, spentThisYear: 0n, treasuryAtYearStart: treasury }, c), null);
   assert.match(String(actionProblem({ type: 'spend', amount: 100_000n, treasury, spentThisYear: 0n, treasuryAtYearStart: treasury }, c)), /Charter/);
+  const later = { type: /** @type {const} */ ('spend'), amount: 20_000n, treasury: treasury - 30_000n, spentThisYear: 30_000n, treasuryAtYearStart: treasury };
+  assert.equal(actionProblem({ ...later, spentLately: 30_000n }, c), null, 'exactly 5% of what it held before both');
+  assert.match(String(actionProblem({ ...later, amount: 20_001n, spentLately: 30_000n }, c)), /within 90 days counts/);
   assert.match(String(actionProblem({ type: 'spend', amount: 100_000n, treasury, spentThisYear: 150_000n, treasuryAtYearStart: treasury }, { ...c, kind: 'charter' })), /ceiling/);
   assert.match(String(actionProblem(/** @type {any} */ ({ type: 'mint-tokens', amount: 1n }), c)), /Not an action/);
 });

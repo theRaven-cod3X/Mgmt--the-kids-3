@@ -1,7 +1,7 @@
 // Where goods are made in steps, and where the city learns and plays. Leave the last nine by five squares of a work for the animal.
 import { Blocks, mixed, luck } from './blocks.js';
 import { FINE, GRASS, CLAY, person, tree } from './slavic.js';
-import { BARK, BLUE, DARK, GOLD, IRON, LIME, PAINT, PINE, RED, ROPE, SEA, STONE, STRAW, WHITE, WOOD, bale, barrel, beam, flowers, hut, posts, roof, sack, table, trunk, yard } from './slavic-works.js';
+import { BARK, BLUE, DARK, GOLD, IRON, LIME, PAINT, PINE, RED, ROPE, SEA, STONE, STRAW, WHITE, WOOD, bale, barrel, beam, flowers, horse, hut, posts, roof, sack, table, trunk, yard } from './slavic-works.js';
 
 const BRICK = mixed('#B4553A', '#C4633F', '#A74B34', '#CB7148'), CRUST = mixed('#D98E3F', '#E7A552', '#C97C32'), SAND = mixed('#EBCB8B', '#F2D79C', '#E2BF7C');
 const LOGS = mixed('#7A4B2C', '#865331', '#6E4227');
@@ -139,6 +139,63 @@ export function smithy(some = 0) {
   return m;
 }
 
+/** A round shield that hangs on a wall or a rail and looks at +y. */
+function shield(m, x, y, z, c, r = 3) {
+  for (let k = -r; k <= r; k++) for (let j = -r; j <= r; j++) if (Math.hypot(j, k) <= r + 0.3) m.set(x + j, y, z + k, Math.hypot(j, k) > r - 0.8 ? IRON : j * k > 0 ? WHITE : c);
+  m.set(x, y + 1, z, GOLD);
+}
+const spear = (m, x, y, z = 1, tall = 17) => { m.box(x, y, z, 1, 1, tall, WOOD); m.box(x, y, z + tall, 1, 1, 3, '#D5DDE2'); };
+
+export function armoury(some = 0) {
+  const s = some & 3, m = yard(STONE, 45);
+  m.box(3, 3, 1, 21, 17, 3, STONE); const top = hut(m, 4, 4, 4, 19, 15, s);
+  for (const x of [8, 19]) shield(m, x, 20, 10, PAINT[(s + (x > 9 ? 1 : 0)) % 4]);
+  // Spears in a rack, points up, and shields that dry after painting.
+  for (const x of [27, 34]) m.box(x, 8, 1, 1, 1, 11, BARK); m.box(27, 8, 10, 8, 1, 1, BARK); m.box(27, 8, 4, 8, 1, 1, BARK);
+  for (let i = 0; i < 4; i++) spear(m, 28 + i * 2, 9, 1, 15 + (i + s) % 3);
+  m.box(4, 27, 1, 1, 1, 7, BARK); m.box(22, 27, 1, 1, 1, 7, BARK); m.box(4, 27, 7, 19, 1, 1, PINE);
+  for (let i = 0; i < 3; i++) shield(m, 7 + i * 6, 28, 5, PAINT[(i + s) % 4], 2 + (i + s & 1));
+  table(m, 26, 24, 8, 6, 5); m.box(28, 26, 6, 4, 2, 2, IRON); m.set(29, 25, 6, GOLD);
+  folk(m, 28, 20, PAINT[(s + 2) % 4], '#3A2A1E'); if (s & 1) barrel(m, 31, 31); else for (let k = 0; k < 3; k++) m.box(27, 32, 1 + k, 7, 3, 1, PINE);
+  if (s & 2) { m.box(12, 9, top - 3, 4, 4, 8, BRICK); m.box(11, 8, top + 5, 6, 6, 1, STONE); }
+  return m;
+}
+
+export function provisions(some = 0) {
+  const s = some & 3, m = yard(CLAY, 45);
+  // A store on four feet, so that no mouse gets in, with a ladder.
+  for (const x of [5, 21]) for (const y of [5, 17]) { m.box(x, y, 1, 3, 3, 4, BARK); m.box(x - 1, y - 1, 5, 5, 5, 1, STONE); }
+  hut(m, 4, 4, 6, 21, 16, s);
+  for (const x of [12, 16]) beam(m, x, 27, 1, x, 20, 8, PINE); for (let k = 0; k < 4; k++) m.box(12, 26 - k * 2, 2 + k * 2, 5, 1, 1, WOOD);
+  // Strings of dried apples and sausages under the eaves, bags ready to be carried.
+  for (let i = 0; i < 5; i++) { m.box(5 + i * 4 + (i > 1 ? 1 : 0), 21, 12, 1, 1, 5, i % 2 ? '#A8412F' : ROPE); if (!(i % 2)) for (const z of [12, 14]) m.set(5 + i * 4 + (i > 1 ? 1 : 0), 21, z, RED); }
+  for (let i = 0; i < 4 + s; i++) { const x = 27 + (i % 2) * 5, y = 8 + (i >> 1) * 6; if (y < 28) { m.box(x, y, 1, 4, 4, 4, mixed('#C99E48', '#B98B3C', '#D6AE5C')); m.box(x + 1, y + 1, 5, 2, 2, 1, RED); } }
+  table(m, 3, 29, 13, 5, 4); for (let i = 0; i < 4; i++) m.box(4 + i * 3, 30, 5, 2, 2, 2, CRUST);
+  barrel(m, 20, 30); if (s & 1) barrel(m, 26, 31); folk(m, 18, 25, '#FFFFFF', '#C99E48', 3);
+  return m;
+}
+
+export function drill(some = 0) {
+  const s = some & 3, m = yard(GRASS, 45, 6), ink = PAINT[s];
+  m.box(5, 22, 0, 44, 28, 1, SAND);
+  // An open hall with shields along its beam.
+  posts(m, 5, 4, 34, 13, 15); roof(m, 5, 4, 16, 34, 13, s);
+  for (let x = 9; x < 37; x += 7) shield(m, x, 18, 12, PAINT[((x / 7 | 0) + s) % 4]);
+  m.box(6, 7, 1, 32, 3, 3, PINE);
+  // Straw men to practise on, a target, and a low fence around the sand.
+  for (const [x, y] of [[12, 27], [22 + s, 26]]) { m.box(x + 1, y + 1, 1, 1, 1, 4, BARK); m.box(x, y, 5, 3, 3, 5, STRAW); m.box(x - 2, y + 1, 8, 7, 1, 1, STRAW); m.box(x, y, 10, 3, 3, 3, STRAW); m.box(x, y, 6, 3, 3, 1, ROPE); }
+  for (let k = 0; k <= 5; k++) for (let j = -5; j <= 5; j++) for (const z of [8 + k, 8 - k]) if (Math.hypot(j, k) < 5.4) m.set(44 + j, 25, z, [RED, WHITE, BLUE, WHITE, RED, STRAW][Math.round(Math.hypot(j, k))] || STRAW);
+  for (const x of [40, 47]) m.box(x, 24, 1, 1, 1, 9, BARK);
+  for (let x = 4; x < 50; x += 5) if (x < 22 || x > 30) m.box(x, 50, 1, 1, 1, 4, BARK); m.box(4, 50, 4, 17, 1, 1, PINE); m.box(34, 50, 4, 16, 1, 1, PINE);
+  // Three in a row who learn to stand close together, and one who shows them.
+  for (let i = 0; i < 3 + (s & 1); i++) { const x = 13 + i * 6; m.add(person(ink, '#AEB9C1'), x, 38, 1); spear(m, x + 4, 39, 1, 13); shield(m, x + 1, 41, 4, ink, 2); }
+  folk(m, 26, 46, GOLD, '#3A2A1E', 2);
+  for (const y of [6, 14]) m.box(44, y, 1, 1, 1, 9, BARK); m.box(44, 6, 9, 1, 9, 1, PINE); m.add(horse(), 45, 8, 1);
+  m.box(51, 22, 1, 1, 1, 24, WOOD); m.box(51, 23, 17, 1, 8, 7, (a, b) => (b % 4 < 2 ? ink : WHITE)); m.set(51, 22, 25, GOLD);
+  if (s & 2) bale(m, 46, 34, 1, STRAW); else barrel(m, 46, 34);
+  return m;
+}
+
 export function academy(some = 0) {
   const s = some & 3, m = yard(GRASS, 45, 6), ink = PAINT[s];
   m.box(5, 27, 0, 42, 25, 1, CLAY);
@@ -194,3 +251,22 @@ export function sports(some = 0) {
   if (s & 2) { bale(m, 48, 23, 1, STRAW); barrel(m, 12, 24); } else barrel(m, 51, 24);
   return m;
 }
+
+// ---------- thanks of the council, which stand around the market square: 9 by 9 fine squares ----------
+/** A long flag on a pole, with a sun. */
+export function banner(n = 0) { const m = new Blocks(9, 9, 32), c = PAINT[n % PAINT.length]; m.box(3, 3, 0, 3, 3, 1, STONE); m.box(4, 4, 1, 1, 1, 28, WOOD); m.set(4, 4, 29, GOLD); m.box(1, 4, 27, 7, 1, 1, WOOD); m.box(1, 5, 11, 7, 1, 16, (x, y, z) => (z === 12 || z === 25 ? GOLD : x === 1 || x === 7 ? WHITE : c)); m.box(3, 5, 17, 3, 1, 5, GOLD); m.box(2, 5, 18, 5, 1, 3, GOLD); m.box(3, 5, 18, 3, 1, 3, RED); for (const x of [1, 3, 5, 7]) m.set(x, 5, 10, GOLD); return m; }
+/** A carved post with painted rings and a small roof. */
+export function post(n = 0) { const m = new Blocks(9, 9, 28); m.disc(4, 4, 0, 3, STONE); m.box(3, 3, 1, 3, 3, 19, WOOD); for (let z = 4, k = n; z < 18; z += 4, k++) { m.box(2, 2, z, 5, 5, 1, PAINT[k % PAINT.length]); m.box(3, 5, z + 1, 3, 1, 2, k % 2 ? GOLD : WHITE); } m.box(1, 1, 20, 7, 7, 1, DARK); m.box(2, 2, 21, 5, 5, 2, RED); m.box(3, 3, 23, 3, 3, 2, DARK); m.set(4, 4, 25, GOLD); return m; }
+/** A lantern of amber glass on a tall post. */
+export function lantern() { const m = new Blocks(9, 9, 24); m.box(3, 3, 0, 3, 3, 1, STONE); m.box(4, 4, 1, 1, 1, 14, WOOD); m.box(2, 2, 14, 5, 5, 1, DARK); m.box(3, 3, 15, 3, 3, 4, '#FFC24A'); for (const [x, y] of [[2, 2], [6, 2], [2, 6], [6, 6]]) m.box(x, y, 15, 1, 1, 4, DARK); m.box(2, 2, 19, 5, 5, 1, DARK); m.box(3, 3, 20, 3, 3, 1, RED); m.set(4, 4, 21, GOLD); return m; }
+/** A wreath of flowers on a stand. */
+export function wreath(n = 0) { const m = new Blocks(9, 9, 20); m.box(4, 3, 0, 1, 1, 9, WOOD); m.box(2, 3, 0, 1, 1, 3, WOOD); m.box(6, 3, 0, 1, 1, 3, WOOD); for (let a = 0; a < 20; a++) { const x = Math.round(4 + Math.cos(a * 0.314) * 3.6), z = Math.round(11 + Math.sin(a * 0.314) * 3.6); m.box(x, 4, z, 1, 2, 1, a % 3 === 0 ? PAINT[(n + a) % PAINT.length] : a % 3 === 1 ? '#5D9C3F' : WHITE); } m.box(3, 5, 5, 1, 1, 3, RED); m.box(5, 5, 5, 1, 1, 3, RED); return m; }
+// ---------- decorations that neighbours leave on market days: 9 by 9 fine squares ----------
+/** A crown of ears on a pole, with ribbons. */
+export function sheaf(n = 0) { const m = new Blocks(9, 9, 20); m.box(4, 4, 0, 1, 1, 9, WOOD); m.box(3, 3, 9, 3, 3, 4, '#D9A441'); m.box(2, 2, 13, 5, 5, 2, '#F0C75E'); m.box(1, 1, 15, 2, 2, 2, '#F0C75E'); m.box(6, 1, 15, 2, 2, 2, '#F0C75E'); m.box(1, 6, 15, 2, 2, 2, '#F0C75E'); m.box(6, 6, 15, 2, 2, 2, '#F0C75E'); m.box(3, 3, 11, 3, 3, 1, PAINT[n % PAINT.length]); m.box(5, 6, 6, 1, 1, 5, PAINT[n % PAINT.length]); m.box(3, 6, 7, 1, 1, 4, WHITE); return m; }
+/** A wooden tub full of flowers. */
+export function tub(n = 0) { const m = new Blocks(9, 9, 12); m.box(1, 1, 0, 7, 7, 4, WOOD); m.box(1, 1, 2, 7, 7, 1, WHITE); m.box(1, 1, 4, 7, 7, 2, '#5D9C3F'); for (const [k, [x, y]] of [[1, 1], [4, 1], [7, 2], [2, 4], [5, 4], [7, 6], [1, 7], [4, 7]].entries()) m.box(x, y, 6, 1, 1, 2 + (k % 2), k % 3 ? PAINT[(n + k) % PAINT.length] : WHITE); return m; }
+/** A birdhouse on a post. */
+export function birds(n = 0) { const m = new Blocks(9, 9, 20); m.box(4, 4, 0, 1, 1, 9, WOOD); m.box(2, 2, 9, 5, 5, 5, WHITE); m.box(4, 6, 11, 1, 1, 2, '#3A2A20'); m.box(4, 7, 10, 1, 1, 1, WOOD); for (let k = 0; k < 4; k++) m.box(1 + k, 1, 14 + k, 7 - 2 * k, 7, 1, PAINT[n % PAINT.length]); return m; }
+/** A painted cart wheel that leans on a post. */
+export function spokes(n = 0) { const m = new Blocks(9, 9, 14); m.box(4, 3, 0, 1, 1, 10, WOOD); for (let a = 0; a < 24; a++) m.box(Math.round(4 + Math.cos(a * 0.262) * 4), 4, Math.round(5 + Math.sin(a * 0.262) * 4), 1, 1, 1, PAINT[n % PAINT.length]); for (let k = -3; k <= 3; k++) { m.box(4 + k, 4, 5, 1, 1, 1, WHITE); m.box(4, 4, 5 + k, 1, 1, 1, WHITE); } m.box(4, 4, 5, 1, 2, 1, '#F0C75E'); return m; }

@@ -267,9 +267,9 @@ type worldView struct {
 
 // playing is how far the chain is with a board that is too wide for one block.
 type playing struct {
-	Side  uint32 `json:"side"`
-	Done  uint64 `json:"done"`
-	Of    uint64 `json:"of"`
+	Side uint32 `json:"side"`
+	Done uint64 `json:"done"`
+	Of   uint64 `json:"of"`
 }
 
 // sought is a planet that somebody asks for.

@@ -23,8 +23,8 @@ import (
 	"github.com/cosmos/cosmos-sdk/types/tx/signing"
 )
 
-// The wallets live in one folder of the person's own computer. The keys are in the SDK's encrypted file keyring
-// behind one passphrase. addresses.json beside it holds only names and public addresses, so looking needs none.
+// The wallets live in one folder of the person's own computer. The keys are in encrypted files behind one passphrase
+// (lock.go). addresses.json beside it holds only names and public addresses, so looking needs none.
 //
 // Secret words are shown and typed on a real terminal, or in the window of the desktop app (desktop.go), never in a
 // file, a command's arguments or the page for Keplr. Nothing here can export a key.
@@ -61,18 +61,97 @@ func onTerminal(dir string) (*wallets, error) {
 	return &wallets{dir, tty}, nil
 }
 
-func (w *wallets) open() (keyring.Keyring, error) { return openRing(w.dir, os.Stdin) }
+// open asks for the passphrase, or for a first one.
+func (w *wallets) open() (keyring.Keyring, error) {
+	ring, _, err := w.enter()
+	if _, old, _ := lockState(w.dir); err == nil && old {
+		w.say("These wallets have an older lock. \"dukat-wallet passphrase\" gives them the new one.")
+	}
+	return ring, err
+}
 
-// openRing opens the encrypted keys. The passphrase is read when a key is first needed.
-func openRing(dir string, passphrase io.Reader) (keyring.Keyring, error) {
-	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return nil, err
-	}
-	c, _, _, err := language()
+// enter gives the passphrase too, for renewing the lock.
+func (w *wallets) enter() (keyring.Keyring, string, error) {
+	locked, _, err := lockState(w.dir)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return keyring.New(prefix, keyring.BackendFile, dir, passphrase, c)
+	if !locked {
+		passphrase, err := w.choose()
+		if err != nil {
+			return nil, "", err
+		}
+		ring, err := openRing(w.dir, passphrase)
+		return ring, passphrase, err
+	}
+	for range 3 {
+		passphrase, err := w.readHidden("Passphrase: ")
+		if err != nil {
+			return nil, "", err
+		}
+		ring, err := openRing(w.dir, passphrase)
+		if errors.Is(err, errPassphrase) {
+			w.say("That is not the passphrase.")
+			continue
+		}
+		return ring, passphrase, err
+	}
+	return nil, "", errPassphrase
+}
+
+// choose asks for a new passphrase until there is a good one, twice the same.
+func (w *wallets) choose() (string, error) {
+	w.say("\nOne passphrase, of at least %d characters, locks the wallets on this computer. You need it whenever you sign.", leastPassphrase)
+	w.say("Press Enter alone, and you get one of four words that chance picks.")
+	for {
+		passphrase, err := w.readHidden("New passphrase: ")
+		if err != nil {
+			return "", err
+		}
+		if passphrase == "" {
+			if passphrase, err = fourWords(); err != nil {
+				return "", err
+			}
+			w.say("\n    %s\n\nWrite it down. These four words are your passphrase, and not the %d words of a wallet.", passphrase, wordCount)
+		} else if err := goodPassphrase(passphrase); err != nil {
+			w.say("%s.", err)
+			continue
+		}
+		again, err := w.readHidden("The same again: ")
+		if err != nil {
+			return "", err
+		}
+		if again == passphrase {
+			return passphrase, nil
+		}
+		w.say("The two are not the same.")
+	}
+}
+
+// renew gives all wallets here a new lock, with a new passphrase.
+func (w *wallets) renew() error {
+	locked, _, err := lockState(w.dir)
+	if err != nil {
+		return err
+	}
+	if !locked {
+		return errNoWallet
+	}
+	w.say("This gives the wallets on this computer a new lock. Their addresses and their %d words stay the same.", wordCount)
+	w.say("The old key files are deleted once the new ones open. An older dukat-wallet cannot open the new ones.")
+	_, passphrase, err := w.enter()
+	if err != nil {
+		return err
+	}
+	next, err := w.choose()
+	if err != nil {
+		return err
+	}
+	if _, err := renewLock(w.dir, passphrase, next); err != nil {
+		return err
+	}
+	w.say("Done. The new lock is on, and every wallet opened with it.")
+	return nil
 }
 
 func (w *wallets) say(format string, a ...any) { fmt.Fprintf(w.tty, format+"\n", a...) }
@@ -275,7 +354,6 @@ func (w *wallets) restore(name string) (sdk.AccAddress, error) {
 }
 
 func (w *wallets) keep(name, phrase string) (sdk.AccAddress, error) {
-	w.say("\nOne passphrase, of at least 8 characters, locks the wallets on this computer. You need it whenever you sign.")
 	ring, err := w.open()
 	if err != nil {
 		return nil, err

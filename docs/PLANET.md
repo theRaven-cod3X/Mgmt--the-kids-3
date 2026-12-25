@@ -85,6 +85,7 @@ On a cloud computer with four processors, 25 December 2026:
 - Four validators, one processor each, on a planet of 16,384 squares: a block every 5.0 to 5.3 seconds, also when it doubled. Each took about 0.1 seconds of processor time for a block and at most 700 MB of memory.
 - All 16,000 generations with this timetable, one after another without waiting for blocks: about three minutes.
 - Four validators on a much shorter timetable to the full width. One of them always sent false drawings and lost stake from the second one on. One was killed in the middle, and then all four were stopped. All ended with the same planet.
+- Four validators with a planet and a player's board both 16,384 wide, each with a hard limit of 820 MB: all went on, one was killed and came back, and all four restarted. About 630 MB of that is really used; the rest is file pages that the system can drop.
 - One chain in one process for 18,000 blocks, with its state on disk as a validator keeps it: a finished planet takes about 30 MB there, and up to 100 MB for a while during its last stage. The process never took more than 530 MB. With the usual caches it had passed 2.5 GB, so the program sets smaller ones.
 - So planets without end take about 30 MB for each validator every 22 hours, or about 12 GB in a year. Four validators on one laptop take four times that. The blocks themselves come on top.
 - The land of one full planet: eight continents, the biggest with 344 lands, and 40 animals in a land on average.

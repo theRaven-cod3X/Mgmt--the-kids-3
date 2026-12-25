@@ -2,7 +2,9 @@
 // Grain becomes flour, flour becomes bread, and bread feeds the academy, which opens the next building. city-rules.js calls
 // this while time goes by. Everybody can learn every step, so a choice is only about the order. Nothing here is on the
 // chain or can be had for coins, nothing gets faster for money, and all numbers are first proposals.
+import { MAKES } from './balance.js';
 import { GOODS, KINDS, STAGES, joined, room } from './city-rules.js';
+import { exercise } from './journey.js';
 
 /** What the academy can learn. `needs` are the steps before it, and `time` is in minutes of the city. */
 export const STEPS = {
@@ -12,6 +14,8 @@ export const STEPS = {
   smith: { name: 'Smithing', about: 'Iron and boards become axes, picks and sickles.', needs: ['saw'], cost: { boards: 40, iron: 10 }, time: 720 },
   graft: { name: 'Grafting', about: 'Every orchard gives fruit, and a bakehouse can bake cakes.', needs: [], cost: { fish: 30, flax: 15 }, time: 480 },
   games: { name: 'Games', about: 'Wrestling and races, in a hall of their own.', needs: ['oven'], cost: { cakes: 20, beer: 30 }, time: 600 },
+  watch: { name: 'The watch', about: 'Arms, travel food and a yard to train in. Then a company can set out.', needs: ['oven', 'smith'], cost: { tools: 12, boards: 40 }, time: 720 },
+  maps: { name: 'Maps', about: 'The way to the old walls and over the snowy pass.', needs: ['watch'], cost: { 'smoked food': 40, bread: 20 }, time: 720 },
 };
 /** The three tools. Each makes its works a quarter faster while there are tools in store, and work wears them. */
 export const TOOLS = {
@@ -21,11 +25,11 @@ export const TOOLS = {
 };
 export const TOOLED = Object.values(TOOLS).flatMap((t) => t.works);
 /** What makers leave in the store, for the homes and the builders. */
-export const LEFT = { grain: 30, timber: 30 };
-const SAWN = 100; // a sawmill leaves enough timber for the largest building
+export const LEFT = { grain: 30, timber: 30, bread: 20 };
+const SAWN = 40; // a sawmill leaves enough timber for a home and the repairs
 export const spare = (city, good, kind) => Math.max(0, city.goods[good] - (kind === 'sawmill' ? SAWN : LEFT[good] || 0));
 const CAKES = { takes: { flour: 3, fruit: 2 }, gives: { cakes: 3 } };
-const smoked = (good) => ({ takes: { [good]: 2, timber: 0.5 }, gives: { 'smoked food': 2 } }), SMOKED = { meat: smoked('meat'), fish: smoked('fish') };
+const smoked = (good) => ({ takes: { [good]: MAKES.smokehouse[0].meat, timber: MAKES.smokehouse[0].timber }, gives: MAKES.smokehouse[1] }), SMOKED = { meat: smoked('meat'), fish: smoked('fish') };
 
 export const knows = (city, step) => Boolean(city.known?.includes(step));
 /** What a work makes now and from what, in an hour with all hands, or null if it makes nothing. */
@@ -46,15 +50,17 @@ export function bake(city, i, cakes) {
   if (cakes) i.bakes = 'cakes'; else delete i.bakes;
   return null;
 }
+/** What a size of a city asks for, in words. */
+export const asksFor = (stage) => `${STAGES[stage].from} people${STAGES[stage].crafts ? ` and ${STAGES[stage].crafts} crafts` : ''}`;
 /** Why a building is not open yet, as a sentence and in short, or null if it is. */
 export function closed(city, kind) {
   const { name, stage = 0, step } = KINDS[kind];
-  if (stage > city.best) return { why: `${name} opens when your camp has grown into a ${STAGES[stage].name.toLowerCase()}, with ${STAGES[stage].from} people.`, short: `Opens as a ${STAGES[stage].name.toLowerCase()}` };
+  if (stage > city.best) return { why: `${name} opens when your camp has grown into a ${STAGES[stage].name.toLowerCase()}, with ${asksFor(stage)}.`, short: `Opens as a ${STAGES[stage].name.toLowerCase()}` };
   if (step && !knows(city, step)) return { why: `${name} opens when your academy has learned “${STEPS[step].name}”.`, short: `Learn “${STEPS[step].name}”` };
   return null;
 }
 /** The goods that people have heard of here. Travellers offer no others. */
-const FROM = { meat: 'oven', fruit: 'graft', flour: 'wheel', bread: 'oven', cakes: 'graft', 'smoked food': 'oven', boards: 'saw', tools: 'smith' };
+const FROM = { meat: 'oven', fruit: 'graft', flour: 'wheel', bread: 'oven', cakes: 'graft', 'smoked food': 'oven', boards: 'saw', tools: 'smith', arms: 'watch', 'travel food': 'watch' };
 export const heardOf = (city) => GOODS.filter((g) => !FROM[g] || knows(city, FROM[g]));
 
 // ---------- the academy ----------
@@ -86,7 +92,7 @@ export const MEAL = { grain: 15 }; // what the academy eats in a day while there
 /** What a place uses in a day as things are now, or null if it uses nothing now. */
 export function uses(city, i) {
   const u = KINDS[i.kind]?.uses;
-  if (!u || i.left || i.rest || i.hurt || (i.kind === 'academy' && (!city.study || i !== academy(city)))) return null;
+  if (!u || i.left || i.rest || i.hurt || (i.kind === 'academy' && (!city.study || i !== academy(city))) || (i.kind === 'drill' && (!city.drill || i !== city.items.find((o) => o.kind === 'drill' && !o.left)))) return null;
   return i.kind === 'academy' && city.goods.bread < 1 ? MEAL : u;
 }
 /** If a place that uses goods has all it needs. Without them it waits, and nothing is lost. */
@@ -99,6 +105,7 @@ export function serve(city, minutes, news) {
     i.open = Boolean(u) && Object.entries(u).every(([g, n]) => city.goods[g] >= n * part);
     if (!i.open) continue;
     for (const [g, n] of Object.entries(u)) city.goods[g] -= n * part;
+    if (i.kind === 'drill') { exercise(city, minutes, news); if (!city.drill) i.open = false; }
     if (i.kind !== 'academy') continue;
     city.study.left -= minutes; if (city.study.left > 0) continue;
     const { id } = city.study, opened = Object.values(KINDS).filter((k) => k.step === id).map((k) => k.name.toLowerCase());
