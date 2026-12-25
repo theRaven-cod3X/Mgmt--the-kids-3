@@ -117,7 +117,7 @@
 		if (at) void goto(at);
 	}
 	/** The rooms that speak the window's language. The others say that they do not yet. */
-	const TRANSLATED = ['/', '/stake', '/node', '/quests'];
+	const TRANSLATED = ['/', '/stake', '/node', '/quests', '/assembly'];
 	const english = $derived(tongue !== 'en' && !TRANSLATED.includes(page.url.pathname));
 	const here = (at: string) => (page.url.pathname === at ? 'page' : undefined);
 	const beat = $derived(

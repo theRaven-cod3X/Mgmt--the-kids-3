@@ -160,6 +160,7 @@ export function heard(text: string): string {
 }
 function inside(text: string) {
 	if (/^\d+(\.\d+)? DUKT$/.test(text)) return nice(text) + ' DUKT';
+	if (/^\d+ [A-Z][a-z]+ \d{4}$/.test(text)) return date(new Date(text + ' UTC'), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 	if (/^\d+ [A-Z][a-z]+ \d{4}, \d\d:\d\d$/.test(text)) return date(new Date(text.replace(',', '')), { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 	return text;
 }

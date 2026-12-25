@@ -88,7 +88,7 @@ impl Practice {
             return Ok(String::from_utf8_lossy(&out.stdout).into_owned());
         }
         let why = String::from_utf8_lossy(&out.stderr);
-        Err(why.trim().lines().last().unwrap_or("the practice members could not be made").trim_start_matches("Error: ").to_string())
+        Err(why.trim().lines().last().unwrap_or("the practice members could not be made").trim_start_matches("dukat-wallet: ").to_string())
     }
 
     fn start(&self) -> Result<Live, String> {

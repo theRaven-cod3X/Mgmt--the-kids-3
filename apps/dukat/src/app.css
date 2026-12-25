@@ -179,7 +179,7 @@ canvas{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated;backgro
 
 /* The Senate and the common life. */
 h4{font-size:1.1rem;font-weight:850;line-height:1.25;overflow-wrap:anywhere}
-.stack{display:grid;gap:14px}.block>h3+.quiet,.block>h2+.quiet,.between+.quiet{margin-top:6px}
+.stack{display:grid;gap:14px}.block>h3+.quiet,.block>h2+.quiet,.block>.row h2+.quiet,.between+.quiet{margin-top:6px}
 .chamber{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
 .benches{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin-top:16px}
 .benches button{min-height:0;padding:0 0 3px;aspect-ratio:1;--step:3px;font-size:1.05rem;font-variant-numeric:tabular-nums}
@@ -288,6 +288,7 @@ a.xp{min-width:58px;padding:7px 10px 9px;background:var(--well);clip-path:var(--
 .train .none{grid-column:1/-1;aspect-ratio:auto;min-height:62px;color:var(--quiet);font-weight:600}
 .legend{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:14px}.legend span{display:flex;align-items:center;gap:8px}.legend i{width:14px;height:14px;background:var(--well)}.legend .ours{background:var(--here)}.legend .signed{background:var(--go-edge)}
 .gauges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.gauges .block{padding:18px 20px 20px}
+.ticket{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:baseline;background:var(--well);padding:14px 18px;font-weight:700;overflow-wrap:anywhere}.ticket .big{font-size:1.7rem;letter-spacing:.06em}
 .big{font-variant-numeric:tabular-nums}p.big{font:400 2.3rem/1.15 "Berkshire Swash",serif}.big small{font-size:.5em;color:var(--hue)}
 .hearts{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px}
 .hearts li{display:flex;gap:16px;align-items:center;padding:14px 18px 16px}.hearts svg{flex:none;color:color-mix(in srgb,var(--rule) 45%,transparent)}.hearts .full svg{color:#E8506A}

@@ -261,10 +261,13 @@ export type Intent = {
 export type Draft = { free?: boolean; draft: number; does: string[]; warning: string; fee: string; chainId: string; from: string };
 export type Landed = { height: number; hash: string; fee: string; world?: string; accepted?: boolean; paid?: string; planet?: number; rides?: Ride[] };
 
-/** One thing the node can have done (Task in node.rs). */
 /** The practice members (src-tauri/src/practice.rs). */
 export type Crowd = { members: { name: string; character: string; address: string }[]; at_work: boolean; said: string[] };
 
+/** The page for the phone (src-tauri/src/phone.rs). A code lets one phone in and is gone then. */
+export type PhonePage = { open: boolean; url: string; code: string | null; until: number; came: number };
+
+/** One thing the node can have done (Task in node.rs). */
 export type Task =
 	| { do: 'renew'; chain: string }
 	| { do: 'prepare' | 'upgrade' | 'keep_version' | 'start' | 'stop' | 'backup' | 'aside' | 'remove' | 'close' | 'next_key' | 'swap_key' }

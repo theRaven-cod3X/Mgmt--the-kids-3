@@ -9,6 +9,7 @@ mod life;
 mod node;
 mod page;
 mod parts;
+mod phone;
 mod practice;
 mod program;
 mod wallet;
@@ -28,6 +29,7 @@ use tauri::{
 
 use node::{Backup, Block, Made, Node, Status, Task};
 use page::Page;
+use phone::Phone;
 use practice::{Crowd, Practice};
 use program::{Alarm, Program};
 use wallet::{Ask, Wallet};
@@ -92,6 +94,12 @@ async fn practice(work: Option<bool>, practice: State<'_, Practice>) -> Result<C
 #[tauri::command]
 async fn practice_make(practice: State<'_, Practice>) -> Result<Vec<String>, String> {
     practice.make().await
+}
+
+/// The page that shows a phone how the validator is doing. `turn` opens it, makes a new code, or closes it.
+#[tauri::command]
+async fn phone(turn: Option<phone::Turn>, phone: State<'_, Phone>) -> Result<phone::Look, String> {
+    phone.look(turn).await
 }
 
 /// Opens the big world in the person's own browser, where Keplr is. The window itself goes nowhere.
@@ -232,6 +240,7 @@ pub fn run() {
             app.manage(Wallet::new(parts.join(parts::WALLET)));
             app.manage(Page::new(parts.join(parts::WALLET), parts.join("world")));
             app.manage(Practice::new(parts.join(parts::WALLET)));
+            app.manage(Phone::new(parts.join(parts::WALLET)));
             app.manage(Program::here());
             app.manage(Downloads(downloads.clone()));
             app.manage(Node::new(parts.join(parts::SCRIPT), home, downloads));
@@ -250,6 +259,7 @@ pub fn run() {
             node_status,
             practice,
             practice_make,
+            phone,
             node_do,
             node_logs,
             node_backups,
