@@ -162,7 +162,7 @@ async function run() {
       if (spoken.test(url.pathname) && languages === false) return route.fulfill({ status: 404, body: '' });
       if (languages) url.pathname = url.pathname.replace(spoken, '');
       const youth = url.origin === 'https://malign.me' || url.origin === 'https://malign.tech';
-      if ((main || youth) && request.method() === 'GET' && /^\/(?:[\w.-]+\.(?:html|css|js|woff2|svg))?$/.test(url.pathname)) {
+      if ((main || youth) && request.method() === 'GET' && /^\/(?:[\w.-]+\.(?:html|css|js|woff2|svg|avif))?$/.test(url.pathname)) {
         const home = main ? 'index.html' : url.hostname === 'malign.me' ? 'kids.html' : 'teens.html';
         const file = join(__dirname, '..', main ? 'crossroads' : 'playground', url.pathname.slice(1) || home);
         if (existsSync(file)) return route.fulfill({ path: file });

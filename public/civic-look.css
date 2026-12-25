@@ -358,6 +358,10 @@ body[data-place][data-page="account"] main #cancel:not([hidden]) { color: #fff; 
   body[data-place][data-page]:is([data-page="senate"], [data-page="patrons"]) main .p-hero { padding-inline: 14px; }
   body[data-place][data-page]:is([data-page="senate"], [data-page="patrons"]) main .p-card { min-block-size: 74px; }
 }
+/* On a phone held sideways the picture is a strip, so the first action stays in view. */
+@media (max-height: 480px) {
+  body[data-place][data-page]:is(.codes-body, .demo-body, .office-body, [data-page="dao"], [data-page="chamber"], [data-page="guides"]):has([data-reading]) :is(main, .frame):has(.pl-land) .pl-land { block-size: 24px; }
+}
 @media (max-width: 639px) {
   body[data-place][data-page]:is(.codes-body, .demo-body, .office-body, [data-page="dao"], [data-page="chamber"], [data-page="tokenomics"], [data-page="guides"]) .pip-sites.pip-sites { border-radius: 12px 12px 0 0; }
 }
