@@ -2113,6 +2113,15 @@ export const words: Book = {
 	'The passphrase now': 'এখনকার পাসফ্রেজ',
 	'The new passphrase': 'নতুন পাসফ্রেজ',
 	'The old key files are deleted once every wallet opens with the new lock. The addresses and the 24 words stay the same. Older versions of this app and of dukat-wallet cannot open them any more, and a copy that you made earlier keeps its old lock.': 'প্রতিটি ওয়ালেট নতুন তালায় খুললে তবেই পুরোনো চাবির ফাইল মুছে যায়। ঠিকানা আর 24টি শব্দ একই থাকে। এই অ্যাপ আর dukat-wallet-এর পুরোনো সংস্করণ এগুলো আর খুলতে পারে না, আর আগে করা কপিতে পুরোনো তালাই থাকে।',
+	'Planet {0}': 'গ্রহ {0}',
+	'Planet {0}, growing now': 'গ্রহ {0}, এখন বাড়ছে',
+	'The next planet begins by itself as soon as this one is ready.': 'এটি তৈরি হলেই পরের গ্রহ নিজে থেকে শুরু হয়।',
+	'Within a few minutes its land becomes a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'কয়েক মিনিটের মধ্যে এর ভূমি ব্লকের জগতের অংশ হয়ে যায়। প্রথম গ্রহে সবাই হাঁটতে পারে, আর পরেরগুলোতে জাহাজ যায়।',
+	'False drawings': 'ভুল ছবি',
+	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'প্রতিটি ভ্যালিডেটর অন্যদের ছবি যাচাই করে। প্রথম ভুল ছবিটি একটি সতর্কতা। পরের প্রতিটির জন্য যে ভ্যালিডেটর সেটি পাঠিয়েছে তার স্টেকের 5% যায়।',
+	'{0} false, the last one on planet {1}': '{0}টি ভুল, শেষটি গ্রহ {1}-এ',
+	'It has lost {0}.': 'এটি {0} হারিয়েছে।',
+	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': '{0}-এর মধ্যে এর নিজের স্টেক আবার 1,000 DUKT হতে হবে। না হলে একে বিশ্রামে যেতে হতে পারে।',
 };
 
 export const chain: Book = {

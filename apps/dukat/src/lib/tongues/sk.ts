@@ -2113,6 +2113,15 @@ export const words: Book = {
 	'The passphrase now': 'Doterajšia heslová fráza',
 	'The new passphrase': 'Nová heslová fráza',
 	'The old key files are deleted once every wallet opens with the new lock. The addresses and the 24 words stay the same. Older versions of this app and of dukat-wallet cannot open them any more, and a copy that you made earlier keeps its old lock.': 'Staré súbory s kľúčmi sa zmažú, keď sa každá peňaženka otvorí novým zámkom. Adresy aj 24 slov zostanú rovnaké. Staršie verzie tejto aplikácie a programu dukat-wallet ich už neotvoria a skoršia kópia si nechá starý zámok.',
+	'Planet {0}': 'Planéta {0}',
+	'Planet {0}, growing now': 'Planéta {0}, práve rastie',
+	'The next planet begins by itself as soon as this one is ready.': 'Ďalšia planéta sa začne sama, len čo bude táto hotová.',
+	'Within a few minutes its land becomes a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'O niekoľko minút sa jej zem stane súčasťou Blokových svetov. Po prvej planéte sa môže prechádzať každý a k ďalším pláva loď.',
+	'False drawings': 'Nepravdivé kresby',
+	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'Každý validátor kontroluje kresby ostatných. Prvá nepravdivá je varovanie. Každá ďalšia stojí validátora, ktorý ju poslal, 5 % vkladu.',
+	'{0} false, the last one on planet {1}': 'Nepravdivých: {0}, posledná na planéte {1}',
+	'It has lost {0}.': 'Prišiel o {0}.',
+	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'Jeho vlastný vklad musí byť do {0} späť na 1 000 DUKT. Inak možno bude musieť odpočívať.',
 };
 
 export const chain: Book = {

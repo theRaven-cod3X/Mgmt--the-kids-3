@@ -2113,6 +2113,15 @@ export const words: Book = {
 	'The passphrase now': '现在的密码短语',
 	'The new passphrase': '新的密码短语',
 	'The old key files are deleted once every wallet opens with the new lock. The addresses and the 24 words stay the same. Older versions of this app and of dukat-wallet cannot open them any more, and a copy that you made earlier keeps its old lock.': '每个钱包都能用新锁打开之后，旧的密钥文件才会删除。地址和 24 个单词保持不变。这个应用和 dukat-wallet 的旧版本再也打不开它们，而你以前做的副本仍是旧锁。',
+	'Planet {0}': '行星 {0}',
+	'Planet {0}, growing now': '行星 {0}，正在生长',
+	'The next planet begins by itself as soon as this one is ready.': '这颗行星一完成，下一颗就会自动开始。',
+	'Within a few minutes its land becomes a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': '几分钟之内，它的土地就会成为方块世界的一部分。第一颗行星人人都能行走，之后的行星要坐船去。',
+	'False drawings': '错误的图案',
+	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': '每位验证者都会检查其他人的图案。第一次出错是警告。之后每错一次，送出它的验证者就会失去 5% 的质押。',
+	'{0} false, the last one on planet {1}': '{0} 次错误，最近一次在行星 {1}',
+	'It has lost {0}.': '它失去了 {0}。',
+	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': '它自己的质押必须在 {0} 之前回到 1,000 DUKT。否则它可能需要休息。',
 };
 
 export const chain: Book = {

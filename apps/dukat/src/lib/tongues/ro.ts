@@ -2113,6 +2113,15 @@ export const words: Book = {
 	'The passphrase now': 'Fraza de acces de acum',
 	'The new passphrase': 'Fraza de acces nouă',
 	'The old key files are deleted once every wallet opens with the new lock. The addresses and the 24 words stay the same. Older versions of this app and of dukat-wallet cannot open them any more, and a copy that you made earlier keeps its old lock.': 'Vechile fișiere cu chei se șterg după ce fiecare portofel se deschide cu încuietoarea nouă. Adresele și cele 24 de cuvinte rămân la fel. Versiunile mai vechi ale aplicației și ale dukat-wallet nu le mai pot deschide, iar o copie făcută mai devreme își păstrează vechea încuietoare.',
+	'Planet {0}': 'Planeta {0}',
+	'Planet {0}, growing now': 'Planeta {0}, crește acum',
+	'The next planet begins by itself as soon as this one is ready.': 'Planeta următoare începe singură de îndată ce aceasta este gata.',
+	'Within a few minutes its land becomes a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'În câteva minute pământul ei devine parte din Lumile din Blocuri. Pe prima planetă poate merge oricine, iar la cele de mai târziu ajunge o corabie.',
+	'False drawings': 'Desene false',
+	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'Fiecare validator verifică desenele celorlalți. Primul fals este un avertisment. Fiecare următor îl costă pe validatorul care l-a trimis 5% din participare.',
+	'{0} false, the last one on planet {1}': 'False: {0}, ultimul pe planeta {1}',
+	'It has lost {0}.': 'A pierdut {0}.',
+	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'Participarea lui proprie trebuie să fie din nou 1.000 DUKT până la {0}. Altfel s-ar putea să trebuiască să se odihnească.',
 };
 
 export const chain: Book = {

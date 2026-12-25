@@ -2113,6 +2113,15 @@ export const words: Book = {
 	'The passphrase now': 'Ang passphrase ngayon',
 	'The new passphrase': 'Ang bagong passphrase',
 	'The old key files are deleted once every wallet opens with the new lock. The addresses and the 24 words stay the same. Older versions of this app and of dukat-wallet cannot open them any more, and a copy that you made earlier keeps its old lock.': 'Buburahin ang mga lumang file ng susi kapag nabuksan na ang bawat wallet gamit ang bagong kandado. Hindi nagbabago ang mga address at ang 24 na salita. Hindi na mabubuksan ang mga ito ng mas lumang bersyon ng app na ito at ng dukat-wallet, at mananatili ang lumang kandado sa kopyang ginawa mo noon.',
+	'Planet {0}': 'Planeta {0}',
+	'Planet {0}, growing now': 'Planeta {0}, lumalaki ngayon',
+	'The next planet begins by itself as soon as this one is ready.': 'Kusang magsisimula ang susunod na planeta sa sandaling handa na ito.',
+	'Within a few minutes its land becomes a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'Sa loob ng ilang minuto, magiging bahagi ng mga Mundo ng Bloke ang lupain nito. Makakalakad ang lahat sa unang planeta, at may barkong papunta sa mga kasunod.',
+	'False drawings': 'Mga maling guhit',
+	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'Sinusuri ng bawat validator ang mga guhit ng iba. Babala ang unang mali. Bawat kasunod ay bawas na 5% sa stake ng validator na nagpadala nito.',
+	'{0} false, the last one on planet {1}': '{0} ang mali, ang huli ay sa planeta {1}',
+	'It has lost {0}.': 'Nawalan ito ng {0}.',
+	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'Dapat bumalik sa 1,000 DUKT ang sarili nitong stake bago ang {0}. Kung hindi, baka kailangan nitong magpahinga.',
 };
 
 export const chain: Book = {

@@ -2113,6 +2113,15 @@ export const words: Book = {
 	'The passphrase now': 'Cụm mật khẩu hiện tại',
 	'The new passphrase': 'Cụm mật khẩu mới',
 	'The old key files are deleted once every wallet opens with the new lock. The addresses and the 24 words stay the same. Older versions of this app and of dukat-wallet cannot open them any more, and a copy that you made earlier keeps its old lock.': 'Các tệp khóa cũ bị xóa khi mọi ví đều mở được bằng ổ khóa mới. Địa chỉ và 24 từ vẫn như cũ. Các phiên bản cũ hơn của ứng dụng này và của dukat-wallet không mở được chúng nữa, còn bản sao bạn đã làm trước đó vẫn giữ ổ khóa cũ.',
+	'Planet {0}': 'Hành tinh {0}',
+	'Planet {0}, growing now': 'Hành tinh {0}, đang lớn lên',
+	'The next planet begins by itself as soon as this one is ready.': 'Hành tinh tiếp theo tự bắt đầu ngay khi hành tinh này sẵn sàng.',
+	'Within a few minutes its land becomes a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'Trong vài phút, vùng đất của nó trở thành một phần của Thế giới Khối. Ai cũng có thể đi bộ trên hành tinh đầu tiên, và có tàu đến các hành tinh sau.',
+	'False drawings': 'Hình vẽ sai',
+	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'Mỗi trình xác thực kiểm tra hình vẽ của những trình khác. Hình sai đầu tiên là lời cảnh báo. Mỗi hình sai sau đó làm trình xác thực đã gửi nó mất 5% ký gửi.',
+	'{0} false, the last one on planet {1}': '{0} hình sai, hình cuối ở hành tinh {1}',
+	'It has lost {0}.': 'Nó đã mất {0}.',
+	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'Ký gửi của chính nó phải trở lại 1.000 DUKT trước {0}. Nếu không, nó có thể phải nghỉ.',
 };
 
 export const chain: Book = {
