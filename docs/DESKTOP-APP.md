@@ -133,7 +133,7 @@ In the terminal the same steps are `dukat-laptop open`, `card`, `let-in` and `ac
 
 The window is a SvelteKit page with no way to the internet. It can call only the commands in [`src-tauri/src/lib.rs`](../apps/dukat/src-tauri/src/lib.rs). Rust passes them to two programs:
 
-- `dukat-wallet desktop` holds the wallets and speaks to the node. The two talk over a pipe, so no port is open. The keys stay encrypted on the disk and never leave this program. The window gets back what a transaction does and a number, and only that one can then be signed. The wallets lock after ten minutes without a signature.
+- `dukat-wallet desktop` holds the wallets and speaks to the node. The two talk over a pipe, so no port is open. The keys stay encrypted on the disk and never leave this program. The window gets back what a transaction does and a number, and only that one can then be signed. The wallets lock after ten minutes without a signature, and a new wallet whose words were not read back by then is forgotten. A passphrase has at least 12 characters, and the app offers four random words. Wallets from before version 0.20.0 keep opening with their older lock until you choose "Change the passphrase" under Your wallets.
 - `dukat-laptop` runs the node as a service of your own user.
 
 The 24 words are on the screen once, when you make a wallet. They cannot be copied, and nothing writes them to a file or a log. The words you type to bring a wallet back, and your passphrase, go through the window and Rust to `dukat-wallet`, and are kept nowhere else.

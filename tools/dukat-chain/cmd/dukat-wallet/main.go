@@ -72,6 +72,13 @@ func rootCommand() *cobra.Command {
 		}
 		return w.forget(a[0])
 	})
+	add("passphrase", "Choose a new passphrase for the wallets on this computer", cobra.NoArgs, func(context.Context, []string) error {
+		w, err := onTerminal(p.dir)
+		if err != nil {
+			return err
+		}
+		return w.renew()
+	})
 	add("balance WALLET", "Show coins, stake and rewards", one, p.balance)
 	add("send WALLET TO AMOUNT", "Send test coins", cobra.ExactArgs(3), func(ctx context.Context, a []string) error {
 		to, err := find(p.dir, a[1])
