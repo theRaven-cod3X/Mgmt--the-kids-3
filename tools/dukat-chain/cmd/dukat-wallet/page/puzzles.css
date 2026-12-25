@@ -1,0 +1,41 @@
+/* Puzzles by players. The board looks as in the big world: cyan lives, gold is the player's own. */
+:root{--alive:#19C6D8}
+.top{flex-wrap:wrap;gap:0 12px}.top .rooms{padding-inline:0;flex-wrap:wrap}
+.actions,.helps{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:24px}
+.undo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:16px}.undo:empty{display:none}
+.shelf{list-style:none;padding:0;margin-top:26px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.shelf li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-content:start;padding:18px;background:var(--raise);clip-path:var(--steps)}
+.shelf li>canvas{grid-row:span 2;width:92px;height:92px;clip-path:var(--steps);--step:3px}
+.shelf h2{font-size:1.5rem;overflow-wrap:anywhere}
+.shelf p{color:var(--quiet);line-height:1.35}
+.shelf .solved{color:var(--word);font-weight:850}
+.shelf .acts{grid-column:1/-1;margin-top:10px}.shelf .acts button{flex:1 1 auto;padding-inline:14px}
+.sheet h2{overflow-wrap:anywhere}
+.table{display:flex;flex-wrap:wrap;gap:16px 22px;align-items:center;justify-content:center}
+.table figure{display:grid;justify-items:center;gap:6px;max-width:10rem;text-align:center;font-weight:750;line-height:1.25}
+.table figure canvas{width:110px;height:110px}
+.board{display:grid;grid-template-columns:repeat(12,1fr);gap:1px;padding:1px;background:var(--rule);width:min(100%,24rem);aspect-ratio:1;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.board button{min-height:0;padding:0;clip-path:none;background:var(--well)}
+.board button:hover{background:color-mix(in srgb,var(--well) 70%,var(--here))}
+.board .lives{background:var(--alive)}.board .lives:hover{background:color-mix(in srgb,var(--alive) 80%,#fff)}
+.board .added{background:var(--here);box-shadow:inset 0 0 0 3px var(--ink)}
+.board .taken{background:var(--well);box-shadow:inset 0 0 0 3px var(--alive)}
+.board button:focus-visible{outline:3px solid var(--word);outline-offset:-3px}
+.news{min-height:3em;font-weight:750}
+.helps{margin-top:0;justify-content:flex-start}
+.modes{display:flex;flex-wrap:wrap;gap:8px}.modes legend{padding-bottom:8px}
+.modes label{position:relative;display:flex;flex:1 1 auto}
+.modes input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;margin:0;z-index:1;cursor:pointer}
+.modes span{flex:1;display:grid;place-items:center;min-height:48px;padding:8px 14px;background:var(--raise);clip-path:var(--steps);text-align:center}
+.modes :checked+span{background:var(--here);color:var(--ink);box-shadow:inset 0 -5px 0 var(--ink)}
+.modes :focus-visible+span{outline:3px solid currentColor;outline-offset:-7px}
+.wrong:empty{display:none}
+textarea{overflow-wrap:anywhere}
+@media(min-width:560px){.table{justify-content:flex-start}}
+/* On a phone the picture stands above the board, and the buttons stay in view. */
+@media(max-width:559px){
+  .table figure{order:-1;grid-template-columns:auto 1fr;justify-items:start;align-items:center;gap:14px;width:100%;max-width:none;text-align:left}.table figure canvas{width:72px;height:72px}
+  .sheet{gap:12px}.news{min-height:1.5em}.helps button{flex:1 1 auto;padding-inline:12px}
+}
+@media(min-height:560px){#play .acts,#draw .acts{position:sticky;bottom:0;padding-block:12px calc(12px + env(safe-area-inset-bottom));margin-bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--ground);z-index:2}}
+@media(max-height:480px){.board{width:min(100%,max(17rem,100dvh - 24px))}}

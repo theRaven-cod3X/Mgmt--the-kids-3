@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Puzzles by players</title>
+<link rel="icon" type="image/png" href="coin.png">
+<link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="puzzles.css">
+<script type="module" src="puzzle-room.js"></script>
+</head>
+<body>
+<header class="top"><span class="brand"><img src="wolf.svg" alt="" width="36" height="36">Pip’s DAO</span>
+<nav class="rooms" aria-label="Pages"><a href="/">Wallet</a><a href="senate.html">Senate</a><a href="game.html">Game</a><a href="realm.html" aria-current="true">World</a></nav>
+</header>
+<main>
+  <h1>Puzzles by players</h1>
+  <p class="lead">Some squares are missing. Put them back, and the Game of Life settles into the right shape. Then draw a puzzle for a friend.</p>
+  <p class="actions"><button type="button" class="go" id="to-draw">Draw a puzzle</button><button type="button" class="raised" id="to-open">Open a friend’s puzzle</button></p>
+  <p class="undo" id="undo" role="status"></p>
+  <ul class="shelf" id="shelf" aria-label="Puzzles"></ul>
+  <p class="actions"><a class="button raised" href="city.html">To your city</a><a class="button raised" href="realm.html">To the world</a></p>
+  <p class="stamp">Only this browser keeps your puzzles. They are for playing, and worth nothing.</p>
+</main>
+<footer><p>Your crypto wallet, your funds, your fun.</p></footer>
+
+<dialog id="play" aria-labelledby="play-title"><div class="sheet">
+  <h2 id="play-title" tabindex="-1"></h2>
+  <p id="play-words"></p>
+  <div class="table"><div class="board" id="play-board" role="group" aria-label="The squares of the puzzle"></div>
+    <figure><canvas id="play-end" width="132" height="132" role="img"></canvas><figcaption id="play-home"></figcaption></figure></div>
+  <p class="news" id="play-news" role="status"></p>
+  <div class="helps"><button type="button" class="raised" id="play-help">Show me a square</button><button type="button" class="raised" id="play-clear">Take mine off</button></div>
+  <div class="acts"><button type="button" data-close>Back</button><button type="button" class="go" id="play-try">Let it live</button></div>
+</div></dialog>
+
+<dialog id="draw" aria-labelledby="draw-title"><div class="sheet">
+  <h2 id="draw-title" tabindex="-1">Draw a puzzle</h2>
+  <fieldset class="modes"><legend>What a press on a square does</legend>
+    <label><input type="radio" name="mode" value="draw" checked><span>1. Draw life</span></label>
+    <label><input type="radio" name="mode" value="take"><span>2. Take squares away</span></label></fieldset>
+  <div class="table"><div class="board" id="draw-board" role="group" aria-label="Your drawing"></div>
+    <figure><canvas id="draw-end" width="132" height="132" role="img" aria-label="How it ends"></canvas><figcaption>How it ends</figcaption></figure></div>
+  <p class="news" id="draw-news" role="status"></p>
+  <div class="helps"><button type="button" class="raised" id="draw-watch">Watch it live</button><button type="button" class="raised" id="draw-clear">Empty the board</button></div>
+  <label>Its name<small>Up to 40 letters. Your friend will see it.</small><input type="text" id="draw-name" maxlength="40" autocomplete="off"></label>
+  <div class="acts"><button type="button" data-close>Back</button><button type="button" class="go" id="draw-make">Make the puzzle</button></div>
+</div></dialog>
+
+<dialog id="open" aria-labelledby="open-title"><div class="sheet">
+  <h2 id="open-title">Open a friend’s puzzle</h2>
+  <label>Code from a friend<textarea id="open-code" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="open-word"></textarea></label>
+  <p class="wrong" id="open-word" role="alert"></p>
+  <div class="acts"><button type="button" data-close>Back</button><button type="button" class="go" id="open-go">Open the puzzle</button></div>
+</div></dialog>
+
+<dialog id="give" aria-labelledby="give-title"><div class="sheet">
+  <h2 id="give-title" tabindex="-1">Share it</h2>
+  <p>Send this code to a friend. It holds the squares, the answer and the name of the puzzle, and nothing about you.</p>
+  <label>The code<textarea id="give-code" rows="4" readonly spellcheck="false"></textarea></label>
+  <p class="news" id="give-word" role="status"></p>
+  <div class="acts"><button type="button" data-close>Done</button><button type="button" class="go" id="give-copy">Copy the code</button></div>
+</div></dialog>
+</body>
+</html>
