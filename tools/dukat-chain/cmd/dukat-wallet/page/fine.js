@@ -1,6 +1,6 @@
 // The big world seen from close by. One square of the world is drawn as 9 by 9 fine ones, and whoever lives there as a picture
 // with smooth lines that stays sharp at every size. Only pictures: the chain, the walk and the fights count in the big squares.
-// The same names are in art.js as pictures of 8 by 8 dots, for the painted eggs and for the world drawn with Godot. The names
+// The world drawn with Godot shows the same pictures (scripts/godot-pictures.cjs), and art.js has them as 8 by 8 dots. The names
 // are the first ones, from the older Greek tables: what each is called now is in names.js.
 
 export const FINE = 9; // fine squares along the side of one square
