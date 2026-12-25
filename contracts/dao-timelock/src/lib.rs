@@ -16,9 +16,11 @@
 //! - Licences, the validators' reserve, training tasks and the treasury's stake are messages to our own chain, refused
 //!   anywhere else. At most 3% of the treasury goes to the reserve in a year. Stake over 5% of the treasury needs the
 //!   Charter's majority; it is not spent, so the yearly ceiling does not count it.
+//! - A new version of the chain's own program is approved by its checksum like a contract's code, in one step. The chain
+//!   stops a day later, and goes on once more than two thirds of the stake run the new version.
 
 use cosmwasm_std::{
-    to_json_binary, Addr, BankMsg, Binary, Coin, CosmosMsg, Deps, DepsMut, Env, MessageInfo, Order,
+    to_json_binary, Addr, BankMsg, Binary, Coin, CosmosMsg, Deps, DepsMut, Empty, Env, MessageInfo, Order,
     Response, StdError, StdResult, Uint128, WasmMsg,
 };
 use cw_storage_plus::{Bound, Item, Map};
@@ -26,10 +28,12 @@ use dao_common::msg::timelock::*;
 use dao_common::life::{seat_ok, text_problem};
 use dao_common::msg::{assembly, civic, jury, members, senate, token};
 use dao_common::proto::home;
-use dao_common::{checksum_ok, day_secs, inflation_ok, is_home, kinds_problem, maturity_ok, reserve_share, Action, Kind, Pool, TimelockRules, SUBDENOM};
+use dao_common::{checksum_ok, day_secs, inflation_ok, is_home, kinds_problem, maturity_ok, reserve_share, version_ok, Action, Kind, Pool, TimelockRules, SUBDENOM};
 use serde::{Deserialize, Serialize};
 
 const CONTRACT: &str = "crates.io:dao-timelock";
+/// About how long our own chain takes for a block. A version starts this many blocks into the next day.
+const BLOCK_SECS: u64 = 5;
 
 #[derive(Serialize, Deserialize, Clone)]
 struct Config {
@@ -280,6 +284,8 @@ fn problem(deps: Deps, env: &Env, cfg: &Config, kind: Kind, actions: &[Action]) 
                 (*amount > balance.mul_floor(cfg.rules.big_spend_share) && kind != Kind::Charter)
                     .then(|| "Stake this big is decided like a change to the Charter.".to_string())
             }
+            Action::Upgrade { name, program } => (!version_ok(name) || !checksum_ok(program))
+                .then(|| "A version has a name of up to 30 small letters, digits and dashes, and the SHA-256 of its program.".to_string()),
         };
         if why.is_some() {
             return Ok(why);
@@ -481,6 +487,9 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
                         msgs.push(to(&cfg.civic, to_json_binary(&civic::ExecuteMsg::GiveHonour { to: member, fact })?, vec![])?)
                     }
                     Action::StakeTreasury { amount } => msgs.push(home::stake_treasury(me, amount.u128())),
+                    Action::Upgrade { name, program } => {
+                        msgs.push(home::upgrade(me, &name, env.block.height + cfg.day_secs / BLOCK_SECS, &program))
+                    }
                 }
             }
             CONFIG.save(deps.storage, &cfg)?;
@@ -497,6 +506,11 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
 
 fn view(id: u64, q: Queued) -> QueuedResponse {
     QueuedResponse { id, proposal_id: q.proposal_id, kind: q.kind, actions: q.actions, queued_at: q.queued_at, ready_at: q.ready_at, done: q.done, held: q.held, dropped: q.dropped }
+}
+
+#[cfg_attr(not(feature = "library"), cosmwasm_std::entry_point)]
+pub fn migrate(deps: DepsMut, _env: Env, _msg: Empty) -> StdResult<Response> {
+    dao_common::migrate(deps.storage, CONTRACT, env!("CARGO_PKG_VERSION"))
 }
 
 #[cfg_attr(not(feature = "library"), cosmwasm_std::entry_point)]

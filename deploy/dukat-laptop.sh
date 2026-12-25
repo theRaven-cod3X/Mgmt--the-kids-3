@@ -7,6 +7,7 @@
 #   bash deploy/dukat-laptop.sh build                    build the program and compare its checksum
 #   bash deploy/dukat-laptop.sh install NAME ADDRESS     make the signing key and the first block, start nothing
 #
+#   bash deploy/dukat-laptop.sh upgrade                  go on with this version on the same chain, once its members voted for it
 #   bash deploy/dukat-laptop.sh renew                    begin a new chain with this version, worlds and licences included
 #
 # After "build" the same commands work from any folder as "dukat-laptop":
@@ -19,6 +20,7 @@
 #   dukat-laptop aside                     stop this chain for good and put it away, to join or begin another
 #   dukat-laptop next-key                  make the next signing key and print its card, for "dukat-wallet new-key"
 #   dukat-laptop swap-key                  sign with that key from now on, once the chain no longer counts the old one
+#   dukat-laptop keep-version              refuse the version this stopped chain waits for, and go on with the present one
 #   dukat-laptop remove                    take the service and the program away, keep the chain and its key
 #
 # To run one chain on several computers of one private network (docs/DESKTOP-APP.md):
@@ -47,6 +49,9 @@ BACKUPS="$BASE/backups"
 MADE_WITH="$NODE_HOME/program.sha256" # the program that wrote this chain's first block
 NEXT="$BASE/next" # the next signing key, until it takes the place of the old one
 SHARED="shared" # in a chain's folder: other computers have it too, so its blocks cannot be signed again
+NEW_PROGRAM="$BASE/new-program" # the next version, until the chain asks for it
+VERSIONS="$NODE_HOME/versions" # the newer versions this chain has gone on with, one a line
+SKIP="$NODE_HOME/kept-version" # the block at which this chain refused a new version
 USED="$BASE/used-names" # every chain name this computer has had, one a line
 COMMAND="$HOME/.local/bin/dukat-laptop"
 UNIT=dukat-laptop.service
@@ -69,11 +74,33 @@ height() {
   node status 2> /dev/null | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["sync_info"]["latest_block_height"])' 2> /dev/null || printf 0
 }
 
-# A chain goes on only with the program that began it. Other rules would give other results from the same blocks.
+# A chain goes on only with the program it has. Other rules would give other results from the same blocks. "upgrade" moves
+# it to a newer one, at the block its members chose.
 same_program() {
   [ -f "$NODE_HOME/config/genesis.json" ] || return 0
   if [ -f "$MADE_WITH" ] && [ "$(cat "$MADE_WITH")" = "$1" ]; then return 0; fi
-  die "The chain in $NODE_HOME was begun with another version of the program. Nothing was changed. See \"When the program changes\" in docs/LAPTOP-CHAIN.md."
+  die "The chain in $NODE_HOME runs with another version of the program. Nothing was changed. See \"When the program changes\" in docs/LAPTOP-CHAIN.md."
+}
+
+# plan prints the name, the block and the checksum of the version this chain has stopped for, and nothing if it has not.
+# The program writes them down when it stops.
+plan() {
+  [ -f "$MADE_WITH" ] && [ -f "$NODE_HOME/data/upgrade-info.json" ] || return 0
+  python3 -I - "$NODE_HOME/data/upgrade-info.json" "$(cat "$MADE_WITH")" "$(cat "$SKIP" 2> /dev/null || true)" << 'PY'
+import json, sys
+p = json.load(open(sys.argv[1], encoding="utf-8"))
+if p["info"] != sys.argv[2] and str(p["height"]) != sys.argv[3]:
+    print(p["name"], p["height"], p["info"])
+PY
+}
+
+# coming prints the same for a version the members decided on and the running chain has not reached yet.
+coming() {
+  node query upgrade plan --output json --node "tcp://$RPC" 2> /dev/null | python3 -I -c '
+import json, sys
+p = json.load(sys.stdin).get("plan")
+if p:
+    print(p["name"], p["height"], p["info"])' 2> /dev/null || true
 }
 
 # A payment signed for one chain is good on every other chain with the same name and wallet, so no name comes twice.
@@ -108,33 +135,45 @@ find_go() {
   return 1
 }
 
+expected() {
+  local sum
+  sum="$(cut -d ' ' -f 1 "$SOURCE/dukatd.sha256")"
+  [[ "$sum" =~ ^[0-9a-f]{64}$ ]] || die "tools/dukat-chain/dukatd.sha256 is not readable."
+  printf %s "$sum"
+}
+
+# make_program builds this repository's version into a file, or throws it away if its checksum is not the tested one.
+make_program() { # FILE
+  local want actual gobin cache="$HOME/.cache/dukat-tools"
+  want="$(expected)" || exit 1
+  if [ -f "$1" ] && [ "$(sum "$1")" = "$want" ]; then return; fi
+  mkdir -p "$(dirname "$1")"
+  if [ -f "$SOURCE/dukatd" ]; then # the desktop app brings a finished one. Its checksum is compared all the same
+    cp "$SOURCE/dukatd" "$1.new"
+  else
+    gobin="$(find_go)" || die "Go is missing. Get it from https://go.dev/dl/ and unpack it to ~/.local/opt/go"
+    say "Building. This takes a few minutes and downloads about 1 GB the first time."
+    PATH="$gobin:$PATH" GOPATH="$cache/go" GOCACHE="$cache/gocache" TOOLS="$cache" \
+      GOPROXY=https://proxy.golang.org GOSUMDB=sum.golang.org nice -n 19 bash "$SOURCE/build.sh" "$1.new"
+  fi
+  actual="$(sum "$1.new")"
+  say "expected $want"
+  say "built    $actual"
+  [ "$actual" = "$want" ] || { rm -f "$1.new"; die "The checksums differ. This program was thrown away."; }
+  chmod 0755 "$1.new"
+  mv "$1.new" "$1"
+}
+
 build() {
-  local expected actual gobin cache="$HOME/.cache/dukat-tools"
+  local want
   [ -f "$SOURCE/dukatd.sha256" ] || die "Run \"build\" from the repository: bash deploy/dukat-laptop.sh build"
   # The same version is already here, so a running chain can go on.
   if running && [ -f "$PROGRAM" ] && [ "$(sum "$PROGRAM")" = "$(cut -d ' ' -f 1 "$SOURCE/dukatd.sha256")" ]; then place_command; return; fi
   running && die "Stop the chain first: dukat-laptop stop"
   check
-  expected="$(cut -d ' ' -f 1 "$SOURCE/dukatd.sha256")"
-  [[ "$expected" =~ ^[0-9a-f]{64}$ ]] || die "tools/dukat-chain/dukatd.sha256 is not readable."
-  same_program "$expected"
-  if [ ! -f "$PROGRAM" ] || [ "$(sum "$PROGRAM")" != "$expected" ]; then
-    mkdir -p "$BASE/bin"
-    if [ -f "$SOURCE/dukatd" ]; then # the desktop app brings a finished one. Its checksum is compared all the same
-      cp "$SOURCE/dukatd" "$PROGRAM.new"
-    else
-      gobin="$(find_go)" || die "Go is missing. Get it from https://go.dev/dl/ and unpack it to ~/.local/opt/go"
-      say "Building. This takes a few minutes and downloads about 1 GB the first time."
-      PATH="$gobin:$PATH" GOPATH="$cache/go" GOCACHE="$cache/gocache" TOOLS="$cache" \
-        GOPROXY=https://proxy.golang.org GOSUMDB=sum.golang.org nice -n 19 bash "$SOURCE/build.sh" "$PROGRAM.new"
-    fi
-    actual="$(sum "$PROGRAM.new")"
-    say "expected $expected"
-    say "built    $actual"
-    [ "$actual" = "$expected" ] || { rm -f "$PROGRAM.new"; die "The checksums differ. This program was thrown away."; }
-    chmod 0755 "$PROGRAM.new"
-    mv "$PROGRAM.new" "$PROGRAM"
-  fi
+  want="$(expected)" || exit 1
+  same_program "$want"
+  make_program "$PROGRAM"
   place_command
 }
 
@@ -146,6 +185,8 @@ place_command() {
 }
 
 write_unit() {
+  local kept=
+  if [ -f "$SKIP" ]; then kept=" --unsafe-skip-upgrades $(cat "$SKIP")"; fi
   mkdir -p "$(dirname "$UNIT_FILE")"
   cat > "$UNIT_FILE" << UNIT
 # Written by deploy/dukat-laptop.sh. The dukat workshop chain on this computer: test coins only.
@@ -155,7 +196,7 @@ StartLimitIntervalSec=300
 StartLimitBurst=5
 
 [Service]
-ExecStart=%h/.local/share/dukat-laptop/bin/dukatd start --home %h/.local/share/dukat-laptop/chain --log_no_color --log_level warn --rpc.laddr tcp://$RPC
+ExecStart=%h/.local/share/dukat-laptop/bin/dukatd start --home %h/.local/share/dukat-laptop/chain --log_no_color --log_level warn --rpc.laddr tcp://$RPC$kept
 Restart=on-failure
 RestartSec=10
 TimeoutStopSec=60
@@ -238,10 +279,12 @@ install_chain() {
 }
 
 start() {
-  local first=0 now
+  local first=0 now stopped
   [ -x "$PROGRAM" ] || die "Build the program first: bash deploy/dukat-laptop.sh build"
   [ -f "$MADE_WITH" ] || die "Make the validator first: dukat-laptop install NAME ADDRESS"
   same_program "$(sum "$PROGRAM")"
+  read -r -a stopped < <(plan) || true
+  if [ -n "${stopped[*]}" ]; then die "At block ${stopped[1]} this chain goes on with version ${stopped[0]}, as its members decided. $(how_to_go_on)"; fi
   if running; then status; return; fi
   check
   write_unit
@@ -265,8 +308,16 @@ start() {
   die "The chain made no new blocks, so it is stopped again."
 }
 
+how_to_go_on() { printf 'Get the newest repository or desktop app, then: bash deploy/dukat-laptop.sh upgrade'; }
+
 status() {
-  local memory free
+  local memory free next
+  read -r -a next < <(plan) || true
+  if [ -n "${next[*]}" ]; then
+    say "The chain waits at block ${next[1]} for version ${next[0]}, as its members decided. Nothing is lost."
+    say "  $(how_to_go_on)"
+    return
+  fi
   if ! running; then say "The chain is not running."; return; fi
   memory="$(systemctl --user show -p MemoryCurrent --value "$UNIT")"
   [[ "$memory" =~ ^[0-9]+$ ]] || memory=0
@@ -276,6 +327,8 @@ status() {
   say "  memory   $((memory / 1048576)) MB of 2048"
   say "  disk     $(du -sm "$NODE_HOME" | cut -f 1) MB used, $free GB free"
   say "  wallets  RPC http://$RPC, from this computer only"
+  read -r -a next < <(coming) || true
+  if [ -n "${next[*]}" ]; then say "  version  ${next[0]} begins at block ${next[1]}. The chain stops there and waits for it"; fi
   if [ "$free" -lt "$LOW_DISK" ]; then say "LOW DISK: under $LOW_DISK GB are free. Stop the chain until there is more: dukat-laptop stop"; fi
 }
 
@@ -457,6 +510,7 @@ let_in() {
   [ -n "$own" ] || die "Open this computer first: dukat-laptop open IP"
   [ -f "$1" ] || die "There is no file $1."
   [ ! -e "$2" ] || die "$2 is already there. It stays as it is."
+  if [ -f "$VERSIONS" ]; then die "This chain has gone on with a newer version since its first block. A new computer cannot follow it from the beginning yet. Nothing was changed."; fi
   read -r node address < <(python3 -I - "$1" << 'PY'
 import json, re, sys
 try:
@@ -628,6 +682,74 @@ renew() {
   say "The old chain is in $old. Its key is put away, so it cannot sign again."
 }
 
+# ---------- the same chain with a newer program ----------
+
+signed() { python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["height"])' "$NODE_HOME/data/priv_validator_state.json"; }
+
+# upgrade makes the new program ready while the chain still runs, and takes it once the chain has stopped for it. If the
+# new one cannot make its first block, nothing it did is kept, and the old one comes back.
+upgrade() {
+  local want name stopped next old
+  [ -f "$SOURCE/dukatd.sha256" ] || die "Run \"upgrade\" from the repository: bash deploy/dukat-laptop.sh upgrade"
+  [ -f "$MADE_WITH" ] && [ -x "$PROGRAM" ] || die "There is no chain here."
+  want="$(expected)" || exit 1
+  if [ "$(cat "$MADE_WITH")" = "$want" ]; then say "This chain runs this version already."; place_command; return; fi
+  read -r -a stopped < <(plan) || true
+  read -r -a next < <(coming) || true
+  if [ -n "${stopped[*]}" ] && [ "${stopped[2]}" != "$want" ]; then
+    die "The members decided for version ${stopped[0]}, and this repository has another one. Nothing was changed.
+decided ${stopped[2]}
+here    $want"
+  fi
+  make_program "$NEW_PROGRAM/dukatd"
+  name="$(env -i PATH=/usr/bin:/bin HOME="$NEW_PROGRAM" "$NEW_PROGRAM/dukatd" workshop versions --home "$NEW_PROGRAM/home" | tail -n 1)" || die "The new program does not run on this computer. Nothing was changed."
+  rm -rf "$NEW_PROGRAM/home"
+  if [ -z "$name" ]; then die "This version cannot take over a running chain. Only a new chain can begin with it: renew. Nothing was changed."; fi
+  if [ -z "${stopped[*]}" ]; then
+    say "Version $name is ready, and nothing has changed yet."
+    if [ "${next[2]:-}" = "$want" ]; then
+      say "The chain stops for it at block ${next[1]} (now $(height)). Then run this command again."
+    elif [ -n "${next[*]}" ]; then
+      say "But the members decided for another program, version ${next[0]}, from block ${next[1]}."
+    else
+      say "The members have to decide first. Any member's wallet can propose it:"
+      say "  dukat-wallet propose WALLET --title \"Version $name\" --upgrade $name --program $want"
+    fi
+    return
+  fi
+  [ "$name" = "${stopped[0]}" ] || die "The members decided for version ${stopped[0]}, and this one calls itself $name. Nothing was changed."
+  if running; then systemctl --user stop "$UNIT"; fi
+  backup
+  old="$BASE/old/program-before-$name"
+  mkdir -p "$BASE/old"
+  cp "$PROGRAM" "$old"
+  mv "$NEW_PROGRAM/dukatd" "$PROGRAM"
+  rm -rf "$NEW_PROGRAM"
+  printf '%s\n' "$want" > "$MADE_WITH"
+  place_command
+  if bash "$SELF" start; then printf '%s %s\n' "$name" "${stopped[1]}" >> "$VERSIONS"; say "The chain goes on with version $name. Coins, stake, votes and worlds are as they were."; return; fi
+  if [ "$(signed)" -gt "${stopped[1]}" ]; then
+    die "Version $name made blocks and then stopped. The chain belongs to it now, so it stays. See the lines above, then: dukat-laptop start"
+  fi
+  if running; then systemctl --user stop "$UNIT"; fi
+  mv "$old" "$PROGRAM"
+  sum "$PROGRAM" > "$MADE_WITH"
+  die "Version $name could not make its first block, so the old program is back. The chain still waits at block ${stopped[1]}, and nothing is lost. To go on without the new version: dukat-laptop keep-version"
+}
+
+# keep_version is for a new version that turns out to be broken. Every validator of the chain has to do the same, or the
+# chain does not go on.
+keep_version() {
+  local stopped
+  read -r -a stopped < <(plan) || true
+  [ -n "${stopped[*]}" ] || die "This chain waits for no new version."
+  if [ "$(signed)" -gt "${stopped[1]}" ]; then die "Blocks after ${stopped[1]} are made already."; fi
+  if running; then systemctl --user stop "$UNIT"; fi
+  printf '%s\n' "${stopped[1]}" > "$SKIP"
+  if [ -f "$NODE_HOME/$SHARED" ]; then say "Every computer of this chain has to do this too. More than two thirds of the stake must choose the same."; fi
+  start
+}
+
 remove() {
   if [ -f "$UNIT_FILE" ]; then systemctl --user disable --quiet --now "$UNIT"; rm -f "$UNIT_FILE"; systemctl --user daemon-reload; fi
   rm -rf "$BASE/bin"
@@ -659,7 +781,9 @@ case "${1:-}:$#" in
   backup:1) backup ;;
   restore:2) restore "$2" ;;
   carry:2) carry "$2" ;;
+  upgrade:1) upgrade ;;
+  keep-version:1) keep_version ;;
   renew:1) renew ;;
   remove:1) remove ;;
-  *) sed -n '2,35p' "$SELF" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,37p' "$SELF" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

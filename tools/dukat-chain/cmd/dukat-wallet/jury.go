@@ -333,7 +333,7 @@ func (j *juriesView) payRules(dukaty string) (string, error) {
 		pay = n.Amount
 	}
 	if j.share == "" {
-		return "", errors.New("this practice chain's juries know no pay. It came with a newer dukatd, and needs a new chain")
+		return "", errors.New("this practice chain's juries know no pay. It came with a newer version of the chain's program")
 	}
 	rules := object{"seats": j.Seats, "days": j.Days, "share": j.share, "pay": pay.String()}
 	text, err := json.Marshal([]object{{"set_jury_rules": object{"rules": rules}}})

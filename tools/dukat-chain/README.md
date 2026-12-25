@@ -31,6 +31,7 @@ This is the program a validator runs. It uses the Cosmos SDK 0.55.2 and CometBFT
 | 5% a year from the reserve, the rest stays owed | Paid every block into the standard distribution module |
 | Every transaction pays a base fee, and the chain burns it | `dukat/fee.go`. The price rises after a block more than half full and falls after an emptier one, by at most 12.5%. It starts at 0.001 dukát for a million gas and never falls below that. What a transaction offers on top is a tip and goes out with the validators' pay |
 | Every payment travels in a world and pays a small fee for it | `envelope/`. It comes out of what the transaction offers above the base fee. Validators, Pip's purse and the world's owner share it, and the rest is burned |
+| A new version of the program begins only after a vote on its checksum | `x/upgrade`, with the timelock as its only authority (`app/upgrades.go`) |
 | The treasury secures the chain in equal parts | `MsgStakeTreasury`, only by vote. `MsgShareTreasuryStake` keeps the parts equal and brings the rewards home |
 | Training work is paid from the contributor pool | The Assembly posts a task with `MsgPostTask`. Members hand in seals, the auditor opens the result, and whoever reached it gets an equal share if at least two did. Playing never pays |
 | Every shared world is replayed | `MsgRecordWorld` runs [the keeper in tools/worldchain](../worldchain/README.md). A false world fails and is not kept |
@@ -196,6 +197,26 @@ The Assembly may secure the chain with a part of the treasury (`MsgStakeTreasury
 
 `dukatd query dukat treasury-stake` shows what was decided and what is delegated now.
 
+## A new version of a running chain
+
+A chain can go on with a newer `dukatd` and keep everything on it: coins, stake, votes, worlds and lands. It is the Cosmos SDK's own `x/upgrade`.
+
+1. The members vote on the version's name and the SHA-256 of its program (the timelock's action `upgrade`). It is an ordinary decision, like approving a contract's code. **The Charter names no majority for this, so the Assembly should confirm it.** A jury can turn it into a change to the Charter, like every proposal.
+2. Once it is carried out, the chain names the block: about a day ahead, or a minute on a chain with quick days. `dukatd query upgrade plan` shows it.
+3. At that block every node stops by itself, and the old program does not go past it. The new one does its first steps there. More than two thirds of the stake must run it before the next block.
+4. If the new version fails at its first step, nothing it did is kept, and the old program still opens the same data. All validators together can then go on without it (`--unsafe-skip-upgrades BLOCK`).
+
+On a laptop `dukat-laptop upgrade` does steps 3 and 4 ([guide](../../docs/LAPTOP-CHAIN.md#when-the-program-changes)).
+
+**For whoever changes the chain's rules.** Every change to what a block does is a new version, also a small one:
+
+- Add a line to `app/versions.go` with a new name, the stores of modules that are new, and what else has to change once. Never take a line out.
+- If a module's stored data changes shape, raise its `ConsensusVersion` and register a migration. The first block of the new version runs it.
+- Changed contracts in `app/wasm` replace the old ones in the same block and keep what they have stored. Their `migrate` is the place to change that.
+- Rehearse it: `rehearse/upgrade_test.go` takes four validators from one program to the next.
+
+A chain that began before this existed, with `dukatd` 5c6d91ab or older, cannot do it. It needs the next section once.
+
 ## Moving to a new chain
 
 `dukatd workshop carry` reads a **stopped** node and prints its worlds, with their whole history, its licences, with their dates and what each operator did, and its Assembly: the members with the moment each joined, the Founder, the rules they voted, the kinds of facts and every verdict of a jury. `workshop genesis --carry FILE` starts a new chain with them. Every world is replayed again before the first block, so a changed one stops the new chain. An operator whose licence was taken back or has run out, or who is not a member, cannot be one of its validators.
@@ -213,7 +234,7 @@ Coins, stake, open votes, open cases, approved code and open training tasks stay
 - If the beacon stops for good, no jury can be drawn until a vote moves `dao-jury` to new code. A case nobody draws within seven days lapses, and what it held goes on.
 - If the whole chain stood still for more than ten minutes, a case in its very first block could name a round that is already out.
 - Not on the chain: new dukáty after 2030, and the Charter's rule that a new voter has played on seven different days.
-- A Senate's pause stops Pip's matches, new worlds and their growth. The world game (`realm`) does not ask for it yet.
+- A new computer cannot follow a chain from its first block once the chain has gone on with a newer version, because the first blocks belong to the older program. It can start from another node's recent snapshot ([A lost server](#a-lost-server)), but `dukat-laptop let-in` cannot do that yet and says so.
 - The seal hides a ballot until it is opened, not for ever: once opened, everyone can read who chose what.
 - If the beacon stops for good, a tie in an election or in the Games cannot be broken, and that seat stays empty.
 - Stake is not counted as part of the treasury when the timelock works out its yearly limits, so while some is delegated those limits are lower.

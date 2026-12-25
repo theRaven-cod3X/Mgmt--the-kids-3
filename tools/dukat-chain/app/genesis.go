@@ -28,6 +28,7 @@ import (
 	genutiltypes "github.com/cosmos/cosmos-sdk/x/genutil/types"
 	slashingtypes "github.com/cosmos/cosmos-sdk/x/slashing/types"
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
+	upgradetypes "github.com/cosmos/cosmos-sdk/x/upgrade/types"
 
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/dukat"
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/envelope"
@@ -110,7 +111,7 @@ func OlderStores(b *baseapp.BaseApp) {
 }
 
 // newerStores came after the first workshops. Add the name of every new part's store here.
-var newerStores = []string{mining.StoreKey, envelope.StoreKey, realm.StoreKey}
+var newerStores = []string{mining.StoreKey, envelope.StoreKey, realm.StoreKey, upgradetypes.StoreKey}
 
 // Carry reads the last finished block of a stopped node.
 func (a *App) Carry(chainID string) (*Carried, error) {

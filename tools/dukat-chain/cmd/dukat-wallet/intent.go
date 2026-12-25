@@ -86,7 +86,7 @@ type proposal struct {
 	Seat    uint32      `json:"seat,omitempty"`   // recall_senator, programme
 	Days    uint64      `json:"days,omitempty"`   // ratify_pause
 	Grants  []grant     `json:"grants,omitempty"` // programme
-	Text    string      `json:"text,omitempty"`   // give_honour: what for. exactly: the actions as the chain reads them
+	Text    string      `json:"text,omitempty"`   // give_honour: what for. upgrade: the program's SHA-256, with its version in Who. exactly: the actions as the chain reads them
 	// let_in: what it takes for Who to run a validator (validator.go). The chain is asked for these.
 	member bool
 	until  int64
@@ -131,6 +131,8 @@ func (p *proposal) actions() ([]object, error) {
 			return nil, err
 		}
 		return []object{{"stake_treasury": object{"amount": n.Amount.String()}}}, nil
+	case "upgrade":
+		return []object{{"upgrade": object{"name": strings.TrimSpace(p.Who), "program": strings.TrimSpace(p.Text)}}}, nil
 	case "set_verdict":
 		verdict, ok := verdicts[p.Verdict]
 		if !ok || p.Fact == nil {
@@ -613,6 +615,7 @@ func inWords(raw json.RawMessage) string {
 		}
 		UpdateMembers *struct{ Add, Remove []string } `json:"update_members"`
 		StakeTreasury *struct{ Amount string }        `json:"stake_treasury"`
+		Upgrade       *struct{ Name, Program string } `json:"upgrade"`
 		GrantLicence  *struct {
 			Operator string
 			Until    int64
@@ -650,6 +653,8 @@ func inWords(raw json.RawMessage) string {
 			if n, err := sdk.ParseCoinNormalized(a.StakeTreasury.Amount + dukat.Denom); err == nil {
 				return fmt.Sprintf("Stake %s of the treasury, in equal parts with every validator", inDukaty(n.Amount))
 			}
+		case a.Upgrade != nil:
+			return fmt.Sprintf("Go on with version %s of the chain's program, SHA-256 %s. The chain stops about a day later until its validators have started it. Everything on it stays", a.Upgrade.Name, a.Upgrade.Program)
 		case a.GrantLicence != nil:
 			return fmt.Sprintf("Let %s run a validator until %s", a.GrantLicence.Operator, time.Unix(a.GrantLicence.Until, 0).UTC().Format("2 January 2006"))
 		case a.SetVerdict != nil:

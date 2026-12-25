@@ -52,8 +52,11 @@ type chain struct {
 }
 
 func newChain(t *testing.T, n int, change func(map[string]json.RawMessage, *App)) *chain {
-	c := &chain{t: t, now: start}
-	c.App = New(log.NewNopLogger(), dbm.NewMemDB(), true, simtestutil.NewAppOptionsWithFlagHome(t.TempDir()), baseapp.SetChainID("dukat-workshop-test"))
+	return newChainOn(t, New(log.NewNopLogger(), dbm.NewMemDB(), true, simtestutil.NewAppOptionsWithFlagHome(t.TempDir()), baseapp.SetChainID("dukat-workshop-test")), n, change)
+}
+
+func newChainOn(t *testing.T, a *App, n int, change func(map[string]json.RawMessage, *App)) *chain {
+	c := &chain{App: a, t: t, now: start}
 	var cards []Identity
 	for i := range n {
 		operator, signer := secp256k1.GenPrivKey(), ed25519.GenPrivKey()

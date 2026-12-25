@@ -5,7 +5,7 @@
 //! (the specification); `dao-tests` checks the contracts against them. Docs: docs/NEUTRON.md, docs/CHARTER.md.
 
 use cosmwasm_schema::cw_serde;
-use cosmwasm_std::{Binary, Coin, Decimal, Uint128};
+use cosmwasm_std::{Binary, Coin, Decimal, Response, StdError, StdResult, Storage, Uint128};
 use sha2::{Digest, Sha256};
 
 use life::{CivicRules, Grant, SenateRules};
@@ -382,6 +382,9 @@ pub enum Action {
     CancelTask { id: String },
     /// How much of the treasury the validators hold in all, in equal parts. It replaces the amount decided before.
     StakeTreasury { amount: Uint128 },
+    /// The whole chain goes on with a new version of its program (by its SHA-256), with everything on it. The chain stops
+    /// a day after this is carried out, and each validator then starts the new one.
+    Upgrade { name: String, program: String },
 
     // Only where the DAO has juries (dao-jury).
     /// How many sit on a jury, for how long, and how many of them must agree.
@@ -456,8 +459,25 @@ impl Action {
                 | Action::PostTask { .. }
                 | Action::CancelTask { .. }
                 | Action::StakeTreasury { .. }
+                | Action::Upgrade { .. }
         )
     }
+}
+
+/// A version of the chain's program is named with 1 to 30 lowercase letters, digits and dashes.
+pub fn version_ok(name: &str) -> bool {
+    (1..=30).contains(&name.len()) && name.bytes().all(|b| b.is_ascii_digit() || b.is_ascii_lowercase() || b == b'-')
+}
+
+/// What each of the DAO's contracts does when its code changes: it goes on with what it has stored, and never takes the
+/// place of another contract.
+pub fn migrate(storage: &mut dyn Storage, contract: &str, version: &str) -> StdResult<Response> {
+    let before = cw2::get_contract_version(storage)?;
+    if before.contract != contract {
+        return Err(StdError::generic_err(format!("This was {}, not {contract}.", before.contract)));
+    }
+    cw2::set_contract_version(storage, contract, version)?;
+    Ok(Response::new().add_attribute("action", "migrate"))
 }
 
 /// Checksum of stored code: 64 lowercase hex signs.

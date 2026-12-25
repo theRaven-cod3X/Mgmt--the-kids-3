@@ -119,9 +119,11 @@ It refuses a backup from a network of several validators. There the others still
 
 ## When the program changes
 
-A chain goes on only with the version of the program that began it. When you bring a newer checkout to the server, `build` compares the two. If the program is the same, everything goes on as before. If it is not, `build` stops and changes nothing, and the running validator goes on.
+A chain goes on only with the version of the program it has. When you bring a newer checkout to the server, `build` compares the two. If the program is the same, everything goes on as before. If it is not, `build` stops and changes nothing, and the running validator goes on.
 
-To move to the new version, put the old workshop aside, build, write down what should come along, and begin another. It gets a new key, a new first block and the next number in its name:
+The program itself can go on with a newer version of the same chain after a vote ([how it works](../tools/dukat-chain/README.md#a-new-version-of-a-running-chain)). This script has no command for that yet, only [the laptop's](LAPTOP-CHAIN.md#when-the-program-changes).
+
+To begin a new chain with the new version, put the old workshop aside, build, write down what should come along, and begin another. It gets a new key, a new first block and the next number in its name:
 
 ```sh
 bash deploy/dukat-node.sh stop

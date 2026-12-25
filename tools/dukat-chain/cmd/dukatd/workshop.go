@@ -30,7 +30,7 @@ var plainName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9 _-]{0,31}$`)
 
 func workshopCommand(a *app.App) *cobra.Command {
 	cmd := &cobra.Command{Use: "workshop", Short: "Set up a private chain with test coins", RunE: client.ValidateCmd}
-	cmd.AddCommand(identityCommand(), genesisCommand(a), carryCommand())
+	cmd.AddCommand(identityCommand(), genesisCommand(a), carryCommand(), versionsCommand())
 	return cmd
 }
 
@@ -251,6 +251,20 @@ func carryCommand() *cobra.Command {
 				return err
 			}
 			cmd.Println(string(out))
+			return nil
+		},
+	}
+}
+
+func versionsCommand() *cobra.Command {
+	return &cobra.Command{
+		Use:   "versions",
+		Short: "Print the upgrades a running chain can take to reach this program, the newest last",
+		Args:  cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			for _, name := range app.Versions() {
+				cmd.Println(name)
+			}
 			return nil
 		},
 	}

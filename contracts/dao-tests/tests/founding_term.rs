@@ -366,8 +366,9 @@ fn licences_reserve_and_training_live_on_our_own_chain() {
         let answer: Option<String> = d.app.wrap().query_wasm_smart(TIMELOCK, &timelock::QueryMsg::CheckActions { kind, actions: vec![action] }).unwrap();
         answer.unwrap_or_default()
     };
+    let upgrade = |name: &str| Action::Upgrade { name: name.into(), program: "ab".repeat(32) };
     let later = d.now() + 1_000 * DAY;
-    for action in [grant(later), fund(Pool::Training, 1), task(2), Action::CancelTask { id: "faq-1".into() }, Action::StakeTreasury { amount: Uint128::zero() }] {
+    for action in [grant(later), fund(Pool::Training, 1), task(2), Action::CancelTask { id: "faq-1".into() }, Action::StakeTreasury { amount: Uint128::zero() }, upgrade("v2")] {
         assert!(why(&d, Kind::Ordinary, action).contains("our own chain"), "Neutron has none of these");
     }
     assert!(why(&d, Kind::Recall, recall()).contains("our own chain"));
@@ -390,6 +391,11 @@ fn licences_reserve_and_training_live_on_our_own_chain() {
     assert_eq!(why(&d, Kind::Ordinary, stake(0)), "");
     assert!(why(&d, Kind::Ordinary, stake(50 * ONE + 1)).contains("change to the Charter"));
     assert_eq!(why(&d, Kind::Charter, stake(500 * ONE)), "");
+
+    // a new version of the program has a plain name and an exact checksum
+    assert_eq!(why(&d, Kind::Ordinary, upgrade("v2")), "");
+    assert!(why(&d, Kind::Ordinary, upgrade("V 2")).contains("up to 30"));
+    assert!(why(&d, Kind::Ordinary, Action::Upgrade { name: "v2".into(), program: "ab".into() }).contains("SHA-256"));
 
     // 3% of 1,000 may go to the reserve in a year, in however many parts
     assert!(why(&d, Kind::Ordinary, fund(Pool::Validators, 30 * ONE + 1)).contains("At most 3%"));
