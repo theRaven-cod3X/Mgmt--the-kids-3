@@ -69,8 +69,72 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 )
 `},
-		{"app.go", "realm.StoreKey, upgradetypes.StoreKey,\n\t)...)", "realm.StoreKey, upgradetypes.StoreKey, \"rehearsal\",\n\t)...)\n\trehearsal = keys[\"rehearsal\"]"},
+		{"app.go", "daily.StoreKey, upgradetypes.StoreKey,\n\t)...)", "daily.StoreKey, upgradetypes.StoreKey, \"rehearsal\",\n\t)...)\n\trehearsal = keys[\"rehearsal\"]"},
 	}
+}
+
+// decided makes a chain whose members have voted for a new program in its first block.
+func decided(name string, sum [sha256.Size]byte, at int64) [3]string {
+	return [3]string{"app.go", "\treturn res, a.startAssembly(ctx, state)\n", fmt.Sprintf(`	if err := a.Upgrade.ScheduleUpgrade(ctx, upgradetypes.Plan{Name: "%s", Info: "%x", Height: %d}); err != nil {
+		return nil, err
+	}
+	return res, a.startAssembly(ctx, state)
+`, name, sum, at)}
+}
+
+// TestTheWorldOfTheDayComesToARunningChain takes a chain from the program without the module daily to this one.
+func TestTheWorldOfTheDayComesToARunningChain(t *testing.T) {
+	data, err := os.ReadFile(program)
+	require.NoError(t, err)
+	const at = 16
+	next := program
+	t.Cleanup(func() { program = next })
+	program = changed(t, decided("world-of-the-day", sha256.Sum256(data), at),
+		[3]string{"app.go", "\"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/daily\"\n", "\n"},
+		[3]string{"app.go", "realm.StoreKey, daily.StoreKey,", "realm.StoreKey,"},
+		[3]string{"app.go", "\t\tdaily.NewAppModule(daily.NewKeeper(service(keys[daily.StoreKey]))),\n", ""},
+		[3]string{"app.go", "envelope.ModuleName, daily.ModuleName)", "envelope.ModuleName)"},
+		[3]string{"app.go", "realm.ModuleName, daily.ModuleName,", "realm.ModuleName,"},
+		[3]string{"versions.go", "\nimport \"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/daily\"\n", ""},
+		[3]string{"versions.go", "\t{name: \"world-of-the-day\", stores: []string{daily.StoreKey}},\n", ""},
+		[3]string{"genesis.go", "\"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/daily\"\n", "\n"},
+		[3]string{"genesis.go", ", daily.StoreKey}", "}"})
+
+	v := network(t, 1)[0]
+	v.start()
+	v.reach(4)
+	id := sendWorld(t, v)
+	require.True(t, assertWithin(8*time.Second, func() bool { return v.command("query", "dukat", "world", id).Run() == nil }))
+	v.reach(at - 1)
+	time.Sleep(3 * time.Second)
+	require.EqualValues(t, at, v.height(), "the program without it stops here")
+	wallet := openWallet(t, v)
+	today := func() (string, error) {
+		out, err := exec.Command(wallet, "today", "--node", "http://"+v.rpc, "--home", t.TempDir()).CombinedOutput()
+		return string(out), err
+	}
+	said, err := today()
+	require.Error(t, err)
+	require.Contains(t, said, "no world of the day yet")
+	mine := sdk.AccAddress(v.operator.PubKey().Address()).String()
+	coins := v.run("query", "bank", "balances", mine, "--output", "json")
+	v.stop(syscall.SIGTERM)
+
+	program = next
+	v.start()
+	v.reach(at + 3)
+	require.Equal(t, coins, v.run("query", "bank", "balances", mine, "--output", "json"))
+	require.Contains(t, v.run("query", "dukat", "world", id, "--output", "json"), id)
+	said, err = today()
+	require.NoError(t, err, said)
+	require.Contains(t, said, "The world of "+time.Now().UTC().Format(time.DateOnly))
+	require.Contains(t, said, "of 1440. Alive:")
+
+	// The same world is still there after a restart.
+	v.stop(syscall.SIGKILL)
+	v.start()
+	v.reach(at + 6)
+	require.Contains(t, v.run("query", "daily", "day", "--output", "json"), fmt.Sprintf(`"height": "%d"`, at))
 }
 
 // TestFourValidatorsTakeANewVersion runs a chain whose members have decided for a new program from its first block. The
@@ -82,11 +146,7 @@ func TestFourValidatorsTakeANewVersion(t *testing.T) {
 	const at = 14
 	before := program
 	t.Cleanup(func() { program = before })
-	old := changed(t, [3]string{"app.go", "\treturn res, a.startAssembly(ctx, state)\n", fmt.Sprintf(`	if err := a.Upgrade.ScheduleUpgrade(ctx, upgradetypes.Plan{Name: "second", Info: "%x", Height: %d}); err != nil {
-		return nil, err
-	}
-	return res, a.startAssembly(ctx, state)
-`, sha256.Sum256(data), at)})
+	old := changed(t, decided("second", sha256.Sum256(data), at))
 
 	program = old
 	nodes := network(t, 4)

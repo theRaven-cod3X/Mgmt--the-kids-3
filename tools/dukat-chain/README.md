@@ -6,6 +6,7 @@ This is the program a validator runs. It uses the Cosmos SDK 0.55.2 and CometBFT
 | --- | --- |
 | `dukat/` | Our rules: licences, the stake cap, the validators' pay, training work, the replay of worlds |
 | `mining/` | Games against Pip as transactions, worlds as NFTs, and the work of growing them ([the guide](../../docs/LIFE-MINING.md)) |
+| `daily/` | The world of the day: one board for everybody, with no transaction and no coins ([the guide](../../docs/WORLD-OF-THE-DAY.md)) |
 | `envelope/` | Payments that travel in worlds: which world carries one, what it earns, and what waits ([the guide](../../docs/PAYMENTS-IN-WORLDS.md)) |
 | `realm/` | The big world: land and habitats out of the Game of Life, the replay of trips, lands and animals as NFTs ([the guide](../../docs/REALM.md)) |
 | `app/` | How the modules fit together, the workshop's genesis and the Assembly's compiled contracts |

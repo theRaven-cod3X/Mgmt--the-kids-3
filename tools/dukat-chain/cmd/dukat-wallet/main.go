@@ -219,6 +219,7 @@ func rootCommand() *cobra.Command {
 	p.addTry(root)
 	p.addPhone(root)
 	p.addJobs(root)
+	p.addToday(root)
 	p.addJury(root)
 	p.addWorlds(root)
 	var game, away string

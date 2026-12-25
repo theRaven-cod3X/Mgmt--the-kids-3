@@ -471,3 +471,8 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
   else does. So it stands behind the age door and is served on the adult site only.
 - It asks the server for nothing, so it can be read while the desk is away. No native speaker has read the 34
   translations yet.
+
+## The world of the day (25 Dec 2026)
+- `tools/dukat-chain/daily` is the first real line in `app/versions.go`. **Keep it out of `main` until the new practice chain runs and the other computers have joined.** Only then is it an upgrade, as the owner chose.
+- Its protobuf files need `generate.sh`. A newer protoc also rewrites the headers of the other modules: put those back.
+- `rehearse/upgrade_test.go` takes the module out again to build the program before it. The next version does the same with its own lines.

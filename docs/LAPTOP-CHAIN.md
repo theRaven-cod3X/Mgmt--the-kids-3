@@ -6,6 +6,7 @@ This runs the dukát workshop chain with one validator on a Linux laptop or PC, 
 
 - **Signing blocks.** A validator puts down a stake and runs `dukatd`, which this guide installs. The pay comes from a reserve set aside for validators.
 - **Growing a world of the Game of Life.** `dukat-wallet world mine` searches for a bigger board. Whoever finds one gets the fee that the world's owner set aside for it. The search needs a stake of at least 1 DUKT behind the world, and a false answer costs 5% of that stake. [How it works](LIFE-MINING.md).
+- **The world of the day.** `dukat-wallet today` shows one world that the chain grows for everybody, a new one each day. It comes to a running chain with the version `world-of-the-day`. [How it lives](WORLD-OF-THE-DAY.md).
 
 **Rather a window than commands?** The [desktop app](DESKTOP-APP.md) does all of this, needs nothing built, and works with the chain from this guide.
 
