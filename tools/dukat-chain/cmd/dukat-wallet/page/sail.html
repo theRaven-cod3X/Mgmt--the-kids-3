@@ -6,25 +6,55 @@
 <title>The harbour on the practice chain</title>
 <link rel="icon" type="image/png" href="coin.png">
 <link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="coast.css">
 <link rel="stylesheet" href="realm.css">
+<link rel="stylesheet" href="sail.css">
 <script type="module" src="sail.js"></script>
 </head>
 <body>
 <header class="top"><span class="brand"><img src="wolf.svg" alt="" width="36" height="36">Pip’s DAO</span>
-  <span class="beat" id="beat"><i></i><span id="block">Looking for the chain</span></span></header>
+  <span class="beat" id="beat"><i></i><span id="block">Looking for the chain</span></span>
 <nav class="rooms" aria-label="Pages"><a href="/">Wallet</a><a href="senate.html">Senate</a><a href="game.html">Game</a><a href="realm.html" aria-current="true">World</a></nav>
+</header>
 <main>
-  <h1>The harbour</h1>
-  <p class="lead">One endless ocean lies between the planets, and its storms are alive. Steer your ship through them to walk on another planet.</p>
+  <div class="port">
+    <canvas id="harbour" aria-hidden="true"></canvas>
+    <ul class="list" id="waits"></ul>
+    <div class="welcome">
+      <div class="intro">
+        <p class="eyebrow">Deucalion’s world</p>
+        <h1>The harbour</h1>
+        <p class="lead">Beyond the harbour, storms grow and scatter like living cells. Sail between them to reach another planet.</p>
+      </div>
+      <div id="closed" class="start block">
+        <p class="quiet">Connect your wallet to see your ships.</p>
+        <button class="go" id="connect">Connect Keplr</button>
+        <p class="quiet" id="missing" hidden>This browser has no Keplr yet. <a href="https://www.keplr.app/get" target="_blank" rel="noopener noreferrer">Get it from keplr.app</a>, make a wallet there, then reload this page.</p>
+      </div>
+
+      <form id="begin" class="block" hidden>
+        <h2>Chart a course</h2>
+        <label>Ship<select name="ship" id="ship"></select></label>
+        <label>Destination<select name="to" id="to"></select></label>
+        <p class="quiet" id="way"></p>
+        <p class="wrong" role="alert" hidden></p>
+        <div class="acts"><button class="go">Set sail</button></div>
+        <p class="quiet small">Sailing is free, and a broken ship drifts home whole. Only handing in a voyage costs the network’s fee.</p>
+      </form>
+
+    </div>
+  </div>
   <p class="wrong stamp" id="trouble" role="alert" hidden></p>
 
   <section id="stage" class="on ocean" aria-label="The ocean" hidden>
-    <div class="view"><canvas id="map" class="walks" tabindex="0" role="application" aria-describedby="keys"></canvas>
+    <div class="view"><canvas id="map" class="walks" tabindex="0" role="application" aria-label="Steer your ship" aria-describedby="keys"></canvas>
       <div class="hud"><span id="planks" role="img"></span><span id="far"></span><span id="wind" aria-hidden="true"></span><span id="left"></span></div>
       <p class="paused" id="paused" hidden>Paused</p>
     </div>
-    <p class="under" id="under"></p>
-    <p class="news" id="news" role="status"></p>
+    <div class="log">
+      <p class="under" id="under"></p>
+      <p class="news" id="news" role="status"></p>
+    </div>
     <div class="play">
       <div class="pad" role="group" aria-label="Steer"></div>
       <div class="acts">
@@ -32,27 +62,13 @@
         <button type="button" id="turn"><b>Turn back</b></button>
       </div>
     </div>
-    <p class="quiet small" id="keys">Arrow keys or W A S D steer, and P pauses. You can also hold the sea in the direction you want to go. The green arrows are the ways the wind helps you.</p>
+    <div class="guide-sea">
+      <p class="legend"><span>Storm</span><span>Forming next</span><span>Your square</span></p>
+      <p class="quiet small" id="keys">Arrow keys or W A S D steer, and P pauses. You can also hold the sea in the direction you want to go. The underlined arrow follows the wind.</p>
+    </div>
   </section>
 
-  <div id="closed" class="start">
-    <p class="quiet">Connect your wallet to see your ships.</p>
-    <button class="go" id="connect">Connect Keplr</button>
-    <p class="quiet" id="missing" hidden>This browser has no Keplr yet. <a href="https://www.keplr.app/get" target="_blank" rel="noopener noreferrer">Get it from keplr.app</a>, make a wallet there, then reload this page.</p>
-  </div>
-
-  <form id="begin" class="block" hidden>
-    <h2>Set sail</h2>
-    <label>With<select name="ship" id="ship"></select></label>
-    <label>To<select name="to" id="to"></select></label>
-    <p class="quiet" id="way"></p>
-    <p class="wrong" role="alert" hidden></p>
-    <div class="acts"><button class="go">Set sail</button></div>
-    <p class="quiet small">Sailing is free, and a broken ship drifts home whole. Only handing in a voyage costs the network’s fee.</p>
-  </form>
-
   <section id="own" hidden>
-    <ul class="list" id="waits"></ul>
     <h2>Your ships</h2>
     <ul class="list" id="ships"></ul>
   </section>
@@ -66,7 +82,7 @@
         <p id="price"></p>
         <p>Your ship is an NFT. It remembers its voyages, how often a storm hit it, and its longest way. You can give it away.</p></details></li>
       <li class="block"><details><summary>The living storms</summary>
-        <p>Bright squares are storms. About twice a second they follow Conway’s Game of Life: a square stays stormy with two or three stormy neighbours, and a new one starts with exactly three. The pale squares show where a storm begins next.</p>
+        <p>Solid orange squares are storms. About twice a second they follow Conway’s Game of Life. A square stays stormy with two or three stormy neighbours, and a new one starts with exactly three. The hollow squares show where a storm begins next.</p>
         <p>A storm that hits you breaks a plank. For a moment after that you are safe, so sail on. When all planks are broken, the voyage is over, and you can try again.</p></details></li>
       <li class="block"><details><summary>The wind</summary>
         <p>With the wind you sail fastest. Across it takes twice as long, and against it three times. It turns a little now and then.</p></details></li>
@@ -79,6 +95,7 @@
 <footer><p>Your crypto wallet, your funds, your fun.</p><p>For adults. The practice chain can be started again at any time, and its coins, lands, animals and ships are then gone.</p></footer>
 
 <dialog id="end" aria-labelledby="end-title"><form method="dialog">
+  <canvas id="landfall" aria-hidden="true"></canvas>
   <h2 id="end-title" tabindex="-1"></h2>
   <p id="end-words"></p>
   <p class="wrong" role="alert" hidden></p>
