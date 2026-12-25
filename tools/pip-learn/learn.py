@@ -172,6 +172,7 @@ def batches(items, size):
 
 # ---- before learning ----
 began = time.time()
+leave_if_needed(NEEDS)  # before the model file is read, which takes a while on battery too
 folder = Path(args.out); folder.mkdir(parents=True, exist_ok=True)
 file_sum = lambda path: hashlib.file_digest(open(path, 'rb'), 'sha256').hexdigest()
 settings = {k: getattr(args, k) for k in ('layers', 'epochs', 'threads', 'rank', 'rate', 'batch', 'soft', 'seed')}
@@ -186,7 +187,6 @@ if old:
     now = json.loads(str(old['now']))
     if now['course'] != course: sys.exit(f'{folder} holds another course, with another model, other lessons or settings. Choose a new folder.')
     if now['piece'] == now['pieces']: say(f'This course is finished. Result {now["best"][2]} of round {now["best"][1]}, {now["best"][0]} check questions right.'); sys.exit(0)
-leave_if_needed(NEEDS)
 learn, check = read_lessons(args.lessons)
 topics = sorted({topic for _, topic in learn} - {NONE}) + [NONE]
 if len(topics) > len(LETTERS): sys.exit('There are more reviewed answers than letters.')

@@ -405,5 +405,5 @@ case "${1:-}:$#" in
   teach:3) [ "$2" = on ] || exit 2; teach_on "$3" ;;
   teach:2) case "$2" in off) teach_off ;; status) teach_status ;; *) exit 2 ;; esac ;;
   remove:1) remove ;;
-  *) sed -n '2,25p' "$SELF" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,22p' "$SELF" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
