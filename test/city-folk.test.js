@@ -9,7 +9,7 @@ const DAY = 1440;
 /** A city with room for many, where nobody goes hungry. */
 function town(seed = 7, homes = 30) {
   const c = fresh(); c.best = 3; folkOf(c, seed);
-  for (let i = 0; i < homes; i++) c.items.push({ id: c.next++, kind: 'home', x: 51 + (i % 10) * 3, y: 47 + Math.floor(i / 10) * 4, left: 0, mood: 70, people: 8, level: 2, up: 0, down: 0, larder: { grain: 50, bread: 50, fish: 50, cloth: 50, oil: 50, wine: 50, vases: 50 } });
+  for (let i = 0; i < homes; i++) c.items.push({ id: c.next++, kind: 'home', x: 51 + (i % 10) * 3, y: 47 + Math.floor(i / 10) * 4, left: 0, mood: 70, people: 7 });
   return c;
 }
 /** Only the people go on, hour by hour, and not what they eat. */
@@ -31,7 +31,7 @@ test('ten people with every line they need, and none of them left unfilled', () 
 });
 
 test('they move in as the city grows, the same city has the same life, and another seed another one', () => {
-  const life = (seed) => { const c = fresh(); folkOf(c, seed); for (const [x, y] of [[54, 44], [54, 47], [51, 47]]) build(c, 'home', x, y); live(c, 3 * DAY); return c; };
+  const life = (seed) => { const c = fresh(); folkOf(c, seed); for (const [x, y] of [[54, 44], [57, 41], [57, 44]]) build(c, 'home', x, y); live(c, 3 * DAY); return c; };
   assert.deepEqual(life(3), life(3));
   assert.ok(here(life(3)).length >= 1);
   const cut = fresh(), once = fresh(); for (const c of [cut, once]) folkOf(c, 3);
@@ -65,10 +65,10 @@ test('every menu is fair, fits the door of the model, and every sentence is whol
 test('a wish that comes true makes them glad, more so when it was promised, and they bring a gift or friends', () => {
   const gain = (promise) => {
     const c = town(), p = first(c);
-    settle(c, p, { id: 'ask', line: 'A bakery!', wish: 'bakery' });
+    settle(c, p, { id: 'ask', line: 'A brewhouse!', wish: 'brewery' });
     if (promise) reply(c, p, 'yes');
     const was = p.heart;
-    c.items.push({ id: c.next++, kind: 'bakery', x: 20, y: 60, left: 0 });
+    c.items.push({ id: c.next++, kind: 'brewery', x: 20, y: 60, left: 0 });
     c.folk.next = c.minutes + 60; hours(c, 1);
     assert.ok(['thank', 'invite'].includes(p.now.id), p.now.id); assert.equal(p.wish, null);
     return p.heart - was;
@@ -100,7 +100,7 @@ test('a model may pick from the menu and find words, and nothing else', () => {
   const turn = () => { while (!due(c)) { c.minutes += 60; stir(c); } return due(c); };
   let p = turn(); const move = menu(c, p).at(-1);
   decide(c, move, 'My own words.'); assert.equal(p.now.id, move.id); assert.equal(p.now.words, 'My own words.'); assert.equal(p.now.own, true);
-  p = turn(); decide(c, { id: 'crown', does: 'Become the ruler.' }, 'All mine!'); assert.notEqual(p.now.id, 'crown'); assert.equal(p.now.own, false);
+  p = turn(); decide(c, { id: 'crown', does: 'Become the mayor.' }, 'All mine!'); assert.notEqual(p.now.id, 'crown'); assert.equal(p.now.own, false);
   assert.ok(!p.facts.concat(c.folk.log.map((l) => l.text)).some((t) => /My own words|All mine/.test(t)), 'the words of a model are not remembered as facts');
 });
 
