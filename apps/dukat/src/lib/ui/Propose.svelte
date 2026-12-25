@@ -16,8 +16,7 @@
 		{ is: 'pay', says: 'The treasury pays' },
 		{ is: 'add_member', says: 'Someone joins' },
 		{ is: 'let_in', says: 'Someone runs a validator' },
-		{ is: 'stake_treasury', says: 'The treasury stakes' },
-		{ is: 'remove_member', says: 'A membership ends' }
+		{ is: 'stake_treasury', says: 'The treasury stakes' }
 	];
 	/** What a chain with a Senate can also do. */
 	const more = $derived(
@@ -36,7 +35,7 @@
 	const recall = $derived(['recall_senator', 'recall_validator', 'censure'].includes(f.action));
 	const seats = $derived(app.look?.senate?.seats ?? []);
 	const sitting = $derived(seats.filter((x) => x.holder));
-	const named = $derived(['pay', 'add_member', 'let_in', 'remove_member', 'give_honour', 'recall_validator'].includes(f.action));
+	const named = $derived(['pay', 'add_member', 'let_in', 'give_honour', 'recall_validator'].includes(f.action));
 	const paid = $derived(['pay', 'stake_treasury'].includes(f.action));
 
 	const letInAmount = $derived(app.network?.letInAmount ?? '1001');
@@ -93,7 +92,7 @@
 	{#if named}<label>{t('Whose address?')}<input bind:value={f.who} required autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="dukat1…" /></label>{/if}
 	{#if paid}<label>{t('How many DUKT')}<input bind:value={f.amount} required inputmode="decimal" autocomplete="off" /></label>{/if}
 	<label>{t('A link to more')}<small>{t('You can leave this empty')}</small><input bind:value={f.link} autocomplete="off" spellcheck="false" autocapitalize="none" /></label>
-	{#if !recall}<label>{t('Which vote?')}<select bind:value={f.kind}><option value="ordinary">{t('Ordinary: more than half')}</option><option value="charter">{t('Change to the Charter: two thirds, twice')}</option></select></label>{/if}
+	{#if !recall}<label>{t('Which vote?')}<select bind:value={f.kind}><option value="ordinary">{t('Ordinary: more than half')}</option><option value="charter">{t('Change to the Charter: two thirds, twice')}</option></select><small>{t('A looser protective rule and new code need two thirds, twice. A stricter rule needs more than half')}</small></label>{/if}
 	{#if f.action}<div class="row"><p class="quiet small">{t('See what it would change today. Nothing is sent.')}</p><button type="button" onclick={tryIt}>{t('Try it on a copy')}</button></div>{/if}
 </Form>
-{#if trying}<Trial title={trying.title} of={{ intent: written({ do: 'propose', proposal: trying }) }} onclose={() => (trying = null)} />{/if}
+{#if trying}<Trial title={trying.title} of={{ intent: written({ do: 'propose', proposal: trying }) }} needs={(kind) => (f.kind = kind)} onclose={() => (trying = null)} />{/if}

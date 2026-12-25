@@ -56,15 +56,18 @@
 		{#each x.advice ?? [] as note, i (i)}<p class="does">{note}</p>{/each}
 		{#if x.mine}<p class="quiet">{t('Your answer: “{0}”. An answer is final.', say[(x.mine === 'between' ? 'contested' : x.mine) as keyof typeof say])}</p>{/if}
 		{#if app.me}
-			{#if x.state === 'open' && x.juror && !x.mine}<p>{t('The lot drew you for this jury. An answer is final, and everyone can see it.')}</p>{/if}
+			{#if x.state === 'open' && x.juror && !x.mine}
+				<p>{x.matter.panel ? t('The lot drew you for this jury. An answer is final, and everyone can see it.') : x.handed ? t('Your sealed answer is in. Another one takes its place. Open it once the time to seal is over.') : t('The lot drew you for this jury. Your answer goes in sealed. Open it here once the time to seal is over. Then everyone can see it.')}</p>
+			{:else if x.state === 'opening' && x.handed}<p>{t('Your answer is in and still closed. Open it, or it does not count.')}</p>{/if}
 			<div class="acts">
 				{#if x.state === 'lot' && x.round_at <= app.now}<button class="go" onclick={() => app.sign({ do: 'draw', id: x.id }, t('The jury is drawn'))}>{t('Draw the jury')}</button>{/if}
 				{#if x.state === 'open' && x.juror && !x.mine && x.matter.panel}<button class="go" onclick={() => ((advice = 'true'), (advising = x))}>{t('Give your advice')}</button>
 				{:else if x.state === 'open' && x.juror && !x.mine}
-					<button onclick={() => app.sign({ do: 'answer', id: x.id, choice: 'true' }, t('You answered'))}>{say.true}</button>
-					<button onclick={() => app.sign({ do: 'answer', id: x.id, choice: 'false' }, t('You answered'))}>{say.false}</button>
-					<button onclick={() => app.sign({ do: 'answer', id: x.id, choice: 'between' }, t('You answered'))}>{say.contested}</button>
+					<button onclick={() => app.sign({ do: 'seal_answer', id: x.id, choice: 'true' }, t('Your sealed answer is in'))}>{say.true}</button>
+					<button onclick={() => app.sign({ do: 'seal_answer', id: x.id, choice: 'false' }, t('Your sealed answer is in'))}>{say.false}</button>
+					<button onclick={() => app.sign({ do: 'seal_answer', id: x.id, choice: 'between' }, t('Your sealed answer is in'))}>{say.contested}</button>
 				{/if}
+				{#if x.state === 'opening' && x.handed}<button class="go" onclick={() => app.sign({ do: 'open_answer', id: x.id }, t('Your answer is open'), () => t('It counts now.'))}>{t('Open my answer')}</button>{/if}
 				{#if x.state === 'ready'}<button class="go" onclick={() => app.sign({ do: 'close_case', id: x.id }, t('The case is closed'))}>{t('Close the case')}</button>{/if}
 				{#if x.state === 'decided' && x.matter.fact && (look?.votes || look?.founder)}<button onclick={() => (appealing = x)}>{t('Appeal to the Assembly')}</button>{/if}
 			</div>

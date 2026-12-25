@@ -38,7 +38,8 @@
 
 	/** What waits for this wallet's word. */
 	const toVote = $derived(app.look?.votes ? app.look.proposals.filter((p) => p.secret ? (p.state === 'voting' && !p.handed) || (p.state === 'opening' && p.handed && !p.mine) : p.state === 'voting' && !p.mine).length : 0);
-	const toAnswer = $derived(app.look?.juries?.cases.filter((x) => x.state === 'open' && x.juror && !x.mine).length ?? 0);
+	const toAnswer = $derived(app.look?.juries?.cases.filter((x) => x.state === 'open' && x.juror && !x.mine && !x.handed).length ?? 0);
+	const toOpen = $derived(app.look?.juries?.cases.filter((x) => x.state === 'opening' && x.handed).length ?? 0);
 	const toBallot = $derived(app.look?.senate?.elections.filter((e) => (e.state === 'voting' && e.may && !e.handed && e.seats.some((s) => onPaper(e, s).length)) || (e.state === 'opening' && e.handed && !e.shown)).length ?? 0);
 	type Room = { at: string; name: string; icon: Icon; n?: number };
 	const groups = $derived<Room[][]>([
@@ -46,7 +47,7 @@
 			{ at: '/', name: 'Wallet', icon: 'wallet' },
 			{ at: '/stake', name: 'Staking', icon: 'stake' },
 			{ at: '/assembly', name: 'Assembly', icon: 'assembly', n: toVote },
-			{ at: '/juries', name: 'Juries', icon: 'juries', n: toAnswer },
+			{ at: '/juries', name: 'Juries', icon: 'juries', n: toAnswer + toOpen },
 			{ at: '/senate', name: 'Senate', icon: 'senate', n: toBallot },
 			{ at: '/common', name: 'Common life', icon: 'common', n: app.look?.civic?.earned.length },
 			{ at: '/worlds', name: 'Worlds', icon: 'worlds' }
@@ -65,7 +66,7 @@
 
 	// ---------- the quests ----------
 	/** What a transaction is counted as. Most quests look at the chain itself instead. */
-	const COUNTED: Record<string, string> = { send: 'send', collect: 'collect', vote: 'vote', propose: 'propose', answer: 'answer', collect_world: 'earned', open_vote: 'vote', open_ballot: 'vote' };
+	const COUNTED: Record<string, string> = { send: 'send', collect: 'collect', vote: 'vote', propose: 'propose', answer: 'answer', collect_world: 'earned', open_vote: 'vote', open_answer: 'answer', open_ballot: 'vote' };
 	app.landed = (intent, landed) => {
 		if (COUNTED[intent.do]) play.did(COUNTED[intent.do]);
 		if (intent.do === 'solve_world' && landed.accepted) play.did('solve');
@@ -181,4 +182,4 @@
 {/if}
 {#if play.away && !app.signing}<Away />{/if}
 <Cheer />
-<Guide {toVote} {toAnswer} />
+<Guide {toVote} {toAnswer} {toOpen} />
