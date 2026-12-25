@@ -82,7 +82,8 @@ async function check(browser, folder, size) {
   for (let i = 0; i < 4; i++) { await page.click('#right-turn'); await wait(200); if (i === 1) await shot('turned'); }
   await page.click('#further'); await wait(700); await shot('far'); await page.click('#further'); await wait(500); await shot('map'); await page.click('#closer'); await page.click('#closer');
   await page.evaluate(() => { document.documentElement.style.fontSize = '150%'; }); await wait(300); await shot('larger-text'); await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
-  await page.click('#menu'); await page.click('#to-page'); await page.waitForSelector('#back-in:not([hidden])'); await shot('lands'); await page.click('#back-in'); assert.ok(await page.evaluate(() => document.body.classList.contains('walks')));
+  await page.click('#menu'); await page.click('#to-page'); await page.waitForSelector('#back-in:not([hidden])'); await shot('lands');
+  await page.keyboard.press('h'); await page.click('#back-in'); await wait(500); assert.deepEqual(await here(), left, 'a key pressed beside the walk does nothing later'); assert.ok(await page.evaluate(() => document.body.classList.contains('walks')));
   await page.click('#home'); await page.waitForSelector('#end[open]'); assert.match(await text('#end-title'), /You are home/); await shot('home');
   assert.deepEqual(errors, [], size); await context.close(); server.close(); console.log(`${size} is fine`);
 }

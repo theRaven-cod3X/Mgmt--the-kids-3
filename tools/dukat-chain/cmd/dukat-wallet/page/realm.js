@@ -640,7 +640,7 @@ $('gather').addEventListener('click', (e) => { if (e.detail === 0) gathering = !
 arrows($('stage').querySelector('.pad'), (to) => { push = to; }, (act) => { next = last = WAYS[heads(DIRS[act])]; }, middle);
 
 addEventListener('keydown', (e) => {
-  if (typing(e)) return;
+  if (typing(e) || aside) return; // beside a walk that waits, the keys belong to the page
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (k === '+' || k === '=') return zoom(-1);
   if (k === '-') return zoom(1);
