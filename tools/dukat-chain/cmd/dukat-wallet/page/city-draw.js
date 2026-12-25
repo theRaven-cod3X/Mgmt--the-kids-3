@@ -92,13 +92,22 @@ export class Picture {
     if (tall) { this.blob(x, y - 22 * s * k, 7 * s, 18 * s * k, '#2F6B45'); this.blob(x - 2 * s, y - 22 * s * k, 4 * s, 16 * s * k, '#3F8656'); }
     else for (const [a, b, r, c] of [[4, 13, 9, '#5D8A4A'], [-4, 15, 9, '#74A35A'], [0, 20, 8, '#8DBB6D']]) this.blob(x + a * s, y - b * s * k, r * s, r * s, c);
   }
+  /** A donkey with its cart. */
+  cart(u, v, z, load, [dx, dy]) {
+    const s = this.s, [x, y] = this.at(u, v, z), [a, b] = this.at(u + dx * 0.42, v + dy * 0.42, z), p = this.pen;
+    p.globalAlpha = 0.25; this.blob((x + a) / 2, (y + b) / 2 + s, 15 * s, 5 * s, '#24130A'); p.globalAlpha = 1;
+    const donkey = () => { p.strokeStyle = '#6E655E'; p.lineWidth = 1.8 * s; p.beginPath(); for (const q of [-4, -2, 3, 5]) { p.moveTo(a + q * s, b - 6 * s); p.lineTo(a + q * s, b); } p.stroke(); this.blob(a, b - 8 * s, 7 * s, 4 * s, '#8F867E'); const h = Math.sign(a - x) || 1; this.blob(a + h * 7 * s, b - 13 * s, 3.4 * s, 2.6 * s, '#8F867E'); this.blob(a + h * 5 * s, b - 17 * s, 1.2 * s, 3 * s, '#6E655E'); };
+    const wagon = () => { this.box(u - 0.17, v - 0.17, 0.34, 0.34, z + 5 * s, 6, '#A8713F'); if (load) for (const [e, f] of [[-3, 0], [3, 0], [0, -4]]) this.blob(x + e * s, y - 13 * s + f * s, 4 * s, 3.4 * s, load); for (const e of [-6, 6]) { this.blob(x + e * s, y - 3 * s, 4 * s, 4 * s, '#4D3320'); this.blob(x + e * s, y - 3 * s, 2.3 * s, 2.3 * s, '#C98F55'); } };
+    if (b < y) { donkey(); wagon(); } else { wagon(); donkey(); }
+  }
   person(u, v, z, c, load, kind) {
     const [x, y] = this.at(u, v, z), s = this.s, p = this.pen;
     p.globalAlpha = 0.25; this.blob(x + 2 * s, y, 5 * s, 2.5 * s, '#24130A'); p.globalAlpha = 1;
     p.fillStyle = c; p.beginPath(); p.moveTo(x - 4 * s, y); p.lineTo(x + 4 * s, y); p.lineTo(x + 2.5 * s, y - 10 * s); p.lineTo(x - 2.5 * s, y - 10 * s); p.fill();
     this.blob(x, y - 12.5 * s, 3 * s, 3 * s, '#E9B48F');
-    if (load) this.blob(x, y - 18 * s, 4 * s, 3.2 * s, '#C98F55');
+    if (load) this.blob(x, y - 18 * s, 4.6 * s, 3.8 * s, load === true ? '#C98F55' : load);
     if (kind === 'seller') { this.blob(x, y - 18 * s, 7 * s, 3 * s, '#8A5A30'); for (const [a, g] of [[-3, '#E9B23C'], [1, '#7FA544'], [4, '#8F3C6C']]) this.blob(x + a * s, y - 20 * s, 2.6 * s, 2.4 * s, g); }
+    if (kind === 'player') { this.blob(x - 3 * s, y - 17 * s, 3 * s, 3 * s, '#FFFAF0'); this.blob(x + 3 * s, y - 17 * s, 3 * s, 3 * s, '#FFC857'); }
     if (kind === 'guard') { p.fillStyle = '#6B4A31'; p.fillRect(x + 5 * s, y - 24 * s, 1.6 * s, 24 * s); this.blob(x + 5.8 * s, y - 25 * s, 1.8 * s, 3.4 * s, '#DDE3EA'); this.blob(x - 3 * s, y - 6 * s, 4.5 * s, 4.5 * s, '#D8923E'); this.blob(x, y - 15 * s, 3.4 * s, 2 * s, '#D8923E'); }
     if (kind === 'trouble') this.sign(u, v, z + 26 * s, '!', '#B3262B', '#FFFFFF');
   }
@@ -123,13 +132,23 @@ export class Picture {
     const pile = (a, b, c) => { const [x, y] = this.at(u + a, v + b, z), s = this.s; for (const [e, f, r] of [[-5, 0, 4], [4, 1, 4.5], [0, -4, 5]]) { this.blob(x + e * s, y + f * s - 2 * s, r * s, r * s, shade(c, 0.72)); this.blob(x + e * s - s, y + f * s - 3 * s, r * 0.7 * s, r * 0.7 * s, c); } };
     const mine = (c) => { this.shadow(u, v, 1, z); this.box(u + 0.1, v + 0.1, 0.8, 0.55, z, 22, '#6D6358'); this.hole(u + 0.3, v + 0.65, 0.4, z, 16, '#1B1118'); for (const a of [0.26, 0.66]) this.hole(u + a, v + 0.66, 0.07, z, 17, '#A87A4C'); pile(0.72, 0.88, c); };
     switch (i.kind) {
-      case 'road': this.flat(u, v, 1, z + 0.5, i.left ? '#B99C63' : '#DCC492'); if (!i.left) this.flat(u + 0.12, v + 0.12, 0.76, z + 0.5, '#E9D5A6'); break;
+      case 'road': this.flat(u, v, 1, z + 0.5, i.left ? '#B99C63' : '#DCC492'); if (!i.left) this.flat(u + 0.12, v + 0.12, 0.76, z + 0.5, '#E9D5A6'); if (i.post) { this.box(u + 0.78, v + 0.12, 0.07, 0.07, z, 22, '#6B4326'); this.box(u + 0.6, v + 0.12, 0.34, 0.05, z + 15 * this.s * this.up, 6, '#F4E3C0'); } break;
       case 'home': this.home(city, i, u, v, z, wall); break;
       case 'stall': { this.shadow(u, v, 1, z); this.flat(u + 0.04, v + 0.04, 0.92, z + 0.5, '#E2CFA8'); const lift = z + 15 * this.s * this.up; for (const [a, b] of [[0.12, 0.16], [0.84, 0.16], [0.12, 0.62], [0.84, 0.62]]) this.box(u + a, v + b, 0.05, 0.05, z, 15, '#7A5230'); this.box(u + 0.14, v + 0.5, 0.74, 0.2, z, 7, '#A87A4C'); for (const [a, c] of [[0.25, '#E9B23C'], [0.5, '#7FA544'], [0.75, '#8F3C6C']]) { const [x, y] = this.at(u + a, v + 0.6, z + 9 * this.s * this.up); this.blob(x, y, 4 * this.s, 3 * this.s, c); } for (let k = 0; k < 4; k++) this.poly([this.at(u + 0.06 + k * 0.22, v + 0.1, lift + 5 * this.s), this.at(u + 0.28 + k * 0.22, v + 0.1, lift + 5 * this.s), this.at(u + 0.28 + k * 0.22, v + 0.78, lift), this.at(u + 0.06 + k * 0.22, v + 0.78, lift)], k % 2 ? '#FFF2D8' : '#2F8F83'); break; }
       case 'watch': { this.shadow(u, v, 1, z); const top = this.box(u + 0.2, v + 0.2, 0.6, 0.6, z, 34, '#D9CDB8'); this.hole(u + 0.4, v + 0.8, 0.2, z, 11, '#6B4A31'); this.hole(u + 0.42, v + 0.8, 0.16, z + 20 * this.s * this.up, 7, '#3A2C3F'); this.box(u + 0.12, v + 0.12, 0.76, 0.76, top, 4, '#EFE6D4'); for (const [a, b] of [[0.12, 0.12], [0.7, 0.12], [0.12, 0.7], [0.7, 0.7]]) this.box(u + a, v + b, 0.18, 0.18, top + 4 * this.s * this.up, 6, '#D9CDB8'); break; }
       case 'well': { this.flat(u + 0.1, v + 0.1, 0.8, z + 0.5, '#DCCBA2'); const [x, y] = this.at(u + 0.5, v + 0.5, z), s = this.s; this.blob(x, y, 15 * s, 15 * s * this.q, '#B9AB93'); this.blob(x, y - 6 * s * this.up, 15 * s, 15 * s * this.q, '#F4EAD6'); this.blob(x, y - 6 * s * this.up, 11 * s, 11 * s * this.q, '#58B6D8'); break; }
       case 'garden': this.flat(u + 0.05, v + 0.05, 0.9, z + 0.5, '#6FAE54'); this.tree(u + 0.3, v + 0.35, z, true, 0.7); this.tree(u + 0.68, v + 0.62, z, false, 0.7); for (const [a, b, c] of [[0.25, 0.75, '#E85C8A'], [0.5, 0.85, '#FFC857'], [0.8, 0.25, '#F4EAD6']]) { const [x, y] = this.at(u + a, v + b, z); this.blob(x, y - 2 * this.s, 2.4 * this.s, 2.4 * this.s, c); } break;
       case 'farm': { this.flat(u + 0.03, v + 0.03, 0.94, z + 0.5, '#B98A45'); const p = this.pen; for (let b = 0; b < 5; b++) for (let a = 0; a < 6; a++) { const [x, y] = this.at(u + 0.1 + a * 0.16, v + 0.12 + b * 0.19, z); p.fillStyle = (a + b) % 2 ? '#F2C14E' : '#DCA732'; p.fillRect(x - 1.6 * this.s, y - 7 * this.s * this.up, 3.2 * this.s, 8 * this.s * this.up); } break; }
+      case 'bakery': { this.shadow(u, v, 1, z); hut(0.06, 0.1, 0.6, 0.72, 15, '#C2703D'); const [x, y] = this.at(u + 0.76, v + 0.62, z), s = this.s; this.blob(x, y - 5 * s, 9 * s, 8 * s, '#D9BE9A'); this.blob(x + s, y - 3 * s, 3.4 * s, 3.6 * s, '#2A1610'); this.blob(x + s, y - 2 * s, 2 * s, 1.8 * s, '#FF9A3D'); for (const [a, b] of [[0.2, 0.93], [0.36, 0.95]]) { const [e, f] = this.at(u + a, v + b, z); this.blob(e, f - 3 * s, 4 * s, 2.6 * s, '#DB9A4B'); } break; }
+      case 'sawmill': this.shadow(u, v, 1, z); hut(0.06, 0.06, 0.56, 0.56, 14, '#8A6A3F'); for (let k = 0; k < 4; k++) this.box(u + 0.68, v + 0.12 + (k % 2) * 0.05, 0.24, 0.62, z + k * 3 * this.s * this.up, 3, k % 2 ? '#D3A06A' : '#E8BE86'); this.box(u + 0.1, v + 0.76, 0.6, 0.12, z, 6, '#B27A45', '#E8BE86'); break;
+      case 'winepress': case 'oilpress': { const wine = i.kind === 'winepress', juice = wine ? '#7A2F5B' : '#8C9B3A', s = this.s; this.shadow(u, v, 1, z); hut(0.06, 0.06, 0.62, 0.5, 14, wine ? '#8F3C6C' : '#7D8F35'); const [x, y] = this.at(u + 0.62, v + 0.72, z); this.blob(x, y, 12 * s, 12 * s * this.q, '#7A5230'); this.blob(x, y - 6 * s * this.up, 12 * s, 12 * s * this.q, '#A8713F'); this.blob(x, y - 6 * s * this.up, 9.5 * s, 9.5 * s * this.q, juice); this.pen.fillStyle = '#5B4028'; this.pen.fillRect(x - s, y - 24 * s * this.up, 2 * s, 19 * s * this.up); for (const a of [0.12, 0.28]) { const [e, f] = this.at(u + a, v + 0.86, z); this.blob(e, f - 4 * s, 3.4 * s, 5 * s, '#B5643A'); this.blob(e, f - 9 * s, 1.8 * s, 1.4 * s, juice); } break; }
+      case 'smithy': { this.shadow(u, v, 1, z); const top = hut(0.06, 0.08, 0.8, 0.6, 15, '#4E5566'); this.box(u + 0.1, v + 0.14, 0.18, 0.18, top, 14, '#8D6A55'); this.box(u + 0.56, v + 0.78, 0.24, 0.12, z, 6, '#5B616E', '#AEB6C4'); const [x, y] = this.at(u + 0.3, v + 0.86, z); this.blob(x, y - 3 * this.s, 5 * this.s, 4 * this.s, '#3A2C2A'); this.blob(x, y - 4 * this.s, 3 * this.s, 2.2 * this.s, '#FF9A3D'); break; }
+      case 'fishery': { this.shadow(u, v, 1, z); hut(0.06, 0.1, 0.56, 0.56, 13, '#4F8FA8'); for (const a of [0.7, 0.92]) this.box(u + a, v + 0.2, 0.05, 0.05, z, 16, '#7A5230'); this.box(u + 0.7, v + 0.2, 0.26, 0.04, z + 14 * this.s * this.up, 2, '#7A5230'); for (const a of [0.76, 0.86]) { const [x, y] = this.at(u + a, v + 0.22, z + 9 * this.s * this.up); this.blob(x, y, 1.8 * this.s, 4 * this.s, '#C9DCE6'); } this.poly([this.at(u + 0.2, v + 0.78, z + 1), this.at(u + 0.8, v + 0.78, z + 1), this.at(u + 0.95, v + 0.88, z + 6 * this.s), this.at(u + 0.8, v + 0.98, z + 1), this.at(u + 0.2, v + 0.98, z + 1)], '#93623B', '#5B3A20'); break; }
+      case 'pasture': { this.flat(u + 0.03, v + 0.03, 0.94, z + 0.5, '#8FC463'); for (const [a, b] of [[0.3, 0.3], [0.68, 0.45], [0.4, 0.72]]) { const [x, y] = this.at(u + a, v + b, z), s = this.s; this.pen.fillStyle = '#3A3330'; this.pen.fillRect(x - 3 * s, y - 3 * s, 1.4 * s, 4 * s); this.pen.fillRect(x + 2 * s, y - 3 * s, 1.4 * s, 4 * s); this.blob(x, y - 6 * s, 6 * s, 4.4 * s, '#FFFDF6'); this.blob(x + 5.5 * s, y - 8 * s, 2.3 * s, 2 * s, '#3A3330'); } for (let k = 0; k < 5; k++) { this.box(u + 0.04 + k * 0.215, v + 0.93, 0.05, 0.05, z, 7, '#A8713F'); this.box(u + 0.93, v + 0.04 + k * 0.215, 0.05, 0.05, z, 7, '#A8713F'); } break; }
+      case 'weavery': { this.shadow(u, v, 1, z); hut(0.06, 0.06, 0.84, 0.56, 16, '#B25A7C'); for (const [a, c] of [[0.1, '#D8455A'], [0.38, '#3B7EA8'], [0.66, '#E9B23C']]) this.poly([this.at(u + a, v + 0.8, z + 13 * this.s * this.up), this.at(u + a + 0.22, v + 0.8, z + 13 * this.s * this.up), this.at(u + a + 0.22, v + 0.8, z + 2), this.at(u + a, v + 0.8, z + 2)], c); this.box(u + 0.06, v + 0.8, 0.86, 0.03, z + 13 * this.s * this.up, 1.5, '#7A5230'); break; }
+      case 'claypit': this.flat(u + 0.05, v + 0.05, 0.9, z + 0.5, '#B5734A'); this.flat(u + 0.2, v + 0.2, 0.55, z + 0.6, '#8A4F30'); this.flat(u + 0.3, v + 0.3, 0.38, z + 0.7, '#6E3C24'); pile(0.8, 0.82, '#C98058'); this.box(u + 0.08, v + 0.74, 0.3, 0.16, z, 4, '#A8713F', '#C98058'); break;
+      case 'pottery': { this.shadow(u, v, 1, z); hut(0.06, 0.06, 0.6, 0.62, 15, '#B5643A'); const s = this.s, [x, y] = this.at(u + 0.8, v + 0.34, z); this.blob(x, y - 6 * s, 7 * s, 9 * s, '#C98058'); this.blob(x, y - 3 * s, 2.6 * s, 3 * s, '#FF9A3D'); for (const [a, c] of [[0.2, '#B5643A'], [0.44, '#2B1B18'], [0.68, '#D8923E']]) { const [e, f] = this.at(u + a, v + 0.86, z); this.blob(e, f - 4 * s, 3.6 * s, 4.6 * s, c); this.blob(e, f - 9 * s, 2 * s, 1.6 * s, c); this.pen.fillStyle = '#F2D7A6'; this.pen.fillRect(e - 3 * s, f - 5 * s, 6 * s, 1.2 * s); } break; }
+      case 'quay': { this.box(u + 0.04, v + 0.04, 0.92, 0.92, z, 5, '#A8713F', '#C99A66'); z += 5 * this.s * this.up; for (const [a, b, c] of [[0.12, 0.14, '#B27A45'], [0.36, 0.1, '#D3A06A'], [0.16, 0.42, '#C58A5A']]) this.box(u + a, v + b, 0.22, 0.22, z, 9, c); this.box(u + 0.78, v + 0.1, 0.07, 0.07, z, 34, '#6B4326'); this.poly([this.at(u + 0.8, v + 0.14, z + 34 * this.s * this.up), this.at(u + 0.3, v + 0.5, z + 26 * this.s * this.up), this.at(u + 0.8, v + 0.14, z + 24 * this.s * this.up)], '#C8553D'); for (const [a, c] of [[0.6, '#B5643A'], [0.78, '#8F3C6C']]) { const [x, y] = this.at(u + a, v + 0.76, z); this.blob(x, y - 4 * this.s, 3.4 * this.s, 5 * this.s, c); } break; }
       case 'camp': this.shadow(u, v, 1, z); hut(0.08, 0.08, 0.6, 0.6, 13, '#6B8F3C'); for (let r = 0; r < 2; r++) for (let a = 0; a < 3 - r; a++) this.box(u + 0.72, v + 0.15 + a * 0.22 + r * 0.11, 0.24, 0.2, z + r * 5 * this.s * this.up, 5, '#B27A45', '#D3A06A'); break;
       case 'quarry': this.box(u + 0.1, v + 0.1, 0.5, 0.5, z, 14, '#B9B2A5'); this.box(u + 0.6, v + 0.15, 0.3, 0.45, z, 7, '#CFC8BA'); this.box(u + 0.2, v + 0.62, 0.35, 0.25, z, 6, '#C4BCAE'); break;
       case 'marble': this.box(u + 0.08, v + 0.06, 0.84, 0.3, z, 24, '#DAD4C8', '#FFFDF6'); this.box(u + 0.08, v + 0.36, 0.84, 0.28, z, 15, '#DAD4C8', '#F3EEE3'); this.box(u + 0.08, v + 0.64, 0.6, 0.28, z, 7, '#DAD4C8', '#FFFDF6'); break;
@@ -167,6 +186,12 @@ export class Picture {
       if (i.level > 1) { window(0.18, 13); window(0.68, 13); }
       this.roof(u + 0.1, v + 0.1, 0.8, 0.8, top, 9, roof, white);
     } else if (i.level === 3) {
+      const top = this.box(u + 0.06, v + 0.06, 0.88, 0.84, z, 32, white);
+      this.hole(u + 0.42, v + 0.9, 0.2, z, 10, '#2F8F83');
+      for (const [a, h] of [[0.12, 8], [0.72, 8], [0.12, 21], [0.42, 21], [0.72, 21]]) window(a, h);
+      this.poly([this.at(u + 0.34, v + 0.9, z + 15 * up), this.at(u + 0.7, v + 0.9, z + 15 * up), this.at(u + 0.72, v + 1.04, z + 10 * up), this.at(u + 0.32, v + 1.04, z + 10 * up)], '#E9B23C');
+      this.roof(u + 0.06, v + 0.06, 0.88, 0.84, top, 8, roof, white);
+    } else if (i.level === 4) {
       const back = this.box(u + 0.06, v + 0.06, 0.88, 0.5, z, 30, white);
       this.roof(u + 0.06, v + 0.06, 0.88, 0.5, back, 8, roof, white);
       const top = this.box(u + 0.06, v + 0.56, 0.88, 0.36, z, 15, white, '#E9C9A0');
@@ -241,11 +266,11 @@ export class Picture {
     const add = (u, v, w, f) => things.push([u + v + w, f]);
     for (const i of city.items) {
       const w = wide(i.kind), [u, v] = this.corner(i.x, i.y, w), z = this.level(i.x, i.y) * this.lift;
-      if (i.kind === 'road') this.item(city, i, u, v, z); else add(u, v, w, () => this.item(city, i, u, v, z));
+      if (i.kind === 'road' && !i.post) this.item(city, i, u, v, z); else if (i.post) { this.item(city, { ...i, post: false }, u, v, z); add(u - 0.5, v - 0.5, w, () => this.item(city, i, u, v, z)); } else add(u, v, w, () => this.item(city, i, u, v, z));
     }
     for (const [x, y] of route || []) { const [u, v] = this.corner(x, y); this.flat(u + 0.2, v + 0.2, 0.6, this.level(x, y) * this.lift + 1, '#2F8F83'); }
     for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) if (LAND[y * SIZE + x].ground === 'forest') { const [u, v] = this.corner(x, y); add(u, v, 1, () => this.tree(u + 0.5, v + 0.5, this.level(x, y) * this.lift, luck(x, y, 1) < 0.4, 0.95 + luck(x, y, 2) * 0.3)); }
-    for (const a of walkers) { const [u, v] = this.spin(a.x, a.y); add(u - 0.5, v - 0.5, 1.05, () => this.person(u, v, this.level(Math.floor(a.x), Math.floor(a.y)) * this.lift, a.coat, a.load, a.kind)); }
+    for (const a of walkers) { const [u, v] = this.spin(a.x, a.y); add(u - 0.5, v - 0.5, 1.05, () => a.cart ? this.cart(u, v, this.level(Math.floor(a.x), Math.floor(a.y)) * this.lift, a.load, this.spin(a.x + a.way[0], a.y + a.way[1]).map((n, k) => n - [u, v][k])) : this.person(u, v, this.level(Math.floor(a.x), Math.floor(a.y)) * this.lift, a.coat, a.load, a.kind)); }
     if (mark) { const [u, v] = this.corner(mark.x, mark.y, mark.w), z = this.level(mark.x, mark.y) * this.lift + 2; p.globalAlpha = 0.4; this.flat(u, v, mark.w, z, mark.good === false ? '#FF7A6B' : mark.good ? '#79E8BE' : '#FFFFFF'); p.globalAlpha = 1; add(u, v, mark.w - 0.9, () => { this.flat(u, v, mark.w, z, null, '#24130A', 5); if (look.ghost && mark.good) { p.globalAlpha = 0.72; this.item({ party: 1, items: [] }, { kind: look.ghost, x: mark.x, y: mark.y, left: 0, level: 0, mood: 60, people: 1 }, u, v, z); p.globalAlpha = 1; } }); }
     this.ship(look, add);
     things.sort((a, b) => a[0] - b[0]);
@@ -254,7 +279,7 @@ export class Picture {
     if (mark) { const [u, v] = this.corner(mark.x, mark.y, mark.w); this.flat(u, v, mark.w, this.level(mark.x, mark.y) * this.lift + 2, null, mark.good === false ? '#FF9C9C' : '#FFFFFF', 2.5); }
     if (look.signs !== false) for (const i of city.items) {
       if (i.left || (i.kind !== 'home' && !i.hurt) || (i.kind === 'home' && ruined(i))) continue;
-      const word = city.party ? 'thrives' : i.kind === 'home' && doing(city, i).word, high = i.kind === 'home' ? [27, 36, 46, 50, 60][i.level] : 40;
+      const word = city.party ? 'thrives' : i.kind === 'home' && doing(city, i).word, high = i.kind === 'home' ? [27, 36, 46, 52, 52, 60][i.level] : 40;
       const look = i.hurt ? ['×', '#6B4A31'] : angry(i) ? ['!', '#B3262B'] : i.larder.grain <= 0 ? ['', '#8A4A08'] : word === 'fades' ? ['–', '#4E5870'] : word === 'crowded' ? ['+', '#B3262B'] : null;
       if (!look) continue;
       const [u, v] = this.corner(i.x, i.y), z = this.level(i.x, i.y) * this.lift + high * this.s * this.up;
@@ -299,8 +324,8 @@ export class Picture {
       if (i.left) continue;
       const size = wide(i.kind), [u, v] = this.corner(i.x, i.y, size), z = this.level(i.x, i.y) * this.lift, cx = u + size / 2, cy = v + size / 2;
       const cooks = i.kind === 'home' && i.level > 0 && i.people && hour > 16 && hour < 21 && luck(i.x, i.y, 6) < 0.5;
-      if (motion && (cooks || (i.kind === 'forge' && !i.hurt))) for (let k = 0; k < 3; k++) { const f = (time * 0.22 + k / 3 + luck(i.x, i.y)) % 1, [x, y] = this.at(cx + 0.2, cy - 0.1, z + (34 + f * 34) * this.s * this.up); p.globalAlpha = (1 - f) * (i.kind === 'forge' ? 0.5 : 0.3); this.blob(x + f * 9 * this.s, y, (3 + f * 6) * this.s, (3 + f * 5) * this.s, i.kind === 'forge' ? '#5A5360' : '#F1ECE6'); }
-      if ((i.kind === 'home' && i.people && (hour > 17 && hour < 23 ? true : luck(i.x, i.y, 8) < 0.3)) || ['market', 'watch', 'temple', 'shrine', 'stall', 'forge'].includes(i.kind)) lit.push([cx + 0.25, cy + 0.35, z + 9 * this.s * this.up, size]);
+      if (motion && (cooks || (['forge', 'smithy', 'bakery', 'pottery'].includes(i.kind) && !i.hurt && !i.rest))) for (let k = 0; k < 3; k++) { const f = (time * 0.22 + k / 3 + luck(i.x, i.y)) % 1, [x, y] = this.at(cx + 0.2, cy - 0.1, z + (34 + f * 34) * this.s * this.up); p.globalAlpha = (1 - f) * (i.kind === 'forge' ? 0.5 : 0.3); this.blob(x + f * 9 * this.s, y, (3 + f * 6) * this.s, (3 + f * 5) * this.s, i.kind === 'forge' ? '#5A5360' : '#F1ECE6'); }
+      if ((i.kind === 'home' && i.people && (hour > 17 && hour < 23 ? true : luck(i.x, i.y, 8) < 0.3)) || ['market', 'watch', 'temple', 'shrine', 'stall', 'forge', 'smithy', 'bakery'].includes(i.kind)) lit.push([cx + 0.25, cy + 0.35, z + 9 * this.s * this.up, size]);
     }
     p.globalAlpha = 1;
     if (motion) {
@@ -373,6 +398,16 @@ export function goodIcon(canvas, good) {
     case 'grain': p.beginPath(); p.moveTo(12, 22); p.lineTo(12, 6); p.stroke(); for (const [y, s] of [[15, 1], [11, 1], [7, 1]]) { round('#F2C14E', 8.5, y, 2.1 * s, 3.6 * s, -0.6); round('#F2C14E', 15.5, y, 2.1 * s, 3.6 * s, 0.6); } round('#F2C14E', 12, 4.5, 2, 3.4); break;
     case 'lumber': for (const [x, y] of [[8, 16], [16, 16], [12, 9]]) { round('#B27A45', x, y, 4.6); round('#EBC48F', x, y, 2.6); } break;
     case 'stone': shape('#A8A196', [3, 19], [5, 11], [11, 7], [15, 12], [16, 19]); shape('#CFC8BA', [11, 19], [13, 13], [18, 11], [21, 15], [21, 19]); break;
+    case 'bread': round('#D8923E', 12, 13, 9, 6); p.beginPath(); for (const x of [8, 12, 16]) { p.moveTo(x - 1, 9.5); p.lineTo(x + 1, 14); } p.stroke(); break;
+    case 'fish': round('#8FB9CE', 11, 12, 7, 4.2); shape('#8FB9CE', [17, 12], [22, 7.5], [22, 16.5]); round('#24130A', 7, 11, 0.6); break;
+    case 'wool': for (const [x, y] of [[8, 14], [12, 9], [16, 14], [12, 15]]) round('#FFFDF6', x, y, 4.6); break;
+    case 'cloth': shape('#D8455A', [4, 6], [17, 6], [17, 18], [4, 18]); round('#F08A9A', 17, 12, 3, 6); break;
+    case 'clay': shape('#B5734A', [3, 19], [6, 11], [12, 7], [19, 12], [21, 19]); break;
+    case 'vases': shape('#D8733A', [9, 3], [15, 3], [14, 7], [19, 12], [15, 21], [9, 21], [5, 12], [10, 7]); p.beginPath(); p.moveTo(6, 12.5); p.lineTo(18, 12.5); p.moveTo(7, 15.5); p.lineTo(17, 15.5); p.stroke(); break;
+    case 'planks': for (const y of [16, 12, 8]) shape(y === 12 ? '#D3A06A' : '#EBC48F', [3, y], [17, y - 3], [21, y], [7, y + 4]); break;
+    case 'grapes': for (const [x, y] of [[8, 10], [12, 10], [16, 10], [10, 14], [14, 14], [12, 18]]) round('#8B4A9C', x, y, 2.7); p.beginPath(); p.moveTo(12, 8); p.lineTo(13, 3); p.stroke(); break;
+    case 'olives': round('#7D8F35', 8.5, 14, 4, 5, 0.3); round('#97A84A', 15.5, 13, 4, 5, -0.3); p.beginPath(); p.moveTo(8, 9); p.quadraticCurveTo(12, 3, 16, 8); p.stroke(); break;
+    case 'tools': shape('#8A5A30', [10.5, 9], [13.5, 9], [13.5, 22], [10.5, 22]); shape('#AEB6C4', [4, 4], [18, 4], [21, 7], [18, 10], [4, 10]); break;
     case 'wine': shape('#B5643A', [9, 3], [15, 3], [14.5, 7], [18, 11], [17, 17], [13.5, 22], [10.5, 22], [7, 17], [6, 11], [9.5, 7]); round('#7A2F5B', 12, 13, 3.2); break;
     case 'oil': shape('#E3E0A0', [10, 2], [14, 2], [14, 7], [17, 11], [17, 21], [7, 21], [7, 11], [10, 7]); round('#7D8F35', 12, 15.5, 2.6, 3.6, 0.5); break;
     case 'marble': shape('#FFFFFF', [3, 9], [12, 4], [21, 9], [12, 14]); shape('#D6D0C6', [3, 9], [12, 14], [12, 21], [3, 16]); shape('#EDE8DE', [21, 9], [12, 14], [12, 21], [21, 16]); break;

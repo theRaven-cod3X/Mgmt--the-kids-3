@@ -1,11 +1,11 @@
 // The page of a city to try: what is chosen, how time goes by, and the view. The rules are in city-rules.js.
-import { FESTIVAL, GOALS, GOODS, GROUNDS, HOMES, KINDS, NEEDS, SIZE, STAGES, TAXES, advice, angry, build, clear, doing, feast, flows, fresh, ground, hinder, joined, lacks, needed, pass, people, restore, room, ruined, tax, wants, wide, what } from './city-rules.js';
+import { FESTIVAL, GOALS, GOODS, GROUNDS, HOMES, KINDS, NEEDS, SIZE, STAGES, SWAPS, TAXES, advice, angry, build, clear, doing, feast, flows, fresh, ground, hinder, joined, lacks, needed, offers, pass, people, pile, stock, restore, room, ruined, swap, swapped, tax, wants, wide, what } from './city-rules.js';
 import { Picture, TILTS, ZOOMS, goodIcon } from './city-draw.js';
 
 const $ = (id) => document.getElementById(id);
 const SAVE = 'dukat-city-to-try';
 const PACES = [['Paused', 0, '❚❚'], ['Calm', 15, '▶'], ['Quick', 60, '▶▶'], ['Very quick', 360, '▶▶▶']]; // minutes in a second
-const GROUPS = [['Homes', 'home', ['home', 'well', 'garden']], ['Roads', 'road', ['road']], ['Food', 'stall', ['stall', 'farm', 'granary', 'grove', 'vineyard']], ['Work', 'forge', ['camp', 'quarry', 'marble', 'copper', 'forge', 'iron', 'gold']], ['Beauty', 'shrine', ['shrine', 'watch', 'theatre', 'temple']]];
+const GROUPS = [['Homes', 'home', ['home', 'well', 'garden', 'shrine']], ['Roads', 'road', ['road']], ['Food', 'stall', ['stall', 'farm', 'fishery', 'bakery', 'granary']], ['Land', 'vineyard', ['camp', 'quarry', 'pasture', 'grove', 'vineyard', 'claypit', 'marble', 'copper', 'iron', 'gold']], ['Craft', 'pottery', ['sawmill', 'weavery', 'oilpress', 'winepress', 'pottery', 'forge', 'smithy']], ['City', 'theatre', ['quay', 'watch', 'theatre', 'temple']]];
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 const long = (m) => (m < 60 ? `${m} min` : m < 1440 ? `${+(m / 60).toFixed(1)} h` : plural(+(m / 1440).toFixed(1), 'day'));
@@ -46,7 +46,7 @@ for (const [kind, k] of Object.entries(KINDS)) {
   shelf[kind] = { b, t, prices };
 }
 GROUPS.forEach(([name, kind, kinds], i) => {
-  const b = el('button', '', face(kind, 3, 88), name); b.type = 'button';
+  const b = el('button', '', face(kind, 4, 88), name); b.type = 'button';
   b.addEventListener('click', () => { if (kinds.length === 1) take(kinds[0]); else open(i === group ? -1 : i); });
   $('dock').append(b);
 });
@@ -83,12 +83,21 @@ function state(i) {
     else if (next) out.push(wish.length ? `To become a ${next.name.toLowerCase()} it needs ${wish.map((n) => NEEDS[n]).join(' and ')}.` : `It is growing into a ${next.name.toLowerCase()}.`);
     return out.join(' ');
   }
+  if (i.kind === 'road') return i.post ? 'Sellers, guards and players turn back at this signpost. Carts go on.' : k.about;
   if (i.hurt) return `${k.name}. A troublemaker damaged it. It stands still for ${long(i.hurt)}.`;
-  if (k.gives) return `${k.name}. ${k.about} ${joined(city).has(i.id) ? 'A road joins it to the market.' : 'No road joins it to the market, so only half arrives.'}`;
+  if (k.gives) {
+    const [[good]] = Object.entries(k.gives), out = [`${k.name}. ${k.about}`];
+    if (i.rest) out.push('It rests.');
+    if (pile(i) >= 1) out.push(`${Math.floor(pile(i))} ${good} wait for a carrier.`);
+    for (const g of Object.keys(k.takes || {})) if (stock(i, g) < 0.5) out.push(`It waits for ${g}.`);
+    if (i.leg && !i.rest) out.push(i.cart ? `A cart brings it to the store in ${long(i.leg)}.` : `A worker carries it on foot, ${long(i.leg)} each way. A road all the way would let a cart do it.`);
+    return out.join(' ');
+  }
+  if (i.kind === 'quay') return joined(city).has(i.id) ? 'Quay. Merchants are here and swap goods for goods.' : 'Quay. No road joins it to the great market, so no merchant lands here yet.';
   if (i.kind === 'stall' && !joined(city).has(i.id)) return 'Food market. No road joins it to the great market, so its seller has nothing to carry.';
   return `${k.name}. ${k.about}`;
 }
-let shown = '';
+let shown = '', dealt = '';
 /** The card of the square that is chosen, or of the building in hand. */
 function here() {
   const item = spot && what(city, spot.x, spot.y), g = spot && ground(spot.x, spot.y);
@@ -104,6 +113,9 @@ function here() {
   $('do').hidden = !tool || !spot || Boolean(item) || Boolean(no);
   words($('do'), 'Build here');
   $('more').hidden = Boolean(tool) || Boolean(item) || ['sea', 'forest'].includes(g?.ground);
+  $('rest').hidden = !KINDS[item?.kind]?.gives || item.left > 0; words($('rest'), item?.rest ? 'Work again' : 'Let it rest');
+  $('post').hidden = item?.kind !== 'road' || item.left > 0; words($('post'), item?.post ? 'Remove the signpost' : 'Set a signpost');
+  $('trade').hidden = item?.kind !== 'quay' || item.left > 0 || !joined(city).has(item.id);
   $('away').hidden = !item || item.kind === 'market';
 }
 function bar(name, right, part, small, won) { const fill = el('i'), li = el('li', won ? 'won' : '', el('b', '', name), el('span', '', right), el('i', '', fill)); fill.style.width = `${Math.round(100 * Math.max(0, Math.min(1, part)))}%`; if (small) li.append(el('small', '', small)); return li; }
@@ -143,6 +155,19 @@ function show() {
     [...$('taxes').children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === city.tax)));
     words($('feast'), city.party ? 'The festival is on' : `Hold a festival, ${FESTIVAL} wine`);
   }
+  if ($('swap-box').open) {
+    const gone = swapped(city), list = offers(city), key = JSON.stringify([list, gone, list.map((o) => city.goods[o.give] >= o.n)]);
+    words($('swap-word'), gone.length < SWAPS ? `${plural(SWAPS - gone.length, 'swap')} left today. New merchants come at midnight.` : 'No swaps left today. New merchants come at midnight.');
+    if (key !== dealt) {
+      dealt = key;
+      $('swaps').replaceChildren(...list.map((o, k) => {
+        const b = el('button', 'go', gone.includes(k) ? 'Done' : 'Swap'); b.type = 'button'; b.disabled = gone.includes(k) || gone.length >= SWAPS || city.goods[o.give] < o.n;
+        b.setAttribute('aria-label', `Swap ${o.n} ${o.give} for ${o.m} ${o.get}`);
+        b.addEventListener('click', () => { const no = swap(city, k); tell(no || `${o.m} ${o.get} for ${o.n} ${o.give}. A fair swap.`); keep(); show(); });
+        return el('li', '', el('span', 'deal', icon(o.give), `${o.n} ${o.give}`, el('b', '', 'for'), icon(o.get), `${o.m} ${o.get}`), b);
+      }));
+    }
+  }
   if ($('goal-box').open) $('goal-list').replaceChildren(...[...GOALS].sort((a, b) => city.done.includes(a.id) - city.done.includes(b.id)).map((g) => { const won = city.done.includes(g.id), far = won ? g.need : Math.min(g.need, g.far(city)); return bar(g.name, `${far}/${g.need}`, far / g.need, `${g.text} Gift: ${Object.entries(g.gift).map(([k, n]) => `${n} ${k}`).join(', ')}.`, won); }));
 }
 function list() {
@@ -174,7 +199,7 @@ function drop() {
   if (document.activeElement === document.body) $('stage').focus();
 }
 const off = () => { tool = null; spot = null; group = -1; show(); $('stage').focus(); };
-$('do').addEventListener('click', put); $('away').addEventListener('click', drop); $('more').addEventListener('click', () => open(0)); $('card-off').addEventListener('click', off);
+$('do').addEventListener('click', put); $('away').addEventListener('click', drop); $('post').addEventListener('click', () => { const i = spot && what(city, spot.x, spot.y); if (i) { i.post = !i.post; keep(); show(); } }); $('rest').addEventListener('click', () => { const i = spot && what(city, spot.x, spot.y); if (i) { i.rest = !i.rest; keep(); show(); } }); $('more').addEventListener('click', () => open(0)); $('card-off').addEventListener('click', off);
 $('pace').addEventListener('click', () => { pace = (pace + 1) % PACES.length; show(); });
 
 // ---------- the bar and its boxes ----------
@@ -182,6 +207,7 @@ $('pace').addEventListener('click', () => { pace = (pace + 1) % PACES.length; sh
 const shut = () => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); };
 const box = (id) => { shut(); $(id).showModal(); show(); };
 $('menu').addEventListener('click', () => { keep(); words($('menu-word'), 'Saved. This browser keeps the city.'); box('menu-box'); });
+$('trade').addEventListener('click', () => box('swap-box'));
 $('hall').addEventListener('click', () => box('hall-box')); $('goals').addEventListener('click', () => box('goal-box'));
 for (const b of document.querySelectorAll('[data-open]')) b.addEventListener('click', () => box(b.dataset.open));
 for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('click', shut);
@@ -279,7 +305,7 @@ $('mini').addEventListener('click', (e) => { const r = $('mini').getBoundingClie
 const walkers = [];
 const COATS = ['#D8733A', '#3F8F86', '#7A5AA0', '#FFF2D8', '#3B7EA8'];
 function stroll(seconds) {
-  const roads = city.items.filter((i) => i.kind === 'road' && !i.left), wish = !wishes.motion ? 0 : Math.min(18, Math.floor(roads.length / 2), Math.floor(people(city) / 12));
+  const roads = city.items.filter((i) => i.kind === 'road' && !i.left), wish = !wishes.motion ? 0 : Math.min(18, Math.floor(roads.length / 2), Math.floor(people(city) / 24));
   while (walkers.length > wish) walkers.pop();
   while (walkers.length < wish) { const r = roads[Math.floor(Math.random() * roads.length)]; walkers.push({ x: r.x + 0.5, y: r.y + 0.5, to: null, coat: COATS[walkers.length % 5], load: walkers.length % 3 === 0 }); }
   if (!walkers.length) return;
@@ -297,15 +323,17 @@ function stroll(seconds) {
 }
 /** Sellers, guards and troublemakers glide from the square where they were to the one where the rules have them. */
 const places = new Map();
-const LOOKS = { seller: '#2F8F83', guard: '#3B4F8A', trouble: '#5A2430' };
+const LOOKS = { seller: '#2F8F83', guard: '#3B4F8A', trouble: '#5A2430', player: '#C8553D', carrier: '#B0713A' };
+const LOADS = { fish: '#8FB9CE', wool: '#FFFDF6', cloth: '#D8455A', clay: '#B5734A', vases: '#D8733A', grain: '#E9B23C', bread: '#DB9A4B', lumber: '#B27A45', planks: '#E8BE86', stone: '#B9B2A5', grapes: '#8B4A9C', wine: '#7A2F5B', olives: '#7D8F35', oil: '#D5CE6A', marble: '#FFFFFF', copper: '#D07A3E', bronze: '#C58A2B', iron: '#808896', tools: '#AEB6C4', gold: '#FFD23F' };
 function busy(seconds) {
   const out = [], here = new Set();
   for (const w of city.walkers) {
     const [x, y] = w.trail.at(-1), to = [x + 0.5, y + 0.5], key = w.kind + w.from;
     let at = places.get(key); if (!at) places.set(key, at = [...to]);
-    const dx = to[0] - at[0], dy = to[1] - at[1], far = Math.hypot(dx, dy), step = seconds * PACES[pace][1] / 10 * (far > 1.5 ? 2 : 1);
+    const dx = to[0] - at[0], dy = to[1] - at[1], far = Math.hypot(dx, dy), step = seconds * PACES[pace][1] / (w.kind !== 'carrier' ? 10 : w.cart ? 5 : 15) * (far > 1.5 ? 2 : 1);
     if (!wishes.motion || far <= step || far > 6) [at[0], at[1]] = to; else { at[0] += dx / far * step; at[1] += dy / far * step; }
-    here.add(key); out.push({ x: at[0], y: at[1], coat: LOOKS[w.kind], kind: w.kind });
+    if (far > 0.01) at.way = [dx / far, dy / far];
+    here.add(key); out.push({ x: at[0], y: at[1], coat: LOOKS[w.kind], kind: w.kind, cart: w.cart, way: at.way || [0, 1], load: w.load && LOADS[Object.keys(w.load)[0]] });
   }
   for (const key of places.keys()) if (!here.has(key)) places.delete(key);
   return out;

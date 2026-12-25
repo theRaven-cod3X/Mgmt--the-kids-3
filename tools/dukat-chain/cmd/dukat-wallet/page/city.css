@@ -29,7 +29,7 @@
 #needle b{margin-top:-1px;color:var(--bad)}#needle::after{content:"";width:3px;height:11px;background:var(--word)}
 .foot{position:absolute;inset:auto 0 0;display:grid;grid-template-columns:minmax(0,1fr);pointer-events:none}.foot>*{pointer-events:auto}
 #mini{justify-self:end;width:132px;height:132px;margin:0 10px 6px;cursor:pointer;filter:drop-shadow(0 1px 2px #24130a)}
-.dock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px 6px max(6px,env(safe-area-inset-bottom));background:var(--ground)}
+.dock{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:6px 6px max(6px,env(safe-area-inset-bottom));background:var(--ground)}
 .dock button{display:grid;justify-items:center;gap:0;padding:2px 2px 8px;min-height:64px;line-height:1.1;font-size:min(.98rem,4.4vw)!important}
 .dock canvas{width:44px;height:40px;object-fit:contain}
 .town [aria-pressed="true"],.town [aria-expanded="true"]{background:var(--here);color:var(--ink)}
@@ -57,6 +57,8 @@ dialog h2{font-size:1.9rem}dialog h3{margin-top:20px}dialog p{margin-top:8px}
 .bars i{grid-column:1/-1;height:9px;background:var(--well)}.bars i i{display:block;height:100%;background:var(--go-edge)}
 .bars small{grid-column:1/-1;font-size:.95rem;color:var(--quiet)}
 .bars .won b:first-child::before{content:"★ ";color:var(--hue)}
+.swaps{list-style:none;padding:0;margin-top:12px;display:grid;gap:10px}.swaps li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:8px 10px 8px 12px;background:var(--raise);border-radius:10px}
+.town .swaps button{min-height:44px;padding:6px 14px 10px}.deal{flex:1 1 0;min-width:min(100%,11rem);display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;font-weight:750}.deal canvas{width:30px;height:30px}.deal b{color:var(--quiet);font-weight:600}
 @media(max-width:699px){.bar .word{display:none}.bar button{padding-inline:12px}
   .foot:has(#tray:not([hidden]),#card:not([hidden])) #mini{display:none}#mini{width:104px;height:104px}
   .tray button{flex-basis:136px}}
@@ -65,7 +67,7 @@ dialog h2{font-size:1.9rem}dialog h3{margin-top:20px}dialog p{margin-top:8px}
 @media(min-width:700px){
   .foot{grid-template-columns:minmax(0,1fr) auto;align-items:end}.dock,.tray{grid-column:1/-1}
   .card{grid-area:1/1;width:min(460px,100%)}#mini{grid-area:1/2}
-  .dock{grid-template-columns:repeat(5,minmax(0,170px));justify-content:center}}
+  .dock{grid-template-columns:repeat(6,minmax(0,150px));justify-content:center}}
 @media(max-height:480px){.guide{display:none}.eyes{grid-template-columns:1fr 1fr 1fr;gap:4px}.eyes button{width:42px;min-height:42px}
   .dock button{display:flex;justify-content:center;gap:4px;min-height:46px;padding:2px 4px 5px;font-size:.92rem}.dock canvas{width:28px;height:26px}#mini{width:84px;height:84px;margin-bottom:2px}
   .tray canvas.face{width:44px;height:44px}#face{width:52px;height:52px}}

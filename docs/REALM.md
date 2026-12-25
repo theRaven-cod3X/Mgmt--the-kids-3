@@ -224,7 +224,7 @@ A trip says which defence it met, and the chain plays it against that. The conqu
 
 **The rule of the streets.** It is the Game of Life. A home counts the homes on the eight squares around it. With two or three it is content. With fewer it is lonely, with more it is crowded. A well makes up for a missing neighbour, and a garden for one too many. Signs above the roofs say what is wrong, so nobody has to tell colours apart.
 
-**Food.** Sellers set out from the great market and from every food market with a road to it. They walk 14 squares of road and turn back, not always the same way, and fill the larders of homes up to two squares from the road. A full larder lasts three days. So the player's roads decide who eats.
+**Food.** Sellers set out from the great market and from every food market with a road to it. They walk 14 squares of road and turn back, not always the same way, and fill the larders of homes up to two squares from the road. They carry everything a home uses up, from bread to vases. So the player's roads decide who eats. At a signpost sellers, guards and players turn back, and carts go on.
 
 **Homes grow and decay.**
 
@@ -232,19 +232,47 @@ A trip says which defence it met, and the chain plays it against that. The conqu
 | --- | --- | --- |
 | Shack | 3 | nothing |
 | Cottage | 5 | grain |
-| House | 7 | a well up to four squares away |
-| Villa | 9 | olive oil, and content people |
-| Mansion | 12 | wine, and a shrine or a theatre nearby |
+| House | 7 | bread, and a well up to four squares away |
+| Town house | 8 | fish and cloth |
+| Villa | 10 | olive oil, content people and a shrine nearby |
+| Mansion | 12 | wine, painted vases and players from a theatre at the door |
 
 Half a day with everything the next one needs, and a home grows a step. A whole day without something it needs, and it falls back one. Without food the people leave, and an empty shack falls to pieces until food comes by again.
 
 **Anger and taxes.** Hungry, crowded or heavily taxed homes become unhappy. Then somebody goes out, angers the neighbours and damages a work for half a day. A guard from a watch house brings them home. Taxes come in at midnight as gold, most of it from content people in fine homes. Gold is a good, not a coin.
 
-**Goods.** Grain grows on fertile soil, wine and olives on sunny slopes. Lumber comes from beside the forest and stone from the rock. Marble, copper, iron and gold lie in the mountains, where the work is slower. A forge makes bronze from copper. Works need hands, a road to the market and room in the granary.
+**Goods in steps.** There are twenty. What grows or is dug out goes through a workshop before homes and fine buildings can use it:
 
-**Growing.** Camp, village with 30 people, town with 80, city with 160. Each step opens buildings and adds a team of builders. A home takes 35 minutes, the great temple two days. On this page time can run faster. Fourteen goals bring a gift in goods, once each and in no hurry.
+| From | Workshop | Becomes |
+| --- | --- | --- |
+| Grain | Bakery | Bread |
+| Lumber | Sawmill | Planks |
+| Wool | Weavery | Cloth |
+| Clay | Pottery | Vases |
+| Grapes | Winepress | Wine |
+| Olives | Oil press | Oil |
+| Copper | Forge | Bronze |
+| Iron and planks | Smithy | Tools, with which all work goes a quarter faster |
 
-**The screen.** The city fills it. The bar on top holds the menu, the town hall, the goals and the speed of time. The menu leaves the city, leads to the other pages, opens the settings and logs out, which means that the pages no longer open Keplr by themselves. Buildings are below in five groups. A road is drawn by moving along.
+Fish, stone, marble and gold need no workshop. Marble, copper, iron and gold lie in the mountains, where the work is slower. Works need hands and room in the granary. The great temple's blessing makes everything that grows give a quarter more.
+
+**Carrying.** Goods count once they are in the market or a granary. A cart runs where road leads all the way. Without one a worker carries them on foot, which takes longer:
+
+| Way | Minutes for a square | Load |
+| --- | --- | --- |
+| Cart on a road | 5 | 12 |
+| On foot over grass | 15 | 6 |
+| On foot over a slope or beach | 20 | 6 |
+| On foot through forest or over rock | 30 | 6 |
+| On foot between homes | 40 | 6 |
+
+Every step up or down in height costs five minutes more on foot.
+
+**Merchants.** At a quay with a road to the market they swap goods for goods, never for coins, three times a day at most. A fifth of the worth stays with them.
+
+**Growing.** Camp, village with 30 people, town with 80, city with 160. Each step opens buildings and adds a team of builders. A home takes 35 minutes, the great temple two days. On this page time can run faster. Eighteen goals bring a gift in goods, once each and in no hurry.
+
+**The screen.** The city fills it. The bar on top holds the menu, the town hall, the goals and the speed of time. The menu leaves the city, leads to the other pages, opens the settings and logs out, which means that the pages no longer open Keplr by themselves. Buildings are below in six groups. A road is drawn by moving along.
 
 **The view.** It turns to four sides, and the compass shows where north is. North is up at first, and a press on the compass goes back to it. There are four distances, three slants and a mini map. Everything works by mouse, touch and keyboard, and the city is also there as a list in words.
 
