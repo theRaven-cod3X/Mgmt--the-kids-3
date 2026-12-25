@@ -197,6 +197,10 @@ export type Card = { name: string; operator: string; signer: string; node: strin
 export type Node = {
 	program: boolean;
 	newer: boolean;
+	/** The version the members decided on. "waits": the chain stands still for it. "here": this app brings it. */
+	next?: { name: string; height: number; waits: boolean; here: boolean };
+	/** A newer version in this app that the chain could go on with, by its name and its program's SHA-256. */
+	offer?: { name: string; program: string };
 	chain: boolean;
 	chainId?: string;
 	card?: Card;
@@ -257,8 +261,8 @@ export type Landed = { height: number; hash: string; fee: string; world?: string
 /** One thing the node can have done (Task in node.rs). */
 export type Task =
 	| { do: 'renew'; chain: string }
-	| { do: 'prepare' | 'start' | 'stop' | 'backup' | 'aside' | 'remove' | 'close' | 'next_key' | 'swap_key' }
-	| { do: 'install'; name: string; address: string }
+	| { do: 'prepare' | 'upgrade' | 'keep_version' | 'start' | 'stop' | 'backup' | 'aside' | 'remove' | 'close' | 'next_key' | 'swap_key' }
+	| { do: 'install'; name: string; address: string; members: string[] }
 	| { do: 'restore'; file: string }
 	| { do: 'open'; address: string }
 	| { do: 'card'; name: string; wallet: string; address: string }
@@ -377,4 +381,4 @@ export type Civic = {
 };
 
 /** What the desktop is told about. The words are in src-tauri/src/program.rs. */
-export type Alarm = 'asleep' | 'jailed' | 'late';
+export type Alarm = 'asleep' | 'waits' | 'jailed' | 'late';

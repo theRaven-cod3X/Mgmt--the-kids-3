@@ -29,7 +29,7 @@ The first and the last need WebKitGTK 4.1, which Ubuntu 24.04 and newer desktops
 | Game of Life | The main game of the website: six boards, each twice as wide, and in every round you play with Pip, against the world or against Beep. Beside it a free board: draw, run, go step by step, stamp known patterns, see where life was, save and open `.rle` files. Seven puzzles with up to three stars each, and a duel with Pip that is new every day. Nothing of it goes to the chain |
 | World maker | Grow a land from a seed or from one of your worlds, or a whole planet of 16,384 squares with continents and oceans, and save it for a Godot game ([LANDS.md](LANDS.md)). It needs no chain |
 | Big world | Opens [Deucalion’s world](REALM.md) in your own browser, where Keplr plays it. Needs a chain that has this world. If the package was made with Godot, it also opens the world [drawn with Godot](WORLD-DOORS.md#the-frame-made-with-godot). Both are the same world and the same trip. A third button opens the [harbour](REALM.md), where ships sail to other planets. They answer on this computer only and end with the app |
-| My validator | Three views. **Cockpit** shows the lighthouse, the blocks as they come, who made and signed them, and five hearts for what a validator needs. **Details** has the numbers, the backups and the log. **How it works** explains a block step by step, lets you send validators to sleep, and ends in a short exam. Here you also begin a chain or join one, start, stop, back up, put a backup back, read the log, return after an absence, change the signing key, begin again with a new version, put a chain away |
+| My validator | Three views. **Cockpit** shows the lighthouse, the blocks as they come, who made and signed them, and five hearts for what a validator needs. **Details** has the numbers, the backups and the log. **How it works** explains a block step by step, lets you send validators to sleep, and ends in a short exam. Here you also begin a chain or join one, start, stop, back up, put a backup back, read the log, return after an absence, change the signing key, go on with a new version of the chain, begin again, put a chain away |
 | Network | See every validator and how well it works, try what happens when one sleeps, open your computer to your network, let another computer in |
 
 Every transaction is shown in words, with its fee and its chain, before you sign it. Ctrl and a digit open one of the first nine rooms, in the order of the list, and Ctrl+0 opens the quests.
@@ -71,7 +71,17 @@ The app starts in English. **Settings**, at the end of the quests page, switches
 
 The app works with older chains too. It asks the chain what it can do, and leaves out what is missing: on a chain from before 24 December 2026 no payments travel in worlds, boards end at 256 × 256, and there is no Senate.
 
-The app brings a `dukatd` of its own, but a running chain keeps the program it began with. If the two differ, **My validator**, *Details*, *More* can end the chain and begin a new one. That is never necessary, and it starts balances, stakes and worlds anew. So the app does not suggest it, names what is lost, and asks you to type the name of the chain. To have the new window without that button, make a package with the program that your chain began with:
+The app brings a `dukatd` of its own, but a running chain keeps the program it has. There are two ways to a newer one.
+
+**The same chain goes on** ([how it works](LAPTOP-CHAIN.md#when-the-program-changes)). If the chain knows upgrades and the app brings a newer version, **My validator** says so.
+
+1. *Propose it* puts the version and the fingerprint of its program before the members. They vote in the **Assembly**, hand the decision on and carry it out.
+2. The app then names the block at which the version begins, and about how long that is. The chain stops there by itself and waits, also overnight.
+3. *Go on with it* writes a backup and starts the new program. If that cannot make its first block, the old one comes back, and the chain still waits.
+
+An app that does not bring the program that was voted for says that you need a newer app. If the new version is broken, *Details*, *More*, *Refuse it* goes on without it. Every computer of the chain has to do the same. After an upgrade a new computer cannot join the chain yet, so let others in first.
+
+**A new chain begins.** A chain from before upgrades existed, such as one that began before 25 December 2026, cannot go on with another version. *Details*, *More* can end it and begin a new one. That is never necessary, and it starts balances, stakes and worlds anew. So the app does not suggest it, names what is lost, and asks you to type the name of the chain. To have the new window without that button, make a package with the program that your chain began with:
 
 ```sh
 bash scripts/keep-chain.sh dukat-desktop-NEW.tar.gz dukat-desktop-OLD.tar.gz
@@ -80,7 +90,7 @@ bash scripts/keep-chain.sh dukat-desktop-NEW.tar.gz dukat-desktop-OLD.tar.gz
 ## Updates and messages
 
 - **A new version.** Installing does not touch a window that is open, so it goes on with the old version. It notices within seconds and offers *Open the new version* above the rooms. The version is written below them. Nothing is downloaded: the app does not look for updates.
-- **A message on the desktop** says that the node stands still, that the chain no longer counts the validator, or that no block comes, once it has lasted for 45 seconds and only while you look at another window. The app has to be open. It uses `notify-send`, which most Linux desktops have. *Settings*, below the rooms, turns it off.
+- **A message on the desktop** says that the node stands still, that the chain waits for its new version, that it no longer counts the validator, or that no block comes, once it has lasted for 45 seconds and only while you look at another window. The app has to be open. It uses `notify-send`, which most Linux desktops have. *Settings*, below the rooms, turns it off.
 
 ## Join somebody's chain as a validator
 

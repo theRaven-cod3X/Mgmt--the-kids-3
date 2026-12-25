@@ -8,9 +8,10 @@ use std::{
     time::Duration,
 };
 
+use base64::Engine;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use tokio::sync::Mutex;
+use tokio::sync::{Mutex, OnceCell};
 
 use crate::parts;
 
@@ -25,13 +26,18 @@ const MAX_INVITATION: usize = 32 << 20;
 pub enum Task {
     /// Puts the node program in its place, after its checksum was compared.
     Prepare,
-    Install { name: String, address: String },
+    /// "members" are more wallets that vote from the first block, by their public addresses.
+    Install { name: String, address: String, #[serde(default)] members: Vec<String> },
     Start,
     Stop,
     Backup,
     Restore { file: String },
     /// Ends the chain for a new one. The person has typed its name.
     Renew { chain: String },
+    /// Goes on with the version the members decided on, which the app brings. The chain has stopped for it.
+    Upgrade,
+    /// Goes on without it.
+    KeepVersion,
     Aside,
     Remove,
     Open { address: String },
@@ -44,13 +50,33 @@ pub enum Task {
     SwapKey,
 }
 
+/// The version that the members of this chain decided on.
+#[derive(Debug, PartialEq, Serialize)]
+pub struct Next {
+    name: String,
+    height: i64,
+    /// The chain has reached that block, and stands still until the new program runs.
+    waits: bool,
+    /// The app brings exactly this program.
+    here: bool,
+}
+/// A newer version that the app brings, for the members to decide about.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct Offer {
+    name: String,
+    /// Its SHA-256, which is what the members vote on.
+    program: String,
+}
+
 #[derive(Debug, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Status {
     /// The node program is here.
     program: bool,
-    /// The app brings another version than the one that began this chain.
+    /// The app brings another version than the one this chain runs with.
     newer: bool,
+    next: Option<Next>,
+    offer: Option<Offer>,
     chain: bool,
     chain_id: Option<String>,
     card: Option<Value>,
@@ -112,6 +138,8 @@ pub struct Print {
 const LOOK_BACK: i64 = 1000;
 /// How many blocks the window asks for at once. The node gives no more than 20 in one answer.
 const BLOCKS: i64 = 20;
+/// Asks the chain which version comes next.
+const PLAN: &str = "abci_query?path=%22/cosmos.upgrade.v1beta1.Query/CurrentPlan%22";
 
 pub struct Node {
     script: PathBuf,
@@ -119,11 +147,13 @@ pub struct Node {
     downloads: PathBuf,
     /// One change at a time.
     busy: Mutex<()>,
+    /// The name of the version in the app. Its program is asked once.
+    brings: OnceCell<Option<String>>,
 }
 
 impl Node {
     pub fn new(script: PathBuf, home: PathBuf, downloads: PathBuf) -> Self {
-        Self { script, base: home.join(".local/share/dukat-laptop"), downloads, busy: Mutex::new(()) }
+        Self { script, base: home.join(".local/share/dukat-laptop"), downloads, busy: Mutex::new(()), brings: OnceCell::new() }
     }
 
     /// Something is half done, such as a backup for which the node stands still.
@@ -139,8 +169,9 @@ impl Node {
         let _one = self.busy.try_lock().map_err(|_| "something else is still being done with the node")?;
         match task {
             Task::Prepare => self.script(&["build"], &[]).await,
-            Task::Install { name, address } => {
-                self.script(&["install", plain_name(&name)?, account(&address)?], &[("CHAIN_ID", &new_chain_id()?)]).await
+            Task::Install { name, address, members } => {
+                let members = members.iter().map(|m| account(m)).collect::<Result<Vec<_>, _>>()?.join(" ");
+                self.script(&["install", plain_name(&name)?, account(&address)?], &[("CHAIN_ID", &new_chain_id()?), ("MEMBERS", &members)]).await
             }
             Task::Start => self.script(&["start"], &[]).await,
             Task::Stop => self.script(&["stop"], &[]).await,
@@ -159,6 +190,8 @@ impl Node {
                 }
                 self.script(&["renew"], &[]).await
             }
+            Task::Upgrade => self.script(&["upgrade"], &[]).await,
+            Task::KeepVersion => self.script(&["keep-version"], &[]).await,
             Task::Aside => self.script(&["aside"], &[]).await,
             Task::Remove => self.script(&["remove"], &[]).await,
             Task::Open { address } => self.script(&["open", ip(&address)?], &[]).await,
@@ -286,14 +319,15 @@ impl Node {
             shared: chain.join("shared").exists(),
             ..Default::default()
         };
+        let (brought, runs) = (first_word(&self.source().join("dukatd.sha256")), first_word(&chain.join("program.sha256")));
         if s.chain {
             s.chain_id = chain_id(&genesis);
             let config = std::fs::read_to_string(chain.join("config/config.toml")).unwrap_or_default();
             s.open_at = p2p(&config, "external_address").filter(|a| !a.is_empty());
             s.let_in = p2p(&config, "persistent_peers").map_or(0, |p| p.split(',').filter(|x| !x.is_empty()).count());
-            let brought = self.script.parent().and_then(|d| std::fs::read_to_string(d.join("../tools/dukat-chain/dukatd.sha256")).ok());
-            let began = std::fs::read_to_string(chain.join("program.sha256")).ok();
-            s.newer = brought.zip(began).is_some_and(|(a, b)| a.split_whitespace().next() != b.split_whitespace().next());
+            s.newer = !brought.is_empty() && brought != runs;
+            let kept = first_word(&chain.join("kept-version")).parse().ok();
+            s.next = read_json(&chain.join("data/upgrade-info.json")).and_then(|note| waits_for(&note, &runs, kept, &brought));
         }
         let folder = self.base.parent().unwrap_or(Path::new("/"));
         if let Some(free) = run("df", &["--output=avail", "-k", &folder.to_string_lossy()]).await {
@@ -304,7 +338,7 @@ impl Node {
             return s;
         }
         s.memory_mb = run("systemctl", &["--user", "show", "-p", "MemoryCurrent", "--value", UNIT]).await.and_then(|m| m.trim().parse::<u64>().ok()).map(|b| b >> 20);
-        let (about, net) = tokio::join!(rpc("status"), rpc("net_info"));
+        let (about, net, plan) = tokio::join!(rpc("status"), rpc("net_info"), rpc(PLAN));
         if let Some(about) = about {
             let sync = &about["sync_info"];
             s.answers = true;
@@ -314,7 +348,31 @@ impl Node {
             s.power = number(&about["validator_info"]["voting_power"]);
         }
         s.connected = net.map_or(0, |n| number(&n["n_peers"]));
+        // A chain from before upgrades existed does not know this question.
+        if let (None, Some(plan)) = (&s.next, plan.as_ref().and_then(answer)) {
+            s.next = planned(&plan, &brought);
+            if s.next.is_none() && s.newer {
+                s.offer = self.offer(&brought).await;
+            }
+        }
         s
+    }
+
+    fn source(&self) -> PathBuf {
+        self.script.parent().unwrap_or(Path::new("/")).join("../tools/dukat-chain")
+    }
+
+    /// The version in the app, unless a running chain cannot take it or has been through it.
+    async fn offer(&self, brought: &str) -> Option<Offer> {
+        let name = self.brings.get_or_init(|| async {
+            let home = self.base.join("asked");
+            let said = run(&self.source().join("dukatd").to_string_lossy(), &["workshop", "versions", "--home", text(&home).ok()?]).await;
+            let _ = tokio::fs::remove_dir_all(&home).await;
+            said?.lines().last().map(|l| l.trim().to_string()).filter(|l| !l.is_empty())
+        });
+        let name = name.await.clone()?;
+        let been = std::fs::read_to_string(self.chain().join("versions")).unwrap_or_default();
+        (!been.lines().any(|l| l.split_whitespace().next() == Some(&name))).then(|| Offer { name, program: brought.into() })
     }
 }
 
@@ -371,7 +429,8 @@ fn free_file(dir: &Path, name: &str) -> PathBuf {
 /// The sentence that tells a person why the script stopped.
 fn why(said: &str, complained: &str) -> String {
     let all = format!("{said}\n{complained}");
-    if let Some(reason) = all.lines().find_map(|l| l.strip_prefix("STOPPED: ")) {
+    // An upgrade starts the node with this script again, so the last reason is the whole one.
+    if let Some(reason) = all.lines().filter_map(|l| l.strip_prefix("STOPPED: ")).next_back() {
         // The checks before it say what is wrong.
         let no: Vec<&str> = all.lines().filter_map(|l| l.trim_start().strip_prefix("no   ")).collect();
         if reason == "Something above says no." && !no.is_empty() {
@@ -411,6 +470,71 @@ fn chain_id(genesis: &Path) -> Option<String> {
     let start = String::from_utf8_lossy(&start[..n]).into_owned();
     let after = start.split("\"chain_id\"").nth(1)?;
     after.split('"').nth(1).map(Into::into)
+}
+
+fn first_word(path: &Path) -> String {
+    std::fs::read_to_string(path).unwrap_or_default().split_whitespace().next().unwrap_or_default().into()
+}
+
+/// The program writes a note when it stops for another version. It stays there afterwards, so what the chain runs with
+/// now, and the block at which it refused one, say whether it still counts. The script decides it in the same way.
+fn waits_for(note: &Value, runs: &str, kept: Option<i64>, brought: &str) -> Option<Next> {
+    let (height, program) = (number(&note["height"]), note["info"].as_str()?);
+    (program != runs && Some(height) != kept).then(|| Next { name: note["name"].as_str().unwrap_or_default().into(), height, waits: true, here: program == brought })
+}
+
+/// What the chain answers to a question about its state, or nothing if it does not know the question.
+fn answer(said: &Value) -> Option<Vec<u8>> {
+    let said = &said["response"];
+    if number(&said["code"]) != 0 {
+        return None;
+    }
+    base64::engine::general_purpose::STANDARD.decode(said["value"].as_str().unwrap_or_default()).ok()
+}
+
+/// Reads QueryCurrentPlanResponse { 1: Plan { 1: name, 3: height, 4: info } }. No plan is an empty answer.
+fn planned(said: &[u8], brought: &str) -> Option<Next> {
+    let plan = fields(said)?.into_iter().find(|f| f.0 == 1)?.2;
+    let mut next = Next { name: String::new(), height: 0, waits: false, here: false };
+    for (field, n, bytes) in fields(plan)? {
+        match field {
+            1 => next.name = String::from_utf8_lossy(bytes).into(),
+            3 => next.height = i64::try_from(n).ok()?,
+            4 => next.here = !brought.is_empty() && bytes == brought.as_bytes(),
+            _ => {}
+        }
+    }
+    Some(next)
+}
+
+/// The fields of a protobuf message: number, value if it is a varint, bytes if it has a length.
+fn fields(mut from: &[u8]) -> Option<Vec<(u64, u64, &[u8])>> {
+    fn varint(from: &mut &[u8]) -> Option<u64> {
+        let mut n = 0;
+        for shift in (0..64).step_by(7) {
+            let (&b, rest) = from.split_first()?;
+            *from = rest;
+            n |= u64::from(b & 0x7f) << shift;
+            if b < 0x80 {
+                return Some(n);
+            }
+        }
+        None
+    }
+    let mut all = vec![];
+    while !from.is_empty() {
+        let key = varint(&mut from)?;
+        let n = varint(&mut from)?;
+        let long = match key & 7 {
+            0 => 0,
+            2 => usize::try_from(n).ok()?,
+            _ => return None,
+        };
+        let (bytes, rest) = from.split_at_checked(long)?;
+        from = rest;
+        all.push((key >> 3, n, bytes));
+    }
+    Some(all)
 }
 
 /// Puts one block together from the list of heads and from its own signatures.
@@ -495,6 +619,18 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn the_first_members_are_addresses() {
+        let dir = tempfile::tempdir().unwrap();
+        let script = dir.path().join("script");
+        std::fs::write(&script, "echo \"$1 $3: $MEMBERS\"").unwrap();
+        let node = Node::new(script, dir.path().into(), dir.path().into());
+        let install = |members: &[&str]| node.run(Task::Install { name: "a".into(), address: "dukat1a".into(), members: members.iter().map(|m| m.to_string()).collect() });
+        assert_eq!(install(&["dukat1b", "dukat1c"]).await.unwrap(), "install dukat1a: dukat1b dukat1c");
+        assert_eq!(install(&[]).await.unwrap(), "install dukat1a:");
+        assert!(install(&["dukat1b", "--quick-days"]).await.is_err());
+    }
+
+    #[tokio::test]
     async fn a_backup_is_named_and_never_a_path() {
         let dir = tempfile::tempdir().unwrap();
         let node = Node::new("/bin/true".into(), dir.path().into(), dir.path().into());
@@ -521,9 +657,37 @@ mod tests {
     }
 
     #[test]
+    fn a_chain_waits_only_for_a_version_it_has_not_taken_or_refused() {
+        let note = serde_json::json!({ "name": "second", "height": 14, "info": "bb" });
+        let next = |here| Some(Next { name: "second".into(), height: 14, waits: true, here });
+        assert_eq!(waits_for(&note, "aa", None, "bb"), next(true));
+        assert_eq!(waits_for(&note, "aa", Some(7), "cc"), next(false));
+        assert_eq!(waits_for(&note, "bb", None, "bb"), None);
+        assert_eq!(waits_for(&note, "aa", Some(14), "bb"), None);
+        assert_eq!(waits_for(&Value::Null, "aa", None, "bb"), None);
+    }
+
+    #[test]
+    fn the_plan_is_read_from_the_chains_answer() {
+        // name "second", an empty time, height 300, info "bb"
+        let plan = b"\x0a\x11\x0a\x06second\x12\x00\x18\xac\x02\x22\x02bb";
+        let said = serde_json::json!({ "response": { "code": 0, "value": base64::engine::general_purpose::STANDARD.encode(plan) } });
+        let next = |here| Some(Next { name: "second".into(), height: 300, waits: false, here });
+        assert_eq!(planned(&answer(&said).unwrap(), "bb"), next(true));
+        assert_eq!(planned(plan, "cc"), next(false));
+        assert_eq!(answer(&serde_json::json!({ "response": { "code": 0, "value": null } })), Some(vec![]));
+        assert_eq!(planned(&[], "bb"), None);
+        assert_eq!(answer(&serde_json::json!({ "response": { "code": 6, "log": "unknown query path" } })), None);
+        for cut in 1..plan.len() {
+            assert_eq!(planned(&plan[..cut], "bb"), None, "{cut}");
+        }
+    }
+
+    #[test]
     fn the_reason_reaches_the_person() {
         assert_eq!(why("  yes  50 GB", "\nSTOPPED: Stop the chain first: dukat-laptop stop\n"), "Stop the chain first: dukat-laptop stop");
         assert_eq!(why("  yes  a\n  no   port 26657 is taken", "\nSTOPPED: Something above says no."), "This computer is not ready: port 26657 is taken");
+        assert_eq!(why("", "STOPPED: It made no blocks.\n\nSTOPPED: The old program is back."), "The old program is back.");
         assert_eq!(why("", ""), "the node's program stopped without a word");
     }
 

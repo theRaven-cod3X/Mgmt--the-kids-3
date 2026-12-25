@@ -42,7 +42,7 @@
 		void addresses().then((a) => (ips = a), () => {});
 	});
 
-	let open = $state<'' | 'begin' | 'join' | 'validator' | 'stop' | 'aside' | 'remove' | 'renew' | 'key'>('');
+	let open = $state<'' | 'begin' | 'join' | 'validator' | 'stop' | 'aside' | 'remove' | 'renew' | 'key' | 'propose' | 'keep'>('');
 	const close = () => (open = '');
 	let restoring = $state('');
 	let name = $state('');
@@ -54,9 +54,11 @@
 	const mine = $derived(play.game?.worlds.filter((w) => w.owner === me?.address).length ?? 0);
 
 	// ---------- a chain of my own ----------
+	const company = $derived(app.purses.wallets.filter((w) => w.name !== me?.name));
+	let along = $state<string[]>([]);
 	async function begin() {
 		close();
-		await run(t('Beginning your chain. The first block takes about half a minute.'), t('Your chain runs.'), { do: 'prepare' }, { do: 'install', name, address: me!.address }, { do: 'start' });
+		await run(t('Beginning your chain. The first block takes about half a minute.'), t('Your chain runs.'), { do: 'prepare' }, { do: 'install', name, address: me!.address, members: company.filter((w) => along.includes(w.name)).map((w) => w.address) }, { do: 'start' });
 	}
 
 	// ---------- somebody else's chain ----------
@@ -88,6 +90,20 @@
 	/** The chain counts the new key, and this node still holds the old one. */
 	const swap = $derived(Boolean(node?.nextCard && app.network?.signers.includes(node.nextCard.signer)));
 
+	// ---------- a new version of the chain ----------
+	const next = $derived(node?.next);
+	/** The proposal that asks the members about the version in this app. */
+	const asking = $derived(
+		app.look?.proposals.find((p) => !['rejected', 'stopped'].includes(p.state) && !p.wait?.done && p.actions.some((a) => (a as { upgrade?: { program: string } }).upgrade?.program === node?.offer?.program))
+	);
+	/** A block takes about five seconds. */
+	const wait = $derived(next && node ? until((next.height - node.height) * 5, 0) : '');
+	async function propose() {
+		close();
+		const { name, program } = node!.offer!;
+		await app.sign({ do: 'propose', proposal: { kind: 'ordinary', title: `Version ${name} of the chain`, summary: '', action: 'upgrade', who: name, text: program } }, t('Proposed'), () => t('The members decide about it under “Assembly”.'));
+	}
+
 	let logs = $state('');
 	async function readLogs() {
 		try {
@@ -102,7 +118,7 @@
 	};
 	const others = $derived((app.network?.seats.filter((s) => s.power > 0).length ?? 1) - 1);
 	const standing = $derived(
-		!node?.running ? t('It stands still') : !node.answers ? t('It is starting') : node.catchingUp ? t('It is catching up') : seat?.jailed ? t('It runs, and signs nothing') : node.power > 0 ? t('It runs, and signs blocks') : t('It runs, and follows the chain')
+		next?.waits ? t('It waits for a new version') : !node?.running ? t('It stands still') : !node.answers ? t('It is starting') : node.catchingUp ? t('It is catching up') : seat?.jailed ? t('It runs, and signs nothing') : node.power > 0 ? t('It runs, and signs blocks') : t('It runs, and follows the chain')
 	);
 </script>
 
@@ -140,6 +156,26 @@
 		{#if node && (node.freeGb ?? 99) < 20}<p class="note" style="margin-top:14px">{t('Only {0} GB are free on this computer. A chain wants 20.', node.freeGb ?? 0)}</p>{/if}
 	{/if}
 {:else}
+	{#if next?.waits}
+		<div class="block" style="margin-bottom:14px">
+			<h2>{t('Your chain waits for version {0}', next.name)}</h2>
+			<p class="quiet" style="margin:8px 0 14px">{t('Its members decided so, and it stopped for that at block {0}. Coins, stake, votes and worlds stay as they are.', next.height)} {next.here ? t('This app brings the new program. A backup is written first, and if the new one cannot begin, the old one comes back.') : t('This app does not bring that program. Install the newest version of the app, then come back here.')}</p>
+			{#if next.here}<button class="go" disabled={busy} onclick={() => run(t('Writing a backup and starting the new version. This takes a minute or two.'), t('The chain goes on with its new version.'), { do: 'upgrade' })}>{t('Go on with it')}</button>{/if}
+		</div>
+	{:else if next}
+		<div class="block" style="margin-bottom:14px">
+			<h2>{t('Version {0} is coming', next.name)}</h2>
+			<p class="quiet" style="margin-top:8px">{t('The members decided so. At block {0}, in about {1}, the chain stops and waits for it.', next.height, wait)} {next.here ? t('This app brings it. Come back then and press one button.') : t('This app does not bring it yet. Install the newest version of the app before then.')}</p>
+		</div>
+	{:else if node.offer}
+		<div class="block" style="margin-bottom:14px">
+			<h2>{t('There is a newer version for your chain')}</h2>
+			<p class="quiet" style="margin:8px 0 14px">{t('This app brings version {0}. The same chain can go on with it, and everything on it stays. The members decide that by a vote.', node.offer.name)}</p>
+			{#if asking}<a href="/assembly" style="color:var(--hue);font-weight:800">{t('Proposal {0} asks them now', asking.id)}</a>
+			{:else if app.look?.votes}<button class="go" disabled={busy} onclick={() => (open = 'propose')}>{t('Propose it')}</button>
+			{:else}<p class="quiet small">{t('Any member can propose it. This wallet is none, or its vote does not count yet.')}</p>{/if}
+		</div>
+	{/if}
 	{#if waiting && node.answers}
 		<div class="block" style="margin-bottom:14px">
 			<h2>{t('You have a licence')}</h2>
@@ -162,7 +198,8 @@
 	<div class="block">
 		<div class="row"><div><h2>{node.card?.name ?? t('This node')}</h2><p>{standing}</p></div>
 			<div class="acts">
-				{#if !node.program}<button class="go" disabled={busy} onclick={() => run(t('Putting the program back.'), t('The program is back.'), { do: 'prepare' })}>{t('Put the program back')}</button>
+				{#if next?.waits}<!-- the box above has the button -->
+				{:else if !node.program}<button class="go" disabled={busy} onclick={() => run(t('Putting the program back.'), t('The program is back.'), { do: 'prepare' })}>{t('Put the program back')}</button>
 				{:else if node.running}
 					<button disabled={busy} onclick={backUp}>{t('Back up')}</button>
 					<button class="cancel" disabled={busy} onclick={() => (open = 'stop')}>{t('Stop')}</button>
@@ -208,7 +245,8 @@
 		<summary>{t('More')}</summary>
 		<ul class="list">
 			<li class="block row"><div><h3>{t('Change the signing key')}</h3><p class="quiet">{t('If somebody else may have seen it. Your wallet, your stake and your licence stay.')}</p></div><button disabled={busy || !seat || seat.account !== me.address || swap} onclick={() => (open = 'key')}>{t('Change it')}</button></li>
-			<li class="block row"><div><h3>{t('End this chain and begin a new one')}</h3><p class="quiet">{node.newer ? t('Your chain runs well as it is and does not need this. It began with another program than the one in this app, and that is fine. A new chain starts every balance, stake and world anew.') : t('Your chain began with the same program that this app brings, so there is nothing to gain.')}</p></div>{#if node.newer}<button disabled={busy} onclick={() => { typed = ''; open = 'renew'; }}>{t('See what is lost')}</button>{/if}</li>
+			{#if next?.waits}<li class="block row"><div><h3>{t('Go on without the new version')}</h3><p class="quiet">{t('Only if version {0} is broken. The chain then keeps the program it has.', next.name)}</p></div><button disabled={busy} onclick={() => { sure = false; open = 'keep'; }}>{t('Refuse it')}</button></li>{/if}
+			<li class="block row"><div><h3>{t('End this chain and begin a new one')}</h3><p class="quiet">{node.offer || next ? t('The new version does not need this: your chain can go on with it, and everything stays. A new chain starts every balance, stake and world anew.') : node.newer ? t('Your chain runs well as it is and does not need this. It has another program than the one in this app, and that is fine. A new chain starts every balance, stake and world anew.') : t('Your chain has the same program that this app brings, so there is nothing to gain.')}</p></div>{#if node.newer}<button disabled={busy} onclick={() => { typed = ''; open = 'renew'; }}>{t('See what is lost')}</button>{/if}</li>
 			<li class="block row"><div><h3>{t('Put this chain away')}</h3><p class="quiet">{t('To begin or join another. Nothing is deleted, but its key never signs again.')}</p></div><button disabled={busy} onclick={() => { sure = false; open = 'aside'; }}>{t('Put it away')}</button></li>
 			<li class="block row"><div><h3>{t('Take the node off this computer')}</h3><p class="quiet">{t('The service and its program go. The chain, its key and the backups stay in their folder.')}</p></div><button disabled={busy} onclick={() => (open = 'remove')}>{t('Take it off')}</button></li>
 		</ul>
@@ -220,6 +258,11 @@
 	<Form title={t('Begin a chain')} go={t('Begin')} act={begin} onclose={close}>
 		<label>{t('Your validator’s name')}<small>{t('Everybody on the chain sees it')}</small><input bind:value={name} required maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9 _\-]*" autocomplete="off" /></label>
 		<p class="quiet">{t('It belongs to the wallet “{0}”, which becomes the Founder and gets the first test coins.', me?.name ?? '')}</p>
+		{#if company.length}
+			<fieldset class="ticks"><legend>{t('Your other wallets that vote too')}<small>{t('Each is a member from the first block and gets 100 test DUKT')}</small></legend>
+				{#each company as w (w.name)}<label class="tick"><input type="checkbox" value={w.name} bind:group={along} /><span>{w.name}</span></label>{/each}
+			</fieldset>
+		{/if}
 	</Form>
 {:else if open === 'join'}
 	<Form title={t('Join a chain')} go={t('Make the card')} act={join} onclose={close}>
@@ -262,6 +305,18 @@
 		<p>{t('Only the members and the licences come along. If anything fails, the old chain comes back.')}</p>
 		{#if node?.shared}<p class="note">{t('Other computers have this chain too. Each of them needs a new invitation afterwards.')}</p>{/if}
 		<label>{t('Type the name of your chain to go on')}<small>{node?.chainId}</small><input bind:value={typed} autocomplete="off" autocapitalize="none" spellcheck="false" /></label>
+	</Form>
+{:else if open === 'propose' && node?.offer}
+	<Form title={t('Propose version {0}?', node.offer.name)} go={t('Go on')} act={propose} onclose={close}>
+		<p>{t('The members vote on exactly this program, by its fingerprint. When they agree, the chain stops at a block that it names, and every validator starts the new version there.')}</p>
+		<p class="note">{t('Afterwards a new computer cannot join this chain yet. If another one is to become a validator, let it in first.')}</p>
+		<p class="quiet small" style="overflow-wrap:anywhere">{t('Fingerprint (SHA-256)')}: {node.offer.program}</p>
+	</Form>
+{:else if open === 'keep'}
+	<Form title={t('Refuse the new version?')} go={t('Refuse it')} danger disabled={!sure} act={async () => { close(); await run(t('Going on without the new version.'), t('The chain goes on with the program it had.'), { do: 'keep_version' }); }} onclose={close}>
+		<p>{t('The members decided for version {0}, and this sets their decision aside. Do it only if the new version does not work.', next?.name ?? '')}</p>
+		{#if node?.shared}<p class="note">{t('Every computer of this chain has to do the same, or the chain does not go on.')}</p>{/if}
+		<label class="tick"><input type="checkbox" bind:checked={sure} /><span>{t('I have tried the new version, and it does not work.')}</span></label>
 	</Form>
 {:else if open === 'key'}
 	<Form title={t('Change the signing key?')} go={t('Go on')} act={newKey} onclose={close}>

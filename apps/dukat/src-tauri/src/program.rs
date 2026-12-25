@@ -25,6 +25,7 @@ pub struct Program {
 pub enum Alarm {
     Asleep,
     Jailed,
+    Waits,
     Late,
 }
 
@@ -56,6 +57,9 @@ impl Alarm {
             (Self::Jailed, Tongue::En) => "The chain counts without your validator now. Open the app to bring it back.",
             (Self::Jailed, Tongue::Sk) => "Reťazec teraz ráta bez tvojho validátora. Otvor aplikáciu a vráť ho.",
             (Self::Jailed, Tongue::Cs) => "Řetězec teď počítá bez tvého validátoru. Otevři aplikaci a vrať ho.",
+            (Self::Waits, Tongue::En) => "Your chain waits for its new version. Open the app to go on.",
+            (Self::Waits, Tongue::Sk) => "Tvoj reťazec čaká na novú verziu. Otvor aplikáciu a pokračuj.",
+            (Self::Waits, Tongue::Cs) => "Tvůj řetězec čeká na novou verzi. Otevři aplikaci a pokračuj.",
             (Self::Late, Tongue::En) => "No new block for more than a minute. Perhaps another validator is away.",
             (Self::Late, Tongue::Sk) => "Už viac ako minútu neprišiel nový blok. Možno je preč iný validátor.",
             (Self::Late, Tongue::Cs) => "Už víc než minutu nepřišel nový blok. Možná je pryč jiný validátor.",

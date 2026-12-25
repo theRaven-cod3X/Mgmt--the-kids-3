@@ -17,6 +17,7 @@
 			wallet: Boolean(app.me),
 			chain: Boolean(app.node?.chain),
 			running: Boolean(app.node?.running),
+			waits: Boolean(app.node?.next?.waits),
 			answers: Boolean(app.node?.answers),
 			signs: play.facts.signs,
 			late: app.late,

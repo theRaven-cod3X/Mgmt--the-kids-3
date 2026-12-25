@@ -7,6 +7,8 @@ export type Sees = {
 	wallet: boolean;
 	chain: boolean;
 	running: boolean;
+	/** The chain stands still until this node has its new version. */
+	waits: boolean;
 	answers: boolean;
 	signs: boolean;
 	late: boolean;
@@ -29,12 +31,13 @@ export type Line = { id: string; text: string; at?: string; go?: string; care?: 
 export function lines(s: Sees): Line[] {
 	const all: (Line | false)[] = [
 		s.jailed && { id: 'jailed', care: true, text: t('Your light was out for too long, and the chain counts without you now. “My validator” says how to come back.'), at: '/node', go: t('Show me') },
-		s.chain && !s.running && { id: 'asleep', care: true, text: t('It is dark in the tower. Your node stands still. Shall we light the lamp?'), at: '/node', go: t('To the tower') },
+		s.waits && { id: 'waits', care: true, text: t('Your chain has stopped for its new version, as its members decided. Nothing is lost, it only waits.'), at: '/node', go: t('Go there') },
+		s.chain && !s.running && !s.waits && { id: 'asleep', care: true, text: t('It is dark in the tower. Your node stands still. Shall we light the lamp?'), at: '/node', go: t('To the tower') },
 		s.lowDisk && { id: 'disk', care: true, text: t('It is getting tight on this disk. A chain likes to have 20 GB of room.'), at: '/node?view=cockpit', go: t('Have a look') },
-		s.late && { id: 'late', care: true, text: t('No new block for a while. Perhaps another validator sleeps. Then the chain waits, and your coins are safe.'), at: '/network', go: t('Who is there') },
+		s.late && !s.waits && { id: 'late', care: true, text: t('No new block for a while. Perhaps another validator sleeps. Then the chain waits, and your coins are safe.'), at: '/network', go: t('Who is there') },
 		s.toAnswer > 0 && { id: 'jury' + s.toAnswer, text: t('The lot fell on you: a jury waits for your answer. Take your time to read the case.'), at: '/juries', go: t('To the jury') },
 		s.toVote > 0 && { id: 'vote' + s.toVote, text: t('There is something to vote about. Read it, and decide for yourself. I won’t tell you what I think.'), at: '/assembly', go: t('Read it') },
-		s.signs && s.noBackup && { id: 'backup', text: t('You have no backup yet. It takes a moment, and then I sleep better.'), at: '/node?view=details', go: t('Make one') },
+		s.signs && !s.waits && s.noBackup && { id: 'backup', text: t('You have no backup yet. It takes a moment, and then I sleep better.'), at: '/node?view=details', go: t('Make one') },
 		s.birthday && { id: 'birthday', text: t('It is my birthday! Thank you for being here. There is no cake in this wallet, I looked.') },
 		s.christmas && { id: 'christmas', text: t('Merry Christmas! The lamp in your tower is the best star on this coast.') },
 		!s.wallet && { id: 'hello', text: t('Hello, I am Pip. First you need a purse. You write down 24 words, and only you ever see them. Not even I do.') },
