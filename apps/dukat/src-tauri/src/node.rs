@@ -165,13 +165,15 @@ pub struct Node {
     downloads: PathBuf,
     /// One change at a time.
     busy: Mutex<()>,
-    /// The name of the version in the app. Its program is asked once.
-    brings: OnceCell<Option<String>>,
+    /// The versions that the program in the app knows. It is asked once.
+    brings: OnceCell<Vec<String>>,
+    /// The same of the program this chain runs with, beside its checksum: it can change while the window is open.
+    runs: Mutex<(String, Vec<String>)>,
 }
 
 impl Node {
     pub fn new(script: PathBuf, home: PathBuf, downloads: PathBuf) -> Self {
-        Self { script, base: home.join(".local/share/dukat-laptop"), downloads, busy: Mutex::new(()), brings: OnceCell::new() }
+        Self { script, base: home.join(".local/share/dukat-laptop"), downloads, busy: Mutex::new(()), brings: OnceCell::new(), runs: Mutex::default() }
     }
 
     /// Something is half done, such as a backup for which the node stands still.
@@ -381,7 +383,7 @@ impl Node {
         if let (None, Some(plan)) = (&s.next, plan.as_ref().and_then(answer)) {
             s.next = planned(&plan, &brought);
             if s.next.is_none() && s.newer {
-                s.offer = self.offer(&brought).await;
+                s.offer = self.offer(&runs, &brought).await;
             }
         }
         s
@@ -425,18 +427,32 @@ impl Node {
         self.script.parent().unwrap_or(Path::new("/")).join("../tools/dukat-chain")
     }
 
-    /// The version in the app, unless a running chain cannot take it or has been through it.
-    async fn offer(&self, brought: &str) -> Option<Offer> {
-        let name = self.brings.get_or_init(|| async {
-            let home = self.base.join("asked");
-            let said = run(&self.source().join("dukatd").to_string_lossy(), &["workshop", "versions", "--home", text(&home).ok()?]).await;
-            let _ = tokio::fs::remove_dir_all(&home).await;
-            said?.lines().last().map(|l| l.trim().to_string()).filter(|l| !l.is_empty())
-        });
-        let name = name.await.clone()?;
-        let been = std::fs::read_to_string(self.chain().join("versions")).unwrap_or_default();
-        (!been.lines().any(|l| l.split_whitespace().next() == Some(&name))).then(|| Offer { name, program: brought.into() })
+    /// The version in the app, if it really is a later one than the chain runs with. After an upgrade that came without
+    /// this app, the app's own program is the older one.
+    async fn offer(&self, runs: &str, brought: &str) -> Option<Offer> {
+        let ours = self.brings.get_or_init(|| self.versions(self.source().join("dukatd"))).await;
+        let mut known = self.runs.lock().await;
+        if known.0 != runs {
+            *known = (runs.into(), self.versions(self.base.join("bin/dukatd")).await);
+        }
+        later(ours, &known.1).map(|name| Offer { name, program: brought.into() })
     }
+
+    /// Every version a program knows, the oldest first. One from before there were any knows none.
+    async fn versions(&self, program: PathBuf) -> Vec<String> {
+        let home = self.base.join("asked");
+        let said = match text(&home) {
+            Ok(at) => run(&program.to_string_lossy(), &["workshop", "versions", "--home", at]).await,
+            Err(_) => None,
+        };
+        let _ = tokio::fs::remove_dir_all(&home).await;
+        said.unwrap_or_default().lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect()
+    }
+}
+
+/// The newest version of a program that knows all those of another and more. Nothing is ever taken out of the list.
+fn later(ours: &[String], theirs: &[String]) -> Option<String> {
+    (ours.len() > theirs.len() && ours.starts_with(theirs)).then(|| ours[ours.len() - 1].clone())
 }
 
 // ---------- checks ----------
@@ -766,6 +782,17 @@ mod tests {
         assert_eq!(waits_for(&note, "bb", None, "bb"), None);
         assert_eq!(waits_for(&note, "aa", Some(14), "bb"), None);
         assert_eq!(waits_for(&Value::Null, "aa", None, "bb"), None);
+    }
+
+    #[test]
+    fn only_a_later_version_is_offered() {
+        let list = |names: &[&str]| names.iter().map(|n| n.to_string()).collect::<Vec<_>>();
+        assert_eq!(later(&list(&["a", "b"]), &list(&["a"])), Some("b".into()));
+        assert_eq!(later(&list(&["a"]), &[]), Some("a".into()), "the chain is from before there were versions");
+        assert_eq!(later(&list(&["a"]), &list(&["a", "b"])), None, "the app is older than the chain");
+        assert_eq!(later(&list(&["a"]), &list(&["a"])), None);
+        assert_eq!(later(&list(&["a", "c", "d"]), &list(&["a", "b"])), None, "another program");
+        assert_eq!(later(&[], &[]), None);
     }
 
     #[test]

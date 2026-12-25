@@ -1,11 +1,11 @@
 <script lang="ts">
-	// The door to the big world (docs/REALM.md). The game is a page for the browser that has Keplr, so nothing of it is here.
+	// The door to The Block Worlds (docs/REALM.md): the big world and the city. Both are pages for the browser, so nothing of them is here.
 	import { whyNot, worldDrawn, worldOpen } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import { play } from '#lib/play.svelte.ts';
 	import { t } from '#lib/tongue.ts';
-	import { square, until } from '#lib/words.ts';
-	import NoChain from '#lib/ui/NoChain.svelte';
+	import { until } from '#lib/words.ts';
+	import blocks from '#lib/blocks.webp';
 	import Pixels from '#lib/ui/Pixels.svelte';
 	import Rich from '#lib/ui/Rich.svelte';
 
@@ -20,7 +20,7 @@
 	let drawn = $state(false);
 	worldDrawn().then((is) => (drawn = is), () => {});
 
-	async function open(room: 'all' | 'drawn' | 'harbour') {
+	async function open(room: 'all' | 'drawn' | 'harbour' | 'city') {
 		opening = true;
 		said = wrong = '';
 		try {
@@ -34,24 +34,34 @@
 	}
 </script>
 
-<div class="head"><h1>{t('Big world')}</h1><p>{t('Planets of {0} squares, for everybody on this chain. Walk in from a temple, win animals over, free a land and go home before the sea takes it.', square(16384))}</p></div>
+<div class="head"><h1>{t('The Block Worlds')}</h1><p>{t('One game of small blocks and Slavic tales: a big world with a rising sea, and a city of your own.')}</p></div>
 
-{#if !app.look}<NoChain />
-{:else if realm}
-	<section class="block">
-		<h2><Pixels icon="temple" /> {AGES[realm.age] ?? realm.age}</h2>
+<section class="block">
+	<img class="view" src={blocks} alt="" width="1200" height="520" />
+	<div class="acts" style="margin:14px 0">
+		{#if realm}<button class="go" disabled={opening} onclick={() => open('all')}>{opening ? t('Opening…') : t('Walk into the world')}</button>{/if}
+		<button class={realm ? '' : 'go'} disabled={opening} onclick={() => open('city')}>{t('Enter Kocúrkovo, your city')}</button>
+		{#if realm}<button disabled={opening} onclick={() => open('harbour')}>{t('Go to the harbour')}</button>{/if}
+	</div>
+	<div aria-live="polite">
+		{#if wrong}<p class="wrong">{wrong}</p>{:else if said}<p><b>{said}</b></p>{/if}
+	</div>
+	{#if realm}
+		<p>{t('You can also try a walk as a guest, without a wallet. What a guest finds is not kept.')}</p>
+		<h2 style="margin-top:20px"><Pixels icon="temple" /> {AGES[realm.age] ?? realm.age}</h2>
 		<p class="quiet">{realm.nextAge ? t('This age of the world lasts {0} more. Then the sea is higher.', until(realm.nextAge, 0)) : t('This is the last age. The sea rises no further.')}</p>
-		<div class="acts" style="margin:14px 0">
-			{#if drawn}<button class="go" disabled={opening} onclick={() => open('drawn')}>{opening ? t('Opening…') : t('Play it drawn with Godot')}</button>{/if}
-			<button class={drawn ? 'raised' : 'go'} disabled={opening} onclick={() => open('all')}>{drawn ? t('Open all rooms') : opening ? t('Opening…') : t('Play in the browser')}</button>
-			<button disabled={opening} onclick={() => open('harbour')}>{t('Go to the harbour')}</button>
-		</div>
-		{#if drawn}<p class="quiet">{t('Both are the same world and the same trip. Harvests, buildings, defence and gifts are in “{0}”, and that page also works with a screen reader.', t('Open all rooms'))}</p>{/if}
-		<div aria-live="polite">
-			{#if wrong}<p class="wrong">{wrong}</p>{:else if said}<p><b>{said}</b></p>{/if}
-		</div>
-		<p class="quiet">{t('The game is on this computer only. If the wrong browser opens, type this address into the one that has Keplr:')} <code dir="ltr">127.0.0.1:8119/{drawn ? 'shell/' : 'realm.html'}</code></p>
-	</section>
+		<p class="quiet">{t('The game is on this computer only. If the wrong browser opens, type this address into the one that has Keplr:')} <code dir="ltr">127.0.0.1:8119/realm.html</code></p>
+	{/if}
+</section>
+
+<section class="block">
+	<h2><Pixels icon="city" /> {t('Kocúrkovo')}</h2>
+	<p>{t('Press “Walk” to put your figure on the street. Later you can sail to three more lands and build a city on each.')}</p>
+	<p>{t('Your dog comes along. Be mayor, ferryman, puzzle master, cat catcher or judge, and change whenever you like.')}</p>
+	<p class="quiet">{t('It opens in your browser, and that browser saves it by itself. You need no wallet for it, and the chain knows nothing of it.')}</p>
+</section>
+
+{#if realm}
 	<section class="block">
 		<h2>{t('Before you walk')}</h2>
 		<ul class="plain">
@@ -62,9 +72,24 @@
 			<li><Rich text={t('**Walking is free.** Each new land or animal costs a small fee in test coins. Nothing you find is worth money.')} /></li>
 		</ul>
 	</section>
-{:else if play.game}
+	{#if drawn}
+		<section class="block">
+			<h2>{t('Older drawing, made with Godot')}</h2>
+			<p class="quiet">{t('Both are the same world and the same trip. Harvests, buildings, defence and gifts are in “{0}”, and that page also works with a screen reader.', t('Walk into the world'))}</p>
+			<div class="acts" style="margin-top:14px"><button disabled={opening} onclick={() => open('drawn')}>{t('Play it drawn with Godot')}</button></div>
+		</section>
+	{/if}
+{:else if app.look && play.game}
 	<div class="block">
 		<h2>{t('Your chain has no big world')}</h2>
 		<p class="quiet">{t('It began before the big world was made. Only a new chain can have one, and a new chain starts all balances, stakes and worlds anew. Everything else here goes on as before.')}</p>
 	</div>
-{:else}<p class="quiet" role="status">{t('Reading…')}</p>{/if}
+{:else if app.look}<p class="quiet" role="status">{t('Reading…')}</p>{/if}
+
+<style>
+	.view {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+</style>
