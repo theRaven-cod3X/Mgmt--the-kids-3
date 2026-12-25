@@ -8,7 +8,7 @@
 	import Pixels from './Pixels.svelte';
 	import Rich from './Rich.svelte';
 	import Shape from './Shape.svelte';
-	import { t } from '#lib/tongue.ts';
+	import { t, units } from '#lib/tongue.ts';
 
 	const now = $derived(app.signing || play.away ? null : (play.cheers[0] ?? null));
 	const id = $derived(now?.id);
@@ -77,7 +77,7 @@
 				{#if now.stars}<p><b>{now.stars.name}</b>: {t('{0|new star|new stars}', now.stars.n)}</p>{/if}
 				{#if now.quests.length > 3}<p><Rich text={t('**{0|quest|quests} done already**, for what you did before.', now.quests.length)} /></p>
 				{:else}{#each now.quests as q (q.id)}<p>{t('Quest done:')} <b>{t(q.name)}</b></p>{/each}{/if}
-				{#if now.xp}<p class="xp">+{now.xp} XP</p>{/if}
+				{#if now.xp}<p class="xp">{units('+' + now.xp + ' XP')}</p>{/if}
 			</div>
 			<div class="acts"><a href={at} onclick={away}>{t('See it')}</a><button onclick={away}>{t('Close')}</button></div>
 		</div>

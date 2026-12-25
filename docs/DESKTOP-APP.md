@@ -61,11 +61,14 @@ The code is in `src/lib/guide.ts`, `story.ts`, `away.ts`, `fossils.ts`, `season.
 
 ## Language
 
-The app starts in English. **Settings**, at the end of the quests page, switches it to Slovak or Czech, and this computer keeps the choice.
+The app starts in English. **Settings**, at the end of the quests page, switches it to any of the 35 languages of the website, and this computer keeps the choice. Arabic, Hebrew, Persian and Urdu run from right to left. Boards, addresses and commands keep their direction.
 
-- The texts are in `src/lib/tongues.ts`, each English one with its Slovak and Czech one. `npm test` fails when one is missing, left over or without its blanks.
+- Each language is one file, `src/lib/tongues/xx.ts`, and the English text is the key. The window loads only the language it shows. `npm test` fails when a text is missing, left over or without its blanks.
+- `{0|block|blocks}` is a number with its word. A language gives one, two or three words, as many as it needs. A word that begins with `~` touches the number.
+- The message on the desktop comes from `src-tauri/alarms.json`.
 - What the wallet program and the node say is translated by pattern. What no pattern knows is shown in English as it is, so nothing you sign is ever hidden.
-- In Slovak and Czech an amount may have a comma and spaces: `1 000,5`.
+- Digits are the same in every language. Where a comma marks the parts, an amount may be typed that way: `1 000,5`.
+- For Chinese, Japanese, Korean, Thai, Arabic, Hebrew, Hindi and Bengali letters the app uses the fonts of the computer.
 
 ## A chain that already runs
 
@@ -144,5 +147,5 @@ GODOT=path/to/godot npm run package    # the same, with the big world drawn with
 - Windows and Mac. The node runs as a systemd service.
 - Nobody has pressed every button on two real laptops. The tests ran the finished app on computers with separate networks inside one machine.
 - The packages are not signed, and the app does not update itself.
-- Slovak and Czech reach the menu, Wallet, Staking, My validator, and Quests with the settings. The other rooms say that they are still in English. The big world's page and the node's log are English too.
-- No native speaker has read the Slovak and Czech texts yet.
+- The translations reach the menu, Wallet, Staking, My validator, and Quests with the settings. The other rooms say that they are still in English. The big world's page and the node's log are English too.
+- The translations were written by an AI, and no native speaker has read them yet.

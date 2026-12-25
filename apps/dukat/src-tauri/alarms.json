@@ -1,0 +1,247 @@
+{
+	"en": {
+		"title": "Dukát · test coins",
+		"asleep": "Your node stands still. Open the app to start it again.",
+		"jailed": "The chain counts without your validator now. Open the app to bring it back.",
+		"waits": "Your chain waits for its new version. Open the app to go on.",
+		"late": "No new block for more than a minute. Perhaps another validator is away."
+	},
+	"de": {
+		"title": "Dukát · Testmünzen",
+		"asleep": "Dein Knoten steht still. Öffne die App, um ihn wieder zu starten.",
+		"jailed": "Die Kette zählt gerade ohne deinen Validator. Öffne die App, um ihn zurückzuholen.",
+		"waits": "Deine Kette wartet auf ihre neue Version. Öffne die App, damit es weitergeht.",
+		"late": "Seit über einer Minute kein neuer Block. Vielleicht ist ein anderer Validator weg."
+	},
+	"nl": {
+		"title": "Dukát · testmunten",
+		"asleep": "Je node staat stil. Open de app om hem weer te starten.",
+		"jailed": "De keten telt nu zonder jouw validator. Open de app om hem terug te halen.",
+		"waits": "Je keten wacht op haar nieuwe versie. Open de app om verder te gaan.",
+		"late": "Al meer dan een minuut geen nieuw blok. Misschien is een andere validator weg."
+	},
+	"da": {
+		"title": "Dukát · testmønter",
+		"asleep": "Din node står stille. Åbn appen for at starte den igen.",
+		"jailed": "Kæden tæller nu uden din validator. Åbn appen for at få den tilbage.",
+		"waits": "Din kæde venter på sin nye version. Åbn appen for at fortsætte.",
+		"late": "Ingen ny blok i over et minut. Måske er en anden validator væk."
+	},
+	"sv": {
+		"title": "Dukát · testmynt",
+		"asleep": "Din nod står stilla. Öppna appen för att starta den igen.",
+		"jailed": "Kedjan räknar nu utan din validator. Öppna appen för att få tillbaka den.",
+		"waits": "Din kedja väntar på sin nya version. Öppna appen för att gå vidare.",
+		"late": "Inget nytt block på över en minut. Kanske är en annan validator borta."
+	},
+	"no": {
+		"title": "Dukát · testmynter",
+		"asleep": "Noden din står stille. Åpne appen for å starte den igjen.",
+		"jailed": "Kjeden teller nå uten validatoren din. Åpne appen for å få den tilbake.",
+		"waits": "Kjeden din venter på den nye versjonen sin. Åpne appen for å gå videre.",
+		"late": "Ingen ny blokk på over ett minutt. Kanskje er en annen validator borte."
+	},
+	"cs": {
+		"title": "Dukát · testovací mince",
+		"asleep": "Tvůj uzel stojí. Otevři aplikaci a znovu ho spusť.",
+		"jailed": "Řetězec teď počítá bez tvého validátoru. Otevři aplikaci a vrať ho.",
+		"waits": "Tvůj řetězec čeká na novou verzi. Otevři aplikaci a pokračuj.",
+		"late": "Už víc než minutu nepřišel nový blok. Možná je pryč jiný validátor."
+	},
+	"sk": {
+		"title": "Dukát · testovacie mince",
+		"asleep": "Tvoj uzol stojí. Otvor aplikáciu a znova ho spusti.",
+		"jailed": "Reťazec teraz ráta bez tvojho validátora. Otvor aplikáciu a vráť ho.",
+		"waits": "Tvoj reťazec čaká na novú verziu. Otvor aplikáciu a pokračuj.",
+		"late": "Už viac ako minútu neprišiel nový blok. Možno je preč iný validátor."
+	},
+	"pl": {
+		"title": "Dukát · monety testowe",
+		"asleep": "Twój węzeł stoi. Otwórz aplikację, żeby znowu go uruchomić.",
+		"jailed": "Łańcuch liczy teraz bez twojego walidatora. Otwórz aplikację, żeby go przywrócić.",
+		"waits": "Twój łańcuch czeka na nową wersję. Otwórz aplikację, żeby ruszyć dalej.",
+		"late": "Od ponad minuty nie ma nowego bloku. Może nie ma innego walidatora."
+	},
+	"uk": {
+		"title": "Dukát · тестові монети",
+		"asleep": "Твій вузол стоїть. Відкрий застосунок, щоб запустити його знову.",
+		"jailed": "Ланцюг тепер рахує без твого валідатора. Відкрий застосунок, щоб повернути його.",
+		"waits": "Твій ланцюг чекає на нову версію. Відкрий застосунок, щоб продовжити.",
+		"late": "Понад хвилину немає нового блоку. Можливо, бракує іншого валідатора."
+	},
+	"ru": {
+		"title": "Dukát · тестовые монеты",
+		"asleep": "Твой узел стоит. Открой приложение, чтобы запустить его снова.",
+		"jailed": "Цепь теперь считает без твоего валидатора. Открой приложение, чтобы вернуть его.",
+		"waits": "Твоя цепь ждёт новую версию. Открой приложение, чтобы продолжить.",
+		"late": "Больше минуты нет нового блока. Возможно, не хватает другого валидатора."
+	},
+	"es": {
+		"title": "Dukát · monedas de prueba",
+		"asleep": "Tu nodo está parado. Abre la aplicación para iniciarlo de nuevo.",
+		"jailed": "La cadena cuenta ahora sin tu validador. Abre la aplicación para traerlo de vuelta.",
+		"waits": "Tu cadena espera su nueva versión. Abre la aplicación para seguir.",
+		"late": "Ningún bloque nuevo desde hace más de un minuto. Quizá falta otro validador."
+	},
+	"fr": {
+		"title": "Dukát · pièces de test",
+		"asleep": "Ton nœud est à l’arrêt. Ouvre l’application pour le relancer.",
+		"jailed": "La chaîne compte maintenant sans ton validateur. Ouvre l’application pour le ramener.",
+		"waits": "Ta chaîne attend sa nouvelle version. Ouvre l’application pour continuer.",
+		"late": "Pas de nouveau bloc depuis plus d’une minute. Un autre validateur est peut-être absent."
+	},
+	"it": {
+		"title": "Dukát · monete di prova",
+		"asleep": "Il tuo nodo è fermo. Apri l’app per riavviarlo.",
+		"jailed": "La catena ora conta senza il tuo validatore. Apri l’app per riportarlo dentro.",
+		"waits": "La tua catena aspetta la sua nuova versione. Apri l’app per andare avanti.",
+		"late": "Nessun nuovo blocco da più di un minuto. Forse manca un altro validatore."
+	},
+	"pt": {
+		"title": "Dukát · moedas de teste",
+		"asleep": "O teu nó está parado. Abre a aplicação para o iniciar de novo.",
+		"jailed": "A cadeia conta agora sem o teu validador. Abre a aplicação para o trazer de volta.",
+		"waits": "A tua cadeia espera pela nova versão. Abre a aplicação para continuar.",
+		"late": "Nenhum bloco novo há mais de um minuto. Talvez falte outro validador."
+	},
+	"ro": {
+		"title": "Dukát · monede de test",
+		"asleep": "Nodul tău stă pe loc. Deschide aplicația ca să îl pornești din nou.",
+		"jailed": "Lanțul numără acum fără validatorul tău. Deschide aplicația ca să îl aduci înapoi.",
+		"waits": "Lanțul tău așteaptă noua versiune. Deschide aplicația ca să mergi mai departe.",
+		"late": "Niciun bloc nou de peste un minut. Poate lipsește alt validator."
+	},
+	"hu": {
+		"title": "Dukát · tesztérmék",
+		"asleep": "A csomópontod áll. Nyisd meg az alkalmazást, hogy újraindítsd.",
+		"jailed": "A lánc most a validátorod nélkül számol. Nyisd meg az alkalmazást, hogy visszahozd.",
+		"waits": "A láncod az új verziójára vár. Nyisd meg az alkalmazást a folytatáshoz.",
+		"late": "Több mint egy perce nincs új blokk. Lehet, hogy egy másik validátor hiányzik."
+	},
+	"fi": {
+		"title": "Dukát · testikolikot",
+		"asleep": "Solmusi on pysähdyksissä. Avaa sovellus ja käynnistä se uudelleen.",
+		"jailed": "Ketju laskee nyt ilman validaattoriasi. Avaa sovellus ja tuo se takaisin.",
+		"waits": "Ketjusi odottaa uutta versiotaan. Avaa sovellus jatkaaksesi.",
+		"late": "Uutta lohkoa ei ole tullut yli minuuttiin. Toinen validaattori saattaa puuttua."
+	},
+	"el": {
+		"title": "Dukát · δοκιμαστικά νομίσματα",
+		"asleep": "Ο κόμβος σου στέκεται. Άνοιξε την εφαρμογή για να τον ξεκινήσεις ξανά.",
+		"jailed": "Η αλυσίδα μετρά τώρα χωρίς τον επικυρωτή σου. Άνοιξε την εφαρμογή για να τον φέρεις πίσω.",
+		"waits": "Η αλυσίδα σου περιμένει τη νέα της έκδοση. Άνοιξε την εφαρμογή για να συνεχίσεις.",
+		"late": "Κανένα νέο μπλοκ για πάνω από ένα λεπτό. Ίσως λείπει άλλος επικυρωτής."
+	},
+	"tr": {
+		"title": "Dukát · deneme paraları",
+		"asleep": "Düğümün duruyor. Yeniden başlatmak için uygulamayı aç.",
+		"jailed": "Zincir şimdi doğrulayıcın olmadan sayıyor. Geri getirmek için uygulamayı aç.",
+		"waits": "Zincirin yeni sürümünü bekliyor. Devam etmek için uygulamayı aç.",
+		"late": "Bir dakikadan uzun süredir yeni blok yok. Başka bir doğrulayıcı eksik olabilir."
+	},
+	"ar": {
+		"title": "Dukát · عملات تجريبية",
+		"asleep": "عقدتك متوقفة. افتح التطبيق لتشغيلها من جديد.",
+		"jailed": "السلسلة تحسب الآن دون مدقّقك. افتح التطبيق لإعادته.",
+		"waits": "سلسلتك تنتظر نسختها الجديدة. افتح التطبيق للمتابعة.",
+		"late": "لا كتلة جديدة منذ أكثر من دقيقة. ربما يغيب مدقّق آخر."
+	},
+	"he": {
+		"title": "Dukát · מטבעות ניסיון",
+		"asleep": "הצומת שלך עומד. פותחים את האפליקציה כדי להפעיל אותו שוב.",
+		"jailed": "השרשרת סופרת עכשיו בלי המאמת שלך. פותחים את האפליקציה כדי להחזיר אותו.",
+		"waits": "השרשרת שלך מחכה לגרסה החדשה. פותחים את האפליקציה כדי להמשיך.",
+		"late": "אין בלוק חדש כבר יותר מדקה. אולי חסר מאמת אחר."
+	},
+	"fa": {
+		"title": "Dukát · سکه‌های آزمایشی",
+		"asleep": "گره تو ایستاده است. برنامه را باز کن تا دوباره روشنش کنی.",
+		"jailed": "زنجیره حالا بدون اعتبارسنج تو می‌شمارد. برنامه را باز کن تا برش گردانی.",
+		"waits": "زنجیره‌ات منتظر نسخهٔ تازه‌اش است. برنامه را باز کن تا ادامه بدهی.",
+		"late": "بیش از یک دقیقه است که بلوک تازه‌ای نیامده. شاید اعتبارسنج دیگری نیست."
+	},
+	"ur": {
+		"title": "Dukát · آزمائشی سکے",
+		"asleep": "آپ کا نوڈ رکا ہوا ہے۔ اسے دوبارہ چلانے کے لیے ایپ کھولیں۔",
+		"jailed": "چین اب آپ کے ویلیڈیٹر کے بغیر گنتی کر رہی ہے۔ اسے واپس لانے کے لیے ایپ کھولیں۔",
+		"waits": "آپ کی چین اپنے نئے ورژن کا انتظار کر رہی ہے۔ آگے بڑھنے کے لیے ایپ کھولیں۔",
+		"late": "ایک منٹ سے زیادہ ہو گیا، کوئی نیا بلاک نہیں آیا۔ شاید کوئی اور ویلیڈیٹر غائب ہے۔"
+	},
+	"hi": {
+		"title": "Dukát · परीक्षण सिक्के",
+		"asleep": "आपका नोड रुका हुआ है। उसे फिर चालू करने के लिए ऐप खोलें।",
+		"jailed": "चेन अब आपके वैलिडेटर के बिना गिनती कर रही है। उसे वापस लाने के लिए ऐप खोलें।",
+		"waits": "आपकी चेन अपने नए संस्करण का इंतज़ार कर रही है। आगे बढ़ने के लिए ऐप खोलें।",
+		"late": "एक मिनट से ज़्यादा हो गया, कोई नया ब्लॉक नहीं आया। शायद कोई और वैलिडेटर ग़ायब है।"
+	},
+	"bn": {
+		"title": "Dukát · পরীক্ষার কয়েন",
+		"asleep": "আপনার নোড থেমে আছে। আবার চালু করতে অ্যাপ খুলুন।",
+		"jailed": "চেইন এখন আপনার ভ্যালিডেটর ছাড়াই গুনছে। তাকে ফেরাতে অ্যাপ খুলুন।",
+		"waits": "আপনার চেইন তার নতুন সংস্করণের অপেক্ষায়। এগিয়ে যেতে অ্যাপ খুলুন।",
+		"late": "এক মিনিটের বেশি কোনো নতুন ব্লক আসেনি। হয়তো অন্য কোনো ভ্যালিডেটর নেই।"
+	},
+	"zh": {
+		"title": "Dukát · 测试币",
+		"asleep": "你的节点停了。打开应用重新启动它。",
+		"jailed": "链现在不把你的验证者算在内。打开应用让它回来。",
+		"waits": "你的链在等新版本。打开应用继续。",
+		"late": "一分多钟没有新区块了。可能有别的验证者不在。"
+	},
+	"ja": {
+		"title": "Dukát・テストコイン",
+		"asleep": "ノードが止まっています。アプリを開いて、もう一度起動してください。",
+		"jailed": "チェーンは今、あなたのバリデーターを数えていません。アプリを開いて戻してください。",
+		"waits": "あなたのチェーンが新しいバージョンを待っています。アプリを開いて続けてください。",
+		"late": "1分以上、新しいブロックがありません。別のバリデーターがいないのかもしれません。"
+	},
+	"ko": {
+		"title": "Dukát · 테스트 코인",
+		"asleep": "노드가 멈춰 있어요. 앱을 열어 다시 시작하세요.",
+		"jailed": "체인이 지금 내 검증인을 빼고 세고 있어요. 앱을 열어 다시 돌아오게 하세요.",
+		"waits": "내 체인이 새 버전을 기다리고 있어요. 앱을 열어 계속하세요.",
+		"late": "1분 넘게 새 블록이 없어요. 다른 검증인이 자리를 비웠을지도 몰라요."
+	},
+	"vi": {
+		"title": "Dukát · xu thử nghiệm",
+		"asleep": "Nút của bạn đang dừng. Hãy mở ứng dụng để khởi động lại.",
+		"jailed": "Chuỗi đang đếm mà không có trình xác thực của bạn. Hãy mở ứng dụng để đưa nó trở lại.",
+		"waits": "Chuỗi của bạn đang chờ phiên bản mới. Hãy mở ứng dụng để tiếp tục.",
+		"late": "Hơn một phút rồi chưa có khối mới. Có lẽ một trình xác thực khác đang vắng mặt."
+	},
+	"th": {
+		"title": "Dukát · เหรียญทดสอบ",
+		"asleep": "โหนดของคุณหยุดอยู่ เปิดแอปเพื่อเริ่มใหม่",
+		"jailed": "ตอนนี้เชนนับโดยไม่มีผู้ตรวจสอบของคุณ เปิดแอปเพื่อพากลับมา",
+		"waits": "เชนของคุณกำลังรอเวอร์ชันใหม่ เปิดแอปเพื่อไปต่อ",
+		"late": "ไม่มีบล็อกใหม่มากว่าหนึ่งนาทีแล้ว ผู้ตรวจสอบรายอื่นอาจไม่อยู่"
+	},
+	"id": {
+		"title": "Dukát · koin uji coba",
+		"asleep": "Simpulmu berhenti. Buka aplikasi untuk menyalakannya lagi.",
+		"jailed": "Rantai kini menghitung tanpa validatormu. Buka aplikasi untuk membawanya kembali.",
+		"waits": "Rantaimu menunggu versi barunya. Buka aplikasi untuk melanjutkan.",
+		"late": "Sudah lebih dari semenit tidak ada blok baru. Mungkin validator lain sedang tidak ada."
+	},
+	"ms": {
+		"title": "Dukát · syiling ujian",
+		"asleep": "Nod anda berhenti. Buka aplikasi untuk memulakannya semula.",
+		"jailed": "Rantaian kini mengira tanpa pengesah anda. Buka aplikasi untuk membawanya kembali.",
+		"waits": "Rantaian anda menunggu versi baharunya. Buka aplikasi untuk meneruskan.",
+		"late": "Sudah lebih seminit tiada blok baharu. Mungkin pengesah lain tiada."
+	},
+	"tl": {
+		"title": "Dukát · mga test coin",
+		"asleep": "Nakatigil ang iyong node. Buksan ang app para simulan ulit ito.",
+		"jailed": "Nagbibilang na ang chain nang wala ang iyong validator. Buksan ang app para ibalik ito.",
+		"waits": "Naghihintay ang iyong chain sa bagong bersyon nito. Buksan ang app para magpatuloy.",
+		"late": "Mahigit isang minuto nang walang bagong block. Baka wala ang ibang validator."
+	},
+	"sw": {
+		"title": "Dukát · sarafu za majaribio",
+		"asleep": "Nodi yako imesimama. Fungua programu ili kuiwasha tena.",
+		"jailed": "Mnyororo sasa unahesabu bila mthibitishaji wako. Fungua programu ili kumrudisha.",
+		"waits": "Mnyororo wako unasubiri toleo lake jipya. Fungua programu ili kuendelea.",
+		"late": "Zaidi ya dakika moja bila bloku mpya. Huenda mthibitishaji mwingine hayupo."
+	}
+}
