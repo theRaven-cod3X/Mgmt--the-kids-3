@@ -5,12 +5,18 @@ import { BEASTS } from './art.js';
 import { FINE, ground, grows, measure, PATCH, portrait, sharp } from './fine.js';
 import { afterTrip, answers, chapter, feeling, GODS, firstMeeting, movesOf, newTalk, pick, question, reply, speak, WISHES } from './patron.js';
 import { dress, FOES, KIN } from './names.js';
+import { Country, headed, onScreen } from './country.js';
+import { company } from './company.js';
+import { daylight } from './city-view.js';
+import { look as looks } from './looks.js';
+import { past, seaAt, town } from './towns.js';
 import { deeds, finish, keepDeeds, keepTalk, keepVase, light, remember, riddles, solve, talk, tasksDone } from './sky-book.js';
 import { dayNumber, hindAt, hourNumber, isDone, nothingYet, openTasks, riddleOf, VERSES } from './today.js';
 
 const SIDE = 16384, LAND = 256, LANDS = SIDE / LAND;
-const ZOOMS = [32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536]; // squares across the shorter side of the map, and beyond the edges of this part
+const ZOOMS = [16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536]; // squares across the shorter side of the map, and beyond the edges of this part
 const EDGES = [[0, -1, 'northern'], [1, 0, 'eastern'], [0, 1, 'southern'], [-1, 0, 'western']]; // as in voyages, from 1
+const SLANT = 64; // up to here the world is seen at a slant, in the look of the city. Beyond it is a map from above
 const FARTHEST = 256; // beyond this one looks at a map, and the trip waits
 const TICK = 150; // milliseconds
 const ACT = { stay: 0, strike: 9, gather: 10, camp: 11, befriend: 12, home: 13, conquer: 14 };
@@ -38,6 +44,7 @@ const goods = (g) => GOODS.filter((k) => Number(g[k])).map((k) => count(g[k]) + 
 const foe = (e) => (e.kind === 1 ? KIN[e.level] : e.kind === 3 ? 'hoplite' : e.kind === 4 ? BEASTS[e.beast] : 'harpy');
 const whole = () => 'planet=' + planet;
 const wide = () => view.zoom <= FARTHEST;
+const slant = () => view.zoom <= SLANT;
 const walking = () => trip && !trip.over;
 const landName = (n) => 'Land ' + (n % LANDS) + ' · ' + Math.floor(n / LANDS);
 const tide = () => later || (walking() ? trip.tide : seen?.tide || 0);
@@ -117,12 +124,76 @@ let drawing = false;
 function again() { if (!drawing) { drawing = true; requestAnimationFrame(draw); } }
 new ResizeObserver(again).observe(map);
 
+// ---------- the world at a slant ----------
+
+const country = new Country(map);
+const towns = new Map(); // by planet, sea and temple
+let close = []; // the towns near the view
+function townsNear(x, y) {
+  return seen.gates.flatMap((g, n) => {
+    if (Math.max(Math.abs(g.x - x), Math.abs(g.y - y)) > 110) return [];
+    const key = [planet, tide(), n].join(); let t = towns.get(key);
+    if (!t) { t = town(g, n, seaAt(tide()), (a, b) => { if (Math.min(a, b) < 0 || Math.max(a, b) >= SIDE) return [0, 0]; const p = piece(Math.floor(a / LAND) * LAND, Math.floor(b / LAND) * LAND, 1), i = b % LAND * LAND + a % LAND; return p && [p.tiles[i], p.heights[i]]; }); if (t) towns.set(key, t); }
+    return t ? [t] : [];
+  });
+}
+/** How wide one square is on the screen, in points: a home is three of them. */
+const stepNow = () => { const s = Math.min(map.clientWidth, map.clientHeight), [part, least, most] = { 16: [9, 38, 84], 32: [15, 26, 56], 64: [28, 13, 28] }[view.zoom]; return Math.max(least, Math.min(most, s / part)); };
+/** Everybody who moves goes smoothly from the square of the last tick to the one of this tick. */
+const slides = (a, part) => ({ ...a, x: (a.wasX ?? a.x) + (a.x - (a.wasX ?? a.x)) * part + 0.5, y: (a.wasY ?? a.y) + (a.y - (a.wasY ?? a.y)) * part + 0.5 });
+function follow(was, now) {
+  for (const e of now.enemies) {
+    const o = was.enemies.find((b) => b.kind === e.kind && b.level === e.level && Math.max(Math.abs(b.x - e.x), Math.abs(b.y - e.y)) <= 1); if (!o) continue;
+    if (o.x !== e.x || o.y !== e.y) { e.wasX = o.x; e.wasY = o.y; e.way = [e.x - o.x, e.y - o.y]; } else e.way = e.awake ? [now.x - e.x, now.y - e.y] : o.way;
+  }
+}
+let painted = 0, steppedAt = 0, faces = [0, 1];
+function scene(now) {
+  const calm = still.matches, seconds = Math.min(0.1, (now - painted) / 1000);
+  if (!calm && !from && now - painted < 30 && !country.unfinished) { again(); return; } // nobody walks, so half the pictures are enough
+  painted = now;
+  const part = calm ? 1 : Math.min(1, (now - steppedAt) / TICK); if (from && part >= 1) from = null;
+  const on = walking(), me = on && { x: from ? from.x + (trip.x - from.x) * part : trip.x, y: from ? from.y + (trip.y - from.y) * part : trip.y };
+  if (on) { view.x = me.x + 0.5; view.y = me.y + 0.5; }
+  close = townsNear(view.x, view.y);
+  const s = { at: [view.x, view.y], step: stepNow(), time: now / 1000, motion: !calm, seconds, first: country.base === null, light: daylight(dayNumber() * 1440 + 720), echoes: [], full: [], red: [] };
+  Object.assign(s, crowd.draw(me, faces, seconds, now / 1000, !calm, Boolean(from)));
+  const x0 = Math.floor(view.x / LAND), y0 = Math.floor(view.y / LAND), glow = [], animals = [], foes = [], borders = [];
+  const gone = (a) => a.taken || trip?.finds.some((f) => f.x === a.x && f.y === a.y), all = view.zoom === 64 ? 1 : 0;
+  for (let y = Math.max(0, Math.floor((view.y - 40) / LAND)); y <= Math.min(LANDS - 1, Math.floor((view.y + 40) / LAND)); y++) for (let x = Math.max(0, Math.floor((view.x - 40) / LAND)); x <= Math.min(LANDS - 1, Math.floor((view.x + 40) / LAND)); x++) {
+    const n = y * LANDS + x, who = home(n), own = seen.lands.find((l) => l.number === n);
+    if (own || (x === x0 && y === y0)) borders.push({ x: x * LAND, y: y * LAND, colour: own ? (own.held ? '#FF5A5A' : own.mine ? '#FFC857' : '#FFFFFF') : '#FFFFFF88', wide: own ? 3 : 1.5 });
+    for (const h of who?.habitats || []) {
+      const a = { x: x * LAND + h.x, y: y * LAND + h.y, taken: h.taken }; if (Math.max(Math.abs(a.x - view.x), Math.abs(a.y - view.y)) > 60) continue;
+      for (const [cx, cy] of h.cells) { glow.push({ x: x * LAND + cx, y: y * LAND + cy, taken: h.taken }); s.full.push([x * LAND + cx, y * LAND + cy]); }
+      if (h.kind === 0 && !gone(a)) animals.push({ ...a, art: seen.species[h.species].art, way: [0, 1] });
+      else if (h.kind && !on) foes.push({ ...a, x: a.x + 0.5, y: a.y + 0.5, art: foe({ ...h, level: who.level }), way: [0, 1] });
+    }
+  }
+  if (hind) animals.push({ ...hind, art: 'hind', way: [1, 0] });
+  const nearby = (a) => Math.max(Math.abs(a.x - view.x), Math.abs(a.y - view.y)) < 70 + all * 40;
+  const camps = [...seen.lands.filter(nearby).map((l) => ({ x: l.x, y: l.y, asleep: l.asleep, mine: l.mine, buildings: l.asleep ? [] : l.buildings, around: AROUND, some: l.number % 12 })), ...(trip?.camps || []).filter(nearby).map((c) => ({ x: c.x, y: c.y, mine: true, some: 3 }))];
+  for (const c of camps) for (let y = -6; y <= 6; y++) for (let x = -6; x <= 6; x++) s.full.push([c.x + x, c.y + y]);
+  const lairs = later ? [] : seen.lairs.filter((l) => !l.asleep && nearby(l)); for (const l of lairs) for (let y = -6; y <= 3; y++) for (let x = -3; x <= 3; x++) s.full.push([l.x + x, l.y + y]);
+  if (on) for (const e of trip.enemies) {
+    foes.push({ ...slides(e, part), art: foe(e), big: e.kind === 4 });
+    if (e.raised) for (let y = -e.reach; y <= e.reach; y++) for (let x = -e.reach; x <= e.reach; x++) s.red.push([e.x + x, e.y + y]); // where its blow falls
+  } else for (const [i, l] of seen.lairs.entries()) if (lairs.includes(l)) foes.push({ x: l.x + 0.5, y: l.y + 1.5, art: BEASTS[i], big: true, hearts: 0, way: [0, 1] });
+  if (on) haunt((_, x, y) => s.echoes.push({ x, y, look: Object.fromEntries(Object.keys(looks).map((k) => [k, 0])) }));
+  if (on && struck > now) s.struck = trip.friend === 7 ? 2 : 1;
+  if (on && !trip.raid) s.aim = aimed();
+  country.show({ key: [planet, tide(), close.map((t) => t.n)].join(), side: SIDE, land: LAND, piece: (x, y) => piece(x, y, 1), tide: tide(), towns: close }, Object.assign(s, { glow, animals, foes, borders, camps, lairs }));
+  if (!calm || country.unfinished || (on && struck > now)) again();
+}
+
 function draw(now) {
   drawing = false;
-  if (!seen) return;
+  if (!seen || document.hidden) return;
   const ratio = devicePixelRatio || 1;
   const w = Math.round(map.clientWidth * ratio), h = Math.round(map.clientHeight * ratio);
   if (map.width !== w || map.height !== h) { map.width = w; map.height = h; }
+  if (slant()) { country.fit(); return scene(now); }
+  pen.setTransform(1, 0, 0, 1, 0, 0);
   let me = trip && { x: trip.x, y: trip.y };
   if (me && from) {
     const part = Math.min(1, (now - from.at) / TICK);
@@ -308,11 +379,14 @@ let gathering = false;
 let next = null; // an act that waits for the next tick
 const TELLS = { friend: 'The animal comes with you.', beaten: 'Beaten.', unguarded: 'No guard is left on this land.', slain: 'The monster is beaten. The labour counts once you are home.', wood: 'One more piece of wood.', stone: 'One more stone.', hurt: 'You were hit.', heart: 'A heart came back.', free: 'Your camp stands.', conquered: 'The camp is conquered. It counts once you are home.', fell: '', late: '' };
 
+const DIRS = Object.fromEntries(Object.entries(WAYS).map(([to, n]) => [n, to.split(',').map(Number)]));
+/** Where a direction on the screen leads. At a slant north lies to the upper right, and the view can be turned. */
+const heads = ([x, y]) => (slant() ? headed(x, y, country.view.turn) : [x, y]);
 let last = 0, onward = false, stuck = 0; // the last way walked, whether it goes on by itself, and for how long it has led nowhere
 function way() {
   const at = [0, 0];
   for (const k of keys) { at[0] += NAMED[k][0]; at[1] += NAMED[k][1]; }
-  const [x, y] = keys.size ? at.map(Math.sign) : push || [0, 0];
+  const [x, y] = keys.size ? heads(at.map(Math.sign)) : push || [0, 0];
   const now = WAYS[x + ',' + y] || 0;
   if (now) last = now;
   return now || (onward ? last : 0);
@@ -334,13 +408,21 @@ function watch(was, now) {
 }
 
 let busy = false;
-const idle = () => paused || !wide() || later || document.hidden || page.busy || Boolean(document.querySelector('dialog[open]'));
+const idle = () => paused || !wide() || later || document.hidden || aside || page.busy || Boolean(document.querySelector('dialog[open]'));
 const tick = async () => {
   if (!walking() || idle() || busy) return;
-  const act = next ?? (gathering ? ACT.gather : way());
+  let act = next ?? (gathering ? ACT.gather : way());
+  if (DIRS[act]) act = steer(act);
   next = null;
   await play(act);
 };
+/** Nobody walks through the houses of a town. The chain would allow it, but this page does not. */
+function steer(act) {
+  const to = past(close, trip.x, trip.y, DIRS[act]);
+  if (!to[0] && !to[1]) say('A house stands in the way.');
+  faces = DIRS[act];
+  return WAYS[to] || 0;
+}
 setInterval(tick, TICK);
 
 async function play(act, added) {
@@ -350,6 +432,8 @@ async function play(act, added) {
     const now = await ask('realm/do', { address: walker(), act, times: 1, added });
     if (was !== trip) return null;
     if (!still.matches && (now.x !== was.x || now.y !== was.y)) from = { x: was.x, y: was.y, at: performance.now() };
+    steppedAt = performance.now();
+    follow(was, now);
     trip = now;
     if (now.said?.includes('strike')) struck = performance.now() + 120;
     const words = (now.said || []).map((s) => TELLS[s]).filter(Boolean);
@@ -358,6 +442,7 @@ async function play(act, added) {
     watch(was, now);
     glance();
     status();
+    crowd.step();
     again();
     if (now.said?.includes('beaten')) { // whoever stood near and is gone
       const far = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
@@ -374,6 +459,7 @@ async function play(act, added) {
   } finally { busy = false; }
 }
 
+let aside = false; // while a trip waits and the player looks at the rest of the page
 const why0 = () => (paused ? 'Paused' : !wide() ? 'The trip waits while you look at the map' : later ? 'This is a later age. The trip waits' : '');
 
 // ---------- what to do next, for the first trips ----------
@@ -387,7 +473,8 @@ function nearest(places) {
   const far = (p) => Math.max(Math.abs(p.x - trip.x), Math.abs(p.y - trip.y));
   const one = places.sort((a, b) => far(a) - far(b))[0];
   if (!one) return '';
-  const turn = Math.round(Math.atan2(one.y - trip.y, one.x - trip.x) / (Math.PI / 4));
+  const [right, down] = slant() ? onScreen(one.x - trip.x, one.y - trip.y, country.view.turn) : [one.x - trip.x, one.y - trip.y];
+  const turn = Math.round(Math.atan2(down, right) / (Math.PI / 4));
   return plural(far(one), 'square', 'squares') + ' ' + ARROWS[(turn + 8) % 8];
 }
 /** Whether the player stands on the land that this trip attacks. */
@@ -460,7 +547,9 @@ function compass() {
   return !to ? '' : Math.max(Math.abs(to.x - trip.x), Math.abs(to.y - trip.y)) < 3 ? to.words + ' is right here.' + (aim === 'home' ? ' Press “Go home”.' : '') : to.words + ' is ' + nearest([to]) + '.';
 }
 
-const say = (words) => { $('news').textContent = words; };
+let told = 0;
+/** Over the full picture a line goes away by itself, for the eye only. */
+const say = (words) => { const n = $('news'); n.textContent = words; n.classList.remove('past'); clearTimeout(told); told = setTimeout(() => n.classList.add('past'), 6000); };
 
 /** The monster close by and its hearts, in words. */
 const lurking = () => trip.enemies.find((one) => one.kind === 4 && Math.max(Math.abs(one.x - trip.x), Math.abs(one.y - trip.y)) <= 40);
@@ -477,7 +566,11 @@ function status() {
   $('goal-off').hidden = !on || Boolean(trip.raid || aim || lurking());
   $('goal').hidden = !next;
   if ($('goal-words').textContent !== next) $('goal-words').textContent = next;
-  $('stage').classList.toggle('on', Boolean(on));
+  $('stage').classList.toggle('afoot', Boolean(on) && !aside);
+  document.body.classList.toggle('walks', Boolean(on) && !aside);
+  $('back-in').hidden = !on || !aside;
+  $('set-out').hidden = Boolean(on) || !seen.reached;
+  for (const id of ['north', 'left-turn', 'right-turn']) $(id).disabled = !slant();
   map.classList.toggle('walks', Boolean(on && wide()));
   const why = on ? why0() : '';
   $('paused').hidden = !why;
@@ -527,14 +620,24 @@ const does = {
   camp: () => { next = attacking() ? ACT.conquer : ACT.camp; },
   home: () => { next = ACT.home; },
   onward: () => goOn(!onward),
+  near: () => crowd.near()?.does(),
+  left: () => turn(-1), right: () => turn(1), north: () => turn(-country.view.turn),
   pause: () => { paused = !paused; if (!paused) say(''); status(); },
 };
+function turn(by) {
+  if (!slant()) return;
+  country.view.turn = (country.view.turn + by + 4) % 4;
+  $('needle').dataset.turn = country.view.turn;
+  if (by && walking()) say(country.view.turn ? 'North is ' + ARROWS[(Math.round(Math.atan2(...onScreen(0, -1, country.view.turn).reverse()) / (Math.PI / 4)) + 8) % 8] + ' now.' : 'North is at the upper right again.');
+  status(); again();
+}
+$('north').onclick = () => turn(-country.view.turn); $('left-turn').onclick = () => turn(-1); $('right-turn').onclick = () => turn(1);
 for (const [id, act] of Object.entries(does)) if ($(id)) $(id).onclick = () => { if (walking() && !document.querySelector('dialog[open]')) act(); };
 $('gather').addEventListener('pointerdown', (e) => { gathering = true; $('gather').setPointerCapture(e.pointerId); });
 for (const end of ['pointerup', 'pointercancel']) $('gather').addEventListener(end, () => { gathering = false; });
 $('gather').addEventListener('click', (e) => { if (e.detail === 0) gathering = !gathering; }); // from the keyboard it goes on until pressed again
 
-arrows($('stage').querySelector('.pad'), (to) => { push = to; }, (act) => { next = last = act; }, middle);
+arrows($('stage').querySelector('.pad'), (to) => { push = to; }, (act) => { next = last = WAYS[heads(DIRS[act])]; }, middle);
 
 addEventListener('keydown', (e) => {
   if (typing(e)) return;
@@ -545,13 +648,13 @@ addEventListener('keydown', (e) => {
     if (!walking() && document.activeElement !== map && k.startsWith('Arrow')) return; // the page scrolls
     e.preventDefault();
     if (walking() && wide()) keys.add(k);
-    else { view.x += NAMED[k][0] * view.zoom / 12; view.y += NAMED[k][1] * view.zoom / 12; hold(); }
+    else { const [x, y] = heads(NAMED[k]); view.x += x * view.zoom / 12; view.y += y * view.zoom / 12; hold(); }
     return;
   }
   if (!walking() || e.repeat || document.querySelector('dialog[open]')) return;
-  if (k === ' ' && e.target.tagName === 'BUTTON') return; // it presses that button
+  if ((k === ' ' || k === 'Enter') && e.target.tagName === 'BUTTON') return; // it presses that button
   if (k === 'g') gathering = true;
-  const act = { ' ': 'strike', e: 'friend', c: 'camp', h: 'home', p: 'pause', r: 'onward' }[k];
+  const act = { Enter: 'near', q: 'left', x: 'right', n: 'north', ' ': 'strike', e: 'friend', c: 'camp', h: 'home', p: 'pause', r: 'onward' }[k];
   if (act) { e.preventDefault(); does[act](); }
 });
 addEventListener('keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys.delete(k); if (k === 'g') gathering = false; });
@@ -561,6 +664,7 @@ function hold() { view.x = Math.max(0, Math.min(SIDE, view.x)); view.y = Math.ma
 let drag = null;
 const toward = (e) => {
   const dx = e.offsetX - map.clientWidth / 2, dy = e.offsetY - map.clientHeight / 2;
+  if (slant()) { push = Math.hypot(dx, dy) < 12 ? null : headed(dx, dy * 2, country.view.turn); return; }
   const turn = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * Math.PI / 4;
   push = Math.hypot(dx, dy) < 12 ? null : [Math.round(Math.cos(turn)), Math.round(Math.sin(turn))];
 };
@@ -574,6 +678,11 @@ map.addEventListener('pointermove', (e) => {
   if (drag.walks) return toward(e);
   const scale = view.zoom / Math.min(map.clientWidth, map.clientHeight);
   drag.moved ||= Math.hypot(e.offsetX - drag.x, e.offsetY - drag.y) > 6;
+  if (slant()) {
+    const k = devicePixelRatio > 2 ? 2 : devicePixelRatio, [ax, ay] = country.spot(drag.x * k, drag.y * k), [bx, by] = country.spot(e.offsetX * k, e.offsetY * k);
+    if (drag.moved) { view.x += ax - bx; view.y += ay - by; drag.x = e.offsetX; drag.y = e.offsetY; hold(); }
+    return;
+  }
   view.x = drag.vx - (e.offsetX - drag.x) * scale;
   view.y = drag.vy - (e.offsetY - drag.y) * scale;
   hold();
@@ -581,7 +690,7 @@ map.addEventListener('pointermove', (e) => {
 map.addEventListener('pointerup', (e) => {
   if (drag && !drag.walks && !drag.moved && !walking()) { // a temple or an own camp close to the finger
     const scale = view.zoom / Math.min(map.clientWidth, map.clientHeight);
-    const x = view.x + (e.offsetX - map.clientWidth / 2) * scale, y = view.y + (e.offsetY - map.clientHeight / 2) * scale;
+    const k = Math.min(2, devicePixelRatio), [x, y] = slant() ? country.spot(e.offsetX * k, e.offsetY * k) : [view.x + (e.offsetX - map.clientWidth / 2) * scale, view.y + (e.offsetY - map.clientHeight / 2) * scale];
     const spot = spots().map((s) => ({ ...s, far: Math.hypot(s.x - x, s.y - y) / scale })).sort((a, b) => a.far - b.far)[0];
     if (spot?.far < 26) { $('start').value = spot.land; targets(); plan(); say(spot.words + ' is where you begin.'); } else if (Math.min(x, y) >= 0 && Math.max(x, y) < SIDE) about(Math.floor(y / LAND) * LANDS + Math.floor(x / LAND)); else beyond(Math.floor(x / SIDE), Math.floor(y / SIDE));
   }
@@ -869,6 +978,7 @@ function ended() {
   $('end-acts').querySelector('.go').hidden = !pays;
   $('end-acts').querySelector('.cancel').textContent = pays ? 'Later' : 'Done';
   $('end').querySelector('.wrong').hidden = true;
+  crowd.home(t.fell);
   $('end').showModal();
   $('end-title').focus();
   show();
@@ -888,19 +998,41 @@ $('begin').onsubmit = async (e) => {
     later = 0; $('when').value = '0';
     did = nothingYet();
     keepDeeds(tripKey(), did);
-    paused = false; from = null;
+    paused = false; from = null; aside = false; faces = [0, 1]; crowd.reset();
     aim = $('aim').value; last = 0; onward = false; middle.setAttribute('aria-pressed', 'false');
     view = { x: trip.x, y: trip.y, zoom: 32 };
     listen(trip.start, true);
     say(seen.gates.some((g) => Math.floor(g.y / LAND) * LANDS + Math.floor(g.x / LAND) === Number($('start').value)) ? 'You leave the temple.' : 'You leave your camp.');
     show();
     map.focus({ preventScroll: true });
-    $('stage').scrollIntoView({ block: 'start' });
+    crowd.begins();
   } catch (error) { wrong.textContent = whyNot(error); wrong.hidden = false; }
 };
 
 // ---------- the page ----------
 
+let looked = false; // the page opens on the first town, not on a map
+const LEFT = 'dukat-world-left';
+/** Whether the player comes straight back from the own city. Then the walk goes on at once. */
+function returns() { try { const was = sessionStorage.getItem(LEFT); sessionStorage.removeItem(LEFT); return was === tripKey(); } catch { return false; } }
+const crowd = company({
+  seen: () => seen, trip: () => trip, planet: () => planet, towns: () => close, say, changed: () => { crowd.step(); again(); }, focus: () => map.focus({ preventScroll: true }),
+  leave: () => { try { sessionStorage.setItem(LEFT, tripKey()); } catch { /* then the trip waits */ } location.href = 'city.html#walk'; },
+  facts: () => { const mine = seen?.lands.filter((l) => l.mine) || []; return { lands: mine.length, built: mine.reduce((n, l) => n + l.buildings.filter(Boolean).length, 0), won: seen?.animals.length || 0, riddles: page.me && seen ? riddles(mineHere()) : 0, sailed: seen?.did?.[9] ? 1 : 0 }; },
+});
+/** Leaves the walk for the rest of the page, and goes back into it. */
+$('to-page').onclick = () => { $('menu-box').close(); if (walking()) { aside = paused = true; crowd.hush(); status(); if ($('jumps').hidden) scrollTo(0, 0); else $('jumps').scrollIntoView(); } again(); };
+$('back-in').onclick = () => { aside = paused = false; status(); again(); map.focus({ preventScroll: true }); };
+$('menu').onclick = () => { $('to-page').textContent = walking() && !aside ? 'Lands, animals and labours' : 'Back to the world'; $('menu-box').showModal(); };
+// After a box is closed the keys walk again, instead of opening it once more.
+for (const box of document.querySelectorAll('dialog')) box.addEventListener('close', () => { if (walking() && !aside && !document.querySelector('dialog[open]')) map.focus({ preventScroll: true }); });
+let setting = false; // two quick presses are one
+$('set-out').onclick = async () => {
+  if (setting) return;
+  setting = true;
+  if ((walker() || await goes()) && !walking() && !$('begin').hidden) $('begin').requestSubmit();
+  setTimeout(() => { setting = false; }, 1200);
+};
 const spots = () => [...seen.gates.map((g, i) => ({ x: g.x, y: g.y, land: Math.floor(g.y / LAND) * LANDS + Math.floor(g.x / LAND), words: 'Temple of ' + seen.temples[i] })),
   ...seen.lands.filter((l) => l.mine && !l.wet).map((l) => ({ x: l.x, y: l.y, land: l.number, words: 'My camp on ' + landName(l.number) }))];
 
@@ -1021,7 +1153,7 @@ function show() {
   const me = page.me;
   block(seen.height);
   $('name').textContent = seen.name;
-  document.title = seen.name + ' on the practice chain';
+  document.title = seen.name + ' · The Block Worlds';
   $('age').textContent = 'This is the age of the ' + seen.ages[seen.age].toLowerCase() + (seen.nextAge ? '. Perun has called the rivers, and the sea rises. The next age, the ' + seen.ages[seen.age + 1].toLowerCase() + ', begins in ' + days(seen.nextAge) + '.' : '. The sea stands at its highest.');
   $('closed').hidden = Boolean(me) || walking();
   $('begin').hidden = !walker() || walking() || !seen.reached;
@@ -1139,7 +1271,8 @@ async function look() {
   const first = !trip && got.trip;
   seen = dress(got);
   if (!got.trip) trip = null;
-  else if (first) { trip = got.trip; did = deeds(tripKey()) || nothingYet(); if (walking()) { view = { x: trip.x, y: trip.y, zoom: 32 }; paused = true; say('Your trip waited for you.'); listen(trip.start); } }
+  else if (first) { trip = got.trip; did = deeds(tripKey()) || nothingYet(); if (walking()) { view = { x: trip.x, y: trip.y, zoom: 32 }; paused = !returns(); say(paused ? 'Your trip waited for you.' : 'You step out of Kocúrkovo.'); listen(trip.start); } }
+  if (!looked && !later) { looked = true; if (!walking()) { const g = seen.gates[0]; if (g) view = { x: g.x, y: g.y, zoom: 32 }; } }
   islands();
   show();
 }
@@ -1171,14 +1304,19 @@ for (const b of $('jumps').querySelectorAll('button')) b.onclick = () => {
 
 const GUEST = 'dukat-world-guest';
 try { guest = sessionStorage.getItem(GUEST) || ''; } catch { /* this browser keeps nothing */ }
-$('try').onclick = async () => {
+/** Gets an address nobody has a key for, for a walk without a wallet. */
+async function goes() {
   try {
     guest = (await ask('realm/guest')).address;
     try { sessionStorage.setItem(GUEST, guest); } catch { /* then until the page is loaded again */ }
     await page.look();
-    $('begin').scrollIntoView({ block: 'start' });
-    $('start').focus({ preventScroll: true });
-  } catch (e) { say(whyNot(e)); }
+    return true;
+  } catch (e) { say(whyNot(e)); return false; }
+}
+$('try').onclick = async () => {
+  if (!(await goes())) return;
+  $('begin').scrollIntoView({ block: 'start' });
+  $('start').focus({ preventScroll: true });
 };
 
 await begin(look);

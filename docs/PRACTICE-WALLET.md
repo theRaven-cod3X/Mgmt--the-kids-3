@@ -50,7 +50,7 @@ If you start another practice chain, press **Connect Keplr** again. Each chain h
 
 The page's second room, **Game**, plays matches against Pip on the chain, where your worlds can then grow. It needs a chain made with a `dukatd` that has the game. [How it works](LIFE-MINING.md). In the terminal, `dukat-wallet world` does the same.
 
-The third room, **World**, is Slovjacko: you walk in from a temple, win animals over and free a land, and the chain makes them NFTs. It also needs a chain made with a `dukatd` that has it. [How it works](REALM.md).
+The third room, **Block Worlds**, is the wide world of Slovjacko with your own city Kocúrkovo in it: you walk in from a temple, win animals over and free a land, and the chain makes them NFTs. It also needs a chain made with a `dukatd` that has it. [How it works](REALM.md).
 
 The page's **Senate** has the elections, letters to the Senate, the Games of Life, grants and honours. [How it works](#elect-the-senate). A sealed ballot is remembered in this browser, so open it in the browser where you sealed it.
 

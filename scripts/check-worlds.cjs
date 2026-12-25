@@ -1,0 +1,94 @@
+// Plays The Block Worlds in a real browser, with a small stand-in for the chain: one press into the world, the walk to the
+// gate, the city and back, the menu, the roles, a quarrel, turned views, larger text and quick presses.
+// Usage: CHROMIUM_PATH=... node scripts/check-worlds.cjs pictures [390x844]
+const assert = require('node:assert/strict'), fs = require('node:fs'), http = require('node:http'), path = require('node:path'), { pathToFileURL } = require('node:url');
+const root = path.join(__dirname, '../tools/dukat-chain/cmd/dukat-wallet/page'), sizes = ['320x640', '390x844', '568x320', '1280x800'];
+const csp = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+const mime = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const temple = { x: 2944, y: 3456 }; // the first gate of the planet that grows from the seed "Pip"
+const WAYS = { 1: [0, -1], 2: [1, -1], 3: [1, 0], 4: [1, 1], 5: [0, 1], 6: [-1, 1], 7: [-1, 0], 8: [-1, -1] };
+const named = (...names) => names.map((name) => ({ name, gift: 'A gift', myth: 'A story', does: 'It strikes', hearts: 6 }));
+
+/** A stand-in for the chain: the real land, one guest who walks on it, and enemies that stand still. */
+async function chain() {
+  const M = await import(pathToFileURL(path.join(__dirname, '../public/planet-map.js'))), kept = new Map();
+  const land = (x, y, step) => { const k = `${x} ${y} ${step}`; if (!kept.has(k)) { const all = M.look('Pip', x, y, 256, step); let r; do r = all.next(); while (!r.done); kept.set(k, r.value); } return kept.get(k); };
+  const tile = (x, y) => land(x - x % 256, y - y % 256, 1).tiles[y % 256 * 256 + x % 256];
+  const enemy = (dx, dy, more) => ({ kind: 1, x: temple.x + dx, y: temple.y + dy, hearts: 2, level: 1, reach: 1, ...more });
+  const fresh = () => ({ number: 1, tide: 0, tick: 0, maxTicks: 6000, ...temple, hearts: 5, wood: 0, stone: 0, beaten: 0, friend: -1, enemies: [enemy(-14, -10), enemy(14, 10, { raised: 2, awake: true }), enemy(12, 12, { kind: 4, beast: 1, hearts: 6 })], finds: [], camps: [], new: 0, land: 0, level: 1, guards: 4, safe: true, camp: 'no', near: null, over: false, slain: [], said: [] });
+  let trip = null, begun = 0;
+  const base = { chainId: 'check', height: 9, seed: 'Pip', name: 'Slovjacko', tide: 0, age: 0, ages: ['Highlands', 'Mainland', 'Wetlands', 'Islands', 'Atolls', 'Last peaks'], nextAge: 7e6, mintFee: '0.01 DUKT', landsEach: 4, reached: true, gates: [temple, { x: 5120, y: 9000 }], temples: ['Zeus', 'Hera'],
+    species: named('Tortoise', 'Bee', 'Hare', 'Seal', 'Goat', 'Frog', 'Ant', 'Owl', 'Raven'), beasts: named('Lion', 'Hydra', 'Boar', 'Bird', 'Bull', 'Cerberus'), lairs: [], lands: [], animals: [], patrons: [], patron: 0, labours: [], did: [], formations: named('Line'), shipCost: {}, swears: false, trips: 0 };
+  return { begun: () => begun, answer(url, body) {
+    const q = url.searchParams, at = url.pathname.slice(4);
+    if (at === '/realm') return { ...base, trip };
+    if (at === '/realm/guest') return { address: 'dukat1guest' };
+    if (at === '/realm/begin') { begun++; return trip = fresh(); }
+    if (at === '/realm/map') { const g = land(Number(q.get('x')), Number(q.get('y')), Number(q.get('step'))), text = (a) => Buffer.from(a).toString('base64'); return { tiles: text(g.tiles), heights: text(g.heights) }; }
+    if (at === '/realm/land') return { level: 1, habitats: [] };
+    if (at === '/realm/echoes') return { echoes: [] };
+    if (at === '/planets') return { endless: true, planets: [{ id: 0, east: 0, south: 0, name: 'Slovjacko', of: 0, tide: 0, found: true }] };
+    if (at === '/chain') return { chainId: 'check' };
+    if (at !== '/realm/do' || !trip) return {};
+    const w = WAYS[body.act]; trip.tick += body.times || 1; trip.over = body.act === 13;
+    for (let i = 0; w && i < (body.times || 1); i++) if (tile(trip.x + w[0], trip.y + w[1]) > 1) { trip.x += w[0]; trip.y += w[1]; }
+    const now = structuredClone(trip); if (trip.over) trip = null; return now;
+  } };
+}
+
+async function check(browser, folder, size) {
+  const stand = await chain(), server = http.createServer(async (req, res) => {
+    const url = new URL(req.url, 'http://localhost'), name = url.pathname.slice(1), type = mime[path.extname(name)];
+    if (name.startsWith('api/')) { let text = ''; for await (const d of req) text += d; res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(stand.answer(url, text ? JSON.parse(text) : {}))); return; }
+    if (!type || !/^[\w-]+\.\w+$/.test(name) || !fs.existsSync(path.join(root, name))) { res.writeHead(404).end(); return; }
+    res.writeHead(200, { 'Content-Type': type, 'Content-Security-Policy': csp }).end(fs.readFileSync(path.join(root, name)));
+  });
+  await new Promise((done) => server.listen(0, '127.0.0.1', done));
+  const origin = `http://127.0.0.1:${server.address().port}`, [width, height] = size.split('x').map(Number), errors = [];
+  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: size === '320x640' ? 'reduce' : 'no-preference', colorScheme: size === '390x844' ? 'dark' : 'light' }), page = await context.newPage();
+  page.setDefaultTimeout(8000); page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (e) => { if (e.type() === 'error') errors.push(e.text()); }); page.on('request', (r) => { if (!r.url().startsWith(origin)) errors.push(r.url()); });
+  const text = (s) => page.locator(s).textContent(), wait = (ms) => page.waitForTimeout(ms), here = () => page.evaluate(() => fetch('/api/realm').then((r) => r.json()).then((r) => [r.trip.x, r.trip.y]));
+  const shot = async (name) => {
+    await wait(350); await page.screenshot({ path: path.join(folder, `${size}-${name}.png`) });
+    const problems = await page.evaluate(() => {
+      const wrong = [], open = document.querySelector('dialog[open]');
+      if (document.querySelector('script:not([src])')) wrong.push('inline script');
+      if (document.documentElement.scrollWidth > innerWidth + 1 || (open && open.scrollWidth > open.clientWidth + 1)) wrong.push('sideways');
+      for (const e of (open || document).querySelectorAll('button,a.button')) { const r = e.getBoundingClientRect(); if (!e.getClientRects().length) continue; if (Math.min(r.width, r.height) < 40) wrong.push(`small ${e.id || e.textContent} ${r.width} x ${r.height}`); if (r.left < -1 || r.right > innerWidth + 1) wrong.push('outside ' + (e.id || e.textContent)); if (!open && document.body.classList.contains('walks') && (r.top < -1 || r.bottom > innerHeight + 1)) wrong.push('below ' + (e.id || e.textContent)); }
+      const boxes = document.body.classList.contains('walks') && !open ? ['.pad', '#acts', '#menu', '#under', '.zoom', '#talk', '#goal'].map((s) => [s, document.querySelector(s)]).filter(([, e]) => e && e.getClientRects().length).map(([s, e]) => [s, e.getBoundingClientRect()]) : [];
+      for (const [i, [a, p]] of boxes.entries()) for (const [b, q] of boxes.slice(i + 1)) if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 3 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 3) wrong.push(`${a} lies over ${b}`);
+      return wrong;
+    });
+    assert.deepEqual(problems, [], `${size} ${name}`);
+  };
+  await page.goto(origin + '/realm.html'); await page.evaluate(() => localStorage.setItem('dukat-world-life', '{"role":"judge"}')); await page.reload();
+  await page.waitForSelector('#set-out:not([hidden])'); await wait(1500);
+  assert.equal(await text('h1'), 'The Block Worlds'); await shot('page');
+  await page.dblclick('#set-out'); await page.waitForSelector('#story-box[open]'); await shot('story'); await page.click('#story-box [data-close]');
+  assert.equal(stand.begun(), 1, 'two quick presses begin one trip'); await wait(600); await shot('town');
+  const button = page.locator('#town-act');
+  for (let i = 0; i < 60 && !/quarrel/.test(await button.textContent()); i++) await wait(100);
+  await button.click(); await shot('quarrel'); await page.locator('#case-say button').first().click(); assert.ok(await text('#case-end')); await page.click('#case-box [data-close]');
+  assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem('dukat-world-life'))).judged, 1);
+  await page.click('#menu'); await shot('menu'); await page.click('[data-open="role-box"]'); await shot('roles'); await page.click('#role-box [data-close]');
+  if (await page.locator('#menu-box').evaluate((d) => d.open)) await page.keyboard.press('Escape');
+  await page.keyboard.down('ArrowDown'); await page.keyboard.down('ArrowRight'); // east along the street, which leads down and right
+  for (let i = 0; i < 80 && !/Enter K/.test(await button.textContent()); i++) await wait(80);
+  await page.keyboard.up('ArrowDown'); await page.keyboard.up('ArrowRight'); await wait(400);
+  const left = await here(); assert.ok(left[0] > temple.x + 8 && Math.abs(left[1] - temple.y) < 3, `at the gate, not at ${left}`); await shot('gate');
+  await page.keyboard.press('Enter'); await page.waitForURL(/city\.html/); await page.waitForSelector('#walk-out'); await wait(800); await shot('city');
+  await page.click('#walk-out'); await page.waitForURL('**/realm.html'); await page.waitForSelector('body.walks'); assert.deepEqual(await here(), left, 'back at the same place');
+  assert.match(await text('#news'), /step out of Kocúrkovo/);
+  for (let i = 0; i < 4; i++) { await page.click('#right-turn'); await wait(200); if (i === 1) await shot('turned'); }
+  await page.click('#further'); await wait(700); await shot('far'); await page.click('#further'); await wait(500); await shot('map'); await page.click('#closer'); await page.click('#closer');
+  await page.evaluate(() => { document.documentElement.style.fontSize = '150%'; }); await wait(300); await shot('larger-text'); await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
+  await page.click('#menu'); await page.click('#to-page'); await page.waitForSelector('#back-in:not([hidden])'); await shot('lands'); await page.click('#back-in'); assert.ok(await page.evaluate(() => document.body.classList.contains('walks')));
+  await page.click('#home'); await page.waitForSelector('#end[open]'); assert.match(await text('#end-title'), /You are home/); await shot('home');
+  assert.deepEqual(errors, [], size); await context.close(); server.close(); console.log(`${size} is fine`);
+}
+
+(async () => {
+  const { chromium } = require('playwright'), [folder = 'pictures', only] = process.argv.slice(2); fs.mkdirSync(folder, { recursive: true });
+  const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+  try { for (const size of only ? [only] : sizes) await check(browser, folder, size); } finally { await browser.close(); }
+})().catch((e) => { console.error(e); process.exit(1); });
