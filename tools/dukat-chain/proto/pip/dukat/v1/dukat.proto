@@ -300,6 +300,8 @@ message Worker {
   uint32 answer = 8;
   uint32 characters = 9;
   uint32 worlds = 10;
+  // Micro-dukáty this validator has earned with these jobs, without the pay for training.
+  string earned = 11;
 }
 
 message QueryTaskRequest {

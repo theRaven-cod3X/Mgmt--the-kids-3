@@ -102,7 +102,7 @@ A program on this computer can let a character of the adults' [world game](REALM
 }
 ```
 
-The answer is `{ "move": "tease", "words": "..." }`. The limits are 400 characters for `who`, 10 remembered facts and 2 to 6 moves of 160 characters each, and `en`, `sk` or `cs`.
+The answer is `{ "move": "tease", "words": "..." }`. The limits are 400 characters for `who`, 10 remembered facts and 2 to 6 moves of 160 characters each, and `en`, `sk` or `cs`. An optional `says` holds up to three lines of 200 characters that were written for this character, as a model of its voice.
 
 - **Leave out the move of last time.** In the first exam on a laptop each god chose the same move every time, though a sensible one.
 - **The model picks one move** from a shuffled list. In English it then says it in its own words. In Slovak and Czech `words` is always `null` for now, because most of Gemma's lines there had wrong or invented words. The game then shows a line of its own.
