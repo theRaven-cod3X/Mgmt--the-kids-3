@@ -2106,6 +2106,15 @@ export const words: Book = {
 	'The passphrase now': 'Frasa laluan sekarang',
 	'The new passphrase': 'Frasa laluan baharu',
 	'The old key files are deleted once every wallet opens with the new lock. The addresses and the 24 words stay the same. Older versions of this app and of dukat-wallet cannot open them any more, and a copy that you made earlier keeps its old lock.': 'Fail kunci lama dipadam selepas setiap dompet dapat dibuka dengan kunci baharu. Alamat dan 24 perkataan kekal sama. Versi lama aplikasi ini dan dukat-wallet tidak dapat membukanya lagi, dan salinan yang anda buat lebih awal mengekalkan kunci lamanya.',
+	'Planet {0}': 'Planet {0}',
+	'Planet {0}, growing now': 'Planet {0}, sedang membesar',
+	'The next planet begins by itself as soon as this one is ready.': 'Planet seterusnya bermula sendiri sebaik sahaja yang ini siap.',
+	'Within a few minutes its land becomes a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'Dalam beberapa minit tanahnya menjadi sebahagian daripada Dunia Blok. Semua orang boleh berjalan di planet pertama, dan kapal belayar ke planet yang kemudian.',
+	'False drawings': 'Lukisan palsu',
+	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'Setiap pengesah menyemak lukisan pengesah lain. Yang palsu pertama ialah amaran. Setiap yang berikutnya mengurangkan 5% pegangan pengesah yang menghantarnya.',
+	'{0} false, the last one on planet {1}': '{0} palsu, yang terakhir di planet {1}',
+	'It has lost {0}.': 'Ia telah kehilangan {0}.',
+	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'Pegangan miliknya sendiri mesti kembali kepada 1,000 DUKT sebelum {0}. Jika tidak, ia mungkin perlu berehat.',
 };
 
 export const chain: Book = {

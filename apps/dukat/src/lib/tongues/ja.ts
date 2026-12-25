@@ -2106,6 +2106,15 @@ export const words: Book = {
 	'The passphrase now': '今のパスフレーズ',
 	'The new passphrase': '新しいパスフレーズ',
 	'The old key files are deleted once every wallet opens with the new lock. The addresses and the 24 words stay the same. Older versions of this app and of dukat-wallet cannot open them any more, and a copy that you made earlier keeps its old lock.': 'すべてのウォレットが新しいロックで開いたら、古い鍵ファイルは消されます。アドレスと 24 の言葉は変わりません。このアプリと dukat-wallet の古いバージョンでは開けなくなります。以前に作ったコピーは古いロックのままです。',
+	'Planet {0}': '惑星 {0}',
+	'Planet {0}, growing now': '惑星 {0}（成長中）',
+	'The next planet begins by itself as soon as this one is ready.': 'この惑星ができあがると、次の惑星がひとりでに始まります。',
+	'Within a few minutes its land becomes a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': '数分のうちに、その土地はブロックの世界の一部になります。最初の惑星はだれでも歩けて、あとの惑星へは船で行きます。',
+	'False drawings': 'まちがった図',
+	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'どのバリデーターも、ほかのバリデーターの図を確かめます。最初のまちがいは警告です。その後は 1 回ごとに、送ったバリデーターのステークが 5% 減ります。',
+	'{0} false, the last one on planet {1}': 'まちがい {0} 回、最後は惑星 {1}',
+	'It has lost {0}.': '{0} を失いました。',
+	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': '{0} までに、自分のステークを 1,000 DUKT に戻す必要があります。戻らないと、休むことになるかもしれません。',
 };
 
 export const chain: Book = {

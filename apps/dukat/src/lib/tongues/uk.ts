@@ -2106,6 +2106,15 @@ export const words: Book = {
 	'The passphrase now': 'Теперішня парольна фраза',
 	'The new passphrase': 'Нова парольна фраза',
 	'The old key files are deleted once every wallet opens with the new lock. The addresses and the 24 words stay the same. Older versions of this app and of dukat-wallet cannot open them any more, and a copy that you made earlier keeps its old lock.': 'Старі файли ключів видаляються, коли кожен гаманець відкриється новим замком. Адреси і 24 слова лишаються ті самі. Старіші версії цього застосунку і dukat-wallet їх більше не відкриють, а зроблена раніше копія збереже старий замок.',
+	'Planet {0}': 'Планета {0}',
+	'Planet {0}, growing now': 'Планета {0}, зараз росте',
+	'The next planet begins by itself as soon as this one is ready.': 'Наступна планета почнеться сама, щойно ця буде готова.',
+	'Within a few minutes its land becomes a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'За кілька хвилин її земля стане частиною Світів із блоків. Першою планетою може ходити кожен, а до наступних пливе корабель.',
+	'False drawings': 'Хибні малюнки',
+	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'Кожен валідатор перевіряє малюнки інших. Перший хибний — це попередження. Кожен наступний коштує валідатору, який його надіслав, 5% внеску.',
+	'{0} false, the last one on planet {1}': 'Хибних: {0}, останній на планеті {1}',
+	'It has lost {0}.': 'Він втратив {0}.',
+	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'Його власний внесок має до {0} знову стати 1000 DUKT. Інакше йому, можливо, доведеться відпочивати.',
 };
 
 export const chain: Book = {

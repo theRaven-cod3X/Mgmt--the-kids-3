@@ -2106,6 +2106,15 @@ export const words: Book = {
 	'The passphrase now': 'Die jetzige Passphrase',
 	'The new passphrase': 'Die neue Passphrase',
 	'The old key files are deleted once every wallet opens with the new lock. The addresses and the 24 words stay the same. Older versions of this app and of dukat-wallet cannot open them any more, and a copy that you made earlier keeps its old lock.': 'Die alten Schlüsseldateien werden gelöscht, sobald jede Wallet mit dem neuen Schloss aufgeht. Die Adressen und die 24 Wörter bleiben gleich. Ältere Versionen dieser App und von dukat-wallet können sie nicht mehr öffnen, und eine frühere Kopie behält ihr altes Schloss.',
+	'Planet {0}': 'Planet {0}',
+	'Planet {0}, growing now': 'Planet {0}, wächst gerade',
+	'The next planet begins by itself as soon as this one is ready.': 'Der nächste Planet beginnt von selbst, sobald dieser fertig ist.',
+	'Within a few minutes its land becomes a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'In wenigen Minuten gehört sein Land zu den Blockwelten. Auf dem ersten Planeten können alle gehen, und zu den späteren fährt ein Schiff.',
+	'False drawings': 'Falsche Zeichnungen',
+	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'Jeder Validator prüft die Zeichnungen der anderen. Die erste falsche ist eine Warnung. Jede weitere kostet den Validator, der sie geschickt hat, 5 % seines Stakes.',
+	'{0} false, the last one on planet {1}': '{0} falsch, zuletzt auf Planet {1}',
+	'It has lost {0}.': 'Er hat {0} verloren.',
+	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'Sein eigener Stake muss bis {0} wieder 1.000 DUKT betragen. Sonst muss er vielleicht ruhen.',
 };
 
 export const chain: Book = {

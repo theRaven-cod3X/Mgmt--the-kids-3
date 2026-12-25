@@ -2106,6 +2106,15 @@ export const words: Book = {
 	'The passphrase now': 'Adgangssætningen nu',
 	'The new passphrase': 'Den nye adgangssætning',
 	'The old key files are deleted once every wallet opens with the new lock. The addresses and the 24 words stay the same. Older versions of this app and of dukat-wallet cannot open them any more, and a copy that you made earlier keeps its old lock.': 'De gamle nøglefiler slettes, når alle wallets åbner med den nye lås. Adresserne og de 24 ord bliver de samme. Ældre versioner af appen og af dukat-wallet kan ikke åbne dem mere, og en kopi, du lavede tidligere, beholder sin gamle lås.',
+	'Planet {0}': 'Planet {0}',
+	'Planet {0}, growing now': 'Planet {0}, vokser nu',
+	'The next planet begins by itself as soon as this one is ready.': 'Den næste planet begynder af sig selv, så snart denne er klar.',
+	'Within a few minutes its land becomes a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'Inden for få minutter bliver dens land en del af Blokverdenerne. Alle kan gå på den første planet, og et skib sejler til de senere.',
+	'False drawings': 'Falske tegninger',
+	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'Hver validator tjekker de andres tegninger. Den første falske er en advarsel. Hver senere koster 5 % af staken hos den validator, der sendte den.',
+	'{0} false, the last one on planet {1}': '{0} falske, den sidste på planet {1}',
+	'It has lost {0}.': 'Den har mistet {0}.',
+	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'Dens egen stake skal være tilbage på 1.000 DUKT senest {0}. Ellers må den måske holde pause.',
 };
 
 export const chain: Book = {

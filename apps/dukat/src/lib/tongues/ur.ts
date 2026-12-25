@@ -2106,6 +2106,15 @@ export const words: Book = {
 	'The passphrase now': 'موجودہ پاس فریز',
 	'The new passphrase': 'نیا پاس فریز',
 	'The old key files are deleted once every wallet opens with the new lock. The addresses and the 24 words stay the same. Older versions of this app and of dukat-wallet cannot open them any more, and a copy that you made earlier keeps its old lock.': 'جب ہر والیٹ نئے تالے سے کھل جائے تو پرانی کلید کی فائلیں مٹا دی جاتی ہیں۔ پتے اور 24 الفاظ وہی رہتے ہیں۔ اس ایپ اور dukat-wallet کے پرانے ورژن انہیں پھر نہیں کھول سکتے، اور پہلے بنائی گئی نقل میں پرانا تالا ہی رہتا ہے۔',
+	'Planet {0}': 'سیارہ {0}',
+	'Planet {0}, growing now': 'سیارہ {0}، ابھی بڑھ رہا ہے',
+	'The next planet begins by itself as soon as this one is ready.': 'اس کے تیار ہوتے ہی اگلا سیارہ خود شروع ہو جاتا ہے۔',
+	'Within a few minutes its land becomes a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'چند منٹ میں اس کی زمین بلاکوں کی دنیاؤں کا حصہ بن جاتی ہے۔ پہلے سیارے پر سب چل سکتے ہیں، اور بعد والوں تک جہاز جاتا ہے۔',
+	'False drawings': 'غلط ڈرائنگز',
+	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'ہر ویلیڈیٹر دوسروں کی ڈرائنگز جانچتا ہے۔ پہلی غلط ڈرائنگ ایک تنبیہ ہے۔ اس کے بعد ہر ایک پر بھیجنے والے ویلیڈیٹر کے اسٹیک کا 5% جاتا ہے۔',
+	'{0} false, the last one on planet {1}': '{0} غلط، آخری سیارہ {1} پر',
+	'It has lost {0}.': 'اس نے {0} کھو دیے ہیں۔',
+	'Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.': 'اس کا اپنا اسٹیک {0} تک دوبارہ 1,000 DUKT ہونا چاہیے۔ ورنہ شاید اسے آرام کرنا پڑے۔',
 };
 
 export const chain: Book = {
