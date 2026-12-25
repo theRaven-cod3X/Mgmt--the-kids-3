@@ -919,3 +919,8 @@ handoff in the deployment sandbox, even though it passed locally. Copy
 the bounded archive to the private work directory before extracting it.
 The deployment test uses a smaller limit to exercise the oversized case.
 Keep the plain-file, language, rollback and cleanup checks in place.
+
+The founding land in TestAFinishedGameOpensItsPlanet can yield too
+little wood for a ship in a single harvest. Collect each time the store
+fills, checking the founder's actual goods before launching. Advancing
+the clock farther without collecting cannot increase a full store.
