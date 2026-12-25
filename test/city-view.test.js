@@ -88,7 +88,7 @@ function drawing(t) {
   const gradient = () => ({ addColorStop: check });
   const canvas = () => {
     const pen = { beginPath: check, closePath: check, moveTo: check, lineTo: check, quadraticCurveTo: check, ellipse: check, arc: check,
-      reset: check, translate: check, rotate: check, scale: check, clip: check, rect: check, fillText: paint, fill: paint, stroke: paint,
+      reset: check, save: check, restore: check, translate: check, rotate: check, scale: check, clip: check, rect: check, fillText: paint, fill: paint, stroke: paint,
       fillRect: paint, clearRect: paint, drawImage: paint, createLinearGradient: gradient, createRadialGradient: gradient };
     return { width: 390, height: 780, getContext: () => pen };
   };

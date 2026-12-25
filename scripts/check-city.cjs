@@ -115,7 +115,7 @@ function instrument(saves) {
     proto[key] = function (...args) {
       calls++;
       if (this.canvas.id === 'stage') stage++;
-      if (key === 'drawImage' && !this.canvas.id && this.canvas.width >= innerWidth) terrain++;
+      if (key === 'fillRect' && !this.canvas.id && this.canvas.width > innerWidth && args[2] >= innerWidth) terrain++; // the ground of a whole window
       return paint.apply(this, args);
     };
   }
@@ -153,7 +153,7 @@ async function check(browser, origin, folder, size, { saves, quay }) {
   const flush = async () => {
     const rows = await page.evaluate(() => window.framesDrawn.splice(0));
     for (const row of rows) {
-      // Whole ground, a building drawn for the first time, and every other frame.
+      // Whole ground, a building or a piece of ground drawn for the first time, and every other frame.
       row.first = !row.cold && row.calls - row.stage > 2000;
       assert.ok(row.ms <= (row.cold ? 500 : row.first ? 120 : 45), `${size} slow frame ${JSON.stringify(row)}`);
       frames.push(row);

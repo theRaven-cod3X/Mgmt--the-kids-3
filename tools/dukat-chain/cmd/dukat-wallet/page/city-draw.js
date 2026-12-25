@@ -16,6 +16,7 @@ const wild = (kinds, much, salt) => LAND.flatMap((l, i) => (kinds.includes(l.gro
 const BOULDERS = wild(['rock'], 0.06, 13), LONELY = wild(['grass', 'slope'], 0.014, 14), WOOD = wild(['forest'], 0.36, 12);
 export const MAP = { ...TOP, home: '#D8683A', road: '#F0DFB6', market: '#FFF3DD', dike: '#2C62B4', wall: '#4A4038', spikes: '#7A4F2B', other: '#6A3F86' };
 const BUNTING = ['#C8352F', '#FFF6E2', '#2C62B4', '#F0B63A', '#3F8F4B'];
+const PIECE = 200; // pixels, for the land outside the window
 const BUDGET = 16; // milliseconds in which new models may be drawn before the picture goes out without the rest
 /** Each home keeps its own look: the colours, the roof and what grows beside it. */
 export const variant = (city, i) => Math.floor(luck(i.x, i.y, city.folk?.seed ?? 3) * 12);
@@ -69,6 +70,7 @@ export class Picture {
     this.stage = 0;
     this.shapes = new Map(); // models by name and side
     this.prints = new Map(); // and as they look from here
+    this.rest = []; // pieces of the land outside the window that still have to be drawn
     this.unfinished = false; // some models still have to be drawn
   }
   fit() {
@@ -123,6 +125,7 @@ export class Picture {
     points.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y)));
     p.closePath();
     if (fill) { p.fillStyle = fill; p.fill(); }
+    if (stroke === false) return; // small pieces on a ground of the same colour need no closed seams
     p.strokeStyle = stroke || fill; p.lineWidth = stroke ? width * this.dpr : 0.7; p.stroke();
   }
   flat(u, v, w, z, fill, stroke, width) { this.poly([this.at(u, v, z), this.at(u + w, v, z), this.at(u + w, v + w, z), this.at(u, v + w, z)], fill, stroke, width); }
@@ -191,7 +194,7 @@ export class Picture {
         else if (kind === 'beach' && odd > 0.985) colour = '#F0A63A';
         else if (kind === 'road' && odd > 0.96) colour = shade(base, 0.8);
       }
-      this.poly([this.at(a * k, b * k), this.at((a + 1) * k, b * k), this.at((a + 1) * k, (b + 1) * k), this.at(a * k, (b + 1) * k)], colour);
+      this.poly([this.at(a * k, b * k), this.at((a + 1) * k, b * k), this.at((a + 1) * k, (b + 1) * k), this.at(a * k, (b + 1) * k)], colour, false);
     }
     this.pen = pen; [this.ox, this.oy] = was;
     const out = { c, x: c.width / 2, y: 1 };
@@ -205,18 +208,16 @@ export class Picture {
     let roads = 0; for (const i of city.items) if (i.kind === 'road' || i.over) roads = Math.imul(roads, 31) + (i.y * SIZE + i.x) * 2 + (i.left ? 1 : 0) | 0;
     const key = [look, canvas.width, canvas.height, view.turn, roads, water?.key].join(), edge = Math.round(Math.max(canvas.width, canvas.height) * 0.22);
     // It is a bit larger than the window, so that it can be moved along for a while before it is drawn anew.
-    if (this.key === key && Math.abs(this.ox - this.from[0]) <= edge && Math.abs(this.oy - this.from[1]) <= edge) return;
+    if (this.key === key && Math.abs(this.ox - this.from[0]) <= edge && Math.abs(this.oy - this.from[1]) <= edge) { this.uncover(); return; }
     this.key = key; this.from = [this.ox, this.oy]; this.edge = edge;
-    const width = canvas.width + 2 * edge, height = canvas.height + 2 * edge, was = this.from;
+    const width = canvas.width + 2 * edge, height = canvas.height + 2 * edge, from = this.from;
     if (this.look !== look) { this.look = look; this.terrain = { ...TOP, ...this.light.season }; for (const g of Object.keys(TOP)) this.terrain[`${g} wet`] = blend(this.terrain[g], '#2C62B4', 0.4); this.patches = new Map(); }
     if (this.floor.width !== width || this.floor.height !== height) { this.floor.width = width; this.floor.height = height; }
-    const pen = this.pen, p = this.pen = this.floor.getContext('2d'), k = 1 / FINE; this.ox += edge; this.oy += edge;
-    const deep = p.createLinearGradient(0, 0, 0, height); deep.addColorStop(0, '#3C8DBF'); deep.addColorStop(1, '#1D5788'); p.fillStyle = deep; p.fillRect(0, 0, width, height);
+    const p = this.floor.getContext('2d'), k = 1 / FINE;
+    const deep = p.createLinearGradient(0, 0, 0, height); deep.addColorStop(0, '#3C8DBF'); deep.addColorStop(1, '#1D5788');
     const paved = new Map(); for (const i of city.items) { if (i.kind === 'road') paved.set(i.y * SIZE + i.x, i.left ? 2 : 1); for (const [x, y, kind] of i.over || []) if (kind === 'road') paved.set(y * SIZE + x, 1); }
     const fine = this.step / FINE > 2.2;
-    for (let s = 0; s <= 2 * SIZE - 2; s++) for (let u = Math.max(0, s - SIZE + 1); u <= Math.min(s, SIZE - 1); u++) {
-      const v = s - u, [cx, cy] = this.at(u, v);
-      if (cx < -this.step || cx > width + this.step || cy < -this.step || cy > height + this.lift * 16) continue;
+    const plot = (u, v, cx, cy) => {
       const [bx, by] = this.back(u + 0.5, v + 0.5), x = Math.floor(bx), y = Math.floor(by), t = LAND[y * SIZE + x], z = t.height * this.lift, top = cy - z;
       const right = (u + 1 < SIZE ? this.seen(u + 1, v) : -1.5) * this.lift, left = (v + 1 < SIZE ? this.seen(u, v + 1) : -1.5) * this.lift;
       const soil = t.ground === 'sea' ? '#1F5B8C' : t.ground === 'beach' ? '#D3BD80' : t.height > 3 ? '#857C6E' : '#9A7148';
@@ -224,14 +225,14 @@ export class Picture {
       const face = (low, a, light, salt) => {
         const n = fine ? 9 : 3, rows = Math.max(1, Math.round((z - low) / this.lift * (fine ? 5 : 2)));
         this.poly([a(0, z), a(1, z), a(1, low), a(0, low)], shade(soil, light));
-        if (this.step > 9) for (let c = 0; c < n; c++) for (let r = 0; r < rows; r++) { const l = luck(x * 9 + c, y * 9 + r, salt); if (l < 0.5) { const h = z - (z - low) * r / rows, h2 = z - (z - low) * (r + 1) / rows; this.poly([a(c / n, h), a((c + 1) / n, h), a((c + 1) / n, h2), a(c / n, h2)], shade(soil, light * (0.88 + l * 0.4))); } }
+        if (this.step > 9) for (let c = 0; c < n; c++) for (let r = 0; r < rows; r++) { const l = luck(x * 9 + c, y * 9 + r, salt); if (l < 0.5) { const h = z - (z - low) * r / rows, h2 = z - (z - low) * (r + 1) / rows; this.poly([a(c / n, h), a((c + 1) / n, h), a((c + 1) / n, h2), a(c / n, h2)], shade(soil, light * (0.88 + l * 0.4)), false); } }
         if (t.height < 4 && t.height) this.line(shade(this.terrain[t.ground], light * 0.95), 1.6, a(0, z - this.dpr), a(1, z - this.dpr)); // the turf hangs over
       };
       if (right < z) face(right, (f, h) => this.at(u + 1, v + f, h), 0.72, 1);
       if (left < z) face(left, (f, h) => this.at(u + f, v + 1, h), 0.95, 2);
       const road = paved.get(y * SIZE + x), far = water?.far[y * SIZE + x], wet = far > 0 && far <= water.most, im = this.patch(wet && !water.now ? `${t.ground} wet` : t.ground, Math.floor(luck(x, y) * 24));
       p.drawImage(im.c, cx - im.x, top - im.y);
-      const square = (a, b, c) => this.poly([[0, 0], [k, 0], [k, k], [0, k]].map(([g, h]) => this.at(...this.spin(x + a * k + g, y + b * k + h), z)), c);
+      const square = (a, b, c) => this.poly([[0, 0], [k, 0], [k, k], [0, k]].map(([g, h]) => this.at(...this.spin(x + a * k + g, y + b * k + h), z)), c, false);
       const strip = ([a, b], deepness, c) => { const q = [a > 0 ? 1 - deepness : 0, b > 0 ? 1 - deepness : 0], [e, f] = [a ? deepness : 1, b ? deepness : 1]; this.poly([[0, 0], [e, 0], [e, f], [0, f]].map(([g, h]) => this.at(...this.spin(x + q[0] + g, y + q[1] + h), z)), c); };
       if (road) {
         const r = this.patch('road', Math.floor(luck(x, y) * 24)); if (road === 2) p.globalAlpha = 0.5; p.drawImage(r.c, cx - r.x, top - r.y); p.globalAlpha = 1;
@@ -246,8 +247,28 @@ export class Picture {
       }
       if (wet && !water.now) for (const [a, b] of SIDES) if (water.far[(y + b) * SIZE + x + a] > water.most) strip([a, b], 0.2, '#FFFFFF');
       if (wet && water.now) { const f = this.patch('flood', Math.floor(luck(x, y) * 24)); p.drawImage(f.c, cx - f.x, top - f.y - this.cube * 2); }
-    }
-    this.pen = pen; [this.ox, this.oy] = was;
+    };
+    // From the back to the front, and only within the given part of the canvas.
+    this.lay = ([a, b, w, h]) => {
+      const pen = this.pen, was = [this.ox, this.oy];
+      this.pen = p; this.ox = from[0] + edge; this.oy = from[1] + edge;
+      p.save(); p.beginPath(); p.rect(a, b, w, h); p.clip(); p.fillStyle = deep; p.fillRect(a, b, w, h);
+      for (let s = 0; s <= 2 * SIZE - 2; s++) for (let u = Math.max(0, s - SIZE + 1); u <= Math.min(s, SIZE - 1); u++) {
+        const v = s - u, [cx, cy] = this.at(u, v);
+        if (cx >= a - this.step && cx <= a + w + this.step && cy >= b - this.step - this.lift * 2 && cy <= b + h + this.lift * 16) plot(u, v, cx, cy);
+      }
+      p.restore(); this.pen = pen; [this.ox, this.oy] = was;
+    };
+    // What the window shows comes first. The strips around it follow piece by piece, when there is time or when they come into view.
+    this.lay([edge, edge, canvas.width, canvas.height]);
+    this.rest = [];
+    const cut = (a, b, w, h) => { for (let y = 0; y < h; y += PIECE) for (let x = 0; x < w; x += PIECE) this.rest.push([a + x, b + y, Math.min(PIECE, w - x), Math.min(PIECE, h - y)]); };
+    cut(0, 0, width, edge); cut(0, height - edge, width, edge); cut(0, edge, edge, canvas.height); cut(width - edge, edge, edge, canvas.height);
+  }
+  /** Draws the pieces of the land that have come into the window. */
+  uncover() {
+    const { canvas } = this, x = this.edge - Math.round(this.ox - this.from[0]), y = this.edge - Math.round(this.oy - this.from[1]);
+    this.rest = this.rest.filter((r) => { const seen = r[0] < x + canvas.width && r[0] + r[2] > x && r[1] < y + canvas.height && r[1] + r[3] > y; if (seen) this.lay(r); return !seen; });
   }
   /** Draws everything. `look` is { time in seconds, night, motion, ghost: the kind to be built, effects, calls, water }. `mark` is the square that is chosen: { x, y, w, good }. `walkers` are people on the roads. */
   draw(city, mark, walkers = [], look = {}) {
@@ -312,6 +333,8 @@ export class Picture {
       this.flat(u + 0.1, v + 0.1, 2.8, z, null, '#24130A', 5); this.flat(u + 0.1, v + 0.1, 2.8, z, null, '#FFD25C', 2.5); this.sign(u + 1.5, v + 1.5, z + this.cube * 6, '?', '#FFD25C', '#24130A');
     }
     if (look.motion) this.sparkle(look);
+    while (this.rest.length && !this.unfinished && performance.now() < this.until) this.lay(this.rest.shift());
+    if (this.rest.length) this.unfinished = true;
   }
   /** How far a building site has come. */
   progress(i) {
