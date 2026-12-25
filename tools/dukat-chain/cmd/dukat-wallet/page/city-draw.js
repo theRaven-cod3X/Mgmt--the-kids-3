@@ -7,7 +7,7 @@ import * as W from './slavic-works.js';
 import { daylight } from './city-view.js';
 import { mayor } from './mayor.js';
 import { keepsake } from './visit.js';
-import { poseOf, stray } from './strays.js';
+import { litter, poseOf, stray } from './strays.js';
 
 const shade = (c, k) => { const n = parseInt(c.slice(1), 16), f = (v) => Math.max(0, Math.min(255, Math.round(k < 1 ? v * k : v + (255 - v) * (k - 1)))); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
 const blend = (a, b, k) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('')}`;
@@ -324,7 +324,7 @@ export class Picture {
       return true;
     });
   }
-  /** Draws everything. `look` is { time in seconds, night, motion, ghost: the kind to be built, effects, calls, water, gifts, host, me, strays, met }, where `gifts` are what guests left, `host` is the mayor of a city that somebody visits, and `me` is the player's own figure, { x, y, way, look }, or nothing. `mark` is the square that is chosen: { x, y, w, good }. `walkers` are people on the roads. */
+  /** Draws everything. `look` is { time in seconds, night, motion, ghost: the kind to be built, effects, calls, water, gifts, host, me, strays, met, mess }, where `mess` is { kind, x, y } of what the strays knocked over, `gifts` are what guests left, `host` is the mayor of a city that somebody visits, and `me` is the player's own figure, { x, y, way, look }, or nothing. `mark` is the square that is chosen: { x, y, w, good }. `walkers` are people on the roads. */
   draw(city, mark, walkers = [], look = {}) {
     this.light = daylight(city.minutes, look.night);
     this.stage = city.best; this.unfinished = false; this.until = performance.now() + BUDGET; this.grace = 0;
@@ -366,8 +366,9 @@ export class Picture {
     const ring = (a, z) => { const [x, y] = this.at(...this.spin(a.x, a.y), z + 2); p.beginPath(); p.ellipse(x, y, this.step * 0.55, this.step * 0.55 * this.q, 0, 0, 7); p.fillStyle = '#FFD25C'; p.globalAlpha = 0.45; p.fill(); p.globalAlpha = 1; p.lineWidth = 2 * this.dpr; p.strokeStyle = '#24130A'; p.stroke(); };
     for (const a of look.strays || []) {
       const pose = poseOf(a, time), fish = a.fish && pose !== 'sleep'; if (a === look.met) ring(a, this.level(Math.floor(a.x), Math.floor(a.y)) * this.lift);
-      small(`stray ${a.kind} ${a.coat} ${pose}${fish ? ' fish' : ''}`, () => stray(a.kind, a.coat, pose, fish), a.x, a.y, this.level(Math.floor(a.x), Math.floor(a.y)) * this.lift, 5, 12, this.side(a.x, a.y, a.way));
+      small(`stray ${a.kind} ${a.coat} ${pose}${fish ? ' fish' : ''}${a.own ? ' own' : ''}`, () => stray(a.kind, a.coat, pose, fish, a.own), a.x, a.y, this.level(Math.floor(a.x), Math.floor(a.y)) * this.lift, 5, 12, this.side(a.x, a.y, a.way));
     }
+    if (look.mess) small(`litter ${look.mess.kind}`, () => litter(look.mess.kind), look.mess.x, look.mess.y, this.level(Math.floor(look.mess.x), Math.floor(look.mess.y)) * this.lift, 14, 18);
     for (const g of look.gifts || []) small(`gift ${g.flower ?? 'line'}`, () => keepsake(g), g.x + 0.5, g.y + 0.5, this.level(g.x, g.y) * this.lift, g.flower === undefined ? 5 : 9);
     const { me, host } = look;
     if (host) small(`mayor ${Object.values(host.look)}`, () => mayor(host.look), host.x, host.y, this.level(Math.floor(host.x), Math.floor(host.y)) * this.lift, 7, 6, this.side(host.x, host.y, host.way));

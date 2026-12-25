@@ -1,10 +1,13 @@
 // The box in which the player chooses how the own figure looks. It is saved apart from the city, because one figure walks through all of them.
 import { LOOKS, anyLook, faceOf, mayor, readLook } from './mayor.js';
 import { figure, person } from './city-draw.js';
+import { DOGS, readDog, stray } from './strays.js';
 
-const SAVE = 'dukat-mayor';
+const SAVE = 'dukat-mayor', DOG = 'dukat-dog';
 export let look = readLook(null);
 try { look = readLook(localStorage.getItem(SAVE)); } catch { /* then the free one */ }
+export let dog = 0; // the colour of the player's dog
+try { dog = readDog(localStorage.getItem(DOG)); } catch { /* then the brown one */ }
 const $ = (id) => document.getElementById(id);
 const all = []; // the buttons: { b, c, k, n }
 let changed = () => {};
@@ -22,9 +25,25 @@ function wear(next) {
   try { localStorage.setItem(SAVE, JSON.stringify(look)); $('look-word').textContent = 'Saved in this browser.'; } catch { $('look-word').textContent = 'Saving is off. This look lasts until you leave.'; }
   paint(); changed();
 }
+/** The six dogs to choose from. */
+function kennel() {
+  const set = document.createElement('fieldset'), title = document.createElement('legend'); title.textContent = 'Your dog'; set.append(title);
+  const each = DOGS.map((word, n) => {
+    const b = document.createElement('button'), c = document.createElement('canvas');
+    b.type = 'button'; c.width = c.height = 104; c.setAttribute('aria-hidden', 'true'); figure(c, stray('dog', n, 'sit', false, true), 0); b.append(c, word); set.append(b);
+    b.addEventListener('click', () => {
+      dog = n; mark();
+      try { localStorage.setItem(DOG, String(n)); $('look-word').textContent = 'Saved in this browser.'; } catch { $('look-word').textContent = 'Saving is off. This look lasts until you leave.'; }
+      changed();
+    });
+    return b;
+  });
+  const mark = () => each.forEach((b, n) => b.setAttribute('aria-pressed', String(n === dog)));
+  mark(); $('looks').append(set);
+}
 /** Fills the box. `does` is called after every change. */
 export function wardrobe(does) {
-  changed = does;
+  changed = does; kennel();
   for (const [k, { name, all: choices }] of Object.entries(LOOKS)) {
     const set = document.createElement('fieldset'), title = document.createElement('legend');
     title.textContent = name; set.append(title);

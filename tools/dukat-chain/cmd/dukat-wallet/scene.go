@@ -29,6 +29,7 @@ type scene struct {
 	Says      []string    `json:"says,omitempty"` // lines of its own, as a model of its voice
 	Moves     []sceneMove `json:"moves"`
 	Language  string      `json:"language"`
+	Written   bool        `json:"written,omitempty"` // each move is a reviewed line, and the model only picks one
 }
 
 type sceneMove struct {
@@ -69,6 +70,9 @@ func scenes(at string) func(*http.Request) (any, error) {
 		if res.StatusCode != http.StatusOK || json.NewDecoder(io.LimitReader(res.Body, 16<<10)).Decode(&said) != nil ||
 			!slices.ContainsFunc(ask.Moves, func(m sceneMove) bool { return m.ID == said.Move }) {
 			return sceneSaid{}, nil
+		}
+		if ask.Written {
+			said.Words = ""
 		}
 		said.Words = strings.Join(strings.FieldsFunc(said.Words, func(c rune) bool { return unicode.IsSpace(c) || unicode.IsControl(c) }), " ")
 		if utf8.RuneCountInString(said.Words) > sceneWords {

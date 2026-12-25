@@ -118,6 +118,8 @@ A program on this computer can let a character of the adults' [world game](REALM
 
 The answer is `{ "move": "tease", "words": "..." }`. The limits are 400 characters for `who`, 10 remembered facts and 2 to 6 moves of 160 characters each, and `en`, `sk` or `cs`. An optional `says` holds up to three lines of 200 characters that were written for this character, as a model of its voice.
 
+With `"written": true` every move is a line that the owner has approved, with the line itself as `does`. The model then only picks one, in any of the three languages, and `words` is always `null`. Pip in his dog and cat costumes speaks this way. The lines live in the game's page alone, so there is one list to approve.
+
 - **Leave out the move of last time.** In the first exam on a laptop each god chose the same move every time, though a sensible one.
 - **The model picks one move** from a shuffled list. In English it then says it in its own words. In Slovak and Czech `words` is always `null` for now, because most of Gemma's lines there had wrong or invented words. The game then shows a line of its own.
 - **A program checks the words**, not the model: length, links, money, rude words, insults, another alphabet, and promises of help or prizes. In the second exam the model had let all 36 lines through, with a promise and an insult among them. A program cannot notice an invented deed, so that can still happen.

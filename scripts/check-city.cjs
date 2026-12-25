@@ -65,7 +65,8 @@ async function examples() {
   put('farm', 51, 66).beast = true;
   stir(c);
   judge(c); c.polis.verdict.bad = ['shut'];
-  save('town');
+  c.polis.mess = { kind: 'stall', until: c.minutes + 900, fish: 0, seen: false };
+  save('town'); c.polis.mess = null;
   c.polis.verdict.read = true;
   assert.equal(feast(c), null);
   save('festival');
@@ -225,6 +226,8 @@ async function check(browser, origin, folder, size, { saves, quay }) {
         await click('#speech'); await shot('verdict'); await key('Escape');
         assert.ok(!await page.isVisible('#speech'), 'the sign goes once the verdict is read');
         await page.waitForFunction(() => document.activeElement.id === 'hall', null, { timeout: 3000 }); // the keyboard goes on at the city hall
+        await click('#fuss'); await shot('mischief'); assert.equal(await page.locator('#strays li').count(), 6);
+        await click('#send-dog'); await shot('dog-sent'); assert.match(await page.textContent('#told'), /^Your dog barks once/); assert.ok(!await page.isVisible('#fuss'));
         for (const id of ['hall', 'goals', 'stores']) { await click('#' + id); await shot(id); await key('Escape'); }
         await click('#menu'); await click('[data-open="folk-box"]'); await shot('citizens'); await key('Escape');
         await click('#menu'); await click('#menu-box [data-open="list-box"]'); await shot('list'); assert.equal(await page.locator('#list li', { hasText: /^Stray (dog|cat)\. .+ belongs to nobody\./ }).count(), 2); await click('#list [data-item="cat"]'); assert.match(await page.textContent('#told'), /^Stray cat\./); await shot('stray'); await click('#menu'); await click('#menu-box [data-open="list-box"]');
