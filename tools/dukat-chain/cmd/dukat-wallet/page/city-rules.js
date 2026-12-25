@@ -112,7 +112,7 @@ function plan(city) {
 export const what = (city, x, y) => (inside(x, y) ? plan(city)[y * SIZE + x] : undefined);
 /** If at most so many plots lie between an item and a block of `w` by `w` plots. */
 const near = (a, x, y, far = 0, w = 1) => { const n = wide(a.kind); return x + w >= a.x - far && y + w >= a.y - far && x <= a.x + n + far && y <= a.y + n + far; };
-const close = (a, home, far) => near(a, home.x, home.y, far, wide('home'));
+export const close = (a, home, far) => near(a, home.x, home.y, far, wide('home'));
 const about = (city, home, kind) => city.items.filter((i) => i.kind === kind && !i.left && i !== home && close(i, home, 0)).length;
 
 /** How a home is doing: how many neighbours it has, what wells and gardens make of that, and the word for it. */

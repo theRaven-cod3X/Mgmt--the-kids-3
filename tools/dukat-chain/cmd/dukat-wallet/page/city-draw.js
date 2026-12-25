@@ -173,6 +173,13 @@ export class Picture {
     if (kind === 'guard') { p.fillStyle = '#6B4A31'; p.fillRect(x + 5 * s, y - 24 * s, 1.6 * s, 24 * s); this.blob(x + 5.8 * s, y - 25 * s, 1.8 * s, 3.4 * s, '#DDE3EA'); this.blob(x - 3 * s, y - 6 * s, 4.5 * s, 4.5 * s, '#D8923E'); this.blob(x, y - 15 * s, 3.4 * s, 2 * s, '#D8923E'); }
     if (kind === 'trouble') this.sign(u, v, z + 26 * s, '!', '#B3262B', '#FFFFFF');
   }
+  /** A bubble above a home whose people have something to say. */
+  bubble(u, v, z) {
+    const [x, y] = this.at(u, v, z), p = this.pen, r = Math.max(9 * this.dpr, 10 * this.s);
+    p.beginPath(); p.moveTo(x - r * 0.5, y + r * 0.6); p.lineTo(x - r * 0.2, y + r * 1.6); p.lineTo(x + r * 0.4, y + r * 0.7); p.closePath(); p.fillStyle = '#24130A'; p.fill();
+    this.blob(x, y, r * 1.35, r, '#24130A'); this.blob(x, y, r * 1.16, r * 0.8, '#FFFFFF');
+    for (const k of [-0.55, 0, 0.55]) this.blob(x + k * r, y, r * 0.17, r * 0.17, '#24130A');
+  }
   sign(u, v, z, text, back, ink) {
     const [x, y] = this.at(u, v, z), p = this.pen, r = Math.max(8 * this.dpr, 9 * this.s);
     this.blob(x, y, r, r, back); p.fillStyle = ink; p.font = `800 ${r * 1.45}px Nunito, sans-serif`; p.textAlign = 'center'; p.textBaseline = 'middle'; p.fillText(text, x, y + r * 0.08);
@@ -415,6 +422,7 @@ export class Picture {
       this.sign(u + size / 2, v + size / 2, z, look[0], look[1], '#FFFFFF');
       if (!look[0]) { const [x, y] = this.at(u + size / 2, v + size / 2, z), r = Math.max(5 * this.dpr, 5.6 * this.s); p.beginPath(); p.arc(x, y - r * 0.25, r, 0, Math.PI); p.closePath(); p.fillStyle = '#FFFFFF'; p.fill(); } // an empty bowl
     }
+    for (const i of look.calls || []) { const w = wide(i.kind), [u, v] = this.corner(i.x, i.y, w); this.bubble(u + w / 2, v + w / 2, this.level(i.x, i.y) * this.lift + ([27, 36, 46, 52, 52, 60][i.level] + 24) * this.s * this.up); }
     this.sparkle(look);
   }
   /** Draws things from the back to the front. Things of different size need more than a look at how far back their middle is. */
@@ -531,6 +539,25 @@ export class Picture {
   }
   /** The place on the land under a point of the mini map. */
   spot(canvas, px, py) { const n = canvas.width, k = n / (SIZE * Math.SQRT2), a = (px - n / 2) / k, b = py / k; return [(a + b) / Math.SQRT2, (b - a) / Math.SQRT2]; }
+}
+
+/** The face of a citizen: `[hair, clothes, skin, what the hair is like]`. */
+export function person(canvas, [hair, coat, skin, how]) {
+  const p = canvas.getContext('2d'), k = canvas.width / 48, has = (word) => how.includes(word);
+  p.reset(); p.scale(k, k); p.lineWidth = 1.8; p.strokeStyle = '#24130A'; p.lineJoin = p.lineCap = 'round';
+  const round = (c, x, y, a, b = a, line = true) => { p.beginPath(); p.ellipse(x, y, a, b, 0, 0, 7); p.fillStyle = c; p.fill(); if (line) p.stroke(); };
+  p.fillStyle = '#F3DFBE'; p.fillRect(0, 0, 48, 48);
+  if (has('long')) { p.beginPath(); p.roundRect(11, 9, 26, 31, 12); p.fillStyle = hair; p.fill(); p.stroke(); }
+  if (has('bun')) round(hair, 24, 7, 6, 5);
+  p.beginPath(); p.moveTo(6, 50); p.quadraticCurveTo(8, 36, 24, 36); p.quadraticCurveTo(40, 36, 42, 50); p.closePath(); p.fillStyle = coat; p.fill(); p.stroke();
+  p.beginPath(); p.moveTo(17, 36.5); p.lineTo(31, 50); p.stroke();
+  p.fillStyle = skin; p.fillRect(20, 31, 8, 7);
+  round(skin, 24, 22, 10.5, 12);
+  if (has('beard')) { p.beginPath(); p.moveTo(13.6, 22); p.quadraticCurveTo(14, 38, 24, 38.5); p.quadraticCurveTo(34, 38, 34.4, 22); p.quadraticCurveTo(31, 28, 24, 26.5); p.quadraticCurveTo(17, 28, 13.6, 22); p.closePath(); p.fillStyle = hair; p.fill(); p.stroke(); }
+  p.beginPath(); p.moveTo(13, 21); p.quadraticCurveTo(12, 8, 24, 8); p.quadraticCurveTo(36, 8, 35, 21); p.quadraticCurveTo(32, 14.5, 24, 15); p.quadraticCurveTo(16, 14.5, 13, 21); p.closePath(); p.fillStyle = hair; p.fill(); p.stroke();
+  if (has('curls')) for (const [x, y] of [[13, 17], [16, 11], [24, 8.5], [32, 11], [35, 17]]) round(hair, x, y, 4);
+  for (const x of [20, 28]) round('#24130A', x, 21.5, 1.4, 1.8, false);
+  p.beginPath(); p.moveTo(24, 22); p.lineTo(23, 25.5); p.lineTo(25, 25.5); p.moveTo(20.5, 29.5); p.quadraticCurveTo(24, 32, 27.5, 29.5); p.stroke();
 }
 
 /** A good as a small picture. */
