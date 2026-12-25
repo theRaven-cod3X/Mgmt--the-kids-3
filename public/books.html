@@ -78,16 +78,54 @@
       <a id="shelf-pip-languages" href="https://malign.me/pip-books.html#book-shelf" rel="noreferrer">Pip’s books in other languages</a>
     </div>
     <noscript>
-      <p>Turn on JavaScript to answer a quiz. <a href="dao/the-dao-book.pdf">Download the DAO book (PDF)</a> or <a href="https://malign.me/pip-books.html">visit Pip’s little books</a>.</p>
+      <p id="read">Turn on JavaScript to answer a quiz. <a href="dao/the-dao-book.pdf">Download the DAO book (PDF)</a> or <a href="https://malign.me/pip-books.html">visit Pip’s little books</a>.</p>
       <p><strong>Book NFTs are optional and for adults only.</strong> Minting makes your MetaMask address and book choice permanently public. Anyone with an identical book file can match it to its published fingerprint.</p>
     </noscript>
   </header>
   <div id="book-counter" data-view="book-counter"></div>
-  <div id="book-list" tabindex="-1"></div>
+  <section id="book-list" tabindex="-1" data-view="book-list">
+<!-- catalogue: written by node scripts/community-demo.mjs -->
+    <nav data-directory="Browse all books" aria-label="Book collection">
+      <h2 id="shelf-muses">Maya and Tayo: the project’s idea and its cryptography</h2>
+      <a href="#title-maya">Maya - Crypto and Covenant</a>
+      <noscript><span id="title-maya"><b id="maya">2 × 5 × 9</b> I have 259 pages. Multiply the three digits of that number.</span></noscript>
+      <a href="#title-maya-2">Maya - Technical Companion</a>
+      <noscript><span id="title-maya-2"><b id="maya-2">252 ÷ 9</b> Split my 252 pages into nine equal parts. How many pages are in each part?</span></noscript>
+      <a href="#title-tayo">Tayo - Book III Handbook</a>
+      <noscript><span id="title-tayo"><b id="tayo">512 ÷ 8</b> Look on page 27. How many bytes are in an Ed25519 signature?</span></noscript>
+      <h2 id="shelf-children">Pip’s books, for kids and grown-ups</h2>
+      <a href="#pip-little">The Little Book of Pip</a>
+      <noscript><span id="pip-little">For readers aged 18 and over. Sign in to read it.</span></noscript>
+      <a href="#title-pip-christmas">Pip and the Not-So-Scary AI</a>
+      <noscript><span id="title-pip-christmas"><b id="pip-christmas">6 ◇ 7</b> Put the missing sign between six and seven.</span></noscript>
+      <a href="#pip-omega">Pip Omega</a>
+      <noscript><span id="pip-omega">Put the missing sign between six and seven.</span></noscript>
+      <a href="#pip-sketches">Pip Cover Sketches</a>
+      <noscript><span id="pip-sketches">Put the missing sign between six and seven.</span></noscript>
+      <a href="#pip-pets">Pip for Cats and Dogs</a>
+      <noscript><span id="pip-pets">Put the missing sign between six and seven.</span></noscript>
+      <h2 id="shelf-project">The books of the Game of Life</h2>
+      <a href="#little">PIP the Bot LLM: the little book</a>
+      <noscript><span id="little"><a href="./#manual">Read it</a></span></noscript>
+      <a href="#dao">The book of the Game of Life DAO</a>
+      <noscript><span id="dao"><a href="dao/the-dao-book.pdf">Download the DAO book (PDF)</a></span></noscript>
+    </nav>
+<!-- /catalogue -->
+    <div data-entries="book-list"></div>
+  </section>
+  <noscript>
+    <section id="pip-18">
+      <h2>Pip’s books for 18 and over</h2>
+      <p>These books speak openly about loss, worry and hard days.</p>
+      <p>To read them, sign in to the game with Google or with your e-mail, and say that you are 18 or older. The books are free. The game keeps no list of who reads what.</p>
+    </section>
+  </noscript>
   <section class="card" id="print" data-view="print">
     <h2>Print qualities</h2>
-    <ul id="level-list"></ul>
-    <p class="soft" id="signed-line"></p>
+<!-- print: written by node scripts/community-demo.mjs -->
+    <ul id="level-list"><li><b>Bronze</b> 0.50 EUR</li><li><b>Silver</b> 5 EUR</li><li><b>Gold</b> 50 EUR</li></ul>
+    <p class="soft" id="signed-line">Each quality costs ten times the one before. There are also 99 signed copies, numbered and signed by the maker, at 5,000,000 USD each.</p>
+<!-- /print -->
     <p class="actions"><a class="btn" href="codes.html">Make a code for a printed copy</a></p>
   </section>
   <footer class="codes-foot">

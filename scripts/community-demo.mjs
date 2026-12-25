@@ -1,6 +1,7 @@
 // Fills the generated parts of the community's demos from the project's own sources, so they never drift apart:
 //   forum and wiki    <!-- header -->    both reading modes use the same set of destinations (site-menu.mjs)
 //   public/forum.html  <!-- rooms -->     one room per Senate seat (public/governance.js SEATS, public/rooms.js ROOMS)
+//   public/books.html  <!-- catalogue --> and <!-- print -->  the reader's catalogue and print levels, including without JS
 //   public/wiki.html   <!-- seats -->     the 27 seats and their patrons
 //                      <!-- stations -->  the roadmap's twelve stages (crossroads/roadmap.js)
 //                      <!-- people -->    Pip's heroes and the muses (crossroads/heroes.js, crossroads/muses.js)
@@ -19,7 +20,10 @@ import { HEROES } from '../crossroads/heroes.js';
 import { MUSES } from '../crossroads/muses.js';
 import { SHELVES } from '../crossroads/artists.js';
 import { LISTENING } from '../public/listening.js';
-import { SITE_URL } from '../public/config.js';
+import { CURRENT_BOOKS, SITE_URL } from '../public/config.js';
+import { PRINT_LEVELS, SIGNED_EDITION, priceText } from '../public/tags.js';
+import { quizzes, pipBook } from '../public/book-quiz.js';
+import { BOOK_WORDS } from '../public/book-words.js';
 
 /** @param {string} s */
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -59,11 +63,45 @@ function headers(page) {
   }).join('\n');
 }
 
-const rooms = () => `  <nav class="f-jump tw:grid tw:grid-cols-2 tw:md:grid-cols-3 tw:gap-2" aria-label="Go to a room">${SEATS.map((seat) => `<a href="#room-${seat.key}">${ROOMS[seat.key].icon} ${esc(seat.name)}</a>`).join('')}</nav>
-  <ol class="f-topics f-rooms tw:grid tw:grid-cols-1 tw:gap-3">
+// Direct links also work in the plain, continuous document.
+/** @param {string} html */
+function topics(html) {
+  const links = [...html.matchAll(/<summary id="(topic-[a-z]+)"><b>(.*?)<\/b>/g)];
+  return `  <nav data-directory="Topics" aria-label="Topics">
+${links.map(([, id, title]) => `    <a href="#${id}">${title}</a>`).join('\n')}
+  </nav>`;
+}
+
+// Quiz addresses still open the puzzle. A distinct catalogue address opens the book itself.
+function catalogue() {
+  const shelves = [['muses', 'Maya and Tayo: the project’s idea and its cryptography'],
+    ['children', 'Pip’s books, for kids and grown-ups'], ['project', 'The books of the Game of Life']];
+  const rows = shelves.map(([key, title]) => {
+    const books = CURRENT_BOOKS.filter(book => book.shelf === key);
+    return `      <h2 id="shelf-${key}">${esc(title)}</h2>
+${books.map(book => {
+      const quiz = quizzes.find(([id]) => book.key === id);
+      const id = quiz ? 'title-' + book.key : book.key;
+      const hint = pipBook(book.key) ? BOOK_WORDS.hint : quiz ? BOOK_WORDS[quiz[2]] : '';
+      const fallback = book.key === 'dao' ? '<a href="dao/the-dao-book.pdf">Download the DAO book (PDF)</a>'
+        : book.adult ? 'For readers aged 18 and over. Sign in to read it.'
+        : book.read ? `<a href="${esc(book.read)}">Read it</a>` : esc(hint);
+      return `      <a href="#${id}">${esc(book.title)}</a>
+      <noscript><span id="${id}">${quiz ? `<b id="${book.key}">${quiz[1]}</b> ` : ''}${fallback}</span></noscript>`;
+    }).join('\n')}`;
+  });
+  return `    <nav data-directory="Browse all books" aria-label="Book collection">
+${rows.join('\n')}
+    </nav>`;
+}
+const printList = () => `    <ul id="level-list">${PRINT_LEVELS.map(l => `<li><b>${esc(l.name)}</b> ${priceText(l)}</li>`).join('')}</ul>
+    <p class="soft" id="signed-line">Each quality costs ten times the one before. There are also ${SIGNED_EDITION.size} signed copies, numbered and signed by the maker, at ${priceText(SIGNED_EDITION)} each.</p>`;
+
+const rooms = () => `  <nav data-directory="All rooms" class="f-jump tw:grid tw:grid-cols-2 tw:md:grid-cols-3 tw:gap-2" aria-label="Go to a room">${SEATS.map((seat) => `<a href="#room-${seat.key}">${ROOMS[seat.key].icon} ${esc(seat.name)}</a>`).join('')}</nav>
+  <ol data-entries="rooms" class="f-topics f-rooms tw:grid tw:grid-cols-1 tw:gap-3">
 ${SEATS.map((seat, i) => {
   const room = ROOMS[seat.key];
-  return `    <li id="room-${seat.key}"><details class="f-topic">
+  return `    <li id="room-${seat.key}"><details class="f-topic" open>
       <summary><b>${room.icon} ${esc(seat.name)}</b><small>Seat ${i + 1} of ${SEATS.length}${seat.patron ? ` · patron ${esc(seat.patron)}` : ''}</small><span class="f-replies">1<br><small>reply</small></span></summary>
       <article class="f-post"><span class="f-face" aria-hidden="true">👻</span><div>
         <p class="f-who">Pip <small>· opens the room</small><span class="f-tag">AI · demo</span></p>
@@ -79,8 +117,13 @@ ${SEATS.map((seat, i) => {
 }).join('\n')}
   </ol>`;
 
-const seats = () => `        <table class="w-seats"><tr><th scope="col">Field room</th><th scope="col">Senate</th><th scope="col">Patron</th></tr>
-${SEATS.map((seat, i) => `          <tr id="field-${seat.key}" tabindex="-1"><th scope="row"><span aria-hidden="true">${ROOMS[seat.key].icon}</span> <a href="forum.html#room-${seat.key}" aria-label="Talk about ${esc(seat.name)}">${esc(seat.name)}</a></th><td><a href="dao.html#senate-${seat.key}" aria-label="Seat ${i + 1} in the Senate · ${esc(seat.name)}">Seat ${i + 1}</a> · <a href="${senatorFile(seat.key)}" aria-label="The senator for ${esc(seat.name)}">senator</a></td><td>${seat.patron ? `<a href="patron-${seat.key}.html">${esc(seat.patron)}</a>` : '—'}</td></tr>`).join('\n')}
+const seatPage = 9;
+const seats = () => `        <nav class="seat-pages" aria-label="The Senate’s 27 seats">
+${SEATS.flatMap((seat, i) => i % seatPage ? [] : [`          <a href="#field-${seat.key}">${i + 1}–${Math.min(i + seatPage, SEATS.length)}</a>`]).join('\n')}
+        </nav>
+        <table class="w-seats"><thead><tr><th scope="col">Field room</th><th scope="col">Senate</th><th scope="col">Patron</th></tr></thead>
+${SEATS.map((seat, i) => `${i % seatPage === 0 ? (i ? '        </tbody>\n' : '') + '        <tbody>\n' : ''}          <tr id="field-${seat.key}" tabindex="-1"><th scope="row"><span aria-hidden="true">${ROOMS[seat.key].icon}</span> <a href="forum.html#room-${seat.key}" aria-label="Talk about ${esc(seat.name)}">${esc(seat.name)}</a></th><td><a href="dao.html#senate-${seat.key}" aria-label="Seat ${i + 1} in the Senate · ${esc(seat.name)}">Seat ${i + 1}</a> · <a href="${senatorFile(seat.key)}" aria-label="The senator for ${esc(seat.name)}">senator</a></td><td>${seat.patron ? `<a href="patron-${seat.key}.html">${esc(seat.patron)}</a>` : '—'}</td></tr>`).join('\n')}
+        </tbody>
         </table>`;
 
 const labels = labelsFor();
@@ -363,7 +406,9 @@ function fill(html, name, body) {
 /** The demos as they should be, from what is in the files now. @returns {Record<string, string>} */
 export function demos() {
   const read = (/** @type {string} */ f) => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8');
-  const forum = fill(fill(read('forum.html'), 'header', headers('forum')), 'rooms', rooms());
+  const board = fill(read('forum.html'), 'header', headers('forum'));
+  const forum = fill(fill(board, 'topics', topics(board)), 'rooms', rooms());
+  const books = fill(fill(read('books.html'), 'catalogue', catalogue()), 'print', printList());
   const wiki = fill(read('wiki.html'), 'header', headers('wiki'));
   const guide = fill(fill(fill(wiki, 'seats', seats()), 'stations', stations()), 'people', people());
   // Page sections are the single source for the script-free topic switch. Leave the
@@ -380,7 +425,7 @@ body:has(.demo:target, .demo :target) .view-choice a:not([data-section]) { displ
 ${rules.join(',\n')} { display: block; }
 `,
     'community.html': fill(read('community.html'), 'views', views('talk')),
-    'books.html': fill(read('books.html'), 'views', views('books')),
+    'books.html': fill(books, 'views', views('books')),
     'support.html': fill(read('support.html'), 'views', views('support')),
     'patrons.html': patronIndex(),
     ...Object.fromEntries(withPatron.map((seat, i) => [`patron-${seat.key}.html`, onePatron(seat, i)])),

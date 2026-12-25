@@ -118,7 +118,7 @@ function start() {
   const coins = { a: squares(SEED_ART), b: squares(COIN_ART) };
   /** @type {'a' | 'b'} */
   let stage = 'a';
-  let sorted = false, frame = 0;
+  let sorted = true, frame = 0;
   const target = () => coins[stage].map((s) => sorted ? s.row : s.coin);
   let now = target();
 
@@ -131,7 +131,7 @@ function start() {
   function move() {
     const from = now, to = target(), began = performance.now();
     cancelAnimationFrame(frame);
-    if (calm.matches) { now = to; paint(); return; }
+    if (calm.matches || document.documentElement.matches('.calm, .slow') || new URLSearchParams(location.search).get('slow') === '1') { now = to; paint(); return; }
     const step = (/** @type {number} */ time) => {
       let busy = false;
       now = to.map(([x, y], i) => {
@@ -155,9 +155,22 @@ function start() {
   }
   button.addEventListener('click', () => {
     sorted = !sorted;
+    button.setAttribute('aria-pressed', String(sorted));
     button.textContent = sorted ? 'Put the coin back' : 'Count them in rows';
     move();
   });
+  // A link to either breakdown takes precedence over the date and any restored radio.
+  function stageLink() {
+    let requested;
+    try { requested = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    if (requested !== 'stage-a' && requested !== 'stage-b') return;
+    stage = requested === 'stage-a' ? 'a' : 'b';
+    for (const choice of choices) choice.checked = choice.value === stage;
+    show();
+    move();
+  }
+  window.addEventListener('hashchange', stageLink);
+  stageLink();
   find('stages').hidden = find('coin-figure').hidden = false;
   now = target();
   show();

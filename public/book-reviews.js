@@ -51,11 +51,14 @@ export function shownReviews(data) {
     STARS.includes(r.stars) && /^\d{4}-\d{2}-\d{2}$/.test(r.day) && typeof r.language === 'string') };
 }
 
-/** One book's reviews, asked for only when the reader opens them. @param {string} key */
-export function reviewsOf(key) {
-  const summary = el('summary', {}, [word('reviews')]);
+/** One book's reviews, asked for only when the reader opens them. @param {string} key @param {string} bookId */
+export function reviewsOf(key, bookId) {
+  const id = 'reviews-' + key;
+  const link = el('a', { href: '#' + id, 'data-tip': word('reviews') }, [word('reviews')]);
+  const back = el('a', { href: '#' + bookId, 'data-tip': word('edit') }, [word('edit')]);
+  const summary = el('h3', { tabindex: '-1' }, [word('reviews')]);
   const body = el('div', { class: 'review-body' });
-  const box = /** @type {HTMLDetailsElement} */ (el('details', { class: 'reviews' }, [summary, body]));
+  const box = el('div', { class: 'reviews', id }, [link, back, summary, body]);
   let state = 'closed';
   async function load() {
     if (state === 'busy' || state === 'loaded') return;
@@ -91,8 +94,15 @@ export function reviewsOf(key) {
     }
     if (again && document.activeElement === document.body) summary.focus();
   }
-  box.addEventListener('toggle', () => { if (box.open) void load(); });
-  return box;
+  /** @param {string} address */
+  function show(address) {
+    const open = address === id;
+    box.toggleAttribute('data-open', open);
+    link.hidden = open;
+    back.hidden = summary.hidden = body.hidden = !open;
+    if (open && document.body.hasAttribute('data-year-told')) void load();
+  }
+  return { box, show };
 }
 
 /**

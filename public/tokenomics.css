@@ -114,3 +114,28 @@ main.dk{width:100%;max-width:1120px;margin:0 auto;padding:0 18px 40px;container:
 @media(prefers-reduced-motion:no-preference){.dk-year i,#stairs i{transition:background-color .25s}}
 
 .dk-pools i.two{background:linear-gradient(90deg,var(--c) 50%,var(--c2) 50%)}
+
+/* The count and the choice of date share a spread. Keep the draft warning above each question. */
+.dk .reading-map { margin-block: .75rem; }
+.dk .dk-intro, .dk section[data-view] { margin-block-start: 1rem; }
+.dk .dk-stamp.dk-stamp { max-width: none; margin-top: 0; padding: .8rem 1rem; color: var(--pl-deep); }
+.dk p.dk-stamp b { display: inline; margin-inline-end: .5rem; color: inherit; font-size: 1.22rem; }
+.dk .dk-supply { padding: clamp(14px, 3vw, 32px); background: var(--pl-raise); clip-path: var(--pl-steps); }
+.dk .dk-words h2 { font-size: clamp(1.7rem, 4vw, 2.35rem); }
+.dk .dk-words p { margin-block-start: .55rem; }
+.dk .dk-pick { min-width: 0; margin-top: 1rem; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.dk .dk-pick span, .dk #sort { background: var(--pl-well); }
+.dk .dk-pick input:checked + span { background: var(--pl-here); color: var(--pl-deep); }
+.dk .dk-pick small { display: block; }
+.dk .dk-coin { margin-top: 1rem; }
+.dk #coin { max-width: 100%; }
+.dk .dk-coin:has([aria-pressed="true"]) #coin { clip-path: inset(18% 0); margin-block: -18%; }
+.dk .dk-coin:has([aria-pressed="true"]) { display: flow-root; overflow: hidden; }
+.dk .dk-lead { font-size: 1rem; }
+.dk .dk-top { flex-wrap: wrap; }
+@media (min-width: 900px) {
+  .dk .dk-supply { gap: 0 2rem; grid-template-columns: minmax(0,1fr) minmax(0,1fr); grid-template-rows: auto auto auto auto; }
+  .dk .dk-supply .dk-coin { grid-column: 1; grid-row: 1 / 3; margin-top: 0; position: static; }
+  .dk .dk-supply :is(.dk-words,.dk-stages) { grid-column: 2; }
+  .dk .dk-supply :is(.dk-note,.dk-lead) { grid-column: 1 / -1; max-width: none; }
+}

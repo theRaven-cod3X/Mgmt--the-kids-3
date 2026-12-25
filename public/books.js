@@ -12,7 +12,6 @@ import { ADULT_BOOKS_PLACE, BOOKS, CURRENT_BOOKS, LANGUAGES, bookFilename } from
 import { loadLanguage, plain, setLanguage, translateMenus } from './speak.js';
 import { languageLabel, matchReaderLocales, numberedQuiz, pipBook, quizzes, readerLanguage, readerLanguageLink, readerLocale,
   readerLocales, readerProblem, typed, word } from './book-quiz.js';
-import { PRINT_LEVELS, SIGNED_EDITION, priceText } from './tags.js';
 import { mountHelp } from './pip-help.js';
 import { reviewForm, reviewsOf } from './book-reviews.js';
 import { adultBooks } from './adult-books.js';
@@ -60,7 +59,7 @@ function languageChooser() {
   function showLanguages() {
     const matches = matchReaderLocales(search.value, language.lang);
     const current = new URL(location.href);
-    if (chosen && !/^#(?:nft|branch)=/.test(current.hash)) current.hash = chosen;
+    if (chosen && ['', '#read', '#book-counter', ...quizzes.map(([id]) => '#' + id)].includes(current.hash)) current.hash = chosen;
     list.replaceChildren(...matches.map(code => {
       const link = el('a', { href: readerLanguageLink(code, current), lang: code, dir: 'auto' }, [LANGUAGES[code]]);
       if (code === language.lang) link.setAttribute('aria-current', 'page');
@@ -84,43 +83,47 @@ function languageChooser() {
   };
 }
 
-const SHELVES = /** @type {const} */ ([['muses', 'Maya and Tayo: the project’s idea and its cryptography', 'Maya and Tayo'], ['children', 'Pip’s books, for kids and grown-ups', 'Pip’s books'], ['project', 'The books of the Game of Life', 'The Game of Life']]);
-// Each shelf is a screen of its own (page-views.js), after the one that opens a book with a code.
-/** @type {[string, string][]} */
-const places = [['book-counter', word('start')]];
-for (const [shelf, name, short] of SHELVES) {
-  const place = el('div', { id: 'shelf-' + shelf, 'data-view': 'shelf-' + shelf }, [el('h2', { class: 'shelf' }, [name])]);
-  places.push([place.id, short]);
-  $('book-list').append(place);
-  for (const b of CURRENT_BOOKS.filter((x) => x.shelf === shelf)) {
-    if (b.key === 'dao') { place.append(daoCard()); continue; }
-    if (b.adult) {
-      place.append(el('section', { class: 'card book', id: b.key }, [
-        el('h2', {}, [b.title]), el('p', { class: 'soft' }, ['For readers aged 18 and over. Sign in to read it.']),
-        el('p', { class: 'actions' }, [el('a', { class: 'btn primary', href: ADULT_BOOKS_PLACE.slice(ADULT_BOOKS_PLACE.indexOf('#')) }, ['Pip’s books, 18+'])]),
-        Object.assign(reviewsOf(b.key), language),
-      ]));
-      continue;
-    }
-    place.append(el('section', { class: 'card book', id: b.key }, [
-      el('h2', {}, [b.title]),
+// Keep the catalogue in the HTML. Each of its links has one card, even when
+// the older, shorter address goes straight to the matching puzzle.
+const directory = /** @type {HTMLElement} */ ($('book-list').querySelector('[data-directory]'));
+Object.assign(directory, language);
+directory.dataset.directory = word('more');
+for (const item of directory.querySelectorAll('h2, a')) {
+  item.setAttribute('lang', 'en');
+  item.setAttribute('dir', 'ltr');
+}
+directory.setAttribute('aria-label', word('library'));
+const entries = /** @type {HTMLElement} */ ($('book-list').querySelector('[data-entries]'));
+/** @type {((address: string) => void)[]} */
+const reviewPages = [];
+for (const b of CURRENT_BOOKS) {
+  const quiz = quizzes.find(([key]) => key === b.key);
+  const card = b.key === 'dao' ? daoCard() : el('section', { class: 'card book', id: b.key }, [
+    el('h2', {}, [b.title]),
+    ...(b.adult ? [
+      el('p', { class: 'soft' }, ['For readers aged 18 and over. Sign in to read it.']),
+      el('p', { class: 'actions' }, [el('a', { class: 'btn primary', href: ADULT_BOOKS_PLACE.slice(ADULT_BOOKS_PLACE.indexOf('#')) }, ['Pip’s books, 18+'])]),
+    ] : [
       b.read ? el('p', { class: 'actions' }, [el('a', { class: 'btn primary', href: b.read }, ['Read it'])])
         : el('p', { class: 'soft', ...language, 'data-edition': b.key },
-          [word(pipBook(b.key) ? 'hint' : quizzes.find(([key]) => key === b.key)?.[2] || 'reading')]),
+          [word(pipBook(b.key) ? 'hint' : quiz?.[2] || 'reading')]),
       el('p', { class: 'actions' }, [
         el('a', { class: 'btn', href: '#read', 'data-book': b.key, 'data-tip': word('cluesHelp'), ...language }, [word('start')]),
         el('a', { class: 'codes-home', href: 'codes.html' }, [word('codesHome')]),
       ]),
-      Object.assign(reviewsOf(b.key), language),
-    ]));
-  }
+    ]),
+  ]);
+  if (quiz) card.id = 'title-' + b.key;
+  const reviews = reviewsOf(b.key, card.id);
+  reviewPages.push(reviews.show);
+  card.append(Object.assign(reviews.box, language));
+  entries.append(card);
 }
-$('book-list').append(adultBooks(language.lang));
-places.push(['pip-18', 'Pip’s books, 18+']);
-places.push(['print', 'Print qualities']);
-$('book-counter').before(el('nav', { class: 'view-row', 'data-views': '', 'aria-label': 'On this page' },
-  places.map(([id, name]) => el('a', { href: '#' + id }, [name]))));
-showViews();
+$('book-list').after(adultBooks(language.lang));
+const places = [['book-counter', word('puzzle')], ['book-list', word('more')], ['pip-18', 'Pip’s books, 18+'], ['print', 'Print qualities']];
+$('book-counter').before(el('nav', { class: 'view-row', 'data-views': '', 'data-reading': '', 'aria-label': word('library'), ...language },
+  places.map(([id, name]) => el('a', { href: '#' + id, 'data-tip': name, ...(['print', 'pip-18'].includes(id) ? { lang: 'en', dir: 'ltr' } : {}) }, [name]))));
+$('read-action').append(el('a', { class: 'btn', href: '#book-list', 'data-tip': word('library') }, [word('more')]));
 
 // Only check the shelf when the reader asks to browse. Offline visitors can still open the manual.
 let checkedCatalogue = false;
@@ -176,7 +179,6 @@ function daoCard() {
       el('a', { class: 'codes-home', href: '#read', 'data-book': 'dao', 'data-tip': word('start') }, [word('useInvitation')]),
       el('p', { class: 'soft' }, [word('adultHint')]),
     ]),
-    reviewsOf('dao'),
   ]);
 
   // Some browsers leave most of a tall edition link behind the view switch after Tab.
@@ -332,16 +334,17 @@ function nftCard(signal) {
 /** The page an NFT's QR code opens: books.html#nft=<token>. @param {string} token */
 async function showNft(token) {
   const box = el('section', { class: 'card book', id: 'nft-record' }, [el('h2', {}, ['A book NFT'])]);
-  $('book-list').prepend(box);
+  entries.prepend(box);
+  showViews(box.id);
   try {
     const r = /** @type {NftRecord} */ (/** @type {unknown} */ (await call('GET', `/books/nft/${token}`)));
     box.append(nftFacts(r), el('p', {}, ['After minting, anyone can use this token to find the wallet address in the public transaction.']));
     box.append(el('p', { class: 'actions' }, [el('a', { class: 'btn', href: `#branch=${r.token}` }, ['Branch from this NFT'])]));
   } catch (error) { box.append(el('p', { class: 'soft bad' }, [error instanceof Error ? error.message : 'This NFT could not be found.'])); }
-  box.scrollIntoView();
+  if (box.isConnected && !box.closest('[hidden]')) box.scrollIntoView();
 }
 // An invitation lives only in this document until the reader changes title, leaves, or clears it.
-const destinationKey = () => location.hash.slice(1);
+const destinationKey = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } };
 const branchToken = () => /^#branch=([0-9a-fA-F]{32})$/.exec(location.hash)?.[1].toLowerCase();
 const confirmAge = el('button', { type: 'button', class: 'btn primary', id: 'nft-adult', 'data-tip': word('adultHint') }, [word('adult')]);
 const back = el('button', { type: 'button', class: 'btn', id: 'nft-back', 'data-tip': word('edit') }, [word('edit')]);
@@ -480,7 +483,7 @@ function readCard() {
   });
   for (const [key, math, question] of quizzes) {
     const title = BOOKS.find(b => b.key === key)?.title || '';
-    const button = el('button', { type: 'button', class: 'reader-cover', 'data-quiz': key, 'data-tip': word(question), 'aria-pressed': 'false' }, [
+    const button = el('button', { type: 'button', class: 'reader-cover', id: key, 'data-quiz': key, 'data-tip': word(question), 'aria-pressed': 'false' }, [
       el('span', { class: 'reader-math', dir: 'ltr' }, [math]),
       el('b', { dir: 'auto', lang: key === 'pip-christmas' ? language.lang : 'en' }, [key === 'pip-christmas' ? word('puzzle') : title]),
     ]);
@@ -546,7 +549,7 @@ function readCard() {
   $('read-action').querySelector('a')?.addEventListener('click', () => { if (unlocked) choose('', true); });
   const routeChoice = () => {
     const key = destinationKey();
-    if (places.some(([id]) => id === key)) return; // looking at another shelf keeps the open book
+    if (places.some(([id]) => id === key) || $('book-list').contains(document.getElementById(key))) return; // looking at another shelf keeps the open book
     if (key !== 'read' && key !== 'nft-get') choose(quizzes.some(([id]) => id === key) ? key : '', false);
   };
   window.addEventListener('hashchange', routeChoice);
@@ -653,19 +656,25 @@ $('read-action').hidden = false;
 $('book-counter').append(walletSection, reviewSection);
 
 
-for (const l of PRINT_LEVELS) $('level-list').append(el('li', {}, [el('b', {}, [l.name]), ` ${priceText(l)}`]));
-$('signed-line').textContent = `Each quality costs ten times the one before. There are also ${SIGNED_EDITION.size} signed copies, numbered and signed by the maker, at ${priceText(SIGNED_EDITION)} each.`;
-// Opened at a book's address: bring that book into view.
+// The quizzes, invitation and public record use the same addresses as printed books.
+function showReviews() {
+  const address = destinationKey();
+  for (const show of reviewPages) show(address);
+}
+adultAnswer.addEventListener('click', showReviews);
 function destination() {
-  const at = location.hash.slice(1);
-  if (at === 'book-list' || at.startsWith('shelf-')) void checkCatalogue();
-  const nft = /^nft=([0-9a-fA-F]{32})$/.exec(at), branch = branchToken();
-  if (nft) { document.getElementById('nft-record')?.remove(); showNft(nft[1].toLowerCase()); }
-  else if (branch || at === 'nft-get' || at === 'read' || quizzes.some(([key]) => key === at)) {
+  showReviews();
+  const at = destinationKey();
+  const nft = /^nft=([0-9a-fA-F]{32})$/.exec(at);
+  document.getElementById('nft-record')?.remove();
+  if (nft) void showNft(nft[1].toLowerCase());
+  else if (at === 'book-list' || at.startsWith('shelf-')) void checkCatalogue();
+  else if (branchToken() || at === 'nft-get' || at === 'read' || quizzes.some(([key]) => key === at)) {
     showViews('book-counter');
     $('read').scrollIntoView();
-  } else if (CURRENT_BOOKS.some(b => b.key === at)) document.getElementById(at)?.scrollIntoView();
+  }
 }
+showViews();
 destination();
 window.addEventListener('hashchange', destination);
 // Pip, new on Earth, asks for help here too: the adults' list, with the game on this very site.

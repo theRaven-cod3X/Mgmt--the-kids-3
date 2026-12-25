@@ -93,9 +93,6 @@
 .tw\:gap-x-4 {
   column-gap: calc(var(--tw-spacing) * 4);
 }
-.tw\:gap-x-8 {
-  column-gap: calc(var(--tw-spacing) * 8);
-}
 .tw\:gap-y-1 {
   row-gap: var(--tw-spacing);
 }

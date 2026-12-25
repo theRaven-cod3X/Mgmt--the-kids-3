@@ -86,8 +86,9 @@ async function run() {
       assert.equal(await focus(page), 'reader-title');
       // Nobody reads a waiting review, and leaving the book forgets the form.
       // Another shelf is another screen, and the open book waits on its own.
-      await page.locator('.view-row a[href="#shelf-children"]').click();
-      await page.locator('#pip-pets .reviews summary').click();
+      await page.locator('.view-row a[href="#book-list"]').click();
+      await page.locator('[data-directory] a[href="#pip-pets"]').click();
+      await page.locator('#pip-pets .reviews a[href="#reviews-pip-pets"]').click();
       await page.locator('#pip-pets .review-body [role=status]').waitFor();
       await page.locator('.view-row a[href="#book-counter"]').click();
       await page.locator('#read-review').click();
@@ -147,17 +148,19 @@ async function run() {
       await tellYear(page);
       await page.route('**/api/books/reviews/pip-pets', (route) => route.fulfill({ status: 503, json: {} }), { times: 1 });
       const box = page.locator('#pip-pets .reviews');
-      await page.locator('.view-row a[href="#shelf-children"]').press('Enter');
+      await page.locator('.view-row a[href="#book-list"]').press('Enter');
       // The page moves the keyboard to the screen's own link a frame after the turn. Wait for that, then go on.
-      await box.locator('summary').waitFor();
+      await page.locator('[data-directory] a[href="#pip-pets"]').press('Enter');
+      const readReviews = box.locator('a[href="#reviews-pip-pets"]');
+      await readReviews.waitFor();
       await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 50)))));
-      await box.locator('summary').focus();
+      await readReviews.focus();
       await page.keyboard.press('Enter');
       await box.locator('.bad').waitFor();
       await box.locator('button').click();
       await box.locator('.review-list li').first().waitFor();
       assert.equal(await box.locator('.review-list li').count(), office.reviews.shown('pip-pets').count);
-      assert.ok(await box.locator('summary').evaluate((n) => n === document.activeElement), 'the keyboard is back on the heading');
+      assert.ok(await box.locator('h3').evaluate((n) => n === document.activeElement), 'the keyboard is back on the heading');
       await shot(page, name, '#pip-pets');
       await page.context().close();
     }

@@ -11,7 +11,7 @@
 .view-row :is(a[aria-current], button[aria-pressed="true"]) { background: var(--pl-here); color: var(--pl-deep); }
 .view-row :is(a, button):focus-visible, .views-next:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
 /* A closed screen takes no room, yet the browser's own search can still look inside it. */
-[data-view][hidden="until-found"] {
+[data-view][hidden="until-found"], [data-entries] > [hidden="until-found"], .w-seats tbody[hidden="until-found"] {
   display: block !important; position: absolute; inset-inline: 0; height: 0; margin: 0 !important; padding: 0 !important; border: 0 !important;
   background: none !important; content-visibility: hidden;
 }
@@ -21,7 +21,7 @@
 }
 .views-next[hidden] { display: none; }
 .views-next::after { content: '→'; color: var(--pl-hue); font-size: 1.25em; }
-[dir=rtl] .views-next::after { content: '←'; }
+[dir=rtl] .views-next::after, .views-next[dir=rtl]::after { content: '←'; }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.slow, .calm) [data-screen="later"] [data-view]:not([hidden]) { animation: view-in .2s ease-out; }
 }
@@ -32,9 +32,9 @@
 }
 /* With one screen at a time, a second list of the same places only takes room. */
 .view-row :is(a[aria-current], button[aria-pressed="true"]) { cursor: default; }
-[data-screen] :is(.f-jump, .back, .demo-back) { display: none; }
+[data-screen] :is(.back, .demo-back) { display: none; }
 .lab-grid:has(> [data-view][hidden]), .columns:has(> [data-view][hidden]) { grid-template-columns: minmax(0, 1fr); }
-@media (max-width: 64rem) { [data-screen] .w-side { display: none; } }
+
 
 @media (forced-colors: active) {
   .view-row :is(a, button), .views-next { border: 1px solid; clip-path: none; }
@@ -42,7 +42,63 @@
 }
 @media print {
   .view-row, .views-next { display: none; }
-  [data-view][hidden="until-found"] { position: static; height: auto; content-visibility: visible; }
+  [data-view][hidden="until-found"], [data-entries] > [hidden="until-found"], .w-seats tbody[hidden="until-found"] { position: static; height: auto; content-visibility: visible; }
 }
 /* On the smallest phones the word for home keeps to one line beside the four buttons ("Startseite"). */
 @media (max-width: 360px) { .page .top .brand .name { font-size: .88em; } }
+
+/* The reading pages keep their landscape, with room for a choice above the dock. */
+body:is([data-page="wiki"], [data-page="forum"], [data-page="tokenomics"], [data-page="game-books"]) {
+  --pl-sq: clamp(2px, .4vh, 3px);
+}
+/* On a wide screen the squares stay large enough that the repeated moon never stands behind a title. */
+@media (min-width: 900px) {
+  body:is([data-page="wiki"], [data-page="forum"], [data-page="tokenomics"], [data-page="game-books"]) { --pl-sq: 4px; }
+}
+@media (max-height: 480px) {
+  body:has([data-reading]) .pl-land { height: 24px; }
+  body[data-place]:has([data-reading]) main :is(.pip-sites, .dk-kick, .kicker, .reading-map, .reading-grid, #read-action, #browse) { margin-block: 4px; }
+  body[data-place]:has([data-reading]) main h1:has(+ .pl-land) { font-size: 1.8rem; }
+}
+main:has([data-reading]) :is([data-view], [data-entries] > *, .w-seats tbody)[hidden=""] { display: none !important; }
+main:has([data-reading]) :is(a, summary, button, input, select, [tabindex]) { scroll-margin-block: .75rem 6rem; }
+main:has([data-reading]) :is([data-reading], [data-directory]) {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .5rem;
+  margin: .6rem 0 1rem; padding: 0;
+}
+main:has([data-reading]) :is([data-reading], [data-directory]) a,
+main .directory-back, main .reading-map > summary, main .forum-categories > summary {
+  display: flex; align-items: center; justify-content: flex-start; gap: .55rem;
+  padding: .65rem .9rem; min-width: 0; min-height: 48px; margin: 0;
+  background: var(--pl-raise); color: var(--pl-word); clip-path: var(--pl-steps);
+  font: 800 1rem/1.26 Nunito, sans-serif; text-decoration: none; text-align: start;
+  border: 0; border-radius: 0; overflow-wrap: anywhere; cursor: pointer;
+}
+main:has([data-reading]) [data-reading] a[aria-current] { background: var(--pl-here); color: var(--pl-deep); }
+main:has([data-reading]) :is([data-reading], [data-directory]) a:hover,
+main .directory-back:hover, main .reading-map > summary:hover, main .forum-categories > summary:hover { text-decoration: underline; }
+main:has([data-reading]) :is([data-reading] a, [data-directory] a, .directory-back, .views-next, summary):focus-visible {
+  outline: 3px solid currentColor; outline-offset: -6px;
+}
+main:has([data-reading]) :is(h2,h3,[tabindex="-1"]):focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+main:has([data-reading]) [data-reading] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+main .reading-map > summary, main .forum-categories > summary { background: var(--pl-well); list-style: none; }
+main :is(.reading-map, .forum-categories) > summary::-webkit-details-marker { display: none; }
+main :is(.reading-map, .forum-categories) > summary::after { content: '+' / ''; margin-inline-start: auto; font-size: 1.25em; }
+main :is(.reading-map, .forum-categories)[open] > summary::after { content: '−' / ''; }
+main .directory-back { margin-block: .6rem; color: var(--pl-word); background: var(--pl-well); }
+main .directory-back::before { content: '←' / ''; }
+main .directory-back:dir(rtl)::before { content: '→' / ''; }
+main [data-directory] a::after { content: '›' / ''; margin-inline-start: auto; font-size: 1.35em; }
+main [data-directory] a:dir(rtl)::after { content: '‹' / ''; }
+main [data-directory][hidden], main .directory-back[hidden] { display: none !important; }
+@media (min-width: 46rem) {
+  main:has([data-reading]) [data-reading] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 22rem) {
+  main:has([data-reading]) :is([data-reading], [data-directory]) a { font-size: .94rem; padding-inline: .62rem; }
+}
+@media (forced-colors: active) {
+  main:has([data-reading]) :is([data-reading] a, [data-directory] a, .directory-back, summary) { border: 1px solid; clip-path: none; }
+  main:has([data-reading]) [data-reading] a[aria-current] { border-width: 3px; color: HighlightText; background: Highlight; }
+}

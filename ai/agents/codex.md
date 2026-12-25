@@ -823,3 +823,15 @@ checks arithmetic and timings only. The ledger simulation shows extreme
 issuance relative to low bonded stake. Model alternative funding, get
 independent economic and legal review and a distinct Assembly decision.
 No chain launch is authorized by the game's deployment tag.
+
+## 25 December 2026 · Long reading pages
+
+The guide, forum, tokenomics and adult bookshelf opt into the reading layout
+in page-views.js. Keep the existing fragments, including the short puzzle
+addresses. Run scripts/community-demo.mjs after changing the room, topic,
+seat, catalogue or print sources. Cache v142 covers these pages together.
+The local browser comparison in scripts/check-long-pages.cjs accepts a
+picture directory and a baseline commit. It passed in installed Chrome at
+five sizes, in German and Arabic, by day, by night and at Christmas, and
+without JavaScript. The full suite passed on a computer outside the sandbox.
+Not tried: a physical phone, Safari and a screen reader.

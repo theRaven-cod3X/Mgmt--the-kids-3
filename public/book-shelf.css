@@ -38,24 +38,9 @@
 #book-counter { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 #books #read { padding: clamp(16px,3vw,28px); gap: 14px; }
 #books #read-title { line-height: 1.18; font-size: clamp(1.25rem,3vw,1.52rem); }
-.reader-covers { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; padding-block: 4px 14px; border-block-end: 6px solid var(--sand); }
-#books .reader-cover {
-  --jacket: #164b8e;
-  position: relative; display: flex; flex-direction: column; justify-content: flex-start;
-  align-items: stretch; gap: 12px; min-height: 158px; border: 2px solid #142342;
-  border-radius: 6px 13px 13px 6px; cursor: pointer; color: #fffaf0; text-align: left;
-  font: inherit; font-size: 1rem; line-height: 1.24; padding: 15px 11px 15px 21px;
-  background: linear-gradient(90deg, #0002 6px, #fff4 7px, transparent 9px), var(--jacket);
-  box-shadow: inset 0 -3px #f7ecd5, 0 3px 0 #142342, 0 6px 0 #14234220;
-}
-#books .reader-cover::before { content: ''; position: absolute; top: -1px; right: 12px; width: 11px; height: 17px; background: #ffce63; clip-path: polygon(0 0,100% 0,100% 100%,50% 70%,0 100%); }
-#books .reader-cover[data-quiz=maya] { --jacket: #5b377e; }
-#books .reader-cover[data-quiz=maya-2] { --jacket: #0c605e; }
-#books .reader-cover[data-quiz=tayo] { --jacket: #8e3b27; }
-#books .reader-cover[aria-pressed=true] { outline: 3px solid var(--ink); outline-offset: 3px; }
-#books .reader-cover[aria-pressed=true]:focus-visible { outline-color: var(--sea); }
+.reader-covers { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .55rem; }
+#books .reader-cover { display: flex; flex-direction: column; font: inherit; cursor: pointer; clip-path: var(--pl-steps); }
 .reader-cover b { font-weight: 750; }
-.reader-math { padding: 8px 0; border-bottom: 1px solid #fffc; text-align: left; color: #ffdf97; font: 700 clamp(1rem,2.2vw,1.42rem)/1.1 Georgia,serif; }
 #books .reader-inputs { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 6px 18px; align-items: center; }
 .reader-inputs label { font-weight: 800; }
 #read-book, #read-pass { width: 100%; min-width: 0; }
@@ -81,9 +66,7 @@
 #nft-get .mint-form .actions { margin-top: 12px; }
 #nft-get .mint-result { margin-block: 16px; }
 #books #book-list { grid-template-columns: minmax(0,1fr); }
-#books :is(#book-list,#book-list > [data-view]:not([hidden])) { display: grid; gap: 18px; }
-#books #book-list > [data-view] { grid-template-columns: repeat(2,minmax(0,1fr)); }
-#books #book-list :is(.shelf,#dao,#nft-record) { grid-column: 1 / -1; }
+#books #book-list:not([hidden]) { display: grid; gap: 12px; grid-template-columns: minmax(0,1fr); }
 #books #book-list .book { min-width: 0; padding: 18px; gap: 10px; }
 #books #book-list .book .actions:last-child { margin-block-start: auto; }
 #books .codes-facts { grid-template-columns: minmax(0,1fr) minmax(0,2fr); }
@@ -108,18 +91,15 @@
 }
 @media (max-width: 740px) {
   #books .codes-links { display: flex; gap: 0 16px; }
-  #books .reader-covers { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px 12px; }
-  #books .reader-cover { min-height: 125px; padding: 12px 9px 16px 16px; font-size: .94rem; }
+  #books .reader-cover { font-size: .94rem; }
   #books .reader-inputs { grid-template-columns: minmax(0,1fr); }
   #books .codes-head { grid-template-columns: minmax(0,1fr); }
   #books #read-action { grid-column: 1; grid-row: auto; }
-  #books #book-list > [data-view] { grid-template-columns: minmax(0,1fr); }
   #books .kicker { margin-top: 4px; }
   #books .shelf-options { column-gap: 14px; }
   #books .reader-open .actions { display: grid; grid-template-columns: minmax(0,1fr); }
   #books :is(.reader-open .btn,#read-go,#book-pdf-language) { width: 100%; min-height: 48px; }
   #books :is(#shelf-language-search,#read-pass) { font-size: max(1rem, 16px); min-height: 48px; }
-  #books .reader-covers { gap-block: 10px; }
 }
 @media (max-width: 360px) {
   #books { padding-inline: 12px; }
@@ -220,7 +200,7 @@ body[data-page="game-books"][data-place] .codes-links { border: 0; }
 #books .review-thanks { font-size: 1.15em; font-weight: 800; }
 #books #review-write { scroll-margin-block: 18px 98px; }
 #books .reviews { border-block-start: 2px solid var(--line); }
-#books .reviews summary { min-height: 48px; padding-block: 12px; cursor: pointer; font-weight: 800; color: var(--sea); }
+#books .reviews a:not([hidden]) { display: inline-flex; align-items: center; min-height: 48px; padding-block: 12px; cursor: pointer; font-weight: 800; color: var(--sea); }
 #books .review-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
 #books .review-list li { padding-inline-start: 12px; border-inline-start: 4px solid var(--pl-rule, var(--line)); }
 #books .review-average { margin: 0 0 14px; display: flex; align-items: center; gap: 10px; }
@@ -239,3 +219,32 @@ body[data-place] #books .reader-clue { border-radius: 0; }
 #pip-18 .reader-language-field { display: grid; gap: 4px; margin-block: 0 14px; }
 #pip-18 .pick { display: flex; align-items: center; gap: 10px; min-height: 48px; }
 #pip-18 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* The puzzle, the catalogue and a book each have their own reading space. */
+#books #read-action:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+#books #read-action .btn { flex: 1 1 10rem; justify-content: center; }
+#books .shelf-options { justify-content: space-between; }
+#books #book-list [data-directory] h2 { grid-column: 1 / -1; margin: .65rem 0 .25rem; font-size: 1.3rem; }
+#books .book:has(.reviews[data-open]) > :not(h2, .reviews) { display: none !important; }
+#books .reviews h3 { margin: 0 0 1rem; }
+#books .reviews a, #books .codes-home { min-height: 44px; align-content: center; }
+#books #read .reader-cover {
+  min-height: 5rem; padding: .75rem; gap: .35rem; background: var(--pl-well); color: var(--pl-word);
+  align-items: center; justify-content: center; text-align: center; border: 0; border-radius: 0; box-shadow: none;
+}
+#books #read .reader-cover[aria-pressed=true] { background: var(--pl-here); color: var(--pl-deep); outline: none; }
+#books #read .reader-cover:focus-visible, #books :is(.view-row, [data-directory]) a:focus-visible,
+#books .directory-back:focus-visible, #books .views-next:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+#books .reader-math { padding: 0; color: inherit; border: 0; font: 850 1.16rem/1.1 Nunito, sans-serif; }
+#books .reader-clue { background: var(--pl-well); color: var(--pl-word); }
+#books .reader-age, #books .review-form { overflow-wrap: anywhere; }
+@media (min-width: 60rem) {
+  #books #read:has(.reader-covers:not([hidden])) { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); column-gap: 2rem; }
+  #books #read :is(.reader-covers,#reader-invitation,.codes-home) { grid-column: 1; }
+  #books #read .reader-inputs { grid-column: 2; grid-row: 2 / span 3; grid-template-columns: minmax(0,1fr); align-content: start; }
+  #books #read :is(#read-title,#read-status) { grid-column: 1 / -1; }
+}
+@media (forced-colors: active) {
+  #books #read .reader-cover { clip-path: none; border: 1px solid; }
+  #books #read .reader-cover[aria-pressed=true] { border: 4px double Highlight; }
+}

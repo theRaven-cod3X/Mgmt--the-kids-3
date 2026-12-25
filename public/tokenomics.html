@@ -52,10 +52,12 @@
   <p class="dk-kick">Adults, 18 and over</p>
   <h1>The dukát</h1>
   <div class="pl-land" aria-hidden="true"></div>
-  <nav class="view-row" data-views aria-label="On this page"><a href="#supply">Who holds it</a><a href="#use">What it is for</a><a href="#year">One year</a><a href="#lock">The lock</a><a href="#roads">Roadmaps to 2028</a><a href="#handover">Roadmaps to 2030</a><a href="#before">What comes first</a></nav>
+  <details class="reading-map" open>
+    <summary>On this page</summary>
+    <nav class="view-row" data-views data-reading aria-label="On this page"><a href="#supply">Who holds it</a><a href="#use">What it is for</a><a href="#year">One year</a><a href="#lock">The lock</a><a href="#roads">Roadmaps to 2028</a><a href="#handover">Roadmaps to 2030</a><a href="#before">What comes first</a><a href="#check">Check it yourself</a></nav>
+  </details>
   <section class="dk-intro">
     <p class="dk-stamp"><b>Draft</b> The coin does not exist yet. None can be bought, and it is worth nothing.</p>
-    <p class="dk-lead" data-view="supply">The dukát is the planned coin of Pip’s DAO. This page shows who would hold it, what it would pay for, and which step of Pip’s journey each part waits for.</p>
   </section>
 
   <section id="supply" data-view="supply" class="dk-supply">
@@ -68,7 +70,7 @@
       </fieldset>
     </div>
     <figure class="dk-coin" id="coin-figure" hidden><canvas id="coin" width="840" height="840" role="img" aria-label="A coin made of a thousand squares, coloured by who holds each one"></canvas>
-      <button type="button" id="sort" aria-pressed="false">Count them in rows</button></figure>
+      <button type="button" id="sort" aria-pressed="true">Put the coin back</button></figure>
     <div class="dk-stages" aria-live="polite">
       <div id="stage-a" class="dk-stage"><h3>Until 25 April 2027</h3><ul class="dk-pools">
         <li style="--c:var(--red)"><i></i><b>The team seed</b><strong>35%</strong><p><em>568,379</em> dukáty, 49 squares. Provided by the team, for the team and for keeping the project going.</p></li>
@@ -80,6 +82,7 @@
         <li style="--c:var(--red);--c2:var(--green)"><i class="two"></i><b>The team</b><strong>20%</strong><p><em>2,333,333</em> dukáty, 200 squares. The flower. It pays the running costs of the project, and that budget is not set yet. It includes the 568,379 of the seed.</p></li>
       </ul></div>
     </div>
+    <p class="dk-lead">The dukát is the planned coin of Pip’s DAO. This page shows who would hold it, what it would pay for, and which step of Pip’s journey each part waits for.</p>
     <p class="dk-note">The Charter draft carries this plan. It takes effect on 25 April 2027, and until then the plan can still change.</p>
   </section>
 
@@ -160,7 +163,7 @@
     </ul>
   </section>
 
-  <section data-view="before" class="dk-check">
+  <section id="check" data-view="check" class="dk-check">
     <h2>Check it yourself</h2>
     <p>Every number here comes from the project’s open files. The test contracts carry the same split and the same dates.</p>
     <div class="dk-links"><a href="wiki.html#dukat">The Charter on the dukát</a><a href="https://github.com/theRaven-cod3X/mgmt--the-kids-3/blob/main/public/economy.js">The money model</a><a href="https://github.com/theRaven-cod3X/mgmt--the-kids-3/tree/main/contracts">The contracts</a><a href="https://github.com/theRaven-cod3X/mgmt--the-kids-3/tree/main/tools/dukat-chain">The chain’s program</a><a href="dao.html#treasury">The treasury rehearsal</a></div>
