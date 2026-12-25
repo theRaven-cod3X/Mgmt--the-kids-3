@@ -83,11 +83,21 @@ export function suggestion(city, kind) {
   return null;
 }
 
+// A per-item footprint lets the picture show several proposed sizes together.
+export function footprint(i) {
+  if (['spikes', 'wall', 'toll', 'tower'].includes(i.kind)) {
+    const n = i.wide ?? i.w;
+    if (Number.isInteger(n) && n > 0 && n <= SIZE) return n;
+    if (!KINDS[i.kind]) return 1;
+  }
+  return wide(i.kind);
+}
+
 // Skip even the main canvas blit when time passes but nothing visible has changed.
 export function stillFrame(city, night) {
   const { season, dark, warmth, west, hour } = daylight(city.minutes, night);
   const light = [season.name, dark, warmth, warmth && west, dark && hour > 16 && hour < 23];
-  const items = city.items.map((i) => [i.id, i.left, i.level, !!i.people, i.kind === 'home' && ruined(i), angry(i), !!i.hurt, !!i.rest, !!i.post, i.larder?.grain <= 0].join());
+  const items = city.items.map((i) => [i.id, i.kind, i.x, i.y, footprint(i), i.left, i.level, !!i.people, i.kind === 'home' && ruined(i), angry(i), !!i.hurt, !!i.rest, !!i.post, i.shut === true, i.larder?.grain <= 0].join());
   const walkers = city.walkers.map((w) => [w.kind, w.from, w.trail.at(-1), w.cart, w.load && Object.keys(w.load)[0]].join());
   return [light, city.best, city.folk?.seed, !!city.party, items, walkers].join('|');
 }

@@ -1,6 +1,6 @@
 // Draws the city at a slant, from any of four sides. All pictures are drawn here, square by square.
-import { KINDS, LAND, PLOTS, SIZE, angry, doing, ground, ruined, what, wide } from './city-rules.js';
-import { daylight } from './city-view.js';
+import { KINDS, LAND, PLOTS, SIZE, angry, doing, ground, ruined } from './city-rules.js';
+import { daylight, footprint } from './city-view.js';
 
 const shade = (c, k) => { const n = parseInt(c.slice(1), 16), f = (v) => Math.max(0, Math.min(255, Math.round(k < 1 ? v * k : v + (255 - v) * (k - 1)))); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
 const luck = (x, y, s = 0) => { let h = Math.imul(x + 101, 0x9E3779B1) ^ Math.imul(y + 77, 0x85EBCA77) ^ Math.imul(s + 5, 0xC2B2AE3D); h ^= h >>> 15; h = Math.imul(h, 0x2C1B3C6D); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
@@ -21,6 +21,85 @@ const PAINT = ['#247F82', '#953C4B', '#336D92', '#50834D'];
 const BUNTING = ['#F25C45', '#FFF1CD', '#2CA59B', '#FFCA47', '#99486F'];
 export const variant = (city, i) => Math.floor(luck(i.x, i.y, city.folk?.seed ?? 3) * PLASTER.length);
 
+const gate = kind => kind === 'toll' || kind === 'tower';
+const pavedPlot = kind => kind === 'road' || gate(kind);
+const border = kind => kind === 'wall' || kind === 'spikes' || gate(kind);
+const sides = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+const limestone = { Spring: '#E1D2B7', Summer: '#EBCFA1', Autumn: '#D9B592', Winter: '#C4CAD1' };
+const snow = '#F5FBFF';
+
+// Index the picture independently of the rules' registered kinds. Keep the
+// item identity so adjacent small plots give separate joins on a long edge.
+function layout(city) {
+  const on = new Map();
+  for (const i of city.items) {
+    const w = footprint(i);
+    for (let y = i.y; y < i.y + w; y++) for (let x = i.x; x < i.x + w; x++) on.set(y * SIZE + x, i);
+  }
+  return on;
+}
+
+// Edges follow +u, +v, -u, -v. Both pieces aim for the midpoint of each
+// shared interval, even when a short piece is flush with one corner.
+function joins(i, on, turn) {
+  const w = footprint(i), edges = [[], [], [], []];
+  let road = 0, wall = 0;
+  for (const [j, [dx, dy]] of sides.entries()) {
+    const edge = edges[(j + turn) % 4];
+    const reverse = ((dx ? 1 : 0) + turn) % 4 >= 2;
+    let previous, start;
+    for (let t = 0; t <= w; t++) {
+      const x = i.x + (dx ? dx > 0 ? w : -1 : t);
+      const y = i.y + (dy ? dy > 0 ? w : -1 : t);
+      const next = t < w && ground(x, y) ? on.get(y * SIZE + x) : undefined;
+      if (previous === next) continue;
+      if (previous) {
+        const kind = previous.kind, length = (t - start) * (dx ? 1 : -1);
+        if (pavedPlot(kind)) road += length;
+        if (kind === 'wall') wall += length;
+        const joinsWall = kind === 'wall' || (i.kind === 'wall' && gate(kind));
+        if (i.kind === 'spikes' ? kind === 'spikes' : joinsWall) {
+          const mid = (start + t) / 2;
+          edge.push(reverse ? w - mid : mid);
+        }
+      }
+      previous = next;
+      start = t;
+    }
+    if (reverse) edge.reverse();
+  }
+  // Prefer roads, then walls perpendicular to the road, then a fixed world axis.
+  const across = gate(i.kind) && (((road || -wall) > 0) !== !!(turn % 2));
+  return { edges, across };
+}
+
+// Each run has a start and a positive length along one axis. Merge the common
+// spine of offset branches so the same stones or stakes are never drawn twice.
+function runs(w, edges) {
+  const c = w / 2, out = [];
+  for (const axis of [0, 1]) {
+    const along = (a, b, d) => out.push(axis ? [b, a, 0, d] : [a, b, d, 0]);
+    const offsets = edges[1 - axis].concat(edges[3 - axis]);
+    let low = Math.min(c, ...offsets), high = Math.max(c, ...offsets);
+    for (const j of [axis, axis + 2]) for (const offset of edges[j]) {
+      if (offset !== c) along(j < 2 ? c : 0, offset, c);
+      else if (j < 2) high = w;
+      else low = 0;
+    }
+    if (high > low) along(low, c, high - low);
+  }
+  if (!out.length) out.push([0.1, c, w - 0.2, 0]);
+  return out;
+}
+
+function gatePlan(w, across) {
+  const span = 1 + (w - 1) * 0.28, start = (w - span) / 2;
+  const point = (a, b) => across ? [b, a] : [a, b];
+  const lamp = kind => kind === 'tower'
+    ? [...point(start + span - 0.13, w / 2 + 0.19), 35]
+    : [...point(start + 0.08, w / 2 + 0.2), 18];
+  return { start, span, point, lamp };
+}
 
 /** Whether something at the first place stands behind the second, both given as [u, v, wide]. */
 const behind = (a, b) => a.u1 <= b.u + 0.01 || a.v1 <= b.v + 0.01;
@@ -99,12 +178,12 @@ export class Picture {
     p.strokeStyle = stroke || fill; p.lineWidth = stroke ? width * this.dpr : 0.7; p.stroke();
   }
   flat(u, v, w, z, fill, stroke, width) { this.poly([this.at(u, v, z), this.at(u + w, v, z), this.at(u + w, v + w, z), this.at(u, v + w, z)], fill, stroke, width); }
-  box(u, v, w, d, z, h, c, top) {
+  box(u, v, w, d, z, h, c, top, courses = true) {
     const a = this.at.bind(this); h *= this.s * this.up;
     this.poly([a(u, v + d, z), a(u + w, v + d, z), a(u + w, v + d, z + h), a(u, v + d, z + h)], shade(c, 0.97));
     this.poly([a(u + w, v, z), a(u + w, v + d, z), a(u + w, v + d, z + h), a(u + w, v, z + h)], shade(c, 0.76));
     this.poly([a(u, v, z + h), a(u + w, v, z + h), a(u + w, v + d, z + h), a(u, v + d, z + h)], top || shade(c, 1.15));
-    if (h * 2 > this.tw * 0.3 && w > 0.4 && this.near) { // courses of stone, and a darker foot
+    if (courses && h * 2 > this.tw * 0.3 && w > 0.4 && this.near) { // courses of stone, and a darker foot
       for (let k = 1, n = Math.min(12, Math.round(h / (5 * this.dpr))); k < n; k++) {
         const y = z + h * k / n;
         this.line(shade(c, 0.89), 0.8, a(u, v + d, y), a(u + w, v + d, y)); this.line(shade(c, 0.69), 0.8, a(u + w, v, y), a(u + w, v + d, y));
@@ -244,13 +323,183 @@ export class Picture {
       this.blob(...pt(6, 12), 4.5 * s, 1.6 * s, kind === 'fishery' ? '#BEDDE2' : '#FFC857');
     }
   }
-  item(city, i, u, v, z) {
-    const plots = wide(i.kind), art = FIELDS.includes(i.kind) ? plots / PLOTS : ART[i.kind] || 1;
-    const state = i.kind === 'home' ? [i.level, ruined(i), city.party || !city.items.length ? 'thrives' : doing(city, i).word].join() : '';
-    if (i.left || !this.models || !this.look) { this.model(u, v, plots / art, () => this.build(city, i, 0, 0, z, art, state)); return; }
+  // Rails and stakes are spaced in plots, independent of the footprint.
+  stakes(z, paths, building, some) {
+    const s = this.s, up = s * this.up * (building ? 0.5 : 1);
+    const season = this.light.season.name, winter = season === 'Winter';
+    const bark = { Spring: '#884D2B', Summer: '#A46332', Autumn: '#743B24', Winter: '#764731' }[season];
+    const posts = [];
+    for (const [a, b, dx, dy] of paths) {
+      for (const h of this.near ? [5, 12] : [9]) {
+        const path = [this.at(a, b, z + h * up), this.at(a + dx, b + dy, z + h * up)];
+        this.line('#452C24', 3.6 * s / this.dpr, ...path);
+        if (this.near) this.line(winter ? snow : '#BE8651', 1.6 * s / this.dpr, ...path);
+      }
+      const n = Math.round((dx + dy) * (this.near ? 4 : 2));
+      for (let j = 0; j < n; j++) {
+        const t = (j + 0.5) / n, lean = (j % 2 ? 0.31 : 0.26) * (building ? 0.5 : 1);
+        posts.push([a + dx * t, b + dy * t, dy ? lean : 0, dx ? lean : 0]);
+      }
+    }
+    posts.sort(([a, b], [c, d]) => a + b - c - d);
+    for (const [j, [a, b, dx, dy]] of posts.entries()) {
+      const h = 22 + (j + some) % 4, r = (this.near ? 2.4 : 4) * s;
+      const [x, y] = this.at(a, b, z), [u, v] = this.at(a + dx * 0.66, b + dy * 0.66, z + (h - 7) * up);
+      const tip = this.at(a + dx, b + dy, z + h * up);
+      this.poly([[x - r, y], [u - r, v], tip, [u + r, v], [x + r, y]], bark, '#492C22', s / this.dpr);
+      this.poly([[u - r, v], tip, [u + r, v], [u, v + 2 * up]], winter ? snow : '#FFD18D');
+      if (!this.near) continue;
+      this.poly([[x, y], [u, v], [u + r, v], [x + r, y]], '#542F22');
+      this.poly([[u, v + 2 * up], tip, [u + r, v]], winter ? '#B7CDD6' : '#C1834C');
+      this.line('#DBA66D', 1.5 * s / this.dpr, [u - r, v + 4 * up], [u + r, v + 3 * up]);
+      if (j % 5 === 1) this.blob(x, y, 4 * s, 2 * s, this.light.season.leaves[1]);
+    }
+  }
+  // Split runs at half-plot intervals for depth sorting through corners and
+  // crossings. Only the ends inside the footprint need a projecting end stone.
+  masonry(z, paths, building, some, size) {
+    const up = this.s * this.up, season = this.light.season.name;
+    const stone = limestone[season], cap = season === 'Winter' ? snow : '#FFF0D0';
+    const blocks = [];
+    for (const [a, b, dx, dy] of paths) {
+      const length = dx + dy, from = dx ? a : b;
+      const count = this.near ? Math.ceil(length * 2) : 1;
+      for (let j = 0; j < count; j++) {
+        const start = from + length * j / count - (j === 0 && from >= 0.5 ? 0.16 : 0);
+        const end = from + length * (j + 1) / count + (j === count - 1 && from + length <= size - 0.5 ? 0.16 : 0);
+        blocks.push(dx ? [start, b - 0.16, end - start, 0.32, j] : [a - 0.16, start, 0.32, end - start, j]);
+      }
+    }
+    blocks.sort(([a, b], [c, d]) => a + b - c - d);
+    for (const [a, b, w, d, j] of blocks) {
+      const foot = this.near ? this.box(a, b, w, d, z, 4, '#958575') : z;
+      const high = (building ? 9 : 18) + (this.near ? 0 : 4);
+      const top = this.box(a, b, w, d, foot, high, stone, cap, false);
+      if (!this.near) continue;
+      const joint = (...path) => this.line('#99826B', this.s * 0.85 / this.dpr, ...path);
+      for (let h = 6; h < high; h += 6) {
+        const y = foot + h * up, seam = h === 6 ? 0.32 : 0.78;
+        joint(this.at(a, b + d, y), this.at(a + w, b + d, y), this.at(a + w, b, y));
+        for (const [x, v] of [[a + w * seam, b + d], [a + w, b + d * seam]]) joint(this.at(x, v, y), this.at(x, v, y - 6 * up));
+      }
+      const x = a + w / 2, y = b + d / 2;
+      if (building) {
+        if (!(j % 2)) this.box(x - 0.11, y - 0.14, 0.22, 0.28, top, 3, stone, cap);
+        continue;
+      }
+      const ledge = this.box(a - 0.02, b - 0.02, w + 0.04, d + 0.04, top, 3, '#F1DEC1', cap);
+      if (j % 2) continue;
+      this.box(x - 0.14, y - 0.14, 0.28, 0.28, ledge, 5, stone, cap);
+      // A three-cell blinker cut into the dressed face.
+      for (const t of [-0.105, 0, 0.105]) {
+        const at = (p, h) => this.at(w > d ? x + t + p : a + w, w > d ? b + d : y + t + p, top - h * up);
+        this.poly([at(-0.034, 2), at(0.034, 2), at(0.034, 5), at(-0.034, 5)], PAINT[some]);
+      }
+    }
+  }
+  // a runs across the road, b along it. Keep the mechanism on the visible face.
+  gatehouse(i, z, { edges, across }, some, w) {
+    const s = this.s, up = s * this.up, unit = s / this.dpr, building = !!i.left;
+    const season = this.light.season.name, stone = limestone[season], cap = season === 'Winter' ? snow : '#FFF0D0';
+    const { start, span, point, lamp } = gatePlan(w, across);
+    const c = w / 2, shut = i.shut === true;
+    const at = (a, b, h) => this.at(...point(start + a, c + b), z + h * up);
+    const box = (a, b, width, depth, h, tall, colour, top) =>
+      this.box(...point(start + a, c + b), ...point(width, depth), z + h * up, tall, colour, top);
+    // Short returns pick up off-centre walls while leaving the passage clear.
+    const wings = [];
+    for (const [j, offsets] of edges.entries()) {
+      const alongV = j % 2, far = j < 2;
+      if (!!alongV === across) {
+        if (start) wings.push([...point(far ? w - start : 0, c), ...point(start, 0)]);
+        if (w > 1 && offsets.length) {
+          const low = Math.min(c, ...offsets), high = Math.max(c, ...offsets);
+          const edge = far ? w - 0.16 : 0.16;
+          if (high > low) wings.push([...point(edge, low), ...point(0, high - low)]);
+        }
+      } else for (const a of offsets) {
+        const side = a < c ? Math.min(a, start + 0.1) : Math.max(a, w - start - 0.1);
+        wings.push([...point(side, far ? c : 0), ...point(0, c)]);
+        if (side !== a) wings.push([...point(Math.min(side, a), far ? w - 0.16 : 0.16), ...point(Math.abs(a - side), 0)]);
+      }
+    }
+    this.masonry(z, wings, building, some, w);
+    // A row of paired boundary stones marks each approach to the paved court.
+    if (this.near) for (let b = 0.86; b < c; b += 0.9) {
+      for (const side of [-b, b]) for (const a of [0, span - 0.14]) {
+        box(a, side - 0.07, 0.14, 0.14, 0, building ? 3 : 7, stone, cap);
+      }
+    }
+    if (i.kind === 'toll') {
+      const high = building ? 13 : 26, hall = 0.27 + (span - 1) * 0.28;
+      box(0, -0.2, hall, 0.4, 0, high, PLASTER[some], cap);
+      box(0, -0.22, hall + 0.02, 0.44, 0, 4, stone, cap);
+      box(span - 0.12, -0.08, 0.12, 0.2, 0, high * 0.46, '#70442D', cap);
+      box(0, -0.21, hall + 0.01, 0.43, high * 0.4, 2, PAINT[some], cap);
+      const bays = Math.ceil(hall / 0.28);
+      for (let j = 0; j < bays; j++) {
+        const a = j * hall / bays;
+        if (building) box(a + 0.03, -0.18, 0.04, 0.36, high, 3, '#885634', cap);
+        else box(a + 0.04, 0.2, hall / bays - 0.08, 0.01, 13, 9, '#513736');
+      }
+      if (!building) this.roof(...point(start, c - 0.23), ...point(hall + 0.04, 0.46), z + high * up, 7, CLAY[some], '#FFE3A0');
+      const reach = span - hall - 0.04;
+      const beam = t => at(hall - 0.01 + (shut ? reach : 0.24) * t, 0.19,
+        (13 + (shut ? 0 : (32 + 22 * (reach - 0.69)) * t)) * (building ? 0.5 : 1));
+      const thick = Math.max(3, 8.6 * unit);
+      this.line('#331B24', thick, beam(0), beam(1));
+      const bands = this.near ? 2 * Math.round(reach * 3) + 1 : 3;
+      for (let j = 0; j < bands; j++) this.line(j % 2 ? '#FFF8DD' : '#D83921', thick * 0.66, beam(j / bands), beam((j + 1) / bands));
+      this.blob(...beam(0), 4.5 * s, 4.5 * s, '#533325');
+      this.blob(...beam(0), 2.4 * s, 2.4 * s, '#FFC857');
+    } else {
+      const high = building ? 31 : 43;
+      for (const a of [0, span - 0.17]) {
+        box(a, -0.16, 0.17, 0.32, 0, high, stone, cap);
+        if (this.near) for (let h = 0; h < high - 4; h += 9) box(a, -0.17, 0.17, 0.34, h, 2, '#A48B73', cap);
+        box(a - 0.025, -0.19, 0.22, 0.38, high - 4, 4, '#EBD5AD', cap);
+      }
+      if (building) box(0, -0.07, span, 0.14, high, 3, '#8D542E', cap);
+      else {
+        box(-0.04, -0.23, span + 0.08, 0.46, high, 14, stone);
+        box(-0.06, -0.25, span + 0.12, 0.5, high + 1, 12, '#275C76');
+        for (let a = 0.06; a < span / 2 - 0.2; a += 0.34) {
+          for (const x of [a, span - a - 0.12]) box(x, 0.25, 0.12, 0.01, high + 3, 8, '#172F40');
+        }
+        if (this.near) for (const [x, y] of [[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]]) {
+          const a = span / 2 - 0.16 + 0.11 * x, h = high + 9 - 3.4 * y;
+          this.poly([at(a, 0.26, h), at(a + 0.08, 0.26, h), at(a + 0.08, 0.26, h + 2.5), at(a, 0.26, h + 2.5)], '#FFE29D');
+        }
+        box(-0.07, -0.26, span + 0.14, 0.52, high + 14, 3, '#FFF0D0');
+        this.roof(...point(start - 0.06, c - 0.25), ...point(span + 0.12, 0.5), z + (high + 17) * up, 9, CLAY[some], '#FFE3A0');
+      }
+      const links = this.near ? (shut ? 2 * Math.round((span - 0.2) * 4) : 6) : 4;
+      const chain = Array.from({ length: links + 1 }, (_, j) => {
+        const t = j / links;
+        return shut ? at(0.08 + t * (span - 0.16), 0.21, 21 - 5 * Math.sin(Math.PI * t)) : at(0.12, 0.21, 30 - 27 * t);
+      });
+      const thick = Math.max(2.8, 7.4 * unit), link = thick * this.dpr;
+      this.line('#20182A', thick, ...chain);
+      for (const [j, p] of chain.entries()) this.blob(...p, link * (j % 2 ? 0.14 : 0.31), link * 0.27, j % 2 ? '#B18A50' : '#FFE2A1');
+      if (shut) {
+        const [x, y] = chain[links / 2], r = link * 0.84;
+        this.poly([[x, y - r], [x + r, y], [x, y + r], [x - r, y]], '#FFCA47', '#362232', thick * 0.22);
+        this.blob(x, y, r * 0.37, r * 0.37, '#573425');
+      }
+    }
+    if (!building) {
+      const [a, b, h] = lamp(i.kind);
+      this.box(a - 0.045, b - 0.045, 0.09, 0.09, z + (h - 3) * up, 6, '#B87932', '#603525');
+    }
+  }
+  item(city, i, u, v, z, on) {
+    const plots = footprint(i), art = border(i.kind) ? plots : FIELDS.includes(i.kind) ? plots / PLOTS : ART[i.kind] || 1;
+    const state = border(i.kind) ? joins(i, on ?? layout(city), this.view.turn)
+      : i.kind === 'home' ? [i.level, ruined(i), city.party || !city.items.length ? 'thrives' : doing(city, i).word].join() : '';
+    if ((i.left && !border(i.kind)) || !this.models || !this.look || !this.lift) { this.model(u, v, plots / art, () => this.build(city, i, 0, 0, z, art, state)); return; }
     // A finished model is drawn once and kept, because every roof has its tiles.
-    const id = [i.kind, state, i.post, variant(city, i), !!i.rest, !!i.hurt, angry(i), !!city.party].join();
-    const high = 75 * plots / PLOTS / Math.max(1, art) * this.s + 20 * this.dpr;
+    const id = [i.kind, plots, !!i.left, border(i.kind) ? JSON.stringify(state) : state, i.shut === true, i.post, variant(city, i), !!i.rest, !!i.hurt, angry(i), !!city.party].join();
+    const high = (i.kind === 'toll' ? 98 : 75) * plots / PLOTS / Math.max(1, art) * this.s + 20 * this.dpr;
     this.cached(id, u, v, z, plots * this.step, high, () => {
       this.model(0, 0, plots / art, () => this.build(city, i, 0, 0, 0, art, state));
     });
@@ -278,6 +527,12 @@ export class Picture {
   }
   build(city, i, u, v, z, w, state) {
     const k = KINDS[i.kind], some = variant(city, i), wall = PLASTER[some];
+    if (border(i.kind)) {
+      if (gate(i.kind)) this.gatehouse(i, z, state, some, w);
+      else if (i.kind === 'spikes') this.stakes(z, runs(w, state.edges), !!i.left, some);
+      else this.masonry(z, runs(w, state.edges), !!i.left, some, w);
+      return;
+    }
     if (i.left && i.kind !== 'road') {
       this.flat(u + 0.08, v + 0.08, w - 0.16, z + 1, '#C9A36A');
       for (const [a, b] of [[0.12, 0.12], [w - 0.18, 0.12], [0.12, w - 0.18], [w - 0.18, w - 0.18]]) this.box(u + a, v + b, 0.06, 0.06, z, 16, '#7A5230');
@@ -529,7 +784,11 @@ export class Picture {
   /** The land with its roads. It is kept while neither the view nor the roads change. */
   ground(city) {
     const { canvas, view } = this, look = [view.zoom, view.tilt, this.dpr, this.light.season.name, this.stage].join();
-    let roads = 0; for (const i of city.items) if (i.kind === 'road') roads = Math.imul(roads, 31) + (i.y * SIZE + i.x) * 2 + (i.left ? 1 : 0) | 0;
+    const roads = [];
+    for (const i of city.items) if (pavedPlot(i.kind)) {
+      const w = footprint(i);
+      for (let y = i.y; y < i.y + w; y++) for (let x = i.x; x < i.x + w; x++) roads.push((y * SIZE + x) * 2 + (i.left ? 1 : 0));
+    }
     const key = [look, canvas.width, canvas.height, view.x, view.y, view.turn, roads].join();
     if (this.key === key) return;
     this.key = key;
@@ -537,7 +796,8 @@ export class Picture {
     if (this.floor.width !== canvas.width || this.floor.height !== canvas.height) { this.floor.width = canvas.width; this.floor.height = canvas.height; }
     const pen = this.pen, p = this.pen = this.floor.getContext('2d'), k = 1 / 3;
     const deep = p.createLinearGradient(0, 0, 0, canvas.height); deep.addColorStop(0, '#3C8DBF'); deep.addColorStop(1, '#1D5788'); p.fillStyle = deep; p.fillRect(0, 0, canvas.width, canvas.height);
-    const paved = new Map(); for (const i of city.items) if (i.kind === 'road') paved.set(i.y * SIZE + i.x, i.left ? 2 : 1);
+    const paved = new Map();
+    for (const road of roads) paved.set(road >> 1, (road & 1) + 1);
     const fine = this.step > 7 * this.dpr;
     for (let s = 0; s <= 2 * SIZE - 2; s++) for (let u = Math.max(0, s - SIZE + 1); u <= Math.min(s, SIZE - 1); u++) {
       const v = s - u, [bx, by] = this.back(u + 0.5, v + 0.5), x = Math.floor(bx), y = Math.floor(by), t = LAND[y * SIZE + x], z = t.height * this.lift;
@@ -557,10 +817,9 @@ export class Picture {
       if (left < z) face(left, (f, h) => this.at(u + f, v + 1, h), 2, 0.95);
       const road = paved.get(y * SIZE + x), im = this.patch(road ? 'road' : t.ground, Math.floor(luck(x, y) * 36));
       p.drawImage(im.c, cx - im.x, cy - im.y);
-      const sides = [[1, 0], [-1, 0], [0, 1], [0, -1]];
       if (road === 2) { p.globalAlpha = 0.5; this.flat(u, v, 1, z, '#8A6A3F'); p.globalAlpha = 1; }
       const strip = ([a, b], deepness, c) => { const q = [a > 0 ? 1 - deepness : 0, b > 0 ? 1 - deepness : 0], [e, f] = [a ? deepness : 1, b ? deepness : 1]; this.poly([[0, 0], [e, 0], [e, f], [0, f]].map(([g, h]) => this.at(...this.spin(x + q[0] + g, y + q[1] + h), z)), c); };
-      if (road) { if (fine) for (const d of sides) if (!paved.has((y + d[1]) * SIZE + x + d[0])) strip(d, 0.14, '#BFA268'); continue; }
+      if (road) { if (fine) for (const d of sides) if (!ground(x + d[0], y + d[1]) || !paved.has((y + d[1]) * SIZE + x + d[0])) strip(d, 0.14, '#BFA268'); continue; }
       // Where one ground meets another, single fine squares of each reach into the other.
       if (fine) for (const [a, b] of sides) {
         const o = ground(x + a, y + b); if (!o || o.ground === t.ground || o.height !== t.height || ['marble', 'copper', 'iron', 'gold'].includes(o.ground)) continue;
@@ -578,14 +837,17 @@ export class Picture {
     this.light = daylight(city.minutes, look.night);
     this.stage = city.best;
     this.set(); this.ground(city);
-    const p = this.pen, things = [];
+    const p = this.pen, things = [], on = layout(city);
     p.drawImage(this.floor, 0, 0);
     this.waves(look);
     const add = (u, v, w, f, d = w) => things.push({ u, v, u1: u + w, v1: v + d, f });
     for (const i of city.items) {
-      const w = wide(i.kind), [u, v] = this.corner(i.x, i.y, w), z = this.level(i.x, i.y) * this.lift;
-      if (i.kind !== 'road' || i.post) add(u, v, w, () => this.item(city, i, u, v, z));
-      else if (city.party && !i.left) {
+      const w = footprint(i), [u, v] = this.corner(i.x, i.y, w), z = this.level(i.x, i.y) * this.lift;
+      // Sort a gate by its front face so traffic at its centre passes under the lintel.
+      if (i.kind !== 'road' || i.post) {
+        const inset = gate(i.kind) ? 0.18 : 0;
+        add(u + inset, v + inset, w - inset, () => this.item(city, i, u, v, z, on));
+      } else if (city.party && !i.left) {
         // Woven runners and dancers follow the actual streets.
         const n = (i.x + i.y) % 5;
         this.flat(u + 0.1, v + 0.1, 0.8, z, BUNTING[n]);
@@ -595,7 +857,8 @@ export class Picture {
     }
     for (const [x, y] of route || []) { const [u, v] = this.corner(x, y); this.flat(u + 0.15, v + 0.15, 0.7, this.level(x, y) * this.lift + 1, '#2F8F83'); }
     for (const places of [WOOD, LONELY, BOULDERS]) for (const [x, y] of places) {
-      if (places !== WOOD && what(city, x, y)) continue;
+      const occupant = on.get(y * SIZE + x);
+      if (occupant && (places !== WOOD || border(occupant.kind))) continue;
       const [u, v] = this.corner(x, y), z = this.level(x, y) * this.lift;
       const [px, py] = this.at(u + 0.5, v + 0.5, z);
       if (px < -this.tw || px > this.canvas.width + this.tw || py < -this.tw || py > this.canvas.height + this.tw * 2) continue;
@@ -605,7 +868,21 @@ export class Picture {
       add(u, v, 1, () => this.wild(kind, u + 0.5, v + 0.5, z, size));
     }
     for (const a of walkers) { const [u, v] = this.spin(a.x, a.y); add(u - 0.45, v - 0.45, 0.9, () => a.cart ? this.cart(u, v, this.level(Math.floor(a.x), Math.floor(a.y)) * this.lift, a.load, this.spin(a.x + a.way[0], a.y + a.way[1]).map((n, k) => n - [u, v][k])) : this.person(u, v, this.level(Math.floor(a.x), Math.floor(a.y)) * this.lift, a.coat, a.load, a.kind)); }
-    if (mark) { const [u, v] = this.corner(mark.x, mark.y, mark.w), z = this.level(mark.x, mark.y) * this.lift + 2; p.globalAlpha = 0.4; this.flat(u, v, mark.w, z, mark.good === false ? '#FF7A6B' : mark.good ? '#79E8BE' : '#FFFFFF'); p.globalAlpha = 1; add(u, v, mark.w, () => { this.flat(u, v, mark.w, z, null, '#24130A', 5); if (look.ghost && mark.good) { p.globalAlpha = 0.72; this.item(city, { kind: look.ghost, x: mark.x, y: mark.y, left: 0, level: 0, mood: 60, people: 1 }, u, v, z); p.globalAlpha = 1; } }); }
+    if (mark) {
+      const [u, v] = this.corner(mark.x, mark.y, mark.w), z = this.level(mark.x, mark.y) * this.lift + 2;
+      p.globalAlpha = 0.4;
+      this.flat(u, v, mark.w, z, mark.good === false ? '#FF7A6B' : mark.good ? '#79E8BE' : '#FFFFFF');
+      p.globalAlpha = 1;
+      add(u, v, mark.w, () => {
+        this.flat(u, v, mark.w, z, null, '#24130A', 5);
+        if (look.ghost && mark.good) {
+          p.globalAlpha = 0.72;
+          if (gate(look.ghost)) this.flat(u, v, mark.w, z, MAP.road);
+          this.item(city, { kind: look.ghost, wide: mark.w, x: mark.x, y: mark.y, left: 0, level: 0, mood: 60, people: 1 }, u, v, z, on);
+          p.globalAlpha = 1;
+        }
+      });
+    }
     for (const a of walkers) if (a.kind === 'trouble') {
       // Only a walker sent out by the simulation can leave a trail in the street.
       for (const [x, y] of a.trail.slice(-5, -1)) {
@@ -615,7 +892,7 @@ export class Picture {
     }
     this.ship(look, add);
     this.inOrder(things);
-    this.air(city, look);
+    this.air(city, look, on);
     if (mark) {
       const [u, v] = this.corner(mark.x, mark.y, mark.w), z = this.level(mark.x, mark.y) * this.lift + 2;
       this.flat(u, v, mark.w, z, null, mark.good === false ? '#FF9C9C' : '#FFFFFF', 2.5);
@@ -629,11 +906,11 @@ export class Picture {
       const word = city.party ? 'thrives' : i.kind === 'home' && doing(city, i).word, high = i.kind === 'home' ? [27, 36, 46, 52, 52, 60][i.level] : 40;
       const look = i.hurt ? ['×', '#6B4A31'] : angry(i) ? ['!', '#B3262B'] : i.larder.grain <= 0 ? ['', '#8A4A08'] : word === 'fades' ? ['–', '#4E5870'] : word === 'crowded' ? ['+', '#B3262B'] : null;
       if (!look) continue;
-      const size = wide(i.kind), [u, v] = this.corner(i.x, i.y, size), z = this.level(i.x, i.y) * this.lift + high * this.s * this.up;
+      const size = footprint(i), [u, v] = this.corner(i.x, i.y, size), z = this.level(i.x, i.y) * this.lift + high * this.s * this.up;
       this.sign(u + size / 2, v + size / 2, z, look[0], look[1], '#FFFFFF');
       if (!look[0]) { const [x, y] = this.at(u + size / 2, v + size / 2, z), r = Math.max(5 * this.dpr, 5.6 * this.s); p.beginPath(); p.arc(x, y - r * 0.25, r, 0, Math.PI); p.closePath(); p.fillStyle = '#FFFFFF'; p.fill(); } // an empty bowl
     }
-    for (const i of look.calls || []) { const w = wide(i.kind), [u, v] = this.corner(i.x, i.y, w); this.bubble(u + w / 2, v + w / 2, this.level(i.x, i.y) * this.lift + ([27, 36, 46, 52, 52, 60][i.level] + 24) * this.s * this.up); }
+    for (const i of look.calls || []) { const w = footprint(i), [u, v] = this.corner(i.x, i.y, w); this.bubble(u + w / 2, v + w / 2, this.level(i.x, i.y) * this.lift + ([27, 36, 46, 52, 52, 60][i.level] + 24) * this.s * this.up); }
     if (look.motion) this.sparkle(look);
   }
   /** Draws things from the back to the front. Things of different size need more than a look at how far back their middle is. */
@@ -678,16 +955,20 @@ export class Picture {
     });
   }
   /** Smoke, shadows of clouds, gulls, and the night with its lights. */
-  air(city, { time = 0, motion }) {
+  air(city, { time = 0, motion, portrait }, on) {
     const p = this.pen, w = this.canvas.width, h = this.canvas.height;
     const { dark, warmth, west, hour } = this.light;
     const lit = [];
     for (const i of city.items) {
       if (i.left || i.kind === 'road' || i.rest || i.hurt) continue;
-      const size = wide(i.kind), [u, v] = this.corner(i.x, i.y, size), z = this.level(i.x, i.y) * this.lift, cx = u + size / 2, cy = v + size / 2, tall = size / PLOTS / (ART[i.kind] || 1);
+      const size = footprint(i), [u, v] = portrait ? [0, 0] : this.corner(i.x, i.y, size), z = this.level(i.x, i.y) * this.lift;
+      const cx = u + size / 2, cy = v + size / 2, tall = size / PLOTS / (ART[i.kind] || 1);
       const cooks = i.kind === 'home' && i.level > 0 && i.people && hour > 16 && hour < 21 && luck(i.x, i.y, 6) < 0.5;
       if (motion && (cooks || (['forge', 'smithy', 'bakery', 'pottery'].includes(i.kind) && !i.hurt && !i.rest))) for (let k = 0; k < 3; k++) { const f = (time * 0.22 + k / 3 + luck(i.x, i.y)) % 1, [x, y] = this.at(cx + 0.6, cy - 0.3, z + (34 * tall + f * 34) * this.s * this.up); p.globalAlpha = (1 - f) * (i.kind === 'forge' ? 0.5 : 0.3); this.blob(x + f * 9 * this.s, y, (3 + f * 6) * this.s, (3 + f * 5) * this.s, i.kind === 'forge' ? '#5A5360' : '#F1ECE6'); }
-      if (dark && ((i.kind === 'home' && i.people && (hour < 23 && hour > 16 || luck(i.x, i.y, 8) < 0.48)) || ['market', 'watch', 'temple', 'shrine', 'stall', 'forge', 'smithy', 'bakery'].includes(i.kind))) {
+      if (dark && gate(i.kind)) {
+        const [a, b, h] = gatePlan(size, joins(i, on, this.view.turn).across).lamp(i.kind);
+        lit.push([u + a, v + b, z + h * this.s * this.up / PLOTS, size, 0.56]);
+      } else if (dark && ((i.kind === 'home' && i.people && (hour < 23 && hour > 16 || luck(i.x, i.y, 8) < 0.48)) || ['market', 'watch', 'temple', 'shrine', 'stall', 'forge', 'smithy', 'bakery'].includes(i.kind))) {
         lit.push([cx, cy + size * 0.31, z + 6 * this.s * this.up, size]);
       }
     }
@@ -712,10 +993,10 @@ export class Picture {
     if (dark > 0.15) {
       p.globalCompositeOperation = 'lighter'; p.globalAlpha = dark * 0.5;
       if (!this.glow) { this.glow = document.createElement('canvas'); this.glow.width = this.glow.height = 64; const g = this.glow.getContext('2d'), c = g.createRadialGradient(32, 32, 0, 32, 32, 32); c.addColorStop(0, '#FFC46A'); c.addColorStop(0.35, '#9C5E20'); c.addColorStop(1, '#00000000'); g.fillStyle = c; g.fillRect(0, 0, 64, 64); }
-      for (const [u, v, z, size] of lit) {
-        const [x, y] = this.at(u, v, z), r = this.tw * (0.38 + size * 0.07);
+      for (const [u, v, z, size, scale = 1] of lit) {
+        const [x, y] = this.at(u, v, z), r = this.tw * (0.38 + size * 0.07) * scale;
         p.drawImage(this.glow, x - r, y - r * 0.8, 2 * r, 1.6 * r);
-        this.blob(x, y, 1.8 * this.s, 2.6 * this.s, '#FFF6AE');
+        this.blob(x, y, 1.8 * this.s * scale, 2.6 * this.s * scale, '#FFF6AE');
       }
     }
     p.globalCompositeOperation = 'source-over'; p.globalAlpha = 1;
@@ -741,15 +1022,19 @@ export class Picture {
   portrait(kind, level = 2, city = { party: 0, items: [], best: 0, minutes: 720 }, item = null) {
     this.stage = city.best;
     this.light = daylight(city.minutes);
-    const w = wide(kind), { width, height } = this.canvas;
+    const w = footprint(item || { kind }), { width, height } = this.canvas;
     const tall = kind === 'watch' || (kind === 'home' && ((item?.level ?? level) > 2 || city.party));
-    const margin = tall ? (city.party ? 1.96 : 1.58) : w > 5 ? 1.16 : 1.4;
+    const margin = border(kind) ? 1.12 + (kind === 'tower' ? 1.02 : 0.32) / w : tall ? (city.party ? 1.96 : 1.58) : w > 5 ? 1.16 : 1.4;
     this.dpr = 1; this.step = width / (w * margin); this.tw = this.step * PLOTS;
     this.q = 0.5; this.up = 1; this.s = this.tw / 48; this.near = width > 100;
     this.lift = 0; this.ox = width / 2; this.oy = height * 0.93 - w * this.step * 0.5; this.view.turn = 0;
     this.pen.clearRect(0, 0, width, height);
-    this.flat(0, 0, w, 0, kind === 'road' ? '#8DBB5C' : '#9CC76A', '#5F8F45', 1);
-    this.item(city, item || { kind, x: 3, y: 4, left: 0, level, mood: 90, people: 5 }, 0, 0, 0);
+    const base = gate(kind) ? MAP.road : border(kind) ? this.light.season.grass : kind === 'road' ? '#8DBB5C' : '#9CC76A';
+    this.flat(0, 0, w, 0, base, '#5F8F45', 1);
+    const i = item || { kind, x: 3, y: 4, left: 0, level, mood: 90, people: 5 };
+    const on = border(kind) ? layout(city) : null;
+    this.item(city, i, 0, 0, 0, on);
+    if (on) this.air({ items: [i] }, { portrait: true }, on);
   }
   /** The mini map: north is always up. */
   map(canvas, city) {
@@ -761,7 +1046,7 @@ export class Picture {
       const c = this.chart.getContext('2d'); LAND.forEach((l, i) => { c.fillStyle = MAP[l.ground]; c.fillRect(i % SIZE, Math.floor(i / SIZE), 1, 1); });
     }
     p.drawImage(this.chart, 0, 0);
-    for (const i of city.items) { p.fillStyle = ['home', 'market', 'road'].includes(i.kind) ? MAP[i.kind] : MAP.other; p.fillRect(i.x, i.y, wide(i.kind), wide(i.kind)); }
+    for (const i of city.items) { p.fillStyle = ['home', 'market', 'road'].includes(i.kind) ? MAP[i.kind] : MAP.other; p.fillRect(i.x, i.y, footprint(i), footprint(i)); }
     const lean = this.lift * 2, w = this.canvas.width, h = this.canvas.height;
     const corners = [[0, 0], [w, 0], [w, h], [0, h]].map(([x, y]) => { const a = (x - this.ox) / (this.step / 2), b = (y + lean - this.oy) / (this.step * this.q / 2); return this.back((a + b) / 2, (b - a) / 2); });
     p.beginPath(); p.rect(0, 0, SIZE, SIZE); p.clip();
