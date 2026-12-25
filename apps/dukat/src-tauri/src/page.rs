@@ -14,6 +14,8 @@ use crate::parts;
 const AT: &str = "http://127.0.0.1:8119";
 /// Where the pages for the owner's own phone wait for dukat-net.
 const AWAY: &str = "127.0.0.1:8122";
+/// The background unit in which a wallet's page of December 2026 may still run. It has no big world and no city.
+const OLD_UNIT: &str = "dukat-wallet-page.service";
 /// It may look for the node first.
 const PATIENCE: Duration = Duration::from_secs(15);
 
@@ -28,6 +30,11 @@ pub enum Room {
 }
 
 impl Room {
+    /// The file that every page with this room has.
+    fn file(self) -> &'static str {
+        self.address().split('#').next().unwrap_or_default()
+    }
+
     /// The planet's number comes after it.
     fn address(self) -> &'static str {
         match self {
@@ -46,6 +53,21 @@ pub struct Page {
     child: Mutex<Option<(Child, Option<String>)>>,
     /// The same pages for the owner's phone.
     away: Mutex<Option<Child>>,
+}
+
+const OLDER: &str = "another program, or an older wallet page, answers at 127.0.0.1:8119. If you began it in a terminal, end it there with Ctrl+C. Or restart the computer. Then try again";
+
+/// Ends the page that an older version left in the background. Says whether there was one.
+async fn end_old_page() -> bool {
+    if cfg!(not(target_os = "linux")) {
+        return false;
+    }
+    let ask = |what: &'static str| async move {
+        let mut systemctl = parts::command("systemctl");
+        systemctl.args(["--user", what, "--quiet", OLD_UNIT]).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+        systemctl.status().await.is_ok_and(|is| is.success())
+    };
+    ask("is-active").await && ask("stop").await
 }
 
 /// What answers at an address.
@@ -77,6 +99,14 @@ impl Page {
             let _ = old.kill().await;
         }
         let mut heard = ask(AT).await;
+        // An older page holds the address and has no such room.
+        if heard != Heard::Nothing && child.is_none() && !there(&format!("{AT}/{}", room.file())).await && end_old_page().await {
+            let end = Instant::now() + PATIENCE;
+            while heard != Heard::Nothing && Instant::now() < end {
+                sleep(Duration::from_millis(200)).await;
+                heard = ask(AT).await;
+            }
+        }
         if heard == Heard::Nothing {
             *child = Some((
                 parts::command(&self.program)
@@ -101,12 +131,13 @@ impl Page {
             Heard::World if room == Room::Drawn && !there(&format!("{AT}/shell/")).await => {
                 Err("the wallet’s page was already open without this game. End it and try again".into())
             }
+            Heard::World | Heard::Not(_) if room == Room::City && !there(&format!("{AT}/{}", room.file())).await => Err(OLDER.into()),
             Heard::World => browse(&format!("{AT}/{}{planet}", room.address())),
             // The city needs no world on the chain.
             Heard::Not(_) if room == Room::City => browse(&format!("{AT}/{}", room.address())),
             Heard::Not(why) => Err(why),
             Heard::Nothing => Err("the game’s page does not answer".into()),
-            Heard::Other => Err("another program, or an older wallet page, answers at 127.0.0.1:8119. End it and try again".into()),
+            Heard::Other => Err(OLDER.into()),
         }
     }
 }
