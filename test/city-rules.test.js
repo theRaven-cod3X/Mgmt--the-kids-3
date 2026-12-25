@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 const page = '../tools/dukat-chain/cmd/dukat-wallet/page/';
-const { FESTIVAL, GOALS, GOODS, HOMES, KINDS, LAND, REACH, SIZE, TAXES, advice, angry, build, clear, doing, feast, flows, fresh, ground, hinder, lacks, offers, pass, people, pile, restore, ruined, stock, swap, tax, wants, way, what, wide } = await import(page + 'city-rules.js');
+const { FESTIVAL, GOALS, GOODS, HOMES, FINE, KINDS, LAND, PLOTS, REACH, SIZE, TAXES, advice, angry, build, clear, doing, feast, fit, flows, fresh, ground, hinder, lacks, offers, pass, people, pile, restore, ruined, stock, swap, tax, wants, way, what, wide } = await import(page + 'city-rules.js');
 const { Picture, TILTS, ZOOMS } = await import(page + 'city-draw.js');
 
 const rich = () => { const c = fresh(); c.best = 3; for (const g of GOODS) c.goods[g] = 9999; return c; };
@@ -17,11 +17,11 @@ test('every building has a place on the land, and every good can be won and is n
 
 test('two or three neighbours thrive, one is lonely and four are crowded; wells and gardens help', () => {
   const c = rich();
-  const at = [[14, 14], [15, 14], [16, 14], [14, 15], [16, 15], [15, 16]];
+  const at = [[57, 57], [60, 57], [63, 57], [57, 60], [63, 60], [60, 63]];
   c.items = c.items.filter((i) => i.kind !== 'home');
   const put = (kind, x, y) => { assert.equal(build(c, kind, x, y), null); c.items.at(-1).left = 0; };
-  put('home', 15, 15);
-  const word = () => doing(c, home(c, 15, 15)).word;
+  put('home', 60, 60);
+  const word = () => doing(c, home(c, 60, 60)).word;
   assert.equal(word(), 'fades');
   put('home', ...at[0]); assert.equal(word(), 'fades');
   put('well', ...at[5]); assert.equal(word(), 'thrives');
@@ -33,43 +33,43 @@ test('two or three neighbours thrive, one is lonely and four are crowded; wells 
 test('a home takes 35 minutes and the great temple two days, however time is cut', () => {
   assert.equal(KINDS.home.time, 35); assert.equal(KINDS.temple.time, 2 * DAY);
   const once = fresh(), often = fresh();
-  for (const c of [once, often]) assert.equal(build(c, 'home', 15, 11), null);
+  for (const c of [once, often]) assert.equal(build(c, 'home', 54, 44), null);
   pass(once, 600); for (let i = 0; i < 120; i++) pass(often, 5);
   assert.deepEqual(once, often);
-  assert.equal(home(once, 15, 11).left, 0);
+  assert.equal(home(once, 54, 44).left, 0);
 });
 
 test('only a few works go on at once', () => {
   const c = fresh();
-  for (const x of [15, 16, 17]) assert.equal(build(c, 'home', x, 13), null);
+  for (const x of [54, 57, 60]) assert.equal(build(c, 'home', x, 50), null);
   pass(c, 35);
-  assert.deepEqual([15, 16, 17].map((x) => home(c, x, 13).left), [0, 0, 35]);
+  assert.deepEqual([54, 57, 60].map((x) => home(c, x, 50).left), [0, 0, 35]);
 });
 
 test('building is refused with a reason, and then costs nothing', () => {
   const c = fresh(), before = structuredClone(c), sea = LAND.findIndex((l) => l.ground === 'sea'), wood = LAND.findIndex((l) => l.ground === 'forest');
-  for (const [kind, x, y, why] of [['temple', 14, 14, /opens when/], ['home', 13, 10, /already/], ['home', sea % SIZE, Math.floor(sea / SIZE), /sea/], ['home', wood % SIZE, Math.floor(wood / SIZE), /forest/], ['quarry', 14, 14, /needs/], ['camp', 16, 14, /beside a forest/], ['home', -1, 3, /outside/]]) assert.match(build(c, kind, x, y), why);
+  for (const [kind, x, y, why] of [['temple', 55, 55, /opens when/], ['home', 50, 42, /already/], ['home', sea % SIZE, Math.floor(sea / SIZE), /sea/], ['home', wood % SIZE, Math.floor(wood / SIZE), /forest/], ['quarry', 55, 55, /needs/], ['home', 40, 34, /level ground/], ['camp', 60, 56, /beside a forest/], ['home', -1, 3, /outside/]]) assert.match(build(c, kind, x, y), why);
   assert.deepEqual(c, before);
   c.goods.lumber = 3;
-  assert.match(build(c, 'home', 15, 13), /7 more lumber/);
+  assert.match(build(c, 'home', 54, 50), /7 more lumber/);
   assert.match(clear(c, c.items[0]), /market/);
 });
 
 test('goods are carried: a cart on a road is much faster than a worker across the land', () => {
   const c = rich(); for (const g of GOODS) c.goods[g] = 100;
   const put = (kind, x, y) => { assert.equal(build(c, kind, x, y), null, `${kind} ${x},${y}`); c.items.at(-1).left = 0; return c.items.at(-1); };
-  const farm = put('farm', 13, 19), slow = way(c, farm);
+  const farm = put('farm', 48, 75), slow = way(c, farm);
   assert.equal(slow.cart, false);
-  for (let y = 14; y < 19; y++) put('road', 13, y);
+  for (let y = 55; y < 75; y++) put('road', 50, y);
   const fast = way(c, farm);
   assert.ok(fast.cart && slow.minutes > 2 * fast.minutes, `${slow.minutes} and ${fast.minutes}`);
-  const won = (road) => { const d = structuredClone(c); if (!road) d.items = d.items.filter((i) => i.kind !== 'road' || i.y < 14); d.goods.grain = 0; for (let h = 0; h < 48; h++) pass(d, 60); return d.goods.grain; };
+  const won = (road) => { const d = structuredClone(c); if (!road) d.items = d.items.filter((i) => i.kind !== 'road' || i.y < 55); d.goods.grain = 0; for (let h = 0; h < 48; h++) pass(d, 60); return d.goods.grain; };
   assert.ok(won(true) > 1.5 * won(false));
 });
 
 test('grapes become wine only step by step, and nothing appears from nowhere', () => {
   const c = rich(); for (const g of GOODS) c.goods[g] = g === 'grain' ? 100 : 0;
-  c.items.push({ id: 900, kind: 'winepress', x: 14, y: 13, left: 0 });
+  c.items.push({ id: 900, kind: 'winepress', x: 51, y: 50, left: 0 });
   c.goods.tools = 0; pass(c, DAY); assert.equal(c.goods.wine, 0);
   c.goods.grapes = 40; let news = 0;
   for (let h = 0; h < 72; h++) { pass(c, 60); if (c.walkers.some((w) => w.kind === 'carrier')) news++; }
@@ -81,8 +81,8 @@ test('grapes become wine only step by step, and nothing appears from nowhere', (
 
 test('taking away gives all back before the work begins and half after', () => {
   const c = fresh(), had = c.goods.lumber;
-  build(c, 'home', 15, 13); clear(c, c.items.at(-1)); assert.equal(c.goods.lumber, had);
-  build(c, 'home', 15, 13); pass(c, 60); clear(c, c.items.at(-1)); assert.equal(c.goods.lumber, had - KINDS.home.cost.lumber / 2);
+  build(c, 'home', 54, 50); clear(c, c.items.at(-1)); assert.equal(c.goods.lumber, had);
+  build(c, 'home', 54, 50); pass(c, 60); clear(c, c.items.at(-1)); assert.equal(c.goods.lumber, had - KINDS.home.cost.lumber / 2);
 });
 
 test('a festival costs wine and lasts a day', () => {
@@ -104,9 +104,9 @@ test('a city left alone loses people and never goes below nothing', () => {
 function street() {
   const c = rich(); c.items = c.items.filter((i) => i.kind !== 'home');
   const put = (kind, x, y) => { assert.equal(build(c, kind, x, y), null, `${kind} ${x},${y}`); c.items.at(-1).left = 0; return c.items.at(-1); };
-  for (let x = 14; x < 19; x++) put('road', x, 12);
-  const homes = [15, 16, 17].map((x) => put('home', x, 11));
-  put('well', 14, 11); put('well', 18, 11); put('shrine', 16, 13); put('theatre', 14, 13);
+  for (let x = 51; x < 70; x++) put('road', x, 48);
+  const homes = [55, 58, 61].map((x) => put('home', x, 45));
+  put('well', 53, 46); put('well', 64, 46); put('shrine', 60, 49); put('theatre', 51, 49);
   return { c, homes, put };
 }
 
@@ -130,15 +130,15 @@ test('without food a fine home decays step by step, its people leave, and food b
   assert.ok(!ruined(home) && home.people > 0);
 });
 
-test('a seller walks a set number of squares on the road, and nobody farther off gets food', () => {
+test('a seller walks a set number of plots on the road, and nobody farther off gets food', () => {
   const c = rich();
   const lay = (x, y) => { if (!hinder(c, 'road', x, y)) { build(c, 'road', x, y); c.items.at(-1).left = 0; } };
-  for (let y = 14; y < SIZE; y++) lay(13, y);
-  for (let x = 14; x < 19; x++) lay(x, 21);
+  for (let y = 55; y < SIZE; y++) lay(50, y);
+  for (let x = 51; x < 70; x++) lay(x, 84);
   let far = 0;
   for (let k = 0; k < 6 * 24 * 4; k++) { pass(c, 10); for (const w of c.walkers) far = Math.max(far, w.trail.length); }
-  assert.equal(far, REACH);
-  build(c, 'home', 18, 10); const off = c.items.at(-1); off.left = 0;
+  assert.ok(far <= REACH && far > REACH - PLOTS, String(far));
+  build(c, 'home', 66, 40); const off = c.items.at(-1); off.left = 0;
   pass(c, DAY * 6);
   assert.equal(off.larder.grain, 0);
 });
@@ -146,11 +146,11 @@ test('a seller walks a set number of squares on the road, and nobody farther off
 test('an angry home sends out a troublemaker, who damages work, and a guard brings them home', () => {
   const { c, homes, put } = street();
   const sour = () => { for (const h of homes) { h.mood = 0; h.people = 3; h.larder.grain = 0; } c.goods.grain = 0; };
-  c.goods.grain = 0; put('grove', 17, 13);
+  c.goods.grain = 0; put('sawmill', 65, 49);
   let news = [];
   for (let h = 0; h < 120; h++) { sour(); news.push(...pass(c, 60)); }
   assert.ok(news.some((n) => /spreads anger/.test(n)) && news.some((n) => /damaged/.test(n)));
-  put('watch', 18, 13); news = [];
+  put('watch', 66, 45); news = [];
   for (let h = 0; h < 48; h++) { sour(); news.push(...pass(c, 60)); }
   assert.ok(news.some((n) => /guard has calmed/.test(n)));
 });
@@ -166,19 +166,23 @@ test('content people pay more, and heavy taxes make them grumble', () => {
   assert.deepEqual(lacks(one, one.items[1], 2), ['bread', 'water']);
 });
 
-test('a city saved before there were sellers is carried over', () => {
+test('goods and goals of a city from before the finer land come along to a new camp', () => {
   const old = fresh(); for (const k of ['tax', 'paid', 'turn', 'walkers', 'done', 'swaps']) delete old[k]; old.v = 1;
   old.items = old.items.map(({ level, up, down, larder, ...i }) => i); old.items.push({ id: 77, kind: 'well', x: 15, y: 13, left: 0 });
+  old.goods.grain = 5000; old.goods.stone = 1; old.best = 2;
   const c = restore(JSON.stringify(old));
-  assert.ok(what(c, 15, 13) && c.items.filter((i) => i.kind === 'home').every((h) => h.level === 1));
-  pass(c, DAY);
+  assert.ok(c.moved && c.items.length === fresh().items.length && c.goods.grain === 300 && c.goods.stone === fresh().goods.stone);
+  const later = restore(JSON.stringify({ ...fresh(), v: 4, done: ['theatre', 'nonsense'] }));
+  assert.deepEqual(later.done, ['theatre']);
+  delete c.moved; pass(c, DAY);
 });
 
 test('merchants swap goods for goods, three times a day, and only at a quay with a road', () => {
   const c = rich(); for (const g of GOODS) c.goods[g] = 150;
   assert.match(swap(c, 0), /quay/);
-  for (let x = 14; x < 20; x++) { assert.equal(build(c, 'road', x, 12), null); c.items.at(-1).left = 0; }
-  c.goods.lumber = c.goods.stone = c.goods.planks = 150; assert.equal(build(c, 'quay', 20, 12), null); c.items.at(-1).left = 0;
+  const [qx, qy] = fit(c, 'quay', 79, 48);
+  for (let x = 51; x < qx; x++) { assert.equal(build(c, 'road', x, 48), null); c.items.at(-1).left = 0; }
+  c.goods.lumber = c.goods.stone = c.goods.planks = 150; assert.equal(build(c, 'quay', qx, qy), null); c.items.at(-1).left = 0;
   for (const g of GOODS) c.goods[g] = 150;
   const list = offers(c); assert.deepEqual(list, offers(c));
   for (const o of list) assert.ok(o.give !== o.get && o.n > 0 && o.m > 0 && GOODS.includes(o.give) && GOODS.includes(o.get));
@@ -191,15 +195,29 @@ test('merchants swap goods for goods, three times a day, and only at a quay with
 });
 
 test('sellers turn back at a signpost, and carts go on', () => {
-  const c = fresh(); for (let y = 14; y < 20; y++) c.items.push({ id: c.next++, kind: 'road', x: 13, y, left: 0 });
-  what(c, 13, 14).post = true; let south = 0, cart = 0;
-  c.items.push({ id: c.next++, kind: 'farm', x: 14, y: 19, left: 0 });
-  for (let k = 0; k < 6 * 48; k++) { pass(c, 10); for (const w of c.walkers) { const [, y] = w.trail.at(-1); if (w.kind === 'seller' && y > 13) south++; if (w.cart && y > 14) cart++; } }
+  const c = fresh(); for (let y = 55; y < 75; y++) c.items.push({ id: c.next++, kind: 'road', x: 50, y, left: 0 });
+  what(c, 50, 55).post = true; let south = 0, cart = 0;
+  c.items.push({ id: c.next++, kind: 'farm', x: 51, y: 70, left: 0 });
+  for (let k = 0; k < 6 * 48; k++) { pass(c, 10); for (const w of c.walkers) { const [, y] = w.trail.at(-1); if (w.kind === 'seller' && y > 54) south++; if (w.cart && y > 55) cart++; } }
   assert.equal(south, 0); assert.ok(cart > 0);
 });
 
+test('a square of the world is nine by nine fine squares, and buildings take whole plots of them', () => {
+  assert.equal(FINE, 9); assert.equal(FINE % PLOTS, 0); assert.equal(SIZE % PLOTS, 0);
+  assert.equal(wide('road'), 1); assert.equal(wide('home'), PLOTS); assert.ok(wide('temple') > wide('farm') && wide('farm') > wide('home'));
+  const c = rich(); assert.equal(build(c, 'temple', 55, 52), null);
+  for (const [x, y] of [[55, 52], [64, 61]]) assert.equal(what(c, x, y).kind, 'temple');
+  assert.equal(what(c, 65, 61), undefined);
+});
+
+test('a building moves up to its neighbour, and only where it may stand', () => {
+  const c = rich(); // homes stand at 51 to 56 and 41 to 43, and one below the first
+  assert.deepEqual(fit(c, 'home', 56, 46), [54, 44]);
+  for (let y = 30; y < 90; y += 3) for (let x = 30; x < 90; x += 3) { const at = fit(c, 'farm', x, y); if (!hinder(c, 'farm', ...at)) assert.ok(Math.max(Math.abs(at[0] + 2 - x), Math.abs(at[1] + 2 - y)) <= 3); }
+});
+
 test('a saved city comes back, and a broken one becomes a new camp', () => {
-  const c = fresh(); build(c, 'home', 15, 13); pass(c, 45);
+  const c = fresh(); build(c, 'home', 54, 50); pass(c, 45);
   assert.deepEqual(restore(JSON.stringify(c)), c);
   for (const bad of ['', 'null', '{}', '{"v":1}', JSON.stringify({ ...c, best: 9 }), JSON.stringify({ ...c, items: [] }), JSON.stringify({ ...c, tax: 7 }), JSON.stringify({ ...c, walkers: [{ kind: 'seller', trail: [] }] }), JSON.stringify({ ...c, items: [...c.items, { id: 99, kind: 'toString', x: 1, y: 1, left: 0 }] })]) assert.deepEqual(restore(bad), fresh());
 });
@@ -207,15 +225,16 @@ test('a saved city comes back, and a broken one becomes a new camp', () => {
 test('from every side, distance and slant a press meets the square that is drawn there', () => {
   const p = Object.assign(Object.create(Picture.prototype), { canvas: { width: 900, height: 700 }, dpr: 1 });
   for (let turn = 0; turn < 4; turn++) for (let zoom = 0; zoom < ZOOMS.length; zoom++) for (let tilt = 0; tilt < TILTS.length; tilt++) {
-    p.view = { x: 13, y: 12, turn, zoom, tilt }; p.set();
-    for (const [x, y] of [[13, 12], [15, 14], [17, 13]]) { // open grass, with nothing higher in front
+    p.view = { x: 52, y: 48, turn, zoom, tilt }; p.set();
+    for (const [x, y] of [[52, 48], [60, 56], [68, 52]]) { // open grass, with nothing higher in front
       const [u, v] = p.spin(x + 0.5, y + 0.5);
       assert.deepEqual(p.pick(...p.at(u, v, ground(x, y).height * p.lift)), [x, y], `${x},${y} turn ${turn} zoom ${zoom} tilt ${tilt}`);
       assert.deepEqual(p.back(u, v), [x + 0.5, y + 0.5]);
     }
-    assert.deepEqual(p.corner(4, 5, wide('temple')).map((n, i) => n >= 0 && n + 3 <= SIZE && i < 2), [true, true]);
+    assert.deepEqual(p.corner(4, 5, wide('temple')).map((n, i) => n >= 0 && n + wide('temple') <= SIZE && i < 2), [true, true]);
   }
-  p.view = { x: 13, y: 12, turn: 0, zoom: 2, tilt: 1 }; p.set();
+  p.view = { x: 52, y: 48, turn: 0, zoom: 2, tilt: 1 }; p.set();
+  for (let y = 400; y < 500; y += 5) for (let x = 400; x < 500; x += 5) assert.ok(p.pick(x, y), `${x},${y} is no gap between two plots`);
   assert.ok(p.at(0, 0)[1] < p.at(SIZE, SIZE)[1] && Math.abs(p.at(0, 0)[0] - p.at(SIZE, SIZE)[0]) < 1e-9, 'north is up at first');
 });
 

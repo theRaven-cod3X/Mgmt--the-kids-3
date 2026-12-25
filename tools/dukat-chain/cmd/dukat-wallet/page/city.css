@@ -69,6 +69,6 @@ dialog h2{font-size:1.9rem}dialog h3{margin-top:20px}dialog p{margin-top:8px}
   .card{grid-area:1/1;width:min(460px,100%)}#mini{grid-area:1/2}
   .dock{grid-template-columns:repeat(6,minmax(0,150px));justify-content:center}}
 @media(max-height:480px){.guide{display:none}.eyes{grid-template-columns:1fr 1fr 1fr;gap:4px}.eyes button{width:42px;min-height:42px}
-  .dock button{display:flex;justify-content:center;gap:4px;min-height:46px;padding:2px 4px 5px;font-size:.92rem}.dock canvas{width:28px;height:26px}#mini{width:84px;height:84px;margin-bottom:2px}
+  .dock button{display:flex;justify-content:center;gap:4px;min-height:46px;padding:2px 4px 5px;font-size:min(.92rem,2.6vw)!important}.card{margin-right:156px}.dock canvas{width:28px;height:26px}#mini{width:84px;height:84px;margin-bottom:2px}
   .tray canvas.face{width:44px;height:44px}#face{width:52px;height:52px}}
 @media(prefers-reduced-motion:reduce){#needle,.told{transition:none}}

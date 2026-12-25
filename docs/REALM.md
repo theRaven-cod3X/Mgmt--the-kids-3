@@ -220,11 +220,25 @@ A trip says which defence it met, and the chain plays it against that. The conqu
 
 ## A city to try
 
-`city.html` is a first piece of the city game to come: a city of 24 by 24 squares, drawn at a slant. It is there to find out if building is fun. The browser keeps the city. The chain knows nothing of it, it is worth nothing, and its goods are not the goods of the map room. All its numbers are proposals. They are in `page/city-rules.js`, and `page/city-draw.js` draws the picture.
+`city.html` is a first piece of the city game to come: a city on 32 by 32 squares of the world, drawn at a slant. It is there to find out if building is fun. The browser keeps the city. The chain knows nothing of it, it is worth nothing, and its goods are not the goods of the map room. All its numbers are proposals. They are in `page/city-rules.js`, and `page/city-draw.js` draws the picture.
 
-**The rule of the streets.** It is the Game of Life. A home counts the homes on the eight squares around it. With two or three it is content. With fewer it is lonely, with more it is crowded. A well makes up for a missing neighbour, and a garden for one too many. Signs above the roofs say what is wrong, so nobody has to tell colours apart.
+**Nine by nine.** Here every square of the world is 9 by 9 fine squares, so that land and buildings can be drawn in detail. A whole planet of 16,384 squares would be 147,456 fine ones wide. They exist only in pictures and cities. The chain, its lands, trips and fights still count in the big squares. Building goes by plots of 3 by 3 fine squares:
 
-**Food.** Sellers set out from the great market and from every food market with a road to it. They walk 14 squares of road and turn back, not always the same way, and fill the larders of homes up to two squares from the road. They carry everything a home uses up, from bread to vases. So the player's roads decide who eats. At a signpost sellers, guards and players turn back, and carts go on.
+| On the land | Plots | Fine squares |
+| --- | --- | --- |
+| Road | 1 by 1 | 3 by 3 |
+| Home, food market, watch house | 3 by 3 | 9 by 9 |
+| Workshops, granary, shrine, mines, quay | 4 by 4 | 12 by 12 |
+| Farm, vineyard, olive grove, pasture | 5 by 5 | 15 by 15 |
+| Great market | 6 by 6 | 18 by 18 |
+| Theatre | 7 by 7 | 21 by 21 |
+| Great temple | 10 by 10 | 30 by 30 |
+
+A building needs level ground, and at least half of it the right ground. Near the place that somebody means, it moves up to what stands there already. A city saved before this becomes a new camp, with its goals and up to 300 of each good.
+
+**The rule of the streets.** It is the Game of Life. A home counts the homes that touch it, corners too. With two or three it is content. With fewer it is lonely, with more it is crowded. A well makes up for a missing neighbour, and a garden for one too many. Signs above the roofs say what is wrong, so nobody has to tell colours apart.
+
+**Food.** Sellers set out from the great market and from every food market with a road to it. They walk 42 plots of road and turn back, not always the same way, and fill the larders of homes up to three plots from the road. They carry everything a home uses up, from bread to vases. So the player's roads decide who eats. At a signpost sellers, guards and players turn back, and carts go on.
 
 **Homes grow and decay.**
 
@@ -232,7 +246,7 @@ A trip says which defence it met, and the chain plays it against that. The conqu
 | --- | --- | --- |
 | Shack | 3 | nothing |
 | Cottage | 5 | grain |
-| House | 7 | bread, and a well up to four squares away |
+| House | 7 | bread, and a well up to twelve plots away |
 | Town house | 8 | fish and cloth |
 | Villa | 10 | olive oil, content people and a shrine nearby |
 | Mansion | 12 | wine, painted vases and players from a theatre at the door |
@@ -258,7 +272,7 @@ Fish, stone, marble and gold need no workshop. Marble, copper, iron and gold lie
 
 **Carrying.** Goods count once they are in the market or a granary. A cart runs where road leads all the way. Without one a worker carries them on foot, which takes longer:
 
-| Way | Minutes for a square | Load |
+| Way | Minutes for a square of the world | Load |
 | --- | --- | --- |
 | Cart on a road | 5 | 12 |
 | On foot over grass | 15 | 6 |
@@ -274,7 +288,7 @@ Every step up or down in height costs five minutes more on foot.
 
 **The screen.** The city fills it. The bar on top holds the menu, the town hall, the goals and the speed of time. The menu leaves the city, leads to the other pages, opens the settings and logs out, which means that the pages no longer open Keplr by themselves. Buildings are below in six groups. A road is drawn by moving along.
 
-**The view.** It turns to four sides, and the compass shows where north is. North is up at first, and a press on the compass goes back to it. There are four distances, three slants and a mini map. Everything works by mouse, touch and keyboard, and the city is also there as a list in words.
+**The view.** It turns to four sides, and the compass shows where north is. North is up at first, and a press on the compass goes back to it. There are five distances, three slants and a mini map. Everything works by mouse, touch and keyboard, and the city is also there as a list in words.
 
 ## What the chain does
 
