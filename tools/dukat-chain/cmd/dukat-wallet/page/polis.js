@@ -2,6 +2,7 @@
 // proposes each morning. city-rules.js calls `hour` while time goes by. Time stands still while the page is closed, so
 // nothing happens to a city while its player is away. Nothing here is on the chain, and all numbers are first proposals.
 import { fair, play } from './mischief.js';
+import { fits, hear } from './roles.js';
 import { GOODS, KINDS, SIZE, STAGES, build, doing, ground, hinder, network, people, room, stands, supply, tide, what, wide } from './city-rules.js';
 
 const DAY = 1440, DAWN = 360; // minutes
@@ -18,7 +19,7 @@ const plural = (n, one, many) => (n === 1 ? `one ${one}` : `${n} ${many || `${on
 /** If what a saved city says about its state can be used. A city that has none yet is fine too. */
 export function sound(p) {
   const number = Number.isFinite, text = (t) => typeof t === 'string';
-  return p === undefined || Boolean(p && [p.seed, p.shut, p.changed, p.dry, p.flood, p.tides].every(number) && fair(p) && (p.law === null || Object.hasOwn(LAWS, p.law)) && Object.hasOwn(TOLLS, p.toll) && typeof p.worn === 'boolean'
+  return p === undefined || Boolean(p && [p.seed, p.shut, p.changed, p.dry, p.flood, p.tides].every(number) && fair(p) && fits(p) && (p.law === null || Object.hasOwn(LAWS, p.law)) && Object.hasOwn(TOLLS, p.toll) && typeof p.worn === 'boolean'
     && Array.isArray(p.asks) && p.asks.every((a) => ['born', 'move'].includes(a.kind) && [a.x, a.y].every(Number.isInteger)) && (p.trouble === null || (Object.hasOwn(TROUBLES, p.trouble.kind) && number(p.trouble.day) && typeof p.trouble.yield === 'boolean'))
     && Array.isArray(p.judged) && p.judged.every(number) && Array.isArray(p.heard) && p.heard.every(text) && Array.isArray(p.log) && p.log.every((l) => number(l?.day) && text(l.text)) && (p.last === '' || Object.hasOwn(TROUBLES, p.last))
     && (p.verdict === undefined || (STAGES[p.verdict?.stage] && number(p.verdict.day) && typeof p.verdict.read === 'boolean' && [p.verdict.good, p.verdict.bad].every((l) => Array.isArray(l) && l.every((v) => Object.hasOwn(VOICES, v))))));
@@ -300,7 +301,7 @@ export function judge(city) {
 
 /** city-rules.js calls this once an hour of the city. */
 export function hour(city, news) {
-  play(city, polisOf(city), news);
+  play(city, polisOf(city), news); hear(city, news, today(city));
   const said = judge(city); if (said) news.push(said);
   if (city.minutes % DAY !== DAWN) return;
   morning(city, news); week(city, news); propose(city, news);
