@@ -256,6 +256,7 @@ func pageHandler(node, dir string, files, shell fs.FS) http.Handler {
 	here("GET /api/realm/guest", func(*http.Request) (any, error) { return object{"address": out.guest()}, nil })
 	here("POST /api/realm/do", out.do)
 	here("GET /api/realm/puzzle", out.puzzle)
+	here("POST /api/realm/scene", scenes(pipAt))
 	answer("GET /api/chain", func(_ *http.Request, c *chain) (any, error) { return keplrChain(c.ChainID, node), nil })
 	answer("POST /api/prepare", func(r *http.Request, c *chain) (any, error) {
 		var ask struct {

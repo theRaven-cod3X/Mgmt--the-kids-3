@@ -44,6 +44,7 @@ Answers are JSON. An error has status 400 and `{"error": "why, in plain words"}`
 | `GET /api/realm/echoes?start=` | `echoes`: up to six trips of others that began within 600 squares of the land `start`. Each has `ticks`, its length, and `path`, a list of `[tick, x, y]` for each square it moved to. Show them see-through, at the same tick as the player's own trip. They touch nothing |
 | `POST /api/realm/do` `{address, act, times, added}` | The trip after 1 to 10 ticks of one act |
 | `GET /api/realm/puzzle?address=` | The puzzle of the animal that is close enough |
+| `POST /api/realm/scene` | What a character does next, if a Pip runs on this computer. Ask with `who`, `remembers`, `moves` (2 to 6 of `id` and `does`) and `language`. The answer has `move` and perhaps `words`, or it is empty, and then the game picks by its own rule. Seven seconds at most |
 | `GET /api/ships?address=` | The harbour: `planets`, what a ship costs, and with an address the player's `ships` and `voyage`, or `null` |
 | `POST /api/ships/sail` `{address, ship, to}` | Begins a voyage of an own ship to the planet `to`, and forgets the last one |
 | `POST /api/ships/steer` `{address, way, times}` | The voyage after 1 to 10 ticks: `way` 0 waits, 1 to 8 steer as in a trip |

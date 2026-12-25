@@ -162,6 +162,17 @@ After the first trip on a planet a player chooses one god as patron there, once 
 | Hephaestus | Buildings take a tenth less |
 | Pan | Four animals can come home at once |
 
+#### A patron with a will of their own
+
+The god watches the player's trips and wants something. After each trip they have two to six fair moves: praise, comfort, tease, tell a memory, ask for a favour, wait for a promise or let it go, or show a secret place. The move they made last time is left out. The player answers, and the god's mood follows: cross, curious, fond, or a friend. A kept promise and a memory become lines in the player's story.
+
+If a Pip runs on this computer, his language model picks the move and finds the words (`POST /scene`, on 127.0.0.1 only). The wallet asks him through `POST /api/realm/scene` and waits seven seconds at most. Without him the seed of the world picks the move, and the god says the line that is written for it in `page/patron.js`. The page tells which words come from a model.
+
+- A god gives no goods, no NFT and no advantage. The chain knows only which patron was chosen, and never sees a word of this.
+- The favour itself is always written by the game, whatever the model says around it. It counts when it is done on a trip that ends at home. There is no time limit, and staying away changes nothing.
+- The model hears the game's own words about the last ten things that happened. No address, no coin and no name that somebody typed is among them.
+- Everything is kept in this browser.
+
 ### Twelve labours
 
 Each follows one of Heracles and gives a title. The chain marks it for the player and the planet. A labour is no coin and no NFT, and the page shows a player only their own.
