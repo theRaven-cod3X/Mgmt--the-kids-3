@@ -116,7 +116,7 @@
 			</div>
 		</div>
 		{#if nothing(look.balance)}<p class="note" style="margin-top:14px">{t('This wallet is empty. Somebody with test coins has to send you some, to the address above.')}</p>{/if}
-		<div class="block row main-game" style="margin-top:14px"><div><h2>{t('The main game')}</h2><p class="quiet">{t('You draw, you say whether life goes on, and Pip answers in the next block. The world is then yours, and other computers can make it grow.')}</p></div><button class="go" onclick={() => goto('/worlds')}>{t('Play Pip')}</button></div>
+		<div class="block row main-game" style="margin-top:14px"><div><h2>{t('The main game')}</h2><p class="quiet">{t('You draw, you say how it ends, and Pip answers in the next block. The world is then yours, and other computers can make it grow.')}</p></div><button class="go" onclick={() => goto('/worlds')}>{t('Play Pip')}</button></div>
 		{#if app.purses.oldLock}
 			<div class="block row" style="margin-top:14px"><div><h2>{t('A new lock for your wallets')}</h2><p class="quiet">{t('This version has a stronger lock for the wallets on this computer. You choose a new passphrase for it.')}</p></div>
 				<button class="go" onclick={() => (open = 'lock')}>{t('Change the passphrase')}</button></div>

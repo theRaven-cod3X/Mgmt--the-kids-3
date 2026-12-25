@@ -94,7 +94,7 @@ func (w World) Growths(ctx context.Context, chain string, first []byte, revision
 		if r.Number < uint32(from) {
 			walked = 0 // nobody watches this one
 		}
-		p := Puzzle{Chain: chain, World: w.Id, Head: heads[i], Solver: r.Solver, Revision: r.Number, Target: r.Generations, Board: now[0]}
+		p := Puzzle{Chain: chain, World: w.Id, Head: heads[i], Solver: r.Solver, Revision: r.Number, Target: r.Generations, Board: now[0], Drawing: r.Drawing}
 		if err := p.check(); err != nil {
 			return nil, err
 		}
@@ -216,6 +216,16 @@ func (p Puzzle) colored(nonce uint64, before [3][]byte, own bool) *coloredRun {
 			b.pip.cells[i] |= added
 		} else if !own {
 			b.solver.cells[i] |= added
+		}
+	}
+	if len(p.Drawing) > 0 { // drawn by hand: the owner's squares are the player's, and Pip's answer is his
+		hers, his, before := newBoard(b.all.n), newBoard(b.all.n), lay(before[0])
+		hers.draw(p.Drawing, old)
+		his.draw(p.answers(nonce), old)
+		for i := range hers.cells {
+			drawn, answer := hers.cells[i]&^before.cells[i], his.cells[i]&^before.cells[i]
+			b.pip.cells[i] = b.pip.cells[i]&^drawn | answer
+			b.solver.cells[i] &^= drawn | answer
 		}
 	}
 	return newColoredRun(b)

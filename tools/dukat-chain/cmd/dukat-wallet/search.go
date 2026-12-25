@@ -144,7 +144,11 @@ func (c *chain) search(ctx context.Context, who sdk.AccAddress, world string, pl
 }
 
 func noteOf(p mining.Puzzle) noted {
-	return noted{Question: asHash("board", p.Chain, p.World, p.Head, p.Solver, p.Revision, p.Target), Chain: p.Chain, World: p.World, Solver: p.Solver, Target: p.Target}
+	parts := []any{"board", p.Chain, p.World, p.Head, p.Solver, p.Revision, p.Target}
+	if len(p.Drawing) > 0 {
+		parts = append(parts, mining.Drawn(p.Drawing))
+	}
+	return noted{Question: asHash(parts...), Chain: p.Chain, World: p.World, Solver: p.Solver, Target: p.Target}
 }
 
 // seek begins the search a person asked for. It goes on when the page is closed.

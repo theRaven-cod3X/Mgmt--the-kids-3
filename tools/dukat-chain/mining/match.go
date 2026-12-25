@@ -15,7 +15,9 @@ import (
 	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/worldchain"
 )
 
-// The match against Pip is the game's own (public/duel.js), square for square, and a test compares the two.
+// The match against Pip is played as in the game (public/duel.js), square for square, and a test compares the two. What
+// it is worth is the chain's own since the version "fairer-pip": a prophecy with three answers, and points for Pip's
+// surviving squares too. Matches from before keep the game's points.
 //
 // Anyone can work out a game of Life in advance, so a prophecy is only a contest while something is still unknown.
 // That is Pip's own squares: they follow the hash of the block after the one with the player's guess. Pip's
@@ -29,6 +31,7 @@ const (
 	pipLook   = 4 // and how many generations he looks ahead
 	gameLimit = 24
 	leastDraw = 3
+	pipAhead  = 16 // how far he looks for his prophecy
 
 	// matchGas pays for the replay in the next block.
 	matchGas = 50_000
@@ -64,9 +67,9 @@ func play(board []byte, n, generations int) []byte {
 	return board
 }
 
-// pipDraws answers a drawing with at most as many squares, all on empty ones.
-func pipDraws(mine string, n int, seed uint32) []bool {
-	used := strings.Count(mine, "1")
+// pipDraws answers on a board where the player drew, all on empty squares. "most" is how many he may use, and "spare" how
+// many of them he may leave out.
+func pipDraws(mine string, n, most, spare int, seed uint32) []bool {
 	mix := seed
 	for i, c := range mine {
 		if c == '1' {
@@ -74,7 +77,7 @@ func pipDraws(mine string, n int, seed uint32) []bool {
 		}
 	}
 	roll := dice(mix ^ uint32(n))
-	budget := min(len(mine)-used, used-roll.pick(used/4+1))
+	budget := min(strings.Count(mine, "0"), most-roll.pick(spare+1))
 	best := make([]bool, len(mine))
 	if budget == 0 {
 		return best
@@ -178,7 +181,14 @@ func (m *Match) Boards() [][]byte {
 // settle plays a match to its end. It returns the last board and its generation.
 func (m *Match) settle(seed uint32) ([]byte, uint64) {
 	m.Seed = seed
-	m.PipSmall, m.PipBig = digits(pipDraws(m.Small, 8, seed)), digits(pipDraws(m.Big, 16, seed))
+	small, big := strings.Count(m.Small, "1"), strings.Count(m.Big, "1")
+	if m.Guess == "lives" || m.Guess == "dies" { // from before the version "fairer-pip"
+		m.PipSmall, m.PipBig = digits(pipDraws(m.Small, 8, small, small/4, seed)), digits(pipDraws(m.Big, 16, big, big/4, seed))
+	} else {
+		// The board of the present is the player's alone. On the board of the future Pip answers both drawings, with as many
+		// squares or up to 5% fewer.
+		m.PipSmall, m.PipBig = strings.Repeat("0", len(m.Small)), digits(pipDraws(m.Big, 16, small+big, (small+big)/20, seed))
+	}
 	all := m.Boards()
 
 	m.PipGuess = "dies"
@@ -189,6 +199,12 @@ func (m *Match) settle(seed uint32) ([]byte, uint64) {
 
 	yours, his := held(board, byte(m.Color)), held(board, pipCell)
 	m.Lived = yours+his > 0
+	if m.Guess != "lives" && m.Guess != "dies" {
+		start := all[0]
+		m.PipGuess = ending(start, play(append([]byte{}, start...), firstSide, pipAhead))
+		m.score(yours, his, held(start, byte(m.Color)), held(start, pipCell), ending(start, board))
+		return board, uint64(generations)
+	}
 	truth := "dies"
 	points, pipPoints := 0, 0
 	if m.Lived {
@@ -213,6 +229,45 @@ func (m *Match) settle(seed uint32) ([]byte, uint64) {
 	return board, uint64(generations)
 }
 
+// ending says how many squares live at the end, beside those at the start: "few" is less than two thirds, "more" is over
+// a quarter more, and "same" is what lies between. Over many kinds of drawings each of them comes about as often.
+func ending(start, end []byte) string {
+	from, to := len(start)-held(start, 0), len(end)-held(end, 0)
+	switch {
+	case to*3 < from*2:
+		return "few"
+	case to*4 > from*5:
+		return "more"
+	}
+	return "same"
+}
+
+// score counts the points. Both sides are judged alike: 10 for a right prophecy, 10 shared by the squares left, and up to
+// 5 for how much of the own life survived.
+func (m *Match) score(yours, his, drew, pipDrew int, truth string) {
+	side := func(left, drawn int, guess string) int {
+		points := 0
+		if drawn > 0 {
+			points = share(min(100, share(left, drawn, 100)), 100, 5)
+		}
+		if guess == truth {
+			points += 10
+		}
+		return points
+	}
+	points, pipPoints := side(yours, drew, m.Guess), side(his, pipDrew, m.PipGuess)
+	if yours+his > 0 {
+		part := share(yours, yours+his, 10)
+		points, pipPoints = points+part, pipPoints+10-part
+	}
+	m.Points, m.PipPoints, m.Winner = uint32(points), uint32(pipPoints), "draw"
+	if points > pipPoints {
+		m.Winner = "player"
+	} else if points < pipPoints {
+		m.Winner = "pip"
+	}
+}
+
 // pack keeps which cells live, one bit each, and drops their colours.
 func pack(cells []byte) []byte {
 	out := make([]byte, len(cells)/8)
@@ -225,12 +280,16 @@ func pack(cells []byte) []byte {
 }
 
 func (m Match) validate() error {
+	// Pip needs room for his answer to both.
 	for _, d := range []struct {
-		cells string
-		size  int
-	}{{m.Small, 64}, {m.Big, 256}} {
+		cells      string
+		size, most int
+	}{{m.Small, 64, 32}, {m.Big, 256, 96}} {
 		if len(d.cells) != d.size || strings.Trim(d.cells, "01") != "" {
 			return sdkerrors.ErrInvalidRequest.Wrap("the drawings have 64 and 256 squares, 0 or 1")
+		}
+		if strings.Count(d.cells, "1") > d.most {
+			return sdkerrors.ErrInvalidRequest.Wrap("at most 32 squares on the first board and 96 on the next one")
 		}
 	}
 	if strings.Count(m.Small+m.Big, "1") < leastDraw {
@@ -239,8 +298,8 @@ func (m Match) validate() error {
 	if m.Color < 1 || m.Color > 3 {
 		return sdkerrors.ErrInvalidRequest.Wrap("the colour is 1, 2 or 3")
 	}
-	if m.Guess != "lives" && m.Guess != "dies" {
-		return sdkerrors.ErrInvalidRequest.Wrap(`a prophecy is "lives" or "dies"`)
+	if m.Guess != "few" && m.Guess != "same" && m.Guess != "more" {
+		return sdkerrors.ErrInvalidRequest.Wrap(`a prophecy is "few", "same" or "more"`)
 	}
 	return nil
 }

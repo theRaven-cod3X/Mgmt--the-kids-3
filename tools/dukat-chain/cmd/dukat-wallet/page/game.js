@@ -35,6 +35,10 @@ function squaresOn(g, c, cells, colour) {
 // ---------- the first drawing ----------
 
 const SIZES = [8, 16];
+/** A chain with the version “fairer-pip” gives "hand". An older one asks only whether anything lives, and Pip answers on both boards. */
+const fair = () => Boolean(seen?.hand);
+/** The most squares on each board. A newer chain takes no more, because Pip needs room for his answer. */
+const most = (k) => (fair() ? [32, 96] : [32, 128])[k];
 const first2 = drawing(SIZES, () => tally());
 const boards2 = ['small', 'big'].map((id, k) => easel($(id), {
   n: SIZES[k], hold: inHand, ink,
@@ -43,13 +47,15 @@ const boards2 = ['small', 'big'].map((id, k) => easel($(id), {
   put: (squares) => {
     if (!squares.length) return tellHand('This shape is too large for a board of ' + square(SIZES[k]) + '.');
     if (squares.every((i) => first2.of(k)[i])) return tellHand('It lies there already.');
+    const left = most(k) - first2.count(k);
+    if (squares.filter((i) => !first2.of(k)[i]).length > left) return tellHand('Only ' + plural(left, 'square', 'squares') + ' left on this board.');
     tellHand(''); first2.put(k, squares);
   },
-  pen: (squares, begins) => first2.pen(k, squares, begins),
+  pen: (squares, begins) => first2.pen(k, squares, begins, most(k)),
   tells: (x, y) => tellHand('Row ' + (y + 1) + ', column ' + (x + 1)),
 }));
 const forPlay = { undo: first2.undo, canUndo: first2.canUndo, clear: () => first2.all(SIZES.map((n) => new Uint8Array(n * n))),
-  forMe: () => first2.all(SIZES.map((n) => Uint8Array.from({ length: n * n }, () => (Math.random() < 0.3 ? 1 : 0)))),
+  forMe: () => first2.all(SIZES.map((n) => Uint8Array.from({ length: n * n }, () => (Math.random() < 0.25 ? 1 : 0)))),
   keep: () => trimmed(first2.of(1), 16) ?? trimmed(first2.of(0), 8) };
 const againPlay = () => boards2.forEach((b) => b.draw());
 
@@ -98,7 +104,7 @@ function paint(canvas, n, at, part = 1, strong = null, mine = '') {
 
 // ---------- watching a world ----------
 
-const says = { lives: 'Life goes on', dies: 'It dies out' };
+const says = { few: 'Far fewer', same: 'About as many', more: 'Clearly more', lives: 'Life goes on', dies: 'It dies out' }; // the last two are from before the version "fairer-pip"
 const alive = (cells, i) => (cells[i >> 3] >> (i & 7)) & 1;
 const WIDER = 4; // so often a world gets wider. Every later round stays on that board
 const PIP = 4, SOLVERS = 5; // colours. 1 to 3 are the player's to choose from
@@ -319,8 +325,8 @@ async function watch(id) {
     $('score').replaceChildren(
       el('div', {}, el('b', { textContent: points }), you, el('p', { className: 'quiet small', textContent: '“' + says[m.guess] + '”' })),
       el('div', {}, el('b', { textContent: his }), 'Pip', el('p', { className: 'quiet small', textContent: '“' + says[m.pip_guess] + '”' })));
-    $('match-words').textContent = (m.lived ? 'Life went on. ' : 'It died out. ') + 'A right prophecy is worth 10 points, and the squares left share 10 more. Up to 5 go to '
-      + (mine ? 'you' : 'the player') + ' for how much of ' + (mine ? 'your' : 'their') + ' own life survived. '
+    $('match-words').textContent = (m.lived ? 'Life went on. ' : 'It died out. ') + 'A right prophecy is worth 10 points, and the squares left share 10 more. '
+      + (m.guess === 'lives' || m.guess === 'dies' ? 'Up to 5 go to ' + (mine ? 'you' : 'the player') + ' for how much of ' + (mine ? 'your' : 'their') + ' own life survived. ' : 'Each side gets up to 5 for how much of its own life survived. ')
       + (m.winner === 'pip' ? 'Pip takes nothing else: no coins move, and the world is still ' + theirs + (world.next || world.asked ? ' and can still grow.' : '.') : 'Points are not coins, and the world is ' + theirs + ' whoever wins.');
   }
   if (world.grown.length) $('match-words').textContent += ' The match ended on the first board. On the bigger ones the chain keeps which squares live, not whose they are. Their colours follow the game’s own rule: a new square takes the colour of most of its parents.';
@@ -361,11 +367,11 @@ async function settled(id) {
 }
 
 sends($('play'), (f) => {
-  // A few squares in a row, or a crowded board, beat Pip nearly every time. The chain itself takes any drawing from 3 squares.
   const now = first2.count(0), next = first2.count(1);
   if (!now || !next) throw new Error('Draw on both boards, now and next.');
-  if (now + next < 12) throw new Error('Draw at least 12 squares.');
-  if (now > 32 || next > 128) throw new Error('Leave at least half of each board empty.');
+  // On an older chain a few squares in a row beat Pip nearly every time.
+  if (now + next < (fair() ? 3 : 12)) throw new Error('Draw at least ' + (fair() ? 'three' : '12') + ' squares.');
+  if (now > most(0) || next > most(1)) throw new Error('Draw at most ' + most(0) + ' squares now and ' + most(1) + ' next' + (fair() ? ', so that Pip has room for his answer.' : '.'));
   return [{ do: 'play', small: first2.text(0), big: first2.text(1), color: onChain(ink()), guess: f.guess }, ({ world }) => settled(world)];
 });
 
@@ -787,7 +793,9 @@ function show() {
     ladder(w ? w.side : 0);
     if (w) stand(w);
     else {
-      $('pip-words').textContent = seen.hand ? 'Pip answers only here: with as many squares as you drew on both boards, or up to 5% fewer.' : 'Pip answers on both boards, never with more squares than you.';
+      $('ask').textContent = fair() ? 'How many squares live after 24 generations?' : 'Will anything still live after 24 generations?';
+      $('ends-fair').hidden = $('ends-words').hidden = !fair(); $('ends-old').hidden = fair();
+      $('pip-words').textContent = fair() ? 'Pip answers only here: with as many squares as you drew on both boards, or up to 5% fewer.' : 'Pip answers on both boards, never with more squares than you.';
       serve($('play-menu'), forPlay, againPlay);
       againPlay();
     }

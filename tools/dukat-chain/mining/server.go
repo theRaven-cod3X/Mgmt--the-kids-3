@@ -130,6 +130,10 @@ func (s server) OpenWorld(ctx context.Context, msg *MsgOpenWorld) (*MsgOpenWorld
 	if err != nil {
 		return nil, err
 	}
+	if err := validDrawing(msg.Drawing); err != nil {
+		return nil, err
+	}
+	round.Drawing = msg.Drawing
 	fee, _ := math.NewIntFromString(round.Fee)
 	if most, ok := math.NewIntFromString(msg.MaxFee); !ok || fee.GT(most) {
 		return nil, sdkerrors.ErrInsufficientFee.Wrapf("growing this world costs %s micro-dukáty now", round.Fee)
@@ -324,7 +328,7 @@ func (s server) Stake(ctx context.Context, req *QueryStakeRequest) (*QueryStakeR
 
 func (s server) Rules(ctx context.Context, _ *QueryRulesRequest) (*QueryRulesResponse, error) {
 	r, err := s.rules(ctx)
-	return &QueryRulesResponse{Rules: r}, err
+	return &QueryRulesResponse{Rules: r, Hand: handMost}, err
 }
 
 func (s server) Planet(ctx context.Context, req *QueryPlanetRequest) (*QueryPlanetResponse, error) {

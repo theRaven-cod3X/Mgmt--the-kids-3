@@ -489,19 +489,21 @@ func TestGameMessagesSayWhatTheyDo(t *testing.T) {
 	c, me, other := offline(), someone(), someone()
 	id := strings.Repeat("ab", 32)
 	for in, want := range map[*intent]string{
-		{Do: "play", Guess: "dies"}:                               "Play Pip. My prophecy: life dies out",
-		{Do: "open_world", World: id, MaxFee: "613"}:              "Ask for a bigger board for world ababab, for at most 0.000613 DUKT",
-		{Do: "open_world", World: id, MaxFee: "613", Amount: "1"}: "Ask for a bigger board for world ababab, for at most 0.000613 DUKT. Stake 1 DUKT behind world ababab",
-		{Do: "close_world", World: id}:                            "Close the request of world ababab and take the fee back",
-		{Do: "give_world", World: id, To: other.String()}:         "Give world ababab to " + other.String(),
-		{Do: "join_world", World: id, Amount: "1.5"}:              "Stake 1.5 DUKT behind world ababab",
-		{Do: "leave_world", World: id}:                            "Take my whole stake back from world ababab",
-		{Do: "automate_world", World: id, Amount: "0.5"}:          "Let world ababab grow by itself, and add 0.5 DUKT to its deposit",
-		{Do: "automate_world", World: id}:                         "Let world ababab grow by itself, and add 0 DUKT to its deposit",
-		{Do: "pause_world", World: id}:                            "World ababab no longer grows by itself. Give the unused deposit back",
-		{Do: "collect_world", World: id}:                          "Collect what world ababab has earned by carrying payments",
-		{Do: "send", To: other.String(), Amount: "1"}:             "",
-		{Do: "vote", ID: 1, Choice: "yes"}:                        "",
+		{Do: "play", Guess: "lives"}:                                        "Play Pip. My prophecy: life goes on",
+		{Do: "play", Guess: "few"}:                                          "Play Pip. My prophecy: far fewer squares",
+		{Do: "open_world", World: id, MaxFee: "613"}:                        "Ask for a bigger board for world ababab, for at most 0.000613 DUKT",
+		{Do: "open_world", World: id, MaxFee: "613", Drawing: []byte{0, 7}}: "Ask for a bigger board for world ababab, with my drawing of 3 squares on it, for at most 0.000613 DUKT",
+		{Do: "open_world", World: id, MaxFee: "613", Amount: "1"}:           "Ask for a bigger board for world ababab, for at most 0.000613 DUKT. Stake 1 DUKT behind world ababab",
+		{Do: "close_world", World: id}:                                      "Close the request of world ababab and take the fee back",
+		{Do: "give_world", World: id, To: other.String()}:                   "Give world ababab to " + other.String(),
+		{Do: "join_world", World: id, Amount: "1.5"}:                        "Stake 1.5 DUKT behind world ababab",
+		{Do: "leave_world", World: id}:                                      "Take my whole stake back from world ababab",
+		{Do: "automate_world", World: id, Amount: "0.5"}:                    "Let world ababab grow by itself, and add 0.5 DUKT to its deposit",
+		{Do: "automate_world", World: id}:                                   "Let world ababab grow by itself, and add 0 DUKT to its deposit",
+		{Do: "pause_world", World: id}:                                      "World ababab no longer grows by itself. Give the unused deposit back",
+		{Do: "collect_world", World: id}:                                    "Collect what world ababab has earned by carrying payments",
+		{Do: "send", To: other.String(), Amount: "1"}:                       "",
+		{Do: "vote", ID: 1, Choice: "yes"}:                                  "",
 	} {
 		msgs, err := c.messages(context.Background(), me, *in)
 		require.NoError(t, err, in.Do)
@@ -528,4 +530,17 @@ func TestAGrownWorldKeepsItsColours(t *testing.T) {
 	require.Len(t, now, 64*64)
 	require.Equal(t, "24520000", now[:8], "the player, Pip, another solver, the player")
 	require.NotContains(t, now, "3", "nobody here plays in blue")
+}
+
+func TestAProphecyFitsTheChain(t *testing.T) {
+	for _, guess := range []string{"few", "same", "more"} {
+		require.NoError(t, foretells(guess, 48))
+		require.ErrorContains(t, foretells(guess, 0), "older")
+	}
+	for _, guess := range []string{"lives", "dies"} {
+		require.NoError(t, foretells(guess, 0))
+		require.Error(t, foretells(guess, 48))
+	}
+	require.Error(t, foretells("perhaps", 48))
+	require.Error(t, foretells("perhaps", 0))
 }

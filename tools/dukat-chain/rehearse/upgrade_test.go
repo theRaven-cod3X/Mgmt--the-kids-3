@@ -2,6 +2,7 @@ package rehearse
 
 import (
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -12,9 +13,14 @@ import (
 	"testing"
 	"time"
 
+	"cosmossdk.io/log/v2"
+	dbm "github.com/cosmos/cosmos-db"
 	"github.com/stretchr/testify/require"
 
+	simtestutil "github.com/cosmos/cosmos-sdk/testutil/sims"
 	sdk "github.com/cosmos/cosmos-sdk/types"
+
+	"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/app"
 )
 
 // changed builds a dukatd from the program with some lines of app/ replaced: file, old text, new text.
@@ -102,6 +108,7 @@ var withoutDaily = [][3]string{
 	{"versions.go", "\t{name: \"open-jobs\"},", "\t"},
 	{"versions.go", "\t{name: \"shared-planet\", change: silenceIsFree},\n", ""},
 	{"versions.go", "\t{name: \"boards-to-planets\"},\n", ""},
+	{"versions.go", "\t{name: \"fairer-pip\"},\n", ""},
 	{"genesis.go", "\"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/daily\"\n", "\n"},
 	{"genesis.go", ", daily.StoreKey}", "}"},
 }
@@ -129,7 +136,7 @@ func TestAChainTakesTheVersionsBetween(t *testing.T) {
 	v.start()
 	v.reach(at + 3)
 	require.Contains(t, v.run("query", "daily", "day", "--output", "json"), fmt.Sprintf(`"height": "%d"`, at), "the version between came along")
-	require.Regexp(t, `"name": ?"versions",\s*"version": ?"8"`, v.run("query", "upgrade", "module-versions", "--output", "json"))
+	require.Regexp(t, `"name": ?"versions",\s*"version": ?"9"`, v.run("query", "upgrade", "module-versions", "--output", "json"))
 	v.stop(syscall.SIGKILL)
 	v.start()
 	v.reach(at + 6)
@@ -271,7 +278,7 @@ func TestARunningChainGetsTheOpenJobs(t *testing.T) {
 	if source == "" {
 		t.Skip("OLD_SOURCE names no earlier commit")
 	}
-	const newest, day, at = "boards-to-planets", 60, 30
+	const newest, day, at = "fairer-pip", 60, 30
 	shortDays(t, "dukat/register.go", day)
 	next := program
 	data, err := os.ReadFile(next)
@@ -312,10 +319,175 @@ func TestARunningChainGetsTheOpenJobs(t *testing.T) {
 	require.Equal(t, world, nodes[0].run("query", "dukat", "world", id, "--output", "json"))
 	require.Contains(t, nodes[0].run("query", "dukat", "jobs", "--output", "json"), helper, "an offer from before still stands")
 	require.Contains(t, nodes[0].run("query", "daily", "day", "--output", "json"), `"height"`)
-	require.Regexp(t, `"name": ?"versions",\s*"version": ?"7"`, nodes[0].run("query", "upgrade", "module-versions", "--output", "json"))
+	require.Regexp(t, `"name": ?"versions",\s*"version": ?"8"`, nodes[0].run("query", "upgrade", "module-versions", "--output", "json"))
 	require.Regexp(t, `"slash_fraction_downtime": ?"0\.0+"`, nodes[0].run("query", "slashing", "params", "--output", "json"), "silence is free")
 	began := nodes[0].planet()
 	require.Equal(t, 1, began.Planet.Number)
 	require.Greater(t, began.generation(), 0, "and all of them grow the planet")
 	theirJobs(t, nodes, wallet, day)
+}
+
+// TestWorldsFromBeforePipIsFairerGoOn needs OLD_SOURCE, the folder tools/dukat-chain of a commit without the version
+// "fairer-pip". A match by the old rules and a growth that somebody asked for there both go on in this program.
+func TestWorldsFromBeforePipIsFairerGoOn(t *testing.T) {
+	source := os.Getenv("OLD_SOURCE")
+	if source == "" {
+		t.Skip("OLD_SOURCE names no earlier commit")
+	}
+	const at = 45
+	next := program
+	data, err := os.ReadFile(next)
+	require.NoError(t, err)
+	t.Cleanup(func() { program = next })
+	program = changedIn(t, source, decided("fairer-pip", sha256.Sum256(data), at))
+
+	nodes := network(t, 4)
+	for _, v := range nodes {
+		v.start()
+	}
+	nodes[0].reach(3)
+	a := app.New(log.NewNopLogger(), dbm.NewMemDB(), true, simtestutil.EmptyAppOptions{})
+	owner, solver := plays(nodes[0], a), plays(nodes[1], a)
+	worlds := func() (ids []string) {
+		var list struct {
+			Worlds []struct {
+				ID string `json:"id"`
+			} `json:"worlds"`
+		}
+		require.NoError(t, json.Unmarshal([]byte(owner.run("query", "mining", "worlds", "--output", "json")), &list))
+		for _, w := range list.Worlds {
+			ids = append(ids, w.ID)
+		}
+		return ids
+	}
+	small, big := []byte(strings.Repeat("0", 64)), []byte(strings.Repeat("0", 256))
+	for _, i := range []int{19, 20, 26, 27, 35} {
+		small[i] = '1'
+	}
+	for _, i := range []int{100, 101, 115, 116, 132} {
+		big[i] = '1'
+	}
+	owner.do("play", string(small), string(big), "3", "lives")
+	id := worlds()[0]
+	owner.reach(owner.height() + 2)
+	solver.do("join", id, "1000000")
+	owner.do("open", id, "1000000")
+	solver.do("mine", id)
+	owner.do("open", id, "1000000")
+	require.Less(t, owner.height(), int64(at-1), "all of that was before the new version")
+	for _, v := range nodes {
+		v.reach(at - 1)
+	}
+	time.Sleep(3 * time.Second)
+	before := owner.mined(id)
+	require.NotEmpty(t, before.World.Match.Winner)
+	require.Equal(t, 128, before.World.Round.Side)
+	for _, v := range nodes {
+		require.EqualValues(t, at, v.height(), "the older program stops here")
+		v.stop(syscall.SIGTERM)
+	}
+
+	program = next
+	for _, v := range nodes {
+		v.start()
+	}
+	for _, v := range nodes {
+		v.reach(at + 2)
+	}
+	require.Equal(t, before, owner.mined(id), "nothing changed by itself")
+	solver.do("mine", id)
+	require.Equal(t, 2, solver.mined(id).World.Revision, "the growth that was asked for before")
+	owner.do("play", string(small), string(big), "3", "few")
+	require.Len(t, worlds(), 2)
+	owner.reach(owner.height() + 2)
+	for _, w := range worlds() {
+		require.NotEmpty(t, owner.mined(w).World.Match.Winner)
+		require.Equal(t, w == id, owner.mined(w).World.Match.Guess == "lives")
+	}
+	last := owner.height()
+	for _, v := range nodes {
+		v.reach(last + 2)
+		require.Equal(t, nodes[0].appHash(last), v.appHash(last))
+	}
+	require.Regexp(t, `"hand": ?48`, owner.run("query", "mining", "rules", "--output", "json"))
+}
+
+// TestTheWalletPlaysBeforeAndAfter needs OLD_SOURCE like the test above. The same wallet program plays by both rules, so
+// it can be installed before the chain takes the version "fairer-pip" or after it.
+func TestTheWalletPlaysBeforeAndAfter(t *testing.T) {
+	source := os.Getenv("OLD_SOURCE")
+	if source == "" {
+		t.Skip("OLD_SOURCE names no earlier commit")
+	}
+	const at = 60
+	next := program
+	data, err := os.ReadFile(next)
+	require.NoError(t, err)
+	t.Cleanup(func() { program = next })
+	program = changedIn(t, source, decided("fairer-pip", sha256.Sum256(data), at))
+	v := network(t, 1)[0]
+	v.start()
+	v.reach(3)
+	openWallet(t, v)
+	me := sdk.AccAddress(v.operator.PubKey().Address()).String()
+	small, big := strings.Repeat("0110", 16), strings.Repeat("0", 120)+strings.Repeat("1", 8)+strings.Repeat("0", 128)
+	game := func() answers {
+		all, problem := visit(t, "/api/game?address="+me, nil)
+		require.Empty(t, problem)
+		return all
+	}
+	play := func(guess string) (string, string) {
+		found, problem := carry(t, v.operator, answers{"do": "play", "small": small, "big": big, "color": 2, "guess": guess})
+		id, _ := found["world"].(string)
+		return id, problem
+	}
+	grow := func(id string, field string) {
+		world := func() answers {
+			for _, w := range game()["worlds"].([]any) {
+				if w.(answers)["id"] == id {
+					return w.(answers)
+				}
+			}
+			return nil
+		}
+		require.True(t, assertWithin(20*time.Second, func() bool { return world()["next"] != nil }), "the match is over")
+		ask := answers{"do": "open_world", "world": id, "maxFee": world()["next"].(answers)["maxFee"], "amount": "1"}
+		if field != "" {
+			ask["drawing"] = field
+		}
+		require.Empty(t, signAndSend(t, v.operator, ask))
+		_, problem := visit(t, "/api/search", answers{"address": me, "world": id})
+		require.Empty(t, problem)
+		var search answers
+		require.True(t, assertWithin(30*time.Second, func() bool {
+			search, _ = game()["search"].(answers)
+			return search["found"] == true
+		}))
+		require.Empty(t, signAndSend(t, v.operator, answers{"do": "solve_world", "world": id, "nonce": search["nonce"]}))
+		require.EqualValues(t, 64, world()["side"])
+	}
+
+	require.Nil(t, game()["hand"], "an older chain takes no drawings")
+	_, problem := play("few")
+	require.NotEmpty(t, problem)
+	id, problem := play("lives")
+	require.Empty(t, problem)
+	grow(id, "")
+	require.Less(t, v.height(), int64(at-1), "all of that was before the new version")
+	v.reach(at - 1)
+	time.Sleep(3 * time.Second)
+	require.EqualValues(t, at, v.height())
+	v.stop(syscall.SIGTERM)
+
+	program = next
+	v.start()
+	v.reach(at + 2)
+	require.EqualValues(t, 48, game()["hand"], "the same wallet, still open, sees the new rules")
+	_, problem = play("lives")
+	require.NotEmpty(t, problem)
+	id, problem = play("few")
+	require.Empty(t, problem)
+	field := make([]byte, 512)
+	field[5], field[13] = 7, 7
+	grow(id, base64.StdEncoding.EncodeToString(field))
 }

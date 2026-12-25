@@ -15,4 +15,7 @@ var versions = []step{
 	{name: "shared-planet", change: silenceIsFree},
 	// A world grows on past 512 by 512, until its board is as wide as a planet (../mining/wide.go).
 	{name: "boards-to-planets"},
+	// A match against Pip asks how many squares will live, counts his survival too, and he draws on the next board only (../mining/match.go).
+	// An owner may draw on the next board when a world grows (../mining/hand.go).
+	{name: "fairer-pip"},
 }
