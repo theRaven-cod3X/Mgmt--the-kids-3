@@ -130,6 +130,7 @@ dialog h3{margin-top:20px}dialog p{margin-top:8px}
 @media(max-width:360px){
   #suggest img,#face,.walking #mini{display:none}.card{grid-template-columns:minmax(0,1fr)}
   .dock{gap:2px;padding-inline:3px}.dock canvas{width:40px;height:36px}
+  .corner{gap:5px;margin-inline:6px}#mini{width:84px;height:84px}#practice,#out{padding-inline:7px;font-size:min(.85rem,4vw)}#practice{flex:none}#go-walk{padding-inline:6px;font-size:min(1rem,5vw)}
   #suggest{padding-inline:8px}#hide-tip{flex-basis:44px}
   .town .calls canvas{width:30px;height:30px}
 }
