@@ -1,6 +1,6 @@
 // The player's own figure: how it looks, where it can walk in a city, and what people say to it. It is only a look. Every
 // choice is there from the first minute, none can be bought or sold, and none changes a rule of the city.
-import { KINDS, SIZE, angry, doing, ground, paved, supply, what, wide } from './city-rules.js';
+import { KINDS, SIZE, angry, doing, fed, ground, paved, supply, what, wide } from './city-rules.js';
 import { Blocks, luck } from './blocks.js';
 import { daylight } from './city-view.js';
 import { carry } from './roles.js';
@@ -127,6 +127,9 @@ const SAY = {
   fishery: ['Mind the nets. And the cat.'], brewery: ['Taste this. For a mayor it is a duty.'], flax: ['It is blue for one week a year. Everything else is patience.'], bloomery: ['Stand back. Sparks love new clothes.'],
   amber: ['There is a fly in this one. It looks surprised.'], granary: ['I count the sacks. The mouse counts them too. We don’t agree.'], quay: ['A mayor who comes down to the boats! I will tell them at home.'],
   moot: ['Under this linden everybody may speak. Even you.'], masks: ['Behind the mask I say what I think. Without it I am polite.'], temple: ['Walk softly. The beams are still listening.'], tower: ['Nobody gets past me. Except you, the ox, and my aunt.'], toll: ['Goods, please. Oh. Good day, mayor.'],
+  lodge: ['Quiet. The deer are listening. So is my stomach.'], mill: ['The wheel turns, the stone turns, and I turn the sacks.'], bakehouse: ['Careful, hot! That one is for the academy. That one is for me.'],
+  smokehouse: ['Come in, if you like to smell of dinner for a week.'], sawmill: ['Count your fingers before you go in. And after.'], smithy: ['Hold this for a moment. No, not at that end.'],
+  academy: ['We know a lot of things here. Today we found out which of them are true.', 'Sit down, mayor. The last bench is still free, as always.'], sports: ['Two of three falls! Ears are not for pulling, and nobody bites.', 'He was faster yesterday. Yesterday there were dumplings at the finish.'],
   market: ['Fresh news! It is not all true, but it is all fresh.', 'Every road begins here. Some of them even end here.'],
 };
 const still = { well: 'The water is cold and clear. Your face looks back at you.', orchard: 'The branches hang low. One apple more or less won’t matter.', shrine: 'Somebody has put fresh flowers here.' };
@@ -139,7 +142,7 @@ export function greeting(city, i) {
   if (home && !i.people) return { text: 'You knock. Nobody lives here yet.' };
   if (i.rest) return { text: 'The tools hang on the wall. Everybody has the day off.' };
   if (i.kind === 'tower' && i.shut) return { text: 'The gate is closed. Somebody waves from the top.' };
-  const kind = !home ? i.kind : city.party ? 'party' : angry(i) ? 'angry' : city.goods.grain <= 0 || !supply(city, i) ? 'hungry' : hour >= 22 || hour < 5 ? 'night' : season.name === 'Winter' && luck(day, i.id, 4) < 0.4 ? 'snow' : doing(city, i).word;
+  const kind = !home ? i.kind : city.party ? 'party' : angry(i) ? 'angry' : !fed(city) || !supply(city, i) ? 'hungry' : hour >= 22 || hour < 5 ? 'night' : season.name === 'Winter' && luck(day, i.id, 4) < 0.4 ? 'snow' : doing(city, i).word;
   const lines = SAY[kind];
   return lines ? { text: lines[Math.floor(luck(day, i.id, 9) * lines.length)], said: true } : { text: '' };
 }

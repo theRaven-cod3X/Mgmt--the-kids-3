@@ -1,5 +1,6 @@
-//! `dukat-wallet page`: the pages for the browser that has Keplr. The app starts it when somebody wants to play in the
-//! big world and ends it with the window. It answers on this computer only and holds no key; Keplr signs.
+//! `dukat-wallet page`: the pages of the game, for the app's own window and for the browser that has Keplr. The app starts
+//! it when somebody wants to play and ends it with the window. It answers on this computer only and holds no key: Keplr
+//! signs, or in the window the app's wallet (src/lib/ui/Game.svelte).
 
 use std::{ffi::OsStr, path::PathBuf, process::Stdio, time::Duration};
 
@@ -91,8 +92,18 @@ impl Page {
     }
 
     /// Opens a room of the big world in the person's own browser.
-    /// `node` is the door to somebody else's node (net.rs), or nothing for the one on this computer.
     pub async fn world(&self, room: Room, planet: u32, node: Option<String>) -> Result<(), String> {
+        browse(&self.ready(room, planet, node, false).await?)
+    }
+
+    /// The address of a room for the app's own window. Only a page that this app has begun lets itself be shown there.
+    pub async fn within(&self, room: Room, planet: u32, node: Option<String>) -> Result<String, String> {
+        self.ready(room, planet, node, true).await
+    }
+
+    /// Sees to it that the page answers, and gives the address of a room.
+    /// `node` is the door to somebody else's node (net.rs), or nothing for the one on this computer.
+    async fn ready(&self, room: Room, planet: u32, node: Option<String>, own: bool) -> Result<String, String> {
         let mut child = self.child.lock().await;
         // A page that reads another chain has to go first.
         if let Some((mut old, _)) = child.take_if(|(_, reads)| *reads != node) {
@@ -128,13 +139,14 @@ impl Page {
             }
         }
         match heard {
+            Heard::World | Heard::Not(_) if own && child.is_none() => Err(OLDER.into()),
             Heard::World if room == Room::Drawn && !there(&format!("{AT}/shell/")).await => {
                 Err("the wallet’s page was already open without this game. End it and try again".into())
             }
             Heard::World | Heard::Not(_) if room == Room::City && !there(&format!("{AT}/{}", room.file())).await => Err(OLDER.into()),
-            Heard::World => browse(&format!("{AT}/{}{planet}", room.address())),
+            Heard::World => Ok(format!("{AT}/{}{planet}", room.address())),
             // The city needs no world on the chain.
-            Heard::Not(_) if room == Room::City => browse(&format!("{AT}/{}", room.address())),
+            Heard::Not(_) if room == Room::City => Ok(format!("{AT}/{}", room.address())),
             Heard::Not(why) => Err(why),
             Heard::Nothing => Err("the game’s page does not answer".into()),
             Heard::Other => Err(OLDER.into()),

@@ -16,6 +16,7 @@ mod pipe;
 mod practice;
 mod program;
 mod wallet;
+mod watch;
 
 use std::{
     fs::OpenOptions,
@@ -142,6 +143,12 @@ async fn world_open(page: State<'_, Page>, net: State<'_, Net>, room: page::Room
     page.world(room, planet, net.node().await).await
 }
 
+/// The address at which the window itself shows a room of the game.
+#[tauri::command]
+async fn world_here(page: State<'_, Page>, net: State<'_, Net>, room: page::Room, planet: u32) -> Result<String, String> {
+    page.within(room, planet, net.node().await).await
+}
+
 /// Whether this package brings the world drawn with Godot.
 #[tauri::command]
 fn world_drawn(page: State<'_, Page>) -> bool {
@@ -182,6 +189,16 @@ fn version_open(
 #[tauri::command]
 async fn alarm(about: Alarm, tongue: String) {
     program::tell(about, &tongue).await;
+}
+
+/// Looks after the validator also while this app is closed, or no longer.
+#[tauri::command]
+async fn watch(on: bool, tongue: String, app: AppHandle, program: State<'_, Program>) -> Result<(), String> {
+    if !program::is_tongue(&tongue) {
+        return Err("this app does not speak that language".into());
+    }
+    let home = app.path().home_dir().map_err(|e| e.to_string())?;
+    watch::set(on, &home, program.path(), &tongue).await
 }
 
 /// The folder for downloads. The files the window can save go there and nowhere else.
@@ -265,6 +282,16 @@ fn planet_save(piece: land::Piece, downloads: State<'_, Downloads>) -> Result<St
     )
 }
 
+/// What the timer starts (watch.rs): one look at the validator, without a window.
+pub fn look() {
+    let tongue = std::env::args().nth(2).unwrap_or_default();
+    let Some(home) = std::env::var_os("HOME").map(PathBuf::from) else { return };
+    tauri::async_runtime::block_on(watch::look(home, &tongue));
+}
+
+/// The first word after the program's name that asks for it.
+pub const LOOK: &str = watch::FLAG;
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -312,10 +339,12 @@ pub fn run() {
             node_making,
             addresses,
             world_open,
+            world_here,
             world_drawn,
             version,
             version_open,
             alarm,
+            watch,
             life_step,
             life_save,
             life_open,

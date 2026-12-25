@@ -2,22 +2,22 @@
 import { Blocks, mixed, luck } from './blocks.js';
 import { FINE, GRASS, CLAY } from './slavic.js';
 
-const WOOD = mixed('#865331', '#945E36', '#80502C'), PINE = mixed('#CD9558', '#DEA96A', '#C48B4E');
-const BARK = '#5B3625', DARK = '#321F1B', WHITE = '#FFF3D6', GOLD = '#FFBF32', RED = '#C6352D', BLUE = '#286497';
-const LIME = mixed('#FFFAEE', '#F6EEDA', '#F8F3E4'), STONE = mixed('#AAA292', '#CCC2AC', '#B4AEA2', '#BFB6A6');
-const STRAW = mixed('#E4BB61', '#D6A94E', '#BF9140', '#DDAE59'), TILE = mixed('#806E60', '#736151', '#64574D', '#907863');
-const SEA = mixed('#519EA7', '#61ADB1', '#5CA6AF', '#68ACB6'), REED = mixed('#71923A', '#9BAE41', '#608239');
-const IRON = '#41414B', ROPE = '#E5C287', PAINT = [RED, BLUE, '#378366', '#A33437'];
+export const WOOD = mixed('#865331', '#945E36', '#80502C'), PINE = mixed('#CD9558', '#DEA96A', '#C48B4E');
+export const BARK = '#5B3625', DARK = '#321F1B', WHITE = '#FFF3D6', GOLD = '#FFBF32', RED = '#C6352D', BLUE = '#286497';
+export const LIME = mixed('#FFFAEE', '#F6EEDA', '#F8F3E4'), STONE = mixed('#AAA292', '#CCC2AC', '#B4AEA2', '#BFB6A6');
+export const STRAW = mixed('#E4BB61', '#D6A94E', '#BF9140', '#DDAE59'), TILE = mixed('#806E60', '#736151', '#64574D', '#907863');
+export const SEA = mixed('#519EA7', '#61ADB1', '#5CA6AF', '#68ACB6'), REED = mixed('#71923A', '#9BAE41', '#608239');
+export const IRON = '#41414B', ROPE = '#E5C287', PAINT = [RED, BLUE, '#378366', '#A33437'];
 const log = (x, y, z) => z % 3 ? WOOD(x >> 2, y >> 2, z >> 2) : BARK;
 
-function yard(c, high = 36, plots = 4) {
+export function yard(c, high = 36, plots = 4) {
   const n = FINE * plots, m = new Blocks(n, n, high);
   m.box(0, 0, 0, n, n, 1, c);
   return m;
 }
 
 // A brace, branch or rope. Each step shares a face with the last.
-function beam(m, x, y, z, a, b, h, c, size = 1) {
+export function beam(m, x, y, z, a, b, h, c, size = 1) {
   const n = Math.max(Math.abs(a - x), Math.abs(b - y), Math.abs(h - z), 1);
   let u = x, v = y, w = z;
   for (let k = 0; k <= n; k++) {
@@ -30,7 +30,7 @@ function beam(m, x, y, z, a, b, h, c, size = 1) {
 }
 
 // The boards on the gable run upright. A pair of carved birds sit on the ridge.
-function roof(m, x, y, z, w, d, s) {
+export function roof(m, x, y, z, w, d, s) {
   const half = d >> 1, mid = y + half, rise = s & 2 ? 1.5 : 1, c = s & 1 ? TILE : STRAW;
   const top = z + Math.floor((half + 2) * rise), trim = PAINT[s];
   for (let k = 0; k <= half + 2; k++) {
@@ -54,7 +54,7 @@ function roof(m, x, y, z, w, d, s) {
   return top;
 }
 
-function posts(m, x, y, w, d, h) {
+export function posts(m, x, y, w, d, h) {
   for (const u of [x, x + w - 2]) for (const v of [y, y + d - 2]) {
     m.box(u, v, 1, 2, 2, h, WOOD);
     m.box(u, v, h - 2, 2, 2, 1, PINE);
@@ -63,12 +63,12 @@ function posts(m, x, y, w, d, h) {
   for (const v of [y, y + d - 2]) m.box(x - 1, v, h, w + 2, 2, 1, BARK);
 }
 
-function barrel(m, x, y, z = 1) {
+export function barrel(m, x, y, z = 1) {
   for (let k = 0; k < 7; k++) m.disc(x, y, z + k, k && k < 6 ? 3 : 2, k === 1 || k === 5 ? IRON : k === 6 ? PINE : WOOD);
   m.set(x + 1, y, z + 6, BARK);
 }
 
-function trunk(m, x, y, z, n) {
+export function trunk(m, x, y, z, n) {
   for (let j = -1; j <= 1; j++) {
     const a = Math.abs(j);
     m.box(x, y + j, z + a, n, 1, 3 - 2 * a, j ? WOOD : BARK);
@@ -174,7 +174,7 @@ function shore(s) {
   return m;
 }
 
-function hut(m, x, y, z, w, d, s) {
+export function hut(m, x, y, z, w, d, s) {
   const f = y + d - 1, ink = PAINT[s];
   m.box(x, y, z, w, d, 10, s === 3 ? log : LIME);
   m.box(x, y, z, w, d, 2, ink);
@@ -231,7 +231,7 @@ export function fishing(some = 0) {
   return m;
 }
 
-function sack(m, x, y, z) {
+export function sack(m, x, y, z) {
   for (let k = 0; k < 5; k++) m.disc(x, y, z + k, k < 4 ? 2 : 1, k === 4 ? BARK : ROPE);
   m.disc(x, y, z + 5, 1, WHITE);
 }
@@ -309,7 +309,7 @@ export function ironworks(some = 0) {
   return m;
 }
 
-function table(m, x, y, w, d, z) {
+export function table(m, x, y, w, d, z) {
   for (const u of [x, x + w - 1]) for (const v of [y, y + d - 1]) m.box(u, v, 1, 1, 1, z, BARK);
   m.box(x, y, z, w, d, 1, PINE);
 }
@@ -403,7 +403,7 @@ export function granary(some = 0) {
   return m;
 }
 
-function flowers(m, x, y, s) {
+export function flowers(m, x, y, s) {
   for (let i = 0; i < 10; i++) {
     const u = x + (luck(i, s, x) * 5 | 0), v = y + (luck(i, s, y) * 4 | 0);
     m.box(u, v, 1, 1, 1, 2, REED); m.set(u, v, 2, [RED, WHITE, GOLD, '#9968CD'][i % 4]);
@@ -457,7 +457,7 @@ export function shrine(some = 0) {
   return m;
 }
 
-function bale(m, x, y, z, c) {
+export function bale(m, x, y, z, c) {
   m.box(x, y, z, 7, 5, 5, c);
   for (const i of [1, 5]) m.box(x + i, y, z, 1, 5, 5, BARK);
 }
@@ -493,7 +493,7 @@ export function landing(some = 0) {
 }
 
 // The seats follow an arc. Leave two ways in.
-function seats(m, x, y, r, s) {
+export function seats(m, x, y, r, s) {
   const n = s & 1 ? 12 : 10;
   for (let i = 0; i < n; i++) if (i !== 0 && i !== n / 2) {
     for (let k = -4; k <= 4; k++) {

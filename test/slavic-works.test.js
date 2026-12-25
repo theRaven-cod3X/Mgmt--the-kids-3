@@ -1,12 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Blocks } from '../tools/dukat-chain/cmd/dukat-wallet/page/blocks.js';
-import * as works from '../tools/dukat-chain/cmd/dukat-wallet/page/slavic-works.js';
+import * as slavic from '../tools/dukat-chain/cmd/dukat-wallet/page/slavic-works.js';
+import * as crafts from '../tools/dukat-chain/cmd/dukat-wallet/page/slavic-crafts.js';
 
-const yards = 'timber quarry fishing brewhouse ironworks amber granary shrine landing moot masks'.split(' ');
+const works = { ...slavic, ...crafts };
+
+const yards = 'timber quarry fishing brewhouse ironworks amber granary shrine landing moot masks lodge mill bakehouse smokehouse sawmill smithy academy sports'.split(' ');
 const animals = 'horse otter goat raven owl bee hare'.split(' ');
 const four = [0, 1, 2, 3];
-const cases = yards.map(name => [name, [], name === 'masks' ? 7 : name === 'moot' ? 6 : 4]);
+const cases = yards.map(name => [name, [], ({ masks: 7, moot: 6, academy: 6, sports: 7 })[name] || 4]);
 for (const good of ['grain', 'flax']) for (const ripe of four) cases.push(['field', [good, ripe], 5]);
 
 // Flood from the ground, through faces only. A rope can hold a block up.
