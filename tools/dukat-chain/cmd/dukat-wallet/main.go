@@ -195,6 +195,7 @@ func rootCommand() *cobra.Command {
 	})
 	p.addSenate(root)
 	p.addCivic(root)
+	p.addPractice(root)
 	p.addJury(root)
 	p.addWorlds(root)
 	var game string

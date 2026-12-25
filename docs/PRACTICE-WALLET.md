@@ -146,6 +146,45 @@ The `1` is the number of the election, and `"3=1,4;14=7"` approves candidates 1 
 - **All of this is free for members.** The treasury pays the fee. A wallet that became a member later must have received a coin once.
 - A chain that began before there was a Senate has none. It needs a new chain.
 
+## Practise with ten made-up members
+
+Alone you never lose a vote, and nobody can elect a Senate. Ten practice members do both with you. **They are a program, not people,** and they say so wherever they stand for a seat or give a reason.
+
+```sh
+dukat-wallet practice make     # once. It prints their ten addresses
+dukat-wallet practice list     # who they are and how they vote
+dukat-wallet practice run      # they take part until you press Ctrl+C
+```
+
+They have to be members first. The easy way is a new chain that begins with them. Put your own second wallet in as well, because a validator's owner cannot sit in the Senate:
+
+```sh
+MEMBERS="$(dukat-wallet practice make) dukat1..." dukat-laptop install "Laptop validator" cosmos1...
+```
+
+On a chain that already runs, each of them needs a vote of its own ("let in a member") and one coin.
+
+| Name | How they vote |
+| --- | --- |
+| Alma | Says yes to nearly everything |
+| Bruno | Says no when the treasury pays |
+| Cora | Says no when a proposal gives hardly any reasons, under 60 letters |
+| David | Says no to every change to the Charter |
+| Ema | Likes good reasons, and forgets about half of the votes |
+| Felix | Waits, and then votes with the majority |
+| Greta | Says no to most things |
+| Hugo | Decides each time anew |
+| Iris | Follows the Senate's advice, and abstains without any |
+| Jonas | Likes good reasons. He also draws lots, counts and closes what is over |
+
+- **To see a vote that is lost,** propose a payment and leave the summary empty. With a few sentences of reasons it usually passes.
+- **They back everything** a member proposes and everyone who stands, because backing only means that there should be a vote.
+- **In an election** the first person who stands gets two of them as rivals. A candidate needs ten others, and they are only nine for each other. So a practice member is on the ballot only if you back them.
+- **On a jury** they guess. They cannot look a fact up.
+- **What was decided is left to you:** they never queue or carry out a decision, and they send no coins.
+
+Their keys lie open in `~/.dukat-practice-members`, because nobody types a passphrase for them. So never send them anything you want to keep. Stop them before you copy that folder to another computer, or they act twice.
+
 ## Keep it, move it, lose it
 
 - **The words are the wallet.** Whoever has them has it, and without them and this computer it is gone. Paper only: no photo, no file, no chat. Nobody from this project ever asks for them.
