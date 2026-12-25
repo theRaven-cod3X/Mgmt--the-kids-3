@@ -39,6 +39,7 @@ type walks struct {
 	all     map[string]*walk // by address
 	sails   map[string]*crossing
 	planets map[uint32]planet // those the page has asked about, by number
+	heard   map[string]*echo  // trips of others (echoes.go), by transaction; nil for one that cannot be shown
 	guests  map[string]bool   // addresses without a key: their trips are not written down
 	dir     string            // where trips are written down, or nothing
 }
@@ -732,6 +733,7 @@ type findView struct {
 
 type tripView struct {
 	Number    uint64         `json:"number"`
+	Start     uint32         `json:"start"` // the land it began on
 	Tide      int            `json:"tide"`
 	Tick      int            `json:"tick"`
 	MaxTicks  int            `json:"maxTicks"`
@@ -768,7 +770,7 @@ type tripView struct {
 const seen = 260
 
 func (t *walk) view() *tripView {
-	v := &tripView{Number: t.Number, Tide: t.Tide, Tick: t.Tick, MaxTicks: realm.MaxTicks, X: t.X, Y: t.Y, Hearts: t.Hearts, Most: t.Most(), Wood: t.Wood, Stone: t.Stone,
+	v := &tripView{Number: t.Number, Start: t.start, Tide: t.Tide, Tick: t.Tick, MaxTicks: realm.MaxTicks, X: t.X, Y: t.Y, Hearts: t.Hearts, Most: t.Most(), Wood: t.Wood, Stone: t.Stone,
 		Beaten: t.Beaten, Friend: t.Friend, Enemies: []enemyView{}, Finds: []findView{}, Camps: append([]realm.CampAt{}, t.Camps...), Safe: t.Safe(), Over: t.Over, Fell: t.Fell, New: len(t.Finds)}
 	for _, e := range t.Enemies() {
 		if max(e.X-t.X, t.X-e.X, e.Y-t.Y, t.Y-e.Y) <= seen {

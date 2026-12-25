@@ -1,6 +1,7 @@
 package rehearse
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -119,6 +120,15 @@ func TestTheBigWorld(t *testing.T) {
 	walk(t, me, realm.Log{realm.Home})
 	require.Empty(t, signAndSend(t, key, answers{"do": "trip"}))
 	require.EqualValues(t, 1, look()["animals"].([]any)[0].(answers)["trips"])
+
+	// Somebody else meets the first trip as an echo. The second one was too short, and nobody meets their own.
+	heard, problem := visit(t, fmt.Sprintf("/api/realm/echoes?address=%s&start=%d", other, start), nil)
+	require.Empty(t, problem)
+	require.Len(t, heard["echoes"], 1)
+	require.Greater(t, len(heard["echoes"].([]any)[0].(answers)["path"].([]any)), 50)
+	heard, problem = visit(t, fmt.Sprintf("/api/realm/echoes?address=%s&start=%d", me, start), nil)
+	require.Empty(t, problem)
+	require.Empty(t, heard["echoes"])
 
 	require.Empty(t, signAndSend(t, key, answers{"do": "give_land", "land": land["number"], "to": other}))
 	require.Empty(t, signAndSend(t, key, answers{"do": "give_animal", "animal": animal["id"], "to": other}))

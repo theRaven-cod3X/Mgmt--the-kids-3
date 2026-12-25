@@ -41,6 +41,7 @@ Answers are JSON. An error has status 400 and `{"error": "why, in plain words"}`
 | `GET /api/realm/land?number=&tide=` | `habitats`, `ownable`, `daily` harvest, `level` from 0 to 3 |
 | `POST /api/realm/begin` `{address, start, friend, attack, guest}` | Begins a trip and forgets the last one. `start` is the number of a temple's land or of an own land. `friend` is an own animal's ID **plus one**, or 0. `attack` is the number of a rival's land **plus one**, or 0 for a peaceful trip. `guest` is true when the address came from `/api/realm/guest`: then nothing is written down |
 | `GET /api/realm/guest` | An `address` without a key, for a walk without a wallet. It works in all the questions about trips, and nobody can hand such a trip in |
+| `GET /api/realm/echoes?start=` | `echoes`: up to six trips of others that began within 600 squares of the land `start`. Each has `ticks`, its length, and `path`, a list of `[tick, x, y]` for each square it moved to. Show them see-through, at the same tick as the player's own trip. They touch nothing |
 | `POST /api/realm/do` `{address, act, times, added}` | The trip after 1 to 10 ticks of one act |
 | `GET /api/realm/puzzle?address=` | The puzzle of the animal that is close enough |
 | `GET /api/ships?address=` | The harbour: `planets`, what a ship costs, and with an address the player's `ships` and `voyage`, or `null` |

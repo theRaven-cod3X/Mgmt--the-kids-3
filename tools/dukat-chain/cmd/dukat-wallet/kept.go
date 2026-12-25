@@ -125,7 +125,7 @@ func (all *walks) trip(address string) *walk {
 	t := &walk{planet: k.Planet, chain: k.Chain, start: k.Gate, friend: k.Companion, mine: setOf(k.Owns), owned: setOf(k.Owned), animals: setOf(k.Animals), log: k.Log, saved: time.Now()}
 	k.Start.Owns = func(land int) bool { return t.mine[land] }
 	var err error
-	if t.Trip, err = again(k.Start, k.Log); err != nil || t.Tick != k.Tick || t.X != k.AtX || t.Y != k.AtY || t.Hearts != k.HeartsLeft {
+	if t.Trip, err = again(k.Start, k.Log, nil); err != nil || t.Tick != k.Tick || t.X != k.AtX || t.Y != k.AtY || t.Hearts != k.HeartsLeft {
 		return nil // the rules have changed since
 	}
 	all.all[address] = t
@@ -133,7 +133,8 @@ func (all *walks) trip(address string) *walk {
 }
 
 // again plays a log that may stop on the way. realm.Replay, which the chain uses, takes only trips that have ended.
-func again(s realm.Start, log realm.Log) (*realm.Trip, error) {
+// "each" sees it after every tick, unless it is nil.
+func again(s realm.Start, log realm.Log, each func(*realm.Trip)) (*realm.Trip, error) {
 	t, err := realm.Begin(s, nil, nil)
 	if err != nil {
 		return nil, err
@@ -157,6 +158,9 @@ func again(s realm.Start, log realm.Log) (*realm.Trip, error) {
 		for range times {
 			if err := t.Do(act, added); err != nil {
 				return nil, err
+			}
+			if each != nil {
+				each(t)
 			}
 		}
 	}

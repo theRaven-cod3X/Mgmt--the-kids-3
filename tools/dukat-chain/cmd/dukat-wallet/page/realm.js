@@ -162,6 +162,7 @@ function draw(now) {
   if (!later) for (const [i, l] of seen.lairs.entries()) if (!l.asleep) stamp(walking() ? 'lair' : BEASTS[i], l.x, l.y - (walking() ? 1 : 0), 20, 3);
   if (hind) stamp('hind', hind.x, hind.y, 22);
   if (!trip) return;
+  if (walking() && wide()) haunt(stamp);
   for (const c of trip.camps) stamp('camp', c.x, c.y, 18);
   if (wide()) for (const e of trip.enemies) {
     if (e.raised) { pen.fillStyle = '#FF404066'; pen.fillRect(X(e.x - e.reach), Y(e.y - e.reach), size * (2 * e.reach + 1), size * (2 * e.reach + 1)); } // where its blow falls
@@ -182,6 +183,36 @@ function draw(now) {
     pen.restore();
   }
   if (walking()) stamp('player', me.x, me.y, view.zoom > FARTHEST ? 26 : 16);
+}
+/** Echoes: trips that others handed in, walking again beside this one. They set out with the player's first step, so nobody misses them. */
+let echoes = [];
+let setOut = null; // the tick of that step, or null while the player stands at the start
+let outset = [0, 0];
+async function listen(start, afresh) {
+  const mine = tripKey();
+  echoes = [];
+  setOut = afresh ? null : 0; // somebody who comes back is on the way already
+  outset = [trip.x, trip.y];
+  try {
+    const got = await ask('realm/echoes?start=' + start + '&planet=' + planet + (walker() ? '&address=' + walker() : ''));
+    if (mine !== tripKey() || !walking()) return;
+    echoes = got.echoes;
+    if (echoes.length && afresh) say(echoes.length === 1 ? 'An echo of an earlier trip sets out near here.' : `${echoes.length} echoes of earlier trips set out near here.`);
+    again();
+  } catch { /* the walk goes on without them */ }
+}
+function haunt(stamp) {
+  if (setOut === null && (trip.x !== outset[0] || trip.y !== outset[1])) setOut = trip.tick;
+  const time = setOut === null ? 0 : trip.tick - setOut;
+  pen.globalAlpha = 0.45;
+  for (const e of echoes) {
+    if (time >= e.ticks) continue; // it went home
+    let i = e.at || 0;
+    while (i + 1 < e.path.length && e.path[i + 1][0] <= time) i++;
+    e.at = i;
+    stamp('player', e.path[i][1], e.path[i][2], 14);
+  }
+  pen.globalAlpha = 1;
 }
 /** What grows and lies on the ground, seen from close by. It is only to look at. */
 function grow(left, top, across, high, X, Y, size) {
@@ -738,6 +769,7 @@ $('begin').onsubmit = async (e) => {
     paused = false; from = null;
     aim = $('aim').value; last = 0; onward = false; middle.setAttribute('aria-pressed', 'false');
     view = { x: trip.x, y: trip.y, zoom: 32 };
+    listen(trip.start, true);
     say(seen.gates.some((g) => Math.floor(g.y / LAND) * LANDS + Math.floor(g.x / LAND) === Number($('start').value)) ? 'You leave the temple.' : 'You leave your camp.');
     show();
     map.focus({ preventScroll: true });
@@ -966,7 +998,7 @@ async function look() {
   const first = !trip && got.trip;
   seen = got;
   if (!got.trip) trip = null;
-  else if (first) { trip = got.trip; did = deeds(tripKey()) || nothingYet(); if (walking()) { view = { x: trip.x, y: trip.y, zoom: 32 }; paused = true; say('Your trip waited for you.'); } }
+  else if (first) { trip = got.trip; did = deeds(tripKey()) || nothingYet(); if (walking()) { view = { x: trip.x, y: trip.y, zoom: 32 }; paused = true; say('Your trip waited for you.'); listen(trip.start); } }
   islands();
   show();
 }

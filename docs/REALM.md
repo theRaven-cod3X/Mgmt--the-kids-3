@@ -99,6 +99,8 @@ An animal is won by a puzzle. Its shape has lost one or two squares, and with th
 
 **The compass.** Before a trip the player chooses where it points: a monster, the golden hind, an own camp or the nearest safe place. The page picks the nearest start and says how far it is. On the way an arrow and a sentence show the direction, and once the player was there it points home. The ∞ in the middle of the pad, or R, keeps the player walking the same way until somebody notices them, a blow hits or the way is blocked.
 
+**Echoes.** Players do not meet, but they see where others went: a see-through walker beside them repeats a trip that somebody handed in. `dukat-wallet` reads the newest 60 trips from the blocks and plays them again. An echo has no name, sees nobody and changes nothing. A trip whose beginning cannot be worked out any more is left out. Echoes set out with the player's first step.
+
 A wallet frees at most four lands in a world and never owns more than four. It brings up to three animals home from one trip.
 
 ## The map room

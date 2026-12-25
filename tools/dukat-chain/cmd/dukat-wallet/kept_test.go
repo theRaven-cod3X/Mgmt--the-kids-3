@@ -11,7 +11,7 @@ import (
 )
 
 func keeping(dir string) *walks {
-	return &walks{all: map[string]*walk{}, sails: map[string]*crossing{}, planets: map[uint32]planet{}, guests: map[string]bool{}, dir: dir}
+	return &walks{all: map[string]*walk{}, sails: map[string]*crossing{}, planets: map[uint32]planet{}, guests: map[string]bool{}, heard: map[string]*echo{}, dir: dir}
 }
 
 // A trip and a voyage go on where they stopped when the program starts again.
@@ -28,7 +28,7 @@ func TestTripsOutliveTheProgram(t *testing.T) {
 	}
 	for _, part := range []int{0, len(played.Log) / 2, len(played.Log)} {
 		log := played.Log[:part:part]
-		trip, err := again(s, log)
+		trip, err := again(s, log, nil)
 		if err != nil { // the cut went through the squares of a puzzle
 			t.Fatal(err)
 		}
@@ -90,5 +90,36 @@ func TestOnlyWalletsHaveTheirTripsKept(t *testing.T) {
 	}
 	if all.trip(who) != nil || all.trip("../trips/"+who) != nil {
 		t.Fatal("a file that holds no trip became one")
+	}
+}
+
+// An echo walks where the trip went, whether the player has a patron and lands by now or not.
+func TestAnEchoTakesTheSameWay(t *testing.T) {
+	g := realm.Gates("Pip")[0]
+	s := realm.Start{World: realm.World{Seed: "Pip"}, Player: "somebody", Number: 1, X: g.X, Y: g.Y, Friend: -1, Room: realm.LandsEach}
+	p, err := pilot.Trip(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := &realm.MsgTrip{Player: s.Player, Number: 1, Start: uint32(g.Land()), Log: p.Log}
+	since := realm.LandNFT{Number: uint32(p.Camps[0].Land), Owner: s.Player, FreedBy: s.Player, Height: 9, X: uint32(p.Camps[0].X), Y: uint32(p.Camps[0].Y)}
+	e := echoOf(m, 9, realm.World{Seed: "Pip", Tide: 3}, []realm.LandNFT{since}, nil, 0)
+	if e == nil || e.Ticks != p.Tick {
+		t.Fatal("no echo")
+	}
+	if end := e.Path[len(e.Path)-1]; end[1] != p.X || end[2] != p.Y || len(e.Path) < 50 {
+		t.Fatal("it went elsewhere", end, p.X, p.Y)
+	}
+	for i := 1; i < len(e.Path); i++ {
+		if a, b := e.Path[i-1], e.Path[i]; a[0] >= b[0] || max(a[1]-b[1], b[1]-a[1], a[2]-b[2], b[2]-a[2]) != 1 {
+			t.Fatal("it jumps", a, b)
+		}
+	}
+	if echoOf(m, 9, realm.World{Seed: "Pip"}, []realm.LandNFT{since}, nil, 5) == nil {
+		t.Fatal("a patron chosen later hides the echo")
+	}
+	m.Log = m.Log[:len(m.Log)-1]
+	if echoOf(m, 9, realm.World{Seed: "Pip"}, nil, nil, 0) != nil {
+		t.Fatal("a trip without an end has an echo")
 	}
 }
