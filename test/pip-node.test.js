@@ -63,11 +63,19 @@ test('a reviewed question is answered without the model, in the language asked f
 test('the answers about wallets, staking and voting stay on this computer and need no model for a whole question', async () => {
   for (const { id, question, answer } of CHAIN_FAQ) {
     for (const language of ['en', 'sk', 'cs']) assert.deepEqual(await answerFrom(question[language], language, never), { answer: answer[language], topic: id, by: 'prepared' });
-    assert.equal((await answerFrom('Tell me something', 'de', async () => id)).answer, answer.en);
+    assert.equal((await answerFrom('Tell me something', 'de', async () => ({ id, sure: true }))).answer, answer.en);
     assert.equal(pipTopic(id), undefined);
     for (const line of [...Object.values(question), ...Object.values(answer)]) assert.ok(!PIP_SENTENCES.includes(line));
   }
   assert.equal(new Set(TOPICS).size, PIP_FAQ.length + CHAIN_FAQ.length);
+});
+
+test('an unsure choice is never an answer, only a reviewed question to ask back with', async () => {
+  const ask = (id, language) => answerFrom('Something quite different and long', language, async () => ({ id, sure: false }));
+  assert.deepEqual(await ask('stake-back', 'sk'), { answer: 'Nie som si istý. Myslíš toto: „Ako si vezmem vklad späť?“', topic: 'stake-back', by: 'unsure' });
+  assert.equal((await ask('beep', 'cs')).answer, `Nejsem si jistý. Myslíš tohle: „${inEveryLanguage(pipTopic('beep').question).cs}“`);
+  assert.equal((await ask('vote-who', 'de')).answer, 'I’m not sure. Did you mean: “Who may vote?”');
+  assert.equal((await ask('made up', 'en')).by, 'nothing');
 });
 
 test('distress and unkind words get the fixed replies and never reach the model', async () => {
@@ -81,7 +89,7 @@ test('whatever the model says, only reviewed words come out', async () => {
   const reviewed = new Set(PIP_SENTENCES);
   const question = 'What shall we have for dinner on Friday evening?';
   for (const word of ['beep', NONE, 'Buy dukáty today!', '', 'constructor']) {
-    const got = await answerFrom(question, 'en', async () => word);
+    const got = await answerFrom(question, 'en', async () => ({ id: word, sure: true }));
     assert.ok(reviewed.has(got.answer), word);
     assert.equal(got.by, word === 'beep' ? 'model' : 'nothing');
   }
@@ -97,7 +105,7 @@ test('the model is asked with a grammar, and a word outside it is refused', asyn
   let word = 'life';
   const { socket, asked } = await engine(t, res => json(res, said(word)));
   const { pick, state } = localModel(socket, { battery: () => false });
-  assert.equal(await pick('anything'), 'life');
+  assert.deepEqual(await pick('anything'), { id: 'life', sure: false });
   assert.deepEqual(asked[0], requestFor('anything'));
   assert.equal(asked[0].messages[1].content, 'anything');
   for (const id of [...TOPICS, NONE]) assert.ok(asked[0].grammar.includes(`"${id}"`));
@@ -105,13 +113,13 @@ test('the model is asked with a grammar, and a word outside it is refused', asyn
   for (word of ['life and more', 'LIFE', '', null, 7]) await assert.rejects(pick('anything'));
 });
 
-test('a second look can only turn a choice into none', async t => {
+test('a second look decides whether the model is sure', async t => {
   let words = [];
   const { socket, asked } = await engine(t, res => json(res, said(words.shift())));
-  const { pick } = localModel(socket, { battery: () => false, twice: true });
-  for (const [given, want] of [[['life', 'yes'], 'life'], [['life', 'no'], NONE], [['life', 'beep'], NONE], [[NONE], NONE]]) {
+  const { pick } = localModel(socket, { battery: () => false });
+  for (const [given, want] of [[['life', 'yes'], { id: 'life', sure: true }], [['life', 'no'], { id: 'life', sure: false }], [['life', 'beep'], { id: 'life', sure: false }], [[NONE], { id: NONE, sure: true }]]) {
     words = given;
-    assert.equal(await pick('anything'), want);
+    assert.deepEqual(await pick('anything'), want);
     assert.equal(words.length, 0);
   }
   assert.deepEqual(asked[1], checkFor('anything', 'life'));
@@ -143,7 +151,7 @@ test('one question at a time, and a long queue is turned away', async t => {
   const all = await Promise.allSettled(Array.from({ length: 6 }, () => pick('anything')));
   assert.deepEqual(all.map(r => r.status), ['fulfilled', 'fulfilled', 'fulfilled', 'fulfilled', 'rejected', 'rejected']);
   assert.equal(most, 1);
-  assert.equal(await pick('again'), 'life');
+  assert.equal((await pick('again')).id, 'life');
 });
 
 test('the battery is read from the chargers', t => {
@@ -159,7 +167,7 @@ test('the battery is read from the chargers', t => {
 });
 
 test('the service answers programs on this computer and no web page', async t => {
-  const call = await pip(t, { pick: async () => 'teams', state: async () => 'ready' });
+  const call = await pip(t, { pick: async () => ({ id: 'teams', sure: true }), state: async () => 'ready' });
   const question = 'Which side should my little sister be on?';
   const got = await call('/ask', { body: { question, language: 'cs' } });
   assert.deepEqual(got.body, { answer: inEveryLanguage(pipTopic('teams').answer).cs, topic: 'teams', by: 'model', model: 'test model' });
@@ -185,6 +193,7 @@ test('the exam asks what only a model can answer, and counts guesses', async () 
     }
   }
   const key = new Map(Object.values(EXAM).flat());
-  for (const row of await sitExam(async question => key.get(question))) assert.deepEqual([row.right, row.guessed, row.wrong], [27, 0, []]);
-  for (const row of await sitExam(async () => 'life')) assert.deepEqual([row.right, row.guessed], [1, 5]);
+  for (const row of await sitExam(async question => ({ id: key.get(question), sure: true }))) assert.deepEqual([row.right, row.guessed, row.wrong], [27, 0, []]);
+  for (const row of await sitExam(async () => ({ id: 'life', sure: true }))) assert.deepEqual([row.right, row.guessed], [1, 5]);
+  for (const row of await sitExam(async () => ({ id: 'life', sure: false }))) assert.deepEqual([row.right, row.offered, row.guessed], [0, 1, 0]);
 });

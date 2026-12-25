@@ -69,10 +69,10 @@ export function onBattery(folder = '/sys/class/power_supply') {
   } catch { return false; }
 }
 
-/** @param {string} socketPath @param {{ battery?: () => boolean, twice?: boolean }} [options] twice: look at each choice again */
-export function localModel(socketPath, { battery = onBattery, twice = false } = {}) {
+/** @param {string} socketPath @param {{ battery?: () => boolean }} [options] */
+export function localModel(socketPath, { battery = onBattery } = {}) {
   let last = Promise.resolve(), waiting = 0;
-  /** One question at a time, so the computer stays usable. @param {string} question @returns {Promise<string>} */
+  /** One question at a time, so the computer stays usable. @param {string} question @returns {ReturnType<import('./answer.js').Pick>} */
   async function pick(question) {
     if (battery()) throw new Error('The model rests on battery.');
     if (waiting >= WAITING_MAX) throw new Error('The model is busy.');
@@ -80,8 +80,8 @@ export function localModel(socketPath, { battery = onBattery, twice = false } = 
     const mine = last.then(async () => {
       const id = reply(await call(socketPath, '/v1/chat/completions', requestFor(question)));
       if (id === undefined || !choices.includes(id)) throw new Error('The model gave no reviewed name.');
-      if (!twice || id === NONE) return id;
-      return reply(await call(socketPath, '/v1/chat/completions', checkFor(question, id))) === 'yes' ? id : NONE;
+      if (id === NONE) return { id, sure: true };
+      return { id, sure: reply(await call(socketPath, '/v1/chat/completions', checkFor(question, id))) === 'yes' };
     });
     last = mine.then(() => {}, () => {});
     try { return await mine; } finally { waiting--; }

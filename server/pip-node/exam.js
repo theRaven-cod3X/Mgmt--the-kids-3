@@ -55,20 +55,21 @@ export const EXAM = {
   ],
 };
 
-/** Every question goes straight to the model. @param {import('./answer.js').Pick} pick */
+/** Every question goes straight to the model. right: a sure and right choice. offered: unsure, but the right question to
+ * ask back with. guessed: a sure answer where none fits. @param {import('./answer.js').Pick} pick */
 export async function sitExam(pick) {
   const rows = [];
   for (const [language, questions] of Object.entries(EXAM)) {
     /** @type {{ question: string, want: string, got: string }[]} */
     const wrong = [];
-    let guessed = 0;
+    let right = 0, offered = 0, guessed = 0;
     const began = performance.now();
     for (const [question, want] of questions) {
-      const got = await pick(question);
-      if (got !== want) wrong.push({ question, want, got });
-      if (want === 'none' && got !== 'none') guessed++;
+      const { id, sure } = await pick(question);
+      if (id === want) { if (sure) right++; else offered++; } else wrong.push({ question, want, got: sure ? id : `${id}, unsure` });
+      if (want === 'none' && id !== 'none' && sure) guessed++;
     }
-    rows.push({ language, asked: questions.length, right: questions.length - wrong.length, guessed, seconds: (performance.now() - began) / 1000 / questions.length, wrong });
+    rows.push({ language, asked: questions.length, right, offered, guessed, seconds: (performance.now() - began) / 1000 / questions.length, wrong });
   }
   return rows;
 }
