@@ -172,20 +172,28 @@ func comeBackWords(msgs []sdk.Msg) string {
 	return "Put your validator to work again"
 }
 
-// signerOn reads the public signing key from a card that "dukatd workshop identity" printed for this operator.
-func signerOn(path string, who sdk.AccAddress) (string, error) {
+type card struct{ Name, Operator, Signer string }
+
+// cardOf reads a card that "dukatd workshop identity" printed for this operator.
+func cardOf(path string, who sdk.AccAddress) (card, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
-		return "", err
+		return card{}, err
 	}
-	var card struct{ Operator, Signer string }
-	if json.Unmarshal(data, &card) != nil || card.Signer == "" {
-		return "", errors.New("this file is no validator's card")
+	var c card
+	if json.Unmarshal(data, &c) != nil || c.Signer == "" {
+		return card{}, errors.New("this file is no validator's card")
 	}
-	if operator, err := account(card.Operator); err != nil || !operator.Equals(who) {
-		return "", errors.New("this card names another operator, so its key is not for your validator")
+	if operator, err := account(c.Operator); err != nil || !operator.Equals(who) {
+		return card{}, errors.New("this card names another operator, so its key is not for your validator")
 	}
-	return card.Signer, nil
+	return c, nil
+}
+
+// signerOn reads the public signing key from such a card.
+func signerOn(path string, who sdk.AccAddress) (string, error) {
+	c, err := cardOf(path, who)
+	return c.Signer, err
 }
 
 // newKey gives an operator's validator another key to sign blocks with. The chain sees to the rest: nobody else may
@@ -306,6 +314,44 @@ func (p *proposal) letIn() ([]object, error) {
 		return nil, err
 	}
 	return append(do, object{"spend": object{"to": who.String(), "amount": object{"denom": n.Denom, "amount": n.Amount.String()}}}), nil
+}
+
+// letAllIn writes one proposal that brings several people the same step closer to a validator, so that one vote is
+// enough for all of them.
+func (p *program) letAllIn(ctx context.Context, names []string) (string, error) {
+	c, err := dial(ctx, p.node)
+	if err != nil {
+		return "", err
+	}
+	var all []object
+	members, seen := 0, map[string]bool{}
+	for _, name := range names {
+		who, err := find(p.dir, name)
+		if err != nil {
+			return "", err
+		}
+		if seen[who.String()] {
+			return "", fmt.Errorf("%s is named twice", name)
+		}
+		seen[who.String()] = true
+		one := proposal{Who: who.String(), Amount: fmt.Sprint(bond + pocketMoney)}
+		if err := c.readyToLetIn(ctx, &one); err != nil {
+			return "", fmt.Errorf("%s: %w", name, err)
+		}
+		if one.member {
+			members++
+		}
+		does, err := one.letIn()
+		if err != nil {
+			return "", err
+		}
+		all = append(all, does...)
+	}
+	if members != 0 && members != len(names) {
+		return "", errors.New("some of them are members and some are not. Propose the others first, and these on their own")
+	}
+	text, err := json.Marshal(all)
+	return string(text), err
 }
 
 // publicText writes a public signing key the way it stands on a card.

@@ -26,6 +26,7 @@
 # To run one chain on several computers of one private network (docs/DESKTOP-APP.md):
 #
 #   dukat-laptop open IP                   let the computers you name reach this one at its private address
+#   dukat-laptop open 127.0.0.1            let only containers on this computer in (docs/MACHINES.md)
 #   dukat-laptop let-in CARD FILE          let the computer on this card in, and write an invitation for it
 #   dukat-laptop close                     let no other computer reach this one
 #   dukat-laptop card NAME ADDRESS IP      on the new computer: make the signing key and the public card
@@ -405,7 +406,8 @@ carry() {
 
 # ---------- one chain on several computers ----------
 
-# address_of checks that an address is this network's own. Nobody on the internet may reach a chain with test coins.
+# address_of checks that an address is this network's own, or this computer's for containers on it. Nobody on the
+# internet may reach a chain with test coins.
 address_of() { # IP or IP:PORT
   python3 -I - "$1" << 'PY' || die "$1 is not a private address, such as 192.168.1.20. This chain is never opened to the internet."
 import ipaddress, sys
@@ -416,12 +418,14 @@ try:
     ip, port = ipaddress.IPv4Address(text), int(port)
 except ValueError:
     sys.exit(1)
-nets = ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10"] # the last one is what Tailscale gives
+nets = ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10", "127.0.0.0/8"] # the last two are what Tailscale gives, and this computer alone
 if not any(ip in ipaddress.ip_network(n) for n in nets) or not 1024 <= port <= 65535:
     sys.exit(1)
 print(f"{ip}:{port}")
 PY
 }
+
+only_here() { [[ "$1" == 127.* ]]; }
 
 here() { ip -4 -o addr show 2> /dev/null | grep -qF " ${1%%:*}/"; }
 
@@ -449,6 +453,7 @@ if do == "open":
     put("addr_book_strict", "false") # private addresses are the only ones here
     put("max_num_inbound_peers", 0)  # no seat for a stranger
     put("max_num_outbound_peers", 0)
+    put("allow_duplicate_ip", "true" if rest[0].startswith("127.") else "false") # containers here share one address
 elif do == "add":
     node, address = rest
     others = [p for p in get("persistent_peers").split(",") if p and not p.startswith(node + "@")] + [f"{node}@{address}"]
@@ -466,7 +471,8 @@ PY
 
 setting() { sed -n '/^\[p2p\]$/,/^\[/s/^'"$1"' = "\(.*\)"$/\1/p' "$NODE_HOME/config/config.toml"; }
 
-again() { if running; then systemctl --user restart "$UNIT"; say "The node started again with the new setting."; fi; }
+# Each computer that is let in restarts the node. Systemd takes many restarts for a fault, so its count begins anew.
+again() { if running; then systemctl --user reset-failed "$UNIT"; systemctl --user restart "$UNIT"; say "The node started again with the new setting."; fi; }
 
 open_door() {
   local at
@@ -476,6 +482,7 @@ open_door() {
   peers open "$at"
   touch "$NODE_HOME/$SHARED"
   again
+  if only_here "$at"; then say "Only containers on this computer that you let in reach the chain. No other computer does."; return; fi
   say "Computers you let in reach this one at $at. A stranger is turned away."
 }
 
@@ -491,6 +498,7 @@ card() {
   [ -x "$PROGRAM" ] || die "Build the program first: bash deploy/dukat-laptop.sh build"
   [ ! -e "$NODE_HOME" ] || die "There is already a chain on this computer. Put it aside first: dukat-laptop aside"
   at="$(address_of "$3")" || exit 1
+  if only_here "$at"; then die "No other computer can reach ${at%%:*}. Use this computer's address in your private network."; fi
   here "$at" || die "This computer does not have the address ${at%%:*}."
   check
   mkdir -p "$NODE_HOME"
@@ -524,6 +532,7 @@ PY
   [ -n "${node:-}" ] || die "$1 is not the card of a computer with an address."
   address="$(address_of "$address")" || exit 1
   [ "$address" != "$own" ] || die "This card names this computer's own address."
+  if only_here "$own" && ! only_here "$address"; then die "This chain is open to containers on this computer only. For another computer, open your private address first: dukat-laptop open IP. Containers you let in before stay. Nothing was changed."; fi
   peers add "$node" "$address"
   python3 -I - "$NODE_HOME/config/genesis.json" "$(cat "$MADE_WITH")" "$(node_id)@$own" > "$2.part" << 'PY'
 import json, sys
@@ -570,7 +579,10 @@ PY
     rm -f "$NODE_HOME/config/genesis.json.part"
     die "This computer already had another chain with the name $chain. A payment signed for one would be good on both, so it cannot join. The other chain needs a name of its own."
   fi
-  for peer in "${lines[@]:2}"; do address_of "${peer#*@}" > /dev/null || exit 1; done
+  for peer in "${lines[@]:2}"; do
+    address_of "${peer#*@}" > /dev/null || exit 1
+    if only_here "${peer#*@}"; then die "This invitation is for a container on the computer that wrote it. Nothing was changed."; fi
+  done
   peers open "$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["address"])' "$NODE_HOME/card.json")"
   for peer in "${lines[@]:2}"; do peers add "${peer%%@*}" "${peer#*@}"; done
   touch "$NODE_HOME/$SHARED"
@@ -785,5 +797,5 @@ case "${1:-}:$#" in
   keep-version:1) keep_version ;;
   renew:1) renew ;;
   remove:1) remove ;;
-  *) sed -n '2,37p' "$SELF" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,38p' "$SELF" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

@@ -141,6 +141,20 @@ func rootCommand() *cobra.Command {
 			"This costs 1 DUKT, which is burned, and the key cannot change again for 21 days. "+
 			"Two blocks later the chain waits for the new key, and the old one counts no more")
 	})
+	keeps := "5"
+	begin := add("validator WALLET CARD.json", "Begin a validator with the signing key on this card and 1,000 DUKT. It needs a licence", two, func(ctx context.Context, a []string) error {
+		who, err := find(p.dir, a[0])
+		if err != nil {
+			return err
+		}
+		card, err := cardOf(a[1], who)
+		if err != nil {
+			return err
+		}
+		return p.do(ctx, a[0], intent{Do: "create_validator", Signer: card.Signer, Name: card.Name, Keeps: keeps, Amount: strconv.Itoa(bond)},
+			fmt.Sprintf("Begin the validator %s with %d DUKT of your own. It keeps %s%% of the pay of whoever stakes with it", card.Name, bond, keeps))
+	})
+	begin.Flags().StringVar(&keeps, "keeps", keeps, "how many percent of the pay it keeps, 0 to 10")
 	add("proposals", "Show what the Assembly decides", cobra.NoArgs, func(ctx context.Context, _ []string) error { return p.proposals(ctx) })
 	p.addPropose(add)
 	numbered := func(use, short, do, words string) {
@@ -433,6 +447,7 @@ func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func
 	var recallValidator, version, newProgram, juryPay, fillJuries string
 	var pause int
 	var censure, tryIt bool
+	var letIn []string
 	c := add("propose WALLET", "Put a proposal before the Assembly", cobra.ExactArgs(1), func(ctx context.Context, a []string) error {
 		draft.Kind = "ordinary"
 		if charter {
@@ -497,6 +512,12 @@ func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func
 			draft.Action = "programme"
 		case version != "":
 			draft.Action, draft.Who, draft.Text = "upgrade", version, newProgram
+		case len(letIn) > 0:
+			does, err := p.letAllIn(ctx, letIn)
+			if err != nil {
+				return err
+			}
+			draft.Action, draft.Text = "exactly", does
 		case exactly != "":
 			data, err := os.ReadFile(exactly)
 			if err != nil {
@@ -560,12 +581,13 @@ func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func
 	f.IntVar(&pause, "pause", -1, "pause the game's writes for so many days, up to 30. 0 ends a pause")
 	f.StringVar(&version, "upgrade", "", "go on with this version of the chain's program, with --program")
 	f.StringVar(&newProgram, "program", "", "the SHA-256 of the new program")
+	f.StringSliceVar(&letIn, "let-in", nil, "let this wallet run a validator; repeat it for more. A stranger becomes a member first, and the same again gives a member the licence and the test coins for the stake")
 	f.StringVar(&exactly, "exactly", "", "any other decision: a file with the actions as the contracts read them")
 	f.StringVar(&juryPay, "jury-pay", "", "pay each juror who answers this many dukáty for a case, at most 10. 0 ends the pay")
 	f.StringVar(&fillJuries, "fill-juries", "", "move this many of the treasury's dukáty to the juries' purse, which pays the jurors")
 	f.BoolVar(&tryIt, "try", false, "send nothing: carry it out on a copy of the chain and see what it changes")
 	_ = c.MarkFlagRequired("title")
-	c.MarkFlagsMutuallyExclusive("pay", "add-member", "remove-member", "stake-treasury", "appeal", "recall-senator", "censure", "recall-validator", "grants", "give-honour", "pause", "upgrade", "exactly", "jury-pay", "fill-juries")
+	c.MarkFlagsMutuallyExclusive("pay", "add-member", "remove-member", "stake-treasury", "appeal", "recall-senator", "censure", "recall-validator", "grants", "give-honour", "pause", "upgrade", "let-in", "exactly", "jury-pay", "fill-juries")
 	c.MarkFlagsRequiredTogether("upgrade", "program")
 	c.MarkFlagsRequiredTogether("give-honour", "for")
 	c.MarkFlagsRequiredTogether("pay", "amount")

@@ -62,6 +62,7 @@ An older program cannot do this. Then the command says so and makes nothing. Wit
 | `dukat-laptop carry FILE` | Writes a stopped chain's worlds and licences to a file, to begin a new chain with |
 | `dukat-laptop keep-version` | Goes on without a new version that turned out to be broken |
 | `dukat-laptop aside` | Stops this chain for good and puts it away, to join or begin another |
+| `dukat-laptop open 127.0.0.1` | Lets [validators in containers on this computer](MACHINES.md) in, and no other computer. `dukat-machines.sh` does it for you |
 | `dukat-laptop open`, `card`, `let-in`, `accept`, `close` | One chain [on several computers](DESKTOP-APP.md#join-somebodys-chain-as-a-validator) of one private network |
 | `dukat-laptop next-key`, `swap-key` | Another key to sign blocks with |
 | `dukat-laptop remove` | Takes the service and the program away. The chain, its key and the backups stay |

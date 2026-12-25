@@ -70,7 +70,7 @@ dukat-wallet collect my-first              # the rewards of the stake
 dukat-wallet validators                    # who secures the chain, and who is in jail
 ```
 
-Before anything is sent you see what it does and what it costs, and type `yes`. `dukat-wallet --help` lists every command. Two of them are only for who runs a validator: [`return`](FIRST-VALIDATOR.md#when-a-validator-was-away) and [`new-key`](FIRST-VALIDATOR.md#replace-the-signing-key).
+Before anything is sent you see what it does and what it costs, and type `yes`. `dukat-wallet --help` lists every command. Three of them are only for who runs a validator: `validator`, which begins one [with the key on its card](MACHINES.md), [`return`](FIRST-VALIDATOR.md#when-a-validator-was-away) and [`new-key`](FIRST-VALIDATOR.md#replace-the-signing-key).
 
 ## Your first test coins
 
