@@ -27,3 +27,12 @@ export const KNOWN = [
   { name: 'Acorn', does: 'Grows for thousands of steps', rows: '.#...../...#.../##..###' },
   { name: 'Glider gun', does: 'Fires a glider every 30 steps', rows: '........................#.........../......................#.#.........../............##......##............##/...........#...#....##............##/##........#.....#...##............../##........#...#.##....#.#.........../..........#.....#.......#.........../...........#...#..................../............##......................' },
 ];
+/** Small beginnings from which much grows. The number is how many generations they take on an endless board. */
+export const SEEDS = [
+  { name: 'R-pentomino', does: '1,103', rows: '.##/##./.#.' },
+  { name: 'Acorn', does: '5,206', rows: '.#...../...#.../##..###' },
+  { name: 'Rabbits', does: '17,331', rows: '#...###/###..#./.#.....' },
+  { name: 'Pi', does: '173', rows: '###/#.#/#.#' },
+  { name: 'Thunderbird', does: '243', rows: '###/.../.#./.#./.#.' },
+  { name: 'Diehard', does: '130', rows: '......#./##....../.#...###' },
+];

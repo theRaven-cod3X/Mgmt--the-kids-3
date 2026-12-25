@@ -6,7 +6,9 @@
 	import { app } from '#lib/app.svelte.ts';
 	import { BEEP_JOINS, first, met, nextStep, WIDTHS } from '#lib/beep.ts';
 	import { paint, PLANET } from '#lib/board.ts';
+	import { CORNER, Drawing, HAND, hand, handCells, handText, inside, KINDS, lines, onChain, onNew, type Table } from '#lib/hand.svelte.ts';
 	import { hint, stopAt, tour, tourEnds } from '#lib/hint.ts';
+	import { trimmed } from '#lib/patterns.ts';
 	import { play as player } from '#lib/play.svelte.ts';
 	import { t } from '#lib/tongue.ts';
 	import type { Carries, Film, Game, OneWorld, World } from '#lib/types.ts';
@@ -14,12 +16,14 @@
 	import Beep from '#lib/ui/Beep.svelte';
 	import Copy from '#lib/ui/Copy.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
-	import Draw from '#lib/ui/Draw.svelte';
+	import Easel from '#lib/ui/Easel.svelte';
 	import Form from '#lib/ui/Form.svelte';
+	import InkPicker from '#lib/ui/InkPicker.svelte';
 	import NoChain from '#lib/ui/NoChain.svelte';
 	import Payments from '#lib/ui/Payments.svelte';
 	import Picture from '#lib/ui/Picture.svelte';
 	import Rich from '#lib/ui/Rich.svelte';
+	import ShapeMenu from '#lib/ui/ShapeMenu.svelte';
 	import Views from '#lib/ui/Views.svelte';
 	import Watch from '#lib/ui/Watch.svelte';
 
@@ -93,7 +97,7 @@
 		const tried = s ? t('Tries: {0}. Time: {1}.', s.tries, time(s.seconds)) : '';
 		const all: Record<typeof step, () => Now> = {
 			pip: () => ({ title: t('Pip is drawing…'), says: t('Pip answers in the next block.') }),
-			grow: () => ({ title: t('Ready to grow'), says: w.next && w.next.side > w.side ? t('The next board is {0}.', square(w.next.side)) : t('Round {0}', w.next?.round ?? 0), press: t('Grow it'), act: () => open('grow', w) }),
+			grow: () => ({ title: t('Ready to grow'), says: draws ? t('Draw on the next board, then let it grow.') : w.next && w.next.side > w.side ? t('The next board is {0}.', square(w.next.side)) : t('Round {0}', w.next?.round ?? 0), press: t('Grow it'), act: () => open('grow', w) }),
 			stake: () => ({ title: t('Your world wants to grow'), says: t('Nothing happens until a computer finds the board. Yours can look for it.'), press: t('Start the search'), act: () => open('join', w) }),
 			look: () => ({ title: t('Your world wants to grow'), says: t('You are in. Your computer can look for the board now.'), press: t('Start the search'), act: () => search(w.id) }),
 			looking: () => ({ title: t('A computer searches'), says: tried + (s?.usual && s.tries > 9 && s.seconds ? ' ' + t('On average it takes about {0} tries: {1} on this computer. Luck decides, so it can end at once or take several times longer.', s.usual, time((s.usual * s.seconds) / s.tries)) : '') + ' ' + t('It goes on while this app is open, and from here when you open the app again.') }),
@@ -113,21 +117,41 @@
 	});
 
 	// ---------- a match ----------
-	const empty = () => [Array<number>(64).fill(0), Array<number>(256).fill(0)];
-	let [small, big] = $state(empty());
-	const drawn = $derived([...small, ...big].reduce((a, b) => a + b, 0));
-	let color = $state(3);
+	const SIZES = [8, 16];
+	const first2 = new Drawing(SIZES);
+	const drawn = $derived(first2.count(0) + first2.count(1));
+	let told = $state(''); // beside the shapes
 	let film = $state<Film | null>(null);
 	let waiting = $state('');
 
-	const chance = () => ([small, big] = empty().map((b) => b.map(() => (Math.random() < 0.3 ? 1 : 0))));
+	type Paint = (g: CanvasRenderingContext2D, cell: number, colour: (name: string) => string) => void;
+	function fill(g: CanvasRenderingContext2D, c: number, cells: Uint8Array, colour: string, who = 1) {
+		g.fillStyle = colour;
+		const n = Math.sqrt(cells.length);
+		cells.forEach((v, i) => v === who && g.fillRect((i % n) * c, Math.floor(i / n) * c, c, c));
+	}
+	const paintFirst = (k: number): Paint => (g, c, colour) => {
+		fill(g, c, first2.boards[k], hand.ink);
+		lines(g, SIZES[k], colour('--rule'), 4);
+	};
+	const putFirst = (k: number) => (squares: number[]) => {
+		told = squares.length ? '' : t('This shape is too large for this board.');
+		if (squares.some((i) => !first2.boards[k][i])) first2.put(k, squares);
+	};
+	const forPlay: Table = {
+		undo: first2.undo,
+		canUndo: first2.canUndo,
+		clear: first2.clear,
+		forMe: () => first2.all(SIZES.map((n) => Uint8Array.from({ length: n * n }, () => (Math.random() < 0.3 ? 1 : 0)))),
+		keep: () => trimmed(first2.boards[1], 16) ?? trimmed(first2.boards[0], 8)
+	};
 	async function play(guess: 'lives' | 'dies') {
-		if (!small.includes(1) || !big.includes(1)) return void (wrong = t('Draw on both boards, now and next.'));
+		if (!first2.count(0) || !first2.count(1)) return void (wrong = t('Draw on both boards, now and next.'));
 		if (drawn < 12 || drawn > 128) return void (wrong = t('Draw 12 to 128 squares.')); // fewer or more beat Pip nearly every time
-		const landed = await app.sign({ do: 'play', small: small.join(''), big: big.join(''), color, guess }, t('Your drawing is on the chain'), () => t('Pip answers in the next block.'));
+		const landed = await app.sign({ do: 'play', small: first2.boards[0].join(''), big: first2.boards[1].join(''), color: onChain(hand.ink), guess }, t('Your drawing is on the chain'), () => t('Pip answers in the next block.'));
 		wrong = '';
 		if (!landed?.world) return;
-		[small, big] = empty();
+		first2.forget();
 		choose(landed.world);
 		// Pip's squares come out of the block after the player's.
 		waiting = landed.world;
@@ -154,6 +178,90 @@
 			wrong = whyNot(e);
 		}
 	}
+
+	// ---------- drawing on the next board, at every growth ----------
+	// A close-up of the corner where the old board ends. The chain says how many squares it takes ("hand"), if any.
+	const draws = $derived(Boolean(world && step === 'grow' && game?.hand && world.next && world.next.side > world.side));
+	const plot = $derived(draws ? world!.id + '/' + world!.next!.side : '');
+	const sown = $derived(plot ? new Drawing([HAND]) : null);
+	const given = $derived(world?.asked?.drawing ? handCells(world.asked.drawing) : null); // one that is signed already
+	const left = $derived((game?.hand ?? 0) - (sown?.count(0) ?? 0));
+	let corner = $state.raw<Uint8Array | null>(null); // the old board's last squares
+	const cornerOf = $derived(draws || given ? world!.id + '/' + world!.side : '');
+	$effect(() => {
+		const key = cornerOf;
+		corner = null;
+		told = '';
+		if (!key) return;
+		wallet<OneWorld>('world', { world: key.split('/')[0] }).then(
+			({ now, side }) => {
+				if (key !== cornerOf || !now || key !== world!.id + '/' + side) return; // of a wide board there is only a small picture
+				const cells = new Uint8Array(HAND * HAND);
+				for (let i = 0; i < CORNER * CORNER; i++) {
+					const who = Number(now[(side - CORNER + Math.floor(i / CORNER)) * side + side - CORNER + (i % CORNER)]);
+					cells[Math.floor(i / CORNER) * HAND + (i % CORNER)] = who && who < 4 ? 1 : who;
+				}
+				corner = cells;
+			},
+			() => {}
+		);
+	});
+	const paintNext: Paint = (g, c, colour) => {
+		if (corner) for (const [who, ink] of [[1, hand.ink], [4, colour('--c4')], [5, colour('--c5')]] as const) fill(g, c, corner, ink, who);
+		else {
+			g.save();
+			g.beginPath();
+			g.rect(0, 0, CORNER * c, CORNER * c);
+			g.clip();
+			g.strokeStyle = colour('--rule');
+			g.lineWidth = 2;
+			g.beginPath();
+			for (let k = -CORNER; k < CORNER; k += 2) {
+				g.moveTo(k * c, 0);
+				g.lineTo((k + CORNER) * c, CORNER * c);
+			}
+			g.stroke();
+			g.restore();
+		}
+		fill(g, c, sown?.boards[0] ?? given ?? new Uint8Array(1), hand.ink);
+		lines(g, HAND, colour('--rule'));
+		g.strokeStyle = colour('--hue');
+		g.lineWidth = 4;
+		g.strokeRect(-4, -4, CORNER * c + 4, CORNER * c + 4);
+	};
+	const freeNext = (squares: number[]) => squares.length <= left && squares.every((i) => onNew(i) && !sown?.boards[0][i]);
+	function putNext(squares: number[]) {
+		if (freeNext(squares)) sown?.put(0, squares);
+		told = freeNext(squares) || squares.every((i) => sown?.boards[0][i]) ? '' : squares.length > left ? t('Squares left: {0}', left) : squares.some((i) => !onNew(i)) ? t('Your world lives there. Choose new ground.') : t('Something lives there already. Press a free place.');
+	}
+	function penNext(squares: number[], first: boolean) {
+		if (first) told = onNew(squares[0]) ? '' : t('Your world lives there. Choose new ground.');
+		sown?.pen(0, squares.filter(onNew), first, game?.hand);
+	}
+	/** One animal and a few seeds, on free places. */
+	function sowByChance() {
+		const cells = new Uint8Array(HAND * HAND);
+		const any = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
+		let more = game?.hand ?? 0;
+		for (let turn = 0; turn < 60 && more > 4; turn++) {
+			const { rows } = turn ? any([...KINDS.seeds, ...KINDS.conway.slice(0, 3)]) : any(KINDS.zodiac);
+			const at = inside(rows, Math.floor(Math.random() * HAND), Math.floor(Math.random() * HAND), HAND) ?? [];
+			if (at.length > more || at.some((i) => !onNew(i) || cells[i])) continue;
+			for (const i of at) cells[i] = 1;
+			more -= at.length;
+		}
+		sown?.all([cells]);
+	}
+	const forNext: Table = {
+		get most() {
+			return game?.hand;
+		},
+		undo: () => sown?.undo(),
+		canUndo: () => Boolean(sown?.canUndo()),
+		clear: () => sown?.clear(),
+		forMe: sowByChance,
+		keep: () => (sown ? trimmed(sown.boards[0], HAND) : null)
+	};
 
 	// ---------- growing ----------
 	type Form = 'grow' | 'join' | 'give' | 'bring' | 'auto' | 'planet';
@@ -193,9 +301,10 @@
 	let looks = $state(true);
 	const grow = (w: World) => async () => {
 		const amount = looks && !w.stake ? number(game?.minStake) : undefined;
+		const drawing = (w.id === world?.id && sown && handText(sown.boards[0])) || undefined;
 		form = null;
 		wrong = '';
-		if (!(await app.sign({ do: 'open_world', world: w.id, maxFee: w.next?.maxFee, amount }, t('Your world wants to grow')))) return;
+		if (!(await app.sign({ do: 'open_world', world: w.id, maxFee: w.next?.maxFee, amount, drawing }, t('Your world wants to grow')))) return;
 		await (looks ? search(w.id) : look());
 	};
 	const join = (w: World) => async () => {
@@ -372,33 +481,30 @@
 		{const n = $derived(now)}
 		{const wider = $derived((w.playing || w.asked || w.next)?.side ?? 0)}
 		<section class="block stage">
-			<div class="states">
+			<div class="states" style:--mine={hand.ink}>
 				<figure><figcaption><b>{t('The board now')}</b> <span class="quiet">{square(w.side)}</span></figcaption><Picture world={w} /></figure>
-				{#if wider > w.side}<figure><figcaption><b>{t('The next board')}</b> <span class="quiet">{square(wider)}</span></figcaption><div class="ground"><Picture world={w} label={t('The next board')} /></div></figure>{/if}
+				{#if wider > w.side}<figure class="next"><figcaption><b>{t('The next board')}</b> <span class="quiet">{square(wider)}</span>{#if sown}<span role="status">{t('Squares left: {0}', left)}</span>{/if}</figcaption>{#if sown || given}{#key plot + cornerOf}<Easel n={HAND} label={t('The next board')} open={Boolean(sown)} paint={paintNext} free={freeNext} put={putNext} pen={penNext} says={(x) => (told = x)} />{/key}{:else}<div class="ground"><Picture world={w} label={t('The next board')} /></div>{/if}</figure>{/if}
 			</div>
 			<div>
 				<h2>{n.title}</h2>
 				<p role="status">{n.says}</p>
+				{#if sown}<p class="quiet">{t('The corner of your world. Draw on the new ground, and Pip answers there with up to 5% fewer squares.')}</p><InkPicker /><ShapeMenu table={forNext} bind:says={told} />{/if}
 				{#if w.playing}<progress max={w.playing.of} value={w.playing.done} aria-label={n.title}></progress>{/if}
 				{#if n.press}<div class="acts"><button class="go main" disabled={opening} onclick={n.act}>{n.press}</button></div>{/if}
 				<details><summary>{t('More')}</summary><h3>{t('World {0}', w.id.slice(0, 6))}</h3>{@render about(w, true)}</details>
 			</div>
 		</section>
 	{:else}
-		<div class="block draw" style:--mine="var(--c{color})">
+		<div class="block draw" style:--mine={hand.ink}>
 			<section {@attach stopAt(t('Draw your squares'), t('Press a square to bring it to life, or draw a line. Both boards become part of your world, beside Pip’s squares.'))}>
-				<h2>{t('Draw your squares')}</h2>
-				<p class="quiet">{t('Pip gets no more squares than you, and he sees yours only after you have sent them.')}</p>
+				<div class="over"><h2>{t('Draw your squares')}</h2><p class="quiet" role="status">{t('{0|square|squares}', drawn)}</p></div>
 				<div class="boards">
-					<div><h3>{t('The board now')} <span class="quiet">{square(8)}</span></h3><Draw n={8} bind:cells={small} label={t('The board now')} /></div>
-					<div class="tools-of">
-						<fieldset class="dots"><legend>{t('Your colour')}</legend>
-							{#each [t('Red'), t('Green'), t('Blue')] as c, i (c)}<label title={c}><input type="radio" name="color" value={i + 1} bind:group={color} aria-label={c} /><span style:--dot="var(--c{i + 1})"></span></label>{/each}
-						</fieldset>
-						<button type="button" onclick={chance}>{t('Draw for me')}</button><button type="button" onclick={() => ([small, big] = empty())}>{t('Clear')}</button>
-					</div>
-					<div class="second"><div class="over"><h3>{t('The next board')} <span class="quiet">{square(16)}</span></h3><p class="quiet" role="status">{t('{0|square|squares}', drawn)}</p></div><Draw n={16} bind:cells={big} label={t('The next board')} /></div>
+					<div><h3>{t('The board now')} <span class="quiet">{square(8)}</span></h3><Easel n={8} label={t('The board now')} paint={paintFirst(0)} free={() => true} put={putFirst(0)} pen={(s, b) => first2.pen(0, s, b)} says={(x) => (told = x)} /></div>
+					<div class="tools-of"><InkPicker /></div>
+					<div class="second"><h3>{t('The next board')} <span class="quiet">{square(16)}</span></h3><Easel n={16} label={t('The next board')} paint={paintFirst(1)} free={() => true} put={putFirst(1)} pen={(s, b) => first2.pen(1, s, b)} says={(x) => (told = x)} /></div>
 				</div>
+				<p class="quiet small">{game.hand ? t('Pip answers only on the next board: with as many squares as you drew on both, or up to 5% fewer.') : t('Pip gets no more squares than you, and he sees yours only after you have sent them.')}</p>
+				<ShapeMenu table={forPlay} bind:says={told} />
 			</section>
 			<section {@attach stopAt(t('Say how it ends'), t('A right prophecy is worth 10 points. The squares that are left at the end bring more, and most points win.'))}>
 				<h3 id="ask">{t('Your prophecy: is anything alive after 24 generations?')}</h3>
@@ -506,8 +612,9 @@
 	.draw { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
 	.stage > div:last-child, .draw section { display: grid; gap: 14px; }
 	/* Now and next, always both. On the drawing boards a square is as large on one as on the other. */
-	.states { display: flex; gap: 12px; }
-	.states figure { margin: 0; flex: 1 1 0; min-width: 0; }
+	.states { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px; align-items: start; }
+	.states figure:only-child { grid-column: 1 / -1; }
+	.states figure { margin: 0; min-width: 0; }
 	.states figcaption { display: grid; justify-items: start; gap: 2px; margin-bottom: 6px; }
 	.states figcaption b { padding: 1px 10px 2px; background: var(--here); color: var(--ink); font-size: .92rem; }
 	.states figure + figure b { background: var(--well); color: var(--word); outline: 1px solid var(--rule); outline-offset: -1px; }
@@ -520,17 +627,7 @@
 	.second { grid-column: 2; grid-row: 1 / span 2; }
 	.over { display: flex; justify-content: space-between; align-items: end; gap: 12px; }
 	.over p { margin-bottom: 8px; }
-	.tools-of { display: grid; gap: 8px; }
-	.tools-of button { padding-inline: 8px; }
-	.dots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-	.dots label { position: relative; display: block; height: 44px; }
-	.dots input { position: absolute; inset: 0; height: 100%; min-height: 0; opacity: 0; cursor: pointer; }
-	.dots span { display: grid; place-items: center; height: 100%; background: var(--dot); border: 3px solid var(--raise); outline: 1px solid var(--rule); }
-	.dots input:checked + span { outline: 3px solid var(--hue); }
-	.dots input:checked + span::after { content: ''; width: 9px; height: 16px; margin-top: -5px; border: solid #fff; border-width: 0 4px 4px 0; rotate: 45deg; filter: drop-shadow(0 0 2px #0009); }
-	.dots input:focus-visible + span { outline: 3px solid var(--word); outline-offset: 2px; }
-	.draw :global(.grid) { padding: 0; border: 2px solid var(--rule); }
-	.draw :global(.grid [aria-pressed='true']) { box-shadow: inset 0 2px 0 #ffffff59, inset 0 -2px 0 #0000004d; }
+	.tools-of { min-width: 0; }
 	/* A phone: a square stays as large on both boards, so the tools stand beside the first one. */
 	@media (max-width: 599px) {
 		.boards { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
