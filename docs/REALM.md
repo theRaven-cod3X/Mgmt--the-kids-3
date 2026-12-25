@@ -223,6 +223,17 @@ Three things only the player's own browser remembers. They are not on the chain,
 - **The story** has a line for each meeting with the deer, each riddle and each task. The browser keeps the last 300.
 - **The painted eggs.** Each trip on which the player met, beat or built something gets a kraslica, painted from what happened (`page/egg.js`). It carries no address and no coin. The player can save its picture or break it. The browser keeps the last 60.
 
+### Puzzles by players
+
+`puzzles.html` is a room for puzzles that players make for each other. It works like winning an animal over: squares are missing, and with the right ones back the Game of Life settles into the shape in the picture. Nothing here is on the chain, and nothing is won but the fun.
+
+- **Drawing.** The board has 12 by 12 squares. A drawing has to stand still within 60 steps. Then the maker takes one, two or three squares away. The page says how it ends and, for one or two squares, how many ways there are to solve it. A puzzle that ends the same without them is refused.
+- **Solving.** Any squares that lead to the same shape count, also when it lies elsewhere or is turned. One can try as often as one likes, and a square is shown on request. There is no clock and no count of attempts.
+- **Codes.** A puzzle goes to a friend as a short text (`dukat-puzzle-1.….`), which the player sends. It holds the squares, the answer and a name of up to 40 letters, and nothing about the maker. A code may come from anybody, so `page/puzzles.js` checks every number, plays the board and opens only a puzzle that can be solved. The name is shown as plain text.
+- **Keeping.** The browser keeps up to 40 puzzles and which ones are solved. Cities, stories and the sky are not touched. Six puzzles of the game are always there.
+
+`node --test test/puzzles-by-players.test.js` covers the rules and the codes. `node scripts/check-puzzles.cjs pictures` plays the page in a browser at four sizes.
+
 ## Rivals and defence
 
 Rivalry is only for those who want it. An owner can raise the **red banner** over a land. It flies for a week and then comes down by itself, so nobody is at war who has stopped playing. Only a land under a banner can be attacked, and only from an own land under a banner can one attack.

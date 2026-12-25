@@ -2,6 +2,7 @@
 // line, and that is a code too, which the friend brings home. Nothing is sent by this page, and nobody's name is in a code.
 // A code may come from anybody. So nothing in it is used as it is: a city is built anew from the few numbers that are allowed,
 // and one wrong number is enough to refuse it all. The only words that can get in are the line of a guest.
+import { plain } from './plain.js';
 import { GATES, KINDS, SIZE, LANDS, angry, doing, ground, landIn, landOf, what, wide } from './city-rules.js';
 import { FOLK } from './folk.js';
 import { polisOf } from './polis.js';
@@ -133,7 +134,7 @@ function cityIn(v) {
 // ---------- what a guest leaves ----------
 
 /** A line as it may stand in a city: letters, numbers and signs of any language, in one row, without anything that can't be seen. */
-export const clean = (text) => [...String(text).normalize('NFC').replace(/\s+/g, ' ').replace(/[^\p{L}\p{M}\p{N}\p{P}\p{S} ]/gu, '').replace(/(\p{M}{2})\p{M}+/gu, '$1').trim()].slice(0, LIMITS.line).join('').trim();
+export const clean = (text) => plain(text, LIMITS.line);
 /** A gift that is all right, with nothing else in it, or null. */
 function sound(g) {
   if (!g || !whole(g.n, 2 ** 32 - 1) || !whole(g.x, SIZE - 1) || !whole(g.y, SIZE - 1)) return null;
