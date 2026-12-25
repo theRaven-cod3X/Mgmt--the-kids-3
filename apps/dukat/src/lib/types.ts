@@ -2,7 +2,7 @@
 // Rust side says about the node (src-tauri/src/node.rs).
 
 export type Purse = { name: string; address: string; cosmos: string };
-export type Purses = { wallets: Purse[]; open: boolean; hasPassphrase: boolean };
+export type Purses = { wallets: Purse[]; open: boolean; hasPassphrase: boolean; /** They have the lock from before lock.json (tools/dukat-chain/cmd/dukat-wallet/lock.go). */ oldLock?: boolean };
 
 export type Validator = {
 	operator: string;

@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"cmp"
 	"context"
 	"encoding/hex"
 	"encoding/json"
@@ -10,7 +11,6 @@ import (
 	"io"
 	"maps"
 	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
@@ -41,25 +41,26 @@ import (
 
 const (
 	// idle is how long the wallets stay open without a signature.
-	idle = 10 * time.Minute
-	// maxPassphrase is the most bcrypt reads.
-	maxPassphrase = 72
-	historyShown  = 25
+	idle         = 10 * time.Minute
+	historyShown = 25
 )
 
 var (
-	errLocked     = errors.New("the wallets are locked")
-	errPassphrase = errors.New("this is not the passphrase")
+	errLocked   = errors.New("the wallets are locked")
+	errNoWallet = errors.New("there is no wallet here yet")
 )
 
 type desk struct {
 	dir, node string
 	looking   *miner
+	wait      time.Duration // instead of idle, in tests
 
 	mutex  sync.Mutex // guards everything below
 	ring   keyring.Keyring
 	closes *time.Timer
 	making *newWallet
+	// gone forgets the secret words of making when they were on the screen for too long.
+	gone   *time.Timer
 	draft  *waitingDraft
 	drafts uint64
 }
@@ -87,6 +88,7 @@ type ask struct {
 	Words      string   `json:"words"`
 	Answers    []string `json:"answers"`
 	Passphrase string   `json:"passphrase"`
+	Next       string   `json:"next"` // renew_lock: the new passphrase
 	Intent     intent   `json:"intent"`
 	Draft      uint64   `json:"draft"`
 	Proposal   uint64   `json:"proposal"` // try
@@ -101,7 +103,7 @@ func serveDesktop(ctx context.Context, dir, node string, in io.Reader, out io.Wr
 	if err := notOnServer(); err != nil {
 		return err
 	}
-	// The SDK's keyring complains on its own to these about a wrong passphrase. The app shows the answer instead.
+	// Libraries may write their complaints here. The app shows the answer instead.
 	if null, err := os.OpenFile(os.DevNull, os.O_RDWR, 0); err == nil {
 		os.Stderr = null
 	}
@@ -146,6 +148,11 @@ func (d *desk) answer(ctx context.Context, do string, a ask) (any, error) {
 		return d.wallets()
 	case "unlock":
 		return d.unlocked(a.Passphrase)
+	case "four_words":
+		text, err := fourWords()
+		return object{"passphrase": text}, err
+	case "renew_lock":
+		return d.renewed(a.Passphrase, a.Next)
 	case "lock":
 		d.lock()
 		return d.wallets()
@@ -160,7 +167,8 @@ func (d *desk) answer(ctx context.Context, do string, a ask) (any, error) {
 	case "drop":
 		d.mutex.Lock()
 		defer d.mutex.Unlock()
-		d.making, d.draft = nil, nil
+		d.forgetWords()
+		d.draft = nil
 		return object{}, nil
 	case "search_end":
 		d.looking.end()
@@ -223,11 +231,6 @@ func (d *desk) answer(ctx context.Context, do string, a ask) (any, error) {
 
 // ---------- the wallets ----------
 
-func (d *desk) hasKeys() bool {
-	_, err := os.Stat(filepath.Join(d.dir, "keyring-file", "keyhash"))
-	return err == nil
-}
-
 func (d *desk) wallets() (any, error) {
 	list, err := readAddresses(d.dir)
 	if err != nil {
@@ -247,39 +250,11 @@ func (d *desk) wallets() (any, error) {
 	}
 	d.mutex.Lock()
 	defer d.mutex.Unlock()
-	return object{"wallets": all, "open": d.ring != nil, "hasPassphrase": d.hasKeys()}, nil
-}
-
-// enter opens the encrypted keys. The first passphrase ever given here becomes the one they are locked with.
-// The caller holds the mutex.
-func (d *desk) enter(passphrase string) (keyring.Keyring, error) {
-	// The terminal takes a passphrase as it is typed, and the keyring's other reader cuts the ends off.
-	if passphrase != strings.TrimSpace(passphrase) || strings.ContainsAny(passphrase, "\r\n") {
-		return nil, errors.New("a passphrase has no space at its beginning or end")
-	}
-	known := d.hasKeys()
-	if !known && len(passphrase) < 8 {
-		return nil, errors.New("a passphrase has at least 8 characters")
-	}
-	if !known && len(passphrase) > maxPassphrase {
-		return nil, fmt.Errorf("a passphrase has at most %d characters", maxPassphrase)
-	}
-	ring, err := openRing(d.dir, strings.NewReader(passphrase+"\n"+passphrase+"\n"))
+	locked, old, err := lockState(d.dir)
 	if err != nil {
 		return nil, err
 	}
-	// Only reading a key tests the passphrase.
-	list, err := readAddresses(d.dir)
-	if err != nil {
-		return nil, err
-	}
-	for name := range list {
-		if _, err := ring.Key(name); err != nil {
-			return nil, errPassphrase
-		}
-		break
-	}
-	return ring, nil
+	return object{"wallets": all, "open": d.ring != nil, "hasPassphrase": locked, "oldLock": old}, nil
 }
 
 func (d *desk) hold(ring keyring.Keyring) {
@@ -294,19 +269,44 @@ func (d *desk) lock() {
 	d.mutex.Lock()
 	defer d.mutex.Unlock()
 	d.ring, d.draft = nil, nil
+	d.forgetWords()
 	if d.closes != nil {
 		d.closes.Stop()
 	}
 }
 
-func (d *desk) unlocked(passphrase string) (any, error) {
-	d.mutex.Lock()
-	if !d.hasKeys() {
-		d.mutex.Unlock()
-		return nil, errors.New("there is no wallet here yet")
+// forgetWords takes the words of a wallet that was not kept out of the memory. The caller holds the mutex.
+func (d *desk) forgetWords() {
+	if d.making != nil {
+		clear(d.making.words)
 	}
-	ring, err := d.enter(passphrase)
+	d.making = nil
+	if d.gone != nil {
+		d.gone.Stop()
+	}
+}
+
+func (d *desk) unlocked(passphrase string) (any, error) {
+	if locked, _, err := lockState(d.dir); err != nil || !locked {
+		return nil, cmp.Or(err, errNoWallet)
+	}
+	d.mutex.Lock()
+	ring, err := openRing(d.dir, passphrase)
 	if err == nil {
+		d.hold(ring)
+	}
+	d.mutex.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	return d.wallets()
+}
+
+// renewed gives the wallets a new lock and leaves them open.
+func (d *desk) renewed(passphrase, next string) (any, error) {
+	d.mutex.Lock()
+	ring, err := renewLock(d.dir, passphrase, next)
+	if ring != nil {
 		d.hold(ring)
 	}
 	d.mutex.Unlock()
@@ -331,9 +331,22 @@ func (d *desk) words(name string) (any, error) {
 	}
 	d.mutex.Lock()
 	defer d.mutex.Unlock()
-	d.making = &newWallet{name, words, places}
-	return object{"words": words, "ask": places}, nil
+	d.forgetWords()
+	made := &newWallet{name, words, places}
+	d.making = made
+	d.gone = time.AfterFunc(d.patience(), func() {
+		d.mutex.Lock()
+		defer d.mutex.Unlock()
+		if d.making == made { // and not the words of a later one
+			d.forgetWords()
+		}
+	})
+	// The answer has its own list, because this one is wiped.
+	return object{"words": slices.Clone(words), "ask": places}, nil
 }
+
+// patience is how long new words are kept without being read back.
+func (d *desk) patience() time.Duration { return cmp.Or(d.wait, idle) }
 
 func (d *desk) keep(a ask) (any, error) {
 	d.mutex.Lock()
@@ -354,7 +367,7 @@ func (d *desk) keep(a ask) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	d.making = nil
+	d.forgetWords()
 	return who, nil
 }
 
@@ -372,14 +385,11 @@ func (d *desk) restore(a ask) (any, error) {
 }
 
 func (d *desk) add(name, phrase, passphrase string) (any, error) {
-	ring, err := d.enter(passphrase)
+	ring, err := openRing(d.dir, passphrase)
 	if err != nil {
 		return nil, err
 	}
 	who, err := store(d.dir, ring, name, phrase)
-	if errors.Is(err, keyring.ErrMaxPassPhraseAttempts) { // no wallet is left that could have tested it
-		err = errPassphrase
-	}
 	if err != nil {
 		return nil, err
 	}
@@ -397,7 +407,7 @@ func (d *desk) forget(a ask) (any, error) {
 	if _, ok := list[a.Name]; !ok {
 		return nil, fmt.Errorf("there is no wallet called %q here", a.Name)
 	}
-	ring, err := d.enter(a.Passphrase)
+	ring, err := openRing(d.dir, a.Passphrase)
 	if err != nil {
 		return nil, err
 	}

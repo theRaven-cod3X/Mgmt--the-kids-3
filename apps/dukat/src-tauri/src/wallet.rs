@@ -16,6 +16,8 @@ const PATIENCE: Duration = Duration::from_secs(90);
 pub enum Ask {
     Wallets,
     Unlock,
+    FourWords,
+    RenewLock,
     Lock,
     Words,
     Keep,
