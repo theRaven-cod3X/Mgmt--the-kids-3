@@ -6,6 +6,7 @@ import (
 	"math/rand"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"testing"
@@ -45,6 +46,8 @@ type minedWorld struct {
 	} `json:"world"`
 	Board string `json:"board"`
 }
+
+var noNewFields = regexp.MustCompile(`,\s*"(drawing|drawn)":\s*(""|null)`)
 
 // player signs what "dukatd world" prints with a throwaway key, as a wallet would, and sends it.
 type player struct {
@@ -104,6 +107,8 @@ func (p *player) send(msgs []sdk.Msg, fee sdk.Coins, gas uint64) string {
 	require.NoError(p.t, err)
 	data, err := p.a.TxConfig().TxJSONEncoder()(signed)
 	require.NoError(p.t, err)
+	// An older program does not know these fields, and empty they are not part of what is signed.
+	data = noNewFields.ReplaceAll(data, nil)
 	path := filepath.Join(p.t.TempDir(), "signed.json")
 	require.NoError(p.t, os.WriteFile(path, data, 0o600))
 	var sent sentTx
