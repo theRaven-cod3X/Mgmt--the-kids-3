@@ -220,7 +220,8 @@ export class Picture {
     if (this.look !== look) { this.look = look; this.terrain = { ...TOP, ...this.light.season }; for (const g of Object.keys(TOP)) this.terrain[`${g} wet`] = blend(this.terrain[g], '#2C62B4', 0.4); this.patches = new Map(); }
     if (this.floor.width !== width || this.floor.height !== height) { this.floor.width = width; this.floor.height = height; }
     const p = this.floor.getContext('2d'), k = 1 / FINE;
-    const top = from[1] + edge, deep = p.createLinearGradient(0, top, 0, top + SIZE * this.step * this.q); // the open sea belongs to the land, so it slides along too deep.addColorStop(0, '#3C8DBF'); deep.addColorStop(1, '#1D5788');
+    const top = from[1] + edge, deep = p.createLinearGradient(0, top, 0, top + SIZE * this.step * this.q); // the open sea belongs to the land, so it slides along too
+    deep.addColorStop(0, '#3C8DBF'); deep.addColorStop(1, '#1D5788');
     const paved = new Map(); for (const i of city.items) { if (i.kind === 'road') paved.set(i.y * SIZE + i.x, i.left ? 2 : 1); for (const [x, y, kind] of i.over || []) if (kind === 'road') paved.set(y * SIZE + x, 1); }
     const fine = this.step / FINE > 2.2;
     const plot = (u, v, cx, cy) => {
