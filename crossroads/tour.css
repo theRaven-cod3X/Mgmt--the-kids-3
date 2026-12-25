@@ -431,3 +431,114 @@ body.rv.rv.has-shell #arcade#arcade.landed { padding-block-start: 0; padding-inl
 @keyframes tour-bit { to { transform: translate(var(--dx), var(--dy)) rotate(var(--turn)); opacity: 0; } }
 @keyframes tour-toast { 0% { scale: .4; } 30% { scale: 1.1; } 100% { translate: -50% -130%; opacity: 0; } }
 @keyframes tour-slide { from { transform: translateX(-5%); } to { transform: translateX(5%); } }
+
+/* The launchpad and its flight controls. The SVG trajectory and the canvas keep their
+   original dimensions, including at the short landscape breakpoints above. */
+body.rv.has-shell[data-page="io"] .sky .words h1 { font-family: var(--rv-title); color: var(--pl-word); }
+body.rv.has-shell[data-page="io"] .stage {
+  border-radius: var(--vn-radius);
+  background: radial-gradient(ellipse at 68% 47%, color-mix(in srgb, var(--pl-hue) 16%, transparent), transparent 58%);
+}
+body.rv.has-shell[data-page="io"] .sky .journey li { font-family: var(--vn-title); }
+body.rv.has-shell[data-page="io"] .sky .journey li[aria-current] { color: var(--vn-sun); }
+body.rv.has-shell[data-page="io"] .sky :is(#build button, #paths .path, #landing button, #rebuild) {
+  border-radius: var(--vn-button);
+  clip-path: none;
+}
+body.rv.has-shell[data-page="io"] .sky #paths .path {
+  box-shadow: inset 0 0 0 1px var(--vn-border), inset 0 -4px 0 var(--c), var(--vn-shadow);
+}
+body.rv.has-shell[data-page="io"] .sky #paths .path:not(:hover, :focus-visible, .waiting, .chosen) {
+  background: var(--vn-tile);
+  color: var(--pl-word);
+}
+body.rv.has-shell[data-page="io"] .sky #paths .path:is(:hover, :focus-visible, .waiting, .chosen) {
+  color: var(--pl-deep);
+  background: var(--c);
+  box-shadow: inset 0 0 0 2px var(--pl-deep), 0 0 0 2px var(--c);
+}
+body.rv.has-shell[data-page="io"] .sky #paths .path:is(:hover, :focus-visible, .waiting, .chosen) :is(.path-who, .path-place) { color: var(--pl-deep); }
+body.rv.has-shell[data-page="io"] .sky #paths .path:focus-visible { outline: 3px solid var(--pl-word); outline-offset: 4px; }
+body.rv.has-shell[data-page="io"] .sky #paths .path-name { font-family: var(--vn-title); font-weight: 900; }
+body.rv.has-shell[data-page="io"] .sky #build button:not(:disabled, .hint) { background: var(--vn-tile); }
+body.rv.has-shell[data-page="io"] .sky #build button.hint { box-shadow: inset 0 0 0 3px var(--pl-here); }
+body.rv.has-shell[data-page="io"] .sky .universe { gap: 12px; }
+body.rv.has-shell[data-page="io"] .sky .universe section {
+  border-radius: var(--vn-radius);
+  box-shadow: inset 0 0 0 1px var(--vn-border);
+  overflow: clip;
+}
+body.rv.has-shell[data-page="io"] .sky .universe section h2 {
+  font: 850 clamp(1.3rem, 2vw, 1.7rem)/1.15 var(--vn-title);
+  color: var(--pl-hue);
+}
+body.rv.has-shell[data-page="io"] .sky .universe .pl-land { max-height: 176px; }
+body.rv.has-shell[data-page="io"] .sky .now-strip { border-radius: var(--vn-button); clip-path: none; }
+body.rv.has-shell #arcade :is(.flight-actions button, .home-controls button, .home-doors a, .home-doors button, .tour-btn, #callout, #skip-check) {
+  clip-path: none;
+  border-radius: var(--vn-button);
+}
+body.rv.has-shell #arcade #alignment #check { gap: clamp(9px, 1.8dvh, 18px); }
+body.rv.has-shell #arcade .quiz-track i { border-radius: 100px; }
+body.rv.has-shell #arcade .quiz-left { color: var(--pl-hue); font-family: var(--vn-title); font-weight: 900; }
+body.rv.has-shell #arcade .quiz-options button.tour-btn {
+  background: var(--vn-tile);
+  color: var(--pl-word);
+  box-shadow: inset 0 0 0 1px var(--vn-border), inset 0 -3px 0 #02061422;
+  min-height: 52px;
+  line-height: 1.3;
+}
+body.rv.has-shell #arcade .quiz-options button.tour-btn:hover { box-shadow: inset 0 0 0 2px var(--pl-hue); }
+body.rv.has-shell #arcade .quiz-reply {
+  clip-path: none;
+  border-radius: 5px var(--vn-radius) var(--vn-radius) var(--vn-radius);
+  padding: clamp(14px, 2vw, 24px);
+  text-align: start;
+}
+body.rv.has-shell #arcade #skip-check { text-decoration: underline; text-underline-offset: .24em; }
+body.rv.has-shell #arcade #tour :is(.tour-bar > button, .tour-shelf button, .tour-paws button, .tour-todo button,
+    .tour-won button, .tour-index .tour-thumb, .tour-over li, .tour-host p, .tour-down) {
+  clip-path: none;
+  border-radius: var(--vn-button);
+}
+body.rv.has-shell #arcade #tour .tour-bar {
+  background: var(--pl-dock);
+  color: var(--pl-dock-word);
+  box-shadow: 0 1px 0 #ffffff22;
+}
+body.rv.has-shell #arcade #tour .tour-where { font-family: var(--vn-title); font-weight: 800; }
+body.rv.has-shell #arcade #tour :is(.tour-shelf button, .tour-index .tour-thumb) {
+  box-shadow: inset 0 0 0 1px #dae4ff29, inset 0 -3px 0 #01062321;
+}
+body.rv.has-shell #arcade #tour .tour-shelf button[aria-pressed=true] {
+  background: var(--pl-here);
+  color: var(--pl-deep);
+  box-shadow: inset 0 -3px 0 #623e2a35;
+}
+body.rv.has-shell #arcade #tour .tour-shelf button:focus-visible { outline: 3px solid currentColor; outline-offset: -4px; }
+body.rv.has-shell #tour .tour-screen .tour-head h2, body.rv.has-shell #tour .tour-sheet h2 {
+  font-family: var(--vn-title);
+  color: var(--pl-word);
+  font-weight: 850;
+  line-height: 1.14;
+}
+body.rv.has-shell #tour .tour-toy, body.rv.has-shell #tour .tour-arena {
+  border-radius: var(--vn-radius);
+  clip-path: none;
+  box-shadow: 0 0 0 1px #a5e8ff40, 0 10px 24px #02061a35;
+}
+body.rv.has-shell #tour .tour-arena { border-radius: 11px; }
+body.rv.has-shell #tour .tour-meter, body.rv.has-shell #tour .tour-steps i { border-radius: 12px; }
+body.rv.has-shell #tour .tour-game .tour-score { font: 900 2.45rem/1 var(--vn-title); font-variant-numeric: tabular-nums; }
+body.rv.has-shell #tour .tour-game .tour-hearts { gap: 6px; }
+body.rv.has-shell #tour .tour-game .tour-over > div { gap: 14px; }
+body.rv.has-shell.vn-night #tour .tour-game {
+  --pl-sky: #091a2d;
+  --pl-glow: #223e5a;
+  --pl-ground: #10233c;
+  --pl-raise: #1a3850;
+  --pl-well: #0a1a33;
+  --pl-word: #fff7ec;
+  --pl-quiet: #d3e2ec;
+  --pl-hue: #9eedce;
+}

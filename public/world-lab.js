@@ -23,7 +23,17 @@ export function worldLab() {
   }
   /** @type {import('./world-block.js').WorldBlock[]} */
   const chain = [];
+  const progress = el('div', { class: 'world-levels', 'aria-hidden': 'true' });
+  for (let i = 0; i <= MAX_LEVEL; i++) progress.append(el('span'));
   let seed = 42;
+
+  /** @param {number} level */
+  function showLevel(level) {
+    for (const [i, mark] of Array.from(progress.children).entries()) {
+      mark.classList.toggle('is-current', i === level);
+      mark.classList.toggle('is-past', i < level);
+    }
+  }
 
   /** @param {Uint8Array} cells @param {number} size @param {string} label */
   function paint(cells,size,label) {
@@ -43,6 +53,7 @@ export function worldLab() {
   function draw() {
     const level = chain.length, parent = chain.at(-1) || null;
     const size = sizes(level), drawings = lessonDrawings(level,seed);
+    showLevel(level);
     const edit = el('details'), grid = el('div',{class:'sketch','aria-label':'Drawing grid',role:'group'});
     const small = [...drawings.small];
     function preview() {
@@ -77,18 +88,18 @@ export function worldLab() {
     const options = el('div',{class:'row'});
     /** @param {boolean} prediction */
     async function solve(prediction) {
-      stage.replaceChildren(el('p',{role:'status',text:'Replaying both drawings…'}));
+      stage.replaceChildren(progress, el('p',{role:'status',text:'Replaying both drawings…'}));
       try {
         const solved = await solveWorld(parent,small.join(''),drawings.big,level+1);
         await replayBatch([...chain,solved]);
         chain.push(solved);
         review(prediction);
       } catch {
-        stage.replaceChildren(el('p',{role:'alert',text:'The replay did not finish. Nothing was saved.'}),button('Try again',draw));
+        stage.replaceChildren(progress, el('p',{role:'alert',text:'The replay did not finish. Nothing was saved.'}),button('Try again',draw));
       }
     }
     options.append(button('Life continues',()=>solve(true),true),button('It ends',()=>solve(false)));
-    stage.replaceChildren(edit,el('b',{text:`Board ${level+1} of 3 · What do you predict?`}),options);
+    stage.replaceChildren(progress, el('b',{text:`Board ${level+1} of 3 · What do you predict?`}),edit,options);
     if(level) stage.append(button('Start over',reset));
     else stage.append(button('Another pair',()=>{seed++;draw();}));
     preview();
@@ -115,7 +126,7 @@ export function worldLab() {
       el('p',{text:'Each ID includes the preceding world ID, both drawings, colour and the exact result.'})]);
     for (const w of chain) links.append(el('small',{text:`Board ${w.level+1} · ${w.ending}`}),el('code',{text:w.id}));
     const title=el('strong',{tabindex:-1,text:`${won?'You called it!':'A surprise!'} ${block.ending === 'empty'?'No cells survived.':'Life continues.'}`});
-    stage.replaceChildren(title,el('p',{text:`Ending · ${block.ending}. Every cell matched on replay. Move through the generations below.`}),
+    stage.replaceChildren(progress, title,el('p',{text:`Ending · ${block.ending}. Every cell matched on replay. Move through the generations below.`}),
       slider,actions,links);
     replay();
     title.focus({preventScroll:true});

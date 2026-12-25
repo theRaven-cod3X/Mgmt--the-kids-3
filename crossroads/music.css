@@ -222,3 +222,19 @@ body.rv.rv[data-page="music"] .m-tap-beats li { border: 0; border-radius: 0; cli
 body.rv.rv[data-page="music"] .m-tap-beats li:not(.hit) { background: var(--pl-well); color: var(--pl-quiet); }
 body.rv.rv[data-page="music"] .m-pair .m-grid { padding: clamp(6px, 1.2vw, 12px); }
 @media (forced-colors: active) { body.rv.rv[data-page="music"] :is(.m-choices label, .m-actions button, .m-track select) { border: 2px solid ButtonText; clip-path: none; } }
+
+body.rv.has-shell[data-page="music"] main :is(.m-grid, .m-shrine, .m-console, .m-tap-stage, .m-signal, .m-recent-card) {
+  border-radius: var(--vn-radius);
+  clip-path: none;
+}
+body.rv.has-shell[data-page="music"] main :is(.m-actions button, .m-track select, .m-choices label, .m-tap-beats li, .m-list button) {
+  border-radius: var(--vn-button);
+  clip-path: none;
+}
+body.rv.has-shell[data-page="music"] .m-grid {
+  box-shadow: inset 0 0 0 1px var(--vn-border), var(--vn-shadow);
+}
+body.rv.has-shell[data-page="music"] .m-list button[aria-current] {
+  box-shadow: inset 4px 0 0 var(--pl-hue);
+  background: var(--vn-tile);
+}

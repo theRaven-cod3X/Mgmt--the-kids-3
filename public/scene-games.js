@@ -139,7 +139,7 @@ export function openSceneGame(first, { variant = 0, seed, scene, solved, onScore
     else start(games[selected.n]);
   });
   const actions = element('div', 'scene-buttons tw:flex tw:items-stretch tw:gap-2 tw:sm:gap-3 tw:mt-4');
-  header.append(back, outcome);
+  header.append(back, number, outcome);
   actions.append(replay, next);
   dialog.append(header, banner, trail, stage, actions);
   function close() {
@@ -163,12 +163,21 @@ export function openSceneGame(first, { variant = 0, seed, scene, solved, onScore
     stops.forEach((stop, index) => stop.classList.toggle('scene-current', index + 1 === n));
     heading.textContent = title;
     const labels = element('div', 'scene-labels tw:flex-1 tw:min-w-0');
-    labels.append(number, heading);
+    labels.append(heading);
     banner.replaceChildren(gameBadge(id), labels);
+    const previousBest = best?.(id);
+    const invited = id === first.id ? seed : undefined;
+    const daily = isArcade(id) && invited === undefined && !variant;
+    if (previousBest !== undefined || daily) {
+      const marks = element('div', 'scene-record');
+      if (daily) marks.append(element('span', 'scene-daily', t('Daily challenge')));
+      if (previousBest !== undefined) marks.append(element('span', 'scene-best', t('Your best') + ' ' + previousBest));
+      banner.append(marks);
+    }
     stage.replaceChildren();
     outcome.textContent = '';
     next.textContent = next.dataset.tip = scene ? scene.label :
-      n === games.length ? t('Pip’s games') : t('Play game {n}', { n: n + 1 });
+      n === games.length ? t('Pip’s games') : t('Next') + ' · ' + games[n].title;
     /** @param {Result} [result] */
     const done = result => {
       if (signal.aborted || !dialog.open || dialog.classList.contains('is-done')) return;
@@ -188,11 +197,13 @@ export function openSceneGame(first, { variant = 0, seed, scene, solved, onScore
     };
     if (id === 'ai' || id === 'family') mountQuiz(stage, id, variant, done, signal);
     else if (id === 'rocket' || id === 'flight') mountFlightGame(stage, id, variant, done, signal);
-    else if (isArcade(id)) mountArcade(stage, id, variant, done, signal, id === first.id ? seed : undefined);
+    else if (isArcade(id)) mountArcade(stage, id, variant, done, signal, invited);
     else if (isExtra(id)) mountExtra(stage, id, done, signal);
     else mountLights(stage, id, variant, done, signal);
     if (!dialog.open) dialog.showModal();
-    heading.focus({ preventScroll: true });
+    // The paw keys are live as soon as the music starts. Keep 1–4 in the scoped beat handler.
+    const firstPad = stage.querySelector('.beat-pads button');
+    (firstPad instanceof HTMLButtonElement ? firstPad : heading).focus({ preventScroll: true });
     dialog.scrollTop = 0;
   }
   document.body.append(dialog);
@@ -259,9 +270,27 @@ export function gameShelf(mainGame, onScore, onFlight, rules = {}, { best, kept 
     t('Games') + ' \u20661–14\u2069');
   // A player's scores are kept in their own passport; a visitor's are gone when they leave.
   label.append(element('span', '', kept ? t('Scores stay on this device until you share one.') : t('Nothing is saved.')));
-  shelf.append(life, label);
+  const filters = element('div', 'scene-filters');
+  filters.setAttribute('role', 'group');
+  filters.setAttribute('aria-label', t('Pip’s games'));
+  shelf.append(life, label, filters);
   /** @type {Map<SceneGame['id'], HTMLButtonElement>} */
   const cards = new Map();
+  // Keep the cards mounted so the same player, best score and return focus survive a filter.
+  const groups = [t('All games'), t('Daily challenge'), t('Opening film'), '13–14'];
+  groups.forEach((name, group) => {
+    const filter = control('scene-filter', name, () => {
+      for (const other of filters.children) other.setAttribute('aria-pressed', String(other === filter));
+      for (const [id, card] of cards) {
+        const category = isArcade(id) ? 1 : isExtra(id) ? 3 : 2;
+        card.hidden = group !== 0 && category !== group;
+      }
+    });
+    if (group === 3) filter.dataset.tip = t('Flappy Rocket') + ' · ' + t('Chinese zodiac');
+    filter.setAttribute('aria-label', t('Games') + ' · ' + name + (group === 3 ? ' · ' + filter.dataset.tip : ''));
+    filter.setAttribute('aria-pressed', String(group === 0));
+    filters.append(filter);
+  });
   /** @type {Map<SceneGame['id'], HTMLElement>} */
   const marks = new Map();
   // Only this player's own best, never anyone else's. The daily challenge is the same board for everyone today.
@@ -294,6 +323,8 @@ export function gameShelf(mainGame, onScore, onFlight, rules = {}, { best, kept 
     cards.set(game.id, card);
     // A real picture of the game's first screen (public/game-<id>.webp, taken from the game itself), with its badge.
     const shot = element('span', 'scene-shot');
+    shot.style.setProperty('--cover-x', `${game.n % 3 * 50}%`);
+    shot.style.setProperty('--cover-y', `${Math.floor(game.n / 3) * 25}%`);
     const picture = document.createElement('img');
     Object.assign(picture, { src: 'game-' + game.id + '.webp', alt: '', width: 480, height: 300, loading: 'lazy', decoding: 'async' });
     shot.append(picture, gameBadge(game.id));

@@ -884,3 +884,32 @@ All 47 city tests passed, including 16 view tests. The project type check passed
 checked 1,920 frames at four footprint widths and four viewport sizes, including traffic at both
 gates. Peak repeat paint count was 863. The revised sample passed Chrome at all
 four sizes. The final rules remain untested.
+
+## December 2026 · Pip's screens and playable worlds
+
+The current web routes use the plain pages in public, playground and crossroads.
+The local practice pair lives under tools/dukat-chain/cmd/dukat-wallet/page.
+Those two pages are embedded in the Go binary. Rebuild it to see their new
+layout. Their scripts and wallet operations have not changed.
+
+The home and board styles live in public/pip-theme.css, game windows and
+scores in arcade-polish.css. civic-look.css and jury-reader-look.css cover
+the community and readers. The artwork is local. Keep the offline shell
+list in public/sw.js up to date when changing filenames. The weekly animal
+comes from the same world rules as the board. The Christmas switch selects
+the snowy home scene. Use scripts/themes.mjs to update generated CSS.
+Cache v144 includes the planet map and illustrated screens together.
+
+The optional replay reads a separate field and keeps a maximum of 25
+snapshots for the open round. It starts the second half from the saved
+board with the extra patterns. It never advances the player's real match.
+The gallery and score lists continue to use the current player's data.
+When changing the shared world, edit public/shared-world.js and run
+node scripts/shared-world.mjs to update the garden and workshop copy.
+
+Check the filters with scripts/check-scene-games.cjs and the mobile menu
+and replay with scripts/check-game-gallery.cjs. Run check-arrival.cjs,
+check-offline.cjs and check-place-links.cjs as well. Use a temporary
+directory outside Git for tests. The offline library and invitation checks
+reject any ancestor with a .git marker, and release tests expect private
+fixtures (umask 022). No deployment is part of this change.

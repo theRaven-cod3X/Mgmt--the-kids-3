@@ -1,0 +1,183 @@
+/* A daylight wallet and its night-time game share the same practice rooms. */
+:root {
+  --ground: light-dark(#fcf8ee, #221b30);
+  --raise: light-dark(#fffdf7, #2d243e);
+  --well: light-dark(#f6ebd6, #352a47);
+  --rule: light-dark(#d5c09d, #695576);
+  --quiet: light-dark(#594b41, #e0d4df);
+  --hue: light-dark(#883e18, #ffca85);
+  --word: light-dark(#271c39, #fff3e1);
+  --go: #186542;
+  --go-edge: #104831;
+  --here: #ffe2a8;
+  --ink: #331e32;
+  --steps: none;
+  --gutter: clamp(18px, 5vw, 72px);
+  color-scheme: light dark;
+}
+body {
+  --hero-ink: #281d38;
+  --hero-quiet: #503b32;
+  --hero-note: #87411a;
+  --hero-field: #fff0cf;
+  --hero-photo: url(practice-day.webp);
+}
+body.practice-game {
+  --hero-ink: #fff6e6;
+  --hero-quiet: #f0e2e8;
+  --hero-note: #ffd28b;
+  --hero-field: #18132f;
+  --hero-photo: url(practice-night.webp);
+}
+.mast {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  border-bottom: 1px solid var(--rule);
+  background: var(--ground);
+}
+.mast .top {
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1440px;
+  padding-inline: var(--gutter);
+  min-height: 60px;
+}
+.mast .brand { font-size: clamp(1.25rem, 3.2vw, 1.65rem); }
+.mast .brand img { border-radius: 8px; }
+.beat {
+  font-size: .88rem;
+  white-space: normal;
+  line-height: 1.18;
+}
+.beat i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 14%, transparent);
+}
+.beat.on i { background: light-dark(#237d59, #86e5b3); }
+.mast .rooms {
+  position: absolute;
+  inset-block: 0;
+  align-items: stretch;
+  gap: clamp(2px, 1.5vw, 18px);
+  padding: 0;
+}
+.rooms a { gap: 7px; padding: 7px 10px 9px; }
+.rooms a svg { inline-size: 19px; block-size: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.rooms a[aria-current] { box-shadow: inset 0 -4px 0 var(--hue); }
+main { max-width: 1440px; padding-inline: var(--gutter); }
+.practice-hero {
+  min-block-size: clamp(365px, 39vw, 540px);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  margin: 0 calc(-1 * var(--gutter));
+  background: var(--hero-field);
+  color: var(--hero-ink);
+}
+.practice-hero .intro {
+  inline-size: min(49%, 680px);
+  padding: clamp(30px, 5vw, 76px) 0 clamp(30px, 5vw, 76px) var(--gutter);
+}
+.practice-hero h1 {
+  padding: 0;
+  text-align: start;
+  font-size: clamp(2.35rem, 5.2vw, 4.45rem);
+  letter-spacing: -.025em;
+}
+.practice-hero .kick {
+  margin-block-end: 10px;
+  color: var(--hero-note);
+  text-align: start;
+  text-transform: uppercase;
+  font-size: .77rem;
+  letter-spacing: .12em;
+  font-weight: 900;
+}
+.practice-hero .lead { max-width: 41ch; margin-inline: 0; text-align: start; color: var(--hero-quiet); }
+.practice-hero .start { justify-items: start; text-align: start; }
+.practice-hero .start .quiet, .practice-hero a { color: var(--hero-note); }
+.practice-hero .start .go { min-height: 51px; padding-inline: 22px; font-size: 1.08rem; }
+.practice-hero :is(h1, .land, .lead, .start), .stamp { animation: none; }
+.practice-hero .land {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  background: var(--hero-photo) center 60% / cover no-repeat;
+}
+.practice-hero .land::before, .practice-hero .land::after { content: none; }
+main > .stamp:not(.wrong) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  max-width: none;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: .8rem var(--gutter);
+  border-block-end: 1px solid var(--rule);
+  background: light-dark(#fff1d2, #392d3e);
+  color: var(--word);
+  font-weight: 800;
+  text-align: start;
+}
+main > .stamp img { flex: none; display: block; }
+main > .wrong.stamp { border-radius: 12px; border: 1px solid var(--rule); background: var(--well); color: var(--bad); }
+.wallet-rooms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: clamp(12px, 2vw, 24px); margin-block-start: 2rem; }
+.wallet-rooms > section, main > section:not(.practice-hero) { min-width: 0; margin-top: 0; border-top: 1px solid var(--rule); padding: 1.2rem 0; }
+.wallet-rooms > section + section { padding-inline-start: clamp(0px, 1vw, 12px); }
+.wallet-rooms h2, main > section:not(.practice-hero) h2 { font-size: clamp(1.55rem, 3vw, 2.45rem); }
+main > :not(.practice-hero, .stamp, .wrong) + section { margin-block-start: 2rem; }
+.block, .purse > .block { border: 1px solid var(--rule); border-radius: 14px; }
+button, .button, .pick span { border: 1px solid var(--rule); border-radius: 10px; }
+.go, .go:hover { color: #fff; }
+.go { background: var(--go); border-color: #4a9d77; box-shadow: inset 0 -4px 0 var(--go-edge); }
+.go:hover { background: #125634; }
+.cancel { border-color: #993d57; }
+:is(input:not([type="range"], [type="radio"]), textarea, select) { border: 1px solid var(--rule); border-radius: 9px; box-shadow: none; }
+.pick input:checked + span { border-color: light-dark(#a75b30, #dfaa76); }
+details summary { gap: .55rem; }
+details summary::before { content: ""; width: .43em; height: .43em; border-block-end: 2px solid currentColor; border-inline-end: 2px solid currentColor; rotate: -45deg; margin-inline-end: .36rem; }
+details[open] > summary::before { rotate: 45deg; }
+footer { max-width: 1440px; padding: 1rem var(--gutter) 1.5rem; border-top: 1px solid var(--rule); }
+@media (min-width: 720px) { dialog { border: 1px solid var(--rule); border-radius: 18px; } }
+@media (max-width: 670px) {
+  .mast { flex-direction: column; align-items: center; }
+  .mast .top { min-height: 52px; }
+  .mast .rooms { position: static; flex-wrap: wrap; justify-content: center; }
+  .rooms a { gap: 5px; padding-inline: 8px; }
+  .rooms a svg { inline-size: 16px; block-size: 16px; }
+  .practice-hero { min-block-size: 0; flex-direction: column; }
+  .practice-hero .intro { width: 100%; max-width: 45ch; padding: 22px var(--gutter) 10px; }
+  .practice-hero :is(h1, .kick, .lead, .start) { text-align: center; }
+  .practice-hero .lead { margin-inline: auto; margin-block-start: 12px; }
+  .practice-hero .start { justify-items: center; margin-block-start: 17px; }
+  .practice-hero .land {
+    position: relative;
+    z-index: 0;
+    inline-size: 100%;
+    block-size: clamp(145px, 52vw, 242px);
+    background-position: right 56%;
+    background-size: auto 115%;
+  }
+  .wallet-rooms { grid-template-columns: 1fr; }
+  .wallet-rooms > section + section { padding-inline-start: 0; }
+}
+@media (max-width: 374px) {
+  .mast .brand { font-size: 1.15rem; }
+  .mast .brand img { width: 30px; height: 30px; }
+  .beat { font-size: .79rem; }
+  .rooms a { gap: 4px; padding-inline: 6px; font-size: .9rem; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (forced-colors: active) {
+  .practice-hero .land { display: none; }
+  :is(.block, button, .button, .pick span, dialog) { border: 1px solid CanvasText; }
+  .pick input:checked + span, .rooms a[aria-current] { outline: 2px solid Highlight; }
+}

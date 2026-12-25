@@ -28,6 +28,7 @@ const home = `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill
 /** @param {string} art */
 function picture(art) {
   const icon = part('span', 'sq-picture');
+  icon.dataset.figure = art;
   icon.setAttribute('aria-hidden', 'true');
   if (art === 'child') icon.innerHTML = childFace;
   else if (art === 'pulse') icon.innerHTML = pulse;

@@ -7,25 +7,37 @@
 <link rel="icon" type="image/png" href="coin.png">
 <link rel="stylesheet" href="page.css">
 <link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="practice-look.css">
 <script type="module" src="game.js"></script>
 </head>
-<body>
+<body class="practice-game">
+<div class="mast">
 <header class="top"><span class="brand"><img src="wolf.svg" alt="" width="36" height="36">Pip’s DAO</span>
   <span class="beat" id="beat"><i></i><span id="block">Looking for the chain</span></span></header>
-<nav class="rooms" aria-label="Pages"><a href="/">Wallet</a><a href="senate.html">Senate</a><a href="game.html" aria-current="page">Game</a><a href="realm.html">World</a></nav>
+<nav class="rooms" aria-label="Pages">
+  <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l13-3v3M5 7h15v13H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2m15 5h-5a2 2 0 0 0 0 4h5"/></svg>Wallet</a>
+  <a href="senate.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 12 4l9 5H3zM6 11v7m6-7v7m6-7v7M3 20h18"/></svg>Senate</a>
+  <a href="game.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l3 9-3 2-4-3h-4l-4 3-3-2zM6 11h4m-2-2v4m7-3h1m1 2h1"/></svg>Game</a>
+  <a href="realm.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c4 4 4 12 0 16-4-4-4-12 0-16z"/></svg>World</a>
+</nav>
+</div>
 <main>
-  <h1>Play Pip</h1>
-  <div class="land" aria-hidden="true"></div>
-  <p class="stamp">These are test coins. They are worth nothing, and nobody can buy or sell them.</p>
-  <p class="wrong stamp" id="trouble" role="alert" hidden></p>
-
-  <div id="closed">
-    <p class="lead">Your drawing and your prophecy go on the practice chain, and Pip answers in the next block. The world is then yours: other computers can make it grow, for a fee you set aside.</p>
-    <div class="start">
-      <button class="go" id="connect">Connect Keplr</button>
-      <p class="quiet" id="missing" hidden>This browser has no Keplr yet. <a href="https://www.keplr.app/get" target="_blank" rel="noopener noreferrer">Get it from keplr.app</a>, make a wallet there, then reload this page.</p>
+  <section class="practice-hero" aria-labelledby="page-title">
+    <div class="intro">
+      <p class="kick">On this computer only</p>
+      <h1 id="page-title">Play Pip</h1>
+      <div id="closed">
+        <p class="lead">Your drawing and your prophecy go on the practice chain, and Pip answers in the next block. The world is then yours: other computers can make it grow, for a fee you set aside.</p>
+        <div class="start">
+          <button class="go" id="connect">Connect Keplr</button>
+          <p class="quiet" id="missing" hidden>This browser has no Keplr yet. <a href="https://www.keplr.app/get" target="_blank" rel="noopener noreferrer">Get it from keplr.app</a>, make a wallet there, then reload this page.</p>
+        </div>
+      </div>
     </div>
-  </div>
+    <div class="land" aria-hidden="true"></div>
+  </section>
+  <p class="stamp"><img src="coin.png" alt="" width="27" height="27"><span>These are test coins. They are worth nothing, and nobody can buy or sell them.</span></p>
+  <p class="wrong stamp" id="trouble" role="alert" hidden></p>
 
   <div id="table" hidden>
     <p class="lead"><span id="purse"></span> <a href="#how">How the game works</a></p>

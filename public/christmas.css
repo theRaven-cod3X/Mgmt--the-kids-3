@@ -5,6 +5,11 @@
 /* from gameplay.css */
 :root[data-theme="night"][data-xmas] .duel { --mine-red: #E05A5A; --mine-green: #2FA562; --mine-blue: #70BB8E; }
 
+/* from pip-theme.css */
+:root[data-theme="night"][data-xmas] body[data-page="game"][data-place] { --pip-line: #497159; --pip-tile: #22432F; --pip-bar: #122A1C; --pip-active: #365C45; --pl-sky: #102A1A; --pl-ground: #122C1C; --pl-well: #173322; --pl-raise: #23422F; --pl-press: #335C43; --pl-quiet: #D6EADE; --sea-deep: #B2E5C6; }
+:root[data-theme="night"][data-xmas] body[data-page="game"] #view { background: linear-gradient(180deg, #0C2717AA, #0F2C1B33 60%, #0E2B1A44),
+    url(pip-sky.webp) center bottom / 100% 100% no-repeat, #0D2918; }
+
 /* from practice-page.css */
 :root[data-theme="night"][data-xmas] .explainer-bar > .explainer-sound[aria-pressed="true"] { background-color: #FFCC73; }
 :root[data-theme="night"][data-xmas] .explainer-bar > .explainer-play { background-color: #398E5B; }

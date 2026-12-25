@@ -221,3 +221,18 @@ body.rv.rv[data-page="dedication"] :is(.h-profile, .h-stage) { max-width: none; 
 /* A dark ground keeps the caption readable over the stars. */
 body.rv.rv[data-page="dedication"] .h-stage figcaption { display: table; padding: 6px 14px; clip-path: var(--pl-steps); --pl-step: 3px; background: #0B1330; color: #FFF9EC; }
 body.rv.rv[data-page="dedication"] .h-bar .h-all { border-radius: 0 !important; }
+
+body.rv.has-shell[data-page="heroes"] .j-main :is(.h-grid .h-card, .h-art, .h-note) {
+  border-radius: var(--vn-radius);
+  clip-path: none;
+}
+body.rv.has-shell[data-page="heroes"] .j-main .h-grid .h-card {
+  background: var(--vn-tile);
+  box-shadow: inset 0 0 0 1px var(--vn-border), var(--vn-shadow);
+  overflow: hidden;
+}
+body.rv.has-shell[data-page="heroes"] .j-main .h-grid .h-card:hover { box-shadow: inset 0 0 0 2px var(--pl-hue); }
+body.rv.has-shell[data-page="heroes"] .j-main :is(.h-start, .h-arrow, .h-also a) {
+  clip-path: none;
+  border-radius: var(--vn-button);
+}

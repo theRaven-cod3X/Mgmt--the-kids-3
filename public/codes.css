@@ -1,3 +1,5 @@
+@import url(civic-look.css);
+
 /* The codes page stands on its own: it is a tool for grown-ups, outside the game's frame, so it scrolls like any page. */
 html:has(.codes-body) { height: auto; scroll-padding-block: calc(12px + env(safe-area-inset-top)) calc(88px + env(safe-area-inset-bottom)); }
 body.codes-body { height: auto; min-height: 100%; overflow: visible; }

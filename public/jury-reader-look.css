@@ -1,0 +1,57 @@
+/* The jury and reader share the evergreen civic palette with the standalone pages. */
+body[data-place] #view > .jury,
+body[data-place] #view .column.reader {
+  --reading-panel: #173743;
+  --reading-edge: #65868a;
+  --reading-mint: #aff2d5;
+  --reading-gold: #ffdda4;
+  --reading-ink: #fff8eb;
+  --reading-card: linear-gradient(140deg, #1d4147, #1a3047 88%);
+  color: var(--reading-ink);
+}
+body[data-place] #view > .jury :is(h1, h2, legend, .jury-card strong),
+body[data-place] #view .column.reader :is(.book-page h1, .book-page h2) {
+  font-family: Nunito, system-ui, sans-serif;
+  font-weight: 850;
+  letter-spacing: -.025em;
+  color: var(--reading-ink);
+}
+body[data-place] #view > .jury :is(.jury-card, .jury-tally, .jury-choices label, .jury-answer > div, .jury-history, .jury-souvenir, .jury-covers label, .appeal-invite, .appeal-effect, .jury-stars),
+body[data-place] #view .column.reader :is(.book-index, .book-chapter, .book-page, .guide-item, .road-step) {
+  border: 1px solid var(--reading-edge);
+  border-radius: 13px;
+  color: var(--reading-ink);
+  background: var(--reading-card);
+  clip-path: none;
+}
+body[data-place] #view > .jury :is(.jury-rule, .jury-private, .jury-results span) { color: #d1e5e2; }
+body[data-place] #view > .jury :is(.jury-step, .jury-card figcaption span, .jury-score) { color: var(--reading-gold); }
+body[data-place] #view > .jury :is(.jury-choices, .jury-covers) label:has(input:checked),
+body[data-place] #view > .jury .jury-answer .jury-decision {
+  color: #132d39;
+  background: var(--reading-gold);
+  border-color: var(--reading-gold);
+}
+body[data-place] #view > .jury .jury-tally .yes { --vote: #2b8065; }
+body[data-place] #view > .jury .jury-tally .no { --vote: #a64e58; }
+body[data-place] #view > .jury .jury-tally .unsure { --vote: #76659b; }
+body[data-place] #view > .jury :is(.jury-tally dd, .appeal-effect bdi) { color: var(--reading-mint); }
+body[data-place] #view > .jury .jury-seats span { border-radius: 3px; }
+body[data-place] #view > .jury .jury-history code { overflow-wrap: anywhere; user-select: all; }
+body[data-place] #view > .jury .appeal-clock > div { background: #193744; }
+body[data-place] #view .column.reader .book-index summary { min-height: 48px; color: var(--reading-mint); }
+body[data-place] #view .column.reader .book-chapter[aria-current] { border-color: var(--reading-gold); }
+body[data-place] #view .column.reader .book-chapter .book-number { background: #345664; color: var(--reading-ink); }
+body[data-place] #view .column.reader .book-chapter[aria-current] .book-number { background: var(--reading-gold); color: #142a36; }
+body[data-place] #view .column.reader .book-page { padding: clamp(16px, 3vw, 35px); }
+body[data-place] #view .column.reader .book-page[data-chapter="cover"] {
+  background: radial-gradient(ellipse at 75% 15%, #395b57, transparent 75%), var(--reading-card);
+  border-color: #ad946b;
+}
+body[data-place] #view .column.reader .book-page .book-art { image-rendering: pixelated; }
+body[data-place] #view .column.reader .book-lines p { max-inline-size: 64ch; }
+body[data-place] #view :is(.jury, .column.reader) :is(a, summary, button):focus-visible { outline: 3px solid var(--reading-mint); outline-offset: 3px; }
+@media (forced-colors: active) {
+  body[data-place] #view :is(.jury, .column.reader) :is(.jury-card, .jury-tally, label, .book-index, .book-chapter, .book-page) { border-color: CanvasText; }
+  body[data-place] #view :is(.jury, .column.reader) :is([aria-current], label:has(input:checked)) { outline: 2px solid Highlight; }
+}

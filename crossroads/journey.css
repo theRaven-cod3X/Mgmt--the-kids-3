@@ -367,3 +367,16 @@ body.rv.rv .j-foot > p.soft:first-of-type { order: 4; flex: 1 0 100%; }
 @media (max-width: 639px) { body.rv.rv .j-foot > p > a { flex: 0 0 calc(50% - 14px); } }
 /* The guardian's question keeps no empty line before there is an answer. */
 .gate-said:empty { min-height: 0; margin: 0; }
+
+body.rv.has-shell[data-page="roadmap"] .j-page :is(.j-btn, .next-choices button, .j-actions button, .j-map-tab, .j-versions a, .j-shortcuts a, .j-grown a) {
+  clip-path: none;
+  border-radius: var(--vn-button);
+}
+body.rv.has-shell[data-page="roadmap"] .j-page :is(.next-game, .j-bubble, .j-now, .j-ask, .j-calendar, .j-stations .station) {
+  clip-path: none;
+  border-radius: var(--vn-radius);
+}
+body.rv.has-shell[data-page="roadmap"] .j-page .next-game {
+  background: var(--vn-tile);
+  box-shadow: inset 0 0 0 1px var(--vn-border), var(--vn-shadow);
+}

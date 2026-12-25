@@ -1,3 +1,5 @@
+@import url(civic-look.css);
+
 /* The back office: a plain working page in the game's own colours. */
 .office-body { overflow-y: auto; }
 .office { max-width: 1080px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 40px) 64px; display: flex; flex-direction: column; gap: 22px; }

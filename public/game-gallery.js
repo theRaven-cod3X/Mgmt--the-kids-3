@@ -138,7 +138,7 @@ export function gameGallery({ me, invite, links, detail, reset, stopTile, tile, 
       el('label', {}, [el('span', { text: t('Sort loaded games') }), sort])
     ])
   ]);
-  const plus = el('button', { type: 'button', class: 'gallery-add', onclick: play }, [icon('new'), el('strong', { text: t('New game') })]);
+  const plus = el('button', { type: 'button', class: 'gallery-add', onclick: play, 'data-tip': t('New game') }, [icon('new'), el('strong', { text: t('New game') })]);
   /** @type {Map<string,HTMLElement>} */
   const items = new Map();
   function draw() {
@@ -159,13 +159,13 @@ export function gameGallery({ me, invite, links, detail, reset, stopTile, tile, 
     const replay = focused?.classList.contains('tile-play');
     stopTile();
     items.clear();
-    grid.replaceChildren(plus, ...visible.map(row => {
+    grid.replaceChildren(...visible.map(row => {
       const item = tile(row.game);
       item.dataset.group = row.scope;
       items.set(row.game.id, item);
       item.append(el('small', { class: 'gallery-by', text: options[row.scope] }));
       return item;
-    }));
+    }), plus);
     const locked = !me && (scope === 'mine' || scope === 'friends');
     const help = scope === 'friends' && me && !friends.size;
     const message = locked ? t('Choose player') : help ? t('Open a public mosaic and choose Add a friend to see their games here.')
@@ -246,8 +246,12 @@ export function gameGallery({ me, invite, links, detail, reset, stopTile, tile, 
     note.focus();
   }
   const page = el('div', { class: 'column game-gallery' }, [
-    el('header', { class: 'gallery-head tw:grid tw:items-center tw:gap-3 tw:sm:gap-4' }, [el('div', {}, [el('p', { class: 'kicker', text: t('The Game of Life') }), el('h1', { text: t('Gallery') }), el('div', { class: 'pl-land', 'aria-hidden': 'true' })]), links]),
+    el('header', { class: 'gallery-head' }, [
+      el('h1', { text: t('Gallery') }),
+      el('p', { class: 'soft', text: t('Only the worlds you share go to the public gallery.') }),
+    ]),
     invitation, filters, detail, note, grid, empty, more,
+    links,
   ]);
   read(true);
   return { page, draw, refocus, updatePublic, unavailable };

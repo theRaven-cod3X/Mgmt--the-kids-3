@@ -128,6 +128,10 @@ function voiceDay(day) {
 
 const WIN = ['#EFE6D2', '#BFD6EE', '#7FAEDD', '#1F5FA8', '#12305C'];
 const LOSE = ['#EFE6D2', '#F1C9B8', '#E08E6F', '#C8553D', '#6E2415'];
+// The gallery previews sit on the dark board in both themes. Keep the original
+// paper palette for the large mosaics, the guide and exported drawings.
+const GALLERY_WIN = ['#0f1e46', '#204687', '#3074bd', '#56b2f6', '#acebff'];
+const GALLERY_LOSE = ['#271938', '#652c4b', '#a84251', '#ec785a', '#ffcf74'];
 const SPEED = 20; // generations per second while the result plays out
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 // Bigger and slower (for anyone who sees better with it, or likes it calm): bigger words and squares, worlds that run slower, and
@@ -255,7 +259,7 @@ const setHud = (buttons) => { hudActions = /** @type {HTMLElement[]} */ (/** @ty
 function pickCard({ value, art, picture, emoji, title, text = '', note = '', tag = '', disabled = false }) {
   const drawing = picture || (art ? sketch(art) : '');
   return el('button', { class: 'pick', type: 'button', 'data-value': value, disabled }, [
-    drawing ? el('span', { class: 'pick-art', html: drawing }) : emoji ? el('span', { class: 'pick-art emoji', 'aria-hidden': 'true', text: emoji }) : null,
+    drawing ? el('span', { class: 'pick-art', 'data-art': art || '', html: drawing }) : emoji ? el('span', { class: 'pick-art emoji', 'aria-hidden': 'true', text: emoji }) : null,
     el('span', { class: 'pick-words' }, [tag ? el('span', { class: 'pick-tag', text: tag }) : null, el('span', { class: 'pick-title', text: title }), text ? el('span', { class: 'pick-text', text }) : null, note ? el('span', { class: 'pick-note', text: note }) : null]),
     el('span', { class: 'pick-mark', 'aria-hidden': 'true' }),
   ]);
@@ -1386,7 +1390,8 @@ const stopTimers = () => { clearInterval(galleryTimer); tileStop?.(); clearInter
 /** @param {HTMLCanvasElement} canvas @param {string | null | undefined} levels @param {boolean} right */
 function paintLevels(canvas, levels, right) {
   if (!levels) levels = '0'.repeat(N * N); // a game kept without its mosaic shows an empty one
-  const size = Math.round(Math.sqrt(levels.length)), palette = right ? WIN : LOSE;
+  const size = Math.round(Math.sqrt(levels.length));
+  const palette = canvas.classList.contains('gallery-mosaic') ? (right ? GALLERY_WIN : GALLERY_LOSE) : (right ? WIN : LOSE);
   canvas.width = canvas.height = size;
   const ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
   for (let i = 0; i < size * size; i++) { ctx.fillStyle = palette[+levels[i]]; ctx.fillRect(i % size, Math.floor(i / size), 1, 1); }
@@ -2138,9 +2143,9 @@ const pages = {
           el('h1', { id: 'games-title', text: t('Pip’s games') }),
           el('div', { class: 'pl-land', 'aria-hidden': 'true' }),
           screenRow(gameScreens(), 'games'),
-          gameLinks(unlockedPlayer(), 'games', choosePlayer, () => { keepOpen = 'google'; }),
         ]),
         shelf,
+        gameLinks(unlockedPlayer(), 'games', choosePlayer, () => { keepOpen = 'google'; }),
       ]),
       el('p', { class: 'season' }, seasonWords()),
     ], 'games-hub');
@@ -3976,7 +3981,9 @@ function paintWorld(canvas, board, size) {
 }
 /** @param {Mosaic} m @param {(m: Mosaic) => unknown} open */
 function galleryTile(m, open) {
-  const canvas = mosaicCanvas(m.levels, m.foe ? m.foe.won === true : m.right, ''), made = dayMade(m.at), level = levelOf(m), size = sizes(level).board, cap = replayCap(level, m.generations);
+  const won = m.foe ? m.foe.won === true : m.right;
+  const outcome = m.versus && !m.foe ? t('A human') : outcomeLabel(m);
+  const canvas = mosaicCanvas(m.levels, won, '', 'gallery-mosaic'), made = dayMade(m.at), level = levelOf(m), size = sizes(level).board, cap = replayCap(level, m.generations);
   /** @type {World | null} */
   let run = null, playing = false;
   const toggle = /** @type {HTMLButtonElement} */ (el('button', { class: 'tile-play', type: 'button', 'data-tip': t(handbookText('tile.play')) }));
@@ -3994,14 +4001,15 @@ function galleryTile(m, open) {
     }
     paintWorld(canvas, run.board, size);
     clearInterval(tileTimer);
-    tileTimer = setInterval(() => { /** @type {World} */ (run).tick(); if (/** @type {World} */ (run).done) { pause(); paintLevels(canvas, m.levels, m.foe ? m.foe.won === true : m.right); } else paintWorld(canvas, /** @type {World} */ (run).board, size); }, (1000 / (SPEED << level)) * slowFactor());
+    tileTimer = setInterval(() => { /** @type {World} */ (run).tick(); if (/** @type {World} */ (run).done) { pause(); paintLevels(canvas, m.levels, won); } else paintWorld(canvas, /** @type {World} */ (run).board, size); }, (1000 / (SPEED << level)) * slowFactor());
   };
   toggle.onclick = () => { buzz(10); if (playing) pause(); else play(); };
   paint();
   if (!m.small) toggle.hidden = true; // very old games kept no drawings
   return el('div', { class: 'tile tile-wrap' + (m.crypto ? ' crypto' : '') }, [
-    el('button', { class: 'tile-open', type: 'button', onclick: () => open(m), 'aria-label': `${t('Game')} ${m.id}, ${m.versus && !m.foe ? t('A human') : outcomeLabel(m)}${m.name ? ', ' + m.name : ''}` },
-      [canvas, m.name ? el('span', {text:m.name}) : null, el('bdi', { dir:'ltr', text:m.id }), made ? el('small', { class: 'tile-day', text: made }) : null]),
+    el('button', { class: 'tile-open', type: 'button', onclick: () => open(m), 'aria-label': `${t('Game')} ${m.id}, ${outcome}${m.name ? ', ' + m.name : ''}` },
+      [canvas, m.name ? el('span', { text: m.name }) : null, el('bdi', { dir: 'ltr', text: m.id }),
+        made ? el('small', { class: 'tile-day', text: made }) : null, el('small', { class: 'tile-result', text: outcome })]),
     toggle]);
 }
 // Worlds to grow, in one list: the games on this device first, then the world's gallery. The picture is the mosaic of
@@ -4121,6 +4129,7 @@ function playShared() {
   let placed = false; // the first bar goes up with the page itself
   const shared = sharedWorld({
     view: 'adults', larger: slow, t, calm, announce, you: SHARED_COLORS[teamOf(me) || 'blue'], color: colorOf(teamOf(me)),
+    review: { title: t('Replay'), tip: t('Show the drawing you started with.') },
     state: sharedPlace?.player === me.id ? sharedPlace.state : null,
     onState: (state) => { sharedPlace = { player: me.id, state }; },
     menu: () => [

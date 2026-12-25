@@ -167,6 +167,27 @@ export function groupNavigation(nav, route, close) {
   if (ages) nav.append(ages);
   // The order of every menu (scripts/site-menu.mjs), with this game's own settings at the end.
   const shelves = [play, games, discover, community, ...(dao ? [council] : []), music, raven, settings];
+  // On narrow screens the fourteen game links alone can fill a whole page.
+  // Jump within the open drawer, using only sections already available to this player.
+  const jumps = document.createElement('div');
+  jumps.className = 'drawer-jumps';
+  jumps.setAttribute('role', 'group');
+  jumps.setAttribute('aria-label', t('Menu'));
+  for (const shelf of shelves) {
+    const title = shelf.querySelector('h2');
+    if (!title) continue;
+    title.tabIndex = -1;
+    const jump = document.createElement('button');
+    jump.type = 'button';
+    jump.textContent = shelf === games ? t('Games') : title.textContent;
+    jump.dataset.tip = t(handbookText('corner.sections'));
+    jump.addEventListener('click', () => {
+      title.focus({ preventScroll: true });
+      shelf.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+    jumps.append(jump);
+  }
+  heading.after(jumps);
   nav.append(...shelves);
   for (const a of /** @type {NodeListOf<HTMLAnchorElement>} */ (nav.querySelectorAll('.drawer-section > a:not(:has(.scene-badge))'))) {
     const picture = label(pictureOf(a));

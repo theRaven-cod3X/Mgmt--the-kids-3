@@ -20,12 +20,23 @@ const { random, max, min, sin, cos, hypot, abs, floor } = Math;
 
 /** @param {Stage} stage @param {number} x @param {number} y @param {string} colour */
 function flower({ rect }, x, y, colour) {
+  rect(x - 4, y - 1, 9, 4, '#091932');
+  rect(x - 2, y - 3, 5, 8, '#091932');
   rect(x - 3, y - 1, 7, 3, colour);
   rect(x - 1, y - 3, 3, 7, colour);
-  rect(x - 1, y - 1, 3, 3, '#ffcc73');
+  rect(x - 1, y - 3, 2, 1, '#fff3cb');
+  rect(x - 1, y - 1, 3, 3, '#b74a50');
+  rect(x - 1, y - 1, 2, 2, '#fff2a3');
 }
 /** @param {Stage} stage */
-function ground({ rect, width, height }) { for (let x = 0; x < width; x++) rect(x, height - 12 - sin(x / 22) * 3, 1, 20, '#1b5a45'); }
+function ground({ rect, width, height }) {
+  for (let x = 0; x < width; x++) {
+    const y = height - 12 - sin(x / 22) * 3;
+    rect(x, y, 1, 20, '#174149');
+    rect(x, y, 1, 3 + x % 3, '#278069');
+    rect(x, y, 1, 1, '#86e4c4');
+  }
+}
 
 /** @type {Record<string, Game>} */
 export const GAMES = {
@@ -51,7 +62,9 @@ export const GAMES = {
           }
           for (let far = 34; far < height; far += 20) for (const at of [gap[1] - far, gap[1] + far]) {
             if (at < -9 || at > height + 9) continue;
-            disc(gap[0], at, 9, '#c9714f');
+            disc(gap[0], at, 9, '#913e59');
+            disc(gap[0] - 1, at - 1, 8, '#e78a67');
+            disc(gap[0] - 5, at - 6, 1, '#ffd097');
             disc(gap[0] - 3, at - 2, 2, '#9a4d43');
             disc(gap[0] + 3, at + 3, 1, '#9a4d43');
             if (safe <= 0 && hypot(gap[0] - 30, at - y - 3) < 13) { safe = 1; tone(140, .2); stage.miss(); }
@@ -108,15 +121,24 @@ export const GAMES = {
         stage.night('#241b50', seconds, .4);
         clock += seconds;
         angle = Math.atan2(earthY - from, earthX - 24) + sin(clock * 1.5) * .5;
-        disc(16, height - 14, 12, '#d9604b');
+        disc(16, height - 14, 12, '#a63f48');
+        disc(15, height - 15, 11, '#f47b55');
+        rect(8, height - 23, 8, 2, '#ffbf81');
         disc(12, height - 17, 2, '#a63f48');
-        disc(earthX, earthY, 11, '#5fa8ff');
+        disc(earthX, earthY, 11, '#2672c3');
+        disc(earthX - 1, earthY - 1, 10, '#63bbff');
+        rect(earthX, earthY + 1, 7, 3, '#92f0ba');
+        rect(earthX - 4, earthY - 8, 8, 1, '#dbf4ff');
         disc(earthX - 3, earthY - 2, 4, '#79e8be');
         for (let i = 1; i < 6; i++) rect(24 + cos(angle) * i * 7, from + sin(angle) * i * 7, 2, 2, '#ffcc73');
         if (!letter) return;
         letter.x += cos(letter.angle) * 95 * seconds;
         letter.y += sin(letter.angle) * 95 * seconds;
         rect(letter.x - 5, letter.y - 3, 10, 7, '#fff2cb');
+        for (let n = 0; n < 4; n++) {
+          rect(letter.x - 5 + n, letter.y - 3 + n, 2, 1, '#ce8279');
+          rect(letter.x + 3 - n, letter.y - 3 + n, 2, 1, '#ce8279');
+        }
         rect(letter.x - 1, letter.y - 1, 3, 3, '#ff6279');
         if (hypot(letter.x - earthX, letter.y - earthY) < 15) {
           letter = null;
@@ -137,7 +159,9 @@ export const GAMES = {
         stage.night('#3b2163', seconds);
         clock += seconds;
         power = abs(sin(clock * 1.3));
-        rect(0, height * .55, width, height * .45, '#55407f');
+        rect(0, height * .55, width, height * .45, '#30497c');
+        rect(0, height * .55, width, 2, '#a7c7ff');
+        for (let i = 0; i < 10; i++) rect(i * 16, lane, 7, 1, '#91c4df');
         disc(target, lane, 14, '#ff8fa2');
         disc(target, lane, 9, '#fff1dc');
         disc(target, lane, 4, '#ff5f7e');
@@ -288,7 +312,9 @@ export const GAMES = {
         stage.art(width / 2 - 6.5 * size, height * .1 - sin(hop * 3.14) * 6, BONNIE, BONNIE_COLOURS, size);
         colours.forEach((colour, i) => {
           const on = i === glowing, wide = width / 4 - 4, x = i * width / 4 + 2, top = height * .56, mark = on ? '#241433' : colour;
-          rect(x, top, wide, height * .4, on ? colour : '#5a3a72');
+          rect(x, top, wide, height * .4, on ? colour : '#423664');
+          rect(x, top, wide, 2, on ? '#fff7de' : '#88709e');
+          rect(x, top + height * .4 - 3, wide, 3, '#251e434a');
           if (on && !stage.gentle) rect(x, top - 3, wide * left / patience, 2, '#fff');
           const a = x + wide / 2, b = top + height * .22;
           disc(a, b + 3, 5, mark);
@@ -306,6 +332,14 @@ export function startGame(canvas, key, { gentle = false, say = () => {}, point =
   const stars = Array.from({ length: 40 }, () => ({ x: random() * width, y: random() * height, speed: 4 + random() * 12 }));
   /** @type {Stage['rect']} */
   const rect = (x, y, w, h, colour) => { pen.fillStyle = colour; pen.fillRect(Math.round(x), Math.round(y), w, h); };
+  // Set up the still horizon once per game. Never use the game's random sequence for scenery.
+  // The sprite positions, hit areas and one-tap controls all stay in the same 160-square coordinates.
+  const dawn = pen.createLinearGradient(0, 0, 0, height);
+  dawn.addColorStop(0, '#030c2e9c');
+  dawn.addColorStop(.55, '#20467233');
+  dawn.addColorStop(1, '#59d7c848');
+  const hills = Array.from({ length: Math.ceil(width / 3) }, (_, i) =>
+    Math.round(height * .87 - Math.cos(i * .48) * 4 - Math.sin(i * .14) * 7));
   return GAMES[key].start({
     width, height, gentle, rect, say, miss, point: (count = 1) => point(count),
     disc(x, y, r, colour) { for (let j = -r; j <= r; j++) { const w = floor(Math.sqrt(r * r - j * j)); rect(Math.round(x) - w, Math.round(y) + j, w * 2 + 1, 1, colour); } },
@@ -313,6 +347,12 @@ export function startGame(canvas, key, { gentle = false, say = () => {}, point =
     word(x, y, text) { pen.font = '12px system-ui'; pen.textAlign = 'center'; pen.textBaseline = 'middle'; pen.fillStyle = '#fff'; pen.fillText(text, x, y + 1); },
     night(colour, seconds, drift = 0) {
       rect(0, 0, width, height, colour);
+      pen.fillStyle = dawn;
+      pen.fillRect(0, 0, width, height);
+      hills.forEach((y, i) => {
+        rect(i * 3, y, 3, height - y, '#060f2d55');
+        rect(i * 3, y, 3, 1, '#99dae024');
+      });
       for (const dot of stars) { dot.x = (dot.x - dot.speed * seconds * drift + width) % width; rect(dot.x, dot.y, 1, 1, '#ffffffa0'); }
     },
   });

@@ -12,7 +12,7 @@ import { largerLink as largerHref } from '../public/views.js';
 /** @typedef {import('node:http').ServerResponse} ServerReply */
 
 /** @type {Record<string, string>} */
-const TYPES = { '.woff2': 'font/woff2', '.webp': 'image/webp', '.pdf': 'application/pdf', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.avif': 'image/avif', '.woff2': 'font/woff2', '.webp': 'image/webp', '.pdf': 'application/pdf', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
 const NO_CACHE = new Set(['.html', '.webmanifest']);
 
 // The forum and guide have no client script. Apply the same reading preference as setupViews
