@@ -226,6 +226,8 @@ export type Node = {
 	openAt?: string;
 	letIn: number;
 	running: boolean;
+	/** Seconds since 1970, when the service last started. */
+	since?: number;
 	answers: boolean;
 	height: number;
 	blockTime?: string;

@@ -87,6 +87,8 @@ pub struct Status {
     open_at: Option<String>,
     let_in: usize,
     running: bool,
+    /// Seconds since 1970, when the service last started.
+    since: Option<u64>,
     /// The node answers.
     answers: bool,
     height: i64,
@@ -341,6 +343,7 @@ impl Node {
             return s;
         }
         s.memory_mb = run("systemctl", &["--user", "show", "-p", "MemoryCurrent", "--value", UNIT]).await.and_then(|m| m.trim().parse::<u64>().ok()).map(|b| b >> 20);
+        s.since = run("systemctl", &["--user", "show", "-p", "ActiveEnterTimestamp", "--value", "--timestamp=unix", UNIT]).await.and_then(|at| at.trim().strip_prefix('@')?.parse().ok());
         let (about, net, plan) = tokio::join!(rpc("status"), rpc("net_info"), rpc(PLAN));
         if let Some(about) = about {
             let sync = &about["sync_info"];

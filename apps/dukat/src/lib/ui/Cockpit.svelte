@@ -3,7 +3,7 @@
 	import { app } from '#lib/app.svelte.ts';
 	import { SPECIES } from '#lib/fossils.ts';
 	import { play } from '#lib/play.svelte.ts';
-	import { count } from '#lib/words.ts';
+	import { count, moment } from '#lib/words.ts';
 	import Fossil from './Fossil.svelte';
 	import Lighthouse from './Lighthouse.svelte';
 	import Pixels from './Pixels.svelte';
@@ -49,6 +49,7 @@
 	<div class="between"><h2>{!node?.running ? t('Asleep') : !node.answers ? t('Waking up') : late ? t('Waiting for the others') : t('Block {0} is on its way', (node.height ?? 0) + 1)}</h2>
 		{#if node?.answers}<span class="quiet">{late ? t('No block for {0|second|seconds}', Math.round(since)) : t('One about every {0|second|seconds}', Math.round(usual))}</span>{/if}</div>
 	{#if node?.answers}<div class="bar" style="margin:12px 0 18px" aria-hidden="true"><i class="fill" style:--w="{late ? 100 : Math.min(100, (100 * since) / usual)}%" style:background={late ? 'var(--stop)' : null}></i></div>{/if}
+	{#if node?.answers && node.since}<p class="quiet" style="margin-bottom:14px">{t('It has run without a break since {0}, and it goes on when you close this app.', moment(node.since))}</p>{/if}
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 	<ol class="train" aria-label={t('The newest blocks, the last one at the end')}>
 		{#each blocks as b (b.height)}<li class={b.ours ? 'ours' : b.signed ? 'signed' : ''} title={what(b)}><span class="hush">{what(b)}</span>{#if b.txs}<i aria-hidden="true">{b.txs}</i>{/if}</li>{:else}<li class="none">{node?.running ? t('The blocks come here.') : t('Start the node, and the blocks come here.')}</li>{/each}
@@ -59,7 +60,7 @@
 <div class="gauges">
 	<div class="block"><p class="quiet">{t('Your part of the weight')}</p><p class="big">{signing ? nice(share.toFixed(share === 100 ? 0 : 1)) + '%' : t('None')}</p><p class="quiet small">{signing ? t('{0} DUKT stand behind you.', seat?.power ?? node?.power ?? 0) : t('Only a validator has some.')}</p></div>
 	<div class="block"><p class="quiet">{t('Of the newest {0} blocks', blocks.length)}</p><p class="big">{made} <small>{t('made')}</small></p><p class="quiet small">{t('You signed {0} of them.', signed)}</p></div>
-	<div class="block"><p class="quiet">{t('Made while you watched')}</p><p class="big">{count(play.kept.counts.made ?? 0)}</p><p class="quiet small">{t('All the blocks of yours that this cockpit saw.')}</p></div>
+	<div class="block"><p class="quiet">{t('Made in all')}</p><p class="big">{count(play.kept.dug.n)}</p><p class="quiet small">{t('All the blocks this computer has made.')}</p></div>
 </div>
 
 {#if stone}
