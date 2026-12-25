@@ -481,6 +481,7 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - `deploy/dukat-upgrade.sh` is the one command. It calls `dukat-wallet new-version` for the votes, then `dukat-laptop upgrade` and `dukat-machines.sh upgrade`. It keeps no state: every run asks the chain and the files where things stand.
 - `new-version` holds the opened keyring while it runs, so that a vote of 14 minutes is not missed for a passphrase. It signs only for the proposal with exactly this name and program. The practice members get a filter (`crowd.only`) and touch nothing else. With real days it does what can be done now and names the next time.
 - New code is always `charter`, so `propose --upgrade` sets the kind by itself.
+- The app's “Propose it” sends `forVersion` in `apps/dukat/src/lib/version.ts`. `rehearse/testdata/propose-version.json` is that same object, and `TestWalletAndJuries` takes it through the wallet and the contracts.
 - The timelock's `LATELY` holds what ordinary votes decided, waiting or carried out, for 90 days. An entry that is carried out is compared only with those carried out before it, and spends with what the treasury held before them. It begins empty on a chain that takes the new contract.
 - Rehearsed without systemd: a stand-in for `systemctl` that runs the units, with Podman's own `quadlet -dryrun` for the containers, `cgroups="disabled"` in `containers.conf`, and a network namespace. `iproute2` has to be installed.
 

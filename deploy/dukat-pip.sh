@@ -381,7 +381,11 @@ lesson() { # NUMBER
   local diary="$BASE/lesson.diary"
   [[ "$1" =~ ^[0-9a-f]{64}$ ]] || die "The number of the day has 64 signs from 0 to f."
   [ -f "$UNITS/$LESSON" ] || die "Turn the teacher on first: dukat-pip teach on PYTHON"
-  # Two of them would need twice the memory. The other one goes on later from its last whole piece.
+  # Two of them would need twice the memory. The other one goes on afterwards from its last whole piece.
+  if systemctl --user is-active --quiet "$TEACHER.timer"; then
+    trap 'systemctl --user start "$TEACHER.timer"' EXIT
+    systemctl --user stop "$TEACHER.timer"
+  fi
   systemctl --user stop "$TEACHER.service"
   printf 'NUMBER=%s\n' "$1" > "$BASE/lesson.env"
   rm -f "$diary"

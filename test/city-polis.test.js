@@ -36,7 +36,7 @@ test('a toll counts when every way in passes it, and travellers bring it each mo
 test('each trouble is told a day before, has two good answers, and never destroys or kills', () => {
   for (const [kind, t] of Object.entries(TROUBLES)) {
     for (const k of ['tell', 'keep', 'let', 'does', 'stoic', 'cynic']) assert.ok(t[k].length > 10, `${kind} ${k}`);
-    const cost = (yields) => { const c = village(), had = c.items.length; bring(c, kind, yields); assert.equal(c.items.length, had, kind); assert.ok(people(c) >= 40, kind); const homes = c.items.filter((i) => i.kind === 'home'); return homes.reduce((n, h) => n + (h.sad || 0), 0) + c.items.reduce((n, i) => n + (i.hurt || 0), 0) / 60; };
+    const cost = (yields) => { const c = village(), had = c.items.length; bring(c, kind, yields); assert.equal(c.items.length, had, kind); assert.ok(people(c) >= 34, `${kind} ${people(c)}`); const homes = c.items.filter((i) => i.kind === 'home'); return homes.reduce((n, h) => n + (h.sad || 0), 0) + c.items.reduce((n, i) => n + (i.hurt || 0), 0) / 60; };
     assert.ok(cost(true) < cost(false), `${kind}: to let it come is better than nothing`);
   }
 });

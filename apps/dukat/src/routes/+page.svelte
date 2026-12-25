@@ -7,6 +7,7 @@
 	import { day, groupOf, nice, nothing, rode } from '#lib/words.ts';
 	import Copy from '#lib/ui/Copy.svelte';
 	import Form from '#lib/ui/Form.svelte';
+	import NewPass from '#lib/ui/NewPass.svelte';
 	import NewWallet from '#lib/ui/NewWallet.svelte';
 	import Next from '#lib/ui/Next.svelte';
 	import Rich from '#lib/ui/Rich.svelte';
@@ -14,11 +15,13 @@
 	import StakeForm from '#lib/ui/StakeForm.svelte';
 	import { heard, t, typed } from '#lib/tongue.ts';
 
-	let open = $state<'' | 'new' | 'old' | 'send' | 'receive' | 'stake' | 'forget'>('');
+	let open = $state<'' | 'new' | 'old' | 'send' | 'receive' | 'stake' | 'forget' | 'lock'>('');
 	const close = () => (open = '');
 	let to = $state('');
 	let amount = $state('');
 	let passphrase = $state('');
+	let next = $state('');
+	let again = $state('');
 	let past = $state<Happened[]>([]);
 	let pastWrong = $state('');
 
@@ -70,6 +73,19 @@
 		await app.readPurses();
 		if (app.me) app.choose(app.me.name);
 	}
+	async function renew() {
+		if (next !== again) throw new Error(t('The two passphrases are not the same.'));
+		try {
+			await wallet('renew_lock', { passphrase, next });
+		} finally {
+			await app.readPurses();
+		}
+		passphrase = next = again = '';
+	}
+	const leave = () => {
+		passphrase = next = again = '';
+		close();
+	};
 	async function lock() {
 		await wallet('lock');
 		await app.readPurses();
@@ -101,6 +117,10 @@
 		</div>
 		{#if nothing(look.balance)}<p class="note" style="margin-top:14px">{t('This wallet is empty. Somebody with test coins has to send you some, to the address above.')}</p>{/if}
 		<div class="block row main-game" style="margin-top:14px"><div><h2>{t('The main game')}</h2><p class="quiet">{t('You draw, you say whether life goes on, and Pip answers in the next block. The world is then yours, and other computers can make it grow.')}</p></div><button class="go" onclick={() => goto('/worlds')}>{t('Play Pip')}</button></div>
+		{#if app.purses.oldLock}
+			<div class="block row" style="margin-top:14px"><div><h2>{t('A new lock for your wallets')}</h2><p class="quiet">{t('This version has a stronger lock for the wallets on this computer. You choose a new passphrase for it.')}</p></div>
+				<button class="go" onclick={() => (open = 'lock')}>{t('Change the passphrase')}</button></div>
+		{/if}
 		{#if rewards.length || earned.length || look.leaving?.length}
 			<ul class="list" style="margin-top:14px">
 				{#each rewards as v (v.operator)}
@@ -142,6 +162,7 @@
 			<button class="raised" onclick={() => (open = 'new')}>{t('Make another')}</button>
 			<button class="raised" onclick={() => (open = 'old')}>{t('Bring one back')}</button>
 			<button class="raised" onclick={lock} disabled={!app.purses.open}>{app.purses.open ? t('Lock now') : t('Locked')}</button>
+			{#if !app.purses.oldLock}<button class="raised" onclick={() => (open = 'lock')}>{t('Change the passphrase')}</button>{/if}
 			<button class="raised" onclick={() => (open = 'forget')}>{t('Forget “{0}”', app.me.name)}</button>
 		</div>
 		<p class="quiet small" style="margin-top:12px">{t('They are the same wallets as in the terminal (dukat-wallet), encrypted on this computer with your passphrase.')}</p>
@@ -165,6 +186,13 @@
 		<div class="address"><code>{app.me.address}</code><Copy text={app.me.address} /></div>
 		<p class="quiet small">{t('The same wallet, as programs show it that know only Cosmos addresses:')}</p>
 		<div class="address" style="margin-top:0"><code>{app.me.cosmos}</code><Copy text={app.me.cosmos} /></div>
+	</Form>
+{/if}
+{#if open === 'lock'}
+	<Form title={t('Change the passphrase')} go={t('Change it')} act={renew} onclose={leave}>
+		<label>{t('The passphrase now')}<input type="password" bind:value={passphrase} required autocomplete="off" /></label>
+		<NewPass bind:value={next} bind:again label={t('The new passphrase')} />
+		<p class="quiet small">{t('The old key files are deleted once every wallet opens with the new lock. The addresses and the 24 words stay the same. Older versions of this app and of dukat-wallet cannot open them any more, and a copy that you made earlier keeps its old lock.')}</p>
 	</Form>
 {/if}
 {#if open === 'forget' && app.me}

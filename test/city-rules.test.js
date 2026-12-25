@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
+import { TEMPLE } from '../tools/dukat-chain/cmd/dukat-wallet/page/balance.js';
 import test from 'node:test';
 
 const page = '../tools/dukat-chain/cmd/dukat-wallet/page/';
-const { CART, FESTIVAL, GOALS, GOODS, HOMES, KINDS, LAND, SACK, SIZE, STAGES, aim, build, clear, doing, feast, feels, fit, flows, fresh, ground, hinder, holds, network, offers, pass, people, pile, read, restore, supply, swap, tide, wants, way, what } = await import(page + 'city-rules.js');
+const { CART, banquet, GOALS, GOODS, HOMES, KINDS, LAND, SACK, SIZE, STAGES, aim, build, clear, doing, feast, feels, fit, flows, fresh, ground, hinder, holds, network, offers, pass, people, pile, read, restore, supply, swap, tide, wants, way, what } = await import(page + 'city-rules.js');
 
 const { STEPS, bake, hindered, learn, recipe, spare, knows } = await import(page + 'craft.js');
 const DAY = 1440;
@@ -11,9 +12,9 @@ const bare = () => { const c = rich(); c.items = c.items.filter((i) => i.kind ==
 const put = (c, kind, x, y) => { assert.equal(build(c, kind, x, y), null, `${kind} ${x},${y}`); const i = c.items.at(-1); i.left = 0; if (kind === 'home') { i.people = 1; i.mood = 60; } return i; };
 
 test('every building has a place on the land, and every good can be won and is needed', () => {
-  const list = Object.values(KINDS), used = new Set(['grain', 'fish', 'beer', 'flax', ...list.flatMap((k) => [...Object.keys(k.cost), ...Object.keys(k.takes || {}), ...Object.keys(k.uses || {})]), ...Object.values(STEPS).flatMap((s) => Object.keys(s.cost)), 'fruit', 'tools']);
+  const list = Object.values(KINDS), used = new Set(['grain', 'fish', 'beer', 'flax', ...list.flatMap((k) => [...Object.keys(k.cost), ...Object.keys(k.takes || {}), ...Object.keys(k.uses || {})]), ...Object.values(STEPS).flatMap((s) => Object.keys(s.cost)), ...TEMPLE.flatMap((t) => Object.keys(t.cost)), 'fruit', 'tools', 'arms', 'travel food']);
   for (const [kind, k] of Object.entries(KINDS)) if (!['toll', 'tower'].includes(kind)) assert.ok(LAND.some((_, i) => !hinder(bare(), kind, i % SIZE, Math.floor(i / SIZE))), k.name);
-  assert.equal(GOODS.length, 16);
+  assert.equal(GOODS.length, 18);
   for (const g of GOODS) { assert.ok(g === 'cakes' || list.some((k) => k.gives?.[g]), `${g} is won somewhere`); assert.ok(used.has(g), `${g} is good for something`); }
 });
 
@@ -80,8 +81,8 @@ test('by road a home gets everything, near the market grain on foot, and far awa
 
 test('without grain people leave, one at a time, and come back; the home stays', () => {
   const c = fresh(); c.goods.grain = 0; const homes = c.items.filter((i) => i.kind === 'home').length, was = people(c);
-  pass(c, DAY); assert.ok(people(c) < was && people(c) > 0); pass(c, 6 * DAY); assert.equal(people(c), 0);
-  assert.equal(c.items.filter((i) => i.kind === 'home').length, homes); c.goods.grain = 300; pass(c, 2 * DAY); assert.ok(people(c) > 6);
+  pass(c, DAY); assert.ok(people(c) < was && people(c) > 0); pass(c, 6 * DAY); assert.equal(people(c), 10, 'the last ten stay');
+  assert.equal(c.items.filter((i) => i.kind === 'home').length, homes); c.goods.grain = 300; pass(c, 2 * DAY); assert.ok(people(c) > 14, `${people(c)}`);
 });
 
 test('the sea comes over low ground only, and a dike without a gap holds it', () => {
@@ -102,7 +103,7 @@ test('travellers swap goods for goods, three times a day; a feast needs beer', (
   for (let x = 50; x < 77; x++) put(c, 'road', x, 47); put(c, 'quay', 77, 46);
   for (const g of GOODS) c.goods[g] = 100; for (const o of offers(c)) { assert.notEqual(o.give, o.get); assert.ok(o.m >= 1); }
   const did = [0, 1, 2, 3].map((k) => swap(c, k)); assert.equal(did.filter((n) => n === null).length, 3); assert.match(did[3], /3 times a day/);
-  c.goods.beer = FESTIVAL - 1; assert.match(feast(c), /needs/); c.goods.beer = FESTIVAL; assert.equal(feast(c), null); assert.equal(c.goods.beer, 0); assert.match(feast(c), /still/);
+  c.goods.beer = banquet(c).beer - 1; assert.match(feast(c), /needs/); c.goods.beer = banquet(c).beer; assert.equal(feast(c), null); assert.equal(c.goods.beer, 0); assert.match(feast(c), /still/);
 });
 
 test('stages and goals can be reached, and each gift comes once', () => {
@@ -150,7 +151,7 @@ test('the academy learns one step at a time, waits without food, and loses nothi
   const news = pass(c, 260); assert.ok(news.some((n) => /has learned “Water wheel”.+mill/.test(n))); assert.deepEqual(c.known, ['wheel']); assert.equal(c.study, undefined); assert.equal(hinder(c, 'mill', 60, 60), null);
   assert.match(learn(c, 'wheel'), /already/); const was = c.goods.grain; pass(c, DAY); assert.equal(c.goods.grain, was, 'it eats only while they learn');
   // Every step can be reached with goods that can be made by then.
-  const have = new Set(GOODS.slice(0, 9)), done = new Set(); for (let k = 0; k < 9; k++) { for (const [id, s] of Object.entries(STEPS)) if (s.needs.every((n) => done.has(n)) && Object.keys(s.cost).every((g) => have.has(g))) done.add(id); for (const [g, need] of [['flour', 'wheel'], ['bread', 'oven'], ['boards', 'saw'], ['tools', 'smith'], ['fruit', 'graft']]) if (done.has(need)) have.add(g); if (have.has('fruit') && have.has('bread')) have.add('cakes'); }
+  const have = new Set(GOODS.slice(0, 9)), done = new Set(); for (let k = 0; k < 9; k++) { for (const [id, s] of Object.entries(STEPS)) if (s.needs.every((n) => done.has(n)) && Object.keys(s.cost).every((g) => have.has(g))) done.add(id); for (const [g, need] of [['flour', 'wheel'], ['bread', 'oven'], ['boards', 'saw'], ['tools', 'smith'], ['fruit', 'graft']]) if (done.has(need)) have.add(g); if (have.has('fruit') && have.has('bread')) have.add('cakes'); if (have.has('meat')) have.add('smoked food'); }
   assert.equal(done.size, Object.keys(STEPS).length);
 });
 

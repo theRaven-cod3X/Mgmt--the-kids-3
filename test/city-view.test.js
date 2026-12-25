@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { examples } from '../scripts/check-city.cjs';
-import { daylight, nextStep, stillFrame, streets, suggestion } from '../tools/dukat-chain/cmd/dukat-wallet/page/city-view.js';
+import { SMALL, daylight, nextStep, stillFrame, streets, suggestion } from '../tools/dukat-chain/cmd/dukat-wallet/page/city-view.js';
 import { Picture, variant } from '../tools/dukat-chain/cmd/dukat-wallet/page/city-draw.js';
-import { answer } from '../tools/dukat-chain/cmd/dukat-wallet/page/polis.js';
+import { answer, polisOf } from '../tools/dukat-chain/cmd/dukat-wallet/page/polis.js';
 import { KINDS, build, doing, fit, fresh, ground, hinder, pass, restore } from '../tools/dukat-chain/cmd/dukat-wallet/page/city-rules.js';
 
 const day = 1440;
@@ -23,9 +23,10 @@ test('the guide previews legal sites without spending, then follows the actual c
   let c = fresh();
   const built = [];
   for (let turn = 0; turn < 60; turn++) {
-    const before = JSON.stringify(c), { kind } = nextStep(c);
+    const before = JSON.stringify(c), { kind, path } = nextStep(c);
     if (c.best) break;
     if (!kind) { while (c.polis?.asks.length) answer(c, 0, false); pass(c, 120); continue; }
+    if (path) { assert.equal(JSON.stringify(c), before); for (const [x, y] of path) assert.equal(build(c, 'road', x, y), null, `road ${x},${y}`); built.push('road'); continue; }
     const spot = suggestion(c, kind);
     assert.ok(spot, kind);
     const site = fit(c, kind, spot.x, spot.y);
@@ -37,7 +38,7 @@ test('the guide previews legal sites without spending, then follows the actual c
     pass(c, 60);
     c = restore(JSON.stringify(c));
   }
-  assert.deepEqual(built.slice(0, 5), ['farm', 'camp', 'quarry', 'home', 'home']);
+  assert.deepEqual(built.slice(0, 5), ['farm', 'road', 'camp', 'quarry', 'road']);
   assert.equal(c.best, 1, built.join());
   for (const i of c.items.filter(i => i.kind === 'home')) assert.equal(doing(c, i).word, 'thrives');
 });
@@ -48,8 +49,8 @@ test('a different start can block a suggestion or need more goods', () => {
   const next = suggestion(c, 'farm');
   assert.notDeepEqual(next, first);
   assert.equal(hinder(c, 'farm', ...fit(c, 'farm', next.x, next.y)), null);
-  c.goods.timber = 0;
-  assert.match(nextStep(c).text, /15 more timber/);
+  c.goods.timber = 0; const small = nextStep(c); assert.ok(small.small && small.dialog, 'something small to do while the city waits');
+  polisOf(c).rest = c.minutes + 60; assert.match(nextStep(c).text, /15 more timber/); c.polis.rest = 0; c.polis.tried = Object.keys(SMALL); assert.match(nextStep(c).text, /15 more timber/);
 });
 
 test('people, resting works, the trouble to come and feasts are told apart', async () => {

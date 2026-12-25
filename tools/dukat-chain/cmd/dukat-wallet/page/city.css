@@ -105,6 +105,10 @@ dialog h3{margin-top:20px}dialog p{margin-top:8px}
 .switch{display:flex;align-items:center;gap:14px;min-height:54px;font-weight:700;cursor:pointer}.switch input{flex:none;width:44px;height:44px;min-height:44px;box-shadow:none;accent-color:var(--go-edge)}
 .bars{list-style:none;padding:0;margin-top:12px;display:grid;gap:12px}
 .bars li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-items:center}
+.chart{display:block;width:100%;height:auto;clip-path:var(--steps);margin-top:10px}.crew{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:10px}.crew li{clip-path:var(--steps);background:var(--raise);padding:12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center}.crew canvas{width:52px;height:52px}.crew b{font-size:1.05rem}.crew p{margin:0;grid-column:1/-1}.crew button{grid-column:1/-1;justify-self:start}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:10px;margin-top:8px}.picks button{text-align:start;display:block;font-weight:500;padding:12px 12px 16px;height:100%}.picks b{display:block;font-size:1.05rem}.picks span{display:block;font-size:.95rem;margin-top:3px}.picks [aria-pressed=true]{background:var(--go);color:var(--ink)}
+.tally{display:grid;gap:8px;margin-top:8px}.tally>div{display:grid;grid-template-columns:minmax(0,1fr) 48px 2.4rem 48px;align-items:center;gap:6px}.tally output{text-align:center;font-weight:800}.tally button{min-width:48px;padding-inline:0}
+.tale{padding-inline-start:0;list-style:none;display:grid;gap:8px;margin:8px 0 0}.tale b{color:var(--hue)}#sum p{margin:0 0 4px}#why-not:empty{display:none}#depart{margin-top:10px}#trip-plan[hidden],#trip-units[hidden]{display:none}
 .steps{list-style:none;padding:0;margin-top:12px;display:grid;gap:12px}.steps li{clip-path:var(--steps);background:var(--raise);padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline}.steps h3{margin:0}.steps li>:is(p,progress){grid-column:1/-1;margin:0}.steps .cost{justify-content:flex-start;gap:4px 14px}.steps button{grid-column:1/-1;justify-self:start}.steps .mark{font-size:.95rem;color:var(--quiet)}.steps .won h3::before{content:"★ ";color:var(--hue)}
 .bars progress{grid-column:1/-1}
 .bars small{grid-column:1/-1;font-size:.95rem;color:var(--quiet)}
@@ -142,6 +146,7 @@ dialog h3{margin-top:20px}dialog p{margin-top:8px}
   .bar{padding-block:3px}
   .notes:has(.street:not([hidden])) #hint{display:none}
   .eyes{grid-template-columns:repeat(3,44px);gap:4px;right:6px}.eyes button{width:44px;min-height:44px}
+  .calls:not([hidden])~#afar{display:none}
   .notes{max-width:36%;gap:3px;max-height:calc(100% - 116px);overflow-y:auto;pointer-events:auto}
   #suggest,.town .calls,.street{font-size:min(.9rem,2.6vw)}#suggest img{display:none}
   #suggest,.town .calls{padding:5px 7px}.town .calls canvas{width:30px;height:30px}
@@ -151,6 +156,7 @@ dialog h3{margin-top:20px}dialog p{margin-top:8px}
   .foot:has(#card:not([hidden]),#talk:not([hidden])) .corner{display:none}
   .card{position:absolute;bottom:60px;width:36%;max-height:calc(100dvh - 172px);padding:8px 10px;grid-template-columns:minmax(0,1fr);font-size:.85rem}
   .card h2{font-size:1.05rem;padding-right:44px;min-height:40px}
+  .card:has(#go-on:not([hidden]))>div{display:flex;flex-direction:column}.card:has(#go-on:not([hidden])) #here{order:2;margin-top:8px}
   .card .acts button{min-height:44px;font-size:.9rem;padding:6px 10px}
   .shut-it{top:2px;right:2px}
   .tray{max-height:calc(100dvh - 166px);grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}.tray canvas.face{width:38px;height:38px}#face{display:none}

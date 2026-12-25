@@ -146,6 +146,18 @@ func TestWalletAndJuries(t *testing.T) {
 	seen, _ = visit(t, "/api/look", nil)
 	require.Equal(t, []any{"Write down as false: Myth, Icarus, of the world " + world}, seen["proposals"].([]any)[2].(answers)["does"])
 
+	// The app's button for a new version sends this file (apps/dukat/test/version.test.js). It takes the Charter's vote.
+	version := answers{}
+	data, err := os.ReadFile("testdata/propose-version.json")
+	require.NoError(t, err)
+	require.NoError(t, json.Unmarshal(data, &version))
+	version["kind"] = "ordinary"
+	require.Contains(t, signAndSend(t, founder, answers{"do": "propose", "proposal": version}), "like a change to the Charter")
+	version["kind"] = "charter"
+	require.Empty(t, signAndSend(t, founder, answers{"do": "propose", "proposal": version}))
+	seen, _ = visit(t, "/api/look", nil)
+	require.Len(t, seen["proposals"].([]any)[3].(answers)["rounds"], 2)
+
 	// Ana leaves, and nothing but her membership goes.
 	require.Empty(t, signAndSend(t, ana, answers{"do": "leave_dao"}))
 	seen, _ = visit(t, "/api/look?address="+name(ana), nil)

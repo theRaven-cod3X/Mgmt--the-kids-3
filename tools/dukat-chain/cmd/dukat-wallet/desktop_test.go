@@ -79,10 +79,10 @@ func (a *app) done(do string, with object) map[string]any {
 }
 
 func TestTheAppMakesKeepsAndForgetsAWallet(t *testing.T) {
-	const pass = "a long passphrase"
+	const pass = "a tall lighthouse sings"
 	dir := t.TempDir()
 	a := openApp(t, dir)
-	require.Equal(t, map[string]any{"wallets": []any{}, "open": false, "hasPassphrase": false}, a.done("wallets", nil))
+	require.Equal(t, map[string]any{"wallets": []any{}, "open": false, "hasPassphrase": false, "oldLock": false}, a.done("wallets", nil))
 	a.refused("no wallet here", "unlock", object{"passphrase": pass})
 	a.refused("make the words first", "keep", object{"answers": []string{"a", "b", "c"}, "passphrase": pass})
 	a.refused("small letters", "words", object{"name": "../x"})
@@ -96,7 +96,7 @@ func TestTheAppMakesKeepsAndForgetsAWallet(t *testing.T) {
 	}
 	a.refused("is another one", "keep", object{"answers": []string{"no", "no", "no"}, "passphrase": pass})
 	a.refused("three words", "keep", object{"answers": []string{}, "passphrase": pass})
-	a.refused("at least 8", "keep", object{"answers": answers, "passphrase": "short"})
+	a.refused("at least 12", "keep", object{"answers": answers, "passphrase": "short"})
 	a.refused("no space", "keep", object{"answers": answers, "passphrase": pass + " "})
 	kept := a.done("keep", object{"answers": answers, "passphrase": pass})
 	require.True(t, strings.HasPrefix(kept["address"].(string), "dukat1"))
@@ -121,11 +121,11 @@ func TestTheAppMakesKeepsAndForgetsAWallet(t *testing.T) {
 
 	a.done("lock", nil)
 	require.Equal(t, false, a.done("wallets", nil)["open"])
-	a.refused("not the passphrase", "unlock", object{"passphrase": "another passphrase"})
+	a.refused("not the passphrase", "unlock", object{"passphrase": "another tall lighthouse"})
 	require.Equal(t, false, a.done("wallets", nil)["open"])
 	require.Equal(t, true, a.done("unlock", object{"passphrase": pass})["open"])
 
-	a.refused("not the passphrase", "forget", object{"name": "first", "passphrase": "another passphrase"})
+	a.refused("not the passphrase", "forget", object{"name": "first", "passphrase": "another tall lighthouse"})
 	a.done("forget", object{"name": "first", "passphrase": pass})
 	require.Empty(t, a.done("wallets", nil)["wallets"])
 	back := a.done("restore", object{"name": "again", "words": strings.ToUpper(strings.Join(phrase, "  ")), "passphrase": pass})

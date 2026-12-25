@@ -6,6 +6,7 @@
 	import { app } from '#lib/app.svelte.ts';
 	import coin from '$art/coin.png';
 	import Dialog from './Dialog.svelte';
+	import NewPass from './NewPass.svelte';
 	import { t } from '#lib/tongue.ts';
 
 	let { how, onclose }: { how: 'new' | 'old'; onclose: () => void } = $props();
@@ -19,6 +20,9 @@
 	let again = $state('');
 	let wrong = $state('');
 	let busy = $state(false);
+	/** As long as in desktop.go (idle). */
+	const FORGOTTEN = 10 * 60_000;
+	let shown = 0;
 	const first = $derived(!app.purses.hasPassphrase);
 
 	function wipe() {
@@ -28,6 +32,12 @@
 		void wallet('drop').catch(() => {});
 	}
 	onDestroy(wipe);
+	// dukat-wallet forgets words that nobody read back for ten minutes. Then they leave the screen too.
+	$effect(() => {
+		if (step !== 'words' && step !== 'test') return;
+		const late = setTimeout(() => onclose(), FORGOTTEN - (Date.now() - shown));
+		return () => clearTimeout(late);
+	});
 
 	const attempt = (act: () => Promise<void>) => async (e: SubmitEvent) => {
 		e.preventDefault();
@@ -52,6 +62,7 @@
 	}
 	const begin = attempt(async () => {
 		secret = await wallet('words', { name });
+		shown = Date.now();
 		step = 'words';
 	});
 	const keep = attempt(async () => {
@@ -67,10 +78,11 @@
 </script>
 
 {#snippet lock()}
-	<label>{first ? t('Choose a passphrase') : t('Passphrase')}<small>{first ? t('It locks all wallets on this computer. At least 8 characters. It cannot replace the 24 words.') : t('The one that locks the other wallets on this computer.')}</small>
-		<input type="password" bind:value={passphrase} required autocomplete="off" />
-	</label>
-	{#if first}<label>{t('The same passphrase again')}<input type="password" bind:value={again} required autocomplete="off" /></label>{/if}
+	{#if first}<NewPass bind:value={passphrase} bind:again label={t('Choose a passphrase')} />{:else}
+		<label>{t('Passphrase')}<small>{t('The one that locks the other wallets on this computer.')}</small>
+			<input type="password" bind:value={passphrase} required autocomplete="off" />
+		</label>
+	{/if}
 {/snippet}
 {#snippet called()}
 	<label>{t('What should this wallet be called?')}<small>{t('Only you see this name. Up to 32 small letters, digits and dashes.')}</small>
@@ -88,7 +100,7 @@
 		<!-- svelte-ignore a11y_autofocus -->
 		<div class="acts"><button class="go" autofocus onclick={onclose}>{t('Done')}</button></div>
 	{:else if how === 'old'}
-		<form onsubmit={restore}>
+		<form onsubmit={restore} oninput={() => (wrong = '')}>
 			{@render called()}
 			<label>{t('Its 24 words')}<small>{t('In order, with a space between them. Type them only here, never into a website or a chat.')}</small>
 				<textarea bind:value={phrase} required autocomplete="off" spellcheck="false" autocapitalize="none"></textarea>
@@ -107,7 +119,7 @@
 		<ol class="words">{#each secret.words as word, i (i)}<li>{word}</li>{/each}</ol>
 		<div class="acts two"><button type="button" class="cancel" onclick={onclose}>{t('Cancel')}</button><button class="go" onclick={() => (step = 'test')}>{t('They are on my paper')}</button></div>
 	{:else}
-		<form onsubmit={keep}>
+		<form onsubmit={keep} oninput={() => (wrong = '')}>
 			<div class="three-in">
 				{#each secret.ask as place, i (place)}
 					<label>{t('Word {0}', place + 1)}<input bind:value={answers[i]} required autocomplete="off" spellcheck="false" autocapitalize="none" /></label>
