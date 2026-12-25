@@ -9,6 +9,9 @@ const root = path.resolve(__dirname, '../tools/dukat-chain/cmd/dukat-wallet/page
 const sizes = ['320x640', '390x844', '568x320', '1280x800'];
 const csp = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
+// The longest news that can stand above a line of the dog or the cat.
+const NEWS = { sent: 'Your dog sits down in the middle of the street. Everybody goes home. The city is quiet for a day.', press: 'Stray dog. It sits at a door and looks hungry. It has eaten twice.' };
+
 // Stand-in saves for the camera, made with the normal placement checks. No testing door in the page.
 async function examples() {
   const load = name => import(pathToFileURL(path.join(root, name)));
@@ -237,7 +240,16 @@ async function check(browser, origin, folder, size, { saves, quay }) {
         await page.waitForFunction(() => document.activeElement.dataset.role === 'judge'); await shot('role-judge'); await key('Escape');
         for (const id of ['hall', 'goals', 'stores']) { await click('#' + id); await shot(id); await key('Escape'); }
         await click('#menu'); await click('[data-open="folk-box"]'); await shot('citizens'); await key('Escape');
-        await click('#menu'); await click('#menu-box [data-open="list-box"]'); await shot('list'); assert.equal(await page.locator('#list li', { hasText: /^Stray (dog|cat)\. .+ belongs to nobody\./ }).count(), 2); await click('#list [data-item="cat"]'); assert.match(await page.textContent('#talk-does'), /^Stray cat\./); assert.equal(await page.textContent('#talk-name'), 'Pip as the cat'); await shot('stray'); await page.waitForFunction(() => document.getElementById('talk-line').textContent !== '…'); const spoken = await page.textContent('#talk-line'); await click('#talk-more'); await page.waitForFunction(() => document.getElementById('talk-line').textContent !== '…'); { const more = await page.textContent('#talk-line'); assert.notEqual(more, spoken); assert.ok(![spoken, more].includes('Words of its own.')); } await click('#talk-off'); assert.ok(!await page.isVisible('#talk')); await click('#menu'); await click('[data-open="story-box"]'); await shot('story'); await key('Escape'); await click('#menu'); await click('#menu-box [data-open="list-box"]');
+        await click('#menu'); await click('#menu-box [data-open="list-box"]'); await shot('list'); assert.equal(await page.locator('#list li', { hasText: /^Stray (dog|cat)\. .+ belongs to nobody\./ }).count(), 2); await click('#list [data-item="cat"]'); assert.match(await page.textContent('#talk-does'), /^Stray cat\./); assert.equal(await page.textContent('#talk-name'), 'Pip as the cat'); await shot('stray'); await page.waitForFunction(() => document.getElementById('talk-line').textContent !== '…'); const spoken = await page.textContent('#talk-line'); await click('#talk-more'); await page.waitForFunction(() => document.getElementById('talk-line').textContent !== '…'); { const more = await page.textContent('#talk-line'); assert.notEqual(more, spoken); assert.ok(![spoken, more].includes('Words of its own.')); }
+        // no line of the dog or the cat may be cut off, not even below the longest news that stands above it in a city
+        assert.deepEqual(await page.evaluate(async (news) => {
+          const { line, MOMENTS } = await import('./lines.js'), at = (id) => document.getElementById(id), cut = [], kept = ['talk-does', 'talk-line'].map((id) => at(id).textContent), { height } = at('talk').getBoundingClientRect();
+          for (const voice of [2, 3]) for (const [name, moment] of Object.entries(MOMENTS)) if (moment >= 20) for (let n = 1, text; (text = line(voice, moment, n)); n++) {
+            at('talk-does').textContent = name === 'played' ? '' : news[name === 'sent' ? 'sent' : 'press']; at('talk-line').textContent = text;
+            if (at('talk').scrollHeight > at('talk').clientHeight + 1) cut.push(`${voice} ${name} ${n}: ${at('talk').scrollHeight - at('talk').clientHeight}`);
+          }
+          ['talk-does', 'talk-line'].forEach((id, i) => { at(id).textContent = kept[i]; }); return height ? cut : ['no card'];
+        }, NEWS), []); await click('#talk-off'); assert.ok(!await page.isVisible('#talk')); await click('#menu'); await click('[data-open="story-box"]'); await shot('story'); await key('Escape'); await click('#menu'); await click('#menu-box [data-open="list-box"]');
         await click(`[data-item="${quay}"]`); await shot('quay'); await click('#trade'); await shot('swaps'); await key('Escape');
         await click('#card-off'); await key('q'); await shot('turned'); await key('n');
         // Beyond the last plot there is only open sea, in every direction of the view.
