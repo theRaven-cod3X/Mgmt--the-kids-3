@@ -161,7 +161,9 @@ async function check(browser, width, height) {
   await view(page, 'puzzles');
   // Voice control finds a button by the words on it, so each station's spoken name is its visible one.
   assert.equal(await page.getByRole('button', { name: '01 Rat', exact: true }).count(), 1);
-  assert.equal(await page.getByRole('button', { name: '06 Snake Pip is here', exact: true }).count(), 1);
+  const { stationOn } = await import('../playground/season.js'); // Pip moved on to the Horse on 25 December 2026
+  const pip = stationOn();
+  assert.equal(await page.getByRole('button', { name: `${String(pip.at).padStart(2, '0')} ${pip.animal} Pip is here`, exact: true }).count(), 1);
   await page.locator('#stations .station').nth(1).press('Enter');
   assert.equal(await page.locator('#goal-title:focus').count(), 1);
   assert.equal(await page.locator('#station-task').textContent(), await page.locator('#goal-task').textContent());
@@ -250,7 +252,8 @@ async function check(browser, width, height) {
   assert.equal(await fact.textContent(), '');
   await view(page, 'puzzles');
   await page.locator('#pip-puzzle').press('Enter');
-  assert.match(await page.locator('#goal-title:focus').innerText(), /^Station 06/);
+  assert.match(await page.locator('#goal-title:focus').innerText(), new RegExp('^Station ' + String(pip.at).padStart(2, '0')));
+  await page.locator('#stations .station').nth(5).press('Enter'); // the Snake's puzzle is solved below
   if (width >= 1024) {
     const [goal, board] = [await page.locator('#goal').boundingBox(), await page.locator('#board-window').boundingBox()];
     assert.ok(goal.x >= board.x + board.width, 'the puzzle stands beside the board on a wide screen');
