@@ -576,6 +576,18 @@ function travel(next) {
   change(known(next)); keep(); founded = LANDS.filter((_, n) => cityOn(n)).length; try { localStorage.setItem(HERE, String(landIn(city))); } catch { /* until the page is closed */ }
   picture.go(50, 46); show(); tell(LANDS[landIn(city)].name, true); $('stage').focus({ preventScroll: true });
 }
+/** Another tab has saved the city of this one, or this page comes back from the browser's memory. The saved city is the newer one, so it counts here too. */
+function renew() {
+  const now = cityOn(landIn(guest ? guest.own : city));
+  if (!now) return;
+  if (guest) { guest.own = known(now); return; }
+  change(known(now)); show();
+}
+addEventListener('storage', (e) => {
+  if (e.key === slot(landIn(guest ? guest.own : city))) renew();
+  else if (e.key?.startsWith(SAVE)) { counted = ''; if (!guest) show(); }
+});
+addEventListener('pageshow', (e) => { if (e.persisted) renew(); });
 for (const g of GOODS) { const o = el('option', '', cap(g)); o.value = g; $('cargo').append(o); }
 let counted = '';
 function cities() {
@@ -589,7 +601,7 @@ function cities() {
     const c = all[n], pic = el('canvas'), button = (word, does, off) => { const b = el('button', 'go', word); b.type = 'button'; b.disabled = off; b.dataset.land = n; b.addEventListener('click', does); return b; };
     pic.width = pic.height = 144; pic.setAttribute('aria-hidden', 'true'); landscape(pic, landOf(n), c?.items);
     return el('li', '', pic, el('div', '', el('h3', '', land.name), el('p', 'quiet', c ? `${STAGES[c.best].name} · ${plural(people(c), 'person', 'people')}` : 'Nobody lives here yet')), el('div', 'rest', el('p', '', land.about),
-      n === here ? el('p', 'quiet', 'You are here.') : el('div', 'acts', c ? button(`Go to ${land.name}`, () => { const next = cityOn(n); if (next) travel(next); }, false) : button('Found a city', () => { if (!keep()) { words($('ship-word'), 'Saving is off in this browser, so a second city would be lost.'); return; } const next = found(city, n); if (next) travel(next); }, Boolean(no)))));
+      n === here ? el('p', 'quiet', 'You are here.') : el('div', 'acts', c ? button(`Go to ${land.name}`, () => { const next = cityOn(n); if (next) travel(next); }, false) : button('Found a city', () => { if (!keep()) { words($('ship-word'), 'Saving is off in this browser, so a second city would be lost.'); return; } if (cityOn(n)) { counted = ''; cities(); return; } const next = found(city, n); if (next) travel(next); }, Boolean(no)))));
   }));
   $('boats').hidden = founded < 2;
   $('boat-to').replaceChildren(...all.flatMap((c, n) => {

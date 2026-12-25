@@ -133,7 +133,7 @@ function instrument(saves) {
 }
 async function check(browser, origin, folder, size, { saves, quay }) {
   const [width, height] = size.split('x').map(Number);
-  const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce', serviceWorkers: 'block' });
+  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce', serviceWorkers: 'block' }), page = await context.newPage();
   page.setDefaultTimeout(3500);
   const errors = [], frames = [];
   let count = 0;
@@ -294,6 +294,12 @@ async function check(browser, origin, folder, size, { saves, quay }) {
         assert.match(await page.textContent('#boat-word'), /40 beer to Medvedia/); await click('#boat-to button:nth-child(1)');
         assert.match(await page.textContent('#boat-word'), /tomorrow/); await shot('boats');
         assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('dukat-city-to-try-3')).goods.beer), 40); await key('Escape');
+        // A second tab begins the same city anew. The first tab takes that over and does not save its older copy on top.
+        const other = await context.newPage(); await other.goto(origin + '/city.html'); await other.waitForSelector('#dock');
+        const homes = () => page.evaluate(() => JSON.parse(localStorage.getItem('dukat-city-to-try')).items.length), had = await homes();
+        await other.evaluate(() => document.getElementById('replace-city').click()); await other.waitForTimeout(300); const anew = await homes();
+        assert.ok(anew < had); await page.evaluate(() => dispatchEvent(new Event('pagehide'))); assert.equal(await homes(), anew, 'an older tab wrote over the newer city');
+        await other.close();
       }
       if (scene === 'water') { await click('#hall'); await shot('council'); await page.locator('#show-water').scrollIntoViewIfNeeded(); await shot('council-low'); await key('Escape'); await click('#dock button:nth-child(5)'); await shot('borders'); await click('#dock button:nth-child(5)'); }
       if (scene === 'angry') assert.match(await page.textContent('#street'), /3 angry homes.*1 work rests/);
@@ -307,7 +313,7 @@ async function check(browser, origin, folder, size, { saves, quay }) {
   await page.focus('#stage'); await key('p');
   await page.waitForFunction(() => window.framesDrawn.filter(f => f.stage && !f.cold).length >= 6);
   await key('p'); await settle(); await flush();
-  await page.close();
+  await context.close();
   const peak = (rows, key) => Math.ceil(Math.max(0, ...rows.map(f => f[key])));
   const first = frames.filter(f => f.first), warm = frames.filter(f => !f.cold && !f.first), cold = frames.filter(f => f.cold);
   console.log(`${size} · ${count} pictures · ${frames.length} draws · peak warm ${peak(warm, 'ms')} ms / ${peak(warm, 'calls')} calls · first look ${peak(first, 'ms')} ms · cold ${peak(cold, 'ms')} ms / ${peak(cold, 'calls')} calls`);
