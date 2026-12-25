@@ -1,6 +1,6 @@
 # The dukát desktop app
 
-**Test coins only.** One window for everything `dukat-wallet` and `dukat-laptop` do on a practice chain: wallets, staking, the Assembly, juries, worlds, and a validator of your own. It also lets other computers in your private network join your chain as validators. Linux on x86_64 for now.
+**Test coins only.** One window for everything `dukat-wallet` and `dukat-laptop` do on a practice chain: wallets, staking, the Assembly, juries, worlds, and a validator of your own. It also lets other computers in your private network join your chain as validators. Linux on x86_64 for now. [Dukát on every device](DEVICES.md) is about Windows, phones, and going in with an invitation.
 
 It uses the same wallets (`~/.dukat-wallet`) and the same chain (`~/.local/share/dukat-laptop`) as the terminal. You can use both, and taking the app away touches neither.
 
@@ -31,6 +31,7 @@ The first and the last need WebKitGTK 4.1, which Ubuntu 24.04 and newer desktops
 | Big world | Opens [Deucalion’s world](REALM.md) in your own browser, where Keplr plays it. Needs a chain that has this world. If the package was made with Godot, it also opens the world [drawn with Godot](WORLD-DOORS.md#the-frame-made-with-godot). Both are the same world and the same trip. A third button opens the [harbour](REALM.md), where ships sail to other planets. They answer on this computer only and end with the app |
 | My validator | Three views. **Cockpit** shows the lighthouse, the blocks as they come, who made and signed them, and five hearts for what a validator needs, and it [opens the page for your phone](#your-validator-on-your-phone). **Details** has the numbers, the backups and the log. **How it works** explains a block step by step, lets you send validators to sleep, and ends in a short exam. Here you also begin a chain or join one, start, stop, back up, put a backup back, read the log, return after an absence, change the signing key, go on with a new version of the chain, begin again, put a chain away |
 | Network | See every validator and how well it works, try what happens when one sleeps, open your computer to your network, let another computer in |
+| Invitations | Go to somebody else's chain with an invitation, or let guests use yours from their own devices, and send them their first coins ([guide](DEVICES.md)) |
 
 Every transaction is shown in words, with its fee and its chain, before you sign it. Ctrl and a digit open one of the first nine rooms, in the order of the list, and Ctrl+0 opens the quests.
 

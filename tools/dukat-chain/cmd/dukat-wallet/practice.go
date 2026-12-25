@@ -11,7 +11,6 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
-	"syscall"
 	"time"
 	"unicode/utf8"
 
@@ -582,14 +581,11 @@ func (p *program) addPractice(root *cobra.Command) {
 		if err != nil {
 			return err
 		}
-		lock, err := os.OpenFile(filepath.Join(dir, "running"), os.O_CREATE|os.O_RDWR, 0o600)
+		lock, err := alone(filepath.Join(dir, "running"))
 		if err != nil {
-			return err
-		}
-		defer lock.Close()
-		if err := syscall.Flock(int(lock.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
 			return errors.New("the practice members are at work already")
 		}
+		defer lock.Close()
 		ring, err := practiceRing(dir)
 		if err != nil {
 			return err

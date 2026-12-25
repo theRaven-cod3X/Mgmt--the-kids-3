@@ -166,6 +166,9 @@ impl Node {
     }
 
     pub async fn run(&self, task: Task) -> Result<String, String> {
+        if cfg!(not(target_os = "linux")) {
+            return Err("a node needs a computer with Linux for now. This one can use the chain of somebody who invited it".into());
+        }
         let _one = self.busy.try_lock().map_err(|_| "something else is still being done with the node")?;
         match task {
             Task::Prepare => self.script(&["build"], &[]).await,
@@ -592,7 +595,7 @@ async fn rpc(what: impl Into<String>) -> Option<Value> {
     .ok()?
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests {
     use super::*;
 

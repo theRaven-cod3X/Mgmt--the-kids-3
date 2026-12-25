@@ -1,0 +1,22 @@
+/* The window on a phone: the rooms wait behind one button at the top, and everything stands in one column. */
+.menu{display:none}
+@media(max-width:640px){
+	.app{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
+	.side{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;z-index:3}
+	.brand{padding:0;font-size:1.3rem}.brand img{width:32px;height:32px}
+	.menu{display:block;min-height:44px;padding:6px 18px 10px}
+	.side>:not(.brand,.menu,.go){display:none}.side>.go{grid-column:1/-1;margin-top:8px}
+	.side.open{position:fixed;inset:0;align-content:start;row-gap:14px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+	.side.open>:not(.brand,.menu){display:grid;grid-column:1/-1}
+	.rooms a{min-height:48px;font-size:1.1rem}.foot{margin-top:0}
+	.room{padding:20px 16px calc(90px + env(safe-area-inset-bottom));scrollbar-gutter:auto}
+	.season{inset:0;width:100%}
+	.cols,.doors3{grid-template-columns:minmax(0,1fr)}
+	.boards,.life,.world,.dig,.table,.player{grid-template-columns:minmax(0,1fr)}
+	.cases{grid-template-columns:repeat(2,minmax(0,1fr))}
+	.ladder{grid-template-columns:repeat(2,minmax(0,1fr))}
+	.cheer{inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:auto}
+	h1{font-size:clamp(1.9rem,9vw,2.4rem)}
+	.sum{font-size:2.4rem}
+	input,textarea,select{font-size:16px} /* smaller ones make a phone zoom in */
+}

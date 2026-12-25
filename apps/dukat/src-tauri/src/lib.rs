@@ -6,10 +6,12 @@
 
 mod land;
 mod life;
+mod net;
 mod node;
 mod page;
 mod parts;
 mod phone;
+mod pipe;
 mod practice;
 mod program;
 mod wallet;
@@ -27,6 +29,7 @@ use tauri::{
     AppHandle, Manager, State,
 };
 
+use net::Net;
 use node::{Backup, Block, Made, Node, Status, Task};
 use page::Page;
 use phone::Phone;
@@ -36,13 +39,20 @@ use wallet::{Ask, Wallet};
 
 /// Asks `dukat-wallet`. `Ask` lists everything it can be asked.
 #[tauri::command]
-async fn wallet(ask: Ask, with: Option<Value>, wallet: State<'_, Wallet>) -> Result<Value, String> {
+async fn wallet(ask: Ask, with: Option<Value>, wallet: State<'_, Wallet>, net: State<'_, Net>) -> Result<Value, String> {
     wallet
         .ask(
             ask,
             with.unwrap_or_else(|| Value::Object(Default::default())),
+            net.node().await.as_deref(),
         )
         .await
+}
+
+/// The private way to somebody else's chain, or from invited devices to this one. `Do` lists everything it can be asked.
+#[tauri::command]
+async fn net(ask: net::Do, with: Option<Value>, net: State<'_, Net>) -> Result<Value, String> {
+    net.ask(ask, with.unwrap_or_else(|| Value::Object(Default::default()))).await
 }
 
 #[tauri::command]
@@ -104,8 +114,8 @@ async fn phone(turn: Option<phone::Turn>, phone: State<'_, Phone>) -> Result<pho
 
 /// Opens the big world in the person's own browser, where Keplr is. The window itself goes nowhere.
 #[tauri::command]
-async fn world_open(page: State<'_, Page>, room: page::Room, planet: u32) -> Result<(), String> {
-    page.world(room, planet).await
+async fn world_open(page: State<'_, Page>, net: State<'_, Net>, room: page::Room, planet: u32) -> Result<(), String> {
+    page.world(room, planet, net.node().await).await
 }
 
 /// Whether this package brings the world drawn with Godot.
@@ -242,6 +252,11 @@ pub fn run() {
             app.manage(Practice::new(parts.join(parts::WALLET)));
             app.manage(Phone::new(parts.join(parts::WALLET)));
             app.manage(Program::here());
+            app.manage(Net::new(parts.join(parts::NET), home.clone()));
+            if app.state::<Net>().is_used() {
+                let app = app.handle().clone();
+                tauri::async_runtime::spawn(async move { app.state::<Net>().ask(net::Do::Look, Value::Null).await });
+            }
             app.manage(Downloads(downloads.clone()));
             app.manage(Node::new(parts.join(parts::SCRIPT), home, downloads));
             Ok(())
@@ -256,6 +271,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             wallet,
+            net,
             node_status,
             practice,
             practice_make,
