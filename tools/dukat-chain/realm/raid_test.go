@@ -72,14 +72,24 @@ func TestAnAttackAndItsReplay(t *testing.T) {
 	require.Error(t, err)
 }
 
-func TestADefenceThatChanged(t *testing.T) {
+func TestAStakeAndAChallenge(t *testing.T) {
 	t.Parallel()
-	l := realm.LandNFT{Number: 70, X: 1600, Y: 300, Hoplites: 6, Formation: 1, HoplitesBefore: 2, Drilled: 1000}
-	require.True(t, l.Met(realm.Raid{Land: 70, X: 1600, Y: 300, Hoplites: 6, Formation: 1, Helpers: 4}, 7, 9000))
-	require.True(t, l.Met(realm.Raid{Land: 70, X: 1600, Y: 300, Hoplites: 2, Helpers: 1}, 1, 1000+3599))
-	require.False(t, l.Met(realm.Raid{Land: 70, X: 1600, Y: 300, Hoplites: 2, Helpers: 1}, 1, 1000+3600))
-	require.False(t, l.Met(realm.Raid{Land: 70, X: 1600, Y: 300, Hoplites: 2}, 1, 1100))
-	require.False(t, l.Met(realm.Raid{Land: 70, X: 1600, Y: 300, Helpers: 1}, 1, 1100))
 	require.Equal(t, []uint32{1, 64, 65}, realm.Around(0))
 	require.Len(t, realm.Around(70), 8)
+
+	daily := realm.Goods{Wood: 4, Ore: 4, Fish: 4, Grain: 8}
+	_, enough := realm.Goods{Wood: 100, Grain: 39}.Stake(daily)
+	require.False(t, enough)
+	stake, enough := realm.Goods{Wood: 100, Grain: 41, Fish: 7}.Stake(daily)
+	require.True(t, enough)
+	require.Equal(t, realm.Goods{Wood: 100, Grain: 40}, stake)
+
+	l := realm.LandNFT{BannerUntil: 100, PeaceUntil: 10, Challenge: &realm.Challenge{Player: "rival", Until: 50, Stake: stake}}
+	require.Equal(t, []bool{false, true, true, false}, []bool{l.Open(9), l.Open(10), l.Open(99), l.Open(100)})
+	require.NotNil(t, l.Challenged("rival", 49))
+	require.Nil(t, l.Challenged("other", 49))
+	require.Nil(t, l.Challenged("rival", 50))
+	require.Zero(t, l.Won(49))
+	require.Equal(t, stake, l.Won(50))
+	require.Zero(t, l.Won(51), "a stake is won once")
 }

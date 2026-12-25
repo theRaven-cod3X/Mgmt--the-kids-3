@@ -5,13 +5,15 @@ import (
 	"slices"
 )
 
-// A rival can walk to somebody's land, beat those who guard its camp and conquer its harvest for a week. The owner
-// prepares the defence before and need not be there. The land itself, the NFT, always stays with its owner.
+// Rivalry is for those who want it. Whoever raises the red banner over a land can be attacked there for a week, and may
+// attack others who fly one. Without a banner nobody can touch a land.
 //
-// A player holds one conquered harvest at a time, so nobody, and no program, can take a whole world.
+// A rival first challenges the owner, and sets aside as much as the land gives in a week. The chain keeps the defence as it
+// is then. If the rival walks there, beats it and hands the trip in within the hour, they have the stake back and the
+// land's harvest for a week. If not, the stake is the owner's. So both risk the same, and the owner need not be there. The
+// land itself, the NFT, always stays with its owner, and so do its buildings and what waited to be collected.
 //
-// The trip of a rival says which defence it met. The chain plays it against that, and the conquest counts only if it was
-// the true one. So a trip that began just before the owner changed something is still a trip.
+// A player has one challenge or one conquered harvest at a time, so nobody, and no program, can take a whole world.
 
 const (
 	// Watch is how many hoplites every camp has from the start, and MostHoplites how many more its owner can drill.
@@ -20,12 +22,14 @@ const (
 	// MostHelpers is how many neighbours' camps send a hoplite.
 	MostHelpers = 4
 	// ConquestDays is for how long a harvest goes to the conqueror, PeaceDays how long after a conquest nobody can attack
-	// again, and NewPeaceDays how long a new land is left alone.
+	// again, and NewPeaceDays how long a new land, or one that held out, is left alone.
 	ConquestDays = 7
 	PeaceDays    = 14
 	NewPeaceDays = 7
-	// DrillRest is how long a defence stays as it is after a change, in seconds. A trip takes about a quarter of an hour.
-	DrillRest = 3600
+	// BannerDays is for how long a banner flies. Then it comes down by itself, so nobody is at war who has stopped playing.
+	BannerDays = 7
+	// ChallengeFor is how long a rival has for the attack, in seconds. A trip takes about a quarter of an hour.
+	ChallengeFor = 3600
 
 	hopliteHearts = 3
 	hopliteNotice = 10
@@ -149,14 +153,23 @@ func (l LandNFT) Defence(helpers int) Raid {
 	return Raid{Land: l.Number, X: l.X, Y: l.Y, Hoplites: l.Hoplites, Formation: l.Formation, Helpers: uint32(min(helpers, MostHelpers))}
 }
 
-// Met says whether a rival who hands in a trip now can have met this defence.
-func (l LandNFT) Met(r Raid, helpers int, now int64) bool {
-	is := l.Defence(helpers)
-	if r == is {
-		return true
+// Open says whether rivals can challenge this land at a time, and its owner others from it.
+func (l LandNFT) Open(now int64) bool { return now < l.BannerUntil && now >= l.PeaceUntil }
+
+// Challenged is the challenge that a player can still win on this land, or nil.
+func (l LandNFT) Challenged(player string, now int64) *Challenge {
+	if c := l.Challenge; c != nil && c.Player == player && now < c.Until {
+		return c
 	}
-	is.Hoplites, is.Formation = l.HoplitesBefore, l.FormationBefore
-	return r == is && now-l.Drilled < DrillRest
+	return nil
+}
+
+// Won takes the stake of a challenge that the land has held out, or nothing.
+func (l *LandNFT) Won(now int64) (stake Goods) {
+	if c := l.Challenge; c != nil && now >= c.Until {
+		stake, l.Challenge = c.Stake, nil
+	}
+	return stake
 }
 
 // Around are the numbers of the lands beside a land.
@@ -177,18 +190,31 @@ func (w World) Helps(neighbour LandNFT, attacker string) bool {
 	return neighbour.Owner != attacker && !w.Asleep(neighbour)
 }
 
-// fall is what a conquest does to a land. It gives back which building lost a size, plus one, or 0.
-func (l *LandNFT) fall(rival string, now int64) (broken uint32) {
+// fall is what a conquest does to a land.
+func (l *LandNFT) fall(rival string, now int64) {
 	l.Conqueror, l.HeldUntil, l.PeaceUntil, l.Collected = rival, now+ConquestDays*Day, now+PeaceDays*Day, now
-	l.Hoplites, l.HoplitesBefore = 0, 0
-	biggest := -1
-	for i, size := range l.Buildings {
-		if size > 0 && (biggest < 0 || size > l.Buildings[biggest]) {
-			biggest = i
+	l.Hoplites, l.Challenge = 0, nil
+}
+
+// Week is how many pieces of goods come in a week, of all kinds.
+func (g Goods) Week() uint64 { return ConquestDays * (g.Wood + g.Ore + g.Fish + g.Grain) }
+
+// Stake is what a rival with these goods sets aside: as many pieces as the land gives in a week, first of what they have
+// most of.
+func (g Goods) Stake(daily Goods) (stake Goods, enough bool) {
+	rest := daily.Week()
+	if g.Wood+g.Ore+g.Fish+g.Grain < rest {
+		return stake, false
+	}
+	for rest > 0 {
+		has, puts := &g.Wood, &stake.Wood
+		for _, of := range [...][2]*uint64{{&g.Ore, &stake.Ore}, {&g.Fish, &stake.Fish}, {&g.Grain, &stake.Grain}} {
+			if *of[0] > *has {
+				has, puts = of[0], of[1]
+			}
 		}
+		n := min(rest, *has)
+		*puts, *has, rest = n, 0, rest-n
 	}
-	if biggest >= 0 {
-		l.Buildings[biggest]--
-	}
-	return uint32(biggest + 1)
+	return stake, true
 }

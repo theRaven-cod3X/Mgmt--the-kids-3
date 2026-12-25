@@ -177,13 +177,17 @@ func gameWords(msgs []sdk.Msg) string {
 			if int(m.Building) < len(realm.Buildings) { // the chain refuses any other
 				return "Build or enlarge the " + strings.ToLower(realm.Buildings[m.Building].Name) + " on " + landName(m.Number) + onPlanet(m.Planet)
 			}
+		case *realm.MsgBanner:
+			return "Raise the red banner over " + landName(m.Number) + onPlanet(m.Planet) + " for a week, so that rivals may attack it"
+		case *realm.MsgChallenge:
+			return "Challenge the owner of " + landName(m.Number) + onPlanet(m.Planet) + ", with goods of mine at stake"
 		case *realm.MsgDrill:
 			if int(m.Formation) < len(realm.Formations) {
 				return fmt.Sprintf("Defend %s. More hoplites: %d. Formation: %s", landName(m.Number)+onPlanet(m.Planet), m.Hoplites, strings.ToLower(realm.Formations[m.Formation].Name))
 			}
 		case *realm.MsgPatron:
 			if m.God > 0 && int(m.God) <= len(realm.Patrons) {
-				return "Choose " + realm.Patrons[m.God-1].God + " as my patron" + onPlanet(m.Planet) + ", for good"
+				return "Choose " + realm.Patrons[m.God-1].God + " as my patron" + onPlanet(m.Planet) + " for this age"
 			}
 		case *realm.MsgGiveLand:
 			return "Give " + landName(m.Number) + onPlanet(m.Planet) + " to " + m.To
@@ -715,7 +719,7 @@ func (c *chain) answered(res *sdk.TxResponse, out object) error {
 			if err := x.Unmarshal(any.Value); err != nil {
 				return err
 			}
-			out["planet"], out["paid"] = x.Planet, inWhole(x.Paid)
+			out["planet"] = x.Planet
 		case sdk.MsgTypeURL(&realm.MsgSailResponse{}):
 			var x realm.MsgSailResponse
 			if err := x.Unmarshal(any.Value); err != nil {
@@ -728,7 +732,7 @@ func (c *chain) answered(res *sdk.TxResponse, out object) error {
 				return err
 			}
 			out["lands"], out["animals"], out["moved"], out["late"] = len(x.Lands), len(x.Animals), len(x.Moved), x.Late
-			out["conquered"], out["spoils"], out["broken"] = x.Conquered, x.Spoils, x.Broken
+			out["conquered"] = x.Conquered
 		}
 	}
 	return nil

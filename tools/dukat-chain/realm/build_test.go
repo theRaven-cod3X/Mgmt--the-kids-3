@@ -1,6 +1,8 @@
 package realm_test
 
 import (
+	"math"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -91,4 +93,49 @@ func TestBuildingsHelpOnATrip(t *testing.T) {
 	trip, err := realm.Begin(s, nil, nil)
 	require.NoError(t, err)
 	require.Equal(t, [4]int{8, 8, 8, 4}, [4]int{trip.Hearts, trip.Most(), trip.Wood, trip.Stone})
+}
+
+// Two weeks of harvest pay for all five buildings, whatever the ground, if the good a land has plenty of pays for the rest.
+func TestEveryGroundPaysForEveryBuilding(t *testing.T) {
+	t.Parallel()
+	w := realm.World{Seed: "Pip"}
+	all, plain, worst := 0, 0, 1.0
+	for i := range 300 {
+		x, y := 5+i%20*2+i/20%2, 5+i/20*3
+		l := w.MakeLand(x, y)
+		if !l.Ownable() {
+			continue
+		}
+		at := slices.IndexFunc(l.Tiles, func(tile byte) bool { return realm.Dry(tile) && tile != realm.Rock && tile != realm.Snow })
+		if at < 0 {
+			continue
+		}
+		all++
+		land := realm.LandNFT{X: uint32(x*realm.LandSide + at%realm.LandSide), Y: uint32(y*realm.LandSide + at/realm.LandSide)}
+		var cost realm.Goods
+		for b := range realm.Buildings {
+			one, err := w.Cost(land, b)
+			require.NoError(t, err)
+			cost = cost.Plus(one)
+		}
+		daily := realm.Daily(l.Tiles)
+		var store realm.Goods
+		for range realm.StoreDays {
+			store = store.Plus(daily)
+		}
+		covers := func(cost realm.Goods) float64 {
+			least := math.Inf(1)
+			for _, of := range [][2]uint64{{store.Wood, cost.Wood}, {store.Ore, cost.Ore}, {store.Fish, cost.Fish}, {store.Grain, cost.Grain}} {
+				least = min(least, float64(of[0])/float64(max(1, of[1])))
+			}
+			return least
+		}
+		if covers(cost) >= 1 {
+			plain++
+		}
+		worst = min(worst, covers(store.Swap(cost, daily)))
+	}
+	t.Logf("%d lands. Without a swap %d of them pay for all five. With it the poorest has %.0f%% of what it takes", all, plain, worst*100)
+	require.Greater(t, all, 100)
+	require.GreaterOrEqual(t, worst, 1.0)
 }

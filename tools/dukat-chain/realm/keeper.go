@@ -106,6 +106,11 @@ func (g GenesisState) TideOf(born, now int64) int {
 	return int(min(uint64(max(0, now-born))/g.TideSeconds, uint64(LastTide)))
 }
 
+// AgesSince is how many ages have passed on a planet that began at "born". They go on when the sea stands still.
+func (g GenesisState) AgesSince(born, now int64) uint32 {
+	return uint32(uint64(max(0, now-born)) / g.TideSeconds / TidesEach)
+}
+
 type record interface {
 	Marshal() ([]byte, error)
 	Unmarshal([]byte) error
@@ -207,7 +212,7 @@ func (p Player) Room() int { return max(0, LandsEach-int(max(p.Freed, p.Lands)))
 func coins(n math.Int) sdk.Coins { return sdk.NewCoins(sdk.NewCoin(dukat.Denom, n)) }
 
 // payFee takes the Charter's fee for some new NFTs. Half is burned, and half goes to Pip's purse, which nobody can empty
-// (../envelope). On a planet that somebody opened, half of the purse's part goes to its founder.
+// (../envelope). Nobody else gets a part, so no place on a planet earns its owner coins.
 func (p *site) payFee(ctx context.Context, who sdk.AccAddress, nfts int) error {
 	each, ok := math.NewIntFromString(p.rules.MintFee)
 	if !ok {
@@ -220,27 +225,19 @@ func (p *site) payFee(ctx context.Context, who sdk.AccAddress, nfts int) error {
 	if err := p.bank.SendCoinsFromAccountToModule(ctx, who, ModuleName, coins(fee)); err != nil {
 		return err
 	}
-	share := math.ZeroInt()
-	if p.Founder != "" {
-		share = fee.QuoRaw(4)
-	}
-	purse := fee.QuoRaw(2).Sub(share)
-	if err := p.bank.BurnCoins(ctx, ModuleName, coins(fee.Sub(purse).Sub(share))); err != nil {
+	return p.share(ctx, fee)
+}
+
+// share burns half of a fee that has come in, and puts half into the purse.
+func (k Keeper) share(ctx context.Context, fee math.Int) error {
+	purse := fee.QuoRaw(2)
+	if err := k.bank.BurnCoins(ctx, ModuleName, coins(fee.Sub(purse))); err != nil {
 		return err
 	}
-	if purse.IsPositive() {
-		if err := p.bank.SendCoinsFromModuleToModule(ctx, ModuleName, envelope.PurseName, coins(purse)); err != nil {
-			return err
-		}
-	}
-	if !share.IsPositive() {
+	if !purse.IsPositive() {
 		return nil
 	}
-	founder, err := address("founder", p.Founder)
-	if err != nil {
-		return err
-	}
-	return p.bank.SendCoinsFromModuleToAccount(ctx, ModuleName, founder, coins(share))
+	return k.bank.SendCoinsFromModuleToModule(ctx, ModuleName, envelope.PurseName, coins(purse))
 }
 
 // trip plays a trip again and keeps what it brought home.
@@ -289,9 +286,8 @@ func (k *site) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Msg
 		s.From(l)
 	}
 	var attacked LandNFT
-	helpers := 0
 	if msg.Raid != nil {
-		if attacked, helpers, err = k.attack(ctx, k.world(ctx), msg.Raid.Land, s.Player); err != nil {
+		if attacked, err = k.attack(ctx, msg.Raid.Land, s.Player); err != nil {
 			return nil, err
 		}
 		raid := *msg.Raid
@@ -367,14 +363,24 @@ func (k *site) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Msg
 	}
 	if t.Conquered {
 		at := now.BlockTime().Unix()
-		if attacked.PeaceUntil > at || player.HoldsUntil > at || !attacked.Met(*s.Raid, helpers, at) || k.world(ctx).Asleep(attacked) {
-			res.Late++ // somebody was quicker, or it was defended otherwise
+		if c := attacked.Challenged(s.Player, at); c == nil || c.Raid != *s.Raid {
+			res.Late++ // the hour is over, or it was another defence
 		} else {
-			now.GasMeter().ConsumeGas(harvestWork/workPerGas, "work out a harvest")
-			_, res.Spoils = k.world(ctx).Harvest(attacked, at)
-			player.does(ctx, maresLabour)
-			res.Conquered, res.Broken = true, attacked.fall(s.Player, at)
-			player.Goods, player.HoldsUntil = player.Goods.plus(res.Spoils), attacked.HeldUntil
+			// Won or not, the stake comes back. What waited there stays the owner's.
+			player.Goods = player.Goods.Plus(c.Stake)
+			if w := k.world(ctx); w.Asleep(attacked) { // the sea has come over the camp since
+				attacked.Challenge = nil
+				res.Late++
+			} else {
+				now.GasMeter().ConsumeGas(harvestWork/workPerGas, "work out a harvest")
+				_, waiting := w.Harvest(attacked, at)
+				if err := k.stock(ctx, attacked.Owner, waiting); err != nil {
+					return nil, err
+				}
+				player.does(ctx, maresLabour)
+				attacked.fall(s.Player, at)
+				res.Conquered, player.HoldsUntil = true, attacked.HeldUntil
+			}
 			if err := k.saveLand(ctx, &attacked); err != nil {
 				return nil, err
 			}
@@ -407,25 +413,13 @@ func (k *site) trip(ctx context.Context, msg *MsgTrip, who sdk.AccAddress) (*Msg
 	return res, k.savePlayer(ctx, who, &player)
 }
 
-// attack looks up a land that is to be attacked, and how many neighbours help it.
-func (k *site) attack(ctx context.Context, w World, number uint32, attacker string) (l LandNFT, helpers int, err error) {
+// attack looks up a land that is to be attacked.
+func (k *site) attack(ctx context.Context, number uint32, attacker string) (l LandNFT, err error) {
 	l, found, err := k.land(ctx, number)
-	if err != nil {
-		return l, 0, err
+	if err == nil && (!found || l.Owner == attacker) {
+		err = sdkerrors.ErrInvalidRequest.Wrap("only a land of somebody else can be attacked")
 	}
-	if !found || l.Owner == attacker {
-		return l, 0, sdkerrors.ErrInvalidRequest.Wrap("only a land of somebody else can be attacked")
-	}
-	for _, beside := range Around(number) {
-		n, found, err := k.land(ctx, beside)
-		if err != nil {
-			return l, 0, err
-		}
-		if found && w.Helps(n, attacker) {
-			helpers++
-		}
-	}
-	return l, helpers, nil
+	return l, err
 }
 
 // ---------- The doors ----------
@@ -512,6 +506,10 @@ func (srv server) GiveLand(ctx context.Context, msg *MsgGiveLand) (*MsgGiveLandR
 	if l.Owner == msg.Owner {
 		return nil, sdkerrors.ErrInvalidRequest.Wrap("this land is theirs already")
 	}
+	if c := l.Challenge; c != nil && sdk.UnwrapSDKContext(ctx).BlockTime().Unix() < c.Until {
+		return nil, sdkerrors.ErrInvalidRequest.Wrap("a rival has challenged this land. Wait until the hour is over")
+	}
+	l.BannerUntil = 0 // the new owner decides anew
 	if err := s.count(ctx, msg.Owner, -1); err != nil {
 		return nil, err
 	}
@@ -535,6 +533,20 @@ func (srv server) GiveAnimal(ctx context.Context, msg *MsgGiveAnimal) (*MsgGiveA
 	}
 	if a.Owner, err = srv.newOwner(msg.To); err != nil {
 		return nil, err
+	}
+	if a.FoundBy == msg.Owner && a.Owner != msg.Owner {
+		who, err := address("owner", msg.Owner)
+		if err != nil {
+			return nil, err
+		}
+		p, err := s.player(ctx, who)
+		if err != nil {
+			return nil, err
+		}
+		p.does(ctx, maresLabour)
+		if err := s.savePlayer(ctx, who, &p); err != nil {
+			return nil, err
+		}
 	}
 	return &MsgGiveAnimalResponse{}, s.saveAnimal(ctx, &a)
 }
@@ -602,7 +614,21 @@ func (s server) Player(ctx context.Context, req *QueryPlayerRequest) (*QueryPlay
 	return res, err
 }
 
-// harvest works out what waits on an own land, and marks it as collected. The caller keeps the land and the goods.
+// stock puts goods into somebody's store.
+func (s *site) stock(ctx context.Context, owner string, goods Goods) error {
+	who, err := address("owner", owner)
+	if err != nil {
+		return err
+	}
+	p, err := s.player(ctx, who)
+	if err != nil {
+		return err
+	}
+	p.Goods = p.Goods.Plus(goods)
+	return s.savePlayer(ctx, who, &p)
+}
+
+// harvest works out what waits on an own land, with the stake of a rival who failed there, and marks it as collected. The caller keeps the land and the goods.
 func (s *site) harvest(ctx context.Context, owner string, number uint32) (l LandNFT, w World, waiting Goods, err error) {
 	l, found, err := s.land(ctx, number)
 	if err != nil {
@@ -622,7 +648,7 @@ func (s *site) harvest(ctx context.Context, owner string, number uint32) (l Land
 	}
 	_, waiting = w.Harvest(l, now.BlockTime().Unix())
 	l.Collected = now.BlockTime().Unix()
-	return l, w, waiting, nil
+	return l, w, waiting.Plus(l.Won(l.Collected)), nil
 }
 
 func (srv server) Collect(ctx context.Context, msg *MsgCollect) (*MsgCollectResponse, error) {
@@ -643,7 +669,7 @@ func (srv server) Collect(ctx context.Context, msg *MsgCollect) (*MsgCollectResp
 		if err != nil {
 			return nil, err
 		}
-		res.Goods = res.Goods.plus(waiting)
+		res.Goods = res.Goods.Plus(waiting)
 		if err := s.saveLand(ctx, &l); err != nil {
 			return nil, err
 		}
@@ -655,7 +681,7 @@ func (srv server) Collect(ctx context.Context, msg *MsgCollect) (*MsgCollectResp
 	if err != nil {
 		return nil, err
 	}
-	p.Goods = p.Goods.plus(res.Goods)
+	p.Goods = p.Goods.Plus(res.Goods)
 	if g := res.Goods; g.Wood+g.Ore+g.Fish+g.Grain >= applesWanted {
 		p.does(ctx, applesLabour)
 	}
@@ -687,7 +713,14 @@ func (srv server) Build(ctx context.Context, msg *MsgBuild) (*MsgBuildResponse, 
 		return nil, err
 	}
 	cost = p.Pays(cost)
-	left, enough := p.Goods.plus(waiting).minus(cost)
+	has := p.Goods.Plus(waiting)
+	if msg.Swap {
+		now := sdk.UnwrapSDKContext(ctx)
+		now.GasMeter().ConsumeGas(harvestWork/workPerGas, "work out a harvest")
+		daily, _ := w.Harvest(l, now.BlockTime().Unix())
+		cost = has.Swap(cost, daily)
+	}
+	left, enough := has.minus(cost)
 	if !enough {
 		return nil, sdkerrors.ErrInvalidRequest.Wrapf("it takes %d wood, %d ore, %d fish and %d grain", cost.Wood, cost.Ore, cost.Fish, cost.Grain)
 	}
@@ -704,7 +737,95 @@ func (srv server) Build(ctx context.Context, msg *MsgBuild) (*MsgBuildResponse, 
 	return &MsgBuildResponse{Size_: l.Buildings[msg.Building]}, s.savePlayer(ctx, who, &p)
 }
 
-// Drill adds hoplites and says how they stand. It works while a rival holds the harvest too.
+// Banner raises the red banner for a week from now.
+func (srv server) Banner(ctx context.Context, msg *MsgBanner) (*MsgBannerResponse, error) {
+	s, err := srv.open(ctx, msg.Planet)
+	if err != nil {
+		return nil, err
+	}
+	l, found, err := s.land(ctx, msg.Number)
+	if err != nil {
+		return nil, err
+	}
+	now := sdk.UnwrapSDKContext(ctx).BlockTime().Unix()
+	switch {
+	case !found || l.Owner != msg.Owner:
+		return nil, sdkerrors.ErrUnauthorized.Wrap("this is not your land")
+	case s.world(ctx).Asleep(l):
+		return nil, sdkerrors.ErrInvalidRequest.Wrap("this camp sleeps under water")
+	case now < l.PeaceUntil:
+		return nil, sdkerrors.ErrInvalidRequest.Wrap("there is peace on this land for now")
+	}
+	l.BannerUntil = now + BannerDays*Day
+	return &MsgBannerResponse{}, s.saveLand(ctx, &l)
+}
+
+// Challenge announces an attack: the stake is set aside, and the defence stays as it is now.
+func (srv server) Challenge(ctx context.Context, msg *MsgChallenge) (*MsgChallengeResponse, error) {
+	s, err := srv.open(ctx, msg.Planet)
+	if err != nil {
+		return nil, err
+	}
+	who, err := address("player", msg.Player)
+	if err != nil {
+		return nil, err
+	}
+	l, err := s.attack(ctx, msg.Number, msg.Player)
+	if err != nil {
+		return nil, err
+	}
+	from, found, err := s.land(ctx, msg.From)
+	if err != nil {
+		return nil, err
+	}
+	p, err := s.player(ctx, who)
+	if err != nil {
+		return nil, err
+	}
+	now, w := sdk.UnwrapSDKContext(ctx), s.world(ctx)
+	at := now.BlockTime().Unix()
+	switch {
+	case p.HoldsUntil > at:
+		return nil, sdkerrors.ErrInvalidRequest.Wrap("one challenge or one conquered harvest at a time")
+	case !found || from.Owner != msg.Player || !from.Open(at) || w.Asleep(from):
+		return nil, sdkerrors.ErrInvalidRequest.Wrap("only a land under your own red banner sends you to a rival")
+	case !l.Open(at):
+		return nil, sdkerrors.ErrInvalidRequest.Wrap("no red banner flies there. Nobody attacks this land")
+	case w.Asleep(l):
+		return nil, sdkerrors.ErrInvalidRequest.Wrap("this camp sleeps under water")
+	}
+	now.GasMeter().ConsumeGas(harvestWork/workPerGas, "work out a harvest")
+	daily, _ := w.Harvest(l, at)
+	stake, enough := p.Goods.Stake(daily)
+	if !enough {
+		return nil, sdkerrors.ErrInvalidRequest.Wrap("your store has less than this land gives in a week. A rival risks as much as the owner")
+	}
+	helpers := 0
+	for _, beside := range Around(msg.Number) {
+		n, found, err := s.land(ctx, beside)
+		if err != nil {
+			return nil, err
+		}
+		if found && w.Helps(n, msg.Player) {
+			helpers++
+		}
+	}
+	if err := s.stock(ctx, l.Owner, l.Won(at)); err != nil { // of an earlier one that nobody has collected
+		return nil, err
+	}
+	c := Challenge{Player: msg.Player, Raid: l.Defence(helpers), Until: at + ChallengeFor, Stake: stake}
+	l.Challenge, l.PeaceUntil = &c, c.Until+NewPeaceDays*Day
+	if err := s.saveLand(ctx, &l); err != nil {
+		return nil, err
+	}
+	p.Goods, _ = p.Goods.minus(stake)
+	p.HoldsUntil = c.Until
+	now.EventManager().EmitEvent(sdk.NewEvent("challenge", sdk.NewAttribute("player", msg.Player), sdk.NewAttribute("land", fmt.Sprint(msg.Number))))
+	return &MsgChallengeResponse{Stake: stake, Raid: c.Raid, Until: c.Until}, s.savePlayer(ctx, who, &p)
+}
+
+// Drill adds hoplites and says how they stand. It works while a rival holds the harvest too. A challenge that is open
+// keeps the defence it began with.
 func (srv server) Drill(ctx context.Context, msg *MsgDrill) (*MsgDrillResponse, error) {
 	s, err := srv.open(ctx, msg.Planet)
 	if err != nil {
@@ -718,7 +839,6 @@ func (srv server) Drill(ctx context.Context, msg *MsgDrill) (*MsgDrillResponse, 
 	if err != nil {
 		return nil, err
 	}
-	now := sdk.UnwrapSDKContext(ctx).BlockTime().Unix()
 	switch {
 	case !found || l.Owner != msg.Owner:
 		return nil, sdkerrors.ErrUnauthorized.Wrap("this is not your land")
@@ -728,8 +848,6 @@ func (srv server) Drill(ctx context.Context, msg *MsgDrill) (*MsgDrillResponse, 
 		return nil, sdkerrors.ErrInvalidRequest.Wrap("this changes nothing")
 	case msg.Hoplites > MostHoplites || l.Hoplites+msg.Hoplites > MostHoplites:
 		return nil, sdkerrors.ErrInvalidRequest.Wrapf("a camp has room for %d hoplites", MostHoplites)
-	case now-l.Drilled < DrillRest:
-		return nil, sdkerrors.ErrInvalidRequest.Wrap("a defence can be changed once an hour")
 	}
 	p, err := s.player(ctx, who)
 	if err != nil {
@@ -741,7 +859,6 @@ func (srv server) Drill(ctx context.Context, msg *MsgDrill) (*MsgDrillResponse, 
 		return nil, sdkerrors.ErrInvalidRequest.Wrapf("it takes %d ore, %d fish and %d grain", cost.Ore, cost.Fish, cost.Grain)
 	}
 	p.Goods = left
-	l.HoplitesBefore, l.FormationBefore, l.Drilled = l.Hoplites, l.Formation, now
 	l.Hoplites, l.Formation = l.Hoplites+msg.Hoplites, msg.Formation
 	if err := s.saveLand(ctx, &l); err != nil {
 		return nil, err

@@ -83,14 +83,14 @@ func (s server) AskPlanet(ctx context.Context, msg *MsgAskPlanet) (*MsgAskPlanet
 	return &MsgAskPlanetResponse{}, s.save(ctx, named(askPrefix, msg.World), &a)
 }
 
-// pay sends an ask's fee out, and forgets the ask.
-func (s server) pay(ctx context.Context, a PlanetAsk, to sdk.AccAddress) error {
+// settle lets an ask's fee go somewhere, and forgets the ask.
+func (s server) settle(ctx context.Context, a PlanetAsk, pay func(fee math.Int) error) error {
 	fee, ok := math.NewIntFromString(a.Fee)
 	if !ok {
 		return sdkerrors.ErrLogic.Wrap("fee")
 	}
 	if fee.IsPositive() {
-		if err := s.bank.SendCoinsFromModuleToAccount(ctx, ModuleName, to, coins(fee)); err != nil {
+		if err := pay(fee); err != nil {
 			return err
 		}
 	}
@@ -114,7 +114,9 @@ func (s server) DropPlanet(ctx context.Context, msg *MsgDropPlanet) (*MsgDropPla
 	if a.Owner != msg.Owner {
 		return nil, sdkerrors.ErrUnauthorized.Wrap("only whoever asked can take the fee back")
 	}
-	return &MsgDropPlanetResponse{}, s.pay(ctx, a, who)
+	return &MsgDropPlanetResponse{}, s.settle(ctx, a, func(fee math.Int) error {
+		return s.bank.SendCoinsFromModuleToAccount(ctx, ModuleName, who, coins(fee))
+	})
 }
 
 func (s server) FindPlanet(ctx context.Context, msg *MsgFindPlanet) (*MsgFindPlanetResponse, error) {
@@ -129,6 +131,9 @@ func (s server) FindPlanet(ctx context.Context, msg *MsgFindPlanet) (*MsgFindPla
 	if err != nil {
 		return nil, err
 	}
+	if a.Owner != msg.Solver {
+		return nil, sdkerrors.ErrUnauthorized.Wrap("only the owner of a game opens its planet")
+	}
 	now := sdk.UnwrapSDKContext(ctx)
 	// Taken before the check, so nobody can make the validators work for nothing.
 	now.GasMeter().ConsumeGas(planetWork/workPerGas, "look at a planet")
@@ -142,7 +147,7 @@ func (s server) FindPlanet(ctx context.Context, msg *MsgFindPlanet) (*MsgFindPla
 	if err != nil {
 		return nil, err
 	}
-	if err := s.pay(ctx, a, solver); err != nil {
+	if err := s.settle(ctx, a, func(fee math.Int) error { return s.share(ctx, fee) }); err != nil {
 		return nil, err
 	}
 
@@ -176,8 +181,8 @@ func (s server) FindPlanet(ctx context.Context, msg *MsgFindPlanet) (*MsgFindPla
 		return nil, err
 	}
 	now.EventManager().EmitEvent(sdk.NewEvent("planet_opened", sdk.NewAttribute("planet", fmt.Sprint(id)), sdk.NewAttribute("name", a.Name),
-		sdk.NewAttribute("world", a.World), sdk.NewAttribute("founder", a.Owner), sdk.NewAttribute("paid", a.Fee)))
-	return &MsgFindPlanetResponse{Planet: id, Paid: a.Fee}, p.savePlayer(ctx, founder, &Player{Freed: 1, Lands: 1, Landed: true})
+		sdk.NewAttribute("world", a.World), sdk.NewAttribute("founder", a.Owner)))
+	return &MsgFindPlanetResponse{Planet: id}, p.savePlayer(ctx, founder, &Player{Freed: 1, Lands: 1, Landed: true})
 }
 
 func (s server) Planets(ctx context.Context, req *QueryPlanetsRequest) (*QueryPlanetsResponse, error) {

@@ -8,7 +8,7 @@ import (
 	sdkerrors "github.com/cosmos/cosmos-sdk/types/errors"
 )
 
-// A player chooses one god of a planet as patron, once, and gets one small gift. And twelve labours, as those of Heracles,
+// A player chooses one god of a planet as patron, once in each age of its sea, and gets one small gift. And twelve labours, as those of Heracles,
 // each give a title. Neither is a coin or an NFT, and nobody can sell them.
 
 // Patron is a god to choose from.
@@ -71,7 +71,7 @@ var Labours = [...]Labour{
 	{"The stables of Augeas", "Make a building as big as it gets", "Mover of rivers", 0},
 	{"The birds of Stymphalos", "Beat the birds in their lair and come home", "Rattler of bronze", 4},
 	{"The bull of Crete", "Beat the bull in its lair and come home", "Bull tamer", 5},
-	{"The mares of Diomedes", "Conquer a rival’s camp", "Horse tamer", 0},
+	{"The mares of Diomedes", "Give an animal you won over to somebody else, or conquer a rival’s camp", "Horse tamer", 0},
 	{"The belt of Hippolyta", "Free a land where cyclopes live", "Guest of the Amazons", 0},
 	{"The cattle of Geryon", "Reach this planet on your own ship", "Crosser of the ocean", 0},
 	{"The apples of the Hesperides", "Bring in 500 goods with one harvest", "Gardener of the west", 0},
@@ -134,14 +134,17 @@ func (srv server) Patron(ctx context.Context, msg *MsgPatron) (*MsgPatronRespons
 	if err != nil {
 		return nil, err
 	}
+	age := s.rules.AgesSince(s.Born, sdk.UnwrapSDKContext(ctx).BlockTime().Unix())
 	switch {
 	case msg.God < 1 || int(msg.God) > len(Patrons):
 		return nil, sdkerrors.ErrInvalidRequest.Wrap("there is no such god to choose")
-	case p.Patron > 0:
-		return nil, sdkerrors.ErrInvalidRequest.Wrapf("%s is your patron on this planet, and stays", Patrons[p.Patron-1].God)
+	case p.Patron == msg.God:
+		return nil, sdkerrors.ErrInvalidRequest.Wrapf("%s is your patron already", Patrons[p.Patron-1].God)
+	case p.Patron > 0 && p.PatronAge == age:
+		return nil, sdkerrors.ErrInvalidRequest.Wrapf("%s is your patron until the next age begins", Patrons[p.Patron-1].God)
 	case p.Trips == 0:
 		return nil, sdkerrors.ErrInvalidRequest.Wrap("the gods look at you after your first trip on this planet")
 	}
-	p.Patron = msg.God
+	p.Patron, p.PatronAge = msg.God, age
 	return &MsgPatronResponse{}, s.savePlayer(ctx, who, &p)
 }
