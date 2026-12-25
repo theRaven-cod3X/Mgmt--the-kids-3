@@ -52,7 +52,7 @@
   <div class="foot">
     <div class="corner">
       <button type="button" id="practice" data-open="practice-box" aria-haspopup="dialog">Practice</button>
-      <a class="button" id="out" href="realm.html">Out into the world</a>
+      <button type="button" id="out" aria-haspopup="dialog">World map</button>
       <button type="button" id="go-walk" data-tip="Walk through the city yourself"><canvas id="own-face" width="104" height="104" aria-hidden="true"></canvas>Walk</button>
       <canvas id="mini" width="260" height="260" role="img" aria-label="Mini map, north is up. Press it to go there."></canvas>
     </div>
@@ -77,6 +77,24 @@
   </div>
 </main>
 
+<dialog id="world-box" class="world" aria-labelledby="world-title">
+  <header class="bar"><button type="button" class="go" data-close>To the city</button><div><h2 id="world-title">The world</h2><small id="world-sum"></small></div><button type="button" id="world-pace" aria-label="Pause or go on">❚❚</button></header>
+  <div class="field">
+    <canvas id="globe" tabindex="0" role="application" aria-label="Map of the world" aria-describedby="world-keys"></canvas>
+    <p class="unseen" id="world-keys">Arrow keys choose a field. Enter sends somebody there. Plus and minus change the distance, Q and X turn the view, N turns it back, and H leads to your city.</p>
+    <p class="told" id="world-told" role="status"></p>
+    <div class="eyes" role="group" aria-label="View of the world">
+      <button type="button" id="world-left" aria-label="Turn the view to the left">↺</button><button type="button" id="world-right" aria-label="Turn the view to the right">↻</button>
+      <button type="button" id="world-closer" aria-label="Closer">+</button><button type="button" id="world-farther" aria-label="Farther away">−</button>
+    </div>
+  </div>
+  <section class="spot" aria-label="Chosen field">
+    <div aria-live="polite"><h3 id="field-name"></h3><p id="field-about"></p></div>
+    <div class="acts" id="field-acts"></div>
+    <div id="field-plan" hidden></div>
+  </section>
+  <nav class="acts" aria-label="World"><button type="button" id="world-home">Your city</button><button type="button" id="world-places" aria-expanded="false">Places</button><a class="button" id="world-walk" href="realm.html">Go on foot</a></nav>
+</dialog>
 <dialog id="store-box" aria-labelledby="store-title">
   <header><h2 id="store-title">Stores</h2><button type="button" data-close data-tip="Return to the city">Done</button></header>
   <p class="quiet" id="capacity"></p>
@@ -309,6 +327,8 @@
   <h3>Research</h3><p>From a village on, build an academy beside a road. It learns one step at a time: the water wheel opens the mill, the oven opens the bakehouse, the saw opens the sawmill, smithing opens the smithy, grafting gives fruit for cakes, and games open the sports hall. A step costs goods and a few hours, and while they learn they eat bread, or grain if there is none. If something runs out they wait, and nothing is lost. A ship that founds a city takes along what you have learned.</p>
   <h3>Bread, cakes and tools</h3><p>The mill makes flour, the bakehouse makes bread, and with fruit it can bake cakes instead. A smokehouse takes meat or fish. Makers leave the last 30 grain and 30 timber in the store, and the sawmill the last 40 timber. Axes, picks and sickles from the smithy make timber yards, quarries, iron works and fields a quarter faster, and wear out with work. Iron alone makes nothing faster any more. Meat comes only from wild game. The animals that help you, the strays and your dog are friends.</p>
   <h3>The sports hall</h3><p>With 12 bread and 6 smoked food a day there is wrestling and running. Homes up to 18 plots away are more content, and builders work a tenth faster. Without them the hall is closed until there is more.</p>
+  <h3>The world map</h3><p>Press “World map” beside the small map. Fog lies over all that nobody from your cities has seen. Press a field and send somebody: volunteers go from ten people on, trained units go farther and hold against raiders. You choose the goal and who goes, and after that they decide by themselves. An outpost pushes your border, sees far and sends goods home every morning. A watchtower, a yard or a shrine beside it makes it stronger.</p>
+  <p>The golden line is your border. Where it meets the ground of a town, the stronger side has the field, and nobody fights for it. Your city grows stronger with its size, its towers, the moot, the shrine, the academy and the temple. A town that your people have visited makes room. Close to raiders your area is smaller.</p>
   <h3>Expeditions</h3><p>After “The watch” an armoury makes arms, a provisions house packs travel food, and a training yard turns people of your city into scouts, spear guards or riders. Each unit has five people, and their work rests while they are away. Choose a place, who goes, how much spare food, and one order for the whole trip. Then they follow their own program, and you read their story when they are back. Scouts find the way in storms, spear guards hold against wolves and raiders. Hurt people rest at home for two days. Spare grain, which is all above half of your store, goes along first, three for one travel food. Who goes on boldly brings a third more if all goes well, and may lose a unit that stays in a village if it does not. Food that was not needed comes home.</p>
   <h3>Market day</h3><p>Once a week neighbours take the grain that a village can spare and leave a decoration on the market square. It is there to be looked at.</p>
   <h3>Twelve guests</h3><p>The twelve animals of the Chinese zodiac come to a town by themselves, one after another, once the place they like is there. Press one, and it tells you something useful. Each year of the city has 28 days and belongs to one of them, with a small gift. The birth date you type shows your soul animal. While you play as it, its gift counts in every year.</p>

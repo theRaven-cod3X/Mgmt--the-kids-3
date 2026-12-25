@@ -184,3 +184,17 @@ dialog h3{margin-top:20px}dialog p{margin-top:8px}
 .voices li{padding:12px 14px;background:var(--raise);clip-path:var(--steps);font-size:1.1rem;font-weight:700}.town #speech,.town #fuss,.town #court{padding:8px 14px;font-weight:850}
 
 .born{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.5rem),1fr));gap:10px;margin-top:12px}.born label{display:grid;gap:4px;font-weight:700}.born select{width:100%;min-height:48px;font:inherit;padding:8px;color:var(--word);background:var(--raise);border:2px solid var(--rule)}#soul-box .sheet{padding-block:16px}.soul{display:block;width:160px;height:120px;margin:8px auto 0}.looks fieldset.mine{display:block}.looks .mine .soul{float:left;margin:0 12px 6px 0;width:112px;height:84px}.looks .mine button{display:block;width:100%;clear:both;margin-top:8px;padding:12px}.looks .mine p{font-weight:500;margin-bottom:8px}#soul-no:empty{display:none}
+/* The map of the world fills the window. */
+.town .world{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;clip-path:none;overflow:hidden}
+.world[open]{display:grid;grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr)}
+.world>.bar{position:static;flex-wrap:nowrap;margin:0;border:0;padding:6px max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));gap:10px}
+.world>.bar>div{flex:1 1 0;min-width:0;text-align:center}.world>.bar h2{font-size:1.25rem;line-height:1.1}.world>.bar small{display:block;color:var(--quiet);font-weight:650;font-size:.9rem;line-height:1.2}
+.world .field{position:relative;overflow:hidden;background:#5B6F86}#globe{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}#globe:focus-visible{outline:4px solid #FFC857;outline-offset:-4px}
+.world .eyes{top:10px;grid-template-columns:repeat(2,44px)}.world .eyes button{width:44px;min-height:44px}
+.world .told{top:26%}
+.world .spot{margin:0;padding:8px 12px 4px;border-top:4px solid var(--rule);max-height:min(44dvh,330px);overflow-y:auto;background:var(--ground)}
+.world .spot h3{margin:0;font-size:1.25rem}.world .spot p{margin:2px 0 0;line-height:1.35}.world .spot .acts{padding-top:8px}
+.world>nav{padding:6px 12px max(8px,env(safe-area-inset-bottom))!important;background:var(--ground)}
+.world>nav>*{flex:1 1 0!important;min-height:44px;font-size:min(1rem,4.2vw)!important;line-height:1.1;padding:4px 8px 8px!important}
+@media(min-width:760px) and (min-height:520px){.world .spot,.world>nav{padding-inline:max(16px,calc(50vw - 400px))!important}}
+@media(max-height:480px){.world>nav>*{padding-inline:2px!important}.world .spot .acts{gap:6px}.world[open]{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) minmax(0,46vw)}.world>.bar{grid-column:1/-1}.world .field{grid-row:2/4}.world .spot{max-height:none;border-top:0;border-left:4px solid var(--rule)}.world>nav{border-left:4px solid var(--rule)}}

@@ -1,4 +1,5 @@
 // Display choices only. No extra fields in the saved city and no use of the simulation's random stream.
+import { POST, mostPosts, outside } from './world.js';
 import { FOLK, PLENTY, REPAIRS, TEMPLE } from './balance.js';
 import { GOALS, GOODS, KINDS, landed, room, swapped, swapsOf, SIZE, STAGES, angry, bored, doing, banquet, idle, fed, fit, flows, ground, hinder, holds, larder, needed, network, people, repairs, supply, waits, wants, what, wide } from './city-rules.js';
 import { waiting } from './folk.js';
@@ -172,6 +173,8 @@ function chores(city, work, pays) {
   if (!city.party && pays(banquet(city))) add('feast', 6, { text: 'There is beer enough for a feast.', dialog: 'hall-box', at: 'feast' });
   const full = GOODS.find((g) => city.goods[g] >= most * 0.9); if (full && landed(city) && swapped(city).length < swapsOf(city)) add('swap', 2, { text: `Your store is full of ${full}. See what travellers give for it.`, dialog: 'swap-box' });
   if (city.polis?.fair?.held && !city.polis.fair.until) add('market', 7, { item: city.items.find((i) => i.kind === 'market'), text: 'See what the neighbours left on the market square.' });
+  if (outside(city).posts.length < mostPosts(city) && pays(POST.cost)) add('outpost', 4, { text: 'Your city can look after one more outpost. It pushes your border and finds goods.', dialog: 'world-box' });
+  if (!outside(city).away.length) add('world', 3, { text: 'Fog lies over the world. Send somebody out to look.', dialog: 'world-box' });
   add('stroll', 4, { walk: true, text: 'Take a walk through your city and greet the people.' });
   const crowded = !city.party && city.items.find((i) => i.kind === 'home' && !i.left && doing(city, i).word === 'crowded'); if (crowded) add('crowded', 7, { item: crowded, text: 'Too many homes touch this one.' });
   return all;
@@ -187,6 +190,7 @@ export const SMALL = {
   study: { text: 'See what an academy can learn.', dialog: 'study-box', from: 1 },
   names: { text: 'Look who lives here now. Some have a wish.', dialog: 'folk-box', from: 1 },
   list: { text: 'See all your buildings in one list.', dialog: 'list-box', from: 1 },
+  world: { text: 'Open the world map. Fog lies over all that nobody has seen, and you can send people into it.', dialog: 'world-box', from: 1 },
   linden: { text: 'Go to the council under the linden. It shows how your village grows.', dialog: 'hall-box', from: 1 },
   stroll: { text: 'Walk through your village. It has grown.', walk: true, from: 1 },
 };
