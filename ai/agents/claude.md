@@ -482,3 +482,8 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - `new-version` holds the opened keyring while it runs, so that a vote of 14 minutes is not missed for a passphrase. It signs only for the proposal with exactly this name and program. The practice members get a filter (`crowd.only`) and touch nothing else. With real days it does what can be done now and names the next time.
 - New code is always `charter`, so `propose --upgrade` sets the kind by itself.
 - Rehearsed without systemd: a stand-in for `systemctl` that runs the units, with Podman's own `quadlet -dryrun` for the containers, `cgroups="disabled"` in `containers.conf`, and a network namespace. `iproute2` has to be installed.
+
+## No version is skipped (25 Dec 2026)
+- The chain keeps the number of versions it has under `versions` among the modules' versions (`query upgrade module-versions`). A line in `app/versions.go` is known by its place, so new ones only go at the end.
+- The practice chain of 25 December 2026 began before that. `lastUnwritten` in `app/upgrades.go` says what it began with, and `GetDoneHeight` what it took since.
+- It works when it is in the new program. The program that stops needs none of it.

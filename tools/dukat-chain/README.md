@@ -242,6 +242,7 @@ On a laptop `deploy/dukat-upgrade.sh` does all of it, with `dukat-wallet new-ver
 **For whoever changes the chain's rules.** Every change to what a block does is a new version, also a small one:
 
 - Add a line to `app/versions.go` with a new name, the stores of modules that are new, and what else has to change once. Never take a line out.
+- The members may vote straight for a later version. Then the steps of all versions between run too, the oldest first, after the modules' own migrations. So a step may meet stored data that is newer than its own version.
 - If a module's stored data changes shape, raise its `ConsensusVersion` and register a migration. The first block of the new version runs it.
 - Changed contracts in `app/wasm` replace the old ones in the same block and keep what they have stored. Their `migrate` is the place to change that.
 - Rehearse it: `rehearse/upgrade_test.go` takes four validators from one program to the next.

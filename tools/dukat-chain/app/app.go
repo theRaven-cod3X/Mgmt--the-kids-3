@@ -361,7 +361,9 @@ func (a *App) InitChainer(ctx sdk.Context, req *abci.RequestInitChain) (*abci.Re
 		return nil, err
 	}
 	// What each module looks like in the first block, so a later version knows from where it migrates.
-	if err := a.Upgrade.SetModuleVersionMap(ctx, a.modules.GetVersionMap()); err != nil {
+	begins := a.modules.GetVersionMap()
+	begins[stepsKey] = uint64(len(versions))
+	if err := a.Upgrade.SetModuleVersionMap(ctx, begins); err != nil {
 		return nil, err
 	}
 	res, err := a.modules.InitGenesis(ctx, a.codec, state)

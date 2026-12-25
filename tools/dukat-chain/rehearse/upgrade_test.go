@@ -82,6 +82,48 @@ func decided(name string, sum [sha256.Size]byte, at int64) [3]string {
 `, name, sum, at)}
 }
 
+// withoutDaily takes the module daily out of the program again.
+var withoutDaily = [][3]string{
+	{"app.go", "\"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/daily\"\n", "\n"},
+	{"app.go", "realm.StoreKey, daily.StoreKey,", "realm.StoreKey,"},
+	{"app.go", "\t\tdaily.NewAppModule(daily.NewKeeper(service(keys[daily.StoreKey]))),\n", ""},
+	{"app.go", "envelope.ModuleName, daily.ModuleName)", "envelope.ModuleName)"},
+	{"app.go", "realm.ModuleName, daily.ModuleName,", "realm.ModuleName,"},
+	{"versions.go", "\nimport \"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/daily\"\n", ""},
+	{"versions.go", "\t{name: \"world-of-the-day\", stores: []string{daily.StoreKey}},\n", ""},
+	{"genesis.go", "\"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/daily\"\n", "\n"},
+	{"genesis.go", ", daily.StoreKey}", "}"},
+}
+
+// TestAChainTakesTheVersionsBetween votes straight for the version after the world of the day. The chain begins as the
+// practice chain of 25 December 2026 did, without a word about the versions it has.
+func TestAChainTakesTheVersionsBetween(t *testing.T) {
+	next := changed(t, newer("later")...)
+	data, err := os.ReadFile(next)
+	require.NoError(t, err)
+	const at = 12
+	before := program
+	t.Cleanup(func() { program = before })
+	program = changed(t, append([][3]string{decided("later", sha256.Sum256(data), at),
+		{"app.go", "\tbegins[stepsKey] = uint64(len(versions))\n", ""}}, withoutDaily...)...)
+	v := network(t, 1)[0]
+	v.start()
+	v.reach(at - 1)
+	time.Sleep(3 * time.Second)
+	require.EqualValues(t, at, v.height())
+	require.NotContains(t, v.run("query", "upgrade", "module-versions", "--output", "json"), `"versions"`)
+	v.stop(syscall.SIGTERM)
+
+	program = next
+	v.start()
+	v.reach(at + 3)
+	require.Contains(t, v.run("query", "daily", "day", "--output", "json"), fmt.Sprintf(`"height": "%d"`, at), "the version between came along")
+	require.Regexp(t, `"name": ?"versions",\s*"version": ?"5"`, v.run("query", "upgrade", "module-versions", "--output", "json"))
+	v.stop(syscall.SIGKILL)
+	v.start()
+	v.reach(at + 6)
+}
+
 // TestTheWorldOfTheDayComesToARunningChain takes a chain from the program without the module daily to this one.
 func TestTheWorldOfTheDayComesToARunningChain(t *testing.T) {
 	data, err := os.ReadFile(program)
@@ -89,16 +131,7 @@ func TestTheWorldOfTheDayComesToARunningChain(t *testing.T) {
 	const at = 16
 	next := program
 	t.Cleanup(func() { program = next })
-	program = changed(t, decided("world-of-the-day", sha256.Sum256(data), at),
-		[3]string{"app.go", "\"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/daily\"\n", "\n"},
-		[3]string{"app.go", "realm.StoreKey, daily.StoreKey,", "realm.StoreKey,"},
-		[3]string{"app.go", "\t\tdaily.NewAppModule(daily.NewKeeper(service(keys[daily.StoreKey]))),\n", ""},
-		[3]string{"app.go", "envelope.ModuleName, daily.ModuleName)", "envelope.ModuleName)"},
-		[3]string{"app.go", "realm.ModuleName, daily.ModuleName,", "realm.ModuleName,"},
-		[3]string{"versions.go", "\nimport \"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/daily\"\n", ""},
-		[3]string{"versions.go", "\t{name: \"world-of-the-day\", stores: []string{daily.StoreKey}},\n", ""},
-		[3]string{"genesis.go", "\"github.com/theRaven-cod3X/Mgmt--the-kids-3/tools/dukat-chain/daily\"\n", "\n"},
-		[3]string{"genesis.go", ", daily.StoreKey}", "}"})
+	program = changed(t, append([][3]string{decided("world-of-the-day", sha256.Sum256(data), at)}, withoutDaily...)...)
 
 	v := network(t, 1)[0]
 	v.start()

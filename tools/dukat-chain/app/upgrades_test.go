@@ -21,6 +21,7 @@ import (
 	"github.com/cosmos/cosmos-sdk/crypto/keys/secp256k1"
 	"github.com/cosmos/cosmos-sdk/server"
 	simtestutil "github.com/cosmos/cosmos-sdk/testutil/sims"
+	"github.com/cosmos/cosmos-sdk/types/module"
 	upgradetypes "github.com/cosmos/cosmos-sdk/x/upgrade/types"
 )
 
@@ -140,4 +141,55 @@ func TestTheNewProgramTakesOver(t *testing.T) {
 	versions = nil
 	c.App = open()
 	stops("upgrade handler is missing for second")
+}
+
+// TestNoVersionIsSkipped lets the members vote straight for the last of three new versions.
+func TestNoVersionIsSkipped(t *testing.T) {
+	was := versions
+	t.Cleanup(func() { versions = was })
+	var ran []string
+	runs := func(name string) step {
+		return step{name: name, change: func(context.Context, *App) error { ran = append(ran, name); return nil }}
+	}
+	home, db := t.TempDir(), dbm.NewMemDB()
+	open := func() *App {
+		next := t.TempDir() // the contracts' folder stays locked until this process ends
+		require.NoError(t, os.CopyFS(next, os.DirFS(home)))
+		home = next
+		return New(log.NewNopLogger(), db, true, simtestutil.AppOptionsMap{flags.FlagHome: home}, baseapp.SetChainID("dukat-workshop-test"))
+	}
+	versions = []step{runs("first")}
+	c := newChainOn(t, open(), 1, nil)
+	take := func(name string, all ...step) {
+		t.Helper()
+		at := c.LastBlockHeight() + 3
+		require.NoError(t, c.decide(&upgradetypes.MsgSoftwareUpgrade{Authority: c.assembly.Authority,
+			Plan: upgradetypes.Plan{Name: name, Info: strings.Repeat("0f", 32), Height: at}}))
+		for c.LastBlockHeight() < at-1 {
+			c.block(5*time.Second, nil)
+		}
+		_, err := c.FinalizeBlock(&abci.RequestFinalizeBlock{Height: at, Time: c.now.Add(5 * time.Second), ProposerAddress: c.signers[0].PubKey().Address()})
+		require.ErrorContains(t, err, "NEEDED")
+		versions = all
+		c.App = open()
+		c.block(5*time.Second, nil)
+		c.block(5*time.Second, nil)
+	}
+	four := []step{runs("first"), runs("second"), runs("third"), runs("fourth")}
+	take("fourth", four...)
+	require.Equal(t, []string{"second", "third", "fourth"}, ran, "the oldest first, and not the one it began with")
+	take("sixth", append(four, runs("fifth"), runs("sixth"))...)
+	require.Equal(t, []string{"second", "third", "fourth", "fifth", "sixth"}, ran, "none twice")
+
+	// A chain from before this was written down began with "red-banners" at the latest.
+	versions = append(was[:3:3], runs("sixth"), runs("seventh"))
+	had, err := c.had(c.ctx(), module.VersionMap{})
+	require.NoError(t, err)
+	require.Equal(t, 4, had, "it took the sixth")
+	versions = append(was[:3:3], runs("other"), runs("seventh"))
+	had, err = c.had(c.ctx(), module.VersionMap{})
+	require.NoError(t, err)
+	require.Equal(t, 3, had)
+	_, err = c.had(c.ctx(), module.VersionMap{stepsKey: 9})
+	require.ErrorContains(t, err, "9 versions")
 }
