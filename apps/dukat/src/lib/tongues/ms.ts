@@ -2109,7 +2109,7 @@ export const words: Book = {
 	'Planet {0}': 'Planet {0}',
 	'Planet {0}, growing now': 'Planet {0}, sedang membesar',
 	'The next planet begins by itself as soon as this one is ready.': 'Planet seterusnya bermula sendiri sebaik sahaja yang ini siap.',
-	'Its land is now a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'Tanahnya kini sebahagian daripada Dunia Blok. Semua orang boleh berjalan di planet pertama, dan kapal belayar ke planet yang kemudian.',
+	'Within a few minutes its land becomes a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'Dalam beberapa minit tanahnya menjadi sebahagian daripada Dunia Blok. Semua orang boleh berjalan di planet pertama, dan kapal belayar ke planet yang kemudian.',
 	'False drawings': 'Lukisan palsu',
 	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'Setiap pengesah menyemak lukisan pengesah lain. Yang palsu pertama ialah amaran. Setiap yang berikutnya mengurangkan 5% pegangan pengesah yang menghantarnya.',
 	'{0} false, the last one on planet {1}': '{0} palsu, yang terakhir di planet {1}',

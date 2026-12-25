@@ -2109,7 +2109,7 @@ export const words: Book = {
 	'Planet {0}': '행성 {0}',
 	'Planet {0}, growing now': '행성 {0}, 지금 자라는 중',
 	'The next planet begins by itself as soon as this one is ready.': '이 행성이 완성되면 다음 행성이 저절로 시작돼요.',
-	'Its land is now a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': '이 행성의 땅은 이제 블록 세계의 일부예요. 첫 행성은 누구나 걸을 수 있고, 다음 행성들은 배를 타고 가요.',
+	'Within a few minutes its land becomes a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': '몇 분 안에 이 행성의 땅이 블록 세계의 일부가 돼요. 첫 행성은 누구나 걸을 수 있고, 다음 행성들은 배를 타고 가요.',
 	'False drawings': '잘못된 그림',
 	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': '모든 검증인이 서로의 그림을 확인해요. 첫 번째 잘못된 그림은 경고예요. 그다음부터는 보낸 검증인의 스테이킹이 매번 5%씩 줄어요.',
 	'{0} false, the last one on planet {1}': '잘못된 그림 {0}개, 마지막은 행성 {1}',

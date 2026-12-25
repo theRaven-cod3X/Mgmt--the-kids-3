@@ -2109,7 +2109,7 @@ export const words: Book = {
 	'Planet {0}': '{0}. bolygó',
 	'Planet {0}, growing now': '{0}. bolygó, most nő',
 	'The next planet begins by itself as soon as this one is ready.': 'A következő bolygó magától elkezdődik, amint ez kész.',
-	'Its land is now a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'A földje most már a Kockavilágok része. Az első bolygón mindenki sétálhat, a későbbiekre hajó megy.',
+	'Within a few minutes its land becomes a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'Néhány percen belül a földje a Kockavilágok része lesz. Az első bolygón mindenki sétálhat, a későbbiekre hajó megy.',
 	'False drawings': 'Hamis rajzok',
 	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'Minden validátor ellenőrzi a többiek rajzait. Az első hamis rajz figyelmeztetés. Minden további a beküldő validátor lekötésének 5%-ába kerül.',
 	'{0} false, the last one on planet {1}': '{0} hamis, az utolsó a(z) {1}. bolygón',

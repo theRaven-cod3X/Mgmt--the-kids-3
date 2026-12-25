@@ -2109,7 +2109,7 @@ export const words: Book = {
 	'Planet {0}': '惑星 {0}',
 	'Planet {0}, growing now': '惑星 {0}（成長中）',
 	'The next planet begins by itself as soon as this one is ready.': 'この惑星ができあがると、次の惑星がひとりでに始まります。',
-	'Its land is now a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'その土地は、いまではブロックの世界の一部です。最初の惑星はだれでも歩けて、あとの惑星へは船で行きます。',
+	'Within a few minutes its land becomes a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': '数分のうちに、その土地はブロックの世界の一部になります。最初の惑星はだれでも歩けて、あとの惑星へは船で行きます。',
 	'False drawings': 'まちがった図',
 	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'どのバリデーターも、ほかのバリデーターの図を確かめます。最初のまちがいは警告です。その後は 1 回ごとに、送ったバリデーターのステークが 5% 減ります。',
 	'{0} false, the last one on planet {1}': 'まちがい {0} 回、最後は惑星 {1}',

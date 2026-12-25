@@ -2109,7 +2109,7 @@ export const words: Book = {
 	'Planet {0}': 'Gezegen {0}',
 	'Planet {0}, growing now': 'Gezegen {0}, şimdi büyüyor',
 	'The next planet begins by itself as soon as this one is ready.': 'Bu gezegen hazır olur olmaz sıradaki kendiliğinden başlar.',
-	'Its land is now a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'Toprağı artık Blok Dünyaları’nın bir parçası. İlk gezegende herkes yürüyebilir, sonrakilere ise bir gemi gider.',
+	'Within a few minutes its land becomes a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'Birkaç dakika içinde toprağı Blok Dünyaları’nın bir parçası olur. İlk gezegende herkes yürüyebilir, sonrakilere ise bir gemi gider.',
 	'False drawings': 'Yanlış çizimler',
 	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'Her doğrulayıcı diğerlerinin çizimlerini denetler. İlk yanlış çizim bir uyarıdır. Sonraki her biri, onu gönderen doğrulayıcının payının %5’ine mal olur.',
 	'{0} false, the last one on planet {1}': '{0} yanlış, sonuncusu gezegen {1} üzerinde',

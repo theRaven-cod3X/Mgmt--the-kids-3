@@ -2109,7 +2109,7 @@ export const words: Book = {
 	'Planet {0}': '行星 {0}',
 	'Planet {0}, growing now': '行星 {0}，正在生长',
 	'The next planet begins by itself as soon as this one is ready.': '这颗行星一完成，下一颗就会自动开始。',
-	'Its land is now a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': '它的土地现在是方块世界的一部分。第一颗行星人人都能行走，之后的行星要坐船去。',
+	'Within a few minutes its land becomes a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': '几分钟之内，它的土地就会成为方块世界的一部分。第一颗行星人人都能行走，之后的行星要坐船去。',
 	'False drawings': '错误的图案',
 	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': '每位验证者都会检查其他人的图案。第一次出错是警告。之后每错一次，送出它的验证者就会失去 5% 的质押。',
 	'{0} false, the last one on planet {1}': '{0} 次错误，最近一次在行星 {1}',

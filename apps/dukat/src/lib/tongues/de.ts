@@ -2109,7 +2109,7 @@ export const words: Book = {
 	'Planet {0}': 'Planet {0}',
 	'Planet {0}, growing now': 'Planet {0}, wächst gerade',
 	'The next planet begins by itself as soon as this one is ready.': 'Der nächste Planet beginnt von selbst, sobald dieser fertig ist.',
-	'Its land is now a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'Sein Land gehört jetzt zu den Blockwelten. Auf dem ersten Planeten können alle gehen, und zu den späteren fährt ein Schiff.',
+	'Within a few minutes its land becomes a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'In wenigen Minuten gehört sein Land zu den Blockwelten. Auf dem ersten Planeten können alle gehen, und zu den späteren fährt ein Schiff.',
 	'False drawings': 'Falsche Zeichnungen',
 	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'Jeder Validator prüft die Zeichnungen der anderen. Die erste falsche ist eine Warnung. Jede weitere kostet den Validator, der sie geschickt hat, 5 % seines Stakes.',
 	'{0} false, the last one on planet {1}': '{0} falsch, zuletzt auf Planet {1}',

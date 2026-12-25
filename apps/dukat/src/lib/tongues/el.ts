@@ -2109,7 +2109,7 @@ export const words: Book = {
 	'Planet {0}': 'Πλανήτης {0}',
 	'Planet {0}, growing now': 'Πλανήτης {0}, μεγαλώνει τώρα',
 	'The next planet begins by itself as soon as this one is ready.': 'Ο επόμενος πλανήτης αρχίζει μόνος του μόλις είναι έτοιμος αυτός.',
-	'Its land is now a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'Η γη του είναι τώρα μέρος των Κόσμων των Κύβων. Στον πρώτο πλανήτη μπορούν να περπατήσουν όλοι, και στους επόμενους πάει ένα πλοίο.',
+	'Within a few minutes its land becomes a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'Σε λίγα λεπτά η γη του γίνεται μέρος των Κόσμων των Κύβων. Στον πρώτο πλανήτη μπορούν να περπατήσουν όλοι, και στους επόμενους πάει ένα πλοίο.',
 	'False drawings': 'Ψευδή σχέδια',
 	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'Κάθε επικυρωτής ελέγχει τα σχέδια των άλλων. Το πρώτο ψευδές είναι προειδοποίηση. Κάθε επόμενο κοστίζει στον επικυρωτή που το έστειλε το 5% του μεριδίου του.',
 	'{0} false, the last one on planet {1}': 'Ψευδή: {0}, το τελευταίο στον πλανήτη {1}',

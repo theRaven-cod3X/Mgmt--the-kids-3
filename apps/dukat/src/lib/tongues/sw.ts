@@ -2109,7 +2109,7 @@ export const words: Book = {
 	'Planet {0}': 'Sayari {0}',
 	'Planet {0}, growing now': 'Sayari {0}, inakua sasa',
 	'The next planet begins by itself as soon as this one is ready.': 'Sayari inayofuata inaanza yenyewe mara tu hii ikiwa tayari.',
-	'Its land is now a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'Ardhi yake sasa ni sehemu ya Dunia za Matofali. Kila mtu anaweza kutembea kwenye sayari ya kwanza, na meli huenda kwenye zile za baadaye.',
+	'Within a few minutes its land becomes a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'Ndani ya dakika chache ardhi yake inakuwa sehemu ya Dunia za Matofali. Kila mtu anaweza kutembea kwenye sayari ya kwanza, na meli huenda kwenye zile za baadaye.',
 	'False drawings': 'Michoro isiyo sahihi',
 	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'Kila mthibitishaji hukagua michoro ya wengine. Mchoro wa kwanza usio sahihi ni onyo. Kila unaofuata unamgharimu mthibitishaji aliyeutuma 5% ya dhamana yake.',
 	'{0} false, the last one on planet {1}': 'Isiyo sahihi: {0}, wa mwisho kwenye sayari {1}',

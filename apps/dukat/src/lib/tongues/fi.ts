@@ -2109,7 +2109,7 @@ export const words: Book = {
 	'Planet {0}': 'Planeetta {0}',
 	'Planet {0}, growing now': 'Planeetta {0}, kasvaa nyt',
 	'The next planet begins by itself as soon as this one is ready.': 'Seuraava planeetta alkaa itsestään heti, kun tämä on valmis.',
-	'Its land is now a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'Sen maa on nyt osa Palikkamaailmoja. Ensimmäisellä planeetalla voivat kävellä kaikki, ja myöhemmille pääsee laivalla.',
+	'Within a few minutes its land becomes a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'Muutamassa minuutissa sen maasta tulee osa Palikkamaailmoja. Ensimmäisellä planeetalla voivat kävellä kaikki, ja myöhemmille pääsee laivalla.',
 	'False drawings': 'Väärät piirrokset',
 	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'Jokainen validaattori tarkistaa muiden piirrokset. Ensimmäinen väärä on varoitus. Jokainen seuraava maksaa sen lähettäneelle validaattorille 5 % osuudesta.',
 	'{0} false, the last one on planet {1}': 'Vääriä: {0}, viimeisin planeetalla {1}',

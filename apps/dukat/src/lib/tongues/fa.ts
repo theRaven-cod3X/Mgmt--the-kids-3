@@ -2109,7 +2109,7 @@ export const words: Book = {
 	'Planet {0}': 'سیارهٔ {0}',
 	'Planet {0}, growing now': 'سیارهٔ {0}، اکنون در حال رشد',
 	'The next planet begins by itself as soon as this one is ready.': 'سیارهٔ بعدی به محض آماده شدن این یکی خودبه‌خود آغاز می‌شود.',
-	'Its land is now a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'زمین آن اکنون بخشی از دنیاهای بلوکی است. همه می‌توانند روی سیارهٔ نخست راه بروند و به سیاره‌های بعدی کشتی می‌رود.',
+	'Within a few minutes its land becomes a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'ظرف چند دقیقه زمین آن بخشی از دنیاهای بلوکی می‌شود. همه می‌توانند روی سیارهٔ نخست راه بروند و به سیاره‌های بعدی کشتی می‌رود.',
 	'False drawings': 'طرح‌های نادرست',
 	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'هر اعتبارسنج طرح‌های دیگران را بررسی می‌کند. نخستین طرح نادرست یک هشدار است. هر طرح نادرست بعدی 5٪ از سپردهٔ اعتبارسنجی را که آن را فرستاده می‌گیرد.',
 	'{0} false, the last one on planet {1}': '{0} نادرست، آخری روی سیارهٔ {1}',

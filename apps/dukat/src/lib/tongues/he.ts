@@ -2109,7 +2109,7 @@ export const words: Book = {
 	'Planet {0}': 'כוכב לכת {0}',
 	'Planet {0}, growing now': 'כוכב לכת {0}, גדל עכשיו',
 	'The next planet begins by itself as soon as this one is ready.': 'כוכב הלכת הבא מתחיל מעצמו ברגע שזה מוכן.',
-	'Its land is now a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'האדמה שלו היא עכשיו חלק מעולמות הקוביות. כולם יכולים ללכת על כוכב הלכת הראשון, ואל הבאים שטה ספינה.',
+	'Within a few minutes its land becomes a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'תוך כמה דקות האדמה שלו נעשית חלק מעולמות הקוביות. כולם יכולים ללכת על כוכב הלכת הראשון, ואל הבאים שטה ספינה.',
 	'False drawings': 'ציורים שגויים',
 	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'כל מאמת בודק את הציורים של האחרים. הציור השגוי הראשון הוא אזהרה. כל אחד אחריו עולה 5% מההפקדה של המאמת ששלח אותו.',
 	'{0} false, the last one on planet {1}': 'שגויים: {0}, האחרון בכוכב לכת {1}',

@@ -74,7 +74,7 @@
 		<h2>{t('Generation {0} of {1}', planet.generation, planet.readyAt)}</h2>
 		<div class="bar" style="margin:12px 0" aria-hidden="true"><i class="fill" style:--w="{Math.min(100, (100 * planet.generation) / (planet.readyAt || 1))}%"></i></div>
 		<p>{t('It has {0} squares now.', square(planet.side))} {planet.left ? t('Time until it is ready: about {0}.', until(planet.left * PACE, 0)) : t('It is ready and changes no more.')}</p>
-		<p class="quiet small" style="margin-top:8px">{planet.left ? t('The next planet begins by itself as soon as this one is ready.') : t('Its land is now a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.')}</p>
+		<p class="quiet small" style="margin-top:8px">{planet.left ? t('The next planet begins by itself as soon as this one is ready.') : t('Within a few minutes its land becomes a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.')}</p>
 	</div>
 	{#if planet.left}
 		<div class="block" style="margin-top:14px"><h2>{race ? t('The race for new ground') : t('Nobody looks for new ground now')}</h2>
@@ -95,7 +95,7 @@
 		<p class="quiet">{t('Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.')}</p>
 		<ul class="list" style="margin-top:12px">
 			{#each planet.faults as f, i (i)}
-				<li class="row"><div><p><b>{f.name}</b>{#if f.mine} · {t('yours')}{/if} · {t('{0} false, the last one on planet {1}', f.count, f.planet)}</p>
+				<li class="row"><div><p><b>{f.name}</b>{#if f.mine}{' · '}{t('yours')}{/if} · {t('{0} false, the last one on planet {1}', f.count, f.planet)}</p>
 					{#if f.burned}<p class="quiet small">{t('It has lost {0}.', coins(f.burned))}</p>{/if}
 					{#if f.topUpBy}<p class="wrong small">{t('Its own stake has to be back at 1,000 DUKT by {0}. Otherwise it may have to rest.', day(f.topUpBy))}</p>{/if}</div></li>
 			{:else}<li class="quiet">{t('Nothing so far')}</li>{/each}
@@ -106,7 +106,7 @@
 		<p class="quiet">{t('Worlds won against Pip are planted once they have settled. Their owners keep them as they are.')}</p>
 		<ul class="list" style="margin-top:12px">
 			{#each planet.planted as w (w.world)}
-				<li class="row"><p><b>{t('World {0}', w.world.slice(0, 6))}</b> · {square(w.side)}{#if w.owner === app.me?.address} · {t('yours')}{/if}</p></li>
+				<li class="row"><p><b>{t('World {0}', w.world.slice(0, 6))}</b> · {square(w.side)}{#if w.owner === app.me?.address}{' · '}{t('yours')}{/if}</p></li>
 			{:else}<li class="quiet">{t('Nothing so far')}</li>{/each}
 		</ul>
 	</section>

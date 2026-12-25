@@ -2109,7 +2109,7 @@ export const words: Book = {
 	'Planet {0}': 'Hành tinh {0}',
 	'Planet {0}, growing now': 'Hành tinh {0}, đang lớn lên',
 	'The next planet begins by itself as soon as this one is ready.': 'Hành tinh tiếp theo tự bắt đầu ngay khi hành tinh này sẵn sàng.',
-	'Its land is now a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'Vùng đất của nó giờ là một phần của Thế giới Khối. Ai cũng có thể đi bộ trên hành tinh đầu tiên, và có tàu đến các hành tinh sau.',
+	'Within a few minutes its land becomes a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'Trong vài phút, vùng đất của nó trở thành một phần của Thế giới Khối. Ai cũng có thể đi bộ trên hành tinh đầu tiên, và có tàu đến các hành tinh sau.',
 	'False drawings': 'Hình vẽ sai',
 	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'Mỗi trình xác thực kiểm tra hình vẽ của những trình khác. Hình sai đầu tiên là lời cảnh báo. Mỗi hình sai sau đó làm trình xác thực đã gửi nó mất 5% ký gửi.',
 	'{0} false, the last one on planet {1}': '{0} hình sai, hình cuối ở hành tinh {1}',

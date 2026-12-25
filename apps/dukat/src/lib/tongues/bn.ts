@@ -2109,7 +2109,7 @@ export const words: Book = {
 	'Planet {0}': 'গ্রহ {0}',
 	'Planet {0}, growing now': 'গ্রহ {0}, এখন বাড়ছে',
 	'The next planet begins by itself as soon as this one is ready.': 'এটি তৈরি হলেই পরের গ্রহ নিজে থেকে শুরু হয়।',
-	'Its land is now a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'এর ভূমি এখন ব্লকের জগতের অংশ। প্রথম গ্রহে সবাই হাঁটতে পারে, আর পরেরগুলোতে জাহাজ যায়।',
+	'Within a few minutes its land becomes a part of The Block Worlds. Everyone can walk on the first planet, and a ship goes to the later ones.': 'কয়েক মিনিটের মধ্যে এর ভূমি ব্লকের জগতের অংশ হয়ে যায়। প্রথম গ্রহে সবাই হাঁটতে পারে, আর পরেরগুলোতে জাহাজ যায়।',
 	'False drawings': 'ভুল ছবি',
 	'Every validator checks the drawings of the others. The first false one is a warning. Each later one costs 5% of the stake of the validator that sent it.': 'প্রতিটি ভ্যালিডেটর অন্যদের ছবি যাচাই করে। প্রথম ভুল ছবিটি একটি সতর্কতা। পরের প্রতিটির জন্য যে ভ্যালিডেটর সেটি পাঠিয়েছে তার স্টেকের 5% যায়।',
 	'{0} false, the last one on planet {1}': '{0}টি ভুল, শেষটি গ্রহ {1}-এ',
