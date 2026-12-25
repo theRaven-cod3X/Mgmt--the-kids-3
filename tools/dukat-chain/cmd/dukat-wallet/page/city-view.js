@@ -1,9 +1,9 @@
 // Display choices only. No extra fields in the saved city and no use of the simulation's random stream.
-import { FOLK, REPAIRS, TEMPLE } from './balance.js';
-import { GOALS, KINDS, SIZE, STAGES, angry, bored, doing, fed, fit, flows, ground, hinder, holds, larder, needed, network, people, repairs, supply, waits, wants, what, wide } from './city-rules.js';
-import { WANTED, councilOf, progress } from './council.js';
+import { FOLK, PLENTY, REPAIRS, TEMPLE } from './balance.js';
+import { GOALS, KINDS, SIZE, STAGES, angry, bored, doing, banquet, idle, fed, fit, flows, ground, hinder, holds, larder, needed, network, people, repairs, supply, waits, wants, what, wide } from './city-rules.js';
+import { WANTED, asked, away, councilOf, progress } from './council.js';
 import { STEPS, closed, hindered, knows, spare } from './craft.js';
-import { ready, untrained } from './journey.js';
+import { UNITS, ready, untrained } from './journey.js';
 import { TROUBLES } from './polis.js';
 
 const seasons = [
@@ -33,6 +33,11 @@ export function streets(city) {
 const CRAFTS = [['mill', 'Build a mill. Flour is the way to bread.'], ['bakehouse', 'Build a bakehouse and bake bread.'], ['sawmill', 'Build a sawmill for boards.'], ['smithy', 'Build a smithy for tools.'], ['lodge', 'Build a hunting lodge beside the forest.'], ['smokehouse', 'Build a smokehouse. The sports hall needs its food.'], ['sports', 'Build a sports hall.'], ['armoury', 'Build an armoury for your first unit.'], ['provisions', 'Build a provisions house. Travellers must eat.'], ['drill', 'Build a training yard.']];
 // The first suggestions lead to a preview. An inspection never buys or removes anything.
 export function nextStep(city) {
+  const step = advice(city), p = city.polis; if (!step.wait || city.best > 1 || city.minutes < (p?.rest || 0)) return step;
+  const small = Object.entries(SMALL).find(([k, s]) => !p?.tried?.includes(k) && city.best >= (s.from || 0)); return small ? { ...small[1], small: small[0] } : step;
+}
+/** What the city needs next. `wait` is set if the player can only wait for it. */
+function advice(city) {
   const has = (kind) => city.items.some((i) => i.kind === kind), homes = city.items.filter((i) => i.kind === 'home'), done = homes.filter((h) => !h.left), p = city.polis, folk = people(city);
   const rate = flows(city), use = wants(city), mend = repairs(city), begun = (kind) => city.items.some((i) => i.kind === kind && i.left), busy = needed(city);
   /** The goods that are missing: a work that wins them if they come too slowly, or how long it takes. */
@@ -40,13 +45,14 @@ export function nextStep(city) {
     const [good, much] = Object.entries(cost).find(([g, n]) => city.goods[g] < n), short = Math.ceil(much - city.goods[good]), more = rate[good] - use[good] - (mend[good] || 0) / 24;
     let kind = WINS[good]; const chain = [good]; // a maker that waits for its own goods is helped by whoever wins those
     while (has(kind) && !begun(kind) && KINDS[kind].takes) { const lack = Object.keys(KINDS[kind].takes).find((g) => spare(city, g, kind) < 3); if (!lack || chain.includes(lack)) break; chain.push(lack); kind = WINS[lack]; }
-    if (kind && !begun(kind) && city.items.filter((i) => i.kind === kind).length <= folk / 40 && !closed(city, kind) && more * 36 < short && busy < folk && Object.entries(KINDS[kind].cost).every(([g, n]) => city.goods[g] >= n) && suggestion(city, kind)) return { kind, text: `${name} ${name === 'Repairs' ? 'need' : 'needs'} ${short} more ${good}. ${chain.length > 1 ? `The makers wait for ${chain.at(-1)}. ` : ''}${has(kind) ? `One more ${KINDS[kind].name.toLowerCase()} helps.` : KINDS[kind].about}` };
-    return { text: `${name} ${name === 'Repairs' ? 'need' : 'needs'} ${short} more ${good}. ${kind && begun(kind) ? `The builders are at work on the ${KINDS[kind].name.toLowerCase()}.` : more > 0.05 ? `That takes about ${more * 24 < short ? plural(Math.ceil(short / more / 24), 'day') : plural(Math.ceil(short / more), 'hour')}.` : chain.length > 1 ? `The makers wait for ${chain.at(-1)}.` : 'Look at what you win and use.'}`, dialog: 'store-box' };
+    if (kind === 'farm' && larder(city) >= PLENTY) kind = null; // there is enough, and time brings the rest
+    if (kind && !begun(kind) && city.items.filter((i) => i.kind === kind).length <= folk / (kind === 'farm' ? 25 : 40) && !closed(city, kind) && more * 36 < short && busy < folk && Object.entries(KINDS[kind].cost).every(([g, n]) => city.goods[g] >= n) && suggestion(city, kind)) return { kind, text: `${name} ${name === 'Repairs' ? 'need' : 'needs'} ${short} more ${good}. ${chain.length > 1 ? `The makers wait for ${chain.at(-1)}. ` : ''}${has(kind) ? `One more ${KINDS[kind].name.toLowerCase()} helps.` : KINDS[kind].about}` };
+    return { wait: true, text: `${name} ${name === 'Repairs' ? 'need' : 'needs'} ${short} more ${good}. ${kind && begun(kind) ? `The builders are at work on the ${KINDS[kind].name.toLowerCase()}.` : more > 0.05 ? `That takes about ${more * 24 < short ? plural(Math.ceil(short / more / 24), 'day') : plural(Math.ceil(short / more), 'hour')}.` : chain.length > 1 ? `The makers wait for ${chain.at(-1)}.` : 'Look at what you win and use.'}`, dialog: 'store-box' };
   };
   const pays = (cost) => Object.entries(cost).every(([g, n]) => city.goods[g] >= n);
   const work = (kind, text) => {
     if (!pays(KINDS[kind].cost)) return missing(KINDS[kind].name, KINDS[kind].cost);
-    if (['academy', 'sports', 'drill'].includes(kind) && !suggestion(city, kind)) return { text: `No road can reach a place for ${{ academy: 'an academy', sports: 'a sports hall', drill: 'a training yard' }[kind]}. Take down something beside the road.` };
+    if (['academy', 'sports', 'drill'].includes(kind) && !suggestion(city, kind)) return { text: `No road can reach a place for ${{ academy: 'an academy', sports: 'a sports hall', drill: 'a training yard' }[kind]}. Take down something beside the road.`, dialog: 'list-box' };
     if (kind === 'home' && !suggestion(city, 'home')) { const plot = quarter(city); return (plot && join(plot, 'No room is left beside your roads. Build one to new ground.')) || { text: 'No room is left for homes. Take something down or move it.', dialog: 'list-box' }; }
     return { kind, text };
   };
@@ -54,6 +60,29 @@ export function nextStep(city) {
   const join = (i, text) => { const path = lane(city, i); return path?.length ? (city.goods.stone < path.length * KINDS.road.cost.stone ? missing('This road', { stone: Math.ceil(path.length * KINDS.road.cost.stone) }) : { kind: 'road', path, text }) : null; };
   const met = network(city).met, cut = city.items.find((i) => i.kind !== 'home' && KINDS[i.kind]?.hands && i.kind !== 'orchard' && !met.has(i.id));
   const road = (i) => join(i, `Build a road from the ${KINDS[i.kind].name.toLowerCase()} to the market square. An ox cart carries twice as much.`);
+  /** The next real step for the wish that was picked. `now` is set if the player can do something about it. */
+  const wanted = (pick) => {
+    const w = WANTED[pick.id], place = { dialog: 'hall-box', at: 'council-title' }, base = pick.base || 0, baker = city.items.find((i) => i.kind === 'bakehouse' && !i.left);
+    const goods = w.party ? (city.party ? {} : banquet(city, true)) : asked(city, pick.id), short = Object.entries(goods).filter(([g, n]) => city.goods[g] < n);
+    if (short.length) {
+      const [good, n] = short[0];
+      if (good === 'bread' && baker?.bakes) return { item: baker, text: 'Tap the bakehouse and bake bread again. The council wishes for it.' };
+      if (good === 'cakes' && baker) {
+        if (!baker.bakes) return { item: baker, text: `Tap the bakehouse and bake cakes. The council wishes for them.` };
+        if (city.goods.fruit < 3 && has('orchard') && city.items.filter((i) => i.kind === 'orchard').length < 12 && !begun('orchard')) return work('orchard', 'Cakes need fruit. Plant one more orchard.');
+        return { ...place, text: `The bakehouse bakes cakes for the council: ${Math.floor(city.goods.cakes)} of ${n}.` };
+      }
+      return { ...place, ...missing(`“${w.name}”`, Object.fromEntries(short)) };
+    }
+    if (away(city)) return { ...place, text: `The cart for “${w.name}” is on its way. The next load can go in ${plural(Math.ceil(away(city) / 60), 'hour')}.` };
+    if (w.party && city.party) return { ...place, text: 'The city dances for the council. Let the feast go on.' };
+    if (w.party) return { text: 'Everything for a great feast is in store. The council wants to dance.', dialog: 'hall-box', at: 'feast', now: true };
+    if (w.build && city.items.filter((i) => i.kind === w.build[0]).length < (pick.id === 'painted' ? (w.holds(city, base) ? 0 : homes.length + 1) : base + w.build[1])) return pick.id === 'painted' && space >= 4 ? { ...place, text: 'New homes for the council’s wish wait for newcomers.' } : work(w.build[0], `The council wishes: ${low(w.text)}`);
+    if (pick.id === 'busy' && idle(city) > 0.1) { const kind = ['fishery', 'flax', 'quarry', 'amber', 'camp', 'lodge'].filter((k) => !closed(city, k) && suggestion(city, k)).sort((a, b) => city.items.filter((i) => i.kind === a).length - city.items.filter((i) => i.kind === b).length)[0]; if (kind && !begun(kind)) return work(kind, `The council wants work for every hand. Build one more: ${KINDS[kind].name.toLowerCase()}.`); }
+    if (pick.id === 'calm') { const sad = done.filter((h) => h.people).sort((a, b) => a.mood - b.mood)[0]; if (sad && sad.mood <= 50 && !w.holds(city)) return { item: sad, text: 'The council wants good days for all. See why this home is not content.' }; }
+    if (pick.id === 'trip' && !city.trip) { if (ready(city).length) return { text: 'The council wants stories from far away. Send a company out.', dialog: 'trip-box', now: true }; if (Object.keys(UNITS).some((u) => !untrained(city, u))) return { text: 'The council wants stories from far away. Train a unit.', dialog: 'trip-box', now: true }; }
+    return { ...place, text: `The council wishes: ${low(w.text)}` };
+  };
   if (!has('farm')) return work('farm', 'Grow grain on fertile soil.');
   if (cut?.kind === 'farm') { const way = road(cut); if (way) return way; }
   if (p?.trouble) return { text: `${TROUBLES[p.trouble.kind].name} tomorrow. Two people have advice.`, dialog: 'hall-box' };
@@ -93,19 +122,21 @@ export function nextStep(city) {
     const next = Object.keys(STEPS).filter((s) => !knows(city, s) && STEPS[s].needs.every((n) => knows(city, n))), school = city.items.find((i) => i.kind === 'academy');
     if (next.length && school && !school.left) {
       const baker = city.items.find((i) => i.kind === 'bakehouse' && !i.left), cakes = STEPS.games.cost.cakes;
-      if (baker && knows(city, 'graft') && next.includes('games') && !baker.bakes && city.goods.cakes < cakes) return { text: `Tap the bakehouse and bake ${cakes} cakes. The academy wants them for “Games”.` };
+      if (baker && knows(city, 'graft') && next.includes('games') && !baker.bakes && city.goods.cakes < cakes) return { item: baker, text: `Tap the bakehouse and bake ${cakes} cakes. The academy wants them for “Games”.` };
       return missing(`“${STEPS[next[0]].name}”`, STEPS[next[0]].cost);
     }
   }
   if (!city.trips && !city.trip && ready(city).length && city.goods['travel food'] >= 15) return { text: 'Your first company can set out.', dialog: 'trip-box' };
   if (!city.trips && !city.band?.length && !untrained(city, 'scouts')) return { text: 'Train your first unit.', dialog: 'trip-box' };
-  const baker = city.items.find((i) => i.kind === 'bakehouse' && !i.left);
-  if (baker?.bakes && knows(city, 'games') && (city.goods.cakes >= 60 || city.goods.fruit < 2)) return { text: 'Cakes enough. Tap the bakehouse and bake bread again.' };
-  const temple = city.items.find((i) => i.kind === 'temple'), council = councilOf(city), wish = progress(city);
+  const baker = city.items.find((i) => i.kind === 'bakehouse' && !i.left), council = councilOf(city);
+  const forWish = council?.pick && (WANTED[council.pick.id].party ? banquet(city, true).cakes : asked(city, council.pick.id).cakes) || 0; // cakes that the council waits for
+  if (baker?.bakes && knows(city, 'games') && (city.goods.cakes >= Math.max(60, forWish) || (city.goods.fruit < 2 && !forWish))) return { item: baker, text: 'Cakes enough. Tap the bakehouse and bake bread again.' };
+  const temple = city.items.find((i) => i.kind === 'temple'), wish = progress(city);
   if (temple && waits(temple)) return pays(TEMPLE[temple.paid].cost) ? { item: temple, text: `The great temple can go on: ${low(TEMPLE[temple.paid].name)}.` } : missing(TEMPLE[temple.paid].name, TEMPLE[temple.paid].cost);
   if (city.best > 2 && !temple) return work('temple', 'Begin the great temple. It grows in three parts.');
-  if (wish?.ready) return { text: `Everything for “${WANTED[council.pick.id].name}” is in store.`, dialog: 'hall-box' };
-  if (council?.offer.length && !council.pick) return { text: 'The council has three wishes.', dialog: 'hall-box' };
+  if (wish?.ready) return { text: `A load for “${WANTED[council.pick.id].name}” is ready. Send the cart.`, dialog: 'hall-box', at: 'council-title' };
+  if (council?.offer.length && !council.pick) return { text: 'The council has three wishes.', dialog: 'hall-box', at: 'council-title' };
+  const hope = council?.pick && wanted(council.pick); if (hope && (hope.kind || hope.item || hope.now)) return hope;
   if (city.best && !has('granary')) return work('granary', 'Build a granary. It holds 300 more of every good.');
   if (bored(city)) { // more people than work
     const kind = ['fishery', 'flax', 'quarry', 'amber', 'camp', 'lodge'].filter((k) => !closed(city, k)).sort((a, b) => city.items.filter((i) => i.kind === a).length - city.items.filter((i) => i.kind === b).length)[0];
@@ -113,14 +144,28 @@ export function nextStep(city) {
   }
   if (city.best > 1 && !has('masks')) return work('masks', 'Build a ring of masks.');
   const grown = STAGES[city.best + 1];
-  if (grown && folk < grown.from && space < 6 && larder(city) >= 24) return work('home', `A ${low(grown.name)} needs ${grown.from} people. Build one more home.`);
-  if (grown && folk < grown.from) return { text: `A ${low(grown.name)} needs ${grown.from} people${grown.crafts ? ` and ${grown.crafts} crafts` : ''}. ${larder(city) < FOLK.larder ? 'Newcomers want to see more food in the store.' : 'Newcomers are on their way.'}`, dialog: 'hall-box' };
+  if (grown && folk < grown.from && space < 10 && larder(city) >= 24) return work('home', `A ${low(grown.name)} needs ${grown.from} people. Build one more home.`);
+  if (grown && folk < grown.from) return { text: `A ${low(grown.name)} needs ${grown.from} people${grown.crafts ? ` and ${grown.crafts} crafts` : ''}. ${larder(city) < FOLK.larder ? 'Newcomers want to see more food in the store.' : 'Newcomers are on their way.'}`, dialog: 'hall-box', wait: true };
+  if (hope) return hope;
   const crowded = !city.party && done.find((i) => doing(city, i).word === 'crowded');
   if (crowded) return { item: crowded, text: 'Too many homes touch this one.' };
-  if (council?.pick) return { text: `The council wishes: ${low(WANTED[council.pick.id].text)}`, dialog: 'hall-box' };
   const goal = GOALS.find((g) => !city.done.includes(g.id));
   return goal ? { text: goal.text, dialog: 'goal-box' } : { text: 'Meet your citizens.', dialog: 'folk-box' };
 }
+/** Small things to do while a camp or a village has to wait for people or goods, once each and some hours apart. */
+export const SMALL = {
+  folk: { text: 'The first people have moved in. Say hello to them.', dialog: 'folk-box' },
+  dog: { text: 'Your dog wants to look nice. Choose its colour, and your own hat.', dialog: 'look-box' },
+  walk: { text: 'Take a walk through your camp.', walk: true },
+  role: { text: 'Who do you want to be here? Choose a role.', dialog: 'role-box' },
+  stores: { text: 'See what your city wins and uses.', dialog: 'store-box', from: 1 },
+  goals: { text: 'Look at your goals. Each one brings a gift.', dialog: 'goal-box', from: 1 },
+  study: { text: 'See what an academy can learn.', dialog: 'study-box', from: 1 },
+  names: { text: 'Look who lives here now. Some have a wish.', dialog: 'folk-box', from: 1 },
+  list: { text: 'See all your buildings in one list.', dialog: 'list-box', from: 1 },
+  linden: { text: 'Go to the council under the linden. It shows how your village grows.', dialog: 'hall-box', from: 1 },
+  stroll: { text: 'Walk through your village. It has grown.', walk: true, from: 1 },
+};
 const low = (s) => s[0].toLowerCase() + s.slice(1), plural = (n, one) => (n === 1 ? `one ${one}` : `${n} ${one}s`);
 /** The work that wins a good, or makes it. */
 const WINS = { timber: 'camp', stone: 'quarry', fish: 'fishery', flax: 'flax', beer: 'brewery', iron: 'bloomery', amber: 'amber', grain: 'farm', meat: 'lodge', flour: 'mill', bread: 'bakehouse', boards: 'sawmill', tools: 'smithy', 'smoked food': 'smokehouse', arms: 'armoury', 'travel food': 'provisions' };

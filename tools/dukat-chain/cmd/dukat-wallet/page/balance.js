@@ -22,15 +22,15 @@ export const LANDS = {
 };
 /** With so much in store a maker stops until it is needed again, so that boards and grain are not used up for nothing. */
 export const ENOUGH = { flour: 200, 'smoked food': 300, tools: 80, arms: 40, 'travel food': 300 };
-/** Newcomers. `every` is in minutes, `larder` is how many hours of food for all they want to see, `hungry` is how many are
+/** Newcomers. `every` is in minutes, and `soon` counts instead while a camp has fewer than `first` people, `larder` is how many hours of food for all they want to see, `hungry` is how many are
  * too few, and people leave homes with less mood than `leave`. The last `stay` people never leave, or come without looking at the store, so that every city can begin again. */
-export const FOLK = { every: 180, larder: 12, hungry: 2, leave: 25, stay: 10 };
+export const FOLK = { every: 180, soon: 60, first: 24, larder: 12, hungry: 2, leave: 25, stay: 10 };
 /** Repairs of a day, once a camp has become a village. The last `spare` timber and stone stay with the builders. Without repairs everything looks worn, and works do `worn` less. */
 export const REPAIRS = { home: { timber: 0.6, stone: 0.25 }, work: { timber: 1.5, stone: 0.75 }, spare: 20, worn: 0.1 };
 /** Idle hands. With more people than `from` and a larger share of them idle than `free`, each further hundredth weighs `each`, and all together `most` at most. */
 export const IDLE = { from: 30, free: 0.25, each: 0.8, most: 24 };
-/** How much a trouble weighs on a home if nobody prepared for it, and what raiders take of three goods. */
-export const WEIGHS = { water: 35, wolves: 30, quarrel: 30, raiders: 15, drought: 5, gate: 8, part: 0.25, most: 200 };
+/** How much a trouble weighs on a home if nobody prepared for it, and what raiders take of three goods. A third of it is felt `atOnce`, the rest within hours. */
+export const WEIGHS = { water: 35, wolves: 30, quarrel: 30, raiders: 18, atOnce: 1 / 3, drought: 5, gate: 8, part: 0.25, most: 200 };
 /** What a feast costs for each `people`, and what a great one adds. */
 export const FEAST = { people: 90, beer: 40, cakes: 60, 'smoked food': 30 };
 /** The great temple is built in three parts. Each is paid when it begins. */
@@ -41,5 +41,15 @@ export const TEMPLE = [
 ];
 /** What the city store takes from a finished trip in the world: so much of a good for each piece, up to a limit, once a day. */
 export const HAUL = { each: 10, most: 60 };
+/** Tools that a field, a yard, a quarry or iron works use up in an hour. Two smithies are enough for a city of 300. */
+export const WEAR = 0.025;
+/** With food for so many hours in store nobody needs another field. */
+export const PLENTY = 60;
+/** Minutes between two small things that Pip proposes while a young city waits. At the calm pace this is 22 seconds. */
+export const BREATH = 330;
+/** The weekly market: the day of the week, how long it lasts, the share of the store that stays, and how much a city has to spare. */
+export const FAIR = { day: 2, lasts: 1440, keep: 0.4, least: 60 };
+/** Loads that a wish for goods takes, and minutes until the cart is back for the next one. */
+export const LOADS = { of: 4, every: 1440 };
 /** Days between two wishes of the council. */
 export const WISHES = 7;

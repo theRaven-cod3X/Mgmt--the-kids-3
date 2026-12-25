@@ -1,7 +1,7 @@
 // The page of a city to try: what is chosen, how time goes by, and the view. The rules are in city-rules.js.
-import { TEMPLE } from './balance.js';
-import { SIGNS, WANTED, asked, councilOf, give as handOver, meets, pause, pickWish, progress } from './council.js';
-import { banquet, bored, goOn, plenty, portion, repairs, waits, CARGO, GATES, GOALS, GOODS, GROUNDS, HOMES, KINDS, LANDS, SHIP, SIZE, STAGES, SWAPS, aim, angry, build, clear, doing, feast, feels as moods, fit, flows, found, fresh, ground, hinder, joined, landIn, landOf, moored, needed, offers, people, pile, read as sound, stock, restore, room, send, supply, swap, swapped, tide, tread, wants, wide, what } from './city-rules.js';
+import { BREATH, TEMPLE } from './balance.js';
+import { SIGNS, WANTED, asked, away as cartBack, councilOf, give as handOver, meets, pause, pickWish, progress } from './council.js';
+import { banquet, bored, goOn, plenty, portion, repairs, waits, CARGO, GATES, GOALS, GOODS, GROUNDS, HOMES, KINDS, LANDS, SHIP, SIZE, STAGES, SWAPS, aim, angry, build, clear, doing, feast, feels as moods, fit, flows, found, fresh, ground, hinder, joined, landIn, landOf, moored, needed, offers, people, pile, read as sound, stock, restore, room, send, supply, swap, swapped, toolsOf, tide, tread, wants, wide, what } from './city-rules.js';
 import { asksFor, MEAL, STEPS, TOOLED, TOOLS, bake, closed, heardOf, hindered, knows, learn, recipe, spare } from './craft.js';
 import { CREW, ORDERS, PACK, PLACES, SPARE, UNITS, along, bandOf, depart, hold, marching, outfit, ready, shutGoal, train, units, untrained } from './journey.js';
 import { chart } from './journey-map.js';
@@ -28,6 +28,7 @@ const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 const long = (m) => (m < 60 ? `${m} min` : m < 1440 ? `${+(m / 60).toFixed(1)} h` : plural(+(m / 1440).toFixed(1), 'day'));
 const goodsOf = (cost) => Object.entries(cost).map(([g, n]) => `${n} ${g}`).join(', ');
+const few1 = (n) => String(+n.toFixed(n < 10 ? 1 : 0));
 const few = (n) => ({ 0.25: '¼', 0.5: '½' }[n] || String(n));
 const read = (land) => { try { return localStorage.getItem(slot(land)); } catch { return null; } };
 /** The city on a land, or null if there is none or it can't be read. */
@@ -219,6 +220,7 @@ function show() {
   }
   words(good.people.childNodes[2], String(folk)); words(good.people.childNodes[3], `work for ${needed(city)}`);
   words($('capacity'), `Room for ${most} of each good. Changes per hour are estimates.`);
+  { const { made, worn, rest } = toolsOf(city), some = city.goods.tools > 0 || made > 0; $('wearing').hidden = !some; if (some) words($('wearing'), rest ? `Tools: enough in store, so the smithies rest. About ${few1(worn)} are worn a day.` : `Tools: about ${few1(made)} made and ${few1(worn)} worn a day. ${made < worn ? 'More are worn than made, so another smithy, iron or boards would help.' : 'The rest stays in store.'}`); }
   const mend = Object.entries(repairs(city)).filter(([, n]) => n > 0); $('mending').hidden = !mend.length; if (mend.length) words($('mending'), `Repairs take ${mend.map(([g, n]) => `${Math.round(n)} ${g}`).join(' and ')} each morning. ${city.polis.shabby ? 'Today something was missing, so everything looks worn and works do a tenth less.' : 'Nothing breaks if they are missing, but works then do a tenth less.'}`);
   for (const [g, total] of Object.entries(totals)) words(total, g === 'people' ? String(folk) : String(Math.floor(city.goods[g])));
   $('stores').setAttribute('aria-label', `Stores. ${Object.entries(totals).map(([g, total]) => total.textContent + ' ' + g).join(', ')}`);
@@ -236,7 +238,7 @@ function show() {
   if (wishes.guide) {
     const step = nextStep(city);
     words($('next'), step.text);
-    words($('hint'), step.kind ? `Find a place · ${KINDS[step.kind].name}` : step.item ? 'Visit home' : $(step.dialog).querySelector('h2').textContent);
+    words($('hint'), step.kind ? `Find a place · ${KINDS[step.kind].name}` : step.walk ? 'Walk' : step.item ? (step.item.kind === 'home' ? 'Visit home' : `Go there · ${title(step.item)}`) : $(step.dialog).querySelector('h2').textContent);
   }
   $('tray').hidden = group < 0;
   [...$('dock').children].forEach((b, i) => { const [, , kinds] = GROUPS[i]; if (kinds.length > 1) b.setAttribute('aria-expanded', String(i === group)); b.setAttribute('aria-pressed', String(kinds.includes(tool))); });
@@ -344,7 +346,7 @@ function away() {
   $('trip-tale').hidden = !t;
   if (t) {
     words($('tale-name'), trip ? 'What they wrote home' : `Home from ${low(PLACES[t.goal].name)}`);
-    words($('tale-sum'), trip ? '' : `${Object.keys(t.load).length ? `They brought ${several(t.load)}.` : 'They brought nothing but stories.'}${t.hurt ? ` ${plural(t.hurt, 'unit')} ${t.hurt === 1 ? 'was' : 'were'} hurt and had to rest.` : ''}`);
+    words($('tale-sum'), trip ? '' : `${Object.keys(t.load).length ? `They brought ${several(t.load)}.` : 'They brought nothing but stories.'}${t.hurt ? ` ${plural(t.hurt, 'unit')} ${t.hurt === 1 ? 'was' : 'were'} hurt and had to rest.` : ''}${t.gone ? ` ${plural(t.gone, 'unit')} stayed in a village.` : ''}`);
     const now = JSON.stringify(t.story); if (now !== told2) { told2 = now; $('tale').replaceChildren(...t.story.map((l) => el('li', '', el('b', '', `Day ${l.day}: `), l.text))); }
   }
   words($('unit-word'), drill ? `${UNITS[drill.kind].name} are training, ${long(Math.ceil(drill.left / 5) * 5)} left.` : `You have ${plural(bandOf(city).length + (trip?.units.length || 0), 'unit')} of ${units(city)} that ${people(city)} people can send.`);
@@ -393,16 +395,16 @@ function council() {
 /** The wishes of the council: three to pick from, or the one that was picked and how far it is. */
 let wished = '';
 function chamber() {
-  const c = councilOf(city), p = c?.pick, far = progress(city), key = JSON.stringify([c, far, p && asked(city, p.id)]);
+  const c = councilOf(city), p = c?.pick, far = progress(city), key = JSON.stringify([c, far, p && asked(city, p.id), Math.ceil(cartBack(city) / 60)]);
   $('council').hidden = !meets(city) || !c; if ($('council').hidden || key === wished) return;
   const at = $('council').contains(document.activeElement); wished = key;
   const act = (text, does, go) => { const b = el('button', go ? 'go' : '', text); b.type = 'button'; b.addEventListener('click', () => { const news = [], no = does(news); if (no) tell(no); else if (news.length) { tell(news.at(-1)); const m = city.items.find((i) => i.kind === 'market'); flash('done', m.x, m.y, 6); } keep(); show(); }); return b; };
   const w = p && WANTED[p.id], wants = p && Object.keys(w.gives || {}).length ? asked(city, p.id) : null, days = pause(city), won = c.won.length;
   words($('council-word'), p ? `${w.name}. ${w.text} For it ${SIGNS[w.sign]} will stand on the market square. It has all the time in the world.` : days ? `The council meets again in ${plural(days, 'day')}.${won ? ` ${plural(won, 'wish', 'wishes')} came true so far.` : ''}` : 'Three things for the common good. Pick one, or none. Nothing is lost if you wait.');
-  $('wish-bar').hidden = !p; if (p) $('wish-bar').replaceChildren(...(wants ? Object.entries(wants).map(([g, n]) => bar(cap(g), `${Math.min(n, Math.floor(city.goods[g]))}/${n}`, city.goods[g] / n, '', city.goods[g] >= n)) : [bar(w.days ? 'Good days in a row' : 'So far', `${far.far}/${far.need}`, far.far / far.need, '', far.far >= far.need)]));
+  $('wish-bar').hidden = !p; if (p) $('wish-bar').replaceChildren(...(wants ? [bar('Loads on their way', `${far.far}/${far.need}`, far.far / far.need), ...Object.entries(wants).map(([g, n]) => bar(cap(g), `${Math.min(n, Math.floor(city.goods[g]))}/${n}`, city.goods[g] / n, '', city.goods[g] >= n))] : [bar(w.party ? 'Days of dancing' : w.all ? 'Good days' : w.days ? 'Good days in a row' : 'So far', `${far.far}/${far.need}`, far.far / far.need, '', far.far >= far.need)]));
   $('wishes').hidden = Boolean(p) || !c.offer.length;
-  $('wishes').replaceChildren(...(p ? [] : c.offer).map((id) => { const o = WANTED[id], g = o.gives && goodsOf(asked(city, id)), b = act('', () => pickWish(city, id)); b.replaceChildren(el('b', '', o.name), el('span', '', `${o.text}${g ? ` ${cap(g)}.` : ''}`), el('span', '', `${ADVISERS[o.side].name} likes this one. Thanks: ${SIGNS[o.sign]}.`)); return b; }));
-  $('wish-acts').replaceChildren(...(p ? [...(wants ? [act(`Hand over ${goodsOf(wants)}`, (news) => handOver(city, news), true)] : []), act('Pick another one', () => pickWish(city, null))] : []));
+  $('wishes').replaceChildren(...(p ? [] : c.offer).map((id) => { const o = WANTED[id], g = o.gives && goodsOf(asked(city, id)), b = act('', () => pickWish(city, id)); b.replaceChildren(el('b', '', o.name), el('span', '', `${o.text}${g ? ` Four loads of ${g}, one a day.` : ''}`), el('span', '', `${ADVISERS[o.side].name} likes this one. Thanks: ${SIGNS[o.sign]}.`)); return b; }));
+  $('wish-acts').replaceChildren(...(p ? [...(wants ? [act(cartBack(city) ? `The cart is back in ${plural(Math.ceil(cartBack(city) / 60), 'hour')}` : `Send ${goodsOf(wants)}`, (news) => handOver(city, news), true)] : []), act('Pick another one', () => pickWish(city, null))] : []));
   if (wants) $('wish-acts').firstChild.disabled = !far.ready;
   if (at) $('council-title').focus({ preventScroll: true });
 }
@@ -569,7 +571,9 @@ const shut = () => { for (const d of document.querySelectorAll('dialog[open]')) 
 const box = (id) => { shut(); me.keys.clear(); counted = ''; $(id).showModal(); show(); $(id).scrollTop = 0; };
 $('suggest').addEventListener('click', () => {
   const step = nextStep(city);
-  if (step.dialog) { box(step.dialog); return; }
+  if (step.small) { (city.polis.tried ||= []).push(step.small); city.polis.rest = city.minutes + BREATH; keep(); }
+  if (step.walk) { walk(); return; }
+  if (step.dialog) { box(step.dialog); if (step.at) { const at = $(step.at); at.scrollIntoView({ block: 'start' }); at.focus({ preventScroll: true }); } return; }
   if (!step.kind && !step.item) { tell(step.text); return; }
   over = null; group = -1; tool = step.kind || null; guided = !!tool; lane = step.path || null;
   spot = lane ? { x: lane[lane.length >> 1][0], y: lane[lane.length >> 1][1] } : tool ? suggestion(city, tool) : { x: step.item.x, y: step.item.y };
