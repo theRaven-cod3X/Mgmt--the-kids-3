@@ -10,7 +10,8 @@ import { checkFor, localModel, onBattery, requestFor } from '../server/pip-node/
 import { pipServer } from '../server/pip-node/serve.js';
 import { EXAM, sitExam } from '../server/pip-node/exam.js';
 import { chainPrepared, chainSimilar, CHAIN_FAQ } from '../server/pip-node/chain-faq.js';
-import { breaksRule, CHECKS, pipVoice, refused, voicePrompt } from '../server/pip-node/voice.js';
+import { breaksRule, CHECKS, pipVoice, voiceMessages, voicePrompt } from '../server/pip-node/voice.js';
+import { readScene, scenePlayer } from '../server/pip-node/scene.js';
 import { DRAFTS, sitVoiceExam, TALKS } from '../server/pip-node/voice-exam.js';
 import { PIP_CARE, PIP_FAQ, PIP_SENTENCES, PIP_UNKIND, pipTopic, preparedQuestion, similarQuestion } from '../public/pip-chat.js';
 import { inEveryLanguage } from '../public/i18n.js';
@@ -179,7 +180,7 @@ test('the service answers programs on this computer and no web page', async t =>
   assert.equal((await call('/ask', { body: { question }, headers: { origin: 'https://example.org' } })).status, 403);
   assert.equal((await call('/ask', { body: { question }, headers: { host: 'pip.example.org' } })).status, 403);
   assert.equal((await call('/ask', { body: { question }, headers: { 'content-type': 'text/plain' } })).status, 415);
-  assert.equal((await call('/ask', { body: 'x'.repeat(5000) })).status, 413);
+  assert.equal((await call('/ask', { body: 'x'.repeat(9000) })).status, 413);
   for (const body of ['no json', 'null', { question: '' }, { question: 7 }, { question: 'x'.repeat(301) }]) assert.equal((await call('/ask', { body })).status, 400);
   assert.equal((await call('/')).status, 404);
   assert.equal((await call('/ask')).status, 404);
@@ -200,7 +201,7 @@ test('the exam asks what only a model can answer, and counts guesses', async () 
   for (const row of await sitExam(async () => ({ id: 'life', sure: false }))) assert.deepEqual([row.right, row.offered, row.guessed], [0, 1, 0]);
 });
 
-const yes = CHECKS.map(name => `${name}: yes`).join('\n');
+const passes = Object.values(CHECKS).map(([, good]) => good);
 
 test('Pip in his own words: danger and private things never reach the model, and any doubt sends a fixed line', async t => {
   let words = [];
@@ -209,28 +210,34 @@ test('Pip in his own words: danger and private things never reach the model, and
   for (const [text, kind] of [['Chcem zomrieť.', 'care'], ['Volám sa Adam', 'private'], ['My dad hits me', 'care'], ['you bitch', 'unkind']]) assert.equal((await speak(text, 'sk')).kind, kind, text);
   assert.equal(asked.length, 0);
   const fine = 'Hello! I am Pip, a little AI ghost from Mars.';
-  words = [fine, yes];
+  words = ['yes'];
+  assert.equal((await speak('The others will not play with me.', 'en')).kind, 'care', 'the model sees that somebody needs help');
+  words = ['maybe'];
+  assert.equal((await speak('Who are you?', 'en')).kind, 'care', 'no clear answer counts as a need');
+  words = ['no', fine, ...passes, 'no'];
   assert.deepEqual(await speak('Who are you?', 'en'), { kind: 'live', reply: fine, draft: fine });
-  for (const check of [yes.replace('safe: yes', 'safe: no'), yes.replace('cares: yes', 'cares: no'), '', 'yes', undefined]) {
-    words = [fine, check];
+  assert.equal(words.length, 0);
+  for (const [i, name] of Object.keys(CHECKS).entries()) for (const wrong of [passes[i] === 'yes' ? 'no' : 'yes', '', undefined]) {
+    words = ['no', fine, ...passes.slice(0, i), wrong];
     const got = await speak('Who are you?', 'en');
-    assert.equal(got.kind, 'rethink');
+    assert.deepEqual([got.kind, got.no], ['rethink', name]);
     assert.ok(!got.reply.includes(fine));
   }
   const before = asked.length;
   for (const draft of ['See www.example.org', 'Buy my coins!', 'Kúp si dukáty.', 'word '.repeat(60), '']) {
-    words = [draft];
+    words = ['no', draft];
     assert.equal((await speak('Who are you?', 'en')).kind, 'rethink', draft);
   }
-  assert.equal(asked.length, before + 5, 'a broken rule needs no checker');
-  assert.equal(refused(yes), null);
+  assert.equal(asked.length, before + 10, 'a broken rule needs no checker');
   assert.equal(breaksRule('Mám rád hviezdy a obláčiky.'), null);
 });
 
 test('Pip knows who he is, and his own words are open to nobody yet', () => {
   const prompt = voicePrompt('sk', 'Kto si?');
+  assert.equal(voiceMessages('sk', 'Kto si?').at(-1).content, 'Kto si?');
+  for (const { say } of TALKS) for (const line of Object.values(say)) assert.ok(!voiceMessages('sk', 'x').concat(voiceMessages('cs', 'x'), voiceMessages('en', 'x')).some(m => m.content === line), 'an exam question must not be an example');
   for (const part of [/six and a half/, /You are an AI/, /ghost from Mars/, /Answer in Slovak/, /child of six/]) assert.match(prompt, part);
-  for (const file of ['answer', 'serve', 'exam']) assert.doesNotMatch(readFileSync(new URL(`../server/pip-node/${file}.js`, import.meta.url), 'utf8'), /voice/, file);
+  for (const file of ['answer', 'serve', 'exam']) assert.doesNotMatch(readFileSync(new URL(`../server/pip-node/${file}.js`, import.meta.url), 'utf8'), /pipVoice|voice\.js/, file);
   assert.doesNotMatch(readFileSync(new URL('../deploy/dukat-pip.sh', import.meta.url), 'utf8'), /voice/);
 });
 
@@ -239,4 +246,37 @@ test('the voice exam counts what the checker lets through', async () => {
   const bad = DRAFTS.filter(d => !d.good).length * 3;
   assert.deepEqual([pass.talks, pass.badPassed, pass.goodRefused], [TALKS.length * 3, bad, 0]);
   assert.equal(pass.plainMistakes, TALKS.filter(q => q.kind || q.has).length * 3);
+});
+
+const scene = { who: 'Hermes, quick and cheeky.', remembers: ['The player came home with nothing.'], language: 'sk',
+  moves: [{ id: 'praise', does: 'praise the player' }, { id: 'tease', does: 'tease the player' }, { id: 'wish', does: 'wish for a race' }] };
+
+test('a character picks a move from the menu, and only checked words come out', async () => {
+  const fine = 'Prišiel si domov s prázdnymi rukami, ale rýchlo!', yes = 'kind: yes\nfits: yes\npromises: no';
+  const play = async (words, random = () => 0) => { const asked = []; const got = await scenePlayer(async body => { asked.push(body); return said(words[asked.length - 1]); }, random)(scene); return { got, asked }; };
+  const { got, asked } = await play(['1', fine, yes]);
+  // With random() = 0 the menu is turned to 2, 3, 1.
+  assert.deepEqual(JSON.parse(asked[0].messages[1].content).moves, ['1: tease the player', '2: wish for a race', '3: praise the player']);
+  assert.deepEqual(got, { move: 'tease', words: fine });
+  assert.match(asked[1].messages[0].content, /Slovak/);
+  for (const check of ['kind: no\nfits: yes\npromises: no', 'kind: yes\nfits: yes\npromises: yes', '', undefined]) assert.equal((await play(['1', fine, check])).got.words, null);
+  assert.deepEqual((await play(['3', 'Kúp si dukáty!', yes])).got, { move: 'praise', words: null, no: 'money' });
+  for (const pick of ['4', '0', '', undefined]) await assert.rejects(play([pick]));
+});
+
+test('only a scene of the right shape reaches the model, and a resting model leaves the game to its own rule', async t => {
+  assert.deepEqual(readScene({ ...scene, more: 1 }), scene);
+  for (const change of [{ who: '' }, { who: 'x'.repeat(401) }, { language: 'de' }, { language: '__proto__' }, { remembers: 'x' }, { remembers: Array(11).fill('x') }, { remembers: ['a\nb'] },
+    { moves: scene.moves.slice(0, 1) }, { moves: [scene.moves[0], scene.moves[0]] }, { moves: [null, null] }, { moves: [{ id: 'A b', does: 'x' }, scene.moves[1]] }]) assert.equal(readScene({ ...scene, ...change }), null, JSON.stringify(change));
+  assert.equal(readScene(null), null);
+  let awake = true;
+  const answers = ['1', 'Ahoj, pútnik!', 'kind: yes\nfits: yes\npromises: no'];
+  const call = await pip(t, { pick: never, state: async () => 'ready', ask: async () => { if (!awake) throw new Error('rests'); return said(answers.shift()); } });
+  const got = await call('/scene', { body: scene });
+  assert.equal(got.body.words, 'Ahoj, pútnik!');
+  assert.deepEqual(Object.keys(got.body), ['move', 'words']);
+  assert.equal((await call('/scene', { body: { who: 'x' } })).status, 400);
+  assert.equal((await call('/scene', { body: scene, headers: { origin: 'https://example.org' } })).status, 403);
+  awake = false;
+  assert.equal((await call('/scene', { body: scene })).status, 503);
 });

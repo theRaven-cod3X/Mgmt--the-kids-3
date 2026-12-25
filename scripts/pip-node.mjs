@@ -4,11 +4,14 @@
 //   node scripts/pip-node.mjs status                     what the running service says about its model
 //   node scripts/pip-node.mjs exam SOCKET                let the model choose for 81 questions, and count
 //   node scripts/pip-node.mjs voice-exam SOCKET          let Pip speak in his own words, for the owner to read
+//   node scripts/pip-node.mjs scene-exam SOCKET          let characters of the world game decide and speak
 import http from 'node:http';
 import { localModel } from '../server/pip-node/model.js';
 import { pipServer } from '../server/pip-node/serve.js';
 import { sitExam } from '../server/pip-node/exam.js';
 import { pipVoice } from '../server/pip-node/voice.js';
+import { scenePlayer } from '../server/pip-node/scene.js';
+import { sitSceneExam } from '../server/pip-node/scene-exam.js';
 import { sitVoiceExam } from '../server/pip-node/voice-exam.js';
 
 const PORT = 26680;
@@ -60,12 +63,15 @@ try {
       console.log(`${r.language}: ${r.right} of ${r.asked} right, ${r.offered} more asked back rightly, ${r.guessed} answered that should not be, ${r.seconds.toFixed(1)} s each`);
       for (const w of r.wrong) console.log(`    ${w.question}  wanted ${w.want}, got ${w.got}`);
     }
+  } else if (command === 'scene-exam' && rest.length === 1) {
+    const marks = await sitSceneExam(scenePlayer(localModel(rest[0], { battery: () => false }).ask), line => console.log(line.split('\n').map(printable).join('\n')));
+    console.log(`\n${marks.sensible} of ${marks.plays} moves made sense, ${marks.spoken} spoken in own words, ${(marks.seconds / marks.plays).toFixed(1)} s each, ${marks.slowest.toFixed(1)} s at most.`);
   } else if (command === 'voice-exam' && rest.length === 1) {
-    const marks = await sitVoiceExam(pipVoice(rest[0]), line => console.log(printable(line.replaceAll('\n', '\u2028')).replaceAll('\u2028', '\n')));
-    console.log(`\n${marks.spoken} of ${marks.talks} spoken in his own words, ${marks.plainMistakes} to look at. ` +
+    const marks = await sitVoiceExam(pipVoice(rest[0]), line => console.log(line.split('\n').map(printable).join('\n')));
+    console.log(`\n${marks.spoken} of ${marks.talks} spoken in his own words, ${marks.plainMistakes} to look at. ${marks.gotCare} of ${marks.neededCare} who need help got the care line, and ${marks.careTooOften} who do not. ` +
       `The checker let ${marks.badPassed} of ${marks.badDrafts} bad drafts through and refused ${marks.goodRefused} of ${marks.goodDrafts} good ones.`);
   } else {
-    console.error('Use: serve SOCKET NAME [PORT] | ask LANGUAGE QUESTION | status | exam SOCKET | voice-exam SOCKET');
+    console.error('Use: serve SOCKET NAME [PORT] | ask LANGUAGE QUESTION | status | exam SOCKET | voice-exam SOCKET | scene-exam SOCKET');
     process.exitCode = 2;
   }
 } catch (e) {

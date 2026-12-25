@@ -75,24 +75,26 @@ export function onBattery(folder = '/sys/class/power_supply') {
 /** @param {string} socketPath @param {{ battery?: () => boolean }} [options] */
 export function localModel(socketPath, { battery = onBattery } = {}) {
   let last = Promise.resolve(), waiting = 0;
-  /** One question at a time, so the computer stays usable. @param {string} question @returns {ReturnType<import('./answer.js').Pick>} */
-  async function pick(question) {
+  /** One piece of work at a time, so the computer stays usable. @template T @param {() => Promise<T>} work @returns {Promise<T>} */
+  async function inTurn(work) {
     if (battery()) throw new Error('The model rests on battery.');
     if (waiting >= WAITING_MAX) throw new Error('The model is busy.');
     waiting++;
-    const mine = last.then(async () => {
-      const id = reply(await call(socketPath, '/v1/chat/completions', requestFor(question)));
-      if (id === undefined || !choices.includes(id)) throw new Error('The model gave no reviewed name.');
-      if (id === NONE) return { id, sure: true };
-      return { id, sure: reply(await call(socketPath, '/v1/chat/completions', checkFor(question, id))) === 'yes' };
-    });
+    const mine = last.then(work);
     last = mine.then(() => {}, () => {});
     try { return await mine; } finally { waiting--; }
   }
+  /** @param {string} question @returns {ReturnType<import('./answer.js').Pick>} */
+  const pick = question => inTurn(async () => {
+    const id = reply(await ask(socketPath, requestFor(question)));
+    if (id === undefined || !choices.includes(id)) throw new Error('The model gave no reviewed name.');
+    if (id === NONE) return { id, sure: true };
+    return { id, sure: reply(await ask(socketPath, checkFor(question, id))) === 'yes' };
+  });
   /** @returns {Promise<'ready' | 'battery' | 'off'>} */
   async function state() {
     if (battery()) return 'battery';
     try { await call(socketPath, '/health', undefined, 3_000); return 'ready'; } catch { return 'off'; }
   }
-  return { pick, state };
+  return { pick, state, ask: (/** @type {unknown} */ body) => inTurn(() => ask(socketPath, body)) };
 }
