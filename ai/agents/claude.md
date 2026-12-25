@@ -441,6 +441,7 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 ## Pip on a validator's computer (25 Dec 2026)
 - Answers about wallets, staking and voting live in `server/pip-node/chain-faq.js` only. Never move them to `public/`, where children ask.
 - `server/pip-node/` and `deploy/dukat-pip.sh`, guide `docs/PIP-NODE.md`. The owner chose: only reviewed answers at first, all adult members may ask later, and a second vote before a newly trained Pip takes over.
+- `voice.js` is Pip in his own words, for every age (the owner, 25 Dec 2026: he is "6.5" and has a model of his own). It is closed: only `voice-exam` runs it. Opening it to anybody, above all to children, is the owner's decision.
 - The model is held to the names of the reviewed answers by a grammar, and `answer.js` looks the word up. Never send its text on.
-- `llama-server` leaves its socket file behind after a crash and then cannot open it again, so the unit removes it before every start.
+- `llama-server` leaves its socket file behind after a crash and then cannot open it again, so the unit's own command removes it before every start. With an `ExecStartPre` for that, `PrivateNetwork` silently did nothing in a user's systemd.
 - Training the same small model gave other bytes with another number of threads or other processor instructions. The chain's training tasks pay for equal checksums only, so a learning phase needs one fixed recipe.

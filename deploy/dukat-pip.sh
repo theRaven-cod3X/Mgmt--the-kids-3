@@ -92,9 +92,9 @@ StartLimitIntervalSec=300
 StartLimitBurst=5
 
 [Service]
-# After a crash the socket file is left behind, and the server cannot open it again.
-ExecStartPre=/bin/rm -f %h/.local/share/dukat-pip/run/model.sock
-ExecStart=%h/.local/share/dukat-pip/engine/llama-server --model %h/.local/share/dukat-pip/model.gguf --host %h/.local/share/dukat-pip/run/model.sock --ctx-size 4096 --parallel 1 --threads $threads --threads-batch $threads --log-verbosity 1
+# After a crash the socket file is left behind, and the server cannot open it again. It goes here and not in an
+# ExecStartPre: with one, a user's systemd could not take the network away (seen on a laptop, 25 December 2026).
+ExecStart=/bin/sh -c 'rm -f "\$\$0"; exec "\$\$@"' %h/.local/share/dukat-pip/run/model.sock %h/.local/share/dukat-pip/engine/llama-server --model %h/.local/share/dukat-pip/model.gguf --host %h/.local/share/dukat-pip/run/model.sock --ctx-size 4096 --parallel 1 --threads $threads --threads-batch $threads --log-verbosity 1
 Environment=LD_LIBRARY_PATH=%h/.local/share/dukat-pip/engine
 # The chain and your own work come first.
 Nice=15

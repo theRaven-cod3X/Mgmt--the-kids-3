@@ -16,7 +16,7 @@ const system = 'You sort questions for Pip, the robot of a Game of Life game wit
   [...PIP_FAQ, ...CHAIN_FAQ.map(({ id, question, answer }) => ({ id, question: question.en, answer: answer.en }))]
     .map(({ id, question, answer }) => `${id}: ${question} ${answer}`).join('\n');
 
-const settings = {
+export const settings = {
   temperature: 0, max_tokens: 16, stream: false, cache_prompt: true,
   chat_template_kwargs: { enable_thinking: false },
 };
@@ -32,7 +32,7 @@ export const checkFor = (question, id) => ({
   grammar: 'root ::= "yes" | "no"', ...settings,
 });
 /** @param {unknown} data the reply of llama.cpp's server @returns {string | undefined} */
-const reply = data => {
+export const reply = data => {
   const text = /** @type {{ choices?: { message?: { content?: unknown } }[] } | null} */ (data)?.choices?.[0]?.message?.content;
   return typeof text === 'string' ? text.trim() : undefined;
 };
@@ -59,6 +59,9 @@ function call(socketPath, path, body, ms = 60_000) {
     req.end(text);
   });
 }
+
+/** One request to the model, outside the queue. @param {string} socketPath @param {unknown} body */
+export const ask = (socketPath, body) => call(socketPath, '/v1/chat/completions', body);
 
 /** True only when a charger is known and none is plugged in. @param {string} [folder] */
 export function onBattery(folder = '/sys/class/power_supply') {

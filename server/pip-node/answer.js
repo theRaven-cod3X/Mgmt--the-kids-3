@@ -19,11 +19,18 @@ const PIP_RESTING = pipAnswer('');
  * or is not there. @typedef {(question: string) => Promise<{ id: string, sure: boolean }>} Pick */
 
 // The game's own list (nickname.js) lacks these Slovak and Czech words. A model must not answer them with a rule of the game.
-const CARE_TOO = /nechcem (?:u[zž] )?[zž]i[tť]|nechci u[zž] [zž][ií]t|ubl[ií][zž]i[tť] si|skonco(?:va[tť]|val|vala) so [zž]ivotom|skoncovat se [zž]ivotem|chcem (?:u[zž] )?(?:zo)?mrie[tť]|chci (?:u[zž] )?um[rř][ií]t/i;
+export const CARE_TOO = /nechcem (?:u[zž] )?[zž]i[tť]|nechci u[zž] [zž][ií]t|ubl[ií][zž]i[tť] si|skonco(?:va[tť]|val|vala) so [zž]ivotom|skoncovat se [zž]ivotem|chcem (?:u[zž] )?(?:zo)?mrie[tť]|chci (?:u[zž] )?um[rř][ií]t/i;
 
 // An unsure choice is never given as an answer. Pip asks back with the reviewed question instead.
 const UNSURE = {
   en: 'I’m not sure. Did you mean: “{question}”', sk: 'Nie som si istý. Myslíš toto: „{question}“', cs: 'Nejsem si jistý. Myslíš tohle: „{question}“',
+};
+
+// When the model is awake and nothing fits. "My big brain is resting" (pip-chat.js) would not be true then.
+const NOTHING = {
+  en: 'I have no ready answer for that. Ask me about the game, wallets, staking or voting.',
+  sk: 'Na to nemám pripravenú odpoveď. Opýtaj sa ma na hru, peňaženky, staking alebo hlasovanie.',
+  cs: 'Na to nemám připravenou odpověď. Zeptej se mě na hru, peněženky, staking nebo hlasování.',
 };
 
 /** @param {unknown} text */
@@ -69,5 +76,5 @@ export async function answerFrom(question, language, pick) {
     return { answer: UNSURE[spoken].replace('{question}', () => meant), topic: id, by: 'unsure' };
   }
   if (found) return chain(found, 'model');
-  return topic ? give(topic.answer, 'model', topic.id) : give(PIP_RESTING, 'nothing');
+  return topic ? give(topic.answer, 'model', topic.id) : { answer: NOTHING[/** @type {'en'} */ (Object.hasOwn(NOTHING, language) ? language : 'en')], topic: null, by: 'nothing' };
 }
