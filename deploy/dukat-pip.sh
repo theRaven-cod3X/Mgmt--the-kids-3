@@ -17,6 +17,7 @@
 #   dukat-pip teach on PYTHON              teach Pip's model in the background, a few minutes at a time. PYTHON has torch,
 #                                          numpy and gguf (tools/pip-learn). It waits whenever the computer is needed
 #   dukat-pip teach off | status
+#   dukat-pip lesson NUMBER                learn the chain's small lesson of the day and print its diary (dukat-wallet work)
 #   dukat-pip remove                       take the service and its copies away. The files you installed from stay
 #
 # ENGINE is the program llama-server, or the unpacked folder it lies in. MODEL is a .gguf file. This script downloads nothing.
@@ -34,6 +35,7 @@ UNITS="$HOME/.config/systemd/user"
 PIP=dukat-pip.service
 MODEL=dukat-pip-model.service
 TEACHER=dukat-pip-teacher
+LESSON=dukat-pip-lesson.service
 SOCKET="$BASE/run/model.sock"
 MEMORY=4096 # MB, the most the model may take
 
@@ -299,7 +301,7 @@ exam() {
 # The teacher learns only the reviewed lessons that came with Pip, with fixed settings, so that other computers can do the
 # same piece and compare. What comes out changes nothing by itself.
 teach_on() { # PYTHON
-  local python course see p
+  local python course see p rules
   installed
   running "$MODEL" || die "Start Pip first: dukat-pip start"
   python="$(realpath -s "$1")"
@@ -309,29 +311,18 @@ teach_on() { # PYTHON
   mkdir -p "$BASE/teacher/$course"
   printf '%s\n' "$course" > "$BASE/teacher/now"
   p="$(printf '%s\n' "$see" | grep "^$HOME/" | tr '\n' ' ' || true)"
-  cat > "$UNITS/$TEACHER.service" << UNIT
-[Unit]
-Description=Teaches Pip's model a few pieces of its lessons
-
-[Service]
-Type=oneshot
-ExecStart="$python" %h/.local/share/dukat-pip/app/tools/pip-learn/learn.py %h/.local/share/dukat-pip/model.gguf %h/.local/share/dukat-pip/run/model.sock %h/.local/share/dukat-pip/app/server/pip-node/lessons %h/.local/share/dukat-pip/teacher/$course --threads 2 --soft 0.02 --pieces 5 --room 1500 --node http://127.0.0.1:26657
-# 75 means that the computer was needed. The timer tries again.
-SuccessExitStatus=75
-TimeoutStartSec=1h
-# It gets only what nobody else wants, and is the first to go when memory runs out.
-CPUSchedulingPolicy=idle
+  # It gets only what nobody else wants, and is the first to go when memory runs out.
+  rules="CPUSchedulingPolicy=idle
 IOSchedulingClass=idle
 Nice=19
+CPUWeight=1
 CPUQuota=200%
 MemoryMax=3500M
 MemorySwapMax=0
 OOMScoreAdjust=1000
 BindReadOnlyPaths=%h/.local/share/dukat-pip/app %h/.local/share/dukat-pip/model.gguf %h/.local/share/dukat-pip/run $p
-BindPaths=%h/.local/share/dukat-pip/teacher
 RestrictAddressFamilies=AF_INET AF_UNIX
 UMask=0077
-CPUWeight=1
 PrivateUsers=true
 ProtectSystem=strict
 ProtectHome=tmpfs
@@ -342,7 +333,33 @@ RestrictRealtime=true
 RestrictSUIDSGID=true
 LockPersonality=true
 SystemCallArchitectures=native
-SystemCallFilter=@system-service
+SystemCallFilter=@system-service"
+  cat > "$UNITS/$LESSON" << UNIT
+[Unit]
+Description=Learns the chain's small lesson of the day
+
+[Service]
+Type=oneshot
+# 75 means that the computer was needed. dukat-wallet work tries again.
+SuccessExitStatus=75
+TimeoutStartSec=50min
+EnvironmentFile=%h/.local/share/dukat-pip/lesson.env
+ExecStart="$python" %h/.local/share/dukat-pip/app/tools/pip-learn/learn.py %h/.local/share/dukat-pip/model.gguf %h/.local/share/dukat-pip/run/model.sock %h/.local/share/dukat-pip/app/server/pip-node/lessons /tmp/none --threads 2 --pieces 1 --room 1500 --node http://127.0.0.1:26657 --lesson \${NUMBER}
+StandardOutput=truncate:%h/.local/share/dukat-pip/lesson.diary
+$rules
+UNIT
+  cat > "$UNITS/$TEACHER.service" << UNIT
+[Unit]
+Description=Teaches Pip's model a few pieces of its lessons
+
+[Service]
+Type=oneshot
+ExecStart="$python" %h/.local/share/dukat-pip/app/tools/pip-learn/learn.py %h/.local/share/dukat-pip/model.gguf %h/.local/share/dukat-pip/run/model.sock %h/.local/share/dukat-pip/app/server/pip-node/lessons %h/.local/share/dukat-pip/teacher/$course --threads 2 --soft 0.02 --pieces 5 --room 1500 --node http://127.0.0.1:26657
+# 75 means that the computer was needed. The timer tries again.
+SuccessExitStatus=75
+TimeoutStartSec=1h
+BindPaths=%h/.local/share/dukat-pip/teacher
+$rules
 UNIT
   cat > "$UNITS/$TEACHER.timer" << UNIT
 [Unit]
@@ -358,6 +375,19 @@ UNIT
   systemctl --user daemon-reload
   systemctl --user enable --quiet --now "$TEACHER.timer"
   say "Pip's model now learns in the background, whenever the computer has room. To look: dukat-pip teach status"
+}
+
+lesson() { # NUMBER
+  local diary="$BASE/lesson.diary"
+  [[ "$1" =~ ^[0-9a-f]{64}$ ]] || die "The number of the day has 64 signs from 0 to f."
+  [ -f "$UNITS/$LESSON" ] || die "Turn the teacher on first: dukat-pip teach on PYTHON"
+  # Two of them would need twice the memory. The other one goes on later from its last whole piece.
+  systemctl --user stop "$TEACHER.service"
+  printf 'NUMBER=%s\n' "$1" > "$BASE/lesson.env"
+  rm -f "$diary"
+  systemctl --user start "$LESSON" || die "The lesson of the day failed. Look with: journalctl --user -u $LESSON"
+  [[ "$(cat "$diary" 2> /dev/null)" =~ ^[0-9a-z]{32}$ ]] || die "The computer was needed for something else. Try again later."
+  cat "$diary"
 }
 
 teach_off() {
@@ -379,7 +409,7 @@ teach_status() {
 }
 
 remove() {
-  if [ -f "$UNITS/$TEACHER.timer" ]; then teach_off; rm -f "${UNITS:?}/dukat-pip-teacher.service" "${UNITS:?}/dukat-pip-teacher.timer"; fi
+  if [ -f "$UNITS/$TEACHER.timer" ]; then teach_off; rm -f "${UNITS:?}/dukat-pip-teacher.service" "${UNITS:?}/dukat-pip-teacher.timer" "${UNITS:?}/dukat-pip-lesson.service"; fi
   if [ -f "$UNITS/$PIP" ]; then
     stop
     rm -f "${UNITS:?}/dukat-pip.service" "${UNITS:?}/dukat-pip-model.service"
@@ -404,6 +434,7 @@ case "${1:-}:$#" in
   back:1) back ;;
   teach:3) [ "$2" = on ] || exit 2; teach_on "$3" ;;
   teach:2) case "$2" in off) teach_off ;; status) teach_status ;; *) exit 2 ;; esac ;;
+  lesson:2) lesson "$2" ;;
   remove:1) remove ;;
-  *) sed -n '2,22p' "$SELF" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,23p' "$SELF" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
