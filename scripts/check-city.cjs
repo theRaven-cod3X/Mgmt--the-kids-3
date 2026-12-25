@@ -105,7 +105,9 @@ function serve(req, res) {
 // Measured on a laptop: 110 to 240 ms alone, up to 430 ms with four sizes side by side.
 function instrument(saves) {
   const scene = new URL(location.href).searchParams.get('scene');
-  localStorage.setItem('dukat-city-to-try', saves[scene]);
+  const refill = sessionStorage.getItem('refill'); sessionStorage.removeItem('refill');
+  if (refill) localStorage.setItem('dukat-city-to-try', refill);
+  if (scene) { localStorage.clear(); localStorage.setItem('dukat-city-to-try', saves[scene]); }
   localStorage.setItem('dukat-city-wishes', JSON.stringify({ motion: true }));
   window.framesDrawn = [];
   let calls = 0, stage = 0, terrain = 0;
@@ -276,6 +278,22 @@ async function check(browser, origin, folder, size, { saves, quay }) {
         await page.waitForSelector('#gifts canvas'); assert.equal(await page.textContent('#gifts .said'), '“<b>Good bread!</b>”');
         await page.waitForTimeout(4400); await page.locator('#gifts').scrollIntoViewIfNeeded(); await shot('gifts');
         await page.locator('#gifts button').first().click(); await shot('gift-home'); await key('Escape');
+        // Found a city on every other land, send a boat home and go back. The first city has waited.
+        const first = await page.evaluate(() => localStorage.getItem('dukat-city-to-try'));
+        for (const [n, name] of [[1, 'Jantarina'], [2, 'Medvedia'], [3, 'Sokolina']]) {
+          await click('#menu'); await click('[data-open="city-box"]');
+          if (n === 1) await shot('cities');
+          await click(`#cities [data-land="${n}"]`); await page.waitForFunction(() => !document.querySelector('dialog[open]'));
+          assert.match(await page.textContent('#stage-name'), new RegExp(name)); await page.waitForTimeout(4400); await shot('land-' + name);
+          await click('#menu'); await click('[data-open="city-box"]'); await click('#cities [data-land="0"]');
+          await page.evaluate((text) => { const c = JSON.parse(text), now = JSON.parse(localStorage.getItem('dukat-city-to-try')); if (now.goods.timber >= c.goods.timber) throw new Error('the ship was free'); sessionStorage.setItem('refill', text); }, first); // the store is full again for the next ship
+          await page.goto(origin + '/city.html'); await page.waitForFunction(() => window.framesDrawn.some(f => f.stage));
+        }
+        await click('#menu'); await click('[data-open="city-box"]'); assert.equal(await page.locator('#cities button').count(), 3);
+        await page.selectOption('#cargo', 'beer'); await click('#boat-to button:nth-child(2)');
+        assert.match(await page.textContent('#boat-word'), /40 beer to Medvedia/); await click('#boat-to button:nth-child(1)');
+        assert.match(await page.textContent('#boat-word'), /tomorrow/); await shot('boats');
+        assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('dukat-city-to-try-3')).goods.beer), 40); await key('Escape');
       }
       if (scene === 'water') { await click('#hall'); await shot('council'); await page.locator('#show-water').scrollIntoViewIfNeeded(); await shot('council-low'); await key('Escape'); await click('#dock button:nth-child(5)'); await shot('borders'); await click('#dock button:nth-child(5)'); }
       if (scene === 'angry') assert.match(await page.textContent('#street'), /3 angry homes.*1 work rests/);

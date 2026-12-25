@@ -57,19 +57,35 @@ const NEAR = { well: 12, shrine: 9, masks: 18, road: 3, foot: 12 }; // plots bet
 export const GROUNDS = { sea: 'Sea', beach: 'Beach', grass: 'Grass', soil: 'Fertile soil', slope: 'Sunny slope', forest: 'Forest', rock: 'Bare rock', iron: 'Dark rock with iron' };
 
 const wave = (n, k) => Math.sin(n * 1.7 + k) * 0.6 + Math.sin(n * 0.6 + k * 2) * 0.7;
-const VEINS = { iron: [[5, 2], [6, 1], [1, 6], [2, 5], [8, 1], [9, 1]] }; // blocks of 4 by 4 plots
-const slant = (x, y) => x + y + wave(x - y, 1);
 const steep = (far) => (far < 11 ? 4 + 2 * Math.floor((11 - far) / 3) : far < 18 ? 3 : 2);
-/** The land, plot by plot: mountains in the north, slopes below them, a forest in the west, the sea in the east. */
-export const LAND = Array.from({ length: SIZE * SIZE }, (_, i) => {
-  const a = i % SIZE, b = Math.floor(i / SIZE), x = (a + 0.5) / 4 - 0.5, y = (b + 0.5) / 4 - 0.5, far = slant(x, y);
-  for (const [ground, places] of Object.entries(VEINS)) for (const [u, v] of places) if (a >> 2 === u && b >> 2 === v) return { ground, height: steep(slant(u, v)) };
-  const shore = 20.4 + wave(y, 3) * 0.8;
-  if (x > shore) return { ground: 'sea', height: 0 };
-  if (x > shore - 1.8 && far > 12) return { ground: 'beach', height: 1 };
-  const ground = far < 11 ? 'rock' : far < 17 && x > y - 4 ? 'slope' : x + wave(y, 5) < 5.5 && y > 8.5 ? 'forest' : x > 8.5 && x < 17.5 && y > 15.5 && y < 21.5 ? 'soil' : 'grass';
-  return { ground, height: steep(far) };
-});
+/** The four lands on which the player can found a city, one on each. All have mountains in the north, a forest in the west and
+ * the sea in the east, and room for a camp around the market square. `hill` moves the mountains, `shore` and `beach` the coast,
+ * `south` lets the sea in from below, `wood` widens the forest, `soil` is the fertile ground, and `iron` lies in blocks of 4 by 4 plots. */
+export const LANDS = [
+  { name: 'Lipina', about: 'A little of everything: forest, fields, mountains and a beach.', k: 0, hill: 0, shore: 20.4, beach: 1.8, south: 99, wood: 5.5, soil: [8.5, 17.5, 15.5, 21.5], iron: [[5, 2], [6, 1], [1, 6], [2, 5], [8, 1], [9, 1]] },
+  { name: 'Jantarina', about: 'Wide beaches with room for boats and amber. Low ground, so high water comes far. Hardly any iron.', k: 2, hill: -1.5, shore: 19.4, beach: 3.4, south: 99, wood: 4.5, soil: [7.5, 14.5, 15.5, 22.5], iron: [[3, 3]] },
+  { name: 'Medvedia', about: 'Mountains full of iron and a deep forest. Only a small field of good soil.', k: 4, hill: 1.8, shore: 21, beach: 1.6, south: 99, wood: 8, soil: [10, 15.5, 17, 20.5], iron: [[5, 2], [6, 1], [1, 6], [2, 5], [8, 1], [9, 1], [3, 4], [4, 5], [7, 3], [10, 2], [2, 8]] },
+  { name: 'Sokolina', about: 'A headland with the sea on two sides. Good soil close to the camp, and a long coast to look after.', k: 6, hill: 0.5, shore: 20.2, beach: 1.8, south: 20.6, wood: 5, soil: [6.5, 14, 14.5, 18.4], iron: [[5, 2], [6, 1], [9, 1]] },
+];
+function rise({ k, hill, shore: east, beach, south, wood, soil: [left, right, top, low], iron }) {
+  const slant = (x, y) => x + y + wave(x - y, 1 + k) - hill;
+  return Array.from({ length: SIZE * SIZE }, (_, i) => {
+    const a = i % SIZE, b = Math.floor(i / SIZE), x = (a + 0.5) / 4 - 0.5, y = (b + 0.5) / 4 - 0.5, far = slant(x, y);
+    for (const [u, v] of iron) if (a >> 2 === u && b >> 2 === v) return { ground: 'iron', height: steep(slant(u, v)) };
+    const shore = Math.min(east + wave(y, 3 + k) * 0.8 - x, south + wave(x, 2 + k) * 0.6 - y); // how far the sea is away
+    if (shore < 0) return { ground: 'sea', height: 0 };
+    if (shore < beach && far > 12) return { ground: 'beach', height: 1 };
+    const ground = far < 11 ? 'rock' : far < 17 && x > y - 4 ? 'slope' : x + wave(y, 5 + k) < wood && y > 8.5 ? 'forest' : x > left && x < right && y > top && y < low ? 'soil' : 'grass';
+    return { ground, height: steep(far) };
+  });
+}
+const lands = [];
+/** One of the lands, plot by plot. */
+export const landOf = (n) => (lands[n] ||= rise(LANDS[n]));
+/** The land of the city that is played or visited now. All rules look at this one. */
+export let LAND = landOf(0);
+export const landIn = (city) => city.land || 0;
+export function tread(city) { LAND = landOf(landIn(city)); return city; }
 const inside = (x, y) => x >= 0 && y >= 0 && x < SIZE && y < SIZE;
 export const ground = (x, y) => (inside(x, y) ? LAND[y * SIZE + x] : null);
 
@@ -90,9 +106,9 @@ export function tide(city) {
 }
 const settlers = () => ({ mood: 55, people: 0 });
 /** A new camp: a market square, three homes and what the boat brought. */
-export function fresh() {
-  const city = { v: 6, minutes: 480, best: 0, party: 0, next: 1, walkers: [], done: [], swaps: { day: 1, gone: [] }, goods: Object.fromEntries(GOODS.map((g) => [g, 0])), items: [] };
-  Object.assign(city.goods, { grain: 120, timber: 160, stone: 90 });
+export function fresh(land = 0) {
+  const city = { v: 6, ...(land ? { land } : {}), minutes: 480, best: 0, party: 0, next: 1, walkers: [], done: [], swaps: { day: 1, gone: [] }, goods: Object.fromEntries(GOODS.map((g) => [g, 0])), items: [] };
+  Object.assign(city.goods, SHIP);
   city.items.push({ id: city.next++, kind: 'market', x: MARKET.x, y: MARKET.y, left: 0 });
   for (const [x, y] of [[51, 41], [54, 41], [51, 44]]) city.items.push({ id: city.next++, kind: 'home', x, y, left: 0, ...settlers(), people: 4 });
   for (let x = 50, y = 41; y < 55; y++) city.items.push({ id: city.next++, kind: 'road', x, y, left: 0 });
@@ -332,6 +348,35 @@ function toil(city, news) {
 const WORTH = { grain: 1, timber: 1, stone: 1.2, fish: 1.2, flax: 2, beer: 2.2, iron: 4, amber: 8 };
 export const SWAPS = 3; // a day
 export const swapped = (city) => (city.swaps.day === today(city) ? city.swaps.gone : []);
+// ---------- several cities ----------
+
+/** What a ship takes along to found a city: just what a new camp has in its store. */
+export const SHIP = { grain: 120, timber: 160, stone: 90 };
+export const CARGO = 40; // of one good, once a day from each city
+const port = (city) => { const met = joined(city); return city.items.some((i) => i.kind === 'quay' && !i.left && met.has(i.id)); };
+const lacks = (city, goods) => Object.entries(goods).filter(([g, n]) => city.goods[g] < n).map(([g, n]) => `${Math.ceil(n - city.goods[g])} more ${g}`).join(' and ');
+/** Why no ship can leave to found a city, as a sentence, or null. */
+export function moored(city) {
+  if (!port(city)) return 'A ship leaves from a finished landing place with a road to the market square.';
+  const short = lacks(city, SHIP); return short ? `The ship needs ${short}.` : null;
+}
+/** Sends a ship with settlers and founds a city on another land. Returns the new one, or null. */
+export function found(city, land) {
+  if (moored(city) || land === landIn(city) || !LANDS[land]) return null;
+  for (const [g, n] of Object.entries(SHIP)) city.goods[g] -= n;
+  return fresh(land);
+}
+/** Sends a boat with goods from one own city to another. The other one needs no landing place, because friends pull the boat up on the beach. Returns why not, or null. */
+export function send(from, to, good) {
+  if (!GOODS.includes(good)) return 'Nobody knows this good.';
+  if (!port(from)) return 'A boat leaves from a finished landing place with a road to the market square.';
+  if (from.boat === today(from)) return 'Today’s boat is at sea. The next one leaves tomorrow.';
+  const short = lacks(from, { [good]: CARGO }); if (short) return `The boat needs ${short}.`;
+  if (to.goods[good] + CARGO > room(to)) return `${LANDS[landIn(to)].name} has no room for ${CARGO} ${good}.`;
+  from.goods[good] -= CARGO; to.goods[good] += CARGO; from.boat = today(from);
+  return null;
+}
+
 /** Six swaps that the travellers of the day like: `n` of `give` for `m` of `get`. A fifth stays with them. */
 export function offers(city) {
   const roll = (k, n) => { let h = Math.imul(today(city) * 31 + k, 0x9E3779B1); h ^= h >>> 15; h = Math.imul(h, 0x85EBCA77); return ((h ^ (h >>> 13)) >>> 0) % n; };
@@ -342,9 +387,9 @@ export function offers(city) {
 }
 /** Does one of the day's swaps. Returns why not, as a sentence, or null. */
 export function swap(city, k) {
-  const o = offers(city)[k], gone = swapped(city), met = joined(city);
+  const o = offers(city)[k], gone = swapped(city);
   if (!o) return 'The travellers do not offer that.';
-  if (!city.items.some((i) => i.kind === 'quay' && !i.left && met.has(i.id))) return 'Travellers need a landing place with a road to the market square.';
+  if (!port(city)) return 'Travellers need a landing place with a road to the market square.';
   if (gone.includes(k)) return 'You have made this swap today.';
   if (gone.length >= SWAPS) return `The travellers swap ${SWAPS} times a day. New ones come tomorrow.`;
   if (city.goods[o.give] < o.n) return `You need ${Math.ceil(o.n - city.goods[o.give])} more ${o.give}.`;
@@ -422,7 +467,7 @@ const NEW = { lumber: 'timber', wine: 'beer', cloth: 'flax', gold: 'amber' }; //
 export function read(text) {
   try {
     const c = JSON.parse(text), number = Number.isFinite, place = ([x, y]) => Number.isInteger(x) && Number.isInteger(y) && inside(x, y);
-    const fine = c.v === 6 && number(c.swaps?.day) && Array.isArray(c.swaps.gone) && c.swaps.gone.every(number) && Array.isArray(c.done) && c.done.every((d) => typeof d === 'string') && Number.isInteger(c.best) && c.best >= 0 && c.best < 4 && [c.minutes, c.party, c.next].every(number)
+    const fine = c.v === 6 && (c.land === undefined || (Number.isInteger(c.land) && c.land > 0 && c.land < LANDS.length)) && (c.boat === undefined || number(c.boat)) && number(c.swaps?.day) && Array.isArray(c.swaps.gone) && c.swaps.gone.every(number) && Array.isArray(c.done) && c.done.every((d) => typeof d === 'string') && Number.isInteger(c.best) && c.best >= 0 && c.best < 4 && [c.minutes, c.party, c.next].every(number)
       && Object.keys(c.goods).length === GOODS.length && GOODS.every((g) => number(c.goods[g]) && c.goods[g] >= 0) && c.items.length <= SIZE * SIZE
       && c.items.filter((i) => i.kind === 'market').length === 1 && new Set(c.items.map((i) => i.id)).size === c.items.length
       && c.items.every((i) => (i.kind === 'market' || Object.hasOwn(KINDS, i.kind)) && place([i.x, i.y]) && [i.id, i.left].every(number) && [i.pile ?? 0, i.hurt ?? 0, i.used ?? 0, i.leg ?? 0, i.sad ?? 0].every(number) && Object.values(i.stock ?? {}).every(number) && (i.over ?? []).every((o) => place(o) && UNDER.includes(o[2])) && ['string', 'undefined'].includes(typeof i.why) && (i.kind !== 'home' || [i.mood, i.people].every((n) => number(n) && n >= 0)))

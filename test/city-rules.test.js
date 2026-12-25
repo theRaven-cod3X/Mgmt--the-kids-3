@@ -123,3 +123,40 @@ test('a saved city is read strictly; an older one brings its goods to a new camp
   for (const t of ['', '{', 'null', '[]', '7']) { assert.equal(read(t), null); assert.deepEqual(restore(t), fresh()); }
   const old = restore(JSON.stringify({ v: 5, goods: { lumber: 250, wine: 900, grain: 10 } })); assert.equal(old.goods.timber, 250); assert.equal(old.goods.beer, 300); assert.equal(old.goods.grain, 120); assert.equal(old.moved, true);
 });
+
+test('Every land has room for a camp and for every kind of work, and the four differ', async () => {
+  const r = await import('../tools/dukat-chain/cmd/dukat-wallet/page/city-rules.js'), { suggestion } = await import('../tools/dukat-chain/cmd/dukat-wallet/page/city-view.js');
+  try {
+    const iron = [], beach = [];
+    r.LANDS.forEach((land, n) => {
+      const c = r.tread(r.fresh(n)), flat = new Set();
+      assert.equal(r.landIn(c), n); assert.deepEqual(r.read(JSON.stringify(c)), c);
+      for (let y = 41; y < 55; y++) for (let x = 44; x < 57; x++) { flat.add(r.ground(x, y).height); assert.equal(r.ground(x, y).ground, 'grass', land.name); }
+      assert.equal(flat.size, 1, `${land.name} is flat at the market`);
+      for (const kind of ['farm', 'camp', 'quarry', 'home', 'well', 'orchard']) assert.ok(suggestion(c, kind), `${kind} in ${land.name}`);
+      c.best = 3;
+      for (const kind of Object.keys(r.KINDS)) { let can = 0; for (let y = 0; y < r.SIZE; y++) for (let x = 0; x < r.SIZE; x++) if (!r.hinder(c, kind, x, y, true)) can++; assert.ok(can > 5, `${kind} in ${land.name}, ${can}`); }
+      iron.push(r.LAND.filter((l) => l.ground === 'iron').length); beach.push(r.LAND.filter((l) => l.ground === 'beach').length);
+    });
+    assert.ok(iron[2] > iron[0] && iron[1] < iron[0] && beach[1] > beach[0]);
+    for (const land of [-1, 0, 4, 1.5, '1']) assert.equal(r.read(JSON.stringify({ ...r.fresh(), land })), null, String(land));
+  } finally { r.tread(r.fresh()); }
+});
+
+test('A ship founds a city for what the camp gets, and one boat a day carries goods', async () => {
+  const r = await import('../tools/dukat-chain/cmd/dukat-wallet/page/city-rules.js');
+  const a = r.fresh(), sum = (...all) => r.GOODS.map((g) => all.reduce((n, c) => n + c.goods[g], 0));
+  assert.match(r.moored(a), /landing place/); assert.equal(r.found(a, 1), null);
+  a.best = 1; for (const g of r.GOODS) a.goods[g] = 300;
+  for (let x = 51; x < 76; x++) assert.equal(r.build(a, 'road', x, 48, true), null);
+  assert.equal(r.build(a, 'quay', 76, 47, true), null); for (const i of a.items) i.left = 0;
+  assert.equal(r.moored(a), null); assert.equal(r.found(a, 0), null, 'not on the same land'); assert.equal(r.found(a, 9), null);
+  const before = sum(a), b = r.found(a, 2);
+  assert.deepEqual(sum(a, b), before, 'nothing comes from nowhere'); assert.equal(r.landIn(b), 2);
+  assert.equal(r.send(a, b, 'gold'), 'Nobody knows this good.');
+  assert.equal(r.send(a, b, 'beer'), null); assert.equal(b.goods.beer, r.CARGO); assert.deepEqual(sum(a, b), before);
+  assert.match(r.send(a, b, 'fish'), /tomorrow/); a.minutes += 1440;
+  assert.equal(r.send(a, b, 'fish'), null); a.minutes += 1440; b.goods.fish = 299; assert.match(r.send(a, b, 'fish'), /no room/);
+  assert.match(r.send(b, a, 'fish'), /landing place/, 'a boat needs a harbour to leave from');
+  assert.deepEqual(r.read(JSON.stringify(a)).boat, a.boat);
+});
