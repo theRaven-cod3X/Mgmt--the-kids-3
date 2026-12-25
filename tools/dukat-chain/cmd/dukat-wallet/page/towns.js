@@ -34,7 +34,7 @@ export function town(gate, n, sea, look) {
   put('gate', 16, -1, 3);
   const many = 6 + Math.floor(luck(gate.x, gate.y, 61) * 9); let homes = 0; // from a hamlet to a small town
   for (const [i, [x, y]] of HOMES.entries()) if (homes < many && put('home', x, y, 3, Math.floor(luck(gate.x + i, gate.y, 62) * 12))) homes++;
-  if (many > 8) put(['brewhouse', 'granary'][n >> 1 & 1], 5, 10, 4, n & 3);
+  if (many > 8) put(['brewhouse', 'granary', 'mill', 'bakehouse', 'smithy'][Math.floor(luck(gate.x, gate.y, 63) * 5)], 5, 10, 4, n & 3);
   if (many > 7) put('field', -10, 10, 5, n % 6);
   const paved = new Set(), arms = ARMS.map(([a, b, most]) => { let k = 0; while (k < most && dry(a * (k + 1), b * (k + 1))) paved.add(`${gate.x + a * ++k},${gate.y + b * k}`); return { a, b, long: k }; });
   for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) if (dry(x, y)) paved.add(`${gate.x + x},${gate.y + y}`);

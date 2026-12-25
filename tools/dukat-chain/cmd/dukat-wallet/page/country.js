@@ -5,6 +5,7 @@ import { FINE } from './city-rules.js';
 import { Blocks, luck } from './blocks.js';
 import * as S from './slavic.js';
 import * as W from './slavic-works.js';
+import * as C from './slavic-crafts.js';
 import { WILD } from './wild.js';
 import { mayor } from './mayor.js';
 import { stray } from './strays.js';
@@ -14,7 +15,7 @@ const CHUNK = 8; // squares along the side of a piece of ground that is drawn on
 const KINDS = ['deep', 'sea', 'beach', 'grass', 'forest', 'swamp', 'rock', 'snow'];
 const SIDES = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 const MOST = 26e6; // points of ground that are kept
-const HOUSES = { temple: S.temple, market: () => S.market(2), well: S.well, moot: W.moot, masks: W.masks, shrine: W.shrine, home: (some) => S.home('thrives', some), brewhouse: W.brewhouse, granary: W.granary, field: (some) => W.field(some % 2 ? 'flax' : 'grain', 3, some & 3), gate: () => S.tower(false, 'x') };
+const HOUSES = { temple: S.temple, market: () => S.market(2), well: S.well, moot: W.moot, masks: W.masks, shrine: W.shrine, home: (some) => S.home('thrives', some), brewhouse: W.brewhouse, granary: W.granary, mill: C.mill, bakehouse: C.bakehouse, smithy: C.smithy, field: (some) => W.field(some % 2 ? 'flax' : 'grain', 3, some & 3), gate: () => S.tower(false, 'x') };
 /** What a camp can be given, in the chain's order, each in a model. */
 const BUILT = [() => W.field('grain', 3, 1), () => W.ironworks(0), () => { const m = new Blocks(27, 9, 24); for (const k of [0, 1, 2]) m.add(S.wall(5), k * 9, 0); return m; }, () => S.tower(false, 'y'), () => W.shrine(1)];
 

@@ -59,7 +59,7 @@ progress::-moz-progress-bar{background:var(--go-edge)}
 .corner{justify-self:stretch;justify-content:end;display:flex;align-items:end;gap:8px;margin:0 10px 6px}.foot>.corner{pointer-events:none}.corner>*{pointer-events:auto}
 #out{min-height:44px;padding:5px 14px 8px;font-size:.85rem;line-height:1.1;background:var(--ground);filter:drop-shadow(0 1px 2px #24130a)}.guest :is(#out,#walk-out){display:none}
 #practice{white-space:nowrap;font-size:.85rem;min-height:44px;padding:5px 14px 8px;background:var(--here);color:var(--ink);filter:drop-shadow(0 1px 2px #24130a)}.guest #practice{display:none}
-#go-walk{display:grid;justify-items:center;gap:0;padding:4px 8px 7px;min-height:44px;line-height:1.1;background:var(--ground);filter:drop-shadow(0 1px 2px #24130a)}#go-walk canvas{width:44px;height:44px;border-radius:7px}
+#go-walk{display:grid;flex:none;white-space:nowrap;justify-items:center;gap:0;padding:4px 8px 7px;min-height:44px;line-height:1.1;background:var(--ground);filter:drop-shadow(0 1px 2px #24130a)}#go-walk canvas{width:44px;height:44px;border-radius:7px}
 #mini{width:132px;height:132px;cursor:pointer;filter:drop-shadow(0 1px 2px #24130a)}
 .walk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:8px 12px max(8px,env(safe-area-inset-bottom));background:var(--ground);border-top:2px solid var(--rule);max-height:42dvh;overflow-y:auto}
 .walk[hidden],.walking :is(.dock,.guide,#show-tip,#go-walk){display:none}
@@ -105,6 +105,7 @@ dialog h3{margin-top:20px}dialog p{margin-top:8px}
 .switch{display:flex;align-items:center;gap:14px;min-height:54px;font-weight:700;cursor:pointer}.switch input{flex:none;width:44px;height:44px;min-height:44px;box-shadow:none;accent-color:var(--go-edge)}
 .bars{list-style:none;padding:0;margin-top:12px;display:grid;gap:12px}
 .bars li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-items:center}
+.steps{list-style:none;padding:0;margin-top:12px;display:grid;gap:12px}.steps li{clip-path:var(--steps);background:var(--raise);padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline}.steps h3{margin:0}.steps li>:is(p,progress){grid-column:1/-1;margin:0}.steps .cost{justify-content:flex-start;gap:4px 14px}.steps button{grid-column:1/-1;justify-self:start}.steps .mark{font-size:.95rem;color:var(--quiet)}.steps .won h3::before{content:"★ ";color:var(--hue)}
 .bars progress{grid-column:1/-1}
 .bars small{grid-column:1/-1;font-size:.95rem;color:var(--quiet)}
 .bars .won b:first-child::before{content:"★ ";color:var(--hue)}

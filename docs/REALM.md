@@ -325,7 +325,13 @@ A well that touches a lonely home counts as one neighbour more. An orchard gives
 
 **Supply.** A home at most three plots from a road that leads to the market square gets everything. Without a road it gets grain only, if the market square or a granary is near. Without grain people leave, one at a time, and come back when there is grain again. The house stays.
 
-**Eight goods.** Grain, beer, flax, fish, timber, stone, iron and amber. Homes use up the first four. Beer is made from three parts of grain, iron from the dark rock below the mountain. While there is iron in store, all work goes a quarter faster. Amber lies on the beach, most of all after high water. None of them is a coin.
+**Goods.** Grain, beer, flax, fish, timber, stone, iron, amber and meat are there for everybody. Homes use up the first four. Beer is made from three parts of grain, iron from the dark rock below the mountain. Amber lies on the beach, most of all after high water. Meat comes from wild game at a lodge beside a forest, never from animals that help, strays or the own dog. Flour, bread, boards, tools, fruit and cakes need research first; smoked food needs a smokehouse with meat or fish. None of the sixteen is a coin.
+
+**From grain to bread.** A mill makes three flour from four grain, a bakehouse four bread from three flour. One bread feeds as much as one and a half grain. Homes eat bread before grain but leave 30 bread to the academy and the sports hall while there is grain. After “Grafting” orchards give fruit, and a bakehouse can bake cakes instead. Makers leave the last 30 grain and 30 timber in the store, a sawmill the last 100 timber, so that nobody goes hungry and building goes on.
+
+**Research.** A village can build an academy beside a road. It learns one of six steps at a time (`STEPS` in `page/craft.js`): Water wheel, Oven, Saw, Smithing, Grafting, Games. A step costs goods and six to twelve hours of the city clock. While they learn, they eat 10 bread a day, or 15 grain. Without it they wait, and nothing is lost. Every city can learn everything, and a ship that founds a city takes the knowledge along. Nothing makes it faster for money.
+
+**Tools and the sports hall.** A smithy makes axes, picks and sickles from iron and boards. While there are some in store, timber yards, quarries, iron works and fields go a quarter faster and wear them. Iron alone speeds nothing up any more. The sports hall uses 12 bread and 6 smoked food a day. Then homes up to 18 plots away are more content and builders work a tenth faster; without the food it is closed.
 
 **Animals.** They are friends, not tools. Where a work goes on for a while, an animal joins: an ox, a horse, a goat, an otter, a hare, a raven or an owl. The work goes a fifth faster. The first one comes on the first day.
 
@@ -367,9 +373,9 @@ Who picks the move? The seed of the city, so the same city has the same life. If
 
 A code holds numbers only: places, kinds, a few signs such as “under repair”, which citizens live where, and the looks of the figure. Goods, talks, the book of the city, the lines of other guests and names stay at home. `page/visit.js` builds the visited city anew from those numbers. One number out of range, a house in the sea or on another house, an unknown word or a code that unpacks to more than 250,000 characters refuses the whole code. All that people say on a visit is written in the game. The line of a guest is the only text that gets in: up to 80 letters, without hidden signs, shown as plain text.
 
-**Travellers.** At a landing place with a road to the market square they swap goods for goods, never for coins, three times a day at most. A fifth of the worth stays with them. A feast takes 40 beer. For a day every home feels as if it had good neighbours.
+**Travellers.** At a landing place with a road to the market square they swap goods for goods, never for coins, three times a day at most. A fifth of the worth stays with them. A feast takes 40 beer. For a day every home feels as if it had good neighbours. A great feast, after “Grafting”, takes 60 cakes, 40 beer and 30 smoked food and lasts three days.
 
-**Growing.** Camp, village with 30 people, town with 90, stronghold with 180. Each step opens buildings and adds a team of builders. A home takes 45 minutes, the great temple two days. On this page time can run faster. Seventeen goals bring a gift in goods, once each and in no hurry.
+**Growing.** Camp, village with 30 people, town with 90, stronghold with 180. Each step opens buildings and adds a team of builders. A home takes 45 minutes, the great temple two days. On this page time can run faster. Twenty-one goals bring a gift in goods, once each and in no hurry.
 
 **Getting started.** Pip suggests one thing at a time. Press the first tip to see a field on fertile soil. The card shows the cost. Pick another place if you like, then press **Build here** or close the card to spend nothing. Next come timber, stone and three homes that close a ring, with room for an orchard inside. Press × beside the tip to put it away and **Tip** to see it again. The city remembers this choice with the other settings.
 
@@ -379,7 +385,7 @@ A code holds numbers only: places, kinds, a few signs such as “under repair”
 
 **The view.** It turns to four sides, and the compass shows where north is. North is up at first, and a press on the compass goes back to it. There are five distances, three slants and a mini map. With the map in focus, use the arrows to move, Enter to build, Escape to put a building down and P to pause or resume. Reduced motion stops animation, including construction effects. The clock still runs until paused.
 
-**The models.** Buildings, animals and trees are made of small blocks: `page/blocks.js` draws them, `page/slavic.js` and `page/slavic-works.js` hold the plans. Each is drawn once for a zoom and a side, then kept. New ones are drawn a few at a time, so the picture never waits for all of them.
+**The models.** Buildings, animals and trees are made of small blocks: `page/blocks.js` draws them, `page/slavic.js`, `page/slavic-works.js` and `page/slavic-crafts.js` hold the plans. Each is drawn once for a zoom and a side, then kept. New ones are drawn a few at a time, so the picture never waits for all of them.
 
 **Checking.** `node --test test/city-*.test.js test/slavic-works.test.js` covers the rules, borders, citizens, display logic and models. With Playwright and `CHROMIUM_PATH` set, run `node scripts/check-city.cjs pictures 390x844` for one size. The other sizes are `320x640`, `568x320` and `1280x800`. Omit the size for all four. It uses sample cities and checks both themes at a 20 px root size, reduced motion, keyboard placement, overflow, target sizes, idle drawing and frame time.
 
