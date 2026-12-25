@@ -56,7 +56,7 @@ bash dukat-machines.sh next
 
 A validator that misses more than 9,500 of the last 10,000 blocks, which takes over half a day, loses 0.01% of its stake and is put out. `dukat-wallet return test-1` puts it back.
 
-**Before a restart or an upgrade** nothing special is needed. After an upgrade vote, every node stops at the chosen block. Run `dukat-laptop upgrade` first, then `dukat-machines.sh upgrade`. The chain goes on when more than two thirds of the stake run the new version.
+**Before a restart or an upgrade** nothing special is needed. After an upgrade vote, every node stops at the chosen block. Run `dukat-laptop upgrade` first. It waits up to two minutes for the others, says that the node waits, and that is right. Then run `dukat-machines.sh upgrade`. The chain goes on when more than two thirds of the stake run the new version.
 
 ## Never
 

@@ -318,6 +318,8 @@ status() {
   read -r -a now < <(state 127.0.0.1) || true
   if [ -z "${now[*]}" ]; then
     say "This computer's own node does not answer. See: dukat-laptop status"
+  elif [ -n "$(stopped_for "$LAPTOP/chain")" ]; then
+    say "This computer's own node waits for the chain's new version: dukat-laptop status"
   else
     say "This computer's own node: block ${now[0]}, $([ "${now[2]}" != 0 ] && echo "signs with ${now[2]} DUKT" || echo "signs nothing")"
   fi
@@ -549,6 +551,20 @@ remove() {
   for name in $(wire); do
     if running "$name"; then systemctl --user restart "dukat-$name.service"; fi
   done
+  # Your own node forgets it at its next start.
+  python3 -I - "$LAPTOP/chain/config/config.toml" "$(field "$to/card.json" node)" << 'PY'
+import os, re, sys
+path, node = sys.argv[1:]
+def without(line):
+    kept = [p for p in line[2].split(",") if p.split("@")[0] != node]
+    return f'{line[1]}"{",".join(kept)}"'
+old = open(path, encoding="utf-8").read()
+text = re.sub(r'^((?:persistent_peers|unconditional_peer_ids) = )"([^"\n]*)"$', without, old, flags=re.M)
+if text != old:
+    with open(path + ".new", "w", encoding="utf-8") as f:
+        f.write(text)
+    os.replace(path + ".new", path)
+PY
   say "$1 is gone. Its folder is $to."
 }
 
