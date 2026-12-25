@@ -21,10 +21,15 @@ type crossing struct {
 	*realm.Voyage
 	chain    string
 	from, to uint32
+	beyond   uint32 // past which edge it sails, or 0. Then "to" is the part there, or 0 while nobody has been there
+	goal     string // the name of the place it sails to
 	name     string // the ship's
 	log      realm.Steered
 	saved    time.Time
 }
+
+// edges are those of a planet's part, by the number in a voyage (../../realm/part.go).
+var edges = [...]string{1: "northern", 2: "eastern", 3: "southern", 4: "western"}
 
 type shipView struct {
 	ID      uint32 `json:"id"`
@@ -41,6 +46,8 @@ type voyageView struct {
 	Number   uint64   `json:"number"`
 	From     uint32   `json:"from"`
 	To       uint32   `json:"to"`
+	Beyond   uint32   `json:"beyond,omitempty"` // past this edge of the planet: 1 north, 2 east, 3 south, 4 west
+	Goal     string   `json:"goal"`             // the name of the place it sails to
 	Wide     int      `json:"wide"`
 	Length   int      `json:"length"`
 	Tick     int      `json:"tick"`
@@ -58,7 +65,7 @@ type voyageView struct {
 }
 
 func (v *crossing) view() *voyageView {
-	out := &voyageView{Ship: v.Ship, Name: v.name, Number: v.Number, From: v.from, To: v.to, Wide: realm.SeaWide, Length: v.Length, Tick: v.Tick, MaxTicks: realm.MaxSailing,
+	out := &voyageView{Ship: v.Ship, Name: v.name, Number: v.Number, From: v.from, To: v.to, Beyond: v.beyond, Goal: v.goal, Wide: realm.SeaWide, Length: v.Length, Tick: v.Tick, MaxTicks: realm.MaxSailing,
 		X: v.X, Y: v.Y, Planks: v.Left, Most: v.Passage.Planks, Wind: v.Wind, Storms: make([]byte, realm.SeaWide*v.Length/8), Arrived: v.Arrived, Over: v.Over, Said: []string{}}
 	for way := 1; way <= 8; way++ {
 		out.Takes[way] = v.Takes(byte(way))
@@ -103,11 +110,15 @@ func (all *walks) harbour(ctx context.Context, c *chain, who sdk.AccAddress) (an
 	if err != nil {
 		return nil, err
 	}
+	now, err := realm.NewQueryClient(c).Realm(ctx, &realm.QueryRealmRequest{})
+	if err != nil {
+		return nil, plain(err)
+	}
 	planets, ships := []planetView{}, []shipView{}
 	for _, p := range found {
-		planets = append(planets, planetView{ID: p.Id, Name: planetName(p), Mine: who != nil && p.Founder == who.String(), World: p.World})
+		planets = append(planets, viewOfPlanet(p, who))
 	}
-	out := object{"doors": realmDoors, "chainId": c.ChainID, "height": status.SyncInfo.LatestBlockHeight, "planets": planets, "cost": realm.ShipCost, "voyage": nil}
+	out := object{"doors": realmDoors, "chainId": c.ChainID, "height": status.SyncInfo.LatestBlockHeight, "planets": planets, "endless": now.Endless, "cost": realm.ShipCost, "voyage": nil}
 	if who != nil {
 		mine, err := c.ships(ctx, who.String())
 		if err != nil {
@@ -136,6 +147,7 @@ func (all *walks) sail(r *http.Request, c *chain) (any, error) {
 		Address string `json:"address"`
 		Ship    uint32 `json:"ship"`
 		To      uint32 `json:"to"`
+		Beyond  uint32 `json:"beyond"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&ask); err != nil {
 		return nil, errors.New("this request cannot be read")
@@ -156,27 +168,39 @@ func (all *walks) sail(r *http.Request, c *chain) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	seed := func(id uint32) string {
-		for _, p := range found {
-			if p.Id == id {
-				return p.Seed
-			}
+	at := func(fits func(realm.Planet) bool) *realm.Planet {
+		if i := slices.IndexFunc(found, fits); i >= 0 {
+			return &found[i]
 		}
-		return ""
+		return nil
 	}
 	s := mine[i]
-	switch {
-	case seed(ask.To) == "":
+	from := at(func(p realm.Planet) bool { return p.Id == s.Planet })
+	if from == nil {
 		return nil, errors.New("there is no such planet")
-	case ask.To == s.Planet:
+	}
+	var to *realm.Planet
+	if ask.Beyond > 0 {
+		east, south, err := from.Next(ask.Beyond)
+		if err != nil {
+			return nil, err
+		}
+		if to = at(func(p realm.Planet) bool { return p.Root() == from.Root() && p.East == east && p.South == south }); to == nil {
+			first := at(func(p realm.Planet) bool { return p.Id == from.Root() })
+			seed, _ := realm.PartSeed(first.Seed, east, south)
+			to = &realm.Planet{Name: first.Name, Seed: seed, Of: first.Id, East: east, South: south}
+		}
+	} else if to = at(func(p realm.Planet) bool { return p.Id == ask.To }); to == nil {
+		return nil, errors.New("there is no such planet")
+	} else if ask.To == s.Planet {
 		return nil, errors.New("the ship lies there already")
 	}
 	p, err := realm.NewQueryClient(c).Player(r.Context(), &realm.QueryPlayerRequest{Planet: s.Planet, Address: who.String()})
 	if err != nil {
 		return nil, plain(err)
 	}
-	v := &crossing{chain: c.ChainID, from: s.Planet, to: ask.To, name: s.Name, Voyage: realm.Sail(realm.Passage{From: seed(s.Planet), To: seed(ask.To),
-		Length: realm.SeaLong(s.Planet, ask.To), Player: who.String(), Ship: s.Id, Number: s.Voyages + 1, Planks: p.Player.Planks()}, nil)}
+	v := &crossing{chain: c.ChainID, from: s.Planet, to: to.Id, beyond: ask.Beyond, goal: planetName(*to), name: s.Name, Voyage: realm.Sail(realm.Passage{From: from.Seed, To: to.Seed,
+		Length: realm.Way(*from, *to), Player: who.String(), Ship: s.Id, Number: s.Voyages + 1, Planks: p.Player.Planks()}, nil)}
 	all.mutex.Lock()
 	defer all.mutex.Unlock()
 	all.sails[who.String()] = v
@@ -230,7 +254,11 @@ func (all *walks) voyage(address, chain string) (*realm.MsgSail, error) {
 	case !v.Arrived:
 		return nil, errors.New("this ship has not reached the other coast")
 	}
-	return &realm.MsgSail{Player: v.Player, Ship: v.Ship, Number: v.Number, To: v.to, Log: slices.Clone(v.log)}, nil
+	out := &realm.MsgSail{Player: v.Player, Ship: v.Ship, Number: v.Number, To: v.to, Beyond: v.beyond, Log: slices.Clone(v.log)}
+	if v.beyond > 0 {
+		out.To = 0 // the chain works out what lies there
+	}
+	return out, nil
 }
 
 func shipMessage(from sdk.AccAddress, in intent) (sdk.Msg, bool, error) {

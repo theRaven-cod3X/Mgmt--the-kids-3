@@ -9,7 +9,7 @@ These parts are built: **one full trip**, **the map room** with harvests and bui
 
 ## The world
 
-Nobody stores the world. It follows from a seed, that of the first planet in the genesis, in whole numbers only, so every computer works out the same squares. The map shows from 32 to 16,384 squares. These are steps of one zoom into the same world.
+Nobody stores the world. It follows from a seed, that of the first planet in the genesis, in whole numbers only, so every computer works out the same squares. The map shows from 32 squares to the whole part of 16,384, and then the other parts around it. These are steps of one zoom into the same world.
 
 The world has 64 × 64 lands of 256 × 256 squares. Three to eight continents grow around as many middles, which the seed places, and straits part them. The sea is a part of the world: in the first age of the world "Pip" about 1,800 of the 4,096 lands have dry ground, and about 1,500 have enough of it to be owned, which is a quarter.
 
@@ -46,6 +46,18 @@ What is alive on the board, and lasts, are the first land's habitats. The chain 
 Every planet is a world of its own, with its own lands, animals, stores and trips. Its sea begins to rise on the day it opens. Everyone can play on every planet, once they have [sailed there](#voyages). Nobody can sell or change a planet, and the founder has no say in its game.
 
 On such a planet a new NFT costs the same 0.01 dukát. Half is burned, a quarter goes to Pip's purse, and a **quarter to the founder**. These are test coins without any worth. Before a public chain does this, a lawyer has to look at it.
+
+## A planet has no end
+
+A planet begins with one part of 16,384 × 16,384 squares, with open sea around it. A ship that [sails](#voyages) past the northern, eastern, southern or western edge finds the next part, which is as big. So a planet grows where people go, and nobody sets a limit to it.
+
+- The first captain who hands in such a voyage is kept as the part's finder. That is an honour without any payment.
+- What a part looks like follows from the planet's seed and its place. Everybody who sails that way finds the same one. It has at least three continents with room for 100 lands each. The chain looks at one to three seeds for that, about 10 milliseconds each, and the voyage pays the gas.
+- A part is stored as a planet of its own, with its own number, lands, animals, stores, patrons and trips. A wallet can have four lands on each. Its sea begins to rise on the day it is found, so there is always young land somewhere.
+- Lands, animals and buildings on the older parts keep their numbers and places. A new NFT costs the same everywhere, and a founder's quarter counts on all parts of their planet.
+- From one part to the next the sea is 256 squares long, and 64 longer for each part between, up to 512.
+
+On the map, zoom out past the whole part to see its neighbours. A question mark is a place where nobody has been. A running chain learns this with the upgrade `endless-planets`, and nothing stored has to change.
 
 ## Voyages
 

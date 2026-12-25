@@ -5,4 +5,5 @@ package app
 // refuses to go on with it. The steps are in ../README.md, "A new version of a running chain".
 var versions = []step{
 	{name: "shared-jobs"},
+	{name: "endless-planets"}, // a ship that sails past the edge finds a new part of the planet (../realm/part.go)
 }

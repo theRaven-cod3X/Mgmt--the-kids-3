@@ -83,40 +83,50 @@ func (s server) Sail(ctx context.Context, msg *MsgSail) (*MsgSailResponse, error
 	if msg.Number != one.Voyages+1 {
 		return nil, sdkerrors.ErrInvalidRequest.Wrapf("this ship's next voyage is number %d", one.Voyages+1)
 	}
-	if msg.To == one.Planet {
+	if msg.Beyond == 0 && msg.To == one.Planet {
 		return nil, sdkerrors.ErrInvalidRequest.Wrap("the ship lies there already")
 	}
 	from, err := s.open(ctx, one.Planet)
 	if err != nil {
 		return nil, err
 	}
-	to, err := s.on(ctx, msg.To)
+	now := sdk.UnwrapSDKContext(ctx)
+	to, found := (*site)(nil), false
+	if msg.Beyond == 0 {
+		to, err = s.on(ctx, msg.To)
+	} else {
+		to, found, err = s.beyond(ctx, from, msg.Beyond, who.String())
+	}
 	if err != nil {
 		return nil, err
 	}
-	now := sdk.UnwrapSDKContext(ctx)
 	leaves, err := from.player(ctx, who)
 	if err != nil {
 		return nil, err
 	}
 	planks := leaves.Planks()
-	v, err := ReplayVoyage(Passage{Planks: planks, From: from.Seed, To: to.Seed, Length: SeaLong(from.Id, to.Id), Player: who.String(), Ship: one.Id, Number: msg.Number}, msg.Log,
+	v, err := ReplayVoyage(Passage{Planks: planks, From: from.Seed, To: to.Seed, Length: Way(from.Planet, to.Planet), Player: who.String(), Ship: one.Id, Number: msg.Number}, msg.Log,
 		func(work uint64) { now.GasMeter().ConsumeGas(work/workPerGas, "replay a voyage") })
 	if err != nil {
 		return nil, sdkerrors.ErrInvalidRequest.Wrap(err.Error())
+	}
+	if found { // the voyage was good, so the planet grows
+		if err := s.grow(ctx, to); err != nil {
+			return nil, err
+		}
 	}
 	player, err := to.player(ctx, who)
 	if err != nil {
 		return nil, err
 	}
-	res := &MsgSailResponse{First: !player.Reached(msg.To)}
+	res := &MsgSailResponse{First: !player.Reached(to.Id), Planet: to.Id, Found: found}
 	player.Landed = true
 	player.does(ctx, cattleLabour)
 	if err := to.savePlayer(ctx, who, &player); err != nil {
 		return nil, err
 	}
-	one.Planet, one.Voyages, one.Hits, one.Longest = msg.To, one.Voyages+1, one.Hits+uint64(planks-v.Left), max(one.Longest, uint32(v.Length))
-	now.EventManager().EmitEvent(sdk.NewEvent("voyage", sdk.NewAttribute("player", one.Owner), sdk.NewAttribute("ship", fmt.Sprint(one.Id)), sdk.NewAttribute("to", fmt.Sprint(msg.To))))
+	one.Planet, one.Voyages, one.Hits, one.Longest = to.Id, one.Voyages+1, one.Hits+uint64(planks-v.Left), max(one.Longest, uint32(v.Length))
+	now.EventManager().EmitEvent(sdk.NewEvent("voyage", sdk.NewAttribute("player", one.Owner), sdk.NewAttribute("ship", fmt.Sprint(one.Id)), sdk.NewAttribute("to", fmt.Sprint(to.Id))))
 	return res, s.save(ctx, numbered(shipPrefix, one.Id), &one)
 }
 

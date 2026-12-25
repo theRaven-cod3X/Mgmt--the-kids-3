@@ -8,7 +8,8 @@ import { deeds, finish, keepDeeds, keepTalk, keepVase, light, remember, riddles,
 import { dayNumber, hindAt, hourNumber, isDone, nothingYet, openTasks, riddleOf, VERSES } from './today.js';
 
 const SIDE = 16384, LAND = 256, LANDS = SIDE / LAND;
-const ZOOMS = [32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384]; // squares across the shorter side of the map
+const ZOOMS = [32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536]; // squares across the shorter side of the map, and beyond the edges of this part
+const EDGES = [[0, -1, 'northern'], [1, 0, 'eastern'], [0, 1, 'southern'], [-1, 0, 'western']]; // as in voyages, from 1
 const FARTHEST = 256; // beyond this one looks at a map, and the trip waits
 const TICK = 150; // milliseconds
 const ACT = { stay: 0, strike: 9, gather: 10, camp: 11, befriend: 12, home: 13, conquer: 14 };
@@ -20,7 +21,8 @@ const CYAN = '#19C6D8';
 
 let seen = null; // the last answer to "realm"
 let planet = Number(new URLSearchParams(location.hash.slice(1)).get('planet')) || 0;
-let sea = []; // all planets
+let sea = []; // all planets, and all parts of them
+let endless = false; // whether planets go on past their edges
 let trip = null; // the trip under way, or one that waits to be handed in
 let view = { x: SIDE / 2, y: SIDE / 2, zoom: 16384 };
 let later = 0; // the tide the map shows ahead of time, or 0
@@ -136,7 +138,8 @@ function draw(now) {
   pen.fillStyle = 'rgb(' + GROUND[0].map((c) => c * 0.78) + ')';
   pen.fillRect(0, 0, w, h);
   pen.imageSmoothingEnabled = true;
-  const step = Math.max(1, view.zoom / (Math.min(w, h) > 700 ? 1024 : 512)), // four or sixteen pieces to a screen, so that a map is as sharp as the screen
+  if (view.zoom > SIDE) around(X, Y, size);
+  const step = Math.max(1, Math.min(view.zoom, SIDE) / (Math.min(w, h) > 700 ? 1024 : 512)), // four or sixteen pieces to a screen, so that a map is as sharp as the screen
     span = LAND * step;
   for (let y = Math.max(0, Math.floor(top / span) * span); y < Math.min(SIDE, top + high); y += span) {
     for (let x = Math.max(0, Math.floor(left / span) * span); x < Math.min(SIDE, left + across); x += span) {
@@ -193,6 +196,7 @@ function draw(now) {
     if (view.zoom > 512) pen.fillRect(X(x), Y(y), LAND * size, LAND * size);
     box(l.number, l.held ? '#FF5A5A' : l.mine ? '#FFC857' : '#FFFFFF', l.mine || l.prize ? 3 : 2);
   }
+  if (view.zoom > SIDE) return;
   for (const g of seen.gates) stamp('gate', g.x, g.y, 26, 2.4);
   for (const l of seen.lands) if (l.mine || view.zoom <= 2048) stamp(l.asleep ? 'asleep' : 'camp', l.x, l.y, 20);
   if (view.zoom <= 512) for (const l of seen.lands) if (l.mine) l.buildings.forEach((size, i) => { if (size) stamp(BUILT[i], l.x + AROUND[i][0], l.y + AROUND[i][1], 14); });
@@ -227,6 +231,31 @@ function draw(now) {
     pen.restore();
   }
   if (walking()) stamp('player', me.x, me.y, view.zoom > FARTHEST ? 30 : 24);
+}
+/** The parts of the planet around this one: those that ships have found, and open sea where nobody has been. */
+const parts = () => { const here = sea.find((p) => p.id === planet); return here ? sea.filter((p) => p.of === here.of).map((p) => ({ ...p, x: p.east - here.east, y: p.south - here.south })) : []; };
+const unseen = (all) => all.flatMap((p) => EDGES.map(([x, y]) => ({ x: p.x + x, y: p.y + y }))).filter((a, i, list) => !all.some((p) => p.x === a.x && p.y === a.y) && list.findIndex((b) => a.x === b.x && a.y === b.y) === i);
+function around(X, Y, size) {
+  const all = parts(), box = (p) => [X(p.x * SIDE), Y(p.y * SIDE), SIDE * size, SIDE * size], shown = ([x, y, s]) => x < map.width && y < map.height && x + s > 0 && y + s > 0;
+  for (const p of all) if (p.id !== planet && shown(box(p))) pen.drawImage(globe(p), ...box(p));
+  if (!endless) return;
+  pen.save();
+  pen.textAlign = 'center'; pen.textBaseline = 'middle';
+  pen.font = '700 ' + SIDE * size * 0.24 + 'px sans-serif';
+  for (const p of unseen(all)) {
+    const [x, y, s] = box(p);
+    if (!shown([x, y, s])) continue;
+    pen.fillStyle = '#081B2E'; pen.fillRect(x, y, s, s);
+    pen.fillStyle = '#9FC3E8'; pen.fillText('?', x + s / 2, y + s / 2);
+  }
+  pen.restore();
+}
+/** What was touched beyond the edges of this part. */
+function beyond(x, y) {
+  const all = parts(), at = (p) => p.x === x && p.y === y, known = all.find(at);
+  if (known) return known.id === planet ? undefined : visit(known.id);
+  const edge = EDGES.findIndex(([ex, ey]) => ex === x && ey === y);
+  if (endless && unseen(all).some(at)) say('Nobody has been there yet.' + (edge >= 0 ? ' Sail past the ' + EDGES[edge][2] + ' edge, and you find what lies there.' : ''));
 }
 /** Echoes: trips that others handed in, walking again beside this one. They set out with the player's first step, so nobody misses them. */
 let echoes = [];
@@ -467,7 +496,8 @@ function status() {
     ready('camp', attacking() ? !trip.seize : !trip.camp);
     ready('home', trip.safe);
     $('pause').firstChild.textContent = paused ? 'Go on' : 'Pause';
-  } else $('under').textContent = view.zoom === SIDE ? 'This is the whole planet: ' + count(SIDE) + ' × ' + count(SIDE) + ' squares.' : 'You see ' + count(view.zoom) + ' of the planet’s ' + count(SIDE) + ' squares from side to side.';
+  } else $('under').textContent = view.zoom > SIDE ? 'This planet has ' + plural(parts().length, 'part', 'parts') + ' so far.' + (endless ? ' A ship that sails past an edge finds the next one.' : '')
+    : view.zoom === SIDE ? (endless ? 'This part of the planet has ' : 'This is the whole planet: ') + count(SIDE) + ' × ' + count(SIDE) + ' squares.' + (endless ? ' It goes on past every edge.' : '') : 'You see ' + count(view.zoom) + ' of ' + count(SIDE) + ' squares from side to side.';
   $('closer').disabled = view.zoom === ZOOMS[0];
   $('further').disabled = view.zoom === ZOOMS.at(-1);
 }
@@ -554,7 +584,7 @@ map.addEventListener('pointerup', (e) => {
     const scale = view.zoom / Math.min(map.clientWidth, map.clientHeight);
     const x = view.x + (e.offsetX - map.clientWidth / 2) * scale, y = view.y + (e.offsetY - map.clientHeight / 2) * scale;
     const spot = spots().map((s) => ({ ...s, far: Math.hypot(s.x - x, s.y - y) / scale })).sort((a, b) => a.far - b.far)[0];
-    if (spot?.far < 26) { $('start').value = spot.land; targets(); plan(); say(spot.words + ' is where you begin.'); } else if (Math.min(x, y) >= 0 && Math.max(x, y) < SIDE) about(Math.floor(y / LAND) * LANDS + Math.floor(x / LAND));
+    if (spot?.far < 26) { $('start').value = spot.land; targets(); plan(); say(spot.words + ' is where you begin.'); } else if (Math.min(x, y) >= 0 && Math.max(x, y) < SIDE) about(Math.floor(y / LAND) * LANDS + Math.floor(x / LAND)); else beyond(Math.floor(x / SIDE), Math.floor(y / SIDE));
   }
   drag = null; push = null;
 });
@@ -1047,7 +1077,7 @@ function globe(p) {
     c.setAttribute('aria-hidden', 'true');
     globes.set(key, c);
     ask('realm/map?planet=' + p.id + '&x=0&y=0&step=64&tide=' + p.tide)
-      .then((got) => c.getContext('2d').drawImage(picture({ tiles: fromBase64(got.tiles), heights: fromBase64(got.heights) }), 0, 0), () => globes.delete(key));
+      .then((got) => c.getContext('2d').drawImage(picture({ tiles: fromBase64(got.tiles), heights: fromBase64(got.heights) }), 0, 0), () => globes.delete(key)).finally(() => again());
   }
   return globes.get(key);
 }
@@ -1056,7 +1086,7 @@ function islands() {
   // The own ones first, then the newest.
   const all = sea.toSorted((a, b) => (b.id === 0) - (a.id === 0) || b.mine - a.mine || b.id - a.id);
   replace2($('globes'), JSON.stringify([planet, all]), () => all.map((p) => {
-    const b = el('button', { type: 'button', onclick: () => visit(p.id) }, globe(p), el('b', { textContent: p.name }), p.mine ? el('small', { textContent: 'You opened it' }) : null);
+    const b = el('button', { type: 'button', onclick: () => visit(p.id) }, globe(p), el('b', { textContent: p.name }), p.mine ? el('small', { textContent: 'You opened it' }) : p.found ? el('small', { textContent: 'You found it' }) : null);
     b.setAttribute('aria-pressed', String(p.id === planet));
     return el('li', {}, b);
   }));
@@ -1085,6 +1115,7 @@ async function look() {
   const all = await ask('planets?' + mine);
   if (who !== walker() || here !== planet) return;
   sea = all.planets;
+  endless = Boolean(all.endless);
   if (page.me && got.chainId !== page.me.chainId) { page.me = null; trip = null; return look(); } // another chain began: connect again
   if (seen && (seen.won !== got.won || seen.planet !== got.planet)) homes.clear();
   const first = !trip && got.trip;
@@ -1107,7 +1138,7 @@ function steps() {
           : awake.some((l) => l.full && !l.held) ? 'Collect the harvest. No more comes in until you do.'
             : awake.some((l) => !l.held && l.costs.some((c) => able(c, seen.goods))) ? 'Your store has enough for a building.'
               : !seen.did.some((d, i) => d && seen.labours[i].beast) ? 'Hunt a great monster. Choose it as the compass’s goal.'
-                : sea.length > 1 && !seen.did[9] && able(seen.shipCost, seen.goods) ? 'Build a ship and sail to another planet.' : '';
+                : (endless || sea.length > 1) && !seen.did[9] && able(seen.shipCost, seen.goods) ? (endless ? 'Build a ship and sail past the edge of the map.' : 'Build a ship and sail to another planet.') : '';
   $('step').hidden = !step;
   $('step-words').textContent = step;
   $('jumps').hidden = !page.me || Boolean(walking());

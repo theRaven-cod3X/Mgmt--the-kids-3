@@ -16,6 +16,8 @@ let given = null;
 const count = (n) => Number(n).toLocaleString('en');
 const plural = (n, one, more) => count(n) + ' ' + (n === 1 ? one : more);
 const named = (id) => seen.planets.find((p) => p.id === id)?.name || 'planet ' + id;
+const EDGES = [[0, -1, 'northern'], [1, 0, 'eastern'], [0, 1, 'southern'], [-1, 0, 'western']]; // as in voyages, from 1
+const goal = (t) => (t.beyond && t.goal) || named(t.to);
 const sailing = () => trip && !trip.over;
 const say = (words) => { $('news').textContent = words; };
 
@@ -61,7 +63,7 @@ function status() {
   $('wind').textContent = 'Wind ' + ' ↑↗→↘↓↙←↖'[trip.wind];
   const s = Math.ceil((trip.maxTicks - trip.tick) * TICK / 1000);
   $('left').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-  const under = trip.name + ' sails to ' + named(trip.to) + '. The wind blows ' + WINDS[trip.wind] + '.';
+  const under = trip.name + ' sails to ' + goal(trip) + '. The wind blows ' + WINDS[trip.wind] + '.';
   if ($('under').textContent !== under) $('under').textContent = under;
   for (const b of $('stage').querySelectorAll('.pad button')) {
     const fast = trip.takes[b.value] === 1;
@@ -138,7 +140,7 @@ for (const end of ['pointerup', 'pointercancel']) map.addEventListener(end, () =
 function ended() {
   const t = trip;
   say('');
-  $('end-title').textContent = t.arrived ? 'Landfall at ' + named(t.to) : t.planks ? 'Your time is over' : 'The ship broke';
+  $('end-title').textContent = t.arrived ? 'Landfall at ' + goal(t) : t.planks ? 'Your time is over' : 'The ship broke';
   $('end-words').textContent = t.arrived ? t.name + ' reached shore with ' + plural(t.planks, 'plank', 'planks') + ' whole. The chain sails the voyage again, and then the ship lies there. It costs the network’s fee.'
     : t.name + ' drifts back to ' + named(t.from) + '. Nothing is lost. Repairs are free, and you can set sail again.';
   $('end-acts').classList.toggle('one', !t.arrived);
@@ -152,7 +154,7 @@ function ended() {
 sends($('end').querySelector('form'), () => { const t = trip; return [{ do: 'sail' }, (result, fee) => {
   trip = null;
   show();
-  tell(t.name + ' lies at ' + named(t.to), (result.first ? 'From now on you can walk there. ' : '') + landed(result, fee));
+  tell(t.name + ' lies at ' + goal(t), (result.found ? 'Nobody had been there before. The planet has grown, and you are remembered as the finder. ' : '') + (result.first ? 'From now on you can walk there. ' : '') + landed(result, fee));
 }]; });
 
 // ---------- the page ----------
@@ -162,7 +164,7 @@ $('begin').onsubmit = async (e) => {
   const wrong = $('begin').querySelector('.wrong');
   wrong.hidden = true;
   try {
-    trip = await ask('ships/sail', { address: page.me.address, ship: Number($('ship').value), to: Number($('to').value) });
+    trip = await ask('ships/sail', { address: page.me.address, ship: Number($('ship').value), ...($('to').value.startsWith('past-') ? { beyond: Number($('to').value.slice(5)) } : { to: Number($('to').value) }) });
     paused = left = false; from = null; tap = 0;
     field = forecast();
     say('You leave the coast of ' + named(trip.from) + '.');
@@ -185,7 +187,9 @@ let wanted = Number(new URLSearchParams(location.hash.slice(1)).get('to')) || 0;
 function ways() {
   const one = seen.ships.find((s) => s.id === Number($('ship').value));
   if (!one) return;
-  options($('to'), seen.planets.filter((p) => p.id !== one.planet).map((p) => [p.id, p.name]));
+  const here = seen.planets.find((p) => p.id === one.planet);
+  const fresh = !seen.endless || !here ? [] : EDGES.map(([x, y, name], i) => ({ i, name, x: here.east + x, y: here.south + y })).filter((e) => !seen.planets.some((p) => p.of === here.of && p.east === e.x && p.south === e.y));
+  options($('to'), [...seen.planets.filter((p) => p.id !== one.planet).map((p) => [p.id, p.name]), ...fresh.map((e) => ['past-' + (e.i + 1), 'Past the ' + e.name + ' edge, where nobody has been'])]);
   if (wanted && wanted !== one.planet) { $('to').value = wanted; wanted = 0; }
   $('begin').querySelector('.go').disabled = !$('to').value;
   $('way').textContent = $('to').value ? one.name + ' lies at ' + named(one.planet) + '. A voyage takes two to five minutes.' : 'There is only one planet yet. Whoever grows a game to 256 × 256 squares can open another one.';
