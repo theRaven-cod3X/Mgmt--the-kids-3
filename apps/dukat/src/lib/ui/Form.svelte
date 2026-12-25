@@ -36,7 +36,7 @@
 </script>
 
 <Dialog {title} {onclose} stay={busy}>
-	<form onsubmit={submit}>
+	<form onsubmit={submit} oninput={() => (wrong = '')}>
 		{@render children?.()}
 		{#if wrong}<p class="wrong" role="alert">{wrong}</p>{/if}
 		<div class="acts two">

@@ -2,7 +2,7 @@
 // Rust side says about the node (src-tauri/src/node.rs).
 
 export type Purse = { name: string; address: string; cosmos: string };
-export type Purses = { wallets: Purse[]; open: boolean; hasPassphrase: boolean };
+export type Purses = { wallets: Purse[]; open: boolean; hasPassphrase: boolean; /** They have the lock from before lock.json (tools/dukat-chain/cmd/dukat-wallet/lock.go). */ oldLock?: boolean };
 
 export type Validator = {
 	operator: string;
@@ -238,9 +238,10 @@ export type Node = {
 	freeGb?: number;
 };
 /** A finished block, seen from this computer (Block in node.rs). */
-export type Block = { height: number; time: string; txs: number; signers: number; signed: boolean; ours: boolean };
-/** The block that is being made now (Making in node.rs): 0 collects, 1 is proposed, 2 is signed. */
-export type Making = { height: number; step: 0 | 1 | 2; ours: boolean; waiting: number };
+export type Block = { height: number; time: string; txs: number; hash: string; signers: number; signed: boolean; ours: boolean };
+/** The block that is being made now (Making in node.rs): 0 collects, 1 is proposed, 2 is signed.
+ * It has a seed from the moment it is proposed, at "start". "sealed" is the finished block just before it. */
+export type Making = { height: number; step: 0 | 1 | 2; ours: boolean; waiting: number; seed: string | null; start: string; sealed: { height: number; hash: string; ours: boolean } | null };
 /** The blocks this computer made, up to the height "to". */
 export type Made = { to: number; more: boolean; blocks: { height: number; hash: string }[] };
 export type Backup = { file: string; mb: number; made: number };

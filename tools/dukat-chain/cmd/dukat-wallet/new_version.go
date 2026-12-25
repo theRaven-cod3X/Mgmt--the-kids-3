@@ -331,7 +331,7 @@ func (p *program) newVersion(ctx context.Context, name, sum, members string, loo
 	if answer, err := w.read("\nBegin? Type yes: "); err != nil || !strings.EqualFold(answer, "yes") {
 		return errors.New("nothing was sent")
 	}
-	// The keyring asks for the passphrase at the first key, and then opens the others for as long as this command runs.
+	// The passphrase is asked for once, and the wallets stay open for as long as this command runs.
 	ring, err := w.open()
 	if err != nil {
 		return err

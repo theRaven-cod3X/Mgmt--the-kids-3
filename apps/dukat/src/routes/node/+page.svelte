@@ -6,6 +6,7 @@
 	import { crowd } from '#lib/crowd.svelte.ts';
 	import { play } from '#lib/play.svelte.ts';
 	import { heard, t, units } from '#lib/tongue.ts';
+	import { forVersion, versionFrom } from '#lib/version.ts';
 	import { count, day, moment, nice, nothing, until } from '#lib/words.ts';
 	import Cockpit from '#lib/ui/Cockpit.svelte';
 	import Phone from '#lib/ui/Phone.svelte';
@@ -104,10 +105,11 @@
 	);
 	/** A block takes about five seconds. */
 	const wait = $derived(next && node ? until((next.height - node.height) * 5, 0) : '');
+	let why = $state('');
 	async function propose() {
 		close();
-		const { name, program } = node!.offer!;
-		await app.sign({ do: 'propose', proposal: { kind: 'ordinary', title: `Version ${name} of the chain`, summary: '', action: 'upgrade', who: name, text: program } }, t('Proposed'), () => t('The members decide about it under “Assembly”.'));
+		const offer = node!.offer!;
+		await app.sign({ do: 'propose', proposal: forVersion(offer, `Version ${offer.name} of the chain`, why) }, t('Proposed'), () => t('The members decide about it under “Assembly”.'));
 	}
 
 	let logs = $state('');
@@ -178,7 +180,7 @@
 			<h2>{t('There is a newer version for your chain')}</h2>
 			<p class="quiet" style="margin:8px 0 14px">{t('This app brings version {0}. The same chain can go on with it, and everything on it stays. The members decide that by a vote.', node.offer.name)}</p>
 			{#if asking}<a href="/assembly" style="color:var(--hue);font-weight:800">{t('Proposal {0} asks them now', asking.id)}</a>
-			{:else if app.look?.votes}<button class="go" disabled={busy} onclick={() => (open = 'propose')}>{t('Propose it')}</button>
+			{:else if app.look?.votes}<button class="go" disabled={busy} onclick={() => { why = ''; open = 'propose'; }}>{t('Propose it')}</button>
 			{:else}<p class="quiet small">{t('Any member can propose it. This wallet is none, or its vote does not count yet.')}</p>{/if}
 		</div>
 	{/if}
@@ -317,6 +319,8 @@
 {:else if open === 'propose' && node?.offer}
 	<Form title={t('Propose version {0}?', node.offer.name)} go={t('Go on')} act={propose} onclose={close}>
 		<p>{t('The members vote on exactly this program, by its fingerprint. When they agree, the chain stops at a block that it names, and every validator starts the new version there.')}</p>
+		{#if app.look}<p>{t('It needs two votes, with two thirds each time. At the earliest it begins: {0}.', moment(versionFrom(app.look, app.now)))}</p>{/if}
+		<label>{t('What and why')}<textarea bind:value={why} required maxlength="2000"></textarea></label>
 		<p class="note">{t('Afterwards a new computer cannot join this chain yet. If another one is to become a validator, let it in first.')}</p>
 		<p class="quiet small" style="overflow-wrap:anywhere">{t('Fingerprint (SHA-256)')}: {node.offer.program}</p>
 	</Form>
