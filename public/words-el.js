@@ -1922,5 +1922,7 @@ export const words = {
  "Send the film": "Αποστολή ταινίας",
  "The film did not work in this browser.": "Η ταινία δεν πέτυχε σε αυτό το πρόγραμμα περιήγησης.",
  "Rounds won: {a} of {b}": "Γύροι που κέρδισες: {a} από {b}",
- "Can you keep a world alive?": "Μπορείς να κρατήσεις έναν κόσμο ζωντανό;"
+ "Can you keep a world alive?": "Μπορείς να κρατήσεις έναν κόσμο ζωντανό;",
+ "It becomes the first land of a planet": "Γίνεται η πρώτη γη ενός πλανήτη",
+ "Here the next game begins": "Εδώ αρχίζει το επόμενο παιχνίδι"
 };

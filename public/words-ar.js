@@ -1922,5 +1922,7 @@ export const words = {
  "Send the film": "أرسل الفيلم",
  "The film did not work in this browser.": "لم ينجح صنع الفيلم في هذا المتصفح.",
  "Rounds won: {a} of {b}": "الجولات التي فزت بها: {a} من {b}",
- "Can you keep a world alive?": "هل تستطيع أن تُبقي عالمًا حيًّا؟"
+ "Can you keep a world alive?": "هل تستطيع أن تُبقي عالمًا حيًّا؟",
+ "It becomes the first land of a planet": "يصبح أول أرض في كوكب",
+ "Here the next game begins": "هنا تبدأ اللعبة التالية"
 };

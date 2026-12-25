@@ -1922,5 +1922,7 @@ export const words = {
  "Send the film": "Trimite filmul",
  "The film did not work in this browser.": "Filmul nu a reușit în acest browser.",
  "Rounds won: {a} of {b}": "Runde câștigate: {a} din {b}",
- "Can you keep a world alive?": "Poți ține o lume în viață?"
+ "Can you keep a world alive?": "Poți ține o lume în viață?",
+ "It becomes the first land of a planet": "Devine primul ținut al unei planete",
+ "Here the next game begins": "Aici începe următorul joc"
 };

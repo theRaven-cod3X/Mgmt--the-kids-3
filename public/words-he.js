@@ -1922,5 +1922,7 @@ export const words = {
  "Send the film": "שליחת הסרט",
  "The film did not work in this browser.": "הסרט לא הצליח בדפדפן הזה.",
  "Rounds won: {a} of {b}": "סיבובים שנוצחו: {a} מתוך {b}",
- "Can you keep a world alive?": "אפשר לשמור על עולם בחיים?"
+ "Can you keep a world alive?": "אפשר לשמור על עולם בחיים?",
+ "It becomes the first land of a planet": "הוא הופך לארץ הראשונה של כוכב לכת",
+ "Here the next game begins": "כאן מתחיל המשחק הבא"
 };

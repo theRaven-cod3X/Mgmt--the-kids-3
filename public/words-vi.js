@@ -1922,5 +1922,7 @@ export const words = {
  "Send the film": "Gửi phim",
  "The film did not work in this browser.": "Không làm được phim trong trình duyệt này.",
  "Rounds won: {a} of {b}": "Số vòng thắng: {a}/{b}",
- "Can you keep a world alive?": "Bạn có thể giữ một thế giới sống mãi không?"
+ "Can you keep a world alive?": "Bạn có thể giữ một thế giới sống mãi không?",
+ "It becomes the first land of a planet": "Nó trở thành vùng đất đầu tiên của một hành tinh",
+ "Here the next game begins": "Trò chơi tiếp theo bắt đầu tại đây"
 };

@@ -1922,5 +1922,7 @@ export const words = {
  "Send the film": "Ipadala ang pelikula",
  "The film did not work in this browser.": "Hindi nagawa ang pelikula sa browser na ito.",
  "Rounds won: {a} of {b}": "Mga napanalunang round: {a} sa {b}",
- "Can you keep a world alive?": "Kaya mo bang panatilihing buhay ang isang mundo?"
+ "Can you keep a world alive?": "Kaya mo bang panatilihing buhay ang isang mundo?",
+ "It becomes the first land of a planet": "Ito ang nagiging unang lupain ng isang planeta",
+ "Here the next game begins": "Dito nagsisimula ang susunod na laro"
 };

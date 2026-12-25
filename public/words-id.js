@@ -1922,5 +1922,7 @@ export const words = {
  "Send the film": "Kirim film",
  "The film did not work in this browser.": "Film tidak berhasil dibuat di peramban ini.",
  "Rounds won: {a} of {b}": "Ronde yang dimenangkan: {a} dari {b}",
- "Can you keep a world alive?": "Bisakah kamu menjaga sebuah dunia tetap hidup?"
+ "Can you keep a world alive?": "Bisakah kamu menjaga sebuah dunia tetap hidup?",
+ "It becomes the first land of a planet": "Dunia ini menjadi daratan pertama sebuah planet",
+ "Here the next game begins": "Di sini permainan berikutnya dimulai"
 };

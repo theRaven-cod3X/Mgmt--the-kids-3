@@ -1922,5 +1922,7 @@ export const words = {
  "Send the film": "Film küldése",
  "The film did not work in this browser.": "A film nem sikerült ebben a böngészőben.",
  "Rounds won: {a} of {b}": "Megnyert körök: {a}/{b}",
- "Can you keep a world alive?": "Életben tudsz tartani egy világot?"
+ "Can you keep a world alive?": "Életben tudsz tartani egy világot?",
+ "It becomes the first land of a planet": "Egy bolygó első földje lesz belőle",
+ "Here the next game begins": "Itt kezdődik a következő játék"
 };

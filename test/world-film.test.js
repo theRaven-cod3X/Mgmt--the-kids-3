@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { STEPS, dice, field } from '../public/world-rules.js';
+import { LAND, PLANET, firstLand } from '../public/planet-map.js';
+import { ART, TRIP, groundOf, trip } from '../public/world-film-planet.js';
 import { lengthOf, pictures, rgb } from '../public/world-film.js';
 import { gif } from '../public/gif.js';
 
@@ -70,11 +72,11 @@ function played(many) {
 test('about ten seconds, from the first drawing to the last generation of every round', () => {
   for (let many = 1; many <= 6; many++) {
     const rounds = played(many), list = [...pictures(rounds, 2)];
-    assert.equal(list.length, lengthOf(many), `${many} rounds`);
-    assert.ok(list.length <= 200);
+    assert.equal(list.length + 40 + (many === 6 ? TRIP : 0), lengthOf(many), `${many} rounds`);
+    assert.ok(list.length <= 160);
     assert.deepEqual(list[0].board, rounds[0].start);
     rounds.forEach(({ start, half }, round) => {
-      const its = list.filter((p) => p.round === round && !p.end), world = field(half, 2);
+      const its = list.filter((p) => p.round === round), world = field(half, 2);
       assert.ok(its.length >= 12);
       assert.deepEqual(its[0].board, start);
       world.run(STEPS[round].gens / 2);
@@ -82,8 +84,28 @@ test('about ten seconds, from the first drawing to the last generation of every 
       assert.equal(its[its.length - 1].gen, STEPS[round].gens);
       assert.ok(its.every((p, i) => !i || p.gen >= its[i - 1].gen));
     });
-    assert.ok(list[list.length - 1].end);
   }
+});
+
+test('the last board becomes a land of the planet that the game shows, and the film ends on dry ground there', () => {
+  const roll = dice(3), board = Uint8Array.from({ length: LAND * LAND }, () => (roll() < 0.03 ? 2 : 0));
+  const work = groundOf(board);
+  let now = work.next();
+  while (!now.done) now = work.next();
+  const { pieces, land, spot } = now.value, near = pieces[3];
+  assert.deepEqual(pieces.map((p) => p.step), [64, 16, 4, 1]);
+  assert.deepEqual(land, firstLand(pieces[0].tiles));
+  assert.deepEqual([near.x, near.y], [land.x, land.y]);
+  for (let v = -5; v <= 5; v++) for (let u = -5; u <= 5; u++) assert.ok(near.tiles[(spot.y - land.y + v) * LAND + spot.x - land.x + u] > 1, 'no house stands in water');
+  const way = [...trip(now.value)];
+  assert.equal(way.length, TRIP);
+  assert.equal(way[0].wide, LAND); assert.equal(Math.max(...way.map((p) => p.wide)), PLANET); assert.ok(Math.abs(way[way.length - 1].wide - 22) < 1e-6);
+  assert.ok(way.every((p) => p.x - p.wide / 2 >= 0 && p.x + p.wide / 2 <= PLANET && p.y - p.wide / 2 >= 0 && p.y + p.wide / 2 <= PLANET), 'nothing beyond the planet');
+});
+
+test('the little pictures are those of the big world game', () => {
+  const book = readFileSync(new URL('../tools/dukat-chain/cmd/dukat-wallet/page/art.js', import.meta.url), 'utf8');
+  for (const [name, rows] of Object.entries(ART)) assert.ok(book.includes(`  ${name}: ['${rows.join("', '")}'],`), name);
 });
 
 test('colours', () => { assert.deepEqual(rgb('#24273C'), [0x24, 0x27, 0x3C]); });

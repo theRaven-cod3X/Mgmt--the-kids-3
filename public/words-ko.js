@@ -1922,5 +1922,7 @@ export const words = {
  "Send the film": "영상 보내기",
  "The film did not work in this browser.": "이 브라우저에서는 영상을 만들지 못했어요.",
  "Rounds won: {a} of {b}": "이긴 라운드: {b}번 중 {a}번",
- "Can you keep a world alive?": "세계를 계속 살아 있게 할 수 있나요?"
+ "Can you keep a world alive?": "세계를 계속 살아 있게 할 수 있나요?",
+ "It becomes the first land of a planet": "한 행성의 첫 번째 땅이 돼요",
+ "Here the next game begins": "다음 게임은 여기서 시작돼요"
 };

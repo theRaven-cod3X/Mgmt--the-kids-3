@@ -1922,5 +1922,7 @@ export const words = {
  "Send the film": "ส่งภาพยนตร์",
  "The film did not work in this browser.": "สร้างภาพยนตร์ในเบราว์เซอร์นี้ไม่สำเร็จ",
  "Rounds won: {a} of {b}": "รอบที่ชนะ: {a} จาก {b}",
- "Can you keep a world alive?": "คุณรักษาโลกให้มีชีวิตอยู่ได้ไหม"
+ "Can you keep a world alive?": "คุณรักษาโลกให้มีชีวิตอยู่ได้ไหม",
+ "It becomes the first land of a planet": "มันกลายเป็นดินแดนแรกของดาวเคราะห์",
+ "Here the next game begins": "เกมถัดไปเริ่มที่นี่"
 };
