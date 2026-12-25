@@ -93,7 +93,7 @@ Up to 8,192 × 8,192 you build your world with Pip alone. From there on Beep wan
 - **Three draws.** After each one the piece lives for 72 generations before you draw again. After 216 generations whoever has more living squares wins. What lived there before counts for nobody.
 - **No luck.** The same drawing on the same piece always ends the same way. Beep draws by the rules of the website's game ([world-rules.js](../public/world-rules.js)).
 - **Nothing can be lost.** It is played on your computer. The world, its NFT and all coins stay as they are, and the result is kept only there. You can always leave, and the world grows on whether you play or not.
-- **No sure way to win.** In 96 matches each on real pieces, three in a row won 27%, blocks 16%, a line of ten 42%, r-pentominoes 65%, and a player who tried six drawings each time and kept the best 72%. Drawing by chance won 24%. A test keeps every shape below 80%.
+- **No sure way to win.** In 96 matches each on real pieces, three in a row won 27%, blocks 16%, a line of ten 42%, r-pentominoes 65%, and a player who tried six drawings each time and kept the best 72%. Drawing by chance won 24%. A test keeps five such shapes at 85% or below.
 
 ## Try it
 
