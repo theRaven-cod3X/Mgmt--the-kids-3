@@ -1,7 +1,8 @@
 // The page of the big world. dukat-wallet, next to the node, moves the enemies and writes the trip's log. The chain plays the
 // log again before it makes an NFT. This page draws, and says what the player wants to do.
 import { $, arrows, ask, begin, block, el, fromBase64, landed, NAMED, nice, number, page, press, replace, sends, tell, typing, WAYS, whyNot } from './keplr.js';
-import { art, BEASTS, portrait } from './art.js';
+import { BEASTS } from './art.js';
+import { FINE, ground, grows, measure, PATCH, portrait, sharp } from './fine.js';
 import { afterTrip, answers, chapter, feeling, GODS, firstMeeting, movesOf, newTalk, pick, question, reply, speak, WISHES } from './patron.js';
 import { deeds, finish, keepDeeds, keepTalk, keepVase, light, remember, riddles, solve, talk, tasksDone } from './sky-book.js';
 import { dayNumber, hindAt, hourNumber, isDone, nothingYet, openTasks, riddleOf, VERSES } from './today.js';
@@ -62,7 +63,8 @@ function picture({ tiles, heights }) {
   const c = el('canvas', { width: LAND, height: LAND }), ctx = c.getContext('2d'), dots = ctx.createImageData(LAND, LAND);
   for (let i = 0; i < tiles.length; i++) {
     const tile = tiles[i];
-    const light = tile < 2 ? 0.78 + heights[i] / 420 : 0.9 + ((heights[i] >> 2) % 5) * 0.035;
+    const back = i % LAND && i >= LAND ? heights[i - LAND - 1] : heights[i]; // light falls from the upper left
+    const light = tile < 2 ? 0.78 + heights[i] / 420 : 0.96 + Math.max(-0.2, Math.min(0.2, (heights[i] - back) * 0.03));
     for (let k = 0; k < 3; k++) dots.data[i * 4 + k] = GROUND[tile][k] * light;
     dots.data[i * 4 + 3] = 255;
   }
@@ -72,8 +74,37 @@ function picture({ tiles, heights }) {
 const piece = (x, y, step) => keep(pieces, [planet, tide(), step, x, y].join(), 160, async () => {
   const got = await ask('realm/map?' + whole() + '&x=' + x + '&y=' + y + '&step=' + step + '&tide=' + tide());
   const tiles = fromBase64(got.tiles);
-  return { picture: picture({ tiles, heights: fromBase64(got.heights) }), tiles };
+  const heights = fromBase64(got.heights);
+  return { picture: picture({ tiles, heights }), tiles, heights };
 });
+/** Finely drawn ground, a patch of 16 by 16 squares at a time, `wooded` with its trees on it, for the view from farther off. A frame draws new ones for a few milliseconds only. */
+const patches = new Map();
+function patch(x, y, wooded, until) {
+  const key = [planet, tide(), x, y, wooded].join(), have = patches.get(key);
+  if (have) { patches.delete(key); patches.set(key, have); return have; }
+  if (performance.now() > until) { again(); return null; }
+  const all = [];
+  for (const v of [y - 2, y + PATCH + 1]) for (const u of [x - 2, x + PATCH + 1]) { // the lands it touches
+    const a = Math.max(0, Math.min(SIDE - 1, u)), b = Math.max(0, Math.min(SIDE - 1, v)), p = piece(Math.floor(a / LAND) * LAND, Math.floor(b / LAND) * LAND, 1);
+    if (!p) return null;
+    all.push([Math.floor(a / LAND), Math.floor(b / LAND), p]);
+  }
+  const look = (u, v) => {
+    const a = Math.max(0, Math.min(SIDE - 1, u)), b = Math.max(0, Math.min(SIDE - 1, v)), m = Math.floor(a / LAND), n = Math.floor(b / LAND);
+    const [, , p] = all.find(([i, j]) => i === m && j === n), i = b % LAND * LAND + a % LAND;
+    return [p.tiles[i], p.heights[i]];
+  };
+  const c = el('canvas', { width: PATCH * FINE, height: PATCH * FINE });
+  const p = c.getContext('2d');
+  p.putImageData(new ImageData(ground(x, y, PATCH, look), PATCH * FINE), 0, 0);
+  if (wooded) for (let v = y; v < y + PATCH + 2; v++) for (let u = x - 1; u <= x + PATCH; u++) {
+    const one = grows(look(u, v)[0], u, v), s = one && measure(one, u, v) * FINE;
+    if (one) p.drawImage(sharp(one, s * 2), (u - x + 0.5) * FINE - s / 2, (v - y + 1) * FINE - s, s, s);
+  }
+  patches.set(key, c);
+  if (patches.size > 700) patches.delete(patches.keys().next().value);
+  return c;
+}
 const home = (n) => keep(homes, planet + ',' + tide() + ',' + n, 80, () => ask('realm/land?' + whole() + '&number=' + n + '&tide=' + tide()));
 
 // ---------- drawing ----------
@@ -104,16 +135,24 @@ function draw(now) {
   const X = (x) => Math.round((x - left) * size), Y = (y) => Math.round((y - top) * size);
   pen.fillStyle = 'rgb(' + GROUND[0].map((c) => c * 0.78) + ')';
   pen.fillRect(0, 0, w, h);
-  pen.imageSmoothingEnabled = false;
-  const step = Math.max(1, view.zoom / 256), span = LAND * step;
+  pen.imageSmoothingEnabled = true;
+  const step = Math.max(1, view.zoom / (Math.min(w, h) > 700 ? 1024 : 512)), // four or sixteen pieces to a screen, so that a map is as sharp as the screen
+    span = LAND * step;
   for (let y = Math.max(0, Math.floor(top / span) * span); y < Math.min(SIDE, top + high); y += span) {
     for (let x = Math.max(0, Math.floor(left / span) * span); x < Math.min(SIDE, left + across); x += span) {
       const p = piece(x, y, step);
       if (p) pen.drawImage(p.picture, X(x), Y(y), X(x + span) - X(x), Y(y + span) - Y(y));
     }
   }
+  if (size >= 4) { // near enough for the fine squares
+    const until = performance.now() + 10;
+    for (let y = Math.max(0, Math.floor(top / PATCH) * PATCH); y < Math.min(SIDE, top + high); y += PATCH) for (let x = Math.max(0, Math.floor(left / PATCH) * PATCH); x < Math.min(SIDE, left + across); x += PATCH) {
+      const c = patch(x, y, view.zoom > 64, until);
+      if (c) pen.drawImage(c, X(x), Y(y), X(x + PATCH) - X(x), Y(y + PATCH) - Y(y));
+    }
+  }
   if (size >= 9 * ratio) { // the squares themselves
-    pen.fillStyle = '#0000001C';
+    pen.fillStyle = '#00000012';
     for (let x = Math.ceil(left); x < left + across; x++) pen.fillRect(X(x), 0, ratio, h);
     for (let y = Math.ceil(top); y < top + high; y++) pen.fillRect(0, Y(y), w, ratio);
   }
@@ -124,9 +163,9 @@ function draw(now) {
     const x = n % LANDS * LAND, y = Math.floor(n / LANDS) * LAND;
     pen.strokeRect(X(x), Y(y), LAND * size, LAND * size);
   };
-  const stamp = (name, x, y, least, wide = 1.5) => { // a picture on a square, or bigger when the square is small
+  const stamp = (name, x, y, least, wide = 1.8) => { // a picture on a square, or bigger when the square is small
     const s = Math.max(size * wide, least * ratio);
-    pen.drawImage(art(name), X(x + 0.5) - s / 2, Y(y + 0.5) - s / 2, s, s);
+    pen.drawImage(sharp(name, s), X(x + 0.5) - s / 2, Y(y + 0.5) - s / 2 - Math.max(0, s > least * ratio ? (s - size) / 2 : 0), s, s); // from close by, the feet stand on the square
   };
   const near = [];
   if (view.zoom <= 512) {
@@ -137,8 +176,12 @@ function draw(now) {
         box(n, '#FFFFFF55', 1);
         pen.setLineDash([]);
         for (const one of who?.habitats || []) {
-          pen.fillStyle = one.taken ? CYAN + '66' : CYAN;
-          for (const [cx, cy] of one.cells) pen.fillRect(X(x * LAND + cx), Y(y * LAND + cy), Math.max(ratio, X(x * LAND + cx + 1) - X(x * LAND + cx)), Math.max(ratio, Y(y * LAND + cy + 1) - Y(y * LAND + cy)));
+          pen.fillStyle = one.taken ? CYAN + '55' : CYAN + 'CC';
+          for (const [cx, cy] of one.cells) if (size > 9) { // a glowing stone in the grass
+            const a = X(x * LAND + cx), b = Y(y * LAND + cy), gap = size * 0.07, r = size * 0.24;
+            pen.beginPath(); pen.roundRect(a + gap, b + gap, size - 2 * gap, size - 2 * gap, r); pen.fill();
+            if (!one.taken) { pen.strokeStyle = '#D8FBFF'; pen.lineWidth = size * 0.07; pen.beginPath(); pen.roundRect(a + gap * 2.6, b + gap * 2.6, size - 5.2 * gap, size - 5.2 * gap, r * 0.8); pen.stroke(); }
+          } else pen.fillRect(X(x * LAND + cx), Y(y * LAND + cy), Math.max(ratio, X(x * LAND + cx + 1) - X(x * LAND + cx)), Math.max(ratio, Y(y * LAND + cy + 1) - Y(y * LAND + cy)));
           near.push({ ...one, level: who.level, x: x * LAND + one.x, y: y * LAND + one.y });
         }
       }
@@ -150,25 +193,25 @@ function draw(now) {
     if (view.zoom > 512) pen.fillRect(X(x), Y(y), LAND * size, LAND * size);
     box(l.number, l.held ? '#FF5A5A' : l.mine ? '#FFC857' : '#FFFFFF', l.mine || l.prize ? 3 : 2);
   }
-  for (const g of seen.gates) stamp('gate', g.x, g.y, 22);
+  for (const g of seen.gates) stamp('gate', g.x, g.y, 26, 2.4);
   for (const l of seen.lands) if (l.mine || view.zoom <= 2048) stamp(l.asleep ? 'asleep' : 'camp', l.x, l.y, 20);
   if (view.zoom <= 512) for (const l of seen.lands) if (l.mine) l.buildings.forEach((size, i) => { if (size) stamp(BUILT[i], l.x + AROUND[i][0], l.y + AROUND[i][1], 14); });
   if (view.zoom <= 256) {
     const gone = (a) => a.taken || trip?.finds.some((f) => f.x === a.x && f.y === a.y);
     for (const a of near) {
-      if (a.kind === 0 && !gone(a)) stamp(seen.species[a.species].name, a.x, a.y, 12);
-      else if (a.kind && !walking()) stamp(foe(a), a.x, a.y, 12);
+      if (a.kind === 0 && !gone(a)) stamp(seen.species[a.species].name, a.x, a.y, 18);
+      else if (a.kind && !walking()) stamp(foe(a), a.x, a.y, 18);
     }
   }
-  if (!later) for (const [i, l] of seen.lairs.entries()) if (!l.asleep) stamp(walking() ? 'lair' : BEASTS[i], l.x, l.y - (walking() ? 1 : 0), 20, 3);
+  if (!later) for (const [i, l] of seen.lairs.entries()) if (!l.asleep) stamp(walking() ? 'lair' : BEASTS[i], l.x, l.y - (walking() ? 1 : 0), 20, 3.6);
   if (hind) stamp('hind', hind.x, hind.y, 22);
   if (!trip) return;
   if (walking() && wide()) haunt(stamp);
   for (const c of trip.camps) stamp('camp', c.x, c.y, 18);
-  if (wide()) for (const e of trip.enemies) {
+  if (wide()) for (const e of [...trip.enemies].sort((a, b) => a.y - b.y)) {
     if (e.raised) { pen.fillStyle = '#FF404066'; pen.fillRect(X(e.x - e.reach), Y(e.y - e.reach), size * (2 * e.reach + 1), size * (2 * e.reach + 1)); } // where its blow falls
-    stamp(foe(e), e.x, e.y, e.kind === 4 ? 20 : 12, e.kind === 4 ? 2.6 : 1.5);
-    if (e.kind === 4) for (let i = 0; i < e.hearts; i++) { pen.fillStyle = '#FF8080'; pen.fillRect(X(e.x + 0.5) + (i - e.hearts / 2) * 5 * ratio, Y(e.y - 1) - 3 * ratio, 4 * ratio, 4 * ratio); }
+    stamp(foe(e), e.x, e.y, e.kind === 4 ? 30 : 18, e.kind === 4 ? 3.4 : 1.8);
+    if (e.kind === 4) for (let i = 0; i < e.hearts; i++) { pen.fillStyle = '#FF8080'; pen.fillRect(X(e.x + 0.5) + (i - e.hearts / 2) * 5 * ratio, Y(e.y + 1) - Math.max(size * 3.4, 30 * ratio) - 3 * ratio, 4 * ratio, 4 * ratio); }
   }
   if (walking() && struck > now) { pen.fillStyle = '#FFFFFF77'; const r = trip.friend === 7 ? 2 : 1; pen.fillRect(X(trip.x - r), Y(trip.y - r), size * (2 * r + 1), size * (2 * r + 1)); again(); }
   const to = walking() && wide() && !trip.raid && aimed();
@@ -183,7 +226,7 @@ function draw(now) {
     pen.stroke(); pen.fill();
     pen.restore();
   }
-  if (walking()) stamp('player', me.x, me.y, view.zoom > FARTHEST ? 26 : 16);
+  if (walking()) stamp('player', me.x, me.y, view.zoom > FARTHEST ? 30 : 24);
 }
 /** Echoes: trips that others handed in, walking again beside this one. They set out with the player's first step, so nobody misses them. */
 let echoes = [];
@@ -217,14 +260,11 @@ function haunt(stamp) {
 }
 /** What grows and lies on the ground, seen from close by. It is only to look at. */
 function grow(left, top, across, high, X, Y, size) {
-  for (let y = Math.max(0, Math.floor(top) - 1); y < Math.min(SIDE, top + high); y++) for (let x = Math.max(0, Math.floor(left) - 1); x < Math.min(SIDE, left + across); x++) {
-    const p = piece(Math.floor(x / LAND) * LAND, Math.floor(y / LAND) * LAND, 1);
-    if (!p) continue;
-    const tile = p.tiles[y % LAND * LAND + x % LAND];
-    const luck = (Math.imul(x + 7, 0x9E3779B1) ^ Math.imul(y + 13, 0x85EBCA77)) >>> 8;
-    const one = tile === 4 ? (luck % 5 < 2 ? 'cypress' : luck % 5 === 2 ? 'olive' : null) : tile === 3 ? (luck % 700 === 0 ? 'ruin' : luck % 90 === 1 ? 'olive' : null)
-      : tile === 6 ? (luck % 6 === 0 ? 'stone' : null) : tile === 2 ? (luck % 23 === 0 ? 'stone' : null) : tile < 2 ? (luck % 19 === 0 ? 'wave' : null) : tile === 5 ? (luck % 7 === 0 ? 'reed' : null) : null;
-    if (one) pen.drawImage(art(one), X(x), Y(y), size, size);
+  for (let y = Math.max(0, Math.floor(top) - 1); y < Math.min(SIDE, top + high + 2); y++) for (let x = Math.max(0, Math.floor(left) - 1); x < Math.min(SIDE, left + across + 1); x++) {
+    const p = piece(Math.floor(x / LAND) * LAND, Math.floor(y / LAND) * LAND, 1), one = p && grows(p.tiles[y % LAND * LAND + x % LAND], x, y);
+    if (!one) continue;
+    const s = measure(one, x, y) * size;
+    pen.drawImage(sharp(one, s), X(x + 0.5) - s / 2, Y(y + 1) - s);
   }
 }
 let struck = 0; // until when a strike is shown
