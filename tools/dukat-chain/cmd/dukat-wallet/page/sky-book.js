@@ -101,3 +101,21 @@ export const keepTalk = (key, said) => write(GODS, { ...read(GODS, {}), [hash(ke
 /** What the trip under way has done, so that a reload does not forget it. */
 export const deeds = (key) => { const kept = read(TRIP, null); return kept?.id === hash(key) ? kept.did : null; };
 export const keepDeeds = (key, did) => write(TRIP, { id: hash(key), did });
+
+/** One picture per named star. A blinking or moving star shows the form actually met. */
+export function constellationOf(name, found) {
+  return STARS.filter((star) => star.sky === name).map((star) => {
+    const shape = star.shapes.find((one) => Object.hasOwn(found, one));
+    return { ...star, shape, seen: shape ? found[shape] : null };
+  });
+}
+
+/** Read the journal backwards. Keep the order within a day, newest first. */
+export function chapters(lines) {
+  const pages = [];
+  for (const line of lines.toReversed()) {
+    if (pages.at(-1)?.day !== line.day) pages.push({ day: line.day, entries: [] });
+    pages.at(-1).entries.push(line);
+  }
+  return pages;
+}

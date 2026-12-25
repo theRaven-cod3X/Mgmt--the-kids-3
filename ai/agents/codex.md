@@ -835,3 +835,13 @@ picture directory and a baseline commit. It passed in installed Chrome at
 five sizes, in German and Arabic, by day, by night and at Christmas, and
 without JavaScript. The full suite passed on a computer outside the sandbox.
 Not tried: a physical phone, Safari and a screen reader.
+
+## 25 December 2026 · Harbour and sky
+
+The wallet embeds the entire page directory. The harbour and sky share the
+bay in harbour.js. sea.js keeps the chart projection common to steering and
+painting. The sky reads the same local records as the world and Godot.
+Run scripts/check-harbour-sky.cjs with CHROMIUM_PATH and a picture directory.
+It uses only fixtures; a size as second argument runs that size alone, so
+four can run side by side. In a sandbox without listening sockets three Go
+tests need a separate run.
