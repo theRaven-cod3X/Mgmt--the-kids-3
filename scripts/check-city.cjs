@@ -265,7 +265,13 @@ async function check(browser, origin, folder, size, { saves, quay }) {
         assert.equal(await page.textContent('#walk-said'), '“<b>Good bread!</b>”');
         await click('#guest-bar [data-open="list-box"]'); await shot('places'); await key('Escape');
         await click('#go-home'); assert.ok(await page.isVisible('#dock'));
+        const mine = await page.evaluate(() => JSON.parse(localStorage.getItem('dukat-city-to-try')).tag); assert.ok(mine);
         assert.deepEqual(JSON.parse(await page.evaluate(() => localStorage.getItem('dukat-city-to-try'))).items, JSON.parse(before).items);
+        // Two quick presses begin one visit, and the own city is still the own one afterwards.
+        await page.evaluate(() => { const b = document.getElementById('open-example'); b.click(); b.click(); });
+        await page.waitForSelector('#go-home'); await page.waitForTimeout(300); await click('#go-home');
+        const tag = (text) => JSON.parse(text).tag, saved = await page.evaluate(() => { dispatchEvent(new Event('pagehide')); return localStorage.getItem('dukat-city-to-try'); });
+        assert.equal(tag(saved), mine, 'the own city was replaced by the visited one');
         await click('#menu'); await click('[data-open="visit-box"]'); await page.fill('#got-code', gift); await click('#open-code');
         await page.waitForSelector('#gifts canvas'); assert.equal(await page.textContent('#gifts .said'), '“<b>Good bread!</b>”');
         await page.waitForTimeout(4400); await page.locator('#gifts').scrollIntoViewIfNeeded(); await shot('gifts');

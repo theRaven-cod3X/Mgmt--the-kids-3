@@ -610,7 +610,9 @@ $('give-file').addEventListener('click', async () => {
 /** Opens whatever a friend sent. A city begins a visit, and a gift goes to its place. */
 async function opened(text) {
   words($('got-word'), '');
-  const got = await openCode(text), no = got.why || (got.gift && accept(city, got.gift));
+  const got = await openCode(text);
+  if (guest) return; // two quick presses open one visit, or the friend's city would be saved as the own one
+  const no = got.why || (got.gift && accept(city, got.gift));
   if (no) { words($('got-word'), typeof DecompressionStream === 'undefined' ? old : no); $('got-code').focus(); return; }
   $('got-code').value = '';
   if (got.city) { visit(got.city); return; }
