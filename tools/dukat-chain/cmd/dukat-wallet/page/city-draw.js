@@ -46,7 +46,7 @@ const BUNTING = ['#C8352F', '#FFF6E2', '#2C62B4', '#F0B63A', '#3F8F4B'];
 const PIECE = 200; // pixels, for the land outside the window
 const GRACE = 6; // milliseconds that models get at least, however long the rest of a picture takes
 const PLACES = [[5.4, 5.3], [0.7, 5.3], [2.6, 5.4], [5.4, 0.7], [4, 5.4], [0.6, 3.6], [5.5, 3.9], [3, 0.6]]; // where thanks stand on the market square
-const GUESTS = [[0.6, 2], [5.5, 2.3], [4.2, 0.6], [1.7, 0.6]]; // where decorations from market days stand
+const GUESTS = [[5.5, 2.3], [5.4, 3.3], [3.3, 4.2], [4.6, 3.2]]; // where decorations from market days stand
 const BUDGET = 16; // milliseconds in which new models may be drawn before the picture goes out without the rest
 /** Each home keeps its own look: the colours, the roof and what grows beside it. */
 export const variant = (city, i) => Math.floor(luck(i.x, i.y, city.folk?.seed ?? 3) * 12);
