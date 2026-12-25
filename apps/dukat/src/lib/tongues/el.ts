@@ -381,8 +381,6 @@ export const words: Book = {
 	'Made in all': 'Έφτιαξε συνολικά',
 	'All the blocks this computer has made.': 'Όλα τα μπλοκ που έφτιαξε αυτός ο υπολογιστής.',
 	'It has run without a break since {0}, and it goes on when you close this app.': 'Τρέχει χωρίς διακοπή από {0} και συνεχίζει όταν κλείνεις την εφαρμογή.',
-	'In your newest block': 'Στο νεότερο μπλοκ σου',
-	'The blocks before it, and what they left': 'Τα μπλοκ πριν από αυτό και τι άφησαν',
 	'{0} of {1} kinds found': 'Βρέθηκαν {0} από {1} είδη',
 	'It is in full health': 'Είναι απολύτως υγιής',
 	'{0} of 5 hearts': '{0} από 5 καρδιές',
@@ -1861,8 +1859,6 @@ export const words: Book = {
 	'Wants its planet “{0}”, with at least six big continents.': 'Θέλει τον δικό του πλανήτη «{0}», με τουλάχιστον έξι μεγάλες ηπείρους.',
 	'Its planet in the big world: **{0}**': 'Ο πλανήτης του στον μεγάλο κόσμο: **{0}**',
 	'Take your stake back': 'Πάρε πίσω το μερίδιό σου',
-	'It collects payments and votes': 'Μαζεύει πληρωμές και ψήφους',
-	'A validator proposes it': 'Ένας επικυρωτής το προτείνει',
 	'The validators sign it': 'Οι επικυρωτές το υπογράφουν',
 	'Your computer proposes this one.': 'Αυτό το προτείνει ο υπολογιστής σου.',
 	'Another validator proposes this one.': 'Αυτό το προτείνει άλλος επικυρωτής.',
@@ -2055,6 +2051,14 @@ export const words: Book = {
 	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'Τρέχει εδώ, στο παράθυρο, και παίζει το πορτοφόλι σου «{0}». Η εφαρμογή σε ρωτά πριν υπογράψει οτιδήποτε.',
 	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'Αυτή η εφαρμογή κρατά την πόλη σου σε αυτόν τον υπολογιστή. Δεν χρειάζεσαι πορτοφόλι γι’ αυτήν, και η αλυσίδα δεν ξέρει τίποτα γι’ αυτήν. Μια πόλη που άρχισες στον browser μένει εκεί.',
 	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**Παίζει το πορτοφόλι σου.** Οι γαίες και τα ζώα πάνε στο πορτοφόλι που διάλεξες σε αυτή την εφαρμογή. Στον browser πάνε σε εκείνο του Keplr.',
+	'Block {0} grows now': 'Το μπλοκ {0} μεγαλώνει τώρα',
+	'It is signed and finished. Its picture grows until the next block comes.': 'Είναι υπογεγραμμένο και έτοιμο. Η εικόνα του μεγαλώνει ώσπου να έρθει το επόμενο μπλοκ.',
+	'Another validator made this one.': 'Αυτό το έφτιαξε άλλος επικυρωτής.',
+	'Next: block {0}': 'Επόμενο: μπλοκ {0}',
+	'A block gets its seed when a validator proposes it. Until then nothing can grow.': 'Ένα μπλοκ παίρνει τον σπόρο του όταν το προτείνει ένας επικυρωτής. Ως τότε δεν μεγαλώνει τίποτα.',
+	'Finished blocks': 'Έτοιμα μπλοκ',
+	'What the newest ones left': 'Τι άφησαν τα πιο νέα',
+	'This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.': 'Αυτό το ταμπλό είναι όσο φαρδύ επιτρέπει σήμερα η αλυσίδα σου: {0}. Ταμπλό ως {1} έρχονται με επόμενη έκδοση της αλυσίδας, και τα μέλη ψηφίζουν γι’ αυτήν.',
 };
 
 export const chain: Book = {

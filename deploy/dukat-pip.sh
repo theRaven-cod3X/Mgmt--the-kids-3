@@ -14,6 +14,9 @@
 #   dukat-pip model MODEL [LESSON]         change to another model. If it does not start, the one before comes back.
 #                                          LESSON is the folder a learning phase left (pip-lora.gguf and taught.json)
 #   dukat-pip back                         change back to the model before, and once more to return
+#   dukat-pip teach on PYTHON              teach Pip's model in the background, a few minutes at a time. PYTHON has torch,
+#                                          numpy and gguf (tools/pip-learn). It waits whenever the computer is needed
+#   dukat-pip teach off | status
 #   dukat-pip remove                       take the service and its copies away. The files you installed from stay
 #
 # ENGINE is the program llama-server, or the unpacked folder it lies in. MODEL is a .gguf file. This script downloads nothing.
@@ -30,6 +33,7 @@ COMMAND="$HOME/.local/bin/dukat-pip"
 UNITS="$HOME/.config/systemd/user"
 PIP=dukat-pip.service
 MODEL=dukat-pip-model.service
+TEACHER=dukat-pip-teacher
 SOCKET="$BASE/run/model.sock"
 MEMORY=4096 # MB, the most the model may take
 
@@ -153,13 +157,15 @@ install_pip() { # ENGINE MODEL
   [ -x "$engine/llama-server" ] || die "There is no program llama-server in $engine."
   is_model "$model"
   if running "$PIP" || running "$MODEL"; then die "Stop Pip first: dukat-pip stop"; fi
+  ! running "$TEACHER.timer" || die "Stop the teacher first: dukat-pip teach off"
   check
   node="$(find_node)"
   rm -rf "${SHARE:?}/dukat-pip.new"
-  mkdir -p "$new/app/scripts" "$new/app/server" "$new/app/public" "$new/engine" "$new/run"
+  mkdir -p "$new/app/scripts" "$new/app/tools/pip-learn" "$new/app/server" "$new/app/public" "$new/engine" "$new/run"
   # Pip reads the game's own reviewed answers, translations and word filters. They come along as they are.
   cp "$SOURCE/package.json" "$new/app/"
   cp "$SOURCE/scripts/pip-node.mjs" "$new/app/scripts/"
+  cp "$SOURCE/tools/pip-learn/learn.py" "$new/app/tools/pip-learn/"
   cp -r "$SOURCE/server/pip-node" "$new/app/server/"
   cp "$SOURCE"/public/*.js "$new/app/public/"
   cp "$engine/llama-server" "$new/engine/"
@@ -168,6 +174,8 @@ install_pip() { # ENGINE MODEL
   cp --reflink=auto "$model" "$new/model.gguf"
   name_of "$model" "$new/model.gguf" > "$new/name"
   printf '%s\n' "$node" > "$new/node"
+  # What the teacher has learned so far moves along.
+  if [ -d "$BASE/teacher" ]; then mv "$BASE/teacher" "$new/teacher"; fi
   rm -rf "${SHARE:?}/dukat-pip"
   mv "$new" "$BASE"
   mkdir -p "$(dirname "$COMMAND")"
@@ -271,6 +279,7 @@ status() {
   if ! running "$PIP"; then say "Pip is not running."; return; fi
   say "Pip is running."
   pip status
+  if running "$TEACHER.timer"; then say "  teacher  on"; fi
   say "  memory   $(memory_of "$PIP") MB for Pip, $(memory_of "$MODEL") MB of $MEMORY for the model"
 }
 
@@ -287,7 +296,90 @@ exam() {
   if [ -d "$BASE/lesson" ]; then pip exam "$SOCKET" "$BASE/lesson/taught.json" || exit 1; else pip exam "$SOCKET" || exit 1; fi
 }
 
+# The teacher learns only the reviewed lessons that came with Pip, with fixed settings, so that other computers can do the
+# same piece and compare. What comes out changes nothing by itself.
+teach_on() { # PYTHON
+  local python course see p
+  installed
+  running "$MODEL" || die "Start Pip first: dukat-pip start"
+  python="$(realpath -s "$1")"
+  see="$("$python" -c 'import sys, torch, numpy, gguf; print("\n".join(sorted({sys.prefix, sys.base_prefix})))' 2> /dev/null)" || die "$1 is no Python with torch, numpy and gguf. See tools/pip-learn/README.md."
+  # Other lessons or another model begin another course, in a folder of its own.
+  course="$(cat "$BASE/model.gguf" "$BASE"/app/server/pip-node/lessons/*.txt "$BASE/app/tools/pip-learn/learn.py" | sha256sum | cut -c 1-12)"
+  mkdir -p "$BASE/teacher/$course"
+  printf '%s\n' "$course" > "$BASE/teacher/now"
+  p="$(printf '%s\n' "$see" | grep "^$HOME/" | tr '\n' ' ' || true)"
+  cat > "$UNITS/$TEACHER.service" << UNIT
+[Unit]
+Description=Teaches Pip's model a few pieces of its lessons
+
+[Service]
+Type=oneshot
+ExecStart="$python" %h/.local/share/dukat-pip/app/tools/pip-learn/learn.py %h/.local/share/dukat-pip/model.gguf %h/.local/share/dukat-pip/run/model.sock %h/.local/share/dukat-pip/app/server/pip-node/lessons %h/.local/share/dukat-pip/teacher/$course --threads 2 --soft 0.02 --pieces 5 --room 1500 --node http://127.0.0.1:26657
+# 75 means that the computer was needed. The timer tries again.
+SuccessExitStatus=75
+TimeoutStartSec=1h
+# It gets only what nobody else wants, and is the first to go when memory runs out.
+CPUSchedulingPolicy=idle
+IOSchedulingClass=idle
+Nice=19
+CPUQuota=200%
+MemoryMax=3500M
+MemorySwapMax=0
+OOMScoreAdjust=1000
+BindReadOnlyPaths=%h/.local/share/dukat-pip/app %h/.local/share/dukat-pip/model.gguf %h/.local/share/dukat-pip/run $p
+BindPaths=%h/.local/share/dukat-pip/teacher
+RestrictAddressFamilies=AF_INET AF_UNIX
+UMask=0077
+CPUWeight=1
+PrivateUsers=true
+ProtectSystem=strict
+ProtectHome=tmpfs
+PrivateTmp=true
+PrivateDevices=true
+NoNewPrivileges=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+UNIT
+  cat > "$UNITS/$TEACHER.timer" << UNIT
+[Unit]
+Description=Lets Pip's model learn a little, again and again
+
+[Timer]
+OnActiveSec=1min
+OnUnitInactiveSec=5min
+
+[Install]
+WantedBy=timers.target
+UNIT
+  systemctl --user daemon-reload
+  systemctl --user enable --quiet --now "$TEACHER.timer"
+  say "Pip's model now learns in the background, whenever the computer has room. To look: dukat-pip teach status"
+}
+
+teach_off() {
+  if [ -f "$UNITS/$TEACHER.timer" ]; then systemctl --user disable --quiet --now "$TEACHER.timer"; systemctl --user stop "$TEACHER.service"; fi
+  say "The teacher is off. What was learned so far is kept."
+}
+
+teach_status() {
+  local folder
+  installed
+  if running "$TEACHER.timer"; then say "The teacher is on."; else say "The teacher is off."; fi
+  journalctl --user -u "$TEACHER.service" -n 6 --no-pager -o cat 2> /dev/null || true
+  [ -f "$BASE/teacher/now" ] || return 0
+  folder="$BASE/teacher/$(cat "$BASE/teacher/now")"
+  if [ -f "$folder/taught.json" ]; then
+    say "The best lesson so far: $folder"
+    say "Pip does not use it by himself. To try it: dukat-pip model $BASE/model.gguf $folder"
+  fi
+}
+
 remove() {
+  if [ -f "$UNITS/$TEACHER.timer" ]; then teach_off; rm -f "${UNITS:?}/dukat-pip-teacher.service" "${UNITS:?}/dukat-pip-teacher.timer"; fi
   if [ -f "$UNITS/$PIP" ]; then
     stop
     rm -f "${UNITS:?}/dukat-pip.service" "${UNITS:?}/dukat-pip-model.service"
@@ -310,6 +402,8 @@ case "${1:-}:$#" in
   exam:1) exam ;;
   model:2 | model:3) change_model "$2" "${3:-}" ;;
   back:1) back ;;
+  teach:3) [ "$2" = on ] || exit 2; teach_on "$3" ;;
+  teach:2) case "$2" in off) teach_off ;; status) teach_status ;; *) exit 2 ;; esac ;;
   remove:1) remove ;;
   *) sed -n '2,22p' "$SELF" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

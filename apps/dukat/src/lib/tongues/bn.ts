@@ -381,8 +381,6 @@ export const words: Book = {
 	'Made in all': 'মোট তৈরি',
 	'All the blocks this computer has made.': 'এই কম্পিউটার যত ব্লক তৈরি করেছে সব।',
 	'It has run without a break since {0}, and it goes on when you close this app.': 'এটি {0} থেকে একটানা চলছে, আর আপনি এই অ্যাপ বন্ধ করলেও চলতে থাকে।',
-	'In your newest block': 'আপনার সবচেয়ে নতুন ব্লকে',
-	'The blocks before it, and what they left': 'এর আগের ব্লকগুলো আর তারা যা রেখে গেছে',
 	'{0} of {1} kinds found': '{1} রকমের মধ্যে {0} রকম পাওয়া গেছে',
 	'It is in full health': 'এটি পুরোপুরি সুস্থ',
 	'{0} of 5 hearts': '5টির মধ্যে {0}টি হৃদয়',
@@ -1861,8 +1859,6 @@ export const words: Book = {
 	'Wants its planet “{0}”, with at least six big continents.': 'নিজের গ্রহ “{0}” চায়, যেখানে অন্তত ছয়টি বড় মহাদেশ আছে।',
 	'Its planet in the big world: **{0}**': 'বড় জগতে এর গ্রহ: **{0}**',
 	'Take your stake back': 'আপনার স্টেক ফেরত নিন',
-	'It collects payments and votes': 'এটি পেমেন্ট ও ভোট জড়ো করে',
-	'A validator proposes it': 'একজন ভ্যালিডেটর এটি প্রস্তাব করে',
 	'The validators sign it': 'ভ্যালিডেটররা এতে স্বাক্ষর করে',
 	'Your computer proposes this one.': 'এটি আপনার কম্পিউটার প্রস্তাব করছে।',
 	'Another validator proposes this one.': 'এটি অন্য একজন ভ্যালিডেটর প্রস্তাব করছে।',
@@ -2055,6 +2051,14 @@ export const words: Book = {
 	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'এটি এখানেই, এই উইন্ডোতে চলে, আর আপনার ওয়ালেট “{0}” খেলে। কিছু স্বাক্ষর করার আগে অ্যাপ আপনাকে জিজ্ঞাসা করে।',
 	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'এই অ্যাপ আপনার শহর এই কম্পিউটারেই রাখে। এর জন্য ওয়ালেট লাগে না, আর চেইন এর কিছুই জানে না। ব্রাউজারে শুরু করা শহর সেখানেই থাকে।',
 	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**আপনার ওয়ালেট খেলে।** জমি ও প্রাণী সেই ওয়ালেটে যায় যা আপনি এই অ্যাপে বেছেছেন। ব্রাউজারে সেগুলো Keplr-এর ওয়ালেটে যায়।',
+	'Block {0} grows now': 'ব্লক {0} এখন বাড়ছে',
+	'It is signed and finished. Its picture grows until the next block comes.': 'এটি স্বাক্ষরিত ও সম্পূর্ণ। পরের ব্লক আসা পর্যন্ত এর ছবি বাড়তে থাকে।',
+	'Another validator made this one.': 'এটি অন্য একজন ভ্যালিডেটর বানিয়েছে।',
+	'Next: block {0}': 'এরপর: ব্লক {0}',
+	'A block gets its seed when a validator proposes it. Until then nothing can grow.': 'কোনো ভ্যালিডেটর প্রস্তাব করলে ব্লক তার বীজ পায়। তার আগে কিছুই বাড়তে পারে না।',
+	'Finished blocks': 'সম্পূর্ণ ব্লক',
+	'What the newest ones left': 'সবচেয়ে নতুনগুলো যা রেখে গেছে',
+	'This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.': 'আপনার চেইন আজ যতটা চওড়া বোর্ড দেয়, এটি ততটাই: {0}। {1} পর্যন্ত বোর্ড আসবে চেইনের পরের এক সংস্করণে, আর সদস্যরা তা নিয়ে ভোট দেবে।',
 };
 
 export const chain: Book = {

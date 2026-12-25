@@ -381,8 +381,6 @@ export const words: Book = {
 	'Made in all': '모두 만든 수',
 	'All the blocks this computer has made.': '이 컴퓨터가 만든 모든 블록이에요.',
 	'It has run without a break since {0}, and it goes on when you close this app.': '{0}부터 쉬지 않고 돌고 있고, 이 앱을 닫아도 계속 돌아요.',
-	'In your newest block': '내 최신 블록 안에',
-	'The blocks before it, and what they left': '그 앞의 블록들과 남긴 것',
 	'{0} of {1} kinds found': '{1}종류 중 {0}종류 찾음',
 	'It is in full health': '아주 건강해요',
 	'{0} of 5 hearts': '하트 5개 중 {0}개',
@@ -1861,8 +1859,6 @@ export const words: Book = {
 	'Wants its planet “{0}”, with at least six big continents.': '자기 행성 “{0}”을 원해요. 큰 대륙이 적어도 여섯 개 있어야 해요.',
 	'Its planet in the big world: **{0}**': '큰 세계에 있는 이 세계의 행성: **{0}**',
 	'Take your stake back': '스테이킹 되찾기',
-	'It collects payments and votes': '결제와 투표를 모아요',
-	'A validator proposes it': '검증인 한 명이 제안해요',
 	'The validators sign it': '검증인들이 서명해요',
 	'Your computer proposes this one.': '이 블록은 내 컴퓨터가 제안해요.',
 	'Another validator proposes this one.': '이 블록은 다른 검증인이 제안해요.',
@@ -2055,6 +2051,14 @@ export const words: Book = {
 	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': '이 창 안에서 실행되고, 내 지갑 “{0}”이(가) 플레이합니다. 앱은 무엇이든 서명하기 전에 먼저 묻습니다.',
 	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': '이 앱은 도시를 이 컴퓨터에 보관합니다. 지갑이 필요 없고, 체인은 도시에 대해 아무것도 모릅니다. 브라우저에서 시작한 도시는 그곳에 남습니다.',
 	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**내 지갑이 플레이합니다.** 땅과 동물은 이 앱에서 고른 지갑으로 갑니다. 브라우저에서는 Keplr의 지갑으로 갑니다.',
+	'Block {0} grows now': '블록 {0}이(가) 지금 자라는 중',
+	'It is signed and finished. Its picture grows until the next block comes.': '서명이 끝나 완성됐어요. 다음 블록이 올 때까지 그림이 자라요.',
+	'Another validator made this one.': '이 블록은 다른 검증인이 만들었어요.',
+	'Next: block {0}': '다음: 블록 {0}',
+	'A block gets its seed when a validator proposes it. Until then nothing can grow.': '블록은 검증인이 제안할 때 씨앗을 받아요. 그전에는 아무것도 자랄 수 없어요.',
+	'Finished blocks': '완성된 블록',
+	'What the newest ones left': '최신 블록들이 남긴 것',
+	'This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.': '이 판은 오늘 내 체인이 허용하는 가장 넓은 크기예요: {0}. {1}까지의 판은 체인의 이후 버전과 함께 오고, 회원들이 투표로 정해요.',
 };
 
 export const chain: Book = {

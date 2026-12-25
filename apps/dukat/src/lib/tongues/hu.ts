@@ -381,8 +381,6 @@ export const words: Book = {
 	'Made in all': 'Összesen készített',
 	'All the blocks this computer has made.': 'Az összes blokk, amelyet ez a számítógép készített.',
 	'It has run without a break since {0}, and it goes on when you close this app.': 'Megszakítás nélkül fut, kezdete: {0}. Akkor is fut tovább, ha bezárod az alkalmazást.',
-	'In your newest block': 'A legújabb blokkodban',
-	'The blocks before it, and what they left': 'Az előző blokkok, és ami utánuk maradt',
 	'{0} of {1} kinds found': '{0} / {1} fajta megvan',
 	'It is in full health': 'Teljesen egészséges',
 	'{0} of 5 hearts': '{0} / 5 szív',
@@ -1861,8 +1859,6 @@ export const words: Book = {
 	'Wants its planet “{0}”, with at least six big continents.': 'A saját bolygóját szeretné, „{0}” néven, legalább hat nagy kontinenssel.',
 	'Its planet in the big world: **{0}**': 'A bolygója a nagy világban: **{0}**',
 	'Take your stake back': 'A lekötés visszavétele',
-	'It collects payments and votes': 'Fizetéseket és szavazatokat gyűjt',
-	'A validator proposes it': 'Egy validátor javasolja',
 	'The validators sign it': 'A validátorok aláírják',
 	'Your computer proposes this one.': 'Ezt a te géped javasolja.',
 	'Another validator proposes this one.': 'Ezt egy másik validátor javasolja.',
@@ -2055,6 +2051,14 @@ export const words: Book = {
 	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'Itt fut, az ablakban, és a(z) „{0}” tárcád játszik. Az alkalmazás megkérdez, mielőtt bármit aláírna.',
 	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'Ez az alkalmazás ezen a számítógépen őrzi a városodat. Tárca nem kell hozzá, és a lánc semmit sem tud róla. A böngészőben elkezdett város ott marad.',
 	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**A te tárcád játszik.** A földek és az állatok az ebben az alkalmazásban választott tárcához kerülnek. A böngészőben ahhoz, amelyik a Keplrben van.',
+	'Block {0} grows now': 'Most a(z) {0}. blokk nő',
+	'It is signed and finished. Its picture grows until the next block comes.': 'Alá van írva, és kész. A képe addig nő, amíg meg nem jön a következő blokk.',
+	'Another validator made this one.': 'Ezt egy másik validátor készítette.',
+	'Next: block {0}': 'Következő: {0}. blokk',
+	'A block gets its seed when a validator proposes it. Until then nothing can grow.': 'Egy blokk akkor kapja meg a magját, amikor egy validátor javasolja. Addig semmi sem nőhet.',
+	'Finished blocks': 'Kész blokkok',
+	'What the newest ones left': 'Ami a legújabbak után maradt',
+	'This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.': 'Ez a tábla olyan széles, amennyit a láncod ma enged: {0}. A legfeljebb {1} méretű táblák a lánc egy későbbi verziójával jönnek, és arról a tagok szavaznak.',
 };
 
 export const chain: Book = {

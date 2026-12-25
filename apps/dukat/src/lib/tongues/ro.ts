@@ -381,8 +381,6 @@ export const words: Book = {
 	'Made in all': 'Făcute în total',
 	'All the blocks this computer has made.': 'Toate blocurile pe care le-a făcut acest calculator.',
 	'It has run without a break since {0}, and it goes on when you close this app.': 'Merge fără pauză din {0} și merge mai departe când închizi aplicația.',
-	'In your newest block': 'În cel mai nou bloc al tău',
-	'The blocks before it, and what they left': 'Blocurile dinainte și ce au lăsat',
 	'{0} of {1} kinds found': '{0} din {1} feluri găsite',
 	'It is in full health': 'E perfect sănătos',
 	'{0} of 5 hearts': '{0} din 5 inimi',
@@ -1861,8 +1859,6 @@ export const words: Book = {
 	'Wants its planet “{0}”, with at least six big continents.': 'Își vrea planeta „{0}”, cu cel puțin șase continente mari.',
 	'Its planet in the big world: **{0}**': 'Planeta ei din lumea mare: **{0}**',
 	'Take your stake back': 'Retrage-ți participarea',
-	'It collects payments and votes': 'Adună plăți și voturi',
-	'A validator proposes it': 'Un validator îl propune',
 	'The validators sign it': 'Validatorii îl semnează',
 	'Your computer proposes this one.': 'Pe acesta îl propune calculatorul tău.',
 	'Another validator proposes this one.': 'Pe acesta îl propune alt validator.',
@@ -2055,6 +2051,14 @@ export const words: Book = {
 	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'Rulează aici, în fereastră, și joacă portofelul tău „{0}”. Aplicația te întreabă înainte să semneze ceva.',
 	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'Această aplicație îți păstrează orașul pe acest computer. Nu ai nevoie de portofel pentru el, iar lanțul nu știe nimic despre el. Un oraș început în browser rămâne acolo.',
 	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**Joacă portofelul tău.** Ținuturile și animalele merg la portofelul ales în această aplicație. În browser merg la cel din Keplr.',
+	'Block {0} grows now': 'Acum crește blocul {0}',
+	'It is signed and finished. Its picture grows until the next block comes.': 'E semnat și gata. Imaginea lui crește până vine blocul următor.',
+	'Another validator made this one.': 'Pe acesta l-a făcut alt validator.',
+	'Next: block {0}': 'Urmează: blocul {0}',
+	'A block gets its seed when a validator proposes it. Until then nothing can grow.': 'Un bloc își primește sămânța când îl propune un validator. Până atunci nu poate crește nimic.',
+	'Finished blocks': 'Blocuri gata',
+	'What the newest ones left': 'Ce au lăsat cele mai noi',
+	'This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.': 'Tabla e cât de lată permite azi lanțul tău: {0}. Table de până la {1} vin cu o versiune ulterioară a lanțului, iar membrii votează asupra ei.',
 };
 
 export const chain: Book = {

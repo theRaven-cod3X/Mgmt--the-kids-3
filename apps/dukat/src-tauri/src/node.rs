@@ -118,6 +118,19 @@ pub struct Making {
     ours: bool,
     /// Transactions that wait to go in.
     waiting: i64,
+    /// Its fingerprint. It has one from the moment a validator proposes it.
+    seed: Option<String>,
+    /// When its validators begin, or began, to propose it.
+    start: String,
+    /// The newest finished block, just before this one.
+    sealed: Option<Sealed>,
+}
+#[derive(Debug, PartialEq, Serialize)]
+pub struct Sealed {
+    height: i64,
+    hash: String,
+    /// This computer's key proposed it.
+    ours: bool,
 }
 
 /// One finished block, as the window shows it.
@@ -127,6 +140,8 @@ pub struct Block {
     time: String,
     /// Transactions in it.
     txs: i64,
+    /// Its fingerprint.
+    hash: String,
     /// How many validators signed it.
     signers: usize,
     /// This computer's key signed it.
@@ -311,7 +326,9 @@ impl Node {
         let silent = "the node does not answer";
         let (state, about, pool) = tokio::join!(rpc("consensus_state"), rpc("status"), rpc("num_unconfirmed_txs"));
         let (state, about) = (state.ok_or(silent)?, about.ok_or(silent)?);
-        making(&state["round_state"], &about["validator_info"]["address"], &pool.unwrap_or_default()).ok_or(silent.into())
+        // Asked after the state, so it is never older than the block before the one in the making.
+        let last = rpc("commit").await.unwrap_or_default();
+        making(&state["round_state"], &about["validator_info"]["address"], &pool.unwrap_or_default(), &last).ok_or(silent.into())
     }
 
     pub async fn made(&self, after: i64) -> Result<Made, String> {
@@ -665,6 +682,7 @@ fn block(height: i64, heads: &Value, commit: &Value, me: &str) -> Option<Block> 
         height,
         time: head["header"]["time"].as_str()?.into(),
         txs: number(&head["num_txs"]),
+        hash: head["block_id"]["hash"].as_str()?.into(),
         signers: signed.len(),
         signed: signed.contains(&me),
         ours: head["header"]["proposer_address"].as_str() == Some(me),
@@ -682,9 +700,12 @@ async fn run(program: &str, args: &[&str]) -> Option<String> {
 }
 
 /// CometBFT counts eight steps: 1 and 2 wait for the block's time, 3 proposes, 4 to 7 vote, and 8 writes it down.
-fn making(state: &Value, me: &Value, pool: &Value) -> Option<Making> {
+fn making(state: &Value, me: &Value, pool: &Value, last: &Value) -> Option<Making> {
     let mut at = state["height/round/step"].as_str()?.split('/').map(|n| n.parse::<i64>().ok());
     let (height, _, step) = (at.next()??, at.next()??, at.next()??);
+    let ours = |maker: &Value| me.as_str().is_some_and(|me| !me.is_empty() && maker.as_str() == Some(me));
+    let print = |v: &Value| v.as_str().filter(|h| !h.is_empty()).map(str::to_string);
+    let last = &last["signed_header"];
     Some(Making {
         height,
         step: match step {
@@ -692,8 +713,11 @@ fn making(state: &Value, me: &Value, pool: &Value) -> Option<Making> {
             3 => 1,
             _ => 2,
         },
-        ours: me.as_str().is_some_and(|me| !me.is_empty() && state["proposer"]["address"].as_str() == Some(me)),
+        ours: ours(&state["proposer"]["address"]),
         waiting: number(&pool["total"]),
+        seed: print(&state["proposal_block_hash"]),
+        start: state["start_time"].as_str().unwrap_or_default().into(),
+        sealed: print(&last["commit"]["block_id"]["hash"]).map(|hash| Sealed { height: number(&last["header"]["height"]), hash, ours: ours(&last["header"]["proposer_address"]) }),
     })
 }
 
@@ -865,10 +889,14 @@ mod tests {
 
     #[test]
     fn the_block_in_the_making_has_three_steps() {
-        let at = |step: &str| making(&serde_json::json!({ "height/round/step": step, "proposer": { "address": "A", "index": 0 } }), &"A".into(), &serde_json::json!({ "total": "3" }));
-        assert_eq!(at("482/0/1"), Some(Making { height: 482, step: 0, ours: true, waiting: 3 }));
+        let last = serde_json::json!({ "signed_header": { "header": { "height": "481", "proposer_address": "B" }, "commit": { "block_id": { "hash": "CD" } } } });
+        let at = |step: &str| making(&serde_json::json!({ "height/round/step": step, "start_time": "t", "proposal_block_hash": if step.ends_with("/1") { "" } else { "EF" }, "proposer": { "address": "A", "index": 0 } }), &"A".into(), &serde_json::json!({ "total": "3" }), &last);
+        let sealed = || Some(Sealed { height: 481, hash: "CD".into(), ours: false });
+        assert_eq!(at("482/0/1"), Some(Making { height: 482, step: 0, ours: true, waiting: 3, seed: None, start: "t".into(), sealed: sealed() }));
+        assert_eq!(at("482/0/4"), Some(Making { height: 482, step: 2, ours: true, waiting: 3, seed: Some("EF".into()), start: "t".into(), sealed: sealed() }));
         assert_eq!([at("482/0/3").unwrap().step, at("482/1/4").unwrap().step, at("482/0/8").unwrap().step], [1, 2, 2]);
-        assert!(!making(&serde_json::json!({ "height/round/step": "7/0/1", "proposer": { "address": "B" } }), &"A".into(), &Value::Null).unwrap().ours);
+        let other = making(&serde_json::json!({ "height/round/step": "7/0/1", "proposer": { "address": "B" } }), &"A".into(), &Value::Null, &Value::Null).unwrap();
+        assert!(!other.ours && other.sealed.is_none());
         assert_eq!(at("482/0"), None);
         assert_eq!(at(""), None);
     }
@@ -876,16 +904,16 @@ mod tests {
     #[test]
     fn a_block_says_who_made_and_signed_it() {
         let heads = serde_json::json!({ "block_metas": [
-            { "header": { "height": "8", "time": "t8", "proposer_address": "B" }, "num_txs": "0" },
-            { "header": { "height": "7", "time": "t7", "proposer_address": "A" }, "num_txs": "2" }
+            { "block_id": { "hash": "88" }, "header": { "height": "8", "time": "t8", "proposer_address": "B" }, "num_txs": "0" },
+            { "block_id": { "hash": "77" }, "header": { "height": "7", "time": "t7", "proposer_address": "A" }, "num_txs": "2" }
         ] });
         let commit = serde_json::json!({ "signed_header": { "commit": { "signatures": [
             { "block_id_flag": 2, "validator_address": "A" },
             { "block_id_flag": 1, "validator_address": "" },
             { "block_id_flag": 3, "validator_address": "B" }
         ] } } });
-        assert_eq!(block(7, &heads, &commit, "A"), Some(Block { height: 7, time: "t7".into(), txs: 2, signers: 1, signed: true, ours: true }));
-        assert_eq!(block(8, &heads, &commit, "B"), Some(Block { height: 8, time: "t8".into(), txs: 0, signers: 1, signed: false, ours: true }));
+        assert_eq!(block(7, &heads, &commit, "A"), Some(Block { height: 7, time: "t7".into(), txs: 2, hash: "77".into(), signers: 1, signed: true, ours: true }));
+        assert_eq!(block(8, &heads, &commit, "B"), Some(Block { height: 8, time: "t8".into(), txs: 0, hash: "88".into(), signers: 1, signed: false, ours: true }));
         assert_eq!(block(9, &heads, &commit, "A"), None);
     }
 

@@ -381,8 +381,6 @@ export const words: Book = {
 	'Made in all': 'Đã tạo tất cả',
 	'All the blocks this computer has made.': 'Mọi khối mà máy tính này đã tạo.',
 	'It has run without a break since {0}, and it goes on when you close this app.': 'Nó chạy không nghỉ từ {0}, và vẫn chạy tiếp khi bạn đóng ứng dụng này.',
-	'In your newest block': 'Trong khối mới nhất của bạn',
-	'The blocks before it, and what they left': 'Các khối trước đó và những gì chúng để lại',
 	'{0} of {1} kinds found': 'Đã tìm thấy {0} trên {1} loại',
 	'It is in full health': 'Nó hoàn toàn khỏe mạnh',
 	'{0} of 5 hearts': '{0} trên 5 trái tim',
@@ -1861,8 +1859,6 @@ export const words: Book = {
 	'Wants its planet “{0}”, with at least six big continents.': 'Muốn hành tinh “{0}” của mình, với ít nhất sáu lục địa lớn.',
 	'Its planet in the big world: **{0}**': 'Hành tinh của nó trong thế giới lớn: **{0}**',
 	'Take your stake back': 'Lấy lại khoản ký gửi của bạn',
-	'It collects payments and votes': 'Nó gom các khoản thanh toán và phiếu bầu',
-	'A validator proposes it': 'Một trình xác thực đề xuất nó',
 	'The validators sign it': 'Các trình xác thực ký nó',
 	'Your computer proposes this one.': 'Máy tính của bạn đề xuất khối này.',
 	'Another validator proposes this one.': 'Một trình xác thực khác đề xuất khối này.',
@@ -2055,6 +2051,14 @@ export const words: Book = {
 	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'Trò chơi chạy ngay trong cửa sổ này, và ví “{0}” của bạn chơi. Ứng dụng hỏi bạn trước khi ký bất cứ điều gì.',
 	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'Ứng dụng này giữ thành phố của bạn trên máy tính này. Bạn không cần ví cho nó, và chuỗi không biết gì về nó. Thành phố bạn bắt đầu trong trình duyệt vẫn ở đó.',
 	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**Ví của bạn chơi.** Đất và thú sẽ về ví bạn đã chọn trong ứng dụng này. Trong trình duyệt, chúng về ví trong Keplr.',
+	'Block {0} grows now': 'Khối {0} đang lớn lên',
+	'It is signed and finished. Its picture grows until the next block comes.': 'Nó đã được ký và hoàn thành. Hình của nó lớn lên cho đến khi khối tiếp theo tới.',
+	'Another validator made this one.': 'Một trình xác thực khác đã tạo khối này.',
+	'Next: block {0}': 'Tiếp theo: khối {0}',
+	'A block gets its seed when a validator proposes it. Until then nothing can grow.': 'Một khối nhận hạt giống khi một trình xác thực đề xuất nó. Trước lúc đó chưa có gì lớn lên được.',
+	'Finished blocks': 'Các khối đã hoàn thành',
+	'What the newest ones left': 'Những gì các khối mới nhất để lại',
+	'This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.': 'Bàn này rộng đúng mức chuỗi của bạn cho phép hôm nay: {0}. Bàn rộng tới {1} sẽ đến cùng một phiên bản sau của chuỗi, và các thành viên bỏ phiếu về nó.',
 };
 
 export const chain: Book = {

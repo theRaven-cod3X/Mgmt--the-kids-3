@@ -381,8 +381,6 @@ export const words: Book = {
 	'Made in all': 'Vyrobené spolu',
 	'All the blocks this computer has made.': 'Všetky bloky, ktoré tento počítač vyrobil.',
 	'It has run without a break since {0}, and it goes on when you close this app.': 'Beží bez prestávky od {0} a pobeží ďalej, aj keď túto aplikáciu zavrieš.',
-	'In your newest block': 'V tvojom najnovšom bloku',
-	'The blocks before it, and what they left': 'Bloky pred ním a čo po nich zostalo',
 	'{0} of {1} kinds found': 'Nájdené druhy: {0} z {1}',
 	'It is in full health': 'Je úplne zdravý',
 	'{0} of 5 hearts': 'Srdcia: {0} z 5',
@@ -1861,8 +1859,6 @@ export const words: Book = {
 	'Wants its planet “{0}”, with at least six big continents.': 'Chce svoju planétu „{0}“ s aspoň šiestimi veľkými kontinentmi.',
 	'Its planet in the big world: **{0}**': 'Jeho planéta vo veľkom svete: **{0}**',
 	'Take your stake back': 'Vziať si vklad späť',
-	'It collects payments and votes': 'Zbiera platby a hlasy',
-	'A validator proposes it': 'Validátor ho navrhne',
 	'The validators sign it': 'Validátori ho podpíšu',
 	'Your computer proposes this one.': 'Tento navrhuje tvoj počítač.',
 	'Another validator proposes this one.': 'Tento navrhuje iný validátor.',
@@ -2055,6 +2051,14 @@ export const words: Book = {
 	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'Beží tu v okne a hrá tvoja peňaženka „{0}“. Aplikácia sa ťa opýta, skôr než čokoľvek podpíše.',
 	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'Táto aplikácia uchováva tvoje mesto na tomto počítači. Peňaženku naň nepotrebuješ a reťazec o ňom nič nevie. Mesto, ktoré si začneš v prehliadači, zostáva tam.',
 	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**Hrá tvoja peňaženka.** Krajiny a zvieratá idú do peňaženky, ktorú si vyberieš v tejto aplikácii. V prehliadači idú do tej v Keplri.',
+	'Block {0} grows now': 'Teraz rastie blok {0}',
+	'It is signed and finished. Its picture grows until the next block comes.': 'Je podpísaný a hotový. Jeho obrázok rastie, kým nepríde ďalší blok.',
+	'Another validator made this one.': 'Tento urobil iný validátor.',
+	'Next: block {0}': 'Ďalší: blok {0}',
+	'A block gets its seed when a validator proposes it. Until then nothing can grow.': 'Blok dostane semienko, keď ho niektorý validátor navrhne. Dovtedy nemá čo rásť.',
+	'Finished blocks': 'Hotové bloky',
+	'What the newest ones left': 'Čo zostalo po tých najnovších',
+	'This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.': 'Táto doska je taká široká, ako to tvoj reťazec dnes dovoľuje: {0}. Dosky až do {1} prídu s neskoršou verziou reťazca a členovia o nej budú hlasovať.',
 };
 
 export const chain: Book = {

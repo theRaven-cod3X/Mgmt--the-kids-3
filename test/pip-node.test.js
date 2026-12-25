@@ -354,7 +354,7 @@ test('the lessons cover every reviewed answer in three languages, and no exam qu
   assert.equal(exams.size, 243);
   // The second lesson showed what the model mixes up, so these have more.
   /** @type {Record<string, number>} */
-  const MORE = { [NONE]: 120, name: 25, rules: 25, practice: 25, 'wallet-lost': 25, 'stake-back': 25, 'stake-risk': 25, 'vote-who': 25, 'vote-time': 25 };
+  const MORE = { [NONE]: 140, name: 25, rules: 25, practice: 25, 'wallet-lost': 25, 'stake-back': 25, 'stake-risk': 25, 'vote-who': 25, 'vote-time': 25 };
   for (const { topic, questions } of lessons) {
     assert.equal(questions.length, MORE[topic] ?? 20, topic);
     assert.equal(new Set(questions).size, questions.length, topic);

@@ -381,8 +381,6 @@ export const words: Book = {
 	'Made in all': 'Сделано всего',
 	'All the blocks this computer has made.': 'Все блоки, которые сделал этот компьютер.',
 	'It has run without a break since {0}, and it goes on when you close this app.': 'Работает без перерыва с {0} и продолжит, когда ты закроешь приложение.',
-	'In your newest block': 'В твоём самом новом блоке',
-	'The blocks before it, and what they left': 'Блоки до него и что от них осталось',
 	'{0} of {1} kinds found': 'Найдено видов: {0} из {1}',
 	'It is in full health': 'Он совершенно здоров',
 	'{0} of 5 hearts': 'Сердец: {0} из 5',
@@ -1861,8 +1859,6 @@ export const words: Book = {
 	'Wants its planet “{0}”, with at least six big continents.': 'Хочет свою планету «{0}» хотя бы с шестью большими континентами.',
 	'Its planet in the big world: **{0}**': 'Его планета в большом мире: **{0}**',
 	'Take your stake back': 'Забрать свой вклад',
-	'It collects payments and votes': 'Он собирает платежи и голоса',
-	'A validator proposes it': 'Валидатор его предлагает',
 	'The validators sign it': 'Валидаторы его подписывают',
 	'Your computer proposes this one.': 'Этот предлагает твой компьютер.',
 	'Another validator proposes this one.': 'Этот предлагает другой валидатор.',
@@ -2055,6 +2051,14 @@ export const words: Book = {
 	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'Игра идёт здесь, в окне, и играет твой кошелёк «{0}». Программа спросит тебя, прежде чем что-то подписать.',
 	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'Эта программа хранит твой город на этом компьютере. Кошелёк для него не нужен, и цепочка ничего о нём не знает. Город, начатый в браузере, остаётся там.',
 	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**Играет твой кошелёк.** Земли и животные идут в кошелёк, выбранный в этой программе. В браузере они идут в тот, что в Keplr.',
+	'Block {0} grows now': 'Сейчас растёт блок {0}',
+	'It is signed and finished. Its picture grows until the next block comes.': 'Он подписан и готов. Его картинка растёт, пока не придёт следующий блок.',
+	'Another validator made this one.': 'Этот сделал другой валидатор.',
+	'Next: block {0}': 'Следующий: блок {0}',
+	'A block gets its seed when a validator proposes it. Until then nothing can grow.': 'Блок получает своё семя, когда его предлагает валидатор. До этого расти нечему.',
+	'Finished blocks': 'Готовые блоки',
+	'What the newest ones left': 'Что осталось от самых новых',
+	'This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.': 'Эта доска настолько широкая, насколько твоя цепь разрешает сегодня: {0}. Доски до {1} придут с более поздней версией цепи, и участники голосуют о ней.',
 };
 
 export const chain: Book = {

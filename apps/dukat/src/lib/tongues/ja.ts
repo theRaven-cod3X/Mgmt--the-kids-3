@@ -381,8 +381,6 @@ export const words: Book = {
 	'Made in all': '作った合計',
 	'All the blocks this computer has made.': 'このコンピューターが作ったすべてのブロック。',
 	'It has run without a break since {0}, and it goes on when you close this app.': '{0} から休みなく動いています。このアプリを閉じても動き続けます。',
-	'In your newest block': 'あなたの最新のブロックの中',
-	'The blocks before it, and what they left': 'その前のブロックと、残したもの',
 	'{0} of {1} kinds found': '{1} 種類のうち {0} 種類を発見',
 	'It is in full health': 'とても元気です',
 	'{0} of 5 hearts': 'ハート 5 つのうち {0}',
@@ -1861,8 +1859,6 @@ export const words: Book = {
 	'Wants its planet “{0}”, with at least six big continents.': '自分の惑星「{0}」を望んでいます。大きな大陸が少なくとも六つ必要です。',
 	'Its planet in the big world: **{0}**': '大きな世界にあるその惑星：**{0}**',
 	'Take your stake back': 'ステークを取り戻す',
-	'It collects payments and votes': '支払いと投票を集める',
-	'A validator proposes it': 'バリデーターが提案する',
 	'The validators sign it': 'バリデーターたちが署名する',
 	'Your computer proposes this one.': 'これはあなたのコンピューターが提案しています。',
 	'Another validator proposes this one.': 'これは別のバリデーターが提案しています。',
@@ -2055,6 +2051,14 @@ export const words: Book = {
 	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'このウィンドウの中で動き、あなたのウォレット「{0}」がプレイします。アプリは何かに署名する前に必ず確認します。',
 	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'このアプリは、あなたの街をこのコンピューターに保存します。ウォレットは不要で、チェーンは街のことを何も知りません。ブラウザーで始めた街はブラウザーに残ります。',
 	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**あなたのウォレットがプレイします。** 土地と動物は、このアプリで選んだウォレットに入ります。ブラウザーでは Keplr のウォレットに入ります。',
+	'Block {0} grows now': 'ブロック {0} が今育っています',
+	'It is signed and finished. Its picture grows until the next block comes.': '署名が済んで完成しています。次のブロックが来るまで絵が育ちます。',
+	'Another validator made this one.': 'これは別のバリデーターが作りました。',
+	'Next: block {0}': '次：ブロック {0}',
+	'A block gets its seed when a validator proposes it. Until then nothing can grow.': 'ブロックは、バリデーターが提案したときに種をもらいます。それまでは何も育ちません。',
+	'Finished blocks': '完成したブロック',
+	'What the newest ones left': '最新のブロックが残したもの',
+	'This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.': 'この盤は、あなたのチェーンが今日許すいちばん広い大きさです：{0}。{1} までの盤は、チェーンの後のバージョンで使えるようになり、メンバーが投票で決めます。',
 };
 
 export const chain: Book = {

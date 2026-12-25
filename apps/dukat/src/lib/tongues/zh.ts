@@ -381,8 +381,6 @@ export const words: Book = {
 	'Made in all': '总共制作',
 	'All the blocks this computer has made.': '这台电脑制作的所有区块。',
 	'It has run without a break since {0}, and it goes on when you close this app.': '它从 {0} 起一直不停地运行，关闭这个应用后也会继续。',
-	'In your newest block': '在你最新的区块里',
-	'The blocks before it, and what they left': '之前的区块和它们留下的东西',
 	'{0} of {1} kinds found': '找到 {1} 种中的 {0} 种',
 	'It is in full health': '它非常健康',
 	'{0} of 5 hearts': '5 颗心中的 {0} 颗',
@@ -1861,8 +1859,6 @@ export const words: Book = {
 	'Wants its planet “{0}”, with at least six big continents.': '想要自己的行星“{0}”，至少有六块大的大陆。',
 	'Its planet in the big world: **{0}**': '它在大世界里的行星：**{0}**',
 	'Take your stake back': '取回你的质押',
-	'It collects payments and votes': '收集付款和投票',
-	'A validator proposes it': '一位验证者提出它',
 	'The validators sign it': '验证者们签名',
 	'Your computer proposes this one.': '这个区块由你的电脑提出。',
 	'Another validator proposes this one.': '这个区块由另一位验证者提出。',
@@ -2055,6 +2051,14 @@ export const words: Book = {
 	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': '游戏就在这个窗口里运行，由你的钱包“{0}”来玩。应用在签名之前都会先问你。',
 	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': '这个应用把你的城市保存在这台电脑上。它不需要钱包，链上也没有它的任何记录。你在浏览器中开始的城市仍留在那里。',
 	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**由你的钱包来玩。** 土地和动物归你在这个应用中选择的钱包。在浏览器中，则归 Keplr 里的钱包。',
+	'Block {0} grows now': '区块 {0} 正在生长',
+	'It is signed and finished. Its picture grows until the next block comes.': '它已签名并完成。它的图案会一直生长，直到下一个区块到来。',
+	'Another validator made this one.': '这个区块由另一位验证者制作。',
+	'Next: block {0}': '下一个：区块 {0}',
+	'A block gets its seed when a validator proposes it. Until then nothing can grow.': '验证者提出区块时，区块才得到种子。在那之前，什么都不会生长。',
+	'Finished blocks': '已完成的区块',
+	'What the newest ones left': '最新的区块留下了什么',
+	'This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.': '这个棋盘已经是你的链今天允许的最大宽度：{0}。最大 {1} 的棋盘会随链的后续版本到来，由成员投票决定。',
 };
 
 export const chain: Book = {
