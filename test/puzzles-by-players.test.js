@@ -40,6 +40,10 @@ test('a puzzle needs a still end that does not come about without the missing sq
 test('six puzzles of the game open, and each code says the same again', () => {
   assert.equal(EXAMPLES.length, 6);
   for (const code of EXAMPLES) { const got = read(`Look: ${code} Good luck!`); assert.equal(got.code, code); assert.equal(codeOf(got.puzzle), code); assert.ok(solves(got.puzzle, got.puzzle.out)); assert.ok(got.puzzle.title); }
+  for (const name of ['e\u200b\u0301', 'o\u00ad\u0308 a\u0323\u200d\u0302', '\u1100\u200b\u1161', 'a \u200d b']) { // an unseen sign between a letter and its accent, or two spaces
+    const code = codeOf(make(block, [at(4, 4), at(5, 5)], name).puzzle);
+    assert.equal(read(code).code, code, 'a puzzle that was made can be opened');
+  }
   assert.equal(read(EXAMPLES[3].replace(/(.{20})/g, '$1\n')).code, EXAMPLES[3], 'a messenger may break the line');
 });
 
