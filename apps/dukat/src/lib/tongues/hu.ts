@@ -627,7 +627,7 @@ export const words: Book = {
 	'As wide as it gets': 'Ennél szélesebb nincs',
 	'Get one of your worlds to 512 × 512.': 'Juttasd el egy világodat 512 × 512-ig.',
 	'And on, and on': 'És tovább, és tovább',
-	'Take a world to its second round on the widest board.': 'Vigyél el egy világot a második köréig a legszélesebb táblán.',
+	'Get one of your worlds to 1,024 × 1,024.': 'Juttasd el egy világodat 1024 × 1024-ig.',
 	'The finder': 'A megtaláló',
 	'Find a bigger board for a world and hand it in.': 'Találj egy világhoz nagyobb táblát, és add le.',
 	'The first letter': 'Az első levél',

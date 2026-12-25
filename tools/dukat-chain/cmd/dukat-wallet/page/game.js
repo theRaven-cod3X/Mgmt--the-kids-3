@@ -9,7 +9,7 @@ const boards = new Map(); // what a world's board looked like at a generation, s
 const name = (id) => 'World ' + id.slice(0, 6);
 const count = (n) => Number(n).toLocaleString('en');
 const plural = (n, one, more) => count(n) + ' ' + (n === 1 ? one : more);
-const time = (s) => (s < 1 ? 'less than a second' : s < 90 ? plural(s, 'second', 'seconds') : plural(Math.round(s / 60), 'minute', 'minutes'));
+const time = (s) => (s < 1 ? 'less than a second' : s < 90 ? plural(s, 'second', 'seconds') : s < 5400 ? plural(Math.round(s / 60), 'minute', 'minutes') : plural(Math.round(s / 3600), 'hour', 'hours'));
 const square = (n) => count(n) + ' × ' + count(n);
 
 // ---------- drawing ----------
@@ -266,7 +266,7 @@ $('moment').oninput = () => { moment(Number($('moment').value)); pause(); };
 for (const input of $('match').querySelectorAll('[name=view]')) input.onchange = () => draw(clock ? moments[at].part : 1);
 $('match').addEventListener('close', () => { clearTimeout(clock); clock = 0; open = null; });
 
-const lastPart = () => Math.max(0, open.world.revision - WIDER);
+const lastPart = () => open.world.rounds || 0;
 
 /** Shows one part of the open world's life. Where the history is long, the program may first have to play what came before. */
 async function openPart(part, playing) {
@@ -310,8 +310,9 @@ async function watch(id) {
       + (m.winner === 'pip' ? 'Pip takes nothing else: no coins move, and the world is still ' + theirs + (world.next || world.asked ? ' and can still grow.' : '.') : 'Points are not coins, and the world is ' + theirs + ' whoever wins.');
   }
   if (world.grown.length) $('match-words').textContent += ' The match ended on the first board. On the bigger ones the chain keeps which squares live, not whose they are. Their colours follow the game’s own rule: a new square takes the colour of most of its parents.';
+  if (world.side > 512) $('match-words').textContent += ' This shows its life up to ' + square(512) + '. The chain plays the wider boards itself, and the picture beside the world shows how they look now.';
   const colour = world.match?.color || Number([...world.boards[0]].find(Number)) || 3;
-  $('sides').replaceChildren(...[[colour, m ? you : 'The player', true], [PIP, 'Pip', m || world.grown.length], [SOLVERS, 'Solvers', world.grown.some((g) => !g.own) || world.revision > WIDER]].filter((side) => side[2]).map(([c, who]) => {
+  $('sides').replaceChildren(...[[colour, m ? you : 'The player', true], [PIP, 'Pip', m || world.grown.length], [SOLVERS, 'Solvers', world.grown.some((g) => !g.own) || world.rounds]].filter((side) => side[2]).map(([c, who]) => {
     const li = el('li', {}, el('span', { textContent: who }), ' ', el('b'));
     li.dataset.color = c;
     li.style.setProperty('--c', 'var(--c' + c + ')');
@@ -358,12 +359,21 @@ function form(id, world) {
   $(id).showModal();
 }
 
+const PLANET = 16384;
 function askToGrow(w) {
   const { round } = w.next;
+  if (w.next.play) {
+    $('grow-title').textContent = w.next.side > w.side ? 'Ask for a bigger board' : 'Ask for new life';
+    $('grow-words').textContent = (w.next.side > w.side ? 'The new board is ' + square(w.next.side) + (w.next.side === PLANET ? ', as wide as a planet. ' : '. ') : 'The board is as wide as a planet and stays so. ')
+      + 'Others look for squares that go on developing for ' + count(w.next.target) + ' generations. ' + (w.next.side > w.side ? 'Each step is about four times as hard to find as the one before. ' : '')
+      + 'The chain then puts them on the board and plays all of it for ' + count(w.next.play) + ' generations, a little in every block. You set ' + nice(w.next.fee) + ' DUKT aside.';
+    form('grow', w);
+    return;
+  }
   $('grow-title').textContent = round > 1 ? 'Ask for round ' + count(round) : 'Ask for a bigger board';
   $('grow-words').textContent = round > 1 ? 'The board stays ' + square(w.next.side) + '. New squares join a quarter of it, and life has to develop for ' + count(w.next.target)
     + ' more generations. The more rounds, the longer the search and the higher the fee. You set ' + nice(w.next.fee) + ' DUKT aside.'
-    : round ? 'The new board is ' + square(w.next.side) + ', the widest there is. Life on it has to develop for ' + count(w.next.target) + ' generations. You set ' + nice(w.next.fee) + ' DUKT aside.'
+    : round ? 'The new board is ' + square(w.next.side) + '. Life on it has to develop for ' + count(w.next.target) + ' generations. You set ' + nice(w.next.fee) + ' DUKT aside.'
     : 'The new board is ' + square(w.next.side) + '. Life on it has to develop for ' + count(w.next.target) + ' generations, '
     + seen.times + ' times as many as now. You set ' + nice(w.next.fee) + ' DUKT aside.';
   form('grow', w);
@@ -432,7 +442,7 @@ sends($('bring').querySelector('form'), () => {
 const search = async (world, planet = false) => { await ask('search', { address: page.me.address, world, planet }); await page.look(); };
 
 const solved = ({ accepted, paid, ...block }, fee) => (accepted
-  ? tell('The world has grown', 'You were paid ' + nice(paid) + ' DUKT. ' + landed(block, fee))
+  ? tell('That is the answer', 'You were paid ' + nice(paid) + ' DUKT. ' + landed(block, fee))
   : tell('That was no answer', 'The board settled too early, and a part of your stake was burned. ' + landed(block, fee)));
 const opened = ({ planet, ...block }, fee) => tell('A new planet', 'It is planet ' + count(planet) + ' in the big world, and its first land is yours. ' + landed(block, fee));
 
@@ -474,15 +484,25 @@ function work(w, planet = false) {
 
 /** A world's picture, in the colours of who holds the squares. The board changes only when the world grows. */
 function picture(w) {
-  const canvas = el('canvas', { width: Math.max(256, w.side), height: Math.max(256, w.side) });
+  const canvas = el('canvas', { width: Math.max(256, Math.min(512, w.side)), height: Math.max(256, Math.min(512, w.side)) });
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', 'The board now');
   if (!w.settled) return canvas;
-  const key = w.id + w.generations + '+' + w.walked;
-  if (!boards.has(key)) boards.set(key, ask('world?id=' + w.id).catch(() => { boards.delete(key); return null; }));
-  boards.get(key).then((got) => {
-    if (got?.now) paint(canvas, w.side, (i) => Number(got.now[i]));
-  });
+  const show = (got) => {
+    if (got?.points) {
+      // A point stands for up to 1,024 squares, and few of them live at once.
+      const points = fromBase64(got.points), colour = w.match?.color || 3;
+      paint(canvas, 512, (i) => (points[i] ? colour : 0), 1, (i) => Math.min(1, 0.15 + Math.sqrt(points[i] / 100)));
+    } else if (got?.now) paint(canvas, got.side, (i) => Number(got.now[i]));
+  };
+  const key = [w.side, w.generations, w.walked, w.playing?.done].join(), had = boards.get(w.id);
+  if (had?.key === key) had.got.then(show);
+  else {
+    const now = { key, got: ask('world?id=' + w.id).catch(() => { boards.delete(w.id); return null; }) };
+    boards.set(w.id, now);
+    if (had) had.got.then((got) => { show(got); return now.got; }).then(show); // the picture before stays until the new one is here
+    else now.got.then(show);
+  }
   return canvas;
 }
 
@@ -513,13 +533,21 @@ function card(w) {
     line('Pip answers in the next block.');
     return el('li', { className: 'block world' }, picture(w), text);
   }
-  line(square(w.side) + ' board · ' + (w.revision > WIDER ? 'round ' + count(w.revision - WIDER + 1) + ' · ' : '') + plural(w.generations, 'generation', 'generations'));
+  line(square(w.side) + ' board · ' + (w.rounds && w.side === 512 ? 'round ' + count(w.rounds + 1) + ' · ' : w.side === PLANET ? 'as wide as a planet · ' : '') + plural(w.generations, 'generation', 'generations'));
   if (m) line((m.player === page.me?.address ? 'You ' : 'Player ') + (m.points || 0) + ', Pip ' + (m.pip_points || 0));
+  if (w.playing) {
+    const { side, done, of, daily } = w.playing, words = (daily ? 'Its ground moves a little every day: ' : 'The chain is playing its ' + (side > w.side ? 'new ' : '') + square(side) + ' board: ') + 'generation ' + count(done) + ' of ' + count(of) + '.';
+    line(words, '');
+    const bar = el('progress', { max: of, value: done });
+    bar.setAttribute('aria-label', words);
+    text.append(bar);
+  }
   if (w.asked) {
-    line(w.asked.round > 1 ? 'Wants round ' + count(w.asked.round) + ': new squares that keep it developing for ' + count(w.asked.target) + ' more generations.'
+    line(w.asked.play ? (w.asked.side > w.side ? 'Wants a ' + square(w.asked.side) + ' board: squares' : 'Wants new life: squares') + ' that go on developing for ' + count(w.asked.target) + ' generations.'
+      : w.asked.round > 1 ? 'Wants round ' + count(w.asked.round) + ': new squares that keep it developing for ' + count(w.asked.target) + ' more generations.'
       : 'Wants a ' + square(w.asked.side) + ' board that develops for ' + count(w.asked.target) + ' generations.', '');
     line((mine ? 'You set ' : 'Pays ') + nice(w.asked.fee) + ' DUKT' + (mine ? ' aside' : '') + ' · ' + plural(w.players, 'player has', 'players have') + ' a stake here');
-  } else if (mine && !w.next) line(w.generations ? 'This is the biggest board on this chain.' : 'Nothing lived here, so it cannot grow.');
+  } else if (mine && !w.next && !w.playing) line(w.generations ? 'This is the biggest board on this chain.' : 'Nothing lived here, so it cannot grow.');
   if (w.stake) line('Your stake: ' + nice(w.stake) + ' DUKT');
   if (mine && w.carries) text.append(carrying(w.carries));
   if (w.asked) text.append(work(w) || '');
@@ -529,7 +557,7 @@ function card(w) {
   }
   if (w.planet) text.append(el('p', {}, el('a', { href: 'realm.html#planet=' + w.planet.id, textContent: 'Its planet: ' + w.planet.name })));
   if (mine && w.opens) button('Open its planet', () => openPlanet(w), 'go');
-  if (mine && w.next) button(w.next.round > 1 ? 'Ask for round ' + count(w.next.round) : 'Ask for a bigger board', () => askToGrow(w), w.opens ? '' : 'go');
+  if (mine && w.next) button(w.next.round > 1 ? 'Ask for round ' + count(w.next.round) : w.next.side === w.side ? 'Ask for new life' : 'Ask for a bigger board', () => askToGrow(w), w.opens ? '' : 'go');
   if (page.me && w.asked && !w.stake) button('Join with a stake', () => stake(w), mine ? '' : 'go');
   button(w.side > 32 ? 'Watch it grow' : m ? 'Watch the match' : 'Watch it live', async () => { try { await watch(w.id); } catch (e) { tell('Not done', whyNot(e)); } });
   if (w.stake) button('Take your stake back', press({ do: 'leave_world', world: w.id }, 'Your stake is back'));
@@ -538,7 +566,7 @@ function card(w) {
   if (mine && w.carries && number(w.carries.earned) !== '0') button('Collect ' + nice(w.carries.earned) + ' DUKT', press({ do: 'collect_world', world: w.id }, 'Collected'));
   if (mine && w.carries?.cost) button(w.carries.automatic ? 'Add to the deposit' : 'Let it grow by itself', () => automate(w));
   if (mine && w.carries?.automatic) button('Pause growing by itself', press({ do: 'pause_world', world: w.id }, 'Paused. The unused deposit is back'));
-  if (mine && !w.asked) button('Give it away', () => form('give', w));
+  if (mine && !w.asked && !w.playing) button('Give it away', () => form('give', w));
   if (acts.childElementCount) text.append(acts);
   return el('li', { className: 'block world' }, picture(w), text);
 }
@@ -553,7 +581,7 @@ function show() {
   if (me) $('purse').textContent = 'You have ' + nice(seen.balance) + ' test DUKT.' + (number(seen.balance) === '0' ? ' A match costs a little, so someone with test coins has to send you some first.' : '');
   $('cost').textContent = 'A match costs ' + nice(seen.mintFee) + ' DUKT, which is burned, and the network’s fee. You win points, never coins.';
   for (const span of document.querySelectorAll('[data-rule]')) span.textContent = nice(String(seen[span.dataset.rule]));
-  $('rule').textContent = 'A bigger board has to develop for ' + seen.times + ' times as many generations as the world has lived. From ' + square(512) + ' on, a world keeps its width and lives on, round after round. Whoever finds one is paid the owner’s fee.';
+  $('rule').textContent = 'A bigger board has to develop for ' + seen.times + ' times as many generations as the world has lived. From ' + square(512) + ' on, each step is about four times as hard to find as the one before, until the board is as wide as a planet, ' + square(PLANET) + '. Whoever finds one is paid the owner’s fee.';
   // The biggest first. A match that waits for Pip comes before them.
   const worlds = seen.worlds.toSorted((a, b) => Number(a.settled) - Number(b.settled) || b.generations - a.generations || (a.id < b.id ? -1 : 1));
   const own = worlds.filter((w) => w.owner === me?.address);

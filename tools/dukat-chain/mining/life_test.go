@@ -215,18 +215,12 @@ func TestLeavingOutWhatStandsStillChangesNothing(t *testing.T) {
 	require.Greater(t, found[false], 5)
 }
 
-// On the widest board the world stays where it is, and one quarter after the other gets new cells.
-func TestRoundsWithoutEnd(t *testing.T) {
+// On 512 by 512 cells the world stays where it is, and one quarter after the other gets new cells.
+func TestAnswersOn512By512Cells(t *testing.T) {
 	t.Parallel()
 	require.Equal(t, uint64(216), Target(1, 24, 9))
 	require.Equal(t, uint64(17_496), Target(3, 1_944, 9))
-	for revision, want := range map[uint32]uint64{4: 18_000, 5: 19_200, 6: 19_800, 7: 20_400, 13: 18_000 + 3*1_200 + 300, 1_027: 30_000, 5_000_000: 30_000} {
-		require.Equal(t, want, Target(revision, 1, 9), "revision %d", revision)
-		work, err := Work(revision, want)
-		require.NoError(t, err)
-		require.Equal(t, 512, Side(revision))
-		require.Less(t, Round{Work: work, Side: 512}.ReplayGas()*13/10+20_000, uint64(40_000_000), "a wallet's gas limit fits in a block")
-	}
+	require.Equal(t, uint64(18_000), Target(4, 17_496, 9))
 	for revision := uint32(5); revision < 9; revision++ {
 		p := puzzle(revision, 1)
 		now := p.start(1)
@@ -394,7 +388,7 @@ func TestHowHardItIs(t *testing.T) {
 		revision uint32
 		target   uint64
 		tries    uint64
-	}{{1, 216, 100}, {2, 1_944, 100}, {3, 17_496, 60}, {4, 18_000, 20}, {5, 19_200, 20}, {1_027, 30_000, 5}} {
+	}{{1, 216, 100}, {2, 1_944, 100}, {3, 17_496, 60}, {4, 18_000, 20}, {5, 20_400, 20}, {9, 30_000, 5}} {
 		p := puzzle(step.revision, step.target)
 		good := 0
 		for nonce := range step.tries {

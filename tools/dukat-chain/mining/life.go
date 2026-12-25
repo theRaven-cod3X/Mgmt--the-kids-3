@@ -6,7 +6,6 @@ package mining
 import (
 	"crypto/sha256"
 	"encoding/binary"
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"math/bits"
@@ -15,16 +14,15 @@ import (
 
 const (
 	firstSide = 32
-	// topRevision is the first 512 by 512 board. From here on a world keeps its width and lives on, round after round.
+	// topRevision is the first 512 by 512 board, the widest that fits in one transaction. wide.go goes on from there.
 	topRevision = 4
 
-	// Up to 256 by 256 a board has to live some times as long as the world has lived. Wider boards settle soon after that
-	// size, so no number would ever do (docs/LIFE-MINING.md has what was measured). A round on the widest board adds a fixed
-	// number of generations instead. A board that still develops lives another roundHarder generations about half the time, so each
-	// time the number of rounds doubles, the search doubles too: the tenth round takes about ten times as long as the first.
-	roundTarget  = 18_000
-	roundHarder  = 1_200
-	hardestRound = 1024 // the rounds after this one are as hard as it is
+	// Up to 256 by 256 a board has to live some times as long as the world has lived. At 512 by 512 they settle too soon for
+	// that, so no number would ever do (docs/LIFE-MINING.md has what was measured). An answer there reaches a fixed number of
+	// generations instead. A board that still develops lives another roundHarder generations about half the time, so asking for so
+	// many more doubles the search.
+	roundTarget = 18_000
+	roundHarder = 1_200
 
 	// Everything that comes back to itself after 1 to shortLag generations is an oscillator. A spaceship on a board
 	// without edges comes back after a multiple of the side: a glider after 4 sides, the slowest small ones after 10.
@@ -35,14 +33,15 @@ const (
 	// checkSides is what the check after the last generation costs, in sides of generations: 12 to play, 8 to compare.
 	checkSides = longLags + window + 8
 
-	// MaxWork is the most one answer may cost every validator, in cells. The hardest round needs a little less.
+	// MaxWork is the most one answer may cost every validator, in cells. The search for a planet needs a little less.
 	MaxWork = 12_000_000_000
 )
 
-// Side is how wide a world's board is after it has grown so many times.
+// Side is how wide a board is after it has grown so many times, up to 512. World.Width knows the wider ones.
 func Side(revision uint32) int { return firstSide << min(revision, topRevision) }
 
-// Rounds counts the rounds on the widest board from 1, the one that made it so wide. It is 0 before that.
+// Rounds counts the answers on boards of 512 by 512 from 1, the one that made it so wide. Before boards grew wider than
+// that, a world could have many. It is 0 for smaller boards.
 func Rounds(revision uint32) uint64 {
 	if revision < topRevision {
 		return 0
@@ -50,14 +49,12 @@ func Rounds(revision uint32) uint64 {
 	return uint64(revision - topRevision + 1)
 }
 
-// Target is how many generations the next board has to live. On the widest board they come on top of what the world has lived.
+// Target is how many generations the next board has to live, up to 512 by 512. wide.go has what comes after.
 func Target(revision uint32, lived uint64, times uint32) uint64 {
-	n := min(Rounds(revision), hardestRound)
-	if n == 0 {
+	if revision < topRevision {
 		return lived * uint64(times)
 	}
-	doubled := uint64(bits.Len64(n) - 1)
-	return roundTarget + roundHarder*doubled + roundHarder*(n-1<<doubled)>>doubled
+	return roundTarget
 }
 
 // Work is what checking one answer costs. It does not depend on the answer.
@@ -87,16 +84,13 @@ func (b *board) bytes() []byte {
 	return out
 }
 
-func (b *board) hash() string {
-	sum := sha256.Sum256(b.bytes())
-	return hex.EncodeToString(sum[:])
-}
-
 // Puzzle is everything that decides whether a number is an answer.
 type Puzzle struct {
 	Chain, World, Head, Solver string
 	Revision                   uint32
-	Target                     uint64
+	// Side is how wide the round makes the board (Round.Side). Above 512 the answer is played on 512 by 512 cells of it.
+	Side   uint32
+	Target uint64
 	// Board is the world so far, packed as in QueryWorldResponse.
 	Board []byte
 }
@@ -107,16 +101,15 @@ type Puzzle struct {
 // The drawings come out of a hash, so nobody can choose them. It also holds the solver's address, so an answer
 // copied from someone else is not an answer.
 func (p Puzzle) start(nonce uint64) *board {
-	n := Side(p.Revision)
+	n, old := p.sides()
 	half, small := n/2, n/4
 	b := newBoard(n)
-	old := Side(p.Revision - 1)
 	for i := range old * old {
 		if p.Board[i/8]>>(i%8)&1 == 1 {
 			b.set(i%old, i/old)
 		}
 	}
-	seed := sha256.Sum256(fmt.Appendf(nil, "pip-mining/1\n%s\n%s\n%s\n%s\n%d", p.Chain, p.World, p.Head, p.Solver, nonce))
+	seed := p.seed(nonce)
 	draw := func(name byte, size, left, top int) {
 		var chunk [32]byte
 		for i := range size * size {
@@ -129,7 +122,7 @@ func (p Puzzle) start(nonce uint64) *board {
 		}
 	}
 	if old == n {
-		quarter := int(Rounds(p.Revision)-2) % 4
+		quarter := int(p.Revision-topRevision+3) % 4
 		draw('b', half, quarter%2*half, quarter/2*half)
 		return b
 	}
@@ -138,8 +131,23 @@ func (p Puzzle) start(nonce uint64) *board {
 	return b
 }
 
+func (p Puzzle) seed(nonce uint64) [32]byte {
+	return sha256.Sum256(fmt.Appendf(nil, "pip-mining/1\n%s\n%s\n%s\n%s\n%d", p.Chain, p.World, p.Head, p.Solver, nonce))
+}
+
+// sides are how wide the board is that an answer is played on, and how wide the one it begins with.
+func (p Puzzle) sides() (now, before int) {
+	if p.Side > testSide {
+		return testSide, testSide
+	}
+	return Side(p.Revision), Side(p.Revision - 1)
+}
+
 func (p Puzzle) check() error {
-	if p.Revision < 1 || len(p.Board) != Side(p.Revision-1)*Side(p.Revision-1)/8 {
+	if p.Revision < 1 {
+		return errors.New("a world grows from its last board")
+	}
+	if _, old := p.sides(); len(p.Board) != old*old/8 || p.Side > testSide && p.Revision <= topRevision {
 		return errors.New("a world grows from its last board")
 	}
 	_, err := Work(p.Revision, p.Target)

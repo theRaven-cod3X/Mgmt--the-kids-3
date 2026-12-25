@@ -627,7 +627,7 @@ export const words: Book = {
 	'As wide as it gets': 'Πιο φαρδιά δεν γίνεται',
 	'Get one of your worlds to 512 × 512.': 'Φτάσε έναν κόσμο σου στα 512 × 512.',
 	'And on, and on': 'Κι άλλο, κι άλλο',
-	'Take a world to its second round on the widest board.': 'Πήγαινε έναν κόσμο στον δεύτερο γύρο του στον πιο φαρδύ πίνακα.',
+	'Get one of your worlds to 1,024 × 1,024.': 'Φτάσε έναν κόσμο σου στα 1024 × 1024.',
 	'The finder': 'Το εύρημα',
 	'Find a bigger board for a world and hand it in.': 'Βρες μεγαλύτερο πίνακα για έναν κόσμο και παράδωσέ τον.',
 	'The first letter': 'Το πρώτο γράμμα',

@@ -24,7 +24,7 @@ const (
 	StoreKey   = ModuleName
 
 	// stepsPerGas sets the price of a replay. It takes 64 cells at a time and leaves out what stands still, so it is far cheaper
-	// than the 10 in ../dukat. A block has room for one answer of the hardest round, or five of 256 by 256.
+	// than the 10 in ../dukat. A block has room for one answer of the hardest kind, or five of 256 by 256.
 	stepsPerGas = 400
 	basisPoints = 10_000
 )
@@ -60,10 +60,11 @@ type Keeper struct {
 	games     Recorder
 	authority string
 	carrier   Carrier
+	player    *player
 }
 
 func NewKeeper(kv store.KVStoreService, bank bankkeeper.Keeper, games Recorder, authority string) Keeper {
-	return Keeper{kv, bank, games, authority, nobody{}}
+	return Keeper{kv, bank, games, authority, nobody{}, &player{}}
 }
 
 // ---------- Rules ----------
@@ -179,20 +180,23 @@ func coins(n math.Int) sdk.Coins { return sdk.NewCoins(sdk.NewCoin(dukat.Denom, 
 
 // NextRound is what growing this world takes now.
 func NextRound(w World, r Rules) (Round, error) {
+	price, ok := math.NewIntFromString(r.Price)
+	if !ok {
+		return Round{}, sdkerrors.ErrLogic.Wrap("price")
+	}
+	if w.Width() >= testSide {
+		next := nextWide(w)
+		next.Fee = price.Mul(math.NewIntFromUint64(next.Work + next.playWork())).AddRaw(999_999).QuoRaw(1_000_000).String()
+		return next, nil
+	}
 	next := Round{Revision: w.Revision + 1, Side: uint32(Side(w.Revision + 1)), Payer: w.Owner}
 	next.Target = Target(next.Revision, w.Generations, r.Times)
 	work, err := Work(next.Revision, next.Target)
 	if err != nil {
 		return Round{}, sdkerrors.ErrInvalidRequest.Wrap(err.Error())
 	}
-	price, ok := math.NewIntFromString(r.Price)
-	if !ok {
-		return Round{}, sdkerrors.ErrLogic.Wrap("price")
-	}
 	next.Work = work
-	// A later round on the widest board takes more tries, and pays for them.
-	search := max(1, min(Rounds(next.Revision), hardestRound))
-	next.Fee = price.Mul(math.NewIntFromUint64(work)).Mul(math.NewIntFromUint64(search)).AddRaw(999_999).QuoRaw(1_000_000).String()
+	next.Fee = price.Mul(math.NewIntFromUint64(work)).AddRaw(999_999).QuoRaw(1_000_000).String()
 	return next, nil
 }
 
@@ -202,13 +206,16 @@ func grownHead(before string, r Revision) string {
 	if r.Walked > 0 { // the board before it had moved on
 		text = fmt.Appendf(text, "\nwalked %d", r.Walked)
 	}
+	if r.Side > 0 {
+		text = fmt.Appendf(text, "\nside %d\ntarget %d", r.Side, r.Target)
+	}
 	sum := sha256.Sum256(text)
 	return hex.EncodeToString(sum[:])
 }
 
 // ReplayGas is what one answer costs in gas, with room for what it stores.
 func (r Round) ReplayGas() uint64 {
-	return r.Work/stepsPerGas + 600_000 + uint64(r.Side)*uint64(r.Side)*5
+	return r.Work/stepsPerGas + 600_000 + uint64(min(r.Side, testSide))*uint64(min(r.Side, testSide))*5
 }
 
 func (k Keeper) solve(ctx context.Context, msg *MsgSolveWorld, solver sdk.AccAddress) (*MsgSolveWorldResponse, error) {
@@ -217,7 +224,7 @@ func (k Keeper) solve(ctx context.Context, msg *MsgSolveWorld, solver sdk.AccAdd
 		return nil, err
 	}
 	open := w.Round
-	if open == nil || open.Revision != msg.Revision || open.Target != msg.Target {
+	if open == nil || open.Playing() || open.Revision != msg.Revision || open.Target != msg.Target {
 		return nil, sdkerrors.ErrInvalidRequest.Wrap("nobody is asking for this answer now")
 	}
 	rules, err := k.rules(ctx)
@@ -232,14 +239,14 @@ func (k Keeper) solve(ctx context.Context, msg *MsgSolveWorld, solver sdk.AccAdd
 		return nil, sdkerrors.ErrUnauthorized.Wrapf("a solver has at least %s%s behind this world", rules.MinStake, dukat.Denom)
 	}
 	kv := k.store.OpenKVStore(ctx)
-	packed, err := kv.Get(key(boardPrefix, w.Id))
+	packed, err := k.test(ctx, w)
 	if err != nil {
 		return nil, err
 	}
 	now := sdk.UnwrapSDKContext(ctx)
 	// Charged before the replay, so nobody can make the validators work for nothing.
 	now.GasMeter().ConsumeGas(open.Work/stepsPerGas, "replay a mined world")
-	puzzle := Puzzle{Chain: now.ChainID(), World: w.Id, Head: w.Head, Solver: solver.String(), Revision: open.Revision, Target: open.Target, Board: packed}
+	puzzle := w.puzzle(now.ChainID(), solver.String(), packed)
 	end, boardHash, alive, err := puzzle.Replay(msg.Nonce)
 	if err != nil {
 		return nil, err
@@ -255,14 +262,6 @@ func (k Keeper) solve(ctx context.Context, msg *MsgSolveWorld, solver sdk.AccAdd
 			sdk.NewAttribute("solver", msg.Solver), sdk.NewAttribute("burned", lost.String())))
 		return &MsgSolveWorldResponse{Paid: "0"}, k.save(ctx, key(stakePrefix, w.Id, solver...), &left)
 	}
-	r := Revision{Number: open.Revision, Solver: solver.String(), Nonce: msg.Nonce, Generations: open.Target, BoardHash: boardHash, Walked: w.Walked}
-	r.Head = grownHead(w.Head, r)
-	if err := k.save(ctx, key(revisionPrefix, w.Id, binary.BigEndian.AppendUint32(nil, r.Number)...), &r); err != nil {
-		return nil, err
-	}
-	if err := kv.Set(key(boardPrefix, w.Id), end); err != nil {
-		return nil, err
-	}
 	fee, ok := math.NewIntFromString(open.Fee)
 	if !ok {
 		return nil, sdkerrors.ErrLogic.Wrap("fee")
@@ -272,6 +271,22 @@ func (k Keeper) solve(ctx context.Context, msg *MsgSolveWorld, solver sdk.AccAdd
 		if err := k.bank.SendCoinsFromModuleToAccount(ctx, ModuleName, solver, coins(fee)); err != nil {
 			return nil, err
 		}
+	}
+	if open.wide() { // found. From the next block on the chain plays the wide board
+		open.Solver, open.Nonce = solver.String(), msg.Nonce
+		if err := kv.Set(playKey(now.BlockHeight(), w.Id), []byte{1}); err != nil {
+			return nil, err
+		}
+		now.EventManager().EmitEvent(sdk.NewEvent("world_solved", sdk.NewAttribute("world", w.Id), sdk.NewAttribute("solver", msg.Solver), sdk.NewAttribute("paid", open.Fee)))
+		return &MsgSolveWorldResponse{Accepted: true, Paid: open.Fee}, k.save(ctx, key(worldPrefix, w.Id), &w)
+	}
+	r := Revision{Number: open.Revision, Solver: solver.String(), Nonce: msg.Nonce, Generations: open.Target, BoardHash: boardHash, Walked: w.Walked}
+	r.Head = grownHead(w.Head, r)
+	if err := k.save(ctx, key(revisionPrefix, w.Id, binary.BigEndian.AppendUint32(nil, r.Number)...), &r); err != nil {
+		return nil, err
+	}
+	if err := kv.Set(key(boardPrefix, w.Id), end); err != nil {
+		return nil, err
 	}
 	if open.Revision < topRevision {
 		w.Generations = 0 // a wider board starts its count again
@@ -297,9 +312,16 @@ func (k Keeper) Finished(ctx context.Context, id string, side int) (owner string
 	if err != nil {
 		return "", nil, err
 	}
-	n := Side(w.Revision)
+	n := w.Width()
 	if n < side {
 		return "", nil, sdkerrors.ErrInvalidRequest.Wrapf("this world has to grow to %d by %d squares first", side, side)
+	}
+	if w.Side > 0 {
+		b, err := k.open(ctx, w, n)
+		if err != nil {
+			return "", nil, err
+		}
+		return w.Owner, b.middle(side), nil
 	}
 	packed, err := k.store.OpenKVStore(ctx).Get(key(boardPrefix, id))
 	if err != nil {

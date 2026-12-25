@@ -627,7 +627,7 @@ export const words: Book = {
 	'As wide as it gets': 'Širšie to už nejde',
 	'Get one of your worlds to 512 × 512.': 'Dostaň jeden zo svojich svetov na 512 × 512.',
 	'And on, and on': 'A ďalej a ďalej',
-	'Take a world to its second round on the widest board.': 'Dostaň svet na najširšej doske do druhého kola.',
+	'Get one of your worlds to 1,024 × 1,024.': 'Dostaň jeden zo svojich svetov na 1024 × 1024.',
 	'The finder': 'Objaviteľ',
 	'Find a bigger board for a world and hand it in.': 'Nájdi svetu väčšiu dosku a odovzdaj ju.',
 	'The first letter': 'Prvý list',

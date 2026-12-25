@@ -17,7 +17,7 @@
 	const title = $derived(!m ? 'World ' + world.id.slice(0, 6) : m.winner === 'draw' ? 'A draw' : m.winner === 'pip' ? 'Pip wins' : mine ? 'You win' : 'The player wins');
 	const color = $derived(colourOf(world));
 	// The first part runs to the widest board. After that each round is a part, asked for when it is wanted.
-	const parts = $derived(Math.max(0, (world.revision ?? 0) - WIDER));
+	const parts = $derived(world.rounds ?? 0);
 	let shown = $state.raw<{ film: Film; part: number } | null>(null);
 	const part = $derived(shown?.part ?? 0);
 	const walk = $derived(new Walk(stagesOf(shown?.film ?? world, part), color));
@@ -161,6 +161,7 @@
 		<p class="quiet small">{m.lived ? 'Life went on.' : 'It died out.'} A right prophecy is worth 10 points, and the squares left share 10 more. Up to 5 go to {mine ? 'you' : 'the player'} for how much of {mine ? 'your' : 'their'} own life survived. Points are not coins.</p>
 	{/if}
 	{#if world.grown?.length}<p class="quiet small">On a bigger board the chain keeps which squares live, not whose they are. Their colours follow the game’s own rule: a new square takes the colour of most of its parents.</p>{/if}
+	{#if world.side > 512}<p class="quiet small">This shows its life up to {square(512)}. The chain plays the wider boards itself, and the picture beside the world shows how they look now.</p>{/if}
 	{#if tune}<p class="quiet small">From left to right, every column is a moment. A square high up is a high note, and every side has its own voice.</p>{/if}
 	{#if mute}<p class="wrong" role="alert">{mute}</p>{/if}
 	<div class="acts three"><button type="button" class="raised" aria-pressed={Boolean(tune)} onclick={sing}>{tune ? 'Stop the tune' : 'Play its tune'}</button><button type="button" class="raised" onclick={toggle}>{playing ? 'Pause' : atEnd ? 'Watch again' : 'Play'}</button><button class="go" onclick={onclose}>Done</button></div>

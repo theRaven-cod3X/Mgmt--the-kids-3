@@ -627,7 +627,7 @@ export const words: Book = {
 	'As wide as it gets': 'Selebar mungkin',
 	'Get one of your worlds to 512 × 512.': 'Bawa salah satu duniamu ke 512 × 512.',
 	'And on, and on': 'Terus, dan terus',
-	'Take a world to its second round on the widest board.': 'Bawa sebuah dunia ke ronde keduanya di papan terlebar.',
+	'Get one of your worlds to 1,024 × 1,024.': 'Bawa salah satu duniamu ke 1024 × 1024.',
 	'The finder': 'Sang penemu',
 	'Find a bigger board for a world and hand it in.': 'Temukan papan yang lebih besar untuk sebuah dunia dan serahkan.',
 	'The first letter': 'Surat pertama',

@@ -627,7 +627,7 @@ export const words: Book = {
 	'As wide as it gets': 'Niin leveä kuin voi olla',
 	'Get one of your worlds to 512 × 512.': 'Kasvata yksi maailmasi kokoon 512 × 512.',
 	'And on, and on': 'Ja eteenpäin, ja eteenpäin',
-	'Take a world to its second round on the widest board.': 'Vie maailma toiselle kierrokselle leveimmällä laudalla.',
+	'Get one of your worlds to 1,024 × 1,024.': 'Kasvata yksi maailmasi kokoon 1024 × 1024.',
 	'The finder': 'Löytäjä',
 	'Find a bigger board for a world and hand it in.': 'Etsi maailmalle suurempi lauta ja luovuta se.',
 	'The first letter': 'Ensimmäinen kirje',

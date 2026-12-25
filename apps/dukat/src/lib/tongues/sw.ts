@@ -627,7 +627,7 @@ export const words: Book = {
 	'As wide as it gets': 'Upana wa mwisho',
 	'Get one of your worlds to 512 × 512.': 'Fikisha mmoja wa ulimwengu wako hadi 512 × 512.',
 	'And on, and on': 'Mbele, na mbele zaidi',
-	'Take a world to its second round on the widest board.': 'Fikisha ulimwengu kwenye raundi yake ya pili kwenye ubao mpana zaidi.',
+	'Get one of your worlds to 1,024 × 1,024.': 'Fikisha mmoja wa ulimwengu wako hadi 1024 × 1024.',
 	'The finder': 'Mgunduzi',
 	'Find a bigger board for a world and hand it in.': 'Tafutia ulimwengu ubao mkubwa zaidi na uuwasilishe.',
 	'The first letter': 'Barua ya kwanza',

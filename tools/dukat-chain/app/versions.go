@@ -5,6 +5,7 @@ package app
 // refuses to go on with it. The steps are in ../README.md, "A new version of a running chain".
 var versions = []step{
 	{name: "shared-jobs"},
-	{name: "endless-planets"}, // a ship that sails past the edge finds a new part of the planet (../realm/part.go)
-	{name: "red-banners"},     // rivalry only between those who raise a banner, a second way to pay, honour for founders
+	{name: "endless-planets"},   // a ship that sails past the edge finds a new part of the planet (../realm/part.go)
+	{name: "red-banners"},       // rivalry only between those who raise a banner, a second way to pay, honour for founders
+	{name: "boards-to-planets"}, // worlds grow wider than 512 by 512 (../mining/wide.go)
 }

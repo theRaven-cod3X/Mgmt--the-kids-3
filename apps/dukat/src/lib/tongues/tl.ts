@@ -627,7 +627,7 @@ export const words: Book = {
 	'As wide as it gets': 'Pinakamalapad na',
 	'Get one of your worlds to 512 × 512.': 'Paabutin ang isa sa mga mundo mo sa 512 × 512.',
 	'And on, and on': 'Tuloy, at tuloy pa',
-	'Take a world to its second round on the widest board.': 'Dalhin ang isang mundo sa ikalawang ikot nito sa pinakamalapad na board.',
+	'Get one of your worlds to 1,024 × 1,024.': 'Paabutin ang isa sa mga mundo mo sa 1024 × 1024.',
 	'The finder': 'Ang nakatuklas',
 	'Find a bigger board for a world and hand it in.': 'Humanap ng mas malaking board para sa isang mundo at isumite ito.',
 	'The first letter': 'Ang unang liham',

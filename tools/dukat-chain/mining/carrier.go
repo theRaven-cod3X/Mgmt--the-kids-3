@@ -117,6 +117,9 @@ func (k Keeper) Walk(ctx context.Context, id string, generations uint64) (alive 
 	if w.Round != nil {
 		return false, sdkerrors.ErrInvalidRequest.Wrap("this world stands still while its round is open")
 	}
+	if w.Side > 0 {
+		return false, nil // a wide board moves once a day, and with its rounds
+	}
 	kv := k.store.OpenKVStore(ctx)
 	packed, err := kv.Get(key(boardPrefix, id))
 	if err != nil {

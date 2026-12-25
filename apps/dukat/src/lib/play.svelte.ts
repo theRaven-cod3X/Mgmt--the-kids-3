@@ -106,7 +106,7 @@ class Play {
 			proposed: Boolean(this.kept.counts.propose),
 			worlds: own.length,
 			side: Math.max(0, ...own.map((w) => w.side)),
-			round: Math.max(0, ...own.map((w) => (w.revision ?? 0) - WIDER + 1)),
+			round: Math.max(0, ...own.filter((w) => w.side >= 512).map((w) => (w.rounds ?? 0) + 1 + Math.log2(w.side / 512))),
 			mail: Boolean(this.game?.mail),
 			planets: Boolean(this.game?.planetFee),
 			opened: own.filter((w) => w.planet).length,

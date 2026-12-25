@@ -125,7 +125,8 @@ export type Network = { chainId: string; seats: Seat[]; signers: string[]; reser
 export type Happened = { hash: string; height: number; does: string[]; rides?: Ride[]; failed?: boolean };
 
 /** What the next board has to do. "round" counts on the widest board, where the generations come on top of the world's; it is 0 before. */
-export type Growth = { side: number; target: number; round: number; fee: string; maxFee: string };
+/** "play" is how long the chain plays the whole board once it is found, or 0 up to 512 by 512. */
+export type Growth = { side: number; target: number; round: number; play?: number; fee: string; maxFee: string };
 export type Match = {
 	player: string;
 	color: number;
@@ -178,10 +179,16 @@ export type World = {
 	side: number;
 	revision: number;
 	generations: number;
+	/** How far its board went on after those. */
+	walked?: number;
 	players: number;
 	stake?: string;
 	match?: Match;
 	settled: boolean;
+	/** How often it grew without getting wider, on 512 by 512. */
+	rounds?: number;
+	/** The board that the chain plays now. "daily" says that nobody asked for it: the ground of a wide world moves a little every day. */
+	playing?: { side: number; done: number; of: number; daily: boolean };
 	next?: Growth;
 	asked?: Growth;
 	carries?: Carries;
@@ -190,7 +197,7 @@ export type World = {
 	sought?: { name: string; fee: string; mine: boolean };
 	planet?: { id: number; name: string };
 };
-export type OneWorld = World & { board: string; boards?: string[]; now?: string };
+export type OneWorld = World & { board: string; boards?: string[]; now?: string; /** A wider board as 512 by 512 points: how much lives there, 0 to 255. */ points?: string };
 /** A world's whole life: every generation of its first game, then each time it grew (mining/film.go). */
 export type Film = OneWorld & { boards: string[]; grown: { number: number; side: number; generations: number[]; boards: string[]; pip: string[]; solvers: string[]; own: boolean }[] | null };
 export type Game = {

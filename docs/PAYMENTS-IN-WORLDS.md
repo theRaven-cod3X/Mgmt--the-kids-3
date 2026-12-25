@@ -14,7 +14,7 @@
 | up to 10 dukáty | 32 × 32 | 0.0001 dukát |
 | up to 100 | 64 × 64 | 0.0002 |
 | up to 1,000 | 128 × 128 | 0.0004 |
-| more | 256 × 256 or 512 × 512 | 0.0008 |
+| more | 256 × 256 or wider | 0.0008 |
 
 The carrying fee comes on top of the network's fee for the computing, which is still burned. It is a part of the fee your wallet shows, so a payment never takes more than you signed.
 
@@ -37,7 +37,7 @@ What is left is burned. In the common world the owner's part is burned too. No n
 
 - **It lives on.** When its checked generations are used up, the validators play its board on, some at a time, as long as something new still happens there.
 - **It rests.** When its life settles, it carries nothing more. Up to three fees for each payment it has carried may wait, but never more than the next board has room for.
-- **Growing wakes it.** A solved board brings all its generations as new room, and the waiting fees are paid out. After 512 × 512 the board gets no wider, but its rounds go on without end, and each brings new room.
+- **Growing wakes it.** A solved board brings all its generations as new room, and the waiting fees are paid out. From 1,024 × 1,024 on, each step brings 2,000 generations, and every day 100 more. A payment changes nothing on such a board: it uses up a generation the chain has played.
 - **Fees wait for up to 30 days.** Then they go to the common world.
 
 While somebody is asked to solve a bigger board, the world stands still, so the question cannot change.

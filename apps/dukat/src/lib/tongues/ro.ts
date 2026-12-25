@@ -627,7 +627,7 @@ export const words: Book = {
 	'As wide as it gets': 'Cât se poate de lată',
 	'Get one of your worlds to 512 × 512.': 'Du una dintre lumile tale la 512 × 512.',
 	'And on, and on': 'Și tot așa, și tot așa',
-	'Take a world to its second round on the widest board.': 'Du o lume la a doua rundă pe cea mai lată tablă.',
+	'Get one of your worlds to 1,024 × 1,024.': 'Du una dintre lumile tale la 1024 × 1024.',
 	'The finder': 'Descoperirea',
 	'Find a bigger board for a world and hand it in.': 'Găsește o tablă mai mare pentru o lume și pred-o.',
 	'The first letter': 'Prima scrisoare',

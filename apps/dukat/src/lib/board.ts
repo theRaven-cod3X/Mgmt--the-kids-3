@@ -33,6 +33,8 @@ export function paint(canvas: HTMLCanvasElement, n: number, at: (i: number) => n
 export const WIDER = 4;
 /** The colour of squares that other solvers drew. 1 to 3 are the player's to choose from. */
 export const SOLVERS = 5;
+/** How wide a planet is. A world grows no wider. */
+export const PLANET = 16384;
 
 /** One board of a world's life, with the generations there are pictures of. */
 export type Stage = { side: number; generations: number[]; round: number; own: boolean; picture: (k: number) => Uint8Array };

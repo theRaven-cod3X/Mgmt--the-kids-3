@@ -627,7 +627,7 @@ export const words: Book = {
 	'As wide as it gets': 'Så bred den blir',
 	'Get one of your worlds to 512 × 512.': 'Få en av verdenene dine til 512 × 512.',
 	'And on, and on': 'Og videre, og videre',
-	'Take a world to its second round on the widest board.': 'Ta en verden til dens andre runde på det bredeste brettet.',
+	'Get one of your worlds to 1,024 × 1,024.': 'Få en av verdenene dine til 1024 × 1024.',
 	'The finder': 'Finneren',
 	'Find a bigger board for a world and hand it in.': 'Finn et større brett til en verden og lever det inn.',
 	'The first letter': 'Det første brevet',

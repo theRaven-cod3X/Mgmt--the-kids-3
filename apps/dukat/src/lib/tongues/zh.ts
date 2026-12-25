@@ -627,7 +627,7 @@ export const words: Book = {
 	'As wide as it gets': '宽到头了',
 	'Get one of your worlds to 512 × 512.': '让你的一个世界长到 512 × 512。',
 	'And on, and on': '继续，继续',
-	'Take a world to its second round on the widest board.': '带一个世界在最宽的棋盘上进入第二轮。',
+	'Get one of your worlds to 1,024 × 1,024.': '让你的一个世界长到 1024 × 1024。',
 	'The finder': '发现者',
 	'Find a bigger board for a world and hand it in.': '为一个世界找到更大的棋盘并交上去。',
 	'The first letter': '第一封信',

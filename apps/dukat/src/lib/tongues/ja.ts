@@ -627,7 +627,7 @@ export const words: Book = {
 	'As wide as it gets': 'これ以上広くない',
 	'Get one of your worlds to 512 × 512.': '世界を一つ 512 × 512 まで育てる。',
 	'And on, and on': 'どこまでも',
-	'Take a world to its second round on the widest board.': 'いちばん広い盤で、世界を 2 周目に進める。',
+	'Get one of your worlds to 1,024 × 1,024.': '世界を一つ 1024 × 1024 まで育てる。',
 	'The finder': '見つける人',
 	'Find a bigger board for a world and hand it in.': '世界のためにもっと大きな盤を見つけて届ける。',
 	'The first letter': '最初の手紙',

@@ -627,7 +627,7 @@ export const words: Book = {
 	'As wide as it gets': '이보다 넓을 순 없어요',
 	'Get one of your worlds to 512 × 512.': '내 세계 하나를 512 × 512로 키우세요.',
 	'And on, and on': '계속, 또 계속',
-	'Take a world to its second round on the widest board.': '가장 넓은 판에서 세계 하나를 두 번째 라운드로 데려가세요.',
+	'Get one of your worlds to 1,024 × 1,024.': '내 세계 하나를 1024 × 1024로 키우세요.',
 	'The finder': '찾는 사람',
 	'Find a bigger board for a world and hand it in.': '세계에 더 큰 판을 찾아 제출하세요.',
 	'The first letter': '첫 편지',
