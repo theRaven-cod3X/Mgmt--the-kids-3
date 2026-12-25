@@ -12,6 +12,8 @@ use tokio::{
 use crate::parts;
 
 const AT: &str = "http://127.0.0.1:8119";
+/// Where the pages for the owner's own phone wait for dukat-net.
+const AWAY: &str = "127.0.0.1:8122";
 /// It may look for the node first.
 const PATIENCE: Duration = Duration::from_secs(15);
 
@@ -40,6 +42,8 @@ pub struct Page {
     /// The world drawn with Godot, if this package brings it.
     drawn: Option<PathBuf>,
     child: Mutex<Option<(Child, Option<String>)>>,
+    /// The same pages for the owner's phone.
+    away: Mutex<Option<Child>>,
 }
 
 /// What answers at an address.
@@ -55,7 +59,7 @@ enum Heard {
 
 impl Page {
     pub fn new(program: PathBuf, drawn: PathBuf) -> Self {
-        Self { program, drawn: drawn.join("index.html").is_file().then_some(drawn), child: Mutex::new(None) }
+        Self { program, drawn: drawn.join("index.html").is_file().then_some(drawn), child: Mutex::new(None), away: Mutex::new(None) }
     }
 
     pub fn is_drawn(&self) -> bool {
@@ -100,6 +104,40 @@ impl Page {
             Heard::Nothing => Err("the game’s page does not answer".into()),
             Heard::Other => Err("another program, or an older wallet page, answers at 127.0.0.1:8119. End it and try again".into()),
         }
+    }
+}
+
+impl Page {
+    /// Serves the pages for the owner's phone under an address of the private network, or ends that.
+    pub async fn away(&self, address: Option<&str>) -> Result<(), String> {
+        let mut child = self.away.lock().await;
+        if let Some(mut old) = child.take() {
+            let _ = old.kill().await;
+        }
+        let Some(address) = address else { return Ok(()) };
+        let failed = "the page for your phone does not open";
+        let mut new = parts::command(&self.program)
+            .args(["page", "--with-app", "--away", address])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .stderr(Stdio::piped())
+            .kill_on_drop(true)
+            .spawn()
+            .map_err(|e| format!("{failed}: {e}"))?;
+        let end = Instant::now() + PATIENCE;
+        while Instant::now() < end {
+            sleep(Duration::from_millis(200)).await;
+            let there = std::net::TcpStream::connect(AWAY).is_ok();
+            if new.try_wait().is_ok_and(|is| is.is_some()) {
+                let said = new.wait_with_output().await.map(|o| String::from_utf8_lossy(&o.stderr).into_owned()).unwrap_or_default();
+                return Err(said.trim().lines().last().unwrap_or(failed).trim_start_matches("dukat-wallet: ").into());
+            }
+            if there {
+                *child = Some(new);
+                return Ok(());
+            }
+        }
+        Err(failed.into())
     }
 }
 
@@ -183,6 +221,20 @@ mod tests {
         assert_eq!(ask("http://127.0.0.1:1").await, Heard::Nothing);
         assert!(there(&pretend("200 OK", "")).await);
         assert!(!there(&pretend("404 Not Found", "")).await);
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn the_phones_page_says_why_it_cannot_open() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let at = dir.path().join("dukat-wallet");
+        let run = "#!/bin/bash\n[ \"$*\" = 'page --with-app --away https://x.ts.net' ] && echo 'dukat-wallet: 127.0.0.1:8122 is taken' >&2\nexit 1\n";
+        std::fs::write(&at, run).unwrap();
+        std::fs::set_permissions(&at, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let page = Page::new(at, dir.path().into());
+        assert_eq!(page.away(Some("https://x.ts.net")).await.unwrap_err(), "127.0.0.1:8122 is taken");
+        assert_eq!(page.away(None).await, Ok(()));
     }
 
     #[test]

@@ -3,11 +3,14 @@
 package main
 
 import (
+	"errors"
 	"os"
 	"syscall"
 )
 
-// lock takes a file for this program alone, until it ends.
+var errTaken = errors.New("another program has it")
+
+// lock takes a file for this program alone, until it ends. errTaken means that another has it.
 func lock(path string) (*os.File, error) {
 	f, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0o600)
 	if err != nil {
@@ -15,6 +18,9 @@ func lock(path string) (*os.File, error) {
 	}
 	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
 		f.Close()
+		if errors.Is(err, syscall.EWOULDBLOCK) {
+			err = errTaken
+		}
 		return nil, err
 	}
 	return f, nil

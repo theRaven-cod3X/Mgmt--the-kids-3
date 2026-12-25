@@ -206,7 +206,7 @@ func rootCommand() *cobra.Command {
 	p.addPhone(root)
 	p.addJury(root)
 	p.addWorlds(root)
-	var game string
+	var game, away string
 	var piped bool
 	page := add("page", "Open the page where Keplr uses the practice chain", cobra.NoArgs, func(ctx context.Context, _ []string) error {
 		if piped {
@@ -217,8 +217,12 @@ func rootCommand() *cobra.Command {
 			}()
 			ctx = ends
 		}
+		if away != "" {
+			return serveAway(ctx, p.node, p.dir, away)
+		}
 		return servePage(ctx, p.node, p.dir, game)
 	})
+	page.Flags().StringVar(&away, "away", "", "serve them for your own phone instead, under this https address of your Tailscale network (docs/DEVICES.md)")
 	page.Flags().StringVar(&game, "game", "", "also serve the web build in this folder, for example of Godot, at /shell/ (docs/WORLD-DOORS.md)")
 	// The desktop app may stop in any way, and its page must not stay behind.
 	page.Flags().BoolVar(&piped, "with-app", false, "end when the input ends")

@@ -2,7 +2,7 @@
 	// Invitations: into somebody else's chain, or from this computer's chain to others.
 	import { sentence, wallet, whyNot } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
-	import { netClose, netInvite, netJoin, netLeave, netOpen, netRefuse, RULES, type Guest } from '#lib/net.ts';
+	import { netClose, netInvite, netJoin, netLeave, netOpen, netPhone, netRefuse, RULES, type Guest } from '#lib/net.ts';
 	import type { Look } from '#lib/types.ts';
 	import { t as say } from '#lib/tongue.ts';
 	import { day, nice, nothing } from '#lib/words.ts';
@@ -46,6 +46,18 @@
 	}
 	let wrong = $state('');
 	let busy = $state(false);
+	let noPage = $state('');
+	async function phone(open: boolean) {
+		noPage = '';
+		busy = true;
+		try {
+			app.net = await netPhone(open);
+		} catch (e) {
+			noPage = whyNot(e);
+		} finally {
+			busy = false;
+		}
+	}
 	async function now(act: () => Promise<unknown>) {
 		wrong = '';
 		busy = true;
@@ -101,6 +113,24 @@
 			{/each}
 		</ul>
 	</section>
+	<section class="block">
+		<h2>{say('Your wallet on your iPhone')}</h2>
+		<p class="quiet">{say('Apple lets only organisations offer wallet apps. So your iPhone opens a page of this computer, and the app Keplr keeps the key there and signs. Only devices signed in to your Tailscale account reach the page.')}</p>
+		{#if net?.page}
+			<ol class="steps" style="margin:16px 0">
+				<li class="now"><div><h3>{say('Get two apps')}</h3><p class="quiet">{say('Install Tailscale and Keplr on the iPhone. Sign in to Tailscale with the account of this computer, and switch it on.')}</p></div></li>
+				<li class="now"><div><h3>{say('Make a new wallet in Keplr')}</h3><p class="quiet">{say('Only for practice, with its own 24 words on paper. Never use a wallet that holds real money.')}</p></div></li>
+				<li class="now"><div><h3>{say('Open this address in the browser inside Keplr')}</h3><p class="address"><code dir="ltr">{net.page}</code></p><Copy text={net.page} /></div></li>
+				<li class="now"><div><h3>{say('Press “Connect Keplr”')}</h3><p class="quiet">{say('Then send the new address its first coins, from your wallet here.')}</p></div></li>
+			</ol>
+			<p class="note">{say('Nobody has tried this on a real iPhone yet. If Keplr does not take the chain there, nothing is lost.')} {say('The page closes with this window, and keeps its address for the next time.')}</p>
+			<div class="acts"><button disabled={busy} onclick={() => phone(false)}>{say('Close the page')}</button></div>
+		{:else}
+			<p class="quiet small">{say('It needs an https address. In Tailscale, under “DNS”, switch on “MagicDNS” and “HTTPS Certificates”. The name of this node then stands in a public list of certificates. Nobody outside can open it.')}</p>
+			<div class="acts"><button disabled={busy || net?.way !== 'host'} onclick={() => phone(true)}>{busy ? say('One moment') : say('Open the page for my iPhone')}</button></div>
+		{/if}
+		{#if noPage}<p class="wrong" role="alert">{noPage}</p>{/if}
+	</section>
 {:else}
 	<div class="cols">
 		<div class="block"><h2>{say('You have an invitation')}</h2><p class="quiet" style="margin:8px 0 16px">{say('It takes this app to the chain of the person who sent it.')}</p><button class="go" onclick={() => (open = 'join')}>{say('Open it')}</button></div>
@@ -123,7 +153,7 @@
 		<ol class="steps">
 			<li class="now"><div><h3>{say('Say what a guest may reach')}</h3><p class="quiet">{say('On login.tailscale.com, open “Access controls” and its text editor. If you never changed these rules, put this in place of all of it and save. If you did, add its tags and its last line, and make sure that no other rule begins with “*”.')}</p><Copy text={RULES} label={say('Copy the rules')} /></div></li>
 			<li class="now"><div><h3>{say('Make the key that writes invitations')}</h3><p class="quiet">{say('There, in the settings, open “Trust credentials”, press “Credential” and choose “OAuth”. Give it Write for “Auth Keys” with the tag tag:dukat-owner, and Read for “Policy File”, with the other Read that Tailscale asks for beside it. No other Write.')}</p></div></li>
-			<li class="now"><div><h3>{say('Bring it here')}</h3><p class="quiet">{say('It is kept on this computer only. Never send it to anybody, and not to Claude either.')}</p>
+			<li class="now"><div><h3>{say('Bring it here')}</h3><p class="quiet">{say('It is kept on this computer only, unencrypted, in a file that just your own user can read: .dukat-net/host.json in your home folder. Never send it to anybody, and not to Claude either. To withdraw it, delete this credential at Tailscale under “Trust credentials”.')}</p>
 				<label>{say('Client ID')}<input bind:value={client} autocomplete="off" spellcheck="false" /></label>
 				<label>{say('Client secret')}<input type="password" bind:value={secret} autocomplete="off" /></label>
 				<label>{say('What should your guests call this computer?')}<input bind:value={name} maxlength="32" autocomplete="off" /></label></div></li>
@@ -131,7 +161,7 @@
 	</Form>
 {:else if open === 'close'}
 	<Form title={say('Close it to all guests?')} go={say('Close it')} danger onclose={shut} act={async () => { app.net = await netClose(); invitation = ''; }}>
-		<p>{say('No guest reaches your chain any more, and each of them would need a new invitation. Their wallets and coins stay as they are.')}</p>
+		<p>{say('No guest reaches your chain any more, and each of them would need a new invitation. Their wallets and coins stay as they are.')} {say('This computer forgets the key that writes invitations. At Tailscale, under “Trust credentials”, you can delete it too.')}</p>
 	</Form>
 {/if}
 {#if paying}
