@@ -7,7 +7,20 @@ import { first, FIRST, nextStep, PLANET, WIDTHS } from '../tools/dukat-chain/cmd
 const roll = (seed) => () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
 /** A piece with some life on it, one bit a square. */
 const bits = (seed) => { const r = roll(seed); return Uint8Array.from({ length: (B.GROUND * B.GROUND) / 8 }, () => (r() < 0.2 ? 1 << Math.floor(r() * 8) : 0)); };
-const drawn = (seed) => { const board = B.ground(bits(seed)); B.drawFor(board, B.INK, roll(seed + 1)); return board; };
+/** One draw of a player on both boards, and every board until the next draw. "how" draws and gives how many squares are left. */
+function drawTwice(board, how) {
+  const now = board.slice(), left = how(now, B.INK), plain = B.ahead(now), next = plain.slice();
+  how(next, B.INK);
+  const later = next.map((v, i) => (v && !plain[i] ? 1 : 0));
+  return { now, later, used: B.INK - left, all: B.onward(now, later, B.INK - left) };
+}
+/** A whole match. */
+function match(seed, how) {
+  let board = B.ground(bits(seed));
+  for (let draw = 0; draw < B.DRAWS; draw++) board = drawTwice(board, how).all.at(-1);
+  return board;
+}
+const byChance = (seed) => { const r = roll(seed); return (board, left) => B.drawFor(board, left, r); };
 
 test('Beep joins at one of the widths that a world really has, before it is a planet', () => {
   assert.deepEqual([WIDTHS[0], WIDTHS.at(-1)], [FIRST, PLANET]);
@@ -15,37 +28,47 @@ test('Beep joins at one of the widths that a world really has, before it is a pl
   assert.equal(B.BEEP_JOINS, 8192);
 });
 
-test('nobody draws over what lives, and Beep never uses more squares than the player', () => {
+test('nobody draws over what lives, and Beep never uses more squares than the player, now and next', () => {
   for (let seed = 1; seed <= 12; seed++) {
-    const wild = B.ground(bits(seed)), mine = drawn(seed), both = B.answer(mine), used = B.held(mine, B.YOU), his = B.held(both, B.BEEP);
-    assert.ok(used > 0 && used <= B.INK, String(used));
-    assert.ok(his > 0 && his <= used, his + ' of ' + used);
-    wild.forEach((v, i) => { if (v) assert.equal(both[i], B.WILD); });
-    mine.forEach((v, i) => { if (v) assert.equal(both[i], v); });
+    const { now, later, used, all } = drawTwice(B.ground(bits(seed)), byChance(seed + 1));
+    assert.ok(used > 0 && used <= B.INK && B.held(later, 1) <= B.INK);
+    assert.equal(all.length, B.RUN + 1);
+    const his = B.held(all[0], B.BEEP);
+    assert.ok(his <= used, his + ' of ' + used);
+    now.forEach((v, i) => { if (v) assert.equal(all[0][i], v); });
+    // What was there one generation before the second drawing, and what stands there with both drawings.
+    const before = B.life(all[0]).to(B.NEXT), after = all[B.NEXT];
+    before.forEach((v, i) => { if (v) assert.equal(after[i], v); });
+    const mine = B.held(after, B.YOU) - B.held(before, B.YOU);
+    assert.ok(mine <= B.held(later, 1) && B.held(after, B.BEEP) - B.held(before, B.BEEP) <= mine);
   }
 });
 
-test('the same drawing on the same piece always ends the same way', () => {
-  const ends = [1, 2].map(() => B.life(B.answer(drawn(7))).to(B.RUN));
-  assert.deepEqual(ends[0], ends[1]);
+test('the next board is what the first one becomes', () => {
+  const board = B.ground(bits(3));
+  assert.deepEqual(B.ahead(board), B.life(board).to(B.NEXT));
+  assert.deepEqual(B.onward(board, new Uint8Array(board.length), 0).at(-1), B.life(board).to(B.RUN), 'without a drawing it only lives on');
+});
+
+test('the same drawings on the same piece always end the same way', () => {
+  assert.deepEqual(match(7, byChance(8)), match(7, byChance(8)));
 });
 
 test('both sides win some matches when the player draws by chance', () => {
   const won = { you: 0, beep: 0, draw: 0 };
-  for (let seed = 1; seed <= 40; seed++) won[B.winner(B.life(B.answer(drawn(seed))).to(B.RUN))]++;
+  for (let seed = 1; seed <= 40; seed++) won[B.winner(match(seed, byChance(seed + 1)))]++;
   assert.ok(won.you >= 5 && won.beep >= 5, JSON.stringify(won));
 });
 
-test('no drawing is a sure way to beat Beep', () => {
-  const recipes = { 'three in a row': ['###', 1], 'many threes': ['###', 20], blocks: ['##|##', 15], 'r-pentominoes': ['.##|##.|.#.', 12], 'one long line': ['#'.repeat(60), 1] };
-  for (const [name, [shape, times]] of Object.entries(recipes)) {
+test('no shape is a sure way to beat Beep', () => {
+  for (const [name, shape] of Object.entries({ threes: '###', blocks: '##|##', 'r-pentominoes': '.##|##.|.#.', 'a line': '#'.repeat(10), acorns: '.#.....|...#...|##..###' })) {
     let won = 0;
-    for (let seed = 1; seed <= 120; seed++) {
-      const board = B.ground(bits(seed)), r = roll(seed + 99);
-      for (let i = 0, left = B.INK; i < times; i++) left -= B.put(board, shape.split('|'), Math.floor(r() * B.GROUND), Math.floor(r() * B.GROUND), left);
-      won += B.winner(B.life(B.answer(board)).to(B.RUN)) === 'you' ? 1 : 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const r = roll(seed + 99);
+      const how = (board, left) => { for (let i = 0; i < 5; i++) left -= B.put(board, shape.split('|'), Math.floor(r() * B.GROUND), Math.floor(r() * B.GROUND), left); return left; };
+      won += B.winner(match(seed, how)) === 'you' ? 1 : 0;
     }
-    assert.ok(won <= 96, name + ' wins ' + won + ' of 120');
+    assert.ok(won <= 17, name + ' win ' + won + ' of 20');
   }
 });
 

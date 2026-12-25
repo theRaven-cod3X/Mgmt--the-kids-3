@@ -68,7 +68,7 @@ func theirJobs(t *testing.T, nodes []*node, wallet string, day time.Duration) {
 	for i, v := range nodes {
 		home := filepath.Join(t.TempDir(), "wallet")
 		operator := sdk.ValAddress(v.operator.PubKey().Address()).String()
-		out, err := exec.Command(wallet, "helper", operator, "--home", home).CombinedOutput()
+		out, err := exec.Command(wallet, "helper", operator, "--home", home).Output() // a newer Go adds a warning beside it
 		require.NoError(t, err, string(out))
 		helpers, said = append(helpers, strings.TrimSpace(string(out))), append(said, &bytes.Buffer{})
 		require.Empty(t, signAndSend(t, v.operator, answers{"do": "offer_jobs", "jobs": jobs[i], "to": helpers[i]}))

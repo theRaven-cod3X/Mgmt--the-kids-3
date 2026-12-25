@@ -4,7 +4,7 @@
 	import { bytes, paint } from '#lib/board.ts';
 	import { t } from '#lib/tongue.ts';
 	import type { OneWorld, World } from '#lib/types.ts';
-	let { world }: { world: World } = $props();
+	let { world, label = t('The board now') }: { world: World; label?: string } = $props();
 	let canvas: HTMLCanvasElement;
 	const { id, side, generations, walked, settled } = $derived(world);
 	const done = $derived(world.playing?.done);
@@ -28,4 +28,4 @@
 </script>
 
 <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
-<canvas width="256" height="256" bind:this={canvas} role="img" aria-label={t('The board now')}></canvas>
+<canvas width="256" height="256" bind:this={canvas} role="img" aria-label={label}></canvas>

@@ -62,7 +62,7 @@ function tally() {
   $('drawn').textContent = plural(small.count() + big.count(), 'square', 'squares');
 }
 tally();
-$('random').onclick = () => { for (const g of $('play-more').open ? [small, big] : [big]) g.fill(() => Math.random() < 0.3); tally(); };
+$('random').onclick = () => { for (const g of [small, big]) g.fill(() => Math.random() < 0.3); tally(); };
 for (const b of $('play').querySelectorAll('[data-go]')) b.addEventListener('click', () => { $('play').elements.guess.value = b.value; });
 $('clear').onclick = () => { for (const g of [small, big]) g.fill(() => false); tally(); };
 
@@ -352,6 +352,7 @@ async function settled(id) {
 }
 
 sends($('play'), (f) => {
+  if (!small.count() || !big.count()) throw new Error('Draw on both boards, now and next.');
   if (small.count() + big.count() < 3) throw new Error('Draw at least three squares.');
   if (small.count() > 32 || big.count() > 128) throw new Error('Leave at least half of each board empty.');
   return [{ do: 'play', small: small.text(), big: big.text(), color: Number(f.color), guess: f.guess }, ({ world }) => settled(world)];
@@ -625,6 +626,11 @@ function stand(w) {
   if (go[0]) go[0].dataset.step = step + (s?.nonce || '') + (w.next?.maxFee || '');
   part($('now-go'), go);
   picture(w, $('now-board'));
+  // The next board: the world keeps its place in the corner, and the rest is still to be found.
+  const wider = (w.playing || w.asked || w.next)?.side;
+  $('now-wide').textContent = square(w.side);
+  $('next-state').hidden = !(wider > w.side);
+  if (wider > w.side) { $('next-wide').textContent = square(wider); picture(w, $('next-board')); }
 
   const m = w.match, facts = [], line = (words) => facts.push(el('p', { textContent: words })), acts = [];
   line(name(w.id) + ' · ' + square(w.side) + ' · ' + (w.rounds && w.side === 512 ? 'round ' + count(w.rounds + 1) + ' · ' : '') + plural(w.generations, 'generation', 'generations'));

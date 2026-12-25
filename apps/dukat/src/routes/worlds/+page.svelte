@@ -120,9 +120,9 @@
 	let film = $state<Film | null>(null);
 	let waiting = $state('');
 
-	let more = $state(false); // the small board is open, too
-	const chance = () => ([small, big] = empty().map((b, i) => b.map(() => ((i || more) && Math.random() < 0.3 ? 1 : 0))));
+	const chance = () => ([small, big] = empty().map((b) => b.map(() => (Math.random() < 0.3 ? 1 : 0))));
 	async function play(guess: 'few' | 'same' | 'more') {
+		if (!small.includes(1) || !big.includes(1)) return void (wrong = t('Draw on both boards, now and next.'));
 		if (drawn < 3 || drawn > 128) return void (wrong = t('Draw 3 to 128 squares.')); // the chain wants half of each board empty
 		const landed = await app.sign({ do: 'play', small: small.join(''), big: big.join(''), color, guess }, t('Your drawing is on the chain'), () => t('Pip answers in the next block.'));
 		wrong = '';
@@ -370,8 +370,12 @@
 	{#if world && now}
 		{const w = $derived(world)}
 		{const n = $derived(now)}
+		{const wider = $derived((w.playing || w.asked || w.next)?.side ?? 0)}
 		<section class="block stage">
-			<Picture world={w} />
+			<div class="states">
+				<figure><figcaption><b>{t('The board now')}</b> <span class="quiet">{square(w.side)}</span></figcaption><Picture world={w} /></figure>
+				{#if wider > w.side}<figure><figcaption><b>{t('The next board')}</b> <span class="quiet">{square(wider)}</span></figcaption><div class="ground"><Picture world={w} label={t('The next board')} /></div></figure>{/if}
+			</div>
 			<div>
 				<h2>{n.title}</h2>
 				<p role="status">{n.says}</p>
@@ -385,23 +389,22 @@
 			<section {@attach stopAt(t('Draw your squares'), t('Press a square to bring it to life, or draw a line. Both boards become part of your world, beside Pip’s squares.'))}>
 				<h2>{t('Draw your squares')}</h2>
 				<p class="quiet">{t('Pip gets no more squares than you, and he sees yours only after you have sent them.')}</p>
-				<Draw n={16} bind:cells={big} label={t('Big board')} />
+				<div class="boards">
+					<div><h3>{t('The board now')} <span class="quiet">{square(8)}</span></h3><Draw n={8} bind:cells={small} label={t('The board now')} /></div>
+					<div><h3>{t('The next board')} <span class="quiet">{square(16)}</span></h3><Draw n={16} bind:cells={big} label={t('The next board')} /></div>
+				</div>
 			</section>
 			<section {@attach stopAt(t('Say how it ends'), t('A right prophecy is worth 10 points. The squares that are left at the end bring more, and most points win.'))}>
 				<div class="acts"><button type="button" onclick={chance}>{t('Draw for me')}</button><button type="button" onclick={() => ([small, big] = empty())}>{t('Clear')}</button><span class="quiet" role="status">{t('{0|square|squares}', drawn)}</span></div>
+				<h3 id="colour">{t('Your colour')}</h3>
+				<fieldset class="pick three" aria-labelledby="colour">
+					{#each [t('Red'), t('Green'), t('Blue')] as c, i (c)}<label><input type="radio" name="color" value={i + 1} bind:group={color} /><span class="dot" style:--dot="var(--c{i + 1})">{c}</span></label>{/each}
+				</fieldset>
 				<h3 id="ask">{t('Your prophecy: how many squares live after 24 generations?')}</h3>
 				<div class="ends" role="group" aria-labelledby="ask">{#each [['few', t('Far fewer')], ['same', t('About as many')], ['more', t('Clearly more')]] as const as [is, name] (is)}<button type="button" onclick={() => play(is)} {@attach hint(t('You see the cost first and sign with your wallet. Pip answers in the next block, and then the match plays.'))}>{name}</button>{/each}</div>
 				<p class="quiet small">{t('Beside the start: far fewer is less than two thirds, clearly more is over a quarter more.')}</p>
 				<p class="quiet small">{t('A match costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.', nice(game.mintFee))}{nothing(app.look.balance) ? ' ' + t('A match costs a little, so somebody with test coins has to send you some first.') : ''}</p>
-				<details bind:open={more}><summary>{t('More')}</summary>
-					<h3 id="colour">{t('Your colour')}</h3>
-					<fieldset class="pick three" aria-labelledby="colour">
-						{#each [t('Red'), t('Green'), t('Blue')] as c, i (c)}<label><input type="radio" name="color" value={i + 1} bind:group={color} /><span class="dot" style:--dot="var(--c{i + 1})">{c}</span></label>{/each}
-					</fieldset>
-					<h3>{t('Small board')}</h3>
-					<div class="little"><Draw n={8} bind:cells={small} label={t('Small board')} /></div>
-					<div class="acts"><button type="button" onclick={() => open('bring')} {@attach hint(t('For a world you finished in the website’s game. You need the file it saved.'))}>{t('Bring a finished world')}</button></div>
-				</details>
+				<div class="acts"><button type="button" onclick={() => open('bring')} {@attach hint(t('For a world you finished in the website’s game. You need the file it saved.'))}>{t('Bring a finished world')}</button></div>
 			</section>
 		</div>
 	{/if}
@@ -492,13 +495,24 @@
 	.way .planet { flex: 0 0 24px; height: 24px; border-radius: 50%; }
 	.way-says { margin: 8px 0 18px; }
 	.stage, .draw { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 28px; margin-bottom: 28px; align-items: start; }
-	.stage > div, .draw section { display: grid; gap: 14px; }
+	.draw { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+	.stage > div:last-child, .draw section { display: grid; gap: 14px; }
+	/* Now and next, always both. On the drawing boards a square is as large on one as on the other. */
+	.states { display: flex; gap: 12px; }
+	.states figure { margin: 0; flex: 1 1 0; min-width: 0; }
+	.states figcaption { display: grid; margin-bottom: 6px; }
+	.ground { direction: ltr; aspect-ratio: 1; background: repeating-linear-gradient(45deg, var(--well) 0 9px, var(--rule) 9px 10px); }
+	.ground :global(canvas) { width: 50%; }
+	.boards { display: flex; flex-wrap: wrap; gap: 16px; align-items: start; }
+	.boards > div:first-child { flex: 1 1 150px; max-width: 220px; }
+	.boards > div:last-child { flex: 2 1 280px; }
+	.boards h3 { margin-bottom: 8px; }
+	.boards h3 span { display: block; }
 	.stage progress { width: 100%; }
 	.main { min-height: 58px; width: 100%; font-size: 1.15rem; }
 	.stage .acts:has(.main) { display: grid; }
 	.ends { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr)); gap: 8px; }
 	.ends button { min-height: 60px; background: var(--here); color: var(--ink); }
-	.little { max-width: 220px; margin-block: 8px 14px; }
 	.shelf { list-style: none; padding: 0; margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 	.shelf button { width: 100%; height: 100%; padding: 10px; display: grid; gap: 8px; align-content: space-between; background: var(--raise); }
 	.shelf [aria-pressed='true'] { background: var(--here); color: var(--ink); }

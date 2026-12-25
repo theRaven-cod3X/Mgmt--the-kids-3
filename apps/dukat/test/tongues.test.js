@@ -151,7 +151,7 @@ test('the patterns are what the programs really say', () => {
 		return readdirSync(at).filter((f) => /\.(go|sh|rs)$/.test(f)).map((f) => readFileSync(new URL(f, at), 'utf8'));
 	}).join('\n').replace(/\\"/g, '"').toLowerCase();
 	for (const en of Object.keys(CHAIN)) {
-		const longest = en.split(/\{\d\}|"|\byes\b|\bno\b(?= on)|\babstain\b|goes on|dies out| \(|(?<=Senate's )(?:agenda|report)|(?<=winning the )(?:shared world|mosaic)/).map((x) => x.replace(/[.%]+$/, '').trim()).sort((a, b) => b.length - a.length)[0].toLowerCase();
+		const longest = en.split(/\{\d\}|"|\byes\b|\bno\b(?= on)|\babstain\b|goes on|dies out|far fewer squares|about as many squares|clearly more squares| \(|(?<=Senate's )(?:agenda|report)|(?<=winning the )(?:shared world|mosaic)/).map((x) => x.replace(/[.%]+$/, '').trim()).sort((a, b) => b.length - a.length)[0].toLowerCase();
 		assert.ok(programs.includes(longest.replace('% of', '%% of')) || programs.includes(longest) || programs.includes(longest.replace(/(\d)%/g, '$1%%')), en);
 	}
 });
