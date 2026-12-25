@@ -211,6 +211,21 @@ func TestAStrangerIsAMemberFirst(t *testing.T) {
 	require.Equal(t, "Let "+sdk.ValAddress(who).String()+" run a validator until 17 March 2030", inWords([]byte(licence)))
 }
 
+// A validator begins with the key on its own card, and never with one made for somebody else.
+func TestACardBelongsToOneOperator(t *testing.T) {
+	me, path := someone(), filepath.Join(t.TempDir(), "card.json")
+	write := func(text string) { require.NoError(t, os.WriteFile(path, []byte(text), 0o600)) }
+	write(`{"name":"machine-1","operator":"` + me.String() + `","signer":"abc","node":"x","address":"127.0.0.11:26656"}`)
+	c, err := cardOf(path, me)
+	require.NoError(t, err)
+	require.Equal(t, card{Name: "machine-1", Operator: me.String(), Signer: "abc"}, c)
+	_, err = cardOf(path, someone())
+	require.ErrorContains(t, err, "names another operator")
+	write(`{"name":"machine-1"}`)
+	_, err = cardOf(path, me)
+	require.ErrorContains(t, err, "no validator's card")
+}
+
 // Taking an operator's own stake below the bond puts the validator out, and the last one would stop the chain.
 func TestAnOperatorKeepsTheBond(t *testing.T) {
 	needed := math.NewInt(bond * millionth)
