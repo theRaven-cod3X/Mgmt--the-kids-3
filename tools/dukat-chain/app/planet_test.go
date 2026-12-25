@@ -120,11 +120,22 @@ func TestAFinishedGameOpensItsPlanet(t *testing.T) {
 	require.NoError(t, walk.Go(func(x, y int) bool { return x == home.X && y == home.Y }))
 	require.NoError(t, walk.Act(realm.Home))
 	w.must(owner, &realm.MsgTrip{Player: me, Planet: 1, Number: 1, Start: first.Number, Log: walk.Log})
-	w.block(14*24*time.Hour, nil)
-	w.must(owner, &realm.MsgCollect{Owner: me, Planet: 1, Numbers: []uint32{first.Number}})
+	// A harvest stops accumulating after StoreDays. Even the poorest land
+	// yields four of each good per day, so four collections cover the ship.
 	var who realm.QueryPlayerResponse
-	w.ask("Player", &realm.QueryPlayerRequest{Planet: 1, Address: me}, &who)
-	require.NotZero(t, who.Player.Goods.Wood+who.Player.Goods.Grain+who.Player.Goods.Fish)
+	for range 4 {
+		w.block(realm.StoreDays*24*time.Hour, nil)
+		w.must(owner, &realm.MsgCollect{Owner: me, Planet: 1, Numbers: []uint32{first.Number}})
+		who = realm.QueryPlayerResponse{}
+		w.ask("Player", &realm.QueryPlayerRequest{Planet: 1, Address: me}, &who)
+		goods := who.Player.Goods
+		require.NotZero(t, goods.Wood+goods.Grain+goods.Fish)
+		if goods.Wood >= realm.ShipCost.Wood && goods.Fish >= realm.ShipCost.Fish {
+			break
+		}
+	}
+	require.GreaterOrEqual(t, who.Player.Goods.Wood, realm.ShipCost.Wood)
+	require.GreaterOrEqual(t, who.Player.Goods.Fish, realm.ShipCost.Fish)
 	who = realm.QueryPlayerResponse{}
 	w.ask("Player", &realm.QueryPlayerRequest{Address: me}, &who)
 	require.Equal(t, realm.Player{}, who.Player)

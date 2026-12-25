@@ -925,3 +925,8 @@ workflow. Allow twenty minutes for the full rehearsal package within the
 existing 45-minute job. The four-machine test runs separately. For local
 checks, use an isolated network because the wallet fixtures listen on
 fixed ports 8119 and 1317.
+
+The founding land in TestAFinishedGameOpensItsPlanet can yield too
+little wood for a ship in a single harvest. Collect each time the store
+fills, checking the founder's actual goods before launching. Advancing
+the clock farther without collecting cannot increase a full store.
