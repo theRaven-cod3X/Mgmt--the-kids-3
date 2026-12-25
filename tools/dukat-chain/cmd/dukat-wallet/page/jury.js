@@ -1,5 +1,5 @@
 // The juries on the wallet's page: cases, the lot, a juror's answer, and the three forms that begin something.
-import { $, el, page, press, replace, sends } from './keplr.js';
+import { $, el, nice, page, press, replace, sends } from './keplr.js';
 import { form } from './forms.js';
 
 /** What "true", "false" and "contested" mean for each kind of case. */
@@ -84,12 +84,31 @@ function caseCard(x, seen, now, until) {
   return { card, over };
 }
 
+/** What jury duty pays, what waits for this wallet, and whether the purse can pay it. Older juries know no pay. */
+function showPay() {
+  const dukt = (text) => nice(text) + ' DUKT';
+  $('jury-pay').hidden = !juries.pay;
+  if (!juries.pay) return;
+  const none = juries.pay === '0 DUKT';
+  $('jury-pay-words').textContent = none ? 'Jury duty is not paid until the members vote an amount.'
+    : 'A juror who answers is paid ' + dukt(juries.pay) + ' for a case, whatever the answer. The juries’ purse holds ' + dukt(juries.purse) + '.'
+      + (juries.short ? ' That is less than the jurors are owed. The members fill it by vote.' : '');
+  const mine = $('jury-pay-mine');
+  mine.hidden = !page.me || !juries.owed;
+  if (mine.hidden) return;
+  mine.querySelector('span').textContent = dukt(juries.owed) + ' wait for you as a juror.';
+  const take = mine.querySelector('button');
+  take.disabled = juries.purse === '0 DUKT';
+  take.onclick = press({ do: 'claim_pay' }, 'Your pay is on its way');
+}
+
 /** Shows the cases. An older chain has no juries, and then none of this is there. */
 export function showJuries(seen, now, until) {
   juries = seen.juries;
   $('juries').hidden = !juries;
   if (!juries) return;
   $('juries-words').textContent = 'Up to ' + juries.seats + ' members, drawn by lot, answer one question. The lot comes from a public number that nobody knows beforehand.';
+  showPay();
   $('bring').hidden = !page.me;
   $('bring').querySelector('button').disabled = !seen.votes;
   $('bring-not').hidden = seen.votes;

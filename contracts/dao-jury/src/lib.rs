@@ -16,14 +16,20 @@
 //!   happened, and whether a mosaic keeps the rules.
 //! - **Facts are never erased.** The Assembly may put its own verdict on top after a members' initiative.
 //! - Answers are public as soon as they are given, like every ballot here so far.
+//! - **Pay for jury duty** (Part IX). When a case closes with a verdict, every juror who answered is owed the amount
+//!   the Assembly voted, as it stood when the case was opened. A juror who said nothing is owed nothing, and what the
+//!   answer was never matters. The pay comes out of this contract's own purse, which only a spend voted by the
+//!   Assembly fills, so it stays inside the treasury's limits. A juror takes it with `claim_pay`. While the purse is
+//!   short, the rest stays owed. Until a vote names an amount, it is nothing.
 
 use cosmwasm_std::{
-    to_json_binary, Addr, Binary, Deps, DepsMut, Empty, Env, HexBinary, MessageInfo, Order, Response, StdError, StdResult, Storage, WasmMsg,
+    to_json_binary, Addr, BankMsg, Binary, Coin, Deps, DepsMut, Empty, Env, HexBinary, MessageInfo, Order, Response, StdError, StdResult,
+    Storage, Uint128, WasmMsg,
 };
 use cw_storage_plus::{Bound, Item, Map};
 use dao_common::msg::jury::*;
 use dao_common::msg::{assembly, civic, members};
-use dao_common::{checksum_ok, day_secs, is_home, jury_threshold, kinds_problem, JuryRules, Verdict, FIRST_KINDS, MIN_JURY, REHEARSAL_DAY};
+use dao_common::{checksum_ok, day_secs, is_home, jury_threshold, kinds_problem, JuryRules, Verdict, FIRST_KINDS, MIN_JURY, REHEARSAL_DAY, SUBDENOM};
 use drand_verify::{derive_randomness, G2PubkeyRfc, Pubkey};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -93,6 +99,9 @@ const FACTS: Map<(&str, u64), Fact> = Map::new("facts");
 /// Which world each verdict is about, in the order they were made.
 const ORDER_OF_FACTS: Map<u64, String> = Map::new("order_of_facts");
 const FACT_COUNT: Item<u64> = Item::new("fact_count");
+/// Pay that waits for each juror, and for all of them together.
+const OWED: Map<&Addr, Uint128> = Map::new("owed");
+const OWED_TO_ALL: Item<Uint128> = Item::new("owed_to_all");
 
 fn refused(why: impl Into<String>) -> StdError {
     StdError::generic_err(why)
@@ -357,6 +366,20 @@ fn close(deps: DepsMut, cfg: &Config, id: u64, now: u64) -> StdResult<Response> 
     });
     c.end = Some(verdict.map_or(End::Lapsed, End::Decided));
     BROUGHT.remove(deps.storage, &c.by);
+    let mut paid = 0u32;
+    if verdict.is_some() && !c.rules.pay.is_zero() {
+        let answered: Vec<Addr> = SEATS
+            .prefix(id)
+            .range(deps.storage, None, None, Order::Ascending)
+            .filter_map(|s| s.map(|(juror, answer)| answer.map(|_| juror)).transpose())
+            .collect::<StdResult<_>>()?;
+        for juror in &answered {
+            OWED.update(deps.storage, juror, |owed| owed.unwrap_or_default().checked_add(c.rules.pay).map_err(StdError::from))?;
+        }
+        paid = answered.len() as u32;
+        let all = OWED_TO_ALL.may_load(deps.storage)?.unwrap_or_default();
+        OWED_TO_ALL.save(deps.storage, &all.checked_add(c.rules.pay.checked_mul(Uint128::from(paid))?)?)?;
+    }
     let mut msgs = vec![];
     match (&c.matter, verdict) {
         (Matter::Fact { world, kind, value }, Some(verdict)) => {
@@ -382,7 +405,12 @@ fn close(deps: DepsMut, cfg: &Config, id: u64, now: u64) -> StdResult<Response> 
         Some(Verdict::False) => "false",
         Some(Verdict::Contested) => "contested",
     };
-    Ok(Response::new().add_messages(msgs).add_attribute("action", "close").add_attribute("case", id.to_string()).add_attribute("verdict", word))
+    Ok(Response::new()
+        .add_messages(msgs)
+        .add_attribute("action", "close")
+        .add_attribute("case", id.to_string())
+        .add_attribute("verdict", word)
+        .add_attribute("jurors_owed", paid.to_string()))
 }
 
 #[cfg_attr(not(feature = "library"), cosmwasm_std::entry_point)]
@@ -449,6 +477,30 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             Ok(Response::new().add_messages(msgs).add_attribute("action", "answer").add_attribute("case", case.to_string()))
         }
         ExecuteMsg::Close { case } => close(deps, &cfg, case, now),
+        ExecuteMsg::ClaimPay {} => {
+            let owed = OWED.may_load(deps.storage, &info.sender)?.unwrap_or_default();
+            if owed.is_zero() {
+                return Err(refused("No pay for jury duty waits for you."));
+            }
+            let purse = deps.querier.query_balance(&env.contract.address, SUBDENOM)?.amount;
+            let now_paid = owed.min(purse);
+            if now_paid.is_zero() {
+                return Err(refused("The juries' purse is empty. Your pay stays owed until the Assembly fills it by vote."));
+            }
+            if now_paid == owed {
+                OWED.remove(deps.storage, &info.sender);
+            } else {
+                OWED.save(deps.storage, &info.sender, &(owed - now_paid))?;
+            }
+            let all = OWED_TO_ALL.may_load(deps.storage)?.unwrap_or_default();
+            OWED_TO_ALL.save(deps.storage, &all.saturating_sub(now_paid))?;
+            let pay = BankMsg::Send { to_address: info.sender.to_string(), amount: vec![Coin { denom: SUBDENOM.into(), amount: now_paid }] };
+            Ok(Response::new()
+                .add_message(pay)
+                .add_attribute("action", "claim_pay")
+                .add_attribute("paid", now_paid.to_string())
+                .add_attribute("still_owed", (owed - now_paid).to_string()))
+        }
         ExecuteMsg::SetRules { rules } => {
             only_timelock()?;
             if let Some(why) = rules.problem() {
@@ -510,6 +562,7 @@ fn view(deps: Deps, cfg: &Config, id: u64, c: Case, now: u64) -> StdResult<CaseR
         yes: c.yes,
         no: c.no,
         between: c.between,
+        pay: c.rules.pay,
         jurors,
     })
 }
@@ -551,6 +604,11 @@ pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
                 .collect::<StdResult<Vec<_>>>()?;
             to_json_binary(&list)
         }
+        QueryMsg::Pay { addr } => to_json_binary(&PayResponse {
+            owed: OWED.may_load(deps.storage, &deps.api.addr_validate(&addr)?)?.unwrap_or_default(),
+            owed_to_all: OWED_TO_ALL.may_load(deps.storage)?.unwrap_or_default(),
+            purse: deps.querier.query_balance(&env.contract.address, SUBDENOM)?.amount,
+        }),
         QueryMsg::RoundFrom { at } => {
             let round = round_from(&cfg.beacon, at);
             to_json_binary(&RoundResponse { round, at: round_at(&cfg.beacon, round) })

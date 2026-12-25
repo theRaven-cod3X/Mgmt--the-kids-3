@@ -422,7 +422,7 @@ pub mod jury {
     use crate::life::Honour;
     use crate::{JuryRules, Verdict};
     use cosmwasm_schema::{cw_serde, QueryResponses};
-    use cosmwasm_std::Binary;
+    use cosmwasm_std::{Binary, Uint128};
 
     #[cw_serde]
     pub struct InstantiateMsg {
@@ -491,6 +491,8 @@ pub mod jury {
         },
         /// Anyone, once the time is over or the outcome is certain.
         Close { case: u64 },
+        /// A juror takes the pay that waits for them, as far as the juries' purse holds it. The rest stays owed.
+        ClaimPay {},
         /// The timelock only.
         SetRules { rules: JuryRules },
         /// The timelock only.
@@ -518,6 +520,9 @@ pub mod jury {
         /// The first round of the beacon at this moment or later.
         #[returns(RoundResponse)]
         RoundFrom { at: u64 },
+        /// What waits for this juror, and what the juries' purse holds and owes.
+        #[returns(PayResponse)]
+        Pay { addr: String },
         /// The public randomness of a round, for another contract's lot. An error if the signature is not that round's.
         #[returns(Binary)]
         Randomness { round: u64, signature: Binary },
@@ -532,6 +537,16 @@ pub mod jury {
         pub kinds: Vec<String>,
         pub beacon: Beacon,
         pub day_secs: u64,
+    }
+
+    #[cw_serde]
+    pub struct PayResponse {
+        /// Owed to this address, in udukat.
+        pub owed: Uint128,
+        /// Owed to all jurors together.
+        pub owed_to_all: Uint128,
+        /// What the contract holds to pay them with. Only a vote of the Assembly fills it.
+        pub purse: Uint128,
     }
 
     #[cw_serde]
@@ -571,6 +586,8 @@ pub mod jury {
         #[serde(rename = "false")]
         pub no: u32,
         pub between: u32,
+        /// What each juror who answers is paid when the case closes with a verdict, in udukat.
+        pub pay: Uint128,
         pub stage: Stage,
         pub jurors: Vec<Juror>,
     }

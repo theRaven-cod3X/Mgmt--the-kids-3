@@ -172,6 +172,7 @@ func TestJuryIntents(t *testing.T) {
 			`{"open":{"matter":{"double":{"keep":"` + other.String() + `","extra":["` + third.String() + `"]}}}}`},
 		{intent{Do: "answer", ID: 4, Choice: "between"}, `{"answer":{"case":4,"answer":"contested"}}`},
 		{intent{Do: "close_case", ID: 4}, `{"close":{"case":4}}`},
+		{intent{Do: "claim_pay"}, `{"claim_pay":{}}`},
 	} {
 		msg, err := c.message(context.Background(), me, x.in)
 		require.NoError(t, err)
@@ -203,6 +204,29 @@ func TestJuryIntents(t *testing.T) {
 	require.JSONEq(t, `{"upgrade":{"name":"second","program":"`+strings.Repeat("ab", 32)+`"}}`, string(raw))
 	require.Contains(t, inWords(raw), "Go on with version second of the chain's program, SHA-256 abab")
 	require.Equal(t, "Let juries judge these kinds of facts: Myth, Colour", inWords(json.RawMessage(`{"set_fact_kinds":{"kinds":["Myth","Colour"]}}`)))
+
+	// Pay for jury duty: a vote names it and keeps the other rules, and the words say what it does.
+	j := &juriesView{Seats: 25, Days: 7, share: "0.6", Pay: "0 DUKT", Purse: "0 DUKT"}
+	text, err := j.payRules("2.5")
+	require.NoError(t, err)
+	require.JSONEq(t, `[{"set_jury_rules":{"rules":{"seats":25,"days":7,"share":"0.6","pay":"2500000"}}}]`, text)
+	does, err = (&proposal{Action: "exactly", Text: text}).actions()
+	require.NoError(t, err)
+	raw, err = json.Marshal(does[0])
+	require.NoError(t, err)
+	require.Equal(t, "Give juries 25 seats and 7 days, with 60% needed to agree, and pay each juror who answers 2.5 DUKT for a case", inWords(raw))
+	text, err = j.payRules("0")
+	require.NoError(t, err)
+	require.Contains(t, text, `"pay":"0"`)
+	require.Equal(t, "Give juries 25 seats and 7 days, with 60% needed to agree, and no pay", inWords(json.RawMessage(`{"set_jury_rules":{"rules":{"seats":25,"days":7,"share":"0.6","pay":"0"}}}`)))
+	_, err = j.payRules("a lot")
+	require.Error(t, err)
+	_, err = (&juriesView{Seats: 25, Days: 7}).payRules("1")
+	require.ErrorContains(t, err, "know no pay", "a chain from before there was pay")
+	require.Contains(t, j.payWords(), "not paid until the members vote")
+	j.Pay, j.Purse, j.Short = "2.5 DUKT", "1 DUKT", true
+	require.Contains(t, j.payWords(), "less than the jurors are owed")
+	require.Equal(t, "This chain's juries know no pay.", (&juriesView{}).payWords())
 }
 
 func TestStagesOfACase(t *testing.T) {

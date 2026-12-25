@@ -86,6 +86,7 @@ func TestWalletAndJuries(t *testing.T) {
 	juries, _ := look(ana)
 	require.Equal(t, []any{"Pattern", "Myth", "Epoch"}, juries["kinds"])
 	require.Empty(t, juries["cases"])
+	require.Equal(t, []any{"0 DUKT", "0 DUKT", nil}, []any{juries["pay"], juries["purse"], juries["owed"]}, "no pay until a vote names it")
 	fact := answers{"world": world, "kind": "Myth", "value": "Icarus"}
 	require.Empty(t, signAndSend(t, founder, answers{"do": "open_case", "matter": answers{"fact": fact}}))
 	require.Empty(t, signAndSend(t, founder, answers{"do": "propose", "proposal": answers{"kind": "ordinary", "title": "Sell the votes", "summary": ""}}))
@@ -112,6 +113,8 @@ func TestWalletAndJuries(t *testing.T) {
 	}
 	_, proposal = look(ana)
 	require.Equal(t, "stopped", proposal["state"])
+
+	require.Contains(t, signAndSend(t, ana, answers{"do": "claim_pay"}), "No pay for jury duty waits")
 
 	// An appeal is a proposal, and says in words what it would write down.
 	require.Empty(t, signAndSend(t, founder, answers{"do": "propose", "proposal": answers{

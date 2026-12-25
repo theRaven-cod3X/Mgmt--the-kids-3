@@ -137,7 +137,21 @@ curl https://api.drand.sh/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94
 
 The `signature` in the answer, turned from hex into base64, goes into `{"draw":{"case":1,"signature":"..."}}`. [`dukat-wallet jury draw`](../../docs/PRACTICE-WALLET.md#ask-a-jury) and its page do both steps.
 
-**For the Assembly to confirm**, because the Charter does not say it: silence counts for neither side, so a jury that stays away makes any reviewed proposal a change to the Charter; each proposal can be reviewed once before its vote and once after; the ten minutes; and the smallest jury of nine.
+**Pay for jury duty.** The Charter allows it and names no amount, so it is nothing until the Assembly votes one, up to 10 dukáty for a case.
+
+- When a case closes with a verdict, every juror who answered is owed the amount that stood when the case was opened. What they answered does not matter. A juror who said nothing gets nothing, and so does a case that lapses.
+- The pay comes out of the juries' own purse: the coins of the contract `dao-jury`. Only a spend voted by the Assembly fills it, so it waits seven days and stays under the treasury's yearly ceiling like any other spend.
+- A juror takes the pay with `claim_pay`, and [the treasury pays the fee](#democracy-is-free). If the purse is short, they get what it holds and the rest stays owed.
+- A citizens' panel is paid the same way, if any of its members answered.
+
+```sh
+dukat-wallet propose founder --title "Pay jurors 2 dukáty" --jury-pay 2
+dukat-wallet propose founder --title "Fill the juries' purse" --fill-juries 200
+dukat-wallet jury claim second
+dukatd query wasm contract-state smart JURY '{"pay":{"addr":"dukat1..."}}'
+```
+
+**For the Assembly to confirm**, because the Charter does not say it: silence counts for neither side, so a jury that stays away makes any reviewed proposal a change to the Charter; each proposal can be reviewed once before its vote and once after; the ten minutes; the smallest jury of nine; and the most a juror may be paid for a case, 10 dukáty.
 
 **The citizens' panel.** Between the two votes on a change to the Charter, a member may call a panel: up to 99 members drawn by the same lot. Each says yes, no or in between, with a sentence. Their advice is published with the proposal and binds nobody.
 
@@ -214,7 +228,8 @@ Coins, stake, open votes, open cases, approved code and open training tasks stay
 - A workshop's first licences come from the genesis, not from a vote.
 - An operator who bonded exactly 1,000 dukáty and was jailed for staying away first has to add the 0.01% it lost. Bonding a little more avoids this.
 - In a network of exactly four, a recalled validator stays until a fifth licensed one works.
-- Jurors get no pay yet. The Charter allows it and names no amount.
+- Jurors' pay is the same for every kind of case, and a member with several wallets on one jury is paid for each. Members who bring many cases empty the purse sooner, but never the treasury: the purse holds only what a vote put there.
+- A vote that fills the purse too generously cannot take the coins back. They stay there for later juries.
 - What a juror says is public at once. So is a ballot on a proposal. Elections and recalls are secret until the vote is over, and public after that.
 - If the beacon stops for good, no jury can be drawn until a vote moves `dao-jury` to new code. A case nobody draws within seven days lapses, and what it held goes on.
 - If the whole chain stood still for more than ten minutes, a case in its very first block could name a round that is already out.
