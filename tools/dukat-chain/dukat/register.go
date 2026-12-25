@@ -6,7 +6,8 @@ import "slices"
 // program that does it. Nothing else changes: jobs.go shares it out and pays it, proof.go looks whether it was done.
 //
 // Keeping blocks and growing the planet are not here, because every validator does both. Neither is the search for new
-// ground, a race which each of them can win (../mining/race.go). Training is paid by the task (training.go).
+// ground, a race which each of them can win (../mining/race.go). Training for a
+// task of the Assembly is paid by the task (training.go).
 
 // Day is how long a day of the jobs lasts, in seconds. A rehearsal is built with a shorter one.
 const Day = 86_400
@@ -16,6 +17,7 @@ const (
 	jobAnswer     = "answer"
 	jobCharacters = "characters"
 	jobWatch      = "watch"
+	jobTeach      = "teach"
 	jobChronicle  = "chronicle"
 	jobWorlds     = "worlds"
 	jobGate       = "gate"
@@ -41,10 +43,13 @@ var daily = []dailyJob{
 	{name: jobAnswer, differs: loose},     // answers questions as Pip
 	{name: jobCharacters, differs: loose}, // Pip in a costume, and the gods
 	{name: jobWatch},                      // answers the day's question of every other job it takes, so nobody is alone
-	{name: jobChronicle},                  // keeps every block since the first
-	{name: jobWorlds},                     // the world game for members without a node of their own
-	{name: jobGate, door: true},           // lets new computers in
-	{name: jobWeather},                    // the day's weather, by a fixed rule from the planet
+	// Teaches Pip's model in the background. The question is a small lesson drawn for this day, and the answer says how
+	// wrong the model still was after each of its 32 steps, in coarse levels. Processors differ a little there too.
+	{name: jobTeach, differs: loose},
+	{name: jobChronicle},        // keeps every block since the first
+	{name: jobWorlds},           // the world game for members without a node of their own
+	{name: jobGate, door: true}, // lets new computers in
+	{name: jobWeather},          // the day's weather, by a fixed rule from the planet
 	// The day's news: a checksum of what really happened, and which reviewed sentence the model chose for each of a few
 	// facts. One of those choices may differ, and a checksum never differs in one place only.
 	{name: jobStory, differs: 1},
