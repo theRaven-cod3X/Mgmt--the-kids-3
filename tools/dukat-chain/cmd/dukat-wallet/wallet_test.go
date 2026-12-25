@@ -489,6 +489,7 @@ func TestGameMessagesSayWhatTheyDo(t *testing.T) {
 	c, me, other := offline(), someone(), someone()
 	id := strings.Repeat("ab", 32)
 	for in, want := range map[*intent]string{
+		{Do: "play", Guess: "lives"}:                                        "Play Pip. My prophecy: life goes on",
 		{Do: "play", Guess: "few"}:                                          "Play Pip. My prophecy: far fewer squares",
 		{Do: "open_world", World: id, MaxFee: "613"}:                        "Ask for a bigger board for world ababab, for at most 0.000613 DUKT",
 		{Do: "open_world", World: id, MaxFee: "613", Drawing: []byte{0, 7}}: "Ask for a bigger board for world ababab, with my drawing of 3 squares on it, for at most 0.000613 DUKT",
@@ -529,4 +530,17 @@ func TestAGrownWorldKeepsItsColours(t *testing.T) {
 	require.Len(t, now, 64*64)
 	require.Equal(t, "24520000", now[:8], "the player, Pip, another solver, the player")
 	require.NotContains(t, now, "3", "nobody here plays in blue")
+}
+
+func TestAProphecyFitsTheChain(t *testing.T) {
+	for _, guess := range []string{"few", "same", "more"} {
+		require.NoError(t, foretells(guess, 48))
+		require.ErrorContains(t, foretells(guess, 0), "older")
+	}
+	for _, guess := range []string{"lives", "dies"} {
+		require.NoError(t, foretells(guess, 0))
+		require.Error(t, foretells(guess, 48))
+	}
+	require.Error(t, foretells("perhaps", 48))
+	require.Error(t, foretells("perhaps", 0))
 }

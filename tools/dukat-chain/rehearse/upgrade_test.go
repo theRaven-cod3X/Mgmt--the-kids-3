@@ -2,6 +2,7 @@ package rehearse
 
 import (
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -409,4 +410,84 @@ func TestWorldsFromBeforePipIsFairerGoOn(t *testing.T) {
 		require.Equal(t, nodes[0].appHash(last), v.appHash(last))
 	}
 	require.Regexp(t, `"hand": ?48`, owner.run("query", "mining", "rules", "--output", "json"))
+}
+
+// TestTheWalletPlaysBeforeAndAfter needs OLD_SOURCE like the test above. The same wallet program plays by both rules, so
+// it can be installed before the chain takes the version "fairer-pip" or after it.
+func TestTheWalletPlaysBeforeAndAfter(t *testing.T) {
+	source := os.Getenv("OLD_SOURCE")
+	if source == "" {
+		t.Skip("OLD_SOURCE names no earlier commit")
+	}
+	const at = 60
+	next := program
+	data, err := os.ReadFile(next)
+	require.NoError(t, err)
+	t.Cleanup(func() { program = next })
+	program = changedIn(t, source, decided("fairer-pip", sha256.Sum256(data), at))
+	v := network(t, 1)[0]
+	v.start()
+	v.reach(3)
+	openWallet(t, v)
+	me := sdk.AccAddress(v.operator.PubKey().Address()).String()
+	small, big := strings.Repeat("0110", 16), strings.Repeat("0", 120)+strings.Repeat("1", 8)+strings.Repeat("0", 128)
+	game := func() answers {
+		all, problem := visit(t, "/api/game?address="+me, nil)
+		require.Empty(t, problem)
+		return all
+	}
+	play := func(guess string) (string, string) {
+		found, problem := carry(t, v.operator, answers{"do": "play", "small": small, "big": big, "color": 2, "guess": guess})
+		id, _ := found["world"].(string)
+		return id, problem
+	}
+	grow := func(id string, field string) {
+		world := func() answers {
+			for _, w := range game()["worlds"].([]any) {
+				if w.(answers)["id"] == id {
+					return w.(answers)
+				}
+			}
+			return nil
+		}
+		require.True(t, assertWithin(20*time.Second, func() bool { return world()["next"] != nil }), "the match is over")
+		ask := answers{"do": "open_world", "world": id, "maxFee": world()["next"].(answers)["maxFee"], "amount": "1"}
+		if field != "" {
+			ask["drawing"] = field
+		}
+		require.Empty(t, signAndSend(t, v.operator, ask))
+		_, problem := visit(t, "/api/search", answers{"address": me, "world": id})
+		require.Empty(t, problem)
+		var search answers
+		require.True(t, assertWithin(30*time.Second, func() bool {
+			search, _ = game()["search"].(answers)
+			return search["found"] == true
+		}))
+		require.Empty(t, signAndSend(t, v.operator, answers{"do": "solve_world", "world": id, "nonce": search["nonce"]}))
+		require.EqualValues(t, 64, world()["side"])
+	}
+
+	require.Nil(t, game()["hand"], "an older chain takes no drawings")
+	_, problem := play("few")
+	require.NotEmpty(t, problem)
+	id, problem := play("lives")
+	require.Empty(t, problem)
+	grow(id, "")
+	require.Less(t, v.height(), int64(at-1), "all of that was before the new version")
+	v.reach(at - 1)
+	time.Sleep(3 * time.Second)
+	require.EqualValues(t, at, v.height())
+	v.stop(syscall.SIGTERM)
+
+	program = next
+	v.start()
+	v.reach(at + 2)
+	require.EqualValues(t, 48, game()["hand"], "the same wallet, still open, sees the new rules")
+	_, problem = play("lives")
+	require.NotEmpty(t, problem)
+	id, problem = play("few")
+	require.Empty(t, problem)
+	field := make([]byte, 512)
+	field[5], field[13] = 7, 7
+	grow(id, base64.StdEncoding.EncodeToString(field))
 }

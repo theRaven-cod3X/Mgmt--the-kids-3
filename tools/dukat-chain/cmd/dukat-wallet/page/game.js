@@ -34,7 +34,11 @@ function squaresOn(g, c, cells, colour) {
 
 // ---------- the first drawing ----------
 
-const SIZES = [8, 16], MOST_DRAWN = [32, 96]; // more than these the chain does not take, because Pip needs room for his answer
+const SIZES = [8, 16];
+/** A chain with the version “fairer-pip” gives "hand". An older one asks only whether anything lives, and Pip answers on both boards. */
+const fair = () => Boolean(seen?.hand);
+/** The most squares on each board. A newer chain takes no more, because Pip needs room for his answer. */
+const most = (k) => (fair() ? [32, 96] : [32, 128])[k];
 const first2 = drawing(SIZES, () => tally());
 const boards2 = ['small', 'big'].map((id, k) => easel($(id), {
   n: SIZES[k], hold: inHand, ink,
@@ -43,11 +47,11 @@ const boards2 = ['small', 'big'].map((id, k) => easel($(id), {
   put: (squares) => {
     if (!squares.length) return tellHand('This shape is too large for a board of ' + square(SIZES[k]) + '.');
     if (squares.every((i) => first2.of(k)[i])) return tellHand('It lies there already.');
-    const left = MOST_DRAWN[k] - first2.count(k);
+    const left = most(k) - first2.count(k);
     if (squares.filter((i) => !first2.of(k)[i]).length > left) return tellHand('Only ' + plural(left, 'square', 'squares') + ' left on this board.');
     tellHand(''); first2.put(k, squares);
   },
-  pen: (squares, begins) => first2.pen(k, squares, begins, MOST_DRAWN[k]),
+  pen: (squares, begins) => first2.pen(k, squares, begins, most(k)),
   tells: (x, y) => tellHand('Row ' + (y + 1) + ', column ' + (x + 1)),
 }));
 const forPlay = { undo: first2.undo, canUndo: first2.canUndo, clear: () => first2.all(SIZES.map((n) => new Uint8Array(n * n))),
@@ -365,8 +369,9 @@ async function settled(id) {
 sends($('play'), (f) => {
   const now = first2.count(0), next = first2.count(1);
   if (!now || !next) throw new Error('Draw on both boards, now and next.');
-  if (now + next < 3) throw new Error('Draw at least three squares.');
-  if (now > 32 || next > 96) throw new Error('Draw at most 32 squares now and 96 next, so that Pip has room for his answer.');
+  // On an older chain a few squares in a row beat Pip nearly every time.
+  if (now + next < (fair() ? 3 : 12)) throw new Error('Draw at least ' + (fair() ? 'three' : '12') + ' squares.');
+  if (now > most(0) || next > most(1)) throw new Error('Draw at most ' + most(0) + ' squares now and ' + most(1) + ' next' + (fair() ? ', so that Pip has room for his answer.' : '.'));
   return [{ do: 'play', small: first2.text(0), big: first2.text(1), color: onChain(ink()), guess: f.guess }, ({ world }) => settled(world)];
 });
 
@@ -788,7 +793,9 @@ function show() {
     ladder(w ? w.side : 0);
     if (w) stand(w);
     else {
-      $('pip-words').textContent = seen.hand ? 'Pip answers only here: with as many squares as you drew on both boards, or up to 5% fewer.' : 'Pip answers on both boards, never with more squares than you.';
+      $('ask').textContent = fair() ? 'How many squares live after 24 generations?' : 'Will anything still live after 24 generations?';
+      $('ends-fair').hidden = $('ends-words').hidden = !fair(); $('ends-old').hidden = fair();
+      $('pip-words').textContent = fair() ? 'Pip answers only here: with as many squares as you drew on both boards, or up to 5% fewer.' : 'Pip answers on both boards, never with more squares than you.';
       serve($('play-menu'), forPlay, againPlay);
       againPlay();
     }

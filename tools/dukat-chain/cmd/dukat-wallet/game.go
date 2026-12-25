@@ -818,7 +818,7 @@ func (p *program) addWorlds(root *cobra.Command) {
 	}
 	add("list [WALLET]", "Show the worlds on the chain, or a wallet's own", cobra.MaximumNArgs(1), p.worlds)
 	add("bring WALLET FILE", "Bring a finished world you saved from the game to the chain", cobra.ExactArgs(2), p.bringWorld)
-	add("play WALLET red|green|blue few|same|more [SMALL BIG]", "Play one match against Pip", func(c *cobra.Command, a []string) error {
+	add("play WALLET red|green|blue few|same|more [SMALL BIG]", "Play one match against Pip. On a chain from before \"fairer-pip\" say lives or dies", func(c *cobra.Command, a []string) error {
 		if len(a) != 3 && len(a) != 5 {
 			return errors.New("say a wallet, a colour, and few, same or more. Two drawings of 0 and 1 may follow, with 64 and 256 squares")
 		}
@@ -1025,8 +1025,20 @@ func (p *program) bringWorld(ctx context.Context, a []string) error {
 	return err
 }
 
-// prophecies are the words for how many squares live at the end, beside the start.
-var prophecies = map[string]string{"few": "far fewer squares", "same": "about as many squares", "more": "clearly more squares"}
+// prophecies are the words for how many squares live at the end, beside the start. The last two are for a chain from
+// before the version "fairer-pip", which asks only whether anything lives.
+var prophecies = map[string]string{"few": "far fewer squares", "same": "about as many squares", "more": "clearly more squares",
+	"lives": "life goes on", "dies": "life dies out"}
+
+// foretells says whether a chain takes this prophecy. One that lets owners draw at a growth ("hand") has "fairer-pip".
+func foretells(guess string, hand uint32) error {
+	if old := guess == "lives" || guess == "dies"; hand > 0 && (old || prophecies[guess] == "") {
+		return errors.New("a prophecy is few, same or more")
+	} else if hand == 0 && !old {
+		return errors.New("this chain has an older version, where a prophecy is lives or dies")
+	}
+	return nil
+}
 
 func (p *program) play(ctx context.Context, a []string) error {
 	in := intent{Do: "play", Guess: a[2]}
@@ -1037,9 +1049,6 @@ func (p *program) play(ctx context.Context, a []string) error {
 	}
 	if in.Color == 0 {
 		return errors.New("a colour is red, green or blue")
-	}
-	if prophecies[in.Guess] == "" {
-		return errors.New("a prophecy is few, same or more")
 	}
 	if len(a) == 5 {
 		in.Small, in.Big = a[3], a[4]
@@ -1056,6 +1065,9 @@ func (p *program) play(ctx context.Context, a []string) error {
 	}
 	g, err := c.game(ctx, nil)
 	if err != nil {
+		return err
+	}
+	if err := foretells(in.Guess, g.Hand); err != nil {
 		return err
 	}
 	w.say("%s\n%s", picture(in.Small, 8), picture(in.Big, 16))

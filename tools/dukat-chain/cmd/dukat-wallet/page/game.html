@@ -74,8 +74,9 @@
       <div class="after">
           <input type="hidden" name="guess" value="">
           <h3 id="ask">How many squares live after 24 generations?</h3>
-          <div class="ends" role="group" aria-labelledby="ask"><button data-go name="end" value="few" title="Starts the match. You see the cost first and sign with your wallet.">Far fewer</button><button data-go name="end" value="same" title="Starts the match. You see the cost first and sign with your wallet.">About as many</button><button data-go name="end" value="more" title="Starts the match. You see the cost first and sign with your wallet.">Clearly more</button></div>
-          <p class="quiet small">Beside your squares and Pip’s at the start. Far fewer is less than two thirds, and clearly more is over a quarter more.</p>
+          <div class="ends" id="ends-fair" role="group" aria-labelledby="ask"><button data-go name="end" value="few" title="Starts the match. You see the cost first and sign with your wallet.">Far fewer</button><button data-go name="end" value="same" title="Starts the match. You see the cost first and sign with your wallet.">About as many</button><button data-go name="end" value="more" title="Starts the match. You see the cost first and sign with your wallet.">Clearly more</button></div>
+          <div class="ends" id="ends-old" role="group" aria-labelledby="ask" hidden><button data-go name="end" value="lives" title="Starts the match. You see the cost first and sign with your wallet.">Life goes on</button><button data-go name="end" value="dies" title="Starts the match. You see the cost first and sign with your wallet.">It dies out</button></div>
+          <p class="quiet small" id="ends-words">Beside your squares and Pip’s at the start. Far fewer is less than two thirds, and clearly more is over a quarter more.</p>
           <p class="wrong" role="alert" hidden></p>
           <p class="quiet small" id="cost"></p>
       </div>
