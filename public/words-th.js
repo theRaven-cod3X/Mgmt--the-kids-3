@@ -1913,5 +1913,14 @@ export const words = {
  "Pip’s office": "สำนักงานของ Pip",
  "Book codes": "รหัสหนังสือ",
  "Project guides": "คู่มือโครงการ",
- "Support": "สนับสนุน"
+ "Support": "สนับสนุน",
+ "Make a film": "สร้างภาพยนตร์",
+ "A film of your world": "ภาพยนตร์โลกของคุณ",
+ "Making the film… {n}%": "กำลังสร้างภาพยนตร์… {n}%",
+ "It is made on this device and sent to nobody. You decide who sees it.": "สร้างบนอุปกรณ์นี้และไม่ส่งให้ใคร คุณเป็นผู้ตัดสินใจว่าใครจะได้ดู",
+ "Save the film": "บันทึกภาพยนตร์",
+ "Send the film": "ส่งภาพยนตร์",
+ "The film did not work in this browser.": "สร้างภาพยนตร์ในเบราว์เซอร์นี้ไม่สำเร็จ",
+ "Rounds won: {a} of {b}": "รอบที่ชนะ: {a} จาก {b}",
+ "Can you keep a world alive?": "คุณรักษาโลกให้มีชีวิตอยู่ได้ไหม"
 };

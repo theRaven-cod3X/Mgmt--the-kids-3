@@ -1913,5 +1913,14 @@ export const words = {
  "Pip’s office": "Pip의 사무실",
  "Book codes": "책 코드",
  "Project guides": "프로젝트 안내서",
- "Support": "후원"
+ "Support": "후원",
+ "Make a film": "영상 만들기",
+ "A film of your world": "내 세계의 영상",
+ "Making the film… {n}%": "영상을 만드는 중… {n}%",
+ "It is made on this device and sent to nobody. You decide who sees it.": "이 기기에서 만들어지며 아무에게도 보내지 않아요. 누가 볼지는 직접 정해요.",
+ "Save the film": "영상 저장",
+ "Send the film": "영상 보내기",
+ "The film did not work in this browser.": "이 브라우저에서는 영상을 만들지 못했어요.",
+ "Rounds won: {a} of {b}": "이긴 라운드: {b}번 중 {a}번",
+ "Can you keep a world alive?": "세계를 계속 살아 있게 할 수 있나요?"
 };

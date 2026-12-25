@@ -1913,5 +1913,14 @@ export const words = {
  "Pip’s office": "Pipin toimisto",
  "Book codes": "Kirjakoodit",
  "Project guides": "Projektioppaat",
- "Support": "Tue meitä"
+ "Support": "Tue meitä",
+ "Make a film": "Tee elokuva",
+ "A film of your world": "Elokuva maailmastasi",
+ "Making the film… {n}%": "Elokuvaa tehdään… {n} %",
+ "It is made on this device and sent to nobody. You decide who sees it.": "Se tehdään tällä laitteella eikä sitä lähetetä kenellekään. Sinä päätät, kuka sen näkee.",
+ "Save the film": "Tallenna elokuva",
+ "Send the film": "Lähetä elokuva",
+ "The film did not work in this browser.": "Elokuva ei onnistunut tässä selaimessa.",
+ "Rounds won: {a} of {b}": "Voitetut kierrokset: {a}/{b}",
+ "Can you keep a world alive?": "Pystytkö pitämään maailman elossa?"
 };

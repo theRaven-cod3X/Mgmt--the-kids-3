@@ -1913,5 +1913,14 @@ export const words = {
  "Pip’s office": "Pip 的办公室",
  "Book codes": "图书代码",
  "Project guides": "项目指南",
- "Support": "支持"
+ "Support": "支持",
+ "Make a film": "制作短片",
+ "A film of your world": "你的世界短片",
+ "Making the film… {n}%": "正在制作短片…… {n}%",
+ "It is made on this device and sent to nobody. You decide who sees it.": "短片在这台设备上制作，不会发送给任何人。由你决定谁能看到。",
+ "Save the film": "保存短片",
+ "Send the film": "发送短片",
+ "The film did not work in this browser.": "无法在此浏览器中制作短片。",
+ "Rounds won: {a} of {b}": "赢得回合：{a}/{b}",
+ "Can you keep a world alive?": "你能让一个世界活下去吗？"
 };

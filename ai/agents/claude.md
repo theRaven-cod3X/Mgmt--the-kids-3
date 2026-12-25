@@ -431,3 +431,9 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - A node that reaches the planned block keeps its process open but makes nothing more. Its last block is stored and not yet carried out, so the height it shows is the plan's own. `data/upgrade-info.json` is how `dukat-laptop` knows.
 - The contracts' folder stays locked until a process ends. A test that opens the same data twice copies the home first.
 - A program built with plain `go build` needs `libwasmvm` from the Go folder. Only `build.sh` makes one that runs for another user.
+
+## The film of a finished world (25 Dec 2026)
+- After a round of the adults' main game, *Make a film* turns the played rounds into about ten seconds (`public/world-film.js`, loaded on the click). `shared-world.js` keeps two boards of each round in `past`; everything between is worked out again with `field()`.
+- Only `playShared()` in `app.js` passes the option `after`. The youth sites carry the same `shared-world.js` and show no film.
+- Every picture is drawn before the recording starts, so a slow phone makes the film later and never jerky. `MediaRecorder` writes the MP4; without it `gif.js` writes a GIF of eight colours. Both stay on the device.
+- `node scripts/check-film.cjs [folder]` plays six rounds and makes both films. Real phones, Safari and Firefox have not been tried.

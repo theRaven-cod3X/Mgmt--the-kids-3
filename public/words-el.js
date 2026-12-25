@@ -1913,5 +1913,14 @@ export const words = {
  "Pip’s office": "Το γραφείο του Πιπ",
  "Book codes": "Κωδικοί βιβλίων",
  "Project guides": "Οδηγοί του έργου",
- "Support": "Στήριξη"
+ "Support": "Στήριξη",
+ "Make a film": "Φτιάξε μια ταινία",
+ "A film of your world": "Μια ταινία του κόσμου σου",
+ "Making the film… {n}%": "Η ταινία φτιάχνεται… {n}%",
+ "It is made on this device and sent to nobody. You decide who sees it.": "Φτιάχνεται σε αυτή τη συσκευή και δεν στέλνεται σε κανέναν. Εσύ αποφασίζεις ποιος θα τη δει.",
+ "Save the film": "Αποθήκευση ταινίας",
+ "Send the film": "Αποστολή ταινίας",
+ "The film did not work in this browser.": "Η ταινία δεν πέτυχε σε αυτό το πρόγραμμα περιήγησης.",
+ "Rounds won: {a} of {b}": "Γύροι που κέρδισες: {a} από {b}",
+ "Can you keep a world alive?": "Μπορείς να κρατήσεις έναν κόσμο ζωντανό;"
 };
