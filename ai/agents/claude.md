@@ -456,3 +456,9 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - `app/try.go` answers `/dukat/try` before the SDK sees the question (`App.Query`). It works on the branch that `CreateQueryContext` makes and never writes it back. It is no message and no gRPC service, so it needs no line in `app/versions.go`.
 - It doesn't run `BeginBlock` or `EndBlock`: a module that holds something in memory between them would meet the running chain there.
 - A new setting of a contract shows by itself, because the answers of `config` are compared value by value. A new kind of money or office needs a line in `picture()`.
+
+## The validator on a phone (25 Dec 2026)
+- `dukat-wallet phone` (`cmd/dukat-wallet/phone.go`, pages in `phone/`) has its own doors and none of the wallet page's. Keep it so: it only reads, and it may never take a transaction.
+- It listens on the Tailscale address alone and refuses every sender outside 100.64.0.0/10, because a computer also takes packets for that address from the network beside it. The one POST wants an exact `Origin`.
+- For the desktop program: `phone --with-app` writes one JSON line for each code (`url`, `code`, `until`) and `{"joined":true}` when a phone comes in. A line on its input asks for a new code. It ends when its input ends.
+- Tested with a browser on `--here`. Two real devices in one Tailscale network have not been tried.

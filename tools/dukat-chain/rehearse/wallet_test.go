@@ -159,6 +159,7 @@ func TestWallet(t *testing.T) {
 	require.Contains(t, string(out), theirs+": 14.99")
 	require.Contains(t, string(out), ", then 64.99")
 	require.NotContains(t, balanceOf(t, theirs), "64.")
+	lookFromThePhone(t, program, v)
 	// The contract reads these and says that it is too early, 21 days before the vote.
 	require.NotEmpty(t, signAndSend(t, me, answers{"do": "vote", "id": 1, "choice": "yes"}))
 	require.NotEmpty(t, signAndSend(t, me, answers{"do": "queue", "id": 1}))
@@ -345,4 +346,48 @@ func TestAWorldFromTheGameIsBroughtAndGrows(t *testing.T) {
 	next := world["next"].(answers)
 	_, problem = carry(t, me, answers{"do": "open_world", "world": id, "maxFee": next["maxFee"]})
 	require.Empty(t, problem, "a world from the game can be mined")
+}
+
+// lookFromThePhone opens the phone's page on this computer, types the code and reads what it shows.
+func lookFromThePhone(t *testing.T, program string, v *node) {
+	page := exec.Command(program, "phone", "--here", "--with-app", "--node", "http://"+v.rpc, "--home", t.TempDir())
+	in, err := page.StdinPipe()
+	require.NoError(t, err)
+	out, err := page.StdoutPipe()
+	require.NoError(t, err)
+	require.NoError(t, page.Start())
+	defer func() {
+		_ = in.Close() // the app is gone, so the page closes by itself
+		require.NoError(t, page.Wait())
+	}()
+	var door struct{ URL, Code string }
+	require.NoError(t, json.NewDecoder(out).Decode(&door))
+	ask, err := http.NewRequest("POST", door.URL+"/api/join", strings.NewReader(`{"code":"`+door.Code+`"}`))
+	require.NoError(t, err)
+	ask.Header.Set("Origin", door.URL)
+	joined, err := http.DefaultClient.Do(ask)
+	require.NoError(t, err)
+	defer joined.Body.Close()
+	require.Equal(t, 200, joined.StatusCode)
+	ask, err = http.NewRequest("GET", door.URL+"/api/now", nil)
+	require.NoError(t, err)
+	ask.AddCookie(joined.Cookies()[0])
+	res, err := http.DefaultClient.Do(ask)
+	require.NoError(t, err)
+	defer res.Body.Close()
+	var now struct {
+		Height    int64
+		Behind    bool
+		Mine      string
+		Seats     []struct{ Operator string }
+		Proposals []struct{ Title, State string }
+	}
+	require.Equal(t, 200, res.StatusCode)
+	require.NoError(t, json.NewDecoder(res.Body).Decode(&now))
+	require.Positive(t, now.Height)
+	require.False(t, now.Behind)
+	require.NotEmpty(t, now.Mine)
+	require.Equal(t, now.Seats[0].Operator, now.Mine)
+	require.Len(t, now.Proposals, 1)
+	require.Equal(t, "Pay a tester", now.Proposals[0].Title)
 }
