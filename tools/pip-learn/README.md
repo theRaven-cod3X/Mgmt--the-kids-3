@@ -53,7 +53,7 @@ Two kinds of processors never give the same file, so other teachers cannot compa
 
 On 25 December 2026 the same course ran with the arithmetic of three kinds of processors (AVX2, AVX-512 and neither), with a model of random numbers on one computer. All three files were different. At the usual pace of learning the 16 diaries were the same in every place. At a pace thirty times as high, 44 and 43 of 47 diaries differed in at most 4 of 32 places, and the worst in 7. Real teachers on an AMD and an Intel computer, with the real model, have not been compared.
 
-The chain does not ask for diaries yet. That needs a later version of its rules, by vote.
+Once teaching is a daily job on the chain, `dukat-wallet work` asks the teacher for one diary a day with `dukat-pip lesson NUMBER`. From the chain's number of the day follow 32 times 8 questions and the beginning, so every teacher with the same model does the same small lesson from its start, wherever the own course stands. What the model learns there is thrown away. On a tiny model the three kinds of arithmetic gave the same diary of a day. The chain lets 4 of 32 signs differ. The diary shows that a computer can teach, not how much it taught that day.
 
 ## What was measured
 

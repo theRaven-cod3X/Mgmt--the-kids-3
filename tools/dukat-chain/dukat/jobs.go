@@ -388,12 +388,38 @@ func somethingToWatch(w *Worker, count map[string]uint64) bool {
 	return slices.ContainsFunc(daily, func(j dailyJob) bool { return j.name != jobWatch && !j.door && w.takes(j.name) && count[j.name] > 0 })
 }
 
-// divide gives each computer that does not train one job. No job gets a second computer while another has none. Apart
-// from that, the next one goes where the wait for each computer would be longest, and among those who take that job to
-// the one with the least choice.
+// watchdog finds the free computer that can check the most jobs, if one is due. The second computer of a day watches, so
+// that two can be compared, and the fourth does too: with three answers to each question, one wrong answer is outvoted
+// instead of leaving two that nobody can tell apart.
+func watchdog(ready []*Worker, count map[string]uint64) (best *Worker) {
+	others := uint64(0)
+	for _, d := range daily {
+		if d.name != jobWatch {
+			others += count[d.name]
+		}
+	}
+	if has := count[jobWatch]; has > 1 || others <= has {
+		return nil
+	}
+	for _, w := range ready {
+		if w.Duty == "" && w.takes(jobWatch) && somethingToWatch(w, count) && (best == nil || len(w.Jobs) > len(best.Jobs)) {
+			best = w
+		}
+	}
+	return best
+}
+
+// divide gives each computer that does not train one job. The first two watchdogs come early (see above). Apart from
+// them, no job gets a second computer while another has none, and the next one goes where the wait for each computer
+// would be longest. Among those who take that job it goes to the one with the least choice.
 func divide(ready []*Worker, needs map[string]uint64) {
 	count := map[string]uint64{}
 	for {
+		if w := watchdog(ready, count); w != nil {
+			w.Duty = jobWatch
+			count[jobWatch]++
+			continue
+		}
 		job, best := "", (*Worker)(nil)
 		for _, d := range daily {
 			j := d.name

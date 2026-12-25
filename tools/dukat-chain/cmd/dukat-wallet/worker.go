@@ -12,6 +12,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -321,6 +322,8 @@ func (p *program) answerOf(ctx context.Context, job string, today *dukat.QueryJo
 	switch job {
 	case "answer", "characters":
 		return askSample(ctx, pipSample, object{"job": job, "seed": today.Seed})
+	case "teach":
+		return dayLesson(ctx, today.Seed)
 	case "story":
 		c, err := dial(ctx, p.node)
 		if err != nil {
@@ -335,6 +338,27 @@ func (p *program) answerOf(ctx context.Context, job string, today *dukat.QueryJo
 		return c.oldBlock(ctx, today.Seed, today.Height)
 	}
 	return "", fmt.Errorf("this program cannot do the job %q yet", job)
+}
+
+// dayLesson lets Pip's model learn the small lesson of the day, and brings the diary of its 32 steps. dukat-pip does it
+// with the lowest priority and a limit on memory. What the model learns there is thrown away.
+func dayLesson(ctx context.Context, seed string) (string, error) {
+	if len(seed) != 64 || strings.Trim(seed, "0123456789abcdef") != "" {
+		return "", errors.New("the chain's number of the day is not one")
+	}
+	pip, err := exec.LookPath("dukat-pip")
+	if err != nil {
+		home, _ := os.UserHomeDir()
+		pip = filepath.Join(home, ".local", "bin", "dukat-pip")
+	}
+	ctx, stop := context.WithTimeout(ctx, time.Hour)
+	defer stop()
+	out, err := exec.CommandContext(ctx, pip, "lesson", seed).Output()
+	diary := strings.TrimSpace(string(out))
+	if err != nil || len(diary) != 32 || strings.Trim(diary, "0123456789abcdefghijklmnopqrstuvwxyz") != "" {
+		return "", errors.New("the teacher could not learn today's lesson now. Look with: dukat-pip teach status")
+	}
+	return diary, nil
 }
 
 // oldBlock is the checksum of one block of the past, which the number of the day names. The number goes into it, so only

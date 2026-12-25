@@ -92,10 +92,10 @@ An adult sign-in and a wallet challenge establish different facts. Neither alone
 | --- | ---: | --- |
 | Ordinary proposal | 10% | More yes than no |
 | Charter change or ending the DAO | 20% each round | At least two thirds in both votes, at least 30 days apart |
-| Loosening a rule that protects the members, new code, or more than 50 new members at once | 20% each round | The same as a Charter change. An urgent repair needs one vote after a jury's yes |
+| Loosening a rule that protects the members, new code, or more than 50 new members within 30 days | 20% each round | The same as a Charter change. An urgent repair needs one vote after a jury's yes |
 | Recall or censure | 20% | At least two thirds |
 
-Abstentions count toward turnout only. The draft protects election, recall and censure ballots. Juries work in [our own chain's program](../tools/dukat-chain/README.md#juries), not in the trial on Neutron. Full activity checks and Senate elections still need implementation.
+New members count together for 30 days, and the treasury’s spends for 90, whatever number of ordinary votes decides them. Abstentions count toward turnout only. The draft protects election, recall and censure ballots. Juries work in [our own chain's program](../tools/dukat-chain/README.md#juries), not in the trial on Neutron. Full activity checks and Senate elections still need implementation.
 
 ## A fact about a world
 

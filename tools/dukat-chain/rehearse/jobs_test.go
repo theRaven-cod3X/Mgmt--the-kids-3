@@ -6,8 +6,10 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"syscall"
 	"testing"
@@ -62,7 +64,12 @@ func theirJobs(t *testing.T, nodes []*node, wallet string, day time.Duration) {
 	go func() { _ = model.Serve(pip) }()
 	t.Cleanup(func() { _ = model.Close() })
 
-	jobs := [][]string{{"answer"}, {"chronicle"}, {"watch", "answer", "chronicle", "story"}, {"answer"}}
+	// A stand-in for the teacher too: dukat-pip learns the lesson of the day and prints its diary.
+	bin := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(bin, "dukat-pip"), []byte("#!/bin/sh\n[ \"$1\" = lesson ] && echo \"$2\" | cut -c 1-32\n"), 0o755))
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+
+	jobs := [][]string{{"answer"}, {"chronicle"}, {"watch", "answer", "chronicle", "story", "teach"}, {"answer"}}
 	var helpers []string
 	var said []*bytes.Buffer
 	for i, v := range nodes {
@@ -154,6 +161,20 @@ func theirJobs(t *testing.T, nodes []*node, wallet string, day time.Duration) {
 			require.Equal(t, 2, a.Same)
 		}
 	}
+
+	// Then she teaches, and the watchdog learns the same lesson.
+	require.Empty(t, signAndSend(t, nodes[1].operator, answers{"do": "offer_jobs", "jobs": []string{"teach"}, "to": helpers[1]}))
+	taught := func() bool {
+		time.Sleep(time.Second)
+		require.NoError(t, json.Unmarshal([]byte(nodes[1].run("query", "dukat", "jobs", "--output", "json")), &got))
+		return slices.ContainsFunc(got.Agreed, func(a struct {
+			Job          string
+			Opened, Same int
+		}) bool {
+			return a.Job == "teach" && a.Same == 2
+		})
+	}
+	require.True(t, assertWithin(5*day*time.Second, taught), "two teachers agree: %+v", got)
 	out, err = exec.Command(wallet, "news", "--language", "sk", "--node", "http://"+nodes[0].rpc, "--home", t.TempDir()).CombinedOutput()
 	require.NoError(t, err, string(out))
 	require.Contains(t, string(out), "Bloky od posledných správ")

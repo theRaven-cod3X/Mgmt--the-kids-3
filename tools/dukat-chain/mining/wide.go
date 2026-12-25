@@ -246,11 +246,15 @@ func (k Keeper) firstOf(ctx context.Context, prefix []byte) ([]byte, error) {
 	return bytes.Clone(it.Key()), nil
 }
 
-// playOn plays the wide board whose turn it is, as far as one block allows. The others wait.
+// playOn plays the wide board whose turn it is, as far as one block allows. The others wait. All of them wait for a block in
+// which the planet was written down, because two boards of 32 MB in one block need too much memory.
 func (k Keeper) playOn(ctx context.Context) error {
 	kv, now := k.store.OpenKVStore(ctx), sdk.UnwrapSDKContext(ctx)
 	at, err := k.firstOf(ctx, playPrefix)
 	if err != nil || at == nil {
+		return err
+	}
+	if p, found, err := k.planet(ctx); err != nil || found && p.Kept == p.Generation {
 		return err
 	}
 	w, err := k.world(ctx, string(at[len(playPrefix)+8:]))
