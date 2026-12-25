@@ -23,7 +23,7 @@ use cw_storage_plus::{Bound, Item, Map};
 use dao_common::life::*;
 use dao_common::msg::senate::*;
 use dao_common::msg::{assembly, chain, jury, members};
-use dao_common::{checksum_ok, day_secs, Lot, HANDOVER, FOUNDING_START, PAUSE_DAYS, REHEARSAL_DAY};
+use dao_common::{checksum_ok, day_secs, Lot, HANDOVER, FOUNDING_START, PAUSE_DAYS, PAUSE_REST_DAYS, REHEARSAL_DAY};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 
 const CONTRACT: &str = "crates.io:dao-senate";
@@ -33,8 +33,6 @@ const EXTRA: u32 = 1000;
 /// The beacon's round for a tie comes this long after the last ballot could be opened (as in dao-jury).
 const AHEAD: u64 = 600;
 const REHEARSAL_AHEAD: u64 = 30;
-/// After a pause of its own, the Senate waits this long. Until then only the Assembly pauses.
-const PAUSE_REST_DAYS: u64 = 30;
 /// Senators' calls for a pause count together for this long.
 const CALL_DAYS: u64 = 7;
 

@@ -1,6 +1,6 @@
 // The wallet's page: coins, stake and the Assembly.
 import { $, ask, begin, block, el, nice, number, page, press, replace, sends } from './keplr.js';
-import { reviewButton, showJuries } from './jury.js';
+import { reviewButton, showJuries, urgentButton } from './jury.js';
 import { form, openSealed, remembers, sealed } from './forms.js';
 
 let seen = null; // the last answer to "look"
@@ -118,6 +118,7 @@ function proposalCard(p) {
     return li;
   })));
   card.append(el('p', { textContent: says }));
+  if (p.urgent) card.append(el('p', { className: 'quiet', textContent: 'A jury found that this cannot wait. One vote of seven days decides, by two thirds.' }));
   if (p.set_aside) card.append(el('p', { className: 'quiet', textContent: 'The jury did not agree about it. The vote before is set aside, and it is now voted twice, like a change to the Charter.' }));
   const votes = p.rounds.findLast((r) => r.yes + r.no + r.abstain > 0);
   if (votes) {
@@ -151,8 +152,7 @@ function proposalCard(p) {
   if (p.state === 'passed' && p.actions.length && (seen.founder || !seen.founding || (seen.votes && anyMemberFrom(p) <= now()))) button('Hand it to the timelock', { do: 'queue', id: p.id }, 'It is in the timelock', 'go');
   if (p.state === 'queued' && p.wait && !p.wait.done && p.wait.ready_at <= now()) button('Carry it out', { do: 'carry_out', id: p.wait.id }, 'Carried out', 'go');
   advice(p, card, acts);
-  const review = reviewButton(p, seen, now);
-  if (review) acts.append(review);
+  acts.append(...[reviewButton(p, seen, now), urgentButton(p, seen)].filter(Boolean));
   if (acts.childElementCount) card.append(acts);
   return card;
 }
@@ -198,6 +198,8 @@ function show() {
     $('staked').textContent = nice(seen.staked);
     $('vote-right').textContent = seen.founder ? 'Founder, with one vote' : seen.votes ? 'Member, with one vote' : seen.member ? 'New member. The vote does not count yet' : 'Not a member, so no vote';
     $('address').textContent = me.address;
+    $('notice').hidden = !seen.endsFrom;
+    if (seen.endsFrom) $('notice-words').textContent = 'The game’s server says that your membership ends' + (seen.endsFrom > now() ? ' in ' + until(seen.endsFrom) : ' now') + '. If you want to stay, say so.';
     $('empty').hidden = number(seen.balance) !== '0';
     $('propose-words').textContent = seen.senate?.steers && seen.civic?.games.some((g) => g.on) ? 'The Games of Life are on. Until they end, whoever speaks for the Senate opens no new proposal.' : seen.founder ? 'As the Founder you put it straight before the Assembly.' : 'Other members first have to support it. Then the talk and the vote begin.';
     document.querySelector('[data-open="propose"]').disabled = !seen.votes && !seen.founder;
@@ -235,6 +237,7 @@ async function look() {
   show();
 }
 
+$('stay').onclick = press({ do: 'stay' }, 'You stay a member');
 $('copy').onclick = async () => {
   await navigator.clipboard.writeText(page.me.address);
   $('copy').textContent = 'Copied';

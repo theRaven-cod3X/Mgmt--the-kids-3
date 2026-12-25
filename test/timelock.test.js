@@ -2,13 +2,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { actionProblem, contractAdminOk, execute, hold, mayPropose, queue, settle, waitDays } from '../public/timelock.js';
+import { changeRules, RULES } from '../public/governance.js';
 
 const DAY = 86_400_000;
 const ctx = { founding: true, founder: 'cosmos1founder', assembly: 'cosmos1assembly', timelock: 'cosmos1timelock', storedByVote: ['a'.repeat(64)] };
 const T = Date.parse('2027-06-01T00:00:00Z');
 
 test('D2: a contract is migrated only to code stored by vote, and its admin is only ever the timelock', () => {
-  const c = { ...ctx, kind: /** @type {const} */ ('ordinary') };
+  const c = { ...ctx, kind: /** @type {const} */ ('charter') };
   assert.equal(actionProblem({ type: 'migrate', contract: 'cosmos1vote', codeChecksum: 'a'.repeat(64) }, c), null);
   assert.match(String(actionProblem({ type: 'migrate', contract: 'cosmos1vote', codeChecksum: 'b'.repeat(64) }, c)), /stored by vote/);
   assert.equal(actionProblem({ type: 'instantiate', label: 'guests', codeChecksum: 'a'.repeat(64) }, c), null);
@@ -28,6 +29,10 @@ test('D3: the bounds no vote may move are checked before the chain sees a messag
   assert.match(String(actionProblem({ type: 'mint-params', inflationMin: 0.01, inflationMax: 0.2 }, c)), /must be equal/);
   assert.match(String(actionProblem({ type: 'staking-params', maxValidators: 3 }, c)), /four/);
   assert.match(String(actionProblem({ type: 'update-members', add: [{ addr: 'x', weight: 1000 }], remove: [] }, c)), /weighs 1/);
+  assert.match(String(actionProblem({ type: 'update-members', add: [], remove: ['x'] }, { ...c, kind: 'charter' })), /No vote ends/);
+  const many = { type: /** @type {const} */ ('update-members'), add: Array.from({ length: 51 }, (_, i) => ({ addr: 'm' + i, weight: 1 })), remove: [] };
+  assert.match(String(actionProblem(many, c)), /this many members/);
+  assert.equal(actionProblem(many, { ...c, kind: 'charter' }), null);
   const treasury = 1_000_000n;
   assert.equal(actionProblem({ type: 'spend', amount: 10_000n, treasury, spentThisYear: 0n, treasuryAtYearStart: treasury }, c), null);
   assert.match(String(actionProblem({ type: 'spend', amount: 100_000n, treasury, spentThisYear: 0n, treasuryAtYearStart: treasury }, c)), /Charter/);
@@ -113,4 +118,27 @@ test('A jury can stop a decision while it waits, and the Assembly sets the jurie
   assert.equal(actionProblem({ type: 'fact-kinds', kinds: ['Myth', 'Colour'] }, c), null);
   assert.match(String(actionProblem({ type: 'fact-kinds', kinds: ['Myth', 'myth'] }, c)), /its own name/);
   assert.equal(actionProblem({ type: 'set-verdict', world: 'a'.repeat(64), kind: 'Myth', value: 'Icarus', verdict: 'true' }, c), null);
+});
+
+test('A stricter rule and a decision of every day take an ordinary vote, a looser rule and new code the Charter\'s', () => {
+  const ordinary = { ...ctx, kind: /** @type {const} */ ('ordinary') }, charter = { ...ctx, kind: /** @type {const} */ ('charter') };
+  const rule = (/** @type {Record<string, unknown>} */ changes) => ({ type: /** @type {const} */ ('rules'), changes });
+  assert.equal(actionProblem(rule({ opinionDays: 28 }), ordinary), null);
+  assert.match(String(actionProblem(rule({ opinionDays: 14 }), ordinary)), /less time to discuss a proposal\. Loosening/);
+  assert.equal(actionProblem(rule({ opinionDays: 14 }), charter), null);
+  assert.match(String(actionProblem(rule({ opinionDays: 6 }), charter)), /between 7 and 42/, 'the bounds hold for everyone');
+  // compared with the rule in force, not with the first one
+  const now = changeRules(RULES, { opinionDays: 28 });
+  assert.match(String(actionProblem(rule({ opinionDays: 21 }), { ...ordinary, rules: now })), /less time/);
+
+  const code = { type: /** @type {const} */ ('store-code'), checksum: 'c'.repeat(64) };
+  const next = { type: /** @type {const} */ ('software-upgrade'), name: 'second', height: 9 };
+  for (const action of [code, next]) {
+    assert.match(String(actionProblem(action, ordinary)), /New code/);
+    assert.equal(actionProblem(action, charter), null);
+  }
+  const by = { proposal: 'P-4', kind: /** @type {const} */ ('charter'), passed: true, countedAt: T, by: 'cosmos1founder', at: T };
+  assert.equal(queue({ ...by, actions: [next] }, ctx).readyAt, T + 14 * DAY);
+  assert.equal(queue({ ...by, actions: [next], urgent: true }, ctx).readyAt, T + 3 * DAY, 'a jury found that it cannot wait');
+  assert.throws(() => queue({ ...by, actions: [next, rule({ opinionDays: 14 })], urgent: true }, ctx), /Only new code/);
 });

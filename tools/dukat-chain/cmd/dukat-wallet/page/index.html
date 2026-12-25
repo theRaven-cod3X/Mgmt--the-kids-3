@@ -35,6 +35,7 @@
       <div class="address"><code id="address"></code><button id="copy">Copy address</button></div>
       <p class="quiet small" id="empty" hidden>This wallet is empty. Someone with test coins can send some to this address.</p>
     </div>
+    <div class="block" id="notice" role="status" hidden><p id="notice-words"></p><div class="acts"><button class="go" id="stay">I stay</button></div></div>
     <div class="doors"><button class="go" data-open="send">Send</button><button class="raised" data-open="stake">Stake</button><button class="raised" data-open="propose">Propose</button></div>
   </div>
 
@@ -106,7 +107,7 @@
   <label data-for="ratify_pause" hidden>For how many days?<small>Up to 30. With 0 the pause ends</small><input name="days" type="number" min="0" max="30"></label>
   <label data-for="exactly" hidden>The change, as the contracts read it<small>For example after how many days a new member’s vote counts. The chain refuses what the Charter does not allow</small><textarea name="exact" spellcheck="false" autocapitalize="none" placeholder='{"set_maturity":{"days":40}}'></textarea></label>
   <label data-for="pay stake_treasury programme" hidden>How many DUKT<input name="amount" inputmode="decimal" autocomplete="off"></label>
-  <label data-kind>Which vote?<select name="kind"><option value="ordinary">Ordinary: more than half</option><option value="charter">Change to the Charter: two thirds, twice</option></select></label>
+  <label data-kind>Which vote?<select name="kind"><option value="ordinary">Ordinary: more than half</option><option value="charter">Change to the Charter: two thirds, twice</option></select><small>A looser protective rule and new code need two thirds, twice. A stricter rule needs more than half</small></label>
   <p class="wrong" role="alert" hidden></p>
   <div class="acts"><button type="button" class="cancel" data-close>Cancel</button><button class="go">Open Keplr</button></div>
 </form></dialog>

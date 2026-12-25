@@ -167,6 +167,12 @@ func rootCommand() *cobra.Command {
 		}
 		return p.do(ctx, a[0], intent{Do: "vote", ID: id, Choice: a[2]}, fmt.Sprintf("Vote %s on number %d. A ballot is final and public", a[2], id))
 	})
+	add("leave-dao WALLET", "End your own membership. Your coins stay yours", one, func(ctx context.Context, a []string) error {
+		return p.do(ctx, a[0], intent{Do: "leave_dao"}, "")
+	})
+	add("stay WALLET", "Answer a notice of the game's server that your membership would end", one, func(ctx context.Context, a []string) error {
+		return p.do(ctx, a[0], intent{Do: "stay"}, "")
+	})
 	add("open-vote WALLET PROPOSAL", "Open your sealed ballot on a recall, in the week after the vote", two, func(ctx context.Context, a []string) error {
 		id, err := number(a[1])
 		if err != nil {
@@ -427,7 +433,7 @@ func standing(x proposalView, now time.Time) string {
 func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func(context.Context, []string) error) *cobra.Command) {
 	var draft proposal
 	var charter bool
-	kinds := map[string]*string{"pay": new(string), "add-member": new(string), "remove-member": new(string)}
+	kinds := map[string]*string{"pay": new(string), "add-member": new(string)}
 	stake, appeal := new(string), new(uint64)
 	var recall, honour, grants, exactly string
 	var recallValidator, version, newProgram, juryPay, fillJuries string
@@ -438,7 +444,7 @@ func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func
 		if charter {
 			draft.Kind = "charter"
 		}
-		for _, name := range []string{"pay", "add-member", "remove-member"} {
+		for _, name := range []string{"pay", "add-member"} {
 			if *kinds[name] == "" {
 				continue
 			}
@@ -542,11 +548,10 @@ func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func
 	f.StringVar(&draft.Title, "title", "", "one line, up to 140 characters")
 	f.StringVar(&draft.Summary, "summary", "", "what and why, up to 2,000 characters")
 	f.StringVar(&draft.Link, "link", "", "the full text, https://...")
-	f.BoolVar(&charter, "charter", false, "a change to the Charter: two votes, two thirds each time")
+	f.BoolVar(&charter, "charter", false, "a change to the Charter, a looser protective rule or new code: two votes, two thirds each time")
 	f.StringVar(kinds["pay"], "pay", "", "pay this wallet from the treasury, with --amount")
 	f.StringVar(&draft.Amount, "amount", "", "how many dukáty --pay pays")
 	f.StringVar(kinds["add-member"], "add-member", "", "make this wallet a member")
-	f.StringVar(kinds["remove-member"], "remove-member", "", "end this wallet's membership")
 	f.StringVar(stake, "stake-treasury", "", "stake this many of the treasury's dukáty")
 	f.Uint64Var(appeal, "appeal", 0, "ask the members to change what a jury found in this case, with --verdict")
 	f.StringVar(&draft.Verdict, "verdict", "", "true, false or between")
@@ -565,7 +570,7 @@ func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func
 	f.StringVar(&fillJuries, "fill-juries", "", "move this many of the treasury's dukáty to the juries' purse, which pays the jurors")
 	f.BoolVar(&tryIt, "try", false, "send nothing: carry it out on a copy of the chain and see what it changes")
 	_ = c.MarkFlagRequired("title")
-	c.MarkFlagsMutuallyExclusive("pay", "add-member", "remove-member", "stake-treasury", "appeal", "recall-senator", "censure", "recall-validator", "grants", "give-honour", "pause", "upgrade", "exactly", "jury-pay", "fill-juries")
+	c.MarkFlagsMutuallyExclusive("pay", "add-member", "stake-treasury", "appeal", "recall-senator", "censure", "recall-validator", "grants", "give-honour", "pause", "upgrade", "exactly", "jury-pay", "fill-juries")
 	c.MarkFlagsRequiredTogether("upgrade", "program")
 	c.MarkFlagsRequiredTogether("give-honour", "for")
 	c.MarkFlagsRequiredTogether("pay", "amount")
@@ -576,7 +581,8 @@ func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func
 func (p *program) addJury(root *cobra.Command) {
 	jury := &cobra.Command{Use: "jury", Short: "Bring a case to a jury, draw it, answer and close it",
 		Long: "A jury of members drawn by lot answers one question. A member whose vote counts brings the case. After the lot\n" +
-			"each juror answers once, and anyone may draw the jury and close the case."}
+			"each juror hands in a sealed answer, and opens it once the time to seal is over. Until then nobody knows what the\n" +
+			"others said. Anyone may draw the jury and close the case."}
 	root.AddCommand(jury)
 	add := func(use, short string, args cobra.PositionalArgs, run func(context.Context, []string) error) {
 		jury.AddCommand(&cobra.Command{Use: use, Short: short, Args: args, RunE: func(c *cobra.Command, a []string) error { return run(c.Context(), a) }})
@@ -598,6 +604,13 @@ func (p *program) addJury(root *cobra.Command) {
 			return err
 		}
 		return open(ctx, a[0], matter{Review: &reviewMatter{Proposal: id, Reason: a[2]}})
+	})
+	add("urgent WALLET PROPOSAL REASON", "Ask that new code is voted once, in seven days, because it cannot wait", cobra.ExactArgs(3), func(ctx context.Context, a []string) error {
+		id, err := number(a[1])
+		if err != nil {
+			return err
+		}
+		return open(ctx, a[0], matter{Urgent: &urgentMatter{Proposal: id, Reason: a[2]}})
 	})
 	add("double WALLET KEEP EXTRA...", "Claim that one person holds several memberships. Only KEEP would stay", cobra.RangeArgs(3, 12), func(ctx context.Context, a []string) error {
 		all := make([]string, len(a)-1)
@@ -664,8 +677,14 @@ func (p *program) addJury(root *cobra.Command) {
 	numbered("draw WALLET CASE", "Bring the public number that draws the jury", 2, func(x *caseView, _ []string) (intent, string) {
 		return intent{Do: "draw"}, fmt.Sprintf("Draw the jury of case %d", x.ID)
 	})
-	numbered("answer WALLET CASE true|false|between", "Answer as a juror. An answer is final", 3, func(x *caseView, a []string) (intent, string) {
-		return intent{Do: "answer", Choice: a[2]}, fmt.Sprintf("Answer %s to: %s An answer is final and public", a[2], x.Question)
+	numbered("answer WALLET CASE true|false|between", "Hand in your sealed answer as a juror. Another one replaces it while the jury seals", 3, func(x *caseView, a []string) (intent, string) {
+		if x.Matter.Panel != nil {
+			return intent{Do: "answer", Choice: a[2]}, fmt.Sprintf("Answer %s to: %s An answer is final and public", a[2], x.Question)
+		}
+		return intent{Do: "seal_answer", Choice: a[2]}, fmt.Sprintf("Seal %s as your answer to: %s Come back with \"jury open\" once the time to seal is over, or it does not count", a[2], x.Question)
+	})
+	numbered("open WALLET CASE", "Open your sealed answer, so it counts. Then it is final and public", 2, func(x *caseView, _ []string) (intent, string) {
+		return intent{Do: "open_answer"}, ""
 	})
 	numbered("close WALLET CASE", "Close a case whose outcome is certain or whose time is over", 2, func(x *caseView, _ []string) (intent, string) {
 		return intent{Do: "close_case"}, fmt.Sprintf("Close case %d", x.ID)

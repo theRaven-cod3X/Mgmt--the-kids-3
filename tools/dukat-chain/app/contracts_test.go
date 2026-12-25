@@ -76,9 +76,18 @@ func (d *dao) propose(kind string, actions ...object) *abci.ExecTxResult {
 func (d *dao) adopt() {
 	d.t.Helper()
 	d.block(21*day, nil)
-	var p struct{ Kind string }
+	var p struct {
+		Kind   string
+		Rounds []object
+	}
 	require.NoError(d.t, d.read(d.ctx(), assemblyCode, object{"proposal": object{"id": d.proposals}}, &p))
 	voters := []*secp256k1.PrivKey{d.founder, d.ana, d.ben}
+	if len(p.Rounds) > 1 { // the second vote comes a month after the first
+		for _, key := range voters {
+			d.ok(d.call(key, assemblyCode, object{"vote": object{"id": d.proposals, "choice": "yes"}}))
+		}
+		d.block(44*day, nil)
+	}
 	for _, key := range voters {
 		vote := object{"vote": object{"id": d.proposals, "choice": "yes"}}
 		if p.Kind == "recall" { // a secret ballot
@@ -179,7 +188,8 @@ func TestCodeComesOnlyByVote(t *testing.T) {
 
 	require.NotZero(t, d.send(d.founder, &wasmtypes.MsgStoreCode{Sender: who, WASMByteCode: code}).Code, "x/wasm lets nobody upload")
 	require.Contains(t, store().Log, "has not approved this code")
-	d.decideByVote(3*day, "ordinary", object{"approve_code": object{"checksum": sum}})
+	require.Contains(t, d.propose("ordinary", object{"approve_code": object{"checksum": sum}}).Log, "like a change to the Charter")
+	d.decideByVote(14*day, "charter", object{"approve_code": object{"checksum": sum}})
 	d.ok(store())
 	info := d.wasm.GetCodeInfo(d.ctx(), civicCode+1)
 	require.NotNil(t, info)

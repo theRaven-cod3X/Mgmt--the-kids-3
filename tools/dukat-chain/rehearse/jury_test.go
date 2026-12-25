@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -100,12 +101,25 @@ func TestWalletAndJuries(t *testing.T) {
 	require.Empty(t, signAndSend(t, ben, answers{"do": "draw", "id": 2}))
 	require.Equal(t, false, one(founder, 1)["juror"], "whoever brings a case does not judge it")
 	require.Equal(t, true, one(ana, 1)["juror"])
-	require.Contains(t, signAndSend(t, founder, answers{"do": "answer", "id": 1, "choice": "true"}), "did not draw you")
-	require.Empty(t, signAndSend(t, ana, answers{"do": "answer", "id": 1, "choice": "true"}))
-	require.Empty(t, signAndSend(t, ben, answers{"do": "answer", "id": 1, "choice": "true"}))
-	require.Empty(t, signAndSend(t, ben, answers{"do": "answer", "id": 2, "choice": "true"}))
+	salt := strings.Repeat("5a", 32)
+	hand := func(what string, id int) answers {
+		return answers{"do": what + "_answer", "id": id, "choice": "true", "stage": 1, "salt": salt}
+	}
+	require.Contains(t, signAndSend(t, founder, hand("seal", 1)), "did not draw you")
+	require.Contains(t, signAndSend(t, ana, answers{"do": "answer", "id": 1, "choice": "true"}), "seal", "only a panel answers openly")
+	require.Empty(t, signAndSend(t, ana, hand("seal", 1)))
+	require.Equal(t, true, one(ana, 1)["handed"])
+	require.Nil(t, one(ana, 1)["mine"])
+	require.Equal(t, 0.0, one(ben, 1)["true"], "nobody sees an answer before all are in")
+	require.NotEmpty(t, signAndSend(t, ana, hand("open", 1)), "Ben may still seal his")
+	require.Empty(t, signAndSend(t, ben, hand("seal", 1)))
+	require.Empty(t, signAndSend(t, ben, hand("seal", 2)))
+	require.Equal(t, "opening", one(ben, 1)["state"], "nobody waits once everyone has sealed")
+	require.Empty(t, signAndSend(t, ana, hand("open", 1)))
+	require.Empty(t, signAndSend(t, ben, hand("open", 1)))
+	require.Empty(t, signAndSend(t, ben, hand("open", 2)))
 	require.Equal(t, "true", one(ben, 1)["mine"])
-	require.Equal(t, "ready", one(ben, 1)["state"], "nobody waits once the outcome is certain")
+	require.Equal(t, "ready", one(ben, 1)["state"])
 	for id := 1; id <= 2; id++ {
 		require.Empty(t, signAndSend(t, founder, answers{"do": "close_case", "id": id}))
 		require.Equal(t, "decided", one(founder, id)["state"])
@@ -116,9 +130,25 @@ func TestWalletAndJuries(t *testing.T) {
 
 	require.Contains(t, signAndSend(t, ana, answers{"do": "claim_pay"}), "No pay for jury duty waits")
 
+	// The page shows today's rules, and says before anything is signed what an ordinary vote cannot decide.
+	seen, _ := visit(t, "/api/look", nil)
+	rules := seen["rules"].(answers)
+	require.Equal(t, []any{30.0, 21.0, 3.0}, []any{rules["maturityDays"], rules["votes"].(answers)["opinion_days"], rules["timelock"].(answers)["delay_ordinary_days"]})
+	rule := func(kind string, days int) answers {
+		return answers{"do": "propose", "proposal": answers{"kind": kind, "title": "Another wait", "summary": "", "action": "exactly", "text": fmt.Sprintf(`{"set_maturity":{"days":%d}}`, days)}}
+	}
+	require.Contains(t, signAndSend(t, founder, rule("ordinary", 10)), "like a change to the Charter")
+	require.Empty(t, signAndSend(t, founder, rule("ordinary", 40)))
+
 	// An appeal is a proposal, and says in words what it would write down.
 	require.Empty(t, signAndSend(t, founder, answers{"do": "propose", "proposal": answers{
 		"kind": "ordinary", "title": "Not Icarus", "summary": "", "action": "set_verdict", "fact": fact, "verdict": "false"}}))
-	seen, _ := visit(t, "/api/look", nil)
-	require.Equal(t, []any{"Write down as false: Myth, Icarus, of the world " + world}, seen["proposals"].([]any)[1].(answers)["does"])
+	seen, _ = visit(t, "/api/look", nil)
+	require.Equal(t, []any{"Write down as false: Myth, Icarus, of the world " + world}, seen["proposals"].([]any)[2].(answers)["does"])
+
+	// Ana leaves, and nothing but her membership goes.
+	require.Empty(t, signAndSend(t, ana, answers{"do": "leave_dao"}))
+	seen, _ = visit(t, "/api/look?address="+name(ana), nil)
+	require.Equal(t, false, seen["member"])
+	require.NotEqual(t, "0 DUKT", seen["balance"])
 }

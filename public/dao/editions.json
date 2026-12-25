@@ -1,6 +1,19 @@
 {
-  "latest": "c561b922294e",
+  "latest": "1c6897e784ce",
   "editions": [
+    {
+      "edition": "1c6897e784ce",
+      "date": "2026-12-25",
+      "file": "the-dao-book-1c6897e784ce.pdf",
+      "sha256": "67759dc864076cf01e2570cd49e343664bf86919681920020a3da8a2c6c05583",
+      "pages": 29,
+      "sources": [
+        "docs/CHARTER.md",
+        "docs/TOKENOMICS.md",
+        "docs/CHAIN.md"
+      ],
+      "changes": "Voting is harder to bend. Loosening a rule that protects the members, new code and adding more than 50 members at once need the same majority as a change to the Charter; an urgent repair needs one vote after a jury's yes. A proposal is counted by the rules it began with. No vote ends a membership. Jurors answer under seal, and a silent jury gives no verdict. After an emergency pause only the Assembly can pause again for 30 days. Part I is unchanged, and past editions stay as they are."
+    },
     {
       "edition": "c561b922294e",
       "date": "2026-12-25",

@@ -2,19 +2,23 @@
 //!
 //! - **One member, one vote.** Every member weighs 1; there is no way to set another weight. It answers the cw4
 //!   queries (`member`, `list_members`, `total_weight`) so ordinary tools can read it.
-//! - **The admin is the timelock**, never a person's key: adding or removing anyone by decision waits for the vote.
-//! - **The registrar** (the game server's key) may only add members, at most `daily_cap` a day, and remove only those
-//!   it added itself, for example when a player erases their account. A stolen server key cannot buy the vote.
+//! - **The admin is the timelock**, never a person's key: adding anyone by decision waits for the vote. No vote ends a
+//!   membership.
+//! - **The registrar** (the game server's key) may only add members, at most `daily_cap` a day, and give notice only to
+//!   those it added itself, for example when a player erases their account: at most 1% of the members a day. The
+//!   membership goes on for seven days, and a member who says "I stay" is out of the registrar's reach for good.
+//!   A stolen server key can neither buy the vote nor empty the Assembly.
 //! - **Proof of time.** A new member's vote counts once they have been a member for `maturity_days` (30). The
-//!   Assembly asks `electorate` and `may_vote` for the moment a vote opened, so joining late cannot swing it. The
-//!   count is exact and cheap: joins are an append-only log in time order, and departures a Fenwick tree over it.
+//!   Assembly asks `electorate` and `may_vote` for the moment a vote opened, so joining late cannot swing it, and a
+//!   vote goes by the maturity that was in force then. The count is exact and cheap: joins are an append-only log in time order, and departures a Fenwick tree over it.
 //! - **Sleeping members** (Part II). Whoever has neither voted nor played for a year can be marked as asleep, by anyone.
 //!   They keep every right and still sit in the lot, and no quorum counts them. Voting or playing wakes them.
 //! - **Juries** (dao-jury) are drawn here, by a lot over the join log. Leaving moves nobody else's place in it. A jury
 //!   may end a membership that a person holds beside their own, and nothing else.
 //! - **A new chain** takes the members along with the moment each joined, so nobody waits twice or skips the wait.
-//! - **The right to leave** works at any time, paused or not. **The pause** stops only the registrar, for 7 days at
-//!   most, and only the Founder in the founding term may start it.
+//! - **The right to leave** works at any time, paused or not. **The pause** is the Senate's, and it stops the registrar.
+//!   Where there is no Senate, the Founder may stop the registrar in the founding term, for 7 days at most and not
+//!   again for 30 days.
 
 use cosmwasm_std::{
     to_json_binary, Addr, Binary, Deps, DepsMut, Empty, Env, MessageInfo, Order, Response, StdError, StdResult,
@@ -23,7 +27,7 @@ use cosmwasm_std::{
 use cw_storage_plus::{Bound, Item, Map};
 use dao_common::msg::members::*;
 use dao_common::msg::{chain, senate};
-use dao_common::{day_secs, maturity_ok, Lot, HANDOVER, MATURITY_DAYS, PAUSE_DAYS, SLEEP_DAYS};
+use dao_common::{day_secs, maturity_ok, notices_a_day, Lot, HANDOVER, MATURITY_DAYS, NOTICE_DAYS, PAUSE_DAYS, PAUSE_REST_DAYS, SLEEP_DAYS};
 use serde::{Deserialize, Serialize};
 
 const CONTRACT: &str = "crates.io:dao-members";
@@ -70,6 +74,14 @@ const FENWICK_SIZE: u64 = 1 << 32;
 /// (day number, members the registrar added that day)
 const REGISTERED_TODAY: Item<(u64, u32)> = Item::new("registered_today");
 const PAUSED_UNTIL: Item<u64> = Item::new("paused_until");
+/// Until then the registrar cannot be paused again.
+const PAUSE_NEXT: Item<u64> = Item::new("pause_next");
+/// Members the registrar gave notice to, and from when their membership can be ended.
+const NOTICES: Map<&Addr, u64> = Map::new("notices");
+/// (day number, notices given that day)
+const NOTICED_TODAY: Item<(u64, u32)> = Item::new("noticed_today");
+/// The maturity in days, from each moment it changed. A list from before this was kept has only the one in `Config`.
+const MATURITY: Map<u64, u64> = Map::new("maturity");
 
 fn refused(why: impl Into<String>) -> StdError {
     StdError::generic_err(why)
@@ -105,6 +117,7 @@ pub fn instantiate(deps: DepsMut, env: Env, _info: MessageInfo, msg: Instantiate
     LOG_LEN.save(deps.storage, &0)?;
     ASLEEP_COUNT.save(deps.storage, &0)?;
     PAUSED_UNTIL.save(deps.storage, &0)?;
+    MATURITY.save(deps.storage, 0, &maturity_days)?;
     for a in &msg.initial {
         let a = deps.api.addr_validate(a)?;
         add(deps.storage, &a, 0, false)?;
@@ -164,6 +177,7 @@ fn remove(store: &mut dyn Storage, a: &Addr) -> StdResult<bool> {
     let Some(e) = MEMBERS.may_load(store, a)? else { return Ok(false) };
     wake(store, a)?;
     ACTIVE.remove(store, a);
+    NOTICES.remove(store, a);
     MEMBERS.remove(store, a);
     PLACES.remove(store, e.seq);
     COUNT.update(store, |n| -> StdResult<u64> { Ok(n - 1) })?;
@@ -194,14 +208,27 @@ fn joined_by(store: &dyn Storage, cutoff: u64) -> StdResult<u64> {
     Ok(lo)
 }
 
-fn matured_cutoff(cfg: &Config, at: u64) -> Option<u64> {
-    at.checked_sub(cfg.maturity_days * cfg.day_secs)
+/// Whoever had joined by then had a vote at `at`, by the maturity in force at that moment.
+fn matured_cutoff(store: &dyn Storage, cfg: &Config, at: u64) -> StdResult<Option<u64>> {
+    let then = MATURITY.range(store, None, Some(Bound::inclusive(at)), Order::Descending).next().transpose()?;
+    let days = then.map_or(cfg.maturity_days, |(_, days)| days);
+    Ok(at.checked_sub(days * cfg.day_secs))
+}
+
+/// Is the registrar stopped, by the pause here or by the Senate's?
+fn paused(deps: Deps, cfg: &Config, now: u64) -> StdResult<bool> {
+    if PAUSED_UNTIL.load(deps.storage)? > now {
+        return Ok(true);
+    }
+    let Some(senate) = &cfg.senate else { return Ok(false) };
+    let p: senate::PauseResponse = deps.querier.query_wasm_smart(senate, &senate::QueryMsg::Pause {})?;
+    Ok(p.paused)
 }
 
 /// The places of the log whose members' votes counted at `at`. Before the maturity has passed since the epoch, only
 /// founding members (joined_at 0) count.
 fn joined_for(store: &dyn Storage, cfg: &Config, at: u64) -> StdResult<u64> {
-    joined_by(store, matured_cutoff(cfg, at).unwrap_or(0))
+    joined_by(store, matured_cutoff(store, cfg, at)?.unwrap_or(0))
 }
 
 #[cfg_attr(not(feature = "library"), cosmwasm_std::entry_point)]
@@ -217,8 +244,8 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
     match msg {
         ExecuteMsg::UpdateMembers { add: adds, remove: removes } => {
             only_timelock()?;
-            for a in removes {
-                remove(deps.storage, &deps.api.addr_validate(&a)?)?;
+            if !removes.is_empty() {
+                return Err(refused("No vote ends a membership."));
             }
             for a in adds {
                 add(deps.storage, &deps.api.addr_validate(&a)?, now, false)?;
@@ -237,6 +264,10 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             if !maturity_ok(days) {
                 return Err(refused("A new member waits 0 to 90 days."));
             }
+            if MATURITY.is_empty(deps.storage) {
+                MATURITY.save(deps.storage, 0, &cfg.maturity_days)?;
+            }
+            MATURITY.save(deps.storage, now, &days)?;
             cfg.maturity_days = days;
             CONFIG.save(deps.storage, &cfg)?;
             Ok(Response::new().add_attribute("action", "set_maturity"))
@@ -245,14 +276,8 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             if Some(&info.sender) != cfg.registrar.as_ref() {
                 return Err(refused("Only the registrar registers members."));
             }
-            if PAUSED_UNTIL.load(deps.storage)? > now {
+            if paused(deps.as_ref(), &cfg, now)? {
                 return Err(refused("The registrar is paused."));
-            }
-            if let Some(senate) = &cfg.senate {
-                let p: senate::PauseResponse = deps.querier.query_wasm_smart(senate, &senate::QueryMsg::Pause {})?;
-                if p.paused {
-                    return Err(refused("The game's writes are paused."));
-                }
             }
             let today = now / cfg.day_secs;
             let (day, mut done) = REGISTERED_TODAY.may_load(deps.storage)?.unwrap_or((today, 0));
@@ -275,17 +300,55 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             if Some(&info.sender) != cfg.registrar.as_ref() {
                 return Err(refused("Only the registrar unregisters members."));
             }
+            if paused(deps.as_ref(), &cfg, now)? {
+                return Err(refused("The registrar is paused."));
+            }
+            let today = now / cfg.day_secs;
+            let (_, done) = NOTICED_TODAY.may_load(deps.storage)?.filter(|(day, _)| *day == today).unwrap_or((today, 0));
+            let most = notices_a_day(COUNT.load(deps.storage)?);
+            let ends_from = now + NOTICE_DAYS * cfg.day_secs;
+            let mut noticed = vec![];
             for a in addrs {
                 let a = deps.api.addr_validate(&a)?;
                 match MEMBERS.may_load(deps.storage, &a)? {
-                    Some(e) if e.by_registrar => {
-                        remove(deps.storage, &a)?;
-                    }
-                    Some(_) => return Err(refused("The registrar removes only members it added itself.")),
-                    None => {}
+                    Some(e) if e.by_registrar => {}
+                    Some(_) => return Err(refused("The registrar gives notice only to members it added itself, and not to those who said that they stay.")),
+                    None => continue,
+                }
+                if !NOTICES.has(deps.storage, &a) && !noticed.contains(&a) {
+                    noticed.push(a);
                 }
             }
-            Ok(Response::new().add_attribute("action", "unregister"))
+            let given = noticed.len() as u32;
+            if done + given > most {
+                return Err(refused(format!("The registrar gives notice to at most {most} members a day.")));
+            }
+            for a in &noticed {
+                NOTICES.save(deps.storage, a, &ends_from)?;
+            }
+            NOTICED_TODAY.save(deps.storage, &(today, done + given))?;
+            Ok(Response::new().add_attribute("action", "unregister").add_attribute("ends_from", ends_from.to_string()))
+        }
+        ExecuteMsg::CarryOut { addrs } => {
+            if paused(deps.as_ref(), &cfg, now)? {
+                return Err(refused("The registrar is paused, and its notices wait."));
+            }
+            for a in addrs {
+                let a = deps.api.addr_validate(&a)?;
+                let ends_from = NOTICES.may_load(deps.storage, &a)?.ok_or_else(|| refused("This member has no notice."))?;
+                if now < ends_from {
+                    return Err(refused(format!("Not before {ends_from}: the member may still say that they stay.")));
+                }
+                remove(deps.storage, &a)?;
+            }
+            Ok(Response::new().add_attribute("action", "carry_out"))
+        }
+        ExecuteMsg::Stay {} => {
+            let mut e = MEMBERS.may_load(deps.storage, &info.sender)?.ok_or_else(|| refused("Not a member."))?;
+            e.by_registrar = false;
+            MEMBERS.save(deps.storage, &info.sender, &e)?;
+            NOTICES.remove(deps.storage, &info.sender);
+            Ok(Response::new().add_attribute("action", "stay"))
         }
         ExecuteMsg::End { addrs } => {
             if Some(&info.sender) != cfg.jury.as_ref() {
@@ -340,7 +403,15 @@ pub fn execute(deps: DepsMut, env: Env, info: MessageInfo, msg: ExecuteMsg) -> S
             if info.sender != cfg.founder || now >= cfg.founding_until {
                 return Err(refused("Only the Founder, in the founding term, may pause the registrar."));
             }
-            PAUSED_UNTIL.save(deps.storage, &(now + PAUSE_DAYS * cfg.day_secs))?;
+            if cfg.senate.is_some() {
+                return Err(refused("There is one emergency pause, in the Senate's contract. It stops the registrar too."));
+            }
+            if now < PAUSED_UNTIL.load(deps.storage)?.max(PAUSE_NEXT.may_load(deps.storage)?.unwrap_or(0)) {
+                return Err(refused("The registrar was paused not long ago. A longer pause is the Assembly's."));
+            }
+            let until = now + PAUSE_DAYS * cfg.day_secs;
+            PAUSED_UNTIL.save(deps.storage, &until)?;
+            PAUSE_NEXT.save(deps.storage, &(until + PAUSE_REST_DAYS * cfg.day_secs))?;
             Ok(Response::new().add_attribute("action", "pause"))
         }
         ExecuteMsg::Unpause {} => {
@@ -392,9 +463,17 @@ pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
         QueryMsg::TotalWeight { .. } => to_json_binary(&TotalWeightResponse { weight: COUNT.load(deps.storage)? }),
         QueryMsg::MemberInfo { addr } => {
             let a = deps.api.addr_validate(&addr)?;
-            to_json_binary(
-                &MEMBERS.may_load(deps.storage, &a)?.map(|e| MemberInfo { joined_at: e.joined_at, by_registrar: e.by_registrar }),
-            )
+            let ends_from = NOTICES.may_load(deps.storage, &a)?;
+            to_json_binary(&MEMBERS.may_load(deps.storage, &a)?.map(|e| MemberInfo { joined_at: e.joined_at, by_registrar: e.by_registrar, ends_from }))
+        }
+        QueryMsg::Notices { start_after, limit } => {
+            let start = start_after.map(|s| deps.api.addr_validate(&s)).transpose()?;
+            let list = NOTICES
+                .range(deps.storage, start.as_ref().map(Bound::exclusive), None, Order::Ascending)
+                .take(limit.unwrap_or(30).min(100) as usize)
+                .map(|n| n.map(|(addr, ends_from)| Notice { addr: addr.into(), ends_from }))
+                .collect::<StdResult<Vec<_>>>()?;
+            to_json_binary(&list)
         }
         QueryMsg::Electorate { at } => {
             let joined = joined_for(deps.storage, &cfg, at)?;
@@ -440,7 +519,7 @@ pub fn query(deps: Deps, env: Env, msg: QueryMsg) -> StdResult<Binary> {
         QueryMsg::MayVote { addr, at } => {
             let a = deps.api.addr_validate(&addr)?;
             let ok = match MEMBERS.may_load(deps.storage, &a)? {
-                Some(e) => e.joined_at == 0 || matured_cutoff(&cfg, at).is_some_and(|c| e.joined_at <= c),
+                Some(e) => e.joined_at == 0 || matured_cutoff(deps.storage, &cfg, at)?.is_some_and(|c| e.joined_at <= c),
                 None => false,
             };
             to_json_binary(&ok)
@@ -499,10 +578,64 @@ mod tests {
         // only what it added itself
         let e = execute(deps.as_mut(), env.clone(), mock_info("server", &[]), ExecuteMsg::Unregister { addrs: vec!["alice".into()] });
         assert!(e.is_err());
-        execute(deps.as_mut(), env.clone(), mock_info("server", &[]), ExecuteMsg::Unregister { addrs: vec!["bob1".into()] }).unwrap();
         // nobody else may update members
         let e = execute(deps.as_mut(), env.clone(), mock_info("founder", &[]), ExecuteMsg::UpdateMembers { add: vec!["xavier".into()], remove: vec![] });
         assert!(e.is_err());
+        // and nobody at all ends a membership by a vote
+        let vote = |add: &[&str], remove: &[&str]| ExecuteMsg::UpdateMembers { add: add.iter().map(|a| a.to_string()).collect(), remove: remove.iter().map(|a| a.to_string()).collect() };
+        assert!(execute(deps.as_mut(), env.clone(), mock_info("timelock", &[]), vote(&["xavier"], &["alice"])).is_err());
+        execute(deps.as_mut(), env.clone(), mock_info("timelock", &[]), vote(&["xavier"], &[])).unwrap();
+    }
+
+    #[test]
+    fn the_registrar_gives_notice_and_the_member_decides() {
+        let (mut deps, env) = setup();
+        for day in 0..2 {
+            let addrs = (0..3).map(|i| format!("bob{day}x{i}")).collect();
+            execute(deps.as_mut(), at(&env, day * DAY), mock_info("server", &[]), ExecuteMsg::Register { addrs }).unwrap();
+        }
+        let list = |who: &[&str]| who.iter().map(|a| a.to_string()).collect::<Vec<_>>();
+        let notice = |deps: DepsMut, day: u64, who: &[&str]| execute(deps, at(&env, day * DAY), mock_info("server", &[]), ExecuteMsg::Unregister { addrs: list(who) });
+        let end = |deps: DepsMut, day: u64, who: &str| execute(deps, at(&env, day * DAY), mock_info("anyone", &[]), ExecuteMsg::CarryOut { addrs: list(&[who]) });
+        let count = |deps: Deps| COUNT.load(deps.storage).unwrap();
+        // one a day while there are fewer than 200 members, and nobody is gone at once
+        assert!(notice(deps.as_mut(), 1, &["bob0x0", "bob0x1"]).is_err());
+        assert!(execute(deps.as_mut(), at(&env, DAY), mock_info("founder", &[]), ExecuteMsg::Unregister { addrs: list(&["bob0x0"]) }).is_err());
+        notice(deps.as_mut(), 1, &["bob0x0"]).unwrap();
+        assert!(notice(deps.as_mut(), 1, &["bob0x1"]).is_err());
+        notice(deps.as_mut(), 2, &["bob0x1"]).unwrap();
+        notice(deps.as_mut(), 3, &["bob0x0"]).unwrap(); // the same notice again moves nothing
+        assert_eq!(count(deps.as_ref()), 8);
+        let all: Vec<Notice> = from_json(query(deps.as_ref(), env.clone(), QueryMsg::Notices { start_after: None, limit: None }).unwrap()).unwrap();
+        let t0 = env.block.time.seconds();
+        assert_eq!(all, [("bob0x0", 8), ("bob0x1", 9)].map(|(a, d)| Notice { addr: a.into(), ends_from: t0 + d * DAY }));
+        assert!(end(deps.as_mut(), 7, "bob0x0").is_err());
+        assert!(end(deps.as_mut(), 8, "bob1x0").is_err(), "no notice");
+        end(deps.as_mut(), 8, "bob0x0").unwrap();
+        assert_eq!(count(deps.as_ref()), 7);
+        // whoever says that they stay is out of the registrar's reach
+        execute(deps.as_mut(), at(&env, 9 * DAY), mock_info("bob0x1", &[]), ExecuteMsg::Stay {}).unwrap();
+        assert!(end(deps.as_mut(), 9, "bob0x1").is_err());
+        assert!(notice(deps.as_mut(), 9, &["bob0x1"]).is_err());
+        // a pause stops notices, and those already given
+        notice(deps.as_mut(), 10, &["bob0x2"]).unwrap();
+        execute(deps.as_mut(), at(&env, 16 * DAY), mock_info("founder", &[]), ExecuteMsg::Pause {}).unwrap();
+        assert!(end(deps.as_mut(), 17, "bob0x2").is_err() && notice(deps.as_mut(), 17, &["bob1x0"]).is_err());
+        end(deps.as_mut(), 23, "bob0x2").unwrap();
+        assert_eq!([0, 99, 199, 200, 5_000].map(notices_a_day), [1, 1, 1, 2, 50]);
+    }
+
+    #[test]
+    fn a_vote_goes_by_the_maturity_of_its_day() {
+        let (mut deps, env) = setup();
+        let t0 = env.block.time.seconds();
+        execute(deps.as_mut(), env.clone(), mock_info("server", &[]), ExecuteMsg::Register { addrs: vec!["bob1".into(), "bob2".into()] }).unwrap();
+        let old = t0 + 10 * DAY;
+        assert_eq!(electorate(deps.as_ref(), &env, old), 2);
+        execute(deps.as_mut(), at(&env, 12 * DAY), mock_info("timelock", &[]), ExecuteMsg::SetMaturity { days: 5 }).unwrap();
+        assert_eq!([old, t0 + 12 * DAY - 1, t0 + 12 * DAY].map(|t| electorate(deps.as_ref(), &env, t)), [2, 2, 4]);
+        let may = |at: u64| -> bool { from_json(query(deps.as_ref(), env.clone(), QueryMsg::MayVote { addr: "bob1".into(), at }).unwrap()).unwrap() };
+        assert!(!may(old) && may(t0 + 12 * DAY));
     }
 
     #[test]
@@ -595,7 +728,14 @@ mod tests {
         execute(deps.as_mut(), env.clone(), mock_info("founder", &[]), ExecuteMsg::Pause {}).unwrap();
         assert!(execute(deps.as_mut(), env.clone(), mock_info("server", &[]), ExecuteMsg::Register { addrs: vec!["bob".into()] }).is_err());
         execute(deps.as_mut(), env.clone(), mock_info("alice", &[]), ExecuteMsg::Leave {}).unwrap();
-        execute(deps.as_mut(), at(&env, 7 * DAY), mock_info("server", &[]), ExecuteMsg::Register { addrs: vec!["bob".into()] }).unwrap();
+        // no pause on top of a pause, even if it was lifted early, and none for 30 days after it
+        let pause = |deps: DepsMut, day: u64| execute(deps, at(&env, day * DAY), mock_info("founder", &[]), ExecuteMsg::Pause {});
+        assert!(pause(deps.as_mut(), 6).is_err());
+        execute(deps.as_mut(), at(&env, 6 * DAY), mock_info("founder", &[]), ExecuteMsg::Unpause {}).unwrap();
+        execute(deps.as_mut(), at(&env, 6 * DAY), mock_info("server", &[]), ExecuteMsg::Register { addrs: vec!["bob".into()] }).unwrap();
+        assert!(pause(deps.as_mut(), 7).is_err() && pause(deps.as_mut(), 36).is_err());
+        pause(deps.as_mut(), 37).unwrap();
+        execute(deps.as_mut(), at(&env, 44 * DAY), mock_info("server", &[]), ExecuteMsg::Register { addrs: vec!["bill".into()] }).unwrap();
     }
 
     #[test]

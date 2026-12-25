@@ -42,6 +42,12 @@ type matter struct {
 	Grant  *grantMatter  `json:"grant,omitempty"`
 	Honour *honourMatter `json:"honour,omitempty"`
 	Mosaic *mosaicMatter `json:"mosaic,omitempty"`
+	Urgent *urgentMatter `json:"urgent,omitempty"`
+}
+
+type urgentMatter struct {
+	Proposal uint64 `json:"proposal"`
+	Reason   string `json:"reason"`
 }
 
 type panelMatter struct {
@@ -83,7 +89,7 @@ type doubleMatter struct {
 func (m *matter) checked() (*matter, error) {
 	n := 0
 	if m != nil {
-		for _, there := range []bool{m.Fact != nil, m.Review != nil, m.Double != nil, m.Panel != nil, m.Grant != nil, m.Honour != nil, m.Mosaic != nil} {
+		for _, there := range []bool{m.Fact != nil, m.Review != nil, m.Double != nil, m.Panel != nil, m.Grant != nil, m.Honour != nil, m.Mosaic != nil, m.Urgent != nil} {
 			if there {
 				n++
 			}
@@ -116,7 +122,7 @@ func (m *matter) checked() (*matter, error) {
 	default:
 		return m, nil
 	}
-	return nil, errors.New("a case is about one thing: a fact, a proposal, a double membership, a grant, an honour or a mosaic")
+	return nil, errors.New("a case is about one thing: a fact, a proposal, a double membership, a grant, an honour, a mosaic or an urgent repair")
 }
 
 // question puts the matter so that "true" answers it.
@@ -137,6 +143,8 @@ func (m matter) question() string {
 		return fmt.Sprintf("Did it really happen, what the honour %q was given for?", name)
 	case m.Mosaic != nil:
 		return fmt.Sprintf("Does mosaic %d keep the rules?", m.Mosaic.Entry)
+	case m.Urgent != nil:
+		return fmt.Sprintf("Is the new code of proposal %d so urgent that it cannot wait for two votes?", m.Urgent.Proposal)
 	}
 	return "A case this program does not know"
 }
@@ -159,6 +167,8 @@ func (m matter) about() []string {
 		return []string{reason, "Given to " + m.Honour.To}
 	case m.Mosaic != nil:
 		return []string{"If not, it leaves the Games. Its place in the record stays"}
+	case m.Urgent != nil:
+		return []string{m.Urgent.Reason, "If so, one vote of seven days decides, still by two thirds. If not, it is voted twice as always"}
 	}
 	return nil
 }
@@ -183,7 +193,17 @@ func (c *chain) juryMessage(ctx context.Context, from sdk.AccAddress, in intent)
 			return nil, err
 		}
 		msg = object{"draw": object{"case": in.ID, "signature": signature}}
-	case "answer":
+	case "seal_answer", "open_answer":
+		verdict, ok := verdicts[in.Choice]
+		if !ok || !saltOK(in.Salt) || in.Stage < 1 || in.Stage > 2 {
+			return nil, errors.New("an answer is true, false or between")
+		}
+		if in.Do == "open_answer" {
+			msg = object{"open_answer": object{"case": in.ID, "answer": verdict, "salt": in.Salt}}
+		} else {
+			msg = object{"seal": object{"case": in.ID, "hash": seal("case", in.ID, in.Stage, from.String(), verdict, in.Salt)}}
+		}
+	case "answer": // of a citizens' panel's member. A jury's answers go in sealed
 		verdict, ok := verdicts[in.Choice]
 		if !ok {
 			return nil, errors.New("an answer is true, false or between")
@@ -266,21 +286,26 @@ func fetchRoundFrom(ctx context.Context, at string, round uint64) ([]byte, error
 // ---------- what the chain answers ----------
 
 type caseView struct {
-	ID       uint64          `json:"id"`
-	Matter   matter          `json:"matter"`
-	By       string          `json:"by"`
-	Round    uint64          `json:"round"`
-	RoundAt  uint64          `json:"round_at"`
-	Closes   *uint64         `json:"closes"`
-	Seats    uint32          `json:"seats"`
-	Needed   uint32          `json:"needed"`
-	Yes      uint32          `json:"true"`
-	No       uint32          `json:"false"`
-	Between  uint32          `json:"between"`
-	RawStage json.RawMessage `json:"stage,omitempty"`
-	Jurors   []struct {
+	ID      uint64  `json:"id"`
+	Matter  matter  `json:"matter"`
+	By      string  `json:"by"`
+	Round   uint64  `json:"round"`
+	RoundAt uint64  `json:"round_at"`
+	Closes  *uint64 `json:"closes"`
+	// A jury seals its answers until SealUntil, or until all are in, and then opens them. A panel seals nothing.
+	SealUntil *uint64         `json:"seal_until,omitempty"`
+	Sealed    uint32          `json:"sealed,omitempty"`  // how many are in and still closed
+	Redrawn   bool            `json:"redrawn,omitempty"` // too few of the first jury answered, and this is the second
+	Seats     uint32          `json:"seats"`
+	Needed    uint32          `json:"needed"`
+	Yes       uint32          `json:"true"`
+	No        uint32          `json:"false"`
+	Between   uint32          `json:"between"`
+	RawStage  json.RawMessage `json:"stage,omitempty"`
+	Jurors    []struct {
 		Addr   string  `json:"addr"`
 		Answer *string `json:"answer"`
+		Sealed bool    `json:"sealed"`
 		Note   *string `json:"note"`
 	} `json:"jurors,omitempty"`
 
@@ -289,6 +314,7 @@ type caseView struct {
 	Question string   `json:"question"`
 	About    []string `json:"about"`
 	Juror    bool     `json:"juror"`            // this wallet sits on the jury
+	Handed   bool     `json:"handed,omitempty"` // and its sealed answer is in, not opened yet
 	Mine     string   `json:"mine,omitempty"`   // and gave this answer
 	Advice   []string `json:"advice,omitempty"` // what a panel's members wrote
 }
@@ -394,7 +420,7 @@ func (c *chain) lookAtJuries(ctx context.Context, v *view) error {
 				x.Advice = append(x.Advice, *juror.Note)
 			}
 			if v.Address != "" && juror.Addr == v.Address {
-				x.Juror = true
+				x.Juror, x.Handed = true, juror.Sealed
 				if juror.Answer != nil {
 					x.Mine = *juror.Answer
 				}
@@ -404,6 +430,51 @@ func (c *chain) lookAtJuries(ctx context.Context, v *view) error {
 	}
 	v.Juries = j
 	return nil
+}
+
+// draw is which jury of the case answers now: the first, or the second after a silent one. A seal names it.
+func (x *caseView) draw() uint8 {
+	if x.Redrawn {
+		return 2
+	}
+	return 1
+}
+
+// secretAnswer fills in what only the key can: the salt of a juror's answer, and on opening the answer itself.
+func (c *chain) secretAnswer(ctx context.Context, s *signer, me string, in *intent) error {
+	var x caseView
+	if err := c.ask(ctx, juryCode, object{"case": object{"id": in.ID}}, &x); err != nil {
+		return fmt.Errorf("there is no case number %d", in.ID)
+	}
+	in.Stage = x.draw()
+	salted := func(verdict string) (err error) {
+		in.Choice = verdict
+		in.Salt, err = s.salt(c.ChainID, "case", in.ID, in.Stage, verdict)
+		return err
+	}
+	if in.Do == "seal_answer" {
+		verdict, ok := verdicts[in.Choice]
+		if !ok {
+			return errors.New("an answer is true, false or between")
+		}
+		return salted(verdict)
+	}
+	var handedIn *string
+	if err := c.ask(ctx, juryCode, object{"sealed": object{"case": in.ID, "juror": me}}, &handedIn); err != nil {
+		return err
+	}
+	if handedIn == nil {
+		return errors.New("this wallet has no sealed answer there that is still closed")
+	}
+	for _, verdict := range []string{"true", "false", "contested"} {
+		if err := salted(verdict); err != nil {
+			return err
+		}
+		if seal("case", in.ID, in.Stage, me, verdict, in.Salt) == *handedIn {
+			return nil
+		}
+	}
+	return errors.New("this answer was sealed with another program, and only that one can open it")
 }
 
 // sitting says in words where a case is and what happens next.
@@ -416,13 +487,24 @@ func (x *caseView) sitting(now time.Time) string {
 		}
 		return "The number is out. The next step is \"jury draw\""
 	case "open":
+		second := ""
+		if x.Redrawn {
+			second = "Too few of the first jury answered. "
+		}
+		if x.SealUntil != nil {
+			return fmt.Sprintf("%sThe jurors seal their answers until %s. %d of %d are in, and %d must agree", second, at(*x.SealUntil), x.Sealed, x.Seats, x.Needed)
+		}
 		if x.Closes != nil {
-			return fmt.Sprintf("The jury answers until %s. %d of %d must agree", at(*x.Closes), x.Needed, x.Seats)
+			return fmt.Sprintf("%sThe jury answers until %s. %d of %d must agree", second, at(*x.Closes), x.Needed, x.Seats)
+		}
+	case "opening":
+		if x.Closes != nil {
+			return fmt.Sprintf("The jurors open their answers (\"jury open\") until %s. %d are still closed, and %d of %d must agree", at(*x.Closes), x.Sealed, x.Needed, x.Seats)
 		}
 	case "ready":
 		return "The next step is \"jury close\""
 	case "lapsed":
-		return "Over without a verdict, because no jury was drawn"
+		return "Over without a verdict, because no jury was drawn or two of them stayed silent"
 	case "decided":
 		switch x.Verdict {
 		case "true":
