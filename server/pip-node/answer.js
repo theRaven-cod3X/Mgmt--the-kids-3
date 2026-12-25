@@ -2,10 +2,11 @@
 // point at one of the reviewed answers. It never writes a word that anybody reads, and no question is kept.
 import { inEveryLanguage } from '../../public/i18n.js';
 import { needsCare, rudeText } from '../../public/nickname.js';
+import { chainPrepared, chainSimilar, chainTopic, CHAIN_FAQ } from './chain-faq.js';
 import { pipAnswer, pipTopic, preparedQuestion, similarQuestion, PIP_CARE, PIP_FAQ, PIP_UNKIND } from '../../public/pip-chat.js';
 
 export const QUESTION_MAX = 300;
-export const TOPICS = Object.freeze(PIP_FAQ.map(({ id }) => id));
+export const TOPICS = Object.freeze([...PIP_FAQ, ...CHAIN_FAQ].map(({ id }) => id));
 /** What the model says when no reviewed answer fits. */
 export const NONE = 'none';
 // What Pip says when no topic fits, in the game too.
@@ -34,18 +35,28 @@ export async function answerFrom(question, language, pick) {
   /** @param {string} line @param {Answer['by']} by @param {string | null} [topic] */
   const give = (line, by, topic = null) => ({ answer: say(line, language), topic, by });
   if (needsCare(question) || CARE_TOO.test(question)) return give(PIP_CARE, 'care');
+  /** @param {typeof CHAIN_FAQ[number]} found @param {Answer['by']} by @returns {Answer} */
+  const chain = (found, by) => ({
+    answer: found.answer[/** @type {'en'} */ (Object.hasOwn(found.answer, language) ? language : 'en')], topic: found.id, by,
+  });
   // The same order as in the game (pip-the-bot.js): a whole reviewed question may hold a word the filter misreads.
   const fixed = preparedQuestion(question);
   if (fixed) return give(fixed.answer, 'prepared', fixed.id);
+  const fixedChain = chainPrepared(question);
+  if (fixedChain) return chain(fixedChain, 'prepared');
   if (rudeText(question)) return give(PIP_UNKIND, 'unkind');
   const near = similarQuestion(question);
   if (near) return give(near.answer, 'prepared', near.id);
+  const nearChain = chainSimilar(question);
+  if (nearChain) return chain(nearChain, 'prepared');
   let id;
   try { id = await pick(question); } catch {
     // The keyword search may give a line with a gap that only the game can fill.
     const line = pipAnswer(question);
     return give(line.includes('{') ? PIP_RESTING : line, 'resting');
   }
+  const found = chainTopic(id);
+  if (found) return chain(found, 'model');
   const topic = pipTopic(id);
   return topic ? give(topic.answer, 'model', topic.id) : give(PIP_RESTING, 'nothing');
 }

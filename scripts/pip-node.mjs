@@ -2,7 +2,7 @@
 //   node scripts/pip-node.mjs serve SOCKET NAME [PORT]   answer on 127.0.0.1, with the model behind SOCKET
 //   node scripts/pip-node.mjs ask LANGUAGE QUESTION...   ask the running service
 //   node scripts/pip-node.mjs status                     what the running service says about its model
-//   node scripts/pip-node.mjs exam SOCKET                let the model choose for 45 questions, and count
+//   node scripts/pip-node.mjs exam SOCKET                let the model choose for 81 questions, and count
 import http from 'node:http';
 import { localModel } from '../server/pip-node/model.js';
 import { pipServer } from '../server/pip-node/serve.js';
@@ -52,10 +52,12 @@ try {
     const words = { ready: 'ready', battery: 'resting, because this computer runs on battery', off: 'not there, so Pip answers by keyword' };
     console.log(`  model    ${words[/** @type {keyof typeof words} */ (got.model)] ?? 'unknown'}\n  name     ${printable(got.name)}\n  answers  ${Number(got.answers)} reviewed ones`);
   } else if (command === 'exam' && rest.length === 1) {
-    const rows = await sitExam(localModel(rest[0], { battery: () => false }).pick);
-    for (const r of rows) {
-      console.log(`${r.language}: ${r.right} of ${r.asked} right, ${r.guessed} answered that should not be, ${r.seconds.toFixed(1)} s each`);
-      for (const w of r.wrong) console.log(`    ${w.question}  wanted ${w.want}, got ${w.got}`);
+    for (const twice of [false, true]) {
+      console.log(twice ? 'With a second look at each choice:' : 'With one look:');
+      for (const r of await sitExam(localModel(rest[0], { battery: () => false, twice }).pick)) {
+        console.log(`${r.language}: ${r.right} of ${r.asked} right, ${r.guessed} answered that should not be, ${r.seconds.toFixed(1)} s each`);
+        for (const w of r.wrong) console.log(`    ${w.question}  wanted ${w.want}, got ${w.got}`);
+      }
     }
   } else {
     console.error('Use: serve SOCKET NAME [PORT] | ask LANGUAGE QUESTION | status | exam SOCKET');
