@@ -178,7 +178,7 @@ async function check(browser, origin, folder, size, { saves, quay }) {
         const dialog = document.querySelector('dialog[open]');
         const scope = dialog || document;
         if (getComputedStyle(document.documentElement).fontSize !== '20px') issues.push('small print');
-        for (const e of document.querySelectorAll('html,body,main,dialog[open],.card,.notes,.bar,.dock,.tray,.stores,dialog[open] li,.guide')) {
+        for (const e of document.querySelectorAll('html,body,main,dialog[open],.card,.notes,.bar,.dock,.tray,.walk,.stores,dialog[open] li,.guide')) {
           if (e.scrollWidth > e.clientWidth + 1) issues.push('sideways ' + (e.id || e.className || e.tagName));
         }
         for (const e of scope.querySelectorAll('button,a,input,summary,#stage,#mini,[role=button]')) {
@@ -223,6 +223,16 @@ async function check(browser, origin, folder, size, { saves, quay }) {
         await click('#menu'); await click('[data-open="list-box"]'); await shot('list');
         await click(`[data-item="${quay}"]`); await shot('quay'); await click('#trade'); await shot('swaps'); await key('Escape');
         await click('#card-off'); await key('q'); await shot('turned'); await key('n');
+        await key('Escape'); await click('#go-walk'); await shot('walk');
+        for (let k = 0; k < 6; k++) await key('ArrowDown');
+        await shot('walk-on');
+        await click('#walk-look'); await shot('figure'); await click('#looks fieldset:last-child button:nth-of-type(2)');
+        assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem('dukat-mayor'))).head, 1);
+        await page.locator('#looks fieldset:last-child').scrollIntoViewIfNeeded(); await shot('figure-low'); await key('Escape');
+        await click('#menu'); await click('[data-open="list-box"]'); await click(`[data-item="${quay}"]`);
+        assert.equal(await page.textContent('#walk-name'), 'Landing place');
+        await shot('walk-quay'); await click('#walk-trade'); await key('Escape'); await click('#walk-end');
+        assert.ok(await page.isVisible('#dock')); await key('Escape');
       }
       if (scene === 'water') { await click('#hall'); await shot('council'); await page.locator('#show-water').scrollIntoViewIfNeeded(); await shot('council-low'); await key('Escape'); await click('#dock button:nth-child(5)'); await shot('borders'); await click('#dock button:nth-child(5)'); }
       if (scene === 'angry') assert.match(await page.textContent('#street'), /3 angry homes.*1 work rests/);

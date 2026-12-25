@@ -244,7 +244,7 @@ So both risk the same. The land's NFT, its buildings and what waited to be colle
 
 **Who defends.**
 
-| Hoplites | How many |
+| Sworn guards | How many |
 | --- | --- |
 | The watch, at every camp and for free | 2 |
 | Drilled by the owner, 5 ore, 10 fish and 10 grain each | Up to 10 |
@@ -323,6 +323,8 @@ Two people give advice at a few moments: Dobrava, who thinks like a Stoic, and K
 **Citizens with a name.** From ten people on, somebody with a name moves in now and then: Bohuš, Milka, Radim, ten in all, in an order that differs from city to city. Each has a character, a wish that suits them, friends, and others they don't get on with. About every ten hours of the city one of them decides what to do next: ask for something, remind, thank, bring friends along, lend a hand, hold a small feast, make a friend, quarrel, make peace, speak up for somebody, grumble, leave or come back. Only moves that make sense at that moment are on the menu, and nobody does the same thing again and again. The player answers in a few words. A wish that comes true brings a small gift or new neighbours, and somebody glad to live here helps more. A promise makes the wish count double. Silence costs nothing, and only unhappy people leave.
 
 Who picks the move? The seed of the city, so the same city has the same life. If a Pip runs on this computer, his language model picks from the same menu and finds the words, through the same door as the patron gods (`docs/WORLD-DOORS.md`). The page then says whose words they are. The game's own rules decide what a move does, and only the game's own sentences are remembered, never the model's. The city is for trying and the chain knows nothing of it, so here a decision may change something. The rules are in `page/folk.js`.
+
+**Your own figure.** The player is the mayor and can walk through the city. A press on the face beside the small map begins the walk, a press on a place or a building shows the figure where to go, and it finds the way, faster on roads. The arrow keys walk along the streets. Walls, spikes, the sea and closed gates stop it. Whoever lives or works beside it says a line, homes with a named citizen can be visited, and at night it carries a lantern. In the menu, under **Your figure**, are skin, hair, beard, clothes and hat, all made for this game. Everything is free from the first minute, none of it can be bought or sold, and none of it changes a rule. There are no photos. The look lies in this browser apart from the city (`page/looks.js`), because one figure is meant to be mayor of several cities. The walk itself is not saved and changes nothing (`page/mayor.js`).
 
 **Travellers.** At a landing place with a road to the market square they swap goods for goods, never for coins, three times a day at most. A fifth of the worth stays with them. A feast takes 40 beer. For a day every home feels as if it had good neighbours.
 

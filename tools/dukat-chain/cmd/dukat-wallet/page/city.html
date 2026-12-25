@@ -39,7 +39,10 @@
     <button type="button" id="tilt" aria-label="Look from higher up or lower down">◇</button>
   </div>
   <div class="foot">
-    <canvas id="mini" width="260" height="260" role="img" aria-label="Mini map, north is up. Press it to go there."></canvas>
+    <div class="corner">
+      <button type="button" id="go-walk" data-tip="Walk through the city yourself"><canvas id="own-face" width="104" height="104" aria-hidden="true"></canvas>Walk</button>
+      <canvas id="mini" width="260" height="260" role="img" aria-label="Mini map, north is up. Press it to go there."></canvas>
+    </div>
     <section class="card" id="card" aria-label="Chosen place" hidden>
       <canvas id="face" width="160" height="160" aria-hidden="true"></canvas>
       <div><h2 id="card-name"></h2><p id="here" aria-live="polite"></p>
@@ -47,6 +50,11 @@
       <button type="button" class="shut-it" id="card-off" aria-label="Close">×</button>
     </section>
     <div class="tray" id="tray" role="group" aria-label="Buildings" hidden></div>
+    <section class="walk" id="walk" aria-label="Your walk" hidden>
+      <button type="button" id="walk-look" data-open="look-box" data-tip="Change your figure" aria-label="Change your figure"><canvas id="walk-face" width="128" height="128" aria-hidden="true"></canvas></button>
+      <div class="words" aria-live="polite"><h2 id="walk-name"></h2><p id="walk-said"></p></div>
+      <div class="acts"><button type="button" class="go" id="walk-visit" hidden></button><button type="button" class="go" id="walk-trade" hidden>Swap goods</button><button type="button" id="walk-gate" hidden></button><button type="button" id="walk-end">End the walk</button></div>
+    </section>
     <nav class="dock" id="dock" aria-label="Build"></nav>
   </div>
 </main>
@@ -62,7 +70,7 @@
     <a class="button go" href="realm.html">Save and leave the city</a>
     <nav aria-label="Pages"><a class="button" href="/">Wallet</a><a class="button" href="senate.html">Senate</a><a class="button" href="game.html">Game</a><a class="button" href="realm.html">World</a></nav>
   </div>
-  <div class="ways"><button type="button" data-open="folk-box">Citizens</button><button type="button" data-open="set-box">Settings</button><button type="button" data-open="list-box">The city as a list</button><button type="button" data-open="help-box">How it works</button><button type="button" id="again" class="cancel">Begin a new city</button><button type="button" id="logout" hidden>Log out</button></div>
+  <div class="ways"><button type="button" data-open="look-box">Your figure</button><button type="button" data-open="folk-box">Citizens</button><button type="button" data-open="set-box">Settings</button><button type="button" data-open="list-box">The city as a list</button><button type="button" data-open="help-box">How it works</button><button type="button" id="again" class="cancel">Begin a new city</button><button type="button" id="logout" hidden>Log out</button></div>
   <p class="quiet small" id="menu-word" role="status">This browser saves the city by itself, every few seconds.</p>
   <p class="quiet small">This city is only for trying. The chain knows nothing of it, and it is worth nothing.</p>
 </dialog>
@@ -80,6 +88,14 @@
   <label class="switch"><input type="checkbox" id="set-motion"><span>Movement of waves, clouds, smoke and people<span id="calm-note" hidden> · Off on this device</span></span></label>
   <label class="switch"><input type="checkbox" id="set-signs"><span>Signs above homes that lack something</span></label>
   <label class="switch"><input type="checkbox" id="set-guide"><span>Advice from Pip</span></label>
+</dialog>
+<dialog id="look-box" aria-labelledby="look-title">
+  <header><h2 id="look-title">Your figure</h2><button type="button" data-close>Done</button></header>
+  <div class="mirror" role="img" aria-label="Your figure from the front, from the back, and its face"><canvas id="look-front" width="240" height="280"></canvas><canvas id="look-back" width="240" height="280"></canvas><canvas id="look-face" width="192" height="192"></canvas></div>
+  <p class="quiet small">Everything here is free for everybody and only a look. Nothing can be bought or sold, and nothing makes the city stronger. The same figure is mayor of all your cities.</p>
+  <div class="acts"><button type="button" id="look-any">Surprise me</button></div>
+  <p class="quiet small" id="look-word" role="status"></p>
+  <div class="looks" id="looks"></div>
 </dialog>
 <dialog id="hall-box" aria-labelledby="hall-title">
   <header><h2 id="hall-title" tabindex="-1">Under the linden</h2><button type="button" data-close>Done</button></header>
@@ -136,6 +152,7 @@
   <header><h2 id="help-title">How it works</h2><button type="button" data-close>Done</button></header>
   <h3>Pip’s advice</h3><p>Press a tip to see a place. Press the goods above the map for your stores. Check the cost, then choose “Build here” or close the card. The × beside a tip puts it away. Press “Tip” to find it again.</p>
   <h3>On the map</h3><p id="keys">Choose a building below, then a place. It moves up snugly to what stands beside it. With a finger, press the place twice, or press “Build here”. Roads, dikes, spikes and walls are drawn by moving along. On the keyboard, the arrows move the mark, Enter builds, Delete takes away, Escape puts the building down, Q and E turn the view, N turns north up, plus and minus go closer or farther, T changes the slant, B opens the buildings and P pauses or resumes time.</p>
+  <h3>Your own figure</h3><p>Press your face beside the small map to walk through the city yourself, or W on the keyboard. Press a place or a building and your figure finds the way, faster on roads. The arrow keys, or W, A, S and D, walk along the streets, two keys at once walk between them, Enter visits, and Escape ends the walk. Whoever lives or works beside you says something. At night you carry a lantern. Walls, spikes and closed gates stop you too. Your walk changes nothing in the city, and time goes on or stands still as you like. In the menu, under “Your figure”, you choose skin, hair, clothes and hat. All of it is free.</p>
   <h3>Neighbours</h3><p>The Game of Life runs through your streets. A home counts the homes that touch it, corners too. With two or three it is a painted house for eight people. Alone, or with one, it is a hut under turf for three. With four or more it is crowded, and people grumble. An orchard between painted houses gives each of them room for two more, so rings of homes hold more people than blocks. A well makes up for one missing neighbour. A minus sign means too few neighbours, a plus sign too many.</p>
   <h3>Families that ask</h3><p>At dawn the rule of Life has an idea of its own. Where three homes meet a free place, a new family wants to begin. A lonely or crowded family wants to move. You say yes or no, and no costs nothing.</p>
   <h3>The store</h3><p>Everything lies in the store at the market square. A home needs a road at most three plots away to get all of it. Near the market or a granary people also fetch grain on foot. People need grain. Fish, beer and flax make them content. An empty bowl means that no grain comes. Without it, families leave.</p>
