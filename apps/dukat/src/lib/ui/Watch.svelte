@@ -14,7 +14,7 @@
 	let { world, me, onclose }: { world: Film; me?: string; onclose: () => void } = $props();
 	const m = $derived(world.match);
 	const mine = $derived(m?.player === me);
-	const says: Record<string, string> = { lives: t('Life goes on'), dies: t('It dies out') };
+	const says: Record<string, string> = { few: t('Far fewer'), same: t('About as many'), more: t('Clearly more'), lives: t('Life goes on'), dies: t('It dies out') }; // the last two are from before the chain's version "fairer-pip"
 	const title = $derived(!m ? t('World {0}', world.id.slice(0, 6)) : m.winner === 'draw' ? t('A draw') : m.winner === 'pip' ? t('Pip wins') : mine ? t('You win') : t('The player wins'));
 	const color = $derived(colourOf(world));
 	// The first part runs to the widest board. After that each round is a part, asked for when it is wanted.
@@ -159,7 +159,7 @@
 			<div><b>{m.points ?? 0}</b>{mine ? t('You') : t('The player')}<p class="quiet small">{says[m.guess]}</p></div>
 			<div><b>{m.pip_points ?? 0}</b>{t('Pip')}<p class="quiet small">{says[m.pip_guess]}</p></div>
 		</div>
-		<p class="quiet small"><b>{m.lived ? t('Life goes on') : t('It dies out')}</b> · {t('A right prophecy is worth 10 points, and the squares left share 10 more.')} {t('Up to 5 go to whoever drew against Pip, for how much of their own life survived.')} {t('Points are not coins.')}</p>
+		<p class="quiet small"><b>{m.lived ? t('Life goes on') : t('It dies out')}</b> · {t('A right prophecy is worth 10 points, and the squares left share 10 more.')} {m.guess === 'lives' || m.guess === 'dies' ? t('Up to 5 go to whoever drew against Pip, for how much of their own life survived.') : t('Each side gets up to 5 for how much of its own life survived.')} {t('Points are not coins.')}</p>
 	{/if}
 	{#if world.grown?.length}<p class="quiet small">{t('On a bigger board the chain keeps which squares live, not whose they are. Their colours follow the game’s own rule: a new square takes the colour of most of its parents.')}</p>{/if}
 	{#if world.side > 512}<p class="quiet small">{t('This shows its life up to {0}. The chain plays the wider boards itself, and the picture beside the world shows how they look now.', square(512))}</p>{/if}

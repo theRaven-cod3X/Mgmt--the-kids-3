@@ -6,11 +6,11 @@ A game against Pip can become an NFT. Its owner can then ask for a bigger board,
 
 ## 1. Play Pip
 
-You draw on two boards, *now* with 8 × 8 squares and *next* with 16 × 16, and press what you foretell: life goes on, or it dies out. That is one transaction. In the next block the chain gives Pip his squares, lets him make his own prophecy, runs the world for up to 24 generations and writes down who won. The points are the game's own: 10 for a right prophecy, 10 shared by the squares left, and up to 5 for how much of your life survived.
+You draw on two boards, *now* with 8 × 8 squares and *next* with 16 × 16, and press what you foretell: far fewer squares at the end, about as many, or clearly more. That is one transaction. In the next block the chain gives Pip his squares on the *next* board, lets him make his own prophecy, runs the world for up to 24 generations and writes down who won. There are 10 points for a right prophecy, 10 shared by the squares left, and for each side up to 5 for how much of its own life survived.
 
-**Why it is still a contest.** Anyone can work out a game of Life in advance, so something has to be unknown when you guess. That is Pip's squares: they follow the hash of the block after yours. Pip's prophecy follows from the board alone, and the program that makes it never reads yours. He does see his own squares, and he looks only four generations ahead.
+**Why it is still a contest.** Anyone can work out a game of Life in advance, so something has to be unknown when you guess. That is Pip's squares: they follow the hash of the block after yours. Pip's prophecy follows from the board alone, and the program that makes it never reads yours. He does see his own squares, but not how it ends.
 
-**Where Pip is too easy.** Some drawings beat him nearly every time. In 1,000 matches each, always with "life goes on", three squares in a row on both boards won 97%, and 200 squares spread by chance won 99%. So the page and the desktop app ask for at least 12 squares and leave half of a board empty. That stops both, but not all: one straight line of 12 to 16 squares still wins 82 to 89%, and "it dies out" is seldom right. A real repair is a question that is open and points for Pip's surviving squares. Both are rules of the chain and need a vote. Until then the chain itself takes any drawing from three squares. No coin rides on it.
+**Fair for both.** Since the version `fairer-pip` the question has three answers: far fewer squares than at the start (less than two thirds), about as many, or clearly more (over a quarter more). Pip gets points for his surviving squares as you do, he looks 16 generations ahead for his prophecy, and the board of the present is the player's alone. Pip answers only on *next*, with as many squares as you drew on both boards, or up to 5% fewer. You draw at most 32 squares now and 96 next, so that he has room. Before that, three squares in a row on both boards beat him in 97 of 100 matches. Now they win 1 to 3, and the best drawing we know, a line of 10 squares, wins 57. A [test](../tools/dukat-chain/mining/fair_test.go) plays 27 kinds of drawings and keeps every one of them at 70 or below. Matches from before keep the points they had. The website's own game is not changed. The wallet, its page and the app ask the chain which version it has (`hand` in its rules). On an older one they show the earlier question, whether anything still lives, with 12 to 128 squares. So they can be installed before the vote or after it.
 
 **When Pip wins.** Nothing is taken. The world is the player's NFT either way, it can grow either way, and no stake is touched. Only the result and both sides' points are written on it.
 
@@ -31,6 +31,14 @@ A world that lived for all 24 generations grows like this:
 | 256 × 256 | 17,496 | about 2,400 | 25 ms | 0.1482 dukát |
 
 So the first two steps are quick and the third is real work. A world that lived for fewer generations is easier at every step.
+
+### Drawing on the next board
+
+Since the version `fairer-pip` the owner may draw up to 48 squares on the next board when they ask for it (`drawing` in `MsgOpenWorld`), at every size. The field is 64 × 64 squares around the corner where the old board ends, and nobody draws on the old board. The drawing joins the hashed ones, so any drawing can be solved. Pip answers in the same field with as many squares or up to 5% fewer, near the owner's. His squares follow from the solver's number, so nobody knows them while drawing.
+
+- **It does not make growing easy.** With r-pentominoes, blocks, gliders or one square, 98 to 100% of the tries worked at 64 × 64 (100% without a drawing), 59 to 60% at 128 × 128 (56%), and 3 to 5% at 256 × 256 with 9,000 generations (5%). A [test](../tools/dukat-chain/mining/hand_test.go) holds that.
+- **Nobody loses a stake over it.** An answer names the drawing it belongs to. If the owner closed the round and opened it with another drawing, the answer is refused and costs nothing.
+- **It stays.** The drawing is part of the world's history and of its head, and *Watch its life* shows your squares and Pip's in their colours.
 
 ### On to the size of a planet
 
@@ -104,7 +112,7 @@ Up to 8,192 × 8,192 you build your world with Pip alone. From there on Beep wan
 
 **Colours.** You choose one of eight colours or mix your own, as long as it is not nearly Pip's or Beep's. The colour stays on your computer, and the chain gets the nearest of its three. The code is `palette.js`, `easel.js` and `shape-menu.js` in the [page](../tools/dukat-chain/cmd/dukat-wallet/page), and the app uses the first two as they are.
 
-**Drawing at a growth.** The page and the app can show the next board as a close-up of 64 × 64 squares around the corner where the old board ends, for up to 48 squares on the new ground. They offer it only when the chain says that it takes drawings (`hand` in the wallet's answer). No chain does yet: that rule needs a vote of the members.
+**Drawing at a growth.** The page and the app can show the next board as a close-up of 64 × 64 squares around the corner where the old board ends, for up to 48 squares on the new ground. They offer it only when the chain says that it takes drawings (`hand` in the wallet's answer). That is the version `fairer-pip`, which needs a vote of the members.
 
 **On a page, with Keplr.** Set up [the practice wallet](PRACTICE-WALLET.md), run `dukat-wallet page` and open <http://127.0.0.1:8119/game.html>. You draw, make your prophecy and watch the match. Then the page shows one world of yours with one next step, how far it is on its way to a planet, and the rest under *More*. *Grow it* on your own world needs one signature: it asks for the bigger board, stakes 1 dukát behind the world and starts looking on your computer. When the board is found, *Finish growing* makes the world grow, and the fee comes back to you as the solver. The search keeps its place in `search.json` in the wallet's folder, which holds no key. When you close the desktop app or `dukat-wallet` and open it again, it goes on from there by itself, and a found board waits until you sign it. The app and the page share one search. *Watch its life* plays a world's whole life again: the match, then each wider board up to 512 × 512. A long history takes a while the first time, because the program plays all of it. This program works it out from the history on the chain and shows it only if every hash agrees. Pause it to walk one generation at a time, with the next six beside it. The *heat map* shows who held each square longest, and for how much of the time it was alive: the player in the chosen colour, Pip in orange, other solvers in grey. On long boards it counts about 240 generations, evenly spaced. The chain keeps which cells live, not whose they are, so on bigger boards the colours follow from the game's own rule. Pip draws there too: the small drawing counts as his while the world gets wider, and the left half of the new drawing in a later round at 512 × 512. The rest has the solver's colour, or yours if you solved it. This changes only the picture, not the search, the fee or the chain's rules. Wider boards are shown in one colour, as a picture of 512 × 512 points: the brighter a point, the more lives there. Your computer looks for an answer with half of the processors, behind everything else that runs, checks it, and hands it in only when you approve it in Keplr.
 
@@ -113,7 +121,7 @@ Up to 8,192 × 8,192 you build your world with Pip alone. From there on Beep wan
 **In the terminal, with a [practice wallet](PRACTICE-WALLET.md).** Each command says what it does and what it costs, and waits for your `yes`.
 
 ```sh
-dukat-wallet world play my-first blue lives           # draws for you; or add your own two drawings
+dukat-wallet world play my-first blue more            # draws for you; or add your own two drawings
 dukat-wallet world bring my-first pip-world-replay.json
 dukat-wallet world list                               # every world; the first letters of an ID are enough below
 dukat-wallet world open my-first 3fa9                 # ask for a bigger board; then somebody has to look for it
@@ -125,7 +133,7 @@ dukat-wallet world leave my-second 3fa9               # takes the stake back
 **In the terminal, with any other wallet.** `dukatd` holds no wallet key. Every command prints a transaction to sign with your own wallet, and `dukatd broadcast` sends it. ADDRESS is a public address.
 
 ```sh
-dukatd world play ADDRESS SMALL BIG 3 lives     # 64 and 256 characters, 0 or 1; blue
+dukatd world play ADDRESS SMALL BIG 3 more     # 64 and 256 characters, 0 or 1; blue
 dukatd query mining worlds                      # every world, and what its owner asks for
 dukatd world open ADDRESS ID 1000000            # the most you agree to pay, in micro-dukáty
 dukatd world join ADDRESS ID 1000000            # one dukát behind the world

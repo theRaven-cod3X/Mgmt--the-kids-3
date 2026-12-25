@@ -41,6 +41,7 @@ func wideWorld(t *testing.T) (Keeper, sdk.Context, World) {
 func solved(t *testing.T, k Keeper, ctx sdk.Context, w World, play uint64) World {
 	r := nextWide(w)
 	r.Solver, r.Nonce, r.Play = "dukat1someone", 7, play
+	r.Drawing = onField([][2]int{{40, 8}, {10, 45}, {50, 50}}, pipShapes[2])
 	w.Round = &r
 	require.NoError(t, k.save(ctx, key(worldPrefix, w.Id), &w))
 	require.NoError(t, k.store.OpenKVStore(ctx).Set(playKey(ctx.BlockHeight(), w.Id), []byte{1}))

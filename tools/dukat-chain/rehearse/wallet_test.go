@@ -230,7 +230,7 @@ func TestGamePage(t *testing.T) {
 	drawing := answers{"small": "00000000000110000011000000010000" + strings.Repeat("0", 32), "big": strings.Repeat("0", 100) + "11" + strings.Repeat("0", 13) + "11" + strings.Repeat("0", 15) + "1" + strings.Repeat("0", 123), "color": 2}
 	_, problem := carry(t, owner, answers{"do": "play", "small": drawing["small"], "big": drawing["big"], "color": 2, "guess": "perhaps"})
 	require.Contains(t, problem, "prophecy")
-	drawing["guess"] = "lives"
+	drawing["guess"] = "more"
 	id := do(owner, "play", drawing)["world"].(string)
 	var world answers
 	require.True(t, assertWithin(20*time.Second, func() bool {
@@ -294,10 +294,16 @@ func TestGamePage(t *testing.T) {
 	require.NotEmpty(t, problem)
 
 	// The owner asks and stakes in one transaction, so that the own computer can look at once.
-	do(owner, "open_world", answers{"world": id, "maxFee": world["next"].(answers)["maxFee"], "amount": "1"})
+	// They also draw on the next board, on the new ground right of the corner.
+	field := make([]byte, 512)
+	field[5], field[13] = 7, 7
+	everything, _ := game(owner)
+	require.EqualValues(t, 48, everything["hand"])
+	byHand := base64.StdEncoding.EncodeToString(field)
+	do(owner, "open_world", answers{"world": id, "maxFee": world["next"].(answers)["maxFee"], "amount": "1", "drawing": byHand})
 	_, world = game(owner)
 	require.Equal(t, "1 DUKT", world["stake"])
-	require.NotNil(t, world["asked"])
+	require.Equal(t, byHand, world["asked"].(answers)["drawing"])
 	_, problem = visit(t, "/api/search", answers{"address": address(owner), "world": id})
 	require.Empty(t, problem)
 	require.True(t, assertWithin(60*time.Second, func() bool {

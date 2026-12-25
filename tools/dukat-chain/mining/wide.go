@@ -156,7 +156,8 @@ func (k Keeper) test(ctx context.Context, w World) ([]byte, error) {
 // ---------- Playing ----------
 
 // plant makes the board that the chain plays after an answer. The world keeps its board in the top left quarter, and hashed
-// drawings fill the other three. What was found takes its place in the middle of the bottom right one.
+// drawings fill the other three. What was found takes its place in the middle of the bottom right one, and what
+// the owner and Pip drew by hand comes on top.
 func (p Puzzle) plant(old *board, before int, nonce uint64) *board {
 	seed := p.seed(nonce)
 	var filled sync.WaitGroup
@@ -184,6 +185,10 @@ func (p Puzzle) plant(old *board, before int, nonce uint64) *board {
 	filled.Wait()
 	at := before + (before-testSide)/2
 	old.lay(p.start(nonce).bytes(), testSide, at, at)
+	if len(p.Drawing) > 0 {
+		old.draw(p.Drawing, before)
+		old.draw(p.answers(nonce), before)
+	}
 	return old
 }
 
@@ -227,7 +232,7 @@ func (k Keeper) play(ctx context.Context, w World, to uint64) (*board, error) {
 
 // puzzle is what a solver of the open round works on.
 func (w World) puzzle(chain, solver string, cells []byte) Puzzle {
-	return Puzzle{Chain: chain, World: w.Id, Head: w.Head, Solver: solver, Revision: w.Round.Revision, Side: w.Round.Side, Target: w.Round.Target, Board: cells}
+	return Puzzle{Chain: chain, World: w.Id, Head: w.Head, Solver: solver, Revision: w.Round.Revision, Side: w.Round.Side, Target: w.Round.Target, Board: cells, Drawing: w.Round.Drawing}
 }
 
 func playKey(height int64, id string) []byte {
@@ -284,7 +289,7 @@ func (k Keeper) playOn(ctx context.Context) error {
 	if err := errors.Join(kv.Delete(at), forget(kv, w)); err != nil {
 		return err
 	}
-	done := Revision{Number: r.Revision, Solver: r.Solver, Nonce: r.Nonce, Generations: r.Play, BoardHash: b.hash(), Walked: w.Walked, Side: r.Side, Target: r.Target}
+	done := Revision{Number: r.Revision, Solver: r.Solver, Nonce: r.Nonce, Generations: r.Play, BoardHash: b.hash(), Walked: w.Walked, Side: r.Side, Target: r.Target, Drawing: r.Drawing}
 	done.Head = grownHead(w.Head, done)
 	if err := k.save(ctx, key(revisionPrefix, w.Id, binary.BigEndian.AppendUint32(nil, done.Number)...), &done); err != nil {
 		return err

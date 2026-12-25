@@ -119,6 +119,11 @@
 
 	// ---------- a match ----------
 	const SIZES = [8, 16];
+	// A chain with the version “fairer-pip” gives "hand". An older one asks only whether anything lives.
+	const fair = $derived(Boolean(game?.hand));
+	/** The most squares on each board. A newer chain takes no more, because Pip needs room for his answer. */
+	const mostDrawn = $derived(fair ? [32, 96] : [32, 128]);
+	const answers = $derived(fair ? ([['few', t('Far fewer')], ['same', t('About as many')], ['more', t('Clearly more')]] as const) : ([['lives', t('Life goes on')], ['dies', t('It dies out')]] as const));
 	const first2 = new Drawing(SIZES);
 	const drawn = $derived(first2.count(0) + first2.count(1));
 	let told = $state(''); // beside the shapes
@@ -137,18 +142,22 @@
 	};
 	const putFirst = (k: number) => (squares: number[]) => {
 		told = squares.length ? '' : t('This shape is too large for this board.');
-		if (squares.some((i) => !first2.boards[k][i])) first2.put(k, squares);
+		const [more, room] = [squares.filter((i) => !first2.boards[k][i]).length, mostDrawn[k] - first2.count(k)];
+		if (more > room) told = t('Squares left: {0}', room);
+		else if (more) first2.put(k, squares);
 	};
 	const forPlay: Table = {
 		undo: first2.undo,
 		canUndo: first2.canUndo,
 		clear: first2.clear,
-		forMe: () => first2.all(SIZES.map((n) => Uint8Array.from({ length: n * n }, () => (Math.random() < 0.3 ? 1 : 0)))),
+		forMe: () => first2.all(SIZES.map((n) => Uint8Array.from({ length: n * n }, () => (Math.random() < 0.25 ? 1 : 0)))),
 		keep: () => trimmed(first2.boards[1], 16) ?? trimmed(first2.boards[0], 8)
 	};
-	async function play(guess: 'lives' | 'dies') {
+	async function play(guess: (typeof answers)[number][0]) {
 		if (!first2.count(0) || !first2.count(1)) return void (wrong = t('Draw on both boards, now and next.'));
-		if (drawn < 12 || drawn > 128) return void (wrong = t('Draw 12 to 128 squares.')); // fewer or more beat Pip nearly every time
+		if (first2.count(0) > mostDrawn[0] || first2.count(1) > mostDrawn[1]) return void (wrong = t('Squares left: {0}', 0));
+		if (fair && drawn < 3) return void (wrong = t('Draw 3 to 128 squares.'));
+		if (!fair && (drawn < 12 || drawn > 128)) return void (wrong = t('Draw 12 to 128 squares.')); // fewer or more beat Pip nearly every time there
 		const landed = await app.sign({ do: 'play', small: first2.boards[0].join(''), big: first2.boards[1].join(''), color: onChain(hand.ink), guess }, t('Your drawing is on the chain'), () => t('Pip answers in the next block.'));
 		wrong = '';
 		if (!landed?.world) return;
@@ -470,7 +479,7 @@
 <div class="head">
 	<h1>{t('Create the block world')}</h1>
 		{#if me && game && view === 'play' && !world}<div class="acts"><button class={matches.length ? 'raised' : 'go'} onclick={() => tour(room!)}>{t('Show me how to play')}</button></div>{/if}
-	<p>{t('You draw, you say whether life goes on, and Pip answers in the next block. The world is then yours, and other computers can make it grow.')}</p>
+	<p>{t('You draw, you say how it ends, and Pip answers in the next block. The world is then yours, and other computers can make it grow.')}</p>
 </div>
 {#if !app.look || !game}{#if app.look && !unread}<p class="quiet">{t('Reading…')}</p>{:else if unread && app.look}<p class="wrong" role="alert">{unread}</p>{:else}<NoChain />{/if}{:else}
 	{#if wrong || unread}<p class="wrong" role="alert" style="margin-bottom:14px">{wrong || unread}</p>{/if}
@@ -502,16 +511,17 @@
 			<section {@attach stopAt(t('Draw your squares'), t('Press a square to bring it to life, or draw a line. Both boards become part of your world, beside Pip’s squares.'))}>
 				<div class="over"><h2>{t('Draw your squares')}</h2><p class="quiet" role="status">{t('{0|square|squares}', drawn)}</p></div>
 				<div class="boards">
-					<div><h3>{t('The board now')} <span class="quiet">{square(8)}</span></h3><Easel n={8} label={t('The board now')} paint={paintFirst(0)} free={() => true} put={putFirst(0)} pen={(s, b) => first2.pen(0, s, b)} says={(x) => (told = x)} /></div>
+					<div><h3>{t('The board now')} <span class="quiet">{square(8)}</span></h3><Easel n={8} label={t('The board now')} paint={paintFirst(0)} free={() => true} put={putFirst(0)} pen={(s, b) => first2.pen(0, s, b, mostDrawn[0])} says={(x) => (told = x)} /></div>
 					<div class="tools-of"><InkPicker /></div>
-					<div class="second"><h3>{t('The next board')} <span class="quiet">{square(16)}</span></h3><Easel n={16} label={t('The next board')} paint={paintFirst(1)} free={() => true} put={putFirst(1)} pen={(s, b) => first2.pen(1, s, b)} says={(x) => (told = x)} /></div>
+					<div class="second"><h3>{t('The next board')} <span class="quiet">{square(16)}</span></h3><Easel n={16} label={t('The next board')} paint={paintFirst(1)} free={() => true} put={putFirst(1)} pen={(s, b) => first2.pen(1, s, b, mostDrawn[1])} says={(x) => (told = x)} /></div>
 				</div>
 				<p class="quiet small">{game.hand ? t('Pip answers only on the next board: with as many squares as you drew on both, or up to 5% fewer.') : t('Pip gets no more squares than you, and he sees yours only after you have sent them.')}</p>
 				<ShapeMenu table={forPlay} bind:says={told} />
 			</section>
 			<section {@attach stopAt(t('Say how it ends'), t('A right prophecy is worth 10 points. The squares that are left at the end bring more, and most points win.'))}>
-				<h3 id="ask">{t('Your prophecy: is anything alive after 24 generations?')}</h3>
-				<div class="ends" role="group" aria-labelledby="ask">{#each [['lives', t('Life goes on')], ['dies', t('It dies out')]] as const as [is, name] (is)}<button type="button" onclick={() => play(is)} {@attach hint(t('You see the cost first and sign with your wallet. Pip answers in the next block, and then the match plays.'))}>{name}</button>{/each}</div>
+				<h3 id="ask">{fair ? t('Your prophecy: how many squares live after 24 generations?') : t('Your prophecy: is anything alive after 24 generations?')}</h3>
+				<div class="ends" role="group" aria-labelledby="ask">{#each answers as [is, name] (is)}<button type="button" onclick={() => play(is)} {@attach hint(t('You see the cost first and sign with your wallet. Pip answers in the next block, and then the match plays.'))}>{name}</button>{/each}</div>
+				{#if fair}<p class="quiet small">{t('Beside the start: far fewer is less than two thirds, clearly more is over a quarter more.')}</p>{/if}
 				<p class="quiet small">{t('A match costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.', nice(game.mintFee))}{nothing(app.look.balance) ? ' ' + t('A match costs a little, so somebody with test coins has to send you some first.') : ''}</p>
 				<div class="acts"><button type="button" onclick={() => open('bring')} {@attach hint(t('For a world you finished in the website’s game. You need the file it saved.'))}>{t('Bring a finished world')}</button></div>
 			</section>
@@ -648,7 +658,7 @@
 	.stage progress::-moz-progress-bar { background: var(--go-edge); }
 	.main { min-height: 58px; width: 100%; font-size: 1.15rem; }
 	.stage .acts:has(.main) { display: grid; }
-	.ends { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+	.ends { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr)); gap: 8px; }
 	.ends button { min-height: 60px; background: var(--here); color: var(--ink); }
 	.shelf { list-style: none; padding: 0; margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 	.shelf button { width: 100%; height: 100%; padding: 10px; display: grid; gap: 8px; align-content: space-between; background: var(--raise); }

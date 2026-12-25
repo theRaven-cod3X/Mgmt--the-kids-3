@@ -423,12 +423,12 @@ func TestPipPlaysAsInTheGame(t *testing.T) {
 		return string(s)
 	}
 	for i := range 400 {
-		guess := "lives"
+		guess := "lives" // a match from before the version "fairer-pip" is still worth what the game says
 		if i%3 == 0 {
 			guess = "dies"
 		}
 		m := Match{Small: draw(64, 1+i%60), Big: draw(256, i%40), Color: uint32(1 + i%3), Guess: guess, Seed: r.Uint32()}
-		if m.validate() == nil {
+		if strings.Count(m.Small+m.Big, "1") >= leastDraw {
 			in = append(in, m)
 		}
 	}
