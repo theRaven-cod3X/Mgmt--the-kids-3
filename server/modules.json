@@ -104,7 +104,9 @@
         "pip-node/chain-faq.js",
         "pip-node/exam.js",
         "pip-node/model.js",
-        "pip-node/serve.js"
+        "pip-node/serve.js",
+        "pip-node/voice-exam.js",
+        "pip-node/voice.js"
       ],
       "uses": [
         "dao"

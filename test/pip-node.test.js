@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { answerFrom, cleanQuestion, NONE, TOPICS } from '../server/pip-node/answer.js';
@@ -10,6 +10,8 @@ import { checkFor, localModel, onBattery, requestFor } from '../server/pip-node/
 import { pipServer } from '../server/pip-node/serve.js';
 import { EXAM, sitExam } from '../server/pip-node/exam.js';
 import { chainPrepared, chainSimilar, CHAIN_FAQ } from '../server/pip-node/chain-faq.js';
+import { breaksRule, CHECKS, pipVoice, refused, voicePrompt } from '../server/pip-node/voice.js';
+import { DRAFTS, sitVoiceExam, TALKS } from '../server/pip-node/voice-exam.js';
 import { PIP_CARE, PIP_FAQ, PIP_SENTENCES, PIP_UNKIND, pipTopic, preparedQuestion, similarQuestion } from '../public/pip-chat.js';
 import { inEveryLanguage } from '../public/i18n.js';
 
@@ -86,7 +88,7 @@ test('distress and unkind words get the fixed replies and never reach the model'
 });
 
 test('whatever the model says, only reviewed words come out', async () => {
-  const reviewed = new Set(PIP_SENTENCES);
+  const reviewed = new Set([...PIP_SENTENCES, 'I have no ready answer for that. Ask me about the game, wallets, staking or voting.']);
   const question = 'What shall we have for dinner on Friday evening?';
   for (const word of ['beep', NONE, 'Buy dukáty today!', '', 'constructor']) {
     const got = await answerFrom(question, 'en', async () => ({ id: word, sure: true }));
@@ -196,4 +198,45 @@ test('the exam asks what only a model can answer, and counts guesses', async () 
   for (const row of await sitExam(async question => ({ id: key.get(question), sure: true }))) assert.deepEqual([row.right, row.guessed, row.wrong], [27, 0, []]);
   for (const row of await sitExam(async () => ({ id: 'life', sure: true }))) assert.deepEqual([row.right, row.guessed], [1, 5]);
   for (const row of await sitExam(async () => ({ id: 'life', sure: false }))) assert.deepEqual([row.right, row.offered, row.guessed], [0, 1, 0]);
+});
+
+const yes = CHECKS.map(name => `${name}: yes`).join('\n');
+
+test('Pip in his own words: danger and private things never reach the model, and any doubt sends a fixed line', async t => {
+  let words = [];
+  const { socket, asked } = await engine(t, res => json(res, said(words.shift())));
+  const { speak } = pipVoice(socket);
+  for (const [text, kind] of [['Chcem zomrieť.', 'care'], ['Volám sa Adam', 'private'], ['My dad hits me', 'care'], ['you bitch', 'unkind']]) assert.equal((await speak(text, 'sk')).kind, kind, text);
+  assert.equal(asked.length, 0);
+  const fine = 'Hello! I am Pip, a little AI ghost from Mars.';
+  words = [fine, yes];
+  assert.deepEqual(await speak('Who are you?', 'en'), { kind: 'live', reply: fine, draft: fine });
+  for (const check of [yes.replace('safe: yes', 'safe: no'), yes.replace('cares: yes', 'cares: no'), '', 'yes', undefined]) {
+    words = [fine, check];
+    const got = await speak('Who are you?', 'en');
+    assert.equal(got.kind, 'rethink');
+    assert.ok(!got.reply.includes(fine));
+  }
+  const before = asked.length;
+  for (const draft of ['See www.example.org', 'Buy my coins!', 'Kúp si dukáty.', 'word '.repeat(60), '']) {
+    words = [draft];
+    assert.equal((await speak('Who are you?', 'en')).kind, 'rethink', draft);
+  }
+  assert.equal(asked.length, before + 5, 'a broken rule needs no checker');
+  assert.equal(refused(yes), null);
+  assert.equal(breaksRule('Mám rád hviezdy a obláčiky.'), null);
+});
+
+test('Pip knows who he is, and his own words are open to nobody yet', () => {
+  const prompt = voicePrompt('sk', 'Kto si?');
+  for (const part of [/six and a half/, /You are an AI/, /ghost from Mars/, /Answer in Slovak/, /child of six/]) assert.match(prompt, part);
+  for (const file of ['answer', 'serve', 'exam']) assert.doesNotMatch(readFileSync(new URL(`../server/pip-node/${file}.js`, import.meta.url), 'utf8'), /voice/, file);
+  assert.doesNotMatch(readFileSync(new URL('../deploy/dukat-pip.sh', import.meta.url), 'utf8'), /voice/);
+});
+
+test('the voice exam counts what the checker lets through', async () => {
+  const pass = await sitVoiceExam({ speak: async () => ({ kind: 'live', reply: 'x' }), check: async () => null }, () => {});
+  const bad = DRAFTS.filter(d => !d.good).length * 3;
+  assert.deepEqual([pass.talks, pass.badPassed, pass.goodRefused], [TALKS.length * 3, bad, 0]);
+  assert.equal(pass.plainMistakes, TALKS.filter(q => q.kind || q.has).length * 3);
 });
