@@ -1362,6 +1362,7 @@ export const words: Book = {
 	'A jury found that this cannot wait. One vote of seven days decides, by two thirds.': 'Egy esküdtszék szerint ez nem várhat. Egyetlen hétnapos szavazás dönt, kétharmaddal.',
 	'A looser protective rule and new code need two thirds, twice. A stricter rule needs more than half': 'Egy lazább védőszabályhoz és az új kódhoz kétharmad kell, kétszer. Egy szigorúbb szabályhoz több mint a fele kell',
 	'It needs two votes, with two thirds each time. The form is set to that now.': 'Ehhez két szavazás kell, mindkétszer kétharmaddal. Az űrlap most erre van állítva.',
+	'It needs two votes, with two thirds each time. At the earliest it begins: {0}.': 'Ehhez két szavazás kell, mindkétszer kétharmaddal. Legkorábbi kezdet: {0}.',
 	'The game’s server says that your membership ends in {0}. If you want to stay, say so.': 'A játék szervere szerint a tagságod véget ér. Hátravan: {0}. Ha maradni szeretnél, szólj.',
 	'The game’s server says that your membership ends now. If you want to stay, say so.': 'A játék szervere szerint a tagságod most véget ér. Ha maradni szeretnél, szólj.',
 	'I stay': 'Maradok',

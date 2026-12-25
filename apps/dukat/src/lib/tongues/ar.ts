@@ -1362,6 +1362,7 @@ export const words: Book = {
 	'A jury found that this cannot wait. One vote of seven days decides, by two thirds.': 'رأت هيئة محلفين أن هذا لا يمكنه الانتظار. يحسمه تصويت واحد من سبعة أيام، بالثلثين.',
 	'A looser protective rule and new code need two thirds, twice. A stricter rule needs more than half': 'القاعدة الحامية الأكثر تساهلًا والشيفرة الجديدة تحتاجان إلى الثلثين، مرتين. والقاعدة الأشد تحتاج إلى أكثر من النصف',
 	'It needs two votes, with two thirds each time. The form is set to that now.': 'يحتاج هذا إلى تصويتين، بالثلثين في كل مرة. ضُبط النموذج الآن على ذلك.',
+	'It needs two votes, with two thirds each time. At the earliest it begins: {0}.': 'يحتاج هذا إلى تصويتين، بالثلثين في كل مرة. أقرب موعد للبدء: {0}.',
 	'The game’s server says that your membership ends in {0}. If you want to stay, say so.': 'يقول خادم اللعبة إن عضويتك ستنتهي. المتبقي {0}. إذا أردت البقاء فقل ذلك.',
 	'The game’s server says that your membership ends now. If you want to stay, say so.': 'يقول خادم اللعبة إن عضويتك تنتهي الآن. إذا أردت البقاء فقل ذلك.',
 	'I stay': 'أبقى',

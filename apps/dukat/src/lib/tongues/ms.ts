@@ -1362,6 +1362,7 @@ export const words: Book = {
 	'A jury found that this cannot wait. One vote of seven days decides, by two thirds.': 'Juri mendapati bahawa ini tidak boleh menunggu. Satu undian tujuh hari menentukannya, dengan dua pertiga.',
 	'A looser protective rule and new code need two thirds, twice. A stricter rule needs more than half': 'Peraturan perlindungan yang lebih longgar dan kod baharu memerlukan dua pertiga, dua kali. Peraturan yang lebih ketat memerlukan lebih separuh',
 	'It needs two votes, with two thirds each time. The form is set to that now.': 'Ini memerlukan dua undian, dua pertiga setiap kali. Borang kini ditetapkan begitu.',
+	'It needs two votes, with two thirds each time. At the earliest it begins: {0}.': 'Ini memerlukan dua undian, dua pertiga setiap kali. Paling awal bermula: {0}.',
 	'The game’s server says that your membership ends in {0}. If you want to stay, say so.': 'Pelayan permainan mengatakan keahlian anda akan tamat. Tinggal {0}. Jika anda mahu kekal, nyatakan.',
 	'The game’s server says that your membership ends now. If you want to stay, say so.': 'Pelayan permainan mengatakan keahlian anda tamat sekarang. Jika anda mahu kekal, nyatakan.',
 	'I stay': 'Saya kekal',

@@ -1362,6 +1362,7 @@ export const words: Book = {
 	'A jury found that this cannot wait. One vote of seven days decides, by two thirds.': 'Un juriu a constatat că asta nu poate aștepta. Decide un singur vot de șapte zile, cu două treimi.',
 	'A looser protective rule and new code need two thirds, twice. A stricter rule needs more than half': 'O regulă de protecție mai blândă și codul nou au nevoie de două treimi, de două ori. O regulă mai strictă are nevoie de peste jumătate',
 	'It needs two votes, with two thirds each time. The form is set to that now.': 'Are nevoie de două voturi, cu două treimi de fiecare dată. Formularul e deja pus așa.',
+	'It needs two votes, with two thirds each time. At the earliest it begins: {0}.': 'Are nevoie de două voturi, cu două treimi de fiecare dată. Cel mai devreme începe: {0}.',
 	'The game’s server says that your membership ends in {0}. If you want to stay, say so.': 'Serverul jocului spune că apartenența ta se va încheia. Au rămas {0}. Dacă vrei să rămâi, spune-o.',
 	'The game’s server says that your membership ends now. If you want to stay, say so.': 'Serverul jocului spune că apartenența ta se încheie acum. Dacă vrei să rămâi, spune-o.',
 	'I stay': 'Rămân',

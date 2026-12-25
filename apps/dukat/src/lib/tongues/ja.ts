@@ -1362,6 +1362,7 @@ export const words: Book = {
 	'A jury found that this cannot wait. One vote of seven days decides, by two thirds.': '陪審団は、これは待てないと判断しました。7 日間の投票 1 回、3 分の 2 の賛成で決まります。',
 	'A looser protective rule and new code need two thirds, twice. A stricter rule needs more than half': '保護のルールをゆるめることと新しいコードには、3 分の 2 の賛成が 2 回必要です。ルールを厳しくするには過半数が必要です',
 	'It needs two votes, with two thirds each time. The form is set to that now.': '毎回 3 分の 2 の賛成で、2 回の投票が必要です。フォームは今その設定になっています。',
+	'It needs two votes, with two thirds each time. At the earliest it begins: {0}.': '毎回 3 分の 2 の賛成で、2 回の投票が必要です。いちばん早い開始：{0}。',
 	'The game’s server says that your membership ends in {0}. If you want to stay, say so.': 'ゲームのサーバーによると、あなたのメンバー資格は終わります。残り {0}です。残りたい場合は、そう伝えてください。',
 	'The game’s server says that your membership ends now. If you want to stay, say so.': 'ゲームのサーバーによると、あなたのメンバー資格は今終わります。残りたい場合は、そう伝えてください。',
 	'I stay': '残ります',

@@ -1362,6 +1362,7 @@ export const words: Book = {
 	'A jury found that this cannot wait. One vote of seven days decides, by two thirds.': 'Журі вирішило, що це не може чекати. Вирішує одне голосування на сім днів, двома третинами.',
 	'A looser protective rule and new code need two thirds, twice. A stricter rule needs more than half': 'М’якше захисне правило й новий код потребують двох третин, двічі. Суворіше правило потребує понад половини',
 	'It needs two votes, with two thirds each time. The form is set to that now.': 'Це потребує двох голосувань, щоразу двох третин. Форму вже налаштовано на це.',
+	'It needs two votes, with two thirds each time. At the earliest it begins: {0}.': 'Це потребує двох голосувань, щоразу двох третин. Найраніший початок: {0}.',
 	'The game’s server says that your membership ends in {0}. If you want to stay, say so.': 'Сервер гри каже, що твоє членство закінчиться. Лишилося {0}. Якщо хочеш залишитися, скажи про це.',
 	'The game’s server says that your membership ends now. If you want to stay, say so.': 'Сервер гри каже, що твоє членство закінчується зараз. Якщо хочеш залишитися, скажи про це.',
 	'I stay': 'Я залишаюся',

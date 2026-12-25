@@ -1362,6 +1362,7 @@ export const words: Book = {
 	'A jury found that this cannot wait. One vote of seven days decides, by two thirds.': 'Porota zjistila, že to nemůže počkat. Rozhodne jedno sedmidenní hlasování, dvěma třetinami.',
 	'A looser protective rule and new code need two thirds, twice. A stricter rule needs more than half': 'Mírnější ochranné pravidlo a nový kód potřebují dvě třetiny, dvakrát. Přísnější pravidlo potřebuje víc než polovinu',
 	'It needs two votes, with two thirds each time. The form is set to that now.': 'Potřebuje to dvě hlasování, pokaždé dvě třetiny. Formulář je na to teď nastavený.',
+	'It needs two votes, with two thirds each time. At the earliest it begins: {0}.': 'Potřebuje to dvě hlasování, pokaždé dvě třetiny. Nejdřív začne: {0}.',
 	'The game’s server says that your membership ends in {0}. If you want to stay, say so.': 'Server hry říká, že tvoje členství skončí. Zbývá {0}. Jestli chceš zůstat, řekni to.',
 	'The game’s server says that your membership ends now. If you want to stay, say so.': 'Server hry říká, že tvoje členství teď končí. Jestli chceš zůstat, řekni to.',
 	'I stay': 'Zůstávám',
