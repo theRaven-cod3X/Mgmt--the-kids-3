@@ -18,14 +18,16 @@ HERE="$(dirname "$SELF")"
 SOURCE="$HERE/../tools/dukat-chain"
 LAPTOP="$HOME/.local/share/dukat-laptop"
 MACHINES="$HOME/.local/share/dukat-machines"
+NEEDED=2048 # MB of free memory
 
 say() { printf '%s\n' "$*"; }
 die() { printf '\nSTOPPED: %s\n' "$*" >&2; exit 1; }
 trap 'printf "\nSTOPPED at line %s. Run the same command again to go on.\n" "$LINENO" >&2' ERR
 [ "$(id -u)" != 0 ] || die "Run this as yourself, without sudo."
 
-laptop() { bash "$HERE/dukat-laptop.sh" "$@"; }
-machines() { if compgen -G "$MACHINES/machine-*/card.json" > /dev/null; then bash "$HERE/dukat-machines.sh" "$@"; fi; }
+# Neither keeps this script's lock (9) for something that it starts.
+laptop() { bash "$HERE/dukat-laptop.sh" "$@" 9>&-; }
+machines() { if compgen -G "$MACHINES/machine-*/card.json" > /dev/null; then bash "$HERE/dukat-machines.sh" "$@" 9>&-; fi; }
 runs() { cat "$LAPTOP/chain/program.sha256"; } # the program this computer's chain runs
 
 wallet() {
@@ -61,6 +63,17 @@ new_program() {
   name="$(env -i PATH=/usr/bin:/bin HOME="$LAPTOP/new-program" "$program" workshop versions --home "$LAPTOP/new-program/home" | tail -n 1)"
   rm -rf "$LAPTOP/new-program/home"
   printf '%s\n' "$name"
+}
+
+mb_free() { printf %s $(($(awk '/^MemAvailable/ {print $2}' /proc/meminfo) / 1024)); }
+
+# room waits for the memory that dukat-laptop asks for before it starts a node (check). The stopped chain can wait.
+room() {
+  local free said=0
+  while free="$(mb_free)"; [ "$free" -lt "$NEEDED" ]; do
+    if [ "$said" = 0 ]; then say "Only $free MB of memory are free, and the new program needs $NEEDED MB to start. Close some other programs. This goes on by itself then."; said=1; fi
+    sleep 5
+  done
 }
 
 finish() {
@@ -99,6 +112,7 @@ go_on() {
       laptop upgrade > "$LAPTOP/upgrade.log" || { cat "$LAPTOP/upgrade.log"; die "Nothing was changed."; }
       name="$(new_program)"
       tool="$(wallet)"
+      if [ "$(mb_free)" -lt "$NEEDED" ]; then say "Only $(mb_free) MB of memory are free. The switch at the end needs $NEEDED MB, so close some other programs before then."; fi
       "$tool" new-version "$name" "$want"
       say "Waiting for that block."
       while ! stopped; do
@@ -107,6 +121,7 @@ go_on() {
       done
     fi
     say "The chain has stopped for the new version. Nothing is lost while it waits."
+    room
     laptop upgrade
   fi
   finish
@@ -137,6 +152,9 @@ case "${1:-}:$#" in
     if [ -z "${DUKAT_AWAKE:-}" ] && systemd-inhibit --what=idle:sleep --who=Dukat --why="a vote is open" true 2> /dev/null; then
       DUKAT_AWAKE=1 exec systemd-inhibit --what=idle:sleep --who=Dukat --why="a vote is open" bash "$SELF"
     fi
+    # Two of these at the same time would take the program from under each other.
+    exec 9> "$LAPTOP/upgrade.lock"
+    flock -n 9 || die "This runs in another window already. Go on there."
     go_on
     ;;
   status:1) look ;;
