@@ -383,6 +383,10 @@ Who picks the move? The seed of the city, so the same city has the same life. If
 
 A code holds numbers only: places, kinds, a few signs such as “under repair”, which citizens live where, and the looks of the figure. Goods, talks, the book of the city, the lines of other guests and names stay at home. `page/visit.js` builds the visited city anew from those numbers. One number out of range, a house in the sea or on another house, an unknown word or a code that unpacks to more than 250,000 characters refuses the whole code. All that people say on a visit is written in the game. The line of a guest is the only text that gets in: up to 80 letters, without hidden signs, shown as plain text.
 
+**Turning back.** A company told to turn back at the first trouble brings its food and gift home, picks a little fruit and can try again at once. A bold trip pays most, but even a strong company loses a unit in about one of thirteen trips over the pass.
+
+**After the temple.** While a large city waits, Pip proposes something that can be done again: a trip, a visit to an animal of the year, a talk, a swap, training, a feast or a walk. Each rests for some days after it was done, the crowded home for a week. Nothing is lost by leaving them. The list is `chores` in `page/city-view.js`.
+
 **Travellers.** At a landing place with a road to the market square they swap goods for goods, never for coins, three times a day at most. A fifth of the worth stays with them. A feast takes 40 beer for up to 90 people, and more for more. For a day every home feels as if it had good neighbours. A great feast, after “Grafting”, takes 60 cakes, 40 beer and 30 smoked food and lasts three days.
 
 **Growing.** Camp, village with 30 people, town with 90 and two crafts, stronghold with 180 and four crafts. The city hall shows both conditions. A size that was reached stays, whatever happens later. Each step opens buildings and adds a team of builders. A home takes 45 minutes, the great temple two days. On this page time can run faster. Twenty-one goals bring a gift in goods, once each and in no hurry.
@@ -393,7 +397,7 @@ A code holds numbers only: places, kinds, a few signs such as “under repair”
 
 **The council.** Every stronghold has a council (`page/council.js`). It names three works for the common good, one that Dobrava likes, one that Kubo likes and one more, and the player picks one or none. A wish has no end date and costs nothing to leave. For somebody who follows Pip each takes about three to nine days (`node scripts/try-city.mjs 60 1 mixed wishes` measures them): goods leave in four loads, one a day at most, and other wishes ask for something on several days. When it comes true, a banner, a carved post, a lantern or a wreath stands on the market square for everybody to see, and the book of the city keeps it. It never brings coins or anything by chance. It meets every seven days, or on the morning after a wish that took longer. Pip names the next real step for a wish that was picked.
 
-**Market day.** Once a week neighbours take the grain above two fifths of the store (`page/fair.js`) and leave one of four decorations on the market square. It is never coins, goods or luck, and a city with nothing to spare loses nothing.
+**Market day.** Once a week, and a second time in a week when the store is still more than nine tenths full, neighbours take the grain above two fifths of the store (`page/fair.js`) and leave one of four decorations on the market square. It is never coins, goods or luck, and a city with nothing to spare loses nothing.
 
 **Waiting.** While a camp or a village can only wait, Pip proposes something small, once each: say hello to the first people, take a walk, choose a role, look at the stores. It is never a duty, and nothing depends on it.
 

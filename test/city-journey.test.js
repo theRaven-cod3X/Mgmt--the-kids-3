@@ -63,7 +63,7 @@ test('expeditions', async (t) => {
     for (const order of Object.keys(ORDERS)) for (const goal of Object.keys(PLACES)) for (let seed = 1; seed < 26; seed++) {
       const c = band(town(seed), 'scouts'); assert.equal(J.depart(c, plan(goal, { scouts: 1 }, order)), null); const tale = quick(c), n = count[order] ||= { there: 0, hurt: 0, all: 0 };
       n.all++; n.there += tale.there; n.hurt += tale.hurt; assert.equal(c.band.length, 1 - (tale.gone || 0)); assert.ok(order === 'on' || !tale.gone, 'only those who go on can lose a unit'); n.gone = (n.gone || 0) + (tale.gone || 0); assert.ok(tale.story.at(-1).text.includes('home again'));
-      if (!tale.there) assert.deepEqual(tale.load, {}); for (const [g, m] of Object.entries(tale.load)) assert.ok(m <= Math.round(PLACES[goal].holds[g] * (order === 'on' ? 4 / 3 : 1)));
+      if (!tale.there) { assert.deepEqual(tale.load, order === 'back' ? { fruit: 10 } : {}); continue; } for (const [g, m] of Object.entries(tale.load)) assert.ok(m <= Math.round(PLACES[goal].holds[g] * (order === 'on' ? 4 / 3 : 1)));
     }
     assert.equal(count.back.hurt + count.safe.hurt, 0, 'only those who go on can be hurt'); assert.ok(count.on.hurt > count.on.gone && count.on.gone > 0); assert.ok(count.on.there > count.back.there); assert.ok(count.back.there > 0 && count.back.there < count.back.all);
     const strong = { back: 0 }; for (let seed = 1; seed < 26; seed++) { const c = band(town(seed), 'scouts', 'scouts', 'guards', 'guards', 'guards'); c.goods['travel food'] = 400; assert.equal(J.depart(c, plan('pass', { scouts: 2, guards: 3 }, 'back')), null); strong.back += quick(c).there; }
@@ -74,6 +74,12 @@ test('expeditions', async (t) => {
     const load = (order) => { const c = band(town(), 'scouts', 'guards', 'guards'); c.goods['travel food'] = 100; c.goods.grain = 100; J.depart(c, plan('forest', { scouts: 1, guards: 2 }, order)); return [quick(c), c]; };
     const [safe, a] = load('safe'), [bold] = load('on'); for (const g of Object.keys(safe.load)) assert.equal(bold.load[g], Math.round(safe.load[g] * 4 / 3)); assert.equal(a.goods['travel food'], 100 - 3 * J.FOOD * 2, 'two spare days were not needed');
     for (let seed = 1; seed < 40; seed++) { const c = band(town(seed), 'scouts'); J.depart(c, plan('village', { scouts: 1 }, 'back')); if (!quick(c).there) { assert.equal(c.goods.grain, 200, 'the gift was not given'); return; } } assert.fail('one of them turns back');
+  });
+
+  await t.test('a bold trip has a small risk for a strong company too, and who turns back picks fruit', () => {
+    let gone = 0; const units = { scouts: 2, guards: 3 }; for (let seed = 1; seed <= 400; seed++) { const c = band(town(seed), 'scouts', 'scouts', 'guards', 'guards', 'guards'); c.goods['travel food'] = 400; c.trips = seed; assert.equal(J.depart(c, plan('pass', units)), null); if (quick(c).gone) gone++; }
+    assert.ok(gone >= 16 && gone <= 48, `${gone} of 400 lost a unit`);
+    for (let seed = 1; seed < 40; seed++) { const c = band(town(seed), 'scouts'); J.depart(c, plan('pass', { scouts: 1 }, 'back')); const tale = quick(c); if (!tale.there) { assert.deepEqual(tale.load, { fruit: 10 }); assert.equal(J.shutGoal(c, 'pass'), null, 'they can try again at once'); return; } } assert.fail('one of them turns back');
   });
 
   await t.test('the same trip goes the same way after loading, and hurt people rest two days', () => {

@@ -25,12 +25,12 @@ export const PLACES = {
 };
 /** The one order for the whole trip. */
 export const ORDERS = {
-  back: { name: 'Turn back early', about: 'At the first trouble on the way out they come home, with nothing lost.' },
+  back: { name: 'Turn back early', about: 'At the first trouble on the way out they come home, with nothing lost. They save food and gifts, pick some fruit, and can soon try again.' },
   safe: { name: 'Play it safe', about: 'They wait a day until the trouble is gone. That takes more food.' },
-  on: { name: 'Go on to the goal', about: 'They push through. If all goes well they bring a third more. If not, some are hurt and rest for two days, a third of the load is lost, and a unit may stay behind in a village and never serve again.' },
+  on: { name: 'Go on to the goal', about: 'They push through. If all goes well they bring a third more. If not, some are hurt and rest for two days, a third of the load is lost, and a unit may stay behind in a village and never serve again. Even a strong company has a small risk.' },
 };
 export const QUIET = 7, SPARE = 4; // days until a goal has something again, and days of spare food at most
-const REST = 2 * DAY, BOLD = 1 / 3, STAYS = 40; // what boldness adds, and how often in a hundred a unit stays behind after a fight
+const REST = 2 * DAY, BOLD = 1 / 3, STAYS = 40, LIKES = 5, PICKED = 10; // what boldness adds, and how often in a hundred a unit stays behind after a fight, or after a bold trip past one, and the fruit that a unit picks when it turns back early
 const plural = (n, one, many = `${one}s`) => (n === 1 ? `one ${one}` : `${n} ${many}`);
 const roll = (...of) => { let h = 0x811C9DC5; for (const c of of.join('|')) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193); h ^= h >>> 15; h = Math.imul(h, 0x85EBCA77); return ((h ^ (h >>> 13)) >>> 0) % 100; };
 
@@ -130,7 +130,10 @@ function stage(city, news) {
     else { tell(`${text}. They waited, and it cost them a day.`); t.lately = true; t.slow = true; return; }
   } else if (luck < 48 && !t.lately) {
     const text = FOES[pick(['wolves', 'raiders'], 'foe')];
-    if (sum('hold') >= g.hold) tell(`${text}. They stood close together and sang, and the way was free again.`);
+    if (sum('hold') >= g.hold) {
+      const stays = t.order === 'on' && t.units.length > (t.gone || 0) + 1 && roll(luck, city.trips, t.step, 'likes') < LIKES; if (stays) t.gone = (t.gone || 0) + 1;
+      tell(`${text}. They stood close together and sang, and the way was free again.${stays ? ` ${UNITS[t.units.at(-t.gone)].name} liked the next village so much that they stayed there.` : ''}`);
+    }
     else if (t.order === 'back' && !t.back) { tell(`${text}. They turned back, as you had told them.`); turn(); t.lately = true; if (t.at) return; }
     else if (t.order !== 'on') { tell(`${text}. They made a fire and waited until morning.`); t.lately = true; return; }
     else {
@@ -151,7 +154,9 @@ function stage(city, news) {
   }
   if (--t.at > 0) return;
   if (t.there && t.order === 'on' && !t.hurt && !t.slow && !t.tired) { for (const k of Object.keys(t.load)) t.load[k] = Math.round(t.load[k] * (1 + BOLD)); tell('Boldness paid. They were early everywhere and bring a third more.'); }
-  const most = room(city), rest = { ...t.load, 'travel food': Math.floor(Math.min(t.food, t.packed ?? t.food)), ...(t.there ? {} : g.asks) }; // what they did not eat or give away comes home too
+  const most = room(city), rest = { ...t.load, 'travel food': Math.floor(Math.min(t.food, t.packed ?? t.food)), grain: Math.floor(Math.max(0, t.food - (t.packed ?? t.food))) * SPARE_GRAIN.each };
+  if (!t.there) for (const [k, n] of Object.entries(g.asks || {})) rest[k] = (rest[k] || 0) + n;
+  if (!t.there && t.order === 'back') { t.load = { fruit: PICKED * t.units.length }; rest.fruit = t.load.fruit; tell(`On the way home they picked ${t.load.fruit} fruit, and the food they saved is good for the next trip.`); } // what they did not eat or give away comes home too
   for (const [k, n] of Object.entries(rest)) city.goods[k] = Math.max(city.goods[k], Math.min(most, city.goods[k] + n));
   const rested = gift(city, 'snake') ? 2 : 1;
   t.units.slice(0, t.units.length - (t.gone || 0)).forEach((kind, k) => (city.band ||= []).push({ kind, ...(k < t.hurt ? { rest: REST / rested } : t.tired ? { rest: DAY / rested } : {}) }));

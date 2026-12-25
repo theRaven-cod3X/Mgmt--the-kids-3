@@ -155,9 +155,20 @@ test('in the first five minutes there is always something to do within 25 second
   }
   R.tread(fresh());
 });
+test('the tip about a trouble goes once the player has answered, either way', () => {
+  for (const does of [(c) => P.letCome(c, true), (c) => P.prepared(c)]) {
+    const c = city(1); put(c, 'farm', 45, 63); for (let x = 50, y = 55; y < 66; y++) build(c, 'road', x, y); c.polis.trouble = { kind: 'raiders', day: P.today(c) + 1, yield: false };
+    const tip = /Two people have advice/, first = V.nextStep(c).text; if (tip.test(first)) { does(c); assert.doesNotMatch(V.nextStep(c).text, tip); assert.ok(read(JSON.stringify(c))); } else assert.fail(first);
+  }
+});
+test('after the temple there are at least eight things to do in every five days', async () => {
+  const T = await import(new URL('../scripts/try-city.mjs', import.meta.url).href), days = {}; let last = '';
+  T.play(0, 60, 'mixed', null, false, (c, hour) => { if (hour < 40 * 24) return; const now = JSON.stringify([c.polis.did, c.party > 0, c.polis.trouble?.yield, c.polis.asks.length, c.band?.length, c.drill?.kind, c.next, K.councilOf(c)?.pick?.sent, K.councilOf(c)?.won.length, c.trips]); if (now !== last) { const k = Math.floor(hour / 120); days[k] = (days[k] || 0) + 1; last = now; } });
+  R.tread(fresh()); assert.deepEqual(Object.keys(days).length, 4); assert.ok(Object.values(days).every((n) => n >= 8), JSON.stringify(days));
+});
 test('a strange council or temple in a saved city is refused', () => {
   const c = city(); dawn(c, 3); K.pickWish(c, K.councilOf(c).offer[0]); assert.ok(read(JSON.stringify(c)));
-  for (const f of [(d) => d.polis.council = 1, (d) => d.polis.council.offer = ['toString'], (d) => d.polis.council.pick = { id: 'gold' }, (d) => d.polis.council.won = [{ id: 'bread' }], (d) => d.polis.council.pick.run = -1, (d) => d.polis.council.pick.sent = 4, (d) => d.polis.council.pick.next = 'x', (d) => d.polis.tried = ['x'.repeat(30)], (d) => d.polis.rest = 'x', (d) => d.polis.shabby = 'yes', (d) => d.polis.proud = 'x', (d) => d.items[1].paid = 1]) { const d = JSON.parse(JSON.stringify(c)); f(d); assert.equal(read(JSON.stringify(d)), null, String(f)); }
+  for (const f of [(d) => d.polis.council = 1, (d) => d.polis.council.offer = ['toString'], (d) => d.polis.council.pick = { id: 'gold' }, (d) => d.polis.council.won = [{ id: 'bread' }], (d) => d.polis.council.pick.run = -1, (d) => d.polis.council.pick.sent = 4, (d) => d.polis.council.pick.next = 'x', (d) => d.polis.tried = ['x'.repeat(30)], (d) => d.polis.rest = 'x', (d) => d.polis.did = { stroll: 'x' }, (d) => d.polis.shabby = 'yes', (d) => d.polis.proud = 'x', (d) => d.items[1].paid = 1]) { const d = JSON.parse(JSON.stringify(c)); f(d); assert.equal(read(JSON.stringify(d)), null, String(f)); }
 });
 test('wood and stone from a walk reach the city once a day, once for each trip, and never more than there is room', async () => {
   const H = await import(`${page}haul.js`), kept = {}; globalThis.localStorage = { getItem: (k) => kept[k] ?? null, setItem: (k, v) => { kept[k] = String(v); } };

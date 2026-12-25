@@ -24,7 +24,7 @@ const plural = (n, one, many) => (n === 1 ? `one ${one}` : `${n} ${many || `${on
 /** If what a saved city says about its state can be used. A city that has none yet is fine too. */
 export function sound(p) {
   const number = Number.isFinite, text = (t) => typeof t === 'string';
-  return p === undefined || Boolean(p && [p.seed, p.shut, p.changed, p.dry, p.flood, p.tides].every(number) && fair(p) && fits(p) && traded(p) && welcome(p) && number(p.rest ?? 0) && (p.tried === undefined || (Array.isArray(p.tried) && p.tried.length < 20 && p.tried.every((t) => typeof t === 'string' && t.length < 9))) && counselled(p) && (p.law === null || Object.hasOwn(LAWS, p.law)) && Object.hasOwn(TOLLS, p.toll) && typeof p.worn === 'boolean' && ['boolean', 'undefined'].includes(typeof p.shabby) && number(p.proud ?? 0) && number(p.hauled ?? 0)
+  return p === undefined || Boolean(p && [p.seed, p.shut, p.changed, p.dry, p.flood, p.tides].every(number) && fair(p) && fits(p) && traded(p) && (p.did === undefined || (p.did && typeof p.did === 'object' && Object.keys(p.did).length < 40 && Object.entries(p.did).every(([k, n]) => k.length < 20 && number(n)))) && welcome(p) && number(p.rest ?? 0) && (p.tried === undefined || (Array.isArray(p.tried) && p.tried.length < 20 && p.tried.every((t) => typeof t === 'string' && t.length < 9))) && counselled(p) && (p.law === null || Object.hasOwn(LAWS, p.law)) && Object.hasOwn(TOLLS, p.toll) && typeof p.worn === 'boolean' && ['boolean', 'undefined'].includes(typeof p.shabby) && number(p.proud ?? 0) && number(p.hauled ?? 0)
     && Array.isArray(p.asks) && p.asks.every((a) => ['born', 'move'].includes(a.kind) && [a.x, a.y].every(Number.isInteger)) && (p.trouble === null || (Object.hasOwn(TROUBLES, p.trouble.kind) && number(p.trouble.day) && typeof p.trouble.yield === 'boolean'))
     && Array.isArray(p.judged) && p.judged.every(number) && Array.isArray(p.heard) && p.heard.every(text) && Array.isArray(p.log) && p.log.every((l) => number(l?.day) && text(l.text)) && (p.last === '' || Object.hasOwn(TROUBLES, p.last))
     && (p.verdict === undefined || (STAGES[p.verdict?.stage] && number(p.verdict.day) && typeof p.verdict.read === 'boolean' && [p.verdict.good, p.verdict.bad].every((l) => Array.isArray(l) && l.every((v) => Object.hasOwn(VOICES, v))))));
@@ -214,6 +214,8 @@ export const WEEK = 7;
 /** What could come next: only what this city can prepare for or feel. */
 const possible = (city) => Object.keys(TROUBLES).filter((k) => ({ raiders: city.best > 0, water: works(city, SHORE).length > 0 || wet(city, false).length > 0, drought: works(city, FIELDS).length > 0 && !gift(city, 'dragon'), wolves: !gift(city, 'tiger') }[k] ?? true));
 /** Chooses to let the trouble come, or to take that back. */
+/** The player has prepared, so Pip needs not remind them again. */
+export function prepared(city) { const { trouble } = polisOf(city); if (trouble) trouble.ready = !trouble.ready; }
 export function letCome(city, yes) { const { trouble } = polisOf(city); if (trouble) trouble.yield = Boolean(yes); }
 function choose(city, day) { const p = polisOf(city), all = possible(city), other = all.filter((k) => k !== p.last), can = other.length ? other : all; return can[hash(p.seed, 'week', day) % can.length]; }
 /** The trouble after this: in how many days it comes, and what it is if nothing changes. */

@@ -50,8 +50,9 @@ export const WEAR = 0.025;
 export const PLENTY = 60;
 /** Minutes between two small things that Pip proposes while a young city waits. At the calm pace this is 22 seconds. */
 export const BREATH = 330;
-/** The weekly market: the day of the week, how long it lasts, the share of the store that stays, and how much a city has to spare. */
-export const FAIR = { day: 2, lasts: 1440, keep: 0.4, least: 60 };
+/** The weekly market: the day of the week, how long it lasts, the share of the store that stays, and how much a city has to
+ * spare. It comes on a second day, `again`, while more than the share `full` of the store is taken. */
+export const FAIR = { day: 2, again: 5, full: 0.9, lasts: 1440, keep: 0.4, least: 60 };
 /** Loads that a wish for goods takes, and minutes until the cart is back for the next one. */
 export const LOADS = { of: 4, every: 1440 };
 /** Days between two wishes of the council. */

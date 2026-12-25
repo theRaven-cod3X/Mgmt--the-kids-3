@@ -22,7 +22,8 @@ export function trade(city, news) {
     const text = `Market day is over. The neighbours took ${f.took} grain and left ${GIFTS[giftOf(f.held - 1)]} on the market square.`;
     p.log.push({ day: today(city), text }); if (p.log.length > 40) p.log.shift(); news.push(text); return;
   }
-  if (!city.best || today(city) % 7 !== FAIR.day || city.minutes % 1440 !== 360 || surplus(city) < FAIR.least) return;
+  const day = today(city) % 7, due = day === FAIR.day || (day === FAIR.again && city.goods.grain >= room(city) * FAIR.full);
+  if (!city.best || !due || city.minutes % 1440 !== 360 || surplus(city) < FAIR.least) return;
   p.fair = { held: f?.held || 0, took: 0, until: city.minutes + FAIR.lasts };
   news.push('Market day. The neighbours come for your spare grain.');
 }

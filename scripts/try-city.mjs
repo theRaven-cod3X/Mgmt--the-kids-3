@@ -27,8 +27,9 @@ export function follow(c, step, law) {
   if (step.path) { for (const [x, y] of step.path) city.build(c, 'road', x, y); return; }
   if (step.kind) { const at = view.suggestion(c, step.kind); if (at) city.build(c, step.kind, ...city.fit(c, step.kind, at.x, at.y)); return; }
   if (step.small) { (c.polis.tried ||= []).push(step.small); c.polis.rest = c.minutes + BREATH; }
+  if (step.chore) (c.polis.did ||= {})[step.chore] = polis.today(c);
   if (step.item?.kind === 'temple') city.goOn(c, step.item);
-  if (step.at === 'feast') city.feast(c, true);
+  if (step.at === 'feast') city.feast(c, !step.chore);
   if (step.dialog === 'hall-box') atTheHall(c, law);
   if (step.dialog === 'study-box') { const next = Object.keys(craft.STEPS).find((id) => !craft.hindered(c, id)); if (next) craft.learn(c, next); }
   if (step.dialog === 'trip-box') sendOut(c);

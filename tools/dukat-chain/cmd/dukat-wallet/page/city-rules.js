@@ -430,6 +430,8 @@ export const swapped = (city) => (city.swaps.day === today(city) ? city.swaps.go
 export const SHIP = { grain: 120, timber: 160, stone: 90 };
 export const CARGO = 40; // of one good, once a day from each city
 const port = (city) => { const met = joined(city); return city.items.some((i) => i.kind === 'quay' && !i.left && met.has(i.id)); };
+/** If travellers can land here. */
+export const landed = port;
 const lacks = (city, goods) => Object.entries(goods).filter(([g, n]) => city.goods[g] < n).map(([g, n]) => `${Math.ceil(n - city.goods[g])} more ${g}`).join(' and ');
 /** Why no ship can leave to found a city, as a sentence, or null. */
 export function moored(city) {

@@ -1,6 +1,8 @@
 // Display choices only. No extra fields in the saved city and no use of the simulation's random stream.
 import { FOLK, PLENTY, REPAIRS, TEMPLE } from './balance.js';
-import { GOALS, KINDS, SIZE, STAGES, angry, bored, doing, banquet, idle, fed, fit, flows, ground, hinder, holds, larder, needed, network, people, repairs, supply, waits, wants, what, wide } from './city-rules.js';
+import { GOALS, GOODS, KINDS, landed, room, swapped, swapsOf, SIZE, STAGES, angry, bored, doing, banquet, idle, fed, fit, flows, ground, hinder, holds, larder, needed, network, people, repairs, supply, waits, wants, what, wide } from './city-rules.js';
+import { waiting } from './folk.js';
+import { ANIMALS, guestsOf, spot } from './guests.js';
 import { WANTED, asked, away, councilOf, progress } from './council.js';
 import { STEPS, closed, hindered, knows, spare } from './craft.js';
 import { PLACES, UNITS, brimful, rations, ready, shutGoal, untrained } from './journey.js';
@@ -85,7 +87,7 @@ function advice(city) {
   };
   if (!has('farm')) return work('farm', 'Grow grain on fertile soil.');
   if (cut?.kind === 'farm') { const way = road(cut); if (way) return way; }
-  if (p?.trouble) return { text: `${TROUBLES[p.trouble.kind].name} tomorrow. Two people have advice.`, dialog: 'hall-box' };
+  if (p?.trouble && !p.trouble.yield && !p.trouble.ready) return { text: `${TROUBLES[p.trouble.kind].name} tomorrow. Two people have advice.`, dialog: 'hall-box' };
   const far = done.find((h) => !supply(city, h));
   if (far) return join(far, 'No road leads to this home. Build one.') || { item: far, text: 'No road leads to this home.' };
   const eaten = use.grain + use.bread * 1.5, won = rate.grain + rate.bread * 1.5 + Math.max(0, -Math.min(0, rate.flour)); // flour on its way to the oven is not lost
@@ -151,11 +153,28 @@ function advice(city) {
   const grown = STAGES[city.best + 1];
   if (grown && folk < grown.from && space < 10 && larder(city) >= 24) return work('home', `A ${low(grown.name)} needs ${grown.from} people. Build one more home.`);
   if (grown && folk < grown.from) return { text: `A ${low(grown.name)} needs ${grown.from} people${grown.crafts ? ` and ${grown.crafts} crafts` : ''}. ${larder(city) < FOLK.larder ? 'Newcomers want to see more food in the store.' : 'Newcomers are on their way.'}`, dialog: 'hall-box', wait: true };
+  const due = chores(city, work, pays); // two different ones a day, so that nobody has to follow
+  if (due.length) return due[Math.floor(city.minutes / 720) % due.length];
   if (hope) return hope;
-  const crowded = !city.party && done.find((i) => doing(city, i).word === 'crowded');
-  if (crowded) return { item: crowded, text: 'Too many homes touch this one.' };
   const goal = GOALS.find((g) => !city.done.includes(g.id));
   return goal ? { text: goal.text, dialog: 'goal-box' } : { text: 'Meet your citizens.', dialog: 'folk-box' };
+}
+/** What a large city can do again and again while it waits. `chore` is the name under which the page notes the day it was done. */
+function chores(city, work, pays) {
+  if (city.best < 2) return [];
+  const has = (kind) => city.items.some((i) => i.kind === kind), did = city.polis?.did || {}, now = today(city), all = [], most = room(city);
+  const add = (chore, days, step) => { if (step && !(now - (did[chore] ?? -99) < days)) all.push({ ...step, chore }); };
+  for (const [kind, text] of [['quay', 'Build a landing place. Travellers come there to swap.'], ['moot', 'Build a moot under the linden. A quarrel ends sooner there.'], ['shrine', 'Build a shrine. The homes around it like it.']]) if (!has(kind) && !closed(city, kind) && pays(KINDS[kind].cost) && suggestion(city, kind)) add(kind, 2, work(kind, text));
+  for (const a of guestsOf(city)) if (spot(city, a)) add(`guest-${a}`, 14, { guest: a, text: `The ${low(ANIMALS[a].name)} lives in your city. Hear what it knows.` });
+  if (city.folk?.all && waiting(city).length) add('talk', 1, { text: 'Somebody wants to speak with you.', dialog: 'folk-box' });
+  if (!city.trip && ready(city).length && !shutGoal(city, 'forest') && !rations(city, 'forest', 15).lacks) add('trip', 2, { text: 'Your company is rested. Choose where it goes next.', dialog: 'trip-box' });
+  if (Object.keys(UNITS).some((u) => !untrained(city, u))) add('train', 3, { text: 'Your city can train one more unit.', dialog: 'trip-box' });
+  if (!city.party && pays(banquet(city))) add('feast', 6, { text: 'There is beer enough for a feast.', dialog: 'hall-box', at: 'feast' });
+  const full = GOODS.find((g) => city.goods[g] >= most * 0.9); if (full && landed(city) && swapped(city).length < swapsOf(city)) add('swap', 2, { text: `Your store is full of ${full}. See what travellers give for it.`, dialog: 'swap-box' });
+  if (city.polis?.fair?.held && !city.polis.fair.until) add('market', 7, { item: city.items.find((i) => i.kind === 'market'), text: 'See what the neighbours left on the market square.' });
+  add('stroll', 4, { walk: true, text: 'Take a walk through your city and greet the people.' });
+  const crowded = !city.party && city.items.find((i) => i.kind === 'home' && !i.left && doing(city, i).word === 'crowded'); if (crowded) add('crowded', 7, { item: crowded, text: 'Too many homes touch this one.' });
+  return all;
 }
 /** Small things to do while a camp or a village has to wait for people or goods, once each and some hours apart. */
 export const SMALL = {

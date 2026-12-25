@@ -5,7 +5,7 @@ import { banquet, bored, goOn, plenty, portion, repairs, waits, CARGO, GATES, GO
 import { asksFor, MEAL, STEPS, TOOLED, TOOLS, bake, closed, heardOf, hindered, knows, learn, recipe, spare } from './craft.js';
 import { CREW, brimful, rations, spareGrain, ORDERS, PACK, PLACES, SPARE, UNITS, along, bandOf, depart, hold, marching, outfit, ready, shutGoal, train, units, untrained } from './journey.js';
 import { chart } from './journey-map.js';
-import { ADVISERS, LAWS, LAW_STAGE, TOLLS, TROUBLES, VOICES, answer, asks, borders, chain, counsel, decree, groups, letCome, listened, polisOf, surge } from './polis.js';
+import { ADVISERS, LAWS, LAW_STAGE, TOLLS, TROUBLES, VOICES, answer, asks, borders, chain, counsel, decree, groups, letCome, listened, polisOf, prepared, today, surge } from './polis.js';
 import { daylight, nextStep, streets, suggestion, stillFrame } from './city-view.js';
 import { soldier, Picture, TILTS, ZOOMS, figure, goodIcon, landscape, person } from './city-draw.js';
 import { beside, doorstep, faceOf, free, greeting, mayor, route, step } from './mayor.js';
@@ -242,7 +242,7 @@ function show() {
   if (wishes.guide) {
     const step = nextStep(city);
     words($('next'), step.text);
-    words($('hint'), step.kind ? `Find a place · ${KINDS[step.kind].name}` : step.walk ? 'Walk' : step.item ? (step.item.kind === 'home' ? 'Visit home' : `Go there · ${title(step.item)}`) : $(step.dialog).querySelector('h2').textContent);
+    words($('hint'), step.kind ? `Find a place · ${KINDS[step.kind].name}` : step.walk ? 'Walk' : step.guest ? 'Visit' : step.item ? (step.item.kind === 'home' ? 'Visit home' : `Go there · ${title(step.item)}`) : $(step.dialog).querySelector('h2').textContent);
   }
   $('tray').hidden = group < 0;
   [...$('dock').children].forEach((b, i) => { const [, , kinds] = GROUPS[i]; if (kinds.length > 1) b.setAttribute('aria-expanded', String(i === group)); b.setAttribute('aria-pressed', String(kinds.includes(tool))); });
@@ -379,7 +379,7 @@ function council() {
     sat = key;
     const at = $('hall-box').contains(document.activeElement) && document.activeElement.closest('#trouble,#says,#asks');
     $('trouble').hidden = !t;
-    if (t) $('trouble').replaceChildren(el('h3', '', `${t.name}, tomorrow at dawn`), el('p', '', t.tell), el('p', '', el('b', '', 'Prepare: '), t.keep), el('p', '', el('b', '', `${t.let}: `), t.does), el('div', 'acts', button(t.let, () => letCome(city, !p.trouble.yield), p.trouble.yield)), el('p', 'quiet small', 'Both are good answers. Nothing is ever destroyed, and nobody dies.'));
+    if (t) $('trouble').replaceChildren(el('h3', '', `${t.name}, tomorrow at dawn`), el('p', '', t.tell), el('p', '', el('b', '', 'Prepare: '), t.keep), el('p', '', el('b', '', `${t.let}: `), t.does), el('div', 'acts', button(t.let, () => letCome(city, !p.trouble.yield), p.trouble.yield), button('We have prepared', () => prepared(city), Boolean(p.trouble.ready))), el('p', 'quiet small', 'Both are good answers. Nothing is ever destroyed, and nobody dies.'));
     $('says').hidden = !said && !t;
     const speak = said || (t && { stoic: t.stoic, cynic: t.cynic });
     if (speak) $('says').replaceChildren(...(said && said.moment !== 'trouble' ? [el('p', '', said.text)] : []), ...['stoic', 'cynic'].map((k) => el('p', 'said', el('b', '', `${ADVISERS[k].name}, ${ADVISERS[k].about}: `), speak[k])), ...(said && said.moment !== 'trouble' ? [el('div', 'acts', button('I have heard you both', () => listened(city, said.moment)))] : []));
@@ -579,6 +579,8 @@ const box = (id) => { shut(); me.keys.clear(); counted = ''; $(id).showModal(); 
 $('suggest').addEventListener('click', () => {
   const step = nextStep(city);
   if (step.small) { (city.polis.tried ||= []).push(step.small); city.polis.rest = city.minutes + BREATH; keep(); }
+  if (step.chore) { (city.polis.did ||= {})[step.chore] = today(city); keep(); }
+  if (step.guest) { see(step.guest); askGuest(step.guest); return; }
   if (step.walk) { walk(); return; }
   if (step.dialog) { box(step.dialog); if (step.at) { const at = $(step.at); at.scrollIntoView({ block: 'start' }); at.focus({ preventScroll: true }); } return; }
   if (!step.kind && !step.item) { tell(step.text); return; }
