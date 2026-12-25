@@ -2,6 +2,7 @@
 	import { app } from '#lib/app.svelte.ts';
 	import type { Drafted } from '#lib/types.ts';
 	import { nice, written } from '#lib/words.ts';
+	import { t } from '#lib/tongue.ts';
 	import Form from './Form.svelte';
 	import Trial from './Trial.svelte';
 
@@ -54,7 +55,7 @@
 	}
 	async function act() {
 		onclose();
-		await app.sign({ do: 'propose', proposal: drafted() }, 'Proposed');
+		await app.sign({ do: 'propose', proposal: drafted() }, t('Proposed'));
 	}
 	let trying = $state<Drafted | null>(null);
 	function tryIt(e: MouseEvent & { currentTarget: HTMLButtonElement }) {
@@ -62,37 +63,37 @@
 	}
 </script>
 
-<Form title="A proposal" go="Go on" {act} {onclose}>
-	{#if app.look?.senate?.steers && app.look.civic?.games.some((g) => g.on)}<p class="note">The Games of Life are on. Until they end, whoever speaks for the Senate opens no new proposal.</p>{/if}
-	<p class="quiet">{app.look?.founder ? 'As the Founder you put it straight before the Assembly.' : 'Other members first have to support it. Then the talk and the vote begin.'}</p>
+<Form title={t('A proposal')} go={t('Go on')} {act} {onclose}>
+	{#if app.look?.senate?.steers && app.look.civic?.games.some((g) => g.on)}<p class="note">{t('The Games of Life are on. Until they end, whoever speaks for the Senate opens no new proposal.')}</p>{/if}
+	<p class="quiet">{app.look?.founder ? t('As the Founder you put it straight before the Assembly.') : t('Other members first have to support it. Then the talk and the vote begin.')}</p>
 	<!-- svelte-ignore a11y_autofocus -->
-	<label>Title<input bind:value={f.title} required maxlength="140" autocomplete="off" autofocus /></label>
-	<label>What and why<textarea bind:value={f.summary} maxlength="2000"></textarea></label>
-	<fieldset class="pick"><legend>What happens if it passes?</legend>
-		{#each [...can, ...more] as c (c.is)}<label><input type="radio" name="action" value={c.is} bind:group={f.action} /><span>{c.says}</span></label>{/each}
+	<label>{t('Title')}<input bind:value={f.title} required maxlength="140" autocomplete="off" autofocus /></label>
+	<label>{t('What and why')}<textarea bind:value={f.summary} maxlength="2000"></textarea></label>
+	<fieldset class="pick"><legend>{t('What happens if it passes?')}</legend>
+		{#each [...can, ...more] as c (c.is)}<label><input type="radio" name="action" value={c.is} bind:group={f.action} /><span>{t(c.says)}</span></label>{/each}
 	</fieldset>
-	{#if f.action === 'let_in'}<p class="quiet">This takes two decisions, because only a member can get a licence. The first one makes them a member. Then propose the same again: they get a licence for three years, and the treasury sends them {nice(letInAmount)} DUKT, which is the bond and one for fees.</p>{/if}
-	{#if recall}<p class="quiet">A recall is voted in secret: ballots go in sealed, and everyone opens their own once the vote is closed.</p>{/if}
-	{#if f.action === 'recall_senator'}<label>Which senator?<select bind:value={f.seat}>{#each sitting as x (x.seat)}<option value={x.seat}>{x.seat}: {x.holder?.name}, {x.name}</option>{/each}</select></label>{/if}
+	{#if f.action === 'let_in'}<p class="quiet">{t('This takes two decisions, because only a member can get a licence. The first one makes them a member. Then propose the same again: they get a licence for three years, and the treasury sends them {0} DUKT, which is the bond and one for fees.', nice(letInAmount))}</p>{/if}
+	{#if recall}<p class="quiet">{t('A recall is voted in secret: ballots go in sealed, and everyone opens their own once the vote is closed.')}</p>{/if}
+	{#if f.action === 'recall_senator'}<label>{t('Which senator?')}<select bind:value={f.seat}>{#each sitting as x (x.seat)}<option value={x.seat}>{x.seat}: {x.holder?.name}, {x.name}</option>{/each}</select></label>{/if}
 	{#if f.action === 'programme'}
-		<label>Which field?<select bind:value={f.seat}>{#each seats as x (x.seat)}<option value={x.seat}>{x.seat}: {x.name}</option>{/each}</select></label>
-		<p class="quiet">All 27 fields share a small part of the treasury each year, and one grant takes at most a quarter of its field’s part. Never to a senator, nor to the Founder while they steer.</p>
+		<label>{t('Which field?')}<select bind:value={f.seat}>{#each seats as x (x.seat)}<option value={x.seat}>{x.seat}: {x.name}</option>{/each}</select></label>
+		<p class="quiet">{t('All 27 fields share a small part of the treasury each year, and one grant takes at most a quarter of its field’s part. Never to a senator, nor to the Founder while they steer.')}</p>
 		{#each grants as g, i (i)}
-			<fieldset class="paper"><legend>Grant {i + 1}</legend>
-				<label>To whom?<input bind:value={g.to} required autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="dukat1…" /></label>
-				<label>How many DUKT?<input bind:value={g.amount} required inputmode="decimal" autocomplete="off" /></label>
-				<label>What will be made?<input bind:value={g.purpose} required maxlength="200" autocomplete="off" /></label>
+			<fieldset class="paper"><legend>{t('Grant {0}', i + 1)}</legend>
+				<label>{t('To whom?')}<input bind:value={g.to} required autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="dukat1…" /></label>
+				<label>{t('How many DUKT')}<input bind:value={g.amount} required inputmode="decimal" autocomplete="off" /></label>
+				<label>{t('What will be made?')}<input bind:value={g.purpose} required maxlength="200" autocomplete="off" /></label>
 			</fieldset>
 		{/each}
-		<div class="row"><button type="button" onclick={() => grants.push({ to: '', amount: '', purpose: '' })}>One more grant</button>{#if grants.length > 1}<button type="button" onclick={() => grants.pop()}>One less</button>{/if}</div>
+		<div class="row"><button type="button" onclick={() => grants.push({ to: '', amount: '', purpose: '' })}>{t('One more grant')}</button>{#if grants.length > 1}<button type="button" onclick={() => grants.pop()}>{t('One less')}</button>{/if}</div>
 	{/if}
-	{#if f.action === 'ratify_pause'}<label>For how many days?<small>Up to 30. With 0 the pause ends</small><input type="number" min="0" max="30" bind:value={f.days} required /></label>{/if}
-	{#if f.action === 'give_honour'}<label>Which translation?<input bind:value={f.text} required maxlength="100" autocomplete="off" placeholder="The game in Polish" /></label>{/if}
-	{#if f.action === 'exactly'}<label>The change, as the contracts read it<small>For example after how many days a new member’s vote counts. The chain refuses what the Charter does not allow</small><textarea bind:value={f.text} required spellcheck="false" autocapitalize="none" placeholder={'{"set_maturity":{"days":40}}'}></textarea></label>{/if}
-	{#if named}<label>Whose address?<input bind:value={f.who} required autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="dukat1…" /></label>{/if}
-	{#if paid}<label>How many DUKT<input bind:value={f.amount} required inputmode="decimal" autocomplete="off" /></label>{/if}
-	<label>A link to more<small>You can leave this empty</small><input bind:value={f.link} autocomplete="off" spellcheck="false" autocapitalize="none" /></label>
-	{#if !recall}<label>Which vote?<select bind:value={f.kind}><option value="ordinary">Ordinary: more than half</option><option value="charter">Change to the Charter: two thirds, twice</option></select></label>{/if}
-	{#if f.action}<div class="row"><p class="quiet small">See what it would change today. Nothing is sent.</p><button type="button" onclick={tryIt}>Try it on a copy</button></div>{/if}
+	{#if f.action === 'ratify_pause'}<label>{t('For how many days?')}<small>{t('Up to 30. With 0 the pause ends')}</small><input type="number" min="0" max="30" bind:value={f.days} required /></label>{/if}
+	{#if f.action === 'give_honour'}<label>{t('Which translation?')}<input bind:value={f.text} required maxlength="100" autocomplete="off" placeholder={t('The game in Polish')} /></label>{/if}
+	{#if f.action === 'exactly'}<label>{t('The change, as the contracts read it')}<small>{t('For example after how many days a new member’s vote counts. The chain refuses what the Charter does not allow')}</small><textarea bind:value={f.text} required spellcheck="false" autocapitalize="none" placeholder={'{"set_maturity":{"days":40}}'}></textarea></label>{/if}
+	{#if named}<label>{t('Whose address?')}<input bind:value={f.who} required autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="dukat1…" /></label>{/if}
+	{#if paid}<label>{t('How many DUKT')}<input bind:value={f.amount} required inputmode="decimal" autocomplete="off" /></label>{/if}
+	<label>{t('A link to more')}<small>{t('You can leave this empty')}</small><input bind:value={f.link} autocomplete="off" spellcheck="false" autocapitalize="none" /></label>
+	{#if !recall}<label>{t('Which vote?')}<select bind:value={f.kind}><option value="ordinary">{t('Ordinary: more than half')}</option><option value="charter">{t('Change to the Charter: two thirds, twice')}</option></select></label>{/if}
+	{#if f.action}<div class="row"><p class="quiet small">{t('See what it would change today. Nothing is sent.')}</p><button type="button" onclick={tryIt}>{t('Try it on a copy')}</button></div>{/if}
 </Form>
 {#if trying}<Trial title={trying.title} of={{ intent: written({ do: 'propose', proposal: trying }) }} onclose={() => (trying = null)} />{/if}
