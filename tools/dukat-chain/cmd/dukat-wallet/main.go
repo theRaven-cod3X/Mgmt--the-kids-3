@@ -469,7 +469,7 @@ func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func
 					return err
 				}
 			} else if j.address == "" {
-				return errors.New("this practice chain's juries know no pay. It came with a newer dukatd, and needs a new chain")
+				return errors.New("this practice chain's juries know no pay. It came with a newer version of the chain's program")
 			} else {
 				draft.Action, draft.Who, draft.Amount = "pay", j.address, fillJuries
 			}
