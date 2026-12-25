@@ -119,7 +119,7 @@ func onlyHere(at string, next http.Handler) http.Handler {
 func pageHandler(node, dir string, files, shell fs.FS) http.Handler {
 	mux := http.NewServeMux()
 	looking := &miner{}
-	out := &walks{all: map[string]*walk{}, sails: map[string]*crossing{}, planets: map[uint32]planet{}, guests: map[string]bool{}, dir: dir}
+	out := &walks{all: map[string]*walk{}, sails: map[string]*crossing{}, planets: map[uint32]planet{}, guests: map[string]bool{}, heard: map[string]*echo{}, dir: dir}
 	static := func(files fs.FS, more string) http.Handler {
 		serve := http.FileServerFS(files)
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -222,6 +222,17 @@ func pageHandler(node, dir string, files, shell fs.FS) http.Handler {
 			return nil, err
 		}
 		return out.look(r.Context(), c, number, who)
+	})
+	answer("GET /api/realm/echoes", func(r *http.Request, c *chain) (any, error) {
+		who, err := whose(r)
+		if err != nil {
+			return nil, err
+		}
+		number, err := planetIn(r)
+		if err != nil {
+			return nil, err
+		}
+		return out.echoes(r.Context(), c, number, r.URL.Query().Get("start"), who)
 	})
 	answer("GET /api/planets", func(r *http.Request, c *chain) (any, error) {
 		who, err := whose(r)
