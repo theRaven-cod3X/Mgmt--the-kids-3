@@ -1,0 +1,53 @@
+<script lang="ts">
+	// What this computer can do for Pip beside keeping blocks (docs/PIP-NODE.md). Only the wallet that runs the validator offers it.
+	import { wallet } from '#lib/api.ts';
+	import { app } from '#lib/app.svelte.ts';
+	import { coins, heard, nice, t } from '#lib/tongue.ts';
+	import type { Jobs } from '#lib/types.ts';
+	import { nothing } from '#lib/words.ts';
+
+	const JOBS = $derived<Record<string, string>>({ answer: t('Answer questions as Pip'), characters: t('Play the characters of the world game'), train: t('Teach Pip’s model when the Assembly posts a task') });
+	let now = $state<Jobs | null>(null);
+	/** What is ticked. Nothing yet means: as the chain has it. */
+	let ticked = $state<string[] | null>(null);
+	const has = $derived(now?.mine?.jobs ?? []);
+	const wants = $derived(ticked ?? has);
+	const changed = $derived(wants.length !== has.length || wants.some((j) => !has.includes(j)));
+	const duty = $derived(now?.mine?.duty ?? '');
+	const empty = $derived(nothing(now?.pool));
+
+	const who = $derived(app.me?.address);
+	const height = $derived(app.node?.height);
+	$effect(() => {
+		void height;
+		if (who) wallet<Jobs>('jobs', { address: who }).then((got) => (now = got), () => {}); // the room above says why the node is silent
+	});
+	const tick = (job: string, on: boolean) => (ticked = Object.keys(JOBS).filter((j) => (j === job ? on : wants.includes(j))));
+	async function offer() {
+		if (await app.sign({ do: 'offer_jobs', jobs: wants }, t('The chain knows which jobs you take'))) ticked = null;
+	}
+</script>
+
+{#if now}
+	<div class="block" style="margin-top:14px">
+		<h2>{t('Jobs for Pip')}</h2>
+		<p class="quiet" style="margin:8px 0 14px">{t('Your computer can also work for Pip. The chain gives it one job a day, at midnight UTC. The weight of your validator stays the same.')}</p>
+		<fieldset class="ticks" style="margin:0"><legend class="hush">{t('Jobs for Pip')}</legend>
+			{#each Object.entries(JOBS) as [job, does] (job)}<label class="tick"><input type="checkbox" checked={wants.includes(job)} onchange={(e) => tick(job, e.currentTarget.checked)} /><span>{does}</span></label>{/each}
+		</fieldset>
+		{#if changed}<div class="acts" style="margin-top:14px"><button class="go" onclick={offer}>{wants.length ? t('Offer these jobs') : t('Take no more jobs')}</button>{#if ticked}<button class="cancel" onclick={() => (ticked = null)}>{t('Cancel')}</button>{/if}</div>{/if}
+		{#if has.length || !nothing(now.mine?.earned)}
+			<dl class="facts" style="margin-top:18px">
+				<div><dt>{t('Today’s job')}</dt><dd>{duty ? (JOBS[duty] ?? duty) : t('None yet. The next sharing is at midnight UTC.')}</dd></div>
+				<div><dt>{t('Earned with jobs')}</dt><dd>{nothing(now.mine?.earned) ? t('Nothing so far') : coins(now.mine?.earned)}</dd></div>
+			</dl>
+		{/if}
+		{#if duty && duty !== 'train'}
+			{#if now.mine?.reported}<p style="margin-top:14px">{t('You reported today')}</p>
+			{:else}<p style="margin-top:14px">{t('Report once before midnight UTC. Without a report this day is not paid.')}</p>{/if}
+			{#if now.pip}<p class="note" style="margin-top:10px">{heard(now.pip[0].toUpperCase() + now.pip.slice(1) + '.')}</p>
+			{:else}<div class="acts" style="margin-top:12px"><button class={now.mine?.reported ? '' : 'go'} onclick={() => app.sign({ do: 'report_day' }, t('You reported today'))}>{t('Report today’s work')}</button></div>{/if}
+		{/if}
+		<p class={empty ? 'note' : 'quiet small'} style="margin-top:14px">{empty ? t('The pool for these jobs is empty, so they pay nothing now. The Assembly can fill it by a vote.') : t('The pool holds {0} DUKT for this. Each day everyone who had a job and reported shares a hundredth of it.', nice(now.pool))}</p>
+	</div>
+{/if}

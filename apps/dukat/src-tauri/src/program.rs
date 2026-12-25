@@ -8,7 +8,7 @@ use std::{
     sync::LazyLock,
 };
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::parts;
 
@@ -21,7 +21,7 @@ pub struct Program {
 }
 
 /// What is worth a message on the desktop. The words are here, so the window can send no others.
-#[derive(Clone, Copy, Debug, Deserialize)]
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Alarm {
     Asleep,
@@ -57,6 +57,11 @@ impl Alarm {
     }
 }
 
+/// A language that the messages have, by its short name.
+pub fn is_tongue(tongue: &str) -> bool {
+    WORDS.contains_key(tongue)
+}
+
 fn mark(path: &Path) -> Option<Mark> {
     let is = path.metadata().ok().filter(|m| m.is_file())?;
     #[cfg(unix)]
@@ -76,6 +81,10 @@ impl Program {
     /// The file this window was started from. An AppImage is one file, and what runs is inside it.
     pub fn here() -> Self {
         Self::new(std::env::var_os("APPIMAGE").map(PathBuf::from).or_else(|| std::env::current_exe().ok()).unwrap_or_default())
+    }
+
+    pub fn path(&self) -> &Path {
+        &self.path
     }
 
     /// Another version was put in its place. While it is being copied there may be none, and that does not count.

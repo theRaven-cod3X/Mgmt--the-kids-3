@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tokio::sync::{Mutex, OnceCell};
 
-use crate::parts;
+use crate::{parts, program::Alarm};
 
 const UNIT: &str = "dukat-laptop.service";
 const RPC: &str = "http://127.0.0.1:26657";
@@ -154,6 +154,10 @@ const LOOK_BACK: i64 = 1000;
 const BLOCKS: i64 = 20;
 /// Asks the chain which version comes next.
 const PLAN: &str = "abci_query?path=%22/cosmos.upgrade.v1beta1.Query/CurrentPlan%22";
+/// Asks it for the validators, in the order of their addresses and no more than a hundred.
+const VALIDATORS: &str = "abci_query?path=%22/cosmos.staking.v1beta1.Query/Validators%22";
+/// No block for so many seconds is too long. The window says the same (src/lib/app.svelte.ts).
+const LATE: u64 = 60;
 
 pub struct Node {
     script: PathBuf,
@@ -383,6 +387,40 @@ impl Node {
         s
     }
 
+    /// What this computer's validator needs somebody for, while no window looks. Somebody who stopped the node knows it:
+    /// then its service is off, and that is no alarm.
+    pub async fn alarm(&self) -> Option<Alarm> {
+        let chain = self.chain();
+        let runs = first_word(&chain.join("program.sha256"));
+        if runs.is_empty() || !chain.join("config/genesis.json").is_file() {
+            return None;
+        }
+        let kept = first_word(&chain.join("kept-version")).parse().ok();
+        if read_json(&chain.join("data/upgrade-info.json")).and_then(|note| waits_for(&note, &runs, kept, "")).is_some() {
+            return Some(Alarm::Waits);
+        }
+        if run("systemctl", &["--user", "is-active", "--quiet", UNIT]).await.is_none() {
+            return run("systemctl", &["--user", "is-enabled", "--quiet", UNIT]).await.map(|_| Alarm::Asleep);
+        }
+        // It runs and says nothing. Whoever hears of it has waited through a few looks, so this is no slow beginning.
+        let Some(about) = rpc("status").await else { return Some(Alarm::Asleep) };
+        let sync = &about["sync_info"];
+        if sync["catching_up"].as_bool().unwrap_or_default() {
+            return None;
+        }
+        if number(&about["validator_info"]["voting_power"]) == 0 {
+            let card = read_json(&chain.join("card.json"));
+            let signer = card.as_ref().and_then(|c| c["signer"].as_str()).unwrap_or_default();
+            let said = rpc(VALIDATORS).await;
+            if said.as_ref().and_then(answer).and_then(|all| is_jailed(&all, signer)).unwrap_or_default() {
+                return Some(Alarm::Jailed);
+            }
+        }
+        let last = seconds(sync["latest_block_time"].as_str()?)?;
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?.as_secs();
+        (now.saturating_sub(last) > LATE).then_some(Alarm::Late)
+    }
+
     fn source(&self) -> PathBuf {
         self.script.parent().unwrap_or(Path::new("/")).join("../tools/dukat-chain")
     }
@@ -530,6 +568,28 @@ fn planned(said: &[u8], brought: &str) -> Option<Next> {
         }
     }
     Some(next)
+}
+
+/// Whether the validator with this key is out. Reads QueryValidatorsResponse { 1: Validator { 2: Any { 2: key { 1 } },
+/// 3: jailed } }. None if there is no such validator.
+fn is_jailed(said: &[u8], signer: &str) -> Option<bool> {
+    let key = base64::engine::general_purpose::STANDARD.decode(signer).ok().filter(|k| !k.is_empty())?;
+    let part = |of, n| fields(of).and_then(|all| all.into_iter().find(|f| f.0 == n)).map(|f| f.2);
+    fields(said)?.into_iter().filter(|f| f.0 == 1).find_map(|(.., one)| {
+        let is = part(part(part(one, 2)?, 2)?, 1)?;
+        (is == key).then(|| fields(one).is_some_and(|all| all.iter().any(|f| f.0 == 3 && f.1 == 1)))
+    })
+}
+
+/// Seconds since 1970 of a time such as 2026-12-25T13:49:07.123Z, as the node writes them.
+fn seconds(time: &str) -> Option<u64> {
+    let mut parts = time.split(['-', 'T', ':', '.', 'Z']).map(|p| p.parse::<u64>().ok());
+    let mut next = || parts.next().flatten();
+    let (year, month, day, hour, minute, second) = (next()?, next()?, next()?, next()?, next()?, next()?);
+    // The year begins in March here, so the odd day comes last.
+    let (y, m) = if month > 2 { (year, month - 3) } else { (year.checked_sub(1)?, month + 9) };
+    let days = (y * 365 + y / 4 - y / 100 + y / 400 + (m * 153 + 2) / 5 + day).checked_sub(719_469)?;
+    Some(((days * 24 + hour) * 60 + minute) * 60 + second)
 }
 
 /// The fields of a protobuf message: number, value if it is a varint, bytes if it has a length.
@@ -706,6 +766,32 @@ mod tests {
         assert_eq!(waits_for(&note, "bb", None, "bb"), None);
         assert_eq!(waits_for(&note, "aa", Some(14), "bb"), None);
         assert_eq!(waits_for(&Value::Null, "aa", None, "bb"), None);
+    }
+
+    #[test]
+    fn a_time_of_the_node_is_read() {
+        assert_eq!(seconds("1970-01-01T00:00:00Z"), Some(0));
+        assert_eq!(seconds("2026-12-25T13:49:07.123456789Z"), Some(1_798_206_547));
+        assert_eq!(seconds("2028-02-29T23:59:59Z"), Some(1_835_481_599));
+        assert_eq!(seconds("0001-01-01T00:00:00Z"), None);
+        assert_eq!(seconds("soon"), None);
+    }
+
+    #[test]
+    fn a_validator_that_is_out_is_found_by_its_key() {
+        // Two validators with the keys "ab" and "cd". The second is out.
+        let one = |key: &str, out: bool| {
+            let mut v = b"\x0a\x01x\x12\x09\x0a\x01t\x12\x04\x0a\x02".to_vec();
+            v.extend(key.as_bytes());
+            v.extend(if out { &b"\x18\x01"[..] } else { b"" });
+            [vec![0x0a, v.len() as u8], v].concat()
+        };
+        let all = [one("ab", false), one("cd", true)].concat();
+        let key = |k: &str| base64::engine::general_purpose::STANDARD.encode(k);
+        assert_eq!(is_jailed(&all, &key("ab")), Some(false));
+        assert_eq!(is_jailed(&all, &key("cd")), Some(true));
+        assert_eq!(is_jailed(&all, &key("ef")), None);
+        assert_eq!(is_jailed(&all, ""), None);
     }
 
     #[test]

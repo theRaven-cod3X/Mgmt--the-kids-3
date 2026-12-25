@@ -49,6 +49,8 @@ dukat-wallet jobs                             # who does what today, and what it
 dukat-wallet report WALLET                    # once a day, free. A later report on the same day replaces it
 ```
 
+The [desktop app](DESKTOP-APP.md) does the same with buttons, in the cockpit of *My validator*.
+
 [How the chain shares out the jobs](../tools/dukat-chain/README.md#jobs-for-pips-model)
 
 The chain comes first. The model gets half of the processors at the lowest priority and at most 4 GB of memory, and works on one question at a time. It has its own service, so if it crashes, blocks go on. Both services see only their own folder, so they cannot read a wallet or the key that signs blocks.

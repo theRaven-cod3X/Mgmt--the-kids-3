@@ -4,7 +4,7 @@
 	import { page } from '$app/state';
 	import { untrack } from 'svelte';
 	import { afterNavigate, goto } from '$app/navigation';
-	import { alarm, versionOpen } from '#lib/api.ts';
+	import { alarm, versionOpen, watch } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import { crowd } from '#lib/crowd.svelte.ts';
 	import type { Icon } from '#lib/icons.ts';
@@ -60,7 +60,8 @@
 		[
 			{ at: '/worlds', name: 'Play Pip', icon: 'worlds', main: true },
 			{ at: '/city', name: 'Kocúrkovo', icon: 'city' },
-			{ at: '/world', name: 'Big world', icon: 'temple' }
+			{ at: '/world', name: 'Big world', icon: 'temple' },
+			{ at: '/planet', name: 'Planet', icon: 'planet' }
 		],
 		[
 			{ at: '/', name: 'Wallet', icon: 'wallet' },
@@ -122,6 +123,11 @@
 			if (play.kept.alarms && !document.hasFocus()) void alarm(now);
 		}, LASTS);
 		return () => clearTimeout(timer);
+	});
+	// While this app is closed, a timer of this user looks instead, if there is a validator here to look after.
+	const watched = $derived(app.node ? play.kept.alarms && app.node.chain : null);
+	$effect(() => {
+		if (watched !== null) watch(watched).then(() => (app.unwatched = false), () => (app.unwatched = watched));
 	});
 	let renewing = $state(false);
 

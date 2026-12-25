@@ -205,6 +205,12 @@ func (d *desk) answer(ctx context.Context, do string, a ask) (any, error) {
 		return c.today(ctx, a.Day, a.Film, time.Now())
 	case "search":
 		return object{}, d.looking.seek(ctx, c, who, a.World, a.Planet)
+	case "jobs":
+		return c.jobsOf(ctx, who, pipStatus)
+	case "planet":
+		return c.planet(ctx)
+	case "planet_picture":
+		return c.planetPicture(ctx)
 	case "try": // a proposal by its number, or the one in the intent. Nothing is signed or sent
 		return c.try(ctx, a.Proposal, a.Intent.Proposal)
 	case "prepare":
@@ -423,6 +429,11 @@ func (d *desk) prepare(ctx context.Context, c *chain, wallet string, in intent) 
 	}
 	if isSecret(in.Do) {
 		if err := c.secret(ctx, s, d.dir, who, &in); err != nil {
+			return nil, err
+		}
+	}
+	if in.Do == "report_day" { // the count of the Pip on this computer, whatever the window says
+		if in.Waited, err = askPip(ctx, pipStatus); err != nil {
 			return nil, err
 		}
 	}

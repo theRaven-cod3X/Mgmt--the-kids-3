@@ -16,6 +16,7 @@ mod pipe;
 mod practice;
 mod program;
 mod wallet;
+mod watch;
 
 use std::{
     fs::OpenOptions,
@@ -184,6 +185,16 @@ async fn alarm(about: Alarm, tongue: String) {
     program::tell(about, &tongue).await;
 }
 
+/// Looks after the validator also while this app is closed, or no longer.
+#[tauri::command]
+async fn watch(on: bool, tongue: String, app: AppHandle, program: State<'_, Program>) -> Result<(), String> {
+    if !program::is_tongue(&tongue) {
+        return Err("this app does not speak that language".into());
+    }
+    let home = app.path().home_dir().map_err(|e| e.to_string())?;
+    watch::set(on, &home, program.path(), &tongue).await
+}
+
 /// The folder for downloads. The files the window can save go there and nowhere else.
 struct Downloads(PathBuf);
 
@@ -265,6 +276,16 @@ fn planet_save(piece: land::Piece, downloads: State<'_, Downloads>) -> Result<St
     )
 }
 
+/// What the timer starts (watch.rs): one look at the validator, without a window.
+pub fn look() {
+    let tongue = std::env::args().nth(2).unwrap_or_default();
+    let Some(home) = std::env::var_os("HOME").map(PathBuf::from) else { return };
+    tauri::async_runtime::block_on(watch::look(home, &tongue));
+}
+
+/// The first word after the program's name that asks for it.
+pub const LOOK: &str = watch::FLAG;
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -316,6 +337,7 @@ pub fn run() {
             version,
             version_open,
             alarm,
+            watch,
             life_step,
             life_save,
             life_open,

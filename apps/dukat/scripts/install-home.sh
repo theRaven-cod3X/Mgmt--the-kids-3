@@ -8,10 +8,16 @@ set -euo pipefail
 here="$(dirname "$(realpath "$0")")"
 app="$HOME/.local/opt/dukat-desktop"
 entry="$HOME/.local/share/applications/dukat-desktop.desktop"
-if pgrep -u "$(id -u)" -x dukat-desktop > /dev/null; then echo "Close the app first." >&2; exit 1; fi
+for p in $(pgrep -u "$(id -u)" -x dukat-desktop || true); do
+  # The minute's look at the validator is over in a moment, and no window.
+  if ! tr '\0' '\n' < "/proc/$p/cmdline" 2> /dev/null | grep -qx -- --watch && [ -e "/proc/$p" ]; then echo "Close the app first." >&2; exit 1; fi
+done
 case "${1:-install}" in
   install) ;;
-  remove) rm -rf "$app" "$entry"; echo "The app is gone. Your wallets and your chain are still here."; exit ;;
+  remove)
+    systemctl --user disable --quiet --now dukat-watch.timer 2> /dev/null || true
+    rm -f "$HOME/.config/systemd/user/dukat-watch.timer" "$HOME/.config/systemd/user/dukat-watch.service"
+    rm -rf "$app" "$entry"; echo "The app is gone. Your wallets and your chain are still here."; exit ;;
   *) sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
 missing="$(ldd "$here/bin/dukat-desktop" | awk '/not found/ { print $1 }')"

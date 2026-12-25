@@ -4,6 +4,7 @@
 	import { seasonOf } from '#lib/season.ts';
 	import { count } from '#lib/words.ts';
 	import { goto } from '$app/navigation';
+	import { app } from '#lib/app.svelte.ts';
 	import Creature from '#lib/ui/Creature.svelte';
 	import Next from '#lib/ui/Next.svelte';
 	import Pixels from '#lib/ui/Pixels.svelte';
@@ -78,7 +79,8 @@
 		</select>
 	</label>
 	<div class="mood">
-	<label class="tick"><input type="checkbox" checked={play.kept.alarms} onchange={(e) => play.set('alarms', e.currentTarget.checked)} /><span>{t('A message on the desktop when your validator stops or the blocks do, while this app is open behind other windows')}</span></label>
+	<label class="tick"><input type="checkbox" checked={play.kept.alarms} onchange={(e) => play.set('alarms', e.currentTarget.checked)} /><span>{t('A message on the desktop when your validator stops or the blocks do, also while this app is closed')}</span></label>
+	{#if app.unwatched && play.kept.alarms}<p class="note">{t('This computer cannot look after it while the app is closed.')}</p>{/if}
 	<label class="tick"><input type="checkbox" checked={play.kept.guide} onchange={(e) => play.set('guide', e.currentTarget.checked)} /><span>{t('Pip helps from the corner')}</span></label>
 	<label class="tick"><input type="checkbox" checked={play.kept.seasons} onchange={(e) => play.set('seasons', e.currentTarget.checked)} /><span>{t('The seasons are here too. Now it is {0}', tongue === 'en' && !['birthday', 'christmas'].includes(now.id) ? now.name.toLowerCase() : now.name)}</span></label>
 	<label class="tick"><input type="checkbox" checked={play.kept.party} onchange={(e) => play.set('party', e.currentTarget.checked)} /><span>{t('Squares fly when a quest is done')}</span></label>

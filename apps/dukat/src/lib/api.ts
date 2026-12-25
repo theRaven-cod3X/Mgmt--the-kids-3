@@ -37,6 +37,8 @@ export const version = () => call<{ is: string; replaced: boolean }>('version');
 export const versionOpen = () => call<void>('version_open');
 /** A message on the desktop, for somebody who does not look at the window. */
 export const alarm = (about: Alarm) => call<void>('alarm', { about, tongue });
+/** Looks after the validator also while this app is closed (watch.rs), or no longer. */
+export const watch = (on: boolean) => call<void>('watch', { on, tongue });
 export const addresses = () => call<string[]>('addresses');
 
 // The Game of Life and the lands. A board travels as bytes, one for each square.

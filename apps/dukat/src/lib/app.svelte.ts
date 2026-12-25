@@ -28,6 +28,8 @@ class App {
 	node = $state<Node | null>(null);
 	/** The private way to somebody else's chain, or from guests to this one. */
 	net = $state<Net | null>(null);
+	/** Nothing can look after the validator while this app is closed. */
+	unwatched = $state(false);
 	version = $state({ is: '', replaced: false });
 	/** Why there is nothing to see of the chain. */
 	trouble = $state('');
