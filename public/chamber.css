@@ -220,6 +220,9 @@ main:has(.context){margin-top:1.65rem}
 .split,.trio,.stack,.counter,.panel,.menu{min-width:0}
 .split,.trio,.stack,.counter{display:grid;gap:var(--gap);align-items:start;grid-template-columns:minmax(0,1fr)}
 .split{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+.voices .split{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.voice>p:not(.muted){font-size:1.2em;line-height:1.55;text-wrap:pretty}
+.voice .muted{margin-top:auto}
 .trio{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
 .panel,dialog{background:linear-gradient(145deg,#222041,#191832);border:1px solid var(--line);border-radius:1.25rem;padding:clamp(1.1rem,2.1vw,1.7rem);box-shadow:inset 0 1px #ffffff04}
 .panel:not(details){display:flex;flex-direction:column;align-items:stretch;gap:1rem}
@@ -270,7 +273,7 @@ dialog::backdrop{background:#050318c9;backdrop-filter:blur(4px)}
   .tab{padding:.65rem;text-align:center;overflow-wrap:anywhere}
 }
 @media(max-width:52rem){
-  .trio,.split{grid-template-columns:minmax(0,1fr)}
+  .trio,.split,.voices .split{grid-template-columns:minmax(0,1fr)}
   .hero{display:block}
   .scene{position:relative;height:clamp(10rem,46vw,18rem)}
   .scene::after{background:linear-gradient(transparent 65%,#12132b)}
