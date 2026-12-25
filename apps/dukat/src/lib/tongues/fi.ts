@@ -381,8 +381,6 @@ export const words: Book = {
 	'Made in all': 'Tehty yhteensä',
 	'All the blocks this computer has made.': 'Kaikki lohkot, jotka tämä tietokone on tehnyt.',
 	'It has run without a break since {0}, and it goes on when you close this app.': 'Käynnissä tauotta, alkaen: {0}. Se jatkaa, kun suljet tämän sovelluksen.',
-	'In your newest block': 'Uusimmassa lohkossasi',
-	'The blocks before it, and what they left': 'Lohkot ennen sitä ja mitä niistä jäi',
 	'{0} of {1} kinds found': '{0} / {1} lajia löydetty',
 	'It is in full health': 'Se on täysin terve',
 	'{0} of 5 hearts': '{0} / 5 sydäntä',
@@ -1858,8 +1856,6 @@ export const words: Book = {
 	'Wants its planet “{0}”, with at least six big continents.': 'Haluaa oman planeettansa ”{0}”, jossa on ainakin kuusi suurta mannerta.',
 	'Its planet in the big world: **{0}**': 'Sen planeetta suuressa maailmassa: **{0}**',
 	'Take your stake back': 'Ota osuutesi takaisin',
-	'It collects payments and votes': 'Se kerää maksuja ja ääniä',
-	'A validator proposes it': 'Validaattori ehdottaa sitä',
 	'The validators sign it': 'Validaattorit allekirjoittavat sen',
 	'Your computer proposes this one.': 'Tätä ehdottaa sinun tietokoneesi.',
 	'Another validator proposes this one.': 'Tätä ehdottaa toinen validaattori.',
@@ -2049,6 +2045,14 @@ export const words: Book = {
 	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'Se toimii tässä ikkunassa, ja lompakkosi ”{0}” pelaa. Sovellus kysyy sinulta ennen kuin se allekirjoittaa mitään.',
 	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'Tämä sovellus säilyttää kaupunkisi tällä tietokoneella. Et tarvitse siihen lompakkoa, eikä ketju tiedä siitä mitään. Selaimessa aloittamasi kaupunki pysyy siellä.',
 	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**Lompakkosi pelaa.** Maat ja eläimet menevät lompakkoon, jonka valitsit tässä sovelluksessa. Selaimessa ne menevät Keplrissä olevaan.',
+	'Block {0} grows now': 'Lohko {0} kasvaa nyt',
+	'It is signed and finished. Its picture grows until the next block comes.': 'Se on allekirjoitettu ja valmis. Sen kuva kasvaa, kunnes seuraava lohko tulee.',
+	'Another validator made this one.': 'Tämän teki toinen validaattori.',
+	'Next: block {0}': 'Seuraavaksi: lohko {0}',
+	'A block gets its seed when a validator proposes it. Until then nothing can grow.': 'Lohko saa siemenensä, kun validaattori ehdottaa sitä. Siihen asti mikään ei voi kasvaa.',
+	'Finished blocks': 'Valmiit lohkot',
+	'What the newest ones left': 'Mitä uusimmista jäi',
+	'This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.': 'Tämä lauta on niin leveä kuin ketjusi tänään sallii: {0}. Enintään {1} kokoiset laudat tulevat ketjun myöhemmässä versiossa, ja jäsenet äänestävät siitä.',
 };
 
 export const chain: Book = {

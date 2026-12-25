@@ -381,8 +381,6 @@ export const words: Book = {
 	'Made in all': 'Jumla iliyotengenezwa',
 	'All the blocks this computer has made.': 'Bloku zote ambazo kompyuta hii imetengeneza.',
 	'It has run without a break since {0}, and it goes on when you close this app.': 'Inaendesha bila kusimama tangu {0}, na inaendelea unapofunga programu hii.',
-	'In your newest block': 'Katika bloku yako mpya zaidi',
-	'The blocks before it, and what they left': 'Bloku zilizotangulia na zilichoacha',
 	'{0} of {1} kinds found': 'Aina {0} kati ya {1} zimepatikana',
 	'It is in full health': 'Ana afya kamili',
 	'{0} of 5 hearts': 'Mioyo {0} kati ya 5',
@@ -1858,8 +1856,6 @@ export const words: Book = {
 	'Wants its planet “{0}”, with at least six big continents.': 'Unataka sayari yake “{0}”, yenye angalau mabara sita makubwa.',
 	'Its planet in the big world: **{0}**': 'Sayari yake katika ulimwengu mkubwa: **{0}**',
 	'Take your stake back': 'Rudisha dhamana yako',
-	'It collects payments and votes': 'Inakusanya malipo na kura',
-	'A validator proposes it': 'Mthibitishaji anaipendekeza',
 	'The validators sign it': 'Wathibitishaji wanaitia sahihi',
 	'Your computer proposes this one.': 'Kompyuta yako ndiyo inayopendekeza hii.',
 	'Another validator proposes this one.': 'Mthibitishaji mwingine anapendekeza hii.',
@@ -2049,6 +2045,14 @@ export const words: Book = {
 	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'Mchezo unaendeshwa hapa kwenye dirisha, na pochi yako “{0}” ndiyo inayocheza. Programu inakuuliza kabla ya kutia sahihi chochote.',
 	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'Programu hii inahifadhi mji wako kwenye kompyuta hii. Huhitaji pochi kwa ajili yake, na mnyororo haujui lolote kuuhusu. Mji ulioanza kwenye kivinjari unabaki huko.',
 	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**Pochi yako ndiyo inayocheza.** Ardhi na wanyama huenda kwenye pochi uliyochagua katika programu hii. Kwenye kivinjari, huenda kwenye ile ya Keplr.',
+	'Block {0} grows now': 'Bloku {0} inakua sasa',
+	'It is signed and finished. Its picture grows until the next block comes.': 'Imetiwa saini na imekamilika. Picha yake inakua hadi bloku inayofuata ije.',
+	'Another validator made this one.': 'Mthibitishaji mwingine ametengeneza hii.',
+	'Next: block {0}': 'Inayofuata: bloku {0}',
+	'A block gets its seed when a validator proposes it. Until then nothing can grow.': 'Bloku hupata mbegu yake mthibitishaji anapoipendekeza. Hadi hapo hakuna kinachoweza kukua.',
+	'Finished blocks': 'Bloku zilizokamilika',
+	'What the newest ones left': 'Zilichoacha bloku mpya zaidi',
+	'This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.': 'Ubao huu ni mpana kadiri mnyororo wako unavyoruhusu leo: {0}. Mbao za hadi {1} zitakuja na toleo la baadaye la mnyororo, na wanachama watalipigia kura.',
 };
 
 export const chain: Book = {

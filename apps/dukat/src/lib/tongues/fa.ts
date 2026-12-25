@@ -381,8 +381,6 @@ export const words: Book = {
 	'Made in all': 'ساخته‌شده در مجموع',
 	'All the blocks this computer has made.': 'همهٔ بلوک‌هایی که این رایانه ساخته است.',
 	'It has run without a break since {0}, and it goes on when you close this app.': 'از {0} بی‌وقفه کار می‌کند و وقتی این برنامه را ببندی هم ادامه می‌دهد.',
-	'In your newest block': 'در تازه‌ترین بلوک تو',
-	'The blocks before it, and what they left': 'بلوک‌های پیش از آن و آنچه به جا گذاشتند',
 	'{0} of {1} kinds found': '{0} از {1} نوع پیدا شده',
 	'It is in full health': 'کاملاً سالم است',
 	'{0} of 5 hearts': '{0} از 5 قلب',
@@ -1858,8 +1856,6 @@ export const words: Book = {
 	'Wants its planet “{0}”, with at least six big continents.': 'سیارهٔ خودش «{0}» را می‌خواهد، با دست‌کم شش قارهٔ بزرگ.',
 	'Its planet in the big world: **{0}**': 'سیاره‌اش در جهان بزرگ: **{0}**',
 	'Take your stake back': 'سپرده‌ات را پس بگیر',
-	'It collects payments and votes': 'پرداخت‌ها و رأی‌ها را جمع می‌کند',
-	'A validator proposes it': 'یک اعتبارسنج آن را پیشنهاد می‌کند',
 	'The validators sign it': 'اعتبارسنج‌ها آن را امضا می‌کنند',
 	'Your computer proposes this one.': 'این را رایانهٔ تو پیشنهاد می‌کند.',
 	'Another validator proposes this one.': 'این را اعتبارسنج دیگری پیشنهاد می‌کند.',
@@ -2049,6 +2045,14 @@ export const words: Book = {
 	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'همین‌جا در پنجره اجرا می‌شود و کیف پول تو «{0}» بازی می‌کند. برنامه پیش از امضای هر چیزی از تو می‌پرسد.',
 	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'این برنامه شهرت را روی همین رایانه نگه می‌دارد. برای آن به کیف پول نیاز نداری و زنجیره چیزی از آن نمی‌داند. شهری که در مرورگر شروع کرده‌ای همان‌جا می‌ماند.',
 	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**کیف پول تو بازی می‌کند.** زمین‌ها و حیوان‌ها به کیف پولی می‌روند که در این برنامه انتخاب کرده‌ای. در مرورگر به کیف پول Keplr می‌روند.',
+	'Block {0} grows now': 'بلوک {0} اکنون رشد می‌کند',
+	'It is signed and finished. Its picture grows until the next block comes.': 'امضا شده و کامل است. تصویرش تا آمدن بلوک بعدی رشد می‌کند.',
+	'Another validator made this one.': 'این را اعتبارسنج دیگری ساخته است.',
+	'Next: block {0}': 'بعدی: بلوک {0}',
+	'A block gets its seed when a validator proposes it. Until then nothing can grow.': 'بلوک وقتی بذرش را می‌گیرد که اعتبارسنجی آن را پیشنهاد کند. تا آن وقت چیزی رشد نمی‌کند.',
+	'Finished blocks': 'بلوک‌های کامل‌شده',
+	'What the newest ones left': 'آنچه تازه‌ترین‌ها به جا گذاشتند',
+	'This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.': 'این صفحه همان‌قدر پهن است که زنجیره‌ات امروز اجازه می‌دهد: {0}. صفحه‌های تا {1} با نسخهٔ بعدی زنجیره می‌آیند و اعضا درباره‌اش رأی می‌دهند.',
 };
 
 export const chain: Book = {

@@ -381,8 +381,6 @@ export const words: Book = {
 	'Made in all': 'נוצרו בסך הכול',
 	'All the blocks this computer has made.': 'כל הבלוקים שהמחשב הזה יצר.',
 	'It has run without a break since {0}, and it goes on when you close this app.': 'הוא פועל ברציפות מאז {0}, וממשיך גם כשהאפליקציה סגורה.',
-	'In your newest block': 'בבלוק החדש ביותר שלך',
-	'The blocks before it, and what they left': 'הבלוקים שלפניו ומה שהשאירו',
 	'{0} of {1} kinds found': 'נמצאו {0} מתוך {1} סוגים',
 	'It is in full health': 'הוא בריא לגמרי',
 	'{0} of 5 hearts': '{0} מתוך 5 לבבות',
@@ -1858,8 +1856,6 @@ export const words: Book = {
 	'Wants its planet “{0}”, with at least six big continents.': 'רוצה את כוכב הלכת שלו ״{0}״, עם שש יבשות גדולות לפחות.',
 	'Its planet in the big world: **{0}**': 'כוכב הלכת שלו בעולם הגדול: **{0}**',
 	'Take your stake back': 'לקחת את ההפקדה חזרה',
-	'It collects payments and votes': 'הוא אוסף תשלומים והצבעות',
-	'A validator proposes it': 'מאמת מציע אותו',
 	'The validators sign it': 'המאמתים חותמים עליו',
 	'Your computer proposes this one.': 'את זה מציע המחשב שלך.',
 	'Another validator proposes this one.': 'את זה מציע מאמת אחר.',
@@ -2049,6 +2045,14 @@ export const words: Book = {
 	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'המשחק רץ כאן בחלון, והארנק שלך “{0}” משחק. האפליקציה שואלת אותך לפני שהיא חותמת על משהו.',
 	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'האפליקציה הזאת שומרת את העיר שלך במחשב הזה. לא צריך בשבילה ארנק, והשרשרת לא יודעת עליה דבר. עיר שהתחלת בדפדפן נשארת שם.',
 	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**הארנק שלך משחק.** אדמות וחיות עוברות לארנק שבחרת באפליקציה הזאת. בדפדפן הן עוברות לארנק שב-Keplr.',
+	'Block {0} grows now': 'בלוק {0} גדל עכשיו',
+	'It is signed and finished. Its picture grows until the next block comes.': 'הוא חתום וגמור. התמונה שלו גדלה עד שמגיע הבלוק הבא.',
+	'Another validator made this one.': 'את זה יצר מאמת אחר.',
+	'Next: block {0}': 'הבא בתור: בלוק {0}',
+	'A block gets its seed when a validator proposes it. Until then nothing can grow.': 'בלוק מקבל את הזרע שלו כשמאמת מציע אותו. עד אז שום דבר לא יכול לגדול.',
+	'Finished blocks': 'בלוקים גמורים',
+	'What the newest ones left': 'מה השאירו החדשים ביותר',
+	'This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.': 'הלוח הזה רחב ככל שהשרשרת שלך מאפשרת היום: {0}. לוחות עד {1} יגיעו עם גרסה מאוחרת יותר של השרשרת, והחברים מצביעים עליה.',
 };
 
 export const chain: Book = {

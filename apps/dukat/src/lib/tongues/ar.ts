@@ -381,8 +381,6 @@ export const words: Book = {
 	'Made in all': 'المجموع',
 	'All the blocks this computer has made.': 'كل الكتل التي صنعها هذا الحاسوب.',
 	'It has run without a break since {0}, and it goes on when you close this app.': 'يعمل دون انقطاع منذ {0}، ويستمر حين تغلق هذا التطبيق.',
-	'In your newest block': 'في أحدث كتلة لك',
-	'The blocks before it, and what they left': 'الكتل التي قبلها وما تركته',
 	'{0} of {1} kinds found': 'الأنواع التي وُجدت: {0} من {1}',
 	'It is in full health': 'بصحة تامة',
 	'{0} of 5 hearts': '{0} من 5 قلوب',
@@ -1858,8 +1856,6 @@ export const words: Book = {
 	'Wants its planet “{0}”, with at least six big continents.': 'يريد كوكبه «{0}»، وفيه ست قارات كبيرة على الأقل.',
 	'Its planet in the big world: **{0}**': 'كوكبه في العالم الكبير: **{0}**',
 	'Take your stake back': 'استرجع وديعتك',
-	'It collects payments and votes': 'تجمع المدفوعات والأصوات',
-	'A validator proposes it': 'يقترحها مدقّق',
 	'The validators sign it': 'يوقّعها المدقّقون',
 	'Your computer proposes this one.': 'حاسوبك هو من يقترح هذه.',
 	'Another validator proposes this one.': 'مدقّق آخر يقترح هذه.',
@@ -2049,6 +2045,14 @@ export const words: Book = {
 	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'تعمل هنا في النافذة، ومحفظتك «{0}» هي التي تلعب. يسألك التطبيق قبل أن يوقّع أي شيء.',
 	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'يحفظ هذا التطبيق مدينتك على هذا الحاسوب. لا تحتاج إلى محفظة من أجلها، والسلسلة لا تعرف عنها شيئًا. المدينة التي بدأتها في متصفحك تبقى هناك.',
 	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**محفظتك هي التي تلعب.** تذهب الأراضي والحيوانات إلى المحفظة التي اخترتها في هذا التطبيق. وفي متصفحك تذهب إلى محفظة Keplr.',
+	'Block {0} grows now': 'الكتلة {0} تنمو الآن',
+	'It is signed and finished. Its picture grows until the next block comes.': 'هي موقّعة ومكتملة. تنمو صورتها حتى تأتي الكتلة التالية.',
+	'Another validator made this one.': 'صنع هذه مدقّق آخر.',
+	'Next: block {0}': 'التالية: الكتلة {0}',
+	'A block gets its seed when a validator proposes it. Until then nothing can grow.': 'تحصل الكتلة على بذرتها حين يقترحها مدقّق. وحتى ذلك الحين لا شيء ينمو.',
+	'Finished blocks': 'الكتل المكتملة',
+	'What the newest ones left': 'ما تركته أحدث الكتل',
+	'This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.': 'هذا اللوح بأقصى عرض تسمح به سلسلتك اليوم: {0}. ألواح حتى {1} تأتي مع نسخة لاحقة من السلسلة، ويصوّت عليها الأعضاء.',
 };
 
 export const chain: Book = {

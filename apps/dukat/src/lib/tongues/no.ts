@@ -381,8 +381,6 @@ export const words: Book = {
 	'Made in all': 'Laget i alt',
 	'All the blocks this computer has made.': 'Alle blokkene denne datamaskinen har laget.',
 	'It has run without a break since {0}, and it goes on when you close this app.': 'Den har gått uten stans siden {0}, og den går videre når du lukker appen.',
-	'In your newest block': 'I den nyeste blokken din',
-	'The blocks before it, and what they left': 'Blokkene før den, og hva de etterlot',
 	'{0} of {1} kinds found': '{0} av {1} slag funnet',
 	'It is in full health': 'Den er helt frisk',
 	'{0} of 5 hearts': '{0} av 5 hjerter',
@@ -1858,8 +1856,6 @@ export const words: Book = {
 	'Wants its planet “{0}”, with at least six big continents.': 'Vil ha planeten sin «{0}» med minst seks store kontinenter.',
 	'Its planet in the big world: **{0}**': 'Planeten dens i den store verdenen: **{0}**',
 	'Take your stake back': 'Ta tilbake innsatsen din',
-	'It collects payments and votes': 'Den samler betalinger og stemmer',
-	'A validator proposes it': 'En validator foreslår den',
 	'The validators sign it': 'Validatorene signerer den',
 	'Your computer proposes this one.': 'Datamaskinen din foreslår denne.',
 	'Another validator proposes this one.': 'En annen validator foreslår denne.',
@@ -2049,6 +2045,14 @@ export const words: Book = {
 	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'Det kjører her i vinduet, og lommeboken din “{0}” spiller. Appen spør deg før den signerer noe.',
 	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'Denne appen tar vare på byen din på denne datamaskinen. Du trenger ingen lommebok til den, og kjeden vet ingenting om den. En by du begynte på i nettleseren, blir der.',
 	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**Lommeboken din spiller.** Land og dyr går til lommeboken du valgte i denne appen. I nettleseren går de til den i Keplr.',
+	'Block {0} grows now': 'Blokk {0} vokser nå',
+	'It is signed and finished. Its picture grows until the next block comes.': 'Den er signert og ferdig. Bildet vokser til neste blokk kommer.',
+	'Another validator made this one.': 'En annen validator laget denne.',
+	'Next: block {0}': 'Neste: blokk {0}',
+	'A block gets its seed when a validator proposes it. Until then nothing can grow.': 'En blokk får frøet sitt når en validator foreslår den. Til da kan ingenting vokse.',
+	'Finished blocks': 'Ferdige blokker',
+	'What the newest ones left': 'Hva de nyeste etterlot',
+	'This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.': 'Brettet er så bredt som kjeden din tillater i dag: {0}. Brett opp til {1} kommer med en senere versjon av kjeden, og medlemmene stemmer over den.',
 };
 
 export const chain: Book = {

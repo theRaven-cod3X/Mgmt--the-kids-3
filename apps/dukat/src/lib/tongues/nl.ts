@@ -381,8 +381,6 @@ export const words: Book = {
 	'Made in all': 'In totaal gemaakt',
 	'All the blocks this computer has made.': 'Alle blokken die deze computer heeft gemaakt.',
 	'It has run without a break since {0}, and it goes on when you close this app.': 'Hij draait zonder onderbreking sinds {0} en gaat door als je deze app sluit.',
-	'In your newest block': 'In je nieuwste blok',
-	'The blocks before it, and what they left': 'De blokken ervoor en wat ze achterlieten',
 	'{0} of {1} kinds found': '{0} van {1} soorten gevonden',
 	'It is in full health': 'Hij is kerngezond',
 	'{0} of 5 hearts': '{0} van 5 harten',
@@ -1858,8 +1856,6 @@ export const words: Book = {
 	'Wants its planet “{0}”, with at least six big continents.': 'Wil haar planeet “{0}”, met minstens zes grote continenten.',
 	'Its planet in the big world: **{0}**': 'Haar planeet in de grote wereld: **{0}**',
 	'Take your stake back': 'Neem je stake terug',
-	'It collects payments and votes': 'Het verzamelt betalingen en stemmen',
-	'A validator proposes it': 'Een validator stelt het voor',
 	'The validators sign it': 'De validators ondertekenen het',
 	'Your computer proposes this one.': 'Jouw computer stelt dit blok voor.',
 	'Another validator proposes this one.': 'Een andere validator stelt dit blok voor.',
@@ -2049,6 +2045,14 @@ export const words: Book = {
 	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'Het draait hier in het venster, en je wallet “{0}” speelt. De app vraagt het je voordat ze iets ondertekent.',
 	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'Deze app bewaart je stad op deze computer. Je hebt er geen wallet voor nodig, en de keten weet er niets van. Een stad die je in je browser begon, blijft daar.',
 	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**Je wallet speelt.** Landen en dieren gaan naar de wallet die je in deze app koos. In je browser gaan ze naar die in Keplr.',
+	'Block {0} grows now': 'Blok {0} groeit nu',
+	'It is signed and finished. Its picture grows until the next block comes.': 'Het is ondertekend en klaar. Het plaatje groeit tot het volgende blok komt.',
+	'Another validator made this one.': 'Een andere validator maakte dit blok.',
+	'Next: block {0}': 'Hierna: blok {0}',
+	'A block gets its seed when a validator proposes it. Until then nothing can grow.': 'Een blok krijgt zijn zaadje als een validator het voorstelt. Tot dan kan er niets groeien.',
+	'Finished blocks': 'Blokken die klaar zijn',
+	'What the newest ones left': 'Wat de nieuwste achterlieten',
+	'This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.': 'Dit bord is zo breed als je keten vandaag toestaat: {0}. Borden tot {1} komen met een latere versie van de keten, en de leden stemmen erover.',
 };
 
 export const chain: Book = {

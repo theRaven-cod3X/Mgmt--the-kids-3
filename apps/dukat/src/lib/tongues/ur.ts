@@ -381,8 +381,6 @@ export const words: Book = {
 	'Made in all': 'کل بنائے گئے',
 	'All the blocks this computer has made.': 'اس کمپیوٹر کے بنائے ہوئے تمام بلاک۔',
 	'It has run without a break since {0}, and it goes on when you close this app.': 'یہ {0} سے بغیر رکے چل رہا ہے، اور اس ایپ کو بند کرنے پر بھی چلتا رہتا ہے۔',
-	'In your newest block': 'آپ کے تازہ ترین بلاک میں',
-	'The blocks before it, and what they left': 'اس سے پہلے کے بلاک اور جو وہ چھوڑ گئے',
 	'{0} of {1} kinds found': '{1} میں سے {0} قسمیں ملیں',
 	'It is in full health': 'یہ پوری طرح تندرست ہے',
 	'{0} of 5 hearts': '5 میں سے {0} دل',
@@ -1858,8 +1856,6 @@ export const words: Book = {
 	'Wants its planet “{0}”, with at least six big continents.': 'اپنا سیارہ ”{0}“ چاہتی ہے، جس میں کم از کم چھ بڑے براعظم ہوں۔',
 	'Its planet in the big world: **{0}**': 'بڑی دنیا میں اس کا سیارہ: **{0}**',
 	'Take your stake back': 'اپنا اسٹیک واپس لیں',
-	'It collects payments and votes': 'یہ ادائیگیاں اور ووٹ جمع کرتا ہے',
-	'A validator proposes it': 'ایک ویلیڈیٹر اسے تجویز کرتا ہے',
 	'The validators sign it': 'ویلیڈیٹر اس پر دستخط کرتے ہیں',
 	'Your computer proposes this one.': 'اسے آپ کا کمپیوٹر تجویز کر رہا ہے۔',
 	'Another validator proposes this one.': 'اسے کوئی اور ویلیڈیٹر تجویز کر رہا ہے۔',
@@ -2049,6 +2045,14 @@ export const words: Book = {
 	'It runs here in the window, and your wallet “{0}” plays. The app asks you before it signs anything.': 'یہ یہیں ونڈو میں چلتا ہے، اور آپ کا بٹوہ “{0}” کھیلتا ہے۔ ایپ کسی چیز پر دستخط کرنے سے پہلے آپ سے پوچھتی ہے۔',
 	'This app keeps your city on this computer. You need no wallet for it, and the chain knows nothing of it. A city that you began in your browser stays there.': 'یہ ایپ آپ کا شہر اسی کمپیوٹر پر رکھتی ہے۔ اس کے لیے بٹوے کی ضرورت نہیں، اور چین اس کے بارے میں کچھ نہیں جانتی۔ جو شہر آپ نے براؤزر میں شروع کیا، وہ وہیں رہتا ہے۔',
 	'**Your wallet plays.** Lands and animals go to the wallet that you chose in this app. In your browser, they go to the one in Keplr.': '**آپ کا بٹوہ کھیلتا ہے۔** زمینیں اور جانور اس بٹوے میں جاتے ہیں جو آپ نے اس ایپ میں چنا۔ براؤزر میں وہ Keplr والے بٹوے میں جاتے ہیں۔',
+	'Block {0} grows now': 'بلاک {0} اب بڑھ رہا ہے',
+	'It is signed and finished. Its picture grows until the next block comes.': 'اس پر دستخط ہو چکے ہیں اور یہ مکمل ہے۔ اگلا بلاک آنے تک اس کی تصویر بڑھتی رہتی ہے۔',
+	'Another validator made this one.': 'اسے کسی اور ویلیڈیٹر نے بنایا۔',
+	'Next: block {0}': 'اگلا: بلاک {0}',
+	'A block gets its seed when a validator proposes it. Until then nothing can grow.': 'بلاک کو اس کا بیج تب ملتا ہے جب کوئی ویلیڈیٹر اسے تجویز کرتا ہے۔ تب تک کچھ نہیں بڑھ سکتا۔',
+	'Finished blocks': 'مکمل بلاک',
+	'What the newest ones left': 'تازہ ترین بلاک کیا چھوڑ گئے',
+	'This board is as wide as your chain allows today: {0}. Boards up to {1} come with a later version of the chain, and the members vote on it.': 'یہ تختہ اتنا ہی چوڑا ہے جتنا آپ کی چین آج اجازت دیتی ہے: {0}۔ {1} تک کے تختے چین کے ایک بعد کے ورژن کے ساتھ آئیں گے، اور ارکان اس پر ووٹ دیں گے۔',
 };
 
 export const chain: Book = {
