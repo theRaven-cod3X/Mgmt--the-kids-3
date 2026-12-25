@@ -84,7 +84,8 @@ func (g Goods) each(do func(uint64) uint64) Goods {
 	return Goods{Wood: do(g.Wood), Ore: do(g.Ore), Fish: do(g.Fish), Grain: do(g.Grain)}
 }
 
-func (g Goods) plus(h Goods) Goods {
+// Plus puts goods together.
+func (g Goods) Plus(h Goods) Goods {
 	add := func(a, b uint64) uint64 {
 		if a > math.MaxUint64-b {
 			return math.MaxUint64
@@ -133,6 +134,26 @@ func (w World) Harvest(l LandNFT, now int64) (daily, waiting Goods) {
 	}
 	since := uint64(max(0, min(now-from, StoreDays*Day)))
 	return daily, daily.each(func(n uint64) uint64 { return n * since / Day })
+}
+
+// Swap is what somebody with these goods pays for a building on a land that gives so much a day: whatever they lack is
+// paid with the good the land gives most of, two for one. So every building can be built on every ground.
+func (g Goods) Swap(cost, daily Goods) (pays Goods) {
+	pays = cost
+	each := func(g *Goods) [4]*uint64 { return [4]*uint64{&g.Wood, &g.Ore, &g.Fish, &g.Grain} }
+	has, gives, pay, most := each(&g), each(&daily), each(&pays), 0
+	for i := range gives {
+		if *gives[i] > *gives[most] {
+			most = i
+		}
+	}
+	for i := range pay {
+		if lacks := *pay[i] - min(*pay[i], *has[i]); i != most {
+			*pay[i] -= lacks
+			*pay[most] += 2 * lacks
+		}
+	}
+	return pays
 }
 
 // From lets a trip begin at an own camp, with what its buildings give.

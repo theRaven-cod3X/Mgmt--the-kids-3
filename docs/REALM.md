@@ -34,18 +34,18 @@ When the sea reaches a camp, the camp sleeps under water. The land stays with it
 
 A world of the [game against Pip](LIFE-MINING.md) that has grown to 256 × 256 squares can open a planet. Its board becomes the planet's **first land**, and its seed grows the rest.
 
-1. The owner chooses "Open its planet" on the page **Game**, gives the planet a name and sets 1 dukát aside. The NFT of the first land costs its usual 0.01 dukát. Until somebody finds the planet, the owner can stop and take the dukát back, but not the 0.01.
-2. Other players' computers look for the planet. They try number after number. Each number, together with the chain, the game, its board and the solver's address, gives a seed, and that seed gives a planet. It is an answer when at least **six continents** have room for 150 lands each.
-3. Whoever hands in such a number first gets the dukát. The chain draws the planet's rough map once to check it, which takes about 10 milliseconds. The solver pays the gas for that also when the number is wrong, so no stake is needed.
+1. The owner chooses "Open its planet" on the page **Game**, gives the planet a name and sets 1 dukát aside. The NFT of the first land costs its usual 0.01 dukát. Until the planet opens, the owner can stop and take the dukát back, but not the 0.01.
+2. The owner's own computer looks for the planet. It tries number after number. Each number, together with the chain, the game, its board and the owner's address, gives a seed, and that seed gives a planet. It is an answer when at least **six continents** have room for 150 lands each.
+3. The owner hands the number in. The chain draws the planet's rough map once to check it, which takes about 10 milliseconds. The owner pays the gas for that also when the number is wrong. Half of the dukát is then burned, and half goes to Pip's purse. Nobody earns anything by the search.
 4. The planet opens in the same block. The owner of the game is its founder and owns the first land, with peace for a week.
 
-About one number in 1,200 is an answer. An ordinary computer finds one in seconds to a minute. A number belongs to its solver, so nobody can copy it from a transaction. The owner's own computer may look too, and then the dukát comes back.
+About one number in 1,200 is an answer. An ordinary computer finds one in seconds to a minute.
 
 What is alive on the board, and lasts, are the first land's habitats. The chain keeps the board as it was when the owner asked. If the game grows on to 512 × 512 before that, its middle 256 × 256 squares count. A game opens one planet, once, and lives on as before.
 
 Every planet is a world of its own, with its own lands, animals, stores and trips. Its sea begins to rise on the day it opens. Everyone can play on every planet, once they have [sailed there](#voyages). Nobody can sell or change a planet, and the founder has no say in its game.
 
-On such a planet a new NFT costs the same 0.01 dukát. Half is burned, a quarter goes to Pip's purse, and a **quarter to the founder**. These are test coins without any worth. Before a public chain does this, a lawyer has to look at it.
+On such a planet a new NFT costs the same 0.01 dukát, half burned and half for Pip's purse, as everywhere. The founder gets no part of it. What a founder has is an honour: the planet's name, its first land, and a place in its story that the chain keeps.
 
 ## A planet has no end
 
@@ -54,7 +54,7 @@ A planet begins with one part of 16,384 × 16,384 squares, with open sea around 
 - The first captain who hands in such a voyage is kept as the part's finder. That is an honour without any payment.
 - What a part looks like follows from the planet's seed and its place. Everybody who sails that way finds the same one. It has at least three continents with room for 100 lands each. The chain looks at one to three seeds for that, about 10 milliseconds each, and the voyage pays the gas.
 - A part is stored as a planet of its own, with its own number, lands, animals, stores, patrons and trips. A wallet can have four lands on each. Its sea begins to rise on the day it is found, so there is always young land somewhere.
-- Lands, animals and buildings on the older parts keep their numbers and places. A new NFT costs the same everywhere, and a founder's quarter counts on all parts of their planet.
+- Lands, animals and buildings on the older parts keep their numbers and places. A new NFT costs the same everywhere.
 - From one part to the next the sea is 256 squares long, and 64 longer for each part between, up to 512.
 
 On the map, zoom out past the whole part to see its neighbours. A question mark is a place where nobody has been. A running chain learns this with the upgrade `endless-planets`, and nothing stored has to change.
@@ -95,7 +95,7 @@ Nobody sets how many there are. Everybody can count them.
 | Frog | Swamp is no slower | Leto turned unkind farmers into frogs |
 | Ant | Gathers twice as fast | Zeus made the Myrmidons out of ants |
 | Owl | A strike reaches two squares | It belongs to Athena |
-| Raven | Brings the first animal home even if you fall | Apollo's messenger |
+| Raven | Brings one more animal home if you fall | Apollo's messenger |
 
 An animal is won by a puzzle. Its shape has lost one or two squares, and with the right ones put back the Game of Life settles into the shape. There are 60 puzzles for each animal, turned eight ways. A test solves every one.
 
@@ -105,7 +105,7 @@ An animal is won by a puzzle. Its shape has lost one or two squares, and with th
 - It lasts up to 6,000 ticks, about a quarter of an hour, and wakes up to 24 lands.
 - You have five hearts. A strike reaches the squares around you. An enemy raises its arm for three ticks before it hits. A guard takes two strikes, a harpy one, and near the cyclopes each takes one more.
 - A camp takes 8 wood and 4 stone, on rock and snow three times as much. All guards of the land have to be beaten first.
-- You go home from where you began, from any temple or from a camp you built. If you fall or the time is over, you lose what this trip found and nothing else.
+- You go home from where you began, from any temple or from a camp you built. If you fall or the time is over, the first animal you won over still finds the way home. What else this trip found is lost, and nothing that you had before.
 
 **Before a wallet.** Somebody without Keplr can try a walk too. `dukat-wallet` gives them an address without a key, so nobody can hand that trip in and the chain never hears of it.
 
@@ -138,7 +138,9 @@ A land gives its harvest by its ground: wood from forest, ore from rock and snow
 | Watchtower | 60 wood, 40 ore | On trips from here enemies notice you one square later |
 | Shrine | 40 ore, 40 fish, 40 grain | Trips from here begin with one more heart |
 
-Each has three sizes. Size 2 costs four times as much as size 1, and size 3 nine times. On rock and snow everything costs three times as much. Buildings are part of the land's NFT and go with it when it is given away.
+Each has three sizes. Size 2 costs four times as much as size 1, and size 3 nine times. On rock and snow everything costs three times as much.
+
+What the store lacks can be paid with the good that this land gives most of, two pieces for one. So two weeks of harvest pay for all five buildings at size 1 on every kind of ground. Without that only 6 of 107 lands in the test would do it, because most have little rock. Buildings are part of the land's NFT and go with it when it is given away.
 
 A wall keeps the camp awake, but the squares outside it are flooded all the same. No trip can begin there any more.
 
@@ -161,7 +163,7 @@ Each lair lies on ground that stays dry for long, but the sea takes one after an
 
 ### Patron gods
 
-After the first trip on a planet a player chooses one god as patron there, once and for good. It costs the network's fee.
+After the first trip on a planet a player chooses one god as patron there. When a new age of the sea begins, they may choose again, once in each age. It costs the network's fee.
 
 | God | Gift on this planet |
 | --- | --- |
@@ -194,7 +196,7 @@ Each follows one of Heracles and gives a title. The chain marks it for the playe
 | Lion, hydra, boar, birds, bull, Cerberus | Beat the monster and come home |
 | Hind of Ceryneia | Lead animals of five kinds home |
 | Stables of Augeas | Make a building as big as it gets |
-| Mares of Diomedes | Conquer a rival's camp |
+| Mares of Diomedes | Give an animal one won over to somebody else, or conquer a rival's camp |
 | Belt of Hippolyta | Free a land where cyclopes live |
 | Cattle of Geryon | Reach this planet on an own ship |
 | Apples of the Hesperides | Bring in 500 goods with one harvest |
@@ -217,9 +219,22 @@ Three things only the player's own browser remembers. They are not on the chain,
 
 ## Rivals and defence
 
-A player can walk to somebody else's camp, beat its hoplites, conquer it and go home. The owner prepares the defence before and need not be there.
+Rivalry is only for those who want it. An owner can raise the **red banner** over a land. It flies for a week and then comes down by itself, so nobody is at war who has stopped playing. Only a land under a banner can be attacked, and only from an own land under a banner can one attack.
 
-**What a conquest does.** The harvest that waits there goes to the rival, and so does what the land gives for the next 7 days. The biggest building loses one size, and the drilled hoplites are gone. The land's NFT always stays with its owner, and so do the buildings that are left. The owner cannot build there until the 7 days are over, but can drill a new defence.
+**A challenge.** The rival first challenges the owner. The chain then
+
+1. sets as many of the rival's goods aside as the land gives in a week, first of those they have most of,
+2. keeps the defence as it is at that moment, and
+3. gives the rival one hour.
+
+In that hour the rival walks there, beats the hoplites, conquers the camp, goes home and hands the trip in. The owner need not be there.
+
+| | The rival | The owner |
+| --- | --- | --- |
+| The attack succeeds | Has the stake back, and the harvest of the next 7 days | Loses the harvest of those 7 days and the drilled hoplites |
+| It fails, or the hour goes by | Loses the stake | Has the stake with the next harvest |
+
+So both risk the same. The land's NFT, its buildings and what waited to be collected always stay with the owner. The owner cannot build there until the 7 days are over, but can drill a new defence.
 
 **Who defends.**
 
@@ -229,17 +244,16 @@ A player can walk to somebody else's camp, beat its hoplites, conquer it and go 
 | Drilled by the owner, 5 ore, 10 fish and 10 grain each | Up to 10 |
 | Sent by neighbours: one for each land beside it that somebody owns and that is awake, but not the attacker's own | Up to 4 |
 
-A hoplite takes three strikes and holds his place. A strike does not stop his blow. The owner chooses how they stand: in a ring, as a phalanx close together, or in an ambush farther out. A defence can be changed once an hour.
+A hoplite takes three strikes and holds his place. A strike does not stop his blow. The owner chooses how they stand: in a ring, as a phalanx close together, or in an ambush farther out. A change does not count for a challenge that is already open.
 
 **What keeps it fair.**
 
-- A new land has peace for 7 days, and a conquered one for 14 days from the conquest.
-- A player holds one conquered harvest at a time and attacks nobody until it ends. So no program can take a whole world.
-- Whoever loses an attack loses what that trip found, and nothing else.
-- Everyone sees every defence, on the map and before an attack.
-- The page offers attacks after the first trip, on camps up to 6 lands from the start.
-
-A trip says which defence it met, and the chain plays it against that. The conquest counts if that was the true defence, or the one from before a change in the last hour. If a neighbour came or went in the meantime, the rest of the trip counts and the conquest does not.
+- A new land has peace for 7 days, a land that was challenged for 7 days, and a conquered one for 14. No banner can go up in that time.
+- A player has one challenge or one conquered harvest at a time. So no program can take a whole world.
+- If the sea takes the camp within the hour, the stake goes back.
+- Whoever gets a land as a gift gets it without a banner, and no land can be given away while a challenge is open.
+- Everyone sees every defence, on the map and before a challenge.
+- The page shows rivals up to 6 lands away.
 
 ## Nine times finer
 
@@ -341,17 +355,21 @@ Every step up or down in height costs five minutes more on foot.
 | `MsgCollect` | Brings the harvest of own and conquered lands into the store |
 | `MsgBuild` | Builds on an own land, or makes a building one size bigger |
 | `MsgDrill` | Adds hoplites to an own land, or changes how they stand |
-| `MsgPatron` | Chooses the player's god on a planet, once |
+| `MsgBanner` | Raises the red banner over an own land for a week |
+| `MsgChallenge` | Sets a stake aside, fixes the defence and opens the hour for an attack |
+| `MsgPatron` | Chooses the player's god on a planet, once in each age |
 | `MsgGiveLand`, `MsgGiveAnimal` | Give an NFT to somebody else |
-| `MsgAskPlanet` | Sets a fee aside for whoever finds a finished game's planet |
+| `MsgAskPlanet` | Sets a fee aside and keeps the finished board, so that the owner can look for its planet |
 | `MsgDropPlanet` | Stops that and gives the fee back |
-| `MsgFindPlanet` | Hands in a number. If it is an answer, the planet opens and the fee is paid |
+| `MsgFindPlanet` | Hands in a number. If it is an answer, the planet opens. Only the owner of the game can |
 
-While the Senate or the Assembly has paused the game, trips, harvests, buildings, drills and planets wait. Giving an NFT away and taking a planet's fee back still work.
+While the Senate or the Assembly has paused the game, trips, harvests, buildings, drills, banners, challenges and planets wait. Giving an NFT away and taking a planet's fee back still work.
 
 An NFT keeps its story: who found it and when, how many trips it was on, how many enemies were beaten and how far it went.
 
-Walking is free. Each new NFT costs 0.01 dukát. Half is burned, and half goes to [Pip's purse](PAYMENTS-IN-WORLDS.md), or a quarter and a quarter to the [founder](#planets) of the planet. The network's fee comes on top. Playing pays no coins, and there is nothing to bet on.
+Walking is free. Each new NFT costs 0.01 dukát. Half is burned, and half goes to [Pip's purse](PAYMENTS-IN-WORLDS.md). The network's fee comes on top. Playing pays no coins, and there is nothing to bet on.
+
+**Never for coins.** Lands, animals and ships are never sold. The chain has no message for it, the pages show no price, and nothing is ranked by worth. Players give them to each other, and later swap one for another.
 
 A usual trip takes about 1.4 million gas and 40 to 60 milliseconds to play again. Gas is taken before the work, so nobody can make the validators work for nothing.
 
@@ -360,8 +378,8 @@ A usual trip takes about 1.4 million gas and 40 to 60 milliseconds to play again
 ```sh
 cd tools/dukat-chain
 go test ./realm                          # the world, the ages, the puzzles, the monsters, false logs, a fall
-go test ./app -run 'ATrip|AHarvest|ARival|Neighbours|AGod' # NFTs, fees, limits, giving, a sea that rises, attacks, gods and labours
-go test ./app -run ItsPlanet              # a finished game, the search, the first land, the founder's part
+go test ./app -run 'ATrip|AHarvest|ARival|AGod' # NFTs, fees, limits, giving, a sea that rises, attacks, gods and labours
+go test ./app -run ItsPlanet              # a finished game, the search, the first land, where the fee goes
 go test ./rehearse -run TheBigWorld      # a real node and the page, from a temple to the NFT
 go test ./rehearse -run ItsPlanet        # the same, from a finished game to a trip on its planet
 go test ./rehearse -run CrossesTheOcean  # a ship, there and back, on a dukatd whose harvest days last a second
@@ -373,11 +391,10 @@ go test ./rehearse -run CrossesTheOcean  # a ship, there and back, on a dukatd w
 
 - A program can play instead of a person. The chain sees only that a trip was possible, not who walked it. The tests do exactly that. So a trip earns no coins, and the number of lands is small.
 - A program also fights better than a person. The tests beat a middling defence with one. The peace and the limit of one conquest hold it back.
-- One person with two wallets can attack themselves. It moves a harvest from one wallet to the other and buys two weeks of peace for a building's size.
+- One person with two wallets can challenge themselves. It moves goods from one wallet to the other, a week's harvest at most each time.
 - The live game is on the player's own node. Players do not see each other yet, and nobody knows that a land is taken until the trip is handed in or the page is loaded again.
 - A trip lives in the memory of `dukat-wallet`. If that program stops, the trip is gone.
 - The sea may rise by one step during a trip. The chain still takes that trip until the sea rises again.
-- A founder with two wallets can play on the own planet and get a quarter of the fees back. Half is always burned, so it never pays.
 - The first trip on a planet after a node starts takes up to a second longer, because the node looks for the lairs once.
 - The monsters were beaten by a program. Nobody knows yet how hard they are for a person.
 - Every planet stays on the chain for good. It takes about 8 kilobytes for the board, and 0.01 dukát at least.
@@ -386,4 +403,4 @@ go test ./rehearse -run CrossesTheOcean  # a ship, there and back, on a dukatd w
 
 ## Not there yet
 
-Chosen, and not built: a market, seasons, and laying a grown world on a land of one's choice.
+Chosen, and not built: swaps with a daily limit, seasons, and laying a grown world on a land of one's choice.

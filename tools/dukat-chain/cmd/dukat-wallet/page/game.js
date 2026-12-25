@@ -434,7 +434,7 @@ const search = async (world, planet = false) => { await ask('search', { address:
 const solved = ({ accepted, paid, ...block }, fee) => (accepted
   ? tell('The world has grown', 'You were paid ' + nice(paid) + ' DUKT. ' + landed(block, fee))
   : tell('That was no answer', 'The board settled too early, and a part of your stake was burned. ' + landed(block, fee)));
-const opened = ({ planet, paid, ...block }, fee) => tell('A new planet', 'It is planet ' + count(planet) + ' in the big world. You were paid ' + nice(paid) + ' DUKT. ' + landed(block, fee));
+const opened = ({ planet, ...block }, fee) => tell('A new planet', 'It is planet ' + count(planet) + ' in the big world, and its first land is yours. ' + landed(block, fee));
 
 let naming = null; // the world whose planet the open form is about
 function openPlanet(w) {
@@ -442,14 +442,14 @@ function openPlanet(w) {
   const form = $('open').querySelector('form');
   form.reset();
   form.querySelector('.wrong').hidden = true;
-  $('open-words').textContent = 'You set ' + nice(seen.planetFee) + ' DUKT aside for whoever finds it, and can take it back until then. The NFT of the first land costs ' + nice(seen.landFee) + ' DUKT, and the network’s fee comes on top.';
+  $('open-words').textContent = 'You set ' + nice(seen.planetFee) + ' DUKT aside, and can take it back until the planet opens. Then half is burned, and half goes to Pip’s purse. The NFT of the first land costs ' + nice(seen.landFee) + ' DUKT, and the network’s fee comes on top.';
   $('open').showModal();
 }
-sends($('open').querySelector('form'), (f) => [{ do: 'ask_planet', world: naming.id, name: f.name }, 'Your planet is wanted']);
+sends($('open').querySelector('form'), (f) => [{ do: 'ask_planet', world: naming.id, name: f.name }, 'Now look for your planet']);
 
 /** What this computer is doing for a world that wants to grow, or to open its planet. */
 function work(w, planet = false) {
-  if (!page.me || !(planet ? w.sought : w.stake)) return null;
+  if (!page.me || !(planet ? w.sought?.mine : w.stake)) return null;
   const s = seen.search?.world === w.id && seen.search.address === page.me.address && Boolean(seen.search.planet) === planet ? seen.search : null;
   const box = el('div', { className: 'search' });
   const acts = el('div', { className: 'acts' });
@@ -524,7 +524,7 @@ function card(w) {
   if (mine && w.carries) text.append(carrying(w.carries));
   if (w.asked) text.append(work(w) || '');
   if (w.sought) {
-    line('Wants the planet “' + w.sought.name + '”, with at least six big continents. ' + (w.sought.mine ? 'You set ' : 'Pays ') + nice(w.sought.fee) + ' DUKT' + (w.sought.mine ? ' aside.' : '.'), '');
+    line('Wants the planet “' + w.sought.name + '”, with at least six big continents. ' + (w.sought.mine ? 'You set ' + nice(w.sought.fee) + ' DUKT aside.' : ''), '');
     text.append(work(w, true) || '');
   }
   if (w.planet) text.append(el('p', {}, el('a', { href: 'realm.html#planet=' + w.planet.id, textContent: 'Its planet: ' + w.planet.name })));
@@ -557,9 +557,9 @@ function show() {
   // The biggest first. A match that waits for Pip comes before them.
   const worlds = seen.worlds.toSorted((a, b) => Number(a.settled) - Number(b.settled) || b.generations - a.generations || (a.id < b.id ? -1 : 1));
   const own = worlds.filter((w) => w.owner === me?.address);
-  const others = worlds.filter((w) => w.owner !== me?.address && (w.asked || w.stake || w.sought));
+  const others = worlds.filter((w) => w.owner !== me?.address && (w.asked || w.stake));
   if (me) replace($('mine'), own.length ? own.map(card) : nothing('You have none yet. Your first match makes one.'));
-  replace($('asked'), others.length ? others.map(card) : nothing('Nobody else asks for a bigger board or a planet now.'));
+  replace($('asked'), others.length ? others.map(card) : nothing('Nobody else asks for a bigger board now.'));
 }
 
 async function look() {

@@ -60,7 +60,9 @@ type intent struct {
 
 	// In the big world (realm.go).
 	Planet    uint32         `json:"planet,omitempty"`    // none is the first one
-	Land      uint32         `json:"land,omitempty"`      // give_land, build, drill: its number
+	Land      uint32         `json:"land,omitempty"`      // give_land, build, drill, banner, challenge: its number
+	Base      uint32         `json:"base,omitempty"`      // challenge: the own land under a banner
+	Swap      bool           `json:"swap,omitempty"`      // build: pay what the store lacks with what the land gives most of
 	Lands     []uint32       `json:"lands,omitempty"`     // harvest
 	Building  uint32         `json:"building,omitempty"`  // build: which one, from 0
 	Hoplites  uint32         `json:"hoplites,omitempty"`  // drill: how many more

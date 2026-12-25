@@ -392,13 +392,13 @@ func labours() -> void:
 	var did: Array = view.seen.did
 	var lairs: Array = view.seen.lairs
 	var god := int(view.seen.patron)
-	var may := not god and int(view.seen.trips) > 0
+	var may := bool(view.seen.get("swears", false))
 	var more: Array[Control] = []
 	if god:
 		var p: Dictionary = view.seen.patrons[god - 1]
 		more.append(_text("%s is your patron on this planet. %s." % [p.god, p.gift]))
 	else:
-		more.append(_text("Choose a god as your patron. The gift is small, and the choice is for good on this planet." if may else "After your first trip on this planet you can choose a god as your patron."))
+		more.append(_text("Choose a god as your patron. The gift is small, and the choice holds until the next age of this planet." if may else "After your first trip on this planet you can choose a god as your patron."))
 	var done := did.count(true)
 	more.append(_head("Twelve labours"))
 	more.append(_text("All twelve are done. Even Heracles needed twelve years." if done == all.size() else "%d of %d done on this planet. Each gives you a title. They are no coins and no NFTs." % [done, all.size()]))
@@ -455,7 +455,7 @@ func patrons() -> void:
 
 func _choose_god(i: int) -> void:
 	var p: Dictionary = view.seen.patrons[i]
-	open(p.god, p.gift + ". This is for good on this planet, and it costs only the network’s fee.", [], [
+	open(p.god, p.gift + ". This holds until the next age of this planet, and it costs only the network’s fee.", [], [
 		["Open Keplr", func() -> void: _swear(i)], ["Another god", patrons]])
 
 
@@ -546,16 +546,16 @@ func _spots() -> Array[Dictionary]:
 	return all
 
 
-## The camps that a trip from this land can attack, the nearest first.
+## The camp that the next trip can attack: the one whose owner this player has challenged, in realm.html.
 func _targets(from: int) -> Array[Dictionary]:
 	var all: Array[Dictionary] = []
-	if view.seen.get("holds") or not int(view.seen.get("trips", 0)) or not view.seen.get("formations"):
+	if not int(view.seen.get("trips", 0)) or not view.seen.get("formations"):
 		return all
 	var far := func(l: Dictionary) -> int:
 		var n := int(l.number)
 		return maxi(absi(n % View.LANDS - from % View.LANDS), absi(n / View.LANDS - from / View.LANDS))
 	for l: Dictionary in view.seen.lands:
-		if not l.mine and not l.asleep and not l.get("peace") and far.call(l) <= FAR:
+		if not l.mine and not l.asleep and int(l.get("dare", 0)) > 0:
 			all.append(l)
 	all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return far.call(a) < far.call(b))
 	return all
@@ -598,7 +598,7 @@ func begin(from := -1) -> void:
 		var all := _targets(start.get_selected_id())
 		var l: Array[Dictionary] = all.filter(func(one: Dictionary) -> bool: return int(one.number) + 1 == attack.get_selected_id())
 		rival.visible = l.size() > 0
-		rival.text = _defence(l[0]) + " If you win and come home, its harvest is yours for a week and its biggest building loses a size. The land stays with its owner." if l else ""
+		rival.text = _defence(l[0]) + " If you win and hand the trip in before your hour is over, your stake comes back and its harvest is yours for a week. The land stays with its owner." if l else ""
 	var aim := func() -> void:
 		attack.clear()
 		attack.add_item("To explore", 0)
@@ -786,7 +786,7 @@ func ended() -> void:
 	var pays := _worth()
 	var text := ""
 	if t.fell:
-		text = "What this trip found is lost" + (", but your raven brought one animal home. " if t.finds else ". All that you had before is safe. ")
+		text = ("%s found the way home, and the rest of this trip is lost. " % ("Two animals" if t.finds.size() > 1 else "One animal") if t.finds else "What this trip found is lost. ") + "All that you had before is safe. "
 	text += "You beat " + Say.plural(int(t.beaten), "enemy", "enemies") + ". "
 	if glad:
 		text += glad + " "
@@ -806,7 +806,7 @@ func ended() -> void:
 	elif int(t.new):
 		text += "The chain plays your trip again and makes %s. Each costs %s: half is burned, and half goes to Pip’s purse. The network’s fee comes on top. If somebody was quicker, you get and pay for what is left." % [Say.plural(int(t.new), "NFT", "NFTs"), view.seen.mintFee]
 	elif t.get("conquered"):
-		text += "The chain plays your attack again. It counts if nobody was quicker and you met the true defence. It costs the network’s fee."
+		text += "The chain plays your attack again. It counts if it comes in before your hour is over. It costs the network’s fee."
 	elif t.get("slain"):
 		text += "The chain plays your fight again and writes the labour down. It costs the network’s fee."
 	else:
@@ -835,11 +835,9 @@ func hand_in() -> void:
 	await look()
 	var won := ""
 	if r.get("conquered"):
-		won = "You took %s. Its harvest is yours for a week. " % Say.goods(r.get("spoils", {}))
-		if int(r.get("broken", 0)):
-			won += "The rival’s %s lost a size. " % str(view.seen.buildings[int(r.broken) - 1].name).to_lower()
+		won = "Its harvest is yours for a week, and your stake is back. "
 	elif raid:
-		won = "The attack does not count, because the land changed in the meantime. "
+		won = "The attack does not count, because the hour was over or the sea has taken the camp. "
 	won += _titled(had)
 	var next_ := [["Next trip", begin], ["All rooms", func() -> void: doors.rooms(view.planet)], ["Look at the map", close]]
 	if view.seen.get("labours") and not int(view.seen.patron):

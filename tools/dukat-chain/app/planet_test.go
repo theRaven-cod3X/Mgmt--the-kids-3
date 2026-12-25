@@ -65,25 +65,28 @@ func TestAFinishedGameOpensItsPlanet(t *testing.T) {
 	require.Empty(t, planets().Asks)
 	w.must(owner, ask)
 
-	// Whoever finds a planet with enough continents gets the fee.
+	// The owner's computer finds a planet with enough continents. Half of the fee is burned, and half goes to the purse.
 	a := planets().Asks[0]
 	require.Equal(t, "New Ithaca", a.Name)
 	require.Equal(t, realm.BoardHash(w.world(game.ID).Board), a.Board)
-	question := realm.PlanetQuestion{Chain: "dukat-workshop-test", World: a.World, Board: a.Board, Solver: account(solver).String()}
+	question := realm.PlanetQuestion{Chain: "dukat-workshop-test", World: a.World, Board: a.Board, Solver: me}
 	var tries atomic.Uint64
 	began := time.Now()
 	nonce, err := question.Search(t.Context(), runtime.NumCPU(), &tries)
 	require.NoError(t, err)
 	t.Logf("found after %d tries in %s", tries.Load(), time.Since(began))
-	find := &realm.MsgFindPlanet{Solver: account(solver).String(), World: game.ID, Nonce: nonce}
-	require.Contains(t, w.send(player, &realm.MsgFindPlanet{Solver: account(player).String(), World: game.ID, Nonce: nonce}).Log, "gives no planet", "an answer is its solver's own")
-	had = w.balance(account(solver))
+	find := &realm.MsgFindPlanet{Solver: me, World: game.ID, Nonce: nonce}
+	require.Contains(t, w.send(solver, &realm.MsgFindPlanet{Solver: account(solver).String(), World: game.ID, Nonce: nonce}).Log, "only the owner")
+	had = w.balance(account(owner))
+	saved, supply := purse(), w.supply()
 	began = time.Now()
-	res := w.must(solver, find)
+	res := w.must(owner, find)
 	t.Logf("the check took %d gas and %s", res.GasUsed, time.Since(began))
-	require.Equal(t, int64(1_000_000-sendFee), w.balance(account(solver))-had)
+	require.Equal(t, int64(sendFee), had-w.balance(account(owner)), "nobody is paid")
+	require.Equal(t, int64(500_000), purse()-saved)
+	require.GreaterOrEqual(t, supply-w.supply(), int64(500_000))
 	require.Zero(t, held())
-	require.NotZero(t, w.send(solver, find).Code)
+	require.NotZero(t, w.send(owner, find).Code)
 	require.Contains(t, w.send(owner, ask).Log, "has its planet already")
 
 	all := planets()
@@ -131,7 +134,7 @@ func TestAFinishedGameOpensItsPlanet(t *testing.T) {
 	world.Tide = int(here.Tide)
 	trip, err := pilot.Trip(realm.Start{World: world, Player: account(player).String(), Number: 1, X: gate.X, Y: gate.Y, Friend: -1, Room: realm.LandsEach})
 	require.NoError(t, err)
-	var before, saved int64
+	var before int64
 	msg := &realm.MsgTrip{Player: account(player).String(), Number: 1, Start: landOf(gate.X, gate.Y), Log: trip.Log, Tide: here.Tide}
 	require.NotZero(t, w.send(player, msg).Code, "on the first planet this trip never happened")
 	msg.Planet = 1
@@ -166,11 +169,11 @@ func TestAFinishedGameOpensItsPlanet(t *testing.T) {
 	require.Len(t, ships.Ships, 1)
 	require.Equal(t, []any{"Argo", friend, me, uint32(1), uint64(2), uint32(256)}, []any{ships.Ships[0].Name, ships.Ships[0].Owner, ships.Ships[0].BuiltBy, ships.Ships[0].Planet, ships.Ships[0].Voyages, ships.Ships[0].Longest})
 
-	// Everybody who came plays there. The founder gets a quarter of what new NFTs cost.
+	// Everybody who came plays there. Half of what new NFTs cost is burned, half goes to the purse, and the founder gets nothing.
 	before, saved = w.balance(account(owner)), purse()
 	w.must(player, msg)
-	require.Equal(t, int64(5_000), w.balance(account(owner))-before)
-	require.Equal(t, int64(5_000), purse()-saved)
+	require.Equal(t, before, w.balance(account(owner)))
+	require.Equal(t, int64(10_000), purse()-saved)
 	lands.Lands = nil
 	w.ask("Lands", &realm.QueryLandsRequest{Planet: 1}, &lands)
 	require.Len(t, lands.Lands, 2)
@@ -193,7 +196,7 @@ func TestAFinishedGameOpensItsPlanet(t *testing.T) {
 	part := planets().Planets[2]
 	require.Equal(t, []any{uint32(2), "New Ithaca", east, me, friend, uint32(1), int32(1), int32(0), uint32(0)}, []any{part.Id, part.Name, part.Seed, part.Founder, part.Finder, part.Of, part.East, part.South, part.First})
 
-	// It has a young sea, no owner, and trips as everywhere. The planet's founder gets the same quarter there.
+	// It has a young sea, no owner, and trips as everywhere. Its founder gets nothing there either.
 	here = realm.QueryRealmResponse{}
 	w.ask("Realm", &realm.QueryRealmRequest{Planet: 2}, &here)
 	require.Zero(t, here.Tide)
@@ -203,7 +206,7 @@ func TestAFinishedGameOpensItsPlanet(t *testing.T) {
 	require.NoError(t, err)
 	before = w.balance(account(owner))
 	w.must(player, &realm.MsgTrip{Player: friend, Planet: 2, Number: 1, Start: landOf(gate.X, gate.Y), Log: trip.Log})
-	require.Equal(t, int64(5_000), w.balance(account(owner))-before)
+	require.Equal(t, before, w.balance(account(owner)))
 
 	// Back past its western edge lies the first part, and from there the same way leads to the same part again.
 	w.must(player, cross(east, p.Seed, 4, 4))

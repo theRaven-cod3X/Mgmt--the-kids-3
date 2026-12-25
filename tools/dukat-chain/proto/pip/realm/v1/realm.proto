@@ -18,20 +18,64 @@ service Msg {
   rpc Collect(MsgCollect) returns (MsgCollectResponse);
   // Build makes a building of an own land one size bigger, and collects that land's harvest first.
   rpc Build(MsgBuild) returns (MsgBuildResponse);
+  // Banner raises the red banner over an own land for a week. Only under it can a land be attacked, and its owner attack.
+  rpc Banner(MsgBanner) returns (MsgBannerResponse);
+  // Challenge sets a stake aside and fixes the defence. The trip that attacks has to come in within the hour.
+  rpc Challenge(MsgChallenge) returns (MsgChallengeResponse);
   // Drill prepares the defence of an own land.
   rpc Drill(MsgDrill) returns (MsgDrillResponse);
-  // AskPlanet sets a fee aside for whoever finds a planet for a finished game, and DropPlanet takes it back.
+  // AskPlanet sets a fee aside and keeps the board of a finished game, and DropPlanet takes the fee back.
   rpc AskPlanet(MsgAskPlanet) returns (MsgAskPlanetResponse);
   rpc DropPlanet(MsgDropPlanet) returns (MsgDropPlanetResponse);
-  // FindPlanet hands in a number that gives a good planet. The planet opens, and the solver gets the fee.
+  // FindPlanet hands in the number that the owner's computer found. The planet opens. Half of the fee is burned, and
+  // half goes to Pip's purse.
   rpc FindPlanet(MsgFindPlanet) returns (MsgFindPlanetResponse);
   // Launch builds a ship from the player's store on a planet.
   rpc Launch(MsgLaunch) returns (MsgLaunchResponse);
   // Sail hands in a voyage to another planet. Every validator plays it again.
   rpc Sail(MsgSail) returns (MsgSailResponse);
   rpc GiveShip(MsgGiveShip) returns (MsgGiveShipResponse);
-  // Patron chooses the player's god on a planet, once.
+  // Patron chooses the player's god on a planet, once in each age.
   rpc Patron(MsgPatron) returns (MsgPatronResponse);
+}
+
+message MsgBanner {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "pip/Banner";
+  string owner = 1;
+  uint32 number = 2;
+  // The planet it is about.
+  uint32 planet = 3;
+}
+
+message MsgBannerResponse {}
+
+message MsgChallenge {
+  option (cosmos.msg.v1.signer) = "player";
+  option (amino.name) = "pip/Challenge";
+  string player = 1;
+  // The rival's land, and an own one under a banner.
+  uint32 number = 2;
+  uint32 from = 3;
+  // The planet it is about.
+  uint32 planet = 4;
+}
+
+message MsgChallengeResponse {
+  // What the player has set aside: as much as the land gives in a week.
+  Goods stake = 1 [(gogoproto.nullable) = false];
+  // The defence to beat, and until when, in seconds since 1970.
+  Raid raid = 2 [(gogoproto.nullable) = false];
+  int64 until = 3;
+}
+
+// Challenge is an attack that has been announced (realm/raid.go).
+message Challenge {
+  string player = 1;
+  Raid raid = 2 [(gogoproto.nullable) = false];
+  int64 until = 3;
+  // It goes to the land's owner unless the attack succeeds.
+  Goods stake = 4 [(gogoproto.nullable) = false];
 }
 
 message MsgPatron {
@@ -138,7 +182,7 @@ message MsgFindPlanet {
 
 message MsgFindPlanetResponse {
   uint32 planet = 1;
-  string paid = 2;
+  reserved 2;
 }
 
 // Planet is a world of 16,384 by 16,384 squares (realm/planet.go), or one more part of a planet, as wide (realm/part.go).
@@ -147,7 +191,7 @@ message Planet {
   uint32 id = 1;
   string name = 2;
   string seed = 3;
-  // Who opened it, and with which game. A quarter of the fees for new NFTs on it goes to them.
+  // Who opened it, and with which game. The honour is theirs: the name, and the first land.
   string founder = 4;
   string world = 5;
   string solver = 6;
@@ -191,7 +235,7 @@ message MsgTrip {
   bytes log = 5;
   // How far the sea had risen when the trip began: as now, or one step less.
   uint32 tide = 6;
-  // The rival's camp it attacked, with the defence it met. None is a peaceful trip.
+  // The rival's camp it attacked, with the defence of its challenge. None is a peaceful trip.
   Raid raid = 7;
   // The planet it is about.
   uint32 planet = 8;
@@ -217,10 +261,9 @@ message MsgTripResponse {
   uint32 late = 3;
   // Own lands whose camp stands somewhere else now.
   repeated uint32 moved = 4;
-  // Whether the attack counted, what waited there, and the building that lost a size: its place and one, or 0.
+  // Whether the attack counted.
   bool conquered = 5;
-  Goods spoils = 6 [(gogoproto.nullable) = false];
-  uint32 broken = 7;
+  reserved 6, 7;
 }
 
 message MsgGiveLand {
@@ -269,6 +312,8 @@ message MsgBuild {
   uint32 building = 3;
   // The planet it is about.
   uint32 planet = 4;
+  // Whether what the store lacks is paid with the good this land gives most of, two for one.
+  bool swap = 5;
 }
 
 message MsgBuildResponse {
@@ -396,17 +441,18 @@ message LandNFT {
   repeated uint32 buildings = 8;
   // When its harvest was last collected, in seconds since 1970.
   int64 collected = 9;
-  // The defence, and what it was before the owner last changed it, at "drilled" in seconds since 1970.
+  // The defence.
   uint32 hoplites = 10;
   uint32 formation = 11;
-  uint32 hoplites_before = 12;
-  uint32 formation_before = 13;
-  int64 drilled = 14;
+  reserved 12, 13, 14;
   // Who last conquered its harvest, and until when they have it.
   string conqueror = 15;
   int64 held_until = 16;
   // Until when nobody can attack.
   int64 peace_until = 17;
+  // Until when the red banner flies.
+  int64 banner_until = 18;
+  Challenge challenge = 19;
 }
 
 // AnimalNFT is an animal that somebody won over.
@@ -431,7 +477,8 @@ message Player {
   uint32 lands = 3;
   // The store, for buildings.
   Goods goods = 4 [(gogoproto.nullable) = false];
-  // Until when this player holds a conquered harvest, in seconds since 1970. Until then they attack nobody.
+  // Until when this player's challenge is open or they hold a conquered harvest, in seconds since 1970. Until then they
+  // challenge nobody.
   int64 holds_until = 5;
   // Whether they have come to this planet over the ocean, or opened it. The first planet needs neither.
   bool landed = 6;
@@ -440,6 +487,8 @@ message Player {
   // The labours done here, one bit each, and the kinds of animals led home (realm/labour.go).
   uint32 labours = 8;
   uint32 kinds = 9;
+  // In which age of the planet they chose their god, from 0.
+  uint32 patron_age = 10;
 }
 
 message GenesisState {
@@ -451,6 +500,6 @@ message GenesisState {
   uint64 tide_seconds = 3;
   // When this world began, in seconds since 1970. 0 is the start of the chain.
   int64 born = 4;
-  // Micro-dukáty that the owner of a finished game sets aside for whoever finds its planet.
+  // Micro-dukáty that the owner of a finished game pays for its planet. Half is burned, and half goes to Pip's purse.
   string planet_fee = 5;
 }

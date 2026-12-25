@@ -85,7 +85,7 @@ func opensPlanet(t *testing.T, v *node) {
 	require.Contains(t, problem, "nobody asks")
 	do(answers{"do": "ask_planet", "world": id, "name": "New Ithaca"})
 	found := do(answers{"do": "find_planet", "world": id, "nonce": search(answers{"world": id, "planet": true})})
-	require.Equal(t, []any{1.0, "1 DUKT"}, []any{found["planet"], found["paid"]})
+	require.Equal(t, 1.0, found["planet"])
 	_, world = game()
 	require.Equal(t, "New Ithaca", world["planet"].(answers)["name"])
 
