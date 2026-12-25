@@ -371,7 +371,7 @@ def ask(do, **what):
     return answer["out"]
 def out(*line):
     print("\t".join(str(x) for x in line))
-at = lambda s: time.strftime("%H:%M", time.localtime(int(s)))
+at = lambda s: time.strftime("%H:%M", time.localtime(int(s) + 59))  # never too early
 
 cards = {}
 for path in sorted(glob.glob(base + "/machine-*/card.json")):
@@ -391,12 +391,9 @@ for name in begin:
     out("begin", names[who[name]], name)
 missing = {n: k for n, k in who.items() if not licensed(k)}
 if missing and not begin:
-    if founder not in names:
-        out("say", "The chain's first member is not a wallet in dukat-wallet on this computer. In the founding term only that wallet may propose this and hand it on. Do it in the desktop app or on the page for Keplr: propose \"Someone runs a validator\" for each of these, then vote:")
-        for n, k in missing.items():
-            out("say", f'  {n}  {cards[n]["operator"]}')
-        sys.exit()
-    look = ask("look", address=spelled[founder])
+    # In the founding term only the chain's first wallet may propose this and hand it on. It may be in Keplr alone.
+    keplr = founder not in names
+    look = ask("look", address=json.load(open(own))["operator"])
     def about(p):
         # the wallets this proposal brings closer to a licence
         found = set()
@@ -411,7 +408,11 @@ if missing and not begin:
         if wanted:
             strangers = [k for k in missing.values() if k in names and not ask("look", address=spelled[k])["member"]]
             ready = [names[k] for k in strangers] or wanted
-            out("propose", names[founder], ",".join(ready), "Make them members" if strangers else "Let them run validators")
+            title = "Make them members" if strangers else "Let them run validators"
+            if keplr:
+                out("show", json.load(open(own))["operator"], ",".join(ready), title)
+            else:
+                out("propose", names[founder], ",".join(ready), title)
     for p in open_now:
         i, state = p["id"], p["state"]
         if state == "deliberation":
@@ -425,14 +426,18 @@ if missing and not begin:
                     voted += bool(mine)
                     if v["votes"] and not mine:
                         out("vote", names[k], i, closes)
+            if keplr and not next(x for x in look["proposals"] if x["id"] == i).get("mine"):
+                out("say", f'Your first wallet is in Keplr and can vote too: dukat-wallet page, proposal {i}.')
             out("say", f'The vote on proposal {i} is open until {closes}. Run "next" again after that.')
+        elif state == "passed" and keplr:
+            out("say", f'Proposal {i} has passed. Hand it on with your first wallet in Keplr (dukat-wallet page, then the button at proposal {i}), and run "next" again.')
         elif state == "passed":
             out("queue", names[founder], i)
         elif state == "queued" and p.get("wait"):
             if look["time"] < p["wait"]["ready_at"]:
                 out("say", f'Proposal {i} has passed and waits until {at(p["wait"]["ready_at"])}. Run "next" again then.')
             else:
-                out("carry", names[founder], i)
+                out("carry", names.get(founder) or next(names[k] for k in who.values() if k in names), i)
         else:
             out("say", f'Proposal {i} stands at "{state}". See: dukat-wallet proposals')
 if not begin and not missing:
@@ -448,6 +453,13 @@ PY
         "$tool" propose "$a" --title "$c: ${b//,/, }" --let-in "$b" \
           --summary "These wallets run validators in containers on the same computer as the first one. With four validators the practice chain goes on when one of them is missing. It is a rehearsal with test coins."
         say "The members now talk about it for 21 of the chain's days, which are minutes on a quick chain. Run \"next\" again after that."
+        ;;
+      show)
+        say "The chain's first wallet has to propose this, and it is not in dukat-wallet on this computer. If it is in Keplr:"
+        say "  1. Open the page with \"dukat-wallet page\" and connect that wallet"
+        say "  2. Under Propose choose \"A rule changes\", give it the title \"$c\", and paste this one line as the change:"
+        "$tool" propose "$a" --title "$c" --let-in "$b" --show
+        say "Then run \"next\" again."
         ;;
       vote) say "$a votes yes on proposal $b."; "$tool" vote "$a" "$b" yes ;;
       queue) say "$a hands proposal $b to the timelock."; "$tool" queue "$a" "$b"; say "It waits 7 of the chain's days there. Run \"next\" again after that." ;;

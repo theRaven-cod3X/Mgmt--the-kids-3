@@ -39,7 +39,7 @@ bash dukat-machines.sh next
 | After that | The first wallet carries it out |
 | At once | Each wallet begins its validator with 1,000 DUKT |
 
-`dukat-wallet` shows every transaction, and asks for your passphrase and a `yes`. The script sees neither. If the chain's first wallet is only in Keplr, `next` tells you what to do there instead.
+`dukat-wallet` shows every transaction, and asks for your passphrase and a `yes`. The script sees neither. If the chain's first wallet is only in Keplr, `next` prints what to paste there, and which button to press.
 
 ## Use it
 

@@ -446,7 +446,7 @@ func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func
 	var recall, honour, grants, exactly string
 	var recallValidator, version, newProgram, juryPay, fillJuries string
 	var pause int
-	var censure, tryIt bool
+	var censure, tryIt, show bool
 	var letIn []string
 	c := add("propose WALLET", "Put a proposal before the Assembly", cobra.ExactArgs(1), func(ctx context.Context, a []string) error {
 		draft.Kind = "ordinary"
@@ -553,6 +553,14 @@ func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func
 			}
 			words += ". If it passes: " + inWords(raw)
 		}
+		if show {
+			raw, err := json.Marshal(does)
+			if err != nil {
+				return err
+			}
+			fmt.Println(string(raw))
+			return nil
+		}
 		if tryIt {
 			fmt.Println(words)
 			return p.try(ctx, 0, &draft, false)
@@ -586,6 +594,7 @@ func (p *program) addPropose(add func(string, string, cobra.PositionalArgs, func
 	f.StringVar(&juryPay, "jury-pay", "", "pay each juror who answers this many dukáty for a case, at most 10. 0 ends the pay")
 	f.StringVar(&fillJuries, "fill-juries", "", "move this many of the treasury's dukáty to the juries' purse, which pays the jurors")
 	f.BoolVar(&tryIt, "try", false, "send nothing: carry it out on a copy of the chain and see what it changes")
+	f.BoolVar(&show, "show", false, "send nothing: print the actions as the contracts read them, to propose them with Keplr under \"A rule changes\"")
 	_ = c.MarkFlagRequired("title")
 	c.MarkFlagsMutuallyExclusive("pay", "add-member", "remove-member", "stake-treasury", "appeal", "recall-senator", "censure", "recall-validator", "grants", "give-honour", "pause", "upgrade", "let-in", "exactly", "jury-pay", "fill-juries")
 	c.MarkFlagsRequiredTogether("upgrade", "program")
