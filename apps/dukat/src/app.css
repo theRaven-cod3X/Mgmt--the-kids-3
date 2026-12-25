@@ -139,6 +139,7 @@ input[type=file]{padding:9px 11px}
 .pick input:checked+span{background:var(--here);color:var(--ink)}
 .pick input:focus-visible+span{outline:3px solid currentColor;outline-offset:-7px}
 .tick{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;font-weight:700}
+.tick small{display:block;margin-top:2px}
 .tick input{appearance:auto;width:24px;height:24px;min-height:0;accent-color:var(--go-edge)}
 .told{display:grid;gap:12px;justify-items:center;text-align:center;overflow-wrap:anywhere}
 .told img{width:104px;height:104px;image-rendering:pixelated}

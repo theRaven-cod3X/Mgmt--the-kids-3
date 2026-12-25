@@ -543,6 +543,8 @@ export const words: Book = {
 	'Your chain has stopped for its new version, as its members decided. Nothing is lost, it only waits.': 'आपकी चेन अपने नए संस्करण के लिए रुकी है, जैसा उसके सदस्यों ने तय किया। कुछ नहीं खोया, वह बस इंतज़ार कर रही है।',
 	'Your other wallets that vote too': 'आपके दूसरे वॉलेट जो वोट भी देते हैं',
 	'Each is a member from the first block and gets 100 test DUKT': 'हर एक पहले ब्लॉक से सदस्य है और 100 परीक्षण DUKT पाता है',
+	'Ten practice members': 'अभ्यास के दस सदस्य',
+	'Made-up members who vote with you, stand for the Senate and sit on juries. They are a program, not people': 'काल्पनिक सदस्य जो आपके साथ वोट देते हैं, सीनेट के लिए खड़े होते हैं और जूरी में बैठते हैं। यह एक प्रोग्राम है, लोग नहीं',
 	'Go there': 'वहाँ जाएँ',
 	'It waits for a new version': 'यह नए संस्करण के इंतज़ार में है',
 	'Proposed': 'प्रस्ताव रख दिया',

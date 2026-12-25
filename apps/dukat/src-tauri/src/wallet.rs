@@ -36,6 +36,7 @@ pub enum Ask {
     Film,
     Search,
     SearchEnd,
+    Try,
     Prepare,
     Send,
 }

@@ -543,6 +543,8 @@ export const words: Book = {
 	'Your chain has stopped for its new version, as its members decided. Nothing is lost, it only waits.': 'Chuỗi của bạn đã dừng để chờ phiên bản mới, như các thành viên đã quyết định. Không mất gì cả, nó chỉ đang chờ.',
 	'Your other wallets that vote too': 'Các ví khác của bạn cũng bỏ phiếu',
 	'Each is a member from the first block and gets 100 test DUKT': 'Mỗi ví là thành viên từ khối đầu tiên và nhận 100 DUKT thử nghiệm',
+	'Ten practice members': 'Mười thành viên luyện tập',
+	'Made-up members who vote with you, stand for the Senate and sit on juries. They are a program, not people': 'Các thành viên hư cấu cùng bạn bỏ phiếu, ứng cử vào Thượng viện và ngồi trong bồi thẩm đoàn. Đây là chương trình, không phải người thật',
 	'Go there': 'Đến đó',
 	'It waits for a new version': 'Nó chờ một phiên bản mới',
 	'Proposed': 'Đã đề xuất',

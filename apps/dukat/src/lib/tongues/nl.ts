@@ -543,6 +543,8 @@ export const words: Book = {
 	'Your chain has stopped for its new version, as its members decided. Nothing is lost, it only waits.': 'Je keten is gestopt voor haar nieuwe versie, zoals haar leden besloten. Er is niets verloren, ze wacht alleen.',
 	'Your other wallets that vote too': 'Je andere wallets die ook stemmen',
 	'Each is a member from the first block and gets 100 test DUKT': 'Elk is lid vanaf het eerste blok en krijgt 100 test-DUKT',
+	'Ten practice members': 'Tien oefenleden',
+	'Made-up members who vote with you, stand for the Senate and sit on juries. They are a program, not people': 'Verzonnen leden die met je meestemmen, zich kandidaat stellen voor de Senaat en in jury’s zitten. Ze zijn een programma, geen mensen',
 	'Go there': 'Ga erheen',
 	'It waits for a new version': 'Ze wacht op een nieuwe versie',
 	'Proposed': 'Voorgesteld',

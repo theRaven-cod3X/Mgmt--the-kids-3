@@ -543,6 +543,8 @@ export const words: Book = {
 	'Your chain has stopped for its new version, as its members decided. Nothing is lost, it only waits.': 'A láncod megállt az új verziójához, ahogy a tagjai döntöttek. Semmi sem veszett el, csak vár.',
 	'Your other wallets that vote too': 'A többi tárcád, amely szintén szavaz',
 	'Each is a member from the first block and gets 100 test DUKT': 'Mindegyik az első blokktól tag, és 100 teszt-DUKT-ot kap',
+	'Ten practice members': 'Tíz gyakorló tag',
+	'Made-up members who vote with you, stand for the Senate and sit on juries. They are a program, not people': 'Kitalált tagok, akik veled szavaznak, indulnak a Szenátusba és esküdtszékekben ülnek. Ez egy program, nem emberek',
 	'Go there': 'Odamegyek',
 	'It waits for a new version': 'Új verzióra vár',
 	'Proposed': 'Javasolva',

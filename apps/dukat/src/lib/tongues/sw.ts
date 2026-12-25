@@ -543,6 +543,8 @@ export const words: Book = {
 	'Your chain has stopped for its new version, as its members decided. Nothing is lost, it only waits.': 'Mnyororo wako umesimama kwa ajili ya toleo lake jipya, kama wanachama wake walivyoamua. Hakuna kilichopotea, unasubiri tu.',
 	'Your other wallets that vote too': 'Pochi zako nyingine zinazopiga kura pia',
 	'Each is a member from the first block and gets 100 test DUKT': 'Kila moja ni mwanachama tangu bloku ya kwanza na inapata 100 DUKT za majaribio',
+	'Ten practice members': 'Wanachama kumi wa mazoezi',
+	'Made-up members who vote with you, stand for the Senate and sit on juries. They are a program, not people': 'Wanachama wa kubuni wanaopiga kura pamoja nawe, wanaogombea Seneti na kukaa kwenye majopo. Wao ni programu, si watu',
 	'Go there': 'Nenda huko',
 	'It waits for a new version': 'Unasubiri toleo jipya',
 	'Proposed': 'Imependekezwa',
