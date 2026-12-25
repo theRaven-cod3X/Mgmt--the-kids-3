@@ -126,10 +126,14 @@ func TestPracticeMembers(t *testing.T) {
 	require.Equal(t, "rejected", proposal(2)["state"], "nobody said what the coins are for")
 	require.Equal(t, "passed", proposal(3)["state"])
 	seen := look()["senate"].(answers)
-	require.Equal(t, "counted", election()["state"])
-	require.NotZero(t, seen["seated"])
 	require.Equal(t, false, seen["founding"])
-	t.Log("seats taken:", seen["seated"], "sealed and opened ballots:", election()["sealed"], election()["opened"])
+	require.NotZero(t, seen["seated"])
+	// The newest comes first, and with the Senate in its seats that is the next one.
+	elections := seen["elections"].([]any)
+	first := elections[len(elections)-1].(answers)
+	require.Equal(t, 1.0, first["id"])
+	require.Equal(t, "counted", first["state"])
+	t.Log("seats taken:", seen["seated"], "sealed and opened ballots:", first["sealed"], first["opened"])
 }
 
 // lines collects what a program prints while the test reads it.
