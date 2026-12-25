@@ -380,6 +380,7 @@ export const words: Book = {
 	'All the blocks this computer has made.': 'همهٔ بلوک‌هایی که این رایانه ساخته است.',
 	'It has run without a break since {0}, and it goes on when you close this app.': 'از {0} بی‌وقفه کار می‌کند و وقتی این برنامه را ببندی هم ادامه می‌دهد.',
 	'In your newest block': 'در تازه‌ترین بلوک تو',
+	'The blocks before it, and what they left': 'بلوک‌های پیش از آن و آنچه به جا گذاشتند',
 	'{0} of {1} kinds found': '{0} از {1} نوع پیدا شده',
 	'It is in full health': 'کاملاً سالم است',
 	'{0} of 5 hearts': '{0} از 5 قلب',

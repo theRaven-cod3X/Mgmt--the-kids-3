@@ -380,6 +380,7 @@ export const words: Book = {
 	'All the blocks this computer has made.': '이 컴퓨터가 만든 모든 블록이에요.',
 	'It has run without a break since {0}, and it goes on when you close this app.': '{0}부터 쉬지 않고 돌고 있고, 이 앱을 닫아도 계속 돌아요.',
 	'In your newest block': '내 최신 블록 안에',
+	'The blocks before it, and what they left': '그 앞의 블록들과 남긴 것',
 	'{0} of {1} kinds found': '{1}종류 중 {0}종류 찾음',
 	'It is in full health': '아주 건강해요',
 	'{0} of 5 hearts': '하트 5개 중 {0}개',

@@ -380,6 +380,7 @@ export const words: Book = {
 	'All the blocks this computer has made.': 'Mọi khối mà máy tính này đã tạo.',
 	'It has run without a break since {0}, and it goes on when you close this app.': 'Nó chạy không nghỉ từ {0}, và vẫn chạy tiếp khi bạn đóng ứng dụng này.',
 	'In your newest block': 'Trong khối mới nhất của bạn',
+	'The blocks before it, and what they left': 'Các khối trước đó và những gì chúng để lại',
 	'{0} of {1} kinds found': 'Đã tìm thấy {0} trên {1} loại',
 	'It is in full health': 'Nó hoàn toàn khỏe mạnh',
 	'{0} of 5 hearts': '{0} trên 5 trái tim',

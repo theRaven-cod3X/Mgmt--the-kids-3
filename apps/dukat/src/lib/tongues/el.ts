@@ -380,6 +380,7 @@ export const words: Book = {
 	'All the blocks this computer has made.': 'Όλα τα μπλοκ που έφτιαξε αυτός ο υπολογιστής.',
 	'It has run without a break since {0}, and it goes on when you close this app.': 'Τρέχει χωρίς διακοπή από {0} και συνεχίζει όταν κλείνεις την εφαρμογή.',
 	'In your newest block': 'Στο νεότερο μπλοκ σου',
+	'The blocks before it, and what they left': 'Τα μπλοκ πριν από αυτό και τι άφησαν',
 	'{0} of {1} kinds found': 'Βρέθηκαν {0} από {1} είδη',
 	'It is in full health': 'Είναι απολύτως υγιής',
 	'{0} of 5 hearts': '{0} από 5 καρδιές',

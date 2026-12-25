@@ -109,7 +109,27 @@ export function dig(hash: string, boards?: Uint8Array[]) {
 		boards?.push(cells);
 		if (rests) break;
 	}
-	return { finds: found(cells), generation };
+	return { finds: found(cells), generation, rest: cells };
+}
+
+/** Milliseconds from one generation to the next on the screen, and how long the fingerprint itself stays before the first. */
+export const PACE = 45;
+export const FIRST = 600;
+/** How long a block that has come to rest stays before the next one takes its place. */
+export const LOOK = 5000;
+/** A block that has been dug through: "ends" is the last generation of its picture. */
+export type Stone = { height: number; hash: string; ends: number };
+/** The block that is on show, and since when. The picture follows the clock, so it goes on whichever room is open. */
+export type Show = Stone & { since: number };
+
+/** The generation that a picture has reached at a moment. */
+export const reached = (since: number, ends: number, now: number) => Math.min(ends, Math.max(0, Math.floor((now - since - FIRST) / PACE)));
+/** What is on show now. Every block has its turn. Only who falls far behind goes on with the newest one. */
+export function turn(show: Show | null, stones: Stone[], now: number): Show | null {
+	if (show && now < show.since + FIRST + show.ends * PACE + LOOK) return show;
+	const later = stones.filter((s) => !show || s.height > show.height);
+	const next = show && later.length <= 3 ? later[0] : later.at(-1);
+	return next ? { ...next, since: now } : show;
 }
 
 /** The rarest of some finds. */

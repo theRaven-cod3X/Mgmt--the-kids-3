@@ -8,7 +8,7 @@ import { CHAPTERS, hearts, isDone, levelOf, LEVELS, news, offered, QUESTS, STAR_
 import { EXAM } from '../src/lib/exam.ts';
 import { ICONS } from '../src/lib/icons.ts';
 import { replay, stagesOf, Walk } from '../src/lib/board.ts';
-import { dig, FIELD, found, rarest, seed, SPECIES } from '../src/lib/fossils.ts';
+import { dig, FIELD, FIRST, found, LOOK, PACE, rarest, reached, seed, SPECIES, turn } from '../src/lib/fossils.ts';
 import { GONE, gone, news as since } from '../src/lib/away.ts';
 import { bar, BEATS, pitch } from '../src/lib/music.ts';
 import { lines } from '../src/lib/guide.ts';
@@ -285,4 +285,23 @@ test('a drawing becomes a preset without the empty squares around it, and a brok
 	assert.deepEqual(readPresets(JSON.stringify([null, 3, { name: 'x', rows: [] }, { name: 'x', rows: ['#', '##'] }, { name: 'x', rows: ['#'.repeat(WIDEST + 1)] }, good])), [good]);
 	assert.equal(readPresets(JSON.stringify(Array(MOST + 5).fill(good))).length, MOST);
 	for (const text of [null, '{', '7']) assert.deepEqual(readPresets(text), []);
+});
+
+test('the block on show goes on by the clock, and each one has its turn', () => {
+	const stones = [10, 14, 18].map((height) => ({ height, hash: height + '', ends: 100 }));
+	const whole = FIRST + 100 * PACE + LOOK;
+	let show = turn(null, stones, 1000);
+	assert.deepEqual(show, { ...stones[2], since: 1000 }, 'the first look begins with the newest block');
+	assert.equal(reached(1000, 100, 1000), 0);
+	assert.equal(reached(1000, 100, 1000 + FIRST + 30 * PACE), 30, 'whoever left the room comes back to generation 30');
+	assert.equal(reached(1000, 100, 1e9), 100);
+	assert.equal(reached(5000, 100, 1000), 0, 'a clock that was set back is no harm');
+	stones.push(...[22, 26].map((height) => ({ height, hash: height + '', ends: 100 })));
+	assert.equal(turn(show, stones, 999 + whole), show, 'it stays until it has been looked at');
+	show = turn(show, stones, 1000 + whole);
+	assert.equal(show.height, 22, 'one block after the other');
+	assert.equal(show.since, 1000 + whole);
+	assert.equal(turn(show, stones.slice(0, 4), 1e9), show, 'and the last one waits for the next');
+	const many = [30, 34, 38, 42].map((height) => ({ height, hash: height + '', ends: 100 }));
+	assert.equal(turn(show, many, 1e9).height, 42, 'far behind, it goes on with the newest');
 });

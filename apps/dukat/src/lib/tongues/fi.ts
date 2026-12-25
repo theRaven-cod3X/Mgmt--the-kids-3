@@ -380,6 +380,7 @@ export const words: Book = {
 	'All the blocks this computer has made.': 'Kaikki lohkot, jotka tämä tietokone on tehnyt.',
 	'It has run without a break since {0}, and it goes on when you close this app.': 'Käynnissä tauotta, alkaen: {0}. Se jatkaa, kun suljet tämän sovelluksen.',
 	'In your newest block': 'Uusimmassa lohkossasi',
+	'The blocks before it, and what they left': 'Lohkot ennen sitä ja mitä niistä jäi',
 	'{0} of {1} kinds found': '{0} / {1} lajia löydetty',
 	'It is in full health': 'Se on täysin terve',
 	'{0} of 5 hearts': '{0} / 5 sydäntä',

@@ -380,6 +380,7 @@ export const words: Book = {
 	'All the blocks this computer has made.': 'Az összes blokk, amelyet ez a számítógép készített.',
 	'It has run without a break since {0}, and it goes on when you close this app.': 'Megszakítás nélkül fut, kezdete: {0}. Akkor is fut tovább, ha bezárod az alkalmazást.',
 	'In your newest block': 'A legújabb blokkodban',
+	'The blocks before it, and what they left': 'Az előző blokkok, és ami utánuk maradt',
 	'{0} of {1} kinds found': '{0} / {1} fajta megvan',
 	'It is in full health': 'Teljesen egészséges',
 	'{0} of 5 hearts': '{0} / 5 szív',

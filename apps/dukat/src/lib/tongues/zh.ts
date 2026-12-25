@@ -380,6 +380,7 @@ export const words: Book = {
 	'All the blocks this computer has made.': '这台电脑制作的所有区块。',
 	'It has run without a break since {0}, and it goes on when you close this app.': '它从 {0} 起一直不停地运行，关闭这个应用后也会继续。',
 	'In your newest block': '在你最新的区块里',
+	'The blocks before it, and what they left': '之前的区块和它们留下的东西',
 	'{0} of {1} kinds found': '找到 {1} 种中的 {0} 种',
 	'It is in full health': '它非常健康',
 	'{0} of 5 hearts': '5 颗心中的 {0} 颗',

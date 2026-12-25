@@ -380,6 +380,7 @@ export const words: Book = {
 	'All the blocks this computer has made.': 'Semua blok yang dibuat komputer ini.',
 	'It has run without a break since {0}, and it goes on when you close this app.': 'Berjalan tanpa henti sejak {0}, dan tetap berjalan saat kamu menutup aplikasi ini.',
 	'In your newest block': 'Di blok terbarumu',
+	'The blocks before it, and what they left': 'Blok sebelumnya dan apa yang ditinggalkannya',
 	'{0} of {1} kinds found': '{0} dari {1} jenis ditemukan',
 	'It is in full health': 'Ia sehat sepenuhnya',
 	'{0} of 5 hearts': '{0} dari 5 hati',

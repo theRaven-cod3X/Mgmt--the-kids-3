@@ -380,6 +380,7 @@ export const words: Book = {
 	'All the blocks this computer has made.': 'Bu bilgisayarın yaptığı bütün bloklar.',
 	'It has run without a break since {0}, and it goes on when you close this app.': 'Kesintisiz çalışıyor, başlangıç: {0}. Bu uygulamayı kapattığında da çalışmaya devam eder.',
 	'In your newest block': 'En yeni bloğunda',
+	'The blocks before it, and what they left': 'Ondan önceki bloklar ve geriye bıraktıkları',
 	'{0} of {1} kinds found': '{1} türden {0} bulundu',
 	'It is in full health': 'Sağlığı tam yerinde',
 	'{0} of 5 hearts': '5 kalpten {0}',

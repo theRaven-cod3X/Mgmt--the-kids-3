@@ -380,6 +380,7 @@ export const words: Book = {
 	'All the blocks this computer has made.': 'このコンピューターが作ったすべてのブロック。',
 	'It has run without a break since {0}, and it goes on when you close this app.': '{0} から休みなく動いています。このアプリを閉じても動き続けます。',
 	'In your newest block': 'あなたの最新のブロックの中',
+	'The blocks before it, and what they left': 'その前のブロックと、残したもの',
 	'{0} of {1} kinds found': '{1} 種類のうち {0} 種類を発見',
 	'It is in full health': 'とても元気です',
 	'{0} of 5 hearts': 'ハート 5 つのうち {0}',

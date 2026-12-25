@@ -380,6 +380,7 @@ export const words: Book = {
 	'All the blocks this computer has made.': 'כל הבלוקים שהמחשב הזה יצר.',
 	'It has run without a break since {0}, and it goes on when you close this app.': 'הוא פועל ברציפות מאז {0}, וממשיך גם כשהאפליקציה סגורה.',
 	'In your newest block': 'בבלוק החדש ביותר שלך',
+	'The blocks before it, and what they left': 'הבלוקים שלפניו ומה שהשאירו',
 	'{0} of {1} kinds found': 'נמצאו {0} מתוך {1} סוגים',
 	'It is in full health': 'הוא בריא לגמרי',
 	'{0} of 5 hearts': '{0} מתוך 5 לבבות',

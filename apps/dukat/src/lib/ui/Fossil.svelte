@@ -1,11 +1,11 @@
 <script lang="ts">
 	// A block's fingerprint grows on its board until it comes to rest, and what is left is named.
-	import { dig, FIELD, seed, SPECIES } from '#lib/fossils.ts';
+	import { dig, FIELD, PACE, reached, seed, SPECIES } from '#lib/fossils.ts';
 	import { plural } from '#lib/words.ts';
 	import { t, tongue } from '#lib/tongue.ts';
 
-	type Props = { hash: string; height: number; /** Told when the board has come to rest. */ rests?: () => void };
-	let { hash, height, rests }: Props = $props();
+	type Props = { hash: string; height: number; /** When it began to grow, so that it goes on from where it is now. Without it, it begins when it is shown. */ since?: number };
+	let { hash, height, since }: Props = $props();
 	const grown = $derived.by(() => {
 		const boards: Uint8Array[] = [];
 		return { boards, finds: dig(hash, boards)?.finds ?? {} };
@@ -30,24 +30,19 @@
 			});
 		};
 		const last = boards.length - 1;
-		if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-			draw((at = last));
-			return;
-		}
-		at = 0;
-		draw(0);
-		let i = 0;
-		let wait = 12; // the fingerprint itself stays a moment
-		const clock = setInterval(() => {
-			if (wait-- > 0) return;
-			i++;
-			draw(i);
-			if (i % 5 === 0 || i === last) at = i;
-			if (i >= last) {
-				clearInterval(clock);
-				rests?.();
-			}
-		}, 45);
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return draw((at = last));
+		const from = since ?? Date.now();
+		let i = -1;
+		const go = () => {
+			const now = reached(from, last, Date.now());
+			if (now === i) return;
+			// A jump, after another room for example, is shown at once, and the number with it.
+			if (now % 5 === 0 || now === last || now > i + 5 || i < 0) at = now;
+			draw((i = now));
+			if (i === last) clearInterval(clock);
+		};
+		const clock = setInterval(go, PACE);
+		go();
 		return () => clearInterval(clock);
 	}
 </script>
