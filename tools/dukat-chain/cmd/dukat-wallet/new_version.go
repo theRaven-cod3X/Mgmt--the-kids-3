@@ -35,11 +35,11 @@ const newVersionReasons = "All validators change to this program at the same blo
 	"It is a practice chain with test coins."
 
 // ofVersion finds the proposal for exactly this program: one that is still under way or carried out, or else the last
-// one that failed.
+// one that failed. A proposal that does anything besides is left alone, because every wallet here votes yes unasked.
 func ofVersion(all []proposalView, name, program string) (now, failed *proposalView) {
 	for i := range all {
 		p := &all[i]
-		if !slices.ContainsFunc(p.Actions, func(raw json.RawMessage) bool {
+		if len(p.Actions) != 1 || !slices.ContainsFunc(p.Actions, func(raw json.RawMessage) bool {
 			var does struct {
 				Upgrade *struct{ Name, Program string } `json:"upgrade"`
 			}

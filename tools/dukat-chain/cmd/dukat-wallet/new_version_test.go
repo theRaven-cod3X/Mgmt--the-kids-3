@@ -23,6 +23,10 @@ func TestANewVersionIsTheProposalForExactlyThisProgram(t *testing.T) {
 	require.EqualValues(t, 1, failed.ID)
 	now, _ = ofVersion(all, "other", b)
 	require.Nil(t, now)
+	more := about(5, "voting", a)
+	more.Actions = append(more.Actions, json.RawMessage(`{"spend":{}}`))
+	now, _ = ofVersion([]proposalView{more}, "next", a)
+	require.Nil(t, now, "nobody votes unasked for something hidden beside a new version")
 }
 
 func TestTheScheduleOfANewVersion(t *testing.T) {
