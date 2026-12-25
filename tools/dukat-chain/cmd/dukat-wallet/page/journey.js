@@ -6,6 +6,7 @@ import { gift } from './guests.js';
 import { SPARE_GRAIN } from './balance.js';
 import { knows } from './craft.js';
 import { today } from './polis.js';
+import { unitsOut, wandering } from './world.js';
 
 const DAY = 1440;
 export const CREW = 5, FOOD = 3, PACK = 20; // people in a unit, travel food it eats in a day, pieces it carries home
@@ -39,9 +40,9 @@ export const bandOf = (city) => city.band || [];
 export const ready = (city) => bandOf(city).filter((u) => !u.rest);
 /** How many units a city can have: one for every 25 people, and six at most. */
 export const units = (city) => Math.min(6, Math.floor(people(city) / 25));
-const all = (city) => bandOf(city).length + (city.trip?.units.length || 0) + (city.drill ? 1 : 0);
+const all = (city) => bandOf(city).length + (city.trip?.units.length || 0) + unitsOut(city) + (city.drill ? 1 : 0);
 /** People who can't work now, because they are on the way or have to rest. */
-export const missing = (city) => CREW * ((city.trip?.units.length || 0) + bandOf(city).filter((u) => u.rest).length);
+export const missing = (city) => CREW * ((city.trip?.units.length || 0) + bandOf(city).filter((u) => u.rest).length) + wandering(city);
 const yard = (city) => city.items.find((i) => i.kind === 'drill' && !i.left);
 export const horse = (city) => city.items.some((i) => i.beast && !i.left && KINDS[i.kind]?.beast === 'horse');
 

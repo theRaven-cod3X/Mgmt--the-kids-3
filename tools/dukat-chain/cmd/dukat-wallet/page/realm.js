@@ -12,6 +12,7 @@ import { look as looks } from './looks.js';
 import { past, seaAt, town } from './towns.js';
 import { send as sendCart } from './haul.js';
 import { deeds, finish, keepDeeds, keepTalk, keepVase, light, remember, riddles, solve, talk, tasksDone } from './sky-book.js';
+import { chart, FIELD, forget, known, recall, SEED, uncover, uncovered, written } from './world.js';
 import { dayNumber, hindAt, hourNumber, isDone, nothingYet, openTasks, riddleOf, VERSES } from './today.js';
 
 const SIDE = 16384, LAND = 256, LANDS = SIDE / LAND;
@@ -127,6 +128,29 @@ new ResizeObserver(again).observe(map);
 
 // ---------- the world at a slant ----------
 
+// ---------- fog of war ----------
+
+const charts = new Map([[SEED, { known, uncover, uncovered, written, recall, forget }]]); // what the player has seen, by the seed of the planet. The first one is the map of the city, too
+let fogged = null; // the fog over the map from above, one point for each field
+/** The chart of the planet that is on the screen. */
+function atlas() {
+  const { seed } = seen; if (!charts.has(seed)) charts.set(seed, chart(seed));
+  const c = charts.get(seed); if (!c.key) { c.key = seed === SEED ? 'dukat-atlas' : `dukat-atlas-${planet}`; try { c.recall(localStorage.getItem(c.key) || ''); } catch { /* then fog lies there */ } }
+  return c;
+}
+/** Lifts the fog around the player, the gates and everything that is theirs. */
+function clearing() {
+  if (!seen) return; const c = atlas(), before = c.uncovered(), at = (x, y, r) => c.uncover(Math.floor(x / FIELD), Math.floor(y / FIELD), r);
+  for (const g of seen.gates) at(g.x, g.y, 4); for (const l of seen.lands) if (l.mine) at(l.number % LANDS * LAND + LAND / 2, Math.floor(l.number / LANDS) * LAND + LAND / 2, 3.5);
+  if (trip) { at(trip.x, trip.y, 1.5); for (const camp of trip.camps || []) at(camp.x, camp.y, 2); }
+  if (c.uncovered() !== before) try { c.recall(localStorage.getItem(c.key) || ''); localStorage.setItem(c.key, c.written()); } catch { /* until the page is closed */ }
+}
+function fog() {
+  const c = atlas(), n = SIDE / FIELD, key = c.key + c.uncovered(); if (fogged?.key === key) return fogged;
+  const picture = el('canvas', { width: n, height: n }), p = picture.getContext('2d'), dots = p.createImageData(n, n);
+  for (let i = 0; i < n * n; i++) dots.data.set([110, 131, 152, c.known(i % n, Math.floor(i / n)) ? 0 : 255], i * 4);
+  p.putImageData(dots, 0, 0); return (fogged = { key, picture });
+}
 const country = new Country(map);
 const towns = new Map(); // by planet, sea and temple
 let close = []; // the towns near the view
@@ -183,7 +207,7 @@ function scene(now) {
   if (on) haunt((_, x, y) => s.echoes.push({ x, y, look: Object.fromEntries(Object.keys(looks).map((k) => [k, 0])) }));
   if (on && struck > now) s.struck = trip.friend === 7 ? 2 : 1;
   if (on && !trip.raid) s.aim = aimed();
-  country.show({ key: [planet, tide(), close.map((t) => t.n)].join(), side: SIDE, land: LAND, piece: (x, y) => piece(x, y, 1), tide: tide(), towns: close }, Object.assign(s, { glow, animals, foes, borders, camps, lairs }));
+  const chartNow = atlas(); country.show({ key: [planet, tide(), close.map((t) => t.n)].join(), side: SIDE, land: LAND, piece: (x, y) => piece(x, y, 1), tide: tide(), towns: close, fog: (x, y) => (chartNow.known(Math.floor(x / FIELD), Math.floor(y / FIELD)) ? 2 : 0) }, Object.assign(s, { glow, animals, foes, borders, camps, lairs }));
   if (!calm || country.unfinished || (on && struck > now)) again();
 }
 
@@ -231,6 +255,7 @@ function draw(now) {
     for (let y = Math.ceil(top); y < top + high; y++) pen.fillRect(0, Y(y), w, ratio);
   }
   if (view.zoom <= 64) grow(left, top, across, high, X, Y, size);
+  pen.imageSmoothingEnabled = view.zoom > 1024; pen.drawImage(fog().picture, X(0), Y(0), X(SIDE) - X(0), Y(SIDE) - Y(0)); pen.imageSmoothingEnabled = true;
   const box = (n, colour, thick) => {
     pen.strokeStyle = colour;
     pen.lineWidth = thick * ratio;
@@ -435,7 +460,7 @@ async function play(act, added) {
     if (!still.matches && (now.x !== was.x || now.y !== was.y)) from = { x: was.x, y: was.y, at: performance.now() };
     steppedAt = performance.now();
     follow(was, now);
-    trip = now;
+    trip = now; clearing();
     if (now.said?.includes('strike')) struck = performance.now() + 120;
     const words = (now.said || []).map((s) => TELLS[s]).filter(Boolean);
     if (now.why) { say(now.why[0].toUpperCase() + now.why.slice(1) + '.'); if (act === ACT.gather) gathering = false; } else if (words.length) say([...new Set(words)].join(' '));
@@ -1277,7 +1302,7 @@ async function look() {
   if (!got.trip) trip = null;
   else if (first) { trip = got.trip; did = deeds(tripKey()) || nothingYet(); if (walking()) { view = { x: trip.x, y: trip.y, zoom: 32 }; paused = !returns(); say(paused ? 'Your trip waited for you.' : 'You step out of Kocúrkovo.'); listen(trip.start); } }
   if (!looked && !later) { looked = true; if (!walking()) { const g = seen.gates[0]; if (g) view = { x: g.x, y: g.y, zoom: 32 }; } }
-  islands();
+  clearing(); islands();
   show();
 }
 

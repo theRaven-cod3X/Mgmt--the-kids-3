@@ -130,7 +130,7 @@ function serve(req, res) {
   const name = new URL(req.url, 'http://localhost').pathname.slice(1);
   const mime = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml' };
   const type = mime[path.extname(name)];
-  if (req.method !== 'GET' || !type || !/^[\w-]+\.\w+$/.test(name) || !fs.existsSync(path.join(root, name))) {
+  if (req.method !== 'GET' || !type || !/^(rules\/)?[\w-]+\.\w+$/.test(name) || !fs.existsSync(path.join(root, name))) {
     res.writeHead(404).end(); return;
   }
   res.writeHead(200, { 'Content-Type': type, 'Content-Security-Policy': csp });
@@ -393,6 +393,18 @@ async function check(browser, origin, folder, size, { saves, quay }) {
         const had = (await stored()).goods['travel food']; await page.evaluate(() => { const b = document.querySelector('#depart'); b.click(); b.click(); });
         const now = await stored(); assert.equal(now.trip.goal, 'village'); assert.equal(now.goods['travel food'], had - now.trip.food, 'a double press pays once'); assert.deepEqual(now.trip.units, ['scouts', 'guards']);
         await company(); await shot('trip-away'); assert.ok(await page.isHidden('#trip-plan')); await key('Escape');
+      }
+      if (scene === 'journey') { // the map of the world: fog, a trip of volunteers, an outpost, and what a building reaches in the city
+        const about = () => page.textContent('#field-name'), world = () => page.evaluate(() => JSON.parse(localStorage.getItem('dukat-city-to-try')).world), press = (n) => page.locator('.spot button', { hasText: n }).first().click();
+        await click('#out'); await page.waitForTimeout(2500); assert.equal(await about(), 'Your city'); await shot('world'); assert.match(await page.textContent('#world-sum'), /percent seen/);
+        for (let i = 0; i < 9; i++) await key('ArrowUp'); assert.equal(await about(), 'Fog'); await press('Send somebody'); await page.waitForTimeout(600); await shot('world-plan'); await press('Not now');
+        await click('#world-home'); let found = false;
+        for (const [way, n] of [['ArrowRight', 5], ['ArrowUp', 5], ['ArrowLeft', 10], ['ArrowDown', 10], ['ArrowRight', 10], ['ArrowUp', 9]]) for (let i = 0; i < n && !found; i++) { await key(way); found = await page.locator('#field-acts button', { hasText: 'Build an outpost' }).count() > 0; }
+        assert.ok(found, 'there is room for an outpost'); await page.waitForTimeout(500); await shot('world-field'); await press('Build an outpost'); await press('Volunteers');
+        await page.evaluate(() => { const b = [...document.querySelectorAll('.spot button')].find((e) => e.textContent === 'Send them'); b.click(); b.click(); }); assert.equal((await world()).away.length, 1, 'a double press sends them once'); await page.waitForTimeout(500); await shot('world-away');
+        await click('#world-places'); await shot('world-places'); await page.locator('#field-acts button').first().click(); await click('#world-right'); await click('#world-closer'); await page.waitForTimeout(900); await shot('world-near');
+        while (await page.isEnabled('#world-farther')) await click('#world-farther'); await page.waitForTimeout(400); await shot('world-whole'); await key('Escape'); assert.ok(!await page.locator('#world-box').evaluate((d) => d.open));
+        await click('#menu'); await click('#menu-box [data-open="list-box"]'); await page.locator('#list li', { hasText: /^Well/ }).first().locator('button').click(); await page.waitForTimeout(500); assert.match(await page.textContent('#card'), /reaches the golden ground, with \d+ home/); await shot('reach'); await key('Escape');
       }
       if (scene === 'march') { await company(); await shot('trip-first-day'); await key('Escape'); await click('#menu'); await click('#menu-box [data-open="list-box"]'); await page.locator('#list li', { hasText: /^Training yard/ }).first().locator('button').click(); await shot('leaving'); }
       if (scene === 'back') { await click('#menu'); await click('#menu-box [data-open="trip-box"]'); await page.locator('#trip-tale').scrollIntoViewIfNeeded(); await shot('trip-story'); await key('Escape'); }

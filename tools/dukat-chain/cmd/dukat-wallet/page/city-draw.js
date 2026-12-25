@@ -407,6 +407,13 @@ export class Picture {
       ring(me, z);
     }
     for (const [x, y] of look.lane || []) { const [u, v] = this.corner(x, y, 1), z = this.level(x, y) * this.lift + 2; add(u, v, 1, () => { p.globalAlpha = 0.75; this.flat(u, v, 1, z, '#79E8BE'); p.globalAlpha = 1; this.flat(u, v, 1, z, null, '#24130A', 2); }); }
+    if (mark && look.reach) { // the ground that the building reaches
+      const [x0, y0, x1, y1] = [mark.x - look.reach, mark.y - look.reach, mark.x + mark.w + look.reach - 1, mark.y + mark.w + look.reach - 1];
+      for (let y = Math.max(0, y0); y <= Math.min(SIZE - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(SIZE - 1, x1); x++) {
+        const [u, v] = this.corner(x, y), z = this.level(x, y) * this.lift + 1; this.flat(u, v, 1, z, '#FFD25C44');
+        for (const [on, a, b, c, d] of [[y === y0, x, y, x + 1, y], [y === y1, x, y + 1, x + 1, y + 1], [x === x0, x, y, x, y + 1], [x === x1, x + 1, y, x + 1, y + 1]]) if (on) for (const [colour, wide] of [['#24130A', 5], ['#FFD25C', 2.5]]) { p.beginPath(); p.moveTo(...this.at(...this.spin(a, b), z)); p.lineTo(...this.at(...this.spin(c, d), z)); p.strokeStyle = colour; p.lineWidth = wide * this.dpr; p.lineCap = 'round'; p.stroke(); }
+      }
+    }
     if (mark) { const [u, v] = this.corner(mark.x, mark.y, mark.w), z = this.level(mark.x, mark.y) * this.lift + 2; p.globalAlpha = 0.4; this.flat(u, v, mark.w, z, mark.good === false ? '#FF7A6B' : mark.good ? '#79E8BE' : '#FFFFFF'); p.globalAlpha = 1; add(u, v, mark.w, () => { this.flat(u, v, mark.w, z, null, '#24130A', 5); if (look.ghost && look.ghost !== 'road' && mark.good) { p.globalAlpha = 0.72; this.item(city, { kind: look.ghost, x: mark.x, y: mark.y, left: 0 }, u, v, z, true); p.globalAlpha = 1; } }); }
     this.ship(look, add);
     this.inOrder(things);

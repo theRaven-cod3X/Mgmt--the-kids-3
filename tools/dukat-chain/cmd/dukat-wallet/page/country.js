@@ -14,6 +14,7 @@ import { houseAt, inTown, levelled, people, seaAt, stepOf } from './towns.js';
 const CHUNK = 8; // squares along the side of a piece of ground that is drawn once and kept
 const KINDS = ['deep', 'sea', 'beach', 'grass', 'forest', 'swamp', 'rock', 'snow'];
 const SIDES = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+const FOG = 3; // the step on which fog lies, whatever is under it
 const MOST = 26e6; // points of ground that are kept
 const HOUSES = { temple: S.temple, market: () => S.market(2), well: S.well, moot: W.moot, masks: W.masks, shrine: W.shrine, home: (some) => S.home('thrives', some), brewhouse: W.brewhouse, granary: W.granary, mill: C.mill, bakehouse: C.bakehouse, smithy: C.smithy, field: (some) => W.field(some % 2 ? 'flax' : 'grain', 3, some & 3), gate: () => S.tower(false, 'x') };
 /** What a camp can be given, in the chain's order, each in a model. */
@@ -37,7 +38,9 @@ export class Country extends Picture {
     if (!p) return null;
     const i = y % land * land + x % land; return [p.tiles[i], p.heights[i]];
   }
-  step1(x, y) { const g = this.look(x, y); return g ? levelled(this.world.towns, x, y, stepOf(g[0], g[1], this.sea)) : null; }
+  /** 0 where nobody has been, 1 where somebody has, 2 where somebody looks now. A world without fog has 2 everywhere. */
+  mist(x, y) { return this.world.fog ? this.world.fog(x, y) : 2; }
+  step1(x, y) { if (!this.mist(x, y)) return FOG; const g = this.look(x, y); return g ? levelled(this.world.towns, x, y, stepOf(g[0], g[1], this.sea)) : null; }
   /** How far above the eye's own ground a square lies. Everything is drawn from there. */
   level(x, y) { return ((this.step1(x, y) ?? Math.round(this.base)) * this.lift - this.low) / this.lift; }
   z(x, y) { return this.level(Math.floor(x), Math.floor(y)) * this.lift; }
@@ -49,14 +52,15 @@ export class Country extends Picture {
   // ---------- ground ----------
   /** One piece of ground with the faces of its steps, and what grows there. */
   chunk(cu, cv) {
-    const key = `${this.look1} ${cu} ${cv}`, have = this.chunks.get(key);
+    let veil = ''; if (this.world.fog) for (let b = -1, run = 1; b <= CHUNK; b++) for (let a = -1; a <= CHUNK; a++) { const [bx, by] = this.back(cu * CHUNK + a + 0.5, cv * CHUNK + b + 0.5); run = run * 3 + this.mist(Math.floor(bx), Math.floor(by)); if (run > 59048 || (a === CHUNK && b === CHUNK)) { veil += run.toString(36) + '.'; run = 1; } }
+    const key = `${this.look1} ${cu} ${cv} ${veil}`, have = this.chunks.get(key);
     if (have) { this.chunks.delete(key); this.chunks.set(key, have); return have; }
     if (performance.now() > this.until) { this.unfinished = true; return null; }
     const n = CHUNK, u0 = cu * n, v0 = cv * n, level = new Int16Array((n + 1) * (n + 1)), kinds = [], places = []; let top = 0, low = 999;
     for (let b = 0; b <= n; b++) for (let a = 0; a <= n; a++) {
       const [bx, by] = this.back(u0 + a + 0.5, v0 + b + 0.5), x = Math.floor(bx), y = Math.floor(by), g = this.look(x, y); if (!g) return null;
-      const l = levelled(this.world.towns, x, y, stepOf(g[0], g[1], this.sea)), i = b * (n + 1) + a;
-      level[i] = l; top = Math.max(top, l); low = Math.min(low, l); kinds[i] = KINDS[g[0]]; places[i] = [x, y];
+      const dark = !this.mist(x, y), l = dark ? FOG : levelled(this.world.towns, x, y, stepOf(g[0], g[1], this.sea)), i = b * (n + 1) + a;
+      level[i] = l; top = Math.max(top, l); low = Math.min(low, l); kinds[i] = dark ? 'fog' : KINDS[g[0]]; places[i] = [x, y];
     }
     const c = document.createElement('canvas'), half = this.step / 2, rise = this.lift; // the lowest point hangs from the front corner of the lowest step
     c.width = n * this.step + 4; c.height = Math.ceil(n * this.step * this.q + (top - low) * rise) + 6;
@@ -65,7 +69,7 @@ export class Country extends Picture {
     const paved = (x, y) => this.world.towns.some((t) => t.paved.has(`${x},${y}`));
     for (let s = 0; s <= 2 * n - 2; s++) for (let u = Math.max(0, s - n + 1); u <= Math.min(s, n - 1); u++) {
       const v = s - u, i = v * (n + 1) + u, l = level[i], z = l * rise, kind = kinds[i], [x, y] = places[i], right = level[i + 1] * rise, left = level[i + n + 1] * rise;
-      const soil = kind === 'beach' ? '#D3BD80' : kind === 'rock' || kind === 'snow' ? '#857C6E' : '#9A7148';
+      const soil = kind === 'fog' ? '#5B6F86' : kind === 'beach' ? '#D3BD80' : kind === 'rock' || kind === 'snow' ? '#857C6E' : '#9A7148';
       const face = (down, a, light, salt) => {
         const w = fine ? 9 : 3, rows = Math.max(1, Math.round((z - down) / rise * (fine ? 4 : 2)));
         this.poly([a(0, z), a(1, z), a(1, down), a(0, down)], shade(soil, light));
@@ -76,15 +80,17 @@ export class Country extends Picture {
       if (left < z) face(left, (f, h) => this.at(u + f, v + 1, h), 0.95, 2);
       const road = paved(x, y), im = this.patch(road ? 'road' : kind, Math.floor(luck(x, y) * 24)), [cx, cy] = this.at(u, v, z);
       p.drawImage(im.c, cx - im.x, cy - im.y);
+      if (kind === 'fog') continue;
+      if (this.mist(x, y) === 1) { p.globalAlpha = 0.34; this.poly([this.at(u, v, z), this.at(u + 1, v, z), this.at(u + 1, v + 1, z), this.at(u, v + 1, z)], '#1B2A45', false); p.globalAlpha = 1; }
       const k = 1 / FINE, square = (a, b, col) => this.poly([[0, 0], [k, 0], [k, k], [0, k]].map(([g, h]) => { const [r, t] = this.spin(x + a * k + g, y + b * k + h); return this.at(r - u0, t - v0, z); }), col, false);
       const strip = ([a, b], deep, col) => { const q = [a > 0 ? 1 - deep : 0, b > 0 ? 1 - deep : 0], [e, f] = [a ? deep : 1, b ? deep : 1]; this.poly([[0, 0], [e, 0], [e, f], [0, f]].map(([g, h]) => { const [r, t] = this.spin(x + q[0] + g, y + q[1] + h); return this.at(r - u0, t - v0, z); }), col); };
       if (l === 0) { // foam along the shore, and lighter water before it
-        for (const [a, b] of SIDES) { const o = this.step1(x + a, y + b); if (!o) continue; p.globalAlpha = 0.35; strip([a, b], 1, '#7CC6DE'); p.globalAlpha = 0.85; strip([a, b], 0.15 + luck(x, y, 3) * 0.2, '#EAF8FF'); p.globalAlpha = 1; }
+        for (const [a, b] of SIDES) { const o = this.mist(x + a, y + b) && this.step1(x + a, y + b); if (!o) continue; p.globalAlpha = 0.35; strip([a, b], 1, '#7CC6DE'); p.globalAlpha = 0.85; strip([a, b], 0.15 + luck(x, y, 3) * 0.2, '#EAF8FF'); p.globalAlpha = 1; }
         if (luck(x, y, 9) < 0.09) waves.push([x, y]);
         continue;
       }
       if (fine) for (const [a, b] of SIDES) { // where one ground meets another, fine squares of each reach into the other
-        const o = this.look(x + a, y + b), other = o && (paved(x + a, y + b) ? 'road' : KINDS[o[0]]); if (!o || o[0] < 2 || other === (road ? 'road' : kind) || (road && other !== 'road' ? false : other === 'road')) continue;
+        const o = this.look(x + a, y + b), other = o && (paved(x + a, y + b) ? 'road' : KINDS[o[0]]); if (!o || !this.mist(x + a, y + b) || o[0] < 2 || other === (road ? 'road' : kind) || (road && other !== 'road' ? false : other === 'road')) continue;
         for (let e = 0; e < 9; e++) for (let d = 0; d < 2; d++) if (luck(x * 9 + e, y * 9 + a + d * 31, b + 7) < 0.5 - d * 0.22) square(a > 0 ? 8 - d : a < 0 ? d : e, b > 0 ? 8 - d : b < 0 ? d : e, shade(this.terrain[other], 0.98));
       }
       const town = this.world.towns.find((t) => inTown(t, x, y));
@@ -113,7 +119,7 @@ export class Country extends Picture {
     this.unfinished = false; this.until = performance.now() + (s.first ? 200 : 9); this.grace = 0;
     this.measure(Math.max(8, Math.round(s.step * this.dpr / 4) * 4), 0.5); this.lift = Math.max(2, Math.round(this.cube * 5));
     const look = [this.step, this.dpr, season].join();
-    if (this.look0 !== look) { this.look0 = look; this.patches = new Map(); this.terrain = { ...TOP, ...this.light.season, deep: '#256B9F', snow: season === 'Winter' ? '#FFFFFF' : '#EEF3F6', swamp: blend(this.light.season.grass, '#5E6B3E', 0.55) }; }
+    if (this.look0 !== look) { this.look0 = look; this.patches = new Map(); this.terrain = { ...TOP, ...this.light.season, deep: '#256B9F', fog: '#8499AE', snow: season === 'Winter' ? '#FFFFFF' : '#EEF3F6', swamp: blend(this.light.season.grass, '#5E6B3E', 0.55) }; }
     this.look1 = `${look} ${world.key} ${this.view.turn}`;
     const eye = this.step1(Math.floor(s.at[0]), Math.floor(s.at[1])); // the eye climbs with the player, a little later
     if (eye !== null) { if (this.base === null || Math.abs(eye - this.base) > 12 || !s.motion) this.base = eye; else { this.base += (eye - this.base) * Math.min(1, s.seconds * 5); if (Math.abs(eye - this.base) > 0.02) this.unfinished = true; else this.base = eye; } }
@@ -147,7 +153,15 @@ export class Country extends Picture {
     for (const [x, y] of s.red || []) square(x, y, '#FF3B30', 0.5);
     if (s.struck) for (let y = -s.struck; y <= s.struck; y++) for (let x = -s.struck; x <= s.struck; x++) square(Math.floor(s.me.x) + x, Math.floor(s.me.y) + y, '#FFFFFF', 0.45);
     for (const l of s.borders || []) this.border(l, width, height);
+    for (const [x, y, colour, alpha] of s.tint || []) { const [a, b] = this.at(...this.spin(x + 0.5, y + 0.5)); if (a > -this.step && b > -this.step && a < width + this.step && b < height + this.step * 4) square(x, y, colour, alpha); }
+    for (const [x, y, k, colour] of s.edges || []) { // the border of an area, on the side `k` of a square
+      const [a0, b0] = this.at(...this.spin(x + 0.5, y + 0.5)); if (a0 < -this.step || b0 < -this.step || a0 > width + this.step || b0 > height + this.step * 4) continue;
+      const [[a, b], [c, d]] = [[[1, 0], [1, 1]], [[1, 1], [0, 1]], [[0, 1], [0, 0]], [[0, 0], [1, 0]]][k], z = this.z(x, y) + 2, ends = [this.at(...this.spin(x + a, y + b), z), this.at(...this.spin(x + c, y + d), z)];
+      p.lineCap = 'round'; this.line('#24130A', Math.max(3, 5 * this.s / this.dpr), ...ends); this.line(colour, Math.max(1.6, 3 * this.s / this.dpr), ...ends);
+    }
 
+    for (const [x, y, colour] of s.dots || []) { const [a, b] = this.at(...this.spin(x + 0.5, y + 0.5), this.z(x, y) + 2), r = Math.max(2.4 * this.dpr, this.step * 0.13); this.blob(a, b, r + this.dpr * 1.5, (r + this.dpr * 1.5) * this.q * 1.3, '#24130A'); this.blob(a, b, r, r * this.q * 1.3, colour); }
+    if (s.chosen) { const [u, v] = this.corner(...s.chosen), z = this.z(...s.chosen) + 2; this.flat(u, v, 1, z, '#FFFFFF55', '#24130A', 4); this.flat(u, v, 1, z, '#FFFFFF22', '#FFFFFF', 2); }
     const things = [], add = (u, v, w, f, d = w) => things.push({ u, v, u1: u + w, v1: v + d, f });
     const sees = (x, y, far) => { const [a, b] = this.at(...this.spin(x, y)); return a > -far && b > -far && a < width + far && b < height + far * 2; };
     /** Puts a model with its middle on a place. `deep` and `long` are its size in fine squares. */
@@ -167,10 +181,11 @@ export class Country extends Picture {
     const veils = (x, y) => { const [u, v] = this.spin(x + 0.5, y + 0.5); return seen.some(([a, b]) => { const down = u + v - a - b; return down > -0.6 && down < 8 && Math.abs(u - v - a + b) < 2; }); };
     const taken = new Set((s.full || []).map(([x, y]) => `${x},${y}`));
     for (const c of shown) for (const [x, y, kind, wide] of c.grows) {
-      if (taken.size && taken.has(`${x},${y}`)) continue;
+      if (taken.size && taken.has(`${x},${y}`)) continue; const dim = this.mist(x, y) === 1;
       const stone = kind.startsWith('boulder'), name = stone || kind === 'reed' || kind === 'ruin' ? kind : `${kind} ${season}`;
-      small(name, () => (stone ? S.boulder(Number(kind.slice(-1))) : WILD[kind] ? WILD[kind]() : kind === 'bush' ? S.bush(season) : S.wood(kind, season)), x + 0.35 + luck(x, y, 5) * 0.3, y + 0.35 + luck(x, y, 6) * 0.3, this.z(x, y), wide, wide, this.view.turn, !stone && veils(x, y) ? 0.3 : 1);
+      small(name, () => (stone ? S.boulder(Number(kind.slice(-1))) : WILD[kind] ? WILD[kind]() : kind === 'bush' ? S.bush(season) : S.wood(kind, season)), x + 0.35 + luck(x, y, 5) * 0.3, y + 0.35 + luck(x, y, 6) * 0.3, this.z(x, y), wide, wide, this.view.turn, !stone && veils(x, y) ? 0.3 : dim ? 0.6 : 1);
     }
+    for (const m of s.models || []) small(m.name, m.make, m.x, m.y, this.z(m.x, m.y) + (m.high || 0) * this.cube, m.deep, m.wide || m.deep, m.turn ?? this.view.turn, m.alpha ?? 1);
     for (const g of s.glow || []) small(g.taken ? 'dim' : 'glow', WILD[g.taken ? 'dim' : 'glow'], g.x + 0.5, g.y + 0.5, this.z(g.x, g.y) + (s.motion && !g.taken ? Math.round((Math.sin(time * 2 + g.x) + 1) * this.cube * 0.4) : 0), 9);
     for (const a of s.animals || []) { const m = WILD[a.art]; if (m) small(`wild ${a.art}`, m, a.x + 0.5, a.y + 0.5, this.z(a.x, a.y) + this.cube * 2 + (s.motion ? Math.max(0, Math.sin(time * 3 + a.x)) * this.cube : 0), 7, 10, side(a)); }
     for (const l of s.lairs || []) { small('lair', WILD.lair, l.x + 0.5, l.y - 2.5, this.z(l.x, l.y), 36); }

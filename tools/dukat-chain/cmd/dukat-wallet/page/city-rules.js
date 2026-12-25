@@ -9,6 +9,7 @@ import { TOOLED, closed, heardOf, open, recipe, schooled, serve, spare, uses } f
 import { march, missing, packed } from './journey.js';
 import { carts, prank } from './mischief.js';
 import { hour, lawOf, sound, today } from './polis.js';
+import { mapped, roam } from './world.js';
 
 // One plot is one square of the big world, and 9 by 9 fine squares here. Pictures are made of the fine ones, so a home of
 // 3 by 3 plots has 729 of them.
@@ -149,6 +150,11 @@ function plan(city) {
 export const what = (city, x, y) => (inside(x, y) ? plan(city)[y * SIZE + x] : undefined);
 /** If at most so many plots lie between an item and a block of `w` by `w` plots. */
 const near = (a, x, y, far = 0, w = 1) => { const n = wide(a.kind); return x + w >= a.x - far && y + w >= a.y - far && x <= a.x + n + far && y <= a.y + n + far; };
+/** How far a building reaches, in plots, and how many homes it reaches from a place. Nothing for buildings that only work where they stand. */
+export function reachOf(city, kind, x, y) {
+  const far = { well: NEAR.well, shrine: NEAR.shrine, masks: NEAR.masks, sports: NEAR.sports, market: NEAR.foot, granary: NEAR.foot, road: NEAR.road }[kind]; if (!far) return null;
+  return { far, homes: city.items.filter((i) => i.kind === 'home' && close({ kind, x, y }, i, far)).length };
+}
 export const close = (a, home, far) => near(a, home.x, home.y, far, wide('home'));
 const about = (city, home, kind) => city.items.filter((i) => i.kind === kind && !i.left && i !== home && close(i, home, 0)).length;
 
@@ -490,7 +496,7 @@ export function pass(city, minutes) {
       if (waits(i)) news.push(`${TEMPLE[i.paid - 1].name} of the great temple is finished. Next comes: ${TEMPLE[i.paid].name.toLowerCase()}.`);
       if (!i.left && !line) news.push(i.kind === 'temple' ? 'The great temple is finished. They will tell of your city for a long time.' : `${name} finished.`);
     }
-    toil(city, news); serve(city, STEP, news); march(city, STEP, news);
+    toil(city, news); serve(city, STEP, news); march(city, STEP, news); roam(city, STEP, news);
     const use = wants(city), { endure } = lawOf(city); let folk = people(city);
     for (const [g, n] of Object.entries(use)) city.goods[g] = Math.max(0, city.goods[g] - n * STEP / 60);
     for (const i of city.items) {
@@ -560,7 +566,7 @@ export function read(text) {
       && GOODS.slice(0, FIRST).every((g) => Object.hasOwn(c.goods, g)) && Object.entries(c.goods).every(([g, n]) => GOODS.includes(g) && number(n) && n >= 0) && c.items.length <= SIZE * SIZE
       && c.items.filter((i) => i.kind === 'market').length === 1 && new Set(c.items.map((i) => i.id)).size === c.items.length
       && c.items.every((i) => (i.kind === 'market' || Object.hasOwn(KINDS, i.kind)) && place([i.x, i.y]) && [i.id, i.left].every(number) && (i.paid === undefined || (i.kind === 'temple' && [1, 2, 3].includes(i.paid))) && [i.pile ?? 0, i.hurt ?? 0, i.used ?? 0, i.leg ?? 0, i.sad ?? 0].every(number) && Object.values(i.stock ?? {}).every(number) && (i.over ?? []).every((o) => place(o) && UNDER.includes(o[2])) && ['string', 'undefined'].includes(typeof i.why) && (i.kind !== 'home' || [i.mood, i.people].every((n) => number(n) && n >= 0)))
-      && c.walkers.every((w) => w.kind === 'carrier' && Array.isArray(w.ahead) && w.ahead.every(place) && w.trail.length && w.trail.every(place) && number(w.wait) && Object.entries(w.load).every(([g, n]) => GOODS.includes(g) && number(n))) && sound(c.polis) && schooled(c) && packed(c);
+      && c.walkers.every((w) => w.kind === 'carrier' && Array.isArray(w.ahead) && w.ahead.every(place) && w.trail.length && w.trail.every(place) && number(w.wait) && Object.entries(w.load).every(([g, n]) => GOODS.includes(g) && number(n))) && sound(c.polis) && schooled(c) && packed(c) && mapped(c);
     if (!fine) return null;
     for (const g of GOODS) c.goods[g] ??= 0; // a city from before a good was there
     return c;

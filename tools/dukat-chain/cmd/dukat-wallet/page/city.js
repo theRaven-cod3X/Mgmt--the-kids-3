@@ -1,7 +1,7 @@
 // The page of a city to try: what is chosen, how time goes by, and the view. The rules are in city-rules.js.
 import { BREATH, SPARE_GRAIN, TEMPLE } from './balance.js';
 import { SIGNS, WANTED, asked, away as cartBack, councilOf, give as handOver, meets, pause, pickWish, progress } from './council.js';
-import { banquet, bored, goOn, plenty, portion, repairs, waits, CARGO, GATES, GOALS, GOODS, GROUNDS, HOMES, KINDS, LANDS, SHIP, SIZE, STAGES, aim, angry, build, clear, doing, feast, feels as moods, fit, flows, found, fresh, ground, hinder, joined, landIn, landOf, moored, needed, offers, people, pile, read as sound, stock, restore, room, send, supply, swap, swapped, swapsOf, toolsOf, tide, tread, wants, wide, what } from './city-rules.js';
+import { banquet, bored, goOn, plenty, portion, repairs, waits, CARGO, GATES, GOALS, GOODS, GROUNDS, HOMES, KINDS, LANDS, SHIP, SIZE, STAGES, aim, angry, build, clear, doing, feast, feels as moods, fit, flows, found, fresh, ground, hinder, joined, landIn, landOf, moored, needed, offers, people, pile, reachOf, read as sound, stock, restore, room, send, supply, swap, swapped, swapsOf, toolsOf, tide, tread, wants, wide, what } from './city-rules.js';
 import { asksFor, MEAL, STEPS, TOOLED, TOOLS, bake, closed, heardOf, hindered, knows, learn, recipe, spare } from './craft.js';
 import { CREW, brimful, rations, spareGrain, ORDERS, PACK, PLACES, SPARE, UNITS, along, bandOf, depart, hold, marching, outfit, ready, shutGoal, train, units, untrained } from './journey.js';
 import { chart } from './journey-map.js';
@@ -18,6 +18,8 @@ import { ZODIAC } from './zodiac.js';
 import { askSoul, costumed, soul, whenSoul } from './soul.js';
 import { said, speaker, story, tale } from './speaker.js';
 import { unload } from './haul.js';
+import { atlas } from './world-view.js';
+import { recall, uncovered, wake, written } from './world.js';
 import { ROLES, become, decide as rule, deed, quarrel, roleOf, titleOf } from './roles.js';
 import { about, aside, heel, nameOf as strayName, ownDog, roam, strays, thief } from './strays.js';
 import { WISHES, answers, decide, due, feels, folkOf, here as named, live, livesIn, menu, nameOf, personOf, question, reply, tie, waiting } from './folk.js';
@@ -37,7 +39,9 @@ const read = (land) => { try { return localStorage.getItem(slot(land)); } catch 
 /** The city on a land, or null if there is none or it can't be read. */
 const cityOn = (land) => { const c = sound(read(land)); return c && landIn(c) === land ? c : null; };
 const store = (c) => { try { localStorage.setItem(slot(landIn(c)), JSON.stringify(c)); return true; } catch { return false; } };
-const keep = () => store(guest ? guest.own : city);
+const ATLAS = 'dukat-atlas'; let drawnMap = 0; // what the player has seen of the world, the same for all four cities
+try { recall(localStorage.getItem(ATLAS) || ''); } catch { /* then fog lies everywhere */ }
+const keep = () => { if (uncovered() !== drawnMap) try { recall(localStorage.getItem(ATLAS) || ''); localStorage.setItem(ATLAS, written()); drawnMap = uncovered(); } catch { /* until the page is closed */ } return store(guest ? guest.own : city); };
 
 const known = (c) => { folkOf(c, Math.floor(Math.random() * 2 ** 31)); polisOf(c); return c; };
 const first = LANDS.every((_, n) => !read(n)); // nobody has played here yet
@@ -171,6 +175,12 @@ function state(i) {
   if (i.kind === 'quay') return joined(city).has(i.id) ? 'Landing place. Travellers are here and swap goods for goods.' : 'Landing place. No road joins it to the market square, so nobody lands here yet.';
   return `${k.name}. ${k.about}`;
 }
+/** What a building does for the ground around it, and for the city's area in the world. */
+function reaches(kind, x, y) {
+  const near = reachOf(city, kind, x, y), out = near ? [`It reaches the golden ground${kind === 'road' ? '' : `, with ${plural(near.homes, 'home')} on it`}.`] : [];
+  if (['tower', 'toll', 'moot', 'shrine', 'academy', 'temple'].includes(kind)) out.push('It pushes your border in the world.');
+  return out.join(' ');
+}
 let shown = '', dealt = '';
 /** The card of the plot that is chosen, or of the building in hand. */
 function here() {
@@ -185,7 +195,7 @@ function here() {
   const left = !tool && !item && seen(city).find((g) => g.x === spot.x && g.y === spot.y);
   const name = left ? 'From a guest' : item ? title(item) : tool ? KINDS[tool].name : GROUNDS[g.ground];
   words($('card-name'), name);
-  words($('here'), lane ? `${plural(lane.length, 'plot')} of road to the market square · ${cost}. An ox cart on it carries twice as much and goes three times as fast.` : item ? state(item).replace(`${name}. `, '') : left ? keepsaid(left) : !tool ? 'Nothing stands here yet.' : no || (spot ? `${GROUNDS[g.ground]} · ${cost}` : `${KINDS[tool].about} ${KINDS[tool].line ? 'Draw it over the land.' : GATES.includes(tool) ? 'Choose a finished road.' : 'Now choose a place.'}`));
+  words($('here'), lane ? `${plural(lane.length, 'plot')} of road to the market square · ${cost}. An ox cart on it carries twice as much and goes three times as fast.` : item ? `${state(item).replace(`${name}. `, '')} ${reaches(item.kind, item.x, item.y)}`.trim() : left ? keepsaid(left) : !tool ? 'Nothing stands here yet.' : no || (spot ? `${GROUNDS[g.ground]} · ${cost}. ${reaches(tool, ...site)}`.trim() : `${KINDS[tool].about} ${KINDS[tool].line ? 'Draw it over the land.' : GATES.includes(tool) ? 'Choose a finished road.' : 'Now choose a place.'}`));
   const preview = item || (site && !no ? { kind: tool, x: site[0], y: site[1], left: 0 } : null);
   const look = [k, preview?.id, preview?.x, preview?.y, city.best, city.folk.seed, daylight(city.minutes).season.name, !!city.party, item?.left > 0, item?.shut, item?.kind === 'home' && doing(city, item).word].join();
   $('face').hidden = !k;
@@ -582,6 +592,7 @@ $('suggest').addEventListener('click', () => {
   if (step.chore) { (city.polis.did ||= {})[step.chore] = today(city); keep(); }
   if (step.guest) { see(step.guest); askGuest(step.guest); return; }
   if (step.walk) { walk(); return; }
+  if (step.dialog === 'world-box') { toWorld(); return; }
   if (step.dialog) { box(step.dialog); if (step.at) { const at = $(step.at); at.scrollIntoView({ block: 'start' }); at.focus({ preventScroll: true }); } return; }
   if (!step.kind && !step.item) { tell(step.text); return; }
   over = null; group = -1; tool = step.kind || null; guided = !!tool; lane = step.path || null;
@@ -1127,6 +1138,7 @@ function frame(now) {
 
   if (thief(pets, !guest && city.polis?.mess?.kind === 'fish', me.on ? me : null, animate)) { const said = caught(city); pets[1].fish = pets[1].thief = false; keep(); show(); tell(said, false, true); }
 
+  if ($('world-box').open) { globe.draw(now, seconds); return; }
   picture.fit();
   const map = [stage.width, stage.height, picture.dpr, view.x, view.y, view.zoom, view.turn, view.tilt, city.items.length, city.next, me.on].join();
   const at = me.on ? me.goal || spot : (tool && !guided && over) || spot;
@@ -1143,9 +1155,12 @@ function frame(now) {
   const mark = lane || !at ? null : item ? { x: item.x, y: item.y, w: wide(item.kind) }
     : { x: place[0], y: place[1], w: tool ? wide(tool) : 1, good: tool ? !hinder(city, tool, ...place) : undefined };
   picture.draw(city, mark, [...walkers, ...busy(seconds, animate)],
-    { ...wishes, signs: wishes.signs && !guest, motion: animate, time: elapsed, ghost: tool, lane, effects, calls, water, asks: city.polis.asks, gifts: seen(city), strays: animals(), guests: guest ? [] : visitors(), ring: guest ? null : ringOf(city), mess: mess(), met: met && now < until ? met : null, host: guest?.host, me: me.on && { ...me, look, role: guest ? null : roleOf(city) } });
+    { ...wishes, reach: mark && !guest && reachOf(city, item?.kind || tool, mark.x, mark.y)?.far, signs: wishes.signs && !guest, motion: animate, time: elapsed, ghost: tool, lane, effects, calls, water, asks: city.polis.asks, gifts: seen(city), strays: animals(), guests: guest ? [] : visitors(), ring: guest ? null : ringOf(city), mess: mess(), met: met && now < until ? met : null, host: guest?.host, me: me.on && { ...me, look, role: guest ? null : roleOf(city) } });
   if (map !== lastMap) { lastMap = map; picture.map($('mini'), city, me.on && me); }
 }
+const globe = atlas({ city: () => city, keep, pace: () => pace, halt: () => halt(), motion: () => wishes.motion && !still.matches, light: () => daylight(Math.floor(city.minutes / 1440) * 1440 + 720), others: () => LANDS.map((_, n) => n).filter((n) => n !== landIn(city) && cityOn(n)) });
+function toWorld() { box('world-box'); globe.visit(); }
+$('out').addEventListener('click', toWorld);
 addEventListener('pagehide', keep);
 wardrobe(dress); dress(); show(); zoom(0);
 if (first) { // told once, here or in the wide world

@@ -40,7 +40,7 @@ async function check(browser, folder, size) {
   const stand = await chain(), server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost'), name = url.pathname.slice(1), type = mime[path.extname(name)];
     if (name.startsWith('api/')) { let text = ''; for await (const d of req) text += d; res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(stand.answer(url, text ? JSON.parse(text) : {}))); return; }
-    if (!type || !/^[\w-]+\.\w+$/.test(name) || !fs.existsSync(path.join(root, name))) { res.writeHead(404).end(); return; }
+    if (!type || !/^(rules\/)?[\w-]+\.\w+$/.test(name) || !fs.existsSync(path.join(root, name))) { res.writeHead(404).end(); return; }
     res.writeHead(200, { 'Content-Type': type, 'Content-Security-Policy': csp }).end(fs.readFileSync(path.join(root, name)));
   });
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
@@ -83,6 +83,8 @@ async function check(browser, folder, size) {
   await page.click('#further'); await wait(700); await shot('far'); await page.click('#further'); await wait(500); await shot('map'); await page.click('#closer'); await page.click('#closer');
   await page.evaluate(() => { document.documentElement.style.fontSize = '150%'; }); await wait(300); await shot('larger-text'); await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
   await page.click('#menu'); await page.click('#to-page'); await page.waitForSelector('#back-in:not([hidden])'); await shot('lands');
+  for (let i = 0; i < 6; i++) await page.click('#further'); await wait(900); await shot('fog'); assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem('dukat-atlas'))).seed, 'Pip', 'the city and the walk share one map');
+  for (let i = 0; i < 6; i++) await page.click('#closer');
   await page.keyboard.press('h'); await page.click('#back-in'); await wait(500); assert.deepEqual(await here(), left, 'a key pressed beside the walk does nothing later'); assert.ok(await page.evaluate(() => document.body.classList.contains('walks')));
   await page.click('#home'); await page.waitForSelector('#end[open]'); assert.match(await text('#end-title'), /You are home/); await shot('home');
   // What is left of wood and stone comes to the city by cart, once.
