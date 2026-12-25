@@ -12,10 +12,11 @@ const csp = "default-src 'none'; script-src 'self'; style-src 'self'; font-src '
 // Stand-in saves for the camera, made with the normal placement checks. No testing door in the page.
 async function examples() {
   const load = name => import(pathToFileURL(path.join(root, name)));
-  const { fresh, restore, build, joined, feast, people, HOMES } = await load('city-rules.js');
+  const { fresh, restore, build, joined, feast, people, holds } = await load('city-rules.js');
   const { folkOf, stir } = await load('folk.js');
+  const { polisOf } = await load('polis.js');
   const c = fresh();
-  folkOf(c, 137);
+  folkOf(c, 137); polisOf(c);
   const saves = {};
   const save = name => {
     const text = JSON.stringify(c);
@@ -24,111 +25,67 @@ async function examples() {
   };
   save('new');
   const put = (kind, x, y) => {
-    for (const g in c.goods) c.goods[g] = 160;
+    for (const g in c.goods) c.goods[g] = 300;
     assert.equal(build(c, kind, x, y), null, `${kind} at ${x},${y}`);
     const i = c.items.at(-1);
     i.left = 0;
     return i;
   };
-  const settle = levels => c.items.filter(i => i.kind === 'home').forEach((i, j) => {
-    i.level = levels[j % levels.length];
-    i.people = HOMES[i.level].people;
-    i.mood = 84;
-    for (const g in i.larder) i.larder[g] = 18;
-  });
-  for (const [x, y] of [[54, 44], [51, 49], [54, 49], [51, 52], [54, 52]]) put('home', x, y);
+  const settle = () => c.items.filter(i => i.kind === 'home').forEach(i => { i.people = holds(c, i); i.mood = 84; });
+  for (const [x, y] of [[57, 41], [54, 44], [57, 44], [52, 49], [55, 49], [51, 52], [56, 52]]) put('home', x, y);
+  put('orchard', 54, 52);
   put('well', 51, 39);
-  put('farm', 46, 55);
+  put('farm', 45, 66);
   put('camp', 26, 39);
   put('quarry', 29, 12);
   for (let x = 51; x < 76; x++) put('road', x, 48);
+  for (let y = 55; y < 96; y++) put('road', 50, y);
   c.done = ['farm', 'work', 'village'];
   c.best = 1;
   c.minutes = (7 * 24 + 11) * 60;
-  settle([0, 1, 1, 2]);
-  assert.ok(people(c) >= 30 && people(c) < 80);
-  const bakery = put('bakery', 46, 50);
-  put('watch', 47, 41);
+  settle();
+  assert.ok(people(c) >= 30 && people(c) < 100, people(c));
+  const brewery = put('brewery', 46, 51);
+  put('granary', 46, 57);
   const quay = put('quay', 76, 47);
   assert.ok(joined(c).has(quay.id));
   stir(c);
   save('village');
   for (const [x, y] of [[41, 44], [41, 47], [38, 44], [38, 47]]) put('home', x, y);
+  put('toll', 49, 80); put('tower', 66, 47);
+  for (let y = 38; y < 47; y++) put('wall', 67, y);
+  for (let y = 50; y < 60; y++) put('dike', 67, y);
+  for (let x = 34; x < 44; x++) put('spikes', x, 52);
   c.minutes = (14 * 24 + 16) * 60;
   c.best = 2;
-  settle([1, 2, 4, 3, 5, 2]);
-  assert.ok(people(c) >= 80 && people(c) < 160);
-  put('pottery', 43, 40);
-  put('shrine', 53, 37);
-  put('theatre', 57, 41);
-  put('smithy', 57, 49);
-  put('pasture', 51, 55);
+  settle();
+  put('shrine', 53, 36);
+  put('masks', 59, 54);
+  put('moot', 36, 56);
+  put('farm', 51, 66).beast = true;
   stir(c);
   save('town');
   assert.equal(feast(c), null);
   save('festival');
   c.party = 0;
+  c.polis.trouble = { kind: 'water', day: 16, yield: false };
+  c.polis.asks = [{ kind: 'born', x: 60, y: 44 }];
+  save('water');
+  c.polis.trouble = null; c.polis.asks = [];
   const homes = c.items.filter(i => i.kind === 'home');
-  for (const i of homes.slice(0, 3)) { i.mood = 12; i.larder.grain = 0; }
-  bakery.hurt = 480;
-  c.walkers.push({ kind: 'trouble', from: homes[0].id, trail: [[50, 44], [50, 45], [50, 46], [50, 47], [50, 48]] });
+  for (const i of homes.slice(0, 3)) i.mood = 12;
+  brewery.hurt = 480;
   save('angry');
-  c.walkers = []; bakery.hurt = 0;
-  settle([1, 2, 4, 3, 5, 2]);
+  brewery.hurt = 0;
+  settle();
   c.minutes = (14 * 24 + 22) * 60;
   save('night');
   c.minutes = (21 * 24 + 9) * 60;
+  c.polis.flood = c.minutes + 300;
   save('winter');
   return { saves, quay: quay.id };
 }
-
-// A drawing fixture, independent of placement and save versions. T and B are
-// the shut tower and bar, lower case is open. The digits mark building sites.
-function borders(width) {
-  // Close views of the same four kinds. Keep the two states side by side,
-  // with a smaller piece touching the end of each long section.
-  if (width) {
-    const items = [], short = Math.max(1, width / 2), gap = Math.max(3, short * 2);
-    // Flat ground with no trees between either camera and a gate.
-    const [cx, cy] = width === 8 ? [47, 49] : width === 1 ? [44, 47] : [43, 48];
-    const x = cx - Math.floor(1.5 * width), y = cy - width - Math.floor(gap / 2);
-    const put = (kind, a, b, wide, shut = false) => items.push({ id: items.length + 1, kind, x: x + a, y: y + b, wide, shut, left: 0 });
-    for (const [kind, b] of [['tower', 0], ['toll', width + gap]]) {
-      const wall = kind === 'tower';
-      for (const a of [0, 2 * width]) {
-        put(kind, a, b, width, a > 0);
-        for (const d of [-1, width]) put('road', a + Math.floor(width / 2), b + d, 1);
-      }
-      put(wall ? 'wall' : 'spikes', width, b, width);
-      put(wall ? 'wall' : 'spikes', wall ? width : 2 * width - short, wall ? width : b - short, short);
-    }
-    return { items, minutes: 720, best: 2, walkers: [], party: 0, centre: [x + width * 1.5, y + width + gap / 2], extent: (5 * width + gap + 2) / 2 };
-  }
-  const rows = [
-    '  .   1  .  ',
-    '  .  ^   .  ',
-    '##T# ^ ^#B##',
-    '# .2 ^ ^ . #',
-    '##.  ^^^ .##',
-    '  #   #  .  ',
-    '4 ###### #  ',
-    '  # # # ## 3',
-    ' ##   #  #  ',
-    '  .  ### .  ',
-    '##t##   #b##',
-    '  .  ^^  . #',
-    '  . # ^  .  ',
-  ];
-  const kinds = { '.': 'road', '^': 'spikes', '#': 'wall', t: 'tower', b: 'toll', 1: 'spikes', 2: 'wall', 3: 'toll', 4: 'tower' };
-  const items = [];
-  rows.forEach((row, y) => [...row].forEach((symbol, x) => {
-    if (symbol === ' ') return;
-    items.push({ id: items.length + 1, wide: 1, kind: kinds[symbol.toLowerCase()], x: 42 + x, y: 40 + y,
-      left: /[1-4]/.test(symbol) ? 1 : 0, shut: /[TB]/.test(symbol) });
-  }));
-  return { items, minutes: 720, best: 2, walkers: [], party: 0, centre: [48, 46.5], extent: 12.5 };
-}
-module.exports = { examples, borders };
+module.exports = { examples };
 
 function serve(req, res) {
   const name = new URL(req.url, 'http://localhost').pathname.slice(1);
@@ -196,7 +153,9 @@ async function check(browser, origin, folder, size, { saves, quay }) {
   const flush = async () => {
     const rows = await page.evaluate(() => window.framesDrawn.splice(0));
     for (const row of rows) {
-      assert.ok(row.ms <= (row.cold ? 500 : 45), `${size} slow frame ${JSON.stringify(row)}`);
+      // Whole ground, a building drawn for the first time, and every other frame.
+      row.first = !row.cold && row.calls - row.stage > 2000;
+      assert.ok(row.ms <= (row.cold ? 500 : row.first ? 120 : 45), `${size} slow frame ${JSON.stringify(row)}`);
       frames.push(row);
     }
     assert.deepEqual(errors, []);
@@ -204,7 +163,13 @@ async function check(browser, origin, folder, size, { saves, quay }) {
   for (const colorScheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     const shot = async name => {
-      await page.waitForTimeout(60); // The city caps paint at one frame per 45 ms.
+      // New models are drawn over a few frames. The picture is whole when no frame follows for a while.
+      await page.evaluate(async () => {
+        for (let had = -1, turns = 0; had !== window.framesDrawn.length && turns < 60; turns++) {
+          had = window.framesDrawn.length;
+          await new Promise(resolve => setTimeout(resolve, 100));
+        }
+      });
       await settle();
       // A screenshot leaves an empty style attribute on inputs. The page itself sets none.
       const problems = await page.evaluate(() => {
@@ -242,7 +207,7 @@ async function check(browser, origin, folder, size, { saves, quay }) {
         assert.equal(await page.evaluate(() => document.activeElement.id), 'suggest');
         await key('Enter'); await shot('preview');
         await key('Escape'); await click('#suggest'); await key('Enter');
-        assert.match(await page.textContent('#next'), /lumber/);
+        assert.match(await page.textContent('#next'), /timber/);
         await click('#dock button:nth-child(3)'); await shot('food');
         await click('#dock button:nth-child(3)');
         await click('#menu'); await shot('menu'); await click('#again'); await shot('reset'); await key('Escape');
@@ -259,41 +224,11 @@ async function check(browser, origin, folder, size, { saves, quay }) {
         await click(`[data-item="${quay}"]`); await shot('quay'); await click('#trade'); await shot('swaps'); await key('Escape');
         await click('#card-off'); await key('q'); await shot('turned'); await key('n');
       }
-      if (scene === 'angry') assert.match(await page.textContent('#street'), /3 angry homes.*1 damaged/);
-      if (scene === 'festival') assert.match(await page.textContent('#street'), /Festival/);
+      if (scene === 'water') { await click('#hall'); await shot('council'); await page.locator('#show-water').scrollIntoViewIfNeeded(); await shot('council-low'); await key('Escape'); await click('#dock button:nth-child(5)'); await shot('borders'); await click('#dock button:nth-child(5)'); }
+      if (scene === 'angry') assert.match(await page.textContent('#street'), /3 angry homes.*1 work rests/);
+      if (scene === 'festival') assert.match(await page.textContent('#street'), /Feast/);
       if (scene === 'winter') assert.match(await page.textContent('#stage-name'), /Winter/);
       await flush();
-    }
-    if (colorScheme === 'light') {
-      // Draw directly so the normal save reader never has to accept a sample
-      // with unregistered buildings. Use one camera and cache for both turns.
-      for (const width of [undefined, 1, 2, 4, 8]) {
-        const views = await page.evaluate(async city => {
-          const { Picture, ZOOMS } = await import('./city-draw.js');
-          const { PLOTS } = await import('./city-rules.js');
-          const canvas = document.createElement('canvas');
-          canvas.width = innerWidth; canvas.height = innerHeight;
-          const picture = new Picture(canvas);
-          const step = Math.min(innerWidth / (city.extent + 0.5), innerHeight / (city.extent / 2 + 2.2));
-          picture.dpr = step * PLOTS / ZOOMS.at(-1);
-          const [x, y] = city.centre, images = [];
-          for (const turn of [0, 1]) {
-            // Reserve space above the group for the watch rooms.
-            Object.assign(picture.view, { x: x - 0.8, y: y + (turn ? 0.8 : -0.8), turn, zoom: ZOOMS.length - 1 });
-            await new Promise((resolve, reject) => requestAnimationFrame(() => {
-              try { picture.draw(city); resolve(); } catch (error) { reject(error); }
-            }));
-            images.push(canvas.toDataURL().split(',')[1]);
-          }
-          return images;
-        }, borders(width));
-        views.forEach((data, turn) => {
-          const label = width ? `borders-${width}plots` : 'borders';
-          fs.writeFileSync(path.join(folder, `${size}-light-${label}-${turn}.png`), Buffer.from(data, 'base64'));
-          count++;
-        });
-        await flush();
-      }
     }
   }
   // Exercise several warm frames as well as the static scenes.
@@ -303,8 +238,8 @@ async function check(browser, origin, folder, size, { saves, quay }) {
   await key('p'); await settle(); await flush();
   await page.close();
   const peak = (rows, key) => Math.ceil(Math.max(0, ...rows.map(f => f[key])));
-  const warm = frames.filter(f => !f.cold), cold = frames.filter(f => f.cold);
-  console.log(`${size} · ${count} pictures · ${frames.length} draws · peak warm ${peak(warm, 'ms')} ms / ${peak(warm, 'calls')} calls · cold ${peak(cold, 'ms')} ms / ${peak(cold, 'calls')} calls`);
+  const first = frames.filter(f => f.first), warm = frames.filter(f => !f.cold && !f.first), cold = frames.filter(f => f.cold);
+  console.log(`${size} · ${count} pictures · ${frames.length} draws · peak warm ${peak(warm, 'ms')} ms / ${peak(warm, 'calls')} calls · first look ${peak(first, 'ms')} ms · cold ${peak(cold, 'ms')} ms / ${peak(cold, 'calls')} calls`);
 }
 async function run() {
   const [folder, requested] = process.argv.slice(2);

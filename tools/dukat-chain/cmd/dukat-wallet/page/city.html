@@ -43,7 +43,7 @@
     <section class="card" id="card" aria-label="Chosen place" hidden>
       <canvas id="face" width="160" height="160" aria-hidden="true"></canvas>
       <div><h2 id="card-name"></h2><p id="here" aria-live="polite"></p>
-        <div class="acts"><button type="button" class="go" id="do" hidden></button><button type="button" class="go" id="trade" hidden>Swap goods</button><button type="button" class="go" id="visit" hidden></button><button type="button" id="post" hidden></button><button type="button" id="rest" hidden></button><button type="button" id="away" class="cancel" hidden>Take away</button><button type="button" id="more" hidden>Build here</button></div></div>
+        <div class="acts"><button type="button" class="go" id="do" hidden></button><button type="button" class="go" id="trade" hidden>Swap goods</button><button type="button" class="go" id="visit" hidden></button><button type="button" id="gate" hidden></button><button type="button" id="rest" hidden></button><button type="button" id="away" class="cancel" hidden>Take away</button><button type="button" id="more" hidden>Build here</button></div></div>
       <button type="button" class="shut-it" id="card-off" aria-label="Close">×</button>
     </section>
     <div class="tray" id="tray" role="group" aria-label="Buildings" hidden></div>
@@ -82,19 +82,33 @@
   <label class="switch"><input type="checkbox" id="set-guide"><span>Advice from Pip</span></label>
 </dialog>
 <dialog id="hall-box" aria-labelledby="hall-title">
-  <header><h2 id="hall-title">Town hall</h2><button type="button" data-close>Done</button></header>
+  <header><h2 id="hall-title" tabindex="-1">Under the linden</h2><button type="button" data-close>Done</button></header>
   <p id="almanac" class="quiet"></p>
   <p id="grown-word"></p>
-  <p class="quiet" id="advice"></p>
   <p class="street" id="hall-street" hidden></p>
+  <section id="trouble" hidden></section>
+  <section id="says" aria-label="Two people with advice" hidden></section>
+  <section id="asks" hidden></section>
+  <h3>Homes</h3>
   <ul class="bars" id="kinds" aria-label="Homes by kind"></ul>
-  <h3>Taxes</h3>
-  <p class="quiet" id="paid"></p>
-  <div class="acts" id="taxes" role="group" aria-label="Taxes"></div>
-  <h3>Festival</h3>
-  <p class="quiet">For a day neighbours count as just right. Homes still need food.</p>
-  <p class="quiet small" id="wine"></p>
+  <section id="law" hidden>
+    <h3>The law</h3>
+    <p class="quiet" id="law-word"></p>
+    <ul class="tales" id="law-list"></ul>
+    <div class="acts" id="laws" role="group" aria-label="The law"></div>
+  </section>
+  <section id="border" hidden>
+    <h3>Borders</h3>
+    <p class="quiet" id="border-word"></p>
+    <div class="acts" id="tolls" role="group" aria-label="Toll"></div>
+    <div class="acts"><button type="button" id="show-water" aria-pressed="false">Show where high water reaches</button></div>
+  </section>
+  <h3>A feast</h3>
+  <p class="quiet">For a day every home feels as if it had good neighbours. People dance in the streets.</p>
+  <p class="quiet small" id="beer"></p>
   <div class="acts"><button type="button" id="feast"></button></div>
+  <h3>The book of the city</h3>
+  <ul class="tales" id="years"></ul>
 </dialog>
 <dialog id="folk-box" aria-labelledby="folk-title">
   <header><h2 id="folk-title" tabindex="-1">Citizens</h2><button type="button" data-close>Done</button></header>
@@ -104,7 +118,7 @@
   <ul class="tales" id="tales"></ul>
 </dialog>
 <dialog id="swap-box" aria-labelledby="swap-title">
-  <header><h2 id="swap-title">Merchants at the quay</h2><button type="button" data-close>Done</button></header>
+  <header><h2 id="swap-title">Travellers at the landing place</h2><button type="button" data-close>Done</button></header>
   <p id="swap-word" role="status"></p>
   <ul class="swaps" id="swaps"></ul>
   <p class="quiet small">They swap goods for goods, never for coins. A fifth stays with them for the voyage.</p>
@@ -121,15 +135,18 @@
 <dialog id="help-box" aria-labelledby="help-title">
   <header><h2 id="help-title">How it works</h2><button type="button" data-close>Done</button></header>
   <h3>Pip’s advice</h3><p>Press a tip to see a place. Press the goods above the map for your stores. Check the cost, then choose “Build here” or close the card. The × beside a tip puts it away. Press “Tip” to find it again.</p>
-  <h3>On the map</h3><p id="keys">Choose a building below, then a place. It moves up snugly to what stands beside it. With a finger, press the place twice, or press “Build here”. Roads are drawn by moving along. On the keyboard, the arrows move the mark, Enter builds, Delete takes away, Escape puts the building down, Q and E turn the view, N turns north up, plus and minus go closer or farther, T changes the slant, B opens the buildings and P pauses or resumes time.</p>
-  <h3>Neighbours</h3><p>A home counts the homes that touch it, corners too. Four in a block, two by two, are content. With two or three it thrives. A grey roof with a minus sign is lonely, a red roof with a plus sign is crowded.</p>
-  <h3>Food</h3><p>Sellers leave the great market and every food market. They walk 42 plots of road, a road being one plot wide and a home three, not always the same way, and fill the larders of homes up to three plots from the road. A full larder lasts three days. An empty bowl means that no food is left. Choose a market to see where its seller last walked. A signpost on the road makes sellers, guards and players turn back there, so that they stay in the streets that need them. Carts go on.</p>
-  <h3>From the field to the store</h3><p>Some goods take several steps: grain becomes bread, lumber planks, wool cloth, clay vases, grapes wine, olives oil, copper bronze, and iron with planks tools. Every work has a carrier who brings its goods to the great market or a granary, whichever is closer, and fetches what it needs. With a road all the way that is a cart, which carries 12 and takes 5 minutes for three plots. Without one a worker walks across the land with 6. Grass takes 15 minutes for three plots, a hill 20, forest and rock 30, and climbing takes longer still.</p>
-  <h3>Growing and decaying</h3><p>A cottage needs grain, a house also bread and a well, a town house fish and cloth, a villa olive oil, content people and a shrine nearby, a mansion wine, painted vases and players from a theatre at the door. With all of it for half a day a home grows one step. Without something for a whole day it falls back one. An empty shack falls to pieces.</p>
-  <h3>Anger and taxes</h3><p>An exclamation mark shows anger. Footprints follow a troublemaker. Crossed boards mark a damaged work. Hungry, crowded or heavily taxed homes become unhappy. Then somebody goes out, angers the neighbours and damages a work. A guard from a watch house brings them home. Content people in fine homes pay the most gold each midnight. Gold is a good here, not a coin.</p>
-  <h3>People with a name</h3><p>From ten people on, somebody with a name moves in now and then, ten in all. Each has a character, a wish, friends and rivals, and decides alone what to do next: ask for something, lend a hand, hold a small feast, quarrel, make peace, or leave when nobody listens. A bubble above a home means that somebody waits for you. A wish that comes true brings a gift or new neighbours, and more so if you promised it. Nobody minds if you take your time. If a Pip runs on this computer, his language model picks what they do and finds their words. It can be wrong, and it only gets to choose from what the game allows.</p>
-  <h3>Merchants</h3><p>At a quay with a road to the market you can swap goods for goods, three times a day. New offers come every midnight.</p>
-  <h3>Time</h3><p>Building takes from a few minutes to two days. Press the speed in the top bar to change it or pause. Each season lasts seven city days. Only the picture changes with the seasons. Only a few works go on at once, in the order you gave them.</p>
+  <h3>On the map</h3><p id="keys">Choose a building below, then a place. It moves up snugly to what stands beside it. With a finger, press the place twice, or press “Build here”. Roads, dikes, spikes and walls are drawn by moving along. On the keyboard, the arrows move the mark, Enter builds, Delete takes away, Escape puts the building down, Q and E turn the view, N turns north up, plus and minus go closer or farther, T changes the slant, B opens the buildings and P pauses or resumes time.</p>
+  <h3>Neighbours</h3><p>The Game of Life runs through your streets. A home counts the homes that touch it, corners too. With two or three it is a painted house for eight people. Alone, or with one, it is a hut under turf for three. With four or more it is crowded, and people grumble. An orchard between painted houses gives each of them room for two more, so rings of homes hold more people than blocks. A well makes up for one missing neighbour. A minus sign means too few neighbours, a plus sign too many.</p>
+  <h3>Families that ask</h3><p>At dawn the rule of Life has an idea of its own. Where three homes meet a free place, a new family wants to begin. A lonely or crowded family wants to move. You say yes or no, and no costs nothing.</p>
+  <h3>The store</h3><p>Everything lies in the store at the market square. A home needs a road at most three plots away to get all of it. Near the market or a granary people also fetch grain on foot. People need grain. Fish, beer and flax make them content. An empty bowl means that no grain comes. Without it, families leave.</p>
+  <h3>From the field to the store</h3><p>There are eight goods: grain, timber, stone, fish, flax, beer, iron and amber. Every work has a carrier. With a road all the way that is an ox cart, which carries 12 and takes 5 minutes for three plots. Without one a worker walks across the land with 6. Grass takes 15 minutes for three plots, a slope 20, forest and rock 30, and climbing takes longer still. After some days of work an animal makes friends with the people there and helps them.</p>
+  <h3>The trouble of the week</h3><p>Once a week something comes, and you hear of it a day before: high water, wolves, raiders, a dry wind or a quarrel. You can prepare for it, or let it come and make the best of it. Both are good answers. Works may rest for a day and people may be sad for a while. Nothing is destroyed, nobody dies, and nothing happens while you are away.</p>
+  <h3>High water</h3><p>The sea comes in over the beach and the low ground, a little farther each time. A dike, a wall or a closed gate tower holds it if no gap is left. The blue ground on the map shows how far it will come. After it, amber lies on the beach.</p>
+  <h3>Borders</h3><p>Spikes keep wolves out, walls keep out everybody. A gate tower stands across a road, and its gate can close. A toll place stands across a road too. When every road out of the land passes one, travellers leave what you ask for. Spikes and walls need a little timber and stone for repairs each day.</p>
+  <h3>The law</h3><p>A village chooses a law. One fills the stores and bears bad days, one lives lightly and builds fast, and one is the middle way. None is the right one. It can change after two weeks.</p>
+  <h3>People with a name</h3><p>From ten people on, somebody with a name moves in now and then, ten in all. Each has a character, a wish, friends and rivals, and decides alone what to do next. A bubble above a home means that somebody waits for you. A wish that comes true brings a gift or new neighbours, and more so if you promised it. Nobody minds if you take your time. If a Pip runs on this computer, his language model picks what they do and finds their words. It can be wrong, and it only gets to choose from what the game allows.</p>
+  <h3>Travellers</h3><p>At a landing place with a road to the market square you can swap goods for goods, three times a day. New offers come every midnight.</p>
+  <h3>Time</h3><p>Building takes from a few minutes to two days. Press the speed in the top bar to change it or pause. Each season lasts seven city days. Only a few works go on at once, in the order you gave them.</p>
 </dialog>
 </body>
 </html>
