@@ -84,7 +84,7 @@ func TestABoardGrowsToAPlanet(t *testing.T) {
 			if blocks == 2 || blocks == 4 { // this node has just been started again
 				k.player = &player{}
 			}
-			require.NoError(t, k.BeginBlock(ctx))
+			require.NoError(t, k.playOn(ctx))
 			w, err = k.world(ctx, w.Id)
 			require.NoError(t, err)
 			if w.Round != nil { // meanwhile everybody still sees the last board
@@ -143,7 +143,7 @@ func TestABoardGrowsToAPlanet(t *testing.T) {
 func TestAWideWorldIsPlantedToo(t *testing.T) {
 	k, ctx, w := wideWorld(t)
 	w = solved(t, k, ctx, w, 10)
-	require.NoError(t, k.BeginBlock(ctx.WithBlockHeight(2)))
+	require.NoError(t, k.playOn(ctx.WithBlockHeight(2)))
 	w, err := k.world(ctx, w.Id)
 	require.NoError(t, err)
 	require.EqualValues(t, 1024, w.Side)

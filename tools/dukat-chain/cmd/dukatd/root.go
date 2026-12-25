@@ -2,6 +2,7 @@ package main
 
 import (
 	"os"
+	"runtime/debug"
 	"time"
 
 	"cosmossdk.io/log/v2"
@@ -102,9 +103,11 @@ func rootCommand() (*cobra.Command, func()) {
 
 func newApp(logger log.Logger, db dbm.DB, options servertypes.AppOptions) servertypes.Application {
 	// The usual caches count entries, not bytes. With pieces of a planet in them a node grew past 2 GB in a day, so they
-	// are smaller here: the same day then needs about half a gigabyte, and no more time.
+	// are smaller here. Memory is also cleaned earlier than usual, because the boards alone take up to 128 MB, and one
+	// validator machine has 1 GB for everything.
+	debug.SetGCPercent(50)
 	return app.New(logger, wholeDB{db}, true, options, append(server.DefaultBaseappOptions(options),
-		baseapp.SetIAVLCacheSize(10_000), baseapp.SetIAVLDisableFastNode(true))...)
+		baseapp.SetIAVLCacheSize(2_000), baseapp.SetIAVLDisableFastNode(true))...)
 }
 
 // appConfig keeps every extra door shut: no REST, no gRPC, nothing but the local RPC in cometConfig.
