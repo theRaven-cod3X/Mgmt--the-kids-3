@@ -401,9 +401,13 @@ for name in begin:
     out("begin", names[who[name]], name)
 missing = {n: k for n, k in who.items() if not licensed(k)}
 if missing and not begin:
-    # In the founding term only the chain's first wallet may propose this and hand it on. It may be in Keplr alone.
-    keplr = founder not in names
     look = ask("look", address=json.load(open(own))["operator"])
+    # In the founding term only the chain's first wallet may propose this and hand it on. It may be in Keplr alone.
+    # After it a senator proposes, and any wallet hands on what has passed.
+    keplr = look["founding"] and founder not in names
+    first = names.get(founder)
+    if not look["founding"]:
+        first = first or next(names[k] for k in who.values() if k in names)
     def about(p):
         # the wallets this proposal brings closer to a licence
         found = set()
@@ -419,10 +423,14 @@ if missing and not begin:
             strangers = [k for k in missing.values() if k in names and not ask("look", address=spelled[k])["member"]]
             ready = [names[k] for k in strangers] or wanted
             title = "Make them members" if strangers else "Let them run validators"
-            if keplr:
+            if not look["founding"]:
+                first = next((n for k, n in names.items() if ((ask("look", address=spelled[k]).get("senate") or {}).get("seat"))), None)
+            if not first and not keplr:
+                out("say", "The founding term of this chain is over, so only a senator can propose this, and none of your wallets has a seat. Win one at the next election (dukat-wallet senate --help), then run \"next\" again. The machines follow the chain until then.")
+            elif keplr:
                 out("show", json.load(open(own))["operator"], ",".join(ready), title)
             else:
-                out("propose", names[founder], ",".join(ready), title)
+                out("propose", first, ",".join(ready), title)
     for p in open_now:
         i, state = p["id"], p["state"]
         if state == "deliberation":
@@ -442,7 +450,7 @@ if missing and not begin:
         elif state == "passed" and keplr:
             out("say", f'Proposal {i} has passed. Hand it on with your first wallet in Keplr (dukat-wallet page, then the button at proposal {i}), and run "next" again.')
         elif state == "passed":
-            out("queue", names[founder], i)
+            out("queue", first, i)
         elif state == "queued" and p.get("wait"):
             if look["time"] < p["wait"]["ready_at"]:
                 out("say", f'Proposal {i} has passed and waits until {at(p["wait"]["ready_at"])}. Run "next" again then.')

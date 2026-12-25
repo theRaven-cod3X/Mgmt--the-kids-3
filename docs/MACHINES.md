@@ -39,6 +39,8 @@ bash dukat-machines.sh next
 | After that | The first wallet carries it out |
 | At once | Each wallet begins its validator with 1,000 DUKT |
 
+**Do it early.** While the chain's founding term runs, its first wallet proposes. On a quick chain that is the first 2 hours and 10 minutes after the start. Later only a senator can propose, so you would first have to win a seat in an election. The votes and the other steps may come after that time.
+
 `dukat-wallet` shows every transaction, and asks for your passphrase and a `yes`. The script sees neither. If the chain's first wallet is only in Keplr, `next` prints what to paste there, and which button to press.
 
 ## Use it
