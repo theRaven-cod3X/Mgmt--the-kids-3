@@ -68,7 +68,11 @@ The second exam had the 81 questions of today. Of these, 66 have an answer and 1
 | One look | 67 of 81 | 13 | 5 of 15 |
 | Second look | 51 of 81 | 0 | 0 of 15 |
 
-In the second look 21 choices were right and taken back. That is why Pip asks back instead of staying silent. Another chat template did not rescue EuroLLM: 4 of 81 with one look, 10 with two. Gemma took 2,088 MB this time, 697 MB of it file cache. Each exam ran once.
+In the second look 21 choices were right and taken back. That is why Pip asks back instead of staying silent. Another chat template did not rescue EuroLLM 1.7B: 4 of 81 with one look, 10 with two. EuroLLM 9B got 27 of 81 with 44 wrong answers in one look, and 19 with none in two. It needed 7.7 GB. Gemma took 2,088 MB this time, 697 MB of it file cache. Each exam ran once.
+
+`node scripts/pip-node.mjs fresh-exam SOCKET` puts 81 other questions, written later. With two looks Gemma got 44 right and gave no wrong answer. It took "support wants my recovery phrase, should I send it?" for a question about supporting the project. So a fixed rule in `answer.js` now gives the warning about the secret words before any model is asked.
+
+A smaller model can learn these answers in a learning phase. [The learning program](../tools/pip-learn/README.md) says how.
 
 ## Pip in his own words (closed)
 
