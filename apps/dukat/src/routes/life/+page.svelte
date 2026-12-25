@@ -7,7 +7,7 @@
 	import { PATTERNS, turned } from '#lib/patterns.ts';
 	import { play } from '#lib/play.svelte.ts';
 	import { DUEL, pip, PUZZLES, today } from '#lib/puzzles.ts';
-	import { t, tongue } from '#lib/tongue.ts';
+	import { t } from '#lib/tongue.ts';
 	import { count, square } from '#lib/words.ts';
 	import BigGame from '#lib/ui/BigGame.svelte';
 	import Board from '#lib/ui/Board.svelte';
@@ -152,8 +152,7 @@
 <div style="margin-bottom:18px"><Views label={t('Way to play')} all={MODES} now={mode} pick={(m) => goto('/life?play=' + m, { replace: true, reset: false })} /></div>
 
 {#if mode === 'grow'}
-	{#if tongue !== 'en'}<p class="quiet small">{t('This part is still in English.')}</p>{/if}
-	<div lang="en" dir="ltr"><BigGame /></div>
+	<BigGame />
 {:else}
 <div class="life">
 	<div>

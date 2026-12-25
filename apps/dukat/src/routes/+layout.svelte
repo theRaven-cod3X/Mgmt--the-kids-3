@@ -22,7 +22,7 @@
 	import Sign from '#lib/ui/Sign.svelte';
 	import { work } from '#lib/ui/Work.svelte';
 	import coin from '$art/coin.png';
-	import { t, tongue, units } from '#lib/tongue.ts';
+	import { t, units } from '#lib/tongue.ts';
 	import { isNew } from '#lib/begin.ts';
 
 	let { children } = $props();
@@ -133,8 +133,6 @@
 		if (at) void goto(at);
 	}
 	/** The rooms that speak the window's language. The others say that they do not yet. */
-	const TRANSLATED = ['/', '/stake', '/node', '/quests', '/assembly', '/juries', '/senate', '/common', '/network', '/museum', '/life', '/land', '/invite', '/begin'];
-	const english = $derived(tongue !== 'en' && !TRANSLATED.includes(page.url.pathname));
 	const here = (at: string) => (page.url.pathname === at ? 'page' : undefined);
 	const beat = $derived(
 		app.node?.next?.waits
@@ -182,10 +180,9 @@
 		</div>
 	</div>
 	{#if play.kept.seasons}<Season />{/if}
-	<main class="room" bind:this={room} lang={english ? 'en' : undefined}>
+	<main class="room" bind:this={room}>
 		{#if app.ready}
 			<svelte:boundary>
-				{#if english}<p class="quiet small" lang={tongue}>{t('This room is still in English.')}</p>{/if}
 				{@render children()}
 				{#snippet failed(_, again)}
 					<div class="block" role="alert"><h2>{t('This screen broke')}</h2><p class="quiet" style="margin:8px 0 14px">{t('Your wallets and your chain are not touched by it.')}</p><button class="go" onclick={again}>{t('Show it again')}</button></div>

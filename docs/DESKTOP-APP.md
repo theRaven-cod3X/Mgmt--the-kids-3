@@ -158,5 +158,5 @@ At the end of the cockpit, *Open the page* starts the [look-only page for a phon
 - Windows and Mac. The node runs as a systemd service.
 - Nobody has pressed every button on two real laptops. The tests ran the finished app on computers with separate networks inside one machine.
 - The packages are not signed, and the app does not update itself.
-- The translations reach the menu, Wallet, Staking, My validator, the Assembly, Juries, Senate, Common life, Network, Game of Life, World maker, Museum, Invitations, the introduction, and Quests with the settings. Worlds, the payments and the watch in it, and the big Game of Life still say that they are in English. The big world's page and the node's log are English too.
+- The translations reach the menu, Wallet, Staking, My validator, the Assembly, Juries, Senate, Common life, Network, Game of Life, World maker, Museum, Invitations, Worlds with its payments and its watch, the door to the big world, the introduction, and Quests with the settings. The big world's page in the browser and the node's log stay English.
 - The translations were written by an AI, and no native speaker has read them yet.
