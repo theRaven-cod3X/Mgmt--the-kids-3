@@ -53,12 +53,12 @@ const WALK = 1.9, RUN = 4.8; // plots in a second
 /** What each of them can be doing, in words. */
 const TELL = {
   dog: { sun: 'It sleeps in the sun.', bed: 'It sleeps against a warm wall.', walk: 'It trots along with a plan of its own.', sniff: 'It reads the news with its nose.', beg: 'It sits at a door and looks hungry. It has eaten twice.', follow: 'It follows somebody who does not know it yet.', mayor: 'It walks behind you, as if you were its mayor.', chase: 'It chases the cat. It has never caught her.', puzzled: 'It wonders where the cat went.', heel: 'It walks where you walk.', waits: 'It waits until you go on.', naps: 'It has fallen asleep at your feet.' },
-  cat: { sun: 'She sleeps in the sun.', bed: 'She sleeps against a warm wall.', walk: 'She goes where she likes.', wash: 'She washes a paw. Do not disturb.', mouse: 'She watches a hole in the wall.', steal: 'She looks at the fish. The fish is not looking back.', carry: 'She carries a fish. Nobody saw anything.', eat: 'She eats a fish that nobody will miss.', tease: 'She walks past the dog, slowly, on purpose.', flee: 'She runs from the dog. She could run faster.', smug: 'She looks down at the dog and yawns.' },
+  cat: { sun: 'She sleeps in the sun.', bed: 'She sleeps against a warm wall.', walk: 'She goes where she likes.', wash: 'She washes a paw. Do not disturb.', mouse: 'She watches a hole in the wall.', steal: 'She looks at the fish. The fish is not looking back.', carry: 'She carries a fish. Nobody saw anything.', eat: 'She eats a fish that nobody will miss.', guard: 'She has the three fish from the store.', tease: 'She walks past the dog, slowly, on purpose.', flee: 'She runs from the dog. She could run faster.', smug: 'She looks down at the dog and yawns.' },
 };
 export const nameOf = (a) => (a.own ? 'Your dog' : `Stray ${a.kind}`);
 /** What one of them is up to, and `short` leaves out what is always so. */
 export const about = (a, short) => `${TELL[a.kind][a.doing]}${short ? '' : ` ${a.kind === 'dog' ? 'It belongs' : 'She belongs'} to nobody.`}`;
-const SLEEPS = ['sun', 'bed', 'naps'], SITS = ['waits', 'beg', 'wash', 'mouse', 'steal', 'eat', 'smug', 'puzzled'];
+const SLEEPS = ['sun', 'bed', 'naps'], SITS = ['waits', 'guard', 'beg', 'wash', 'mouse', 'steal', 'eat', 'smug', 'puzzled'];
 export const poseOf = (a, time = 0) => (a.path.length ? (Math.floor(time * (a.runs ? 9 : 5)) % 2 ? 'step' : 'stand') : SLEEPS.includes(a.doing) ? 'sleep' : SITS.includes(a.doing) ? 'sit' : 'stand');
 
 const plot = (a) => [Math.floor(a.x), Math.floor(a.y)];
@@ -124,6 +124,7 @@ export function roam(city, all, seconds, see = {}, random = Math.random) {
   };
   const rest = (a, doing) => Object.assign(a, { doing, next: doing, path: [], runs: false, who: null, left: (SLEEPS.includes(doing) ? 14 : 4) + random() * (SLEEPS.includes(doing) ? 22 : 6) });
   const decide = (a) => {
+    if (a.thief) { a.fish = true; if (!seek(a, 'guard')) rest(a, 'guard'); return; }
     if (a.fish) { if (seek(a, 'eat')) return; a.fish = false; }
     const sleep = night || winter ? 'bed' : 'sun', roll = random();
     if (a.kind === 'dog') {
@@ -144,6 +145,7 @@ export function roam(city, all, seconds, see = {}, random = Math.random) {
   };
   aside(city, all, wet);
   for (const a of all) {
+    if (a.thief && !a.path.length && me && apart(a, me) < 2.6 && a.dodged < 2 && seek(a, 'guard')) { a.dodged++; a.runs = true; a.doing = 'flee'; } // twice she is quicker
     if (a.who) { // the way goes on to wherever that person is now
       const end = a.path.at(-1) || plot(a), at = plot(a.who); a.left -= seconds;
       if (a.left <= 0 || (a.who !== me && !walkers.includes(a.who)) || Math.hypot(end[0] - at[0], end[1] - at[1]) > 5) { rest(a, 'puzzled'); continue; }
@@ -168,6 +170,15 @@ export function roam(city, all, seconds, see = {}, random = Math.random) {
     if (a.doing === 'steal') a.fish = true; else if (a.doing === 'eat') a.fish = false;
     decide(a);
   }
+}
+
+/** The first cat has the fish of the store for as long as it is gone. Returns true when the player's figure has got hold of
+ * her: after she ran away twice, or at once where nothing moves. */
+export function thief(all, gone, me, moves) {
+  const cat = all[1]; if (!cat) return false;
+  if (!gone) { if (cat.thief) Object.assign(cat, { thief: false, fish: false, doing: 'smug', path: [], left: 5 }); return false; }
+  if (!cat.thief) Object.assign(cat, { thief: true, fish: true, dodged: 0, doing: 'guard', next: 'guard', who: null, path: [], left: 6 });
+  return Boolean(me) && !cat.path.length && apart(cat, me) < 1.8 && (cat.dodged >= 2 || !moves);
 }
 
 // ---------- the player's own dog ----------

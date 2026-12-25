@@ -2,6 +2,7 @@
 // often something falls over. It costs a little for some hours and is gone by itself. The player can send the own dog,
 // which ends it at once and keeps the city quiet for a day, or let them play, and then a cat leaves something behind.
 // The rules use whole numbers and no chance from outside, so the same city always tells the same story.
+import { deed } from './roles.js';
 import { STAGES, people, room, stands } from './city-rules.js';
 
 const HOUR = 60, DAY = 1440, FROM = 8, TO = 20; // they are up to something between these hours
@@ -13,7 +14,7 @@ export const pairs = (city) => Math.min(MOST, 1 + Math.floor(people(city) / 45))
 /** What can happen. `hours` is how long it lasts, and `on` is what the people of the homes say about it. */
 export const PRANKS = {
   stall: { name: 'A stall lies on its side', hours: 5, tell: 'The cats ran under the market stall, the dogs ran through it. Now it lies on its side, and homes are a little less content.', on: ['a stall on its side', -3], end: 'Somebody has put the market stall up again.' },
-  fish: { name: 'The fish is gone', hours: 3, tell: 'A cat took three fish from the store. All cats say that it was another cat.', end: 'Nobody has seen the three fish again.' },
+  fish: { name: 'The fish is gone', hours: 3, tell: 'A cat took three fish from the store. All cats say that it was another cat. Send your dog, or walk after her yourself: she runs away twice.', end: 'Nobody has seen the three fish again.' },
   street: { name: 'Wild games in the street', hours: 4, tell: 'Dogs and cats chase each other between the wheels. Ox carts wait, so works with a cart do a tenth less.', end: 'The street is free again. The dogs are asleep.' },
 };
 export const prank = (city) => PRANKS[city.polis?.mess?.kind] || null;
@@ -34,7 +35,7 @@ export const chance = (city) => (city.best < 1 || (city.polis?.calm || 0) > city
 export function play(city, p, news) {
   if (p.mess) {
     if (city.minutes < p.mess.until) return;
-    const { kind } = p.mess, gift = ['fish', 'flax', 'amber'][hash(p.seed, 'gift', city.minutes) % 3], n = gift === 'amber' ? 1 : 4; p.mess = null;
+    const { kind } = p.mess, gift = ['fish', 'flax', 'amber'][hash(p.seed, 'gift', city.minutes) % 3], n = gift === 'amber' ? 1 : 4; p.mess = null; deed(city, 'played');
     city.goods[gift] = Math.max(city.goods[gift], Math.min(room(city), city.goods[gift] + n));
     news.push(`${PRANKS[kind].end} At the door of the store a cat has left ${n} ${gift}. Do not ask where it is from.`);
     return;
@@ -54,6 +55,13 @@ export function fetch(city) {
   city.goods.fish = Math.max(city.goods.fish, Math.min(room(city), city.goods.fish + back));
   p.mess = null; p.calm = city.minutes + DAY;
   return { stall: 'Your dog barks once. The stall stands again.', fish: 'Your dog comes back with two fish. It says nothing about the third.', street: 'Your dog sits down in the middle of the street. Everybody goes home.' }[kind] + ' The city is quiet for a day.';
+}
+/** The player has walked after the cat with the fish, and she lets go of it. All of it comes back. */
+export function caught(city) {
+  const p = city.polis; if (p?.mess?.kind !== 'fish') return null;
+  city.goods.fish = Math.max(city.goods.fish, Math.min(room(city), city.goods.fish + p.mess.fish));
+  p.mess = null; p.calm = city.minutes + DAY; deed(city, 'caught');
+  return 'She lets go of all three fish and looks as if that had been her idea. The city is quiet for a day.';
 }
 /** How things are, for the box about dogs and cats. */
 export function peace(city) {

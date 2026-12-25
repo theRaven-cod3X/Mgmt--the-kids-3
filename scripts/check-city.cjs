@@ -145,6 +145,10 @@ async function check(browser, origin, folder, size, { saves, quay }) {
   page.on('response', r => { if (r.status() >= 400) errors.push(r.url()); });
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
+    if (url.origin === origin && url.pathname === '/api/realm/scene') { // stands in for a Pip that picks the last line and adds words, which nobody may see
+      const asked = route.request().postDataJSON(); assert.equal(asked.written, true);
+      return route.fulfill({ json: { move: asked.moves.at(-1).id, words: 'Words of its own.' } });
+    }
     if (url.origin === origin) return route.continue();
     errors.push(url.origin); return route.abort();
   });
@@ -227,10 +231,13 @@ async function check(browser, origin, folder, size, { saves, quay }) {
         assert.ok(!await page.isVisible('#speech'), 'the sign goes once the verdict is read');
         await page.waitForFunction(() => document.activeElement.id === 'hall', null, { timeout: 3000 }); // the keyboard goes on at the city hall
         await click('#fuss'); await shot('mischief'); assert.equal(await page.locator('#strays li').count(), 6);
-        await click('#send-dog'); await shot('dog-sent'); assert.match(await page.textContent('#told'), /^Your dog barks once/); assert.ok(!await page.isVisible('#fuss'));
+        await click('#send-dog'); await shot('dog-sent'); assert.match(await page.textContent('#talk-does'), /^Your dog barks once/); assert.equal(await page.textContent('#talk-line'), 'Order is back. You may pet me now.'); assert.ok(!await page.isVisible('#fuss'));
+        await click('#menu'); await click('#menu-box [data-open="role-box"]'); await shot('roles'); assert.equal(await page.locator('#roles > li').count(), 5);
+        await click('[data-role="judge"]'); assert.match(await page.textContent('#role-word'), /you are the judge/);
+        await page.waitForFunction(() => document.activeElement.dataset.role === 'judge'); await shot('role-judge'); await key('Escape');
         for (const id of ['hall', 'goals', 'stores']) { await click('#' + id); await shot(id); await key('Escape'); }
         await click('#menu'); await click('[data-open="folk-box"]'); await shot('citizens'); await key('Escape');
-        await click('#menu'); await click('#menu-box [data-open="list-box"]'); await shot('list'); assert.equal(await page.locator('#list li', { hasText: /^Stray (dog|cat)\. .+ belongs to nobody\./ }).count(), 2); await click('#list [data-item="cat"]'); assert.match(await page.textContent('#told'), /^Stray cat\./); await shot('stray'); await click('#menu'); await click('#menu-box [data-open="list-box"]');
+        await click('#menu'); await click('#menu-box [data-open="list-box"]'); await shot('list'); assert.equal(await page.locator('#list li', { hasText: /^Stray (dog|cat)\. .+ belongs to nobody\./ }).count(), 2); await click('#list [data-item="cat"]'); assert.match(await page.textContent('#talk-does'), /^Stray cat\./); assert.equal(await page.textContent('#talk-name'), 'Pip as the cat'); await shot('stray'); await page.waitForFunction(() => document.getElementById('talk-line').textContent !== '…'); const spoken = await page.textContent('#talk-line'); await click('#talk-more'); await page.waitForFunction(() => document.getElementById('talk-line').textContent !== '…'); { const more = await page.textContent('#talk-line'); assert.notEqual(more, spoken); assert.ok(![spoken, more].includes('Words of its own.')); } await click('#talk-off'); assert.ok(!await page.isVisible('#talk')); await click('#menu'); await click('[data-open="story-box"]'); await shot('story'); await key('Escape'); await click('#menu'); await click('#menu-box [data-open="list-box"]');
         await click(`[data-item="${quay}"]`); await shot('quay'); await click('#trade'); await shot('swaps'); await key('Escape');
         await click('#card-off'); await key('q'); await shot('turned'); await key('n');
         // Beyond the last plot there is only open sea, in every direction of the view.

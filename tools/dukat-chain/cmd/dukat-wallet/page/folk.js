@@ -98,7 +98,7 @@ export const here = (city) => city.folk.all.filter((c) => !c.away);
 const homeOf = (city, c) => city.items.find((i) => i.id === c.home && i.kind === 'home');
 const pair = (a, b) => [a.id, b.id].sort().join();
 export const tie = (city, a, b) => city.folk.ties[pair(a, b)] || 0;
-const bind = (city, a, b, n) => { city.folk.ties[pair(a, b)] = Math.max(-2, Math.min(2, n)); };
+export const bind = (city, a, b, n) => { city.folk.ties[pair(a, b)] = Math.max(-2, Math.min(2, n)); };
 export const feels = (c) => (c.heart < 2 ? 'angry with you' : c.heart < 3 ? 'losing patience with you' : c.heart < 4 ? 'making up their mind about you' : c.heart < BEST ? 'glad to live here' : 'at home here for good');
 const heart = (c, by) => { c.heart = Math.max(0, Math.min(BEST, c.heart + by)); };
 const learn = (c, text) => { c.facts = [...c.facts, text.slice(0, 160)].slice(-FACTS); };

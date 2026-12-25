@@ -374,7 +374,7 @@ export class Picture {
     if (host) small(`mayor ${Object.values(host.look)}`, () => mayor(host.look), host.x, host.y, this.level(Math.floor(host.x), Math.floor(host.y)) * this.lift, 7, 6, this.side(host.x, host.y, host.way));
     if (me) {
       const z = this.level(Math.floor(me.x), Math.floor(me.y)) * this.lift, hop = me.walks ? Math.abs(Math.sin((me.x + me.y) * 5)) * this.cube : 0;
-      small(`mayor ${Object.values(me.look)}`, () => mayor(me.look), me.x, me.y, z + hop, 7, 6, this.side(me.x, me.y, me.way));
+      small(`mayor ${Object.values(me.look)} ${me.role || ''}`, () => mayor(me.look, me.role), me.x, me.y, z + hop, 7, 6, this.side(me.x, me.y, me.way));
       ring(me, z);
     }
     if (mark) { const [u, v] = this.corner(mark.x, mark.y, mark.w), z = this.level(mark.x, mark.y) * this.lift + 2; p.globalAlpha = 0.4; this.flat(u, v, mark.w, z, mark.good === false ? '#FF7A6B' : mark.good ? '#79E8BE' : '#FFFFFF'); p.globalAlpha = 1; add(u, v, mark.w, () => { this.flat(u, v, mark.w, z, null, '#24130A', 5); if (look.ghost && look.ghost !== 'road' && mark.good) { p.globalAlpha = 0.72; this.item(city, { kind: look.ghost, x: mark.x, y: mark.y, left: 0 }, u, v, z, true); p.globalAlpha = 1; } }); }

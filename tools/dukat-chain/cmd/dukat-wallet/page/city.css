@@ -37,7 +37,7 @@ progress::-moz-progress-bar{background:var(--go-edge)}
 #hide-tip{padding:0;flex:0 0 44px;background:var(--raise);font-size:1.35rem}
 #suggest:hover,#hide-tip:hover{background:var(--well)}
 #show-tip{min-height:44px;background:var(--ground);padding:4px 12px}
-.sight:has(#tray:not([hidden]),#card:not([hidden])) .notes{display:none}
+.sight:has(#tray:not([hidden]),#card:not([hidden]),#talk:not([hidden])) .notes{display:none}
 .town .calls{pointer-events:auto;display:flex;gap:9px;align-items:center;min-height:46px;padding:4px 14px 5px 5px;background:var(--here);color:var(--ink);clip-path:var(--steps);text-align:left;line-height:1.2}
 .calls[hidden]{display:none!important}.calls canvas{width:38px;height:38px;border-radius:6px;flex:none}
 .folk,.tales{list-style:none;padding:0;margin-top:12px;display:grid;gap:12px}
@@ -113,7 +113,7 @@ dialog h3{margin-top:20px}dialog p{margin-top:8px}
 .swaps{list-style:none;padding:0;margin-top:12px;display:grid;gap:10px}.swaps li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:8px 10px 8px 12px;background:var(--raise)}
 .town .swaps button{min-height:44px;padding:6px 14px 10px}.deal{flex:1 1 0;min-width:min(100%,11rem);display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;font-weight:750}.deal canvas{width:30px;height:30px}.deal b{color:var(--quiet);font-weight:600}
 @media(max-width:699px){.bar .word{display:none}.bar button{padding-inline:12px}
-  .foot:has(#tray:not([hidden]),#card:not([hidden])) .corner{display:none}#mini{width:104px;height:104px}
+  .foot:has(#tray:not([hidden]),#card:not([hidden]),#talk:not([hidden])) .corner{display:none}#mini{width:104px;height:104px}
   .walk{grid-template-columns:auto minmax(0,1fr);padding:7px 8px max(7px,env(safe-area-inset-bottom))}.walk .acts{grid-column:1/-1;justify-content:stretch}.walk .acts button{flex:1 1 auto}
 }
 @media(max-width:540px){
@@ -148,7 +148,7 @@ dialog h3{margin-top:20px}dialog p{margin-top:8px}
   .dock button{display:flex;justify-content:center;gap:4px;min-height:46px;padding:2px 4px 5px;font-size:min(.92rem,2.5vw)!important}
   .dock canvas{width:26px;height:26px}#mini{width:60px;height:60px}.corner{margin-bottom:0;gap:4px}#go-walk{padding:2px 6px 5px;font-size:.85rem}#go-walk canvas{width:30px;height:30px}
   .told.high{top:auto;bottom:62px;translate:0;margin-inline:8px auto;max-width:calc(100% - 160px);font-size:.92rem;padding:7px 14px 9px}.walking .told{top:30%;bottom:auto}.walking #mini{display:none}.walk{grid-template-columns:auto minmax(0,1fr) auto;padding-block:4px}.walk .words{min-height:0}.walk .acts{grid-column:auto;flex-wrap:nowrap}.walk p{font-size:.88rem;line-height:1.2}.walk h2{font-size:1rem}#walk-look canvas{width:40px;height:40px}
-  .foot:has(#card:not([hidden])) .corner{display:none}
+  .foot:has(#card:not([hidden]),#talk:not([hidden])) .corner{display:none}
   .card{position:absolute;bottom:60px;width:36%;max-height:calc(100dvh - 172px);padding:8px 10px;grid-template-columns:minmax(0,1fr);font-size:.85rem}
   .card h2{font-size:1.05rem;padding-right:44px;min-height:40px}
   .card .acts button{min-height:44px;font-size:.9rem;padding:6px 10px}
@@ -160,15 +160,19 @@ dialog h3{margin-top:20px}dialog p{margin-top:8px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#needle,.told{transition:none}}
 #hall-title:focus{outline:0}
-#fuss-now{margin-top:10px}#fuss-now h3{margin-top:0}#hall-box section{margin-top:12px}#hall-box section h3{margin-top:12px}
+#fuss-now,#case{margin-top:10px}#fuss-now h3,#case h3{margin-top:0}
+#talk{padding-right:14px;grid-template-columns:auto minmax(0,1fr);align-items:start}#talk canvas{width:76px;height:76px;border-radius:16px}#talk p{font-weight:700;font-size:1.05rem}#strays{list-style:none;padding:0;margin-top:14px;display:grid;gap:10px}#story p{font-size:1.12rem;line-height:1.5}#story .said{margin-top:14px}#fuss-now .said b,#story .said b{color:var(--hue)}
+@media(max-width:540px),(max-height:480px){#talk{gap:10px;padding:8px 10px 9px;max-height:46dvh}#talk canvas{width:48px;height:48px;border-radius:10px}#talk h2{font-size:1.1rem}#talk p{font-size:.92rem}#talk .quiet{font-size:.85rem}#talk .acts{margin-top:6px}}
+@media(max-height:480px){.card#talk{width:calc(100% - 166px);max-height:calc(100dvh - 160px)}#talk>div{display:grid;grid-template:auto auto auto 1fr/minmax(0,1fr) auto;gap:0 10px}#talk>div>*{grid-column:1;margin:0}#talk .acts{grid-area:1/2/span 4;display:grid;gap:6px;align-content:start}#talk .acts button{font-size:.85rem}.walking .card#talk{bottom:74px}}
+.roles{list-style:none;padding:0;display:grid;gap:12px;margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}.roles>li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start}.roles canvas{width:64px;height:80px}.roles h3{margin-top:0}.roles ul{list-style:none;padding:0;display:grid;gap:8px;margin:10px 0}.roles ul li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:.95rem}.roles progress{grid-column:1/-1}.roles .won b::before{content:"★ ";color:var(--hue)}#case-end:not(:empty){padding:12px 14px;background:var(--raise);clip-path:var(--steps);font-weight:700}#hall-box section{margin-top:12px}#hall-box section h3{margin-top:12px}
 #trouble{padding:4px 14px 14px;background:var(--raise);clip-path:var(--steps)}
 #says .said{font-size:1.06rem;line-height:1.4}.ask+.ask{margin-top:8px}.ask p{margin-top:0}
 /* Visits. A guest sees the city, its people and what to leave, and none of the tools of the mayor. */
-.bar[hidden],.guest :is(.stores,.notes,#card,#tray){display:none!important}
+.bar[hidden],.guest :is(.stores,.notes,#card,#talk,#tray){display:none!important}
 .guest .eyes{top:8px}
 #guest-bar p{flex:1 1 0;min-width:0;align-self:center;text-align:center;font-weight:750;line-height:1.15;overflow-wrap:anywhere}
 .code{display:grid;gap:6px;margin-top:12px;font-weight:750}.code[hidden]{display:none}
 .code :is(textarea,input){width:100%;min-width:0;min-height:46px;font-size:1rem;user-select:text;-webkit-user-select:text}.code textarea{resize:vertical;overflow-wrap:anywhere;word-break:break-all}
 .wrong{color:var(--bad);font-weight:750}.wrong:empty{margin:0}
 .flowers{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:8px}#visit-title:focus,#city-title:focus{outline:0}.folk .rest.acts{padding-top:6px}
-.voices li{padding:12px 14px;background:var(--raise);clip-path:var(--steps);font-size:1.1rem;font-weight:700}.town #speech,.town #fuss{padding:8px 14px;font-weight:850}
+.voices li{padding:12px 14px;background:var(--raise);clip-path:var(--steps);font-size:1.1rem;font-weight:700}.town #speech,.town #fuss,.town #court{padding:8px 14px;font-weight:850}
