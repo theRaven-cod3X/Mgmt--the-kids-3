@@ -50,6 +50,7 @@ test('two hundred trips with each god: always a fair choice, small enough for th
         assert.equal(new Set(moves.map((m) => m.id)).size, moves.length);
         assert.ok(ask.who.length <= 400, god.name + ' ' + ask.who.length);
         assert.ok(ask.remembers.length <= 10 && ask.remembers.every((f) => f && f.length <= 160));
+        assert.ok(ask.moves.length <= 3 && ask.says.length > 0 && ask.says.every((t) => t.length <= 200 && !t.includes('{')));
         for (const m of ask.moves) assert.ok(/^[a-z0-9-]+$/.test(m.id) && m.does.length <= 160 && !/undefined|\{/.test(m.does), m.does);
         for (const m of moves) assert.ok(m.line && !/undefined|\{/.test(m.line), m.line);
         s = speak(s, pick(s, moves, player), n % 2 ? 'Words of the model.' : '');

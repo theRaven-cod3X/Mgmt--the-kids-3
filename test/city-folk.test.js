@@ -52,8 +52,8 @@ test('every menu is fair, fits the door of the model, and every sentence is whol
       if (i % 700 === 0) for (const h of c.items) if (h.kind === 'home') h.mood = 80;
       const p = due(c); if (!p) continue;
       const moves = menu(c, p), q = question(c, p, moves);
-      assert.ok(moves.length >= 1 && moves.length <= 6); assert.equal(new Set(moves.map((m) => m.id)).size, moves.length);
-      assert.ok(q.who.length <= 400, q.who); assert.ok(q.remembers.length <= 10 && q.remembers.every((t) => t.length <= 160));
+      assert.ok(moves.length >= 1 && moves.length <= 3); assert.equal(new Set(moves.map((m) => m.id)).size, moves.length);
+      assert.ok(q.who.length <= 400, q.who); assert.ok(q.says.length <= 3 && q.says.every((t) => t.length <= 200 && !t.includes('{'))); assert.ok(q.remembers.length <= 10 && q.remembers.every((t) => t.length <= 160));
       for (const m of moves) { assert.match(m.id, /^[a-z0-9-]+$/); assert.ok(m.does.length <= 160); assert.doesNotMatch(m.line + m.does, /undefined|\{|\}/); assert.doesNotMatch(m.line, /[.!?] [a-z]/); did.add(m.id); }
       decide(c);
       for (const o of waiting(c)) { const a = answers(o); reply(c, o, a[(seed + i) % a.length].id); assert.equal(answers(o).length, 0); assert.ok(o.now.end); }

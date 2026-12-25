@@ -200,6 +200,7 @@ export const firstMeeting = (s) => (s.met || s.waits || s.now ? s : { ...s, wait
  * The fair moves of a god now, two to six, in an order that a seed shuffles. "aims" are the places a god may point to,
  * as { id, words }, and "seed" is words that stay the same for this player and planet.
  */
+const ANSWERS = new Set(['welcome', 'test', 'thank', 'boast', 'comfort', 'scold', 'praise', 'envy']);
 export function movesOf(s, god, aims, seed) {
   const w = s.waits, luck = (what, n) => chance(seed, w.id, what) % n;
   const told = (key, does, more = {}) => ({ id: key, does, line: god.lines[key].replace('{deed}', w.deed), ...more });
@@ -219,8 +220,10 @@ export function movesOf(s, god, aims, seed) {
   if (s.trust >= 0 && s.tales < god.tales.length) all.push({ id: 'tale', does: 'Tell the player a memory of yours: ' + TALES[god.name][s.tales] + '.', line: god.tales[s.tales], tale: true });
   if (all.length < 3) all.push(told('small', 'Make a little friendly talk about a quiet day.'));
   const fresh = all.filter((m) => m.id !== s.last), fair = (fresh.length > 1 ? fresh : all);
-  // What answers the trip itself comes first in the list, and one of the others always stays in.
-  const most = fair.length > 6 ? [...fair.slice(0, 5), fair[5 + luck('rest', fair.length - 5)]] : fair;
+  // Three moves at most: with more, a model takes the most obvious one each time. One of them mostly answers the trip itself.
+  const trip = fair.filter((m) => ANSWERS.has(m.id)), rest = fair.filter((m) => !ANSWERS.has(m.id)).sort((a, b) => chance(seed, w.id, 'rest', a.id) - chance(seed, w.id, 'rest', b.id));
+  const reply = trip.length && (w.first || w.kept || rest.length < 2 || luck('reply', 3)) ? (w.first || w.kept ? trip.slice(0, 2) : [trip[luck('trip', trip.length)]]) : [];
+  const most = [...reply, ...rest, ...trip.filter((m) => !reply.includes(m))].slice(0, 3);
   return most.map((m) => [chance(seed, w.id, 'order', m.id), m]).sort((a, b) => a[0] - b[0]).map(([, m]) => m);
 }
 /** What each tale is about, for a model that tells it in its own words. */
@@ -240,7 +243,8 @@ export const pick = (s, moves, seed) => moves[chance(seed, s.waits.id, 'pick') %
 
 /** What goes to the model's door. */
 export const question = (s, god, moves) => ({
-  who: god.who + ' You are ' + feeling(s.trust, 'the player') + '.',
+  who: god.who + ' You are ' + feeling(s.trust, 'the player') + '. You speak to the player.',
+  says: [god.lines.praise, god.lines.scold, god.lines.small].map((l) => l.replace('{deed}', 'came home')).filter((l) => l.length <= 200), // how this one sounds
   remembers: s.facts.map((f) => f.text), moves: moves.map(({ id, does }) => ({ id, does })), language: 'en',
 });
 

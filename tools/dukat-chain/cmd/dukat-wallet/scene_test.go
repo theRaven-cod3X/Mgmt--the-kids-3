@@ -12,7 +12,7 @@ import (
 )
 
 func TestACharacterPicksOneOfItsMoves(t *testing.T) {
-	const ask = `{"who":"You are Pan.","remembers":["The player fell."],"moves":[{"id":"comfort","does":"Comfort."},{"id":"scold","does":"Tease."}],"language":"en"}`
+	const ask = `{"who":"You are Pan.","remembers":["The player fell."],"says":["Ha!"],"moves":[{"id":"comfort","does":"Comfort."},{"id":"scold","does":"Tease."}],"language":"en"}`
 	status, answer, heard := http.StatusOK, "", ""
 	pip := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, _ := io.ReadAll(r.Body)
