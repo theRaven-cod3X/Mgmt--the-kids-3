@@ -14,7 +14,7 @@
 
 ## What you need
 
-- The practice chain running on this computer, and not yet gone on with a newer version. A new node cannot follow it from its first block after that.
+- The practice chain running on this computer. If it has gone on with a newer version, each new machine starts from a copy of its blocks, for which the chain stands still a few seconds.
 - Podman 4.6 or newer. Ubuntu 24.04 and Zorin OS 18 have 4.9. This is the only step with your administrator password: `sudo apt install podman`
 - One wallet for each machine in `dukat-wallet`. `bash deploy/test-wallets.sh` makes `test-1`, `test-2` and `test-3`. If they are [members from the first block](LAPTOP-CHAIN.md#more-wallets-that-vote), one vote is enough. Otherwise it takes two.
 - About 600 MB of free memory for each machine, and 60 MB of disk a day for each.

@@ -192,7 +192,6 @@ export const words: Book = {
 	'Your chain runs.': 'Tu cadena funciona.',
 	'Making the signing key and the card.': 'Creando la clave de firma y la tarjeta.',
 	'The card is ready.': 'La tarjeta está lista.',
-	'This file is too big for an invitation.': 'Este archivo es demasiado grande para ser una invitación.',
 	'Joining the chain. The node now fetches every block there is.': 'Uniéndose a la cadena. El nodo busca ahora todos los bloques que hay.',
 	'This computer belongs to the chain.': 'Este ordenador pertenece a la cadena.',
 	'Your validator is in': 'Tu validador está dentro',
@@ -584,7 +583,6 @@ export const words: Book = {
 	'The new version does not need this: your chain can go on with it, and everything stays. A new chain starts every balance, stake and world anew.': 'La nueva versión no necesita esto: tu cadena puede seguir con ella, y todo se queda. Una cadena nueva empieza de cero cada saldo, participación y mundo.',
 	'Propose version {0}?': '¿Proponer la versión {0}?',
 	'The members vote on exactly this program, by its fingerprint. When they agree, the chain stops at a block that it names, and every validator starts the new version there.': 'Los miembros votan exactamente este programa, por su huella. Si están de acuerdo, la cadena se para en un bloque que ella indica, y allí cada validador inicia la nueva versión.',
-	'Afterwards a new computer cannot join this chain yet. If another one is to become a validator, let it in first.': 'Después un ordenador nuevo no puede unirse todavía a esta cadena. Si otro va a ser validador, déjalo entrar antes.',
 	'Fingerprint (SHA-256)': 'Huella (SHA-256)',
 	'Refuse the new version?': '¿Rechazar la nueva versión?',
 	'Going on without the new version.': 'Siguiendo sin la nueva versión.',
@@ -2302,7 +2300,9 @@ export const chain: Book = {
 	'That chain runs another version of the program. Both computers need the same version. Nothing was changed.': 'Esa cadena usa otra versión del programa. Los dos ordenadores necesitan la misma versión. No se cambió nada.',
 	'Version {0} could not make its first block, so the old program is back. The chain still waits at block {1}, and nothing is lost. To go on without the new version: dukat-laptop keep-version.': 'La versión {0} no pudo hacer su primer bloque, así que ha vuelto el programa antiguo. La cadena sigue esperando en el bloque {1}, y no se ha perdido nada. Para seguir sin la nueva versión: dukat-laptop keep-version.',
 	'Version {0} made blocks and then stopped. The chain belongs to it now, so it stays. See the lines above, then: dukat-laptop start.': 'La versión {0} hizo bloques y luego se paró. La cadena ya le pertenece, así que se queda. Mira las líneas de arriba y luego: dukat-laptop start.',
-	'This chain has gone on with a newer version since its first block. A new computer cannot follow it from the beginning yet. Nothing was changed.': 'Esta cadena ha seguido con una versión más nueva desde su primer bloque. Un ordenador nuevo todavía no puede seguirla desde el principio. No se cambió nada.',
+	'This chain waits for a new version. Go on with that first. Nothing was changed.': 'Esta cadena espera una versión nueva. Continúa primero con ella. No se cambió nada.',
+	'There is too little free disk for the blocks of the chain. Nothing was changed.': 'Hay muy poco espacio libre en el disco para los bloques de la cadena. No se cambió nada.',
+	'This file is too big for an invitation.': 'Este archivo es demasiado grande para ser una invitación.',
 	'A part of the app is missing. Install it again.': 'Falta una parte de la aplicación. Instálala de nuevo.',
 	'World {0}': 'Mundo {0}'
 };

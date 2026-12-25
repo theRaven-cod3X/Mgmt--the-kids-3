@@ -192,7 +192,6 @@ export const words: Book = {
 	'Your chain runs.': 'Твоя цепь работает.',
 	'Making the signing key and the card.': 'Создаю ключ подписи и карточку.',
 	'The card is ready.': 'Карточка готова.',
-	'This file is too big for an invitation.': 'Этот файл слишком большой для приглашения.',
 	'Joining the chain. The node now fetches every block there is.': 'Присоединяюсь к цепи. Узел теперь загружает все имеющиеся блоки.',
 	'This computer belongs to the chain.': 'Этот компьютер принадлежит цепи.',
 	'Your validator is in': 'Твой валидатор внутри',
@@ -584,7 +583,6 @@ export const words: Book = {
 	'The new version does not need this: your chain can go on with it, and everything stays. A new chain starts every balance, stake and world anew.': 'Новой версии это не нужно: твоя цепь может идти дальше с ней, и всё останется. Новая цепь начинает все балансы, вклады и миры с нуля.',
 	'Propose version {0}?': 'Предложить версию {0}?',
 	'The members vote on exactly this program, by its fingerprint. When they agree, the chain stops at a block that it names, and every validator starts the new version there.': 'Участники голосуют именно за эту программу, по её отпечатку. Если согласятся, цепь остановится на названном ею блоке, и каждый валидатор запустит там новую версию.',
-	'Afterwards a new computer cannot join this chain yet. If another one is to become a validator, let it in first.': 'После этого новый компьютер пока не сможет присоединиться к этой цепи. Если ещё один должен стать валидатором, впусти его раньше.',
 	'Fingerprint (SHA-256)': 'Отпечаток (SHA-256)',
 	'Refuse the new version?': 'Отказаться от новой версии?',
 	'Going on without the new version.': 'Продолжаю без новой версии.',
@@ -2302,7 +2300,9 @@ export const chain: Book = {
 	'That chain runs another version of the program. Both computers need the same version. Nothing was changed.': 'У той цепи другая версия программы. Обоим компьютерам нужна одна и та же версия. Ничего не изменено.',
 	'Version {0} could not make its first block, so the old program is back. The chain still waits at block {1}, and nothing is lost. To go on without the new version: dukat-laptop keep-version.': 'Версия {0} не смогла создать свой первый блок, поэтому вернулась старая программа. Цепь по-прежнему ждёт на блоке {1}, и ничего не потеряно. Чтобы продолжить без новой версии: dukat-laptop keep-version.',
 	'Version {0} made blocks and then stopped. The chain belongs to it now, so it stays. See the lines above, then: dukat-laptop start.': 'Версия {0} создавала блоки, а потом остановилась. Цепь теперь принадлежит ей, поэтому она остаётся. Посмотри строки выше, а потом: dukat-laptop start.',
-	'This chain has gone on with a newer version since its first block. A new computer cannot follow it from the beginning yet. Nothing was changed.': 'После первого блока эта цепь перешла на более новую версию. Новый компьютер пока не может пройти её с начала. Ничего не изменено.',
+	'This chain waits for a new version. Go on with that first. Nothing was changed.': 'Эта цепочка ждёт новую версию. Сначала перейди на неё. Ничего не изменено.',
+	'There is too little free disk for the blocks of the chain. Nothing was changed.': 'На диске слишком мало свободного места для блоков цепочки. Ничего не изменено.',
+	'This file is too big for an invitation.': 'Этот файл слишком большой для приглашения.',
 	'A part of the app is missing. Install it again.': 'Не хватает части приложения. Установи его снова.',
 	'World {0}': 'Мир {0}'
 };

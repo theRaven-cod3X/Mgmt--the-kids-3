@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { addresses, nodeLogs, practiceMake, whyNot } from '#lib/api.ts';
+	import { addresses, nodeInvitation, nodeLogs, practiceMake, whyNot } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import { crowd } from '#lib/crowd.svelte.ts';
 	import { play } from '#lib/play.svelte.ts';
@@ -74,14 +74,11 @@
 		await run(t('Making the signing key and the card.'), t('The card is ready.'), { do: 'prepare' }, { do: 'card', name, wallet: me!.address, address: address || ips[0] });
 	}
 	const cardText = $derived(node?.card ? JSON.stringify(node.card, null, 2) : '');
-	let badFile = $state('');
 	async function accept(e: Event & { currentTarget: HTMLInputElement }) {
-		badFile = '';
 		const file = e.currentTarget.files?.[0];
 		e.currentTarget.value = '';
 		if (!file) return;
-		if (file.size > 32 << 20) return void (badFile = t('This file is too big for an invitation.'));
-		await run(t('Joining the chain. The node now fetches every block there is.'), t('This computer belongs to the chain.'), { do: 'accept', invitation: await file.text() }, { do: 'start' });
+		await run(t('Joining the chain. The node now fetches every block there is.'), t('This computer belongs to the chain.'), () => nodeInvitation(file), { do: 'accept' }, { do: 'start' });
 	}
 	async function become() {
 		close();
@@ -149,8 +146,7 @@
 				<li class="done"><div><h3>{t('Your card')}</h3><p class="quiet">{t('It names this computer and holds nothing secret. Send it to the person whose chain you join.')}</p>
 					<pre class="log" style="justify-self:stretch">{cardText}</pre><Copy text={cardText} label={t('Copy the card')} /></div></li>
 				<li class="now"><div><h3>{t('Their invitation')}</h3><p class="quiet">{t('They paste your card under “Network”, and the app writes a file for you. Pick it here.')}</p>
-					<label>{t('The invitation')}<input type="file" accept=".json,application/json" disabled={busy} onchange={accept} /></label>
-					{#if badFile}<p class="wrong" role="alert">{badFile}</p>{/if}</div></li>
+					<label>{t('The invitation')}<input type="file" accept=".json,.gz,application/json,application/gzip" disabled={busy} onchange={accept} /></label></div></li>
 				<li><div><h3>{t('A licence')}</h3><p class="quiet">{t('Their Assembly votes about it. You then stake {0} DUKT and sign blocks too.', nice(bond))}</p></div></li>
 			</ol>
 			<div class="acts" style="margin-top:18px"><button onclick={() => (open = 'aside')} disabled={busy}>{t('Do not join')}</button></div>
@@ -321,7 +317,6 @@
 		<p>{t('The members vote on exactly this program, by its fingerprint. When they agree, the chain stops at a block that it names, and every validator starts the new version there.')}</p>
 		{#if app.look}<p>{t('It needs two votes, with two thirds each time. At the earliest it begins: {0}.', moment(versionFrom(app.look, app.now)))}</p>{/if}
 		<label>{t('What and why')}<textarea bind:value={why} required maxlength="2000"></textarea></label>
-		<p class="note">{t('Afterwards a new computer cannot join this chain yet. If another one is to become a validator, let it in first.')}</p>
 		<p class="quiet small" style="overflow-wrap:anywhere">{t('Fingerprint (SHA-256)')}: {node.offer.program}</p>
 	</Form>
 {:else if open === 'keep'}

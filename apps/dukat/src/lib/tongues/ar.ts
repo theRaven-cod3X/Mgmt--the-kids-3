@@ -192,7 +192,6 @@ export const words: Book = {
 	'Your chain runs.': 'سلسلتك تعمل.',
 	'Making the signing key and the card.': 'نصنع مفتاح التوقيع والبطاقة.',
 	'The card is ready.': 'البطاقة جاهزة.',
-	'This file is too big for an invitation.': 'هذا الملف أكبر من أن يكون دعوة.',
 	'Joining the chain. The node now fetches every block there is.': 'ننضم إلى السلسلة. تجلب العقدة الآن كل الكتل الموجودة.',
 	'This computer belongs to the chain.': 'هذا الحاسوب ينتمي إلى السلسلة.',
 	'Your validator is in': 'مدقّقك في الداخل',
@@ -584,7 +583,6 @@ export const words: Book = {
 	'The new version does not need this: your chain can go on with it, and everything stays. A new chain starts every balance, stake and world anew.': 'لا تحتاج النسخة الجديدة إلى هذا: يمكن لسلسلتك أن تستمر بها ويبقى كل شيء. السلسلة الجديدة تبدأ كل رصيد ووديعة وعالم من الصفر.',
 	'Propose version {0}?': 'هل نقترح النسخة {0}؟',
 	'The members vote on exactly this program, by its fingerprint. When they agree, the chain stops at a block that it names, and every validator starts the new version there.': 'يصوّت الأعضاء على هذا البرنامج بعينه، بحسب بصمته. إن وافقوا توقفت السلسلة عند كتلة تحددها، ويشغّل كل مدقّق النسخة الجديدة هناك.',
-	'Afterwards a new computer cannot join this chain yet. If another one is to become a validator, let it in first.': 'بعد ذلك لا يستطيع حاسوب جديد الانضمام إلى هذه السلسلة في الوقت الحالي. إن أردت مدقّقًا آخر فأدخله أولًا.',
 	'Fingerprint (SHA-256)': 'البصمة (SHA-256)',
 	'Refuse the new version?': 'هل نرفض النسخة الجديدة؟',
 	'Going on without the new version.': 'نتابع دون النسخة الجديدة.',
@@ -2302,7 +2300,9 @@ export const chain: Book = {
 	'That chain runs another version of the program. Both computers need the same version. Nothing was changed.': 'تستخدم تلك السلسلة نسخة أخرى من البرنامج. يحتاج الحاسوبان إلى النسخة نفسها. لم يتغير شيء.',
 	'Version {0} could not make its first block, so the old program is back. The chain still waits at block {1}, and nothing is lost. To go on without the new version: dukat-laptop keep-version.': 'لم تستطع النسخة {0} صنع كتلتها الأولى، فعاد البرنامج القديم. ما زالت السلسلة تنتظر عند الكتلة {1}، ولم يضع شيء. للمتابعة دون النسخة الجديدة: dukat-laptop keep-version.',
 	'Version {0} made blocks and then stopped. The chain belongs to it now, so it stays. See the lines above, then: dukat-laptop start.': 'صنعت النسخة {0} كتلًا ثم توقفت. السلسلة تعود إليها الآن، لذلك تبقى. انظر إلى الأسطر أعلاه، ثم: dukat-laptop start.',
-	'This chain has gone on with a newer version since its first block. A new computer cannot follow it from the beginning yet. Nothing was changed.': 'انتقلت هذه السلسلة إلى نسخة أحدث بعد كتلتها الأولى. لا يستطيع حاسوب جديد تتبّعها من البداية بعد. لم يتغير شيء.',
+	'This chain waits for a new version. Go on with that first. Nothing was changed.': 'هذه السلسلة تنتظر إصدارًا جديدًا. انتقل إليه أولًا. لم يتغير شيء.',
+	'There is too little free disk for the blocks of the chain. Nothing was changed.': 'المساحة الحرة على القرص قليلة جدًا لكتل السلسلة. لم يتغير شيء.',
+	'This file is too big for an invitation.': 'هذا الملف أكبر من أن يكون دعوة.',
 	'A part of the app is missing. Install it again.': 'ينقص جزء من التطبيق. ثبّته من جديد.',
 	'World {0}': 'العالم {0}'
 };

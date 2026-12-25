@@ -65,7 +65,7 @@
     <section class="card" id="talk" aria-label="Pip in costume" hidden>
       <canvas id="talk-face" width="184" height="184" aria-hidden="true"></canvas>
       <div><p class="quiet small" id="talk-does"></p><h2 id="talk-name"></h2><p id="talk-line" aria-live="polite"></p>
-        <div class="acts"><button type="button" id="talk-more">Say more</button><button type="button" id="talk-off">Be quiet</button></div></div>
+        <div class="acts"><button type="button" class="go" id="talk-go" hidden></button><a class="button go" id="talk-link" hidden></a><button type="button" id="talk-more">Say more</button><button type="button" id="talk-off">Be quiet</button></div></div>
     </section>
     <div class="tray" id="tray" role="group" aria-label="Buildings" hidden></div>
     <section class="walk" id="walk" aria-label="Your walk" hidden>
@@ -82,6 +82,7 @@
   <p class="quiet" id="capacity"></p>
   <p class="quiet" id="wearing" hidden></p>
   <p class="quiet" id="mending" hidden></p>
+  <div class="row block" id="spare" hidden><p id="spare-word"></p><button type="button" id="spare-go"></button></div>
   <ul class="goods" id="goods" aria-label="Goods and people"></ul>
 </dialog>
 <dialog id="menu-box" aria-labelledby="menu-title">
@@ -90,7 +91,7 @@
     <a class="button go" href="realm.html">Save, and out into the world</a>
     <nav aria-label="Pages"><a class="button" href="game.html">Create the block world</a><a class="button" href="realm.html">Block Worlds</a><a class="button" href="/">Wallet</a><a class="button" href="senate.html">Senate</a><a class="button" href="life.html">Testing grounds</a></nav>
   </div>
-  <div class="ways"><button type="button" data-open="look-box">Your figure</button><button type="button" data-open="role-box">Your role</button><button type="button" data-open="study-box">Research and tools</button><button type="button" data-open="trip-box">Expeditions</button><button type="button" data-open="city-box">Your cities</button><button type="button" data-open="visit-box">Visits</button><button type="button" data-open="folk-box">Citizens</button><button type="button" data-open="fuss-box">Dogs and cats</button><button type="button" data-open="story-box">How it all began</button><a class="button" href="puzzles.html">Puzzles by players</a><button type="button" data-open="set-box">Settings</button><button type="button" data-open="list-box">The city as a list</button><button type="button" data-open="help-box">How it works</button><button type="button" id="again" class="cancel">Begin a new city</button><button type="button" id="logout" hidden>Log out</button></div>
+  <div class="ways"><button type="button" data-open="look-box">Your figure</button><button type="button" data-open="role-box">Your role</button><button type="button" data-open="study-box">Research and tools</button><button type="button" data-open="trip-box">Expeditions</button><button type="button" data-open="city-box">Your cities</button><button type="button" data-open="guests-box">Twelve guests</button><button type="button" data-open="visit-box">Visits</button><button type="button" data-open="folk-box">Citizens</button><button type="button" data-open="fuss-box">Dogs and cats</button><button type="button" data-open="story-box">How it all began</button><a class="button" href="puzzles.html">Puzzles by players</a><button type="button" data-open="set-box">Settings</button><button type="button" data-open="list-box">The city as a list</button><button type="button" data-open="help-box">How it works</button><button type="button" id="again" class="cancel">Begin a new city</button><button type="button" id="logout" hidden>Log out</button></div>
   <p class="quiet small" id="menu-word" role="status">This browser saves the city by itself, every few seconds.</p>
   <p class="quiet small">This city is for practice. The chain knows nothing of it, and it is worth nothing.</p>
 </dialog>
@@ -107,6 +108,14 @@
   <p class="quiet" id="role-word"></p>
   <ul class="roles" id="roles"></ul>
   <p class="quiet small">Choose one and change it whenever you like. What you do counts in every role. A title belongs to this city, is worth nothing and makes nobody stronger.</p>
+</dialog>
+<dialog id="guests-box" aria-labelledby="guests-title">
+  <header><h2 id="guests-title" tabindex="-1">Twelve guests</h2><button type="button" data-close>Done</button></header>
+  <p id="guests-word"></p><p class="quiet" id="guests-year"></p>
+  <div id="guests-all" hidden></div>
+  <ul class="roles" id="guests"></ul>
+  <section><h3>How the twelve were chosen</h3><div id="race"></div></section>
+  <p class="quiet small">The race is an old Chinese tale. Where the animals live here and what they do is made up for this game. The gift of a year is the same for everybody. It has nothing to do with luck.</p>
 </dialog>
 <dialog id="fuss-box" aria-labelledby="fuss-title">
   <header><h2 id="fuss-title" tabindex="-1">Dogs and cats</h2><button type="button" data-close>Done</button></header>
@@ -143,7 +152,7 @@
 <dialog id="look-box" aria-labelledby="look-title">
   <header><h2 id="look-title">Your figure</h2><button type="button" data-close>Done</button></header>
   <div class="mirror" role="img" aria-label="Your figure from the front, from the back, and its face"><canvas id="look-front" width="240" height="280"></canvas><canvas id="look-back" width="240" height="280"></canvas><canvas id="look-face" width="192" height="192"></canvas></div>
-  <p class="quiet small">Everything here is free for everybody and only a look. Nothing can be bought or sold, and nothing makes the city stronger. The same figure is mayor of all your cities.</p>
+  <p class="quiet small">Everything here is free for everybody, and nothing can be bought or sold. It is only a look, except for your soul animal: it brings its small gift to your city. The same figure is mayor of all your cities.</p>
   <div class="acts"><button type="button" id="look-any">Surprise me</button></div>
   <p class="quiet small" id="look-word" role="status"></p>
   <div class="looks" id="looks"></div>
@@ -300,8 +309,9 @@
   <h3>Research</h3><p>From a village on, build an academy beside a road. It learns one step at a time: the water wheel opens the mill, the oven opens the bakehouse, the saw opens the sawmill, smithing opens the smithy, grafting gives fruit for cakes, and games open the sports hall. A step costs goods and a few hours, and while they learn they eat bread, or grain if there is none. If something runs out they wait, and nothing is lost. A ship that founds a city takes along what you have learned.</p>
   <h3>Bread, cakes and tools</h3><p>The mill makes flour, the bakehouse makes bread, and with fruit it can bake cakes instead. A smokehouse takes meat or fish. Makers leave the last 30 grain and 30 timber in the store, and the sawmill the last 40 timber. Axes, picks and sickles from the smithy make timber yards, quarries, iron works and fields a quarter faster, and wear out with work. Iron alone makes nothing faster any more. Meat comes only from wild game. The animals that help you, the strays and your dog are friends.</p>
   <h3>The sports hall</h3><p>With 12 bread and 6 smoked food a day there is wrestling and running. Homes up to 18 plots away are more content, and builders work a tenth faster. Without them the hall is closed until there is more.</p>
-  <h3>Expeditions</h3><p>After “The watch” an armoury makes arms, a provisions house packs travel food, and a training yard turns people of your city into scouts, spear guards or riders. Each unit has five people, and their work rests while they are away. Choose a place, who goes, how much spare food, and one order for the whole trip. Then they follow their own program, and you read their story when they are back. Scouts find the way in storms, spear guards hold against wolves and raiders. Hurt people rest at home for two days. Who goes on boldly brings a third more if all goes well, and may lose a unit that stays in a village if it does not. Food that was not needed comes home.</p>
+  <h3>Expeditions</h3><p>After “The watch” an armoury makes arms, a provisions house packs travel food, and a training yard turns people of your city into scouts, spear guards or riders. Each unit has five people, and their work rests while they are away. Choose a place, who goes, how much spare food, and one order for the whole trip. Then they follow their own program, and you read their story when they are back. Scouts find the way in storms, spear guards hold against wolves and raiders. Hurt people rest at home for two days. Spare grain, which is all above half of your store, goes along first, three for one travel food. Who goes on boldly brings a third more if all goes well, and may lose a unit that stays in a village if it does not. Food that was not needed comes home.</p>
   <h3>Market day</h3><p>Once a week neighbours take the grain that a village can spare and leave a decoration on the market square. It is there to be looked at.</p>
+  <h3>Twelve guests</h3><p>The twelve animals of the Chinese zodiac come to a town by themselves, one after another, once the place they like is there. Press one, and it tells you something useful. Each year of the city has 28 days and belongs to one of them, with a small gift. The birth date you type shows your soul animal. While you play as it, its gift counts in every year.</p>
   <h3>The trouble of the week</h3><p>Once a week something comes, and you hear of it a day before: high water, wolves, raiders, a dry wind or a quarrel. You can prepare for it, or let it come and make the best of it. Both are good answers. Works may rest for a day and people may be sad for a while. Nothing is destroyed, nobody dies, and nothing happens while you are away.</p>
   <h3>High water</h3><p>The sea comes in over the beach and the low ground, a little farther each time. A dike, a wall or a closed gate tower holds it if no gap is left. The blue ground on the map shows how far it will come. After it, amber lies on the beach.</p>
   <h3>Borders</h3><p>Spikes keep wolves out, walls keep out everybody. A gate tower stands across a road, and its gate can close. A toll place stands across a road too. When every road out of the land passes one, travellers leave what you ask for. Spikes and walls need a little timber and stone for repairs each day.</p>

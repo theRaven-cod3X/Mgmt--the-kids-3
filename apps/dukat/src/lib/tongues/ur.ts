@@ -192,7 +192,6 @@ export const words: Book = {
 	'Your chain runs.': 'آپ کی چین چل رہی ہے۔',
 	'Making the signing key and the card.': 'دستخط کی چابی اور کارڈ بن رہے ہیں۔',
 	'The card is ready.': 'کارڈ تیار ہے۔',
-	'This file is too big for an invitation.': 'یہ فائل دعوت نامے کے لیے بہت بڑی ہے۔',
 	'Joining the chain. The node now fetches every block there is.': 'چین میں شامل ہو رہے ہیں۔ نوڈ اب تمام موجود بلاک لا رہا ہے۔',
 	'This computer belongs to the chain.': 'یہ کمپیوٹر چین کا حصہ ہے۔',
 	'Your validator is in': 'آپ کا ویلیڈیٹر اندر ہے',
@@ -584,7 +583,6 @@ export const words: Book = {
 	'The new version does not need this: your chain can go on with it, and everything stays. A new chain starts every balance, stake and world anew.': 'نئے ورژن کو اس کی ضرورت نہیں: آپ کی چین اس کے ساتھ آگے بڑھ سکتی ہے، اور سب کچھ رہتا ہے۔ نئی چین ہر بیلنس، اسٹیک اور دنیا کو نئے سرے سے شروع کرتی ہے۔',
 	'Propose version {0}?': 'ورژن {0} تجویز کریں؟',
 	'The members vote on exactly this program, by its fingerprint. When they agree, the chain stops at a block that it names, and every validator starts the new version there.': 'ارکان ٹھیک اسی پروگرام پر، اس کے فنگر پرنٹ سے، ووٹ دیتے ہیں۔ اگر وہ مان جائیں تو چین اپنے بتائے ہوئے بلاک پر رکتی ہے، اور ہر ویلیڈیٹر وہاں نیا ورژن چلاتا ہے۔',
-	'Afterwards a new computer cannot join this chain yet. If another one is to become a validator, let it in first.': 'اس کے بعد نیا کمپیوٹر فی الحال اس چین میں شامل نہیں ہو سکتا۔ اگر کسی اور کو ویلیڈیٹر بننا ہے تو پہلے اسے آنے دیں۔',
 	'Fingerprint (SHA-256)': 'فنگر پرنٹ (SHA-256)',
 	'Refuse the new version?': 'نیا ورژن رد کریں؟',
 	'Going on without the new version.': 'نئے ورژن کے بغیر آگے بڑھ رہے ہیں۔',
@@ -2302,7 +2300,9 @@ export const chain: Book = {
 	'That chain runs another version of the program. Both computers need the same version. Nothing was changed.': 'وہ چین پروگرام کا دوسرا ورژن چلاتی ہے۔ دونوں کمپیوٹروں کو ایک ہی ورژن چاہیے۔ کچھ نہیں بدلا۔',
 	'Version {0} could not make its first block, so the old program is back. The chain still waits at block {1}, and nothing is lost. To go on without the new version: dukat-laptop keep-version.': 'ورژن {0} اپنا پہلا بلاک نہ بنا سکا، اس لیے پرانا پروگرام واپس آ گیا۔ چین اب بھی بلاک {1} پر منتظر ہے، اور کچھ ضائع نہیں ہوا۔ نئے ورژن کے بغیر آگے بڑھنے کے لیے: dukat-laptop keep-version',
 	'Version {0} made blocks and then stopped. The chain belongs to it now, so it stays. See the lines above, then: dukat-laptop start.': 'ورژن {0} نے بلاک بنائے اور پھر رک گیا۔ چین اب اسی کی ہے، اس لیے وہی رہتا ہے۔ اوپر کی سطریں دیکھیں، پھر: dukat-laptop start',
-	'This chain has gone on with a newer version since its first block. A new computer cannot follow it from the beginning yet. Nothing was changed.': 'یہ چین اپنے پہلے بلاک کے بعد نئے ورژن پر جا چکی ہے۔ نیا کمپیوٹر ابھی اسے شروع سے نہیں پڑھ سکتا۔ کچھ نہیں بدلا۔',
+	'This chain waits for a new version. Go on with that first. Nothing was changed.': 'یہ زنجیر نئے ورژن کا انتظار کر رہی ہے۔ پہلے اس کے ساتھ آگے بڑھیں۔ کچھ نہیں بدلا۔',
+	'There is too little free disk for the blocks of the chain. Nothing was changed.': 'زنجیر کے بلاکس کے لیے ڈسک پر خالی جگہ بہت کم ہے۔ کچھ نہیں بدلا۔',
+	'This file is too big for an invitation.': 'یہ فائل دعوت نامے کے لیے بہت بڑی ہے۔',
 	'A part of the app is missing. Install it again.': 'ایپ کا ایک حصہ غائب ہے۔ اسے دوبارہ انسٹال کریں۔',
 	'World {0}': 'دنیا {0}'
 };

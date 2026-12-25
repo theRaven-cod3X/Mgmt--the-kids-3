@@ -489,3 +489,8 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - The chain keeps the number of versions it has under `versions` among the modules' versions (`query upgrade module-versions`). A line in `app/versions.go` is known by its place, so new ones only go at the end.
 - The practice chain of 25 December 2026 began before that. `lastUnwritten` in `app/upgrades.go` says what it began with, and `GetDoneHeight` what it took since.
 - It works when it is in the new program. The program that stops needs none of it.
+
+## Joining after an upgrade (25 Dec 2026)
+- Blocks from before an upgrade belong to the older program, so `let_in` in `deploy/dukat-laptop.sh` packs a copy of the stopped node's `data` and `wasm` into the invitation. Left out: the signing record, the consensus log, the compiled contracts and every key.
+- `read_invitation` trusts no name in that file, and `test/invitation.test.js` holds it to that. The compiled contracts must stay out: whoever writes them could run code on the computer that joins.
+- The app hands the file over in pieces of 4 MB (`nodeInvitation`), and Rust puts them together in `given-invitation`.

@@ -192,7 +192,6 @@ export const words: Book = {
 	'Your chain runs.': 'আপনার চেইন চলছে।',
 	'Making the signing key and the card.': 'সইয়ের চাবি আর কার্ড তৈরি হচ্ছে।',
 	'The card is ready.': 'কার্ড তৈরি।',
-	'This file is too big for an invitation.': 'আমন্ত্রণের জন্য এই ফাইল বেশি বড়।',
 	'Joining the chain. The node now fetches every block there is.': 'চেইনে যোগ দেওয়া হচ্ছে। নোড এখন সব ব্লক নিয়ে আসছে।',
 	'This computer belongs to the chain.': 'এই কম্পিউটার চেইনের অংশ।',
 	'Your validator is in': 'আপনার ভ্যালিডেটর ভেতরে',
@@ -584,7 +583,6 @@ export const words: Book = {
 	'The new version does not need this: your chain can go on with it, and everything stays. A new chain starts every balance, stake and world anew.': 'নতুন সংস্করণের এটি দরকার নেই: আপনার চেইন সেটি নিয়ে এগোতে পারে, আর সব থাকে। নতুন চেইন প্রতিটি ব্যালেন্স, স্টেক আর জগৎ নতুন করে শুরু করে।',
 	'Propose version {0}?': 'সংস্করণ {0} প্রস্তাব করবেন?',
 	'The members vote on exactly this program, by its fingerprint. When they agree, the chain stops at a block that it names, and every validator starts the new version there.': 'সদস্যরা ঠিক এই প্রোগ্রামেই, তার আঙুলের ছাপ ধরে, ভোট দেয়। তারা রাজি হলে চেইন নিজের বলা একটি ব্লকে থামে, আর প্রতিটি ভ্যালিডেটর সেখানে নতুন সংস্করণ চালু করে।',
-	'Afterwards a new computer cannot join this chain yet. If another one is to become a validator, let it in first.': 'এরপর নতুন কোনো কম্পিউটার আপাতত এই চেইনে যোগ দিতে পারে না। আরেকজনকে ভ্যালিডেটর করতে চাইলে আগে তাকে ঢুকতে দিন।',
 	'Fingerprint (SHA-256)': 'আঙুলের ছাপ (SHA-256)',
 	'Refuse the new version?': 'নতুন সংস্করণ ফিরিয়ে দেবেন?',
 	'Going on without the new version.': 'নতুন সংস্করণ ছাড়াই এগোনো হচ্ছে।',
@@ -2302,7 +2300,9 @@ export const chain: Book = {
 	'That chain runs another version of the program. Both computers need the same version. Nothing was changed.': 'ওই চেইন প্রোগ্রামের অন্য সংস্করণ চালায়। দুটি কম্পিউটারের একই সংস্করণ লাগে। কিছু বদলায়নি।',
 	'Version {0} could not make its first block, so the old program is back. The chain still waits at block {1}, and nothing is lost. To go on without the new version: dukat-laptop keep-version.': 'সংস্করণ {0} তার প্রথম ব্লক বানাতে পারেনি, তাই পুরোনো প্রোগ্রাম ফিরেছে। চেইন এখনো ব্লক {1}-এ অপেক্ষায়, আর কিছু হারায়নি। নতুন সংস্করণ ছাড়া এগোতে: dukat-laptop keep-version',
 	'Version {0} made blocks and then stopped. The chain belongs to it now, so it stays. See the lines above, then: dukat-laptop start.': 'সংস্করণ {0} ব্লক বানিয়ে তারপর থেমে গেছে। চেইন এখন তারই, তাই সেটিই থাকে। উপরের লাইনগুলো দেখুন, তারপর: dukat-laptop start',
-	'This chain has gone on with a newer version since its first block. A new computer cannot follow it from the beginning yet. Nothing was changed.': 'এই চেইন তার প্রথম ব্লকের পরে নতুন সংস্করণে গেছে। নতুন কম্পিউটার এখনো শুরু থেকে একে অনুসরণ করতে পারে না। কিছু বদলায়নি।',
+	'This chain waits for a new version. Go on with that first. Nothing was changed.': 'এই চেইন নতুন সংস্করণের অপেক্ষায় আছে। আগে সেটি নিয়ে এগিয়ে যাও। কিছুই বদলায়নি।',
+	'There is too little free disk for the blocks of the chain. Nothing was changed.': 'চেইনের ব্লকগুলোর জন্য ডিস্কে খালি জায়গা খুব কম। কিছুই বদলায়নি।',
+	'This file is too big for an invitation.': 'আমন্ত্রণের জন্য এই ফাইল বেশি বড়।',
 	'A part of the app is missing. Install it again.': 'অ্যাপের একটি অংশ নেই। আবার ইনস্টল করুন।',
 	'World {0}': 'জগৎ {0}'
 };

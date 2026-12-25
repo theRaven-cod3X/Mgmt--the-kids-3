@@ -192,7 +192,6 @@ export const words: Book = {
 	'Your chain runs.': 'Je keten loopt.',
 	'Making the signing key and the card.': 'De tekensleutel en de kaart worden gemaakt.',
 	'The card is ready.': 'De kaart is klaar.',
-	'This file is too big for an invitation.': 'Dit bestand is te groot voor een uitnodiging.',
 	'Joining the chain. The node now fetches every block there is.': 'Sluit aan bij de keten. De node haalt nu elk blok op dat er is.',
 	'This computer belongs to the chain.': 'Deze computer hoort bij de keten.',
 	'Your validator is in': 'Je validator doet mee',
@@ -584,7 +583,6 @@ export const words: Book = {
 	'The new version does not need this: your chain can go on with it, and everything stays. A new chain starts every balance, stake and world anew.': 'De nieuwe versie heeft dit niet nodig: je keten kan ermee verder, en alles blijft. Een nieuwe keten laat elk saldo, elke stake en elke wereld opnieuw beginnen.',
 	'Propose version {0}?': 'Versie {0} voorstellen?',
 	'The members vote on exactly this program, by its fingerprint. When they agree, the chain stops at a block that it names, and every validator starts the new version there.': 'De leden stemmen over precies dit programma, aan de hand van zijn vingerafdruk. Als ze het eens zijn, stopt de keten bij een blok dat ze noemt, en daar start elke validator de nieuwe versie.',
-	'Afterwards a new computer cannot join this chain yet. If another one is to become a validator, let it in first.': 'Daarna kan een nieuwe computer zich nog niet bij deze keten aansluiten. Moet er nog een validator worden, laat die dan eerst binnen.',
 	'Fingerprint (SHA-256)': 'Vingerafdruk (SHA-256)',
 	'Refuse the new version?': 'De nieuwe versie weigeren?',
 	'Going on without the new version.': 'Het gaat verder zonder de nieuwe versie.',
@@ -2302,7 +2300,9 @@ export const chain: Book = {
 	'That chain runs another version of the program. Both computers need the same version. Nothing was changed.': 'Die keten draait een andere versie van het programma. Beide computers hebben dezelfde versie nodig. Er is niets veranderd.',
 	'Version {0} could not make its first block, so the old program is back. The chain still waits at block {1}, and nothing is lost. To go on without the new version: dukat-laptop keep-version.': 'Versie {0} kon haar eerste blok niet maken, dus het oude programma is terug. De keten wacht nog bij blok {1}, en er is niets verloren. Om verder te gaan zonder de nieuwe versie: dukat-laptop keep-version.',
 	'Version {0} made blocks and then stopped. The chain belongs to it now, so it stays. See the lines above, then: dukat-laptop start.': 'Versie {0} maakte blokken en stopte toen. De keten hoort nu bij haar, dus ze blijft. Kijk naar de regels hierboven, en dan: dukat-laptop start.',
-	'This chain has gone on with a newer version since its first block. A new computer cannot follow it from the beginning yet. Nothing was changed.': 'Deze keten is sinds haar eerste blok verdergegaan met een nieuwere versie. Een nieuwe computer kan haar nog niet vanaf het begin volgen. Er is niets veranderd.',
+	'This chain waits for a new version. Go on with that first. Nothing was changed.': 'Deze keten wacht op een nieuwe versie. Ga daar eerst mee verder. Er is niets veranderd.',
+	'There is too little free disk for the blocks of the chain. Nothing was changed.': 'Er is te weinig schijfruimte vrij voor de blokken van de keten. Er is niets veranderd.',
+	'This file is too big for an invitation.': 'Dit bestand is te groot voor een uitnodiging.',
 	'A part of the app is missing. Install it again.': 'Er ontbreekt een deel van de app. Installeer haar opnieuw.',
 	'World {0}': 'Wereld {0}'
 };

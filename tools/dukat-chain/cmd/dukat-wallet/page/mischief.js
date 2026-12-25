@@ -2,6 +2,7 @@
 // often something falls over. It costs a little for some hours and is gone by itself. The player can send the own dog,
 // which ends it at once and keeps the city quiet for a day, or let them play, and then a cat leaves something behind.
 // The rules use whole numbers and no chance from outside, so the same city always tells the same story.
+import { gift } from './guests.js';
 import { deed } from './roles.js';
 import { STAGES, people, room, stands } from './city-rules.js';
 
@@ -29,7 +30,7 @@ export const order = (city) => [
   stands(city, 'moot') && 'the moot under the linden',
 ].filter(Boolean);
 /** How many of a thousand hours of the day bring mischief. A camp is too small for it. */
-export const chance = (city) => (city.best < 1 || (city.polis?.calm || 0) > city.minutes ? 0 : Math.floor(pairs(city) * 20 * (3 - order(city).length) / 3));
+export const chance = (city) => (city.best < 1 || (city.polis?.calm || 0) > city.minutes ? 0 : Math.floor(pairs(city) * 20 * (3 - order(city).length) / 3 / (gift(city, 'dog') ? 2 : 1)));
 
 /** Called once an hour of the city. */
 export function play(city, p, news) {

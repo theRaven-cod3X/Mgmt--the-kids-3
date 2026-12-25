@@ -192,7 +192,6 @@ export const words: Book = {
 	'Your chain runs.': 'Chuỗi của bạn đang chạy.',
 	'Making the signing key and the card.': 'Đang tạo khóa ký và tấm thẻ.',
 	'The card is ready.': 'Tấm thẻ đã sẵn sàng.',
-	'This file is too big for an invitation.': 'Tệp này quá lớn để là một lời mời.',
 	'Joining the chain. The node now fetches every block there is.': 'Đang tham gia chuỗi. Nút đang lấy về mọi khối đã có.',
 	'This computer belongs to the chain.': 'Máy tính này thuộc về chuỗi.',
 	'Your validator is in': 'Trình xác thực của bạn đã vào',
@@ -584,7 +583,6 @@ export const words: Book = {
 	'The new version does not need this: your chain can go on with it, and everything stays. A new chain starts every balance, stake and world anew.': 'Phiên bản mới không cần việc này: chuỗi của bạn có thể tiếp tục với nó, và mọi thứ vẫn còn. Chuỗi mới bắt đầu lại mọi số dư, khoản ký gửi và thế giới từ đầu.',
 	'Propose version {0}?': 'Đề xuất phiên bản {0}?',
 	'The members vote on exactly this program, by its fingerprint. When they agree, the chain stops at a block that it names, and every validator starts the new version there.': 'Các thành viên bỏ phiếu cho đúng chương trình này, theo dấu vân tay của nó. Khi họ đồng ý, chuỗi dừng ở một khối do nó nêu ra, và mỗi trình xác thực khởi động phiên bản mới tại đó.',
-	'Afterwards a new computer cannot join this chain yet. If another one is to become a validator, let it in first.': 'Sau đó một máy tính mới tạm thời chưa thể tham gia chuỗi này. Nếu muốn thêm một trình xác thực, hãy cho nó vào trước.',
 	'Fingerprint (SHA-256)': 'Dấu vân tay (SHA-256)',
 	'Refuse the new version?': 'Từ chối phiên bản mới?',
 	'Going on without the new version.': 'Đang tiếp tục mà không có phiên bản mới.',
@@ -2302,7 +2300,9 @@ export const chain: Book = {
 	'That chain runs another version of the program. Both computers need the same version. Nothing was changed.': 'Chuỗi đó chạy một phiên bản khác của chương trình. Cả hai máy tính cần cùng một phiên bản. Không có gì thay đổi.',
 	'Version {0} could not make its first block, so the old program is back. The chain still waits at block {1}, and nothing is lost. To go on without the new version: dukat-laptop keep-version.': 'Phiên bản {0} không tạo được khối đầu tiên, nên chương trình cũ đã trở lại. Chuỗi vẫn chờ ở khối {1}, và không mất gì. Để tiếp tục mà không có phiên bản mới: dukat-laptop keep-version.',
 	'Version {0} made blocks and then stopped. The chain belongs to it now, so it stays. See the lines above, then: dukat-laptop start.': 'Phiên bản {0} đã tạo khối rồi dừng lại. Giờ chuỗi thuộc về nó, nên nó ở lại. Hãy xem các dòng ở trên, rồi: dukat-laptop start.',
-	'This chain has gone on with a newer version since its first block. A new computer cannot follow it from the beginning yet. Nothing was changed.': 'Chuỗi này đã chuyển sang phiên bản mới hơn kể từ khối đầu tiên. Máy tính mới chưa thể theo nó từ đầu. Không có gì thay đổi.',
+	'This chain waits for a new version. Go on with that first. Nothing was changed.': 'Chuỗi này đang chờ phiên bản mới. Hãy chuyển sang phiên bản đó trước. Không có gì thay đổi.',
+	'There is too little free disk for the blocks of the chain. Nothing was changed.': 'Ổ đĩa còn quá ít chỗ trống cho các khối của chuỗi. Không có gì thay đổi.',
+	'This file is too big for an invitation.': 'Tệp này quá lớn để là một lời mời.',
 	'A part of the app is missing. Install it again.': 'Thiếu một phần của ứng dụng. Hãy cài lại.',
 	'World {0}': 'Thế giới {0}'
 };

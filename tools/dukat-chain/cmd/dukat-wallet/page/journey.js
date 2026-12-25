@@ -2,6 +2,8 @@
 // company has left it follows its own program, and nobody can call it back or steer it. Nobody dies, no animal is killed,
 // and what a goal holds is written there before anybody leaves. Nothing here is on the chain, and all numbers are first proposals.
 import { GATES, GOODS, KINDS, SIZE, ground, joined, paved, people, room, what, wide } from './city-rules.js';
+import { gift } from './guests.js';
+import { SPARE_GRAIN } from './balance.js';
 import { knows } from './craft.js';
 import { today } from './polis.js';
 
@@ -23,12 +25,12 @@ export const PLACES = {
 };
 /** The one order for the whole trip. */
 export const ORDERS = {
-  back: { name: 'Turn back early', about: 'At the first trouble on the way out they come home, with nothing lost.' },
+  back: { name: 'Turn back early', about: 'At the first trouble on the way out they come home, with nothing lost. They save food and gifts, pick some fruit, and can soon try again.' },
   safe: { name: 'Play it safe', about: 'They wait a day until the trouble is gone. That takes more food.' },
-  on: { name: 'Go on to the goal', about: 'They push through. If all goes well they bring a third more. If not, some are hurt and rest for two days, a third of the load is lost, and a unit may stay behind in a village and never serve again.' },
+  on: { name: 'Go on to the goal', about: 'They push through. If all goes well they bring a third more. If not, some are hurt and rest for two days, a third of the load is lost, and a unit may stay behind in a village and never serve again. Even a strong company has a small risk.' },
 };
 export const QUIET = 7, SPARE = 4; // days until a goal has something again, and days of spare food at most
-const REST = 2 * DAY, BOLD = 1 / 3, STAYS = 40; // what boldness adds, and how often in a hundred a unit stays behind after a fight
+const REST = 2 * DAY, BOLD = 1 / 3, STAYS = 40, LIKES = 5, PICKED = 10; // what boldness adds, and how often in a hundred a unit stays behind after a fight, or after a bold trip past one, and the fruit that a unit picks when it turns back early
 const plural = (n, one, many = `${one}s`) => (n === 1 ? `one ${one}` : `${n} ${many}`);
 const roll = (...of) => { let h = 0x811C9DC5; for (const c of of.join('|')) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193); h ^= h >>> 15; h = Math.imul(h, 0x85EBCA77); return ((h ^ (h >>> 13)) >>> 0) % 100; };
 
@@ -73,6 +75,15 @@ export function outfit(city, plan) {
   const quick = who.length > 0 && who.every((k) => k === 'riders'), legs = 2 * g.days;
   return { who, quick, days: quick ? g.days : legs, food: Math.ceil(who.length * FOOD * (legs + plan.spare) / (quick ? 2 : 1)), way: sum('way'), hold: sum('hold'), carry: who.length * PACK };
 }
+/** Grain that nobody in the city needs, after the gift for a goal. */
+export const spareGrain = (city, goal) => Math.max(0, Math.floor(city.goods.grain - (PLACES[goal]?.asks?.grain || 0) - room(city) * SPARE_GRAIN.above));
+/** If the grain store is so full that a company should take some of it along. */
+export const brimful = (city) => city.goods.grain >= room(city) * SPARE_GRAIN.full;
+/** What feeds a company of this size: spare grain first, because it would only lie there, and travel food for the rest. `lacks` is what is still missing then. */
+export function rations(city, goal, food) {
+  const baked = Math.min(food, Math.floor(spareGrain(city, goal) / SPARE_GRAIN.each)), packed = Math.min(food - baked, Math.floor(city.goods['travel food']));
+  return { packed, grain: baked * SPARE_GRAIN.each, lacks: food - packed - baked };
+}
 /** Why a goal is closed now, as a sentence, or null. */
 export function shutGoal(city, goal) {
   const g = Object.hasOwn(PLACES, goal) && PLACES[goal]; if (!g) return 'Nobody knows this place.';
@@ -88,17 +99,17 @@ export function hold(city, plan) {
   const { who, food } = outfit(city, plan), home = ready(city).map((u) => u.kind);
   if (!who.length) return home.length ? 'Choose who goes.' : 'No unit is ready. The training yard trains them.';
   for (const k of Object.keys(UNITS)) if ((plan.units[k] || 0) > home.filter((h) => h === k).length) return `So many ${UNITS[k].one} are not ready at home.`;
-  const wants = { 'travel food': food, ...(PLACES[plan.goal].asks || {}) }, short = Object.entries(wants).filter(([g, n]) => city.goods[g] < n);
-  return short.length ? `They need ${short.map(([g, n]) => `${Math.ceil(n - city.goods[g])} more ${g}`).join(' and ')}.` : null;
+  const { lacks } = rations(city, plan.goal, food), short = [...(lacks > 0 ? [['travel food', lacks]] : []), ...Object.entries(PLACES[plan.goal].asks || {}).map(([g, n]) => [g, Math.ceil(n - city.goods[g])]).filter(([, n]) => n > 0)];
+  return short.length ? `They need ${short.map(([g, n]) => `${n} more ${g}`).join(' and ')}.` : null;
 }
 /** Sends a company out. From now on it follows its own program. Returns why not, or null. */
 export function depart(city, plan) {
   const no = hold(city, plan); if (no) return no;
   const { who, food, quick } = outfit(city, plan);
-  city.goods['travel food'] -= food; for (const [g, n] of Object.entries(PLACES[plan.goal].asks || {})) city.goods[g] -= n;
+  const { packed, grain } = rations(city, plan.goal, food); city.goods['travel food'] -= packed; city.goods.grain -= grain; for (const [g, n] of Object.entries(PLACES[plan.goal].asks || {})) city.goods[g] -= n;
   for (const k of who) city.band.splice(city.band.findIndex((u) => u.kind === k && !u.rest), 1);
   city.trips = (city.trips || 0) + 1;
-  city.trip = { goal: plan.goal, units: who, order: plan.order, food, quick, at: 0, step: 0, back: false, there: false, clock: 0, hurt: 0, load: {}, story: [{ day: today(city), text: 'They left through the fields, and the children ran along until the last house.' }] };
+  city.trip = { goal: plan.goal, units: who, order: plan.order, food, packed, quick, at: 0, step: 0, back: false, there: false, clock: 0, hurt: 0, load: {}, story: [{ day: today(city), text: 'They left through the fields, and the children ran along until the last house.' }] };
   return null;
 }
 
@@ -119,7 +130,10 @@ function stage(city, news) {
     else { tell(`${text}. They waited, and it cost them a day.`); t.lately = true; t.slow = true; return; }
   } else if (luck < 48 && !t.lately) {
     const text = FOES[pick(['wolves', 'raiders'], 'foe')];
-    if (sum('hold') >= g.hold) tell(`${text}. They stood close together and sang, and the way was free again.`);
+    if (sum('hold') >= g.hold) {
+      const stays = t.order === 'on' && t.units.length > (t.gone || 0) + 1 && roll(luck, city.trips, t.step, 'likes') < LIKES; if (stays) t.gone = (t.gone || 0) + 1;
+      tell(`${text}. They stood close together and sang, and the way was free again.${stays ? ` ${UNITS[t.units.at(-t.gone)].name} liked the next village so much that they stayed there.` : ''}`);
+    }
     else if (t.order === 'back' && !t.back) { tell(`${text}. They turned back, as you had told them.`); turn(); t.lately = true; if (t.at) return; }
     else if (t.order !== 'on') { tell(`${text}. They made a fire and waited until morning.`); t.lately = true; return; }
     else {
@@ -140,9 +154,12 @@ function stage(city, news) {
   }
   if (--t.at > 0) return;
   if (t.there && t.order === 'on' && !t.hurt && !t.slow && !t.tired) { for (const k of Object.keys(t.load)) t.load[k] = Math.round(t.load[k] * (1 + BOLD)); tell('Boldness paid. They were early everywhere and bring a third more.'); }
-  const most = room(city), rest = { ...t.load, 'travel food': Math.floor(t.food), ...(t.there ? {} : g.asks) }; // what they did not eat or give away comes home too
+  const most = room(city), rest = { ...t.load, 'travel food': Math.floor(Math.min(t.food, t.packed ?? t.food)), grain: Math.floor(Math.max(0, t.food - (t.packed ?? t.food))) * SPARE_GRAIN.each };
+  if (!t.there) for (const [k, n] of Object.entries(g.asks || {})) rest[k] = (rest[k] || 0) + n;
+  if (!t.there && t.order === 'back') { t.load = { fruit: PICKED * t.units.length }; rest.fruit = t.load.fruit; tell(`On the way home they picked ${t.load.fruit} fruit, and the food they saved is good for the next trip.`); } // what they did not eat or give away comes home too
   for (const [k, n] of Object.entries(rest)) city.goods[k] = Math.max(city.goods[k], Math.min(most, city.goods[k] + n));
-  t.units.slice(0, t.units.length - (t.gone || 0)).forEach((kind, k) => (city.band ||= []).push({ kind, ...(k < t.hurt ? { rest: REST } : t.tired ? { rest: DAY } : {}) }));
+  const rested = gift(city, 'snake') ? 2 : 1;
+  t.units.slice(0, t.units.length - (t.gone || 0)).forEach((kind, k) => (city.band ||= []).push({ kind, ...(k < t.hurt ? { rest: REST / rested } : t.tired ? { rest: DAY / rested } : {}) }));
   tell('They are home again. The whole street came out to see them.');
   city.tale = { goal: t.goal, there: t.there, load: t.load, story: t.story.slice(-20), units: t.units.slice(0, t.units.length - (t.gone || 0)), hurt: t.hurt, ...(t.gone ? { gone: t.gone } : {}), since: city.minutes };
   delete city.trip;
@@ -204,7 +221,7 @@ export function packed(c) {
   return (c.band === undefined || (Array.isArray(c.band) && c.band.length <= 6 && c.band.every((u) => kind(u?.kind) && (u.rest === undefined || (number(u.rest) && u.rest > 0)))))
     && (d === undefined || Boolean(d && kind(d.kind) && number(d.left) && d.left > 0 && d.left <= UNITS[d.kind].time)) && (c.trips === undefined || whole(c.trips))
     && (c.went === undefined || Boolean(c.went && typeof c.went === 'object' && Object.entries(c.went).every(([g, n]) => goal(g) && number(n))))
-    && (t === undefined || Boolean(t && goal(t.goal) && list(t.units) && t.units.length && Object.hasOwn(ORDERS, t.order) && [t.food, t.clock].every((n) => number(n) && n >= 0) && [t.at, t.step, t.hurt, t.gone ?? 0].every(whole) && (t.gone ?? 0) <= t.units.length && [undefined, true].includes(t.slow) && t.at <= PLACES[t.goal].days && [t.back, t.there, t.quick].every((b) => typeof b === 'boolean') && goods(t.load) && story(t.story)))
+    && (t === undefined || Boolean(t && goal(t.goal) && list(t.units) && t.units.length && Object.hasOwn(ORDERS, t.order) && [t.food, t.clock].every((n) => number(n) && n >= 0) && [t.at, t.step, t.hurt, t.gone ?? 0, t.packed ?? 0].every(whole) && (t.gone ?? 0) <= t.units.length && [undefined, true].includes(t.slow) && t.at <= PLACES[t.goal].days && [t.back, t.there, t.quick].every((b) => typeof b === 'boolean') && goods(t.load) && story(t.story)))
     && (h === undefined || Boolean(h && goal(h.goal) && list(h.units) && goods(h.load) && story(h.story) && whole(h.hurt) && whole(h.gone ?? 0) && number(h.since) && typeof h.there === 'boolean'))
     && (c.band?.length || 0) + (t?.units.length || 0) + (d ? 1 : 0) <= 6;
 }

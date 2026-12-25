@@ -41,14 +41,18 @@ export const TEMPLE = [
 ];
 /** What the city store takes from a finished trip in the world: so much of a good for each piece, up to a limit, once a day. */
 export const HAUL = { each: 10, most: 60 };
+/** Grain that a city doesn't need goes along on a trip: what lies above this part of the store counts as spare, `each` pieces
+ * make up for one travel food, and from `full` on Pip says so. */
+export const SPARE_GRAIN = { above: 0.5, each: 3, full: 0.9 };
 /** Tools that a field, a yard, a quarry or iron works use up in an hour. Two smithies are enough for a city of 300. */
 export const WEAR = 0.025;
 /** With food for so many hours in store nobody needs another field. */
 export const PLENTY = 60;
 /** Minutes between two small things that Pip proposes while a young city waits. At the calm pace this is 22 seconds. */
 export const BREATH = 330;
-/** The weekly market: the day of the week, how long it lasts, the share of the store that stays, and how much a city has to spare. */
-export const FAIR = { day: 2, lasts: 1440, keep: 0.4, least: 60 };
+/** The weekly market: the day of the week, how long it lasts, the share of the store that stays, and how much a city has to
+ * spare. It comes on a second day, `again`, while more than the share `full` of the store is taken. */
+export const FAIR = { day: 2, again: 5, full: 0.9, lasts: 1440, keep: 0.4, least: 60 };
 /** Loads that a wish for goods takes, and minutes until the cart is back for the next one. */
 export const LOADS = { of: 4, every: 1440 };
 /** Days between two wishes of the council. */

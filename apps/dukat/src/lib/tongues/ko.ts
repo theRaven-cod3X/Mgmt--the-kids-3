@@ -192,7 +192,6 @@ export const words: Book = {
 	'Your chain runs.': '내 체인이 돌고 있어요.',
 	'Making the signing key and the card.': '서명 열쇠와 카드를 만드는 중이에요.',
 	'The card is ready.': '카드가 준비됐어요.',
-	'This file is too big for an invitation.': '이 파일은 초대장이라기엔 너무 커요.',
 	'Joining the chain. The node now fetches every block there is.': '체인에 참여하는 중이에요. 노드가 이제 있는 블록을 모두 가져와요.',
 	'This computer belongs to the chain.': '이 컴퓨터는 체인의 일원이에요.',
 	'Your validator is in': '내 검증인이 들어왔어요',
@@ -584,7 +583,6 @@ export const words: Book = {
 	'The new version does not need this: your chain can go on with it, and everything stays. A new chain starts every balance, stake and world anew.': '새 버전에는 이게 필요 없어요. 체인은 새 버전으로 계속할 수 있고, 모든 것이 남아요. 새 체인은 모든 잔액, 스테이킹, 세계를 처음부터 시작해요.',
 	'Propose version {0}?': '버전 {0}을(를) 제안할까요?',
 	'The members vote on exactly this program, by its fingerprint. When they agree, the chain stops at a block that it names, and every validator starts the new version there.': '회원들은 지문으로 확인하며 바로 이 프로그램에 투표해요. 찬성하면 체인은 스스로 정한 블록에서 멈추고, 모든 검증인이 거기서 새 버전을 시작해요.',
-	'Afterwards a new computer cannot join this chain yet. If another one is to become a validator, let it in first.': '그 뒤에는 새 컴퓨터가 아직 이 체인에 참여할 수 없어요. 다른 하나를 검증인으로 삼으려면 먼저 들이세요.',
 	'Fingerprint (SHA-256)': '지문 (SHA-256)',
 	'Refuse the new version?': '새 버전을 거절할까요?',
 	'Going on without the new version.': '새 버전 없이 계속하는 중이에요.',
@@ -2302,7 +2300,9 @@ export const chain: Book = {
 	'That chain runs another version of the program. Both computers need the same version. Nothing was changed.': '그 체인은 프로그램의 다른 버전으로 돌아요. 두 컴퓨터에 같은 버전이 필요해요. 아무것도 바뀌지 않았어요.',
 	'Version {0} could not make its first block, so the old program is back. The chain still waits at block {1}, and nothing is lost. To go on without the new version: dukat-laptop keep-version.': '버전 {0}이(가) 첫 블록을 만들지 못해서 옛 프로그램이 돌아왔어요. 체인은 아직 블록 {1}에서 기다리고, 잃은 것은 없어요. 새 버전 없이 계속하려면: dukat-laptop keep-version',
 	'Version {0} made blocks and then stopped. The chain belongs to it now, so it stays. See the lines above, then: dukat-laptop start.': '버전 {0}이(가) 블록을 만들다가 멈췄어요. 체인은 이제 이 버전의 것이라 그대로 있어요. 위의 줄을 보고, 그다음: dukat-laptop start',
-	'This chain has gone on with a newer version since its first block. A new computer cannot follow it from the beginning yet. Nothing was changed.': '이 체인은 첫 블록 뒤에 더 새로운 버전으로 넘어갔어요. 새 컴퓨터는 아직 처음부터 따라갈 수 없어요. 아무것도 바뀌지 않았어요.',
+	'This chain waits for a new version. Go on with that first. Nothing was changed.': '이 체인은 새 버전을 기다리고 있습니다. 먼저 새 버전으로 넘어가세요. 아무것도 바뀌지 않았습니다.',
+	'There is too little free disk for the blocks of the chain. Nothing was changed.': '체인의 블록을 담기에는 디스크의 빈 공간이 너무 적습니다. 아무것도 바뀌지 않았습니다.',
+	'This file is too big for an invitation.': '이 파일은 초대장이라기엔 너무 커요.',
 	'A part of the app is missing. Install it again.': '앱의 일부가 빠졌어요. 다시 설치하세요.',
 	'World {0}': '세계 {0}'
 };

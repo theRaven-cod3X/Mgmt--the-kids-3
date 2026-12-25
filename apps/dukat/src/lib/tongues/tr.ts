@@ -192,7 +192,6 @@ export const words: Book = {
 	'Your chain runs.': 'Zincirin çalışıyor.',
 	'Making the signing key and the card.': 'İmza anahtarı ve kart hazırlanıyor.',
 	'The card is ready.': 'Kart hazır.',
-	'This file is too big for an invitation.': 'Bu dosya bir davet için fazla büyük.',
 	'Joining the chain. The node now fetches every block there is.': 'Zincire katılınıyor. Düğüm şimdi var olan bütün blokları getiriyor.',
 	'This computer belongs to the chain.': 'Bu bilgisayar zincire ait.',
 	'Your validator is in': 'Doğrulayıcın içeride',
@@ -584,7 +583,6 @@ export const words: Book = {
 	'The new version does not need this: your chain can go on with it, and everything stays. A new chain starts every balance, stake and world anew.': 'Yeni sürüm için buna gerek yok: zincirin onunla devam edebilir ve her şey kalır. Yeni bir zincir her bakiyeyi, payı ve dünyayı baştan başlatır.',
 	'Propose version {0}?': '{0} sürümü önerilsin mi?',
 	'The members vote on exactly this program, by its fingerprint. When they agree, the chain stops at a block that it names, and every validator starts the new version there.': 'Üyeler parmak izine göre tam olarak bu programı oylar. Kabul ederlerse zincir kendi belirttiği bir blokta durur ve her doğrulayıcı yeni sürümü orada başlatır.',
-	'Afterwards a new computer cannot join this chain yet. If another one is to become a validator, let it in first.': 'Sonrasında yeni bir bilgisayar bu zincire şimdilik katılamaz. Bir doğrulayıcı daha olacaksa onu önce içeri al.',
 	'Fingerprint (SHA-256)': 'Parmak izi (SHA-256)',
 	'Refuse the new version?': 'Yeni sürüm reddedilsin mi?',
 	'Going on without the new version.': 'Yeni sürüm olmadan devam ediliyor.',
@@ -2302,7 +2300,9 @@ export const chain: Book = {
 	'That chain runs another version of the program. Both computers need the same version. Nothing was changed.': 'O zincir programın başka bir sürümünü kullanıyor. İki bilgisayara da aynı sürüm gerekir. Hiçbir şey değişmedi.',
 	'Version {0} could not make its first block, so the old program is back. The chain still waits at block {1}, and nothing is lost. To go on without the new version: dukat-laptop keep-version.': '{0} sürümü ilk bloğunu yapamadı, bu yüzden eski program geri döndü. Zincir hâlâ blok {1} üzerinde bekliyor ve hiçbir şey kaybolmadı. Yeni sürüm olmadan devam etmek için: dukat-laptop keep-version.',
 	'Version {0} made blocks and then stopped. The chain belongs to it now, so it stays. See the lines above, then: dukat-laptop start.': '{0} sürümü blok yaptı, sonra durdu. Zincir artık ona ait, bu yüzden kalıyor. Yukarıdaki satırlara bak, sonra: dukat-laptop start.',
-	'This chain has gone on with a newer version since its first block. A new computer cannot follow it from the beginning yet. Nothing was changed.': 'Bu zincir ilk bloğundan sonra daha yeni bir sürüme geçti. Yeni bir bilgisayar onu henüz baştan izleyemez. Hiçbir şey değişmedi.',
+	'This chain waits for a new version. Go on with that first. Nothing was changed.': 'Bu zincir yeni bir sürümü bekliyor. Önce onunla devam et. Hiçbir şey değişmedi.',
+	'There is too little free disk for the blocks of the chain. Nothing was changed.': 'Zincirin blokları için diskte çok az boş yer var. Hiçbir şey değişmedi.',
+	'This file is too big for an invitation.': 'Bu dosya bir davet için fazla büyük.',
 	'A part of the app is missing. Install it again.': 'Uygulamanın bir parçası eksik. Yeniden kur.',
 	'World {0}': 'Dünya {0}'
 };

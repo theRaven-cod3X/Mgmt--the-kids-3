@@ -192,7 +192,6 @@ export const words: Book = {
 	'Your chain runs.': 'Mnyororo wako unaendelea.',
 	'Making the signing key and the card.': 'Inaunda ufunguo wa sahihi na kadi.',
 	'The card is ready.': 'Kadi iko tayari.',
-	'This file is too big for an invitation.': 'Faili hii ni kubwa mno kuwa mwaliko.',
 	'Joining the chain. The node now fetches every block there is.': 'Inajiunga na mnyororo. Nodi sasa inachukua kila bloku iliyopo.',
 	'This computer belongs to the chain.': 'Kompyuta hii ni sehemu ya mnyororo.',
 	'Your validator is in': 'Mthibitishaji wako ameingia',
@@ -584,7 +583,6 @@ export const words: Book = {
 	'The new version does not need this: your chain can go on with it, and everything stays. A new chain starts every balance, stake and world anew.': 'Toleo jipya halihitaji hili: mnyororo wako unaweza kuendelea nalo, na kila kitu kinabaki. Mnyororo mpya unaanza kila salio, dhamana na ulimwengu upya.',
 	'Propose version {0}?': 'Upendekeze toleo {0}?',
 	'The members vote on exactly this program, by its fingerprint. When they agree, the chain stops at a block that it names, and every validator starts the new version there.': 'Wanachama wanapigia kura programu hii hasa, kwa alama yake ya kidole. Wakikubali, mnyororo unasimama kwenye bloku inayotajwa nayo, na kila mthibitishaji anaanzisha toleo jipya hapo.',
-	'Afterwards a new computer cannot join this chain yet. If another one is to become a validator, let it in first.': 'Baadaye kompyuta mpya haiwezi kujiunga na mnyororo huu kwa sasa. Kama nyingine itakuwa mthibitishaji, iruhusu iingie kwanza.',
 	'Fingerprint (SHA-256)': 'Alama ya kidole (SHA-256)',
 	'Refuse the new version?': 'Ukatae toleo jipya?',
 	'Going on without the new version.': 'Inaendelea bila toleo jipya.',
@@ -2302,7 +2300,9 @@ export const chain: Book = {
 	'That chain runs another version of the program. Both computers need the same version. Nothing was changed.': 'Mnyororo huo unaendesha toleo lingine la programu. Kompyuta zote mbili zinahitaji toleo moja. Hakuna kilichobadilishwa.',
 	'Version {0} could not make its first block, so the old program is back. The chain still waits at block {1}, and nothing is lost. To go on without the new version: dukat-laptop keep-version.': 'Toleo {0} halikuweza kuunda bloku yake ya kwanza, kwa hiyo programu ya zamani imerudi. Mnyororo bado unasubiri kwenye bloku {1}, na hakuna kilichopotea. Ili kuendelea bila toleo jipya: dukat-laptop keep-version.',
 	'Version {0} made blocks and then stopped. The chain belongs to it now, so it stays. See the lines above, then: dukat-laptop start.': 'Toleo {0} liliunda bloku kisha likasimama. Mnyororo sasa ni wake, kwa hiyo linabaki. Tazama mistari iliyo juu, kisha: dukat-laptop start.',
-	'This chain has gone on with a newer version since its first block. A new computer cannot follow it from the beginning yet. Nothing was changed.': 'Mnyororo huu umeendelea na toleo jipya zaidi tangu bloku yake ya kwanza. Kompyuta mpya bado haiwezi kuufuata tangu mwanzo. Hakuna kilichobadilishwa.',
+	'This chain waits for a new version. Go on with that first. Nothing was changed.': 'Mnyororo huu unasubiri toleo jipya. Endelea nalo kwanza. Hakuna kilichobadilika.',
+	'There is too little free disk for the blocks of the chain. Nothing was changed.': 'Nafasi iliyo wazi kwenye diski ni ndogo mno kwa bloku za mnyororo. Hakuna kilichobadilika.',
+	'This file is too big for an invitation.': 'Faili hii ni kubwa mno kuwa mwaliko.',
 	'A part of the app is missing. Install it again.': 'Sehemu ya programu inakosekana. Isakinishe tena.',
 	'World {0}': 'Ulimwengu {0}'
 };

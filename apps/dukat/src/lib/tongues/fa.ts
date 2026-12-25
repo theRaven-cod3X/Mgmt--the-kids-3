@@ -192,7 +192,6 @@ export const words: Book = {
 	'Your chain runs.': 'زنجیره‌ات کار می‌کند.',
 	'Making the signing key and the card.': 'کلید امضا و کارت را می‌سازیم.',
 	'The card is ready.': 'کارت آماده است.',
-	'This file is too big for an invitation.': 'این فایل برای یک دعوت‌نامه زیادی بزرگ است.',
 	'Joining the chain. The node now fetches every block there is.': 'به زنجیره می‌پیوندیم. گره حالا همهٔ بلوک‌های موجود را می‌گیرد.',
 	'This computer belongs to the chain.': 'این رایانه جزو زنجیره است.',
 	'Your validator is in': 'اعتبارسنجت وارد شد',
@@ -584,7 +583,6 @@ export const words: Book = {
 	'The new version does not need this: your chain can go on with it, and everything stays. A new chain starts every balance, stake and world anew.': 'نسخهٔ تازه به این نیازی ندارد: زنجیره‌ات می‌تواند با آن ادامه بدهد و همه‌چیز می‌ماند. زنجیرهٔ تازه همهٔ موجودی‌ها، سپرده‌ها و جهان‌ها را از صفر شروع می‌کند.',
 	'Propose version {0}?': 'نسخهٔ {0} پیشنهاد شود؟',
 	'The members vote on exactly this program, by its fingerprint. When they agree, the chain stops at a block that it names, and every validator starts the new version there.': 'اعضا دقیقاً به همین برنامه، با اثر انگشتش، رأی می‌دهند. اگر موافق باشند، زنجیره در بلوکی که خودش تعیین می‌کند می‌ایستد و هر اعتبارسنج نسخهٔ تازه را همان‌جا روشن می‌کند.',
-	'Afterwards a new computer cannot join this chain yet. If another one is to become a validator, let it in first.': 'پس از آن، رایانهٔ تازه فعلاً نمی‌تواند به این زنجیره بپیوندد. اگر قرار است یکی دیگر اعتبارسنج شود، اول آن را راه بده.',
 	'Fingerprint (SHA-256)': 'اثر انگشت (SHA-256)',
 	'Refuse the new version?': 'نسخهٔ تازه رد شود؟',
 	'Going on without the new version.': 'بدون نسخهٔ تازه ادامه می‌دهیم.',
@@ -2302,7 +2300,9 @@ export const chain: Book = {
 	'That chain runs another version of the program. Both computers need the same version. Nothing was changed.': 'آن زنجیره با نسخهٔ دیگری از برنامه کار می‌کند. هر دو رایانه همان نسخه را لازم دارند. چیزی تغییر نکرد.',
 	'Version {0} could not make its first block, so the old program is back. The chain still waits at block {1}, and nothing is lost. To go on without the new version: dukat-laptop keep-version.': 'نسخهٔ {0} نتوانست نخستین بلوکش را بسازد، پس برنامهٔ قدیمی برگشت. زنجیره هنوز در بلوک {1} منتظر است و چیزی از دست نرفته. برای ادامه بدون نسخهٔ تازه: dukat-laptop keep-version.',
 	'Version {0} made blocks and then stopped. The chain belongs to it now, so it stays. See the lines above, then: dukat-laptop start.': 'نسخهٔ {0} بلوک ساخت و بعد ایستاد. زنجیره حالا مال آن است، پس می‌ماند. خط‌های بالا را ببین، بعد: dukat-laptop start.',
-	'This chain has gone on with a newer version since its first block. A new computer cannot follow it from the beginning yet. Nothing was changed.': 'این زنجیره پس از نخستین بلوکش با نسخهٔ تازه‌تری ادامه داده است. رایانهٔ تازه هنوز نمی‌تواند آن را از آغاز دنبال کند. چیزی تغییر نکرد.',
+	'This chain waits for a new version. Go on with that first. Nothing was changed.': 'این زنجیره منتظر نسخهٔ تازه است. اول با آن ادامه بده. چیزی تغییر نکرد.',
+	'There is too little free disk for the blocks of the chain. Nothing was changed.': 'فضای خالی دیسک برای بلوک‌های زنجیره کم است. چیزی تغییر نکرد.',
+	'This file is too big for an invitation.': 'این فایل برای یک دعوت‌نامه زیادی بزرگ است.',
 	'A part of the app is missing. Install it again.': 'بخشی از برنامه کم است. دوباره نصبش کن.',
 	'World {0}': 'جهان {0}'
 };

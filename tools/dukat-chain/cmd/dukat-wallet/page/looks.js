@@ -1,11 +1,14 @@
 // The box in which the player chooses how the own figure looks. It is saved apart from the city, because one figure walks through all of them.
 import { LOOKS, anyLook, faceOf, mayor, readLook } from './mayor.js';
 import { figure, person } from './city-draw.js';
+import { costumed, soulChoice, whenSoul } from './soul.js';
 import { DOGS, readDog, stray } from './strays.js';
 
 const SAVE = 'dukat-mayor', DOG = 'dukat-dog';
-export let look = readLook(null);
-try { look = readLook(localStorage.getItem(SAVE)); } catch { /* then the free one */ }
+/** The figure with the costume of the soul animal, if the player goes about in it. Friends and saved figures never get to know it. */
+const costume = (l) => (costumed() ? { ...l, soul: costumed() } : l);
+export let look = costume(readLook(null));
+try { look = costume(readLook(localStorage.getItem(SAVE))); } catch { /* then the free one */ }
 export let dog = 0; // the colour of the player's dog
 try { dog = readDog(localStorage.getItem(DOG)); } catch { /* then the brown one */ }
 const $ = (id) => document.getElementById(id);
@@ -21,8 +24,8 @@ function paint() {
   }
 }
 function wear(next) {
-  look = readLook(JSON.stringify(next));
-  try { localStorage.setItem(SAVE, JSON.stringify(look)); $('look-word').textContent = 'Saved in this browser.'; } catch { $('look-word').textContent = 'Saving is off. This look lasts until you leave.'; }
+  const plain = readLook(JSON.stringify(next)); look = costume(plain);
+  try { localStorage.setItem(SAVE, JSON.stringify(plain)); $('look-word').textContent = 'Saved in this browser.'; } catch { $('look-word').textContent = 'Saving is off. This look lasts until you leave.'; }
   paint(); changed();
 }
 /** The six dogs to choose from. */
@@ -43,7 +46,7 @@ function kennel() {
 }
 /** Fills the box. `does` is called after every change. */
 export function wardrobe(does) {
-  changed = does; kennel();
+  changed = does; $('looks').append(soulChoice()); whenSoul(() => { look = costume(readLook(JSON.stringify(look))); paint(); changed(); }); kennel();
   for (const [k, { name, all: choices }] of Object.entries(LOOKS)) {
     const set = document.createElement('fieldset'), title = document.createElement('legend');
     title.textContent = name; set.append(title);

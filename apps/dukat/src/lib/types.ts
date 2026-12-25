@@ -311,7 +311,7 @@ export type Task =
 	| { do: 'open'; address: string }
 	| { do: 'card'; name: string; wallet: string; address: string }
 	| { do: 'let_in'; card: string }
-	| { do: 'accept'; invitation: string };
+	| { do: 'accept' };
 
 /** What a land is made from (src-tauri/src/land.rs). */
 export type Recipe = { seed: string; side: number; kind: 'islands' | 'mainland' | 'highlands' };

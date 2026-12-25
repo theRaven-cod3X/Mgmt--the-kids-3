@@ -61,7 +61,7 @@ async function check(browser, folder, size) {
     });
     assert.deepEqual(problems, [], `${size} ${name}`);
   };
-  await page.goto(origin + '/realm.html'); await page.evaluate(() => localStorage.setItem('dukat-world-life', '{"role":"judge"}')); await page.reload();
+  await page.goto(origin + '/realm.html'); await page.evaluate(() => { localStorage.setItem('dukat-world-life', '{"role":"judge"}'); localStorage.setItem('dukat-soul', '{"animal":"ox","plays":true}'); }); await page.reload();
   await page.waitForSelector('#set-out:not([hidden])'); await wait(1500);
   assert.equal(await text('h1'), 'The Block Worlds'); await shot('page');
   await page.dblclick('#set-out'); await page.waitForSelector('#story-box[open]'); await shot('story'); await page.click('#story-box [data-close]');
