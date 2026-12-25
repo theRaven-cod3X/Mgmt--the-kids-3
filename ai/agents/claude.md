@@ -451,3 +451,8 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - `cmd/dukat-wallet/practice.go`: `next()` decides from the same `view` the page gets and sends nothing, so every character is tested without a chain. `round()` signs at most one thing for each of them.
 - The view does not say whom a member backed for a proposal. After a restart they try once more, and the refusal is not printed.
 - `PRACTICE_MEMBERS=whole go test ./rehearse -run TestPracticeMembers -timeout 6000s` plays a whole first election in 70 minutes. Without it the rehearsal takes about five.
+
+## A proposal on a copy of the chain (25 Dec 2026)
+- `app/try.go` answers `/dukat/try` before the SDK sees the question (`App.Query`). It works on the branch that `CreateQueryContext` makes and never writes it back. It is no message and no gRPC service, so it needs no line in `app/versions.go`.
+- It doesn't run `BeginBlock` or `EndBlock`: a module that holds something in memory between them would meet the running chain there.
+- A new setting of a contract shows by itself, because the answers of `config` are compared value by value. A new kind of money or office needs a line in `picture()`.

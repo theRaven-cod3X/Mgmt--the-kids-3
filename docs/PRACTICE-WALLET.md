@@ -93,6 +93,8 @@ Only members vote, one vote each. On a practice chain the validators' operators 
 
 `dukat-wallet proposals` shows where each one stands and what comes next. The page shows the same steps with buttons. Others can be proposed too: `--add-member`, `--remove-member`, `--stake-treasury` and [`--upgrade`](LAPTOP-CHAIN.md#when-the-program-changes) with `--program`, or a text that carries out nothing. A member who is not the Founder first needs other members to `endorse` the proposal. A new member's vote counts after 30 of the Charter's days.
 
+**Try it first.** `dukat-wallet try 1` carries out proposal 1 on a copy of the chain in the node's memory, as if the vote were won now, and lists what changed, such as the treasury before and after. If it can't work, it says why. With `--try` after a `propose` command you see the same before the proposal is sent. Nothing is signed, and the chain itself does not change. The answer is true for today: money and rules can be different when the vote is over.
+
 A ballot is final, and everyone can see it.
 
 ## Ask a jury

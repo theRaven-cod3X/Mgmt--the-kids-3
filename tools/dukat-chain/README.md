@@ -197,6 +197,14 @@ The Assembly may secure the chain with a part of the treasury (`MsgStakeTreasury
 
 `dukatd query dukat treasury-stake` shows what was decided and what is delegated now.
 
+## A proposal on a copy of the chain
+
+A node answers the question `/dukat/try` with what a proposal would change (`app/try.go`). It takes `{"proposal":1}`, or `{"kind":"ordinary","actions":[...]}` for one that is not sent yet. The node branches its latest state in memory. There the Assembly's address hands the actions to the timelock, the wait passes, and the timelock carries them out with the real contracts. The answer compares the treasury, the pools, the supply, the settings of the six contracts, the seats, the newest grants, and every person and validator that the actions name.
+
+It does not run the blocks that would follow, so it shows no pay, no rewards and nothing that another proposal does meanwhile. An upgrade shows its plan, not the new program at work. It is a question to one node and no rule of the chain: nodes with and without it agree on every block.
+
+`dukat-wallet try 1 --json` and the desktop program's `{"do":"try","with":{"proposal":1}}` give the same answer with a sentence for each change. An unsent proposal goes in `with.intent.proposal`.
+
 ## A new version of a running chain
 
 A chain can go on with a newer `dukatd` and keep everything on it: coins, stake, votes, worlds and lands. It is the Cosmos SDK's own `x/upgrade`.
