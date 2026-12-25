@@ -17,7 +17,7 @@ import (
 )
 
 // Democracy is free (the Charter, Part I): voting, proposing, endorsing and serving cost a member nothing.
-// Neither does the daily report that shares out the validators' jobs. A
+// Neither do the daily reports and answers of the validators' computers. A
 // transaction that only does such things names the treasury as the one who pays its fee, and the treasury pays. It is
 // the SDK's own fee grant, except that nobody has to grant it.
 
@@ -35,7 +35,7 @@ func (t treasuryPays) UseGrantedFees(ctx context.Context, granter, grantee sdk.A
 		return t.FeegrantKeeper.UseGrantedFees(ctx, granter, grantee, fee, msgs)
 	}
 	for _, msg := range msgs {
-		if report, ok := msg.(*dukat.MsgReportWaiting); ok && len(msgs) == 1 && t.app.Dukat.MayReport(ctx, grantee, report.Operator) == nil {
+		if operator, ok := dukat.DaysWork(msg); ok && len(msgs) == 1 && t.app.Dukat.MayReport(ctx, grantee, operator) == nil {
 			return t.app.Dukat.CountFree(ctx, grantee)
 		}
 		if !decides(msg, grantee) {
