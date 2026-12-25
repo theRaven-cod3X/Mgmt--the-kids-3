@@ -162,7 +162,7 @@
 	<Form title={entering.event === 'long_life' ? t('Enter the long life') : t('Enter the shared world')} go={t('Go on')} act={enter} onclose={() => (entering = null)}>
 		<p class="quiet">{entering.event === 'long_life' ? t('A world that you brought to the chain while the Games are on, and that settled. Your best one counts.') : t('A world that you helped to grow while the Games are on. Everyone who grew it shares the wreath.')}</p>
 		<!-- svelte-ignore a11y_autofocus -->
-		<label>{t('Which world?')}<small>{t('Its ID on this chain, 64 letters and digits. “Worlds” has a button that copies it')}</small><input bind:value={world} required autocomplete="off" spellcheck="false" autocapitalize="none" autofocus /></label>
+		<label>{t('Which world?')}<small>{t('Its ID on this chain, 64 letters and digits. “Your worlds” has a button that copies it')}</small><input bind:value={world} required autocomplete="off" spellcheck="false" autocapitalize="none" autofocus /></label>
 	</Form>
 {/if}
 {#if drawing}

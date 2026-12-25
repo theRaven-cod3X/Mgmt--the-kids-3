@@ -4,20 +4,23 @@
 	import { page } from '$app/state';
 	import { lifeSave, whyNot } from '#lib/api.ts';
 	import { free, trial } from '#lib/life.svelte.ts';
-	import { PATTERNS, turned } from '#lib/patterns.ts';
+	import { MOST, PATTERNS, trimmed, turned, WIDEST } from '#lib/patterns.ts';
 	import { play } from '#lib/play.svelte.ts';
+	import { presets } from '#lib/presets.svelte.ts';
 	import { DUEL, pip, PUZZLES, today } from '#lib/puzzles.ts';
+	import { costOf, WEEK_ANIMALS } from '#lib/rules.ts';
 	import { t } from '#lib/tongue.ts';
 	import { count, square } from '#lib/words.ts';
 	import BigGame from '#lib/ui/BigGame.svelte';
 	import Board from '#lib/ui/Board.svelte';
+	import Rows from '#lib/ui/Rows.svelte';
 	import Stars from '#lib/ui/Stars.svelte';
 	import Views from '#lib/ui/Views.svelte';
 
 	// ---------- what is played ----------
 	type Mode = 'grow' | 'free' | 'puzzles' | 'duel';
-	const MODES: { is: Mode; name: string }[] = [{ is: 'grow', name: t('Main game') }, { is: 'free', name: t('Free board') }, { is: 'puzzles', name: t('Puzzles') }, { is: 'duel', name: t('Duel of the day') }];
-	const mode = $derived(MODES.find((m) => m.is === page.url.searchParams.get('play'))?.is ?? 'grow');
+	const MODES: { is: Mode; name: string }[] = [{ is: 'free', name: t('Free board') }, { is: 'puzzles', name: t('Puzzles') }, { is: 'duel', name: t('Duel of the day') }, { is: 'grow', name: t('The six boards') }];
+	const mode = $derived(MODES.find((m) => m.is === page.url.searchParams.get('play'))?.is ?? 'free');
 	const board = $derived(mode === 'free' ? free : trial);
 	const judged = $derived(mode === 'puzzles' || mode === 'duel');
 	let puzzle = $state(PUZZLES.find((p) => !play.kept.stars[p.id]) ?? PUZZLES[0]);
@@ -101,6 +104,35 @@
 	const n = $derived(board.side);
 	const choose = () => (rows = PATTERNS.find((p) => p.name === piece)?.rows ?? null);
 
+	// ---------- the shapes of the free board ----------
+	type Shape = { id: string; name: string; does: string; rows: readonly string[] };
+	const squares = (r: readonly string[]) => t('{0|square|squares}', costOf(r));
+	const SHELVES: { name: string; shapes: Shape[] }[] = [
+		{ name: t('Zodiac animals'), shapes: WEEK_ANIMALS.map((a) => ({ id: a.name, name: t(a.name), does: squares(a.rows), rows: a.rows })) },
+		{ name: t('Conway’s shapes'), shapes: PATTERNS.map((p) => ({ id: p.name, name: t(p.name), does: t(p.does), rows: p.rows })) }
+	];
+	const own = $derived<Shape[]>(presets.all.map((p) => ({ id: 'own ' + p.name, name: p.name, does: squares(p.rows), rows: p.rows })));
+	const chosen = $derived(own.find((s) => s.id === piece));
+	function take(s: Shape | null) {
+		piece = s?.id ?? '';
+		rows = s && [...s.rows];
+	}
+	let title = $state('');
+	function keep(e: SubmitEvent) {
+		e.preventDefault();
+		said = wrong = '';
+		const drawing = trimmed(free.cells, free.side);
+		if (!drawing) return;
+		if (Math.max(drawing.length, drawing[0].length) > WIDEST) return void (wrong = t('A preset can be {0} squares wide and high at most.', WIDEST));
+		if (presets.all.length >= MOST && !presets.all.some((p) => p.name === title.trim())) return void (wrong = t('There is room for {0} presets. Forget one first.', MOST));
+		try {
+			presets.keep(title.trim(), drawing);
+			title = '';
+		} catch (x) {
+			wrong = whyNot(x);
+		}
+	}
+
 	function draw(ctx: CanvasRenderingContext2D, size: number, colour: (name: string) => string) {
 		const { cells, ages, heat: warm } = board;
 		if (heat) {
@@ -146,7 +178,14 @@
 	}
 </script>
 
-<div class="head"><h1>{t('Game of Life')}</h1>
+{#snippet shelf(name: string, shapes: Shape[])}
+	<h3>{name}</h3>
+	<div class="units" role="group" aria-label={name}>
+		{#each shapes as s (s.id)}<button type="button" aria-pressed={piece === s.id} disabled={Math.max(s.rows.length, s.rows[0].length) > n} onclick={() => take(piece === s.id ? null : s)}><Rows rows={piece === s.id && rows ? rows : s.rows} /><span>{s.name} <small>{s.does}</small></span></button>{/each}
+	</div>
+{/snippet}
+
+<div class="head"><h1>{t('Conway’s Game of Life testing grounds')}</h1>
 	<p>{t('A square with two or three living neighbours lives on, and an empty one with exactly three comes to life. The board has no edges. Nothing here goes to the chain.')}</p>
 </div>
 <div style="margin-bottom:18px"><Views label={t('Way to play')} all={MODES} now={mode} pick={(m) => goto('/life?play=' + m, { replace: true, reset: false })} /></div>
@@ -182,11 +221,21 @@
 			{#if his && !watching}<button disabled={board.playing} onclick={watchPip}>{t('Watch Pip’s')}</button>{/if}
 		</div>
 		<label>{t('Speed')}<input type="range" min="1" max="60" bind:value={board.speed} aria-valuetext={t('Generations a second: {0}', board.speed)} /></label>
-		<label>{t('What you draw')}<select bind:value={piece} onchange={choose}><option value="">{t('Single squares')}</option>{#each PATTERNS.filter((p) => mode === 'free' || p.rows.join('').split('#').length - 1 <= rule.most) as p (p.name)}<option value={p.name}>{t(p.name)} · {t(p.does)}</option>{/each}</select></label>
-		{#if rows}<button onclick={() => (rows = rows && turned(rows))}>{t('Turn it')}</button>{/if}
+		{#if mode !== 'free'}<label>{t('What you draw')}<select bind:value={piece} onchange={choose}><option value="">{t('Single squares')}</option>{#each PATTERNS.filter((p) => p.rows.join('').split('#').length - 1 <= rule.most) as p (p.name)}<option value={p.name}>{t(p.name)} · {t(p.does)}</option>{/each}</select></label>
+		{:else}
+			<div class="shelves">
+				{#if own.length}{@render shelf(t('Your presets'), own)}{/if}
+				{#each SHELVES as s (s.name)}{@render shelf(s.name, s.shapes)}{/each}
+			</div>
+			<p class="quiet small">{rows ? t('Now click on the board, and it is there.') : t('Choose a shape, then click on the board. Or draw your own and keep it as a preset.')}</p>
+		{/if}
+		{#if rows}<div class="acts"><button onclick={() => (rows = rows && turned(rows))}>{t('Turn it')}</button>
+			{#if chosen}<button onclick={() => { presets.drop(chosen.name); take(null); }}>{t('Forget this preset')}</button>{/if}
+			{#if mode === 'free'}<button onclick={() => take(null)}>{t('Single squares')}</button>{/if}</div>{/if}
 		{#if mode === 'free'}
 		<label>{t('Board')}<select value={n} onchange={(e) => board.resize(Number(e.currentTarget.value))}>{#each [32, 64, 128, 256] as s (s)}<option value={s}>{square(s)}</option>{/each}</select></label>
 		<div class="acts"><button onclick={() => board.chance()}>{t('Draw for me')}</button><button disabled={!board.alive} onclick={() => board.clear()}>{t('Clear')}</button><button disabled={!board.alive} onclick={save}>{t('Save')}</button></div>
+		<form class="keeper" onsubmit={keep}><label>{t('Name of your preset')}<input bind:value={title} required maxlength="24" autocomplete="off" /></label><button disabled={!board.alive}>{t('Keep the board as a preset')}</button></form>
 		<label>{t('Open a pattern')}<small>{t('A .rle file, as most Game of Life programs save them')}</small><input type="file" accept=".rle,.txt,text/plain" onchange={open} /></label>
 		{/if}
 		<label class="tick"><input type="checkbox" bind:checked={heat} /><span>{t('Show where life was')}<small style="display:block">{t('The brighter, the longer')}</small></span></label>

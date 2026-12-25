@@ -224,7 +224,7 @@
 				<h1 tabindex="-1" bind:this={title}>{way === 'look' ? t('Have a look around') : t('You are ready')}</h1>
 				<div class="doors3">
 					{#if way === 'look'}
-						<button class="door" onclick={() => leave('/life')}><Pixels icon="life" size={48} /><span><b>{t('Game of Life')}</b><small>{t('Draw a pattern and see how it lives.')}</small></span></button>
+						<button class="door" onclick={() => leave('/life')}><Pixels icon="life" size={48} /><span><b>{t('Testing grounds')}</b><small>{t('Draw a pattern and see how it lives.')}</small></span></button>
 						<button class="door" onclick={() => leave('/land')}><Pixels icon="land" size={48} /><span><b>{t('World maker')}</b><small>{t('Grow a land or a whole planet from a word.')}</small></span></button>
 						<button class="door" onclick={() => go('way')}><Pixels icon="wallet" size={48} /><span><b>{t('Make a wallet after all')}</b><small>{t('Whenever you like.')}</small></span></button>
 					{:else}

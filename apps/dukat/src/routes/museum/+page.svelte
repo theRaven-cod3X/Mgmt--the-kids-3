@@ -47,7 +47,7 @@
 <div style="margin-bottom:16px"><Views label={t('View')} all={[{ is: 'quests', name: t('Quests') }, { is: 'museum', name: t('Museum') }]} now="museum" pick={(v) => void goto('/' + v)} /></div>
 
 <section class="hall">
-	<div class="between"><h2>{t('The gallery')}</h2><a class="more" href="/worlds">{worlds.length ? t('{0|world|worlds}', worlds.length) : t('Make your first world')}</a></div>
+	<div class="between"><h2>{t('The gallery')}</h2><a class="more" href={worlds.length ? '/worlds?view=mine' : '/worlds'}>{worlds.length ? t('{0|world|worlds}', worlds.length) : t('Make your first world')}</a></div>
 	<div class="wall">
 		{#each worlds.slice(0, SHOWN) as w (w.id)}
 			<figure><button class="frame" onclick={() => watch(w.id)} aria-label={t('Watch world {0}', w.id.slice(0, 6))}><Moving world={w} /></button><figcaption><b>{w.id.slice(0, 6)}</b><span class="quiet small">{square(w.side)}, {t('{0|generation|generations}', w.generations)}</span></figcaption></figure>

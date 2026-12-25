@@ -333,6 +333,7 @@ func TestPageAnswersOnlyThisComputer(t *testing.T) {
 	require.Equal(t, 200, get("localhost:8119", "/page.js").Code)
 	require.Equal(t, 200, get(pageAt, "/game.html").Code)
 	require.Equal(t, 200, get(pageAt, "/realm.html").Code)
+	require.Equal(t, 200, get(pageAt, "/life.html").Code)
 	require.NotContains(t, first.Header().Get("Content-Security-Policy"), "wasm")
 	shell := get(pageAt, "/shell/")
 	require.Equal(t, "a game", shell.Body.String())

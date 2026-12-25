@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Conway’s Game of Life testing grounds</title>
+<link rel="icon" type="image/png" href="coin.png">
+<link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="life.css">
+<script type="module" src="life.js"></script>
+</head>
+<body>
+<header class="top"><span class="brand"><img src="wolf.svg" alt="" width="36" height="36">Pip’s DAO</span></header>
+<nav class="rooms" aria-label="Pages"><a href="game.html">Play Pip</a><a href="realm.html">World</a><a href="/">Wallet</a><a href="senate.html">Senate</a><a href="life.html" aria-current="page">Testing grounds</a></nav>
+<main>
+  <h1>Conway’s Game of Life testing grounds</h1>
+  <p class="lead">A square with two or three living neighbours lives on, and an empty one with exactly three comes to life. The board has no edges. Nothing here goes to the chain, and you need no wallet.</p>
+  <div class="grounds">
+    <div>
+      <canvas id="board" tabindex="0" role="application" aria-label="The board. The arrow keys move, and the space bar draws." aria-describedby="now"></canvas>
+      <p class="now" id="now" role="status"></p>
+    </div>
+    <div class="tools">
+      <div class="acts"><button type="button" class="go" id="run">Run</button><button type="button" id="once">One step</button><button type="button" id="back">Back to the start</button><button type="button" id="chance">Draw for me</button><button type="button" id="clear">Clear</button></div>
+      <label>Speed<input type="range" id="speed" min="1" max="60" value="12"></label>
+      <p id="hand" role="status"></p>
+      <div class="acts" id="hold" hidden><button type="button" id="turn">Turn it</button><button type="button" id="single">Single squares</button><button type="button" id="forget">Forget this preset</button></div>
+      <div class="shelves">
+        <section id="own" hidden><h2>Your presets</h2><div class="shapes" id="presets"></div></section>
+        <section><h2>Zodiac animals</h2><div class="shapes" id="animals"></div></section>
+        <section><h2>Conway’s shapes</h2><div class="shapes" id="known"></div></section>
+      </div>
+      <form id="keep"><label>Name of your preset<input id="title" required maxlength="24" autocomplete="off"></label><button>Keep the board as a preset</button><p class="wrong" id="wrong" role="alert" hidden></p></form>
+      <label>Board<select id="side"><option value="32">32 × 32</option><option value="64" selected>64 × 64</option><option value="128">128 × 128</option></select></label>
+    </div>
+  </div>
+  <p class="stamp">Only this browser keeps your presets. They are for trying things out, and worth nothing.</p>
+</main>
+<footer><p>Your crypto wallet, your funds, your fun.</p></footer>
+</body>
+</html>

@@ -20,9 +20,10 @@
 	import Views from '#lib/ui/Views.svelte';
 	import Watch from '#lib/ui/Watch.svelte';
 
-	type View = 'mine' | 'growing' | 'payments';
-	const VIEWS: { is: View; name: string }[] = [{ is: 'mine', name: t('Your worlds') }, { is: 'growing', name: t('Others want to grow') }, { is: 'payments', name: t('Payments') }];
-	const view = $derived(VIEWS.find((v) => v.is === page.url.searchParams.get('view'))?.is ?? 'mine');
+	type View = 'play' | 'mine' | 'growing' | 'payments';
+	const VIEWS: { is: View; name: string }[] = [{ is: 'play', name: t('Play Pip') }, { is: 'mine', name: t('Your worlds') }, { is: 'growing', name: t('Others want to grow') }, { is: 'payments', name: t('Payments') }];
+	const view = $derived(VIEWS.find((v) => v.is === page.url.searchParams.get('view'))?.is ?? 'play');
+	const show = (v: View) => goto('/worlds?view=' + v, { replace: true, reset: false });
 
 	let game = $state<Game | null>(null);
 	let wrong = $state(''); // of the last thing somebody pressed
@@ -65,7 +66,6 @@
 	const drawn = $derived([...small, ...big].reduce((a, b) => a + b, 0));
 	let color = $state(3);
 	let guess = $state('');
-	let playing = $state(false);
 	let film = $state<Film | null>(null);
 	let waiting = $state('');
 
@@ -76,7 +76,6 @@
 		const landed = await app.sign({ do: 'play', small: small.join(''), big: big.join(''), color, guess }, t('Your drawing is on the chain'), () => t('Pip answers in the next block.'));
 		wrong = '';
 		if (!landed?.world) return;
-		playing = false;
 		[small, big] = empty();
 		guess = '';
 		// Pip's squares come out of the block after the player's.
@@ -251,13 +250,16 @@
 {/snippet}
 
 <div class="head">
-	<h1>{t('Worlds')}</h1>
-	{#if me && game}<div class="acts"><button class="raised" onclick={() => open('bring')}>{t('Bring a finished world')}</button><button class="go" onclick={() => (playing = !playing)}>{playing ? t('Close') : t('Play Pip')}</button></div>{/if}
+	<h1>{t('Play Pip')}</h1>
+	{#if me && game && view === 'mine'}<div class="acts"><button class="raised" onclick={() => open('bring')}>{t('Bring a finished world')}</button></div>{/if}
 	<p>{t('You draw, you say whether life goes on, and Pip answers in the next block. The world is then yours, and other computers can make it grow.')}</p>
 </div>
 {#if !app.look || !game}{#if app.look && !unread}<p class="quiet">{t('Reading…')}</p>{:else if unread && app.look}<p class="wrong" role="alert">{unread}</p>{:else}<NoChain />{/if}{:else}
 	{#if wrong || unread}<p class="wrong" role="alert" style="margin-bottom:14px">{wrong || unread}</p>{/if}
-	{#if playing}
+	<div style="margin-bottom:20px"><Views label={t('View')} all={VIEWS} now={view} pick={show} /></div>
+	{#if view === 'payments'}<Payments mail={game.mail} />{:else if view === 'play'}
+	{#if me && matches.length}<div class="score" style="margin-bottom:24px"><div><b>{won('player')}</b>{t('You')}</div><div><b>{won('pip')}</b>{t('Pip')}</div>{#if won('draw')}<p class="quiet small" style="grid-column:1/-1">{t('Draws: {0}', won('draw'))}</p>{/if}</div>{/if}
+	{#if me}
 		<form class="block" onsubmit={play} style="display:grid;gap:18px;margin-bottom:24px;--mine:var(--c{color})">
 			<p class="quiet">{t('Pip gets no more squares than you, and he sees yours only after you have sent them.')}</p>
 			<div class="boards">
@@ -274,10 +276,8 @@
 			</fieldset>
 			<div class="acts"><button class="go">{t('Play Pip')}</button><span class="quiet small">{t('A match costs {0} DUKT, which is burned, and the network’s fee. You win points, never coins.', nice(game.mintFee))}</span></div>
 		</form>
-	{/if}
-	<div style="margin-bottom:20px"><Views label={t('View')} all={VIEWS} now={view} pick={(v) => goto('/worlds?view=' + v, { replace: true, reset: false })} /></div>
-	{#if view === 'payments'}<Payments mail={game.mail} />{:else if view === 'mine'}
-	{#if me && matches.length}<div class="score" style="margin-bottom:24px"><div><b>{won('player')}</b>{t('You')}</div><div><b>{won('pip')}</b>{t('Pip')}</div>{#if won('draw')}<p class="quiet small" style="grid-column:1/-1">{t('Draws: {0}', won('draw'))}</p>{/if}</div>{/if}
+	{:else}<p class="quiet">{t('You need a wallet first.')}</p>{/if}
+	{:else if view === 'mine'}
 	{#if me}
 		<ul class="list">{#each own as w (w.id)}{@render card(w)}{:else}<li class="block quiet">{t('You have none yet. Your first match makes one.')}{nothing(app.look.balance) ? ' ' + t('A match costs a little, so somebody with test coins has to send you some first.') : ''}</li>{/each}</ul>
 	{:else}<p class="quiet">{t('You need a wallet first.')}</p>{/if}
@@ -291,7 +291,7 @@
 {#if waiting && !film}
 	<Dialog title={t('Pip is drawing…')} onclose={() => (waiting = '')}><p class="quiet" role="status">{t('Pip answers in the next block.')}</p></Dialog>
 {/if}
-{#if film}<Watch world={film} {me} onclose={() => (film = null)} />{/if}
+{#if film}<Watch world={film} {me} onclose={() => { film = null; if (view === 'play') show('mine'); }} />{/if}
 {#if form?.is === 'grow' && form.world?.next && game}
 	{const w = $derived(form.world)}
 	<Form title={(w.next?.round ?? 0) > 1 ? t('Ask for round {0}', w.next?.round ?? 0) : t('Ask for a bigger board')} go={t('Go on')} act={act({ do: 'open_world', world: w.id, maxFee: w.next?.maxFee }, t('Your world wants to grow'))} onclose={() => (form = null)}>
