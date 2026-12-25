@@ -1,11 +1,13 @@
 // Pip's own small service, reached from this computer only. It writes no question and no answer anywhere.
 import http from 'node:http';
+import { readScene, scenePlayer } from './scene.js';
 import { TOPICS, QUESTION_MAX, answerFrom, cleanQuestion } from './answer.js';
 
-const BODY_MAX = 4096;
+const BODY_MAX = 8192;
 
 /** @param {ReturnType<typeof import('./model.js').localModel>} model @param {string} name the model's file and checksum */
 export function pipServer(model, name) {
+  const play = scenePlayer(model.ask);
   return http.createServer(async (req, res) => {
     const reply = (/** @type {number} */ status, /** @type {unknown} */ body) => {
       res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
@@ -16,7 +18,7 @@ export function pipServer(model, name) {
       const port = req.socket.localPort;
       if (req.headers.origin !== undefined || ![`127.0.0.1:${port}`, `localhost:${port}`].includes(req.headers.host ?? '')) return reply(403, { error: 'Only programs on this computer may ask.' });
       if (req.method === 'GET' && req.url === '/status') return reply(200, { model: await model.state(), name, answers: TOPICS.length });
-      if (req.method !== 'POST' || req.url !== '/ask') return reply(404, { error: 'Not here.' });
+      if (req.method !== 'POST' || (req.url !== '/ask' && req.url !== '/scene')) return reply(404, { error: 'Not here.' });
       if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] ?? '')) return reply(415, { error: 'Send JSON.' });
       /** @type {Buffer[]} */
       const parts = [];
@@ -28,6 +30,14 @@ export function pipServer(model, name) {
       }
       let body;
       try { body = JSON.parse(Buffer.concat(parts).toString('utf8')); } catch { return reply(400, { error: 'Send JSON.' }); }
+      if (req.url === '/scene') {
+        const scene = readScene(body);
+        if (!scene) return reply(400, { error: 'That is not a scene.' });
+        // Without a move from the model, the game goes on by its own fixed rule.
+        let played;
+        try { played = await play(scene); } catch { return reply(503, { error: 'The model rests or is busy.' }); }
+        return reply(200, { move: played.move, words: played.words });
+      }
       const question = cleanQuestion(body?.question), language = typeof body?.language === 'string' ? body.language : 'en';
       if (!question || question.length > QUESTION_MAX) return reply(400, { error: `Ask in 1 to ${QUESTION_MAX} characters.` });
       const found = await answerFrom(question, language, model.pick);
