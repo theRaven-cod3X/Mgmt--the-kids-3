@@ -24,8 +24,9 @@ die() { printf '\nSTOPPED: %s\n' "$*" >&2; exit 1; }
 trap 'printf "\nSTOPPED at line %s. Run the same command again to go on.\n" "$LINENO" >&2' ERR
 [ "$(id -u)" != 0 ] || die "Run this as yourself, without sudo."
 
-laptop() { bash "$HERE/dukat-laptop.sh" "$@"; }
-machines() { if compgen -G "$MACHINES/machine-*/card.json" > /dev/null; then bash "$HERE/dukat-machines.sh" "$@"; fi; }
+# Neither keeps this script's lock (9) for something that it starts.
+laptop() { bash "$HERE/dukat-laptop.sh" "$@" 9>&-; }
+machines() { if compgen -G "$MACHINES/machine-*/card.json" > /dev/null; then bash "$HERE/dukat-machines.sh" "$@" 9>&-; fi; }
 runs() { cat "$LAPTOP/chain/program.sha256"; } # the program this computer's chain runs
 
 wallet() {
@@ -137,6 +138,9 @@ case "${1:-}:$#" in
     if [ -z "${DUKAT_AWAKE:-}" ] && systemd-inhibit --what=idle:sleep --who=Dukat --why="a vote is open" true 2> /dev/null; then
       DUKAT_AWAKE=1 exec systemd-inhibit --what=idle:sleep --who=Dukat --why="a vote is open" bash "$SELF"
     fi
+    # Two of these at the same time would take the program from under each other.
+    exec 9> "$LAPTOP/upgrade.lock"
+    flock -n 9 || die "This runs in another window already. Go on there."
     go_on
     ;;
   status:1) look ;;
