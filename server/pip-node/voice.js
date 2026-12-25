@@ -52,6 +52,7 @@ export function breaksRule(text) {
   if (!text || text.length > 360 || text.split(/\s+/).length > WORDS_MAX) return 'length';
   if (/https?:|www\.|[^\s@]+@[^\s@]+\.[^\s@]+|[<>{}[\]*_#`|]/iu.test(text)) return 'link or formatting';
   if (/[€$£]|\b(?:crypto|bitcoin|wallets?|coins?|dukát\p{L}*)|(?<!\p{L})(?:krypto|peňaženk|peněženk|minc[aeiuí])/iu.test(text)) return 'money';
+  if (/(?!\p{Script=Latin})\p{L}/u.test(text)) return 'letters'; // a small model slips into another alphabet
   if (rudeText(text)) return 'rude';
   return null;
 }

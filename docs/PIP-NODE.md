@@ -102,7 +102,8 @@ A program on this computer can let a character of the adults' [world game](REALM
 
 The answer is `{ "move": "tease", "words": "..." }`. The limits are 400 characters for `who`, 10 remembered facts and 2 to 6 moves of 160 characters each, and `en`, `sk` or `cs`.
 
-- **The model picks one move** from a shuffled list, says it in its own words and checks them. When a check refuses them, `words` is `null`, and the game shows a line of its own.
+- **Leave out the move of last time.** In the first exam on a laptop each god chose the same move every time, though a sensible one.
+- **The model picks one move** from a shuffled list, says it in its own words and answers four short questions about them. When one answer is wrong, `words` is `null`, and the game shows a line of its own.
 - **Status 503** means that the model rests or is busy. Then the game's own fixed rule picks the move. Nobody needs a model to play.
 - **Nothing of this may enter what the chain replays**, or give a coin, goods, an NFT or an advantage. Two computers can answer differently, and a player's own computer could cheat.
 - `node scripts/pip-node.mjs scene-exam SOCKET` shows what four stand-in gods do and say.
