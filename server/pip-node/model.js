@@ -63,6 +63,26 @@ function call(socketPath, path, body, ms = 60_000) {
 /** One request to the model, outside the queue. @param {string} socketPath @param {unknown} body */
 export const ask = (socketPath, body) => call(socketPath, '/v1/chat/completions', body);
 
+/** What a model learned in a learning phase (tools/pip-learn): it replies with one token, and "tokens" says which reviewed
+ * answer each one stands for. "sure" is the share of all of them that the chosen one must have.
+ * @typedef {{ tokens: Record<string, string>, sure: number }} Taught */
+/** The bias leaves no other token a chance. @param {string} question @param {Taught} taught */
+export const taughtRequest = (question, { tokens }) => ({
+  prompt: `<|im_start|>user\n${question.replaceAll('<|', '< |')}<|im_end|>\n<|im_start|>assistant\n`,
+  logit_bias: Object.keys(tokens).map(token => [Number(token), 100]), samplers: ['temperature'], temperature: 1, seed: 1,
+  n_predict: 1, n_probs: Object.keys(tokens).length, post_sampling_probs: true, stream: false, cache_prompt: false,
+});
+/** @param {unknown} data @param {Taught} taught @returns {{ id: string, share: number }} */
+export function taughtReply(data, { tokens }) {
+  const seen = /** @type {{ completion_probabilities?: { top_probs?: { id?: unknown, prob?: unknown }[] }[] } | null} */ (data)?.completion_probabilities?.[0]?.top_probs;
+  let id = '', share = 0;
+  for (const { id: token, prob } of Array.isArray(seen) ? seen : []) {
+    if (typeof prob === 'number' && prob > share && Object.hasOwn(tokens, String(token))) { share = prob; id = tokens[String(token)]; }
+  }
+  if (!choices.includes(id)) throw new Error('The model gave no reviewed name.');
+  return { id, share };
+}
+
 /** True only when a charger is known and none is plugged in. @param {string} [folder] */
 export function onBattery(folder = '/sys/class/power_supply') {
   try {
@@ -72,8 +92,8 @@ export function onBattery(folder = '/sys/class/power_supply') {
   } catch { return false; }
 }
 
-/** @param {string} socketPath @param {{ battery?: () => boolean }} [options] */
-export function localModel(socketPath, { battery = onBattery } = {}) {
+/** @param {string} socketPath @param {{ battery?: () => boolean, taught?: Taught }} [options] */
+export function localModel(socketPath, { battery = onBattery, taught } = {}) {
   let last = Promise.resolve(), waiting = 0;
   /** One piece of work at a time, so the computer stays usable. @template T @param {() => Promise<T>} work @returns {Promise<T>} */
   async function inTurn(work) {
@@ -86,6 +106,10 @@ export function localModel(socketPath, { battery = onBattery } = {}) {
   }
   /** @param {string} question @returns {ReturnType<import('./answer.js').Pick>} */
   const pick = question => inTurn(async () => {
+    if (taught) {
+      const { id, share } = taughtReply(await call(socketPath, '/completion', taughtRequest(question, taught)), taught);
+      return { id, sure: share >= taught.sure };
+    }
     const id = reply(await ask(socketPath, requestFor(question)));
     if (id === undefined || !choices.includes(id)) throw new Error('The model gave no reviewed name.');
     if (id === NONE) return { id, sure: true };

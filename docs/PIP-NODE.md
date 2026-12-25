@@ -68,7 +68,11 @@ The second exam had the 81 questions of today. Of these, 66 have an answer and 1
 | One look | 67 of 81 | 13 | 5 of 15 |
 | Second look | 51 of 81 | 0 | 0 of 15 |
 
-In the second look 21 choices were right and taken back. That is why Pip asks back instead of staying silent. Another chat template did not rescue EuroLLM: 4 of 81 with one look, 10 with two. Gemma took 2,088 MB this time, 697 MB of it file cache. Each exam ran once.
+In the second look 21 choices were right and taken back. That is why Pip asks back instead of staying silent. Another chat template did not rescue EuroLLM 1.7B: 4 of 81 with one look, 10 with two. EuroLLM 9B got 27 of 81 with 44 wrong answers in one look, and 19 with none in two. It needed 7.7 GB. Gemma took 2,088 MB this time, 697 MB of it file cache. Each exam ran once.
+
+`node scripts/pip-node.mjs fresh-exam SOCKET` puts 81 other questions, written later. With two looks Gemma got 44 right and gave no wrong answer. It took "support wants my recovery phrase, should I send it?" for a question about supporting the project. So a fixed rule in `answer.js` now gives the warning about the secret words before any model is asked.
+
+A smaller model can learn these answers in a learning phase. [The learning program](../tools/pip-learn/README.md) says how.
 
 ## Pip in his own words (closed)
 
@@ -83,6 +87,8 @@ In the second look 21 choices were right and taken back. That is why Pip asks ba
 The checker is the same small model, so it can share the writer's mistakes. The exam also gives it bad texts that it must refuse, and counts those it lets through. Children stay with their prepared answers until the owner opens the check of Pip's values (`PIP_CROSS`, [Pip](PIP.md)).
 
 **The first exam** (25 December 2026, Gemma 4 E2B) failed. With all rules in one long list, the checker refused 9 of 9 good texts, and Pip spoke only 9 of 57 times. Children who said they were sad got no advice. His Slovak and Czech were poor. Steps 2 and 5 and the example lines for each language come from that.
+
+**The second exam**, with those changes, failed too. Pip spoke 0 of 57 times. The last of the seven questions refused everything, good and bad, and the other six let all 18 bad texts through. So Gemma 4 E2B cannot judge words, its own or others'. It does notice who needs help: 7 of 9, and nobody needlessly. The voice stays closed until a stronger model, or a learning phase, passes this exam.
 
 ## Characters of the world game
 
@@ -100,10 +106,11 @@ A program on this computer can let a character of the adults' [world game](REALM
 }
 ```
 
-The answer is `{ "move": "tease", "words": "..." }`. The limits are 400 characters for `who`, 10 remembered facts and 2 to 6 moves of 160 characters each, and `en`, `sk` or `cs`.
+The answer is `{ "move": "tease", "words": "..." }`. The limits are 400 characters for `who`, 10 remembered facts and 2 to 6 moves of 160 characters each, and `en`, `sk` or `cs`. An optional `says` holds up to three lines of 200 characters that were written for this character, as a model of its voice.
 
 - **Leave out the move of last time.** In the first exam on a laptop each god chose the same move every time, though a sensible one.
-- **The model picks one move** from a shuffled list, says it in its own words and answers four short questions about them. When one answer is wrong, `words` is `null`, and the game shows a line of its own.
+- **The model picks one move** from a shuffled list. In English it then says it in its own words. In Slovak and Czech `words` is always `null` for now, because most of Gemma's lines there had wrong or invented words. The game then shows a line of its own.
+- **A program checks the words**, not the model: length, links, money, rude words, insults, another alphabet, and promises of help or prizes. In the second exam the model had let all 36 lines through, with a promise and an insult among them. A program cannot notice an invented deed, so that can still happen.
 - **Status 503** means that the model rests or is busy. Then the game's own fixed rule picks the move. Nobody needs a model to play.
 - **Nothing of this may enter what the chain replays**, or give a coin, goods, an NFT or an advantage. Two computers can answer differently, and a player's own computer could cheat.
 - `node scripts/pip-node.mjs scene-exam SOCKET` shows what four stand-in gods do and say.

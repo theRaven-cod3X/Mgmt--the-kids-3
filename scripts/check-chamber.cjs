@@ -75,6 +75,27 @@ async function run() {
       await page.locator('#age-door').waitFor();
       assert.equal(await page.locator('.tab').count(),0);
     }
+    // The two voices: led to from the Assembly, readable while the desk is away, on the smallest screens too.
+    await context.route('**/api/chamber*',route=>route.abort());
+    for (const [width,height,lang,query] of [[320,640,'de','?slow=1'],[568,320,'ar','?slow=1'],[320,640,'ur',''],[1280,800,'en','']]) {
+      await page.setViewportSize({width,height});
+      await page.goto('about:blank');
+      await page.goto(origin+'/chamber.html'+query+'#voices');
+      await tellYear(page);
+      await page.selectOption('.language',lang);
+      await page.locator('.voice').nth(2).waitFor();
+      assert.equal(await page.locator('.voices h1').count(),1);
+      assert.equal(await page.locator('.tab[href="#assembly"][aria-current]').count(),1);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1),lang+' voices');
+      if (process.env.PICTURES) await page.screenshot({path:process.env.PICTURES+'/voices-'+lang+'-'+width+'.png',fullPage:true});
+    }
+    await context.unroute('**/api/chamber*');
+    await page.locator('.voices a[href="#assembly"]').click();
+    await page.reload();
+    await tellYear(page);
+    if (process.env.PICTURES) await page.waitForTimeout(500).then(()=>page.screenshot({path:process.env.PICTURES+'/assembly.png',fullPage:true}));
+    await page.locator('main a[href="#voices"]').click();
+    await page.locator('.voices').waitFor();
     await page.exposeFunction('metaSign',msg=>'0x'+signHash(personalHash(Buffer.from(msg.slice(2),'hex').toString('utf8')),eth).toString('hex'));
     await page.exposeFunction('daoSign',msg=>({ pub_key:{value:pk.toString('base64')},
       signature:crypto.sign('sha256',adr036SignDoc(cosmos,msg),{key:pair.privateKey,dsaEncoding:'ieee-p1363'}).toString('base64') }));

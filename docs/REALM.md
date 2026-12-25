@@ -9,7 +9,7 @@ These parts are built: **one full trip**, **the map room** with harvests and bui
 
 ## The world
 
-Nobody stores the world. It follows from a seed, that of the first planet in the genesis, in whole numbers only, so every computer works out the same squares. The map shows from 32 to 16,384 squares. These are steps of one zoom into the same world.
+Nobody stores the world. It follows from a seed, that of the first planet in the genesis, in whole numbers only, so every computer works out the same squares. The map shows from 32 squares to the whole part of 16,384, and then the other parts around it. These are steps of one zoom into the same world.
 
 The world has 64 × 64 lands of 256 × 256 squares. Three to eight continents grow around as many middles, which the seed places, and straits part them. The sea is a part of the world: in the first age of the world "Pip" about 1,800 of the 4,096 lands have dry ground, and about 1,500 have enough of it to be owned, which is a quarter.
 
@@ -46,6 +46,18 @@ What is alive on the board, and lasts, are the first land's habitats. The chain 
 Every planet is a world of its own, with its own lands, animals, stores and trips. Its sea begins to rise on the day it opens. Everyone can play on every planet, once they have [sailed there](#voyages). Nobody can sell or change a planet, and the founder has no say in its game.
 
 On such a planet a new NFT costs the same 0.01 dukát. Half is burned, a quarter goes to Pip's purse, and a **quarter to the founder**. These are test coins without any worth. Before a public chain does this, a lawyer has to look at it.
+
+## A planet has no end
+
+A planet begins with one part of 16,384 × 16,384 squares, with open sea around it. A ship that [sails](#voyages) past the northern, eastern, southern or western edge finds the next part, which is as big. So a planet grows where people go, and nobody sets a limit to it.
+
+- The first captain who hands in such a voyage is kept as the part's finder. That is an honour without any payment.
+- What a part looks like follows from the planet's seed and its place. Everybody who sails that way finds the same one. It has at least three continents with room for 100 lands each. The chain looks at one to three seeds for that, about 10 milliseconds each, and the voyage pays the gas.
+- A part is stored as a planet of its own, with its own number, lands, animals, stores, patrons and trips. A wallet can have four lands on each. Its sea begins to rise on the day it is found, so there is always young land somewhere.
+- Lands, animals and buildings on the older parts keep their numbers and places. A new NFT costs the same everywhere, and a founder's quarter counts on all parts of their planet.
+- From one part to the next the sea is 256 squares long, and 64 longer for each part between, up to 512.
+
+On the map, zoom out past the whole part to see its neighbours. A question mark is a place where nobody has been. A running chain learns this with the upgrade `endless-planets`, and nothing stored has to change.
 
 ## Voyages
 
@@ -242,6 +254,7 @@ From close by, the page draws every square of the world as 9 by 9 fine ones: gra
 | On the land | Plots | Fine squares |
 | --- | --- | --- |
 | Road | 1 by 1 | 3 by 3 |
+| Stakes, wall, customs post, gate tower | Width set by the item or the rules | 3 fine squares per plot along each side |
 | Home, food market, watch house | 3 by 3 | 9 by 9 |
 | Workshops, granary, shrine, mines, quay | 4 by 4 | 12 by 12 |
 | Farm, vineyard, olive grove, pasture | 5 by 5 | 15 by 15 |
@@ -305,9 +318,23 @@ Every step up or down in height costs five minutes more on foot.
 
 **Growing.** Camp, village with 30 people, town with 80, city with 160. Each step opens buildings and adds a team of builders. A home takes 35 minutes, the great temple two days. On this page time can run faster. Eighteen goals bring a gift in goods, once each and in no hurry.
 
-**The screen.** The city fills it. The bar on top holds the menu, the town hall, the goals and the speed of time. The menu leaves the city, leads to the other pages, opens the settings and logs out, which means that the pages no longer open Keplr by themselves. Buildings are below in six groups. A road is drawn by moving along.
+**Getting started.** Pip suggests one thing at a time. Press the first tip to see a farm on fertile soil. The card shows the cost. Pick another place if you like, then press **Build here** or close the card to spend nothing. Next come lumber, stone and homes in squares of four. If a family goes hungry, the tip can take you to their door. Press × beside the tip to put it away and **Tip** to see it again. The city remembers this choice with the other settings.
 
-**The view.** It turns to four sides, and the compass shows where north is. North is up at first, and a press on the compass goes back to it. There are five distances, three slants and a mini map. Everything works by mouse, touch and keyboard, and the city is also there as a list in words.
+**The screen.** The picture fills the screen. The slim bar holds the menu, town hall, goals and speed of time. Press the goods just below it to open **Stores** for quantities, room and estimated hourly changes. Buildings are below in six groups. Draw a road by moving along. The menu leads to the other pages, settings, citizens and a list of buildings. Logging out stops the pages opening Keplr by themselves. Starting over asks before replacing the city.
+
+**The year.** Spring, summer, autumn and winter each last seven days on the city clock. Winter days have less daylight. Trees, fields, roofs and the light change with the season. Switch off **Day and night** in Settings for steady daylight. The seasons affect only the picture. The seed and the site give a building its materials and details. As the camp grows, look for paved streets, shaded porches and busier yards.
+
+**At the border.** Each section has a square footprint. The drawing takes its side length in plots from the item (`wide` or `w`) when supplied, then from `wide(kind)` in the rules. Until a kind has either, it occupies one plot. The sample widths of 1, 2, 4 and 8 plots show how the pictures scale. The final widths are still open.
+
+A longer section adds stones or stakes. Each side meets every neighbouring section at the middle of the edge they share, so several short sections can meet a long one. In the drawing, sharpened stakes lean out along wooden rails. A stone wall turns at corners and meets the customs post and gate tower. Look for a blinker in the wall and a glider above the gate. The street runs under both gates. A raised bar or a chain hanging down one side leaves the way open. When the gate is shut, the bar or chain stretches across the street. Unfinished sections stand half high. Snow settles on the stone and wood in winter, and a lamp marks each finished gate at night.
+
+**In the streets.** A festival puts pennants above the market, flags on roofs and dancers on the roads. People can still be hungry or angry. Raised arms and an exclamation mark show anger, footprints follow a troublemaker and crossed boards mark a damaged work. The map and town hall give the counts in words. The signs stay legible after dark.
+
+**The view.** It turns to four sides, and the compass shows where north is. North is up at first, and a press on the compass goes back to it. There are five distances, three slants and a mini map. With the map in focus, use the arrows to move, Enter to build, Escape to put a building down and P to pause or resume. Reduced motion stops animation, including construction effects. The clock still runs until paused.
+
+**Checking the picture.** `page/city-view.js` reads the existing city for the light, street report and tips. No new fields are saved in the city. The renderer keeps terrain, models and the mini map between frames. Run `node --test test/city-view.test.js` for the display logic and paint counts. With Playwright and `CHROMIUM_PATH` set, run `node scripts/check-city.cjs pictures 390x844` for one size. The other sizes are `320x640`, `568x320` and `1280x800`. Omit the size for all four. Each process uses a free loopback port and sample cities. It checks both themes at a 20 px root size, reduced motion, keyboard placement, overflow, target sizes, idle drawing and frame time.
+
+The light theme shows the sample border from two directions. The overviews (`borders-0` and `borders-1`) show all sixteen wall joins and four building sites. Four pairs of close-ups (`borders-1plots` through `borders-8plots`) show the open and shut gates together at each width, with smaller neighbours along the larger sections. This sample goes straight to the renderer, independent of the building and save rules.
 
 ## What the chain does
 

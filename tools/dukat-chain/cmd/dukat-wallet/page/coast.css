@@ -1,0 +1,20 @@
+/* The two views of the bay share a narrow masthead. */
+main,.top{max-width:1180px}
+body{overflow-wrap:anywhere}
+.top{flex-wrap:wrap;gap:0 12px;padding-block:6px}
+.top .beat{order:1;font-size:.92rem;white-space:normal}
+.rooms{padding:0;gap:0;flex-wrap:wrap}
+.rooms a{padding:6px clamp(8px,1.3vw,16px);min-width:44px;justify-content:center}
+.rooms a:hover{color:var(--hue)}
+.eyebrow{font-size:.84rem;text-transform:uppercase;letter-spacing:.15em;font-weight:900;color:var(--hue)}
+main>section{margin-top:36px}
+dialog .acts{grid-template-columns: minmax(0,1fr) minmax(0,1.6fr)}
+dialog button{padding-inline:10px}
+@media(max-width:820px){
+  .top{padding:6px 12px 0}
+  .top .beat{order:0;max-width:53%;line-height:1.2}
+  .rooms{flex-basis:100%}
+  .rooms a{font-size:.94rem;flex:1;padding-inline:3px}
+  main{padding-inline:12px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"slices"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -238,7 +239,7 @@ func (c *chain) realm(ctx context.Context, planet uint32) (now *realm.QueryRealm
 // worldOf is a planet as a trip needs it, with the finished board on its first land.
 func worldOf(now *realm.QueryRealmResponse) realm.World {
 	w := realm.World{Seed: now.Realm.Seed, Tide: int(now.Tide)}
-	if now.Planet.Id > 0 {
+	if now.Planet.Id > 0 && !now.Planet.IsPart() {
 		w.Grown = &realm.Grown{Land: int(now.Planet.First), Board: now.Board}
 	}
 	return w
@@ -250,6 +251,16 @@ type planetView struct {
 	Tide  int    `json:"tide"`
 	Mine  bool   `json:"mine"`            // this wallet opened it
 	World string `json:"world,omitempty"` // the game it came from
+	// A planet has no end. Its parts lie side by side, and each is named by how many parts it lies from the first one.
+	Of    uint32 `json:"of"` // the planet it is a part of, or its own number
+	East  int32  `json:"east"`
+	South int32  `json:"south"`
+	Found bool   `json:"found,omitempty"` // this wallet's ship found it
+}
+
+func viewOfPlanet(p realm.Planet, who sdk.AccAddress) planetView {
+	return planetView{ID: p.Id, Name: planetName(p), Mine: who != nil && p.Founder == who.String() && !p.IsPart(), World: p.World,
+		Of: p.Root(), East: p.East, South: p.South, Found: who != nil && p.Finder == who.String()}
 }
 
 // planets lists all planets, and those that somebody still looks for.
@@ -269,10 +280,30 @@ func (c *chain) planets(ctx context.Context) (all []realm.Planet, asks []realm.P
 }
 
 func planetName(p realm.Planet) string {
-	if p.Id == 0 {
-		return "Deucalion’s world"
+	name := p.Name
+	if p.Root() == 0 {
+		name = "Deucalion’s world"
 	}
-	return p.Name
+	return name + partName(p.East, p.South)
+}
+
+// partName says where a part lies, as in ", 2 east and 1 north", or nothing for the first part.
+func partName(east, south int32) string {
+	var ways []string
+	for _, w := range []struct {
+		n          int64
+		more, less string
+	}{{int64(east), "east", "west"}, {int64(south), "south", "north"}} {
+		if w.n > 0 {
+			ways = append(ways, fmt.Sprintf("%d %s", w.n, w.more))
+		} else if w.n < 0 {
+			ways = append(ways, fmt.Sprintf("%d %s", -w.n, w.less))
+		}
+	}
+	if ways == nil {
+		return ""
+	}
+	return ", " + strings.Join(ways, " and ")
 }
 
 // planets is the sea of worlds, for the page.
@@ -294,12 +325,14 @@ func (all *walks) list(ctx context.Context, c *chain, who sdk.AccAddress) (any, 
 	defer all.mutex.Unlock()
 	for _, p := range found {
 		tide := now.Realm.TideOf(p.Born, status.SyncInfo.LatestBlockTime.Unix())
-		out = append(out, planetView{p.Id, planetName(p), tide, who != nil && p.Founder == who.String(), p.World})
+		one := viewOfPlanet(p, who)
+		one.Tide = tide
+		out = append(out, one)
 		if all.planets[p.Id].world.Seed != p.Seed {
 			all.planets[p.Id] = planet{world: realm.World{Seed: p.Seed, Tide: tide}} // enough for its picture
 		}
 	}
-	return object{"planets": out}, nil
+	return object{"planets": out, "endless": now.Endless}, nil
 }
 
 // realmNow is all that the desktop app shows of the big world. The game itself is on the page.
@@ -344,12 +377,12 @@ func (all *walks) look(ctx context.Context, c *chain, number uint32, who sdk.Acc
 		MintFee: inWhole(g.MintFee), LandsEach: realm.LandsEach, Side: realm.Side, Gates: realm.Gates(g.Seed), Temples: realm.Temples[:], Species: realm.AllSpecies,
 		NextAge: nextAge(now, status.SyncInfo.LatestBlockTime), Lands: []realmLand{}, Animals: []realmAnimal{}, Won: len(animals), Room: realm.LandsEach, Buildings: realm.Buildings,
 		Formations: realm.Formations, HopliteCost: realm.HopliteCost, MostHoplites: realm.MostHoplites, Watch: realm.Watch,
-		Planet: number, Name: planetName(now.Planet), Founded: who != nil && now.Planet.Founder == who.String(), Reached: number == 0, ShipCost: realm.ShipCost,
+		Planet: number, Name: planetName(now.Planet), Founded: viewOfPlanet(now.Planet, who).Mine, Reached: number == 0, ShipCost: realm.ShipCost,
 		Patrons: realm.Patrons, Beasts: realm.Beasts, Lairs: []lairView{}, Labours: realm.Labours, Did: make([]bool, len(realm.Labours))}
 	for _, l := range realm.Lairs(g.Seed) {
 		v.Lairs = append(v.Lairs, lairView{l, l.Land(), !realm.Dry(w.Look(l.X, l.Y, 1, 1).Tiles[0])})
 	}
-	if number > 0 {
+	if number > 0 && !now.Planet.IsPart() {
 		v.First = &now.Planet.First
 	}
 	me := who.String()

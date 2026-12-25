@@ -1,12 +1,14 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { addresses, nodeLogs, whyNot } from '#lib/api.ts';
+	import { addresses, nodeLogs, practiceMake, whyNot } from '#lib/api.ts';
 	import { app } from '#lib/app.svelte.ts';
+	import { crowd } from '#lib/crowd.svelte.ts';
 	import { play } from '#lib/play.svelte.ts';
 	import { heard, t, units } from '#lib/tongue.ts';
 	import { count, day, moment, nice, nothing, until } from '#lib/words.ts';
 	import Cockpit from '#lib/ui/Cockpit.svelte';
+	import Phone from '#lib/ui/Phone.svelte';
 	import Copy from '#lib/ui/Copy.svelte';
 	import Form from '#lib/ui/Form.svelte';
 	import HowValidator from '#lib/ui/HowValidator.svelte';
@@ -56,9 +58,12 @@
 	// ---------- a chain of my own ----------
 	const company = $derived(app.purses.wallets.filter((w) => w.name !== me?.name));
 	let along = $state<string[]>([]);
+	let ten = $state(false);
 	async function begin() {
+		const made = ten ? await practiceMake() : [];
 		close();
-		await run(t('Beginning your chain. The first block takes about half a minute.'), t('Your chain runs.'), { do: 'prepare' }, { do: 'install', name, address: me!.address, members: company.filter((w) => along.includes(w.name)).map((w) => w.address) }, { do: 'start' });
+		await run(t('Beginning your chain. The first block takes about half a minute.'), t('Your chain runs.'), { do: 'prepare' }, { do: 'install', name, address: me!.address, members: company.filter((w) => along.includes(w.name)).map((w) => w.address).concat(made) }, { do: 'start' });
+		if (made.length && app.node?.running) await crowd.look(true);
 	}
 
 	// ---------- somebody else's chain ----------
@@ -219,7 +224,7 @@
 			<div><dt>{t('Free disk')}</dt><dd>{units(node.freeGb + ' GB')}{(node.freeGb ?? 99) < 20 ? '. ' + t('That is little: stop the node until there is more') : ''}</dd></div>
 		</dl>{/if}
 	</div>
-	{#if view === 'cockpit'}<div class="cockpit"><Cockpit /></div>{/if}
+	{#if view === 'cockpit'}<div class="cockpit"><Cockpit /></div>{#if node.answers}<Phone />{/if}{/if}
 	{#if others > 0 && others < 3 && node.power > 0}
 		<p class="quiet small" style="margin-top:10px">{t('This chain has {0} validators. New blocks need more than two thirds of the stake, so it can stand still while one of them is away. From four equal ones on, one may be missing.', others + 1)}</p>
 	{/if}
@@ -263,6 +268,7 @@
 				{#each company as w (w.name)}<label class="tick"><input type="checkbox" value={w.name} bind:group={along} /><span>{w.name}</span></label>{/each}
 			</fieldset>
 		{/if}
+		<label class="tick"><input type="checkbox" bind:checked={ten} /><span>{t('Ten practice members')}<small>{t('Made-up members who vote with you, stand for the Senate and sit on juries. They are a program, not people')}</small></span></label>
 	</Form>
 {:else if open === 'join'}
 	<Form title={t('Join a chain')} go={t('Make the card')} act={join} onclose={close}>

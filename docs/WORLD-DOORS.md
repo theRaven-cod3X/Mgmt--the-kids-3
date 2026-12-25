@@ -35,7 +35,7 @@ Answers are JSON. An error has status 400 and `{"error": "why, in plain words"}`
 
 | Question | Answer |
 | --- | --- |
-| `GET /api/planets?address=` | All `planets`: `id`, `name`, `tide`, `mine` when this wallet opened it, and `world`, the game it came from |
+| `GET /api/planets?address=` | All `planets`: `id`, `name`, `tide`, `mine` when this wallet opened it, and `world`, the game it came from. A planet grows by parts, which are in the same list: `of` is the planet's number, `east` and `south` say how many parts it lies from the first one, and `found` is true when this wallet's ship found it. `endless` is false on a chain whose planets do not grow |
 | `GET /api/realm?address=` | The world, everyone's lands, and with an address the player's own things and the trip under way. Ask it first, and again every five seconds |
 | `GET /api/realm/map?x=&y=&step=&tide=` | 256 × 256 points in rows, each `step` squares apart: `tiles` and `heights`. `step` is 1, 2, 4 up to 64. `x` and `y` are multiples of `256 * step` |
 | `GET /api/realm/land?number=&tide=` | `habitats`, `ownable`, `daily` harvest, `level` from 0 to 3 |
@@ -46,7 +46,7 @@ Answers are JSON. An error has status 400 and `{"error": "why, in plain words"}`
 | `GET /api/realm/puzzle?address=` | The puzzle of the animal that is close enough |
 | `POST /api/realm/scene` | What a character does next, if a Pip runs on this computer. Ask with `who`, `remembers`, `moves` (2 to 6 of `id` and `does`; three work best) and `language`, and if you like `says`, up to three lines of the character's own as a model of its voice. The answer has `move` and perhaps `words`, or it is empty, and then the game picks by its own rule. Seven seconds at most |
 | `GET /api/ships?address=` | The harbour: `planets`, what a ship costs, and with an address the player's `ships` and `voyage`, or `null` |
-| `POST /api/ships/sail` `{address, ship, to}` | Begins a voyage of an own ship to the planet `to`, and forgets the last one |
+| `POST /api/ships/sail` `{address, ship, to}` | Begins a voyage of an own ship to the planet `to`, and forgets the last one. With `beyond` instead of `to` it sails past an edge of the planet: 1 north, 2 east, 3 south, 4 west. The voyage's `goal` is the name of the place |
 | `POST /api/ships/steer` `{address, way, times}` | The voyage after 1 to 10 ticks: `way` 0 waits, 1 to 8 steer as in a trip |
 
 **Planets.** `GET /api/realm`, `/map` and `/land` take `planet=`, a number from `/api/planets`, and `begin` takes `planet` in its body. So do the intents `harvest`, `build`, `drill`, `give_land` and `give_animal`. Without it they mean 0, Deucalion's world. Ask `/api/realm` or `/api/planets` before a planet's map. A wallet has one trip under way at a time, whatever the planet, so `do` and `puzzle` need no number.

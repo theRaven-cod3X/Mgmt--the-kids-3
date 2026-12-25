@@ -9,6 +9,8 @@ mod life;
 mod node;
 mod page;
 mod parts;
+mod phone;
+mod practice;
 mod program;
 mod wallet;
 
@@ -27,6 +29,8 @@ use tauri::{
 
 use node::{Backup, Block, Made, Node, Status, Task};
 use page::Page;
+use phone::Phone;
+use practice::{Crowd, Practice};
 use program::{Alarm, Program};
 use wallet::{Ask, Wallet};
 
@@ -78,6 +82,24 @@ async fn node_made(after: i64, node: State<'_, Node>) -> Result<Made, String> {
 #[tauri::command]
 async fn addresses(node: State<'_, Node>) -> Result<Vec<String>, String> {
     node.addresses().await
+}
+
+/// The ten made-up members of a practice chain. `work` lets them take part, or stops them.
+#[tauri::command]
+async fn practice(work: Option<bool>, practice: State<'_, Practice>) -> Result<Crowd, String> {
+    practice.crowd(work).await
+}
+
+/// Makes them once, and gives their addresses for a new chain.
+#[tauri::command]
+async fn practice_make(practice: State<'_, Practice>) -> Result<Vec<String>, String> {
+    practice.make().await
+}
+
+/// The page that shows a phone how the validator is doing. `turn` opens it, makes a new code, or closes it.
+#[tauri::command]
+async fn phone(turn: Option<phone::Turn>, phone: State<'_, Phone>) -> Result<phone::Look, String> {
+    phone.look(turn).await
 }
 
 /// Opens the big world in the person's own browser, where Keplr is. The window itself goes nowhere.
@@ -217,6 +239,8 @@ pub fn run() {
             let downloads = app.path().download_dir().unwrap_or_else(|_| home.clone());
             app.manage(Wallet::new(parts.join(parts::WALLET)));
             app.manage(Page::new(parts.join(parts::WALLET), parts.join("world")));
+            app.manage(Practice::new(parts.join(parts::WALLET)));
+            app.manage(Phone::new(parts.join(parts::WALLET)));
             app.manage(Program::here());
             app.manage(Downloads(downloads.clone()));
             app.manage(Node::new(parts.join(parts::SCRIPT), home, downloads));
@@ -233,6 +257,9 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             wallet,
             node_status,
+            practice,
+            practice_make,
+            phone,
             node_do,
             node_logs,
             node_backups,

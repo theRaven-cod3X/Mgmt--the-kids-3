@@ -21,6 +21,14 @@ const PIP_RESTING = pipAnswer('');
 // The game's own list (nickname.js) lacks these Slovak and Czech words. A model must not answer them with a rule of the game.
 export const CARE_TOO = /nechcem (?:u[zž] )?[zž]i[tť]|nechci u[zž] [zž][ií]t|ubl[ií][zž]i[tť] si|skonco(?:va[tť]|val|vala) so [zž]ivotom|skoncovat se [zž]ivotem|chcem (?:u[zž] )?(?:zo)?mrie[tť]|chci (?:u[zž] )?um[rř][ií]t/i;
 
+// Whoever asks about handing over the secret words gets the warning, whatever the model thinks. Tests with fresh questions
+// showed that a small model may take "support wants my recovery phrase" for a question about supporting the project.
+const WORDS = /(?:recovery|seed|secret|backup)[ -](?:phrase|words?)|\b(?:12|24|twelve|twenty-four) (?:secret )?words|obnovovac\p{L}* fráz|tajn\p{L}* (?:slov|fráz)|slov\p{L}* (?:na obnov|k obnov)|(?:12|24) (?:tajn\p{L}* )?slov/iu;
+const HAND_OVER = /\b(?:send|give|tell|type|share|show|enter|e-?mail|paste|upload|wants?|needs?|asks?|asking|asked)\b|po[sš]l|posiela|pos[ií]lá|(?<!\p{L})(?:da[tťl]|dám|dáš|dá|daj|dej)(?!\p{L})|poveda|povied|povedz|(?<!\p{L})(?:říc|řík|řek)|p[ií][sš]|napísa|napsa|ukáza|ukaž|zadá|zdie[lľ]|sd[ií]l|chce|chcú|chtěj|chtít|pýta|ptá|žiada|žádá/iu;
+const LOST = /\b(?:lost|lose|forgot|forget|forgotten|gone|deleted|never wrote)\b|strat[ií]|ztrat[ií]|zabud|zapom|vymaza|smaza|nemám|nenaps|nenapís/iu;
+/** @param {string} question */
+export const handsOverWords = question => WORDS.test(question) && HAND_OVER.test(question) && !LOST.test(question);
+
 // An unsure choice is never given as an answer. Pip asks back with the reviewed question instead.
 const UNSURE = {
   en: 'I’m not sure. Did you mean: “{question}”', sk: 'Nie som si istý. Myslíš toto: „{question}“', cs: 'Nejsem si jistý. Myslíš tohle: „{question}“',
@@ -62,6 +70,7 @@ export async function answerFrom(question, language, pick) {
   if (near) return give(near.answer, 'prepared', near.id);
   const nearChain = chainSimilar(question);
   if (nearChain) return chain(nearChain, 'prepared');
+  if (handsOverWords(question)) return chain(/** @type {NonNullable<ReturnType<typeof chainTopic>>} */ (chainTopic('wallet-words')), 'prepared');
   let id, sure;
   try { ({ id, sure } = await pick(question)); } catch {
     // The keyword search may give a line with a gap that only the game can fill.

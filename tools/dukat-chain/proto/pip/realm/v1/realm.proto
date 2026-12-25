@@ -65,15 +65,21 @@ message MsgSail {
   uint32 ship = 2;
   // The ship's own count, from 1. Each voyage is handed in once.
   uint64 number = 3;
-  // The planet it reached.
+  // The planet it reached. 0 with "beyond".
   uint32 to = 4;
   // What the player did, tick by tick (Steered in realm/voyage.go).
   bytes log = 5;
+  // Past which edge of the planet it sailed instead: 1 north, 2 east, 3 south, 4 west (realm/part.go).
+  uint32 beyond = 6;
 }
 
 message MsgSailResponse {
   // Whether this player has never been there before.
   bool first = 1;
+  // Where the ship lies now.
+  uint32 planet = 2;
+  // Whether nobody at all had been there: the planet has grown by this part.
+  bool found = 3;
 }
 
 message MsgGiveShip {
@@ -135,7 +141,7 @@ message MsgFindPlanetResponse {
   string paid = 2;
 }
 
-// Planet is a world of 16,384 by 16,384 squares (realm/planet.go).
+// Planet is a world of 16,384 by 16,384 squares (realm/planet.go), or one more part of a planet, as wide (realm/part.go).
 message Planet {
   // 0 is the one that came with the chain.
   uint32 id = 1;
@@ -151,6 +157,12 @@ message Planet {
   int64 born = 9;
   // The number of the land that the game's board became.
   uint32 first = 10;
+  // Only for a part that a ship found: the planet it belongs to, and how many parts east and south of the first one it
+  // lies. One of the two is never 0.
+  uint32 of = 11;
+  sint32 east = 12;
+  sint32 south = 13;
+  string finder = 14;
 }
 
 // PlanetAsk is a finished game that waits for its planet.
@@ -333,6 +345,8 @@ message QueryRealmResponse {
   Planet planet = 3 [(gogoproto.nullable) = false];
   // The finished board on its first land, one bit a cell. None on planet 0.
   bytes board = 4;
+  // Planets of this chain have no end (realm/part.go).
+  bool endless = 5;
 }
 
 message QueryLandsRequest {

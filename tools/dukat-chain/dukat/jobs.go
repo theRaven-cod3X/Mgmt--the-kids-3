@@ -1,0 +1,385 @@
+package dukat
+
+import (
+	"context"
+	"errors"
+	"slices"
+
+	"cosmossdk.io/math"
+
+	storetypes "github.com/cosmos/cosmos-sdk/store/v2/types"
+	sdk "github.com/cosmos/cosmos-sdk/types"
+	sdkerrors "github.com/cosmos/cosmos-sdk/types/errors"
+	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
+)
+
+// The validators' computers also run Pip's model. Each operator says which jobs it takes, and once a day this rule
+// gives every one of them the job that comes first there, by what the network needs. The model, the questions and the
+// answers never touch the chain: it only knows who offers what and how long requests waited.
+//
+// Every job earns from the contributor pool, and none changes a validator's weight. Training is paid by the task, once
+// the results agree (training.go). The others share a small part of the pool each day, in equal parts. No new dukáty are
+// made for it. The chain cannot tell whether a job was done well, only that the computer had it and reported that day.
+
+// dayPart is the part of the free pool that a day's jobs share: a hundredth, so the pool never runs dry.
+const dayPart = 100
+
+const (
+	jobTrain      = "train"
+	jobAnswer     = "answer"
+	jobCharacters = "characters"
+	jobWorlds     = "worlds"
+)
+
+// served are the jobs that answer requests. Pip comes first when nothing else decides.
+var served = []string{jobAnswer, jobCharacters, jobWorlds}
+
+func workerKey(operator sdk.ValAddress) []byte { return append([]byte{workerPrefix[0]}, operator...) }
+
+func today(ctx context.Context) int64 { return sdk.UnwrapSDKContext(ctx).BlockTime().Unix() / 86_400 }
+
+func (w Worker) takes(job string) bool { return slices.Contains(w.Jobs, job) }
+
+func (w Worker) waited(job string) uint64 {
+	switch job {
+	case jobAnswer:
+		return uint64(w.Answer)
+	case jobCharacters:
+		return uint64(w.Characters)
+	default:
+		return uint64(w.Worlds)
+	}
+}
+
+func (k Keeper) worker(ctx context.Context, operator sdk.ValAddress) (w Worker, found bool, err error) {
+	data, err := k.store.OpenKVStore(ctx).Get(workerKey(operator))
+	if err != nil || data == nil {
+		return w, false, err
+	}
+	return w, true, w.Unmarshal(data)
+}
+
+func (k Keeper) setWorker(ctx context.Context, w Worker) error {
+	operator, err := sdk.ValAddressFromBech32(w.Operator)
+	if err != nil {
+		return err
+	}
+	data, err := w.Marshal()
+	if err != nil {
+		return err
+	}
+	return k.store.OpenKVStore(ctx).Set(workerKey(operator), data)
+}
+
+// workers lists everyone who ever offered a job, in the order of their addresses.
+func (k Keeper) workers(ctx context.Context) ([]Worker, error) {
+	it, err := k.store.OpenKVStore(ctx).Iterator(workerPrefix, storetypes.PrefixEndBytes(workerPrefix))
+	if err != nil {
+		return nil, err
+	}
+	defer it.Close()
+	var all []Worker
+	for ; it.Valid(); it.Next() {
+		var w Worker
+		if err := w.Unmarshal(it.Value()); err != nil {
+			return nil, err
+		}
+		all = append(all, w)
+	}
+	return all, nil
+}
+
+// offerJobs keeps what an operator takes. It begins with the next day's sharing, and what is no longer offered ends now.
+func (k Keeper) offerJobs(ctx context.Context, operator sdk.ValAddress, jobs []string, helper string) error {
+	if _, err := k.staking.GetValidator(ctx, operator); errors.Is(err, stakingtypes.ErrNoValidatorFound) {
+		return sdkerrors.ErrUnauthorized.Wrap("only a validator's operator offers jobs")
+	} else if err != nil {
+		return err
+	}
+	for i, job := range jobs {
+		if job != jobTrain && !slices.Contains(served, job) {
+			return sdkerrors.ErrInvalidRequest.Wrap(`the jobs are "train", "answer", "characters" and "worlds"`)
+		}
+		if slices.Contains(jobs[:i], job) {
+			return sdkerrors.ErrInvalidRequest.Wrap("name each job once")
+		}
+	}
+	w, _, err := k.worker(ctx, operator)
+	if err != nil {
+		return err
+	}
+	if helper != "" {
+		who, err := sdk.AccAddressFromBech32(helper)
+		if err != nil {
+			return sdkerrors.ErrInvalidAddress.Wrap("helper")
+		}
+		// An account must exist before it can sign. It needs no coins: the treasury pays for its reports.
+		if !k.accounts.HasAccount(ctx, who) {
+			k.accounts.SetAccount(ctx, k.accounts.NewAccountWithAddress(ctx, who))
+		}
+	}
+	// The record stays after the last job, so nobody loses a count of training days by offering anew.
+	w.Operator, w.Jobs, w.Helper = operator.String(), jobs, helper
+	if !w.takes(w.Duty) {
+		w.Duty, w.Task = "", ""
+	}
+	return k.setWorker(ctx, w)
+}
+
+// MayReport tells whether an account speaks for a validator's computer.
+func (k Keeper) MayReport(ctx context.Context, who sdk.AccAddress, operator string) error {
+	at, err := sdk.ValAddressFromBech32(operator)
+	if err != nil {
+		return sdkerrors.ErrInvalidAddress.Wrap("operator")
+	}
+	w, found, err := k.worker(ctx, at)
+	if err != nil {
+		return err
+	}
+	if !found || len(w.Jobs) == 0 {
+		return sdkerrors.ErrInvalidRequest.Wrap("this validator offers no jobs")
+	}
+	if !who.Equals(sdk.AccAddress(at)) && who.String() != w.Helper {
+		return sdkerrors.ErrUnauthorized.Wrap("only the operator or its helper reports for a validator")
+	}
+	return nil
+}
+
+func (k Keeper) reportWaiting(ctx context.Context, msg *MsgReportWaiting) error {
+	who, err := sdk.AccAddressFromBech32(msg.Sender)
+	if err != nil {
+		return sdkerrors.ErrInvalidAddress.Wrap("sender")
+	}
+	if err := k.MayReport(ctx, who, msg.Operator); err != nil {
+		return err
+	}
+	operator, err := sdk.ValAddressFromBech32(msg.Operator)
+	if err != nil {
+		return err
+	}
+	w, _, err := k.worker(ctx, operator)
+	if err != nil {
+		return err
+	}
+	w.Reported, w.Answer, w.Characters, w.Worlds = today(ctx), msg.Answer, msg.Characters, msg.Worlds
+	return k.setWorker(ctx, w)
+}
+
+// shareJobs gives out the jobs at the first block of each day.
+func (k Keeper) shareJobs(ctx context.Context) error {
+	kv, day := k.store.OpenKVStore(ctx), today(ctx)
+	last, err := kv.Get(jobsDayKey)
+	if err != nil {
+		return err
+	}
+	if last != nil && int64(sdk.BigEndianToUint64(last)) >= day {
+		return nil
+	}
+	if err := kv.Set(jobsDayKey, sdk.Uint64ToBigEndian(uint64(day))); err != nil {
+		return err
+	}
+	all, err := k.workers(ctx)
+	if err != nil {
+		return err
+	}
+	tasks, err := k.openTasks(ctx)
+	if err != nil {
+		return err
+	}
+	needs := neededBy(all, day-1)
+	var ready []*Worker
+	before := map[string]Worker{} // looked up by name, never walked through
+	for i := range all {
+		w := &all[i]
+		before[w.Operator] = *w
+		w.Duty, w.Task = "", ""
+		operator, err := sdk.ValAddressFromBech32(w.Operator)
+		if err != nil {
+			return err
+		}
+		v, err := k.staking.GetValidator(ctx, operator)
+		if errors.Is(err, stakingtypes.ErrNoValidatorFound) {
+			continue
+		} else if err != nil {
+			return err
+		}
+		if len(w.Jobs) > 0 && v.IsBonded() && !v.Jailed {
+			ready = append(ready, w)
+		}
+	}
+	if err := k.payJobs(ctx, ready, before, day-1); err != nil {
+		return err
+	}
+	for _, t := range tasks {
+		if err := k.callTrainers(ctx, t, ready, before); err != nil {
+			return err
+		}
+	}
+	divide(ready, needs)
+	for _, w := range all {
+		if err := k.setWorker(ctx, w); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// payJobs pays for the day that has ended: everyone who had a job, reported that day and is still at work.
+func (k Keeper) payJobs(ctx context.Context, ready []*Worker, before map[string]Worker, day int64) error {
+	var worked []*Worker
+	for _, w := range ready {
+		if slices.Contains(served, before[w.Operator].Duty) && w.Reported == day {
+			worked = append(worked, w)
+		}
+	}
+	if len(worked) == 0 {
+		return nil
+	}
+	promised, err := k.promised(ctx) // kept aside for the trainers
+	if err != nil {
+		return err
+	}
+	share := k.contributors(ctx).Sub(promised).QuoRaw(dayPart).QuoRaw(int64(len(worked)))
+	if !share.IsPositive() {
+		return nil
+	}
+	for _, w := range worked {
+		operator, err := sdk.ValAddressFromBech32(w.Operator)
+		if err != nil {
+			return err
+		}
+		if err := k.bank.SendCoinsFromModuleToAccount(ctx, ContributorsName, sdk.AccAddress(operator), sdk.NewCoins(sdk.NewCoin(Denom, share))); err != nil {
+			return err
+		}
+		earned, ok := math.NewIntFromString(w.Earned)
+		if !ok {
+			earned = math.ZeroInt() // the first time
+		}
+		w.Earned = earned.Add(share).String()
+	}
+	return nil
+}
+
+// openTasks are the training tasks that still wait for a result, in the order of their names.
+func (k Keeper) openTasks(ctx context.Context) ([]Task, error) {
+	it, err := k.store.OpenKVStore(ctx).Iterator(taskPrefix, storetypes.PrefixEndBytes(taskPrefix))
+	if err != nil {
+		return nil, err
+	}
+	defer it.Close()
+	var open []Task
+	for ; it.Valid(); it.Next() {
+		var t Task
+		if err := t.Unmarshal(it.Value()); err != nil {
+			return nil, err
+		}
+		if !t.Closed {
+			open = append(open, t)
+		}
+	}
+	return open, nil
+}
+
+// callTrainers gives a task the trainers it still lacks. Whoever trained for it yesterday goes on, then come those who
+// trained least. Any member may still train without being called, as before.
+func (k Keeper) callTrainers(ctx context.Context, t Task, ready []*Worker, before map[string]Worker) error {
+	free := []*Worker{}
+	for _, w := range ready {
+		operator, err := sdk.ValAddressFromBech32(w.Operator)
+		if err != nil {
+			return err
+		}
+		who := sdk.AccAddress(operator)
+		if w.Duty != "" || !w.takes(jobTrain) || who.String() == t.Auditor {
+			continue
+		}
+		if done, err := k.store.OpenKVStore(ctx).Has(append(sealsOf(t.Id), who...)); err != nil {
+			return err
+		} else if !done {
+			free = append(free, w)
+		}
+	}
+	began := func(w *Worker) bool { b := before[w.Operator]; return b.Duty == jobTrain && b.Task == t.Id }
+	slices.SortStableFunc(free, func(a, b *Worker) int {
+		if x, y := began(a), began(b); x != y {
+			if x {
+				return -1
+			}
+			return 1
+		}
+		return int(a.Trained) - int(b.Trained)
+	})
+	lacks := int(t.TrainersNeeded) - int(t.Submissions)
+	for _, w := range free {
+		if lacks <= 0 {
+			break
+		}
+		if lastFor(jobAnswer, w, ready) {
+			continue // somebody always stays with Pip
+		}
+		w.Duty, w.Task = jobTrain, t.Id
+		w.Trained++
+		lacks--
+	}
+	return nil
+}
+
+// lastFor tells whether nobody but this one is left for a job.
+func lastFor(job string, w *Worker, ready []*Worker) bool {
+	return w.takes(job) && !slices.ContainsFunc(ready, func(other *Worker) bool { return other != w && other.Duty == "" && other.takes(job) })
+}
+
+// neededBy reads yesterday's reports: for each job the middle report of those who had it, times how many they were. So
+// one of three who exaggerates changes nothing. If nobody had the job, everyone who takes it is heard.
+func neededBy(all []Worker, day int64) map[string]uint64 {
+	needs := map[string]uint64{}
+	for _, job := range served {
+		var had, take []uint64
+		for _, w := range all {
+			if w.Reported != day || !w.takes(job) {
+				continue
+			}
+			take = append(take, w.waited(job))
+			if w.Duty == job {
+				had = append(had, w.waited(job))
+			}
+		}
+		if len(had) == 0 {
+			had = take
+		}
+		if len(had) > 0 {
+			slices.Sort(had)
+			needs[job] = had[(len(had)-1)/2] * uint64(len(had))
+		}
+	}
+	return needs
+}
+
+// divide gives each computer that does not train one job. The next one always goes where the wait for each computer
+// would be longest, and among those who take that job to the one with the least choice.
+func divide(ready []*Worker, needs map[string]uint64) {
+	count := map[string]uint64{}
+	for {
+		job, best := "", (*Worker)(nil)
+		for _, j := range served {
+			// One is added so that quiet days spread the computers evenly.
+			if job != "" && (needs[j]+1)*(count[job]+1) <= (needs[job]+1)*(count[j]+1) {
+				continue
+			}
+			var next *Worker
+			for _, w := range ready {
+				if w.Duty == "" && w.takes(j) && (next == nil || len(w.Jobs) < len(next.Jobs)) {
+					next = w
+				}
+			}
+			if next != nil {
+				job, best = j, next
+			}
+		}
+		if best == nil {
+			return
+		}
+		best.Duty = job
+		count[job]++
+	}
+}

@@ -835,3 +835,52 @@ picture directory and a baseline commit. It passed in installed Chrome at
 five sizes, in German and Arabic, by day, by night and at Christmas, and
 without JavaScript. The full suite passed on a computer outside the sandbox.
 Not tried: a physical phone, Safari and a screen reader.
+
+## 25 December 2026 · Harbour and sky
+
+The wallet embeds the entire page directory. The harbour and sky share the
+bay in harbour.js. sea.js keeps the chart projection common to steering and
+painting. The sky reads the same local records as the world and Godot.
+Run scripts/check-harbour-sky.cjs with CHROMIUM_PATH and a picture directory.
+It uses only fixtures; a size as second argument runs that size alone, so
+four can run side by side. In a sandbox without listening sockets three Go
+tests need a separate run.
+
+## 25 December 2026 · A city to try
+
+The display uses the existing citizen seed and city minutes. Four seven-day seasons are visual only.
+Keep all building previews on the same fit, hinder and build path as manual placement. Guide visibility
+uses the existing wishes setting. The map and models are cached separately. Refresh the still picture
+when visible state changes, including damage, citizen calls and the player's selection.
+
+The city and related page tests passed (58 including eight new view tests), as did the project type check.
+The local wallet suite passed 38 tests. Three require a loopback test server unavailable in the sandbox.
+scripts/check-city.cjs passed in Chrome at four sizes, light and dark. A first picture takes 110 to 240 ms,
+as before, and a later one under 45 ms. Not tried: a physical device, Safari and a screen reader.
+
+## 25 December 2026 · Drawing the city border
+
+The renderer can show spikes, wall, toll and tower before the rules register them. It indexes plots
+for drawing because the simulation's occupancy table needs a known width for every kind. Wall and
+stake models use the four joins as seen by the camera. Gates line up with the road, using adjacent
+wall sections to settle ties. Only a boolean true for shut lowers the bar or stretches the chain.
+The floor can stay cached while a gate opens. The light sample in scripts/check-city.cjs bypasses
+save validation and renders both views with one camera.
+
+All 43 city tests passed, including 12 view tests. The project type check passed but excludes this
+page. A separate canvas recorder checked 480 frames across four sizes, five zooms, three tilts and
+four turns, with a cart and a pedestrian under the gates. Integration with the upcoming rules
+remains to be checked.
+
+## 25 December 2026 · Variable border footprints
+
+The earlier one-plot sample passed Chrome at 390×844 and 1280×800. The revised pictures use
+the item's plot width, then the rule width, with a one-plot fallback for unregistered kinds.
+The final widths are still open. Keep the model unit at one plot and cache the entire section,
+including the offsets where neighbours meet it. The light sample has an overview and four
+close-ups from each of two directions. The beam and chain have heavier outlines at every zoom.
+
+All 47 city tests passed, including 16 view tests. The project type check passed. A canvas recorder
+checked 1,920 frames at four footprint widths and four viewport sizes, including traffic at both
+gates. Peak repeat paint count was 863. The revised sample passed Chrome at all
+four sizes. The final rules remain untested.

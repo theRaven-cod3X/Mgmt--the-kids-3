@@ -12,16 +12,21 @@
 <body class="town">
 <h1 class="unseen">A city to try</h1>
 <header class="bar">
-  <button type="button" id="menu"><i class="burger" aria-hidden="true"></i><span class="word">Menu</span></button>
-  <button type="button" id="hall"><span id="stage-name"></span><small id="date"></small><i id="grown" aria-hidden="true"><i></i></i></button>
-  <button type="button" id="goals"><i class="cup" aria-hidden="true">★</i><span class="word">Goals</span> <b id="done"></b></button>
+  <button type="button" id="menu" aria-label="Menu"><i class="burger" aria-hidden="true"></i><span class="word">Menu</span></button>
+  <button type="button" id="hall"><span id="stage-name"></span><small id="date"></small><progress id="grown" aria-hidden="true"></progress></button>
+  <button type="button" id="goals" aria-label="Goals"><i class="cup" aria-hidden="true">★</i><span class="word">Goals</span> <b id="done"></b></button>
   <button type="button" id="pace"><i id="pace-sign" aria-hidden="true"></i><span class="word" id="pace-word"></span></button>
 </header>
 <main class="sight" id="sight">
   <canvas id="stage" tabindex="0" role="application" aria-label="The city, seen at a slant" aria-describedby="keys"></canvas>
-  <ul class="goods" id="goods" aria-label="Goods" tabindex="0"></ul>
+  <button type="button" class="stores" id="stores" data-open="store-box" data-tip="See goods and hourly changes" aria-haspopup="dialog"><span class="store-name">Stores</span></button>
   <div class="notes">
-    <p class="guide" id="guide"><img src="wolf.svg" alt="" width="30" height="30"><span id="next"></span></p>
+    <p class="street" id="street" hidden></p>
+    <div class="guide" id="guide">
+      <button type="button" id="suggest" data-tip="Show Pip’s suggestion"><img src="wolf.svg" alt="" width="30" height="30"><span><strong id="next"></strong><small id="hint"></small></span></button>
+      <button type="button" id="hide-tip" data-tip="Put away Pip’s advice" aria-label="Hide advice">×</button>
+    </div>
+    <button type="button" id="show-tip" data-tip="Show Pip’s advice" hidden>Tip</button>
     <button type="button" class="calls" id="calls" hidden><canvas id="caller" width="96" height="96" aria-hidden="true"></canvas><span id="calls-word"></span></button>
   </div>
   <p class="told" id="told" role="status"></p>
@@ -38,7 +43,7 @@
     <section class="card" id="card" aria-label="Chosen place" hidden>
       <canvas id="face" width="160" height="160" aria-hidden="true"></canvas>
       <div><h2 id="card-name"></h2><p id="here" aria-live="polite"></p>
-        <div class="acts"><button type="button" class="go" id="do" hidden></button><button type="button" class="go" id="trade" hidden>Swap goods</button><button type="button" class="go" id="visit" hidden></button><button type="button" id="post" hidden></button><button type="button" id="rest" hidden></button><button type="button" id="away" hidden>Take away</button><button type="button" id="more" hidden>Build here</button></div></div>
+        <div class="acts"><button type="button" class="go" id="do" hidden></button><button type="button" class="go" id="trade" hidden>Swap goods</button><button type="button" class="go" id="visit" hidden></button><button type="button" id="post" hidden></button><button type="button" id="rest" hidden></button><button type="button" id="away" class="cancel" hidden>Take away</button><button type="button" id="more" hidden>Build here</button></div></div>
       <button type="button" class="shut-it" id="card-off" aria-label="Close">×</button>
     </section>
     <div class="tray" id="tray" role="group" aria-label="Buildings" hidden></div>
@@ -46,32 +51,49 @@
   </div>
 </main>
 
+<dialog id="store-box" aria-labelledby="store-title">
+  <header><h2 id="store-title">Stores</h2><button type="button" data-close data-tip="Return to the city">Done</button></header>
+  <p class="quiet" id="capacity"></p>
+  <ul class="goods" id="goods" aria-label="Goods and people"></ul>
+</dialog>
 <dialog id="menu-box" aria-labelledby="menu-title">
   <header><h2 id="menu-title">Menu</h2><button type="button" data-close>Back to the city</button></header>
   <div class="ways">
     <a class="button go" href="realm.html">Save and leave the city</a>
     <nav aria-label="Pages"><a class="button" href="/">Wallet</a><a class="button" href="senate.html">Senate</a><a class="button" href="game.html">Game</a><a class="button" href="realm.html">World</a></nav>
   </div>
-  <div class="ways"><button type="button" data-open="folk-box">Citizens</button><button type="button" data-open="set-box">Settings</button><button type="button" data-open="list-box">The city as a list</button><button type="button" data-open="help-box">How it works</button><button type="button" id="again">Begin a new city</button><button type="button" id="logout" hidden>Log out</button></div>
+  <div class="ways"><button type="button" data-open="folk-box">Citizens</button><button type="button" data-open="set-box">Settings</button><button type="button" data-open="list-box">The city as a list</button><button type="button" data-open="help-box">How it works</button><button type="button" id="again" class="cancel">Begin a new city</button><button type="button" id="logout" hidden>Log out</button></div>
   <p class="quiet small" id="menu-word" role="status">This browser saves the city by itself, every few seconds.</p>
   <p class="quiet small">This city is only for trying. The chain knows nothing of it, and it is worth nothing.</p>
+</dialog>
+<dialog id="reset-box" aria-labelledby="reset-title">
+  <header><h2 id="reset-title">Start over?</h2></header>
+  <p>A new camp will replace this city and all its goods. You can’t undo this.</p>
+  <div class="acts">
+    <button type="button" data-close data-tip="Return without changing your city">Keep this city</button>
+    <button type="button" class="cancel" id="replace-city" data-tip="Replace this city with a new camp">Replace city</button>
+  </div>
 </dialog>
 <dialog id="set-box" aria-labelledby="set-title">
   <header><h2 id="set-title">Settings</h2><button type="button" data-close>Done</button></header>
   <label class="switch"><input type="checkbox" id="set-night"><span>Day and night</span></label>
-  <label class="switch"><input type="checkbox" id="set-motion"><span>Movement: waves, clouds, smoke, people out walking</span></label>
+  <label class="switch"><input type="checkbox" id="set-motion"><span>Movement of waves, clouds, smoke and people<span id="calm-note" hidden> · Off on this device</span></span></label>
   <label class="switch"><input type="checkbox" id="set-signs"><span>Signs above homes that lack something</span></label>
   <label class="switch"><input type="checkbox" id="set-guide"><span>Advice from Pip</span></label>
 </dialog>
 <dialog id="hall-box" aria-labelledby="hall-title">
   <header><h2 id="hall-title">Town hall</h2><button type="button" data-close>Done</button></header>
+  <p id="almanac" class="quiet"></p>
   <p id="grown-word"></p>
+  <p class="quiet" id="advice"></p>
+  <p class="street" id="hall-street" hidden></p>
   <ul class="bars" id="kinds" aria-label="Homes by kind"></ul>
   <h3>Taxes</h3>
   <p class="quiet" id="paid"></p>
   <div class="acts" id="taxes" role="group" aria-label="Taxes"></div>
   <h3>Festival</h3>
-  <p class="quiet">For a day every home is content, whatever its neighbours.</p>
+  <p class="quiet">For a day neighbours count as just right. Homes still need food.</p>
+  <p class="quiet small" id="wine"></p>
   <div class="acts"><button type="button" id="feast"></button></div>
 </dialog>
 <dialog id="folk-box" aria-labelledby="folk-title">
@@ -98,15 +120,16 @@
 </dialog>
 <dialog id="help-box" aria-labelledby="help-title">
   <header><h2 id="help-title">How it works</h2><button type="button" data-close>Done</button></header>
-  <p id="keys">Choose a building below, then a place. It moves up snugly to what stands beside it. With a finger, press the place twice, or press “Build here”. Roads are drawn by moving along. On the keyboard, the arrows move the mark, Enter builds, Delete takes away, Escape puts the building down, Q and E turn the view, N turns north up, plus and minus go closer or farther, T changes the slant, B opens the buildings.</p>
+  <h3>Pip’s advice</h3><p>Press a tip to see a place. Press the goods above the map for your stores. Check the cost, then choose “Build here” or close the card. The × beside a tip puts it away. Press “Tip” to find it again.</p>
+  <h3>On the map</h3><p id="keys">Choose a building below, then a place. It moves up snugly to what stands beside it. With a finger, press the place twice, or press “Build here”. Roads are drawn by moving along. On the keyboard, the arrows move the mark, Enter builds, Delete takes away, Escape puts the building down, Q and E turn the view, N turns north up, plus and minus go closer or farther, T changes the slant, B opens the buildings and P pauses or resumes time.</p>
   <h3>Neighbours</h3><p>A home counts the homes that touch it, corners too. Four in a block, two by two, are content. With two or three it thrives. A grey roof with a minus sign is lonely, a red roof with a plus sign is crowded.</p>
   <h3>Food</h3><p>Sellers leave the great market and every food market. They walk 42 plots of road, a road being one plot wide and a home three, not always the same way, and fill the larders of homes up to three plots from the road. A full larder lasts three days. An empty bowl means that no food is left. Choose a market to see where its seller last walked. A signpost on the road makes sellers, guards and players turn back there, so that they stay in the streets that need them. Carts go on.</p>
   <h3>From the field to the store</h3><p>Some goods take several steps: grain becomes bread, lumber planks, wool cloth, clay vases, grapes wine, olives oil, copper bronze, and iron with planks tools. Every work has a carrier who brings its goods to the great market or a granary, whichever is closer, and fetches what it needs. With a road all the way that is a cart, which carries 12 and takes 5 minutes for three plots. Without one a worker walks across the land with 6. Grass takes 15 minutes for three plots, a hill 20, forest and rock 30, and climbing takes longer still.</p>
   <h3>Growing and decaying</h3><p>A cottage needs grain, a house also bread and a well, a town house fish and cloth, a villa olive oil, content people and a shrine nearby, a mansion wine, painted vases and players from a theatre at the door. With all of it for half a day a home grows one step. Without something for a whole day it falls back one. An empty shack falls to pieces.</p>
-  <h3>Anger and taxes</h3><p>Hungry, crowded or heavily taxed homes become unhappy. Then somebody goes out, angers the neighbours and damages a work. A guard from a watch house brings them home. Content people in fine homes pay the most gold each midnight. Gold is a good here, not a coin.</p>
+  <h3>Anger and taxes</h3><p>An exclamation mark shows anger. Footprints follow a troublemaker. Crossed boards mark a damaged work. Hungry, crowded or heavily taxed homes become unhappy. Then somebody goes out, angers the neighbours and damages a work. A guard from a watch house brings them home. Content people in fine homes pay the most gold each midnight. Gold is a good here, not a coin.</p>
   <h3>People with a name</h3><p>From ten people on, somebody with a name moves in now and then, ten in all. Each has a character, a wish, friends and rivals, and decides alone what to do next: ask for something, lend a hand, hold a small feast, quarrel, make peace, or leave when nobody listens. A bubble above a home means that somebody waits for you. A wish that comes true brings a gift or new neighbours, and more so if you promised it. Nobody minds if you take your time. If a Pip runs on this computer, his language model picks what they do and finds their words. It can be wrong, and it only gets to choose from what the game allows.</p>
   <h3>Merchants</h3><p>At a quay with a road to the market you can swap goods for goods, three times a day. New offers come every midnight.</p>
-  <h3>Time</h3><p>Building takes from a few minutes to two days. Here time can run faster, to try it out. Only a few works go on at once, in the order you gave them.</p>
+  <h3>Time</h3><p>Building takes from a few minutes to two days. Press the speed in the top bar to change it or pause. Each season lasts seven city days. Only the picture changes with the seasons. Only a few works go on at once, in the order you gave them.</p>
 </dialog>
 </body>
 </html>

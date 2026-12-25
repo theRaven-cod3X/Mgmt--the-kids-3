@@ -1,7 +1,7 @@
 // The one door to the Rust side (src-tauri/src/lib.rs).
 import { invoke } from '@tauri-apps/api/core';
 import { heard, t, tongue } from './tongue.ts';
-import type { Alarm, Backup, Block, Land, Made, Node, Piece, Recipe, Task } from './types.ts';
+import type { Alarm, Backup, Block, Crowd, Land, Made, Node, PhonePage, Piece, Recipe, Task } from './types.ts';
 
 export const sentence = (text: string) =>
 	text ? text[0].toUpperCase() + text.slice(1) + (/[.!?]$/.test(text) ? '' : '.') : t('Something went wrong.');
@@ -15,6 +15,12 @@ async function call<T>(command: string, args?: Record<string, unknown> | Uint8Ar
 }
 
 export const wallet = <T>(ask: string, given: Record<string, unknown> = {}) => call<T>('wallet', { ask, with: given });
+/** The ten made-up members of a practice chain. `work` lets them take part, or stops them. */
+export const practice = (work?: boolean) => call<Crowd>('practice', { work });
+/** Makes them once, and gives their addresses. */
+export const practiceMake = () => call<string[]>('practice_make');
+/** The page that shows a phone how the validator is doing. `turn` opens it, makes a new code, or closes it. */
+export const phone = (turn?: 'open' | 'new_code' | 'close') => call<PhonePage>('phone', { turn });
 export const nodeStatus = () => call<Node>('node_status');
 export const nodeDo = (task: Task) => call<string>('node_do', { task });
 export const nodeLogs = () => call<string>('node_logs');

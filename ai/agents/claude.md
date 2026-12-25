@@ -462,3 +462,12 @@ privacy* fails, because the old tip is gone from the checkout; the next ordinary
 - It listens on the Tailscale address alone and refuses every sender outside 100.64.0.0/10, because a computer also takes packets for that address from the network beside it. The one POST wants an exact `Origin`.
 - For the desktop program: `phone --with-app` writes one JSON line for each code (`url`, `code`, `until`) and `{"joined":true}` when a phone comes in. A line on its input asks for a new code. It ends when its input ends.
 - Tested with a browser on `--here`. Two real devices in one Tailscale network have not been tried.
+
+## Two voices and a choice (25 Dec 2026)
+
+- The owner approved these exact words. They are in `public/chamber-voices.js`, and `test/two-voices.test.js` holds
+  them: change a word only when the owner says so.
+- It is a room of the DAO chamber (`chamber.html#voices`) and not a tab. The Assembly's room leads there, and nothing
+  else does. So it stands behind the age door and is served on the adult site only.
+- It asks the server for nothing, so it can be read while the desk is away. No native speaker has read the 34
+  translations yet.

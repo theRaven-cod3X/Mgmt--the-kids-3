@@ -127,6 +127,220 @@ func (m *MsgStoreContractResponse) GetCodeId() uint64 {
 	return 0
 }
 
+type MsgOfferJobs struct {
+	// The account of the validator's operator.
+	Sender string `protobuf:"bytes,1,opt,name=sender,proto3" json:"sender,omitempty"`
+	// Any of "train", "answer", "characters" and "worlds".
+	Jobs []string `protobuf:"bytes,2,rep,name=jobs,proto3" json:"jobs,omitempty"`
+	// An account that may only report for this validator, so the operator's key stays off that computer. May be empty.
+	Helper string `protobuf:"bytes,3,opt,name=helper,proto3" json:"helper,omitempty"`
+}
+
+func (m *MsgOfferJobs) Reset()         { *m = MsgOfferJobs{} }
+func (m *MsgOfferJobs) String() string { return proto.CompactTextString(m) }
+func (*MsgOfferJobs) ProtoMessage()    {}
+func (*MsgOfferJobs) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{2}
+}
+func (m *MsgOfferJobs) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgOfferJobs) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgOfferJobs.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgOfferJobs) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgOfferJobs.Merge(m, src)
+}
+func (m *MsgOfferJobs) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgOfferJobs) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgOfferJobs.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgOfferJobs proto.InternalMessageInfo
+
+func (m *MsgOfferJobs) GetSender() string {
+	if m != nil {
+		return m.Sender
+	}
+	return ""
+}
+
+func (m *MsgOfferJobs) GetJobs() []string {
+	if m != nil {
+		return m.Jobs
+	}
+	return nil
+}
+
+func (m *MsgOfferJobs) GetHelper() string {
+	if m != nil {
+		return m.Helper
+	}
+	return ""
+}
+
+type MsgOfferJobsResponse struct {
+}
+
+func (m *MsgOfferJobsResponse) Reset()         { *m = MsgOfferJobsResponse{} }
+func (m *MsgOfferJobsResponse) String() string { return proto.CompactTextString(m) }
+func (*MsgOfferJobsResponse) ProtoMessage()    {}
+func (*MsgOfferJobsResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{3}
+}
+func (m *MsgOfferJobsResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgOfferJobsResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgOfferJobsResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgOfferJobsResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgOfferJobsResponse.Merge(m, src)
+}
+func (m *MsgOfferJobsResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgOfferJobsResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgOfferJobsResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgOfferJobsResponse proto.InternalMessageInfo
+
+type MsgReportWaiting struct {
+	// The operator's account or its helper's.
+	Sender   string `protobuf:"bytes,1,opt,name=sender,proto3" json:"sender,omitempty"`
+	Operator string `protobuf:"bytes,2,opt,name=operator,proto3" json:"operator,omitempty"`
+	// Seconds that all requests of a job waited there today, added up. Never what anybody asked. A later report on
+	// the same day replaces the earlier one.
+	Answer     uint32 `protobuf:"varint,3,opt,name=answer,proto3" json:"answer,omitempty"`
+	Characters uint32 `protobuf:"varint,4,opt,name=characters,proto3" json:"characters,omitempty"`
+	Worlds     uint32 `protobuf:"varint,5,opt,name=worlds,proto3" json:"worlds,omitempty"`
+}
+
+func (m *MsgReportWaiting) Reset()         { *m = MsgReportWaiting{} }
+func (m *MsgReportWaiting) String() string { return proto.CompactTextString(m) }
+func (*MsgReportWaiting) ProtoMessage()    {}
+func (*MsgReportWaiting) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{4}
+}
+func (m *MsgReportWaiting) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgReportWaiting) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgReportWaiting.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgReportWaiting) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgReportWaiting.Merge(m, src)
+}
+func (m *MsgReportWaiting) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgReportWaiting) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgReportWaiting.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgReportWaiting proto.InternalMessageInfo
+
+func (m *MsgReportWaiting) GetSender() string {
+	if m != nil {
+		return m.Sender
+	}
+	return ""
+}
+
+func (m *MsgReportWaiting) GetOperator() string {
+	if m != nil {
+		return m.Operator
+	}
+	return ""
+}
+
+func (m *MsgReportWaiting) GetAnswer() uint32 {
+	if m != nil {
+		return m.Answer
+	}
+	return 0
+}
+
+func (m *MsgReportWaiting) GetCharacters() uint32 {
+	if m != nil {
+		return m.Characters
+	}
+	return 0
+}
+
+func (m *MsgReportWaiting) GetWorlds() uint32 {
+	if m != nil {
+		return m.Worlds
+	}
+	return 0
+}
+
+type MsgReportWaitingResponse struct {
+}
+
+func (m *MsgReportWaitingResponse) Reset()         { *m = MsgReportWaitingResponse{} }
+func (m *MsgReportWaitingResponse) String() string { return proto.CompactTextString(m) }
+func (*MsgReportWaitingResponse) ProtoMessage()    {}
+func (*MsgReportWaitingResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{5}
+}
+func (m *MsgReportWaitingResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgReportWaitingResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgReportWaitingResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgReportWaitingResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgReportWaitingResponse.Merge(m, src)
+}
+func (m *MsgReportWaitingResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgReportWaitingResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgReportWaitingResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgReportWaitingResponse proto.InternalMessageInfo
+
 type MsgGrantLicence struct {
 	Authority string `protobuf:"bytes,1,opt,name=authority,proto3" json:"authority,omitempty"`
 	Operator  string `protobuf:"bytes,2,opt,name=operator,proto3" json:"operator,omitempty"`
@@ -138,7 +352,7 @@ func (m *MsgGrantLicence) Reset()         { *m = MsgGrantLicence{} }
 func (m *MsgGrantLicence) String() string { return proto.CompactTextString(m) }
 func (*MsgGrantLicence) ProtoMessage()    {}
 func (*MsgGrantLicence) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{2}
+	return fileDescriptor_5abd895bfed041c2, []int{6}
 }
 func (m *MsgGrantLicence) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -195,7 +409,7 @@ func (m *MsgGrantLicenceResponse) Reset()         { *m = MsgGrantLicenceResponse
 func (m *MsgGrantLicenceResponse) String() string { return proto.CompactTextString(m) }
 func (*MsgGrantLicenceResponse) ProtoMessage()    {}
 func (*MsgGrantLicenceResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{3}
+	return fileDescriptor_5abd895bfed041c2, []int{7}
 }
 func (m *MsgGrantLicenceResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -233,7 +447,7 @@ func (m *MsgRevokeLicence) Reset()         { *m = MsgRevokeLicence{} }
 func (m *MsgRevokeLicence) String() string { return proto.CompactTextString(m) }
 func (*MsgRevokeLicence) ProtoMessage()    {}
 func (*MsgRevokeLicence) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{4}
+	return fileDescriptor_5abd895bfed041c2, []int{8}
 }
 func (m *MsgRevokeLicence) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -283,7 +497,7 @@ func (m *MsgRevokeLicenceResponse) Reset()         { *m = MsgRevokeLicenceRespon
 func (m *MsgRevokeLicenceResponse) String() string { return proto.CompactTextString(m) }
 func (*MsgRevokeLicenceResponse) ProtoMessage()    {}
 func (*MsgRevokeLicenceResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{5}
+	return fileDescriptor_5abd895bfed041c2, []int{9}
 }
 func (m *MsgRevokeLicenceResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -327,7 +541,7 @@ func (m *MsgPostTask) Reset()         { *m = MsgPostTask{} }
 func (m *MsgPostTask) String() string { return proto.CompactTextString(m) }
 func (*MsgPostTask) ProtoMessage()    {}
 func (*MsgPostTask) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{6}
+	return fileDescriptor_5abd895bfed041c2, []int{10}
 }
 func (m *MsgPostTask) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -405,7 +619,7 @@ func (m *MsgPostTaskResponse) Reset()         { *m = MsgPostTaskResponse{} }
 func (m *MsgPostTaskResponse) String() string { return proto.CompactTextString(m) }
 func (*MsgPostTaskResponse) ProtoMessage()    {}
 func (*MsgPostTaskResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{7}
+	return fileDescriptor_5abd895bfed041c2, []int{11}
 }
 func (m *MsgPostTaskResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -443,7 +657,7 @@ func (m *MsgCancelTask) Reset()         { *m = MsgCancelTask{} }
 func (m *MsgCancelTask) String() string { return proto.CompactTextString(m) }
 func (*MsgCancelTask) ProtoMessage()    {}
 func (*MsgCancelTask) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{8}
+	return fileDescriptor_5abd895bfed041c2, []int{12}
 }
 func (m *MsgCancelTask) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -493,7 +707,7 @@ func (m *MsgCancelTaskResponse) Reset()         { *m = MsgCancelTaskResponse{} }
 func (m *MsgCancelTaskResponse) String() string { return proto.CompactTextString(m) }
 func (*MsgCancelTaskResponse) ProtoMessage()    {}
 func (*MsgCancelTaskResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{9}
+	return fileDescriptor_5abd895bfed041c2, []int{13}
 }
 func (m *MsgCancelTaskResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -533,7 +747,7 @@ func (m *MsgStakeTreasury) Reset()         { *m = MsgStakeTreasury{} }
 func (m *MsgStakeTreasury) String() string { return proto.CompactTextString(m) }
 func (*MsgStakeTreasury) ProtoMessage()    {}
 func (*MsgStakeTreasury) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{10}
+	return fileDescriptor_5abd895bfed041c2, []int{14}
 }
 func (m *MsgStakeTreasury) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -583,7 +797,7 @@ func (m *MsgStakeTreasuryResponse) Reset()         { *m = MsgStakeTreasuryRespon
 func (m *MsgStakeTreasuryResponse) String() string { return proto.CompactTextString(m) }
 func (*MsgStakeTreasuryResponse) ProtoMessage()    {}
 func (*MsgStakeTreasuryResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{11}
+	return fileDescriptor_5abd895bfed041c2, []int{15}
 }
 func (m *MsgStakeTreasuryResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -620,7 +834,7 @@ func (m *MsgShareTreasuryStake) Reset()         { *m = MsgShareTreasuryStake{} }
 func (m *MsgShareTreasuryStake) String() string { return proto.CompactTextString(m) }
 func (*MsgShareTreasuryStake) ProtoMessage()    {}
 func (*MsgShareTreasuryStake) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{12}
+	return fileDescriptor_5abd895bfed041c2, []int{16}
 }
 func (m *MsgShareTreasuryStake) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -663,7 +877,7 @@ func (m *MsgShareTreasuryStakeResponse) Reset()         { *m = MsgShareTreasuryS
 func (m *MsgShareTreasuryStakeResponse) String() string { return proto.CompactTextString(m) }
 func (*MsgShareTreasuryStakeResponse) ProtoMessage()    {}
 func (*MsgShareTreasuryStakeResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{13}
+	return fileDescriptor_5abd895bfed041c2, []int{17}
 }
 func (m *MsgShareTreasuryStakeResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -704,7 +918,7 @@ func (m *MsgFundPool) Reset()         { *m = MsgFundPool{} }
 func (m *MsgFundPool) String() string { return proto.CompactTextString(m) }
 func (*MsgFundPool) ProtoMessage()    {}
 func (*MsgFundPool) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{14}
+	return fileDescriptor_5abd895bfed041c2, []int{18}
 }
 func (m *MsgFundPool) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -761,7 +975,7 @@ func (m *MsgFundPoolResponse) Reset()         { *m = MsgFundPoolResponse{} }
 func (m *MsgFundPoolResponse) String() string { return proto.CompactTextString(m) }
 func (*MsgFundPoolResponse) ProtoMessage()    {}
 func (*MsgFundPoolResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{15}
+	return fileDescriptor_5abd895bfed041c2, []int{19}
 }
 func (m *MsgFundPoolResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -802,7 +1016,7 @@ func (m *MsgSubmitWork) Reset()         { *m = MsgSubmitWork{} }
 func (m *MsgSubmitWork) String() string { return proto.CompactTextString(m) }
 func (*MsgSubmitWork) ProtoMessage()    {}
 func (*MsgSubmitWork) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{16}
+	return fileDescriptor_5abd895bfed041c2, []int{20}
 }
 func (m *MsgSubmitWork) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -859,7 +1073,7 @@ func (m *MsgSubmitWorkResponse) Reset()         { *m = MsgSubmitWorkResponse{} }
 func (m *MsgSubmitWorkResponse) String() string { return proto.CompactTextString(m) }
 func (*MsgSubmitWorkResponse) ProtoMessage()    {}
 func (*MsgSubmitWorkResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{17}
+	return fileDescriptor_5abd895bfed041c2, []int{21}
 }
 func (m *MsgSubmitWorkResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -899,7 +1113,7 @@ func (m *MsgAcceptWork) Reset()         { *m = MsgAcceptWork{} }
 func (m *MsgAcceptWork) String() string { return proto.CompactTextString(m) }
 func (*MsgAcceptWork) ProtoMessage()    {}
 func (*MsgAcceptWork) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{18}
+	return fileDescriptor_5abd895bfed041c2, []int{22}
 }
 func (m *MsgAcceptWork) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -960,7 +1174,7 @@ func (m *MsgAcceptWorkResponse) Reset()         { *m = MsgAcceptWorkResponse{} }
 func (m *MsgAcceptWorkResponse) String() string { return proto.CompactTextString(m) }
 func (*MsgAcceptWorkResponse) ProtoMessage()    {}
 func (*MsgAcceptWorkResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{19}
+	return fileDescriptor_5abd895bfed041c2, []int{23}
 }
 func (m *MsgAcceptWorkResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1013,7 +1227,7 @@ func (m *MsgRecordWorld) Reset()         { *m = MsgRecordWorld{} }
 func (m *MsgRecordWorld) String() string { return proto.CompactTextString(m) }
 func (*MsgRecordWorld) ProtoMessage()    {}
 func (*MsgRecordWorld) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{20}
+	return fileDescriptor_5abd895bfed041c2, []int{24}
 }
 func (m *MsgRecordWorld) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1065,7 +1279,7 @@ func (m *MsgRecordWorldResponse) Reset()         { *m = MsgRecordWorldResponse{}
 func (m *MsgRecordWorldResponse) String() string { return proto.CompactTextString(m) }
 func (*MsgRecordWorldResponse) ProtoMessage()    {}
 func (*MsgRecordWorldResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{21}
+	return fileDescriptor_5abd895bfed041c2, []int{25}
 }
 func (m *MsgRecordWorldResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1109,7 +1323,7 @@ func (m *QueryWorldRequest) Reset()         { *m = QueryWorldRequest{} }
 func (m *QueryWorldRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryWorldRequest) ProtoMessage()    {}
 func (*QueryWorldRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{22}
+	return fileDescriptor_5abd895bfed041c2, []int{26}
 }
 func (m *QueryWorldRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1153,7 +1367,7 @@ func (m *QueryWorldResponse) Reset()         { *m = QueryWorldResponse{} }
 func (m *QueryWorldResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryWorldResponse) ProtoMessage()    {}
 func (*QueryWorldResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{23}
+	return fileDescriptor_5abd895bfed041c2, []int{27}
 }
 func (m *QueryWorldResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1196,7 +1410,7 @@ func (m *QueryLicencesRequest) Reset()         { *m = QueryLicencesRequest{} }
 func (m *QueryLicencesRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryLicencesRequest) ProtoMessage()    {}
 func (*QueryLicencesRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{24}
+	return fileDescriptor_5abd895bfed041c2, []int{28}
 }
 func (m *QueryLicencesRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1235,7 +1449,7 @@ func (m *QueryLicencesResponse) Reset()         { *m = QueryLicencesResponse{} }
 func (m *QueryLicencesResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryLicencesResponse) ProtoMessage()    {}
 func (*QueryLicencesResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{25}
+	return fileDescriptor_5abd895bfed041c2, []int{29}
 }
 func (m *QueryLicencesResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1294,7 +1508,7 @@ func (m *Licence) Reset()         { *m = Licence{} }
 func (m *Licence) String() string { return proto.CompactTextString(m) }
 func (*Licence) ProtoMessage()    {}
 func (*Licence) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{26}
+	return fileDescriptor_5abd895bfed041c2, []int{30}
 }
 func (m *Licence) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1365,7 +1579,7 @@ func (m *QueryReserveRequest) Reset()         { *m = QueryReserveRequest{} }
 func (m *QueryReserveRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryReserveRequest) ProtoMessage()    {}
 func (*QueryReserveRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{27}
+	return fileDescriptor_5abd895bfed041c2, []int{31}
 }
 func (m *QueryReserveRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1405,7 +1619,7 @@ func (m *QueryReserveResponse) Reset()         { *m = QueryReserveResponse{} }
 func (m *QueryReserveResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryReserveResponse) ProtoMessage()    {}
 func (*QueryReserveResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{28}
+	return fileDescriptor_5abd895bfed041c2, []int{32}
 }
 func (m *QueryReserveResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1455,7 +1669,7 @@ func (m *QueryTreasuryStakeRequest) Reset()         { *m = QueryTreasuryStakeReq
 func (m *QueryTreasuryStakeRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryTreasuryStakeRequest) ProtoMessage()    {}
 func (*QueryTreasuryStakeRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{29}
+	return fileDescriptor_5abd895bfed041c2, []int{33}
 }
 func (m *QueryTreasuryStakeRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1495,7 +1709,7 @@ func (m *QueryTreasuryStakeResponse) Reset()         { *m = QueryTreasuryStakeRe
 func (m *QueryTreasuryStakeResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryTreasuryStakeResponse) ProtoMessage()    {}
 func (*QueryTreasuryStakeResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{30}
+	return fileDescriptor_5abd895bfed041c2, []int{34}
 }
 func (m *QueryTreasuryStakeResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1545,7 +1759,7 @@ func (m *QueryFeeRequest) Reset()         { *m = QueryFeeRequest{} }
 func (m *QueryFeeRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryFeeRequest) ProtoMessage()    {}
 func (*QueryFeeRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{31}
+	return fileDescriptor_5abd895bfed041c2, []int{35}
 }
 func (m *QueryFeeRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1585,7 +1799,7 @@ func (m *QueryFeeResponse) Reset()         { *m = QueryFeeResponse{} }
 func (m *QueryFeeResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryFeeResponse) ProtoMessage()    {}
 func (*QueryFeeResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{32}
+	return fileDescriptor_5abd895bfed041c2, []int{36}
 }
 func (m *QueryFeeResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1635,7 +1849,7 @@ func (m *QueryTrainingRequest) Reset()         { *m = QueryTrainingRequest{} }
 func (m *QueryTrainingRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryTrainingRequest) ProtoMessage()    {}
 func (*QueryTrainingRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{33}
+	return fileDescriptor_5abd895bfed041c2, []int{37}
 }
 func (m *QueryTrainingRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1675,7 +1889,7 @@ func (m *QueryTrainingResponse) Reset()         { *m = QueryTrainingResponse{} }
 func (m *QueryTrainingResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryTrainingResponse) ProtoMessage()    {}
 func (*QueryTrainingResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{34}
+	return fileDescriptor_5abd895bfed041c2, []int{38}
 }
 func (m *QueryTrainingResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1718,6 +1932,216 @@ func (m *QueryTrainingResponse) GetPromised() string {
 	return ""
 }
 
+type QueryJobsRequest struct {
+}
+
+func (m *QueryJobsRequest) Reset()         { *m = QueryJobsRequest{} }
+func (m *QueryJobsRequest) String() string { return proto.CompactTextString(m) }
+func (*QueryJobsRequest) ProtoMessage()    {}
+func (*QueryJobsRequest) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{39}
+}
+func (m *QueryJobsRequest) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *QueryJobsRequest) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_QueryJobsRequest.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *QueryJobsRequest) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_QueryJobsRequest.Merge(m, src)
+}
+func (m *QueryJobsRequest) XXX_Size() int {
+	return m.Size()
+}
+func (m *QueryJobsRequest) XXX_DiscardUnknown() {
+	xxx_messageInfo_QueryJobsRequest.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_QueryJobsRequest proto.InternalMessageInfo
+
+type QueryJobsResponse struct {
+	Workers []Worker `protobuf:"bytes,1,rep,name=workers,proto3" json:"workers"`
+}
+
+func (m *QueryJobsResponse) Reset()         { *m = QueryJobsResponse{} }
+func (m *QueryJobsResponse) String() string { return proto.CompactTextString(m) }
+func (*QueryJobsResponse) ProtoMessage()    {}
+func (*QueryJobsResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{40}
+}
+func (m *QueryJobsResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *QueryJobsResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_QueryJobsResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *QueryJobsResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_QueryJobsResponse.Merge(m, src)
+}
+func (m *QueryJobsResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *QueryJobsResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_QueryJobsResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_QueryJobsResponse proto.InternalMessageInfo
+
+func (m *QueryJobsResponse) GetWorkers() []Worker {
+	if m != nil {
+		return m.Workers
+	}
+	return nil
+}
+
+// Worker is a validator that offers jobs, and the one that comes first there today.
+type Worker struct {
+	Operator string   `protobuf:"bytes,1,opt,name=operator,proto3" json:"operator,omitempty"`
+	Jobs     []string `protobuf:"bytes,2,rep,name=jobs,proto3" json:"jobs,omitempty"`
+	Helper   string   `protobuf:"bytes,3,opt,name=helper,proto3" json:"helper,omitempty"`
+	// The job of today. Empty for a validator that is away or offered its jobs after today's sharing.
+	Duty string `protobuf:"bytes,4,opt,name=duty,proto3" json:"duty,omitempty"`
+	// The training task, if that is the job.
+	Task string `protobuf:"bytes,5,opt,name=task,proto3" json:"task,omitempty"`
+	// On how many days this validator has trained.
+	Trained uint32 `protobuf:"varint,6,opt,name=trained,proto3" json:"trained,omitempty"`
+	// The day of its last report, counted from 1 January 1970, and what it said.
+	Reported   int64  `protobuf:"varint,7,opt,name=reported,proto3" json:"reported,omitempty"`
+	Answer     uint32 `protobuf:"varint,8,opt,name=answer,proto3" json:"answer,omitempty"`
+	Characters uint32 `protobuf:"varint,9,opt,name=characters,proto3" json:"characters,omitempty"`
+	Worlds     uint32 `protobuf:"varint,10,opt,name=worlds,proto3" json:"worlds,omitempty"`
+	// Micro-dukáty this validator has earned with these jobs, without the pay for training.
+	Earned string `protobuf:"bytes,11,opt,name=earned,proto3" json:"earned,omitempty"`
+}
+
+func (m *Worker) Reset()         { *m = Worker{} }
+func (m *Worker) String() string { return proto.CompactTextString(m) }
+func (*Worker) ProtoMessage()    {}
+func (*Worker) Descriptor() ([]byte, []int) {
+	return fileDescriptor_5abd895bfed041c2, []int{41}
+}
+func (m *Worker) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *Worker) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_Worker.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *Worker) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_Worker.Merge(m, src)
+}
+func (m *Worker) XXX_Size() int {
+	return m.Size()
+}
+func (m *Worker) XXX_DiscardUnknown() {
+	xxx_messageInfo_Worker.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_Worker proto.InternalMessageInfo
+
+func (m *Worker) GetOperator() string {
+	if m != nil {
+		return m.Operator
+	}
+	return ""
+}
+
+func (m *Worker) GetJobs() []string {
+	if m != nil {
+		return m.Jobs
+	}
+	return nil
+}
+
+func (m *Worker) GetHelper() string {
+	if m != nil {
+		return m.Helper
+	}
+	return ""
+}
+
+func (m *Worker) GetDuty() string {
+	if m != nil {
+		return m.Duty
+	}
+	return ""
+}
+
+func (m *Worker) GetTask() string {
+	if m != nil {
+		return m.Task
+	}
+	return ""
+}
+
+func (m *Worker) GetTrained() uint32 {
+	if m != nil {
+		return m.Trained
+	}
+	return 0
+}
+
+func (m *Worker) GetReported() int64 {
+	if m != nil {
+		return m.Reported
+	}
+	return 0
+}
+
+func (m *Worker) GetAnswer() uint32 {
+	if m != nil {
+		return m.Answer
+	}
+	return 0
+}
+
+func (m *Worker) GetCharacters() uint32 {
+	if m != nil {
+		return m.Characters
+	}
+	return 0
+}
+
+func (m *Worker) GetWorlds() uint32 {
+	if m != nil {
+		return m.Worlds
+	}
+	return 0
+}
+
+func (m *Worker) GetEarned() string {
+	if m != nil {
+		return m.Earned
+	}
+	return ""
+}
+
 type QueryTaskRequest struct {
 	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 }
@@ -1726,7 +2150,7 @@ func (m *QueryTaskRequest) Reset()         { *m = QueryTaskRequest{} }
 func (m *QueryTaskRequest) String() string { return proto.CompactTextString(m) }
 func (*QueryTaskRequest) ProtoMessage()    {}
 func (*QueryTaskRequest) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{35}
+	return fileDescriptor_5abd895bfed041c2, []int{42}
 }
 func (m *QueryTaskRequest) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1770,7 +2194,7 @@ func (m *QueryTaskResponse) Reset()         { *m = QueryTaskResponse{} }
 func (m *QueryTaskResponse) String() string { return proto.CompactTextString(m) }
 func (*QueryTaskResponse) ProtoMessage()    {}
 func (*QueryTaskResponse) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{36}
+	return fileDescriptor_5abd895bfed041c2, []int{43}
 }
 func (m *QueryTaskResponse) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1824,7 +2248,7 @@ func (m *Task) Reset()         { *m = Task{} }
 func (m *Task) String() string { return proto.CompactTextString(m) }
 func (*Task) ProtoMessage()    {}
 func (*Task) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{37}
+	return fileDescriptor_5abd895bfed041c2, []int{44}
 }
 func (m *Task) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1921,7 +2345,7 @@ func (m *GenesisState) Reset()         { *m = GenesisState{} }
 func (m *GenesisState) String() string { return proto.CompactTextString(m) }
 func (*GenesisState) ProtoMessage()    {}
 func (*GenesisState) Descriptor() ([]byte, []int) {
-	return fileDescriptor_5abd895bfed041c2, []int{38}
+	return fileDescriptor_5abd895bfed041c2, []int{45}
 }
 func (m *GenesisState) XXX_Unmarshal(b []byte) error {
 	return m.Unmarshal(b)
@@ -1974,6 +2398,10 @@ func (m *GenesisState) GetWorlds() []string {
 func init() {
 	proto.RegisterType((*MsgStoreContract)(nil), "pip.dukat.v1.MsgStoreContract")
 	proto.RegisterType((*MsgStoreContractResponse)(nil), "pip.dukat.v1.MsgStoreContractResponse")
+	proto.RegisterType((*MsgOfferJobs)(nil), "pip.dukat.v1.MsgOfferJobs")
+	proto.RegisterType((*MsgOfferJobsResponse)(nil), "pip.dukat.v1.MsgOfferJobsResponse")
+	proto.RegisterType((*MsgReportWaiting)(nil), "pip.dukat.v1.MsgReportWaiting")
+	proto.RegisterType((*MsgReportWaitingResponse)(nil), "pip.dukat.v1.MsgReportWaitingResponse")
 	proto.RegisterType((*MsgGrantLicence)(nil), "pip.dukat.v1.MsgGrantLicence")
 	proto.RegisterType((*MsgGrantLicenceResponse)(nil), "pip.dukat.v1.MsgGrantLicenceResponse")
 	proto.RegisterType((*MsgRevokeLicence)(nil), "pip.dukat.v1.MsgRevokeLicence")
@@ -2007,6 +2435,9 @@ func init() {
 	proto.RegisterType((*QueryFeeResponse)(nil), "pip.dukat.v1.QueryFeeResponse")
 	proto.RegisterType((*QueryTrainingRequest)(nil), "pip.dukat.v1.QueryTrainingRequest")
 	proto.RegisterType((*QueryTrainingResponse)(nil), "pip.dukat.v1.QueryTrainingResponse")
+	proto.RegisterType((*QueryJobsRequest)(nil), "pip.dukat.v1.QueryJobsRequest")
+	proto.RegisterType((*QueryJobsResponse)(nil), "pip.dukat.v1.QueryJobsResponse")
+	proto.RegisterType((*Worker)(nil), "pip.dukat.v1.Worker")
 	proto.RegisterType((*QueryTaskRequest)(nil), "pip.dukat.v1.QueryTaskRequest")
 	proto.RegisterType((*QueryTaskResponse)(nil), "pip.dukat.v1.QueryTaskResponse")
 	proto.RegisterType((*Task)(nil), "pip.dukat.v1.Task")
@@ -2016,103 +2447,119 @@ func init() {
 func init() { proto.RegisterFile("pip/dukat/v1/dukat.proto", fileDescriptor_5abd895bfed041c2) }
 
 var fileDescriptor_5abd895bfed041c2 = []byte{
-	// 1523 bytes of a gzipped FileDescriptorProto
-	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0xa4, 0x58, 0x49, 0x6f, 0xdb, 0xc6,
-	0x17, 0x37, 0x2d, 0xc9, 0x96, 0x9f, 0xb7, 0x98, 0x7f, 0x2f, 0x0a, 0x9d, 0xc8, 0x32, 0x9d, 0xbf,
-	0x63, 0xb8, 0xb1, 0x85, 0xd8, 0x87, 0x02, 0xbe, 0x65, 0x69, 0x96, 0xa2, 0x0e, 0x1c, 0xda, 0x80,
-	0x8b, 0xa2, 0x80, 0x3b, 0x26, 0x27, 0x14, 0x2b, 0x8a, 0xa3, 0xce, 0x90, 0x36, 0x82, 0x1e, 0x1a,
-	0xf4, 0xd0, 0x43, 0x4f, 0xfd, 0x20, 0x3d, 0xe4, 0x33, 0xf4, 0x94, 0x63, 0x0e, 0x3d, 0xf4, 0x54,
-	0x14, 0xc9, 0x21, 0xe8, 0xb7, 0x28, 0x66, 0x38, 0x1c, 0x6e, 0x92, 0xdc, 0x22, 0x17, 0x83, 0x6f,
-	0x99, 0xf7, 0x7e, 0xf3, 0xe6, 0x6d, 0x16, 0x34, 0xfa, 0x5e, 0xbf, 0xed, 0x44, 0x5d, 0x14, 0xb6,
-	0x2f, 0xee, 0xc6, 0x1f, 0xbb, 0x7d, 0x4a, 0x42, 0xa2, 0xcf, 0xf4, 0xbd, 0xfe, 0x6e, 0xcc, 0xb8,
-	0xb8, 0x6b, 0x2c, 0xa0, 0x9e, 0x17, 0x90, 0xb6, 0xf8, 0x1b, 0x2b, 0x18, 0x2b, 0x36, 0x61, 0x3d,
-	0xc2, 0xda, 0x3d, 0xe6, 0xf2, 0xb3, 0x3d, 0xe6, 0x4a, 0xc1, 0xa2, 0x4b, 0x5c, 0x22, 0x3e, 0xdb,
-	0xfc, 0x2b, 0xe6, 0x9a, 0x08, 0xae, 0x1d, 0x32, 0xf7, 0x38, 0x24, 0x14, 0x3f, 0x20, 0x41, 0x48,
-	0x91, 0x1d, 0xea, 0xcb, 0x30, 0xc1, 0x70, 0xe0, 0x60, 0xda, 0xd0, 0x5a, 0xda, 0xd6, 0x94, 0x25,
-	0x29, 0x5d, 0x87, 0xea, 0x25, 0x62, 0xbd, 0xc6, 0x78, 0x4b, 0xdb, 0x9a, 0xb1, 0xc4, 0xf7, 0xc1,
-	0xfa, 0x8f, 0x1f, 0x5e, 0x6f, 0x4b, 0x85, 0x9f, 0x3f, 0xbc, 0xde, 0x5e, 0xe0, 0xc8, 0x73, 0xe6,
-	0xcc, 0x7d, 0x68, 0x14, 0x5d, 0x58, 0x98, 0xf5, 0x49, 0xc0, 0xb0, 0xbe, 0x02, 0x93, 0x36, 0x71,
-	0xf0, 0x99, 0xe7, 0x08, 0x5f, 0x55, 0x6b, 0x82, 0x93, 0x4f, 0x1d, 0xf3, 0x27, 0x0d, 0xe6, 0x0f,
-	0x99, 0xfb, 0x98, 0xa2, 0x20, 0xfc, 0xc2, 0xb3, 0x71, 0x60, 0x63, 0xfd, 0x06, 0x4c, 0xa1, 0x28,
-	0xec, 0x10, 0xea, 0x85, 0x2f, 0x25, 0xb4, 0x94, 0xa1, 0x1b, 0x50, 0x27, 0x7d, 0x4c, 0x51, 0x48,
-	0xa8, 0x40, 0x38, 0x65, 0x29, 0x5a, 0x5f, 0x84, 0x5a, 0x14, 0x84, 0x9e, 0xdf, 0xa8, 0xb4, 0xb4,
-	0xad, 0x8a, 0x15, 0x13, 0x07, 0x1b, 0x1c, 0x7b, 0x6a, 0x81, 0xc3, 0xbf, 0xc6, 0xe1, 0x67, 0x9d,
-	0x9a, 0xd7, 0x61, 0xa5, 0x80, 0x23, 0x01, 0x6f, 0x52, 0x11, 0x3b, 0x0b, 0x5f, 0x90, 0x2e, 0xfe,
-	0x68, 0x8c, 0x07, 0xb7, 0xca, 0x68, 0x44, 0x30, 0x73, 0xf6, 0x4d, 0x43, 0x04, 0x33, 0xc7, 0x53,
-	0x78, 0x7e, 0xd7, 0x60, 0xfa, 0x90, 0xb9, 0x47, 0x84, 0x85, 0x27, 0x88, 0x75, 0xaf, 0xc0, 0x32,
-	0x07, 0xe3, 0x9e, 0x23, 0x51, 0x8c, 0x7b, 0x0e, 0x7f, 0x75, 0x8a, 0x2f, 0x11, 0x75, 0x44, 0x90,
-	0xa6, 0x2c, 0x49, 0xe9, 0xab, 0x30, 0xc5, 0xfa, 0xd8, 0x3e, 0xeb, 0x20, 0xd6, 0x69, 0x54, 0x63,
-	0xd0, 0x9c, 0xf1, 0x04, 0xb1, 0x8e, 0xde, 0x80, 0x49, 0x14, 0x39, 0x1e, 0xbf, 0x4f, 0x4d, 0x88,
-	0x12, 0x52, 0xbf, 0x0d, 0xf3, 0x21, 0x45, 0x5e, 0x80, 0x29, 0x3b, 0x0b, 0x30, 0x76, 0xb0, 0xd3,
-	0x98, 0x68, 0x69, 0x5b, 0xb3, 0xd6, 0x5c, 0xc2, 0x7e, 0x26, 0xb8, 0x07, 0x6b, 0xe5, 0x7b, 0xf3,
-	0x24, 0x6f, 0x27, 0xd7, 0x30, 0x97, 0xe0, 0x7f, 0x99, 0x5b, 0xa9, 0xdb, 0x7e, 0x03, 0xb3, 0x87,
-	0xcc, 0x7d, 0x80, 0x02, 0x1b, 0xfb, 0xff, 0xfd, 0xba, 0x71, 0xe2, 0xe6, 0xdd, 0xce, 0x71, 0xb7,
-	0xa9, 0x41, 0x73, 0x05, 0x96, 0x72, 0x1e, 0x94, 0xeb, 0x40, 0x16, 0x0d, 0xea, 0xe2, 0x13, 0x8a,
-	0x11, 0x8b, 0xe8, 0xcb, 0x2b, 0xbc, 0x2f, 0xc3, 0x04, 0xea, 0x91, 0x28, 0x08, 0x25, 0x02, 0x49,
-	0x0d, 0x7d, 0xf4, 0x9c, 0x6d, 0xf9, 0xe8, 0x39, 0x9e, 0xc2, 0x72, 0x2a, 0x40, 0x1e, 0x77, 0x10,
-	0x55, 0x32, 0xa1, 0x38, 0xac, 0x8a, 0x0f, 0x36, 0x0b, 0x15, 0xbb, 0x2c, 0xfc, 0x95, 0xce, 0x9b,
-	0x6b, 0x70, 0x73, 0xa0, 0x61, 0xe5, 0x99, 0x88, 0x6c, 0x7b, 0x14, 0x05, 0xce, 0x11, 0x21, 0xfe,
-	0xa8, 0xae, 0xd1, 0x27, 0xc4, 0x97, 0x17, 0xaf, 0xf6, 0xa5, 0xae, 0x0c, 0x47, 0x25, 0x17, 0x8e,
-	0x1b, 0x05, 0x6c, 0x22, 0x11, 0x12, 0x0f, 0x32, 0x11, 0x12, 0x32, 0xf3, 0x1a, 0x3c, 0x11, 0x8e,
-	0xa3, 0xf3, 0x9e, 0x17, 0x9e, 0x12, 0xda, 0xe5, 0x49, 0x29, 0x73, 0x4c, 0x42, 0x49, 0xc8, 0x52,
-	0xce, 0xeb, 0x50, 0x65, 0x18, 0xf9, 0x12, 0x85, 0xf8, 0x8e, 0xf3, 0x31, 0x39, 0xa1, 0xd2, 0x22,
-	0x35, 0x2f, 0xd3, 0x22, 0x65, 0x28, 0x20, 0xdf, 0x0b, 0x20, 0xf7, 0x6c, 0x1b, 0xf7, 0x15, 0x90,
-	0xa4, 0x3a, 0xb4, 0x7c, 0x75, 0x14, 0x81, 0xac, 0xc1, 0x34, 0xc5, 0x2c, 0xf2, 0xc3, 0xb8, 0xcc,
-	0x62, 0x3c, 0x10, 0xb3, 0x78, 0xa1, 0x49, 0x54, 0xf2, 0xb8, 0x42, 0x95, 0xfa, 0x32, 0x9f, 0x0a,
-	0x54, 0x29, 0x43, 0xb5, 0x58, 0x03, 0xea, 0x49, 0xc5, 0x35, 0xb4, 0x56, 0x85, 0x97, 0x6f, 0x42,
-	0xf3, 0xbe, 0xc8, 0xf8, 0x03, 0x4b, 0x24, 0x31, 0x61, 0x9e, 0xc1, 0x9c, 0xe8, 0x31, 0x36, 0xa1,
-	0xce, 0x29, 0xa1, 0xbe, 0x33, 0xf4, 0x6d, 0x17, 0xa1, 0x76, 0xc9, 0x15, 0x92, 0xf3, 0x82, 0x88,
-	0xb1, 0x66, 0x5e, 0x71, 0x3e, 0x6e, 0x63, 0xca, 0x9c, 0x79, 0x07, 0x96, 0xf3, 0x0e, 0x14, 0x58,
-	0x3e, 0x62, 0x08, 0xed, 0xca, 0x61, 0x20, 0xbe, 0xcd, 0x0d, 0x58, 0x78, 0x1e, 0x61, 0xfa, 0x52,
-	0x6a, 0x7e, 0x17, 0x61, 0x16, 0xca, 0x00, 0x6a, 0x49, 0x00, 0xcd, 0x6d, 0xd0, 0xb3, 0x4a, 0xd2,
-	0x9c, 0xc2, 0xa7, 0x65, 0xf0, 0x99, 0xcb, 0xb0, 0x28, 0x74, 0x65, 0xff, 0x64, 0xd2, 0xa6, 0x49,
-	0x60, 0xa9, 0xc0, 0x97, 0x66, 0x3e, 0x85, 0xba, 0x2f, 0x79, 0x22, 0x84, 0xd3, 0x7b, 0x4b, 0xbb,
-	0xd9, 0x39, 0xbc, 0x2b, 0x4f, 0xdc, 0xaf, 0xbe, 0xf9, 0x73, 0x6d, 0xcc, 0x52, 0xca, 0xfa, 0x4d,
-	0x00, 0x8a, 0x6d, 0xe4, 0xfb, 0x67, 0x4e, 0xc4, 0x83, 0xcc, 0xa3, 0x3f, 0x15, 0x73, 0x1e, 0x46,
-	0xd8, 0xfc, 0x01, 0x26, 0xe5, 0xc9, 0xdc, 0x64, 0xd0, 0x86, 0x4d, 0xaf, 0xf1, 0xcc, 0xf4, 0xe2,
-	0xc9, 0x45, 0xc5, 0x18, 0x88, 0x1b, 0x76, 0xdd, 0x4a, 0x48, 0x1e, 0x44, 0xdf, 0xc3, 0x8e, 0x68,
-	0xd6, 0x75, 0x4b, 0x7c, 0x73, 0x1b, 0xdf, 0x22, 0xcf, 0x67, 0x8d, 0x5a, 0xab, 0xc2, 0x6d, 0x08,
-	0x82, 0x57, 0x94, 0xb8, 0xb1, 0x85, 0x19, 0xa6, 0x17, 0x38, 0x09, 0xc4, 0x43, 0x58, 0xcc, 0xb3,
-	0x65, 0x1c, 0x1a, 0x30, 0x79, 0x8e, 0x7c, 0xde, 0x0f, 0x93, 0x7c, 0x96, 0x24, 0x77, 0x49, 0x2e,
-	0x71, 0x92, 0x07, 0xe2, 0xdb, 0x5c, 0x85, 0xeb, 0xc2, 0x4a, 0xa1, 0x7b, 0xc4, 0x2e, 0x4e, 0xc0,
-	0x18, 0x24, 0x4c, 0x1d, 0x39, 0xd8, 0xf6, 0xf8, 0xd0, 0x90, 0x8e, 0x24, 0xc9, 0xdb, 0xac, 0x83,
-	0x7d, 0xec, 0xa2, 0x50, 0x79, 0x4b, 0x19, 0xe6, 0x02, 0xcc, 0x0b, 0xab, 0x8f, 0xb0, 0x72, 0xf4,
-	0x19, 0x5c, 0x4b, 0x59, 0xd2, 0xfc, 0x2a, 0x4c, 0xb9, 0x88, 0x9d, 0xf5, 0xa9, 0xa7, 0x6e, 0x52,
-	0x77, 0x11, 0x3b, 0xe2, 0x34, 0x8f, 0xd4, 0x0b, 0x9f, 0xa8, 0x01, 0x1d, 0x13, 0x2a, 0x67, 0x4e,
-	0x78, 0xe9, 0x78, 0x81, 0x9b, 0x98, 0x3f, 0x84, 0xa5, 0x02, 0xff, 0xca, 0x58, 0x19, 0x50, 0xef,
-	0x53, 0xd2, 0xf3, 0x98, 0xba, 0x81, 0xa2, 0x4d, 0x53, 0xa2, 0x8d, 0xc7, 0xcd, 0xe0, 0x54, 0xbf,
-	0x07, 0x0b, 0x19, 0x1d, 0xe9, 0xee, 0x0e, 0x54, 0x43, 0xc4, 0xe2, 0xc2, 0x99, 0xde, 0xd3, 0xf3,
-	0xe9, 0xc9, 0x35, 0x65, 0x6e, 0x0a, 0x2d, 0xf3, 0x6f, 0x0d, 0xaa, 0x9c, 0x59, 0xb4, 0x9d, 0x59,
-	0x02, 0xc6, 0x87, 0x2f, 0x01, 0x95, 0xe1, 0x4b, 0x40, 0xf5, 0xca, 0x25, 0xa0, 0x36, 0x68, 0x09,
-	0xd0, 0x5b, 0x30, 0xcd, 0x78, 0x43, 0x65, 0xcc, 0x23, 0x01, 0x93, 0x9b, 0x42, 0x96, 0xc5, 0x91,
-	0xd9, 0x3e, 0xe1, 0x31, 0x9b, 0x14, 0x69, 0x2d, 0xa9, 0x62, 0xe7, 0xac, 0x17, 0x3b, 0xa7, 0xf9,
-	0x4a, 0x83, 0x99, 0xc7, 0x38, 0xc0, 0xcc, 0x63, 0xc7, 0x21, 0x0a, 0x3f, 0xa2, 0x9a, 0xd7, 0x60,
-	0x3a, 0xc0, 0x17, 0x98, 0x9e, 0x31, 0x9e, 0xac, 0xb2, 0x9c, 0x41, 0xb0, 0xd4, 0xc8, 0x15, 0x1d,
-	0x86, 0x35, 0x2a, 0x42, 0x26, 0xa9, 0xbd, 0x5f, 0x27, 0xa1, 0x72, 0xc8, 0x5c, 0xfd, 0x39, 0x4c,
-	0x67, 0xbb, 0xea, 0x8d, 0xbc, 0xdb, 0x7c, 0x4b, 0x34, 0x6e, 0x8d, 0x92, 0xaa, 0x77, 0x3f, 0x81,
-	0x99, 0xdc, 0x8e, 0x7c, 0xb3, 0x74, 0x2a, 0x2b, 0x36, 0xfe, 0x3f, 0x52, 0xac, 0xac, 0x9e, 0xc2,
-	0x6c, 0x7e, 0xad, 0x6d, 0x0e, 0x00, 0x93, 0x91, 0x1b, 0x9b, 0xa3, 0xe5, 0xca, 0xf0, 0x13, 0xa8,
-	0xab, 0xf5, 0xf4, 0x7a, 0xe9, 0x4c, 0x22, 0x32, 0xd6, 0x87, 0x8a, 0x94, 0xa5, 0x67, 0x00, 0x99,
-	0xdd, 0x6f, 0xb5, 0x74, 0x20, 0x15, 0x1a, 0x1b, 0x23, 0x84, 0xd9, 0x2b, 0xe7, 0x17, 0xba, 0xf2,
-	0x95, 0x73, 0x72, 0x63, 0x73, 0xb4, 0x5c, 0x19, 0x7e, 0x01, 0xfa, 0x80, 0xed, 0xac, 0x8c, 0xa9,
-	0xac, 0x64, 0x7c, 0xf2, 0x2f, 0x94, 0xb2, 0xa1, 0x55, 0xbb, 0x58, 0x39, 0xb4, 0x89, 0xc8, 0x58,
-	0x1f, 0x2a, 0xca, 0x86, 0x36, 0xb3, 0x4d, 0x95, 0x43, 0x9b, 0x0a, 0x8d, 0x8d, 0x11, 0xc2, 0xac,
-	0xbd, 0xcc, 0x52, 0x54, 0xb6, 0x97, 0x0a, 0x8d, 0x8d, 0x11, 0xc2, 0xfc, 0x53, 0x65, 0xff, 0x61,
-	0x1d, 0xf4, 0x54, 0x19, 0xb9, 0xb1, 0x39, 0x5a, 0x9e, 0x18, 0x36, 0x6a, 0xaf, 0x3e, 0xbc, 0xde,
-	0xd6, 0xf6, 0x7e, 0xab, 0x42, 0x4d, 0x74, 0x58, 0xfd, 0x73, 0xa8, 0xc5, 0xa5, 0xba, 0x96, 0xb7,
-	0x50, 0xda, 0x47, 0x8c, 0xd6, 0x70, 0x05, 0x89, 0xfa, 0x18, 0xea, 0xc9, 0x62, 0xa1, 0x9b, 0x03,
-	0xb4, 0x0b, 0xdb, 0x88, 0xb1, 0x31, 0x52, 0x47, 0x1a, 0x3d, 0x82, 0x49, 0x39, 0xa4, 0xf5, 0xf5,
-	0x01, 0xfa, 0xf9, 0xb9, 0x6e, 0x98, 0xa3, 0x54, 0xa4, 0xc5, 0x73, 0x98, 0xcd, 0x67, 0xea, 0xed,
-	0x01, 0x87, 0x06, 0x8d, 0x74, 0x63, 0xeb, 0x6a, 0x45, 0xe9, 0xe3, 0x21, 0x54, 0x1e, 0xe1, 0x52,
-	0xaf, 0x2a, 0x4c, 0x6e, 0xa3, 0x39, 0x4c, 0x9c, 0x06, 0x34, 0x99, 0xba, 0x03, 0x03, 0x5a, 0x18,
-	0xd5, 0xc6, 0xc6, 0x48, 0x1d, 0x69, 0xf4, 0xb1, 0x1c, 0x8c, 0x83, 0x9c, 0x67, 0x86, 0xb2, 0xb1,
-	0x36, 0x54, 0x1e, 0x1b, 0xba, 0xff, 0xf5, 0x9b, 0x77, 0x4d, 0xed, 0xed, 0xbb, 0xa6, 0xf6, 0xd7,
-	0xbb, 0xa6, 0xf6, 0xcb, 0xfb, 0xe6, 0xd8, 0xdb, 0xf7, 0xcd, 0xb1, 0x3f, 0xde, 0x37, 0xc7, 0xbe,
-	0xba, 0xef, 0x7a, 0x61, 0x27, 0x3a, 0xdf, 0xb5, 0x49, 0xaf, 0x1d, 0x76, 0xb0, 0x85, 0x2e, 0x70,
-	0xb0, 0x63, 0x13, 0x67, 0xff, 0xcb, 0xf6, 0xa1, 0xdb, 0x0b, 0x77, 0x76, 0xc2, 0x0e, 0xde, 0xe9,
-	0x7a, 0x0e, 0xdb, 0xd9, 0x6f, 0x87, 0x84, 0xf8, 0x2c, 0xfe, 0x01, 0x68, 0xc7, 0xee, 0x20, 0x2f,
-	0x88, 0xbf, 0xcf, 0x27, 0xc4, 0xaf, 0x37, 0xfb, 0xff, 0x0c, 0x00, 0x99, 0xae, 0xf7, 0x63, 0x29,
-	0x12, 0x00, 0x00,
+	// 1777 bytes of a gzipped FileDescriptorProto
+	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0xa4, 0x58, 0x4f, 0x6f, 0xdb, 0xc8,
+	0x15, 0x0f, 0x2d, 0xc9, 0x96, 0x9e, 0xec, 0x24, 0x66, 0xed, 0x44, 0x61, 0x12, 0xd9, 0xa1, 0xb7,
+	0xde, 0x20, 0x5d, 0x5b, 0x58, 0xa7, 0x40, 0x01, 0xdf, 0x36, 0x9b, 0x26, 0x9b, 0x6d, 0xb5, 0xcd,
+	0xd2, 0x06, 0x5c, 0x14, 0x05, 0xdc, 0x31, 0x39, 0xa1, 0x18, 0x51, 0x1c, 0xed, 0x0c, 0x65, 0xc3,
+	0xe8, 0xa1, 0x8b, 0x1e, 0x7a, 0x68, 0x2f, 0x3d, 0xf5, 0x73, 0xe4, 0xda, 0x6f, 0xb0, 0xc7, 0x45,
+	0xd1, 0x43, 0x4f, 0x45, 0x91, 0x1c, 0x82, 0x7e, 0x8b, 0x62, 0xfe, 0x70, 0x38, 0x14, 0x29, 0xba,
+	0x8b, 0x5c, 0x84, 0x79, 0x7f, 0xe6, 0xbd, 0xdf, 0xbc, 0x79, 0xf3, 0xde, 0x13, 0xa1, 0x37, 0x8d,
+	0xa6, 0x83, 0x60, 0x36, 0x46, 0xe9, 0xe0, 0xfc, 0x53, 0xb9, 0xd8, 0x9f, 0x52, 0x92, 0x12, 0x7b,
+	0x75, 0x1a, 0x4d, 0xf7, 0x25, 0xe3, 0xfc, 0x53, 0x67, 0x1d, 0x4d, 0xa2, 0x84, 0x0c, 0xc4, 0xaf,
+	0x54, 0x70, 0x6e, 0xfb, 0x84, 0x4d, 0x08, 0x1b, 0x4c, 0x58, 0xc8, 0xf7, 0x4e, 0x58, 0xa8, 0x04,
+	0x1b, 0x21, 0x09, 0x89, 0x58, 0x0e, 0xf8, 0x4a, 0x72, 0x5d, 0x04, 0x37, 0x87, 0x2c, 0x3c, 0x4a,
+	0x09, 0xc5, 0x9f, 0x93, 0x24, 0xa5, 0xc8, 0x4f, 0xed, 0x5b, 0xb0, 0xcc, 0x70, 0x12, 0x60, 0xda,
+	0xb3, 0xb6, 0xad, 0x87, 0x1d, 0x4f, 0x51, 0xb6, 0x0d, 0xcd, 0x0b, 0xc4, 0x26, 0xbd, 0xa5, 0x6d,
+	0xeb, 0xe1, 0xaa, 0x27, 0xd6, 0x87, 0x0f, 0xfe, 0xf8, 0xfe, 0xcd, 0x23, 0xa5, 0xf0, 0xe7, 0xf7,
+	0x6f, 0x1e, 0xad, 0x73, 0xe4, 0x05, 0x73, 0xee, 0x63, 0xe8, 0xcd, 0xbb, 0xf0, 0x30, 0x9b, 0x92,
+	0x84, 0x61, 0xfb, 0x36, 0xac, 0xf8, 0x24, 0xc0, 0xa7, 0x51, 0x20, 0x7c, 0x35, 0xbd, 0x65, 0x4e,
+	0xbe, 0x08, 0xdc, 0x6f, 0x60, 0x75, 0xc8, 0xc2, 0x5f, 0xbd, 0x7a, 0x85, 0xe9, 0x97, 0xe4, 0x8c,
+	0xd5, 0x61, 0x7a, 0x4d, 0xce, 0x58, 0x6f, 0x69, 0xbb, 0xf1, 0xb0, 0xe3, 0x35, 0x5f, 0x2b, 0xdd,
+	0x11, 0x8e, 0xa7, 0x98, 0xf6, 0x1a, 0x52, 0x57, 0x52, 0x87, 0xf7, 0xe7, 0xb0, 0xae, 0x71, 0xac,
+	0xda, 0x85, 0x7b, 0x0b, 0x36, 0x4c, 0x97, 0x19, 0x46, 0xf7, 0xef, 0x96, 0x88, 0x91, 0x87, 0xa7,
+	0x84, 0xa6, 0x27, 0x28, 0x4a, 0xa3, 0x24, 0x5c, 0x88, 0xc7, 0x81, 0x36, 0x99, 0x62, 0x8a, 0x52,
+	0x42, 0x45, 0x9c, 0x3a, 0x9e, 0xa6, 0xf9, 0x1e, 0x94, 0xb0, 0x0b, 0x85, 0x6b, 0xcd, 0x53, 0x94,
+	0xdd, 0x07, 0xf0, 0x47, 0x88, 0xc7, 0x05, 0x53, 0xd6, 0x6b, 0x0a, 0x99, 0xc1, 0xe1, 0xfb, 0x2e,
+	0x08, 0x8d, 0x03, 0xd6, 0x6b, 0xc9, 0x7d, 0x92, 0xaa, 0x8e, 0x7d, 0x01, 0xa6, 0xeb, 0x88, 0xd8,
+	0x17, 0x78, 0xfa, 0x5c, 0x7f, 0xb2, 0xe0, 0xc6, 0x90, 0x85, 0xcf, 0x29, 0x4a, 0xd2, 0x5f, 0x46,
+	0x3e, 0x4e, 0x7c, 0x6c, 0xdf, 0x83, 0x0e, 0x9a, 0xa5, 0x23, 0x42, 0xa3, 0xf4, 0x52, 0x9d, 0x2c,
+	0x67, 0xd4, 0x1e, 0x6e, 0x03, 0x5a, 0xb3, 0x24, 0x8d, 0x62, 0x71, 0xb6, 0x86, 0x27, 0x89, 0xc3,
+	0x1d, 0x0e, 0x31, 0xb7, 0xc0, 0x51, 0xde, 0xe4, 0x28, 0x4d, 0xa7, 0xee, 0x1d, 0xb8, 0x3d, 0x87,
+	0x43, 0x63, 0xa4, 0x2a, 0xf4, 0xe7, 0x64, 0x8c, 0x3f, 0x18, 0xe3, 0xe1, 0x47, 0x65, 0x34, 0x2a,
+	0x66, 0x86, 0x7d, 0x1d, 0x33, 0x83, 0xa7, 0xf1, 0xfc, 0xd3, 0x82, 0xee, 0x90, 0x85, 0x2f, 0x09,
+	0x4b, 0x8f, 0x11, 0x1b, 0x5f, 0x81, 0xe5, 0x3a, 0x2c, 0x45, 0x81, 0x42, 0xb1, 0x14, 0x05, 0xfc,
+	0x22, 0x29, 0xbe, 0x40, 0x34, 0xc8, 0x12, 0x53, 0x52, 0xf6, 0x5d, 0xe8, 0xb0, 0x29, 0xf6, 0x4f,
+	0x47, 0x88, 0x8d, 0xc4, 0xfd, 0x77, 0xbc, 0x36, 0x67, 0x7c, 0x81, 0xd8, 0xc8, 0xee, 0xc1, 0x0a,
+	0x9a, 0x05, 0x11, 0x3f, 0x4f, 0x4b, 0x88, 0x32, 0xd2, 0xfe, 0x18, 0x6e, 0xa4, 0x14, 0x45, 0x09,
+	0xa6, 0xec, 0x34, 0xc1, 0x38, 0xc0, 0x41, 0x6f, 0x59, 0x24, 0xc8, 0xf5, 0x8c, 0xfd, 0x95, 0xe0,
+	0x1e, 0x6e, 0x95, 0xcf, 0xcd, 0xeb, 0xc8, 0x20, 0x3b, 0x86, 0xbb, 0x09, 0x3f, 0x32, 0x4e, 0xa5,
+	0x4f, 0xfb, 0x3b, 0x58, 0x1b, 0xb2, 0xf0, 0x73, 0x94, 0xf8, 0x38, 0xfe, 0xe1, 0xc7, 0x95, 0xf9,
+	0x59, 0x74, 0x7b, 0x9d, 0xbb, 0xcd, 0x0d, 0xba, 0xb7, 0x61, 0xb3, 0xe0, 0x41, 0xbb, 0x4e, 0x54,
+	0x5d, 0x42, 0x63, 0x7c, 0x4c, 0x31, 0x62, 0x33, 0x7a, 0x79, 0x85, 0x77, 0xfe, 0xba, 0x26, 0x64,
+	0x96, 0xa4, 0x0a, 0x81, 0xa2, 0x16, 0x5e, 0x7a, 0xc1, 0xb6, 0xba, 0xf4, 0x02, 0x4f, 0x63, 0x39,
+	0x11, 0x20, 0x8f, 0x46, 0x88, 0x6a, 0x99, 0x50, 0x5c, 0x54, 0x04, 0x0e, 0x77, 0xe7, 0x1e, 0xe6,
+	0x2d, 0xe1, 0xaf, 0xb4, 0xdf, 0xdd, 0x82, 0xfb, 0x95, 0x86, 0xb5, 0x67, 0x22, 0xb2, 0xed, 0xd9,
+	0x2c, 0x09, 0x5e, 0x12, 0x12, 0xd7, 0x15, 0xc1, 0x29, 0x21, 0xb1, 0x3a, 0x78, 0x73, 0xaa, 0x74,
+	0x55, 0x38, 0x1a, 0x85, 0x70, 0xdc, 0x9b, 0xc3, 0x26, 0x12, 0x21, 0xf3, 0xa0, 0x12, 0x21, 0x23,
+	0x8d, 0xdb, 0xe0, 0x89, 0x70, 0x34, 0x3b, 0x9b, 0x44, 0xe9, 0x09, 0xa1, 0x63, 0x9e, 0x94, 0x2a,
+	0xc7, 0x14, 0x94, 0x8c, 0x2c, 0xe5, 0xbc, 0x0d, 0x4d, 0x86, 0x51, 0xac, 0x50, 0x88, 0xb5, 0xcc,
+	0xc7, 0x6c, 0x87, 0x4e, 0x8b, 0xdc, 0xbc, 0x4a, 0x8b, 0x9c, 0xa1, 0x81, 0xfc, 0x5e, 0x00, 0xf9,
+	0xcc, 0xf7, 0xf1, 0x54, 0x03, 0xc9, 0x5e, 0x87, 0x55, 0x7c, 0x1d, 0xf3, 0x40, 0xb6, 0xa0, 0x4b,
+	0x31, 0x9b, 0xc5, 0xa9, 0x7c, 0x66, 0x12, 0x0f, 0x48, 0x16, 0x7f, 0x68, 0x0a, 0x95, 0xda, 0xae,
+	0x51, 0xe5, 0xbe, 0xdc, 0x17, 0x02, 0x55, 0xce, 0xd0, 0x5d, 0xcc, 0x81, 0x76, 0xf6, 0xe2, 0x7a,
+	0x96, 0x68, 0x44, 0x9a, 0xe6, 0x75, 0x91, 0xf1, 0x0b, 0x56, 0x48, 0x24, 0xe1, 0x9e, 0xc2, 0x75,
+	0x51, 0x63, 0x7c, 0x42, 0x83, 0x13, 0x5e, 0xcd, 0x17, 0xde, 0xed, 0x06, 0xb4, 0x44, 0xb9, 0xcf,
+	0xf6, 0x0b, 0x42, 0x62, 0x35, 0x6e, 0xf1, 0x86, 0x2c, 0x63, 0xda, 0x9c, 0xfb, 0x09, 0xdc, 0x2a,
+	0x3a, 0xd0, 0x60, 0x79, 0x17, 0x27, 0x74, 0xac, 0xfa, 0xad, 0x58, 0xbb, 0x3b, 0xb0, 0xfe, 0xf5,
+	0x0c, 0xd3, 0x4b, 0xa5, 0xf9, 0xcd, 0x0c, 0xb3, 0x54, 0x05, 0xd0, 0xca, 0x02, 0xe8, 0x3e, 0x02,
+	0xdb, 0x54, 0x52, 0xe6, 0x34, 0x3e, 0xcb, 0xc0, 0xc7, 0x7b, 0xa9, 0xd0, 0x55, 0xf5, 0x93, 0x29,
+	0x9b, 0x2e, 0x81, 0xcd, 0x39, 0xbe, 0x32, 0xf3, 0x33, 0x68, 0xc7, 0x8a, 0x27, 0x42, 0xd8, 0x3d,
+	0xd8, 0xdc, 0x37, 0x47, 0x9d, 0x7d, 0xb5, 0xe3, 0x49, 0xf3, 0xbb, 0x7f, 0x6f, 0x5d, 0xf3, 0xb4,
+	0xb2, 0x7d, 0x1f, 0x80, 0x62, 0x1f, 0xc5, 0xf1, 0x69, 0x30, 0xc3, 0x6a, 0x0c, 0xe8, 0x48, 0xce,
+	0xd3, 0x19, 0x76, 0xff, 0x00, 0x2b, 0x6a, 0x67, 0xa1, 0x33, 0x58, 0x8b, 0xba, 0xd7, 0x92, 0xd1,
+	0xbd, 0x78, 0x72, 0x51, 0xd1, 0x06, 0x64, 0xc1, 0x6e, 0x7b, 0x19, 0xc9, 0x83, 0x18, 0x47, 0x38,
+	0x10, 0xc5, 0xba, 0xed, 0x89, 0x35, 0xb7, 0xf1, 0x1a, 0x45, 0x31, 0xef, 0xd2, 0x0d, 0x6e, 0x43,
+	0x10, 0xfc, 0x45, 0x89, 0x13, 0x7b, 0x98, 0x61, 0x7a, 0x8e, 0xb3, 0x40, 0x3c, 0x85, 0x8d, 0x22,
+	0x5b, 0xc5, 0xa1, 0x07, 0x2b, 0x67, 0x28, 0xe6, 0xf5, 0x30, 0xcb, 0x67, 0x45, 0x72, 0x97, 0xe4,
+	0x02, 0x67, 0x79, 0x20, 0xd6, 0xee, 0x5d, 0xb8, 0x23, 0xac, 0xcc, 0x55, 0x0f, 0xe9, 0xe2, 0x18,
+	0x9c, 0x2a, 0x61, 0xee, 0x28, 0xc0, 0x7e, 0xc4, 0x9b, 0x86, 0x72, 0xa4, 0x48, 0x5e, 0x66, 0x03,
+	0x1c, 0xe3, 0x10, 0xa5, 0xda, 0x5b, 0xce, 0x70, 0xd7, 0xe1, 0x86, 0xb0, 0xfa, 0x0c, 0x6b, 0x47,
+	0x3f, 0x87, 0x9b, 0x39, 0x4b, 0x99, 0xbf, 0x0b, 0x9d, 0x10, 0xb1, 0xd3, 0x29, 0x8d, 0xf4, 0x49,
+	0xda, 0x21, 0x62, 0x2f, 0x39, 0xcd, 0x23, 0xf5, 0x2a, 0x26, 0xba, 0x41, 0x4b, 0x42, 0xe7, 0xcc,
+	0x31, 0x7f, 0x3a, 0x62, 0x50, 0x91, 0xe6, 0x87, 0xb0, 0x39, 0xc7, 0xbf, 0x32, 0x56, 0x0e, 0xb4,
+	0xa7, 0x94, 0x4c, 0x22, 0xa6, 0x4f, 0xa0, 0x69, 0xd7, 0x56, 0x68, 0xe5, 0x8c, 0x27, 0x5d, 0xbc,
+	0x80, 0x75, 0x83, 0xa7, 0xcc, 0xff, 0x14, 0x56, 0xf8, 0xe3, 0xc8, 0x1e, 0x75, 0xf7, 0x60, 0xa3,
+	0x98, 0x91, 0x27, 0x42, 0xa8, 0x12, 0x32, 0x53, 0x75, 0xff, 0xb6, 0x04, 0xcb, 0x52, 0x52, 0x9b,
+	0x70, 0x3f, 0x60, 0x6e, 0xe5, 0xba, 0xc1, 0x2c, 0xbd, 0x54, 0x93, 0x81, 0x58, 0x73, 0x5e, 0x8a,
+	0xd8, 0x58, 0x8d, 0x04, 0x62, 0x9d, 0x17, 0xe5, 0x6c, 0x0e, 0xc8, 0x48, 0x8e, 0x84, 0x8a, 0x19,
+	0x10, 0x07, 0xbd, 0x15, 0x91, 0xe1, 0x9a, 0x36, 0xa6, 0xd2, 0x76, 0xcd, 0x54, 0xda, 0xa9, 0x99,
+	0x4a, 0xc1, 0x9c, 0x4a, 0x39, 0x1f, 0x23, 0xca, 0x41, 0x74, 0xe5, 0x29, 0x24, 0xe5, 0xba, 0x2a,
+	0xee, 0xb2, 0xcd, 0x57, 0x97, 0x98, 0xcf, 0x60, 0xdd, 0xd0, 0x51, 0xf7, 0xf0, 0x89, 0x3a, 0x2a,
+	0x57, 0xeb, 0x1e, 0xd8, 0xc5, 0x4b, 0xe0, 0x9a, 0xea, 0x0a, 0x84, 0x96, 0xfb, 0x5f, 0x0b, 0x9a,
+	0x9c, 0x39, 0x6f, 0xdb, 0x18, 0xbe, 0x96, 0x16, 0x0f, 0x5f, 0x8d, 0xc5, 0xc3, 0x57, 0xf3, 0xca,
+	0xe1, 0xab, 0x55, 0x35, 0x7c, 0xd9, 0xdb, 0xd0, 0x65, 0xbc, 0x91, 0x31, 0x16, 0x91, 0x84, 0xa9,
+	0x9b, 0x31, 0x59, 0x1c, 0x99, 0x1f, 0x13, 0xa6, 0xee, 0xa6, 0xed, 0x29, 0x6a, 0xbe, 0x63, 0xb5,
+	0xe7, 0x3b, 0x96, 0xfb, 0xad, 0x05, 0xab, 0xcf, 0x71, 0x82, 0x59, 0xc4, 0x8e, 0x52, 0x94, 0x7e,
+	0x40, 0x15, 0xdd, 0x82, 0x6e, 0x82, 0xcf, 0x31, 0x3d, 0x65, 0xbc, 0x48, 0xa8, 0xac, 0x04, 0xc1,
+	0xd2, 0xa3, 0x8e, 0xba, 0xed, 0x86, 0x90, 0x29, 0xea, 0xe0, 0x1f, 0x6d, 0x68, 0x0c, 0x59, 0x68,
+	0x7f, 0x0d, 0x5d, 0xb3, 0x9b, 0xdd, 0x2b, 0xba, 0x2d, 0xb6, 0x22, 0xe7, 0xa3, 0x3a, 0xa9, 0xbe,
+	0xf7, 0x63, 0x58, 0x2d, 0xfc, 0x37, 0xb9, 0x5f, 0xda, 0x65, 0x8a, 0x9d, 0x1f, 0xd7, 0x8a, 0xb5,
+	0xd5, 0x13, 0x58, 0x2b, 0xfe, 0x9d, 0xe8, 0x57, 0x80, 0x31, 0xe4, 0xce, 0x6e, 0xbd, 0x5c, 0x1b,
+	0xfe, 0x02, 0xda, 0xfa, 0x6f, 0xc1, 0x9d, 0xd2, 0x9e, 0x4c, 0xe4, 0x3c, 0x58, 0x28, 0xd2, 0x96,
+	0xbe, 0x02, 0x30, 0x66, 0xee, 0xbb, 0xa5, 0x0d, 0xb9, 0xd0, 0xd9, 0xa9, 0x11, 0x9a, 0x47, 0x2e,
+	0x0e, 0xd2, 0xe5, 0x23, 0x17, 0xe4, 0xce, 0x6e, 0xbd, 0x5c, 0x1b, 0x7e, 0x05, 0x76, 0xc5, 0x54,
+	0x5c, 0xc6, 0x54, 0x56, 0x72, 0x7e, 0xf2, 0x7f, 0x28, 0x99, 0xa1, 0xd5, 0x33, 0x70, 0x39, 0xb4,
+	0x99, 0xc8, 0x79, 0xb0, 0x50, 0x64, 0x86, 0xd6, 0x98, 0x62, 0xcb, 0xa1, 0xcd, 0x85, 0xce, 0x4e,
+	0x8d, 0xd0, 0xb4, 0x67, 0x0c, 0xa3, 0x65, 0x7b, 0xb9, 0xd0, 0xd9, 0xa9, 0x11, 0x6a, 0x7b, 0xbf,
+	0x80, 0x4e, 0xfe, 0xcd, 0xc3, 0x29, 0xed, 0xd0, 0x32, 0xc7, 0x5d, 0x2c, 0x2b, 0xa6, 0xba, 0xf9,
+	0xd1, 0xa2, 0x2a, 0xd5, 0x0d, 0xb9, 0xb3, 0x5b, 0x2f, 0x2f, 0x26, 0x94, 0xf9, 0xc5, 0xa8, 0x2a,
+	0xa1, 0x0c, 0xb9, 0xb3, 0x5b, 0x2f, 0xcf, 0x0c, 0x3b, 0xad, 0x6f, 0xdf, 0xbf, 0x79, 0x64, 0x1d,
+	0xfc, 0xa5, 0x05, 0x2d, 0xd1, 0x07, 0xec, 0x2f, 0xa1, 0x25, 0x0b, 0xca, 0x56, 0xd1, 0x42, 0x69,
+	0x5a, 0x75, 0xb6, 0x17, 0x2b, 0x28, 0xd4, 0x47, 0xd0, 0xce, 0xc6, 0x4e, 0xdb, 0xad, 0xd0, 0x9e,
+	0x9b, 0x55, 0x9d, 0x9d, 0x5a, 0x1d, 0x65, 0xf4, 0x25, 0xac, 0xa8, 0x11, 0xce, 0x7e, 0x50, 0xa1,
+	0x5f, 0x9c, 0xfa, 0x1c, 0xb7, 0x4e, 0x45, 0x59, 0x3c, 0x83, 0xb5, 0xe2, 0x7b, 0xfa, 0xb8, 0x62,
+	0x53, 0xd5, 0xc0, 0xe7, 0x3c, 0xbc, 0x5a, 0x51, 0xf9, 0x78, 0x0a, 0x8d, 0x67, 0xb8, 0x54, 0x51,
+	0xe7, 0xe6, 0x3a, 0xa7, 0xbf, 0x48, 0x9c, 0x07, 0x34, 0x9b, 0xc9, 0x2a, 0x03, 0x3a, 0x37, 0xc8,
+	0x39, 0x3b, 0xb5, 0x3a, 0xca, 0xe8, 0x73, 0x68, 0x8a, 0xe4, 0xaf, 0x72, 0x6e, 0x8c, 0x6c, 0xce,
+	0xd6, 0x42, 0x79, 0x6e, 0x48, 0xd4, 0xcf, 0x2a, 0x43, 0xc6, 0x0c, 0xe2, 0x6c, 0x2d, 0x94, 0x4b,
+	0x43, 0x4f, 0x7e, 0xfb, 0xdd, 0xdb, 0xbe, 0xf5, 0xfd, 0xdb, 0xbe, 0xf5, 0x9f, 0xb7, 0x7d, 0xeb,
+	0xaf, 0xef, 0xfa, 0xd7, 0xbe, 0x7f, 0xd7, 0xbf, 0xf6, 0xaf, 0x77, 0xfd, 0x6b, 0xbf, 0x79, 0x12,
+	0x46, 0xe9, 0x68, 0x76, 0xb6, 0xef, 0x93, 0xc9, 0x20, 0x1d, 0x61, 0x0f, 0x9d, 0xe3, 0x64, 0xcf,
+	0x27, 0xc1, 0xe3, 0x5f, 0x0f, 0x86, 0xe1, 0x24, 0xdd, 0xdb, 0x4b, 0x47, 0x78, 0x6f, 0x1c, 0x05,
+	0x6c, 0xef, 0xf1, 0x20, 0x25, 0x24, 0x66, 0xf2, 0x53, 0xee, 0x9e, 0x3f, 0x42, 0x51, 0x22, 0xd7,
+	0x67, 0xcb, 0xe2, 0x3b, 0xec, 0xe3, 0xff, 0x0d, 0x00, 0xa4, 0x47, 0x75, 0x5f, 0xf3, 0x15, 0x00,
+	0x00,
 }
 
 // Reference imports to suppress errors if they are not otherwise used.
@@ -2143,6 +2590,10 @@ type MsgClient interface {
 	SubmitWork(ctx context.Context, in *MsgSubmitWork, opts ...grpc.CallOption) (*MsgSubmitWorkResponse, error)
 	// AcceptWork opens the result and pays everyone who reached it.
 	AcceptWork(ctx context.Context, in *MsgAcceptWork, opts ...grpc.CallOption) (*MsgAcceptWorkResponse, error)
+	// OfferJobs says which jobs for Pip's model a validator takes besides keeping the chain. No jobs ends the offer.
+	OfferJobs(ctx context.Context, in *MsgOfferJobs, opts ...grpc.CallOption) (*MsgOfferJobsResponse, error)
+	// ReportWaiting says how long requests waited at a validator's computer today.
+	ReportWaiting(ctx context.Context, in *MsgReportWaiting, opts ...grpc.CallOption) (*MsgReportWaitingResponse, error)
 	// StoreContract puts a contract's code on the chain, if the Assembly approved exactly these bytes.
 	StoreContract(ctx context.Context, in *MsgStoreContract, opts ...grpc.CallOption) (*MsgStoreContractResponse, error)
 }
@@ -2245,6 +2696,24 @@ func (c *msgClient) AcceptWork(ctx context.Context, in *MsgAcceptWork, opts ...g
 	return out, nil
 }
 
+func (c *msgClient) OfferJobs(ctx context.Context, in *MsgOfferJobs, opts ...grpc.CallOption) (*MsgOfferJobsResponse, error) {
+	out := new(MsgOfferJobsResponse)
+	err := c.cc.Invoke(ctx, "/pip.dukat.v1.Msg/OfferJobs", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *msgClient) ReportWaiting(ctx context.Context, in *MsgReportWaiting, opts ...grpc.CallOption) (*MsgReportWaitingResponse, error) {
+	out := new(MsgReportWaitingResponse)
+	err := c.cc.Invoke(ctx, "/pip.dukat.v1.Msg/ReportWaiting", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *msgClient) StoreContract(ctx context.Context, in *MsgStoreContract, opts ...grpc.CallOption) (*MsgStoreContractResponse, error) {
 	out := new(MsgStoreContractResponse)
 	err := c.cc.Invoke(ctx, "/pip.dukat.v1.Msg/StoreContract", in, out, opts...)
@@ -2272,6 +2741,10 @@ type MsgServer interface {
 	SubmitWork(context.Context, *MsgSubmitWork) (*MsgSubmitWorkResponse, error)
 	// AcceptWork opens the result and pays everyone who reached it.
 	AcceptWork(context.Context, *MsgAcceptWork) (*MsgAcceptWorkResponse, error)
+	// OfferJobs says which jobs for Pip's model a validator takes besides keeping the chain. No jobs ends the offer.
+	OfferJobs(context.Context, *MsgOfferJobs) (*MsgOfferJobsResponse, error)
+	// ReportWaiting says how long requests waited at a validator's computer today.
+	ReportWaiting(context.Context, *MsgReportWaiting) (*MsgReportWaitingResponse, error)
 	// StoreContract puts a contract's code on the chain, if the Assembly approved exactly these bytes.
 	StoreContract(context.Context, *MsgStoreContract) (*MsgStoreContractResponse, error)
 }
@@ -2309,6 +2782,12 @@ func (*UnimplementedMsgServer) SubmitWork(ctx context.Context, req *MsgSubmitWor
 }
 func (*UnimplementedMsgServer) AcceptWork(ctx context.Context, req *MsgAcceptWork) (*MsgAcceptWorkResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method AcceptWork not implemented")
+}
+func (*UnimplementedMsgServer) OfferJobs(ctx context.Context, req *MsgOfferJobs) (*MsgOfferJobsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method OfferJobs not implemented")
+}
+func (*UnimplementedMsgServer) ReportWaiting(ctx context.Context, req *MsgReportWaiting) (*MsgReportWaitingResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ReportWaiting not implemented")
 }
 func (*UnimplementedMsgServer) StoreContract(ctx context.Context, req *MsgStoreContract) (*MsgStoreContractResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method StoreContract not implemented")
@@ -2498,6 +2977,42 @@ func _Msg_AcceptWork_Handler(srv interface{}, ctx context.Context, dec func(inte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Msg_OfferJobs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgOfferJobs)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).OfferJobs(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/pip.dukat.v1.Msg/OfferJobs",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).OfferJobs(ctx, req.(*MsgOfferJobs))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Msg_ReportWaiting_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgReportWaiting)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).ReportWaiting(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/pip.dukat.v1.Msg/ReportWaiting",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).ReportWaiting(ctx, req.(*MsgReportWaiting))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _Msg_StoreContract_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(MsgStoreContract)
 	if err := dec(in); err != nil {
@@ -2562,6 +3077,14 @@ var _Msg_serviceDesc = grpc.ServiceDesc{
 			Handler:    _Msg_AcceptWork_Handler,
 		},
 		{
+			MethodName: "OfferJobs",
+			Handler:    _Msg_OfferJobs_Handler,
+		},
+		{
+			MethodName: "ReportWaiting",
+			Handler:    _Msg_ReportWaiting_Handler,
+		},
+		{
 			MethodName: "StoreContract",
 			Handler:    _Msg_StoreContract_Handler,
 		},
@@ -2586,6 +3109,8 @@ type QueryClient interface {
 	Fee(ctx context.Context, in *QueryFeeRequest, opts ...grpc.CallOption) (*QueryFeeResponse, error)
 	// Training shows the contributor pool.
 	Training(ctx context.Context, in *QueryTrainingRequest, opts ...grpc.CallOption) (*QueryTrainingResponse, error)
+	// Jobs shows which validator does which job for Pip's model today.
+	Jobs(ctx context.Context, in *QueryJobsRequest, opts ...grpc.CallOption) (*QueryJobsResponse, error)
 	// Task shows one training task.
 	Task(ctx context.Context, in *QueryTaskRequest, opts ...grpc.CallOption) (*QueryTaskResponse, error)
 }
@@ -2652,6 +3177,15 @@ func (c *queryClient) Training(ctx context.Context, in *QueryTrainingRequest, op
 	return out, nil
 }
 
+func (c *queryClient) Jobs(ctx context.Context, in *QueryJobsRequest, opts ...grpc.CallOption) (*QueryJobsResponse, error) {
+	out := new(QueryJobsResponse)
+	err := c.cc.Invoke(ctx, "/pip.dukat.v1.Query/Jobs", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *queryClient) Task(ctx context.Context, in *QueryTaskRequest, opts ...grpc.CallOption) (*QueryTaskResponse, error) {
 	out := new(QueryTaskResponse)
 	err := c.cc.Invoke(ctx, "/pip.dukat.v1.Query/Task", in, out, opts...)
@@ -2675,6 +3209,8 @@ type QueryServer interface {
 	Fee(context.Context, *QueryFeeRequest) (*QueryFeeResponse, error)
 	// Training shows the contributor pool.
 	Training(context.Context, *QueryTrainingRequest) (*QueryTrainingResponse, error)
+	// Jobs shows which validator does which job for Pip's model today.
+	Jobs(context.Context, *QueryJobsRequest) (*QueryJobsResponse, error)
 	// Task shows one training task.
 	Task(context.Context, *QueryTaskRequest) (*QueryTaskResponse, error)
 }
@@ -2700,6 +3236,9 @@ func (*UnimplementedQueryServer) Fee(ctx context.Context, req *QueryFeeRequest) 
 }
 func (*UnimplementedQueryServer) Training(ctx context.Context, req *QueryTrainingRequest) (*QueryTrainingResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Training not implemented")
+}
+func (*UnimplementedQueryServer) Jobs(ctx context.Context, req *QueryJobsRequest) (*QueryJobsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Jobs not implemented")
 }
 func (*UnimplementedQueryServer) Task(ctx context.Context, req *QueryTaskRequest) (*QueryTaskResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Task not implemented")
@@ -2817,6 +3356,24 @@ func _Query_Training_Handler(srv interface{}, ctx context.Context, dec func(inte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Query_Jobs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(QueryJobsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(QueryServer).Jobs(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/pip.dukat.v1.Query/Jobs",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(QueryServer).Jobs(ctx, req.(*QueryJobsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _Query_Task_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(QueryTaskRequest)
 	if err := dec(in); err != nil {
@@ -2863,6 +3420,10 @@ var _Query_serviceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Training",
 			Handler:    _Query_Training_Handler,
+		},
+		{
+			MethodName: "Jobs",
+			Handler:    _Query_Jobs_Handler,
 		},
 		{
 			MethodName: "Task",
@@ -2935,6 +3496,150 @@ func (m *MsgStoreContractResponse) MarshalToSizedBuffer(dAtA []byte) (int, error
 		i--
 		dAtA[i] = 0x8
 	}
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgOfferJobs) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgOfferJobs) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgOfferJobs) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.Helper) > 0 {
+		i -= len(m.Helper)
+		copy(dAtA[i:], m.Helper)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Helper)))
+		i--
+		dAtA[i] = 0x1a
+	}
+	if len(m.Jobs) > 0 {
+		for iNdEx := len(m.Jobs) - 1; iNdEx >= 0; iNdEx-- {
+			i -= len(m.Jobs[iNdEx])
+			copy(dAtA[i:], m.Jobs[iNdEx])
+			i = encodeVarintDukat(dAtA, i, uint64(len(m.Jobs[iNdEx])))
+			i--
+			dAtA[i] = 0x12
+		}
+	}
+	if len(m.Sender) > 0 {
+		i -= len(m.Sender)
+		copy(dAtA[i:], m.Sender)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Sender)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgOfferJobsResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgOfferJobsResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgOfferJobsResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgReportWaiting) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgReportWaiting) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgReportWaiting) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if m.Worlds != 0 {
+		i = encodeVarintDukat(dAtA, i, uint64(m.Worlds))
+		i--
+		dAtA[i] = 0x28
+	}
+	if m.Characters != 0 {
+		i = encodeVarintDukat(dAtA, i, uint64(m.Characters))
+		i--
+		dAtA[i] = 0x20
+	}
+	if m.Answer != 0 {
+		i = encodeVarintDukat(dAtA, i, uint64(m.Answer))
+		i--
+		dAtA[i] = 0x18
+	}
+	if len(m.Operator) > 0 {
+		i -= len(m.Operator)
+		copy(dAtA[i:], m.Operator)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Operator)))
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.Sender) > 0 {
+		i -= len(m.Sender)
+		copy(dAtA[i:], m.Sender)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Sender)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgReportWaitingResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgReportWaitingResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgReportWaitingResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
 	return len(dAtA) - i, nil
 }
 
@@ -4047,6 +4752,158 @@ func (m *QueryTrainingResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	return len(dAtA) - i, nil
 }
 
+func (m *QueryJobsRequest) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *QueryJobsRequest) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *QueryJobsRequest) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	return len(dAtA) - i, nil
+}
+
+func (m *QueryJobsResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *QueryJobsResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *QueryJobsResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.Workers) > 0 {
+		for iNdEx := len(m.Workers) - 1; iNdEx >= 0; iNdEx-- {
+			{
+				size, err := m.Workers[iNdEx].MarshalToSizedBuffer(dAtA[:i])
+				if err != nil {
+					return 0, err
+				}
+				i -= size
+				i = encodeVarintDukat(dAtA, i, uint64(size))
+			}
+			i--
+			dAtA[i] = 0xa
+		}
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *Worker) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *Worker) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *Worker) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.Earned) > 0 {
+		i -= len(m.Earned)
+		copy(dAtA[i:], m.Earned)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Earned)))
+		i--
+		dAtA[i] = 0x5a
+	}
+	if m.Worlds != 0 {
+		i = encodeVarintDukat(dAtA, i, uint64(m.Worlds))
+		i--
+		dAtA[i] = 0x50
+	}
+	if m.Characters != 0 {
+		i = encodeVarintDukat(dAtA, i, uint64(m.Characters))
+		i--
+		dAtA[i] = 0x48
+	}
+	if m.Answer != 0 {
+		i = encodeVarintDukat(dAtA, i, uint64(m.Answer))
+		i--
+		dAtA[i] = 0x40
+	}
+	if m.Reported != 0 {
+		i = encodeVarintDukat(dAtA, i, uint64(m.Reported))
+		i--
+		dAtA[i] = 0x38
+	}
+	if m.Trained != 0 {
+		i = encodeVarintDukat(dAtA, i, uint64(m.Trained))
+		i--
+		dAtA[i] = 0x30
+	}
+	if len(m.Task) > 0 {
+		i -= len(m.Task)
+		copy(dAtA[i:], m.Task)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Task)))
+		i--
+		dAtA[i] = 0x2a
+	}
+	if len(m.Duty) > 0 {
+		i -= len(m.Duty)
+		copy(dAtA[i:], m.Duty)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Duty)))
+		i--
+		dAtA[i] = 0x22
+	}
+	if len(m.Helper) > 0 {
+		i -= len(m.Helper)
+		copy(dAtA[i:], m.Helper)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Helper)))
+		i--
+		dAtA[i] = 0x1a
+	}
+	if len(m.Jobs) > 0 {
+		for iNdEx := len(m.Jobs) - 1; iNdEx >= 0; iNdEx-- {
+			i -= len(m.Jobs[iNdEx])
+			copy(dAtA[i:], m.Jobs[iNdEx])
+			i = encodeVarintDukat(dAtA, i, uint64(len(m.Jobs[iNdEx])))
+			i--
+			dAtA[i] = 0x12
+		}
+	}
+	if len(m.Operator) > 0 {
+		i -= len(m.Operator)
+		copy(dAtA[i:], m.Operator)
+		i = encodeVarintDukat(dAtA, i, uint64(len(m.Operator)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
 func (m *QueryTaskRequest) Marshal() (dAtA []byte, err error) {
 	size := m.Size()
 	dAtA = make([]byte, size)
@@ -4280,6 +5137,73 @@ func (m *MsgStoreContractResponse) Size() (n int) {
 	if m.CodeId != 0 {
 		n += 1 + sovDukat(uint64(m.CodeId))
 	}
+	return n
+}
+
+func (m *MsgOfferJobs) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Sender)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	if len(m.Jobs) > 0 {
+		for _, s := range m.Jobs {
+			l = len(s)
+			n += 1 + l + sovDukat(uint64(l))
+		}
+	}
+	l = len(m.Helper)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	return n
+}
+
+func (m *MsgOfferJobsResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	return n
+}
+
+func (m *MsgReportWaiting) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Sender)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	l = len(m.Operator)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	if m.Answer != 0 {
+		n += 1 + sovDukat(uint64(m.Answer))
+	}
+	if m.Characters != 0 {
+		n += 1 + sovDukat(uint64(m.Characters))
+	}
+	if m.Worlds != 0 {
+		n += 1 + sovDukat(uint64(m.Worlds))
+	}
+	return n
+}
+
+func (m *MsgReportWaitingResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
 	return n
 }
 
@@ -4771,6 +5695,80 @@ func (m *QueryTrainingResponse) Size() (n int) {
 	return n
 }
 
+func (m *QueryJobsRequest) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	return n
+}
+
+func (m *QueryJobsResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	if len(m.Workers) > 0 {
+		for _, e := range m.Workers {
+			l = e.Size()
+			n += 1 + l + sovDukat(uint64(l))
+		}
+	}
+	return n
+}
+
+func (m *Worker) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Operator)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	if len(m.Jobs) > 0 {
+		for _, s := range m.Jobs {
+			l = len(s)
+			n += 1 + l + sovDukat(uint64(l))
+		}
+	}
+	l = len(m.Helper)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	l = len(m.Duty)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	l = len(m.Task)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	if m.Trained != 0 {
+		n += 1 + sovDukat(uint64(m.Trained))
+	}
+	if m.Reported != 0 {
+		n += 1 + sovDukat(uint64(m.Reported))
+	}
+	if m.Answer != 0 {
+		n += 1 + sovDukat(uint64(m.Answer))
+	}
+	if m.Characters != 0 {
+		n += 1 + sovDukat(uint64(m.Characters))
+	}
+	if m.Worlds != 0 {
+		n += 1 + sovDukat(uint64(m.Worlds))
+	}
+	l = len(m.Earned)
+	if l > 0 {
+		n += 1 + l + sovDukat(uint64(l))
+	}
+	return n
+}
+
 func (m *QueryTaskRequest) Size() (n int) {
 	if m == nil {
 		return 0
@@ -5030,6 +6028,423 @@ func (m *MsgStoreContractResponse) Unmarshal(dAtA []byte) error {
 					break
 				}
 			}
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgOfferJobs) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgOfferJobs: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgOfferJobs: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Sender", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Sender = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Jobs", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Jobs = append(m.Jobs, string(dAtA[iNdEx:postIndex]))
+			iNdEx = postIndex
+		case 3:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Helper", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Helper = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgOfferJobsResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgOfferJobsResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgOfferJobsResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgReportWaiting) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgReportWaiting: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgReportWaiting: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Sender", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Sender = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Operator", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Operator = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 3:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Answer", wireType)
+			}
+			m.Answer = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Answer |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 4:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Characters", wireType)
+			}
+			m.Characters = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Characters |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 5:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Worlds", wireType)
+			}
+			m.Worlds = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Worlds |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgReportWaitingResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgReportWaitingResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgReportWaitingResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
 		default:
 			iNdEx = preIndex
 			skippy, err := skipDukat(dAtA[iNdEx:])
@@ -8153,6 +9568,477 @@ func (m *QueryTrainingResponse) Unmarshal(dAtA []byte) error {
 				return io.ErrUnexpectedEOF
 			}
 			m.Promised = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *QueryJobsRequest) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: QueryJobsRequest: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: QueryJobsRequest: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *QueryJobsResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: QueryJobsResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: QueryJobsResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Workers", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Workers = append(m.Workers, Worker{})
+			if err := m.Workers[len(m.Workers)-1].Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipDukat(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *Worker) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowDukat
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: Worker: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: Worker: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Operator", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Operator = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Jobs", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Jobs = append(m.Jobs, string(dAtA[iNdEx:postIndex]))
+			iNdEx = postIndex
+		case 3:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Helper", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Helper = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 4:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Duty", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Duty = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 5:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Task", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Task = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 6:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Trained", wireType)
+			}
+			m.Trained = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Trained |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 7:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Reported", wireType)
+			}
+			m.Reported = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Reported |= int64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 8:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Answer", wireType)
+			}
+			m.Answer = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Answer |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 9:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Characters", wireType)
+			}
+			m.Characters = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Characters |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 10:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Worlds", wireType)
+			}
+			m.Worlds = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Worlds |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 11:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Earned", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowDukat
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthDukat
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthDukat
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Earned = string(dAtA[iNdEx:postIndex])
 			iNdEx = postIndex
 		default:
 			iNdEx = preIndex

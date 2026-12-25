@@ -66,6 +66,8 @@ var (
 	growPrefix    = []byte{0x0b}
 	playedPrefix  = []byte{0x0c}
 	freePrefix    = []byte{0x0d}
+	workerPrefix  = []byte{0x0e}
+	jobsDayKey    = []byte{0x0f}
 )
 
 // In the transient store, where every other key is a validator's address of 20 bytes or more.
@@ -167,6 +169,9 @@ func (k Keeper) pay(ctx context.Context) error {
 // BeginBlock runs before x/distribution shares out the fee collector.
 func (k Keeper) BeginBlock(ctx context.Context) error {
 	if err := k.keepLicences(ctx); err != nil {
+		return err
+	}
+	if err := k.shareJobs(ctx); err != nil {
 		return err
 	}
 	return k.pay(ctx)

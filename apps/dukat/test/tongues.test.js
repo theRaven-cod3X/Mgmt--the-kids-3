@@ -33,6 +33,10 @@ function texts() {
 	table(LEVELS, 'name', 'says');
 	table(SPECIES, 'name', 'says');
 	table(EXAM, 'ask', 'answers', 'why');
+	for (const [file, name] of [['lib/senate.ts', 'STANCES'], ['lib/ui/Trial.svelte', 'POTS']])
+		for (const [, says] of new RegExp(`const ${name}\\b.*?};`, 's').exec(read(file))[0].matchAll(/: '([^']+)'/g)) all.add(says);
+	for (const [, says] of read('lib/ui/Propose.svelte').matchAll(/\bsays: '([^']+)'/g)) all.add(says);
+	for (const [, says] of readFileSync(new URL('../../../tools/dukat-chain/cmd/dukat-wallet/practice.go', import.meta.url), 'utf8').matchAll(/Character: "([^"]+)"/g)) all.add(says);
 	table(STORY, 'name', 'until', 'tells', 'means');
 	for (const file of ['routes/+layout.svelte', 'lib/ui/HowValidator.svelte'])
 		for (const [, says] of read(file).matchAll(/\b(?:name|says): '([^']+)'/g)) all.add(says);

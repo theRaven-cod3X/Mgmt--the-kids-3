@@ -77,7 +77,7 @@
 
 {#if !app.me}
 	<div class="land"><h1>{t('Welcome')}</h1></div>
-	<div class="head"><p>{t('Here you make a wallet, stake, vote, play against Pip and run a validator of the dukát practice chain. All coins are test coins.')}</p></div>
+	<div class="head"><p>{t('Here you make a wallet, stake, vote, play against Pip and run a validator of the dukát practice chain. All coins are test coins.')} <b>{t('This app is for adults.')}</b></p></div>
 	<div class="cols">
 		<div class="block"><h2>{t('A new wallet')}</h2><p class="quiet" style="margin:8px 0 16px">{t('You write 24 secret words on paper. They are the wallet.')}</p><button class="go" onclick={() => (open = 'new')}>{t('Make a wallet')}</button></div>
 		<div class="block"><h2>{t('One you have')}</h2><p class="quiet" style="margin:8px 0 16px">{t('Its 24 words bring it back on this computer.')}</p><button onclick={() => (open = 'old')}>{t('Bring it back')}</button></div>

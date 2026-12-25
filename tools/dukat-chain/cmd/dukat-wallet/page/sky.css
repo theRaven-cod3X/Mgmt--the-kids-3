@@ -1,17 +1,74 @@
-/* The sky of shapes and the shelf of vases, on top of page.css. */
-.count{margin:18px auto 0;text-align:center;font-weight:800;color:var(--hue)}
-#skies{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:22px}
-.night{margin:0;background:#0E1430;color:#FBF6FF;clip-path:var(--steps);padding:18px 18px 22px}
-.night h2{font-size:1.7rem}.night .myth{margin-top:4px;color:#C9CDEB;line-height:1.4;min-height:2.8em}
-.night svg{display:block;width:100%;max-width:340px;margin:8px auto}
-.night ul{list-style:none;padding:0;display:grid;gap:6px}
-.night li{display:flex;justify-content:space-between;gap:12px;line-height:1.3;color:#C9CDEB}.night .lit{color:#fff;font-weight:800}
-.night .lit::before{content:"★";color:#FFC857;margin-right:-4px}.night li:not(.lit)::before{content:"☆";margin-right:-4px}
-.night li b{flex:1;font-weight:inherit}.night li span{text-align:right}
-.milk,.shelf{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
-.milk li{background:#0E1430;padding:10px}.milk canvas{display:block;width:72px;height:72px;image-rendering:pixelated}
-.shelf li{flex:1 1 200px;max-width:320px;display:grid;justify-items:center;align-content:start;gap:8px;background:var(--raise);clip-path:var(--steps);padding:18px 14px 20px;text-align:center}
-.shelf canvas{width:144px;height:192px;image-rendering:pixelated}.shelf p{line-height:1.4}.shelf .acts{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-.actions{text-align:center;margin-top:34px}
-.story{list-style:none;padding:0;margin-top:14px;display:grid;gap:14px;max-width:65ch}.story li{padding-left:14px;box-shadow:inset 4px 0 0 var(--rule)}
-main>.count{max-width:none}
+.hill{position:relative;isolation:isolate;display:grid;align-content:start;justify-items:center;gap:12px;min-height:clamp(200px,28vw,310px);padding:clamp(24px,4vw,48px) 18px 70px;background:#10234a;color:#fff4d2;clip-path:var(--steps)}
+#dusk{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.hill h1{text-shadow:0 3px 4px #0e1233}
+#count{background:#0b1536e8;padding:6px 16px;color:#ffdd91;font-weight:850;clip-path:var(--steps);text-align:center}
+.places,.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+.places{padding:10px 0;border-bottom:1px solid var(--rule)}
+.places a{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding-inline:clamp(7px,2.4vw,28px);font-weight:850;text-underline-offset:5px}
+.places a:hover{background:var(--raise);clip-path:var(--steps)}
+.actions{margin-top:32px}
+#skies,main>section{scroll-margin-top:12px}
+#skies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.night{display:flex;flex-direction:column;margin:0;background:#101b39;color:#fff6e3;clip-path:var(--steps);padding:22px 0 16px}
+.night h2,.night p{text-align:center;padding:0 14px;text-wrap:balance}
+.night h2{font-size:1.9rem;color:#ffdc91}
+.night .myth{margin:8px 0 14px;line-height:1.36;min-height:4.08em;color:#d4def9}
+.night>canvas{display:block;width:100%;height:auto;margin:auto 0 0}
+.night ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;padding:16px 12px 4px;list-style:none}
+.night li{display:flex;align-items:center;gap:6px;line-height:1.23;font-size:.95rem;color:#c0cceb}
+.night li canvas,.unlit{flex:none;width:30px;text-align:center}
+.unlit{font-size:1.5rem}
+.night b{display:block}
+.night .lit b{color:#fff3ca}
+.night li span:not(.unlit){font-size:.88rem}
+.milk,.shelf,.story{list-style:none;padding:0}
+main>section>p{margin-top:8px}
+#river{background:linear-gradient(115deg,#121635,#233962 55%,#44375e);color:#fff4d2;clip-path:var(--steps);padding:clamp(18px,3vw,34px);text-align:center}
+#river .quiet{color:#e0e8ff}
+.milk{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.milk li{width:7.6rem;line-height:1.3;font-size:.92rem;margin-top:16px}
+.milk li:nth-child(even){padding-top:18px}
+.milk canvas{display:block;width:76px;margin:0 auto 6px;filter:drop-shadow(0 0 9px #57dfe977)}
+.milk b{display:block}
+#journal{padding:clamp(16px,4vw,44px);background:var(--raise);clip-path:var(--steps);box-shadow:inset 0 8px var(--rule),inset 0 -8px var(--rule)}
+.story>li{margin-top:24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:18px}
+.story h3{color:var(--hue);border-top:2px solid var(--rule);padding-top:12px}
+.entry{grid-column:2;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
+.entry canvas{width:48px;clip-path:var(--steps);--step:3px}
+.entry p{max-width:60ch;margin-top:3px}
+.entry b{color:var(--quiet);font-size:.92rem;letter-spacing:.03em}
+.shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:24px 16px;margin-top:24px}
+.shelf li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;line-height:1.4;padding:0 12px}
+.alcove{background:radial-gradient(ellipse at 50% 80%,#ffc26c 5%,#955038 51%,#311b34 85%);border-radius:50% 50% 0 0 / 45% 45% 0 0;box-shadow:0 5px #6d3d30,inset 0 0 0 5px #73402f,inset 0 0 0 7px #d59857;width:min(100%,300px);padding:30px 0 8px;border-bottom:10px solid #d29854;margin-bottom:14px}
+.shelf canvas{display:block;margin:auto;width:144px;height:192px;image-rendering:pixelated;filter:drop-shadow(6px 6px 3px #24122577)}
+.shelf p{max-width:36ch;margin-bottom:10px}
+.shelf .acts{margin-top:auto;justify-content:center}
+.shelf button{padding-inline:13px;font-size:1rem}
+@media(min-width:1040px){
+  .night:last-child{grid-column:1/-1;display:grid;grid-template-columns:32% 1fr auto;grid-template-rows:auto auto;align-items:center;padding:0 5% 0 0}
+  .night:last-child>canvas{grid-area:1/1/3/2;margin:0}
+  .night:last-child h2{align-self:end}
+  .night:last-child .myth{grid-area:2/2;align-self:start;min-height:0}
+  .night:last-child ul{grid-area:1/3/3/4;grid-template-columns:minmax(0,1fr);padding:0;max-width:14rem}
+  .night:last-child li canvas{width:52px}
+}
+@media(max-width:1039px){
+  #skies{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .night:last-child>canvas{margin-top:0}
+}
+@media(max-width:719px){
+  #skies{grid-template-columns:minmax(0,1fr);max-width:470px;margin-inline:auto}
+  .night .myth{min-height:0}
+  .story>li{grid-template-columns:minmax(0,1fr);gap:14px}
+  .entry{grid-column:1;gap:10px}
+  .entry canvas{width:38px}
+  .places{gap:0}
+  .places a{font-size:.94rem;padding-inline:6px}
+  .hill{gap:8px}
+  #count{font-size:.92rem}
+}
+@media(min-height:600px){
+  .places{position:sticky;top:0;z-index:1;background:var(--ground)}
+  #skies,main>section,#vases-title{scroll-margin-top:118px}
+  .shelf button{scroll-margin-top:118px}
+}

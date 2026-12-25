@@ -1,6 +1,19 @@
 {
-  "latest": "291a487e7257",
+  "latest": "c561b922294e",
   "editions": [
+    {
+      "edition": "c561b922294e",
+      "date": "2026-12-25",
+      "file": "the-dao-book-c561b922294e.pdf",
+      "sha256": "acd2a36899bd6f4e30cdd0d0179a392063457919ffd3b6dcd54b7626e47ff4a7",
+      "pages": 28,
+      "sources": [
+        "docs/CHARTER.md",
+        "docs/TOKENOMICS.md",
+        "docs/CHAIN.md"
+      ],
+      "changes": "The Charter (Part X) says how validators earn from the contributor pool with the other jobs for Pip's model: answering, the world game's characters and worlds. A daily proof must come before any public chain."
+    },
     {
       "edition": "291a487e7257",
       "date": "2026-12-25",

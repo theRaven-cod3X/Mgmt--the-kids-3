@@ -6,33 +6,41 @@
 <title>Your sky, your story and your vases</title>
 <link rel="icon" type="image/png" href="coin.png">
 <link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="coast.css">
 <link rel="stylesheet" href="sky.css">
 <script type="module" src="sky.js"></script>
 </head>
 <body>
-<header class="top"><span class="brand"><img src="wolf.svg" alt="" width="36" height="36">Pip’s DAO</span></header>
+<header class="top"><span class="brand"><img src="wolf.svg" alt="" width="36" height="36">Pip’s DAO</span>
 <nav class="rooms" aria-label="Pages"><a href="/">Wallet</a><a href="senate.html">Senate</a><a href="game.html">Game</a><a href="realm.html" aria-current="true">World</a></nav>
+</header>
 <main>
-  <h1>Your sky</h1>
-  <p class="lead">The world is full of shapes that the Game of Life left behind. Walk close to a new one, and its star lights up here.</p>
-  <p class="count" id="count"></p>
+  <div class="hill">
+    <canvas id="dusk" aria-hidden="true"></canvas>
+    <h1>Your sky</h1>
+    <p id="count"></p>
+  </div>
+  <nav class="places" aria-label="Your discoveries">
+    <a href="#skies">Stars</a><a href="#river">River of milk</a><a href="#journal">Story</a><a href="#gallery">Vases</a>
+  </nav>
+  <p class="lead">Walk close to a new shape left by the Game of Life. Its star will shine here, even if the practice chain starts again.</p>
   <div id="skies"></div>
-  <section aria-labelledby="milk-title">
+  <section id="river" aria-labelledby="milk-title">
     <h2 id="milk-title">The river of milk</h2>
     <p class="quiet" id="milk-words"></p>
     <ul class="milk" id="milk"></ul>
   </section>
-  <section aria-labelledby="story-title">
+  <section id="journal" aria-labelledby="story-title">
     <h2 id="story-title">Your story</h2>
     <p class="quiet" id="story-words"></p>
     <ol class="story" id="story"></ol>
   </section>
-  <section aria-labelledby="vases-title">
+  <section id="gallery" aria-labelledby="vases-title">
     <h2 id="vases-title">Your vases</h2>
     <p class="quiet" id="vases-words"></p>
     <ul class="shelf" id="vases"></ul>
   </section>
-  <p class="actions"><a class="button go" href="realm.html">Back to the world</a></p>
+  <p class="actions"><a class="button raised" href="#skies">Back to the stars</a><a class="button go" href="realm.html">Back to the world</a></p>
   <p class="stamp">Only this browser keeps your sky, your story and your vases. They are for looking at, and worth nothing.</p>
 </main>
 <footer><p>Your crypto wallet, your funds, your fun.</p></footer>

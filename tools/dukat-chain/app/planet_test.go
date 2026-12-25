@@ -174,4 +174,46 @@ func TestAFinishedGameOpensItsPlanet(t *testing.T) {
 	lands.Lands = nil
 	w.ask("Lands", &realm.QueryLandsRequest{Planet: 1}, &lands)
 	require.Len(t, lands.Lands, 2)
+	// The planet has no end. Whoever sails past its edge finds the next part, and the planet grows by it.
+	cross := func(from, to string, edge uint32, number uint64) *realm.MsgSail {
+		_, log, err := pilot.Cross(realm.Passage{From: from, To: to, Length: 256, Player: friend, Ship: 1, Number: number, Planks: who.Player.Planks()})
+		require.NoError(t, err)
+		return &realm.MsgSail{Player: friend, Ship: 1, Number: number, Beyond: edge, Log: log}
+	}
+	w.ask("Player", &realm.QueryPlayerRequest{Address: friend, Planet: 1}, &who)
+	east, looks := realm.PartSeed(p.Seed, 1, 0)
+	t.Logf("%d looks past the edge", looks)
+	out := cross(p.Seed, east, 2, 3)
+	require.Contains(t, w.send(player, &realm.MsgSail{Player: friend, Ship: 1, Number: 3, Beyond: 5, Log: out.Log}).Log, "no such edge")
+	require.Contains(t, w.send(player, &realm.MsgSail{Player: friend, Ship: 1, Number: 3, Beyond: 2, Log: out.Log[:9]}).Log, "other coast")
+	require.Len(t, planets().Planets, 2, "a voyage that fails finds nothing")
+	first1 := lands.Lands
+	t.Logf("finding a part took %d gas", w.must(player, out).GasUsed)
+	require.Len(t, planets().Planets, 3)
+	part := planets().Planets[2]
+	require.Equal(t, []any{uint32(2), "New Ithaca", east, me, friend, uint32(1), int32(1), int32(0), uint32(0)}, []any{part.Id, part.Name, part.Seed, part.Founder, part.Finder, part.Of, part.East, part.South, part.First})
+
+	// It has a young sea, no owner, and trips as everywhere. The planet's founder gets the same quarter there.
+	here = realm.QueryRealmResponse{}
+	w.ask("Realm", &realm.QueryRealmRequest{Planet: 2}, &here)
+	require.Zero(t, here.Tide)
+	require.Empty(t, here.Board)
+	gate = realm.Gates(east)[0]
+	trip, err = pilot.Trip(realm.Start{World: realm.World{Seed: east}, Player: friend, Number: 1, X: gate.X, Y: gate.Y, Friend: -1, Room: realm.LandsEach})
+	require.NoError(t, err)
+	before = w.balance(account(owner))
+	w.must(player, &realm.MsgTrip{Player: friend, Planet: 2, Number: 1, Start: landOf(gate.X, gate.Y), Log: trip.Log})
+	require.Equal(t, int64(5_000), w.balance(account(owner))-before)
+
+	// Back past its western edge lies the first part, and from there the same way leads to the same part again.
+	w.must(player, cross(east, p.Seed, 4, 4))
+	w.must(player, cross(p.Seed, east, 2, 5))
+	require.Len(t, planets().Planets, 3)
+	corner, _ := realm.PartSeed(p.Seed, 1, -1)
+	w.must(player, cross(east, corner, 1, 6))
+	require.Equal(t, []any{uint32(3), uint32(1), int32(1), int32(-1)}, []any{planets().Planets[3].Id, planets().Planets[3].Of, planets().Planets[3].East, planets().Planets[3].South})
+	w.ask("Ships", &realm.QueryShipsRequest{}, &ships)
+	lands.Lands = nil
+	w.ask("Lands", &realm.QueryLandsRequest{Planet: 1}, &lands)
+	require.Equal(t, first1, lands.Lands, "nothing changed on the first part")
 }
