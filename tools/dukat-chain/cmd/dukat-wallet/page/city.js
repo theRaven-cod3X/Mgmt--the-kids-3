@@ -7,7 +7,8 @@ import { beside, doorstep, faceOf, free, greeting, mayor, route, step } from './
 import { dog as coat, look, wardrobe } from './looks.js';
 import { EXAMPLE, FLOWERS, WELCOME, accept, clean, give, giftsOf, hello, host, keepsake, open as openCode, seen, wrap } from './visit.js';
 import { caught, fetch as sendDog, peace, prank } from './mischief.js';
-import { CAT, DOG, EARTH, MOMENTS, STORY, SPEAKERS, costume, fitting, line, next as nextLine, question as choice } from './lines.js';
+import { CAT, DOG } from './lines.js';
+import { said, speaker, story } from './speaker.js';
 import { ROLES, become, decide as rule, deed, quarrel, roleOf, titleOf } from './roles.js';
 import { about, aside, heel, nameOf as strayName, ownDog, roam, strays, thief } from './strays.js';
 import { WISHES, answers, decide, due, feels, folkOf, here as named, live, livesIn, menu, nameOf, personOf, question, reply, tie, waiting } from './folk.js';
@@ -354,33 +355,9 @@ function petRow(a, n) {
 // ---------- Pip in costume ----------
 
 const near = ['127.0.0.1', 'localhost'].includes(location.hostname); // where the wallet page and its Pip can be
-let rests = 0;
-const mask = new Image(); mask.src = 'wolf.svg';
-const spoken = {}; // the line that each said last, by moment
-let says = null; // who speaks now, and at which moment
-/** Lets Pip speak as the dog or the cat, after a line that says what has happened. A Pip on this computer may choose the line, else they come one after another. */
-async function speak(voice, moment, does = '') {
-  if (!wishes.voices || guest) return;
-  const mine = says = { voice, moment }, at = MOMENTS[moment], key = `${voice} ${at}`; let n = 0;
-  words($('talk-name'), SPEAKERS[voice].name); words($('talk-does'), does); $('talk-does').hidden = !does; $('talk').hidden = false;
-  mask.decode().then(() => costume($('talk-face'), mask, voice), () => {});
-  if (near && Date.now() > rests && fitting(voice, at, spoken[key]).length > 1) {
-    words($('talk-line'), '…');
-    try {
-      const { ask } = await import('./sign.js'), late = new Promise((done) => { setTimeout(done, 1500, {}); }), picked = await Promise.race([ask('realm/scene', choice(voice, at, spoken[key])), late]);
-      n = fitting(voice, at, spoken[key]).find((k) => String(k) === picked?.move) || 0;
-    } catch { rests = Date.now() + 300000; } // no Pip here
-    if (says !== mine) return;
-  }
-  n ||= nextLine(voice, at, spoken[key]); spoken[key] = n;
-  words($('talk-line'), line(voice, at, n));
-  $('talk-more').hidden = fitting(voice, at, n).length < 2 && moment !== 'sent' && moment !== 'played';
-}
-const hush = () => { says = null; $('talk').hidden = true; };
-$('talk-more').addEventListener('click', () => { if (says) speak(says.voice, 'press'); });
-$('talk-off').addEventListener('click', () => { hush(); $('stage').focus({ preventScroll: true }); });
-const said = (voice, moment) => [el('b', '', `${SPEAKERS[voice].name}: `), `“${line(voice, MOMENTS[moment], 1)}”`], saying = (...of) => el('p', 'said', ...said(...of));
-$('story').replaceChildren(...STORY.map((text) => el('p', '', text)), ...[EARTH, DOG, CAT].map((voice) => saying(voice, 'start')), ...[DOG, CAT].map((voice) => saying(voice, 'city')));
+let rests = 0; // until when nobody asks for a Pip that is not there
+const { speak, hush } = speaker(() => !wishes.voices || guest, () => $('stage').focus({ preventScroll: true }));
+$('story').replaceChildren(...story());
 
 /** What the player has done with puzzles, which are kept apart from the city. */
 function puzzled() {
@@ -687,6 +664,7 @@ function wander(seconds) {
   const dx = me.x - view.x, dy = me.y - view.y;
   if (walks || me.behind) { const k = glides() && Math.hypot(dx, dy) < 30 ? Math.min(1, seconds * 5) : 1; me.behind = Math.hypot(dx, dy) > 0.05; picture.go(view.x + dx * k, view.y + dy * k); }
 }
+if (location.hash === '#walk') { history.replaceState(null, '', location.pathname); setTimeout(() => { if (!me.on && !guest) walk(); }, 0); } // somebody comes in from the wide world, on foot
 $('go-walk').addEventListener('click', walk); $('walk-end').addEventListener('click', rest);
 for (const k of ['visit', 'trade', 'gate']) $('walk-' + k).addEventListener('click', () => $(k).click());
 
@@ -972,5 +950,8 @@ function frame(now) {
 }
 addEventListener('pagehide', keep);
 wardrobe(dress); dress(); show(); zoom(0);
-if (first) box('story-box');
+if (first) { // told once, here or in the wide world
+  let told = null; try { told = localStorage.getItem('dukat-world-story'); localStorage.setItem('dukat-world-story', 'told'); } catch { /* then it is told again */ }
+  if (!told) box('story-box');
+}
 requestAnimationFrame(frame);

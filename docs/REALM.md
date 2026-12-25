@@ -1,11 +1,25 @@
-# Slovjacko, the big world
+# The Block Worlds
 
 Big worlds for everybody on the practice chain. Each is a planet of 16,384 × 16,384 squares with continents and oceans, grown by Conway's Game of Life and slowly flooded by the sea. The first is Slovjacko, a lost empire under the sea. A finished game of 256 × 256 squares [opens another one](#planets). A player walks in from a temple, wins animals over, beats the guards of a land, builds a camp and goes home. The chain plays the whole trip again before it makes an NFT. Test coins only, and for adults only: it needs a wallet.
 
-The page is **World** in `dukat-wallet page` ([guide](PRACTICE-WALLET.md)). The rules are in [`tools/dukat-chain/realm`](../tools/dukat-chain/realm).
+The page is **Block Worlds** in `dukat-wallet page` ([guide](PRACTICE-WALLET.md)). The rules are in [`tools/dukat-chain/realm`](../tools/dukat-chain/realm).
 Other clients, such as one made with Godot, use [the same doors](WORLD-DOORS.md).
 
 These parts are built: **one full trip**, **the map room** with harvests and buildings, **rivals and defence**, **planets from finished games**, **voyages**, and **monsters, patrons and labours**. What comes later is [at the end](#not-there-yet).
+
+## One game
+
+The wide world and the city are one game, **The Block Worlds** (`realm.html`). Slovjacko is its first land, and Kocúrkovo is the player's own city. One look, that of the city, holds everywhere, and the figure, its looks, the dog and the voices are the same on both sides.
+
+**In and out.** One press on **Walk into the world** begins a trip, with a wallet or as a guest. A town stands around every temple, and its gate with the red K leads into Kocúrkovo (`city.html`), on foot. **Out into the world** leads back to the same square, where the trip has waited. On a walk the world fills the window. **Lands, animals and labours** in the menu shows the rest of the page, and **Back to your walk** closes it again.
+
+**How it is drawn.** Up to 64 squares from side to side the page shows the land at a slant, in steps of four heights, with trees, houses and creatures made of small blocks (`page/country.js`, `page/wild.js`). It turns to four sides with the compass, Q and X, and N puts north back. The keys and the pad lead where they point on the screen. Trees and houses that stand before the player, an enemy or an animal become clear. Further away it is the flat map as before.
+
+**Towns.** `page/towns.js` works a town out from the place of its temple: 6 to 14 homes, a market, a well, a gate, and in larger ones a field, a brewhouse or a granary. Where the sea has come, there is no house. People and strays walk its streets, one pair of a dog and a cat up to four, and only there. **They follow a fixed program, and no player steers them.** The chain knows the temple and nothing else of a town: it gives nothing, and only this page keeps the figure from walking through its houses. So a trip is still checked by the same rules.
+
+**Roles out here.** `page/outside.js` holds tasks in the world for the same five roles, the cat with a stolen fish, and a quarrel a day for a judge. This browser keeps them, they are worth nothing, and the chain knows nothing of them. What an answer from that store may hold is checked when it is read.
+
+`node --test test/block-worlds.test.js` covers the towns, the streets, the roles and the models. `node scripts/check-worlds.cjs pictures 390x844` plays the way through world, gate, city and back in a real browser; without a size it does all four.
 
 ## Names
 
@@ -280,7 +294,7 @@ From close by, the page draws every square of the world as 9 by 9 fine ones: gra
 
 `city.html` is a first piece of the city game to come: a city on 32 by 32 squares of the world, drawn at a slant. It is there to find out if building is fun. The browser keeps the city. The chain knows nothing of it, it is worth nothing, and its goods are not the goods of the map room. All its numbers are proposals. `page/city-rules.js` holds the rules for homes, goods and time, `page/polis.js` those for borders, laws and trouble, and `page/city-draw.js` draws the picture.
 
-**The name.** The game is called Kocúrkovo. That is the proverbial town in Slovak where everything goes the wrong way round, best known from Ján Chalupka's comedies, the first from 1830. The city here is marked as practice. It stays open while the shared planet grows. Later only its building plan is meant to move to the planet, and that is not built yet.
+**The name.** The city is called Kocúrkovo. That is the proverbial town in Slovak where everything goes the wrong way round, best known from Ján Chalupka's comedies, the first from 1830. The city here is marked as practice. It stays open while the shared planet grows. Later only its building plan is meant to move to the planet, and that is not built yet.
 
 **The story.** Long ago an empire of painted houses lay in these valleys. The sea took it. Now the water has gone back a little, and a few families put up a camp on the dry land. The surface is Slavic, after the villages of Slovácko. Underneath are the bones of the Greek stories: free cities, their laws, two schools of thought. Beer takes the place of wine.
 
@@ -337,7 +351,7 @@ Two people give advice at a few moments: Dobrava, who thinks like a Stoic, and K
 
 Who picks the move? The seed of the city, so the same city has the same life. If a Pip runs on this computer, his language model picks from the same menu and finds the words, through the same door as the patron gods (`docs/WORLD-DOORS.md`). The page then says whose words they are. The game's own rules decide what a move does, and only the game's own sentences are remembered, never the model's. The city is for trying and the chain knows nothing of it, so here a decision may change something. The rules are in `page/folk.js`.
 
-**Stray dogs and cats.** They live only in cities, never in the open country. Every city has one of each from the first camp on, and one pair more for every 45 people, up to six pairs. They belong to nobody and do what they like: sleep in the sun, chase and tease each other, follow somebody through the streets, or carry off a fish. When the player walks, the dog may come along. A press on one says what it is up to, and so does the list of the city. The animals in the picture are only to look at (`page/strays.js`), and the saved city knows nothing of them. In a paused city, or with movement turned off, they stay where they are. The player's figure has a dog of its own with a red collar. It follows on the walk, sits down when the figure stops, and falls asleep if that takes long. Six colours are free to choose from, and the choice is saved apart from the city.
+**Stray dogs and cats.** They live only in cities and towns, never in the open country. Every city has one of each from the first camp on, and one pair more for every 45 people, up to six pairs. They belong to nobody and do what they like: sleep in the sun, chase and tease each other, follow somebody through the streets, or carry off a fish. When the player walks, the dog may come along. A press on one says what it is up to, and so does the list of the city. The animals in the picture are only to look at (`page/strays.js`), and the saved city knows nothing of them. In a paused city, or with movement turned off, they stay where they are. The player's figure has a dog of its own with a red collar. It follows on the walk, sits down when the figure stops, and falls asleep if that takes long. Six colours are free to choose from, and the choice is saved apart from the city.
 
 **Mischief.** From a village on, something falls over now and then by day (`page/mischief.js`). A stall on its side takes 3 from the content of every home for 5 hours. A cat takes three fish. A game in the street makes works with a cart do a tenth less for 4 hours. An hour brings mischief with a chance of 20 in 1,000 for each pair. A well for every 60 people takes a third off that, and a moot another third. There are two good answers. The player's own dog ends it at once, brings two of the fish back, and keeps the city quiet for a day. Or it ends by itself, and a cat leaves four fish, four flax or one amber. No animal is hurt, nothing is destroyed, and the same city always tells the same story. All numbers are first proposals.
 

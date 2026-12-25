@@ -9,11 +9,11 @@ import { mayor } from './mayor.js';
 import { keepsake } from './visit.js';
 import { litter, poseOf, stray } from './strays.js';
 
-const shade = (c, k) => { const n = parseInt(c.slice(1), 16), f = (v) => Math.max(0, Math.min(255, Math.round(k < 1 ? v * k : v + (255 - v) * (k - 1)))); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
-const blend = (a, b, k) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('')}`;
+export const shade = (c, k) => { const n = parseInt(c.slice(1), 16), f = (v) => Math.max(0, Math.min(255, Math.round(k < 1 ? v * k : v + (255 - v) * (k - 1)))); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
+export const blend = (a, b, k) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('')}`;
 export const ZOOMS = [28, 54, 96, 156, 260]; // how wide three plots are, which is a home, in points
 export const TILTS = [0.36, 0.5, 0.7]; // how flat a square looks: from low, slanted, from high
-const TOP = { sea: '#2F7DB5', beach: '#EAD9A0', grass: '#7FB04F', soil: '#A98A50', slope: '#A3BC5A', forest: '#5F9A4B', rock: '#A59C8B', iron: '#6E6A72', road: '#D2B482', flood: '#5AA6CF' };
+export const TOP = { sea: '#2F7DB5', beach: '#EAD9A0', grass: '#7FB04F', soil: '#A98A50', slope: '#A3BC5A', forest: '#5F9A4B', rock: '#A59C8B', iron: '#6E6A72', road: '#D2B482', flood: '#5AA6CF' };
 /** Places where something grows or lies by itself, until somebody builds there. */
 const wild = (kinds, much, salt) => LAND.flatMap((l, i) => (kinds.includes(l.ground) && luck(i % SIZE, Math.floor(i / SIZE), salt) < much ? [[i % SIZE, Math.floor(i / SIZE)]] : []));
 const grown = new Map(); // by land
@@ -75,7 +75,7 @@ function site(whole, part) {
 const HATS = ['#3A2A1E', '#C8352F', '#C99E48', '#F1E7D2'], SKIRTS = ['#F1E7D2', '#5A4632', '#B4412F', '#DAD1BE'];
 const CARGO = { grain: '#E9B23C', timber: '#B27A45', stone: '#B9B2A5', fish: '#8FB9CE', flax: '#7FA6DE', beer: '#8A5C34', iron: '#5D6068', amber: '#F0A63A' };
 /** Somebody on the way, looking at +x: an ox with its cart, or a person with a sack. */
-function walker(a) {
+export function walker(a) {
   const load = CARGO[a.load];
   if (a.cart) { const m = new Blocks(21, 7, 12); m.add(S.cart(), 0, 0); if (load) m.box(1, 2, 3, 7, 3, 4, load); else m.box(1, 2, 3, 7, 3, 3, null); m.box(9, 3, 3, 4, 1, 1, '#7A4F2B'); m.add(S.ox(), 12, 1); return m; }
   const m = new Blocks(3, 3, 13); m.add(S.person(a.coat, HATS[a.n % 4], SKIRTS[(a.n >> 2) % 4]), 0, 0); if (load) m.box(0, 0, 8, 3, 2, 3, load); return m;
